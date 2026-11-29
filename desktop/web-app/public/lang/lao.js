@@ -351,7 +351,7 @@
         },
         "bigFeelings": {
           "label": "ຄວາມຮູ້ສຶກໃຫຍ່ (ຄວາມໂກດ)",
-          "desc": "ຄວາມຮູ້ດ້ານຈິດໃຈ ແລະ ການສ້າງທັກສະສະເພາະເລື່ອງຄວາມໂກດ. ຄວາມໂກດເປັນຂໍ້ມູນ, ບໍ່ແມ່ນບັນຫາ; ການຮຸກຮານແບບປະຕິກິລິຍາທັນທີຄືກັບດັກ. ອີງໃສ່ແນວທາງ Coping Power ຂອງ Lochman + ຫຼັກຖານຂອງ CBT ສຳລັບຄວາມໂກດ. ບັນທຶກເລື່ອງກວນໃຈ, ລາຍການສິ່ງກະຕຸ້ນ, ຈຸດເລືອກ, ວິທີເຢັນລົງແບບສ່ວນຕົວ."
+          "desc": "Anger-specific psychoeducation and skill-building. Anger as information, not the problem; reactive aggression as the trap. Built on the CBT-for-anger tradition (Lochman's Coping Power for younger students, Feindler's anger-control training for teens). Hassle log, trigger inventory, the choice point, personalized cool-downs."
         },
         "substancePsychoed": {
           "label": "ການໃຊ້ສານເສບຕິດ",
@@ -383,7 +383,7 @@
         },
         "sfbt": {
           "label": "ມຸ້ງເນັ້ນການແກ້ໄຂ",
-          "desc": "ການບຳບັດແບບສັ້ນທີ່ມຸ້ງເນັ້ນການແກ້ໄຂ: ຄຳຖາມມະຫັດສະຈັນ, ການໃຫ້ຄະແນນ, ການຊອກຫາຂໍ້ຍົກເວັ້ນ ແລະ ຄຳຊົມເຊີຍ. ເບິ່ງໄປຂ້າງໜ້າແທນທີ່ຈະເບິ່ງກັບຫຼັງ, ຖາມວ່າອັນໃດກຳລັງໄດ້ຜົນຢູ່ແລ້ວ. ເປັນເຕັກນິກທີ່ໃຊ້ຫຼາຍທີ່ສຸດໃນການໃຫ້ຄຳປຶກສາໃນໂຮງຮຽນຂອງສະຫະລັດ. ມາຈາກ de Shazer ແລະ Berg."
+          "desc": "Solution-Focused Brief Therapy: the Miracle Question, Scaling, Exception-finding, and Compliments. Looks forward instead of backward, asks what is already working. Widely used in US school counseling. From de Shazer and Berg."
         },
         "careConstellations": {
           "label": "ກຸ່ມດາວແຫ່ງການດູແລ",
@@ -391,7 +391,7 @@
         },
         "ecomap": {
           "label": "ແຜນທີ່ນິເວດ",
-          "desc": "ແຜນທີ່ຄວາມສຳພັນລະຫວ່າງບຸກຄົນກັບສິ່ງແວດລ້ອມ. ເຈົ້າຢູ່ໃຈກາງ; 12 ລະບົບຫຼັກຂອງຊີວິດຢູ່ອ້ອມຮອບເຈົ້າ. ແຕ່ລະການເຊື່ອມໂຍງໃຫ້ຄະແນນຕາມຄວາມເຂັ້ມແຂງ, ຄວາມຄຽດ ແລະ ທິດທາງຂອງພະລັງງານ. ເຄື່ອງມືມາດຕະຖານຂອງວຽກສັງຄົມສົງເຄາະຕັ້ງແຕ່ Hartman (1978); ໃຊ້ໃນ IEP, ການປະເມີນຄອບຄົວ ແລະ ການສຳຫຼວດຊີວິດສ່ວນຕົວ."
+          "desc": "Person-in-environment relationship map. You at the center; the 12 major life systems around you. Each connection rated for strength, stress, and energy direction. Standard social-work tool since Hartman (1978); used in school social work, family assessment, and personal life inventory."
         },
         "circlesOfSupport": {
           "label": "ວົງການສະໜັບສະໜູນ",
@@ -411,7 +411,7 @@
         },
         "bodyStory": {
           "label": "ເລື່ອງລາວຂອງຮ່າງກາຍ",
-          "desc": "ເຄື່ອງມືການຍອມຮັບຮ່າງກາຍ ແລະ ການຢູ່ກັບຮ່າງກາຍ. ບໍ່ເນັ້ນນ້ຳໜັກ, ບໍ່ກ່ຽວກັບການຄວບຄຸມອາຫານ, ບໍ່ແມ່ນເຄື່ອງມືຄັດກອງ. ອີງໃສ່ການຊື່ນຊົມຮ່າງກາຍຂອງ Tylka, ຫຼັກການກິນຕາມສັນຊາດຕະຍານ ແລະ ຄວາມຮູ້ເທົ່າທັນສື່. ຮອງຮັບທຸກຮ່າງກາຍ, ທຸກເພດ, ທຸກຂະໜາດ. ມີການສົ່ງຕໍ່ໄປ NEDA ຢ່າງຊັດເຈນສຳລັບຄວາມຜິດປົກກະຕິດ້ານການກິນ."
+          "desc": "Body-acceptance and embodiment tool. NOT weight-focused, NOT diet-adjacent, NOT a screener. Built on Tylka body appreciation, intuitive eating principles, and media literacy. Inclusive of all bodies, all genders, all sizes. Refers students to current eating-disorder support lines."
         },
         "sourcesOfStrength": {
           "label": "ແຫຼ່ງແຫ່ງຄວາມເຂັ້ມແຂງ",
@@ -453,7 +453,7 @@
         },
         "careerCompass": {
           "label": "ເຂັມທິດອາຊີບ",
-          "desc": "ສຳຫຼວດອາຊີບຜ່ານຄວາມສົນໃຈຂອງເຈົ້າ. ແບບກວດສອບຕົນເອງ RIASEC 36 ຂໍ້ ໃຫ້ລະຫັດ Holland 3 ອັນດັບຕົ້ນ; ເບິ່ງອາຊີບຕ່າງໆ, 16 ກຸ່ມອາຊີບຂອງລັດຖະບານກາງ ແລະ ຂັ້ນຕອນຕໍ່ໄປທີ່ຊັດເຈນ (ມື້ຕິດຕາມເບິ່ງວຽກ, ການສຳພາດເພື່ອຂໍຂໍ້ມູນ, CTE, ການຝຶກງານ). ອີງໃສ່ກອບຂອງ Holland; ຊີ້ໄປຫາ O*NET Interest Profiler ທີ່ເປັນທາງການທີ່ mynextmove.org."
+          "desc": "Explore careers through your interests. 36-item RIASEC self-check gives a top-three Holland code; browse careers, the 16 Career Clusters (the long-standing national framework; a 2024 update regroups them into 14), and concrete next steps (shadow days, info interviews, CTE, apprenticeships). Built on Holland's framework; points to the authoritative O*NET Interest Profiler at mynextmove.org."
         },
         "selfAdvocacy": {
           "label": "ສະຕູດິໂອປົກປ້ອງສິດຕົນເອງ",
@@ -1440,7 +1440,7 @@
         "saving_failed_body": "ວຽກປັດຈຸບັນຍັງຢູ່ໃນ Hub ທີ່ເປີດຢູ່ນີ້. ການບັນທຶກໃນເຄື່ອງທີ່ລົ້ມເຫຼວອາດເຮັດໃຫ້ສຳເນົາເກົ່າຍັງຄົງຢູ່ໃນອຸປະກອນນີ້.",
         "saving_ok_body": "ສະຖານີທີ່ບັນທຶກໄວ້, ບັນທຶກຂອງສະຖານີ ແລະ ຈຸດບັນທຶກຂອງ Hub ກຳລັງຖືກເກັບໄວ້ໃນອຸປະກອນນີ້. ແຕ່ລະກິດຈະກຳມີປຸ່ມບັນທຶກຂອງຕົນເອງ; ສະຖານະນີ້ບໍ່ໄດ້ຢືນຢັນວ່າທຸກຂໍ້ມູນທີ່ປ້ອນໃນກິດຈະກຳໄດ້ຖືກບັນທຶກແລ້ວ.",
         "saving_drafts": "ຮ່າງສະຖານີຢູ່ໃນອຸປະກອນນີ້ເພື່ອການກູ້ຄືນ. ການບັນທຶກສະຖານີຈະເພີ່ມມັນເຂົ້າໃນຂໍ້ມູນໂປຣເຈັກທີ່ ບັນທຶກ / ສົ່ງອອກ ໃຊ້ໄດ້; ການຮ້ອງຂໍບັນທຶກໂປຣເຈັກບໍ່ໄດ້ຢືນຢັນວ່າໄຟລ໌ໄດ້ຖືກຂຽນແລ້ວ.",
-        "saving_live": "ມີການເຊື່ອມຕໍ່ເຊສຊັນສົດ. ມັນອາດສົ່ງຄວາມຄືບໜ້າ ຫຼື ສັນຍານຄວາມປອດໄພໄປຫາຜູ້ຈັດ. AI ທີ່ບໍ່ບັງຄັບຈະສົ່ງຂໍ້ຄວາມຂອງກິດຈະກຳໄປຫາບໍລິການທີ່ຕັ້ງຄ່າໄວ້. ທົບທວນ ຊຸດແບ່ງປັນ ກ່ອນເລືອກແບ່ງປັນ.",
+        "saving_live": "A live session is connected. It saves your progress but does not alert your teacher if something worrying comes up, so tell a trusted adult directly. Optional AI sends activity text to the configured service. Review a Share Packet before choosing to share it.",
         "saving_ai": "AI ທີ່ບໍ່ບັງຄັບຈະສົ່ງຂໍ້ຄວາມຂອງກິດຈະກຳໄປຫາບໍລິການທີ່ຕັ້ງຄ່າໄວ້. ຊຸດແບ່ງປັນ ມີລາຍການ ແລະ ລະດັບລາຍລະອຽດທີ່ເຈົ້າເລືອກ; ທົບທວນຕົວຢ່າງຂອງມັນກ່ອນແບ່ງປັນ.",
         "saving_retry": "ລອງບັນທຶກໃນເຄື່ອງອີກຄັ້ງ",
         "saving_request": "ຮ້ອງຂໍບັນທຶກໂປຣເຈັກ",

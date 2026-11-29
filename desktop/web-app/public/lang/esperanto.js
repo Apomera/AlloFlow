@@ -302,7 +302,7 @@
           "label": "Temperaturo",
           "headline": "Malvarma akvo sur via vizaĝo",
           "steps": {
-            "0": "Plenigu bovlon per malvarma krana akvo (glacio ne necesas).",
+            "0": "Fill a bowl with cold tap water (no ice needed).",
             "1": "Tenu vian spiron.",
             "2": "Kliniĝu kaj mergu vian vizaĝon de super la brovoj ĝis sub la vangostoj, dum 15-30 sekundoj. (Se vi ne povas mergi, tenu malvarman pakaĵon aŭ malsekan tuketon sur viaj okuloj kaj supraj vangoj anstataŭe.)",
             "3": "Releviĝu kaj spiru normale.",
@@ -333,7 +333,7 @@
             "3": "Tenu ĉi tiun ritmon dum 1 ĝis 2 minutoj.",
             "4": "Ne necesas puŝi aŭ streĉi; la PLILONGIGITA ELSPIRO estas la aktiva ingredienco."
           },
-          "why": "Pli longa elspiro ol enspiro ŝovas la aŭtonoman nervan sistemon al parasimpata regado (\"ripozo kaj digestado\"). Studoj pri malrapida, ritma spirado trovas, ke ĝi altigas korbatan varieblecon kaj povas malaltigi korbaton ene de kelkaj minutoj. La celo ne estas malstreĉiĝo; ĝi estas biologio.",
+          "why": "A longer exhale than inhale shifts the autonomic nervous system toward parasympathetic dominance (\"rest and digest\"). Studies of slow, paced breathing find that it raises heart rate variability and can lower heart rate within a few minutes. The point is not relaxation; it is biology.",
           "caution": "Se malrapide spiri sentigas vin PLI angora (kio okazas por kelkaj homoj kun panika perturbo aŭ traŭmato), provu alian kapablon TIPP. Ne devigu ĝin."
         },
         "paired": {
@@ -556,7 +556,7 @@
       "res_opportunityalliance_what": "Gvidas la Moveblan Krizrespondan teamon de Kantono Cumberland — la homoj kiuj fakte venas al vi kiam 1-888-568-1112 sendas en Portland kaj ĉirkaŭaj komunumoj. Ankaŭ provizas Infanajn Kondutsanajn Servojn, hejman kondutsanon, familian subtenon kaj la kernon de 211 Maine por suda Majno.",
       "res_namimaine_who": "Iu ajn en Majno serĉanta informojn pri mensa sano, subtenon aŭ plusendojn",
       "res_namimaine_what": "Ne krizlinio, sed bonega taga rimedo por navigi sistemojn de mensa sano, samaĝulan subtenon kaj lokajn programojn. Ankaŭ gvidas la lernejan programon Ending the Silence — prezentantoj de lernanta aĝo, kiuj instruas pri mensa malsano rekte en mezaj kaj superaj lernejaj klasĉambroj.",
-      "res_school_who": "Plej multaj publikaj lernejoj havas lernejan konsiliston, kaj multaj kunhavigas lernejan psikologon, socian laboriston aŭ flegistinon. Se la via havas neniun, ajna instruisto aŭ la direktoro povas konekti vin al helpo",
+      "res_school_who": "Most public schools have a school counselor, and many share a school psychologist, social worker or nurse. If yours has none, any teacher or the principal can connect you to help",
       "res_school_what": "Ili estas trejnitaj por ĉi tio. Ili estas ligitaj per konfidenco krom pri sekureco. Ili povas konekti al ekstera prizorgo, paroli kun gepatroj kun vi, kaj resti kun vi tra ĝi.",
       "resource_groups": {
         "national": {
@@ -569,7 +569,7 @@
         },
         "international": {
           "label": "Ĉu ekster Usono?",
-          "desc": "La usonaj servoj supre eble ne funkcias kie vi estas (Kanado havas siajn proprajn 988 kaj 211). Ĉi tiuj adresaroj kovras la ceteron de la mondo."
+          "desc": "The U.S. services above may not work where you are (Canada has its own 988 and 211). These directories cover the rest of the world."
         },
         "maine": {
           "label": "Majnaj partneroj (nomitaj lokaj agentejoj)",
@@ -577,7 +577,7 @@
         },
         "school": {
           "label": "Lerneja helpo",
-          "desc": "Ofte la plej facile atingebla plenkreskulo dum la lerneja tago. Plej multaj usonaj publikaj lernejoj havas unu; se la via ne havas, ajna instruisto aŭ la direktoro povas konekti vin al helpo."
+          "desc": "Often the easiest adult to reach during the school day. Most U.S. public schools have one; if yours does not, any teacher or the principal can connect you to help."
         }
       },
       "depression_patterns": {
@@ -718,9 +718,9 @@
         "to": " al ",
         "reach_a_real_person_24_7": "Kontaktu veran homon 24/7.",
         "my_safety_plan": "Mia Sekurecplano",
-        "stanley_brown_2012_strongest_evidence_interventi": "Stanley + Brown 2012. Studo de 2018 en JAMA Psychiatry ligis sekurecplanadon kun sekva kontakto al malpli da postaj krizoj. Konstruu VIAN planon kiam vi estas trankvila.",
+        "stanley_brown_2012_strongest_evidence_interventi": "Stanley + Brown 2012. A 2018 JAMA Psychiatry study linked safety planning with follow-up to fewer later crises. Build YOUR plan when calm.",
         "why_this_works": "🎓 Kial ĉi tio funkcias: ",
-        "stanley_brown_2012_jama_psychiatry_the": "Stanley + Brown 2012, Cognitive and Behavioral Practice. La ago skribi ĉi tiun planon kiam vi estas trankvila igas ĝin alirebla dum krizo. Kundividu kun iu, al kiu vi fidas — konsilisto, gepatro, amiko.",
+        "stanley_brown_2012_jama_psychiatry_the": "Stanley + Brown 2012, Cognitive and Behavioral Practice. The act of writing this plan when calm makes it accessible during crisis. Share with someone you trust — counselor, parent, friend.",
         "need_a_sign": "Bezonas signon.",
         "my_warning_signs_log": "Mia Registro de Avertosignoj",
         "track_when_warning_signs_appear_so": "Spuru kiam avertosignoj aperas por ke la ŝablono fariĝu videbla. Koni vian ŝablonon = kapti ĝin pli frue.",
@@ -909,7 +909,7 @@
         "examples_2": "Ekzemploj: ",
         "are_you_thinking_about_hurting_yourself_2": "\"Ĉu vi pensas pri vundi vin mem?\" · \"Ĉu vi havas pensojn pri memmortigo?\" · \"Ĉu vi pensas pri fini vian vivon?\"",
         "the_most_cited_barrier_to_asking": "🔬 La plej ofte citita baro al demandado estas malĝusta: ",
-        "asking_does_not_plant_the_idea": "Demandi NE enplantas la ideon. Sistema revizio (Dazzi et al., 2014, Psychological Medicine) kaj posta metaanalizo (DeCou & Schumann, 2018) trovis, ke rekta demandado ne pliigas riskon. Ofte ĝi alportas trankviliĝon — la homo atendis, ke iu rimarku.",
+        "asking_does_not_plant_the_idea": "Asking does NOT plant the idea. A systematic review (Dazzi et al., 2014, Psychological Medicine) and a later meta-analysis (DeCou & Schumann, 2018) found that asking directly does not increase risk. It often comes as a relief — the person was waiting for someone to notice.",
         "persuade_listen_and_stay": "Konvinki — aŭskultu kaj restu",
         "persuade_doesn_t_mean_talking_them": "\"Konvinki\" ne signifas forparoli ilin de tio, kiel ili sentas. Ĝi signifas aŭskulti plene, validigi ke ĉi tio estas malfacila, kaj helpi ilin diri JES al ricevo de helpo.",
         "listen_without_judgment": "Aŭskultu sen juĝi. ",
@@ -1167,7 +1167,7 @@
         "0": {
           "claim": "Demandi iun ĉu ili pensas pri sinmortigo plantos la ideon.",
           "truth": "Malvere. Esplorado estas kohera kaj klara: demandi NE pliigas riskon. Ĝi ofte venas kiel malpeziĝo — la persono atendis ke iu rimarku. Demandi estas unu el la plej protektaj aferoj, kiujn amiko povas fari.",
-          "cite": "Dazzi k.a., Psychological Medicine (2014) sistema revizio · AFSP · QPR Institute · NIMH"
+          "cite": "Dazzi et al., Psychological Medicine (2014) systematic review · AFSP · QPR Institute · NIMH"
         },
         "1": {
           "claim": "Homoj, kiuj parolas pri sinmortigo, nur serĉas atenton. Ili ne vere farus ion.",
@@ -1645,7 +1645,7 @@
         },
         "bigFeelings": {
           "label": "Grandaj sentoj (kolero)",
-          "desc": "Kolero-specifa psikoedukado kaj kapablo-konstruado. Kolero kiel informo, ne la problemo; reaktiva agresemo kiel la kaptilo. Konstruita sur la tradicio Coping Power de Lochman + la pruvbazo de CBT por kolero. Ĝenotaglibro, inventaro de ellasiloj, la elekta punkto, personigitaj trankviliĝoj."
+          "desc": "Anger-specific psychoeducation and skill-building. Anger as information, not the problem; reactive aggression as the trap. Built on the CBT-for-anger tradition (Lochman's Coping Power for younger students, Feindler's anger-control training for teens). Hassle log, trigger inventory, the choice point, personalized cool-downs."
         },
         "substancePsychoed": {
           "label": "Uzo de substancoj",
@@ -1677,7 +1677,7 @@
         },
         "sfbt": {
           "label": "Solvocentra",
-          "desc": "Solvocentra mallonga terapio: la Mirakla demando, Skalado, Serĉado de esceptoj kaj Komplimentoj. Rigardas antaŭen anstataŭ malantaŭen, demandas kio jam funkcias. La plej uzata tekniko en usona lerneja konsilado. El de Shazer kaj Berg."
+          "desc": "Solution-Focused Brief Therapy: the Miracle Question, Scaling, Exception-finding, and Compliments. Looks forward instead of backward, asks what is already working. Widely used in US school counseling. From de Shazer and Berg."
         },
         "careConstellations": {
           "label": "Konstelacioj de zorgo",
@@ -1685,7 +1685,7 @@
         },
         "ecomap": {
           "label": "Ekomapo",
-          "desc": "Mapo de rilatoj de persono en sia medio. Vi en la centro; la 12 ĉefaj vivsistemoj ĉirkaŭ vi. Ĉiu konekto taksita laŭ forto, streso kaj direkto de energio. Norma ilo de socia laboro ekde Hartman (1978); uzata en IEP-oj, familia taksado kaj persona vivinventaro."
+          "desc": "Person-in-environment relationship map. You at the center; the 12 major life systems around you. Each connection rated for strength, stress, and energy direction. Standard social-work tool since Hartman (1978); used in school social work, family assessment, and personal life inventory."
         },
         "circlesOfSupport": {
           "label": "Rondoj de subteno",
@@ -1705,7 +1705,7 @@
         },
         "bodyStory": {
           "label": "Korpa rakonto",
-          "desc": "Ilo por korpa akcepto kaj enkorpiĝo. NE pezo-centrita, NE dieto-rilata, NE kribrilo. Konstruita sur la korpa aprezo de Tylka, principoj de intuicia manĝado kaj amaskomunikila klereco. Inkluziva de ĉiuj korpoj, ĉiuj genroj, ĉiuj grandecoj. Forta plusendo al NEDA por manĝmalordoj."
+          "desc": "Body-acceptance and embodiment tool. NOT weight-focused, NOT diet-adjacent, NOT a screener. Built on Tylka body appreciation, intuitive eating principles, and media literacy. Inclusive of all bodies, all genders, all sizes. Refers students to current eating-disorder support lines."
         },
         "sourcesOfStrength": {
           "label": "Fontoj de forto",
@@ -1749,7 +1749,7 @@
         },
         "careerCompass": {
           "label": "Kariera kompaso",
-          "desc": "Esploru karierojn per viaj interesoj. 36-era RIASEC-memkontrolo donas Holland-kodon el la tri ĉefaj literoj; foliumu karierojn, la 16 federaciajn Karierajn Aretojn kaj konkretajn sekvajn paŝojn (ombrotagoj, informaj intervjuoj, CTE, metilernadoj). Konstruita sur la kadro de Holland; montras al la aŭtoritata O*NET Interest Profiler ĉe mynextmove.org."
+          "desc": "Explore careers through your interests. 36-item RIASEC self-check gives a top-three Holland code; browse careers, the 16 Career Clusters (the long-standing national framework; a 2024 update regroups them into 14), and concrete next steps (shadow days, info interviews, CTE, apprenticeships). Built on Holland's framework; points to the authoritative O*NET Interest Profiler at mynextmove.org."
         },
         "selfAdvocacy": {
           "label": "Studio de mempledado",
@@ -2738,7 +2738,7 @@
         "saving_failed_body": "La nuna laboro restas disponebla en ĉi tiu malfermita Hub. Malsukcesa loka konservo povas lasi pli malnovan kopion en ĉi tiu aparato.",
         "saving_ok_body": "Konservitaj stacioj, staciaj notoj kaj Hub-kontrolpunktoj estas konservataj en ĉi tiu aparato. Unuopaj agadoj havas siajn proprajn konservajn regilojn; ĉi tiu stato ne konfirmas, ke ĉiu agada enigo estis konservita.",
         "saving_drafts": "Staciaj malnetoj restas en ĉi tiu aparato por restarigo. Konservi stacion aldonas ĝin al la projektaj datumoj disponeblaj por „Konservi / Eksporti“; peti projektan konservon ne konfirmas, ke dosiero estis skribita.",
-        "saving_live": "Viva seanco estas konektita. Ĝi eble sendas progresajn aŭ sekurecajn signalojn al la gastiganto. Nedeviga AI sendas agadan tekston al la agordita servo. Trarigardu Kundividan pakon antaŭ ol elekti kundividi ĝin.",
+        "saving_live": "A live session is connected. It saves your progress but does not alert your teacher if something worrying comes up, so tell a trusted adult directly. Optional AI sends activity text to the configured service. Review a Share Packet before choosing to share it.",
         "saving_ai": "Nedeviga AI sendas agadan tekston al la agordita servo. Kundivida pako enhavas la erojn kaj detalnivelojn, kiujn vi elektas; trarigardu ĝian antaŭvidon antaŭ ol kundividi.",
         "saving_retry": "Reprovi lokan konservadon",
         "saving_request": "Peti projektan konservon",
@@ -2894,7 +2894,7 @@
       "footer_trevor": "Trevor (LGBTQ+): 1-866-488-7386",
       "modal_741741": "Sendu HOME al 741741 — Crisis Text Line",
       "modal_body": "Tio, kion vi sentas, estas reala, kaj vi ne devas trakti ĝin sola. La subaj homoj estas trejnitaj por aŭskulti — ili ne juĝos vin, kaj vi ne bezonas kialon por kontakti ilin. Se vi povas, diru al plenkreskulo, al kiu vi fidas, hodiaŭ, eĉ se ĝi sentas malfacila. Vi gravas, kaj ĉi tiu momento ne estas la tuta rakonto.",
-      "modal_call_988": "Voku 988 — Suicide & Crisis Lifeline",
+      "modal_call_988": "Call 988 — Suicide & Crisis Lifeline",
       "modal_close": "Fermi ĉi tion — mi fartas bone",
       "modal_micro": "Se tio ŝanĝiĝas en la venontaj minutoj, 988 ĉiam estas tie.",
       "modal_or_text": "aŭ frapetu ĉi tie por sendi mesaĝon anstataŭe: ",

@@ -352,7 +352,7 @@
         },
         "bigFeelings": {
           "label": "Magni Affectus (Ira)",
-          "desc": "Psychoeducatio et artium exercitatio de ira propria. Ira ut nuntius, non ut quaestio ipsa; laqueus est aggressio reactiva. Fundatum in traditione Coping Power a Lochman et in testimoniis CBT de ira. Commentarius molestiarum, index incitamentorum, punctum electionis, modi sedandi tibi accommodati."
+          "desc": "Anger-specific psychoeducation and skill-building. Anger as information, not the problem; reactive aggression as the trap. Built on the CBT-for-anger tradition (Lochman's Coping Power for younger students, Feindler's anger-control training for teens). Hassle log, trigger inventory, the choice point, personalized cool-downs."
         },
         "substancePsychoed": {
           "label": "Usus Substantiarum",
@@ -384,7 +384,7 @@
         },
         "sfbt": {
           "label": "Solutioni Intenta",
-          "desc": "Therapia Brevis Solutioni Intenta: Quaestio Miraculi, Gradatio, Exceptionum Inquisitio, et Laudes. Prorsus spectat, non retrorsum, et quaerit quid iam prosit. Ars in consiliis scholasticis Civitatum Foederatarum frequentissime adhibita. Ex de Shazer et Berg."
+          "desc": "Solution-Focused Brief Therapy: the Miracle Question, Scaling, Exception-finding, and Compliments. Looks forward instead of backward, asks what is already working. Widely used in US school counseling. From de Shazer and Berg."
         },
         "careConstellations": {
           "label": "Sidera Curae",
@@ -392,7 +392,7 @@
         },
         "ecomap": {
           "label": "Oecomappa",
-          "desc": "Tabula necessitudinum hominis in ambitu suo. Tu in medio; 12 maiora vitae systemata circa te. Quaeque coniunctio aestimatur ad firmitatem, contentionem, et directionem virium. Instrumentum usitatum operis socialis ab Hartman (1978); adhibitum in IEP, in aestimatione familiae, et in indice vitae proprio."
+          "desc": "Person-in-environment relationship map. You at the center; the 12 major life systems around you. Each connection rated for strength, stress, and energy direction. Standard social-work tool since Hartman (1978); used in school social work, family assessment, and personal life inventory."
         },
         "circlesOfSupport": {
           "label": "Circuli Auxilii",
@@ -412,7 +412,7 @@
         },
         "bodyStory": {
           "label": "Historia Corporis",
-          "desc": "Instrumentum ad corpus accipiendum et incolendum. NON de pondere, NON ad diaetam spectans, NON instrumentum explorationis. Fundatum in aestimatione corporis (Tylka), principiis cibi intuitivi, et peritia mediorum communicationis. Omnia corpora, omnia genera, omnes magnitudines complectitur. Firma relatio ad NEDA de perturbationibus cibi."
+          "desc": "Body-acceptance and embodiment tool. NOT weight-focused, NOT diet-adjacent, NOT a screener. Built on Tylka body appreciation, intuitive eating principles, and media literacy. Inclusive of all bodies, all genders, all sizes. Refers students to current eating-disorder support lines."
         },
         "sourcesOfStrength": {
           "label": "Fontes Virium",
@@ -456,7 +456,7 @@
         },
         "careerCompass": {
           "label": "Pyxis Vocationis",
-          "desc": "Vocationes per studia tua explora. Examen sui RIASEC 36 quaestionum signum Holland trium litterarum praebet; vocationes percurre, 16 Classes Vocationum foederales (Career Clusters), et certos gradus proximos (dies observandi, colloquia informativa, CTE, tirocinia). Fundatum in forma Holland; ad O*NET Interest Profiler publicum in mynextmove.org dirigit."
+          "desc": "Explore careers through your interests. 36-item RIASEC self-check gives a top-three Holland code; browse careers, the 16 Career Clusters (the long-standing national framework; a 2024 update regroups them into 14), and concrete next steps (shadow days, info interviews, CTE, apprenticeships). Built on Holland's framework; points to the authoritative O*NET Interest Profiler at mynextmove.org."
         },
         "selfAdvocacy": {
           "label": "Officina Sui Defendendi",
@@ -1445,7 +1445,7 @@
         "saving_failed_body": "Opus praesens in hoc centro aperto praesto manet. Servatio localis irrita exemplar vetustius in hac machina relinquere potest.",
         "saving_ok_body": "Stationes servatae, notae stationum, et puncta servata centri in hac machina reponuntur. Singula exercitia suas servandi pugas habent; hic status non confirmat omnia exercitiorum inscripta servata esse.",
         "saving_drafts": "Stationum adumbrationes in hac machina ad recuperandum manent. Stationem servare eam datis incepti addit quae «Serva / Exporta» praesto sunt; petitio servandi incepti non confirmat plicam scriptam esse.",
-        "saving_live": "Sessio viva coniuncta est. Signa progressus vel tutelae hospiti mittere potest. IA ad arbitrium textum exercitii ad ministerium constitutum mittit. Fasciculum Communicandum recense antequam eum communicare eligis.",
+        "saving_live": "A live session is connected. It saves your progress but does not alert your teacher if something worrying comes up, so tell a trusted adult directly. Optional AI sends activity text to the configured service. Review a Share Packet before choosing to share it.",
         "saving_ai": "IA ad arbitrium textum exercitii ad ministerium constitutum mittit. Fasciculus Communicandus res et gradus subtilitatis quos eligis continet; praevisionem eius recense antequam communicas.",
         "saving_retry": "Servationem localem iterum tempta",
         "saving_request": "Servationem incepti pete",
@@ -1816,7 +1816,7 @@
       "label_who": "Quis: ",
       "myths": {
         "0": {
-          "cite": "Dazzi et al., Psychological Medicine (2014) recognitio systematica · AFSP · QPR Institute · NIMH",
+          "cite": "Dazzi et al., Psychological Medicine (2014) systematic review · AFSP · QPR Institute · NIMH",
           "claim": "Aliquem rogare num de suicidio cogitet ideam in mentem inseret.",
           "truth": "Falsum. Investigatio constans et clara est: rogare periculum NON auget. Saepe ut levamen venit — persona exspectabat ut aliquis animadverteret. Rogare est una ex rebus maxime tutantibus quas amicus facere potest."
         },
@@ -1935,12 +1935,12 @@
       "res_samhsa_what": "Repositorium foederale ~13,000 sedium curationis — therapia, psychiatria, curatio ambulatoria intensa, sedes habitandi, duplex diagnosis. Per codicem cursualem, per cautionem medicam quam habes, per linguam, per ministeria oblata cola. SAMHSA etiam Lineam Auxilii Nationalem 24/7 (1-800-662-4357) habet quae commendationes gratuitas dat.",
       "res_samhsa_who": "Quilibet in Civitatibus Foederatis curam continuam sanitatis mentis aut usus substantiarum quaerens",
       "res_school_what": "Ad hoc eruditi sunt. Fide secreti praeter securitatem tenentur. Ad curam externam coniungere, tecum cum parentibus loqui, et per hoc tecum manere possunt.",
-      "res_school_who": "Pleraeque scholae publicae consiliarium scholae habent, et multae psychologum scholae, ministrum socialem aut nutricem communicant. Si tua nullum habet, quilibet magister aut rector te ad auxilium coniungere potest",
+      "res_school_who": "Most public schools have a school counselor, and many share a school psychologist, social worker or nurse. If yours has none, any teacher or the principal can connect you to help",
       "res_trevor_what": "Gratuitum, secretum, 24/7. Proprie pro discrimine iuvenum LGBTQ+ eruditum. Iuvenes LGBTQ+ crebrioribus cogitationibus suicidii occurrunt; hoc subsidium pro illa veritate structum est.",
       "res_trevor_who": "Iuvenes LGBTQ+ et amici eos sustinentes (US)",
       "resource_groups": {
         "international": {
-          "desc": "Ministeria Civitatum Foederatarum supra ubi es fortasse non valent (Canada suum 988 et 211 habet). Hi indices reliquum orbem complectuntur.",
+          "desc": "The U.S. services above may not work where you are (Canada has its own 988 and 211). These directories cover the rest of the world.",
           "label": "Extra Civitates Foederatas?"
         },
         "lookup": {
@@ -1956,7 +1956,7 @@
           "label": "Ubique in Civitatibus Foederatis valet"
         },
         "school": {
-          "desc": "Saepe facillimus adultus ad adeundum inter diem scholae. Pleraeque scholae publicae Civitatum Foederatarum unum habent; si tua non habet, quilibet magister aut rector te ad auxilium coniungere potest.",
+          "desc": "Often the easiest adult to reach during the school day. Most U.S. public schools have one; if yours does not, any teacher or the principal can connect you to help.",
           "label": "Auxilium in schola"
         }
       },
@@ -2262,7 +2262,7 @@
         "ask_directly_listen_fully_and_bring": "Interroga directe, plene audi, et adultum adhibe qui adiuvare potest.",
         "ask_for_breaks_when_you_need": "Pete intervalla cum eis eges. ",
         "ask_gently_and_specifically_i_ve": "Interroga leniter et definite: \"Animadverti te nuper valde fessum et tacitum visum esse. Quomodo re vera vales?\"",
-        "asking_does_not_plant_the_idea": "Interrogare NON inserit consilium. Recensio systematica (Dazzi et al., 2014, Psychological Medicine) atque posterior meta-analysis (DeCou & Schumann, 2018) invenerunt directam interrogationem periculum non augere. Saepe levamen affert — homo exspectabat ut aliquis animadverteret.",
+        "asking_does_not_plant_the_idea": "Asking does NOT plant the idea. A systematic review (Dazzi et al., 2014, Psychological Medicine) and a later meta-analysis (DeCou & Schumann, 2018) found that asking directly does not increase risk. It often comes as a relief — the person was waiting for someone to notice.",
         "behavior": "MORES",
         "behavior_what_they_re_doing": "MORES — quid agunt",
         "below": "Infra: ",
@@ -2513,8 +2513,8 @@
         "sources_cite": "Fontes: {cite}",
         "sources_framework": "Fontes et ratio",
         "specific_methods_of_self_harm_descriptions": "certas rationes se laedendi, descriptiones conatuum suicidii, fabulas \"ante/post\", aut quodlibet argumentum quod tamquam instructio agere possit. Informatio consulto generalis est — in conscientiam, auxilium, et coniunctionem hominum cum subsidio intenta.",
-        "stanley_brown_2012_jama_psychiatry_the": "Stanley + Brown 2012, Cognitive and Behavioral Practice. Actus scribendi hoc consilium dum tranquillus es id in crisi parabile facit. Communica cum aliquo cui fidis — consiliario, parente, amico.",
-        "stanley_brown_2012_strongest_evidence_interventi": "Stanley + Brown 2012. Studium anni 2018 in JAMA Psychiatry consilium salutis cum cura subsequenti cum paucioribus crisibus posterioribus coniunxit. Aedifica TUUM consilium dum tranquillus es.",
+        "stanley_brown_2012_jama_psychiatry_the": "Stanley + Brown 2012, Cognitive and Behavioral Practice. The act of writing this plan when calm makes it accessible during crisis. Share with someone you trust — counselor, parent, friend.",
+        "stanley_brown_2012_strongest_evidence_interventi": "Stanley + Brown 2012. A 2018 JAMA Psychiatry study linked safety planning with follow-up to fewer later crises. Build YOUR plan when calm.",
         "stanley_brown_safety_plan": "Consilium salutis Stanley-Brown",
         "stanley_brown_safety_planning_intervention_is": "Interventio Consilii Salutis Stanley-Brown a Suicide Prevention Resource Center probatur et inter consilia salutis probationibus nixa maxime investigata est. Plena versio clinica cum perito percurritur.",
         "start": "▶ Incipe",
@@ -2728,7 +2728,7 @@
       "footer_trevor": "Trevor (LGBTQ+): 1-866-488-7386",
       "modal_741741": "Mitte HOME ad 741741 — Crisis Text Line",
       "modal_body": "Quod sentis verum est, nec solus id ferre debes. Homines infra ad audiendum eruditi sunt — te non iudicabunt, nec causa opus est ut eos petas. Si potes, adulto cui fidis hodie narra, etiamsi difficile videtur. Magni momenti es, et hoc momentum non est tota fabula.",
-      "modal_call_988": "Voca 988 — Suicide & Crisis Lifeline",
+      "modal_call_988": "Call 988 — Suicide & Crisis Lifeline",
       "modal_close": "Claude hoc — bene valeo",
       "modal_micro": "Si id proximis minutis mutatur, 988 semper adest.",
       "modal_or_text": "aut hic tange ut nuntium potius mittas: ",
@@ -2781,7 +2781,7 @@
             "3": "Hunc numerum per 1 ad 2 minuta serva.",
             "4": "Non opus est urgere aut niti; EXSPIRATIO PROLONGATA est vis agens."
           },
-          "why": "Exspiratio longior quam inspiratio systema nervosum autonomicum ad dominium parasympathicum (\"quies et digestio\") inclinat. Studia respirationis tardae moderatae inveniunt eam variabilitatem pulsus cordis augere et pulsum cordis intra pauca minuta demittere posse. Propositum non est remissio; est biologia."
+          "why": "A longer exhale than inhale shifts the autonomic nervous system toward parasympathetic dominance (\"rest and digest\"). Studies of slow, paced breathing find that it raises heart rate variability and can lower heart rate within a few minutes. The point is not relaxation; it is biology."
         },
         "paired": {
           "caution": "Si vulnus, syndromam doloris, aut hypermobilitatem habes, praeteri greges musculorum qui dolent. Tensio valida esse debet sed numquam dolorosa.",
@@ -2802,7 +2802,7 @@
           "headline": "Aqua frigida in faciem tuam",
           "label": "Temperatura",
           "steps": {
-            "0": "Pelvim aqua frigida ex epistomio imple (glacie non opus est).",
+            "0": "Fill a bowl with cold tap water (no ice needed).",
             "1": "Spiritum tuum retine.",
             "2": "Inclina te et faciem tuam a supra supercilia usque infra malas per 15-30 secunda submerge. (Si submergere non potes, fasciculum frigidum aut linteolum humidum super oculos et superiores malas potius tene.)",
             "3": "Erige te et naturaliter spira.",
