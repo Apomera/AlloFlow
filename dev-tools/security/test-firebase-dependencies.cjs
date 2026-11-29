@@ -82,8 +82,14 @@ test('existing handlers retain origin, authentication, App Check, quota and succ
     './web_source_fetch': { SourceFetchError: class extends Error {}, fetchPublicPage: async () => { upstreamCalls++; return source; } },
   };
   const context = { exports: {}, require: name => mocks[name] || deps(name), process: { env: {} },
-    console, URL, AbortController, setTimeout, clearTimeout,
-    fetch: async () => { upstreamCalls++; return { ok: true, json: async () => ({ organic: [{ link: 'https://example.test/article', title: 'Fixture article', snippet: 'Synthetic public text' }] }) }; },
+    console, URL, AbortController, setTimeout, clearTimeout, Buffer, TextDecoder,
+    // Since 2026-11-19 searchProxy reads the reply with a size limit (readBoundedResponseText): it looks at the
+    // content-length header and reads the body as text, so the fake reply carries both, like a real fetch Response.
+    fetch: async () => {
+      upstreamCalls++;
+      const body = JSON.stringify({ organic: [{ link: 'https://example.test/article', title: 'Fixture article', snippet: 'Synthetic public text' }] });
+      return { ok: true, status: 200, headers: { get: () => null }, text: async () => body, json: async () => JSON.parse(body) };
+    },
   };
   vm.runInNewContext(fs.readFileSync(path.join(functions, 'index.js'), 'utf8'), context);
   async function call(name, headers = {}, method = 'POST') {

@@ -29,6 +29,7 @@ def load_server(name, relative):
 SPEECH = load_server("optional_speech_security", "docker/edge-tts-server/server.py")
 NPU = load_server("optional_npu_security", "docker/npu_server.py")
 CHAT = {"messages": [{"role": "user", "content": "Synthetic classroom example."}]}
+TOKEN = "synthetic-test-token-" + "0" * 24  # 45 characters; the servers ask for 32 or more
 
 
 class OptionalServiceSecurity(unittest.TestCase):
@@ -118,9 +119,20 @@ class OptionalServiceSecurity(unittest.TestCase):
             work.assert_not_called()
             load.assert_not_called()
 
+    def test_npu_model_swap_is_refused_by_default(self):
+        # Since 2026-11-19 a client cannot switch models unless the server was started with --allow-model-swap.
+        with NPU.app.test_client() as client, patch.object(NPU, "generate", return_value="Hello classroom"), \
+                patch.object(NPU, "_active_id", "deepseek-r1-1.5b"), patch.object(NPU, "_allow_model_swap", False), \
+                patch.object(NPU, "load_model") as load:
+            response = client.post("/v1/chat/completions", json={**CHAT, "model": "phi-3.5-mini"})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.get_json()["model"], "deepseek-r1-1.5b")
+            load.assert_not_called()
+
     def test_npu_defaults_aliases_model_switch_and_response_shape(self):
         with NPU.app.test_client() as client, patch.object(NPU, "generate", return_value="Hello classroom"), \
-                patch.object(NPU, "_active_id", "deepseek-r1-1.5b"), patch.object(NPU, "load_model") as load:
+                patch.object(NPU, "_active_id", "deepseek-r1-1.5b"), patch.object(NPU, "_allow_model_swap", True), \
+                patch.object(NPU, "load_model") as load:
             response = client.post("/v1/chat/completions", json={**CHAT, "model": "client-alias"})
             self.assertEqual(response.status_code, 200)
             result = response.get_json()
@@ -162,6 +174,7 @@ class OptionalServiceSecurity(unittest.TestCase):
                 return self
 
         numpy = types.SimpleNamespace(argmax=lambda _value: 7, array=lambda _value, **_kw: Tensor(1),
+                                      asarray=lambda value, **_kw: value, nan_to_num=lambda value, **_kw: value, float64=float,
                                       concatenate=lambda items, **_kw: Tensor(sum(item.shape[1] for item in items)))
         session = types.SimpleNamespace(get_inputs=lambda: [types.SimpleNamespace(name="input_ids")],
                                         run=Mock(return_value=[Tensor(1)]))
@@ -258,9 +271,9 @@ class OptionalServiceSecurity(unittest.TestCase):
                     self.assertEqual(client.post(route, json=payload).status_code, 200)
 
     def test_origins_and_preflight_preserve_local_and_explicit_lan_clients(self):
-        for server, route, engine, payload, valid, env_key in (
-                (SPEECH, "/v1/audio/speech", "_run_edge_tts", {"input": "Hello"}, b"mp3", "ALLOFLOW_TTS_ALLOWED_ORIGINS"),
-                (NPU, "/v1/chat/completions", "generate", CHAT, "Hello", "ALLOFLOW_NPU_ALLOWED_ORIGINS")):
+        for server, route, engine, payload, valid, env_key, token_key in (
+                (SPEECH, "/v1/audio/speech", "_run_edge_tts", {"input": "Hello"}, b"mp3", "ALLOFLOW_TTS_ALLOWED_ORIGINS", "ALLOFLOW_TTS_API_TOKEN"),
+                (NPU, "/v1/chat/completions", "generate", CHAT, "Hello", "ALLOFLOW_NPU_ALLOWED_ORIGINS", "ALLOFLOW_NPU_API_TOKEN")):
             for origin in ("http://local\thost", "http://local\nhost", "http://localhost\r\nX-Test: yes", "http://local\x00host", "http://local\x7fhost"):
                 self.assertFalse(server.is_allowed_origin(origin))
             with server.app.test_client() as client, patch.object(server, engine, return_value=valid) as work:
@@ -269,11 +282,16 @@ class OptionalServiceSecurity(unittest.TestCase):
                     self.assertEqual(response.status_code, 403)
                     self.assertNotIn("Access-Control-Allow-Origin", response.headers)
                 work.assert_not_called()
-                with patch.dict(os.environ, {env_key: "http://192.168.1.50:3000"}):
+                # Since 2026-11-19 extra origins without a token of 32+ characters are refused as misconfigured.
+                with patch.dict(os.environ, {env_key: "http://192.168.1.50:3000", token_key: ""}):
+                    response = client.post(route, json=payload, headers={"Origin": "http://localhost:3000"})
+                    self.assertEqual(response.status_code, 503)
+                work.assert_not_called()
+                with patch.dict(os.environ, {env_key: "http://192.168.1.50:3000", token_key: TOKEN}):
                     for origin in (None, "http://localhost:3000", "http://127.0.0.1:32170", "http://[::1]:3000",
                                    "https://alloflow-cdn.pages.dev", "http://192.168.1.50:3000"):
                         headers = {"Origin": origin} if origin else {}
-                        response = client.post(route, json=payload, headers=headers)
+                        response = client.post(route, json=payload, headers={**headers, "Authorization": "Bearer " + TOKEN})
                         self.assertEqual(response.status_code, 200)
                         self.assertEqual(response.headers.get("Access-Control-Allow-Origin"), origin)
                         self.assertIn("Origin", response.headers["Vary"])
@@ -282,25 +300,66 @@ class OptionalServiceSecurity(unittest.TestCase):
                         self.assertEqual(response.headers.get("Access-Control-Allow-Origin"), origin)
 
     def test_npu_default_listener_and_explicit_lan_override(self):
-        for args, host in (([], "127.0.0.1"), (["--host", "192.168.1.50", "--port", "11436"], "192.168.1.50")):
-            with patch.object(NPU, "load_model"), patch.object(NPU.app, "run") as run, contextlib.redirect_stdout(io.StringIO()):
+        # main() sets these module globals; put them back so later tests see a loopback server again.
+        for name in ("_require_api_token", "_bound_host", "_allow_model_swap"):
+            keep = patch.object(NPU, name, getattr(NPU, name))
+            keep.start()
+            self.addCleanup(keep.stop)
+        lan = ["--host", "192.168.1.50", "--port", "11436"]
+        for args, host in (([], "127.0.0.1"), (lan, "192.168.1.50")):
+            with patch.dict(os.environ, {"ALLOFLOW_NPU_API_TOKEN": TOKEN}), patch.object(NPU, "load_model"), \
+                    patch.object(NPU.app, "run") as run, contextlib.redirect_stdout(io.StringIO()):
                 NPU.main(args)
                 run.assert_called_once_with(host=host, port=11436 if args else 11435, debug=False)
+        # Since 2026-11-19 a LAN address without a token of 32+ characters is refused before anything listens.
+        with patch.dict(os.environ, {"ALLOFLOW_NPU_API_TOKEN": ""}), patch.object(NPU, "load_model"), \
+                patch.object(NPU.app, "run") as run, contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                NPU.main(lan)
+            run.assert_not_called()
 
 
 @unittest.skipUnless(shutil.which("docker") or os.environ.get("GITHUB_ACTIONS") == "true",
                      "Docker Compose is not installed locally; config integration runs in CI")
 class ComposeNetworkDefaults(unittest.TestCase):
+    def render(self, extra):
+        with tempfile.TemporaryDirectory() as temp:
+            env_file = pathlib.Path(temp) / "empty.env"
+            env_file.write_text("", encoding="utf-8")
+            env = {key: value for key, value in os.environ.items()
+                   if not key.startswith(("ALLOFLOW_", "COMPOSE_")) and key != "SEARXNG_SECRET"
+                   and key not in ("WEB_PORT", "PB_PORT", "OLLAMA_PORT", "FLUX_PORT", "TTS_PORT", "PIPER_PORT", "SEARCH_PORT")}
+            env.update(extra)
+            return subprocess.run(["docker", "compose", "--profile", "*", "--env-file", str(env_file), "-f",
+                                   str(ROOT / "docker/docker-compose.yml"), "config", "--format", "json"],
+                                  env=env, capture_output=True, text=True, timeout=30)
+
+    def test_searxng_secret_is_required(self):
+        # Since 2026-11-19 Compose refuses to render without SEARXNG_SECRET.
+        result = self.render({})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("SEARXNG_SECRET", result.stderr)
+
+    def test_frontend_lan_address_leaves_backends_on_this_computer(self):
+        result = self.render({"SEARXNG_SECRET": "0" * 64, "ALLOFLOW_BIND_ADDRESS": "192.168.1.50"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        services = json.loads(result.stdout)["services"]
+        for name, service in services.items():
+            for port in service.get("ports", []):
+                self.assertEqual(port["host_ip"], "192.168.1.50" if name == "frontend" else "127.0.0.1", name)
+
     def test_rendered_compose_defaults_and_explicit_lan_bindings(self):
         for address in (None, "192.168.1.50", "0.0.0.0"):
             with self.subTest(address=address), tempfile.TemporaryDirectory() as temp:
                 env_file = pathlib.Path(temp) / "empty.env"
                 env_file.write_text("", encoding="utf-8")
                 env = {key: value for key, value in os.environ.items()
-                       if not key.startswith(("ALLOFLOW_", "COMPOSE_"))
+                       if not key.startswith(("ALLOFLOW_", "COMPOSE_")) and key != "SEARXNG_SECRET"
                        and key not in ("WEB_PORT", "PB_PORT", "OLLAMA_PORT", "FLUX_PORT", "TTS_PORT", "PIPER_PORT", "SEARCH_PORT")}
+                env["SEARXNG_SECRET"] = "0" * 64
                 if address:
                     env["ALLOFLOW_BIND_ADDRESS"] = address
+                    env["ALLOFLOW_BACKEND_BIND_ADDRESS"] = address
                     env["ALLOFLOW_TTS_ALLOWED_ORIGINS"] = "http://192.168.1.50:3000"
                     env["TTS_PORT"] = "15001"
                 result = subprocess.run(["docker", "compose", "--profile", "*", "--env-file", str(env_file), "-f",
