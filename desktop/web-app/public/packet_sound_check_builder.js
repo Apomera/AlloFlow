@@ -125,7 +125,7 @@
         { id: 'A5-1', word: 'map', prompt: 'Put these sounds together: /m/ - /a/ - /p/.', answer: 'map', choices: ['map', 'mop', 'mat', 'nap'] },
         { id: 'A5-2', word: 'red', prompt: 'Put these sounds together: /r/ - /e/ - /d/.', answer: 'red', choices: ['red', 'bed', 'rod', 'fed'] },
         { id: 'A5-3', word: 'bus', prompt: 'How many sounds are in "bus"?', answer: '3', choices: ['3', '2', '4', '1'] },
-        { id: 'A5-4', word: 'ship', prompt: 'How many sounds are in "ship"? (/sh/-/i/-/p/)', answer: '3', choices: ['3', '4', '2', '5'] },
+        { id: 'A5-4', word: 'ship', prompt: 'How many sounds are in "ship"?', answer: '3', choices: ['3', '4', '2', '5'] },
       ],
       6: [
         { id: 'A6-1', word: 'stop', prompt: 'Say "stop" without /s/.', answer: 'top', choices: ['top', 'sop', 'pot', 'hop'] },
@@ -169,7 +169,7 @@
         { id: 'B5-1', word: 'sit', prompt: 'Put these sounds together: /s/ - /i/ - /t/.', answer: 'sit', choices: ['sit', 'sat', 'set', 'fit'] },
         { id: 'B5-2', word: 'mug', prompt: 'Put these sounds together: /m/ - /u/ - /g/.', answer: 'mug', choices: ['mug', 'bug', 'rug', 'mud'] },
         { id: 'B5-3', word: 'cat', prompt: 'How many sounds are in "cat"?', answer: '3', choices: ['3', '2', '4', '1'] },
-        { id: 'B5-4', word: 'chin', prompt: 'How many sounds are in "chin"? (/ch/-/i/-/n/)', answer: '3', choices: ['3', '4', '2', '5'] },
+        { id: 'B5-4', word: 'chin', prompt: 'How many sounds are in "chin"?', answer: '3', choices: ['3', '4', '2', '5'] },
       ],
       6: [
         { id: 'B6-1', word: 'spin', prompt: 'Say "spin" without /s/.', answer: 'pin', choices: ['pin', 'sin', 'pan', 'fin'] },
@@ -205,7 +205,7 @@
       ],
       4: [
         { id: 'C4-1', word: 'map', prompt: 'What is the last sound in "map"?', answer: '/p/', choices: ['/p/', '/m/', '/b/', '/t/'] },
-        { id: 'C4-2', word: 'fox', prompt: 'What is the last sound in "fox"?', answer: '/s/', choices: ['/s/', '/f/', '/t/', '/k/'] },
+        { id: 'C4-2', word: 'bus', prompt: 'What is the last sound in "bus"?', answer: '/s/', choices: ['/s/', '/b/', '/t/', '/k/'] },
         { id: 'C4-3', word: 'bed', prompt: 'What is the middle sound in "bed"?', answer: '/e/', choices: ['/e/', '/a/', '/i/', '/o/'] },
         { id: 'C4-4', word: 'sun', prompt: 'What is the middle sound in "sun"?', answer: '/u/', choices: ['/u/', '/a/', '/e/', '/o/'] },
       ],
@@ -213,7 +213,7 @@
         { id: 'C5-1', word: 'hop', prompt: 'Put these sounds together: /h/ - /o/ - /p/.', answer: 'hop', choices: ['hop', 'hat', 'hip', 'top'] },
         { id: 'C5-2', word: 'fin', prompt: 'Put these sounds together: /f/ - /i/ - /n/.', answer: 'fin', choices: ['fin', 'fan', 'fun', 'pin'] },
         { id: 'C5-3', word: 'dog', prompt: 'How many sounds are in "dog"?', answer: '3', choices: ['3', '2', '4', '1'] },
-        { id: 'C5-4', word: 'fish', prompt: 'How many sounds are in "fish"? (/f/-/i/-/sh/)', answer: '3', choices: ['3', '4', '2', '5'] },
+        { id: 'C5-4', word: 'fish', prompt: 'How many sounds are in "fish"?', answer: '3', choices: ['3', '4', '2', '5'] },
       ],
       6: [
         { id: 'C6-1', word: 'sled', prompt: 'Say "sled" without /s/.', answer: 'led', choices: ['led', 'red', 'bed', 'fed'] },
@@ -240,6 +240,44 @@
   function formItems(form, level) {
     var f = FORMS[String(form || 'A').toUpperCase()] || FORMS.A;
     return (f[Number(level)] || []).slice();
+  }
+
+  function randomFloat(rng) {
+    if (typeof rng === 'function') return rng();
+    try {
+      if (typeof crypto !== 'undefined' && crypto && typeof crypto.getRandomValues === 'function') {
+        var u = new Uint32Array(1);
+        crypto.getRandomValues(u);
+        return u[0] / 4294967296;
+      }
+    } catch (_) {}
+    return Math.random();
+  }
+
+  // Fisher-Yates shuffle so the correct answer is never in a predictable slot cycle.
+  function shuffleChoices(choices, rng) {
+    var arr = Array.isArray(choices) ? choices.slice() : [];
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(randomFloat(rng) * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  // Strip linguist slashes so device speech never reads "slash ess slash" aloud.
+  function spokenPrompt(prompt) {
+    return String(prompt || '')
+      .replace(/\/([^\/]+)\/\s*-\s*\/([^\/]+)\/\s*-\s*\/([^\/]+)\//g, '$1, $2, $3')
+      .replace(/\/([^\/]+)\//g, 'the sound "$1"');
+  }
+
+  // In student mode, display clean letters/digraphs instead of raw slash notation.
+  function formatChoiceLabel(choice, mode) {
+    var s = String(choice == null ? '' : choice);
+    if (mode === 'student' && /^\/[^\/]+\/$/.test(s)) return s.slice(1, -1);
+    return s;
   }
 
   // Deterministic adaptive branching engine.
@@ -325,6 +363,8 @@
         automatic: automatic,
         slow: slow,
         ms: ms,
+        choicePositions: Array.isArray(entry.choicePositions) ? entry.choicePositions.slice() : null,
+        correctSlot: Number(entry.correctSlot) || 0,
       };
       bucket.items.push(rec);
       history.push(rec);
@@ -340,16 +380,12 @@
       var levelTotal = formItems(form, curLevel).length;
 
       // Early step-down after 3 items when struggling on a level with room below and no floor yet.
+      // Always continue stepping down until a floor is found or Level 1 is reached.
       if (curIdx === 3 && bucket.right < 2 && !hasFloor() && nextUnvisitedBelow(curLevel)) {
         bucket.status = 'teach_next';
         consecutiveLow++;
-        if (consecutiveLow >= 2) {
-          done = true;
-          stopReason = 'two_low_levels';
-        } else {
-          curLevel = nextUnvisitedBelow(curLevel);
-          curIdx = 0;
-        }
+        curLevel = nextUnvisitedBelow(curLevel);
+        curIdx = 0;
         return summary();
       }
 
@@ -371,12 +407,12 @@
           bucket.status = 'teach_next';
           if (bucket.right <= 1) consecutiveLow++;
           else consecutiveLow = 0;
-          if (consecutiveLow >= 2) {
-            done = true;
-            stopReason = 'two_low_levels';
-          } else if (!hasFloor() && nextUnvisitedBelow(curLevel)) {
+          if (!hasFloor() && nextUnvisitedBelow(curLevel)) {
             curLevel = nextUnvisitedBelow(curLevel);
             curIdx = 0;
+          } else if (hasFloor() && consecutiveLow >= 2) {
+            done = true;
+            stopReason = 'two_low_levels';
           } else {
             done = true;
             stopReason = hasFloor() ? 'target_found' : 'level_1_target';
@@ -428,7 +464,7 @@
     function undo() {
       if (!history.length) return summary();
       var keep = history.slice(0, -1).map(function (h) {
-        return { correct: h.correct, automatic: h.automatic, response: h.response, ms: h.ms };
+        return { correct: h.correct, automatic: h.automatic, response: h.response, ms: h.ms, choicePositions: h.choicePositions, correctSlot: h.correctSlot };
       });
       curLevel = startLevel;
       curIdx = 0;
@@ -483,7 +519,8 @@
         correct: !!h.correct,
         done: true,
         ms: h.ms || 0,
-        supports: { level: h.level, automatic: h.automatic ? 1 : 0, slow: h.slow ? 1 : 0 },
+        supports: { level: h.level, automatic: h.automatic ? 1 : 0, slow: h.slow ? 1 : 0, correctSlot: h.correctSlot || 0 },
+        choicePositions: h.choicePositions || null,
         practice: null,
         flag: h.slow ? 'slow' : '',
       };
@@ -521,6 +558,12 @@
         elapsedS: durationS,
         completion: sum.stopReason === 'stopped_early' ? 'ended_early' : 'complete',
         teachNextLevel: sum.teachNext ? sum.teachNext.level : null,
+        deliveryMode: sum.mode || 'adult',
+        startLevel: sum.startLevel || 3,
+        appVersion: VERSION,
+        replays: Number(m.replays) || 0,
+        audioFailures: Number(m.audioFailures) || 0,
+        homeLanguageOn: !!m.homeLanguageOn,
       },
       items: items,
     };
@@ -530,7 +573,7 @@
       'digits_correct', 'digits_possible'];
     var rows = [header.map(csvCell).join(',')];
     items.forEach(function (it) {
-      var sup = 'level=' + it.supports.level + (it.supports.automatic ? ';automatic=1' : (it.supports.slow ? ';slow=1' : ''));
+      var sup = 'level=' + it.supports.level + (it.supports.automatic ? ';automatic=1' : (it.supports.slow ? ';slow=1' : '')) + (it.supports.correctSlot ? ';slot=' + it.supports.correctSlot : '');
       rows.push([
         'alloflow-packet-result/1', sid, packetId, 'v1', form, 'check', student, startedLocal, localIso, durationS,
         it.n, it.itemId, 'sound_check', it.activityTitle, '1', it.word, it.target, it.responses.join(' | '),
@@ -656,7 +699,7 @@
     var form = ['A', 'B', 'C'].indexOf(String(o.form || 'A').toUpperCase()) >= 0 ? String(o.form).toUpperCase() : 'A';
     var startLevel = Math.max(1, Math.min(7, Number(o.startLevel) || 3));
     var mode = o.mode === 'student' ? 'student' : 'adult';
-    var title = String(o.title || ('Adaptive Sound Skills Check (Form ' + form + ')')).trim().slice(0, 120);
+    var title = String(o.title || ('Branching Sound Skills Check (Form ' + form + ')')).trim().slice(0, 120);
     var studentCode = String(o.studentCode || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 40);
     var biPack = bilingualPack(o.homeLang);
     var qrCrypto = o.qrCrypto || root.AlloPacketQrCrypto || null;
@@ -729,21 +772,25 @@
       'var cAdj=mk("select",{id:"c-adj"}),cAni=mk("select",{id:"c-ani"});',
       'var whoFixed=CFG.studentCode?mk("p",{id:"c-fixed","class":"hint",text:"Student code name: "+CFG.studentCode}):null;',
       'var nameGrid=mk("div",{"class":"grid",hidden:!!CFG.studentCode},[mk("div",{},[mk("label",{"for":"c-adj",text:"Student code name (first word)"}),cAdj]),mk("div",{},[mk("label",{"for":"c-ani",text:"Student code name (second word)"}),cAni])]);',
-      'var sSetup=mk("section",{id:"s-setup","class":"card"},[mk("h2",{text:"Get ready"}),sBi,whoFixed,nameGrid,mk("p",{"class":"hint",text:"Form "+CFG.form+" · Starts at Level "+CFG.startLevel+" · "+(CFG.mode==="student"?"Student 4-choice mode":"Adult-led 2-second mode")}),mk("div",{"class":"row"},[mk("button",{id:"b-start",type:"button","class":"primary",text:"Start check"})])]);',
+      'var sSetup=mk("section",{id:"s-setup","class":"card"},[mk("h2",{text:"Get ready"}),sBi,whoFixed,nameGrid,mk("p",{"class":"hint",text:"Form "+CFG.form+" · Starts at Level "+CFG.startLevel+" · "+(CFG.mode==="student"?"Student 4-choice mode":"Adult-led 2-second mode")}),mk("p",{id:"s-note","class":"hint",role:"alert",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-start",type:"button","class":"primary",text:"Start check"})])]);',
       'var sRun=mk("section",{id:"s-run","class":"card",hidden:true},[mk("h2",{id:"r-level",tabindex:"-1"}),mk("p",{id:"r-meta","class":"hint"}),rBi,mk("div",{"class":"prompt-box"},[mk("p",{id:"r-prompt","class":"prompt"}),mk("p",{id:"r-exp","class":"expected",hidden:true}),mk("p",{id:"r-note","class":"hint",role:"status",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-speak",type:"button",text:"Read prompt aloud (R)"}),mk("span",{id:"r-timer","class":"hint",text:"0.0 s"})])]),mk("div",{id:"r-adult","class":"row"},[mk("button",{id:"b-quick",type:"button","class":"primary",text:"Quick (< 2 s) [1]"}),mk("button",{id:"b-slow",type:"button",text:"Slow (2+ s) [2]"}),mk("button",{id:"b-miss",type:"button",text:"Missed [3]"})]),mk("div",{id:"r-choices","class":"choices",role:"group","aria-label":"Answer choices",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-undo",type:"button",text:"Undo last item (Z)",hidden:true}),mk("button",{id:"b-stop",type:"button",text:"Stop check now"})])]);',
       'var qrWrap=mk("div",{id:"d-qr-wrap","class":"qr-box",hidden:true},[mk("p",{id:"d-qr-head","class":"hint",text:"Sealed QR for teacher (key "+CFG.qrFp+")"}),mk("div",{id:"d-qr-img"}),mk("p",{id:"d-qr-note","class":"hint"})]);',
       'var bQr=CFG.qrPublicKey?mk("button",{id:"b-qr",type:"button","class":"primary",text:"Show sealed QR for teacher"}):null;',
-      'var sDone=mk("section",{id:"s-done","class":"card",hidden:true},[mk("h2",{id:"d-title",tabindex:"-1",text:"Check summary"}),dBi,mk("p",{id:"d-lead"}),mk("div",{id:"d-levels"}),mk("p",{id:"d-next"}),qrWrap,mk("div",{"class":"row"},[bQr,mk("button",{id:"b-csv",type:"button","class":bQr?"":"primary",text:"Save results CSV"}),mk("button",{id:"b-json",type:"button",text:"Save results JSON"}),mk("button",{id:"b-print",type:"button",text:"Print summary"}),mk("button",{id:"b-again",type:"button",text:"Check another student"})]),mk("p",{id:"d-said","class":"hint",role:"status"})]);',
+      'var tDetails=mk("details",{id:"d-teacher-wrap",open:CFG.mode!=="student"},[mk("summary",{text:"Teacher summary"}),mk("p",{id:"d-lead"}),mk("div",{id:"d-levels"}),mk("p",{id:"d-next"})]);',
+      'var sDone=mk("section",{id:"s-done","class":"card",hidden:true},[mk("h2",{id:"d-title",tabindex:"-1",text:CFG.mode==="student"?"All done!":"Check summary"}),dBi,mk("p",{id:"d-student-msg","class":"hint",hidden:CFG.mode!=="student",text:"Great work! Save your results file or show the QR code to your teacher."}),qrWrap,mk("div",{"class":"row"},[bQr,mk("button",{id:"b-csv",type:"button","class":bQr?"":"primary",text:"Save results CSV"}),mk("button",{id:"b-json",type:"button",text:"Save results JSON"}),mk("button",{id:"b-print",type:"button",text:"Print summary"}),mk("button",{id:"b-again",type:"button",text:"Check another student"})]),tDetails,mk("p",{id:"d-said","class":"hint",role:"status"})]);',
       'app.appendChild(sSetup);app.appendChild(sRun);app.appendChild(sDone);',
       'function syncBi(){if(!CFG.bi)return;if(sBi)sBi.hidden=!biOn;if(rBi)rBi.hidden=!biOn;if(dBi)dBi.hidden=!biOn;var bt=$("b-bi");if(bt){bt.setAttribute("aria-pressed",biOn?"true":"false");bt.textContent=biOn?(CFG.bi.nativeName+" ("+CFG.bi.engOnly+")"):CFG.bi.nativeName;}}',
       'if($("b-bi"))$("b-bi").onclick=function(){biOn=!biOn;syncBi();};',
       'function lvlInfo(n){for(var i=0;i<CFG.levels.length;i++)if(CFG.levels[i].level===Number(n))return CFG.levels[i];return CFG.levels[0];}',
       'function fill(sel,arr,ph){sel.textContent="";var o0=document.createElement("option");o0.value="";o0.textContent=ph;sel.appendChild(o0);arr.forEach(function(w){var o=document.createElement("option");o.value=w;o.textContent=w;sel.appendChild(o);});}',
       'fill(cAdj,ADJ,"Pick first word");fill(cAni,ANI,"Pick second word");',
-      'var state=null,timerId=0,startedAt=0,itemAt=0,lastFiles=null;',
+      'var state=null,timerId=0,startedAt=0,itemAt=0,lastFiles=null,replays=0,audioFailures=0;',
+      'function shuf(a){var r=a.slice();for(var i=r.length-1;i>0;i--){var x;try{var u=new Uint32Array(1);win.crypto.getRandomValues(u);x=u[0]/4294967296;}catch(_){x=Math.random();}var j=Math.floor(x*(i+1)),t=r[i];r[i]=r[j];r[j]=t;}return r;}',
+      'function spkPrompt(p){return String(p||"").replace(/\\/([^\\/]+)\\/\\s*-\\s*\\/([^\\/]+)\\/\\s*-\\s*\\/([^\\/]+)\\//g,"$1, $2, $3").replace(/\\/([^\\/]+)\\//g,"the sound $1");}',
+      'function fmtChoice(c){var s=String(c==null?"":c);return CFG.mode==="student"&&/^\/[^\/]+\/$/.test(s)?s.slice(1,-1):s;}',
       'function stopT(){if(timerId){clearInterval(timerId);timerId=0;}}',
-      'function startT(){stopT();itemAt=Date.now();$("r-timer").textContent="0.0 s";timerId=setInterval(function(){var s=(Date.now()-itemAt)/1000;$("r-timer").textContent=s.toFixed(1)+" s"+(s>=2?" (2+ s)":"");},100);}',
-      'function speakText(txt){try{if(!win.speechSynthesis||typeof SpeechSynthesisUtterance!=="function"){$("r-note").hidden=false;$("r-note").textContent="Device voice is not available in this browser — read the prompt aloud.";return;}var vs=win.speechSynthesis.getVoices?win.speechSynthesis.getVoices():[];var en=vs.filter(function(v){return v&&/^en/i.test(v.lang||"");});var loc=en.filter(function(v){return v.localService;});var pick=loc[0]||en[0]||vs[0]||null;win.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(String(txt||""));if(pick)u.voice=pick;u.lang="en-US";u.rate=0.9;win.speechSynthesis.speak(u);}catch(_){}}',
+      'function startT(){stopT();itemAt=Date.now();if(CFG.mode==="student"){$("r-timer").hidden=true;return;}$("r-timer").hidden=false;$("r-timer").textContent="0.0 s";timerId=setInterval(function(){var s=(Date.now()-itemAt)/1000;$("r-timer").textContent=s.toFixed(1)+" s"+(s>=2?" (2+ s)":"");},100);}',
+      'function speakText(txt){try{if(!win.speechSynthesis||typeof SpeechSynthesisUtterance!=="function"){audioFailures++;$("r-note").hidden=false;$("r-note").textContent="Device voice is not available in this browser — an adult should read the prompt aloud.";return;}var vs=win.speechSynthesis.getVoices?win.speechSynthesis.getVoices():[];var en=vs.filter(function(v){return v&&/^en/i.test(v.lang||"");});var loc=en.filter(function(v){return v.localService;});var pick=loc[0]||en[0]||vs[0]||null;if(!loc.length){$("r-note").hidden=false;$("r-note").textContent=pick?"No local voice detected — if audio does not play offline, an adult should read aloud.":"No device voice detected — an adult should read the prompt aloud.";if(!pick){audioFailures++;return;}}win.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(spkPrompt(txt));if(pick)u.voice=pick;u.lang="en-US";u.rate=0.9;u.onerror=function(){audioFailures++;$("r-note").hidden=false;$("r-note").textContent="Audio could not play on this device — read the prompt aloud.";};win.speechSynthesis.speak(u);}catch(_){audioFailures++;}}',
       'function show(id){["s-setup","s-run","s-done"].forEach(function(k){$(k).hidden=k!==id;});}',
       'function mkEngine(){var curLevel=CFG.startLevel,curIdx=0,visited={},history=[],done=false,stopReason="",low=0;',
       'function buck(l){if(!visited[l])visited[l]={level:l,items:[],right:0,automatic:0,slow:0,missed:0,status:"in_progress"};return visited[l];}',
@@ -755,32 +802,32 @@
       'var teach=lvls.filter(function(x){return x.status==="teach_next";});var slowL=lvls.filter(function(x){return x.status==="accurate_slow";});',
       'return{form:CFG.form,mode:CFG.mode,done:done,stopReason:stopReason,itemsGiven:history.length,totalRight:history.filter(function(h){return h.correct;}).length,totalAutomatic:history.filter(function(h){return h.automatic;}).length,levelsChecked:lvls,teachNext:teach[0]||slowL[0]||null,history:history.slice()};}',
       'function rec(e){if(done)return sum();var c=cur();if(!c){done=true;return sum();}var b=buck(curLevel);var ok=!!e.correct;var ms=Math.max(0,Number(e.ms)||0);var auto=ok&&(e.automatic!==undefined?!!e.automatic:ms<=CFG.autoMs);var sl=ok&&!auto;',
-      'var r={n:history.length+1,level:curLevel,itemId:c.item.id,word:c.item.word,target:c.item.answer,response:String(e.response!=null?e.response:(ok?c.item.answer:"missed")),correct:ok,automatic:auto,slow:sl,ms:ms};',
+      'var r={n:history.length+1,level:curLevel,itemId:c.item.id,word:c.item.word,target:c.item.answer,response:String(e.response!=null?e.response:(ok?c.item.answer:"missed")),correct:ok,automatic:auto,slow:sl,ms:ms,choicePositions:Array.isArray(e.choicePositions)?e.choicePositions.slice():null,correctSlot:Number(e.correctSlot)||0};',
       'b.items.push(r);history.push(r);if(ok){b.right++;if(auto)b.automatic++;else b.slow++;}else b.missed++;curIdx++;var tot=(CFG.itemsByLevel[curLevel]||[]).length;',
-      'if(curIdx===3&&b.right<2&&!hasFloor()&&below(curLevel)){b.status="teach_next";low++;if(low>=2){done=true;stopReason="two_low_levels";}else{curLevel=below(curLevel);curIdx=0;}return sum();}',
-      'if(curIdx>=tot){if(b.right>=3){b.status=b.automatic>=3?"solid":"accurate_slow";low=0;var up=above(curLevel);var hf=Object.keys(visited).some(function(k){return Number(k)>curLevel&&visited[k].status==="teach_next";});if(up&&!hf){curLevel=up;curIdx=0;}else{done=true;stopReason=hf?"floor_and_target_found":"top_level_complete";}}else{b.status="teach_next";low=b.right<=1?low+1:0;if(low>=2){done=true;stopReason="two_low_levels";}else if(!hasFloor()&&below(curLevel)){curLevel=below(curLevel);curIdx=0;}else{done=true;stopReason=hasFloor()?"target_found":"level_1_target";}}}return sum();}',
-      'function undo(){if(!history.length)return sum();var kp=history.slice(0,-1).map(function(h){return{correct:h.correct,automatic:h.automatic,response:h.response,ms:h.ms};});curLevel=CFG.startLevel;curIdx=0;visited={};history=[];done=false;stopReason="";low=0;kp.forEach(function(e){rec(e);});return sum();}',
+      'if(curIdx===3&&b.right<2&&!hasFloor()&&below(curLevel)){b.status="teach_next";low++;curLevel=below(curLevel);curIdx=0;return sum();}',
+      'if(curIdx>=tot){if(b.right>=3){b.status=b.automatic>=3?"solid":"accurate_slow";low=0;var up=above(curLevel);var hf=Object.keys(visited).some(function(k){return Number(k)>curLevel&&visited[k].status==="teach_next";});if(up&&!hf){curLevel=up;curIdx=0;}else{done=true;stopReason=hf?"floor_and_target_found":"top_level_complete";}}else{b.status="teach_next";low=b.right<=1?low+1:0;if(!hasFloor()&&below(curLevel)){curLevel=below(curLevel);curIdx=0;}else if(hasFloor()&&low>=2){done=true;stopReason="two_low_levels";}else{done=true;stopReason=hasFloor()?"target_found":"level_1_target";}}}return sum();}',
+      'function undo(){if(!history.length)return sum();var kp=history.slice(0,-1).map(function(h){return{correct:h.correct,automatic:h.automatic,response:h.response,ms:h.ms,choicePositions:h.choicePositions,correctSlot:h.correctSlot};});curLevel=CFG.startLevel;curIdx=0;visited={};history=[];done=false;stopReason="";low=0;kp.forEach(function(e){rec(e);});return sum();}',
       'return{cur:cur,rec:rec,undo:undo,sum:sum,stop:function(){done=true;stopReason="stopped_early";return sum();}};}',
       'function cell(v){var s=String(v==null?"":v);if(/^[=+\\-@\\t\\r]/.test(s))s="\'"+s;return \'"\'+s.replace(/"/g,\'""\')+\'"\';}',
       'function buildFiles(s,who){var now=new Date(),dur=Math.max(1,Math.round((Date.now()-startedAt)/1000)),st=new Date(now.getTime()-dur*1000),iso=now.toISOString(),isoS=st.toISOString(),loc=locIso(now),locS=locIso(st),sid="sc-"+Math.abs(now.getTime()).toString(36),pid="sound-skills-check-"+CFG.form.toLowerCase(),ttl="Sound Skills Check (Form "+CFG.form+")";',
-      'var items=s.history.map(function(h,i){return{n:i+1,itemId:h.itemId,activity:"sound_check",activityTitle:"Sound Skills Check (L"+h.level+" "+lvlInfo(h.level).shortName+")",word:h.word,target:h.target,responses:[h.response],attempts:1,firstTry:!!h.correct,correct:!!h.correct,done:true,ms:h.ms||0,supports:{level:h.level,automatic:h.automatic?1:0,slow:h.slow?1:0},practice:null,flag:h.slow?"slow":""};});',
-      'var j={kind:"alloflow-take-home-result",schemaVersion:3,player:CFG.version,sessionId:sid,packet:{id:pid,version:"v1",engine:"alloflow-packet/1",form:CFG.form,mode:"check"},lessonId:pid,revision:"v1",lessonTitle:ttl,activityTitles:{sound_check:"Sound Skills Check"},learner:who,learnerName:who,startedAt:isoS,finishedAt:iso,startedLocal:locS,finishedLocal:loc,durationMs:dur*1000,timesAreFromTheLearnerDevice:true,score:{measure:CFG.measure,score:s.totalRight,scoreUnit:CFG.scoreUnit,unit:CFG.scoreUnit,value:s.totalRight,itemsCorrect:s.totalRight,itemsAttempted:s.itemsGiven,correct:s.totalRight,attempted:s.itemsGiven,automatic:s.totalAutomatic,elapsedS:dur,completion:s.stopReason==="stopped_early"?"ended_early":"complete",teachNextLevel:s.teachNext?s.teachNext.level:null},items:items};',
+      'var items=s.history.map(function(h,i){return{n:i+1,itemId:h.itemId,activity:"sound_check",activityTitle:"Sound Skills Check (L"+h.level+" "+lvlInfo(h.level).shortName+")",word:h.word,target:h.target,responses:[h.response],attempts:1,firstTry:!!h.correct,correct:!!h.correct,done:true,ms:h.ms||0,supports:{level:h.level,automatic:h.automatic?1:0,slow:h.slow?1:0,correctSlot:h.correctSlot||0},choicePositions:h.choicePositions||null,practice:null,flag:h.slow?"slow":""};});',
+      'var j={kind:"alloflow-take-home-result",schemaVersion:3,player:CFG.version,sessionId:sid,packet:{id:pid,version:"v1",engine:"alloflow-packet/1",form:CFG.form,mode:"check"},lessonId:pid,revision:"v1",lessonTitle:ttl,activityTitles:{sound_check:"Sound Skills Check"},learner:who,learnerName:who,startedAt:isoS,finishedAt:iso,startedLocal:locS,finishedLocal:loc,durationMs:dur*1000,timesAreFromTheLearnerDevice:true,score:{measure:CFG.measure,score:s.totalRight,scoreUnit:CFG.scoreUnit,unit:CFG.scoreUnit,value:s.totalRight,itemsCorrect:s.totalRight,itemsAttempted:s.itemsGiven,correct:s.totalRight,attempted:s.itemsGiven,automatic:s.totalAutomatic,elapsedS:dur,completion:s.stopReason==="stopped_early"?"ended_early":"complete",teachNextLevel:s.teachNext?s.teachNext.level:null,deliveryMode:CFG.mode,startLevel:CFG.startLevel,appVersion:CFG.version,replays:replays,audioFailures:audioFailures,homeLanguageOn:!!(CFG.bi&&biOn)},items:items};',
       'var hdr=["format","session_id","packet_id","packet_version","form","mode","learner","started_local","finished_local","duration_s","item_n","item_id","activity","activity_title","scored","word","target","responses","correct","first_try","tries","time_ms","supports","flag","digits_correct","digits_possible"];',
-      'var rows=[hdr.map(cell).join(",")];items.forEach(function(it){var sup="level="+it.supports.level+(it.supports.automatic?";automatic=1":(it.supports.slow?";slow=1":""));rows.push(["alloflow-packet-result/1",sid,pid,"v1",CFG.form,"check",who,locS,loc,dur,it.n,it.itemId,"sound_check",it.activityTitle,"1",it.word,it.target,it.responses.join(" | "),it.correct?"1":"0",it.firstTry?"1":"0","1",it.ms,sup,it.flag,"",""].map(cell).join(","));});',
+      'var rows=[hdr.map(cell).join(",")];items.forEach(function(it){var sup="level="+it.supports.level+(it.supports.automatic?";automatic=1":(it.supports.slow?";slow=1":""))+(it.supports.correctSlot?";slot="+it.supports.correctSlot:"");rows.push(["alloflow-packet-result/1",sid,pid,"v1",CFG.form,"check",who,locS,loc,dur,it.n,it.itemId,"sound_check",it.activityTitle,"1",it.word,it.target,it.responses.join(" | "),it.correct?"1":"0",it.firstTry?"1":"0","1",it.ms,sup,it.flag,"",""].map(cell).join(","));});',
       'rows.push(["summary","title",ttl].map(cell).join(","));rows.push(["summary","score",JSON.stringify(j.score)].map(cell).join(","));',
       'var slug=(who||"student").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")||"student",d=loc.slice(0,10);',
       'return{csvName:"Sound-Skills-Check-"+CFG.form+"__"+slug+"__"+d+".csv",csvText:"\\uFEFF"+rows.join("\\r\\n")+"\\r\\n",jsonName:"Sound-Skills-Check-"+CFG.form+"__"+slug+"__"+d+".json",jsonText:JSON.stringify(j,null,2),jsonObj:j};}',
       'function dl(name,txt,type){var snap=document.getElementById(\'packet-store-snapshot\');if(snap&&win.parent!==win){try{var message={kind:"alloflow-packet-save",name:name,text:txt,type:type};win.parent.postMessage(message,\'*\');return;}catch(_){}}var b=new Blob([txt],{type:type}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){try{URL.revokeObjectURL(u);}catch(_){}},5000);}',
       'function renderQr(){if(!CFG.qrPublicKey||!qrLib||!lastFiles||!lastFiles.jsonObj)return;try{var sealed=qrLib.sealResult(lastFiles.jsonObj,CFG.qrPublicKey);var host=$("d-qr-img");host.textContent="";host.appendChild(qrLib.qrImgEl(document,sealed.code,"Sealed results QR code for teacher"));$("d-qr-note").textContent="Teacher scans this code on Collect by sealed QR (key "+CFG.qrFp+").";qrWrap.hidden=false;}catch(_){$("d-qr-note").textContent="Could not create a QR code on this browser — save the CSV or JSON file instead.";qrWrap.hidden=false;}}',
       'function render(){syncBi();$("r-note").hidden=true;var c=state&&state.cur();if(!c){finish();return;}$("b-undo").hidden=!(CFG.mode==="adult"&&c.itemNumber>1);$("r-level").textContent="Level "+c.level+" — "+c.levelInfo.name;$("r-meta").textContent="Item "+(c.indexInLevel+1)+" of "+c.ofInLevel+" at this level · Question "+c.itemNumber+" overall";$("r-prompt").textContent=c.item.prompt;',
-      'if(CFG.mode==="adult"){$("r-exp").hidden=false;$("r-exp").textContent="Expected answer: "+c.item.answer;$("r-adult").hidden=false;$("r-choices").hidden=true;}else{$("r-exp").hidden=true;$("r-adult").hidden=true;$("r-choices").hidden=false;$("r-choices").textContent="";var ch=c.item.choices.slice(),sh=c.itemNumber%ch.length;ch=ch.slice(sh).concat(ch.slice(0,sh));ch.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=opt;b.setAttribute("data-key",String(idx+1));b.onclick=function(){var ms=Date.now()-itemAt;state.rec({correct:opt===c.item.answer,automatic:opt===c.item.answer&&ms<=2500,response:opt,ms:ms});render();};$("r-choices").appendChild(b);});}startT();}',
+      'if(CFG.mode==="adult"){$("r-exp").hidden=false;$("r-exp").textContent="Expected answer: "+c.item.answer;$("r-adult").hidden=false;$("r-choices").hidden=true;}else{$("r-exp").hidden=true;$("r-adult").hidden=true;$("r-choices").hidden=false;$("r-choices").textContent="";var ch=shuf(c.item.choices);var cSlot=ch.indexOf(c.item.answer)+1;ch.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=fmtChoice(opt);b.setAttribute("data-key",String(idx+1));b.onclick=function(){var ms=Date.now()-itemAt;state.rec({correct:opt===c.item.answer,automatic:opt===c.item.answer&&ms<=2500,response:opt,ms:ms,choicePositions:ch,correctSlot:cSlot});render();};$("r-choices").appendChild(b);});}startT();}',
       'function fNoScroll(n){if(!n||typeof n.focus!=="function")return;try{n.focus({preventScroll:true});}catch(_){try{n.focus();}catch(_){}}}',
       'function finish(){stopT();var s=state.sum(),who=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"Student";lastFiles=buildFiles(s,who);qrWrap.hidden=true;show("s-done");syncBi();$("d-lead").textContent=who+" · Form "+s.form+" · "+s.totalRight+" of "+s.itemsGiven+" right ("+s.totalAutomatic+" quick).";var box=$("d-levels");box.textContent="";s.levelsChecked.forEach(function(r){var d=document.createElement("div");d.className="lvl";var st=r.status==="solid"?"Solid and quick":r.status==="accurate_slow"?"Accurate, building speed":"Teach next";var s1=document.createElement("strong");s1.textContent="Level "+r.level+": "+r.info.name;var s2=document.createElement("span");s2.className="badge";s2.textContent=st;var s3=document.createElement("span");s3.className="hint";s3.textContent=r.right+"/"+r.given+" right · "+r.automatic+" quick";d.append(s1,s2,s3);box.appendChild(d);});$("d-next").textContent=s.teachNext?("Suggested next step: Level "+s.teachNext.info.level+" — "+s.teachNext.info.name+". Recommended Word Sounds activities: "+s.teachNext.info.activityNames.join(", ")+"."):"All checked levels were solid and quick.";if(CFG.qrPublicKey)renderQr();fNoScroll($("d-title"));}',
-      '$("b-start").onclick=function(){state=mkEngine();startedAt=Date.now();show("s-run");render();fNoScroll($("r-level"));};',
-      '$("b-quick").onclick=function(){state.rec({correct:true,automatic:true,ms:Math.min(1900,Date.now()-itemAt)});render();};',
-      '$("b-slow").onclick=function(){state.rec({correct:true,automatic:false,ms:Math.max(2100,Date.now()-itemAt)});render();};',
+      '$("b-start").onclick=function(){var who=CFG.studentCode||((cAdj.value&&cAni.value)?(cAdj.value+" "+cAni.value):"");if(!who){$("s-note").hidden=false;$("s-note").textContent="Pick both words of the student code name before starting.";fNoScroll(cAdj.value?cAni:cAdj);return;}$("s-note").hidden=true;replays=0;audioFailures=0;state=mkEngine();startedAt=Date.now();show("s-run");render();fNoScroll($("r-level"));};',
+      '$("b-quick").onclick=function(){state.rec({correct:true,automatic:true,ms:Date.now()-itemAt});render();};',
+      '$("b-slow").onclick=function(){state.rec({correct:true,automatic:false,ms:Date.now()-itemAt});render();};',
       '$("b-miss").onclick=function(){state.rec({correct:false,automatic:false,ms:Date.now()-itemAt});render();};',
-      '$("b-speak").onclick=function(){var c=state&&state.cur();if(c)speakText(c.item.prompt);};',
+      '$("b-speak").onclick=function(){var c=state&&state.cur();if(c){replays++;speakText(c.item.prompt);}};',
       '$("b-undo").onclick=function(){if(!state||CFG.mode!=="adult")return;state.undo();render();$("r-note").hidden=false;$("r-note").textContent="Undid last item — re-score this prompt.";};',
       '$("b-stop").onclick=function(){state.stop();finish();};',
       'if($("b-qr"))$("b-qr").onclick=function(){renderQr();};',
@@ -865,6 +912,9 @@
     bilingualPack: bilingualPack,
     levelInfo: levelInfo,
     formItems: formItems,
+    shuffleChoices: shuffleChoices,
+    spokenPrompt: spokenPrompt,
+    formatChoiceLabel: formatChoiceLabel,
     createAdaptiveEngine: createAdaptiveEngine,
     buildResultsFiles: buildResultsFiles,
     buildOfflineHtml: buildOfflineHtml,

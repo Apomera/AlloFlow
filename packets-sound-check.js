@@ -23,6 +23,8 @@
   var lastFiles = null;
   var autoQr = null;
   var biOn = true;
+  var replays = 0;
+  var audioFailures = 0;
 
   function selectedHomeLang() {
     return ($('sc-lang') && $('sc-lang').value) || '';
@@ -90,8 +92,8 @@
     if (!aSel || !bSel) return;
     aSel.textContent = '';
     bSel.textContent = '';
-    aSel.appendChild(el('option', '', 'Pick first word'));
-    bSel.appendChild(el('option', '', 'Pick second word'));
+    var oA = el('option', '', 'Pick first word'); oA.value = ''; aSel.appendChild(oA);
+    var oB = el('option', '', 'Pick second word'); oB.value = ''; bSel.appendChild(oB);
     ADJ.forEach(function (w) { var o = el('option', '', w); o.value = w; aSel.appendChild(o); });
     ANI.forEach(function (w) { var o = el('option', '', w); o.value = w; bSel.appendChild(o); });
   }
@@ -99,7 +101,7 @@
   function selectedCodeName() {
     var a = ($('sc-adj') && $('sc-adj').value) || '';
     var b = ($('sc-animal') && $('sc-animal').value) || '';
-    return [a, b].filter(Boolean).join(' ');
+    return (a && b) ? (a + ' ' + b) : '';
   }
 
   function stopTimer() {
@@ -110,7 +112,11 @@
     stopTimer();
     itemStartedAt = Date.now();
     var out = $('sc-timer');
-    if (out) out.textContent = '0.0 s';
+    if (currentMode === 'student') {
+      if (out) out.hidden = true;
+      return;
+    }
+    if (out) { out.hidden = false; out.textContent = '0.0 s'; }
     timerId = window.setInterval(function () {
       if (!out) return;
       var s = (Date.now() - itemStartedAt) / 1000;
@@ -121,9 +127,10 @@
   function speakPrompt(text) {
     try {
       if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') {
+        audioFailures++;
         if ($('sc-run-note')) {
           $('sc-run-note').hidden = false;
-          $('sc-run-note').textContent = 'Device voice is not available in this browser — read the prompt aloud.';
+          $('sc-run-note').textContent = 'Device voice is not available in this browser — an adult should read the prompt aloud.';
         }
         return;
       }
@@ -131,13 +138,30 @@
       var enVoices = voices.filter(function (v) { return v && /^en/i.test(v.lang || ''); });
       var localEn = enVoices.filter(function (v) { return v.localService; });
       var picked = localEn[0] || enVoices[0] || voices[0] || null;
+      if (!localEn.length && $('sc-run-note')) {
+        $('sc-run-note').hidden = false;
+        $('sc-run-note').textContent = picked
+          ? 'No local voice detected — if audio does not play offline, an adult should read aloud.'
+          : 'No device voice detected — an adult should read the prompt aloud.';
+        if (!picked) { audioFailures++; return; }
+      }
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(text || ''));
+      var spoken = typeof api.spokenPrompt === 'function' ? api.spokenPrompt(text) : String(text || '');
+      var u = new SpeechSynthesisUtterance(spoken);
       if (picked) u.voice = picked;
       u.lang = 'en-US';
       u.rate = 0.9;
+      u.onerror = function () {
+        audioFailures++;
+        if ($('sc-run-note')) {
+          $('sc-run-note').hidden = false;
+          $('sc-run-note').textContent = 'Audio could not play on this device — read the prompt aloud.';
+        }
+      };
       window.speechSynthesis.speak(u);
-    } catch (_) {}
+    } catch (_) {
+      audioFailures++;
+    }
   }
 
   function showScreen(id) {
@@ -170,12 +194,12 @@
       adultRow.hidden = true;
       studentBox.hidden = false;
       studentBox.textContent = '';
-      // Deterministic choice order per item id so the right answer isn't always first.
-      var choices = cur.item.choices.slice();
-      var shift = cur.itemNumber % choices.length;
-      choices = choices.slice(shift).concat(choices.slice(0, shift));
+      // Fisher-Yates shuffle so the correct answer never sits in a predictable slot cycle.
+      var choices = typeof api.shuffleChoices === 'function' ? api.shuffleChoices(cur.item.choices) : cur.item.choices.slice();
+      var correctSlot = choices.indexOf(cur.item.answer) + 1;
       choices.forEach(function (choice, idx) {
-        var btn = el('button', 'btn sc-choice-btn', choice);
+        var label = typeof api.formatChoiceLabel === 'function' ? api.formatChoiceLabel(choice, 'student') : choice;
+        var btn = el('button', 'btn sc-choice-btn', label);
         btn.type = 'button';
         btn.setAttribute('data-sc-choice', String(idx + 1));
         btn.addEventListener('click', function () {
@@ -185,6 +209,8 @@
             automatic: choice === cur.item.answer && elapsed <= 2500,
             response: choice,
             ms: elapsed,
+            choicePositions: choices,
+            correctSlot: correctSlot,
           });
           renderItem();
         });
@@ -207,9 +233,15 @@
     lastFiles = api.buildResultsFiles(sum, {
       codeName: codeName,
       durationMs: Math.max(1000, Date.now() - startedAt),
+      replays: replays,
+      audioFailures: audioFailures,
+      homeLanguageOn: !!(currentBiPack() && biOn),
     });
 
     showScreen('sc-done');
+    if ($('sc-done-title')) $('sc-done-title').textContent = currentMode === 'student' ? 'All done!' : 'Check summary';
+    if ($('sc-student-done-msg')) $('sc-student-done-msg').hidden = currentMode !== 'student';
+    if ($('sc-teacher-summary')) $('sc-teacher-summary').open = currentMode !== 'student';
     $('sc-done-lead').textContent = codeName + ' · Form ' + sum.form + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick, under 2 seconds).';
 
     var list = $('sc-levels-summary');
@@ -425,10 +457,19 @@
       });
     }
     $('sc-begin').addEventListener('click', function () {
+      if (!selectedCodeName()) {
+        if ($('sc-setup-said')) $('sc-setup-said').textContent = 'Pick both words of the student code name before starting.';
+        var targetSel = ($('sc-adj') && $('sc-adj').value) ? $('sc-animal') : $('sc-adj');
+        if (targetSel && typeof targetSel.focus === 'function') targetSel.focus();
+        return;
+      }
+      if ($('sc-setup-said')) $('sc-setup-said').textContent = '';
       var form = ($('sc-form') && $('sc-form').value) || 'A';
       var start = Number(($('sc-start') && $('sc-start').value) || 3);
       var modeEl = document.querySelector('input[name="sc-mode"]:checked');
       currentMode = modeEl ? modeEl.value : 'adult';
+      replays = 0;
+      audioFailures = 0;
       engine = api.createAdaptiveEngine({ form: form, startLevel: start, mode: currentMode });
       startedAt = Date.now();
       showScreen('sc-run');
@@ -471,16 +512,16 @@
     }
     $('sc-speak').addEventListener('click', function () {
       var cur = engine && engine.currentItem();
-      if (cur) speakPrompt(cur.item.prompt);
+      if (cur) { replays++; speakPrompt(cur.item.prompt); }
     });
     $('sc-btn-quick').addEventListener('click', function () {
       if (!engine) return;
-      engine.record({ correct: true, automatic: true, ms: Math.min(1900, Date.now() - itemStartedAt) });
+      engine.record({ correct: true, automatic: true, ms: Date.now() - itemStartedAt });
       renderItem();
     });
     $('sc-btn-slow').addEventListener('click', function () {
       if (!engine) return;
-      engine.record({ correct: true, automatic: false, ms: Math.max(2100, Date.now() - itemStartedAt) });
+      engine.record({ correct: true, automatic: false, ms: Date.now() - itemStartedAt });
       renderItem();
     });
     $('sc-btn-missed').addEventListener('click', function () {

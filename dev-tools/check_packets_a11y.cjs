@@ -600,7 +600,7 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
   site('compile: sample compiled', '/packets-compile.html', async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); const s = p.locator('[data-sample]').first(); if (await s.count()) { await s.click(); await wait(p, 250); } }, true);
   // 2026-11-27 (Item 2.9): Adaptive Sound Skills Check and How sound skills grow guide (Light + Dark).
   site('sound check: setup', '/packets-sound-check.html', async (p) => { await p.waitForSelector('#sc-begin', { timeout: 15000 }); }, true);
-  site('sound check: active question', '/packets-sound-check.html', async (p) => { await p.waitForSelector('#sc-begin', { timeout: 15000 }); await p.click('#sc-begin'); await p.waitForSelector('#sc-run:not([hidden])', { timeout: 8000 }); }, true);
+  site('sound check: active question', '/packets-sound-check.html', async (p) => { await p.waitForSelector('#sc-begin', { timeout: 15000 }); await p.selectOption('#sc-adj', 'Amber'); await p.selectOption('#sc-animal', 'Otter'); await p.click('#sc-begin'); await p.waitForSelector('#sc-run:not([hidden])', { timeout: 8000 }); }, true);
   site('sound skills guide: main', '/packets-sound-skills-guide.html', async (p) => { await p.waitForSelector('#main h1', { timeout: 15000 }); }, true);
   // 2026-11-28: Adaptive Word Reading Check (CAT) (Light + Dark).
   site('cat: setup', '/packets-cat.html', async (p) => { await p.waitForSelector('#cat-begin:not([disabled])', { timeout: 15000 }); }, true);

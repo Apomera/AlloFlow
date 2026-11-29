@@ -239,4 +239,58 @@ describe('Item 2.9 — Adaptive Sound Skills Check & Teacher Guide', () => {
     expect(html).toContain('id="sc-undo"');
     expect(read('packets-results.js')).toContain('data-group-sound-skills');
   });
+  it('Pilot review blockers: randomizes slots, fixes Level 5/fox items, descends to Level 1 floor, strips slashes for TTS/K-2, and records pilot telemetry', () => {
+    // Level 5 items no longer leak phonemes in parentheses, and C4-2 uses "bus" instead of "fox"
+    for (const form of ['A', 'B', 'C']) {
+      for (const it of sc.formItems(form, 5)) {
+        expect(it.prompt).not.toMatch(/\(\/[^)]+\/\)/);
+      }
+    }
+    const c4 = sc.formItems('C', 4);
+    expect(c4.some((it) => it.word === 'fox')).toBe(false);
+    expect(c4.some((it) => it.id === 'C4-2' && it.word === 'bus')).toBe(true);
+
+    // Shuffled choices do not use a fixed shift cycle and preserve all 4 choices
+    const slots = new Set();
+    for (let i = 0; i < 40; i++) {
+      const sh = sc.shuffleChoices(['a', 'b', 'c', 'd']);
+      expect(sh.slice().sort()).toEqual(['a', 'b', 'c', 'd']);
+      slots.add(sh.indexOf('a'));
+    }
+    expect(slots.size).toBeGreaterThanOrEqual(3);
+
+    // Spoken prompt and student labels strip linguist slashes
+    expect(sc.spokenPrompt('Put these sounds together: /m/ - /a/ - /p/.')).not.toContain('/');
+    expect(sc.spokenPrompt('Change the first sound in "hop" to /m/.')).not.toContain('/');
+    expect(sc.formatChoiceLabel('/sh/', 'student')).toBe('sh');
+    expect(sc.formatChoiceLabel('/sh/', 'adult')).toBe('/sh/');
+
+    // Floor descent: missing everything from Level 3 visits Level 2 AND Level 1 and targets Level 1
+    const eng = sc.createAdaptiveEngine({ form: 'A', startLevel: 3, mode: 'student' });
+    let s;
+    for (let i = 0; i < 12 && !(s && s.done); i++) {
+      s = eng.record({ correct: false, ms: 2400, choicePositions: ['x', 'y', 'z', 'w'], correctSlot: 2 });
+    }
+    expect(s.done).toBe(true);
+    expect(s.levelsChecked.map((l) => l.level)).toEqual([1, 2, 3]);
+    expect(s.teachNext.level).toBe(1);
+
+    // Pilot telemetry in export
+    const files = sc.buildResultsFiles(s, { codeName: 'Amber Otter', replays: 2, audioFailures: 1, homeLanguageOn: true });
+    expect(files.json.score.deliveryMode).toBe('student');
+    expect(files.json.score.startLevel).toBe(3);
+    expect(files.json.score.replays).toBe(2);
+    expect(files.json.score.audioFailures).toBe(1);
+    expect(files.json.score.homeLanguageOn).toBe(true);
+    expect(files.json.items[0].choicePositions).toEqual(['x', 'y', 'z', 'w']);
+    expect(files.json.items[0].supports.correctSlot).toBe(2);
+
+    // Live and offline code no longer contain modulo slot cycling or raw RT clamping
+    const liveJs = read('packets-sound-check.js');
+    expect(liveJs).not.toContain('cur.itemNumber % choices.length');
+    expect(liveJs).not.toContain('Math.min(1900');
+    const offline = sc.buildOfflineHtml({ form: 'A', startLevel: 3, mode: 'student' });
+    expect(offline.html).not.toContain('c.itemNumber%ch.length');
+    expect(offline.html).not.toContain('Math.min(1900');
+  });
 });
