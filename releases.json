@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20261129T155501Z_v1_21",
+    "version": "1.21",
+    "canvas_url": "https://share.gemini.google/widgm3REuMCO",
+    "released": "2026-11-29T15:55:01.988Z",
+    "notes": "Canvas build v1.21 (11-29): pilot-blocker fixes across Word Reading Check, Branching Sound Skills Check, Maze Reading, Vocab meanings, Adventure/Brainstorm/Header fixes, Praxis filler cleanup, SEL crisis safety sync, and Reading Library Level 5+ cap."
+  },
+  {
     "id": "rel_20261129T065321Z_v1_20",
     "version": "1.20",
     "canvas_url": "https://share.gemini.google/UifJNEWLafJn",
