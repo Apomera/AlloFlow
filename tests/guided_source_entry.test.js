@@ -202,7 +202,9 @@ describe('source actions: six ways in on show, starts without a passage one clic
     expect(toggle.tagName).toBe('BUTTON');
     expect(toggle.textContent).toBe('Other ways to start');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(toggle.className, 'same pill as its neighbours').toBe(host.querySelector('#tour-upload-source').className);
+    expect(toggle.className, 'discreet text disclosure, not a bordered pill').not.toContain('rounded-full');
+    expect(toggle.className).toContain('text-slate-600');
+    expect(toggle.style.justifySelf).toBe('start');
     expect(toggle.style.gridColumn, 'a full-width row, no empty cell beside it').toBe('1 / -1');
     const last = host.querySelector('[data-source-open-pdf-project="true"]');
     expect(last.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING, 'after the six').toBeTruthy();

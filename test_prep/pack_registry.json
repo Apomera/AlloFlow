@@ -696,6 +696,26 @@
       "portfolioCategories": [
         "k12-college-readiness"
       ]
+    },
+    {
+      "id": "mcat-foundation-pilot",
+      "sourcePath": "test_prep/mcat_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ]
+    },
+    {
+      "id": "lsat-foundation-pilot",
+      "sourcePath": "test_prep/lsat_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ]
     }
   ]
 }

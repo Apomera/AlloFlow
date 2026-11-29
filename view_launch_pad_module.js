@@ -1724,12 +1724,56 @@ function LaunchPadView(props) {
     href: "https://alloflow.dev/packets.html",
     target: "_blank",
     rel: "noopener noreferrer"
-  }, copy('launch_pad.packets_link', 'Quick practice files (no account)')), /*#__PURE__*/React.createElement("a", {
+  }, copy('launch_pad.packets_link', 'Quick practice files (no account)'), /*#__PURE__*/React.createElement("svg", {
+    width: 12,
+    height: 12,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": "true",
+    style: {
+      marginLeft: '4px',
+      display: 'inline',
+      verticalAlign: '-1px',
+      opacity: 0.75
+    }
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M15 3h6v6"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M10 14 21 3"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+  }))), /*#__PURE__*/React.createElement("a", {
     className: "lp-extra-link",
     href: "https://alloflow.dev/packs",
     target: "_blank",
     rel: "noopener noreferrer"
-  }, copy('launch_pad.library_link', 'Ready-made lessons'))), /*#__PURE__*/React.createElement("section", {
+  }, copy('launch_pad.library_link', 'Ready-made lessons'), /*#__PURE__*/React.createElement("svg", {
+    width: 12,
+    height: 12,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": "true",
+    style: {
+      marginLeft: '4px',
+      display: 'inline',
+      verticalAlign: '-1px',
+      opacity: 0.75
+    }
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M15 3h6v6"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M10 14 21 3"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+  })))), /*#__PURE__*/React.createElement("section", {
     className: "lp-voice-setup",
     "aria-labelledby": "launch-pad-offline-voice-title"
   }, /*#__PURE__*/React.createElement("details", {
@@ -1764,7 +1808,7 @@ function LaunchPadView(props) {
   }, copy('launch_pad.voice_access_title', 'Voice Access')), /*#__PURE__*/React.createElement("p", {
     id: "launch-pad-voice-access-description",
     style: {
-      fontSize: '11px',
+      fontSize: '12px',
       color: '#c7d2fe',
       margin: 0,
       lineHeight: '1.5'

@@ -1148,8 +1148,8 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
           </section>
           )}
           <nav className="lp-extra-links" aria-label={copy('launch_pad.more_ways_label', 'More ways to start')}>
-            <a className="lp-extra-link" href="https://alloflow.dev/packets.html" target="_blank" rel="noopener noreferrer">{copy('launch_pad.packets_link', 'Quick practice files (no account)')}</a>
-            <a className="lp-extra-link" href="https://alloflow.dev/packs" target="_blank" rel="noopener noreferrer">{copy('launch_pad.library_link', 'Ready-made lessons')}</a>
+            <a className="lp-extra-link" href="https://alloflow.dev/packets.html" target="_blank" rel="noopener noreferrer">{copy('launch_pad.packets_link', 'Quick practice files (no account)')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginLeft: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+            <a className="lp-extra-link" href="https://alloflow.dev/packs" target="_blank" rel="noopener noreferrer">{copy('launch_pad.library_link', 'Ready-made lessons')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginLeft: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
           </nav>
           <section className="lp-voice-setup" aria-labelledby="launch-pad-offline-voice-title">
             <details className="lp-voice-disclosure">
@@ -1167,7 +1167,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                       <p style={{ fontSize: '14px', fontWeight: 700, color: 'white', margin: '0 0 2px' }}>
                         {copy('launch_pad.voice_access_title', 'Voice Access')}
                       </p>
-                      <p id="launch-pad-voice-access-description" style={{ fontSize: '11px', color: '#c7d2fe', margin: 0, lineHeight: '1.5' }}>
+                      <p id="launch-pad-voice-access-description" style={{ fontSize: '12px', color: '#c7d2fe', margin: 0, lineHeight: '1.5' }}>
                         {copy('launch_pad.voice_access_desc', 'Your browser or operating system may require microphone activation once. After permission, continuous voice command listening starts. Voice Access is optional; touch, pointer, and keyboard remain available.')}
                       </p>
                     </div>

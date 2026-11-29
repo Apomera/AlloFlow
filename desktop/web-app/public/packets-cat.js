@@ -341,6 +341,7 @@
       ? ('Tier ' + cur.tier + ' — ' + cur.tierInfo.name + ' · Ask the student to read this word aloud.')
       : 'Listen to the word and pick the matching spelling.';
 
+    if ($('cat-undo')) $('cat-undo').hidden = !(currentMode === 'adult' && cur.itemNumber > 1);
     if (currentMode === 'adult') {
       prompt.textContent = cur.item.word;
       adultRow.hidden = false;
@@ -765,6 +766,17 @@
       engine.record({ correct: false, automatic: false, ms: Date.now() - itemStartedAt });
       renderItem();
     });
+    if ($('cat-undo')) {
+      $('cat-undo').addEventListener('click', function () {
+        if (!engine || currentMode !== 'adult' || typeof engine.undo !== 'function') return;
+        engine.undo();
+        renderItem();
+        if ($('cat-run-note')) {
+          $('cat-run-note').hidden = false;
+          $('cat-run-note').textContent = 'Undid last word — re-score this word.';
+        }
+      });
+    }
     $('cat-stop').addEventListener('click', function () {
       if (!engine) return;
       inWarmup = false;
@@ -797,10 +809,22 @@
     document.addEventListener('keydown', function (ev) {
       if (!engine || ($('cat-run') && $('cat-run').hidden)) return;
       if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      var tg = ev.target && ev.target.tagName;
+      if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
       if (ev.key === 'r' || ev.key === 'R') {
         ev.preventDefault();
         $('cat-play').click();
         return;
+      }
+      if (currentMode === 'adult') {
+        if (ev.key === '1' || ev.key === 'q' || ev.key === 'Q') { ev.preventDefault(); $('cat-btn-quick').click(); return; }
+        if (ev.key === '2' || ev.key === 's' || ev.key === 'S') { ev.preventDefault(); $('cat-btn-slow').click(); return; }
+        if (ev.key === '3' || ev.key === 'm' || ev.key === 'M') { ev.preventDefault(); $('cat-btn-missed').click(); return; }
+        if ((ev.key === 'z' || ev.key === 'Z' || ev.key === 'Backspace') && $('cat-undo') && !$('cat-undo').hidden) {
+          ev.preventDefault();
+          $('cat-undo').click();
+          return;
+        }
       }
       if (currentMode === 'student' && /^[1-4]$/.test(ev.key)) {
         var btn = document.querySelector('#cat-student-choices button[data-cat-choice="' + ev.key + '"]');

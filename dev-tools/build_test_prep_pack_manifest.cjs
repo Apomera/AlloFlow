@@ -95,6 +95,10 @@ const actBuildPath = path.join(root, 'dev-tools', 'build_act_foundation.cjs');
 const actQaScriptPath = path.join(root, 'dev-tools', 'qa_act_foundation.cjs');
 const psatNmsqtBuildPath = path.join(root, 'dev-tools', 'build_psat_nmsqt_foundation.cjs');
 const psatNmsqtQaScriptPath = path.join(root, 'dev-tools', 'qa_psat_nmsqt_foundation.cjs');
+const mcatBuildPath = path.join(root, 'dev-tools', 'build_mcat_foundation.cjs');
+const mcatQaScriptPath = path.join(root, 'dev-tools', 'qa_mcat_foundation.cjs');
+const lsatBuildPath = path.join(root, 'dev-tools', 'build_lsat_foundation.cjs');
+const lsatQaScriptPath = path.join(root, 'dev-tools', 'qa_lsat_foundation.cjs');
 const epppPartOnePackBuildPath = path.join(root, 'dev-tools', 'build_eppp_part_one_pack.cjs');
 const epppNativeQaScriptPath = path.join(root, 'dev-tools', 'qa_eppp_native_pack.cjs');
 const allowedCategories = new Set([
@@ -446,6 +450,8 @@ if (manifestOnly) {
   if (!fs.existsSync(digitalSatBuildPath) || !fs.existsSync(digitalSatQaScriptPath)) fail('Digital SAT foundation pilot builder/QA generator is missing.');
   if (!fs.existsSync(actBuildPath) || !fs.existsSync(actQaScriptPath)) fail('ACT Enhanced foundation pilot builder/QA generator is missing.');
   if (!fs.existsSync(psatNmsqtBuildPath) || !fs.existsSync(psatNmsqtQaScriptPath)) fail('PSAT/NMSQT foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(mcatBuildPath) || !fs.existsSync(mcatQaScriptPath)) fail('MCAT foundation pilot builder/QA generator is missing.');
+  if (!fs.existsSync(lsatBuildPath) || !fs.existsSync(lsatQaScriptPath)) fail('LSAT foundation pilot builder/QA generator is missing.');
   execFileSync(process.execPath, [epppPartOnePackBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [epppNativeQaScriptPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [apBiologyBuildPath], { cwd: root, stdio: 'inherit' });
@@ -490,6 +496,8 @@ if (manifestOnly) {
   execFileSync(process.execPath, [digitalSatBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [actBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [psatNmsqtBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [mcatBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [lsatBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_option2_item_quality_polish.cjs')], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_check_remediation.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_study_tools_polish.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
@@ -666,6 +674,14 @@ if (manifestOnly) {
   if (manifest.entries.some((entry) => entry.id === 'psat-nmsqt-foundation-pilot')) {
     if (!fs.existsSync(psatNmsqtQaScriptPath)) fail('PSAT/NMSQT QA generator is missing.');
     execFileSync(process.execPath, [psatNmsqtQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'mcat-foundation-pilot')) {
+    if (!fs.existsSync(mcatQaScriptPath)) fail('MCAT QA generator is missing.');
+    execFileSync(process.execPath, [mcatQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'lsat-foundation-pilot')) {
+    if (!fs.existsSync(lsatQaScriptPath)) fail('LSAT QA generator is missing.');
+    execFileSync(process.execPath, [lsatQaScriptPath], { cwd: root, stdio: 'inherit' });
   }
   manifest = buildManifest();
 }

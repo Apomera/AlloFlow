@@ -46,5 +46,23 @@
     document.addEventListener('focusin', function (event) {
       openMenus().forEach(function (menu) { if (!menu.contains(event.target)) menu.open = false; });
     });
+    var clampMenu = function (menu) {
+      if (!menu || !menu.open) return;
+      var nav = menu.querySelector('nav');
+      if (!nav || !nav.getBoundingClientRect) return;
+      nav.style.marginLeft = '';
+      var rect = nav.getBoundingClientRect();
+      var vw = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 0;
+      if (!vw) return;
+      var margin = 12;
+      if (rect.left < margin) nav.style.marginLeft = Math.round(margin - rect.left) + 'px';
+      else if (rect.right > vw - margin) nav.style.marginLeft = Math.round((vw - margin) - rect.right) + 'px';
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('details.top-menu'), function (menu) {
+      menu.addEventListener('toggle', function () { clampMenu(menu); });
+    });
+    if (window.addEventListener) {
+      window.addEventListener('resize', function () { openMenus().forEach(clampMenu); });
+    }
   }
 })();

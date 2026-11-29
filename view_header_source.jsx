@@ -611,12 +611,15 @@ function HeaderBar(props) {
   // target can be an unrelated header control, so focus is pulled into the sheet while it is
   // open and sent to a Documents/Settings control when it closes.
   const _docsOpenedByTriggerRef = React.useRef(false);
+  const _docsAnchorElRef = React.useRef(null);
   React.useEffect(() => {
     if (typeof document === 'undefined') return;
     if (showExportMenu) {
       _docsWasOpenRef.current = true;
       const opener = document.activeElement;
-      _docsOpenedByTriggerRef.current = !!(opener && opener.closest && opener.closest('[data-help-key="header_export"], [data-output-documents-toggle]'));
+      const openerBtn = (opener && opener.closest) ? opener.closest('[data-help-key="header_export"], [data-output-documents-toggle]') : null;
+      _docsOpenedByTriggerRef.current = !!openerBtn;
+      if (openerBtn) _docsAnchorElRef.current = openerBtn;
       if (_docsOpenedByTriggerRef.current) return;
       const pullIn = () => {
         const sheet = _exportDialogRef.current;
@@ -1192,7 +1195,82 @@ function HeaderBar(props) {
         : (compactViewFallback || (t('common.ready') || 'Ready'));
   const [showEngineStatus, setShowEngineStatus] = React.useState(false);
   const [engineStatusRev, setEngineStatusRev] = React.useState(0);
+  const [engineMenuShift, setEngineMenuShift] = React.useState(0);
   const engineStatusRef = React.useRef(null);
+  const _voiceTriggerRef = React.useRef(null);
+  const _textTriggerRef = React.useRef(null);
+  const _liveStatusTriggerRef = React.useRef(null);
+  const _voiceAnchorElRef = React.useRef(null);
+  const [popoverPos, setPopoverPos] = React.useState({});
+  const _computePopoverAnchor = (triggerEl, panelWidth, preferRight, clearBottom) => {
+    try {
+      if (!triggerEl || typeof triggerEl.getBoundingClientRect !== 'function' || typeof window === 'undefined') return undefined;
+      const rect = triggerEl.getBoundingClientRect();
+      if (!rect || (rect.width === 0 && rect.height === 0)) return undefined;
+      const vw = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 1280;
+      const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 800;
+      const margin = 12;
+      const w = Math.min(panelWidth, Math.max(220, vw - margin * 2));
+      let left = preferRight ? (rect.right - w) : rect.left;
+      left = Math.max(margin, Math.min(left, vw - w - margin));
+      const top = Math.max(margin, Math.min(rect.bottom + 8, vh - 180));
+      const maxHeight = Math.max(200, vh - top - margin);
+      const out = { top: Math.round(top) + 'px', left: Math.round(left) + 'px', right: 'auto', maxHeight: Math.round(maxHeight) + 'px', overflowY: 'auto' };
+      if (clearBottom) out.bottom = 'auto';
+      return out;
+    } catch (_) {
+      return undefined;
+    }
+  };
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    if (!showExportMenu) _docsAnchorElRef.current = null;
+    if (!showVoiceSettings) _voiceAnchorElRef.current = null;
+    const anyOpen = !!(showTextSettings || showVoiceSettings || showExportMenu || isJoinPopoverOpen || isLiveStatusOpen || showEngineStatus || showHelpMenu);
+    if (!anyOpen) {
+      setPopoverPos(prev => (Object.keys(prev).length ? {} : prev));
+      return undefined;
+    }
+    const recompute = () => {
+      const next = {};
+      if (showTextSettings) next.text = _computePopoverAnchor(_textTriggerRef.current, 288, false, false);
+      if (showVoiceSettings) {
+        const vEl = (_voiceAnchorElRef.current && _voiceAnchorElRef.current.isConnected) ? _voiceAnchorElRef.current : _voiceTriggerRef.current;
+        next.voice = _computePopoverAnchor(vEl, 272, false, false);
+      }
+      if (showExportMenu) {
+        const dEl = (_docsAnchorElRef.current && _docsAnchorElRef.current.isConnected) ? _docsAnchorElRef.current : _docsTriggerRef.current;
+        next.docs = _computePopoverAnchor(dEl, 224, true, true);
+      }
+      if (isJoinPopoverOpen) next.join = _computePopoverAnchor(_joinTriggerRef.current, 256, true, false);
+      if (isLiveStatusOpen) next.live = _computePopoverAnchor(_liveStatusTriggerRef.current, 288, false, false);
+      setPopoverPos(next);
+      if (showEngineStatus && engineStatusRef.current) {
+        try {
+          const r = engineStatusRef.current.getBoundingClientRect();
+          const vw = window.innerWidth || 1280;
+          const maxShift = Math.max(0, Math.round(r.left - 12));
+          setEngineMenuShift(Math.max(0, Math.min(maxShift, Math.round((r.left + 288) - (vw - 12)))));
+        } catch (_) { setEngineMenuShift(0); }
+      }
+      if (showHelpMenu) {
+        try {
+          const btn = document.querySelector('[data-help-menu-toggle][aria-expanded="true"]') || document.querySelector('[data-help-menu-toggle]');
+          if (btn) {
+            const r = btn.getBoundingClientRect();
+            setHelpMenuShift(Math.max(0, Math.round(12 - (r.right - 284))));
+          }
+        } catch (_) {}
+      }
+    };
+    recompute();
+    window.addEventListener('resize', recompute);
+    window.addEventListener('scroll', recompute, true);
+    return () => {
+      window.removeEventListener('resize', recompute);
+      window.removeEventListener('scroll', recompute, true);
+    };
+  }, [showTextSettings, showVoiceSettings, showExportMenu, isJoinPopoverOpen, isLiveStatusOpen, showEngineStatus, showHelpMenu, headerCollapsed]);
   React.useEffect(() => {
     if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
     const bump = () => setEngineStatusRev(n => n + 1);
@@ -1291,7 +1369,7 @@ function HeaderBar(props) {
   const handleHelpButton = (event) => {
     if (isHelpMode || !helpMenuAvailable) { setShowHelpMenu(false); handleToggleIsHelpMode(); return; }
     if (showHelpOnboarding && typeof dismissHelpOnboarding === 'function') dismissHelpOnboarding();
-    try { const rect = event.currentTarget.getBoundingClientRect(); setHelpMenuShift(Math.max(0, 12 - (rect.right - 272))); } catch (_) { setHelpMenuShift(0); }
+    try { const rect = event.currentTarget.getBoundingClientRect(); setHelpMenuShift(Math.max(0, Math.round(12 - (rect.right - 284)))); } catch (_) { setHelpMenuShift(0); }
     setShowHelpMenu(open => !open);
   };
   const helpDot = (helpHasHistory && !isHelpMode) ? <span aria-hidden="true" data-help-dot="" className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-white/50"></span> : null;
@@ -1549,6 +1627,7 @@ function HeaderBar(props) {
                           role="dialog"
                           aria-label={t('header.active_engines_aria') || 'Active AI and speech engines'}
                           data-header-engine-popover
+                          style={engineMenuShift ? { left: -engineMenuShift } : undefined}
                           className="absolute left-0 top-full mt-1.5 z-[120] w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-3 text-left text-xs text-slate-800 shadow-xl normal-case tracking-normal"
                         >
                           <div className="font-black text-[11px] uppercase tracking-wider text-slate-500 mb-2">{t('header.active_engines_heading') || 'Active Engines'}</div>
@@ -1568,7 +1647,7 @@ function HeaderBar(props) {
                                 <div className="font-bold text-slate-800 truncate">{engineSummary.tts.label}</div>
                               </div>
                               {typeof setShowVoiceSettings === 'function' && (
-                                <button type="button" onClick={() => { setShowEngineStatus(false); setShowVoiceSettings(true); }} className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100">{t('header.engine_voice_btn') || 'Voice'}</button>
+                                <button type="button" onClick={() => { _voiceAnchorElRef.current = engineStatusRef.current; setShowEngineStatus(false); setShowVoiceSettings(true); }} className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100">{t('header.engine_voice_btn') || 'Voice'}</button>
                               )}
                             </div>
                             <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
@@ -1577,7 +1656,7 @@ function HeaderBar(props) {
                                 <div className="font-bold text-slate-800 truncate">{engineSummary.stt.label}</div>
                               </div>
                               {typeof setShowVoiceSettings === 'function' && (
-                                <button type="button" onClick={() => { setShowEngineStatus(false); setShowVoiceSettings(true); }} className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100">{t('header.engine_mic_btn') || 'Mic'}</button>
+                                <button type="button" onClick={() => { _voiceAnchorElRef.current = engineStatusRef.current; setShowEngineStatus(false); setShowVoiceSettings(true); }} className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100">{t('header.engine_mic_btn') || 'Mic'}</button>
                               )}
                             </div>
                           </div>
@@ -1642,7 +1721,7 @@ function HeaderBar(props) {
             {/* One Documents menu for every trigger: this header, the resource bar and the command palette. */}
             {isTeacherMode && showExportMenu && _headerPortal(
                                 <>
-                                <div ref={_exportDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-documents-dialog-title" className={`fixed top-4 right-4 bottom-4 w-56 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-2 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none flex flex-col gap-1 ${_skin.panel}`}>
+                                <div ref={_exportDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-documents-dialog-title" style={popoverPos.docs} className={`fixed top-4 right-4 bottom-4 w-56 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-2 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none flex flex-col gap-1 ${_skin.panel}`}>
                                     <div className="flex items-center justify-between gap-2 px-2 py-1">
                                       <h2 id="header-documents-dialog-title" className={`text-xs font-black flex items-center gap-1.5 ${_skin.label}`}>{"\ud83d\udcc4"} {t('export_menu.section_documents') || 'Documents'}</h2>
                                       <button type="button" onClick={handleSetShowExportMenuToFalse} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close'}><X size={18} aria-hidden="true" /></button>
@@ -1877,6 +1956,7 @@ function HeaderBar(props) {
                 {!isTeacherMode && (activeSessionCode || _isHomeworkStatus) && (
                   <div className="relative">
                     <button type="button"
+                      ref={_liveStatusTriggerRef}
                       onClick={() => setIsLiveStatusOpen(open => !open)}
                       aria-haspopup="dialog"
                       aria-expanded={isLiveStatusOpen}
@@ -1896,7 +1976,7 @@ function HeaderBar(props) {
                     {isLiveStatusOpen && _headerPortal(
                       <>
                         <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleCloseLiveStatus}></div>
-                        <div ref={_liveStatusRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-live-status-title" data-live-status-dialog="" className={`fixed top-16 right-4 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl border p-3 z-[10001] text-left ${_livePanel}`}>
+                        <div ref={_liveStatusRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-live-status-title" data-live-status-dialog="" style={popoverPos.live} className={`fixed top-16 right-4 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl border p-3 z-[10001] text-left ${_livePanel}`}>
                           <div className={`flex items-center justify-between gap-2 border-b pb-2 mb-2 ${_liveDivider}`}>
                             <h2 id="header-live-status-title" className="text-sm font-black">{_isHomeworkStatus ? (t('header.homework') || 'Homework') : (t('header.live_session_title') || 'Live session')}</h2>
                             <button type="button" data-autofocus onClick={handleCloseLiveStatus} aria-label={t('common.close') || 'Close'} style={{ minWidth: '44px', minHeight: '44px' }} className={`min-w-6 min-h-6 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 ${_liveDark ? _skin.dismiss : 'text-slate-600 hover:text-red-700'}`}>✕</button>
@@ -2028,7 +2108,8 @@ function HeaderBar(props) {
                         </button>
                         <div className="relative">
                             <button type="button"
-                                onClick={() => { setShowVoiceSettings(!showVoiceSettings); setShowTextSettings(false); }}
+                                ref={_voiceTriggerRef}
+                                onClick={() => { _voiceAnchorElRef.current = _voiceTriggerRef.current; setShowVoiceSettings(!showVoiceSettings); setShowTextSettings(false); }}
                                 data-help-key="header_settings_voice"
                                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors motion-reduce:transition-none ${theme === 'contrast' ? (showVoiceSettings ? 'bg-yellow-400 border-2 border-yellow-400 text-black font-bold' : 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold') : (showVoiceSettings ? 'allo-expanded-soft-btn ring-2 ring-indigo-300 !bg-indigo-600 !text-white shadow-sm' : 'allo-expanded-soft-btn')}`}
                                 title={t('settings.voice.label')}
@@ -2044,6 +2125,7 @@ function HeaderBar(props) {
                         <div className="allo-expanded-divider hidden sm:block" aria-hidden="true"></div>
                         <div className="relative">
                             <button type="button"
+                                ref={_textTriggerRef}
                                 onClick={() => { setShowTextSettings(!showTextSettings); setShowVoiceSettings(false); }}
                                 data-help-key="header_settings_text"
                                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors motion-reduce:transition-none ${theme === 'contrast' ? (showTextSettings ? 'bg-yellow-400 border-2 border-yellow-400 text-black font-bold' : 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold') : (showTextSettings ? 'allo-expanded-soft-btn ring-2 ring-indigo-300 !bg-indigo-600 !text-white shadow-sm' : 'allo-expanded-soft-btn')}`}
@@ -2486,7 +2568,7 @@ function HeaderBar(props) {
                                             {isJoinPopoverOpen && _headerPortal(
                                                 <>
                                                 <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetIsJoinPopoverOpenToFalse}></div>
-                                                <div ref={_joinPopoverRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-join-session-title" className={`fixed top-16 right-4 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none ${_skin.panel}`}>
+                                                <div ref={_joinPopoverRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-join-session-title" style={popoverPos.join} className={`fixed top-16 right-4 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none ${_skin.panel}`}>
                                                     <div className="space-y-2">
                                                         <div className={`flex items-center justify-between gap-2 border-b pb-2 ${_skin.divider}`}>
                                                             <h2 id="header-join-session-title" className="text-sm font-black">{t('session.join')}</h2>
@@ -2630,7 +2712,7 @@ function HeaderBar(props) {
                             {showTextSettings && _headerPortal(
                                 <>
                                     <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowTextSettingsToFalse}></div>
-                                    <div ref={_textSettingsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-text-settings-title" className={`allo-header-settings-dialog fixed top-28 right-20 w-72 p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}`}>
+                                    <div ref={_textSettingsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-text-settings-title" style={popoverPos.text} className={`allo-header-settings-dialog fixed top-28 right-20 w-72 max-w-[calc(100vw-1.5rem)] p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}`}>
                                         <div className="space-y-5">
                                             <div className={`flex justify-between items-center border-b ${_skin.divider} pb-2`}>
                                                 <h2 id="header-text-settings-title" className="font-bold text-sm">{t('settings.text.header')}</h2>
@@ -2883,7 +2965,7 @@ function HeaderBar(props) {
                             {showVoiceSettings && _headerPortal(
                                 <>
                                     <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowVoiceSettingsToFalse}></div>
-                                    <div ref={_voiceSettingsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-voice-settings-title" className={`allo-header-settings-dialog fixed top-28 right-4 w-64 p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}`}>
+                                    <div ref={_voiceSettingsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-voice-settings-title" style={popoverPos.voice} className={`allo-header-settings-dialog fixed top-28 right-4 w-64 max-w-[calc(100vw-1.5rem)] p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}`}>
                                         <div className="space-y-3">
                                             <div className={`flex justify-between items-center border-b ${_skin.divider} pb-2`}>
                                                 <h2 id="header-voice-settings-title" className="font-bold text-sm">{t('settings.voice.label')}</h2>

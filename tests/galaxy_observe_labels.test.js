@@ -51,23 +51,67 @@ describe('observe-mode label geometry', () => {
     });
   });
 
-  it('keeps every right-anchored mark clear of the control column', () => {
-    // The zoom / home / rotate / tour / fullscreen stack occupies roughly the
-    // right 6% of the canvas; a label anchored at 96% reached into it.
+  it('keeps every right-anchored mark clear of the 2-column control toolbar and top-right instrument readout', () => {
+    // The camera controls use a 2-column grid at the bottom-right (~106-138px
+    // from the right edge) and the instrument readout sits at top-right (~126px
+    // tall). Upper-right marks must sit below the readout (ly >= 36) and
+    // lower-right marks must sit left of the 2-column grid (lx <= 82).
     PATHS.forEach((p) => {
       const src = readFileSync(p, 'utf8');
       const marks = [...src.matchAll(/lx: (\d+), ly: (\d+)[^}]*?anchor: '(\w+)'/g)]
-        .map((m) => ({ lx: +m[1], anchor: m[3] }));
+        .map((m) => ({ lx: +m[1], ly: +m[2], anchor: m[3] }));
       expect(marks.length, p + ' — mark parse found nothing, so this is vacuous').toBeGreaterThan(10);
       const right = marks.filter((m) => m.anchor === 'right');
       expect(right.length, p).toBeGreaterThan(0);
-      right.forEach((m) =>
-        expect(m.lx, `right-anchored mark at ${m.lx}% reaches the control column`).toBeLessThanOrEqual(90));
+      right.forEach((m) => {
+        expect(m.lx, `right-anchored mark at ${m.lx}% reaches the control column`).toBeLessThanOrEqual(90);
+        if (m.ly < 50) {
+          expect(m.ly, `upper-right mark at ly=${m.ly}% collides with top-right instrument readout`).toBeGreaterThanOrEqual(36);
+        } else {
+          expect(m.lx, `lower-right mark at lx=${m.lx}% collides with 2-column camera controls`).toBeLessThanOrEqual(82);
+        }
+      });
+      // Grid scale overlay and bottom-left status/legends must also clear the 2-column toolbar.
+      expect(src, p).not.toContain('bottom-3 right-16 bg-slate-950/70');
+      expect(src, p).toContain('data-galaxy-grid-scale');
+      expect(src, p).toContain('right-36');
     });
   });
 
   it('ships identical label markup in both delivery copies', () => {
     const [a, b] = PATHS.map((p) => labelSource(readFileSync(p, 'utf8')));
     expect(a).toBe(b);
+  });
+
+  it('provides morphology-specific observe guides for elliptical (all 5 bands) and irregular (all 5 bands)', () => {
+    PATHS.forEach((p) => {
+      const src = readFileSync(p, 'utf8');
+      expect(src, p).toContain('var ELLIPTICAL_OBSERVE_GUIDES = {');
+      expect(src, p).toContain('guide_elliptical_xray_question');
+      expect(src, p).toContain('guide_elliptical_gravity_question');
+      expect(src, p).toContain('var IRREGULAR_OBSERVE_GUIDES = {');
+      expect(src, p).toContain('guide_irregular_visible_question');
+      expect(src, p).toContain('guide_irregular_infrared_question');
+      expect(src, p).toContain('guide_irregular_radio_question');
+      expect(src, p).toContain('guide_irregular_xray_question');
+      expect(src, p).toContain('guide_irregular_gravity_question');
+    });
+  });
+
+  it('maintains mobile legend clearance, Star Life canvas legibility/clamping, and quiz contrast', () => {
+    PATHS.forEach((p) => {
+      const src = readFileSync(p, 'utf8');
+      expect(src, p).toContain('max-width: calc(100% - 9.75rem);');
+      expect(src, p).toContain('width: min(25rem, calc(100% - 9.75rem));');
+      expect(src, p).toContain('top: 92px; bottom: auto; max-height: calc(50% - 134px);');
+      expect(src, p).toContain('"data-galaxy-spectral-legend": "true", dir: "ltr"');
+      expect(src, p).toContain("'data-galaxy-orientation-elevation': 'true', dir: 'ltr'");
+      expect(src, p).toContain('"data-galaxy-live-scale-value": "true", dir: "ltr"');
+      expect(src, p).not.toContain('text-white/50');
+      expect(src, p).toContain("ctx.fillStyle = 'rgba(226,232,240,0.88)';");
+      expect(src, p).toContain('Math.max(6, Math.min(W - pillW - 6, labelRight - pillW))');
+      expect(src, p).toContain("bottom: '60px', right: '12px'");
+      expect(src, p).not.toContain('text-sm text-indigo-400');
+    });
   });
 });

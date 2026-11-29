@@ -629,12 +629,15 @@ function HeaderBar(props) {
   const _compactHelpRef = React.useRef(null);
   const _docsWasOpenRef = React.useRef(false);
   const _docsOpenedByTriggerRef = React.useRef(false);
+  const _docsAnchorElRef = React.useRef(null);
   React.useEffect(() => {
     if (typeof document === "undefined") return;
     if (showExportMenu) {
       _docsWasOpenRef.current = true;
       const opener = document.activeElement;
-      _docsOpenedByTriggerRef.current = !!(opener && opener.closest && opener.closest('[data-help-key="header_export"], [data-output-documents-toggle]'));
+      const openerBtn = opener && opener.closest ? opener.closest('[data-help-key="header_export"], [data-output-documents-toggle]') : null;
+      _docsOpenedByTriggerRef.current = !!openerBtn;
+      if (openerBtn) _docsAnchorElRef.current = openerBtn;
       if (_docsOpenedByTriggerRef.current) return;
       const pullIn = () => {
         const sheet = _exportDialogRef.current;
@@ -1202,7 +1205,85 @@ function HeaderBar(props) {
   const compactContextLabel = guidedMode ? t("launch_pad.guided_title") || "Guided Mode" : activeView === "dashboard" ? dashboardNavLabel : activeView === "input" ? t("tools.source") || "Source Material" : compactViewFallback || (t("common.ready") || "Ready");
   const [showEngineStatus, setShowEngineStatus] = React.useState(false);
   const [engineStatusRev, setEngineStatusRev] = React.useState(0);
+  const [engineMenuShift, setEngineMenuShift] = React.useState(0);
   const engineStatusRef = React.useRef(null);
+  const _voiceTriggerRef = React.useRef(null);
+  const _textTriggerRef = React.useRef(null);
+  const _liveStatusTriggerRef = React.useRef(null);
+  const _voiceAnchorElRef = React.useRef(null);
+  const [popoverPos, setPopoverPos] = React.useState({});
+  const _computePopoverAnchor = (triggerEl, panelWidth, preferRight, clearBottom) => {
+    try {
+      if (!triggerEl || typeof triggerEl.getBoundingClientRect !== "function" || typeof window === "undefined") return void 0;
+      const rect = triggerEl.getBoundingClientRect();
+      if (!rect || rect.width === 0 && rect.height === 0) return void 0;
+      const vw = window.innerWidth || document.documentElement && document.documentElement.clientWidth || 1280;
+      const vh = window.innerHeight || document.documentElement && document.documentElement.clientHeight || 800;
+      const margin = 12;
+      const w = Math.min(panelWidth, Math.max(220, vw - margin * 2));
+      let left = preferRight ? rect.right - w : rect.left;
+      left = Math.max(margin, Math.min(left, vw - w - margin));
+      const top = Math.max(margin, Math.min(rect.bottom + 8, vh - 180));
+      const maxHeight = Math.max(200, vh - top - margin);
+      const out = { top: Math.round(top) + "px", left: Math.round(left) + "px", right: "auto", maxHeight: Math.round(maxHeight) + "px", overflowY: "auto" };
+      if (clearBottom) out.bottom = "auto";
+      return out;
+    } catch (_) {
+      return void 0;
+    }
+  };
+  React.useEffect(() => {
+    if (typeof window === "undefined") return void 0;
+    if (!showExportMenu) _docsAnchorElRef.current = null;
+    if (!showVoiceSettings) _voiceAnchorElRef.current = null;
+    const anyOpen = !!(showTextSettings || showVoiceSettings || showExportMenu || isJoinPopoverOpen || isLiveStatusOpen || showEngineStatus || showHelpMenu);
+    if (!anyOpen) {
+      setPopoverPos((prev) => Object.keys(prev).length ? {} : prev);
+      return void 0;
+    }
+    const recompute = () => {
+      const next = {};
+      if (showTextSettings) next.text = _computePopoverAnchor(_textTriggerRef.current, 288, false, false);
+      if (showVoiceSettings) {
+        const vEl = _voiceAnchorElRef.current && _voiceAnchorElRef.current.isConnected ? _voiceAnchorElRef.current : _voiceTriggerRef.current;
+        next.voice = _computePopoverAnchor(vEl, 272, false, false);
+      }
+      if (showExportMenu) {
+        const dEl = _docsAnchorElRef.current && _docsAnchorElRef.current.isConnected ? _docsAnchorElRef.current : _docsTriggerRef.current;
+        next.docs = _computePopoverAnchor(dEl, 224, true, true);
+      }
+      if (isJoinPopoverOpen) next.join = _computePopoverAnchor(_joinTriggerRef.current, 256, true, false);
+      if (isLiveStatusOpen) next.live = _computePopoverAnchor(_liveStatusTriggerRef.current, 288, false, false);
+      setPopoverPos(next);
+      if (showEngineStatus && engineStatusRef.current) {
+        try {
+          const r = engineStatusRef.current.getBoundingClientRect();
+          const vw = window.innerWidth || 1280;
+          const maxShift = Math.max(0, Math.round(r.left - 12));
+          setEngineMenuShift(Math.max(0, Math.min(maxShift, Math.round(r.left + 288 - (vw - 12)))));
+        } catch (_) {
+          setEngineMenuShift(0);
+        }
+      }
+      if (showHelpMenu) {
+        try {
+          const btn = document.querySelector('[data-help-menu-toggle][aria-expanded="true"]') || document.querySelector("[data-help-menu-toggle]");
+          if (btn) {
+            const r = btn.getBoundingClientRect();
+            setHelpMenuShift(Math.max(0, Math.round(12 - (r.right - 284))));
+          }
+        } catch (_) {
+        }
+      }
+    };
+    recompute();
+    window.addEventListener("resize", recompute);
+    window.addEventListener("scroll", recompute, true);
+    return () => {
+      window.removeEventListener("resize", recompute);
+      window.removeEventListener("scroll", recompute, true);
+    };
+  }, [showTextSettings, showVoiceSettings, showExportMenu, isJoinPopoverOpen, isLiveStatusOpen, showEngineStatus, showHelpMenu, headerCollapsed]);
   React.useEffect(() => {
     if (typeof window === "undefined" || typeof window.addEventListener !== "function") return void 0;
     const bump = () => setEngineStatusRev((n) => n + 1);
@@ -1291,7 +1372,7 @@ function HeaderBar(props) {
     if (showHelpOnboarding && typeof dismissHelpOnboarding === "function") dismissHelpOnboarding();
     try {
       const rect = event.currentTarget.getBoundingClientRect();
-      setHelpMenuShift(Math.max(0, 12 - (rect.right - 272)));
+      setHelpMenuShift(Math.max(0, Math.round(12 - (rect.right - 284))));
     } catch (_) {
       setHelpMenuShift(0);
     }
@@ -1513,6 +1594,7 @@ function HeaderBar(props) {
       role: "dialog",
       "aria-label": t("header.active_engines_aria") || "Active AI and speech engines",
       "data-header-engine-popover": true,
+      style: engineMenuShift ? { left: -engineMenuShift } : void 0,
       className: "absolute left-0 top-full mt-1.5 z-[120] w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-3 text-left text-xs text-slate-800 shadow-xl normal-case tracking-normal"
     },
     /* @__PURE__ */ React.createElement("div", { className: "font-black text-[11px] uppercase tracking-wider text-slate-500 mb-2" }, t("header.active_engines_heading") || "Active Engines"),
@@ -1520,9 +1602,11 @@ function HeaderBar(props) {
       setShowEngineStatus(false);
       setShowAIBackendModal(true);
     }, className: "shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100" }, t("header.engine_change_btn") || "Change")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 border-t border-slate-100 pt-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] font-semibold text-slate-500" }, t("header.engine_read_aloud_tts") || "Read-aloud (TTS)"), /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-800 truncate" }, engineSummary.tts.label)), typeof setShowVoiceSettings === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+      _voiceAnchorElRef.current = engineStatusRef.current;
       setShowEngineStatus(false);
       setShowVoiceSettings(true);
     }, className: "shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100" }, t("header.engine_voice_btn") || "Voice")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 border-t border-slate-100 pt-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] font-semibold text-slate-500" }, t("header.engine_stt_mic") || "Speech-to-text (Mic)"), /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-800 truncate" }, engineSummary.stt.label)), typeof setShowVoiceSettings === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+      _voiceAnchorElRef.current = engineStatusRef.current;
       setShowEngineStatus(false);
       setShowVoiceSettings(true);
     }, className: "shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100" }, t("header.engine_mic_btn") || "Mic")))
@@ -1555,7 +1639,7 @@ function HeaderBar(props) {
     /* @__PURE__ */ React.createElement(ChevronUp, { size: 14, "aria-hidden": "true" }),
     /* @__PURE__ */ React.createElement("span", null, headerCollapsed ? t("common.more_information") || "More" : t("common.collapse") || "Less")
   ))), isTeacherMode && showExportMenu && _headerPortal(
-    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { ref: _exportDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-documents-dialog-title", className: `fixed top-4 right-4 bottom-4 w-56 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-2 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none flex flex-col gap-1 ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 px-2 py-1" }, /* @__PURE__ */ React.createElement("h2", { id: "header-documents-dialog-title", className: `text-xs font-black flex items-center gap-1.5 ${_skin.label}` }, "\u{1F4C4}", " ", t("export_menu.section_documents") || "Documents"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowExportMenuToFalse, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 18, "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { ref: _exportDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-documents-dialog-title", style: popoverPos.docs, className: `fixed top-4 right-4 bottom-4 w-56 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-2 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none flex flex-col gap-1 ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 px-2 py-1" }, /* @__PURE__ */ React.createElement("h2", { id: "header-documents-dialog-title", className: `text-xs font-black flex items-center gap-1.5 ${_skin.label}` }, "\u{1F4C4}", " ", t("export_menu.section_documents") || "Documents"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowExportMenuToFalse, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 18, "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -1762,6 +1846,7 @@ function HeaderBar(props) {
     "button",
     {
       type: "button",
+      ref: _liveStatusTriggerRef,
       onClick: () => setIsLiveStatusOpen((open) => !open),
       "aria-haspopup": "dialog",
       "aria-expanded": isLiveStatusOpen,
@@ -1778,7 +1863,7 @@ function HeaderBar(props) {
     theme === "contrast" && !_isHomeworkStatus && /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "\xB7 ", _liveConnectionLabel),
     /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, _isHomeworkStatus ? liveStatus && liveStatus.nickname || (t("common.student") || "Student") : _liveConnectionLabel, _liveSignalCurrent ? ". " + (t("header.signal_sent_prefix") || "Signal sent:") + " " + _liveSignalCurrent.label : "")
   ), isLiveStatusOpen && _headerPortal(
-    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleCloseLiveStatus }), /* @__PURE__ */ React.createElement("div", { ref: _liveStatusRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-live-status-title", "data-live-status-dialog": "", className: `fixed top-16 right-4 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl border p-3 z-[10001] text-left ${_livePanel}` }, /* @__PURE__ */ React.createElement("div", { className: `flex items-center justify-between gap-2 border-b pb-2 mb-2 ${_liveDivider}` }, /* @__PURE__ */ React.createElement("h2", { id: "header-live-status-title", className: "text-sm font-black" }, _isHomeworkStatus ? t("header.homework") || "Homework" : t("header.live_session_title") || "Live session"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-autofocus": true, onClick: handleCloseLiveStatus, "aria-label": t("common.close") || "Close", style: { minWidth: "44px", minHeight: "44px" }, className: `min-w-6 min-h-6 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 ${_liveDark ? _skin.dismiss : "text-slate-600 hover:text-red-700"}` }, "\u2715")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5 text-xs" }, !_isHomeworkStatus && /* @__PURE__ */ React.createElement("div", { className: "flex items-baseline justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", { className: `font-bold ${_liveLabel}` }, t("session.code") || "Class code"), /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold" }, activeSessionCode)), /* @__PURE__ */ React.createElement("div", { className: "flex items-baseline justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", { className: `font-bold ${_liveLabel}` }, t("header.codename_label") || "Codename"), /* @__PURE__ */ React.createElement("span", { className: "truncate" }, liveStatus && liveStatus.nickname || (t("common.student") || "Student"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-baseline justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", { className: `font-bold ${_liveLabel}` }, "AI"), /* @__PURE__ */ React.createElement("span", null, _liveAiLabel)), !_isHomeworkStatus && /* @__PURE__ */ React.createElement("div", { className: "flex items-baseline justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", { className: `font-bold ${_liveLabel}` }, t("header.connection_label") || "Connection"), /* @__PURE__ */ React.createElement("span", { className: _liveDark ? "font-bold" : _liveConnected ? "font-bold text-emerald-700" : "font-bold text-amber-800", role: "status" }, _liveConnectionLabel))), liveStatus && liveStatus.signals && Array.isArray(liveStatus.signals.options) && liveStatus.signals.options.length > 0 && /* @__PURE__ */ React.createElement("fieldset", { className: `mt-3 rounded-lg border p-2 ${_liveSurface}`, "data-live-signals": "" }, /* @__PURE__ */ React.createElement("legend", { className: `px-1 text-xs font-bold uppercase tracking-wide ${_liveLabel}` }, t("live_signals.title") || "Send your teacher a signal"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1.5" }, liveStatus.signals.options.map((opt) => /* @__PURE__ */ React.createElement("button", { key: opt.id, type: "button", "aria-pressed": _liveSignalCurrent ? _liveSignalCurrent.id === opt.id : false, onClick: () => {
+    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleCloseLiveStatus }), /* @__PURE__ */ React.createElement("div", { ref: _liveStatusRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-live-status-title", "data-live-status-dialog": "", style: popoverPos.live, className: `fixed top-16 right-4 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl border p-3 z-[10001] text-left ${_livePanel}` }, /* @__PURE__ */ React.createElement("div", { className: `flex items-center justify-between gap-2 border-b pb-2 mb-2 ${_liveDivider}` }, /* @__PURE__ */ React.createElement("h2", { id: "header-live-status-title", className: "text-sm font-black" }, _isHomeworkStatus ? t("header.homework") || "Homework" : t("header.live_session_title") || "Live session"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-autofocus": true, onClick: handleCloseLiveStatus, "aria-label": t("common.close") || "Close", style: { minWidth: "44px", minHeight: "44px" }, className: `min-w-6 min-h-6 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 ${_liveDark ? _skin.dismiss : "text-slate-600 hover:text-red-700"}` }, "\u2715")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5 text-xs" }, !_isHomeworkStatus && /* @__PURE__ */ React.createElement("div", { className: "flex items-baseline justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", { className: `font-bold ${_liveLabel}` }, t("session.code") || "Class code"), /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold" }, activeSessionCode)), /* @__PURE__ */ React.createElement("div", { className: "flex items-baseline justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", { className: `font-bold ${_liveLabel}` }, t("header.codename_label") || "Codename"), /* @__PURE__ */ React.createElement("span", { className: "truncate" }, liveStatus && liveStatus.nickname || (t("common.student") || "Student"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-baseline justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", { className: `font-bold ${_liveLabel}` }, "AI"), /* @__PURE__ */ React.createElement("span", null, _liveAiLabel)), !_isHomeworkStatus && /* @__PURE__ */ React.createElement("div", { className: "flex items-baseline justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", { className: `font-bold ${_liveLabel}` }, t("header.connection_label") || "Connection"), /* @__PURE__ */ React.createElement("span", { className: _liveDark ? "font-bold" : _liveConnected ? "font-bold text-emerald-700" : "font-bold text-amber-800", role: "status" }, _liveConnectionLabel))), liveStatus && liveStatus.signals && Array.isArray(liveStatus.signals.options) && liveStatus.signals.options.length > 0 && /* @__PURE__ */ React.createElement("fieldset", { className: `mt-3 rounded-lg border p-2 ${_liveSurface}`, "data-live-signals": "" }, /* @__PURE__ */ React.createElement("legend", { className: `px-1 text-xs font-bold uppercase tracking-wide ${_liveLabel}` }, t("live_signals.title") || "Send your teacher a signal"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1.5" }, liveStatus.signals.options.map((opt) => /* @__PURE__ */ React.createElement("button", { key: opt.id, type: "button", "aria-pressed": _liveSignalCurrent ? _liveSignalCurrent.id === opt.id : false, onClick: () => {
       liveStatus.signals.send(opt.id);
       handleCloseLiveStatus();
     }, className: `min-h-9 rounded-lg border px-2.5 py-1.5 text-left text-xs font-semibold leading-tight ${_liveSignalCurrent && _liveSignalCurrent.id === opt.id ? _liveDark ? _skin.accent : "border-amber-400 bg-amber-100 text-amber-900" : _liveChoice}` }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, opt.emoji, " "), opt.label))), _liveSignalCurrent && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => liveStatus.signals.clear(), className: `mt-1.5 text-xs font-bold ${_liveDark ? _skin.action : "text-indigo-700 hover:text-indigo-900"}` }, t("live_signals.clear") || "Clear my signal"), /* @__PURE__ */ React.createElement("p", { className: `mt-1.5 text-xs leading-snug ${_liveMuted}` }, liveStatus.signals.privacyNote)), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-wrap gap-2" }, liveStatus && typeof liveStatus.changeCodename === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
@@ -1881,7 +1966,9 @@ function HeaderBar(props) {
     "button",
     {
       type: "button",
+      ref: _voiceTriggerRef,
       onClick: () => {
+        _voiceAnchorElRef.current = _voiceTriggerRef.current;
         setShowVoiceSettings(!showVoiceSettings);
         setShowTextSettings(false);
       },
@@ -1899,6 +1986,7 @@ function HeaderBar(props) {
     "button",
     {
       type: "button",
+      ref: _textTriggerRef,
       onClick: () => {
         setShowTextSettings(!showTextSettings);
         setShowVoiceSettings(false);
@@ -2297,7 +2385,7 @@ function HeaderBar(props) {
     " ",
     /* @__PURE__ */ React.createElement("span", null, t("session.join"))
   ), isJoinPopoverOpen && _headerPortal(
-    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleSetIsJoinPopoverOpenToFalse }), /* @__PURE__ */ React.createElement("div", { ref: _joinPopoverRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-join-session-title", className: `fixed top-16 right-4 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: `flex items-center justify-between gap-2 border-b pb-2 ${_skin.divider}` }, /* @__PURE__ */ React.createElement("h2", { id: "header-join-session-title", className: "text-sm font-black" }, t("session.join")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetIsJoinPopoverOpenToFalse, style: { minWidth: "44px", minHeight: "44px" }, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close join session" }, "\xD7")), /* @__PURE__ */ React.createElement("p", { id: "header-join-instructions", className: `text-xs ${_skin.muted}` }, t("session.join_instructions")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-join-host-id", className: `block text-xs font-bold mb-1 uppercase ${_skin.label}` }, t("session.host_id_optional")), /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleSetIsJoinPopoverOpenToFalse }), /* @__PURE__ */ React.createElement("div", { ref: _joinPopoverRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-join-session-title", style: popoverPos.join, className: `fixed top-16 right-4 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: `flex items-center justify-between gap-2 border-b pb-2 ${_skin.divider}` }, /* @__PURE__ */ React.createElement("h2", { id: "header-join-session-title", className: "text-sm font-black" }, t("session.join")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetIsJoinPopoverOpenToFalse, style: { minWidth: "44px", minHeight: "44px" }, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close join session" }, "\xD7")), /* @__PURE__ */ React.createElement("p", { id: "header-join-instructions", className: `text-xs ${_skin.muted}` }, t("session.join_instructions")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-join-host-id", className: `block text-xs font-bold mb-1 uppercase ${_skin.label}` }, t("session.host_id_optional")), /* @__PURE__ */ React.createElement(
       "input",
       {
         id: "header-join-host-id",
@@ -2411,7 +2499,7 @@ function HeaderBar(props) {
       )
     )
   ), showTextSettings && _headerPortal(
-    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleSetShowTextSettingsToFalse }), /* @__PURE__ */ React.createElement("div", { ref: _textSettingsRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-text-settings-title", className: `allo-header-settings-dialog fixed top-28 right-20 w-72 p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "space-y-5" }, /* @__PURE__ */ React.createElement("div", { className: `flex justify-between items-center border-b ${_skin.divider} pb-2` }, /* @__PURE__ */ React.createElement("h2", { id: "header-text-settings-title", className: "font-bold text-sm" }, t("settings.text.header")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: resetFontSize, "data-help-key": "header_settings_text_reset", className: `text-xs font-bold flex items-center gap-1 ${_skin.action}` }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 10 }), " ", t("header.reset_size_spacing") || "Reset size & spacing"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowTextSettingsToFalse, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close text settings" }, "\xD7"))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-text-font-family", className: `text-xs font-bold flex items-center gap-1 ${_skin.label}` }, t("settings.text.font_family")), /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleSetShowTextSettingsToFalse }), /* @__PURE__ */ React.createElement("div", { ref: _textSettingsRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-text-settings-title", style: popoverPos.text, className: `allo-header-settings-dialog fixed top-28 right-20 w-72 max-w-[calc(100vw-1.5rem)] p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "space-y-5" }, /* @__PURE__ */ React.createElement("div", { className: `flex justify-between items-center border-b ${_skin.divider} pb-2` }, /* @__PURE__ */ React.createElement("h2", { id: "header-text-settings-title", className: "font-bold text-sm" }, t("settings.text.header")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: resetFontSize, "data-help-key": "header_settings_text_reset", className: `text-xs font-bold flex items-center gap-1 ${_skin.action}` }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 10 }), " ", t("header.reset_size_spacing") || "Reset size & spacing"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowTextSettingsToFalse, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close text settings" }, "\xD7"))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-text-font-family", className: `text-xs font-bold flex items-center gap-1 ${_skin.label}` }, t("settings.text.font_family")), /* @__PURE__ */ React.createElement(
       "select",
       {
         id: "header-text-font-family",
@@ -2591,7 +2679,7 @@ function HeaderBar(props) {
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: `shrink-0 w-10 h-5 rounded-full relative transition-colors motion-reduce:transition-none ${singleKeyShortcuts ? "bg-indigo-500" : theme === "contrast" ? "bg-yellow-400" : "bg-slate-500"}` }, /* @__PURE__ */ React.createElement("span", { className: `absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all motion-reduce:transition-none duration-300 ${singleKeyShortcuts ? "left-6" : "left-1"}` }))
     )))))
   ), showVoiceSettings && _headerPortal(
-    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleSetShowVoiceSettingsToFalse }), /* @__PURE__ */ React.createElement("div", { ref: _voiceSettingsRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-voice-settings-title", className: `allo-header-settings-dialog fixed top-28 right-4 w-64 p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: `flex justify-between items-center border-b ${_skin.divider} pb-2` }, /* @__PURE__ */ React.createElement("h2", { id: "header-voice-settings-title", className: "font-bold text-sm" }, t("settings.voice.label")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowVoiceSettingsToFalse, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close voice and audio settings" }, "\xD7")), /* @__PURE__ */ React.createElement("div", { className: `rounded-lg border p-2 ${_skin.surface}` }, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-voice-input-engine", className: `text-xs uppercase font-bold ${_skin.label} block mb-1` }, t("header.voice_input") || "Voice input"), /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleSetShowVoiceSettingsToFalse }), /* @__PURE__ */ React.createElement("div", { ref: _voiceSettingsRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "header-voice-settings-title", style: popoverPos.voice, className: `allo-header-settings-dialog fixed top-28 right-4 w-64 max-w-[calc(100vw-1.5rem)] p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}` }, /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: `flex justify-between items-center border-b ${_skin.divider} pb-2` }, /* @__PURE__ */ React.createElement("h2", { id: "header-voice-settings-title", className: "font-bold text-sm" }, t("settings.voice.label")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowVoiceSettingsToFalse, className: `min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`, "aria-label": t("common.close") || "Close voice and audio settings" }, "\xD7")), /* @__PURE__ */ React.createElement("div", { className: `rounded-lg border p-2 ${_skin.surface}` }, /* @__PURE__ */ React.createElement("label", { htmlFor: "header-voice-input-engine", className: `text-xs uppercase font-bold ${_skin.label} block mb-1` }, t("header.voice_input") || "Voice input"), /* @__PURE__ */ React.createElement(
       "select",
       {
         id: "header-voice-input-engine",

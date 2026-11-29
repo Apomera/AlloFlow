@@ -853,6 +853,19 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true, cancelable: true }));
     });
     expect(host.querySelector('[data-test-prep-practice-text-size="true"]').textContent).toContain('Text: Normal');
+    // Wave-41 Practice UDL Focus mode toggle
+    const focusModeBtn = host.querySelector('[data-test-prep-practice-focus-mode="true"]');
+    expect(focusModeBtn).toBeTruthy();
+    expect(focusModeBtn.getAttribute('aria-pressed')).toBe('false');
+    await click(focusModeBtn);
+    expect(host.querySelector('[data-test-prep-practice-focus-mode="true"]').getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelector('section[data-test-prep-focus-active="true"]')).toBeTruthy();
+    expect(host.querySelector('[data-test-prep-shortcut-bar="true"]')).toBeFalsy();
+    expect(practiceToasts).toContain('Focus mode enabled.');
+    await click(host.querySelector('[data-test-prep-practice-focus-mode="true"]'));
+    expect(host.querySelector('[data-test-prep-practice-focus-mode="true"]').getAttribute('aria-pressed')).toBe('false');
+    expect(host.querySelector('section[data-test-prep-focus-active="true"]')).toBeFalsy();
+    expect(practiceToasts).toContain('Focus mode disabled.');
 
     // Return to Practice Setup to verify Wave-11 Saved-question queue drawer & Custom Quiz presets + Wave-14 Quick 10-Q warm-up + Wave-22 Practice Setup bank filter
     await click(findButton('Practice options'));
@@ -1189,6 +1202,37 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await click(confirmResetFcBtn);
     expect(host.textContent).toContain('0 marked Know');
     expect(host.querySelector('[data-test-prep-flashcards-reset-schedule="true"]')).toBeFalsy();
+
+    // Wave-41 Flashcards keyboard rating shortcuts 1/2/3 when flipped (with unflipped guard)
+    expect(host.querySelector('[data-test-prep-flashcard-shortcuts-hint="true"]').textContent).toContain('1/2/3 rate');
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true, cancelable: true }));
+    });
+    expect(host.textContent).toContain('0 marked Know');
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    });
+    await waitUntil(() => host.querySelector('[data-test-prep-flashcard-read="true"]').textContent.includes('Read answer'), 'Card revealed for key 3');
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true, cancelable: true }));
+    });
+    await waitUntil(() => host.textContent.includes('1 marked Know'), 'Flashcard key 3 rates Know it');
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    });
+    await waitUntil(() => host.querySelector('[data-test-prep-flashcard-read="true"]').textContent.includes('Read answer'), 'Card revealed for key 2');
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true, cancelable: true }));
+    });
+    await waitUntil(() => host.querySelector('[data-test-prep-flashcard-read="true"]').textContent.includes('Read card'), 'Flashcard key 2 rates Still learning');
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    });
+    await waitUntil(() => host.querySelector('[data-test-prep-flashcard-read="true"]').textContent.includes('Read answer'), 'Card revealed for key 1');
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true, cancelable: true }));
+    });
+    await waitUntil(() => host.querySelector('[data-test-prep-flashcard-read="true"]').textContent.includes('Read card'), 'Flashcard key 1 rates Study again');
 
     // Memory aids Read aid, Add note, Wave-20 Export memory aids (.md), & Wave-24 Copy aid buttons
     await click(findButton('Memory aids'));
@@ -1581,19 +1625,31 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     await click(host.querySelector('[data-test-prep-chapter-text-size="true"]'));
     expect(host.querySelector('[data-test-prep-chapter-text-size="true"]').textContent).toContain('Text: Normal');
     expect(toasts).toContain('Reading text size set to Normal.');
+    // Wave-41 Chapter Reader accessible Progress Bar (role="progressbar")
+    const chapterProgBar = host.querySelector('[data-test-prep-chapter-progress-bar="true"]');
+    expect(chapterProgBar).toBeTruthy();
+    expect(chapterProgBar.getAttribute('role')).toBe('progressbar');
+    expect(chapterProgBar.getAttribute('aria-valuemin')).toBe('0');
+    expect(chapterProgBar.getAttribute('aria-valuemax')).toBe('100');
+    expect(chapterProgBar.getAttribute('aria-valuenow')).toBe('0');
+    expect(host.textContent).toMatch(/0 of \d+ sections complete \(0%\)/);
     const markAllBtn = host.querySelector('[data-test-prep-chapter-mark-all="true"]');
     expect(markAllBtn).toBeTruthy();
     await click(markAllBtn);
     expect(host.querySelector('[data-test-prep-chapter-mark-all="true"]')).toBeFalsy();
+    expect(host.querySelector('[data-test-prep-chapter-progress-bar="true"]').getAttribute('aria-valuenow')).toBe('100');
+    expect(host.textContent).toMatch(/\d+ of \d+ sections complete \(100%\)/);
     // Wave-27 Reset chapter progress resets sections and restores Mark all sections complete, then re-mark complete for Wave-23 check
     const resetChapterBtn = host.querySelector('[data-test-prep-chapter-reset-progress="true"]');
     expect(resetChapterBtn).toBeTruthy();
     await click(resetChapterBtn);
     expect(host.querySelector('[data-test-prep-chapter-reset-progress="true"]')).toBeFalsy();
+    expect(host.querySelector('[data-test-prep-chapter-progress-bar="true"]').getAttribute('aria-valuenow')).toBe('0');
     const restoredMarkAllBtn = host.querySelector('[data-test-prep-chapter-mark-all="true"]');
     expect(restoredMarkAllBtn).toBeTruthy();
     await click(restoredMarkAllBtn);
     expect(host.querySelector('[data-test-prep-chapter-mark-all="true"]')).toBeFalsy();
+    expect(host.querySelector('[data-test-prep-chapter-progress-bar="true"]').getAttribute('aria-valuenow')).toBe('100');
     // Wave-10 per-section Read section button speaks individual lesson without AI
     // Wave-40 Chapter Reader Single-Section Copy section button
     const sectionCopyBtn = host.querySelector('[data-test-prep-section-copy="true"]');
@@ -1876,6 +1932,7 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     const apEntries = baseManifest.entries.filter((e) => /^ap-/i.test(String(e.id || '')));
     expect(apEntries.length).toBeGreaterThan(6);
     const existingAdmissions = baseManifest.entries.filter((e) => /^(?:digital-sat|act-|psat-)/i.test(String(e.id || '')));
+    const existingGraduate = baseManifest.entries.filter((e) => /^(?:gre-|mcat-|lsat-|gmat-|dat-)/i.test(String(e.id || '')));
     const syntheticAdmissions = existingAdmissions.length ? [] : [{
       id: 'digital-sat-foundation-pilot',
       title: 'Digital SAT Independent Foundation Pilot',
@@ -1886,7 +1943,7 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
       itemCount: 240,
       url: './test_prep/digital_sat_foundation_pilot.json',
     }];
-    const k12Entries = [...apEntries, ...existingAdmissions, ...syntheticAdmissions];
+    const k12Entries = [...apEntries, ...existingAdmissions, ...existingGraduate, ...syntheticAdmissions];
     const manifestBytes = Buffer.from(JSON.stringify({
       schemaVersion: 1,
       catalogVersion: 'smoke-ap-subjects',
@@ -1910,17 +1967,20 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     });
     await waitUntil(() => Boolean(host.querySelector('[data-test-prep-ap-subject-filter="sciences"]')), 'Wave-26 AP subject filter pills');
     const pills = Array.from(host.querySelectorAll('[data-test-prep-ap-subject-filter]'));
-    expect(pills.length).toBe(7);
+    expect(pills.length).toBe(8);
     const caPill = host.querySelector('[data-test-prep-ap-subject-filter="college-admissions"]');
     expect(caPill).toBeTruthy();
     expect(caPill.textContent).toContain('College Admissions');
+    const gradPill = host.querySelector('[data-test-prep-ap-subject-filter="graduate-admissions"]');
+    expect(gradPill).toBeTruthy();
+    expect(gradPill.textContent).toContain('Graduate & Professional');
     const wlPill = host.querySelector('[data-test-prep-ap-subject-filter="world-languages"]');
     expect(wlPill).toBeTruthy();
     expect(wlPill.textContent).toContain('World Languages');
     const histPill = host.querySelector('[data-test-prep-ap-subject-filter="history-social"]');
     expect(histPill).toBeTruthy();
     expect(histPill.textContent).toContain('History, Social & Arts');
-    // Verify 100% of AP packs in manifest map to one of the 5 subject groups (zero unmapped)
+    // Verify 100% of K-12, AP, College Admissions & Graduate packs in manifest map to one of the 7 subject groups (zero unmapped)
     const summedGroupCounts = pills
       .filter((p) => p.getAttribute('data-test-prep-ap-subject-filter') !== 'all')
       .reduce((sum, p) => sum + Number((p.textContent || '').match(/\((\d+)\)/)?.[1] || 0), 0);
@@ -1938,6 +1998,13 @@ describe('Test Prep Hub study checklist helpers and full-tab live runtime smoke'
     const caIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
     expect(caIds.length).toBeGreaterThanOrEqual(1);
     expect(caIds.every((id) => /^(?:digital-sat|act-|psat-)/i.test(id))).toBe(true);
+    await click(host.querySelector('[data-test-prep-ap-subject-filter="graduate-admissions"]'));
+    expect(host.querySelector('[data-test-prep-ap-subject-filter="graduate-admissions"]').getAttribute('aria-pressed')).toBe('true');
+    const gradIds = Array.from(host.querySelectorAll('[data-test-prep-pack-id]')).map((el) => el.getAttribute('data-test-prep-pack-id'));
+    expect(gradIds.length).toBeGreaterThanOrEqual(2);
+    expect(gradIds.every((id) => /^(?:gre-|mcat-|lsat-|gmat-|dat-)/i.test(id))).toBe(true);
+    expect(gradIds).toContain('mcat-foundation-pilot');
+    expect(gradIds).toContain('lsat-foundation-pilot');
     await click(host.querySelector('[data-test-prep-catalog-clear="true"]'));
     expect(host.querySelector('[data-test-prep-ap-subject-filter="all"]').getAttribute('aria-pressed')).toBe('true');
     expect(host.querySelectorAll('[data-test-prep-pack-id]').length).toBe(totalBefore);

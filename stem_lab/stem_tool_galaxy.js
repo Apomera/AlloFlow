@@ -138,7 +138,7 @@ window.StemLab = window.StemLab || {
         renderGalaxyOrientationDiagram(React, compact ? 32 : 80),
         React.createElement('span', { className: 'min-w-0' },
           React.createElement('span', { 'data-galaxy-orientation-reference': 'true', className: 'block text-xs font-bold leading-tight' }, reference),
-          React.createElement('span', { 'data-galaxy-orientation-elevation': 'true', className: compact ? 'block text-xs font-black tabular-nums' : 'mt-1 block text-lg font-black tabular-nums' }, '—')
+          React.createElement('span', { 'data-galaxy-orientation-elevation': 'true', dir: 'ltr', className: compact ? 'block text-xs font-black tabular-nums' : 'mt-1 block text-lg font-black tabular-nums' }, '—')
         )
       ),
       !compact && React.createElement('span', { className: 'mt-1 block text-xs leading-relaxed text-slate-600' }, __alloT('stem.galaxy.orientation_plane_help', 'The line is perpendicular to the galaxy’s reference plane. The angle is above (+) or below (−) that plane, even when inspecting a nebula.'))
@@ -1614,7 +1614,7 @@ function renderGalaxyEvidenceWorkbench(o) {
       [data-galaxy-preset-hint] { display: block; font-size: 10px; font-weight: 500; line-height: 1.4; }
       @media (forced-colors: active) { [data-galaxy-appearance-preset][aria-pressed=true] { border: 3px solid Highlight; } }
       [data-galaxy-view-angle][aria-pressed=true] { border-color: #6366f1; background: #eef2ff; color: #312e81; box-shadow: inset 0 0 0 1px #6366f1; }
-      [data-galaxy-selection-dock] { position: absolute; bottom: 12px; left: 12px; z-index: 12; width: min(25rem, calc(100% - 5.5rem)); padding: 10px; border: 1px solid rgba(103,232,249,.4); border-radius: 14px; background: rgba(2,6,23,.93); color: #f8fafc; box-shadow: 0 12px 30px rgba(0,0,0,.35); backdrop-filter: blur(12px); }
+      [data-galaxy-selection-dock] { position: absolute; bottom: 12px; left: 12px; z-index: 12; width: min(25rem, calc(100% - 8.5rem)); padding: 10px; border: 1px solid rgba(103,232,249,.4); border-radius: 14px; background: rgba(2,6,23,.93); color: #f8fafc; box-shadow: 0 12px 30px rgba(0,0,0,.35); backdrop-filter: blur(12px); }
       [data-galaxy-selection-dock] p { margin: 0; font-size: 12px; line-height: 1.4; }
       [data-galaxy-selection-dock] [data-galaxy-selected-label] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; color: #cffafe; }
       [data-galaxy-selection-dock] .galaxy-object-actions { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
@@ -1639,15 +1639,15 @@ function renderGalaxyEvidenceWorkbench(o) {
       [data-galaxy-measurement-mobile] { display: none; }
       @media (max-width: 1023px) {
         [data-galaxy-measurement] { display: none !important; }
-        [data-galaxy-measurement-mobile] { display: block; position: absolute; bottom: calc(var(--galaxy-object-dock-height, 156px) + 24px); left: 12px; z-index: 11; width: min(15rem, calc(100% - 7.5rem)); max-height: calc(100% - var(--galaxy-object-dock-height, 156px) - 100px); overflow-y: auto; border: 1px solid rgba(103,232,249,.35); border-radius: 12px; background: rgba(2,6,23,.94); color: #f8fafc; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+        [data-galaxy-measurement-mobile] { display: block; position: absolute; bottom: calc(var(--galaxy-object-dock-height, 156px) + 24px); left: 12px; z-index: 11; width: min(15rem, calc(100% - 9.75rem)); max-height: calc(100% - var(--galaxy-object-dock-height, 156px) - 100px); overflow-y: auto; border: 1px solid rgba(103,232,249,.35); border-radius: 12px; background: rgba(2,6,23,.94); color: #f8fafc; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
         [data-galaxy-measurement-mobile] summary { min-height: 52px; padding: 8px; cursor: pointer; font-size: 11px; font-weight: 800; line-height: 1.45; color: #cffafe; }
         [data-galaxy-measurement-mobile] summary:focus-visible { outline: 3px solid #67e8f9; outline-offset: -3px; }
         [data-galaxy-measurement-mobile] dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0 8px 8px; font-size: 11px; line-height: 1.5; }
         [data-galaxy-measurement-mobile] dt { color: #cbd5e1; }
         [data-galaxy-measurement-mobile] dd { margin: 0; font-weight: 800; }
-        [data-galaxy-stage][data-object-controls-visible=true] [data-galaxy-measurement-mobile] { top: 84px; bottom: auto; max-height: calc(50% - 126px); }
+        [data-galaxy-stage][data-object-controls-visible=true] [data-galaxy-measurement-mobile] { top: 92px; bottom: auto; max-height: calc(50% - 134px); }
       }
-      @media (max-width: 1023px) { [data-galaxy-selection-dock] { width: min(25rem, calc(100% - 7.5rem)); padding: 8px; } [data-galaxy-selection-dock] [data-galaxy-inspection-hint] { display: none; } }
+      @media (max-width: 1023px) { [data-galaxy-selection-dock] { width: min(25rem, calc(100% - 9.75rem)); padding: 8px; } [data-galaxy-selection-dock] [data-galaxy-inspection-hint] { display: none; } }
       @media (forced-colors: active) { [data-galaxy-selection-dock], [data-galaxy-selection-dock] button { border: 2px solid ButtonText; } }
       [data-galaxy-hover-preview], [data-galaxy-hover-marker] { position: absolute; z-index: 14; pointer-events: none; }
       [data-galaxy-hover-preview][hidden], [data-galaxy-hover-marker][hidden] { display: none !important; }
@@ -1703,7 +1703,7 @@ function renderGalaxyEvidenceWorkbench(o) {
       [data-galaxy-header] button:focus-visible { outline-color: #a5d8ff; }
       [data-galaxy-root][data-galaxy-contrast=true] { background: #020617; border-color: #94a3b8; }
       @media (max-width: 767px) {
-        [data-galaxy-radio-velocity-legend], [data-galaxy-xray-legend], [data-galaxy-infrared-legend], [data-galaxy-gravity-legend], [data-galaxy-status] { max-width: calc(100% - 7.5rem); }
+        [data-galaxy-radio-velocity-legend], [data-galaxy-xray-legend], [data-galaxy-infrared-legend], [data-galaxy-gravity-legend], [data-galaxy-status] { max-width: calc(100% - 9.75rem); }
       }
       @media (max-width: 639px) {
         [data-galaxy-root] { padding: 8px; border-radius: 16px; }
@@ -1713,8 +1713,9 @@ function renderGalaxyEvidenceWorkbench(o) {
         [data-galaxy-shapes] #galaxy-shape-label { flex-basis: 100%; margin-bottom: 3px; }
         [data-galaxy-shapes] [data-galaxy-shape] { min-width: 0; flex-basis: calc(50% - 6px); padding: 8px; gap: 6px; }
         [data-galaxy-controls] { padding: 12px; }
-
-
+        /* On phone-height stages (360px), keep mode legends and status chip compact so they never collide with each other or the spectral key. */
+        [data-galaxy-gravity-legend] > p:last-child, [data-galaxy-xray-legend] > p:last-child, [data-galaxy-radio-velocity-legend] > [data-galaxy-radio-context] { display: none; }
+        [data-galaxy-status] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       }
       @media (forced-colors: active) {
         [data-galaxy-header], [data-galaxy-shapes], [data-galaxy-controls] { border-color: CanvasText; }
@@ -3069,8 +3070,8 @@ if (!window._galaxyHasLoadedOnce) {
               inference: __alloT('stem.galaxy.guide_visible_inference', 'A dark lane is evidence of foreground dust absorbing light, not an empty gap.'),
               change: __alloT('stem.galaxy.guide_visible_change', 'Starlight and sharp dust shadows return, making morphology easiest to classify.'),
               marks: [
-                { label: __alloT('stem.galaxy.mark_dust_lane', 'Dust lane'), detail: __alloT('stem.galaxy.mark_dust_lane_detail', 'absorbs visible starlight'), lx: 4, ly: 34, tx: 37, ty: 49, anchor: 'left' },
-                { label: __alloT('stem.galaxy.mark_blue_association', 'Young blue stars'), detail: __alloT('stem.galaxy.mark_blue_association_detail', 'trace recent star formation'), lx: 88, ly: 68, tx: 64, ty: 56, anchor: 'right' }
+                { label: __alloT('stem.galaxy.mark_dust_lane', 'Dust lane'), detail: __alloT('stem.galaxy.mark_dust_lane_detail', 'absorbs visible starlight'), lx: 4, ly: 28, tx: 37, ty: 49, anchor: 'left' },
+                { label: __alloT('stem.galaxy.mark_blue_association', 'Young blue stars'), detail: __alloT('stem.galaxy.mark_blue_association_detail', 'trace recent star formation'), lx: 80, ly: 70, tx: 64, ty: 56, anchor: 'right' }
               ]
             },
             infrared: {
@@ -3080,9 +3081,9 @@ if (!window._galaxyHasLoadedOnce) {
               inference: __alloT('stem.galaxy.guide_infrared_inference', 'Infrared light penetrates dust better, revealing star birth before clouds disperse.'),
               change: __alloT('stem.galaxy.guide_infrared_change', 'Dark lanes become translucent while warm nurseries and embedded stars brighten.'),
               marks: [
-                { label: __alloT('stem.galaxy.mark_embedded_protostars', 'Embedded protostars'), detail: __alloT('stem.galaxy.mark_embedded_protostars_detail', 'warm knots inside clouds'), lx: 4, ly: 34, tx: 39, ty: 49, anchor: 'left' },
-                { label: __alloT('stem.galaxy.mark_old_stellar_disk', 'Older stellar disk'), detail: __alloT('stem.galaxy.mark_old_stellar_disk_detail', 'warm stars fill the disk'), lx: 88, ly: 68, tx: 63, ty: 57, anchor: 'right' },
-                { label: __alloT('stem.galaxy.mark_thermal_dust', 'Thermal dust emission'), detail: __alloT('stem.galaxy.mark_thermal_dust_detail', 'absorbed starlight re-radiated as heat'), lx: 88, ly: 27, tx: 71, ty: 42, anchor: 'right' }
+                { label: __alloT('stem.galaxy.mark_embedded_protostars', 'Embedded protostars'), detail: __alloT('stem.galaxy.mark_embedded_protostars_detail', 'warm knots inside clouds'), lx: 4, ly: 28, tx: 39, ty: 49, anchor: 'left' },
+                { label: __alloT('stem.galaxy.mark_old_stellar_disk', 'Older stellar disk'), detail: __alloT('stem.galaxy.mark_old_stellar_disk_detail', 'warm stars fill the disk'), lx: 80, ly: 70, tx: 63, ty: 57, anchor: 'right' },
+                { label: __alloT('stem.galaxy.mark_thermal_dust', 'Thermal dust emission'), detail: __alloT('stem.galaxy.mark_thermal_dust_detail', 'absorbed starlight re-radiated as heat'), lx: 86, ly: 38, tx: 68, ty: 44, anchor: 'right' }
               ]
             },
             radio: {
@@ -3092,9 +3093,9 @@ if (!window._galaxyHasLoadedOnce) {
               inference: __alloT('stem.galaxy.guide_radio_inference', 'The 21 cm hydrogen signal maps the fuel reservoir from which future stars can form.'),
               change: __alloT('stem.galaxy.guide_radio_change', 'Most starlight fades while extended gas lanes and remnant filaments strengthen.'),
               marks: [
-                { label: __alloT('stem.galaxy.mark_cold_hydrogen', 'Atomic hydrogen'), detail: __alloT('stem.galaxy.mark_cold_hydrogen_detail', 'fuel for future stars'), lx: 4, ly: 34, tx: 39, ty: 50, anchor: 'left' },
-                { label: __alloT('stem.galaxy.mark_radio_remnants', 'Remnant shells'), detail: __alloT('stem.galaxy.mark_radio_remnants_detail', 'expanding magnetized debris'), lx: 88, ly: 68, tx: 65, ty: 55, anchor: 'right' },
-                { overlay: 'velocity', label: __alloT('stem.galaxy.mark_doppler_field', 'Doppler velocity field'), detail: __alloT('stem.galaxy.mark_doppler_field_detail', 'blue approaches; red recedes'), lx: 88, ly: 28, tx: 70, ty: 41, anchor: 'right' }
+                { label: __alloT('stem.galaxy.mark_cold_hydrogen', 'Atomic hydrogen'), detail: __alloT('stem.galaxy.mark_cold_hydrogen_detail', 'fuel for future stars'), lx: 4, ly: 28, tx: 39, ty: 50, anchor: 'left' },
+                { label: __alloT('stem.galaxy.mark_radio_remnants', 'Remnant shells'), detail: __alloT('stem.galaxy.mark_radio_remnants_detail', 'expanding magnetized debris'), lx: 80, ly: 70, tx: 65, ty: 55, anchor: 'right' },
+                { overlay: 'velocity', label: __alloT('stem.galaxy.mark_doppler_field', 'Doppler velocity field'), detail: __alloT('stem.galaxy.mark_doppler_field_detail', 'blue approaches; red recedes'), lx: 86, ly: 38, tx: 68, ty: 44, anchor: 'right' }
               ]
             },
             xray: {
@@ -3104,9 +3105,9 @@ if (!window._galaxyHasLoadedOnce) {
               inference: __alloT('stem.galaxy.guide_xray_inference', 'Strong X-rays reveal million-degree gas or matter accelerated near neutron stars and black holes.'),
               change: __alloT('stem.galaxy.guide_xray_change', 'The cool disk recedes while the energetic core and shocked remnant shells dominate.'),
               marks: [
-                { label: __alloT('stem.galaxy.mark_accreting_core', 'Energetic core'), detail: __alloT('stem.galaxy.mark_accreting_core_detail', 'hot infalling matter'), lx: 4, ly: 34, tx: 50, ty: 50, anchor: 'left' },
-                { label: __alloT('stem.galaxy.mark_xray_remnants', 'Hot remnants'), detail: __alloT('stem.galaxy.mark_xray_remnants_detail', 'shock-heated plasma'), lx: 88, ly: 68, tx: 66, ty: 56, anchor: 'right' },
-                { label: __alloT('stem.galaxy.mark_xray_binaries', 'Compact-object beacons'), detail: __alloT('stem.galaxy.mark_xray_binaries_detail', 'flickering accretion and pulsars'), lx: 88, ly: 27, tx: 70, ty: 42, anchor: 'right' }
+                { label: __alloT('stem.galaxy.mark_accreting_core', 'Energetic core'), detail: __alloT('stem.galaxy.mark_accreting_core_detail', 'hot infalling matter'), lx: 4, ly: 28, tx: 50, ty: 50, anchor: 'left' },
+                { label: __alloT('stem.galaxy.mark_xray_remnants', 'Hot remnants'), detail: __alloT('stem.galaxy.mark_xray_remnants_detail', 'shock-heated plasma'), lx: 80, ly: 70, tx: 66, ty: 56, anchor: 'right' },
+                { label: __alloT('stem.galaxy.mark_xray_binaries', 'Compact-object beacons'), detail: __alloT('stem.galaxy.mark_xray_binaries_detail', 'flickering accretion and pulsars'), lx: 86, ly: 38, tx: 68, ty: 44, anchor: 'right' }
               ]
             },
             gravity: {
@@ -3116,9 +3117,9 @@ if (!window._galaxyHasLoadedOnce) {
               inference: __alloT('stem.galaxy.guide_gravity_inference', 'Outer stars orbit too quickly for visible matter alone, so additional unseen mass is required.'),
               change: __alloT('stem.galaxy.guide_gravity_change', 'Luminous detail is suppressed and the much larger inferred mass halo becomes the central evidence.'),
               marks: [
-                { label: __alloT('stem.galaxy.mark_dark_halo', 'Dark-matter halo'), detail: __alloT('stem.galaxy.mark_dark_halo_detail', 'inferred from orbital speeds'), lx: 4, ly: 34, tx: 31, ty: 39, anchor: 'left' },
-                { label: __alloT('stem.galaxy.mark_fast_outer_stars', 'Fast outer stars'), detail: __alloT('stem.galaxy.mark_fast_outer_stars_detail', 'gravity exceeds visible mass'), lx: 88, ly: 68, tx: 72, ty: 58, anchor: 'right' },
-                { label: __alloT('stem.galaxy.mark_weak_lensing', 'Weak-lensing arclets'), detail: __alloT('stem.galaxy.mark_weak_lensing_detail', 'background light sheared by halo mass'), lx: 88, ly: 28, tx: 77, ty: 33, anchor: 'right' }
+                { label: __alloT('stem.galaxy.mark_dark_halo', 'Dark-matter halo'), detail: __alloT('stem.galaxy.mark_dark_halo_detail', 'inferred from orbital speeds'), lx: 4, ly: 28, tx: 31, ty: 39, anchor: 'left' },
+                { label: __alloT('stem.galaxy.mark_fast_outer_stars', 'Fast outer stars'), detail: __alloT('stem.galaxy.mark_fast_outer_stars_detail', 'gravity exceeds visible mass'), lx: 80, ly: 70, tx: 72, ty: 58, anchor: 'right' },
+                { label: __alloT('stem.galaxy.mark_weak_lensing', 'Weak-lensing arclets'), detail: __alloT('stem.galaxy.mark_weak_lensing_detail', 'background light sheared by halo mass'), lx: 86, ly: 38, tx: 67, ty: 33, anchor: 'right' }
               ]
             }
           };
@@ -3136,8 +3137,8 @@ if (!window._galaxyHasLoadedOnce) {
                 inference: __alloT('stem.galaxy.guide_elliptical_visible_inference', 'The lack of arms, dust lanes, and blue nurseries indicates little recent star formation.'),
                 change: __alloT('stem.galaxy.guide_elliptical_visible_change', 'Warm starlight returns as a smooth oval with a concentrated but resolved core.'),
                 marks: [
-                  { label: __alloT('stem.galaxy.mark_elliptical_old_stars', 'Old warm stars'), detail: __alloT('stem.galaxy.mark_elliptical_old_stars_detail', 'dominate the smooth stellar halo'), lx: 4, ly: 34, tx: 38, ty: 46, anchor: 'left' },
-                  { label: __alloT('stem.galaxy.mark_elliptical_core', 'Concentrated core'), detail: __alloT('stem.galaxy.mark_elliptical_core_detail', 'brightness rises without forming a disk'), lx: 88, ly: 68, tx: 55, ty: 53, anchor: 'right' }
+                  { label: __alloT('stem.galaxy.mark_elliptical_old_stars', 'Old warm stars'), detail: __alloT('stem.galaxy.mark_elliptical_old_stars_detail', 'dominate the smooth stellar halo'), lx: 4, ly: 28, tx: 38, ty: 46, anchor: 'left' },
+                  { label: __alloT('stem.galaxy.mark_elliptical_core', 'Concentrated core'), detail: __alloT('stem.galaxy.mark_elliptical_core_detail', 'brightness rises without forming a disk'), lx: 80, ly: 70, tx: 55, ty: 53, anchor: 'right' }
                 ]
               },
               infrared: {
@@ -3147,8 +3148,8 @@ if (!window._galaxyHasLoadedOnce) {
                 inference: __alloT('stem.galaxy.guide_elliptical_infrared_inference', 'A similar visible and infrared shape supports an old population with little obscuring dust.'),
                 change: __alloT('stem.galaxy.guide_elliptical_infrared_change', 'The smooth old population remains while dust-dependent knots stay faint.'),
                 marks: [
-                  { label: __alloT('stem.galaxy.mark_elliptical_evolved_stars', 'Evolved stars'), detail: __alloT('stem.galaxy.mark_elliptical_evolved_stars_detail', 'remain bright in infrared'), lx: 4, ly: 34, tx: 39, ty: 48, anchor: 'left' },
-                  { label: __alloT('stem.galaxy.mark_elliptical_low_dust', 'Very little dust'), detail: __alloT('stem.galaxy.mark_elliptical_low_dust_detail', 'few hidden stellar nurseries'), lx: 88, ly: 68, tx: 65, ty: 57, anchor: 'right' }
+                  { label: __alloT('stem.galaxy.mark_elliptical_evolved_stars', 'Evolved stars'), detail: __alloT('stem.galaxy.mark_elliptical_evolved_stars_detail', 'remain bright in infrared'), lx: 4, ly: 28, tx: 39, ty: 48, anchor: 'left' },
+                  { label: __alloT('stem.galaxy.mark_elliptical_low_dust', 'Very little dust'), detail: __alloT('stem.galaxy.mark_elliptical_low_dust_detail', 'few hidden stellar nurseries'), lx: 80, ly: 70, tx: 65, ty: 57, anchor: 'right' }
                 ]
               },
               radio: {
@@ -3158,12 +3159,98 @@ if (!window._galaxyHasLoadedOnce) {
                 inference: __alloT('stem.galaxy.guide_elliptical_radio_inference', 'A weak atomic-hydrogen reservoir suggests less available gas, but does not directly measure molecular star-forming clouds.'),
                 change: __alloT('stem.galaxy.guide_elliptical_radio_change', 'Ordinary starlight fades without revealing spiral gas lanes.'),
                 marks: [
-                  { label: __alloT('stem.galaxy.mark_elliptical_gas_poor', 'Gas-poor body'), detail: __alloT('stem.galaxy.mark_elliptical_gas_poor_detail', 'weak cold-hydrogen signal'), lx: 4, ly: 34, tx: 39, ty: 50, anchor: 'left' },
-                  { label: __alloT('stem.galaxy.mark_elliptical_radio_core', 'Possible active core'), detail: __alloT('stem.galaxy.mark_elliptical_radio_core_detail', 'radio emission can trace black-hole activity'), lx: 88, ly: 68, tx: 55, ty: 53, anchor: 'right' }
+                  { label: __alloT('stem.galaxy.mark_elliptical_gas_poor', 'Gas-poor body'), detail: __alloT('stem.galaxy.mark_elliptical_gas_poor_detail', 'weak cold-hydrogen signal'), lx: 4, ly: 28, tx: 39, ty: 50, anchor: 'left' },
+                  { label: __alloT('stem.galaxy.mark_elliptical_radio_core', 'Possible active core'), detail: __alloT('stem.galaxy.mark_elliptical_radio_core_detail', 'radio emission can trace black-hole activity'), lx: 80, ly: 70, tx: 55, ty: 53, anchor: 'right' }
+                ]
+              },
+              xray: {
+                question: __alloT('stem.galaxy.guide_elliptical_xray_question', 'Where is the million-degree gas trapped around an elliptical galaxy?'),
+                sees: __alloT('stem.galaxy.guide_elliptical_xray_sees', 'A diffuse hot-gas halo, compact X-ray binaries, and an energetic central black hole'),
+                misses: __alloT('stem.galaxy.guide_elliptical_xray_misses', 'The cool, long-lived stellar population and any cold gas'),
+                inference: __alloT('stem.galaxy.guide_elliptical_xray_inference', 'Hot X-ray plasma held in equilibrium traces a deep gravitational potential well.'),
+                change: __alloT('stem.galaxy.guide_elliptical_xray_change', 'Old starlight fades while diffuse hot halo gas and the compact core dominate.'),
+                marks: [
+                  { label: __alloT('stem.galaxy.mark_elliptical_hot_halo', 'Hot halo plasma'), detail: __alloT('stem.galaxy.mark_elliptical_hot_halo_detail', 'million-degree gas held by gravity'), lx: 4, ly: 28, tx: 36, ty: 44, anchor: 'left' },
+                  { label: __alloT('stem.galaxy.mark_elliptical_xray_core', 'Compact central core'), detail: __alloT('stem.galaxy.mark_elliptical_xray_core_detail', 'high-energy activity near the nucleus'), lx: 80, ly: 70, tx: 53, ty: 52, anchor: 'right' },
+                  { label: __alloT('stem.galaxy.mark_elliptical_xray_binaries', 'X-ray binary points'), detail: __alloT('stem.galaxy.mark_elliptical_xray_binaries_detail', 'accreting remnants in the old bulge'), lx: 86, ly: 38, tx: 66, ty: 43, anchor: 'right' }
+                ]
+              },
+              gravity: {
+                question: __alloT('stem.galaxy.guide_elliptical_gravity_question', 'How do random stellar speeds and lensing reveal mass without a rotating disk?'),
+                sees: __alloT('stem.galaxy.guide_elliptical_gravity_sees', 'The extended dark-matter halo inferred from stellar velocity dispersion and lensing'),
+                misses: __alloT('stem.galaxy.guide_elliptical_gravity_misses', 'This is an evidence-based mass map, not a direct photograph of dark matter'),
+                inference: __alloT('stem.galaxy.guide_elliptical_gravity_inference', 'Stars move rapidly in three-dimensional orbits without escaping, requiring a massive dark halo.'),
+                change: __alloT('stem.galaxy.guide_elliptical_gravity_change', 'Smooth starlight recedes while the surrounding inferred mass halo becomes the central evidence.'),
+                marks: [
+                  { label: __alloT('stem.galaxy.mark_dark_halo', 'Dark-matter halo'), detail: __alloT('stem.galaxy.mark_elliptical_dark_halo_detail', 'inferred from velocity dispersion'), lx: 4, ly: 28, tx: 31, ty: 39, anchor: 'left' },
+                  { label: __alloT('stem.galaxy.mark_elliptical_random_orbits', 'Pressure-supported stars'), detail: __alloT('stem.galaxy.mark_elliptical_random_orbits_detail', 'fast 3-D motions need extra mass'), lx: 80, ly: 70, tx: 66, ty: 55, anchor: 'right' },
+                  { label: __alloT('stem.galaxy.mark_weak_lensing', 'Weak-lensing arclets'), detail: __alloT('stem.galaxy.mark_weak_lensing_detail', 'background light sheared by halo mass'), lx: 86, ly: 38, tx: 67, ty: 33, anchor: 'right' }
                 ]
               }
             };
             activeObserveGuide = ELLIPTICAL_OBSERVE_GUIDES[observeMode] || activeObserveGuide;
+          } else if (galaxyType === 'irregular') {
+            var IRREGULAR_OBSERVE_GUIDES = {
+              visible: {
+                question: __alloT('stem.galaxy.guide_irregular_visible_question', 'Why are bright blue star-forming knots scattered without spiral arms?'),
+                sees: __alloT('stem.galaxy.guide_irregular_visible_sees', 'Patchy young blue star clusters, glowing nebulae, and a disturbed asymmetric body'),
+                misses: __alloT('stem.galaxy.guide_irregular_visible_misses', 'Extended neutral hydrogen envelopes and stars still buried inside dense dust knots'),
+                inference: __alloT('stem.galaxy.guide_irregular_visible_inference', 'Lopsided star bursts without an ordered disk often point to gravitational tides or a past encounter.'),
+                change: __alloT('stem.galaxy.guide_irregular_visible_change', 'Visible light highlights clumpy blue star birth across an asymmetric shape.'),
+                marks: [
+                  { label: __alloT('stem.galaxy.mark_irregular_starburst_knots', 'Star-forming knots'), detail: __alloT('stem.galaxy.mark_irregular_starburst_knots_detail', 'young blue clusters without spiral arms'), lx: 4, ly: 28, tx: 38, ty: 47, anchor: 'left' },
+                  { label: __alloT('stem.galaxy.mark_irregular_disturbed_body', 'Asymmetric body'), detail: __alloT('stem.galaxy.mark_irregular_disturbed_body_detail', 'disturbed by tides or interaction'), lx: 80, ly: 70, tx: 63, ty: 56, anchor: 'right' }
+                ]
+              },
+              infrared: {
+                question: __alloT('stem.galaxy.guide_irregular_infrared_question', 'Where are dusty starburst knots hidden inside this irregular galaxy?'),
+                sees: __alloT('stem.galaxy.guide_irregular_infrared_sees', 'Warm dust knots, embedded star birth, and the underlying older stellar distribution'),
+                misses: __alloT('stem.galaxy.guide_irregular_infrared_misses', 'The coldest extended atomic-hydrogen reservoir and million-degree shocked gas'),
+                inference: __alloT('stem.galaxy.guide_irregular_infrared_inference', 'Bright infrared clumps mark dense star-forming clouds heated from within by newborn stars.'),
+                change: __alloT('stem.galaxy.guide_irregular_infrared_change', 'Dusty knots brighten in thermal glow, revealing embedded star formation.'),
+                marks: [
+                  { label: __alloT('stem.galaxy.mark_irregular_warm_dust', 'Warm dust knots'), detail: __alloT('stem.galaxy.mark_irregular_warm_dust_detail', 'clumpy starburst clouds glowing in IR'), lx: 4, ly: 28, tx: 39, ty: 48, anchor: 'left' },
+                  { label: __alloT('stem.galaxy.mark_irregular_embedded_stars', 'Embedded star birth'), detail: __alloT('stem.galaxy.mark_irregular_embedded_stars_detail', 'young stars shining through dust'), lx: 80, ly: 70, tx: 63, ty: 56, anchor: 'right' },
+                  { label: __alloT('stem.galaxy.mark_thermal_dust', 'Thermal dust emission'), detail: __alloT('stem.galaxy.mark_thermal_dust_detail', 'absorbed starlight re-radiated as heat'), lx: 86, ly: 38, tx: 68, ty: 44, anchor: 'right' }
+                ]
+              },
+              radio: {
+                question: __alloT('stem.galaxy.guide_irregular_radio_question', 'How far does the atomic-hydrogen cloud extend beyond the visible stars?'),
+                sees: __alloT('stem.galaxy.guide_irregular_radio_sees', 'A rich, clumpy H I gas reservoir and extended tidal gas streams'),
+                misses: __alloT('stem.galaxy.guide_irregular_radio_misses', 'Ordinary visible starlight and compact optical clusters'),
+                inference: __alloT('stem.galaxy.guide_irregular_radio_inference', 'Irregular galaxies often hold large atomic-hydrogen reservoirs that fuel ongoing bursts of star formation.'),
+                change: __alloT('stem.galaxy.guide_irregular_radio_change', 'Optical knots recede while the broader clumpy hydrogen envelope and tidal tail stand out.'),
+                marks: [
+                  { label: __alloT('stem.galaxy.mark_irregular_hi_reservoir', 'Clumpy H I reservoir'), detail: __alloT('stem.galaxy.mark_irregular_hi_reservoir_detail', 'rich cold gas fueling star bursts'), lx: 4, ly: 28, tx: 39, ty: 49, anchor: 'left' },
+                  { label: __alloT('stem.galaxy.mark_irregular_tidal_tail', 'Extended gas tail'), detail: __alloT('stem.galaxy.mark_irregular_tidal_tail_detail', 'hydrogen pulled beyond visible stars'), lx: 80, ly: 70, tx: 66, ty: 56, anchor: 'right' }
+                ]
+              },
+              xray: {
+                question: __alloT('stem.galaxy.guide_irregular_xray_question', 'Where are massive stars and supernovae heating the surrounding gas?'),
+                sees: __alloT('stem.galaxy.guide_irregular_xray_sees', 'Supernova-heated bubbles, shocked gas cavities, and compact stellar remnants'),
+                misses: __alloT('stem.galaxy.guide_irregular_xray_misses', 'Cool older stars and cold neutral hydrogen clouds'),
+                inference: __alloT('stem.galaxy.guide_irregular_xray_inference', 'Rapid starbursts produce short-lived massive stars whose supernovae carve hot X-ray bubbles.'),
+                change: __alloT('stem.galaxy.guide_irregular_xray_change', 'Cool starlight fades while energetic remnants and hot shocked pockets stand out.'),
+                marks: [
+                  { label: __alloT('stem.galaxy.mark_irregular_supernova_gas', 'Supernova-heated gas'), detail: __alloT('stem.galaxy.mark_irregular_supernova_gas_detail', 'hot plasma carved by massive stars'), lx: 4, ly: 28, tx: 42, ty: 48, anchor: 'left' },
+                  { label: __alloT('stem.galaxy.mark_xray_remnants', 'Hot remnants'), detail: __alloT('stem.galaxy.mark_xray_remnants_detail', 'shock-heated plasma'), lx: 80, ly: 70, tx: 65, ty: 56, anchor: 'right' },
+                  { label: __alloT('stem.galaxy.mark_xray_binaries', 'Compact-object beacons'), detail: __alloT('stem.galaxy.mark_xray_binaries_detail', 'flickering accretion and pulsars'), lx: 86, ly: 38, tx: 68, ty: 44, anchor: 'right' }
+                ]
+              },
+              gravity: {
+                question: __alloT('stem.galaxy.guide_irregular_gravity_question', 'How does dark matter hold together a disturbed, asymmetric galaxy?'),
+                sees: __alloT('stem.galaxy.guide_irregular_gravity_sees', 'An asymmetric mass distribution and extended dark-matter halo inferred from motions and lensing'),
+                misses: __alloT('stem.galaxy.guide_irregular_gravity_misses', 'This is an evidence-based inference map, not a photograph of dark matter'),
+                inference: __alloT('stem.galaxy.guide_irregular_gravity_inference', 'Even low-mass irregular galaxies are frequently dark-matter dominated, keeping fast-moving gas bound.'),
+                change: __alloT('stem.galaxy.guide_irregular_gravity_change', 'Patchy starlight recedes while the larger, disturbed dark-matter halo dominates the view.'),
+                marks: [
+                  { label: __alloT('stem.galaxy.mark_irregular_disturbed_halo', 'Disturbed dark halo'), detail: __alloT('stem.galaxy.mark_irregular_disturbed_halo_detail', 'asymmetric mass inferred from motions'), lx: 4, ly: 28, tx: 31, ty: 39, anchor: 'left' },
+                  { label: __alloT('stem.galaxy.mark_irregular_bound_gas', 'Fast-moving gas & stars'), detail: __alloT('stem.galaxy.mark_irregular_bound_gas_detail', 'gravity exceeds visible matter'), lx: 80, ly: 70, tx: 70, ty: 58, anchor: 'right' },
+                  { label: __alloT('stem.galaxy.mark_weak_lensing', 'Weak-lensing arclets'), detail: __alloT('stem.galaxy.mark_weak_lensing_detail', 'background light sheared by halo mass'), lx: 86, ly: 38, tx: 67, ty: 33, anchor: 'right' }
+                ]
+              }
+            };
+            activeObserveGuide = IRREGULAR_OBSERVE_GUIDES[observeMode] || activeObserveGuide;
           }
           var visibleObserveMarks = activeObserveGuide.marks.filter(function (mark) { return mark.overlay !== 'velocity' || (isSpiralMorphology && galaxyVelocityOverlay); });
           var previousObserveKey = d.previousObserveMode && d.previousObserveMode !== observeMode ? d.previousObserveMode : null;
@@ -4333,8 +4420,20 @@ if (!window._galaxyHasLoadedOnce) {
           }
           function exportBlackHoleNotebook(){
             var data={schema:'galaxy-black-hole-experiments',version:1,model:'Nonrotating Schwarzschild center paths; illustrative tidal deformation',comparison:blackHoleComparison,experiments:blackHoleNotebook.map(function(entry,index){return Object.assign({},entry,{prediction:blackHoleNotebookPredictions[index]});})};
-            var url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='galaxy-black-hole-experiments.json';document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
-            setBlackHoleNotebookStatus(__alloT('stem.galaxy.bh_lab_exported','Exported saved releases, notes, and center-path predictions.'));
+            var url='';
+            try{
+              if(typeof document==='undefined'||!document.body||typeof Blob==='undefined'||typeof URL==='undefined'||typeof URL.createObjectURL!=='function'){
+                setBlackHoleNotebookStatus(__alloT('stem.galaxy.bh_lab_export_unavailable','Download is unavailable in this browser. Your saved experiments remain in this tool.'));
+                return;
+              }
+              url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+              var link=document.createElement('a');link.href=url;link.download='galaxy-black-hole-experiments.json';link.rel='noopener noreferrer';document.body.appendChild(link);link.click();link.remove();
+              setBlackHoleNotebookStatus(__alloT('stem.galaxy.bh_lab_exported','Exported saved releases, notes, and center-path predictions.'));
+            }catch(err){
+              setBlackHoleNotebookStatus(__alloT('stem.galaxy.bh_lab_export_unavailable','Download is unavailable in this browser. Your saved experiments remain in this tool.'));
+            }finally{
+              if(url){var revokeUrl=url;setTimeout(function(){try{URL.revokeObjectURL(revokeUrl);}catch(e){}},1000);}
+            }
           }
           var blackHoleReadyState = React.useState(false), blackHoleReady = blackHoleReadyState[0], setBlackHoleReady = blackHoleReadyState[1];
           var blackHoleRunState = React.useState(false), blackHoleHasRun = blackHoleRunState[0], setBlackHoleHasRun = blackHoleRunState[1];
@@ -14120,7 +14219,7 @@ if (!window._galaxyHasLoadedOnce) {
                 // Three.js is fetched from a CDN, so on school wi-fi this box could sit
                 // empty for several seconds while the status pill already claimed
                 // "Drag to orbit". Honest progress instead, cleared by initGalaxy.
-                !d.webglError && !galaxySceneReady && React.createElement("div", { "data-galaxy-building": "true", className: "absolute inset-0 z-[8] flex flex-col items-center justify-center gap-3 text-center", style: { pointerEvents: 'none', background: 'radial-gradient(circle at 50% 46%, rgba(15,23,42,0.35), rgba(2,6,23,0.72))' }, role: "status", "aria-live": "polite" },
+                !d.webglError && !galaxySceneReady && React.createElement("div", { "data-galaxy-building": "true", className: "absolute inset-0 z-[15] flex flex-col items-center justify-center gap-3 text-center backdrop-blur-sm", style: { pointerEvents: 'none', background: 'radial-gradient(circle at 50% 46%, rgba(15,23,42,0.78), rgba(2,6,23,0.94))' }, role: "status", "aria-live": "polite" },
                   React.createElement("div", { className: "h-9 w-9 rounded-full border-2 border-indigo-300/30 border-t-cyan-300 motion-safe:animate-spin motion-reduce:animate-none", "aria-hidden": true }),
                   React.createElement("p", { className: "text-xs font-black tracking-wide text-cyan-100" }, __alloT('stem.galaxy.building_scene', 'Building the galaxy…')),
                   React.createElement("p", { className: "max-w-[16rem] text-xs leading-relaxed text-slate-300" }, __alloT('stem.galaxy.building_scene_sub', 'Placing stars, dust lanes and nebulae. This can take a moment on a slow connection.'))
@@ -14154,7 +14253,7 @@ if (!window._galaxyHasLoadedOnce) {
                 // on their own to a learner seeing a field of coloured stars. Showing
                 // the actual STAR_TYPES colour beside each class makes the canvas
                 // readable, and it now survives on phones instead of being hidden.
-                !galaxyHudHidden && React.createElement("div", { "data-galaxy-spectral-legend": "true", className: "absolute top-3 left-3 rounded-2xl border border-indigo-200/15 bg-slate-950/75 px-2.5 py-1.5 text-white/90 shadow-lg backdrop-blur-md", role: "img", "aria-label": __alloT('stem.galaxy.aria_spectral_legend', 'Star colour key, hottest to coolest: O B A F G K M — blue is hottest, red is coolest.') },
+                !galaxyHudHidden && React.createElement("div", { "data-galaxy-spectral-legend": "true", dir: "ltr", className: "absolute top-3 left-3 rounded-2xl border border-indigo-200/15 bg-slate-950/75 px-2.5 py-1.5 text-white/90 shadow-lg backdrop-blur-md", role: "img", "aria-label": __alloT('stem.galaxy.aria_spectral_legend', 'Star colour key, hottest to coolest: O B A F G K M — blue is hottest, red is coolest.') },
                   React.createElement("div", { className: "flex items-end gap-[3px]", "aria-hidden": true },
                     STAR_TYPES.map(function (st) {
                       return React.createElement("div", { key: st.id, className: "flex flex-col items-center gap-0.5", title: st.label + " · " + st.temp + " K" },
@@ -14169,42 +14268,40 @@ if (!window._galaxyHasLoadedOnce) {
                     React.createElement("span", null, __alloT('stem.galaxy.legend_cool', 'cool'))
                   )
                 ),
-                !galaxyHudHidden && React.createElement("div", { "data-galaxy-instrument-readout": "true", className: "absolute right-3 top-3 z-10 hidden w-52 rounded-xl border bg-slate-950/80 p-2.5 text-white shadow-xl backdrop-blur-md md:block", style: { borderColor: activeObserve.accent + '55' }, role: "img", "aria-label": activeObserve.label + __alloT('stem.galaxy.aria_instrument_readout', ' instrument readout. ') + activeInstrument.detector + '. Band ' + activeInstrument.band + '. Traces ' + activeInstrument.tracer + '.' },
-                  React.createElement("div", { className: "flex items-start justify-between gap-2" },
-                    React.createElement("div", null,
-                      React.createElement("p", { className: "text-xs font-black uppercase tracking-[0.12em]", style: { color: hudAccentText(activeObserve.accent) } }, activeObserve.icon + " " + activeObserve.label),
-                      React.createElement("p", { className: "mt-0.5 text-xs font-black text-white" }, activeInstrument.detector)
-                    ),
-                    React.createElement("span", { className: "shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.06] px-2 py-1 text-xs font-bold text-slate-200" }, activeInstrument.band)
+                !galaxyHudHidden && React.createElement("div", { "data-galaxy-instrument-readout": "true", className: "absolute right-3 top-3 z-10 hidden w-52 lg:w-60 rounded-xl border bg-slate-950/80 p-2.5 text-white shadow-xl backdrop-blur-md md:block", style: { borderColor: activeObserve.accent + '55' }, role: "img", "aria-label": activeObserve.label + __alloT('stem.galaxy.aria_instrument_readout', ' instrument readout. ') + activeInstrument.detector + '. Band ' + activeInstrument.band + '. Traces ' + activeInstrument.tracer + '.' },
+                  React.createElement("div", { className: "flex items-center justify-between gap-2" },
+                    React.createElement("p", { className: "min-w-0 truncate text-xs font-black uppercase tracking-[0.12em]", style: { color: hudAccentText(activeObserve.accent) } }, activeObserve.icon + " " + activeObserve.label),
+                    React.createElement("span", { className: "shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.06] px-2 py-0.5 text-xs font-bold text-slate-200" }, activeInstrument.band)
                   ),
-                  React.createElement("div", { className: "mt-2 h-1.5 rounded-full opacity-90", style: { background: activeInstrument.gradient, boxShadow: '0 0 10px ' + activeObserve.accent + '55' }, "aria-hidden": true }),
+                  React.createElement("p", { className: "mt-1 truncate text-xs font-black text-white" }, activeInstrument.detector),
+                  React.createElement("div", { className: "mt-1.5 h-1.5 rounded-full opacity-90", style: { background: activeInstrument.gradient, boxShadow: '0 0 10px ' + activeObserve.accent + '55' }, "aria-hidden": true }),
                   React.createElement("div", { className: "mt-1.5 flex items-center justify-between gap-2 text-xs" },
                     React.createElement("span", { className: "min-w-0 truncate font-bold text-slate-300" }, activeInstrument.tracer),
-                    React.createElement("span", { className: "shrink-0 font-black text-cyan-100" }, cosmicAge.toFixed(1) + " Gyr")
+                    React.createElement("span", { dir: "ltr", className: "shrink-0 font-black text-cyan-100" }, cosmicAge.toFixed(1) + " Gyr")
                   ),
-                  React.createElement("p", { className: "mt-1 truncate text-xs text-slate-300" }, gType.icon + " " + gType.label)
+                  React.createElement("p", { className: "mt-0.5 truncate text-xs text-slate-300" }, gType.icon + " " + gType.label)
                 ),
-                !galaxyHudHidden && observeMode === 'infrared' && React.createElement("div", { "data-galaxy-infrared-legend": "true", className: "pointer-events-none absolute bottom-14 left-3 z-10 w-[min(14rem,calc(100%_-_5.5rem))] rounded-xl border border-orange-200/20 bg-slate-950/80 p-2.5 text-white shadow-xl backdrop-blur-md", role: "img", "aria-label": __alloT('stem.galaxy.infrared_legend_aria', 'Infrared view: visible dust extinction decreases while warm dust thermal emission and embedded protostars brighten.') },
+                !galaxyHudHidden && observeMode === 'infrared' && React.createElement("div", { "data-galaxy-infrared-legend": "true", className: "pointer-events-none absolute bottom-14 left-3 z-10 w-[min(14rem,calc(100%_-_8.5rem))] rounded-xl border border-orange-200/20 bg-slate-950/80 p-2 text-white shadow-xl backdrop-blur-md", role: "img", "aria-label": __alloT('stem.galaxy.infrared_legend_aria', 'Infrared view: visible dust extinction decreases while warm dust thermal emission and embedded protostars brighten.') },
                   React.createElement("p", { className: "text-xs font-black uppercase tracking-[0.12em] text-orange-100" }, __alloT('stem.galaxy.infrared_legend_title', 'Infrared radiative transfer')),
-                  React.createElement("div", { className: "mt-1.5 flex items-center justify-between gap-2 text-xs font-bold" }, React.createElement("span", { className: "text-slate-300" }, __alloT('stem.galaxy.infrared_extinction_down', 'Dust shadow ↓')), React.createElement("span", { className: "text-orange-200" }, __alloT('stem.galaxy.infrared_emission_up', 'Thermal glow ↑'))),
-                  React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-slate-300" }, __alloT('stem.galaxy.infrared_legend_note', 'Dust absorbs short-wavelength starlight and re-radiates that energy in the infrared.'))
+                  React.createElement("div", { className: "mt-1 flex items-center justify-between gap-2 text-xs font-bold" }, React.createElement("span", { className: "text-slate-300" }, __alloT('stem.galaxy.infrared_extinction_down', 'Dust shadow ↓')), React.createElement("span", { className: "text-orange-200" }, __alloT('stem.galaxy.infrared_emission_up', 'Thermal glow ↑'))),
+                  React.createElement("p", { className: "mt-1 text-xs leading-snug text-slate-300" }, __alloT('stem.galaxy.infrared_legend_note', 'Dust absorbs short-wavelength starlight and re-radiates that energy in the infrared.'))
                 ),
-                !galaxyHudHidden && observeMode === 'xray' && React.createElement("div", { "data-galaxy-xray-legend": "true", className: "pointer-events-none absolute bottom-14 left-3 z-10 w-[min(16rem,calc(100%_-_5.5rem))] rounded-xl border border-sky-200/20 bg-slate-950/80 p-2.5 text-white shadow-xl backdrop-blur-md", role: "img", "aria-label": __alloT('stem.galaxy.xray_legend_aria', 'X-ray plasma key. Brighter points mark compact high-energy sources. Nested violet, cyan, and white arcs map cooler through hotter supernova shock layers. The central bicone traces a nuclear hot-gas outflow.') },
+                !galaxyHudHidden && observeMode === 'xray' && React.createElement("div", { "data-galaxy-xray-legend": "true", className: "pointer-events-none absolute bottom-14 left-3 z-10 w-[min(16rem,calc(100%_-_8.5rem))] rounded-xl border border-sky-200/20 bg-slate-950/80 p-2 text-white shadow-xl backdrop-blur-md", role: "img", "aria-label": __alloT('stem.galaxy.xray_legend_aria', 'X-ray plasma key. Brighter points mark compact high-energy sources. Nested violet, cyan, and white arcs map cooler through hotter supernova shock layers. The central bicone traces a nuclear hot-gas outflow.') },
                   React.createElement("p", { className: "text-xs font-black uppercase tracking-[0.12em] text-sky-100" }, __alloT('stem.galaxy.xray_legend_title', 'High-energy plasma map')),
-                  React.createElement("div", { className: "mt-1.5 h-2 rounded-full bg-gradient-to-r from-indigo-950 via-sky-400 to-white shadow-[0_0_10px_rgba(125,211,252,0.5)]", "aria-hidden": true }),
-                  React.createElement("div", { "data-galaxy-xray-structure-key": "true", className: "mt-2 space-y-1.5 border-t border-white/10 pt-2 text-xs font-bold text-slate-200" },
+                  React.createElement("div", { className: "mt-1 h-1.5 rounded-full bg-gradient-to-r from-indigo-950 via-sky-400 to-white shadow-[0_0_10px_rgba(125,211,252,0.5)]", "aria-hidden": true }),
+                  React.createElement("div", { "data-galaxy-xray-structure-key": "true", className: "mt-1.5 space-y-1 border-t border-white/10 pt-1.5 text-xs font-bold text-slate-200" },
                     React.createElement("div", { className: "flex items-center gap-2" }, React.createElement("span", { className: "flex w-9 shrink-0 items-center justify-center", "aria-hidden": true }, React.createElement("span", { className: "h-2 w-2 rounded-full bg-white shadow-[0_0_8px_rgba(224,242,254,1)]" })), React.createElement("span", null, __alloT('stem.galaxy.xray_beacon_key', 'Beacon = compact high-energy source'))),
                     React.createElement("div", { className: "flex items-center gap-2" }, React.createElement("span", { className: "relative h-4 w-9 shrink-0", "aria-hidden": true }, React.createElement("span", { className: "absolute left-2 top-0 h-4 w-4 rounded-full border border-violet-300" }), React.createElement("span", { className: "absolute left-3 top-1 h-2 w-2 rounded-full border border-cyan-200" })), React.createElement("span", null, __alloT('stem.galaxy.xray_shock_key', 'Nested arcs = shock temperature layers'))),
                     React.createElement("div", { className: "flex items-center gap-2" }, React.createElement("span", { className: "relative h-5 w-9 shrink-0", "aria-hidden": true }, React.createElement("span", { className: "absolute left-[14px] top-0 h-2.5 w-2 -skew-x-[20deg] border-x border-t border-sky-200" }), React.createElement("span", { className: "absolute bottom-0 left-[14px] h-2.5 w-2 skew-x-[20deg] border-x border-b border-violet-300" })), React.createElement("span", null, __alloT('stem.galaxy.xray_outflow_key', 'Bicone = nuclear hot-gas outflow')))
                   ),
-                  React.createElement("p", { className: "mt-1.5 text-xs leading-relaxed text-slate-300" }, __alloT('stem.galaxy.xray_legend_note', 'Color and intensity encode plasma energy, not ordinary visible-light brightness.'))
+                  React.createElement("p", { className: "mt-1 text-xs leading-snug text-slate-300" }, __alloT('stem.galaxy.xray_legend_note', 'Color and intensity encode plasma energy, not ordinary visible-light brightness.'))
                 ),
-                !galaxyHudHidden && observeMode === 'radio' && React.createElement("div", { "data-galaxy-radio-velocity-legend": "true", className: "pointer-events-none absolute bottom-14 left-3 z-10 w-[min(16rem,calc(100%_-_5.5rem))] rounded-xl border border-cyan-200/20 bg-slate-950/80 p-2.5 text-white shadow-xl backdrop-blur-md", role: "img", "aria-label": radioLegendDescription },
+                !galaxyHudHidden && observeMode === 'radio' && React.createElement("div", { "data-galaxy-radio-velocity-legend": "true", className: "pointer-events-none absolute bottom-14 left-3 z-10 w-[min(16rem,calc(100%_-_8.5rem))] rounded-xl border border-cyan-200/20 bg-slate-950/80 p-2 text-white shadow-xl backdrop-blur-md", role: "img", "aria-label": radioLegendDescription },
                   React.createElement("p", { className: "text-xs font-black uppercase tracking-[0.12em] text-cyan-100" }, __alloT('stem.galaxy.radio_observation_key', 'Radio observation key')),
-                  isSpiralMorphology && galaxyVelocityOverlay && React.createElement("div", { className: "mt-1.5 h-2 rounded-full bg-gradient-to-r from-blue-600 via-slate-200 to-red-600 shadow-[0_0_10px_rgba(56,189,248,0.28)]", "aria-hidden": true }),
+                  isSpiralMorphology && galaxyVelocityOverlay && React.createElement("div", { className: "mt-1 h-1.5 rounded-full bg-gradient-to-r from-blue-600 via-slate-200 to-red-600 shadow-[0_0_10px_rgba(56,189,248,0.28)]", "aria-hidden": true }),
                   isSpiralMorphology && galaxyVelocityOverlay && React.createElement("div", { className: "mt-1 flex justify-between gap-2 text-xs font-bold" }, React.createElement("span", { className: "text-blue-200" }, __alloT('stem.galaxy.radio_velocity_toward', '← Approaching')), React.createElement("span", { className: "text-red-200" }, __alloT('stem.galaxy.radio_velocity_away', 'Receding →'))),
-                  isSpiralMorphology && !galaxyVelocityOverlay && React.createElement("p", { "data-galaxy-velocity-hidden": "true", className: "mt-1.5 text-xs text-slate-300" }, __alloT('stem.galaxy.radio_velocity_hidden', 'Velocity map hidden')),
-                  isSpiralMorphology && galaxyMagneticOverlay && React.createElement("div", { "data-galaxy-radio-polarization-key": "true", className: "mt-2 space-y-1.5 border-t border-white/10 pt-2 text-xs font-bold text-slate-200" },
+                  isSpiralMorphology && !galaxyVelocityOverlay && React.createElement("p", { "data-galaxy-velocity-hidden": "true", className: "mt-1 text-xs text-slate-300" }, __alloT('stem.galaxy.radio_velocity_hidden', 'Velocity map hidden')),
+                  isSpiralMorphology && galaxyMagneticOverlay && React.createElement("div", { "data-galaxy-radio-polarization-key": "true", className: "mt-1.5 space-y-1 border-t border-white/10 pt-1.5 text-xs font-bold text-slate-200" },
                     React.createElement("div", { className: "flex items-center gap-2" },
                       React.createElement("span", { className: "relative h-3 w-9 shrink-0", "aria-hidden": true }, React.createElement("span", { className: "absolute left-0 top-1/2 h-px w-9 -translate-y-1/2 -rotate-12 bg-cyan-200 shadow-[0_0_6px_rgba(103,232,249,0.9)]" })),
                       React.createElement("span", null, __alloT('stem.galaxy.radio_field_direction', 'Line orientation = magnetic-field direction'))
@@ -14214,25 +14311,25 @@ if (!window._galaxyHasLoadedOnce) {
                       React.createElement("span", null, __alloT('stem.galaxy.radio_faraday_depth', 'Ribbon color = Faraday depth'))
                     )
                   ),
-                  isSpiralMorphology && !galaxyMagneticOverlay && React.createElement("p", { "data-galaxy-magnetic-hidden": "true", className: "mt-1.5 text-xs text-slate-300" }, __alloT('stem.galaxy.radio_magnetic_hidden', 'Magnetic field hidden')),
-                  React.createElement("p", { "data-galaxy-radio-context": "true", className: "mt-1.5 text-xs leading-relaxed text-slate-300" }, isSpiralMorphology ? __alloT('stem.galaxy.radio_overlay_compare_note', 'Toggle the velocity map and magnetic field separately to compare the layers.') : radioLegendDescription)
+                  isSpiralMorphology && !galaxyMagneticOverlay && React.createElement("p", { "data-galaxy-magnetic-hidden": "true", className: "mt-1 text-xs text-slate-300" }, __alloT('stem.galaxy.radio_magnetic_hidden', 'Magnetic field hidden')),
+                  React.createElement("p", { "data-galaxy-radio-context": "true", className: "mt-1 text-xs leading-snug text-slate-300" }, isSpiralMorphology ? __alloT('stem.galaxy.radio_overlay_compare_note', 'Toggle the velocity map and magnetic field separately to compare the layers.') : radioLegendDescription)
                 ),
-                !galaxyHudHidden && observeMode === 'gravity' && React.createElement("div", { "data-galaxy-gravity-legend": "true", className: "pointer-events-none absolute bottom-14 left-3 z-10 w-[min(16rem,calc(100%_-_5.5rem))] rounded-xl border border-fuchsia-200/20 bg-slate-950/80 p-2.5 text-white shadow-xl backdrop-blur-md", role: "img", "aria-label": __alloT('stem.galaxy.gravity_legend_aria', 'Gravity inference key. Orbital speed constrains enclosed mass, while aligned weak-lensing arclets trace projected halo mass. This is an evidence map, not a photograph.') },
+                !galaxyHudHidden && observeMode === 'gravity' && React.createElement("div", { "data-galaxy-gravity-legend": "true", className: "pointer-events-none absolute bottom-14 left-3 z-10 w-[min(16rem,calc(100%_-_8.5rem))] rounded-xl border border-fuchsia-200/20 bg-slate-950/80 p-2 text-white shadow-xl backdrop-blur-md", role: "img", "aria-label": __alloT('stem.galaxy.gravity_legend_aria', 'Gravity inference key. Orbital speed constrains enclosed mass, while aligned weak-lensing arclets trace projected halo mass. This is an evidence map, not a photograph.') },
                   React.createElement("div", { className: "flex items-center gap-2" },
-                    React.createElement("span", { className: "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-fuchsia-300/50", "aria-hidden": true },
-                      React.createElement("span", { className: "h-5 w-5 rounded-full border border-violet-200/50" }),
-                      React.createElement("span", { className: "absolute -right-1 top-1 h-5 w-2 rotate-45 rounded-full border-r-2 border-cyan-200" })
+                    React.createElement("span", { className: "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-fuchsia-300/50", "aria-hidden": true },
+                      React.createElement("span", { className: "h-4 w-4 rounded-full border border-violet-200/50" }),
+                      React.createElement("span", { className: "absolute -right-1 top-1 h-4 w-2 rotate-45 rounded-full border-r-2 border-cyan-200" })
                     ),
                     React.createElement("div", null,
                       React.createElement("p", { className: "text-xs font-black uppercase tracking-[0.12em] text-fuchsia-100" }, __alloT('stem.galaxy.gravity_legend_title', 'Mass inference field')),
-                      React.createElement("p", { className: "text-xs text-slate-300" }, __alloT('stem.galaxy.gravity_legend_sub', 'Two measurements, one invisible halo'))
+                      React.createElement("p", { className: "text-xs leading-snug text-slate-300" }, __alloT('stem.galaxy.gravity_legend_sub', 'Two measurements, one invisible halo'))
                     )
                   ),
-                  React.createElement("div", { className: "mt-2 space-y-1.5 text-xs font-bold text-slate-200" },
-                    React.createElement("div", { className: "flex items-center gap-2" }, React.createElement("span", { className: "w-8 text-center text-cyan-200", "aria-hidden": true }, '↻'), React.createElement("span", null, __alloT('stem.galaxy.gravity_orbit_key', 'Orbital speed → enclosed mass'))),
-                    React.createElement("div", { className: "flex items-center gap-2" }, React.createElement("span", { className: "w-8 text-center text-fuchsia-200", "aria-hidden": true }, '⌒'), React.createElement("span", null, __alloT('stem.galaxy.gravity_lensing_key', 'Arclet shear → projected mass')))
+                  React.createElement("div", { className: "mt-1.5 space-y-1 text-xs font-bold text-slate-200" },
+                    React.createElement("div", { className: "flex items-center gap-2" }, React.createElement("span", { className: "w-7 text-center text-cyan-200", "aria-hidden": true }, '↻'), React.createElement("span", null, __alloT('stem.galaxy.gravity_orbit_key', 'Orbital speed → enclosed mass'))),
+                    React.createElement("div", { className: "flex items-center gap-2" }, React.createElement("span", { className: "w-7 text-center text-fuchsia-200", "aria-hidden": true }, '⌒'), React.createElement("span", null, __alloT('stem.galaxy.gravity_lensing_key', 'Arclet shear → projected mass')))
                   ),
-                  React.createElement("p", { className: "mt-1.5 border-t border-white/10 pt-1.5 text-xs leading-relaxed text-slate-300" }, __alloT('stem.galaxy.gravity_legend_note', 'The luminous disk is observed; the larger halo is reconstructed from motion and lensing evidence.'))
+                  React.createElement("p", { className: "mt-1.5 border-t border-white/10 pt-1 text-xs leading-snug text-slate-300" }, isSpiralMorphology ? __alloT('stem.galaxy.gravity_legend_note', 'The luminous disk is observed; the larger halo is reconstructed from motion and lensing evidence.') : __alloT('stem.galaxy.gravity_legend_note_nonspiral', 'The luminous stars are observed; the larger halo is reconstructed from motion and lensing evidence.'))
                 ),
                 isSpiralMorphology && !galaxyHudHidden && selectedStarMeasurement && selStar && activeRotationMeasurement && React.createElement("div", {
                   "data-galaxy-measurement": "true",
@@ -14304,11 +14401,11 @@ if (!window._galaxyHasLoadedOnce) {
                 ),
                 !galaxyHudHidden && galaxySceneReady && renderGalaxyOrientationDisplay(React, { compact: true, spiral: isSpiralMorphology, t: __alloT, onCycle: function () { var cv = galaxyCanvasActive.current; var direction = cv && cv._galaxyGetOrientationState ? cv._galaxyGetOrientationState() : null; if (direction && cv._galaxySetViewAngle) cv._galaxySetViewAngle(direction.next); } }),
                 !galaxyHudHidden && galaxySceneReady && React.createElement("div", { "data-galaxy-live-scale": "true", className: "pointer-events-none absolute left-1/2 top-14 z-[6] hidden -translate-x-1/2 items-center gap-2 rounded-full border border-violet-200/15 bg-slate-950/70 px-3 py-1.5 text-xs font-bold text-violet-100 shadow-lg backdrop-blur-md md:flex", role: "group", "aria-label": galaxySchematicInspection ? galaxyCloseupScaleHint : __alloT('stem.galaxy.live_scale_aria', 'Approximate field of view and current galactic scale regime') },
-                  React.createElement("span", { className: "h-px w-5 bg-gradient-to-r from-transparent to-violet-300", "aria-hidden": true }),
-                  React.createElement("span", { "data-galaxy-live-scale-value": "true" }, galaxyFieldHeightLabel),
+                  React.createElement("span", { className: "hidden h-px w-5 bg-gradient-to-r from-transparent to-violet-300 lg:block", "aria-hidden": true }),
+                  React.createElement("span", { "data-galaxy-live-scale-value": "true", dir: "ltr" }, galaxyFieldHeightLabel),
                   React.createElement("span", { className: "text-violet-300", "aria-hidden": true }, "·"),
                   React.createElement("span", { "data-galaxy-scale-regime": "true", className: "text-cyan-100" }, galaxyScaleLabel),
-                  React.createElement("span", { className: "h-px w-5 bg-gradient-to-l from-transparent to-violet-300", "aria-hidden": true })
+                  React.createElement("span", { className: "hidden h-px w-5 bg-gradient-to-l from-transparent to-violet-300 lg:block", "aria-hidden": true })
                 ),
                 // Held back until the scene exists — announcing "drag to orbit" to a
                 // screen reader while the canvas is still empty is just wrong.
@@ -14335,14 +14432,14 @@ if (!window._galaxyHasLoadedOnce) {
                   ),
                   React.createElement("p", { id: "galaxy-object-inspection-help", "data-galaxy-inspection-hint": "true" }, galaxyInspection.active && galaxyCrabComponents.available ? __alloT('stem.galaxy.object_inspection_crab', 'Illustrative 3D remnant: orbit to compare filamentary debris with the pulsar-powered interior. Colors and dimensions are schematic. Escape returns to the galaxy.') : galaxyInspection.active ? galaxyInspection.kind === 'nebula' && (galaxyInspection.label === t('stem.galaxy.helix_nebula', 'Helix Nebula') || galaxyInspection.label === t('stem.galaxy.ring_nebula', 'Ring Nebula')) && ((d.observeMode || 'visible') === 'visible' || d.observeMode === 'infrared') ? __alloT('stem.galaxy.object_inspection_planetary_shell', 'Illustrative 3D gas shell. Orbit to compare its shape; colors and dimensions are schematic. Escape returns to the galaxy.') : __alloT('stem.galaxy.object_inspection_active', 'Orbit around this object. Escape returns to the galaxy view.') : __alloT('stem.galaxy.object_inspection_hint', 'I or double-click to inspect · Escape clears selection'))
                 ),
-                galaxySceneReady && React.createElement("div", { "data-galaxy-status": "true", className: galaxyHudHidden || galaxyInspection.canInspect ? "sr-only" : "absolute bottom-3 left-3 max-w-[calc(100%_-_5.5rem)] rounded-full border border-white/15 bg-slate-950/85 px-3 py-2 text-xs font-bold text-slate-100 shadow-lg backdrop-blur-md pointer-events-none" }, rotationGuideSpec.visible && !selStar && !selNeb ? __alloT('stem.galaxy.radius_guides_probe', 'Probe ring') + ': ' + rotationGuideSpec.radiusKpc.toFixed(1) + ' kpc · ' + __alloT('stem.galaxy.radius_guides_saved', '{count} saved radii').replace('{count}', rotationGuideSpec.savedRadii.length) + ' '  : selStar ? __alloT('stem.galaxy.status_chip_focused', 'Focused on {name} · drag or use arrow keys to orbit').replace('{name}', selStar.label) : selNeb ? __alloT('stem.galaxy.status_chip_focused', 'Focused on {name} · drag or use arrow keys to orbit').replace('{name}', selNeb.name) : __alloT('stem.galaxy.status_chip_help', 'Drag or use arrows to orbit · scroll, pinch, or +/- to zoom · [ ] selects stars')),
+                galaxySceneReady && React.createElement("div", { "data-galaxy-status": "true", className: galaxyHudHidden || galaxyInspection.canInspect ? "sr-only" : "absolute bottom-3 left-3 max-w-[calc(100%_-_8.5rem)] rounded-full border border-white/15 bg-slate-950/85 px-3 py-2 text-xs font-bold text-slate-100 shadow-lg backdrop-blur-md pointer-events-none" }, rotationGuideSpec.visible && !selStar && !selNeb ? __alloT('stem.galaxy.radius_guides_probe', 'Probe ring') + ': ' + rotationGuideSpec.radiusKpc.toFixed(1) + ' kpc · ' + __alloT('stem.galaxy.radius_guides_saved', '{count} saved radii').replace('{count}', rotationGuideSpec.savedRadii.length) + ' '  : selStar ? __alloT('stem.galaxy.status_chip_focused', 'Focused on {name} · drag or use arrow keys to orbit').replace('{name}', selStar.label) : selNeb ? __alloT('stem.galaxy.status_chip_focused', 'Focused on {name} · drag or use arrow keys to orbit').replace('{name}', selNeb.name) : __alloT('stem.galaxy.status_chip_help', 'Drag or use arrows to orbit · scroll, pinch, or +/- to zoom · [ ] selects stars')),
                 // Scale info overlay
 
-                !galaxyHudHidden && layers.grid && React.createElement("div", { className: "absolute bottom-3 right-16 bg-slate-950/70 backdrop-blur-md rounded-lg px-2.5 py-2 text-xs text-white/85 border border-blue-200/15 shadow-xl" },
+                !galaxyHudHidden && layers.grid && React.createElement("div", { "data-galaxy-grid-scale": "true", className: "pointer-events-none absolute bottom-3 right-36 z-10 bg-slate-950/75 backdrop-blur-md rounded-lg px-2.5 py-2 text-xs text-white/85 border border-blue-200/15 shadow-xl" },
 
                   React.createElement("div", { className: "font-bold mb-1 text-blue-300" }, "\uD83D\uDCCF " + __alloT('stem.galaxy.scale_overlay_title', 'Scale')),
 
-                  SCALE_INFO.map(function (s) { return React.createElement("div", { key: s.label, className: "flex justify-between gap-3" }, React.createElement("span", { className: "text-white/50" }, s.label), React.createElement("span", { className: "font-bold" }, s.value)); })
+                  SCALE_INFO.map(function (s) { return React.createElement("div", { key: s.label, className: "flex justify-between gap-3" }, React.createElement("span", { className: "text-slate-300" }, s.label), React.createElement("span", { className: "font-bold text-white" }, s.value)); })
 
                 )
 
@@ -16194,7 +16291,7 @@ if (!window._galaxyHasLoadedOnce) {
                 !galaxyQuizLoading && typeof callGemini === 'function' && React.createElement("button", { type: 'button', 'data-galaxy-quiz-generate': 'true', onClick: beginGalaxyQuizGeneration, className: 'min-h-[44px] rounded-lg bg-indigo-700 px-3 py-2 text-xs font-bold text-white' }, __alloT('stem.galaxy.quiz_new_questions', 'Load new questions')),
                 React.createElement("p", { 'data-galaxy-quiz-generation-status': 'true', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: galaxyQuizMessage ? 'w-full text-xs leading-relaxed text-slate-700' : 'sr-only' }, galaxyQuizMessage)
               ),
-              d.quizMode && galaxyQuizLoading && React.createElement("div", { className: "flex flex-col items-center justify-center p-12 mt-6 max-w-2xl mx-auto rounded-2xl bg-indigo-50 border-2 border-indigo-300 motion-safe:animate-pulse motion-reduce:animate-none" }, React.createElement("h2", {className: "text-lg font-bold text-indigo-600 mb-2"}, "✨ " + __alloT('stem.galaxy.quiz_generating_title', 'Loading new astronomy questions…')), React.createElement("p", {className: "text-sm text-indigo-400"}, __alloT('stem.galaxy.quiz_generating_sub', 'Your current quiz is kept while new questions load.'))),
+              d.quizMode && galaxyQuizLoading && React.createElement("div", { className: "flex flex-col items-center justify-center p-12 mt-6 max-w-2xl mx-auto rounded-2xl bg-indigo-50 border-2 border-indigo-300 motion-safe:animate-pulse motion-reduce:animate-none" }, React.createElement("h2", {className: "text-lg font-bold text-indigo-800 mb-2"}, "✨ " + __alloT('stem.galaxy.quiz_generating_title', 'Loading new astronomy questions…')), React.createElement("p", {className: "text-sm font-medium text-indigo-800"}, __alloT('stem.galaxy.quiz_generating_sub', 'Your current quiz is kept while new questions load.'))),
               d.quizMode && !galaxyQuizLoading && !d.quizDone && quizQ && React.createElement("div", { className: "mt-6 max-w-2xl mx-auto bg-white shadow-xl rounded-2xl border border-slate-500 p-8 animate-in fade-in slide-in-from-bottom-4" },
 
                 React.createElement("div", { className: "flex items-center justify-between mb-2" },
@@ -16236,7 +16333,7 @@ if (!window._galaxyHasLoadedOnce) {
                     var stateClass = !answered ? "border-indigo-300 bg-indigo-50/40 text-slate-800 hover:border-indigo-500 hover:bg-indigo-50"
                       : isAnswer ? "border-green-500 bg-green-50 text-green-800"
                       : isMyPick ? "border-red-500 bg-red-50 text-red-800"
-                      : "border-slate-200 bg-slate-50 text-slate-500";
+                      : "border-slate-200 bg-slate-50 text-slate-600";
                     // A lettered chip does two jobs: it makes each row read as a
                     // choice rather than a label, and it gives a class something to
                     // say out loud. Grading compares option TEXT, so the letters are
@@ -17164,7 +17261,7 @@ if (!window._galaxyHasLoadedOnce) {
                       if (stage === 'nebula') cls = __alloT('stem.galaxy.stage_will_form', 'will form a ') + mass + ' M☉' + __alloT('stem.galaxy.stage_from_progenitor_tail', ' star');
                       else if (stage !== 'main_sequence' && stage !== 'protostar') cls = __alloT('stem.galaxy.stage_from_progenitor', 'from a ') + mass + ' M' + '☉' + __alloT('stem.galaxy.stage_from_progenitor_tail', ' star');
                       ctx.font = '10px Inter, system-ui, sans-serif';
-                      ctx.fillStyle = 'rgba(255,255,255,0.62)';
+                      ctx.fillStyle = 'rgba(241,245,249,0.86)';
                       ctx.fillText(cls, cx, 36);
 
                       // ── Physical properties panel (bottom center) ──
@@ -17181,7 +17278,7 @@ if (!window._galaxyHasLoadedOnce) {
                         lifetimeText = __alloT('stem.galaxy.lifespan_value', 'Lifespan: {value}').replace('{value}', formatLifetimeShort(lifetimeGyr).replace('~', ''));
                       }
                       ctx.font = 'bold 10px Inter, system-ui, sans-serif';
-                      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+                      ctx.fillStyle = 'rgba(255,255,255,0.92)';
                       ctx.fillText(stage === 'main_sequence' || stage === 'protostar' || stage === 'nebula'
                         ? __alloT('stem.galaxy.canvas_mass_solar', '{mass} Solar Masses').replace('{mass}', mass)
                         : __alloT('stem.galaxy.canvas_progenitor_mass', 'Started as a {mass} M☉ star').replace('{mass}', mass), cx, H - 42);
@@ -17193,7 +17290,7 @@ if (!window._galaxyHasLoadedOnce) {
                       var lumText = formatSolarLuminosity(luminosity) + ' L\u2609';
                       var shownTemp = surfTemp >= 10000 ? Math.round(surfTemp / 100) * 100 : Math.round(surfTemp / 10) * 10;
                       var statsLine = stageFacts || ('T: ' + shownTemp.toLocaleString() + ' K  |  L: ' + lumText + '  |  R: ' + radius.toFixed(2) + ' R\u2609');
-                      ctx.fillStyle = 'rgba(255,255,255,0.52)';
+                      ctx.fillStyle = 'rgba(226,232,240,0.88)';
                       var statsSize = 9;
                       ctx.font = statsSize + 'px monospace';
                       while (statsSize > 6.5 && ctx.measureText(statsLine).width > W - 16) {
@@ -17271,13 +17368,14 @@ if (!window._galaxyHasLoadedOnce) {
                         // translation layer.
                         ctx.save();
                         ctx.font = 'bold 9px Inter, system-ui, sans-serif';
-                        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
                         zoneRings.forEach(function (zone) {
                           var padX = 5, pillW = ctx.measureText(zone.label).width + padX * 2;
                           var labelRight = cx - zone.r - 4;
-                          galaxyLabelPill(ctx, labelRight - pillW, zone.y - 7, pillW, 14, zone.color);
+                          var pillX = Math.max(6, Math.min(W - pillW - 6, labelRight - pillW));
+                          galaxyLabelPill(ctx, pillX, zone.y - 7, pillW, 14, zone.color);
                           ctx.fillStyle = zone.color;
-                          ctx.fillText(zone.label, labelRight - padX, zone.y);
+                          ctx.fillText(zone.label, pillX + padX, zone.y);
                         });
                         ctx.restore();
                       }
@@ -17346,8 +17444,8 @@ if (!window._galaxyHasLoadedOnce) {
 
                 }),
 
-                // ── Snapshot button (overlay, bottom-right of canvas) ──
-                React.createElement("button", { type: "button", "aria-label": __alloT('stem.galaxy.snapshot', 'Snapshot'), onClick: function () { setToolSnapshots(function (prev) { return (Array.isArray(prev) ? prev : []).concat([{ id: 'sl-' + Date.now(), tool: 'galaxy', label: __alloT('stem.galaxy.narrate_starlife_prefix', 'Star Life: ') + lifecycleMass + ' M\u2609', data: Object.assign({}, d), timestamp: Date.now() }]); }); addToast(__alloT('stem.galaxy.toast_starlife_snapshot', '\uD83D\uDCF8 Star life snapshot saved!'), 'success'); }, className: "min-h-[44px] px-3 py-2 text-xs font-bold text-white bg-gradient-to-r from-amber-700 to-orange-700 rounded-full hover:from-amber-700 hover:to-orange-700 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none", style: { position: 'absolute', bottom: '12px', right: '12px', zIndex: 10 } }, "\uD83D\uDCF8 Snapshot")
+                // ── Snapshot button (overlay, clear above the 56px bottom stats scrim) ──
+                React.createElement("button", { type: "button", "aria-label": __alloT('stem.galaxy.snapshot', 'Snapshot'), onClick: function () { setToolSnapshots(function (prev) { return (Array.isArray(prev) ? prev : []).concat([{ id: 'sl-' + Date.now(), tool: 'galaxy', label: __alloT('stem.galaxy.narrate_starlife_prefix', 'Star Life: ') + lifecycleMass + ' M\u2609', data: Object.assign({}, d), timestamp: Date.now() }]); }); addToast(__alloT('stem.galaxy.toast_starlife_snapshot', '\uD83D\uDCF8 Star life snapshot saved!'), 'success'); }, className: "min-h-[44px] px-3 py-2 text-xs font-bold text-white bg-gradient-to-r from-amber-700 to-orange-700 rounded-full hover:from-amber-700 hover:to-orange-700 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none", style: { position: 'absolute', bottom: '60px', right: '12px', zIndex: 10 } }, "\uD83D\uDCF8 " + __alloT('stem.galaxy.snapshot', 'Snapshot'))
 
               )
 
@@ -17778,7 +17876,7 @@ if (!window._galaxyHasLoadedOnce) {
                       var p=STAGE_HR[stage.id],x=xOf(p.T),y=yOf(p.L),selected=activeStage===stage.id;
                       return React.createElement("g", { key:stage.id,"data-galaxy-hr-stage":stage.id,role:"button",tabIndex:index===(activePlotIndex<0?0:activePlotIndex)?0:-1,"aria-pressed":selected,"aria-label":__alloT('stem.galaxy.hr_stage_aria','Select {stage}: {temperature} K, {luminosity} solar luminosities').replace('{stage}',stage.name).replace('{temperature}',Math.round(p.T)).replace('{luminosity}',formatSolarLuminosity(p.L)),onKeyDown:function(event){hrStageKey(event,index);},onClick:function(event){if(event.detail===0)chooseHRStage(stage.id);}},
                         React.createElement("title",null,stage.name),
-                        React.createElement("circle",{cx:x,cy:y,r:3,fill:"transparent",stroke:"transparent",strokeWidth:44,vectorEffect:"non-scaling-stroke",pointerEvents:"all"}),
+                        React.createElement("circle",{cx:x,cy:y,r:14,fill:"transparent",stroke:"transparent",strokeWidth:44,vectorEffect:"non-scaling-stroke",pointerEvents:"all"}),
                         React.createElement("circle",{"data-galaxy-hr-focus":"true",cx:x,cy:y,r:11,fill:"none",stroke:"#ffffff",strokeWidth:2,vectorEffect:"non-scaling-stroke"}),
                         React.createElement("circle",{"data-galaxy-hr-dot":"true",cx:x,cy:y,r:3.2,fill:stage.color==='var(--allo-stem-text, #e2e8f0)'?'#e2e8f0':stage.color,stroke:'#e2e8f0',strokeWidth:0.7}));
                     }),
@@ -18390,8 +18488,8 @@ if (!window._galaxyHasLoadedOnce) {
                     h('li', null, __alloT('stem.galaxy.mh_prompt1', 'Many globular clusters contain metal-poor stars. What other measurements would help determine their ages?')),
                     h('li', null, __alloT('stem.galaxy.mh_prompt2', 'Compare two stars with the same mass and age but different metallicities. What changes here, and what would need a more detailed model?')),
                     h('li', null, __alloT('stem.galaxy.mh_prompt3', 'Where did the metals in a Population I star come from, if the Big Bang made almost none?')))),
-                h('label', { className: 'flex min-h-[24px] items-center gap-2 py-1 text-[12px] font-bold text-emerald-300 cursor-pointer' },
-                  h('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); }, className: 'w-4 h-4' }),
+                h('label', { className: 'flex min-h-[44px] items-center gap-2 py-2 text-[12px] font-bold text-emerald-300 cursor-pointer' },
+                  h('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); }, className: 'w-5 h-5 shrink-0' }),
                   __alloT('stem.galaxy.mh_understood_label', 'I understand — let me explain in my own words')),
                 iq.understood && h('div', { 'data-galaxy-metallicity-explanation': 'true', className: 'mt-2 space-y-1' },
                   h('label', { htmlFor: 'mh-explanation', className: 'block text-xs font-bold text-emerald-300' }, __alloT('stem.galaxy.mh_explanation_label', 'Your explanation')),

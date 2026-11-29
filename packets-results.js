@@ -1475,6 +1475,183 @@
     host.hidden = false;
     host.appendChild(card);
   }
+  var CAT_TIER_GROUPS = {
+    1: { name: 'Tier 1: Short vowel CVC words', acts: ['decoding', 'blending', 'mapping'] },
+    2: { name: 'Tier 2: Consonant digraphs and doubled endings', acts: ['decoding', 'mapping', 'orthography'] },
+    3: { name: 'Tier 3: Consonant blends', acts: ['blending', 'segmentation', 'decoding'] },
+    4: { name: 'Tier 4: Silent-e long vowels', acts: ['decoding', 'orthography', 'missing_letter'] },
+    5: { name: 'Tier 5: Vowel teams and r-controlled vowels', acts: ['decoding', 'orthography', 'sound_sort'] },
+    6: { name: 'Tier 6: Diphthongs, soft c/g, and complex spellings', acts: ['orthography', 'decoding', 'word_scramble'] },
+    7: { name: 'Tier 7: Two-syllable words and consonant-le', acts: ['syllable_blending', 'syllable_counting', 'decoding'] },
+    8: { name: 'Tier 8: Multisyllabic words and affixes', acts: ['syllable_counting', 'orthography', 'spelling_bee'] },
+  };
+  var SC_LEVEL_GROUPS = {
+    1: { name: 'Level 1: Words and syllables', acts: ['syllable_counting', 'syllable_blending'] },
+    2: { name: 'Level 2: Rhyme and word families', acts: ['rhyming', 'word_families'] },
+    3: { name: 'Level 3: Beginning sounds', acts: ['isolation', 'sound_sort'] },
+    4: { name: 'Level 4: Ending and middle sounds', acts: ['isolation', 'segmentation'] },
+    5: { name: 'Level 5: Blending and breaking 3 sounds', acts: ['blending', 'segmentation', 'mapping'] },
+    6: { name: 'Level 6: Consonant blends', acts: ['blending', 'mapping', 'decoding'] },
+    7: { name: 'Level 7: Sound swaps and vowel changes', acts: ['manipulation', 'orthography'] },
+  };
+
+  function drawGroupAdaptiveSkillGroups() {
+    var viewGroup = $('view-group');
+    if (!viewGroup) return;
+    var host = $('group-adaptive-skills');
+    if (!host) {
+      host = el('div', 'group-adaptive-skills');
+      host.id = 'group-adaptive-skills';
+      var anchor = $('group-help-needed') || $('group-udl') || $('group-mtss-host') || $('group-followup') || null;
+      if (anchor && anchor.parentNode === viewGroup) viewGroup.insertBefore(host, anchor);
+      else viewGroup.appendChild(host);
+    }
+    host.textContent = '';
+    var shown = filteredLearners();
+    if (!shown.length) { host.hidden = true; return; }
+
+    var catBuckets = Object.create(null);
+    var scBuckets = Object.create(null);
+    var catStudents = 0;
+    var scStudents = 0;
+
+    function addToBucket(map, key, label, learnerName, missedList) {
+      if (!map[key]) map[key] = { key: key, label: label, names: [], words: [], wordSet: Object.create(null) };
+      if (map[key].names.indexOf(learnerName) < 0) map[key].names.push(learnerName);
+      (missedList || []).forEach(function (w) {
+        var clean = String(w || '').trim().toLowerCase();
+        if (clean && !map[key].wordSet[clean] && map[key].words.length < 24) {
+          map[key].wordSet[clean] = true;
+          map[key].words.push(clean);
+        }
+      });
+    }
+
+    shown.forEach(function (learner) {
+      var latestCat = null;
+      var latestSc = null;
+      (learner.sessions || []).forEach(function (s) {
+        if (s.measure === 'word_reading_cat' || s.unit === 'tier_1_to_8') latestCat = s;
+        else if (s.measure === 'sound_skills_check' || s.measure === 'sound_check') latestSc = s;
+      });
+      if (latestCat) {
+        catStudents++;
+        var tNext = latestCat.score && Number(latestCat.score.teachNextTier);
+        var missedCat = (latestCat.items || []).filter(function (it) { return !it.correct && it.word; }).map(function (it) { return it.word; });
+        if (tNext >= 1 && tNext <= 8 && CAT_TIER_GROUPS[tNext]) {
+          addToBucket(catBuckets, String(tNext), CAT_TIER_GROUPS[tNext].name, learner.label, missedCat);
+        } else {
+          addToBucket(catBuckets, 'solid', 'All checked decoding tiers solid and quick', learner.label, []);
+        }
+      }
+      if (latestSc) {
+        scStudents++;
+        var lNext = latestSc.score && Number(latestSc.score.teachNextLevel);
+        if (lNext >= 1 && lNext <= 7 && SC_LEVEL_GROUPS[lNext]) {
+          addToBucket(scBuckets, String(lNext), SC_LEVEL_GROUPS[lNext].name, learner.label, []);
+        } else {
+          addToBucket(scBuckets, 'solid', 'All checked sound levels solid and quick', learner.label, []);
+        }
+      }
+    });
+
+    if (!catStudents && !scStudents) { host.hidden = true; return; }
+    host.hidden = false;
+
+    var copySaid = el('p', 'copy-names-said no-print', '');
+    copySaid.setAttribute('role', 'status');
+
+    function makeCopyGroupBtn(groupLabel, names) {
+      var btn = button('btn btn-text btn-small no-print copy-names', 'Copy names');
+      btn.setAttribute('aria-label', 'Copy student code names for ' + groupLabel);
+      btn.addEventListener('click', function () {
+        var text = names.join('\n');
+        var done = function () {
+          var msg = 'Copied ' + count(names.length, 'name') + ' for ' + groupLabel + ' (one per line for batch files).';
+          copySaid.textContent = msg;
+          say(msg);
+        };
+        try {
+          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(text).then(done, function () {});
+            return;
+          }
+        } catch (_) {}
+        done();
+      });
+      return btn;
+    }
+
+    function makePracticeBtn(groupLabel, acts, words) {
+      var fallbackHref = 'packets-make.html#activities=' + encodeURIComponent(acts.join(','))
+        + (words && words.length ? '&rehearse=' + encodeURIComponent(words.slice(0, 20).join(',')) : '');
+      var link = navButton('Make Word Sounds packet', fallbackHref);
+      link.setAttribute('aria-label', 'Make Word Sounds packet for ' + groupLabel);
+      link.addEventListener('click', function (ev) {
+        var handoff = window.AlloPacketHandoff;
+        if (!handoff || typeof handoff.redirectDraft !== 'function') return;
+        ev.preventDefault();
+        var draft = {
+          kind: 'word_sounds',
+          activities: acts.slice(),
+          title: groupLabel + ' — Small-Group Practice',
+        };
+        if (words && words.length) draft.words = words.slice(0, 20);
+        handoff.redirectDraft(draft, 'packets-make.html').catch(function () {
+          window.open(fallbackHref, '_blank', 'noopener');
+        });
+      });
+      return link;
+    }
+
+    function renderAdaptiveSection(titleText, subtitleText, map, lookup, attrName) {
+      var keys = Object.keys(map).sort(function (a, b) {
+        if (a === 'solid') return 1;
+        if (b === 'solid') return -1;
+        return Number(a) - Number(b);
+      });
+      if (!keys.length) return;
+      var sec = el('section', 'help-needed-section');
+      sec.setAttribute(attrName, '');
+      add(sec, el('h4', 'learner-sub', titleText));
+      add(sec, el('p', 'hint', subtitleText));
+      var rows = keys.map(function (k) {
+        var b = map[k];
+        var sorted = b.names.slice().sort(function (a, c) { return a.toLowerCase() < c.toLowerCase() ? -1 : a.toLowerCase() > c.toLowerCase() ? 1 : 0; });
+        var info = lookup[Number(k)] || null;
+        var actionCell = info ? makePracticeBtn(b.label, info.acts, b.words) : 'Extension or vocabulary practice';
+        return [
+          b.label,
+          String(sorted.length),
+          [sorted.join(', '), makeCopyGroupBtn(b.label, sorted)],
+          actionCell,
+        ];
+      });
+      add(sec, plainTable(titleText, ['Skill step to teach next', 'Students', 'Code names', 'Small-group practice'], rows, 'wide'));
+      host.appendChild(sec);
+    }
+
+    if (catStudents) {
+      renderAdaptiveSection(
+        'Word Reading CAT — Small-group decoding stations',
+        'Grouped by each student\'s latest CAT next-step tier. Informal grouping from these files only — no published scores.',
+        catBuckets,
+        CAT_TIER_GROUPS,
+        'data-group-cat-skills'
+      );
+    }
+    if (scStudents) {
+      renderAdaptiveSection(
+        'Sound Skills Check — Small-group phonemic stations',
+        'Grouped by each student\'s latest Sound Skills Check next-step level. Informal grouping from these files only.',
+        scBuckets,
+        SC_LEVEL_GROUPS,
+        'data-group-sound-skills'
+      );
+    }
+    host.appendChild(copySaid);
+  }
+
   function drawGroupHelpNeeded() {
     var viewGroup = $('view-group');
     if (!viewGroup) return;
@@ -1915,6 +2092,7 @@
           state.groupQuery = input.value;
           drawGroupTierBar();
           drawGroupTables();
+          drawGroupAdaptiveSkillGroups();
           drawGroupHelpNeeded();
           drawGroupUdlSummary();
           drawGroupFollowup();
@@ -1934,6 +2112,7 @@
     drawGroupTierBar();
     drawGroupTables();
     drawGroupMissed();
+    drawGroupAdaptiveSkillGroups();
     drawGroupHelpNeeded();
     drawGroupUdlSummary();
     drawGroupMtssHuddle(mtssPayload);

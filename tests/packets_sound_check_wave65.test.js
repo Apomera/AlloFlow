@@ -210,4 +210,33 @@ describe('Item 2.9 — Adaptive Sound Skills Check & Teacher Guide', () => {
     expect(html).toContain('id="sc-bi-run"');
     expect(html).toContain('id="sc-qr-wrap"');
   });
+
+  it('supports Adult keyboard shortcuts, Undo across level transitions, offline voice, and Form A-C Batch ZIP', () => {
+    const eng = sc.createAdaptiveEngine({ form: 'A', startLevel: 4, mode: 'adult' });
+    eng.record({ correct: false, ms: 1200 });
+    eng.record({ correct: false, ms: 1200 });
+    const third = eng.currentItem();
+    eng.record({ correct: false, ms: 1200 }); // steps down to Level 3
+    expect(eng.currentItem().level).toBe(3);
+    eng.undo();
+    expect(eng.currentItem().level).toBe(4);
+    expect(eng.currentItem().item.id).toBe(third.item.id);
+
+    const off = sc.buildOfflineHtml({ form: 'A', startLevel: 3, mode: 'adult' });
+    expect(off.html).toContain('id:"b-speak"');
+    expect(off.html).toContain('id:"b-undo"');
+    expect(off.html).toContain('"engine":"speechSynthesis"');
+    const rep = V.verifyPacket(off.html);
+    expect(rep.result).toBe('closed');
+    expect(rep.counts.notExpected).toBe(0);
+    expect(rep.counts.look).toBe(0);
+
+    const html = read('packets-sound-check.html');
+    expect(html).toContain('packets_zip.js');
+    expect(html).toContain('id="sc-batch-box"');
+    expect(html).toContain('id="sc-batch-rotate"');
+    expect(html).toContain('id="sc-batch-zip"');
+    expect(html).toContain('id="sc-undo"');
+    expect(read('packets-results.js')).toContain('data-group-sound-skills');
+  });
 });

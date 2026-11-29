@@ -425,9 +425,26 @@
       };
     }
 
+    function undo() {
+      if (!history.length) return summary();
+      var keep = history.slice(0, -1).map(function (h) {
+        return { correct: h.correct, automatic: h.automatic, response: h.response, ms: h.ms };
+      });
+      curLevel = startLevel;
+      curIdx = 0;
+      visited = Object.create(null);
+      history = [];
+      done = false;
+      stopReason = '';
+      consecutiveLow = 0;
+      keep.forEach(function (e) { record(e); });
+      return summary();
+    }
+
     return {
       currentItem: currentItem,
       record: record,
+      undo: undo,
       summary: summary,
       finishEarly: function () { done = true; stopReason = 'stopped_early'; return summary(); },
     };
@@ -713,7 +730,7 @@
       'var whoFixed=CFG.studentCode?mk("p",{id:"c-fixed","class":"hint",text:"Student code name: "+CFG.studentCode}):null;',
       'var nameGrid=mk("div",{"class":"grid",hidden:!!CFG.studentCode},[mk("div",{},[mk("label",{"for":"c-adj",text:"Student code name (first word)"}),cAdj]),mk("div",{},[mk("label",{"for":"c-ani",text:"Student code name (second word)"}),cAni])]);',
       'var sSetup=mk("section",{id:"s-setup","class":"card"},[mk("h2",{text:"Get ready"}),sBi,whoFixed,nameGrid,mk("p",{"class":"hint",text:"Form "+CFG.form+" · Starts at Level "+CFG.startLevel+" · "+(CFG.mode==="student"?"Student 4-choice mode":"Adult-led 2-second mode")}),mk("div",{"class":"row"},[mk("button",{id:"b-start",type:"button","class":"primary",text:"Start check"})])]);',
-      'var sRun=mk("section",{id:"s-run","class":"card",hidden:true},[mk("h2",{id:"r-level",tabindex:"-1"}),mk("p",{id:"r-meta","class":"hint"}),rBi,mk("div",{"class":"prompt-box"},[mk("p",{id:"r-prompt","class":"prompt"}),mk("p",{id:"r-exp","class":"expected",hidden:true}),mk("div",{"class":"row"},[mk("span",{id:"r-timer","class":"hint",text:"0.0 s"})])]),mk("div",{id:"r-adult","class":"row"},[mk("button",{id:"b-quick",type:"button","class":"primary",text:"Quick (< 2 s)"}),mk("button",{id:"b-slow",type:"button",text:"Slow (2+ s)"}),mk("button",{id:"b-miss",type:"button",text:"Missed"})]),mk("div",{id:"r-choices","class":"choices",role:"group","aria-label":"Answer choices",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-stop",type:"button",text:"Stop check now"})])]);',
+      'var sRun=mk("section",{id:"s-run","class":"card",hidden:true},[mk("h2",{id:"r-level",tabindex:"-1"}),mk("p",{id:"r-meta","class":"hint"}),rBi,mk("div",{"class":"prompt-box"},[mk("p",{id:"r-prompt","class":"prompt"}),mk("p",{id:"r-exp","class":"expected",hidden:true}),mk("p",{id:"r-note","class":"hint",role:"status",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-speak",type:"button",text:"Read prompt aloud (R)"}),mk("span",{id:"r-timer","class":"hint",text:"0.0 s"})])]),mk("div",{id:"r-adult","class":"row"},[mk("button",{id:"b-quick",type:"button","class":"primary",text:"Quick (< 2 s) [1]"}),mk("button",{id:"b-slow",type:"button",text:"Slow (2+ s) [2]"}),mk("button",{id:"b-miss",type:"button",text:"Missed [3]"})]),mk("div",{id:"r-choices","class":"choices",role:"group","aria-label":"Answer choices",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-undo",type:"button",text:"Undo last item (Z)",hidden:true}),mk("button",{id:"b-stop",type:"button",text:"Stop check now"})])]);',
       'var qrWrap=mk("div",{id:"d-qr-wrap","class":"qr-box",hidden:true},[mk("p",{id:"d-qr-head","class":"hint",text:"Sealed QR for teacher (key "+CFG.qrFp+")"}),mk("div",{id:"d-qr-img"}),mk("p",{id:"d-qr-note","class":"hint"})]);',
       'var bQr=CFG.qrPublicKey?mk("button",{id:"b-qr",type:"button","class":"primary",text:"Show sealed QR for teacher"}):null;',
       'var sDone=mk("section",{id:"s-done","class":"card",hidden:true},[mk("h2",{id:"d-title",tabindex:"-1",text:"Check summary"}),dBi,mk("p",{id:"d-lead"}),mk("div",{id:"d-levels"}),mk("p",{id:"d-next"}),qrWrap,mk("div",{"class":"row"},[bQr,mk("button",{id:"b-csv",type:"button","class":bQr?"":"primary",text:"Save results CSV"}),mk("button",{id:"b-json",type:"button",text:"Save results JSON"}),mk("button",{id:"b-print",type:"button",text:"Print summary"}),mk("button",{id:"b-again",type:"button",text:"Check another student"})]),mk("p",{id:"d-said","class":"hint",role:"status"})]);',
@@ -726,6 +743,7 @@
       'var state=null,timerId=0,startedAt=0,itemAt=0,lastFiles=null;',
       'function stopT(){if(timerId){clearInterval(timerId);timerId=0;}}',
       'function startT(){stopT();itemAt=Date.now();$("r-timer").textContent="0.0 s";timerId=setInterval(function(){var s=(Date.now()-itemAt)/1000;$("r-timer").textContent=s.toFixed(1)+" s"+(s>=2?" (2+ s)":"");},100);}',
+      'function speakText(txt){try{if(!win.speechSynthesis||typeof SpeechSynthesisUtterance!=="function"){$("r-note").hidden=false;$("r-note").textContent="Device voice is not available in this browser — read the prompt aloud.";return;}var vs=win.speechSynthesis.getVoices?win.speechSynthesis.getVoices():[];var en=vs.filter(function(v){return v&&/^en/i.test(v.lang||"");});var loc=en.filter(function(v){return v.localService;});var pick=loc[0]||en[0]||vs[0]||null;win.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(String(txt||""));if(pick)u.voice=pick;u.lang="en-US";u.rate=0.9;win.speechSynthesis.speak(u);}catch(_){}}',
       'function show(id){["s-setup","s-run","s-done"].forEach(function(k){$(k).hidden=k!==id;});}',
       'function mkEngine(){var curLevel=CFG.startLevel,curIdx=0,visited={},history=[],done=false,stopReason="",low=0;',
       'function buck(l){if(!visited[l])visited[l]={level:l,items:[],right:0,automatic:0,slow:0,missed:0,status:"in_progress"};return visited[l];}',
@@ -741,7 +759,8 @@
       'b.items.push(r);history.push(r);if(ok){b.right++;if(auto)b.automatic++;else b.slow++;}else b.missed++;curIdx++;var tot=(CFG.itemsByLevel[curLevel]||[]).length;',
       'if(curIdx===3&&b.right<2&&!hasFloor()&&below(curLevel)){b.status="teach_next";low++;if(low>=2){done=true;stopReason="two_low_levels";}else{curLevel=below(curLevel);curIdx=0;}return sum();}',
       'if(curIdx>=tot){if(b.right>=3){b.status=b.automatic>=3?"solid":"accurate_slow";low=0;var up=above(curLevel);var hf=Object.keys(visited).some(function(k){return Number(k)>curLevel&&visited[k].status==="teach_next";});if(up&&!hf){curLevel=up;curIdx=0;}else{done=true;stopReason=hf?"floor_and_target_found":"top_level_complete";}}else{b.status="teach_next";low=b.right<=1?low+1:0;if(low>=2){done=true;stopReason="two_low_levels";}else if(!hasFloor()&&below(curLevel)){curLevel=below(curLevel);curIdx=0;}else{done=true;stopReason=hasFloor()?"target_found":"level_1_target";}}}return sum();}',
-      'return{cur:cur,rec:rec,sum:sum,stop:function(){done=true;stopReason="stopped_early";return sum();}};}',
+      'function undo(){if(!history.length)return sum();var kp=history.slice(0,-1).map(function(h){return{correct:h.correct,automatic:h.automatic,response:h.response,ms:h.ms};});curLevel=CFG.startLevel;curIdx=0;visited={};history=[];done=false;stopReason="";low=0;kp.forEach(function(e){rec(e);});return sum();}',
+      'return{cur:cur,rec:rec,undo:undo,sum:sum,stop:function(){done=true;stopReason="stopped_early";return sum();}};}',
       'function cell(v){var s=String(v==null?"":v);if(/^[=+\\-@\\t\\r]/.test(s))s="\'"+s;return \'"\'+s.replace(/"/g,\'""\')+\'"\';}',
       'function buildFiles(s,who){var now=new Date(),dur=Math.max(1,Math.round((Date.now()-startedAt)/1000)),st=new Date(now.getTime()-dur*1000),iso=now.toISOString(),isoS=st.toISOString(),loc=locIso(now),locS=locIso(st),sid="sc-"+Math.abs(now.getTime()).toString(36),pid="sound-skills-check-"+CFG.form.toLowerCase(),ttl="Sound Skills Check (Form "+CFG.form+")";',
       'var items=s.history.map(function(h,i){return{n:i+1,itemId:h.itemId,activity:"sound_check",activityTitle:"Sound Skills Check (L"+h.level+" "+lvlInfo(h.level).shortName+")",word:h.word,target:h.target,responses:[h.response],attempts:1,firstTry:!!h.correct,correct:!!h.correct,done:true,ms:h.ms||0,supports:{level:h.level,automatic:h.automatic?1:0,slow:h.slow?1:0},practice:null,flag:h.slow?"slow":""};});',
@@ -753,7 +772,7 @@
       'return{csvName:"Sound-Skills-Check-"+CFG.form+"__"+slug+"__"+d+".csv",csvText:"\\uFEFF"+rows.join("\\r\\n")+"\\r\\n",jsonName:"Sound-Skills-Check-"+CFG.form+"__"+slug+"__"+d+".json",jsonText:JSON.stringify(j,null,2),jsonObj:j};}',
       'function dl(name,txt,type){var snap=document.getElementById(\'packet-store-snapshot\');if(snap&&win.parent!==win){try{var message={kind:"alloflow-packet-save",name:name,text:txt,type:type};win.parent.postMessage(message,\'*\');return;}catch(_){}}var b=new Blob([txt],{type:type}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){try{URL.revokeObjectURL(u);}catch(_){}},5000);}',
       'function renderQr(){if(!CFG.qrPublicKey||!qrLib||!lastFiles||!lastFiles.jsonObj)return;try{var sealed=qrLib.sealResult(lastFiles.jsonObj,CFG.qrPublicKey);var host=$("d-qr-img");host.textContent="";host.appendChild(qrLib.qrImgEl(document,sealed.code,"Sealed results QR code for teacher"));$("d-qr-note").textContent="Teacher scans this code on Collect by sealed QR (key "+CFG.qrFp+").";qrWrap.hidden=false;}catch(_){$("d-qr-note").textContent="Could not create a QR code on this browser — save the CSV or JSON file instead.";qrWrap.hidden=false;}}',
-      'function render(){syncBi();var c=state&&state.cur();if(!c){finish();return;}$("r-level").textContent="Level "+c.level+" — "+c.levelInfo.name;$("r-meta").textContent="Item "+(c.indexInLevel+1)+" of "+c.ofInLevel+" at this level · Question "+c.itemNumber+" overall";$("r-prompt").textContent=c.item.prompt;',
+      'function render(){syncBi();$("r-note").hidden=true;var c=state&&state.cur();if(!c){finish();return;}$("b-undo").hidden=!(CFG.mode==="adult"&&c.itemNumber>1);$("r-level").textContent="Level "+c.level+" — "+c.levelInfo.name;$("r-meta").textContent="Item "+(c.indexInLevel+1)+" of "+c.ofInLevel+" at this level · Question "+c.itemNumber+" overall";$("r-prompt").textContent=c.item.prompt;',
       'if(CFG.mode==="adult"){$("r-exp").hidden=false;$("r-exp").textContent="Expected answer: "+c.item.answer;$("r-adult").hidden=false;$("r-choices").hidden=true;}else{$("r-exp").hidden=true;$("r-adult").hidden=true;$("r-choices").hidden=false;$("r-choices").textContent="";var ch=c.item.choices.slice(),sh=c.itemNumber%ch.length;ch=ch.slice(sh).concat(ch.slice(0,sh));ch.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=opt;b.setAttribute("data-key",String(idx+1));b.onclick=function(){var ms=Date.now()-itemAt;state.rec({correct:opt===c.item.answer,automatic:opt===c.item.answer&&ms<=2500,response:opt,ms:ms});render();};$("r-choices").appendChild(b);});}startT();}',
       'function fNoScroll(n){if(!n||typeof n.focus!=="function")return;try{n.focus({preventScroll:true});}catch(_){try{n.focus();}catch(_){}}}',
       'function finish(){stopT();var s=state.sum(),who=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"Student";lastFiles=buildFiles(s,who);qrWrap.hidden=true;show("s-done");syncBi();$("d-lead").textContent=who+" · Form "+s.form+" · "+s.totalRight+" of "+s.itemsGiven+" right ("+s.totalAutomatic+" quick).";var box=$("d-levels");box.textContent="";s.levelsChecked.forEach(function(r){var d=document.createElement("div");d.className="lvl";var st=r.status==="solid"?"Solid and quick":r.status==="accurate_slow"?"Accurate, building speed":"Teach next";var s1=document.createElement("strong");s1.textContent="Level "+r.level+": "+r.info.name;var s2=document.createElement("span");s2.className="badge";s2.textContent=st;var s3=document.createElement("span");s3.className="hint";s3.textContent=r.right+"/"+r.given+" right · "+r.automatic+" quick";d.append(s1,s2,s3);box.appendChild(d);});$("d-next").textContent=s.teachNext?("Suggested next step: Level "+s.teachNext.info.level+" — "+s.teachNext.info.name+". Recommended Word Sounds activities: "+s.teachNext.info.activityNames.join(", ")+"."):"All checked levels were solid and quick.";if(CFG.qrPublicKey)renderQr();fNoScroll($("d-title"));}',
@@ -761,13 +780,15 @@
       '$("b-quick").onclick=function(){state.rec({correct:true,automatic:true,ms:Math.min(1900,Date.now()-itemAt)});render();};',
       '$("b-slow").onclick=function(){state.rec({correct:true,automatic:false,ms:Math.max(2100,Date.now()-itemAt)});render();};',
       '$("b-miss").onclick=function(){state.rec({correct:false,automatic:false,ms:Date.now()-itemAt});render();};',
+      '$("b-speak").onclick=function(){var c=state&&state.cur();if(c)speakText(c.item.prompt);};',
+      '$("b-undo").onclick=function(){if(!state||CFG.mode!=="adult")return;state.undo();render();$("r-note").hidden=false;$("r-note").textContent="Undid last item — re-score this prompt.";};',
       '$("b-stop").onclick=function(){state.stop();finish();};',
       'if($("b-qr"))$("b-qr").onclick=function(){renderQr();};',
       '$("b-csv").onclick=function(){if(!lastFiles)return;dl(lastFiles.csvName,lastFiles.csvText,"text/csv;charset=utf-8");$("d-said").textContent="Saved "+lastFiles.csvName+".";};',
       '$("b-json").onclick=function(){if(!lastFiles)return;dl(lastFiles.jsonName,lastFiles.jsonText,"application/json;charset=utf-8");$("d-said").textContent="Saved "+lastFiles.jsonName+".";};',
       '$("b-print").onclick=function(){if(typeof win.print==="function")win.print();};',
       '$("b-again").onclick=function(){stopT();state=null;lastFiles=null;qrWrap.hidden=true;show("s-setup");syncBi();};',
-      'document.addEventListener("keydown",function(ev){if(!state||$("s-run").hidden||ev.altKey||ev.ctrlKey||ev.metaKey)return;if(CFG.mode==="student"&&/^[1-4]$/.test(ev.key)){var b=document.querySelector("#r-choices button[data-key=\'"+ev.key+"\']");if(b){ev.preventDefault();b.click();}}});',
+      'document.addEventListener("keydown",function(ev){if(!state||$("s-run").hidden||ev.altKey||ev.ctrlKey||ev.metaKey)return;var tg=ev.target&&ev.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;if(ev.key==="r"||ev.key==="R"){ev.preventDefault();$("b-speak").click();return;}if(CFG.mode==="adult"){var k=ev.key;if(k==="1"||k==="q"||k==="Q"){ev.preventDefault();$("b-quick").click();return;}if(k==="2"||k==="s"||k==="S"){ev.preventDefault();$("b-slow").click();return;}if(k==="3"||k==="m"||k==="M"){ev.preventDefault();$("b-miss").click();return;}if((k==="z"||k==="Z"||k==="Backspace")&&!$("b-undo").hidden){ev.preventDefault();$("b-undo").click();return;}}if(CFG.mode==="student"&&/^[1-4]$/.test(ev.key)){var b=document.querySelector("#r-choices button[data-key=\'"+ev.key+"\']");if(b){ev.preventDefault();b.click();}}});',
       'syncBi();',
       '})();',
     ].join('\n');
@@ -782,6 +803,7 @@
       network: { mode: 'none' },
       stores: [],
       saves: { kind: 'files', formats: ['csv', 'json'] },
+      speech: { engine: 'speechSynthesis', scope: 'local-only' },
     };
     if (qrPubKey) manifestObj.qr = { keyFingerprint: qrFp, algorithm: 'X25519+HKDF-SHA256+ChaCha20-Poly1305', network: 'none' };
     var codeSlug = studentCode ? ('__' + studentCode.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')) : '';

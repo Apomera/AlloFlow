@@ -23,7 +23,7 @@ describe('Header popover semantics and dismissal', () => {
     expect(source).toContain('aria-labelledby="header-join-session-title"');
     expect(source).toContain('aria-labelledby="header-documents-dialog-title"');
     expect(source.match(/aria-modal="true"/g)?.length).toBeGreaterThanOrEqual(5);
-    expect(source.match(/min-w-6 min-h-6/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(source.match(/min-w-(?:6|11) min-h-(?:6|11)/g)?.length).toBeGreaterThanOrEqual(3);
     expect(source).not.toContain(`document.querySelector('[data-help-key="header_settings_text"]')`);
     expect(source).not.toContain(`document.querySelector('[data-help-key="header_settings_voice"]')`);
     expect(source).not.toContain(`document.querySelector('[data-help-key="header_session_join"]')`);
@@ -94,5 +94,19 @@ describe('Header popover semantics and dismissal', () => {
   it('keeps generated Header modules synchronized', () => {
     expect(readFileSync('desktop/web-app/public/view_header_module.js', 'utf8'))
       .toBe(readFileSync('view_header_module.js', 'utf8'));
+  });
+
+  it('anchors portalled and floating header dropdowns to their trigger buttons with viewport clamping', () => {
+    expect(source).toContain('const _computePopoverAnchor =');
+    expect(source).toContain('ref={_voiceTriggerRef}');
+    expect(source).toContain('ref={_textTriggerRef}');
+    expect(source).toContain('ref={_liveStatusTriggerRef}');
+    expect(source).toContain('_docsAnchorElRef');
+    expect(source).toContain('style={popoverPos.text}');
+    expect(source).toContain('style={popoverPos.voice}');
+    expect(source).toContain('style={popoverPos.docs}');
+    expect(source).toContain('style={popoverPos.join}');
+    expect(source).toContain('style={popoverPos.live}');
+    expect(source).toContain('engineMenuShift');
   });
 });

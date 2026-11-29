@@ -833,10 +833,14 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
     if (_syllableTableLoading) return;
     _syllableTableLoading = true;
     try {
-      if (typeof window.__alloEnsureLazyModule === 'function') {
-        Promise.resolve(window.__alloEnsureLazyModule('SyllableTableEn')).then(function () {
+      if (typeof window.__alloLoadPlugin === 'function') {
+        Promise.resolve().then(function () {
+          return window.__alloLoadPlugin('syllable_table_en.js');
+        }).then(function (ok) {
           _syllableTableLoading = false;
-          notifySyllablesChanged();
+          if (ok !== false && window.AlloModules && window.AlloModules.SyllableTableEn && typeof window.AlloModules.SyllableTableEn.lookup === 'function') {
+            notifySyllablesChanged();
+          }
         }, function () { _syllableTableLoading = false; });
         return;
       }

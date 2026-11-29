@@ -6185,7 +6185,7 @@ function SourceInputShellView(props) {
                         title={headerText('input.actions.dictate_hint', 'Dictate your source text with on-device Whisper and optional Gemini check')}
                         className={sourcePillClass}
                      >
-                        <span aria-hidden="true">🎙️</span>
+                        <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></svg>
                         {headerText('input.dictate_or_record', 'Dictate')}
                      </button>
                      {/* Opens only PDF Accessibility work; lesson projects open from Class & Materials. */}
@@ -6202,8 +6202,8 @@ function SourceInputShellView(props) {
                         data-source-other-ways-toggle
                         aria-expanded={otherWaysOpen} aria-controls={otherWaysId}
                         onClick={toggleOtherWays}
-                        style={{ gridColumn: '1 / -1' }}
-                        className={sourcePillClass}
+                        style={{ gridColumn: '1 / -1', justifySelf: 'start', minHeight: '36px' }}
+                        className="inline-flex items-center gap-1 rounded px-1 py-1 text-xs font-medium text-slate-600 hover:text-indigo-700 hover:underline underline-offset-2 transition-colors motion-reduce:transition-none"
                      >
                         {otherWaysOpen ? <ChevronUp size={12} aria-hidden="true" /> : <ChevronDown size={12} aria-hidden="true" />}
                         {headerText('sidebar.other_ways_to_start', 'Other ways to start')}

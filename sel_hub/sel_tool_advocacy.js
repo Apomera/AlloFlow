@@ -348,14 +348,21 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         } catch (_) {}
       }
 
-      // Layer 3: SafetyContentChecker (callable + all 6 methods)
+      // Layer 3: SafetyContentChecker (window.__alloShared + window, callable + all methods incl. checkSelfHarm)
       try {
-        var scc = typeof window !== 'undefined' ? window.SafetyContentChecker : null;
-        if (scc) {
+        var checkers = [];
+        if (typeof window !== 'undefined' && window.__alloShared && window.__alloShared.SafetyContentChecker) {
+          checkers.push(window.__alloShared.SafetyContentChecker);
+        }
+        if (typeof window !== 'undefined' && window.SafetyContentChecker && checkers.indexOf(window.SafetyContentChecker) === -1) {
+          checkers.push(window.SafetyContentChecker);
+        }
+        var methods = ['checkSelfHarm', 'check', 'checkText', 'scan', 'analyze', 'evaluate', 'assess'];
+        for (var ci = 0; ci < checkers.length; ci++) {
+          var scc = checkers[ci];
           if (typeof scc === 'function') {
             try { _advInspectCheckerResult(scc(text), state); } catch (_) {}
           }
-          var methods = ['check', 'checkText', 'scan', 'analyze', 'evaluate', 'assess'];
           for (var mi = 0; mi < methods.length; mi++) {
             if (typeof scc[methods[mi]] === 'function') {
               try { _advInspectCheckerResult(scc[methods[mi]](text), state); } catch (_) {}
@@ -11700,7 +11707,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
       var _advT = (ctx && ctx.theme) || {};
       var _advHC = !!_advT.isContrast, _advL = !_advHC && !_advT.isDark;
       var _adv_BGL = {'#1e293b':'#ffffff','#0f172a':'#f8fafc','#334155':'#e2e8f0'}, _adv_BGH = {'#1e293b':'#000000','#0f172a':'#000000','#334155':'#000000','#a5b4fc':'#000000','#15803d':'#000000','#3b82f6':'#000000','#ffffff':'#000000','#f8fafc':'#000000','#eef2ff':'#000000'};
-      var _adv_FGL = {'#94a3b8':'#475569','#64748b':'#475569','#cbd5e1':'#334155','#f1f5f9':'#0f172a','#e2e8f0':'#1e293b','#a5b4fc':'#3730a3','#86efac':'#166534','#fbbf24':'#854d0e','#fcd34d':'#78350f','#fde68a':'#92400e','#fca5a5':'#991b1b','#c7d2fe':'#312e81'}, _adv_FGH = {'#94a3b8':'#ffff00','#fff':'#ffff00','#cbd5e1':'#ffff00','#f1f5f9':'#ffff00','#e2e8f0':'#ffff00','#a5b4fc':'#ffff00','#0f172a':'#ffff00','#64748b':'#ffff00','#86efac':'#ffff00','#22c55e':'#ffff00','#0ea5e9':'#ffff00','#f59e0b':'#ffff00','#fbbf24':'#ffff00','#fcd34d':'#ffff00','#bbf7d0':'#ffff00','#fde68a':'#ffff00','#ec4899':'#ffff00','#fca5a5':'#ffff00','#6366f1':'#ffff00','#8b5cf6':'#ffff00','#a855f7':'#ffff00','#3b82f6':'#ffff00','#14b8a6':'#ffff00','#c7d2fe':'#ffff00','#475569':'#ffff00','#3730a3':'#ffff00'};
+      var _adv_FGL = {'#94a3b8':'#475569','#64748b':'#475569','#cbd5e1':'#334155','#f1f5f9':'#0f172a','#e2e8f0':'#1e293b','#a5b4fc':'#3730a3','#6366f1':'#4338ca','#f59e0b':'#b45309','#86efac':'#166534','#fbbf24':'#854d0e','#fcd34d':'#78350f','#fde68a':'#92400e','#fca5a5':'#991b1b','#c7d2fe':'#312e81'}, _adv_FGH = {'#94a3b8':'#ffff00','#fff':'#ffff00','#cbd5e1':'#ffff00','#f1f5f9':'#ffff00','#e2e8f0':'#ffff00','#a5b4fc':'#ffff00','#0f172a':'#ffff00','#64748b':'#ffff00','#86efac':'#ffff00','#22c55e':'#ffff00','#0ea5e9':'#ffff00','#f59e0b':'#ffff00','#fbbf24':'#ffff00','#fcd34d':'#ffff00','#bbf7d0':'#ffff00','#fde68a':'#ffff00','#ec4899':'#ffff00','#fca5a5':'#ffff00','#6366f1':'#ffff00','#8b5cf6':'#ffff00','#a855f7':'#ffff00','#3b82f6':'#ffff00','#14b8a6':'#ffff00','#c7d2fe':'#ffff00','#475569':'#ffff00','#3730a3':'#ffff00'};
       var _adv_BDL = {'#334155':'#e2e8f0','#1e293b':'#e5e7eb','#0f172a':'#cbd5e1'}, _adv_BDH = {'#334155':'#ffff00','#a5b4fc':'#ffff00','#1e293b':'#ffff00','#22c55e':'#ffff00','#fbbf24':'#ffff00','#ef4444':'#ffff00','#e2e8f0':'#ffff00','#0f172a':'#ffff00','#cbd5e1':'#ffff00','#c7d2fe':'#ffff00'};
       var _advBg = function(h){ return _advHC ? (_adv_BGH[h]||h) : (_advL ? (_adv_BGL[h]||h) : h); };
       // Dark-mode foreground remap. The tool shell is always dark, so these
@@ -11709,8 +11716,8 @@ var TRAUMA_INFORMED_ADVOCACY = [
       var _adv_FGD = {'#6366f1':'#818cf8'};
       var _advFg = function(h){ return _advHC ? (_adv_FGH[h]||h) : (_advL ? (_adv_FGL[h]||h) : (_adv_FGD[h]||h)); };
       var _advBd = function(h){ return _advHC ? (_adv_BDH[h]||h) : (_advL ? (_adv_BDL[h]||h) : h); };
-      // white text needs a 700-weight fill (1.4.3)
-      var _advSolid = function(c){ return _advHC ? c : ({'#0ea5e9':'#0369a1','#38bdf8':'#0369a1','#0284c7':'#0369a1','#f59e0b':'#b45309','#fbbf24':'#b45309','#d97706':'#b45309','#22c55e':'#15803d','#16a34a':'#15803d','#4ade80':'#15803d','#10b981':'#047857','#059669':'#047857','#ef4444':'#b91c1c','#f87171':'#b91c1c','#dc2626':'#b91c1c','#fb7185':'#be123c','#3b82f6':'#1d4ed8','#60a5fa':'#1d4ed8','#6366f1':'#4338ca','#818cf8':'#4338ca','#a855f7':'#7e22ce','#a78bfa':'#6d28d9','#8b5cf6':'#6d28d9','#ec4899':'#be185d','#f472b6':'#be185d','#14b8a6':'#0f766e','#0d9488':'#0f766e','#06b6d4':'#0e7490','#0891b2':'#0e7490','#f97316':'#c2410c'}[String(c).toLowerCase()] || c); };
+      // white text needs a 700-weight fill (1.4.3); in High Contrast, yellow text needs black fill
+      var _advSolid = function(c){ return _advHC ? '#000000' : ({'#0ea5e9':'#0369a1','#38bdf8':'#0369a1','#0284c7':'#0369a1','#f59e0b':'#b45309','#fbbf24':'#b45309','#d97706':'#b45309','#22c55e':'#15803d','#16a34a':'#15803d','#4ade80':'#15803d','#10b981':'#047857','#059669':'#047857','#ef4444':'#b91c1c','#f87171':'#b91c1c','#dc2626':'#b91c1c','#fb7185':'#be123c','#3b82f6':'#1d4ed8','#60a5fa':'#1d4ed8','#6366f1':'#4338ca','#818cf8':'#4338ca','#a855f7':'#7e22ce','#a78bfa':'#6d28d9','#8b5cf6':'#6d28d9','#ec4899':'#be185d','#f472b6':'#be185d','#14b8a6':'#0f766e','#0d9488':'#0f766e','#06b6d4':'#0e7490','#0891b2':'#0e7490','#f97316':'#c2410c'}[String(c).toLowerCase()] || c); };
       var React = ctx.React;
       var h = React.createElement;
       var _advIcons = (ctx && ctx.icons) || {};

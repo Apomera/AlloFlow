@@ -15,11 +15,12 @@ describe('source buttons share one style', () => {
   const start = source.indexOf('const sourcePillClass');
   const region = source.slice(source.indexOf('id="tour-upload-source"'), source.indexOf('{changeOpen && <button type="button" data-source-change-cancel'));
 
-  // 2026-11-23 (M4): seven pills: Upload, Find online, the "Other ways to start" toggle, and behind it
-  // Write with AI, Reading catalog, Dictate and Open PDF project (Dictate joined after 11-09).
-  it('defines one pill class and uses it for Upload, Find online, Other ways to start, Write with AI, Reading catalog, Dictate and Open PDF project', () => {
+  // 2026-11-29: six primary source pills share one style (Upload, Find online,
+  // Write with AI, Reading catalog, Dictate and Open PDF project); the secondary
+  // "Other ways to start" disclosure uses a discreet text-link style below them.
+  it('defines one pill class and uses it for Upload, Find online, Write with AI, Reading catalog, Dictate and Open PDF project', () => {
     expect(start).toBeGreaterThan(0);
-    expect((region.match(/sourcePillClass/g) || []).length).toBe(7);
+    expect((region.match(/sourcePillClass/g) || []).length).toBe(6);
     expect(region).toContain('data-source-other-ways-toggle');
     for (const old of ['bg-amber-50', 'bg-violet-50', 'bg-indigo-50 text-indigo-600']) expect(region, old).not.toContain(old);
   });

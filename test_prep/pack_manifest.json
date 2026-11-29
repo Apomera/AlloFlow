@@ -2256,6 +2256,70 @@
       "nativeQaUrl": "./test_prep/psat_nmsqt_foundation_pilot_qa.json",
       "learningLibrarySha256": "a34d9ce6b9668f5153c5b46466a96d0e1c95639f067bc1609b5b7165aceaa574",
       "nativeQaSha256": "88509e2196fc02e8fdd9b29911277e0678c7d768e5b716d9a478ac6c7d56089a"
+    },
+    {
+      "id": "mcat-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "MCAT Independent Foundation Pilot",
+      "shortTitle": "MCAT",
+      "description": "",
+      "disclaimer": "Unofficial independent MCAT foundation practice pack created natively for pre-medical educational preparation. MCAT is a registered trademark of the Association of American Medical Colleges (AAMC), which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://students-residents.aamc.org/prepare-mcat-exam/whats-mcat-exam",
+      "itemCount": 240,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/mcat_foundation_pilot.json",
+      "sha256": "2a3795d1cfb14a2f350f7169cc4a554fc65092bddc410013745ce5ae2731015e",
+      "learningLibraryUrl": "./test_prep/mcat_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/mcat_foundation_pilot_qa.json",
+      "learningLibrarySha256": "65b045aee0827d97ba41ad01b8c8dee291aa2033e1ca49fdecb5b95254422f2d",
+      "nativeQaSha256": "4f884b705f9bbf56a2b7b7d0bde8e4f0ee06c8d5c2ef61bd8be7005f9eb9dba3"
+    },
+    {
+      "id": "lsat-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "internal",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "LSAT (Post-August 2024) Independent Foundation Pilot",
+      "shortTitle": "LSAT (Post-Aug 2024)",
+      "description": "",
+      "disclaimer": "Unofficial independent LSAT (Post-August 2024 format: Logical Reasoning + Reading Comprehension, zero deprecated Logic Games) foundation practice pack created natively for legal-admissions preparation. LSAT is a registered trademark of the Law School Admission Council (LSAC), which is not affiliated with, sponsoring, or endorsing this resource; scores are not official or predictive.",
+      "credentialOwner": "",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "",
+      "blueprintEffective": "",
+      "officialBlueprintUrl": "https://www.lsac.org/lsat/about",
+      "itemCount": 200,
+      "domainCount": 4,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [],
+      "packUrl": "./test_prep/lsat_foundation_pilot.json",
+      "sha256": "f7d8edbcc28a29d76effba286e578d0d39636be8cf44b3e2dc0cbff13cf3f00d",
+      "learningLibraryUrl": "./test_prep/lsat_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/lsat_foundation_pilot_qa.json",
+      "learningLibrarySha256": "7cdd6d68c291e66d6d52de1c44ba61ecea80879a9b20623d50f75a774fbced42",
+      "nativeQaSha256": "a2aaa3c75527b407c5a48479e0c4460b6dfebfe97eff48a3707b9f7df0b9269d"
     }
   ]
 }

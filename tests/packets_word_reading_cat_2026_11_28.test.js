@@ -272,4 +272,23 @@ describe('Adaptive Word Reading Check (CAT) — Pre-Loaded Mixed-Tier Pools + Of
     expect(html).toContain('id="cat-batch-zip"');
     expect(siteBuild.plan().files.has('packets_zip.js')).toBe(true);
   });
+
+  it('supports Adult-led keyboard shortcuts, Undo in live/offline CAT, and small-group skill cards in packets-results.js', () => {
+    const p1 = JSON.parse(read('packets_cat_pools/pool-01.json'));
+    const eng = cat.createCatEngine({ pool: p1, startTier: 3, mode: 'adult' });
+    const first = eng.currentItem();
+    eng.record({ correct: false, ms: 1800 });
+    expect(eng.summary().itemsGiven).toBe(1);
+    eng.undo();
+    expect(eng.summary().itemsGiven).toBe(0);
+    expect(eng.currentItem().item.id).toBe(first.item.id);
+
+    const off = cat.buildOfflineHtml({ pool: p1, startTier: 3, mode: 'adult' });
+    expect(off.html).toContain('id:"b-undo"');
+    expect(off.html).toContain('Quick (< 2.5 s) [1]');
+    expect(V.verifyPacket(off.html).result).toBe('closed');
+    expect(read('packets-cat.html')).toContain('id="cat-undo"');
+    expect(read('packets-results.js')).toContain('drawGroupAdaptiveSkillGroups');
+    expect(read('packets-results.js')).toContain('data-group-cat-skills');
+  });
 });

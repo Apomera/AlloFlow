@@ -120,13 +120,21 @@
 
   function speakPrompt(text) {
     try {
-      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') return;
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') {
+        if ($('sc-run-note')) {
+          $('sc-run-note').hidden = false;
+          $('sc-run-note').textContent = 'Device voice is not available in this browser — read the prompt aloud.';
+        }
+        return;
+      }
       var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      var local = voices.filter(function (v) { return v && v.localService; });
-      if (!local.length) return;
+      var enVoices = voices.filter(function (v) { return v && /^en/i.test(v.lang || ''); });
+      var localEn = enVoices.filter(function (v) { return v.localService; });
+      var picked = localEn[0] || enVoices[0] || voices[0] || null;
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(String(text || ''));
-      u.voice = local[0];
+      if (picked) u.voice = picked;
+      u.lang = 'en-US';
       u.rate = 0.9;
       window.speechSynthesis.speak(u);
     } catch (_) {}
@@ -141,8 +149,10 @@
 
   function renderItem() {
     if (!engine) return;
+    if ($('sc-run-note')) { $('sc-run-note').hidden = true; $('sc-run-note').textContent = ''; }
     var cur = engine.currentItem();
     if (!cur) { renderSummary(); return; }
+    if ($('sc-undo')) $('sc-undo').hidden = !(currentMode === 'adult' && cur.itemNumber > 1);
     $('sc-run-level').textContent = 'Level ' + cur.level + ' — ' + cur.levelInfo.name;
     $('sc-run-meta').textContent = 'Item ' + (cur.indexInLevel + 1) + ' of ' + cur.ofInLevel + ' at this level · Question ' + cur.itemNumber + ' overall';
     $('sc-prompt-text').textContent = cur.item.prompt;
@@ -233,8 +243,13 @@
     focusNoScroll($('sc-done-title'));
   }
 
-  function downloadFile(name, text, type) {
-    var blob = new Blob([text], { type: type });
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function downloadBlob(name, blob) {
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -243,6 +258,94 @@
     a.click();
     a.remove();
     window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+  }
+
+  function downloadFile(name, text, type) {
+    downloadBlob(name, new Blob([text], { type: type }));
+  }
+
+  function runBatchZip() {
+    var btn = $('sc-batch-zip');
+    var status = $('sc-batch-status');
+    var area = $('sc-batch-names');
+    if (!area) return;
+    var zipMod = window.AlloPacketZip;
+    if (!zipMod || typeof zipMod.create !== 'function') {
+      if (status) status.textContent = 'ZIP export is unavailable in this browser.';
+      return;
+    }
+    var handoff = window.AlloPacketHandoff;
+    var parsed = handoff && typeof handoff.parseBatchListText === 'function'
+      ? handoff.parseBatchListText(area.value, 40)
+      : { names: String(area.value || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 40) };
+    var names = parsed.names || [];
+    if (!names.length) {
+      if (status) status.textContent = 'Add at least one student code name first (or press Make random code names).';
+      return;
+    }
+    var baseForm = ($('sc-form') && $('sc-form').value) || 'A';
+    var startLevel = Number(($('sc-start') && $('sc-start').value) || 3);
+    var modeEl = document.querySelector('input[name="sc-mode"]:checked');
+    var mode = modeEl ? modeEl.value : 'adult';
+    var homeLang = selectedHomeLang();
+    var qrPub = autoQr && autoQr.isOn() ? autoQr.getPublicKey() : '';
+    var qrFp = autoQr && autoQr.isOn() ? autoQr.getFingerprint() : '';
+    var rotate = !!($('sc-batch-rotate') && $('sc-batch-rotate').checked);
+    var forms = ['A', 'B', 'C'];
+    var startIdx = Math.max(0, forms.indexOf(baseForm));
+
+    if (btn) btn.disabled = true;
+    try {
+      var zip = zipMod.create();
+      var usedFiles = Object.create(null);
+      var usedForms = Object.create(null);
+      var csvRows = [
+        ['student_code', 'form', 'start_level', 'mode', 'home_language', 'sealed_qr_key', 'file_name'].map(csvCell).join(','),
+      ];
+      names.forEach(function (studentCode, i) {
+        var assignedForm = rotate ? forms[(startIdx + i) % forms.length] : baseForm;
+        var built = api.buildOfflineHtml({
+          form: assignedForm,
+          startLevel: startLevel,
+          mode: mode,
+          homeLang: homeLang,
+          studentCode: studentCode,
+          qrPublicKey: qrPub,
+          qrCrypto: window.AlloPacketQrCrypto,
+        });
+        var fname = built.filename;
+        if (usedFiles[fname]) {
+          var k = 2;
+          var base = fname.replace(/\.html$/i, '');
+          while (usedFiles[base + '-' + k + '.html']) k++;
+          fname = base + '-' + k + '.html';
+        }
+        usedFiles[fname] = true;
+        usedForms[assignedForm] = true;
+        zip.add(fname, built.html);
+        csvRows.push([
+          studentCode,
+          assignedForm,
+          String(startLevel),
+          mode,
+          homeLang || 'en',
+          qrFp || '',
+          fname,
+        ].map(csvCell).join(','));
+      });
+      zip.add('Teacher-Form-Key.csv', '\uFEFF' + csvRows.join('\r\n') + '\r\n');
+      var zipBlob = new Blob(zip.finish(), { type: 'application/zip' });
+      var zipName = 'Sound-Skills-Check-Class-Batch.zip';
+      downloadBlob(zipName, zipBlob);
+      var formCount = Object.keys(usedForms).length;
+      if (status) {
+        status.textContent = 'Saved ' + zipName + ' (' + names.length + ' student ' + (names.length === 1 ? 'file' : 'files') + ' across ' + formCount + ' ' + (formCount === 1 ? 'form' : 'forms') + ' + Teacher-Form-Key.csv' + (qrFp ? ', sealed QR key ' + qrFp : '') + ').';
+      }
+    } catch (_) {
+      if (status) status.textContent = 'Could not build the class batch ZIP on this browser.';
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   function applySetup(cfg, note) {
@@ -302,6 +405,12 @@
     var handoff = window.AlloPacketHandoff;
     if (handoff && typeof handoff.mountStep3AutoQrToggle === 'function' && $('sc-qr-anchor')) {
       autoQr = handoff.mountStep3AutoQrToggle($('sc-qr-anchor'));
+    }
+    if (handoff && typeof handoff.mountBatchListHelper === 'function' && $('sc-batch-names')) {
+      handoff.mountBatchListHelper($('sc-batch-names'), { maxNames: 40 });
+    }
+    if ($('sc-batch-zip')) {
+      $('sc-batch-zip').addEventListener('click', runBatchZip);
     }
     if ($('sc-lang')) {
       $('sc-lang').addEventListener('change', function () {
@@ -379,6 +488,17 @@
       engine.record({ correct: false, automatic: false, ms: Date.now() - itemStartedAt });
       renderItem();
     });
+    if ($('sc-undo')) {
+      $('sc-undo').addEventListener('click', function () {
+        if (!engine || currentMode !== 'adult' || typeof engine.undo !== 'function') return;
+        engine.undo();
+        renderItem();
+        if ($('sc-run-note')) {
+          $('sc-run-note').hidden = false;
+          $('sc-run-note').textContent = 'Undid last item — re-score this prompt.';
+        }
+      });
+    }
     $('sc-stop').addEventListener('click', function () {
       if (!engine) return;
       engine.finishEarly();
@@ -410,10 +530,22 @@
     document.addEventListener('keydown', function (ev) {
       if (!engine || ($('sc-run') && $('sc-run').hidden)) return;
       if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      var tg = ev.target && ev.target.tagName;
+      if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
       if (ev.key === 'r' || ev.key === 'R') {
         ev.preventDefault();
         $('sc-speak').click();
         return;
+      }
+      if (currentMode === 'adult') {
+        if (ev.key === '1' || ev.key === 'q' || ev.key === 'Q') { ev.preventDefault(); $('sc-btn-quick').click(); return; }
+        if (ev.key === '2' || ev.key === 's' || ev.key === 'S') { ev.preventDefault(); $('sc-btn-slow').click(); return; }
+        if (ev.key === '3' || ev.key === 'm' || ev.key === 'M') { ev.preventDefault(); $('sc-btn-missed').click(); return; }
+        if ((ev.key === 'z' || ev.key === 'Z' || ev.key === 'Backspace') && $('sc-undo') && !$('sc-undo').hidden) {
+          ev.preventDefault();
+          $('sc-undo').click();
+          return;
+        }
       }
       if (currentMode === 'student' && /^[1-4]$/.test(ev.key)) {
         var btn = document.querySelector('#sc-student-choices button[data-sc-choice="' + ev.key + '"]');
