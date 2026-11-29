@@ -9,6 +9,19 @@
  */
 (function() {
     'use strict';
+var _alloS2PropT = null;
+function _alloS2T(key, fallback, params) {
+  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+  var val = null;
+  if (fn) {
+    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
+  }
+  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
+  if (params && typeof params === 'object' && typeof out === 'string') {
+    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+  }
+  return out;
+}
     const window = (typeof globalThis !== 'undefined' && globalThis.window)
         ? globalThis.window
         : (typeof globalThis !== 'undefined' ? globalThis : {});
@@ -1233,8 +1246,8 @@ const WebSearchProvider = {
                 ok: false,
                 reason: 'no-transport',
                 message: transports.isCanvas
-                    ? 'No web-search transport is configured for Canvas. Add your own Serper.dev API key in Settings, or point ALLOFLOW_CANVAS_SEARCH_PROXY at a search proxy you control.'
-                    : 'No web-search transport is configured.',
+                    ? _alloS2T("ai_backend.ui.no_web_search_transport_is_configured", "No web-search transport is configured for Canvas. Add your own Serper.dev API key in Settings, or point ALLOFLOW_CANVAS_SEARCH_PROXY at a search proxy you control.")
+                    : _alloS2T("ai_backend.ui.no_web_search_transport_is_configured_2", "No web-search transport is configured."),
                 transports,
                 elapsedMs: Date.now() - started,
             };
@@ -1248,7 +1261,7 @@ const WebSearchProvider = {
                 reason: out?.privacyBlocked ? 'privacy-blocked' : count > 0 ? 'ok' : 'no-results',
                 message: count > 0
                     ? `${count} result(s) via ${out.source}.`
-                    : out?.privacyBlocked ? (out.message || 'Search was not sent: the query looked like it contained a personal identifier.') : 'The search ran but returned no results.',
+                    : out?.privacyBlocked ? (out.message || _alloS2T("ai_backend.ui.search_was_not_sent_the_query", "Search was not sent: the query looked like it contained a personal identifier.")) : _alloS2T("ai_backend.ui.the_search_ran_but_returned_no", "The search ran but returned no results."),
                 source: out && out.source || null,
                 sample: count > 0 ? out.results.slice(0, 3).map(r => ({ title: r.title, url: r.url })) : [],
                 transports,
@@ -4397,7 +4410,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
         if (!isLocalTextBackend(this.backend)) {
             return {
                 status: 'unsupported',
-                summary: 'Local capability check only runs on local backends.',
+                get summary() { return _alloS2T("ai_backend.ui.local_capability_check_only_runs_on", "Local capability check only runs on local backends."); },
                 model: this.models.default,
                 tests: [],
                 taskSupport: null,
@@ -4418,36 +4431,36 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
         const cases = [
             {
                 id: 'plain-text',
-                label: 'Simple text reply',
+                get label() { return _alloS2T("ai_backend.ui.simple_text_reply", "Simple text reply"); },
                 prompt: 'Reply with the single word OK.',
                 opts: { json: false, search: false, temperature: 0, maxTokens: 24, signal },
                 verify: (raw) => {
                     const trimmed = String(raw || '').trim();
                     const ok = /\bok\b/i.test(trimmed) || (trimmed.length > 0 && trimmed.length <= 24);
-                    return { ok, detail: ok ? 'Returned concise text reply.' : 'Did not return a concise OK reply.' };
+                    return { ok, detail: ok ? _alloS2T("ai_backend.ui.returned_concise_text_reply", "Returned concise text reply.") : _alloS2T("ai_backend.ui.did_not_return_a_concise_ok", "Did not return a concise OK reply.") };
                 },
             },
             {
                 id: 'strict-json',
-                label: 'Strict JSON shape',
+                get label() { return _alloS2T("ai_backend.ui.strict_json_shape", "Strict JSON shape"); },
                 prompt: 'Return ONLY valid JSON with no extra text: {"ok":true,"items":["a","b"]}',
                 opts: { json: true, search: false, temperature: 0, maxTokens: 96, signal },
                 verify: (raw) => {
                     const parsed = extractJson(raw);
                     const ok = Boolean(parsed && parsed.ok === true && Array.isArray(parsed.items) && parsed.items.length >= 2);
-                    return { ok, detail: ok ? 'Returned valid structured JSON.' : 'Response was not valid expected JSON.' };
+                    return { ok, detail: ok ? _alloS2T("ai_backend.ui.returned_valid_structured_json", "Returned valid structured JSON.") : _alloS2T("ai_backend.ui.response_was_not_valid_expected_json", "Response was not valid expected JSON.") };
                 },
             },
             {
                 id: 'remediation-shape',
-                label: 'Nested section JSON',
+                get label() { return _alloS2T("ai_backend.ui.nested_section_json", "Nested section JSON"); },
                 prompt: 'Return ONLY valid JSON matching {"sections":[{"heading":"Summary","body":"Short sentence."}]}',
                 opts: { json: true, search: false, temperature: 0, maxTokens: 160, signal },
                 verify: (raw) => {
                     const parsed = extractJson(raw);
                     const first = parsed && Array.isArray(parsed.sections) ? parsed.sections[0] : null;
                     const ok = Boolean(first && typeof first.heading === 'string' && first.heading.trim() && typeof first.body === 'string' && first.body.trim());
-                    return { ok, detail: ok ? 'Returned nested sections JSON.' : 'Nested JSON shape did not match.' };
+                    return { ok, detail: ok ? _alloS2T("ai_backend.ui.returned_nested_sections_json", "Returned nested sections JSON.") : _alloS2T("ai_backend.ui.nested_json_shape_did_not_match", "Nested JSON shape did not match.") };
                 },
             },
         ];
@@ -4603,8 +4616,8 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
                 return {
                     success: false,
                     error: isLocal
-                        ? 'Connection test timed out after 45 seconds (local models can take a moment to load on first use — try again once loaded).'
-                        : 'Connection test timed out after 15 seconds.',
+                        ? _alloS2T("ai_backend.ui.connection_test_timed_out_after_45", "Connection test timed out after 45 seconds (local models can take a moment to load on first use — try again once loaded).")
+                        : _alloS2T("ai_backend.ui.connection_test_timed_out_after_15", "Connection test timed out after 15 seconds."),
                 };
             }
             let message = _redactAiSecrets(e && e.message ? e.message : String(e));
