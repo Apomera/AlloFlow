@@ -187,6 +187,7 @@
     itemShownAt = itemStartedAt;
     firstEndAt = 0;
     itemReplays = 0;
+    itemChoiceListens = 0;
     speechPlaying = false;
     var out = $('sc-timer');
     if (currentMode === 'student') {
@@ -237,6 +238,57 @@
   function quiet() {
     spk++;
     if (heardTimer) { window.clearTimeout(heardTimer); heardTimer = null; }
+    if (player) player.stop();
+  }
+
+  // 2026-11-30: the prompt is played from recordings made ahead of time (packets_sound_check_audio.js): its words in a
+  // machine voice and its speech sounds as recorded sound clips, one after another (api.resolvePrompt,
+  // api.createClipPlayer). The device voice (speakPrompt) says it only when a recording is missing or cannot play
+  // (voiceFallbacks). The item's clock starts again when the last clip has ended. The downloaded file does the same.
+  var bank = window.AlloSoundCheckAudio && window.AlloSoundCheckAudio.clips ? window.AlloSoundCheckAudio : null;
+  var player = typeof api.createClipPlayer === 'function' ? api.createClipPlayer(window) : null;
+  var voiceFallbacks = 0;
+  var choiceListens = 0;
+  var itemChoiceListens = 0;
+
+  function sayPrompt(text) {
+    var steps = bank && player && typeof api.resolvePrompt === 'function' ? api.resolvePrompt(text, bank) : null;
+    if (!steps) { speakPrompt(text); return; }
+    quiet();
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+    var my = spk;
+    var student = currentMode === 'student';
+    speechPlaying = true;
+    player.play(steps, {
+      end: function () {
+        if (my !== spk) return;
+        speechPlaying = false;
+        if (student && !firstEndAt) { firstEndAt = Date.now(); itemStartedAt = firstEndAt; }
+      },
+      fail: function () {
+        if (my !== spk) return;
+        speechPlaying = false;
+        voiceFallbacks++;
+        speakPrompt(text);
+      },
+    });
+  }
+
+  // A choice's Hear button: plays that choice (a sound clip, or the word). It is not an answer (choiceListens).
+  // Pressed while the prompt is still playing, it stops the prompt, and the clock starts from then.
+  function choiceClip(choice) {
+    return bank && typeof api.resolveChoice === 'function' ? api.resolveChoice(choice, bank) : null;
+  }
+  function hearChoice(choice) {
+    var clip = choiceClip(choice);
+    if (!clip || !player) return;
+    if (speechPlaying && !firstEndAt && currentMode === 'student') { firstEndAt = Date.now(); itemStartedAt = firstEndAt; }
+    quiet();
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+    speechPlaying = false;
+    choiceListens++;
+    itemChoiceListens++;
+    player.play([{ uri: clip.uri, gap: 0, ms: clip.ms }], {});
   }
 
   function speakPrompt(text) {
@@ -295,6 +347,7 @@
 
   function withItemLog(entry) {
     entry.replays = itemReplays;
+    entry.choiceListens = itemChoiceListens;
     entry.msAfterAudio = msAfterAudio();
     entry.shownAt = itemShownAt;
     return entry;
@@ -310,6 +363,7 @@
   function renderItem() {
     if (!engine) return;
     disarmStop();
+    if (player) player.stop();
     if ($('sc-run-note')) { $('sc-run-note').hidden = true; $('sc-run-note').textContent = ''; }
     var cur = engine.currentItem();
     if (!cur) { renderSummary(); return; }
@@ -354,11 +408,21 @@
           var head = $('sc-run-level');
           if (head && $('sc-run') && !$('sc-run').hidden) { try { head.focus({ preventScroll: true }); } catch (_) { try { head.focus(); } catch (_2) {} } }
         });
-        studentBox.appendChild(btn);
+        // 2026-11-30: a Hear button before each choice that has a recording (it comes first in the keyboard order).
+        if (!choiceClip(choice)) { studentBox.appendChild(btn); return; }
+        var hear = el('button', 'btn sc-hear-btn', api.SPEAKER_GLYPH || 'Hear');
+        hear.type = 'button';
+        hear.setAttribute('aria-label', 'Hear choice: ' + label);
+        hear.title = 'Hear this choice';
+        hear.addEventListener('click', function () { hearChoice(choice); });
+        var pair = el('div', 'sc-choice-pair');
+        pair.appendChild(hear);
+        pair.appendChild(btn);
+        studentBox.appendChild(pair);
       });
     }
     startTimer();
-    if (currentMode === 'student') speakPrompt(cur.item.prompt);
+    if (currentMode === 'student') sayPrompt(cur.item.prompt);
   }
 
   function statusLabel(st) {
@@ -381,6 +445,8 @@
       startedAtMs: startedAt,
       replays: replays,
       audioFailures: audioFailures,
+      voiceFallbacks: voiceFallbacks,
+      choiceListens: choiceListens,
       homeLanguageOn: !!(currentBiPack() && biOn),
     });
 
@@ -625,6 +691,9 @@
       currentMode = modeEl ? modeEl.value : 'adult';
       replays = 0;
       audioFailures = 0;
+      voiceFallbacks = 0;
+      choiceListens = 0;
+      if ($('sc-speak')) $('sc-speak').textContent = currentMode === 'student' ? 'Hear it again (R)' : 'Read prompt aloud (R)';
       engine = api.createAdaptiveEngine({ form: form, startLevel: start, mode: currentMode });
       startedAt = Date.now();
       showScreen('sc-run');
@@ -668,7 +737,7 @@
     }
     $('sc-speak').addEventListener('click', function () {
       var cur = engine && engine.currentItem();
-      if (cur) { replays++; itemReplays++; speakPrompt(cur.item.prompt); }
+      if (cur) { replays++; itemReplays++; sayPrompt(cur.item.prompt); }
     });
     $('sc-btn-quick').addEventListener('click', function () {
       if (!engine) return;

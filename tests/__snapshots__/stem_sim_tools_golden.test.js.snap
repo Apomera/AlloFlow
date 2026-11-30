@@ -112,7 +112,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for chemB
   "lengthBucket": 118,
   "paths": 5,
   "selects": 0,
-  "sha": "6c7cd878d61093ba",
+  "sha": "df7ebdaf74f114bb",
   "svgs": 2,
 }
 `;
@@ -252,10 +252,10 @@ exports[`science-sim + studio render goldens > renders + pins a digest for molec
   "buttons": 54,
   "canvases": 0,
   "inputs": 0,
-  "lengthBucket": 159,
+  "lengthBucket": 161,
   "paths": 0,
   "selects": 0,
-  "sha": "a48c43fdc2c2f794",
+  "sha": "3c0e7fa1f5e680d5",
   "svgs": 3,
 }
 `;
@@ -278,10 +278,10 @@ exports[`science-sim + studio render goldens > renders + pins a digest for physi
   "buttons": 57,
   "canvases": 1,
   "inputs": 6,
-  "lengthBucket": 573,
+  "lengthBucket": 579,
   "paths": 10,
   "selects": 1,
-  "sha": "0f181aa7845ee60d",
+  "sha": "a2ba123af5ff987d",
   "svgs": 10,
 }
 `;
@@ -330,11 +330,11 @@ exports[`science-sim + studio render goldens > renders + pins a digest for semic
   "buttons": 31,
   "canvases": 1,
   "inputs": 4,
-  "lengthBucket": 163,
+  "lengthBucket": 185,
   "paths": 0,
   "selects": 4,
-  "sha": "f5c85c42c43e5677",
-  "svgs": 2,
+  "sha": "25be81a49f8c2464",
+  "svgs": 3,
 }
 `;
 
@@ -405,14 +405,14 @@ exports[`science-sim + studio render goldens > renders + pins a digest for water
 
 exports[`science-sim + studio render goldens > renders + pins a digest for wave [mount] 1`] = `
 {
-  "buttons": 57,
+  "buttons": 62,
   "canvases": 1,
   "inputs": 8,
-  "lengthBucket": 196,
-  "paths": 0,
+  "lengthBucket": 215,
+  "paths": 3,
   "selects": 0,
-  "sha": "f0efa51ebcd36b3a",
-  "svgs": 0,
+  "sha": "14e5bf278b77af27",
+  "svgs": 2,
 }
 `;
 

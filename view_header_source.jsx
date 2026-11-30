@@ -1447,7 +1447,8 @@ function HeaderBar(props) {
   // One engine control for BOTH header layouts (only one renders at a time, so the
   // ref and popover state are shared). Face: overall cloud/device marker, AI, voice,
   // and a mic marker only while the mic is open. Popover: all four engines.
-  const renderEngineStatus = () => {
+  const renderEngineStatus = (opts) => {
+    const inToolbar = !!(opts && opts.inToolbar); // expanded header: sits in the toolbar beside Student view, labels from xl up
     const s = engineSummary;
     const contrast = theme === 'contrast';
     const overallLabel = s.anyCloud ? (t('header.engine_overall_cloud') || 'Uses cloud') : (t('header.engine_overall_local') || 'All on device');
@@ -1485,20 +1486,20 @@ function HeaderBar(props) {
           aria-label={ariaLabel}
           onClick={() => setShowEngineStatus(open => !open)}
           title={summary}
-          className={`inline-flex min-h-6 items-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-semibold leading-none tracking-normal normal-case transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${contrast ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300' : 'border-white/25 bg-white/10 text-white hover:bg-white/20 focus-visible:ring-white/80'}`}
+          className={`inline-flex ${inToolbar ? 'rounded-xl px-2.5 py-2' : 'min-h-6 rounded-lg px-2 py-0.5'} items-center gap-1.5 border text-xs font-semibold leading-none tracking-normal normal-case transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${contrast ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300' : 'border-white/25 bg-white/10 text-white hover:bg-white/20 focus-visible:ring-white/80'}`}
         >
           <span data-engine-overall-marker className="inline-flex items-center gap-1">
             <OverallIcon size={13} aria-hidden="true" />
-            <span>{overallLabel}</span>
+            <span className={inToolbar ? 'hidden xl:inline' : undefined}>{overallLabel}</span>
           </span>
           <span aria-hidden="true" className="h-3 w-px bg-current opacity-40"></span>
           <span className="inline-flex items-center gap-1">
             <Sparkles size={13} aria-hidden="true" />
-            <span>{s.ai.name}</span>
+            <span className={inToolbar ? 'hidden xl:inline' : undefined}>{s.ai.name}</span>
           </span>
           <span className="inline-flex items-center gap-1">
             <Volume2 size={13} aria-hidden="true" />
-            <span>{s.tts.name}</span>
+            <span className={inToolbar ? 'hidden xl:inline' : undefined}>{s.tts.name}</span>
           </span>
           {micListening && (
             <span data-engine-mic-live className={`inline-flex items-center gap-1 rounded-md px-1 py-0.5 ${contrast ? 'bg-yellow-300 text-black' : 'bg-rose-600 text-white'}`}>
@@ -1803,7 +1804,6 @@ function HeaderBar(props) {
                   </span>
                 </div>
               ) : <div className="flex flex-wrap items-center gap-2 mt-2">
-                {renderEngineStatus()}
                 <span className="allo-expanded-pii-chip">
                   <AlertCircle size={11} aria-hidden="true" /> {piiWarningText}
                 </span>
@@ -2304,6 +2304,7 @@ function HeaderBar(props) {
                         <span id="header-motion-scope" className="sr-only">{t('header.motion_scope') || 'Your device’s reduced-motion preference also applies.'}</span>
                     </div>
                     <div className="allo-expanded-utility-right">
+                    {renderEngineStatus({ inToolbar: true })}
                     <div id="tour-header-tools" className={`relative z-40 flex items-center gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`}>
                         {viewModeAvailable && (
                             <button type="button"

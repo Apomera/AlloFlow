@@ -67,6 +67,25 @@ describe('Fill the Gap sentence matching', () => {
     expect(items[0].forms).toEqual(['erosion']);
     expect(fillGap().minimum).toBe(3);
   });
+
+  it('never makes a gap in a title, heading or label: a sentence must end like one and not shout the word', () => {
+    // 2026-11-30: a source fetched from a dictionary page gave "SCRIVENER Definition & Meaning" as the gap sentence.
+    const passage = [
+      'SCRIVENER Definition & Meaning',
+      'Scrivener: a professional copyist',
+      'SCRIVENER WORK WAS SLOW AND CAREFUL.',
+      'Before printing, a scrivener copied deeds and letters by hand for people who could not write.',
+    ].join('\n');
+    expect(fillGap().sentences(passage)).not.toContain('SCRIVENER Definition & Meaning');
+    expect(fillGap().sentences(passage)).not.toContain('Scrivener: a professional copyist');
+    const [item] = fillGap().buildItems([{ term: 'scrivener' }], passage);
+    expect(item.sentence).toBe('Before printing, a scrivener copied deeds and letters by hand for people who could not write.');
+    // Only titles in the passage: no item, rather than a gap in a heading.
+    expect(fillGap().buildItems([{ term: 'scrivener' }], 'SCRIVENER Definition & Meaning\nScrivener Synonyms')).toEqual([]);
+    // An all-caps term (an acronym) may still appear in capitals.
+    const [nasa] = fillGap().buildItems([{ term: 'NASA' }], 'NASA sent the rover to Mars in 2020.');
+    expect(nasa.forms).toEqual(['NASA']);
+  });
 });
 
 const ITEMS = [

@@ -14,13 +14,13 @@ exports[`math/logic graph cluster render goldens (default state) > renders + pin
 
 exports[`math/logic graph cluster render goldens (default state) > renders + pins a digest for calculus 1`] = `
 {
-  "buttons": 53,
-  "circles": 0,
+  "buttons": 55,
+  "circles": 1,
   "inputs": 12,
-  "lengthBucket": 201,
-  "paths": 0,
-  "sha": "3653465c31f6492b",
-  "svgs": 2,
+  "lengthBucket": 312,
+  "paths": 1,
+  "sha": "4bbae8486ae1fb9e",
+  "svgs": 7,
 }
 `;
 

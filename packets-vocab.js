@@ -2016,6 +2016,8 @@
     var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
     var packetOpts = { lesson: lesson, loader: activeLoader, rows: rows, bank: bankState === 'ready' ? bank : null, teacherCode: state.mode === 'check' ? codeNow() : '', learner: learner || '', voices: state.voices, diagrams: !!state.diagrams, repeatMissed: state.mode !== 'check' && !!state.repeatMissed };
     if (state.mode === 'check') packetOpts.allowReadAloudInCheck = !!state.allowReadAloudInCheck;
+    // 2026-11-30: a check gets "Hear the directions" when packets_check_directions.js holds its Get ready lines.
+    if (state.mode === 'check' && window.AlloPacketCheckDirections) packetOpts.directions = window.AlloPacketCheckDirections;
     if (state.stationMode) packetOpts.stationMode = true;
     var homeLangs = cleanHomeLanguages(state.homeLanguages);
     if (homeLangs.length) packetOpts.homeLanguages = homeLangs;

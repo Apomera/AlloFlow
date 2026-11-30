@@ -1355,6 +1355,10 @@ window.StemLab = window.StemLab || {
       solved.isShort&&h('p',{className:'circuit-warning',role:'status'},'A branch has very low resistance. The ideal source predicts extreme current; real batteries have current limits. Add a load in that branch.'),
       solved.ledOvercurrent&&h('p',{className:'circuit-warning',role:'status'},'An LED exceeds the illustrative 20 mA rating. Add current-limiting resistance in the same branch.'),
       d.benchView==='schematic'?h(CircuitMixedSchematic,{React:React,t:cktT,solved:solved,selectedIndex:selectedIndex}):h(CircuitBench3D,{React:React,t:cktT,solved:solved,state:d,update:update,updateMany:updateMany}),
+      !config.active&&selected&&(function(){var b=solved.branches.find(function(x){return x.id===selected.branch;});if(!b)return null;
+        return h(CircuitEnergyHill,{React:React,t:cktT,solved:b.solved,narrow:circuitNarrowScreen(),idBase:'circuit-mixed-hill',partNumbers:b.indices.map(function(i){return i+1;}),
+          title:__alloT('stem.circuit.mixed_hill_title','Energy hill for branch {b}').replace('{b}',b.name),
+          lead:__alloT('stem.circuit.mixed_hill_lead','Each branch is its own loop across the full supply, so its drops add up to the supply voltage. Select a part in another branch to see that branch.')});})(),
       h('section',{className:'circuit-mixed-connections','aria-labelledby':'circuit-mixed-connections-title'},
         h('div',{className:'circuit-step-heading'},h('h3',{id:'circuit-mixed-connections-title'},'Connection editor'),h('span',{className:'circuit-model-chip'},solved.rows.length+'/8 parts · '+solved.branches.length+'/4 branches')),
         h('p',{className:'circuit-help'},'Each branch is wired left to right between the + and − rails. Choose a part to change its value, order, or branch. An empty branch is removed; it never becomes a bare-wire short.'),
@@ -6832,6 +6836,7 @@ function CircuitActiveLessonLab(props) {
   circStyle.textContent += "\n.circuit-transistor-workbench .circuit-workbench-map{margin:16px 0;padding:18px;border:1px solid #527587;border-radius:16px;background:linear-gradient(125deg,#142f40,#102331);color:#e7f3f7}\n.circuit-transistor-workbench .circuit-workbench-map-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin-bottom:15px}\n.circuit-transistor-workbench .circuit-workbench-map h3{font-size:16px;font-weight:750;margin:0;color:#e7f3f7}\n.circuit-transistor-workbench .circuit-workbench-map-heading p{font-size:12px;line-height:1.65;color:#ccdee7;margin:0}\n.circuit-transistor-workbench .circuit-workbench-map ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}\n.circuit-transistor-workbench .circuit-workbench-map li{min-width:0}\n.circuit-transistor-workbench .circuit-workbench-map button{display:grid;grid-template-columns:1fr auto;gap:12px 8px;align-content:start;width:100%;height:100%;min-height:44px;padding:14px;border:1px solid #57778b;border-radius:12px;background:#102b3a;text-align:start;color:#e5f1f7}\n.circuit-transistor-workbench .circuit-workbench-route-number{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#28434b;border:1px solid #648484;color:#ddedc9;font:700 13px ui-monospace,monospace;direction:ltr}\n.circuit-transistor-workbench .circuit-workbench-route-copy{grid-column:1/-1;grid-row:2;min-width:0}\n.circuit-transistor-workbench .circuit-workbench-route-copy strong{display:block;font-size:13px;font-weight:750;line-height:1.5;color:#eaf7f5}\n.circuit-transistor-workbench .circuit-workbench-route-copy small{display:block;margin-top:5px;font-size:11px;font-weight:400;line-height:1.65;color:#cbdee7}\n.circuit-transistor-workbench .circuit-workbench-route-arrow{grid-column:2;grid-row:1;align-self:center;width:18px;height:18px;color:#afdccf}\n.circuit-transistor-workbench .circuit-workbench-map button:hover{background:#1c3d4b;border-color:#afdccf}\n.circuit-transistor-workbench .circuit-workbench-destination{scroll-margin-block:18px;border-radius:5px}\n.circuit-transistor-workbench .circuit-workbench-return{display:flex;justify-content:flex-end;margin-top:18px;padding-top:12px;border-top:1px solid #456575}\n.circuit-transistor-workbench .circuit-workbench-return button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #628394;border-radius:9px;background:#153241;color:#dcefe9;font-size:12px;font-weight:650;line-height:1.6;text-align:start}\n.circuit-transistor-workbench .circuit-workbench-return button svg{width:18px;height:18px;flex:none}\n.circuit-transistor-workbench .circuit-workbench-return button:hover{background:#224959;border-color:#b5dacc}\n@media(max-width:800px){.circuit-transistor-workbench .circuit-workbench-map ul{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:480px){.circuit-transistor-workbench .circuit-workbench-map{padding:13px}.circuit-transistor-workbench .circuit-workbench-map ul{grid-template-columns:1fr;gap:8px}.circuit-transistor-workbench .circuit-workbench-map button{grid-template-columns:32px minmax(0,1fr) 18px;gap:11px;align-items:center;padding:12px}.circuit-transistor-workbench .circuit-workbench-route-copy{grid-column:2;grid-row:1}.circuit-transistor-workbench .circuit-workbench-route-arrow{grid-column:3}.circuit-transistor-workbench .circuit-workbench-route-copy small{margin-top:3px}.circuit-transistor-workbench .circuit-workbench-return button{width:100%}}\n@media(forced-colors:active){.circuit-transistor-workbench .circuit-workbench-map{background:Canvas;border-color:CanvasText;color:CanvasText}.circuit-transistor-workbench .circuit-workbench-map h3,.circuit-transistor-workbench .circuit-workbench-map-heading p{color:CanvasText}.circuit-transistor-workbench .circuit-workbench-map button,.circuit-transistor-workbench .circuit-workbench-return button{forced-color-adjust:none;background:ButtonFace;color:ButtonText;border-color:ButtonText}.circuit-transistor-workbench .circuit-workbench-map button *,.circuit-transistor-workbench .circuit-workbench-return button *{color:inherit!important}.circuit-transistor-workbench .circuit-workbench-route-number{background:transparent;border-color:currentColor}.circuit-transistor-workbench .circuit-workbench-map button:hover,.circuit-transistor-workbench .circuit-workbench-return button:hover{background:Highlight;color:HighlightText;border-color:Highlight}.circuit-transistor-workbench .circuit-workbench-return{border-color:CanvasText}}\n";
   circStyle.textContent += "@media(forced-colors:active){.circuit-transistor-workbench .circuit-workbench-map button:focus-visible,.circuit-transistor-workbench .circuit-workbench-return button:focus-visible,.circuit-transistor-workbench .circuit-workbench-destination:focus-visible{outline:3px solid Highlight!important;box-shadow:0 0 0 4px Canvas!important}}";
   circStyle.textContent += "\n[data-circuit-builder-root] :is(button:not(.circuit-drag-handle),input,select,textarea,summary){touch-action:manipulation}\n.theme-contrast [data-circuit-builder-root] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}\n@media(forced-colors:active){[data-circuit-builder-root] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}\n";
+  circStyle.textContent += "\n[data-circuit-builder-root] .circuit-flow-key{margin:0;padding:11px 20px 13px;border-top:1px solid #34505e;background:#0f2632;color:#c3dce4;font-size:12px;line-height:1.7}\n[data-circuit-builder-root] .circuit-energy-hill{margin:16px 0;padding:18px 20px;border:1px solid #426371;border-radius:18px;background:#0c202c;color:#d8ebef}\n[data-circuit-builder-root] .circuit-energy-hill h3{margin:6px 0 4px;font-size:19px;font-weight:650;line-height:1.4;color:#eef8fa}\n[data-circuit-builder-root] .circuit-energy-hill p{margin:6px 0;font-size:13px;line-height:1.7;color:#c9dde5}\n[data-circuit-builder-root] .circuit-energy-hill svg{display:block;width:100%;max-width:720px;height:auto;margin:12px auto 6px}\n[data-circuit-builder-root] .circuit-energy-hill .circuit-energy-sum{font-weight:650;color:#e8f6f1;font-variant-numeric:tabular-nums}\n[data-circuit-builder-root] .circuit-energy-hill .circuit-energy-legend{font-size:12px;color:#b9d0da}\n[data-circuit-builder-root] .circuit-part-iv{margin:0 0 18px;padding:14px;border:1px solid #365c6b;border-radius:12px;background:#0a202b}\n[data-circuit-builder-root] .circuit-part-iv h4{margin:0 0 4px;font-size:15px;font-weight:650;color:#e6f6f4}\n[data-circuit-builder-root] .circuit-part-iv svg{display:block;width:100%;max-width:560px;height:auto;margin:10px auto 4px}\n[data-circuit-builder-root] .circuit-part-iv p{margin:6px 0 0;font-size:13px;line-height:1.7;color:#c4dce4}\n[data-circuit-builder-root] .circuit-part-iv .circuit-iv-law{font-weight:650;color:#e8f6f1;font-variant-numeric:tabular-nums}\n@media(max-width:600px){[data-circuit-builder-root] .circuit-flow-key{padding:10px 14px 12px}[data-circuit-builder-root] .circuit-energy-hill{padding:14px 10px}[data-circuit-builder-root] .circuit-part-iv{padding:12px 8px}}\n@media(forced-colors:active){[data-circuit-builder-root] .circuit-energy-hill,[data-circuit-builder-root] .circuit-part-iv,[data-circuit-builder-root] .circuit-flow-key{background:Canvas;border-color:CanvasText;color:CanvasText}[data-circuit-builder-root] .circuit-energy-hill svg,[data-circuit-builder-root] .circuit-part-iv svg{forced-color-adjust:none}}\n";
   document.head.appendChild(circStyle);
   }
 
@@ -7424,6 +7429,279 @@ function CircuitActiveLessonLab(props) {
       accumDist += segs[i];
     }
     return path[path.length - 1];
+  }
+
+  // ── Pictures drawn from solveCircuit (2026-11-30): charge flow, energy hill, part I-V ──
+  // Flow model: every dot stands for the same packet of charge and dots keep one spacing,
+  // so dot speed is proportional to the current in that wire and dots passing a point each
+  // second = current ÷ packet. The packet only grows for very large currents (named on screen).
+  var CIRCUIT_FLOW_SPACING = 20, CIRCUIT_FLOW_MAX_RATE = 15, CIRCUIT_FLOW_MIN_AMPS = 0.001;
+  var CIRCUIT_FLOW_PACKETS = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20];
+  function circuitFlowPacket(maxAmps) {
+    for (var i = 0; i < CIRCUIT_FLOW_PACKETS.length; i++) if (!(maxAmps > CIRCUIT_FLOW_PACKETS[i] * CIRCUIT_FLOW_MAX_RATE)) return CIRCUIT_FLOW_PACKETS[i];
+    return CIRCUIT_FLOW_PACKETS[CIRCUIT_FLOW_PACKETS.length - 1];
+  }
+  function circuitPathLength(path) {
+    var total = 0;
+    for (var i = 0; i < path.length - 1; i++) { var dx = path[i + 1].x - path[i].x, dy = path[i + 1].y - path[i].y; total += Math.sqrt(dx * dx + dy * dy); }
+    return total;
+  }
+  // The wires of the Simple bench drawing, each carrying the current the solver gives it.
+  function circuitFlowWires(solved) {
+    var comps = solved.components, n = comps.length, total = solved.current;
+    if (!n) return [];
+    if (solved.mode !== 'parallel') {
+      // Out of + (top), round the loop, into − and back up through the battery.
+      return [{ id: 'loop', part: null, amps: total, path: getSeriesPath(comps, Math.min(70, 280 / Math.max(n, 1))).concat([{ x: 35, y: 20 }]) }];
+    }
+    var cys = comps.map(function(c, i) { return 40 + i * 40; }), bottom = Math.max(170, cys[n - 1] + 40);
+    var branch = solved.rows.map(function(r) { return Number.isFinite(r.current) ? r.current : 0; });
+    var sum = function(a, b) { var s = 0; for (var i = a; i < b; i++) s += branch[i]; return s; };
+    var wires = [{ id: 'in', part: null, amps: total, path: [{ x: 35, y: bottom }, { x: 35, y: 20 }, { x: 180, y: 20 }, { x: 180, y: cys[0] }] }];
+    for (var k = 0; k < n; k++) {
+      if (k > 0) wires.push({ id: 'left-' + k, part: null, amps: sum(k, n), path: [{ x: 180, y: cys[k - 1] }, { x: 180, y: cys[k] }] });
+      wires.push({ id: 'branch-' + k, part: k, amps: branch[k], path: [{ x: 180, y: cys[k] }, { x: 260, y: cys[k] }] });
+      if (k > 0) wires.push({ id: 'right-' + k, part: null, amps: sum(0, k), path: [{ x: 260, y: cys[k - 1] }, { x: 260, y: cys[k] }] });
+    }
+    wires.push({ id: 'out', part: null, amps: total, path: [{ x: 260, y: cys[n - 1] }, { x: 260, y: bottom }, { x: 35, y: bottom }] });
+    return wires;
+  }
+  function circuitFlowPlan(solved) {
+    var plan = { packet: null, wires: [], dots: [], maxAmps: 0, unitsPerAmp: 0 };
+    if (!solved || solved.isShort || !(solved.current > CIRCUIT_FLOW_MIN_AMPS) || !Number.isFinite(solved.current)) return plan;
+    var wires = circuitFlowWires(solved);
+    plan.maxAmps = wires.reduce(function(m, w) { return Math.max(m, w.amps); }, 0);
+    plan.packet = circuitFlowPacket(plan.maxAmps);
+    plan.unitsPerAmp = CIRCUIT_FLOW_SPACING / plan.packet;
+    plan.wires = wires.map(function(w) {
+      var length = circuitPathLength(w.path), count = Math.max(1, Math.round(length / CIRCUIT_FLOW_SPACING));
+      var moving = w.amps > CIRCUIT_FLOW_MIN_AMPS && length > 0;
+      var speed = moving ? w.amps * plan.unitsPerAmp : 0, dur = moving ? length / speed : null;
+      var out = { id: w.id, part: w.part, amps: w.amps, path: w.path, length: length, count: count, speed: speed, dur: dur, rate: moving ? count / dur : 0 };
+      if (moving) for (var j = 0; j < count; j++) {
+        var pt = getPositionAlongPath(w.path, j / count);
+        plan.dots.push({ x: pt.x, y: pt.y, path: w.path, dur: dur, offset: j / count, amps: w.amps, wire: w.id });
+      }
+      return out;
+    });
+    return plan;
+  }
+  // Energy hill: potential around the loop. The battery lifts charge by V; each part's
+  // drop is the solver's voltage across it. In series the drops add back to V (Kirchhoff).
+  function circuitEnergyHill(solved) {
+    if (!solved || !Array.isArray(solved.rows) || !solved.rows.length) return null;
+    var V = Number.isFinite(solved.voltage) ? solved.voltage : 0, series = solved.mode !== 'parallel';
+    var steps = solved.rows.map(function(r, i) {
+      var drop = r.voltage == null || !Number.isFinite(r.voltage) ? null : r.voltage;
+      return { index: i, type: r.component.type, drop: drop, current: r.current, blocked: !!r.blocked, top: null, bottom: null };
+    });
+    var known = true, level = V, sum = 0;
+    steps.forEach(function(s) {
+      if (!series) { s.top = V; s.bottom = s.drop == null ? null : V - s.drop; return; }
+      if (known) s.top = level;
+      if (s.drop == null) { known = false; return; }
+      sum += s.drop;
+      if (known) { level -= s.drop; s.bottom = level; }
+    });
+    var unknown = steps.some(function(s) { return s.drop == null; });
+    return { mode: series ? 'series' : 'parallel', rise: V, steps: steps, current: solved.current, unknown: unknown,
+      sum: series && !unknown ? sum : null, end: series ? (unknown ? null : level) : 0, short: !!solved.isShort, open: !!solved.isOpen };
+  }
+  function circuitEnergyHillGeometry(hill, narrow) {
+    var W = narrow ? 340 : 600, H = narrow ? 236 : 226, x0 = narrow ? 50 : 58, right = W - 10, top = 44, base = narrow ? 170 : 166;
+    var n = Math.max(1, hill.steps.length), bw = narrow ? 42 : 70, col = (right - 14 - x0 - bw) / n;
+    var k = hill.rise > 0 ? (base - top) / hill.rise : 0, y = function(v) { return base - v * k; };
+    var bx = x0 + bw * 0.42, yRise = y(hill.rise), flats = [], ramps = [];
+    var parts = hill.steps.map(function(s, i) {
+      var c0 = x0 + bw + i * col;
+      return { index: i, type: s.type, drop: s.drop, blocked: s.blocked, x0: c0, x1: c0 + col, a: c0 + col * 0.25, b: c0 + col * 0.75, mid: c0 + col / 2,
+        yTop: s.top == null ? null : y(s.top), yBottom: s.bottom == null ? null : y(s.bottom) };
+    });
+    var outline = null;
+    if (hill.mode === 'series') {
+      flats.push([x0, base, bx, base]);
+      var x = bx, yy = yRise, broken = false;
+      outline = [[bx, base], [bx, yRise]];
+      parts.forEach(function(p) {
+        if (broken || p.yTop == null || p.yBottom == null) { broken = true; return; }
+        flats.push([x, yy, p.a, p.yTop]); ramps.push({ index: p.index, x1: p.a, y1: p.yTop, x2: p.b, y2: p.yBottom });
+        outline.push([p.a, p.yTop], [p.b, p.yBottom]); x = p.b; yy = p.yBottom;
+      });
+      if (!broken) { flats.push([x, yy, right, yy]); outline.push([right, yy], [right, base]); } else outline = null;
+    } else {
+      flats.push([bx, yRise, right, yRise], [x0, base, right, base]);
+      parts.forEach(function(p) { if (p.yBottom != null) ramps.push({ index: p.index, x1: p.a, y1: p.yTop, x2: p.b, y2: p.yBottom }); });
+    }
+    return { W: W, H: H, x0: x0, right: right, top: top, base: base, k: k, col: col, bx: bx, yRise: yRise, parts: parts, flats: flats, ramps: ramps, outline: outline };
+  }
+  // Current versus voltage for one part, from the same model the solver uses.
+  function circuitPartIV(solved, index) {
+    var row = solved && Array.isArray(solved.rows) ? solved.rows[index] : null;
+    if (!row) return null;
+    var type = row.component.type, vmax = Math.max(1, Number.isFinite(solved.voltage) ? solved.voltage : 0);
+    var kind = row.blocked ? 'blocked' : (type === 'resistor' || type === 'bulb') ? 'ohmic' : type === 'led' ? 'led' : 'none';
+    var R = row.resistance, vf = row.forward || 0;
+    var at = function(v) { return kind === 'ohmic' ? v / R : kind === 'led' ? Math.max(0, v - vf) / R : 0; };
+    var point = row.voltage == null || !Number.isFinite(row.voltage) ? null : { v: row.voltage, i: row.current };
+    // An LED's working currents are tiny next to its full-supply current, so its graph stops at the
+    // top edge (2.5 × the present current, at least 25 mA) instead of squashing the bend flat.
+    var imax = kind === 'led' ? Math.min(Math.max(0.025, point ? point.i * 2.5 : 0), Math.max(at(vmax), 1e-9)) : Math.max(at(vmax), point ? point.i : 0, 1e-9);
+    var vEnd = kind === 'led' ? Math.min(vmax, vf + imax * R) : vmax;
+    var curve = kind === 'ohmic' ? [{ v: 0, i: 0 }, { v: vmax, i: at(vmax) }]
+      : kind === 'led' ? [{ v: 0, i: 0 }, { v: Math.min(vf, vmax), i: 0 }].concat(vmax > vf ? [{ v: vEnd, i: at(vEnd) }] : []) : [];
+    return { kind: kind, type: type, resistance: R, forward: vf, vmax: vmax, imax: Math.max(imax, point ? point.i : 0, 1e-9), curve: curve, point: point, at: at };
+  }
+  function circuitPartIVGeometry(iv, narrow) {
+    var W = narrow ? 320 : 520, H = 214, x0 = narrow ? 40 : 48, x1 = W - 14, y0 = 168, y1 = 22;
+    var sx = function(v) { return x0 + Math.max(0, Math.min(1, v / iv.vmax)) * (x1 - x0); };
+    var sy = function(i) { return y0 - Math.max(0, Math.min(1, i / iv.imax)) * (y0 - y1); };
+    return { W: W, H: H, x0: x0, x1: x1, y0: y0, y1: y1, sx: sx, sy: sy,
+      line: iv.curve.map(function(p) { return [sx(p.v), sy(p.i)]; }), dot: iv.point ? [sx(iv.point.v), sy(iv.point.i)] : null };
+  }
+  window.StemLab.circuitFlowPlan = circuitFlowPlan;
+  window.StemLab.circuitEnergyHill = circuitEnergyHill;
+  window.StemLab.circuitEnergyHillGeometry = circuitEnergyHillGeometry;
+  window.StemLab.circuitPartIV = circuitPartIV;
+  window.StemLab.circuitPartIVGeometry = circuitPartIVGeometry;
+
+  var CIRCUIT_PART_ABBR = { resistor: 'R', bulb: 'B', led: 'L', 'switch': 'S', ammeter: 'A', voltmeter: 'V', capacitor: 'C', inductor: 'I' };
+  function circuitShortVolts(v, unit) {
+    if (v == null || !Number.isFinite(v)) return '?';
+    var s = Math.abs(v) < 0.005 ? '0' : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
+    return s + (unit ? ' V' : '');
+  }
+  function circuitPartWord(t, type) { return t('stem.circuit.part_' + type, type); }
+
+  // Words for the moving dots, read from the same plan the dots are drawn from.
+  function CircuitFlowKey(props) {
+    var h = props.React.createElement, __alloT = circuitToolT(props), plan = props.plan, s = props.solved;
+    if (!s.components.length) return null;
+    var text;
+    if (s.isShort) text = __alloT('stem.circuit.flow_key_short', 'Short circuit: no dots are drawn. This model would give a dangerously large current.');
+    else if (!plan.dots.length) text = __alloT('stem.circuit.flow_key_none', 'No current flows, so no dots move. Find the gap or raise the voltage.');
+    else {
+      var rate = s.current / plan.packet, rateText = rate >= 10 ? String(Math.round(rate)) : String(Number(rate.toPrecision(2)));
+      text = (props.reduced ? __alloT('stem.circuit.flow_key_paused', 'Motion is off, so the dots stand still. Each dot stands for {q} coulombs of charge.')
+        : __alloT('stem.circuit.flow_key_moving', 'Dot speed shows current: twice the current, twice the speed. Each dot stands for {q} coulombs of charge, so about {rate} dots pass the battery each second.'))
+        .replace('{q}', String(plan.packet)).replace('{rate}', rateText);
+      if (s.mode === 'parallel') text += ' ' + __alloT('stem.circuit.flow_key_parallel', 'The battery wire carries all the current, so its dots are fastest. Each branch carries only its share.') + ' ' + __alloT('stem.circuit.flow_key_split', 'At the junction {total} splits into {parts}, then joins again.').replace('{total}', circuitCurrentText(s.current)).replace('{parts}', s.rows.map(function(r) { return circuitCurrentText(r.current); }).join(' + '));
+      else text += ' ' + __alloT('stem.circuit.flow_key_series', 'One path: the same {i} passes every point in the loop.').replace('{i}', circuitCurrentText(s.current));
+      text += ' ' + __alloT('stem.circuit.flow_key_drift', 'Real electrons drift far slower, the other way.');
+    }
+    return h('p', { className: 'circuit-flow-key', 'data-circuit-flow-key': plan.packet == null ? 'none' : String(plan.packet) }, text);
+  }
+
+  function CircuitEnergyHill(props) {
+    var h = props.React.createElement, __alloT = circuitToolT(props), solved = props.solved, hill = circuitEnergyHill(solved);
+    if (!hill) return null;
+    var V = hill.rise, narrow = !!props.narrow, fs = narrow ? 15 : 13;
+    var title = props.title || __alloT('stem.circuit.hill_title', 'Energy hill: voltage around the loop'), hid = props.idBase || 'circuit-energy-hill';
+    var lead = props.lead || __alloT('stem.circuit.hill_lead', 'Height shows voltage: the energy each coulomb of charge carries. The battery lifts charge up; each part lets it down.');
+    var num = function(i) { return Array.isArray(props.partNumbers) && props.partNumbers[i] != null ? props.partNumbers[i] : i + 1; };
+    var name = function(s) { return __alloT('stem.circuit.hill_part', 'Part {n} {type}').replace('{n}', String(num(s.index))).replace('{type}', circuitPartWord(__alloT, s.type)); };
+    if (hill.short) return h('section', { className: 'circuit-energy-hill', 'data-circuit-energy-hill': 'short', 'aria-labelledby': hid + '-title' },
+      h('h3', { id: hid + '-title' }, title),
+      h('p', null, __alloT('stem.circuit.hill_short', 'Short circuit: almost nothing resists the current, so no part gets a fair share of the energy. Add a resistor or bulb to see the hill.')));
+    var g = circuitEnergyHillGeometry(hill, narrow);
+    var drops = hill.steps.map(function(s) { return name(s) + ': ' + (s.drop == null ? __alloT('stem.circuit.hill_unknown', 'not known in this model') : __alloT('stem.circuit.hill_down', 'down {v}').replace('{v}', circuitVoltageText(s.drop, 2))); });
+    var summary;
+    if (hill.mode === 'series') {
+      summary = hill.unknown ? __alloT('stem.circuit.hill_sum_unknown', 'Some drops are not known in this model (marked ?).')
+        : __alloT('stem.circuit.hill_sum_series', 'Up {v} at the battery. Down {list} = {sum}. Back to 0 V.')
+          .replace('{v}', circuitVoltageText(V, 2)).replace('{list}', hill.steps.map(function(s) { return circuitVoltageText(s.drop, 2); }).join(' + ')).replace('{sum}', circuitVoltageText(hill.sum, 2));
+    } else summary = __alloT('stem.circuit.hill_sum_parallel', 'Up {v} at the battery. Every branch drops the full {v}, so charge gives back all its energy whichever branch it takes.').split('{v}').join(circuitVoltageText(V, 2));
+    var gap = hill.mode === 'series' && hill.current === 0 && hill.steps.filter(function(s) { return s.blocked && s.drop != null && s.drop > 0; })[0];
+    var note = V === 0 ? __alloT('stem.circuit.hill_zero', 'At 0 V the battery lifts nothing, so the hill is flat.')
+      : gap ? __alloT('stem.circuit.hill_gap', 'No current flows, but the voltage is still there: all {v} sits across the gap at part {n}.').replace('{v}', circuitVoltageText(gap.drop, 2)).replace('{n}', String(num(gap.index))) : '';
+    var label = title + '. ' + __alloT('stem.circuit.hill_aria_rise', 'The battery raises charge {v}.').replace('{v}', circuitVoltageText(V, 2)) + ' ' + drops.join('. ') + '. ' + summary;
+    var ink = '#e2f1f5', muted = '#a9c3cf', amber = '#fcd34d', cyan = '#7dd3fc', red = '#fca5a5';
+    var dropText = function(p) {
+      if (p.drop == null) return '?';
+      var room = g.col * (narrow ? 1 : 1.1);
+      if (room >= 66) return (p.drop > 0.005 ? '−' : '') + circuitShortVolts(p.drop, true);
+      if (room >= 38) return (p.drop > 0.005 ? '−' : '') + circuitShortVolts(p.drop, false);
+      return '';
+    };
+    return h('section', { className: 'circuit-energy-hill', 'data-circuit-energy-hill': hill.mode, 'aria-labelledby': hid + '-title' },
+      h('span', { className: 'circuit-eyebrow' }, __alloT('stem.circuit.hill_eyebrow', 'VOLTAGE AS HEIGHT')),
+      h('h3', { id: hid + '-title' }, title),
+      h('p', null, lead),
+      h('svg', { viewBox: '0 0 ' + g.W + ' ' + g.H, role: 'img', 'aria-label': label, 'data-circuit-hill-svg': 'true' },
+        h('rect', { width: g.W, height: g.H, rx: 12, fill: '#0a1d28' }),
+        g.parts.map(function(p) { return p.index % 2 ? h('rect', { key: 'band' + p.index, x: p.x0, y: g.top - 6, width: g.col, height: g.base - g.top + 12, fill: '#ffffff', opacity: 0.04 }) : null; }),
+        h('line', { x1: g.x0, y1: g.base, x2: g.right, y2: g.base, stroke: '#5b7c8a', strokeWidth: 1.2 }),
+        V > 0 && h('line', { x1: g.x0, y1: g.yRise, x2: g.right, y2: g.yRise, stroke: '#5b7c8a', strokeWidth: 1, strokeDasharray: '4 4' }),
+        V > 0 && h('text', { x: g.x0 - 8, y: g.yRise + 5, textAnchor: 'end', fontSize: fs, fill: muted }, circuitShortVolts(V, true)),
+        h('text', { x: g.x0 - 8, y: g.base + 5, textAnchor: 'end', fontSize: fs, fill: muted }, '0 V'),
+        g.outline && h('polygon', { points: g.outline.map(function(q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '), fill: cyan, opacity: 0.1 }),
+        g.flats.map(function(f, i) { return h('line', { key: 'f' + i, x1: f[0], y1: f[1], x2: f[2], y2: f[3], stroke: hill.mode === 'parallel' ? '#5b7c8a' : '#9fb8c4', strokeWidth: hill.mode === 'parallel' ? 1.4 : 2.4, strokeDasharray: hill.mode === 'parallel' ? '6 4' : null }); }),
+        // Battery: a rise with an arrow, and the battery symbol (long + plate, short − plate).
+        h('g', { 'data-circuit-hill-rise': V },
+          V > 0 && h('line', { x1: g.bx, y1: g.base, x2: g.bx, y2: g.yRise + 9, stroke: amber, strokeWidth: 5, strokeLinecap: 'round' }),
+          V > 0 && h('polygon', { points: (g.bx - 8) + ',' + (g.yRise + 11) + ' ' + (g.bx + 8) + ',' + (g.yRise + 11) + ' ' + g.bx + ',' + (g.yRise - 3), fill: amber }),
+          h('text', { x: g.bx, y: g.top - 16, textAnchor: 'middle', fontSize: fs, fontWeight: 700, fill: amber }, '+' + circuitShortVolts(V, true)),
+          h('rect', { x: g.bx - 13, y: g.base + 10, width: 23, height: 13, rx: 3, fill: 'none', stroke: amber, strokeWidth: 2 }),
+          h('rect', { x: g.bx + 10, y: g.base + 13.5, width: 3.5, height: 6, rx: 1, fill: amber }),
+          h('rect', { x: g.bx - 10, y: g.base + 13, width: 9, height: 7, rx: 1, fill: amber })),
+        g.ramps.map(function(r) {
+          var p = g.parts[r.index];
+          return h('g', { key: 'r' + r.index, 'data-circuit-hill-drop': p.drop == null ? '' : String(p.drop) },
+            h('line', { x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, stroke: p.blocked ? red : cyan, strokeWidth: 4, strokeLinecap: 'round', strokeDasharray: p.blocked ? '6 5' : null }),
+            p.drop > 0.005 && h('polygon', { points: (r.x2 - 6) + ',' + (r.y2 - 9) + ' ' + (r.x2 + 6) + ',' + (r.y2 - 9) + ' ' + r.x2 + ',' + (r.y2 + 2), fill: p.blocked ? red : cyan }));
+        }),
+        g.parts.map(function(p) {
+          var t = dropText(p), yLabel = (p.yTop == null ? g.top + 20 : Math.min(p.yTop, p.yBottom == null ? p.yTop : p.yBottom)) - 9;
+          return h('g', { key: 'l' + p.index },
+            // Parallel slides are steep and side by side: label each at mid-height, on a dark backing.
+            t && h('text', { x: p.mid, y: hill.mode === 'parallel' && p.yBottom != null ? (p.yTop + p.yBottom) / 2 + fs * 0.35 : Math.max(fs + 2, yLabel), textAnchor: 'middle', fontSize: fs, fontWeight: 700, fill: p.drop == null ? muted : p.blocked ? red : cyan, stroke: '#0a1d28', strokeWidth: 4, strokeLinejoin: 'round', style: { paintOrder: 'stroke' } }, t),
+            h('text', { x: p.mid, y: g.base + 22, textAnchor: 'middle', fontSize: fs, fontWeight: 700, fill: ink }, (CIRCUIT_PART_ABBR[p.type] || '?') + num(p.index)),
+            p.blocked && h('text', { x: p.mid, y: g.base + 22 + fs + 4, textAnchor: 'middle', fontSize: fs, fill: red }, __alloT('stem.circuit.hill_gap_word', 'gap')));
+        })),
+      h('p', { className: 'circuit-energy-sum', 'data-circuit-hill-sum': hill.sum == null ? '' : String(hill.sum) }, summary),
+      note && h('p', { className: 'circuit-energy-note' }, note),
+      h('p', { className: 'circuit-energy-legend' }, __alloT('stem.circuit.hill_legend', 'Yellow arrow: the battery lifts the charge. Letters: R resistor, B bulb, L LED, S switch, A ammeter, V voltmeter, C capacitor. Dashed red: an open gap.')));
+  }
+
+  function CircuitPartIVGraph(props) {
+    var h = props.React.createElement, __alloT = circuitToolT(props), iv = circuitPartIV(props.solved, props.index);
+    if (!iv) return null;
+    var row = props.solved.rows[props.index], c = row.component, n = props.index + 1, narrow = !!props.narrow, fs = narrow ? 15 : 13;
+    var heading = __alloT('stem.circuit.iv_title', 'Ohm\'s law for part {n}').replace('{n}', String(n));
+    if (iv.kind !== 'ohmic' && iv.kind !== 'led') {
+      var why = iv.kind === 'blocked' ? __alloT('stem.circuit.iv_blocked', 'This part is an open gap right now, so no current can pass through it at any voltage.')
+        : (c.type === 'switch' || c.type === 'ammeter') ? __alloT('stem.circuit.iv_wire', 'This part has almost no resistance, like a wire. Its voltage stays near 0 V whatever the current.')
+        : __alloT('stem.circuit.iv_blocker', 'This part lets almost no steady current through, so its graph would lie flat on the voltage axis.');
+      return h('div', { className: 'circuit-part-iv', 'data-circuit-part-iv': iv.kind }, h('h4', null, heading), h('p', null, why));
+    }
+    var g = circuitPartIVGeometry(iv, narrow), pt = iv.point;
+    var law = !pt ? __alloT('stem.circuit.iv_no_point', 'The voltage across this LED is not set by this model at the moment.')
+      : iv.kind === 'ohmic' ? __alloT('stem.circuit.iv_law', 'I = V ÷ R = {v} ÷ {r} Ω = {i}').replace('{v}', circuitPreciseVoltageText(pt.v)).replace('{r}', String(iv.resistance)).replace('{i}', circuitCurrentText(pt.i))
+      : __alloT('stem.circuit.iv_led_law', 'LED model: no current until {vf} V. Then I = (V − {vf} V) ÷ 10 Ω = {i}.').split('{vf}').join(String(iv.forward)).replace('{i}', circuitCurrentText(pt.i));
+    var shape = iv.kind === 'ohmic' ? __alloT('stem.circuit.iv_line', 'A straight line through 0: double the voltage, double the current. A steeper line means less resistance.')
+      : __alloT('stem.circuit.iv_bend', 'Flat, then a sharp bend: the LED turns on, then current climbs fast.');
+    var label = heading + '. ' + shape + (pt ? ' ' + __alloT('stem.circuit.iv_aria_point', 'Now: {v} and {i}.').replace('{v}', circuitPreciseVoltageText(pt.v)).replace('{i}', circuitCurrentText(pt.i)) : '');
+    var ink = '#e2f1f5', muted = '#a9c3cf', cyan = '#7dd3fc', amber = '#fcd34d';
+    var labelLeft = g.dot && g.dot[0] > (g.x0 + g.x1) / 2, labelBelow = g.dot && g.dot[1] < g.y1 + 30;
+    return h('div', { className: 'circuit-part-iv', 'data-circuit-part-iv': iv.kind },
+      h('h4', null, heading),
+      h('svg', { viewBox: '0 0 ' + g.W + ' ' + g.H, role: 'img', 'aria-label': label, 'data-circuit-iv-svg': 'true' },
+        h('rect', { width: g.W, height: g.H, rx: 10, fill: '#081a24' }),
+        h('line', { x1: g.x0, y1: g.y0, x2: g.x1, y2: g.y0, stroke: '#6b8a97', strokeWidth: 1.4 }),
+        h('line', { x1: g.x0, y1: g.y0, x2: g.x0, y2: g.y1, stroke: '#6b8a97', strokeWidth: 1.4 }),
+        h('text', { x: g.x0, y: g.y0 + fs + 6, textAnchor: 'middle', fontSize: fs, fill: muted }, '0'),
+        h('text', { x: g.x1, y: g.y0 + fs + 6, textAnchor: 'end', fontSize: fs, fill: muted }, circuitShortVolts(iv.vmax, true)),
+        h('text', { x: (g.x0 + g.x1) / 2, y: g.H - 6, textAnchor: 'middle', fontSize: fs, fill: ink }, __alloT('stem.circuit.iv_x_axis', 'Voltage across it →')),
+        h('line', { x1: g.x0 - 5, y1: g.y1, x2: g.x0, y2: g.y1, stroke: '#6b8a97', strokeWidth: 1.4 }),
+        h('text', { x: g.x0 + 8, y: g.y1 + 5, textAnchor: 'start', fontSize: fs, fill: muted }, circuitCurrentText(iv.imax)),
+        h('text', { x: 14, y: (g.y0 + g.y1) / 2, textAnchor: 'middle', fontSize: fs, fill: ink, transform: 'rotate(-90 14 ' + ((g.y0 + g.y1) / 2) + ')' }, __alloT('stem.circuit.iv_y_axis', 'Current →')),
+        h('polyline', { points: g.line.map(function(q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '), fill: 'none', stroke: cyan, strokeWidth: 3, strokeLinejoin: 'round' }),
+        g.dot && h('line', { x1: g.dot[0], y1: g.y0, x2: g.dot[0], y2: g.dot[1], stroke: '#8aa6b3', strokeWidth: 1.2, strokeDasharray: '4 3' }),
+        g.dot && h('line', { x1: g.x0, y1: g.dot[1], x2: g.dot[0], y2: g.dot[1], stroke: '#8aa6b3', strokeWidth: 1.2, strokeDasharray: '4 3' }),
+        g.dot && h('circle', { cx: g.dot[0], cy: g.dot[1], r: 7, fill: amber, stroke: '#081a24', strokeWidth: 2, 'data-circuit-iv-point': pt.v + ',' + pt.i }),
+        g.dot && h('circle', { cx: g.dot[0], cy: g.dot[1], r: 11, fill: 'none', stroke: amber, strokeWidth: 1.5 }),
+        g.dot && h('text', { x: g.dot[0] + (labelLeft ? -16 : 16), y: g.dot[1] + (labelBelow ? 26 : -12), textAnchor: labelLeft ? 'end' : 'start', fontSize: fs, fontWeight: 700, fill: amber, stroke: '#081a24', strokeWidth: 4, strokeLinejoin: 'round', style: { paintOrder: 'stroke' } }, circuitShortVolts(pt.v, true) + ', ' + circuitCurrentText(pt.i))),
+      h('p', { className: 'circuit-iv-law', 'data-circuit-iv-law': 'true' }, law),
+      h('p', null, shape));
   }
 
   function CircuitConfirmationDialog(props) {
@@ -8279,7 +8557,15 @@ function CircuitActiveLessonLab(props) {
           var ohmScore = d.ohmScore || 0;
           var ohmStreak = d.ohmStreak || 0;
           var shortTriggered = d.shortTriggered || false;
-          var _prefersReducedMotion = !!d.pauseMotion || ((typeof window !== 'undefined' && window.matchMedia) ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false);
+          var reducedMotionState = React.useState(function() { try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } });
+          React.useEffect(function() {
+            if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+            var query = window.matchMedia('(prefers-reduced-motion: reduce)'), changed = function() { reducedMotionState[1](!!query.matches); };
+            changed();
+            if (query.addEventListener) query.addEventListener('change', changed); else if (query.addListener) query.addListener(changed);
+            return function() { if (query.removeEventListener) query.removeEventListener('change', changed); else if (query.removeListener) query.removeListener(changed); };
+          }, []);
+          var _prefersReducedMotion = !!d.pauseMotion || reducedMotionState[0];
           var presetsLoaded = d.presetsLoaded || 0;
           var presetsLoadedSet = d.presetsLoadedSet || {};
           var challengesDoneSet = d.challengesDoneSet || {};
@@ -8409,36 +8695,9 @@ function CircuitActiveLessonLab(props) {
 
           React.useEffect(function() { if (window._circuitAnimTimer) clearTimeout(window._circuitAnimTimer); }, []);
 
-          var electronDots = [];
-          if (current > 0.001 && !isShort) {
-            if (mode === 'series') {
-              var spacing = Math.min(70, 280 / Math.max(components.length, 1));
-              var path = getSeriesPath(components, spacing);
-              var numDots = Math.min(Math.ceil(current * 10), 30);
-              var loopSeconds = Math.max(0.6, Math.min(60, 3 / current));
-              for (var ei = 0; ei < numDots; ei++) {
-                var pt = getPositionAlongPath(path, ei / numDots);
-                electronDots.push({ x: pt.x, y: pt.y, path: path, dur: loopSeconds, offset: ei / numDots, amps: current });
-              }
-            } else {
-              // Parallel mode: split dots proportional to branch current
-              for (var ci = 0; ci < components.length; ci++) {
-                var comp = components[ci];
-                var compR = getCompR(comp);
-                var compI = reading(comp).current;
-                if (compI > 0.001) {
-                  var cy = 40 + ci * parallelGap;
-                  var path = getParallelPath(cy,parallelReturnY);
-                  var numDots = Math.min(Math.ceil(compI * 8), 15);
-                  var loopSeconds = Math.max(0.6, Math.min(60, 2.4 / compI));
-                  for (var ei = 0; ei < numDots; ei++) {
-                    var pt = getPositionAlongPath(path, ei / numDots);
-                    electronDots.push({ x: pt.x, y: pt.y, path: path, dur: loopSeconds, offset: ei / numDots, amps: compI });
-                  }
-                }
-              }
-            }
-          }
+          // Same spacing in every wire; speed proportional to that wire's solver current (circuitFlowPlan).
+          var flowPlan = circuitFlowPlan(solved);
+          var electronDots = flowPlan.dots;
 
           // ── Add component helper ──
           var addComponent = function(type, value, extra) {
@@ -8836,6 +9095,7 @@ function CircuitActiveLessonLab(props) {
                 // Definitions for gradients & patterns
                 h('defs', null,
                   h('clipPath',{id:'circuit-signal-feed'},h('rect',{x:35,y:10,width:mode==='series'?45:145,height:20})),
+                  h('clipPath',{id:'circuit-flow-clip'},h('path',{d:'M0 0 H'+W+' V'+H+' H0 Z M11 34 H59 V104 H11 Z',clipRule:'evenodd'})),
                   h('pattern', { id: 'grid', width: 20, height: 20, patternUnits: 'userSpaceOnUse' },
                     h('path', { d: 'M 10 0 L 10 20 M 0 10 L 20 10', fill: 'none', stroke: 'rgba(110,231,183,0.025)', strokeWidth: 0.6 }),
                     h('path', { d: 'M 20 0 L 0 0 0 20', fill: 'none', stroke: 'rgba(148,210,196,0.06)', strokeWidth: 1 })
@@ -9017,6 +9277,33 @@ function CircuitActiveLessonLab(props) {
                   })
                 ),
 
+                // Charge dots sit under the parts and labels, and pass hidden through the battery body.
+                electronDots.length > 0 && h('g', { clipPath: 'url(#circuit-flow-clip)', 'data-circuit-flow-layer': 'true', 'aria-hidden': 'true', pointerEvents: 'none' },
+                // Velocity-scaled luminous electron-drift / current energy packet halos (gated on reduced motion)
+                electronDots.length > 0 && h('g', { className: 'circuit-fx-glow', 'aria-hidden': 'true', pointerEvents: 'none' },
+                  electronDots.map(function(dot, i) {
+                    var flowGlow = Math.min(1, Math.log10(1 + Math.max(0, dot.amps || current) * 18) / 1.55);
+                    var haloR = 3.6 + flowGlow * 2.4;
+                    var haloOpacity = Number((0.38 + flowGlow * 0.48).toFixed(2));
+                    if (_prefersReducedMotion) return h('circle', { key: 'eh' + i, cx: dot.x, cy: dot.y, r: haloR, fill: 'url(#circuit-electron-halo)', opacity: haloOpacity });
+                    return h('g', { key: 'eh' + i },
+                      h('circle', { cx: 0, cy: 0, r: haloR, fill: 'url(#circuit-electron-halo)', opacity: haloOpacity },
+                        h('animateMotion', { dur: dot.dur.toFixed(2) + 's', begin: (-dot.offset * dot.dur).toFixed(2) + 's', repeatCount: 'indefinite', path: 'M ' + dot.path.map(function(p) { return p.x + ' ' + p.y; }).join(' L ') })),
+                      flowGlow > 0.25 && h('circle', { cx: 0, cy: 0, r: 1.4 + flowGlow * 0.9, fill: '#ecfeff', opacity: Number((0.5 + flowGlow * 0.45).toFixed(2)) },
+                        h('animateMotion', { dur: dot.dur.toFixed(2) + 's', begin: (-dot.offset * dot.dur).toFixed(2) + 's', repeatCount: 'indefinite', path: 'M ' + dot.path.map(function(p) { return p.x + ' ' + p.y; }).join(' L ') }))
+                    );
+                  })
+                ),
+                // Electron dots
+                electronDots.map(function(dot, i) {
+                  var flowScale = Math.min(1, Math.log10(1 + Math.max(0, dot.amps || current) * 18) / 1.55);
+                  var style = { key: 'e' + i, r: Number((2.2 + flowScale * 0.8).toFixed(2)), fill: '#06b6d4', opacity: 0.9, filter: 'drop-shadow(0 0 2.5px #22d3ee)', 'aria-hidden': 'true' };
+                  if (_prefersReducedMotion) return h('circle', Object.assign(style, { cx: dot.x, cy: dot.y }));
+                  return h('circle', Object.assign(style, { cx: 0, cy: 0, 'data-circuit-flow-dot': true }),
+                    h('animateMotion', { dur: dot.dur.toFixed(2) + 's', begin: (-dot.offset * dot.dur).toFixed(2) + 's', repeatCount: 'indefinite', path: 'M ' + dot.path.map(function(p) { return p.x + ' ' + p.y; }).join(' L ') }));
+                })
+                ),
+
                 // Electric-field signal pulse: it races around the conductor while
                 // individual charge carriers below remain discrete and visibly slower.
                 !isShort && current > 0.001 && h('g', { 'aria-hidden': 'true', pointerEvents: 'none',clipPath:'url(#circuit-signal-feed)' },
@@ -9030,7 +9317,7 @@ function CircuitActiveLessonLab(props) {
                 // Current direction arrow
                 !isShort && current > 0.01 && h('g', null,
                   h('polygon', { 'data-circuit-current-direction':'source',points: '66,12 59,8 59,16', fill: '#06b6d4', filter: 'drop-shadow(0 0 2px #06b6d4)' }),
-                  h('text', { x: 75, y: 15, fill: '#06b6d4', style: { fontSize: '8px', fontWeight: 'bold', fontFamily: 'monospace' } }, 'I = ' + circuitCurrentText(current))
+                  h('text', { x: 75, y: 15, fill: '#22d3ee', style: { fontSize: '10px', fontWeight: 'bold', fontFamily: 'monospace', paintOrder: 'stroke' }, stroke: '#081921', strokeWidth: 3, strokeLinejoin: 'round' }, 'I = ' + circuitCurrentText(current))
                 ),
 
                 // ── Components: Series layout ──
@@ -9088,7 +9375,7 @@ function CircuitActiveLessonLab(props) {
                               h('circle', { cx: cx, cy: 68, r: 3.2, fill: 'url(#circuit-chrome-terminal)', stroke: '#e2e8f0', strokeWidth: 0.6 }),
                               h('circle', { cx: cx, cy: 86, r: 3.2, fill: 'url(#circuit-chrome-terminal)', stroke: '#e2e8f0', strokeWidth: 0.6 }),
                               h('line', { 'data-circuit-switch-arm':true,x1:cx,y1:68,x2:comp.closed?cx:cx+10,y2:comp.closed?86:80,stroke:comp.closed?'#34d399':'#f87171',strokeWidth:2.6,strokeLinecap:'round' }),
-                              h('text', { x: cx-11, y: 62, textAnchor: 'start', style: { fontSize: '6px', fontWeight: '900', fontFamily: 'system-ui' }, fill: comp.closed ? '#10b981' : '#ef4444' }, comp.closed ? __alloT('stem.circuit.switch_on', 'ON') : __alloT('stem.circuit.switch_off', 'OFF'))
+                              h('text', { x: cx-11, y: 62, textAnchor: 'start', style: { fontSize: '7.5px', fontWeight: '900', fontFamily: 'system-ui' }, fill: comp.closed ? '#10b981' : '#ef4444' }, comp.closed ? __alloT('stem.circuit.switch_on', 'ON') : __alloT('stem.circuit.switch_off', 'OFF'))
                             )
 
                           : comp.type === 'led'
@@ -9108,7 +9395,7 @@ function CircuitActiveLessonLab(props) {
                               h('circle', { cx: cx, cy: 75, r: 15, fill: '#0b1628', stroke: '#22d3ee', strokeWidth: 2 }),
                               h('path', { d: 'M ' + (cx - 10) + ' 69 A 12 12 0 0 1 ' + (cx + 8) + ' 65', fill: 'none', stroke: '#ffffff', strokeWidth: 1, opacity: 0.24, 'aria-hidden': 'true' }),
                               h('text', { x: cx, y: 79, textAnchor: 'middle', style: { fontSize: '12px', fontWeight: '900', fontFamily: 'monospace' }, fill: '#22d3ee' }, 'A'),
-                              current > 0.001 && h('text', { x: cx, y: 66, textAnchor: 'middle', style: { fontSize: '6px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#67e8f9' }, circuitAmps(current) + 'A')
+                              current > 0.001 && h('text', { x: cx, y: 66, textAnchor: 'middle', style: { fontSize: '7.5px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#67e8f9' }, circuitAmps(current) + 'A')
                             )
 
                           : comp.type === 'voltmeter'
@@ -9116,7 +9403,7 @@ function CircuitActiveLessonLab(props) {
                               h('circle', { cx: cx, cy: 75, r: 15, fill: '#0b1628', stroke: '#f59e0b', strokeWidth: 2 }),
                               h('path', { d: 'M ' + (cx - 10) + ' 69 A 12 12 0 0 1 ' + (cx + 8) + ' 65', fill: 'none', stroke: '#ffffff', strokeWidth: 1, opacity: 0.24, 'aria-hidden': 'true' }),
                               h('text', { x: cx, y: 79, textAnchor: 'middle', style: { fontSize: '12px', fontWeight: '900', fontFamily: 'monospace' }, fill: '#f59e0b' }, 'V'),
-                              h('text', { x: cx, y: 66, textAnchor: 'middle', style: { fontSize: '6px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#fde68a' }, voltage.toFixed(1) + 'V')
+                              h('text', { x: cx, y: 66, textAnchor: 'middle', style: { fontSize: '7.5px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#fde68a' }, voltage.toFixed(1) + 'V')
                             )
 
                           : comp.type === 'capacitor'
@@ -9154,20 +9441,20 @@ function CircuitActiveLessonLab(props) {
                         comp.type !== 'switch' && comp.type !== 'ammeter' && comp.type !== 'voltmeter'
                           && h('text', {
                             x: cx,
-                            y: comp.type === 'resistor' ? 112 : (comp.type === 'led' ? 104 : (comp.type === 'capacitor' ? 112 : 100)),
+                            y: comp.type === 'resistor' ? 113 : (comp.type === 'led' ? 104 : (comp.type === 'capacitor' ? 113 : 105)),
                             textAnchor: 'middle',
-                            style: { fontSize: '8px', fontWeight: 'bold', fontFamily: 'monospace' },
-                            fill: '#cbd5e1'
+                            style: { fontSize: '10px', fontWeight: 'bold', fontFamily: 'monospace', paintOrder: 'stroke' }, stroke: '#081921', strokeWidth: 3, strokeLinejoin: 'round',
+                            fill: '#e2e8f0'
                           }, comp.type === 'led' ? circuitForwardVoltage(comp) + 'V LED' : (comp.type === 'capacitor' ? comp.value + '\u00B5F' : comp.value + '\u03A9')),
 
                         // Voltage drop label
                         current > 0.01 && comp.type !== 'switch' && comp.type !== 'ammeter' && comp.type !== 'voltmeter'
                           && h('text', {
                             x: cx,
-                            y: comp.type === 'resistor' ? 120 : (comp.type === 'led' ? 112 : (comp.type === 'capacitor' ? 120 : 108)),
+                            y: comp.type === 'resistor' ? 125 : (comp.type === 'led' ? 116 : (comp.type === 'capacitor' ? 125 : 117)),
                             textAnchor: 'middle',
-                            style: { fontSize: '7px', fontFamily: 'monospace' },
-                            fill: '#38bdf8'
+                            style: { fontSize: '9.5px', fontWeight: 'bold', fontFamily: 'monospace', paintOrder: 'stroke' }, stroke: '#081921', strokeWidth: 3, strokeLinejoin: 'round',
+                            fill: '#7dd3fc'
                           }, circuitVoltageText(compV, 1))
                       );
                     })
@@ -9234,7 +9521,7 @@ function CircuitActiveLessonLab(props) {
                               h('circle', { cx: 208, cy: cy, r: 2.6, fill: 'url(#circuit-chrome-terminal)' }),
                               h('circle', { cx: 232, cy: cy, r: 2.6, fill: 'url(#circuit-chrome-terminal)' }),
                               h('line', { x1: 208, y1: cy, x2: 232, y2: cy, stroke: comp.closed ? '#34d399' : '#f87171', strokeWidth: 2.2, strokeLinecap: 'round', style: { transform: comp.closed ? 'none' : 'rotate(-35deg)', transformOrigin: '208px ' + cy + 'px', transition: 'transform 0.25s ease' } }),
-                              h('text', { x: 220, y: cy - 10, textAnchor: 'middle', style: { fontSize: '7px', fontWeight: '900' }, fill: comp.closed ? '#10b981' : '#ef4444' }, comp.closed ? __alloT('stem.circuit.switch_on', 'ON') : __alloT('stem.circuit.switch_off', 'OFF'))
+                              h('text', { x: 220, y: cy - 11, textAnchor: 'middle', style: { fontSize: '8.5px', fontWeight: '900' }, fill: comp.closed ? '#10b981' : '#ef4444' }, comp.closed ? __alloT('stem.circuit.switch_on', 'ON') : __alloT('stem.circuit.switch_off', 'OFF'))
                             )
 
                           : comp.type === 'led'
@@ -9283,11 +9570,11 @@ function CircuitActiveLessonLab(props) {
 
                         // Value/reading labels (parallel)
                         comp.type !== 'switch' && comp.type !== 'ammeter' && comp.type !== 'voltmeter'
-                          && h('text', { x: 220, y: cy - 10, textAnchor: 'middle', style: { fontSize: '7px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#cbd5e1' }, comp.type === 'led' ? circuitForwardVoltage(comp) + 'V LED' : (comp.type === 'capacitor' ? comp.value + '\u00B5F' : comp.value + '\u03A9')),
+                          && h('text', { x: 220, y: cy - 11, textAnchor: 'middle', style: { fontSize: '9px', fontWeight: 'bold', fontFamily: 'monospace', paintOrder: 'stroke' }, stroke: '#081921', strokeWidth: 3, strokeLinejoin: 'round', fill: '#e2e8f0' }, comp.type === 'led' ? circuitForwardVoltage(comp) + 'V LED' : (comp.type === 'capacitor' ? comp.value + '\u00B5F' : comp.value + '\u03A9')),
 
-                        comp.type === 'ammeter' && h('text', { x: 272, y: cy + 3.5, style: { fontSize: '7px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#22d3ee' }, isIdealParallelBranch2 ? __alloT('stem.circuit.meter_reading_short', 'short') : circuitCurrentText(compI2)),
-                        comp.type === 'voltmeter' && h('text', { x: 272, y: cy + 3.5, style: { fontSize: '7px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#fbbf24' }, voltage.toFixed(1) + 'V'),
-                        comp.type !== 'ammeter' && comp.type !== 'voltmeter' && h('text', { x: 272, y: cy + 3.5, style: { fontSize: '7px', fontFamily: 'monospace' }, fill: '#38bdf8' }, isIdealParallelBranch2 ? __alloT('stem.circuit.meter_reading_short', 'short') : circuitCurrentText(compI2))
+                        comp.type === 'ammeter' && h('text', { x: 272, y: cy + 3.5, style: { fontSize: '9.5px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#22d3ee' }, isIdealParallelBranch2 ? __alloT('stem.circuit.meter_reading_short', 'short') : circuitCurrentText(compI2)),
+                        comp.type === 'voltmeter' && h('text', { x: 272, y: cy + 3.5, style: { fontSize: '9.5px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#fbbf24' }, voltage.toFixed(1) + 'V'),
+                        comp.type !== 'ammeter' && comp.type !== 'voltmeter' && h('text', { x: 272, y: cy + 3.5, style: { fontSize: '9.5px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#7dd3fc' }, isIdealParallelBranch2 ? __alloT('stem.circuit.meter_reading_short', 'short') : circuitCurrentText(compI2))
                       );
                     }),
                 // Drop slot while a part is dragged along the wire.
@@ -9308,30 +9595,6 @@ function CircuitActiveLessonLab(props) {
                   h('text', { x: 170, y: 64, textAnchor: 'middle', fill: '#fecaca', style: { fontSize: '9px', fontWeight: '900', fontFamily: 'system-ui' } }, __alloT('stem.circuit.short_circuit_label', 'SHORT CIRCUIT')),
                   h('text', { x: 170, y: 76, textAnchor: 'middle', fill: '#fda4af', style: { fontSize: '7px', fontWeight: 'bold', fontFamily: 'monospace' } }, __alloT('stem.circuit.short_circuit_detail', 'near-zero resistance • current surge'))
                 ),
-                // Velocity-scaled luminous electron-drift / current energy packet halos (gated on reduced motion)
-                electronDots.length > 0 && h('g', { className: 'circuit-fx-glow', 'aria-hidden': 'true', pointerEvents: 'none' },
-                  electronDots.map(function(dot, i) {
-                    var flowGlow = Math.min(1, Math.log10(1 + Math.max(0, dot.amps || current) * 18) / 1.55);
-                    var haloR = 5.6 + flowGlow * 5.2;
-                    var haloOpacity = Number((0.38 + flowGlow * 0.48).toFixed(2));
-                    if (_prefersReducedMotion) return h('circle', { key: 'eh' + i, cx: dot.x, cy: dot.y, r: haloR, fill: 'url(#circuit-electron-halo)', opacity: haloOpacity });
-                    return h('g', { key: 'eh' + i },
-                      h('circle', { cx: 0, cy: 0, r: haloR, fill: 'url(#circuit-electron-halo)', opacity: haloOpacity },
-                        h('animateMotion', { dur: dot.dur.toFixed(2) + 's', begin: (-dot.offset * dot.dur).toFixed(2) + 's', repeatCount: 'indefinite', path: 'M ' + dot.path.map(function(p) { return p.x + ' ' + p.y; }).join(' L ') })),
-                      flowGlow > 0.25 && h('circle', { cx: 0, cy: 0, r: 1.4 + flowGlow * 0.9, fill: '#ecfeff', opacity: Number((0.5 + flowGlow * 0.45).toFixed(2)) },
-                        h('animateMotion', { dur: dot.dur.toFixed(2) + 's', begin: (-dot.offset * dot.dur).toFixed(2) + 's', repeatCount: 'indefinite', path: 'M ' + dot.path.map(function(p) { return p.x + ' ' + p.y; }).join(' L ') }))
-                    );
-                  })
-                ),
-                // Electron dots
-                electronDots.map(function(dot, i) {
-                  var flowScale = Math.min(1, Math.log10(1 + Math.max(0, dot.amps || current) * 18) / 1.55);
-                  var style = { key: 'e' + i, r: Number((2.6 + flowScale * 1.1).toFixed(2)), fill: '#06b6d4', opacity: 0.9, filter: 'drop-shadow(0 0 2.5px #22d3ee)', 'aria-hidden': 'true' };
-                  if (_prefersReducedMotion) return h('circle', Object.assign(style, { cx: dot.x, cy: dot.y }));
-                  return h('circle', Object.assign(style, { cx: 0, cy: 0, 'data-circuit-flow-dot': true }),
-                    h('animateMotion', { dur: dot.dur.toFixed(2) + 's', begin: (-dot.offset * dot.dur).toFixed(2) + 's', repeatCount: 'indefinite', path: 'M ' + dot.path.map(function(p) { return p.x + ' ' + p.y; }).join(' L ') }));
-                }),
-
                 // Empty state
                 components.length === 0 && h('text', { x: W / 2, y: H / 2, textAnchor: 'middle', fill: '#94a3b8', style: { fontSize: '12px', fontFamily: 'monospace', fontWeight: 'bold' } }, __alloT('stem.circuit.add_components_below', 'Add components below'))
               ),
@@ -9619,9 +9882,11 @@ function CircuitActiveLessonLab(props) {
                   h('div',null,h('span',{className:'circuit-eyebrow'},__alloT('stem.circuit.diagram_view','SCHEMATIC VIEW')),h('h3',{id:'circuit-diagram-title'},__alloT('stem.circuit.circuit_diagram','Circuit diagram'))),
                   h('span',{className:'circuit-diagram-status','data-state':isShort?'warning':current>0?'active':'idle'},h('span',{'aria-hidden':true}),circuitState.label)),
                 renderSchematic(),
+                h(CircuitFlowKey,{React:React,t:cktT,plan:flowPlan,solved:solved,reduced:_prefersReducedMotion}),
                 h('div',{className:'circuit-diagram-footer'},
                   h('span',null,mode==='series'?__alloT('stem.circuit.diagram_series_path','Series · one path'):__alloT('stem.circuit.diagram_parallel_paths','Parallel · separate branches')),
                   h('span',null,__alloT('stem.circuit.diagram_source_current','Source current')+' · '+circuitCurrentText(current)))),
+              components.length>0&&h(CircuitEnergyHill,{React:React,t:cktT,solved:solved,narrow:circuitNarrowScreen()}),
               components.length>0&&h('section',{className:'circuit-part-inspector','aria-label':__alloT('stem.circuit.inspect_a_circuit_component','Inspect a circuit component')},
                 h('div',{className:'circuit-inspector-heading'},h('label',{htmlFor:'circuit-inspect-part'},'Inspect part '),
                 h('select',{id:'circuit-inspect-part',value:selectedIndex,onChange:function(e){upd('selectedPart',Number(e.target.value));}},components.map(function(c,i){return h('option',{key:i,value:i},(i+1)+'. '+c.type);}))),
@@ -9630,6 +9895,7 @@ function CircuitActiveLessonLab(props) {
                   h('div',null,h('dt',null,'Voltage across'),h('dd',null,circuitPreciseVoltageText(selected.voltage))),
                   h('div',null,h('dt',null,'Current through'),h('dd',null,circuitCurrentText(selected.current))),
                   h('div',null,h('dt',null,'Power transferred'),h('dd',null,circuitPowerText(selected.power)))),
+                selected&&h(CircuitPartIVGraph,{React:React,t:cktT,solved:solved,index:selectedIndex,narrow:circuitNarrowScreen()}),
                 selected&&selected.component.type==='resistor'&&(band==='g68'||band==='g912')&&!solved.isShort&&selected.power>.25&&h('p',{className:'circuit-power-warning',role:'note'},__alloT('stem.circuit.resistor_over_rating','This resistor turns {watts} W into heat, more than the ¼ W rating of a typical small resistor. A real one would get hot enough to burn, so use a larger resistance or a resistor rated for more power.').replace('{watts}',String(Number(selected.power.toPrecision(2))))),
                 selected&&['resistor','bulb','capacitor'].indexOf(selected.component.type)!==-1&&h(CircuitValueEditor,{
                   key:selectedIndex+'-'+selected.component.id+'-'+selected.component.type,React:React,t:cktT,value:selected.component.value,
@@ -9654,7 +9920,7 @@ function CircuitActiveLessonLab(props) {
                 h('summary',null,'What this simulation models'),
                 h('p',null,'An ideal 0–24 V DC source; fixed-resistance bulbs; 0.001 Ω ammeters and closed switches; 1 GΩ voltmeters; capacitors open at steady state. LED forward drops are illustrative and vary by real device.'),
                 h('p',null,'Short-circuit currents are ideal-source estimates, not predictions of a real battery. Heating, component failure, general capacitor networks, AC, and arbitrary mixed networks belong in Advanced Simulator. The separate Capacitor time lab models one ideal RC circuit.'),
-                h('p',null,'Moving dots show conventional current from + to − around the external circuit. Electron drift is opposite. Motion and brightness are qualitative, not to scale.'),
+                h('p',null,__alloT('stem.circuit.model_dots_v2','Moving dots show conventional current from + to −. Every dot stands for the same amount of charge, so dot speed is proportional to the current in that wire. Electron drift is opposite and far slower. Brightness is qualitative, not to scale.')),
                 h('a',{href:'https://learn.sparkfun.com/tutorials/light-emitting-diodes-leds/delving-deeper',target:'_blank',rel:'noopener noreferrer'},'LED model reference'),
                 ' · ',h('a',{href:'https://openstax.org/books/physics/pages/19-2-series-circuits',target:'_blank',rel:'noopener noreferrer'},'Series circuit reference'))
             );
@@ -9969,7 +10235,7 @@ function CircuitActiveLessonLab(props) {
             components.length > 0 && !noLoadPath && h('div', { className: 'mt-3 bg-slate-900/40 border border-cyan-500/20 rounded-xl p-3 backdrop-blur-md' },
               h('p', { className: 'text-[0.6875rem] font-bold text-cyan-300 uppercase tracking-wider mb-1.5' }, '\uD83E\uDDE0 ' + __alloT('stem.circuit.mental_model_checks', 'Mental-model checks')),
               h('ul', { className: 'space-y-1 text-[0.6875rem] text-slate-300 leading-snug list-disc list-inside marker:text-cyan-500' },
-                h('li', null, h('b', { className: 'text-cyan-300' }, __alloT('stem.circuit.mmc_electrons_bold', 'Electrons crawl; the signal races. ')), __alloT('stem.circuit.mmc_electrons_body2', 'The glowing dots move fast for visibility, but real electrons drift slowly, usually less than a millimetre per second; the drift panel works it out for this circuit. The electric field that pushes them travels near light speed, so every bulb lights essentially the instant you connect the battery.')),
+                h('li', null, h('b', { className: 'text-cyan-300' }, __alloT('stem.circuit.mmc_electrons_bold', 'Electrons crawl; the signal races. ')), __alloT('stem.circuit.mmc_electrons_body3', 'The glowing dots are a model: each one stands for a packet of charge, and its speed shows the current. Real electrons drift slowly, usually less than a millimetre per second; the drift panel works it out for this circuit. The electric field that pushes them travels near light speed, so every bulb lights essentially the instant you connect the battery.')),
                 mode === 'series'
                   ? h('li', null, h('b', { className: 'text-cyan-300' }, __alloT('stem.circuit.mmc_series_bold', 'Current is not used up. ')), 'The very same ' + current.toFixed(3) + ' A flows through every component in series \u2014 an ammeter reads the same value before AND after each bulb. Energy gets spent along the way; charge does not.')
                   : h('li', null, h('b', { className: 'text-cyan-300' }, __alloT('stem.circuit.mmc_parallel_bold', 'A parallel branch LOWERS total resistance. ')), 'Adding paths gives charge more ways to flow, so total current rises. Total R (' + circuitTotalRText(totalR, current, '\u03A9', '\u221E') + ') is always smaller than the smallest single branch \u2014 counter-intuitive but true.'),

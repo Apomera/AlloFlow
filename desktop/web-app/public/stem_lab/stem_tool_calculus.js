@@ -1679,6 +1679,118 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
       return { h: h, forward: fwd, centred: ctr, forwardError: calcFinite(exact) ? Math.abs(fwd - exact) : NaN, centredError: calcFinite(exact) ? Math.abs(ctr - exact) : NaN };
     });
   }
+  // ══ Picture helpers (visuals pass 2026-11-29): pure, so the drawn shapes are testable ══
+  // SVG units that draw at least px CSS pixels when a W x H viewBox is boxW wide and at most maxH tall.
+  function calcSvgUnits(px, boxW, W, H, maxH) {
+    var s = boxW > 0 && W > 0 ? boxW / W : 1;
+    if (maxH > 0 && H > 0) s = Math.min(s, maxH / H);
+    if (!calcFinite(s) || s <= 0) s = 1;
+    return Math.ceil(px / s * 10) / 10;
+  }
+  // Tick values on a 1-2-5 step, at most maxCount of them.
+  function calcTicks(lo, hi, maxCount) {
+    if (!calcFinite(lo) || !calcFinite(hi) || hi <= lo) return [];
+    var raw = (hi - lo) / Math.max(1, maxCount), p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), m = raw / p;
+    var st = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p, out = [];
+    for (var i = Math.ceil(lo / st - 1e-9); i * st <= hi + st * 1e-9 && out.length < 40; i++) out.push(Math.round(i * st * 1e6) / 1e6);
+    return out;
+  }
+  function calcTickText(v) { return String(Math.round(v * 1000) / 1000).replace('-', '−'); }
+  // A Visualize title that fits its canvas: 14 px when it fits, else 12 px wrapped onto the subtitle's line
+  // (the subtitle then drops; the panels' own labels and the description below say the same).
+  // It leaves 40 px each side, clear of the full-screen button in the corner.
+  function calcVizHeader(c, W, title, sub, yT, yS) {
+    var room = W - 80;
+    c.textAlign = 'center'; c.fillStyle = '#e2e8f0'; c.font = 'bold 14px "Inter", sans-serif';
+    if (c.measureText(title).width <= room) {
+      c.fillText(title, W / 2, yT);
+      c.font = 'italic 12px "Inter", sans-serif'; c.fillStyle = '#94a3b8';
+      if (sub && c.measureText(sub).width <= W - 24) c.fillText(sub, W / 2, yS);
+      return 1;
+    }
+    c.font = 'bold 12px "Inter", sans-serif';
+    var lines = [], line = '';
+    String(title).split(' ').forEach(function(w) { var tryL = line ? line + ' ' + w : w; if (line && c.measureText(tryL).width > room) { lines.push(line); line = w; } else line = tryL; });
+    if (line) lines.push(line);
+    c.fillText(lines[0] || '', W / 2, yT - 2);
+    if (lines.length > 1) c.fillText(lines.slice(1).join(' '), W / 2, yS);
+    return lines.length;
+  }
+  // Read on every step of a running picture, so a change of the setting mid-run takes effect.
+  function calcPrefersReducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+  // The secant a picture draws: forward from x to x + h, or centred from x - h to x + h.
+  // Its slope is the same difference quotient the secant table prints.
+  function calcSecantGeometry(f, x, h, kind) {
+    var c = kind === 'centred', x1 = c ? x - h : x, x2 = x + h, y1 = f(x1), y2 = f(x2);
+    var slope = c ? (f(x + h) - f(x - h)) / (2 * h) : (f(x + h) - f(x)) / h;
+    return { x1: x1, y1: y1, x2: x2, y2: y2, run: c ? 2 * h : h, rise: y2 - y1, slope: slope, ok: calcFinite(slope) && calcFinite(y1) && calcFinite(y2) };
+  }
+  // The h values the "shrink h" run steps through, from the student's h down to the slider's smallest.
+  var CALC_H_STEPS = [2, 1.5, 1, 0.75, 0.5, 0.35, 0.25, 0.15, 0.1, 0.06, 0.04, 0.02];
+  function calcHSweep(fromH) {
+    var h0 = calcFinite(fromH) ? fromH : 1, out = CALC_H_STEPS.filter(function(v) { return v < h0 - 1e-9; });
+    if (out.length < 3) return CALC_H_STEPS.slice();
+    return [Math.round(h0 * 100) / 100].concat(out);
+  }
+  // x values for the slope-graph sweep: about 40 even steps across [lo, hi].
+  function calcXSweep(lo, hi, steps) {
+    if (!calcFinite(lo) || !calcFinite(hi) || hi <= lo) return [];
+    var n = Math.max(2, Math.min(80, Math.round(steps || 40))), out = [];
+    for (var i = 0; i <= n; i++) out.push(Math.round((lo + (hi - lo) * i / n) * 1000) / 1000);
+    return out;
+  }
+  // The area one Riemann piece adds, written as calcRiemann writes its sum, so the pieces add to its value.
+  function calcPieceArea(p) {
+    if (!p) return NaN;
+    if (p.type === 'simp') return (p.hL + 4 * p.hM + p.hR) * (p.w / 2) / 3;
+    if (p.type === 'trap') return (p.hL + p.hR) / 2 * p.w;
+    return p.h * p.w;
+  }
+  // The running total after the first `count` pieces, added left to right.
+  function calcRunningSum(pieces, count) {
+    var list = Array.isArray(pieces) ? pieces : [], k = Math.max(0, Math.min(list.length, Math.floor(calcFinite(count) ? count : list.length))), sum = 0;
+    for (var i = 0; i < k; i++) sum += calcPieceArea(list[i]);
+    return { total: sum, count: k, of: list.length };
+  }
+  // Frames for "add the pieces": at most 40, the last one holds every piece.
+  function calcSumFrames(count) {
+    var n = Math.max(0, Math.floor(calcFinite(count) ? count : 0)), F = Math.min(n, 40), out = [];
+    for (var i = 1; i <= F; i++) { var k = Math.round(i * n / F); if (!out.length || out[out.length - 1] !== k) out.push(k); }
+    return out;
+  }
+  // The n values "watch n grow" steps through (even only for Simpson), ending at maxN.
+  function calcNSweep(method, maxN) {
+    var top = Math.max(2, Math.min(200, Math.round(calcFinite(maxN) ? maxN : 50))), out = [];
+    [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 32, 40, 50, 64, 80, 100, 128, 160, 200].forEach(function(n) {
+      var v = method === 'simpson' ? n + (n % 2) : n;
+      if (v <= top && out.indexOf(v) < 0) out.push(v);
+    });
+    if (out[out.length - 1] !== top && !(method === 'simpson' && top % 2)) out.push(top);
+    return out;
+  }
+  // The slope strip under the Derivative graph: the y window, the traced points and the current marks,
+  // every value read from the tool's own f′ and the secant the main graph draws.
+  function calcSlopeStrip(df, lo, hi, xs, x0, secSlope) {
+    var ys = [], i, v;
+    for (i = 0; i <= 80; i++) { v = df(lo + (hi - lo) * i / 80); if (calcFinite(v)) ys.push(v); }
+    var cur = df(x0);
+    if (calcFinite(cur)) ys.push(cur);
+    var sorted = ys.slice().sort(function(p, q) { return p - q; });
+    var qlo = sorted.length ? sorted[Math.floor(sorted.length * 0.03)] : -1, qhi = sorted.length ? sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.97) - 1)] : 1;
+    var ylo = Math.min(qlo, 0), yhi = Math.max(qhi, 0), span = yhi - ylo || 2;
+    var seen = {}, trail = [];
+    (Array.isArray(xs) ? xs : []).forEach(function(x) {
+      if (!calcFinite(x) || x < lo - 1e-9 || x > hi + 1e-9) return;
+      var key = Math.round(x * 100);
+      if (seen[key] || trail.length >= 200) return;
+      seen[key] = true;
+      var s = df(x);
+      if (calcFinite(s)) trail.push({ x: x, s: s });
+    });
+    return { yR: { min: ylo - span * 0.12, max: yhi + span * 0.12 }, trail: trail, cur: { x: x0, s: cur, ok: calcFinite(cur) }, sec: { x: x0, s: secSlope, ok: calcFinite(secSlope) } };
+  }
   // One-sided limits from tables of values, then the kind of behaviour at a.
   var CALC_LIMIT_HS = [0.1, 0.01, 0.001, 0.0001, 0.00001];
   function calcOneSide(f, a, side) {
@@ -2768,7 +2880,9 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
     secantRows: calcSecantRows, limitProbe: calcLimitProbe, epsDeltaCheck: calcEpsDeltaCheck, maxDelta: calcMaxDelta,
     genQuiz: calcGenQuiz, quizMisconception: calcQuizMisconception, quizAnswerIsCorrect: calcQuizAnswerIsCorrect, methodMisconception: calcMethodMisconception, shapeFacts: calcShapeFacts,
     genMatch: calcGenMatch, sameShape: calcSameShape, taylorCoefficient: function(name, k) { return CALC_TAYLOR_FUNCS[name] ? calcFracText(CALC_TAYLOR_FUNCS[name](k)) : null; },
-    modesByBand: CALC_MODES_BY_BAND, quadText: calcQuadText
+    modesByBand: CALC_MODES_BY_BAND, quadText: calcQuadText,
+    svgUnits: calcSvgUnits, ticks: calcTicks, secantGeometry: calcSecantGeometry, hSweep: calcHSweep, xSweep: calcXSweep,
+    pieceArea: calcPieceArea, runningSum: calcRunningSum, sumFrames: calcSumFrames, nSweep: calcNSweep, slopeStrip: calcSlopeStrip
   });
 
   // WCAG 1.4.3 high contrast: flatten the gradient Snapshot button under HC green ink.
@@ -3466,9 +3580,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           // Title
           c.fillStyle = '#e2e8f0'; c.textAlign = 'center';
           c.font = 'bold 14px "Inter", sans-serif';
-          c.fillText('\uD83D\uDD0D ' + __alloT('stem.calculus.viz_zoom_title', 'Zoom to Linearity: what IS a derivative?'), W/2, 20);
-          c.font = 'italic 10px "Inter", sans-serif'; c.fillStyle = '#94a3b8';
-          c.fillText(__alloT('stem.calculus.viz_zoom_sub', 'Zoom in far enough and a smooth curve looks like a straight line. That line\u2019s slope is f\u2032(x\u2080).'), W/2, 36);
+          calcVizHeader(c, W, '\uD83D\uDD0D ' + __alloT('stem.calculus.viz_zoom_title', 'Zoom to Linearity: what IS a derivative?'), __alloT('stem.calculus.viz_zoom_sub', 'Zoom in far enough and a smooth curve looks like a straight line. That line\u2019s slope is f\u2032(x\u2080).'), 20, 36);
 
           var x0 = vizAnimate(ls, 'x0') && vizAnimate(ls, 'zoom') ? Math.sin(t / 90) * 2 : ls.vizX0;
           // Zoom factor: slow sine ping-pong 1x .. 100x while nothing has been touched
@@ -3550,12 +3662,12 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           c.fillStyle = '#60a5fa'; c.textAlign = 'left';
           c.font = 'bold 12px "Inter", sans-serif';
           c.fillText(zTxt, Lx + 18, Ty + 28);
-          c.font = 'bold 10px "Inter", sans-serif'; c.fillStyle = '#34d399';
+          c.font = 'bold 12px "Inter", sans-serif'; c.fillStyle = '#34d399';
           c.fillText(fillT(__alloT('stem.calculus.viz_slope_readout', 'slope {s}'), { s: slope.toFixed(4) }), Lx + 18, Ty + 44);
 
           // Small legend
           c.textAlign = 'right';
-          c.fillStyle = '#f87171'; c.font = 'bold 10px "Inter", sans-serif';
+          c.fillStyle = '#f87171'; c.font = 'bold 12px "Inter", sans-serif';
           c.fillText('\u2014 f(x)', Rx - 10, Ty + 20);
           c.fillStyle = '#34d399';
           c.fillText('\u2014 ' + __alloT('stem.calculus.viz_tangent_at', 'tangent at x\u2080'), Rx - 10, Ty + 36);
@@ -3571,8 +3683,8 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           c.fillStyle = '#fde047';
           c.fillRect(gx - 3, scrubY - 2, 6, 22);
           c.fillStyle = '#94a3b8'; c.textAlign = 'center';
-          c.font = '9px "Inter", sans-serif';
-          c.fillText(fillT(__alloT('stem.calculus.viz_x0_readout', 'x\u2080 = {x}'), { x: x0.toFixed(2) }), W/2, H - 8);
+          c.font = '12px "Inter", sans-serif';
+          c.fillText(fillT(__alloT('stem.calculus.viz_x0_readout', 'x\u2080 = {x}'), { x: x0.toFixed(2) }), W/2, H - 2);
         }
 
         // ── VIEW 2: Tangent Explorer (curve + tangent + f'(x) trace) ──
@@ -3580,9 +3692,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           // Title
           c.fillStyle = '#e2e8f0'; c.textAlign = 'center';
           c.font = 'bold 14px "Inter", sans-serif';
-          c.fillText('\uD83D\uDCCD ' + __alloT('stem.calculus.viz_tangent_title', 'Tangent Explorer: the derivative is itself a function'), W/2, 20);
-          c.font = 'italic 10px "Inter", sans-serif'; c.fillStyle = '#94a3b8';
-          c.fillText(__alloT('stem.calculus.viz_tangent_sub', 'Left: f(x) with its tangent line. Right: f\u2032(x), with a dot at the same x\u2080.'), W/2, 36);
+          calcVizHeader(c, W, '\uD83D\uDCCD ' + __alloT('stem.calculus.viz_tangent_title', 'Tangent Explorer: the derivative is itself a function'), __alloT('stem.calculus.viz_tangent_sub', 'Left: f(x) with its tangent line. Right: f\u2032(x), with a dot at the same x\u2080.'), 20, 36);
 
           // Two panels side by side
           var gap = 12;
@@ -3641,7 +3751,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           drawCalcBeacon(c, mx, my, 5.2, '#fde047', 'rgba(253,224,71,0.72)', t);
 
           c.fillStyle = '#f87171'; c.textAlign = 'left';
-          c.font = 'bold 11px "Inter", sans-serif';
+          c.font = 'bold 12px "Inter", sans-serif';
           c.fillText('f(x)', Lx1 + 8, Ty + 16);
 
           // Right panel: f'(x) traced
@@ -3680,12 +3790,12 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           }
 
           c.fillStyle = '#34d399'; c.textAlign = 'left';
-          c.font = 'bold 11px "Inter", sans-serif';
+          c.font = 'bold 12px "Inter", sans-serif';
           c.fillText("f\u2032(x)", Lx2 + 8, Ty + 16);
 
           // Bottom readout
           c.fillStyle = '#fde047'; c.textAlign = 'center';
-          c.font = 'bold 11px "Inter", sans-serif';
+          c.font = 'bold 12px "Inter", sans-serif';
           c.fillText(fillT(__alloT('stem.calculus.viz_tangent_readout', 'x\u2080 = {x}   f(x\u2080) = {y}   f\u2032(x\u2080) = slope = {s}'), { x: x0.toFixed(2), y: y0.toFixed(2), s: slope.toFixed(2) }), W/2, H - 12);
         }
 
@@ -3694,9 +3804,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           // Title
           c.fillStyle = '#e2e8f0'; c.textAlign = 'center';
           c.font = 'bold 14px "Inter", sans-serif';
-          c.fillText('\u2B50 ' + __alloT('stem.calculus.viz_ftc_title', 'Fundamental Theorem of Calculus: the slope of the area IS the curve'), W/2, 20);
-          c.font = 'italic 10px "Inter", sans-serif'; c.fillStyle = '#94a3b8';
-          c.fillText(__alloT('stem.calculus.viz_ftc_sub', 'Left: shaded signed area A(x) under f. Right: the graph of A(x). Its slope at any x equals f(x).'), W/2, 36);
+          calcVizHeader(c, W, '\u2B50 ' + __alloT('stem.calculus.viz_ftc_title', 'Fundamental Theorem of Calculus: the slope of the area IS the curve'), __alloT('stem.calculus.viz_ftc_sub', 'Left: shaded signed area A(x) under f. Right: the graph of A(x). Its slope at any x equals f(x).'), 20, 36);
 
           var gap = 12;
           var panelW = (W - gap - 40) / 2;
@@ -3824,16 +3932,16 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
           // Panel labels
           c.fillStyle = '#f87171'; c.textAlign = 'left';
-          c.font = 'bold 11px "Inter", sans-serif';
+          c.font = 'bold 12px "Inter", sans-serif';
           c.fillText(__alloT('stem.calculus.viz_ftc_left_label', 'f(x), shaded area = A(x)'), Lx1 + 8, Ty + 16);
           c.fillStyle = '#60a5fa';
           c.fillText('A(x) = \u222B\u208B\u2083\u02E3 f(t) dt', Lx2 + 8, Ty + 16);
-          c.fillStyle = '#34d399'; c.font = 'bold 10px "Inter", sans-serif';
+          c.fillStyle = '#34d399'; c.font = 'bold 12px "Inter", sans-serif';
           c.fillText(fillT(__alloT('stem.calculus.viz_ftc_tangent', 'slope of tangent = {s}'), { s: fAtS.toFixed(2) }), Lx2 + 8, Ty + 30);
 
           // Bottom big insight
           c.fillStyle = '#fde047'; c.textAlign = 'center';
-          c.font = 'bold 11px "Inter", sans-serif';
+          c.font = 'bold 12px "Inter", sans-serif';
           c.fillText(fillT(__alloT('stem.calculus.viz_ftc_readout', 'x = {x}   A(x) = {a}   A\u2032(x) = {s}, the same as f(x)'), { x: sweepX.toFixed(2), a: aAtS.toFixed(3), s: fAtS.toFixed(3) }), W/2, H - 10);
         }
 
@@ -3939,9 +4047,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
         function drawRiemannAnimator(c, W, H, fn, ls, t) {
           c.fillStyle = '#e2e8f0'; c.textAlign = 'center';
           c.font = 'bold 14px "Inter", sans-serif';
-          c.fillText('\uD83C\uDFAC ' + __alloT('stem.calculus.viz_riemann_title', 'Riemann Animator: as n grows, every method converges'), W/2, 18);
-          c.font = 'italic 10px "Inter", sans-serif'; c.fillStyle = '#94a3b8';
-          c.fillText(__alloT('stem.calculus.viz_riemann_sub', 'Left, right, midpoint and trapezoid sums side by side; the errors shrink toward 0.'), W/2, 32);
+          calcVizHeader(c, W, '\uD83C\uDFAC ' + __alloT('stem.calculus.viz_riemann_title', 'Riemann Animator: as n grows, every method converges'), __alloT('stem.calculus.viz_riemann_sub', 'Left, right, midpoint and trapezoid sums side by side; the errors shrink toward 0.'), 18, 33);
 
           // n ramps 1..256 on a log scale while animating; otherwise the n slider rules.
           var n;
@@ -4055,18 +4161,21 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               c.restore();
             }
             // Panel label + error
-            c.fillStyle = m.col; c.textAlign = 'left';
-            c.font = 'bold 11px "Inter", sans-serif';
-            c.fillText(m.lbl, Lx + 6, Ty + 13);
-            var err = Math.abs(approx - exactAcc);
+            var err = Math.abs(approx - exactAcc), errTxt = fillT(__alloT('stem.calculus.viz_err', 'error {e}'), { e: err.toFixed(4) });
+            c.font = 'bold 12px "Inter", sans-serif'; c.textAlign = 'left';
+            var lblW = c.measureText(m.lbl).width, errW = c.measureText(errTxt).width, twoRows = lblW + errW + 20 > Rx - Lx;
+            c.fillStyle = ls.isHC ? '#000000' : 'rgba(11,19,38,0.88)';
+            c.fillRect(Lx + 2, Ty + 2, lblW + 8, 16);
+            c.fillRect(Rx - errW - 10, Ty + (twoRows ? 19 : 2), errW + 8, 16);
+            c.fillStyle = m.col;
+            c.fillText(m.lbl, Lx + 6, Ty + 14);
             c.fillStyle = '#e2e8f0'; c.textAlign = 'right';
-            c.font = 'bold 10px "Inter", sans-serif';
-            c.fillText(fillT(__alloT('stem.calculus.viz_err', 'error {e}'), { e: err.toFixed(4) }), Rx - 6, Ty + 13);
+            c.fillText(errTxt, Rx - 6, Ty + (twoRows ? 31 : 14));
           });
 
           // Footer: n readout + exact value
           c.fillStyle = '#fde047'; c.textAlign = 'center';
-          c.font = 'bold 11px "Inter", sans-serif';
+          c.font = 'bold 12px "Inter", sans-serif';
           c.fillText(fillT(__alloT('stem.calculus.viz_riemann_readout', 'n = {n}. Reference integral \u2248 {v}.'), { n: n, v: exactAcc.toFixed(4) }), W/2, H - 12);
         }
 
@@ -5071,8 +5180,16 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
         var narrow = viewW < 640;
         var plotBoxW = ui.plotW || Math.max(280, Math.min(1024, viewW - 56));
         var intPlotW = Math.round(Math.max(GRAPH_W, Math.min(1100, H * plotBoxW / (plotBoxW >= 640 ? 330 : 260))));
+        // A running picture shows one frame of h, x₀, n or the piece count. Nothing is saved until it ends.
+        var predictOpenNow = !!d.predictMode && !d.predictSubmitted;
+        var anim = ui.anim && ui.anim.tab === tab && Array.isArray(ui.anim.seq) && ui.anim.seq.length && !(predictOpenNow && (ui.anim.kind === 'sum' || ui.anim.kind === 'n')) ? ui.anim : null;
+        var animVal = anim ? anim.seq[Math.max(0, Math.min(anim.seq.length - 1, Math.floor(anim.k) || 0))] : null;
+        var x0Saved = x0, dhSaved = dh, nSaved = nRects;
+        if (anim && anim.kind === 'x' && finiteCoord(animVal)) x0 = animVal;
+        if (anim && anim.kind === 'h' && finiteCoord(animVal)) dh = animVal;
+        if (anim && anim.kind === 'n' && finiteCoord(animVal)) nRects = normalizeCalculusSubdivisions(animVal, mode);
         var gmMain = buildGraphModel(evalF, evalDeriv, xMin, xMax2, nRects, mode, x0, dh, useTyped,
-          tab === 'integral' ? { W: intPlotW, xR: ui.boundDrag && ui.boundDrag.xR ? ui.boundDrag.xR : null } : null);
+          tab === 'integral' || tab === 'derivative' ? { W: intPlotW, xR: tab === 'integral' && ui.boundDrag && ui.boundDrag.xR ? ui.boundDrag.xR : null } : null);
         var xR = gmMain.xR, yR = gmMain.yR, toSX = gmMain.toSX, toSY = gmMain.toSY, svgPoint = gmMain.svgPoint;
         var rects = gmMain.rects, area = gmMain.area, dx = (xMax2 - xMin) / nRects;
         var areaOk = finiteCoord(area);
@@ -5193,6 +5310,56 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
         // A verdict held over from another function or interval is not an answer to this one.
         var overUnderChecked = !!d.overUnderChecked && !ouPending && areaOk;
         var predictOpen = predictMode && !predictSubmitted;
+
+        // ── Running pictures: shrink h, sweep x₀, add the pieces, grow n (visuals pass 2026-11-29) ──
+        // Keys tie a finished trail to the picture it was made on; a new function, interval or x₀ drops it.
+        var secKey = probKey + '|' + x0Saved + '|' + secantKind;
+        var sumKey = probKey + '|' + mode + '|' + nSaved;
+        var nRunOk = tab === 'integral' && exactOk && areaOk && !ouPending && !predictOpen;
+        var sumRunOk = tab === 'integral' && areaOk && !predictOpen;
+        var stopAnim = function() { _uiState[1](function(prev) { return Object.assign({}, prev, { anim: null }); }); };
+        var startAnim = function(kind, seq, ms, key) {
+          if (!seq || !seq.length) return;
+          var an = { kind: kind, seq: seq, k: 0, ms: ms, key: key, tab: tab };
+          if (calcPrefersReducedMotion()) { _animEnd.current(an); return; }
+          _uiState[1](function(prev) { return Object.assign({}, prev, { anim: an, sumDone: kind === 'sum' ? null : prev.sumDone }); });
+        };
+        var _animEnd = React.useRef(null);
+        _animEnd.current = function(an) {
+          var last = an.seq[an.seq.length - 1], first = an.seq[0];
+          if (an.kind === 'h') {
+            var kind = secantKind === 'centred' ? 'centred' : 'forward';
+            var g0 = calcSecantGeometry(evalF, x0Saved, first, kind), g1 = calcSecantGeometry(evalF, x0Saved, last, kind);
+            _uiState[1](function(prev) { return Object.assign({}, prev, { anim: null, secTrail: { key: an.key, hs: an.seq.slice() } }); });
+            upd('secantH', last);
+            say(fillT(__alloT('stem.calculus.v1129_sr_h_done', 'h shrank from {a} to {b}. The secant slope went from {s} to {e}. The tangent slope is {t}.'), { a: calcFmtNum(first), b: calcFmtNum(last), s: fix(g0.slope, 3), e: fix(g1.slope, 3), t: fix(evalDeriv(x0Saved), 3) }));
+          } else if (an.kind === 'x') {
+            _uiState[1](function(prev) {
+              var had = prev.slopeTrail && prev.slopeTrail.key === an.key ? prev.slopeTrail.xs : [];
+              return Object.assign({}, prev, { anim: null, slopeTrail: { key: an.key, xs: had.concat(an.seq).slice(-240) } });
+            });
+            say(fillT(__alloT('stem.calculus.v1129_sr_x_done', 'Traced the slope at {n} points from x = {a} to x = {b}. Each green dot is f′(x), the slope of f at that x.'), { n: an.seq.length, a: calcFmtNum(first), b: calcFmtNum(last) }));
+          } else if (an.kind === 'sum') {
+            _uiState[1](function(prev) { return Object.assign({}, prev, { anim: null, sumDone: an.key }); });
+            say(fillT(__alloT('stem.calculus.v1129_sr_sum_done', 'All {n} pieces are added. Their total is {s}, the {method} sum.'), { n: rects.length, s: fix(area, 4), method: methodWord(mode) }));
+          } else if (an.kind === 'n') {
+            var np = boundPatch('n', last);
+            delete np.nExplored; // watching is not exploring: the quest flag waits for the student's own slider move
+            var r0 = calcRiemann(evalF, xMin, xMax2, first, mode), r1 = calcRiemann(evalF, xMin, xMax2, last, mode);
+            _uiState[1](function(prev) { return Object.assign({}, prev, { anim: null }); });
+            updMany(np);
+            say(fillT(__alloT('stem.calculus.v1129_sr_n_done', 'n grew from {a} to {b}. The {method} sum went from {s} to {e}. The exact integral is {x}.'), { a: r0.n, b: r1.n, method: methodWord(mode), s: fix(r0.value, 4), e: fix(r1.value, 4), x: fix(exact, 4) }));
+          }
+        };
+        React.useEffect(function() {
+          var an = ui.anim;
+          if (!an) return;
+          var keyNow = an.kind === 'h' ? secKey : an.kind === 'x' ? probKey : sumKey;
+          if (an.tab !== tab || an.key !== keyNow || ((an.kind === 'sum' || an.kind === 'n') && predictOpen) || (an.kind === 'n' && ouPending)) { stopAnim(); return; }
+          if (an.k >= an.seq.length - 1 || calcPrefersReducedMotion()) { _animEnd.current(an); return; }
+          var id = setTimeout(function() { _uiState[1](function(prev) { return prev.anim === an ? Object.assign({}, prev, { anim: Object.assign({}, an, { k: an.k + 1 }) }) : prev; }); }, an.ms || 300);
+          return function() { clearTimeout(id); };
+        }, [ui.anim, tab, predictOpen, ouPending]);
 
         // Compare the computed estimate with the exact integral. Monotonicity still
         // supplies the conceptual explanation, while non-monotonic curves use the signed error.
@@ -5466,8 +5633,21 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           opts = opts || {};
           var W = m.W || GRAPH_W;
           var sX = m.toSX, sY = m.toSY, okRect = function(v) { return finiteCoord(v); };
-          var secant = opts.secant || null, showSec = opts.showTangent && secant && m.h > 0.05;
-          return h('svg', { viewBox: '0 0 '+W+' '+H, className: 'w-full bg-white rounded-xl border-2 border-red-200 shadow-sm', style:{maxHeight: opts.maxH || '280px', display:'block'}, role:'img', 'aria-label': opts.label || '' },
+          // The secant is drawn at every h the slider allows: at h = 0.02 it lies on the tangent, which is the point.
+          var secant = opts.secant || null, showSec = opts.showTangent && secant && m.h > 0;
+          // Text sized from the box the plot is drawn in, so it reads at 12 px or more on a phone.
+          var maxHpx = parseFloat(opts.maxH || '280px') || 280;
+          var fu = calcSvgUnits(12.5, opts.boxW || plotBoxW, W, H, maxHpx);
+          var ink = isContrast ? '#ffff00' : '#334155', halo = isContrast ? '#000000' : '#ffffff';
+          var haloText = function(key, x, y, anchor, fill, text, extra) {
+            return h('text', Object.assign({ key: key, x: x, y: y, textAnchor: anchor, fill: isContrast ? '#ffff00' : fill, stroke: halo, strokeWidth: fu * 0.28, strokeLinejoin: 'round', paintOrder: 'stroke', style: { fontSize: fu + 'px', fontWeight: 700 } }, extra || {}), text);
+          };
+          var pieces = typeof opts.showCount === 'number' ? m.rects.slice(0, Math.max(0, opts.showCount)) : m.rects;
+          var xTicks = opts.ticks ? calcTicks(m.xR.min, m.xR.max, Math.max(2, Math.floor((W - 2 * pad) / (fu * 5)))) : [];
+          var yTicks = opts.ticks ? calcTicks(m.yR.min, m.yR.max, Math.max(2, Math.floor((H - 2 * pad) / (fu * 2.4)))) : [];
+          var axisY = Math.max(pad + fu, Math.min(H - pad - 4, sY(0) + fu + 3));
+          var secG = showSec && opts.riseRun ? calcSecantGeometry(m.f, m.x0, m.h, secant === 'centred' ? 'centred' : 'forward') : null;
+          return h('svg', { viewBox: '0 0 '+W+' '+H, className: 'w-full bg-white rounded-xl border-2 border-red-200 shadow-sm', style:{maxHeight: opts.maxH || '280px', display:'block'}, role:'img', 'aria-label': opts.label || '', 'data-calc-fig': opts.fig || null },
             h('defs', null,
               h('linearGradient', { id: 'calcPosRibbon', x1: '0', y1: '0', x2: '0', y2: '1' },
                 h('stop', { offset: '0%', stopColor: '#2563eb', stopOpacity: 0.34 }),
@@ -5478,11 +5658,11 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               h('linearGradient', { id: 'calcSimpRibbon', x1: '0', y1: '0', x2: '0', y2: '1' },
                 h('stop', { offset: '0%', stopColor: '#9333ea', stopOpacity: 0.30 }),
                 h('stop', { offset: '100%', stopColor: '#a855f7', stopOpacity: 0.08 }))),
-            (function(){var gs=[];for(var gx=Math.ceil(m.xR.min);gx<=m.xR.max;gx++){var gsx=sX(gx);if(gsx>pad&&gsx<W-pad)gs.push(h('line',{key:'g'+gx,x1:gsx,y1:pad,x2:gsx,y2:H-pad,stroke:isContrast?'#334155':'#e2e8f0',strokeWidth:0.7}));}for(var gy=1;gy<=4;gy++){var gsy=pad+(gy/5)*(H-2*pad);gs.push(h('line',{key:'gy'+gy,x1:pad,y1:gsy,x2:W-pad,y2:gsy,stroke:isContrast?'#334155':'#f1f5f9',strokeWidth:0.7}));}return gs;})(),
+            (function(){var gs=[];for(var gx=Math.ceil(m.xR.min);gx<=m.xR.max;gx++){var gsx=sX(gx);if(gsx>pad&&gsx<W-pad)gs.push(h('line',{key:'g'+gx,x1:gsx,y1:pad,x2:gsx,y2:H-pad,stroke:isContrast?'#334155':'#e2e8f0',strokeWidth:0.7}));}if(opts.ticks){yTicks.forEach(function(tv){var ty=sY(tv);if(tv!==0&&ty>pad&&ty<H-pad)gs.push(h('line',{key:'gy'+tv,x1:pad,y1:ty,x2:W-pad,y2:ty,stroke:isContrast?'#334155':'#e2e8f0',strokeWidth:0.7}));});return gs;}for(var gy=1;gy<=4;gy++){var gsy=pad+(gy/5)*(H-2*pad);gs.push(h('line',{key:'gy'+gy,x1:pad,y1:gsy,x2:W-pad,y2:gsy,stroke:isContrast?'#334155':'#f1f5f9',strokeWidth:0.7}));}return gs;})(),
             h('line',{x1:pad,y1:sY(0),x2:W-pad,y2:sY(0),stroke:'#64748b',strokeWidth:1.6}),
             m.xR.min < 0 && m.xR.max > 0 && h('line',{x1:sX(0),y1:pad,x2:sX(0),y2:H-pad,stroke:'#64748b',strokeWidth:1.6}),
             opts.showRects && h('rect',{x:sX(m.lo),y:pad,width:Math.abs(sX(m.hi)-sX(m.lo)),height:H-2*pad,fill:'none',stroke:'#ef4444',strokeWidth:1,strokeDasharray:'4 2'}),
-            opts.showRects && m.rects.map(function(r,i){
+            opts.showRects && pieces.map(function(r,i){
               if(r.type==='trap'){if(!okRect(r.hL)||!okRect(r.hR))return null;var pts=sX(r.x)+','+sY(0)+' '+sX(r.x)+','+sY(r.hL)+' '+sX(r.x+r.w)+','+sY(r.hR)+' '+sX(r.x+r.w)+','+sY(0);var tpos=(r.hL+r.hR)>=0;return h('polygon',{key:i,points:pts,fill:tpos?'url(#calcPosRibbon)':'url(#calcNegRibbon)',stroke:tpos?'#2563eb':'#ea580c',strokeWidth:0.9});}
               if(r.type==='simp'){if(!okRect(r.hL)||!okRect(r.hM)||!okRect(r.hR))return null;var sp=[sX(r.x)+','+sY(0)];for(var sp2=0;sp2<=10;sp2++){var st=sp2/10,spx=r.x+st*r.w,spy=r.hL*(1-st)*(1-2*st)+4*r.hM*st*(1-st)+r.hR*st*(2*st-1);sp.push(sX(spx)+','+sY(spy));}sp.push(sX(r.x+r.w)+','+sY(0));return h('polygon',{key:i,points:sp.join(' '),fill:'url(#calcSimpRibbon)',stroke:'#9333ea',strokeWidth:0.9});}
               if(!okRect(r.h))return null;
@@ -5490,6 +5670,34 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 h('rect',{x:sX(r.x),y:r.h>=0?sY(r.h):sY(0),width:Math.abs(sX(r.x+r.w)-sX(r.x)),height:Math.abs(sY(r.h)-sY(0)),fill:r.h>=0?'rgba(59,130,246,0.18)':'rgba(249,115,22,0.22)',stroke:r.h>=0?'#2563eb':'#ea580c',strokeWidth:0.9}),
                 h('rect',{x:sX(r.x),y:r.h>=0?sY(r.h):sY(0),width:Math.abs(sX(r.x+r.w)-sX(r.x)),height:Math.abs(sY(r.h)-sY(0)),fill:r.h>=0?'url(#calcPosRibbon)':'url(#calcNegRibbon)',fillOpacity:0.55,stroke:'none'}));
             }),
+            // Pieces added so far (the "add the pieces" run): a line marks where the sum has reached.
+            opts.showRects && typeof opts.showCount === 'number' && pieces.length > 0 && pieces.length < m.rects.length && (function() {
+              var lastP = pieces[pieces.length - 1], ex = sX(lastP.x + lastP.w);
+              return finiteCoord(ex) ? h('line', { x1: ex, y1: pad, x2: ex, y2: H - pad, stroke: isContrast ? '#ffff00' : '#0f172a', strokeWidth: 2.2, 'data-calc-sum-edge': true }) : null;
+            })(),
+            // Earlier secants, faded: the trail the secant leaves as h shrinks.
+            showSec && (opts.ghosts || []).map(function(g, gi) {
+              if (!g || !g.ok) return null;
+              var gl = Math.max(m.xR.min, Math.min(g.x1, g.x2) - 0.4), gr = Math.min(m.xR.max, Math.max(g.x1, g.x2) + 0.4);
+              var p1 = m.svgPoint(gl, g.y1 + g.slope * (gl - g.x1)), p2 = m.svgPoint(gr, g.y1 + g.slope * (gr - g.x1)), pe = m.svgPoint(g.x2, g.y2);
+              if (!p1 || !p2) return null;
+              return h('g', { key: 'gh' + gi, 'data-calc-ghost-secant': g.slope },
+                h('polyline', { points: p1 + ' ' + p2, fill: 'none', stroke: isContrast ? '#ffb000' : '#b45309', strokeWidth: 1.6, strokeOpacity: 0.55 }),
+                pe && h('circle', { cx: +pe.split(',')[0], cy: +pe.split(',')[1], r: 3.2, fill: isContrast ? '#ffb000' : '#b45309', fillOpacity: 0.5 }));
+            }),
+            // Run and rise of the current secant: slope = rise ÷ run, the difference quotient itself.
+            secG && secG.ok && (function() {
+              var ax = sX(secG.x1), bx = sX(secG.x2), ay = sY(secG.y1), cy = sY(secG.y2), legC = isContrast ? '#ffb000' : '#92400e';
+              if (![ax, bx, ay, cy].every(finiteCoord)) return null;
+              var runTxt = fillT(secant === 'centred' ? __alloT('stem.calculus.v1129_leg_run_2h', 'run 2h = {v}') : __alloT('stem.calculus.v1129_leg_run_h', 'run h = {v}'), { v: calcFmtNum(Math.round(secG.run * 100) / 100) });
+              var riseTxt = fillT(__alloT('stem.calculus.v1129_leg_rise', 'rise {v}'), { v: calcTickText(Math.round(secG.rise * 100) / 100) });
+              var up = cy < ay, nearRight = bx > W - pad - fu * 5;
+              return h('g', { 'data-calc-rise-run': secG.slope },
+                h('line', { x1: ax, y1: ay, x2: bx, y2: ay, stroke: legC, strokeWidth: 1.8 }),
+                h('line', { x1: bx, y1: ay, x2: bx, y2: cy, stroke: legC, strokeWidth: 1.8 }),
+                Math.abs(bx - ax) >= fu * 3.2 && haloText('run', (ax + bx) / 2, up ? Math.min(H - pad - 2, ay + fu + 2) : Math.max(pad + fu, ay - 5), 'middle', '#92400e', runTxt),
+                Math.abs(cy - ay) >= fu * 1.1 && haloText('rise', nearRight ? bx - 5 : bx + 5, (ay + cy) / 2 + fu * 0.35, nearRight ? 'end' : 'start', '#92400e', riseTxt));
+            })(),
             showSec && (secant === 'forward' || secant === 'both') && m.secantPts && h('polyline',{points:m.secantPts,fill:'none',stroke:'#b45309',strokeWidth:1.6,strokeDasharray:'5 3'}),
             showSec && (secant === 'centred' || secant === 'both') && m.centredPts && h('polyline',{points:m.centredPts,fill:'none',stroke:'#7c3aed',strokeWidth:1.6,strokeDasharray:'2 3'}),
             opts.showTangent && m.tangentPts && h('g',null,
@@ -5510,11 +5718,39 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             showSec && (secant === 'centred' || secant === 'both') && finiteCoord(m.f(m.x0-m.h)) && h('g',null,
               h('circle',{cx:sX(m.x0-m.h),cy:sY(m.f(m.x0-m.h)),r:8,fill:'#7c3aed',fillOpacity:0.2}),
               h('circle',{cx:sX(m.x0-m.h),cy:sY(m.f(m.x0-m.h)),r:4.2,fill:'#7c3aed',stroke:'white',strokeWidth:2})),
-            opts.caption && h('text',{x:W/2,y:H-6,textAnchor:'middle',fill:isContrast?'#ffff00':'#475569',style:{fontSize:'10px',fontWeight:'bold'}}, opts.caption)
+            // Each piece's own area, when the pieces are wide enough to hold it: inside a tall piece, beside a short one.
+            // Labels carry 3 decimals (0.125, not 0.13) so the visible pieces add up to the "Sum so far" line;
+            // they show only when every piece is wide enough for its longest label.
+            opts.showRects && opts.pieceLabels && pieces.length && (sX(m.hi) - sX(m.lo)) / m.rects.length >= fu * Math.max(2.9, 0.62 * pieces.reduce(function(w, p) { var pa = calcPieceArea(p); return finiteCoord(pa) ? Math.max(w, ((pa >= 0 ? '+' : '') + calcTickText(pa)).length) : w; }, 0)) && pieces.map(function(r, i) {
+              var a = calcPieceArea(r), top = r.type === 'rect' ? r.h : r.type === 'simp' ? r.hM : (r.hL + r.hR) / 2;
+              if (!finiteCoord(a) || !finiteCoord(top)) return null;
+              var y0p = sY(0), yt = sY(top), tall = Math.abs(y0p - yt) >= fu * 1.7, ty;
+              if (a >= 0) ty = tall ? Math.min(y0p - 4, Math.max(yt, pad) + fu + 2) : Math.max(pad + fu, y0p - 4);
+              else ty = tall ? Math.max(y0p + fu + 2, Math.min(yt, H - pad) - 5) : Math.min(H - pad - 2, y0p + fu + 2);
+              return haloText('pa' + i, sX(r.x + r.w / 2), ty, 'middle', a >= 0 ? '#1e3a8a' : '#9a3412', (a >= 0 ? '+' : '') + calcTickText(a), { 'data-calc-piece-area': a });
+            }),
+            // A dashed line at x₀ that the slope strip below repeats, so the two graphs line up.
+            opts.cursor && finiteCoord(sX(m.x0)) && h('line', { x1: sX(m.x0), y1: pad, x2: sX(m.x0), y2: H - pad, stroke: isContrast ? '#ffff00' : '#64748b', strokeWidth: 1.2, strokeDasharray: '3 4' }),
+            // Axis numbers.
+            opts.ticks && xTicks.map(function(tv) {
+              var tx = sX(tv);
+              if (!(tx >= pad - 1 && tx <= W - pad + 1)) return null;
+              return h('g', { key: 'xt' + tv },
+                h('line', { x1: tx, y1: sY(0) - 3, x2: tx, y2: sY(0) + 3, stroke: '#64748b', strokeWidth: 1.2 }),
+                haloText('xtl' + tv, tv === 0 && m.xR.min < 0 ? tx + fu * 0.45 : tx, axisY, tv === 0 && m.xR.min < 0 ? 'start' : 'middle', ink, calcTickText(tv), { 'data-calc-tick': 'x' }));
+            }),
+            opts.ticks && yTicks.map(function(tv) {
+              var ty = sY(tv), txt = calcTickText(tv);
+              if (tv === 0 || !(ty >= pad - 1 && ty <= H - pad + 1)) return null;
+              var inside = txt.length * fu * 0.6 > pad - 6;
+              return haloText('ytl' + tv, inside ? pad + 3 : pad - 4, ty + fu * 0.35, inside ? 'start' : 'end', ink, txt, { 'data-calc-tick': 'y' });
+            }),
+            opts.overlay && haloText('ov', pad + 6, pad + fu + 4, 'start', '#0f172a', opts.overlay, { 'data-calc-overlay': true }),
+            opts.caption && h('text',{x:W/2,y:fu+6,textAnchor:'middle',fill:isContrast?'#ffff00':'#475569',style:{fontSize:fu+'px',fontWeight:'bold'}}, opts.caption)
           );
         };
         // The Integral and Derivative graphs keep their established accessible names.
-        var svgGraph = function(showTangent, showRects) {
+        var svgGraph = function(showTangent, showRects, extra) {
           var graphLabel;
           if (showTangent) {
             graphLabel = fillT(__alloT('stem.calculus.graph_label_derivative', 'Graph of {f}. Tangent at x {x} has slope {s}. Secant gap h is {h}.'), { f: fStr, x: x0, s: finiteCoord(slope) ? slope.toFixed(3) : __alloT('stem.calculus.not_available', 'not available'), h: finiteNum(dh, 0).toFixed(2) });
@@ -5533,7 +5769,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             ? fStr + '  |  f\u2032(' + x0 + ') = ' + (finiteCoord(slope) ? slope.toFixed(3) : 'n/a')
             : predictOpen ? fStr + '  (n=' + nRects + ', ' + methodWord(mode) + ')'
             : fStr + '  |  \u222B \u2248 ' + fix(area, 4) + '  (n=' + nRects + ', ' + methodWord(mode) + ')';
-          return renderGraph(gmMain, { showTangent: showTangent, showRects: showRects, secant: showTangent ? secantKind : null, label: graphLabel, caption: caption, maxH: showTangent ? null : '420px' });
+          return renderGraph(gmMain, Object.assign({ showTangent: showTangent, showRects: showRects, secant: showTangent ? secantKind : null, label: graphLabel, caption: caption, maxH: '420px', ticks: true }, extra || {}));
         };
         // A challenge graph: drawn from the quiz's own function, with no number that answers it.
         var quizGraph = function(q) {
@@ -6906,6 +7142,8 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
         }
         function integralGraph() {
           var m = gmMain, drag = ui.boundDrag;
+          // The a and b tags read at 12 px or more on a phone too.
+          var hfu = Math.max(13, calcSvgUnits(12.5, plotBoxW, m.W, H, 420)), hw = Math.max(26, hfu * 1.9), hh = Math.max(20, hfu * 1.45);
           var handle = function(k) {
             var val = k === 'xMin' ? xMin : xMax2, x = m.toSX(val), lim = boundLimits(k), active = ui.hFocus === k || !!(drag && drag.k === k), gy = H - pad + 4;
             var hitW = Math.max(44, 44 * m.W / (ui.plotW || m.W)); // 44 CSS px on a phone, where one viewBox unit is less than a pixel
@@ -6925,11 +7163,20 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               h('rect', { x: x - hitW / 2, y: pad - 8, width: hitW, height: H - 2 * pad + 34, fill: 'transparent' }),
               h('line', { x1: x, y1: pad, x2: x, y2: H - pad, stroke: '#b91c1c', strokeWidth: active ? 3 : 2 }),
               active && h('rect', { x: x - 17, y: gy - 4, width: 34, height: 28, rx: 8, fill: 'none', stroke: ctx.isContrast ? '#ffff00' : '#0f172a', strokeWidth: 2, strokeDasharray: '4 2' }),
-              h('rect', { x: x - 13, y: gy, width: 26, height: 20, rx: 6, fill: '#b91c1c', stroke: '#ffffff', strokeWidth: 2 }),
-              h('text', { x: x, y: gy + 14.5, textAnchor: 'middle', fill: '#ffffff', 'aria-hidden': 'true', style: { fontSize: '13px', fontWeight: 900 } }, k === 'xMin' ? 'a' : 'b'));
+              h('rect', { x: x - hw / 2, y: gy, width: hw, height: hh, rx: 6, fill: '#b91c1c', stroke: '#ffffff', strokeWidth: 2 }),
+              h('text', { x: x, y: gy + hh * 0.72, textAnchor: 'middle', fill: '#ffffff', 'aria-hidden': 'true', style: { fontSize: hfu + 'px', fontWeight: 900 } }, k === 'xMin' ? 'a' : 'b'));
           };
+          // "Add the pieces" and "watch n grow" draw from the same sums the tool reports.
+          var sumCount = anim && anim.kind === 'sum' ? animVal : (!anim && ui.sumDone === sumKey ? rects.length : null);
+          var run = sumCount !== null && !predictOpen && areaOk ? calcRunningSum(rects, sumCount) : null;
+          var overlay = anim && anim.kind === 'n' && nRunOk
+            ? fillT(__alloT('stem.calculus.v1129_ov_n', 'n = {n}: {method} sum {s}. Exact {x}.'), { n: gmMain.n, method: methodWord(mode), s: fix(area, 4), x: fix(exact, 4) })
+            : run ? (run.count < run.of
+              ? fillT(__alloT('stem.calculus.v1129_ov_sum_part', 'Sum so far: {s} ({k} of {n} pieces)'), { s: fix(run.total, 4), k: run.count, n: run.of })
+              : fillT(__alloT('stem.calculus.v1129_ov_sum_all', 'All {n} pieces add to {s}'), { n: run.of, s: fix(run.total, 4) }))
+            : null;
           return h('div', { ref: _intGraphRef, style: { position: 'relative' }, 'data-calc-int-graph': true },
-            svgGraph(false, true),
+            svgGraph(false, true, { showCount: run ? run.count : undefined, overlay: overlay, pieceLabels: !predictOpen, fig: 'integral' }),
             h('svg', { viewBox: '0 0 ' + m.W + ' ' + H, role: 'group', 'aria-label': __alloT('stem.calculus.handles_group', 'Bounds you can drag'), className: 'rounded-xl border-2 border-transparent',
               style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', overflow: 'visible', touchAction: 'pan-y' } },
               handle('xMin'), handle('xMax')));
@@ -6947,6 +7194,103 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 h('input', { id: 'calc-int-' + s.k, type: 'range', min: Math.min(s.min, s.val), max: Math.max(s.max, s.val), step: s.step, value: s.val, 'aria-label': s.label,
                   onChange: function(e) { var v = parseFloat(e.target.value); if (s.k === 'n') updMany(boundPatch('n', v)); else setBound(s.k, v); }, className: 'w-full accent-red-600', style: { height: 36 } }));
             }));
+        }
+        // A play button for a running picture: it turns into Stop while that picture runs.
+        function runButton(kind, label, onStart, enabled, note) {
+          var on = !!(anim && anim.kind === kind);
+          return h('button', { key: kind, type: 'button', 'data-calc-run': kind, 'aria-pressed': on, disabled: !on && !enabled, title: !enabled && note ? note : undefined,
+            onClick: function() { if (on) { _animEnd.current(anim); } else onStart(); },
+            className: 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border-2 disabled:opacity-50 ' + (on ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-900 border-slate-600 hover:bg-slate-100') },
+            on ? '■ ' + __alloT('stem.calculus.v1129_finish', 'Skip to the end') : '▶ ' + label);
+        }
+        function integralRunRow() {
+          return h('div', { className: 'mt-2 flex flex-wrap items-center gap-2', role: 'group', 'aria-label': __alloT('stem.calculus.v1129_runs_int', 'Watch the sum build'), 'data-calc-int-runs': true },
+            runButton('sum', __alloT('stem.calculus.v1129_run_sum', 'Add the pieces one by one'), function() { startAnim('sum', calcSumFrames(rects.length), Math.max(70, Math.min(320, Math.round(2600 / Math.max(1, rects.length)))), sumKey); }, sumRunOk),
+            runButton('n', __alloT('stem.calculus.v1129_run_n', 'Watch n grow'), function() { startAnim('n', calcNSweep(mode, 50), 420, sumKey); }, nRunOk),
+            !nRunOk && tab === 'integral' && h('span', { className: 'text-xs font-semibold text-slate-800' + onHostInk, 'data-calc-n-locked': true },
+              predictOpen ? __alloT('stem.calculus.v1129_locked_estimate', 'Commit your estimate first. Then you can watch the sums.')
+                : ouPending ? __alloT('stem.calculus.v1129_locked_ou', 'Answer the over or under question first. Then you can watch n grow.')
+                : __alloT('stem.calculus.v1129_locked_improper', 'This sum has no exact value to close in on.')));
+        }
+        // ── Derivative pictures: the secant's rise and run, its faded trail, and the slope strip ──
+        var secKindNow = secantKind === 'centred' ? 'centred' : 'forward';
+        function derivGhosts() {
+          if (anim && anim.kind === 'x') return [];
+          var hs = anim && anim.kind === 'h' ? anim.seq.slice(0, Math.max(0, anim.k)) : (ui.secTrail && ui.secTrail.key === secKey && Array.isArray(ui.secTrail.hs) ? ui.secTrail.hs : []);
+          return hs.filter(function(v) { return finiteCoord(v) && v > 0 && Math.abs(v - dh) > 1e-9; }).slice(-14).map(function(v) { return calcSecantGeometry(evalF, x0, v, secKindNow); });
+        }
+        function traceSlopeAt(x) {
+          if (!finiteCoord(x)) return;
+          _uiState[1](function(prev) {
+            var had = prev.slopeTrail && prev.slopeTrail.key === probKey && Array.isArray(prev.slopeTrail.xs) ? prev.slopeTrail.xs : [x0Saved];
+            return Object.assign({}, prev, { slopeTrail: { key: probKey, xs: had.concat([x]).slice(-240) } });
+          });
+        }
+        function derivLegend() {
+          var g = calcSecantGeometry(evalF, x0, dh, secKindNow), sec = secKindNow === 'centred' ? centredSlope : secantSlope;
+          var sw = function(stroke, dash) { return h('svg', { width: 26, height: 12, viewBox: '0 0 26 12', 'aria-hidden': 'true', style: { flexShrink: 0 } }, h('line', { x1: 1, y1: 6, x2: 25, y2: 6, stroke: stroke, strokeWidth: 2.6, strokeDasharray: dash || null })); };
+          var box = isContrast ? { backgroundColor: '#000000', borderColor: '#ffff00', color: '#ffffff' } : { backgroundColor: '#ffffff', borderColor: '#cbd5e1', color: '#0f172a' };
+          return h('div', { className: 'mb-2 rounded-xl border px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold', style: box, 'data-calc-deriv-legend': true },
+            h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6 } }, sw(isContrast ? '#ff4d4d' : '#dc2626'),
+              fillT(__alloT('stem.calculus.v1129_leg_tangent', 'Tangent: slope f′({x}) = {s}'), { x: calcFmtNum(x0), s: fix(slope, 3) })),
+            h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6 }, 'data-calc-secant-readout': sec },
+              sw(secKindNow === 'centred' ? (isContrast ? '#c4a0ff' : '#7c3aed') : (isContrast ? '#ffb000' : '#b45309'), secKindNow === 'centred' ? '2 3' : '5 3'),
+              g.ok && finiteCoord(sec)
+                ? fillT(__alloT('stem.calculus.v1129_leg_secant', 'Secant: slope = rise ÷ run = {r} ÷ {u} = {s}'), { r: fix(g.rise, 3), u: calcFmtNum(Math.round(g.run * 1000) / 1000), s: fix(sec, 3) })
+                : __alloT('stem.calculus.v1129_leg_secant_none', 'Secant: f is not defined at one end, so there is no slope.')));
+        }
+        function slopeStrip() {
+          var m = gmMain, W2 = m.W, HS = 150, fu2 = calcSvgUnits(12.5, plotBoxW, W2, HS, 0), padT = fu2 + 12, padB = 10;
+          var live = anim && anim.kind === 'x' ? anim.seq.slice(0, Math.max(0, anim.k) + 1) : [];
+          var kept = ui.slopeTrail && ui.slopeTrail.key === probKey && Array.isArray(ui.slopeTrail.xs) ? ui.slopeTrail.xs : [];
+          var secS = secKindNow === 'centred' ? centredSlope : secantSlope;
+          var S = calcSlopeStrip(evalDeriv, m.xR.min, m.xR.max, kept.concat(live), x0, secS);
+          var ys = S.yR.max - S.yR.min || 1;
+          var sYs = function(v) { var y = HS - padB - (v - S.yR.min) / ys * (HS - padT - padB); return Math.max(padT - 8, Math.min(HS - padB + 8, y)); };
+          var green = isContrast ? '#00ff66' : '#047857', amber = isContrast ? '#ffb000' : '#b45309', ink2 = isContrast ? '#ffff00' : '#334155', halo2 = isContrast ? '#000000' : '#ffffff';
+          var tx = function(key, x, y, anchor, fill, text, extra) { return h('text', Object.assign({ key: key, x: x, y: y, textAnchor: anchor, fill: isContrast ? '#ffff00' : fill, stroke: halo2, strokeWidth: fu2 * 0.28, strokeLinejoin: 'round', paintOrder: 'stroke', style: { fontSize: fu2 + 'px', fontWeight: 700 } }, extra || {}), text); };
+          var curve = null;
+          if (ui.fpAll) {
+            var segs = [], cur = [], prev = null;
+            for (var px = 0; px <= W2 - 2 * pad; px += 3) {
+              var xv = m.xR.min + px / (W2 - 2 * pad) * (m.xR.max - m.xR.min), yv = evalDeriv(xv);
+              if (!finiteCoord(yv) || (prev !== null && Math.abs(yv - prev) > ys * 1.5)) { if (cur.length > 1) segs.push(cur); cur = []; prev = finiteCoord(yv) ? yv : null; if (!finiteCoord(yv)) continue; }
+              cur.push(m.toSX(xv) + ',' + sYs(yv)); prev = yv;
+            }
+            if (cur.length > 1) segs.push(cur);
+            curve = segs.map(function(sg, i) { return h('polyline', { key: 'fp' + i, points: sg.join(' '), fill: 'none', stroke: green, strokeWidth: 2.2, strokeLinejoin: 'round', 'data-calc-fprime-curve': true }); });
+          }
+          var cx = m.toSX(x0), nearRight = cx > W2 - pad - fu2 * 9;
+          var yT = calcTicks(S.yR.min, S.yR.max, 3);
+          var label = fillT(__alloT('stem.calculus.v1129_strip_label', 'Slope graph of f′. The green dot is the slope of f at x₀ = {x}: f′ = {s}. The orange diamond is the secant slope with h = {h}: {q}. {n} slopes traced so far.'),
+            { x: calcFmtNum(x0), s: fix(S.cur.s, 3), h: calcFmtNum(Math.round(dh * 100) / 100), q: fix(secS, 3), n: S.trail.length });
+          return h('div', { className: 'mt-1' },
+            h('svg', { viewBox: '0 0 ' + W2 + ' ' + HS, className: 'w-full bg-white rounded-xl border-2 border-emerald-200', style: { display: 'block' }, role: 'img', 'aria-label': label, 'data-calc-fig': 'slope-strip', 'data-calc-fprime': S.cur.s },
+              yT.map(function(v) { var y = sYs(v); return y > padT - 2 && y < HS - padB + 2 ? h('g', { key: 'st' + v },
+                h('line', { x1: pad, y1: y, x2: W2 - pad, y2: y, stroke: v === 0 ? '#64748b' : (isContrast ? '#334155' : '#e2e8f0'), strokeWidth: v === 0 ? 1.6 : 0.7 }),
+                tx('stl' + v, pad - 4, y + fu2 * 0.35, 'end', ink2, calcTickText(v))) : null; }),
+              tx('title', pad, fu2 + 4, 'start', '#065f46', __alloT('stem.calculus.v1129_strip_title', 'Slope graph: f′(x), the slope of f at each x')),
+              finiteCoord(cx) && h('line', { x1: cx, y1: padT - 6, x2: cx, y2: HS - padB, stroke: isContrast ? '#ffff00' : '#64748b', strokeWidth: 1.2, strokeDasharray: '3 4' }),
+              curve,
+              S.trail.map(function(p, i) { return h('circle', { key: 'tr' + i, cx: m.toSX(p.x), cy: sYs(p.s), r: 3.4, fill: green, 'data-calc-trail': p.s }); }),
+              S.trail.length < 2 && !ui.fpAll && tx('hint', nearRight ? pad + 4 : W2 - pad - 4, HS - padB - 6, nearRight ? 'start' : 'end', ink2, __alloT('stem.calculus.v1129_strip_hint', 'Move x₀ to trace f′ dot by dot.')),
+              S.sec.ok && S.cur.ok && h('line', { x1: cx, y1: sYs(S.sec.s), x2: cx, y2: sYs(S.cur.s), stroke: amber, strokeWidth: 1.6, strokeDasharray: '2 3' }),
+              S.sec.ok && (function() { var y = sYs(S.sec.s); return h('polygon', { points: [cx + ',' + (y - 7), (cx + 7) + ',' + y, cx + ',' + (y + 7), (cx - 7) + ',' + y].join(' '), fill: isContrast ? '#000000' : '#ffffff', stroke: amber, strokeWidth: 2.2, 'data-calc-secant-mark': S.sec.s }); })(),
+              S.cur.ok && h('circle', { cx: cx, cy: sYs(S.cur.s), r: 6, fill: green, stroke: isContrast ? '#000000' : '#ffffff', strokeWidth: 2, 'data-calc-fprime-dot': S.cur.s }),
+              S.cur.ok && tx('cur', nearRight ? cx - 12 : cx + 12, sYs(S.cur.s) + fu2 * 0.35, nearRight ? 'end' : 'start', '#065f46', 'f′(' + calcFmtNum(x0) + ') = ' + fix(S.cur.s, 2))));
+        }
+        function derivRunRow() {
+          var lo = Math.max(xMin - 1, gmMain.xR.min), hi = Math.min(xMax2 + 1, gmMain.xR.max);
+          var hasTrail = !!(ui.slopeTrail && ui.slopeTrail.key === probKey && ui.slopeTrail.xs && ui.slopeTrail.xs.length > 1);
+          return h('div', { className: 'mt-2 flex flex-wrap items-center gap-2', role: 'group', 'aria-label': __alloT('stem.calculus.v1129_runs_deriv', 'Watch the slope'), 'data-calc-deriv-runs': true },
+            runButton('h', __alloT('stem.calculus.v1129_run_h', 'Shrink h toward 0'), function() { startAnim('h', calcHSweep(dhSaved), 380, secKey); }, finiteCoord(slope)),
+            runButton('x', __alloT('stem.calculus.v1129_run_x', 'Slide x₀ across to trace f′'), function() { startAnim('x', calcXSweep(lo, hi, 40), 90, probKey); }, hi > lo),
+            h('button', { type: 'button', 'aria-pressed': !!ui.fpAll, onClick: function() { setUi({ fpAll: !ui.fpAll }); },
+              className: 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border-2 ' + (ui.fpAll ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-emerald-900 border-emerald-700 hover:bg-emerald-50') },
+              __alloT('stem.calculus.v1129_show_fprime', 'Draw the whole f′ curve')),
+            hasTrail && h('button', { type: 'button', onClick: function() { setUi({ slopeTrail: null, secTrail: null }); },
+              className: 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border-2 bg-white text-slate-900 border-slate-500 hover:bg-slate-100' },
+              __alloT('stem.calculus.v1129_clear_trail', 'Clear the traced dots')));
         }
         // ── FEWEST RECTANGLES: offered only once this problem's over/under question is answered. The target
         // and the fewest n come from the same sums the graph draws. No XP: it is exploration with the n slider. ──
@@ -7142,6 +7486,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
             integralGraph(),
             integralGraphControls(),
+            integralRunRow(),
             h('div', {
               'data-calc-stage-key': 'true',
               className: 'mt-2 rounded-xl border px-3 py-1.5 flex flex-wrap items-center gap-3 text-[0.6875rem] font-semibold',
@@ -7467,19 +7812,22 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               })
             ),
 
-            svgGraph(true, false),
-            graphAccessPanel('calc-ga-derivative'),
+            derivLegend(),
+            h('div', { ref: _intGraphRef, 'data-calc-deriv-graph': true }, svgGraph(true, false, { riseRun: true, ghosts: derivGhosts(), cursor: true, fig: 'derivative' })),
+            slopeStrip(),
 
             h('div',{className:'mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2'},
               h('div',{className:'bg-slate-50 rounded-lg border p-2'},
                 h('label',{htmlFor:'calc-d-x0',className:'text-[0.6875rem] font-bold text-red-700'},fillT(__alloT('stem.calculus.d_x0_label', 'x\u2080 (tangent point): {x}'), { x: x0 })),
-                h('input',{id:'calc-d-x0',type:'range','aria-label':__alloT('stem.calculus.a11y_tangent_point_x0', 'Tangent point x0'),min:(xMin-1).toFixed(1),max:(xMax2+1).toFixed(1),step:0.1,value:x0,onChange:function(e){updMany({ x0: parseFloat(e.target.value), derivInputChecked: false });},className:'w-full accent-red-600'})
+                h('input',{id:'calc-d-x0',type:'range','aria-label':__alloT('stem.calculus.a11y_tangent_point_x0', 'Tangent point x0'),min:(xMin-1).toFixed(1),max:(xMax2+1).toFixed(1),step:0.1,value:x0,onChange:function(e){ var nx = parseFloat(e.target.value); if (anim) stopAnim(); traceSlopeAt(nx); updMany({ x0: nx, derivInputChecked: false });},className:'w-full accent-red-600'})
               ),
               h('div',{className:'bg-slate-50 rounded-lg border p-2'},
                 h('label',{htmlFor:'calc-d-h',className:'text-[0.6875rem] font-bold text-amber-800'},fillT(__alloT('stem.calculus.d_h_label', 'h (secant gap): {h}'), { h: dh.toFixed(2) })),
-                h('input',{id:'calc-d-h',type:'range','aria-label':__alloT('stem.calculus.a11y_secant_gap_h', 'Secant gap h'),min:'0.02',max:'2',step:'0.02',value:dh,onChange:function(e){upd('secantH',parseFloat(e.target.value));},className:'w-full accent-amber-500'})
+                h('input',{id:'calc-d-h',type:'range','aria-label':__alloT('stem.calculus.a11y_secant_gap_h', 'Secant gap h'),min:'0.02',max:'2',step:'0.02',value:dh,onChange:function(e){ if (anim) stopAnim(); upd('secantH',parseFloat(e.target.value));},className:'w-full accent-amber-500'})
               )
             ),
+            derivRunRow(),
+            graphAccessPanel('calc-ga-derivative'),
 
             narrow && h('div', { className: 'mt-3' }, learningPath()),
 

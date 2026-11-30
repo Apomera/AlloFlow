@@ -919,6 +919,136 @@ window.StemLab = window.StemLab || {
     if (!physFinite(value)) return '—';
     return value !== 0 && Math.abs(value) < 0.01 ? value.toPrecision(3) : value.toFixed(2);
   }
+  // Motion graphs: position, velocity and acceleration all come from the
+  // recorded samples and the inspector's force law, never a display formula.
+  var PHYS_MOTION_QUANTITIES = ['position', 'velocity', 'acceleration'];
+  function physMotionQuantity(v) { return PHYS_MOTION_QUANTITIES.indexOf(v) >= 0 ? v : 'velocity'; }
+  function physMotionSeries(trail, indices) {
+    if (!Array.isArray(trail) || !Array.isArray(indices) || !indices.length) return null;
+    var out = [];
+    for (var i = 0; i < indices.length; i++) {
+      var s = physInspectSample(trail, indices[i]);
+      if (!s) return null;
+      out.push({ index: s.index, t: s.t, x: s.x, y: s.y, vx: s.vx, vy: s.vy, ax: s.ax, ay: s.ay });
+    }
+    return out;
+  }
+  function physNiceLimit(value) {
+    var magnitude = Math.pow(10, Math.floor(Math.log10(Math.max(value, 0.01))));
+    var scaled = value / magnitude, steps = [1, 2, 2.5, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (scaled <= steps[i]) return steps[i] * magnitude;
+    return 10 * magnitude;
+  }
+  // An axis that always shows zero: one-sided when every value shares a sign.
+  function physGraphDomain(values) {
+    var lo = 0, hi = 0;
+    (Array.isArray(values) ? values : []).forEach(function(v) { if (physFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } });
+    var limit = physNiceLimit(Math.max(Math.max(-lo, hi) * 1.12, 1));
+    if (lo >= 0) return { min: 0, max: limit, ticks: [0, limit / 2, limit] };
+    if (hi <= 0) return { min: -limit, max: 0, ticks: [-limit, -limit / 2, 0] };
+    return { min: -limit, max: limit, ticks: [-limit, 0, limit] };
+  }
+  // The canvas launch, replayed: same start state, PHYS_DT steps and recorder.
+  function physRecordFlight(p) {
+    if (!p || typeof p.drag !== 'boolean' || !physValidLaunch(p.angle, p.velocity, p.gravity, p.mass, p.launchHeight)) return null;
+    var rad = p.angle * Math.PI / 180;
+    var body = { mX: 0, mY: p.launchHeight, mVx: p.velocity * Math.cos(rad), mVy: p.velocity * Math.sin(rad),
+      grav: p.gravity, drag: p.drag ? PHYS_DRAG_K : 0, mass: p.mass, t: 0 };
+    var trail = [physPoint(body)];
+    trail.parameters = Object.freeze({ angle: p.angle, velocity: p.velocity, gravity: p.gravity, drag: p.drag, mass: p.mass, launchHeight: p.launchHeight });
+    trail.modelVersion = PHYS_MODEL_VERSION;
+    for (var i = 0; !body.landed && i < 20000; i++) {
+      physStep(body, PHYS_DT);
+      if (body.status === 'invalid' || body.status === 'limit') return null;
+      physRecordSample(trail, body);
+    }
+    return body.landed ? trail : null;
+  }
+  // Largest gravity, drag or net force in a recording: the Forces view's scale.
+  function physForcePeak(trail) {
+    if (!Array.isArray(trail) || !trail.length) return null;
+    var peak = 0;
+    for (var i = 0; i < trail.length; i++) {
+      var s = physInspectSample(trail, i);
+      if (!s) return null;
+      var f = Math.max(s.gravityForce, s.dragForce, Math.hypot(s.fx, s.fy));
+      if (!physFinite(f)) return null;
+      peak = Math.max(peak, f);
+    }
+    return peak;
+  }
+  var _physForcePeakCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+  // A flight still in the air borrows the peak of its own replayed flight, so
+  // the scale is fixed from launch and equals the landed recording's scale.
+  function physTrailForcePeak(trail) {
+    if (!Array.isArray(trail) || !trail.length) return null;
+    var last = trail[trail.length - 1];
+    var complete = trail.length > 1 && !!last && last.mY === 0 && last.t > 0 && last.mVy <= 0;
+    var cached = _physForcePeakCache && _physForcePeakCache.get(trail);
+    if (cached && (complete ? cached.complete && cached.length === trail.length : !cached.complete)) return cached.peak;
+    var peak = complete ? physForcePeak(trail) : physForcePeak(physRecordFlight(trail.parameters));
+    if (_physForcePeakCache) _physForcePeakCache.set(trail, { complete: complete, length: trail.length, peak: peak });
+    return peak;
+  }
+  // Head-to-tail force picture, y up: gravity from the origin, drag from
+  // gravity's tip, net force from the origin to the same tip.
+  function physForceGeometry(sample, peak, cx, cy, radius) {
+    if (!sample || !physFinite(peak) || !(peak > 0) || !(radius > 0)) return null;
+    var k = radius / peak;
+    var g = { x: cx + sample.gravityFx * k, y: cy - sample.gravityFy * k };
+    var n = { x: cx + sample.fx * k, y: cy - sample.fy * k };
+    function seg(x1, y1, x2, y2, newtons) { return { x1: x1, y1: y1, x2: x2, y2: y2, length: Math.hypot(x2 - x1, y2 - y1), newtons: newtons }; }
+    return { scale: k, peak: peak,
+      gravity: seg(cx, cy, g.x, g.y, sample.gravityForce),
+      drag: seg(g.x, g.y, n.x, n.y, sample.dragForce),
+      net: seg(cx, cy, n.x, n.y, Math.hypot(sample.fx, sample.fy)) };
+  }
+  function physArrowHead(s, size) {
+    if (!s || !(s.length > 0.5)) return '';
+    var dir = Math.atan2(s.y2 - s.y1, s.x2 - s.x1), head = Math.min(size, s.length / 3);
+    return 'M' + (s.x2 - Math.cos(dir - .45) * head).toFixed(2) + ' ' + (s.y2 - Math.sin(dir - .45) * head).toFixed(2) +
+      'L' + s.x2.toFixed(2) + ' ' + s.y2.toFixed(2) + 'L' + (s.x2 - Math.cos(dir + .45) * head).toFixed(2) + ' ' + (s.y2 - Math.sin(dir + .45) * head).toFixed(2);
+  }
+  // Live "forces now" figure, painted by the canvas loop in place. Only
+  // attributes and React's own text nodes change, so React stays in charge.
+  var PHYS_LIVE_FORCE_BOX = { cx: 78, cy: 78, r: 62 };
+  function physPaintLiveForces(root, sample, peak) {
+    var fig = root && root.querySelector ? root.querySelector('[data-physics-live-forces]') : null;
+    if (!fig) return false;
+    var geo = physForceGeometry(sample, peak, PHYS_LIVE_FORCE_BOX.cx, PHYS_LIVE_FORCE_BOX.cy, PHYS_LIVE_FORCE_BOX.r);
+    fig.setAttribute('data-state', geo ? 'live' : 'empty');
+    ['gravity', 'drag', 'net'].forEach(function(key) {
+      var line = fig.querySelector('[data-physics-live-force-arrow="' + key + '"]');
+      var head = fig.querySelector('[data-physics-live-force-head="' + key + '"]');
+      var value = fig.querySelector('[data-physics-live-force-value="' + key + '"]');
+      var s = geo && geo[key];
+      if (line) {
+        var show = !!s && s.length > 0.5;
+        line.setAttribute('x1', show ? s.x1.toFixed(2) : PHYS_LIVE_FORCE_BOX.cx); line.setAttribute('y1', show ? s.y1.toFixed(2) : PHYS_LIVE_FORCE_BOX.cy);
+        line.setAttribute('x2', show ? s.x2.toFixed(2) : PHYS_LIVE_FORCE_BOX.cx); line.setAttribute('y2', show ? s.y2.toFixed(2) : PHYS_LIVE_FORCE_BOX.cy);
+        line.setAttribute('data-newtons', s ? String(s.newtons) : '');
+        line.setAttribute('data-length', s ? String(s.length) : '0');
+        line.setAttribute('visibility', show ? 'visible' : 'hidden');
+      }
+      if (head) head.setAttribute('d', s ? physArrowHead(s, 9) : '');
+      if (value && value.firstChild && value.firstChild.nodeType === 3) value.firstChild.nodeValue = s ? physFormatSampleValue(s.newtons) + ' N' : '—';
+    });
+    var scaleText = fig.querySelector('[data-physics-live-force-scale]');
+    if (scaleText && scaleText.firstChild && scaleText.firstChild.nodeType === 3 && geo) scaleText.firstChild.nodeValue = physFormatSampleValue(geo.peak) + ' N';
+    var timeText = fig.querySelector('[data-physics-live-force-time]');
+    if (timeText && timeText.firstChild && timeText.firstChild.nodeType === 3 && sample) timeText.firstChild.nodeValue = 't = ' + sample.t.toFixed(2) + ' s';
+    fig.setAttribute('data-peak', geo ? String(geo.peak) : '');
+    fig.setAttribute('data-time', sample ? String(sample.t) : '');
+    var svg = fig.querySelector('svg[role="img"]');
+    var tmpl = fig.getAttribute('data-aria-template');
+    if (svg && tmpl && geo) svg.setAttribute('aria-label', physLiveForceLabel(tmpl, sample, geo));
+    return !!geo;
+  }
+  function physLiveForceLabel(tmpl, sample, geo) {
+    var fill = { t: sample.t.toFixed(2), g: physFormatSampleValue(geo.gravity.newtons), d: physFormatSampleValue(geo.drag.newtons),
+      n: physFormatSampleValue(geo.net.newtons), s: physFormatSampleValue(geo.peak) };
+    return String(tmpl).replace(/\{([tgdns])\}/g, function(m, k) { return fill[k]; });
+  }
   function physCompareMeasurements(vacuum, drag) {
     if (!physFinite(vacuum) || !physFinite(drag) || vacuum < 0 || drag < 0) return null;
     var delta = drag - vacuum;
@@ -1490,6 +1620,30 @@ window.StemLab = window.StemLab || {
       dragEnergyLostPct: dragEnergyLostPct
     });
   }
+  // Stacked energy bars for the audit lab: KE at the bottom, then PE, then
+  // the energy drag gave to the air. One scale for all six bars.
+  function physEnergyAuditBars(audit, plotTop, plotH) {
+    if (!audit || !physFinite(audit.initialEnergy) || audit.initialEnergy < 0 || !audit.vacuum || !audit.drag || !(plotH > 0)) return null;
+    var rows = [];
+    ['vacuum', 'drag'].forEach(function(group) {
+      ['launch', 'apex', 'landing'].forEach(function(stage) {
+        var c = audit[group][stage] || {};
+        var ke = physFinite(c.ke) ? Math.max(0, c.ke) : 0, pe = physFinite(c.pe) ? Math.max(0, c.pe) : 0, w = physFinite(c.wDrag) ? Math.max(0, c.wDrag) : 0;
+        rows.push({ group: group, stage: stage, ke: ke, pe: pe, wDrag: w, total: ke + pe + w });
+      });
+    });
+    var eMax = rows.reduce(function(m, r) { return Math.max(m, r.total); }, audit.initialEnergy);
+    var scale = eMax > 0 ? plotH / eMax : 0, base = plotTop + plotH;
+    rows.forEach(function(r) {
+      var y = base;
+      r.segments = [['ke', r.ke], ['pe', r.pe], ['wDrag', r.wDrag]].map(function(p) {
+        var hgt = p[1] * scale; y -= hgt;
+        return { key: p[0], value: p[1], y: y, height: hgt };
+      });
+      r.top = y;
+    });
+    return { rows: rows, scale: scale, base: base, e0Y: base - audit.initialEnergy * scale, eMax: eMax };
+  }
   function physOfflineCoach(opts) {
     var cfg = (opts && typeof opts === 'object' && !Array.isArray(opts)) ? opts : {};
     var h0 = physClampNum(cfg.launchHeight, 0, 50, 0);
@@ -1851,7 +2005,11 @@ window.StemLab = window.StemLab || {
       simulateAtmosphereWind: physSimulateAtmosphereWind, trajectoryHeightAtX: physTrajectoryHeightAtX, computeMastery: physComputeMastery,
       normalizeState: physNormalizeState, traceTrajectory: physTraceTrajectory, optimalAngleRK4: physOptimalAngleRK4,
       complementaryDragLab: physComplementaryDragLab, energyDragAudit: physEnergyDragAudit, offlineCoach: physOfflineCoach,
-      screenSafety: physScreenSafety, sanitizeFenceText: physSanitizeFenceText, buildAiPrompt: physBuildAiPrompt, isGlobalMuted: physIsGlobalMuted };
+      screenSafety: physScreenSafety, sanitizeFenceText: physSanitizeFenceText, buildAiPrompt: physBuildAiPrompt, isGlobalMuted: physIsGlobalMuted,
+      MOTION_QUANTITIES: PHYS_MOTION_QUANTITIES, motionQuantity: physMotionQuantity, motionSeries: physMotionSeries, graphDomain: physGraphDomain,
+      recordFlight: physRecordFlight, forcePeak: physForcePeak, trailForcePeak: physTrailForcePeak, forceGeometry: physForceGeometry,
+      arrowHead: physArrowHead, paintLiveForces: physPaintLiveForces, liveForceLabel: physLiveForceLabel, LIVE_FORCE_BOX: PHYS_LIVE_FORCE_BOX,
+      energyAuditBars: physEnergyAuditBars };
     _physPureEngine = _physDeepFreeze(window.StemLab._physics);
     if (typeof window !== 'undefined') window.PhysicsPure = _physPureEngine;
   } catch (e) {}
@@ -2224,6 +2382,53 @@ window.StemLab = window.StemLab || {
             return { selected: selected, live: live, parameters: parameters,
               vacuumVisible: !!selected || !live || !!parameters.airResist,
               vacuumKind: selected || live ? 'reference' : 'preview', rows: physTrajectoryPresentation(cv, isContrast) };
+          }
+          // Forces on the ball, to one scale per flight. The canvas loop repaints
+          // the arrows every frame; this render supplies the same first picture.
+          function physRenderLiveForces(cv) {
+            var selected = physSelectedInspection(cv);
+            var trails = cv && Array.isArray(cv._trails) ? cv._trails : [];
+            var trail = selected ? cv._inspection.trail : trails[trails.length - 1];
+            var sample = selected || (trail ? physInspectSample(trail, trail.length - 1) : null);
+            var peak = trail ? physTrailForcePeak(trail) : null;
+            var box = PHYS_LIVE_FORCE_BOX;
+            var geo = physForceGeometry(sample, peak, box.cx, box.cy, box.r);
+            var ink = isContrast ? { gravity: '#ffffff', drag: '#ffff00', net: '#00ffff', muted: '#ffffff', axis: '#ffffff' }
+              : { gravity: '#fda4af', drag: '#fdba74', net: '#f8fafc', muted: '#cbd5e1', axis: '#6e8ba6' };
+            var labels = { gravity: __alloT('stem.physics.force_gravity', 'Gravity'), drag: __alloT('stem.physics.force_air_drag', 'Air drag'), net: __alloT('stem.physics.force_net', 'Net force') };
+            var dash = { gravity: '8 4', drag: '2 4', net: null };
+            var tmpl = __alloT('stem.physics.live_forces_aria', 'Forces on the ball at t = {t} s: gravity {g} N, air drag {d} N, net force {n} N. The dashed circle is {s} N.');
+            function seg(key) {
+              var s = geo && geo[key], show = !!s && s.length > 0.5;
+              return h('g', { key: key, fill: 'none', stroke: ink[key], strokeWidth: key === 'net' ? 4 : 3, strokeLinecap: 'round', strokeLinejoin: 'round' },
+                h('line', { 'data-physics-live-force-arrow': key, 'data-newtons': s ? s.newtons : '', 'data-length': s ? s.length : 0,
+                  x1: show ? s.x1 : box.cx, y1: show ? s.y1 : box.cy, x2: show ? s.x2 : box.cx, y2: show ? s.y2 : box.cy,
+                  strokeDasharray: dash[key] || undefined, visibility: show ? 'visible' : 'hidden' }),
+                h('path', { 'data-physics-live-force-head': key, d: s ? physArrowHead(s, 9) : '' }));
+            }
+            function row(key, y) {
+              var s = geo && geo[key];
+              return h('g', { key: key },
+                h('line', { x1: 166, x2: 194, y1: y - 5, y2: y - 5, stroke: ink[key], strokeWidth: key === 'net' ? 4 : 3, strokeDasharray: dash[key] || undefined, strokeLinecap: 'round' }),
+                h('text', { x: 202, y: y, fill: '#f8fafc', fontSize: 14, fontWeight: 700 }, labels[key]),
+                h('text', { 'data-physics-live-force-value': key, x: 202, y: y + 18, fill: '#f8fafc', fontSize: 14, style: { fontVariantNumeric: 'tabular-nums' } }, s ? physFormatSampleValue(s.newtons) + ' N' : '—'));
+            }
+            var trailDrag = !!(trail && trail.parameters && trail.parameters.drag);
+            return h('figure', { 'data-physics-live-forces': true, 'data-state': geo ? 'live' : 'empty', 'data-peak': geo ? geo.peak : '', 'data-time': sample ? sample.t : '',
+                'data-aria-template': tmpl, className: 'phys-live-forces' },
+              h('figcaption', null, h('strong', null, __alloT('stem.physics.live_forces_title', 'Forces on the ball now')), ' ',
+                h('span', { 'data-physics-live-force-time': true }, sample ? 't = ' + sample.t.toFixed(2) + ' s' : '—')),
+              h('svg', { viewBox: '0 0 320 168', role: 'img', focusable: 'false',
+                  'aria-label': geo ? physLiveForceLabel(tmpl, sample, geo) : __alloT('stem.physics.live_forces_empty', 'Launch to see the forces on the ball.') },
+                h('circle', { cx: box.cx, cy: box.cy, r: box.r, fill: 'none', stroke: ink.muted, strokeWidth: 1.5, strokeDasharray: '5 5' }),
+                h('path', { d: 'M' + (box.cx - box.r - 8) + ' ' + box.cy + 'H' + (box.cx + box.r + 8) + 'M' + box.cx + ' ' + (box.cy - box.r - 8) + 'V' + (box.cy + box.r + 8), fill: 'none', stroke: ink.axis, strokeWidth: 1, strokeDasharray: '2 4' }),
+                seg('net'), seg('gravity'), seg('drag'),
+                h('circle', { cx: box.cx, cy: box.cy, r: 3.5, fill: '#f8fafc' }),
+                row('gravity', 18), row('drag', 64), row('net', 110),
+                h('text', { x: 166, y: 158, fill: ink.muted, fontSize: 13 }, __alloT('stem.physics.live_forces_circle', 'Circle ='), ' ',
+                  h('tspan', { 'data-physics-live-force-scale': true, style: { fontVariantNumeric: 'tabular-nums' } }, geo ? physFormatSampleValue(geo.peak) + ' N' : '—'))),
+              h('p', null, __alloT('stem.physics.live_forces_help','Arrows are drawn to scale. The dashed circle stands for the largest force in this flight. Air drag starts at the tip of gravity, so the net force arrow ends where both forces together end. Drag shrinks when the ball slows down.')),
+              !trailDrag && geo && h('p', { 'data-physics-live-forces-overlap': true }, __alloT('stem.physics.force_construction_overlap', 'With zero air drag, gravity and net force overlap. Their dashed and solid strokes share the same endpoint.')));
           }
           var physicsFullscreen = !!d.physFsMode;
           if (typeof document !== 'undefined') {
@@ -3735,11 +3940,16 @@ window.StemLab = window.StemLab || {
                 // Playback controls the simulation clock, never the step size.
                 // The prediction and every display refresh rate use these same
                 // steps and canonical event samples, including short flights.
-                while (!ball.landed && (canvasEl._accumulator || 0) + 1e-12 >= PHYS_DT) {
+                // Reduced motion (read live each frame): the same steps run to
+                // landing at once, so the settled flight appears without motion.
+                var finishNow = physMotionReduced && _ss > 0, finishSteps = 0;
+                while (!ball.landed && (finishNow || (canvasEl._accumulator || 0) + 1e-12 >= PHYS_DT)) {
                   canvasEl._accumulator = Math.max(0, canvasEl._accumulator - PHYS_DT);
                   physStep(ball, PHYS_DT);
                   if (trails.length > 0) physRecordSample(trails[trails.length - 1], ball);
+                  if (finishNow && (ball.status === 'invalid' || ball.status === 'limit' || ++finishSteps > 20000)) break;
                 }
+                if (finishNow) canvasEl._accumulator = 0;
 
                 ball.speed = Math.sqrt(ball.mVx * ball.mVx + ball.mVy * ball.mVy);
 
@@ -3760,6 +3970,11 @@ window.StemLab = window.StemLab || {
               }
               var inspection = physSelectedInspection(canvasEl);
               var flightTrail = launched && trails.length ? trails[trails.length - 1] : null;
+              if (canvasEl.dataset.showVectors === 'true' && canvasEl.closest) {
+                var forceTrail = inspection ? canvasEl._inspection.trail : trails[trails.length - 1];
+                physPaintLiveForces(canvasEl.closest('#physics-fs-outer'), inspection || (forceTrail ? physInspectSample(forceTrail, forceTrail.length - 1) : null),
+                  forceTrail ? physTrailForcePeak(forceTrail) : null);
+              }
               var displayParams = inspection ? inspection.parameters : flightTrail ? { angle: flightTrail.angle, velocity: flightTrail.velocity, gravity: flightTrail.gravity, mass: flightTrail.mass, launchHeight: flightTrail.launchHeight, airResist: flightTrail.drag } : canvasEl._settings;
               var highContrast = canvasEl.dataset.sceneTheme === 'contrast';
               var scene = { ink: '#f8fafc', muted: '#cbd5e1', grid: highContrast ? '#94a3b8' : '#25394f', axis: highContrast ? '#ffffff' : '#6e8ba6', panel: highContrast ? '#000000' : '#101f32', accent: highContrast ? '#ffff00' : '#67e8f9' };
@@ -4388,7 +4603,8 @@ window.StemLab = window.StemLab || {
 
                 targets.forEach(function (tgt) {
 
-                  if (!tgt.hit && Math.abs(ball.mX - tgt.dist) < 8) tgt.hit = true;
+                  // A flag lights only for a landing near it, not a fly-over.
+                  if (ball.landed && !tgt.hit && Math.abs(ball.mX - tgt.dist) < 8) tgt.hit = true;
 
                 });
 
@@ -6251,9 +6467,12 @@ window.StemLab = window.StemLab || {
               var endpoint = function(sample, field, zero, scale, color) {
                 return React.createElement('circle', { cx: padL + sample.t / tMax * innerW, cy: zero - sample[field] * scale, r: 3.5, fill: color, stroke: graphColors.surface, strokeWidth: 1.5 });
               };
-              var velocityCard = function(field, title, description, color, path, limit, zero, scale) {
-                var first = samples[0], latest = samples[samples.length - 1];
-                var ticks = field === 'vx' ? [0, limit / 2, limit] : [-limit, 0, limit];
+              // opts (position / acceleration cards): their own samples, ticks, symbol and unit.
+              var velocityCard = function(field, title, description, color, path, limit, zero, scale, opts) {
+                var source = opts && opts.samples || samples;
+                var unit = opts ? opts.unit : 'm/s';
+                var first = source[0], latest = source[source.length - 1];
+                var ticks = opts ? opts.ticks : field === 'vx' ? [0, limit / 2, limit] : [-limit, 0, limit];
                 // The cursor uses the actual recorded sample, independently of
                 // the lighter set of points used to draw the curve.
                 var selectedValue = selectedPoint ? selectedPoint[field] : null;
@@ -6266,7 +6485,7 @@ window.StemLab = window.StemLab || {
                   level: __alloT('stem.physics.sample_phase_level', 'Vertical velocity is zero'),
                   impact: __alloT('stem.physics.sample_ground_impact', 'Ground impact')
                 }[selectedPoint.phase] : '';
-                var graphValueText = (field === 'vx' ? 'Vx' : 'Vy') + ' = ' + physFormatSampleValue(selectedPoint ? selectedValue : latest[field]) + ' m/s';
+                var graphValueText = (opts ? opts.symbol : field === 'vx' ? 'Vx' : 'Vy') + ' = ' + physFormatSampleValue(selectedPoint ? selectedValue : latest[field]) + ' ' + unit;
                 return React.createElement('div', { style: graphCardStyle },
                   React.createElement('h4', { style: { margin: '0 0 5px', fontSize: 14, lineHeight: 1.45, fontWeight: 750, color: color } }, title),
                   React.createElement('div', { 'data-physics-graph-selected': selectedPoint ? field : undefined,
@@ -6276,10 +6495,10 @@ window.StemLab = window.StemLab || {
                     React.createElement('p', { 'data-physics-graph-reading': field, 'data-value': selectedPoint ? selectedValue : latest[field],
                       style: { margin: '0 0 8px', fontSize: 26, lineHeight: 1.35, fontWeight: 750, fontVariantNumeric: 'tabular-nums', color: graphColors.ink } },
                       physFormatSampleValue(selectedPoint ? selectedValue : latest[field]),
-                      React.createElement('span', { style: { fontSize: 13, fontWeight: 500, color: graphColors.muted } }, ' m/s'))),
+                      React.createElement('span', { style: { fontSize: 13, fontWeight: 500, color: graphColors.muted } }, ' ' + unit))),
                   React.createElement('dl', { className: 'phys-graph-endpoints' },
-                    React.createElement('div', null, React.createElement('dt', { style: { color: graphColors.muted } }, __alloT('stem.physics.sample_launch_point', 'Launch point')), React.createElement('dd', null, physFormatSampleValue(first[field]) + ' m/s')),
-                    React.createElement('div', null, React.createElement('dt', { style: { color: graphColors.muted } }, graphLatest && graphLatest.impact ? __alloT('stem.physics.sample_ground_impact', 'Ground impact') : __alloT('stem.physics.sample_latest_point', 'Latest point')), React.createElement('dd', null, physFormatSampleValue(latest[field]) + ' m/s'))),
+                    React.createElement('div', null, React.createElement('dt', { style: { color: graphColors.muted } }, __alloT('stem.physics.sample_launch_point', 'Launch point')), React.createElement('dd', null, physFormatSampleValue(first[field]) + ' ' + unit)),
+                    React.createElement('div', null, React.createElement('dt', { style: { color: graphColors.muted } }, graphLatest && graphLatest.impact ? __alloT('stem.physics.sample_ground_impact', 'Ground impact') : __alloT('stem.physics.sample_latest_point', 'Latest point')), React.createElement('dd', null, physFormatSampleValue(latest[field]) + ' ' + unit))),
                   React.createElement('svg', Object.assign({ 'data-physics-graph': field, 'data-plotted-indices': plotIndices.join(','), 'data-plotted-count': plotIndices.length, 'aria-label': graphCanInspect ? title : description, onClick: graphCanInspect ? selectGraphTime : undefined, style: { cursor: graphCanInspect ? 'crosshair' : 'default', display: 'block', background: graphColors.surface, borderRadius: 8, width: '100%', maxWidth: 320, height: 'auto', margin: '0 auto' }, viewBox: '0 0 ' + W + ' ' + H, width: '100%' }, graphControlProps(graphCanInspect ? title : description, graphValueText, 'physics-graph-' + field + '-description')),
                     timeAxis(),
                     ticks.map(function(value) { return React.createElement('g', { key: value },
@@ -6313,6 +6532,47 @@ window.StemLab = window.StemLab || {
                   React.createElement('p', { id: 'physics-graph-' + field + '-description', style: { margin: '8px 0 0', fontSize: 14, lineHeight: 1.55, color: graphColors.muted } }, description)
                 );
               };
+
+            // Position and acceleration read the same plotted indices as velocity.
+            var motionSeries = physMotionSeries(pts, plotIndices);
+            var motionQty = motionSeries ? physMotionQuantity(d.motionGraphQty) : 'velocity';
+            var xDescription = graphHasDrag
+              ? __alloT('stem.physics.graph_x_drag', 'With air drag, x grows more slowly as the projectile slows, so the line bends.')
+              : __alloT('stem.physics.graph_x_vacuum', 'Without air drag, x grows by the same amount each second, so the graph is a straight line.');
+            var yDescription = graphHasDrag
+              ? __alloT('stem.physics.graph_y_drag', 'Height rises to the apex, then falls. With air drag, the rise and the fall are not mirror images.')
+              : __alloT('stem.physics.graph_y_vacuum', 'Height rises to the apex, then falls. Without air drag, the curve is a parabola.');
+            var axDescription = graphHasDrag
+              ? __alloT('stem.physics.graph_ax_drag', 'Air drag pulls backward, so ax is below zero. It is closest to zero when the projectile moves slowest.')
+              : __alloT('stem.physics.graph_ax_vacuum', 'Without air drag there is no horizontal force, so ax stays at zero.');
+            var ayDescription = graphHasDrag
+              ? __alloT('stem.physics.graph_ay_drag', 'Air drag adds to gravity while rising and works against it while falling. At the apex, ay equals −g.')
+              : __alloT('stem.physics.graph_ay_vacuum', 'Without air drag, ay equals −g the whole flight, even at the apex where Vy is zero.');
+            function seriesCard(field, title, description, color, key, unit) {
+              var domain = physGraphDomain(motionSeries.map(function(s) { return s[key]; }));
+              var scale = innerH / (domain.max - domain.min);
+              var zero = padT + domain.max * scale;
+              var path = motionSeries.map(function(s, i) {
+                return (i === 0 ? 'M' : 'L') + (padL + (s.t / tMax) * innerW).toFixed(1) + ',' + (zero - s[key] * scale).toFixed(1);
+              }).join(' ');
+              return velocityCard(field, title, description, color, path, domain.max - domain.min, zero, scale,
+                { samples: motionSeries, ticks: domain.ticks, unit: unit, symbol: field });
+            }
+            function motionQuantitySwitch() {
+              var labels = { position: __alloT('stem.physics.motion_qty_position', 'Position'), velocity: __alloT('stem.physics.motion_qty_velocity', 'Velocity'), acceleration: __alloT('stem.physics.motion_qty_acceleration', 'Acceleration') };
+              return React.createElement('div', { 'data-physics-motion-qty': motionQty, style: { margin: '0 0 12px' } },
+                React.createElement('div', { role: 'group', 'aria-label': __alloT('stem.physics.motion_qty_group', 'Choose what the graphs show'), style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
+                  PHYS_MOTION_QUANTITIES.map(function(q) {
+                    var pressed = motionQty === q;
+                    return React.createElement('button', { key: q, type: 'button', 'data-physics-motion-qty-btn': q, 'aria-pressed': pressed,
+                      disabled: q !== 'velocity' && !motionSeries, onClick: function() { upd('motionGraphQty', q); },
+                      style: { minHeight: 44, minWidth: 44, padding: '9px 14px', borderRadius: 10, border: '1px solid ' + (pressed ? graphColors.marker : graphColors.axis),
+                        background: pressed ? graphColors.surface : graphColors.panel, color: graphColors.ink, fontSize: 14, fontWeight: 700,
+                        boxShadow: pressed ? 'inset 0 -3px ' + graphColors.marker : 'none', cursor: 'pointer' } }, labels[q]);
+                  })),
+                React.createElement('p', { style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.6, color: graphColors.muted } },
+                  __alloT('stem.physics.motion_qty_help', 'All three come from the same recorded points. Velocity is how fast position changes; acceleration is how fast velocity changes.')));
+            }
 
             return {
               timeline: graphCanInspect && React.createElement('div', { 'data-physics-graph-time-control': true, 'data-physics-analysis-timeline': true, style: { marginBottom: 12, padding: '12px 14px', background: graphColors.surface, border: '1px solid ' + graphColors.border, borderRadius: 12 } },
@@ -6352,10 +6612,17 @@ window.StemLab = window.StemLab || {
               motion: React.createElement('section', { 'data-physics-motion-panel': true, style: graphPanelStyle },
                 React.createElement("h3", { style: { margin: '0 0 12px', fontSize: 16, lineHeight: 1.4, fontWeight: 800 } },
                   selectedPoint ? __alloT('stem.physics.motion_components_recorded', 'Motion Components (selected recorded flight)') : __alloT('stem.physics.motion_components_recent', 'Motion Components (most recent launch)')
-                ), React.createElement("div", { "data-physics-component-graphs": true, style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))', gap: 12 } },
+                ), motionQuantitySwitch(), React.createElement.apply(null, ['div', { "data-physics-component-graphs": true, 'data-physics-motion-quantity': motionQty, style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))', gap: 12 } }].concat(
+                  motionQty === 'position' ? [
+                    seriesCard('x', __alloT('stem.physics.graph_x_title', 'x (m) — horizontal position'), xDescription, graphColors.vx, 'x', 'm'),
+                    seriesCard('y', __alloT('stem.physics.graph_y_title', 'y (m) — height above ground'), yDescription, graphColors.vy, 'y', 'm')
+                  ] : motionQty === 'acceleration' ? [
+                    seriesCard('ax', __alloT('stem.physics.graph_ax_title', 'ax (m/s²) — horizontal acceleration'), axDescription, graphColors.vx, 'ax', 'm/s²'),
+                    seriesCard('ay', __alloT('stem.physics.graph_ay_title', 'ay (m/s²) — vertical acceleration'), ayDescription, graphColors.vy, 'ay', 'm/s²')
+                  ] : [
                   velocityCard('vx', __alloT('stem.physics.graph_vx_title', 'Vx (m/s) — horizontal velocity'), vxDescription, graphColors.vx, vxPath, vxLimit, vxY0, vxYScale),
                   velocityCard('vy', __alloT('stem.physics.graph_vy_title', 'Vy (m/s) — vertical velocity'), vyDescription, graphColors.vy, vyPath, vyRange, vyY0, vyYScale)
-                ), React.createElement('p', { 'data-physics-graph-sampling-help': true, style: { margin: '12px 0 0', fontSize: 12, lineHeight: 1.6, color: graphColors.muted } }, __alloT('stem.physics.graph_sampling_help', 'Curves connect representative recorded points. Recorded moments and the selected point are included; the time control uses every point.')), React.createElement("p", { style: { margin: '12px 0', fontSize: 14, lineHeight: 1.55, color: graphColors.muted } },
+                ])), React.createElement('p', { 'data-physics-graph-sampling-help': true, style: { margin: '12px 0 0', fontSize: 12, lineHeight: 1.6, color: graphColors.muted } }, __alloT('stem.physics.graph_sampling_help', 'Curves connect representative recorded points. Recorded moments and the selected point are included; the time control uses every point.')), React.createElement("p", { style: { margin: '12px 0', fontSize: 14, lineHeight: 1.55, color: graphColors.muted } },
                   graphHasDrag
                     ? __alloT('stem.physics.graph_drag_model_note', 'This flight includes air drag. The drag force depends on total speed, coupling horizontal and vertical motion. Gravity stays constant; total acceleration changes.')
                     : __alloT('stem.physics.graph_vacuum_model_note', 'This flight has no air drag. Horizontal and vertical motion are independent; gravity changes only vertical velocity.')
@@ -6787,6 +7054,11 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer [data-physics-velocity-key]{display:flex;align-items:center;gap:7px;min-width:0}
               #physics-fs-outer [data-physics-velocity-key] svg{width:36px;height:24px;flex:none;overflow:visible}
               #physics-fs-outer [data-physics-velocity-key-group] p{margin:8px 0 0;font-size:12px;line-height:1.6;color:inherit}
+              #physics-fs-outer .phys-live-forces{margin:10px 0 0;padding-top:9px;border-top:1px solid #476378;min-width:0}
+              #physics-fs-outer .phys-live-forces figcaption{font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;gap:4px 10px}
+              #physics-fs-outer .phys-live-forces [data-physics-live-force-time]{font-variant-numeric:tabular-nums}
+              #physics-fs-outer .phys-live-forces svg{display:block;width:100%;max-width:440px;height:auto;margin-top:6px;overflow:visible}
+              #physics-fs-outer[data-physics-theme="contrast"] .phys-live-forces{border-color:#fff}
               #physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-key]{background:#000;color:#fff;border-color:#fff}
               #physics-fs-outer[data-physics-theme="contrast"] [data-physics-velocity-key-group]{border-color:#fff}
               @container(max-width:460px){#physics-fs-outer [data-physics-primary-controls][role="group"]>[data-physics-launch]{grid-column:span 6}#physics-fs-outer [data-physics-primary-controls][role="group"]>[data-physics-air-drag]{grid-column:span 6}#physics-fs-outer [data-physics-primary-controls][role="group"]>[data-physics-estimation-challenge]{grid-column:1/-1;grid-row:2}#physics-fs-outer [data-physics-primary-controls][role="group"]>[role="status"]{grid-row:3}#physics-fs-outer [data-physics-primary-controls][role="group"] [data-physics-estimation-challenge] label{flex:1}#physics-fs-outer [data-physics-primary-controls][role="group"]>[data-physics-launch]{min-height:48px}}
@@ -7624,7 +7896,8 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                     React.createElement('span', null, item.label));
                 })),
                 React.createElement('p', { 'data-physics-speed-help': true }, __alloT('stem.physics.plot_vector_speed_help', 'v₀ is launch speed. Speed |v| = √(vx² + vy²). At the apex vy = 0, so speed = |vx|.')),
-                React.createElement('p', { 'data-physics-velocity-scale-help': true, 'data-physics-gravity-vector-key': true }, __alloT('stem.physics.plot_vector_scale_help', 'Velocity arrows share a scale at each point and resize to fit the plot. Compare their lengths at the same point. Gravity uses a separate scale; its dotted arrow shows downward acceleration.'))));
+                React.createElement('p', { 'data-physics-velocity-scale-help': true, 'data-physics-gravity-vector-key': true }, __alloT('stem.physics.plot_vector_scale_help', 'Velocity arrows share a scale at each point and resize to fit the plot. Compare their lengths at the same point. Gravity uses a separate scale; its dotted arrow shows downward acceleration.')),
+                physRenderLiveForces(cv)));
             })(),
 
               ),
@@ -7682,7 +7955,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               React.createElement('fieldset', { 'data-physics-display-controls': true, style: { width: '100%', minWidth: 0 }, className: 'rounded-xl border border-slate-200 p-3' },
                 React.createElement('legend', { className: 'px-1 text-xs font-bold' }, __alloT('stem.physics.display_controls', 'Views and explanations')),
                 React.createElement('div', { className: 'phys-view-grid' }, [
-                  { id: 'vectors', key: 'showVectors', label: __alloT('stem.physics.label_motion_vectors', 'Velocity & gravity ').trim(), aria: __alloT('stem.physics.aria_motion_vectors_currently', 'Velocity and gravity vectors, currently '), path: 'M4 20V4m0 16h16M4 20L19 5m-6 0h6v6' },
+                  { id: 'vectors', key: 'showVectors', label: __alloT('stem.physics.label_motion_vectors_v2', 'Velocity & forces').trim(), aria: __alloT('stem.physics.aria_motion_vectors_currently_v2', 'Velocity and force arrows, currently '), path: 'M4 20V4m0 16h16M4 20L19 5m-6 0h6v6' },
                   { id: 'energy', key: 'showEnergy', label: __alloT('stem.physics.label_energy', 'Energy display ').trim(), aria: __alloT('stem.physics.aria_energy_currently', 'Energy display, currently '), path: 'M13 2L4 14h7l-1 8 10-12h-7l0-8Z' },
                   { id: 'guide', key: 'showLearn', label: __alloT('stem.physics.label_learn', 'Physics guide').trim(), aria: __alloT('stem.physics.aria_learn_currently', 'Physics guide, currently '), path: 'M3 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H3V4Zm18 0h-6a3 3 0 0 0-3 3v14a4 4 0 0 1 4-3h5V4Z' },
                   { id: 'data', key: 'showFlightData', label: __alloT('stem.physics.label_data', 'Flight data ').trim(), aria: __alloT('stem.physics.aria_data_currently', 'Flight data, currently '), path: 'M3 4h18v16H3V4Zm0 5h18M9 4v16M15 4v16M3 14h18' },
@@ -9767,7 +10040,10 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                   announceToSR(chosen.correct ? chosen.why : chosen.whyNot);
                 }
               };
-              var W = 540, H = 220, padL = 48, padR = 20, padT = 24, padB = 34;
+              // Forecast first: ranges, the optimum and the paths wait for a choice.
+              var compRevealed = !!(cl.revealed && pickedOpt);
+              // 360-wide frame so 13-unit labels stay at least 12 px on a phone.
+              var W = 360, H = 236, padL = 14, padR = 14, padT = 26, padB = 40;
               var plotW = W - padL - padR, plotH = H - padT - padB;
               var maxX = Math.max(10, lab.vacLow.range, lab.vacHigh.range, lab.dragLow.range, lab.dragHigh.range) * 1.08;
               var maxY = Math.max(5, lab.vacHigh.maxH, lab.vacLow.maxH, lab.dragHigh.maxH) * 1.15;
@@ -9791,11 +10067,11 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
                   h('h4', { id: 'physics-comp-drag-heading', style: { margin: 0, fontSize: 15, fontWeight: 800, color: pal.accent } },
                     '🎯 ' + t('stem.physics.comp_lab_title', 'Complementary-Angle Vacuum vs. Quadratic-Drag Asymmetry Lab')),
-                  h('span', { style: { fontSize: 12, fontWeight: 700, padding: '3px 9px', borderRadius: 999, border: '1px solid ' + pal.border, background: pal.card, color: pal.accent } },
+                  compRevealed && h('span', { 'data-physics-comp-badge': 'true', style: { fontSize: 12, fontWeight: 700, padding: '3px 9px', borderRadius: 999, border: '1px solid ' + pal.border, background: pal.card, color: pal.accent } },
                     t('stem.physics.comp_opt_badge', 'Optimal angle under drag: {opt}°').replace('{opt}', lab.optDragAngle.toFixed(1)))
                 ),
                 h('p', { style: { margin: '0 0 10px', fontSize: 12, lineHeight: 1.55, color: pal.muted } },
-                  t('stem.physics.comp_lab_intro', 'Integrates θ and its complement 90° − θ on the RK4 solver with and without quadratic air drag (F_d = ½ρC_dAv²). Watch equal vacuum range break under air resistance as the peak shifts below 45°.')),
+                  t('stem.physics.comp_lab_intro_v2', 'This lab flies an angle θ and its partner 90° − θ, once with no air and once with quadratic air drag. Make your forecast first, then compare the two flights.')),
                 h('div', { 'data-physics-comp-forecast': 'true', style: { padding: 12, borderRadius: 10, border: '1px solid ' + pal.border, background: pal.card, marginBottom: 12 } },
                   h('p', { style: { margin: '0 0 8px', fontSize: 13, fontWeight: 800, color: pal.ink } },
                     t('stem.physics.comp_forecast_q', 'Forecast before comparing: {low}° and {high}° tie in vacuum. When quadratic air drag turns ON, which arc lands farther and where does the optimal angle move?')
@@ -9887,7 +10163,9 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                     })
                   )
                 ),
-                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8, marginBottom: 10 } },
+                !compRevealed && h('p', { 'data-physics-comp-locked': 'true', style: { margin: '0 0 10px', padding: 14, borderRadius: 10, border: '1px dashed ' + pal.border, background: pal.card, color: pal.muted, fontSize: 13, lineHeight: 1.5 } },
+                  t('stem.physics.comp_chart_locked', 'Choose a forecast above to see both flights and their ranges.')),
+                compRevealed && h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8, marginBottom: 10 } },
                   [
                     [t('stem.physics.comp_metric_vac', 'Vacuum range (both)'), lab.vacLow.range.toFixed(1) + ' m'],
                     [t('stem.physics.comp_metric_low', '{a}° with drag').replace('{a}', String(lab.lowAngle)), lab.dragLow.range.toFixed(1) + ' m (−' + lab.lowDragLossPct.toFixed(0) + '%)'],
@@ -9900,11 +10178,17 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                     );
                   })
                 ),
-                h('svg', {
+                compRevealed && h('ul', { 'aria-hidden': 'true', 'data-physics-comp-key': 'true', style: { listStyle: 'none', margin: '0 0 6px', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 16px', fontSize: 12, color: pal.ink } },
+                  [[pal.low, null, t('stem.physics.comp_key_low', '{a}° with drag (solid)').replace('{a}', String(lab.lowAngle))],
+                    [pal.high, null, t('stem.physics.comp_key_high', '{b}° with drag (solid)').replace('{b}', String(lab.highAngle))],
+                    [pal.vac, '6 5', t('stem.physics.comp_key_vac', 'No drag: both angles (dashed)')]
+                  ].map(function (k, i) { return h('li', { key: i, style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                    h('svg', { width: 28, height: 10, viewBox: '0 0 28 10' }, h('line', { x1: 1, x2: 27, y1: 5, y2: 5, stroke: k[0], strokeWidth: k[1] ? 2 : 3, strokeDasharray: k[1] || undefined })), k[2]); })),
+                compRevealed && h('svg', {
                   viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'data-physics-comp-svg': 'true',
                   'aria-label': t('stem.physics.comp_svg_aria', 'Dual trajectory comparison of {low} degrees and {high} degrees in vacuum versus quadratic air drag. Vacuum range ties at {vac} m; with drag {low} degrees lands at {dl} m and {high} degrees lands at {dh} m; optimal angle is {opt} degrees.')
                     .replace(/\{low\}/g, String(lab.lowAngle)).replace(/\{high\}/g, String(lab.highAngle)).replace(/\{vac\}/g, lab.vacLow.range.toFixed(1)).replace(/\{dl\}/g, lab.dragLow.range.toFixed(1)).replace(/\{dh\}/g, lab.dragHigh.range.toFixed(1)).replace(/\{opt\}/g, lab.optDragAngle.toFixed(1)),
-                  style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, background: pal.card, border: '1px solid ' + pal.border }
+                  style: { width: '100%', maxWidth: 560, height: 'auto', display: 'block', borderRadius: 10, background: pal.card, border: '1px solid ' + pal.border }
                 },
                   h('title', null, t('stem.physics.comp_svg_title', 'Complementary-angle vacuum vs quadratic-drag trajectories')),
                   h('line', { x1: padL, x2: W - padR, y1: padT + plotH, y2: padT + plotH, stroke: pal.ink, strokeWidth: 1.5 }),
@@ -9916,12 +10200,17 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                   h('circle', { cx: toX(lab.vacLow.range), cy: padT + plotH, r: 4.5, fill: pal.vac }),
                   h('circle', { cx: toX(lab.dragLow.range), cy: padT + plotH, r: 5, fill: pal.low }),
                   h('circle', { cx: toX(lab.dragHigh.range), cy: padT + plotH, r: 5, fill: pal.high }),
-                  h('text', { x: padL + 6, y: 16, fill: pal.low, fontSize: 11, fontWeight: 700 }, lab.lowAngle + '° drag: ' + lab.dragLow.range.toFixed(1) + ' m'),
-                  h('text', { x: W / 2, y: 16, textAnchor: 'middle', fill: pal.high, fontSize: 11, fontWeight: 700 }, lab.highAngle + '° drag: ' + lab.dragHigh.range.toFixed(1) + ' m'),
-                  h('text', { x: W - padR, y: 16, textAnchor: 'end', fill: pal.vac, fontSize: 11, fontWeight: 700 }, 'Vacuum tie: ' + lab.vacLow.range.toFixed(1) + ' m'),
-                  h('text', { x: padL + plotW / 2, y: H - 8, textAnchor: 'middle', fill: pal.ink, fontSize: 11, fontWeight: 700 }, t('stem.physics.comp_axis_x', 'Horizontal distance x (m) — optimal angle under drag: {opt}°').replace('{opt}', lab.optDragAngle.toFixed(1)))
+                  // Each drag path is named at its own highest point, so angle is not told by color alone.
+                  [[lab.dragLow, pal.low, lab.lowAngle], [lab.dragHigh, pal.high, lab.highAngle]].map(function (pair) {
+                    var top = (pair[0].points || []).reduce(function (best, pt) { return !best || pt.y > best.y ? pt : best; }, null);
+                    if (!top) return null;
+                    return h('text', { key: pair[2], 'data-physics-comp-path-label': pair[2], x: Math.min(W - padR - 30, Math.max(padL + 30, toX(top.x))), y: Math.max(14, toY(top.y) - 8), textAnchor: 'middle', fill: pair[1], fontSize: 13, fontWeight: 800 }, pair[2] + '°');
+                  }),
+                  h('text', { x: toX(lab.dragLow.range), y: padT + plotH + 18, textAnchor: 'middle', fill: pal.low, fontSize: 13, fontWeight: 700 }, lab.dragLow.range.toFixed(0) + ' m'),
+                  Math.abs(toX(lab.dragHigh.range) - toX(lab.dragLow.range)) >= 40 && h('text', { x: toX(lab.dragHigh.range), y: padT + plotH + 18, textAnchor: 'middle', fill: pal.high, fontSize: 13, fontWeight: 700 }, lab.dragHigh.range.toFixed(0) + ' m'),
+                  h('text', { x: padL + plotW / 2, y: H - 6, textAnchor: 'middle', fill: pal.ink, fontSize: 13, fontWeight: 700 }, t('stem.physics.comp_axis_x_v2', 'Distance (m)'))
                 ),
-                h('div', { className: 'sr-only' },
+                compRevealed && h('div', { className: 'sr-only' },
                   h('table', null,
                     h('caption', null, t('stem.physics.comp_table_caption', 'Complementary-angle range, height, and time in vacuum vs quadratic air drag')),
                     h('thead', null, h('tr', null,
@@ -10005,10 +10294,14 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 { id: 'drg-a', label: t('stem.physics.energy_bar_da', 'Drag Apex'), data: audit.drag.apex },
                 { id: 'drg-l', label: t('stem.physics.energy_bar_dl', 'Drag Land'), data: audit.drag.landing }
               ];
-              var W = 540, H = 220, padL = 44, padR = 16, padT = 26, padB = 42;
+              // 360-wide frame: 13-unit labels stay at least 12 px on a 390 px phone.
+              var W = 360, H = 262, padL = 14, padR = 14, padT = 30, padB = 62;
               var plotW = W - padL - padR, plotH = H - padT - padB;
-              var eMax = Math.max(1, audit.initialEnergy);
-              var barW = 46;
+              var barW = 34;
+              var auditBars = physEnergyAuditBars(audit, padT, plotH);
+              var stageLabels = { launch: t('stem.physics.energy_stage_launch', 'Launch'), apex: t('stem.physics.energy_stage_top', 'Top'), landing: t('stem.physics.energy_stage_land', 'Land') };
+              var groupLabels = { vacuum: t('stem.physics.energy_group_vacuum', 'No air drag'), drag: t('stem.physics.energy_group_drag', 'With air drag') };
+              var segPaint = { ke: pal.ke, pe: 'url(#phys-ea-pe-stripes)', wDrag: 'url(#phys-ea-drag-stripes)' };
               var energyPresets = [
                 { id: 'bal', label: t('stem.physics.energy_pre_45', '45° Balanced'), patch: { angle: 45, vel: 30, mass: 2, height: 0 } },
                 { id: 'flat', label: t('stem.physics.energy_pre_30', '30° Fast Flat'), patch: { angle: 30, vel: 40, mass: 1, height: 0 } },
@@ -10118,36 +10411,48 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                     })
                   )
                 ),
-                h('svg', {
+                // Forecast first: the bars show apex KE, so they wait for a choice.
+                !(elab.revealed && pickedEnergy) ? h('p', { 'data-physics-energy-chart-locked': 'true', style: { margin: 0, padding: 14, borderRadius: 10, border: '1px dashed ' + pal.border, background: pal.card, color: pal.muted, fontSize: 13, lineHeight: 1.5 } },
+                  t('stem.physics.energy_chart_locked', 'Choose a forecast above to see the energy bars.'))
+                : auditBars && h('figure', { 'data-physics-energy-figure': 'true', style: { margin: 0 } },
+                  h('ul', { 'aria-hidden': 'true', style: { listStyle: 'none', margin: '0 0 6px', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 16px', fontSize: 12, color: pal.ink } },
+                    [['ke', pal.ke, t('stem.physics.energy_key_ke', 'KE: energy of motion (solid)')],
+                      ['pe', 'repeating-linear-gradient(0deg,' + pal.pe + ',' + pal.pe + ' 3px,' + pal.card + ' 3px,' + pal.card + ' 6px)', t('stem.physics.energy_key_pe', 'PE: energy of height (stripes)')],
+                      ['wDrag', 'repeating-linear-gradient(135deg,' + pal.drag + ',' + pal.drag + ' 3px,' + pal.card + ' 3px,' + pal.card + ' 6px)', t('stem.physics.energy_key_drag', 'Given to the air by drag (slanted stripes)')]
+                    ].map(function (k) { return h('li', { key: k[0], style: { display: 'flex', alignItems: 'center', gap: 6 } }, h('span', { style: { width: 16, height: 12, display: 'inline-block', background: k[1], border: '1px solid ' + pal.ink } }), k[2]); })),
+                  h('svg', {
                   viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'data-physics-energy-svg': 'true',
                   'aria-label': t('stem.physics.energy_svg_aria', 'Stacked mechanical energy conservation bars comparing vacuum and drag at launch, apex, and landing. Initial energy {e0} J, vacuum apex KE {ke} J, total drag work {wd} J.')
                     .replace('{e0}', audit.initialEnergy.toFixed(1)).replace('{ke}', audit.vacuum.apex.ke.toFixed(1)).replace('{wd}', audit.dragWorkTotal.toFixed(1)),
-                  style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, background: pal.card, border: '1px solid ' + pal.border }
+                  style: { width: '100%', maxWidth: 520, height: 'auto', display: 'block', borderRadius: 10, background: pal.card, border: '1px solid ' + pal.border }
                 },
                   h('title', null, t('stem.physics.energy_svg_title', 'Mechanical energy and aerodynamic drag work conservation bars')),
-                  h('line', { x1: padL, x2: W - padR, y1: padT, y2: padT, stroke: pal.muted, strokeWidth: 1, strokeDasharray: '4 4' }),
-                  h('line', { x1: padL, x2: W - padR, y1: padT + plotH, y2: padT + plotH, stroke: pal.ink, strokeWidth: 1.5 }),
-                  h('text', { x: padL + 4, y: 16, fill: pal.ke, fontSize: 11, fontWeight: 700 }, '■ KE'),
-                  h('text', { x: padL + 60, y: 16, fill: pal.pe, fontSize: 11, fontWeight: 700 }, '■ PE'),
-                  h('text', { x: padL + 116, y: 16, fill: pal.drag, fontSize: 11, fontWeight: 700 }, '■ W_drag (thermal)'),
-                  h('text', { x: W - padR, y: 16, textAnchor: 'end', fill: pal.ink, fontSize: 11, fontWeight: 700 }, 'E₀ = ' + audit.initialEnergy.toFixed(0) + ' J'),
-                  bars.map(function (bar, idx) {
-                    var xCenter = padL + ((idx + 0.5) / bars.length) * plotW;
-                    var xLeft = xCenter - barW / 2;
-                    var keH = (bar.data.ke / eMax) * plotH;
-                    var peH = (bar.data.pe / eMax) * plotH;
-                    var wdH = (bar.data.wDrag / eMax) * plotH;
-                    var yBase = padT + plotH;
-                    return h('g', { key: bar.id },
-                      keH > 0.5 && h('rect', { x: xLeft, y: yBase - keH, width: barW, height: keH, fill: pal.ke }),
-                      peH > 0.5 && h('rect', { x: xLeft, y: yBase - keH - peH, width: barW, height: peH, fill: pal.pe }),
-                      wdH > 0.5 && h('rect', { x: xLeft, y: yBase - keH - peH - wdH, width: barW, height: wdH, fill: pal.drag }),
-                      h('text', { x: xCenter, y: yBase + 15, textAnchor: 'middle', fill: pal.ink, fontSize: 10, fontWeight: 700 }, bar.label),
-                      h('text', { x: xCenter, y: yBase + 29, textAnchor: 'middle', fill: pal.muted, fontSize: 10 }, bar.data.eMech.toFixed(0) + ' J')
-                    );
+                  h('defs', null,
+                    h('pattern', { id: 'phys-ea-pe-stripes', width: 6, height: 6, patternUnits: 'userSpaceOnUse' },
+                      h('rect', { width: 6, height: 6, fill: pal.card }), h('rect', { width: 6, height: 3, fill: pal.pe })),
+                    h('pattern', { id: 'phys-ea-drag-stripes', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+                      h('rect', { width: 6, height: 6, fill: pal.card }), h('rect', { width: 3, height: 6, fill: pal.drag }))),
+                  h('line', { 'data-physics-energy-e0-line': auditBars.e0Y, x1: padL, x2: W - padR, y1: auditBars.e0Y, y2: auditBars.e0Y, stroke: pal.ink, strokeWidth: 1.2, strokeDasharray: '5 4' }),
+                  h('text', { x: padL, y: auditBars.e0Y - 8, fill: pal.ink, fontSize: 13, fontWeight: 700 }, t('stem.physics.energy_e0_label', 'Launch energy E₀ = {e0} J').replace('{e0}', audit.initialEnergy.toFixed(0))),
+                  h('line', { x1: padL, x2: W - padR, y1: auditBars.base, y2: auditBars.base, stroke: pal.ink, strokeWidth: 1.5 }),
+                  h('line', { x1: W / 2, x2: W / 2, y1: padT + 4, y2: H - 6, stroke: pal.border, strokeWidth: 1 }),
+                  auditBars.rows.map(function (row, idx) {
+                    var group = idx < 3 ? 0 : 1, slot = idx % 3;
+                    var xCenter = padL + group * plotW / 2 + (slot + 0.5) * plotW / 6;
+                    return h('g', { key: row.group + '-' + row.stage, 'data-physics-energy-bar': row.group + '-' + row.stage, 'data-total': row.total },
+                      row.segments.map(function (seg) {
+                        return seg.height > 0.5 && h('rect', { key: seg.key, 'data-physics-energy-seg': seg.key, 'data-value': seg.value, x: xCenter - barW / 2, y: seg.y, width: barW, height: seg.height, fill: segPaint[seg.key], stroke: pal.ink, strokeWidth: 0.8 });
+                      }),
+                      h('text', { x: xCenter, y: auditBars.base + 17, textAnchor: 'middle', fill: pal.ink, fontSize: 13, fontWeight: 700 }, stageLabels[row.stage]),
+                      h('text', { x: xCenter, y: auditBars.base + 34, textAnchor: 'middle', fill: pal.muted, fontSize: 13 }, (row.ke + row.pe).toFixed(0) + ' J'));
+                  }),
+                  ['vacuum', 'drag'].map(function (g, i) {
+                    return h('text', { key: g, x: padL + (i + 0.5) * plotW / 2, y: H - 8, textAnchor: 'middle', fill: pal.ink, fontSize: 13, fontWeight: 800 }, groupLabels[g]);
                   })
                 ),
-                h('div', { className: 'sr-only' },
+                  h('figcaption', { style: { margin: '6px 0 0', fontSize: 12, lineHeight: 1.5, color: pal.muted } },
+                    t('stem.physics.energy_bars_caption', 'Numbers under each bar are KE + PE. Every bar reaches the dashed line: energy only changes form or goes to the air.'))),
+                elab.revealed && pickedEnergy && h('div', { className: 'sr-only' },
                   h('table', null,
                     h('caption', null, t('stem.physics.energy_table_caption', 'Mechanical energy and aerodynamic drag work breakdown across launch, apex, and landing')),
                     h('thead', null, h('tr', null,

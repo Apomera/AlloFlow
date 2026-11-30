@@ -42,6 +42,10 @@
   var itemShownAt = 0;
   var firstEndAt = 0;
   var audioPlaying = false;
+  // 2026-11-30: the recorded instruction lines (packets_check_directions.js; api.createInstructionPlayer), student mode only.
+  // introDue: the main line plays when the check starts, before the first word.
+  var INS = null;
+  var introDue = false;
   var loadSeq = 0;
   var autoQr = null;
   var biOn = true;
@@ -229,6 +233,7 @@
   }
 
   function stopAudio() {
+    if (INS) INS.stop();
     if (activeAudio) {
       try { activeAudio.pause(); } catch (_) {}
     }
@@ -261,6 +266,17 @@
     failGen = gen;
     audioFailures++;
     soundNote(true);
+    if (INS && currentMode === 'student') INS.play(['nosound']);
+  }
+
+  function playWord(uri) {
+    if (introDue && INS) { introDue = false; INS.play(['main'], function () { playClip(uri); }); return; }
+    playClip(uri);
+  }
+
+  function sharedAudio() {
+    if (!activeAudio) activeAudio = new Audio();
+    return activeAudio;
   }
 
   function playClip(uri) {
@@ -448,12 +464,13 @@
               note.hidden = false;
               note.textContent = (biOn && bp) ? ('Listen again and tap the word you hear. (' + bp.retryNote + ')') : 'Listen again and tap the word you hear.';
             }
-            playClip(warmupObj.item.audio);
+            if (INS && INS.has('retry')) INS.play(['retry'], function () { playClip(warmupObj.item.audio); });
+            else playClip(warmupObj.item.audio);
           }
         });
         studentBox.appendChild(btn);
       });
-      playClip(warmupObj.item.audio);
+      playWord(warmupObj.item.audio);
       return;
     }
 
@@ -496,7 +513,7 @@
         });
         studentBox.appendChild(btn);
       });
-      playClip(cur.item.audio);
+      playWord(cur.item.audio);
     }
     startTimer();
     // The time on a word is counted from the end of its first playing, so hearing it does not count against "quick".
@@ -668,6 +685,7 @@
           studentCode: studentCode,
           qrPublicKey: qrPub,
           qrCrypto: window.AlloPacketQrCrypto,
+          instructions: window.AlloPacketCheckDirections || null,
         });
         var fname = built.filename;
         if (usedFiles[fname]) {
@@ -817,6 +835,10 @@
       warmupObj = typeof engine.warmupItem === 'function' ? engine.warmupItem() : null;
       inWarmup = !!(currentMode === 'student' && warmupObj);
       startedAt = Date.now();
+      var say = currentMode === 'student' && typeof api.instructionClips === 'function' ? api.instructionClips(window.AlloPacketCheckDirections || null) : null;
+      INS = say ? api.createInstructionPlayer(say, sharedAudio) : null;
+      introDue = !!INS;
+      if ($('cat-hear-ins')) $('cat-hear-ins').hidden = !INS;
       showScreen('cat-run');
       renderItem();
       focusNoScroll($('cat-run-head'));
@@ -845,6 +867,7 @@
           studentCode: selectedCodeName(),
           qrPublicKey: qrPub,
           qrCrypto: window.AlloPacketQrCrypto,
+          instructions: window.AlloPacketCheckDirections || null,
         });
         downloadFile(built.filename, built.html, 'text/html;charset=utf-8');
         var extras = [];
@@ -878,6 +901,21 @@
         }).catch(function () {
           if ($('cat-setup-said')) $('cat-setup-said').textContent = 'That file is not an AlloFlow CAT audio pool (.json).';
         });
+      });
+    }
+    // 2026-11-30: Hear directions again: the instruction lines on screen. A word whose first playing it cut off plays again after.
+    if ($('cat-hear-ins')) {
+      $('cat-hear-ins').addEventListener('click', function () {
+        if (!INS) return;
+        var keys = inWarmup ? ['warm', 'main'] : ['main'];
+        var note = $('cat-run-note');
+        if (note && !note.hidden && note.textContent.indexOf('Listen again') === 0) keys.push('retry');
+        if ($('cat-sound-note') && !$('cat-sound-note').hidden) keys.push('nosound');
+        var cur = !inWarmup && endHook && engine ? engine.currentItem() : null;
+        var uri = cur ? cur.item.audio : '';
+        introDue = false;
+        stopAudio();
+        INS.play(keys, function () { if (uri) playClip(uri); });
       });
     }
     $('cat-play').addEventListener('click', function () {

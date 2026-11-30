@@ -1020,6 +1020,449 @@
     return nkClamp((Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)), 0, 1);
   }
 
+  // ── nkVisuals1129 helpers start ──
+  // Pure helpers behind four pictures: the chance-decay run, the fission
+  // branching tree, the decay-move card and the binding-curve arrows. Each
+  // picture and the numbers printed beside it come from the same function.
+  function nkSeededRandom(seed) {
+    var s = (Math.floor(Math.abs(Number(seed) || 1)) % 4294967296) >>> 0;
+    if (!s) s = 1;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // Parent nuclei left from n after t half-lives: the lab's one decay curve.
+  function nkHalfLifeCurve(n, t) { return n * Math.pow(0.5, t); }
+  // When each nucleus decays, in half-lives. Every nucleus has the same one-in-
+  // two chance per half-life, so its waiting time is -log2(u) for uniform u.
+  function nkDecayTimes(seed, n) {
+    var rnd = nkSeededRandom(seed), out = [];
+    var count = Math.max(0, Math.min(400, Math.floor(Number(n) || 0)));
+    for (var i = 0; i < count; i++) out.push(Math.max(1e-9, -Math.log(1 - rnd()) / Math.LN2));
+    return out;
+  }
+  // Nuclei still undecayed at time t.
+  function nkChanceCount(times, t) {
+    var left = 0;
+    for (var i = 0; i < times.length; i++) if (times[i] > t) left++;
+    return left;
+  }
+  // The chart's count line up to time t: flat, then one step down per decay.
+  function nkChanceSteps(times, t) {
+    var tt = Math.max(0, Number(t) || 0);
+    var hit = times.filter(function (x) { return x <= tt; }).sort(function (a, b) { return a - b; });
+    var left = times.length, pts = [[0, left]];
+    hit.forEach(function (x) { pts.push([x, left]); left -= 1; pts.push([x, left]); });
+    pts.push([tt, left]);
+    return pts;
+  }
+  // Neutrons freed per fission, read from the lab's own U-235 equation.
+  var NK_FISSION_NEUTRONS = (function () {
+    var rx = REACTIONS.filter(function (r) { return r.id === 'u235'; })[0];
+    var m = rx && /\+\s*(\d+)n\s*$/.exec(rx.eq);
+    return m ? parseInt(m[1], 10) : 3;
+  })();
+  // Fissions per generation for a given k, as whole dots for the picture.
+  // expected is the model (start × k^g); drawn is that rounded, never more
+  // than the neutrons the row above freed. Each fission's neutrons either
+  // start a fission below (caused) or do not (lost).
+  function nkFissionTree(k, gens, start, cap) {
+    var kk = isFinite(k) ? Math.max(0, Math.min(NK_FISSION_NEUTRONS, k)) : 0;
+    var G = Math.max(1, Math.min(8, gens || 6)), f0 = start || 4, lim = cap || 24;
+    var rows = [];
+    for (var g = 0; g < G; g++) {
+      var expected = f0 * Math.pow(kk, g);
+      var drawn = Math.min(lim, Math.round(expected));
+      if (g > 0) drawn = Math.min(drawn, rows[g - 1].drawn * NK_FISSION_NEUTRONS);
+      rows.push({ g: g, expected: expected, drawn: drawn, capped: Math.round(expected) > lim, nodes: [] });
+    }
+    rows.forEach(function (row, gi) {
+      var next = rows[gi + 1];
+      for (var p = 0; p < row.drawn; p++) row.nodes.push({ caused: [], lost: next ? NK_FISSION_NEUTRONS : 0 });
+      if (!next) return;
+      for (var j = 0; j < next.drawn; j++) {
+        var parent = Math.floor(j * row.drawn / next.drawn);
+        row.nodes[parent].caused.push(j);
+        row.nodes[parent].lost -= 1;
+      }
+    });
+    return rows;
+  }
+  // What one step of the uranium chain changes, from the chain's own Z and N.
+  var NK_DECAY_RULES = { alpha: { dz: -2, dn: -2 }, beta: { dz: 1, dn: -1 }, gamma: { dz: 0, dn: 0 } };
+  function nkDecayMove(i) {
+    var idx = typeof i === 'number' && isFinite(i) ? Math.floor(i) : -1;
+    var from = NK_CHAIN_XY[idx], to = NK_CHAIN_XY[idx + 1];
+    if (!from || !to || from.kind === 'stable') return null;
+    return { i: idx, kind: from.kind, from: from, to: to, dz: to.z - from.z, dn: to.n - from.n };
+  }
+  // Binding energy per nucleon at mass number a, read off the plotted points
+  // by straight lines between neighbours. Only used to place arrow ends on the
+  // drawn curve; it is not a measured value for that nucleus.
+  function nkBindingAt(a) {
+    var pts = BINDING.slice().sort(function (p, q) { return p.a - q.a || p.be - q.be; });
+    if (a <= pts[0].a) return pts[0].be;
+    for (var i = 1; i < pts.length; i++) {
+      if (a <= pts[i].a) {
+        var lo = pts[i - 1], hi = pts[i];
+        return hi.a === lo.a ? hi.be : lo.be + (hi.be - lo.be) * (a - lo.a) / (hi.a - lo.a);
+      }
+    }
+    return pts[pts.length - 1].be;
+  }
+  // Mass numbers in and out of a reaction, parsed from its equation, so the
+  // arrows on the binding curve move exactly the nuclei the equation names.
+  function nkReactionNuclei(rx) {
+    if (!rx || rx.kind === 'chemical') return null;
+    var sides = String(rx.eq).split('→');
+    if (sides.length !== 2) return null;
+    function nuclei(side) {
+      var out = [];
+      side.split('+').forEach(function (part) {
+        var m = /^\s*(\d+)?\s*([A-Z][a-z]?)-(\d+)\s*$/.exec(part);
+        if (!m) return;
+        var count = m[1] ? parseInt(m[1], 10) : 1, a = parseInt(m[3], 10), sym = m[2] + '-' + m[3];
+        for (var c = 0; c < count; c++) out.push({ sym: sym, a: a });
+      });
+      return out;
+    }
+    var from = nuclei(sides[0]), to = nuclei(sides[1]);
+    return from.length && to.length ? { from: from, to: to } : null;
+  }
+  function nkVisTranslate(ctx) {
+    return function (key, fallback, values) {
+      var text;
+      try { text = ctx && ctx.t && ctx.t('stem.nuclearlab.vis1129_' + key, fallback); } catch (_) {}
+      if (text == null || text === '' || text === 'stem.nuclearlab.vis1129_' + key) text = fallback;
+      return String(text).replace(/\{(\w+)\}/g, function (match, name) {
+        return values && Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : match;
+      });
+    };
+  }
+  function nkVisPalette(theme) {
+    if (theme === 'contrast') return { bg: '#000000', parent: '#ffff00', daughter: '#ffffff', ink: '#ffffff', muted: '#ffffff', grid: 'rgba(255,255,0,0.35)', curve: '#00ff00', chance: '#ffff00', fresh: '#00ffff', line: '#ffffff' };
+    if (theme === 'studio') return { bg: '#0b1d31', parent: '#65e2ce', daughter: '#9fbad3', ink: '#e7f2fd', muted: '#bed4eb', grid: 'rgba(159,186,211,0.22)', curve: '#fbbf24', chance: '#65e2ce', fresh: '#fef08a', line: '#9fbad3' };
+    if (theme === 'dark') return { bg: '#0b1120', parent: '#a78bfa', daughter: '#94a3b8', ink: '#e2e8f0', muted: '#cbd5e1', grid: 'rgba(148,163,184,0.2)', curve: '#fbbf24', chance: '#c4b5fd', fresh: '#fef08a', line: '#94a3b8' };
+    return { bg: '#f8fafc', parent: '#6d28d9', daughter: '#64748b', ink: '#1e293b', muted: '#334155', grid: 'rgba(100,116,139,0.22)', curve: '#b45309', chance: '#6d28d9', fresh: '#be123c', line: '#475569' };
+  }
+  // A picture's viewBox width: its measured box in pixels, within bounds, so
+  // text sized in viewBox units renders at that many pixels.
+  function nkFitWidth(boxW, fallback, lo, hi) {
+    var w = Number(boxW);
+    return w > 0 && isFinite(w) ? Math.max(lo, Math.min(hi, Math.round(w))) : fallback;
+  }
+  // ── nkVisuals1129 helpers end ──
+
+  // Measures its own width and hands it to render(width). One observer per
+  // picture, removed on unmount.
+  function NkFitSvg(props) {
+    var React = props.React;
+    var st = React.useState(0), ref = React.useRef(null);
+    React.useEffect(function () {
+      var el = ref.current;
+      if (!el) return undefined;
+      function size() {
+        var w = Math.round(el.getBoundingClientRect().width);
+        if (w > 0) st[1](function (prev) { return Math.abs(prev - w) >= 4 ? w : prev; });
+      }
+      size();
+      var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(size) : null;
+      if (ro) ro.observe(el); else window.addEventListener('resize', size);
+      return function () { if (ro) ro.disconnect(); else window.removeEventListener('resize', size); };
+    }, []);
+    return React.createElement('div', { ref: ref, style: { width: '100%', minWidth: 0 } }, props.render(st[0]));
+  }
+
+  // Chance-decay run. A grid of single nuclei, each with its own seeded decay
+  // time, beside a count chart that IS those nuclei counted, over the lab's
+  // half-life curve. Motion only sweeps the clock through outcomes the seed
+  // already fixed; with reduced motion the clock jumps straight to the end.
+  function NuclearChanceDecay(props) {
+    var ctx = props.ctx || {};
+    var React = ctx.React, h = React.createElement, vt = nkVisTranslate(ctx);
+    var pal = nkVisPalette(props.theme);
+    var sizes = Array.isArray(props.sizes) ? props.sizes : null;
+    var stN = React.useState(sizes ? 100 : (props.n || 64)), nPicked = stN[0], setN = stN[1];
+    var n = sizes ? (sizes.indexOf(nPicked) >= 0 ? nPicked : sizes[0]) : (props.n || 64);
+    var stSeed = React.useState(Math.max(1, Math.floor(Number(props.seed0) || 1))), seed = stSeed[0], setSeed = stSeed[1];
+    var times = React.useMemo(function () { return nkDecayTimes(seed, n); }, [seed, n]);
+    var maxT = props.maxT || 10;
+    var target = nkClamp(typeof props.t === 'number' && isFinite(props.t) ? props.t : 0, 0, maxT);
+    var stShown = React.useState(target), shown = stShown[0], setShown = stShown[1];
+    var stPlay = React.useState(false), playing = stPlay[0], setPlaying = stPlay[1];
+    var stSaid = React.useState(''), said = stSaid[0], setSaid = stSaid[1];
+    var shownRef = React.useRef(target), animRef = React.useRef({ raf: 0 });
+    var reducedRef = React.useRef(!!props.reduced);
+    reducedRef.current = !!props.reduced;
+    var propsRef = React.useRef(props);
+    propsRef.current = props;
+    function liveReduced() {
+      if (reducedRef.current) return true;
+      try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+    }
+    function stop() {
+      var a = animRef.current;
+      if (a.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(a.raf);
+      a.raf = 0; a.done = null;
+    }
+    function settle(v) { shownRef.current = v; setShown(v); }
+    function animateTo(to, dur, from, done) {
+      stop();
+      if (liveReduced() || !(dur > 0) || typeof requestAnimationFrame !== 'function') { settle(to); if (done) done(); return; }
+      var a = animRef.current;
+      a.from = from; a.to = to; a.dur = dur; a.start = 0; a.done = done || null;
+      var frame = function (ts) {
+        if (!a.start) a.start = ts;
+        var k = (ts - a.start) / a.dur;
+        // Read the preference inside every frame: switching reduced motion on
+        // mid-sweep finishes the run at once instead of playing it out.
+        if (k >= 1 || liveReduced()) {
+          a.raf = 0; settle(a.to);
+          var cb = a.done; a.done = null;
+          if (cb) cb();
+          return;
+        }
+        settle(a.from + (a.to - a.from) * k);
+        a.raf = requestAnimationFrame(frame);
+      };
+      a.raf = requestAnimationFrame(frame);
+    }
+    React.useEffect(function () { return stop; }, []);
+    React.useEffect(function () {
+      if (playing) setPlaying(false);
+      animateTo(target, Math.min(900, 320 * Math.abs(target - shownRef.current)), shownRef.current);
+    }, [target]);
+    function sentence(tv, left) {
+      return vt('summary', 'Chance run of {n} nuclei: {left} left after {t} half-lives. The half-life curve gives {curve}.', {
+        n: n, left: left, t: nkFmt(tv, 2), curve: nkFmt(nkHalfLifeCurve(n, tv), 1) });
+    }
+    var saidReadyRef = React.useRef(false);
+    React.useEffect(function () {
+      // Not on mount: only a step the learner takes is announced.
+      if (!saidReadyRef.current) { saidReadyRef.current = true; return; }
+      if (props.announceSteps) setSaid(sentence(target, nkChanceCount(times, target)));
+    }, [target]);
+    function play() {
+      if (playing) {
+        // Stop where the clock is, and hand that time back so the slider and
+        // the stats above agree with the picture again.
+        var at = Math.round(shownRef.current * 4) / 4;
+        stop(); setPlaying(false); settle(at);
+        if (typeof propsRef.current.onTime === 'function') propsRef.current.onTime(at);
+        setSaid(sentence(at, nkChanceCount(times, at)));
+        return;
+      }
+      setPlaying(true);
+      settle(0);
+      animateTo(maxT, 600 * maxT, 0, function () {
+        setPlaying(false);
+        setSaid(sentence(maxT, nkChanceCount(times, maxT)));
+        if (typeof propsRef.current.onTime === 'function') propsRef.current.onTime(maxT);
+      });
+    }
+    function rerun() {
+      var next = seed + 1;
+      setSeed(next);
+      var nextTimes = nkDecayTimes(next, n);
+      setSaid(vt('rerun', 'New chance run.') + ' ' + sentence(shownRef.current, nkChanceCount(nextTimes, shownRef.current)));
+    }
+    function pickSize(v) {
+      if (v === n) return;
+      setN(v);
+      var nextTimes = nkDecayTimes(seed, v);
+      setSaid(sentence(shownRef.current, nkChanceCount(nextTimes, shownRef.current)));
+    }
+    var tNow = nkClamp(shown, 0, maxT);
+    var left = nkChanceCount(times, tNow);
+    var curveNow = nkHalfLifeCurve(n, tNow);
+    var curveTo = props.curveToT ? tNow : maxT;
+    var moving = playing || Math.abs(shown - target) > 1e-6;
+    // Grid: square, one cell per nucleus, index order = decay-time list order.
+    var cols = Math.round(Math.sqrt(n)), rowsN = Math.ceil(n / cols);
+    var GS = 200, cell = GS / cols, r = cell * 0.36;
+    var grid = h('svg', { viewBox: '0 0 ' + GS + ' ' + (cell * rowsN), className: 'nk-chance-grid', 'aria-hidden': 'true', focusable: 'false', style: { width: '100%', maxWidth: props.compact ? 200 : 230, display: 'block', margin: '0 auto' } },
+      h('rect', { x: 0, y: 0, width: GS, height: cell * rowsN, fill: pal.bg, rx: 6 }),
+      times.map(function (tx, i) {
+        var cx = (i % cols + 0.5) * cell, cy = (Math.floor(i / cols) + 0.5) * cell;
+        if (tx > tNow) return h('circle', { key: i, cx: cx, cy: cy, r: r, fill: pal.parent, 'data-nk-nucleus': 'parent' });
+        // Decayed: an open square, so shape carries the meaning as well as
+        // colour. A ring marks the ones that turned over in the last moment.
+        var fresh = moving && tNow - tx < 0.25;
+        return h('g', { key: i, 'data-nk-nucleus': 'daughter' },
+          h('rect', { x: cx - r * 0.85, y: cy - r * 0.85, width: r * 1.7, height: r * 1.7, fill: 'none', stroke: pal.daughter, strokeWidth: Math.max(0.8, cell * 0.07) }),
+          fresh ? h('circle', { cx: cx, cy: cy, r: r * 1.45, fill: 'none', stroke: pal.fresh, strokeWidth: Math.max(0.8, cell * 0.06) }) : null);
+      }));
+    // Chart: count against half-lives. The step line is nkChanceSteps (the
+    // same nuclei as the grid); the dashed line is nkHalfLifeCurve.
+    // The chart's viewBox is as wide as its box in pixels (nkFitWidth), so its
+    // 13-unit text is 13 px on every screen and in every host padding.
+    var chartFor = function (boxW) {
+    var CW = nkFitWidth(boxW, 320, 260, 440), CH = 200, pl = 40, pr = 12, pt = 12, pb = 42;
+    var pw = CW - pl - pr, ph = CH - pt - pb;
+    function xOf(v) { return pl + v / maxT * pw; }
+    function yOf(v) { return pt + (1 - v / n) * ph; }
+    var steps = nkChanceSteps(times, tNow);
+    var stepD = steps.map(function (p, i) { return (i ? 'L' : 'M') + xOf(p[0]).toFixed(2) + ' ' + yOf(p[1]).toFixed(2); }).join(' ');
+    var curveD = '';
+    for (var ci = 0; ci <= 80; ci++) {
+      var cv = curveTo * ci / 80;
+      curveD += (ci ? 'L' : 'M') + xOf(cv).toFixed(2) + ' ' + yOf(nkHalfLifeCurve(n, cv)).toFixed(2) + ' ';
+    }
+    var xTicks = [];
+    var xStep = maxT > 5 ? 2 : 1;
+    for (var xv = 0; xv <= maxT + 1e-9; xv += xStep) xTicks.push(xv);
+    return h('svg', { viewBox: '0 0 ' + CW + ' ' + CH, 'aria-hidden': 'true', focusable: 'false', style: { width: '100%', maxWidth: 440, display: 'block', margin: '0 auto' } },
+      h('rect', { x: 0, y: 0, width: CW, height: CH, rx: 6, fill: pal.bg }),
+      [0, 0.5, 1].map(function (f) {
+        var y = yOf(n * f);
+        return h('g', { key: 'y' + f },
+          h('line', { x1: pl, x2: CW - pr, y1: y, y2: y, stroke: pal.grid, strokeWidth: 1 }),
+          h('text', { x: pl - 5, y: y + 4, textAnchor: 'end', fontSize: 13.5, fill: pal.muted }, nkFmt(n * f, 0)));
+      }),
+      xTicks.map(function (v) {
+        return h('text', { key: 'x' + v, x: xOf(v), y: CH - pb + 15, textAnchor: 'middle', fontSize: 13.5, fill: pal.muted }, String(v));
+      }),
+      h('text', { x: pl + pw / 2, y: CH - 6, textAnchor: 'middle', fontSize: 13.5, fontWeight: 700, fill: pal.ink }, vt('axis_x', 'Half-lives passed')),
+      h('line', { x1: pl, x2: pl, y1: pt, y2: pt + ph, stroke: pal.line, strokeWidth: 1 }),
+      h('line', { x1: pl, x2: CW - pr, y1: pt + ph, y2: pt + ph, stroke: pal.line, strokeWidth: 1 }),
+      h('path', { d: curveD, fill: 'none', stroke: pal.curve, strokeWidth: 2.2, strokeDasharray: '6 4', 'data-nk-curve': 'true' }),
+      h('path', { d: stepD, fill: 'none', stroke: pal.chance, strokeWidth: 2.4, strokeLinejoin: 'round', 'data-nk-chance-line': 'true' }),
+      h('circle', { cx: xOf(tNow), cy: yOf(left), r: 4.5, fill: pal.chance, stroke: pal.bg, strokeWidth: 1.5 }),
+      // Key, top right: line samples so the dash, not only the colour, names each line.
+      h('g', { transform: 'translate(' + (CW - pr - 150) + ',' + (pt + 4) + ')' },
+        h('rect', { x: 0, y: 0, width: 148, height: 44, rx: 4, fill: pal.bg, stroke: pal.grid }),
+        h('line', { x1: 8, x2: 28, y1: 13, y2: 13, stroke: pal.chance, strokeWidth: 2.4 }),
+        h('text', { x: 34, y: 17, fontSize: 13.5, fill: pal.ink }, vt('key_chance', 'This chance run')),
+        h('line', { x1: 8, x2: 28, y1: 32, y2: 32, stroke: pal.curve, strokeWidth: 2.2, strokeDasharray: '6 4' }),
+        h('text', { x: 34, y: 36, fontSize: 13.5, fill: pal.ink }, vt('key_curve', 'Half-life curve'))));
+    };
+    var chart = h(NkFitSvg, { React: React, render: chartFor });
+    var label = sentence(tNow, left);
+    var btn = function (text, onClick, pressed, key) {
+      return h('button', { key: key || text, type: 'button', onClick: onClick, 'aria-pressed': pressed == null ? undefined : (pressed ? 'true' : 'false'),
+        className: props.buttonClass || 'nk-chance-btn', style: props.buttonStyle ? props.buttonStyle(!!pressed) : undefined }, text);
+    };
+    return h('div', { className: 'nk-chance', 'data-nk-fig': 'chance-decay', 'data-nk-chance-n': n, 'data-nk-chance-left': left, 'data-nk-chance-t': nkFmt(tNow, 3) },
+      h('div', { role: 'group', 'aria-label': vt('controls', 'Chance run controls'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', margin: '6px 0' } },
+        sizes ? sizes.map(function (v) { return btn(vt('size', '{n} nuclei', { n: v }), function () { pickSize(v); }, v === n, 's' + v); }) : null,
+        props.playable ? btn(playing ? vt('stop', 'Stop the clock') : vt('play', 'Play 0 to {max} half-lives', { max: maxT }), play, null, 'play') : null,
+        btn(vt('new_run', 'New chance run'), rerun, null, 'rerun')),
+      h('div', { role: 'img', 'aria-label': label, style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'center' } },
+        h('div', { style: { flex: '1 1 170px', minWidth: 0, maxWidth: props.compact ? 200 : 260 } }, grid),
+        h('div', { style: { flex: '2 1 240px', minWidth: 0 } }, chart)),
+      h('p', { className: props.noteClass, style: { margin: '6px 0 0', fontSize: 13.5, color: props.noteColor } },
+        h('span', { 'aria-hidden': 'true' }, '● '), vt('legend_parent', 'not yet decayed'), '   ',
+        h('span', { 'aria-hidden': 'true' }, '□ '), vt('legend_daughter', 'decayed (now a daughter nucleus)')),
+      h('p', { className: props.noteClass, 'data-nk-chance-readout': 'true', style: { margin: '4px 0 0', fontWeight: 700, color: props.noteColor } },
+        vt('readout', '{left} of {n} left after {t} half-lives{time}. Curve: {curve}.', {
+          left: left, n: n, t: nkFmt(tNow, 2), curve: nkFmt(curveNow, 1),
+          time: typeof props.timeLabel === 'function' && tNow > 0 ? ' (' + props.timeLabel(tNow) + ')' : '' })),
+      h('p', { role: 'status', 'aria-live': 'polite', className: 'nk-sr-only', style: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' } }, said));
+  }
+
+  // Fission branching: each fission frees the equation's neutrons; on average
+  // k of them start the next fission. Dots are whole fissions, rounded from
+  // the model's start × k^g, which is printed beside each row.
+  function nkFissionTreeView(h, opts) {
+    var pal = nkVisPalette(opts.theme), rows = nkFissionTree(opts.k, 6, 4, 24);
+    var W = nkFitWidth(opts.boxW, 340, 280, 520), top = 16, gap = 36, H = top + gap * (rows.length - 1) + 54;
+    var x0 = 54, x1 = W - 70;
+    function xs(count, i) { return count <= 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (count - 1); }
+    var els = [h('rect', { key: 'bg', x: 0, y: 0, width: W, height: H, rx: 6, fill: pal.bg })];
+    rows.forEach(function (row, gi) {
+      var y = top + gi * gap, next = rows[gi + 1];
+      els.push(h('text', { key: 'l' + gi, x: 6, y: y + 4, fontSize: 13.5, fill: pal.muted }, gi === 0 ? 'Start' : 'Gen ' + gi));
+      els.push(h('text', { key: 'v' + gi, x: W - 6, y: y + 4, fontSize: 13.5, textAnchor: 'end', fontWeight: 700, fill: pal.ink }, nkFmt(row.expected, row.expected < 10 ? 2 : 1)));
+      row.nodes.forEach(function (node, p) {
+        var x = xs(row.drawn, p);
+        if (next) {
+          node.caused.forEach(function (j) {
+            els.push(h('line', { key: 'c' + gi + '-' + j, x1: x, y1: y + 5, x2: xs(next.drawn, j), y2: y + gap - 6, stroke: opts.col, strokeWidth: 1.6, 'data-nk-neutron': 'fission' }));
+          });
+          for (var q = 0; q < node.lost; q++) {
+            // Lost neutrons fan out sideways, clear of the line down to a child.
+            var side = (q + p) % 2 ? 1 : -1;
+            var ang = side * (1.2 + 0.45 * Math.floor(q / 2));
+            var ex = x + Math.sin(ang) * 12, ey = y + 4 + Math.cos(ang) * 12;
+            els.push(h('g', { key: 'x' + gi + '-' + p + '-' + q, 'data-nk-neutron': 'lost' },
+              h('line', { x1: x, y1: y + 5, x2: ex, y2: ey, stroke: pal.line, strokeWidth: 1.1, strokeDasharray: '2 2' }),
+              h('path', { d: 'M' + (ex - 2.4) + ' ' + (ey - 2.4) + 'L' + (ex + 2.4) + ' ' + (ey + 2.4) + 'M' + (ex + 2.4) + ' ' + (ey - 2.4) + 'L' + (ex - 2.4) + ' ' + (ey + 2.4), stroke: pal.line, strokeWidth: 1.2 })));
+          }
+        }
+        // A fission: a filled burst (star), so it reads by shape as well as colour.
+        var sp = '';
+        for (var s = 0; s < 10; s++) {
+          var rad = s % 2 ? 2.6 : 5.6, a = Math.PI * s / 5;
+          sp += (s ? 'L' : 'M') + (x + Math.sin(a) * rad).toFixed(2) + ' ' + (y - Math.cos(a) * rad).toFixed(2);
+        }
+        els.push(h('path', { key: 'f' + gi + '-' + p, d: sp + 'Z', fill: opts.col, stroke: pal.bg, strokeWidth: 0.8, 'data-nk-fission': gi }));
+      });
+      if (row.capped) els.push(h('text', { key: 'm' + gi, x: x1 + 4, y: y - 6, fontSize: 13.5, fill: pal.muted }, '+ more'));
+      if (!row.drawn) els.push(h('text', { key: 'z' + gi, x: (x0 + x1) / 2, y: y + 4, fontSize: 13.5, textAnchor: 'middle', fill: pal.muted }, opts.endedText));
+    });
+    var ky = H - 22;
+    els.push(h('g', { key: 'key', transform: 'translate(6,' + ky + ')' },
+      h('path', { d: 'M8 2 L9.5 6 L14 6.5 L10.5 9.5 L11.5 14 L8 11.5 L4.5 14 L5.5 9.5 L2 6.5 L6.5 6 Z', fill: opts.col }),
+      h('text', { x: 18, y: 12, fontSize: 13, fill: pal.ink }, opts.keyFission),
+      h('line', { x1: 92, x2: 108, y1: 8, y2: 8, stroke: opts.col, strokeWidth: 1.6 }),
+      h('text', { x: 112, y: 12, fontSize: 13, fill: pal.ink }, opts.keyCaused),
+      h('line', { x1: 214, x2: 226, y1: 8, y2: 8, stroke: pal.line, strokeWidth: 1.1, strokeDasharray: '2 2' }),
+      h('path', { d: 'M226 5.6L230.8 10.4M230.8 5.6L226 10.4', stroke: pal.line, strokeWidth: 1.2 }),
+      h('text', { x: 234, y: 12, fontSize: 13, fill: pal.ink }, opts.keyLost)));
+    return { rows: rows, svg: h('svg', { viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', focusable: 'false', style: { width: '100%', maxWidth: 520, display: 'block', margin: '0 auto' } }, els) };
+  }
+
+  // One step of the uranium chain as a before → after card, from the chain's
+  // own Z and N, with the emitted particle drawn by its make-up.
+  function nkDecayMoveView(h, opts) {
+    var pal = nkVisPalette(opts.theme), mv = opts.move;
+    var W = 340, H = 168;
+    var col = mv.kind === 'alpha' ? opts.alphaCol : opts.betaCol;
+    function signed(v) { return (v > 0 ? '+' : '−') + Math.abs(v); }
+    var BW = 118;
+    function nucleusBox(x, row, title) {
+      return h('g', { transform: 'translate(' + x + ',8)' },
+        h('rect', { x: 0, y: 0, width: BW, height: 90, rx: 8, fill: pal.bg, stroke: pal.line, strokeWidth: 1.2 }),
+        h('text', { x: BW / 2, y: 19, textAnchor: 'middle', fontSize: 13.5, fill: pal.muted }, title),
+        h('text', { x: BW / 2, y: 40, textAnchor: 'middle', fontSize: 16, fontWeight: 800, fill: pal.ink }, row.sym),
+        h('text', { x: BW / 2, y: 60, textAnchor: 'middle', fontSize: 13.5, fill: pal.ink }, row.z + ' protons'),
+        h('text', { x: BW / 2, y: 79, textAnchor: 'middle', fontSize: 13.5, fill: pal.ink }, row.n + ' neutrons'));
+    }
+    function proton(x, y) { return [h('circle', { key: 'p' + x + y, cx: x, cy: y, r: 7.5, fill: col }), h('text', { key: 'pt' + x + y, x: x, y: y + 4.5, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: pal.bg }, '+')]; }
+    function neutron(x, y) { return h('circle', { key: 'n' + x + y, cx: x, cy: y, r: 6.6, fill: pal.bg, stroke: col, strokeWidth: 1.8 }); }
+    // The particle that leaves, drawn by what it is made of: filled "+" discs
+    // are protons, open rings are neutrons.
+    var particle = mv.kind === 'alpha'
+      ? h('g', null, proton(160, 26), proton(178, 26), neutron(160, 43), neutron(178, 43))
+      : h('g', null, neutron(152, 38),
+          h('path', { d: 'M160 38 L168 38', stroke: pal.ink, strokeWidth: 1.4 }),
+          h('path', { d: 'M171 38 L166 34.5 L166 41.5 Z', fill: pal.ink }),
+          proton(181, 38),
+          h('circle', { cx: 190, cy: 25, r: 3, fill: pal.ink }),
+          h('text', { x: 178, y: 18, textAnchor: 'middle', fontSize: 13.5, fill: pal.ink }, 'e−'));
+    var change = opts.changeText.replace('{dz}', signed(mv.dz)).replace('{dn}', signed(mv.dn));
+    var lines = mv.kind === 'alpha' ? [opts.alphaText, change] : [opts.betaText, opts.betaSub, change];
+    // Width follows the measured box (1 unit = 1 px), so the text stays 13.5 px.
+    W = nkFitWidth(opts.boxW, 340, 280, 520);
+    H = 124 + 24 * (lines.length - 1) + 20;
+    // Narrow boxes on a phone leave room in the middle for the particle.
+    BW = W < 330 ? 102 : 118;
+    return h('svg', { viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', focusable: 'false', style: { width: '100%', maxWidth: 520, display: 'block', margin: '0 auto' } },
+      h('rect', { x: 0, y: 0, width: W, height: H, rx: 8, fill: pal.bg }),
+      nucleusBox(4, mv.from, opts.beforeText),
+      h('line', { x1: BW + 8, x2: W - BW - 12, y1: 64, y2: 64, stroke: col, strokeWidth: 2.2 }),
+      h('path', { d: 'M' + (W - BW - 8) + ' 64 L' + (W - BW - 17) + ' 58.5 L' + (W - BW - 17) + ' 69.5 Z', fill: col }),
+      h('g', { transform: 'translate(' + (W / 2 - 170) + ',0)' }, particle),
+      nucleusBox(W - BW - 4, mv.to, opts.afterText),
+      lines.map(function (line, i) {
+        return h('text', { key: 'l' + i, x: W / 2, y: 124 + 24 * i, textAnchor: 'middle', fontSize: 13.5, fontWeight: i === 0 ? 700 : 400, fill: pal.ink, 'data-nk-move-change': i === lines.length - 1 ? 'true' : undefined }, line);
+      }));
+  }
+
   // ═══════════════════════════════════════════════════════════════════════
   // Reactor operation simulator
   //
@@ -3083,13 +3526,22 @@
         diag && canSpeak ? h('button', { type: 'button', className: 'ns-secondary ns-read-aloud', 'aria-label': t('stem.nuclearlab.aria_read_studio_coaching', 'Read {topic} coaching aloud').replace('{topic}', part), onClick: function () { speakNuclear(ctx, diag.headline + '. ' + diag.whyNot + ' ' + diag.physicalRule); } }, t('stem.nuclearlab.read_aloud', '🔊 Read aloud')) : null,
         value.explanation === 'correct' ? h('button', { type: 'button', className: 'ns-primary', onClick: goNext }, nextLabel) : null);
     }
-    var remaining = 64 * Math.pow(0.5, step);
+    var remaining = nkHalfLifeCurve(64, step);
     var decayScene = h('div', { className: 'ns-scene', 'data-ns-scene': 'decay' },
       h('div', { className: 'ns-scene-top' }, h('span', null, nt('sample_chamber', 'Sample chamber')), h('span', null, nt('elapsed', '{count} half-lives', { count: step }))),
       h('div', { className: 'ns-atom-grid', role: 'img', 'aria-label': nt('atom_summary', 'Expected population: {remaining} of 64 parent atoms remain after {count} half-lives.', { remaining: remaining, count: step }) },
         Array.from({ length: 64 }, function (_, i) { return h('span', { key: i, className: 'ns-atom', 'data-decayed': (i * 17 % 64) >= remaining, 'aria-hidden': 'true' }); })),
       h('div', { className: 'ns-readout' }, h('strong', null, remaining), h('span', null, nt('parent_atoms', 'parent atoms remaining (expected)'))),
-      h('div', { className: 'ns-legend', 'aria-hidden': 'true' }, h('span', null, h('i'), nt('remaining', 'Remaining')), h('span', null, h('i', { 'data-decayed': 'true' }), nt('decayed', 'Decayed'))));
+      h('div', { className: 'ns-legend', 'aria-hidden': 'true' }, h('span', null, h('i'), nt('remaining', 'Remaining')), h('span', null, h('i', { 'data-decayed': 'true' }), nt('decayed', 'Decayed'))),
+      // A seeded chance run beside the expected grid. It only ever shows the
+      // half-lives already observed, so it cannot answer the prediction early.
+      prediction !== null ? h('div', { className: 'ns-chance', 'data-ns-chance': 'true', style: { marginTop: 16, borderTop: '1px solid #44617d', paddingTop: 12 } },
+        h('div', { className: 'ns-scene-top' }, h('span', null, __alloT('stem.nuclearlab.vis1129_chance_heading', 'One chance run of 64')), h('span', null, __alloT('stem.nuclearlab.vis1129_chance_seeded', 'Model · seeded'))),
+        h(NuclearChanceDecay, { ctx: props.ctx, theme: ctx.isContrast === true || ctx.theme === 'contrast' ? 'contrast' : 'studio', n: 64, t: step, maxT: 4, curveToT: true,
+          // Seed 4 lands near, not on, the expected 32 / 16 / 8 / 4, so the first
+          // run a learner sees already shows chance at work.
+          seed0: 4, announceSteps: true, compact: true,
+          reduced: !!(ctx.reduceMotion === true || (ctx.toolData && ctx.toolData._nuclearLab && ctx.toolData._nuclearLab.nkReduceMotion === true)), buttonClass: 'ns-secondary', noteClass: 'ns-scene-note' })) : null);
     var decayControls = h('div', { className: 'ns-controls' },
       h(NuclearStudioPrediction, { key: 'decay-prediction', ctx: props.ctx, observed: step > 0, value: prediction },
       h('h5', null, nt('decay_prediction', 'After two half-lives, how many of 64 parent atoms remain?')),
@@ -4202,7 +4654,7 @@
       var isoId = d.isoId || 'c14';
       var iso = ISOTOPES.filter(function (x) { return x.id === isoId; })[0] || ISOTOPES[6];
       var halves = typeof d.halves === 'number' ? d.halves : 0;
-      var remaining = Math.pow(0.5, halves);
+      var remaining = nkHalfLifeCurve(1, halves);
       var elapsedYears = halves * iso.hl;
       function nkYears(y) {
         if (y === 0) return '0';
@@ -4491,12 +4943,13 @@
         if (!el) return;
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var ow = el.offsetWidth || 560, oh = el.offsetHeight || 230;
+        var fsz = ow < 640 ? 12 : 9;
         var W = el.width = Math.round(ow * dpr);
         var H = el.height = Math.round(oh * dpr);
         var c = el.getContext('2d');
         if (!c) return;
         var hc = nkIsContrast();
-        var padL = 40 * dpr, padR = 16 * dpr, padT = 16 * dpr, padB = 34 * dpr;
+        var padL = (fsz > 9 ? 46 : 40) * dpr, padR = 16 * dpr, padT = 16 * dpr, padB = (fsz > 9 ? 40 : 34) * dpr;
         var pw = W - padL - padR, ph = H - padT - padB;
         var bg = hc ? '#000000' : (isDark ? '#0b1120' : '#f8fafc');
         var axisInk = hc ? '#ffffff' : (isDark ? 'rgba(148,163,184,0.92)' : 'rgba(51,65,85,0.92)');
@@ -4512,7 +4965,7 @@
 
         c.strokeStyle = hc ? 'rgba(255,255,0,0.28)' : (isDark ? 'rgba(148,163,184,0.13)' : 'rgba(100,116,139,0.13)');
         c.lineWidth = Math.max(1, dpr);
-        c.font = '600 ' + (9 * dpr) + 'px system-ui, sans-serif';
+        c.font = '600 ' + (fsz * dpr) + 'px system-ui, sans-serif';
         c.fillStyle = axisInk;
         c.textAlign = 'right'; c.textBaseline = 'middle';
         for (var z = zMin + 1; z < zMax; z += 2) {
@@ -4584,7 +5037,7 @@
 
         // Only the three that carry the story get permanent labels; the rest
         // would collide, and the list underneath names every one anyway.
-        c.font = '700 ' + (9 * dpr) + 'px system-ui, sans-serif';
+        c.font = '700 ' + (fsz * dpr) + 'px system-ui, sans-serif';
         [{ i: 0, dx: 8, dy: -9, align: 'left' },
          { i: 6, dx: 9, dy: 10, align: 'left' },
          { i: NK_CHAIN_XY.length - 1, dx: -9, dy: 9, align: 'right' }
@@ -4595,26 +5048,35 @@
           var col = nd.gas ? GAS : (nd.kind === 'stable' ? (isDark ? '#cbd5e1' : '#475569') : axisInk);
           var txt = nd.sym + (nd.gas ? '  (the gas)' : '');
           var tw = c.measureText(txt).width, pad = 3 * dpr;
-          c.textAlign = L.align; c.textBaseline = 'middle';
+          // Flip a label to the other side of its node rather than let the
+          // frame edge cut it off (U-238 sits at the far right).
+          var align = L.align;
+          if (align === 'left' && x + tw + pad * 2 > W - 2 * dpr) { align = 'right'; x = px(nd.n) - L.dx * dpr; }
+          else if (align === 'right' && x - tw - pad * 2 < padL) { align = 'left'; x = px(nd.n) - L.dx * dpr; }
+          c.textAlign = align; c.textBaseline = 'middle';
           c.fillStyle = nkRgba(bg, 0.88);
-          c.fillRect(L.align === 'right' ? x - tw - pad * 2 : x, y - 7 * dpr, tw + pad * 2, 14 * dpr);
+          c.fillRect(align === 'right' ? x - tw - pad * 2 : x, y - (fsz + 5) / 2 * dpr, tw + pad * 2, (fsz + 5) * dpr);
           c.fillStyle = col;
-          c.fillText(txt, L.align === 'right' ? x - pad : x + pad, y);
+          c.fillText(txt, align === 'right' ? x - pad : x + pad, y);
         });
 
         // Key: the two moves that generate the whole shape.
-        c.font = '700 ' + (8.5 * dpr) + 'px system-ui, sans-serif';
+        c.font = '700 ' + (fsz * dpr) + 'px system-ui, sans-serif';
         c.textAlign = 'left'; c.textBaseline = 'middle';
-        var keys = [{ t: 'α  −2 protons, −2 neutrons', col: A_COL }, { t: 'β  +1 proton, −1 neutron', col: B_COL }];
+        // On a phone-width frame the key uses the axis letters, so it stays in the
+        // empty top-left corner instead of covering the chain.
+        var keys = ow < 420
+          ? [{ t: 'α  −2 Z, −2 N', col: A_COL }, { t: 'β  +1 Z, −1 N', col: B_COL }]
+          : [{ t: 'α  −2 protons, −2 neutrons', col: A_COL }, { t: 'β  +1 proton, −1 neutron', col: B_COL }];
         var kw = 0;
         keys.forEach(function (k) { kw = Math.max(kw, c.measureText(k.t).width); });
-        var bw = kw + 24 * dpr, bh = keys.length * 13 * dpr + 6 * dpr;
+        var bw = kw + 24 * dpr, bh = keys.length * (fsz + 4) * dpr + 6 * dpr;
         var bx = padL + 6 * dpr, by = padT + 4 * dpr;
         c.fillStyle = nkRgba(bg, 0.86); c.fillRect(bx, by, bw, bh);
         c.strokeStyle = isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.28)';
         c.lineWidth = dpr; c.strokeRect(bx, by, bw, bh);
         keys.forEach(function (k, ki) {
-          var ky = by + 3 * dpr + 13 * dpr * ki + 6.5 * dpr;
+          var ky = by + 3 * dpr + (fsz + 4) * dpr * ki + (fsz + 4) / 2 * dpr;
           c.fillStyle = k.col;
           c.beginPath(); c.arc(bx + 10 * dpr, ky, 3.4 * dpr, 0, 6.2832); c.fill();
           c.fillStyle = axisInk;
@@ -4626,7 +5088,7 @@
         c.beginPath(); c.moveTo(padL, padT); c.lineTo(padL, H - padB); c.lineTo(W - padR, H - padB); c.stroke();
 
         c.fillStyle = axisInk;
-        c.font = '700 ' + (9.5 * dpr) + 'px system-ui, sans-serif';
+        c.font = '700 ' + ((fsz + 0.5) * dpr) + 'px system-ui, sans-serif';
         c.textAlign = 'center'; c.textBaseline = 'bottom';
         c.fillText('Neutrons (N)', padL + pw / 2, H - 3 * dpr);
         c.save();
@@ -4671,12 +5133,14 @@
         if (!el) return;
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var ow = el.offsetWidth || 560, oh = el.offsetHeight || 180;
+        // Text in a chart must still read at 12 px on a phone-width frame.
+        var fsz = ow < 640 ? 12 : 9;
         var W = el.width = Math.round(ow * dpr);
         var H = el.height = Math.round(oh * dpr);
         var c = el.getContext('2d');
         if (!c) return;
-        var padL = (cfg.yTitle ? 56 : 44) * dpr, padR = 12 * dpr;
-        var padT = 12 * dpr, padB = (cfg.xTitle ? 40 : 28) * dpr;
+        var padL = (cfg.yTitle ? (fsz > 9 ? 62 : 56) : (fsz > 9 ? 48 : 44)) * dpr, padR = 12 * dpr;
+        var padT = 12 * dpr, padB = (cfg.xTitle ? (fsz > 9 ? 44 : 40) : (fsz > 9 ? 32 : 28)) * dpr;
         var pw = W - padL - padR, ph = H - padT - padB;
         var hc = nkIsContrast();
         var chartBg = hc ? '#000000' : (isDark ? '#0b1120' : '#f8fafc');
@@ -4704,7 +5168,7 @@
 
         c.strokeStyle = hc ? 'rgba(255,255,0,0.3)' : (isDark ? 'rgba(148,163,184,0.18)' : 'rgba(100,116,139,0.18)');
         c.lineWidth = Math.max(1, dpr);
-        c.font = '600 ' + (9 * dpr) + 'px system-ui, sans-serif';
+        c.font = '600 ' + (fsz * dpr) + 'px system-ui, sans-serif';
         c.fillStyle = axisInk;
         c.textAlign = 'right'; c.textBaseline = 'middle';
         for (var yv = yLo; yv <= yHi + yT.step * 0.001; yv += yT.step) {
@@ -4830,6 +5294,23 @@
             c.fillStyle = 'rgba(255,255,255,0.88)'; c.fill();
           }
         }
+        // Arrows from one point to another (the binding curve uses them to show
+        // which nuclei a reaction starts from and what it makes). A ring marks
+        // the start, a head marks the end, so direction never rests on colour.
+        (cfg.arrows || []).forEach(function (ar) {
+          var ax0 = px(ar.x0), ay0 = py(ar.y0), ax1 = px(ar.x1), ay1 = py(ar.y1);
+          var aCol = hc ? '#ffffff' : ar.colour;
+          var ang = Math.atan2(ay1 - ay0, ax1 - ax0), hd = 7 * dpr;
+          c.setLineDash([]);
+          c.strokeStyle = aCol; c.lineWidth = 2.2 * dpr;
+          c.beginPath(); c.moveTo(ax0, ay0); c.lineTo(ax1 - Math.cos(ang) * hd * 0.8, ay1 - Math.sin(ang) * hd * 0.8); c.stroke();
+          c.fillStyle = aCol;
+          c.beginPath(); c.moveTo(ax1, ay1);
+          c.lineTo(ax1 - Math.cos(ang - 0.45) * hd, ay1 - Math.sin(ang - 0.45) * hd);
+          c.lineTo(ax1 - Math.cos(ang + 0.45) * hd, ay1 - Math.sin(ang + 0.45) * hd);
+          c.closePath(); c.fill();
+          c.beginPath(); c.arc(ax0, ay0, 4.5 * dpr, 0, 6.2832); c.lineWidth = 1.8 * dpr; c.stroke();
+        });
         c.restore();
 
         // Callouts sit outside the clip so a label near the frame is not sliced.
@@ -4839,25 +5320,31 @@
           c.strokeStyle = nkRgba(a.colour, 0.75);
           c.lineWidth = 1.2 * dpr;
           c.beginPath(); c.moveTo(ax, ay); c.lineTo(tx, ty); c.stroke();
-          c.font = '700 ' + (9 * dpr) + 'px system-ui, sans-serif';
+          c.font = '700 ' + (fsz * dpr) + 'px system-ui, sans-serif';
           c.textAlign = (a.dx || 0) < 0 ? 'right' : 'left';
           c.textBaseline = 'middle';
           var pad = 3 * dpr, tw = c.measureText(a.text).width;
+          // Keep the whole label inside the frame; the leader line still
+          // points at the original spot.
+          if (c.textAlign === 'left' && tx + tw + pad * 2 > W - 2 * dpr) tx = Math.max(2 * dpr, W - 2 * dpr - tw - pad * 2);
+          else if (c.textAlign === 'right' && tx - tw - pad * 2 < 2 * dpr) tx = Math.min(W - 2 * dpr, 2 * dpr + tw + pad * 2);
           c.fillStyle = nkRgba(chartBg, 0.88);
-          c.fillRect(c.textAlign === 'right' ? tx - tw - pad * 2 : tx, ty - 7 * dpr, tw + pad * 2, 14 * dpr);
+          c.fillRect(c.textAlign === 'right' ? tx - tw - pad * 2 : tx, ty - (fsz + 5) / 2 * dpr, tw + pad * 2, (fsz + 5) * dpr);
           c.fillStyle = a.colour;
           c.fillText(a.text, c.textAlign === 'right' ? tx - pad : tx + pad, ty);
         });
 
         // Key, top-right inside the frame, on its own backing plate.
-        if (cfg.legend && cfg.legend.length) {
-          c.font = '700 ' + (9 * dpr) + 'px system-ui, sans-serif';
+        // A one-line key can give way on a narrow frame when the caller says
+        // the same thing in visible text beside the chart.
+        if (cfg.legend && cfg.legend.length && !(fsz > 9 && cfg.legendHideNarrow)) {
+          c.font = '700 ' + (fsz * dpr) + 'px system-ui, sans-serif';
           c.textAlign = 'left'; c.textBaseline = 'middle';
           var lw = 0;
           cfg.legend.forEach(function (L) { lw = Math.max(lw, c.measureText(L.label).width); });
-          var boxW = lw + 26 * dpr, rowH = 13 * dpr;
+          var boxW = lw + 26 * dpr, rowH = (fsz + 4) * dpr;
           var boxH = cfg.legend.length * rowH + 6 * dpr;
-          var bx = W - padR - boxW - 4 * dpr;
+          var bx = W - padR - boxW - (4 + (cfg.legendInsetRight || 0)) * dpr;
           // Where is the data in the right-hand third? Sit in whichever gap it
           // leaves: above it, below it, or — when it occupies both ends, as the
           // body-burden chart does — in the middle.
@@ -4896,7 +5383,7 @@
 
         // Axis titles last, so nothing paints over them.
         c.fillStyle = axisInk;
-        c.font = '700 ' + (9.5 * dpr) + 'px system-ui, sans-serif';
+        c.font = '700 ' + ((fsz + 0.5) * dpr) + 'px system-ui, sans-serif';
         if (cfg.xTitle) {
           c.textAlign = 'center'; c.textBaseline = 'bottom';
           c.fillText(cfg.xTitle, padL + pw / 2, H - 4 * dpr);
@@ -4906,7 +5393,8 @@
           c.translate(13 * dpr, padT + ph / 2);
           c.rotate(-Math.PI / 2);
           c.textAlign = 'center'; c.textBaseline = 'middle';
-          c.fillText(cfg.yTitle, 0, 0);
+          // A title longer than the axis it names uses its short form.
+          c.fillText(cfg.yTitleShort && c.measureText(cfg.yTitle).width > ph ? cfg.yTitleShort : cfg.yTitle, 0, 0);
           c.restore();
         }
       }
@@ -4918,6 +5406,8 @@
           xMin: 0, xMax: 10, yMin: 0, yMax: 100, xUnit: '', yUnit: '%',
           xTitle: 'Half-lives elapsed',
           yTitle: 'Nuclei remaining',
+          // The fullscreen button sits in the top-right corner of this frame.
+          legendInsetRight: 40,
           series: [{ points: decayPts, colour: ink('#a78bfa'), width: 2.4, fill: true }],
           steps: steps,
           marker: { x: nkClamp(halves, 0, 10), y: remaining * 100, colour: ink('#fbbf24') },
@@ -5839,6 +6329,25 @@
       var bePeak = BINDING.reduce(function (best, x) { return x.be > best.be ? x : best; }, BINDING[0]);
       var beMevPerNucleon = beRxn.mev / beRxn.outA;
       var beMassPct = (beRxn.mev / (beRxn.outA * NK_C2)) * 100;
+      // The selected reaction drawn on the curve: from the nuclei its equation
+      // starts with to the ones it makes. A nucleus in the plotted table uses its
+      // own value; one that is not (the fission fragments) is read off the line.
+      var beArrows = (function () {
+        var nuc = nkReactionNuclei(beRxn);
+        if (!nuc) return { arrows: [], read: false };
+        function beOf(n) { var hit = BINDING.filter(function (x) { return x.sym === n.sym; })[0]; return hit ? hit.be : nkBindingAt(n.a); }
+        function uniq(list) { return list.filter(function (n, i) { return list.map(function (m) { return m.sym; }).indexOf(n.sym) === i; }); }
+        // Raw accent here; ink() is defined further down and is applied when drawn.
+        var col = beRxn.kind === 'fusion' ? '#f472b6' : '#a78bfa';
+        var arrows = [], read = false;
+        uniq(nuc.from).forEach(function (f) {
+          uniq(nuc.to).forEach(function (to) {
+            if (!BINDING.some(function (x) { return x.sym === to.sym; })) read = true;
+            arrows.push({ x0: f.a, y0: beOf(f), x1: to.a, y1: beOf(to), colour: col });
+          });
+        });
+        return { arrows: arrows, read: read };
+      })();
 
       React.useEffect(function () {
         var pts = BINDING.slice().sort(function (p, q) { return p.a - q.a; }).map(function (x) { return [x.a, x.be]; });
@@ -5855,6 +6364,7 @@
           ],
           series: [{ points: pts, colour: ink('#38bdf8'), width: 2.2, fill: true, dots: true }],
           marker: { x: bePeak.a, y: bePeak.be, colour: ink('#fbbf24') },
+          arrows: beArrows.arrows.map(function (ar) { return Object.assign({}, ar, { colour: ink(ar.colour) }); }),
           annotations: [
             { x: bePeak.a, y: bePeak.be, text: bePeak.sym + ' — ' + bePeak.be.toFixed(3) + ' MeV, the summit',
               colour: ink('#fbbf24'), dx: 14, dy: -16 },
@@ -5866,9 +6376,12 @@
             { x: 12, y: 2.2, text: 'FUSION: light nuclei join →', colour: ink('#34d399'), dx: 6, dy: 10 },
             { x: 235, y: 7.57, text: '← FISSION: heavy nuclei split', colour: ink('#f87171'), dx: -8, dy: 34 }
           ],
+          yTitleShort: 'MeV per nucleon',
+          // The caption under the chart names the dots, so the key can go on a phone.
+          legendHideNarrow: true,
           legend: [{ label: 'Measured nuclides (AME2020)', colour: ink('#38bdf8') }]
         });
-      }, [isDark, isContrast, d.nkPath]);
+      }, [isDark, isContrast, d.nkPath, bePick]);
 
       // ── personal dose ──
       var dsAlt = typeof d.dsAlt === 'number' ? d.dsAlt : 100;         // metres
@@ -7497,6 +8010,16 @@
             stat('Time passed', nkYears(elapsedYears), ink('#c4b5fd')),
             stat('Half-life', iso.hlText, ink('#fbbf24'))
           ),
+          h('div', { className: 'mt-2 rounded-lg border p-2.5', 'data-nk-chance-panel': 'halflife', style: { borderColor: 'rgba(167,139,250,0.45)', background: isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.6)' : 'rgba(250,245,255,0.92)') } },
+            h('p', { className: 'text-[0.6875rem] font-black mb-1', style: { color: ink('#a78bfa') } }, t('stem.nuclearlab.vis1129_title', 'Chance run: watch single nuclei')),
+            h('p', { className: 'text-[0.6875rem] leading-relaxed', style: { color: isDark ? '#e2e8f0' : '#334155' } },
+              t('stem.nuclearlab.vis1129_intro', 'Each dot is one nucleus. In every half-life, each one has a one-in-two chance to decay. Which ones go is chance, so a real count wanders around the smooth curve. This is a model run with a fixed random seed.')),
+            h(NuclearChanceDecay, { ctx: ctx, theme: isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), sizes: [16, 100, 400], playable: true, maxT: 10, t: halves,
+              reduced: nkReduceMotion, noteColor: isDark ? '#e2e8f0' : '#334155', noteClass: 'text-[0.6875rem]',
+              timeLabel: function (v) { return nkYears(v * iso.hl); },
+              onTime: function (v) { upd({ halves: v }); },
+              buttonClass: 'min-h-11 px-3 py-2 rounded-lg text-[0.6875rem] font-bold',
+              buttonStyle: function (on) { return on ? { background: '#a78bfa', color: '#0b1020', border: '1px solid #a78bfa' } : { background: isContrast ? '#000000' : (isDark ? 'rgba(148,163,184,0.12)' : '#ffffff'), color: isContrast ? '#ffff00' : (isDark ? '#e2e8f0' : '#334155'), border: '1px solid ' + (isContrast ? '#ffff00' : (isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.38)')) }; } })),
           h('p', { id: 'nk-decay-description', className: 'text-[0.6875rem] mt-2 leading-relaxed', style: { color: isDark ? '#e2e8f0' : '#334155' } },
             h('b', null, iso.name + ' (' + iso.decay + '): '), iso.use),
           nkChartTable(
@@ -7615,6 +8138,26 @@
               'aria-describedby': 'nk-chain-description',
               'aria-label': t('stem.nuclearlab.the_uranium_238_chain_plotted_on_the_chart_o','The uranium-238 chain plotted on the chart of nuclides, neutrons across and protons up. It starts at uranium-238 with 92 protons and 146 neutrons, top right, and walks down-left to lead-206 with 82 protons and 124 neutrons, bottom left. Each of the eight alpha steps moves two protons down and two neutrons left; each of the six beta steps moves one proton up and one neutron left, which is the zigzag. Radon-222, the only gas, sits in the middle at 86 protons and 136 neutrons.'),
               style: { width: '100%', height: '100%', display: 'block' } })),
+          (function () {
+            var pickIdx = typeof d.chainPick === 'number' && isFinite(d.chainPick) ? Math.floor(d.chainPick) : -1;
+            var own = nkDecayMove(pickIdx), arrived = !own && !!nkDecayMove(pickIdx - 1);
+            var mv = own || (arrived ? nkDecayMove(pickIdx - 1) : nkDecayMove(0));
+            var picked = !!own;
+            if (!mv) return null;
+            return h('figure', { className: 'mb-2', 'data-nk-fig': 'decay-move', 'data-nk-move': mv.kind, 'data-nk-move-dz': mv.dz, 'data-nk-move-dn': mv.dn },
+              h('div', { role: 'img', 'aria-label': t('stem.nuclearlab.vis1129_move_aria', '{from} to {to}: {kind} decay. Protons {z0} to {z1}. Neutrons {n0} to {n1}.').replace('{from}', mv.from.sym).replace('{to}', mv.to.sym).replace('{kind}', mv.kind === 'alpha' ? 'alpha' : 'beta').replace('{z0}', String(mv.from.z)).replace('{z1}', String(mv.to.z)).replace('{n0}', String(mv.from.n)).replace('{n1}', String(mv.to.n)) },
+                h(NkFitSvg, { React: React, render: function (w) { return nkDecayMoveView(h, { move: mv, boxW: w, theme: isContrast ? 'contrast' : (isDark ? 'dark' : 'light'),
+                  alphaCol: isContrast ? '#ffff00' : ink('#f87171'), betaCol: isContrast ? '#00ff00' : ink('#60a5fa'),
+                  beforeText: t('stem.nuclearlab.vis1129_move_before', 'Before'), afterText: t('stem.nuclearlab.vis1129_move_after', 'After'),
+                  alphaText: t('stem.nuclearlab.vis1129_move_alpha', 'Alpha leaves: 2 protons + 2 neutrons.'),
+                  betaText: t('stem.nuclearlab.vis1129_move_beta', 'A neutron turns into a proton.'), betaSub: t('stem.nuclearlab.vis1129_move_beta_sub', 'An electron leaves.'),
+                  changeText: t('stem.nuclearlab.vis1129_move_change', 'Protons {dz}, neutrons {dn}.') }); } })),
+              h('figcaption', { className: 'text-[0.6875rem] mt-1', style: { color: isDark ? '#cbd5e1' : '#475569' } },
+                picked ? t('stem.nuclearlab.vis1129_move_caption_picked', 'Step {i} of the chain, the row you chose below.').replace('{i}', String(mv.i + 1))
+                  : arrived ? t('stem.nuclearlab.vis1129_move_caption_end', 'The last step, into {sym}. The chain stops here.').replace('{sym}', mv.to.sym)
+                  : t('stem.nuclearlab.vis1129_move_caption', 'Step 1 of the chain. Choose any row below to see what its step changes.'),
+                ' ', t('stem.nuclearlab.vis1129_move_gamma', 'Gamma (γ) changes neither count. It only carries energy away.')));
+          })(),
           h('p', { id: 'nk-chain-description', className: 'text-[0.6875rem] mb-2 leading-relaxed', style: { color: isDark ? '#e2e8f0' : '#334155' } },
             'Every alpha step takes the same diagonal down-left; every beta step kicks back up-left at a shallower one. That sawtooth is not decoration — it is why the chain crosses the same elements more than once, and why uranium appears twice in the list below. Choose a row to light up its nucleus here.'),
           h('div', { role: 'list', 'aria-label': t('stem.nuclearlab.uranium_238_decay_chain_steps','Uranium-238 decay chain steps'), className: 'space-y-1 max-h-72 overflow-y-auto pr-1' },
@@ -7922,6 +8465,18 @@
             stat('State', kState, ink(kState === 'critical' ? '#34d399' : (kState === 'supercritical' ? '#f87171' : '#60a5fa'))),
             stat('After 12 generations', nkFmt(gens[11], 0) + ' neutrons', ink('#fbbf24'))
           ),
+          (function () {
+            var treeCol = isContrast ? '#ffff00' : ink(kState === 'critical' ? '#34d399' : (kState === 'supercritical' ? '#f87171' : '#60a5fa'));
+            var treeOpts = { k: kEff, theme: isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), col: treeCol,
+              keyFission: t('stem.nuclearlab.vis1129_tree_key_fission', 'One fission'), keyCaused: t('stem.nuclearlab.vis1129_tree_key_caused', 'starts a fission'), keyLost: t('stem.nuclearlab.vis1129_tree_key_lost', 'lost'),
+              endedText: t('stem.nuclearlab.vis1129_tree_ended', 'chain has ended') };
+            var tree = { rows: nkFissionTree(kEff, 6, 4, 24) };
+            return h('figure', { className: 'mt-2 mb-0', 'data-nk-fig': 'fission-tree', 'data-nk-tree-drawn': tree.rows.map(function (r) { return r.drawn; }).join(',') },
+              h('div', { role: 'img', 'aria-label': t('stem.nuclearlab.vis1129_tree_aria', 'Branching chain. Each fission frees {nu} neutrons and about {k} of them start another fission. Fissions per generation, starting from 4: {rows}.').replace('{nu}', String(NK_FISSION_NEUTRONS)).replace('{k}', kEff.toFixed(3)).replace('{rows}', tree.rows.map(function (r) { return nkFmt(r.expected, 2); }).join(', ')) },
+                h(NkFitSvg, { React: React, render: function (w) { return nkFissionTreeView(h, Object.assign({}, treeOpts, { boxW: w })).svg; } })),
+              h('figcaption', { className: 'text-[0.6875rem] mt-1 leading-relaxed', style: { color: isDark ? '#cbd5e1' : '#475569' } },
+                t('stem.nuclearlab.vis1129_tree_caption', 'Start with 4 fissions. Each one frees {nu} neutrons, as in the uranium-235 equation in section 7. On average k of them start a new fission; the rest are lost. The number at the right of each row is the model: 4, multiplied by k once for each generation. Dots are rounded to whole fissions.').replace('{nu}', String(NK_FISSION_NEUTRONS))));
+          })(),
           h('div', { className: 'flex items-end gap-0.5 mt-2', style: { height: '54px' }, 'aria-hidden': 'true' },
             gens.map(function (v, i) {
               var frac = nkClamp(Math.log10(Math.max(1, v)) / 4, 0.02, 1);
@@ -7955,6 +8510,12 @@
               style: { width: '100%', height: '100%', display: 'block' } })),
           h('p', { id: 'nk-binding-description', className: 'text-[0.625rem] mb-2', style: { color: isDark ? '#94a3b8' : '#475569' } },
             'Mass number across, MeV per nucleon up. The marked peak is where nothing can release energy by changing at all.'),
+          h('p', { id: 'nk-binding-arrows', 'data-nk-fig': 'binding-arrows', 'data-nk-arrow-count': beArrows.arrows.length, className: 'text-[0.6875rem] mb-2', style: { color: isDark ? '#cbd5e1' : '#475569' } },
+            t('stem.nuclearlab.vis1129_be_dots', 'Dots: measured nuclides (AME2020).') + ' ',
+            beArrows.arrows.length
+              ? t('stem.nuclearlab.vis1129_be_arrows', 'Arrows: {eq}. Each arrow runs from a nucleus the reaction starts with (ring) to one it makes (arrowhead). Every arrow ends higher on the curve: more tightly bound.').replace('{eq}', beRxn.eq)
+                + (beArrows.read ? ' ' + t('stem.nuclearlab.vis1129_be_read', 'Fragments not in the table are read off the drawn line, not measured for those exact nuclei.') : '')
+              : t('stem.nuclearlab.vis1129_be_none', 'Burning carbon leaves every nucleus as it was, so it has no arrow on this curve.')),
           nkChartTable(
             'binding',
             'All plotted binding-energy values. Energy is in megaelectronvolts per nucleon.',

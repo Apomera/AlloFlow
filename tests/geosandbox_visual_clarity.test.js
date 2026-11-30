@@ -220,12 +220,14 @@ describe('Geometry Sandbox visual clarity', () => {
     expect(source).toContain("@media (max-width: 760px)");
     expect(source).toMatch(/id:\s*'geo-control-sidebar'/);
     expect(source).toMatch(/id:\s*'geo-viewport-shell'/);
-    expect(source).toContain("pc.kind === 'annularSector'");
+    // 2026-11-29: the frustum's ring-piece side is now drawn inside the connected net
+    // (geoNetLayout, behavior pinned in geosandbox_visuals_1129.test.js), not as a loose swatch.
+    expect(source).toContain("kind: 'sector', cx: 0, cy: 0, r0: side.rInner");
     expect(source).toContain("mode === 'single' && h('button', { 'aria-label': t('stem.geosandbox.export_stl', 'Export current shape as STL')");
     expect(source).toContain("'aria-label': t('stem.geosandbox.ai_tutor', 'AI Tutor')");
     expect(source).toContain("if (!exportSTL(shape, addToast))");
     expect(source).toContain("if (typeof mesh.updateMatrixWorld === 'function') mesh.updateMatrixWorld(true)");
-    expect(source).toContain("window.setTimeout(function() { URL.revokeObjectURL(url); }, 0)");
+    expect(source).toContain("window.setTimeout(function() { URL.revokeObjectURL(url); }, 1000)");
     expect(source).toContain("steps.vol.formula");
     expect(source).toContain("steps.sa.formula");
     expect(source).toContain("['box','pyramid','prism'].indexOf(shape) >= 0");

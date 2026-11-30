@@ -137367,7 +137367,11 @@
       "pilot_how_to_play": "How to play",
       "storm_investigate": "Investigate: compare two storms, test a range, keep a notebook",
       "pilot_progress_title": "Your parcel and your stages",
-      "pilot_progress_hint": "Now: {form}. Stages: {done} of {total}. Open for the science numbers and the landings you tried."
+      "pilot_progress_hint": "Now: {form}. Stages: {done} of {total}. Open for the science numbers and the landings you tried.",
+      "droptime_key_one": "The dot is your drop.",
+      "droptime_key_many": "Each dot is one drop. The ringed dot is yours.",
+      "storm_ch_pic_goal": "Goal",
+      "storm_ch_pic_yours": "Your storm"
     },
     "wave": {
       "choose_experiment": "Choose a wave experiment",

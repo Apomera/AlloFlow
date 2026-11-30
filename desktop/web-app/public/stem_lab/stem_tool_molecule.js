@@ -1675,6 +1675,559 @@ window.StemLab = window.StemLab || {
     };
   }
 
+  // ═══ Round 9 visuals (2026-11-30): pure models behind the new pictures ═══
+  // Every figure below is drawn from these functions, and the tests read the same
+  // functions, so a picture cannot drift away from the numbers printed beside it.
+  // Atom fill colors match Chemistry Lab's lettered atoms (one look across tools).
+  var MOL_FIG_ATOM_COLORS = { H: '#e2e8f0', C: '#404040', N: '#3b82f6', O: '#ef4444', S: '#eab308', P: '#f97316', F: '#22c55e', Cl: '#22c55e', Br: '#a3290e', Na: '#a855f7', Mg: '#22c55e', Al: '#94a3b8', Ca: '#6ee7b7', Fe: '#fb923c', Cu: '#f97316', Zn: '#94a3b8', K: '#a855f7', Si: '#94a3b8', I: '#6b21a8' };
+  function molFigAtomColor(el) { return Object.prototype.hasOwnProperty.call(MOL_FIG_ATOM_COLORS, el) ? MOL_FIG_ATOM_COLORS[el] : '#94a3b8'; }
+  function molFigInk(hex) {                     // dark or white letters, whichever reads better on the fill
+    var m = /^#([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return '#0f172a';
+    var n = parseInt(m[1], 16);
+    var ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (c) { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+    var L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+    return (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? '#0f172a' : '#ffffff';
+  }
+  // First number before a degree sign: '104.5°' -> 104.5, 'about 107°' -> 107, 'Not applicable' -> null.
+  function molAngleNumber(str) { var m = /(\d+(?:\.\d+)?)\s*°/.exec(String(str == null ? '' : str)); return m ? Number(m[1]) : null; }
+  function molAngleBetween(a, b) {
+    var dot = a[0] * b[0] + a[1] * b[1] + (a[2] || 0) * (b[2] || 0);
+    var la = Math.sqrt(a[0] * a[0] + a[1] * a[1] + (a[2] || 0) * (a[2] || 0)), lb = Math.sqrt(b[0] * b[0] + b[1] * b[1] + (b[2] || 0) * (b[2] || 0));
+    if (!(la > 0) || !(lb > 0)) return null;
+    return Math.acos(Math.max(-1, Math.min(1, dot / (la * lb)))) * 180 / Math.PI;
+  }
+  // View for 3D models: turn about y, then tip toward the viewer (default 25° and 20°).
+  function molFigProject(p, ryDeg, rxDeg) {
+    var ry = (ryDeg == null ? 25 : ryDeg) * Math.PI / 180, rx = (rxDeg == null ? 20 : rxDeg) * Math.PI / 180;
+    var x1 = p[0] * Math.cos(ry) + (p[2] || 0) * Math.sin(ry), z1 = -p[0] * Math.sin(ry) + (p[2] || 0) * Math.cos(ry);
+    return { x: x1, y: p[1] * Math.cos(rx) - z1 * Math.sin(rx), z: p[1] * Math.sin(rx) + z1 * Math.cos(rx) };
+  }
+
+  // Electron bookkeeping for one model: valence electrons per atom, shared pairs per
+  // bond (bond order), lone pairs = what is left over, and bond dipoles from the
+  // electronegativity table. A dot picture is only "ok" when the count closes: every
+  // leftover is a whole number of pairs, H ends with 2 electrons and every other atom
+  // with 8. Molecules that need resonance or have an unpaired electron fail that test
+  // honestly instead of being drawn wrong.
+  function molElectronPairModel(spec) {
+    spec = spec || {};
+    var srcAtoms = Array.isArray(spec.atoms) ? spec.atoms : [];
+    var srcBonds = Array.isArray(spec.bonds) ? spec.bonds : [];
+    var coords = Array.isArray(spec.coords) && spec.coords.length === srcAtoms.length ? spec.coords : null;
+    var valenceOf = typeof spec.valenceOf === 'function' ? spec.valenceOf : function () { return NaN; };
+    var enOf = typeof spec.enOf === 'function' ? spec.enOf : function () { return null; };
+    var out = { ok: false, reason: 'missing', ionic: !!spec.ionic, atoms: [], bonds: [], totalValence: 0, sharedPairs: 0, lonePairs: 0, net: null, netMagnitude: 0, polar: null, planar: true, central: -1, centralAngle: null, transfer: 0 };
+    if (!srcAtoms.length || !coords) return out;
+    for (var i = 0; i < srcAtoms.length; i++) {
+      var c = coords[i];
+      if (!Array.isArray(c) || !isFinite(c[0]) || !isFinite(c[1])) return out;
+      var v = Number(valenceOf(srcAtoms[i].el));
+      if (!isFinite(v)) return out;
+      out.atoms.push({ el: String(srcAtoms[i].el), valence: v, bondSum: 0, neighbors: [], lonePairs: 0, charge: 0, x: Number(c[0]), y: Number(c[1]), z: Number(c[2]) || 0 });
+      if ((Number(c[2]) || 0) !== 0) out.planar = false;
+      out.totalValence += v;
+    }
+    for (var b = 0; b < srcBonds.length; b++) {
+      var bd = srcBonds[b];
+      if (!Array.isArray(bd)) continue;
+      var ia = bd[0], ib = bd[1];
+      if (!out.atoms[ia] || !out.atoms[ib] || ia === ib) continue;
+      var order = bd[2] === 2 || bd[2] === 3 ? bd[2] : 1;
+      var ea = enOf(out.atoms[ia].el), eb = enOf(out.atoms[ib].el);
+      var dEN = typeof ea === 'number' && typeof eb === 'number' ? Math.abs(ea - eb) : null;
+      var toward = dEN == null || dEN === 0 ? -1 : (eb > ea ? ib : ia);
+      out.bonds.push({ a: ia, b: ib, order: order, dEN: dEN, toward: toward });
+      out.atoms[ia].bondSum += order; out.atoms[ib].bondSum += order;
+      out.atoms[ia].neighbors.push(ib); out.atoms[ib].neighbors.push(ia);
+    }
+    var best = -1;
+    out.atoms.forEach(function (a, ai) { if (best < 0 || a.neighbors.length > out.atoms[best].neighbors.length) best = ai; });
+    out.central = best;
+    var cen = out.atoms[best];
+    if (cen && cen.neighbors.length >= 2) {
+      var n1 = out.atoms[cen.neighbors[0]], n2 = out.atoms[cen.neighbors[1]];
+      out.centralAngle = molAngleBetween([n1.x - cen.x, n1.y - cen.y, n1.z - cen.z], [n2.x - cen.x, n2.y - cen.y, n2.z - cen.z]);
+    }
+    if (out.ionic) {
+      // Ion pair: the metal (lower electronegativity) gives away its valence electrons.
+      if (out.atoms.length !== 2) { out.reason = 'ionic-count'; return out; }
+      var e0 = enOf(out.atoms[0].el), e1 = enOf(out.atoms[1].el);
+      if (typeof e0 !== 'number' || typeof e1 !== 'number' || e0 === e1) { out.reason = 'ionic-count'; return out; }
+      var metal = e0 < e1 ? out.atoms[0] : out.atoms[1], nonmetal = e0 < e1 ? out.atoms[1] : out.atoms[0];
+      if (nonmetal.valence + metal.valence !== 8) { out.reason = 'ionic-count'; return out; }
+      out.transfer = metal.valence;
+      metal.charge = metal.valence; metal.lonePairs = 0;
+      nonmetal.charge = -metal.valence; nonmetal.lonePairs = 4;
+      out.bonds = [];
+      out.lonePairs = 4; out.sharedPairs = 0;
+      out.ok = true; out.reason = 'ionic';
+      return out;
+    }
+    var closes = true;
+    out.atoms.forEach(function (a) {
+      var left = a.valence - a.bondSum;
+      if (left < 0 || left % 2 !== 0) { closes = false; return; }
+      a.lonePairs = left / 2;
+      if (2 * (a.bondSum + a.lonePairs) !== (a.el === 'H' ? 2 : 8)) closes = false;
+    });
+    out.bonds.forEach(function (bd2) { out.sharedPairs += bd2.order; });
+    out.atoms.forEach(function (a) { out.lonePairs += a.lonePairs; });
+    if (!closes) { out.atoms.forEach(function (a) { a.lonePairs = 0; }); out.lonePairs = 0; }
+    out.ok = closes;
+    out.reason = closes ? 'covalent' : 'no-single-drawing';
+    // Bond dipoles point toward the atom that pulls harder; the molecule's net dipole is their sum in 3D.
+    var net = [0, 0, 0], anyPolar = false;
+    out.bonds.forEach(function (bd3) {
+      if (bd3.toward < 0 || !(bd3.dEN > 0)) return;
+      anyPolar = true;
+      var from = out.atoms[bd3.toward === bd3.a ? bd3.b : bd3.a], to = out.atoms[bd3.toward];
+      var vx = to.x - from.x, vy = to.y - from.y, vz = to.z - from.z, len = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
+      net[0] += vx / len * bd3.dEN; net[1] += vy / len * bd3.dEN; net[2] += vz / len * bd3.dEN;
+    });
+    out.net = net;
+    out.netMagnitude = Math.sqrt(net[0] * net[0] + net[1] * net[1] + net[2] * net[2]);
+    out.anyPolarBond = anyPolar;
+    out.polar = out.netMagnitude >= 0.05;
+    return out;
+  }
+
+  // VSEPR sketch: real 3D directions for each electron domain. The two domains whose
+  // angle is labeled lie in the page plane, and the page uses an oblique projection
+  // that leaves that plane undistorted, so the drawn angle IS the labeled angle.
+  // Where the table gives a compressed angle (~104.5°, ~107°, ~117°, ~87.5°) the bonds
+  // are placed at that angle, not at the ideal electron-domain angle.
+  function molVseprSketch(geoId, angleStr) {
+    var r = Math.PI / 180, deg = molAngleNumber(angleStr);
+    function polarXY(aDeg) { return [Math.cos(aDeg * r), Math.sin(aDeg * r), 0]; }
+    var bonds = [], lones = [], arc = null;
+    var tetUp = [[0, 0.5773, 0.8165], [0, 0.5773, -0.8165]];
+    var eqLone = [[1, 0, 0], [-0.5, 0, 0.866], [-0.5, 0, -0.866]];
+    switch (geoId) {
+      case 'linear': bonds = [[-1, 0, 0], [1, 0, 0]]; arc = [0, 1]; break;
+      case 'trigonal': bonds = [polarXY(90), polarXY(210), polarXY(330)]; arc = [1, 2]; break;
+      case 'bent3': { var h3 = (deg || 117) / 2; bonds = [polarXY(270 - h3), polarXY(270 + h3)]; lones = [[0, 1, 0]]; arc = [0, 1]; break; }
+      case 'tetrahedral': bonds = [polarXY(270 - 54.7356), polarXY(270 + 54.7356), tetUp[0], tetUp[1]]; arc = [0, 1]; break;
+      case 'bent2': { var h2 = (deg || 104.5) / 2; bonds = [polarXY(270 - h2), polarXY(270 + h2)]; lones = tetUp.slice(); arc = [0, 1]; break; }
+      case 'pyramidal': {
+        // two bonds in the page plane at the table angle; the third makes that same angle with both
+        var hp = (deg || 107) / 2, b1 = polarXY(270 - hp), b2 = polarXY(270 + hp);
+        var cosT = Math.cos((deg || 107) * r), yy = cosT / b1[1], zz = Math.sqrt(Math.max(0, 1 - yy * yy));
+        var b3 = [0, yy, zz];
+        var sx = -(b1[0] + b2[0] + b3[0]), sy = -(b1[1] + b2[1] + b3[1]), sz = -(b1[2] + b2[2] + b3[2]), sl = Math.sqrt(sx * sx + sy * sy + sz * sz) || 1;
+        bonds = [b1, b2, b3]; lones = [[sx / sl, sy / sl, sz / sl]]; arc = [0, 1]; break;
+      }
+      case 'tbp': bonds = [[0, 1, 0], [1, 0, 0], [0, -1, 0], [-0.5, 0, 0.866], [-0.5, 0, -0.866]]; arc = [0, 1]; break;
+      case 'seesaw': bonds = [[0, 1, 0], [1, 0, 0], [0, -1, 0], [-0.5, 0, 0.866]]; lones = [[-0.5, 0, -0.866]]; arc = null; break;
+      case 'tshape': { var a5 = deg || 87.5; bonds = [polarXY(a5), [1, 0, 0], polarXY(-a5)]; lones = [[-0.5, 0, 0.866], [-0.5, 0, -0.866]]; arc = [0, 1]; break; }
+      case 'linear5': bonds = [[0, 1, 0], [0, -1, 0]]; lones = eqLone.slice(); arc = [0, 1]; break;
+      case 'octahedral': bonds = [[0, 1, 0], [1, 0, 0], [0, -1, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]; arc = [0, 1]; break;
+      case 'sqpyramid': bonds = [[0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]; lones = [[0, -1, 0]]; arc = [0, 1]; break;
+      case 'sqplane': bonds = [[0, 1, 0], [1, 0, 0], [0, -1, 0], [-1, 0, 0]]; lones = [[0, 0, 1], [0, 0, -1]]; arc = [0, 1]; break;
+      default: return null;
+    }
+    var arcAngle = arc ? molAngleBetween(bonds[arc[0]], bonds[arc[1]]) : null;
+    return { id: geoId, bonds: bonds, lones: lones, arc: arc, arcAngle: arcAngle, labeledAngle: deg };
+  }
+  // Oblique page projection used by the VSEPR sketch: x/y stay true, depth (z, toward
+  // the viewer) slides down-right, away from the labeled angle.
+  function molVseprProject(p) { return { x: p[0] + 0.55 * p[2], y: p[1] - 0.4 * p[2], z: p[2] }; }
+
+  // ── Kinetic gas box ──
+  // A cube of side L (px) whose volume is proportional to V, seen from the front. Each dot
+  // stands for n/N mol. Velocities are seeded random 3D vectors rescaled so the set's
+  // root-mean-square speed equals gasRmsSpeed(M, T) exactly. Dots never collide with each
+  // other (an ideal gas), so a dot's speed never changes; it only bounces off walls.
+  // Position and wall-hit count at any time t come straight from the bounce geometry
+  // (no step-by-step integration), so frame(t) is a pure function and reduced motion can
+  // jump to any time.
+  var MOL_GAS_BOX = { side: 180, vmax: 50, pxPerMs: 0.1, perMol: 14, minDots: 3, maxDots: 70 };
+  function molGasBoxModel(n, V, T, M) {
+    n = Number(n); V = Number(V); T = Number(T); M = Number(M);
+    if (!(n > 0) || !(V > 0) || !(T > 0) || !(M > 0) || !isFinite(n + V + T + M)) return null;
+    var B = MOL_GAS_BOX;
+    var N = Math.max(B.minDots, Math.min(B.maxDots, Math.round(n * B.perMol)));
+    var rms = gasRmsSpeed(M, T);
+    var vDraw = Math.max(0.5, Math.min(B.vmax, V));
+    var L = B.side * Math.pow(vDraw / B.vmax, 1 / 3);
+    var seed = 2027;
+    var rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    var gauss = function () { var u1 = Math.max(1e-9, rnd()), u2 = rnd(); return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2); };
+    var raw = [], sum2 = 0;
+    for (var i = 0; i < N; i++) {
+      var g = [gauss(), gauss(), gauss()];
+      var f = [0.04 + 0.92 * rnd(), 0.04 + 0.92 * rnd(), 0.04 + 0.92 * rnd()];
+      raw.push({ g: g, f: f });
+      sum2 += g[0] * g[0] + g[1] * g[1] + g[2] * g[2];
+    }
+    var k = rms / Math.sqrt(sum2 / N);
+    var dots = raw.map(function (r0) {
+      var v = [r0.g[0] * k, r0.g[1] * k, r0.g[2] * k];
+      return { p: [r0.f[0] * L, r0.f[1] * L, r0.f[2] * L], v: v, u: [v[0] * B.pxPerMs, v[1] * B.pxPerMs, v[2] * B.pxPerMs], speed: Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) };
+    });
+    return { N: N, n: n, V: V, T: T, M: M, rms: rms, L: L, offScale: vDraw !== V, molPerDot: n / N, dots: dots,
+      pxPerMeter: B.side / Math.pow(B.vmax / 1000, 1 / 3) };
+  }
+  function molBounce(x0, u, L, t) { var s = x0 + u * t, m = ((s % (2 * L)) + 2 * L) % (2 * L); return m <= L ? m : 2 * L - m; }
+  function molWallHits(x0, u, L, t) { return Math.abs(Math.floor((x0 + u * t) / L)); }
+  // Frame at time t (s): dot positions, wall hits so far on all six walls, and the pressure
+  // those hits add up to: momentum delivered (2·m·|v| per hit) / (time × wall area), in bar.
+  function molGasBoxFrame(model, t) {
+    if (!model) return null;
+    t = Math.max(0, Number(t) || 0);
+    var L = model.L, K = MOL_GAS_BOX.pxPerMs, lam = model.pxPerMeter, mKg = model.molPerDot * model.M / 1000;
+    var hits = 0, sideHits = [0, 0, 0], sumMomentum = 0, pos = [];
+    model.dots.forEach(function (d) {
+      var p = [];
+      for (var a = 0; a < 3; a++) {
+        p.push(molBounce(d.p[a], d.u[a], L, t));
+        var hA = molWallHits(d.p[a], d.u[a], L, t);
+        hits += hA; sideHits[a] += hA;
+        sumMomentum += hA * 2 * mKg * Math.abs(d.u[a]) / K;    // kg·m/s (each "mass" is the dot's moles × molar mass)
+      }
+      pos.push(p);
+    });
+    var realTime = K * t / lam, realSide = L / lam;              // s, m
+    var pa = realTime > 0 ? sumMomentum / (realTime * 6 * realSide * realSide) : null;
+    return { t: t, pos: pos, hits: hits, sideHits: sideHits, pressureBar: pa == null ? null : pa / 1e5 };
+  }
+  function molGasNumber(x, dp) { return isFinite(x) ? Number(x).toFixed(dp) : '—'; }
+  // Saved craft results are read as plain text only (an object here used to crash the card).
+  function _molCraftText(result, key) {
+    var c = result && typeof result === 'object' ? result.compound : null;
+    var v = c && typeof c === 'object' && Object.prototype.hasOwnProperty.call(c, key) ? c[key] : '';
+    return typeof v === 'string' || typeof v === 'number' ? String(v) : '';
+  }
+
+  // Lone pairs go into the widest open gap between an atom's bonds (screen angles, radians).
+  function molLonePairAngles(occupied, k) {
+    if (!(k > 0)) return [];
+    var out = [], i;
+    if (!occupied.length) { for (i = 0; i < k; i++) out.push(-Math.PI / 2 + i * 2 * Math.PI / k); return out; }
+    var occ = occupied.map(function (a) { var m = a % (2 * Math.PI); return m < 0 ? m + 2 * Math.PI : m; }).sort(function (a, b) { return a - b; });
+    var bestStart = occ[occ.length - 1], bestGap = occ[0] + 2 * Math.PI - occ[occ.length - 1];
+    for (i = 1; i < occ.length; i++) { if (occ[i] - occ[i - 1] > bestGap + 1e-9) { bestGap = occ[i] - occ[i - 1]; bestStart = occ[i - 1]; } }
+    for (i = 0; i < k; i++) out.push(bestStart + bestGap * (i + 1) / (k + 1));
+    return out;
+  }
+
+  // Electron-pair picture for the Viewer's Shape & Polarity Lens. Pure drawing of
+  // molElectronPairModel(): shared pairs on bonds, lone pairs, bond-dipole arrows, a
+  // net-pull inset, and (for flat molecules) the labeled bond angle.
+  function molElectronPairFigure(h, m, teaching, pal, L) {
+    if (!m || !m.atoms.length) return null;
+    L = L || {};
+    var VW = 380, VH = 230;
+    // 3D models: pick the view (from a few fixed turns) where no bond looks foreshortened
+    // and no two atoms crowd each other.
+    var view = [25, 20];
+    if (!m.planar) {
+      var bestScore = -1;
+      [0, 15, 25, 35, 45, 60, 75].forEach(function (ry) {
+        [10, 20, 30].forEach(function (rx) {
+          var pp = m.atoms.map(function (a) { return molFigProject([a.x, a.y, a.z], ry, rx); });
+          var score = Infinity;
+          m.bonds.forEach(function (bd) {
+            var A = m.atoms[bd.a], B2 = m.atoms[bd.b];
+            var full = Math.sqrt(Math.pow(A.x - B2.x, 2) + Math.pow(A.y - B2.y, 2) + Math.pow(A.z - B2.z, 2)) || 1;
+            score = Math.min(score, Math.sqrt(Math.pow(pp[bd.a].x - pp[bd.b].x, 2) + Math.pow(pp[bd.a].y - pp[bd.b].y, 2)) / full);
+          });
+          for (var i1 = 0; i1 < pp.length; i1++) for (var j1 = i1 + 1; j1 < pp.length; j1++) score = Math.min(score, Math.sqrt(Math.pow(pp[i1].x - pp[j1].x, 2) + Math.pow(pp[i1].y - pp[j1].y, 2)) / 2);
+          if (score > bestScore + 1e-9) { bestScore = score; view = [ry, rx]; }
+        });
+      });
+    }
+    var pts = m.atoms.map(function (a) {
+      if (m.planar) return { x: a.x, y: -a.y, z: 0 };
+      var p = molFigProject([a.x, a.y, a.z], view[0], view[1]); return { x: p.x, y: -p.y, z: p.z };
+    });
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    pts.forEach(function (p) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
+    var X0 = m.ionic ? 60 : 150, X1 = m.ionic ? 320 : 340, Y0 = 52, Y1 = 186;
+    var sc = Math.min((X1 - X0) / Math.max(0.01, maxX - minX), (Y1 - Y0) / Math.max(0.01, maxY - minY), 46);
+    var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    var S = pts.map(function (p) { return { x: (X0 + X1) / 2 + (p.x - cx) * sc, y: (Y0 + Y1) / 2 + (p.y - cy) * sc, z: p.z }; });
+    var rad = function (el) { return el === 'H' ? 14 : 17; };
+    var zs = S.map(function (p) { return p.z; }), zMid = zs.reduce(function (s, z) { return s + z; }, 0) / zs.length, zSpan = Math.max.apply(null, zs) - Math.min.apply(null, zs);
+    var kids = [];
+    var dot = function (key, x, y) { return h('circle', { key: key, cx: x, cy: y, r: 2.7, fill: pal.dot }); };
+    kids.push(h('rect', { key: 'bg', x: 0, y: 0, width: VW, height: VH, rx: 12, fill: pal.panel, stroke: pal.line, strokeWidth: 1 }));
+    // bonds (each line is one shared pair, and carries its two dots)
+    m.bonds.forEach(function (bd, bi) {
+      var A = S[bd.a], Bp = S[bd.b];
+      var dx = Bp.x - A.x, dy = Bp.y - A.y, len = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / len, uy = dy / len;
+      var offs = bd.order === 3 ? [-7, 0, 7] : bd.order === 2 ? [-4.5, 4.5] : [0];
+      var back = !m.planar && Math.min(S[bd.a].z, S[bd.b].z) < zMid - 0.3 * zSpan;
+      offs.forEach(function (o, oi) {
+        var ox = -uy * o, oy = ux * o, mx = (A.x + Bp.x) / 2 + ox, my = (A.y + Bp.y) / 2 + oy;
+        kids.push(h('line', { key: 'b' + bi + '_' + oi, x1: A.x + ox, y1: A.y + oy, x2: Bp.x + ox, y2: Bp.y + oy, stroke: pal.bond, strokeWidth: 2.5, strokeDasharray: back ? '5 4' : null, strokeLinecap: 'round' }));
+        if (m.ok) {
+          kids.push(dot('bd' + bi + '_' + oi + 'a', mx - ux * 3.9, my - uy * 3.9));
+          kids.push(dot('bd' + bi + '_' + oi + 'b', mx + ux * 3.9, my + uy * 3.9));
+        }
+      });
+    });
+    // bond dipole arrows, beside each polar bond, pointing to the atom that pulls harder
+    var centroid = S.reduce(function (acc, p) { return { x: acc.x + p.x / S.length, y: acc.y + p.y / S.length }; }, { x: 0, y: 0 });
+    if (!m.ionic) m.bonds.forEach(function (bd, bi) {
+      if (bd.toward < 0 || !(bd.dEN >= 0.05)) return;
+      var from = S[bd.toward === bd.a ? bd.b : bd.a], to = S[bd.toward];
+      var dx = to.x - from.x, dy = to.y - from.y, len = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / len, uy = dy / len;
+      var nx = -uy, ny = ux, mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2;
+      if ((mx + nx - centroid.x) * nx + (my + ny - centroid.y) * ny < 0 && S.length > 2) { nx = -nx; ny = -ny; }
+      if (S.length === 2) { nx = 0; ny = -1; if (Math.abs(uy) > 0.9) { nx = 1; ny = 0; } }
+      var off = 20, half = Math.min(len * 0.32, 34);
+      var tx = mx + nx * off - ux * half, ty = my + ny * off - uy * half, hx = mx + nx * off + ux * half, hy = my + ny * off + uy * half;
+      var w = 1.6 + Math.min(2.4, bd.dEN * 1.6);
+      kids.push(h('g', { key: 'dp' + bi, 'data-mol-dipole': 'bond' },
+        h('line', { x1: tx, y1: ty, x2: hx - ux * 6, y2: hy - uy * 6, stroke: pal.dipole, strokeWidth: w, strokeLinecap: 'round' }),
+        h('polygon', { points: hx + ',' + hy + ' ' + (hx - ux * 9 - uy * 5) + ',' + (hy - uy * 9 + ux * 5) + ' ' + (hx - ux * 9 + uy * 5) + ',' + (hy - uy * 9 - ux * 5), fill: pal.dipole }),
+        h('line', { x1: tx + ux * 5 - uy * 6, y1: ty + uy * 5 + ux * 6, x2: tx + ux * 5 + uy * 6, y2: ty + uy * 5 - ux * 6, stroke: pal.dipole, strokeWidth: w, strokeLinecap: 'round' })));
+    });
+    // flat molecules: the labeled bond angle, drawn as an arc at the central atom
+    var angleNum = teaching ? molAngleNumber(teaching.angle) : null;
+    var cen = m.atoms[m.central];
+    if (m.planar && cen && cen.neighbors.length >= 2 && angleNum != null) {
+      var C = S[m.central], P1 = S[cen.neighbors[0]], P2 = S[cen.neighbors[1]];
+      var a1 = Math.atan2(P1.y - C.y, P1.x - C.x), a2 = Math.atan2(P2.y - C.y, P2.x - C.x);
+      var span = Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1));
+      if (Math.abs(Math.abs(span) - Math.PI) < 0.01) span = Math.sin(a1 + Math.PI / 2) < 0 ? Math.PI : -Math.PI;    // straight line: arc over the top
+      var R = rad(cen.el) + 13, steps = 24, d = '';
+      for (var si = 0; si <= steps; si++) { var aa = a1 + span * si / steps; d += (si ? ' L ' : 'M ') + (C.x + R * Math.cos(aa)).toFixed(1) + ' ' + (C.y + R * Math.sin(aa)).toFixed(1); }
+      var mid = a1 + span / 2;
+      kids.push(h('path', { key: 'arc', d: d, fill: 'none', stroke: pal.angle, strokeWidth: 2, 'data-mol-angle-arc': String(angleNum) }));
+      kids.push(h('text', { key: 'arcT', x: C.x + (R + 20) * Math.cos(mid), y: C.y + (R + 20) * Math.sin(mid) + 5, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: pal.angle }, String(teaching.angle).replace(/^about\s+/i, '~')));
+    }
+    // atoms + lone pairs (+ ion charges)
+    m.atoms.forEach(function (a, ai) {
+      var P = S[ai], r = rad(a.el), fillC = molFigAtomColor(a.el);
+      var occ = a.neighbors.map(function (nb) { return Math.atan2(S[nb].y - P.y, S[nb].x - P.x); });
+      if (m.ionic) occ = [];
+      kids.push(h('circle', { key: 'a' + ai, cx: P.x, cy: P.y, r: r, fill: fillC, stroke: pal.atomStroke, strokeWidth: 1.5 }));
+      kids.push(h('text', { key: 'at' + ai, x: P.x, y: P.y + 5, textAnchor: 'middle', fontSize: a.el.length > 1 ? 14 : 15, fontWeight: 800, fill: molFigInk(fillC) }, a.el));
+      molLonePairAngles(occ, m.ok ? a.lonePairs : 0).forEach(function (la, li) {
+        var ux = Math.cos(la), uy = Math.sin(la), px = P.x + ux * (r + 8), py = P.y + uy * (r + 8);
+        kids.push(h('g', { key: 'lp' + ai + '_' + li, 'data-mol-lone-pair': a.el },
+          dot('l1', px - uy * 3.9, py + ux * 3.9), dot('l2', px + uy * 3.9, py - ux * 3.9)));
+      });
+      if (m.ionic && a.charge) {
+        var q = Math.abs(a.charge), qs = (q > 1 ? q : '') + (a.charge > 0 ? '+' : '−');
+        if (a.charge < 0) {
+          kids.push(h('text', { key: 'brL', x: P.x - r - 18, y: P.y + 11, textAnchor: 'middle', fontSize: 34, fontWeight: 300, fill: pal.ink }, '['));
+          kids.push(h('text', { key: 'brR', x: P.x + r + 18, y: P.y + 11, textAnchor: 'middle', fontSize: 34, fontWeight: 300, fill: pal.ink }, ']'));
+          kids.push(h('text', { key: 'q' + ai, x: P.x + r + 32, y: P.y - 14, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: pal.ink }, qs));
+        } else kids.push(h('text', { key: 'q' + ai, x: P.x + r + 10, y: P.y - 12, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: pal.ink }, qs));
+      }
+    });
+    if (m.ionic && m.ok) {
+      var mIdx = m.atoms[0].charge > 0 ? 0 : 1, M0 = S[mIdx], N0 = S[1 - mIdx];
+      var my2 = Math.min(M0.y, N0.y) - 34;
+      kids.push(h('path', { key: 'xfer', d: 'M ' + M0.x + ' ' + (M0.y - 20) + ' Q ' + ((M0.x + N0.x) / 2) + ' ' + (my2 - 18) + ' ' + (N0.x - 10) + ' ' + (N0.y - 26), fill: 'none', stroke: pal.dipole, strokeWidth: 2, strokeDasharray: '5 3' }));
+      kids.push(h('polygon', { key: 'xferH', points: (N0.x - 10) + ',' + (N0.y - 22) + ' ' + (N0.x - 18) + ',' + (N0.y - 32) + ' ' + (N0.x - 5) + ',' + (N0.y - 33), fill: pal.dipole }));
+      kids.push(h('text', { key: 'xferT', x: (M0.x + N0.x) / 2, y: my2 - 18, textAnchor: 'middle', fontSize: 14, fontWeight: 700, fill: pal.ink }, m.transfer + ' e⁻ ' + (m.transfer === 1 ? (L.moves || 'moves') : (L.move || 'move'))));
+    }
+    // net-pull inset (covalent only)
+    if (!m.ionic) {
+      var bx = 10, by = 10, bw = 112, bh = 96, ccx = bx + bw / 2, ccy = by + 56;
+      kids.push(h('rect', { key: 'nb', x: bx, y: by, width: bw, height: bh, rx: 8, fill: 'none', stroke: pal.line, strokeWidth: 1 }));
+      kids.push(h('text', { key: 'nt', x: ccx, y: by + 18, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: pal.ink }, L.netTitle || 'Net pull'));
+      if (m.polar) {
+        var pr = m.planar ? { x: m.net[0], y: -m.net[1] } : (function () { var q2 = molFigProject(m.net, view[0], view[1]); return { x: q2.x, y: -q2.y }; })();
+        var pl = Math.sqrt(pr.x * pr.x + pr.y * pr.y) || 1, ex = pr.x / pl, ey = pr.y / pl, half2 = 30;
+        kids.push(h('g', { key: 'netA', 'data-mol-dipole': 'net' },
+          h('line', { x1: ccx - ex * half2, y1: ccy - ey * half2, x2: ccx + ex * (half2 - 8), y2: ccy + ey * (half2 - 8), stroke: pal.net, strokeWidth: 4, strokeLinecap: 'round' }),
+          h('polygon', { points: (ccx + ex * half2) + ',' + (ccy + ey * half2) + ' ' + (ccx + ex * (half2 - 12) - ey * 7) + ',' + (ccy + ey * (half2 - 12) + ex * 7) + ' ' + (ccx + ex * (half2 - 12) + ey * 7) + ',' + (ccy + ey * (half2 - 12) - ex * 7), fill: pal.net })));
+      } else {
+        kids.push(h('text', { key: 'n0', x: ccx, y: ccy + 2, textAnchor: 'middle', fontSize: 22, fontWeight: 800, fill: pal.net, 'data-mol-dipole': 'zero' }, '0'));
+        kids.push(h('text', { key: 'n0b', x: ccx, y: ccy + 26, textAnchor: 'middle', fontSize: 13.5, fontWeight: 700, fill: pal.soft }, m.anyPolarBond ? (L.cancel || 'arrows cancel') : (L.even || 'shared evenly')));
+      }
+    }
+    return h('svg', { viewBox: '0 0 ' + VW + ' ' + VH, width: '100%', style: { display: 'block', maxWidth: 520, margin: '0 auto' }, 'aria-hidden': 'true', focusable: 'false' }, kids);
+  }
+
+  function MolGasBox(props) {
+    var React = props.React, h = React.createElement;
+    var model = props.model, labels = props.labels || {}, fill = props.fill || '#60a5fa';
+    var canvasRef = React.useRef(null), wrapRef = React.useRef(null);
+    var tRef = React.useRef(0), rafRef = React.useRef(0), lastTsRef = React.useRef(0), prevRef = React.useRef(null), ticksRef = React.useRef([]), lastReadRef = React.useRef(0), saidRef = React.useRef('');
+    var mq = (typeof window !== 'undefined' && window.matchMedia) ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var reducedS = React.useState(!!(mq && mq.matches)), reduced = reducedS[0];
+    var playingS = React.useState(true), playing = playingS[0];
+    var readS = React.useState(null), read = readS[0];
+    var sizeS = React.useState(240), cssSize = sizeS[0];
+    var announceS = React.useState(''), announce = announceS[0];
+    var key = model ? [model.N, model.L.toFixed(4), model.rms.toFixed(4), model.molPerDot.toFixed(6)].join('|') : 'none';
+    var LONG_T = 120;
+    var B = MOL_GAS_BOX, PAD = 10;
+
+    var draw = function () {
+      var cv = canvasRef.current;
+      if (!cv || !model || !cv.getContext) return;
+      var c = cv.getContext('2d'); if (!c) return;
+      var dpr = Math.max(1, Math.min(3, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+      var px = Math.round(cssSize * dpr);
+      if (cv.width !== px || cv.height !== px) { cv.width = px; cv.height = px; }
+      var sc = cssSize / (B.side + 2 * PAD);
+      c.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0);
+      c.fillStyle = '#0f172a'; c.fillRect(0, 0, B.side + 2 * PAD, B.side + 2 * PAD);
+      var off = PAD + (B.side - model.L) / 2;
+      // the full-size (50 L) box, for comparison
+      c.setLineDash([4, 4]); c.strokeStyle = '#64748b'; c.lineWidth = 1 / sc;
+      c.strokeRect(PAD, PAD, B.side, B.side); c.setLineDash([]);
+      c.fillStyle = '#1e293b'; c.fillRect(off, off, model.L, model.L);
+      c.strokeStyle = props.contrast ? '#ffffff' : '#cbd5e1'; c.lineWidth = 2 / sc; c.strokeRect(off, off, model.L, model.L);
+      var fr = molGasBoxFrame(model, tRef.current);
+      // wall-hit marks on the four walls you can see (fade in 0.4 s)
+      var now = tRef.current;
+      ticksRef.current = ticksRef.current.filter(function (tk) { return now - tk.t < 0.4 && now >= tk.t; });
+      ticksRef.current.forEach(function (tk) {
+        var a = 1 - (now - tk.t) / 0.4;
+        c.strokeStyle = 'rgba(253,230,138,' + a.toFixed(3) + ')'; c.lineWidth = 3 / sc;
+        c.beginPath();
+        if (tk.axis === 0) { var wx = off + (tk.high ? model.L : 0); c.moveTo(wx, off + tk.at - 5); c.lineTo(wx, off + tk.at + 5); }
+        else { var wy = off + (tk.high ? model.L : 0); c.moveTo(off + tk.at - 5, wy); c.lineTo(off + tk.at + 5, wy); }
+        c.stroke();
+      });
+      c.save(); c.beginPath(); c.rect(off, off, model.L, model.L); c.clip();
+      fr.pos.forEach(function (p, i) {
+        var d = model.dots[i];
+        var x = off + p[0], y = off + p[1];
+        // trail: 0.3 s of travel behind the dot, along its current heading (each bounce flips one sign)
+        var vx = d.u[0] * (molWallHits(d.p[0], d.u[0], model.L, now) % 2 ? -1 : 1), vy = d.u[1] * (molWallHits(d.p[1], d.u[1], model.L, now) % 2 ? -1 : 1);
+        c.strokeStyle = fill; c.globalAlpha = 0.45; c.lineWidth = 1.6 / sc; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x - vx * 0.3, y - vy * 0.3); c.stroke();
+        c.globalAlpha = 1; c.fillStyle = fill;
+        c.beginPath(); c.arc(x, y, 2.2 + 1.2 * (p[2] / model.L), 0, Math.PI * 2); c.fill();
+      });
+      c.restore();
+      return fr;
+    };
+
+    // live reduced-motion subscription
+    React.useEffect(function () {
+      if (!mq) return undefined;
+      var on = function () { reducedS[1](!!mq.matches); };
+      on();
+      if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on);
+      return function () { if (mq.removeEventListener) mq.removeEventListener('change', on); else if (mq.removeListener) mq.removeListener(on); };
+    }, []);
+    // responsive, crisp canvas
+    React.useEffect(function () {
+      var el = wrapRef.current;
+      if (!el) return undefined;
+      var measure = function () { var w = Math.max(160, Math.min(300, Math.floor(el.clientWidth || 240))); sizeS[1](function (p0) { return p0 === w ? p0 : w; }); };
+      measure();
+      var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+      if (ro) ro.observe(el); else window.addEventListener('resize', measure);
+      return function () { if (ro) ro.disconnect(); else window.removeEventListener('resize', measure); };
+    }, []);
+    // a new state of the gas starts a new count
+    React.useEffect(function () {
+      tRef.current = 0; prevRef.current = null; ticksRef.current = []; lastReadRef.current = 0; saidRef.current = '';
+      readS[1](null);
+    }, [key]);
+    // the loop: runs only while playing and motion is allowed; the flag is re-read inside every frame
+    React.useEffect(function () {
+      var alive = true;
+      var stillReduced = function () { return !!(mq && mq.matches); };
+      if (!model) return undefined;
+      if (reduced || stillReduced()) {
+        // final state at once: a still frame plus the count over two minutes of model time
+        tRef.current = 0; draw();
+        var fl = molGasBoxFrame(model, LONG_T);
+        readS[1]({ t: LONG_T, hits: fl.hits, pressureBar: fl.pressureBar, settled: true });
+        return function () { alive = false; };
+      }
+      var frame = function (ts) {
+        rafRef.current = 0;
+        if (!alive) return;
+        if (stillReduced() || (typeof document !== 'undefined' && document.hidden)) { draw(); return; }
+        var dt = lastTsRef.current ? Math.min(0.05, Math.max(0, (ts - lastTsRef.current) / 1000)) : 0;
+        lastTsRef.current = ts;
+        tRef.current += dt;
+        // new wall hits on the visible walls become fading marks
+        var fr = molGasBoxFrame(model, tRef.current);
+        var prev = prevRef.current;
+        if (prev) {
+          model.dots.forEach(function (d, i) {
+            for (var a = 0; a < 2; a++) {
+              var hNow = molWallHits(d.p[a], d.u[a], model.L, tRef.current), hBefore = prev[i][a];
+              if (hNow > hBefore && ticksRef.current.length < 60) ticksRef.current.push({ t: tRef.current, axis: a, high: fr.pos[i][a] > model.L / 2, at: fr.pos[i][1 - a] });
+            }
+          });
+        }
+        prevRef.current = model.dots.map(function (d) { return [molWallHits(d.p[0], d.u[0], model.L, tRef.current), molWallHits(d.p[1], d.u[1], model.L, tRef.current)]; });
+        draw();
+        if (ts - lastReadRef.current > 250) {
+          lastReadRef.current = ts;
+          readS[1]({ t: tRef.current, hits: fr.hits, pressureBar: fr.pressureBar, settled: false });
+        }
+        rafRef.current = requestAnimationFrame(frame);
+      };
+      if (playing) { lastTsRef.current = 0; rafRef.current = requestAnimationFrame(frame); }
+      else draw();
+      var onVis = function () { if (alive && playing && !document.hidden && !rafRef.current) { lastTsRef.current = 0; rafRef.current = requestAnimationFrame(frame); } };
+      document.addEventListener('visibilitychange', onVis);
+      return function () {
+        alive = false;
+        document.removeEventListener('visibilitychange', onVis);
+        if (rafRef.current) cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      };
+    }, [key, reduced, playing, cssSize]);
+    // one spoken summary once the count has had 5 s to settle
+    React.useEffect(function () {
+      if (!read || !model || model.offScale) return;
+      if ((read.settled || read.t >= 5) && saidRef.current !== key) {
+        saidRef.current = key;
+        announceS[1]((labels.said || 'Wall hits counted:') + ' ' + read.hits + '. ' + (labels.fromHits || 'Pressure from the hits') + ' ' + molGasNumber(read.pressureBar, 2) + ' bar. ' + (labels.fromLaw || 'Pressure from PV = nRT') + ' ' + molGasNumber(props.modelP, 2) + ' bar.');
+      }
+    }, [read, key]);
+
+    if (!model) return null;
+    var measuring = !read || (!read.settled && read.t < 2);
+    var shown = read && read.pressureBar != null && !measuring ? read.pressureBar : null;
+    var barMax = Math.max(props.modelP || 0, shown || 0) * 1.15 || 1;
+    var btn = 'min-h-[44px] rounded-lg border px-3 py-1.5 text-xs font-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ';
+    return h('div', { 'data-mol-fig': 'gas-box', className: 'mt-1' },
+      h('div', { ref: wrapRef, style: { background: '#0f172a', borderRadius: 10, padding: 6, display: 'flex', justifyContent: 'center' } },
+        h('canvas', { ref: canvasRef, role: 'img', 'aria-label': props.ariaLabel || 'Particle box', 'data-gas-dots': String(model.N),
+          style: { width: cssSize + 'px', height: cssSize + 'px', display: 'block' } })),
+      h('div', { className: 'mt-1 flex flex-wrap items-center gap-2' },
+        !reduced && h('button', { type: 'button', 'aria-pressed': playing ? 'true' : 'false', onClick: function () { playingS[1](!playing); },
+          className: btn + 'border-slate-300 bg-white text-slate-800' }, playing ? (labels.pause || 'Pause') : (labels.play || 'Play')),
+        !reduced && h('button', { type: 'button', onClick: function () { tRef.current = 0; prevRef.current = null; ticksRef.current = []; saidRef.current = ''; readS[1](null); draw(); },
+          className: btn + 'border-slate-300 bg-white text-slate-800' }, labels.restart || 'Restart count'),
+        h('span', { className: 'text-[0.75rem] font-bold text-slate-700' },
+          (labels.hits || 'Wall hits') + ': ' + (read ? read.hits.toLocaleString('en-US') : 0) + ' · ' + (read ? molGasNumber(read.t, read.settled ? 0 : 1) : '0.0') + ' s'))
+      ,
+      model.offScale
+        ? h('p', { className: 'mt-1 text-[0.75rem] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2' }, labels.offScale || 'This volume is off the picture’s scale, so the box is drawn at its size limit and the hits are not compared with the formula.')
+        : h('div', { className: 'mt-1 rounded-lg bg-white border border-slate-200 p-2', 'data-gas-compare': 'true' },
+          [[labels.fromHits || 'Pressure from the hits', shown, '#0369a1'], [labels.fromLaw || 'Pressure from PV = nRT', props.modelP, '#7c3aed']].map(function (row, ri) {
+            return h('div', { key: 'gc' + ri, className: 'flex items-center gap-2 mb-1' },
+              h('span', { className: 'text-[0.75rem] font-bold text-slate-800', style: { flex: '0 0 46%' } }, row[0]),
+              h('div', { className: 'h-3 rounded bg-slate-100 overflow-hidden', style: { flex: '1 1 auto' }, 'aria-hidden': 'true' },
+                row[1] != null ? h('div', { style: { width: Math.max(1, Math.min(100, row[1] / barMax * 100)) + '%', height: '100%', background: row[2] } }) : null),
+              h('span', { className: 'font-mono text-[0.75rem] font-black text-slate-800', style: { flex: '0 0 auto', minWidth: 64, textAlign: 'right' } },
+                row[1] != null ? molGasNumber(row[1], 2) + ' bar' : (labels.measuring || 'counting…')));
+          }),
+          h('p', { className: 'text-[0.75rem] text-slate-700 leading-snug' }, read && read.settled
+            ? (labels.settled || 'Motion is reduced, so this is the count over 2 minutes of model time.')
+            : (labels.converge || 'The longer the count runs, the closer the two bars get. Pressure is just many tiny pushes on the walls.'))),
+      h('p', { className: 'mt-1 text-[0.75rem] text-slate-600 leading-snug' }, (labels.modelNote || 'Model: the square is a cube seen from the front; its volume follows V. Each dot stands for') + ' ' + molGasNumber(model.molPerDot, 3) + ' mol. ' + (labels.modelNote2 || 'Dots do not bump into each other. Each has its own speed; their root-mean-square speed is') + ' ' + Math.round(model.rms) + ' m/s.'),
+      h('div', { className: 'sr-only', role: 'status', 'aria-live': 'polite' }, announce)
+    );
+  }
+
+  try {
+    window.__alloMoleculePure = Object.assign(window.__alloMoleculePure || {}, {
+      MOL_GAS_BOX: MOL_GAS_BOX, molGasBoxModel: molGasBoxModel, molGasBoxFrame: molGasBoxFrame, molBounce: molBounce, molWallHits: molWallHits,
+      molElectronPairModel: molElectronPairModel, molElectronPairFigure: molElectronPairFigure, molLonePairAngles: molLonePairAngles, molVseprSketch: molVseprSketch, molVseprProject: molVseprProject,
+      molAngleNumber: molAngleNumber, molAngleBetween: molAngleBetween, molFigProject: molFigProject, molFigInk: molFigInk, molFigAtomColor: molFigAtomColor
+    });
+  } catch (e) {}
+
   var _molPureEngine = null;
   try {
     window.__alloMoleculePure = Object.assign(window.__alloMoleculePure || {}, {
@@ -4354,7 +4907,8 @@ window.StemLab = window.StemLab || {
               shape: 'Trigonal pyramidal', angle: 'about 107°', domains: '4 electron domains; 1 lone pair on N',
               polarity: 'Polar', dipoles: 'The N-H bond dipoles do not cancel; their net direction is toward N.',
               modelNote: 'Gas-phase molecular geometry',
-              coordinates: [[0, 0.8, 0], [2.2, -1.1, 0], [-1.1, -1.1, 1.9], [-1.1, -1.1, -1.9]]
+              // H-N-H = 107° (was 82° before 2026-11-30, which contradicted the label)
+              coordinates: [[0, 0.8, 0], [2.34, -0.28, -1.35], [0, -0.28, 2.7], [-2.34, -0.28, -1.35]]
             },
             O2: {
               shape: 'Linear diatomic', angle: 'Not applicable', domains: 'Two identical O atoms',
@@ -4378,19 +4932,20 @@ window.StemLab = window.StemLab || {
               shape: 'Bent', angle: 'about 117°', domains: '3 electron domains; 1 lone pair on central O',
               polarity: 'Polar', dipoles: 'Its bent shape prevents the O-O bond contributions from cancelling.',
               modelNote: 'Resonance makes the two O-O bonds equivalent overall',
-              coordinates: [[-2.3, -0.7, 0], [0, 0.8, 0], [2.3, -0.7, 0]]
+              coordinates: [[-2.34, -0.64, 0], [0, 0.8, 0], [2.34, -0.64, 0]]
             },
             NO2: {
               shape: 'Bent', angle: 'about 134°', domains: 'Odd-electron molecule; VSEPR is approximate',
               polarity: 'Polar', dipoles: 'Its bent geometry leaves a net molecular dipole.',
               modelNote: 'Gas-phase radical; one electron is unpaired',
-              coordinates: [[0, 0.8, 0], [-2.5, -0.8, 0], [2.5, -0.8, 0]]
+              // O-N-O = 134° (the old points drew 115°)
+              coordinates: [[0, 0.8, 0], [-2.73, -0.36, 0], [2.73, -0.36, 0]]
             },
             SO2: {
               shape: 'Bent', angle: 'about 119°', domains: '3 electron domains; 1 lone pair on S',
               polarity: 'Polar', dipoles: 'Its bent geometry prevents the S-O bond dipoles from cancelling.',
               modelNote: 'Gas-phase molecular geometry',
-              coordinates: [[0, 0.8, 0], [-2.4, -0.7, 0], [2.4, -0.7, 0]]
+              coordinates: [[0, 0.8, 0], [-2.44, -0.64, 0], [2.44, -0.64, 0]]
             },
             NaCl: {
               shape: 'Ion pair shown', angle: 'Not applicable', domains: 'Na+ and Cl- ions',
@@ -4422,10 +4977,56 @@ window.StemLab = window.StemLab || {
             return _safeOwnGet(moleculeTeachingModels, normalizeMoleculeFormula(formula), null);
           };
 
+          // Electron pairs for a Viewer preset: its atoms and bond orders, the teaching
+          // model's coordinates, valence electrons from the shell model, and the
+          // electronegativity table. Nothing here is a new constant.
+          const buildElectronPairs = function(formula) {
+            var teaching = getMoleculeTeachingModel(formula);
+            if (!teaching) return null;
+            var key = normalizeMoleculeFormula(formula);
+            var preset = viewerPresets.find(function(p) { return normalizeMoleculeFormula(p.formula) === key; });
+            if (!preset) return null;
+            return molElectronPairModel({
+              atoms: preset.atoms, bonds: preset.bonds, coords: teaching.coordinates,
+              ionic: teaching.polarity === 'Ionic compound',
+              valenceOf: function(sym) { var el = getElementBySymbol(sym); return el ? getValenceElectrons(el.n) : NaN; },
+              enOf: function(sym) { var v = _safeOwnGet(ELECTRONEGATIVITY, sym, null); return typeof v === 'number' ? v : null; }
+            });
+          };
+
+          const electronPairPalette = isContrast
+            ? { panel: '#000000', line: '#ffffff', ink: '#ffff00', soft: '#ffffff', bond: '#ffffff', dot: '#ffff00', dipole: '#00e5ff', net: '#ffff00', angle: '#ffffff', atomStroke: '#ffffff' }
+            : isDark
+              ? { panel: '#0f172a', line: '#334155', ink: '#e2e8f0', soft: '#cbd5e1', bond: '#94a3b8', dot: '#f8fafc', dipole: '#c4b5fd', net: '#f9a8d4', angle: '#5eead4', atomStroke: '#cbd5e1' }
+              : { panel: '#ffffff', line: '#cbd5e1', ink: '#0f172a', soft: '#475569', bond: '#64748b', dot: '#0f172a', dipole: '#6d28d9', net: '#be185d', angle: '#0f766e', atomStroke: '#1e293b' };
+          // One sentence that balances the electron books for a model (shown under the picture and read aloud).
+          const describeElectronPairs = function(epm) {
+            if (!epm) return null;
+            var counts = epm.atoms.map(function(a) { return a.el + ' ' + a.valence; }).join(' + ');
+            var sumLine = __alloT('stem.molecule.epf_valence', 'Valence electrons:') + ' ' + counts + ' = ' + epm.totalValence + '.';
+            if (epm.ionic && epm.ok) {
+              var metal = epm.atoms.find(function(a) { return a.charge > 0; }), non = epm.atoms.find(function(a) { return a.charge < 0; });
+              return sumLine + ' ' + metal.el + ' ' + __alloT('stem.molecule.epf_ionic_gives', 'gives') + ' ' + epm.transfer + ' ' + (epm.transfer === 1 ? __alloT('stem.molecule.epf_electron', 'electron') : __alloT('stem.molecule.epf_electrons', 'electrons')) + ' ' + __alloT('stem.molecule.epf_to', 'to') + ' ' + non.el + '. ' + non.el + ' ' + __alloT('stem.molecule.epf_ionic_then', 'then has 8 outer electrons (4 pairs). No pair is shared; the two ions attract.');
+            }
+            if (!epm.ok) return sumLine + ' ' + __alloT('stem.molecule.epf_no_single', 'These electrons do not fit one simple dot drawing (the molecule needs resonance or has an unpaired electron), so only the shape and bonds are drawn.');
+            return sumLine + ' ' + __alloT('stem.molecule.epf_drawn', 'Drawn:') + ' ' + epm.sharedPairs + ' ' + (epm.sharedPairs === 1 ? __alloT('stem.molecule.epf_shared_pair', 'shared pair') : __alloT('stem.molecule.epf_shared_pairs', 'shared pairs')) + ' (' + (epm.sharedPairs * 2) + ' e⁻) + ' + epm.lonePairs + ' ' + (epm.lonePairs === 1 ? __alloT('stem.molecule.epf_lone_pair', 'lone pair') : __alloT('stem.molecule.epf_lone_pairs', 'lone pairs')) + ' (' + (epm.lonePairs * 2) + ' e⁻) = ' + (epm.sharedPairs * 2 + epm.lonePairs * 2) + '.';
+          };
+          const electronPairLabels = function() {
+            return {
+              moves: __alloT('stem.molecule.epf_moves', 'moves'),
+              move: __alloT('stem.molecule.epf_move', 'move'),
+              netTitle: __alloT('stem.molecule.epf_net_title', 'Net pull'),
+              cancel: __alloT('stem.molecule.epf_cancel', 'arrows cancel'),
+              even: __alloT('stem.molecule.epf_even', 'shared evenly')
+            };
+          };
+
           if (typeof window !== 'undefined') {
             window.__alloMoleculeGeometryPure = _deepFreeze({
               normalizeFormula: normalizeMoleculeFormula,
-              getTeachingModel: getMoleculeTeachingModel
+              getTeachingModel: getMoleculeTeachingModel,
+              electronPairs: buildElectronPairs,
+              teachingFormulas: Object.keys(moleculeTeachingModels)
             });
           }
 
@@ -4953,6 +5554,20 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
 
               (() => {
                 const teaching = getMoleculeTeachingModel(d.formula);
+                const epm = teaching ? buildElectronPairs(d.formula) : null;
+                const epPal = electronPairPalette;
+                const epCaption = describeElectronPairs(epm);
+                const epEnLine = (function() {
+                  if (!epm || epm.ionic) return null;
+                  var seen = {}, parts = [];
+                  epm.atoms.forEach(function(a) { if (seen[a.el]) return; seen[a.el] = true; var v = _safeOwnGet(ELECTRONEGATIVITY, a.el, null); if (typeof v === 'number') parts.push(a.el + ' ' + v.toFixed(2)); });
+                  var line = epm.anyPolarBond
+                    ? __alloT('stem.molecule.epf_arrows', 'The arrows beside the bonds point to the atom that pulls shared electrons harder; the + marks the other end (electronegativity:') + ' ' + parts.join(', ') + ').'
+                    : __alloT('stem.molecule.epf_no_arrows', 'No bond arrows: the bonded atoms pull equally hard (electronegativity:') + ' ' + parts.join(', ') + ').';
+                  if (/^Polar/.test(teaching.polarity) && !epm.polar) line += ' ' + __alloT('stem.molecule.epf_misses', 'Here the arrows add to zero, yet the molecule is polar: this simple arrow model misses it.');
+                  return line;
+                })();
+                const epAria = epm ? ((typeof d.formula === 'string' ? d.formula : '') + ' ' + __alloT('stem.molecule.epf_aria', 'electron-pair picture.') + ' ' + (epCaption || '') + ' ' + (epm.ionic ? '' : (epm.polar ? __alloT('stem.molecule.epf_aria_net', 'The bond arrows add up to a net pull, so the molecule is polar.') : (epm.anyPolarBond ? __alloT('stem.molecule.epf_aria_cancel', 'The bond arrows cancel, so there is no net pull.') : __alloT('stem.molecule.epf_aria_even', 'The atoms share evenly, so there are no bond arrows.')))) + (molAngleNumber(teaching.angle) != null ? ' ' + __alloT('stem.molecule.epf_aria_angle', 'Bond angle') + ' ' + teaching.angle + '.' : '')) : '';
                 return teaching && React.createElement("section", {
                   className: "mol-lens mt-3 text-left",
                   style: { borderRadius: 8 },
@@ -4961,6 +5576,15 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                   React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" },
                     React.createElement("h4", { id: "molecule-shape-polarity-title", className: "text-sm font-black text-slate-800" }, "Shape & Polarity Lens"),
                     React.createElement("span", { className: "px-2 py-1 text-[0.6875rem] font-bold bg-white border border-cyan-200 text-cyan-800", style: { borderRadius: 6 } }, teaching.modelNote)
+                  ),
+                  epm && React.createElement("div", { "data-mol-fig": "electron-pairs", className: "mt-3", role: "img", "aria-label": epAria },
+                    molElectronPairFigure(React.createElement, epm, teaching, epPal, electronPairLabels()),
+                    React.createElement("p", { className: "mt-2 text-xs leading-relaxed text-slate-700", "aria-hidden": "true" }, epCaption),
+                    epEnLine && React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-slate-700", "aria-hidden": "true" }, epEnLine),
+                    React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-slate-600", "aria-hidden": "true" },
+                      __alloT('stem.molecule.epf_legend', 'Each pair of dots is one electron pair (2 electrons). A pair on a bond is shared; a pair on one atom is a lone pair.') +
+                      (epm.planar ? '' : ' ' + __alloT('stem.molecule.epf_legend_3d', 'This 3D shape is drawn flat as a sketch; dashed bonds point away from you.')) +
+                      ' ' + __alloT('stem.molecule.epf_legend_model', 'A model, not to scale.'))
                   ),
                   React.createElement("dl", { className: "mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2" },
                     React.createElement("div", { className: "bg-white border border-slate-200 p-2", style: { borderRadius: 6 } },
@@ -5056,13 +5680,26 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
 
                 ? React.createElement("div", { className: "bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 text-center animate-in zoom-in" },
 
-                  React.createElement("p", { className: "text-3xl mb-1" }, d.craftResult.compound.emoji),
+                  React.createElement("p", { className: "text-3xl mb-1" }, _molCraftText(d.craftResult, 'emoji')),
 
-                  React.createElement("p", { className: "text-lg font-black text-emerald-700 tracking-tight" }, (d.craftResult.isNew ? '\uD83C\uDF89 NEW! ' : '\u2705 ') + d.craftResult.compound.name),
+                  React.createElement("p", { className: "text-lg font-black text-emerald-700 tracking-tight" }, (d.craftResult.isNew ? '\uD83C\uDF89 NEW! ' : '\u2705 ') + _molCraftText(d.craftResult, 'name')),
 
-                  React.createElement("p", { className: "text-sm font-bold text-emerald-600" }, d.craftResult.compound.formula),
+                  React.createElement("p", { className: "text-sm font-bold text-emerald-600" }, _molCraftText(d.craftResult, 'formula')),
 
-                  React.createElement("p", { className: "text-xs text-emerald-500 mt-1" }, d.craftResult.compound.desc),
+                  React.createElement("p", { className: "text-xs text-emerald-500 mt-1" }, _molCraftText(d.craftResult, 'desc')),
+
+                  // After the student combines (never before): how the atoms they picked share or move electrons.
+                  (function() {
+                    var cf = d.craftResult.compound && typeof d.craftResult.compound.formula === 'string' ? d.craftResult.compound.formula : '';
+                    var cm = cf ? buildElectronPairs(cf) : null;
+                    if (!cm) return null;
+                    var cap = describeElectronPairs(cm);
+                    return React.createElement("div", { "data-mol-fig": "electron-pairs-craft", className: "mt-3 text-left", role: "img", "aria-label": cf + ' ' + __alloT('stem.molecule.epf_aria', 'electron-pair picture.') + ' ' + cap },
+                      React.createElement("p", { className: "text-xs font-bold text-emerald-900 mb-1", "aria-hidden": "true" }, __alloT('stem.molecule.epf_craft_title', 'How these atoms hold together')),
+                      molElectronPairFigure(React.createElement, cm, getMoleculeTeachingModel(cf), electronPairPalette, electronPairLabels()),
+                      React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-slate-700", "aria-hidden": "true" }, cap)
+                    );
+                  })()
 
                 )
 
@@ -8351,66 +8988,92 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
         var pickedId = d2.vseprPicked || VSEPR_GEOMETRIES[0].id;
         var picked = VSEPR_GEOMETRIES.filter(function(g) { return g.id === pickedId; })[0] || VSEPR_GEOMETRIES[0];
 
-        // SVG diagram showing the central atom + bonds
+        // 3D sketch of the central atom's electron domains (2026-11-30 rebuild). The old flat
+        // drawing put octahedral bonds 60° apart, square planar bonds side by side, and dropped
+        // all three lone pairs of "Linear (3 lone)". Directions now come from molVseprSketch.
         function svgGeometry(geo) {
-          var size = 200;
-          var cx = size/2, cy = size/2;
-          var bondCount = geo.steric - geo.lone;
-          var angles = [];
-          // Angles are clockwise-from-up screen degrees; trailing entries beyond the bond count become
-          // the lone pairs. The old map drew bent2 (water) at ~60° not 104.5°, had a no-op bent3 ternary
-          // (both branches identical → drawn as full trigonal), and sized arrays so lone pairs never showed.
-          if (geo.id === 'linear' || geo.id === 'linear5') angles = [0, 180];
-          else if (geo.id === 'trigonal') angles = [0, 120, 240];
-          else if (geo.id === 'bent3') angles = [121.5, 238.5, 0]; // 2 bonds ~117° apart, lone pair on top
-          else if (geo.id === 'bent2') angles = [127.75, 232.25, 55, 305]; // 2 bonds ~104.5° apart, 2 lone pairs on top
-          else if (geo.id === 'tetrahedral') angles = [45, 135, 225, 315];
-          else if (geo.id === 'pyramidal') angles = [120, 180, 240, 0]; // 3-bond tripod + lone pair on top
-          else if (geo.id === 'tbp' || geo.id === 'seesaw' || geo.id === 'tshape') angles = [0, 180, 90, 210, 330]; // axial up/down + equatorial (lone pairs go equatorial)
-          else if (geo.id === 'octahedral' || geo.id === 'sqpyramid' || geo.id === 'sqplane') angles = [0, 60, 120, 180, 240, 300];
-          var bondsToShow = bondCount;
-          return React.createElement('svg', { width: size, height: size, viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': geo.name + ' geometry' },
-            React.createElement('circle', { cx: cx, cy: cy, r: 80, fill: 'none', stroke: '#e2e8f0', strokeDasharray: '2,3' }),
-            angles.slice(0, bondsToShow).map(function(a, i) {
-              var rad = (a - 90) * Math.PI / 180;
-              var bx = cx + 70 * Math.cos(rad);
-              var by = cy + 70 * Math.sin(rad);
-              return React.createElement('g', { key: 'b'+i },
-                React.createElement('line', { x1: cx, y1: cy, x2: bx, y2: by, stroke: geo.color, strokeWidth: 2.5 }),
-                React.createElement('circle', { cx: bx, cy: by, r: 14, fill: '#fff', stroke: geo.color, strokeWidth: 2 }),
-                React.createElement('text', { x: bx, y: by + 4, textAnchor: 'middle', fontSize: 11, fontWeight: 700, fill: '#1e293b' }, 'X')
-              );
-            }),
-            angles.slice(bondsToShow).map(function(a, i) {
-              var rad = (a - 90) * Math.PI / 180;
-              var bx = cx + 50 * Math.cos(rad);
-              var by = cy + 50 * Math.sin(rad);
-              return React.createElement('g', { key: 'l'+i, opacity: 0.6 },
-                React.createElement('ellipse', { cx: bx, cy: by, rx: 16, ry: 8, fill: 'none', stroke: '#94a3b8', strokeDasharray: '3,2', transform: 'rotate(' + a + ' ' + bx + ' ' + by + ')' })
-              );
-            }),
-            React.createElement('circle', { cx: cx, cy: cy, r: 18, fill: geo.color }),
-            React.createElement('text', { x: cx, y: cy + 4, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: '#fff' }, 'A')
+          var sk = molVseprSketch(geo.id, geo.angle);
+          if (!sk) return null;
+          var W = 250, H = 240, cx = 125, cy = 118, R = 80;
+          var ink = '#0f172a', soft = '#475569', bondCol = '#334155', lobeFill = '#e0e7ff', lobeLine = '#4338ca';
+          var items = [];
+          sk.bonds.forEach(function (b, i) { items.push({ kind: 'bond', i: i, d: b, p: molVseprProject(b) }); });
+          sk.lones.forEach(function (l, i) { items.push({ kind: 'lone', i: i, d: l, p: molVseprProject(l) }); });
+          items.sort(function (a, b) { return a.p.z - b.p.z; });          // back to front
+          var back = items.filter(function (it) { return it.p.z < -0.05; }), front = items.filter(function (it) { return it.p.z >= -0.05; });
+          function drawItem(it) {
+            var ex = cx + it.p.x * R, ey = cy - it.p.y * R;
+            var ang = Math.atan2(-(it.p.y), it.p.x), ux = Math.cos(ang), uy = Math.sin(ang);
+            if (it.kind === 'lone') {
+              var lx = cx + it.p.x * 46, ly = cy - it.p.y * 46, deg = ang * 180 / Math.PI;
+              var plen = Math.sqrt(it.p.x * it.p.x + it.p.y * it.p.y);
+              var rx = 12 + 12 * Math.min(1, plen);
+              return React.createElement('g', { key: 'l' + it.i, 'data-vsepr-lone': 'true' },
+                React.createElement('ellipse', { cx: lx, cy: ly, rx: rx, ry: 12, fill: lobeFill, stroke: lobeLine, strokeWidth: 1.5, strokeDasharray: it.p.z < -0.05 ? '4 3' : null, transform: 'rotate(' + deg.toFixed(1) + ' ' + lx + ' ' + ly + ')' }),
+                React.createElement('circle', { cx: lx - uy * 4, cy: ly + ux * 4, r: 2.8, fill: ink }),
+                React.createElement('circle', { cx: lx + uy * 4, cy: ly - ux * 4, r: 2.8, fill: ink }));
+            }
+            var mx = (cx + ex) / 2, my = (cy + ey) / 2;
+            var bondEl = it.p.z > 0.3
+              ? React.createElement('polygon', { points: cx + ',' + cy + ' ' + (ex - uy * 6) + ',' + (ey + ux * 6) + ' ' + (ex + uy * 6) + ',' + (ey - ux * 6), fill: bondCol })
+              : React.createElement('line', { x1: cx, y1: cy, x2: ex, y2: ey, stroke: bondCol, strokeWidth: 3, strokeDasharray: it.p.z < -0.3 ? '5 4' : null, strokeLinecap: 'round' });
+            return React.createElement('g', { key: 'b' + it.i, 'data-vsepr-bond': 'true' },
+              bondEl,
+              React.createElement('circle', { cx: mx - ux * 4, cy: my - uy * 4, r: 2.6, fill: '#ffffff', stroke: ink, strokeWidth: 1.4 }),
+              React.createElement('circle', { cx: mx + ux * 4, cy: my + uy * 4, r: 2.6, fill: '#ffffff', stroke: ink, strokeWidth: 1.4 }),
+              React.createElement('circle', { cx: ex, cy: ey, r: 14, fill: '#ffffff', stroke: geo.color === '#0f172a' ? '#334155' : geo.color, strokeWidth: 2.5 }),
+              React.createElement('text', { x: ex, y: ey + 5, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: ink }, 'X'));
+          }
+          var arcEls = null;
+          if (sk.arc && sk.arcAngle != null && sk.arcAngle < 179.5) {
+            var p1 = molVseprProject(sk.bonds[sk.arc[0]]), p2 = molVseprProject(sk.bonds[sk.arc[1]]);
+            var a1 = Math.atan2(-p1.y, p1.x), a2 = Math.atan2(-p2.y, p2.x), span = Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1));
+            var d = '', rr = 34;
+            for (var s = 0; s <= 24; s++) { var aa = a1 + span * s / 24; d += (s ? ' L ' : 'M ') + (cx + rr * Math.cos(aa)).toFixed(1) + ' ' + (cy + rr * Math.sin(aa)).toFixed(1); }
+            var mid = a1 + span / 2;
+            arcEls = [
+              React.createElement('path', { key: 'arc', d: d, fill: 'none', stroke: '#b45309', strokeWidth: 2.2 }),
+              React.createElement('text', { key: 'arcT', x: cx + 56 * Math.cos(mid), y: cy + 56 * Math.sin(mid) + 5, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: '#92400e', 'data-vsepr-angle': String(sk.labeledAngle) }, String(geo.angle).split('+')[0].trim())
+            ];
+          }
+          var label = geo.name + ': ' + (geo.steric - geo.lone) + ' bonded pairs and ' + geo.lone + ' lone pair' + (geo.lone === 1 ? '' : 's') + ' around the central atom A. Bond angle ' + geo.angle + '. Wedges come toward you; dashed bonds point away.';
+          return React.createElement('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': label, style: { display: 'block', maxWidth: 320, margin: '0 auto' }, 'data-vsepr-figure': geo.id },
+            React.createElement('rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#f8fafc' }),
+            back.map(drawItem),
+            React.createElement('circle', { cx: cx, cy: cy, r: 19, fill: geo.color }),
+            React.createElement('text', { x: cx, y: cy + 5, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: molFigInk(geo.color) }, 'A'),
+            front.map(drawItem),
+            arcEls,
+            React.createElement('g', { 'aria-hidden': 'true' },
+              React.createElement('circle', { cx: 16, cy: H - 16, r: 2.6, fill: '#ffffff', stroke: ink, strokeWidth: 1.4 }),
+              React.createElement('circle', { cx: 24, cy: H - 16, r: 2.6, fill: '#ffffff', stroke: ink, strokeWidth: 1.4 }),
+              React.createElement('text', { x: 32, y: H - 11, fontSize: 13, fontWeight: 700, fill: soft }, __alloT('stem.molecule.vsepr_key_bond', 'bond pair')),
+              React.createElement('ellipse', { cx: 140, cy: H - 16, rx: 12, ry: 8, fill: lobeFill, stroke: lobeLine, strokeWidth: 1.2 }),
+              React.createElement('circle', { cx: 136, cy: H - 16, r: 2.4, fill: ink }),
+              React.createElement('circle', { cx: 144, cy: H - 16, r: 2.4, fill: ink }),
+              React.createElement('text', { x: 157, y: H - 11, fontSize: 13, fontWeight: 700, fill: soft }, __alloT('stem.molecule.vsepr_key_lone', 'lone pair')))
           );
         }
 
         return React.createElement('div', { className: 'rounded-xl bg-white border border-slate-200 p-4 shadow-sm' },
           React.createElement('h4', { className: 'text-sm font-black text-slate-800 mb-2' }, __alloT('stem.molecule.vsepr_molecular_geometry', '🔺 VSEPR — molecular geometry')),
           React.createElement('p', { className: 'text-[0.75rem] text-slate-700 mb-3 leading-relaxed' }, __alloT('stem.molecule.valence_shell_electron_pair_repulsion_', 'Valence Shell Electron Pair Repulsion theory predicts molecular shape from steric number (bonded + lone pairs around central atom). Lone pairs repel more strongly than bonded pairs, so they push bonds closer.')),
-          React.createElement('div', { className: 'grid gap-3 grid-cols-1 md:grid-cols-3 mb-3' },
-            React.createElement('div', { className: 'flex flex-col gap-1 md:col-span-1' },
+          React.createElement('style', null, '.mol-vsepr-grid>.mol-vsepr-fig{order:-1}.mol-vsepr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}@media(min-width:768px){.mol-vsepr-grid>.mol-vsepr-fig{order:0}.mol-vsepr-list{grid-template-columns:minmax(0,1fr)}}'),
+          React.createElement('div', { className: 'mol-vsepr-grid grid gap-3 grid-cols-1 md:grid-cols-3 mb-3' },
+            React.createElement('div', { className: 'mol-vsepr-list md:col-span-1', role: 'group', 'aria-label': __alloT('stem.molecule.vsepr_pick_shape', 'Choose a shape') },
               VSEPR_GEOMETRIES.map(function(g) {
                 var sel = g.id === pickedId;
                 return React.createElement('button', {
                   type: 'button',
                   key: g.id,
                   onClick: function() { setExp({ vseprPicked: g.id }); },
+                  'aria-pressed': sel ? 'true' : 'false',
                   className: 'min-h-11 text-left px-2.5 py-1.5 rounded-md text-xs font-bold border ' + (sel ? 'bg-indigo-100 border-indigo-400 text-indigo-900' : 'transition-colors bg-white border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-[0.97]'),
                   style: { borderLeftWidth: 4, borderLeftColor: g.color }
                 }, g.name);
               })
             ),
-            React.createElement('div', { className: 'md:col-span-2 flex flex-col items-center' },
+            React.createElement('div', { className: 'mol-vsepr-fig md:col-span-2 flex flex-col items-center', 'data-mol-fig': 'vsepr', style: { width: '100%' } },
               svgGeometry(picked),
               React.createElement('div', { className: 'mt-2 text-center' },
                 React.createElement('div', { className: 'text-sm font-black text-slate-800' }, picked.name),
@@ -8454,7 +9117,9 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
           { p: 'C-F', d: 1.43 }, { p: 'Al-Cl', d: 1.55 }, { p: 'Mg-O', d: 2.13 },
           { p: 'Na-Cl', d: 2.23 }, { p: 'Li-F', d: 3.00 }, { p: 'Cs-F', d: 3.19 }
         ];
-        var SW = 560, SH = 128, PADL = 26, PADR = 16, BARY = 40, BARH = 22;
+        // 2026-11-30: was 560 wide with 8.5-9.5 unit text, which rendered at about 5 px on a
+        // phone. Narrower frame + larger text keeps every label at 12 px or more at 390 px.
+        var SW = 380, SH = 172, PADL = 20, PADR = 20, BARY = 44, BARH = 24;
         var plotW = SW - PADL - PADR;
         function xOf(d) { return PADL + plotW * Math.min(d, EN_MAX) / EN_MAX; }
 
@@ -8506,26 +9171,27 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                   h('stop', { offset: '52%', stopColor: '#7c3aed' }),
                   h('stop', { offset: '100%', stopColor: '#d97706' }))),
               // zone boundaries at the two conventional cutoffs
+              // zone names in a row above the scale numbers (dark ink on the panel, not white on the gradient)
+              h('text', { x: PADL, y: 14, textAnchor: 'start', fontSize: 15, fontWeight: 800, fill: '#0e7490' }, __alloT('stem.molecule.en_zone_nonpolar', 'nonpolar')),
+              h('text', { x: (xOf(0.4) + xOf(1.7)) / 2 + 30, y: 14, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: '#6d28d9' }, __alloT('stem.molecule.en_zone_polar', 'polar covalent')),
+              h('text', { x: PADL + plotW, y: 14, textAnchor: 'end', fontSize: 15, fontWeight: 800, fill: '#b45309' }, __alloT('stem.molecule.en_zone_ionic', 'mostly ionic')),
               [0.4, 1.7].map(function (b, bi) {
                 return h('g', { key: 'zb' + bi },
-                  h('line', { x1: xOf(b), y1: BARY - 6, x2: xOf(b), y2: BARY + BARH + 6, stroke: '#334155', strokeWidth: 1, strokeDasharray: '3 2' }),
-                  h('text', { x: xOf(b), y: BARY - 9, textAnchor: 'middle', fontSize: 9, fontWeight: 700, fill: '#334155' }, b.toFixed(1)));
+                  h('line', { x1: xOf(b), y1: BARY - 8, x2: xOf(b), y2: BARY + BARH + 6, stroke: '#334155', strokeWidth: 1.2, strokeDasharray: '3 2' }),
+                  h('text', { x: xOf(b), y: BARY - 12, textAnchor: 'middle', fontSize: 15, fontWeight: 700, fill: '#334155' }, b.toFixed(1)));
               }),
               h('rect', { x: PADL, y: BARY, width: plotW, height: BARH, rx: 5, fill: 'url(#alloMolEnGrad)' }),
-              h('text', { x: PADL + plotW * 0.06, y: BARY + 15, fontSize: 9.5, fontWeight: 800, fill: '#ffffff' }, __alloT('stem.molecule.en_zone_nonpolar', 'nonpolar')),
-              h('text', { x: PADL + plotW * 0.30, y: BARY + 15, fontSize: 9.5, fontWeight: 800, fill: '#ffffff' }, __alloT('stem.molecule.en_zone_polar', 'polar covalent')),
-              h('text', { x: PADL + plotW * 0.72, y: BARY + 15, fontSize: 9.5, fontWeight: 800, fill: '#ffffff' }, __alloT('stem.molecule.en_zone_ionic', 'mostly ionic')),
               // scale ends, kept ABOVE the bar so the space below belongs to the pair labels alone
-              h('text', { x: PADL, y: BARY - 9, textAnchor: 'start', fontSize: 9, fontWeight: 700, fill: '#334155' }, '0'),
-              h('text', { x: PADL + plotW, y: BARY - 9, textAnchor: 'end', fontSize: 9, fontWeight: 700, fill: '#334155' }, String(EN_MAX)),
-              h('line', { x1: PADL, y1: BARY + BARH + 5, x2: PADL + plotW, y2: BARY + BARH + 5, stroke: '#94a3b8', strokeWidth: 1 }),
-              h('text', { x: PADL, y: SH - 3, fontSize: 9.5, fontWeight: 700, fill: '#475569' }, __alloT('stem.molecule.en_axis_label', 'ΔEN (Pauling)')),
-              // real reference pairs, staggered over three rows so labels never collide
+              h('text', { x: PADL, y: BARY - 12, textAnchor: 'start', fontSize: 15, fontWeight: 700, fill: '#334155' }, '0'),
+              h('text', { x: PADL + plotW, y: BARY - 12, textAnchor: 'end', fontSize: 15, fontWeight: 700, fill: '#334155' }, String(EN_MAX)),
+              h('line', { x1: PADL, y1: BARY + BARH + 5, x2: PADL + plotW, y2: BARY + BARH + 5, stroke: '#64748b', strokeWidth: 1 }),
+              h('text', { x: PADL, y: SH - 2, fontSize: 14, fontWeight: 700, fill: '#475569' }, __alloT('stem.molecule.en_axis_label', 'ΔEN (Pauling)')),
+              // real reference pairs, staggered over four rows so labels never collide
               REF_PAIRS.map(function (rp, ri) {
-                var yy = BARY + BARH + 17 + (ri % 3) * 11;
+                var yy = BARY + BARH + 21 + (ri % 4) * 17;
                 return h('g', { key: 'rp' + ri },
-                  h('line', { x1: xOf(rp.d), y1: BARY + BARH + 5, x2: xOf(rp.d), y2: yy - 7, stroke: '#cbd5e1', strokeWidth: 1 }),
-                  h('text', { x: xOf(rp.d), y: yy, textAnchor: 'middle', fontSize: 8.5, fill: '#64748b' }, rp.p));
+                  h('line', { x1: xOf(rp.d), y1: BARY + BARH + 5, x2: xOf(rp.d), y2: yy - 12, stroke: '#94a3b8', strokeWidth: 1 }),
+                  h('text', { x: xOf(rp.d), y: yy, textAnchor: 'middle', fontSize: 14, fill: '#475569' }, rp.p));
               }),
               // the live marker for the chosen pair
               h('g', null,
@@ -8535,7 +9201,7 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
 
             // δ+/δ− cartoon: cloud offset scales with ΔEN, so polarity is something you SEE
             h('div', { className: 'flex flex-wrap items-center gap-3 mt-2' },
-              h('svg', { viewBox: '0 0 200 74', width: 200, height: 74, role: 'img', style: { flex: '0 0 auto' },
+              h('svg', { viewBox: '0 0 200 80', width: 220, height: 88, role: 'img', style: { flex: '0 0 auto', maxWidth: '100%' }, 'data-mol-fig': 'en-cloud',
                 'aria-label': dEN < 0.05
                   ? __alloT('stem.molecule.en_cartoon_even', 'Diagram: the shared electron cloud sits centred between the two atoms, so neither end carries a partial charge.')
                   : ('Diagram: the shared electron cloud is pulled toward ' + (pullsRight ? bSym : aSym) + ', giving it a partial negative charge and leaving ' + (pullsRight ? aSym : bSym) + ' partially positive.') },
@@ -8547,11 +9213,14 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                     h('line', { key: 'bond', x1: ax, y1: cyy, x2: bx, y2: cyy, stroke: '#475569', strokeWidth: 2 }),
                     h('circle', { key: 'ca', cx: ax, cy: cyy, r: 17, fill: '#ffffff', stroke: '#334155', strokeWidth: 2 }),
                     h('circle', { key: 'cb', cx: bx, cy: cyy, r: 17, fill: '#ffffff', stroke: '#334155', strokeWidth: 2 }),
-                    h('text', { key: 'ta', x: ax, y: cyy + 5, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: '#0f172a' }, aSym),
-                    h('text', { key: 'tb', x: bx, y: cyy + 5, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: '#0f172a' }, bSym),
-                    dEN >= 0.05 ? h('text', { key: 'da', x: ax, y: 14, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: pullsRight ? '#dc2626' : '#2563eb' }, pullsRight ? 'δ+' : 'δ−') : null,
-                    dEN >= 0.05 ? h('text', { key: 'db', x: bx, y: 14, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: pullsRight ? '#2563eb' : '#dc2626' }, pullsRight ? 'δ−' : 'δ+') : null,
-                    h('text', { key: 'arw', x: (ax + bx) / 2, y: 68, textAnchor: 'middle', fontSize: 9.5, fontWeight: 700, fill: '#475569' },
+                    // the shared pair itself, riding with the cloud (2026-11-30)
+                    h('circle', { key: 'e1', cx: (ax + bx) / 2 + Math.max(-16, Math.min(16, shift)) - 4.5, cy: cyy, r: 3, fill: '#1e1b4b' }),
+                    h('circle', { key: 'e2', cx: (ax + bx) / 2 + Math.max(-16, Math.min(16, shift)) + 4.5, cy: cyy, r: 3, fill: '#1e1b4b' }),
+                    h('text', { key: 'ta', x: ax, y: cyy + 5, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: '#0f172a' }, aSym),
+                    h('text', { key: 'tb', x: bx, y: cyy + 5, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: '#0f172a' }, bSym),
+                    dEN >= 0.05 ? h('text', { key: 'da', x: ax, y: 13, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: pullsRight ? '#dc2626' : '#2563eb' }, pullsRight ? 'δ+' : 'δ−') : null,
+                    dEN >= 0.05 ? h('text', { key: 'db', x: bx, y: 13, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: pullsRight ? '#2563eb' : '#dc2626' }, pullsRight ? 'δ−' : 'δ+') : null,
+                    h('text', { key: 'arw', x: (ax + bx) / 2, y: 74, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: '#475569' },
                       dEN >= 0.05 ? ('e⁻ pulled toward ' + (pullsRight ? bSym : aSym)) : __alloT('stem.molecule.en_shared_evenly', 'shared evenly')),
                     null
                   ];
@@ -10990,30 +11659,11 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
         //    tracks molecular speed. Everything is drawn from the numbers above, so
         //    the picture cannot disagree with the readout.
         var rms = gasRmsSpeed(gas.M, st.T);
-        var BOX = 150;
-        var boxSide = Math.round(BOX * Math.max(0.35, Math.min(1, Math.pow(st.V / 50, 1 / 3))));
-        var glyphCount = Math.max(3, Math.min(70, Math.round(st.n * 14)));
-        var streak = Math.max(1.5, Math.min(11, rms / 90));
-        var particles = [];
-        (function () {
-          // Seeded LCG: the scatter must be identical between renders, or the box
-          // would appear to churn every time an unrelated slider moved.
-          var seed = 1013;
-          var rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-          for (var i = 0; i < glyphCount; i++) {
-            var cx = 6 + rnd() * (boxSide - 12);
-            var cy = 6 + rnd() * (boxSide - 12);
-            var ang = rnd() * Math.PI * 2;
-            particles.push(h('g', { key: 'p' + i },
-              h('line', {
-                x1: cx, y1: cy,
-                x2: cx - Math.cos(ang) * streak, y2: cy - Math.sin(ang) * streak,
-                stroke: gas.fill, strokeOpacity: 0.55, strokeWidth: 1.4, strokeLinecap: 'round'
-              }),
-              h('circle', { cx: cx, cy: cy, r: 2.6, fill: gas.fill })
-            ));
-          }
-        })();
+        // Moving particle box (2026-11-30): the old still picture stopped shrinking below
+        // 2.1 L (a 0.35 clamp), so it disagreed with V there. The new box's volume follows V
+        // all the way down, its dots move at the model's speeds, and it counts wall hits.
+        var gasBox = molGasBoxModel(st.n, st.V, st.T, gas.M);
+        var glyphCount = gasBox ? gasBox.N : 0;
         var boxLabel = __alloT('stem.molecule.gl_box_sr', 'Particle box') + ': ' + glyphCount + ' '
           + __alloT('stem.molecule.gl_box_sr_2', 'molecules drawn for') + ' ' + fmt(st.n, 2) + ' mol '
           + __alloT('stem.molecule.gl_box_sr_3', 'in a container of') + ' ' + fmt(st.V, 2) + ' L. '
@@ -11106,15 +11756,25 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                     }, g.sym);
                   })
                 ),
-                h('div', { style: { background: '#0f172a', borderRadius: 10, padding: 6, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: BOX + 12 } },
-                  h('svg', { viewBox: '0 0 ' + BOX + ' ' + BOX, role: 'img', 'aria-label': boxLabel, style: { width: '100%', maxWidth: '230px', height: 'auto', display: 'block' } },
-                    h('rect', {
-                      x: (BOX - boxSide) / 2, y: (BOX - boxSide) / 2, width: boxSide, height: boxSide,
-                      rx: 5, fill: '#1e293b', stroke: '#94a3b8', strokeWidth: 1.5
-                    }),
-                    h('g', { transform: 'translate(' + ((BOX - boxSide) / 2) + ' ' + ((BOX - boxSide) / 2) + ')' }, particles)
-                  )
-                ),
+                h(MolGasBox, {
+                  React: React, model: gasBox, modelP: st.P, fill: gas.fill, contrast: !!(ctx && ctx.isContrast),
+                  ariaLabel: boxLabel + ' ' + __alloT('stem.molecule.gl_box_sr_dash', 'The dashed outline is the 50 L box, for comparison.'),
+                  labels: {
+                    play: __alloT('stem.molecule.gl_box_play', 'Play'),
+                    pause: __alloT('stem.molecule.gl_box_pause', 'Pause'),
+                    restart: __alloT('stem.molecule.gl_box_restart', 'Restart count'),
+                    hits: __alloT('stem.molecule.gl_box_hits', 'Wall hits'),
+                    said: __alloT('stem.molecule.gl_box_said', 'Wall hits counted:'),
+                    fromHits: __alloT('stem.molecule.gl_box_from_hits', 'Pressure from the hits'),
+                    fromLaw: __alloT('stem.molecule.gl_box_from_law', 'Pressure from PV = nRT'),
+                    measuring: __alloT('stem.molecule.gl_box_measuring', 'counting…'),
+                    converge: __alloT('stem.molecule.gl_box_converge', 'The longer the count runs, the closer the two bars get. Pressure is just many tiny pushes on the walls.'),
+                    settled: __alloT('stem.molecule.gl_box_settled', 'Motion is reduced, so this is the count over 2 minutes of model time.'),
+                    offScale: __alloT('stem.molecule.gl_box_off_scale', 'This volume is off the picture’s scale, so the box is drawn at its size limit and the hits are not compared with the formula.'),
+                    modelNote: __alloT('stem.molecule.gl_box_model_note', 'Model: the square is a cube seen from the front; its volume follows V. Each dot stands for'),
+                    modelNote2: __alloT('stem.molecule.gl_box_model_note_2', 'Dots do not bump into each other. Each has its own speed; their root-mean-square speed is')
+                  }
+                }),
                 h('div', { className: 'mt-1 rounded-lg bg-white border border-slate-200 p-2' },
                   h('div', { className: 'text-[10.5px] font-bold text-slate-800' },
                     gas.name + ' — ' + __alloT('stem.molecule.gl_rms', 'average molecular speed') + ': ' + Math.round(rms) + ' m/s'),

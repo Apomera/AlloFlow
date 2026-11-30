@@ -1376,8 +1376,11 @@
         var sameBase = !!baseArtifact;
         var changedSingletonInputs = singletonGenerationInputsChanged(exact, row, policy);
         var exactConfigFingerprint = artifactGenerationConfigFingerprint(exact);
+        // A source analysis is one per source text: a different model, provider or accuracy
+        // setting does not make it stale, so only an explicit refresh replaces it (11-30).
         var changedEffectiveConfig = !!(exact && exactConfigFingerprint
-          && exactConfigFingerprint !== generationConfigFingerprint);
+          && exactConfigFingerprint !== generationConfigFingerprint
+          && policy.cardinality !== 'source-global-singleton');
         if (exact && (force || changedSingletonInputs || changedEffectiveConfig)) {
           cell.action = ACTIONS.REFRESH;
           cell.existingArtifactId = artifactId(exact) || null;

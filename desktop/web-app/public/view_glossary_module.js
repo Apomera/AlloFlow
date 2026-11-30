@@ -3003,6 +3003,8 @@ function buildFallbackVocabWorksheetHtml(title, entries) {
 // Fill the Gap (no AI): each word goes back into a sentence from the glossary's
 // own source passage, or the source sentence saved on the entry.
 var GLOSSARY_FILL_GAP_MINIMUM = 3;
+// A gap sentence must end like one; a page title such as "SCRIVENER Definition & Meaning" does not.
+var GLOSSARY_FILL_GAP_SENTENCE_END = /[.!?…。！？؟।]["'”’)\]]*$/u;
 var GLOSSARY_FILL_GAP_SKIP_LINE = /^\s*(?:#{1,6}(?:\s|$)|\||<\/?(?:h[1-6]|table|tr)\b|(?:[-*_]\s*){3,}$)/i;
 function glossaryFillGapSentences(text) {
   var prose = (typeof text === 'string' ? text : '').split('--- ENGLISH TRANSLATION ---')[0].replace(/\[\[CHART:[\s\S]*?\]\]/g, '\n').replace(/```[\s\S]*?```/g, '\n').replace(/<[^>]*>/g, ' ');
@@ -3022,7 +3024,7 @@ function glossaryFillGapSentences(text) {
     }
     parts.forEach(function (part) {
       var sentence = part.trim().replace(/\s+/g, ' ');
-      if (sentence.split(' ').length >= 4 && sentence.length <= 300 && !/https?:\/\/|www\./i.test(sentence) && sentences.indexOf(sentence) < 0) sentences.push(sentence);
+      if (sentence.split(' ').length >= 4 && sentence.length <= 300 && GLOSSARY_FILL_GAP_SENTENCE_END.test(sentence) && !/https?:\/\/|www\./i.test(sentence) && sentences.indexOf(sentence) < 0) sentences.push(sentence);
     });
   });
   return sentences;
@@ -3081,13 +3083,16 @@ function buildGlossaryFillGapItems(words, passage) {
     var pattern = term && glossaryFillGapPattern(term);
     if (!pattern || seen.indexOf(term.toLowerCase()) >= 0) return;
     var find = function (list) {
+      var shouts = function (form) {
+        return form.length > 1 && form === form.toUpperCase() && form !== form.toLowerCase() && term !== term.toUpperCase();
+      };
       return list.map(function (sentence) {
         return {
           sentence: sentence,
           split: glossaryFillGapSplit(sentence, pattern)
         };
       }).filter(function (c) {
-        return c.split;
+        return c.split && !c.split.forms.some(shouts);
       });
     };
     var candidates = find(sentences);
@@ -8770,7 +8775,7 @@ function GlossaryView(props) {
     }))), /*#__PURE__*/React.createElement("td", {
       role: "cell",
       "data-glossary-definition": true,
-      className: "p-4 text-slate-700 align-middle text-start"
+      className: "p-4 text-slate-700 align-top text-start"
     }, /*#__PURE__*/React.createElement("span", {
       "data-glossary-mobile-label": true,
       "aria-hidden": "true"
@@ -9188,7 +9193,7 @@ function GlossaryView(props) {
         "data-glossary-translation": true,
         key: lang,
         "aria-busy": retryState && retryState.busy ? 'true' : undefined,
-        className: "p-4 text-slate-600 border-l border-slate-50 align-middle text-start"
+        className: "p-4 text-slate-600 border-l border-slate-50 align-top text-start"
       }, /*#__PURE__*/React.createElement("span", {
         "data-glossary-mobile-label": true,
         "aria-hidden": "true"

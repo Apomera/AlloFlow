@@ -1337,7 +1337,34 @@
     return html.slice(0, from) + safeJson(manifest) + html.slice(to);
   }
 
-  // The file. buildVocabPacket({ lesson, loader, rows, bank, teacherCode, learner, readAloud }) -> { html, manifest, sha256 }
+  // 2026-11-30: "Hear the directions" on the Get ready screen of a vocabulary check, from the recordings the math and
+  // Maze checks use (packets_check_directions.js: { clips: { line: data URI } }). The lines are the screen's own (the
+  // loader's readyScreen): the directions of the check's first question, the untimed line and the one-try line. Every
+  // line needs a recording of exactly its words, or the file gets none (a translated screen, a missing recording).
+  // Played only when the button is pressed. -> { lines, clips, voice } or null.
+  function vocabDirections(lesson, loader, bank, labels) {
+    if (!lesson || lesson.mode !== 'probe' || !isObject(bank) || !isObject(bank.clips) || !loader || !isObject(loader.CHECK_LABELS) || !isObject(loader.CHECK_ADAPTERS)) return null;
+    // A vocabulary check has no clock (lessonFromVocab), so its screen says the untimed line.
+    if (Number(lesson.timeLimitS) > 0) return null;
+    var first = null;
+    (lesson.blocks || []).some(function (b) { return (b.items || []).some(function (it) { if (it && !it.practice) { first = b.activity; return true; } return false; }); });
+    if (!first || !own(loader.CHECK_ADAPTERS, first) || !/^vocab_/.test(first)) return null;
+    var copy = function (src) {
+      var out = {};
+      if (!isObject(src)) return out;
+      Object.keys(src).forEach(function (k) { if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') out[k] = src[k]; });
+      return out;
+    };
+    var L = Object.assign({}, copy(loader.CHECK_LABELS), copy(loader.CHECK_ADAPTERS[first].labels), copy(labels));
+    var lines = [text(L[first + '_directions']), text(L.check_ready_untimed), text(L.check_ready_one_try)];
+    var isAudioUri = function (uri) { return /^data:audio\/(?:mpeg|wav);base64,[A-Za-z0-9+/]+=*$/.test(uri); };
+    var clips = lines.map(function (l) { return l && own(bank.clips, l) ? text(bank.clips[l]) : ''; });
+    if (clips.some(function (uri) { return !isAudioUri(uri); })) return null;
+    return { lines: lines, clips: clips, voice: text(bank.voice).slice(0, 120) || 'a machine voice' };
+  }
+
+  // The file. buildVocabPacket({ lesson, loader, rows, bank, teacherCode, learner, readAloud, directions }) -> { html, manifest, sha256 }
+  // directions (2026-11-30): the recordings of packets_check_directions.js; a check then has "Hear the directions".
   function buildVocabPacket(input) {
     var o = input || {};
     var loader = o.loader;
@@ -1397,6 +1424,14 @@
         sent.blocks.forEach(function (b) { (b.items || []).forEach(function (it) { it.read = false; }); });
       }
     }
+    // 2026-11-30: the recordings of the Get ready lines (o.directions), only in a check whose lines all have one.
+    var spoken = check && o.directions ? vocabDirections(sent, loader, o.directions, null) : null;
+    if (spoken) {
+      sent.audio = isObject(sent.audio) ? sent.audio : {};
+      sent.directions = spoken.clips.map(function (uri, i) { var id = 'directions-' + (i + 1); sent.audio[id] = uri; return id; });
+      labels.about_never += ' The voice that reads the directions is a set of recordings made ahead of time with a computer voice.';
+      credits.push('Recordings of the directions: made ahead of time with ' + spoken.voice + '. No person has listened to each one.');
+    }
     // Practice: the missed questions once more at the end (o.repeatMissed, 2026-11-17). Never in a check.
     if (!check && o.repeatMissed === true) sent.repeatMissed = true;
     var buildOpts = { core: check ? undefined : EXACT, teacherCode: check ? code || null : undefined, labels: labels, attributions: credits };
@@ -1437,6 +1472,7 @@
       speech.recordings = { words: media.recorded.length, made: 'ahead of time, Kokoro-82M text-to-speech (voice af_heart), a machine voice', humanReviewed: false };
       if (meaningsHeard) speech.recordings.meanings = meaningsHeard;
     }
+    if (spoken) speech.directions = { recordings: spoken.clips.length, made: 'ahead of time, with ' + spoken.voice, humanReviewed: false, when: 'only when Hear the directions is pressed' };
     var extra = { vocab: recipe, speech: speech };
     if (notices.length) extra.notices = notices;
     html = withManifest(html, extra);
@@ -1486,7 +1522,7 @@
   var api = { VERSION: VERSION, MAX_WORDS: MAX_WORDS, WRONG: WRONG, MIN_WRONG: 2, MAX_WRONG: 4, TYPES: TYPES.map(function (t) { return Object.assign({}, t); }), MEASURE: Object.assign({}, MEASURE),
     normalizeWord: normalizeWord, keyOf: keyOf, parseWords: parseWords, closeMeaning: closeMeaning, contentWords: contentWords, flat: flat, wrongProblem: wrongProblem,
     balancedTrio: balancedTrio, blankSentence: blankSentence, formOf: formOf, inflect: inflect, draftRows: draftRows, swap: swap, rowStop: rowStop, questions: questions,
-    lessonFromVocab: lessonFromVocab, mixedVocabSequence: mixedVocabSequence, creditLines: creditLines, MIN_PICTURES: MIN_PICTURES, pictureCount: pictureCount, pictureWrong: pictureWrong, wordsToHear: wordsToHear, buildVocabPacket: buildVocabPacket, withCodeName: withCodeName, codeName: codeName, readBack: readBack, mixed: mixed, validCustomDataUri: validCustomDataUri };
+    lessonFromVocab: lessonFromVocab, mixedVocabSequence: mixedVocabSequence, vocabDirections: vocabDirections, creditLines: creditLines, MIN_PICTURES: MIN_PICTURES, pictureCount: pictureCount, pictureWrong: pictureWrong, wordsToHear: wordsToHear, buildVocabPacket: buildVocabPacket, withCodeName: withCodeName, codeName: codeName, readBack: readBack, mixed: mixed, validCustomDataUri: validCustomDataUri };
   root.AlloPacketVocab = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

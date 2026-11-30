@@ -540,6 +540,36 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     };
   }
 
+  // ── Visuals pass 2026-11-29: picture colors and SVG path helpers (file scope) ──
+  // Plot colors per theme, checked against the plot background each one is drawn on.
+  function _musVizColors(isDarkOnly, isContrast) {
+    if (isContrast) return { plot: '#000000', frame: '#ffff00', axis: '#ffff00', text: '#ffffff', muted: '#ffff00', a: '#ffff00', b: '#00ff00', sum: '#ffffff', guide: '#ffff00', soft: '#00ffff' };
+    if (isDarkOnly) return { plot: '#0b1120', frame: '#475569', axis: '#94a3b8', text: '#f8fafc', muted: '#cbd5e1', a: '#d8b4fe', b: '#7dd3fc', sum: '#f9a8d4', guide: '#a78bfa', soft: '#5eead4' };
+    return { plot: '#f8fafc', frame: '#94a3b8', axis: '#475569', text: '#0f172a', muted: '#334155', a: '#6d28d9', b: '#0369a1', sum: '#be185d', guide: '#7c3aed', soft: '#0f766e' };
+  }
+  // A polyline path from [x, y] model points; xOf / yOf map model units to SVG units.
+  function _musPath(points, xOf, yOf) {
+    var out = '';
+    for (var i = 0; i < points.length; i++) {
+      out += (i ? 'L' : 'M') + xOf(points[i][0]).toFixed(2) + ',' + yOf(points[i][1]).toFixed(2);
+    }
+    return out;
+  }
+  // The same, for evenly spaced samples across a width.
+  function _musSamplePath(ys, x0, w, yMid, unit) {
+    var out = '';
+    var n = ys.length;
+    for (var i = 0; i < n; i++) {
+      out += (i ? 'L' : 'M') + (x0 + w * i / (n - 1)).toFixed(2) + ',' + (yMid - ys[i] * unit).toFixed(2);
+    }
+    return out;
+  }
+  function _musFmtHz(hz) {
+    var n = Number(hz);
+    if (!isFinite(n)) return '?';
+    return n >= 1000 ? String(Math.round(n)) : n.toFixed(1);
+  }
+
   function _musSrTable(el, captionText, headers, rows) {
     return el('div', { className: 'sr-only' },
       el('table', null,
@@ -1097,6 +1127,137 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       };
     }
 
+    // ── Visuals pass 2026-11-29: pictures drawn from the same numbers the synth plays ──
+    // One sample of a Web Audio oscillator shape at `phase` (in cycles). Same start and
+    // direction as the browser's built-in sine/square/sawtooth/triangle and as the Fourier
+    // sums in computeFourierSpectrum (each rises from its first zero).
+    function pureOscSample(type, phase) {
+      var p = Number(phase);
+      if (!isFinite(p)) p = 0;
+      var f = p - Math.floor(p);
+      if (type === 'square') return f < 0.5 ? 1 : -1;
+      if (type === 'sawtooth') { var q = f + 0.5; return 2 * (q - Math.floor(q)) - 1; }
+      if (type === 'triangle') { var r = f + 0.25; r = r - Math.floor(r); return 1 - 4 * Math.abs(r - 0.5); }
+      return Math.sin(2 * Math.PI * f);
+    }
+    function pureWaveType(type) {
+      return ['sine', 'square', 'sawtooth', 'triangle'].indexOf(type) !== -1 ? type : 'sine';
+    }
+    // The wave the standard engine plays, over a short real-time window: amp * shape(freq * t).
+    // Square, sawtooth and triangle are straight lines between corners, so their corners are
+    // returned exactly (a jump is two points at the same time); a sine is sampled finely.
+    function wavePicture(opts) {
+      var o = opts && typeof opts === 'object' ? opts : {};
+      var type = pureWaveType(o.type);
+      var freqHz = clampNum(o.freqHz, 261.63, 20, 5000);
+      var amp = clampNum(o.amp, 0.5, 0, 1);
+      var windowSec = clampNum(o.windowSec, 0.01, 0.0005, 0.1);
+      var cycles = freqHz * windowSec;
+      var pts = [];
+      if (type === 'sine') {
+        var n = Math.min(2400, Math.max(96, Math.ceil(cycles * 40)));
+        for (var i = 0; i <= n; i++) {
+          var ts = windowSec * i / n;
+          pts.push([ts, amp * pureOscSample('sine', freqHz * ts)]);
+        }
+      } else {
+        // Corners of one cycle as [phase, value]; a jump is two corners at the same phase.
+        var corners = type === 'square' ? [[0, 1], [0.5, 1], [0.5, -1], [1, -1]]
+          : type === 'sawtooth' ? [[0, 0], [0.5, 1], [0.5, -1], [1, 0]]
+          : [[0, 0], [0.25, 1], [0.75, -1], [1, 0]];
+        var ph = [];
+        for (var k = 0; k < Math.ceil(cycles) && ph.length < 8000; k++) {
+          for (var c = 0; c < corners.length; c++) {
+            var pc = [k + corners[c][0], corners[c][1]];
+            var lp = ph[ph.length - 1];
+            if (lp && lp[0] === pc[0] && lp[1] === pc[1]) continue;
+            ph.push(pc);
+          }
+        }
+        for (var j = 0; j < ph.length; j++) {
+          if (ph[j][0] <= cycles) { pts.push([ph[j][0] / freqHz, amp * ph[j][1]]); continue; }
+          var a = ph[j - 1], b = ph[j];
+          var u = (cycles - a[0]) / (b[0] - a[0]);
+          pts.push([windowSec, amp * (a[1] + u * (b[1] - a[1]))]);
+          break;
+        }
+      }
+      return { type: type, freqHz: freqHz, amp: amp, windowSec: windowSec, cycles: cycles, periodSec: 1 / freqHz, points: pts };
+    }
+    // Additive synthesis: each harmonic n is a sine at n times the fundamental with
+    // amplitude 1/n; the summed wave is the plain sum of the drawn partials, sample by sample.
+    function harmonicStack(list, opts) {
+      var o = opts && typeof opts === 'object' ? opts : {};
+      var src = Array.isArray(list) ? list : [1];
+      var ns = [];
+      for (var i = 0; i < src.length; i++) {
+        var n = Math.round(Number(src[i]));
+        if (isFinite(n) && n >= 1 && n <= 16 && ns.indexOf(n) === -1) ns.push(n);
+      }
+      if (!ns.length) ns = [1];
+      ns.sort(function (a, b) { return a - b; });
+      var samples = Math.round(clampNum(o.samples, 241, 16, 2000));
+      var cycles = clampNum(o.cycles, 2, 0.5, 8);
+      var partials = ns.map(function (hn) { return { n: hn, amp: 1 / hn, ys: [] }; });
+      var sum = [];
+      var maxAbs = 0;
+      for (var s = 0; s < samples; s++) {
+        var x = s / (samples - 1);
+        var total = 0;
+        for (var j = 0; j < partials.length; j++) {
+          var v = partials[j].amp * Math.sin(2 * Math.PI * partials[j].n * cycles * x);
+          partials[j].ys.push(v);
+          total += v;
+        }
+        sum.push(total);
+        if (Math.abs(total) > maxAbs) maxAbs = Math.abs(total);
+      }
+      var odd = ns.every(function (hn) { return hn % 2 === 1; });
+      return { harmonics: ns, partials: partials, sum: sum, maxAbs: maxAbs, cycles: cycles, samples: samples, oddOnly: odd };
+    }
+    // Two notes of an interval drawn side by side. `ratio` is the simple whole-number
+    // ratio the tool names for the interval ('3:2'); the waves use the frequencies the
+    // tool really played, so in equal temperament they line up almost (not exactly) there.
+    function intervalPicture(opts) {
+      var o = opts && typeof opts === 'object' ? opts : {};
+      var lowHz = clampNum(o.lowHz, 261.63, 20, 5000);
+      var highHz = clampNum(o.highHz, lowHz * 1.5, 20, 10000);
+      if (highHz < lowHz) { var sw = lowHz; lowHz = highHz; highHz = sw; }
+      var m = /^\s*(\d{1,2})\s*:\s*(\d{1,2})\s*$/.exec(typeof o.ratio === 'string' ? o.ratio : '');
+      var num = m ? Number(m[1]) : 0, den = m ? Number(m[2]) : 0;
+      var simple = !!(m && num > 0 && den > 0);
+      var lowCycles = simple ? den * (den <= 4 ? 2 : 1) : 4;
+      var windowSec = lowCycles / lowHz;
+      var samples = Math.round(clampNum(o.samples, 481, 32, 4000));
+      var low = [], high = [];
+      for (var i = 0; i < samples; i++) {
+        var t = windowSec * i / (samples - 1);
+        low.push(Math.sin(2 * Math.PI * lowHz * t));
+        high.push(Math.sin(2 * Math.PI * highHz * t));
+      }
+      var lineUps = [];
+      if (simple) for (var c = den; c <= lowCycles + 1e-9; c += den) lineUps.push(c / lowHz);
+      var actual = highHz / lowHz;
+      return {
+        lowHz: lowHz, highHz: highHz, actualRatio: actual, simple: simple, num: num, den: den,
+        simpleRatio: simple ? num / den : null, lowCycles: lowCycles, highCycles: highHz * windowSec,
+        windowSec: windowSec, lineUps: lineUps, low: low, high: high
+      };
+    }
+    // The metronome's beats on a fixed time line. Beat k sounds k * (60 / BPM) seconds after
+    // the first, which is exactly how startMetronome advances nextBeatSec.
+    function beatTimeline(bpm, beatsPerBar, windowSec) {
+      var tempo = pureSafeBPM(bpm);
+      var per = Math.round(clampNum(beatsPerBar, 4, 1, 16));
+      var win = clampNum(windowSec, 4, 1, 16);
+      var secPerBeat = 60 / tempo;
+      var beats = [];
+      for (var k = 0; k * secPerBeat <= win + 1e-9 && k < 200; k++) {
+        beats.push({ index: k, tSec: k * secPerBeat, beatInBar: k % per, downbeat: k % per === 0 });
+      }
+      return { bpm: tempo, beatsPerBar: per, windowSec: win, secPerBeat: secPerBeat, beats: beats };
+    }
+
     var engine = {
       version: 'wave32',
       NOTE_NAMES: PURE_NOTE_NAMES.slice(),
@@ -1121,6 +1282,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       scoreRhythm: scoreRhythmFn,
       computeFourierSpectrum: computeFourierSpectrum,
       computeTuningBeats: computeTuningBeats,
+      oscSample: pureOscSample,
+      wavePicture: wavePicture,
+      harmonicStack: harmonicStack,
+      intervalPicture: intervalPicture,
+      beatTimeline: beatTimeline,
       buildOfflineMusicCoach: buildOfflineMusicCoach,
       normalizeCrisisText: _musNormalizeCrisisText,
       stripFenceTags: _musStripFenceTags,
@@ -2618,6 +2784,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             return 440 * Math.pow(2, n / 12);
           }
           function noteColor(note) { return NOTE_COLORS[NOTE_NAMES.indexOf(note)] || '#6366f1'; }
+          // Keeps the key before the last one, so "See the sound" can draw two notes side by side.
+          function rememberPrevNote(noteId) {
+            if (typeof d.lastNote === 'string' && d.lastNote !== noteId && typeof d.lastFreq === 'number' && isFinite(d.lastFreq)) { upd('prevNote', d.lastNote); upd('prevFreq', d.lastFreq); }
+          }
           var oct = d.octave || 4;
           var KEYS = [];
           var whiteKeyIdx = 0;
@@ -3431,9 +3601,46 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             { n: 7, name: __alloT('stem.music.6th_overtone', '6th Overtone'), interval: '\u266D7 + 2 Oct', ratio: '7x' },
             { n: 8, name: __alloT('stem.music.7th_overtone', '7th Overtone'), interval: '3 Octaves', ratio: '8x' },
           ];
+          // Harmonic Series sound (visuals pass 2026-11-29). Each harmonic is a pure sine, n times
+          // the root frequency and 1/n as loud, sent straight to the output gain of the one shared
+          // context (no filter or effects). So what is heard is exactly what the picture draws;
+          // before, each harmonic used the current wave shape and full loudness.
+          var activeHarmonics = (Array.isArray(d.activeHarmonics) ? d.activeHarmonics : [1]).filter(function (n, i, a) {
+            return typeof n === 'number' && Math.floor(n) === n && n >= 1 && n <= 8 && a.indexOf(n) === i;
+          });
+          if (!activeHarmonics.length) activeHarmonics = [1];
+          function playSinePartials(parts, durationMs) {
+            if (_musGlobalMuted() || !hasUsableAudioContext() || !parts || !parts.length) return;
+            var audio;
+            try { audio = getCtx(); } catch (e) { return; }
+            if (!audio || !audio.ctx || !audio.gain) return;
+            var ac = audio.ctx;
+            var now = ac.currentTime;
+            var dur = Math.max(0.2, (Number(durationMs) || 800) / 1000);
+            var total = 0;
+            parts.forEach(function (p) { total += p.amp; });
+            var scale = 0.8 / Math.max(1, total);
+            parts.forEach(function (p) {
+              if (!isFinite(p.freq) || p.freq <= 0 || p.freq >= ac.sampleRate / 2) return;
+              var osc = ac.createOscillator(); var g = ac.createGain();
+              osc.type = 'sine'; osc.frequency.value = p.freq;
+              var peak = p.amp * scale;
+              g.gain.setValueAtTime(0, now);
+              g.gain.linearRampToValueAtTime(peak, now + 0.02);
+              g.gain.setValueAtTime(peak, now + dur - 0.1);
+              g.gain.linearRampToValueAtTime(0, now + dur);
+              osc.connect(g); g.connect(audio.gain);
+              osc.start(now); osc.stop(now + dur + 0.05);
+            });
+          }
+          function playHarmonicStack(list, durationMs) {
+            var E = window.__MusicSynthPure;
+            var ns = E && typeof E.harmonicStack === 'function' ? E.harmonicStack(list, { samples: 16 }).harmonics : [1];
+            var baseFreq = noteFreq(selectedRoot, safeOctave);
+            playSinePartials(ns.map(function (n) { return { freq: baseFreq * n, amp: 1 / n }; }), durationMs);
+          }
           function playHarmonic(harmNum) {
-            var baseFreq = noteFreq(selectedRoot, d.octave || 4);
-            playNoteFor(baseFreq * harmNum, 'harm_' + harmNum, 800);
+            playHarmonicStack([harmNum], 800);
           }
 
           // ═══ SEQUENCER DATA ═══
@@ -3521,7 +3728,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
           var arpOn = !!d.arpOn;
           var arpPattern = (typeof d.arpPattern === 'string' && ['up','down','updown','random'].indexOf(d.arpPattern) !== -1) ? d.arpPattern : 'up';
           var showFFT = !!d.showFFT;
-          var timeSig = (typeof d.timeSig === 'string' && ['2/4','3/4','4/4','5/4','6/8'].indexOf(d.timeSig) !== -1) ? d.timeSig : '4/4';
+          // '7/8' was offered by the Metre menu (Object.keys(TIME_SIGS)) but missing here, so picking it snapped back to 4/4.
+          var timeSig = (typeof d.timeSig === 'string' && ['2/4','3/4','4/4','5/4','6/8','7/8'].indexOf(d.timeSig) !== -1) ? d.timeSig : '4/4';
           // Single source of tempo for the metronome and arpeggiator. d.bpm was read
           // in both places and written nowhere, pinning them to 120 regardless of the
           // sequencer's BPM slider.
@@ -3888,6 +4096,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 if (scaleLock && !isInScale(key.semitone)) return;
                 if (synthEngine === 'plucked') { playPlucked(key.freq, noteId, d.ksBrightness, d.ksDamping); }
                 else { playNote(key.freq, noteId); }
+                rememberPrevNote(noteId);
                 upd('activeKeys', _msKeys(d).concat([noteId])); upd('lastNote', noteId); upd('lastFreq', key.freq);
               }
             }
@@ -5402,6 +5611,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                       if (dimmed) return;
                       if (synthEngine === 'plucked') { playPlucked(key.freq, noteId, d.ksBrightness, d.ksDamping); }
                       else { playNote(key.freq, noteId); }
+                      rememberPrevNote(noteId);
                       upd('activeKeys', _msKeys(d).concat([noteId])); upd('lastNote', noteId); upd('lastFreq', key.freq); upd('lastNoteColor', key.color || '#a855f7');
                       upd('notesPlayed', (d.notesPlayed || 0) + 1);
                       if (announceToSR) announceToSR(key.note + key.octave);
@@ -5446,6 +5656,85 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                   })
                 )
               ),
+
+              // ── Sound picture (visuals pass 2026-11-29): the wave the Wave engine plays for the last two keys ──
+              (function () {
+                var E = window.__MusicSynthPure;
+                if (!E || typeof E.wavePicture !== 'function') return null;
+                var vc = _musVizColors(isDarkOnly, isContrast);
+                var wt = ['sine', 'square', 'sawtooth', 'triangle'].indexOf(d.waveType) !== -1 ? d.waveType : 'sine';
+                var vol = (typeof d.volume === 'number' && isFinite(d.volume)) ? Math.max(0, Math.min(1, d.volume)) : 0.5;
+                var sus = (typeof d.sustain === 'number' && isFinite(d.sustain)) ? Math.max(0, Math.min(1, d.sustain)) : 0.7;
+                var amp = vol * sus;
+                var WIN = 0.01;
+                var noteOk = function (n) { return typeof n === 'string' && /^[A-G]#?[0-9]$/.test(n); };
+                var hzOk = function (f) { return typeof f === 'number' && isFinite(f) && f >= 20 && f <= 5000; };
+                var aName = noteOk(d.lastNote) && hzOk(d.lastFreq) ? d.lastNote : selectedRoot + safeOctave;
+                var aHz = noteOk(d.lastNote) && hzOk(d.lastFreq) ? d.lastFreq : noteFreq(selectedRoot, safeOctave);
+                var hasB = noteOk(d.prevNote) && hzOk(d.prevFreq);
+                var rows = [{ id: 'a', tag: __alloT('stem.music.viz_note_a', 'Note A'), name: aName, pic: E.wavePicture({ type: wt, freqHz: aHz, amp: amp, windowSec: WIN }), col: vc.a }];
+                if (hasB) rows.push({ id: 'b', tag: __alloT('stem.music.viz_note_b', 'Note B'), name: d.prevNote, pic: E.wavePicture({ type: wt, freqHz: d.prevFreq, amp: amp, windowSec: WIN }), col: vc.b });
+                var X0 = 10, PW = 340, UNIT = 22, ROW = 72;
+                var axisY = 2 * ROW + 6;
+                var waveWord = function (n) { return n.toFixed(1); };
+                var label = rows.map(function (r) { return trFmt('stem.music.viz_row_aria', '{tag}: {note}, {hz} hertz, {n} waves in 10 milliseconds', { tag: r.tag, note: r.name, hz: _musFmtHz(r.pic.freqHz), n: waveWord(r.pic.cycles) }); }).join('. ');
+                var showWave = synthEngine === 'standard';
+                return React.createElement("div", { "data-mus-fig": "sound-picture", className: "mb-3 rounded-xl p-3", style: { background: musPal.panel, border: '1px solid ' + musPal.border, color: musPal.text } },
+                  React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-2" },
+                    React.createElement("span", { style: { fontSize: 13, fontWeight: 800, color: musPal.heading } }, __alloT('stem.music.viz_sound_picture', 'See the sound')),
+                    React.createElement("span", { style: { fontSize: 12, color: musPal.muted } }, __alloT('stem.music.viz_sound_picture_sub', 'The wave the Wave engine plays for your last two keys.'))
+                  ),
+                  !showWave && React.createElement("p", { style: { fontSize: 12, color: musPal.muted, margin: '0 0 8px' } },
+                    __alloT('stem.music.viz_engine_note', 'This picture shows the basic Wave engine. Your current engine mixes several waves, so it is not drawn here.')),
+                  React.createElement("div", { className: "flex flex-wrap gap-3 items-start" },
+                    React.createElement("svg", { viewBox: "0 0 360 " + (axisY + 22), role: 'img', 'aria-label': label + '. ' + trFmt('stem.music.viz_amp_aria', 'Height {pct} percent of full.', { pct: Math.round(amp * 100) }),
+                      style: { width: '100%', maxWidth: 480, height: 'auto', display: 'block', flex: '1 1 300px', opacity: showWave ? 1 : 0.45 } },
+                      rows.concat(hasB ? [] : [null]).map(function (r, ri) {
+                        var top = ri * ROW;
+                        var mid = top + 22 + 4 + UNIT;
+                        if (!r) {
+                          return React.createElement("g", { key: 'empty' },
+                            React.createElement("rect", { x: X0, y: top + 26, width: PW, height: 2 * UNIT, rx: 4, fill: vc.plot, stroke: vc.frame, strokeWidth: 1, strokeDasharray: '4 3' }),
+                            React.createElement("text", { x: X0 + PW / 2, y: mid + 5, textAnchor: 'middle', fontSize: 14, fill: vc.muted }, __alloT('stem.music.viz_play_second', 'Play another key to compare.'))
+                          );
+                        }
+                        var xOf = function (t) { return X0 + (t / WIN) * PW; };
+                        var yOf = function (v) { return mid - v * UNIT; };
+                        return React.createElement("g", { key: r.id },
+                          React.createElement("text", { x: X0, y: top + 16, fontSize: 14, fontWeight: 700, fill: vc.text },
+                            trFmt('stem.music.viz_row', '{tag}: {note} · {hz} Hz · {n} waves', { tag: r.tag, note: r.name, hz: _musFmtHz(r.pic.freqHz), n: waveWord(r.pic.cycles) })),
+                          React.createElement("rect", { x: X0, y: top + 26, width: PW, height: 2 * UNIT, rx: 4, fill: vc.plot, stroke: vc.frame, strokeWidth: 1 }),
+                          React.createElement("line", { x1: X0, y1: mid, x2: X0 + PW, y2: mid, stroke: vc.frame, strokeWidth: 0.8 }),
+                          amp > 0.001 && React.createElement("line", { x1: X0, y1: yOf(amp), x2: X0 + PW, y2: yOf(amp), stroke: vc.guide, strokeWidth: 1, strokeDasharray: '3 3', opacity: 0.8 }),
+                          React.createElement("path", { d: _musPath(r.pic.points, xOf, yOf), fill: 'none', stroke: r.col, strokeWidth: 2.2, strokeLinejoin: 'round' })
+                        );
+                      }),
+                      React.createElement("line", { x1: X0, y1: axisY, x2: X0 + PW, y2: axisY, stroke: vc.axis, strokeWidth: 1 }),
+                      [0, 2, 4, 6, 8, 10].map(function (ms) {
+                        var x = X0 + (ms / 10) * PW;
+                        return React.createElement("g", { key: 'ax' + ms },
+                          React.createElement("line", { x1: x, y1: axisY, x2: x, y2: axisY + 4, stroke: vc.axis, strokeWidth: 1 }),
+                          React.createElement("text", { x: x, y: axisY + 17, fontSize: 14, fill: vc.muted, textAnchor: ms === 0 ? 'start' : ms === 10 ? 'end' : 'middle' }, ms === 10 ? trFmt('stem.music.viz_ms', '{n} ms', { n: ms }) : String(ms))
+                        );
+                      })
+                    ),
+                    React.createElement("div", { style: { flex: '1 1 220px', minWidth: 0, fontSize: 12, lineHeight: 1.5, color: musPal.muted } },
+                      React.createElement("div", { role: 'group', 'aria-label': __alloT('stem.music.viz_shape_group', 'Wave shape'), className: "flex flex-wrap gap-1 mb-2" },
+                        ['sine', 'square', 'sawtooth', 'triangle'].map(function (w) {
+                          var on = wt === w;
+                          return React.createElement("button", { type: 'button', key: w, 'aria-pressed': on ? 'true' : 'false',
+                            onClick: function () { upd('waveType', w); },
+                            style: { minHeight: 44, minWidth: 44, padding: '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer',
+                              background: on ? musPal.accentBg : musPal.raised, color: on ? musPal.accentText : musPal.text, border: (on ? '2px' : '1px') + ' solid ' + (on ? musPal.accent : musPal.borderSoft) } }, w);
+                        })
+                      ),
+                      React.createElement("p", { style: { margin: '0 0 4px' } }, __alloT('stem.music.viz_pitch_line', 'Pitch: more waves in the same time means a higher note.')),
+                      React.createElement("p", { style: { margin: '0 0 4px' } }, trFmt('stem.music.viz_loud_line', 'Loudness: the dashed line is the height of a held note. Volume {v}% × sustain {s}% = {a}%.', { v: Math.round(vol * 100), s: Math.round(sus * 100), a: Math.round(amp * 100) })),
+                      React.createElement("p", { style: { margin: 0 } }, __alloT('stem.music.viz_time_line', 'Time is stretched: the picture shows 10 milliseconds (1/100 of a second). Filter and effects are not drawn.'))
+                    )
+                  )
+                );
+              })(),
 
               // ── Chord Buttons ──
               React.createElement("div", { className: "mb-3" },
@@ -5616,7 +5905,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     React.createElement("line", { x1: 0, y1: 36, x2: 200, y2: 36, stroke: "rgba(148,163,184,0.14)", strokeWidth: 0.7 }),
                     React.createElement("line", { x1: 0, y1: 54, x2: 200, y2: 54, stroke: "rgba(148,163,184,0.22)", strokeWidth: 0.8 }),
                     (function () {
-                      var a = d.attack || 0.01, dec = d.decay || 0.1, s = d.sustain || 0.7, r = d.release || 0.3;
+                      var a = d.attack != null ? d.attack : 0.02, dec = d.decay != null ? d.decay : 0.1, s = d.sustain != null ? d.sustain : 0.7, r = d.release || 0.3;
                       var aX = Math.max(6, Math.min(a * 160, 50)), dX = aX + Math.max(8, Math.min(dec * 80, 40)), sX = 140, rX = Math.min(196, sX + Math.max(8, Math.min(r * 45, 52)));
                       var baseY = 54, topY = 8, sY = baseY - s * (baseY - topY);
                       var pts = "4," + baseY + " " + aX + "," + topY + " " + dX + "," + sY + " " + sX + "," + sY + " " + rX + "," + baseY;
@@ -5656,14 +5945,17 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     React.createElement("text", { x: 110, y: 62, fontSize: 8, fontWeight: "bold", fill: "#f0abfc" }, "S"),
                     React.createElement("text", { x: 165, y: 62, fontSize: 8, fontWeight: "bold", fill: "#fda4af" }, "R")
                   ),
-                  [{ k: 'attack', label: t('stem.synth.attack', 'Attack'), min: 0.001, max: 2, step: 0.01, unit: 's' },
-                  { k: 'decay', label: t('stem.synth.decay', 'Decay'), min: 0.01, max: 1, step: 0.01, unit: 's' },
-                  { k: 'sustain', label: t('stem.synth.sustain', 'Sustain'), min: 0, max: 1, step: 0.01, unit: '' },
-                  { k: 'release', label: t('stem.synth.release', 'Release'), min: 0.01, max: 3, step: 0.01, unit: 's' }].map(function (param) {
+                  // `def` is the value playNote / stopNote use when nothing is saved, so an untouched
+                  // slider shows what is actually heard (it showed the minimum: sustain 0.00 while 0.7 played).
+                  [{ k: 'attack', label: t('stem.synth.attack', 'Attack'), min: 0.001, max: 2, step: 0.01, unit: 's', def: 0.02 },
+                  { k: 'decay', label: t('stem.synth.decay', 'Decay'), min: 0.01, max: 1, step: 0.01, unit: 's', def: 0.1 },
+                  { k: 'sustain', label: t('stem.synth.sustain', 'Sustain'), min: 0, max: 1, step: 0.01, unit: '', def: 0.7 },
+                  { k: 'release', label: t('stem.synth.release', 'Release'), min: 0.01, max: 3, step: 0.01, unit: 's', def: 0.3 }].map(function (param) {
+                    var cur = d[param.k] != null ? d[param.k] : param.def;
                     return React.createElement("div", { key: param.k, className: "flex items-center gap-2 mb-0.5" },
                       React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 w-12" }, param.label),
-                      React.createElement("input", { type: "range", 'aria-label': param.label, 'aria-valuetext': ((d[param.k] != null ? d[param.k] : param.min).toFixed(2) + (param.unit || '')), min: param.min, max: param.max, step: param.step, value: d[param.k] || param.min, onChange: function (e) { upd(param.k, parseFloat(e.target.value)); }, className: "flex-1 accent-purple-600 h-6" }),
-                      React.createElement("span", { className: "text-[0.6875rem] text-slate-600 w-10 text-right" }, (d[param.k] || param.min).toFixed(2) + param.unit)
+                      React.createElement("input", { type: "range", 'aria-label': param.label, 'aria-valuetext': (cur.toFixed(2) + (param.unit || '')), min: param.min, max: param.max, step: param.step, value: cur, onChange: function (e) { upd(param.k, parseFloat(e.target.value)); }, className: "flex-1 accent-purple-600 h-6" }),
+                      React.createElement("span", { className: "text-[0.6875rem] text-slate-600 w-10 text-right" }, cur.toFixed(2) + param.unit)
                     );
                   })
                 ),
@@ -5829,7 +6121,44 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     }
                     return lamps;
                   })()
-                )
+                ),
+                // Beat time line (visuals pass 2026-11-29): where the clicks fall in 4 seconds at
+                // this tempo. Same spacing startMetronome uses (60 / BPM seconds per beat).
+                (function () {
+                  var E = window.__MusicSynthPure;
+                  if (!E || typeof E.beatTimeline !== 'function') return null;
+                  var vc = _musVizColors(isDarkOnly, isContrast);
+                  var per = (_safeOwnGet(TIME_SIGS, timeSig, null) || { beats: 4 }).beats;
+                  var tl = E.beatTimeline(tempoBPM, per, 4);
+                  var X0 = 12, PW = 336, axisY = 44;
+                  var xOf = function (s) { return X0 + (s / tl.windowSec) * PW; };
+                  var nowBeat = metroOn && typeof d.metroBeat === 'number' ? d.metroBeat : -1;
+                  var summary = trFmt('stem.music.beatline_summary', 'At {bpm} BPM there are {bpm} beats in 60 seconds, so one beat lasts {sec} seconds. A bar has {per} beats.', { bpm: tl.bpm, sec: tl.secPerBeat.toFixed(2), per: per });
+                  return React.createElement("div", { "data-mus-fig": "beat-timeline", className: "mt-2 rounded-lg p-1", style: { background: vc.plot, border: '1px solid ' + vc.frame } },
+                    React.createElement("svg", { viewBox: "0 0 360 70", role: 'img', 'aria-label': summary, style: { width: '100%', maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto' } },
+                      React.createElement("line", { x1: X0, y1: axisY, x2: X0 + PW, y2: axisY, stroke: vc.axis, strokeWidth: 1.2 }),
+                      [0, 1, 2, 3, 4].map(function (s) {
+                        return React.createElement("g", { key: 's' + s },
+                          React.createElement("line", { x1: xOf(s), y1: axisY, x2: xOf(s), y2: axisY + 5, stroke: vc.axis, strokeWidth: 1 }),
+                          React.createElement("text", { x: xOf(s), y: axisY + 18, fontSize: 14, fill: vc.muted, textAnchor: s === 0 ? 'start' : s === 4 ? 'end' : 'middle' }, s === 4 ? trFmt('stem.music.beatline_sec', '{n} s', { n: s }) : String(s))
+                        );
+                      }),
+                      tl.beats.map(function (b) {
+                        var x = xOf(b.tSec);
+                        var isNow = b.beatInBar === nowBeat;
+                        return React.createElement("g", { key: 'b' + b.index },
+                          React.createElement("line", { x1: x, y1: b.downbeat ? 14 : 24, x2: x, y2: axisY, stroke: b.downbeat ? vc.a : vc.b, strokeWidth: b.downbeat ? 2.4 : 1.4 }),
+                          b.downbeat
+                            ? React.createElement("rect", { x: x - 5, y: 6, width: 10, height: 10, fill: vc.a, stroke: isNow ? vc.text : 'none', strokeWidth: 2 })
+                            : React.createElement("circle", { cx: x, cy: 20, r: 4, fill: vc.plot, stroke: vc.b, strokeWidth: 1.6 }),
+                          isNow && React.createElement("circle", { cx: x, cy: b.downbeat ? 11 : 20, r: 8.5, fill: 'none', stroke: vc.text, strokeWidth: 1.6 })
+                        );
+                      })
+                    ),
+                    React.createElement("p", { style: { margin: '2px 6px', fontSize: 12, color: vc.text } }, summary),
+                    React.createElement("p", { style: { margin: '0 6px 2px', fontSize: 12, color: vc.muted } }, __alloT('stem.music.beatline_key', 'Square = beat 1 of a bar (the loud click). Circle = the other beats. Faster tempo packs the beats closer.'))
+                  );
+                })()
               ),
 
               // ── Rhythm Clap-Back ──
@@ -6437,8 +6766,30 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                       onClick: pickWave, onKeyDown: musKeyAct(pickWave),
                       className: "p-3 rounded-xl border-2 cursor-pointer transition-all motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 " + (isActive ? 'border-purple-400 bg-purple-50 shadow-md' : 'border-slate-200 bg-slate-50 hover:border-purple-200')
                     },
-                      React.createElement("div", { className: "flex items-center gap-2 mb-1" },
-                        React.createElement("span", { className: "text-lg" }, wi.emoji),
+                      React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-1" },
+                        // One cycle of this shape (same function as the oscillator) and its harmonic strengths
+                        // from computeFourierSpectrum, in place of the old single-character icon.
+                        (function () {
+                          var E = window.__MusicSynthPure;
+                          if (!E || typeof E.wavePicture !== 'function') return React.createElement("span", { className: "text-lg" }, wi.emoji);
+                          var vc = _musVizColors(isDarkOnly, isContrast);
+                          var cyc = E.wavePicture({ type: wType, freqHz: 100, amp: 1, windowSec: 0.01 });
+                          var spec = E.computeFourierSpectrum({ waveform: wType, f0Hz: 220, harmonicCount: 9, lpfCutoffHz: 12000 });
+                          var amps = spec.harmonics.map(function (hk) { return hk.rawAmp; });
+                          return React.createElement("svg", { viewBox: "0 0 128 52", "data-mus-fig": "wave-card-" + wType, role: 'img',
+                            'aria-label': trFmt('stem.music.wavecard_aria', '{wave}: one cycle of the wave, and the strength of harmonics 1 to 9: {list}', { wave: wType, list: amps.map(function (a) { return a.toFixed(2); }).join(', ') }),
+                            style: { width: 128, maxWidth: '100%', height: 'auto', flexShrink: 0, background: vc.plot, borderRadius: 6, border: '1px solid ' + vc.frame } },
+                            React.createElement("line", { x1: 4, y1: 22, x2: 56, y2: 22, stroke: vc.frame, strokeWidth: 0.6 }),
+                            React.createElement("path", { d: _musPath(cyc.points, function (t) { return 4 + (t / cyc.windowSec) * 52; }, function (v) { return 22 - v * 15; }), fill: 'none', stroke: vc.a, strokeWidth: 2, strokeLinejoin: 'round' }),
+                            amps.map(function (a, ai) {
+                              var bh = Math.max(a > 0 ? 1.5 : 0, a * 30);
+                              return React.createElement("rect", { key: ai, x: 66 + ai * 6.6, y: 38 - bh, width: 4.6, height: bh, fill: vc.b });
+                            }),
+                            React.createElement("line", { x1: 64, y1: 38, x2: 126, y2: 38, stroke: vc.axis, strokeWidth: 0.8 }),
+                            React.createElement("text", { x: 68, y: 51, fontSize: 12, fill: vc.muted, textAnchor: 'middle' }, '1'),
+                            React.createElement("text", { x: 119, y: 51, fontSize: 12, fill: vc.muted, textAnchor: 'middle' }, '9')
+                          );
+                        })(),
                         React.createElement("span", { className: "text-xs font-bold text-slate-800 capitalize" }, wType)
                       ),
                       React.createElement("p", { className: "text-[0.6875rem] text-slate-600 mb-1" }, wi.desc),
@@ -7907,13 +8258,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 ),
                 React.createElement("div", { className: "flex gap-2" },
                   HARMONICS_INFO.map(function (h) {
-                    var isHarmActive = (d.activeHarmonics || [1]).indexOf(h.n) !== -1;
+                    var isHarmActive = (activeHarmonics).indexOf(h.n) !== -1;
                     return React.createElement("button", { type: 'button', "aria-label": __alloFmt('stem.music.aria_toggle_harmonic', 'Toggle harmonic {n}', { n: h.n }),
                       key: h.n,
                       'aria-pressed': !!isHarmActive,
                       onClick: function () {
                         playHarmonic(h.n);
-                        var cur = d.activeHarmonics || [1];
+                        var cur = activeHarmonics;
                         var next = isHarmActive && h.n !== 1 ? cur.filter(function(x) { return x !== h.n; }) : cur.indexOf(h.n) === -1 ? cur.concat([h.n]) : cur;
                         upd('activeHarmonics', next);
                       },
@@ -7925,120 +8276,63 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     );
                   })
                 ),
-                // Visual waveform builder — shows how active harmonics combine
-                React.createElement("div", { className: "mt-3 rounded-xl overflow-hidden border border-indigo-200", style: { height: '80px' } },
-                  React.createElement("canvas", {
-                    // Unlike the other STEM canvases, this one is NOT decorative
-                    // and carries no aria-hidden: it is the only feedback showing
-                    // what the harmonic sliders are building. A static name is
-                    // the honest minimum — it identifies the region rather than
-                    // describing the current wave. Live per-change description
-                    // would need the drawing code to report its own state.
-                    role: 'img',
-                    'aria-label': __alloT('stem.music.waveform_preview',
-                      "Waveform preview showing how the active harmonics combine"),
-                    style: { width: '100%', height: '100%', display: 'block', background: '#0f0a1e' },
-                    key: 'harmCanvas_' + (d.activeHarmonics || [1]).join('_'),
-                    ref: function(canvas) {
-                      if (!canvas) return;
-                      var g = canvas.getContext('2d');
-                      if (!g) return;
-                      var W = canvas.offsetWidth * 2, H = 160;
-                      // Guarded: an INLINE ref re-runs on EVERY re-render, and assigning
-                      // width/height REALLOCATES and clears the bitmap each time. The draw
-                      // below clears explicitly, so only resize when the size really changed.
-                      if (canvas.width !== W) canvas.width = W;
-                      if (canvas.height !== H) canvas.height = H;
-                      g.clearRect(0, 0, W, H);
-                      var hc = musicHighContrast();
-                      if (hc) {
-                        g.fillStyle = '#000000';
-                      } else if (typeof g.createLinearGradient === 'function') {
-                        var hBg = g.createLinearGradient(0, 0, 0, H);
-                        hBg.addColorStop(0, '#120b28'); hBg.addColorStop(1, '#090517');
-                        g.fillStyle = hBg;
-                      } else {
-                        g.fillStyle = '#0f0a1e';
-                      }
-                      g.fillRect(0, 0, W, H);
-                      g.strokeStyle = hc ? 'rgba(255,255,0,0.45)' : 'rgba(139,92,246,0.15)'; g.lineWidth = 1;
-                      g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
-                      var harmonics = d.activeHarmonics || [1];
-                      // Draw individual harmonics (faint colored partials)
-                      for (var hi = 0; hi < harmonics.length; hi++) {
-                        var hn = harmonics[hi];
-                        g.strokeStyle = hc ? 'rgba(0,255,0,0.55)' : ('hsla(' + (hn * 40) + ',80%,65%,0.28)');
-                        g.lineWidth = 1.2; g.beginPath();
-                        for (var xi = 0; xi < W; xi += 2) {
-                          var t3 = xi / W * Math.PI * 4;
-                          var y3 = Math.sin(t3 * hn) / hn;
-                          var py2 = H / 2 - y3 * H * 0.34;
-                          if (xi === 0) g.moveTo(xi, py2); else g.lineTo(xi, py2);
-                        }
-                        g.stroke();
-                      }
-                      // Draw combined CRT phosphor waveform (translucent curtain + neon bloom + hot core)
-                      g.save();
-                      g.lineCap = 'round'; g.lineJoin = 'round';
-                      if (!hc) {
-                        g.beginPath(); g.moveTo(0, H / 2);
-                        for (var xf = 0; xf < W; xf += 2) {
-                          var tf = xf / W * Math.PI * 4;
-                          var sumF = 0;
-                          for (var hf = 0; hf < harmonics.length; hf++) sumF += Math.sin(tf * harmonics[hf]) / harmonics[hf];
-                          g.lineTo(xf, H / 2 - sumF * H * 0.29);
-                        }
-                        g.lineTo(W, H / 2); g.closePath();
-                        if (typeof g.createLinearGradient === 'function') {
-                          var curG = g.createLinearGradient(0, 0, 0, H);
-                          curG.addColorStop(0, 'rgba(56,189,248,0.22)');
-                          curG.addColorStop(0.5, 'rgba(167,139,250,0.03)');
-                          curG.addColorStop(1, 'rgba(244,114,182,0.22)');
-                          g.fillStyle = curG;
-                        } else {
-                          g.fillStyle = 'rgba(167,139,250,0.14)';
-                        }
-                        g.fill();
-                      }
-                      g.beginPath();
-                      for (var xi2 = 0; xi2 < W; xi2 += 2) {
-                        var t4 = xi2 / W * Math.PI * 4;
-                        var sum = 0;
-                        for (var hs2 = 0; hs2 < harmonics.length; hs2++) sum += Math.sin(t4 * harmonics[hs2]) / harmonics[hs2];
-                        var py3 = H / 2 - sum * H * 0.29;
-                        if (xi2 === 0) g.moveTo(xi2, py3); else g.lineTo(xi2, py3);
-                      }
-                      if (hc) {
-                        g.strokeStyle = '#ffff00'; g.lineWidth = 2.6; g.stroke();
-                      } else {
-                        g.shadowColor = '#a855f7'; g.shadowBlur = 12;
-                        g.strokeStyle = 'rgba(168,85,247,0.45)'; g.lineWidth = 5; g.stroke();
-                        g.shadowBlur = 4; g.strokeStyle = '#c4b5fd'; g.lineWidth = 2.4; g.stroke();
-                        g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,0.78)'; g.lineWidth = 0.9; g.stroke();
-                      }
-                      g.restore();
-                      // Labels
-                      g.fillStyle = hc ? '#ffff00' : 'rgba(226,232,240,0.6)'; g.font = 'bold 10px system-ui'; g.textAlign = 'left';
-                      g.fillText(__alloFmt('stem.music.canvas_active_harmonics', 'Active harmonics: {list}', { list: harmonics.slice().sort(function(a,b){return a-b;}).join(', ') }), 8, 14);
-                      g.textAlign = 'right';
-                      var waveType2 = harmonics.length === 1 ? 'Sine (pure)' : harmonics.every(function(h2){return h2%2===1;}) ? 'Odd harmonics (square/clarinet-like)' : 'All harmonics (sawtooth/violin-like)';
-                      g.fillText(waveType2, W - 8, 14);
-                      // Play combined button instruction
-                      g.fillStyle = hc ? '#ffffff' : 'rgba(196,181,253,0.65)'; g.font = '9px system-ui'; g.textAlign = 'center';
-                      g.fillText(__alloT('stem.music.canvas_harmonics_hint', 'Click harmonics above to add/remove \u2014 watch the wave change!'), W / 2, H - 6);
-                    }
-                  })
-                ),
+                // Visual waveform builder: each active harmonic on its own row, drawn to one
+                // scale, and their sum below. The sum row is the sample-by-sample sum of the
+                // rows above it (harmonicStack), and "Play" sounds exactly these sines.
+                (function () {
+                  var E = window.__MusicSynthPure;
+                  if (!E || typeof E.harmonicStack !== 'function') return null;
+                  var vc = _musVizColors(isDarkOnly, isContrast);
+                  var st = E.harmonicStack(activeHarmonics, { samples: 241, cycles: 2 });
+                  var X0 = 58, PW = 294, U = 13, PROW = 32;
+                  var top0 = 4;
+                  var sumHalf = Math.max(U, Math.ceil(st.maxAbs * U));
+                  var sumTop = top0 + st.partials.length * PROW + 22;
+                  var sumMid = sumTop + sumHalf + 4;
+                  var totalH = sumMid + sumHalf + 8;
+                  // A square wave is 1, 3, 5 ... at 1/n and a sawtooth is 1, 2, 3 ... at 1/n, so each name is
+                  // used only when the list is that series with no gaps.
+                  var hMax = st.harmonics[st.harmonics.length - 1];
+                  var allOdd = st.oddOnly && st.harmonics.length === (hMax + 1) / 2;
+                  var allN = st.harmonics.length === hMax;
+                  var kindLabel = st.harmonics.length === 1
+                    ? __alloT('stem.music.harm_kind_sine', 'One harmonic: a pure sine wave')
+                    : allOdd
+                      ? __alloT('stem.music.harm_kind_odd', 'Odd harmonics only: heading toward a square wave')
+                      : allN
+                        ? __alloT('stem.music.harm_kind_mixed', 'Odd and even harmonics: heading toward a sawtooth wave')
+                        : __alloT('stem.music.harm_kind_other', 'A mix with gaps: a wave shape of its own');
+                  return React.createElement("div", { "data-mus-fig": "harmonic-stack", className: "mt-3 rounded-xl p-2", style: { background: vc.plot, border: '1px solid ' + vc.frame } },
+                    React.createElement("svg", { viewBox: "0 0 360 " + totalH, role: 'img',
+                      'aria-label': __alloFmt('stem.music.canvas_active_harmonics', 'Active harmonics: {list}', { list: st.harmonics.join(', ') }) + '. ' + kindLabel + '. ' + __alloT('stem.music.harm_aria_rule', 'Harmonic n is n times the lowest frequency and 1/n as tall. The bottom wave is all of them added together.'),
+                      style: { width: '100%', maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto' } },
+                      st.partials.map(function (p, pi) {
+                        var mid = top0 + pi * PROW + PROW / 2;
+                        return React.createElement("g", { key: 'p' + p.n },
+                          React.createElement("text", { x: 4, y: mid + 4, fontSize: 14, fontWeight: 700, fill: vc.text }, '×' + p.n),
+                          React.createElement("text", { x: 26, y: mid + 4, fontSize: 14, fill: vc.muted }, p.n === 1 ? '1' : '1/' + p.n),
+                          React.createElement("line", { x1: X0, y1: mid, x2: X0 + PW, y2: mid, stroke: vc.frame, strokeWidth: 0.6 }),
+                          React.createElement("path", { d: _musSamplePath(p.ys, X0, PW, mid, U), fill: 'none', stroke: vc.b, strokeWidth: 1.6 })
+                        );
+                      }),
+                      React.createElement("text", { x: 4, y: sumTop - 6, fontSize: 14, fontWeight: 800, fill: vc.text }, __alloT('stem.music.harm_sum_label', '= Added together')),
+                      React.createElement("line", { x1: X0, y1: sumMid, x2: X0 + PW, y2: sumMid, stroke: vc.frame, strokeWidth: 0.8 }),
+                      React.createElement("path", { d: _musSamplePath(st.sum, X0, PW, sumMid, U), fill: 'none', stroke: vc.sum, strokeWidth: 2.6, strokeLinejoin: 'round' })
+                    ),
+                    React.createElement("p", { style: { margin: '4px 6px 2px', fontSize: 12, fontWeight: 700, color: vc.text } }, kindLabel),
+                    React.createElement("p", { style: { margin: '0 6px 2px', fontSize: 12, color: vc.muted } },
+                      __alloT('stem.music.harm_scale_note', '×3 means 3 times the lowest frequency; 1/3 is how tall it is. All rows use one height scale. Two cycles of the lowest harmonic are shown.')),
+                    React.createElement("p", { style: { margin: '0 6px 2px', fontSize: 12, color: vc.muted } },
+                      __alloT('stem.music.canvas_harmonics_hint', 'Click harmonics above to add/remove — watch the wave change!'))
+                  );
+                })(),
                 React.createElement("button", { type: 'button',
                   onClick: function() {
-                    var harmonics2 = d.activeHarmonics || [1];
-                    var baseFreq2 = noteFreq(selectedRoot, d.octave || 4);
-                    harmonics2.forEach(function(hn, hi) {
-                      setTimeout(function() { playNoteFor(baseFreq2 * hn, 'harm_combo_' + hn, 1200); }, hi * 50);
-                    });
+                    // Sounds the sines drawn above, each 1/n as loud, starting together.
+                    playHarmonicStack(activeHarmonics, 1200);
                   },
                   className: "mt-2 w-full py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-all motion-reduce:transition-none shadow-sm"
-                }, "\u25B6 Play All Active Harmonics Together (" + (d.activeHarmonics || [1]).length + " partials)"),
+                }, "\u25B6 Play All Active Harmonics Together (" + (activeHarmonics).length + " partials)"),
                 React.createElement("p", { className: "text-[0.6875rem] text-indigo-700 mt-1 text-center italic" },
                   __alloT('stem.music.this_is_how_different_instruments_get_', "This is how different instruments get their unique sound! A flute is mostly harmonic 1 (sine). A clarinet has odd harmonics (1,3,5,7). A violin has all harmonics. Click to build your own timbre!")
                 )
@@ -8084,7 +8378,50 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                         className: "px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none " + (isCorrect ? 'bg-green-100 border-green-400 text-green-700' : isWrong ? 'bg-red-100 border-red-400 text-red-700' : 'bg-white border-emerald-600 text-slate-700 hover:border-emerald-400')
                       }, intv.name);
                     })
-                  )
+                  ),
+                  // After the guess (never before): the two notes as waves, and where they line up.
+                  intervalGame.answered === true && (function () {
+                    var E = window.__MusicSynthPure;
+                    if (!E || typeof E.intervalPicture !== 'function') return null;
+                    var iv = null;
+                    for (var ii = 0; ii < INTERVALS.length; ii++) if (INTERVALS[ii].name === intervalGame.answer) { iv = INTERVALS[ii]; break; }
+                    if (!iv) return null;
+                    var lowHz = Number(intervalGame.base), highHz = Number(intervalGame.top);
+                    if (!isFinite(lowHz) || !isFinite(highHz) || lowHz <= 0 || highHz <= 0) return null;
+                    var pic = E.intervalPicture({ lowHz: lowHz, highHz: highHz, ratio: iv.ratio, samples: 481 });
+                    var vc = _musVizColors(isDarkOnly, isContrast);
+                    var X0 = 8, PW = 344, U = 16;
+                    var midL = 40, midH = 100, axisY = 126;
+                    var xOfT = function (t) { return X0 + (t / pic.windowSec) * PW; };
+                    var summary = pic.simple
+                      ? trFmt('stem.music.iv_summary', '{name}: {high} Hz ÷ {low} Hz = {real}. That is close to {ratio} = {simple}, so the waves line up again after about {den} low waves ({num} high waves).',
+                          { name: iv.name, high: _musFmtHz(pic.highHz), low: _musFmtHz(pic.lowHz), real: pic.actualRatio.toFixed(3), ratio: iv.ratio, simple: pic.simpleRatio.toFixed(3), den: pic.den, num: pic.num })
+                      : trFmt('stem.music.iv_summary_irrational', '{name}: {high} Hz ÷ {low} Hz = {real}. This ratio is not made of small whole numbers, so the waves never line up neatly.',
+                          { name: iv.name, high: _musFmtHz(pic.highHz), low: _musFmtHz(pic.lowHz), real: pic.actualRatio.toFixed(3) });
+                    return React.createElement("div", { "data-mus-fig": "interval-waves", className: "mt-3 rounded-xl p-2", style: { background: vc.plot, border: '1px solid ' + vc.frame } },
+                      React.createElement("svg", { viewBox: "0 0 360 " + (axisY + 20), role: 'img', 'aria-label': summary, style: { width: '100%', maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto' } },
+                        pic.lineUps.map(function (t, li) {
+                          var x = xOfT(t);
+                          return React.createElement("g", { key: 'lu' + li },
+                            React.createElement("line", { x1: x, y1: 12, x2: x, y2: axisY, stroke: vc.soft, strokeWidth: 1.4, strokeDasharray: '4 3' }),
+                            React.createElement("path", { d: 'M' + (x - 5).toFixed(1) + ',' + (axisY - 1) + 'L' + (x + 5).toFixed(1) + ',' + (axisY - 1) + 'L' + x.toFixed(1) + ',' + (axisY - 9) + 'Z', fill: vc.soft })
+                          );
+                        }),
+                        React.createElement("text", { x: X0, y: 14, fontSize: 14, fontWeight: 700, fill: vc.text }, trFmt('stem.music.iv_low', 'Low note {hz} Hz', { hz: _musFmtHz(pic.lowHz) })),
+                        React.createElement("line", { x1: X0, y1: midL, x2: X0 + PW, y2: midL, stroke: vc.frame, strokeWidth: 0.6 }),
+                        React.createElement("path", { d: _musSamplePath(pic.low, X0, PW, midL, U), fill: 'none', stroke: vc.a, strokeWidth: 2 }),
+                        React.createElement("text", { x: X0, y: 74, fontSize: 14, fontWeight: 700, fill: vc.text }, trFmt('stem.music.iv_high', 'High note {hz} Hz', { hz: _musFmtHz(pic.highHz) })),
+                        React.createElement("line", { x1: X0, y1: midH, x2: X0 + PW, y2: midH, stroke: vc.frame, strokeWidth: 0.6 }),
+                        React.createElement("path", { d: _musSamplePath(pic.high, X0, PW, midH, U), fill: 'none', stroke: vc.b, strokeWidth: 2 }),
+                        React.createElement("line", { x1: X0, y1: axisY, x2: X0 + PW, y2: axisY, stroke: vc.axis, strokeWidth: 1 }),
+                        React.createElement("text", { x: X0, y: axisY + 15, fontSize: 14, fill: vc.muted }, '0'),
+                        React.createElement("text", { x: X0 + PW, y: axisY + 15, fontSize: 14, fill: vc.muted, textAnchor: 'end' }, trFmt('stem.music.iv_ms', '{ms} ms', { ms: (pic.windowSec * 1000).toFixed(1) }))
+                      ),
+                      React.createElement("p", { style: { margin: '4px 6px 2px', fontSize: 12, lineHeight: 1.5, color: vc.text } }, summary),
+                      pic.simple && React.createElement("p", { style: { margin: '0 6px 2px', fontSize: 12, color: vc.muted } }, __alloT('stem.music.iv_marker_note', 'Dashed lines with triangles mark where the waves start together again.'))
+                    );
+                  })()
+
                 )
               ),
 

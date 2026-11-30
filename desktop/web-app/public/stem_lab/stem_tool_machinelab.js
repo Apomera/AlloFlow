@@ -1722,6 +1722,166 @@ window.StemLab = window.StemLab || {
   }
 
   // ═══════════════════════════════════════════════════════════════════
+  // FORCE FIGURE (2026-11-30): one side view per bench, drawn to scale
+  // from the same ma / effort / load the readout prints. Lengths share one
+  // metre scale and arrows share one newton scale inside each picture.
+  // Pure geometry here (tested); figureElement() only turns it into SVG.
+  // ═══════════════════════════════════════════════════════════════════
+  var FIG_W = 320, FIG_H = 220;
+  // Same rounding as the readout's amount(): 3 places, 4 significant figures under 0.1.
+  function figAmount(v) {
+    return finite(v) && v !== 0 && Math.abs(v) < 0.1 ? String(Number(v.toPrecision(4))) : fmt(v, 3);
+  }
+  function benchFigure(benchId, d, m) {
+    d = d || {}; m = m || {};
+    var ma = m.ma, load = m.load, effort = m.effort, show = !!m.showEffort;
+    var out = { benchId: benchId, W: FIG_W, H: FIG_H, valid: false, showEffort: show, forceScale: null, lengthScale: null,
+      shapes: [], arrows: [], texts: [], dims: [] };
+    if (!pos(ma) || !finite(load) || load <= 0 || !finite(effort) || effort <= 0) return out;
+    function arrowFrom(id, x, y, dx, dy, force, ink) {
+      var len = force * out.forceScale;
+      out.arrows.push({ id: id, ink: ink, force: force, len: len, x1: x, y1: y, x2: x + dx * len, y2: y + dy * len, dx: dx, dy: dy });
+    }
+    function arrowTo(id, x, y, dx, dy, force, ink) {
+      var len = force * out.forceScale;
+      out.arrows.push({ id: id, ink: ink, force: force, len: len, x1: x - dx * len, y1: y - dy * len, x2: x, y2: y, dx: dx, dy: dy });
+    }
+    function text(id, x, y, s, ink, anchor) {
+      var w = s.length * 14 * 0.58, lo = anchor === 'end' ? 6 + w : anchor === 'middle' ? 6 + w / 2 : 6;
+      var hi = anchor === 'end' ? FIG_W - 6 : anchor === 'middle' ? FIG_W - 6 - w / 2 : FIG_W - 6 - w;
+      out.texts.push({ id: id, x: Math.max(lo, Math.min(hi, x)), y: Math.max(16, Math.min(FIG_H - 6, y)), s: s, ink: ink, anchor: anchor || 'start', w: w });
+    }
+    function shape(o) { out.shapes.push(o); }
+    function dim(id, metres, ink, notDrawn) { out.dims.push({ id: id, value: metres, ink: ink, drawn: !notDrawn }); }
+    var maxForce = Math.max(load, effort);
+    var N = ' N', M = ' m';
+    if (benchId === 'lever') {
+      var a = d.leverEffortArm, b = d.leverLoadArm;
+      if (!pos(a) || !pos(b)) return out;
+      var x0 = 24, x1 = 296, beamY = 132, gs = (x1 - x0) / (a + b), fx = x0 + a * gs;
+      out.lengthScale = gs; out.forceScale = 76 / maxForce;
+      shape({ id: 'ground', k: 'line', x1: 12, y1: 172, x2: 308, y2: 172, ink: 'ground', w: 2 });
+      shape({ id: 'fulcrum', k: 'poly', pts: [[fx, beamY + 4], [fx - 14, 172], [fx + 14, 172]], ink: 'beam', fill: 'frame' });
+      shape({ id: 'beam', k: 'rect', x: x0, y: beamY - 3, w: x1 - x0, h: 6, ink: 'beam', fill: 'beam' });
+      shape({ id: 'loadbox', k: 'rect', x: x1 - 15, y: beamY - 29, w: 30, h: 26, ink: 'load', fill: 'loadtint' });
+      out.effortPoint = { x: x0, y: beamY - 4 };
+      if (show) arrowTo('effort', x0, beamY - 4, 0, 1, effort, 'effort');
+      arrowTo('load', x1, beamY - 31, 0, 1, load, 'load');
+      shape({ id: 'dim-effort', k: 'dim', x1: x0, y1: 188, x2: fx, y2: 188, ink: 'effort' });
+      shape({ id: 'dim-load', k: 'dim', x1: fx, y1: 188, x2: x1, y2: 188, ink: 'load', dash: true });
+      text('load-value', x1 - 12, beamY - 31 - Math.max(load * out.forceScale / 2, 12) + 5, figAmount(load) + N, 'load', 'end');
+      if (show) text('effort-value', x0 + 12, beamY - 4 - Math.max(effort * out.forceScale / 2, 12) + 5, figAmount(effort) + N, 'effort', 'start');
+      text('dim-effort', x0, 210, figAmount(a) + M, 'effort', 'start');
+      text('dim-load', x1, 210, figAmount(b) + M, 'load', 'end');
+      dim('effortArm', a, 'effort'); dim('loadArm', b, 'load');
+    } else if (benchId === 'pulley') {
+      var n = Math.round(d.pulleySegments);
+      if (!(n >= 1 && n <= 6) || ma !== n) return out;
+      out.forceScale = 52 / maxForce;
+      // The free end stays clear of the hanging load box (44 wide) even with one strand.
+      var left = 70, gap = 24, blockTop = 122, freeX = Math.max(left + n * gap, left + (n - 1) * gap / 2 + 36);
+      shape({ id: 'ceiling', k: 'rect', x: 40, y: 26, w: 230, h: 8, ink: 'beam', fill: 'frame' });
+      for (var i = 0; i < n; i++) shape({ id: 'strand' + i, k: 'line', x1: left + i * gap, y1: 34, x2: left + i * gap, y2: blockTop, ink: 'beam', w: 2 });
+      shape({ id: 'free', k: 'line', x1: freeX, y1: 34, x2: freeX, y2: 106, ink: 'beam', w: 2 });
+      shape({ id: 'block', k: 'rect', x: left - 12, y: blockTop, w: (n - 1) * gap + 24, h: 12, ink: 'beam', fill: 'frame' });
+      var loadCx = left + (n - 1) * gap / 2;
+      shape({ id: 'hook', k: 'line', x1: loadCx, y1: blockTop + 12, x2: loadCx, y2: 140, ink: 'beam', w: 2 });
+      shape({ id: 'loadbox', k: 'rect', x: loadCx - 22, y: 140, w: 44, h: 24, ink: 'load', fill: 'loadtint' });
+      out.effortPoint = { x: freeX, y: 106 };
+      if (show) {
+        for (var s = 0; s < n; s++) arrowFrom('tension' + s, left + s * gap, blockTop - 4, 0, -1, effort, 'effort');
+        arrowFrom('effort', freeX, 106, 0, 1, effort, 'effort');
+      }
+      arrowFrom('load', loadCx, 164, 0, 1, load, 'load');
+      text('count', loadCx, 156, String(n), 'text', 'middle');
+      text('load-value', loadCx + 10, 164 + Math.max(load * out.forceScale, 14) / 2 + 5, figAmount(load) + N, 'load', 'start');
+      if (show) text('effort-value', freeX + 10, 106 + effort * out.forceScale / 2 + 5, figAmount(effort) + N, 'effort', 'start');
+    } else if (benchId === 'windlass') {
+      var R = d.windlassHandleR, r = d.windlassDrumR;
+      if (!pos(R) || !pos(r)) return out;
+      var cx = 150, cy = 74, gw = 60 / Math.max(R, r), Rpx = R * gw, rpx = r * gw;
+      out.lengthScale = gw; out.forceScale = 80 / maxForce;
+      shape({ id: 'drum', k: 'circle', cx: cx, cy: cy, r: Math.max(rpx, 1.5), ink: 'beam', fill: 'frame' });
+      shape({ id: 'handle-path', k: 'circle', cx: cx, cy: cy, r: Rpx, ink: 'effort', dash: true });
+      shape({ id: 'crank', k: 'line', x1: cx, y1: cy, x2: cx + Rpx, y2: cy, ink: 'effort', w: 3 });
+      shape({ id: 'drum-radius', k: 'line', x1: cx, y1: cy, x2: cx - rpx, y2: cy, ink: 'load', w: 3, dash: true });
+      shape({ id: 'rope', k: 'line', x1: cx - rpx, y1: cy, x2: cx - rpx, y2: 170, ink: 'beam', w: 2 });
+      shape({ id: 'loadbox', k: 'rect', x: cx - rpx - 18, y: 170, w: 36, h: 24, ink: 'load', fill: 'loadtint' });
+      out.effortPoint = { x: cx + Rpx, y: cy };
+      if (show) arrowFrom('effort', cx + Rpx, cy, 0, 1, effort, 'effort');
+      arrowFrom('load', cx - rpx, cy, 0, 1, load, 'load');
+      text('dim-effort', cx + Rpx / 2, cy - 10, figAmount(R) + M, 'effort', 'middle');
+      text('dim-load', cx - rpx - 6, cy - 10, figAmount(r) + M, 'load', 'end');
+      text('load-value', cx - rpx - 10, cy + load * out.forceScale / 2 + 5, figAmount(load) + N, 'load', 'end');
+      if (show) text('effort-value', cx + Rpx + 10, cy + effort * out.forceScale / 2 + 5, figAmount(effort) + N, 'effort', 'start');
+      dim('handleRadius', R, 'effort'); dim('drumRadius', r, 'load');
+    } else if (benchId === 'ramp') {
+      var L = d.rampLength, H = d.rampHeight;
+      if (!pos(L) || !pos(H) || H > L) return out;
+      var B = Math.sqrt(Math.max(L * L - H * H, 0)), gr = Math.min(B > 0 ? 250 / B : Infinity, 130 / H);
+      var Bpx = B * gr, Hpx = H * gr, Lpx = L * gr, rx = 24, ry = 164;
+      var ux = Bpx / Lpx, uy = -Hpx / Lpx, nx = -Hpx / Lpx, ny = -Bpx / Lpx;
+      // The weight hangs below the crate, so the room under it sets this picture's newton scale.
+      out.lengthScale = gr; out.forceScale = Math.min(70, FIG_H - 16 - (ry - 0.25 * Hpx + 12 * ny)) / maxForce;
+      shape({ id: 'ground', k: 'line', x1: 12, y1: ry, x2: 308, y2: ry, ink: 'ground', w: 2 });
+      shape({ id: 'ramp', k: 'poly', pts: [[rx, ry], [rx + Bpx, ry], [rx + Bpx, ry - Hpx]], ink: 'beam', fill: 'frame' });
+      shape({ id: 'dim-effort', k: 'line', x1: rx, y1: ry, x2: rx + Bpx, y2: ry - Hpx, ink: 'effort', w: 3 });
+      shape({ id: 'dim-load', k: 'line', x1: rx + Bpx + 6, y1: ry, x2: rx + Bpx + 6, y2: ry - Hpx, ink: 'load', w: 3, dash: true });
+      var px = rx + 0.25 * Bpx, py = ry - 0.25 * Hpx, cxr = px + 12 * nx, cyr = py + 12 * ny;
+      shape({ id: 'crate', k: 'poly', ink: 'load', fill: 'loadtint', pts: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (c) {
+        return [cxr + 11 * (c[0] * ux + c[1] * nx), cyr + 11 * (c[0] * uy + c[1] * ny)];
+      }) });
+      out.effortPoint = { x: cxr + 12 * ux, y: cyr + 12 * uy };
+      if (show) arrowFrom('effort', cxr + 12 * ux, cyr + 12 * uy, ux, uy, effort, 'effort');
+      arrowFrom('load', cxr, cyr, 0, 1, load, 'load');
+      text('dim-effort', rx + Bpx - 10, ry - Hpx - 8, figAmount(L) + M, 'effort', 'end');
+      text('dim-load', rx + Bpx + 12, ry - Hpx / 2 + 5, figAmount(H) + M, 'load', 'start');
+      text('load-value', cxr + 8, cyr + load * out.forceScale + 4, figAmount(load) + N, 'load', 'start');
+      if (show) text('effort-value', cxr + (12 + effort * out.forceScale) * ux + 8, cyr + (12 + effort * out.forceScale) * uy - 10, figAmount(effort) + N, 'effort', 'start');
+      dim('length', L, 'effort'); dim('height', H, 'load');
+    } else if (benchId === 'wedge') {
+      var wl = d.wedgeLength, wt = d.wedgeThickness;
+      if (!pos(wl) || !pos(wt)) return out;
+      var gw2 = Math.min(104 / wl, 90 / wt), lpx = wl * gw2, tpx = wt * gw2, wx = 150, wy = 86;
+      out.lengthScale = gw2; out.forceScale = 64 / maxForce;
+      shape({ id: 'wedge', k: 'poly', pts: [[wx - tpx / 2, wy], [wx + tpx / 2, wy], [wx, wy + lpx]], ink: 'beam', fill: 'frame' });
+      shape({ id: 'dim-load', k: 'line', x1: wx - tpx / 2, y1: wy - 6, x2: wx + tpx / 2, y2: wy - 6, ink: 'load', w: 3, dash: true });
+      shape({ id: 'dim-effort', k: 'line', x1: wx + tpx / 2 + 6, y1: wy, x2: wx + 6, y2: wy + lpx, ink: 'effort', w: 3 });
+      out.effortPoint = { x: wx, y: wy - 10 };
+      if (show) arrowTo('effort', wx, wy - 10, 0, 1, effort, 'effort');
+      var ym = wy + lpx * 0.32, half = tpx / 2 * (1 - 0.32);
+      arrowFrom('load', wx + half + 4, ym, 1, 0, load, 'load');
+      arrowFrom('load-pair', wx - half - 4, ym, -1, 0, load, 'load');
+      text('dim-load', wx - tpx / 2 - 8, wy + 2, figAmount(wt) + M, 'load', 'end');
+      text('load-value', wx + half + 4 + load * out.forceScale, ym + 26, figAmount(load) + N, 'load', 'end');
+      if (show) text('effort-value', wx + 10, wy - 10 - effort * out.forceScale / 2, figAmount(effort) + N, 'effort', 'start');
+      dim('length', wl, 'effort'); dim('thickness', wt, 'load');
+    } else if (benchId === 'screw') {
+      var sR = d.screwHandleR, sp = d.screwPitch;
+      if (!pos(sR) || !pos(sp)) return out;
+      var scx = 106, scy = 100, gsr = 74 / sR, sRpx = sR * gsr;
+      out.lengthScale = gsr; out.forceScale = 84 / maxForce;
+      shape({ id: 'handle-path', k: 'circle', cx: scx, cy: scy, r: sRpx, ink: 'effort', dash: true });
+      shape({ id: 'shaft', k: 'circle', cx: scx, cy: scy, r: 7, ink: 'beam', fill: 'frame' });
+      shape({ id: 'crank', k: 'line', x1: scx, y1: scy, x2: scx + sRpx, y2: scy, ink: 'effort', w: 3 });
+      shape({ id: 'loadbox', k: 'rect', x: 252, y: 150, w: 36, h: 22, ink: 'load', fill: 'loadtint' });
+      shape({ id: 'base', k: 'line', x1: 236, y1: 173, x2: 304, y2: 173, ink: 'ground', w: 2 });
+      out.effortPoint = { x: scx + sRpx, y: scy };
+      if (show) arrowFrom('effort', scx + sRpx, scy, 0, 1, effort, 'effort');
+      arrowTo('load', 270, 148, 0, 1, load, 'load');
+      text('dim-effort', scx + sRpx / 2, scy - 10, figAmount(sR) + M, 'effort', 'middle');
+      text('turn', scx, scy + sRpx + 20, '2π × ' + figAmount(sR) + M + ' ≈ ' + figAmount(2 * Math.PI * sR) + M, 'effort', 'middle');
+      text('load-value', 262, 148 - load * out.forceScale / 2 + 5, figAmount(load) + N, 'load', 'end');
+      if (show) text('effort-value', scx + sRpx / 2, scy + 26, figAmount(effort) + N, 'effort', 'middle');
+      dim('handleRadius', sR, 'effort'); dim('pitch', sp, 'load', true);
+    } else {
+      return out;
+    }
+    out.valid = true;
+    return out;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
   // 3D TREBUCHET (P2)
   //
   // makeOrbitViewer, not makeBayViewer: it owns WebGL context-loss rebuild,
@@ -7694,6 +7854,8 @@ window.StemLab = window.StemLab || {
 
     // Exposed for tests: the pure model, with no DOM or React in sight.
     _math: _machineMath,
+    _benchFigure: benchFigure,
+    _figAmount: figAmount,
     _resolveBand: resolveBand,
     _secondMarks: secondMarks,
     _aiTimeoutMs: AI_TIMEOUT_MS,
@@ -14082,6 +14244,95 @@ window.StemLab = window.StemLab || {
         var benchIndex = BENCHES.indexOf(bench);
         var nextBench = BENCHES[(benchIndex + 1) % BENCHES.length];
         var hasRunDemo = d.shopDemoBench === bench.id;
+        // Side view drawn to scale from the readout's own ma/effort/load. The effort arrow waits
+        // until Prove it has checked an answer for these settings (predict first).
+        function forceFigure(where) {
+          var res = d.benchResult;
+          var revealed = !!(res && typeof res === 'object' && (res.showCalculation || (isChoiceBand && d.benchChoice != null)));
+          var fig = benchFigure(bench.id, d, { ma: ma, load: load, effort: effort, showEffort: revealed });
+          var loadInk = isContrast ? '#00ffff' : T.load;
+          var inks = { effort: T.effort, load: loadInk, beam: T.beam, ground: T.ground, frame: T.frame, text: T.text };
+          var controls = bench.controls || [];
+          var loadWord = controls.length ? controls[controls.length - 1].label : __alloT('stem.machinelab.load', 'Load');
+          var effortWord = __alloT('stem.machinelab.compare_effort_marker', 'Effort');
+          var hiddenNote = __alloT('stem.machinelab.fig_effort_hidden', 'Check your answer in Prove it to see the effort arrow.');
+          var children = [];
+          if (fig.valid) {
+            fig.shapes.forEach(function (sh) {
+              var stroke = inks[sh.ink] || T.beam;
+              var fill = sh.fill === 'loadtint' ? loadInk : sh.fill ? inks[sh.fill] : 'none';
+              var fillOpacity = sh.fill === 'loadtint' ? 0.18 : sh.fill === 'frame' ? 0.3 : 1;
+              var common = { key: 'shape-' + sh.id, 'data-ml-fig-shape': sh.id, stroke: stroke, strokeWidth: sh.w || 2, fill: fill, fillOpacity: fill === 'none' ? undefined : fillOpacity,
+                strokeDasharray: sh.dash ? '6 4' : undefined, strokeLinecap: 'round', strokeLinejoin: 'round' };
+              if (sh.k === 'line') children.push(h('line', Object.assign(common, { x1: sh.x1, y1: sh.y1, x2: sh.x2, y2: sh.y2, fill: undefined })));
+              else if (sh.k === 'rect') children.push(h('rect', Object.assign(common, { x: sh.x, y: sh.y, width: sh.w, height: sh.h, rx: 2, strokeWidth: 2 })));
+              else if (sh.k === 'circle') children.push(h('circle', Object.assign(common, { cx: sh.cx, cy: sh.cy, r: sh.r })));
+              else if (sh.k === 'poly') children.push(h('polygon', Object.assign(common, { points: sh.pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') })));
+              else if (sh.k === 'dim') children.push(h('path', Object.assign(common, { fill: 'none', strokeWidth: 2,
+                d: 'M' + sh.x1 + ' ' + sh.y1 + 'H' + sh.x2 + 'M' + sh.x1 + ' ' + (sh.y1 - 6) + 'V' + (sh.y1 + 6) + 'M' + sh.x2 + ' ' + (sh.y1 - 6) + 'V' + (sh.y1 + 6) })));
+            });
+            fig.arrows.forEach(function (ar) {
+              var ink = inks[ar.ink], hs = Math.min(10, ar.len * 0.6), bx = ar.x2 - ar.dx * hs, by = ar.y2 - ar.dy * hs;
+              var px = -ar.dy * 5.5, py = ar.dx * 5.5;
+              children.push(h('g', { key: 'arrow-' + ar.id, 'data-ml-fig-arrow': ar.id, 'data-force': ar.force, 'data-len': ar.len }, [
+                ar.len >= 4 ? h('line', { key: 'shaft', x1: ar.x1, y1: ar.y1, x2: bx, y2: by, stroke: ink, strokeWidth: 3, strokeLinecap: 'round' }) : null,
+                ar.len >= 4 ? h('polygon', { key: 'head', points: ar.x2 + ',' + ar.y2 + ' ' + (bx + px) + ',' + (by + py) + ' ' + (bx - px) + ',' + (by - py), fill: ink }) : null,
+                ar.id.indexOf('tension') === 0 ? null : ar.ink === 'effort'
+                  ? h('path', { key: 'tail', d: 'M' + ar.x1 + ' ' + (ar.y1 - 5) + 'l5 5-5 5-5-5z', fill: ink, stroke: T.bg, strokeWidth: 1 })
+                  : h('circle', { key: 'tail', cx: ar.x1, cy: ar.y1, r: 4.5, fill: T.bg, stroke: ink, strokeWidth: 2 })
+              ]));
+            });
+            if (!revealed && fig.effortPoint) {
+              children.push(h('g', { key: 'effort-hidden', 'data-ml-fig-effort-hidden': '' }, [
+                h('path', { key: 'mark', d: 'M' + fig.effortPoint.x + ' ' + (fig.effortPoint.y - 7) + 'l7 7-7 7-7-7z', fill: T.bg, stroke: T.effort, strokeWidth: 2, strokeDasharray: '3 2' }),
+                h('text', { key: 'q', x: fig.effortPoint.x + 12, y: fig.effortPoint.y + 5, fill: T.effort, fontSize: 16, fontWeight: 850,
+                  paintOrder: 'stroke', stroke: T.bg, strokeWidth: 4, strokeLinejoin: 'round' }, '?')
+              ]));
+            }
+            fig.texts.forEach(function (tx) {
+              children.push(h('text', { key: 'text-' + tx.id, 'data-ml-fig-text': tx.id, x: tx.x, y: tx.y, textAnchor: tx.anchor, fill: inks[tx.ink] || T.text,
+                fontSize: 14, fontWeight: 750, paintOrder: 'stroke', stroke: T.bg, strokeWidth: 4, strokeLinejoin: 'round', style: { fontVariantNumeric: 'tabular-nums' } }, tx.s));
+            });
+          }
+          var dimRows = fig.dims.map(function (dm, i) {
+            var c = controls[i];
+            return { key: 'dim-' + dm.id, ink: dm.ink === 'effort' ? T.effort : loadInk, mark: !dm.drawn ? '' : dm.ink === 'effort' ? '━' : '┅', text: (c ? c.label : dm.id) + ': ' + figAmount(dm.value) + ' m' };
+          });
+          if (bench.id === 'pulley' && fig.valid) dimRows = [{ key: 'strands', ink: T.text, mark: '│', text: (controls[0] ? controls[0].label : '') + ': ' + fmt(ma, 0) }];
+          var legend = [
+            { key: 'effort', ink: T.effort, mark: '◆', text: effortWord + ': ' + (revealed ? figAmount(effort) + ' N' : '?') },
+            revealed ? null : { key: 'hidden', ink: T.effort, mark: '', text: hiddenNote },
+            { key: 'load', ink: loadInk, mark: '○', text: loadWord + ': ' + figAmount(load) + ' N' }
+          ].filter(Boolean).concat(dimRows);
+          var effortArrow = fig.arrows.filter(function (ar) { return ar.id === 'effort'; })[0];
+          var loadArrow = fig.arrows.filter(function (ar) { return ar.id === 'load'; })[0];
+          if (effortArrow && effortArrow.len < 4) legend.push({ key: 'tiny', ink: T.effort, mark: '', text: __alloT('stem.machinelab.fig_effort_tiny', 'The effort arrow is too short to see at this scale.') });
+          if (loadArrow && loadArrow.len < 4) legend.push({ key: 'tiny-load', ink: loadInk, mark: '', text: __alloT('stem.machinelab.fig_load_tiny', 'The load arrow is too short to see at this scale.') });
+          if (bench.id === 'pulley' && revealed) legend.push({ key: 'each', ink: T.effort, mark: '↑', text: __alloT('stem.machinelab.fig_strand_each', 'Each up arrow is one strand holding ') + figAmount(effort) + ' N' });
+          var note = bench.id === 'screw' ? __alloT('stem.machinelab.fig_screw_views', 'Left: the handle seen from above. Right: the screw pressing down.') + ' ' : '';
+          note += bench.id === 'pulley' ? __alloT('stem.machinelab.fig_scale_force', 'All arrows use one force scale.')
+            : __alloT('stem.machinelab.fig_scale_both', 'All arrows use one force scale. All lengths use one distance scale.');
+          var aria = bench.label + '. ' + __alloT('stem.machinelab.fig_aria', 'Forces drawn to scale. ') + legend.map(function (row) { return row.text; }).join('. ') + '.';
+          return h('figure', { key: 'force-figure-' + where, className: 'ml-force-figure', 'data-ml-force-figure': bench.id, 'data-ml-effort-shown': String(revealed),
+            style: { margin: where === 'tune' ? '0 0 18px' : 0, padding: 12, borderRadius: 10, background: T.bg, border: '1px solid ' + T.border, color: T.text, minWidth: 0 } }, [
+            h('figcaption', { key: 'cap', style: { margin: '0 0 6px', fontSize: 15, fontWeight: 850, lineHeight: 1.4 } }, __alloT('stem.machinelab.fig_title', 'Forces drawn to scale')),
+            fig.valid
+              ? h('div', { key: 'img', role: 'img', 'aria-label': aria },
+                h('svg', { viewBox: '0 0 ' + fig.W + ' ' + fig.H, 'aria-hidden': 'true', focusable: 'false',
+                  style: { display: 'block', width: '100%', maxWidth: 440, height: 'auto', margin: '0 auto', overflow: 'visible' } }, children))
+              : h('p', { key: 'bad', role: 'status', style: { margin: 0, fontSize: 14, lineHeight: 1.5 } },
+                __alloT('stem.machinelab.bad_setup', 'These settings do not describe a working machine. Adjust the sliders.')),
+            fig.valid ? h('ul', { key: 'legend', 'aria-hidden': 'true', style: { listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'grid', gap: 4, fontSize: 14, lineHeight: 1.45 } },
+              legend.map(function (row) {
+                return h('li', { key: row.key, 'data-ml-fig-legend': row.key, style: { display: 'flex', gap: 8, alignItems: 'baseline', minWidth: 0, overflowWrap: 'anywhere' } }, [
+                  h('span', { key: 'mark', style: { color: row.ink, fontWeight: 900, flexShrink: 0, width: 16, textAlign: 'center' } }, row.mark),
+                  h('span', { key: 'text', style: { color: T.text, fontVariantNumeric: 'tabular-nums' } }, row.text)
+                ]);
+              })) : null,
+            fig.valid ? h('p', { key: 'note', style: { margin: '6px 0 0', fontSize: 13, lineHeight: 1.5, color: T.muted } }, note) : null,
+            h('style', { key: 'fc' }, '@media(forced-colors:active){.ml-force-figure svg{forced-color-adjust:none}.ml-force-figure svg line,.ml-force-figure svg path,.ml-force-figure svg rect,.ml-force-figure svg circle,.ml-force-figure svg polygon{stroke:CanvasText}.ml-force-figure svg text{fill:CanvasText;stroke:Canvas}}')
+          ]);
+        }
         var shopPhaseElement = null, shopStrokeElement = null, shopStrokeReadout = null;
         var shopDistanceElement = null;
         var shopDistanceRows = !young && validStationSetup(d) && finite(effortDist) && effortDist > 0 && finite(d.loadDistance) && d.loadDistance > 0 ? [
@@ -14858,12 +15109,7 @@ window.StemLab = window.StemLab || {
               shopStatus === 'failed'
                 ? __alloT('stem.machinelab.shop_gl_failed', '3D workshop unavailable. This live diagram carries the same geometry.')
                 : __alloT('stem.machinelab.shop_gl_loading', 'Opening the 3D workshop...')),
-            h('div', {
-              key: 'fallback', role: 'img',
-              'aria-label': bench.label + '. ' + (ma === null
-                ? __alloT('stem.machinelab.aria_invalid', 'These settings do not describe a working machine.')
-                : __alloT('stem.machinelab.aria_ma', 'Mechanical advantage ') + fmt(ma, 2))
-            }, diagram(h, bench.id, d, T))
+            forceFigure('fallback')
           ], 'shopfallback', { borderStyle: 'dashed' }) : null,
           h('div', {
             key: 'main',
@@ -14893,7 +15139,8 @@ window.StemLab = window.StemLab || {
                     h('span', { key: 'text', style: { minWidth: 0 } }, __alloT('stem.machinelab.tune_station', 'Tune this station'))
                   ]),
                   h('span', { key: 'p', style: { padding: '5px 10px', border: '1px solid ' + T.border, borderRadius: 20, fontSize: 14, lineHeight: 1.5, fontWeight: 750, color: T.text, background: T.bg } }, completed + '/6 ' + __alloT('stem.machinelab.proven_short', 'proven'))
-                ])
+                ]),
+                shopStatus === 'ready' ? forceFigure('tune') : null
               ].concat(bench.controls.map(stationSlider)).concat(
                   (band === 'g68' || band === 'g912')
                     ? [stationSlider({ key: 'loadDistance', label: __alloT('stem.machinelab.lift_distance', 'Load moves'), min: 0.1, max: 3, step: 0.1, unit: 'm' })]

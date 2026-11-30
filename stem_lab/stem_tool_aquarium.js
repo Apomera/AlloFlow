@@ -15178,6 +15178,480 @@ window.StemLab = window.StemLab || {
     return (v == null) ? (fb != null ? fb : k) : v;
   };
 
+  // ── Visuals pass 2026-11-30: pictures drawn from the SAME model values as the readouts beside them.
+  // Pure helpers are exposed on window.AquariumVisuals1129 for tests/aquarium_visuals_1129.test.js.
+  var AQV_INK = '#0f172a', AQV_MUTED = '#334155', AQV_RULE = '#64748b', AQV_PANEL = '#f8fafc';
+  // Warning lines = where classifyWaterParameter stops calling a level 'ok' (pinned by the test).
+  var AQV_NITROGEN_POOLS = [
+    { key: 'ammonia', name: 'Ammonia', nameKey: 'stem.aquarium.aqv_ammonia', formula: 'NH₃', max: 4, warn: 0.25, digits: 2, ink: '#be123c', fill: '#fecdd3' },
+    { key: 'nitrite', name: 'Nitrite', nameKey: 'stem.aquarium.aqv_nitrite', formula: 'NO₂', max: 4, warn: 0.25, digits: 2, ink: '#b45309', fill: '#fde68a' },
+    { key: 'nitrate', name: 'Nitrate', nameKey: 'stem.aquarium.aqv_nitrate', formula: 'NO₃', max: 80, warn: 40, digits: 1, ink: '#0e7490', fill: '#a5f3fc' }
+  ];
+  var AQV_OCEAN_COLLAPSE = { sardines: 50, tuna: 20 };
+  var AQV_CSS = '@keyframes aqvFlow{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(var(--aqv-dx));opacity:0}}'
+    + '@keyframes aqvReveal{from{transform:translateX(0)}to{transform:translateX(var(--aqv-dx))}}'
+    + '.aqv-dot{animation-name:aqvFlow;animation-timing-function:linear;animation-iteration-count:infinite}'
+    + '.aqv-cover{animation-name:aqvReveal;animation-timing-function:linear;animation-fill-mode:forwards}'
+    + '@media (prefers-reduced-motion: reduce){.aqv-dot,.aqv-cover{display:none!important}}';
+  function aqvNum(value) { return typeof value === 'number' && isFinite(value) ? value : 0; }
+  function aqvFill(template, values) { return String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; }); }
+  function aqvBeaker(value, pool, top, height) {
+    var v = aqvNum(value), fraction = Math.max(0, Math.min(1, v / pool.max));
+    return { fraction: fraction, fillY: top + height * (1 - fraction), fillH: height * fraction, warnY: top + height * (1 - pool.warn / pool.max), over: v > pool.max };
+  }
+  // One aquarium-hour tick of nitrogen flow, read from the stored exchange snapshot (ppm per tick).
+  function aqvNitrogenFlows(exchange) {
+    if (!exchange || typeof exchange !== 'object') return null;
+    var fish = exchange.fish || {}, plants = exchange.plants || {}, bacteria = exchange.bacteria || {};
+    var flows = {
+      added: Math.round((Math.max(0, aqvNum(fish.ammoniaProduced)) + Math.max(0, aqvNum(plants.decompositionAmmonia))) * 1000) / 1000,
+      toNitrite: Math.max(0, aqvNum(bacteria.ammoniaToNitrite)),
+      toNitrate: Math.max(0, aqvNum(bacteria.nitriteToNitrate)),
+      plantUptake: Math.max(0, aqvNum(plants.nitrateConsumed))
+    };
+    var maxFlow = Math.max(flows.added, flows.toNitrite, flows.toNitrate, flows.plantUptake), widths = {};
+    Object.keys(flows).forEach(function (k) { widths[k] = flows[k] > 0 && maxFlow > 0 ? 2 + 8 * flows[k] / maxFlow : 0; });
+    return { flows: flows, widths: widths, maxFlow: maxFlow };
+  }
+  function aqvOxygenGeometry(tempF, doMgL, opts) {
+    var o = opts || {}, tMin = o.tMin != null ? o.tMin : 60, tMax = o.tMax != null ? o.tMax : 86, dMax = o.dMax != null ? o.dMax : 12;
+    var x0 = 46, x1 = 326, y0 = 16, y1 = 168, salinity = aqvNum(o.salinity);
+    var xOf = function (t) { return x0 + (Math.max(tMin, Math.min(tMax, t)) - tMin) / (tMax - tMin) * (x1 - x0); };
+    var yOf = function (d) { return y1 - Math.max(0, Math.min(dMax, d)) / dMax * (y1 - y0); };
+    var points = [];
+    for (var t = tMin; t <= tMax + 1e-9; t += 0.5) {
+      var sat = AquariumEcosystemCore.estimateOxygenSaturationMgL(t, salinity);
+      points.push({ t: t, sat: sat, x: xOf(t), y: yOf(sat) });
+    }
+    var temp = aqvNum(tempF), dissolved = aqvNum(doMgL), satHere = AquariumEcosystemCore.estimateOxygenSaturationMgL(temp, salinity);
+    return { x0: x0, x1: x1, y0: y0, y1: y1, xOf: xOf, yOf: yOf, points: points, px: xOf(temp), py: yOf(dissolved), sat: satHere,
+      percent: satHere > 0 ? Math.round(dissolved / satHere * 100) : 0, above: Math.round(dissolved * 10) / 10 > Math.round(satHere * 10) / 10 };
+  }
+  // The ocean model's one-year step. advanceOceanYears calls it, so the budget picture reads the same numbers.
+  function aquariumOceanYearStep(pop, settings, species) {
+    var s = settings || {};
+    var newPop = Object.assign({}, pop || { sardines: 800, tuna: 200, sharks: 50 });
+    var rate = typeof s.harvestRate === 'number' && isFinite(s.harvestRate) ? s.harvestRate : 20;
+    var protectedPercent = typeof s.mpaPercent === 'number' && isFinite(s.mpaPercent) ? s.mpaPercent : 10;
+    var harvestFactor = s.isOpenSeason !== false ? rate / 100 : 0;
+    var mpaFactor = 1 - protectedPercent / 100;
+    var size = s.meshSize || 'medium';
+    var bycatchMult = size === 'small' ? 0.15 : size === 'medium' ? 0.05 : 0.02;
+    var yearRevenue = 0, yearBycatch = 0, flows = {};
+    (species || []).forEach(function (sp) {
+      var N = newPop[sp.id], growth = sp.r * N * (1 - N / sp.K), predation = 0;
+      if (sp.id === 'sardines') predation = 0.003 * N * newPop.tuna;
+      if (sp.id === 'tuna') predation = 0.004 * N * newPop.sharks;
+      var harvest = sp.id !== 'sharks' ? harvestFactor * mpaFactor * N * 0.1 : harvestFactor * mpaFactor * N * 0.03;
+      var bycatch = sp.id === 'sharks' ? harvest * bycatchMult * 3 : 0;
+      yearBycatch += bycatch;
+      yearRevenue += harvest * sp.value;
+      newPop[sp.id] = Math.max(0, Math.round(N + growth - predation - harvest - bycatch));
+      var r3 = function (x) { return Math.round(x * 1000) / 1000; };
+      flows[sp.id] = { before: N, after: newPop[sp.id], growth: r3(growth), eaten: r3(predation), caught: r3(harvest), bycatch: r3(bycatch) };
+    });
+    return { pop: newPop, flows: flows, revenue: yearRevenue, bycatch: yearBycatch,
+      collapsed: newPop.sardines < AQV_OCEAN_COLLAPSE.sardines || newPop.tuna < AQV_OCEAN_COLLAPSE.tuna };
+  }
+  // Whole-fish parts that add up to the model's own rounded change (largest-remainder rounding, signs kept).
+  function aqvOceanBudgetParts(flow) {
+    var f = flow || {};
+    var raw = [
+      { id: 'born', v: Math.max(0, aqvNum(f.growth)) },
+      { id: 'crowding', v: -Math.max(0, -aqvNum(f.growth)) },
+      { id: 'eaten', v: -Math.max(0, aqvNum(f.eaten)) },
+      { id: 'caught', v: -Math.max(0, aqvNum(f.caught)) },
+      { id: 'bycatch', v: -Math.max(0, aqvNum(f.bycatch)) }
+    ];
+    var before = aqvNum(f.before), after = aqvNum(f.after), rawSum = raw.reduce(function (sum, p) { return sum + p.v; }, 0);
+    // The model floors a population at 0; only then do the parts not add up to the real change.
+    var floored = before + rawSum < -0.5, target = floored ? Math.round(rawSum) : after - before;
+    var parts = raw.map(function (p) { var r = Math.round(p.v) || 0; return { id: p.id, value: r, err: p.v - r, gain: p.id === 'born' }; });
+    var diff = target - parts.reduce(function (sum, p) { return sum + p.value; }, 0);
+    var step = diff > 0 ? 1 : -1;
+    for (var guard = 0; diff !== 0 && guard < 10; guard++) {
+      var pick = parts.filter(function (p) { var next = p.value + step; return p.gain ? next >= 0 : next <= 0; })
+        .sort(function (a, b) { return step > 0 ? b.err - a.err : a.err - b.err; })[0];
+      if (!pick) break;
+      pick.value += step; pick.err -= step; diff -= step;
+    }
+    var out = {};
+    parts.forEach(function (p) { out[p.id] = p.value; });
+    return { parts: out, net: after - before, exact: diff === 0 && !floored };
+  }
+  function aqvOceanTrend(history, species) {
+    var list = (Array.isArray(history) ? history : []).filter(function (h) { return h && typeof h === 'object' && isFinite(Number(h.year)); }).slice(-20);
+    var x0 = 50, x1 = 330, y0 = 14, y1 = 158, maxPct = 100;
+    list.forEach(function (h) { species.forEach(function (sp) { var p = aqvNum(h[sp.id]) / sp.K * 100; if (p > maxPct) maxPct = p; }); });
+    var yMax = Math.ceil(maxPct / 25) * 25, n = list.length;
+    var xOf = function (i) { return n <= 1 ? (x0 + x1) / 2 : x0 + i / (n - 1) * (x1 - x0); };
+    var yOf = function (pct) { return y1 - Math.max(0, Math.min(yMax, pct)) / yMax * (y1 - y0); };
+    var series = species.map(function (sp) {
+      return { id: sp.id, name: sp.name, K: sp.K, points: list.map(function (h, i) {
+        var value = aqvNum(h[sp.id]);
+        return { x: xOf(i), y: yOf(value / sp.K * 100), year: Number(h.year), value: value, pct: Math.round(value / sp.K * 100) };
+      }) };
+    });
+    return { list: list, series: series, yMax: yMax, xOf: xOf, yOf: yOf, x0: x0, x1: x1, y0: y0, y1: y1 };
+  }
+  // Designer tank at ONE scale for every size: inches -> drawing units, so a 5 gal and a 125 gal look different.
+  function aqvDesignerTank(widthIn, heightIn) {
+    var w = Math.max(4, Math.min(120, aqvNum(widthIn) || 30)), hgt = Math.max(8, Math.min(48, aqvNum(heightIn) || 18));
+    var scale = Math.min(498 / 72, 498 / w, 180 / hgt);
+    var tw = w * scale, th = hgt * scale, left = 96 + (498 - tw) / 2, bottom = 222;
+    return { scale: scale, widthIn: w, heightIn: hgt, x: left, y: bottom - th, w: tw, h: th, bottom: bottom };
+  }
+  function aqvDesignerFishBox(tank, zone, lengthIn, k) {
+    var len = Math.max(0.3, aqvNum(lengthIn)) * tank.scale, ht = len * 0.42, inner = tank.h - 8;
+    var bandTop = tank.y + 4 + (zone === 'top' ? 0 : zone === 'mid' ? inner / 3 : 2 * inner / 3), band = inner / 3;
+    var fx = ((k + 1) * 0.6180339887) % 1, fy = ((k + 1) * 0.3819660113 * 1.7) % 1;
+    var x = tank.x + 3 + fx * Math.max(0, tank.w - 6 - len), y = bandTop + fy * Math.max(0, band - ht);
+    return { x: x, y: y, len: len, ht: ht };
+  }
+  function aqvParseDepthRange(text) {
+    var m = /(\d[\d,]*)\s*[-–]\s*(\d[\d,]*)/.exec(String(text || ''));
+    if (!m) return null;
+    var a = Number(m[1].replace(/,/g, '')), b = Number(m[2].replace(/,/g, ''));
+    return isFinite(a) && isFinite(b) && b > a ? { top: a, bottom: b } : null;
+  }
+  function aqvDepthLayout(zones, opts) {
+    var o = opts || {}, top = o.top != null ? o.top : 16, bottom = o.bottom != null ? o.bottom : 286, gap = o.gap || 38;
+    var rows = (zones || []).map(function (z) { return { zone: z, range: aqvParseDepthRange(z.depth) }; }).filter(function (r) { return r.range; });
+    var maxDepth = rows.reduce(function (m, r) { return Math.max(m, r.range.bottom); }, 0) || 1;
+    var yOf = function (m) { return top + m / maxDepth * (bottom - top); };
+    var lastLabel = -Infinity;
+    rows.forEach(function (r) {
+      r.y0 = yOf(r.range.top); r.y1 = yOf(r.range.bottom); r.mid = (r.y0 + r.y1) / 2;
+      r.labelY = Math.max(r.mid, lastLabel + gap, top + 12); lastLabel = r.labelY;
+    });
+    var overflow = rows.length ? rows[rows.length - 1].labelY - (bottom - 14) : 0;
+    if (overflow > 0) rows.forEach(function (r) { r.labelY -= overflow; });
+    return { rows: rows, maxDepth: maxDepth, yOf: yOf, top: top, bottom: bottom };
+  }
+  if (typeof window !== 'undefined') window.AquariumVisuals1129 = { pools: AQV_NITROGEN_POOLS, collapse: AQV_OCEAN_COLLAPSE, beaker: aqvBeaker, nitrogenFlows: aqvNitrogenFlows,
+    oxygenGeometry: aqvOxygenGeometry, oceanYearStep: aquariumOceanYearStep, oceanBudgetParts: aqvOceanBudgetParts, oceanTrend: aqvOceanTrend,
+    designerTank: aqvDesignerTank, designerFishBox: aqvDesignerFishBox, parseDepthRange: aqvParseDepthRange, depthLayout: aqvDepthLayout };
+
+  function aqvBackdrop(h) { return h('rect', { key: 'backdrop', x: 0, y: 0, width: '100%', height: '100%', fill: AQV_PANEL }); }
+  function aqvFigureFrame(h, fig, children) {
+    return h('div', { 'data-aq-fig': fig, style: { background: AQV_PANEL, border: '1px solid #94a3b8', borderRadius: 12, padding: 8, color: AQV_INK } },
+      h('style', null, AQV_CSS), children);
+  }
+  function aqvCaption(h, text, extra, key) {
+    return h('p', { key: key, style: Object.assign({ margin: '6px 4px 0', fontSize: 13, lineHeight: 1.45, color: AQV_MUTED }, extra || {}) }, text);
+  }
+  function aqvArrow(h, key, x1, x2, y, width, color, dashed) {
+    var w = width > 0 ? width : 1.5, head = Math.max(5, w * 0.9 + 3);
+    return h('g', { key: key },
+      h('line', { x1: x1, y1: y, x2: x2 - 7, y2: y, stroke: color, strokeWidth: w, strokeDasharray: dashed ? '4 3' : undefined, strokeLinecap: 'butt' }),
+      h('polygon', { points: (x2 - 9) + ',' + (y - head) + ' ' + x2 + ',' + y + ' ' + (x2 - 9) + ',' + (y + head), fill: color }));
+  }
+
+  // Nitrogen pools as beakers (levels = the readouts) with the last hour's bacterial flows as arrow widths.
+  function AquariumNitrogenFigure(props) {
+    var React = props.React, h = React.createElement, uid = 'aqvn' + React.useId().replace(/[^A-Za-z0-9]/g, '');
+    var values = props.values || {}, info = props.exchange ? aqvNitrogenFlows(props.exchange) : null;
+    var stage = typeof props.stage === 'number' ? props.stage : -1, motion = !props.paused && !!info;
+    var CX = [90, 180, 270], TOP = 40, HT = 84, BOTTOM = TOP + HT, AY = 84;
+    var fmt = function (v) { return v.toFixed(3); };
+    var parts = [];
+    if (stage >= 1 && stage <= 3) parts.push(h('rect', { key: 'hl', x: CX[stage - 1] - 43, y: 1, width: 86, height: 150, rx: 10, fill: '#f5f3ff', stroke: '#6d28d9', strokeWidth: 2 }));
+    AQV_NITROGEN_POOLS.forEach(function (pool, i) {
+      var cx = CX[i], v = aqvNum(values[pool.key]), g = aqvBeaker(v, pool, TOP, HT);
+      var outline = 'M' + (cx - 20) + ' ' + TOP + ' L' + (cx - 20) + ' ' + (BOTTOM - 6) + ' Q' + (cx - 20) + ' ' + BOTTOM + ' ' + (cx - 14) + ' ' + BOTTOM + ' L' + (cx + 14) + ' ' + BOTTOM + ' Q' + (cx + 20) + ' ' + BOTTOM + ' ' + (cx + 20) + ' ' + (BOTTOM - 6) + ' L' + (cx + 20) + ' ' + TOP;
+      parts.push(h('g', { key: pool.key, 'data-aqv-pool': pool.key },
+        h('clipPath', { id: uid + pool.key }, h('path', { d: outline + ' Z' })),
+        h('text', { x: cx, y: 16, textAnchor: 'middle', fontSize: 16, fontWeight: 800, fill: AQV_INK }, __alloAQUT(pool.nameKey, pool.name)),
+        h('text', { x: cx, y: 32, textAnchor: 'middle', fontSize: 16, fontWeight: 800, fill: pool.ink }, pool.formula),
+        h('path', { d: outline + ' Z', fill: '#ffffff' }),
+        g.fillH > 0 && h('rect', { 'data-aqv-fill': pool.key, x: cx - 20, y: g.fillY, width: 40, height: g.fillH, fill: pool.fill, clipPath: 'url(#' + uid + pool.key + ')' }),
+        g.fillH > 0 && h('line', { x1: cx - 20, y1: g.fillY, x2: cx + 20, y2: g.fillY, stroke: pool.ink, strokeWidth: 1.5 }),
+        h('line', { x1: cx - 20, y1: g.warnY, x2: cx + 20, y2: g.warnY, stroke: AQV_INK, strokeWidth: 1.2, strokeDasharray: '4 3' }),
+        h('text', { x: cx - 17, y: g.warnY - 3, fontSize: 16, fontWeight: 700, fill: AQV_INK }, String(pool.warn)),
+        h('path', { d: outline, fill: 'none', stroke: pool.ink, strokeWidth: 2 }),
+        g.over && h('polygon', { points: (cx - 6) + ',' + (TOP - 1) + ' ' + (cx + 6) + ',' + (TOP - 1) + ' ' + cx + ',' + (TOP - 7), fill: pool.ink }),
+        h('text', { x: cx, y: 144, textAnchor: 'middle', fontSize: 16, fontWeight: 800, fill: AQV_INK }, v.toFixed(pool.digits) + ' ppm')));
+    });
+    // Source (waste) and sink (plants), drawn as simple shapes.
+    parts.push(h('g', { key: 'src', 'aria-hidden': 'true' },
+      h('ellipse', { cx: 26, cy: AY, rx: 15, ry: 8, fill: '#38bdf8', stroke: AQV_INK, strokeWidth: 1.5 }),
+      h('polygon', { points: '11,' + AY + ' 3,' + (AY - 7) + ' 3,' + (AY + 7), fill: '#38bdf8', stroke: AQV_INK, strokeWidth: 1.5 }),
+      h('circle', { cx: 34, cy: AY - 2, r: 1.8, fill: AQV_INK })));
+    parts.push(h('text', { key: 'srcL', x: 1, y: 112, textAnchor: 'start', fontSize: 16, fontWeight: 800, fill: AQV_INK }, __alloAQUT('stem.aquarium.aqv_waste', 'Waste')));
+    parts.push(h('g', { key: 'sink', 'aria-hidden': 'true' },
+      h('path', { d: 'M326 100 C320 88 318 72 322 58 C328 70 330 86 326 100 Z', fill: '#16a34a', stroke: '#14532d', strokeWidth: 1.2 }),
+      h('path', { d: 'M326 100 C330 90 336 80 344 74 C342 86 336 96 326 100 Z', fill: '#22c55e', stroke: '#14532d', strokeWidth: 1.2 }),
+      h('path', { d: 'M326 100 C320 94 312 88 306 86 C310 96 318 100 326 100 Z', fill: '#22c55e', stroke: '#14532d', strokeWidth: 1.2 })));
+    parts.push(h('text', { key: 'sinkL', x: 347, y: 112, textAnchor: 'end', fontSize: 16, fontWeight: 800, fill: AQV_INK }, __alloAQUT('stem.aquarium.aqv_plants', 'Plants')));
+    var steps = [
+      { id: 'added', x1: 44, x2: 68, color: '#be123c' },
+      { id: 'toNitrite', x1: 113, x2: 157, color: '#5b21b6', label: true },
+      { id: 'toNitrate', x1: 203, x2: 247, color: '#5b21b6', label: true },
+      { id: 'plantUptake', x1: 293, x2: 314, color: '#0e7490' }
+    ];
+    steps.forEach(function (s) {
+      var w = info ? info.widths[s.id] : 0;
+      parts.push(aqvArrow(h, 'ar-' + s.id, s.x1, s.x2, AY, w, info && w > 0 ? s.color : AQV_RULE, !(info && w > 0)));
+      if (s.label) {
+        parts.push(h('g', { key: 'bac-' + s.id, 'aria-hidden': 'true' }, [0, 1, 2].map(function (j) {
+          return h('rect', { key: j, x: (s.x1 + s.x2) / 2 - 17 + j * 12, y: AY + 12, width: 10, height: 5, rx: 2.5, fill: '#c4b5fd', stroke: '#5b21b6', strokeWidth: 1 });
+        })));
+        if (info) parts.push(h('text', { key: 'n-' + s.id, x: (s.x1 + s.x2) / 2 - 2, y: AY - 12, textAnchor: 'middle', fontSize: 16, fontWeight: 800, fill: AQV_INK }, fmt(info.flows[s.id])));
+      }
+      if (motion && w > 0) {
+        var dur = 1.4 + 3.6 * (1 - info.flows[s.id] / info.maxFlow);
+        [0, 1].forEach(function (j) {
+          parts.push(h('circle', { key: 'dot-' + s.id + j, className: 'aqv-dot', cx: s.x1 + 2, cy: AY, r: 2.4, fill: '#ffffff', stroke: AQV_INK, strokeWidth: 1,
+            style: { animationDuration: dur.toFixed(2) + 's', animationDelay: (-j * dur / 2).toFixed(2) + 's', '--aqv-dx': (s.x2 - s.x1 - 12) + 'px' } }));
+        });
+      }
+    });
+    if (info) {
+      parts.push(h('text', { key: 'srcN', x: 1, y: 129, textAnchor: 'start', fontSize: 16, fontWeight: 800, fill: '#be123c' }, '+' + fmt(info.flows.added)));
+      parts.push(h('text', { key: 'sinkN', x: 347, y: 129, textAnchor: 'end', fontSize: 16, fontWeight: 800, fill: '#0e7490' }, '−' + fmt(info.flows.plantUptake)));
+    }
+    var pools = AQV_NITROGEN_POOLS.map(function (p) { return __alloAQUT(p.nameKey, p.name) + ' ' + aqvNum(values[p.key]).toFixed(p.digits) + ' ppm'; }).join(', ');
+    var aria = info
+      ? aqvFill(__alloAQUT('stem.aquarium.aqv_nitrogen_aria_flow', 'Nitrogen cycle picture. {pools}. Last hour: waste added {added} ppm ammonia, bacteria turned {toNitrite} ppm ammonia into nitrite and {toNitrate} ppm nitrite into nitrate, and plants took up {plantUptake} ppm nitrate.'),
+        { pools: pools, added: fmt(info.flows.added), toNitrite: fmt(info.flows.toNitrite), toNitrate: fmt(info.flows.toNitrate), plantUptake: fmt(info.flows.plantUptake) })
+      : aqvFill(__alloAQUT('stem.aquarium.aqv_nitrogen_aria', 'Nitrogen cycle picture. {pools}. Bacteria turn ammonia into nitrite, then nitrite into nitrate.'), { pools: pools });
+    var caption = props.lab
+      ? __alloAQUT('stem.aquarium.aqv_nitrogen_caption_lab', 'Bacteria turn ammonia into nitrite, then nitrite into nitrate. Each beaker shows its slider level (top = slider maximum). Dashed line: where the tool starts to warn.')
+      : info
+        ? __alloAQUT('stem.aquarium.aqv_nitrogen_caption_flow', 'Numbers on arrows: ppm moved in the last simulated hour. Wider arrow = more moved. Nitrosomonas bacteria do the first step; Nitrobacter bacteria do the second. Dashed line: where the tool starts to warn.')
+        : __alloAQUT('stem.aquarium.aqv_nitrogen_caption_wait', 'Run the tank for one hour to measure how much moves along each arrow. Dashed line: where the tool starts to warn.');
+    return aqvFigureFrame(h, props.lab ? 'nitrogen-lab' : 'nitrogen-tank', [
+      h('svg', { key: 'svg', viewBox: '0 0 348 152', role: 'img', 'aria-label': aria, style: { width: '100%', maxWidth: 540, height: 'auto', display: 'block', margin: '0 auto' } }, aqvBackdrop(h), parts),
+      h('div', { key: 'cap' }, aqvCaption(h, caption))
+    ]);
+  }
+
+  // Oxygen the water can hold (the tool's own estimateOxygenSaturationMgL) against the Water Lab readings.
+  function AquariumOxygenFigure(props) {
+    var React = props.React, h = React.createElement;
+    var g = aqvOxygenGeometry(props.temp, props.dissolved, { tMin: props.tMin, tMax: props.tMax, dMax: props.dMax });
+    var temp = aqvNum(props.temp), dissolved = aqvNum(props.dissolved);
+    var curve = g.points.map(function (p, i) { return (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' ');
+    var above = curve + ' L' + g.x1 + ' ' + g.y0 + ' L' + g.x0 + ' ' + g.y0 + ' Z';
+    var tTicks = [60, 65, 70, 75, 80, 85], dTicks = [0, 4, 8, 12];
+    var satText = g.sat.toFixed(1), readout = aqvFill(g.above
+      ? __alloAQUT('stem.aquarium.aqv_oxygen_readout_above', 'At {temp} °F the model says water can hold about {sat} mg/L. Your {do} mg/L is above that line.')
+      : __alloAQUT('stem.aquarium.aqv_oxygen_readout', 'At {temp} °F the model says water can hold about {sat} mg/L. Your {do} mg/L is {pct}% of that.'),
+      { temp: temp.toFixed(1), sat: satText, do: dissolved.toFixed(1), pct: g.percent });
+    return aqvFigureFrame(h, 'oxygen', [
+      h('svg', { key: 'svg', viewBox: '0 0 340 204', role: 'img', 'aria-label': __alloAQUT('stem.aquarium.aqv_oxygen_title', 'Warmer water holds less oxygen') + '. ' + readout, style: { width: '100%', maxWidth: 540, height: 'auto', display: 'block', margin: '0 auto' } }, aqvBackdrop(h),
+        h('path', { d: above, fill: '#fee2e2' }),
+        dTicks.map(function (d) { return h('g', { key: 'd' + d }, h('line', { x1: g.x0, y1: g.yOf(d), x2: g.x1, y2: g.yOf(d), stroke: '#cbd5e1', strokeWidth: 1 }), h('text', { x: g.x0 - 6, y: g.yOf(d) + 4, textAnchor: 'end', fontSize: 14, fill: AQV_MUTED }, String(d))); }),
+        tTicks.map(function (t) { return h('text', { key: 't' + t, x: g.xOf(t), y: g.y1 + 17, textAnchor: 'middle', fontSize: 14, fill: AQV_MUTED }, String(t)); }),
+        h('line', { x1: g.x0, y1: g.y1, x2: g.x1, y2: g.y1, stroke: AQV_RULE, strokeWidth: 1.5 }),
+        h('line', { x1: g.x0, y1: g.y0, x2: g.x0, y2: g.y1, stroke: AQV_RULE, strokeWidth: 1.5 }),
+        h('text', { x: g.x0 + 4, y: 11, fontSize: 14, fontWeight: 700, fill: AQV_INK }, 'O₂ mg/L'),
+        h('text', { x: (g.x0 + g.x1) / 2, y: 201, textAnchor: 'middle', fontSize: 14, fontWeight: 700, fill: AQV_INK }, __alloAQUT('stem.aquarium.aqv_water_temp_f', 'Water temperature (°F)')),
+        h('path', { d: curve, fill: 'none', stroke: '#1d4ed8', strokeWidth: 3 }),
+        h('text', { x: g.x1 - 4, y: g.y0 + 16, textAnchor: 'end', fontSize: 14, fontWeight: 700, fill: '#9f1239' }, __alloAQUT('stem.aquarium.aqv_oxygen_too_much', 'More than water can hold')),
+        h('text', { x: g.x0 + 6, y: g.y1 - 10, fontSize: 14, fontWeight: 700, fill: '#1e3a8a' }, __alloAQUT('stem.aquarium.aqv_oxygen_curve', 'Blue line: most O₂ the water can hold')),
+        h('line', { x1: g.px, y1: g.py, x2: g.px, y2: g.y1, stroke: '#6d28d9', strokeWidth: 1.2, strokeDasharray: '3 3' }),
+        h('line', { x1: g.x0, y1: g.py, x2: g.px, y2: g.py, stroke: '#6d28d9', strokeWidth: 1.2, strokeDasharray: '3 3' }),
+        h('circle', { 'data-aqv-oxygen-point': 'true', cx: g.px, cy: g.py, r: 6.5, fill: '#7c3aed', stroke: '#ffffff', strokeWidth: 2 }),
+        h('circle', { cx: g.px, cy: g.py, r: 8.5, fill: 'none', stroke: '#4c1d95', strokeWidth: 1.5 })),
+      h('div', { key: 'cap' }, aqvCaption(h, readout, { color: AQV_INK, fontWeight: 700 }),
+        aqvCaption(h, __alloAQUT('stem.aquarium.aqv_oxygen_caption', 'Purple dot: your Temperature and Dissolved Oxygen sliders. The blue line comes from the tool’s oxygen model for fresh water.')))
+    ]);
+  }
+
+  var AQV_OCEAN_STYLE = { sardines: { color: '#0369a1', dash: undefined, mark: 'circle' }, tuna: { color: '#7c2d12', dash: '7 4', mark: 'square' }, sharks: { color: '#6d28d9', dash: '2 3', mark: 'diamond' } };
+  function aqvMark(h, key, kind, x, y, color, title) {
+    var common = { key: key, fill: color, stroke: '#ffffff', strokeWidth: 1.2, title: title };
+    if (kind === 'square') return h('rect', Object.assign(common, { x: x - 3.6, y: y - 3.6, width: 7.2, height: 7.2 }));
+    if (kind === 'diamond') return h('polygon', Object.assign(common, { points: x + ',' + (y - 4.8) + ' ' + (x + 4.8) + ',' + y + ' ' + x + ',' + (y + 4.8) + ' ' + (x - 4.8) + ',' + y }));
+    return h('circle', Object.assign(common, { cx: x, cy: y, r: 4 }));
+  }
+  // Population as a percent of each species' carrying capacity K, the same percent the cards show.
+  function AquariumOceanTrendFigure(props) {
+    var React = props.React, h = React.createElement, species = props.species || [];
+    var g = aqvOceanTrend(props.history, species), n = g.list.length;
+    var lastYear = n ? g.list[n - 1].year : 0, seen = React.useRef(null), previous = seen.current;
+    React.useEffect(function () { seen.current = lastYear; });
+    var revealFrom = null;
+    if (previous !== null && lastYear > previous && n > 1) {
+      var idx = -1;
+      g.list.forEach(function (row, i) { if (row.year <= previous) idx = i; });
+      revealFrom = idx >= 0 ? g.xOf(idx) : g.x0;
+    }
+    var collapsePcts = Object.keys(AQV_OCEAN_COLLAPSE).map(function (id) { var sp = species.filter(function (s) { return s.id === id; })[0]; return sp ? AQV_OCEAN_COLLAPSE[id] / sp.K * 100 : null; }).filter(function (x) { return x !== null; });
+    var collapsePct = collapsePcts.length && collapsePcts.every(function (p) { return Math.abs(p - collapsePcts[0]) < 1e-9; }) ? collapsePcts[0] : null;
+    var gridPcts = [0, 50, 100].concat(g.yMax > 100 ? [g.yMax] : []);
+    var last = g.series.map(function (s) { var p = s.points[s.points.length - 1]; return s.name + ' ' + (p ? p.pct : 0) + '%'; }).join(', ');
+    var aria = aqvFill(__alloAQUT('stem.aquarium.aqv_ocean_trend_aria', 'Population as percent of carrying capacity K, years {first} to {last}. Latest: {latest}.'), { first: n ? g.list[0].year : 0, last: lastYear, latest: last });
+    return aqvFigureFrame(h, 'ocean-trend', [
+      h('svg', { key: 'svg', viewBox: '0 0 340 184', role: 'img', 'aria-label': aria, style: { width: '100%', maxWidth: 620, height: 'auto', display: 'block', margin: '0 auto', overflow: 'hidden' } }, aqvBackdrop(h),
+        gridPcts.map(function (p) { return h('g', { key: 'g' + p }, h('line', { x1: g.x0, y1: g.yOf(p), x2: g.x1, y2: g.yOf(p), stroke: p === 100 ? '#b91c1c' : '#cbd5e1', strokeWidth: p === 100 ? 1.5 : 1, strokeDasharray: p === 100 ? '6 3' : undefined }),
+          h('text', { x: g.x0 - 5, y: g.yOf(p) + 4, textAnchor: 'end', fontSize: 14, fill: p === 100 ? '#991b1b' : AQV_MUTED, fontWeight: p === 100 ? 800 : 400 }, p === 100 ? 'K' : p + '%')); }),
+        collapsePct !== null && h('rect', { key: 'collapse', x: g.x0, y: g.yOf(collapsePct), width: g.x1 - g.x0, height: g.y1 - g.yOf(collapsePct), fill: '#fecaca', stroke: '#b91c1c', strokeWidth: 1, strokeDasharray: '2 2' }),
+        h('line', { x1: g.x0, y1: g.y1, x2: g.x1, y2: g.y1, stroke: AQV_RULE, strokeWidth: 1.5 }),
+        g.series.map(function (s) {
+          var st = AQV_OCEAN_STYLE[s.id] || AQV_OCEAN_STYLE.sardines;
+          return h('g', { key: s.id, 'data-aqv-series': s.id },
+            s.points.length > 1 && h('polyline', { points: s.points.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' '), fill: 'none', stroke: st.color, strokeWidth: 2.5, strokeDasharray: st.dash, strokeLinejoin: 'round' }),
+            s.points.map(function (p) { return aqvMark(h, 'm' + p.year, st.mark, p.x, p.y, st.color, 'Yr ' + p.year + ' — ' + s.name + ': ' + p.value); }));
+        }),
+        n > 0 && h('text', { key: 'y0', x: n === 1 ? g.xOf(0) : g.x0, y: 176, textAnchor: n === 1 ? 'middle' : 'start', fontSize: 14, fill: AQV_MUTED }, __alloAQUT('stem.aquarium.year', 'Year') + ' ' + g.list[0].year),
+        n > 1 && h('text', { key: 'y1', x: g.x1, y: 176, textAnchor: 'end', fontSize: 14, fill: AQV_MUTED }, __alloAQUT('stem.aquarium.year', 'Year') + ' ' + lastYear),
+        revealFrom !== null && h('rect', { key: 'cover-' + lastYear, className: 'aqv-cover', x: revealFrom + 5, y: 0, width: g.x1 + 10 - revealFrom, height: 166, fill: AQV_PANEL,
+          style: { animationDuration: Math.min(1.8, 0.4 * (lastYear - previous)).toFixed(2) + 's', '--aqv-dx': (g.x1 + 10 - revealFrom) + 'px' } })),
+      h('div', { key: 'legend', style: { display: 'flex', flexWrap: 'wrap', gap: '4px 14px', margin: '4px 4px 0', fontSize: 13, color: AQV_INK } },
+        species.map(function (sp) {
+          var st = AQV_OCEAN_STYLE[sp.id] || AQV_OCEAN_STYLE.sardines;
+          return h('span', { key: sp.id, style: { display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700 } },
+            h('svg', { viewBox: '0 0 30 10', width: 30, height: 10, 'aria-hidden': 'true' }, h('line', { x1: 0, y1: 5, x2: 30, y2: 5, stroke: st.color, strokeWidth: 2.5, strokeDasharray: st.dash }), aqvMark(h, 'k', st.mark, 15, 5, st.color)),
+            sp.name + ' (K = ' + sp.K + ')');
+        }),
+        collapsePct !== null && h('span', { key: 'collapse', style: { display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, color: '#991b1b' } },
+          h('svg', { viewBox: '0 0 30 10', width: 30, height: 10, 'aria-hidden': 'true' }, h('rect', { x: 0.5, y: 0.5, width: 29, height: 9, fill: '#fecaca', stroke: '#b91c1c', strokeWidth: 1, strokeDasharray: '2 2' })),
+          aqvFill(__alloAQUT('stem.aquarium.aqv_ocean_collapse_line', 'Collapse zone: below {pct}% of K (sardines, tuna)'), { pct: Math.round(collapsePct) }))),
+      aqvCaption(h, __alloAQUT('stem.aquarium.aqv_ocean_trend_caption', 'Each line is a population as a percent of its carrying capacity K, the most the ocean can support.'))
+    ]);
+  }
+
+  var AQV_BUDGET_PARTS = [
+    { id: 'eaten', name: 'Eaten', key: 'stem.aquarium.aqv_eaten', fill: '#fda4af', stroke: '#9f1239' },
+    { id: 'caught', name: 'Caught', key: 'stem.aquarium.aqv_caught', fill: '#93c5fd', stroke: '#1e3a8a' },
+    { id: 'bycatch', name: 'Bycatch', key: 'stem.aquarium.aqv_bycatch', fill: '#c4b5fd', stroke: '#4c1d95' },
+    { id: 'crowding', name: 'Crowding', key: 'stem.aquarium.aqv_crowding', fill: '#cbd5e1', stroke: '#334155' }
+  ];
+  // Last simulated year, species by species: fish born (growth) against fish eaten, caught and lost as bycatch.
+  function AquariumOceanBudgetFigure(props) {
+    var React = props.React, h = React.createElement, species = props.species || [], last = props.lastFlows;
+    var flows = last && typeof last === 'object' && last.flows && typeof last.flows === 'object' ? last.flows : null;
+    if (!flows) return aqvFigureFrame(h, 'ocean-budget', aqvCaption(h, __alloAQUT('stem.aquarium.aqv_ocean_budget_wait', 'Advance one year to see where the fish went: how many were born, eaten, and caught.'), { color: AQV_INK }));
+    var rows = species.filter(function (sp) { return flows[sp.id]; });
+    var CX = 170, HALF = 150, ariaParts = [], anyCrowding = false, anyFloor = false, nextY = 22;
+    var body = rows.map(function (sp) {
+      var b = aqvOceanBudgetParts(flows[sp.id]), p = b.parts, y = nextY;
+      if (p.crowding < 0) anyCrowding = true;
+      var losses = AQV_BUDGET_PARTS.map(function (part) { return { part: part, value: -p[part.id] }; }).filter(function (x) { return x.value > 0; });
+      var lossTotal = losses.reduce(function (s, x) { return s + x.value; }, 0), scale = HALF / Math.max(1, p.born, lossTotal);
+      var cursor = CX, segs = losses.map(function (x) { var w = x.value * scale; cursor -= w; return h('rect', { key: x.part.id, x: cursor, y: y + 10, width: w, height: 14, fill: x.part.fill, stroke: x.part.stroke, strokeWidth: 1 }); });
+      var sign = function (v) { return v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0'; };
+      var words = [__alloAQUT('stem.aquarium.aqv_born', 'Born') + ' ' + sign(p.born)].concat(losses.map(function (x) { return __alloAQUT(x.part.key, x.part.name) + ' ' + sign(-x.value); }));
+      var line = words.join(' · ') + ' = ' + sign(b.net) + (b.exact ? '' : ' *');
+      // Long rows (4+ parts) wrap after the third part so they stay inside the 340-unit frame.
+      var lines = words.length > 3 ? [words.slice(0, 3).join(' · ') + ' ·', words.slice(3).join(' · ') + ' = ' + sign(b.net) + (b.exact ? '' : ' *')] : [line];
+      if (!b.exact) anyFloor = true;
+      nextY = y + 50 + 16 * lines.length;
+      ariaParts.push(sp.name + ': ' + line);
+      return h('g', { key: sp.id, 'data-aqv-budget': sp.id },
+        h('text', { x: 4, y: y + 4, fontSize: 14, fontWeight: 800, fill: AQV_INK }, sp.name),
+        h('text', { x: 336, y: y + 4, textAnchor: 'end', fontSize: 14, fontWeight: 700, fill: AQV_INK }, aqvNum(flows[sp.id].before) + ' → ' + aqvNum(flows[sp.id].after)),
+        h('rect', { x: CX - HALF, y: y + 10, width: HALF * 2, height: 14, fill: '#ffffff', stroke: '#cbd5e1', strokeWidth: 1 }),
+        segs,
+        p.born > 0 && h('rect', { x: CX, y: y + 10, width: p.born * scale, height: 14, fill: '#86efac', stroke: '#14532d', strokeWidth: 1 }),
+        h('line', { x1: CX, y1: y + 6, x2: CX, y2: y + 28, stroke: AQV_INK, strokeWidth: 1.5 }),
+        lines.map(function (text, li) { return h('text', { key: 'l' + li, x: 4, y: y + 42 + li * 16, fontSize: 14, fill: AQV_INK }, text); }));
+    });
+    var height = nextY - 8;
+    return aqvFigureFrame(h, 'ocean-budget', [
+      h('svg', { key: 'svg', viewBox: '0 0 340 ' + height, role: 'img', 'aria-label': aqvFill(__alloAQUT('stem.aquarium.aqv_ocean_budget_aria', 'Year {year}: where the fish went. {rows}.'), { year: aqvNum(last.year), rows: ariaParts.join('. ') }), style: { width: '100%', maxWidth: 620, height: 'auto', display: 'block', margin: '0 auto' } }, aqvBackdrop(h),
+        h('text', { x: CX - 6, y: 12, textAnchor: 'end', fontSize: 14, fontWeight: 700, fill: '#9f1239' }, '← ' + __alloAQUT('stem.aquarium.aqv_lost', 'lost')),
+        h('text', { x: CX + 6, y: 12, fontSize: 14, fontWeight: 700, fill: '#14532d' }, __alloAQUT('stem.aquarium.aqv_born_lower', 'born') + ' →'),
+        body),
+      h('div', { key: 'legend', style: { display: 'flex', flexWrap: 'wrap', gap: '4px 12px', margin: '4px 4px 0', fontSize: 13, color: AQV_INK, fontWeight: 700 } },
+        [{ id: 'born', name: 'Born', key: 'stem.aquarium.aqv_born', fill: '#86efac', stroke: '#14532d' }].concat(AQV_BUDGET_PARTS).filter(function (part) { return part.id !== 'crowding' || anyCrowding; }).map(function (part) {
+          return h('span', { key: part.id, style: { display: 'inline-flex', alignItems: 'center', gap: 5 } },
+            h('svg', { viewBox: '0 0 16 11', width: 16, height: 11, 'aria-hidden': 'true' }, h('rect', { x: 0.5, y: 0.5, width: 15, height: 10, fill: part.fill, stroke: part.stroke, strokeWidth: 1 })),
+            __alloAQUT(part.key, part.name));
+        })),
+      aqvCaption(h, aqvFill(__alloAQUT('stem.aquarium.aqv_ocean_budget_caption', 'Year {year}. Each row has its own scale. The parts are rounded to whole fish so they add up to the change.'), { year: aqvNum(last.year) }), null, 'cap'),
+      anyFloor && aqvCaption(h, __alloAQUT('stem.aquarium.aqv_ocean_floor', '* A population cannot drop below 0, so its losses add up to more than the change.'), { color: AQV_INK }, 'floor')
+    ]);
+  }
+
+  // Designer: tank, fish (adult length) and plants (height) at one inch scale, plus the stocking gauge.
+  function AquariumDesignerTankFigure(props) {
+    var React = props.React, h = React.createElement;
+    var tank = aqvDesignerTank(props.widthIn, props.heightIn), big = aqvDesignerTank(72, 25);
+    var stock = props.stock || [], plants = props.plants || [], ratio = aqvNum(props.capacityRatio), parts = [], k = 0, tooTall = [];
+    var sub = Math.min(8, tank.h * 0.08);
+    parts.push(h('rect', { key: 'big', x: big.x, y: big.y, width: big.w, height: big.h, fill: 'none', stroke: '#94a3b8', strokeWidth: 1.5, strokeDasharray: '6 5' }));
+    parts.push(h('text', { key: 'bigL', x: big.x + big.w - 4, y: big.y - 6, textAnchor: 'end', fontSize: 24, fill: AQV_MUTED }, __alloAQUT('stem.aquarium.aqv_designer_outline', 'Dashed: 125 gal tank, same scale')));
+    parts.push(h('rect', { key: 'water', x: tank.x, y: tank.y, width: tank.w, height: tank.h, fill: '#bfdbfe', stroke: '#1e3a8a', strokeWidth: 3 }));
+    parts.push(h('rect', { key: 'sub', x: tank.x + 1.5, y: tank.bottom - sub, width: tank.w - 3, height: sub - 1.5, fill: '#d6a75f' }));
+    plants.forEach(function (row) {
+      for (var i = 0; i < Math.min(row.qty, 12); i++) {
+        var fx = ((k + 1) * 0.7548776662) % 1, x = tank.x + 6 + fx * Math.max(0, tank.w - 12), full = aqvNum(row.plant.heightInches) * tank.scale;
+        var room = tank.h - sub - 2, ht = Math.min(full, room);
+        if (full > room && tooTall.indexOf(row.plant.common) < 0) tooTall.push(row.plant.common);
+        parts.push(h('g', { key: 'p' + k },
+          h('line', { x1: x, y1: tank.bottom - sub, x2: x, y2: tank.bottom - sub - ht, stroke: row.plant.color, strokeWidth: 3, strokeLinecap: 'round' }),
+          h('ellipse', { cx: x - 4, cy: tank.bottom - sub - ht * 0.7, rx: 4, ry: Math.max(3, ht * 0.12), fill: row.plant.color, opacity: 0.85 }),
+          h('ellipse', { cx: x + 4, cy: tank.bottom - sub - ht * 0.4, rx: 4, ry: Math.max(3, ht * 0.12), fill: row.plant.color, opacity: 0.85 })));
+        k++;
+      }
+    });
+    stock.forEach(function (row) {
+      for (var i = 0; i < Math.min(row.qty, 15); i++) {
+        var b = aqvDesignerFishBox(tank, row.fish.swimZone, row.fish.adultSize, k), cy = b.y + b.ht / 2;
+        parts.push(h('g', { key: 'f' + k, 'data-aqv-fish': row.fish.id },
+          h('ellipse', { cx: b.x + b.len * 0.42, cy: cy, rx: b.len * 0.42, ry: b.ht / 2, fill: row.fish.color, stroke: '#0f172a', strokeWidth: 1 }),
+          h('polygon', { points: (b.x + b.len * 0.84) + ',' + cy + ' ' + (b.x + b.len) + ',' + (cy - b.ht * 0.45) + ' ' + (b.x + b.len) + ',' + (cy + b.ht * 0.45), fill: row.fish.accent || row.fish.color, stroke: '#0f172a', strokeWidth: 1 })));
+        k++;
+      }
+    });
+    // Labels sit at their band centres; in a small tank they spread to 26 units apart so they never touch.
+    var zoneY = function (z) { var band = (tank.h - 8) / 3, step = Math.max(band, 26); return tank.y + tank.h / 2 + (z - 1) * step + 8; };
+    [['stem.aquarium.aqv_zone_top', 'Top'], ['stem.aquarium.aqv_zone_mid', 'Middle'], ['stem.aquarium.aqv_zone_bottom', 'Bottom']].forEach(function (z, i) {
+      parts.push(h('text', { key: 'z' + i, x: tank.x - 8, y: zoneY(i), textAnchor: 'end', fontSize: 24, fontWeight: 700, fill: AQV_MUTED }, __alloAQUT(z[0], z[1])));
+      if (i) parts.push(h('line', { key: 'zl' + i, x1: tank.x, y1: tank.y + 4 + i * (tank.h - 8) / 3, x2: tank.x + tank.w, y2: tank.y + 4 + i * (tank.h - 8) / 3, stroke: '#1e3a8a', strokeOpacity: 0.35, strokeDasharray: '4 6' }));
+    });
+    parts.push(h('g', { key: 'dimW' },
+      h('line', { x1: tank.x, y1: tank.bottom + 14, x2: tank.x + tank.w, y2: tank.bottom + 14, stroke: AQV_INK, strokeWidth: 1.5 }),
+      h('line', { x1: tank.x, y1: tank.bottom + 8, x2: tank.x, y2: tank.bottom + 20, stroke: AQV_INK, strokeWidth: 1.5 }),
+      h('line', { x1: tank.x + tank.w, y1: tank.bottom + 8, x2: tank.x + tank.w, y2: tank.bottom + 20, stroke: AQV_INK, strokeWidth: 1.5 }),
+      h('text', { x: tank.x + tank.w / 2, y: tank.bottom + 38, textAnchor: 'middle', fontSize: 24, fontWeight: 800, fill: AQV_INK }, aqvFill(__alloAQUT('stem.aquarium.aqv_designer_size', '{w} in wide × {h} in tall · {gal} gal'), { w: tank.widthIn, h: tank.heightIn, gal: aqvNum(props.gallons) }))));
+    var G0 = 96, G1 = 594, GY = 296, gMax = 2, gx = function (r) { return G0 + Math.max(0, Math.min(gMax, r)) / gMax * (G1 - G0); };
+    var status = ratio > 1.2 ? ['stem.aquarium.aqv_gauge_over', 'overstocked'] : ratio > 0.9 ? ['stem.aquarium.aqv_gauge_near', 'near the limit'] : ['stem.aquarium.aqv_gauge_ok', 'room left'];
+    var fillColor = ratio > 1.2 ? '#be123c' : ratio > 0.9 ? '#b45309' : '#15803d';
+    parts.push(h('g', { key: 'gauge', 'data-aqv-gauge': (ratio * 100).toFixed(0) },
+      h('rect', { x: G0, y: GY, width: G1 - G0, height: 20, rx: 4, fill: '#ffffff', stroke: AQV_RULE, strokeWidth: 1.5 }),
+      ratio > 0 && h('rect', { x: G0, y: GY, width: gx(ratio) - G0, height: 20, rx: 4, fill: fillColor }),
+      [0.9, 1.2, gMax].map(function (m) { return h('g', { key: m }, h('line', { x1: gx(m), y1: GY - 4, x2: gx(m), y2: GY + 24, stroke: AQV_INK, strokeWidth: 2 }), h('text', { x: gx(m), y: GY - 8, textAnchor: m === gMax ? 'end' : 'middle', fontSize: 24, fill: AQV_INK }, Math.round(m * 100) + '%' + (m === gMax ? '+' : ''))); }),
+      h('text', { x: G0, y: GY + 44, fontSize: 24, fontWeight: 800, fill: AQV_INK }, aqvFill(__alloAQUT('stem.aquarium.aqv_gauge_value', 'Stocking capacity {pct}%: {status}'), { pct: (ratio * 100).toFixed(0), status: __alloAQUT(status[0], status[1]) }))));
+    var fishCount = stock.reduce(function (s, r) { return s + r.qty; }, 0);
+    var aria = aqvFill(__alloAQUT('stem.aquarium.aqv_designer_aria', 'Tank drawn to scale: {w} by {h} inches, {gal} gallons, with {fish} fish at adult length. Stocking capacity {pct}% ({status}).'), { w: tank.widthIn, h: tank.heightIn, gal: aqvNum(props.gallons), fish: fishCount, pct: (ratio * 100).toFixed(0), status: __alloAQUT(status[0], status[1]) })
+      + (tooTall.length ? ' ' + aqvFill(__alloAQUT('stem.aquarium.aqv_designer_tall_aria', 'Taller than the water: {names}.'), { names: tooTall.join(', ') }) : '');
+    return aqvFigureFrame(h, 'designer-tank', [
+      h('svg', { key: 'svg', viewBox: '0 0 600 350', role: 'img', 'aria-label': aria, style: { width: '100%', maxWidth: 640, height: 'auto', display: 'block', margin: '0 auto' } }, aqvBackdrop(h), parts),
+      tooTall.length > 0 && aqvCaption(h, aqvFill(__alloAQUT('stem.aquarium.aqv_designer_tall', 'Taller than the water, so shown cut at the top: {names}.'), { names: tooTall.join(', ') }), { color: '#92400e', fontWeight: 700 }, 'tall'),
+      aqvCaption(h, __alloAQUT('stem.aquarium.aqv_designer_caption', 'Everything uses one inch scale: fish at adult length, plants at full height. Stocking compares total fish inches with tank gallons, the rule this designer uses.'), null, 'cap')
+    ]);
+  }
+
+  // Marine: the five zones drawn to depth scale, so the thin sunlit layer is visible as thin.
+  function AquariumDepthFigure(props) {
+    var React = props.React, h = React.createElement, layout = aqvDepthLayout(props.zones, { top: 14, bottom: 286, gap: 40 });
+    var X0 = 72, X1 = 112, LX = 146, rows = layout.rows, first = rows[0];
+    var pct = first ? Math.round((first.range.bottom - first.range.top) / layout.maxDepth * 1000) / 10 : 0;
+    var ticks = [0, 5000, 10000].filter(function (m) { return m <= layout.maxDepth; });
+    var svgParts = rows.map(function (r) {
+      var sel = props.selected === r.zone.id;
+      var name = String(r.zone.name || '').split(' (')[0];
+      return h('g', { key: r.zone.id, 'data-aqv-zone': r.zone.id },
+        h('rect', { x: X0, y: r.y0, width: X1 - X0, height: Math.max(0.8, r.y1 - r.y0), fill: r.zone.id === 'sunlight' ? '#38bdf8' : r.zone.color }),
+        r.range.top > 0 && h('line', { x1: X0, y1: r.y0, x2: X1, y2: r.y0, stroke: '#cbd5e1', strokeWidth: 1 }),
+        sel && h('rect', { x: X0 - 3, y: r.y0 - 1, width: X1 - X0 + 6, height: Math.max(2, r.y1 - r.y0) + 2, fill: 'none', stroke: '#b45309', strokeWidth: 3 }),
+        h('polyline', { points: X1 + ',' + r.mid.toFixed(1) + ' ' + (X1 + 14) + ',' + r.mid.toFixed(1) + ' ' + (LX - 6) + ',' + (r.labelY - 5).toFixed(1), fill: 'none', stroke: AQV_RULE, strokeWidth: 1.2 }),
+        h('text', { x: LX, y: r.labelY, fontSize: 15, fontWeight: sel ? 900 : 800, fill: sel ? '#92400e' : AQV_INK }, name + (sel ? ' ◀' : '')),
+        h('text', { x: LX, y: r.labelY + 16, fontSize: 15, fill: AQV_MUTED }, r.range.top.toLocaleString('en-US') + '–' + r.range.bottom.toLocaleString('en-US') + ' m'));
+    });
+    var aria = aqvFill(__alloAQUT('stem.aquarium.aqv_depth_aria', 'Ocean zones drawn to depth scale from 0 to {max} m. {rows}.'), { max: layout.maxDepth.toLocaleString('en-US'), rows: rows.map(function (r) { return String(r.zone.name || '').split(' (')[0] + ' ' + r.range.top + ' to ' + r.range.bottom + ' m'; }).join('. ') });
+    return aqvFigureFrame(h, 'depth', [
+      h('svg', { key: 'svg', viewBox: '0 0 370 296', role: 'img', 'aria-label': aria, style: { width: '100%', maxWidth: 520, height: 'auto', display: 'block', margin: '0 auto' } }, aqvBackdrop(h),
+        ticks.map(function (m) { return h('g', { key: 't' + m }, h('line', { x1: X0 - 6, y1: layout.yOf(m), x2: X0, y2: layout.yOf(m), stroke: AQV_INK, strokeWidth: 1.5 }), h('text', { x: X0 - 9, y: layout.yOf(m) + 5, textAnchor: 'end', fontSize: 15, fill: AQV_MUTED }, m.toLocaleString('en-US') + ' m')); }),
+        svgParts,
+        h('rect', { x: X0, y: layout.top, width: X1 - X0, height: layout.bottom - layout.top, fill: 'none', stroke: AQV_INK, strokeWidth: 1.5 })),
+      first && aqvCaption(h, aqvFill(__alloAQUT('stem.aquarium.aqv_depth_caption', 'Drawn to scale. The {zone} is {depth} m deep: only {pct}% of the {max} m column.'), { zone: String(first.zone.name || '').split(' (')[0], depth: (first.range.bottom - first.range.top).toLocaleString('en-US'), pct: pct, max: layout.maxDepth.toLocaleString('en-US') }), null, 'cap')
+    ]);
+  }
 
   if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function') window.StemLab.registerTool('aquarium', {
     icon: '\uD83D\uDC20',
@@ -22940,26 +23414,11 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
             var next = Object.assign({}, before);
             var notice = Object.assign({ version: 0, milestones: 0, collapses: 0 }, before.oceanAdvanceNotice || {});
             for (var yearIndex = 0; yearIndex < years; yearIndex++) {
-              var newPop = Object.assign({}, next.oceanPop || { sardines: 800, tuna: 200, sharks: 50 });
-              var rate = typeof next.harvestRate === 'number' && isFinite(next.harvestRate) ? next.harvestRate : 20;
-              var protectedPercent = typeof next.mpaPercent === 'number' && isFinite(next.mpaPercent) ? next.mpaPercent : 10;
-              var harvestFactor = next.isOpenSeason !== false ? rate / 100 : 0;
-              var mpaFactor = 1 - protectedPercent / 100;
-              var size = next.meshSize || 'medium';
-              var bycatchMult = size === 'small' ? 0.15 : size === 'medium' ? 0.05 : 0.02;
-              var yearRevenue = 0, yearBycatch = 0;
-              OCEAN_SPECIES.forEach(function (sp) {
-                var N = newPop[sp.id], growth = sp.r * N * (1 - N / sp.K), predation = 0;
-                if (sp.id === 'sardines') predation = 0.003 * N * newPop.tuna;
-                if (sp.id === 'tuna') predation = 0.004 * N * newPop.sharks;
-                var harvest = sp.id !== 'sharks' ? harvestFactor * mpaFactor * N * 0.1 : harvestFactor * mpaFactor * N * 0.03;
-                var bycatch = sp.id === 'sharks' ? harvest * bycatchMult * 3 : 0;
-                yearBycatch += bycatch;
-                yearRevenue += harvest * sp.value;
-                newPop[sp.id] = Math.max(0, Math.round(N + growth - predation - harvest - bycatch));
-              });
+              // One shared step (file scope) so the "where the fish went" picture reads these same numbers.
+              var yearStep = aquariumOceanYearStep(next.oceanPop || { sardines: 800, tuna: 200, sharks: 50 }, next, OCEAN_SPECIES);
+              var newPop = yearStep.pop, yearRevenue = yearStep.revenue, yearBycatch = yearStep.bycatch;
               var newYear = (next.oceanYear || 0) + 1;
-              var collapsed = newPop.sardines < 50 || newPop.tuna < 20;
+              var collapsed = yearStep.collapsed;
               if (collapsed && !next.oceanCollapsed) notice.collapses++;
               if (!collapsed && newYear % 5 === 0) notice.milestones++;
               next = Object.assign({}, next, {
@@ -22967,7 +23426,8 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                 oceanRevenue: (next.oceanRevenue || 0) + Math.round(yearRevenue),
                 oceanBycatch: (next.oceanBycatch || 0) + Math.round(yearBycatch),
                 oceanHistory: (next.oceanHistory || []).concat([{ year: newYear, sardines: newPop.sardines, tuna: newPop.tuna, sharks: newPop.sharks, revenue: Math.round(yearRevenue) }]).slice(-50),
-                oceanCollapsed: collapsed
+                oceanCollapsed: collapsed,
+                oceanLastFlows: { year: newYear, flows: yearStep.flows }
               });
             }
             notice.version++;
@@ -22991,7 +23451,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
 
               harvestRate: 20, meshSize: 'medium', mpaPercent: 10, isOpenSeason: true,
 
-              oceanHistory: [], oceanYear: 0, oceanRevenue: 0, oceanBycatch: 0,
+              oceanHistory: [], oceanYear: 0, oceanRevenue: 0, oceanBycatch: 0, oceanLastFlows: null,
 
               oceanCollapsed: false, oceanScenario: null
 
@@ -25377,30 +25837,11 @@ React.createElement('section', { id: workspaceA11yId + '-panel-observe', 'data-a
 
                   })()),
 
-                  // Nitrogen cycle mini-diagram
+                  // Nitrogen cycle picture: beakers = the readings above; arrow widths = the last simulated hour's
+                  // flows from lastEcosystemExchange (the same snapshot the matter-budget ledger reads).
 
-                  !chemTooltip && React.createElement("div", { className: "mt-3 flex items-center justify-center gap-1 text-[0.6875rem] text-slate-600 bg-gradient-to-r from-red-50/50 via-orange-50/50 to-green-50/50 rounded-xl p-2.5 border border-slate-100" },
-
-                    React.createElement("span", { className: "font-bold text-red-500" }, "NH\u2083"),
-
-                    React.createElement("span", null, " \u2192 "),
-
-                    React.createElement("span", { className: "text-[0.6875rem] text-slate-600" }, __alloT('stem.aquarium.nitrosomonas_2', "Nitrosomonas")),
-
-                    React.createElement("span", null, " \u2192 "),
-
-                    React.createElement("span", { className: "font-bold text-orange-500" }, "NO\u2082"),
-
-                    React.createElement("span", null, " \u2192 "),
-
-                    React.createElement("span", { className: "text-[0.6875rem] text-slate-600" }, __alloT('stem.aquarium.nitrobacter_2', "Nitrobacter")),
-
-                    React.createElement("span", null, " \u2192 "),
-
-                    React.createElement("span", { className: "font-bold text-green-500" }, "NO\u2083"),
-
-                    React.createElement("span", { className: "ml-1 text-slate-600" }, __alloT('stem.aquarium.nitrogen_cycle', "(Nitrogen Cycle)"))
-
+                  !chemTooltip && React.createElement("div", { className: "mt-3" },
+                    React.createElement(AquariumNitrogenFigure, { React: React, values: waterChem, exchange: lastEcosystemExchange, paused: aquariumVisualPaused })
                   )
 
                 ),
@@ -28077,7 +28518,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
 
                       if (sc.id === 'recover') {
 
-                        updMulti({ oceanScenario: sc.id, oceanPop: { sardines: 30, tuna: 10, sharks: 5 }, harvestRate: 0, oceanYear: 0, oceanHistory: [], oceanRevenue: 0, oceanBycatch: 0, oceanCollapsed: true });
+                        updMulti({ oceanScenario: sc.id, oceanPop: { sardines: 30, tuna: 10, sharks: 5 }, harvestRate: 0, oceanYear: 0, oceanHistory: [], oceanRevenue: 0, oceanBycatch: 0, oceanCollapsed: true, oceanLastFlows: null });
 
                       } else if (sc.id === 'free' || sc.id === 'feed' || sc.id === 'balance') {
 
@@ -28153,89 +28594,13 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
 
 
 
-              // Population history chart (enhanced with gradients, rounded bars, K reference line)
+              // Population history: each species as a percent of its own K. The old stacked bars used one
+              // 1000-fish scale for all three and drew a "K" line that matched none of them.
+              React.createElement("div", { 'data-aquarium-ocean-figures': 'true', className: "grid grid-cols-1 lg:grid-cols-2 gap-3 items-start" },
+              oceanHistory.length > 0 && React.createElement("div", { 'data-aquarium-ocean-history': 'true', className: "space-y-2" },
 
-              oceanHistory.length > 1 && React.createElement("div", { 'data-aquarium-ocean-history': 'true', className: "bg-white rounded-xl p-3 border border-slate-400" },
-
-                React.createElement("h4", { className: "text-xs font-bold text-slate-700 mb-2 flex items-center gap-2" }, __alloT('stem.aquarium.population_history', "\uD83D\uDCC8 Population History"), React.createElement("span", { className: "text-[0.6875rem] text-slate-600 font-normal" }, "last " + Math.min(20, oceanHistory.length) + " years")),
-
-                React.createElement("div", { 'aria-hidden': true, className: "relative", style: { height: '96px' } },
-
-                  // Carrying capacity reference line (100% K)
-
-                  React.createElement("div", {
-
-                    style: { position: 'absolute', top: '0px', left: 0, right: 0, height: '1px', borderTop: '1.5px dashed #b91c1c', zIndex: 2, pointerEvents: 'none' }
-
-                  }),
-
-                  React.createElement("span", {
-
-                    style: { position: 'absolute', top: '-8px', right: 0, fontSize: '11px', fontWeight: 'bold', color: '#b91c1c', zIndex: 2 }
-
-                  }, "K"),
-
-                  // 50% reference line
-
-                  React.createElement("div", {
-
-                    style: { position: 'absolute', top: '40px', left: 0, right: 0, height: '1px', borderTop: '1px dashed rgba(148,163,184,0.25)', zIndex: 2, pointerEvents: 'none' }
-
-                  }),
-
-                  // Bars container
-
-                  React.createElement("div", { className: "flex items-end gap-px h-full" },
-
-                    oceanHistory.slice(-20).map(function (h, i) {
-
-                      var maxPop = 1000;
-
-                      return React.createElement("div", { key: i, className: "flex-1 flex flex-col gap-px justify-end h-full" },
-
-                        React.createElement("div", { style: { height: Math.max(1, h.sardines / maxPop * 80) + 'px', background: 'linear-gradient(180deg, #0369a1, #075985)', borderRadius: '3px 3px 0 0' }, title: 'Yr ' + h.year + ' — Sardines: ' + h.sardines }),
-
-                        React.createElement("div", { style: { height: Math.max(1, h.tuna / maxPop * 80) + 'px', background: 'linear-gradient(180deg, #2563eb, #1e40af)', borderRadius: '1px' }, title: 'Yr ' + h.year + ' — Tuna: ' + h.tuna }),
-
-                        React.createElement("div", { style: { height: Math.max(1, h.sharks / maxPop * 80) + 'px', background: 'linear-gradient(180deg, #4f46e5, #312e81)', borderRadius: '0 0 3px 3px' }, title: 'Yr ' + h.year + ' — Sharks: ' + h.sharks })
-
-                      );
-
-                    })
-
-                  ),
-
-                  // Year markers (every 5th)
-
-                  React.createElement("div", { className: "flex justify-between", style: { position: 'absolute', bottom: '-12px', left: 0, right: 0 } },
-
-                    oceanHistory.slice(-20).map(function (h, i, arr) {
-
-                      var yearNum = h.year;
-
-                      return (i === 0 || i === arr.length - 1 || yearNum % 5 === 0)
-
-                        ? React.createElement("span", { key: i, style: { fontSize: '11px', color: '#475569', fontWeight: 'bold', flex: 1, textAlign: 'center' } }, 'Y' + yearNum)
-
-                        : React.createElement("span", { key: i, style: { flex: 1 } });
-
-                    })
-
-                  )
-
-                ),
-
-                React.createElement("div", { className: "flex flex-wrap gap-3 mt-4 text-[0.6875rem]" },
-
-                  React.createElement("span", { className: "font-bold", style: { color: '#075985' } }, __alloT('stem.aquarium.sardines_2', "\u25CF Sardines")),
-
-                  React.createElement("span", { className: "font-bold", style: { color: '#2563eb' } }, __alloT('stem.aquarium.tuna_2', "\u25CF Tuna")),
-
-                  React.createElement("span", { className: "font-bold", style: { color: '#4f46e5' } }, __alloT('stem.aquarium.sharks_2', "\u25CF Sharks")),
-
-                  React.createElement("span", { className: "ml-auto font-bold", style: { color: '#b91c1c', fontSize: '11px' } }, __alloT('stem.aquarium.k_carrying_capacity', "- - K = Carrying Capacity"))
-
-                ),
+                React.createElement("h4", { className: "text-xs font-bold text-slate-700 mb-2 flex items-center gap-2" }, __alloT('stem.aquarium.population_history', "📈 Population History"), React.createElement("span", { className: "text-[0.6875rem] text-slate-600 font-normal" }, "last " + Math.min(20, oceanHistory.length) + " years")),
+                React.createElement(AquariumOceanTrendFigure, { React: React, history: oceanHistory, species: OCEAN_SPECIES }),
                 React.createElement('details', { 'data-aquarium-ocean-history-data': 'true', className: 'mt-3 rounded-lg border border-slate-300 bg-slate-50' },
                   React.createElement('summary', { className: 'cursor-pointer px-3 py-2 text-xs font-bold text-blue-900', style: { minHeight: 44 } }, __alloT('stem.aquarium.view_population_data', 'View population data')),
                   React.createElement('div', { className: 'p-2', style: { overflowX: 'auto' } },
@@ -28255,6 +28620,11 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                   )
                 )
 
+              ),
+              React.createElement("div", { 'data-aquarium-ocean-budget': 'true', className: "space-y-2" },
+                React.createElement("h4", { className: "text-xs font-bold text-slate-700 mb-2" }, __alloT('stem.aquarium.aqv_ocean_budget_title', "Where the fish went last year")),
+                React.createElement(AquariumOceanBudgetFigure, { React: React, species: OCEAN_SPECIES, lastFlows: d.oceanLastFlows })
+              )
               ),
 
 
@@ -28502,6 +28872,9 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                   quizComplete && React.createElement("div", { className: "ml-auto text-[0.6875rem] font-bold", style: { color: statusColor } }, __alloT('stem.aquarium.badge_unlocked', '🏅 Badge unlocked'))
                 );
               })(),
+
+              // Zones drawn to depth scale (the bands below are equal height, so the thin sunlit layer looked thick).
+              React.createElement(AquariumDepthFigure, { React: React, zones: OCEAN_ZONES, selected: selectedZone }),
 
               // Native zone disclosures keep species controls outside the toggle.
               React.createElement("div", { className: "rounded-xl overflow-hidden border-2 border-blue-300", 'data-aquarium-ocean-zones': 'true' },
@@ -29128,6 +29501,11 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
               if (params.DO < 5) alerts.push({ severity: 'critical', text: __alloT('stem.aquarium.dissolved_oxygen_is_dangerously_low_in', 'Dissolved oxygen is dangerously low. Increase surface agitation and air stones.') });
               if (params.CO2 > 35) alerts.push({ severity: 'warning', text: __alloT('stem.aquarium.co_above_35_ppm_risks_gassing_fish_red', 'CO\u2082 above 35 ppm risks gassing fish. Reduce injection rate; verify drop checker.') });
               if (alerts.length === 0) alerts.push({ severity: 'success', text: __alloT('stem.aquarium.all_parameters_within_healthy_ranges_m', 'All parameters within healthy ranges. Maintain current schedule.') });
+              // One stage rule for the chips and the beaker picture.
+              var waterStageIdx = (function () {
+                var amm = +params.ammonia || 0, ni = +params.nitrite || 0, na = +params.nitrate || 0;
+                return (amm < 0.25 && ni < 0.25 && na >= 5) ? 3 : (ni >= 0.25 ? 2 : (amm >= 0.25 ? 1 : 0));
+              })();
               return React.createElement('div', { className: 'space-y-3', 'data-aquarium-waterlab': 'true' },
                 React.createElement('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'data-aquarium-water-status': 'true', className: waterScenarioFeedback[0] ? 'rounded-lg border border-violet-200 bg-violet-50 p-2 text-xs text-violet-900' : 'sr-only' }, waterScenarioFeedback[0] ? React.createElement('span', { key: waterScenarioFeedback[0].serial }, __alloT('stem.aquarium.scenario_loaded', 'Scenario loaded') + ': ' + waterScenarioFeedback[0].name) : ''),
                 React.createElement('div', { className: 'rounded-2xl border-2 border-violet-300 bg-gradient-to-br from-violet-50 via-white to-purple-50 p-3' },
@@ -29138,6 +29516,11 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                   ),
                   React.createElement('p', { className: 'text-xs text-slate-700 leading-relaxed' },
                     __alloT('stem.aquarium.drag_the_sliders_to_see_how_water_chem', 'Drag the sliders to see how water chemistry parameters interact. The diagnosis panel updates in real time with warnings, recommended actions, and color-coded ideal ranges. Load a scenario from the right column to compare healthy vs. stressed tanks.'))
+                ),
+                // Pictures driven by the same slider values: nitrogen beakers + stage, and the oxygen-holding curve.
+                React.createElement('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-3', 'data-aquarium-water-figures': 'true' },
+                  React.createElement(AquariumNitrogenFigure, { React: React, lab: true, values: params, stage: waterStageIdx }),
+                  React.createElement(AquariumOxygenFigure, { React: React, temp: params.temp, dissolved: params.DO, tMin: CHEMISTRY_SLIDER_DEFAULTS.temp.min, tMax: CHEMISTRY_SLIDER_DEFAULTS.temp.max, dMax: CHEMISTRY_SLIDER_DEFAULTS.DO.max })
                 ),
                 React.createElement('div', { className: 'grid grid-cols-1 lg:grid-cols-12 gap-3' },
                   // Sliders column
@@ -29183,8 +29566,7 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                     // where THIS tank sits in the cycle (the core fishkeeping concept). The static
                     // NH3->NO2->NO3 diagram elsewhere explains the path; this shows your position on it.
                     (function () {
-                      var amm = +params.ammonia || 0, ni = +params.nitrite || 0, na = +params.nitrate || 0;
-                      var stageIdx = (amm < 0.25 && ni < 0.25 && na >= 5) ? 3 : (ni >= 0.25 ? 2 : (amm >= 0.25 ? 1 : 0));
+                      var stageIdx = waterStageIdx;
                       var STAGES = [
                         { k: 'Fresh', color: '#64748b', desc: __alloT('stem.aquarium.new_water_no_ammonia_source_yet_cyclin', 'New water, no ammonia source yet — cycling has not begun.') },
                         { k: 'NH₃ spike', color: '#dc2626', desc: __alloT('stem.aquarium.ammonia_is_rising_toxic_nitrosomonas_b', 'Ammonia is rising (toxic). Nitrosomonas bacteria begin converting it to nitrite.') },
@@ -29346,59 +29728,11 @@ aiEventHistory.length > 0 && React.createElement("div", { className: "bg-gradien
                     })
                   )
                 ),
-                // SVG visualization
-                React.createElement('div', { className: 'rounded-2xl border-2 border-pink-300 bg-white p-2 overflow-hidden' },
-                  React.createElement('svg', {
-                    viewBox: '0 0 600 300', width: '100%', height: '300',
-                    style: { background: 'linear-gradient(180deg,#dbeafe 0%,#93c5fd 60%,#60a5fa 100%)', borderRadius: '12px' },
-                    role: 'img', 'aria-label': 'Aquarium tank visualization with ' + totalFish + ' fish'
-                  },
-                    // Substrate
-                    React.createElement('rect', { x: 0, y: 270, width: 600, height: 30, fill: '#a16207' }),
-                    React.createElement('rect', { x: 0, y: 265, width: 600, height: 8, fill: '#92400e', opacity: 0.6 }),
-                    // Plants
-                    plantList.map(function (p, pi) {
-                      var plant = DESIGNER_PLANT_CATALOG.filter(function (x) { return x.id === p.id; })[0];
-                      if (!plant) return null;
-                      var stems = [];
-                      for (var i = 0; i < p.qty; i++) {
-                        var cx = 30 + ((pi * 70 + i * 28) % 540);
-                        var plantH = Math.min(220, plant.heightInches * 8);
-                        stems.push(React.createElement('g', { key: pi + '-' + i },
-                          React.createElement('rect', { x: cx - 2, y: 270 - plantH, width: 4, height: plantH, fill: plant.color, rx: 2 }),
-                          React.createElement('ellipse', { cx: cx - 6, cy: 270 - plantH * 0.85, rx: 6, ry: 14, fill: plant.color, opacity: 0.85 }),
-                          React.createElement('ellipse', { cx: cx + 6, cy: 270 - plantH * 0.65, rx: 6, ry: 14, fill: plant.color, opacity: 0.85 }),
-                          React.createElement('ellipse', { cx: cx, cy: 270 - plantH * 0.4, rx: 6, ry: 14, fill: plant.color, opacity: 0.85 })
-                        ));
-                      }
-                      return stems;
-                    }),
-                    // Fish
-                    (function () {
-                      var fishElements = [];
-                      var seed = 0;
-                      stockList.forEach(function (s, si) {
-                        var f = DESIGNER_FISH_CATALOG.filter(function (x) { return x.id === s.id; })[0];
-                        if (!f) return;
-                        for (var i = 0; i < Math.min(s.qty, 15); i++) {
-                          seed++;
-                          var x = ((seed * 73) % 560) + 20;
-                          var zoneY = f.swimZone === 'top' ? 30 + (seed * 17 % 50)
-                            : f.swimZone === 'mid' ? 100 + (seed * 13 % 100)
-                            : 220 + (seed * 11 % 40);
-                          var size = 4 + Math.min(14, f.adultSize * 1.2);
-                          fishElements.push(React.createElement('g', { key: 'fish-' + si + '-' + i },
-                            React.createElement('ellipse', { cx: x, cy: zoneY, rx: size, ry: size * 0.5, fill: f.color, stroke: f.accent, 'stroke-width': 0.5 }),
-                            React.createElement('polygon', { points: (x - size) + ',' + zoneY + ' ' + (x - size - size * 0.6) + ',' + (zoneY - size * 0.4) + ' ' + (x - size - size * 0.6) + ',' + (zoneY + size * 0.4), fill: f.color }),
-                            React.createElement('circle', { cx: x + size * 0.5, cy: zoneY - size * 0.15, r: 1.2, fill: '#000' })
-                          ));
-                        }
-                      });
-                      return fishElements;
-                    })(),
-                    // Tank dimension labels
-                    React.createElement('text', { x: 6, y: 14, fontSize: 10, fontWeight: 700, fill: '#1e3a8a' }, dWidthIn + '" wide \u00d7 ' + dHeightIn + '" tall \u00b7 ' + tankSize + 'g')
-                  )
+                // Tank picture at one inch scale (replaces a fixed 600 x 300 box that looked the same for every size).
+                React.createElement('div', { 'data-aquarium-designer-figure': 'true' },
+                  React.createElement(AquariumDesignerTankFigure, { React: React, widthIn: dWidthIn, heightIn: dHeightIn, gallons: tankSize, capacityRatio: stockList.length ? capacityRatio : 0,
+                    stock: stockList.map(function (s) { var f = DESIGNER_FISH_CATALOG.filter(function (x) { return x.id === s.id; })[0]; return f ? { fish: f, qty: s.qty } : null; }).filter(Boolean),
+                    plants: plantList.map(function (p) { var pl = DESIGNER_PLANT_CATALOG.filter(function (x) { return x.id === p.id; })[0]; return pl ? { plant: pl, qty: p.qty } : null; }).filter(Boolean) })
                 ),
                 // Stock summary
                 React.createElement('div', { className: 'grid grid-cols-1 lg:grid-cols-12 gap-3' },

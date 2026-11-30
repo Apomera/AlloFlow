@@ -1539,7 +1539,8 @@
         rowClass: 'ls-read-row',
         wrapSelector: '.ls-wrap',
         anchorSelectors: ['.lk-card', '[data-ls-prompt]'],
-        getText: function () {
+        // 2026-11-30: getParts gives the parts getText joins, so Read aloud can play a recording of each part.
+        getParts: function () {
           var parts = [];
           var add = function (s) {
             var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
@@ -1574,7 +1575,10 @@
             add((item && item.prompt) || 'Count the bills and coins.');
             add(L.life_money_directions);
           }
-          return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+          return parts;
+        },
+        getText: function () {
+          return this.getParts().map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
         },
         // 2026-11-29: the choices that show as text right now, read after the question, in the order on screen: the
         // answer buttons, the store items of a budget, the steps to put in order, or the clothes and loads of a laundry
@@ -2996,6 +3000,8 @@
       adapters: isProbe ? ADAPTERS : undefined,
       core: isProbe ? { soundAnswerMatches: function () { return false; } } : undefined,
       readAloud: readAloudOn,
+      // 2026-11-30: the recordings Read aloud can play (packets_read_aloud_life_skills.js), unless the caller gives its own or false.
+      readAloudClips: opts.readAloudClips !== undefined ? (opts.readAloudClips || null) : ((root && root.AlloPacketReadAloudClips && root.AlloPacketReadAloudClips.life_skills) || null),
       extraCss: EXTRA_CSS,
       labels: opts.labels,
       teacherCode: opts.teacherCode,

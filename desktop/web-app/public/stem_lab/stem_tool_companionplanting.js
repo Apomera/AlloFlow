@@ -2331,9 +2331,327 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   `;
 
 
+  // ── Three Sisters season model (STEAM visuals pass 2026-11-30) ──
+  // The Sisters mode had meters, a Grow button and speed buttons, but nothing ever advanced a day, so the
+  // season could not grow or reach harvest. This day step reuses numbers the tool already has: crop days and
+  // N effects (CG_PLANTS), the in-season legume share (CG_LEGUME_IN_SEASON_SHARE), the tested Three Sisters
+  // pair bonuses (CG_COMPANIONS), the Sisters season factors, and cgSimulateDay's stress and health rules.
+  // Squash shade, weed and soil-temperature numbers below are model guesses, not field figures.
+  var CP_SISTERS_MODEL = {
+    crops: ['corn', 'beans', 'squash'],
+    days: { corn: 90, beans: 60, squash: 95 },
+    nEffect: { corn: -1, beans: 2, squash: -1 },
+    nPerEffect: 0.3, legumeInSeasonShare: 0.2,
+    pair: { 'corn|beans': 18, 'corn|squash': 15, 'beans|squash': 12 },
+    seasons: [
+      { growth: 1.0, pestRate: 0.6, moistureDecay: 1.5, ambientTemp: 18 },
+      { growth: 1.4, pestRate: 1.3, moistureDecay: 2.5, ambientTemp: 30 },
+      { growth: 0.6, pestRate: 0.4, moistureDecay: 1.0, ambientTemp: 15 },
+      { growth: 0.0, pestRate: 0.1, moistureDecay: 0.5, ambientTemp: 4 }
+    ],
+    coverAt: 0.5, shadeWaterCut: 0.4, weedPerGrowth: 1, shadeWeedCut: 0.7, weedCrowd: 55, weedCrowdGrowth: 0.8, soilTempPull: 0.1,
+    monoCrops: ['corn', 'corn', 'corn'], historyCap: 160
+  };
+  function cpSisNum(value, lo, hi, fallback) { return typeof value === 'number' && isFinite(value) ? Math.max(lo, Math.min(hi, value)) : fallback; }
+  function cpSisClamp(value) { return Math.max(0, Math.min(100, value)); }
+  function companionSistersCrops(planted) {
+    return CP_SISTERS_MODEL.crops.filter(function (id) { return !!(planted && planted[id]); });
+  }
+  function companionSistersUnique(crops) { return (crops || []).filter(function (id, i, all) { return all.indexOf(id) === i && CP_SISTERS_MODEL.days[id]; }); }
+  // Saved state is input: every field is clamped, and a missing field gets the Sisters starting value.
+  function companionSistersBed(raw) {
+    raw = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    var g = raw.growth && typeof raw.growth === 'object' && !Array.isArray(raw.growth) ? raw.growth : {};
+    var growth = {};
+    CP_SISTERS_MODEL.crops.forEach(function (id) { growth[id] = cpSisNum(g[id], 0, CP_SISTERS_MODEL.days[id], 0); });
+    return { day: Math.floor(cpSisNum(raw.day, 0, 1e6, 0)), growth: growth, moisture: cpSisNum(raw.moisture, 0, 100, 60), nitrogen: cpSisNum(raw.nitrogen, 0, 100, 35),
+      pests: cpSisNum(raw.pests, 0, 100, 10), weeds: cpSisNum(raw.weeds, 0, 100, 15), health: cpSisNum(raw.health, 0, 100, 100), soilTemp: cpSisNum(raw.soilTemp, -10, 45, 20) };
+  }
+  function companionSistersBonus(id, crops) {
+    var total = 0, seen = {};
+    (crops || []).forEach(function (other) {
+      if (other === id || seen[other]) return;
+      seen[other] = true;
+      total += CP_SISTERS_MODEL.pair[id + '|' + other] || CP_SISTERS_MODEL.pair[other + '|' + id] || 0;
+    });
+    return total;
+  }
+  function companionSistersSeason(day) { return Math.floor((day % 120) / 30); }
+  function companionSistersCover(bed, crops) {
+    if ((crops || []).indexOf('squash') < 0) return 0;
+    return Math.min(1, bed.growth.squash / (CP_SISTERS_MODEL.days.squash * CP_SISTERS_MODEL.coverAt));
+  }
+  // One day for one bed. Stress uses yesterday's soil, like cgSimulateDay.
+  function companionSistersDay(raw, crops) {
+    var M = CP_SISTERS_MODEL, bed = companionSistersBed(raw);
+    crops = crops || [];
+    var sf = M.seasons[companionSistersSeason(bed.day)];
+    var cover = companionSistersCover(bed, crops);
+    var bonusSum = 0;
+    crops.forEach(function (id) { bonusSum += companionSistersBonus(id, crops); });
+    var avgBonus = crops.length ? bonusSum / crops.length : 0;
+    var growth = Object.assign({}, bed.growth);
+    companionSistersUnique(crops).forEach(function (id) {
+      var rate = sf.growth * (1 + companionSistersBonus(id, crops) / 100);
+      if (bed.moisture < 20) rate *= 0.3;
+      if (bed.pests > 30) rate *= 0.7;
+      if (bed.nitrogen < 15 && M.nEffect[id] < 0) rate *= 0.5;
+      if (bed.weeds > M.weedCrowd) rate *= M.weedCrowdGrowth;
+      growth[id] = Math.min(M.days[id], growth[id] + rate);
+    });
+    var nDelta = 0;
+    crops.forEach(function (id) { var full = (M.nEffect[id] || 0) * M.nPerEffect; nDelta += M.nEffect[id] > 0 ? full * M.legumeInSeasonShare : full; });
+    var pestRate = sf.pestRate * (avgBonus > 0 ? Math.max(0.2, 1 - avgBonus / 50) : 1);
+    var health = bed.health;
+    if (bed.moisture < 15) health -= 2;
+    if (bed.moisture > 90) health -= 1;
+    if (bed.pests > 50) health -= 1.5;
+    if (bed.weeds > M.weedCrowd) health -= 0.5;
+    if (avgBonus > 10) health += 0.3;
+    return { day: bed.day + 1, growth: growth,
+      moisture: cpSisClamp(bed.moisture - sf.moistureDecay * (1 - M.shadeWaterCut * cover)),
+      nitrogen: cpSisClamp(bed.nitrogen + nDelta),
+      pests: cpSisClamp(bed.pests + pestRate),
+      weeds: cpSisClamp(bed.weeds + M.weedPerGrowth * sf.growth * (1 - M.shadeWeedCut * cover)),
+      health: cpSisClamp(health),
+      soilTemp: bed.soilTemp + (sf.ambientTemp - bed.soilTemp) * M.soilTempPull };
+  }
+  // The Sisters care buttons' existing effects, applied the same way to either bed.
+  function companionSistersCare(raw, actionId) {
+    var bed = companionSistersBed(raw);
+    if (actionId === 'water') bed.moisture = Math.min(100, bed.moisture + 30);
+    else if (actionId === 'compost') bed.nitrogen = Math.min(100, bed.nitrogen + 20);
+    else if (actionId === 'weed') bed.weeds = Math.max(0, bed.weeds - 25);
+    else if (actionId === 'inspect') { bed.health = Math.min(100, bed.health + 5); bed.pests = Math.max(0, bed.pests - 10); }
+    else if (actionId === 'mulch') { bed.soilTemp = bed.soilTemp + (22 - bed.soilTemp) * 0.3; bed.moisture = Math.min(100, bed.moisture + 10); }
+    return bed;
+  }
+  function companionSistersReadout(raw, crops) {
+    var M = CP_SISTERS_MODEL, bed = companionSistersBed(raw), unique = companionSistersUnique(crops);
+    var pct = {};
+    M.crops.forEach(function (id) { pct[id] = unique.indexOf(id) >= 0 ? bed.growth[id] / M.days[id] * 100 : 0; });
+    var has = { corn: unique.indexOf('corn') >= 0, beans: unique.indexOf('beans') >= 0, squash: unique.indexOf('squash') >= 0 };
+    var growthPct = unique.length ? unique.reduce(function (sum, id) { return sum + pct[id]; }, 0) / unique.length : 0;
+    var cover = companionSistersCover(bed, crops);
+    // Same formula as cgLegumeResidueNitrogen: the N a bean plant holds until its roots and leftovers break down.
+    var storedN = has.beans ? M.nEffect.beans * M.nPerEffect * (1 - M.legumeInSeasonShare) * bed.growth.beans : 0;
+    var climb = has.beans && has.corn ? Math.min(pct.beans, pct.corn) : 0;
+    var ready = unique.length > 0 && unique.every(function (id) { return bed.growth[id] >= M.days[id]; });
+    var season = companionSistersSeason(bed.day);
+    return { bed: bed, pct: pct, has: has, growthPct: growthPct, cover: cover, storedN: storedN, climb: climb, ready: ready, season: season, frost: season === 3,
+      synCornBeans: climb, synBeansSoil: has.beans ? pct.beans : 0, synSquashAll: cover * 100 };
+  }
+  function companionSistersPoint(milpa, mono, crops) {
+    var a = companionSistersReadout(milpa, crops), b = companionSistersReadout(mono, CP_SISTERS_MODEL.monoCrops);
+    return { day: a.bed.day, m: a.bed.moisture, n: a.bed.nitrogen, w: a.bed.weeds, p: a.bed.pests, g: a.growthPct,
+      cm: b.bed.moisture, cn: b.bed.nitrogen, cw: b.bed.weeds, cp: b.bed.pests, cg: b.growthPct };
+  }
+  function companionSistersHistory(raw) {
+    return (Array.isArray(raw) ? raw : []).filter(function (p) {
+      return p && typeof p === 'object' && typeof p.day === 'number' && isFinite(p.day) && ['m', 'n', 'w', 'p', 'g', 'cm', 'cn', 'cw', 'cp', 'cg'].every(function (k) { return typeof p[k] === 'number' && isFinite(p[k]); });
+    });
+  }
+  // Runs up to n days. The season ends when every planted sister is fully grown, or when winter (frost) arrives.
+  function companionSistersAdvance(state, n) {
+    var crops = state.crops || [], milpa = companionSistersBed(state.milpa), mono = companionSistersBed(state.mono);
+    var history = companionSistersHistory(state.history);
+    if (!history.length) history.push(companionSistersPoint(milpa, mono, crops));
+    var steps = 0, end = null;
+    for (var i = 0; i <= n; i++) {
+      var r = companionSistersReadout(milpa, crops);
+      if (r.ready) { end = 'ready'; break; }
+      if (r.frost) { end = 'frost'; break; }
+      if (i === n) break;
+      milpa = companionSistersDay(milpa, crops);
+      mono = companionSistersDay(mono, CP_SISTERS_MODEL.monoCrops);
+      history.push(companionSistersPoint(milpa, mono, crops));
+      steps++;
+    }
+    if (history.length > CP_SISTERS_MODEL.historyCap) history = history.slice(history.length - CP_SISTERS_MODEL.historyCap);
+    return { milpa: milpa, mono: mono, history: history, steps: steps, end: end };
+  }
+
+  // ── Mound cross-section geometry (pure; drawn by companionSistersSvg) ──
+  // Soil layout: roots and nodules in the top band (to rootBot), nitrogen dots below it, value labels under the soil.
+  var CP_SIS_GEOM = { bedW: 170, gap: 20, ground: 128, soilTop: 134, rootBot: 174, soilBot: 238, stalkMax: 100, h: 290 };
+  function companionSistersBedGeom(readout, kind) {
+    var G = CP_SIS_GEOM, r = readout, bed = r.bed, cx = G.bedW / 2, mono = kind === 'mono';
+    var stalkH = r.has.corn ? 8 + G.stalkMax * r.pct.corn / 100 : 0;
+    var stalks = !r.has.corn ? [] : (mono ? [cx - 48, cx, cx + 48] : [cx]).map(function (x) { return { x: x, top: G.ground - stalkH, h: stalkH }; });
+    var beans = null;
+    if (!mono && r.has.beans) {
+      // The vine climbs only as high as the corn holds it up (the model's corn-bean support).
+      var climbH = r.has.corn ? G.stalkMax * r.climb / 100 : 0;
+      beans = { x: r.has.corn ? cx : cx + 30, top: G.ground - Math.max(climbH, r.has.corn ? 0 : 6 + 18 * r.pct.beans / 100), climbH: climbH, pods: r.pct.beans >= 70 };
+    }
+    var coverW = !mono && r.has.squash ? Math.round(r.cover * (G.bedW - 16)) : 0;
+    var leafN = coverW > 0 ? Math.max(1, Math.round(coverW / 22)) : 0;
+    var leaves = [];
+    for (var li = 0; li < leafN; li++) leaves.push({ x: leafN === 1 ? cx : cx - coverW / 2 + 11 + (coverW - 22) * li / (leafN - 1), y: G.ground - 4 - (li % 2) * 5 });
+    var weedXs = [14, 156, 32, 138, 50, 120, 68, 102, 24, 146];
+    var weeds = weedXs.slice(0, Math.max(0, Math.min(10, Math.round(bed.weeds / 10))));
+    var bugSpots = [];
+    stalks.forEach(function (s, si) { bugSpots.push({ x: s.x + (si % 2 ? -7 : 7), y: s.top + s.h * 0.35 }, { x: s.x + (si % 2 ? 7 : -7), y: s.top + s.h * 0.7 }); });
+    leaves.forEach(function (leaf) { bugSpots.push({ x: leaf.x + 4, y: leaf.y - 6 }); });
+    for (var fi = 0; bugSpots.length < 10; fi++) bugSpots.push({ x: 20 + (fi * 37) % 130, y: G.ground - 3 });
+    var bugs = bugSpots.slice(0, Math.max(0, Math.min(10, Math.round(bed.pests / 10))));
+    var waterTop = G.soilBot - (G.soilBot - G.soilTop) * bed.moisture / 100;
+    var nDots = [];
+    var nCount = Math.max(0, Math.min(20, Math.round(bed.nitrogen / 5)));
+    for (var ni = 0; ni < nCount; ni++) nDots.push({ x: 18 + (ni % 5) * 30 + (Math.floor(ni / 5) % 2) * 15, y: G.rootBot + 8 + Math.floor(ni / 5) * 13 });
+    var nodules = beans ? Math.round(r.pct.beans / 100 * 8) : 0;
+    return {
+      kind: kind, cx: cx, stalks: stalks, ear: r.pct.corn >= 70, tassel: r.pct.corn >= 55, beans: beans, nodules: nodules,
+      leaves: leaves, fruit: r.pct.squash >= 70 && leaves.length > 0, coverW: coverW, weeds: weeds, bugs: bugs, waterTop: waterTop, nDots: nDots,
+      // Same rounding as the readings table beside the picture.
+      values: { water: Math.round(bed.moisture), n: Math.round(bed.nitrogen) }
+    };
+  }
+  function companionSistersSvg(React, milpaGeom, monoGeom, titles, ariaLabel) {
+    var h = React.createElement, G = CP_SIS_GEOM;
+    function pill(key, x, y, text) {
+      var w = Math.round(String(text).length * 7.6 + 10);
+      return h('g', { key: key }, h('rect', { x: x, y: y - 14, width: w, height: 19, rx: 4, fill: '#0f172a', opacity: 0.88 }),
+        h('text', { x: x + 5, y: y, fontSize: 13, fontWeight: 700, fill: '#ffffff' }, text));
+    }
+    function bedEls(g, x0, title) {
+      var els = [];
+      els.push(h('rect', { key: 'sky', x: 0, y: 0, width: G.bedW, height: G.ground, fill: '#e0f2fe' }));
+      els.push(h('text', { key: 'title', x: 6, y: 17, fontSize: 14, fontWeight: 800, fill: '#0f172a' }, title));
+      els.push(h('rect', { key: 'soil', x: 0, y: G.ground, width: G.bedW, height: G.soilBot - G.ground, fill: '#7c4a24' }));
+      els.push(h('rect', { key: 'top', x: 0, y: G.ground, width: G.bedW, height: G.soilTop - G.ground, fill: '#a16207' }));
+      els.push(h('rect', { key: 'water', 'data-cp-sis-water': g.kind, x: 0, y: g.waterTop, width: G.bedW, height: Math.max(0, G.soilBot - g.waterTop), fill: '#3b82f6', opacity: 0.6 }));
+      g.stalks.forEach(function (s, i) {
+        for (var ri = -2; ri <= 2; ri++) els.push(h('path', { key: 'root' + i + ri, d: 'M' + s.x + ' ' + G.soilTop + ' q' + (ri * 6) + ' 14 ' + (ri * 11) + ' ' + (22 + Math.abs(ri) * 4), fill: 'none', stroke: '#f5e6c8', strokeWidth: 1.4, opacity: s.h > 10 ? 0.9 : 0.5 }));
+      });
+      if (g.beans) {
+        var bx = g.beans.x;
+        // Bean root runs right and down inside the root band; its nodules sit along it (never over the N dots).
+        els.push(h('path', { key: 'broot', d: 'M' + (bx + 4) + ' ' + G.soilTop + ' Q' + (bx + 14) + ' ' + (G.soilTop + 30) + ' ' + (bx + 44) + ' ' + (G.rootBot - 6), fill: 'none', stroke: '#f5e6c8', strokeWidth: 1.8 }));
+        for (var no = 0; no < g.nodules; no++) {
+          var t = (no + 1) / (g.nodules + 1), u = 1 - t;
+          var px = u * u * (bx + 4) + 2 * u * t * (bx + 14) + t * t * (bx + 44), py = u * u * G.soilTop + 2 * u * t * (G.soilTop + 30) + t * t * (G.rootBot - 6);
+          els.push(h('circle', { key: 'nod' + no, 'data-cp-sis-nodule': true, cx: Math.round(px + (no % 2 ? 4 : -4)), cy: Math.round(py), r: 3.2, fill: '#f9a8d4', stroke: '#831843', strokeWidth: 1 }));
+        }
+      }
+      g.nDots.forEach(function (dot, i) { els.push(h('circle', { key: 'n' + i, 'data-cp-sis-ndot': g.kind, cx: dot.x, cy: dot.y, r: 3.4, fill: '#4ade80', stroke: '#052e16', strokeWidth: 1.2 })); });
+      g.stalks.forEach(function (s, i) {
+        els.push(h('line', { key: 'st' + i, 'data-cp-sis-stalk': g.kind, x1: s.x, y1: G.ground, x2: s.x, y2: s.top, stroke: '#4d7c0f', strokeWidth: 4, strokeLinecap: 'round' }));
+        for (var ly = G.ground - 14, side = 1; ly > s.top + 8; ly -= 20, side = -side) els.push(h('path', { key: 'lf' + i + ly, d: 'M' + s.x + ' ' + ly + ' q' + (side * 14) + ' -10 ' + (side * 24) + ' -2', fill: 'none', stroke: '#65a30d', strokeWidth: 3, strokeLinecap: 'round' }));
+        if (g.ear) els.push(h('ellipse', { key: 'ear' + i, cx: s.x + 5, cy: s.top + s.h * 0.45, rx: 4, ry: 9, fill: '#eab308', stroke: '#854d0e', strokeWidth: 1 }));
+        if (g.tassel) els.push(h('path', { key: 'ts' + i, d: 'M' + s.x + ' ' + s.top + ' l-6 -8 M' + s.x + ' ' + s.top + ' l0 -10 M' + s.x + ' ' + s.top + ' l6 -8', stroke: '#a16207', strokeWidth: 2, strokeLinecap: 'round' }));
+      });
+      if (g.beans) {
+        var b = g.beans, pts = [], yy = G.ground, k = 0;
+        for (; yy > b.top; yy -= 9, k++) pts.push((b.x + (k % 2 ? 6 : -6)) + ' ' + yy);
+        pts.push(b.x + ' ' + b.top);
+        els.push(h('polyline', { key: 'vine', 'data-cp-sis-vine': true, points: pts.join(' '), fill: 'none', stroke: '#15803d', strokeWidth: 2.5, strokeLinejoin: 'round' }));
+        pts.forEach(function (p, i) { if (i % 2 === 1) { var xy = p.split(' '); els.push(h('circle', { key: 'bl' + i, cx: Number(xy[0]), cy: Number(xy[1]), r: 4, fill: '#22c55e', stroke: '#14532d', strokeWidth: 1 })); } });
+        if (b.pods) [0.3, 0.6].forEach(function (f, i) { els.push(h('rect', { key: 'pod' + i, x: b.x + 6, y: G.ground - (G.ground - b.top) * f, width: 4, height: 12, rx: 2, fill: '#166534' })); });
+      }
+      g.leaves.forEach(function (leaf, i) {
+        els.push(h('ellipse', { key: 'sq' + i, 'data-cp-sis-leaf': true, cx: leaf.x, cy: leaf.y, rx: 13, ry: 7, fill: '#3f7d20', stroke: '#1a3d0c', strokeWidth: 1.2 }));
+        els.push(h('path', { key: 'sv' + i, d: 'M' + (leaf.x - 8) + ' ' + leaf.y + ' L' + (leaf.x + 8) + ' ' + leaf.y, stroke: '#a3e635', strokeWidth: 1 }));
+      });
+      if (g.fruit) [0.25, 0.75].forEach(function (f, i) { var leaf = g.leaves[Math.min(g.leaves.length - 1, Math.floor(f * g.leaves.length))]; els.push(h('ellipse', { key: 'fr' + i, cx: leaf.x + 6, cy: G.ground - 2, rx: 7, ry: 5, fill: '#ea580c', stroke: '#7c2d12', strokeWidth: 1 })); });
+      // Weeds poke up through the leaves so every tuft in the count stays visible.
+      g.weeds.forEach(function (x, i) { els.push(h('path', { key: 'wd' + i, 'data-cp-sis-weed': g.kind, d: 'M' + (x - 5) + ' ' + G.ground + ' L' + (x - 2) + ' ' + (G.ground - 15) + ' L' + x + ' ' + (G.ground - 5) + ' L' + (x + 2) + ' ' + (G.ground - 17) + ' L' + (x + 5) + ' ' + G.ground, fill: '#a3a33a', stroke: '#3f3f0e', strokeWidth: 1.2 })); });
+      g.bugs.forEach(function (bug, i) {
+        els.push(h('g', { key: 'bug' + i, 'data-cp-sis-bug': g.kind }, h('ellipse', { cx: bug.x, cy: bug.y, rx: 3.5, ry: 2.5, fill: '#7f1d1d' }),
+          h('path', { d: 'M' + (bug.x - 4) + ' ' + (bug.y - 2) + ' l-2 -2 M' + (bug.x + 4) + ' ' + (bug.y - 2) + ' l2 -2', stroke: '#7f1d1d', strokeWidth: 1 })));
+      });
+      // Value labels sit under the soil, so they never hide a dot, a nodule or the water line.
+      els.push(pill('pn', 2, G.soilBot + 22, titles[3] + ' ' + g.values.n + '%'));
+      els.push(pill('pw', 2, G.soilBot + 46, titles[2] + ' ' + g.values.water + '%'));
+      return h('g', { key: g.kind, transform: 'translate(' + x0 + ' 0)' }, els);
+    }
+    return h('svg', { className: 'cp-sis-svg', viewBox: '0 0 ' + (G.bedW * 2 + G.gap) + ' ' + G.h, role: 'img', 'aria-label': ariaLabel, 'data-cp-fig': 'sisters-mound' },
+      bedEls(milpaGeom, 0, titles[0]),
+      h('line', { x1: G.bedW + G.gap / 2, y1: 4, x2: G.bedW + G.gap / 2, y2: G.h - 4, stroke: '#64748b', strokeWidth: 1.5, strokeDasharray: '4 4' }),
+      bedEls(monoGeom, G.bedW + G.gap, titles[1]));
+  }
+
+  // ── Season chart geometry: one metric, Three Sisters (solid) vs corn alone (dashed) ──
+  // Chart text is 14 units: the chart is ~318 px wide on a 390 px phone, so 14 units render at about 12.4 px.
+  var CP_SIS_CHART = { w: 360, h: 186, x0: 36, x1: 252, y0: 14, y1: 146 };
+  var CP_SIS_METRICS = { m: ['m', 'cm'], n: ['n', 'cn'], w: ['w', 'cw'], p: ['p', 'cp'], g: ['g', 'cg'] };
+  function companionSistersChartGeom(rawHistory, metric, startDay) {
+    var C = CP_SIS_CHART, pts = companionSistersHistory(rawHistory), keys = Object.prototype.hasOwnProperty.call(CP_SIS_METRICS, metric) ? CP_SIS_METRICS[metric] : CP_SIS_METRICS.m;
+    if (pts.length < 2) return null;
+    var start = typeof startDay === 'number' && isFinite(startDay) ? startDay : pts[0].day;
+    var t0 = Math.max(0, pts[0].day - start), t1 = Math.max(t0 + 30, pts[pts.length - 1].day - start);
+    function x(day) { return C.x0 + (day - start - t0) / (t1 - t0) * (C.x1 - C.x0); }
+    function y(v) { return C.y1 - cpSisClamp(v) / 100 * (C.y1 - C.y0); }
+    function line(k) { return pts.map(function (p) { return Math.round(x(p.day) * 10) / 10 + ',' + Math.round(y(p[k]) * 10) / 10; }).join(' '); }
+    var last = pts[pts.length - 1];
+    var a = { value: Math.round(last[keys[0]]), y: y(last[keys[0]]) }, b = { value: Math.round(last[keys[1]]), y: y(last[keys[1]]) };
+    a.labelY = a.y + 5; b.labelY = b.y + 5;
+    if (Math.abs(a.y - b.y) < 18) {
+      var mid = (a.y + b.y) / 2, aHigher = a.y < b.y || (a.y === b.y && a.value >= b.value);
+      a.labelY = mid + (aHigher ? -9 : 9) + 5; b.labelY = mid + (aHigher ? 9 : -9) + 5;
+    }
+    // Keep both end labels inside the frame and at least 17 units apart (one 14-unit text line).
+    var lo = C.y0 + 10, hi = C.y1 + 12, top = a.labelY <= b.labelY ? a : b, bottom = top === a ? b : a;
+    top.labelY = Math.max(lo, Math.min(top.labelY, hi - 17));
+    bottom.labelY = Math.min(hi, Math.max(bottom.labelY, top.labelY + 17));
+    if (bottom.labelY - top.labelY < 17) top.labelY = bottom.labelY - 17;
+    return { milpa: line(keys[0]), mono: line(keys[1]), a: a, b: b, t0: t0, t1: t1, nowX: x(last.day), lastT: last.day - start };
+  }
+  function companionSistersChartSvg(React, geom, labels, ariaLabel) {
+    var h = React.createElement, C = CP_SIS_CHART;
+    var grid = [0, 50, 100].map(function (v) {
+      var yy = C.y1 - v / 100 * (C.y1 - C.y0);
+      return h('g', { key: 'g' + v }, h('line', { x1: C.x0, y1: yy, x2: C.x1, y2: yy, stroke: '#cbd5e1', strokeWidth: 1 }),
+        h('text', { x: C.x0 - 4, y: yy + 4, fontSize: 14, textAnchor: 'end', fill: '#334155' }, String(v)));
+    });
+    return h('svg', { className: 'cp-sis-svg', viewBox: '0 0 ' + C.w + ' ' + C.h, role: 'img', 'aria-label': ariaLabel, 'data-cp-fig': 'sisters-chart' },
+      grid,
+      h('line', { x1: geom.nowX, y1: C.y0, x2: geom.nowX, y2: C.y1, stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '2 3' }),
+      h('polyline', { points: geom.mono, fill: 'none', stroke: '#b45309', strokeWidth: 2.5, strokeDasharray: '6 4', 'data-cp-sis-line': 'mono' }),
+      h('polyline', { points: geom.milpa, fill: 'none', stroke: '#047857', strokeWidth: 3, 'data-cp-sis-line': 'milpa' }),
+      h('text', { x: C.x1 + 5, y: geom.a.labelY, fontSize: 14, fontWeight: 800, fill: '#065f46' }, labels[0] + ' ' + geom.a.value + labels[2]),
+      h('text', { x: C.x1 + 5, y: geom.b.labelY, fontSize: 14, fontWeight: 800, fill: '#92400e' }, labels[1] + ' ' + geom.b.value + labels[2]),
+      h('text', { x: C.x0, y: C.y1 + 18, fontSize: 14, fill: '#334155' }, String(geom.t0)),
+      h('text', { x: C.x1, y: C.y1 + 18, fontSize: 14, textAnchor: 'end', fill: '#334155' }, String(geom.t1)),
+      h('text', { x: (C.x0 + C.x1) / 2, y: C.y1 + 33, fontSize: 14, textAnchor: 'middle', fill: '#334155' }, labels[3]));
+  }
+  // Plays the season: one model step per tick. Reduced motion (read live, also inside each tick) jumps to the end.
+  function CompanionSistersPlayer(props) {
+    var React = props.React, h = React.createElement;
+    var state = React.useState(false), playing = state[0], setPlaying = state[1];
+    var stepRef = React.useRef(props.onStep);
+    stepRef.current = props.onStep;
+    function reduced() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+    React.useEffect(function () {
+      if (!playing || props.done) return undefined;
+      var id = setInterval(function () {
+        if (reduced()) { setPlaying(false); stepRef.current(9999, true); return; }
+        stepRef.current(props.speed, false);
+      }, 600);
+      return function () { clearInterval(id); };
+    }, [playing, props.speed, props.done]);
+    React.useEffect(function () { if (props.done && playing) setPlaying(false); }, [props.done, playing]);
+    return h('button', { type: 'button', className: 'cp-sis-btn cp-sis-primary', disabled: !!(props.done || props.disabled), 'aria-pressed': playing ? 'true' : 'false', 'data-cp-sis-play': true,
+      onClick: function () {
+        if (reduced()) { stepRef.current(9999, true); return; }
+        if (playing) { setPlaying(false); stepRef.current(0, true); } else setPlaying(true);
+      } }, playing ? props.pauseLabel : props.playLabel);
+  }
+  var CP_SISTERS_CSS = '.cp-sis-grid{display:grid;gap:12px;margin-top:10px}@media(min-width:900px){.cp-sis-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}' +
+    '.cp-sis-btn{min-height:44px;min-width:44px;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:800;border:2px solid #047857;background:#ffffff;color:#065f46;cursor:pointer}' +
+    '.cp-sis-btn.cp-sis-primary,.cp-sis-btn[aria-pressed=true]{background:#047857;color:#ffffff}.cp-sis-btn:disabled{opacity:.55;cursor:not-allowed}' +
+    '.cp-sis-btn:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}.cp-sis-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}' +
+    '.cp-sis-table{width:100%;border-collapse:collapse;font-size:13px;color:#0f172a}.cp-sis-table th,.cp-sis-table td{padding:6px;border-bottom:1px solid #a7f3d0;text-align:right}' +
+    '.cp-sis-table th:first-child,.cp-sis-table td:first-child{text-align:left}.cp-sis-table thead th{font-size:12px;color:#334155}' +
+    '.cp-sis-svg{display:block;width:100%;max-width:540px;height:auto;margin:0 auto}.cp-sis-svg[data-cp-fig=sisters-chart]{max-width:520px}.cp-sis-note{font-size:13px;line-height:1.45;color:#334155;margin:0}' +
+    '.cp-sis-box{border:1px solid #a7f3d0;border-radius:12px;background:#ffffff;padding:10px}' +
+    '.theme-contrast .cp-sis-box{background:#000000 !important;border-color:#ffff00 !important}.theme-contrast .cp-sis-box svg text{fill:#ffff00}.theme-contrast .cp-sis-table th,.theme-contrast .cp-sis-table td{border-bottom-color:#ffff00}' +
+    '@media(forced-colors:active){.cp-sis-btn{border:2px solid ButtonText}.cp-sis-box{border:1px solid CanvasText}}';
+
   window.StemLab.registerTool('companionPlanting', {
     icon: '\uD83C\uDF31',
     label: "Companion Planting Lab",
+    _sisters: { model: CP_SISTERS_MODEL, bed: companionSistersBed, day: companionSistersDay, readout: companionSistersReadout, advance: companionSistersAdvance, history: companionSistersHistory, bedGeom: companionSistersBedGeom, chartGeom: companionSistersChartGeom },
     desc: "Grow a Three Sisters garden by season, manage soil and pests, and learn which plants help or harm each other.",
     color: 'slate',
     category: 'science',
@@ -3174,32 +3492,169 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
           };
           var activeWorkspaceActions = workspaceActionSets[gardenWorkspace] || [];
 
+          // ── Three Sisters season lab (visuals pass 2026-11-30): one model drives the mound picture, the
+          // comparison table, the season chart, the meters and the canvas. ──
+          var sisCrops = companionSistersCrops({ corn: cornPlanted, beans: beansPlanted, squash: squashPlanted });
+          var sisMilpaRaw = { day: day, growth: d.sisGrowth, moisture: moisture, nitrogen: nitrogenLevel, pests: pestPressure, weeds: weedCover, health: plantHealth, soilTemp: soilTemp };
+          var sisMonoRaw = (d.sisMono && typeof d.sisMono === 'object' && !Array.isArray(d.sisMono)) ? d.sisMono : Object.assign({}, sisMilpaRaw, { growth: null });
+          var sisStart = (typeof d.sisStart === 'number' && isFinite(d.sisStart)) ? d.sisStart : day;
+          var sisHistory = companionSistersHistory(d.sisHistory);
+          var sisMilpa = companionSistersReadout(sisMilpaRaw, sisCrops);
+          var sisMono = companionSistersReadout(sisMonoRaw, CP_SISTERS_MODEL.monoCrops);
+          var sisForecast = (d.sisForecast && typeof d.sisForecast === 'object' && ['sisters', 'corn', 'same'].indexOf(d.sisForecast.pick) >= 0) ? d.sisForecast : null;
+          var sisMetric = (typeof d.sisMetric === 'string' && Object.prototype.hasOwnProperty.call(CP_SIS_METRICS, d.sisMetric)) ? d.sisMetric : 'm';
+          var sisDaysIn = Math.max(0, day - sisStart);
+          var sisP30 = null;
+          for (var sisI = 0; sisI < sisHistory.length; sisI++) { if (sisHistory[sisI].day - sisStart === 30) { sisP30 = sisHistory[sisI]; break; } }
+          var sisCheck = null;
+          if (sisP30) {
+            var sisA = Math.round(sisP30.m), sisB = Math.round(sisP30.cm);
+            sisCheck = { a: sisA, b: sisB, actual: sisA - sisB >= 3 ? 'sisters' : sisB - sisA >= 3 ? 'corn' : 'same' };
+          }
+          function cgSisSummary(r, rm, end, start) {
+            var text = __alloFill(__alloT('stem.companionplanting.sis_status', 'Day {value1} since planting. Three Sisters bed: water {value2}%, soil N {value3}%, growth {value4}%. Corn alone: water {value5}%, soil N {value6}%, growth {value7}%.'), {
+              value1: Math.max(0, r.bed.day - start), value2: Math.round(r.bed.moisture), value3: Math.round(r.bed.nitrogen), value4: Math.round(r.growthPct),
+              value5: Math.round(rm.bed.moisture), value6: Math.round(rm.bed.nitrogen), value7: Math.round(rm.growthPct) });
+            if (end === 'ready') text += ' ' + __alloT('stem.companionplanting.sis_end_ready', 'Every sister is fully grown. Time to harvest.');
+            if (end === 'frost') text += ' ' + __alloT('stem.companionplanting.sis_end_frost', 'Winter frost ended the season. Harvest what grew.');
+            return text;
+          }
+          // n model days for both beds; announce=true writes the result to the live status line.
+          function cgSisStep(n, announce) {
+            if (typeof setLabToolData !== 'function') return;
+            setLabToolData(function (prev) {
+              var prevObj = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
+              var cp = Object.assign({}, (prevObj.companionPlanting && typeof prevObj.companionPlanting === 'object') ? prevObj.companionPlanting : {});
+              if (cp.phase !== 'grow') return prev;
+              var crops = companionSistersCrops({ corn: cp.cornPlanted, beans: cp.beansPlanted, squash: cp.squashPlanted });
+              var milpaRaw = { day: cp.day, growth: cp.sisGrowth, moisture: cp.moisture, nitrogen: cp.nitrogenLevel, pests: cp.pestPressure, weeds: cp.weedCover, health: cp.plantHealth, soilTemp: cp.soilTemp };
+              var startBed = companionSistersBed(milpaRaw);
+              var monoRaw = (cp.sisMono && typeof cp.sisMono === 'object' && !Array.isArray(cp.sisMono)) ? cp.sisMono : Object.assign({}, startBed, { growth: null });
+              if (typeof cp.sisStart !== 'number' || !isFinite(cp.sisStart)) cp.sisStart = startBed.day;
+              var run = companionSistersAdvance({ crops: crops, milpa: milpaRaw, mono: monoRaw, history: cp.sisHistory }, Math.max(0, Math.floor(n) || 0));
+              var r = companionSistersReadout(run.milpa, crops), rm = companionSistersReadout(run.mono, CP_SISTERS_MODEL.monoCrops);
+              cp.day = run.milpa.day; cp.sisGrowth = run.milpa.growth; cp.moisture = run.milpa.moisture; cp.nitrogenLevel = run.milpa.nitrogen;
+              cp.pestPressure = run.milpa.pests; cp.weedCover = run.milpa.weeds; cp.plantHealth = run.milpa.health; cp.soilTemp = run.milpa.soilTemp;
+              cp.sisMono = run.mono; cp.sisHistory = run.history;
+              cp.growthTime = r.growthPct; cp.synCornBeans = r.synCornBeans; cp.synBeansSoil = r.synBeansSoil; cp.synSquashAll = r.synSquashAll;
+              if (run.end) { cp.phase = 'harvest'; cp.sisEnd = run.end; }
+              if (announce || run.end) cp.sisSay = cgSisSummary(r, rm, run.end, cp.sisStart);
+              return Object.assign({}, prevObj, { companionPlanting: cp });
+            });
+          }
+          function renderSistersLab() {
+            var T = __alloT;
+            var milpaGeom = companionSistersBedGeom(sisMilpa, 'milpa'), monoGeom = companionSistersBedGeom(sisMono, 'mono');
+            var mb = sisMilpa.bed, cb = sisMono.bed;
+            var aria = __alloFill(T('stem.companionplanting.sis_mound_aria', 'Two garden beds, {value1} days since planting. Three Sisters bed: corn {value2}% grown, bean vine up the corn {value3}%, squash leaves cover {value4}% of the soil, water {value5}%, soil nitrogen {value6}%, weeds {value7}%, pests {value8}%. Corn-alone bed: corn {value9}% grown, water {value10}%, soil nitrogen {value11}%, weeds {value12}%, pests {value13}%.'), {
+              value1: sisDaysIn, value2: Math.round(sisMilpa.pct.corn), value3: Math.round(sisMilpa.climb), value4: Math.round(sisMilpa.cover * 100), value5: Math.round(mb.moisture), value6: Math.round(mb.nitrogen), value7: Math.round(mb.weeds), value8: Math.round(mb.pests),
+              value9: Math.round(sisMono.pct.corn), value10: Math.round(cb.moisture), value11: Math.round(cb.nitrogen), value12: Math.round(cb.weeds), value13: Math.round(cb.pests) });
+            var rows = [
+              { id: 'growth', label: T('stem.companionplanting.sis_row_growth', 'Growth'), a: sisMilpa.growthPct, b: sisMono.growthPct },
+              { id: 'water', label: T('stem.companionplanting.sis_row_water', 'Water in soil'), a: mb.moisture, b: cb.moisture },
+              { id: 'n', label: T('stem.companionplanting.sis_row_n', 'Soil nitrogen'), a: mb.nitrogen, b: cb.nitrogen },
+              { id: 'weeds', label: T('stem.companionplanting.sis_row_weeds', 'Weeds'), a: mb.weeds, b: cb.weeds },
+              { id: 'pests', label: T('stem.companionplanting.sis_row_pests', 'Pests'), a: mb.pests, b: cb.pests },
+              { id: 'health', label: T('stem.companionplanting.sis_row_health', 'Plant health'), a: mb.health, b: cb.health }
+            ];
+            var forecastOptions = [
+              { id: 'sisters', label: T('stem.companionplanting.sis_fc_sisters', 'Three Sisters bed') },
+              { id: 'corn', label: T('stem.companionplanting.sis_fc_corn', 'Corn-alone bed') },
+              { id: 'same', label: T('stem.companionplanting.sis_fc_same', 'About the same') }
+            ];
+            var pickLabel = function (id) { var hit = forecastOptions.filter(function (o) { return o.id === id; })[0]; return hit ? hit.label : id; };
+            var needForecast = phase === 'grow' && !sisForecast;
+            var chartGeom = companionSistersChartGeom(sisHistory, sisMetric, sisStart);
+            var metricChips = [
+              { id: 'm', label: T('stem.companionplanting.sis_m_water', 'Water') },
+              { id: 'n', label: T('stem.companionplanting.sis_m_n', 'Soil N') },
+              { id: 'w', label: T('stem.companionplanting.sis_m_weeds', 'Weeds') },
+              { id: 'p', label: T('stem.companionplanting.sis_m_pests', 'Pests') },
+              { id: 'g', label: T('stem.companionplanting.sis_m_growth', 'Growth') }
+            ];
+            var metricName = metricChips.filter(function (m) { return m.id === sisMetric; })[0].label;
+            return h('section', { 'data-cp-sisters-lab': true, 'aria-labelledby': 'cp-sis-title', style: { background: '#f8fafc', border: '1px solid #a7f3d0', borderRadius: 16, padding: 12, color: '#0f172a' } },
+              h('style', null, CP_SISTERS_CSS),
+              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
+                h('div', null,
+                  h('div', { style: { fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#047857' } }, T('stem.companionplanting.sis_kicker', 'Season lab')),
+                  h('h4', { id: 'cp-sis-title', style: { fontSize: 18, fontWeight: 900, margin: '2px 0 0', color: '#0f172a' } }, T('stem.companionplanting.sis_title', 'Three Sisters bed vs. corn alone'))),
+                h('span', { 'data-cp-sis-day': true, style: { fontSize: 13, fontWeight: 800, color: '#065f46', background: '#ecfdf5', border: '1px solid #6ee7b7', borderRadius: 999, padding: '4px 10px' } },
+                  seasonName + ' · ' + __alloFill(T('stem.companionplanting.sis_days_in', '{value1} days since planting'), { value1: sisDaysIn }))),
+              h('p', { className: 'cp-sis-note', style: { marginTop: 4 } }, T('stem.companionplanting.sis_fair', 'Both beds start with the same soil and get the same care. Only the planting is different: the right bed has three corn plants.')),
+              h('div', { className: 'cp-sis-grid' },
+                h('figure', { style: { margin: 0 } },
+                  companionSistersSvg(React, milpaGeom, monoGeom, [T('stem.companionplanting.sis_bed_milpa', 'Three Sisters'), T('stem.companionplanting.sis_bed_mono', 'Corn alone'), T('stem.companionplanting.sis_m_water', 'Water'), T('stem.companionplanting.sis_m_n', 'Soil N')], aria),
+                  h('figcaption', { className: 'cp-sis-note', style: { marginTop: 6 } }, T('stem.companionplanting.sis_legend', 'Blue = water in the soil. Green dots = soil nitrogen (1 dot = 5%). Pink beads = root nodules on the beans. Spiky tufts = weeds (1 tuft = 10%). Dark red bugs = pests (1 bug = 10%).'))),
+                h('div', { className: 'space-y-2' },
+                  h('div', { className: 'cp-sis-box' },
+                    h('table', { className: 'cp-sis-table', 'data-cp-sis-table': true },
+                      h('caption', { className: 'sr-only' }, T('stem.companionplanting.sis_table_caption', 'Model readings for both beds')),
+                      h('thead', null, h('tr', null, h('th', { scope: 'col' }, __alloFill(T('stem.companionplanting.sis_table_day', 'Day {value1}'), { value1: sisDaysIn })), h('th', { scope: 'col' }, T('stem.companionplanting.sis_bed_milpa', 'Three Sisters')), h('th', { scope: 'col' }, T('stem.companionplanting.sis_bed_mono', 'Corn alone')))),
+                      h('tbody', null, rows.map(function (row) {
+                        return h('tr', { key: row.id, 'data-cp-sis-row': row.id }, h('th', { scope: 'row', style: { fontWeight: 700 } }, row.label), h('td', { style: { fontWeight: 800, color: '#065f46' } }, Math.round(row.a) + '%'), h('td', { style: { fontWeight: 800, color: '#92400e' } }, Math.round(row.b) + '%'));
+                      }))),
+                    sisMilpa.has.beans && h('p', { className: 'cp-sis-note', style: { marginTop: 6 }, 'data-cp-sis-stored': true }, __alloFill(T('stem.companionplanting.sis_stored', 'Nitrogen held in the bean plants: +{value1} soil N. It goes into the soil when the roots and leftovers break down after harvest.'), { value1: Math.round(sisMilpa.storedN) }))),
+                  phase === 'plant' && h('p', { className: 'cp-sis-note' }, T('stem.companionplanting.sis_plant_hint', 'Plant the three sisters, then press Grow. The corn-alone bed is the comparison.')),
+                  phase === 'plant' && cpSeedRow,
+                  phase === 'grow' && h('div', { className: 'cp-sis-box', 'data-cp-sis-forecast': sisForecast ? sisForecast.pick : 'open' },
+                    h('p', { className: 'cp-sis-note', style: { fontWeight: 800, color: '#0f172a' } }, T('stem.companionplanting.sis_fc_q', 'Forecast first: after 30 days with the same care, which bed will hold more water in its soil?')),
+                    sisHistory.length < 2 ? h('div', { className: 'cp-sis-row', role: 'group', 'aria-label': T('stem.companionplanting.sis_fc_group', 'Your forecast'), style: { marginTop: 6 } }, forecastOptions.map(function (o) {
+                      return h('button', { key: o.id, type: 'button', className: 'cp-sis-btn', 'aria-pressed': sisForecast && sisForecast.pick === o.id ? 'true' : 'false', 'data-cp-sis-pick': o.id,
+                        onClick: function () { upd('sisForecast', { pick: o.id, day: day }); } }, o.label);
+                    })) : h('p', { className: 'cp-sis-note', style: { marginTop: 4 } }, __alloFill(T('stem.companionplanting.sis_fc_yours', 'Your forecast: {value1}.'), { value1: sisForecast ? pickLabel(sisForecast.pick) : T('stem.companionplanting.sis_fc_none', 'none') })),
+                    sisCheck && sisForecast && h('p', { className: 'cp-sis-note', role: 'status', 'data-cp-sis-check': sisCheck.actual === sisForecast.pick ? 'match' : 'differ', style: { marginTop: 6, fontWeight: 700, color: '#0f172a' } },
+                      __alloFill(T('stem.companionplanting.sis_fc_result', 'Day 30 check: Three Sisters bed {value1}% water, corn-alone bed {value2}%.'), { value1: sisCheck.a, value2: sisCheck.b }) + ' ' +
+                      (sisCheck.actual === sisForecast.pick ? T('stem.companionplanting.sis_fc_match', 'That matches your forecast.') : __alloFill(T('stem.companionplanting.sis_fc_differ', 'The model says: {value1}. Look at the squash leaves over the soil.'), { value1: pickLabel(sisCheck.actual) })))),
+                  phase === 'grow' && h('div', { className: 'cp-sis-row', role: 'group', 'aria-label': T('stem.companionplanting.sis_run_group', 'Run the season') },
+                    h('button', { type: 'button', className: 'cp-sis-btn', disabled: needForecast, 'data-cp-sis-step': 1, onClick: function () { cgSisStep(1, true); } }, T('stem.companionplanting.sis_next_day', 'Next day')),
+                    h('button', { type: 'button', className: 'cp-sis-btn', disabled: needForecast, 'data-cp-sis-step': 10, onClick: function () { cgSisStep(10, true); } }, T('stem.companionplanting.sis_ten_days', '+10 days')),
+                    h(CompanionSistersPlayer, { React: React, speed: growSpeed, done: phase !== 'grow', disabled: needForecast, onStep: cgSisStep,
+                      playLabel: __alloFill(T('stem.companionplanting.sis_play', 'Play ({value1}x)'), { value1: growSpeed }), pauseLabel: T('stem.companionplanting.sis_pause', 'Pause') }),
+                    h('button', { type: 'button', className: 'cp-sis-btn', disabled: needForecast, 'data-cp-sis-step': 'end', onClick: function () { cgSisStep(9999, true); } }, T('stem.companionplanting.sis_finish', 'Finish season'))),
+                  phase === 'grow' && needForecast && h('p', { className: 'cp-sis-note' }, T('stem.companionplanting.sis_need_fc', 'Pick a forecast to start the season.')),
+                  phase === 'grow' && cpActionBar,
+                  phase === 'harvest' && h('div', { className: 'cp-sis-box' },
+                    h('p', { className: 'cp-sis-note', style: { fontWeight: 800, color: '#0f172a' } }, d.sisEnd === 'frost' ? T('stem.companionplanting.sis_end_frost', 'Winter frost ended the season. Harvest what grew.') : T('stem.companionplanting.sis_end_ready', 'Every sister is fully grown. Time to harvest.')),
+                    h('button', { type: 'button', className: 'cp-sis-btn cp-sis-primary', style: { marginTop: 6 }, 'data-cp-sis-goto-harvest': true, onClick: function () { try { var el = document.getElementById('cp-sis-harvest'); if (el) { el.scrollIntoView({ block: 'start' }); el.focus(); } } catch (e) {} } }, T('stem.companionplanting.sis_goto_harvest', 'Go to the harvest report'))))),
+              h('p', { className: 'cp-sis-note', role: 'status', 'aria-live': 'polite', 'data-cp-sis-status': true, style: { marginTop: 8, minHeight: '1.2em', fontWeight: 700 } }, typeof d.sisSay === 'string' ? d.sisSay : ''),
+              chartGeom && h('div', { className: 'cp-sis-box', style: { marginTop: 8 }, 'data-cp-sis-chart': sisMetric },
+                h('div', { className: 'cp-sis-row', role: 'group', 'aria-label': T('stem.companionplanting.sis_chart_group', 'Chart shows') }, metricChips.map(function (m) {
+                  return h('button', { key: m.id, type: 'button', className: 'cp-sis-btn', 'aria-pressed': sisMetric === m.id ? 'true' : 'false', 'data-cp-sis-metric': m.id, onClick: function () { upd('sisMetric', m.id); } }, m.label);
+                })),
+                companionSistersChartSvg(React, chartGeom, [T('stem.companionplanting.sis_line_milpa', 'Sisters'), T('stem.companionplanting.sis_line_mono', 'Corn'), '%', T('stem.companionplanting.sis_axis_days', 'Days since planting')],
+                  __alloFill(T('stem.companionplanting.sis_chart_aria', '{value1} over {value2} days since planting. Three Sisters bed now {value3}%, corn-alone bed {value4}%.'), { value1: metricName, value2: chartGeom.lastT, value3: chartGeom.a.value, value4: chartGeom.b.value })),
+                h('p', { className: 'cp-sis-note' }, T('stem.companionplanting.sis_chart_key', 'Solid green line = Three Sisters bed. Dashed brown line = corn alone. A straight jump up or down is a care action.'))));
+          }
+
           var _lastGardenCanvas = null;
 
           var canvasRef = function (canvasEl) {
 
-            if (!canvasEl) {
-
-              if (_lastGardenCanvas && _lastGardenCanvas._gardenAnim) {
-
-                cancelAnimationFrame(_lastGardenCanvas._gardenAnim);
-
-                _lastGardenCanvas._gardenInit = false;
-
-              }
-
-              _lastGardenCanvas = null;
-
-              return;
-
-            }
+            // Each render passes a new ref, so React calls ref(null) then ref(canvas) on EVERY render. Cancelling here
+            // restarted the loop each time (sun back to dawn, new particles). Now a live loop keeps running and reads
+            // fresh data attributes; draw() stops itself once the canvas leaves the page.
+            if (!canvasEl) { _lastGardenCanvas = null; return; }
 
             _lastGardenCanvas = canvasEl;
 
+            canvasEl.setAttribute('data-growth', growthTime);
+            canvasEl.setAttribute('data-growth-mono', sisMono.growthPct);
+            canvasEl.setAttribute('data-corn', cornPlanted ? '1' : '0');
+            canvasEl.setAttribute('data-beans', beansPlanted ? '1' : '0');
+            canvasEl.setAttribute('data-squash', squashPlanted ? '1' : '0');
+            canvasEl.setAttribute('data-compare', compareMode ? '1' : '0');
+            canvasEl.setAttribute('data-season', seasonIndex);
+            canvasEl.setAttribute('data-day', day);
+            canvasEl.setAttribute('data-moisture', Math.round(moisture));
+            canvasEl.setAttribute('data-pest', Math.round(pestPressure));
+            canvasEl.setAttribute('data-weed', Math.round(weedCover));
+            canvasEl.setAttribute('data-health', Math.round(plantHealth));
+
+            if (canvasEl._gardenInit && canvasEl._gardenAnim && document.contains(canvasEl)) return;
+
             // Cancel any orphaned animation from previous mount
             if (canvasEl._gardenAnim) { cancelAnimationFrame(canvasEl._gardenAnim); canvasEl._gardenAnim = null; }
-
-            if (canvasEl._gardenInit) return;
 
             canvasEl._gardenInit = true;
 
@@ -4380,7 +4835,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                 drawMound(cW * 0.27, cH * 0.55, 70, 25, 'Three Sisters (Milpa)', _corn, _beans, _squash, _gt, false);
 
-                drawMound(cW * 0.73, cH * 0.55, 70, 25, 'Monoculture Corn', true, false, false, _gt, true);
+                // The corn-alone mound grows at its own model rate (season lab), not at the Three Sisters rate.
+                drawMound(cW * 0.73, cH * 0.55, 70, 25, 'Monoculture Corn', true, false, false, parseFloat(canvasEl.getAttribute('data-growth-mono') || '0') || 0, true);
 
 
 
@@ -4695,7 +5151,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                 var seasonNames = ['🌱 Spring', '☀️ Summer', '🍂 Autumn', '❄️ Winter'];
 
-                var hudText = seasonNames[_season] + '  Day ' + (_dayNum % 30 + 1) + '/30';
+                var hudText = seasonNames[_season] + '  Day ' + (_dayNum % 30) + '/30'; // same count as the header chips
 
                 ctx.save();
 
@@ -12534,6 +12990,201 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               renderCommunityGarden());
           }
 
+          // Planting buttons and care actions now sit in the season lab, beside the picture they change.
+          var cpSeedRow = (phase === 'plant' && React.createElement("div", { className: "flex items-center gap-3 flex-wrap" },
+
+                React.createElement("div", { className: "flex items-center gap-2 bg-white rounded-xl border border-slate-500 p-2" },
+
+                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 uppercase px-1" }, "Plant:"),
+
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.corn_3', "Corn"), "aria-pressed": !!cornPlanted,
+
+                    onClick: function () {
+
+                      upd('cornPlanted', !cornPlanted);
+
+                      if (!cornPlanted) {
+
+                        if (addToast) addToast('🌽 Corn planted! Tall stalks provide a trellis for beans.', 'success');
+
+                      }
+
+                    },
+
+                    className: "min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (cornPlanted ? 'bg-yellow-100 text-yellow-800 border border-yellow-600' : 'bg-slate-50 text-slate-600 hover:bg-yellow-50 border border-slate-400')
+
+                  }, "🌽 Corn" + (cornPlanted ? ' ✓' : '')),
+
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.beans_3', "Beans"), "aria-pressed": !!beansPlanted,
+
+                    onClick: function () {
+
+                      upd('beansPlanted', !beansPlanted);
+
+                      if (!beansPlanted) {
+
+                        if (addToast) addToast('🫘 Beans planted! Rhizobium bacteria fix nitrogen.', 'success');
+
+                      }
+
+                    },
+
+                    className: "min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (beansPlanted ? 'bg-green-100 text-green-800 border border-green-600' : 'bg-slate-50 text-slate-600 hover:bg-green-50 border border-slate-400')
+
+                  }, "🫘 Beans" + (beansPlanted ? ' ✓' : '')),
+
+                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.squash_3', "Squash"), "aria-pressed": !!squashPlanted,
+
+                    onClick: function () {
+
+                      upd('squashPlanted', !squashPlanted);
+
+                      if (!squashPlanted) {
+
+                        if (addToast) addToast('🎃 Squash planted! Leaves shade soil and trap moisture.', 'success');
+
+                      }
+
+                    },
+
+                    className: "min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (squashPlanted ? 'bg-orange-100 text-orange-800 border border-orange-600' : 'bg-slate-50 text-slate-600 hover:bg-orange-50 border border-slate-400')
+
+                  }, "🎃 Squash" + (squashPlanted ? ' ✓' : ''))
+
+                ),
+
+                allPlanted && React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.a11y_grow', 'Grow!'),
+
+                  // A fresh season: both lab beds start from this soil (season lab).
+                  onClick: function () { updMany({ phase: 'grow', growthTime: 0, sisGrowth: { corn: 0, beans: 0, squash: 0 }, sisMono: null, sisHistory: [], sisForecast: null, sisStart: day, sisSay: '', sisEnd: null, synCornBeans: 0, synBeansSoil: 0, synSquashAll: 0 }); },
+
+                  className: "min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-700 to-green-700 text-white shadow-lg shadow-emerald-200 hover:from-emerald-700 hover:to-green-700 transition-all motion-reduce:transition-none flex items-center gap-1.5"
+
+                }, __alloT('stem.companionplanting.grow', "▶ Grow!")),
+
+                !allPlanted && React.createElement("span", { className: "rounded-lg bg-white px-2 py-1 text-xs text-slate-700 italic" }, __alloT('stem.companionplanting.plant_all_three_seeds_to_begin', "Plant all three seeds to begin"))
+
+              ));
+
+          var cpActionBar = (phase === 'grow' && React.createElement("div", { className: "bg-gradient-to-r from-emerald-50 to-green-50 rounded-xl border border-emerald-200 p-3" },
+
+                React.createElement("div", { className: "flex items-center gap-2 mb-2" },
+
+                  React.createElement("span", { className: "text-xs font-bold text-emerald-800" }, __alloT('stem.companionplanting.actions', "🎮 Actions")),
+
+                  React.createElement("div", { className: "flex-1" }),
+
+                  // Speed controls
+
+                  React.createElement("div", { className: "flex items-center gap-1" },
+
+                    React.createElement("span", { className: "text-[0.6875rem] text-emerald-700 font-bold mr-1" }, "Speed:"),
+
+                    [1, 2, 5].map(function (s) {
+
+                      return React.createElement("button", { type: 'button', key: s,
+
+                        onClick: function () { upd('growSpeed', s); },
+
+                        'aria-pressed': growSpeed === s ? 'true' : 'false',
+
+                        className: "min-h-[44px] min-w-[44px] px-2 py-0.5 rounded text-xs font-bold transition-all motion-reduce:transition-none " + (growSpeed === s ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50')
+
+                      }, s + '×');
+
+                    })
+
+                  ),
+
+                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-emerald-700 ml-2" }, Math.round(growthTime) + "% grown")
+
+                ),
+
+                React.createElement("div", { className: "flex items-center gap-2 flex-wrap" },
+
+                  // Action buttons with cooldowns
+
+                  [
+
+                    { id: 'water', emoji: '💧', label: __alloT('stem.companionplanting.water_3', 'Water'), tip: __alloT('stem.companionplanting.irrigation_replenishes_soil_moisture_o', 'Irrigation replenishes soil moisture. Over-watering leaches nutrients.') },
+
+                    { id: 'compost', emoji: '🧪', label: __alloT('stem.companionplanting.compost_3', 'Compost'), tip: __alloT('stem.companionplanting.composting_adds_organic_nitrogen_and_b', 'Composting adds organic nitrogen and beneficial microbes.') },
+
+                    { id: 'weed', emoji: '🌿', label: __alloT('stem.companionplanting.weed_3', 'Weed'), tip: __alloT('stem.companionplanting.weeding_removes_competition_for_light_', 'Weeding removes competition for light, water, and nutrients.') },
+
+                    { id: 'inspect', emoji: '🔍', label: __alloT('stem.companionplanting.inspect_2', 'Inspect'), tip: __alloT('stem.companionplanting.inspecting_reveals_plant_condition_and', 'Inspecting reveals plant condition and early pest signs.') },
+
+                    { id: 'mulch', emoji: '🍂', label: __alloT('stem.companionplanting.mulch_2', 'Mulch'), tip: __alloT('stem.companionplanting.mulching_regulates_soil_temperature_an', 'Mulching regulates soil temperature and retains moisture.') }
+
+                  ].map(function (action) {
+
+                    var cd = (actionCooldowns && actionCooldowns[action.id]) || 0;
+
+                    var onCooldown = cd > day;
+
+                    var pct = onCooldown ? Math.min(100, Math.round(((cd - day) / 5) * 100)) : 0;
+
+                    return React.createElement("button", { type: 'button', "aria-label": action.label + " garden action",
+
+                      key: action.id,
+
+                      disabled: onCooldown,
+
+                      title: action.tip,
+
+                      onClick: function () {
+
+                        setLabToolData(function (prev) {
+
+                          var cp = Object.assign({}, prev.companionPlanting || {});
+
+                          var cds = Object.assign({}, cp.actionCooldowns || {});
+
+                          cds[action.id] = (cp.day || 0) + 5;
+
+                          // Same care for both lab beds (companionSistersCare). The old `value || default` read a
+                          // dry bed (0) as 60 and a dead bed (health 0) as 100.
+                          var crops = companionSistersCrops({ corn: cp.cornPlanted, beans: cp.beansPlanted, squash: cp.squashPlanted });
+                          var milpaBed = companionSistersBed({ day: cp.day, growth: cp.sisGrowth, moisture: cp.moisture, nitrogen: cp.nitrogenLevel, pests: cp.pestPressure, weeds: cp.weedCover, health: cp.plantHealth, soilTemp: cp.soilTemp });
+                          var monoBed = (cp.sisMono && typeof cp.sisMono === 'object' && !Array.isArray(cp.sisMono)) ? companionSistersBed(cp.sisMono) : Object.assign({}, milpaBed, { growth: { corn: 0, beans: 0, squash: 0 } });
+                          milpaBed = companionSistersCare(milpaBed, action.id);
+                          monoBed = companionSistersCare(monoBed, action.id);
+                          cp.moisture = milpaBed.moisture; cp.nitrogenLevel = milpaBed.nitrogen; cp.weedCover = milpaBed.weeds;
+                          cp.plantHealth = milpaBed.health; cp.pestPressure = milpaBed.pests; cp.soilTemp = milpaBed.soilTemp;
+                          cp.sisMono = monoBed;
+                          var careHistory = companionSistersHistory(cp.sisHistory);
+                          if (careHistory.length) cp.sisHistory = careHistory.concat([companionSistersPoint(milpaBed, monoBed, crops)]).slice(-CP_SISTERS_MODEL.historyCap);
+
+                          cp.actionCooldowns = cds;
+
+                          return Object.assign({}, prev, { companionPlanting: cp });
+
+                        });
+
+                        if (addToast) addToast(action.emoji + ' ' + action.tip, 'success');
+
+                      },
+
+                      className: "relative min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none border " + (
+
+                        onCooldown
+
+                          ? 'bg-slate-100 text-slate-600 border-slate-200 cursor-not-allowed'
+
+                          : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50 hover:border-emerald-400 shadow-sm hover:shadow-md'
+
+                      ),
+
+                      style: onCooldown ? { background: 'linear-gradient(to top, rgba(209,250,229,' + pct / 100 + ') ' + pct + '%, #f1f5f9 ' + pct + '%)' } : {}
+
+                    }, action.emoji + ' ' + action.label + (onCooldown ? ' (' + (cd - day) + 'd)' : ''));
+
+                  })
+
+                )
+
+              ));
+
           return React.createElement("div", { className: "max-w-6xl mx-auto space-y-4 animate-in fade-in duration-200", "data-companion-tool": true, "data-cp-floor": true },
             React.createElement("style", { "data-cp-readability-floor": true }, CP_READABILITY_FLOOR_CSS),
 
@@ -12678,6 +13329,9 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
 
             // ── Cultural Context Panel ──
+
+            // Season lab first: the picture and the controls that drive it, right under the header.
+            gardenWorkspace === 'operate' && renderSistersLab(),
 
             React.createElement("section", { className: "relative overflow-hidden rounded-2xl border border-emerald-400/30 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 p-4 text-white shadow-xl sm:p-5", "data-companion-mission": true, "aria-label": __alloT('stem.companionplanting.a11y_season_mission', 'Season mission') },
               React.createElement("div", { className: "pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-lime-300/10 blur-2xl", "aria-hidden": true }),
@@ -12994,15 +13648,16 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                   React.createElement("h4", { className: "text-xs font-bold text-red-800" }, __alloT('stem.companionplanting.monoculture_comparison', "🌽 Monoculture Comparison")),
 
-                  gauge('Nitrogen', monoN, 'red', '📉', '%'),
+                  // Corn-alone readings come from the season lab's model run (same rules, same care), not a fixed curve.
+                  gauge('Nitrogen', sisMono.bed.nitrogen, 'red', '📉', '%'),
 
-                  gauge('Moisture', monoH2O, 'red', '📉', '%'),
+                  gauge('Moisture', sisMono.bed.moisture, 'red', '📉', '%'),
 
-                  gauge('Weeds', monoWeeds, 'red', '📈', '%'),
+                  gauge('Weeds', sisMono.bed.weeds, 'red', '📈', '%'),
 
                   React.createElement("div", { className: "border-t border-red-200 pt-2" },
 
-                    React.createElement("span", { className: "text-[0.6875rem] font-bold text-red-700" }, "Soil Health: " + monoHealth + "%")
+                    React.createElement("span", { className: "text-[0.6875rem] font-bold text-red-700" }, "Soil Health: " + Math.round(Math.max(0, Math.min(100, sisMono.bed.nitrogen * 0.25 + sisMono.bed.moisture * 0.25 + (100 - sisMono.bed.pests) * 0.2 + (100 - sisMono.bed.weeds) * 0.15 + sisMono.bed.health * 0.15))) + "%")
 
                   ),
 
@@ -13070,214 +13725,6 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
 
 
-              // Seed buttons (planting phase)
-
-              phase === 'plant' && React.createElement("div", { className: "flex items-center gap-3 flex-wrap" },
-
-                React.createElement("div", { className: "flex items-center gap-2 bg-white rounded-xl border border-slate-500 p-2" },
-
-                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 uppercase px-1" }, "Plant:"),
-
-                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.corn_3', "Corn"), "aria-pressed": !!cornPlanted,
-
-                    onClick: function () {
-
-                      upd('cornPlanted', !cornPlanted);
-
-                      if (!cornPlanted) {
-
-                        if (addToast) addToast('🌽 Corn planted! Tall stalks provide a trellis for beans.', 'success');
-
-                      }
-
-                    },
-
-                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (cornPlanted ? 'bg-yellow-100 text-yellow-800 border border-yellow-600' : 'bg-slate-50 text-slate-600 hover:bg-yellow-50 border border-slate-400')
-
-                  }, "🌽 Corn" + (cornPlanted ? ' ✓' : '')),
-
-                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.beans_3', "Beans"), "aria-pressed": !!beansPlanted,
-
-                    onClick: function () {
-
-                      upd('beansPlanted', !beansPlanted);
-
-                      if (!beansPlanted) {
-
-                        if (addToast) addToast('🫘 Beans planted! Rhizobium bacteria fix nitrogen.', 'success');
-
-                      }
-
-                    },
-
-                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (beansPlanted ? 'bg-green-100 text-green-800 border border-green-600' : 'bg-slate-50 text-slate-600 hover:bg-green-50 border border-slate-400')
-
-                  }, "🫘 Beans" + (beansPlanted ? ' ✓' : '')),
-
-                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.squash_3', "Squash"), "aria-pressed": !!squashPlanted,
-
-                    onClick: function () {
-
-                      upd('squashPlanted', !squashPlanted);
-
-                      if (!squashPlanted) {
-
-                        if (addToast) addToast('🎃 Squash planted! Leaves shade soil and trap moisture.', 'success');
-
-                      }
-
-                    },
-
-                    className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + (squashPlanted ? 'bg-orange-100 text-orange-800 border border-orange-600' : 'bg-slate-50 text-slate-600 hover:bg-orange-50 border border-slate-400')
-
-                  }, "🎃 Squash" + (squashPlanted ? ' ✓' : ''))
-
-                ),
-
-                allPlanted && React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.a11y_grow', 'Grow!'),
-
-                  onClick: function () { upd('phase', 'grow'); },
-
-                  className: "px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-700 to-green-700 text-white shadow-lg shadow-emerald-200 hover:from-emerald-700 hover:to-green-700 transition-all motion-reduce:transition-none flex items-center gap-1.5"
-
-                }, __alloT('stem.companionplanting.grow', "▶ Grow!")),
-
-                !allPlanted && React.createElement("span", { className: "rounded-lg bg-white px-2 py-1 text-xs text-slate-700 italic" }, __alloT('stem.companionplanting.plant_all_three_seeds_to_begin', "Plant all three seeds to begin"))
-
-              ),
-
-
-
-              // ── Action Toolbar (grow phase) ──
-
-              phase === 'grow' && React.createElement("div", { className: "bg-gradient-to-r from-emerald-50 to-green-50 rounded-xl border border-emerald-200 p-3" },
-
-                React.createElement("div", { className: "flex items-center gap-2 mb-2" },
-
-                  React.createElement("span", { className: "text-xs font-bold text-emerald-800" }, __alloT('stem.companionplanting.actions', "🎮 Actions")),
-
-                  React.createElement("div", { className: "flex-1" }),
-
-                  // Speed controls
-
-                  React.createElement("div", { className: "flex items-center gap-1" },
-
-                    React.createElement("span", { className: "text-[0.6875rem] text-emerald-700 font-bold mr-1" }, "Speed:"),
-
-                    [1, 2, 5].map(function (s) {
-
-                      return React.createElement("button", { type: 'button', key: s,
-
-                        onClick: function () { upd('growSpeed', s); },
-
-                        className: "px-2 py-0.5 rounded text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (growSpeed === s ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50')
-
-                      }, s + '×');
-
-                    })
-
-                  ),
-
-                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-emerald-700 ml-2" }, Math.round(growthTime) + "% grown")
-
-                ),
-
-                React.createElement("div", { className: "flex items-center gap-2 flex-wrap" },
-
-                  // Action buttons with cooldowns
-
-                  [
-
-                    { id: 'water', emoji: '💧', label: __alloT('stem.companionplanting.water_3', 'Water'), tip: __alloT('stem.companionplanting.irrigation_replenishes_soil_moisture_o', 'Irrigation replenishes soil moisture. Over-watering leaches nutrients.') },
-
-                    { id: 'compost', emoji: '🧪', label: __alloT('stem.companionplanting.compost_3', 'Compost'), tip: __alloT('stem.companionplanting.composting_adds_organic_nitrogen_and_b', 'Composting adds organic nitrogen and beneficial microbes.') },
-
-                    { id: 'weed', emoji: '🌿', label: __alloT('stem.companionplanting.weed_3', 'Weed'), tip: __alloT('stem.companionplanting.weeding_removes_competition_for_light_', 'Weeding removes competition for light, water, and nutrients.') },
-
-                    { id: 'inspect', emoji: '🔍', label: __alloT('stem.companionplanting.inspect_2', 'Inspect'), tip: __alloT('stem.companionplanting.inspecting_reveals_plant_condition_and', 'Inspecting reveals plant condition and early pest signs.') },
-
-                    { id: 'mulch', emoji: '🍂', label: __alloT('stem.companionplanting.mulch_2', 'Mulch'), tip: __alloT('stem.companionplanting.mulching_regulates_soil_temperature_an', 'Mulching regulates soil temperature and retains moisture.') }
-
-                  ].map(function (action) {
-
-                    var cd = (actionCooldowns && actionCooldowns[action.id]) || 0;
-
-                    var onCooldown = cd > day;
-
-                    var pct = onCooldown ? Math.min(100, Math.round(((cd - day) / 5) * 100)) : 0;
-
-                    return React.createElement("button", { type: 'button', "aria-label": action.label + " garden action",
-
-                      key: action.id,
-
-                      disabled: onCooldown,
-
-                      title: action.tip,
-
-                      onClick: function () {
-
-                        setLabToolData(function (prev) {
-
-                          var cp = Object.assign({}, prev.companionPlanting || {});
-
-                          var cds = Object.assign({}, cp.actionCooldowns || {});
-
-                          cds[action.id] = (cp.day || 0) + 5;
-
-                          if (action.id === 'water') cp.moisture = Math.min(100, (cp.moisture || 60) + 30);
-
-                          else if (action.id === 'compost') cp.nitrogenLevel = Math.min(100, (cp.nitrogenLevel || 35) + 20);
-
-                          else if (action.id === 'weed') cp.weedCover = Math.max(0, (cp.weedCover || 15) - 25);
-
-                          else if (action.id === 'inspect') {
-
-                            cp.plantHealth = Math.min(100, (cp.plantHealth || 100) + 5);
-
-                            cp.pestPressure = Math.max(0, (cp.pestPressure || 10) - 10);
-
-                          }
-
-                          else if (action.id === 'mulch') {
-
-                            cp.soilTemp = cp.soilTemp + (22 - cp.soilTemp) * 0.3;
-
-                            cp.moisture = Math.min(100, (cp.moisture || 60) + 10);
-
-                          }
-
-                          cp.actionCooldowns = cds;
-
-                          return Object.assign({}, prev, { companionPlanting: cp });
-
-                        });
-
-                        if (addToast) addToast(action.emoji + ' ' + action.tip, 'success');
-
-                      },
-
-                      className: "relative px-3 py-2 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none border " + (
-
-                        onCooldown
-
-                          ? 'bg-slate-100 text-slate-600 border-slate-200 cursor-not-allowed'
-
-                          : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50 hover:border-emerald-400 shadow-sm hover:shadow-md'
-
-                      ),
-
-                      style: onCooldown ? { background: 'linear-gradient(to top, rgba(209,250,229,' + pct / 100 + ') ' + pct + '%, #f1f5f9 ' + pct + '%)' } : {}
-
-                    }, action.emoji + ' ' + action.label + (onCooldown ? ' (' + (cd - day) + 'd)' : ''));
-
-                  })
-
-                )
-
-              ),
-
-
-
               // ── Synergy Panel (grow phase) ──
 
               phase === 'grow' && React.createElement("div", { className: "bg-gradient-to-r from-purple-50 to-fuchsia-50 rounded-xl border border-purple-200 p-3 space-y-2" },
@@ -13302,7 +13749,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                     return React.createElement("div", { key: syn.label, className: "text-center space-y-1" },
 
-                      React.createElement("div", { className: "text-[0.6875rem] font-bold " + (unlocked ? 'text-purple-700' : 'text-slate-200') }, (unlocked ? '✨ ' : '🔒 ') + syn.label),
+                      React.createElement("div", { className: "text-[0.6875rem] font-bold " + (unlocked ? 'text-purple-700' : 'text-slate-700') }, (unlocked ? '✨ ' : '🔒 ') + syn.label),
 
                       React.createElement("div", { className: "w-full h-2 bg-slate-200 rounded-full overflow-hidden" },
 
@@ -13310,7 +13757,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                       ),
 
-                      React.createElement("div", { className: "text-[0.6875rem] text-slate-200" }, syn.desc),
+                      React.createElement("div", { className: "text-[0.6875rem] text-slate-700" }, syn.desc),
 
                       React.createElement("div", { className: "text-[0.6875rem] font-bold", style: { color: c.text } }, Math.round(syn.val) + '%')
 
@@ -13332,17 +13779,23 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                 var _yieldBase = plantHealth / 100;
 
-                var _cornYield = cornPlanted ? Math.round(_yieldBase * (70 + synCornBeans * 0.3) * synergyBonus) : 0;
+                // Growth now runs (season lab), so each crop yields in proportion to how far it grew (1 when fully grown).
+                var _cornYield = cornPlanted ? Math.round(_yieldBase * (70 + synCornBeans * 0.3) * synergyBonus * sisMilpa.pct.corn / 100) : 0;
 
-                var _beanYield = beansPlanted ? Math.round(_yieldBase * (50 + synBeansSoil * 0.4) * synergyBonus) : 0;
+                var _beanYield = beansPlanted ? Math.round(_yieldBase * (50 + synBeansSoil * 0.4) * synergyBonus * sisMilpa.pct.beans / 100) : 0;
 
-                var _squashYield = squashPlanted ? Math.round(_yieldBase * (60 + synSquashAll * 0.35) * synergyBonus) : 0;
+                var _squashYield = squashPlanted ? Math.round(_yieldBase * (60 + synSquashAll * 0.35) * synergyBonus * sisMilpa.pct.squash / 100) : 0;
+
+                // Whole numbers, so the note's parts add up to the soil N the next season really starts with.
+                var _residueN = Math.round(sisMilpa.storedN);
+
+                var _carryN = Math.round(Math.min(30, nitrogenLevel * 0.3));
 
                 var _totalYield = _cornYield + _beanYield + _squashYield;
 
                 var _maxSingleYield = Math.max(_cornYield, _beanYield, _squashYield, 1);
 
-                return React.createElement("div", { className: "bg-gradient-to-br from-amber-50 to-yellow-50 rounded-xl border-2 border-amber-300 p-4 space-y-3 shadow-lg" },
+                return React.createElement("div", { id: 'cp-sis-harvest', tabIndex: -1, className: "bg-gradient-to-br from-amber-50 to-yellow-50 rounded-xl border-2 border-amber-300 p-4 space-y-3 shadow-lg" },
 
                 React.createElement("h4", { className: "text-sm font-bold text-amber-900 flex items-center gap-2" }, "🌾 Season " + (seasonIndex + 1) + " Harvest Report"),
 
@@ -13402,6 +13855,9 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                 ),
 
+                beansPlanted && React.createElement("p", { className: "text-xs text-slate-800 bg-white rounded-lg p-2 border border-amber-200", "data-cp-sis-residue": true },
+                  __alloFill(__alloT('stem.companionplanting.sis_residue', 'Next season starts with soil N {value1}%: 35% base, +{value2} kept from this soil, and +{value3} from bean roots and leftovers breaking down.'), { value1: Math.min(100, 35 + _carryN + _residueN), value2: _carryN, value3: _residueN })),
+
                 React.createElement("div", { className: "grid grid-cols-3 gap-3 text-center" },
 
                   React.createElement("div", { className: "bg-white rounded-lg p-2" },
@@ -13442,7 +13898,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                   onClick: function () {
 
-                    var _carry = Math.min(30, nitrogenLevel * 0.3);
+                    var _carry = _carryN;
 
                     // A full first season is a completed experiment; later repeat seasons no longer farm XP (round 2).
                     var _firstSeason = harvestCount === 0;
@@ -13462,11 +13918,20 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                       cp.plantHealth = 100;
 
-                      cp.nitrogenLevel = 35 + _carry; // nitrogen carryover from good management
+                      // Carryover plus the N the bean plants held, released as roots and leftovers break down
+                      // (same release rule as the Community Garden's cgLegumeResidueNitrogen).
+                      cp.nitrogenLevel = Math.min(100, 35 + _carry + _residueN);
 
-                      cp.nitrogenCarryover = _carry;
+                      cp.nitrogenCarryover = _carry + _residueN;
 
                       cp.synCornBeans = 0; cp.synBeansSoil = 0; cp.synSquashAll = 0;
+
+                      cp.sisGrowth = { corn: 0, beans: 0, squash: 0 }; cp.sisMono = null; cp.sisHistory = []; cp.sisForecast = null; cp.sisSay = ''; cp.sisEnd = null; cp.soilTemp = 20;
+
+                      // The next season starts next spring, so growth does not begin in the middle of summer or winter.
+                      cp.day = Math.ceil(((typeof cp.day === 'number' && isFinite(cp.day) && cp.day > 0) ? cp.day : 0) / 120) * 120;
+
+                      cp.sisStart = cp.day;
 
                       cp.totalScore = (cp.totalScore || 0) + (cp.seasonScore || 0);
 
@@ -13480,7 +13945,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                     });
 
-                    if (addToast) addToast('🌾 Harvest complete! Yield: ' + (_cornYield + _beanYield + _squashYield) + ' units. Nitrogen carryover: +' + Math.round(_carry) + '%.' + (_firstSeason ? ' +20 XP' : ''), 'success');
+                    if (addToast) addToast('🌾 Harvest complete! Yield: ' + (_cornYield + _beanYield + _squashYield) + ' units. Nitrogen carryover: +' + Math.round(_carry + _residueN) + '%.' + (_firstSeason ? ' +20 XP' : ''), 'success');
 
                   },
 

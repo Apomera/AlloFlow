@@ -365,5 +365,5 @@ describe('Other resources polish wave 54 (Cell Atlas, DNA Lab, Circuit Lab, Mole
 
     await runAxe(host);
     expect(errSpy).not.toHaveBeenCalled();
-  });
+  }, 30000); // axe over the larger Molecule render (Lewis + shape views) runs ~6 s
 });

@@ -1641,6 +1641,150 @@
     };
   }
 
+  // ── Visuals pass 2026-11-29: pure picture geometry. Every number drawn comes from the
+  // printer profile, the preflight report or PrintableModel.estimateMaterial, with the
+  // same rounding as the readout beside it. Tested in tests/printlab_visuals_1129.test.js.
+  function plMmLabel(value) {
+    var n = Number(value);
+    return isFinite(n) ? String(Number(n.toFixed(2))) : '?';
+  }
+  // Bed fit, drawn to scale. dims = model envelope in mm (width, depth, height); the
+  // planning limit is the bed minus the clearance on both sides of each dimension,
+  // exactly as geometryWorldScaleRecommendation computes "available".
+  function plBedFitFrame(dims, profile, opts) {
+    opts = opts || {};
+    var p = normalizePrinterProfile(profile);
+    var c = clamp(p.planningClearanceMm, 0, 50, GEOMETRY_EDGE_CLEARANCE_MM);
+    var bed = { width: p.bedWidthMm, depth: p.bedDepthMm, height: p.bedHeightMm };
+    var plan = { width: bed.width - 2 * c, depth: bed.depth - 2 * c, height: bed.height - 2 * c };
+    var model = null;
+    if (dims && ['width', 'depth', 'height'].every(function (k) { return typeof dims[k] === 'number' && isFinite(dims[k]) && dims[k] >= 0; }) && (dims.width > 0 || dims.depth > 0 || dims.height > 0)) {
+      model = { width: dims.width, depth: dims.depth, height: dims.height };
+    }
+    var axes = ['width', 'depth', 'height'].map(function (k) {
+      var size = model ? model[k] : null;
+      return {
+        axis: k, size: size, bed: bed[k], plan: plan[k],
+        overBed: model ? size > bed[k] : false,
+        overBy: model && size > bed[k] ? Number((size - bed[k]).toPrecision(6)) : 0,
+        overPlan: model ? (plan[k] <= 0 || size > plan[k]) : false
+      };
+    });
+    var CAP = 3; // a model more than 3x the bed is drawn cut, not shrunk to a dot
+    function drawn(k) { return model ? Math.min(model[k], bed[k] * CAP) : 0; }
+    var vw = opts.vw || 320, padX = opts.padX == null ? 14 : opts.padX, top = opts.top == null ? 30 : opts.top, bottom = opts.bottom == null ? 34 : opts.bottom, maxH = opts.maxH || 170;
+    var aw = vw - 2 * padX;
+    function view(kx, ky) {
+      var spanX = Math.max(bed[kx], drawn(kx)), spanY = Math.max(ky === 'height' ? bed.height : bed[ky], drawn(ky));
+      var s = Math.min(aw / spanX, maxH / spanY);
+      var cx = padX + aw / 2, h = top + spanY * s + bottom;
+      var floorY = top + spanY * s; // bottom edge of the drawing area
+      var out = { vw: vw, vh: h, scale: s, cx: cx };
+      if (ky === 'height') {
+        // Front view: x = width, y = height measured up from the plate.
+        out.bed = { x: cx - bed[kx] * s / 2, y: floorY - bed.height * s, w: bed[kx] * s, h: bed.height * s };
+        out.plateY = floorY;
+        out.plan = plan[kx] > 0 && plan.height > 0 ? { x: cx - plan[kx] * s / 2, y: floorY - plan.height * s, w: plan[kx] * s, h: plan.height * s } : null;
+        out.model = model ? { x: cx - drawn(kx) * s / 2, y: floorY - drawn('height') * s, w: drawn(kx) * s, h: drawn('height') * s, cutX: model[kx] > drawn(kx), cutY: model.height > drawn('height') } : null;
+      } else {
+        var cy = top + spanY * s / 2;
+        out.bed = { x: cx - bed[kx] * s / 2, y: cy - bed[ky] * s / 2, w: bed[kx] * s, h: bed[ky] * s };
+        out.plan = plan[kx] > 0 && plan[ky] > 0 ? { x: cx - plan[kx] * s / 2, y: cy - plan[ky] * s / 2, w: plan[kx] * s, h: plan[ky] * s } : null;
+        out.model = model ? { x: cx - drawn(kx) * s / 2, y: cy - drawn(ky) * s / 2, w: drawn(kx) * s, h: drawn(ky) * s, cutX: model[kx] > drawn(kx), cutY: model[ky] > drawn(ky) } : null;
+      }
+      // The part of the model past the bed edge, as up to four strips (striped in the picture).
+      out.overflow = [];
+      var mo = out.model, bo = out.bed;
+      if (mo) {
+        var mx1 = mo.x + mo.w, my1 = mo.y + mo.h, bx1 = bo.x + bo.w, by1 = bo.y + bo.h, eps = 1e-9;
+        if (mo.x < bo.x - eps) out.overflow.push({ x: mo.x, y: mo.y, w: bo.x - mo.x, h: mo.h });
+        if (mx1 > bx1 + eps) out.overflow.push({ x: bx1, y: mo.y, w: mx1 - bx1, h: mo.h });
+        var ix0 = Math.max(mo.x, bo.x), ix1 = Math.min(mx1, bx1);
+        if (ix1 > ix0 && mo.y < bo.y - eps) out.overflow.push({ x: ix0, y: mo.y, w: ix1 - ix0, h: bo.y - mo.y });
+        if (ix1 > ix0 && my1 > by1 + eps) out.overflow.push({ x: ix0, y: by1, w: ix1 - ix0, h: my1 - by1 });
+      }
+      return out;
+    }
+    var overBed = axes.filter(function (a) { return a.overBed; });
+    var overPlan = axes.filter(function (a) { return a.overPlan; });
+    return {
+      bed: bed, plan: plan, clearanceMm: c, model: model, axes: axes,
+      fitsBed: !!model && overBed.length === 0,
+      fitsPlan: !!model && overPlan.length === 0,
+      overBed: overBed.map(function (a) { return a.axis; }),
+      overPlan: overPlan.map(function (a) { return a.axis; }),
+      top: view('width', 'depth'),
+      front: view('width', 'height')
+    };
+  }
+  var PL_AXIS_NAMES = { width: 'Width', depth: 'Depth', height: 'Height' };
+  // The sentence under the bed picture. Over-by numbers use the BED_FIT finding hint's rule.
+  function plBedFitText(frame) {
+    if (!frame || !frame.model) return __alloT('stem.printlab.vis_fit_none', 'Run preflight to see your model on the bed.');
+    if (frame.overBed.length) {
+      return frame.axes.filter(function (a) { return a.overBed; }).map(function (a) {
+        return __alloAriaFill(__alloT('stem.printlab.vis_fit_over', '{axis} is {size} mm, {over} mm over the {bed} mm bed.'),
+          { axis: __alloT('stem.printlab.vis_axis_' + a.axis, PL_AXIS_NAMES[a.axis]), size: plMmLabel(a.size), over: plMmLabel(a.overBy), bed: plMmLabel(a.bed) });
+      }).join(' ');
+    }
+    if (frame.overPlan.length) {
+      return __alloAriaFill(__alloT('stem.printlab.vis_fit_tight', 'Fits the bed, but it goes past the planning limit ({c} mm in from each edge) in: {axes}.'),
+        { axes: frame.overPlan.map(function (k) { return __alloT('stem.printlab.vis_axis_' + k, PL_AXIS_NAMES[k]).toLowerCase(); }).join(' and '), c: plMmLabel(frame.clearanceMm) });
+    }
+    return __alloAriaFill(__alloT('stem.printlab.vis_fit_ok', 'Fits the bed and stays inside the planning limit ({c} mm in from each edge).'), { c: plMmLabel(frame.clearanceMm) });
+  }
+  // One printed layer of a solid part, as the material estimate models it: an outer
+  // shell band holding `shellFraction` of the slice area, and straight infill lines
+  // covering `infillPercent` of the inside. Ink fraction = shell + (1 - shell) x infill,
+  // the same factor estimateMaterial multiplies the volume by.
+  function plSliceFrame(infillPercent, shellFraction, size, lineW) {
+    var S = size || 200, w0 = lineW || 7;
+    var f = clamp(shellFraction, 0, 0.95, 0.22), infill = clamp(infillPercent, 0, 100, 20) / 100;
+    var inner = S * Math.sqrt(1 - f), band = (S - inner) / 2;
+    var n = infill <= 0 ? 0 : Math.max(1, Math.round(infill * inner / w0));
+    var w = n ? infill * inner / n : 0, gap = n ? (inner - n * w) / n : 0;
+    var lines = [];
+    for (var i = 0; i < n; i++) lines.push({ x: band + gap / 2 + i * (w + gap), y: band, w: w, h: inner });
+    var inkArea = (S * S - inner * inner) + lines.reduce(function (sum, l) { return sum + l.w * l.h; }, 0);
+    return {
+      size: S, band: band, inner: inner, lines: lines, lineW: w,
+      shellFraction: f, infillFraction: infill,
+      inkFraction: inkArea / (S * S),
+      modelFraction: f + (1 - f) * infill
+    };
+  }
+  // Split the estimate into shell, infill and support grams in tenths that add up
+  // exactly to the rounded total estimateMaterial reports (largest remainder).
+  function plGramsSplit(volumeMm3, infillPercent, supportPercent, density, shellFraction, totalGrams) {
+    var V = Math.max(0, Number(volumeMm3) || 0), f = clamp(shellFraction, 0, 0.95, 0.22);
+    var i = clamp(infillPercent, 0, 100, 20) / 100, s = clamp(supportPercent, 0, 200, 10) / 100, d = clamp(density, 0.1, 10, 1.24);
+    var shell = V * f * d / 1000, fill = V * (1 - f) * i * d / 1000, support = (shell + fill) * s;
+    var raw = [shell, fill, support].map(function (g) { return g * 10; });
+    var floors = raw.map(Math.floor), target = Math.round(Number(totalGrams) * 10);
+    if (!isFinite(target)) target = Math.round((shell + fill + support) * 10);
+    var left = target - floors.reduce(function (a, b) { return a + b; }, 0);
+    var order = [0, 1, 2].sort(function (a, b) { return (raw[b] - floors[b]) - (raw[a] - floors[a]) || a - b; });
+    for (var k = 0; k < order.length && left > 0; k++, left--) floors[order[k]]++;
+    for (var m = 2; m >= 0 && left < 0; m--) { while (left < 0 && floors[m] > 0) { floors[m]--; left++; } }
+    var tenths = floors;
+    return {
+      shell: tenths[0] / 10, infill: tenths[1] / 10, support: tenths[2] / 10,
+      total: (tenths[0] + tenths[1] + tenths[2]) / 10,
+      exact: { shell: shell, infill: fill, support: support }
+    };
+  }
+  // Paired bars for two slicer runs, on one scale per metric.
+  function plCompareBars(values, width) {
+    if (!values) return null;
+    var W = width || 200, max = Math.max(values.before, values.after);
+    return { before: values.before / max * W, after: values.after / max * W, width: W };
+  }
+  // Shrinking every side to `percent` keeps the shape; volume follows the cube.
+  function plCubeScale(percent) {
+    var k = clamp(percent, 10, 100, 80) / 100;
+    return { side: k, area: k * k, volume: k * k * k, volumePercent: Math.round(k * k * k * 1000) / 10 };
+  }
+
   window.StemLab.printLabPure = {
     MAX_FILE_BYTES: MAX_FILE_BYTES,
     MAX_PORTAL_ASSET_BYTES: MAX_PORTAL_ASSET_BYTES,
@@ -1671,7 +1815,8 @@
     scaledGeometryWorldDimensions: scaledGeometryWorldDimensions,
     geometryWorldPrinterFit: geometryWorldPrinterFit,
     geometryWorldScaleRecommendation: geometryWorldScaleRecommendation,
-    geometryWorldOrientationAdvice: geometryWorldOrientationAdvice
+    geometryWorldOrientationAdvice: geometryWorldOrientationAdvice,
+    plBedFitFrame: plBedFitFrame, plBedFitText: plBedFitText, plSliceFrame: plSliceFrame, plGramsSplit: plGramsSplit, plCompareBars: plCompareBars, plCubeScale: plCubeScale
   };
 
   window.StemLab.registerTool('printLab', {
@@ -1902,6 +2047,8 @@
       var _infill = React.useState(clamp(stored.infillPercent, 0, 100, 20)), infillPercent = _infill[0], setInfillPercent = _infill[1];
       var _support = React.useState(clamp(stored.supportPercent, 0, 200, 10)), supportPercent = _support[0], setSupportPercent = _support[1];
       var _comparison = React.useState({}), slicerComparison = _comparison[0], setSlicerComparison = _comparison[1];
+      var _layerRun = React.useState(0), layerRun = _layerRun[0], setLayerRun = _layerRun[1];
+      var _cubePct = React.useState(80), cubePct = _cubePct[0], setCubePct = _cubePct[1];
       var _saved = React.useState(''), selectedSaved = _saved[0], setSelectedSaved = _saved[1];
       var _repair = React.useState(null), repairResult = _repair[0], setRepairResult = _repair[1];
       var _gcode = React.useState(null), gcodeMetadata = _gcode[0], setGcodeMetadata = _gcode[1];
@@ -2919,6 +3066,173 @@
         );
       }
 
+      // ── Visuals pass 2026-11-29: pictures drawn from the same profile, report and estimate as the numbers.
+      var plC = isContrast
+        ? { panel: '#000000', line: '#ffffff', plan: '#00ffff', model: '#ffff00', modelFill: 'rgba(255,255,0,0.16)', over: '#ff6b6b', text: '#ffffff', sub: '#ffff00', shell: '#00ffff', fill: '#ffff00', plate: '#ffffff', track: '#ffffff' }
+        : { panel: '#0b1220', line: '#94a3b8', plan: '#38bdf8', model: '#22d3ee', modelFill: 'rgba(34,211,238,0.22)', over: '#fb7185', text: '#f1f5f9', sub: '#cbd5e1', shell: '#22d3ee', fill: '#fbbf24', plate: '#e2e8f0', track: '#475569' };
+      var plModelDims = report && report.dimensionsMm && ['width', 'depth', 'height'].every(function (k) { return typeof report.dimensionsMm[k] === 'number' && isFinite(report.dimensionsMm[k]); }) ? report.dimensionsMm : geometryPhysicalSize;
+      var plDimsPlanned = !(report && report.dimensionsMm) && !!geometryPhysicalSize;
+      function plBedView(frame, which, uid) {
+        var v = frame[which], front = which === 'front', m = v.model, fs = 15;
+        var overHere = frame.axes.some(function (a) { return a.overBed && (a.axis === 'width' || a.axis === (front ? 'height' : 'depth')); });
+        var title = front ? __alloT('stem.printlab.vis_front_view', 'Front view') : __alloT('stem.printlab.vis_top_view', 'Top view');
+        var sizeLabel = front
+          ? __alloAriaFill(__alloT('stem.printlab.vis_build_height', 'Build height {h} mm'), { h: plMmLabel(frame.bed.height) })
+          : __alloAriaFill(__alloT('stem.printlab.vis_bed_size', 'Bed {w} × {d} mm'), { w: plMmLabel(frame.bed.width), d: plMmLabel(frame.bed.depth) });
+        var modelLabel = !frame.model ? __alloT('stem.printlab.vis_no_model_size', 'No model size yet')
+          : front ? __alloAriaFill(__alloT('stem.printlab.vis_model_front', 'Model {w} mm wide, {h} mm tall'), { w: plMmLabel(frame.model.width), h: plMmLabel(frame.model.height) })
+            : __alloAriaFill(__alloT('stem.printlab.vis_model_top', 'Model {w} × {d} mm'), { w: plMmLabel(frame.model.width), d: plMmLabel(frame.model.depth) });
+        var aria = (front
+          ? __alloAriaFill(__alloT('stem.printlab.vis_front_aria', 'Front view drawn to scale. Build height {h} mm. Dashed planning limit {c} mm in from each edge. {model}.'), { h: plMmLabel(frame.bed.height), c: plMmLabel(frame.clearanceMm), model: modelLabel })
+          : __alloAriaFill(__alloT('stem.printlab.vis_top_aria', 'Top view drawn to scale. Bed {w} × {d} mm. Dashed planning limit {c} mm in from each edge. {model}.'), { w: plMmLabel(frame.bed.width), d: plMmLabel(frame.bed.depth), c: plMmLabel(frame.clearanceMm), model: modelLabel }));
+        var patId = 'pl-over-' + uid + '-' + which;
+        return h('svg', { key: which, viewBox: '0 0 ' + v.vw + ' ' + Math.round(v.vh), role: 'img', 'aria-label': aria, 'data-pl-fig': 'bed-' + which, style: { width: '100%', maxWidth: 420, height: 'auto', display: 'block', flex: '1 1 260px' } },
+          h('defs', null, h('pattern', { id: patId, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, h('rect', { width: 8, height: 8, fill: isContrast ? '#000000' : 'rgba(136,19,55,0.55)' }), h('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: plC.over, strokeWidth: 3 }))),
+          h('text', { x: 14, y: 20, fill: plC.text, fontSize: fs, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, title),
+          h('text', { x: v.vw - 14, y: 20, textAnchor: 'end', fill: plC.sub, fontSize: fs, fontWeight: 600, fontFamily: 'system-ui, sans-serif' }, sizeLabel),
+          h('rect', { x: v.bed.x, y: v.bed.y, width: v.bed.w, height: v.bed.h, fill: plC.panel, stroke: plC.line, strokeWidth: 1.5 }),
+          front && h('line', { x1: v.bed.x - 6, y1: v.plateY, x2: v.bed.x + v.bed.w + 6, y2: v.plateY, stroke: plC.plate, strokeWidth: 4, strokeLinecap: 'round' }),
+          v.plan && h('rect', { x: v.plan.x, y: v.plan.y, width: v.plan.w, height: v.plan.h, fill: 'none', stroke: plC.plan, strokeWidth: 1.5, strokeDasharray: '6 4' }),
+          m && h('rect', { x: m.x, y: m.y, width: Math.max(1, m.w), height: Math.max(1, m.h), fill: plC.modelFill, stroke: overHere ? plC.over : plC.model, strokeWidth: 2, strokeDasharray: (m.cutX || m.cutY) ? '10 4' : undefined }),
+          m && v.overflow.map(function (r, i) { return h('rect', { key: 'o' + i, x: r.x, y: r.y, width: r.w, height: r.h, fill: 'url(#' + patId + ')', stroke: 'none' }); }),
+          // Bed edge and planning limit again on top, so a model that covers them still shows where they run.
+          m && h('rect', { x: v.bed.x, y: v.bed.y, width: v.bed.w, height: v.bed.h, fill: 'none', stroke: plC.line, strokeWidth: 1.5 }),
+          m && v.plan && h('rect', { x: v.plan.x, y: v.plan.y, width: v.plan.w, height: v.plan.h, fill: 'none', stroke: plC.plan, strokeWidth: 1.5, strokeDasharray: '6 4' }),
+          m && front && h('line', { x1: v.bed.x - 6, y1: v.plateY, x2: v.bed.x + v.bed.w + 6, y2: v.plateY, stroke: plC.plate, strokeWidth: 4, strokeLinecap: 'round' }),
+          !m && h('text', { x: v.cx, y: v.bed.y + v.bed.h / 2 + 5, textAnchor: 'middle', fill: plC.sub, fontSize: fs, fontFamily: 'system-ui, sans-serif' }, __alloT('stem.printlab.vis_run_to_place', 'Run preflight to place it')),
+          h('text', { x: v.cx, y: v.vh - 10, textAnchor: 'middle', fill: overHere ? plC.over : plC.text, fontSize: fs, fontWeight: 700, fontFamily: 'system-ui, sans-serif' }, modelLabel)
+        );
+      }
+      function bedFitSection() {
+        var frame = plBedFitFrame(plModelDims, profile);
+        var status = plBedFitText(frame);
+        var tone = !frame.model ? 'border-slate-600 bg-slate-950 text-slate-200' : !frame.fitsBed ? 'border-rose-600 bg-rose-950/40 text-rose-100' : !frame.fitsPlan ? 'border-amber-500 bg-amber-950/30 text-amber-100' : 'border-emerald-600 bg-emerald-950/30 text-emerald-100';
+        return h('section', { className: 'rounded-2xl border border-slate-700 bg-slate-900 p-4 lg:col-span-2', 'aria-labelledby': 'print-bedfit-title', 'data-pl-bedfit': true, 'data-pl-over': frame.overBed.length ? 'true' : undefined },
+          h('h2', { id: 'print-bedfit-title', className: 'text-base font-black text-white' }, __alloT('stem.printlab.vis_bedfit_title', 'Does it fit the printer?')),
+          h('div', { className: 'mt-3 flex flex-wrap justify-center gap-4' }, plBedView(frame, 'top', 'pf'), plBedView(frame, 'front', 'pf')),
+          h('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'mt-3 rounded-xl border p-3 text-sm font-bold leading-6 ' + tone }, status),
+          plDimsPlanned && frame.model && h('p', { className: 'mt-2 text-xs leading-5 text-slate-200' }, __alloT('stem.printlab.vis_planned_size', 'This is the planned size from your scale. Run preflight to check the model itself.')),
+          h('p', { className: 'mt-2 text-xs leading-5 text-slate-300' }, __alloT('stem.printlab.vis_bedfit_key', 'Both views are drawn to scale. Solid outline: the bed. Dashed outline: the planning limit. Filled box: your model, drawn in the middle of the bed. Striped area: the part past the bed edge.'))
+        );
+      }
+      function headerBedMini() {
+        var frame = plBedFitFrame(plModelDims, profile, { vw: 112, padX: 6, top: 6, bottom: 6, maxH: 100 });
+        var v = frame.top, m = v.model, vh = Math.max(112, Math.round(v.vh));
+        var lines = [
+          __alloAriaFill(__alloT('stem.printlab.vis_bed_size', 'Bed {w} × {d} mm'), { w: plMmLabel(frame.bed.width), d: plMmLabel(frame.bed.depth) }),
+          frame.model ? __alloAriaFill(__alloT('stem.printlab.vis_model_top', 'Model {w} × {d} mm'), { w: plMmLabel(frame.model.width), d: plMmLabel(frame.model.depth) }) : __alloT('stem.printlab.vis_no_model_size', 'No model size yet'),
+          !frame.model ? __alloAriaFill(__alloT('stem.printlab.vis_clearance_line', 'Clearance {c} mm'), { c: plMmLabel(frame.clearanceMm) }) : frame.fitsBed ? __alloT('stem.printlab.vis_fits_bed', '✓ Fits the bed') : __alloT('stem.printlab.vis_too_big', '✗ Too big for the bed')
+        ];
+        var lineFill = [plC.text, plC.sub, !frame.model ? plC.sub : frame.fitsBed ? (isContrast ? '#00ff00' : '#6ee7b7') : plC.over];
+        return h('svg', { viewBox: '0 0 330 ' + vh, role: 'img', 'data-pl-fig': 'bed-mini',
+          'aria-label': __alloAriaFill(__alloT('stem.printlab.vis_mini_aria', 'Bed seen from above, drawn to scale. {lines}.'), { lines: lines.join('. ') }),
+          style: { width: '100%', maxWidth: 330, height: 'auto', display: 'block', flex: '1 1 240px' } },
+          h('rect', { x: v.bed.x, y: v.bed.y, width: v.bed.w, height: v.bed.h, rx: 3, fill: plC.panel, stroke: plC.line, strokeWidth: 1.5 }),
+          v.plan && h('rect', { x: v.plan.x, y: v.plan.y, width: v.plan.w, height: v.plan.h, fill: 'none', stroke: plC.plan, strokeWidth: 1, strokeDasharray: '4 3' }),
+          m && h('rect', { x: m.x, y: m.y, width: Math.max(1, m.w), height: Math.max(1, m.h), fill: plC.modelFill, stroke: frame.fitsBed ? plC.model : plC.over, strokeWidth: 1.5 }),
+          m && v.overflow.map(function (r, i) { return h('rect', { key: 'mo' + i, x: r.x, y: r.y, width: r.w, height: r.h, fill: plC.over, opacity: 0.55 }); }),
+          m && h('rect', { x: v.bed.x, y: v.bed.y, width: v.bed.w, height: v.bed.h, rx: 3, fill: 'none', stroke: plC.line, strokeWidth: 1.5 }),
+          lines.map(function (text, i) { return h('text', { key: 'l' + i, x: 124, y: 34 + i * 28, fill: lineFill[i], fontSize: 15, fontWeight: i === 0 ? 800 : 700, fontFamily: 'system-ui, sans-serif' }, text); })
+        );
+      }
+      function layerSection() {
+        var est0 = Printable ? Printable.estimateMaterial({ volumeMm3UpperBound: 0 }, {}) : null;
+        var shellF = materialEstimate ? materialEstimate.shellFractionAssumption : est0 ? est0.shellFractionAssumption : null;
+        if (typeof shellF !== 'number') return null;
+        var s = plSliceFrame(infillPercent, shellF, 200, 7), o = 10, mid = s.band / 2;
+        var plasticPct = Math.round(s.modelFraction * 1000) / 10, shellPct = plMmLabel(s.shellFraction * 100), infillPct = plMmLabel(s.infillFraction * 100);
+        var step = s.lines.length ? Math.min(0.22, 1.6 / s.lines.length) : 0;
+        var summary = __alloAriaFill(__alloT('stem.printlab.vis_layer_summary', 'This layer is {t}% plastic. The estimate multiplies the model volume by this same share.'), { t: plasticPct });
+        return h('div', { className: 'mt-4 rounded-xl border border-slate-700 bg-slate-950 p-3', 'data-pl-layer': true },
+          h('h3', { className: 'text-sm font-black text-white' }, __alloT('stem.printlab.vis_layer_title', 'One layer, seen from above')),
+          h('div', { className: 'mt-2 flex flex-wrap items-start gap-4' },
+            h('svg', { key: 'layer-' + layerRun, viewBox: '0 0 220 220', role: 'img', 'data-pl-fig': 'layer', 'data-pl-run': layerRun > 0 ? 'true' : undefined,
+              'aria-label': __alloAriaFill(__alloT('stem.printlab.vis_layer_aria', 'One printed layer: an outer shell band and {n} infill lines. {t}% of the layer is plastic.'), { n: s.lines.length, t: plasticPct }),
+              style: { width: '100%', maxWidth: 240, height: 'auto', display: 'block', flex: '0 1 240px' } },
+              h('rect', { x: o, y: o, width: s.size, height: s.size, fill: plC.panel, stroke: plC.track, strokeWidth: 1 }),
+              h('path', { className: 'pl-shell', pathLength: 1, d: 'M' + (o + mid) + ' ' + (o + mid) + 'H' + (o + s.size - mid) + 'V' + (o + s.size - mid) + 'H' + (o + mid) + 'Z', fill: 'none', stroke: plC.shell, strokeWidth: s.band, strokeLinejoin: 'miter' }),
+              s.lines.map(function (l, i) { return h('rect', { key: 'f' + i, className: 'pl-fill', x: o + l.x, y: o + l.y, width: l.w, height: l.h, fill: plC.fill, style: layerRun > 0 ? { animationDelay: (1.2 + i * step).toFixed(2) + 's' } : undefined }); })
+            ),
+            h('div', { className: 'min-w-0 flex-1 space-y-2 text-xs leading-5 text-slate-200', style: { flexBasis: 220 } },
+              h('p', { className: 'flex items-start gap-2' }, h('span', { 'aria-hidden': 'true', className: 'mt-1 inline-block h-3 w-3 shrink-0 rounded-sm', style: { border: '3px solid ' + plC.shell } }),
+                __alloAriaFill(__alloT('stem.printlab.vis_layer_shell', 'Outer band: shell, {f}% of every layer. This is a fixed guess in the estimate, not your real wall count.'), { f: shellPct })),
+              h('p', { className: 'flex items-start gap-2' }, h('span', { 'aria-hidden': 'true', className: 'mt-1 inline-block h-3 w-3 shrink-0 rounded-sm', style: { background: 'repeating-linear-gradient(90deg,' + plC.fill + ' 0 3px,transparent 3px 6px)', border: '1px solid ' + plC.fill } }),
+                __alloAriaFill(__alloT('stem.printlab.vis_layer_infill', 'Lines inside: infill, {i}% of the inside.'), { i: infillPct })),
+              h('p', { className: 'text-sm font-bold text-white' }, summary),
+              h('button', { type: 'button', onClick: function () { setLayerRun(function (n) { return n + 1; }); announce(__alloT('stem.printlab.vis_layer_announce', 'Printing one layer: shell first, then infill.') + ' ' + summary); },
+                className: 'min-h-[44px] rounded-xl border border-cyan-400 px-4 text-xs font-black text-cyan-100' }, __alloT('stem.printlab.vis_layer_play', 'Watch this layer print'))
+            )
+          )
+        );
+      }
+      function gramsSection() {
+        if (!materialEstimate || !report) return null;
+        var g = plGramsSplit(report.volumeMm3UpperBound, infillPercent, supportPercent, chosenMaterial.density, materialEstimate.shellFractionAssumption, materialEstimate.estimatedGrams);
+        if (!(g.total > 0)) return null;
+        var looks = {
+          shell: 'linear-gradient(' + plC.shell + ',' + plC.shell + ')',
+          infill: 'repeating-linear-gradient(45deg,' + plC.fill + ' 0 5px,' + (isContrast ? '#000000' : '#78350f') + ' 5px 9px)',
+          support: 'radial-gradient(circle,' + (isContrast ? '#ffffff' : '#c4b5fd') + ' 2px,' + (isContrast ? '#000000' : '#2e1065') + ' 2.6px) 0 0/8px 8px'
+        };
+        var parts = [
+          ['shell', g.shell, __alloT('stem.printlab.vis_grams_shell', 'Shell')],
+          ['infill', g.infill, __alloT('stem.printlab.vis_grams_infill', 'Infill')],
+          ['support', g.support, __alloT('stem.printlab.vis_grams_support', 'Support')]
+        ];
+        var sentence = parts.map(function (p) { return p[2] + ' ' + plMmLabel(p[1]) + ' g'; }).join(' + ') + ' = ' + plMmLabel(g.total) + ' g';
+        return h('div', { className: 'mt-3', 'data-pl-fig': 'grams' },
+          h('p', { className: 'text-[0.625rem] font-black uppercase tracking-wide text-slate-300' }, __alloT('stem.printlab.vis_grams_title', 'Where the grams go')),
+          h('div', { role: 'img', 'aria-label': sentence, className: 'mt-2 flex h-7 w-full overflow-hidden rounded-lg border border-slate-500' },
+            parts.filter(function (p) { return p[1] > 0; }).map(function (p) { return h('div', { key: p[0], style: { width: (p[1] / g.total * 100) + '%', background: looks[p[0]], borderRight: '2px solid ' + (isContrast ? '#000000' : '#020617') } }); })),
+          h('ul', { className: 'mt-2 space-y-1 text-xs text-slate-200', 'aria-hidden': 'true' }, parts.map(function (p) {
+            return h('li', { key: p[0], className: 'flex items-center gap-2' }, h('span', { className: 'inline-block h-3 w-5 shrink-0 rounded-sm border border-slate-500', style: { background: looks[p[0]] } }), p[2] + ' ' + plMmLabel(p[1]) + ' g');
+          })),
+          h('p', { className: 'mt-1 text-xs font-bold text-white' }, __alloAriaFill(__alloT('stem.printlab.vis_grams_total', 'Total {g} g'), { g: plMmLabel(g.total) }))
+        );
+      }
+      function slicerBars(label, values, unit) {
+        var b = plCompareBars(values, 100);
+        if (!b) return null;
+        var rows = [[__alloT('stem.printlab.vis_baseline', 'Baseline'), values.before, b.before, 'linear-gradient(' + (isContrast ? '#ffffff,#ffffff' : '#94a3b8,#94a3b8') + ')'], [__alloT('stem.printlab.vis_candidate', 'Candidate'), values.after, b.after, 'repeating-linear-gradient(45deg,' + plC.model + ' 0 5px,' + (isContrast ? '#000000' : '#164e63') + ' 5px 9px)']];
+        return h('div', { className: 'mt-3', 'data-pl-fig': 'slicer-' + unit, 'aria-hidden': 'true' },
+          h('p', { className: 'text-xs font-bold text-cyan-100' }, label),
+          rows.map(function (row) {
+            return h('div', { key: row[0], className: 'mt-1 flex items-center gap-2' },
+              h('span', { className: 'shrink-0 text-xs text-slate-200', style: { width: '4.5rem' } }, row[0]),
+              h('div', { className: 'h-5 min-w-0 flex-1 rounded bg-slate-950' }, h('div', { style: { width: row[2] + '%', height: '100%', borderRadius: 4, background: row[3] } })),
+              h('span', { className: 'shrink-0 text-right text-xs font-bold text-white', style: { minWidth: '3.5rem' } }, row[1] + ' ' + unit));
+          }));
+      }
+      function cubeFigure() {
+        var c = plCubeScale(cubePct), ox = 14, oy = 150, dx = 0.5, dy = -0.38;
+        function faces(len) {
+          var x1 = ox + len, y1 = oy - len, ex = len * dx, ey = len * dy;
+          return {
+            front: 'M' + ox + ' ' + oy + 'H' + x1 + 'V' + y1 + 'H' + ox + 'Z',
+            top: 'M' + ox + ' ' + y1 + 'L' + (ox + ex) + ' ' + (y1 + ey) + 'H' + (x1 + ex) + 'L' + x1 + ' ' + y1 + 'Z',
+            side: 'M' + x1 + ' ' + oy + 'L' + (x1 + ex) + ' ' + (oy + ey) + 'V' + (y1 + ey) + 'L' + x1 + ' ' + y1 + 'Z'
+          };
+        }
+        var full = faces(100), small = faces(100 * c.side);
+        var areaPct = Math.round(c.area * 1000) / 10;
+        var text = __alloAriaFill(__alloT('stem.printlab.vis_cube_text', 'Each side {s}%, so one face is {a}% and the volume is {v}% of the original.'), { s: plMmLabel(c.side * 100), a: areaPct, v: c.volumePercent });
+        return h('div', { className: 'mt-3 flex flex-wrap items-center gap-3', 'data-pl-cube': true },
+          h('svg', { viewBox: '0 0 175 160', role: 'img', 'aria-label': text, 'data-pl-fig': 'cube', style: { width: 150, height: 'auto', display: 'block', flex: '0 0 150px' } },
+            h('path', { d: small.side, fill: isContrast ? '#000000' : '#0e7490', stroke: plC.model, strokeWidth: 1.5 }),
+            h('path', { d: small.top, fill: isContrast ? '#000000' : '#155e75', stroke: plC.model, strokeWidth: 1.5 }),
+            h('path', { d: small.front, fill: plC.modelFill, stroke: plC.model, strokeWidth: 2 }),
+            ['front', 'top', 'side'].map(function (k) { return h('path', { key: k, d: full[k], fill: 'none', stroke: plC.line, strokeWidth: 1.5, strokeDasharray: '5 4' }); })
+          ),
+          h('div', { className: 'min-w-0 flex-1', style: { flexBasis: 180 } },
+            h('label', { htmlFor: 'print-lab-cube-scale', className: 'block text-xs font-bold text-slate-200' }, __alloAriaFill(__alloT('stem.printlab.vis_cube_label', 'Shrink each side to {s}%'), { s: plMmLabel(c.side * 100) })),
+            h('input', { id: 'print-lab-cube-scale', type: 'range', min: 50, max: 100, step: 5, value: cubePct,
+              'aria-valuetext': __alloAriaFill(__alloT('stem.printlab.vis_cube_valuetext', 'Each side {s} percent. One face {a} percent. Volume {v} percent.'), { s: plMmLabel(c.side * 100), a: areaPct, v: c.volumePercent }),
+              onChange: function (event) { setCubePct(clamp(event.target.value, 50, 100, 80)); }, className: 'mt-1 w-full', style: { minHeight: 44 } }),
+            h('p', { className: 'text-xs font-bold leading-5 text-white', 'aria-live': 'polite' }, text),
+            h('p', { className: 'mt-1 text-[0.6875rem] leading-5 text-slate-300' }, __alloT('stem.printlab.vis_cube_key', 'Dashed cube: the original size. Solid cube: the smaller copy.')))
+        );
+      }
+
       function renderPart(part, index) {
         var P3D = window.AlloModules && window.AlloModules.Prim3D;
         return h('fieldset', { key: 'part-' + index, className: 'rounded-xl border border-slate-700 bg-slate-950/70 p-3' },
@@ -3341,6 +3655,7 @@
         var findingCodes=findings.map(function(item){return item.code;}),hasSizeFinding=findingCodes.indexOf('BED_FIT')!==-1;
         var hasGeometryFinding=findingCodes.some(function(code){return ['NO_GEOMETRY','TOO_MANY_TRIANGLES','FILE_TOO_LARGE','OPEN_EDGES','NON_MANIFOLD_EDGES','MULTIPLE_SHELLS','DEGENERATE_TRIANGLES','INCONSISTENT_WINDING','INWARD_WINDING_ADVISORY','ASSEMBLY_NOT_UNIONED'].indexOf(code)!==-1;});
         return h('div', { className: 'grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]' },
+          bedFitSection(),
           h('section', { className: 'rounded-2xl border border-slate-700 bg-slate-900 p-4', 'aria-labelledby': 'print-profile-title' },
             h('h2', { id: 'print-profile-title', className: 'text-base font-black text-white' }, 'School printer profile'),
             h('p', { className: 'mt-1 text-xs text-slate-300' }, 'Use the receiving printer’s actual build area. These values are not machine settings.'),
@@ -3448,11 +3763,12 @@
             ['Layer direction', 'Review how the part will be loaded relative to its printed layers. Consider orientation, broad contact surfaces, and thicker joints; test the actual printed design for its intended use.'],
             ['Reduce avoidable waste', 'Try an orientation with fewer supports, simplify overhangs, or print a small prototype. Keep needed walls and joints. Include supports, brim, and purge material when comparing slicer totals.'],
             ['Size tradeoff', 'At 80% of each original dimension, geometric volume is 51.2% of the original. Filament savings will differ because walls and supports do not necessarily scale the same way. Smaller joints and holes may stop working.']
-          ].map(function (row) { return h('article', { key: row[0], className: 'rounded-xl bg-slate-950 p-3' }, h('h3', { className: 'text-sm font-bold text-cyan-200' }, row[0]), h('p', { className: 'mt-1 text-xs leading-5 text-slate-300' }, row[1])); })),
+          ].map(function (row) { return h('article', { key: row[0], className: 'rounded-xl bg-slate-950 p-3' }, h('h3', { className: 'text-sm font-bold text-cyan-200' }, row[0]), h('p', { className: 'mt-1 text-xs leading-5 text-slate-300' }, row[1]), row[0] === 'Size tradeoff' && cubeFigure()); })),
           h('h3', { className: 'mt-5 text-base font-bold text-white' }, 'Compare two slicer runs'),
           h('p', { className: 'mt-1 text-xs leading-5 text-slate-300' }, 'Change one setting at a time and enter both slicer results, including supports and purge. These scratch comparisons stay in this open session and do not change your model, reviewed evidence, points, or job ticket.'),
           h('div', { className: 'mt-3 grid gap-3 sm:grid-cols-2' }, input('Baseline filament (g)', 'baselineGrams'), input('Candidate filament (g)', 'candidateGrams'), input('Baseline print time (min)', 'baselineMinutes'), input('Candidate print time (min)', 'candidateMinutes')),
-          h('div', { role: 'status', className: 'mt-3 rounded-xl bg-cyan-950 p-3 text-sm font-bold text-cyan-100' }, result('Filament', comparison.mass, 'g'), result('Print time', comparison.time, 'min')),
+          h('div', { role: 'status', className: 'mt-3 rounded-xl bg-cyan-950 p-3 text-sm font-bold text-cyan-100' }, result('Filament', comparison.mass, 'g'), result('Print time', comparison.time, 'min'),
+            slicerBars(__alloT('stem.printlab.vis_bars_filament', 'Filament, on one scale'), comparison.mass, 'g'), slicerBars(__alloT('stem.printlab.vis_bars_time', 'Print time, on one scale'), comparison.time, 'min')),
           h('button', { type: 'button', onClick: function () { setSlicerComparison({}); }, className: 'mt-3 min-h-[42px] rounded-lg border border-slate-500 px-3 text-xs text-white' }, 'Clear comparison'),
           h('p', { className: 'mt-3 text-xs leading-5 text-amber-100' }, 'For a functional or load-bearing part, have a qualified reviewer define the load, environment, material, and acceptance test. Select a candidate only after checking fit and performance, then import its final slicer evidence in Submit.'),
           h('p', { className: 'mt-2 flex flex-wrap gap-3 text-xs' }, h('a', { href: 'https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135', target: '_blank', rel: 'noopener noreferrer', className: 'text-cyan-200 underline' }, 'Modeling and orientation guidance'), h('a', { href: 'https://help.prusa3d.com/article/layers-and-perimeters_1748', target: '_blank', rel: 'noopener noreferrer', className: 'text-cyan-200 underline' }, 'Wall and perimeter guidance'))
@@ -3460,13 +3776,9 @@
       }
 
       function materialsPanel() {
+        // Visuals pass: the estimate (with its layer picture) leads, beside the infill and support
+        // fields that drive it; strength and slicer-run notes follow the material cards.
         return h('div', { className: 'space-y-4' },
-          strengthAndWastePanel(),
-          h('section', { className: 'rounded-2xl border border-slate-700 bg-slate-900 p-4', 'aria-labelledby': 'materials-science-title' },
-            h('h2', { id: 'materials-science-title', className: 'text-lg font-black text-white' }, 'Materials are systems, not labels'),
-            h('p', { className: 'mt-1 max-w-4xl text-sm leading-6 text-slate-300' }, 'Compare performance, print conditions, waste, expected lifetime, additives, and the disposal route that actually exists. Reducing size, avoiding failed prints, repairing designs, and reusing parts usually matter before changing a material name.'),
-            h('div', { className: 'mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3' }, MATERIALS.map(function (item) { return h('button', { key: item.id, type: 'button', onClick: function () { if (item.id !== materialId) invalidateManufacturingEvidence({ clearReport: false, clearRepair: false }); setMaterialId(item.id); persist({ materialId: item.id }); }, 'aria-pressed': materialId === item.id ? 'true' : 'false', className: 'min-h-[150px] rounded-2xl border p-4 text-left ' + (materialId === item.id ? 'border-cyan-300 bg-cyan-950/50' : 'border-slate-700 bg-slate-950') }, h('span', { className: 'block text-base font-black text-white' }, item.name), h('span', { className: 'mt-2 block text-xs leading-5 text-slate-200' }, item.summary), h('span', { className: 'mt-2 block text-[0.6875rem] leading-5 text-amber-100' }, item.lifecycle)); }))
-          ),
           h('section', { className: 'grid gap-4 rounded-2xl border border-slate-700 bg-slate-900 p-4 lg:grid-cols-[minmax(0,1fr)_320px]', 'aria-labelledby': 'material-estimate-title' },
             h('div', null,
               h('h2', { id: 'material-estimate-title', className: 'text-base font-black text-white' }, 'Advisory material estimate'),
@@ -3474,15 +3786,23 @@
               h('div', { className: 'mt-3 grid gap-3 sm:grid-cols-2' },
                 field('Infill (%)', infillPercent, function (value) { var next = clamp(value, 0, 100, 20); cancelOperation('handoff'); setInfillPercent(next); clearJobArtifacts(); persist({ infillPercent: next }); }, { type: 'number', min: 0, max: 100, step: 1 }),
                 field('Support allowance (%)', supportPercent, function (value) { var next = clamp(value, 0, 200, 10); cancelOperation('handoff'); setSupportPercent(next); clearJobArtifacts(); persist({ supportPercent: next }); }, { type: 'number', min: 0, max: 200, step: 1 })
-              )
+              ),
+              layerSection()
             ),
             h('div', { className: 'rounded-xl bg-slate-950 p-4' },
               h('p', { className: 'text-[0.625rem] font-black uppercase tracking-wide text-slate-300' }, chosenMaterial.name + ' estimate'),
               h('p', { className: 'mt-2 text-3xl font-black text-white' }, materialEstimate ? materialEstimate.estimatedGrams + ' g' : 'Slicer needed'),
+              gramsSection(),
               h('p', { className: 'mt-2 text-[0.6875rem] leading-5 text-slate-300' }, materialEstimate ? 'Rough scenario estimate, not an upper bound on filament use. It assumes a fixed 22% shell fraction; actual walls, supports, overlaps, and purge waste can change the result in either direction.' : 'Imported mesh reports in this pilot do not estimate solid volume reliably enough to quote material.'),
               h('p', { className: 'mt-3 text-[0.6875rem] leading-5 text-amber-100' }, 'Follow the printer manufacturer, filament manufacturer, school ventilation/enclosure, supervision, burn, moving-parts, and post-processing procedures. This tool does not replace them.')
             )
           ),
+          h('section', { className: 'rounded-2xl border border-slate-700 bg-slate-900 p-4', 'aria-labelledby': 'materials-science-title' },
+            h('h2', { id: 'materials-science-title', className: 'text-lg font-black text-white' }, 'Materials are systems, not labels'),
+            h('p', { className: 'mt-1 max-w-4xl text-sm leading-6 text-slate-300' }, 'Compare performance, print conditions, waste, expected lifetime, additives, and the disposal route that actually exists. Reducing size, avoiding failed prints, repairing designs, and reusing parts usually matter before changing a material name.'),
+            h('div', { className: 'mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3' }, MATERIALS.map(function (item) { return h('button', { key: item.id, type: 'button', onClick: function () { if (item.id !== materialId) invalidateManufacturingEvidence({ clearReport: false, clearRepair: false }); setMaterialId(item.id); persist({ materialId: item.id }); }, 'aria-pressed': materialId === item.id ? 'true' : 'false', className: 'min-h-[150px] rounded-2xl border p-4 text-left ' + (materialId === item.id ? 'border-cyan-300 bg-cyan-950/50' : 'border-slate-700 bg-slate-950') }, h('span', { className: 'block text-base font-black text-white' }, item.name), h('span', { className: 'mt-2 block text-xs leading-5 text-slate-200' }, item.summary), h('span', { className: 'mt-2 block text-[0.6875rem] leading-5 text-amber-100' }, item.lifecycle)); }))
+          ),
+          strengthAndWastePanel(),
           h('section', { className:'rounded-2xl border border-cyan-700 bg-slate-900 p-4', 'aria-label':__alloT('stem.printlab.nextPrintStep', 'Next print step'), 'data-print-next-step':'materials' },
             h('p', { className:'text-sm leading-6 text-slate-200' }, 'Selected filament: ' + chosenMaterial.name + '. ' + (!report || report.status === 'FAIL' ? 'Check the model and resolve blocking findings before preparing print files.' : 'Continue to prepare your STL and review package. This does not start a printer.')),
             h('button', { type:'button', onClick:function(){chooseTab(!report || report.status === 'FAIL' ? 'Preflight' : 'Submit');}, className:'mt-3 min-h-[44px] w-full rounded-xl bg-cyan-700 px-4 text-sm font-black text-white' }, !report || report.status === 'FAIL' ? 'Return to Preflight' : 'Continue to Submit')
@@ -3616,6 +3936,9 @@
           '.theme-contrast [data-print-lab] button,.theme-contrast [data-print-lab] input,.theme-contrast [data-print-lab] select,.theme-contrast [data-print-lab] textarea{background:#000!important;color:#ff0!important;border:1.5px solid #ff0!important}' +
           'html.theme-contrast [data-print-lab] button[role=tab][aria-selected=true],html.theme-contrast [data-print-lab] button[aria-pressed=true],.theme-contrast [data-print-lab] [role=tab][aria-selected=true],.theme-contrast [data-print-lab] button[aria-pressed=true]{background:#ff0!important;color:#000!important;border:2px solid #ff0!important}' +
           '[data-print-lab] :is(button,input,select,summary){touch-action:manipulation}' +
+          '@keyframes plDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes plGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}' +
+          '[data-print-lab] [data-pl-run] .pl-shell{stroke-dasharray:1;animation:plDraw 1.2s linear both}[data-print-lab] [data-pl-run] .pl-fill{transform-box:fill-box;transform-origin:50% 0;animation:plGrow .3s ease-out both}' +
+          '@media (prefers-reduced-motion:reduce){[data-print-lab] [data-pl-run] .pl-shell,[data-print-lab] [data-pl-run] .pl-fill{animation:none!important;stroke-dasharray:none!important;transform:none!important}}' +
           '@media(forced-colors:active){[data-print-lab] button{border:1px solid ButtonText!important}[data-print-lab] button:disabled{border-color:GrayText!important;color:GrayText!important}[data-print-lab] [role=tab][aria-selected=true]{border:2px solid Highlight!important;text-decoration:underline;text-underline-offset:4px}[data-print-lab] :focus-visible{outline:3px solid Highlight!important;outline-offset:3px}}'),
         h('header', {
           className: 'rounded-2xl border border-cyan-800 p-4 sm:p-5',
@@ -3684,97 +4007,47 @@
             )
           )
         ),
-        /* Live 4-Stage Fabrication Pipeline & Build-Bed Footprint Telemetry SVG */
+        /* Workflow pipeline + bed footprint (to scale). Two viewBoxes that wrap on a phone, so text stays 12 px or more at 390 px. */
         h('div', {
-          className: 'rounded-2xl border border-slate-700 p-2.5',
+          className: 'flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-700 p-2.5',
           style: { backgroundColor: isContrast ? '#000000' : '#0f172a', borderColor: isContrast ? '#ffff00' : '#334155' }
         },
           h('svg', {
-            viewBox: '0 0 640 94',
+            viewBox: '0 0 400 92',
             role: 'img',
+            'data-pl-fig': 'pipeline',
             'aria-label': __alloT('stem.printlab.pipeline_svg_aria', 'Print Lab workflow pipeline currently on step {step} of 4 ({tab}), printer bed {bed} millimeters, preflight status {status}.')
               .replace('{step}', String(activeStepIdx + 1)).replace('{tab}', activeTab).replace('{bed}', bedW + ' by ' + bedD + ' by ' + bedH).replace('{status}', preflightStatus),
-            style: { width: '100%', height: 'auto', display: 'block' }
+            style: { width: '100%', maxWidth: 460, height: 'auto', display: 'block', flex: '1 1 300px' }
           },
-            h('rect', { x: 0, y: 0, width: 640, height: 94, rx: 10, fill: isContrast ? '#000000' : '#020617', stroke: isContrast ? '#ffff00' : '#1e293b', strokeWidth: 1.2 }),
-            /* Left: 4-Stage Workflow Pipeline */
-            h('text', { x: 16, y: 20, fill: isContrast ? '#ffff00' : '#67e8f9', fontSize: 10.5, fontWeight: 900, fontFamily: 'system-ui, sans-serif', letterSpacing: '0.06em' }, 'FABRICATION PIPELINE'),
-            h('line', { x1: 42, y1: 50, x2: 374, y2: 50, stroke: isContrast ? '#ffff00' : '#334155', strokeWidth: 3 }),
-            activeStepIdx > 0 && h('line', { x1: 42, y1: 50, x2: 42 + activeStepIdx * 110, y2: 50, stroke: isContrast ? '#00ff00' : '#22d3ee', strokeWidth: 3 }),
+            h('text', { x: 10, y: 20, fill: isContrast ? '#ffff00' : '#67e8f9', fontSize: 18, fontWeight: 900, fontFamily: 'system-ui, sans-serif', letterSpacing: '0.04em' }, 'FABRICATION PIPELINE'),
+            h('line', { x1: 50, y1: 47, x2: 350, y2: 47, stroke: isContrast ? '#ffff00' : '#334155', strokeWidth: 3 }),
+            activeStepIdx > 0 && h('line', { x1: 50, y1: 47, x2: 50 + activeStepIdx * 100, y2: 47, stroke: isContrast ? '#00ff00' : '#22d3ee', strokeWidth: 3 }),
             TABS.map(function (stageName, idx) {
-              var sx = 42 + idx * 110;
+              var sx = 50 + idx * 100;
               var isCurrent = idx === activeStepIdx;
               var isDone = idx < activeStepIdx;
               return h('g', { key: stageName },
                 h('circle', {
-                  cx: sx, cy: 50, r: isCurrent ? 13 : 10,
+                  cx: sx, cy: 47, r: isCurrent ? 15 : 12,
                   fill: isCurrent ? (isContrast ? '#ffff00' : '#06b6d4') : (isDone ? (isContrast ? '#00ff00' : '#047857') : (isContrast ? '#000000' : '#1e293b')),
                   stroke: isContrast ? '#ffff00' : (isCurrent ? '#ecfeff' : '#475569'),
                   strokeWidth: isCurrent ? 2 : 1.5
                 }),
                 h('text', {
-                  x: sx, y: 54, textAnchor: 'middle',
-                  fill: (isCurrent || isDone) ? '#000000' : (isContrast ? '#ffffff' : '#cbd5e1'),
-                  fontSize: 10.5, fontWeight: 900, fontFamily: 'system-ui, sans-serif'
-                }, isDone ? '\u2713' : String(idx + 1)),
+                  x: sx, y: 52.5, textAnchor: 'middle',
+                  fill: isCurrent ? '#000000' : isDone ? (isContrast ? '#000000' : '#ffffff') : (isContrast ? '#ffffff' : '#cbd5e1'),
+                  fontSize: 18, fontWeight: 900, fontFamily: 'system-ui, sans-serif'
+                }, isDone ? '✓' : String(idx + 1)),
                 h('text', {
-                  x: sx, y: 78, textAnchor: 'middle',
+                  x: sx, y: 83, textAnchor: 'middle',
                   fill: isCurrent ? (isContrast ? '#ffff00' : '#67e8f9') : (isContrast ? '#ffffff' : '#94a3b8'),
-                  fontSize: 10.5, fontWeight: isCurrent ? 900 : 700, fontFamily: 'system-ui, sans-serif'
+                  fontSize: 18, fontWeight: isCurrent ? 900 : 700, fontFamily: 'system-ui, sans-serif'
                 }, stageName)
               );
-            }),
-            /* Divider */
-            h('line', { x1: 424, y1: 12, x2: 424, y2: 82, stroke: isContrast ? '#ffff00' : '#1e293b', strokeWidth: 1.2 }),
-            /* Right: Build Plate Envelope & 2D Layer-Slicer Cross-Section Schematic */
-            h('text', { x: 438, y: 20, fill: isContrast ? '#ffff00' : '#e2e8f0', fontSize: 10.5, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, 'LAYER SLICE / BED'),
-            h('rect', { x: 438, y: 28, width: 58, height: 54, rx: 4, fill: isContrast ? '#000000' : '#081120', stroke: isContrast ? '#ffff00' : '#475569', strokeWidth: 1.5 }),
-            /* Calibrated build-plate millimeter grid lines */
-            h('g', { stroke: isContrast ? 'rgba(255,255,0,0.28)' : 'rgba(56,189,248,0.16)', strokeWidth: 0.6 },
-              [448, 458, 467, 476, 486].map(function (gx) { return h('line', { key: 'gx' + gx, x1: gx, y1: 29, x2: gx, y2: 81 }); }),
-              [38, 47, 55, 63, 72].map(function (gy) { return h('line', { key: 'gy' + gy, x1: 439, y1: gy, x2: 495, y2: gy }); })
-            ),
-            /* Planning clearance dashed inner box */
-            h('rect', { x: 443, y: 33, width: 48, height: 44, rx: 2, fill: 'none', stroke: isContrast ? '#00ffff' : '#38bdf8', strokeWidth: 1, strokeDasharray: '3 2', opacity: 0.8 }),
-            /* Scaled 2D layer-slicer cross-section with perimeter contour + infill hatch + hotend nozzle pip */
-            (function () {
-              var fw = dimW != null ? Math.min(48, Math.max(10, Math.round((dimW / bedW) * 48))) : 26;
-              var fd = dimD != null ? Math.min(44, Math.max(10, Math.round((dimD / bedD) * 44))) : 22;
-              var fx = 467 - Math.round(fw / 2);
-              var fy = 55 - Math.round(fd / 2);
-              var hatchLines = [];
-              for (var hi = -fd; hi < fw; hi += 6) {
-                var hx1 = Math.max(fx + 2, fx + hi);
-                var hy1 = fy + Math.max(2, 2 - hi);
-                var hx2 = Math.min(fx + fw - 2, fx + hi + fd - 4);
-                var hy2 = fy + Math.min(fd - 2, fd - 2 - (fx + hi + fd - 4 - hx2));
-                if (hx2 > hx1 && hy2 > hy1) {
-                  hatchLines.push(h('line', { key: 'h' + hi, x1: hx1, y1: hy1, x2: hx2, y2: hy2, stroke: isContrast ? '#00ffff' : (fitsBed ? 'rgba(103,232,249,0.55)' : 'rgba(253,164,175,0.6)'), strokeWidth: 0.85 }));
-                }
-              }
-              return h('g', null,
-                h('rect', {
-                  x: fx, y: fy, width: fw, height: fd, rx: 2,
-                  fill: isContrast ? (fitsBed ? '#003300' : '#330000') : (fitsBed ? 'rgba(6,182,212,0.22)' : 'rgba(244,63,94,0.28)'),
-                  stroke: isContrast ? '#ffff00' : (fitsBed ? '#22d3ee' : '#fb7185'),
-                  strokeWidth: 1.6
-                }),
-                h('rect', {
-                  x: fx + 2.2, y: fy + 2.2, width: Math.max(4, fw - 4.4), height: Math.max(4, fd - 4.4), rx: 1,
-                  fill: 'none',
-                  stroke: isContrast ? '#00ff00' : (fitsBed ? '#fb923c' : '#fda4af'),
-                  strokeWidth: 0.9, strokeDasharray: '2 1.5'
-                }),
-                hatchLines,
-                h('circle', { cx: fx + fw - 2.5, cy: fy + 2.5, r: 2.2, fill: isContrast ? '#ffff00' : '#fb923c' })
-              );
-            })(),
-            h('text', { x: 508, y: 40, fill: isContrast ? '#ffffff' : '#f8fafc', fontSize: 10.5, fontWeight: 800, fontFamily: 'monospace' }, bedW + '\u00D7' + bedD + ' mm'),
-            h('text', { x: 508, y: 56, fill: isContrast ? '#00ffff' : '#cbd5e1', fontSize: 10, fontWeight: 700, fontFamily: 'system-ui, sans-serif' },
-              dimW != null ? ('Model: ' + Math.round(dimW) + '\u00D7' + Math.round(dimD || 0) + ' mm') : ('Scale: ' + unitMm + ' mm/u')),
-            h('text', { x: 508, y: 72, fill: isContrast ? (fitsBed ? '#00ff00' : '#ff6b6b') : (fitsBed ? '#6ee7b7' : '#fda4af'), fontSize: 10, fontWeight: 800, fontFamily: 'system-ui, sans-serif' },
-              dimW != null ? (fitsBed ? '\u2713 Inside bed envelope' : '\u26A0 Exceeds bed envelope') : ('Clearance: ' + (profile.planningClearanceMm || 5) + ' mm'))
-          )
+            })
+          ),
+          headerBedMini()
         ),
         h('nav', { role: 'tablist', 'aria-label': __alloT('stem.printlab.a11y_print_lab_workflow', 'Print Lab workflow'), className: 'grid grid-cols-2 gap-2 rounded-2xl border border-slate-700 bg-slate-900 p-2 sm:grid-cols-4' }, TABS.map(function (name, index) {
           var lower = name.toLowerCase(), selected = activeTab === name;

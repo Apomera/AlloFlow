@@ -2887,7 +2887,8 @@
         toolsRow: '.stem-tools-row',
         rowClass: 'row stem-tools-row',
         anchorSelectors: ['.stem-prompt'],
-        getText: function () {
+        // 2026-11-30: getParts gives the parts getText joins, so Read aloud can play a recording of each part.
+        getParts: function () {
           var parts = [];
           var add = function (s) {
             var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
@@ -2895,7 +2896,10 @@
           };
           add(item && item.prompt);
           add(dirKey && L[dirKey]);
-          return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+          return parts;
+        },
+        getText: function () {
+          return this.getParts().map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
         },
         // 2026-11-29: the answer buttons of a multiple-choice question (and of the angle names), read after the
         // question in the order on screen. Each button shows its own number ("1. "), which the reader says for it.
@@ -3109,6 +3113,8 @@
       adapters: isProbe ? ADAPTERS : undefined,
       core: isProbe ? { soundAnswerMatches: function () { return false; } } : undefined,
       readAloud: readAloudOn,
+      // 2026-11-30: the recordings Read aloud can play (packets_read_aloud_stem_lab.js), unless the caller gives its own or false.
+      readAloudClips: opts.readAloudClips !== undefined ? (opts.readAloudClips || null) : ((root && root.AlloPacketReadAloudClips && root.AlloPacketReadAloudClips.stem_lab) || null),
       extraCss: EXTRA_CSS,
       title: opts.title || lesson.title,
       labels: opts.labels,

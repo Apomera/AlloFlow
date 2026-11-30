@@ -139,6 +139,12 @@ function watchBuilder(page, globalName, fnName) {
 // The voice starts at once (a reading is counted for the results only once the voice has started).
 function openStudentFile(html) {
   const spoken = [];
+  // 2026-11-30: a file made on a maker page may carry recordings of its words (lesson.readAloudClips); Read aloud then
+  // plays them instead of the device voice. played: the words of each recording played (by its key).
+  const played = [];
+  const lessonMatch = /\nvar lesson=(.*);\nvar labels=/.exec(html);
+  const clips = (lessonMatch && JSON.parse(lessonMatch[1]).readAloudClips) || {};
+  const keyOf = (uri) => Object.keys(clips).find((k) => clips[k] === uri) || uri;
   const synth = {
     speaking: false, pending: false,
     getVoices: () => [{ name: 'Local English', lang: 'en-US', localService: true }],
@@ -151,6 +157,7 @@ function openStudentFile(html) {
     win.SpeechSynthesisUtterance = class { constructor(text) { this.text = String(text || ''); } };
     win.URL.createObjectURL = () => 'blob:student';
     win.URL.revokeObjectURL = () => {};
+    win.Audio = function () { this.pause = () => {}; this.play = () => { played.push(keyOf(this.src)); if (typeof this.onplaying === 'function') this.onplaying(); return Promise.resolve(); }; };
   } });
   const win = dom.window;
   const doc = win.document;
@@ -162,7 +169,7 @@ function openStudentFile(html) {
     const key = Object.keys(win.localStorage).find((k) => k.startsWith('alloflow-take-home:'));
     return key ? JSON.parse(win.localStorage.getItem(key)) : null;
   };
-  return { dom, win, doc, spoken, stored, button: () => doc.querySelector('[data-read-aloud-btn]') };
+  return { dom, win, doc, spoken, played, said: () => spoken.concat(played).join(' '), stored, button: () => doc.querySelector('[data-read-aloud-btn]') };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -363,7 +370,7 @@ describe.each(NON_READING)('Round 3 B, $page: Read aloud is on in a check unless
       expect(Object.keys(student.stored().items[0].supports)).toEqual([]);
       // (b) A student who presses it: that item counts one use of the readAloud support.
       btn.click();
-      expect(student.spoken).toHaveLength(1);
+      expect(student.spoken.length + student.played.length).toBe(1);
       expect(student.stored().items[0].supports).toEqual({ readAloud: 1 });
 
       // The teacher's own choice is kept with the mark that says it was saved under the new rule.
@@ -526,7 +533,7 @@ describe('Round 3 B, Life Skills: Community & Emergency Signs keeps Read aloud o
       expect(parts.manifest.check.readAloudAccommodation).toBe(true);
       student = openStudentFile(html);
       student.button().click();
-      expect(student.spoken[0]).toContain('Sign:');
+      expect(student.said()).toContain('Sign:');
 
       // Turning the box off in a signs check takes back only the signs choice: another activity is still on.
       page.doc.querySelector('.step-tab[data-go="1"]').click();

@@ -80,6 +80,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
       '.economicslab-reference-chip[aria-pressed="true"]{background:var(--eco-text);color:var(--eco-surface);border-color:var(--eco-text);}',
       '.economicslab-canvas-shell{border:1px solid var(--eco-border);border-radius:8px;background:var(--eco-surface);overflow:hidden;margin-bottom:12px;}',
       '.economicslab-canvas-shell canvas{border:0!important;border-radius:0!important;display:block;}',
+      '.economicslab-pf-legend{list-style:none;margin:0;padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;border-top:1px solid var(--eco-border);background:var(--eco-surface);color:var(--eco-text);font-size:12px;line-height:1.4;}',
+      '.economicslab-pf-legend li{display:inline-flex;align-items:center;gap:5px;}',
+      '.economicslab-pf-swatch{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--eco-border);flex:0 0 auto;}',
+      '.eco-vis-grow{transform-box:fill-box;transform-origin:50% 100%;animation:eco-vis-grow .5s ease-out both;}',
+      '.eco-vis-wipe{transform-box:fill-box;transform-origin:100% 50%;animation:eco-vis-wipe 1.6s ease-in-out both;}',
+      '@keyframes eco-vis-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}',
+      '@keyframes eco-vis-wipe{from{transform:scaleX(1)}to{transform:scaleX(0)}}',
+      '@media (prefers-reduced-motion: reduce){.eco-vis-grow,.eco-vis-wipe{animation:none!important;}.eco-vis-wipe{display:none;}}',
       '.economicslab-canvas-summary{border-top:1px solid var(--eco-border);background:var(--eco-surface);padding:10px 12px;color:var(--eco-muted);font-size:11px;line-height:1.55;}',
       '.economicslab-canvas-summary strong{display:block;color:var(--eco-text);font-size:11px;margin-bottom:2px;}',
       '.economicslab-teacher-prompt{border-top:1px solid var(--eco-border);background:var(--eco-panel);padding:10px 12px;color:var(--eco-muted);font-size:11px;line-height:1.5;}',
@@ -858,7 +866,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
       var unitCost = b.unitCost * clamp(num(st.unitCostAdj, 1), 0.2, 5);
       var dailyFixed = b.dailyFixedCosts * clamp(num(st.fixedAdj, 1), 0.2, 5) + Math.round(clamp(num(lv.staff, 0), 0, 20)) * b.staffWage + clamp(num(lv.marketing, 0), 0, 100000);
       var margin = price - unitCost;
-      return margin > 0 ? Math.ceil(dailyFixed / margin) : Infinity;
+      // The tiny tolerance stops float noise rounding a whole number up:
+      // $75 / ($0.70 - $0.55) is 500.0000000001 in floating point, not 501.
+      return margin > 0 ? Math.ceil(dailyFixed / margin - 1e-9) : Infinity;
     }
     // Predict-first choices for the break-even question. The key comes from
     // bizBreakEven; each distractor is a named mistake: dividing the daily
@@ -2345,6 +2355,110 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
     }
   }
 
+  // ── Visuals pass 2026-11-30: pure geometry for the SVG pictures. Each takes
+  // the SAME numbers the readouts use, so a picture cannot disagree with them.
+  // A round ceiling for an axis: 1, 2, 2.5 or 5 times a power of ten.
+  function econNiceCeil(v) {
+    if (!(v > 0) || !isFinite(v)) return 1;
+    var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10)), m = v / p;
+    var steps = [1, 1.2, 1.5, 1.6, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    for (var i = 0; i < steps.length; i++) if (m <= steps[i] + 1e-9) return steps[i] * p;
+    return 10 * p;
+  }
+  // Break-even chart (Business Sim): revenue = price x units, total cost =
+  // daily costs + unit cost x units. They cross at daily costs / margin,
+  // which ECON_ENGINE.bizBreakEven rounds up.
+  function econBreakEvenGeom(o) {
+    o = o || {};
+    var fin = function (v, d) { return (typeof v === 'number' && isFinite(v)) ? v : d; };
+    var price = Math.max(0, fin(o.price, 0)), unit = Math.max(0, fin(o.unitCost, 0)), fixed = Math.max(0, fin(o.fixed, 0));
+    var cap = Math.max(1, fin(o.capacity, 1));
+    var W = fin(o.w, 340), H = fin(o.h, 220), L = fin(o.l, 50), R = fin(o.r, 14), T = fin(o.t, 30), B = fin(o.b, 40);
+    var margin = price - unit;
+    var beExact = margin > 0 ? fixed / margin : Infinity;
+    var beCeil = margin > 0 ? Math.ceil(fixed / margin - 1e-9) : Infinity;
+    var beOff = !isFinite(beExact) || beExact > cap * 4;
+    var qMax = econNiceCeil(Math.max(cap, beOff ? 0 : beExact, 1) * 1.08);
+    if (beOff) qMax = econNiceCeil(cap * 1.3);
+    var rev = function (q) { return price * q; }, cost = function (q) { return fixed + unit * q; };
+    var vMax = econNiceCeil(Math.max(rev(qMax), cost(qMax), fixed, 1) * 1.04);
+    var pw = W - L - R, ph = H - T - B;
+    var X = function (q) { return L + Math.max(0, Math.min(qMax, q)) / qMax * pw; };
+    var Y = function (v) { return T + ph - Math.max(0, Math.min(vMax, v)) / vMax * ph; };
+    var qCapEnd = Math.min(cap, qMax);
+    var beOnChart = !beOff && beExact <= qMax;
+    var lossEnd = beOnChart ? beExact : qCapEnd;
+    var loss = [[X(0), Y(cost(0))], [X(lossEnd), Y(cost(lossEnd))], [X(lossEnd), Y(rev(lossEnd))], [X(0), Y(0)]];
+    var profit = (beOnChart && cap > beExact) ? [[X(beExact), Y(rev(beExact))], [X(qCapEnd), Y(rev(qCapEnd))], [X(qCapEnd), Y(cost(qCapEnd))]] : null;
+    var ticksX = [0, qMax / 2, qMax], ticksY = [0, vMax / 2, vMax];
+    return {
+      W: W, H: H, L: L, T: T, pw: pw, ph: ph, qMax: qMax, vMax: vMax, margin: margin,
+      beExact: beExact, beCeil: beCeil, beOff: beOff, beOnChart: beOnChart,
+      be: beOnChart ? { x: X(beExact), y: Y(rev(beExact)), yCost: Y(cost(beExact)) } : null,
+      revLine: [X(0), Y(0), X(qMax), Y(rev(qMax))], costLine: [X(0), Y(cost(0)), X(qMax), Y(cost(qMax))], fixedY: Y(fixed),
+      capX: X(cap), capOnChart: cap <= qMax, loss: loss, profit: profit,
+      profitAtCap: cap * margin - fixed,
+      ticksX: ticksX.map(function (q) { return { v: q, x: X(q) }; }), ticksY: ticksY.map(function (v) { return { v: v, y: Y(v) }; }),
+      X: X, Y: Y
+    };
+  }
+  // Credit card race: what each plan pays in total, split into the balance
+  // and the interest, on one shared dollar scale. Rounded so the parts add up.
+  function econCardSplit(bal, minP, fixP) {
+    var row = function (key, p) {
+      var never = !p || p.never === true || !isFinite(p.interest);
+      var interest = never ? null : Math.round(Math.max(0, p.interest));
+      return { key: key, principal: bal, interest: interest, total: never ? null : bal + interest, never: never, months: p && isFinite(p.months) ? p.months : Infinity };
+    };
+    var rows = [row('minimum', minP), row('fixed', fixP)];
+    var scaleMax = Math.max.apply(null, rows.map(function (r) { return r.never ? bal : r.total; }).concat([1]));
+    rows.forEach(function (r) { r.principalFrac = r.principal / scaleMax; r.interestFrac = r.never ? 0 : r.interest / scaleMax; });
+    return { rows: rows, scaleMax: scaleMax };
+  }
+  // Compound interest: each year's total p(1+r)^y split into the starting
+  // amount, the interest the start alone earns (p*r*y) and the interest
+  // earned on earlier interest. The three rounded parts add to the rounded total.
+  function econCompoundSplit(p, ratePct, years) {
+    var r = ratePct / 100, n = Math.min(100, Math.max(0, Math.round(isFinite(years) ? years : 0)));
+    var rows = [];
+    for (var y = 0; y <= n; y++) {
+      var total = p * Math.pow(1 + r, y), simple = p * r * y;
+      rows.push({ year: y, total: total, principal: p, simple: simple, onInterest: Math.max(0, total - p - simple) });
+    }
+    var last = rows[rows.length - 1];
+    var totalR = Math.round(last.total), pR = Math.round(p), simpleR = Math.round(last.simple);
+    var doubles = [];
+    if (r > 0) { var td = Math.log(2) / Math.log(1 + r); for (var k = 1; k * td <= n + 1e-9 && k <= 8; k++) doubles.push({ times: Math.pow(2, k), year: k * td }); }
+    return { rows: rows, max: last.total, totals: { total: totalR, principal: pR, simple: simpleR, onInterest: totalR - pR - simpleR }, doubles: doubles, doubleYears: r > 0 ? Math.log(2) / Math.log(1 + r) : Infinity };
+  }
+  // Policy Inquiry: one shared scale for the three changes so bar heights
+  // compare honestly. Scale steps up so no bar ever runs off the chart.
+  function econPolicyBars(vals, half) {
+    half = half || 50;
+    var big = 0;
+    vals.forEach(function (v) { if (isFinite(v)) big = Math.max(big, Math.abs(v)); });
+    var steps = [1, 2, 3, 5, 10, 15, 20, 30, 50], scale = steps[steps.length - 1];
+    for (var i = 0; i < steps.length; i++) { if (big <= steps[i]) { scale = steps[i]; break; } }
+    return { scale: scale, bars: vals.map(function (v) { var x = isFinite(v) ? v : 0; return { v: x, h: Math.abs(x) / scale * half, up: x > 0, zero: Math.abs(x) < 0.005 }; }) };
+  }
+  // The monthly-budget slices, shared by the pie and its legend.
+  function econPfSlices(bud, names) {
+    bud = bud || {}; names = names || {};
+    var n = function (v) { return (typeof v === 'number' && isFinite(v)) ? v : 0; };
+    var list = [
+      { key: 'taxes', val: n(bud.taxes), color: '#94a3b8' }, { key: 'housing', val: n(bud.housing), color: '#ef4444' },
+      { key: 'food', val: n(bud.food), color: '#f59e0b' }, { key: 'transport', val: n(bud.transport), color: '#3b82f6' },
+      { key: 'fun', val: n(bud.fun), color: '#8b5cf6' }, { key: 'other', val: n(bud.other), color: '#ec4899' },
+      { key: 'insurance', val: n(bud.insurance), color: '#06b6d4' }, { key: 'invest', val: n(bud.invest), color: '#22c55e' },
+      { key: 'debtPay', val: n(bud.debtPay), color: '#f97316' }
+    ].filter(function (e) { return e.val > 0.5; });
+    var left = Math.max(0, n(bud.leftover));
+    if (left > 0) list.push({ key: 'saved', val: left, color: '#475569' });
+    var total = list.reduce(function (s, e) { return s + e.val; }, 0) || 1;
+    list.forEach(function (e) { e.name = names[e.key] || e.key; e.share = e.val / total; e.pct = Math.round(e.share * 100); });
+    return { slices: list, total: total };
+  }
+
   window.StemLab.registerTool('economicsLab', {
     icon: "💹",
     label: "Economics Lab",
@@ -2353,6 +2467,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
     category: 'science',
     _engine: ECON_ENGINE,
     _drawSD: econDrawSD,
+    _vis: { niceCeil: econNiceCeil, breakEvenGeom: econBreakEvenGeom, cardSplit: econCardSplit, compoundSplit: econCompoundSplit, policyBars: econPolicyBars, pfSlices: econPfSlices },
     questHooks: [
       { id: 'explore_supply_demand', label: 'Explore supply and demand curves', icon: '\uD83D\uDCC8', check: function(d) { return (d.sdDemandShift || 0) !== 0 || (d.sdSupplyShift || 0) !== 0; }, progress: function(d) { return (d.sdDemandShift || d.sdSupplyShift) ? 'Exploring!' : 'Shift a curve'; } },
       { id: 'set_price_control', label: 'Set a price floor or ceiling', icon: '\uD83D\uDCB0', check: function(d) { return (d.sdPriceFloor || 0) > 0 || (d.sdPriceCeiling || 0) > 0; }, progress: function(d) { return (d.sdPriceFloor || d.sdPriceCeiling) ? 'Set!' : 'Not yet'; } },
@@ -2589,6 +2704,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
           var pfLife = E.pfState(pfLifeIn);
 
           var pfBud = E.pfBudget(pfLifeIn);
+          var pfSliceNames = { taxes: t('stem.economicslab.pie_taxes', 'Taxes'), housing: t('stem.economicslab.pie_housing', 'Housing'), food: t('stem.economicslab.food', 'Food'), transport: t('stem.economicslab.transport', 'Transport'), fun: t('stem.economicslab.pie_fun', 'Fun'), other: t('stem.economicslab.pie_other', 'Bills'), insurance: t('stem.economicslab.pie_insurance', 'Insurance'), invest: t('stem.economicslab.pie_investing', 'Investing'), debtPay: t('stem.economicslab.pie_debt', 'Debt pay'), saved: t('stem.economicslab.pie_saved', 'Saved') };
 
           var pfAge = pfLife.age;
 
@@ -3273,36 +3389,11 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
               // ── Life Sim: this month's budget + net worth over the years ──
               // Both halves read pfBud / pfHistory, the same numbers the yearly
               // step uses, so the picture always matches the simulation.
-              var expenses = [
-
-                { name: t('stem.economicslab.pie_taxes', 'Taxes'), val: pfBud.taxes, color: '#94a3b8' },
-
-                { name: t('stem.economicslab.pie_housing', 'Housing'), val: pfBud.housing, color: '#ef4444' },
-
-                { name: t('stem.economicslab.food', 'Food'), val: pfBud.food, color: '#f59e0b' },
-
-                { name: t('stem.economicslab.transport', 'Transport'), val: pfBud.transport, color: '#3b82f6' },
-
-                { name: t('stem.economicslab.pie_fun', 'Fun'), val: pfBud.fun, color: '#8b5cf6' },
-
-                { name: t('stem.economicslab.pie_other', 'Bills'), val: pfBud.other, color: '#ec4899' },
-
-                { name: t('stem.economicslab.pie_insurance', 'Insurance'), val: pfBud.insurance, color: '#06b6d4' },
-
-                { name: t('stem.economicslab.pie_investing', 'Investing'), val: pfBud.invest, color: '#22c55e' },
-
-                { name: t('stem.economicslab.pie_debt', 'Debt pay'), val: pfBud.debtPay, color: '#f97316' }
-
-              ].filter(function (e) { return e.val > 0.5; });
-
-              // Literal color — canvas fillStyle can't resolve CSS var(); a var()
-              // string is silently ignored and the slice paints in the previous fill.
-
-              var remaining = Math.max(0, pfBud.leftover);
-
-              if (remaining > 0) expenses.push({ name: t('stem.economicslab.pie_saved', 'Saved'), val: remaining, color: '#475569' });
-
-              var total = expenses.reduce(function (s, e) { return s + e.val; }, 0) || 1;
+              // Literal colors (canvas fillStyle can't resolve CSS var()). The
+              // slices come from econPfSlices, the same list the legend reads.
+              var pfPie = econPfSlices(pfBud, pfSliceNames);
+              var expenses = pfPie.slices;
+              var total = pfPie.total;
               var hist = Array.isArray(d.pfHistory) ? d.pfHistory.filter(function (hh) { return hh && typeof hh === 'object' && typeof hh.age === 'number'; }) : [];
 
               econStartLiveLoop(canvas, 'personalFinance', function (tSec) {
@@ -3535,7 +3626,18 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
               // ── Stock Market Chart ──
               var co = smCompanies[smSelected];
 
-              if (!co) { econStopLiveLoop(); return; }
+              if (!co) {
+                econStopLiveLoop();
+                // No market yet: a dark placeholder (like the Business Sim one),
+                // not a blank 250 px box. 24-30 canvas px = 12-15 CSS px.
+                ctx.fillStyle = econIsHighContrast() ? '#000000' : '#0f172a'; ctx.fillRect(0, 0, W, H);
+                ctx.textAlign = 'center'; ctx.font = 'bold 30px Inter, system-ui'; ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(t('stem.economicslab.sm_empty_title', 'No market yet'), W / 2, H / 2 - 10, W - 40);
+                ctx.font = '24px Inter, system-ui'; ctx.fillStyle = '#cbd5e1';
+                ctx.fillText(t('stem.economicslab.sm_empty_hint', 'Open the market below to chart prices here.'), W / 2, H / 2 + 30, W - 40);
+                ctx.textAlign = 'left';
+                return;
+              }
               if (typeof co.color !== 'string') co = Object.assign({}, co, { color: '#3b82f6' });
               var hist = Array.isArray(co.history) ? co.history.filter(function (v) { return typeof v === 'number' && isFinite(v); }) : [];
               if (hist.length === 0) hist = [co.price];
@@ -5405,6 +5507,48 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     React.createElement('div', { className: 'text-2xl font-black text-emerald-600' }, '$' + Math.round(fv).toLocaleString()),
                     React.createElement('div', { className: 'text-[0.6875rem] text-slate-600 mt-0.5' }, 'From $' + p.toLocaleString() + ' invested at ' + (d.pfRate || 7) + '% for ' + y + ' years'),
                     React.createElement('div', { className: 'text-[0.6875rem] font-bold text-emerald-700 mt-1' }, '\uD83D\uDCC8 $' + Math.round(earned).toLocaleString() + ' earned through compound interest!'),
+                    // Every year's total, split into the start, the interest the
+                    // start earns by itself, and interest earned on interest. Same
+                    // p, r, y as the number above.
+                    (typeof p === 'number' && p > 0 && typeof y === 'number' && y >= 1 && y <= 100 && isFinite(fv)) && (function () {
+                      var el = React.createElement, cs = econCompoundSplit(p, r * 100, y);
+                      // 240 wide: this sits inside two padded cards, about 242 px on a
+                      // 390 px phone in the dark theme, so 12.5-unit text stays 12+ px.
+                      var VW = 240, VH = 170, L = 46, T = 10, PW = VW - L - 8, PH = VH - T - 26;
+                      var vMax = econNiceCeil(cs.max * 1.02);
+                      var n = cs.rows.length, slot = PW / n, bw = Math.max(1.5, slot * 0.78);
+                      var Yv = function (v) { return T + PH - v / vMax * PH; };
+                      var cur = function (v) { return v >= 1e6 ? '$' + (Math.round(v / 1e5) / 10) + 'M' : v >= 1e4 ? '$' + Math.round(v / 1000) + 'k' : '$' + Math.round(v).toLocaleString(); };
+                      var lines = [];
+                      for (var mlt = 2; mlt * p <= vMax && lines.length < 5; mlt *= 2) lines.push(mlt);
+                      var tt = cs.totals;
+                      return el('div', { className: 'mt-2 text-left', 'data-economicslab-compound-pic': 'true' },
+                        el('svg', { viewBox: '0 0 ' + VW + ' ' + VH, role: 'img', 'data-eco-vis': 'compound', 'aria-label': t('stem.economicslab.ci_pic_aria', 'Growth year by year.') + ' ' + cur(p) + ' ' + t('stem.economicslab.ci_pic_aria_2', 'grows to') + ' ' + '$' + tt.total.toLocaleString() + ' ' + t('stem.economicslab.ci_pic_aria_3', 'in') + ' ' + y + ' ' + t('stem.economicslab.ci_pic_aria_4', 'years:') + ' $' + tt.principal.toLocaleString() + ' ' + t('stem.economicslab.ci_leg_start', 'start') + ', $' + tt.simple.toLocaleString() + ' ' + t('stem.economicslab.ci_leg_simple', 'interest on the start') + ', $' + tt.onInterest.toLocaleString() + ' ' + t('stem.economicslab.ci_leg_compound', 'interest on interest') + '. ' + (isFinite(cs.doubleYears) ? t('stem.economicslab.ci_pic_aria_5', 'It doubles about every') + ' ' + (Math.round(cs.doubleYears * 10) / 10) + ' ' + t('stem.economicslab.ci_pic_aria_6', 'years.') : ''), style: { width: '100%', maxWidth: 380, height: 'auto', display: 'block', background: '#0f172a', borderRadius: 10 } },
+                          el('line', { x1: L, y1: T + PH, x2: L + PW, y2: T + PH, stroke: '#94a3b8', strokeWidth: 1.2 }),
+                          el('text', { x: L - 4, y: T + PH + 4, fill: '#cbd5e1', fontSize: 12.5, textAnchor: 'end' }, '$0'),
+                          el('text', { x: L - 4, y: T + 9, fill: '#cbd5e1', fontSize: 12.5, textAnchor: 'end' }, cur(vMax)),
+                          cs.rows.map(function (rw, i) {
+                            var x = L + i * slot + (slot - bw) / 2, yP = Yv(rw.principal), yS = Yv(rw.principal + rw.simple), yC = Yv(rw.total);
+                            return el('g', { key: 'y' + i, className: 'eco-vis-grow', style: { animationDelay: Math.min(1000, i * 22) + 'ms' }, 'data-ci-year': rw.year },
+                              el('rect', { x: x, y: yP, width: bw, height: T + PH - yP, fill: '#94a3b8' }),
+                              rw.simple > 0 && el('rect', { x: x, y: yS, width: bw, height: yP - yS, fill: '#38bdf8' }),
+                              rw.onInterest > 0 && el('rect', { x: x, y: yC, width: bw, height: Math.max(0, yS - yC), fill: '#4ade80' }));
+                          }),
+                          // Doubling lines: the bars cross them at evenly spaced years.
+                          lines.map(function (mlt) {
+                            var ly = Yv(mlt * p);
+                            return el('g', { key: 'd' + mlt },
+                              el('line', { x1: L, y1: ly, x2: L + PW, y2: ly, stroke: '#fde68a', strokeWidth: 1, strokeDasharray: '3 4' }),
+                              el('text', { x: L + 4, y: ly - 14 < 0 ? ly + 13 : ly - 3, fill: '#fde68a', fontSize: 12.5, fontWeight: 700 }, '\u00D7' + mlt));
+                          }),
+                          el('text', { x: L, y: VH - 6, fill: '#cbd5e1', fontSize: 12.5 }, t('stem.economicslab.ci_year0', 'now')),
+                          el('text', { x: L + PW, y: VH - 6, fill: '#cbd5e1', fontSize: 12.5, textAnchor: 'end' }, t('stem.economicslab.ci_year_n', 'year') + ' ' + y)),
+                        el('ul', { className: 'economicslab-pf-legend', style: { borderTop: 0, padding: '6px 0 0' } },
+                          el('li', null, el('span', { 'aria-hidden': 'true', className: 'economicslab-pf-swatch', style: { background: '#94a3b8' } }), t('stem.economicslab.ci_leg_start', 'start') + ' $' + tt.principal.toLocaleString()),
+                          el('li', null, el('span', { 'aria-hidden': 'true', className: 'economicslab-pf-swatch', style: { background: '#38bdf8' } }), t('stem.economicslab.ci_leg_simple', 'interest on the start') + ' $' + tt.simple.toLocaleString()),
+                          el('li', null, el('span', { 'aria-hidden': 'true', className: 'economicslab-pf-swatch', style: { background: '#4ade80' } }), t('stem.economicslab.ci_leg_compound', 'interest on interest') + ' $' + tt.onInterest.toLocaleString())),
+                        isFinite(cs.doubleYears) && el('p', { className: 'text-xs text-slate-800 m-0 mt-1' }, t('stem.economicslab.ci_double_note', 'The money doubles about every') + ' ' + (Math.round(cs.doubleYears * 10) / 10) + ' ' + t('stem.economicslab.ci_double_note_2', 'years.') + (lines.length >= 2 ? ' ' + t('stem.economicslab.ci_double_note_3', 'The bars cross the doubling lines at about even steps.') : '') + ' ' + t('stem.economicslab.ci_double_note_4', 'The blue part grows the same amount every year; the green part, interest on interest, is what makes the bars curve upward.')));
+                    })(),
                     React.createElement('div', { className: 'text-[0.6875rem] text-slate-600 mt-1 italic' }, t('stem.economicslab.compound_interest_is_the_eighth_wonder', '"Compound interest is the eighth wonder of the world." \u2014 Albert Einstein (attributed)'))
                   );
                 })()
@@ -5853,6 +5997,18 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 style: { height: '250px', background: 'var(--allo-stem-canvas, #0f172a)', cursor: econTab === 'supplyDemand' ? 'crosshair' : 'default' }
 
               }),
+
+              // Key for the budget pie: the pie only prints a label on slices over
+              // 6%, so small slices (often Fun or Insurance) had color alone.
+              econTab === 'personalFinance' && (function () {
+                var pie = econPfSlices(pfBud, pfSliceNames);
+                return React.createElement('ul', { className: 'economicslab-pf-legend', 'data-eco-vis': 'pf-legend', 'aria-label': t('stem.economicslab.pf_legend_aria', 'Key for the budget pie: what each slice is, per month') },
+                  pie.slices.map(function (s) {
+                    return React.createElement('li', { key: s.key, 'data-pf-slice': s.key },
+                      React.createElement('span', { 'aria-hidden': 'true', className: 'economicslab-pf-swatch', style: { background: s.color } }),
+                      s.name + ' $' + Math.round(s.val).toLocaleString() + ' (' + s.pct + '%)');
+                  }));
+              })(),
 
               React.createElement('div', {
                 id: 'economicslab-canvas-summary',
@@ -7806,6 +7962,84 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                   (bePred.ok ? '✅ ' + t('stem.economicslab.be_right', 'Right:') : '❌ ' + t('stem.economicslab.be_wrong', 'You picked') + ' ' + num(bePred.pick, 0) + '. ' + (bePred.kind === 'price' ? t('stem.economicslab.be_wrong_price', 'That divides the costs by the PRICE, but each sale also costs money to make, so only part of the price is left to pay the daily costs.') : t('stem.economicslab.be_wrong_other', 'Work it out instead of guessing:'))) + ' ' +
                   t('stem.economicslab.be_explain', 'Each sale leaves') + ' $' + num(bePred.margin, 0).toFixed(2) + ' ' + t('stem.economicslab.be_explain_2', 'after its own cost, and') + ' $' + num(bePred.fixed, 0) + ' ÷ $' + num(bePred.margin, 0).toFixed(2) + ' ' + t('stem.economicslab.be_explain_3', 'rounds up to') + ' ' + num(bePred.correct, 0) + '. ' + t('stem.economicslab.be_explain_4', 'Sell fewer and you lose money that day; sell more and you profit.')),
 
+                // Break-even picture: revenue and total cost as two lines that cross
+                // at the break-even number. Same gate as that number (after the
+                // prediction or the first day), and the same costs it divides.
+                !beHidden && (function () {
+                  var el = React.createElement;
+                  var fixedAll = fixedNow + enStaff * enBiz.staffWage + enMarketing;
+                  var g = econBreakEvenGeom({ price: enPrice, unitCost: unitCost, fixed: fixedAll, capacity: capacity, w: 300, h: 240, l: 48, r: 10, t: 46, b: 42 });
+                  // 300 wide so 13-unit text stays 12+ px in the narrowest frame
+                  // (about 296 px: a 390 px phone in the dark theme's padded shell).
+                  var FS = 13;
+                  var units = enBiz.unitName + 's';
+                  var m2 = function (v) { return '$' + v.toFixed(2); };
+                  var qTxt = function (v) { return (Math.round(v * 100) / 100).toLocaleString(); };
+                  var vTxt = function (v) { return v < 10 && v !== 0 ? '$' + v.toFixed(2) : v >= 10000 ? '$' + (Math.round(v / 100) / 10) + 'k' : '$' + Math.round(v).toLocaleString(); };
+                  var capProfit = g.profitAtCap;
+                  var signed = function (v) { return (v >= 0 ? '+' : '') + econFmt(v); };
+                  var ld = (lastDay && Math.abs(num(lastDay.price, -1) - enPrice) < 0.001 && Math.abs(num(lastDay.costs, -1e9) - (fixedAll + unitCost * num(lastDay.customers, 0))) < 0.02) ? lastDay : null;
+                  var ldX = ld ? g.X(num(ld.customers, 0)) : 0, ldRev = ld ? g.Y(num(ld.revenue, 0)) : 0, ldCost = ld ? g.Y(fixedAll + unitCost * num(ld.customers, 0)) : 0;
+                  var beTxt = isFinite(breakEven) ? breakEven : null;
+                  var aria = t('stem.economicslab.be_chart_aria_1', 'Break-even chart. Revenue is') + ' ' + m2(enPrice) + ' ' + t('stem.economicslab.be_chart_aria_per', 'per') + ' ' + enBiz.unitName + '. ' +
+                    t('stem.economicslab.be_chart_aria_2', 'Costs are') + ' ' + econFmt(fixedAll) + ' ' + t('stem.economicslab.be_chart_aria_3', 'a day plus') + ' ' + m2(unitCost) + ' ' + t('stem.economicslab.be_chart_aria_per', 'per') + ' ' + enBiz.unitName + '. ' +
+                    (beTxt !== null ? t('stem.economicslab.be_chart_aria_4', 'The lines cross at') + ' ' + beTxt + ' ' + units + ' ' + t('stem.economicslab.be_chart_aria_5', 'a day.') : t('stem.economicslab.be_chart_aria_never', 'The lines never cross: every sale loses money.')) + ' ' +
+                    t('stem.economicslab.be_chart_aria_6', 'You can serve up to') + ' ' + capacity + '; ' + t('stem.economicslab.be_chart_aria_7', 'selling all of them earns') + ' ' + signed(capProfit) + ' ' + t('stem.economicslab.be_chart_aria_8', 'a day.') +
+                    (ld ? ' ' + t('stem.economicslab.day_word', 'Day') + ' ' + num(ld.day, 0) + ': ' + num(ld.customers, 0) + ' ' + t('stem.economicslab.be_chart_sold', 'sold') + ', ' + signed(num(ld.profit, 0)) + '.' : '');
+                  var lossC = g.loss.reduce(function (a, p) { return [a[0] + p[0] / g.loss.length, a[1] + p[1] / g.loss.length]; }, [0, 0]);
+                  // PROFIT goes inside the green wedge, 30 units in from the capacity
+                  // wall, centred between the two lines there (only if it fits).
+                  var profLbl = (function () {
+                    var P = g.profit; if (!P) return null;
+                    var x = P[1][0] - 30, span = P[1][0] - P[0][0]; if (span < 60) return null;
+                    var f = (x - P[0][0]) / span, yR = P[0][1] + f * (P[1][1] - P[0][1]), yC = P[0][1] + f * (P[2][1] - P[0][1]);
+                    return (yC - yR) >= 17 ? { x: x, y: (yR + yC) / 2 + 4.5 } : null;
+                  })();
+                  var plotR = g.L + g.pw, plotB = g.T + g.ph;
+                  // The break-even label sits just under the cost line (an empty
+                  // strip); PROFIT sits by the capacity wall; the day tag sits
+                  // above the revenue line. None of the three can meet.
+                  var beLabelLeft = g.be && g.be.x > g.L + g.pw - 110;
+                  return el('div', { className: 'mb-3 rounded-xl overflow-hidden border border-purple-200', 'data-economicslab-be-chart': 'true', style: { background: ctx.isContrast ? '#000000' : '#0f172a' } },
+                    el('svg', { viewBox: '0 0 300 240', role: 'img', 'aria-label': aria, 'data-eco-vis': 'breakeven', 'data-be-label': beTxt === null ? 'never' : String(beTxt), style: { width: '100%', maxWidth: 460, height: 'auto', display: 'block', margin: '0 auto', background: ctx.isContrast ? '#000000' : '#0f172a' } },
+                      el('text', { x: 10, y: 18, fill: '#4ade80', fontSize: FS, fontWeight: 700 }, '— ' + t('stem.economicslab.be_chart_revenue', 'Money in:') + ' ' + m2(enPrice) + ' × ' + units),
+                      el('text', { x: 10, y: 35, fill: '#fca5a5', fontSize: FS, fontWeight: 700 }, '- - ' + t('stem.economicslab.be_chart_cost', 'Costs:') + ' ' + econFmt(fixedAll) + ' + ' + m2(unitCost) + ' × ' + units),
+                      // Loss and profit regions, labelled in words as well as color.
+                      el('polygon', { points: g.loss.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '), fill: 'rgba(248,113,113,0.22)' }),
+                      g.profit && el('polygon', { points: g.profit.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '), fill: 'rgba(74,222,128,0.24)' }),
+                      g.capOnChart && g.capX < plotR - 1 && el('rect', { x: g.capX, y: g.T, width: plotR - g.capX, height: g.ph, fill: 'rgba(148,163,184,0.18)' }),
+                      // Axes and ticks.
+                      el('line', { x1: g.L, y1: plotB, x2: plotR, y2: plotB, stroke: '#94a3b8', strokeWidth: 1.5 }),
+                      el('line', { x1: g.L, y1: g.T, x2: g.L, y2: plotB, stroke: '#94a3b8', strokeWidth: 1.5 }),
+                      g.ticksX.map(function (tk, i) { return el('text', { key: 'bx' + i, x: tk.x, y: plotB + 16, fill: '#cbd5e1', fontSize: FS, textAnchor: i === 0 ? 'start' : i === 2 ? 'end' : 'middle' }, qTxt(tk.v)); }),
+                      g.ticksY.map(function (tk, i) { return el('text', { key: 'by' + i, x: g.L - 4, y: tk.y + 4, fill: '#cbd5e1', fontSize: FS, textAnchor: 'end' }, vTxt(tk.v)); }),
+                      el('text', { x: g.L + g.pw / 2, y: 236, fill: '#e2e8f0', fontSize: FS, textAnchor: 'middle' }, units + ' ' + t('stem.economicslab.be_chart_sold_day', 'sold in a day') + ' →'),
+                      // The lines.
+                      el('line', { x1: g.revLine[0], y1: g.revLine[1], x2: g.revLine[2], y2: g.revLine[3], stroke: '#4ade80', strokeWidth: 2.6 }),
+                      el('line', { x1: g.costLine[0], y1: g.costLine[1], x2: g.costLine[2], y2: g.costLine[3], stroke: '#f87171', strokeWidth: 2.6, strokeDasharray: '8 5' }),
+                      // Capacity wall.
+                      g.capOnChart && el('line', { x1: g.capX, y1: g.T, x2: g.capX, y2: plotB, stroke: '#93c5fd', strokeWidth: 2, strokeDasharray: '3 4' }),
+                      g.capOnChart && el('text', { x: g.capX - g.L >= 150 ? g.capX - 4 : g.capX + 4, y: g.T + 13, fill: '#bfdbfe', fontSize: FS, fontWeight: 700, textAnchor: g.capX - g.L >= 150 ? 'end' : 'start' }, t('stem.economicslab.be_chart_cap', 'most you can serve:') + ' ' + capacity),
+                      (g.loss[1][0] - g.loss[0][0]) > 56 && el('text', { x: lossC[0], y: lossC[1] + 4, fill: '#fecaca', fontSize: FS, fontWeight: 800, textAnchor: 'middle' }, t('stem.economicslab.be_chart_loss', 'LOSS')),
+                      profLbl && el('text', { x: profLbl.x, y: profLbl.y, fill: '#bbf7d0', fontSize: FS, fontWeight: 800, textAnchor: 'middle' }, t('stem.economicslab.be_chart_profit', 'PROFIT')),
+                      // Break-even point.
+                      g.be && el('line', { x1: g.be.x, y1: g.be.y, x2: g.be.x, y2: plotB, stroke: '#fde68a', strokeWidth: 1.5, strokeDasharray: '3 3' }),
+                      g.be && el('circle', { cx: g.be.x, cy: g.be.y, r: 5.5, fill: '#fde68a', stroke: '#0f172a', strokeWidth: 1.5, 'data-be-x': g.beExact.toFixed(3) }),
+                      g.be && beTxt !== null && el('text', { x: g.be.x + (beLabelLeft ? -8 : 8), y: Math.min(plotB - 6, g.be.yCost + 20), fill: '#fde68a', fontSize: FS, fontWeight: 800, textAnchor: beLabelLeft ? 'end' : 'start' }, t('stem.economicslab.be_chart_be', 'break-even') + ' ' + beTxt),
+                      // The last day, if it ran at these same settings: real sales on the same lines.
+                      ld && el('line', { x1: ldX, y1: ldRev, x2: ldX, y2: ldCost, stroke: num(ld.profit, 0) >= 0 ? '#4ade80' : '#f87171', strokeWidth: 3 }),
+                      ld && el('rect', { x: ldX - 4.5, y: ldRev - 4.5, width: 9, height: 9, fill: '#e2e8f0', stroke: '#0f172a', strokeWidth: 1.5, 'data-be-day': num(ld.day, 0) }),
+                      ld && el('text', { x: Math.max(g.L + 20, Math.min(plotR - 20, ldX)), y: Math.max(g.T + 28, Math.min(ldRev, ldCost) - 10), fill: '#e2e8f0', fontSize: FS, fontWeight: 700, textAnchor: 'middle' }, t('stem.economicslab.day_word', 'Day') + ' ' + num(ld.day, 0))
+                    ),
+                    ld && el('p', { className: 'm-0 px-3 pt-2 text-xs bg-white text-slate-800', 'data-be-day-caption': 'true' }, '◻ ' + t('stem.economicslab.day_word', 'Day') + ' ' + num(ld.day, 0) + ': ' + num(ld.customers, 0) + ' ' + units + ' ' + t('stem.economicslab.be_chart_sold', 'sold') + ', ' + t('stem.economicslab.profit_word', 'profit') + ' ' + signed(num(ld.profit, 0)) + '. ' + t('stem.economicslab.be_chart_day_note', 'The bar from its square to the cost line is that profit or loss.')),
+                    el('p', { className: 'm-0 px-3 py-2 text-xs bg-white text-slate-800', 'data-be-caption': 'true' },
+                      beTxt === null
+                        ? t('stem.economicslab.be_chart_never', 'Your price is not above the cost of each sale, so every sale loses money and the lines never cross. Raise the price or cut the unit cost.')
+                        : (breakEven > capacity
+                          ? t('stem.economicslab.be_chart_over_cap_1', 'You would need to sell') + ' ' + breakEven + ' ' + units + ' ' + t('stem.economicslab.be_chart_over_cap_2', 'a day to break even, but you can serve only') + ' ' + capacity + '. ' + t('stem.economicslab.be_chart_over_cap_3', 'Raise the price, cut costs, or add staff (staff add capacity AND cost).') + (g.beOff ? ' ' + t('stem.economicslab.be_chart_off', 'The crossing is off this chart.') : '')
+                          : t('stem.economicslab.be_chart_cap_1', 'Sell fewer than') + ' ' + breakEven + ' ' + units + ' ' + t('stem.economicslab.be_chart_cap_2', 'and you lose money. Serving all') + ' ' + capacity + ' ' + t('stem.economicslab.be_chart_cap_3', 'would earn') + ' ' + signed(capProfit) + ' ' + t('stem.economicslab.be_chart_cap_4', 'a day, if that many customers come. A higher price moves the crossing left, but fewer customers buy: run days to find out.'))));
+                })(),
+
                 // Event
                 ev ? React.createElement('div', { className: 'bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-4 border border-purple-200 mb-3', role: 'status' },
                   React.createElement('div', { className: 'flex items-start gap-2 mb-3' },
@@ -8167,7 +8401,9 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
               // Payment that clears the card in exactly 24 months (the annuity formula).
               var r = apr / 100 / 12, need24 = Math.max(payMin, Math.ceil(bal * r / (1 - Math.pow(1 + r, -24))));
               // Chart: balance over time for both plans, as SVG.
-              var W = 320, H = 150, L = 42, T = 12, PW = W - L - 10, PH = H - T - 28;
+              // 280 wide: 12.5-unit text stays 12+ px in the narrowest frame (about
+              // 277 px: a 390 px phone, dark theme, inside this card's padding).
+              var W = 280, H = 160, L = 46, T = 34, PW = W - L - 10, PH = H - T - 26;
               var span = Math.max(12, Math.max(isFinite(minP.months) ? minP.months : 0, isFinite(fixP.months) ? fixP.months : 0));
               var X = function (m) { return L + m / span * PW; }, Y = function (b) { return T + PH - b / bal * PH; };
               var line = function (path) { return path.slice(0, span + 1).map(function (b, m) { return X(m).toFixed(1) + ',' + Y(b).toFixed(1); }).join(' '); };
@@ -8204,16 +8440,41 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                           el('div', { className: 'text-[0.6875rem] font-bold text-green-800' }, '🚀 $' + pay + ' ' + t('stem.economicslab.cc_every_month', 'every month')),
                           el('div', { className: 'text-[0.6875rem] text-slate-800' }, fixP.never ? t('stem.economicslab.cc_never_long', 'Never paid off: this payment does not even cover the monthly interest of') + ' ' + money(bal * r) + '.' : yrs(fixP.months) + ' · ' + money(fixP.interest) + ' ' + t('stem.economicslab.cc_interest', 'interest')))),
                       !fixP.never && isFinite(minP.interest) && fixP.interest < minP.interest && el('p', { className: 'text-[0.6875rem] text-slate-800 m-0' }, t('stem.economicslab.cc_saves', 'Your plan saves') + ' ' + money(minP.interest - fixP.interest) + ' ' + t('stem.economicslab.cc_and', 'and') + ' ' + yrs(Math.max(0, minP.months - fixP.months)) + '.'),
-                      el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': t('stem.economicslab.cc_chart_aria', 'Balance over time: minimum payments') + ' ' + yrs(minP.months) + ', $' + pay + ' ' + t('stem.economicslab.cc_per_month', 'a month') + ' ' + yrs(fixP.months) + '.', style: { width: '100%', maxWidth: 520, height: 'auto', display: 'block', background: '#0f172a', borderRadius: 10 }, 'data-cc-chart': 'true' },
+                      el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': t('stem.economicslab.cc_chart_aria', 'Balance over time: minimum payments') + ' ' + yrs(minP.months) + ', $' + pay + ' ' + t('stem.economicslab.cc_per_month', 'a month') + ' ' + yrs(fixP.months) + '.', style: { width: '100%', maxWidth: 440, height: 'auto', display: 'block', background: '#0f172a', borderRadius: 10 }, 'data-cc-chart': 'true' },
                         el('line', { x1: L, y1: T + PH, x2: L + PW, y2: T + PH, stroke: '#94a3b8' }),
                         el('line', { x1: L, y1: T, x2: L, y2: T + PH, stroke: '#94a3b8' }),
-                        el('text', { x: 4, y: T + 8, fill: '#cbd5e1', fontSize: 10 }, '$' + (bal / 1000).toFixed(1) + 'k'),
-                        el('text', { x: 4, y: T + PH, fill: '#cbd5e1', fontSize: 10 }, '$0'),
-                        el('text', { x: L + PW - 60, y: H - 6, fill: '#cbd5e1', fontSize: 10 }, span >= 24 ? (Math.round(span / 12 * 10) / 10) + ' ' + t('stem.economicslab.cc_years', 'years') : span + ' ' + t('stem.economicslab.cc_months', 'months')),
+                        el('text', { x: L - 4, y: T + 9, fill: '#cbd5e1', fontSize: 12.5, textAnchor: 'end' }, '$' + (bal / 1000).toFixed(1) + 'k'),
+                        el('text', { x: L - 4, y: T + PH, fill: '#cbd5e1', fontSize: 12.5, textAnchor: 'end' }, '$0'),
+                        el('text', { x: L, y: H - 6, fill: '#cbd5e1', fontSize: 12.5 }, t('stem.economicslab.cc_axis_start', 'today')),
+                        el('text', { x: L + PW, y: H - 6, fill: '#cbd5e1', fontSize: 12.5, textAnchor: 'end' }, span >= 24 ? (Math.round(span / 12 * 10) / 10) + ' ' + t('stem.economicslab.cc_years', 'years') : span + ' ' + t('stem.economicslab.cc_months', 'months')),
                         el('polyline', { points: line(minP.path), fill: 'none', stroke: '#f87171', strokeWidth: 2.5, strokeDasharray: '7 4' }),
                         !fixP.never && el('polyline', { points: line(fixP.path), fill: 'none', stroke: '#4ade80', strokeWidth: 2.5 }),
-                        el('text', { x: L + PW - 4, y: T + 12, fill: '#f87171', fontSize: 11, fontWeight: 700, textAnchor: 'end' }, '- - ' + t('stem.economicslab.cc_min_title', 'Minimum payments')),
-                        !fixP.never && el('text', { x: L + PW - 4, y: T + 26, fill: '#4ade80', fontSize: 11, fontWeight: 700, textAnchor: 'end' }, '— $' + pay + ' ' + t('stem.economicslab.cc_every_month', 'every month'))),
+                        // The race: a cover slides off left to right, so both balances
+                        // fall month by month (CSS only; reduced motion skips it).
+                        el('rect', { key: 'wipe-' + bal + '-' + apr, className: 'eco-vis-wipe', x: L + 1, y: T - 2, width: PW + 2, height: PH + 1, fill: '#0f172a', 'aria-hidden': 'true' }),
+                        el('text', { x: 6, y: 14, fill: '#fca5a5', fontSize: 12.5, fontWeight: 700 }, '- - ' + t('stem.economicslab.cc_min_title', 'Minimum payments')),
+                        !fixP.never && el('text', { x: 6, y: 28, fill: '#4ade80', fontSize: 12.5, fontWeight: 700 }, '— $' + pay + ' ' + t('stem.economicslab.cc_every_month', 'every month'))),
+                      // Where the money goes: the same two plans as total paid, split
+                      // into the balance and the interest, on one dollar scale.
+                      (function () {
+                        var sp = econCardSplit(bal, minP, fixP), BW = 280, bx = 8, bw = BW - 16;
+                        var rowsEl = sp.rows.map(function (rw, i) {
+                          var y0 = 34 + i * 56, pW = rw.principalFrac * bw, iW = rw.interestFrac * bw;
+                          var iX = Math.min(BW - 6, Math.max(bx + pW + iW, bx + 140));
+                          var name = rw.key === 'minimum' ? t('stem.economicslab.cc_min_title', 'Minimum payments') : '$' + pay + ' ' + t('stem.economicslab.cc_every_month', 'every month');
+                          return el('g', { key: rw.key, 'data-cc-split': rw.key, 'data-cc-total': rw.never ? 'never' : String(rw.total), 'data-cc-interest': rw.never ? 'never' : String(rw.interest) },
+                            el('text', { x: bx, y: y0 - 4, fill: '#e2e8f0', fontSize: 12.5, fontWeight: 700 }, name + (rw.never ? '' : ': ' + money(rw.total) + ' ' + t('stem.economicslab.cc_paid_total', 'paid'))),
+                            el('rect', { x: bx, y: y0, width: Math.max(1, pW), height: 18, fill: '#64748b' }),
+                            el('text', { x: bx + 6, y: y0 + 13, fill: '#ffffff', fontSize: 12.5, fontWeight: 700 }, money(bal) + ' ' + t('stem.economicslab.cc_owed', 'owed')),
+                            !rw.never && iW > 0.5 && el('rect', { x: bx + pW, y: y0, width: iW, height: 18, fill: rw.key === 'minimum' ? '#b91c1c' : '#15803d' }),
+                            !rw.never && el('text', { x: iX, y: y0 + 32, fill: rw.key === 'minimum' ? '#fca5a5' : '#86efac', fontSize: 12.5, fontWeight: 700, textAnchor: 'end' }, '+ ' + money(rw.interest) + ' ' + t('stem.economicslab.cc_interest', 'interest')),
+                            rw.never && el('text', { x: BW - 6, y: y0 + 32, fill: '#fca5a5', fontSize: 12.5, fontWeight: 700, textAnchor: 'end' }, t('stem.economicslab.cc_never_bar', 'never paid off: the interest never stops')));
+                        });
+                        var ariaS = sp.rows.map(function (rw) { return (rw.key === 'minimum' ? t('stem.economicslab.cc_min_title', 'Minimum payments') : '$' + pay + ' ' + t('stem.economicslab.cc_every_month', 'every month')) + ': ' + (rw.never ? t('stem.economicslab.cc_never', 'never') : money(bal) + ' + ' + money(rw.interest) + ' ' + t('stem.economicslab.cc_interest', 'interest') + ' = ' + money(rw.total)); }).join('. ');
+                        return el('svg', { viewBox: '0 0 ' + BW + ' 140', role: 'img', 'aria-label': t('stem.economicslab.cc_split_aria', 'Total paid by each plan.') + ' ' + ariaS + '.', 'data-eco-vis': 'cc-split', style: { width: '100%', maxWidth: 440, height: 'auto', display: 'block', background: '#0f172a', borderRadius: 10, marginTop: 6 } },
+                          el('text', { x: bx, y: 13, fill: '#cbd5e1', fontSize: 12.5 }, t('stem.economicslab.cc_split_title', 'Where your payments go')),
+                          rowsEl);
+                      })(),
                       el('p', { className: 'text-[0.6875rem] m-0 ' + (won ? 'text-green-800 font-bold' : 'text-rose-900'), 'data-cc-challenge': 'true' }, won
                         ? '✅ ' + t('stem.economicslab.cc_won', 'Debt-free in') + ' ' + yrs(fixP.months) + '. ' + t('stem.economicslab.cc_won_2', 'Paying about') + ' $' + need24 + ' ' + t('stem.economicslab.cc_won_3', 'a month is the least that clears it in 2 years.') + (bigEnough ? '' : ' ' + t('stem.economicslab.cc_small', 'Try it with a balance of $2,000 or more to earn Debt Racer.'))
                         : '🎯 ' + t('stem.economicslab.cc_challenge', 'Challenge: find a monthly payment that makes you debt-free in 2 years or less.')),
@@ -8343,30 +8604,38 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     );
                   })
                 ),
-                React.createElement('svg', { width: '100%', height: 120, viewBox: '0 0 320 120', role: 'img', 'aria-label': t('stem.economicslab.policy_outcomes_chart', 'Policy outcomes chart for GDP, inflation, and unemployment'), style: { background: '#0a0a1a', borderRadius: 6, marginBottom: 8 } },
-                  React.createElement('line', { x1: 30, y1: 60, x2: 310, y2: 60, stroke: '#475569', strokeWidth: 1 }),
-                  React.createElement('text', { x: 30, y: 110, fill: '#94a3b8', fontSize: 9 }, '\u0394GDP'),
-                  React.createElement('text', { x: 130, y: 110, fill: '#94a3b8', fontSize: 9 }, '\u0394Inflation'),
-                  React.createElement('text', { x: 230, y: 110, fill: '#94a3b8', fontSize: 9 }, '\u0394Unemploy'),
-                  (function() {
-                    // viewBox is 0 0 320 120 with a horizontal baseline at y=60.
-                    // Clamp bar heights to 50 (the room available above/below the
-                    // baseline) so policy extremes (e.g. tariff=25 driving dInflation
-                    // past 12.5pp ⇒ untouched height = 12.5*15 = 187px) can't overflow.
-                    function bar(key, x, val, posFill, negFill) {
-                      var h = Math.min(50, Math.abs(val) * 15);
-                      var y = val > 0 ? 60 - h : 60;
-                      return React.createElement('rect', { key: 'policy-bar-' + key, x: x, y: y, width: 40, height: h, fill: val > 0 ? posFill : negFill });
-                    }
-                    return [
-                      bar('gdp', 50, dGDP, '#4ade80', '#f87171'),
-                      bar('inflation', 150, dInflation, '#facc15', '#22d3ee'),
-                      bar('unemployment', 250, dUnemployment, '#f87171', '#4ade80')
-                    ];
-                  })(),
-                  React.createElement('text', { x: 4, y: 8, fill: '#475569', fontSize: 8 }, 'up'),
-                  React.createElement('text', { x: 4, y: 118, fill: '#475569', fontSize: 8 }, 'down')
-                ),
+                // The three changes on ONE shared scale (it steps up so no bar runs
+                // off), each bar labelled with its value and an arrow. Neutral
+                // colors per measure: the widget has no answer key, so no
+                // good / bad coloring.
+                (function () {
+                  var el = React.createElement, HALF = 54, MID = 84;
+                  var pb = econPolicyBars([dGDP, dInflation, dUnemployment], HALF);
+                  var cols = [
+                    { key: 'gdp', name: t('stem.economicslab.iq_bar_gdp', 'GDP growth'), unit: '%', color: '#60a5fa' },
+                    { key: 'inflation', name: t('stem.economicslab.iq_bar_inf', 'Inflation'), unit: 'pp', color: '#fbbf24' },
+                    { key: 'unemployment', name: t('stem.economicslab.iq_bar_un', 'Unemployment'), unit: 'pp', color: '#c4b5fd' }
+                  ];
+                  // 280 wide so 12-unit text stays 12+ px in the dark theme's
+                  // narrower phone frame (about 275 px).
+                  var cx = function (i) { return 52 + i * 88; };
+                  var fmt = function (v, unit) { return (v > 0 ? '+' : '') + v.toFixed(2) + unit; };
+                  return el('svg', { viewBox: '0 0 280 196', role: 'img', 'aria-label': t('stem.economicslab.policy_outcomes_chart', 'Policy outcomes chart for GDP, inflation, and unemployment') + ': ' + cols.map(function (c, i) { return c.name + ' ' + fmt(pb.bars[i].v, c.unit); }).join(', ') + '.', 'data-eco-vis': 'policy-bars', 'data-iq-scale': pb.scale, style: { width: '100%', maxWidth: 400, height: 'auto', display: 'block', background: '#0a0a1a', borderRadius: 6, margin: '0 auto 8px' } },
+                    el('line', { x1: 24, y1: MID - HALF, x2: 274, y2: MID - HALF, stroke: '#334155', strokeWidth: 1, strokeDasharray: '2 4' }),
+                    el('line', { x1: 24, y1: MID + HALF, x2: 274, y2: MID + HALF, stroke: '#334155', strokeWidth: 1, strokeDasharray: '2 4' }),
+                    el('text', { x: 4, y: MID - HALF + 4, fill: '#cbd5e1', fontSize: 12.5 }, '+' + pb.scale),
+                    el('text', { x: 4, y: MID + HALF + 4, fill: '#cbd5e1', fontSize: 12.5 },'−' + pb.scale),
+                    el('line', { x1: 24, y1: MID, x2: 274, y2: MID, stroke: '#94a3b8', strokeWidth: 1.5 }),
+                    el('text', { x: 4, y: MID + 4, fill: '#cbd5e1', fontSize: 12.5 }, '0'),
+                    cols.map(function (c, i) {
+                      var b = pb.bars[i], x = cx(i);
+                      var top = b.up ? MID - b.h : MID, valY = b.zero ? MID - 8 : b.up ? MID - b.h - 6 : MID + b.h + 15;
+                      return el('g', { key: c.key, 'data-iq-bar': c.key, 'data-iq-h': b.h.toFixed(2) },
+                        !b.zero && el('rect', { x: x - 22, y: top, width: 44, height: Math.max(1, b.h), fill: c.color, rx: 2 }),
+                        el('text', { x: x, y: valY, fill: '#f1f5f9', fontSize: 13, fontWeight: 700, textAnchor: 'middle' }, (b.zero ? '' : b.up ? '▲ ' : '▼ ') + fmt(b.v, c.unit)),
+                        el('text', { x: x, y: 190, fill: '#e2e8f0', fontSize: 12.5, textAnchor: 'middle' }, c.name));
+                    }));
+                })(),
                 React.createElement('div', { className: 'grid grid-cols-2 gap-2 mb-2' },
                   React.createElement('label', { className: 'text-[0.625rem]' },
                     React.createElement('div', { className: 'flex justify-between mb-0.5' }, React.createElement('span', null, t('stem.economicslab.tax_cut', 'Tax cut (%)')), React.createElement('span', { className: 'font-mono font-bold', style: { color: ecoInk(sm.color) } }, iq.taxCut.toFixed(1))),

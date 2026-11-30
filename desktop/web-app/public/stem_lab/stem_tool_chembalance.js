@@ -5853,6 +5853,10 @@
     };
   }
 
+  // Picture text size in viewBox units that renders at 12 px or more when the picture is colPx wide
+  // (default 296 px: the narrowest picture column, dark host frame on a 390 px phone).
+  function chemPicFs(vbW, colPx) { return Math.ceil(12 * vbW / (colPx || 296) * 10) / 10; }
+
   // Gibbs: dG(T) = dH - T dS drawn over the slider's own range.
   var CHEM_GIBBS_TRANGE = [100, 1500];
   function chemGibbsGraph(dhKJ, dsJ, tempK) {
@@ -7855,11 +7859,11 @@
                             React.createElement('circle', { cx: 50, cy: hy, r: 9.2, fill: ctx.isContrast ? '#38bdf8' : 'url(#chem-hub-h)', stroke: '#e0f2fe', strokeWidth: 1 }),
                             !ctx.isContrast && React.createElement('ellipse', { className: 'allo-cb-catchlight', style: { animationDelay: (hi * 0.4).toFixed(2) + 's' }, cx: 25, cy: hy - 3.2, rx: 2.8, ry: 1.5, fill: '#ffffff', opacity: 0.72 }),
                             !ctx.isContrast && React.createElement('ellipse', { className: 'allo-cb-catchlight', style: { animationDelay: (hi * 0.4 + 0.25).toFixed(2) + 's' }, cx: 47, cy: hy - 3.2, rx: 2.8, ry: 1.5, fill: '#ffffff', opacity: 0.72 }),
-                            React.createElement('text', { x: 28, y: hy + 3.8, textAnchor: 'middle', fill: '#020617', style: { fontSize: '10px', fontWeight: 900 } }, 'H'),
-                            React.createElement('text', { x: 50, y: hy + 3.8, textAnchor: 'middle', fill: '#020617', style: { fontSize: '10px', fontWeight: 900 } }, 'H')
+                            React.createElement('text', { x: 28, y: hy + chemPicFs(360, 266) * 0.36, textAnchor: 'middle', fill: '#020617', style: { fontSize: chemPicFs(360, 266) + 'px', fontWeight: 900 } }, 'H'),
+                            React.createElement('text', { x: 50, y: hy + chemPicFs(360, 266) * 0.36, textAnchor: 'middle', fill: '#020617', style: { fontSize: chemPicFs(360, 266) + 'px', fontWeight: 900 } }, 'H')
                           );
                         }),
-                        React.createElement('text', { x: 76, y: 57, textAnchor: 'middle', fill: '#cbd5e1', style: { fontSize: '15px', fontWeight: 900 } }, '+'),
+                        React.createElement('text', { x: 76, y: 57, textAnchor: 'middle', fill: '#cbd5e1', style: { fontSize: chemPicFs(360, 266) + 'px', fontWeight: 900 } }, '+'),
                         // 1 O2 molecule with shaded double covalent bond cylinders
                         React.createElement('line', { x1: 102, y1: 48.5, x2: 128, y2: 48.5, stroke: '#64748b', strokeWidth: 3.2, strokeLinecap: 'round' }),
                         React.createElement('line', { className: !ctx.isContrast ? 'allo-cb-catchlight' : undefined, x1: 102, y1: 47.8, x2: 128, y2: 47.8, stroke: '#f1f5f9', strokeWidth: 1, opacity: 0.85 }),
@@ -7869,9 +7873,9 @@
                         React.createElement('circle', { cx: 128, cy: 52, r: 12.2, fill: ctx.isContrast ? '#f87171' : 'url(#chem-hub-o)', stroke: '#fee2e2', strokeWidth: 1.2 }),
                         !ctx.isContrast && React.createElement('ellipse', { className: 'allo-cb-catchlight', style: { animationDelay: '0.2s' }, cx: 98.2, cy: 47.5, rx: 3.6, ry: 2, fill: '#ffffff', opacity: 0.65 }),
                         !ctx.isContrast && React.createElement('ellipse', { className: 'allo-cb-catchlight', style: { animationDelay: '0.6s' }, cx: 124.2, cy: 47.5, rx: 3.6, ry: 2, fill: '#ffffff', opacity: 0.65 }),
-                        React.createElement('text', { x: 102, y: 56, textAnchor: 'middle', fill: '#ffffff', style: { fontSize: '10.5px', fontWeight: 900 } }, 'O'),
-                        React.createElement('text', { x: 128, y: 56, textAnchor: 'middle', fill: '#ffffff', style: { fontSize: '10.5px', fontWeight: 900 } }, 'O'),
-                        React.createElement('text', { x: 77, y: 98, textAnchor: 'middle', fill: '#bae6fd', style: { fontSize: '11px', fontWeight: 800 } }, '2 H\u2082 + O\u2082'),
+                        React.createElement('text', { x: 102, y: 52 + chemPicFs(360, 266) * 0.36, textAnchor: 'middle', fill: '#ffffff', style: { fontSize: chemPicFs(360, 266) + 'px', fontWeight: 900 } }, 'O'),
+                        React.createElement('text', { x: 128, y: 52 + chemPicFs(360, 266) * 0.36, textAnchor: 'middle', fill: '#ffffff', style: { fontSize: chemPicFs(360, 266) + 'px', fontWeight: 900 } }, 'O'),
+                        React.createElement('text', { x: 77, y: 98, textAnchor: 'middle', fill: '#bae6fd', style: { fontSize: chemPicFs(360, 266) + 'px', fontWeight: 800 } }, '2 H\u2082 + O\u2082'),
                         // Luminous Reaction Arrow with animated energy pulse flow
                         !ctx.isContrast && React.createElement('path', { className: 'allo-cb-eq-beam', d: 'M160 54 H196 M189 47 L197 54 L189 61', fill: 'none', stroke: '#fbbf24', strokeWidth: 7, strokeLinecap: 'round', strokeLinejoin: 'round', opacity: 0.24 }),
                         React.createElement('path', { d: 'M160 54 H196 M189 47 L197 54 L189 61', fill: 'none', stroke: '#fbbf24', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' }),
@@ -7893,12 +7897,12 @@
                             !ctx.isContrast && React.createElement('ellipse', { className: 'allo-cb-catchlight', style: { animationDelay: (wi * 0.45).toFixed(2) + 's' }, cx: ox - 3.6, cy: 37.5, rx: 3.5, ry: 1.9, fill: '#ffffff', opacity: 0.65 }),
                             !ctx.isContrast && React.createElement('ellipse', { className: 'allo-cb-catchlight', style: { animationDelay: (wi * 0.45 + 0.25).toFixed(2) + 's' }, cx: ox - 18.8, cy: 60.8, rx: 2.6, ry: 1.4, fill: '#ffffff', opacity: 0.7 }),
                             !ctx.isContrast && React.createElement('ellipse', { className: 'allo-cb-catchlight', style: { animationDelay: (wi * 0.45 + 0.5).toFixed(2) + 's' }, cx: ox + 13.2, cy: 60.8, rx: 2.6, ry: 1.4, fill: '#ffffff', opacity: 0.7 }),
-                            React.createElement('text', { x: ox, y: 46, textAnchor: 'middle', fill: '#ffffff', style: { fontSize: '10.5px', fontWeight: 900 } }, 'O'),
-                            React.createElement('text', { x: ox - 16, y: 67.8, textAnchor: 'middle', fill: '#020617', style: { fontSize: '10px', fontWeight: 900 } }, 'H'),
-                            React.createElement('text', { x: ox + 16, y: 67.8, textAnchor: 'middle', fill: '#020617', style: { fontSize: '10px', fontWeight: 900 } }, 'H')
+                            React.createElement('text', { x: ox, y: 42 + chemPicFs(360, 266) * 0.36, textAnchor: 'middle', fill: '#ffffff', style: { fontSize: chemPicFs(360, 266) + 'px', fontWeight: 900 } }, 'O'),
+                            React.createElement('text', { x: ox - 16, y: 64 + chemPicFs(360, 266) * 0.36, textAnchor: 'middle', fill: '#020617', style: { fontSize: chemPicFs(360, 266) + 'px', fontWeight: 900 } }, 'H'),
+                            React.createElement('text', { x: ox + 16, y: 64 + chemPicFs(360, 266) * 0.36, textAnchor: 'middle', fill: '#020617', style: { fontSize: chemPicFs(360, 266) + 'px', fontWeight: 900 } }, 'H')
                           );
                         }),
-                        React.createElement('text', { x: 282, y: 98, textAnchor: 'middle', fill: '#a7f3d0', style: { fontSize: '11px', fontWeight: 800 } }, '2 H\u2082O')
+                        React.createElement('text', { x: 282, y: 98, textAnchor: 'middle', fill: '#a7f3d0', style: { fontSize: chemPicFs(360, 266) + 'px', fontWeight: 800 } }, '2 H\u2082O')
                       )
                     ),
                     h('div', null,
@@ -8803,7 +8807,7 @@
                 (function() {
                   var comp = chemCompositionShares(elems, ELEMENTS);
                   if (!comp.rows.length || !(comp.mass > 0)) return null;
-                  var BX = 10, BW = 300;
+                  var BX = 10, BW = 300, FS = chemPicFs(320);
                   var pctText = function(v) { return (v * 100).toFixed(1) + '%'; };
                   var compBar = function(key, y, shareKey) {
                     var x = BX, out = [];
@@ -8812,7 +8816,7 @@
                       var col = _ownGet(ATOM_COLORS, row.el, '#94a3b8');
                       out.push(h('rect', { key: key + ri, x: x, y: y, width: Math.max(0.5, w), height: 26, fill: col, stroke: 'currentColor', strokeWidth: 1.2 }));
                       var segText = w >= 70 ? (row.el + ' ' + pctText(row[shareKey])) : (w >= 22 ? row.el : '');
-                      if (segText) out.push(h('text', { key: key + 't' + ri, x: x + w / 2, y: y + 17.5, textAnchor: 'middle', fill: chemStageInk(col), style: { fontSize: '12.5px', fontWeight: 800 } }, segText));
+                      if (segText) out.push(h('text', { key: key + 't' + ri, x: x + w / 2, y: y + 17.5, textAnchor: 'middle', fill: chemStageInk(col), style: { fontSize: FS + 'px', fontWeight: 800 } }, segText));
                       x += w;
                     });
                     return out;
@@ -8825,9 +8829,9 @@
                     + __alloT('stem.chembalance.comp_mass', 'Share of the mass') + ': ' + comp.rows.map(function(row) { return row.el + ' ' + pctText(row.massShare); }).join(', ') + '.';
                   return h('div', { className: 'mb-3', 'data-testid': 'chem-composition' },
                     h('svg', { viewBox: '0 0 320 108', role: 'img', 'aria-label': compLabel, style: { width: '100%', maxWidth: '460px', height: 'auto', display: 'block' } },
-                      h('text', { x: BX, y: 13, fill: 'currentColor', style: { fontSize: '12.5px', fontWeight: 800 } }, __alloT('stem.chembalance.comp_atoms', 'Share of the atoms') + ' (' + comp.atoms + ')'),
+                      h('text', { x: BX, y: 13, fill: 'currentColor', style: { fontSize: FS + 'px', fontWeight: 800 } }, __alloT('stem.chembalance.comp_atoms', 'Share of the atoms') + ' (' + comp.atoms + ')'),
                       compBar('a', 19, 'atomShare'),
-                      h('text', { x: BX, y: 69, fill: 'currentColor', style: { fontSize: '12.5px', fontWeight: 800 } }, __alloT('stem.chembalance.comp_mass', 'Share of the mass') + ' (' + mass.toFixed(3) + ' g/mol)'),
+                      h('text', { x: BX, y: 69, fill: 'currentColor', style: { fontSize: FS + 'px', fontWeight: 800 } }, __alloT('stem.chembalance.comp_mass', 'Share of the mass') + ' (' + mass.toFixed(3) + ' g/mol)'),
                       compBar('m', 75, 'massShare')
                     ),
                     h('p', { className: 'text-xs font-bold text-slate-700 mt-1' },
@@ -8925,7 +8929,7 @@
                       var maxMol = 0;
                       steps.forEach(function(step) { if (step.possibleProductMoles > maxMol) maxMol = step.possibleProductMoles; });
                       if (!steps.length || !(maxMol > 0) || !isFinite(maxMol) || !(sr.molesProduct >= 0)) return null;
-                      var X0 = 10, BW = 300, ROW = 44, TOP = 30;
+                      var X0 = 10, BW = 300, ROW = 44, TOP = 30, FS = chemPicFs(320, 266);   // this panel's column is 266 px at 390
                       var short = function(v) { return Number(Number(v).toPrecision(4)).toString(); };
                       var limX = X0 + Math.min(1, sr.molesProduct / maxMol) * BW;
                       var figH = TOP + steps.length * ROW + 4;
@@ -8936,13 +8940,13 @@
                       var figLabel = __alloT('stem.chembalance.yield_bars_sr', 'Bars drawn to scale: how much product each reactant could make.') + ' ' + steps.map(rowText).join('. ') + '. ' + limitText + '.';
                       return h('div', { className: 'mb-2', 'data-testid': 'chem-yield-bars' },
                         h('svg', { viewBox: '0 0 320 ' + figH, role: 'img', 'aria-label': figLabel, style: { width: '100%', maxWidth: '460px', height: 'auto', display: 'block' } },
-                          h('text', { x: Math.max(4 + limitText.length * 3.8, Math.min(316 - limitText.length * 3.8, limX)), y: 14, textAnchor: 'middle', fill: 'currentColor', style: { fontSize: '12.5px', fontWeight: 800 } }, limitText),
+                          h('text', { x: Math.max(4 + limitText.length * FS * 0.304, Math.min(316 - limitText.length * FS * 0.304, limX)), y: 14, textAnchor: 'middle', fill: 'currentColor', style: { fontSize: FS + 'px', fontWeight: 800 } }, limitText),
                           steps.map(function(step, si) {
                             var y = TOP + si * ROW;
                             var w = (step.possibleProductMoles / maxMol) * BW;
                             var used = Math.min(w, limX - X0);
                             return h('g', { key: 'yb' + si, 'data-yield-formula': step.formula, 'data-yield-mol': step.possibleProductMoles },
-                              h('text', { x: X0, y: y + 12, fill: 'currentColor', style: { fontSize: '12.5px', fontWeight: 700 } }, rowText(step)),
+                              h('text', { x: X0, y: y + 12, fill: 'currentColor', style: { fontSize: FS + 'px', fontWeight: 700 } }, rowText(step)),
                               h('rect', { x: X0, y: y + 18, width: Math.max(0.5, w), height: 14, rx: 3, fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeDasharray: '4 3' }),
                               h('rect', { x: X0, y: y + 18, width: Math.max(0.5, used), height: 14, rx: 3, stroke: 'currentColor', strokeWidth: 1.5, style: { fill: 'var(--chem-accent, #09676b)' } }),
                               // The limit mark crosses each bar only, so it never runs through a label.
@@ -9280,7 +9284,7 @@
                     !ctx.isContrast && h('circle', { cx: atom.x, cy: atom.y, r: r - 0.6, fill: 'url(#chem-mol-gloss)' }),
                     !ctx.isContrast && h('ellipse', { className: 'allo-cb-catchlight', style: { animationDelay: ((ai * 0.3) % 2.4).toFixed(2) + 's' }, cx: atom.x - r * 0.3, cy: atom.y - r * 0.34, rx: r * 0.3, ry: r * 0.17, fill: '#ffffff', opacity: 0.72, transform: 'rotate(-28 ' + (atom.x - r * 0.3) + ' ' + (atom.y - r * 0.34) + ')' }),
                     !ctx.isContrast && h('circle', { cx: atom.x + r * 0.32, cy: atom.y + r * 0.34, r: r * 0.1, fill: '#ffffff', opacity: 0.25 }),
-                    h('text', { x: atom.x, y: atom.y + 4, textAnchor: 'middle', style: { fontSize: '11px', fontWeight: 'bold', fill: textCol } }, atom.el)
+                    h('text', { x: atom.x, y: atom.y + chemPicFs(300) * 0.36, textAnchor: 'middle', style: { fontSize: chemPicFs(300) + 'px', fontWeight: 'bold', fill: textCol } }, atom.el)
                   );
                 })
               ),
@@ -10167,7 +10171,7 @@
                 var pOH = pOHFromPH(pH);
 
                 // Where this buffer sits on a 0-14 scale.
-                var SW = 240, SH = 36;
+                var SW = 240, SH = 36, FS = chemPicFs(SW);
                 var x = Math.max(0, Math.min(14, pH)) / 14 * (SW - 8) + 4;
                 var xKa = Math.max(0, Math.min(14, acid.pKa)) / 14 * (SW - 8) + 4;
 
@@ -10238,25 +10242,25 @@
                     // 1:1 ratio (where they coincide - the whole point) the dot does
                     // not swallow the tick and hide the relationship.
                     h('line', { x1: xKa, y1: 0, x2: xKa, y2: 4, stroke: ctx.isContrast ? '#fde047' : (isDarkMode ? '#fcd34d' : '#78350f'), strokeWidth: 1.5 }),
-                    h('text', { x: Math.max(10, Math.min(SW - 10, xKa)), y: 23, textAnchor: 'middle', style: { fontSize: '9px', fontWeight: 'bold' }, fill: ctx.isContrast ? '#fde047' : (isDarkMode ? '#fcd34d' : '#78350f') }, 'pKa'),
+                    h('text', { x: Math.max(10, Math.min(SW - 10, xKa)), y: 23, textAnchor: 'middle', style: { fontSize: FS + 'px', fontWeight: 'bold' }, fill: ctx.isContrast ? '#fde047' : (isDarkMode ? '#fcd34d' : '#78350f') }, 'pKa'),
                     !ctx.isContrast && h('circle', { cx: x, cy: 8.5, r: 5.2, fill: '#0f172a', opacity: 0.2 }),
                     h('circle', { cx: x, cy: 8.5, r: 3.6, fill: ctx.isContrast ? '#fde047' : (isDarkMode ? '#f8fafc' : '#0f172a'), stroke: isDarkMode ? '#0f172a' : '#ffffff', strokeWidth: 1.1 }),
                     !ctx.isContrast && h('circle', { cx: x - 1, cy: 7.5, r: 0.9, fill: '#ffffff', opacity: 0.8 }),
-                    h('text', { x: 4, y: SH - 2, style: { fontSize: '9px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '0 acid'),
-                    h('text', { x: SW / 2, y: SH - 2, textAnchor: 'middle', style: { fontSize: '9px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '7'),
-                    h('text', { x: SW - 4, y: SH - 2, textAnchor: 'end', style: { fontSize: '9px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '14 base')
+                    h('text', { x: 4, y: SH - 2, style: { fontSize: FS + 'px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '0 acid'),
+                    h('text', { x: SW / 2, y: SH - 2, textAnchor: 'middle', style: { fontSize: FS + 'px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '7'),
+                    h('text', { x: SW - 4, y: SH - 2, textAnchor: 'end', style: { fontSize: FS + 'px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '14 base')
                   ),
 
                   h('div', { className: 'grid grid-cols-3 gap-2 mb-2' },
                     h('div', { className: 'bg-amber-50 border border-amber-200 rounded p-2 text-center' },
-                      h('div', { className: 'text-[0.625rem] font-bold text-amber-700' }, 'pKa'),
-                      h('div', { className: 'font-mono text-[0.6875rem] text-slate-900' }, String(acid.pKa))),
+                      h('div', { className: 'text-xs font-bold text-amber-700' }, 'pKa'),
+                      h('div', { className: 'font-mono text-xs text-slate-900' }, String(acid.pKa))),
                     h('div', { 'data-testid': 'chem-buffer-ph', className: 'bg-slate-50 border-2 border-slate-400 rounded p-2 text-center' },
-                      h('div', { className: 'text-[0.625rem] font-bold text-slate-700' }, 'pH'),
-                      h('div', { className: 'font-mono text-[0.6875rem] font-black text-slate-900' }, fm(pH))),
+                      h('div', { className: 'text-xs font-bold text-slate-700' }, 'pH'),
+                      h('div', { className: 'font-mono text-xs font-black text-slate-900' }, fm(pH))),
                     h('div', { className: 'bg-slate-50 border border-slate-300 rounded p-2 text-center' },
-                      h('div', { className: 'text-[0.625rem] font-bold text-slate-700' }, 'pOH'),
-                      h('div', { className: 'font-mono text-[0.6875rem] text-slate-900' }, fm(pOH)))
+                      h('div', { className: 'text-xs font-bold text-slate-700' }, 'pOH'),
+                      h('div', { className: 'font-mono text-xs text-slate-900' }, fm(pOH)))
                   ),
 
                   buf.ratio === 0
@@ -10392,7 +10396,7 @@
                   var metal = C ? '#ffffff' : (Dk ? '#94a3b8' : '#64748b');
                   var bridge = C ? '#ffffff' : (Dk ? '#a5b4fc' : '#4338ca');
                   var meterBg = C ? '#000000' : (Dk ? '#0f172a' : '#ffffff');
-                  var W = 340, H = 262;
+                  var W = 340, H = 262, FS = chemPicFs(W);
                   var L = { x0: 22, x1: 132, ex: 66 }, R = { x0: 208, x1: 318, ex: 274 };
                   var rim = 96, bot = 190, liq = 112, eTop = 62, eBot = 176;
                   var side = function(s, box, fill, key) {
@@ -10403,9 +10407,9 @@
                       h('rect', { x: box.x0, y: liq, width: box.x1 - box.x0, height: bot - liq, fill: fill }),
                       h('path', { d: 'M' + (box.x0 - 4) + ' ' + rim + ' H' + box.x0 + ' V' + (bot - 4) + ' Q' + box.x0 + ' ' + bot + ' ' + (box.x0 + 4) + ' ' + bot + ' H' + (box.x1 - 4) + ' Q' + box.x1 + ' ' + bot + ' ' + box.x1 + ' ' + (bot - 4) + ' V' + rim + ' H' + (box.x1 + 4), fill: 'none', stroke: glass, strokeWidth: 2.5, strokeLinejoin: 'round' }),
                       h('rect', { x: box.ex - 7, y: eTop, width: 14, height: eBot - eTop, rx: 2, fill: metal, stroke: ink, strokeWidth: 1.2 }),
-                      h('text', { x: mid, y: bot + 20, textAnchor: 'middle', fill: ink, style: { fontSize: '13px', fontWeight: 800 } }, roleTxt.split(',')[0] + ' · ' + s.slot),
-                      h('text', { x: mid, y: bot + 38, textAnchor: 'middle', fill: ink, style: { fontSize: '13px', fontWeight: 700 } }, chemCoupleShort(s.key)),
-                      h('text', { x: mid, y: bot + 55, textAnchor: 'middle', fill: ink, style: { fontSize: '12.5px', fontWeight: 600 } },
+                      h('text', { x: mid, y: bot + 20, textAnchor: 'middle', fill: ink, style: { fontSize: FS + 'px', fontWeight: 800 } }, roleTxt.split(',')[0] + ' · ' + s.slot),
+                      h('text', { x: mid, y: bot + 38, textAnchor: 'middle', fill: ink, style: { fontSize: FS + 'px', fontWeight: 700 } }, chemCoupleShort(s.key)),
+                      h('text', { x: mid, y: bot + 55, textAnchor: 'middle', fill: ink, style: { fontSize: FS + 'px', fontWeight: 600 } },
                         (pic.same ? '' : (roleTxt.split(',')[1] || '').trim() + ', ') + 'E° ' + sv(s.e) + ' V')
                     );
                   };
@@ -10421,15 +10425,15 @@
                     side(pic.right, R, pic.same ? liqL : liqR, 'right'),
                     // salt bridge
                     h('path', { d: 'M' + (L.x1 - 14) + ' ' + (liq + 22) + ' V' + (rim - 18) + ' H' + (R.x0 + 14) + ' V' + (liq + 22), fill: 'none', stroke: bridge, strokeWidth: 9, strokeLinejoin: 'round', opacity: 0.85 }),
-                    h('text', { x: W / 2, y: rim - 26, textAnchor: 'middle', fill: ink, style: { fontSize: '12.5px', fontWeight: 700 } }, __alloT('stem.chembalance.salt_bridge', 'salt bridge')),
+                    h('text', { x: W / 2, y: rim - 26, textAnchor: 'middle', fill: ink, style: { fontSize: FS + 'px', fontWeight: 700 } }, __alloT('stem.chembalance.salt_bridge', 'salt bridge')),
                     // wire and meter
                     h('path', { d: 'M' + L.ex + ' ' + eTop + ' V28 H' + R.ex + ' V' + eTop, fill: 'none', stroke: wire, strokeWidth: 3, strokeLinejoin: 'round' }),
                     h('rect', { x: W / 2 - 38, y: 12, width: 76, height: 32, rx: 8, fill: meterBg, stroke: ink, strokeWidth: 2 }),
                     h('text', { x: W / 2, y: 34, textAnchor: 'middle', fill: ink, 'data-testid': 'chem-cell-picture-volts', style: { fontSize: '15px', fontWeight: 800 } }, vTxt),
                     pic.electronsFlow && arrowHead(L.ex + 46, 28, 'ah1'),
                     pic.electronsFlow && arrowHead(R.ex - 30, 28, 'ah2'),
-                    pic.electronsFlow && h('text', { x: L.ex + 2, y: 18, textAnchor: 'start', fill: ink, style: { fontSize: '13px', fontWeight: 800 } }, 'e⁻ →'),
-                    pic.electronsFlow && h('text', { x: R.ex - 2, y: 18, textAnchor: 'end', fill: ink, style: { fontSize: '13px', fontWeight: 800 } }, '→ e⁻')
+                    pic.electronsFlow && h('text', { x: L.ex + 2, y: 18, textAnchor: 'start', fill: ink, style: { fontSize: FS + 'px', fontWeight: 800 } }, 'e⁻ →'),
+                    pic.electronsFlow && h('text', { x: R.ex - 2, y: 18, textAnchor: 'end', fill: ink, style: { fontSize: FS + 'px', fontWeight: 800 } }, '→ e⁻')
                   );
                 })(),
 
@@ -10439,19 +10443,19 @@
                   : h('div', null,
                       h('div', { className: 'grid grid-cols-2 gap-2 mb-2' },
                         h('div', { 'data-testid': 'chem-cell-cathode', className: 'bg-emerald-50 border border-emerald-300 rounded p-2' },
-                          h('div', { className: 'text-[0.625rem] font-bold text-emerald-800' },
+                          h('div', { className: 'text-xs font-bold text-emerald-800' },
                             __alloT('stem.chembalance.cathode_reduction', 'Cathode (reduction, +)')),
                           h('div', { className: 'font-mono text-[0.6875rem] text-slate-900' }, couple(roles.cathode).label),
-                          h('div', { className: 'font-mono text-[0.625rem] text-slate-600' }, 'E\u00B0 = ' + sv(couple(roles.cathode).e) + ' V')),
+                          h('div', { className: 'font-mono text-xs text-slate-600' }, 'E\u00B0 = ' + sv(couple(roles.cathode).e) + ' V')),
                         h('div', { 'data-testid': 'chem-cell-anode', className: 'bg-rose-50 border border-rose-300 rounded p-2' },
-                          h('div', { className: 'text-[0.625rem] font-bold text-rose-800' },
+                          h('div', { className: 'text-xs font-bold text-rose-800' },
                             __alloT('stem.chembalance.anode_oxidation', 'Anode (oxidation, \u2212)')),
                           h('div', { className: 'font-mono text-[0.6875rem] text-slate-900' }, couple(roles.anode).label),
-                          h('div', { className: 'font-mono text-[0.625rem] text-slate-600' }, 'E\u00B0 = ' + sv(couple(roles.anode).e) + ' V'))
+                          h('div', { className: 'font-mono text-xs text-slate-600' }, 'E\u00B0 = ' + sv(couple(roles.anode).e) + ' V'))
                       ),
 
                       h('div', { className: 'bg-slate-50 border-2 border-slate-300 rounded p-2 mb-2 text-center' },
-                        h('div', { className: 'text-[0.625rem] font-bold text-slate-700' },
+                        h('div', { className: 'text-xs font-bold text-slate-700' },
                           __alloT('stem.chembalance.cell_potential', 'E\u00B0cell = E\u00B0cathode \u2212 E\u00B0anode')),
                         h('div', { 'data-testid': 'chem-cell-voltage', className: 'font-mono text-sm font-black text-slate-900' },
                           sv(couple(roles.cathode).e) + ' \u2212 (' + sv(couple(roles.anode).e) + ') = ' + sv(eCell) + ' V')),
@@ -10790,6 +10794,7 @@
                 (function() {
                   var gg = chemGibbsGraph(p.dh, p.ds, th.tempK);
                   if (!gg) return null;
+                  var FS = chemPicFs(gg.W);
                   var C = ctx.isContrast, Dk = isDarkMode;
                   var ink = C ? '#ffffff' : (Dk ? '#e2e8f0' : '#334155');
                   var axis = C ? '#ffffff' : (Dk ? '#94a3b8' : '#64748b');
@@ -10801,7 +10806,7 @@
                   var px0 = gg.pad.l, px1 = gg.W - gg.pad.r, py0 = gg.pad.t, py1 = gg.H - gg.pad.b;
                   var zeroIn = gg.zeroY > py0 + 1 && gg.zeroY < py1 - 1;
                   var lbl = function(x, y, txt, fill, anchor, size, key) {
-                    return h('text', { key: key, x: x, y: y, textAnchor: anchor || 'start', fill: fill, stroke: halo, strokeWidth: 3, paintOrder: 'stroke', style: { fontSize: (size || 12.5) + 'px', fontWeight: 700 } }, txt);
+                    return h('text', { key: key, x: x, y: y, textAnchor: anchor || 'start', fill: fill, stroke: halo, strokeWidth: 3, paintOrder: 'stroke', style: { fontSize: (size || FS) + 'px', fontWeight: 700 } }, txt);
                   };
                   var mRight = gg.marker.x > (px0 + px1) / 2;
                   // Zone labels go on the side where the line is farther from zero, so it does not cross them.
@@ -10815,40 +10820,40 @@
                     zeroIn && h('rect', { x: px0, y: gg.zeroY, width: px1 - px0, height: py1 - gg.zeroY, fill: goodFill }),
                     h('path', { d: 'M' + px0 + ' ' + py0 + ' V' + py1 + ' H' + px1, fill: 'none', stroke: axis, strokeWidth: 1.5 }),
                     h('line', { x1: px0, y1: gg.zeroY, x2: px1, y2: gg.zeroY, stroke: axis, strokeWidth: 1.5, strokeDasharray: '5 4' }),
-                    lbl(px0 - 6, gg.zeroY + 4, '0', ink, 'end', 12.5, 'z0'),
-                    lbl(px0 - 6, py0 + 10, String(Math.round(gg.gMax)), ink, 'end', 12.5, 'gmax'),
-                    lbl(px0 - 6, py1, String(Math.round(gg.gMin)), ink, 'end', 12.5, 'gmin'),
+                    lbl(px0 - 6, gg.zeroY + 4, '0', ink, 'end', FS, 'z0'),
+                    Math.abs(py0 + 10 - (gg.zeroY + 4)) >= FS * 1.1 && lbl(px0 - 6, py0 + 10, String(Math.round(gg.gMax)), ink, 'end', FS, 'gmax'),
+                    Math.abs(py1 - (gg.zeroY + 4)) >= FS * 1.1 && lbl(px0 - 6, py1, String(Math.round(gg.gMin)), ink, 'end', FS, 'gmin'),
                     [100, 500, 1000, 1500].map(function(T) {
                       var x = gg.xOf(T);
                       return h('g', { key: 'tx' + T },
                         h('line', { x1: x, y1: py1, x2: x, y2: py1 + 5, stroke: axis, strokeWidth: 1.5 }),
-                        h('text', { x: x, y: py1 + 18, textAnchor: T === 1500 ? 'end' : (T === 100 ? 'start' : 'middle'), fill: ink, style: { fontSize: '12.5px', fontWeight: 600 } }, T + (T === 1500 ? ' K' : '')));
+                        h('text', { x: x, y: py1 + 18, textAnchor: T === 1500 ? 'end' : (T === 100 ? 'start' : 'middle'), fill: ink, style: { fontSize: FS + 'px', fontWeight: 600 } }, T + (T === 1500 ? ' K' : '')));
                     }),
-                    lbl(px0 + 4, py0 - 3, __alloT('stem.chembalance.gibbs_axis_dg', 'ΔG (kJ)'), ink, 'start', 12.5, 'ylab'),
-                    zeroIn && lbl(zx, gg.zeroY - 6, __alloT('stem.chembalance.gibbs_above_zero', 'above 0: not on its own'), badInk, za, 12.5, 'up'),
-                    zeroIn && lbl(zx, gg.zeroY + 17, __alloT('stem.chembalance.gibbs_below_zero', 'below 0: runs on its own'), goodInk, za, 12.5, 'dn'),
+                    lbl(px0 + 4, py0 - 3, __alloT('stem.chembalance.gibbs_axis_dg', 'ΔG (kJ)'), ink, 'start', FS, 'ylab'),
+                    zeroIn && lbl(zx, gg.zeroY - 6, __alloT('stem.chembalance.gibbs_above_zero', 'above 0: not on its own'), badInk, za, FS, 'up'),
+                    zeroIn && lbl(zx, gg.zeroY + 17, __alloT('stem.chembalance.gibbs_below_zero', 'below 0: runs on its own'), goodInk, za, FS, 'dn'),
                     gg.cross && h('line', { x1: gg.cross.x, y1: py0, x2: gg.cross.x, y2: py1, stroke: lineCol, strokeWidth: 1.5, strokeDasharray: '3 3' }),
-                    gg.cross && lbl(gg.cross.x + (gg.cross.x > px1 - 60 ? -4 : 4), py1 - 6, Math.round(gg.cross.T) + ' K', lineCol, gg.cross.x > px1 - 60 ? 'end' : 'start', 12.5, 'cx'),
+                    gg.cross && lbl(gg.cross.x + (gg.cross.x > px1 - 60 ? -4 : 4), py1 - 6, Math.round(gg.cross.T) + ' K', lineCol, gg.cross.x > px1 - 60 ? 'end' : 'start', FS, 'cx'),
                     h('polyline', { points: gg.line.map(function(q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '), fill: 'none', stroke: lineCol, strokeWidth: 3, strokeLinecap: 'round' }),
                     h('line', { x1: gg.marker.x, y1: gg.marker.y, x2: gg.marker.x, y2: py1, stroke: ink, strokeWidth: 1, strokeDasharray: '2 3' }),
                     h('circle', { cx: gg.marker.x, cy: gg.marker.y, r: 6.5, fill: spontaneous ? (C ? '#fde047' : '#059669') : (C ? '#ffffff' : '#e11d48'), stroke: halo, strokeWidth: 2, 'data-gibbs-marker': String(gg.marker.T) }),
-                    lbl(gg.marker.x + (mRight ? -10 : 10), gg.marker.y + (gg.marker.y < py0 + 30 ? 18 : -10), sv(gg.marker.g) + ' kJ', ink, mRight ? 'end' : 'start', 13, 'mval')
+                    lbl(gg.marker.x + (mRight ? -10 : 10), gg.marker.y + (gg.marker.y < py0 + 30 ? 18 : -10), sv(gg.marker.g) + ' kJ', ink, mRight ? 'end' : 'start', FS + 0.5, 'mval')
                   );
                 })(),
 
                 h('div', { className: 'grid grid-cols-3 gap-2 mb-2' },
                   h('div', { className: 'bg-slate-50 border border-slate-300 rounded p-2 text-center' },
-                    h('div', { className: 'text-[0.625rem] font-bold text-slate-700' }, '\u0394H'),
-                    h('div', { className: 'font-mono text-[0.6875rem] text-slate-900' }, sv(p.dh) + ' kJ')),
+                    h('div', { className: 'text-xs font-bold text-slate-700' }, '\u0394H'),
+                    h('div', { className: 'font-mono text-xs text-slate-900' }, sv(p.dh) + ' kJ')),
                   h('div', { className: 'bg-slate-50 border border-slate-300 rounded p-2 text-center' },
-                    h('div', { className: 'text-[0.625rem] font-bold text-slate-700' }, '\u0394S'),
-                    h('div', { className: 'font-mono text-[0.6875rem] text-slate-900' }, sv(p.ds) + ' J/K')),
+                    h('div', { className: 'text-xs font-bold text-slate-700' }, '\u0394S'),
+                    h('div', { className: 'font-mono text-xs text-slate-900' }, sv(p.ds) + ' J/K')),
                   h('div', {
                     'data-testid': 'chem-gibbs-dg',
                     className: 'border-2 rounded p-2 text-center ' + (spontaneous ? 'bg-emerald-50 border-emerald-500' : 'bg-rose-50 border-rose-400')
                   },
-                    h('div', { className: 'text-[0.625rem] font-bold ' + (spontaneous ? 'text-emerald-800' : 'text-rose-800') }, '\u0394G'),
-                    h('div', { className: 'font-mono text-[0.6875rem] font-black text-slate-900' }, sv(dG) + ' kJ'))
+                    h('div', { className: 'text-xs font-bold ' + (spontaneous ? 'text-emerald-800' : 'text-rose-800') }, '\u0394G'),
+                    h('div', { className: 'font-mono text-xs font-black text-slate-900' }, sv(dG) + ' kJ'))
                 ),
 
                 h('div', {
@@ -11100,22 +11105,22 @@
                 // Readouts
                 h('div', { className: 'grid grid-cols-2 gap-2 mb-2' },
                   h('div', { className: 'bg-amber-50 border border-amber-200 rounded p-2' },
-                    h('div', { className: 'text-[0.625rem] font-bold text-amber-700' },
+                    h('div', { className: 'text-xs font-bold text-amber-700' },
                       __alloT('stem.chembalance.rate_constant_k', 'Rate constant k')),
                     h('div', { className: 'font-mono text-xs text-slate-900' }, fmt(kNow) + ' s⁻¹')),
                   h('div', { className: 'bg-cyan-50 border border-cyan-200 rounded p-2' },
-                    h('div', { className: 'text-[0.625rem] font-bold text-cyan-700' },
+                    h('div', { className: 'text-xs font-bold text-cyan-700' },
                       __alloT('stem.chembalance.fraction_with_enough_energy', 'Collisions with enough energy')),
                     h('div', { className: 'font-mono text-xs text-slate-900' }, fmtOdds(frac)))
                 ),
 
                 // The rule-of-thumb test -- the pedagogical point of the panel
                 h('div', { className: 'bg-slate-50 border border-slate-300 rounded p-2 mb-2' },
-                  h('div', { className: 'text-[0.625rem] font-bold text-slate-700 mb-1' },
+                  h('div', { className: 'text-xs font-bold text-slate-700 mb-1' },
                     __alloT('stem.chembalance.ten_degree_test', 'Warm it by 10 °C — does the rate really double?')),
                   h('div', { className: 'font-mono text-xs text-slate-900' },
                     '×' + (isFinite(ratio10) ? ratio10.toFixed(2) : '--')),
-                  h('div', { className: 'text-[0.625rem] text-slate-700 mt-1' },
+                  h('div', { className: 'text-xs text-slate-700 mt-1' },
                     ratio10 >= 1.8 && ratio10 <= 2.2
                       ? __alloT('stem.chembalance.ten_degree_holds', 'Close to double — the rule of thumb holds around this Ea.')
                       : (ratio10 < 1.8
@@ -11124,10 +11129,10 @@
                 ),
 
                 kin.catalyst && h('div', { className: 'bg-emerald-50 border border-emerald-300 rounded p-2 mb-2' },
-                  h('div', { className: 'text-[0.625rem] font-bold text-emerald-800' },
+                  h('div', { className: 'text-xs font-bold text-emerald-800' },
                     __alloT('stem.chembalance.catalyst_speedup', 'Catalyst speed-up at the same temperature')),
                   h('div', { className: 'font-mono text-xs text-slate-900' }, '×' + fmtFactor(catFactor)),
-                  h('div', { className: 'text-[0.625rem] text-emerald-900 mt-1' },
+                  h('div', { className: 'text-xs text-emerald-900 mt-1' },
                     __alloT('stem.chembalance.catalyst_note', 'The catalyst lowers Ea only. Temperature is unchanged — the reaction is faster because more collisions clear a lower barrier.'))
                 ),
 
@@ -11474,7 +11479,7 @@
               // edge nor drawn on top of the curve.
               // The axis spans the slider's full 0..10 half-lives, so the dot always sits ON the
               // curve (it used to be pinned at the 6-half-life edge for 7..10).
-              var CW = 260, CH = 112, PAD = 4, LGUT = 28, BGUT = 16, HMAX = 10;
+              var CW = 260, CH = 112, PAD = 4, LGUT = 28, BGUT = 16, HMAX = 10, BLEED = 6, FS = chemPicFs(CW + BLEED);
               var pts = [];
               for (var s = 0; s <= 100; s++) {
                 var hx = s / 10;
@@ -11523,7 +11528,7 @@
                   })
                 ),
 
-                h('svg', { viewBox: '0 0 ' + CW + ' ' + CH, role: 'img', 'aria-label': srCurve,
+                h('svg', { viewBox: (-BLEED) + ' 0 ' + (CW + BLEED) + ' ' + CH, role: 'img', 'aria-label': srCurve,
                   'data-testid': 'chem-decay-curve',
                   style: { width: '100%', maxWidth: '560px', height: 'auto', display: 'block', margin: '0 auto' },
                   className: 'mb-2 rounded bg-slate-50 border border-slate-200'
@@ -11554,20 +11559,20 @@
                   !ctx.isContrast && h('circle', { cx: markX, cy: markY, r: 7.5, fill: '#06b6d4', opacity: 0.2 }),
                   h('circle', { cx: markX, cy: markY, r: 4.2, fill: ctx.isContrast ? '#fde047' : (isDarkMode ? '#22d3ee' : '#0e7490'), stroke: '#ffffff', strokeWidth: 1.2 }),
                   !ctx.isContrast && h('circle', { cx: markX - 1.1, cy: markY - 1.1, r: 1.1, fill: '#ffffff', opacity: 0.85 }),
-                  h('text', { x: PAD, y: PAD + 8, style: { fontSize: '9.5px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '100%'),
-                  h('text', { x: PAD, y: CH - BGUT, style: { fontSize: '9.5px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '0%'),
-                  h('text', { x: LGUT, y: CH - 3, textAnchor: 'start', style: { fontSize: '9.5px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '0'),
-                  h('text', { x: CW - PAD, y: CH - 3, textAnchor: 'end', style: { fontSize: '9.5px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '10 half-lives')
+                  h('text', { x: LGUT - 3, y: PAD + 8, textAnchor: 'end', style: { fontSize: FS + 'px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '100%'),
+                  h('text', { x: LGUT - 3, y: CH - BGUT, textAnchor: 'end', style: { fontSize: FS + 'px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '0%'),
+                  h('text', { x: LGUT, y: CH - 3, textAnchor: 'start', style: { fontSize: FS + 'px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '0'),
+                  h('text', { x: CW - PAD, y: CH - 3, textAnchor: 'end', style: { fontSize: FS + 'px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '10 half-lives')
                 ),
 
                 h('div', { className: 'grid grid-cols-2 gap-2 mb-2' },
                   h('div', { className: 'bg-cyan-50 border border-cyan-200 rounded p-2' },
-                    h('div', { className: 'text-[0.625rem] font-bold text-cyan-700' },
+                    h('div', { className: 'text-xs font-bold text-cyan-700' },
                       __alloT('stem.chembalance.fraction_remaining', 'Still radioactive')),
                     h('div', { className: 'font-mono text-xs text-slate-900' },
                       (remaining * 100).toFixed(remaining < 0.01 ? 3 : 1) + ' %')),
                   h('div', { className: 'bg-slate-50 border border-slate-300 rounded p-2' },
-                    h('div', { className: 'text-[0.625rem] font-bold text-slate-700' },
+                    h('div', { className: 'text-xs font-bold text-slate-700' },
                       __alloT('stem.chembalance.real_time_elapsed', 'Real time elapsed')),
                     h('div', { className: 'font-mono text-xs text-slate-900' }, humanYears(nuc.halves * hl)))
                 ),

@@ -3189,6 +3189,17 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           x: offsetX + (unwrapLongitudeForArc(lon, longitudeArc) - minLon) * lonScale * scale,
           y: offsetY + (maxLat - Number(lat)) * scale   // screen y grows downward
         };
+      },
+      // Like project, but a longitude outside the data's arc (a click west of the data, a buffer ring edge)
+      // is placed on the side nearest the map center instead of being wrapped a full turn east.
+      projectNear: function (lon, lat) {
+        var center = (minLon + maxLon) / 2, value = normalizeLongitude(lon);
+        while (value < center - 180) value += 360;
+        while (value > center + 180) value -= 360;
+        return { x: offsetX + (value - minLon) * lonScale * scale, y: offsetY + (maxLat - Number(lat)) * scale };
+      },
+      unproject: function (x, y) {
+        return { lat: maxLat - (Number(y) - offsetY) / scale, lon: normalizeLongitude(minLon + (Number(x) - offsetX) / (lonScale * scale)) };
       }
     };
   }
@@ -4067,7 +4078,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       schematicProjection: schematicProjection, graticuleStep: graticuleStep,
       graticuleLines: graticuleLines, graticuleForViewport: graticuleForViewport, graticuleLabel: graticuleLabel,
       graticuleDecimals: graticuleDecimals,
-      featureOuterRings: featureOuterRings, featureSchematicParts: featureSchematicParts
+      featureOuterRings: featureOuterRings, featureSchematicParts: featureSchematicParts,
+      gisProjectionScales: gisProjectionScales, gisProjectionWorldFrame: gisProjectionWorldFrame, gisTissotCloseup: gisTissotCloseup,
+      gisSpectralSignatureFrame: gisSpectralSignatureFrame, gisIndexParts: gisIndexParts, gisIndexFrame: gisIndexFrame,
+      gisIndexColorSegments: gisIndexColorSegments, remoteIndexColor: remoteIndexColor, gisChangeMapFrame: gisChangeMapFrame,
+      gisSpreadLabels: gisSpreadLabels, gisSlopeChartFrame: gisSlopeChartFrame, gisSchematicPxPerKm: gisSchematicPxPerKm,
+      gisHonestScaleBar: gisHonestScaleBar, gisGeodesicCircle: gisGeodesicCircle, gisSchematicSize: gisSchematicSize
     },
     questHooks: [
       { id: 'import_data', label: 'Map your own coordinate data', icon: '\uD83D\uDCE5', check: function (d) { return !!d.gisImported; }, progress: function (d) { return d.gisImported ? 'Mapped' : 'Not yet'; } },
@@ -4466,6 +4482,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         var tableMaximumState = React.useState(''), tableMaximum = tableMaximumState[0], setTableMaximum = tableMaximumState[1];
         var tableSortState = React.useState('value-desc'), tableSort = tableSortState[0], setTableSort = tableSortState[1];
         var tableSelectedOnlyState = React.useState(false), tableSelectedOnly = tableSelectedOnlyState[0], setTableSelectedOnly = tableSelectedOnlyState[1];
+        var schematicCursorState = React.useState(null), schematicCursor = schematicCursorState[0], setSchematicCursor = schematicCursorState[1];
         var mapNode = React.useRef(null);
         var mapViewState = React.useRef(null);
         var compareLeftNode = React.useRef(null);
@@ -5133,26 +5150,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               }).addTo(map);
             }
             map.on('click', function (event) {
-              var point = { lat: event.latlng.lat, lon: normalizeLongitude(event.latlng.lng) };
-              pushAnalysisHistory();
-              if (analysisMode === 'distance') {
-                setAnalysisPoints(function (previous) { return previous.concat([point]).slice(-20); });
-                setAnalysisSelection([]); setAnalysisSelectionSource('none');
-                persist('gisSpatialAnalysis', true);
-                announce(gisFillTemplate(__alloT('stem.gisstudio.sr_vertex_added', 'Measurement vertex added at {lat}, {lon}.'), { lat: display.coordinate(point.lat, 4, 'lat'), lon: display.coordinate(point.lon, 4, 'lon') }));
-              } else if (analysisMode === 'buffer') {
-                var buffered = selectWithinRadius(records, point, bufferRadiusKm);
-                setAnalysisPoints([point]); setAnalysisSelection([]); setAnalysisSelectionSource('buffer');
-                persist('gisSpatialAnalysis', true);
-                announce(gisFillTemplate(__alloT('stem.gisstudio.sr_buffer_selected', '{radius} buffer selected {count} of {total} points.'), { radius: formatDistance(Number(bufferRadiusKm) || 0), count: buffered.length, total: records.length }));
-              } else {
-                var nearest = nearestRecord(records, point);
-                setAnalysisPoints([point]);
-                setAnalysisSelection(nearest ? [nearest.index] : []);
-                setAnalysisSelectionSource('nearest');
-                persist('gisSpatialAnalysis', true);
-                announce(nearest ? gisFillTemplate(__alloT('stem.gisstudio.sr_nearest_point', '{name} is nearest at {distance}.'), { name: nearest.record.name, distance: formatDistance(nearest.distanceKm) }) : __alloT('stem.gisstudio.sr_no_mapped_points', 'No mapped points are available.'));
-              }
+              applyAnalysisPoint({ lat: event.latlng.lat, lon: normalizeLongitude(event.latlng.lng) });
             });
             var instruction = analysisMode === 'distance' ? 'Click map vertices to measure a path.' :
               analysisMode === 'buffer' ? 'Click the map to place the buffer center.' : 'Click the map to find the nearest point.';
@@ -5996,6 +5994,29 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           persist('gisRegionPack', next.id);
           announce(gisFillTemplate(__alloT('stem.gisstudio.sr_region_loaded', '{name} loaded.'), { name: localizedRegionLabel(next) }) + ' ' + next.description + ' ' + next.sourceNote);
         }
+        // One handler for every map-click tool, shared by the Leaflet map and the offline schematic.
+        function applyAnalysisPoint(point) {
+          pushAnalysisHistory();
+          if (analysisMode === 'distance') {
+            setAnalysisPoints(function (previous) { return previous.concat([point]).slice(-20); });
+            setAnalysisSelection([]); setAnalysisSelectionSource('none');
+            persist('gisSpatialAnalysis', true);
+            announce(gisFillTemplate(__alloT('stem.gisstudio.sr_vertex_added', 'Measurement vertex added at {lat}, {lon}.'), { lat: display.coordinate(point.lat, 4, 'lat'), lon: display.coordinate(point.lon, 4, 'lon') }));
+          } else if (analysisMode === 'buffer') {
+            var buffered = selectWithinRadius(records, point, bufferRadiusKm);
+            setAnalysisPoints([point]); setAnalysisSelection([]); setAnalysisSelectionSource('buffer');
+            persist('gisSpatialAnalysis', true);
+            announce(gisFillTemplate(__alloT('stem.gisstudio.sr_buffer_selected', '{radius} buffer selected {count} of {total} points.'), { radius: formatDistance(Number(bufferRadiusKm) || 0), count: buffered.length, total: records.length }));
+          } else {
+            var nearest = nearestRecord(records, point);
+            setAnalysisPoints([point]);
+            setAnalysisSelection(nearest ? [nearest.index] : []);
+            setAnalysisSelectionSource('nearest');
+            persist('gisSpatialAnalysis', true);
+            announce(nearest ? gisFillTemplate(__alloT('stem.gisstudio.sr_nearest_point', '{name} is nearest at {distance}.'), { name: nearest.record.name, distance: formatDistance(nearest.distanceKm) }) : __alloT('stem.gisstudio.sr_no_mapped_points', 'No mapped points are available.'));
+          }
+        }
+
         function clearAnalysis() {
           if (hasAnalysisState()) pushAnalysisHistory();
           setAnalysisPoints([]);
@@ -6175,7 +6196,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         function schematicMap(options) {
           options = options || {};
           var annotationRows = Array.isArray(options.annotations) ? options.annotations : [];
-          var SW = 640, SH = 390;
+          // Drawn at the measured container width (1:1 pixels) so map labels keep their size on a phone.
+          var schematicSize = gisSchematicSize(options.width);
+          var SW = schematicSize.width, SH = schematicSize.height;
           var polygonParts = [], lineParts = [], vectorPoints = [];
           if (layers.polygons) {
             geoFeatures.forEach(function (feature, featureIndex) {
@@ -6198,7 +6221,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           vectorPoints.forEach(function (item) { allPoints.push(item.coordinate); });
           pointRows.forEach(function (record) { allPoints.push({ lat: record.lat, lon: record.lon }); });
           annotationRows.forEach(function (annotation) { allPoints.push({ lat: annotation.lat, lon: annotation.lon }); });
-          var proj = schematicProjection(allPoints, SW, SH);
+          // Wider margin than before so no data point sits under the label pill, compass or scale bar.
+          var proj = schematicProjection(allPoints, SW, SH, SW < 460 ? 64 : 56);
           if (!proj) {
             return h('div', {
               role: 'status',
@@ -6223,10 +6247,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           kids.push(h('rect', { key: 'bg', x: 0, y: 0, width: SW, height: SH, fill: isHC ? '#000000' : 'url(#gis-schem-bg)' }));
           // Subtle shimmering hydrographic & topographic elevation contour glints
           if (!isHC) {
-            kids.push(h('g', { key: 'topo-contours', 'aria-hidden': 'true' },
+            kids.push(h('g', { key: 'topo-contours', 'aria-hidden': 'true', transform: 'scale(' + (SW / 640).toFixed(4) + ',' + (SH / 390).toFixed(4) + ')' },
               h('path', { className: 'gis-contour-glint', d: 'M 42 316 Q 170 248 310 286 T 596 220', fill: 'none', stroke: '#38bdf8', strokeWidth: 1.1, strokeDasharray: '10 18', opacity: 0.24 }),
               h('path', { className: 'gis-contour-glint', d: 'M 64 134 Q 220 92 372 146 T 588 106', fill: 'none', stroke: '#5eead4', strokeWidth: 1.0, strokeDasharray: '8 20', opacity: 0.22, style: { animationDelay: '-1.8s' } }),
-              h('ellipse', { className: 'gis-contour-glint', cx: SW * 0.52, cy: SH * 0.48, rx: 168, ry: 96, fill: 'none', stroke: '#5eead4', strokeWidth: 0.9, strokeDasharray: '12 24', opacity: 0.18, style: { animationDelay: '-2.7s' } })
+              h('ellipse', { className: 'gis-contour-glint', cx: 640 * 0.52, cy: 390 * 0.48, rx: 168, ry: 96, fill: 'none', stroke: '#5eead4', strokeWidth: 0.9, strokeDasharray: '12 24', opacity: 0.18, style: { animationDelay: '-2.7s' } })
             ));
           }
           // Cartographic neatline frame + subtle corner registration ticks
@@ -6237,13 +6261,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               var a = proj.project(proj.bounds.minLon, lat), b = proj.project(proj.bounds.maxLon, lat);
               kids.push(h('line', { key: 'glat' + lat, x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: '#5eead4', strokeWidth: 0.9, strokeDasharray: '4 4', opacity: 0.28 }));
               kids.push(h('line', { key: 'glatTk' + lat, x1: 6, y1: a.y, x2: 12, y2: a.y, stroke: '#5eead4', strokeWidth: 1.2, opacity: 0.65 }));
-              kids.push(h('text', { key: 'glatT' + lat, x: 14, y: a.y - 3, fill: '#9fb6c5', fontSize: 9, fontFamily: 'ui-monospace, SFMono-Regular, monospace' }, graticuleLabel(lat, 'N', 'S', grat.latStep)));
+              kids.push(h('text', { key: 'glatT' + lat, x: 14, y: a.y - 3, fill: '#9fb6c5', fontSize: 12, fontFamily: 'ui-monospace, SFMono-Regular, monospace' }, graticuleLabel(lat, 'N', 'S', grat.latStep)));
             });
             grat.lons.forEach(function (lon) {
               var a = proj.project(lon, proj.bounds.minLat), b = proj.project(lon, proj.bounds.maxLat);
               kids.push(h('line', { key: 'glon' + lon, x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: '#5eead4', strokeWidth: 0.9, strokeDasharray: '4 4', opacity: 0.28 }));
               kids.push(h('line', { key: 'glonTk' + lon, x1: a.x, y1: SH - 12, x2: a.x, y2: SH - 6, stroke: '#5eead4', strokeWidth: 1.2, opacity: 0.65 }));
-              kids.push(h('text', { key: 'glonT' + lon, x: a.x + 3, y: SH - 14, fill: '#9fb6c5', fontSize: 9, fontFamily: 'ui-monospace, SFMono-Regular, monospace' }, graticuleLabel(lon, 'E', 'W', grat.lonStep)));
+              kids.push(h('text', { key: 'glonT' + lon, x: a.x + 3, y: SH - 14, fill: '#9fb6c5', fontSize: 12, fontFamily: 'ui-monospace, SFMono-Regular, monospace' }, graticuleLabel(lon, 'E', 'W', grat.lonStep)));
             });
             // Animated coordinate-grid intersection crosshairs
             if (!isHC) {
@@ -6285,25 +6309,40 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             }));
           });
           // Spatial analysis overlay: buffer-ring expansion ripples or measured geodesic path on schematic map
+          var bufferRadiusLabel = null;
           if (analysisPoints && analysisPoints.length > 0) {
             if (analysisMode === 'buffer') {
-              var bp = proj.project(analysisPoints[0].lon, analysisPoints[0].lat);
-              var midLatB = (proj.bounds.minLat + proj.bounds.maxLat) / 2;
-              var spanKmB = Math.max(1, haversineKm({ lat: midLatB, lon: proj.bounds.minLon }, { lat: midLatB, lon: proj.bounds.maxLon }));
-              var sAB = proj.project(proj.bounds.minLon, midLatB), sBB = proj.project(proj.bounds.maxLon, midLatB);
-              var bufPx = Math.max(14, Math.min(175, Math.abs(sBB.x - sAB.x) * ((Number(bufferRadiusKm) || 25) / spanKmB)));
-              kids.push(h('g', { key: 'schem-buffer' },
-                !isHC && h('circle', { className: 'gis-buffer-ripple', cx: bp.x, cy: bp.y, r: bufPx, fill: 'none', stroke: '#fde047', strokeWidth: 1.6 }),
-                !isHC && h('circle', { className: 'gis-buffer-ripple-b', cx: bp.x, cy: bp.y, r: bufPx, fill: 'none', stroke: '#5eead4', strokeWidth: 1.2 }),
-                h('circle', { cx: bp.x, cy: bp.y, r: bufPx, fill: isHC ? 'none' : 'rgba(253,224,71,0.12)', stroke: isHC ? '#ffff00' : '#fde047', strokeWidth: 1.8, strokeDasharray: '5 4' }),
+              // The ring is the true ground circle (no size clamp), so it encloses exactly the points the
+              // buffer selects with selectWithinRadius.
+              var bp = proj.projectNear(analysisPoints[0].lon, analysisPoints[0].lat);
+              var ringD = gisGeodesicCircle(analysisPoints[0], Number(bufferRadiusKm) || 0, 96).map(function (pt, idx) {
+                var p = proj.projectNear(pt.lon, pt.lat);
+                return (idx === 0 ? 'M' : 'L') + p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+              }).join(' ') + ' Z';
+              var ringTop = proj.projectNear(analysisPoints[0].lon, analysisPoints[0].lat + (Number(bufferRadiusKm) || 0) / (EARTH_RADIUS_KM * Math.PI / 180));
+              kids.push(h('g', { key: 'schem-buffer', 'data-gis-buffer-ring': 'true' },
+                !isHC && h('path', { className: 'gis-buffer-ripple', d: ringD, fill: 'none', stroke: '#fde047', strokeWidth: 1.6 }),
+                h('path', { d: ringD, fill: isHC ? 'none' : 'rgba(253,224,71,0.12)', stroke: isHC ? '#ffff00' : '#fde047', strokeWidth: 2, strokeDasharray: '5 4' }),
+                h('line', { x1: bp.x, y1: bp.y, x2: ringTop.x, y2: ringTop.y, stroke: isHC ? '#ffff00' : '#fde047', strokeWidth: 1.5 }),
                 h('circle', { cx: bp.x, cy: bp.y, r: 4.5, fill: '#fde047', stroke: '#04101b', strokeWidth: 1.4 })
               ));
-            } else if (analysisMode === 'distance' && analysisPoints.length > 1) {
+              // Drawn after the points (below) so no marker hides the radius.
+              bufferRadiusLabel = h('text', { key: 'schem-buffer-label', x: bp.x + 6, y: Math.max(14, ringTop.y - 6), fill: '#fef9c3', stroke: '#04101b', strokeWidth: 3, paintOrder: 'stroke', fontSize: 13, fontWeight: 800 }, formatDistance(Number(bufferRadiusKm) || 0));
+            } else if (analysisMode === 'distance') {
               var pathD = analysisPoints.map(function (pt, idx) {
-                var p = proj.project(pt.lon, pt.lat);
+                var p = proj.projectNear(pt.lon, pt.lat);
                 return (idx === 0 ? 'M' : 'L') + p.x.toFixed(1) + ' ' + p.y.toFixed(1);
               }).join(' ');
-              kids.push(h('path', { key: 'schem-dist', className: !isHC ? 'gis-flow-dash' : undefined, d: pathD, fill: 'none', stroke: isHC ? '#00ff00' : '#fde047', strokeWidth: 2.4, strokeDasharray: '6 5', strokeLinecap: 'round' }));
+              if (analysisPoints.length > 1) kids.push(h('path', { key: 'schem-dist', className: !isHC ? 'gis-flow-dash' : undefined, d: pathD, fill: 'none', stroke: isHC ? '#00ff00' : '#fde047', strokeWidth: 2.4, strokeDasharray: '6 5', strokeLinecap: 'round' }));
+              analysisPoints.forEach(function (pt, idx) {
+                var vp = proj.projectNear(pt.lon, pt.lat);
+                kids.push(h('circle', { key: 'schem-vertex-' + idx, cx: vp.x, cy: vp.y, r: 5, fill: '#fde047', stroke: '#04101b', strokeWidth: 2 }));
+              });
+            } else if (analysisMode === 'nearest' && selectedRecords[0]) {
+              var np = proj.projectNear(analysisPoints[0].lon, analysisPoints[0].lat), nr = proj.projectNear(selectedRecords[0].lon, selectedRecords[0].lat);
+              kids.push(h('g', { key: 'schem-nearest' },
+                h('line', { x1: np.x, y1: np.y, x2: nr.x, y2: nr.y, stroke: isHC ? '#ffff00' : '#fde047', strokeWidth: 2.4, strokeDasharray: '7 6' }),
+                h('circle', { cx: np.x, cy: np.y, r: 5, fill: '#fde047', stroke: '#04101b', strokeWidth: 2 })));
             }
           }
           vectorPoints.forEach(function (item) {
@@ -6333,46 +6372,88 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             !isHC && kids.push(h('circle', { key: 'annotation-rip-' + index, className: 'gis-buffer-ripple', cx: p.x, cy: p.y, r: 16, fill: 'none', stroke: '#fde047', strokeWidth: 1.4 }));
             !isHC && kids.push(h('circle', { key: 'annotation-halo-' + index, className: 'gis-beacon-pulse', cx: p.x, cy: p.y, r: 17, fill: '#fde047', opacity: 0.24 }));
             kids.push(h('circle', { key: 'annotation-' + index, cx: p.x, cy: p.y, r: 13, fill: '#fde047', stroke: '#111827', strokeWidth: 3 }));
-            kids.push(h('text', { key: 'annotation-label-' + index, x: p.x, y: p.y + 4, textAnchor: 'middle', fill: '#111827', fontSize: 10, fontWeight: 900 }, 'A' + (index + 1)));
+            kids.push(h('text', { key: 'annotation-label-' + index, x: p.x, y: p.y + 4, textAnchor: 'middle', fill: '#111827', fontSize: 12, fontWeight: 900 }, 'A' + (index + 1)));
           });
-          // Calibrated schematic scale bar (bottom-left)
-          var midLat = (proj.bounds.minLat + proj.bounds.maxLat) / 2;
-          var spanKm = haversineKm({ lat: midLat, lon: proj.bounds.minLon }, { lat: midLat, lon: proj.bounds.maxLon });
-          if (Number.isFinite(spanKm) && spanKm > 0) {
-            var sKm = niceScaleKilometers(Math.max(1, spanKm / 4));
-            var sA = proj.project(proj.bounds.minLon, midLat), sB = proj.project(proj.bounds.maxLon, midLat);
-            var sPx = Math.min(148, Math.max(38, Math.abs(sB.x - sA.x) * sKm / Math.max(1, spanKm)));
-            kids.push(h('g', { key: 'scale-bar', transform: 'translate(18,' + (SH - 42) + ')' },
-              h('rect', { x: -4, y: -15, width: sPx + 14, height: 26, rx: 5, fill: 'rgba(4,16,27,0.78)', stroke: 'rgba(94,234,212,0.34)', strokeWidth: 0.9 }),
-              h('rect', { x: 2, y: 1, width: sPx / 2, height: 5, fill: '#e2e8f0' }),
-              h('rect', { x: 2 + sPx / 2, y: 1, width: sPx / 2, height: 5, fill: '#5eead4' }),
-              h('line', { x1: 2, y1: -1, x2: 2, y2: 7, stroke: '#f8fafc', strokeWidth: 1.2 }),
-              h('line', { x1: 2 + sPx, y1: -1, x2: 2 + sPx, y2: 7, stroke: '#f8fafc', strokeWidth: 1.2 }),
-              h('text', { x: 2, y: -4, fill: '#e2e8f0', fontSize: 9, fontWeight: 700, fontFamily: 'ui-monospace, SFMono-Regular, monospace' }, '~' + sKm + ' km')
+          if (bufferRadiusLabel) kids.push(bufferRadiusLabel);
+          // Scale bar (bottom-left): its drawn length is exactly its label times the map scale.
+          var pxPerKm = gisSchematicPxPerKm(proj);
+          var bar = gisHonestScaleBar(pxPerKm, Math.min(150, SW * 0.32));
+          if (bar) {
+            var sPx = bar.px, sLabel = '~' + display.number(bar.km, bar.km < 1 ? 1 : 0) + ' km';
+            kids.push(h('g', { key: 'scale-bar', 'data-gis-scale-km': bar.km, 'data-gis-scale-px': sPx.toFixed(2), transform: 'translate(18,' + (SH - 44) + ')' },
+              h('rect', { x: -4, y: -19, width: Math.max(sPx + 14, 72), height: 32, rx: 5, fill: 'rgba(4,16,27,0.82)', stroke: 'rgba(94,234,212,0.34)', strokeWidth: 0.9 }),
+              h('rect', { x: 2, y: 3, width: sPx / 2, height: 5, fill: '#e2e8f0' }),
+              h('rect', { x: 2 + sPx / 2, y: 3, width: sPx / 2, height: 5, fill: '#5eead4' }),
+              h('line', { x1: 2, y1: 1, x2: 2, y2: 9, stroke: '#f8fafc', strokeWidth: 1.2 }),
+              h('line', { x1: 2 + sPx, y1: 1, x2: 2 + sPx, y2: 9, stroke: '#f8fafc', strokeWidth: 1.2 }),
+              h('text', { x: 2, y: -4, fill: '#e2e8f0', fontSize: 12, fontWeight: 700, fontFamily: 'ui-monospace, SFMono-Regular, monospace' }, sLabel)
             ));
           }
-          // Finely drafted cartographic compass rose (top-right) + honesty label pill (top-left)
-          kids.push(h('g', { key: 'compass-rose', transform: 'translate(' + (SW - 34) + ',34)' },
-            h('circle', { cx: 0, cy: 0, r: 19, fill: 'rgba(4,16,27,0.82)', stroke: '#5eead4', strokeWidth: 1.2 }),
-            h('circle', { className: !isHC ? 'gis-compass-orbit' : undefined, cx: 0, cy: 0, r: 14, fill: 'none', stroke: 'rgba(148,163,184,0.52)', strokeWidth: 0.7, strokeDasharray: '2 2' }),
-            h('polygon', { points: '0,-15 3.4,-2 0,-4.5 -3.4,-2', fill: '#5eead4' }),
-            h('polygon', { points: '0,15 3.4,2 0,4.5 -3.4,2', fill: '#64748b' }),
-            h('polygon', { points: '-12,0 -2,-2.5 -4,0 -2,2.5', fill: '#64748b' }),
-            h('polygon', { points: '12,0 2,-2.5 4,0 2,2.5', fill: '#64748b' }),
-            h('circle', { cx: 0, cy: 0, r: 2, fill: '#f0fdfa' }),
-            h('text', { x: 0, y: -11, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 7.5, fontWeight: 900 }, 'N')
+          // Compass rose (top-right) + honesty label pill (top-left)
+          kids.push(h('g', { key: 'compass-rose', transform: 'translate(' + (SW - 32) + ',34)' },
+            h('circle', { cx: 0, cy: 0, r: 22, fill: 'rgba(4,16,27,0.82)', stroke: '#5eead4', strokeWidth: 1.2 }),
+            h('circle', { className: !isHC ? 'gis-compass-orbit' : undefined, cx: 0, cy: 0, r: 17, fill: 'none', stroke: 'rgba(148,163,184,0.52)', strokeWidth: 0.7, strokeDasharray: '2 2' }),
+            h('polygon', { points: '0,-6 4,6 0,3 -4,6', fill: '#5eead4' }),
+            h('polygon', { points: '0,17 3,9 0,11 -3,9', fill: '#64748b' }),
+            h('text', { x: 0, y: -7, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 13, fontWeight: 900 }, 'N')
           ));
-          kids.push(h('rect', { key: 'schem-bg', x: 14, y: 12, width: 256, height: 18, rx: 5, fill: 'rgba(4,16,27,0.78)', stroke: 'rgba(125,211,252,0.28)', strokeWidth: 0.8 }));
-          kids.push(h('text', { key: 'schem', x: 20, y: 24, fill: '#7dd3fc', fontSize: 10, fontWeight: 700 }, __alloT('stem.gisstudio.ui_schematic_not_a_projected_navigation_map', 'Schematic — not a projected navigation map')));
+          var schemLabel = __alloT('stem.gisstudio.ui_schematic_not_a_projected_navigation_map', 'Schematic — not a projected navigation map');
+          var schemLines = SW < 460 && schemLabel.indexOf(' — ') > 0 ? [schemLabel.slice(0, schemLabel.indexOf(' — ') + 2), schemLabel.slice(schemLabel.indexOf(' — ') + 3)] : [schemLabel];
+          var schemWidth = Math.min(SW - 80, Math.max.apply(Math, schemLines.map(function (line) { return line.length; })) * 6.9 + 14);
+          kids.push(h('rect', { key: 'schem-bg', x: 12, y: 10, width: schemWidth, height: 8 + schemLines.length * 15, rx: 5, fill: 'rgba(4,16,27,0.82)', stroke: 'rgba(125,211,252,0.28)', strokeWidth: 0.8 }));
+          kids.push(h('text', { key: 'schem', x: 19, y: 26, fill: '#7dd3fc', fontSize: 12, fontWeight: 700 },
+            schemLines.map(function (line, index) { return h('tspan', { key: index, x: 19, dy: index ? 15 : 0 }, line); })));
+          // Keyboard crosshair for the offline map-click tools.
+          if (options.interactive && schematicCursor && Number.isFinite(schematicCursor.lat) && Number.isFinite(schematicCursor.lon)) {
+            var cp = proj.projectNear(schematicCursor.lon, schematicCursor.lat);
+            kids.push(h('g', { key: 'schem-cursor', 'aria-hidden': 'true' },
+              h('circle', { cx: cp.x, cy: cp.y, r: 11, fill: 'none', stroke: '#ffffff', strokeWidth: 2 }),
+              h('line', { x1: cp.x - 18, x2: cp.x + 18, y1: cp.y, y2: cp.y, stroke: '#ffffff', strokeWidth: 2 }),
+              h('line', { x1: cp.x, x2: cp.x, y1: cp.y - 18, y2: cp.y + 18, stroke: '#ffffff', strokeWidth: 2 })));
+          }
           var summary = options.altText || ((pointRows.length + vectorPoints.length) + ' points, ' + lineParts.length +
             ' lines, and ' + polygonParts.length + ' polygons drawn from latitude ' +
             display.coordinate(proj.bounds.minLat, 2, 'lat') + ' to ' + display.coordinate(proj.bounds.maxLat, 2, 'lat') + ' and longitude ' +
             display.coordinate(proj.bounds.minLon, 2, 'lon') + ' to ' + display.coordinate(proj.bounds.maxLon, 2, 'lon') +
             '. Schematic view drawn on this device with no map-tile requests. Exact values are in the data table below.');
-          return h('svg', {
+          var svgEl = h('svg', {
             viewBox: '0 0 ' + SW + ' ' + SH, width: '100%', role: 'img', 'aria-label': summary,
-            style: { display: 'block', height: SH, borderRadius: 14, border: '1px solid #28516a', background: '#071827' }
+            onClick: options.interactive ? function (event) {
+              var svg = event.currentTarget, ctm = svg && svg.getScreenCTM ? svg.getScreenCTM() : null;
+              if (!ctm || !svg.createSVGPoint) return;
+              var pt = svg.createSVGPoint(); pt.x = event.clientX; pt.y = event.clientY;
+              var local = pt.matrixTransform(ctm.inverse());
+              var picked = proj.unproject(local.x, local.y);
+              applyAnalysisPoint(picked);
+            } : undefined,
+            style: { display: 'block', height: SH, borderRadius: 14, border: '1px solid #28516a', background: '#071827', cursor: options.interactive ? 'crosshair' : undefined }
           }, kids);
+          if (!options.interactive) return svgEl;
+          function moveCursor(dLat, dLon) {
+            var b = proj.bounds;
+            var start = schematicCursor && Number.isFinite(schematicCursor.lat) ? schematicCursor : { lat: (b.minLat + b.maxLat) / 2, lon: normalizeLongitude((b.minLon + b.maxLon) / 2) };
+            var next = { lat: Math.max(-90, Math.min(90, start.lat + dLat * (b.maxLat - b.minLat))), lon: normalizeLongitude(start.lon + dLon * (b.maxLon - b.minLon)) };
+            setSchematicCursor(next);
+            return next;
+          }
+          return h('div', {
+            tabIndex: 0, role: 'application', 'data-gis-schematic-keys': 'true',
+            'aria-label': __alloT('stem.gisstudio.vis1129_schematic_keys', 'Offline map. Click a spot, or use the arrow keys to move the crosshair and press Enter to use the map-click tool there.'),
+            onKeyDown: function (event) {
+              var key = event.key, step = event.shiftKey ? 0.01 : 0.04;
+              if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight') {
+                event.preventDefault();
+                var moved = moveCursor(key === 'ArrowUp' ? step : key === 'ArrowDown' ? -step : 0, key === 'ArrowRight' ? step : key === 'ArrowLeft' ? -step : 0);
+                announce(gisFillTemplate(__alloT('stem.gisstudio.vis1129_cursor_at', 'Crosshair at {lat}, {lon}.'), { lat: display.coordinate(moved.lat, 3, 'lat'), lon: display.coordinate(moved.lon, 3, 'lon') }));
+              } else if (key === 'Enter' || key === ' ') {
+                event.preventDefault();
+                applyAnalysisPoint(schematicCursor && Number.isFinite(schematicCursor.lat) ? schematicCursor : moveCursor(0, 0));
+              } else if (key === 'Escape') {
+                setSchematicCursor(null);
+              }
+            },
+            style: { borderRadius: 14 }
+          }, svgEl);
         }
 
         function analysisControls() {
@@ -6540,7 +6621,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 analysisControls()),
               h('div', null,
                 offlineMap
-                  ? schematicMap()
+                  ? h(GisMeasuredBox, { React: React, render: function (width) { return schematicMap({ width: width, interactive: true }); } })
                   : interactiveMapSurface(mapNode, 'Interactive GIS map. Use keyboard controls to pan and zoom. An equivalent table follows.', 390, mapLoading, false),
                 h('p', { role: 'status', style: { margin: '7px 2px 0', color: '#a7c7d8', fontSize: 11 } }, mapStatus),
                 leafletBlocked && basemap !== 'none' && h('aside', { role: 'status', style: { marginTop: 8, padding: 10, borderLeft: '4px solid #38bdf8', borderRadius: 8, background: '#102c3b', color: '#bae6fd', fontSize: 11, lineHeight: 1.45 } },
@@ -7990,6 +8071,152 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
 
 
+        // Remote-sensing pictures (STEAM visuals pass 2026-11-29). All drawn from the selected cell's band values,
+        // calculateSpectralIndex and the scene's change rules, the same sources as the table and stats.
+        function remoteAfterBandsShown() {
+          return remoteSelectedCell.quality === 'cloud' && remoteSensing.cloudMask ? null : remoteSelectedCell.afterBands;
+        }
+
+        function remoteBandLabel(band) {
+          return band === 'green' ? __alloT('stem.gisstudio.vis1129_band_green', 'Green')
+            : band === 'red' ? __alloT('stem.gisstudio.vis1129_band_red', 'Red')
+              : band === 'nir' ? __alloT('stem.gisstudio.vis1129_band_nir', 'NIR')
+                : __alloT('stem.gisstudio.vis1129_band_swir', 'SWIR');
+        }
+
+        function remoteFigureLegend(y, afterMasked) {
+          return h('g', null,
+            h('circle', { cx: 16, cy: y - 4, r: 5, fill: '#5eead4' }),
+            h('text', { x: 26, y: y, fill: '#e2e8f0', fontSize: 14 }, __alloT('stem.gisstudio.vis1129_before_word', 'Before')),
+            afterMasked
+              ? h('text', { x: 92, y: y, fill: '#fde68a', fontSize: 14 }, __alloT('stem.gisstudio.vis1129_after_masked', 'After: masked by cloud'))
+              : h('g', null,
+                h('rect', { x: 88, y: y - 9, width: 10, height: 10, fill: '#fbbf24' }),
+                h('text', { x: 104, y: y, fill: '#e2e8f0', fontSize: 14 }, __alloT('stem.gisstudio.vis1129_after_word', 'After'))));
+        }
+
+        function remoteSignatureFigure() {
+          var after = remoteAfterBandsShown();
+          var f = gisSpectralSignatureFrame(remoteSelectedCell.beforeBands, after);
+          function valuesText(points) {
+            return points.map(function (p) { return remoteBandLabel(p.band) + ' ' + display.number(p.v, 3); }).join(', ');
+          }
+          function path(points) { return points.map(function (p, i) { return (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' '); }
+          return h('figure', { 'data-gis-fig': 'spectral-signature', style: { margin: 0 } },
+            h('figcaption', { style: { color: '#67e8f9', fontSize: 14, fontWeight: 800, margin: '0 0 4px' } },
+              gisFillTemplate(__alloT('stem.gisstudio.vis1129_signature_title', 'Spectral signature of pixel {id}'), { id: remoteSelectedCell.id })),
+            h('svg', {
+              viewBox: '0 0 ' + f.width + ' ' + f.height, width: '100%', role: 'img',
+              'aria-label': gisFillTemplate(__alloT('stem.gisstudio.vis1129_signature_aria', 'Reflectance of pixel {id} in four bands. Before: {before}. After: {after}.'), {
+                id: remoteSelectedCell.id, before: valuesText(f.before),
+                after: f.after ? valuesText(f.after) : __alloT('stem.gisstudio.vis1129_masked_word', 'masked by cloud')
+              }),
+              style: { display: 'block', maxWidth: 420, background: '#071827', borderRadius: 10, border: '1px solid #28516a' }
+            },
+              remoteFigureLegend(16, !f.after),
+              f.ticks.map(function (t) {
+                return h('g', { key: 't' + t.v },
+                  h('line', { x1: f.left, x2: f.right, y1: t.y, y2: t.y, stroke: '#223e50', strokeWidth: 1 }),
+                  h('text', { x: f.left - 6, y: t.y + 4, textAnchor: 'end', fill: '#a7c7d8', fontSize: 14 }, display.number(t.v, 2)));
+              }),
+              f.before.map(function (p) {
+                return h('text', { key: 'b' + p.band, x: p.x, y: f.bottom + 20, textAnchor: 'middle', fill: '#e2e8f0', fontSize: 14, fontWeight: 700 }, remoteBandLabel(p.band));
+              }),
+              h('text', { x: f.right, y: f.bottom + 44, textAnchor: 'end', fill: '#a7c7d8', fontSize: 14 }, __alloT('stem.gisstudio.vis1129_longer_wavelength', 'longer wavelength →')),
+              h('path', { d: path(f.before), fill: 'none', stroke: '#5eead4', strokeWidth: 2.5 }),
+              f.before.map(function (p) { return h('circle', { key: 'bp' + p.band, cx: p.x, cy: p.y, r: 5, fill: '#5eead4', stroke: '#071827', strokeWidth: 1.5 }); }),
+              f.after && h('path', { d: path(f.after), fill: 'none', stroke: '#fbbf24', strokeWidth: 2.5, strokeDasharray: '6 4' }),
+              f.after && f.after.map(function (p) { return h('rect', { key: 'ap' + p.band, x: p.x - 5, y: p.y - 5, width: 10, height: 10, fill: '#fbbf24', stroke: '#071827', strokeWidth: 1.5 }); })),
+            h('p', { style: { margin: '4px 0 0', color: '#a7c7d8', fontSize: 14, lineHeight: 1.4 } },
+              __alloT('stem.gisstudio.vis1129_signature_note', 'Plants reflect much more near infrared (NIR) than red. Water reflects little of either.')));
+        }
+
+        function remoteIndexFigure() {
+          var after = remoteAfterBandsShown();
+          var f = gisIndexFrame(remoteSelectedCell.beforeBands, after, remoteSensing.analysisIndex);
+          var parts = f.before;
+          var A = remoteBandLabel(parts.first), B = remoteBandLabel(parts.second);
+          var rowLabels = [A, B, A + ' − ' + B, A + ' + ' + B];
+          var keys = ['a', 'b', 'diff', 'sum'];
+          var valueKeys = ['a', 'b', 'diff', 'sum'];
+          var indexKey = f.key.toUpperCase();
+          return h('figure', { 'data-gis-fig': 'index-calculator', style: { margin: 0 } },
+            h('figcaption', { style: { color: '#67e8f9', fontSize: 14, fontWeight: 800, margin: '0 0 4px' } },
+              gisFillTemplate(__alloT('stem.gisstudio.vis1129_index_title', 'How {index} is calculated for pixel {id}'), { index: indexKey, id: remoteSelectedCell.id })),
+            h('svg', {
+              viewBox: '0 0 ' + f.width + ' ' + f.height, width: '100%', role: 'img',
+              'aria-label': gisFillTemplate(__alloT('stem.gisstudio.vis1129_index_aria', '{index} = ({a} − {b}) ÷ ({a} + {b}). Before: {beforeValue}. After: {afterValue}.'), {
+                index: indexKey, a: A, b: B,
+                beforeValue: display.number(parts.value, 3),
+                afterValue: f.after ? display.number(f.after.value, 3) : __alloT('stem.gisstudio.vis1129_masked_word', 'masked by cloud')
+              }),
+              style: { display: 'block', maxWidth: 420, background: '#071827', borderRadius: 10, border: '1px solid #28516a' }
+            },
+              remoteFigureLegend(16, !f.after),
+              h('line', { x1: f.x0, x2: f.x0, y1: 30, y2: 236, stroke: '#3f6b82', strokeWidth: 1, strokeDasharray: '3 3' }),
+              keys.map(function (key, r) {
+                var top = 30 + r * 52;
+                var bb = f.beforeBars[key], ab = f.afterBars ? f.afterBars[key] : null;
+                return h('g', { key: key },
+                  h('text', { x: 8, y: top + 12, fill: '#e2e8f0', fontSize: 14, fontWeight: 700 }, rowLabels[r]),
+                  bb && h('rect', { x: bb.x, y: top + 18, width: Math.max(1, bb.w), height: 10, fill: '#5eead4' }),
+                  ab && h('rect', { x: ab.x, y: top + 32, width: Math.max(1, ab.w), height: 10, fill: '#fbbf24' }),
+                  h('text', { x: f.width - 4, y: top + 27, textAnchor: 'end', fill: '#5eead4', fontSize: 14 }, display.number(f.before[valueKeys[r]], 3)),
+                  f.after && h('text', { x: f.width - 4, y: top + 42, textAnchor: 'end', fill: '#fbbf24', fontSize: 14 }, display.number(f.after[valueKeys[r]], 3)));
+              }),
+              f.segments.map(function (seg, i) { return h('rect', { key: 's' + i, x: seg.x, y: f.lineY - 6, width: seg.w, height: 12, fill: seg.color }); }),
+              h('rect', { x: f.lineLeft, y: f.lineY - 6, width: f.lineRight - f.lineLeft, height: 12, fill: 'none', stroke: '#e2e8f0', strokeWidth: 1 }),
+              [-1, 0, 1].map(function (v) {
+                var x = f.lineLeft + (v + 1) / 2 * (f.lineRight - f.lineLeft);
+                return h('text', { key: 'v' + v, x: x, y: f.lineY + 38, textAnchor: 'middle', fill: '#a7c7d8', fontSize: 14 }, v > 0 ? '+1' : String(v));
+              }),
+              f.beforeX != null && h('g', null,
+                h('line', { x1: f.beforeX, x2: f.beforeX, y1: f.lineY - 12, y2: f.lineY + 6, stroke: '#5eead4', strokeWidth: 2 }),
+                h('circle', { cx: f.beforeX, cy: f.lineY - 15, r: 6, fill: '#5eead4', stroke: '#071827', strokeWidth: 2 })),
+              f.afterX != null && h('g', null,
+                h('line', { x1: f.afterX, x2: f.afterX, y1: f.lineY - 6, y2: f.lineY + 10, stroke: '#fbbf24', strokeWidth: 2 }),
+                h('rect', { x: f.afterX - 6, y: f.lineY + 9, width: 12, height: 12, fill: '#fbbf24', stroke: '#071827', strokeWidth: 2 }))),
+            h('p', { style: { margin: '4px 0 0', color: '#a7c7d8', fontSize: 14, lineHeight: 1.4 } },
+              gisFillTemplate(__alloT('stem.gisstudio.vis1129_index_note', '{index} is the difference divided by the sum, so it always lands between −1 and +1.'), { index: indexKey })));
+        }
+
+        function remoteChangeMapFigure() {
+          var f = gisChangeMapFrame(remoteScene);
+          var isHC = !!(ctx && ctx.isContrast);
+          var codes = Object.keys(REMOTE_LAND_COVER).filter(function (code) { return code !== 'C'; });
+          return h('figure', { 'data-gis-fig': 'change-map', style: { margin: 0, flex: '0 1 320px', minWidth: 0 } },
+            h('svg', {
+              viewBox: '0 0 ' + f.width + ' ' + f.height, width: '100%', role: 'img',
+              'aria-label': gisFillTemplate(__alloT('stem.gisstudio.vis1129_change_map_aria', 'Change map. {changed} of {total} pixels changed land cover, {masked} is hidden by cloud. Each pixel is {size} m wide, so the changed area is {area} ha.'), { changed: f.changed, total: f.cells.length, masked: f.masked, size: f.pixelMeters, area: display.number(f.changedHa, 2) }),
+              style: { display: 'block', maxWidth: 340, background: isHC ? '#000' : '#071827', borderRadius: 10, border: '1px solid #28516a' }
+            },
+              h('defs', null,
+                h('pattern', { id: 'gis-vis-cloud-hatch', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+                  h('rect', { width: 8, height: 8, fill: '#334155' }),
+                  h('rect', { width: 4, height: 8, fill: '#64748b' }))),
+              [1, 2, 3, 4, 5, 6].slice(0, remoteScene.width).map(function (n, i) { return h('text', { key: 'c' + n, x: f.left + i * f.size + f.size / 2, y: f.top - 8, textAnchor: 'middle', fill: '#a7c7d8', fontSize: 12 }, String(n)); }),
+              f.cells.filter(function (cell) { return cell.column === 0; }).map(function (cell) { return h('text', { key: 'r' + cell.row, x: f.left - 8, y: cell.y + f.size / 2 + 4, textAnchor: 'end', fill: '#a7c7d8', fontSize: 12 }, String.fromCharCode(65 + cell.row)); }),
+              f.cells.map(function (cell) {
+                var fill = cell.masked ? 'url(#gis-vis-cloud-hatch)' : REMOTE_LAND_COVER[cell.changed ? cell.to : cell.from].trueColor;
+                return h('g', { key: cell.id },
+                  h('rect', { x: cell.x, y: cell.y, width: cell.size, height: cell.size, fill: fill, fillOpacity: cell.changed || cell.masked ? 1 : 0.35, stroke: '#071827', strokeWidth: 1 }),
+                  cell.changed && h('rect', { x: cell.x + 2, y: cell.y + 2, width: cell.size - 4, height: cell.size - 4, fill: 'none', stroke: isHC ? '#ffff00' : '#fde047', strokeWidth: 3 }),
+                  cell.changed && h('text', { x: cell.x + cell.size / 2, y: cell.y + cell.size / 2 + 5, textAnchor: 'middle', fill: '#ffffff', stroke: '#071827', strokeWidth: 3, paintOrder: 'stroke', fontSize: 13, fontWeight: 800 }, cell.from + '→' + cell.to),
+                  cell.masked && h('text', { x: cell.x + cell.size / 2, y: cell.y + cell.size / 2 + 4, textAnchor: 'middle', fill: '#ffffff', stroke: '#071827', strokeWidth: 3, paintOrder: 'stroke', fontSize: 12, fontWeight: 800 }, __alloT('stem.gisstudio.vis1129_cloud_word', 'cloud')));
+              }),
+              h('rect', { x: f.scaleBar.x, y: f.scaleBar.y, width: f.scaleBar.px, height: 6, fill: '#e2e8f0' }),
+              [0, 1, 2, 3].map(function (i) { return h('line', { key: 'sb' + i, x1: f.scaleBar.x + i * f.size, x2: f.scaleBar.x + i * f.size, y1: f.scaleBar.y - 4, y2: f.scaleBar.y + 10, stroke: '#e2e8f0', strokeWidth: 1.5 }); }),
+              h('text', { x: f.scaleBar.x + f.scaleBar.px + 8, y: f.scaleBar.y + 8, fill: '#e2e8f0', fontSize: 13 },
+                gisFillTemplate(__alloT('stem.gisstudio.vis1129_scale_pixels', '3 pixels = {meters} m'), { meters: f.scaleBar.meters })),
+              h('text', { x: f.left, y: f.scaleBar.y + 30, fill: '#a7c7d8', fontSize: 12 },
+                gisFillTemplate(__alloT('stem.gisstudio.vis1129_grid_size', 'Whole scene: {w} m × {h} m'), { w: f.gridMetersWide, h: f.gridMetersTall }))),
+            h('figcaption', { style: { margin: '6px 0 0', color: '#e2e8f0', fontSize: 12, lineHeight: 1.45 } },
+              h('strong', { style: { color: '#fde047' } }, gisFillTemplate(__alloT('stem.gisstudio.vis1129_change_area', '{count} changed pixels × {pixelHa} ha = {area} ha'), { count: f.changed, pixelHa: display.number(f.pixelHa, 2), area: display.number(f.changedHa, 2) })),
+              h('br'),
+              __alloT('stem.gisstudio.vis1129_change_key', 'Yellow boxes changed (before → after). Faded pixels did not change. Codes: '),
+              codes.map(function (code) { return code + ' ' + REMOTE_LAND_COVER[code].label; }).join(' · ')));
+        }
+
         function remoteSensingView() {
           var selectedBefore = remoteSelectedCell.beforeBands;
           var selectedAfter = remoteSelectedCell.afterBands;
@@ -8070,10 +8297,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   h('h2', { id: 'gis-remote-swipe-heading', style: { margin: '0 0 3px', color: '#f0fdfa', fontSize: 16 } }, __alloT('stem.gisstudio.ui_before_and_after_swipe_comparison', 'Before-and-after swipe comparison')),
                   h('p', { style: { margin: 0, color: '#a7c7d8', fontSize: 10 } }, gisFillTemplate(__alloT('stem.gisstudio.ui_before_after_dates', '{before} on the left; {after} on the right. Same season, 30 m pixels.'), { before: remoteScene.beforeDate, after: remoteScene.afterDate }))),
                 h('button', { type: 'button', onClick: sonifyRemoteChange, style: Object.assign({}, primary, { background: '#083344', border: '1px solid #22d3ee' }) }, __alloT('stem.gisstudio.ui_sonify_index_change', '♫ Sonify index change'))),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start', marginTop: 12 } },
+              h('div', { style: { flex: '1 1 360px', minWidth: 0, maxWidth: 620 } },
               h('div', {
                 role: 'group',
                 'aria-label': __alloT('stem.gisstudio.a11y_illustrative_before_and_after_remote_sensing_ra', 'Illustrative before-and-after remote sensing raster. Select a pixel for exact values.'),
-                style: { position: 'relative', width: 'min(100%,620px)', aspectRatio: '1 / 1', margin: '12px auto 0', border: '2px solid #64748b', borderRadius: 10, overflow: 'hidden', background: '#071827' }
+                style: { position: 'relative', width: 'min(100%,620px)', aspectRatio: '1 / 1', margin: '0 auto', border: '2px solid #64748b', borderRadius: 10, overflow: 'hidden', background: '#071827' }
               },
                 raster('before'),
                 h('div', { style: { position: 'absolute', inset: 0, clipPath: 'inset(0 0 0 ' + remoteSensing.swipe + '%)' } }, raster('after')),
@@ -8106,8 +8335,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 (validChange == null
                 ? gisFillTemplate(__alloT('stem.gisstudio.ui_selected_pixel_no_change', 'Selected pixel {id}. Before: {beforeClass}; after: {afterClass}. {index} before {beforeValue}, after {afterValue}.'), { id: remoteSelectedCell.id, beforeClass: remoteSelectedCell.beforeClass, afterClass: remoteSelectedCell.afterClass, index: indexKey, beforeValue: indexNumber(remoteBeforeIndex), afterValue: indexNumber(remoteAfterIndex) })
                 : gisFillTemplate(__alloT('stem.gisstudio.ui_selected_pixel_with_change', 'Selected pixel {id}. Before: {beforeClass}; after: {afterClass}. {index} before {beforeValue}, after {afterValue}, change {change}.'), { id: remoteSelectedCell.id, beforeClass: remoteSelectedCell.beforeClass, afterClass: remoteSelectedCell.afterClass, index: indexKey, beforeValue: indexNumber(remoteBeforeIndex), afterValue: indexNumber(remoteAfterIndex), change: display.number(validChange, 3) })))),
+              h('div', { style: { flex: '1 1 300px', minWidth: 0, maxWidth: 440, display: 'grid', gap: 14 } }, remoteSignatureFigure(), remoteIndexFigure()))),
             h('section', { 'aria-labelledby': 'gis-remote-summary-heading', style: panel },
               h('h2', { id: 'gis-remote-summary-heading', style: { margin: '0 0 9px', color: '#f0fdfa', fontSize: 16 } }, __alloT('stem.gisstudio.ui_change_measurement', 'Change measurement')),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' } }, remoteChangeMapFigure(), h('div', { style: { flex: '1 1 300px', minWidth: 0 } },
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(135px,1fr))', gap: 8 } },
                 [
                   [remoteSummary.changed, 'changed pixels'],
@@ -8122,7 +8353,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     h('span', { style: { color: '#a7c7d8', fontSize: 10 } }, item[1]));
                 })),
               h('p', { style: { margin: '10px 0 0', color: '#a7c7d8', fontSize: 10 } },
-                gisFillTemplate(__alloT('stem.gisstudio.ui_area_model_note', 'Area model: {size} m × {size} m = 900 m² = 0.09 ha per pixel. Only clear pixels are compared.'), { size: remoteScene.resolutionMeters }))),
+                gisFillTemplate(__alloT('stem.gisstudio.ui_area_model_note', 'Area model: {size} m × {size} m = 900 m² = 0.09 ha per pixel. Only clear pixels are compared.'), { size: remoteScene.resolutionMeters }))))),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 14 } },
               h('section', { 'aria-labelledby': 'gis-remote-inspector-heading', style: panel },
                 h('h2', { id: 'gis-remote-inspector-heading', style: { margin: '0 0 8px', color: '#f0fdfa', fontSize: 16 } }, __alloT('stem.gisstudio.ui_pixel_spectral_inspector', 'Pixel spectral inspector')),
@@ -8170,7 +8401,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('section', { 'aria-labelledby': 'gis-remote-table-heading', style: Object.assign({}, panel, { overflow: 'hidden' }) },
               h('h2', { id: 'gis-remote-table-heading', style: { margin: '0 0 5px', color: '#f0fdfa', fontSize: 16 } }, __alloT('stem.gisstudio.ui_accessible_raster_table_twin', 'Accessible raster-table twin')),
               h('p', { style: { margin: '0 0 9px', color: '#a7c7d8', fontSize: 10 } }, __alloT('stem.gisstudio.ui_every_visual_pixel_has_an_equivalent_row_cloud', 'Every visual pixel has an equivalent row. Cloud-obscured values are excluded from change statistics.')),
-              h('div', { style: { overflowX: 'auto', maxHeight: 380, overflowY: 'auto' } },
+              h('div', { tabIndex: 0, role: 'group', 'aria-label': __alloT('stem.gisstudio.ui_remote_sensing_before_and_after_pixel_values', 'Remote sensing before-and-after pixel values'), style: { overflowX: 'auto', maxHeight: 380, overflowY: 'auto' } },
                 h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: 10 } },
                   h('caption', { style: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' } }, __alloT('stem.gisstudio.ui_remote_sensing_before_and_after_pixel_values', 'Remote sensing before-and-after pixel values')),
                   h('thead', null, h('tr', null, ['Pixel', 'Before class', 'After class', 'Before ' + indexKey, 'After ' + indexKey, 'Change', 'Quality'].map(function (heading) {
@@ -8242,7 +8473,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('p', { style: { margin: 0, color: '#0f766e', fontSize: 10, fontWeight: 900, letterSpacing: '.09em' } }, __alloT('stem.gisstudio.ui_live_accessible_preview', 'LIVE ACCESSIBLE PREVIEW')),
                 h('h2', { id: 'gis-composer-preview-heading', style: { margin: '4px 0 2px', color: '#0f3d3a', fontSize: 24 } }, composer.title || 'Untitled map'),
                 composer.subtitle && h('p', { style: { margin: '0 0 9px', color: '#52636f', fontSize: 13 } }, composer.subtitle),
-                schematicMap({ annotations: composer.annotations, altText: composer.altText || suggestMapAltText(composerModel) }),
+                h(GisMeasuredBox, { React: React, render: function (width) { return schematicMap({ width: width, annotations: composer.annotations, altText: composer.altText || suggestMapAltText(composerModel) }); } }),
                 composer.showLegend && h('div', { role: 'group', 'aria-label': __alloT('stem.gisstudio.a11y_map_legend', 'Map legend'), style: { marginTop: 10, padding: 10, border: '1px solid #cbd5e1', borderRadius: 8, background: '#fff' } },
                   h('strong', { style: { display: 'block', color: '#0f5f5a', fontSize: 12 } }, composer.legendTitle || metricLabel),
                   h('p', { style: { margin: '4px 0 0', fontSize: 11 } }, gisFillTemplate(__alloT('stem.gisstudio.ui_composer_legend_note', 'Low teal to middle green to high rose. Unit: {unit}.'), { unit: composerModel.unit || __alloT('stem.gisstudio.ui_not_specified', 'not specified') }))),
@@ -8540,6 +8771,94 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               h('strong', null, __alloT('stem.gisstudio.ui_before_sharing', 'Before sharing: ')), __alloT('stem.gisstudio.ui_project_files_may_contain_precise_locations_na', 'Project files may contain precise locations, names, notes, and joined attributes. Confirm consent, remove identifiers, aggregate where possible, and open the saved file once to verify its contents.')));
         }
 
+        // Offline value map for the timeline when the online maps cannot load (STEAM visuals pass 2026-11-29).
+        // Same encoding as the Leaflet timeline markers: radius 8 + 12p and color(value, low, high), with one
+        // projection and one value range shared by both years so the two maps can be compared.
+        function offlineValueMap(rows, allRows, width, ariaLabel) {
+          var size = gisSchematicSize(width);
+          var SW = size.width, SH = Math.min(370, size.height);
+          var located = (allRows || []).filter(function (row) { return Number.isFinite(Number(row.lat)) && Number.isFinite(Number(row.lon)); });
+          var proj = schematicProjection(located.map(function (row) { return { lat: Number(row.lat), lon: Number(row.lon) }; }), SW, SH, 44);
+          if (!proj) return null;
+          var values = located.map(function (row) { return Number(row.value); }).filter(Number.isFinite);
+          var low = values.length ? Math.min.apply(Math, values) : 0, high = values.length ? Math.max.apply(Math, values) : 1;
+          var isHC = !!(ctx && ctx.isContrast);
+          var drawn = (rows || []).filter(function (row) { return Number.isFinite(Number(row.lat)) && Number.isFinite(Number(row.lon)) && Number.isFinite(Number(row.value)); })
+            .map(function (row) {
+              var v = Number(row.value), p = high === low ? 0.5 : (v - low) / (high - low);
+              var xy = proj.project(Number(row.lon), Number(row.lat));
+              return { row: row, v: v, x: xy.x, y: xy.y, r: 8 + p * 12, fill: color(v, low, high) };
+            }).sort(function (a, b) { return b.r - a.r; });
+          var bar = gisHonestScaleBar(gisSchematicPxPerKm(proj), Math.min(140, SW * 0.32));
+          return h('svg', {
+            viewBox: '0 0 ' + SW + ' ' + SH, width: '100%', role: 'img', 'aria-label': ariaLabel,
+            style: { display: 'block', height: SH, borderRadius: 14, border: '1px solid #28516a', background: isHC ? '#000' : '#071827' }
+          },
+            drawn.map(function (d, index) {
+              return h('g', { key: 'v' + index },
+                h('circle', { cx: d.x, cy: d.y, r: d.r, fill: d.fill, fillOpacity: 0.9, stroke: '#ffffff', strokeWidth: 2 }),
+                drawn.length <= 25 && h('text', { x: d.x, y: d.y + 4, textAnchor: 'middle', fill: '#ffffff', stroke: '#04101b', strokeWidth: 3, paintOrder: 'stroke', fontSize: 12, fontWeight: 800 }, String(d.row.value).length <= 5 ? String(d.row.value) : display.number(d.v, 1)));
+            }),
+            bar && h('g', { transform: 'translate(16,' + (SH - 22) + ')' },
+              h('rect', { x: 0, y: 0, width: bar.px, height: 5, fill: '#e2e8f0' }),
+              h('text', { x: 0, y: -5, fill: '#e2e8f0', fontSize: 12, fontWeight: 700 }, '~' + display.number(bar.km, bar.km < 1 ? 1 : 0) + ' km')),
+            h('text', { x: 12, y: 22, fill: '#7dd3fc', fontSize: 12, fontWeight: 700 }, __alloT('stem.gisstudio.vis1129_offline_values_label', 'Offline schematic')));
+        }
+
+        function timelineMapPanel(nodeRef, label, snapshot, isFocus) {
+          if (!timeMapUnavailable) return interactiveMapSurface(nodeRef, label, 370, !timeMapReady, false);
+          var all = baselineSnapshot.concat(focusSnapshot);
+          var aria = gisFillTemplate(__alloT('stem.gisstudio.vis1129_offline_values_aria', 'Offline map for {year}: {list}. Bigger, warmer circles mean higher values.'), {
+            year: isFocus ? effectiveFocusYear : effectiveBaseline,
+            list: snapshot.map(function (row) { return row.name + ' ' + row.value; }).join(', ')
+          });
+          return h('div', null,
+            h(GisMeasuredBox, { React: React, render: function (width) { return offlineValueMap(snapshot, all, width, aria); } }),
+            // The Leaflet container stays mounted (hidden) so "Try online basemap again" can still build the map.
+            h('div', { style: { display: 'none' } }, interactiveMapSurface(nodeRef, label, 370, false, true)));
+        }
+
+        // Slope chart of the change table (STEAM visuals pass 2026-11-29): one line per location from the baseline
+        // value to the focus-year value, drawn from calculateTemporalChange rows, the same rows as the table.
+        function timelineSlopeFigure() {
+          var f = gisSlopeChartFrame(temporalResult.rows, 12);
+          var isHC = !!(ctx && ctx.isContrast);
+          function changeText(change) { return (change >= 0 ? '+' : '') + display.number(change, 1); }
+          function shortName(name) { var text = String(name || ''); return text.length > 12 ? text.slice(0, 11) + '…' : text; }
+          function lineColor(change) { return change > 0 ? (isHC ? '#00ffff' : '#5eead4') : change < 0 ? (isHC ? '#ffffff' : '#fbbf24') : '#94a3b8'; }
+          if (!f.lines.length) {
+            return h('p', { role: 'status', style: { margin: 0, color: '#a7c7d8', fontSize: 12 } }, __alloT('stem.gisstudio.vis1129_slope_empty', 'No location has a value in both years, so there is no change to draw.'));
+          }
+          var description = f.lines.map(function (line) { return gisFillTemplate(__alloT('stem.gisstudio.vis1129_slope_item', '{name} {start} to {end} ({change})'), { name: line.name, start: line.start, end: line.end, change: changeText(line.change) }); }).join('; ');
+          return h('figure', { 'data-gis-fig': 'slope-chart', style: { margin: 0 } },
+            h('svg', {
+              viewBox: '0 0 ' + f.width + ' ' + f.height, width: '100%', role: 'img',
+              'aria-label': gisFillTemplate(__alloT('stem.gisstudio.vis1129_slope_aria', 'Change from {from} to {to}: {list}.'), { from: effectiveBaseline, to: effectiveFocusYear, list: description }),
+              style: { display: 'block', maxWidth: 460, background: isHC ? '#000' : '#071827', borderRadius: 10, border: '1px solid #28516a' }
+            },
+              h('text', { x: f.xL, y: 24, textAnchor: 'middle', fill: '#e2e8f0', fontSize: 15, fontWeight: 800 }, String(effectiveBaseline)),
+              h('text', { x: f.xR, y: 24, textAnchor: 'middle', fill: '#e2e8f0', fontSize: 15, fontWeight: 800 }, String(effectiveFocusYear)),
+              h('line', { x1: f.xL, x2: f.xL, y1: f.top - 6, y2: f.bottom + 6, stroke: '#3f6b82', strokeWidth: 1.5 }),
+              h('line', { x1: f.xR, x2: f.xR, y1: f.top - 6, y2: f.bottom + 6, stroke: '#3f6b82', strokeWidth: 1.5 }),
+              f.lines.map(function (line, index) {
+                var col = lineColor(line.change);
+                return h('g', { key: 'l' + index },
+                  h('line', { x1: line.x1, y1: line.y1, x2: line.x2, y2: line.y2, stroke: col, strokeWidth: 2.5, strokeDasharray: line.change < 0 ? '6 4' : undefined }),
+                  h('circle', { cx: line.x1, cy: line.y1, r: 4, fill: col }),
+                  h('circle', { cx: line.x2, cy: line.y2, r: 4, fill: col }),
+                  Math.abs(line.leftLabelY - line.y1) > 2 && h('line', { x1: line.x1 - 5, y1: line.y1, x2: line.x1 - 9, y2: line.leftLabelY, stroke: '#64748b', strokeWidth: 1 }),
+                  Math.abs(line.rightLabelY - line.y2) > 2 && h('line', { x1: line.x2 + 5, y1: line.y2, x2: line.x2 + 9, y2: line.rightLabelY, stroke: '#64748b', strokeWidth: 1 }),
+                  h('text', { x: line.x1 - 11, y: line.leftLabelY + 5, textAnchor: 'end', fill: '#a7c7d8', fontSize: 15 }, String(line.start)),
+                  h('text', { x: line.x2 + 11, y: line.rightLabelY + 5, fill: '#e2e8f0', fontSize: 15 },
+                    shortName(line.name) + ' ',
+                    h('tspan', { fill: col, fontWeight: 800 }, changeText(line.change))));
+              })),
+            h('figcaption', { style: { margin: '6px 0 0', color: '#a7c7d8', fontSize: 12, lineHeight: 1.45 } },
+              __alloT('stem.gisstudio.vis1129_slope_caption', 'Each line joins one place’s baseline value to its focus-year value. Steeper lines changed more. Solid lines went up; dashed lines went down.'),
+              f.shown < f.complete ? ' ' + gisFillTemplate(__alloT('stem.gisstudio.vis1129_slope_limited', 'Showing the {shown} biggest changes of {complete}; all are in the table.'), { shown: f.shown, complete: f.complete }) : null,
+              f.missing > 0 ? ' ' + gisFillTemplate(__alloT('stem.gisstudio.vis1129_slope_missing', '{count} places are missing a year and are not drawn.'), { count: f.missing }) : null));
+        }
+
         function timelineView() {
           var baselineIndex = Math.max(0, timeYears.indexOf(effectiveBaseline));
           var focusIndex = Math.max(0, timeYears.indexOf(effectiveFocusYear));
@@ -8583,15 +8902,19 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('button', { type: 'button', onClick: toggleTimelinePlayback, style: primary }, timePlaying ? 'Pause animation' : 'Play timeline'),
                 h('button', { type: 'button', onClick: function () { setTimeFocusYear(timeYears[Math.min(timeYears.length - 1, focusIndex + 1)]); setTimePlaying(false); }, disabled: focusIndex >= timeYears.length - 1, style: Object.assign({}, control, { cursor: focusIndex >= timeYears.length - 1 ? 'not-allowed' : 'pointer' }) }, __alloT('stem.gisstudio.ui_next_year', 'Next year')),
                 h('button', { type: 'button', onClick: sonifyTemporalChange, disabled: !temporalComplete.length, style: Object.assign({}, primary, { background: '#083344', border: '1px solid #22d3ee', opacity: temporalComplete.length ? 1 : 0.55 }) }, __alloT('stem.gisstudio.ui_sonify_changes', '♫ Sonify changes'))),
-              h('p', { style: { margin: '9px 0 0', color: '#a7c7d8', fontSize: 10 } }, __alloT('stem.gisstudio.ui_sound_orders_locations_from_decrease_to_increa', 'Sound orders locations from decrease to increase. Sawtooth tones mark decreases; sine tones mark increases.'))),
+              h('p', { style: { margin: '9px 0 0', color: '#a7c7d8', fontSize: 10 } }, __alloT('stem.gisstudio.ui_sound_orders_locations_from_decrease_to_increa', 'Sound orders locations from decrease to increase. Sawtooth tones mark decreases; sine tones mark increases.')),
+              h('div', { style: { marginTop: 12 } }, timelineSlopeFigure())),
             h('section', { 'aria-label': __alloT('stem.gisstudio.a11y_synchronized_before_and_after_maps', 'Synchronized before and after maps'), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(330px,100%),1fr))', gap: 12 } },
               h('div', null,
                 h('h3', { style: { margin: '0 0 6px', color: '#67e8f9', fontSize: 13 } }, gisFillTemplate(__alloT('stem.gisstudio.ui_baseline_year_value', 'Baseline: {year}'), { year: effectiveBaseline })),
-                interactiveMapSurface(timeLeftNode, 'Baseline interactive map for ' + effectiveBaseline, 370, !timeMapReady, timeMapUnavailable)),
+                timelineMapPanel(timeLeftNode, 'Baseline interactive map for ' + effectiveBaseline, baselineSnapshot, false)),
               h('div', null,
                 h('h3', { style: { margin: '0 0 6px', color: '#67e8f9', fontSize: 13 } }, gisFillTemplate(__alloT('stem.gisstudio.ui_focus_year', 'Focus year: {year}'), { year: effectiveFocusYear })),
-                interactiveMapSurface(timeRightNode, 'Focus-year interactive map for ' + effectiveFocusYear, 370, !timeMapReady, timeMapUnavailable))),
+                timelineMapPanel(timeRightNode, 'Focus-year interactive map for ' + effectiveFocusYear, focusSnapshot, true))),
             h('p', { role: 'status', style: { margin: 0, color: '#a7c7d8', fontSize: 11 } }, timeStatus),
+            timeMapUnavailable && h('div', { style: { display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', color: '#cfe8f3', fontSize: 12 } },
+              h('span', null, __alloT('stem.gisstudio.vis1129_offline_values_note', 'Offline maps: circle size and color grow with the value, on one scale for both years.')),
+              h('button', { type: 'button', onClick: retryLeaflet, style: Object.assign({}, control, { cursor: 'pointer', minHeight: 44 }) }, __alloT('stem.gisstudio.ui_try_online_basemap_again', 'Try online basemap again'))),
             h('section', { 'aria-labelledby': 'gis-change-summary-heading', style: panel },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' } },
                 h('div', null,
@@ -8693,6 +9016,68 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   __alloT('stem.gisstudio.ui_the_included_values_and_simplified_regions_are', 'The included values and simplified regions are for learning. Do not use them for public policy or resource-allocation decisions.')))));
         }
 
+        function projectionDisplayName() {
+          return projection === 'equirectangular' ? __alloT('stem.gisstudio.ui_equirectangular', 'Equirectangular')
+            : projection === 'equalarea' ? __alloT('stem.gisstudio.ui_equal_area', 'Equal-area') : __alloT('stem.gisstudio.ui_mercator', 'Mercator');
+        }
+
+        // Close-up: the same ground patch at the equator (dashed) and at the slider latitude (solid), one scale.
+        function projectionCloseupFigure() {
+          var f = gisTissotCloseup(projection, latitude);
+          var latText = display.coordinate(f.lat, 0, 'lat');
+          var kText = display.number(f.k, 2), hText = display.number(f.h, 2);
+          var isHC = !!(ctx && ctx.isContrast);
+          var ink = isHC ? '#ffff00' : '#e2e8f0', soft = isHC ? '#ffff00' : '#a7c7d8';
+          return h('figure', { 'data-gis-fig': 'tissot-closeup', style: { margin: 0, minWidth: 0 } },
+            h('svg', {
+              viewBox: '0 0 ' + f.width + ' ' + f.height, width: '100%', role: 'img',
+              'aria-label': gisFillTemplate(__alloT('stem.gisstudio.vis1129_tissot_closeup_aria', '{projection} close-up. One patch of ground drawn at the equator and at {lat}. At {lat} it is {k} times as wide and {h} times as tall, so its map area is {area} times as big.'), { projection: projectionDisplayName(), lat: latText, k: kText, h: hText, area: display.number(f.area, 2) }),
+              style: { display: 'block', maxWidth: 380, margin: '0 auto', background: isHC ? '#000' : '#071827', borderRadius: 12, border: '1px solid ' + (isHC ? '#ffff00' : 'rgba(94,234,212,0.28)') }
+            },
+              h('line', { x1: 14, x2: f.width - 14, y1: f.cy, y2: f.cy, stroke: isHC ? '#ffff00' : '#223e50', strokeWidth: 1 }),
+              h('line', { x1: f.cx, x2: f.cx, y1: 14, y2: f.cy + 120, stroke: isHC ? '#ffff00' : '#223e50', strokeWidth: 1 }),
+              h('circle', { cx: f.cx, cy: f.cy, r: f.r0, fill: 'none', stroke: isHC ? '#ffffff' : '#fde047', strokeWidth: 2, strokeDasharray: '5 4' }),
+              h('ellipse', { cx: f.cx, cy: f.cy, rx: f.rx, ry: f.ry, fill: isHC ? 'none' : 'rgba(103,232,249,0.22)', stroke: isHC ? '#00ffff' : '#67e8f9', strokeWidth: 3 }),
+              h('line', { x1: f.cx - f.rx, x2: f.cx + f.rx, y1: f.cy, y2: f.cy, stroke: isHC ? '#00ffff' : '#5eead4', strokeWidth: 2 }),
+              h('line', { x1: f.cx, x2: f.cx, y1: f.cy - f.ry, y2: f.cy + f.ry, stroke: isHC ? '#00ffff' : '#5eead4', strokeWidth: 2 }),
+              h('line', { x1: 12, x2: 34, y1: 18, y2: 18, stroke: isHC ? '#ffffff' : '#fde047', strokeWidth: 2, strokeDasharray: '5 4' }),
+              h('text', { x: 40, y: 22, fill: ink, fontSize: 13 }, __alloT('stem.gisstudio.vis1129_tissot_at_equator', 'at the equator')),
+              h('line', { x1: 12, x2: 34, y1: 38, y2: 38, stroke: isHC ? '#00ffff' : '#67e8f9', strokeWidth: 3 }),
+              h('text', { x: 40, y: 42, fill: ink, fontSize: 13 }, gisFillTemplate(__alloT('stem.gisstudio.vis1129_tissot_at_lat', 'at {lat}'), { lat: latText })),
+              h('text', { x: f.cx, y: 266, textAnchor: 'middle', fill: ink, fontSize: 13, fontWeight: 700 },
+                gisFillTemplate(__alloT('stem.gisstudio.vis1129_tissot_stretch', 'East–west ×{k} · North–south ×{h}'), { k: kText, h: hText })),
+              h('text', { x: f.cx, y: 284, textAnchor: 'middle', fill: soft, fontSize: 13 }, __alloT('stem.gisstudio.ui_tissot_indicatrix_one_equal_patch_of_ground', 'Tissot indicatrix: one equal patch of ground'))));
+        }
+
+        // World grid on one shared scale: the same ground circle at 0, 30 and 60 degrees north and south.
+        function projectionWorldFigure() {
+          var f = gisProjectionWorldFrame(projection, latitude);
+          var isHC = !!(ctx && ctx.isContrast);
+          var latText = display.coordinate(f.selected.lat, 0, 'lat');
+          var grid = isHC ? '#ffff00' : '#2c5367';
+          var labelRows = [60, 30, 0, -30, -60].map(function (lat) {
+            var y = f.parallels.filter(function (p) { return p.lat === lat; })[0];
+            return { lat: lat, y: y ? y.y : null };
+          }).filter(function (row) { return row.y != null && Math.abs(row.y - f.selected.cy) >= 15; });
+          return h('figure', { 'data-gis-fig': 'projection-world', style: { margin: '16px auto 0', maxWidth: 540 } },
+            h('svg', {
+              viewBox: '0 0 ' + f.width + ' ' + f.height, width: '100%', role: 'img',
+              'aria-label': gisFillTemplate(__alloT('stem.gisstudio.vis1129_proj_world_aria', '{projection} world grid from 80° S to 80° N. The same ground circle is drawn at 0°, 30° and 60° north and south. At {lat} it is {k} times as wide and {h} times as tall as at the equator.'), { projection: projectionDisplayName(), lat: latText, k: display.number(f.selected.k, 2), h: display.number(f.selected.h, 2) }),
+              style: { display: 'block', width: '100%', background: isHC ? '#000' : '#071827', borderRadius: 12, border: '1px solid ' + (isHC ? '#ffff00' : 'rgba(94,234,212,0.28)') }
+            },
+              h('rect', { x: f.left, y: f.top, width: f.right - f.left, height: f.bottom - f.top, fill: isHC ? '#000' : '#0b2a3c', stroke: isHC ? '#ffff00' : '#3f6b82', strokeWidth: 1.2 }),
+              f.parallels.map(function (p) { return h('line', { key: 'p' + p.lat, x1: f.left, x2: f.right, y1: p.y, y2: p.y, stroke: grid, strokeWidth: p.lat === 0 ? 1.6 : 0.8 }); }),
+              f.meridians.map(function (m) { return h('line', { key: 'm' + m.lon, x1: m.x, x2: m.x, y1: f.top, y2: f.bottom, stroke: grid, strokeWidth: m.lon === 0 ? 1.6 : 0.8 }); }),
+              f.rings.map(function (r) { return h('ellipse', { key: 'r' + r.lat + '_' + r.lon, cx: r.cx, cy: r.cy, rx: r.rx, ry: Math.max(0.6, r.ry), fill: isHC ? 'none' : 'rgba(103,232,249,0.30)', stroke: isHC ? '#00ffff' : '#67e8f9', strokeWidth: 1.4 }); }),
+              h('line', { x1: f.left, x2: f.right, y1: f.selected.cy, y2: f.selected.cy, stroke: isHC ? '#ffffff' : '#fde047', strokeWidth: 1.4, strokeDasharray: '6 4' }),
+              h('ellipse', { cx: f.selected.cx, cy: f.selected.cy, rx: f.selected.rx, ry: Math.max(0.8, f.selected.ry), fill: isHC ? 'none' : 'rgba(253,224,71,0.28)', stroke: isHC ? '#ffffff' : '#fde047', strokeWidth: 2.6 }),
+              labelRows.map(function (row) { return h('text', { key: 'l' + row.lat, x: f.left - 5, y: row.y + 6, textAnchor: 'end', fill: isHC ? '#ffff00' : '#a7c7d8', fontSize: 17 }, row.lat === 0 ? '0°' : display.coordinate(row.lat, 0, 'lat')); }),
+              h('text', { x: f.left - 5, y: f.selected.cy + 6, textAnchor: 'end', fill: isHC ? '#ffffff' : '#fde047', fontSize: 17, fontWeight: 800 }, f.selected.lat === 0 ? '0°' : latText)),
+            h('figcaption', { style: { margin: '6px 2px 0', color: '#cfe8f3', fontSize: 12, lineHeight: 1.45 } },
+              __alloT('stem.gisstudio.vis1129_proj_world_caption', 'Every ring is the same-size circle on the globe.'),
+              projection === 'equalarea' ? ' ' + __alloT('stem.gisstudio.vis1129_proj_equal_area_note', 'Equal-area is drawn here as the Lambert cylindrical equal-area projection.') : null));
+        }
+
         function projectionView() {
           var scale = 1 / Math.max(0.05, Math.cos(latitude * Math.PI / 180));
           var factor = projection === 'mercator' ? scale * scale : projection === 'equirectangular' ? scale : 1;
@@ -8701,7 +9086,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('p', { style: { margin: 0, color: '#67e8f9', fontSize: 11, fontWeight: 800 } }, __alloT('stem.gisstudio.ui_coordinates_distortion', 'COORDINATES + DISTORTION')),
             h('h2', { id: 'gis-projection-heading', style: { color: '#f0fdfa', margin: '5px 0 8px' } }, __alloT('stem.gisstudio.ui_projection_lab', 'Projection lab')),
             h('p', { style: { color: '#b7d2df', lineHeight: 1.6, fontSize: 13 } }, __alloT('stem.gisstudio.ui_earth_is_curved_screens_are_flat_every_project', 'Earth is curved; screens are flat. Every projection preserves some relationships and distorts others.')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 18 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 18 } },
               h('div', null,
                 h('label', { style: { display: 'grid', gap: 5, fontSize: 12, fontWeight: 700, marginBottom: 15 } }, __alloT('stem.gisstudio.ui_projection', 'Projection'),
                   h('select', { value: projection, onChange: function (event) { setProjection(event.target.value); persist('gisProjectionCompared', true); }, style: control },
@@ -8713,31 +9098,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { id: 'gis-factor', role: 'status', style: { marginTop: 14, padding: 11, borderRadius: 9, background: '#071827', color: '#cffafe' } },
                   h('strong', { style: { display: 'block', color: '#67e8f9', fontSize: 18 } }, gisFillTemplate(__alloT('stem.gisstudio.ui_visual_area_factor', '{factor}× visual area'), { factor: display.number(factor, 2) })),
                   projection === 'mercator' ? 'Preserves local angles; enlarges high latitudes.' : projection === 'equirectangular' ? 'Maps coordinates directly; stretches east-west distance.' : 'Preserves relative area; changes shape and angle.')),
-              h('svg', { viewBox: '0 0 560 300', role: 'img', 'aria-label': projection + ' distortion diagram at ' + display.coordinate(latitude, 0, 'lat') + '. Area factor ' + display.number(factor, 2), style: { width: '100%', minHeight: 280, background: '#071827', borderRadius: 12, border: '1px solid rgba(94,234,212,0.28)' } },
-                h('defs', null,
-                  h('radialGradient', { id: 'gis-tissot-bg', cx: '50%', cy: '48%', r: '70%' },
-                    h('stop', { offset: '0%', stopColor: '#0e2d40' }),
-                    h('stop', { offset: '100%', stopColor: '#04101c' })
-                  ),
-                  h('radialGradient', { id: 'gis-tissot-fill', cx: '40%', cy: '35%', r: '70%' },
-                    h('stop', { offset: '0%', stopColor: 'rgba(103,232,249,0.42)' }),
-                    h('stop', { offset: '100%', stopColor: 'rgba(14,165,233,0.14)' })
-                  )
-                ),
-                h('rect', { x: 0, y: 0, width: 560, height: 300, fill: 'url(#gis-tissot-bg)' }),
-                h('rect', { x: 34, y: 24, width: 492, height: 242, rx: 6, fill: 'none', stroke: 'rgba(94,234,212,0.32)', strokeWidth: 1 }),
-                [0, 1, 2, 3, 4, 5, 6].map(function (n) { return h('line', { key: 'v' + n, x1: 40 + n * 80, x2: 40 + n * 80, y1: 30, y2: 260, stroke: n === 3 ? '#3b6d85' : '#223e50', strokeDasharray: n === 3 ? undefined : '3 3' }); }),
-                [0, 1, 2, 3, 4].map(function (n) { return h('line', { key: 'h' + n, x1: 40, x2: 520, y1: 30 + n * 57.5, y2: 30 + n * 57.5, stroke: n === 2 ? '#3b6d85' : '#223e50', strokeDasharray: n === 2 ? undefined : '3 3' }); }),
-                // Reference undistorted equator unit circle
-                h('circle', { className: 'gis-compass-orbit', cx: 280, cy: 145, r: 20, fill: 'none', stroke: '#fde047', strokeWidth: 1.5, strokeDasharray: '4 3', opacity: 0.82 }),
-                // Distorted Tissot ellipse with luminous expanding ripple halo and principal axes
-                h('ellipse', { className: 'gis-buffer-ripple', cx: 280, cy: 145, rx: Math.min(86, 20 * (projection === 'equalarea' ? 1 / Math.sqrt(scale) : scale)), ry: Math.min(86, 20 * (projection === 'equalarea' ? Math.sqrt(scale) : scale)), fill: 'none', stroke: '#67e8f9', strokeWidth: 1.4 }),
-                h('ellipse', { cx: 280, cy: 145, rx: Math.min(86, 20 * (projection === 'equalarea' ? 1 / Math.sqrt(scale) : scale)), ry: Math.min(86, 20 * (projection === 'equalarea' ? Math.sqrt(scale) : scale)), fill: 'url(#gis-tissot-fill)', stroke: '#67e8f9', strokeWidth: 3.5 }),
-                h('line', { className: 'gis-crosshair-pulse', x1: 280 - Math.min(86, 20 * (projection === 'equalarea' ? 1 / Math.sqrt(scale) : scale)), x2: 280 + Math.min(86, 20 * (projection === 'equalarea' ? 1 / Math.sqrt(scale) : scale)), y1: 145, y2: 145, stroke: '#5eead4', strokeWidth: 1.2, opacity: 0.78 }),
-                h('line', { className: 'gis-crosshair-pulse', x1: 280, x2: 280, y1: 145 - Math.min(86, 20 * (projection === 'equalarea' ? Math.sqrt(scale) : scale)), y2: 145 + Math.min(86, 20 * (projection === 'equalarea' ? Math.sqrt(scale) : scale)), stroke: '#5eead4', strokeWidth: 1.2, opacity: 0.78 }),
-                h('circle', { className: 'gis-beacon-pulse', cx: 280, cy: 145, r: 6.5, fill: '#5eead4', opacity: 0.28 }),
-                h('circle', { cx: 280, cy: 145, r: 3, fill: '#f0fdfa' }),
-                h('text', { x: 280, y: 286, textAnchor: 'middle', fill: '#a7c7d8', fontSize: 12 }, __alloT('stem.gisstudio.ui_tissot_indicatrix_one_equal_patch_of_ground', 'Tissot indicatrix: one equal patch of ground')))),
+              projectionCloseupFigure()),
+            projectionWorldFigure(),
             h('p', { style: { color: '#b7d2df', fontSize: 12, lineHeight: 1.5 } },
               h('strong', { style: { color: '#86efac' } }, __alloT('stem.gisstudio.ui_choose_intentionally', 'Choose intentionally: ')),
               __alloT('stem.gisstudio.ui_mercator_for_local_direction_equirectangular_f', 'Mercator for local direction, equirectangular for simple coordinate grids, and equal-area for choropleth comparisons.')));
@@ -8856,4 +9218,266 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       return Studio();
     }
   });
+
+  // ---- STEAM visuals pass 2026-11-29: pure frame helpers (file scope, hoisted). Every picture below is drawn
+  // from the same model values as the numbers beside it. ----
+
+  // Cylindrical projections on a sphere: h = scale along the meridian, k = scale along the parallel,
+  // y = map height of a parallel (unit sphere). Source: J. P. Snyder, Map Projections: A Working Manual,
+  // USGS Professional Paper 1395 (1987): Mercator, Equidistant Cylindrical, Lambert Cylindrical Equal-Area.
+  // The 0.05 floor on cos(latitude) is the same guard the projection readout uses.
+  function gisProjectionScales(projection, latDeg) {
+    var lat = Math.max(-85, Math.min(85, Number(latDeg) || 0));
+    var phi = lat * Math.PI / 180;
+    var c = Math.max(0.05, Math.cos(phi)), sec = 1 / c;
+    var h, k, y;
+    if (projection === 'equirectangular') { h = 1; k = sec; y = phi; }
+    else if (projection === 'equalarea') { h = c; k = sec; y = Math.sin(phi); }
+    else { h = sec; k = sec; y = Math.log(Math.tan(Math.PI / 4 + phi / 2)); }
+    return { lat: lat, h: h, k: k, area: h * k, y: y };
+  }
+
+  var GIS_PROJ_WORLD = { width: 392, height: 270, cx: 212, cy: 136, scale: 300 / (2 * Math.PI), ringDeg: 9, maxLat: 80 };
+
+  // One world graticule on ONE scale for every projection, with the same small ground circle drawn at
+  // several places (a Tissot pattern) and the slider latitude drawn on top.
+  function gisProjectionWorldFrame(projection, latDeg) {
+    var F = GIS_PROJ_WORLD, s = F.scale;
+    function yOf(lat) { return F.cy - gisProjectionScales(projection, lat).y * s; }
+    function xOf(lon) { return F.cx + lon * Math.PI / 180 * s; }
+    var parallels = [], meridians = [], rings = [];
+    var lat, lon;
+    for (lat = -75; lat <= 75; lat += 15) parallels.push({ lat: lat, y: yOf(lat) });
+    for (lon = -180; lon <= 180; lon += 30) meridians.push({ lon: lon, x: xOf(lon) });
+    var rho = F.ringDeg * Math.PI / 180 * s;
+    [-60, -30, 0, 30, 60].forEach(function (rowLat) {
+      var sc = gisProjectionScales(projection, rowLat);
+      [-150, -90, -30, 30, 90, 150].forEach(function (rowLon) {
+        rings.push({ lat: rowLat, lon: rowLon, cx: xOf(rowLon), cy: yOf(rowLat), rx: rho * sc.k, ry: rho * sc.h });
+      });
+    });
+    var sel = gisProjectionScales(projection, latDeg);
+    return {
+      width: F.width, height: F.height, ringPx: rho,
+      left: xOf(-180), right: xOf(180), top: yOf(F.maxLat), bottom: yOf(-F.maxLat), equatorY: yOf(0),
+      parallels: parallels, meridians: meridians, rings: rings,
+      selected: { lat: sel.lat, cx: F.cx, cy: yOf(sel.lat), rx: rho * sel.k, ry: rho * sel.h, h: sel.h, k: sel.k, area: sel.area }
+    };
+  }
+
+  // Close-up of one ground patch: the dashed circle is the patch at the equator (h = k = 1 there in all three
+  // projections) and the ellipse is the same patch at the slider latitude. One radius r0 serves both, shrunk
+  // only so the larger axis fits, so the ratio drawn is always the true h and k.
+  function gisTissotCloseup(projection, latDeg) {
+    var sc = gisProjectionScales(projection, latDeg);
+    var r0 = Math.min(40, 118 / Math.max(1, sc.h, sc.k));
+    return { width: 300, height: 290, cx: 150, cy: 136, r0: r0, rx: r0 * sc.k, ry: r0 * sc.h, h: sc.h, k: sc.k, area: sc.area, lat: sc.lat };
+  }
+
+  var GIS_SPECTRAL_BANDS = ['green', 'red', 'nir', 'swir'];
+
+  // Spectral signature: one point per band, reflectance 0..1 on the y axis.
+  function gisSpectralSignatureFrame(beforeBands, afterBands) {
+    var W = 340, H = 214, left = 52, right = 318, top = 26, bottom = 160;
+    function points(bands) {
+      if (!bands) return null;
+      return GIS_SPECTRAL_BANDS.map(function (band, index) {
+        var v = Number(bands[band]);
+        var clamped = Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+        return { band: band, v: v, x: left + index * (right - left) / (GIS_SPECTRAL_BANDS.length - 1), y: bottom - clamped * (bottom - top) };
+      });
+    }
+    return {
+      width: W, height: H, left: left, right: right, top: top, bottom: bottom,
+      ticks: [0, 0.25, 0.5, 0.75, 1].map(function (v) { return { v: v, y: bottom - v * (bottom - top) }; }),
+      before: points(beforeBands), after: points(afterBands)
+    };
+  }
+
+  // The two bands an index compares, in formula order (first - second) / (first + second).
+  function gisIndexParts(bands, indexName) {
+    if (!bands) return null;
+    var key = String(indexName || 'ndvi').toLowerCase();
+    if (key !== 'ndwi' && key !== 'ndbi') key = 'ndvi';
+    var pair = key === 'ndwi' ? ['green', 'nir'] : key === 'ndbi' ? ['swir', 'nir'] : ['nir', 'red'];
+    var a = Number(bands[pair[0]]), b = Number(bands[pair[1]]);
+    return { key: key, first: pair[0], second: pair[1], a: a, b: b, diff: a - b, sum: a + b, value: calculateSpectralIndex(bands, key) };
+  }
+
+  // Color segments of the index scale, sampled from remoteIndexColor itself so the scale can never disagree
+  // with the raster colors.
+  function gisIndexColorSegments(indexName) {
+    var segments = [], step = 0.005, start = -1, current = remoteIndexColor(-1, indexName);
+    for (var v = -1 + step; v <= 1 + 1e-9; v += step) {
+      var c = remoteIndexColor(Math.min(1, v), indexName);
+      if (c !== current) { segments.push({ from: start, to: Number(v.toFixed(3)), color: current }); start = Number(v.toFixed(3)); current = c; }
+    }
+    segments.push({ from: start, to: 1, color: current });
+    return segments;
+  }
+
+  // Index calculator: bars for the two bands, their difference and sum (1 reflectance = unit px), and the
+  // resulting value on a -1..+1 line. Both periods share every scale.
+  function gisIndexFrame(beforeBands, afterBands, indexName) {
+    var W = 340, x0 = 112, unit = 80, lineLeft = 36, lineRight = 304;
+    var before = gisIndexParts(beforeBands, indexName);
+    var after = gisIndexParts(afterBands, indexName);
+    function bar(v) {
+      if (!Number.isFinite(v)) return null;
+      return v >= 0 ? { x: x0, w: v * unit } : { x: x0 + v * unit, w: -v * unit };
+    }
+    function rows(parts) {
+      if (!parts) return null;
+      return { a: bar(parts.a), b: bar(parts.b), diff: bar(parts.diff), sum: bar(parts.sum) };
+    }
+    function markerX(value) {
+      return Number.isFinite(Number(value)) && value != null ? lineLeft + (Math.max(-1, Math.min(1, Number(value))) + 1) / 2 * (lineRight - lineLeft) : null;
+    }
+    var key = (before || after || { key: String(indexName || 'ndvi').toLowerCase() }).key;
+    return {
+      width: W, height: 300, x0: x0, unit: unit, lineLeft: lineLeft, lineRight: lineRight, lineY: 254,
+      key: key, before: before, after: after, beforeBars: rows(before), afterBars: rows(after),
+      beforeX: before ? markerX(before.value) : null, afterX: after ? markerX(after.value) : null,
+      segments: gisIndexColorSegments(key).map(function (seg) {
+        return { x: lineLeft + (seg.from + 1) / 2 * (lineRight - lineLeft), w: (seg.to - seg.from) / 2 * (lineRight - lineLeft), color: seg.color };
+      })
+    };
+  }
+
+  // Change map: which pixels changed class between the two dates, which are cloud-masked, and the pixel
+  // area model, using the same rules as summarizeRemoteChange.
+  function gisChangeMapFrame(scene) {
+    scene = scene || REMOTE_SCENE;
+    var size = 40, left = 30, top = 28;
+    var res = Math.max(1, Number(scene.resolutionMeters) || 30);
+    var cells = scene.cells.map(function (cell) {
+      var masked = cell.quality === 'cloud';
+      return {
+        id: cell.id, row: cell.row, column: cell.column, x: left + cell.column * size, y: top + cell.row * size, size: size,
+        masked: masked, changed: !masked && cell.beforeCode !== cell.afterCode, from: cell.beforeCode, to: cell.afterCode
+      };
+    });
+    var changed = cells.filter(function (cell) { return cell.changed; }).length;
+    var masked = cells.filter(function (cell) { return cell.masked; }).length;
+    return {
+      width: left + scene.width * size + 16, height: top + scene.height * size + 58, left: left, top: top, size: size,
+      cells: cells, changed: changed, masked: masked, pixelMeters: res,
+      pixelHa: res * res / 10000, changedHa: changed * res * res / 10000,
+      gridMetersWide: scene.width * res, gridMetersTall: scene.height * res,
+      scaleBar: { pixels: 3, meters: 3 * res, px: 3 * size, x: left, y: top + scene.height * size + 22 }
+    };
+  }
+
+  // Spread label positions so no two are closer than minGap, keeping their order and staying in [lo, hi]
+  // when there is room.
+  function gisSpreadLabels(ys, minGap, lo, hi) {
+    var order = ys.map(function (y, index) { return { y: Number(y), index: index }; })
+      .sort(function (a, b) { return a.y - b.y || a.index - b.index; });
+    var placed = order.map(function (item) { return Math.max(lo, Math.min(hi, item.y)); });
+    for (var i = 1; i < placed.length; i += 1) placed[i] = Math.max(placed[i], placed[i - 1] + minGap);
+    if (placed.length && placed[placed.length - 1] > hi) {
+      placed[placed.length - 1] = hi;
+      for (var j = placed.length - 2; j >= 0; j -= 1) placed[j] = Math.min(placed[j], placed[j + 1] - minGap);
+      if (placed[0] < lo) {
+        placed[0] = lo;
+        for (var m = 1; m < placed.length; m += 1) placed[m] = Math.max(placed[m], placed[m - 1] + minGap);
+      }
+    }
+    var result = new Array(ys.length);
+    order.forEach(function (item, rank) { result[item.index] = placed[rank]; });
+    return result;
+  }
+
+  // Slope chart of the change table: baseline value on the left, focus value on the right, one line per
+  // location with a complete pair. At most `limit` lines (largest absolute change first).
+  function gisSlopeChartFrame(rows, limit) {
+    var complete = (rows || []).filter(function (row) { return row && Number.isFinite(row.change) && Number.isFinite(Number(row.startValue)) && Number.isFinite(Number(row.endValue)); });
+    var max = Math.max(1, Number(limit) || 12);
+    var shown = complete.slice().sort(function (a, b) { return Math.abs(b.change) - Math.abs(a.change); }).slice(0, max);
+    var W = 360, xL = 64, xR = 170, top = 40;
+    var plotH = Math.max(150, shown.length * 20);
+    var bottom = top + plotH;
+    var values = [];
+    shown.forEach(function (row) { values.push(Number(row.startValue), Number(row.endValue)); });
+    var lo = values.length ? Math.min.apply(Math, values) : 0;
+    var hi = values.length ? Math.max.apply(Math, values) : 1;
+    if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+    function yOf(v) { return bottom - (v - lo) / (hi - lo) * (bottom - top); }
+    var lines = shown.map(function (row) {
+      return { name: row.name, start: Number(row.startValue), end: Number(row.endValue), change: row.change, trend: row.trend, x1: xL, y1: yOf(Number(row.startValue)), x2: xR, y2: yOf(Number(row.endValue)) };
+    });
+    var leftY = gisSpreadLabels(lines.map(function (line) { return line.y1; }), 16, top - 4, bottom + 4);
+    var rightY = gisSpreadLabels(lines.map(function (line) { return line.y2; }), 16, top - 4, bottom + 4);
+    lines.forEach(function (line, index) { line.leftLabelY = leftY[index]; line.rightLabelY = rightY[index]; });
+    return {
+      width: W, height: bottom + 30, xL: xL, xR: xR, top: top, bottom: bottom, low: lo, high: hi,
+      lines: lines, total: (rows || []).length, complete: complete.length, shown: shown.length,
+      missing: (rows || []).length - complete.length
+    };
+  }
+
+  // Map pixels per kilometre along the schematic's central meridian (the projection is true to scale there).
+  function gisSchematicPxPerKm(proj) {
+    if (!proj || !proj.bounds) return NaN;
+    var b = proj.bounds, mid = (b.minLat + b.maxLat) / 2;
+    var p1 = proj.project(b.minLon, mid - 0.5), p2 = proj.project(b.minLon, mid + 0.5);
+    var km = haversineKm({ lat: mid - 0.5, lon: b.minLon }, { lat: mid + 0.5, lon: b.minLon });
+    return km > 0 ? Math.abs(p2.y - p1.y) / km : NaN;
+  }
+
+  // A scale bar whose drawn length is exactly its label times the map scale (no clamping).
+  function gisHonestScaleBar(pxPerKm, maxPx) {
+    if (!(pxPerKm > 0)) return null;
+    var candidates = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000];
+    var limit = Number(maxPx) || 150;
+    var km = candidates[0];
+    candidates.forEach(function (candidate) { if (candidate * pxPerKm <= limit) km = candidate; });
+    return { km: km, px: km * pxPerKm };
+  }
+
+  // Points on the ground circle of radius km around a center (spherical destination formula, the same Earth
+  // radius as haversineKm), so a drawn buffer encloses exactly the points selectWithinRadius selects.
+  function gisGeodesicCircle(center, radiusKm, steps) {
+    var c = mapPoint(center), n = Math.max(12, Number(steps) || 72);
+    var r = Math.max(0, Number(radiusKm) || 0) / EARTH_RADIUS_KM;
+    var lat1 = c.lat * Math.PI / 180, lon1 = c.lon * Math.PI / 180, out = [];
+    if (![lat1, lon1].every(Number.isFinite)) return out;
+    for (var i = 0; i < n; i += 1) {
+      var bearing = 2 * Math.PI * i / n;
+      var lat2 = Math.asin(Math.sin(lat1) * Math.cos(r) + Math.cos(lat1) * Math.sin(r) * Math.cos(bearing));
+      var lon2 = lon1 + Math.atan2(Math.sin(bearing) * Math.sin(r) * Math.cos(lat1), Math.cos(r) - Math.sin(lat1) * Math.sin(lat2));
+      out.push({ lat: lat2 * 180 / Math.PI, lon: lon2 * 180 / Math.PI });
+    }
+    return out;
+  }
+
+  // Size of the offline schematic for a measured container width: drawn at true pixel size so its labels
+  // keep their stated font size on a phone.
+  function gisSchematicSize(measuredWidth) {
+    var w = Math.round(Number(measuredWidth) || 0);
+    if (!(w > 0)) return { width: 640, height: 390 };
+    w = Math.max(280, Math.min(1200, w));
+    return { width: w, height: w < 520 ? Math.max(300, Math.round(w * 0.95)) : 390 };
+  }
+
+  // Measures its own width and hands it to a render function (ResizeObserver, window resize fallback).
+  function GisMeasuredBox(props) {
+    var React = props.React;
+    var ref = React.useRef(null);
+    var widthState = React.useState(0), width = widthState[0], setWidth = widthState[1];
+    React.useEffect(function () {
+      var node = ref.current;
+      if (!node) return undefined;
+      function measure() {
+        var w = Math.round(node.getBoundingClientRect().width);
+        if (w > 0) setWidth(function (previous) { return Math.abs(previous - w) >= 2 ? w : previous; });
+      }
+      measure();
+      var observer = null;
+      if (typeof ResizeObserver === 'function') { observer = new ResizeObserver(measure); observer.observe(node); }
+      else window.addEventListener('resize', measure);
+      return function () { if (observer) observer.disconnect(); else window.removeEventListener('resize', measure); };
+    }, []);
+    return React.createElement('div', { ref: ref, style: { width: '100%', minWidth: 0 } }, props.render(width));
+  }
 })();

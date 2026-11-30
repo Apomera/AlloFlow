@@ -1053,7 +1053,8 @@
   var qrPwSeq = 0;
   var qrPwMemo = { norm: '', key: null };
   var QR_PW_HINT = 'You will type this password again when you scan the QR codes, on any computer or iPad. Capital letters do not matter. It is never saved in the student file or in this browser, and it cannot be recovered, so keep it somewhere safe.';
-  function makeQrPasswordBox(doc, o, onKey) {
+  // holdState (from the switch): what blocks a Save right now ('pending', 'empty', 'short', 'error'), or '' when none.
+  function makeQrPasswordBox(doc, o, onKey, holdState) {
     var id = 'qr-pw-' + (++qrPwSeq);
     var box = doc.createElement('div');
     box.className = 'qr-pw-box';
@@ -1102,21 +1103,49 @@
     box.appendChild(meter);
     var gen = 0, timer = 0;
     var win = doc.defaultView || root;
-    // A Save pressed while a just-typed password's key is still being made would hand out a file with no QR code:
-    // hold that click and say so.
+    // A Save pressed while the switch is on but no QR lock is ready would hand out a file with no QR code: hold that
+    // click and say so beside the button (the switch sits at the bottom of the step, out of view of Save).
+    // 2026-11-30: also when no password (or a short one) was typed, not only while the key is being made.
     var pending = false;
-    function report(kp, st) { pending = st === 'pending'; onKey(kp, st); }
+    var heldNote = null;
+    var HELD_SAID = {
+      pending: 'Wait a moment: the QR lock is still being set up. Then press Save again.',
+      empty: 'Show QR code at end is on, but no QR password is typed yet, so this file would have no QR code. Type a QR password (8 or more characters) in the box under the switch, or turn the switch off.',
+      short: 'The QR password is too short, so this file would have no QR code. Use at least 8 characters, or turn Show QR code at end off.',
+      error: 'The QR lock could not be set up in this browser, so this file would have no QR code. Reload the page and try again, or turn Show QR code at end off.',
+    };
+    function clearHeld() { if (heldNote && heldNote.parentNode) heldNote.parentNode.removeChild(heldNote); heldNote = null; }
+    function report(kp, st) { pending = st === 'pending'; if (st === 'ready') clearHeld(); onKey(kp, st); }
     doc.addEventListener('click', function (e) {
-      if (!pending || box.hidden) return;
+      if (box.hidden) return;
+      var why = typeof holdState === 'function' ? holdState() : (pending ? 'pending' : '');
+      if (!why) return;
       var t = e.target && e.target.closest ? e.target.closest('#save, #batch-make') : null;
       if (!t) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      meter.textContent = 'Wait a moment: the QR lock is still being set up. Then press Save again.';
+      var said = HELD_SAID[why] || HELD_SAID.empty;
+      meter.textContent = said;
+      clearHeld();
+      var row = t.parentNode;
+      if (row && row.parentNode) {
+        heldNote = doc.createElement('p');
+        heldNote.className = 'hint';
+        heldNote.setAttribute('role', 'alert');
+        heldNote.setAttribute('data-qr-save-held', '1');
+        heldNote.textContent = said;
+        row.parentNode.insertBefore(heldNote, row.nextSibling);
+      }
+      if (why !== 'pending') { try { input.focus(); } catch (_) {} }
     }, true);
+    // The value the last key step was started for. A blur fires 'change' for a value that is already done (or still
+    // being made): running the step again would drop the key for a moment, so the page made the file again and the
+    // Save under the pointer vanished before the click landed.
+    var settledRaw = null;
     function settle() {
       var my = ++gen;
       var raw = input.value;
+      settledRaw = raw;
       var loadCrypto = o.qrCrypto && typeof o.qrCrypto.keyFromPassword === 'function' ? Promise.resolve(o.qrCrypto) : ensureQrCryptoScript(doc);
       loadCrypto.then(function (cryptoMod) {
         if (my !== gen) return null;
@@ -1139,25 +1168,34 @@
         });
       }).then(null, function () {
         if (my !== gen) return;
+        settledRaw = null;
         meter.textContent = 'Could not set up the QR lock in this browser. Reload the page and try again, or hand out the file without a QR code.';
         report(null, 'error');
       });
     }
     input.addEventListener('input', function () {
       gen++;
+      settledRaw = null;
       report(null, 'pending');
       if (timer) win.clearTimeout(timer);
-      timer = win.setTimeout(settle, 250);
+      timer = win.setTimeout(function () { timer = 0; settle(); }, 250);
     });
-    input.addEventListener('change', function () { if (timer) win.clearTimeout(timer); timer = 0; settle(); });
+    input.addEventListener('change', function () {
+      if (!timer && settledRaw !== null && input.value === settledRaw) return;
+      if (timer) win.clearTimeout(timer);
+      timer = 0;
+      settle();
+    });
     return {
       node: box,
       input: input,
-      show: function (on) { box.hidden = !on; },
+      show: function (on) { box.hidden = !on; if (!on) clearHeld(); },
       clear: function () {
         gen++;
         if (timer) win.clearTimeout(timer);
         timer = 0;
+        settledRaw = null;
+        clearHeld();
         input.value = '';
         meter.textContent = '';
         input.type = 'password';
@@ -1278,7 +1316,7 @@
         syncUi(state === 'pending' ? AUTO_QR_PENDING_SAID : state === 'error' ? 'Could not set up the QR lock in this browser, so files made now will have no QR code.' : AUTO_QR_WAIT_SAID);
       }
       notify();
-    });
+    }, function () { return on && !activePubKey ? (keyState === 'ready' ? 'pending' : keyState || 'empty') : ''; });
 
     row.appendChild(btn);
     row.appendChild(scanLink);

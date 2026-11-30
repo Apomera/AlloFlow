@@ -7858,6 +7858,15 @@ function EcoPairMeasurement(props) {
       return Object.assign({},sp,{x:sp.id==='rabbits'||sp.id==='foxes'?17:50});
     });
     var activeLinks = ECO_WEB_LINKS.filter(function(link) { return shownConfig.enabled[link.food] && shownConfig.enabled[link.consumer]; });
+    // Ripple view of the finished comparison: values come straight from the run at the cursor.
+    var rippleRows = result ? ecoWebRipple(result, resultConfig, cursor) : [], rippleById = {};
+    rippleRows.forEach(function(row) { rippleById[row.id] = row; });
+    var rippleSource = result && rippleRows.some(function(row) { return row.source; }) ? ecoWebRippleSource(resultConfig) : null;
+    function rippleLinkHop(link) {
+      var a = rippleById[link.food], b = rippleById[link.consumer];
+      if (!a || !b || a.hops == null || b.hops == null || Math.abs(a.hops - b.hops) !== 1) return 0;
+      return Math.max(a.hops, b.hops);
+    }
     var incoming = activeLinks.filter(function(link) { return link.consumer === focus.id; }).map(linkLabel);
     var outgoing = activeLinks.filter(function(link) { return link.food === focus.id; }).map(linkLabel);
     var eventName = config.event === 'clearLitter' ? 'Remove organic matter' : config.event === 'decomposerDecline' ? 'Decomposer mortality: 80% loss' : config.event === 'restoreCover' ? 'Add 40 percentage points of refuge cover (maximum 80%)' : config.event === 'clearCover' ? 'Clear all refuge cover' : config.event === 'drought' ? 'Plant capacity halves' : config.event === 'none' ? 'No disturbance' : (config.event === 'remove' ? 'Remove ' : 'Reduce 80%: ') + (ECO_WEB_SPECIES.find(function(sp) { return sp.id === config.target; }) || { name: config.target }).name;
@@ -7896,6 +7905,9 @@ function EcoPairMeasurement(props) {
         .efw-soil-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}.efw-soil-pool{border:1px solid var(--fw-line);border-radius:10px;padding:14px;min-width:0;display:grid;gap:10px}.efw-soil-pool h5{font-size:17px;margin:0}.efw-soil-pool p{font-size:13px;margin:0}.efw-soil-values{display:grid;gap:7px;font-variant-numeric:tabular-nums}.efw-soil-values>span{display:flex;justify-content:space-between;gap:12px}.efw-soil-values strong{font-size:20px}.efw-soil-loop{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}.efw-soil-loop li{background:#142f2b;color:#ecfdf5;border:1px solid #5c9284;border-radius:8px;padding:12px;display:flex;align-items:center;gap:12px;font-size:14px}.efw-soil-loop span{color:#a7f3d0;font-size:11px;font-weight:700}.efw-soil-setup{display:grid;gap:12px;min-width:0;padding:12px;border:1px solid var(--fw-line);border-radius:8px}.efw-soil-setup legend{font-weight:700;padding:0 5px}
         .efw-notebook-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.efw-note{border:1px solid var(--fw-line);border-radius:10px;padding:14px;min-width:0}.efw-note-prose{white-space:pre-wrap;overflow-wrap:anywhere}.efw-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}.efw .efw-overview-group{display:grid;gap:8px;min-width:0;text-align:left;font-weight:400;padding:10px}.efw .efw-overview-group[aria-pressed=true]{border:2px solid var(--fw-accent);box-shadow:0 0 0 1px var(--fw-accent)}.efw-overview-name{font-weight:750}.efw-overview-plot{width:100%;display:block;background:#0f172a;border-radius:8px}.efw-overview-values{display:grid;gap:3px;font-size:12px;font-variant-numeric:tabular-nums}.efw-overview-values>span{display:flex;justify-content:space-between;gap:8px}.efw-overview-delta{border-top:1px solid var(--fw-line);padding-top:6px;font-size:13px;font-weight:700}.efw-overview-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--fw-muted)}.efw-meadow-stage{position:relative;height:510px;min-width:0;background:radial-gradient(ellipse at 45% 25%,#426575 0%,#203b4a 48%,#122538 100%);border:1px solid #64748b;border-radius:12px;overflow:hidden}.efw-meadow-overlay{position:absolute;z-index:1;top:14px;left:14px;max-width:calc(100% - 76px);overflow-wrap:anywhere;display:grid;gap:3px;padding:10px 14px;background:#102331;color:#f8fafc;border:1px solid #7895a1;border-radius:9px;pointer-events:none;font-size:12px;line-height:1.4}.efw-meadow-overlay strong{font-size:17px}.efw-meadow-overlay>span:first-child{font-size:10px;letter-spacing:1.5px;color:#c3d9e1}.efw-meadow-stage canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}.efw-meadow-stage canvas:active{cursor:grabbing}.efw-meadow-species{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.efw-meadow-species button[aria-pressed=true]{outline:3px solid var(--fw-accent);outline-offset:1px}.efw-network{position:relative;height:382px;background:radial-gradient(ellipse at 50% 100%,#164e3c,#0f172a 75%);border:1px solid #64748b;border-radius:12px;overflow:hidden}.efw-network>svg{position:absolute;inset:0;width:100%;height:100%}.efw button.efw-node{position:absolute;transform:translate(-50%,-50%);width:142px;min-height:86px;background:#172b3a;color:#f8fafc;border:2px solid #94a3b8;display:grid;gap:0;padding:5px;font-size:13px;line-height:1.3;text-align:center}.efw button.efw-node[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #67e8f9}.efw-node strong{font-size:18px;font-variant-numeric:tabular-nums}.efw-node small{color:#cbd5e1;font-size:11px}.efw-network-caption{color:var(--fw-muted);font-size:12px}.efw-chart{width:100%;display:block;background:#0f172a;border-radius:10px}.efw-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px}.efw-legend span:before{content:'';display:inline-block;width:24px;border-top:3px solid var(--fw-accent);vertical-align:middle;margin-right:6px}.efw-legend span:first-child:before{border-top-style:dashed;border-color:var(--fw-muted)}
         .efw table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.efw th,.efw td{padding:9px 7px;border-bottom:1px solid var(--fw-line);text-align:right}.efw th:first-child{ text-align:left}.efw a{color:var(--fw-accent);text-decoration:underline}.efw-scroll{overflow-x:auto}.efw .efw-result{border-left:4px solid var(--fw-accent);padding-left:12px}.efw details>summary{cursor:pointer;font-weight:700}
+        .efw-ripple{display:block;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}.efw-ripple[data-efw-ripple=up]{color:#86efac}.efw-ripple[data-efw-ripple=down],.efw-ripple[data-efw-ripple=removed]{color:#fda4af}.efw-ripple[data-efw-ripple=same]{color:#cbd5e1}.efw-hop{position:absolute;z-index:1;transform:translate(-50%,-50%);min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#fde68a;color:#0f172a;border:2px solid #0f172a;font-size:12px;font-weight:900;display:grid;place-items:center;pointer-events:none}
+        .efw-pyramid-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.efw-pyramid{display:grid;gap:8px;min-width:0;align-content:start}.efw-pyramid-title{font-size:14px;text-align:center}.efw-pyramid-level{display:grid;gap:3px;min-width:0}.efw-pyramid-label{font-size:12px;text-align:center;overflow-wrap:anywhere}.efw-pyramid-label b{font-variant-numeric:tabular-nums}.efw-pyramid-track{display:flex;justify-content:center;height:20px}.efw-pyramid-bar{display:block;height:100%;min-width:3px;border-radius:4px;border:1.5px solid var(--fw-ink);box-sizing:border-box}.efw-pyramid-base{background:#4ade80}.efw-pyramid-mid{background:repeating-linear-gradient(45deg,#38bdf8 0 5px,#bae6fd 5px 9px)}.efw-pyramid-top{background:repeating-linear-gradient(90deg,#fb923c 0 4px,#fed7aa 4px 8px)}
+        .theme-contrast .efw-pyramid-base{background:#ffffff}.theme-contrast .efw-pyramid-mid{background:repeating-linear-gradient(45deg,#ffffff 0 5px,#000000 5px 9px)}.theme-contrast .efw-pyramid-top{background:repeating-linear-gradient(90deg,#ffff00 0 4px,#000000 4px 8px)}
         @media(max-width:800px){.efw-meadow-stage{height:420px}.efw-meadow-overlay{top:10px;left:10px;padding:8px 10px;max-width:calc(100% - 72px);font-size:11px}.efw-meadow-overlay strong{font-size:15px}.efw-chart text{font-size:20px}.efw-grid{grid-template-columns:1fr}.efw{padding:12px;gap:14px}.efw button.efw-node{width:min(128px,44%)}.efw-card{padding:12px}}
       `),
       h('div', null, h('h3', null, t('stem.ecosystem.foodweb_title', 'One meadow. More connections.')),
@@ -7946,13 +7958,16 @@ function EcoPairMeasurement(props) {
             h('p', { className: 'efw-network-caption' }, 'Select a group to inspect it. Arrows show possible food-to-consumer links, not current feeding rates.'),
             h('div', { className: 'efw-network', role: 'group', 'aria-label': t('stem.ecosystem.interactive_meadow_food_web','Interactive meadow food web') },
               h('svg', { viewBox: '0 0 600 382', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
-                h('defs', null, h('marker', { id: 'efw-arrow', markerWidth: 8, markerHeight: 8, refX: 7, refY: 4, orient: 'auto' }, h('path', { d: 'M0 0L8 4L0 8Z', fill: '#cbd5e1' }))),
-                activeLinks.map(function(link) { var food = diagramSpecies.find(function(sp) { return sp.id === link.food; }), consumer = diagramSpecies.find(function(sp) { return sp.id === link.consumer; }); return h('path', { key: link.food + link.consumer, d: 'M' + food.x * 6 + ' ' + (food.y * 3.82 - 44) + ' L' + consumer.x * 6 + ' ' + (consumer.y * 3.82 + 46), stroke: '#cbd5e1', strokeWidth: 2, fill: 'none', markerEnd: 'url(#efw-arrow)' }); })),
-              diagramSpecies.map(function(sp) { return h('button', { type: 'button', key: sp.id, className: 'efw-node', 'aria-pressed': focus.id === sp.id, 'aria-label': 'Inspect ' + sp.name + ': ' + (shownConfig.enabled[sp.id] ? ecoWebFormat(shown[sp.id]) + ' biomass index' : 'not included'), style: { width:expanded?'28%':undefined,left: sp.x + '%', top: sp.y + '%', borderStyle: shownConfig.enabled[sp.id] ? 'solid' : 'dashed' }, onClick: function() { update({ focus: sp.id,fieldwork:null,motionStudy:null,ethogram:null,controlStudy:null,sightingRequest:null }); } }, h('span', { style: { color: sp.color } }, sp.icon + ' ' + sp.name), h('strong', null, shownConfig.enabled[sp.id] ? ecoWebFormat(shown[sp.id]) : '—'), h('small', null, shownConfig.enabled[sp.id] ? sp.role : 'Not included')); })),
+                h('defs', null, h('marker', { id: 'efw-arrow', markerWidth: 8, markerHeight: 8, refX: 7, refY: 4, orient: 'auto' }, h('path', { d: 'M0 0L8 4L0 8Z', fill: '#cbd5e1' })), h('marker', { id: 'efw-arrow-ripple', markerWidth: 6, markerHeight: 6, refX: 5, refY: 3, orient: 'auto' }, h('path', { d: 'M0 0L6 3L0 6Z', fill: '#fde68a' }))),
+                activeLinks.map(function(link) { var food = diagramSpecies.find(function(sp) { return sp.id === link.food; }), consumer = diagramSpecies.find(function(sp) { return sp.id === link.consumer; }); var hop = rippleLinkHop(link); return h('path', { key: link.food + link.consumer, 'data-efw-link': link.food + '-' + link.consumer, 'data-efw-link-hop': hop || undefined, d: 'M' + food.x * 6 + ' ' + (food.y * 3.82 - 44) + ' L' + consumer.x * 6 + ' ' + (consumer.y * 3.82 + 46), stroke: hop ? '#fde68a' : '#cbd5e1', strokeWidth: hop ? 4 : 2, fill: 'none', markerEnd: hop ? 'url(#efw-arrow-ripple)' : 'url(#efw-arrow)' }); })),
+              activeLinks.map(function(link) { var hop = rippleLinkHop(link); if (!hop) return null; var food = diagramSpecies.find(function(sp) { return sp.id === link.food; }), consumer = diagramSpecies.find(function(sp) { return sp.id === link.consumer; }); return h('span', { key: 'hop-' + link.food + link.consumer, className: 'efw-hop', 'aria-hidden': 'true', style: { left: ((food.x + consumer.x) / 2) + '%', top: (((food.y * 3.82 - 44) + (consumer.y * 3.82 + 46)) / 2 / 3.82) + '%' } }, hop); }),
+              diagramSpecies.map(function(sp) { var rip = rippleById[sp.id]; return h('button', { type: 'button', key: sp.id, className: 'efw-node', 'data-efw-node': sp.id, 'aria-pressed': focus.id === sp.id, 'aria-label': 'Inspect ' + sp.name + ': ' + (shownConfig.enabled[sp.id] ? ecoWebFormat(shown[sp.id]) + ' biomass index' + (rip ? (rip.removed ? ', removed in the experiment' : '') + ', ' + ecoWebDelta(rip.delta) + ' versus baseline' + (rip.hops ? ', ' + rip.hops + (rip.hops === 1 ? ' link' : ' links') + ' from the change' : '') : '') : 'not included'), style: { width:expanded?'28%':undefined,left: sp.x + '%', top: sp.y + '%', borderStyle: shownConfig.enabled[sp.id] && !(rip && rip.removed) ? 'solid' : 'dashed', borderColor: rip && rip.removed ? '#fda4af' : undefined }, onClick: function() { update({ focus: sp.id,fieldwork:null,motionStudy:null,ethogram:null,controlStudy:null,sightingRequest:null }); } }, h('span', { style: { color: sp.color } }, sp.icon + ' ' + sp.name), h('strong', null, shownConfig.enabled[sp.id] ? ecoWebFormat(shown[sp.id]) : '—'), h('small', null, shownConfig.enabled[sp.id] ? sp.role : 'Not included'), rip && rip.direction !== 'none' && h('span', { className: 'efw-ripple', 'data-efw-ripple': rip.removed ? 'removed' : rip.direction, 'aria-hidden': 'true' }, rip.removed ? '✕ Removed' : (rip.direction === 'up' ? '▲ ' : rip.direction === 'down' ? '▼ ' : '= ') + ecoWebDelta(rip.delta))); })),
+            result && h('p', { className: 'efw-network-caption', 'data-efw-ripple-key': 'true' }, rippleSource ? 'Yellow arrows and numbers: how many feeding links each group is from the change. Under each value: ▲ higher, ▼ lower, = about the same as the baseline at this time.' : 'Under each value: ▲ higher, ▼ lower, = about the same as the baseline at this time. This change acts on the habitat, not on one group, so no starting group is marked.'),
             h('div', { className: 'efw-result', 'data-efw-relationships': 'true' }, h('h4', null, focus.name),
               h('p', null, incoming.length ? 'Food links: ' + incoming.join('; ') + '.' : focus.id === 'plants' ? 'Plants grow using the model’s resource capacity.' : 'No food link is included for this group.'),
               outgoing.length > 0 && h('p', null, 'Supports: ' + outgoing.join('; ') + '.'),
               h('small', null, 'These are selected teaching links, not complete diets. Caterpillars add another plant consumer; blue tits depend only on caterpillars here. Real blue tits eat other foods too. Larval metamorphosis and bird breeding stages are not modeled. Trees in the 3D background remain scenery, not additional food biomass.'))),
+          result && h(EcoWebPyramid, { React: React, result: result, config: resultConfig, cursor: cursor }),
           result ? h('div', { className: 'efw-card efw-stack', 'data-efw-results': 'true' },
             h('h4', null, '3. Follow the consequences'),
             h('p', { role: 'status' }, eventName + (resultConfig.event !== 'none' ? ' at time ' + (resultConfig.eventStep / 10).toFixed(1) + '.' : '. The two runs should match.')),
@@ -7992,6 +8007,367 @@ function EcoPairMeasurement(props) {
           h('li', null, h('a', { href: 'https://www.nps.gov/articles/the-big-scientific-debate-trophic-cascades.htm', target: '_blank', rel: 'noopener noreferrer' }, 'National Park Service: interpreting trophic cascades')))));
   }
 
+
+
+  // ── STEAM visuals pass (11-29): long-run view, balance lines, food-web ripple, biomass pyramid ──
+  // Every picture here is drawn from the tool's own model functions:
+  // runEcoPopulationModel / ecoDerivative / classifyEcoRun (two-population
+  // model) and ecoWebCompare results (food-web model). Nothing here writes
+  // saved progress or awards XP.
+  var ECO_LONG_RUN_STEPS = 1000;
+  var ECO_LONG_RUN_PLAY_MS = 9000;
+  var ECO_LONG_RUN_CHOICES = [
+    { id: 'keep', label: 'They keep rising and falling by the same amount' },
+    { id: 'shrink', label: 'The rises and falls get smaller' },
+    { id: 'settle', label: 'They level off without big swings' },
+    { id: 'dropout', label: 'One group dies out' }
+  ];
+  function ecoPrefersReducedMotion() {
+    try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+  function ecoLongRunChoiceKey(summary) {
+    var key = summary && summary.key;
+    if (key === 'cycle') return 'keep';
+    if (key === 'damped') return 'shrink';
+    if (key === 'stable' || key === 'transition') return 'settle';
+    if (key === 'prey_collapse' || key === 'predator_collapse' || key === 'both_low') return 'dropout';
+    return '';
+  }
+  function ecoLongRun(params, steps) {
+    var n = Math.max(1, Math.min(4000, parseInt(steps, 10) || ECO_LONG_RUN_STEPS));
+    var run = runEcoPopulationModel(params, { steps: n });
+    var alone = runEcoPopulationModel(Object.assign({}, params, { pred0: 0 }), { steps: n });
+    var summary = classifyEcoRun(run.data);
+    return { data: run.data, alone: alone.data, invalid: run.invalid, summary: summary, choice: ecoLongRunChoiceKey(summary), K: Math.max(1, Number(params.carryingCapacity) || 1) };
+  }
+  // The long view is only trusted when its first steps reproduce the saved run
+  // exactly; old or edited saved data falls back to "run again".
+  function ecoLongRunMatchesRun(longData, runData) {
+    if (!Array.isArray(runData) || runData.length < 2 || !Array.isArray(longData) || longData.length < runData.length) return false;
+    for (var i = 0; i < runData.length; i++) {
+      var saved = runData[i];
+      if (!saved || typeof saved !== 'object' || Number(saved.prey) !== longData[i].prey || Number(saved.pred) !== longData[i].pred) return false;
+    }
+    return true;
+  }
+  function ecoLongRunMaxY(long) {
+    var maxY = long.K;
+    long.data.forEach(function(p) { maxY = Math.max(maxY, p.prey, p.pred); });
+    long.alone.forEach(function(p) { maxY = Math.max(maxY, p.prey); });
+    return Math.max(1, maxY) * 1.08;
+  }
+  function ecoTimeChartPoint(index, value, count, maxY, box) {
+    return { x: box.x0 + (count > 1 ? index / (count - 1) : 0) * (box.x1 - box.x0), y: box.y1 - (Math.max(0, Number(value) || 0) / maxY) * (box.y1 - box.y0) };
+  }
+  // Balance lines of the same equations: on the first line prey growth equals
+  // prey losses (dN/dt = 0); on the second, predator gains equal losses (dP/dt = 0).
+  function ecoPhaseLines(params) {
+    var r = Number(params.preyBirth), a = Number(params.preyDeath), b = Number(params.predBirth), d = Number(params.predDeath);
+    var K = Math.max(1, Number(params.carryingCapacity) || 1);
+    if (![r, a, b, d].every(isFinite) || !(r > 0 && a > 0 && b > 0 && d >= 0)) return null;
+    var preyLine = function(prey) { return (r / a) * (1 - prey / K); };
+    var predLinePrey = d / b;
+    var eqPred = preyLine(predLinePrey);
+    return { preyLine: preyLine, preyLineTop: r / a, preyLineEnd: K, predLinePrey: predLinePrey,
+      balance: eqPred > 0 && predLinePrey < K ? { prey: predLinePrey, pred: eqPred } : null };
+  }
+  function ecoPlayCursor(elapsedMs, durationMs, startIndex, maxIndex, reduced) {
+    if (reduced) return maxIndex;
+    var span = Math.max(1, Number(durationMs) || 1);
+    return Math.min(maxIndex, Math.max(0, startIndex + Math.round(Math.max(0, elapsedMs) / span * maxIndex)));
+  }
+  function ecoLongRunPalette(hc) {
+    return hc
+      ? { bg: '#000000', ink: '#ffffff', muted: '#ffffff', axis: '#ffffff', grid: '#5b5b5b', prey: '#ffff00', pred: '#ffffff', alone: '#66ff66', cap: '#00ffff', guide: '#ff66ff', border: '#ffff00' }
+      : { bg: '#ffffff', ink: '#1e293b', muted: '#475569', axis: '#64748b', grid: '#e2e8f0', prey: '#166534', pred: '#9f1239', alone: '#0e7490', cap: '#92400e', guide: '#6d28d9', border: '#cbd5e1' };
+  }
+
+  function EcoLongRunLab(props) {
+    var React = props.React, h = React.createElement;
+    var t = typeof props.t === 'function' ? props.t : function(k, f) { return f; };
+    var params = props.params, scenario = props.scenario, hc = !!props.isContrast, col = ecoLongRunPalette(hc);
+    var preyName = scenario.prey.label, predName = scenario.predator.label;
+    var paramKey = JSON.stringify(params);
+    var long = React.useMemo(function() { return ecoLongRun(params, ECO_LONG_RUN_STEPS); }, [paramKey]);
+    var maxIndex = long.data.length - 1;
+    var choiceState = React.useState(''), choice = choiceState[0], setChoice = choiceState[1];
+    var shownState = React.useState(false), shown = shownState[0], setShown = shownState[1];
+    var cursorState = React.useState(maxIndex), setCursor = cursorState[1];
+    var cursor = Math.max(0, Math.min(maxIndex, cursorState[0]));
+    var playState = React.useState(false), playing = playState[0], setPlaying = playState[1];
+    var reducedState = React.useState(ecoPrefersReducedMotion), reduced = reducedState[0], setReduced = reducedState[1];
+    var cursorRef = React.useRef(cursor);
+    cursorRef.current = cursor;
+    React.useEffect(function() { setChoice(''); setShown(false); setPlaying(false); setCursor(maxIndex); }, [paramKey]);
+    React.useEffect(function() {
+      if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+      var query = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var onChange = function() { setReduced(!!query.matches); };
+      if (query.addEventListener) query.addEventListener('change', onChange); else if (query.addListener) query.addListener(onChange);
+      return function() { if (query.removeEventListener) query.removeEventListener('change', onChange); else if (query.removeListener) query.removeListener(onChange); };
+    }, []);
+    React.useEffect(function() {
+      if (!playing) return undefined;
+      var frame = 0, start = null, from = cursorRef.current >= maxIndex ? 0 : cursorRef.current, live = true;
+      function tick(now) {
+        if (!live) return;
+        if (start === null) start = now;
+        // Read reduced motion inside the frame: switching it on mid-play shows the final state at once.
+        var next = ecoPlayCursor(now - start, ECO_LONG_RUN_PLAY_MS, from, maxIndex, ecoPrefersReducedMotion());
+        setCursor(next);
+        if (next >= maxIndex) { setPlaying(false); return; }
+        frame = window.requestAnimationFrame(tick);
+      }
+      if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') { setCursor(maxIndex); setPlaying(false); return undefined; }
+      frame = window.requestAnimationFrame(tick);
+      return function() { live = false; if (frame && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(frame); };
+    }, [playing, maxIndex]);
+    React.useEffect(function() { if (reduced && playing) { setPlaying(false); setCursor(maxIndex); } }, [reduced, playing, maxIndex]);
+
+    var matches = ecoLongRunMatchesRun(long.data, props.runData);
+    var runTime = ((props.runData && props.runData.length ? props.runData.length - 1 : 0) * ECO_MODEL_TIME_STEP).toFixed(0);
+    var longTime = (maxIndex * ECO_MODEL_TIME_STEP).toFixed(0);
+    var head = h('div', { className: 'space-y-1' },
+      h('h3', { className: 'text-sm font-bold', style: { color: col.ink, margin: 0 } }, t('stem.ecosystem.longrun_title', 'Look further ahead')),
+      h('p', { className: 'text-xs', style: { color: col.ink, margin: 0 } }, t('stem.ecosystem.longrun_intro', 'Your run covered a short time. The same equations, with the same numbers, can keep going. Predict first, then watch the longer run.'))
+    );
+    var wrapStyle = { background: col.bg, border: (hc ? '2px solid ' : '1px solid ') + col.border, borderRadius: 12, padding: 12, color: col.ink };
+    if (!matches) {
+      return h('section', { 'data-eco-fig': 'longrun', 'data-eco-longrun': 'mismatch', className: 'space-y-2', style: wrapStyle }, head,
+        h('p', { className: 'text-xs', style: { color: col.ink, margin: 0 } }, t('stem.ecosystem.longrun_rerun', 'This saved graph does not match the current settings. Plan and run the model again to look further ahead.')));
+    }
+    var choiceLabel = function(id) { var found = ECO_LONG_RUN_CHOICES.find(function(c) { return c.id === id; }); return found ? found.label : ''; };
+    function reveal() {
+      if (!choice) return;
+      setShown(true);
+      var rm = ecoPrefersReducedMotion();
+      setCursor(rm ? maxIndex : 0);
+      setPlaying(!rm);
+      var verdict = long.choice ? (choice === long.choice ? 'Your prediction matches the model.' : 'Your prediction differs from the model.') : 'This run left the teaching range, so no match is shown.';
+      if (props.announce) props.announce('Longer run, ' + longTime + ' time units: ' + long.summary.label + '. ' + verdict);
+    }
+    var predictBlock = h('div', { role: 'group', 'aria-labelledby': 'eco-longrun-predict-label', className: 'space-y-1' },
+      h('span', { id: 'eco-longrun-predict-label', className: 'block text-xs font-bold', style: { color: col.ink } }, t('stem.ecosystem.longrun_predict', 'Predict: over a much longer time, what will ') + preyName.toLowerCase() + ' and ' + predName.toLowerCase() + ' do?'),
+      h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-1' }, ECO_LONG_RUN_CHOICES.map(function(option) {
+        var on = choice === option.id;
+        return h('button', { key: option.id, type: 'button', 'aria-pressed': on, disabled: shown, 'data-eco-longrun-choice': option.id,
+          onClick: function() { setChoice(option.id); },
+          style: { minHeight: 44, textAlign: 'left', padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: shown ? 'default' : 'pointer',
+            border: '2px solid ' + (on ? col.guide : col.border), background: on ? (hc ? '#000000' : '#ede9fe') : col.bg, color: col.ink } },
+          (on ? '◉ ' : '○ ') + option.label);
+      })),
+      !shown && h('button', { type: 'button', disabled: !choice, 'data-eco-longrun-reveal': 'true', onClick: reveal,
+        style: { minHeight: 44, padding: '8px 14px', borderRadius: 8, fontSize: 12, fontWeight: 800, border: '2px solid ' + col.guide, background: hc ? '#000000' : '#5b21b6', color: hc ? '#ffff00' : '#ffffff', opacity: choice ? 1 : 0.55, cursor: choice ? 'pointer' : 'not-allowed' } },
+        choice ? t('stem.ecosystem.longrun_show', 'Show the longer run') : t('stem.ecosystem.longrun_pick_first', 'Pick a prediction to see the longer run'))
+    );
+    if (!shown) return h('section', { 'data-eco-fig': 'longrun', 'data-eco-longrun': 'predict', className: 'space-y-2', style: wrapStyle }, head, predictBlock);
+
+    // ── Revealed: time chart + phase plot share one cursor ──
+    var maxY = ecoLongRunMaxY(long), count = long.data.length;
+    var box = { x0: 44, x1: 288, y0: 14, y1: 178 };
+    var tp = function(i, v) { return ecoTimeChartPoint(i, v, count, maxY, box); };
+    function pts(rows, key, upto) {
+      var out = [];
+      for (var i = 0; i <= upto && i < rows.length; i++) { var p = tp(i, rows[i][key]); out.push(p.x.toFixed(1) + ',' + p.y.toFixed(1)); }
+      return out.join(' ');
+    }
+    var now = long.data[cursor], aloneNow = long.alone[Math.min(cursor, long.alone.length - 1)];
+    var cx = tp(cursor, 0).x;
+    var kY = tp(0, long.K).y;
+    var yTicks = [0, maxY / 2, maxY];
+    var xTicks = [0, 0.25, 0.5, 0.75, 1].map(function(f) { return Math.round(f * maxIndex); });
+    var timeChart = h('svg', { viewBox: '0 0 300 222', width: '100%', style: { display: 'block', maxWidth: 520, margin: '0 auto' }, role: 'img', 'data-eco-longrun-chart': 'time',
+        'aria-label': 'Line graph over ' + longTime + ' model time units. At time ' + (cursor * ECO_MODEL_TIME_STEP).toFixed(1) + ': ' + preyName + ' ' + Math.round(now.prey) + ', ' + predName + ' ' + Math.round(now.pred) + '. Prey with no predators: ' + Math.round(aloneNow.prey) + '. Carrying capacity K is ' + long.K + '.' },
+      h('rect', { x: 0, y: 0, width: 300, height: 222, fill: col.bg }),
+      yTicks.map(function(v, i) { var y = tp(0, v).y; return h('g', { key: 'yt' + i },
+        h('line', { x1: box.x0, x2: box.x1, y1: y, y2: y, stroke: col.grid, strokeWidth: 1 }),
+        h('text', { x: box.x0 - 5, y: y + 4, textAnchor: 'end', fontSize: 14, fill: col.ink }, Math.round(v))); }),
+      h('line', { x1: box.x0, x2: box.x0, y1: box.y0, y2: box.y1, stroke: col.axis, strokeWidth: 1.5 }),
+      h('line', { x1: box.x0, x2: box.x1, y1: box.y1, y2: box.y1, stroke: col.axis, strokeWidth: 1.5 }),
+      xTicks.map(function(i) { var x = tp(i, 0).x; return h('text', { key: 'xt' + i, x: x, y: box.y1 + 17, textAnchor: i === 0 ? 'start' : i === maxIndex ? 'end' : 'middle', fontSize: 14, fill: col.ink }, Math.round(i * ECO_MODEL_TIME_STEP)); }),
+      h('text', { x: (box.x0 + box.x1) / 2, y: 216, textAnchor: 'middle', fontSize: 14, fill: col.ink }, 'Time (model units)'),
+      h('line', { x1: box.x0, x2: box.x1, y1: kY, y2: kY, stroke: col.cap, strokeWidth: 2, strokeDasharray: '8 5' }),
+      h('text', { x: box.x1 - 2, y: kY - 5, textAnchor: 'end', fontSize: 14, fontWeight: 700, fill: col.cap }, 'K = ' + long.K),
+      // Faint full curves, then the part up to the cursor drawn bold.
+      // While playing, the future is not drawn: the curves grow only as far as the cursor.
+      !playing && h('polyline', { points: pts(long.alone, 'prey', maxIndex), fill: 'none', stroke: col.alone, strokeWidth: 1.5, strokeDasharray: '2 4', opacity: 0.35 }),
+      !playing && h('polyline', { points: pts(long.data, 'prey', maxIndex), fill: 'none', stroke: col.prey, strokeWidth: 1.5, opacity: 0.25 }),
+      !playing && h('polyline', { points: pts(long.data, 'pred', maxIndex), fill: 'none', stroke: col.pred, strokeWidth: 1.5, strokeDasharray: '7 4', opacity: 0.25 }),
+      h('polyline', { points: pts(long.alone, 'prey', cursor), fill: 'none', stroke: col.alone, strokeWidth: 2.5, strokeDasharray: '2 4', 'data-eco-series': 'alone' }),
+      h('polyline', { points: pts(long.data, 'prey', cursor), fill: 'none', stroke: col.prey, strokeWidth: 3, 'data-eco-series': 'prey' }),
+      h('polyline', { points: pts(long.data, 'pred', cursor), fill: 'none', stroke: col.pred, strokeWidth: 3, strokeDasharray: '7 4', 'data-eco-series': 'pred' }),
+      h('line', { x1: cx, x2: cx, y1: box.y0, y2: box.y1, stroke: col.guide, strokeWidth: 1.5, strokeDasharray: '3 3' }),
+      h('path', { d: (function() { var p = tp(cursor, aloneNow.prey); return 'M' + p.x + ' ' + (p.y - 6) + 'L' + (p.x + 6) + ' ' + (p.y + 5) + 'L' + (p.x - 6) + ' ' + (p.y + 5) + 'Z'; })(), fill: col.bg, stroke: col.alone, strokeWidth: 2 }),
+      h('circle', { cx: cx, cy: tp(cursor, now.prey).y, r: 6, fill: col.prey, stroke: col.bg, strokeWidth: 2, 'data-eco-marker': 'prey' }),
+      h('rect', { x: cx - 5.5, y: tp(cursor, now.pred).y - 5.5, width: 11, height: 11, fill: col.pred, stroke: hc ? '#000000' : '#ffffff', strokeWidth: 2, 'data-eco-marker': 'pred' })
+    );
+
+    var lines = ecoPhaseLines(params);
+    var xMax = 1, yMax = 1;
+    long.data.forEach(function(p) { xMax = Math.max(xMax, p.prey); yMax = Math.max(yMax, p.pred); });
+    if (lines && lines.balance) { xMax = Math.max(xMax, lines.balance.prey); yMax = Math.max(yMax, lines.balance.pred); }
+    xMax *= 1.15; yMax *= 1.15;
+    var pbox = { x0: 50, x1: 288, y0: 12, y1: 196 };
+    var ppx = function(v) { return pbox.x0 + Math.max(0, v) / xMax * (pbox.x1 - pbox.x0); };
+    var ppy = function(v) { return pbox.y1 - Math.max(0, v) / yMax * (pbox.y1 - pbox.y0); };
+    var phasePts = function(upto) { var out = []; for (var i = 0; i <= upto && i < long.data.length; i++) out.push(ppx(long.data[i].prey).toFixed(1) + ',' + ppy(long.data[i].pred).toFixed(1)); return out.join(' '); };
+    var phase = h('svg', { viewBox: '0 0 300 240', width: '100%', style: { display: 'block', maxWidth: 520, margin: '0 auto' }, role: 'img', 'data-eco-longrun-chart': 'phase',
+        'aria-label': 'Path of ' + preyName + ' (across) and ' + predName + ' (up) over time.' + (lines && lines.balance ? ' Balance point where neither changes: about ' + Math.round(lines.balance.prey) + ' ' + preyName.toLowerCase() + ' and ' + Math.round(lines.balance.pred) + ' ' + predName.toLowerCase() + '.' : ' These settings have no balance point with both groups present.') + ' Current point: ' + Math.round(now.prey) + ', ' + Math.round(now.pred) + '.' },
+      h('defs', null, h('clipPath', { id: 'eco-longrun-clip' }, h('rect', { x: pbox.x0, y: pbox.y0, width: pbox.x1 - pbox.x0, height: pbox.y1 - pbox.y0 }))),
+      h('rect', { x: 0, y: 0, width: 300, height: 240, fill: col.bg }),
+      [0, 0.5, 1].map(function(f, i) { return h('g', { key: 'pg' + i },
+        h('text', { x: pbox.x0 - 5, y: ppy(yMax * f) + 4, textAnchor: 'end', fontSize: 14, fill: col.ink }, Math.round(yMax * f)),
+        h('text', { x: ppx(xMax * f), y: pbox.y1 + 17, textAnchor: f === 0 ? 'start' : f === 1 ? 'end' : 'middle', fontSize: 14, fill: col.ink }, Math.round(xMax * f))); }),
+      h('line', { x1: pbox.x0, x2: pbox.x0, y1: pbox.y0, y2: pbox.y1, stroke: col.axis, strokeWidth: 1.5 }),
+      h('line', { x1: pbox.x0, x2: pbox.x1, y1: pbox.y1, y2: pbox.y1, stroke: col.axis, strokeWidth: 1.5 }),
+      h('text', { x: (pbox.x0 + pbox.x1) / 2, y: 234, textAnchor: 'middle', fontSize: 14, fill: col.ink }, preyName + ' (prey) →'),
+      h('text', { x: 14, y: (pbox.y0 + pbox.y1) / 2, textAnchor: 'middle', fontSize: 14, fill: col.ink, transform: 'rotate(-90 14 ' + ((pbox.y0 + pbox.y1) / 2) + ')' }, predName + ' →'),
+      lines && h('g', { clipPath: 'url(#eco-longrun-clip)' },
+        h('line', { x1: ppx(0), y1: ppy(lines.preyLineTop), x2: ppx(lines.preyLineEnd), y2: ppy(0), stroke: col.prey, strokeWidth: 2, strokeDasharray: '10 5', 'data-eco-balance': 'prey' }),
+        h('line', { x1: ppx(lines.predLinePrey), y1: pbox.y0, x2: ppx(lines.predLinePrey), y2: pbox.y1, stroke: col.pred, strokeWidth: 2, strokeDasharray: '2 4 10 4', 'data-eco-balance': 'pred' })),
+      !playing && h('polyline', { points: phasePts(maxIndex), fill: 'none', stroke: col.guide, strokeWidth: 1.5, opacity: 0.25 }),
+      h('polyline', { points: phasePts(cursor), fill: 'none', stroke: col.guide, strokeWidth: 2.5, strokeLinejoin: 'round', 'data-eco-series': 'phase' }),
+      lines && lines.balance && h('circle', { cx: ppx(lines.balance.prey), cy: ppy(lines.balance.pred), r: 7, fill: 'none', stroke: col.ink, strokeWidth: 2.5, 'data-eco-balance': 'point' }),
+      h('circle', { cx: ppx(long.data[0].prey), cy: ppy(long.data[0].pred), r: 5, fill: col.bg, stroke: col.guide, strokeWidth: 2 }),
+      h('circle', { cx: ppx(now.prey), cy: ppy(now.pred), r: 6.5, fill: col.guide, stroke: col.bg, strokeWidth: 2, 'data-eco-marker': 'phase' })
+    );
+
+    var barRow = function(label, value, color, glyph, key) {
+      return h('div', { key: key, className: 'flex items-center gap-2 text-xs', style: { color: col.ink } },
+        h('span', { style: { width: 118, flexShrink: 0, fontWeight: 700 } }, glyph + ' ' + label),
+        h('span', { 'aria-hidden': 'true', style: { flex: 1, height: 12, background: hc ? '#222222' : '#f1f5f9', borderRadius: 6, overflow: 'hidden', border: '1px solid ' + col.border } },
+          h('span', { style: { display: 'block', height: '100%', width: Math.max(0, Math.min(100, value / maxY * 100)) + '%', background: color } })),
+        h('strong', { style: { width: 34, textAlign: 'right', fontVariantNumeric: 'tabular-nums' } }, Math.round(value)));
+    };
+    var btn = function(label, onClick, disabled, key, pressed) {
+      return h('button', { key: key, type: 'button', onClick: onClick, disabled: disabled, 'aria-pressed': pressed,
+        style: { minHeight: 44, minWidth: 64, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, border: '2px solid ' + col.guide, background: col.bg, color: col.ink, opacity: disabled ? 0.5 : 1 } }, label);
+    };
+    var verdict = long.choice
+      ? (choice === long.choice ? 'Your prediction matches the model: ' : 'Your prediction differs from the model: ') + choiceLabel(long.choice).toLowerCase() + '.'
+      : 'This run left the teaching range, so no match is shown.';
+    return h('section', { 'data-eco-fig': 'longrun', 'data-eco-longrun': 'shown', className: 'space-y-2', style: wrapStyle }, head,
+      h('div', { role: 'status', 'aria-live': 'polite', 'data-eco-longrun-result': long.choice || 'none', className: 'text-xs', style: { color: col.ink, borderLeft: '4px solid ' + col.guide, paddingLeft: 8 } },
+        h('strong', null, 'Model, ' + longTime + ' time units: ' + long.summary.label + '. '), verdict,
+        h('span', { style: { display: 'block' } }, 'You predicted: ' + choiceLabel(choice).toLowerCase() + '.')),
+      h('div', { className: 'flex flex-wrap items-center gap-1' },
+        btn(playing ? '⏸ Pause' : '▶ Play', function() { if (playing) setPlaying(false); else if (ecoPrefersReducedMotion()) setCursor(maxIndex); else setPlaying(true); }, false, 'play', playing),
+        btn('Start', function() { setPlaying(false); setCursor(0); }, cursor <= 0, 'start'),
+        btn('End', function() { setPlaying(false); setCursor(maxIndex); }, cursor >= maxIndex, 'end'),
+        h('label', { className: 'flex-1 text-xs font-bold', style: { minWidth: 160, color: col.ink } },
+          h('span', { className: 'block' }, 'Time ' + (cursor * ECO_MODEL_TIME_STEP).toFixed(1) + ' of ' + longTime),
+          h('input', { type: 'range', min: 0, max: maxIndex, step: 1, value: cursor, 'data-eco-longrun-time': 'true', 'aria-label': 'Longer run time',
+            'aria-valuetext': 'Time ' + (cursor * ECO_MODEL_TIME_STEP).toFixed(1) + ': ' + preyName + ' ' + Math.round(now.prey) + ', ' + predName + ' ' + Math.round(now.pred),
+            onChange: function(e) { setPlaying(false); setCursor(parseInt(e.target.value, 10) || 0); }, style: { width: '100%', minHeight: 28, accentColor: col.guide } }))),
+      h('div', { className: 'space-y-1', 'data-eco-longrun-bars': 'true' },
+        barRow(preyName, now.prey, col.prey, '●', 'b1'),
+        barRow(predName, now.pred, col.pred, '■', 'b2'),
+        barRow('No predators', aloneNow.prey, col.alone, '▲', 'b3')),
+      h('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-3' },
+        h('figure', { style: { margin: 0, minWidth: 0 } }, timeChart,
+          h('figcaption', { className: 'text-xs', style: { color: col.ink, marginTop: 4 } },
+            h('span', { className: 'block' }, '● solid: ' + preyName + '   ■ dashed: ' + predName),
+            h('span', { className: 'block' }, '▲ dotted: ' + preyName.toLowerCase() + ' with no ' + predName.toLowerCase() + ' (same model)'),
+            h('span', { className: 'block' }, 'Long dashes: carrying capacity K. With no predators, prey move toward K and level off there.'))),
+        h('figure', { style: { margin: 0, minWidth: 0 }, 'data-eco-advanced': 'true' }, phase,
+          h('figcaption', { className: 'text-xs', style: { color: col.ink, marginTop: 4 } },
+            h('span', { className: 'block' }, 'The path shows both groups at once. It starts at the open dot.'),
+            lines && h('span', { className: 'block' }, 'Long dashes: on this line ' + preyName.toLowerCase() + ' stop rising or falling.'),
+            lines && h('span', { className: 'block' }, 'Dash-dot line: on this line ' + predName.toLowerCase() + ' stop rising or falling.'),
+            lines && lines.balance && h('span', { className: 'block' }, 'Ring: the balance point, where both lines cross.')))),
+      h('p', { className: 'text-xs', style: { color: col.ink, margin: 0 } }, 'A model, not a forecast: it uses your r, a, b, d and K. Real populations also change with weather, disease and space.')
+    );
+  }
+
+  // Food-web ripple: how many feeding links separate each group from the
+  // changed group (breadth-first over the tool's own ECO_WEB_LINKS, in either
+  // direction), plus each group's experiment-minus-baseline value at the cursor.
+  function ecoWebHops(sourceId, enabled) {
+    var hops = {};
+    if (!sourceId || !enabled || !enabled[sourceId]) return hops;
+    hops[sourceId] = 0;
+    var queue = [sourceId];
+    while (queue.length) {
+      var id = queue.shift();
+      ECO_WEB_LINKS.forEach(function(link) {
+        if (!enabled[link.food] || !enabled[link.consumer]) return;
+        var other = link.food === id ? link.consumer : link.consumer === id ? link.food : null;
+        if (other && hops[other] == null) { hops[other] = hops[id] + 1; queue.push(other); }
+      });
+    }
+    return hops;
+  }
+  function ecoWebRippleSource(config) {
+    if (!config) return null;
+    if (config.event === 'remove' || config.event === 'reduce') return config.target;
+    if (config.event === 'drought') return 'plants';
+    return null;
+  }
+  function ecoWebRipple(pair, config, cursor) {
+    if (!pair || !Array.isArray(pair.baseline) || !Array.isArray(pair.experiment) || !pair.experiment.length || !config) return [];
+    var c = Math.max(0, Math.min(pair.experiment.length - 1, Math.round(Number(cursor) || 0)));
+    var source = ecoWebRippleSource(config), hops = ecoWebHops(source, config.enabled);
+    return ECO_WEB_SPECIES.filter(function(sp) { return !sp.optional || config.enabled[sp.id]; }).map(function(sp) {
+      var base = pair.baseline[c].values[sp.id], exp = pair.experiment[c].values[sp.id], delta = exp - base;
+      return { id: sp.id, baseline: base, experiment: exp, delta: delta,
+        direction: !config.enabled[sp.id] ? 'none' : Math.abs(delta) < 0.05 ? 'same' : delta > 0 ? 'up' : 'down',
+        hops: hops[sp.id] == null ? null : hops[sp.id], source: sp.id === source && !!config.enabled[sp.id],
+        removed: !!config.enabled[sp.id] && config.event === 'remove' && sp.id === source && c >= config.eventStep };
+    });
+  }
+  var ECO_WEB_LEVELS = [
+    { id: 'top', label: 'Meat and insect eaters', roles: ['Predator', 'Insectivore'] },
+    { id: 'mid', label: 'Plant eaters', roles: ['Herbivore'] },
+    { id: 'base', label: 'Plants', roles: ['Producer'] }
+  ];
+  function ecoWebPyramid(values, enabled) {
+    values = values || {}; enabled = enabled || {};
+    return ECO_WEB_LEVELS.map(function(level) {
+      var members = ECO_WEB_SPECIES.filter(function(sp) { return level.roles.indexOf(sp.role) >= 0 && !!enabled[sp.id]; }).map(function(sp) {
+        var v = Number(values[sp.id]);
+        return { id: sp.id, name: sp.name, value: isFinite(v) && v > 0 ? v : 0, efficiency: sp.efficiency };
+      });
+      return { id: level.id, label: level.label, total: members.reduce(function(sum, m) { return sum + m.value; }, 0), members: members };
+    });
+  }
+  function ecoWebPyramidWidth(total, maxTotal) {
+    return maxTotal > 0 ? Math.max(0, Math.min(100, total / maxTotal * 100)) : 0;
+  }
+
+  function EcoWebPyramid(props) {
+    var React = props.React, h = React.createElement, pair = props.result, config = props.config;
+    var c = Math.max(0, Math.min(pair.experiment.length - 1, Math.round(Number(props.cursor) || 0)));
+    var columns = [
+      { id: 'baseline', label: 'Baseline', levels: ecoWebPyramid(pair.baseline[c].values, config.enabled) },
+      { id: 'experiment', label: 'Experiment', levels: ecoWebPyramid(pair.experiment[c].values, config.enabled) }
+    ];
+    var maxTotal = 0;
+    columns.forEach(function(col) { col.levels.forEach(function(level) { maxTotal = Math.max(maxTotal, level.total); }); });
+    var consumers = ECO_WEB_SPECIES.filter(function(sp) { return sp.efficiency != null && config.enabled[sp.id]; });
+    return h('div', { className: 'efw-card efw-stack', 'data-eco-fig': 'pyramid', 'data-efw-pyramid': 'true' },
+      h('div', { className: 'efw-row', style: { justifyContent: 'space-between' } }, h('h4', null, 'Biomass at each feeding level'), h('strong', null, 'Time ' + (c / 10).toFixed(1))),
+      h('p', null, 'Each bar is the total biomass index of one feeding level. Both runs use the same scale.'),
+      h('div', { className: 'efw-pyramid-grid' }, columns.map(function(col) {
+        return h('div', { key: col.id, className: 'efw-pyramid', role: 'img', 'data-efw-pyramid-run': col.id,
+          'aria-label': col.label + ' at time ' + (c / 10).toFixed(1) + ': ' + col.levels.map(function(level) { return level.label + ' ' + ecoWebFormat(level.total); }).join(', ') + '.' },
+          h('strong', { className: 'efw-pyramid-title' }, col.label),
+          col.levels.map(function(level) {
+            var width = ecoWebPyramidWidth(level.total, maxTotal);
+            return h('div', { key: level.id, className: 'efw-pyramid-level', 'data-efw-level': level.id },
+              h('span', { className: 'efw-pyramid-label' }, level.label + ' ', h('b', null, ecoWebFormat(level.total))),
+              h('span', { className: 'efw-pyramid-track', 'aria-hidden': 'true' },
+                h('span', { className: 'efw-pyramid-bar efw-pyramid-' + level.id, 'data-efw-width': width.toFixed(2), style: { width: width + '%' } })));
+          }));
+      })),
+      consumers.length > 0 && h('small', null, 'In this model a consumer turns only part of what it eats into its own biomass (' +
+        consumers.map(function(sp) { return sp.name + ' ' + Math.round(sp.efficiency * 100) + '%'; }).join(', ') + '). The rest does not reach the next level. These rates are teaching values, not field measurements.'),
+      (function() {
+        var flipped = columns.filter(function(col) { return col.levels[0].total > col.levels[1].total || col.levels[1].total > col.levels[2].total; }).map(function(col) { return col.label.toLowerCase(); });
+        return flipped.length ? h('p', { 'data-efw-pyramid-flipped': flipped.join(' ') }, 'Look closely: in the ' + flipped.join(' and the ') + ', a higher level holds more than the level below it at this time. Can that last? Move the time slider to check.') : null;
+      })());
+  }
+
+  window.StemLab.ecosystemVisuals = { longRun: ecoLongRun, longRunSteps: ECO_LONG_RUN_STEPS, longRunChoices: ECO_LONG_RUN_CHOICES, choiceKey: ecoLongRunChoiceKey, matchesRun: ecoLongRunMatchesRun, maxY: ecoLongRunMaxY, timePoint: ecoTimeChartPoint, phaseLines: ecoPhaseLines, playCursor: ecoPlayCursor, derivative: ecoDerivative, runModel: runEcoPopulationModel, webHops: ecoWebHops, webRippleSource: ecoWebRippleSource, webRipple: ecoWebRipple, webPyramid: ecoWebPyramid, webPyramidWidth: ecoWebPyramidWidth };
 
   // ── Badge definitions (20 total) ──
   var BADGES = [
@@ -8640,7 +9016,8 @@ function EcoPairMeasurement(props) {
       var preyDeath = _ecoParam(d.preyDeath, 'preyDeath', 0.005);
       var predBirth = _ecoParam(d.predBirth, 'predBirth', 0.005);
       var predDeath = _ecoParam(d.predDeath, 'predDeath', 0.1);
-      var data = d.data || [];
+      // A saved run is INPUT: a null or string sample threw in analyzeKeyMoments and blanked the tool.
+      var data = Array.isArray(d.data) ? d.data.filter(function(sample) { return !!sample && typeof sample === 'object'; }) : [];
       var steps = d.steps || 0;
       var livePopHistory = d.livePopHistory || [];
       var ecoGraphView = d.ecoGraphView || 'population';
@@ -9793,14 +10170,14 @@ function EcoPairMeasurement(props) {
           var yy = pad + gl * ((H - 2 * pad) / 4);
           var val = Math.round(maxY - gl * (maxY / 4));
           gridLines.push(h('line', { key: 'gl' + gl, x1: pad, y1: yy, x2: W - pad, y2: yy, stroke: '#334155', strokeWidth: 0.5 }));
-          gridLines.push(h('text', { key: 'gt' + gl, x: pad - 4, y: yy + 3, textAnchor: 'end', fill: '#94a3b8', fontSize: 8 }, val));
+          gridLines.push(h('text', { key: 'gt' + gl, x: pad - 4, y: yy + 5, textAnchor: 'end', fill: '#475569', fontSize: 17 }, val));
         }
 
         // X axis labels
         var xLabels = [];
         for (var xl = 0; xl <= 4; xl++) {
           var xIdx = Math.round(xl * (data.length - 1) / 4);
-          xLabels.push(h('text', { key: 'xl' + xl, x: sx(xIdx), y: H - pad + 14, textAnchor: 'middle', fill: '#94a3b8', fontSize: 8 }, data[xIdx].step));
+          xLabels.push(h('text', { key: 'xl' + xl, x: sx(xIdx), y: H - pad + 16, textAnchor: 'middle', fill: '#475569', fontSize: 17 }, data[xIdx].step));
         }
 
         // Prey line
@@ -9847,28 +10224,28 @@ function EcoPairMeasurement(props) {
           h('line', { x1: pad, y1: H - pad, x2: W - pad, y2: H - pad, stroke: '#475569', strokeWidth: 1 }),
           // Carrying capacity dashed line — only when within the plotted range; the label is now
           // right-anchored INSIDE the plot (it used to overflow past the viewBox at x = W - pad + 2)
-          kVisible && h('line', { x1: pad, y1: carryY, x2: W - pad, y2: carryY, stroke: '#f59e0b', strokeWidth: 1.5, strokeDasharray: '6,4', opacity: 0.7 }),
+          kVisible && h('line', { x1: pad, y1: carryY, x2: W - pad, y2: carryY, stroke: '#b45309', strokeWidth: 1.5, strokeDasharray: '6,4' }),
           kVisible
-            ? h('text', { x: W - pad - 2, y: carryY - 3, textAnchor: 'end', fill: '#f59e0b', fontSize: 7 }, 'K=' + carryingCapacity)
-            : h('text', { x: W - pad - 2, y: pad + 8, textAnchor: 'end', fill: '#f59e0b', fontSize: 7 }, 'K=' + carryingCapacity + ' ↑'),
+            ? h('text', { x: W - pad - 2, y: carryY - 4, textAnchor: 'end', fill: '#92400e', fontSize: 17, fontWeight: 'bold' }, 'K=' + carryingCapacity)
+            : h('text', { x: W - pad - 2, y: pad - 6, textAnchor: 'end', fill: '#92400e', fontSize: 17, fontWeight: 'bold' }, 'K=' + carryingCapacity + ' ↑'),
           // Areas
           h('polygon', { points: preyAreaPts, fill: 'url(#eco-prey-grad)' }),
           h('polygon', { points: predAreaPts, fill: 'url(#eco-pred-grad)' }),
-          // Lines
-          h('polyline', { points: preyPts, fill: 'none', stroke: '#22c55e', strokeWidth: 2 }),
-          h('polyline', { points: predPts, fill: 'none', stroke: '#ef4444', strokeWidth: 2 }),
+          // Lines: prey solid, predators dashed, so the two never depend on color alone.
+          h('polyline', { points: preyPts, fill: 'none', stroke: '#16a34a', strokeWidth: 2.5 }),
+          h('polyline', { points: predPts, fill: 'none', stroke: '#dc2626', strokeWidth: 2.5, strokeDasharray: '7 4' }),
           h('line', { x1: popCursorX, y1: pad, x2: popCursorX, y2: H - pad, stroke: '#7c3aed', strokeWidth: 1.5, strokeDasharray: '3,3' }),
           h('circle', { cx: popCursorX, cy: sy(popCursorPoint.prey), r: 4.5, fill: '#22c55e', stroke: '#fff', strokeWidth: 1.5 }),
           h('rect', { x: popCursorX - 4.5, y: sy(popCursorPoint.pred) - 4.5, width: 9, height: 9, fill: '#ef4444', stroke: '#fff', strokeWidth: 1.5 }),
           // End dots
-          h('circle', { cx: sx(data.length - 1), cy: sy(lastData.prey), r: 4, fill: '#22c55e' }),
-          h('circle', { cx: sx(data.length - 1), cy: sy(lastData.pred), r: 4, fill: '#ef4444' }),
-          // End labels
-          h('text', { x: sx(data.length - 1) + 6, y: sy(lastData.prey) + 3, fill: '#22c55e', fontSize: 11, fontWeight: 'bold' }, lastData.prey),
-          h('text', { x: sx(data.length - 1) + 6, y: sy(lastData.pred) + 3, fill: '#ef4444', fontSize: 11, fontWeight: 'bold' }, lastData.pred),
+          h('circle', { cx: sx(data.length - 1), cy: sy(lastData.prey), r: 4, fill: '#16a34a' }),
+          h('rect', { x: sx(data.length - 1) - 4, y: sy(lastData.pred) - 4, width: 8, height: 8, fill: '#dc2626' }),
+          // End labels (rounded: the exact values are in the stats and CSV)
+          h('text', { x: sx(data.length - 1) + 6, y: sy(lastData.prey) + 5, fill: '#15803d', fontSize: 17, fontWeight: 'bold' }, Math.round(lastData.prey)),
+          h('text', { x: sx(data.length - 1) + 6, y: sy(lastData.pred) + 5, fill: '#b91c1c', fontSize: 17, fontWeight: 'bold' }, Math.round(lastData.pred)),
           // Axis labels
-          h('text', { x: W / 2, y: H - 4, textAnchor: 'middle', fill: '#94a3b8', fontSize: 9 }, __alloT('stem.ecosystem.axis_time_steps', 'Time Steps')),
-          h('text', { x: 8, y: H / 2, textAnchor: 'middle', fill: '#94a3b8', fontSize: 11, transform: 'rotate(-90, 8, ' + (H / 2) + ')' }, __alloT('stem.ecosystem.axis_population', 'Population'))
+          h('text', { x: W / 2, y: H - 1, textAnchor: 'middle', fill: '#475569', fontSize: 17 }, __alloT('stem.ecosystem.axis_time_steps', 'Time Steps')),
+          h('text', { x: 4, y: 15, textAnchor: 'start', fill: '#475569', fontSize: 17 }, __alloT('stem.ecosystem.axis_population', 'Population'))
         );
       };
 
@@ -10032,9 +10409,11 @@ function EcoPairMeasurement(props) {
             h('circle', { cx: sx(data[0].prey), cy: sy(data[0].pred), r: 5, fill: '#22c55e', stroke: '#fff', strokeWidth: 1 }),
             // End dot
             h('circle', { cx: sx(data[data.length - 1].prey), cy: sy(data[data.length - 1].pred), r: 5, fill: '#ef4444', stroke: '#fff', strokeWidth: 1 }),
+            // Shared replay step (the same cursor as the population chart)
+            h('path', { 'data-eco-phase-replay': replayCursor, d: (function() { var rp = data[Math.min(data.length - 1, replayCursor)] || data[0]; var rx = sx(rp.prey), ry = sy(rp.pred); return 'M' + rx + ' ' + (ry - 7) + 'L' + (rx + 7) + ' ' + ry + 'L' + rx + ' ' + (ry + 7) + 'L' + (rx - 7) + ' ' + ry + 'Z'; })(), fill: '#7c3aed', stroke: '#fff', strokeWidth: 1.5 }),
             // Axis labels
-            h('text', { x: W / 2, y: H - 4, textAnchor: 'middle', fill: '#94a3b8', fontSize: 9 }, 'Prey population \u2014 ' + activeScenario.prey.label),
-            h('text', { x: 8, y: H / 2, textAnchor: 'middle', fill: '#94a3b8', fontSize: 11, transform: 'rotate(-90, 8, ' + (H / 2) + ')' }, 'Predator population \u2014 ' + activeScenario.predator.label)
+            h('text', { x: W / 2, y: H - 3, textAnchor: 'middle', fill: '#475569', fontSize: 17 }, 'Prey \u2014 ' + activeScenario.prey.label),
+            h('text', { x: 14, y: H / 2, textAnchor: 'middle', fill: '#475569', fontSize: 17, transform: 'rotate(-90, 14, ' + (H / 2) + ')' }, 'Predators \u2014 ' + activeScenario.predator.label)
           ),
           h('div', { className: 'flex gap-3 text-xs text-slate-600 mt-1 justify-center' },
             h('span', null, '\uD83D\uDD04 ' + __alloT('stem.ecosystem.cycles_label', 'Cycles: ') + cycles),
@@ -13317,18 +13696,18 @@ function EcoPairMeasurement(props) {
                       var value = maxPop * fraction;
                       return h('g', { key: 'live-tick-' + fraction },
                         h('line', { x1: pad, x2: W - pad, y1: lsy(value), y2: lsy(value), stroke: 'var(--eco-axis)', opacity: 0.25 }),
-                        h('text', { x: pad - 5, y: lsy(value) + 3, textAnchor: 'end', fontSize: 10, fill: 'var(--eco-copy)' }, Math.round(value)));
+                        h('text', { x: pad - 5, y: lsy(value) + 3, textAnchor: 'end', fontSize: 17, fill: 'var(--eco-copy)' }, Math.round(value)));
                     }),
-                    h('text', { x: pad, y: H - 5, fontSize: 10, fill: 'var(--eco-copy)' }, 'Earlier'),
-                    h('text', { x: W - pad, y: H - 5, textAnchor: 'end', fontSize: 10, fill: 'var(--eco-copy)' }, 'Now'),
+                    h('text', { x: pad, y: H - 5, fontSize: 17, fill: 'var(--eco-copy)' }, 'Earlier'),
+                    h('text', { x: W - pad, y: H - 5, textAnchor: 'end', fontSize: 17, fill: 'var(--eco-copy)' }, 'Now'),
                     // Axes
                     h('line', { x1: pad, y1: pad, x2: pad, y2: H - pad, stroke: 'var(--eco-axis)', strokeWidth: 1 }),
                     h('line', { x1: pad, y1: H - pad, x2: W - pad, y2: H - pad, stroke: 'var(--eco-axis)', strokeWidth: 1 }),
                     // Carrying capacity dashed line — drawn only when in range; label right-anchored inside the plot
                     lKVisible && h('line', { x1: pad, y1: kcLineY, x2: W - pad, y2: kcLineY, stroke: 'var(--eco-capacity)', strokeWidth: 1.5, strokeDasharray: '6,4', opacity: 0.7 }),
                     lKVisible
-                      ? h('text', { x: W - pad - 2, y: kcLineY - 3, textAnchor: 'end', fill: 'var(--eco-capacity)', fontSize: 10 }, 'K=' + carryingCapacity)
-                      : h('text', { x: W - pad - 2, y: pad + 8, textAnchor: 'end', fill: 'var(--eco-capacity)', fontSize: 10 }, 'K=' + carryingCapacity + ' ↑'),
+                      ? h('text', { x: W - pad - 2, y: kcLineY - 3, textAnchor: 'end', fill: 'var(--eco-capacity)', fontSize: 17 }, 'K=' + carryingCapacity)
+                      : h('text', { x: W - pad - 2, y: pad + 8, textAnchor: 'end', fill: 'var(--eco-capacity)', fontSize: 17 }, 'K=' + carryingCapacity + ' ↑'),
                     // Areas
                     h('polygon', { points: preyAreaPts2, fill: 'url(#eco-live-prey)' }),
                     h('polygon', { points: predAreaPts2, fill: 'url(#eco-live-pred)' }),
@@ -13731,9 +14110,9 @@ function EcoPairMeasurement(props) {
             h('p', { className: 'text-xs font-bold text-slate-700' + onHostInk }, '\uD83D\uDCC8 ' + __alloT('stem.ecosystem.logistic_pp_approx', 'Logistic Predator-Prey Approximation')),
             buildPopSVG(),
             // Legend
-            h('div', { className: 'flex gap-4 justify-center text-[0.6875rem]' },
-              h('span', { className: 'flex items-center gap-1' }, h('span', { className: 'inline-block w-2 h-2 rounded-full bg-green-500' }), __alloT('stem.ecosystem.prey', 'Prey') + ' (\uD83D\uDC07)'),
-              h('span', { className: 'flex items-center gap-1' }, h('span', { className: 'inline-block w-2 h-2 rounded-full bg-red-500' }), __alloT('stem.ecosystem.predators', 'Predators') + ' (\uD83E\uDD8A)'),
+            h('div', { className: 'flex flex-wrap gap-x-4 gap-y-1 justify-center text-[0.6875rem]' },
+              h('span', { className: 'flex items-center gap-1' }, h('span', { 'aria-hidden': 'true', style: { width: 22, borderTop: '3px solid #16a34a' } }), h('span', { className: 'inline-block w-2 h-2 rounded-full bg-green-600' }), __alloT('stem.ecosystem.prey', 'Prey') + ' (\uD83D\uDC07)'),
+              h('span', { className: 'flex items-center gap-1' }, h('span', { 'aria-hidden': 'true', style: { width: 22, borderTop: '3px dashed #dc2626' } }), h('span', { className: 'inline-block w-2 h-2 bg-red-600' }), __alloT('stem.ecosystem.predators', 'Predators') + ' (\uD83E\uDD8A)'),
               h('span', { className: 'flex items-center gap-1' }, h('span', { className: 'inline-block w-3 h-0.5 bg-amber-500', style: { borderBottom: '1px dashed #f59e0b' } }), 'K'),
               h('span', { className: 'flex items-center gap-1 text-violet-700' }, '\u25C6 Replay')
             ),
@@ -13755,7 +14134,8 @@ function EcoPairMeasurement(props) {
                 h('div', { className: 'text-[0.6875rem] text-slate-600' }, __alloT('stem.ecosystem.steps_label', 'Steps')),
                 h('div', { className: 'text-sm font-bold text-slate-600' }, steps)
               )
-            )
+            ),
+            h(EcoLongRunLab, { React: React, t: __alloT, params: getModelParameters(), runData: data, scenario: activeScenario, isContrast: isContrast, announce: announceToSR })
           ),
 
           // ── Phase Portrait (post-simulation) ──
@@ -13964,7 +14344,8 @@ function EcoPairMeasurement(props) {
             buildPhaseSVG(),
             h('div', { className: 'flex gap-3 justify-center text-[0.6875rem]' },
               h('span', { className: 'flex items-center gap-1' }, h('span', { className: 'inline-block w-2 h-2 rounded-full bg-green-500' }), __alloT('stem.ecosystem.start', 'Start')),
-              h('span', { className: 'flex items-center gap-1' }, h('span', { className: 'inline-block w-2 h-2 rounded-full bg-red-500' }), __alloT('stem.ecosystem.end', 'End'))
+              h('span', { className: 'flex items-center gap-1' }, h('span', { className: 'inline-block w-2 h-2 rounded-full bg-red-500' }), __alloT('stem.ecosystem.end', 'End')),
+              h('span', { className: 'flex items-center gap-1 text-violet-700' }, '◆ ' + __alloT('stem.ecosystem.phase_replay_step', 'Replay step'))
             )
           ),
 

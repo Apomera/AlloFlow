@@ -766,6 +766,92 @@ window.StemLab = window.StemLab || {
     };
   }
 
+  // Ripple tank drawing frame. The readouts above (and the probe) measure a
+  // 400 x 210 tank, so the canvas draws that same tank at ONE uniform scale,
+  // centered. Lambda and the source gap then keep the model's ratio at every
+  // screen width (before, a fixed-pixel gap hid every nodal line on desktop).
+  function waveRippleFrame(cW, cH) {
+    var w = Math.max(1, Number(cW) || 1), h = Math.max(1, Number(cH) || 1);
+    var s = Math.min(w / 400, h / 210);
+    return { s: s, ox: (w - 400 * s) / 2, oy: (h - 210 * s) / 2 };
+  }
+  function waveRippleLambdaPx(freq, cW, cH) {
+    return (400 / Math.max(0.5, (Number(freq) || 1) * 2)) * waveRippleFrame(cW, cH).s;
+  }
+  // Fractions (0..1) <-> canvas px. Ripple fractions live in the model tank;
+  // every other mode uses the whole canvas, as before.
+  function waveFracToCanvas(mode, fx, fy, cW, cH) {
+    if (mode === 'ripple') {
+      var fr = waveRippleFrame(cW, cH);
+      return { x: fr.ox + fx * 400 * fr.s, y: fr.oy + fy * 210 * fr.s };
+    }
+    return { x: fx * cW, y: fy * cH };
+  }
+  function waveCanvasToFrac(mode, x, y, cW, cH) {
+    if (mode === 'ripple') {
+      var fr = waveRippleFrame(cW, cH);
+      return { fx: (x - fr.ox) / (400 * fr.s), fy: (y - fr.oy) / (210 * fr.s) };
+    }
+    return { fx: x / Math.max(1, cW), fy: y / Math.max(1, cH) };
+  }
+  // Source centers in canvas px: dragged fractions or the slider-driven gap.
+  function waveRippleSourcesPx(sep, src1, src2, cW, cH) {
+    var fr = waveRippleFrame(cW, cH);
+    var gap = (Number(sep) || 80) * fr.s;
+    var c = { x: fr.ox + 200 * fr.s, y: fr.oy + 105 * fr.s };
+    return {
+      s1: src1 ? waveFracToCanvas('ripple', src1.fx, src1.fy, cW, cH) : { x: c.x - gap / 2, y: c.y },
+      s2: src2 ? waveFracToCanvas('ripple', src2.fx, src2.fy, cW, cH) : { x: c.x + gap / 2, y: c.y },
+      sepPx: gap
+    };
+  }
+
+  // Canvas HUD layout. The HTML "Live wave" card (top-left), the mode card and
+  // the fullscreen button (top-right) cover y < ~86 CSS px, and the readout chips
+  // cover the bottom ~58 CSS px. Canvas badges go in rows BELOW the top cards.
+  var WAVE_HUD_TOP_CSS = 92;
+  var WAVE_HUD_BOTTOM_CLEAR_CSS = 66;
+  function waveHudRowTop(row, dpr) { return (WAVE_HUD_TOP_CSS + (row || 0) * 24) * (dpr || 2); }
+  // Caliper line: its badge (22 CSS px above the line) takes badge row 2.
+  function waveRulerY(dpr) { return waveHudRowTop(2, dpr) + 22 * (dpr || 2); }
+  // Free-mode lambda bar: one drawn wavelength (cW / f, the same spacing the
+  // wave is drawn with), lifted above the readout chips.
+  function waveFreeLambdaBar(cW, cH, freq, dpr) {
+    var k = dpr || 2;
+    var x0 = 10 * k;
+    return { x0: x0, x1: x0 + cW / Math.max(0.1, Number(freq) || 1), y: cH - WAVE_HUD_BOTTOM_CLEAR_CSS * k - 4 * k };
+  }
+  // Dark pill with measured width; text is 12 CSS px or larger.
+  function waveHudPill(ctx, text, o) {
+    var k = o.dpr || 2;
+    ctx.save();
+    ctx.font = o.font || ('bold ' + (12 * k) + 'px sans-serif');
+    var lines = [String(text)];
+    var w = ctx.measureText(lines[0]).width + 14 * k;
+    // Too wide for a phone canvas: break at the middle " · " into two lines
+    // (never shrink the text below 12 px).
+    if (o.cW && w > o.cW - 8 * k) {
+      var parts = lines[0].split(' · ');
+      if (parts.length > 1) {
+        var cut = Math.ceil(parts.length / 2);
+        lines = [parts.slice(0, cut).join(' · '), parts.slice(cut).join(' · ')];
+        w = Math.max(ctx.measureText(lines[0]).width, ctx.measureText(lines[1]).width) + 14 * k;
+      }
+    }
+    var hgt = (lines.length === 1 ? 20 : 36) * k;
+    var x = o.align === 'right' ? o.x - w : (o.align === 'center' ? o.x - w / 2 : o.x);
+    if (o.cW) x = Math.max(4 * k, Math.min(o.cW - w - 4 * k, x));
+    ctx.fillStyle = o.bg || 'rgba(15,23,42,0.88)';
+    ctx.fillRect(x, o.y, w, hgt);
+    if (o.border) { ctx.strokeStyle = o.border; ctx.lineWidth = 1 * k; ctx.strokeRect(x, o.y, w, hgt); }
+    ctx.fillStyle = o.color || '#f8fafc';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (var li = 0; li < lines.length; li++) ctx.fillText(lines[li], x + 7 * k, o.y + 10 * k + li * 16 * k);
+    ctx.restore();
+    return { x: x, y: o.y, w: w, h: hgt };
+  }
+
   function waveQuantizeAdcSample(normVal, adcBitDepth) {
     var bits = Math.round(waveClampNum(adcBitDepth, 2, 16, 8));
     var levels = Math.pow(2, bits);
@@ -2209,7 +2295,7 @@ window.StemLab = window.StemLab || {
       spanMeters = spanCycles * baseWl;
     } else if (s.waveMode === 'ripple') {
       spanCycles = spanFrac * (s.frequency * 2);
-      spanMeters = spanFrac * s.waveSpeed;
+      spanMeters = spanCycles * baseWl;
     } else if (s.waveMode === 'reflection') {
       var wf = s.wallFrac != null ? s.wallFrac : 0.75;
       var f1 = Math.max(0, Math.min(hi, wf) - lo);
@@ -2384,6 +2470,13 @@ window.StemLab = window.StemLab || {
     computeBeatConsonance: waveComputeBeatConsonance,
     computeAcousticAttenuation: waveComputeAcousticAttenuation,
     computeRippleInterferenceGeometry: waveComputeRippleInterferenceGeometry,
+    rippleFrame: waveRippleFrame,
+    rippleLambdaPx: waveRippleLambdaPx,
+    fracToCanvas: waveFracToCanvas,
+    canvasToFrac: waveCanvasToFrac,
+    rippleSourcesPx: waveRippleSourcesPx,
+    hudRowTop: waveHudRowTop,
+    freeLambdaBar: waveFreeLambdaBar,
     quantizeAdcSample: waveQuantizeAdcSample,
     computeDigitalSampling: waveComputeDigitalSampling,
     computeStandingDecomposition: waveComputeStandingDecomposition,
@@ -2678,7 +2771,7 @@ window.StemLab = window.StemLab || {
               ripple1: null, ripple2: null, // null = use default positions; { x, y } when dragged
               wallX: null,                   // null = use default wall pos
               probe: null,                   // { x, y } when Wave Probe is dragged
-              ruler1: null, ruler2: null,    // x-coords (canvas px) when λ-caliper jaws are dragged
+              ruler1: null, ruler2: null,    // x FRACTIONS of the λ-caliper jaws (probe / ripple sources are fractions too)
               activeHandle: null,            // 'r1' | 'r2' | 'wall' | 'probe' | 'ruler1' | 'ruler2' during a drag
               dragOffset: { x: 0, y: 0 }
             };
@@ -2695,35 +2788,48 @@ window.StemLab = window.StemLab || {
                 y: (clientY - rect.top) * (canvasEl.height / rh)
               };
             }
+            // Probe position in canvas px. _drag.probe holds FRACTIONS { fx, fy }
+            // so it maps through the ripple tank frame in Ripple mode.
+            function probeCanvasPt(mode) {
+              var pf = canvasEl._drag.probe;
+              if (!pf) {
+                var _pxDs = parseFloat(canvasEl.dataset.probeX || '0.62');
+                var _pyDs = parseFloat(canvasEl.dataset.probeY || '0.32');
+                pf = { fx: isFinite(_pxDs) ? _pxDs : 0.62, fy: isFinite(_pyDs) ? _pyDs : 0.32 };
+              }
+              return waveFracToCanvas(mode, pf.fx, pf.fy, canvasEl.width, canvasEl.height);
+            }
+            // Caliper jaw x in canvas px; _drag.ruler1/2 hold FRACTIONS.
+            function rulerCanvasX(which, mode) {
+              var rf = which === 1 ? canvasEl._drag.ruler1 : canvasEl._drag.ruler2;
+              if (rf == null) {
+                var rDs = parseFloat(which === 1 ? (canvasEl.dataset.rulerX1 || '0.25') : (canvasEl.dataset.rulerX2 || '0.75'));
+                rf = isFinite(rDs) ? rDs : (which === 1 ? 0.25 : 0.75);
+              }
+              rf = Math.max(0.04, Math.min(0.96, rf));
+              return waveFracToCanvas(mode, rf, 0, canvasEl.width, canvasEl.height).x;
+            }
             // Hit-test the draggable handles for the current mode. Returns
             // the handle id or null.
             function pickHandle(pt) {
               var hitR = 20 * 2; // 20px on-screen × dpr
               var mode = canvasEl.dataset.waveMode || 'free';
               if (mode === 'ripple' && (canvasEl.dataset.rippleBarrier || 'none') === 'none') {
-                var sep = parseFloat(canvasEl.dataset.rippleSeparation || '80') * 2;
-                var defaults1 = { x: canvasEl.width / 2 - sep / 2, y: canvasEl.height / 2 };
-                var defaults2 = { x: canvasEl.width / 2 + sep / 2, y: canvasEl.height / 2 };
-                var r1 = canvasEl._drag.ripple1 || defaults1;
-                var r2 = canvasEl._drag.ripple2 || defaults2;
+                var srcPx = waveRippleSourcesPx(parseFloat(canvasEl.dataset.rippleSeparation || '80'), canvasEl._drag.ripple1, canvasEl._drag.ripple2, canvasEl.width, canvasEl.height);
+                var r1 = srcPx.s1;
+                var r2 = srcPx.s2;
                 if (Math.hypot(pt.x - r1.x, pt.y - r1.y) < hitR) return 'r1';
                 if (Math.hypot(pt.x - r2.x, pt.y - r2.y) < hitR) return 'r2';
               }
               if (canvasEl.dataset.showRuler === 'true') {
-                var rY = Math.round(canvasEl.height * 0.12);
-                var rx1Ds = parseFloat(canvasEl.dataset.rulerX1 || '0.25');
-                var rx2Ds = parseFloat(canvasEl.dataset.rulerX2 || '0.75');
-                var rx1Pos = canvasEl._drag.ruler1 != null ? canvasEl._drag.ruler1 : ((isFinite(rx1Ds) ? rx1Ds : 0.25) * canvasEl.width);
-                var rx2Pos = canvasEl._drag.ruler2 != null ? canvasEl._drag.ruler2 : ((isFinite(rx2Ds) ? rx2Ds : 0.75) * canvasEl.width);
+                var rY = Math.round(waveRulerY(2));
+                var rx1Pos = rulerCanvasX(1, mode);
+                var rx2Pos = rulerCanvasX(2, mode);
                 if (Math.hypot(pt.x - rx1Pos, pt.y - rY) < hitR) return 'ruler1';
                 if (Math.hypot(pt.x - rx2Pos, pt.y - rY) < hitR) return 'ruler2';
               }
               if (canvasEl.dataset.probeEnabled === 'true') {
-                var _pxDs = parseFloat(canvasEl.dataset.probeX || '0.62');
-                var _pyDs = parseFloat(canvasEl.dataset.probeY || '0.32');
-                var pDefX = (isFinite(_pxDs) ? _pxDs : 0.62) * canvasEl.width;
-                var pDefY = (isFinite(_pyDs) ? _pyDs : 0.32) * canvasEl.height;
-                var pPos = canvasEl._drag.probe || { x: pDefX, y: pDefY };
+                var pPos = probeCanvasPt(mode);
                 if (Math.hypot(pt.x - pPos.x, pt.y - pPos.y) < hitR) return 'probe';
               }
               if (mode === 'reflection') {
@@ -2741,27 +2847,15 @@ window.StemLab = window.StemLab || {
               if (!handle) return;
               canvasEl._drag.activeHandle = handle;
               canvasEl.style.cursor = 'grabbing';
-              if (handle === 'r1') {
-                var r1 = canvasEl._drag.ripple1 || { x: pt.x, y: pt.y };
-                canvasEl._drag.dragOffset = { x: r1.x - pt.x, y: r1.y - pt.y };
-              } else if (handle === 'r2') {
-                var r2 = canvasEl._drag.ripple2 || { x: pt.x, y: pt.y };
-                canvasEl._drag.dragOffset = { x: r2.x - pt.x, y: r2.y - pt.y };
-              } else if (handle === 'ruler1') {
-                var r1Ds = parseFloat(canvasEl.dataset.rulerX1 || '0.25');
-                var curR1 = canvasEl._drag.ruler1 != null ? canvasEl._drag.ruler1 : ((isFinite(r1Ds) ? r1Ds : 0.25) * canvasEl.width);
-                canvasEl._drag.dragOffset = { x: curR1 - pt.x, y: 0 };
-              } else if (handle === 'ruler2') {
-                var r2Ds = parseFloat(canvasEl.dataset.rulerX2 || '0.75');
-                var curR2 = canvasEl._drag.ruler2 != null ? canvasEl._drag.ruler2 : ((isFinite(r2Ds) ? r2Ds : 0.75) * canvasEl.width);
-                canvasEl._drag.dragOffset = { x: curR2 - pt.x, y: 0 };
+              if (handle === 'r1' || handle === 'r2') {
+                var rSrcNow = waveRippleSourcesPx(parseFloat(canvasEl.dataset.rippleSeparation || '80'), canvasEl._drag.ripple1, canvasEl._drag.ripple2, canvasEl.width, canvasEl.height);
+                var rHit = handle === 'r1' ? rSrcNow.s1 : rSrcNow.s2;
+                canvasEl._drag.dragOffset = { x: rHit.x - pt.x, y: rHit.y - pt.y };
+              } else if (handle === 'ruler1' || handle === 'ruler2') {
+                var curR = rulerCanvasX(handle === 'ruler1' ? 1 : 2, canvasEl.dataset.waveMode || 'free');
+                canvasEl._drag.dragOffset = { x: curR - pt.x, y: 0 };
               } else if (handle === 'probe') {
-                var _pxDs2 = parseFloat(canvasEl.dataset.probeX || '0.62');
-                var _pyDs2 = parseFloat(canvasEl.dataset.probeY || '0.32');
-                var pCur = canvasEl._drag.probe || {
-                  x: (isFinite(_pxDs2) ? _pxDs2 : 0.62) * canvasEl.width,
-                  y: (isFinite(_pyDs2) ? _pyDs2 : 0.32) * canvasEl.height
-                };
+                var pCur = probeCanvasPt(canvasEl.dataset.waveMode || 'free');
                 canvasEl._drag.dragOffset = { x: pCur.x - pt.x, y: pCur.y - pt.y };
               } else if (handle === 'wall') {
                 canvasEl._drag.dragOffset = { x: 0, y: 0 };
@@ -2781,11 +2875,22 @@ window.StemLab = window.StemLab || {
               // Clamp to canvas
               newX = Math.max(20, Math.min(canvasEl.width - 20, newX));
               newY = Math.max(20, Math.min(canvasEl.height - 20, newY));
-              if (canvasEl._drag.activeHandle === 'r1') canvasEl._drag.ripple1 = { x: newX, y: newY };
-              else if (canvasEl._drag.activeHandle === 'r2') canvasEl._drag.ripple2 = { x: newX, y: newY };
-              else if (canvasEl._drag.activeHandle === 'ruler1') canvasEl._drag.ruler1 = Math.max(canvasEl.width * 0.04, Math.min(canvasEl.width * 0.96, newX));
-              else if (canvasEl._drag.activeHandle === 'ruler2') canvasEl._drag.ruler2 = Math.max(canvasEl.width * 0.04, Math.min(canvasEl.width * 0.96, newX));
-              else if (canvasEl._drag.activeHandle === 'probe') canvasEl._drag.probe = { x: newX, y: newY };
+              var dragMode = canvasEl.dataset.waveMode || 'free';
+              if (canvasEl._drag.activeHandle === 'r1' || canvasEl._drag.activeHandle === 'r2') {
+                // Same 0.05..0.95 clamp as waveNormalizeState, so the saved spot is the drawn spot.
+                var rf = waveCanvasToFrac('ripple', newX, newY, canvasEl.width, canvasEl.height);
+                var rfC = { fx: Math.max(0.05, Math.min(0.95, rf.fx)), fy: Math.max(0.05, Math.min(0.95, rf.fy)) };
+                if (canvasEl._drag.activeHandle === 'r1') canvasEl._drag.ripple1 = rfC; else canvasEl._drag.ripple2 = rfC;
+              }
+              else if (canvasEl._drag.activeHandle === 'ruler1' || canvasEl._drag.activeHandle === 'ruler2') {
+                // Fractions, clamped like waveComputeRulerReadout (0.04..0.96).
+                var rlf = Math.max(0.04, Math.min(0.96, waveCanvasToFrac(dragMode, newX, 0, canvasEl.width, canvasEl.height).fx));
+                if (canvasEl._drag.activeHandle === 'ruler1') canvasEl._drag.ruler1 = rlf; else canvasEl._drag.ruler2 = rlf;
+              }
+              else if (canvasEl._drag.activeHandle === 'probe') {
+                var pfr = waveCanvasToFrac(dragMode, newX, newY, canvasEl.width, canvasEl.height);
+                canvasEl._drag.probe = { fx: Math.max(0, Math.min(1, pfr.fx)), fy: Math.max(0.05, Math.min(0.95, pfr.fy)) };
+              }
               else if (canvasEl._drag.activeHandle === 'wall') canvasEl._drag.wallX = newX;
             }
             function onPointerUp() {
@@ -2795,14 +2900,14 @@ window.StemLab = window.StemLab || {
               // Persist as canvas-size fractions so positions survive remounts and
               // the reflection wall slider tracks where the wall was dragged.
               try {
-                if (hd === 'r1' && canvasEl._drag.ripple1) upd('rippleSrc1', { x: canvasEl._drag.ripple1.x / canvasEl.width, y: canvasEl._drag.ripple1.y / canvasEl.height });
-                else if (hd === 'r2' && canvasEl._drag.ripple2) upd('rippleSrc2', { x: canvasEl._drag.ripple2.x / canvasEl.width, y: canvasEl._drag.ripple2.y / canvasEl.height });
-                else if (hd === 'ruler1' && canvasEl._drag.ruler1 != null) upd('rulerX1', Math.round((canvasEl._drag.ruler1 / canvasEl.width) * 1000) / 1000);
-                else if (hd === 'ruler2' && canvasEl._drag.ruler2 != null) upd('rulerX2', Math.round((canvasEl._drag.ruler2 / canvasEl.width) * 1000) / 1000);
+                if (hd === 'r1' && canvasEl._drag.ripple1) upd('rippleSrc1', { x: canvasEl._drag.ripple1.fx, y: canvasEl._drag.ripple1.fy });
+                else if (hd === 'r2' && canvasEl._drag.ripple2) upd('rippleSrc2', { x: canvasEl._drag.ripple2.fx, y: canvasEl._drag.ripple2.fy });
+                else if (hd === 'ruler1' && canvasEl._drag.ruler1 != null) upd('rulerX1', Math.round(canvasEl._drag.ruler1 * 1000) / 1000);
+                else if (hd === 'ruler2' && canvasEl._drag.ruler2 != null) upd('rulerX2', Math.round(canvasEl._drag.ruler2 * 1000) / 1000);
                 else if (hd === 'probe' && canvasEl._drag.probe) {
                   updPatch({
-                    probeX: Math.round((canvasEl._drag.probe.x / canvasEl.width) * 1000) / 1000,
-                    probeY: Math.round((canvasEl._drag.probe.y / canvasEl.height) * 1000) / 1000
+                    probeX: Math.round(canvasEl._drag.probe.fx * 1000) / 1000,
+                    probeY: Math.round(canvasEl._drag.probe.fy * 1000) / 1000
                   });
                 }
                 else if (hd === 'wall' && canvasEl._drag.wallX != null) upd('wallFrac', Math.round(canvasEl._drag.wallX / canvasEl.width * 100) / 100);
@@ -2827,12 +2932,13 @@ window.StemLab = window.StemLab || {
             var cH = canvasEl.height = (canvasEl.offsetHeight || 210) * 2;
 
             // Restore persisted drag positions (ripple sources / reflection wall / probe).
-            if (d.rippleSrc1) canvasEl._drag.ripple1 = { x: d.rippleSrc1.x * cW, y: d.rippleSrc1.y * cH };
-            if (d.rippleSrc2) canvasEl._drag.ripple2 = { x: d.rippleSrc2.x * cW, y: d.rippleSrc2.y * cH };
+            // Ripple sources and the probe are kept as FRACTIONS (size-independent).
+            if (d.rippleSrc1) canvasEl._drag.ripple1 = { fx: d.rippleSrc1.x, fy: d.rippleSrc1.y };
+            if (d.rippleSrc2) canvasEl._drag.ripple2 = { fx: d.rippleSrc2.x, fy: d.rippleSrc2.y };
             if (d.wallFrac != null) canvasEl._drag.wallX = d.wallFrac * cW;
-            canvasEl._drag.probe = { x: d.probeX * cW, y: d.probeY * cH };
-            canvasEl._drag.ruler1 = d.rulerX1 * cW;
-            canvasEl._drag.ruler2 = d.rulerX2 * cW;
+            canvasEl._drag.probe = { fx: d.probeX, fy: d.probeY };
+            canvasEl._drag.ruler1 = d.rulerX1;
+            canvasEl._drag.ruler2 = d.rulerX2;
 
             var _waveResizeObserver = null;
             function handleWaveResize() {
@@ -2844,12 +2950,9 @@ window.StemLab = window.StemLab || {
               var ry = cH > 0 ? nh / cH : 1;
               cW = canvasEl.width = nw;
               cH = canvasEl.height = nh;
-              if (canvasEl._drag.ripple1) canvasEl._drag.ripple1 = { x: canvasEl._drag.ripple1.x * rx, y: canvasEl._drag.ripple1.y * ry };
-              if (canvasEl._drag.ripple2) canvasEl._drag.ripple2 = { x: canvasEl._drag.ripple2.x * rx, y: canvasEl._drag.ripple2.y * ry };
+              // Ripple sources + probe are fractions: nothing to rescale.
+              void ry;
               if (canvasEl._drag.wallX != null) canvasEl._drag.wallX = canvasEl._drag.wallX * rx;
-              if (canvasEl._drag.probe) canvasEl._drag.probe = { x: canvasEl._drag.probe.x * rx, y: canvasEl._drag.probe.y * ry };
-              if (canvasEl._drag.ruler1 != null) canvasEl._drag.ruler1 = canvasEl._drag.ruler1 * rx;
-              if (canvasEl._drag.ruler2 != null) canvasEl._drag.ruler2 = canvasEl._drag.ruler2 * rx;
             }
             if (typeof ResizeObserver === 'function') {
               try {
@@ -3009,28 +3112,28 @@ window.StemLab = window.StemLab || {
               if (dsR1 !== (ls.rSrc1 || '')) {
                 ls.rSrc1 = dsR1;
                 var p1 = parseCsvPair(dsR1);
-                canvasEl._drag.ripple1 = p1 ? { x: p1.x * cW, y: p1.y * cH } : null;
+                canvasEl._drag.ripple1 = p1 ? { fx: p1.x, fy: p1.y } : null;
               }
               var dsR2 = canvasEl.dataset.rippleSrc2 || '';
               if (dsR2 !== (ls.rSrc2 || '')) {
                 ls.rSrc2 = dsR2;
                 var p2 = parseCsvPair(dsR2);
-                canvasEl._drag.ripple2 = p2 ? { x: p2.x * cW, y: p2.y * cH } : null;
+                canvasEl._drag.ripple2 = p2 ? { fx: p2.x, fy: p2.y } : null;
               }
               var dsPx = canvasEl.dataset.probeX || '';
               var dsPy = canvasEl.dataset.probeY || '';
               if (dsPx !== (ls.probeX || '') || dsPy !== (ls.probeY || '')) {
                 ls.probeX = dsPx; ls.probeY = dsPy;
                 var nPx = parseFloat(dsPx), nPy = parseFloat(dsPy);
-                if (isFinite(nPx) && isFinite(nPy)) canvasEl._drag.probe = { x: nPx * cW, y: nPy * cH };
+                if (isFinite(nPx) && isFinite(nPy)) canvasEl._drag.probe = { fx: nPx, fy: nPy };
               }
               var dsRx1 = canvasEl.dataset.rulerX1 || '';
               var dsRx2 = canvasEl.dataset.rulerX2 || '';
               if (dsRx1 !== (ls.rulerX1 || '') || dsRx2 !== (ls.rulerX2 || '')) {
                 ls.rulerX1 = dsRx1; ls.rulerX2 = dsRx2;
                 var nRx1 = parseFloat(dsRx1), nRx2 = parseFloat(dsRx2);
-                if (isFinite(nRx1)) canvasEl._drag.ruler1 = nRx1 * cW;
-                if (isFinite(nRx2)) canvasEl._drag.ruler2 = nRx2 * cW;
+                if (isFinite(nRx1)) canvasEl._drag.ruler1 = nRx1;
+                if (isFinite(nRx2)) canvasEl._drag.ruler2 = nRx2;
               }
               canvasEl._lastSynced = ls;
             }
@@ -3676,22 +3779,27 @@ window.StemLab = window.StemLab || {
                   var eDecomp = waveComputeStandingDecomposition(0.5, decompPhi, harmonic, boundary);
                   var pePct = Math.round(eDecomp.potentialFrac * 100);
                   var kePct = 100 - pePct;
-                  var dkHudW = Math.min(cW - 20 * dpr, 236 * dpr);
+                  // Measured layout, top-left below the HTML card (was under the chips).
+                  ctx.font = 'bold ' + (12 * dpr) + 'px monospace';
+                  var dkLead = '\u2192y\u208A + \u2190y\u208B';
+                  var dkTail = 'PE ' + pePct + '% KE ' + kePct + '%';
+                  var dkLeadW = ctx.measureText(dkLead).width;
+                  var dkTailW = ctx.measureText('PE 100% KE 100%').width;
+                  var barW0 = 64 * dpr;
+                  var dkHudW = Math.min(cW - 20 * dpr, dkLeadW + barW0 + dkTailW + 30 * dpr);
                   var dkHudH = 22 * dpr;
                   var dkHudX = 10 * dpr;
-                  var dkHudY = cH - dkHudH - 8 * dpr;
+                  var dkHudY = waveHudRowTop(0, dpr);
                   ctx.fillStyle = 'rgba(15,23,42,0.88)';
                   ctx.fillRect(dkHudX, dkHudY, dkHudW, dkHudH);
                   ctx.strokeStyle = 'rgba(56,189,248,0.65)';
                   ctx.lineWidth = 1 * dpr;
                   ctx.strokeRect(dkHudX, dkHudY, dkHudW, dkHudH);
-                  ctx.font = 'bold ' + (8.5 * dpr) + 'px monospace';
                   ctx.textAlign = 'left';
                   ctx.textBaseline = 'middle';
                   ctx.fillStyle = '#7dd3fc';
-                  ctx.fillText('\u2192y\u208A + \u2190y\u208B', dkHudX + 6 * dpr, dkHudY + dkHudH / 2);
-                  var barX0 = dkHudX + 68 * dpr;
-                  var barW0 = 74 * dpr;
+                  ctx.fillText(dkLead, dkHudX + 6 * dpr, dkHudY + dkHudH / 2);
+                  var barX0 = dkHudX + dkLeadW + 14 * dpr;
                   var barY0 = dkHudY + 6 * dpr;
                   var barH0 = 10 * dpr;
                   ctx.fillStyle = '#38bdf8';
@@ -3699,13 +3807,13 @@ window.StemLab = window.StemLab || {
                   ctx.fillStyle = '#f472b6';
                   ctx.fillRect(barX0 + barW0 * eDecomp.potentialFrac, barY0, barW0 * eDecomp.kineticFrac, barH0);
                   ctx.fillStyle = '#f8fafc';
-                  ctx.fillText('PE ' + pePct + '% KE ' + kePct + '%', barX0 + barW0 + 6 * dpr, dkHudY + dkHudH / 2);
+                  ctx.fillText(dkTail, barX0 + barW0 + 6 * dpr, dkHudY + dkHudH / 2);
                   ctx.restore();
                 }
 
                 // Accessible HTML below carries the legend; compact N/A marks stay
                 // on-canvas as direct spatial labels with glowing resonance beacons.
-                ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='bold '+(11*dpr)+'px sans-serif';
+                ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='bold '+(12*dpr)+'px sans-serif';
                 for (var k = 0; k < standGeo.nodePositions.length; k++) {
                   var nx = standGeo.nodePositions[k] * cW;
                   if (!waveHighContrast && typeof ctx.createRadialGradient === 'function') {
@@ -3776,15 +3884,15 @@ window.StemLab = window.StemLab || {
                   ctx.arc(drvX, drvY, 5.5 * dpr, 0, Math.PI * 2);
                   ctx.fill();
                   ctx.shadowBlur = 0;
-                  ctx.font = 'bold ' + (9 * dpr) + 'px sans-serif';
+                  ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                   ctx.fillStyle = '#fde68a';
                   ctx.fillText('DRV', drvX + 12 * dpr, drvY - 9 * dpr);
                   var hudTxt = (resIsPeak ? 'RESONANCE' : 'DETUNED') + ' \u00B7 G=' + resGain.toFixed(1) + '\u00D7 (' + Math.round(resGainNorm * 100) + '%) \u00B7 \u03C6=-' + Math.round(resPhaseDeg) + '\u00B0';
-                  ctx.font = 'bold ' + (10 * dpr) + 'px monospace';
-                  var hudW = Math.min(cW - 20 * dpr, Math.max(175 * dpr, hudTxt.length * 6.3 * dpr + 16 * dpr));
+                  ctx.font = 'bold ' + (12 * dpr) + 'px monospace';
+                  var hudW = Math.min(cW - 20 * dpr, ctx.measureText(hudTxt).width + 16 * dpr);
                   var hudH = 22 * dpr;
                   var hudX = Math.max(8 * dpr, cW - hudW - 10 * dpr);
-                  var hudY = 10 * dpr;
+                  var hudY = waveHudRowTop(1, dpr);
                   ctx.fillStyle = 'rgba(15,23,42,0.88)';
                   ctx.fillRect(hudX, hudY, hudW, hudH);
                   ctx.strokeStyle = resIsPeak ? '#34d399' : '#fbbf24';
@@ -3852,7 +3960,7 @@ window.StemLab = window.StemLab || {
                   ctx.stroke();
                   ctx.shadowBlur = 0;
 
-                  ctx.font = 'bold ' + Math.round(10 * dpr) + 'px sans-serif';
+                  ctx.font = 'bold ' + Math.round(12 * dpr) + 'px sans-serif';
                   ctx.fillStyle = '#22d3ee';
                   ctx.fillText('P\u2081 \u2192', Math.max(8 * dpr, Math.min(cW - 42 * dpr, colSample0.c1 * cW - 14 * dpr)), cH / 2 - colScale - 8 * dpr);
                   ctx.fillStyle = '#f472b6';
@@ -3860,12 +3968,7 @@ window.StemLab = window.StemLab || {
                   ctx.fillText('\u2190 P\u2082', Math.max(8 * dpr, Math.min(cW - 42 * dpr, colSample0.c2 * cW - 14 * dpr)), p2Y);
 
                   var colTag = 'Pulse Collision (' + (collidePolarity === 'same' ? 'Same: 2A Crest' : 'Opposite: Nodal Cancel') + ')';
-                  ctx.font = 'bold ' + Math.round(11 * dpr) + 'px sans-serif';
-                  var colTw = ctx.measureText(colTag).width;
-                  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-                  ctx.fillRect(cW - colTw - 26 * dpr, 12 * dpr, colTw + 16 * dpr, 22 * dpr);
-                  ctx.fillStyle = collidePolarity === 'same' ? '#fde047' : '#c4b5fd';
-                  ctx.fillText(colTag, cW - colTw - 18 * dpr, 27 * dpr);
+                  waveHudPill(ctx, colTag, { x: cW - 10 * dpr, y: waveHudRowTop(0, dpr), align: 'right', dpr: dpr, cW: cW, color: collidePolarity === 'same' ? '#fde047' : '#c4b5fd' });
                   ctx.restore();
                 } else {
                 ctx.lineJoin = 'round';
@@ -3924,12 +4027,7 @@ window.StemLab = window.StemLab || {
                   ctx.arc(pkX, cH / 2 - amp * (dampOn ? Math.exp(-dampAlpha * pktCenter * 3) : 1) * dpr, 4 * dpr, 0, Math.PI * 2);
                   ctx.fill();
                   var vgTag = 'Wave Packet  v_g = ' + dispRatio.toFixed(2) + ' × v_p';
-                  ctx.font = 'bold ' + Math.round(11 * dpr) + 'px sans-serif';
-                  var pkTw = ctx.measureText(vgTag).width;
-                  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-                  ctx.fillRect(cW - pkTw - 26 * dpr, 12 * dpr, pkTw + 16 * dpr, 22 * dpr);
-                  ctx.fillStyle = '#fde047';
-                  ctx.fillText(vgTag, cW - pkTw - 18 * dpr, 27 * dpr);
+                  waveHudPill(ctx, vgTag, { x: cW - 10 * dpr, y: waveHudRowTop(0, dpr), align: 'right', dpr: dpr, cW: cW, color: '#fde047' });
                   ctx.restore();
                 }
                 ctx.save();
@@ -3996,21 +4094,13 @@ window.StemLab = window.StemLab || {
 
                   var matchPct = Math.max(0, Math.round((1 - (ampDiff + freqDiff) / 2) * 100));
 
-                  ctx.fillStyle = matchPct > 90 ? '#22c55e' : matchPct > 60 ? '#eab308' : '#ef4444';
-
-                  ctx.font = 'bold ' + (9 * dpr) + 'px sans-serif';
-
-                  ctx.textAlign = 'right';
-
-                  ctx.fillText('Match: ' + matchPct + '%', (cW / dpr - 8) * dpr, (cH / dpr - 10) * dpr);
+                  // Pills sit above the HTML readout chips (they used to hide under them).
+                  var matchY = cH - (WAVE_HUD_BOTTOM_CLEAR_CSS + 22) * dpr;
+                  waveHudPill(ctx, 'Match: ' + matchPct + '%', { x: cW - 10 * dpr, y: matchY, align: 'right', dpr: dpr, cW: cW, color: matchPct > 90 ? '#4ade80' : matchPct > 60 ? '#facc15' : '#fca5a5' });
 
                   if (matchPct > 90) {
 
-                    ctx.fillStyle = '#22c55e';
-
-                    ctx.font = 'bold ' + (7 * dpr) + 'px sans-serif';
-
-                    ctx.fillText('\u2705 Great match!', (cW / dpr - 8) * dpr, (cH / dpr - 24) * dpr);
+                    waveHudPill(ctx, '\u2705 Great match!', { x: cW - 10 * dpr, y: matchY - 24 * dpr, align: 'right', dpr: dpr, cW: cW, color: '#4ade80' });
 
                   }
 
@@ -4114,12 +4204,7 @@ window.StemLab = window.StemLab || {
                     var modHud = Math.round((2 * Math.min(amp, amp2) / Math.max(1, amp + amp2)) * 100);
                     var lockHud = canvasEl.dataset.intervalLock && canvasEl.dataset.intervalLock !== 'none' ? (' \u00B7 ' + canvasEl.dataset.intervalLock) : '';
                     var bHud = 'Beat ' + beatHzHud + ' Hz \u00B7 Mod ' + modHud + '%' + lockHud;
-                    ctx.font = 'bold ' + Math.round(9 * dpr) + 'px sans-serif';
-                    var bHudW = ctx.measureText(bHud).width + 12 * dpr;
-                    ctx.fillStyle = 'rgba(15,23,42,0.86)';
-                    ctx.fillRect(cW - bHudW - 10 * dpr, 8 * dpr, bHudW, 18 * dpr);
-                    ctx.fillStyle = '#fde68a';
-                    ctx.fillText(bHud, cW - bHudW - 4 * dpr, 20 * dpr);
+                    waveHudPill(ctx, bHud, { x: cW - 10 * dpr, y: waveHudRowTop(1, dpr), align: 'right', dpr: dpr, cW: cW, color: '#fde68a' });
                     ctx.restore();
                   }
 
@@ -4130,17 +4215,15 @@ window.StemLab = window.StemLab || {
 
               } else if (currentMode === 'ripple') {
                 // ========== 2D RIPPLE TANK MODE ==========
-                var rippleCx = cW / 2, rippleCy = cH / 2;
-                var rippleSep = parseFloat(canvasEl.dataset.rippleSeparation || '80') * dpr;
-                // Draggable source positions: fall back to slider-driven defaults
-                // if user hasn't dragged. Once dragged, the drag-state wins.
-                var defR1 = { x: rippleCx - rippleSep / 2, y: rippleCy };
-                var defR2 = { x: rippleCx + rippleSep / 2, y: rippleCy };
-                var pos1 = canvasEl._drag.ripple1 || defR1;
-                var pos2 = canvasEl._drag.ripple2 || defR2;
-                var src1x = pos1.x, src1y = pos1.y;
-                var src2x = pos2.x, src2y = pos2.y;
-                var rippleWL = Math.max(20, cW / (freq * 2));
+                // One uniform scale (the model's 400 x 210 tank, centered) for the
+                // wavelength, the source gap, slits and dragged positions.
+                var rFrame = waveRippleFrame(cW, cH);
+                var rippleCx = rFrame.ox + 200 * rFrame.s, rippleCy = rFrame.oy + 105 * rFrame.s;
+                var rSrcPx = waveRippleSourcesPx(parseFloat(canvasEl.dataset.rippleSeparation || '80'), canvasEl._drag.ripple1, canvasEl._drag.ripple2, cW, cH);
+                var rippleSep = rSrcPx.sepPx;
+                var src1x = rSrcPx.s1.x, src1y = rSrcPx.s1.y;
+                var src2x = rSrcPx.s2.x, src2y = rSrcPx.s2.y;
+                var rippleWL = waveRippleLambdaPx(freq, cW, cH);
                 var rippleDamp = parseFloat(canvasEl.dataset.dampingCoeff || '0.002');
                 var rBarrier = canvasEl.dataset.rippleBarrier || 'none';
                 var rGratingN = Math.max(2, Math.min(6, parseInt(canvasEl.dataset.gratingSlits || '4', 10) || 4));
@@ -4150,15 +4233,18 @@ window.StemLab = window.StemLab || {
                 var rPhaseDiff = parseFloat(canvasEl.dataset.ripplePhaseDiff || '0');
                 if (!isFinite(rPhaseDiff)) rPhaseDiff = 0;
 
-                var barX = cW * 0.30;
-                var rSlitPx = Math.max(10 * dpr, rSlitFrac * cH);
+                // Slit sizes and spacings follow waveComputeRippleInterferenceGeometry
+                // (tank units x rFrame.s), so the drawn d matches the d in the readout.
+                var rS = rFrame.s;
+                var barX = rFrame.ox + 120 * rS;
+                var rSlitPx = Math.max(8 * rS, rSlitFrac * 210 * rS);
                 var rSlitHalf = rSlitPx * 0.5;
-                var slitHalfGap = Math.min(cH * 0.34, Math.max(rippleSep * 0.5, rSlitHalf + 16 * dpr));
+                var slitHalfGap = Math.min(210 * rS * 0.34, Math.max(rippleSep * 0.5, rSlitFrac * 210 * 0.5 * rS + 16 * rS));
                 var slit1Y = rippleCy - slitHalfGap;
                 var slit2Y = rippleCy + slitHalfGap;
-                var obsHalf = Math.max(16 * dpr, rSlitPx * 0.85);
-                var gratingSpan = Math.min(cH * 0.72, Math.max(rippleSep, (rGratingN - 1) * Math.max(rSlitPx * 1.45, 22 * dpr)));
-                var gratingPitch = rGratingN > 1 ? gratingSpan / (rGratingN - 1) : 0;
+                var obsHalf = Math.max(16 * rS, rSlitPx * 0.85);
+                var gratingPitch = rGratingN > 1 ? Math.min((210 * 0.68) / (rGratingN - 1), Math.max(rSlitFrac * 210 + 10, (rippleSep / rS) * 0.48)) * rS : 0;
+                var gratingSpan = gratingPitch * (rGratingN - 1);
                 var gratingTop = rippleCy - gratingSpan * 0.5;
                 var gratingWallHalf = Math.min(rSlitHalf, gratingPitch * 0.34);
                 var gratingCenters = [];
@@ -4319,7 +4405,7 @@ window.StemLab = window.StemLab || {
                     ctx.lineWidth = 1.1 * dpr;
                     ctx.stroke();
                     ctx.fillStyle = '#fff';
-                    ctx.font = 'bold ' + (11 * dpr) + 'px sans-serif';
+                    ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, y); ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
                   }
                   drawSourceHandle(src1x, src1y, 'S\u2081', active === 'r1');
@@ -4353,11 +4439,9 @@ window.StemLab = window.StemLab || {
                   } else {
                     drawWallSeg(rippleCy - obsHalf, rippleCy + obsHalf);
                   }
-                  ctx.fillStyle = 'rgba(226,232,240,0.9)';
-                  ctx.font = 'bold ' + (10 * dpr) + 'px sans-serif';
                   var barLabel = rBarrier === 'singleSlit' ? 'Single Slit' : rBarrier === 'doubleSlit' ? 'Double Slit' : rBarrier === 'grating' ? ('Grating (' + rGratingN + ' Slits)') : 'Obstacle';
-                  ctx.fillText(barLabel, barX + 10 * dpr, 18 * dpr);
                   ctx.restore();
+                  waveHudPill(ctx, barLabel, { x: barX + 10 * dpr, y: waveHudRowTop(1, dpr), align: 'left', dpr: dpr, cW: cW, color: '#e2e8f0' });
                 }
 
                 // Analytical destructive nodal-hyperbola overlay & fringe geometry HUD when showNodalLines is active
@@ -4412,13 +4496,8 @@ window.StemLab = window.StemLab || {
                     ctx.setLineDash([]);
                     var dyHud = canvasEl.dataset.rippleFringeSpacing || '';
                     var nodalHudTxt = 'Nodal |r\u2081\u2212r\u2082|=(n+\u00BD)\u03BB \u00B7 ' + nDrawn + ' lines' + (dyHud ? (' \u00B7 \u0394y=' + dyHud + 'px') : '');
-                    ctx.font = 'bold ' + Math.round(9 * dpr) + 'px sans-serif';
-                    var nHudW = ctx.measureText(nodalHudTxt).width + 12 * dpr;
-                    ctx.fillStyle = 'rgba(15,23,42,0.86)';
-                    ctx.fillRect(10 * dpr, 8 * dpr, nHudW, 18 * dpr);
-                    ctx.fillStyle = '#fde68a';
-                    ctx.fillText(nodalHudTxt, 16 * dpr, 20 * dpr);
                     ctx.restore();
+                    waveHudPill(ctx, nodalHudTxt, { x: 10 * dpr, y: waveHudRowTop(0, dpr), align: 'left', dpr: dpr, cW: cW, color: '#fde68a' });
                   }
                 }
 
@@ -4466,9 +4545,9 @@ window.StemLab = window.StemLab || {
                     }
                     ctx.setLineDash([]);
                     ctx.fillStyle = '#fde68a';
-                    ctx.font = 'bold ' + (9.5 * dpr) + 'px sans-serif';
+                    ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                     var tipX = Math.max(8 * dpr, Math.min(cW - 110 * dpr, midBx + beamUx * beamLen * 0.72));
-                    var tipY = Math.max(16 * dpr, Math.min(cH - 12 * dpr, midBy + beamUy * beamLen * 0.72));
+                    var tipY = Math.max(waveHudRowTop(2, dpr) + 14 * dpr, Math.min(cH - (WAVE_HUD_BOTTOM_CLEAR_CSS + 6) * dpr, midBy + beamUy * beamLen * 0.72));
                     ctx.fillText('Beam \u03B8\u2080=' + (steerDegC >= 0 ? '+' : '') + steerDegC.toFixed(1) + '\u00B0', tipX, tipY);
                     ctx.restore();
                   }
@@ -4529,8 +4608,8 @@ window.StemLab = window.StemLab || {
                   }
                   ctx.stroke();
                   ctx.fillStyle = '#fef08a';
-                  ctx.font = 'bold ' + (9 * dpr) + 'px sans-serif';
-                  ctx.fillText('I(y)', panelX + 14 * dpr, 15 * dpr);
+                  ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
+                  ctx.fillText('I(y)', panelX + 14 * dpr, waveHudRowTop(0, dpr) + 14 * dpr);
                   ctx.restore();
                 }
 
@@ -4595,7 +4674,7 @@ window.StemLab = window.StemLab || {
                   ctx.fillStyle = 'rgba(148,163,184,0.45)';
                   ctx.fillRect(4 * dpr, tubeTop, 6 * dpr, tubeHeight);
                   ctx.fillRect(cW - 10 * dpr, tubeTop, 6 * dpr, tubeHeight);
-                  ctx.font = 'bold ' + Math.round(9 * dpr) + 'px sans-serif';
+                  ctx.font = 'bold ' + Math.round(12 * dpr) + 'px sans-serif';
                   ctx.textAlign = 'center';
                   for (var pn = 0; pn <= longHarmonic; pn++) {
                     var paX = Math.max(20 * dpr, Math.min(cW - 20 * dpr, (pn / longHarmonic) * cW));
@@ -4640,16 +4719,17 @@ window.StemLab = window.StemLab || {
                   }
                   ctx.stroke();
                   ctx.setLineDash([]);
-                  ctx.font = 'bold ' + Math.round(10 * dpr) + 'px sans-serif';
+                  ctx.font = 'bold ' + Math.round(12 * dpr) + 'px sans-serif';
                   var legText = '\u2014 \u0394P Pressure   --- \u0394x Displacement';
                   var legW = ctx.measureText(legText).width;
+                  var legY = waveHudRowTop(0, dpr);
                   ctx.fillStyle = 'rgba(15,23,42,0.88)';
-                  ctx.fillRect(10 * dpr, 8 * dpr, legW + 16 * dpr, 20 * dpr);
+                  ctx.fillRect(10 * dpr, legY, legW + 16 * dpr, 20 * dpr);
                   ctx.fillStyle = '#f9a8d4';
-                  ctx.fillText('\u2014 \u0394P Pressure', 18 * dpr, 22 * dpr);
+                  ctx.fillText('\u2014 \u0394P Pressure', 18 * dpr, legY + 14 * dpr);
                   var dpW = ctx.measureText('\u2014 \u0394P Pressure   ').width;
                   ctx.fillStyle = '#67e8f9';
-                  ctx.fillText('--- \u0394x Displacement', 18 * dpr + dpW, 22 * dpr);
+                  ctx.fillText('--- \u0394x Displacement', 18 * dpr + dpW, legY + 14 * dpr);
                   ctx.restore();
                 }
 
@@ -4695,13 +4775,8 @@ window.StemLab = window.StemLab || {
                   ctx.beginPath(); ctx.arc(micX, midY, 4.5 * dpr, 0, Math.PI * 2); ctx.fill();
                   var attenDbHud = canvasEl.dataset.attenuatedDb || '';
                   var micHudTxt = 'MIC r=' + distMetersHud.toFixed(1) + 'm \u00B7 ' + (attenDbHud ? (attenDbHud + ' dB') : '') + ' (' + (spreadLawHud === 'cylindrical' ? '1/r' : '1/r\u00B2') + ')';
-                  ctx.font = 'bold ' + Math.round(9 * dpr) + 'px sans-serif';
-                  var micHudW = ctx.measureText(micHudTxt).width + 12 * dpr;
-                  ctx.fillStyle = 'rgba(15,23,42,0.86)';
-                  ctx.fillRect(cW - micHudW - 10 * dpr, 8 * dpr, micHudW, 18 * dpr);
-                  ctx.fillStyle = '#fde68a';
-                  ctx.fillText(micHudTxt, cW - micHudW - 4 * dpr, 20 * dpr);
                   ctx.restore();
+                  waveHudPill(ctx, micHudTxt, { x: cW - 10 * dpr, y: waveHudRowTop(1, dpr), align: 'right', dpr: dpr, cW: cW, color: '#fde68a' });
                 }
                 // Misconception-buster: highlight ONE tracer particle (gold) against a dashed
                 // marker at its equilibrium (rest) position, so students SEE it only jiggles
@@ -4834,20 +4909,20 @@ window.StemLab = window.StemLab || {
                   ctx.shadowBlur = 0;
 
                   ctx.fillStyle = '#fde68a';
-                  ctx.font = 'bold ' + (10 * dpr) + 'px sans-serif';
+                  ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                   ctx.textAlign = 'center';
-                  ctx.fillText('MACH ' + sourceSpeed.toFixed(2), Math.max(55 * dpr, Math.min(cW - 55 * dpr, sourceX)), 24 * dpr);
                   ctx.textAlign = 'start';
                   ctx.restore();
+                  waveHudPill(ctx, 'MACH ' + sourceSpeed.toFixed(2), { x: sourceX, y: waveHudRowTop(1, dpr), align: 'center', dpr: dpr, cW: cW, color: '#fde68a' });
                 } else if (isRelLight) {
                   var relGCanvas = 1 / Math.sqrt(Math.max(1e-6, 1 - effSrcMach * effSrcMach));
                   ctx.save();
                   ctx.fillStyle = '#c4b5fd';
-                  ctx.font = 'bold ' + (9.5 * dpr) + 'px sans-serif';
+                  ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                   ctx.textAlign = 'center';
-                  ctx.fillText('RELATIVISTIC \u03B3=' + relGCanvas.toFixed(2) + ' (\u03B2=' + effSrcMach.toFixed(2) + 'c)', Math.max(95 * dpr, Math.min(cW - 95 * dpr, sourceX)), 24 * dpr);
                   ctx.textAlign = 'start';
                   ctx.restore();
+                  waveHudPill(ctx, 'RELATIVISTIC \u03B3=' + relGCanvas.toFixed(2) + ' (\u03B2=' + effSrcMach.toFixed(2) + 'c)', { x: sourceX, y: waveHudRowTop(1, dpr), align: 'center', dpr: dpr, cW: cW, color: '#c4b5fd' });
                 }
 
                 // Draw moving source
@@ -4855,7 +4930,7 @@ window.StemLab = window.StemLab || {
                 ctx.beginPath(); ctx.arc(sourceX, midY_d, 9 * dpr, 0, 2 * Math.PI); ctx.fill();
                 ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5 * dpr; ctx.stroke();
                 ctx.fillStyle = '#fff';
-                ctx.font = 'bold ' + (9 * dpr) + 'px sans-serif';
+                ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText('S', sourceX, midY_d);
 
@@ -4902,7 +4977,7 @@ window.StemLab = window.StemLab || {
                   ctx.lineTo(obsAx2 - obsArrowDir * 5 * dpr, obsAy - 3.5 * dpr);
                   ctx.lineTo(obsAx2 - obsArrowDir * 5 * dpr, obsAy + 3.5 * dpr);
                   ctx.closePath(); ctx.fill();
-                  ctx.font = 'bold ' + Math.round(9 * dpr) + 'px sans-serif';
+                  ctx.font = 'bold ' + Math.round(12 * dpr) + 'px sans-serif';
                   ctx.textAlign = 'center';
                   ctx.fillText('v\u2092=' + (obsSpeed >= 0 ? '+' : '') + obsSpeed.toFixed(2) + 'c', obs2X - 8 * dpr, obsAy - 6 * dpr);
                   ctx.textAlign = 'start';
@@ -4938,22 +5013,13 @@ window.StemLab = window.StemLab || {
                   ctx.beginPath(); ctx.arc(obsThetaX, obsThetaY, 8 * dpr, 0, Math.PI * 2); ctx.fill();
                   ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4 * dpr; ctx.stroke();
                   ctx.fillStyle = '#0f172a';
-                  ctx.font = 'bold ' + (8 * dpr) + 'px sans-serif';
+                  ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                   ctx.fillText('O\u03B8', obsThetaX, obsThetaY);
 
                   var offTag = '\u03B8=' + offsetAngDeg.toFixed(0) + '\u00B0 \u00B7 cos\u03B8=' + offRes.radarCosinePct.toFixed(0) + '% \u00B7 f\'(\u03B8)=' + (isFinite(offRes.observedFreqHz) ? (offRes.observedFreqHz.toFixed(2) + 'Hz') : 'Shock') + (offRes.isTransverseRedshift ? ' \u00B7 90\u00B0 \u03B3-Redshift' : '');
-                  ctx.font = 'bold ' + (9.5 * dpr) + 'px monospace';
-                  var offW = Math.min(cW - 20 * dpr, offTag.length * 6.0 * dpr + 16 * dpr);
-                  var offH = 20 * dpr;
-                  ctx.fillStyle = 'rgba(15,23,42,0.88)';
-                  ctx.fillRect(10 * dpr, 10 * dpr, offW, offH);
-                  ctx.strokeStyle = isRelLight ? '#a78bfa' : '#f59e0b';
-                  ctx.lineWidth = 1.2 * dpr;
-                  ctx.strokeRect(10 * dpr, 10 * dpr, offW, offH);
-                  ctx.fillStyle = isRelLight ? '#ddd6fe' : '#fde68a';
-                  ctx.fillText(offTag, 10 * dpr + offW / 2, 10 * dpr + offH / 2);
                   ctx.restore();
+                  waveHudPill(ctx, offTag, { x: 10 * dpr, y: waveHudRowTop(0, dpr), align: 'left', dpr: dpr, cW: cW, font: 'bold ' + (12 * dpr) + 'px monospace', border: isRelLight ? '#a78bfa' : '#f59e0b', color: isRelLight ? '#ddd6fe' : '#fde68a' });
                 }
 
                 // Audible Doppler synced to right-hand observer O2 or off-axis station O_theta
@@ -5156,7 +5222,7 @@ window.StemLab = window.StemLab || {
                 var wave2Mag = showSecond ? (amp2 / Math.max(1, amp)) * Math.max(0.5, harmRawMag[0]) : 0;
                 var normMaxMag = Math.max(maxRawMag, wave2Mag);
                 var maxFreqDisp = Math.max((maxHarm + 1) * freq, showSecond ? freq2 * 1.15 : 0);
-                var plotBottom = cH - 14 * dpr, plotTop = midY_s + 14 * dpr;
+                var plotBottom = cH - 20 * dpr, plotTop = midY_s + 18 * dpr;
 
                 // Nyquist boundary & alias zone in bottom frequency plot
                 if (digOn && digMeta) {
@@ -5174,13 +5240,14 @@ window.StemLab = window.StemLab || {
                     ctx.stroke();
                     ctx.setLineDash([]);
                     ctx.fillStyle = '#fda4af';
-                    ctx.font = 'bold ' + (7.5 * dpr) + 'px sans-serif';
+                    ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                     ctx.textAlign = 'center';
                     ctx.fillText('Nyquist f\u209B/2', Math.max(46 * dpr, Math.min(cW - 46 * dpr, nyqX)), plotTop + 6 * dpr);
                   }
                   ctx.restore();
                 }
 
+                var specLabelEnd = -1e9;
                 for (var hb = 1; hb <= maxHarm; hb++) {
                   var rawRel = harmRawMag[hb - 1] / normMaxMag;
                   var filtRel = harmFiltMag[hb - 1] / normMaxMag;
@@ -5218,11 +5285,17 @@ window.StemLab = window.StemLab || {
                     ctx.restore();
                   }
                   if (filtRel > 0.08) {
-                    ctx.fillStyle = 'rgba(255,255,255,0.8)';
-                    ctx.font = (5.5 * dpr) + 'px sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(hb + 'f\u2081', hx, plotBottom - hBarH - 4 * dpr);
-                    ctx.textAlign = 'left';
+                    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                    ctx.font = (12 * dpr) + 'px sans-serif';
+                    var hLab = hb + 'f\u2081';
+                    var hLabW = ctx.measureText(hLab).width;
+                    // Skip a label that would overlap the previous one (narrow screens).
+                    if (hx - hLabW / 2 > specLabelEnd + 2 * dpr) {
+                      ctx.textAlign = 'center';
+                      ctx.fillText(hLab, hx, plotBottom - hBarH - 4 * dpr);
+                      ctx.textAlign = 'left';
+                      specLabelEnd = hx + hLabW / 2;
+                    }
                   }
                 }
 
@@ -5240,7 +5313,7 @@ window.StemLab = window.StemLab || {
                   ctx.stroke();
                   ctx.setLineDash([]);
                   ctx.fillStyle = '#fde68a';
-                  ctx.font = 'bold ' + (8 * dpr) + 'px sans-serif';
+                  ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                   ctx.textAlign = 'center';
                   ctx.fillText((specFilter === 'lowpass' ? 'LP Hc=' : 'HP Hc=') + specCutoff, Math.max(36 * dpr, Math.min(cW - 36 * dpr, cutX)), plotTop + 6 * dpr);
                   ctx.restore();
@@ -5250,19 +5323,12 @@ window.StemLab = window.StemLab || {
                 if (digOn && digMeta) {
                   ctx.save();
                   var hudSpecTxt = 'ADC ' + adcBits + '-bit | f\u209B=' + digMeta.sampleRateHz.toFixed(1) + 'Hz | SQNR ' + digMeta.sqnrDb.toFixed(1) + 'dB' + (digMeta.isFundamentalAliased ? (' | ALIAS ' + digMeta.aliasFreqHz.toFixed(1) + 'Hz') : '');
-                  ctx.font = 'bold ' + (7.5 * dpr) + 'px sans-serif';
-                  var hudSpecW = ctx.measureText(hudSpecTxt).width + 14 * dpr;
-                  var hudSpecX = Math.max(8 * dpr, cW - hudSpecW - 8 * dpr);
-                  var hudSpecY = 6 * dpr;
-                  ctx.fillStyle = digMeta.isFundamentalAliased ? 'rgba(136,19,55,0.86)' : 'rgba(15,23,42,0.86)';
-                  ctx.strokeStyle = digMeta.isFundamentalAliased ? 'rgba(251,113,133,0.75)' : 'rgba(251,191,36,0.65)';
-                  ctx.lineWidth = 1 * dpr;
-                  ctx.fillRect(hudSpecX, hudSpecY, hudSpecW, 18 * dpr);
-                  ctx.strokeRect(hudSpecX, hudSpecY, hudSpecW, 18 * dpr);
-                  ctx.fillStyle = digMeta.isFundamentalAliased ? '#fecdd3' : '#fde68a';
-                  ctx.textAlign = 'left';
-                  ctx.fillText(hudSpecTxt, hudSpecX + 7 * dpr, hudSpecY + 12 * dpr);
                   ctx.restore();
+                  // Just above the time / frequency divider, clear of the HTML cards.
+                  waveHudPill(ctx, hudSpecTxt.split(' | ').join(' · '), { x: cW - 8 * dpr, y: midY_s - 24 * dpr, align: 'right', dpr: dpr, cW: cW,
+                    bg: digMeta.isFundamentalAliased ? 'rgba(136,19,55,0.9)' : 'rgba(15,23,42,0.88)',
+                    border: digMeta.isFundamentalAliased ? 'rgba(251,113,133,0.75)' : 'rgba(251,191,36,0.65)',
+                    color: digMeta.isFundamentalAliased ? '#fecdd3' : '#fde68a' });
                 }
 
                 // Render Wave 2 spectral line when Show Second Wave is enabled
@@ -5275,19 +5341,24 @@ window.StemLab = window.StemLab || {
                   ctx.fillRect(hx2 - 3.5 * dpr, plotBottom - h2BarH, 7 * dpr, h2BarH);
                   ctx.fillStyle = '#fbcfe8';
                   ctx.fillRect(hx2 - 3.5 * dpr, plotBottom - h2BarH, 7 * dpr, 3 * dpr);
-                  ctx.font = 'bold ' + (6 * dpr) + 'px sans-serif';
+                  ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                   ctx.textAlign = 'center';
                   ctx.fillText('f\u2082 (' + freq2 + ' Hz)', hx2, Math.max(plotTop + 4 * dpr, plotBottom - h2BarH - 4 * dpr));
                   ctx.restore();
                 }
 
                 // Frequency axis labels
-                ctx.fillStyle = 'rgba(255,255,255,0.6)';
-                ctx.font = (5 * dpr) + 'px sans-serif';
+                // Axis labels centered on their ticks (ends kept inside the canvas).
+                ctx.fillStyle = 'rgba(255,255,255,0.82)';
+                ctx.font = (12 * dpr) + 'px sans-serif';
                 for (var fl = 0; fl < 5; fl++) {
                   var fLabel = (fl * maxFreqDisp / 4).toFixed(1).replace(/\.0$/, '');
-                  ctx.fillText(fLabel + ' Hz', 20 * dpr + fl * (cW - 40 * dpr) / 4, cH - 3 * dpr);
+                  var flX = 20 * dpr + fl * (cW - 40 * dpr) / 4;
+                  ctx.textAlign = fl === 0 ? 'left' : (fl === 4 ? 'right' : 'center');
+                  ctx.fillText(fLabel + ' Hz', fl === 0 ? 6 * dpr : (fl === 4 ? cW - 6 * dpr : flX), cH - 5 * dpr);
+                  ctx.fillRect(flX - 0.5 * dpr, plotBottom, 1 * dpr, 4 * dpr);
                 }
+                ctx.textAlign = 'left';
 
               } else if (currentMode === 'reflection') {
                 // ========== REFLECTION & TWO-MEDIUM REFRACTION MODE ==========
@@ -5443,7 +5514,7 @@ window.StemLab = window.StemLab || {
                     ctx.stroke();
                     ctx.setLineDash([]);
                     ctx.fillStyle = '#fde68a';
-                    ctx.font = 'bold ' + (8.5 * dpr) + 'px sans-serif';
+                    ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                     ctx.fillText('d\u209A=' + dpValLam.toFixed(2) + '\u03BB', dpTickX + 4 * dpr, midY_r - refAmp * 0.55 - 3 * dpr);
                   }
                   ctx.restore();
@@ -5549,7 +5620,7 @@ window.StemLab = window.StemLab || {
                   }
                   if (impCoupled) {
                     ctx.fillStyle = brewsterMatch ? '#38bdf8' : 'rgba(226,232,240,0.85)';
-                    ctx.font = 'bold ' + (8 * dpr) + 'px sans-serif';
+                    ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                     ctx.fillText(brewsterMatch ? '90\u00B0 BREWSTER R=0%' : (fresPol === 'p' ? 'TM (p-pol)' : 'TE (s-pol)'), Math.max(8 * dpr, wallX - rayLen - 34 * dpr), rayCy - rayLen * 0.45);
                   }
                   ctx.restore();
@@ -5582,7 +5653,7 @@ window.StemLab = window.StemLab || {
                 ctx.fillStyle = '#fbbf24';
                 ctx.beginPath(); ctx.arc(wallX, midY_r, 10 * dpr, 0, 2 * Math.PI); ctx.fill();
                 ctx.fillStyle = '#000';
-                ctx.font = 'bold ' + (11 * dpr) + 'px sans-serif';
+                ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                 ctx.fillText('⇔', wallX - 6 * dpr, midY_r + 3 * dpr);
 
                 // Quarter-wave Anti-Reflection Coating thin film on incident face
@@ -5595,52 +5666,47 @@ window.StemLab = window.StemLab || {
                   ctx.lineWidth = 1.4 * dpr;
                   ctx.fillRect(filmX, 30 * dpr, filmW, cH - 60 * dpr);
                   ctx.strokeRect(filmX, 30 * dpr, filmW, cH - 60 * dpr);
-                  ctx.fillStyle = '#a5f3fc';
-                  ctx.font = 'bold ' + (8.5 * dpr) + 'px sans-serif';
-                  ctx.fillText('\u03BB/4 AR COATING', Math.max(8 * dpr, filmX - 58 * dpr), 42 * dpr);
                   ctx.restore();
+                  waveHudPill(ctx, '\u03BB/4 AR COATING', { x: filmX - 4 * dpr, y: waveHudRowTop(2, dpr), align: 'right', dpr: dpr, cW: cW, color: '#a5f3fc' });
                 }
 
-                // Medium & end-type labels
+                // Medium & end-type labels: pills in rows below the HTML cards,
+                // end-type to the LEFT of the wall, medium 2 to the RIGHT (they overlapped).
+                var leftLabs, rightLabs = [];
                 if (impCoupled) {
-                  ctx.fillStyle = brewsterMatch ? '#38bdf8' : (arCoatingActive ? '#22d3ee' : (phaseFlip < 0 ? '#f472b6' : '#34d399'));
-                  ctx.font = 'bold ' + (10 * dpr) + 'px sans-serif';
-                  ctx.fillText('IMPEDANCE LOCK', Math.max(12 * dpr, wallX - 46 * dpr), 18 * dpr);
-                  ctx.fillStyle = 'rgba(255,255,255,0.72)';
-                  ctx.font = (9 * dpr) + 'px sans-serif';
                   var lockSub = brewsterMatch
                     ? '(TM p-pol: Brewster R=0%)'
                     : (arCoatingActive
                       ? '(\u03BB/4 AR: |r|=' + effReflectivity.toFixed(2) + ')'
                       : (fresPol.toUpperCase() + '-pol ' + (phaseFlip < 0 ? '(\u03C0 flip)' : '(upright)')));
-                  ctx.fillText(lockSub, Math.max(12 * dpr, wallX - 46 * dpr), 29 * dpr);
+                  leftLabs = [['IMPEDANCE LOCK', brewsterMatch ? '#7dd3fc' : (arCoatingActive ? '#67e8f9' : (phaseFlip < 0 ? '#f9a8d4' : '#6ee7b7'))], [lockSub, '#e2e8f0']];
                 } else {
-                  ctx.fillStyle = endType === 'fixed' ? '#ef4444' : '#22c55e';
-                  ctx.font = 'bold ' + (10 * dpr) + 'px sans-serif';
-                  ctx.fillText(endType === 'fixed' ? 'FIXED END' : 'FREE END', Math.max(12 * dpr, wallX - 30 * dpr), 18 * dpr);
-                  ctx.fillStyle = 'rgba(255,255,255,0.65)';
-                  ctx.font = (9 * dpr) + 'px sans-serif';
-                  ctx.fillText(endType === 'fixed' ? '(phase inverts)' : '(phase preserved)', Math.max(12 * dpr, wallX - 36 * dpr), 29 * dpr);
+                  leftLabs = [[endType === 'fixed' ? 'FIXED END' : 'FREE END', endType === 'fixed' ? '#fca5a5' : '#86efac'], [endType === 'fixed' ? '(phase inverts)' : '(phase preserved)', '#e2e8f0']];
                 }
-                if ((isTIR || effReflectivity < 0.999) && wallX < cW - 115 * dpr) {
+                if (isTIR || effReflectivity < 0.999) {
                   if (ftirOn) {
-                    ctx.fillStyle = '#fbbf24';
-                    ctx.font = 'bold ' + (9 * dpr) + 'px sans-serif';
-                    ctx.fillText('FTIR GAP d=' + ftirGapLam.toFixed(2) + '\u03BB', wallX + 10 * dpr, 18 * dpr);
-                    ctx.fillStyle = '#34d399';
-                    ctx.font = 'bold ' + (9 * dpr) + 'px sans-serif';
-                    var m3X = Math.min(cW - 115 * dpr, Math.max(wallX + 10 * dpr, wall2X + 8 * dpr));
-                    ctx.fillText('M3 PRISM \u00B7 T=' + tunnelPct.toFixed(1) + '%', m3X, 30 * dpr);
+                    rightLabs = [['FTIR GAP d=' + ftirGapLam.toFixed(2) + '\u03BB', '#fde68a'], ['M3 PRISM \u00B7 T=' + tunnelPct.toFixed(1) + '%', '#6ee7b7']];
                   } else {
-                    ctx.fillStyle = 'rgba(110,231,183,0.9)';
-                    ctx.font = 'bold ' + (9 * dpr) + 'px sans-serif';
-                    ctx.fillText('MEDIUM 2 (v\u2082=' + medium2Ratio.toFixed(2) + 'v\u2081)', wallX + 14 * dpr, 18 * dpr);
-                    if (isTIR) {
-                      ctx.fillStyle = '#fbbf24';
-                      ctx.font = 'bold ' + (9 * dpr) + 'px sans-serif';
-                      ctx.fillText('TIR \u2014 Evanescent d\u209A=' + dpValLam.toFixed(2) + '\u03BB', wallX + 14 * dpr, 30 * dpr);
-                    }
+                    rightLabs = [['MEDIUM 2 (v\u2082=' + medium2Ratio.toFixed(2) + 'v\u2081)', '#a7f3d0']];
+                    if (isTIR) rightLabs.push(['TIR \u2014 Evanescent d\u209A=' + dpValLam.toFixed(2) + '\u03BB', '#fde68a']);
                   }
+                }
+                leftLabs.forEach(function (lab, li) {
+                  waveHudPill(ctx, lab[0], { x: wallX - 8 * dpr, y: waveHudRowTop(li, dpr), align: 'right', dpr: dpr, cW: cW, color: lab[1] });
+                });
+                if (rightLabs.length) {
+                  ctx.save();
+                  ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
+                  var rightW = 0;
+                  rightLabs.forEach(function (lab) { rightW = Math.max(rightW, ctx.measureText(lab[0]).width + 14 * dpr); });
+                  ctx.restore();
+                  // No room right of the wall: stack them under the left labels, flush right.
+                  var rightFits = wallX + 10 * dpr + rightW <= cW - 6 * dpr;
+                  rightLabs.forEach(function (lab, ri) {
+                    waveHudPill(ctx, lab[0], rightFits
+                      ? { x: wallX + 10 * dpr, y: waveHudRowTop(ri, dpr), align: 'left', dpr: dpr, cW: cW, color: lab[1] }
+                      : { x: cW - 6 * dpr, y: waveHudRowTop(leftLabs.length + ri, dpr), align: 'right', dpr: dpr, cW: cW, color: lab[1] });
+                  });
                 }
               }
 
@@ -5648,29 +5714,30 @@ window.StemLab = window.StemLab || {
 
               if (currentMode === 'free') {
 
-                var wavelengthPx = cW / freq;
+                // One wavelength bar, the same cW / f spacing the wave is drawn with,
+                // lifted above the HTML readout chips (it used to sit under them).
+                var lamBar = waveFreeLambdaBar(cW, cH, freq, dpr);
+                var wavelengthPx = lamBar.x1 - lamBar.x0;
 
                 if (wavelengthPx > 40) {
 
-                  var arrowY = cH - 20 * dpr;
+                  var arrowY = lamBar.y;
 
                   ctx.strokeStyle = '#fbbf24';
 
-                  ctx.lineWidth = 2;
+                  ctx.lineWidth = 2 * dpr;
 
                   ctx.setLineDash([]);
 
-                  ctx.beginPath(); ctx.moveTo(10, arrowY); ctx.lineTo(10 + wavelengthPx, arrowY); ctx.stroke();
+                  ctx.beginPath(); ctx.moveTo(lamBar.x0, arrowY); ctx.lineTo(lamBar.x1, arrowY); ctx.stroke();
 
-                  ctx.beginPath(); ctx.moveTo(10, arrowY - 5 * dpr); ctx.lineTo(10, arrowY + 5 * dpr); ctx.stroke();
+                  ctx.beginPath(); ctx.moveTo(lamBar.x0, arrowY - 6 * dpr); ctx.lineTo(lamBar.x0, arrowY + 6 * dpr); ctx.stroke();
 
-                  ctx.beginPath(); ctx.moveTo(10 + wavelengthPx, arrowY - 5 * dpr); ctx.lineTo(10 + wavelengthPx, arrowY + 5 * dpr); ctx.stroke();
+                  ctx.beginPath(); ctx.moveTo(lamBar.x1, arrowY - 6 * dpr); ctx.lineTo(lamBar.x1, arrowY + 6 * dpr); ctx.stroke();
 
-                  ctx.fillStyle = '#fbbf24';
+                  var canvasWL = parseFloat(canvasEl.dataset.waveSpeed || '343') / freq;
 
-                  ctx.font = 'bold ' + (7 * dpr) + 'px sans-serif';
-
-                  var canvasWL = parseFloat(canvasEl.dataset.waveSpeed || '343') / freq; ctx.fillText('\u03BB = ' + canvasWL.toFixed(1) + ' m', 10 + wavelengthPx / 2 - 20 * dpr, arrowY - 5 * dpr);
+                  waveHudPill(ctx, '\u03BB = ' + canvasWL.toFixed(1) + ' m', { x: Math.min(lamBar.x0 + wavelengthPx / 2, cW / 2), y: arrowY - 28 * dpr, align: 'center', dpr: dpr, cW: cW, color: '#fde68a' });
 
                 }
 
@@ -5680,30 +5747,24 @@ window.StemLab = window.StemLab || {
               if (canvasEl.dataset.probeEnabled === 'true') {
                 var pxRaw = parseFloat(canvasEl.dataset.probeX);
                 var pyRaw = parseFloat(canvasEl.dataset.probeY);
-                var pRet = canvasEl._drag.probe || {
-                  x: (isFinite(pxRaw) ? pxRaw : 0.62) * cW,
-                  y: (isFinite(pyRaw) ? pyRaw : 0.32) * cH
-                };
+                var pFr = canvasEl._drag.probe || { fx: isFinite(pxRaw) ? pxRaw : 0.62, fy: isFinite(pyRaw) ? pyRaw : 0.32 };
+                var pRet = waveFracToCanvas(currentMode, pFr.fx, pFr.fy, cW, cH);
                 var ppx = Math.max(12, Math.min(cW - 12, pRet.x));
                 var ppy = Math.max(12, Math.min(cH - 12, pRet.y));
                 ctx.save();
                 if (currentMode === 'ripple') {
+                  // Same source / slit points the ripple field was drawn from this frame.
                   var pBar = canvasEl.dataset.rippleBarrier || 'none';
-                  var rSep = parseFloat(canvasEl.dataset.rippleSeparation || '80') * dpr;
                   var pr1, pr2;
                   if (pBar === 'doubleSlit') {
-                    var pBarX = cW * 0.30;
-                    var pSlitF = parseFloat(canvasEl.dataset.slitWidth || '0.08');
-                    var pSlitHalf = Math.max(10 * dpr, (isFinite(pSlitF) ? pSlitF : 0.08) * cH) * 0.5;
-                    var pGap = Math.min(cH * 0.34, Math.max(rSep * 0.5, pSlitHalf + 16 * dpr));
-                    pr1 = { x: pBarX, y: cH / 2 - pGap };
-                    pr2 = { x: pBarX, y: cH / 2 + pGap };
+                    pr1 = { x: barX, y: slit1Y };
+                    pr2 = { x: barX, y: slit2Y };
                   } else if (pBar !== 'none') {
-                    pr1 = { x: cW * 0.30, y: cH / 2 };
+                    pr1 = { x: barX, y: rippleCy };
                     pr2 = null;
                   } else {
-                    pr1 = canvasEl._drag.ripple1 || { x: cW / 2 - rSep / 2, y: cH / 2 };
-                    pr2 = canvasEl._drag.ripple2 || { x: cW / 2 + rSep / 2, y: cH / 2 };
+                    pr1 = { x: src1x, y: src1y };
+                    pr2 = { x: src2x, y: src2y };
                   }
                   ctx.strokeStyle = 'rgba(103,232,249,0.72)';
                   ctx.lineWidth = 1.4 * dpr;
@@ -5727,7 +5788,7 @@ window.StemLab = window.StemLab || {
                 ctx.fillStyle = '#22d3ee';
                 ctx.beginPath(); ctx.arc(ppx, ppy, 3 * dpr, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#fde68a';
-                ctx.font = 'bold ' + (8 * dpr) + 'px sans-serif';
+                ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif';
                 ctx.fillText('PROBE', ppx + 14 * dpr < cW - 42 * dpr ? ppx + 14 * dpr : ppx - 44 * dpr, ppy - 8 * dpr > 14 * dpr ? ppy - 8 * dpr : ppy + 14 * dpr);
                 ctx.restore();
               }
@@ -5736,13 +5797,15 @@ window.StemLab = window.StemLab || {
               if (canvasEl.dataset.showRuler === 'true') {
                 var rx1Ds = parseFloat(canvasEl.dataset.rulerX1 || '0.25');
                 var rx2Ds = parseFloat(canvasEl.dataset.rulerX2 || '0.75');
-                var rX1Px = canvasEl._drag.ruler1 != null ? canvasEl._drag.ruler1 : ((isFinite(rx1Ds) ? rx1Ds : 0.25) * cW);
-                var rX2Px = canvasEl._drag.ruler2 != null ? canvasEl._drag.ruler2 : ((isFinite(rx2Ds) ? rx2Ds : 0.75) * cW);
-                rX1Px = Math.max(cW * 0.04, Math.min(cW * 0.96, rX1Px));
-                rX2Px = Math.max(cW * 0.04, Math.min(cW * 0.96, rX2Px));
+                var rX1F = Math.max(0.04, Math.min(0.96, canvasEl._drag.ruler1 != null ? canvasEl._drag.ruler1 : (isFinite(rx1Ds) ? rx1Ds : 0.25)));
+                var rX2F = Math.max(0.04, Math.min(0.96, canvasEl._drag.ruler2 != null ? canvasEl._drag.ruler2 : (isFinite(rx2Ds) ? rx2Ds : 0.75)));
+                // Ripple: the jaws sit on the model tank, the span the readout measures.
+                var rX1Px = waveFracToCanvas(currentMode, rX1F, 0, cW, cH).x;
+                var rX2Px = waveFracToCanvas(currentMode, rX2F, 0, cW, cH).x;
                 var loPx = Math.min(rX1Px, rX2Px);
                 var hiPx = Math.max(rX1Px, rX2Px);
-                var rY = Math.round(cH * 0.12);
+                // Below the HTML cards and the two badge rows, so jaws + badge stay visible.
+                var rY = Math.round(waveRulerY(dpr));
                 var rrDraw = waveComputeRulerReadout({
                   waveMode: currentMode,
                   frequency: freq,
@@ -5752,8 +5815,8 @@ window.StemLab = window.StemLab || {
                   longitudinalMode: canvasEl.dataset.longitudinalMode || 'traveling',
                   medium2Ratio: parseFloat(canvasEl.dataset.medium2Ratio || '0.6') || 0.6,
                   wallFrac: (canvasEl.dataset.wallFrac !== '' && canvasEl.dataset.wallFrac != null) ? parseFloat(canvasEl.dataset.wallFrac) : null,
-                  rulerX1: rX1Px / cW,
-                  rulerX2: rX2Px / cW
+                  rulerX1: rX1F,
+                  rulerX2: rX2F
                 });
                 ctx.save();
                 ctx.fillStyle = 'rgba(34,211,238,0.08)';
@@ -5779,17 +5842,17 @@ window.StemLab = window.StemLab || {
                   ctx.beginPath(); ctx.arc(jaw.x, rY, 6 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 });
                 var rBadge = '\u0394x = ' + rrDraw.spanCycles.toFixed(2) + '\u03BB (' + rrDraw.spanMeters.toFixed(1) + ' m)';
-                ctx.font = 'bold ' + Math.round(9.5 * dpr) + 'px monospace';
+                ctx.font = 'bold ' + Math.round(12 * dpr) + 'px monospace';
                 var rbW = ctx.measureText(rBadge).width + 14 * dpr;
                 var rbX = Math.max(8 * dpr, Math.min(cW - rbW - 8 * dpr, (loPx + hiPx) / 2 - rbW / 2));
                 var rbY = Math.max(4 * dpr, rY - 22 * dpr);
                 ctx.fillStyle = 'rgba(15,23,42,0.88)';
-                ctx.fillRect(rbX, rbY, rbW, 17 * dpr);
+                ctx.fillRect(rbX, rbY, rbW, 20 * dpr);
                 ctx.strokeStyle = '#22d3ee';
                 ctx.lineWidth = 1 * dpr;
-                ctx.strokeRect(rbX, rbY, rbW, 17 * dpr);
+                ctx.strokeRect(rbX, rbY, rbW, 20 * dpr);
                 ctx.fillStyle = rrDraw.isWholeMultiple ? '#6ee7b7' : '#e0f2fe';
-                ctx.fillText(rBadge, rbX + 7 * dpr, rbY + 12 * dpr);
+                ctx.fillText(rBadge, rbX + 7 * dpr, rbY + 14.5 * dpr);
                 ctx.restore();
               }
 
@@ -7193,47 +7256,54 @@ window.StemLab = window.StemLab || {
               React.createElement("div", {
                 className: "pointer-events-none absolute left-3 top-3 rounded-lg border border-white/20 bg-slate-950/60 px-3 py-2 text-white shadow-xl backdrop-blur-md"
               },
-                React.createElement("p", { className: "text-[0.6875rem] font-black uppercase tracking-wider text-cyan-100/80" }, __alloT('stem.wave.overlay_live_wave', 'Live wave')),
+                React.createElement("p", { className: "text-xs font-black uppercase tracking-wider text-cyan-100/80" }, __alloT('stem.wave.overlay_live_wave', 'Live wave')),
                 React.createElement("p", { className: "text-sm font-black leading-tight" }, waveViewMeta.label),
-                React.createElement("p", { className: "mt-1 text-[0.6875rem] text-cyan-50/90" }, "A " + displayAmp + " | f " + displayFreq + " Hz | T " + displayPeriod.toFixed(2) + " s")
+                React.createElement("p", { className: "mt-1 text-xs text-cyan-50/90" }, "A " + displayAmp + " | f " + displayFreq + " Hz | T " + displayPeriod.toFixed(2) + " s")
               ),
 
               React.createElement("div", {
                 className: "pointer-events-none absolute right-14 top-3 hidden rounded-lg border border-white/20 bg-slate-950/60 px-3 py-2 text-right text-white shadow-xl backdrop-blur-md sm:block"
               },
-                React.createElement("p", { className: "text-[0.6875rem] font-black uppercase tracking-wider text-slate-200/80" }, waveViewMeta.chip),
-                React.createElement("p", { className: "text-[0.6875rem] text-slate-100/90" }, __alloT('stem.wave.overlay_type', 'Type') + " " + activeWaveType),
-                React.createElement("p", { className: "text-[0.6875rem] text-slate-100/90" }, __alloT('stem.wave.overlay_medium', 'Medium') + " " + displayMediumSpeed + " m/s")
+                React.createElement("p", { className: "text-xs font-black uppercase tracking-wider text-slate-200/80" }, waveViewMeta.chip),
+                React.createElement("p", { className: "text-xs text-slate-100/90" }, __alloT('stem.wave.overlay_type', 'Type') + " " + activeWaveType),
+                React.createElement("p", { className: "text-xs text-slate-100/90" }, __alloT('stem.wave.overlay_medium', 'Medium') + " " + displayMediumSpeed + " m/s")
               ),
 
               React.createElement("div", {
                 className: "pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-end gap-2 text-white"
               },
-                [
+                // Spectrum draws its frequency plot in the bottom half, so these
+                // chips (repeated in Live measurements just below) stay off it.
+                (waveMode === 'spectrum' ? [] : [
                   [__alloT('stem.wave.readout_wavelength', 'Wavelength'), displayWavelength.toFixed(1) + ' m'],
                   [__alloT('stem.wave.readout_speed', 'Speed'), displaySpeed.toFixed(1) + 'x'],
                   [__alloT('stem.wave.readout_energy', 'Energy'), (displayAmp * displayAmp).toFixed(0)]
-                ].map(function(item) {
+                ]).map(function(item) {
                   return React.createElement("div", { key: item[0], className: "rounded-lg border border-white/10 bg-slate-950/50 px-2.5 py-1.5 shadow-lg backdrop-blur-md" },
-                    React.createElement("p", { className: "text-[0.6875rem] font-black uppercase tracking-wider text-cyan-100/75" }, item[0]),
+                    React.createElement("p", { className: "text-xs font-black uppercase tracking-wider text-cyan-100/75" }, item[0]),
                     React.createElement("p", { className: "text-xs font-black leading-tight" }, item[1])
                   );
                 }),
 
-                waveMode === 'spectrum' && React.createElement("div", { className: "rounded-lg border border-emerald-300/40 bg-slate-950/60 px-2.5 py-1.5 shadow-lg backdrop-blur-md" },
-                  React.createElement("p", { className: "text-[0.6875rem] font-black uppercase tracking-wider text-emerald-200/80" }, __alloT('stem.wave.overlay_timbre_harmonics', 'Timbre = harmonics')),
-                  React.createElement("p", { className: "text-xs font-bold leading-tight" }, timbreNote)
-                ),
-
                 waveMode === 'longitudinal' && React.createElement("div", { className: "rounded-lg border border-amber-300/40 bg-slate-950/60 px-2.5 py-1.5 shadow-lg backdrop-blur-md" },
-                  React.createElement("p", { className: "text-[0.6875rem] font-black uppercase tracking-wider text-amber-200/80" }, "● " + __alloT('stem.wave.overlay_gold_tracer', 'Gold tracer')),
+                  React.createElement("p", { className: "text-xs font-black uppercase tracking-wider text-amber-200/80" }, "● " + __alloT('stem.wave.overlay_gold_tracer', 'Gold tracer')),
                   React.createElement("p", { className: "text-xs font-bold leading-tight" }, __alloT('stem.wave.overlay_jiggles', 'Jiggles in place — the wave travels, the matter does not')),
-                  React.createElement("p", { className: "mt-1 flex flex-wrap gap-x-2 text-[0.6875rem] font-bold" },
+                  React.createElement("p", { className: "mt-1 flex flex-wrap gap-x-2 text-xs font-bold" },
                     React.createElement("span", { className: "text-rose-200" }, __alloT('stem.wave.overlay_warm_compression', 'Warm = compression')),
                     React.createElement("span", { className: "text-blue-200" }, __alloT('stem.wave.overlay_blue_rarefaction', 'Blue = rarefaction')))
                 )
               )
 
+            ),
+
+            // Spectrum: the timbre note sits just under the canvas, off the bar plot.
+            waveMode === 'spectrum' && React.createElement("div", {
+              "data-wave-timbre-note": "true",
+              className: "-mt-1 mb-3 rounded-lg border px-3 py-2",
+              style: { background: '#022c22', borderColor: 'rgba(110,231,183,0.45)', color: '#ecfdf5' }
+            },
+              React.createElement("span", { className: "text-xs font-black uppercase tracking-wider", style: { color: '#a7f3d0' } }, __alloT('stem.wave.overlay_timbre_harmonics', 'Timbre = harmonics') + ': '),
+              React.createElement("span", { className: "text-xs font-bold" }, timbreNote)
             ),
 
             // Live Summary + Wave Probe / Log Trial quick controls

@@ -30,6 +30,7 @@ describe('PLT 4-pack family (5622, 5623, 5624, 5621) diagnostic quality', () => 
       expect(items).toHaveLength(200);
 
       let strictLongest = 0;
+      let strictShortest = 0;
       for (const item of items) {
         expect(item.prompt, `${stem} ${item.id}`).not.toMatch(/\bIn a parallel\b/i);
         const lengths = item.choices.map((choice) => String(choice || '').length);
@@ -37,6 +38,7 @@ describe('PLT 4-pack family (5622, 5623, 5624, 5621) diagnostic quality', () => 
         const longestDistractor = Math.max(...lengths.filter((_, index) => index !== item.answerIndex));
         expect(keyLength, `${stem} ${item.id} exceeds 1.25x longest distractor`).toBeLessThan(longestDistractor * 1.25);
         if (keyLength > longestDistractor) strictLongest += 1;
+        if (keyLength < Math.min(...lengths.filter((_, index) => index !== item.answerIndex))) strictShortest += 1;
 
         const distractorNotes = item.choiceRationales.filter((_, index) => index !== item.answerIndex);
         expect(distractorNotes, `${stem} ${item.id}`).toHaveLength(3);
@@ -48,7 +50,11 @@ describe('PLT 4-pack family (5622, 5623, 5624, 5621) diagnostic quality', () => 
         const warnings = warningCodes(item).filter((code) => TARGETED_WARNINGS.has(code));
         expect(warnings, `${stem} ${item.id} warnings`).toEqual([]);
       }
-      expect(strictLongest, `${stem} strictLongest`).toBeLessThanOrEqual(40);
+      // Both directions (2026-11-30). The old check capped only "key is strictly longest" at 40,
+      // which banks met by making keys short ("pick the shortest" then scored 40-49%). The
+      // 2026-11-30 rewrite put both near chance (about 50 of 200); 60 (30%) leaves room for noise.
+      expect(strictLongest, `${stem} strictLongest`).toBeLessThanOrEqual(60);
+      expect(strictShortest, `${stem} strictShortest`).toBeLessThanOrEqual(60);
     });
   }
 });

@@ -2007,7 +2007,8 @@
         rowClass: 'mn-read-row',
         wrapSelector: '.mn-wrap',
         anchorSelectors: ['.mn-sub', '[data-mn-prompt]'],
-        getText: function () {
+        // 2026-11-30: getParts gives the parts getText joins, so Read aloud can play a recording of each part.
+        getParts: function () {
           var parts = [];
           var add = function (s) {
             var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
@@ -2018,7 +2019,10 @@
           var subEl = root && root.querySelector('.mn-sub');
           if (subEl && !subEl.hidden) add(subEl.textContent);
           add(L[activityId + '_directions']);
-          return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+          return parts;
+        },
+        getText: function () {
+          return this.getParts().map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
         },
         // 2026-11-29: these tools are built with blocks, bars, hops and hands, so they have no answer choices to read.
         // The one set is the three compare buttons of the fraction bars (<, =, >), read by their names in practice.
@@ -3165,6 +3169,8 @@
       adapters: isProbe ? ADAPTERS : undefined,
       core: isProbe ? { soundAnswerMatches: function () { return false; } } : undefined,
       readAloud: readAloudOn,
+      // 2026-11-30: the recordings Read aloud can play (packets_read_aloud_manipulatives.js), unless the caller gives its own or false.
+      readAloudClips: opts.readAloudClips !== undefined ? (opts.readAloudClips || null) : ((root && root.AlloPacketReadAloudClips && root.AlloPacketReadAloudClips.manipulatives) || null),
       extraCss: EXTRA_CSS,
       labels: opts.labels,
       teacherCode: opts.teacherCode,

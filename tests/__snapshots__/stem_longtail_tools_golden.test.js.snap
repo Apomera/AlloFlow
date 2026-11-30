@@ -44,9 +44,9 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 25,
   "inputs": 0,
-  "lengthBucket": 123,
-  "sha": "a6a700bc948e9ba1",
-  "svgs": 1,
+  "lengthBucket": 183,
+  "sha": "571cacb749274220",
+  "svgs": 2,
 }
 `;
 
@@ -64,8 +64,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 44,
   "inputs": 8,
-  "lengthBucket": 125,
-  "sha": "b262d422c38b0289",
+  "lengthBucket": 127,
+  "sha": "960d8f252aa6db86",
   "svgs": 2,
 }
 `;

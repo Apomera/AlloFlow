@@ -190,6 +190,76 @@ window.StemLab = window.StemLab || {
     '#allo-geo-sandbox .geo-copy-summary{color:#b8deed;font-size:11px;line-height:1.5;margin:10px 0}'+
     '#allo-geo-sandbox .geo-copy-pattern>button{width:100%;min-height:38px;padding:8px;border:1px solid #c1eaff;border-radius:8px;color:#14364b;background:#bfe6f5;font-size:12px;font-weight:650}';document.head.appendChild(style);})();
 
+  // Single-solid figures (side view + slice, slice stack, net, growth). SVG colors live in CSS so
+  // the high-contrast theme can swap them; slab motion is CSS-only and off under reduced motion.
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('geo-single-figs-css'))return;var style=document.createElement('style');style.id='geo-single-figs-css';style.textContent=
+    '#allo-geo-sandbox .geo-fig{display:block;width:100%;height:auto;margin:4px 0}'+
+    '#allo-geo-sandbox .geo-fig-bg{fill:#0b1422;stroke:#33465e;stroke-width:1}'+
+    '#allo-geo-sandbox .geo-fig-text{fill:#e2e8f0;font-size:15px;font-family:inherit}'+
+    '#allo-geo-sandbox .geo-fig-strong{font-weight:700;fill:#fef3c7}'+
+    '#allo-geo-sandbox .geo-fig-divider{stroke:#475569;stroke-width:1}'+
+    '#allo-geo-sandbox .geo-fig-solid{fill:#38bdf8;fill-opacity:.22;stroke:#7dd3fc;stroke-width:1.75;stroke-linejoin:round}'+
+    '#allo-geo-sandbox .geo-fig-solid-b{fill:#34d399;stroke:#6ee7b7}'+
+    '#allo-geo-sandbox .geo-fig-outline{fill:none;stroke:#f8fafc;stroke-width:1.5;stroke-dasharray:5 4;stroke-linejoin:round}'+
+    '#allo-geo-sandbox .geo-fig-cutline{stroke:#facc15;stroke-width:1;stroke-dasharray:4 4}'+
+    '#allo-geo-sandbox .geo-fig-cut{stroke:#facc15;stroke-width:4;stroke-linecap:round}'+
+    '#allo-geo-sandbox .geo-fig-slice{fill:#facc15;fill-opacity:.4;stroke:#facc15;stroke-width:2}'+
+    '#allo-geo-sandbox .geo-fig-hole{fill:#0b1422;stroke:#facc15;stroke-width:1.5}'+
+    '#allo-geo-sandbox .geo-fig-slab{stroke:#fde68a;stroke-width:1}'+
+    '#allo-geo-sandbox .geo-fig-slab-a{fill:#f59e0b;fill-opacity:.6}'+
+    '#allo-geo-sandbox .geo-fig-slab-b{fill:#b45309;fill-opacity:.75}'+
+    '#allo-geo-sandbox .geo-slab-in{animation:geoSlabIn .35s ease-out both}'+
+    '@keyframes geoSlabIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}'+
+    '@media (prefers-reduced-motion: reduce){#allo-geo-sandbox .geo-slab-in{animation:none!important;opacity:1;transform:none}}'+
+    '#allo-geo-sandbox .geo-net-face{stroke:#f1f5f9;stroke-width:1.5;stroke-linejoin:round;fill-opacity:.35}'+
+    '#allo-geo-sandbox .geo-net-f0{fill:#38bdf8}#allo-geo-sandbox .geo-net-f1{fill:#a78bfa}#allo-geo-sandbox .geo-net-f2{fill:#34d399}'+
+    '#allo-geo-sandbox .geo-net-f3{fill:#fbbf24}#allo-geo-sandbox .geo-net-f4{fill:#f472b6}#allo-geo-sandbox .geo-net-f5{fill:#fb923c}'+
+    '#allo-geo-sandbox .geo-net-marker{fill:#0b1422;stroke:#f8fafc;stroke-width:1.25}'+
+    '#allo-geo-sandbox .geo-net-num{fill:#f8fafc;font-size:15px}'+
+    '#allo-geo-sandbox .geo-net-legend{list-style:none;margin:4px 0;padding:0;display:grid;gap:4px}'+
+    '#allo-geo-sandbox .geo-net-legend li{display:grid;grid-template-columns:24px 1fr;column-gap:8px;align-items:center;font-size:12.5px;color:#e2e8f0;line-height:1.35}'+
+    '#allo-geo-sandbox .geo-net-legend .geo-net-math{grid-column:2;color:#bae6fd;overflow-wrap:anywhere}'+
+    '#allo-geo-sandbox .geo-net-badge{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#0b1422;font-weight:800;font-size:12px;border:1px solid #f8fafc}'+
+    '#allo-geo-sandbox span.geo-net-f0{background:#7dd3fc}#allo-geo-sandbox span.geo-net-f1{background:#c4b5fd}#allo-geo-sandbox span.geo-net-f2{background:#6ee7b7}'+
+    '#allo-geo-sandbox span.geo-net-f3{background:#fcd34d}#allo-geo-sandbox span.geo-net-f4{background:#f9a8d4}#allo-geo-sandbox span.geo-net-f5{background:#fdba74}'+
+    '#allo-geo-sandbox .geo-fig-note{margin:0;font-size:12.5px;line-height:1.45;color:#dbe7f3}'+
+    '#allo-geo-sandbox .geo-fig-warn{color:#fed7aa}'+
+    '#allo-geo-sandbox .geo-fig-readout{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:#f1f5f9;padding-right:3px}'+
+    '#allo-geo-sandbox .geo-fig-readout-grid{display:grid;grid-template-columns:1fr auto;row-gap:2px}'+
+    '#allo-geo-sandbox .geo-fig-button{width:100%;min-height:44px;padding:8px 12px;border:1px solid #c1eaff;border-radius:9px;background:#bfe6f5;color:#14364b;font-size:13px;font-weight:700;cursor:pointer}'+
+    '#allo-geo-sandbox .geo-fig-button:disabled{background:#1a2b40;color:#cbd5e1;border-color:#536780;cursor:default;opacity:1!important}'+
+    '#allo-geo-sandbox .geo-fig-button-quiet{background:transparent;color:#e0f2fe;border-color:#536780}'+
+    '#allo-geo-sandbox .geo-fig-chip{min-height:44px;min-width:44px;padding:6px 8px;border:1px solid #57738f;border-radius:9px;background:#1a2b40;color:#e7f1ff;font-size:13px;font-weight:650;cursor:pointer}'+
+    '#allo-geo-sandbox .geo-fig-chip[aria-pressed=true]{background:#0e5a73;border-color:#7dd3fc;color:#fff;box-shadow:inset 0 0 0 1px #7dd3fc}'+
+    '#allo-geo-sandbox .geo-fig-chip:disabled{cursor:default;opacity:1!important;color:#cbd5e1}'+
+    '#allo-geo-sandbox .geo-fig-chip.is-answer{outline:3px solid #34d399;outline-offset:1px}'+
+    '#allo-geo-sandbox .geo-fig-chip:focus-visible,#allo-geo-sandbox .geo-fig-button:focus-visible,#allo-geo-sandbox .geo-grow-select:focus-visible{outline:3px solid #fde68a;outline-offset:2px}'+
+    '#allo-geo-sandbox .geo-grow-controls{display:grid;gap:8px}'+
+    '#allo-geo-sandbox .geo-grow-field{display:grid;gap:3px;font-size:12.5px;color:#e2e8f0}'+
+    '#allo-geo-sandbox .geo-grow-select{min-height:44px;border:1px solid #57738f;border-radius:9px;background:#10203a;color:#eaf2fc;padding:6px 8px;font-size:13px}'+
+    '#allo-geo-sandbox .geo-grow-factors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#allo-geo-sandbox .geo-grow-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#allo-geo-sandbox .geo-grow-options .geo-fig-chip:last-child{grid-column:1/-1}'+
+    '#allo-geo-sandbox .geo-grow-q{font-size:12.5px;font-weight:700;color:#d1fae5;margin:4px 0}'+
+    '#allo-geo-sandbox .geo-grow-result{display:grid;gap:10px;padding:8px;border-radius:10px;background:#0b1422;border:1px solid #33465e}'+
+    '#allo-geo-sandbox .geo-grow-row-head{display:flex;justify-content:space-between;font-size:13px;color:#f1f5f9}'+
+    '#allo-geo-sandbox .geo-grow-bar{display:grid;grid-template-columns:2.6em 1fr auto;gap:6px;align-items:center;font-size:12px;color:#e2e8f0;margin-top:3px}'+
+    '#allo-geo-sandbox .geo-grow-bar-track{height:14px;border-radius:4px;background:#1e293b;overflow:hidden}'+
+    '#allo-geo-sandbox .geo-grow-bar-fill{display:block;height:100%;background:#38bdf8}'+
+    '#allo-geo-sandbox .geo-grow-bar-fill-b{background:#34d399}'+
+    '#allo-geo-sandbox .geo-grow-verdict{font-size:12.5px;color:#e2e8f0;margin-top:4px}'+
+    '.theme-contrast #allo-geo-sandbox .geo-fig-bg,.theme-contrast #allo-geo-sandbox .geo-fig-hole,.theme-contrast #allo-geo-sandbox .geo-net-marker{fill:#000;stroke:#ffff00}'+
+    '.theme-contrast #allo-geo-sandbox .geo-fig-text,.theme-contrast #allo-geo-sandbox .geo-fig-strong,.theme-contrast #allo-geo-sandbox .geo-net-num{fill:#ffff00}'+
+    '.theme-contrast #allo-geo-sandbox .geo-fig-solid,.theme-contrast #allo-geo-sandbox .geo-net-face,.theme-contrast #allo-geo-sandbox .geo-fig-slab{fill:#000;stroke:#ffff00}'+
+    '.theme-contrast #allo-geo-sandbox .geo-fig-slab-b{fill:#ffff00;fill-opacity:.35}'+
+    '.theme-contrast #allo-geo-sandbox .geo-fig-outline,.theme-contrast #allo-geo-sandbox .geo-fig-divider{stroke:#fff}'+
+    '.theme-contrast #allo-geo-sandbox .geo-fig-cut,.theme-contrast #allo-geo-sandbox .geo-fig-cutline{stroke:#fff}'+
+    '.theme-contrast #allo-geo-sandbox .geo-fig-slice{fill:#ffff00;fill-opacity:.5;stroke:#fff}'+
+    '.theme-contrast #allo-geo-sandbox .geo-grow-bar-fill{background:#ffff00!important}'+
+    '.theme-contrast #allo-geo-sandbox .geo-net-badge{background:#000!important;color:#ffff00!important;border:2px solid #ffff00}'+
+    '.theme-contrast #allo-geo-sandbox .geo-grow-bar-track,.theme-contrast #allo-geo-sandbox .geo-grow-result{background:#000;border:1px solid #ffff00}'+
+    '.theme-contrast #allo-geo-sandbox .geo-fig-note,.theme-contrast #allo-geo-sandbox .geo-fig-readout,.theme-contrast #allo-geo-sandbox .geo-net-legend li,.theme-contrast #allo-geo-sandbox .geo-net-legend .geo-net-math,.theme-contrast #allo-geo-sandbox .geo-grow-q,.theme-contrast #allo-geo-sandbox .geo-grow-field,.theme-contrast #allo-geo-sandbox .geo-grow-bar,.theme-contrast #allo-geo-sandbox .geo-grow-row-head,.theme-contrast #allo-geo-sandbox .geo-grow-verdict{color:#ffff00}'+
+    '.theme-contrast #allo-geo-sandbox .geo-fig-chip,.theme-contrast #allo-geo-sandbox .geo-fig-button,.theme-contrast #allo-geo-sandbox .geo-grow-select{background:#000;color:#ffff00;border:2px solid #ffff00}'+
+    '.theme-contrast #allo-geo-sandbox .geo-fig-chip[aria-pressed=true]{background:#ffff00;color:#000}';document.head.appendChild(style);})();
+
   // Lazy-load the shared Prim3D sculpting primitive (window.AlloModules.Prim3D) —
   // it's a CDN sidecar, not globally present. buildObject(THREE, …) takes THREE as
   // an argument so it works with this tool's r128. cb(true/false).
@@ -1410,12 +1480,183 @@ window.StemLab = window.StemLab || {
   }
   // ── Real-world scale (PURE) — anchor an abstract volume in something familiar.
   //    Convention: 1 unit = 10 cm, so 1 u³ = 1 litre. Gives litres + a comparison. ──
-  function geoRealWorldScale(volU3) {
-    var litres = volU3;   // 1 u³ = (10cm)³ = 1000 cm³ = 1 L
+  function geoRealWorldScale(volU3, litresPerCubicUnit) {
+    // Plain units: 1 u³ = (10cm)³ = 1 L. A chosen real unit (cm, in, ft, m) converts with
+    // its own litres per cubic unit, so "27 cm³" is not reported as 27 L.
+    var perU = (typeof litresPerCubicUnit === 'number' && isFinite(litresPerCubicUnit) && litresPerCubicUnit > 0) ? litresPerCubicUnit : 1;
+    var litres = volU3 * perU;
     var phrase = litres < 0.35 ? 'about a soda can' : litres < 1.3 ? 'about a big water bottle'
       : litres < 4 ? 'about a milk jug' : litres < 12 ? 'about a bucket'
       : litres < 60 ? 'about a small aquarium' : litres < 200 ? 'about a bathtub' : 'bigger than a bathtub';
     return { litres: litres, cups: litres * 4.2268, phrase: phrase };
+  }
+
+  // ── Single-solid pictures (PURE). Every length and area they return comes from
+  //    calcMeasurements / geoCrossSection / geoShapeNet, so a drawing cannot disagree
+  //    with the readout beside it. ──
+  function geoSolidHeight(shape, dims) {
+    if (shape === 'sphere') return 2 * (dims.r || 1.5);
+    if (shape === 'torus') return 2 * (dims.tube || 0.5);
+    return dims.h || 3;
+  }
+  // Front-view half-width at height fraction t, read from the readout's own slice.
+  // inner > 0 only for the torus (the hole of the ring).
+  function geoSectionHalfWidth(shape, dims, t) {
+    var xs = geoCrossSection(shape, dims, t);
+    if (xs.name === 'Circle') return { outer: xs.r || 0, inner: 0 };
+    if (xs.name === 'Ring (annulus)') return { outer: xs.rOuter || 0, inner: xs.rInner || 0 };
+    return { outer: (xs.w || 0) / 2, inner: 0 };
+  }
+  // Outline of the solid seen from the front: rows of {t, y, outer, inner}, y up from the base.
+  function geoSideProfile(shape, dims, samples) {
+    var n = Math.max(2, Math.min(200, Math.round(Number(samples) || 48))), height = geoSolidHeight(shape, dims), rows = [], maxHalf = 0, ring = false;
+    for (var i = 0; i <= n; i++) {
+      var t = i / n, hw = geoSectionHalfWidth(shape, dims, t);
+      rows.push({ t: t, y: t * height, outer: hw.outer, inner: hw.inner });
+      maxHalf = Math.max(maxHalf, hw.outer);
+      if (hw.inner > 1e-9) ring = true;
+    }
+    return { height: height, maxHalf: maxHalf, ring: ring, rows: rows };
+  }
+  // Closed outline polygons (in solid units, y up) for the profile: one polygon for a
+  // solid, two (left and right halves of the tube) for the torus ring.
+  function geoProfilePolygons(profile) {
+    var rows = profile.rows, right = [], left = [], i;
+    if (profile.ring) {
+      for (i = 0; i < rows.length; i++) right.push([rows[i].outer, rows[i].y]);
+      for (i = rows.length - 1; i >= 0; i--) right.push([rows[i].inner, rows[i].y]);
+      for (i = 0; i < right.length; i++) left.push([-right[i][0], right[i][1]]);
+      return [right, left];
+    }
+    for (i = 0; i < rows.length; i++) right.push([rows[i].outer, rows[i].y]);
+    for (i = rows.length - 1; i >= 0; i--) right.push([-rows[i].outer, rows[i].y]);
+    return [right];
+  }
+  // Cavalieri / Riemann stack: n equal slabs, each as wide as the slice through its
+  // middle. sum = Σ slice area × slab thickness; exact = the volume readout.
+  function geoSliceStack(shape, dims, n) {
+    var count = Math.max(1, Math.min(40, Math.round(Number(n) || 1)));
+    var height = geoSolidHeight(shape, dims), dh = height / count, slabs = [], sum = 0;
+    for (var i = 0; i < count; i++) {
+      var tMid = (i + 0.5) / count, xs = geoCrossSection(shape, dims, tMid), hw = geoSectionHalfWidth(shape, dims, tMid);
+      var v = xs.area * dh;
+      sum += v;
+      slabs.push({ index: i, y0: i * dh, y1: (i + 1) * dh, tMid: tMid, area: xs.area, volume: v, outer: hw.outer, inner: hw.inner });
+    }
+    var exact = calcMeasurements(shape, dims).vol;
+    return { count: count, height: height, dh: dh, slabs: slabs, sum: sum, exact: exact, error: exact > 0 ? (sum - exact) / exact : 0 };
+  }
+  // A slice whose area is the same at every height: only then is V = slice area × height.
+  function geoSliceIsConstant(shape, dims) {
+    var a0 = geoCrossSection(shape, dims, 0).area, a1 = geoCrossSection(shape, dims, 0.5).area, a2 = geoCrossSection(shape, dims, 1).area;
+    var tol = 1e-9 * Math.max(1, a0);
+    return Math.abs(a0 - a1) <= tol && Math.abs(a0 - a2) <= tol;
+  }
+  // Connected, to-scale net. Faces are geoShapeNet's pieces in the same order (same
+  // areas), each given a position. Coordinates are in solid units, x right, y DOWN.
+  // kinds: poly {points}, circle {cx,cy,r}, sector {cx,cy,r0,r1,a0,a1} (r0 = 0 for a cone).
+  function geoNetLayout(shape, dims) {
+    var net = geoShapeNet(shape, dims);
+    if (!net.unfoldable) return { unfoldable: false, faces: [], note: net.note, total: 0 };
+    var P = net.pieces, PI = Math.PI, faces = [];
+    var n2 = function(x) { return (Math.round(x * 100) / 100).toFixed(2); };
+    var rect = function(i, x, y, w, h, formula) { faces.push({ piece: i, kind: 'poly', points: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], lx: x + w / 2, ly: y + h / 2, formula: formula || (n2(w) + ' × ' + n2(h)) }); };
+    var tri = function(i, a, b, apex, base, height) { faces.push({ piece: i, kind: 'poly', points: [a, b, apex], lx: (a[0] + b[0] + apex[0]) / 3, ly: (a[1] + b[1] + apex[1]) / 3, formula: '½ × ' + n2(base) + ' × ' + n2(height) }); };
+    var circ = function(i, cx, cy, r) { faces.push({ piece: i, kind: 'circle', cx: cx, cy: cy, r: r, lx: cx, ly: cy, formula: 'π × ' + n2(r) + '²' }); };
+    switch (shape) {
+      case 'box': {
+        var w = dims.w || 3, h = dims.h || 3, d = dims.d || 3;
+        rect(0, d, d, w, h); rect(1, 2 * d + w, d, w, h); rect(2, 0, d, d, h); rect(3, d + w, d, d, h); rect(4, d, 0, w, d); rect(5, d, d + h, w, d);
+        break;
+      }
+      case 'cylinder': {
+        var rT = dims.rTop || 1.5, rB = dims.rBot || 1.5, hc = dims.h || 3;
+        if (P[2].kind === 'rect') {
+          var wrapW = P[2].w;
+          circ(0, wrapW / 2, rT, rT);
+          rect(2, 0, 2 * rT, wrapW, hc, '2π × ' + n2(rT) + ' × ' + n2(hc));
+          circ(1, wrapW / 2, 2 * rT + hc + rB, rB);
+          faces.sort(function(a, b) { return a.piece - b.piece; });
+        } else {
+          var side = P[2], half = side.angle / 2, big = Math.max(rT, rB), small = Math.min(rT, rB);
+          var slantF = side.rOuter - side.rInner;
+          faces.push({ piece: 2, kind: 'sector', cx: 0, cy: 0, r0: side.rInner, r1: side.rOuter, a0: PI / 2 - half, a1: PI / 2 + half, lx: 0, ly: (side.rInner + side.rOuter) / 2, formula: 'π × (' + n2(rT) + ' + ' + n2(rB) + ') × ' + n2(slantF) });
+          var bigIdx = rT >= rB ? 0 : 1, smallIdx = 1 - bigIdx;
+          circ(bigIdx, 0, side.rOuter + big, big);
+          circ(smallIdx, 0, side.rInner - small, small);
+          faces.sort(function(a, b) { return a.piece - b.piece; });
+        }
+        break;
+      }
+      case 'cone': {
+        var rc = dims.r || 1.5, sec = P[1], hh = sec.angle / 2;
+        circ(0, 0, sec.r + rc, rc);
+        faces.push({ piece: 1, kind: 'sector', cx: 0, cy: 0, r0: 0, r1: sec.r, a0: PI / 2 - hh, a1: PI / 2 + hh, lx: 0, ly: sec.r * 0.62, formula: 'π × ' + n2(rc) + ' × ' + n2(sec.r) });
+        break;
+      }
+      case 'pyramid': {
+        var b = P[0].w, l = P[1].h;
+        rect(0, l, l, b, b);
+        tri(1, [l, l], [l + b, l], [l + b / 2, 0], b, l);
+        tri(2, [l + b, l], [l + b, l + b], [2 * l + b, l + b / 2], b, l);
+        tri(3, [l + b, l + b], [l, l + b], [l + b / 2, 2 * l + b], b, l);
+        tri(4, [l, l + b], [l, l], [0, l + b / 2], b, l);
+        break;
+      }
+      case 'prism': {
+        var wp = P[2].w, dp = P[2].h, hp = P[0].h, hyp = P[3].w;
+        tri(0, [hyp, hp], [hyp + wp, hp], [hyp + wp / 2, 0], wp, hp);
+        tri(1, [hyp + wp, hp + dp], [hyp, hp + dp], [hyp + wp / 2, 2 * hp + dp], wp, hp);
+        rect(2, hyp, hp, wp, dp); rect(3, 0, hp, hyp, dp); rect(4, hyp + wp, hp, hyp, dp);
+        break;
+      }
+      default: return { unfoldable: false, faces: [], note: net.note, total: 0 };
+    }
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    var add = function(x, y) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; };
+    faces.forEach(function(f) {
+      var pc = P[f.piece];
+      f.label = pc.label; f.area = pc.area;
+      if (f.kind === 'poly') f.points.forEach(function(p) { add(p[0], p[1]); });
+      else if (f.kind === 'circle') { add(f.cx - f.r, f.cy - f.r); add(f.cx + f.r, f.cy + f.r); }
+      else {
+        var angs = [f.a0, f.a1].concat([0, PI / 2, PI].filter(function(a) { return a > f.a0 && a < f.a1; }));
+        [f.r0, f.r1].forEach(function(r) { angs.forEach(function(a) { add(f.cx + r * Math.cos(a), f.cy + r * Math.sin(a)); }); });
+        if (f.r0 <= 0) add(f.cx, f.cy);
+      }
+    });
+    var total = faces.reduce(function(s, f) { return s + f.area; }, 0);
+    return { unfoldable: true, faces: faces, note: net.note, total: total, minX: minX, minY: minY, width: maxX - minX, height: maxY - minY };
+  }
+  // SVG path for a net sector (annular when r0 > 0), already scaled to screen units.
+  function geoSectorPath(cx, cy, r0, r1, a0, a1) {
+    var large = (a1 - a0) > Math.PI ? 1 : 0, f = function(v) { return (Math.round(v * 100) / 100).toString(); };
+    var p = function(r, a) { return f(cx + r * Math.cos(a)) + ',' + f(cy + r * Math.sin(a)); };
+    if (r0 <= 0) return 'M' + f(cx) + ',' + f(cy) + ' L' + p(r1, a0) + ' A' + f(r1) + ',' + f(r1) + ' 0 ' + large + ' 1 ' + p(r1, a1) + ' Z';
+    return 'M' + p(r1, a0) + ' A' + f(r1) + ',' + f(r1) + ' 0 ' + large + ' 1 ' + p(r1, a1) + ' L' + p(r0, a1) + ' A' + f(r0) + ',' + f(r0) + ' 0 ' + large + ' 0 ' + p(r0, a0) + ' Z';
+  }
+  // "What if it grows?" — scale every length (which = 'all') or one dimension by k and
+  // re-measure with the SAME formulas. The answer to the prediction is the option equal
+  // to the measured ratio, or 'other' when no clean power matches.
+  var GEO_SCALE_FACTORS = [2, 3, 0.5];
+  function geoScaledDims(shape, dims, which, k) {
+    var out = Object.assign({}, dims), keys = (sliderConfigs[shape] || sliderConfigs.box).map(function(sl) { return sl.key; }).filter(function(key) { return key !== 'segs'; });
+    keys.forEach(function(key) { if (which === 'all' || which === key) out[key] = (dims[key] || 0) * k; });
+    return out;
+  }
+  function geoScaleOptions(k) {
+    return [{ id: 'p0', value: 1 }, { id: 'p1', value: k }, { id: 'p2', value: k * k }, { id: 'p3', value: k * k * k }, { id: 'other', value: null }];
+  }
+  function geoScaleStudy(shape, dims, which, k) {
+    var after = geoScaledDims(shape, dims, which, k);
+    var valid = !(shape === 'torus' && !((after.tube || 0) < (after.r || 0)));
+    var b = calcMeasurements(shape, dims), a = calcMeasurements(shape, after);
+    var match = function(ratio) {
+      var hit = geoScaleOptions(k).filter(function(o) { return o.value != null && Math.abs(ratio - o.value) <= 1e-9 * Math.max(1, o.value); })[0];
+      return hit ? hit.id : 'other';
+    };
+    var saRatio = b.sa > 0 ? a.sa / b.sa : 0, volRatio = b.vol > 0 ? a.vol / b.vol : 0;
+    return { valid: valid, which: which, k: k, before: b, after: a, dimsAfter: after, saRatio: saRatio, volRatio: volRatio, saAnswer: match(saRatio), volAnswer: match(volRatio) };
   }
 
   // ── Sculpt math (PURE) — a sculpt is a set of primitive PARTS ({shape, size}).
@@ -3709,7 +3950,12 @@ window.StemLab = window.StemLab || {
       geoImmersiveLabUrl: geoImmersiveLabUrl,
       geoOpenImmersiveLab: geoOpenImmersiveLab,
       SCULPT_GRID_UNIT: SCULPT_GRID_UNIT,
-      geoPrismNet: geoPrismNet
+      geoPrismNet: geoPrismNet,
+      calcMeasurements: calcMeasurements, GEO_UNITS: GEO_UNITS,
+      geoSolidHeight: geoSolidHeight, geoSectionHalfWidth: geoSectionHalfWidth, geoSideProfile: geoSideProfile,
+      geoProfilePolygons: geoProfilePolygons, geoSliceStack: geoSliceStack, geoSliceIsConstant: geoSliceIsConstant,
+      geoNetLayout: geoNetLayout, geoSectorPath: geoSectorPath,
+      GEO_SCALE_FACTORS: GEO_SCALE_FACTORS, geoScaledDims: geoScaledDims, geoScaleOptions: geoScaleOptions, geoScaleStudy: geoScaleStudy
     };
   } catch (e) {}
 
@@ -4636,15 +4882,157 @@ window.StemLab = window.StemLab || {
       var showMath = !!gd.showMath;                       // "show the math" substituted steps
       var steps = geoFormulaSteps(shape, dims);
       // Cross-section explorer (single mode)
-      var xsOn = !!gd.xsOn;
-      var xsT = gd.xsT != null ? gd.xsT : 0.5;
+      var xsOn = gd.xsOn == null ? true : !!gd.xsOn;
+      var xsT = (function() { var v = Number(gd.xsT); return gd.xsT != null && isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5; })();
       var conicTilt = gd.conicTilt != null ? gd.conicTilt : 0;
       var xs = geoCrossSection(shape, dims, xsT);
       var conic = shape === 'cone' ? geoConicSection(dims, conicTilt) : null;
       // Net unfold + real-world scale (single mode)
-      var netOpen = !!gd.singleNetOpen;
+      var netOpen = gd.singleNetOpen == null ? true : !!gd.singleNetOpen;
       var shapeNet = geoShapeNet(shape, dims);
-      var realScale = geoRealWorldScale(m.vol);
+      var realScale = geoRealWorldScale(m.vol, unitDef.toL);
+      // ── Single-solid pictures: side view + slice, slice stack, connected net, growth ──
+      var stackN = (function() { var v = Math.round(Number(gd.singleStackN)); return isFinite(v) && v >= 1 ? Math.min(40, v) : 4; })();
+      var _stackRun = React.useState({ run: 0, sig: '' }); var stackRun = _stackRun[0], setStackRun = _stackRun[1];
+      var u1 = unitDef.short, u2 = unitDef.short + '²', u3 = unitDef.short + '³';
+      var fig2 = function(v) { return (Math.round(v * 100) / 100).toFixed(2); };
+      var geoProfileToScreen = function(profile, S, cx, baseY) {
+        return geoProfilePolygons(profile).map(function(poly) { return poly.map(function(p) { return (cx + p[0] * S).toFixed(1) + ',' + (baseY - p[1] * S).toFixed(1); }).join(' '); });
+      };
+      var renderSingleSectionFigure = function() {
+        var profile = geoSideProfile(shape, dims, shape === 'sphere' || shape === 'torus' ? 64 : 24);
+        var hw = geoSectionHalfWidth(shape, dims, xsT), height = profile.height;
+        var depth = xs.name === 'Rectangle' ? (xs.d || 0) : 2 * profile.maxHalf;
+        var S = Math.min(140 / Math.max(1e-6, 2 * profile.maxHalf), 140 / Math.max(1e-6, height), 140 / Math.max(1e-6, 2 * profile.maxHalf), 140 / Math.max(1e-6, depth));
+        var baseY = 28 + (140 + height * S) / 2, cutY = baseY - xsT * height * S, cx = 78, tx = 242, ty = 98;
+        var kids = [h('rect', { key: 'bg', x: 0, y: 0, width: 320, height: 206, rx: 10, className: 'geo-fig-bg' }),
+          h('text', { key: 't1', x: 78, y: 18, textAnchor: 'middle', className: 'geo-fig-text' }, t('stem.geosandbox.fig_side_view', 'Side view')),
+          h('text', { key: 't2', x: 242, y: 18, textAnchor: 'middle', className: 'geo-fig-text' }, t('stem.geosandbox.fig_slice_from_above', 'Slice, from above')),
+          h('line', { key: 'div', x1: 160, y1: 8, x2: 160, y2: 198, className: 'geo-fig-divider' })];
+        geoProfileToScreen(profile, S, cx, baseY).forEach(function(pts, i) { kids.push(h('polygon', { key: 'p' + i, points: pts, className: 'geo-fig-solid' })); });
+        kids.push(h('line', { key: 'cutx', x1: 6, y1: cutY, x2: 154, y2: cutY, className: 'geo-fig-cutline' }));
+        if (hw.inner > 1e-9) {
+          kids.push(h('line', { key: 'c1', x1: cx + hw.inner * S, y1: cutY, x2: cx + hw.outer * S, y2: cutY, className: 'geo-fig-cut' }));
+          kids.push(h('line', { key: 'c2', x1: cx - hw.outer * S, y1: cutY, x2: cx - hw.inner * S, y2: cutY, className: 'geo-fig-cut' }));
+        } else kids.push(h('line', { key: 'c1', x1: cx - hw.outer * S, y1: cutY, x2: cx + hw.outer * S, y2: cutY, className: 'geo-fig-cut' }));
+        var dimText;
+        if (xs.name === 'Circle') { kids.push(h('circle', { key: 's', cx: tx, cy: ty, r: Math.max(0.6, (xs.r || 0) * S), className: 'geo-fig-slice' })); dimText = 'r = ' + fig2(xs.r || 0); }
+        else if (xs.name === 'Ring (annulus)') {
+          kids.push(h('circle', { key: 's', cx: tx, cy: ty, r: Math.max(0.6, (xs.rOuter || 0) * S), className: 'geo-fig-slice' }));
+          kids.push(h('circle', { key: 'hole', cx: tx, cy: ty, r: Math.max(0, (xs.rInner || 0) * S), className: 'geo-fig-hole' }));
+          dimText = 'r ' + fig2(xs.rInner || 0) + ' to ' + fig2(xs.rOuter || 0);
+        } else {
+          var sw = (xs.w || 0) * S, sd = (xs.d || 0) * S;
+          kids.push(h('rect', { key: 's', x: tx - sw / 2, y: ty - sd / 2, width: Math.max(0.6, sw), height: Math.max(0.6, sd), className: 'geo-fig-slice' }));
+          dimText = fig2(xs.w || 0) + ' × ' + fig2(xs.d || 0);
+        }
+        kids.push(h('text', { key: 'dim', x: 242, y: 194, textAnchor: 'middle', className: 'geo-fig-text geo-fig-strong' }, dimText));
+        kids.push(h('text', { key: 'cutl', x: 78, y: 194, textAnchor: 'middle', className: 'geo-fig-text' }, t('stem.geosandbox.fig_cut_at', 'Cut at') + ' ' + Math.round(xsT * 100) + '%'));
+        return h('svg', { viewBox: '0 0 320 206', className: 'geo-fig', 'data-geo-fig': 'section', role: 'img',
+          'aria-label': t('stem.geosandbox.fig_section_aria', 'Side view of the solid with the cut at') + ' ' + Math.round(xsT * 100) + '% ' + t('stem.geosandbox.fig_of_height', 'of its height') + '. ' + xs.name + ', ' + dimText + ', ' + t('stem.geosandbox.xs_area', 'area') + ' ' + fig2(xs.area) + ' ' + u2 + '.' }, kids);
+      };
+      var stack = geoSliceStack(shape, dims, stackN);
+      var stackSig = shape + '|' + stackN + '|' + JSON.stringify(dims);
+      var stackAnimated = stackRun.run > 0 && stackRun.sig === stackSig;
+      var stackSummary = function() {
+        var off = stack.exact > 0 ? Math.abs(stack.error) * 100 : 0;
+        return stack.count + ' ' + t('stem.geosandbox.stack_slabs', 'slabs') + ': ' + fig2(stack.sum) + ' ' + u3 + '. ' + t('stem.geosandbox.stack_true_volume', 'True volume') + ': ' + fig2(stack.exact) + ' ' + u3 + '. ' +
+          (off < 0.05 ? t('stem.geosandbox.stack_exact', 'The stack matches the volume.') : t('stem.geosandbox.stack_off_by', 'Off by') + ' ' + off.toFixed(1) + '%.');
+      };
+      var renderSingleStackFigure = function() {
+        var profile = geoSideProfile(shape, dims, shape === 'sphere' || shape === 'torus' ? 64 : 24);
+        var S = Math.min(296 / Math.max(1e-6, 2 * profile.maxHalf), 150 / Math.max(1e-6, stack.height));
+        var baseY = 12 + (150 + stack.height * S) / 2, cx = 160, step = Math.min(110, 1500 / stack.count);
+        var kids = [h('rect', { key: 'bg', x: 0, y: 0, width: 320, height: 174, rx: 10, className: 'geo-fig-bg' })];
+        stack.slabs.forEach(function(sl) {
+          var y = baseY - sl.y1 * S, hgt = Math.max(0.6, (sl.y1 - sl.y0) * S), cls = 'geo-fig-slab ' + (sl.index % 2 ? 'geo-fig-slab-b' : 'geo-fig-slab-a') + (stackAnimated ? ' geo-slab-in' : '');
+          var st = stackAnimated ? { animationDelay: Math.round(sl.index * step) + 'ms' } : undefined, key = (stackAnimated ? 'r' + stackRun.run : 's') + '-' + sl.index;
+          if (sl.inner > 1e-9) {
+            kids.push(h('rect', { key: key + 'r', x: cx + sl.inner * S, y: y, width: Math.max(0.6, (sl.outer - sl.inner) * S), height: hgt, className: cls, style: st }));
+            kids.push(h('rect', { key: key + 'l', x: cx - sl.outer * S, y: y, width: Math.max(0.6, (sl.outer - sl.inner) * S), height: hgt, className: cls, style: st }));
+          } else kids.push(h('rect', { key: key, x: cx - sl.outer * S, y: y, width: Math.max(0.6, 2 * sl.outer * S), height: hgt, className: cls, style: st }));
+        });
+        geoProfileToScreen(profile, S, cx, baseY).forEach(function(pts, i) { kids.push(h('polygon', { key: 'o' + i, points: pts, className: 'geo-fig-outline' })); });
+        return h('svg', { viewBox: '0 0 320 174', className: 'geo-fig', 'data-geo-fig': 'stack', role: 'img',
+          'aria-label': t('stem.geosandbox.fig_stack_aria', 'The solid built from a stack of flat slabs, with its true outline dashed on top.') + ' ' + stackSummary() }, kids);
+      };
+      var netLayout = geoNetLayout(shape, dims);
+      var netFaceName = function(label) {
+        var map = { front: ['front', 'Front'], back: ['back', 'Back'], left: ['left', 'Left side'], right: ['right', 'Right side'], top: ['top', 'Top'], bottom: ['bottom', 'Bottom'], base: ['base', 'Base'], face: ['face', 'Side face'], end: ['end', 'End triangle'], slope: ['slope', 'Sloped side'],
+          'wrap (2πr × h)': ['wrap', 'Curved side, rolled flat'], 'side (annular sector)': ['ring_piece', 'Curved side, ring piece'], 'side (sector, radius l)': ['fan', 'Curved side, fan shape'] };
+        var hit = map[label];
+        return hit ? t('stem.geosandbox.net_face_' + hit[0], hit[1]) : label;
+      };
+      var renderSingleNetFigure = function() {
+        var L = netLayout, pad = 10;
+        var S = Math.min((320 - 2 * pad) / Math.max(1e-6, L.width), 250 / Math.max(1e-6, L.height));
+        var H = L.height * S + 2 * pad, offX = (320 - L.width * S) / 2;
+        var X = function(x) { return offX + (x - L.minX) * S; }, Y = function(y) { return pad + (y - L.minY) * S; };
+        var kids = [h('rect', { key: 'bg', x: 0, y: 0, width: 320, height: H, rx: 10, className: 'geo-fig-bg' })];
+        L.faces.forEach(function(f, i) {
+          var cls = 'geo-net-face geo-net-f' + (i % 6);
+          if (f.kind === 'poly') kids.push(h('polygon', { key: 'f' + i, points: f.points.map(function(p) { return X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(' '), className: cls }));
+          else if (f.kind === 'circle') kids.push(h('circle', { key: 'f' + i, cx: X(f.cx), cy: Y(f.cy), r: Math.max(0.6, f.r * S), className: cls }));
+          else kids.push(h('path', { key: 'f' + i, d: geoSectorPath(X(f.cx), Y(f.cy), f.r0 * S, f.r1 * S, f.a0, f.a1), className: cls }));
+        });
+        L.faces.forEach(function(f, i) {
+          kids.push(h('g', { key: 'm' + i }, h('circle', { cx: X(f.lx), cy: Y(f.ly), r: 11.5, className: 'geo-net-marker' }),
+            h('text', { x: X(f.lx), y: Y(f.ly) + 5.5, textAnchor: 'middle', className: 'geo-fig-text geo-fig-strong geo-net-num' }, String(i + 1))));
+        });
+        return h('svg', { viewBox: '0 0 320 ' + H.toFixed(1), className: 'geo-fig', 'data-geo-fig': 'net', role: 'img',
+          'aria-label': t('stem.geosandbox.fig_net_aria', 'Flat net of the solid, drawn to scale, with') + ' ' + L.faces.length + ' ' + t('stem.geosandbox.fig_net_faces', 'faces') + ': ' +
+            L.faces.map(function(f, i) { return (i + 1) + ' ' + netFaceName(f.label) + ' ' + fig2(f.area) + ' ' + u2; }).join('; ') + '. ' + t('stem.geosandbox.net_total', 'All faces together') + ' ' + fig2(L.total) + ' ' + u2 + '.' }, kids);
+      };
+      // Growth explorer (predict first): scale every length, or one, by k.
+      var scaleK = GEO_SCALE_FACTORS.indexOf(Number(gd.singleScaleK)) >= 0 ? Number(gd.singleScaleK) : 2;
+      var scaleKeys = (sliderConfigs[shape] || sliderConfigs.box).map(function(sl) { return sl.key; }).filter(function(key) { return key !== 'segs'; });
+      var scaleWhich = gd.singleScaleWhich === 'all' || scaleKeys.indexOf(gd.singleScaleWhich) >= 0 ? gd.singleScaleWhich : 'all';
+      var scaleStudy = geoScaleStudy(shape, dims, scaleWhich, scaleK);
+      var scaleSig = shape + '|' + scaleWhich + '|' + scaleK;
+      var scalePredRaw = gd.singleScalePred && typeof gd.singleScalePred === 'object' && !Array.isArray(gd.singleScalePred) ? gd.singleScalePred : {};
+      var scalePred = scalePredRaw.sig === scaleSig ? scalePredRaw : { sig: scaleSig };
+      var scaleOpts = geoScaleOptions(scaleK);
+      var fmtFactor = function(v) {
+        var fr = { '0.5': '½', '0.25': '¼', '0.125': '⅛' }[String(v)];
+        return '×' + (fr || String(Math.round(v * 1000) / 1000));
+      };
+      var scaleOptLabel = function(o) { return o.value == null ? t('stem.geosandbox.grow_other', 'Something else') : fmtFactor(o.value); };
+      var growRatioText = function(r) { return '×' + (Math.round(r * 100) / 100).toFixed(2); };
+      var growSummary = function(pred) {
+        var line = function(kind) {
+          var name = kind === 'sa' ? t('stem.geosandbox.surface_area', 'Surface Area') : t('stem.geosandbox.volume_2', 'Volume');
+          var ratio = kind === 'sa' ? scaleStudy.saRatio : scaleStudy.volRatio, ok = pred[kind] === scaleStudy[kind + 'Answer'];
+          return name + ': ' + (ok ? t('stem.geosandbox.grow_right', 'your prediction is right') : t('stem.geosandbox.grow_not_quite', 'not quite')) + ', ' + t('stem.geosandbox.grow_it_changes', 'it changes') + ' ' + growRatioText(ratio) + '.';
+        };
+        return line('sa') + ' ' + line('vol');
+      };
+      var renderGrowFigure = function() {
+        var pb = geoSideProfile(shape, dims, shape === 'sphere' || shape === 'torus' ? 64 : 24), pa = geoSideProfile(shape, scaleStudy.dimsAfter, shape === 'sphere' || shape === 'torus' ? 64 : 24);
+        var S = Math.min(148 / Math.max(1e-6, 2 * Math.max(pb.maxHalf, pa.maxHalf)), 130 / Math.max(1e-6, pb.height, pa.height));
+        var baseY = 146, kids = [h('rect', { key: 'bg', x: 0, y: 0, width: 320, height: 176, rx: 10, className: 'geo-fig-bg' }), h('line', { key: 'floor', x1: 6, y1: baseY, x2: 314, y2: baseY, className: 'geo-fig-divider' })];
+        geoProfileToScreen(pb, S, 80, baseY).forEach(function(pts, i) { kids.push(h('polygon', { key: 'b' + i, points: pts, className: 'geo-fig-solid' })); });
+        geoProfileToScreen(pa, S, 240, baseY).forEach(function(pts, i) { kids.push(h('polygon', { key: 'a' + i, points: pts, className: 'geo-fig-solid geo-fig-solid-b' })); });
+        kids.push(h('text', { key: 'tb', x: 80, y: 166, textAnchor: 'middle', className: 'geo-fig-text' }, t('stem.geosandbox.grow_now', 'Now')));
+        kids.push(h('text', { key: 'ta', x: 240, y: 166, textAnchor: 'middle', className: 'geo-fig-text geo-fig-strong' }, t('stem.geosandbox.grow_grown', 'Grown') + ' ' + fmtFactor(scaleK)));
+        return h('svg', { viewBox: '0 0 320 176', className: 'geo-fig', 'data-geo-fig': 'grow', role: 'img',
+          'aria-label': t('stem.geosandbox.grow_fig_aria', 'Side views at the same scale: the solid now, and the solid after') + ' ' + (scaleWhich === 'all' ? t('stem.geosandbox.grow_all', 'Every length') : scaleWhich) + ' ' + fmtFactor(scaleK) + '.' }, kids);
+      };
+      var renderGrowResult = function() {
+        var rows = [['sa', t('stem.geosandbox.surface_area', 'Surface Area'), scaleStudy.before.sa, scaleStudy.after.sa, scaleStudy.saRatio, u2], ['vol', t('stem.geosandbox.volume_2', 'Volume'), scaleStudy.before.vol, scaleStudy.after.vol, scaleStudy.volRatio, u3]];
+        return h('div', { className: 'geo-grow-result', role: 'img', 'aria-label': growSummary(scalePred) + ' ' + rows.map(function(r) { return r[1] + ' ' + fig2(r[2]) + ' ' + r[5] + ' → ' + fig2(r[3]) + ' ' + r[5]; }).join('. ') },
+          rows.map(function(r) {
+            var max = Math.max(r[2], r[3], 1e-9), ok = scalePred[r[0]] === scaleStudy[r[0] + 'Answer'];
+            var guess = scaleOpts.filter(function(o) { return o.id === scalePred[r[0]]; })[0];
+            return h('div', { key: r[0], className: 'geo-grow-row', 'aria-hidden': 'true' },
+              h('div', { className: 'geo-grow-row-head' }, h('strong', null, r[1]), h('span', { className: 'font-mono' }, growRatioText(r[4]))),
+              h('div', { className: 'geo-grow-bar' }, h('span', { className: 'geo-grow-bar-label' }, t('stem.geosandbox.grow_now', 'Now')), h('span', { className: 'geo-grow-bar-track' }, h('span', { className: 'geo-grow-bar-fill', style: { width: Math.max(0.5, 100 * r[2] / max).toFixed(2) + '%' } })), h('span', { className: 'geo-grow-bar-num font-mono' }, fig2(r[2]) + ' ' + r[5])),
+              h('div', { className: 'geo-grow-bar' }, h('span', { className: 'geo-grow-bar-label' }, fmtFactor(scaleK)), h('span', { className: 'geo-grow-bar-track' }, h('span', { className: 'geo-grow-bar-fill geo-grow-bar-fill-b', style: { width: Math.max(0.5, 100 * r[3] / max).toFixed(2) + '%' } })), h('span', { className: 'geo-grow-bar-num font-mono' }, fig2(r[3]) + ' ' + r[5])),
+              h('div', { className: 'geo-grow-verdict' }, (ok ? '✓ ' + t('stem.geosandbox.grow_right_short', 'Right!') : '✗ ' + t('stem.geosandbox.grow_you_said', 'You said') + ' ' + (guess ? scaleOptLabel(guess) : '?') + '.') + ' ' +
+                (scaleStudy[r[0] + 'Answer'] === 'other' ? t('stem.geosandbox.grow_no_clean', 'It is not a clean power of the growth factor here.') : ''))
+            );
+          })
+        );
+      };
 
       // ── Challenge state ──
       var challenge = gd.challenge || null;
@@ -7519,12 +7907,12 @@ mode==='stretch' && h('details',{className:'geo-learning-panel'},h('summary',nul
                 h('button', { type: 'button',
                   onClick: function() { upd('xsOn', !xsOn); },
                   'aria-pressed': xsOn,
-                  className: 'text-[0.625rem] font-bold px-2 py-0.5 rounded transition-all motion-reduce:transition-none ' + (xsOn ? 'bg-yellow-700 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600')
+                  className: 'geo-fig-chip'
                 }, xsOn ? t('stem.geosandbox.hide', 'Hide') : t('stem.geosandbox.show', 'Show'))
               ),
               xsOn && h('div', { className: 'space-y-2 mt-2' },
-                h('p', { className: 'text-[10.5px] text-yellow-200/70' }, t('stem.geosandbox.xs_intro', 'Slide the cut up and down. A solid is a stack of these slices — that is why volume = cross-section area × height.')),
-                h('div', { className: 'flex justify-between text-[0.6875rem] font-bold text-yellow-200' },
+                h('p', { className: 'geo-fig-note' }, t('stem.geosandbox.xs_intro_v2', 'Slide the cut up and down. A solid is a stack of thin slices: add up each slice’s area × its thickness to get the volume.')),
+                h('div', { className: 'flex justify-between text-[0.75rem] font-bold text-yellow-200' },
                   h('span', null, t('stem.geosandbox.cut_height', 'Cut height')),
                   h('span', { className: 'font-mono text-yellow-300' }, Math.round(xsT * 100) + '%')
                 ),
@@ -7532,29 +7920,19 @@ mode==='stretch' && h('details',{className:'geo-learning-panel'},h('summary',nul
                   type: 'range', min: '0', max: '1', step: '0.02', value: xsT,
                   onChange: function(e) { upd('xsT', parseFloat(e.target.value)); },
                   'aria-label': t('stem.geosandbox.cut_height_aria', 'Cross-section cut height'),
-                  'aria-valuetext': Math.round(xsT * 100) + ' ' + t('stem.geosandbox.vt_percent_height', 'percent height'),
+                  'aria-valuetext': Math.round(xsT * 100) + ' ' + t('stem.geosandbox.vt_percent_height', 'percent height') + ', ' + xs.name + ', ' + t('stem.geosandbox.xs_area', 'area') + ' ' + fig2(xs.area) + ' ' + u2,
                   className: 'w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-yellow-500'
                 }),
-                // 2D cross-section drawing + readout
-                (function() {
-                  var svgSize = 96, cx = svgSize / 2, cy = svgSize / 2, pad = 10;
-                  var maxDim = Math.max(dims.w || 3, dims.d || 3, (dims.r || 1.5) * 2, (dims.rTop || 1.5) * 2, (dims.rBot || 1.5) * 2, ((dims.r || 1.5) + (dims.tube || 0.5)) * 2, 1);
-                  var sc = (svgSize - 2 * pad) / maxDim;
-                  var kids = [];
-                  if (xs.name === 'Circle') kids.push(h('circle', { key: 'c', cx: cx, cy: cy, r: Math.max(0.5, (xs.r || 0) * sc), fill: '#facc1533', stroke: '#facc15', strokeWidth: 1.5 }));
-                  else if (xs.name === 'Ring (annulus)') { kids.push(h('circle', { key: 'o', cx: cx, cy: cy, r: Math.max(0.5, (xs.rOuter || 0) * sc), fill: '#facc1533', stroke: '#facc15', strokeWidth: 1.5 })); kids.push(h('circle', { key: 'i', cx: cx, cy: cy, r: Math.max(0, (xs.rInner || 0) * sc), fill: '#0f172a', stroke: '#facc15', strokeWidth: 1 })); }
-                  else { var ww = (xs.w || 1) * sc, dd = (xs.d || 1) * sc; kids.push(h('rect', { key: 'r', x: cx - ww / 2, y: cy - dd / 2, width: Math.max(1, ww), height: Math.max(1, dd), fill: '#facc1533', stroke: '#facc15', strokeWidth: 1.5 })); }
-                  return h('div', { className: 'flex items-center gap-3' },
-                    h('svg', { width: svgSize, height: svgSize, viewBox: '0 0 ' + svgSize + ' ' + svgSize, role: 'img', 'aria-label': xs.name + __alloT('stem.geosandbox.aria_cross_section_with_area', ' cross-section with area ') + xs.area.toFixed(2) + __alloT('stem.geosandbox.aria_square_units', ' square units'), className: 'bg-slate-950/50 rounded border border-slate-700 flex-none' }, kids),
-                    h('div', { className: 'text-[0.6875rem] text-yellow-100 space-y-0.5' },
-                      h('div', { className: 'font-bold' }, xs.name),
-                      xs.r != null && h('div', { className: 'font-mono text-[10.5px]' }, 'r = ' + xs.r.toFixed(2)),
-                      xs.rOuter != null && h('div', { className: 'font-mono text-[10.5px]' }, 'R±: ' + xs.rInner.toFixed(2) + '–' + xs.rOuter.toFixed(2)),
-                      (xs.w != null && xs.name !== 'Circle') && h('div', { className: 'font-mono text-[10.5px]' }, xs.w.toFixed(2) + ' × ' + (xs.d || 0).toFixed(2)),
-                      h('div', { className: 'font-mono text-emerald-300' }, t('stem.geosandbox.xs_area', 'area') + ' = ' + xs.area.toFixed(2) + ' u²')
-                    )
-                  );
-                })(),
+                // Side view with the cut + the slice from above, one shared scale; readout from the same slice.
+                renderSingleSectionFigure(),
+                h('div', { className: 'geo-fig-readout' },
+                  h('span', { className: 'font-bold' }, xs.name),
+                  h('span', { className: 'font-mono text-emerald-300' }, t('stem.geosandbox.xs_area', 'area') + ' = ' + fig2(xs.area) + ' ' + u2)
+                ),
+                h('p', { className: 'geo-fig-note' }, geoSliceIsConstant(shape, dims)
+                  ? t('stem.geosandbox.xs_same_every_height', 'This slice is the same at every height, so volume = slice area × height.')
+                  : t('stem.geosandbox.xs_changes_with_height', 'This slice changes size as you go up, so volume is not just slice area × height. Stack the slices below to see why.')),
+                shape === 'torus' && h('p', { className: 'geo-fig-note' }, t('stem.geosandbox.xs_torus_flat', 'For the ring, the cut is drawn as if the ring lies flat, like a donut on a plate.')),
                 // Conic sections — cone only
                 conic && h('div', { className: 'border-t border-yellow-500/30 pt-2 space-y-1' },
                   h('div', { className: 'text-[0.6875rem] font-bold text-orange-200' }, t('stem.geosandbox.conic_sections', '🍦 Conic sections (tilt the cut)')),
@@ -7572,6 +7950,36 @@ mode==='stretch' && h('details',{className:'geo-learning-panel'},h('summary',nul
                   h('div', { className: 'text-[0.75rem] font-bold text-orange-100' }, conic.name),
                   h('div', { className: 'text-[0.625rem] text-orange-200/70' }, conic.note)
                 )
+                ,
+                // Slice stack (Cavalieri): n slabs, each as wide as the slice through its middle.
+                h('div', { className: 'border-t border-yellow-500/30 pt-2 space-y-2', 'data-geo-stack': 'true' },
+                  h('div', { className: 'text-[0.75rem] font-bold text-yellow-100' }, t('stem.geosandbox.stack_title', 'Stack the slices')),
+                  h('p', { className: 'geo-fig-note' }, t('stem.geosandbox.stack_intro', 'Each slab is as wide as the slice through its middle. Add up the slabs and compare with the true volume.')),
+                  h('div', { className: 'flex justify-between text-[0.75rem] font-bold text-yellow-200' },
+                    h('span', null, t('stem.geosandbox.stack_count', 'Number of slabs')),
+                    h('span', { className: 'font-mono text-yellow-300' }, String(stack.count))
+                  ),
+                  h('input', {
+                    type: 'range', min: '1', max: '40', step: '1', value: stack.count,
+                    onChange: function(e) { upd('singleStackN', parseInt(e.target.value, 10)); },
+                    'aria-label': t('stem.geosandbox.stack_count', 'Number of slabs'),
+                    'aria-valuetext': stackSummary(),
+                    className: 'w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-yellow-500'
+                  }),
+                  renderSingleStackFigure(),
+                  h('div', { className: 'geo-fig-readout geo-fig-readout-grid' },
+                    h('span', null, t('stem.geosandbox.stack_sum', 'Stack of slabs')), h('strong', { className: 'font-mono' }, fig2(stack.sum) + ' ' + u3),
+                    h('span', null, t('stem.geosandbox.stack_true_volume', 'True volume')), h('strong', { className: 'font-mono text-emerald-300' }, fig2(stack.exact) + ' ' + u3),
+                    h('span', null, t('stem.geosandbox.stack_gap', 'Difference')), h('strong', { className: 'font-mono' }, (stack.exact > 0 && Math.abs(stack.error) * 100 >= 0.05) ? (Math.abs(stack.error) * 100).toFixed(1) + '%' : t('stem.geosandbox.stack_none', 'none'))
+                  ),
+                  h('button', { type: 'button', className: 'geo-fig-button',
+                    onClick: function() {
+                      setStackRun(function(prev) { return { run: (prev && prev.run || 0) + 1, sig: stackSig }; });
+                      if (announceToSR) announceToSR(stackSummary());
+                    }
+                  }, t('stem.geosandbox.stack_build', 'Build the stack'))
+                )
+
               )
             ),
 !gd.challengeMode && mode === 'single' && h('div', { className: 'bg-gradient-to-br from-sky-900/30 to-slate-900/40 rounded-xl p-3 border border-sky-500/40 space-y-2' },
@@ -7581,38 +7989,85 @@ mode==='stretch' && h('details',{className:'geo-learning-panel'},h('summary',nul
                   onClick: function() { upd('singleNetOpen', !netOpen); },
                   'aria-expanded': netOpen,
                   'aria-controls': 'geo-single-net-panel',
-                  className: 'text-[0.625rem] font-bold px-2 py-0.5 rounded transition-all motion-reduce:transition-none ' + (netOpen ? 'bg-sky-700 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600')
+                  className: 'geo-fig-chip'
                 }, netOpen ? t('stem.geosandbox.hide', 'Hide') : t('stem.geosandbox.show', 'Show'))
               ),
               !shapeNet.unfoldable && h('p', { className: 'text-[0.6875rem] text-sky-200/70 italic' }, shapeNet.note),
               shapeNet.unfoldable && netOpen && h('div', { id: 'geo-single-net-panel', role: 'region', 'aria-label': t('stem.geosandbox.shape_net_details', 'Shape net details'), className: 'space-y-1.5' },
-                h('p', { className: 'text-[10.5px] text-sky-200/70' }, shapeNet.note),
-                h('div', { className: 'flex flex-wrap gap-1.5' },
-                  shapeNet.pieces.map(function(pc, i) {
-                    // Scaled swatch for each flat piece + its label/area.
-                    var box = 42, pad = 5, mx = 6;   // draw within a 42px box
-                    for (var j = 0; j < shapeNet.pieces.length; j++) { var q = shapeNet.pieces[j]; mx = Math.max(mx, q.w || 0, q.h || 0, (q.r || 0) * 2, q.rOuter || 0, q.b || 0); }
-                    var sc = (box - 2 * pad) / mx, kid;
-                    if (pc.kind === 'circle') kid = h('circle', { cx: box / 2, cy: box / 2, r: Math.max(1, pc.r * sc), fill: '#38bdf833', stroke: '#38bdf8', strokeWidth: 1 });
-                    else if (pc.kind === 'tri') { var b = pc.b * sc, hh = pc.h * sc, x0 = box / 2 - b / 2, yb = box / 2 + hh / 2; kid = h('polygon', { points: x0 + ',' + yb + ' ' + (x0 + b) + ',' + yb + ' ' + (box / 2) + ',' + (yb - hh), fill: '#38bdf833', stroke: '#38bdf8', strokeWidth: 1 }); }
-                    else if (pc.kind === 'sector') { kid = h('path', { d: (function() { var R = Math.min(box / 2 - pad, pc.r * sc), a = Math.min(pc.angle, 2 * Math.PI - 0.001), x1 = box / 2 + R, y1 = box / 2, x2 = box / 2 + R * Math.cos(a), y2 = box / 2 + R * Math.sin(a), large = a > Math.PI ? 1 : 0; return 'M' + (box / 2) + ',' + (box / 2) + ' L' + x1 + ',' + y1 + ' A' + R + ',' + R + ' 0 ' + large + ' 1 ' + x2 + ',' + y2 + ' Z'; })(), fill: '#38bdf833', stroke: '#38bdf8', strokeWidth: 1 }); }
-                    else if (pc.kind === 'annularSector') { kid = h('path', { d: (function() { var R = Math.min(box / 2 - pad, pc.rOuter * sc), rr = Math.max(0, Math.min(R - 1, pc.rInner * sc)), a = Math.min(pc.angle, 2 * Math.PI - 0.001), cx0 = box / 2, cy0 = box / 2, x1 = cx0 + R, y1 = cy0, x2 = cx0 + R * Math.cos(a), y2 = cy0 + R * Math.sin(a), ix2 = cx0 + rr * Math.cos(a), iy2 = cy0 + rr * Math.sin(a), ix1 = cx0 + rr, iy1 = cy0, large = a > Math.PI ? 1 : 0; return 'M' + x1 + ',' + y1 + ' A' + R + ',' + R + ' 0 ' + large + ' 1 ' + x2 + ',' + y2 + ' L' + ix2 + ',' + iy2 + ' A' + rr + ',' + rr + ' 0 ' + large + ' 0 ' + ix1 + ',' + iy1 + ' Z'; })(), fill: '#38bdf833', stroke: '#38bdf8', strokeWidth: 1 }); }
-                    else { var pw = Math.min(box - 2 * pad, (pc.w || 1) * sc), ph = Math.min(box - 2 * pad, (pc.h || 1) * sc); kid = h('rect', { x: box / 2 - pw / 2, y: box / 2 - ph / 2, width: Math.max(1, pw), height: Math.max(1, ph), fill: '#38bdf833', stroke: '#38bdf8', strokeWidth: 1 }); }
-                    return h('div', { key: 'net-' + i, className: 'text-center' },
-                      h('svg', { width: box, height: box, viewBox: '0 0 ' + box + ' ' + box, role: 'img', 'aria-label': pc.label + __alloT('stem.geosandbox.aria_comma_area', ', area ') + pc.area.toFixed(1) + __alloT('stem.geosandbox.aria_square_units', ' square units'), className: 'bg-slate-950/50 rounded border border-slate-700' }, kid),
-                      h('div', { className: 'text-[8.5px] text-sky-300/80 leading-tight mt-0.5' }, pc.label),
-                      h('div', { className: 'text-[0.5rem] text-slate-400 font-mono' }, pc.area.toFixed(1) + ' u\u00B2')
+                h('p', { className: 'geo-fig-note' }, shapeNet.note),
+                // Connected net at ONE scale: faces are geoShapeNet's pieces, so their areas add up to the SA readout.
+                renderSingleNetFigure(),
+                h('ol', { className: 'geo-net-legend', 'aria-label': t('stem.geosandbox.net_legend', 'Face areas') },
+                  netLayout.faces.map(function(f, i) {
+                    return h('li', { key: 'nf' + i },
+                      h('span', { className: 'geo-net-badge geo-net-f' + (i % 6), 'aria-hidden': 'true' }, String(i + 1)),
+                      h('span', { className: 'geo-net-name' }, netFaceName(f.label)),
+                      h('span', { className: 'geo-net-math font-mono' }, f.formula + ' = ' + fig2(f.area) + ' ' + u2)
                     );
                   })
                 ),
-                h('div', { className: 'text-[0.625rem] text-sky-300/70 font-mono' }, t('stem.geosandbox.faces_sum', '\u03A3 pieces') + ' = ' + shapeNet.pieces.reduce(function(s, p) { return s + p.area; }, 0).toFixed(1) + ' u\u00B2 \u2248 ' + t('stem.geosandbox.surface_area', 'Surface Area'))
+                h('div', { className: 'geo-fig-readout' },
+                  h('span', null, t('stem.geosandbox.net_total', 'All faces together')),
+                  h('strong', { className: 'font-mono text-sky-200' }, fig2(netLayout.total) + ' ' + u2 +
+                    (Math.abs(netLayout.total - m.sa) <= 1e-9 * Math.max(1, m.sa) ? ' = ' + t('stem.geosandbox.surface_area', 'Surface Area') + ' ✓' : ''))
+                ),
+                (function() {
+                  // The listed parts are each rounded, so their shown values can add to 0.01 more or less than the total.
+                  var shownSum = netLayout.faces.reduce(function(s, f) { return s + Number(fig2(f.area)); }, 0);
+                  return fig2(shownSum) !== fig2(netLayout.total) ? h('p', { className: 'geo-fig-note', 'data-geo-net-rounding': 'true' },
+                    t('stem.geosandbox.net_rounding_note', 'Each part is rounded to 2 decimals, so the parts as shown add up to') + ' ' + fig2(shownSum) + ' ' + u2 + '.') : null;
+                })()
               ),
               // Real-world size anchor
               h('div', { className: 'border-t border-sky-500/30 pt-2' },
-                h('div', { className: 'text-[0.6875rem] text-sky-100' }, '\uD83C\uDF0D ' + t('stem.geosandbox.real_world_size', 'Real-world size') + ' (' + t('stem.geosandbox.if_one_unit', '1 unit = 10 cm') + ')'),
-                h('div', { className: 'text-[0.6875rem] text-sky-200 font-mono' }, '\u2248 ' + realScale.litres.toFixed(1) + ' L  \u00B7  ' + Math.round(realScale.cups) + ' ' + t('stem.geosandbox.cups', 'cups')),
-                h('div', { className: 'text-[0.625rem] text-sky-300/70' }, '\u2014 ' + realScale.phrase)
+                h('div', { className: 'text-[0.75rem] text-sky-100' }, '🌍 ' + t('stem.geosandbox.real_world_size', 'Real-world size') + ' (' + (unitDef.id === 'unit' ? t('stem.geosandbox.if_one_unit', '1 unit = 10 cm') : t('stem.geosandbox.real_world_from_unit', 'measured in') + ' ' + unitDef.short + '³') + ')'),
+                h('div', { className: 'text-[0.75rem] text-sky-200 font-mono' }, '≈ ' + (realScale.litres < 0.1 ? Math.round(realScale.litres * 1000) + ' mL' : realScale.litres.toFixed(1) + ' L') + '  ·  ' + (realScale.cups < 1 ? realScale.cups.toFixed(2) : String(Math.round(realScale.cups))) + ' ' + t('stem.geosandbox.cups', 'cups')),
+                h('div', { className: 'text-[0.75rem] text-sky-300' }, '— ' + realScale.phrase)
               )
+            ),
+!gd.challengeMode && mode === 'single' && h('section', { className: 'bg-gradient-to-br from-emerald-900/30 to-slate-900/40 rounded-xl p-3 border border-emerald-500/40 space-y-2', 'data-geo-grow': 'true', 'aria-labelledby': 'geo-grow-title' },
+              h('h3', { id: 'geo-grow-title', className: 'text-xs font-bold text-emerald-200 uppercase tracking-wider' }, t('stem.geosandbox.grow_title', 'What if it grows?')),
+              h('p', { className: 'geo-fig-note' }, t('stem.geosandbox.grow_intro', 'Pick what grows and by how much. Predict first, then check with the formulas.')),
+              h('div', { className: 'geo-grow-controls' },
+                h('label', { className: 'geo-grow-field' },
+                  h('span', null, t('stem.geosandbox.grow_which', 'What grows')),
+                  h('select', { value: scaleWhich, className: 'geo-grow-select', onChange: function(e) { upd('singleScaleWhich', e.target.value); } },
+                    h('option', { value: 'all' }, t('stem.geosandbox.grow_all', 'Every length')),
+                    currentSliders.filter(function(sl) { return sl.key !== 'segs'; }).map(function(sl) { return h('option', { key: sl.key, value: sl.key }, t('stem.geosandbox.grow_only', 'Only') + ' ' + String(sl.label).toLowerCase()); })
+                  )
+                ),
+                h('div', { role: 'group', 'aria-label': t('stem.geosandbox.grow_factor', 'Grow by'), className: 'geo-grow-factors' },
+                  GEO_SCALE_FACTORS.map(function(k) {
+                    return h('button', { key: 'k' + k, type: 'button', 'aria-pressed': scaleK === k, className: 'geo-fig-chip', onClick: function() { upd('singleScaleK', k); } }, fmtFactor(k));
+                  })
+                )
+              ),
+              !scaleStudy.valid
+                ? h('p', { className: 'geo-fig-note geo-fig-warn' }, t('stem.geosandbox.grow_torus_invalid', 'That would make the tube as wide as the hole, so the ring would cross itself and these formulas stop working. Try another choice.'))
+                : h(React.Fragment, null,
+                  renderGrowFigure(),
+                  ['sa', 'vol'].map(function(kind) {
+                    var q = kind === 'sa' ? t('stem.geosandbox.grow_predict_sa', 'Surface area will be') : t('stem.geosandbox.grow_predict_vol', 'Volume will be');
+                    return h('div', { key: kind, role: 'group', 'aria-label': q, className: 'geo-grow-predict' },
+                      h('div', { className: 'geo-grow-q' }, q),
+                      h('div', { className: 'geo-grow-options' }, scaleOpts.map(function(o) {
+                        var isAnswer = !!scalePred.shown && o.id === scaleStudy[kind + 'Answer'];
+                        return h('button', { key: o.id, type: 'button', 'aria-pressed': scalePred[kind] === o.id, disabled: !!scalePred.shown,
+                          className: 'geo-fig-chip' + (isAnswer ? ' is-answer' : ''),
+                          onClick: function() { var next = Object.assign({}, scalePred, { sig: scaleSig }); next[kind] = o.id; upd('singleScalePred', next); }
+                        }, scaleOptLabel(o) + (isAnswer ? ' ✓' : ''));
+                      }))
+                    );
+                  }),
+                  !scalePred.shown && h('button', { type: 'button', className: 'geo-fig-button', disabled: !(scalePred.sa && scalePred.vol),
+                    onClick: function() {
+                      upd('singleScalePred', Object.assign({}, scalePred, { sig: scaleSig, shown: true }));
+                      if (announceToSR) announceToSR(growSummary(Object.assign({}, scalePred, { shown: true })));
+                    }
+                  }, scalePred.sa && scalePred.vol ? t('stem.geosandbox.grow_check', 'Check my prediction') : t('stem.geosandbox.grow_pick_both', 'Pick both predictions to check')),
+                  scalePred.shown && renderGrowResult(),
+                  scalePred.shown && h('button', { type: 'button', className: 'geo-fig-button geo-fig-button-quiet', onClick: function() { upd('singleScalePred', { sig: scaleSig }); } }, t('stem.geosandbox.grow_again', 'Predict again'))
+                )
             ),
 (ext.streak || 0) >= 2 && h('div', { className: 'bg-gradient-to-r from-orange-900/40 to-amber-900/30 rounded-xl p-2 border border-orange-500/30 text-center' },
               h('span', { className: 'text-xs font-bold text-orange-300' }, '\uD83D\uDD25 Streak: ' + ext.streak + ' in a row!')

@@ -17,6 +17,7 @@
 <script src="packets_handoff.js" defer></script>
 <script src="packets_reopen.js" defer></script>
 <script src="packets_zip.js" defer></script>
+<script src="packets_check_directions.js" defer></script>
 <script src="packet_cat_builder.js" defer></script>
 <script src="packets-cat.js" defer></script>
 </head>
@@ -73,7 +74,7 @@
       <li>Before the student starts, this page fetches one mixed-level audio pool file (about 570 KB, 96 words as MP3, spoken by a computer voice, across all eight decoding steps) from this site. Every student loads the same full-range pool regardless of reading level.</li>
       <li>Once the pool is loaded, the adaptive branching engine runs strictly in browser memory with zero network requests during the check.</li>
       <li>No student names, accounts, cookies, or trackers are used. Results stay on this device until you press Save my results or Save as spreadsheet (CSV), or you can save the loaded pool as a standalone offline .html file.</li>
-      <li>This page loads twelve core files from this site (the page, three stylesheets, seven scripts, and the tab icon) plus the pool index and one chosen pool JSON file before Start.</li>
+      <li>This page loads thirteen core files from this site (the page, three stylesheets, eight scripts, and the tab icon) plus the pool index and one chosen pool JSON file before Start.</li>
     </ul>
     <p>The rule this page gives your browser: <code class="rule-text" data-show-rule>Content-Security-Policy near the top of this page.</code></p>
   </div>
@@ -199,6 +200,7 @@
         <p id="cat-sound-note" class="hint sc-sound-note" role="status" hidden></p>
         <p class="sc-prompt-tools">
           <button type="button" class="btn btn-small" id="cat-play">Hear word again (R)</button>
+          <button type="button" class="btn btn-small" id="cat-hear-ins" hidden>Hear directions again</button>
           <button type="button" class="btn btn-small" id="cat-slow" aria-pressed="false">0.75× Slower</button>
           <span id="cat-timer" class="sc-timer" aria-live="off">0.0 s</span>
         </p>

@@ -520,7 +520,8 @@ describe('Wave 64 — Static CSP, Zero Inline Style, Zero Raw URLs & Page Size I
       expect(html, page + ' zero raw URLs').not.toMatch(rawUrls);
       const refs = [...html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/gi)].map((m) => m[1]);
       const loadedFiles = [page, ...refs];
-      expect(loadedFiles.length, page + ' file count').toBe(14);
+      // 2026-11-30: packets-life-skills.html + packets_read_aloud_life_skills.js (15); packets-aac.html + picture symbol banks (17).
+      expect(loadedFiles.length, page + ' file count').toBe(page === 'packets-life-skills.html' ? 15 : 17);
       const totalBytes = loadedFiles.reduce((sum, f) => sum + fs.statSync(path.join(ROOT, f)).size, 0);
       const actualMb = totalBytes / (1024 * 1024);
       const mbMatch = html.match(/about\s+([0-9.]+)\s+MB/i);

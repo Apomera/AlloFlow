@@ -237,6 +237,8 @@ const intentionallyHiddenRegisteredIds = new Set([
   'timelineStudio',
   // Rehomed to Educator Tools > Leadership Hub; hidden registration preserves old saved links.
   'diagnosisEligibility',
+  // Merged into rocks ("Rock's journey"); hidden redirect registration preserves old saved links.
+  'rockCycle',
 ]);
 function isIntentionallyHiddenRegisteredId(id) {
   return intentionallyHiddenRegisteredIds.has(id) && !catalogIds.has(id);

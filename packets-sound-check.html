@@ -16,6 +16,7 @@
 <script src="packets_handoff.js" defer></script>
 <script src="packets_reopen.js" defer></script>
 <script src="packets_zip.js" defer></script>
+<script src="packets_sound_check_audio.js" defer></script>
 <script src="packet_sound_check_builder.js" defer></script>
 <script src="packets-sound-check.js" defer></script>
 </head>
@@ -72,7 +73,7 @@
       <li>This page runs completely in this browser tab with fixed branching rules and no network requests.</li>
       <li>Nothing is kept on a server. Results are saved only when you press Save my results or Save as spreadsheet (CSV).</li>
       <li>There are no cookies, no trackers, and no accounts.</li>
-      <li>This page loads twelve files from this site: the page, three stylesheets, seven scripts, and the tab icon.</li>
+      <li>This page loads thirteen files from this site: the page, three stylesheets, eight scripts (one holds the recordings of the prompts), and the tab icon.</li>
     </ul>
     <p>The rule this page gives your browser: <code class="rule-text" data-show-rule>Content-Security-Policy near the top of this page.</code></p>
   </div>
@@ -128,7 +129,7 @@
         </label>
         <label class="sc-radio">
           <input type="radio" name="sc-mode" value="student">
-          <span><strong>Student 4-choice mode</strong> — The student hears the prompt (said by a voice built into the device; with none, an adult reads it aloud) and taps one of four large choices. A tap within 2.5 seconds of the end of the spoken prompt counts as quick (2.5 seconds from when the question appears, if the device could not say it).</span>
+          <span><strong>Student 4-choice mode</strong> — The student hears the prompt (recorded ahead of time: the words in a machine voice, the speech sounds as recorded sounds; if a recording cannot play, a voice built into the device says it, and with none an adult reads it aloud) and taps one of four large choices, each with a button to hear it. A tap within 2.5 seconds of the end of the spoken prompt counts as quick (2.5 seconds from when the question appears, if the device could not say it).</span>
         </label>
       </fieldset>
       <div class="field sc-lang-field">

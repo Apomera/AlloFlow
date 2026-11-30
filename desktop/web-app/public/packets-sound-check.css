@@ -23,6 +23,10 @@
 .sc-adult-row .btn { flex: 1 1 9rem; min-height: 3.25rem; font-weight: 700; }
 .sc-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
 .sc-choice-btn { min-height: 3.5rem; font-size: 1.15rem; font-weight: 700; }
+/* 2026-11-30: a Hear button before each answer choice (at least 48 px square). */
+.sc-choice-pair { display: flex; gap: 0.4rem; align-items: stretch; }
+.sc-choice-pair > .sc-choice-btn { flex: 1 1 auto; }
+.sc-hear-btn { flex: 0 0 auto; min-width: 3rem; min-height: 3.5rem; padding: 0.35rem 0.6rem; font-size: 1.35rem; line-height: 1; }
 .sc-run-foot { margin: 0.5rem 0 0; }
 .sc-summary-list { display: grid; gap: 0.65rem; margin: 1rem 0; }
 .sc-level-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }

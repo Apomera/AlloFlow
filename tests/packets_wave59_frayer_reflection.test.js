@@ -12,11 +12,12 @@ const bilingualMod = require('../packets_station_bilingual.js');
 
 const PNG_1X1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
+// 2026-11-30: packets_check_directions.js before the builder (a vocabulary check gets "Hear the directions").
 const VOCAB_SCRIPTS = [
   'packets-page.js', 'word_sounds_take_home_loader.js', 'packets_verify_core.js', 'packets_reopen.js',
   'packets_zip.js', 'packets_handoff.js', 'packets_my_words.js', 'packets_vocab_bank_en.js',
   'word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js',
-  'word_sounds_packet_builder.js', 'packets_vocab_media.js', 'packet_vocab_builder.js', 'packets-print-cards.js',
+  'word_sounds_packet_builder.js', 'packets_vocab_media.js', 'packets_check_directions.js', 'packet_vocab_builder.js', 'packets-print-cards.js',
   'packets_word_starters.js', 'packets_station_bilingual.js', 'packets-vocab.js',
 ];
 
@@ -293,13 +294,13 @@ describe('Wave 59 Task 2B: 2-Sided Duplex Study Flashcards (buildVocabDuplexFlas
 });
 
 describe('Wave 59 Task 3: Vocab Page Wiring (#print-frayer, #download-frayer-docx, #print-flashcards) & Invariants', () => {
-  it('keeps packets-vocab.html at 19 scripts, zero inline style="", zero raw URLs, and strictly monochrome CSS', () => {
+  it('keeps packets-vocab.html at 20 scripts (19 before packets_check_directions.js, 2026-11-30), zero inline style="", zero raw URLs, and strictly monochrome CSS', () => {
     const html = read('packets-vocab.html');
     const js = read('packets-vocab.js');
     const css = read('packets-print-cards.css');
     const doc = new JSDOM(html).window.document;
 
-    expect(doc.querySelectorAll('script')).toHaveLength(19);
+    expect(doc.querySelectorAll('script')).toHaveLength(20);
     expect(doc.querySelectorAll('style, [style]')).toHaveLength(0);
     expect(doc.getElementById('print-frayer')).not.toBeNull();
     expect(doc.getElementById('download-frayer-docx')).not.toBeNull();

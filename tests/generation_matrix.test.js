@@ -564,7 +564,11 @@ describe('existing artifact matching and deterministic actions', () => {
     expect(glossary.existingArtifactId).toBe(glossaryExisting.id);
   });
 
-  it('keeps analysis source-global but refreshes its one copy when effective analysis config changes', () => {
+  // 2026-11-30 (Aaron chose this): an analysis is one per source text. A settings change alone
+  // (accuracy search, model, provider) reuses it; only an explicit refresh replaces it. Refreshing
+  // on settings re-made every Analyze-button analysis in Full Pack, because the button and the pack
+  // record different backend/provider/accuracy values.
+  it('keeps analysis source-global: a settings change reuses its one copy, an explicit refresh replaces it', () => {
     const artifact = descriptorFor(
       { type: 'analysis' }, { ...BASE, checkAccuracyWithSearch: false },
     );
@@ -572,8 +576,13 @@ describe('existing artifact matching and deterministic actions', () => {
       ...BASE, checkAccuracyWithSearch: true, existingArtifacts: [artifact],
     });
     expect(result.generationIdentity).toBe(artifact.generationIdentity);
-    expect(result.action).toBe('refresh');
+    expect(result.action).toBe('reuse');
     expect(result.existingArtifactId).toBe(artifact.id);
+    const forced = Matrix.resolveGenerationMatrix({ type: 'analysis', forceRefresh: true }, {
+      ...BASE, checkAccuracyWithSearch: true, existingArtifacts: [artifact],
+    });
+    expect(forced.action).toBe('refresh');
+    expect(forced.existingArtifactId).toBe(artifact.id);
   });
 
   it('does not reuse or mislabel a DOK or interest context change as a row variant', () => {

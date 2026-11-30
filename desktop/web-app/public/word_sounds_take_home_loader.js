@@ -11958,10 +11958,76 @@
     };
   }
 
+  // 2026-11-30: recordings for Read aloud (takeHomeReadAloud), made ahead of time and keyed by the words they say.
+  // The key of a piece of text: its spaces made single and its last full stop or colon left off (Read aloud adds a full
+  // stop to a part that has none, and "Choice 1 of 3:" leads a choice). takeHomeReadAloud has its own copy (clipKey).
+  function readAloudClipKey(text) {
+    return String(text == null ? '' : text).replace(/\s+/g, ' ').trim().replace(/[.:]$/, '').trim();
+  }
+  // The recordings one file carries, from a maker's set of them (store: { clips: { key: data URI }, modes: { key: 'p',
+  // 'c' or 'pc' }, glue: [words the reader adds] }). A file carries a recording only when it could say it: every word of
+  // it is a word of the file's items or labels (or a word the reader adds, such as "Sign"), it is said in this kind of
+  // file (practice 'p', check 'c'), and a "Choice n of total" line only for a list length the file has (or up to 4). Read aloud
+  // plays recordings only when every piece on screen has one, so a recording a file needs and does not carry only means
+  // the device voice reads that screen; one it carries and never says is a little size, never a different word.
+  // The keys go in sorted, so their order says nothing about which choice is right.
+  function pickReadAloudClips(lesson, labels, store, probe, source) {
+    if (!store || typeof store !== 'object' || !store.clips || typeof store.clips !== 'object') return null;
+    var words = Object.create(null);
+    var strings = [];
+    var lengths = Object.create(null);
+    var walk = function (v, depth) {
+      if (depth > 12 || v == null) return;
+      if (typeof v === 'string') { strings.push(v); return; }
+      // A number may show as itself or, as a count of cents, as dollars ("350" shows as "$3.50").
+      if (typeof v === 'number' && isFinite(v)) { strings.push(String(v)); if (Math.round(v) === v) strings.push((v / 100).toFixed(2)); return; }
+      if (Array.isArray(v)) { lengths[v.length] = true; v.forEach(function (x) { walk(x, depth + 1); }); return; }
+      if (typeof v === 'object') Object.keys(v).forEach(function (k) { if (k !== 'audio' && k !== 'images') walk(v[k], depth + 1); });
+    };
+    walk(lesson && lesson.blocks, 0);
+    walk(lesson && lesson.stretchItems, 0);
+    Object.keys(labels || {}).forEach(function (k) { if (typeof labels[k] === 'string') strings.push(labels[k]); });
+    (Array.isArray(store.glue) ? store.glue : []).forEach(function (w) { strings.push(String(w)); });
+    // The code that draws the screens writes some words itself (the names of the compare buttons, the angle names).
+    if (typeof source === 'string') strings.push(source);
+    var re = /[A-Za-z\u00C0-\u024F]+(?:['\u2019][A-Za-z\u00C0-\u024F]+)*/g;
+    var all = strings.join('\n');
+    var m;
+    while ((m = re.exec(all))) words[m[0].toLowerCase()] = true;
+    var digits = Object.create(null);
+    var dre = /\d+/g;
+    while ((m = dre.exec(all))) digits[m[0]] = true;
+    var frame = String((labels && labels.hear_all_now) || 'Choice {n} of {total}');
+    var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+    var frameRe = new RegExp('^' + esc(frame).replace(esc('{n}'), '(\\d+)').replace(esc('{total}'), '(\\d+)') + '$');
+    var out = {};
+    var count = 0;
+    Object.keys(store.clips).sort().forEach(function (key) {
+      var uri = store.clips[key];
+      if (typeof uri !== 'string' || !/^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]/i.test(uri) || readAloudClipKey(key) !== key) return;
+      var mode = store.modes && typeof store.modes[key] === 'string' ? store.modes[key] : 'pc';
+      if (mode.indexOf(probe ? 'c' : 'p') < 0) return;
+      var f = frameRe.exec(key);
+      if (f) { if (lengths[Number(f[2])] || Number(f[2]) <= 4) { out[key] = uri; count++; } return; }
+      if (!(key.match(/\d+/g) || []).every(function (d) { return digits[d]; })) return;
+      var said = key.match(re) || [];
+      if (!said.length) { if (all.indexOf(key) < 0) return; }
+      else if (!said.every(function (w) { return words[w.toLowerCase()]; })) return;
+      out[key] = uri;
+      count++;
+    });
+    return count ? out : null;
+  }
+
   // Shared local-only Read Aloud controller backed strictly by takeHomeDeviceVoice() (localService === true).
   // Embedded ONLY when a packet opts into Read Aloud, so speechSynthesis never enters files without Read Aloud.
   // Self-contained (zero outer closures) so it serializes cleanly into standalone offline packet HTML.
-  function takeHomeReadAloud(ctx, deviceVoiceFactory, options) {
+  // 2026-11-30: clipMap (optional, lesson.readAloudClips) holds recordings made ahead of time, keyed by the words they say
+  // (readAloudClipKey). When every piece Read aloud would say for what is on screen has a recording, the recordings play
+  // in order and each piece is outlined while it plays (a piece at a time: there is no word-by-word highlight with
+  // recordings). When any piece has none, the whole reading is the device voice, exactly as before: one reading never
+  // changes voice. A file without the map is unchanged.
+  function takeHomeReadAloud(ctx, deviceVoiceFactory, options, clipMap) {
     var o = options && typeof options === 'object' ? options : {};
     var handle = o.handle && typeof o.handle === 'object' ? o.handle : {};
     var root = ctx && ctx.root;
@@ -11973,6 +12039,7 @@
     var view = doc && doc.defaultView;
     var syn = view && view.speechSynthesis && typeof view.speechSynthesis.speak === 'function' ? view.speechSynthesis : null;
     var lang = (doc && doc.documentElement && doc.documentElement.lang) || L.lang || 'en-US';
+    var clips = clipMap && typeof clipMap === 'object' && !Array.isArray(clipMap) && view && typeof view.Audio === 'function' ? clipMap : null;
     var speaking = false;
     var disposed = false;
     var obs = null;
@@ -11980,6 +12047,10 @@
     var noVoiceTimer = 0;
     var waitTimer = 0;
     var startTimer = 0;
+    var clipRun = 0;
+    var player = null;
+    var gapTimer = 0;
+    var lit = null;
     var clearWait = function () { if (waitTimer && view) { view.clearTimeout(waitTimer); waitTimer = 0; } if (startTimer && view) { view.clearTimeout(startTimer); startTimer = 0; } };
 
     var readRate = function () {
@@ -12002,6 +12073,32 @@
       if (obs) { try { obs.disconnect(); } catch (_) {} obs = null; }
     };
 
+    // The piece being read, outlined (its own inline outline is put back after).
+    var unlight = function () {
+      if (!lit) return;
+      try { lit.node.style.outline = lit.outline; lit.node.style.outlineOffset = lit.offset; lit.node.removeAttribute('data-read-aloud-now'); } catch (_) {}
+      lit = null;
+    };
+    var light = function (node) {
+      unlight();
+      if (!node || !node.style) return;
+      lit = { node: node, outline: node.style.outline, offset: node.style.outlineOffset };
+      node.setAttribute('data-read-aloud-now', '');
+      node.style.outline = '3px solid currentColor';
+      node.style.outlineOffset = '3px';
+    };
+    var stopClips = function () {
+      clipRun++;
+      if (gapTimer && view) { view.clearTimeout(gapTimer); gapTimer = 0; }
+      if (player) {
+        var a = player;
+        player = null;
+        a.onended = a.onerror = a.onplaying = null;
+        try { a.pause(); } catch (_) {}
+      }
+      unlight();
+    };
+
     var setBtnState = function (active) {
       speaking = !!active;
       if (readBtn) {
@@ -12013,6 +12110,7 @@
 
     var stopSpeech = function () {
       var was = speaking;
+      stopClips();
       setBtnState(false);
       if (dv && (was || (syn && (syn.speaking || syn.pending)))) {
         dv.stop();
@@ -12023,6 +12121,7 @@
       disposed = true;
       disconnectObs();
       clearWait();
+      stopClips();
       if (noVoiceTimer && view) { view.clearTimeout(noVoiceTimer); noVoiceTimer = 0; }
       if (dv && typeof dv.unwatch === 'function') dv.unwatch();
       if (doc) {
@@ -12060,54 +12159,98 @@
       cleanup();
     };
 
-    if (syn && doc) {
+    if ((syn || clips) && doc) {
       doc.addEventListener('keydown', onKeyDown);
       doc.addEventListener('click', onDocClick, true);
     }
-    if (syn && view) {
+    if ((syn || clips) && view) {
       view.addEventListener('pagehide', onUnload);
       view.addEventListener('beforeunload', onUnload);
     }
 
+    // What one reading says, as pieces. pieces: { say, kind } where kind is 'text' (a part of getText), 'frame' (the
+    // "Choice n of total" before a choice), 'choice' (a choice, a list item or a list title). text: the words the device
+    // voice is given, exactly as before 2026-11-30 (getText(), then the choices).
+    // getParts() (optional) gives the parts getText() joins; they are pieces only when they join to the same words.
     // 2026-11-29: getChoices() (optional) gives the answer choices that show as text right now, in the order on screen.
     // They are read after getText(). A string is a numbered choice ("Choice 1 of 3: ..."). { title, items, plain } is a
     // list of its own: its title first (when it has one), and plain: true reads its items without numbers.
-    var choiceText = function () {
+    var clean = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); };
+    var close = function (s) { return /[.!?]$/.test(s) ? s : s + '.'; };
+    var reading = function () {
+      var text = typeof o.getText === 'function' ? String(o.getText() || '').trim() : '';
+      var pieces = [];
+      var parts = null;
+      try { parts = typeof o.getParts === 'function' ? o.getParts() : null; } catch (_) { parts = null; }
+      var closed = Array.isArray(parts) ? parts.map(clean).filter(Boolean).map(close) : null;
+      if (closed && closed.length && closed.join(' ') === text) closed.forEach(function (p) { pieces.push({ say: p, kind: 'text' }); });
+      else if (text) pieces.push({ say: text, kind: 'text' });
       var raw = null;
       try { raw = typeof o.getChoices === 'function' ? o.getChoices() : null; } catch (_) { raw = null; }
-      if (!Array.isArray(raw)) return '';
-      var clean = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); };
-      var close = function (s) { return /[.!?]$/.test(s) ? s : s + '.'; };
-      var label = L.hear_all_now || 'Choice {n} of {total}';
-      var out = [], run = [];
-      var list = function (items, title, plain) {
-        var texts = (Array.isArray(items) ? items : []).map(clean).filter(Boolean);
-        if (!texts.length) return;
-        if (clean(title)) out.push(close(clean(title)));
-        texts.forEach(function (t, i) {
-          var lead = plain ? '' : label.replace('{n}', function () { return String(i + 1); }).replace('{total}', function () { return String(texts.length); }) + ': ';
-          out.push(close(lead + t));
+      var out = [];
+      if (Array.isArray(raw)) {
+        var label = L.hear_all_now || 'Choice {n} of {total}';
+        var run = [];
+        var list = function (items, title, plain) {
+          var texts = (Array.isArray(items) ? items : []).map(clean).filter(Boolean);
+          if (!texts.length) return;
+          if (clean(title)) { out.push(close(clean(title))); pieces.push({ say: close(clean(title)), kind: 'choice' }); }
+          texts.forEach(function (t, i) {
+            var frame = plain ? '' : label.replace('{n}', function () { return String(i + 1); }).replace('{total}', function () { return String(texts.length); });
+            out.push(close((frame ? frame + ': ' : '') + t));
+            if (frame) pieces.push({ say: frame, kind: 'frame', of: t });
+            pieces.push({ say: close(t), kind: 'choice' });
+          });
+        };
+        raw.forEach(function (c) {
+          if (c && typeof c === 'object') { list(run); run = []; list(c.items, c.title, c.plain === true); }
+          else run.push(c);
         });
-      };
-      raw.forEach(function (c) {
-        if (c && typeof c === 'object') { list(run); run = []; list(c.items, c.title, c.plain === true); }
-        else run.push(c);
-      });
-      list(run);
-      return out.join(' ');
+        list(run);
+      }
+      var choices = out.join(' ');
+      if (choices) text = text ? text + ' ' + choices : choices;
+      return { text: text, pieces: pieces };
     };
 
-    var speakNow = function () {
-      if (!dv || disposed) return;
-      if (speaking) { stopSpeech(); return; }
-      if (!dv.available()) { setBtnState(false); return; }
-      var text = typeof o.getText === 'function' ? String(o.getText() || '').trim() : '';
-      var choices = choiceText();
-      if (choices) text = text ? text + ' ' + choices : choices;
-      if (!text) return;
-      var rate = readRate();
-      setBtnState(true);
-      failNote.hidden = true;
+    // The key of a recording: its words, with the spaces made single and the last full stop or colon left off. The same
+    // rule as readAloudClipKey in the loader, which the makers use to pick the recordings a file carries.
+    var clipKey = function (s) { return clean(s).replace(/[.:]$/, '').trim(); };
+    var clipOf = function (s) {
+      if (!clips) return '';
+      var k = clipKey(s);
+      if (!k || !Object.prototype.hasOwnProperty.call(clips, k)) return '';
+      var uri = clips[k];
+      return typeof uri === 'string' && /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]/i.test(uri) ? uri : '';
+    };
+    // Where a piece shows: the innermost element that shows just its words (a choice button may lead with its number).
+    var nodeFor = function (say) {
+      var want = clipKey(say).toLowerCase();
+      if (!want) return null;
+      var all = root.querySelectorAll('*');
+      var found = null;
+      for (var i = 0; i < all.length; i++) {
+        var n = all[i];
+        if (n === readBtn || (n.closest && n.closest('[hidden]'))) continue;
+        var t = clipKey(n.textContent).toLowerCase();
+        if (t === want || t.replace(/^\d+\.\s+/, '') === want) { if (!found || found.contains(n)) found = n; }
+      }
+      return found;
+    };
+    // The recordings of a reading in order, or null when a piece has none (the device voice then reads all of it).
+    var clipList = function (r) {
+      if (!clips || !r.pieces.length) return null;
+      var listed = [];
+      for (var i = 0; i < r.pieces.length; i++) {
+        var p = r.pieces[i];
+        var uri = clipOf(p.say);
+        if (!uri) return null;
+        listed.push({ uri: uri, node: nodeFor(p.kind === 'frame' ? p.of : p.say), gap: p.kind === 'frame' ? 120 : 320 });
+      }
+      return listed;
+    };
+
+    var watchRoot = function () {
       if (view && typeof view.MutationObserver === 'function' && doc && doc.body) {
         disconnectObs();
         obs = new view.MutationObserver(function () {
@@ -12115,18 +12258,85 @@
         });
         try { obs.observe(doc.getElementById('app') || doc.body, { childList: true, subtree: true }); } catch (_) {}
       }
+    };
+
+    var failed = function () {
+      stopSpeech();
+      if (disposed) return;
+      failNote.hidden = false;
+      if (typeof ctx.announce === 'function') ctx.announce(failNote.textContent);
+    };
+
+    // The recordings, one after another. Counted (ctx.support) once the first one plays, as the voice is counted once it
+    // starts. One that does not play ends the reading; it is never finished by the device voice.
+    var playClips = function (listed, rate) {
+      var mine = ++clipRun;
+      var at = 0;
+      var began = false;
+      var begin = function () {
+        if (began || mine !== clipRun) return;
+        began = true;
+        if (typeof ctx.support === 'function') {
+          ctx.support('readAloud');
+          if (rate < 1) ctx.support('slowAudio');
+        }
+      };
+      var next = function () {
+        if (mine !== clipRun || disposed || !speaking) return;
+        if (at >= listed.length) { player = null; unlight(); setBtnState(false); return; }
+        var piece = listed[at++];
+        light(piece.node);
+        var a;
+        try { a = new view.Audio(); } catch (_) { failed(); return; }
+        player = a;
+        a.onplaying = begin;
+        a.onended = function () {
+          if (mine !== clipRun) return;
+          begin();
+          gapTimer = view.setTimeout(function () { gapTimer = 0; next(); }, piece.gap);
+        };
+        a.onerror = function () { if (mine === clipRun) failed(); };
+        try {
+          if ('preservesPitch' in a) a.preservesPitch = true;
+          a.src = piece.uri;
+          a.defaultPlaybackRate = rate;
+          a.playbackRate = rate;
+        } catch (_) {}
+        var played;
+        try { played = a.play(); } catch (_) { failed(); return; }
+        if (played && typeof played.then === 'function') played.then(begin, function () { if (mine === clipRun) failed(); });
+      };
+      if (view && view.setTimeout) startTimer = view.setTimeout(function () { startTimer = 0; if (mine === clipRun && !disposed && speaking && !began) failed(); }, 6000);
+      next();
+    };
+
+    var speakNow = function () {
+      if (disposed) return;
+      if (speaking) { stopSpeech(); return; }
+      if (!dv && !clips) return;
+      var r = reading();
+      if (!r.text) return;
+      var listed = clipList(r);
+      if (listed) {
+        setBtnState(true);
+        failNote.hidden = true;
+        watchRoot();
+        playClips(listed, readRate());
+        return;
+      }
+      if (!dv) return;
+      if (!dv.available()) { setBtnState(false); return; }
+      var text = r.text;
+      var rate = readRate();
+      setBtnState(true);
+      failNote.hidden = true;
+      watchRoot();
       // 2026-11-29: a reading is counted (ctx.support) only once the voice has started. Before, it was counted as soon as
       // it was asked for, heard or not, and a voice that never started or never ended left the button on "Stop reading".
       // Now a voice that has not started in the time the vocabulary files give a sentence (takeHomeVocab: 2 s and 130 ms
       // a letter), or that fails before it starts, is stopped: the button goes back, the note the clips use shows
       // (sound_failed) and nothing is counted. One that started but sends no end frees the button once it is silent.
       var began = false;
-      var failed = function () {
-        stopSpeech();
-        if (disposed) return;
-        failNote.hidden = false;
-        if (typeof ctx.announce === 'function') ctx.announce(failNote.textContent);
-      };
       var started = dv.speak(text, function (ok) { setBtnState(false); if (ok === false && !began) failed(); }, null, function () {
         began = true;
         if (typeof ctx.support === 'function') {
@@ -12151,11 +12361,18 @@
       }
     };
 
+    // With recordings for what shows now, the button is there even on a device with no voice of its own.
+    var covered = function () {
+      if (!clips) return false;
+      try { return !!clipList(reading()); } catch (_) { return false; }
+    };
+    var hasClipsNow = covered();
+
     var btnAttrs = {
       type: 'button',
       'data-read-aloud-btn': '',
       'aria-pressed': 'false',
-      hidden: !(dv && dv.available()),
+      hidden: !(dv && dv.available()) && !hasClipsNow,
       on: { click: speakNow },
       text: labelStart,
     };
@@ -12171,7 +12388,7 @@
     var showVoice = function (late) {
       if (noVoiceTimer && view) { view.clearTimeout(noVoiceTimer); noVoiceTimer = 0; }
       if (disposed || (late && !root.isConnected)) return;
-      var on = !!(dv && dv.available());
+      var on = !!(dv && dv.available()) || hasClipsNow;
       readBtn.hidden = !on;
       noVoiceNote.hidden = on;
       if (typeof ctx.noVoice === 'function') ctx.noVoice(!on);
@@ -13322,7 +13539,7 @@
           }
           return r;
         }); } : null,
-        readAloud: kit.readAloud && kit.deviceVoice ? function (opts) { return kit.readAloud(ctx, kit.deviceVoice, opts); } : null,
+        readAloud: kit.readAloud && kit.deviceVoice ? function (opts) { return kit.readAloud(ctx, kit.deviceVoice, opts, lesson.readAloudClips); } : null,
         keys: function (handler) { if (keyItem) keyItem.keys = handler; },
         keypad: kit.keypad ? function (options) { var pad = kit.keypad(el, win, L, options); if (keyItem) keyItem.pad = pad; return pad; } : null,
         vocabChoice: kit.vocabChoice ? function (it, P, pic) { return kit.vocabChoice(it, ctx, P, pic); } : null,
@@ -13699,7 +13916,7 @@
           if (tools && tools.getExtra && tools.getExtra('audioSpeed') && r > 0.75) r = 0.75;
           return r;
         }); } : null,
-        readAloud: kit.readAloud && kit.deviceVoice ? function (opts) { return kit.readAloud(ctx, kit.deviceVoice, opts); } : null,
+        readAloud: kit.readAloud && kit.deviceVoice ? function (opts) { return kit.readAloud(ctx, kit.deviceVoice, opts, lesson.readAloudClips); } : null,
         keys: function (handler) { if (keyItem) keyItem.keys = handler; },
         keypad: kit.keypad ? function (options) { var pad = kit.keypad(el, win, L, options); if (keyItem) keyItem.pad = pad; return pad; } : null,
         vocabChoice: kit.vocabChoice ? function (it, P, pic) { return kit.vocabChoice(it, ctx, P, pic); } : null,
@@ -15497,7 +15714,7 @@
         keypad: keypad,
         answer: answer };
       if (kit.vocabChoice) ctx.vocabChoice = function (it, P, pic) { return kit.vocabChoice(it, ctx, P, pic); };
-      if (kit.readAloud && kit.deviceVoice) ctx.readAloud = function (opts) { return kit.readAloud(ctx, kit.deviceVoice, opts); };
+      if (kit.readAloud && kit.deviceVoice) ctx.readAloud = function (opts) { return kit.readAloud(ctx, kit.deviceVoice, opts, lesson.readAloudClips); };
       return ctx;
     };
     var show = function (entry, rec, ctx) {
@@ -16062,6 +16279,7 @@
 
   function buildHtml(lesson, options) {
     var opts = options || {};
+    var lessonIn = lesson;
     var core = opts.core;
     if (!lesson || lesson.schema !== LESSON_SCHEMA || !lesson.blocks || !lesson.blocks.length) throw new Error('No ready items to export');
     // A check (mode 'probe') is sealed here, whoever built the lesson: its
@@ -16184,6 +16402,10 @@
       + (hasStudentMic ? 'kit.studentMic=' + stripSrc(takeHomeStudentMic) + ';\n' : '')
       + (hasDeviceVoice ? 'kit.deviceVoice=' + stripSrc(takeHomeDeviceVoice) + ';\n' : '')
       + (hasReadAloud ? 'kit.readAloud=' + stripSrc(takeHomeReadAloud) + ';\n' : '');
+    // 2026-11-30: the recordings Read aloud plays (opts.readAloudClips, a maker's set of them: see pickReadAloudClips).
+    var readClips = hasReadAloud && opts.readAloudClips ? pickReadAloudClips(lessonIn, labels, opts.readAloudClips, probe, renders) : null;
+    var readClipsVoice = readClips ? (str(opts.readAloudClips.voice).slice(0, 120) || 'a machine voice') : '';
+    if (readClips) lesson = Object.assign({}, lesson, { readAloudClips: readClips });
     var mailbox = lesson.submit && /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/.test(str(lesson.submit.url));
     var connect = mailbox ? 'https://script.google.com https://script.googleusercontent.com' : "'none'";
     // The mailbox code travels only in a file that has a mailbox. Line ends are
@@ -16228,6 +16450,11 @@
         localOnly: true,
         when: 'only when the learner presses Read aloud',
       };
+      if (readClips) {
+        manifest.speech.recordings = { pieces: Object.keys(readClips).length, made: 'ahead of time, with ' + readClipsVoice, humanReviewed: opts.readAloudClips.humanReviewed === true,
+          plays: 'only when every piece Read aloud says for the screen has a recording; otherwise the voice of the device reads that whole screen' };
+        manifest.attributions.push('Recordings of the Read aloud text: made ahead of time with ' + readClipsVoice + '. No person has listened to each one.');
+      }
     }
     if (probe) {
       var all = lesson.blocks.reduce(function (list, b) { return list.concat(b.items); }, []);
@@ -16591,6 +16818,7 @@
     _keypad: takeHomeKeypad,
     _deviceVoice: takeHomeDeviceVoice,
     _readAloud: takeHomeReadAloud,
+    readAloudClipKey: readAloudClipKey, pickReadAloudClips: pickReadAloudClips,
     // v1 name kept for callers built against the first release.
     buildFindSoundsHtml: buildHtml,
     _shell: takeHomeShell,

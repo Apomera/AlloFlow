@@ -1594,9 +1594,13 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
       contrast: { low: [255, 179, 102], high: [102, 179, 255], none: '#ffffff' }
     };
     var PALETTE = {
-      light: { land: '#eef4e4', landLine: '#7f9a74', ink: '#173a35', paper: '#ffffff', tagLine: '#5f7f70', mountain: '#d5dccf', mountainLine: '#5f6f62', tree: '#2f6b3a', trunk: '#6b4f2a', marsh: '#d7ead0', reed: '#3f7a4a', field: '#f1e3b5', fieldLine: '#9a7b2c', house: '#ece6f7', houseLine: '#4c3d73', runoff: '#8b5e2b', fish: '#0b2f52', fishLine: '#ffffff', dam: '#3f3f46', sea: '#dbe9f4', seaLine: '#5d7f99', flood: '#2563eb', crack: '#7c4a12', bloom: '#3f9b1f', mark: '#b45309', gain: '#166534', loss: '#991b1b', people: '#7c2d12' },
-      dark: { land: '#14302a', landLine: '#5b8a75', ink: '#ecfdf5', paper: '#0d211d', tagLine: '#7fb29b', mountain: '#2a3f39', mountainLine: '#9fb8ad', tree: '#6cc884', trunk: '#c9a46a', marsh: '#1c3d33', reed: '#8fd19e', field: '#3d3520', fieldLine: '#d6b465', house: '#2e2747', houseLine: '#c4b5fd', runoff: '#e0a96a', fish: '#e0f2fe', fishLine: '#0d211d', dam: '#e2e8f0', sea: '#12324a', seaLine: '#7aa9cc', flood: '#60a5fa', crack: '#f0b874', bloom: '#86e05a', mark: '#fbbf24', gain: '#86efac', loss: '#fca5a5', people: '#fdba74' },
-      contrast: { land: '#000000', landLine: '#ffffff', ink: '#ffff00', paper: '#000000', tagLine: '#ffff00', mountain: '#000000', mountainLine: '#ffffff', tree: '#00ff00', trunk: '#ffffff', marsh: '#000000', reed: '#00ff00', field: '#000000', fieldLine: '#ffff00', house: '#000000', houseLine: '#ffffff', runoff: '#ffb366', fish: '#ffffff', fishLine: '#000000', dam: '#ffffff', sea: '#000000', seaLine: '#66b3ff', flood: '#66b3ff', crack: '#ffb366', bloom: '#00ff00', mark: '#ffff00', gain: '#00ff00', loss: '#ff6b6b', people: '#ffffff' }
+      light: { land: '#eef4e4', landLine: '#7f9a74', ink: '#173a35', paper: '#ffffff', tagLine: '#5f7f70', mountain: '#c5cdbd', mountainLine: '#5f6f62', tree: '#2f6b3a', trunk: '#6b4f2a', marsh: '#d7ead0', reed: '#3f7a4a', field: '#f1e3b5', fieldLine: '#9a7b2c', house: '#ece6f7', houseLine: '#4c3d73', runoff: '#8b5e2b', fish: '#0b2f52', fishLine: '#ffffff', dam: '#3f3f46', sea: '#dbe9f4', seaLine: '#5d7f99', flood: '#2563eb', crack: '#7c4a12', bloom: '#3f9b1f', mark: '#b45309', gain: '#166534', loss: '#991b1b', people: '#7c2d12',
+        // Round 6 scenery tones (decoration only; no score reads them).
+        land2: '#e2ecd3', mountainShade: '#a9b4a2', snowCap: '#ffffff', seaDeep: '#bcd5ea', wave: '#ffffff', crownLight: '#5c9a63', bank: '#f4ecd6', fieldAlt: '#e9d69a', wall: '#f8f1e4', roof: '#a4553f', window: '#4c3d73', marshEdge: '#c3dcba' },
+      dark: { land: '#14302a', landLine: '#5b8a75', ink: '#ecfdf5', paper: '#0d211d', tagLine: '#7fb29b', mountain: '#2a3f39', mountainLine: '#9fb8ad', tree: '#6cc884', trunk: '#c9a46a', marsh: '#1c3d33', reed: '#8fd19e', field: '#3d3520', fieldLine: '#d6b465', house: '#2e2747', houseLine: '#c4b5fd', runoff: '#e0a96a', fish: '#e0f2fe', fishLine: '#0d211d', dam: '#e2e8f0', sea: '#12324a', seaLine: '#7aa9cc', flood: '#60a5fa', crack: '#f0b874', bloom: '#86e05a', mark: '#fbbf24', gain: '#86efac', loss: '#fca5a5', people: '#fdba74',
+        land2: '#102822', mountainShade: '#22342f', snowCap: '#cfdad5', seaDeep: '#0c2638', wave: '#7aa9cc', crownLight: '#9be0ad', bank: '#08171a', fieldAlt: '#4a4027', wall: '#3a3347', roof: '#c98a6e', window: '#c4b5fd', marshEdge: '#24493d' },
+      contrast: { land: '#000000', landLine: '#ffffff', ink: '#ffff00', paper: '#000000', tagLine: '#ffff00', mountain: '#000000', mountainLine: '#ffffff', tree: '#00ff00', trunk: '#ffffff', marsh: '#000000', reed: '#00ff00', field: '#000000', fieldLine: '#ffff00', house: '#000000', houseLine: '#ffffff', runoff: '#ffb366', fish: '#ffffff', fishLine: '#000000', dam: '#ffffff', sea: '#000000', seaLine: '#66b3ff', flood: '#66b3ff', crack: '#ffb366', bloom: '#00ff00', mark: '#ffff00', gain: '#00ff00', loss: '#ff6b6b', people: '#ffffff',
+        land2: '#000000', mountainShade: '#000000', snowCap: '#000000', seaDeep: '#000000', wave: '#66b3ff', crownLight: '#00ff00', bank: '#000000', fieldAlt: '#000000', wall: '#000000', roof: '#000000', window: '#ffffff', marshEdge: '#000000' }
     };
     // Drawing geometry in a 480 x 400 view box.
     var MAIN = 'M150 128C200 165 160 215 215 240S300 285 345 318S410 362 448 392';
@@ -6383,6 +6387,177 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     delete attributes.children;
     return React.createElement('div', attributes, props.children);
   }
+  // ── Shared drawing set (round 6) ─────────────────────────────────────────
+  // One palette per theme, one stroke scale and one label style for the tool's
+  // SVG pictures, so they read as one illustrated set. Decoration only: no
+  // colour here stands for a model value; pictures map values themselves.
+  var WC_ART = {
+    stroke: { outline: 1.75, detail: 1.25, hair: 0.8 },
+    radius: { pill: 8, card: 12 },
+    family: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    themes: {
+      light: { paper: '#ffffff', ink: '#14324a', inkSoft: '#3b5468', line: '#46607a', tagLine: '#8aa0b4',
+        skyTop: '#b8ddf5', skyBottom: '#eef8ff', seaTop: '#2e7cc6', seaBottom: '#123f78', seaLine: '#0f3460', glint: '#e8f5ff',
+        sand: '#ead6a4', land: '#9ccb8a', landShade: '#77ad69', rock: '#b6afa6', rockShade: '#938b81', rockLine: '#5b554e',
+        snow: '#ffffff', snowShade: '#d3e2ef', soil: '#e3c699', soilMark: '#b48d5c', ground: '#b5d3e8', groundMark: '#7aa3c3',
+        deep: '#77869a', deepMark: '#5f6d80', lake: '#3a80d4', crown: '#3d8b4c', crownLight: '#5aa865', trunk: '#7a4a26',
+        cloud: '#ffffff', cloudShade: '#d6e4f0', accent: '#0369a1', mark: '#b45309', good: '#15803d', ice: '#e0f2fe', iceLine: '#3b82c4',
+        rain: '#1d5fa8', hail: '#f8fafc', bolt: '#f5b82e', sun: '#f5b82e', card: '#f4f9fd' },
+      dark: { paper: '#0f1c2e', ink: '#e6f0f8', inkSoft: '#bcccda', line: '#8fa3b8', tagLine: '#64748b',
+        skyTop: '#08131f', skyBottom: '#15304a', seaTop: '#1d4f8f', seaBottom: '#0a2246', seaLine: '#7aa7d6', glint: '#9cc8f0',
+        sand: '#6b5a3a', land: '#2c5a39', landShade: '#22472d', rock: '#57524b', rockShade: '#46423c', rockLine: '#a8a29e',
+        snow: '#e2e8f0', snowShade: '#b9c5d3', soil: '#5e4a32', soilMark: '#7d6444', ground: '#1f4a6b', groundMark: '#2f6690',
+        deep: '#263241', deepMark: '#37475b', lake: '#2563c9', crown: '#1f6b34', crownLight: '#2f8546', trunk: '#8a5a2e',
+        cloud: '#3a4a5e', cloudShade: '#2c3a4c', accent: '#38bdf8', mark: '#fbbf24', good: '#4ade80', ice: '#cfe8fb', iceLine: '#7cc0f0',
+        rain: '#7cc0f0', hail: '#f1f5f9', bolt: '#fbbf24', sun: '#fbbf24', card: '#13243a' },
+      contrast: { paper: '#000000', ink: '#ffff00', inkSoft: '#ffffff', line: '#ffff00', tagLine: '#ffff00',
+        skyTop: '#000000', skyBottom: '#000000', seaTop: '#000000', seaBottom: '#000000', seaLine: '#ffff00', glint: '#ffffff',
+        sand: '#000000', land: '#000000', landShade: '#000000', rock: '#000000', rockShade: '#000000', rockLine: '#ffff00',
+        snow: '#000000', snowShade: '#000000', soil: '#000000', soilMark: '#000000', ground: '#000000', groundMark: '#000000',
+        deep: '#000000', deepMark: '#000000', lake: '#000000', crown: '#000000', crownLight: '#000000', trunk: '#000000',
+        cloud: '#000000', cloudShade: '#000000', accent: '#ffff00', mark: '#ffff00', good: '#00ff00', ice: '#000000', iceLine: '#ffffff',
+        rain: '#ffffff', hail: '#ffffff', bolt: '#ffff00', sun: '#000000', card: '#000000' }
+    }
+  };
+  function wcArtTheme(isDark, isContrast) { return WC_ART.themes[isContrast ? 'contrast' : isDark ? 'dark' : 'light']; }
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('wc-art-r6')) {
+    var wcArtStyle = document.createElement('style'); wcArtStyle.id = 'wc-art-r6';
+    wcArtStyle.textContent = '.wc-art-route{display:flex;flex-wrap:wrap;align-items:center;margin:2px 0 0}.wc-art-route svg[data-wc-form-glyph]{width:36px;height:36px;flex:0 0 36px}.wc-art-route svg[data-wc-route-join]{width:14px;height:36px;flex:0 0 14px}'
+      + '.wc-art-pair{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}.wc-art-pair figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:750}.wc-art-pair svg{width:84px;height:63px;display:block}'
+      + '.wc-mystery-scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;max-width:400px}.wc-mystery-scenes figure{margin:0;min-width:0}.wc-mystery-scenes svg{display:block;width:100%;height:auto}.wc-mystery-scenes figcaption{font-size:12px;font-weight:700;line-height:1.35;margin-top:3px}'
+      + '.wc-mystery-chart .is-hatch{fill:#ffffff;fill-opacity:.6}.theme-contrast .wc-mystery-chart .is-hatch{fill:#000000;fill-opacity:.7}'
+      + '@media(forced-colors:active){.wc-mystery-chart .is-hatch{fill:Canvas;fill-opacity:1}.wc-art-route svg,.wc-art-pair svg,.wc-mystery-scenes svg{forced-color-adjust:none;background:transparent!important;border:0!important}.wc-art-route svg[data-wc-route-join] path{stroke:CanvasText}}';
+    document.head.appendChild(wcArtStyle);
+  }
+  // The one label style: bold system type with a paper halo, so a label stays
+  // readable where it crosses a drawing.
+  function wcArtLabel(A, size, weight) {
+    return { fontFamily: WC_ART.family, fontSize: size || 13, fontWeight: weight || 700, fill: A.ink,
+      stroke: A.paper, strokeWidth: 3, strokeLinejoin: 'round', paintOrder: 'stroke' };
+  }
+  // Water-form glyphs for the Be the Water forms (32 x 32, centred at 16,16),
+  // drawn with the shared strokes. Each one names a form the game already has.
+  function wcArtFormGlyph(h, A, form, key) {
+    var S = WC_ART.stroke, o = { fill: 'none', stroke: A.ink, strokeWidth: S.outline, strokeLinecap: 'round', strokeLinejoin: 'round' };
+    var drop = function(x, y, s, fill) { return h('path', Object.assign({}, o, { d: 'M' + x + ' ' + (y - 6 * s) + 'C' + (x + 4 * s) + ' ' + (y - 1 * s) + ' ' + (x + 4.5 * s) + ' ' + (y + 1.5 * s) + ' ' + (x + 4.5 * s) + ' ' + (y + 2.5 * s) + 'A' + (4.5 * s) + ' ' + (4.5 * s) + ' 0 0 1 ' + (x - 4.5 * s) + ' ' + (y + 2.5 * s) + 'C' + (x - 4.5 * s) + ' ' + (y + 1.5 * s) + ' ' + (x - 4 * s) + ' ' + (y - 1 * s) + ' ' + x + ' ' + (y - 6 * s) + 'Z', fill: fill || A.rain })); };
+    var flake = function(x, y, r) {
+      var d = '';
+      for (var i = 0; i < 6; i++) {
+        var a = i * Math.PI / 3, ex = x + r * Math.cos(a), ey = y + r * Math.sin(a);
+        var mx = x + r * 0.55 * Math.cos(a), my = y + r * 0.55 * Math.sin(a);
+        d += 'M' + x + ' ' + y + 'L' + ex.toFixed(1) + ' ' + ey.toFixed(1);
+        d += 'M' + mx.toFixed(1) + ' ' + my.toFixed(1) + 'l' + (r * 0.3 * Math.cos(a + 0.9)).toFixed(1) + ' ' + (r * 0.3 * Math.sin(a + 0.9)).toFixed(1);
+        d += 'M' + mx.toFixed(1) + ' ' + my.toFixed(1) + 'l' + (r * 0.3 * Math.cos(a - 0.9)).toFixed(1) + ' ' + (r * 0.3 * Math.sin(a - 0.9)).toFixed(1);
+      }
+      return h('path', Object.assign({}, o, { d: d, stroke: A.iceLine }));
+    };
+    var cloud = function(fill) { return h('path', Object.assign({}, o, { d: 'M9 22h14a5 5 0 0 0 0-10 7 7 0 0 0-13-1A5.5 5.5 0 0 0 9 22Z', fill: fill || A.cloud })); };
+    var leaf = function() { return h('path', Object.assign({}, o, { d: 'M9 25C9 14 15 9 25 8C25 18 19 24 9 25ZM9 25L18 16', fill: A.crown, stroke: A.ink })); };
+    var parts = {
+      liquid: [h('path', Object.assign({}, o, { d: 'M5 14q3.5-3 7 0t7 0t7 0M5 20q3.5-3 7 0t7 0t7 0', stroke: A.rain }))],
+      vapor: [h('path', Object.assign({}, o, { d: 'M10 26c-3-4 3-6 0-10s3-6 0-9M16 26c-3-4 3-6 0-10s3-6 0-9M22 26c-3-4 3-6 0-10s3-6 0-9', stroke: A.inkSoft, strokeDasharray: '3 3' }))],
+      droplet: [h('circle', Object.assign({}, o, { cx: 16, cy: 16, r: 7.5, fill: A.card, stroke: A.iceLine, strokeWidth: 2 })), h('circle', { cx: 16, cy: 16, r: 2, fill: A.ink })],
+      cloud: [cloud()],
+      ice: [flake(16, 16, 9)],
+      rain: [drop(16, 17, 1.35)],
+      snow: [flake(16, 16, 10)],
+      snowpack: [h('path', Object.assign({}, o, { d: 'M4 24C8 15 13 13 16 15C19 11 25 14 28 24Z', fill: A.snow, stroke: A.iceLine })), h('path', Object.assign({}, o, { d: 'M9 21h4M18 20h5', strokeWidth: S.detail, stroke: A.iceLine }))],
+      runoff: [h('path', Object.assign({}, o, { d: 'M6 14L26 21.5V25H6Z', fill: A.land, strokeWidth: S.detail })), h('path', Object.assign({}, o, { d: 'M8 10L22 15.2M18.4 11.8l3.8 3.4l-5 1.5', stroke: A.rain, strokeWidth: 2.2 }))],
+      soil: [h('rect', Object.assign({}, o, { x: 6, y: 11, width: 20, height: 14, rx: 3, fill: A.soil, stroke: A.ink })), drop(16, 18, 0.8)],
+      groundwater: [h('rect', Object.assign({}, o, { x: 6, y: 7, width: 20, height: 19, rx: 3, fill: A.ground, stroke: A.ink })), h('path', Object.assign({}, o, { d: 'M8 14h16', strokeDasharray: '3 2.5', strokeWidth: S.detail })), drop(12, 21, 0.55), drop(20, 21, 0.55)],
+      plant: [leaf()],
+      transpiring: [h('g', { key: 'l', transform: 'translate(-3 5) scale(0.82)' }, leaf()), h('path', Object.assign({}, o, { d: 'M20 11c-2-2 2-4 0-6M25 13c-2-2 2-4 0-6', stroke: A.inkSoft, strokeWidth: S.detail, strokeDasharray: '2 2' }))]
+    };
+    return h('svg', { key: key, viewBox: '0 0 32 32', width: 32, height: 32, 'aria-hidden': 'true', focusable: 'false', 'data-wc-form-glyph': form },
+      h('circle', { cx: 16, cy: 16, r: 15, fill: A.card, stroke: A.tagLine, strokeWidth: S.detail }), parts[form] || []);
+  }
+  // A small storm scene for a precipitation type the Storm Lab model outputs
+  // (its visualType), plus an optional lightning bolt. 64 x 48 view box.
+  function wcArtPrecipGlyph(h, A, kind, bolt, key) {
+    var S = WC_ART.stroke, parts = [];
+    if (['rain', 'snow', 'mix', 'sleet', 'freezing-rain', 'hail', 'virga', 'clear'].indexOf(kind) < 0) kind = 'clear';
+    var line = function(d, stroke, w, extra) { parts.push(h('path', Object.assign({ key: 'p' + parts.length, d: d, fill: 'none', stroke: stroke, strokeWidth: w || S.outline, strokeLinecap: 'round', strokeLinejoin: 'round' }, extra || {}))); };
+    var dot = function(x, y, r, fill, stroke) { parts.push(h('circle', { key: 'p' + parts.length, cx: x, cy: y, r: r, fill: fill, stroke: stroke, strokeWidth: S.detail })); };
+    var flake = function(x, y, r) { var d = ''; for (var i = 0; i < 3; i++) { var a = i * Math.PI / 3; d += 'M' + (x - r * Math.cos(a)).toFixed(1) + ' ' + (y - r * Math.sin(a)).toFixed(1) + 'L' + (x + r * Math.cos(a)).toFixed(1) + ' ' + (y + r * Math.sin(a)).toFixed(1); } line(d, A.iceLine, S.detail); };
+    var rain = function(xs) { xs.forEach(function(x, i) { line('M' + x + ' ' + (25 + i % 2 * 4) + 'l-2 6', A.rain, 1.6); }); };
+    parts.push(h('rect', { key: 'bg', x: 0.5, y: 0.5, width: 63, height: 47, rx: 7, fill: A.card, stroke: A.tagLine, strokeWidth: S.detail }));
+    parts.push(h('path', { key: 'gr', d: 'M1 40h62v1.5a6.5 6.5 0 0 1 -6.5 6H7.5A6.5 6.5 0 0 1 1 41.5Z', fill: A.land }));
+    line('M1 40h62', A.line, S.detail);
+    if (kind === 'rain' || kind === 'freezing-rain' || kind === 'mix') rain(kind === 'mix' ? [16, 32, 48] : [14, 24, 34, 44, 54]);
+    if (kind === 'snow' || kind === 'mix') (kind === 'mix' ? [24, 40] : [16, 28, 40, 52]).forEach(function(x, i) { flake(x, 28 + i % 2 * 5, 3); });
+    if (kind === 'sleet') { [16, 28, 40, 52].forEach(function(x, i) { dot(x, 27 + i % 2 * 5, 1.8, A.ice, A.iceLine); }); dot(22, 38, 1.6, A.ice, A.iceLine); dot(46, 38.4, 1.6, A.ice, A.iceLine); }
+    if (kind === 'hail') [[18, 28], [32, 33], [46, 27]].forEach(function(p) { dot(p[0], p[1], 3.8, A.hail, A.iceLine); parts.push(h('circle', { key: 'p' + parts.length, cx: p[0], cy: p[1], r: 2, fill: 'none', stroke: A.iceLine, strokeWidth: S.hair })); });
+    // Freezing rain: a clear glaze on the ground and icicles on a twig.
+    if (kind === 'freezing-rain') { parts.push(h('path', { key: 'glaze', d: 'M2 40C14 35.5 50 35.5 62 40Z', fill: A.ice, stroke: A.iceLine, strokeWidth: S.outline })); line('M42 31h18', A.trunk, 2); line('M46 31v4.5M51 31v3M56 31v4.5', A.iceLine, S.detail); }
+    if (kind === 'virga') [18, 28, 38, 48].forEach(function(x) { line('M' + x + ' 24l-1.5 5', A.rain, 1.6); line('M' + (x - 2) + ' 31l-1 3', A.rain, 1.4, { opacity: 0.55 }); line('M' + (x - 3.4) + ' 35.5l-0.6 1.6', A.rain, 1.2, { opacity: 0.3 }); });
+    parts.push(h('path', { key: 'cl', d: 'M14 23h34a7 7 0 0 0 0-14 9 9 0 0 0-16-2 9 9 0 0 0-16 4A6 6 0 0 0 14 23Z', fill: A.cloud, stroke: A.line, strokeWidth: S.outline, strokeLinejoin: 'round' }));
+    if (bolt) parts.push(h('path', { key: 'bolt', d: 'M34 20l-6 10h5l-4 9l10-13h-5l4-6Z', fill: A.bolt, stroke: A.ink, strokeWidth: S.detail, strokeLinejoin: 'round' }));
+    return h('svg', { key: key, viewBox: '0 0 64 48', 'aria-hidden': 'true', focusable: 'false', 'data-wc-precip-glyph': kind + (bolt ? '+bolt' : '') }, parts);
+  }
+  // Mystery-case evidence scene for one side (a or b) of a tested case. Inputs come
+  // from the case's own settings, and arrow sizes / vapor count from the model run:
+  // rain streaks = rain / 10, wet soil depth = soil wetness %, runoff arrow width and
+  // soak-in arrow length scale with the model's 0-100 indexes; vapor wisps = 3 x the
+  // evaporation index; sun size = sunlight setting; thermometer = temperature / 30 °C.
+  function wcArtMysteryScene(h, A, mcase, side, run) {
+    var S = WC_ART.stroke, inp = mcase[side] || {}, out = run[side] || {}, parts = [], n = 0;
+    var p = function(tag, attrs, child) { n += 1; parts.push(h(tag, Object.assign({ key: 's' + n }, attrs), child)); };
+    p('rect', { x: 0.5, y: 0.5, width: 159, height: 99, rx: 9, fill: A.card, stroke: A.tagLine, strokeWidth: S.detail });
+    if (mcase.model === 'land') {
+      var steep = inp.landSlope === 'steep', y0 = steep ? 44 : 54, y1 = steep ? 66 : 60;
+      var surf = function(x) { return y0 + (y1 - y0) * x / 160; };
+      var streaks = Math.max(0, Math.min(10, Math.round((Number(inp.landRainIntensity) || 0) / 10)));
+      for (var i = 0; i < streaks; i++) { var rx = 12 + i * (136 / Math.max(1, streaks - 1 || 1)); p('path', { d: 'M' + rx.toFixed(1) + ' ' + (10 + i % 3 * 6) + 'l-3 9', stroke: A.rain, strokeWidth: 1.6, strokeLinecap: 'round' }); }
+      p('path', { d: 'M1 ' + y0 + 'L159 ' + y1 + 'V90a9 9 0 0 1 -9 9H10a9 9 0 0 1 -9 -9Z', fill: A.soil });
+      var wet = Math.max(0, Math.min(100, Number(inp.landSaturation) || 0)) / 100, wy = 99 - (99 - Math.max(y0, y1)) * wet;
+      if (wet > 0) {
+        p('path', { d: 'M1 ' + Math.max(wy, y0).toFixed(1) + 'H159V90a9 9 0 0 1 -9 9H10a9 9 0 0 1 -9 -9Z', fill: A.ground, opacity: 0.9 });
+        if (wy > Math.max(y0, y1)) p('path', { d: 'M3 ' + wy.toFixed(1) + 'H157', stroke: A.iceLine, strokeWidth: S.detail, strokeDasharray: '4 3', 'data-scene-wet': String(Math.round(wet * 100)) });
+      }
+      var cover = inp.landCover;
+      if (cover === 'urban') p('path', { d: 'M1 ' + y0 + 'L159 ' + y1 + 'v5L1 ' + (y0 + 5) + 'Z', fill: A.rock, stroke: A.rockLine, strokeWidth: S.detail });
+      else p('path', { d: 'M1 ' + y0 + 'L159 ' + y1, fill: 'none', stroke: A.landShade, strokeWidth: 4 });
+      if (cover === 'forest') [30, 70, 110].forEach(function(x) { var gy = surf(x); p('path', { d: 'M' + x + ' ' + gy + 'v-8', stroke: A.trunk, strokeWidth: 2.5 }); p('circle', { cx: x, cy: gy - 14, r: 8, fill: A.crown, stroke: A.line, strokeWidth: S.detail }); });
+      if (cover === 'grass') [20, 46, 72, 98, 124, 146].forEach(function(x) { var gy = surf(x); p('path', { d: 'M' + (x - 2) + ' ' + gy + 'l2 -5l2 5', fill: 'none', stroke: A.landShade, strokeWidth: S.detail, strokeLinecap: 'round' }); });
+      p('path', { d: 'M1 ' + y0 + 'L159 ' + y1, fill: 'none', stroke: A.line, strokeWidth: S.detail });
+      var ro = Math.max(0, Math.min(100, Number(out.runoff) || 0)), inf = Math.max(0, Math.min(100, Number(out.infiltration) || 0));
+      var rw = 1 + ro / 100 * 6, ax = 20, bx = 132, ay = surf(ax) - 6, by = surf(bx) - 6;
+      p('path', { d: 'M' + ax + ' ' + ay.toFixed(1) + 'L' + bx + ' ' + by.toFixed(1), stroke: A.rain, strokeWidth: rw.toFixed(2), strokeLinecap: 'round', 'data-scene-runoff': String(ro) });
+      p('path', { d: 'M' + (bx + 12) + ' ' + (by + 0.8).toFixed(1) + 'l-' + (8 + rw) + ' -' + (5 + rw / 2) + 'v' + (10 + rw) + 'Z', fill: A.rain });
+      var dl = 4 + inf / 100 * 26;
+      [48, 88].forEach(function(x) { var gy = surf(x) + 7; p('path', { d: 'M' + x + ' ' + gy.toFixed(1) + 'v' + dl.toFixed(1) + 'M' + (x - 4) + ' ' + (gy + dl - 5).toFixed(1) + 'l4 5l4 -5', fill: 'none', stroke: A.ink, strokeWidth: S.outline, strokeLinecap: 'round', strokeLinejoin: 'round', 'data-scene-soak': String(inf) }); });
+    } else {
+      var solar = Math.max(0, Math.min(2, Number(inp.climSolar) || 0)), temp = Math.max(0, Math.min(30, Number(inp.climTemp) || 0));
+      var sr = 5 + solar * 6;
+      p('circle', { cx: 30, cy: 26, r: sr.toFixed(1), fill: A.sun, stroke: A.ink, strokeWidth: S.detail });
+      p('path', { d: 'M1 74H159V90a9 9 0 0 1 -9 9H10a9 9 0 0 1 -9 -9Z', fill: A.rock });
+      p('path', { d: 'M1 74H159', stroke: A.line, strokeWidth: S.detail });
+      p('ellipse', { cx: 84, cy: 78, rx: 36, ry: 5, fill: A.lake, stroke: A.seaLine, strokeWidth: S.detail });
+      var wisps = Math.max(0, Math.min(6, Math.round((Number(out.evaporation) || 0) * 3)));
+      for (var w = 0; w < wisps; w++) { var wx = 60 + w * 10; p('path', { d: 'M' + wx + ' 70c-3 -5 3 -8 0 -13s3 -8 0 -13', fill: 'none', stroke: A.inkSoft, strokeWidth: S.detail, strokeDasharray: '3 3', strokeLinecap: 'round', 'data-scene-vapor': 'true' }); }
+      p('rect', { x: 136, y: 18, width: 10, height: 48, rx: 5, fill: A.paper, stroke: A.ink, strokeWidth: S.detail });
+      var th = 40 * temp / 30;
+      p('rect', { x: 139, y: (62 - th).toFixed(1), width: 4, height: th.toFixed(1), rx: 2, fill: A.mark });
+    }
+    p('text', Object.assign({ x: 150, y: 16, textAnchor: 'end' }, wcArtLabel(A, 13, 800)), side === 'a' ? 'A' : 'B');
+    return h('svg', { viewBox: '0 0 160 100', 'aria-hidden': 'true', focusable: 'false', 'data-wc-mystery-scene': side }, parts);
+  }
+  if (typeof window !== 'undefined') window.WaterCycleArt = { art: WC_ART, theme: wcArtTheme, label: wcArtLabel,
+    formGlyph: function(h, A, form) { return wcArtFormGlyph(h, A, form); }, precipGlyph: function(h, A, kind, bolt) { return wcArtPrecipGlyph(h, A, kind, bolt); },
+    mysteryScene: function(h, A, c, side, run) { return wcArtMysteryScene(h, A, c, side, run); }, routeStrip: function(h, A, s, r) { return wcArtRouteStrip(h, A, s, r); } };
+  // A mission's route as a strip of form glyphs. The start form is joined by a
+  // dotted line (free flight, the student's own), each goal step by an arrow.
+  function wcArtRouteStrip(h, A, startForm, route) {
+    route = route || [];
+    var free = route[0] !== startForm, forms = free ? [startForm].concat(route) : route.slice(), items = [];
+    forms.forEach(function(form, i) {
+      if (i > 0) items.push(h('svg', { key: 'j' + i, viewBox: '0 0 18 32', width: 18, height: 32, 'aria-hidden': 'true', focusable: 'false', 'data-wc-route-join': free && i === 1 ? 'free' : 'step' },
+        free && i === 1 ? h('path', { d: 'M2 16h14', stroke: A.inkSoft, strokeWidth: WC_ART.stroke.detail, strokeDasharray: '1.5 3', strokeLinecap: 'round' })
+          : h('path', { d: 'M2 16h12M10 11l5 5-5 5', fill: 'none', stroke: A.ink, strokeWidth: WC_ART.stroke.outline, strokeLinecap: 'round', strokeLinejoin: 'round' })));
+      items.push(wcArtFormGlyph(h, A, form, 'g' + i));
+    });
+    return h('div', { className: 'wc-art-route', 'aria-hidden': 'true' }, items);
+  }
   // ── "Where will your drop be?" (Explore > Follow one droplet) ─────────────
   // A reservoir model of where water molecules go over long times. Each drop
   // stays in a place for an exponential waiting time with mean tau, so the
@@ -6610,13 +6785,15 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     for (var i = 0; i < WC_DT_JUMPS.length; i++) if (Math.abs(WC_DT_JUMPS[i].days - days) < 1e-6) return t('stem.watercycle.' + WC_DT_JUMPS[i].label[0], WC_DT_JUMPS[i].label[1]);
     return wcDtDuration(days, t);
   }
+  // The drop picture's colours come from the shared set (WC_ART). Each dot colour
+  // keeps 3:1 against every fill its field sits on (checked in round 6).
   function wcDtPalette(isDark, isContrast) {
-    if (isContrast) return { sky: '#000000', land: '#000000', line: '#ffff00', ocean: '#000000', cloud: '#000000', snow: '#000000', crown: '#000000', trunk: '#000000', lake: '#000000', soil: '#000000', shallow: '#000000', deep: '#000000',
-      dot: { ocean: '#ffffff', air: '#ffffff', river: '#ffffff', lake: '#ffffff', snow: '#ffffff', plants: '#ffffff', soil: '#ffffff', shallow: '#ffffff', deep: '#ffffff' }, pill: '#000000', pillLine: '#ffff00', ink: '#ffff00', you: '#00ffff', youHalo: '#000000' };
-    if (isDark) return { sky: '#0c1a2e', land: '#1f3b2a', line: '#94a3b8', ocean: '#1e3a8a', cloud: '#334155', snow: '#e2e8f0', crown: '#166534', trunk: '#78350f', lake: '#1d4ed8', soil: '#5b4630', shallow: '#1e4a6b', deep: '#1f2937',
-      dot: { ocean: '#ffffff', air: '#e0f2fe', river: '#ffffff', lake: '#ffffff', snow: '#1e3a8a', plants: '#ffffff', soil: '#fde68a', shallow: '#e0f2fe', deep: '#e5e7eb' }, pill: '#0f172a', pillLine: '#64748b', ink: '#f8fafc', you: '#fbbf24', youHalo: '#000000' };
-    return { sky: '#e0f2fe', land: '#86c98f', line: '#475569', ocean: '#1e40af', cloud: '#ffffff', snow: '#ffffff', crown: '#15803d', trunk: '#78350f', lake: '#2563eb', soil: '#e7c9a0', shallow: '#a9cce3', deep: '#64748b',
-      dot: { ocean: '#ffffff', air: '#1e3a8a', river: '#ffffff', lake: '#ffffff', snow: '#1e3a8a', plants: '#ffffff', soil: '#1e3a8a', shallow: '#0c2d6b', deep: '#ffffff' }, pill: '#ffffff', pillLine: '#94a3b8', ink: '#0f172a', you: '#fbbf24', youHalo: '#0f172a' };
+    var A = wcArtTheme(isDark, isContrast);
+    var dot = isContrast ? { ocean: '#ffffff', air: '#ffffff', river: '#ffffff', lake: '#ffffff', snow: '#ffffff', plants: '#ffffff', soil: '#ffffff', shallow: '#ffffff', deep: '#ffffff' }
+      : isDark ? { ocean: '#ffffff', air: '#e0f2fe', river: '#ffffff', lake: '#ffffff', snow: '#1e3a8a', plants: '#ffffff', soil: '#fde68a', shallow: '#e0f2fe', deep: '#e5e7eb' }
+      : { ocean: '#ffffff', air: '#1e3a8a', river: '#ffffff', lake: '#ffffff', snow: '#1e3a8a', plants: '#ffffff', soil: '#1e3a8a', shallow: '#0c2d6b', deep: '#ffffff' };
+    return Object.assign({}, A, { dot: dot, pill: A.paper, pillLine: A.tagLine,
+      you: isContrast ? '#00ffff' : '#fbbf24', youHalo: isDark || isContrast ? '#000000' : '#0f172a' });
   }
   var WC_DT_LABELS = {
     air: { x: 192, y: 14 }, snow: { x: 312, y: 26 }, plants: { x: 302, y: 134 }, lake: { x: 178, y: 146 },
@@ -6634,6 +6811,9 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
       '.wc-dt p{margin:0;color:var(--wcdt-ink);}',
       '.wc-dt .wc-dt-lede{margin:4px 0 10px;font-size:0.92rem;color:var(--wcdt-muted);}',
       '.wc-dt-pic svg{display:block;width:100%;height:auto;border-radius:12px;}',
+      '.wc-dt-key{margin:6px 2px 0;font-size:0.85rem;color:var(--wcdt-muted);}',
+      '.wc-dt-glint{animation:wcDtGlint 5s ease-in-out infinite;}@keyframes wcDtGlint{0%,100%{opacity:.7}50%{opacity:.2}}',
+      '@media (prefers-reduced-motion: reduce){.wc-dt-glint{animation:none;}}',
       '.wc-dt-pic{max-width:560px;margin:0 auto;}',
       '@media (min-width:900px){.wc-dt-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start;}.wc-dt-pic{max-width:none;margin:0;}.wc-dt-steps > .wc-dt-step:first-child{margin-top:0;}}',
       '.wc-dt-step{margin-top:12px;padding:12px;border-radius:12px;background:var(--wcdt-card);border:1px solid var(--wcdt-line);}',
@@ -6785,36 +6965,63 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     var picLabel = t('stem.watercycle.droptime_pic_label', 'Cross-section of sea, sky, land and ground. Time: {time}. Drops: {counts}.')
       .replace('{time}', clock).replace('{counts}', countsText(counts)) +
       (state.n > 1 ? ' ' + t('stem.watercycle.droptime_pic_you', 'Your drop is in: {place}.').replace('{place}', placeName(yourPlace)) : '');
-    var sw = 2;
+    var S = WC_ART.stroke, hc = !!props.isContrast;
     var pill = function(id) {
       var pos = WC_DT_LABELS[id], name = placeName(id), num = wcDtFmt(counts[id] || 0);
       var w = Math.max(name.length, num.length) * 7.6 + 14;
       return h('g', { key: 'lbl-' + id, 'data-wcdt-label': id },
-        h('rect', { x: pos.x - w / 2, y: pos.y - 12, width: w, height: 30, rx: 8, fill: pal.pill, stroke: pal.pillLine, strokeWidth: 1.2 }),
-        h('text', { x: pos.x, y: pos.y + 1, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: pal.ink }, name),
-        h('text', { x: pos.x, y: pos.y + 14, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: pal.ink }, num));
+        h('rect', { x: pos.x - w / 2, y: pos.y - 12, width: w, height: 30, rx: WC_ART.radius.pill, fill: pal.pill, stroke: pal.pillLine, strokeWidth: S.detail }),
+        h('text', { x: pos.x, y: pos.y + 1, textAnchor: 'middle', fontFamily: WC_ART.family, fontSize: 13, fontWeight: 700, fill: pal.inkSoft }, name),
+        h('text', { x: pos.x, y: pos.y + 14, textAnchor: 'middle', fontFamily: WC_ART.family, fontSize: 13, fontWeight: 800, fill: pal.ink }, num));
     };
+    // Layer outlines run along each band's top edge; the fills and textures are scenery only.
+    var bandSoil = 'M116 168 C170 165 250 170 360 166 L360 205 C292 202 204 207 116 204 Z';
+    var bandGround = 'M116 204 C204 207 292 202 360 205 L360 255 C290 252 200 257 116 254 Z';
+    var bandDeep = 'M116 254 C200 257 290 252 360 255 L360 320 L116 320 Z';
+    var tex = function(id, fill) { return hc ? null : h('path', { d: id, fill: 'url(#' + fill + ')' }); };
     var picture = h('svg', { viewBox: '0 0 360 320', role: 'img', 'aria-label': picLabel, 'data-wcdt-picture': 'true', 'data-wcdt-days': String(Math.round(shown)) },
-      h('rect', { x: 0, y: 0, width: 360, height: 320, fill: pal.sky }),
-      // land, ground layers, ocean
-      h('path', { d: 'M108 160 L360 160 L360 320 L108 320 Z', fill: pal.land }),
-      h('rect', { x: 116, y: 168, width: 244, height: 36, fill: pal.soil, stroke: pal.line, strokeWidth: 1 }),
-      h('rect', { x: 116, y: 204, width: 244, height: 50, fill: pal.shallow, stroke: pal.line, strokeWidth: 1 }),
-      h('rect', { x: 116, y: 254, width: 244, height: 66, fill: pal.deep, stroke: pal.line, strokeWidth: 1 }),
-      h('path', { d: 'M0 152 L112 152 L124 168 L116 320 L0 320 Z', fill: pal.ocean, stroke: pal.line, strokeWidth: sw }),
-      h('path', { d: 'M0 152 Q14 146 28 152 T56 152 T84 152 T112 152', fill: 'none', stroke: props.isContrast ? pal.line : '#ffffff', strokeWidth: 1.5, opacity: props.isContrast ? 1 : 0.7 }),
-      // mountain + snow
-      h('path', { d: 'M232 162 L312 40 L360 112 L360 162 Z', fill: props.isContrast ? '#000000' : props.isDark ? '#44403c' : '#a8a29e', stroke: pal.line, strokeWidth: sw, strokeLinejoin: 'round' }),
-      h('path', { d: 'M286 80 L312 40 L340 82 L330 102 L318 94 L306 104 L294 96 Z', fill: pal.snow, stroke: pal.line, strokeWidth: sw, strokeLinejoin: 'round' }),
-      // lake and river
-      h('ellipse', { cx: 178, cy: 172, rx: 34, ry: 10, fill: pal.lake, stroke: pal.line, strokeWidth: sw }),
-      h('path', { d: 'M146 170 C138 168 132 160 116 162', fill: 'none', stroke: pal.lake, strokeWidth: 12, strokeLinecap: 'round' }),
-      h('path', { d: 'M146 170 C138 168 132 160 116 162', fill: 'none', stroke: pal.line, strokeWidth: 1, strokeDasharray: props.isContrast ? '0' : '3 3', opacity: 0.8 }),
-      // tree
-      h('rect', { x: 248, y: 116, width: 8, height: 26, fill: pal.trunk, stroke: pal.line, strokeWidth: 1 }),
-      h('circle', { cx: 252, cy: 108, r: 18, fill: pal.crown, stroke: pal.line, strokeWidth: sw }),
-      // cloud
-      h('path', { d: 'M138 76 C122 76 122 56 138 56 C138 38 160 30 172 40 C180 24 210 24 216 40 C232 32 252 44 246 58 C262 60 260 78 244 78 Z', fill: pal.cloud, stroke: pal.line, strokeWidth: sw, strokeLinejoin: 'round' }),
+      h('defs', null,
+        h('linearGradient', { id: 'wcdtSky', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: '0%', stopColor: pal.skyTop }), h('stop', { offset: '100%', stopColor: pal.skyBottom })),
+        h('linearGradient', { id: 'wcdtSea', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 152, x2: 0, y2: 320 }, h('stop', { offset: '0%', stopColor: pal.seaTop }), h('stop', { offset: '100%', stopColor: pal.seaBottom })),
+        h('linearGradient', { id: 'wcdtCloud', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: '45%', stopColor: pal.cloud }), h('stop', { offset: '100%', stopColor: pal.cloudShade })),
+        h('pattern', { id: 'wcdtSoilTex', width: 12, height: 9, patternUnits: 'userSpaceOnUse' },
+          h('circle', { cx: 2.5, cy: 2.5, r: 0.9, fill: pal.soilMark }), h('circle', { cx: 8.5, cy: 6.5, r: 0.9, fill: pal.soilMark }), h('path', { d: 'M6 2h2.5', stroke: pal.soilMark, strokeWidth: 0.8, strokeLinecap: 'round' })),
+        h('pattern', { id: 'wcdtGroundTex', width: 14, height: 11, patternUnits: 'userSpaceOnUse' },
+          h('circle', { cx: 4, cy: 4, r: 1.8, fill: 'none', stroke: pal.groundMark, strokeWidth: 0.8 }), h('circle', { cx: 11, cy: 8.5, r: 1.3, fill: 'none', stroke: pal.groundMark, strokeWidth: 0.8 })),
+        h('pattern', { id: 'wcdtDeepTex', width: 9, height: 9, patternUnits: 'userSpaceOnUse' },
+          h('path', { d: 'M-1 10L10 -1', stroke: pal.deepMark, strokeWidth: 1 }))),
+      h('rect', { x: 0, y: 0, width: 360, height: 320, fill: hc ? pal.skyTop : 'url(#wcdtSky)' }),
+      // land and the three ground layers
+      h('path', { d: 'M102 158 C150 154 196 162 232 158 L360 158 L360 320 L102 320 Z', fill: pal.land }),
+      h('path', { d: bandSoil, fill: pal.soil }), tex(bandSoil, 'wcdtSoilTex'),
+      h('path', { d: bandGround, fill: pal.ground }), tex(bandGround, 'wcdtGroundTex'),
+      h('path', { d: bandDeep, fill: pal.deep }), tex(bandDeep, 'wcdtDeepTex'),
+      h('path', { d: 'M116 168 C170 165 250 170 360 166 M116 204 C204 207 292 202 360 205 M116 254 C200 257 290 252 360 255', fill: 'none', stroke: pal.line, strokeWidth: S.detail }),
+      h('path', { d: 'M140 159l2 -4l2 4M172 160l2 -4l2 4M206 160l2 -4l2 4M222 159l2 -4l2 4', fill: 'none', stroke: pal.landShade, strokeWidth: S.detail, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+      // sea, with a sandy shore, a wave crest and a slow glint
+      !hc && h('path', { d: 'M98 156 C110 154 120 160 126 168 L132 168 C124 157 114 152 98 152 Z', fill: pal.sand }),
+      h('path', { d: 'M0 152 H108 C116 154 121 160 124 168 C120 220 118 270 116 320 H0 Z', fill: hc ? pal.seaTop : 'url(#wcdtSea)', stroke: pal.seaLine, strokeWidth: S.outline, strokeLinejoin: 'round' }),
+      h('path', { d: 'M0 152 Q13 147 26 152 T52 152 T78 152 T104 152', fill: 'none', stroke: hc ? pal.line : pal.glint, strokeWidth: 1.5, strokeLinecap: 'round', opacity: hc ? 1 : 0.85 }),
+      !hc && h('path', { className: 'wc-dt-glint', d: 'M14 160h14M48 162h9M76 159h15', fill: 'none', stroke: pal.glint, strokeWidth: 1.5, strokeLinecap: 'round', opacity: 0.7 }),
+      // mountain: a lit face and a shaded face, with a snow cap
+      h('path', { d: 'M226 162 L312 40 L360 104 L360 162 Z', fill: pal.rock, stroke: pal.rockLine, strokeWidth: S.outline, strokeLinejoin: 'round' }),
+      !hc && h('path', { d: 'M312 40 L360 104 L360 161 L300 161 L320 112 Z', fill: pal.rockShade }),
+      !hc && h('path', { d: 'M246 142l14 -6M258 124l12 -5M338 128l14 5M326 146l16 2', fill: 'none', stroke: pal.rockLine, strokeWidth: S.hair, strokeLinecap: 'round', opacity: 0.55 }),
+      h('path', { d: 'M286 80 L312 40 L340 82 L330 102 L318 94 L306 104 L294 96 Z', fill: pal.snow, stroke: pal.rockLine, strokeWidth: S.outline, strokeLinejoin: 'round' }),
+      !hc && h('path', { d: 'M312 40 L340 82 L330 102 L318 94 L317 66 Z', fill: pal.snowShade }),
+      // lake, and the river that drains it to the sea (bank stroke under the water)
+      h('path', { d: 'M146 170 C138 168 132 160 116 162', fill: 'none', stroke: pal.seaLine, strokeWidth: 13.5, strokeLinecap: 'round' }),
+      h('path', { d: 'M146 170 C138 168 132 160 116 162', fill: 'none', stroke: pal.lake, strokeWidth: 11, strokeLinecap: 'round' }),
+      h('ellipse', { cx: 178, cy: 172, rx: 34, ry: 10, fill: pal.lake, stroke: pal.seaLine, strokeWidth: S.outline }),
+      !hc && h('path', { d: 'M203 166 q7 2 8.5 6', fill: 'none', stroke: pal.glint, strokeWidth: 1.4, strokeLinecap: 'round', opacity: 0.85 }),
+      // tree: tapered trunk, a crown of three lobes, one soft highlight
+      h('path', { d: 'M249 143 L250.5 120 L253.5 120 L255 143 Z', fill: pal.trunk, stroke: pal.line, strokeWidth: S.hair, strokeLinejoin: 'round' }),
+      h('circle', { cx: 240, cy: 114, r: 9, fill: pal.crown, stroke: pal.line, strokeWidth: S.outline }),
+      h('circle', { cx: 264, cy: 114, r: 9, fill: pal.crown, stroke: pal.line, strokeWidth: S.outline }),
+      h('circle', { cx: 252, cy: 108, r: 18, fill: pal.crown, stroke: pal.line, strokeWidth: S.outline }),
+      !hc && h('path', { d: 'M237 101a17 17 0 0 1 9 -9', fill: 'none', stroke: pal.crownLight, strokeWidth: 3, strokeLinecap: 'round' }),
+      // cloud: shaded underside
+      h('path', { d: 'M138 76 C122 76 122 56 138 56 C138 38 160 30 172 40 C180 24 210 24 216 40 C232 32 252 44 246 58 C262 60 260 78 244 78 Z', fill: hc ? pal.cloud : 'url(#wcdtCloud)', stroke: pal.line, strokeWidth: S.outline, strokeLinejoin: 'round' }),
       // drops
       h('g', { 'data-wcdt-dots': 'true' }, dots.map(function(dt, i) {
         return h('circle', { key: i, cx: dt.x.toFixed(1), cy: dt.y.toFixed(1), r: dt.r.toFixed(2), fill: pal.dot[dt.place], 'data-wcdt-dot': dt.place });
@@ -6826,9 +7033,9 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
       WC_DT_PLACES.map(function(p) { return pill(p.id); }),
       // clock
       h('g', { 'data-wcdt-clock': 'true' },
-        h('rect', { x: 6, y: 6, width: 104, height: 40, rx: 10, fill: pal.pill, stroke: pal.pillLine, strokeWidth: 1.2 }),
-        h('text', { x: 58, y: 21, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: pal.ink }, t('stem.watercycle.droptime_clock_title', 'Time passed')),
-        h('text', { x: 58, y: 39, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: pal.ink }, clock))
+        h('rect', { x: 6, y: 6, width: 104, height: 40, rx: WC_ART.radius.pill + 2, fill: pal.pill, stroke: pal.pillLine, strokeWidth: S.detail }),
+        h('text', { x: 58, y: 21, textAnchor: 'middle', fontFamily: WC_ART.family, fontSize: 13, fontWeight: 700, fill: pal.inkSoft }, t('stem.watercycle.droptime_clock_title', 'Time passed')),
+        h('text', { x: 58, y: 39, textAnchor: 'middle', fontFamily: WC_ART.family, fontSize: 14, fontWeight: 800, fill: pal.ink }, clock))
     );
 
     // ── Step area ──
@@ -6912,7 +7119,10 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
       h('h3', { id: 'wcDropTimeTitle', tabIndex: -1 }, t('stem.watercycle.droptime_title', 'Where will your drop be?')),
       h('p', { className: 'wc-dt-lede' }, t('stem.watercycle.droptime_lede', 'Water does not go round a neat circle. Pick a start, make a guess, then jump through time.')),
       h('div', { className: 'wc-dt-body' },
-        h('div', { className: 'wc-dt-pic' }, picture),
+        h('div', { className: 'wc-dt-pic' }, picture,
+          h('p', { className: 'wc-dt-key' }, state.n === 1
+            ? t('stem.watercycle.droptime_key_one', 'The dot is your drop.')
+            : t('stem.watercycle.droptime_key_many', 'Each dot is one drop. The ringed dot is yours.'))),
         h('div', { className: 'wc-dt-steps' },
           state.locked ? summary : setup,
           state.locked ? times : predict)),
@@ -8489,7 +8699,8 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               return h('path', { key: k(), 'data-swmap-sym': sym || 'fish', d: 'M' + (x - 8) + ' ' + y + 'C' + (x - 4) + ' ' + (y - 6) + ' ' + (x + 4) + ' ' + (y - 6) + ' ' + (x + 9) + ' ' + y + 'C' + (x + 4) + ' ' + (y + 6) + ' ' + (x - 4) + ' ' + (y + 6) + ' ' + (x - 8) + ' ' + y + 'L' + (x - 14) + ' ' + (y - 5) + 'L' + (x - 14) + ' ' + (y + 5) + 'Z', fill: P.fish, stroke: P.fishLine, strokeWidth: 1.5, strokeLinejoin: 'round' });
             }
             function tree(x, y) {
-              return h('g', { key: k(), 'data-swmap-sym': 'tree' }, h('line', { x1: x, y1: y + 4, x2: x, y2: y + 13, stroke: P.trunk, strokeWidth: 3, strokeLinecap: 'round' }), h('circle', { cx: x, cy: y, r: 9, fill: P.tree, stroke: P.ink, strokeWidth: 1.5 }));
+              return h('g', { key: k(), 'data-swmap-sym': 'tree' }, h('line', { x1: x, y1: y + 4, x2: x, y2: y + 13, stroke: P.trunk, strokeWidth: 3, strokeLinecap: 'round' }), h('circle', { cx: x, cy: y, r: 9, fill: P.tree, stroke: P.ink, strokeWidth: 1.5 }),
+                !isContrast && h('path', { d: 'M' + (x - 5.5) + ' ' + (y - 2) + 'a6 6 0 0 1 5 -5', fill: 'none', stroke: P.crownLight, strokeWidth: 2, strokeLinecap: 'round' }));
             }
             function emptySpot(x, y) { return h('circle', { key: k(), 'data-swmap-sym': 'bare', cx: x, cy: y + 4, r: 7, fill: 'none', stroke: P.landLine, strokeWidth: 2, strokeDasharray: '3 3' }); }
             function arrow(a, color, sym) {
@@ -8499,7 +8710,8 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 h('path', { d: 'M' + a[2] + ' ' + a[3] + 'L' + (bx - uy * 6) + ' ' + (by + ux * 6) + 'L' + (bx + uy * 6) + ' ' + (by - ux * 6) + 'Z', fill: color }));
             }
             function house(x, y) {
-              return h('g', { key: k() }, h('rect', { x: x - 10, y: y - 2, width: 20, height: 14, fill: P.house, stroke: P.houseLine, strokeWidth: 1.5 }), h('path', { d: 'M' + (x - 13) + ' ' + y + 'L' + x + ' ' + (y - 11) + 'L' + (x + 13) + ' ' + y + 'Z', fill: P.house, stroke: P.houseLine, strokeWidth: 1.5, strokeLinejoin: 'round' }));
+              return h('g', { key: k() }, h('rect', { x: x - 10, y: y - 2, width: 20, height: 14, fill: P.wall, stroke: P.houseLine, strokeWidth: 1.5 }), h('path', { d: 'M' + (x - 13) + ' ' + y + 'L' + x + ' ' + (y - 11) + 'L' + (x + 13) + ' ' + y + 'Z', fill: P.roof, stroke: P.houseLine, strokeWidth: 1.5, strokeLinejoin: 'round' }),
+                h('rect', { x: x - 3, y: y + 3, width: 6, height: 9, fill: P.window }));
             }
             function person(x, y) {
               return h('g', { key: k(), stroke: P.people, strokeWidth: 2.5, strokeLinecap: 'round', fill: 'none' }, h('circle', { cx: x, cy: y - 9, r: 4, fill: P.people }), h('path', { d: 'M' + x + ' ' + (y - 4) + 'v10M' + (x - 6) + ' ' + y + 'h12M' + x + ' ' + (y + 6) + 'l-5 7M' + x + ' ' + (y + 6) + 'l5 7' }));
@@ -8526,9 +8738,25 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             var drought = ev === 'drought';
             var layers = [];
             // Land, sea and mountains (backdrop, not a score).
-            layers.push(h('rect', { key: k(), x: 0, y: 0, width: 480, height: 400, fill: P.land }));
-            layers.push(h('path', { key: k(), d: G.sea, fill: P.sea, stroke: P.seaLine, strokeWidth: 2 }));
-            G.mountains.forEach(function(m) { layers.push(h('path', { key: k(), d: 'M' + m[0] + ' ' + m[1] + 'L' + m[2] + ' ' + m[3] + 'L' + m[4] + ' ' + m[1] + 'Z', fill: P.mountain, stroke: P.mountainLine, strokeWidth: 2, strokeLinejoin: 'round' })); });
+            // Round 6 scenery: a soft land gradient, shaded snow-capped peaks, a sea with depth and
+            // wave lines, river banks and two-tone crops. None of it reads a score.
+            var gid = 'wcSwm' + (cfg.idSuffix || 'main');
+            layers.push(h('defs', { key: k() },
+              h('linearGradient', { id: gid + 'Land', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: '0%', stopColor: P.land }), h('stop', { offset: '100%', stopColor: P.land2 })),
+              h('linearGradient', { id: gid + 'Sea', x1: 0, y1: 0, x2: 1, y2: 1 }, h('stop', { offset: '0%', stopColor: P.sea }), h('stop', { offset: '100%', stopColor: P.seaDeep }))));
+            layers.push(h('rect', { key: k(), x: 0, y: 0, width: 480, height: 400, fill: isContrast ? P.land : 'url(#' + gid + 'Land)' }));
+            layers.push(h('path', { key: k(), d: G.sea, fill: isContrast ? P.sea : 'url(#' + gid + 'Sea)', stroke: P.seaLine, strokeWidth: 2 }));
+            layers.push(h('path', { key: k(), d: 'M402 386q12 -8 24 -6t24 -8M436 368q10 -6 20 -5t20 -7', fill: 'none', stroke: P.wave, strokeWidth: 1.5, strokeLinecap: 'round', opacity: 0.8 }));
+            G.mountains.forEach(function(m) {
+              var sx = function(f) { return m[2] + (m[4] - m[2]) * f; }, sy = function(f) { return m[3] + (m[1] - m[3]) * f; }, lx = function(f) { return m[2] + (m[0] - m[2]) * f; };
+              var outlineD = 'M' + m[0] + ' ' + m[1] + 'L' + m[2] + ' ' + m[3] + 'L' + m[4] + ' ' + m[1] + 'Z';
+              layers.push(h('path', { key: k(), d: outlineD, fill: P.mountain }));
+              if (!isContrast) {
+                layers.push(h('path', { key: k(), d: 'M' + m[2] + ' ' + m[3] + 'L' + m[4] + ' ' + m[1] + 'L' + (m[2] + 4) + ' ' + m[1] + 'Z', fill: P.mountainShade }));
+                layers.push(h('path', { key: k(), d: 'M' + lx(0.34).toFixed(1) + ' ' + sy(0.34).toFixed(1) + 'L' + m[2] + ' ' + m[3] + 'L' + sx(0.34).toFixed(1) + ' ' + sy(0.34).toFixed(1) + 'L' + (m[2] + 3) + ' ' + sy(0.24).toFixed(1) + 'L' + (m[2] - 3) + ' ' + sy(0.3).toFixed(1) + 'Z', fill: P.snowCap, stroke: P.mountainLine, strokeWidth: 1.2, strokeLinejoin: 'round' }));
+              }
+              layers.push(h('path', { key: k(), d: outlineD, fill: 'none', stroke: P.mountainLine, strokeWidth: 2, strokeLinejoin: 'round' }));
+            });
             // Wetland meadow, ponds (1 per 25 quality points) and reeds.
             layers.push(h('ellipse', { key: k(), cx: G.wetland.cx, cy: G.wetland.cy, rx: G.wetland.rx, ry: G.wetland.ry, fill: P.marsh, stroke: P.landLine, strokeWidth: 1.5 }));
             G.ponds.forEach(function(pt, i) {
@@ -8540,15 +8768,21 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             // Farm fields and town.
             G.fields.forEach(function(f) {
               layers.push(h('rect', { key: k(), x: f[0], y: f[1], width: f[2], height: f[3], rx: 3, fill: P.field, stroke: P.fieldLine, strokeWidth: 1.5 }));
+              if (!isContrast) for (var bx = f[0] + 4, alt = 0; bx < f[0] + f[2] - 6; bx += 12, alt++) if (alt % 2) layers.push(h('rect', { key: k(), x: bx, y: f[1] + 2, width: 12, height: f[3] - 4, fill: P.fieldAlt }));
               for (var sx = f[0] + 10; sx < f[0] + f[2] - 4; sx += 12) layers.push(h('line', { key: k(), x1: sx, y1: f[1] + 6, x2: sx, y2: f[1] + f[3] - 6, stroke: P.fieldLine, strokeWidth: 1.2 }));
             });
-            layers.push(h('path', { key: k(), d: 'M' + (G.barn[0] - 12) + ' ' + (G.barn[1] + 18) + 'v-14l12-10l12 10v14Z', fill: P.house, stroke: P.houseLine, strokeWidth: 1.5, strokeLinejoin: 'round' }));
+            layers.push(h('path', { key: k(), d: 'M' + (G.barn[0] - 12) + ' ' + (G.barn[1] + 18) + 'v-14l12-10l12 10v14Z', fill: P.roof, stroke: P.houseLine, strokeWidth: 1.5, strokeLinejoin: 'round' }));
+            layers.push(h('path', { key: k(), d: 'M' + (G.barn[0] - 4) + ' ' + (G.barn[1] + 18) + 'v-8h8v8', fill: P.wall, stroke: P.houseLine, strokeWidth: 1.2 }));
             G.houses.forEach(function(pt) { layers.push(house(pt[0], pt[1])); });
             G.rainGardens.slice(0, map.rainGardens).forEach(function(pt) { layers.push(h('g', { key: k(), 'data-swmap-sym': 'garden', fill: P.tree }, h('circle', { cx: pt[0] - 5, cy: pt[1], r: 4 }), h('circle', { cx: pt[0] + 5, cy: pt[1], r: 4 }), h('circle', { cx: pt[0], cy: pt[1] - 6, r: 4 }))); });
             // Runoff arrows: one per 20 quality points below 100.
             G.farmRunoff.slice(0, map.farmRunoff).forEach(function(a) { layers.push(arrow(a, P.runoff, 'farm-runoff')); });
             G.townRunoff.slice(0, map.townRunoff).forEach(function(a) { layers.push(arrow(a, P.runoff, 'town-runoff')); });
             // Streams: colour from water quality; a drought year draws them thin.
+            if (!isContrast) {
+              G.tributaries.forEach(function(d) { layers.push(h('path', { key: k(), d: d, fill: 'none', stroke: P.bank, strokeWidth: (drought ? 3 : 5) + 3, strokeLinecap: 'round' })); });
+              layers.push(h('path', { key: k(), d: G.mainstem, fill: 'none', stroke: P.bank, strokeWidth: (drought ? 6 : 10) + 4, strokeLinecap: 'round' }));
+            }
             G.tributaries.forEach(function(d) { layers.push(h('path', { key: k(), d: d, fill: 'none', stroke: headWater, strokeWidth: drought ? 3 : 5, strokeLinecap: 'round' })); });
             layers.push(h('path', { key: k(), d: G.mainstem, fill: 'none', stroke: mainWater, strokeWidth: drought ? 6 : 10, strokeLinecap: 'round' }));
             layers.push(h('path', { key: k(), className: 'wc-swmap-flow', d: G.mainstem, fill: 'none', stroke: P.paper, strokeOpacity: 0.7, strokeWidth: 2, strokeLinecap: 'round', strokeDasharray: '2 16' }));
@@ -9866,7 +10100,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 if (verdict.solved && !usedPreset) nextSolved[picked.id] = true;
                 if (firstSolve) xpMap[picked.id] = true;
                 setChallenge({ id: picked.id, solved: nextSolved, xp: xpMap, last: { id: picked.id, solved: verdict.solved, usedPreset: usedPreset,
-                  visualType: verdict.visualType, label: verdict.displayLabel, description: verdict.model.description,
+                  visualType: verdict.visualType, lightning: verdict.lightningEligible === true, label: verdict.displayLabel, description: verdict.model.description,
                   hintKind: hint ? hint.kind : '', hintKeys: hint ? hint.keys.slice(0, 2) : [], setup: setupNow } });
                 if (firstSolve && typeof awardStemXP === 'function') awardStemXP('waterCycle', 5, 'Storm challenge solved: ' + picked.id);
                 if (typeof announceToSR === 'function') announceToSR(verdict.solved && !usedPreset
@@ -9898,6 +10132,16 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       solvedMap[c.id] === true && h('span', { className: 'sr-only' }, ' ' + __alloT('stem.watercycle.storm_ch_done', '(solved)')));
                   })),
                 h('p', { className: 'wc-storm-ch-goal' }, copy.goal),
+                // Goal scene and, after a check, the model's own result type side by side.
+                (function() {
+                  var A = wcArtTheme(isDark, isContrast);
+                  var goalKind = { freezingRain: 'freezing-rain', sleet: 'sleet', hail: 'hail', virga: 'virga', lightning: 'rain' }[picked.id] || 'rain';
+                  var shown = last && last.id === picked.id && typeof last.visualType === 'string';
+                  return h('div', { className: 'wc-art-pair', 'aria-hidden': 'true' },
+                    h('figure', null, wcArtPrecipGlyph(h, A, goalKind, picked.id === 'lightning', 'goal'), h('figcaption', null, __alloT('stem.watercycle.storm_ch_pic_goal', 'Goal'))),
+                    shown && h('figure', { 'data-result': last.solved && !last.usedPreset ? 'solved' : 'not-yet' }, wcArtPrecipGlyph(h, A, last.visualType, last.lightning === true, 'yours'),
+                      h('figcaption', null, __alloT('stem.watercycle.storm_ch_pic_yours', 'Your storm'))));
+                })(),
                 // Source: NWS Service Assessment "The Ice Storm and Flood of January 1998" (June 1998),
                 // https://www.weather.gov/media/publications/assessments/iceflood.pdf (GYX office section, App. A).
                 picked.id === 'freezingRain' && h('p', { className: 'wc-storm-ch-hook' },
@@ -26914,6 +27158,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     h('div', { className: 'wc-pilot-board-card-top' },
                       h('span', { className: 'wc-pilot-board-badge', 'aria-hidden': 'true' }, row.done ? '✓' : String(index + 1)),
                       h('span', { className: 'wc-pilot-board-state' }, state)),
+                    wcArtRouteStrip(h, wcArtTheme(isDark, isContrast), row.startForm, row.route),
                     h('h4', null, copy.title),
                     h('p', null, copy.brief),
                     h('p', { className: 'wc-pilot-board-route' },
@@ -42915,8 +43160,16 @@ React.createElement("div", {
                       } }, __alloT('stem.watercycle.mystery_test', 'Test it with the model')),
                     isLocked && h2('button', { type: 'button', onClick: function() { setMs({ locked: setIn(locked, c.id, false), tested: setIn(tested, c.id, false) }); } },
                       __alloT('stem.watercycle.mystery_again', 'Try this case again'))),
+                  // Round 6: the two settings drawn side by side (A and B), then the model's bars.
+                  // Bar A is hatched and bar B solid, so the pair never relies on colour alone.
+                  run && h2('div', { className: 'wc-mystery-scenes', 'aria-hidden': 'true' },
+                    ['a', 'b'].map(function(side) {
+                      return h2('figure', { key: side }, wcArtMysteryScene(h2, wcArtTheme(isDark, isContrast), c, side, run), h2('figcaption', null, (side === 'a' ? 'A · ' : 'B · ') + copy[side]));
+                    })),
                   run && h2('svg', { className: 'wc-mystery-chart', viewBox: '0 0 320 ' + chartH, role: 'img',
                     'aria-label': rows.map(function(r) { return r.label + ': ' + copy.a + ' ' + r.fmt(r.a) + ', ' + copy.b + ' ' + r.fmt(r.b); }).join('. ') },
+                    h2('defs', null, h2('pattern', { id: 'wcMysteryHatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+                      h2('rect', { width: 3, height: 6, className: 'is-hatch' }))),
                     rows.map(function(r, ri) {
                       var y0 = ri * rowH;
                       return h2('g', { key: r.key },
@@ -42924,9 +43177,10 @@ React.createElement("div", {
                         [['a', copy.a, r.a], ['b', copy.b, r.b]].map(function(bar, bi) {
                           var y = y0 + 22 + bi * 42, w = Math.max(2, Math.round(318 * Math.min(1, bar[2] / r.max)));
                           return h2('g', { key: bar[0] },
-                            h2('text', { x: 0, y: y + 13 }, bar[1] + ': ' + r.fmt(bar[2])),
-                            h2('rect', { className: 'is-track', x: 0.5, y: y + 19.5, width: 318, height: barH - 1, rx: 4 }),
-                            h2('rect', { className: 'is-' + bar[0], x: 0, y: y + 19, width: w, height: barH, rx: 4 }));
+                            h2('text', { x: 0, y: y + 13 }, (bar[0] === 'a' ? 'A · ' : 'B · ') + bar[1] + ': ' + r.fmt(bar[2])),
+                            h2('rect', { className: 'is-track', x: 0.5, y: y + 19.5, width: 318, height: barH - 1, rx: 5 }),
+                            h2('rect', { className: 'is-' + bar[0], x: 0, y: y + 19, width: w, height: barH, rx: 5 }),
+                            bar[0] === 'a' && h2('rect', { x: 0, y: y + 19, width: w, height: barH, rx: 5, fill: 'url(#wcMysteryHatch)' }));
                         }));
                     })),
                   verdict && h2('div', { className: 'wc-mystery-feedback', role: 'status', 'data-matched': String(verdict.matched) },

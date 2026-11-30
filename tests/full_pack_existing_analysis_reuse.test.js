@@ -92,17 +92,51 @@ describe('Full Pack reuses the analysis the teacher already made', () => {
     expect(analysisCells(await plan([legacy])).map(cell => [cell.action, cell.existingArtifactId]))
       .toEqual([['reuse', 'analysis-old']]);
 
-    // A stored projection that does not reproduce its own fingerprint is not
-    // trusted, even though rehashing it would match the current settings.
+    // 2026-11-30: an analysis is matched by its exact saved source text, and its stored
+    // settings no longer decide reuse, so even a projection that does not reproduce its
+    // own fingerprint is reused rather than replaced.
     const mismatched = JSON.parse(JSON.stringify(legacy));
     mismatched.generationConfigFingerprint = mismatched.config.generationConfigFingerprint = 'cfg-analysis-other';
-    expect(analysisCells(await plan([mismatched])).map(cell => cell.action)).toEqual(['refresh']);
+    expect(analysisCells(await plan([mismatched])).map(cell => cell.action)).toEqual(['reuse']);
   });
 
-  it('refreshes the saved analysis when a setting the analysis really uses changes', async () => {
+  // 2026-11-30: a different model or accuracy setting no longer re-analyzes the same text;
+  // only an explicit refresh does. (This used to refresh, which re-made every analysis the
+  // Analyze button saved, because the button and Full Pack record different settings.)
+  it('keeps the saved analysis when only generation settings differ, and refreshes it on an explicit request', async () => {
     const first = await plan([]);
     const settings = Object.assign({}, first.preflight.generationMatrix.settings, { model: 'an-older-model' });
-    const run = await plan([savedAnalysis('analysis-1', '', settings)]);
-    expect(analysisCells(run).map(cell => cell.action)).toEqual(['refresh']);
+    const saved = savedAnalysis('analysis-1', '', settings);
+    const run = await plan([saved]);
+    expect(analysisCells(run).map(cell => [cell.action, cell.existingArtifactId])).toEqual([['reuse', 'analysis-1']]);
+    const forced = Matrix.resolveGenerationMatrix({ type: 'analysis', directive: '', forceRefresh: true },
+      Object.assign({}, first.preflight.generationMatrix.settings, { sourceText: SOURCE, existingArtifacts: [saved] })).variants[0];
+    expect([forced.action, forced.existingArtifactId]).toEqual(['refresh', 'analysis-1']);
+  });
+
+  it('reuses an analysis saved the way the Analyze button saves it (Canvas: backend cloud, no provider, no accuracy setting, a roster context)', async () => {
+    const first = await plan([]);
+    const settings = Object.assign({}, first.preflight.generationMatrix.settings, {
+      backend: 'cloud', provider: '', checkAccuracyWithSearch: undefined, contextFingerprint: 'roster-context-test',
+    });
+    const button = savedAnalysis('analysis-button', '', settings);
+    expect(button.generationConfigFingerprint).not.toBe(analysisCells(first)[0].generationConfigFingerprint);
+    const run = await plan([button]);
+    expect(analysisCells(run).map(cell => [cell.action, cell.existingArtifactId])).toEqual([['reuse', 'analysis-button']]);
+    expect(run.preflight.generationMatrix.summary.actions.reuse).toBe(1);
+  });
+
+  // The matrix reuses an analysis only for the same saved source text. (Full Pack itself picks a
+  // lone saved analysis's text as the reading when none is chosen, so this is checked at the matrix.)
+  it('never reuses an analysis of different text for the current reading', async () => {
+    const OTHER = 'A different reading about volcanoes and how lava cools into rock.';
+    const settings = (await plan([])).preflight.generationMatrix.settings;
+    const cell = Matrix.resolveGenerationMatrix({ type: 'analysis', directive: '' }, Object.assign({}, settings, { sourceText: OTHER })).variants[0];
+    const stamp = { generationIdentity: { key: cell.generationIdentity, type: 'analysis', sourceFingerprint: cell.sourceFingerprint },
+      sourceFingerprint: cell.sourceFingerprint, generationConfig: JSON.parse(JSON.stringify(cell.generationConfig)), generationConfigFingerprint: cell.generationConfigFingerprint };
+    const other = Object.assign({ id: 'analysis-other', type: 'analysis', title: 'Source Analysis', data: { originalText: OTHER } }, stamp, { config: stamp });
+    const planned = Matrix.resolveGenerationMatrix({ type: 'analysis', directive: 'Analyze the text.' },
+      Object.assign({}, settings, { sourceText: SOURCE, existingArtifacts: [other] })).variants[0];
+    expect([planned.action, planned.existingArtifactId]).toEqual(['generate', null]);
   });
 });

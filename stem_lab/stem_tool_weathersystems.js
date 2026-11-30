@@ -242,6 +242,258 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return { paintOrder: 'stroke', stroke: backdrop, strokeWidth: width || 3, strokeLinejoin: 'round' };
   }
 
+  // Phone-width pictures. A scaled SVG prints a label at (font units x rendered width /
+  // viewBox width), so a 700-unit strip in a 300 px column printed 4-6 px text. With no
+  // measurement (static render, first paint) every helper below keeps the desktop geometry.
+  function wsFitUnits(base, viewBoxWidth, renderedWidth, minPx) {
+    var rw = Number(renderedWidth) || 0;
+    if (!(rw > 0)) return base;
+    return Math.max(base, Math.ceil((minPx || 12) * viewBoxWidth / rw * 10) / 10);
+  }
+
+  // Dew point and air temperature on one axis. Below 840 px the strip is drawn one unit per
+  // pixel, so its 12-unit labels are 12 px wherever it lands (Forecast desk column, phones).
+  function wsSaturationGeometry(dewPoint, temperature, renderedWidth) {
+    var rw = Number(renderedWidth) || 0;
+    var fit = rw > 0 && rw < 840;
+    var axisLow = Math.floor(Math.min(dewPoint, temperature) - 6);
+    var axisHigh = Math.ceil(Math.max(dewPoint, temperature) + 6);
+    var axisSpan = Math.max(1, axisHigh - axisLow);
+    var g = fit
+      ? { width: Math.max(240, Math.round(rw)), height: 104, left: 16, axisY: 52, markTop: 28, markBottom: 64, labelY: 18, tickY: 80, coolY: 100, tickFont: 12, labelFont: 12, coolFont: 12, tightGap: 72, tickClear: 40 }
+      : { width: 700, height: 96, left: 40, axisY: 54, markTop: 30, markBottom: 64, labelY: 22, tickY: 72, coolY: 90, tickFont: 10, labelFont: 11, coolFont: 11, tightGap: 96, tickClear: 34 };
+    g.fit = fit;
+    g.right = fit ? g.width - 16 : 660;
+    g.axisLow = axisLow;
+    g.axisHigh = axisHigh;
+    function xFor(value) { return g.left + clamp((value - axisLow) / axisSpan, 0, 1) * (g.right - g.left); }
+    g.dewX = xFor(dewPoint);
+    g.tempX = xFor(temperature);
+    g.tight = Math.abs(g.tempX - g.dewX) < g.tightGap;
+    g.ticks = [axisLow, Math.round((axisLow + axisHigh) / 2), axisHigh].map(function (value) { return { value: value, x: xFor(value) }; })
+      .filter(function (tick) { return Math.min(Math.abs(tick.x - g.dewX), Math.abs(tick.x - g.tempX)) >= g.tickClear; });
+    // Near saturation the two labels swing outward and anchor away from the pair.
+    g.dewLabel = g.tight
+      ? { x: fit ? clamp(g.dewX - 8, 78, g.width) : clamp(g.dewX - 9, 4, g.right), anchor: 'end' }
+      : { x: fit ? clamp(g.dewX, g.left + 36, g.width - 40) : g.dewX, anchor: 'middle' };
+    g.airLabel = g.tight
+      ? { x: fit ? clamp(g.tempX + 8, 0, g.width - 78) : clamp(g.tempX + 9, 0, 694), anchor: 'start' }
+      : { x: fit ? clamp(g.tempX, g.left + 36, g.width - 40) : g.tempX, anchor: 'middle' };
+    // On a narrow strip "warmer" shares the bottom line with the cooling label, so that label
+    // is held clear of the right end.
+    g.coolX = fit ? clamp((g.dewX + g.tempX) / 2, g.left + 54, Math.max(g.left + 54, g.right - 126)) : clamp((g.dewX + g.tempX) / 2, 56, g.right - 16);
+    g.warmer = fit ? { x: g.width - 4, y: g.coolY } : { x: 694, y: 58 };
+    return g;
+  }
+
+  // Atmosphere profile frame (temperature across, height up). Below 620 px it is drawn one
+  // unit per pixel so axis numbers stay 12 px on a phone.
+  function wsProfileFrame(renderedWidth) {
+    var rw = Number(renderedWidth) || 0;
+    if (rw > 0 && rw < 620) {
+      var width = Math.max(260, Math.round(rw));
+      var height = Math.round(clamp(width * 1.05, 300, 420));
+      return { fit: true, width: width, height: height, left: 42, right: width - 12, top: 24, bottom: height - 46, font: 12, yTitleX: 12, xTitleY: height - 6, tickDy: 18 };
+    }
+    return { fit: false, width: 620, height: 400, left: 58, right: 572, top: 34, bottom: 350, font: 12, yTitleX: 15, xTitleY: 394, tickDy: 21 };
+  }
+
+  // Pressure-centre panel: low and high side by side (720 x 250) when there is room; below
+  // 560 px they stack, drawn one unit per pixel with the rings scaled to the column.
+  function wsPressurePanelLayout(renderedWidth) {
+    var rw = Number(renderedWidth) || 0;
+    if (!(rw > 0) || rw >= 560) {
+      return {
+        fit: false, width: 720, height: 250, k: 1,
+        titleFont: wsFitUnits(13, 720, rw, 12), captionFont: wsFitUnits(11, 720, rw, 12),
+        low: { cx: 186, cy: 128, titleY: 38, captionY: 224, box: { x: 18, y: 12, width: 336, height: 224 } },
+        high: { cx: 534, cy: 128, titleY: 38, captionY: 224, box: { x: 366, y: 12, width: 336, height: 224 } }
+      };
+    }
+    var width = Math.max(260, Math.round(rw));
+    var k = Math.min(1, (width - 24) / 272);
+    var ringHalf = 136 * 0.72 * k;
+    function panel(index) {
+      var top = index * Math.round(ringHalf * 2 + 72);
+      var cy = top + 34 + ringHalf;
+      return { cx: width / 2, cy: cy, titleY: top + 22, captionY: cy + ringHalf + 22, box: { x: 4, y: top + 4, width: width - 8, height: Math.round(ringHalf * 2 + 64) } };
+    }
+    var low = panel(0);
+    var high = panel(1);
+    return { fit: true, width: width, height: Math.round(high.captionY + 12), k: k, titleFont: 14, captionFont: 12, low: low, high: high };
+  }
+
+  // Lift the parcel: the moving parcel is sampleProfileAt at its height, so the picture can
+  // only show what the profile table already holds. Progress 1 is the top of the profile.
+  var WS_PARCEL_LIFT_MS = 6000;
+  function wsParcelLiftFrame(profile, progress) {
+    var p = clamp(progress, 0, 1);
+    var top = profile.maxAltitudeKm;
+    var altitude = p >= 1 ? top : round(p * top, 4);
+    var sample = sampleProfileAt(profile, altitude);
+    var saturated = altitude >= profile.cloudBaseKm;
+    return {
+      progress: p,
+      altitudeKm: altitude,
+      sample: sample,
+      saturated: saturated,
+      gap: saturated ? 0 : round(Math.max(0, sample.parcelTemperature - sample.parcelDewPoint), 1),
+      cloudFromKm: saturated && profile.cloudBaseKm <= top ? profile.cloudBaseKm : null,
+      // Rising air expands; the drawn size only grows with height and carries no number.
+      radius: 8 + 5 * (top > 0 ? altitude / top : 0),
+      done: p >= 1
+    };
+  }
+
+  // Clock time to height. A low cloud base would pass in a blink at a steady climb, so the
+  // climb to the cloud base gets at least 40% of the run; the end is always the top.
+  function wsParcelLiftHeightShare(profile, timeShare) {
+    var t = clamp(timeShare, 0, 1);
+    var top = profile.maxAltitudeKm;
+    var base = top > 0 ? profile.cloudBaseKm / top : 0;
+    if (!(base > 0) || base >= 1) return t;
+    var dryTime = clamp(base, 0.4, 0.6);
+    return t <= dryTime ? t / dryTime * base : base + (t - dryTime) / (1 - dryTime) * (1 - base);
+  }
+
+  function wsParcelLiftSummary(profile, stationName) {
+    var top = profile.maxAltitudeKm;
+    var start = sampleProfileAt(profile, 0);
+    var end = sampleProfileAt(profile, top);
+    var values = { value1: round(top, 2), value2: stationName, value3: start.parcelTemperature, value4: end.parcelTemperature, value5: round(profile.cloudBaseKm, 2) };
+    var head = __alloFill(__alloT('stem.weathersystems.parcel_lift_head', 'The parcel rose {value1} km above {value2} and cooled from {value3}°C to {value4}°C.'), values);
+    var tail = profile.cloudBaseKm <= 0
+      ? __alloT('stem.weathersystems.parcel_lift_at_ground', 'It was already at its dew point at the ground, so the whole climb is saturated.')
+      : profile.cloudBaseKm <= top
+        ? __alloFill(__alloT('stem.weathersystems.parcel_lift_reached', 'It reached its dew point at {value5} km, the estimated cloud base. Above that height the parcel is saturated.'), values)
+        : __alloFill(__alloT('stem.weathersystems.parcel_lift_not_reached', 'It did not reach its dew point in the lowest {value1} km, so it stayed unsaturated in this view.'), values);
+    return head + ' ' + tail;
+  }
+
+  // Measures the rendered width of the svg it wraps and rebuilds it for that width. Only the
+  // width is read, and only a change of 2 px or more re-renders, so it cannot loop.
+  function WsFit(props) {
+    var React = props.React;
+    var ref = React.useRef(null);
+    var widthState = React.useState(0);
+    var setWidth = widthState[1];
+    React.useEffect(function () {
+      var el = ref.current;
+      if (!el || typeof window === 'undefined') return undefined;
+      function measure() {
+        var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || 0);
+        if (w > 0) setWidth(function (prev) { return Math.abs(prev - w) >= 2 ? w : prev; });
+      }
+      measure();
+      var observer = window.ResizeObserver ? new window.ResizeObserver(measure) : null;
+      if (observer) observer.observe(el); else window.addEventListener('resize', measure);
+      return function () { if (observer) observer.disconnect(); else window.removeEventListener('resize', measure); };
+    }, []);
+    return React.cloneElement(props.build(widthState[0]), { ref: ref });
+  }
+
+  function wsReducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+
+  // The rising parcel layer inside the atmosphere profile. It owns its own clock so only this
+  // small layer re-renders per frame; a new token starts a run, a remount (new profile) is idle.
+  function WsParcelLift(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var progressState = React.useState(-1);
+    var progress = progressState[0];
+    var setProgress = progressState[1];
+    var seenToken = React.useRef(props.token);
+    var doneRef = React.useRef(props.onDone);
+    doneRef.current = props.onDone;
+    var profileRef = React.useRef(props.profile);
+    profileRef.current = props.profile;
+    React.useEffect(function () {
+      if (props.token === seenToken.current) return undefined;
+      seenToken.current = props.token;
+      var cancelled = false;
+      var frameId = 0;
+      var start = null;
+      function finish() { setProgress(1); if (doneRef.current) doneRef.current(); }
+      // Reduced motion is read when the run starts and again on every frame.
+      if (wsReducedMotion() || typeof window.requestAnimationFrame !== 'function') { finish(); return undefined; }
+      setProgress(0);
+      function step(now) {
+        if (cancelled) return;
+        if (start == null) start = now;
+        var p = wsReducedMotion() ? 1 : Math.min(1, (now - start) / WS_PARCEL_LIFT_MS);
+        if (p >= 1) { finish(); return; }
+        setProgress(wsParcelLiftHeightShare(profileRef.current, p));
+        frameId = window.requestAnimationFrame(step);
+      }
+      frameId = window.requestAnimationFrame(step);
+      return function () {
+        cancelled = true;
+        if (frameId && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(frameId);
+      };
+    }, [props.token]);
+    if (progress < 0) return null;
+    var frame = wsParcelLiftFrame(props.profile, progress);
+    var px = props.px;
+    var py = props.py;
+    var c = props.colors;
+    var fs = props.font;
+    var bx = px(frame.sample.parcelTemperature);
+    var by = py(frame.altitudeKm);
+    // part 'cloud' is a second copy of this layer drawn BEHIND the profile lines (same token,
+    // same frame clock): cloud puffs along the parcel's own path from the model's cloud base
+    // to where the parcel is now, so the lines stay readable on top of the cloud.
+    if (props.part === 'cloud') {
+      if (frame.cloudFromKm == null) return null;
+      var puffs = [];
+      for (var km = frame.cloudFromKm; km <= frame.altitudeKm + 1e-9; km += 0.25) {
+        var s = sampleProfileAt(props.profile, km);
+        puffs.push(h('circle', { key: 'puff-' + km, cx: px(s.parcelTemperature) + ((Math.round(km * 4) % 2) ? 3 : -3), cy: py(km), r: 10, fill: c.cloudUnder, stroke: c.cloudEdge, strokeWidth: 1.2, strokeOpacity: 0.55 }));
+      }
+      return h('g', { 'data-ws-parcel-cloud': String(frame.cloudFromKm), 'aria-hidden': 'true' }, puffs);
+    }
+    var label = frame.saturated
+      ? __alloT('stem.weathersystems.parcel_lift_saturated', 'saturated')
+      : __alloFill(__alloT('stem.weathersystems.parcel_lift_gap', 'gap {value1}°C'), { value1: frame.gap });
+    var dewX = px(frame.sample.parcelDewPoint);
+    var labelRight = bx + frame.radius + 6 + fs * 5.6 < props.right;
+    return h('g', {
+      'data-ws-parcel-lift': frame.done ? 'done' : 'rising',
+      'data-ws-parcel-km': String(frame.altitudeKm),
+      'aria-hidden': 'true'
+    },
+      !frame.saturated && h('g', null,
+        h('line', { x1: dewX, x2: bx, y1: by, y2: by, stroke: c.dew, strokeWidth: 2.5 }),
+        h('line', { x1: dewX, x2: dewX, y1: by - 6, y2: by + 6, stroke: c.dew, strokeWidth: 2.5 })
+      ),
+      frame.saturated
+        ? h('g', { transform: 'translate(' + bx + ' ' + by + ')' },
+          h('circle', { cx: -frame.radius * 0.7, cy: 2, r: frame.radius * 0.75, fill: c.cloud, stroke: c.cloudEdge, strokeWidth: 1.5 }),
+          h('circle', { cx: frame.radius * 0.7, cy: 2, r: frame.radius * 0.7, fill: c.cloud, stroke: c.cloudEdge, strokeWidth: 1.5 }),
+          h('circle', { cx: 0, cy: -2, r: frame.radius, fill: c.cloud, stroke: c.cloudEdge, strokeWidth: 1.5 })
+        )
+        : h('circle', { cx: bx, cy: by, r: frame.radius, fill: c.parcel, fillOpacity: 0.22, stroke: c.parcel, strokeWidth: 2.5 }),
+      h('text', {
+        x: labelRight ? bx + frame.radius + 6 : Math.min(dewX, bx) - frame.radius - 6, y: by + fs * 0.35,
+        textAnchor: labelRight ? 'start' : 'end', fill: c.ink, fontSize: fs, fontWeight: 800,
+        style: Object.assign({ fontVariantNumeric: 'tabular-nums' }, textHalo(c.halo, 4))
+      }, label)
+    );
+  }
+
+  window.WeatherSystemsVisuals1129 = {
+    fitUnits: wsFitUnits,
+    saturationGeometry: wsSaturationGeometry,
+    profileFrame: wsProfileFrame,
+    pressurePanelLayout: wsPressurePanelLayout,
+    parcelLiftFrame: wsParcelLiftFrame,
+    parcelLiftSummary: wsParcelLiftSummary,
+    parcelLiftHeightShare: wsParcelLiftHeightShare,
+    parcelLiftMs: WS_PARCEL_LIFT_MS
+  };
+
   function signedNumber(value, unit, places) {
     var numeric = Number(value);
     if (!isFinite(numeric)) return 'n/a';
@@ -5969,6 +6221,11 @@ var GEOGRAPHY_PROFILES = {
       var meteogramHoverState = React.useState(null);
       var meteogramHoverHour = meteogramHoverState[0];
       var setMeteogramHoverHour = meteogramHoverState[1];
+      // Atmosphere Lab parcel lift: a run counter and the profile it was started on. Declared
+      // at the top of render for the same reason as the meteogram hover above.
+      var parcelLiftState = React.useState({ token: 0, done: 0, key: '' });
+      var parcelLift = parcelLiftState[0];
+      var setParcelLift = parcelLiftState[1];
       var immersiveCanvasRef = React.useRef(null);
       var immersiveRuntimeRef = React.useRef(null);
       var immersiveCameraMemoryRef = React.useRef(null);
@@ -10572,15 +10829,6 @@ var geographyGroup = new THREE.Group();
       function saturationDiagram(reading, spread) {
         var temperature = reading.temperature;
         var dewPoint = reading.dewPoint;
-        var axisLow = Math.floor(Math.min(dewPoint, temperature) - 6);
-        var axisHigh = Math.ceil(Math.max(dewPoint, temperature) + 6);
-        var axisSpan = Math.max(1, axisHigh - axisLow);
-        var LEFT = 40;
-        var RIGHT = 660;
-        function xFor(value) { return LEFT + clamp((value - axisLow) / axisSpan, 0, 1) * (RIGHT - LEFT); }
-        var dewX = xFor(dewPoint);
-        var tempX = xFor(temperature);
-        var tight = Math.abs(tempX - dewX) < 96;
         var saturated = spread < 3;
         var caption = band === 'K-2'
           ? (saturated ? 'The air is almost full of water. Clouds or fog can form.' : 'The air would need to cool ' + spread + ' degrees before clouds form.')
@@ -10589,31 +10837,33 @@ var geographyGroup = new THREE.Group();
             : 'This air must cool ' + spread + '°C to reach its dew point. Until then it stays unsaturated and cloud is less likely.');
         return h('div', { className: 'mt-3 rounded-lg p-3 ' + (dark ? 'bg-slate-950/70' : 'bg-sky-50'), 'data-weather-saturation-diagram': true },
           h('p', { className: 'text-[0.6875rem] font-black uppercase tracking-wide ' + skyAccentClass }, band === 'K-2' ? 'How close to cloudy?' : 'Distance to saturation'),
-          h('svg', {
-            viewBox: '0 0 700 96', className: 'mt-1 h-auto w-full', role: 'img',
-            'aria-label': __alloFill(__alloT('stem.weathersystems.a11y_temperature_axis_from_to_degrees_celsius_dew_po', 'Temperature axis from {value1} to {value2} degrees Celsius. Dew point is {value3} degrees and air temperature is {value4} degrees, a spread of {value5} degrees. {value6}'), { value1: axisLow, value2: axisHigh, value3: dewPoint, value4: temperature, value5: spread, value6: caption })},
-            h('line', { x1: LEFT, y1: 54, x2: RIGHT, y2: 54, stroke: chartBaseline, strokeWidth: 2 }),
-            [axisLow, Math.round((axisLow + axisHigh) / 2), axisHigh].map(function (tick) {
-              // Drop a tick that would print under the markers rather than let them overprint.
-              var tickX = xFor(tick);
-              if (Math.min(Math.abs(tickX - dewX), Math.abs(tickX - tempX)) < 34) return null;
-              return h('g', { key: tick },
-                h('line', { x1: tickX, y1: 54, x2: tickX, y2: 60, stroke: chartBaseline, strokeWidth: 1 }),
-                h('text', { x: tickX, y: 72, textAnchor: 'middle', fill: chartMutedInk, fontSize: 10, style: { fontVariantNumeric: 'tabular-nums' } }, tick + '°')
-              );
-            }),
-            // The gap itself is the measurement, so it is drawn as a span rather than left
-            // to be inferred from two separate marks.
-            h('rect', { x: dewX, y: 44, width: Math.max(1, tempX - dewX), height: 20, rx: 4, fill: saturated ? seriesColor.precipPotential : seriesColor.dewPoint, fillOpacity: saturated ? 0.3 : 0.16 }),
-            h('line', { x1: dewX, y1: 30, x2: dewX, y2: 64, stroke: seriesColor.dewPoint, strokeWidth: 3, strokeLinecap: 'round' }),
-            h('line', { x1: tempX, y1: 30, x2: tempX, y2: 64, stroke: seriesColor.temperature, strokeWidth: 3, strokeLinecap: 'round' }),
-            // Near saturation the two markers almost touch, so the labels swing outward and
-            // anchor away from the pair instead of overprinting each other.
-            h('text', { x: tight ? clamp(dewX - 9, 4, RIGHT) : dewX, y: 22, textAnchor: tight ? 'end' : 'middle', fill: chartInk, fontSize: 11, fontWeight: 700, style: Object.assign({ fontVariantNumeric: 'tabular-nums' }, textHalo(dark ? '#020617' : '#f0f9ff')) }, 'dew ' + dewPoint + '°'),
-            h('text', { x: tight ? clamp(tempX + 9, 0, 694) : tempX, y: 22, textAnchor: tight ? 'start' : 'middle', fill: chartInk, fontSize: 11, fontWeight: 700, style: Object.assign({ fontVariantNumeric: 'tabular-nums' }, textHalo(dark ? '#020617' : '#f0f9ff')) }, 'air ' + temperature + '°'),
-            spread >= 0.4 && h('text', { x: clamp((dewX + tempX) / 2, 56, RIGHT - 16), y: 90, textAnchor: 'middle', fill: chartInk, fontSize: 11, fontWeight: 800, style: { fontVariantNumeric: 'tabular-nums' } }, '← cool ' + spread + '°C →'),
-            h('text', { x: 694, y: 58, textAnchor: 'end', fill: chartMutedInk, fontSize: 10, fontWeight: 700 }, 'warmer →')
-          ),
+          // Measured: the strip sits in a 900 px station panel, a 400 px Forecast desk column
+          // and a 300 px phone column, and is rebuilt for each so its labels stay 12 px.
+          h(WsFit, { React: React, build: function (renderedWidth) {
+            var g = wsSaturationGeometry(dewPoint, temperature, renderedWidth);
+            var halo = textHalo(dark ? '#020617' : '#f0f9ff');
+            return h('svg', {
+              viewBox: '0 0 ' + g.width + ' ' + g.height, className: 'mt-1 h-auto w-full', role: 'img',
+              'aria-label': __alloFill(__alloT('stem.weathersystems.a11y_temperature_axis_from_to_degrees_celsius_dew_po', 'Temperature axis from {value1} to {value2} degrees Celsius. Dew point is {value3} degrees and air temperature is {value4} degrees, a spread of {value5} degrees. {value6}'), { value1: g.axisLow, value2: g.axisHigh, value3: dewPoint, value4: temperature, value5: spread, value6: caption })},
+              h('line', { x1: g.left, y1: g.axisY, x2: g.right, y2: g.axisY, stroke: chartBaseline, strokeWidth: 2 }),
+              // A tick that would print under the markers is dropped rather than overprinted.
+              g.ticks.map(function (tick) {
+                return h('g', { key: tick.value },
+                  h('line', { x1: tick.x, y1: g.axisY, x2: tick.x, y2: g.axisY + 6, stroke: chartBaseline, strokeWidth: 1 }),
+                  h('text', { x: tick.x, y: g.tickY, textAnchor: 'middle', fill: chartMutedInk, fontSize: g.tickFont, style: { fontVariantNumeric: 'tabular-nums' } }, tick.value + '°')
+                );
+              }),
+              // The gap itself is the measurement, so it is drawn as a span rather than left
+              // to be inferred from two separate marks.
+              h('rect', { x: g.dewX, y: g.axisY - 10, width: Math.max(1, g.tempX - g.dewX), height: 20, rx: 4, fill: saturated ? seriesColor.precipPotential : seriesColor.dewPoint, fillOpacity: saturated ? 0.3 : 0.16 }),
+              h('line', { x1: g.dewX, y1: g.markTop, x2: g.dewX, y2: g.markBottom, stroke: seriesColor.dewPoint, strokeWidth: 3, strokeLinecap: 'round' }),
+              h('line', { x1: g.tempX, y1: g.markTop, x2: g.tempX, y2: g.markBottom, stroke: seriesColor.temperature, strokeWidth: 3, strokeLinecap: 'round' }),
+              h('text', { x: g.dewLabel.x, y: g.labelY, textAnchor: g.dewLabel.anchor, fill: chartInk, fontSize: g.labelFont, fontWeight: 700, style: Object.assign({ fontVariantNumeric: 'tabular-nums' }, halo) }, 'dew ' + dewPoint + '°'),
+              h('text', { x: g.airLabel.x, y: g.labelY, textAnchor: g.airLabel.anchor, fill: chartInk, fontSize: g.labelFont, fontWeight: 700, style: Object.assign({ fontVariantNumeric: 'tabular-nums' }, halo) }, 'air ' + temperature + '°'),
+              spread >= 0.4 && h('text', { x: g.coolX, y: g.coolY, textAnchor: 'middle', fill: chartInk, fontSize: g.coolFont, fontWeight: 800, style: { fontVariantNumeric: 'tabular-nums' } }, '← cool ' + spread + '°C →'),
+              h('text', { x: g.warmer.x, y: g.warmer.y, textAnchor: 'end', fill: chartMutedInk, fontSize: g.tickFont, fontWeight: 700 }, 'warmer →')
+            );
+          } }),
           h('p', { className: 'mt-1 text-xs leading-relaxed ' + mutedClass }, caption)
         );
       }
@@ -10871,7 +11121,7 @@ var geographyGroup = new THREE.Group();
                 h('text', { x: 78, y: 124, textAnchor: 'end', fill: inkColor, fontSize: 18, fontWeight: 700, style: { fontVariantNumeric: 'tabular-nums' } }, observation.dewPoint + '\u00B0'),
                 h('text', { x: 214, y: 62, fill: inkColor, fontSize: 18, fontWeight: 700, style: { fontVariantNumeric: 'tabular-nums' } }, pressureCode),
                 h('text', { x: 214, y: 124, fill: inkColor, fontSize: 14, fontWeight: 700 }, oktas + '/8 sky'),
-                h('text', { x: 150, y: 168, textAnchor: 'middle', fill: chartMutedInk, fontSize: 10 }, barb.calm ? 'calm' : barb.rounded + ' kt \u2248 ' + observation.windSpeed + ' km/h')
+                h('text', { x: 150, y: 170, textAnchor: 'middle', fill: chartMutedInk, fontSize: 12 }, barb.calm ? 'calm' : barb.rounded + ' kt \u2248 ' + observation.windSpeed + ' km/h')
               )
             ),
             h('div', { className: 'grid grid-cols-2 gap-2 content-center' },
@@ -11045,13 +11295,13 @@ var geographyGroup = new THREE.Group();
             vertical: 'Air sinks and spreads outward.', weather: 'Sinking air warms and dries, which suppresses cloud growth: skies tend to clear.'
           }
         ];
-        var cy = 128;
-        function spiralArrows(centre) {
+        function spiralArrows(centre, pos, k) {
           var inward = centre.id === 'low';
+          var cy = pos.cy;
           return [0, 1, 2, 3].map(function (i) {
             var angle = -Math.PI / 2 + i * Math.PI / 2 + (inward ? 0.5 : -0.5);
-            var outer = 104;
-            var inner = 58;
+            var outer = 104 * k;
+            var inner = 58 * k;
             var startR = inward ? outer : inner;
             var endR = inward ? inner : outer;
             // Tangential offset is what turns a straight in/outflow into a spiral. SVG y
@@ -11060,9 +11310,9 @@ var geographyGroup = new THREE.Group();
             // offset, and a high a positive one. Getting this sign backwards draws
             // anticyclonic flow around a low, which is the opposite of the physics.
             var swirl = inward ? -0.62 : 0.62;
-            var x1 = centre.cx + Math.cos(angle) * startR;
+            var x1 = pos.cx + Math.cos(angle) * startR;
             var y1 = cy + Math.sin(angle) * startR * 0.72;
-            var x2 = centre.cx + Math.cos(angle + swirl) * endR;
+            var x2 = pos.cx + Math.cos(angle + swirl) * endR;
             var y2 = cy + Math.sin(angle + swirl) * endR * 0.72;
             return h('line', {
               key: i, x1: x1, y1: y1, x2: x2, y2: y2,
@@ -11080,30 +11330,36 @@ var geographyGroup = new THREE.Group();
             ),
             h('span', { className: 'rounded-full px-3 py-1 text-xs font-black ' + (dark ? 'bg-sky-950 text-sky-300' : 'bg-sky-100 text-sky-800') }, 'This scenario: ' + (activeCentre === 'high' ? 'high pressure' : 'low pressure'))
           ),
-          h('svg', {
-            viewBox: '0 0 720 250', className: 'mt-3 h-auto w-full', role: 'img',
-            'aria-label': 'Plan view of two pressure centres in the Northern Hemisphere. Around a low, air spirals counterclockwise and inward, then rises, favouring cloud and precipitation. Around a high, air sinks and spirals clockwise and outward, which suppresses cloud. This scenario is centred on ' + (activeCentre === 'high' ? 'high pressure' : 'low pressure') + '.'
-          },
-            h('defs', null, centres.map(function (centre) {
-              return h('marker', { key: centre.id, id: 'weather-pressure-arrow-' + centre.id, markerWidth: 8, markerHeight: 8, refX: 6, refY: 3, orient: 'auto' },
-                h('path', { d: 'M0,0 L0,6 L7,3 z', fill: centre.tint })
-              );
-            })),
-            centres.map(function (centre) {
-              var active = centre.id === activeCentre;
-              return h('g', { key: centre.id, opacity: active ? 1 : 0.5 },
-                active && h('rect', { x: centre.cx - 168, y: 12, width: 336, height: 224, rx: 14, fill: centre.tint, fillOpacity: 0.07 }),
-                [1, 2, 3].map(function (ring) {
-                  return h('ellipse', { key: ring, cx: centre.cx, cy: cy, rx: 34 + ring * 34, ry: (34 + ring * 34) * 0.72, fill: 'none', stroke: chartBaseline, strokeWidth: 1.5 });
-                }),
-                spiralArrows(centre),
-                h('circle', { cx: centre.cx, cy: cy, r: 26, fill: centre.tint, fillOpacity: 0.16 }),
-                h('text', { x: centre.cx, y: cy + 11, textAnchor: 'middle', fill: chartInk, fontSize: 30, fontWeight: 800 }, centre.letter),
-                h('text', { x: centre.cx, y: 38, textAnchor: 'middle', fill: chartInk, fontSize: 13, fontWeight: 800 }, centre.title),
-                h('text', { x: centre.cx, y: 224, textAnchor: 'middle', fill: chartMutedInk, fontSize: 11, fontWeight: 700 }, 'wind spirals ' + centre.spin + ' and ' + centre.flow)
-              );
-            })
-          ),
+          // Measured: side by side on a wide panel, stacked one above the other on a phone,
+          // where the side-by-side drawing printed its labels at about 5 px.
+          h(WsFit, { React: React, build: function (renderedWidth) {
+            var L = wsPressurePanelLayout(renderedWidth);
+            return h('svg', {
+              viewBox: '0 0 ' + L.width + ' ' + L.height, className: 'mt-3 h-auto w-full', role: 'img',
+              'aria-label': 'Plan view of two pressure centres in the Northern Hemisphere. Around a low, air spirals counterclockwise and inward, then rises, favouring cloud and precipitation. Around a high, air sinks and spirals clockwise and outward, which suppresses cloud. This scenario is centred on ' + (activeCentre === 'high' ? 'high pressure' : 'low pressure') + '.'
+            },
+              h('defs', null, centres.map(function (centre) {
+                return h('marker', { key: centre.id, id: 'weather-pressure-arrow-' + centre.id, markerWidth: 8, markerHeight: 8, refX: 6, refY: 3, orient: 'auto' },
+                  h('path', { d: 'M0,0 L0,6 L7,3 z', fill: centre.tint })
+                );
+              })),
+              centres.map(function (centre) {
+                var active = centre.id === activeCentre;
+                var pos = L[centre.id];
+                return h('g', { key: centre.id, opacity: active ? 1 : 0.5 },
+                  active && h('rect', { x: pos.box.x, y: pos.box.y, width: pos.box.width, height: pos.box.height, rx: 14, fill: centre.tint, fillOpacity: 0.07 }),
+                  [1, 2, 3].map(function (ring) {
+                    return h('ellipse', { key: ring, cx: pos.cx, cy: pos.cy, rx: (34 + ring * 34) * L.k, ry: (34 + ring * 34) * 0.72 * L.k, fill: 'none', stroke: chartBaseline, strokeWidth: 1.5 });
+                  }),
+                  spiralArrows(centre, pos, L.k),
+                  h('circle', { cx: pos.cx, cy: pos.cy, r: 26 * L.k, fill: centre.tint, fillOpacity: 0.16 }),
+                  h('text', { x: pos.cx, y: pos.cy + 11 * L.k, textAnchor: 'middle', fill: chartInk, fontSize: 30 * L.k, fontWeight: 800 }, centre.letter),
+                  h('text', { x: pos.cx, y: pos.titleY, textAnchor: 'middle', fill: chartInk, fontSize: L.titleFont, fontWeight: 800 }, centre.title),
+                  h('text', { x: pos.cx, y: pos.captionY, textAnchor: 'middle', fill: chartMutedInk, fontSize: L.captionFont, fontWeight: 700 }, 'wind spirals ' + centre.spin + ' and ' + centre.flow)
+                );
+              })
+            );
+          } }),
           h('div', { className: 'mt-3 grid gap-2 sm:grid-cols-2' }, centres.map(function (centre) {
             var active = centre.id === activeCentre;
             return h('div', {
@@ -11311,7 +11567,19 @@ var geographyGroup = new THREE.Group();
             ),
             h('span', { className: 'rounded-full px-3 py-1 text-xs font-black ' + (dark ? 'bg-slate-800 text-sky-300' : 'bg-sky-100 text-sky-800') }, scenario.name)
           ),
-          h('svg', { viewBox: '0 0 720 262', className: 'mt-3 h-auto w-full', role: 'img', 'aria-label': detail },
+          h(WsFit, { React: React, build: function (renderedWidth) {
+          // Same 720-wide geometry at every width; on a narrow screen the labels grow (in
+          // viewBox units) to stay 12 px, and the frame grows taller to hold them.
+          var fu = function (base) { return wsFitUnits(base, 720, renderedWidth, 12); };
+          var narrow = fu(13) > 13;
+          var bandFont = fu(9);
+          var boundaryFont = fu(10);
+          var noteFont = fu(9);
+          var boundaryY = GROUND + 6 + boundaryFont;
+          var noteY = boundaryY + 4 + noteFont;
+          var boundaryText = '▲ boundary at T +' + state.simHour + ' h';
+          var boundaryHalf = boundaryText.length * boundaryFont * 0.29;
+          return h('svg', { viewBox: '0 0 720 ' + (narrow ? Math.ceil(noteY + 24 + noteFont) : 262), className: 'mt-3 h-auto w-full', role: 'img', 'aria-label': detail },
             h('defs', null, h('marker', { id: 'weather-cross-arrow', markerWidth: 8, markerHeight: 8, refX: 6, refY: 3, orient: 'auto' }, h('path', { d: 'M0,0 L0,6 L7,3 z', fill: textColor }))),
             h('rect', { x: 0, y: 0, width: '100%', height: GROUND + 6, rx: 14, fill: dark ? '#0b1830' : '#e0f2fe' }),
             altitudeBands.map(function (band) {
@@ -11326,8 +11594,8 @@ var geographyGroup = new THREE.Group();
                 var reach = 70 + clamp((state.pressure - 1000) / 40, 0, 1) * 60;
                 return h('line', { key: x, x1: x, y1: SKY_TOP + 52, x2: x, y2: SKY_TOP + 52 + reach, stroke: textColor, strokeWidth: 3, markerEnd: 'url(#weather-cross-arrow)' });
               }),
-              h('text', { x: 360, y: SKY_TOP + 14, textAnchor: 'middle', fill: textColor, fontSize: 15, fontWeight: 700 }, 'Sinking, warming air'),
-              h('text', { x: 360, y: GROUND - 14, textAnchor: 'middle', fill: textColor, fontSize: 13 }, Math.round(state.pressure) + ' hPa high | generally fewer clouds')
+              h('text', { x: 360, y: narrow ? SKY_TOP + fu(15) * 0.9 : SKY_TOP + 14, textAnchor: 'middle', fill: textColor, fontSize: fu(15), fontWeight: 700 }, 'Sinking, warming air'),
+              h('text', { x: 360, y: GROUND - 14, textAnchor: 'middle', fill: textColor, fontSize: fu(13) }, Math.round(state.pressure) + ' hPa high | generally fewer clouds')
             ) : h('g', null,
               h('path', { d: coldPath, fill: '#2563eb', opacity: 0.62 }),
               h('path', { d: warmPath, fill: '#ef4444', opacity: 0.5 }),
@@ -11335,9 +11603,13 @@ var geographyGroup = new THREE.Group();
               // Every air-mass label takes a surface halo, so none depends on the fill behind
               // it for legibility the way the old hard-coded pale blue did.
               surfaceLabels.map(function (item, index) {
+                var labelHalf = item.text.length * fu(13) * 0.34;
+                // An enlarged right-hand label slides right as the boundary advances, so it
+                // stays in its own air mass (occluded labels keep their places).
+                var narrowX = occluded || item.x < 360 ? item.x : Math.max(item.x, (frontX + 700) / 2);
                 return h('text', {
                   key: item.text + index,
-                  x: item.x, y: item.y, textAnchor: 'middle', fill: textColor, fontSize: 13, fontWeight: 800,
+                  x: narrow ? clamp(narrowX, labelHalf + 4, 716 - labelHalf) : item.x, y: item.y, textAnchor: 'middle', fill: textColor, fontSize: fu(13), fontWeight: 800,
                   style: textHalo(dark ? '#0b1830' : '#e0f2fe', 4)
                 }, item.text);
               }),
@@ -11351,15 +11623,30 @@ var geographyGroup = new THREE.Group();
                   return h('line', { key: x, x1: x, y1: 24, x2: x - 5, y2: 24 + clamp(current.precipPotential / 100, 0, 1) * 40, stroke: current.precipType === 'snow' ? '#f1f5f9' : '#38bdf8', strokeWidth: 3, strokeLinecap: 'round' });
                 })
               ),
-              h('text', { x: frontX, y: GROUND + 16, textAnchor: 'middle', fill: mutedColor, fontSize: 10, fontWeight: 700 }, '▲ boundary at T +' + state.simHour + ' h')
+              // A wide label cannot sit centred on a boundary near the edge, so on a narrow
+              // screen the triangle stays on the boundary and the words slide inside the frame.
+              narrow
+                ? h('g', null,
+                  h('polygon', { points: frontX + ',' + (GROUND + 4) + ' ' + (frontX - 9) + ',' + (GROUND + 18) + ' ' + (frontX + 9) + ',' + (GROUND + 18), fill: mutedColor }),
+                  h('text', { x: clamp(frontX, boundaryHalf + 4, 716 - boundaryHalf), y: boundaryY + 12, textAnchor: 'middle', fill: mutedColor, fontSize: boundaryFont, fontWeight: 700 }, 'boundary at T +' + state.simHour + ' h'))
+                : h('text', { x: frontX, y: GROUND + 16, textAnchor: 'middle', fill: mutedColor, fontSize: boundaryFont, fontWeight: 700 }, boundaryText)
             ),
+            // On a narrow screen the enlarged band tags move to the side away from the cloud,
+            // so they never sit on the part of the picture that carries the lift.
             altitudeBands.map(function (band) {
+              var tagWidth = band.label.length * bandFont * 0.6 + 9;
+              var tagsRight = narrow && !fair && cloudX < 360;
               return h('g', { key: 'band-label-' + band.label },
-                h('rect', { x: 20, y: band.y - 13, width: band.label.length * 5.4 + 9, height: 12, rx: 6, fill: dark ? '#0b1830' : '#e0f2fe' }),
-                h('text', { x: 24, y: band.y - 4, fill: mutedColor, fontSize: 9, fontWeight: 700 }, band.label));
+                h('rect', { x: tagsRight ? 700 - tagWidth : 20, y: band.y - bandFont - 4, width: tagWidth, height: bandFont + 3, rx: 6, fill: dark ? '#0b1830' : '#e0f2fe' }),
+                h('text', { x: tagsRight ? 696 : 24, y: band.y - 4, textAnchor: tagsRight ? 'end' : undefined, fill: mutedColor, fontSize: bandFont, fontWeight: 700 }, band.label));
             }),
-            h('text', { x: 700, y: GROUND + 30, textAnchor: 'end', fill: mutedColor, fontSize: 9 }, 'Vertical scale exaggerated; heights are schematic.')
-          ),
+            narrow
+              ? h('g', null,
+                h('text', { x: 700, y: noteY + 12, textAnchor: 'end', fill: mutedColor, fontSize: noteFont }, 'Vertical scale exaggerated;'),
+                h('text', { x: 700, y: noteY + 16 + noteFont, textAnchor: 'end', fill: mutedColor, fontSize: noteFont }, 'heights are schematic.'))
+              : h('text', { x: 700, y: GROUND + 30, textAnchor: 'end', fill: mutedColor, fontSize: noteFont }, 'Vertical scale exaggerated; heights are schematic.')
+          );
+          } }),
           h('p', { className: 'mt-2 text-xs leading-relaxed ' + mutedClass }, detail)
         );
       }
@@ -14194,15 +14481,18 @@ var geographyGroup = new THREE.Group();
         plotProfiles.forEach(function (item) { item.levels.forEach(function (level) { temps.push(level.temperature, level.parcelTemperature, level.parcelDewPoint); }); });
         var minTemp = Math.floor((Math.min.apply(null, temps) - 3) / 10) * 10;
         var maxTemp = Math.ceil((Math.max.apply(null, temps) + 3) / 10) * 10;
-        var left = 58, right = 572, top = 34, bottom = 350;
-        function px(temp) { return left + (temp - minTemp) / (maxTemp - minTemp) * (right - left); }
-        function py(height) { return bottom - height / 6 * (bottom - top); }
-        function pathFor(item, key) { return item.levels.map(function (level, i) { return (i ? 'L' : 'M') + round(px(level[key]), 2) + ',' + round(py(level.altitudeKm), 2); }).join(' '); }
         var airColor = dark ? '#7dd3fc' : '#0369a1';
         var parcelColor = dark ? '#fdba74' : '#c2410c';
         var dewColor = dark ? '#6ee7b7' : '#047857';
         var ticks = [];
         for (var tempTick = minTemp; tempTick <= maxTemp; tempTick += 20) ticks.push(tempTick);
+        // One lift run belongs to one drawn profile; any change of setup or view leaves it idle.
+        var parcelLiftKey = JSON.stringify([contextKey, showingTest ? [variable, testValue] : 'baseline']);
+        var parcelLiftShown = parcelLift.token > 0 && parcelLift.key === parcelLiftKey;
+        var parcelLiftText = wsParcelLiftSummary(profile, station.name);
+        // Cloud drawn under the lines is pale on a light chart and slate on a dark one, so the
+        // light dark-theme lines keep their contrast where they cross it.
+        var parcelLiftColors = { parcel: parcelColor, dew: dewColor, ink: chartInk, halo: dark ? '#0b1830' : '#f0f9ff', cloud: dark ? '#e2e8f0' : '#ffffff', cloudUnder: dark ? '#334155' : '#ffffff', cloudEdge: dark ? '#94a3b8' : '#0369a1' };
         var sampleDescription = 'At ' + km(altitude) + ' above ' + station.name + ': surrounding air ' + sample.temperature + '°C; parcel ' + sample.parcelTemperature + '°C; parcel dew point ' + sample.parcelDewPoint + '°C. Parcel is ' + (sample.saturated ? 'saturated' : 'unsaturated') + '.';
         return h('div', { className: 'mx-auto max-w-7xl space-y-4 p-4', 'data-weather-atmosphere-lab': true },
           h('section', { className: panelClass + ' p-5', 'aria-labelledby': 'weather-atmosphere-title' },
@@ -14250,23 +14540,49 @@ var geographyGroup = new THREE.Group();
                 h('div', { className: 'mt-4 grid gap-2 sm:grid-cols-3' }, [
                   ['Estimated cloud base', cloudLabel(profile)], ['0°C height', freezingLabel(profile)], ['Environmental stability', profile.stability.label]
                 ].map(function (item) { return h('div', { key: item[0], className: inset }, h('p', { className: 'text-xs font-bold ' + mutedClass }, item[0]), h('p', { className: 'mt-1 text-sm font-black' }, item[1])); })),
-                h('svg', { viewBox: '0 0 620 400', className: 'mt-3 h-auto w-full', role: 'img', 'aria-label': (showingTest ? 'Test' : 'Baseline') + ' temperature profile. ' + sampleDescription, 'data-weather-atmosphere-chart': showingTest ? 'test' : 'baseline' },
-                  h('rect', { x: left, y: top, width: right - left, height: bottom - top, rx: 6, fill: dark ? '#0b1830' : '#f0f9ff' }),
-                  profile.cloudBaseKm < 6 && h('rect', { x: left, y: top, width: right - left, height: py(profile.cloudBaseKm) - top, fill: dark ? '#164e63' : '#bae6fd', opacity: 0.35 }),
-                  [0, 1, 2, 3, 4, 5, 6].map(function (height) { return h('g', { key: height }, h('line', { x1: left, x2: right, y1: py(height), y2: py(height), stroke: chartGrid }), h('text', { x: left - 10, y: py(height) + 4, textAnchor: 'end', fill: chartMutedInk, fontSize: 12 }, height)); }),
-                  ticks.map(function (value) { return h('g', { key: value }, h('line', { x1: px(value), x2: px(value), y1: top, y2: bottom, stroke: chartGrid }), h('text', { x: px(value), y: bottom + 21, textAnchor: 'middle', fill: chartMutedInk, fontSize: 12 }, value)); }),
-                  h('text', { x: 15, y: 195, transform: 'rotate(-90 15 195)', textAnchor: 'middle', fill: chartInk, fontSize: 12, fontWeight: 700 }, 'Height above station (km)'),
-                  h('text', { x: 315, y: 394, textAnchor: 'middle', fill: chartInk, fontSize: 12, fontWeight: 700 }, 'Temperature (°C)'),
-                  minTemp <= 0 && maxTemp >= 0 && h('line', { x1: px(0), x2: px(0), y1: top, y2: bottom, stroke: chartMutedInk, strokeDasharray: '3 6' }),
-                  showingTest && ['temperature', 'parcelTemperature'].map(function (key) { return h('path', { key: key, d: pathFor(baseline, key), fill: 'none', stroke: chartMutedInk, strokeWidth: 2, strokeDasharray: '8 6', opacity: 0.7 }); }),
-                  h('path', { d: pathFor(profile, 'temperature'), fill: 'none', stroke: airColor, strokeWidth: 3 }),
-                  h('path', { d: pathFor(profile, 'parcelTemperature'), fill: 'none', stroke: parcelColor, strokeWidth: 3.5, strokeDasharray: '12 4' }),
-                  h('path', { d: pathFor(profile, 'parcelDewPoint'), fill: 'none', stroke: dewColor, strokeWidth: 2.5, strokeDasharray: '2 5' }),
-                  profile.cloudBaseKm <= 6 && h('g', null, h('line', { x1: left, x2: right, y1: py(profile.cloudBaseKm), y2: py(profile.cloudBaseKm), stroke: airColor, strokeDasharray: '5 5' }), h('text', { x: left + 8, y: Math.max(top + 15, py(profile.cloudBaseKm) - 8), fill: chartInk, fontSize: 11, fontWeight: 700, style: textHalo(dark ? '#0b1830' : '#f0f9ff', 4) }, 'Saturation begins · ' + km(profile.cloudBaseKm))),
-                  h('line', { x1: left, x2: right, y1: py(altitude), y2: py(altitude), stroke: chartInk, strokeWidth: 1.5, strokeDasharray: '2 4' }),
-                  h('circle', { cx: px(sample.parcelTemperature), cy: py(altitude), r: 6, fill: parcelColor, stroke: dark ? '#0f172a' : '#ffffff', strokeWidth: 2 }),
-                  h('rect', { x: px(sample.temperature) - 4, y: py(altitude) - 4, width: 8, height: 8, fill: airColor, stroke: dark ? '#0f172a' : '#ffffff', strokeWidth: 1.5 })
+                h(WsFit, { React: React, build: function (renderedWidth) {
+                  var frame = wsProfileFrame(renderedWidth);
+                  var left = frame.left, right = frame.right, top = frame.top, bottom = frame.bottom;
+                  function px(temp) { return left + (temp - minTemp) / (maxTemp - minTemp) * (right - left); }
+                  function py(height) { return bottom - height / 6 * (bottom - top); }
+                  function pathFor(item, key) { return item.levels.map(function (level, i) { return (i ? 'L' : 'M') + round(px(level[key]), 2) + ',' + round(py(level.altitudeKm), 2); }).join(' '); }
+                  var midY = Math.round((top + bottom) / 2);
+                  return h('svg', { viewBox: '0 0 ' + frame.width + ' ' + frame.height, className: 'mt-3 h-auto w-full', role: 'img', 'aria-label': (showingTest ? 'Test' : 'Baseline') + ' temperature profile. ' + sampleDescription, 'data-weather-atmosphere-chart': showingTest ? 'test' : 'baseline' },
+                    h('rect', { x: left, y: top, width: right - left, height: bottom - top, rx: 6, fill: dark ? '#0b1830' : '#f0f9ff' }),
+                    profile.cloudBaseKm < 6 && h('rect', { x: left, y: top, width: right - left, height: py(profile.cloudBaseKm) - top, fill: dark ? '#164e63' : '#bae6fd', opacity: 0.35 }),
+                    [0, 1, 2, 3, 4, 5, 6].map(function (height) { return h('g', { key: height }, h('line', { x1: left, x2: right, y1: py(height), y2: py(height), stroke: chartGrid }), h('text', { x: left - 10, y: py(height) + 4, textAnchor: 'end', fill: chartMutedInk, fontSize: frame.font }, height)); }),
+                    ticks.map(function (value) { return h('g', { key: value }, h('line', { x1: px(value), x2: px(value), y1: top, y2: bottom, stroke: chartGrid }), h('text', { x: px(value), y: bottom + frame.tickDy, textAnchor: 'middle', fill: chartMutedInk, fontSize: frame.font }, value)); }),
+                    h('text', { x: frame.yTitleX, y: frame.fit ? midY : 195, transform: 'rotate(-90 ' + frame.yTitleX + ' ' + (frame.fit ? midY : 195) + ')', textAnchor: 'middle', fill: chartInk, fontSize: frame.font, fontWeight: 700 }, 'Height above station (km)'),
+                    h('text', { x: frame.fit ? Math.round((left + right) / 2) : 315, y: frame.xTitleY, textAnchor: 'middle', fill: chartInk, fontSize: frame.font, fontWeight: 700 }, 'Temperature (°C)'),
+                    h(WsParcelLift, { key: 'cloud-' + parcelLiftKey, part: 'cloud', React: React, token: parcelLift.token, profile: profile, px: px, py: py, right: right, font: frame.font, colors: parcelLiftColors }),
+                    minTemp <= 0 && maxTemp >= 0 && h('line', { x1: px(0), x2: px(0), y1: top, y2: bottom, stroke: chartMutedInk, strokeDasharray: '3 6' }),
+                    showingTest && ['temperature', 'parcelTemperature'].map(function (key) { return h('path', { key: key, d: pathFor(baseline, key), fill: 'none', stroke: chartMutedInk, strokeWidth: 2, strokeDasharray: '8 6', opacity: 0.7 }); }),
+                    h('path', { d: pathFor(profile, 'temperature'), fill: 'none', stroke: airColor, strokeWidth: 3 }),
+                    h('path', { d: pathFor(profile, 'parcelTemperature'), fill: 'none', stroke: parcelColor, strokeWidth: 3.5, strokeDasharray: '12 4' }),
+                    h('path', { d: pathFor(profile, 'parcelDewPoint'), fill: 'none', stroke: dewColor, strokeWidth: 2.5, strokeDasharray: '2 5' }),
+                    profile.cloudBaseKm <= 6 && h('g', null, h('line', { x1: left, x2: right, y1: py(profile.cloudBaseKm), y2: py(profile.cloudBaseKm), stroke: airColor, strokeDasharray: '5 5' }), h('text', { x: left + 8, y: Math.max(top + 15, py(profile.cloudBaseKm) - 8), fill: chartInk, fontSize: frame.font, fontWeight: 700, style: textHalo(dark ? '#0b1830' : '#f0f9ff', 4) }, 'Saturation begins · ' + km(profile.cloudBaseKm))),
+                    h('line', { x1: left, x2: right, y1: py(altitude), y2: py(altitude), stroke: chartInk, strokeWidth: 1.5, strokeDasharray: '2 4' }),
+                    h('circle', { cx: px(sample.parcelTemperature), cy: py(altitude), r: 6, fill: parcelColor, stroke: dark ? '#0f172a' : '#ffffff', strokeWidth: 2 }),
+                    h('rect', { x: px(sample.temperature) - 4, y: py(altitude) - 4, width: 8, height: 8, fill: airColor, stroke: dark ? '#0f172a' : '#ffffff', strokeWidth: 1.5 }),
+                    // The lifted parcel: drawn from sampleProfileAt at its height, never ahead of it.
+                    h(WsParcelLift, {
+                      key: parcelLiftKey, React: React, token: parcelLift.token, profile: profile, px: px, py: py, right: right, font: frame.font,
+                      colors: parcelLiftColors,
+                      onDone: function () {
+                        setParcelLift(function (prev) { return Object.assign({}, prev, { done: prev.token }); });
+                        if (announce) announce(parcelLiftText);
+                      }
+                    })
+                  );
+                } }),
+                h('div', { className: 'mt-2 flex flex-wrap items-center gap-3' },
+                  h('button', {
+                    type: 'button', className: actionClass, 'data-ws-parcel-lift-button': true,
+                    onClick: function () { setParcelLift(function (prev) { return { token: prev.token + 1, done: prev.done, key: parcelLiftKey }; }); }
+                  }, parcelLiftShown ? __alloT('stem.weathersystems.parcel_lift_again', 'Lift the parcel again') : __alloT('stem.weathersystems.parcel_lift_button', 'Lift the parcel')),
+                  h('p', { className: 'flex-1 text-xs leading-relaxed ' + mutedClass, style: { minWidth: '12rem' } }, __alloT('stem.weathersystems.parcel_lift_hint', 'Watch the gap between the parcel and its dew point close as it rises and cools.'))
                 ),
+                parcelLiftShown && parcelLift.done === parcelLift.token && h('p', { className: 'mt-2 text-sm font-bold leading-relaxed', 'data-ws-parcel-summary': true }, parcelLiftText),
                 h('div', { className: 'flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold' }, [
                   ['━', 'Surrounding air', airColor], ['┄', 'Rising parcel', parcelColor], ['···', 'Parcel dew point', dewColor]
                 ].map(function (item) { return h('span', { key: item[1] }, h('span', { 'aria-hidden': true, style: { color: item[2], fontSize: '1.2rem' } }, item[0] + ' '), item[1]); }), showingTest && h('span', { className: mutedClass }, '– – Gray: baseline paths')),

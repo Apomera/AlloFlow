@@ -257,6 +257,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       .rk-explorer [data-rk-compare-preset][aria-pressed=true] { outline:2px solid Highlight; outline-offset:-5px; }
       .rk-explorer :is([data-rk-ta-test],[data-rk-ta-kind])[aria-pressed=true] { outline:3px solid Highlight; outline-offset:-6px; }
       .rk-explorer .rk-ta-pic { forced-color-adjust:none; background:#ffffff; border-radius:6px; }
+      .rk-explorer svg.rk-art { forced-color-adjust:none; background:#ffffff; border-radius:8px; }
+      .rk-explorer g.rk-art { forced-color-adjust:none; }
     }
     .rk-explorer .rk-compare-desk>summary { list-style:none; }
     .rk-explorer :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible { outline:3px solid #1d4ed8!important; outline-offset:3px; }
@@ -810,35 +812,41 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   };
 
   // Deterministic irregular outline. Returns an SVG path string in a 0..S box.
-  function rkSilhouettePath(kind, S, rnd) {
+  // Round 6: fewer and less even corners, and a flatter underside, so a
+  // specimen reads as a broken chunk resting on the shelf instead of a
+  // regular polygon or a ball. Angular, blocky and tabular stay straight-
+  // edged; rounded stays a smooth curve.
+  function rkSilhouettePts(kind, S, rnd) {
     var pts = [];
-    var n = kind === 'rounded' ? 11 : kind === 'tabular' ? 10 : 9;
+    var n = kind === 'rounded' ? 10 : kind === 'tabular' ? 9 : kind === 'blocky' ? 8 : 7;
     var cx = S / 2, cy = S / 2;
-    var i;
-    for (i = 0; i < n; i++) {
-      var a = (i / n) * Math.PI * 2 - Math.PI / 2;
-      // Tabular specimens are wide and shallow; the others are near-equant.
-      var rx = kind === 'tabular' ? S * 0.44 : S * 0.40;
-      var ry = kind === 'tabular' ? S * 0.27 : S * 0.39;
-      var jitter = kind === 'rounded' ? 0.06 : kind === 'blocky' ? 0.10 : 0.16;
+    // Tabular specimens are wide and shallow; the others are near-equant.
+    var rx = kind === 'tabular' ? S * 0.44 : S * 0.41;
+    var ry = kind === 'tabular' ? S * 0.27 : S * 0.39;
+    var jitter = kind === 'rounded' ? 0.12 : kind === 'blocky' ? 0.14 : kind === 'tabular' ? 0.16 : 0.24;
+    var turn = kind === 'rounded' ? 0.3 : 0.55;
+    var floor = cy + ry * (kind === 'tabular' ? 0.86 : 0.78);
+    for (var i = 0; i < n; i++) {
+      var a = ((i + (rnd() - 0.5) * turn) / n) * Math.PI * 2 - Math.PI / 2;
       var k = 1 - jitter / 2 + rnd() * jitter;
-      pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
+      var x = cx + Math.cos(a) * rx * k, y = cy + Math.sin(a) * ry * k;
+      // Resting on its flattest side.
+      if (y > floor) y = floor + (y - floor) * 0.3;
+      pts.push([Math.max(S * 0.04, Math.min(S * 0.96, x)), Math.max(S * 0.04, Math.min(S * 0.96, y))]);
     }
-    var dstr = '';
-    if (kind === 'rounded') {
-      // Smooth closed curve through the points.
-      dstr = 'M' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1);
-      for (i = 0; i < pts.length; i++) {
-        var p1 = pts[i];
-        var p2 = pts[(i + 1) % pts.length];
-        var mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
-        dstr += ' Q' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + ' ' + mx.toFixed(1) + ',' + my.toFixed(1);
-      }
-      dstr += ' Z';
-    } else {
-      dstr = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' L') + ' Z';
-    }
-    return dstr;
+    return pts;
+  }
+  function rkSilhouetteD(kind, pts) {
+    var f = function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); };
+    if (kind !== 'rounded') return 'M' + pts.map(f).join(' L') + ' Z';
+    // Smooth closed curve: each corner is a control point, each edge midpoint is on the curve.
+    var mid = function (a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+    var d = 'M' + f(mid(pts[pts.length - 1], pts[0]));
+    for (var i = 0; i < pts.length; i++) d += ' Q' + f(pts[i]) + ' ' + f(mid(pts[i], pts[(i + 1) % pts.length]));
+    return d + ' Z';
+  }
+  function rkSilhouettePath(kind, S, rnd) {
+    return rkSilhouetteD(kind, rkSilhouettePts(kind, S, rnd));
   }
 
   // Rock specimen swatch. `texture` drives the pattern, `grainColors` the palette,
@@ -916,7 +924,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var shadeId = 'rkshade-' + uid;
     var glossId = 'rkgloss-' + uid;
     var silKind = RK_SILHOUETTE[tex] || 'blocky';
-    var sil = rkSilhouettePath(silKind, S, rnd);
+    var silPts = rkSilhouettePts(silKind, S, rnd);
+    var sil = rkSilhouetteD(silKind, silPts);
     var kids = [];
     var i;
     // `separate` is assigned below but only ever called from the texture code,
@@ -1356,6 +1365,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     // Phyllite earns one too: "silky, satiny sheen" is the property its own
     // description leads with.
     kids.push(h('path', { key: 'shade', d: sil, fill: 'url(#' + shadeId + ')' }));
+    // A broken chunk shows a lit top face; a water-worn pebble does not.
+    if (silKind !== 'rounded') {
+      var fn = silPts.length, fpt = function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); };
+      var facet = [silPts[fn - 1], silPts[0], silPts[1], [S * 0.47, S * 0.38]];
+      kids.push(h('path', { key: 'facet', d: 'M' + facet.map(fpt).join(' L') + ' Z', fill: '#ffffff', fillOpacity: (0.1 + Number(hiOp) * 0.6).toFixed(3), stroke: edge, strokeOpacity: 0.3, strokeWidth: Math.max(0.5, S * 0.012).toFixed(2), strokeLinejoin: 'round' }));
+    }
     if (art === 'conchoidal' || art === 'crenulated'
       || tex === 'glassy' || tex === 'crystalline' || tex === 'non-foliated') {
       kids.push(h('path', { key: 'gloss', d: sil, fill: 'url(#' + glossId + ')' }));
@@ -4078,7 +4093,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
     var sky = state === 'physDom' ? '#dbeafe' : state === 'chemDom' ? '#e7e5e4' : '#e0f2fe';
     kids.push(h('rect', { key: 'sky', x: 0, y: 0, width: 200, height: 110, rx: 6, fill: sky }));
+    // Round 6: the shared style. One id set for every state and rock (the
+    // recipes are identical), light on the sky and the stone, grit on the ground.
+    kids.push(rkArtDefs(h, 'rkwx', ['stone', 'stipple']), h('defs', { key: 'fadeDefs' }, h('linearGradient', { id: 'rkwx-fade', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, stopColor: '#ffffff', stopOpacity: 0.55 }), h('stop', { offset: 0.8, stopColor: '#ffffff', stopOpacity: 0 }))));
+    kids.push(h('rect', { key: 'skyLit', x: 0, y: 0, width: 200, height: 84, rx: 6, fill: 'url(#rkwx-fade)' }));
     kids.push(h('rect', { key: 'ground', x: 0, y: 84, width: 200, height: 26, fill: '#6b5b45' }));
+    kids.push(h('rect', { key: 'grit', x: 0, y: 88, width: 200, height: 22, fill: 'url(#rkwx-stipple)', opacity: 0.8 }));
     kids.push(h('rect', { key: 'soil', x: 0, y: 84, width: 200, height: 4, fill: '#4d4133' }));
 
     // Weather overhead.
@@ -4133,6 +4153,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       for (i = 0; i < 3; i++) tex.push(h('path', { key: 'xb' + i, d: 'M56,' + (46 + i * 13) + ' Q90,' + (38 + i * 13) + ' 146,' + (50 + i * 13), fill: 'none', stroke: PAL.bed, strokeWidth: 0.9, opacity: 0.7 }));
     }
     kids.push(h('g', { key: 'tex', clipPath: 'url(#' + clipId + ')' }, tex));
+    kids.push(h('g', { key: 'lit' }, outline({ fill: 'url(#rkwx-stone)' })));
     kids.push(h('g', { key: 'edge' }, outline({ fill: 'none', stroke: PAL.line, strokeWidth: 2, strokeLinejoin: 'round' })));
 
     // The signature of each kind of weathering in each rock.
@@ -5791,7 +5812,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   // Context sketches orient the investigation without displaying a labeled
   // answer specimen. The same information is available in the SVG description.
   function rkFieldContextScene(h, c, T) {
-    var ink = '#334155', rock = '#a8a29e', pale = '#e7e5e4';
+    // Round 6: the shared illustration style. Same places and shapes as
+    // before; texture and light are uniform per surface, so the sketch adds no
+    // clue that the observations are meant to supply.
+    var A = RK_ART, ink = A.ink, rock = '#a8a29e', pale = '#e7e5e4', pre = 'rkfs-' + c.id;
     var descriptions = {
       'deep-cooling': 'A mountain has an exposed rock face beneath its weathered summit.',
       'rounded-river': 'A cliff exposes several sedimentary beds. The study site is marked within the exposure.',
@@ -5801,38 +5825,55 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       'floating-stone': 'Waves wash onto a beach, with a volcanic island offshore. No sample is drawn.'
     };
     var description = T('stem.rocks.field_' + c.id + '_scene', descriptions[c.id]);
-    var shapes = [h('rect', { key: 'sky', x: 0, y: 0, width: 480, height: 180, fill: '#e0f2fe' }), h('rect', { key: 'land', x: 0, y: 135, width: 480, height: 45, fill: '#d6d3d1' })];
-    var polygon = function (key, points, fill) { return h('polygon', { key: key, points: points, fill: fill, stroke: ink, strokeWidth: 2, strokeLinejoin: 'round' }); };
-    var line = function (key, x1, y1, x2, y2, stroke) { return h('line', { key: key, x1: x1, y1: y1, x2: x2, y2: y2, stroke: stroke || ink, strokeWidth: 2 }); };
-    var site = function (x, y) { return h('g', { key: 'site' }, h('circle', { cx: x, cy: y, r: 10, fill: '#fff', stroke: '#92400e', strokeWidth: 3 }), h('path', { d: 'M' + (x - 4) + ' ' + y + 'h8M' + x + ' ' + (y - 4) + 'v8', stroke: '#92400e', strokeWidth: 2 })); };
+    var shapes = [rkArtDefs(h, pre, ['sky', 'land', 'stone', 'hatch', 'stipple', 'sea']),
+      h('rect', { key: 'sky', x: 0, y: 0, width: 480, height: 180, fill: rkArtUrl(pre, 'sky') }),
+      h('path', { key: 'cloud1', d: 'M52 34 a9 9 0 0 1 15 -7 a12 12 0 0 1 22 2 a8 8 0 0 1 2 15 h-36 a6 6 0 0 1 -3 -10 z', fill: '#ffffff', stroke: A.waterLine, strokeWidth: 1, strokeOpacity: 0.45 }),
+      h('path', { key: 'cloud2', d: 'M392 26 a7 7 0 0 1 12 -5 a9 9 0 0 1 17 2 a6 6 0 0 1 1 12 h-28 a5 5 0 0 1 -2 -9 z', fill: '#ffffff', stroke: A.waterLine, strokeWidth: 1, strokeOpacity: 0.45 }),
+      h('rect', { key: 'land', x: 0, y: 135, width: 480, height: 45, fill: rkArtUrl(pre, 'land') }),
+      h('rect', { key: 'landS', x: 0, y: 135, width: 480, height: 45, fill: rkArtUrl(pre, 'stipple') }),
+      h('path', { key: 'grass', d: 'M0 135 H480', stroke: A.grass, strokeWidth: 3 })];
+    // Rock surfaces: the fill, light from the upper left, and a fine hatch.
+    var polygon = function (key, points, fill, tex) {
+      return h('g', { key: key },
+        h('polygon', { points: points, fill: fill }),
+        h('polygon', { points: points, fill: rkArtUrl(pre, 'stone') }),
+        tex === false ? null : h('polygon', { points: points, fill: rkArtUrl(pre, tex || 'hatch') }),
+        h('polygon', { points: points, fill: 'none', stroke: ink, strokeWidth: A.w.line, strokeLinejoin: 'round' }));
+    };
+    var line = function (key, x1, y1, x2, y2, stroke) { return h('line', { key: key, x1: x1, y1: y1, x2: x2, y2: y2, stroke: stroke || ink, strokeWidth: A.w.line, strokeLinecap: 'round' }); };
+    var site = function (x, y) { return h('g', { key: 'site' }, h('circle', { cx: x, cy: y, r: 13, fill: '#ffffff', opacity: 0.7 }), h('circle', { cx: x, cy: y, r: 10, fill: '#fff', stroke: '#92400e', strokeWidth: 3 }), h('path', { d: 'M' + (x - 4) + ' ' + y + 'h8M' + x + ' ' + (y - 4) + 'v8', stroke: '#92400e', strokeWidth: 2 })); };
     if (c.id === 'deep-cooling') {
-      shapes.push(polygon('back', '20,145 142,47 224,145', '#78716c'), polygon('mountain', '110,149 269,20 440,149', '#a8a29e'), polygon('face', '178,132 263,58 350,133 306,156 211,156', pale));
+      shapes.push(polygon('back', '20,145 142,47 224,145', '#78716c'), polygon('mountain', '110,149 269,20 440,149', '#a8a29e'), polygon('face', '178,132 263,58 350,133 306,156 211,156', pale, false));
+      shapes.push(h('path', { key: 'snowcap', d: 'M247 33 L269 20 L292 37 L280 33 L270 40 L259 33 Z', fill: '#ffffff', stroke: ink, strokeWidth: A.w.hair, strokeLinejoin: 'round' }));
       shapes.push(line('joint1', 219,106,238,149), line('joint2', 277,80,302,139), site(268,124));
     } else if (c.id === 'rounded-river') {
       shapes.push(polygon('cliff', '35,47 408,47 444,153 35,153', pale));
-      shapes.push(polygon('bed', '35,76 418,76 428,108 35,108', '#d6b98c'), line('bed1',35,126,435,126), line('bed2',35,61,412,61));
+      shapes.push(polygon('bed', '35,76 418,76 428,108 35,108', '#d6b98c', 'stipple'), line('bed1',35,126,435,126), line('bed2',35,61,412,61));
       shapes.push(site(309,115));
     } else if (c.id === 'carbonate-contact') {
       shapes.push(polygon('layers', '25,45 455,45 455,156 25,156', '#e7e5e4'));
-      [65,87,111,137].forEach(function (y) { shapes.push(line('layer' + y,25,y,455,y)); });
-      shapes.push(polygon('intrusion', '185,158 182,112 201,87 212,59 240,43 270,51 280,88 301,117 304,158', '#57534e'), site(319,105));
+      [65,87,111,137].forEach(function (y) { shapes.push(line('layer' + y,25,y,455,y, A.inkSoft)); });
+      shapes.push(polygon('intrusion', '185,158 182,112 201,87 212,59 240,43 270,51 280,88 301,117 304,158', '#57534e', false), site(319,105));
     } else if (c.id === 'resistant-ridge') {
       shapes.push(polygon('ground', '0,140 80,107 135,123 230,31 271,45 337,125 401,110 480,142 480,180 0,180', rock));
-      shapes.push(polygon('ridge', '171,139 230,31 271,45 296,146', '#fafaf9'), line('dip',49,135,146,159), line('dip2',332,151,438,129), site(244,91));
+      shapes.push(polygon('ridge', '171,139 230,31 271,45 296,146', '#fafaf9', false), line('dip',49,135,146,159), line('dip2',332,151,438,129), site(244,91));
     } else if (c.id === 'roofing-sheets') {
       shapes.push(polygon('quarry', '15,55 194,55 194,82 238,82 238,111 282,111 282,154 15,154', rock));
       [76,99,123,144].forEach(function (y) { shapes.push(line('seam' + y,22,y,170,y)); });
-      shapes.push(h('rect', { key: 'building', x: 332, y: 108, width: 108, height: 48, fill: '#fef3c7', stroke: ink, strokeWidth: 2 }), polygon('roof', '319,108 363,78 452,108', '#475569'));
+      shapes.push(h('rect', { key: 'building', x: 332, y: 108, width: 108, height: 48, fill: '#fef3c7', stroke: ink, strokeWidth: A.w.line }),
+        h('rect', { key: 'door', x: 376, y: 126, width: 18, height: 30, rx: 2, fill: A.rust, stroke: ink, strokeWidth: A.w.detail }),
+        polygon('roof', '319,108 363,78 452,108', '#475569', false));
       [350,368,386,404].forEach(function (x) { shapes.push(line('roofline' + x,x,92,x+12,105,'#f8fafc')); });
       shapes.push(site(131,111));
     } else {
-      shapes.push(h('rect', { key: 'sea', x: 0, y: 92, width: 480, height: 88, fill: '#7dd3fc' }), polygon('island', '36,94 103,46 122,48 184,94', '#78716c'));
-      shapes.push(polygon('beach', '480,98 421,114 395,137 344,156 305,180 480,180', '#fde68a'));
-      [111,132,153].forEach(function (y, i) { shapes.push(h('path', { key: 'wave' + i, d: 'M20 ' + y + 'q25 -8 50 0t50 0t50 0t50 0t50 0t50 0', fill: 'none', stroke: '#0369a1', strokeWidth: 2 })); });
+      shapes.push(h('rect', { key: 'sea', x: 0, y: 92, width: 480, height: 88, fill: rkArtUrl(pre, 'sea') }), polygon('island', '36,94 103,46 122,48 184,94', '#78716c'));
+      shapes.push(h('path', { key: 'beach', d: 'M480 98 L421 114 L395 137 L344 156 L305 180 L480 180 Z', fill: '#fde68a', stroke: ink, strokeWidth: A.w.line, strokeLinejoin: 'round' }),
+        h('path', { key: 'beachS', d: 'M480 98 L421 114 L395 137 L344 156 L305 180 L480 180 Z', fill: rkArtUrl(pre, 'stipple') }));
+      [111,132,153].forEach(function (y, i) { shapes.push(h('path', { key: 'wave' + i, d: 'M20 ' + y + 'q25 -8 50 0t50 0t50 0t50 0t50 0t50 0', fill: 'none', stroke: '#0369a1', strokeWidth: A.w.line, strokeLinecap: 'round' })); });
       shapes.push(site(414,149));
     }
     return h('figure', { style: { margin: '0 0 16px' }, 'data-rk-field-scene': true },
-      h('svg', { viewBox: '0 0 480 180', width: '100%', role: 'img', 'aria-label': description, style: { display: 'block', border: '1px solid #94a3b8', borderRadius: 10, maxHeight: 220 } }, shapes),
+      h('svg', { viewBox: '0 0 480 180', width: '100%', role: 'img', 'aria-label': description, className: 'rk-art', style: { display: 'block', border: '1px solid #94a3b8', borderRadius: 10, maxHeight: 220 } }, shapes),
       h('figcaption', { style: { marginTop: 5, fontSize: 11, lineHeight: 1.5, color: '#475569' } }, T('stem.rocks.field_scene_caption', 'Setting sketch, not to scale. The ring marks the study site; collect observations below to examine the sample.')));
   }
 
@@ -10263,7 +10304,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             h('circle', { className: 'rk-cyc-halo', cx: p[0], cy: p[1], r: 39, fill: 'none', stroke: 'transparent', strokeWidth: 4 }),
                             tourAt && tourAt.node === fam ? h('circle', { 'data-rk-cyc-tour-node': fam, cx: p[0], cy: p[1], r: 38, fill: 'none', stroke: rt.ink, strokeWidth: 3, strokeDasharray: '5 4' }) : null,
                             h('circle', { cx: p[0], cy: p[1], r: 32, fill: '#ffffff', stroke: rt.color, strokeWidth: 4, opacity: tourAt && !(tourAt.node === fam) && !shown ? 0.55 : 1 }),
-                            h('text', { x: p[0], y: p[1] + 8, textAnchor: 'middle', fontSize: 24, 'aria-hidden': true }, rt.icon),
+                            rkCycleNodeArt(h, fam, p[0], p[1], tourAt && !(tourAt.node === fam) && !shown),
                             h('text', { x: p[0], y: p[1] + (fam === 'igneous' ? -42 : 54), textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: rt.ink }, rt.label));
                         }))),
                     React.createElement("ul", { className: "space-y-1.5 min-w-0", style: { flex: '1 1 220px' } },
@@ -17007,6 +17048,93 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
     }, rcSwatch(h, key, RC_FAMILY_TEXTURE[familyId] || 'crystalline', familyId, 0, 0, S, S, 1));
   };
 
+  // ══ Shared illustration style (round 6) ══
+  // The drawn scenes added in rounds 2-5 (journey, places, carved stones,
+  // test results, balance) were each drawn in their own palette and line
+  // weights. They now share one: warm paper, one ink, three line weights,
+  // one label style and a few gradient recipes. Colours that CARRY a value
+  // (streak powder, grain colours, model scores) never come from here; they
+  // still come from the data and the models.
+  var RK_ART = {
+    ink: '#292524', inkSoft: '#57534e', paper: '#fffdf8', rule: '#d6c7ae',
+    sky: '#dbeafe', skyHi: '#f8fbff', water: '#7dd3fc', waterHi: '#bae6fd', waterLine: '#0369a1', waterInk: '#0c4a6e',
+    land: '#e7d8b9', landLo: '#cbb48a', soil: '#7c6248', grass: '#4d7c0f',
+    stone: '#b8b0a8', stoneLo: '#8a817a', mantle: '#fed7aa', mantleLo: '#fdba74',
+    magma: '#fb923c', magmaHi: '#fde68a', magmaLine: '#9a3412', rust: '#9a3412', rustDark: '#7c2d12',
+    steel: '#64748b', steelLo: '#334155', frost: '#bfdbfe',
+    w: { bold: 2.5, line: 2, detail: 1.5, hair: 1 },
+    font: { fontWeight: 800, fontFamily: 'inherit' }
+  };
+  // Gradients and fills, named with a per-picture prefix so two pictures on
+  // one page never resolve each other's ids. `want` lists only what the
+  // picture uses.
+  function rkArtDefs(h, p, want) {
+    var A = RK_ART, d = [];
+    var lin = function (id, x2, y2, stops) {
+      return h('linearGradient', { key: id, id: p + '-' + id, x1: 0, y1: 0, x2: x2, y2: y2 },
+        stops.map(function (s, i) { return h('stop', { key: i, offset: s[0], stopColor: s[1], stopOpacity: s[2] == null ? 1 : s[2] }); }));
+    };
+    want.forEach(function (w) {
+      if (w === 'sky') d.push(lin('sky', 0, 1, [[0, A.skyHi], [1, A.sky]]));
+      else if (w === 'sea') d.push(lin('sea', 0, 1, [[0, A.waterHi], [1, A.water]]));
+      else if (w === 'land') d.push(lin('land', 0, 1, [[0, A.land], [1, A.landLo]]));
+      else if (w === 'mantle') d.push(lin('mantle', 0, 1, [[0, A.mantle], [1, A.mantleLo]]));
+      else if (w === 'stone') d.push(lin('stone', 1, 1, [[0, '#ffffff', 0.38], [0.5, '#ffffff', 0], [1, '#000000', 0.22]]));
+      else if (w === 'steel') d.push(lin('steel', 0, 1, [[0, '#94a3b8'], [1, A.steelLo]]));
+      else if (w === 'magma') d.push(h('radialGradient', { key: 'magma', id: p + '-magma', cx: '50%', cy: '45%', r: '60%' },
+        h('stop', { offset: 0, stopColor: A.magmaHi }), h('stop', { offset: 0.55, stopColor: A.magma }), h('stop', { offset: 1, stopColor: '#ea580c' })));
+      else if (w === 'hatch') d.push(h('pattern', { key: 'hatch', id: p + '-hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(35)' },
+        h('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: A.ink, strokeWidth: 0.8, strokeOpacity: 0.16 })));
+      else if (w === 'stipple') d.push(h('pattern', { key: 'stipple', id: p + '-stipple', width: 9, height: 9, patternUnits: 'userSpaceOnUse' },
+        h('circle', { cx: 2, cy: 2, r: 0.9, fill: A.ink, fillOpacity: 0.18 }), h('circle', { cx: 6.5, cy: 6, r: 0.7, fill: A.ink, fillOpacity: 0.14 })));
+    });
+    return h('defs', { key: 'artdefs' }, d);
+  }
+  function rkArtUrl(p, id) { return 'url(#' + p + '-' + id + ')'; }
+  // Picture labels: one type style, with a paper halo so they read on any fill.
+  function rkArtLabel(h, key, x, y, text, o) {
+    o = o || {};
+    return h('text', Object.assign({ key: key, x: x, y: y, fontSize: o.size || 14, fill: o.fill || RK_ART.ink, textAnchor: o.anchor || 'middle',
+      stroke: o.halo === false ? undefined : (o.haloColor || RK_ART.paper), strokeWidth: o.halo === false ? undefined : 3.5, paintOrder: 'stroke', strokeLinejoin: 'round' }, RK_ART.font), text);
+  }
+  if (typeof window !== 'undefined') window.RocksArt = { style: RK_ART, defs: rkArtDefs, silhouettePts: rkSilhouettePts, silhouetteD: rkSilhouetteD };
+
+  // A drawn family badge for the rock-cycle network: a volcano, bedded
+  // sediment, folded bands. Replaces the emoji that stood in for a drawing.
+  // Decorative: the family name is written under each node.
+  function rkCycleNodeArt(h, fam, cx, cy, dim) {
+    var A = RK_ART, pre = 'rkcyc-' + fam, k = [];
+    var defs = rkArtDefs(h, pre, ['sky', 'land', 'stone', 'magma', 'stipple', 'hatch']);
+    var P = function (key, d, fill, stroke, w, extra) { k.push(h('path', Object.assign({ key: key, d: d, fill: fill || 'none', stroke: stroke || 'none', strokeWidth: w || 0, strokeLinejoin: 'round', strokeLinecap: 'round' }, extra || {}))); };
+    if (fam === 'igneous') {
+      k.push(h('rect', { key: 'sky', x: -30, y: -30, width: 60, height: 60, fill: rkArtUrl(pre, 'sky') }));
+      P('cone', 'M-34 30 L-8 -8 L8 -8 L34 30 Z', '#8a817a', A.ink, A.w.detail);
+      P('coneL', 'M-34 30 L-8 -8 L8 -8 L34 30 Z', rkArtUrl(pre, 'stone'));
+      P('lava', 'M-5 -8 L5 -8 L2 4 L8 16 L2 30 L-6 30 L-2 14 L-7 2 Z', rkArtUrl(pre, 'magma'), A.magmaLine, A.w.hair);
+      k.push(h('ellipse', { key: 'glow', cx: 0, cy: -9, rx: 9, ry: 3, fill: A.magmaHi, stroke: A.magmaLine, strokeWidth: A.w.hair }));
+      P('puff', 'M-4 -14 a4 4 0 0 1 4 -6 a5 5 0 0 1 9 1 a3.5 3.5 0 0 1 0 7 h-11 a3 3 0 0 1 -2 -2 z', '#e7e5e4', A.inkSoft, A.w.hair);
+    } else if (fam === 'sedimentary') {
+      var beds = [[-30, '#e7d8b9'], [-14, '#cdb88f'], [-2, '#a8a29e'], [8, '#e9dcc0'], [20, '#b9a27a']];
+      beds.forEach(function (b, i) {
+        var y0 = b[0], y1 = i + 1 < beds.length ? beds[i + 1][0] : 30;
+        k.push(h('rect', { key: 'b' + i, x: -30, y: y0, width: 60, height: y1 - y0, fill: b[1] }));
+        k.push(h('path', { key: 'l' + i, d: 'M-30 ' + y1 + ' H30', stroke: A.inkSoft, strokeWidth: A.w.hair }));
+      });
+      k.push(h('rect', { key: 'st', x: -30, y: -30, width: 60, height: 60, fill: rkArtUrl(pre, 'stipple') }));
+    } else {
+      k.push(h('rect', { key: 'bg', x: -30, y: -30, width: 60, height: 60, fill: '#e7e5e4' }));
+      for (var i = 0; i < 6; i++) {
+        var y = -26 + i * 10;
+        P('f' + i, 'M-32 ' + (y + 4) + ' Q-16 ' + (y - 8) + ' 0 ' + (y + 2) + ' T32 ' + (y - 2), null, i % 2 ? '#57534e' : '#a78bfa', 5);
+      }
+      k.push(h('rect', { key: 'sh', x: -30, y: -30, width: 60, height: 60, fill: rkArtUrl(pre, 'stone') }));
+    }
+    return h('g', { key: 'art', 'aria-hidden': true, transform: 'translate(' + cx + ' ' + cy + ')', opacity: dim ? 0.55 : 1, className: 'rk-art' },
+      h('defs', null, h('clipPath', { id: pre + '-clip' }, h('circle', { cx: 0, cy: 0, r: 28 }))), defs,
+      h('g', { clipPath: 'url(#' + pre + '-clip)' }, k),
+      h('circle', { cx: 0, cy: 0, r: 28, fill: 'none', stroke: A.ink, strokeWidth: A.w.hair, strokeOpacity: 0.5 }));
+  }
+
   // ══ The Weathering lab's model, at file scope ══
   // Moved unchanged out of the weathHunt render so the job game below runs
   // the same numbers. physical and chemical are the model's two scores; the
@@ -17101,38 +17229,51 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
   // A carved stone, new or weathered. Lettering grooves fade with the
   // chemical score (`fade`), pits follow it too; cracks come from the
-  // physical score (`cracks`). Line weights and palette match the outcrop.
+  // physical score (`cracks`). Round 6: the shared palette, a lit face, an
+  // incised border and grooves cut with a light lower lip, on a plinth.
   function rkJobStoneSvg(h, rock, w, opts) {
     opts = opts || {};
+    var A = RK_ART;
     var f = Math.max(0, Math.min(1, opts.fade || 0));
     var cracks = Math.max(0, Math.min(6, opts.cracks || 0));
     var cols = (rock && rock.grainColors) || ['#d4d4d8', '#a1a1aa'];
     var face = cols[0], fleck = cols[1] || cols[0];
     var rnd = rkSeed('job-' + (rock ? rock.id : 'x'));
-    var k = [];
+    var pre = 'rkjs-' + (rock ? rock.id : 'x');
+    var k = [rkArtDefs(h, pre, ['stone', 'land'])];
     var rc = 3 + 9 * f;
-    k.push(h('path', { key: 'face', d: 'M12 116 L12 ' + (34 + rc * 0.4) + ' Q12 8 50 8 Q88 8 88 ' + (34 + rc * 0.4) + ' L88 ' + (116 - rc) + ' Q88 116 ' + (88 - rc) + ' 116 L' + (12 + rc) + ' 116 Q12 116 12 ' + (116 - rc) + ' Z', fill: face, stroke: '#44403c', strokeWidth: 2, strokeLinejoin: 'round' }));
-    for (var i = 0; i < 18; i++) k.push(h('circle', { key: 'fl' + i, cx: (18 + rnd() * 64).toFixed(1), cy: (30 + rnd() * 80).toFixed(1), r: (0.8 + rnd() * 1.4).toFixed(1), fill: fleck, opacity: 0.7 }));
+    var outline = 'M12 110 L12 ' + (34 + rc * 0.4) + ' Q12 8 50 8 Q88 8 88 ' + (34 + rc * 0.4) + ' L88 ' + (110 - rc) + ' Q88 110 ' + (88 - rc) + ' 110 L' + (12 + rc) + ' 110 Q12 110 12 ' + (110 - rc) + ' Z';
+    // Ground and plinth.
+    k.push(h('rect', { key: 'gnd', x: 0, y: 114, width: 100, height: 10, rx: 3, fill: rkArtUrl(pre, 'land') }));
+    k.push(h('path', { key: 'grass', d: 'M4 115 l3 -4 l2 4 M18 115 l2 -3 l3 3 M80 115 l3 -4 l2 4 M92 115 l2 -3 l2 3', fill: 'none', stroke: A.grass, strokeWidth: A.w.detail, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+    k.push(h('rect', { key: 'plinth', x: 6, y: 108, width: 88, height: 8, rx: 2, fill: A.stoneLo, stroke: A.ink, strokeWidth: A.w.detail }));
+    // The face, lit from the upper left.
+    k.push(h('path', { key: 'face', d: outline, fill: face }));
+    for (var i = 0; i < 18; i++) k.push(h('circle', { key: 'fl' + i, cx: (18 + rnd() * 64).toFixed(1), cy: (30 + rnd() * 74).toFixed(1), r: (0.8 + rnd() * 1.4).toFixed(1), fill: fleck, opacity: 0.7 }));
+    k.push(h('path', { key: 'lit', d: outline, fill: rkArtUrl(pre, 'stone') }));
+    // A carved border, softening as the stone weathers.
+    k.push(h('path', { key: 'panel', d: 'M20 100 L20 38 Q20 17 50 17 Q80 17 80 38 L80 100 Z', fill: 'none', stroke: A.ink, strokeWidth: 1, strokeOpacity: 0.3 * (1 - 0.8 * f) }));
     var grooveOp = 1 - 0.85 * f, grooveW = 3 + 2.5 * f;
-    [[30, 40], [24, 58], [34, 76]].forEach(function (row, ri) {
+    [[30, 42], [24, 60], [34, 78]].forEach(function (row, ri) {
       var x = row[0];
       while (x < 100 - row[0] - 4) {
         var len = 6 + Math.floor(rnd() * 9);
         if (x + len > 100 - row[0]) break;
-        k.push(h('line', { key: 'g' + ri + '-' + x, x1: x, y1: row[1], x2: x + len, y2: row[1], stroke: '#292524', strokeWidth: grooveW, strokeLinecap: 'round', opacity: grooveOp }));
+        k.push(h('line', { key: 'g' + ri + '-' + x, x1: x, y1: row[1], x2: x + len, y2: row[1], stroke: A.ink, strokeWidth: grooveW, strokeLinecap: 'round', opacity: grooveOp }));
+        k.push(h('line', { key: 'h' + ri + '-' + x, x1: x + 0.5, y1: row[1] + grooveW / 2 + 0.6, x2: x + len - 0.5, y2: row[1] + grooveW / 2 + 0.6, stroke: '#ffffff', strokeWidth: 1, strokeLinecap: 'round', opacity: 0.75 * grooveOp }));
         x += len + 4;
       }
     });
     var pits = Math.round(16 * f);
-    for (var p = 0; p < pits; p++) k.push(h('circle', { key: 'pit' + p, cx: (18 + rnd() * 64).toFixed(1), cy: (26 + rnd() * 84).toFixed(1), r: (1.4 + rnd() * 2.2).toFixed(1), fill: '#78716c', opacity: 0.75 }));
+    for (var p = 0; p < pits; p++) k.push(h('circle', { key: 'pit' + p, cx: (18 + rnd() * 64).toFixed(1), cy: (26 + rnd() * 78).toFixed(1), r: (1.4 + rnd() * 2.2).toFixed(1), fill: A.inkSoft, opacity: 0.7 }));
     for (var c = 0; c < cracks; c++) {
       var cx = 20 + rnd() * 60, cy = 20 + rnd() * 30, d = 'M' + cx.toFixed(1) + ' ' + cy.toFixed(1);
-      for (var s = 0; s < 4; s++) { cx += (rnd() - 0.5) * 14; cy += 10 + rnd() * 10; d += ' L' + cx.toFixed(1) + ' ' + Math.min(114, cy).toFixed(1); }
-      k.push(h('path', { key: 'cr' + c, d: d, fill: 'none', stroke: '#1c1917', strokeWidth: 1.6, strokeLinejoin: 'round', strokeLinecap: 'round' }));
+      for (var s = 0; s < 4; s++) { cx += (rnd() - 0.5) * 14; cy += 10 + rnd() * 10; d += ' L' + cx.toFixed(1) + ' ' + Math.min(108, cy).toFixed(1); }
+      k.push(h('path', { key: 'cr' + c, d: d, fill: 'none', stroke: A.ink, strokeWidth: 1.6, strokeLinejoin: 'round', strokeLinecap: 'round' }));
     }
+    k.push(h('path', { key: 'edge', d: outline, fill: 'none', stroke: A.ink, strokeWidth: A.w.line, strokeLinejoin: 'round' }));
     var a11y = opts.label ? { role: 'img', 'aria-label': opts.label } : { 'aria-hidden': true, focusable: 'false' };
-    return h('svg', Object.assign({ viewBox: '0 0 100 124', width: w, style: { display: 'block', maxWidth: '100%', height: 'auto' }, 'data-rk-job-stone': (rock ? rock.id : '') + ':' + f.toFixed(2) + ':' + cracks }, a11y),
-      h('rect', { x: 4, y: 116, width: 92, height: 6, rx: 3, fill: '#a8a29e' }), k);
+    return h('svg', Object.assign({ viewBox: '0 0 100 124', width: w, className: 'rk-art', style: { display: 'block', maxWidth: '100%', height: 'auto', margin: '0 auto' }, 'data-rk-job-stone': (rock ? rock.id : '') + ':' + f.toFixed(2) + ':' + cracks }, a11y), k);
   }
 
   function RkStoneJob(props) {
@@ -17559,36 +17700,104 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
   if (typeof window !== 'undefined') window.RocksTellApart = { tests: RK_TA_TESTS, result: rkTaResult, verdict: rkTaVerdict, pairs: rkTaPairs, clean: rkTaClean };
 
   // A small drawn result for the picked test. The words beside it carry the
-  // result too, so the picture is decorative (aria-hidden).
+  // result too, so the picture is decorative (aria-hidden). Round 6: one
+  // bench scene per test in the shared style. The specimen keeps its own
+  // catalogue colour; the streak keeps the data's streak colour.
   function rkTaPic(h, test, r, m) {
-    var ink = '#334155', k = [];
-    var block = function (y) { k.push(h('rect', { key: 'blk', x: 26, y: y, width: 28, height: 16, rx: 3, fill: '#cbd5e1', stroke: ink, strokeWidth: 1.5 })); };
+    var A = RK_ART, k = [], p = 'rkta-' + test;
+    var body = (m && (m.color || (m.grainColors && m.grainColors[0]))) || A.stone;
+    var specimen = function (x, y, w, hh, rot) {
+      var d = 'M' + (x + 3) + ' ' + (y + hh) + ' L' + x + ' ' + (y + hh * 0.45) + ' L' + (x + w * 0.22) + ' ' + y + ' L' + (x + w * 0.74) + ' ' + (y + 1) + ' L' + (x + w) + ' ' + (y + hh * 0.5) + ' L' + (x + w - 4) + ' ' + (y + hh) + ' Z';
+      var g = [h('path', { key: 'b', d: d, fill: body }), h('path', { key: 's', d: d, fill: rkArtUrl(p, 'stone') }),
+        h('path', { key: 'o', d: d, fill: 'none', stroke: A.ink, strokeWidth: A.w.detail, strokeLinejoin: 'round' })];
+      return h('g', { key: 'spec', transform: rot ? 'rotate(' + rot + ' ' + (x + w / 2) + ' ' + (y + hh / 2) + ')' : undefined }, g);
+    };
+    var bench = function () { k.push(h('path', { key: 'bench', d: 'M4 50 H92', stroke: A.rule, strokeWidth: 3, strokeLinecap: 'round' })); };
+    var want = ['stone'];
     if (test === 'nail' || RK_TA_REF_H[test]) {
-      k.push(h('rect', { key: 'blk', x: 10, y: 18, width: 60, height: 20, rx: 4, fill: '#cbd5e1', stroke: ink, strokeWidth: 1.5 }));
-      k.push(h('path', { key: 'tool', d: 'M6 4 L22 22', stroke: ink, strokeWidth: 3, strokeLinecap: 'round' }));
+      bench();
+      k.push(h('ellipse', { key: 'sh', cx: 48, cy: 49, rx: 30, ry: 2.5, fill: A.ink, opacity: 0.12 }));
+      k.push(specimen(18, 22, 60, 26));
       var cut = r === 'scratched' || r === 'scratch', fuzzy = r === 'borderline' || r === 'barely';
-      if (cut || fuzzy) k.push(h('path', { key: 'groove', d: 'M22 24 L64 31', stroke: '#0f172a', strokeWidth: 2.5, strokeLinecap: 'round', strokeDasharray: fuzzy ? '3 3' : null }));
-    } else if (test === 'streak') {
-      k.push(h('rect', { key: 'plate', x: 6, y: 10, width: 68, height: 26, rx: 3, fill: '#ffffff', stroke: ink, strokeWidth: 1.5 }));
-      if (r === 'plate') k.push(h('path', { key: 'mark', d: 'M16 24 L62 22', stroke: ink, strokeWidth: 1.2, strokeDasharray: '2 3' }));
-      else {
-        var col = Object.prototype.hasOwnProperty.call(RK_STREAK_HEX, m.streak) ? RK_STREAK_HEX[m.streak] : '#64748b';
-        k.push(h('path', { key: 'edge', d: 'M16 26 Q 40 18 64 24', fill: 'none', stroke: ink, strokeWidth: 8, strokeLinecap: 'round' }));
-        k.push(h('path', { key: 'pow', d: 'M16 26 Q 40 18 64 24', fill: 'none', stroke: col, strokeWidth: 5.5, strokeLinecap: 'round' }));
+      if (cut) {
+        k.push(h('path', { key: 'gv', d: 'M30 36 L64 31', stroke: A.ink, strokeWidth: 2.6, strokeLinecap: 'round' }));
+        k.push(h('path', { key: 'gh', d: 'M31 37.6 L64 32.6', stroke: '#ffffff', strokeWidth: 1, strokeLinecap: 'round', opacity: 0.9 }));
+      } else if (fuzzy) {
+        k.push(h('path', { key: 'gv', d: 'M30 36 L64 31', stroke: A.ink, strokeWidth: 1.6, strokeLinecap: 'round', strokeDasharray: '2.5 3' }));
       }
+      // The tool, its tip resting where the scratch starts.
+      if (test === 'copper') {
+        k.push(h('ellipse', { key: 'coin', cx: 24, cy: 14, rx: 10, ry: 10, fill: '#c2703a', stroke: A.ink, strokeWidth: A.w.detail }));
+        k.push(h('circle', { key: 'coin2', cx: 24, cy: 14, r: 6.5, fill: 'none', stroke: '#7c3a10', strokeWidth: 1 }));
+      } else if (test === 'fingernail') {
+        k.push(h('path', { key: 'fin', d: 'M6 4 C14 4 26 14 30 30 C26 33 21 33 18 30 C12 22 8 16 4 14 Z', fill: '#f2c9a8', stroke: A.ink, strokeWidth: A.w.detail, strokeLinejoin: 'round' }));
+        k.push(h('path', { key: 'nail', d: 'M21 27 C23 24 27 25 29 29', fill: '#fff7ed', stroke: A.ink, strokeWidth: 1, strokeLinecap: 'round' }));
+      } else if (test === 'glass') {
+        k.push(h('path', { key: 'gl', d: 'M6 4 L22 4 L32 32 L24 34 Z', fill: '#e0f2fe', stroke: A.waterLine, strokeWidth: A.w.detail, strokeLinejoin: 'round' }));
+        k.push(h('path', { key: 'glh', d: 'M11 8 L17 8', stroke: '#ffffff', strokeWidth: 1.5, strokeLinecap: 'round' }));
+      } else {
+        // Steel nail, or the hard point: a shaft with a sharp tip.
+        k.push(h('path', { key: 'shaft', d: 'M8 6 L30 34', stroke: rkArtUrl(p, 'steel'), strokeWidth: 4, strokeLinecap: 'butt' }));
+        k.push(h('path', { key: 'tip', d: 'M28 31.5 L33 38 L31.5 30 Z', fill: A.steelLo, stroke: A.ink, strokeWidth: 1, strokeLinejoin: 'round' }));
+        k.push(h('path', { key: 'head', d: test === 'point' ? 'M4 2 L12 0 L13 9 L7 11 Z' : 'M3 5 L13 -1', fill: test === 'point' ? '#fbbf24' : 'none', stroke: A.ink, strokeWidth: test === 'point' ? 1 : 3.5, strokeLinecap: 'round' }));
+        want.push('steel');
+      }
+    } else if (test === 'streak') {
+      bench();
+      // Unglazed porcelain: a white tile with a bevel.
+      k.push(h('rect', { key: 'plate', x: 8, y: 16, width: 80, height: 30, rx: 4, fill: '#ffffff', stroke: A.ink, strokeWidth: A.w.detail }));
+      k.push(h('path', { key: 'bev', d: 'M12 42 H84', stroke: A.rule, strokeWidth: 2, strokeLinecap: 'round' }));
+      if (r === 'plate') {
+        // Harder than the plate: it cuts a line, no powder.
+        k.push(h('path', { key: 'mark', d: 'M20 31 L74 28', stroke: A.steel, strokeWidth: 1.2, strokeDasharray: '2 3', strokeLinecap: 'round' }));
+      } else {
+        var col = Object.prototype.hasOwnProperty.call(RK_STREAK_HEX, m.streak) ? RK_STREAK_HEX[m.streak] : '#64748b';
+        k.push(h('path', { key: 'edge', d: 'M20 33 Q46 24 74 29', fill: 'none', stroke: A.ink, strokeWidth: 9, strokeLinecap: 'round' }));
+        k.push(h('path', { key: 'pow', d: 'M20 33 Q46 24 74 29', fill: 'none', stroke: col, strokeWidth: 6.5, strokeLinecap: 'round' }));
+        k.push(h('path', { key: 'dust', d: 'M76 31 l3 1 M75 34 l2 2', stroke: col, strokeWidth: 2, strokeLinecap: 'round' }));
+      }
+      k.push(specimen(62, 2, 24, 16, -18));
     } else if (test === 'acid') {
-      block(24);
-      k.push(h('path', { key: 'drop', d: 'M40 3 C 36 10 35 13 35 15 A 5 5 0 0 0 45 15 C 45 13 44 10 40 3 Z', fill: '#bae6fd', stroke: '#0369a1', strokeWidth: 1.5 }));
-      if (r === 'fizz') [[22, 22], [58, 20], [20, 32], [60, 31], [30, 16], [52, 14]].forEach(function (b, i) { k.push(h('circle', { key: 'b' + i, cx: b[0], cy: b[1], r: 2.6, fill: 'none', stroke: ink, strokeWidth: 1.4 })); });
+      bench();
+      k.push(h('ellipse', { key: 'sh', cx: 48, cy: 49, rx: 30, ry: 2.5, fill: A.ink, opacity: 0.12 }));
+      k.push(specimen(18, 26, 60, 22));
+      // The dropper.
+      k.push(h('path', { key: 'bulb', d: 'M42 -2 h12 v6 h-12 z', fill: A.steelLo }));
+      k.push(h('path', { key: 'tube', d: 'M44 4 h8 l-2 9 h-4 z', fill: '#e0f2fe', stroke: A.ink, strokeWidth: 1, strokeLinejoin: 'round' }));
+      k.push(h('path', { key: 'drop', d: 'M48 15 C45 19 44.5 21 44.5 22 A3.5 3.5 0 0 0 51.5 22 C51.5 21 51 19 48 15 Z', fill: A.waterHi, stroke: A.waterLine, strokeWidth: 1.2 }));
+      if (r === 'fizz') {
+        [[34, 22, 2.6], [41, 16, 2], [57, 18, 2.4], [63, 23, 1.8], [50, 10, 1.6], [29, 15, 1.6], [66, 14, 1.4]].forEach(function (b, i) {
+          k.push(h('circle', { key: 'b' + i, cx: b[0], cy: b[1], r: b[2], fill: '#ffffff', stroke: A.waterLine, strokeWidth: 1.2 }));
+        });
+      } else {
+        // No reaction: the drop just beads on the surface.
+        k.push(h('path', { key: 'bead', d: 'M42 28 Q48 22 54 28 Z', fill: A.waterHi, stroke: A.waterLine, strokeWidth: 1.2, strokeLinejoin: 'round' }));
+      }
     } else if (test === 'magnet') {
-      block(22);
-      k.push(h('path', { key: 'mag', d: 'M8 6 L8 18 A 8 8 0 0 0 24 18 L24 6', fill: 'none', stroke: '#b91c1c', strokeWidth: 5 }));
-      if (r === 'pull') k.push(h('path', { key: 'pull', d: 'M30 12 L36 16 L30 20 M38 12 L44 16 L38 20', fill: 'none', stroke: ink, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+      bench();
+      var pulled = r === 'pull';
+      k.push(h('ellipse', { key: 'sh', cx: pulled ? 56 : 62, cy: 49, rx: 18, ry: 2.2, fill: A.ink, opacity: 0.12 }));
+      k.push(specimen(pulled ? 44 : 50, 28, 28, 20, pulled ? -12 : 0));
+      // Horseshoe magnet, poles down.
+      k.push(h('path', { key: 'mag', d: 'M8 6 L8 22 A10 10 0 0 0 28 22 L28 6', fill: 'none', stroke: '#b91c1c', strokeWidth: 7 }));
+      k.push(h('path', { key: 'poleA', d: 'M4.5 2 h7 v6 h-7 z M24.5 2 h7 v6 h-7 z', fill: '#cbd5e1', stroke: A.ink, strokeWidth: 1 }));
+      k.push(h('path', { key: 'magO', d: 'M4.5 8 L4.5 22 A13.5 13.5 0 0 0 31.5 22 L31.5 8 M11.5 8 L11.5 22 A6.5 6.5 0 0 0 24.5 22 L24.5 8', fill: 'none', stroke: A.ink, strokeWidth: 1 }));
+      if (pulled) k.push(h('path', { key: 'pull', d: 'M34 30 q4 -4 0 -8 M39 32 q6 -7 0 -14', fill: 'none', stroke: A.ink, strokeWidth: A.w.detail, strokeLinecap: 'round' }));
     } else if (test === 'water') {
-      k.push(h('rect', { key: 'water', x: 6, y: 16, width: 68, height: 26, rx: 3, fill: '#bae6fd', stroke: '#0369a1', strokeWidth: 1.5 }));
-      block(r === 'float' ? 9 : 24);
+      // A beaker: glass walls, the water, a meniscus line.
+      var floats = r === 'float';
+      k.push(h('path', { key: 'w', d: 'M18 22 L78 22 L78 50 Q78 52 76 52 L20 52 Q18 52 18 50 Z', fill: rkArtUrl(p, 'sea') }));
+      want.push('sea');
+      k.push(specimen(36, floats ? 14 : 34, 24, floats ? 14 : 16));
+      // The water in front of the stone: what is under the line looks under water.
+      k.push(h('rect', { key: 'wf', x: 18, y: 22, width: 60, height: 30, fill: A.water, opacity: 0.35 }));
+      k.push(h('path', { key: 'men', d: 'M18 22 H78', stroke: A.waterLine, strokeWidth: A.w.detail }));
+      if (floats) k.push(h('path', { key: 'rip', d: 'M28 20 q3 -2 6 0 M62 20 q3 -2 6 0', fill: 'none', stroke: A.waterLine, strokeWidth: 1, strokeLinecap: 'round' }));
+      k.push(h('path', { key: 'glass', d: 'M15 6 L18 8 L18 50 Q18 54 22 54 L74 54 Q78 54 78 50 L78 8 L81 6', fill: 'none', stroke: A.ink, strokeWidth: A.w.line, strokeLinejoin: 'round', strokeLinecap: 'round' }));
+      k.push(h('path', { key: 'gl', d: 'M72 12 L72 46', stroke: '#ffffff', strokeWidth: 2, strokeLinecap: 'round', opacity: 0.8 }));
     } else return null;
-    return h('svg', { viewBox: '0 0 80 44', width: '100%', 'aria-hidden': true, focusable: 'false', className: 'rk-ta-pic', 'data-rk-ta-pic': test + ':' + r, style: { display: 'block', maxWidth: 112, margin: '6px auto 0' } }, k);
+    return h('svg', { viewBox: '0 -4 96 60', width: '100%', 'aria-hidden': true, focusable: 'false', className: 'rk-ta-pic', 'data-rk-ta-pic': test + ':' + r, style: { display: 'block', maxWidth: 128, margin: '6px auto 0' } },
+      rkArtDefs(h, p, want), k);
   }
 
   function rkRenderTellApart(h, o) {
@@ -17772,15 +17981,20 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
       var size = 36 * Math.cbrt(s.vol / 10);
       var cx = X[side], py = 122;
       return h('g', { key: side + 'rock', transform: 'translate(' + (cx - size / 2) + ' ' + (py - size) + ') scale(' + (size / 50) + ')' },
-        h('polygon', { points: '4,41 0,17 18,2 40,7 50,32 37,49 15,48', fill: s.m.color, stroke: ink, strokeWidth: 2 / (size / 50) }),
-        h('path', { d: 'M0 17L24 23L40 7M24 23L37 49', fill: 'none', stroke: '#334155', strokeWidth: 1.6 / (size / 50) }));
+        h('polygon', { points: '4,41 0,17 18,2 40,7 50,32 37,49 15,48', fill: s.m.color }),
+        h('polygon', { points: '4,41 0,17 18,2 40,7 50,32 37,49 15,48', fill: 'url(#rkbal-stone)' }),
+        h('path', { d: 'M0 17L18 2L40 7L24 23Z', fill: '#ffffff', fillOpacity: 0.22 }),
+        h('polygon', { points: '4,41 0,17 18,2 40,7 50,32 37,49 15,48', fill: 'none', stroke: ink, strokeWidth: 2 / (size / 50), strokeLinejoin: 'round' }),
+        h('path', { d: 'M0 17L24 23L40 7M24 23L37 49', fill: 'none', stroke: '#334155', strokeWidth: 1.6 / (size / 50), strokeLinejoin: 'round' }));
     };
     var pan = function (side) {
       var cx = X[side], dy = side === 'left' ? dyL : dyR, ddx = side === 'left' ? dx : -dx;
       return h('g', { key: side, style: { transform: 'translate(' + ddx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px)', transition: move } },
         h('path', { d: 'M' + cx + ' 58L' + (cx - 42) + ' 120M' + cx + ' 58L' + (cx + 42) + ' 120', stroke: '#475569', strokeWidth: 1.5, fill: 'none' }),
+        h('circle', { cx: cx, cy: 58, r: 3, fill: '#f8fafc', stroke: ink, strokeWidth: 1.2 }),
         specimen(side),
-        h('path', { d: 'M' + (cx - 48) + ' 120Q' + cx + ' 146 ' + (cx + 48) + ' 120Z', fill: '#cbd5e1', stroke: ink, strokeWidth: 2 }));
+        h('path', { d: 'M' + (cx - 48) + ' 120Q' + cx + ' 146 ' + (cx + 48) + ' 120Z', fill: 'url(#rkbal-pan)', stroke: ink, strokeWidth: 2, strokeLinejoin: 'round' }),
+        h('path', { d: 'M' + (cx - 38) + ' 124Q' + cx + ' 138 ' + (cx + 38) + ' 124', fill: 'none', stroke: '#ffffff', strokeWidth: 1.5, strokeLinecap: 'round', opacity: 0.8 }));
     };
     var labels = function (side) {
       var s = o[side];
@@ -17790,10 +18004,14 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
         h('text', { x: X[side], y: 204, textAnchor: 'middle', fontSize: 15, fontWeight: 700, fill: o.showMass ? '#115e59' : '#475569', fontFamily: 'ui-monospace,monospace' }, o.showMass ? s.mass.toFixed(1) + ' g' : '? g'));
     };
     return h('svg', { viewBox: '0 0 360 212', width: '100%', role: 'img', 'aria-label': o.label, 'data-rk-bal-svg': o.tip || 'locked', style: { display: 'block', maxWidth: 520, margin: '0 auto', background: '#ffffff', borderRadius: 10 } },
-      h('rect', { x: 152, y: 160, width: 56, height: 9, rx: 3, fill: '#64748b' }),
-      h('path', { d: 'M180 58V160', stroke: '#475569', strokeWidth: 6 }),
+      // Round 6: the shared style. Steel parts share one gradient; the pans are lit from above.
+      rkArtDefs(h, 'rkbal', ['steel', 'stone']),
+      h('defs', null, h('linearGradient', { id: 'rkbal-pan', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, stopColor: '#f1f5f9' }), h('stop', { offset: 1, stopColor: '#94a3b8' }))),
+      h('ellipse', { cx: 180, cy: 172, rx: 46, ry: 4, fill: ink, opacity: 0.12 }),
+      h('path', { d: 'M148 170 L156 159 H204 L212 170 Z', fill: 'url(#rkbal-steel)', stroke: ink, strokeWidth: 1.5, strokeLinejoin: 'round' }),
+      h('rect', { x: 176, y: 58, width: 8, height: 102, fill: 'url(#rkbal-steel)', stroke: ink, strokeWidth: 1.2 }),
       h('g', { style: { transform: 'rotate(' + ang + 'deg)', transformOrigin: '180px 58px', transition: move } },
-        h('rect', { x: 180 - arm - 6, y: 54, width: arm * 2 + 12, height: 8, rx: 4, fill: '#334155' })),
+        h('rect', { x: 180 - arm - 6, y: 54, width: arm * 2 + 12, height: 8, rx: 4, fill: 'url(#rkbal-steel)', stroke: ink, strokeWidth: 1.5 })),
       h('circle', { cx: 180, cy: 58, r: 7, fill: '#f8fafc', stroke: ink, strokeWidth: 2 }),
       !o.tip ? h('g', { 'data-rk-bal-lock': true },
         h('rect', { x: 161, y: 70, width: 38, height: 24, rx: 5, fill: '#fef3c7', stroke: '#92400e', strokeWidth: 1.5 }),
@@ -18380,44 +18598,80 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
     '@media(max-width:420px){[data-rk-journey]{padding:10px}[data-rk-journey] .rkj-tile{max-width:96px}}' +
     '@media(forced-colors:active){[data-rk-journey] .rkj-choice[aria-pressed="true"]{outline:3px solid Highlight}[data-rk-journey] .rkj-bar span[data-on="1"]{background:Highlight}}';
 
-  // The drawn change between the two rocks. Line art in one small palette.
+  // The drawn change between the two rocks, in the shared illustration style:
+  // a small framed scene per change. `p` is only the reveal progress (0 to 1);
+  // nothing here encodes a model value, so the picture is decorative.
   function rkJourneyFigure(h, act, mode, p) {
-    var k = [];
-    var ink = '#57534e';
+    var A = RK_ART, k = [], pre = 'rkjf-' + (act || 'none') + '-' + (mode || 'x');
+    var want = [];
+    var frame = function (fill) { k.push(h('rect', { key: 'fr', x: 3, y: 5, width: 82, height: 86, rx: 12, fill: fill || A.paper, stroke: A.rule, strokeWidth: A.w.detail })); };
+    var clip = h('clipPath', { key: 'cp', id: pre + '-clip' }, h('rect', { x: 3, y: 5, width: 82, height: 86, rx: 12 }));
+    var inner = [];
     if (act === 'bury') {
-      var sq = mode === 'heat' ? 0 : 6 * p;
+      want = ['land', 'hatch', 'mantle', 'magma'];
+      frame();
+      var heat = mode === 'heat';
+      var sq = heat ? 0 : 7 * p;
+      // Rock layers, buried: they fold only when squeezed from the sides.
+      inner.push(h('rect', { key: 'earth', x: 0, y: 0, width: 88, height: 96, fill: rkArtUrl(pre, 'land') }));
+      inner.push(h('rect', { key: 'eh', x: 0, y: 0, width: 88, height: 96, fill: rkArtUrl(pre, 'hatch') }));
       for (var i = 0; i < 4; i++) {
-        var y = 24 + i * 12;
-        k.push(h('path', { key: 'l' + i, d: 'M' + (22 + sq) + ' ' + y + ' Q44 ' + (y - 4 - 3 * p) + ' ' + (66 - sq) + ' ' + y, fill: 'none', stroke: '#78716c', strokeWidth: 2, strokeLinecap: 'round' }));
+        var y = 26 + i * 11;
+        inner.push(h('path', { key: 'l' + i, d: 'M' + (10 + sq) + ' ' + y + ' Q44 ' + (y - (heat ? 0 : 3 + 6 * p)) + ' ' + (78 - sq) + ' ' + y, fill: 'none', stroke: i % 2 ? A.inkSoft : A.rustDark, strokeWidth: 3.5, strokeLinecap: 'round' }));
       }
-      if (mode === 'heat') {
-        k.push(h('path', { key: 'fl', d: 'M44 82 C34 74 38 66 44 60 C46 68 52 68 50 76 C56 72 56 80 44 82 Z', fill: '#fdba74', stroke: '#9a3412', strokeWidth: 2, strokeLinejoin: 'round' }));
+      if (heat) {
+        // Baked beside magma: a glowing body below, heat rising.
+        inner.push(h('ellipse', { key: 'mg', cx: 44, cy: 90, rx: 30, ry: 14, fill: rkArtUrl(pre, 'magma'), stroke: A.magmaLine, strokeWidth: A.w.detail }));
+        [30, 44, 58].forEach(function (x, j) { inner.push(h('path', { key: 'hw' + j, d: 'M' + x + ' 74 q-3 -4 0 -8 q3 -4 0 -8', fill: 'none', stroke: A.magmaLine, strokeWidth: A.w.detail, strokeLinecap: 'round', opacity: 0.45 + 0.55 * p })); });
       } else {
-        k.push(h('path', { key: 'al', d: 'M4 42 h12 v-6 l10 10 l-10 10 v-6 h-12 z', fill: '#fed7aa', stroke: '#9a3412', strokeWidth: 2, strokeLinejoin: 'round', transform: 'translate(' + (4 * p) + ' 0)' }));
-        k.push(h('path', { key: 'ar', d: 'M84 42 h-12 v-6 l-10 10 l10 10 v-6 h12 z', fill: '#fed7aa', stroke: '#9a3412', strokeWidth: 2, strokeLinejoin: 'round', transform: 'translate(' + (-4 * p) + ' 0)' }));
-        k.push(h('path', { key: 'fl', d: 'M44 86 C38 81 40 76 44 72 C45 77 49 77 48 82 C51 80 51 85 44 86 Z', fill: '#fdba74', stroke: '#9a3412', strokeWidth: 2, strokeLinejoin: 'round' }));
+        inner.push(h('rect', { key: 'mt', x: 0, y: 80, width: 88, height: 16, fill: rkArtUrl(pre, 'mantle') }));
+        inner.push(h('path', { key: 'mtl', d: 'M0 80 H88', stroke: A.magmaLine, strokeWidth: 1, opacity: 0.5 }));
+        var arrow = function (key, x, dir) {
+          return h('path', { key: key, d: 'M' + x + ' 37 h' + (10 * dir) + ' v-6 l' + (9 * dir) + ' 10 l' + (-9 * dir) + ' 10 v-6 h' + (-10 * dir) + ' z', fill: A.magmaHi, stroke: A.rust, strokeWidth: A.w.detail, strokeLinejoin: 'round', transform: 'translate(' + (dir * 3 * p) + ' 0)' });
+        };
+        inner.push(arrow('al', 4, 1), arrow('ar', 84, -1));
       }
     } else if (act === 'melt') {
-      k.push(h('path', { key: 'f', d: 'M30 70 C16 58 24 42 30 30 C33 44 42 44 40 56 C48 50 48 66 30 70 Z', fill: '#fca5a5', stroke: '#b91c1c', strokeWidth: 2, strokeLinejoin: 'round', opacity: 1 - 0.5 * p }));
-      k.push(h('path', { key: 'a', d: 'M48 50 H62', stroke: ink, strokeWidth: 2.5, strokeLinecap: 'round' }));
-      k.push(h('path', { key: 'ah', d: 'M57 44 L63 50 L57 56', fill: 'none', stroke: ink, strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' }));
-      for (var c = 0; c < 6; c++) {
-        var ang = c * Math.PI / 3;
-        k.push(h('line', { key: 's' + c, x1: 74, y1: 50, x2: 74 + 11 * Math.cos(ang), y2: 50 + 11 * Math.sin(ang), stroke: '#0369a1', strokeWidth: 2.2, strokeLinecap: 'round', opacity: 0.4 + 0.6 * p }));
-      }
+      want = ['magma', 'stone'];
+      frame('#fff7ed');
+      // Molten rock glows, then cools into solid crystals.
+      var hot = 1 - 0.6 * p;
+      inner.push(h('path', { key: 'f', d: 'M26 78 C6 66 12 40 24 22 C28 40 42 38 40 58 C50 50 52 72 26 78 Z', fill: rkArtUrl(pre, 'magma'), stroke: '#b91c1c', strokeWidth: A.w.line, strokeLinejoin: 'round', opacity: hot }));
+      inner.push(h('path', { key: 'fi', d: 'M26 71 C18 64 20 52 25 44 C28 54 34 54 33 62 C37 60 37 70 26 71 Z', fill: A.magmaHi, opacity: hot }));
+      inner.push(h('path', { key: 'a', d: 'M46 54 H58 M53 48 L59 54 L53 60', fill: 'none', stroke: A.inkSoft, strokeWidth: A.w.bold, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+      // Three crystal prisms with lit faces.
+      var prism = function (key, x, y, s) {
+        return h('g', { key: key, opacity: 0.35 + 0.65 * p },
+          h('path', { d: 'M' + x + ' ' + (y - 9 * s) + ' l' + (4 * s) + ' ' + (3 * s) + ' v' + (10 * s) + ' l' + (-4 * s) + ' ' + (3 * s) + ' l' + (-4 * s) + ' ' + (-3 * s) + ' v' + (-10 * s) + ' z', fill: '#c7d2fe', stroke: A.ink, strokeWidth: A.w.hair, strokeLinejoin: 'round' }),
+          h('path', { d: 'M' + x + ' ' + (y - 9 * s) + ' l' + (-4 * s) + ' ' + (3 * s) + ' v' + (10 * s) + ' l' + (4 * s) + ' ' + (3 * s) + ' z', fill: '#ffffff', opacity: 0.55 }));
+      };
+      inner.push(h('ellipse', { key: 'base', cx: 72, cy: 66, rx: 14, ry: 3, fill: A.ink, opacity: 0.15 }));
+      inner.push(prism('p1', 70, 56, 1.5), prism('p2', 79, 60, 1.05), prism('p3', 63, 62, 0.95));
     } else if (act === 'weather') {
-      k.push(h('path', { key: 'cl', d: 'M20 28 a9 9 0 0 1 16 -6 a11 11 0 0 1 21 3 a8 8 0 0 1 1 16 h-36 a7 7 0 0 1 -2 -13 z', fill: '#e0f2fe', stroke: '#0369a1', strokeWidth: 2, strokeLinejoin: 'round' }));
+      want = ['sky', 'sea', 'stone', 'land'];
+      frame();
+      inner.push(h('rect', { key: 'sky', x: 0, y: 0, width: 88, height: 96, fill: rkArtUrl(pre, 'sky') }));
+      // An outcrop on the left, a river running to the sea on the right.
+      inner.push(h('path', { key: 'hill', d: 'M0 96 L0 46 L10 40 L22 46 L30 62 L40 70 L88 74 L88 96 Z', fill: rkArtUrl(pre, 'land'), stroke: A.inkSoft, strokeWidth: A.w.hair }));
+      inner.push(h('path', { key: 'crag', d: 'M2 52 L10 40 L22 46 L26 58 L8 62 Z', fill: A.stone, stroke: A.ink, strokeWidth: A.w.detail, strokeLinejoin: 'round' }));
+      inner.push(h('path', { key: 'crs', d: 'M2 52 L10 40 L22 46 L26 58 L8 62 Z', fill: rkArtUrl(pre, 'stone') }));
+      inner.push(h('path', { key: 'sea', d: 'M70 76 L88 74 L88 96 L64 96 Z', fill: rkArtUrl(pre, 'sea'), stroke: A.waterLine, strokeWidth: A.w.hair }));
+      inner.push(h('path', { key: 'rv', d: 'M20 66 C34 72 44 82 56 80 S68 78 76 82', fill: 'none', stroke: A.waterLine, strokeWidth: 4, strokeLinecap: 'round' }));
+      inner.push(h('path', { key: 'rvh', d: 'M20 66 C34 72 44 82 56 80 S68 78 76 82', fill: 'none', stroke: A.waterHi, strokeWidth: 1.6, strokeLinecap: 'round' }));
+      for (var g = 0; g < 4; g++) inner.push(h('circle', { key: 'g' + g, cx: 30 + g * 11 + 8 * p, cy: 76 + (g % 2) * 2, r: 1.8, fill: A.rustDark }));
+      inner.push(h('path', { key: 'cl', d: 'M36 26 a8 8 0 0 1 14 -6 a10 10 0 0 1 19 3 a7 7 0 0 1 1 14 h-32 a7 7 0 0 1 -2 -11 z', fill: '#ffffff', stroke: A.waterLine, strokeWidth: A.w.detail, strokeLinejoin: 'round' }));
       for (var d = 0; d < 4; d++) {
-        var x = 26 + d * 9, yy = 48 + ((p * 20 + d * 5) % 12);
-        k.push(h('line', { key: 'r' + d, x1: x, y1: yy, x2: x - 3, y2: yy + 7, stroke: '#0369a1', strokeWidth: 2, strokeLinecap: 'round' }));
+        var x = 42 + d * 8, yy = 42 + ((p * 18 + d * 5) % 10);
+        inner.push(h('line', { key: 'r' + d, x1: x, y1: yy, x2: x - 3, y2: yy + 6, stroke: A.waterLine, strokeWidth: A.w.detail, strokeLinecap: 'round' }));
       }
-      k.push(h('path', { key: 'rv', d: 'M6 82 C24 72 40 90 58 80 S80 76 86 80', fill: 'none', stroke: '#0369a1', strokeWidth: 3, strokeLinecap: 'round' }));
-      for (var g = 0; g < 5; g++) k.push(h('circle', { key: 'g' + g, cx: 14 + g * 15 + 8 * p, cy: 80 - (g % 2) * 3, r: 2.2, fill: '#a16207' }));
     } else {
-      k.push(h('circle', { key: 'q', cx: 44, cy: 50, r: 26, fill: 'none', stroke: '#a8a29e', strokeWidth: 2, strokeDasharray: '5 4' }));
-      k.push(h('path', { key: 'qa', d: 'M30 50 H58 M51 43 L58 50 L51 57', fill: 'none', stroke: '#a8a29e', strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+      frame();
+      k.push(h('rect', { key: 'fd', x: 3, y: 5, width: 82, height: 86, rx: 12, fill: 'none', stroke: A.inkSoft, strokeWidth: A.w.detail, strokeDasharray: '5 4' }));
+      k.push(h('path', { key: 'qa', d: 'M26 48 H60 M51 39 L60 48 L51 57', fill: 'none', stroke: A.inkSoft, strokeWidth: A.w.bold, strokeLinecap: 'round', strokeLinejoin: 'round' }));
     }
-    return h('svg', { viewBox: '0 0 88 96', width: 88, height: 96, 'aria-hidden': true, focusable: 'false', style: { display: 'block' } }, k);
+    if (inner.length) k.push(h('g', { key: 'in', clipPath: 'url(#' + pre + '-clip)' }, inner), h('rect', { key: 'edge', x: 3, y: 5, width: 82, height: 86, rx: 12, fill: 'none', stroke: A.inkSoft, strokeWidth: A.w.detail }));
+    return h('svg', { viewBox: '0 0 88 96', width: 88, height: 96, 'aria-hidden': true, focusable: 'false', className: 'rk-art', 'data-rk-journey-fig': act || 'none', style: { display: 'block' } },
+      h('defs', { key: 'd' }, clip), want.length ? rkArtDefs(h, pre, want) : null, k);
   }
 
   // The plate-boundary cross-section for "Pick a place on Earth". Schematic,
@@ -18425,48 +18679,65 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
   // the picture are the keyboard path, so the picture itself is one image.
   var RK_JOURNEY_PLACE_DOT = { delta: [64, 56, 64, 84], reef: [104, 66, 104, 92], ridge: [200, 62, 200, 100], subduction: [314, 196, 328, 154], intrusion: [394, 120, 370, 113], collision: [440, 96, 440, 96] };
   function rkJourneyPlaceMap(h, T, sel, onPick, placeName) {
-    var ink = '#1c1917', k = [];
+    var A = RK_ART, ink = A.ink, k = [], pre = 'rkjp';
     var P = function (key, d, fill, stroke, w, extra) { k.push(h('path', Object.assign({ key: key, d: d, fill: fill || 'none', stroke: stroke || 'none', strokeWidth: w || 0, strokeLinejoin: 'round', strokeLinecap: 'round' }, extra || {}))); };
-    k.push(h('rect', { key: 'sky', x: 0, y: 0, width: 480, height: 84, fill: '#e0f2fe' }));
-    k.push(h('rect', { key: 'mantle', x: 0, y: 84, width: 480, height: 136, fill: '#fed7aa' }));
-    // Ocean water between the two continents.
-    P('sea', 'M58 84 L306 84 L296 128 L250 116 L210 104 L200 100 L190 104 L150 116 L120 98 Z', '#7dd3fc', '#0369a1', 1.5);
-    // Continent on the left: a river, its delta, and a reef on the shallow shelf.
-    P('contA', 'M0 72 L50 74 L60 84 L120 98 L150 116 L150 128 L0 152 Z', '#e7d8b9', '#78716c', 2);
-    P('river', 'M4 66 C18 72 30 64 42 72 S54 80 60 84', null, '#0369a1', 3);
-    P('delta', 'M56 84 L76 86 L82 92 L60 90 Z', '#fcd34d', '#a16207', 1.5);
-    P('reef', 'M92 96 q3 -7 6 0 q3 -8 6 0 q3 -7 6 0 Z', '#fb7185', '#9f1239', 1.5);
+    k.push(rkArtDefs(h, pre, ['sky', 'sea', 'land', 'mantle', 'magma', 'hatch', 'stipple', 'stone']));
+    k.push(h('rect', { key: 'sky', x: 0, y: 0, width: 480, height: 84, fill: rkArtUrl(pre, 'sky') }));
+    k.push(h('rect', { key: 'mantle', x: 0, y: 84, width: 480, height: 136, fill: rkArtUrl(pre, 'mantle') }));
+    // Ocean water between the two continents, with a lit surface.
+    P('sea', 'M58 84 L306 84 L296 128 L250 116 L210 104 L200 100 L190 104 L150 116 L120 98 Z', rkArtUrl(pre, 'sea'), A.waterLine, A.w.detail);
+    P('seaHi', 'M74 89 q8 -3 16 0 M214 90 q8 -3 16 0 M262 89 q8 -3 16 0', null, '#ffffff', A.w.detail, { opacity: 0.85 });
+    // Continent on the left: layered rock, a river, its delta, and a reef on the shallow shelf.
+    var contA = 'M0 72 L50 74 L60 84 L120 98 L150 116 L150 128 L0 152 Z';
+    P('contA', contA, rkArtUrl(pre, 'land'), A.inkSoft, A.w.line);
+    P('contAh', contA, rkArtUrl(pre, 'hatch'));
+    P('bedsA', 'M0 92 L60 96 L110 108 M0 112 L70 114 L140 122 M0 132 L80 132 L148 126', null, A.landLo, A.w.detail);
+    P('grassA', 'M0 72 L50 74 L60 84', null, A.grass, 3);
+    P('river', 'M4 66 C18 72 30 64 42 72 S54 80 60 84', null, A.waterLine, 3.5);
+    P('riverHi', 'M8 67 C18 71 30 64 42 71', null, A.waterHi, 1.2);
+    P('delta', 'M56 84 L76 86 L82 92 L60 90 Z', '#f6d58a', '#a16207', A.w.detail);
+    P('deltaS', 'M56 84 L76 86 L82 92 L60 90 Z', rkArtUrl(pre, 'stipple'));
+    P('reef', 'M92 96 q3 -7 6 0 q3 -8 6 0 q3 -7 6 0 Z', '#fb7185', '#9f1239', A.w.detail);
     // Ocean plate: made at the ridge, dives under the right-hand continent.
-    P('slab', 'M150 116 L190 104 L200 100 L210 104 L250 116 L296 128 L420 220 L394 220 L288 142 L250 130 L210 118 L200 116 L190 118 L150 130 Z', '#78716c', '#44403c', 1.5);
-    P('plume', 'M190 220 C193 176 196 140 200 108 C204 140 207 176 210 220 Z', '#fb923c', '#9a3412', 1.5);
-    P('spreadL', 'M182 110 L158 117 M164 112 L158 117 L165 120', null, ink, 2);
-    P('spreadR', 'M218 110 L242 117 M236 112 L242 117 L235 120', null, ink, 2);
-    // Continent on the right: volcano, magma body, mountain belt.
-    P('contB', 'M296 128 L306 84 L316 66 L400 64 L414 44 L428 24 L440 40 L452 18 L466 36 L480 28 L480 160 L350 160 Z', '#e7d8b9', '#78716c', 2);
-    P('fold1', 'M412 70 q14 -14 28 0 t28 0', null, '#78716c', 2);
-    P('fold2', 'M404 90 q16 -16 32 0 t32 0 t14 0', null, '#78716c', 2);
-    P('fold3', 'M404 114 q16 -16 32 0 t32 0 t14 0', null, '#78716c', 2);
-    P('squeeze', 'M478 132 L462 132 M468 126 L462 132 L468 138', null, ink, 2.5);
-    P('volcano', 'M324 66 L344 36 L354 36 L374 66 Z', '#a8a29e', '#57534e', 2);
+    var slab = 'M150 116 L190 104 L200 100 L210 104 L250 116 L296 128 L420 220 L394 220 L288 142 L250 130 L210 118 L200 116 L190 118 L150 130 Z';
+    P('slab', slab, '#6b6560', A.ink, A.w.detail);
+    P('slabS', slab, rkArtUrl(pre, 'stone'));
+    P('slabTop', 'M150 116 L190 104 L200 100 L210 104 L250 116 L296 128 L420 220', null, '#a8a29e', 1.2);
+    P('plume', 'M190 220 C193 176 196 140 200 108 C204 140 207 176 210 220 Z', rkArtUrl(pre, 'magma'), A.magmaLine, A.w.detail);
+    P('spreadL', 'M182 110 L158 117 M164 112 L158 117 L165 120', null, ink, A.w.line);
+    P('spreadR', 'M218 110 L242 117 M236 112 L242 117 L235 120', null, ink, A.w.line);
+    // Continent on the right: volcano, magma body, folded mountain belt.
+    var contB = 'M296 128 L306 84 L316 66 L400 64 L414 44 L428 24 L440 40 L452 18 L466 36 L480 28 L480 160 L350 160 Z';
+    P('contB', contB, rkArtUrl(pre, 'land'), A.inkSoft, A.w.line);
+    P('contBh', contB, rkArtUrl(pre, 'hatch'));
+    P('snow', 'M422 33 L428 24 L434 32 L430 30 Z M446 27 L452 18 L459 27 L454 25 Z', '#ffffff', A.inkSoft, A.w.hair);
+    P('fold1', 'M412 70 q14 -14 28 0 t28 0', null, A.rustDark, A.w.line);
+    P('fold2', 'M404 90 q16 -16 32 0 t32 0 t14 0', null, A.inkSoft, A.w.line);
+    P('fold3', 'M404 114 q16 -16 32 0 t32 0 t14 0', null, A.rustDark, A.w.line);
+    P('squeeze', 'M478 132 L462 132 M468 126 L462 132 L468 138', null, ink, A.w.bold);
+    P('volcano', 'M324 66 L344 36 L354 36 L374 66 Z', '#a8a29e', A.inkSoft, A.w.line);
+    P('volcanoS', 'M324 66 L344 36 L354 36 L374 66 Z', rkArtUrl(pre, 'stone'));
     P('vent', 'M349 38 L352 102', null, '#ea580c', 3);
-    k.push(h('ellipse', { key: 'halo', cx: 352, cy: 113, rx: 28, ry: 18, fill: 'none', stroke: '#9a3412', strokeWidth: 1.5, strokeDasharray: '4 3' }));
-    k.push(h('ellipse', { key: 'magma', cx: 352, cy: 113, rx: 17, ry: 10, fill: '#fb923c', stroke: '#9a3412', strokeWidth: 1.5 }));
-    k.push(h('text', { key: 'tOcean', x: 236, y: 98, fontSize: 16, fontWeight: 700, fill: '#0c4a6e', textAnchor: 'middle' }, T('stem.rocks.jp_map_ocean', 'Ocean')));
-    k.push(h('text', { key: 'tMantle', x: 12, y: 208, fontSize: 16, fontWeight: 700, fill: '#7c2d12' }, T('stem.rocks.jp_map_mantle', 'Mantle')));
+    P('plumeTop', 'M344 30 q5 -8 10 -2 q6 -6 9 2', null, A.inkSoft, A.w.detail);
+    k.push(h('ellipse', { key: 'halo', cx: 352, cy: 113, rx: 28, ry: 18, fill: 'none', stroke: A.magmaLine, strokeWidth: A.w.detail, strokeDasharray: '4 3' }));
+    k.push(h('ellipse', { key: 'magma', cx: 352, cy: 113, rx: 17, ry: 10, fill: rkArtUrl(pre, 'magma'), stroke: A.magmaLine, strokeWidth: A.w.detail }));
+    k.push(rkArtLabel(h, 'tOcean', 236, 98, T('stem.rocks.jp_map_ocean', 'Ocean'), { size: 17, fill: A.waterInk, haloColor: A.waterHi }));
+    k.push(rkArtLabel(h, 'tMantle', 12, 208, T('stem.rocks.jp_map_mantle', 'Mantle'), { size: 17, fill: A.rustDark, anchor: 'start', haloColor: A.mantle }));
     RK_JOURNEY_PLACES.forEach(function (p) {
       var d = RK_JOURNEY_PLACE_DOT[p.id], on = sel === p.id;
       var g = [];
-      if (d[0] !== d[2] || d[1] !== d[3]) g.push(h('line', { key: 'lead', x1: d[0], y1: d[1], x2: d[2], y2: d[3], stroke: ink, strokeWidth: 2 }));
+      if (d[0] !== d[2] || d[1] !== d[3]) g.push(h('line', { key: 'lead', x1: d[0], y1: d[1], x2: d[2], y2: d[3], stroke: ink, strokeWidth: A.w.line }));
       g.push(h('circle', { key: 'hit', cx: d[0], cy: d[1], r: 24, fill: '#ffffff', fillOpacity: 0.001 }));
-      if (on) g.push(h('circle', { key: 'ring', cx: d[0], cy: d[1], r: 20, fill: 'none', stroke: '#7c2d12', strokeWidth: 3, 'data-rk-place-ring': true }));
-      g.push(h('circle', { key: 'dot', cx: d[0], cy: d[1], r: 14, fill: on ? '#7c2d12' : '#ffffff', stroke: ink, strokeWidth: 2 }));
-      g.push(h('text', { key: 'n', x: d[0], y: d[1] + 6, fontSize: 17, fontWeight: 900, fill: on ? '#ffffff' : ink, textAnchor: 'middle' }, String(p.n)));
+      if (on) g.push(h('circle', { key: 'ring', cx: d[0], cy: d[1], r: 20, fill: 'none', stroke: A.rustDark, strokeWidth: 3, 'data-rk-place-ring': true }));
+      g.push(h('circle', { key: 'sh', cx: d[0] + 1, cy: d[1] + 2, r: 14, fill: ink, opacity: 0.18 }));
+      g.push(h('circle', { key: 'dot', cx: d[0], cy: d[1], r: 14, fill: on ? A.rustDark : '#ffffff', stroke: ink, strokeWidth: A.w.line }));
+      g.push(h('text', Object.assign({ key: 'n', x: d[0], y: d[1] + 6, fontSize: 17, fill: on ? '#ffffff' : ink, textAnchor: 'middle' }, RK_ART.font, { fontWeight: 900 }), String(p.n)));
       k.push(h('g', { key: 'dot' + p.id, 'data-rk-place-dot': p.id, onClick: onPick ? function () { onPick(p.id); } : undefined }, g));
     });
     var label = T('stem.rocks.jp_map_aria', 'Cross-section of the plates, not to scale, with six numbered places:') + ' ' +
       RK_JOURNEY_PLACES.map(function (p) { return p.n + ' ' + placeName(p.id); }).join(', ') + '. ' +
       (sel ? T('stem.rocks.jp_map_picked', 'Picked: {place}.').replace('{place}', placeName(sel)) : T('stem.rocks.jp_map_none', 'No place picked yet.'));
-    return h('svg', { className: 'rkj-map', viewBox: '0 0 480 220', role: 'img', 'aria-label': label, 'data-rk-place-map': sel || 'none' }, k);
+    return h('svg', { className: 'rkj-map rk-art', viewBox: '0 0 480 220', role: 'img', 'aria-label': label, 'data-rk-place-map': sel || 'none' }, k);
   }
 
   // The Rocks & Minerals mode. A component so its reveal timer lives and dies

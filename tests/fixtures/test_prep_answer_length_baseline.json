@@ -154,11 +154,11 @@
     "plt_5_9_5623": {
       "independent": {
         "items": 200,
-        "pickShortest": 0.4608,
-        "pickLongest": 0.1542,
-        "pickFewestQuestionWords": 0.4779,
-        "pickMostQuestionWords": 0.0654,
-        "fewestQuestionWordsThenShortest": 0.64
+        "pickShortest": 0.2475,
+        "pickLongest": 0.2525,
+        "pickFewestQuestionWords": 0.2362,
+        "pickMostQuestionWords": 0.2371,
+        "fewestQuestionWordsThenShortest": 0.25
       },
       "guided/evidence-comparison": {
         "items": 100,
@@ -170,29 +170,29 @@
       },
       "guided/misconception-correction": {
         "items": 100,
-        "pickShortest": 0.215,
+        "pickShortest": 0.225,
         "pickLongest": 0.075,
-        "pickFewestQuestionWords": 0.1533,
-        "pickMostQuestionWords": 0.3633,
+        "pickFewestQuestionWords": 0.1317,
+        "pickMostQuestionWords": 0.3667,
         "fewestQuestionWordsThenShortest": 0.15
       },
       "guided/principle-justification": {
         "items": 100,
-        "pickShortest": 0.4733,
-        "pickLongest": 0.1533,
-        "pickFewestQuestionWords": 0.4683,
-        "pickMostQuestionWords": 0.065,
-        "fewestQuestionWordsThenShortest": 0.56
+        "pickShortest": 0.25,
+        "pickLongest": 0.24,
+        "pickFewestQuestionWords": 0.2383,
+        "pickMostQuestionWords": 0.2417,
+        "fewestQuestionWordsThenShortest": 0.255
       }
     },
     "plt_7_12_5624": {
       "independent": {
         "items": 200,
-        "pickShortest": 0.4633,
-        "pickLongest": 0.1542,
-        "pickFewestQuestionWords": 0.4754,
-        "pickMostQuestionWords": 0.0671,
-        "fewestQuestionWordsThenShortest": 0.63
+        "pickShortest": 0.24,
+        "pickLongest": 0.255,
+        "pickFewestQuestionWords": 0.2533,
+        "pickMostQuestionWords": 0.2225,
+        "fewestQuestionWordsThenShortest": 0.2475
       },
       "guided/evidence-comparison": {
         "items": 100,
@@ -206,27 +206,27 @@
         "items": 100,
         "pickShortest": 0.215,
         "pickLongest": 0.07,
-        "pickFewestQuestionWords": 0.1533,
-        "pickMostQuestionWords": 0.36,
-        "fewestQuestionWordsThenShortest": 0.15
+        "pickFewestQuestionWords": 0.1567,
+        "pickMostQuestionWords": 0.3483,
+        "fewestQuestionWordsThenShortest": 0.17
       },
       "guided/principle-justification": {
         "items": 100,
-        "pickShortest": 0.4733,
-        "pickLongest": 0.1533,
-        "pickFewestQuestionWords": 0.47,
-        "pickMostQuestionWords": 0.065,
-        "fewestQuestionWordsThenShortest": 0.56
+        "pickShortest": 0.27,
+        "pickLongest": 0.26,
+        "pickFewestQuestionWords": 0.2533,
+        "pickMostQuestionWords": 0.2317,
+        "fewestQuestionWordsThenShortest": 0.275
       }
     },
     "plt_early_childhood_5621": {
       "independent": {
         "items": 200,
-        "pickShortest": 0.4933,
-        "pickLongest": 0.1267,
-        "pickFewestQuestionWords": 0.4717,
-        "pickMostQuestionWords": 0.0608,
-        "fewestQuestionWordsThenShortest": 0.63
+        "pickShortest": 0.25,
+        "pickLongest": 0.26,
+        "pickFewestQuestionWords": 0.2167,
+        "pickMostQuestionWords": 0.2617,
+        "fewestQuestionWordsThenShortest": 0.235
       },
       "guided/evidence-comparison": {
         "items": 100,
@@ -238,29 +238,29 @@
       },
       "guided/misconception-correction": {
         "items": 100,
-        "pickShortest": 0.215,
+        "pickShortest": 0.22,
         "pickLongest": 0.08,
-        "pickFewestQuestionWords": 0.1367,
-        "pickMostQuestionWords": 0.3767,
-        "fewestQuestionWordsThenShortest": 0.13
+        "pickFewestQuestionWords": 0.1317,
+        "pickMostQuestionWords": 0.3817,
+        "fewestQuestionWordsThenShortest": 0.14
       },
       "guided/principle-justification": {
         "items": 100,
-        "pickShortest": 0.4983,
-        "pickLongest": 0.1233,
-        "pickFewestQuestionWords": 0.4658,
-        "pickMostQuestionWords": 0.0608,
-        "fewestQuestionWordsThenShortest": 0.575
+        "pickShortest": 0.245,
+        "pickLongest": 0.23,
+        "pickFewestQuestionWords": 0.2242,
+        "pickMostQuestionWords": 0.2592,
+        "fewestQuestionWordsThenShortest": 0.235
       }
     },
     "plt_k6_5622": {
       "independent": {
         "items": 200,
-        "pickShortest": 0.4683,
-        "pickLongest": 0.1592,
-        "pickFewestQuestionWords": 0.4408,
-        "pickMostQuestionWords": 0.0758,
-        "fewestQuestionWordsThenShortest": 0.5992
+        "pickShortest": 0.245,
+        "pickLongest": 0.2325,
+        "pickFewestQuestionWords": 0.2271,
+        "pickMostQuestionWords": 0.2421,
+        "fewestQuestionWordsThenShortest": 0.2325
       },
       "guided/evidence-comparison": {
         "items": 100,
@@ -272,19 +272,19 @@
       },
       "guided/misconception-correction": {
         "items": 100,
-        "pickShortest": 0.215,
+        "pickShortest": 0.24,
         "pickLongest": 0.08,
-        "pickFewestQuestionWords": 0.1517,
-        "pickMostQuestionWords": 0.3667,
-        "fewestQuestionWordsThenShortest": 0.15
+        "pickFewestQuestionWords": 0.14,
+        "pickMostQuestionWords": 0.3733,
+        "fewestQuestionWordsThenShortest": 0.17
       },
       "guided/principle-justification": {
         "items": 100,
-        "pickShortest": 0.4783,
-        "pickLongest": 0.1533,
-        "pickFewestQuestionWords": 0.415,
-        "pickMostQuestionWords": 0.095,
-        "fewestQuestionWordsThenShortest": 0.5283
+        "pickShortest": 0.25,
+        "pickLongest": 0.225,
+        "pickFewestQuestionWords": 0.2325,
+        "pickMostQuestionWords": 0.2392,
+        "fewestQuestionWordsThenShortest": 0.24
       }
     },
     "praxis_core_5752": {
@@ -436,7 +436,7 @@
     "special_education_5355": {
       "independent": {
         "items": 200,
-        "pickShortest": 0.23,
+        "pickShortest": 0.225,
         "pickLongest": 0.2742,
         "pickFewestQuestionWords": 0.2979,
         "pickMostQuestionWords": 0.1971,
@@ -496,8 +496,8 @@
         "items": 100,
         "pickShortest": 0.22,
         "pickLongest": 0.24,
-        "pickFewestQuestionWords": 0.2358,
-        "pickMostQuestionWords": 0.2558,
+        "pickFewestQuestionWords": 0.2333,
+        "pickMostQuestionWords": 0.2583,
         "fewestQuestionWordsThenShortest": 0.24
       }
     },
@@ -588,11 +588,11 @@
       },
       "guided/misconception-correction": {
         "items": 100,
-        "pickShortest": 0.2467,
+        "pickShortest": 0.2267,
         "pickLongest": 0.04,
-        "pickFewestQuestionWords": 0.2725,
-        "pickMostQuestionWords": 0.2008,
-        "fewestQuestionWordsThenShortest": 0.305
+        "pickFewestQuestionWords": 0.2692,
+        "pickMostQuestionWords": 0.2042,
+        "fewestQuestionWordsThenShortest": 0.285
       },
       "guided/principle-justification": {
         "items": 100,
@@ -674,11 +674,11 @@
     "teaching_reading_5205": {
       "independent": {
         "items": 200,
-        "pickShortest": 0.4825,
-        "pickLongest": 0.1633,
-        "pickFewestQuestionWords": 0.4258,
-        "pickMostQuestionWords": 0.0817,
-        "fewestQuestionWordsThenShortest": 0.5808
+        "pickShortest": 0.2625,
+        "pickLongest": 0.2492,
+        "pickFewestQuestionWords": 0.2692,
+        "pickMostQuestionWords": 0.2417,
+        "fewestQuestionWordsThenShortest": 0.2375
       },
       "guided/evidence-comparison": {
         "items": 100,
@@ -690,19 +690,19 @@
       },
       "guided/misconception-correction": {
         "items": 100,
-        "pickShortest": 0.22,
+        "pickShortest": 0.23,
         "pickLongest": 0.08,
-        "pickFewestQuestionWords": 0.1467,
-        "pickMostQuestionWords": 0.3333,
-        "fewestQuestionWordsThenShortest": 0.185
+        "pickFewestQuestionWords": 0.13,
+        "pickMostQuestionWords": 0.355,
+        "fewestQuestionWordsThenShortest": 0.16
       },
       "guided/principle-justification": {
         "items": 100,
-        "pickShortest": 0.4783,
-        "pickLongest": 0.1933,
-        "pickFewestQuestionWords": 0.3683,
-        "pickMostQuestionWords": 0.0933,
-        "fewestQuestionWordsThenShortest": 0.51
+        "pickShortest": 0.25,
+        "pickLongest": 0.2583,
+        "pickFewestQuestionWords": 0.2342,
+        "pickMostQuestionWords": 0.2375,
+        "fewestQuestionWordsThenShortest": 0.22
       }
     }
   }

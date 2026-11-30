@@ -33,8 +33,10 @@ describe('Economics Lab refinements', () => {
     expect(source).toContain('.theme-contrast .economicslab-tool-shell');
     expect(source).toContain('.economicslab-canvas-summary');
     expect(source).toContain('.economicslab-reference-shelf');
-    expect(source).toContain("key: 'policy-bar-' + key");
-    expect(source).toContain("bar('gdp'");
+    // 2026-11-30 visuals pass: the Policy Inquiry bars were rebuilt on one shared
+    // scale (econPolicyBars); each keyed group still carries a React key.
+    expect(source).toContain("return el('g', { key: c.key, 'data-iq-bar': c.key");
+    expect(source).toContain('var pb = econPolicyBars([dGDP, dInflation, dUnemployment], HALF);');
   });
 
   it('renders semantic topic tabs and a selected tab panel', () => {

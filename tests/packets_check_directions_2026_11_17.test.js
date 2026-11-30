@@ -31,7 +31,14 @@ const form = (measure, grade, extra = {}) => PC.lessonFromMathForm({ bank, measu
 const LINES = { qd: 'Tap the bigger number.', mn: 'Type the missing number.', one: 'You have 1 minute. Do as many as you can.', two: 'You have 2 minutes. Do as many as you can.',
   none: 'There is no clock. Take your time.', tries: 'You get one try for each one. You cannot go back.',
   mc: 'Type the answer to each one.', maze: 'Read the passage. At each blank, choose the one word out of three that makes the best sense in the sentence.',
-  three: 'You have 3 minutes. Do as many as you can.' };
+  three: 'You have 3 minutes. Do as many as you can.',
+  // 2026-11-30: the vocabulary check's directions (packet_vocab_builder.js vocabDirections) and the Adaptive Word Reading
+  // Check's printed instruction lines (packet_cat_builder.js INSTRUCTION_LINES).
+  vBlank: 'Read the sentence. Choose the word that fits in the blank.', vMeaning: 'Read the word. Choose what it means.',
+  vPicture: 'Read the word. Choose the picture that shows it.', vPicWord: 'Look at the picture. Choose the word that goes with it.',
+  vWord: 'Read the meaning. Choose the word.', catMain: 'Listen and choose the matching word',
+  catWarm: 'Make sure you can hear the word, then pick the matching spelling.', catRetry: 'Listen again and tap the word you hear.',
+  catNoSound: 'The word did not play. Press Hear word again, or ask your teacher.' };
 const LAST_CHANGED = Date.parse('2026-11-17T15:00:00Z');
 
 const opened = [];
