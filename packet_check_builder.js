@@ -418,7 +418,9 @@
   // clips return null. For a non-preset custom positive timer (e.g. 90 s, 3 min) whose exact time line is not recorded in
   // bank.clips, falls back to the duration-agnostic 2-clip set (task directions + one-try rule) when labels are untranslated
   // and both clips are valid, rather than speaking the wrong time or silently dropping spoken directions for K-1 students.
-  var SPOKEN = Object.freeze(Object.assign(Object.create(null), { quantity_discrimination: true, missing_number: true }));
+  // 2026-11-29: Math Fluency too. Its file gets the recordings once packets_check_directions.js holds a recording of
+  // its own first line (dev-tools/build_packets_check_directions.cjs); until then it gets none, never half a screen.
+  var SPOKEN = Object.freeze(Object.assign(Object.create(null), { quantity_discrimination: true, missing_number: true, math_computation: true }));
   var TIME_LABELS = Object.freeze(['check_ready_timed', 'check_ready_untimed', 'check_one_minute', 'check_minutes', 'check_seconds']);
   function safeLabelCopy(src) {
     var out = {};

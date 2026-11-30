@@ -20,18 +20,67 @@
       'cooking', 'drifting', 'floating', 'knotting', 'melting', 'mowing', 'peeling', 'rowing',
       'skating', 'smiling', 'spinning', 'tapping', 'waving', 'yawning', 'clapping', 'cheering',
       'digging', 'hopping', 'jogging', 'napping', 'ringing', 'shouting', 'whistling', 'sweeping',
+      // Added 2026-11-29 so every answer length has wrong choices with the same number of letters.
+      'moving', 'living', 'making', 'taking', 'rising', 'riding', 'coming', 'saving',
+      'eating', 'adding', 'trying', 'buying', 'flying', 'fixing', 'drying', 'sewing',
+      'hiding', 'paying', 'giving', 'waking', 'racing', 'diving', 'mixing', 'hiking',
+      'typing', 'tuning', 'raking', 'working', 'growing', 'turning', 'looking', 'finding',
+      'drawing', 'cutting', 'sharing', 'testing', 'waiting', 'running', 'playing', 'walking',
+      'reading', 'helping', 'fishing', 'resting', 'washing', 'falling', 'parking', 'talking',
+      'pushing', 'holding', 'opening', 'showing', 'cooling', 'warming', 'driving', 'sitting',
+      'dancing', 'hunting', 'picking', 'rolling', 'writing', 'building', 'learning', 'watching',
+      'changing', 'training', 'studying', 'starting', 'planning', 'drinking', 'planting', 'swimming',
+      'cleaning', 'printing', 'thinking', 'sleeping', 'catching', 'climbing', 'carrying', 'brushing',
+      'throwing', 'standing', 'reaching', 'teaching', 'shopping', 'visiting', 'laughing', 'counting',
+      'measuring', 'traveling', 'comparing', 'listening', 'designing', 'breathing', 'searching', 'gathering',
+      'returning', 'repeating', 'following', 'recycling', 'answering', 'exploring', 'wondering', 'collecting',
+      'protecting', 'connecting', 'describing', 'stretching', 'discussing', 'practicing', 'developing', 'organizing',
+      'explaining', 'delivering', 'performing', 'discovering', 'remembering', 'celebrating', 'calculating', 'considering',
+      'controlling', 'introducing', 'experiencing', 'constructing', 'representing', 'transporting', 'illustrating', 'understanding',
+      'communicating', 'investigating',
     ],
     ed: [
       'baked', 'jumped', 'folded', 'packed', 'painted', 'sailed', 'barked', 'cooked',
       'drifted', 'floated', 'melted', 'peeled', 'rowed', 'skated', 'smiled', 'tapped',
       'waved', 'yawned', 'clapped', 'cheered', 'hopped', 'jogged', 'napped', 'shouted',
       'whistled', 'brushed', 'climbed', 'danced', 'mended', 'planted', 'splashed', 'zipped',
+      // Added 2026-11-29 so every answer length has wrong choices with the same number of letters.
+      'added', 'fixed', 'dried', 'moved', 'tried', 'asked', 'mixed', 'lived',
+      'wiped', 'saved', 'typed', 'piled', 'liked', 'raced', 'hiked', 'named',
+      'tuned', 'glued', 'tamed', 'faded', 'dined', 'hoped', 'joked', 'lined',
+      'paved', 'raked', 'taped', 'called', 'stored', 'turned', 'helped', 'needed',
+      'worked', 'filled', 'pulled', 'washed', 'heated', 'placed', 'pushed', 'closed',
+      'showed', 'poured', 'played', 'tested', 'raised', 'shared', 'stayed', 'sorted',
+      'opened', 'talked', 'looked', 'waited', 'passed', 'rolled', 'picked', 'loaded',
+      'kicked', 'walked', 'landed', 'parked', 'mailed', 'rained', 'yelled', 'hugged',
+      'learned', 'covered', 'pressed', 'changed', 'started', 'carried', 'printed', 'studied',
+      'planned', 'trained', 'cleaned', 'dropped', 'noticed', 'watched', 'checked', 'pointed',
+      'visited', 'stopped', 'wrapped', 'reached', 'counted', 'laughed', 'smelled', 'spilled',
+      'finished', 'happened', 'repeated', 'designed', 'measured', 'expected', 'traveled', 'followed',
+      'appeared', 'prepared', 'invented', 'returned', 'borrowed', 'gathered', 'answered', 'wondered',
+      'listened', 'remained', 'received', 'connected', 'developed', 'protected', 'organized', 'stretched',
+      'collected', 'described', 'predicted', 'separated', 'installed', 'scratched', 'sheltered', 'whispered',
+      'delivered', 'explained', 'completed', 'discovered', 'remembered', 'celebrated', 'calculated', 'considered',
+      'controlled', 'introduced', 'surrounded', 'registered', 'experienced', 'constructed', 'represented', 'transported',
+      'illustrated', 'experimented', 'investigated', 'communicated',
     ],
     ly: [
       'loudly', 'brightly', 'softly', 'slowly', 'neatly', 'calmly', 'boldly', 'briefly',
       'cleanly', 'deeply', 'faintly', 'firmly', 'gently', 'gladly', 'kindly', 'lightly',
       'nearly', 'plainly', 'proudly', 'quickly', 'quietly', 'rarely', 'sharply', 'smoothly',
       'sweetly', 'warmly', 'widely', 'wildly', 'wisely', 'briskly', 'clearly', 'closely',
+      // Added 2026-11-29 so every answer length has wrong choices with the same number of letters.
+      'sadly', 'badly', 'oddly', 'newly', 'shyly', 'fully', 'truly', 'daily',
+      'early', 'dimly', 'easily', 'simply', 'safely', 'mostly', 'mainly', 'barely',
+      'evenly', 'fairly', 'freely', 'poorly', 'hardly', 'partly', 'highly', 'lately',
+      'usually', 'finally', 'exactly', 'tightly', 'rapidly', 'roughly', 'greatly', 'heavily',
+      'equally', 'freshly', 'happily', 'eagerly', 'slightly', 'actually', 'directly', 'strongly',
+      'suddenly', 'properly', 'steadily', 'normally', 'entirely', 'recently', 'probably', 'secretly',
+      'honestly', 'politely', 'carefully', 'gradually', 'extremely', 'regularly', 'perfectly', 'instantly',
+      'typically', 'generally', 'naturally', 'correctly', 'patiently', 'seriously', 'similarly', 'obviously',
+      'completely', 'especially', 'definitely', 'eventually', 'frequently', 'originally', 'personally', 'constantly',
+      'cheerfully', 'peacefully', 'immediately', 'differently', 'effectively', 'comfortably', 'efficiently', 'dangerously',
+      'particularly', 'occasionally', 'successfully', 'unexpectedly',
     ],
     pl: [
       'apples', 'baskets', 'buttons', 'candles', 'carrots', 'clocks', 'clouds', 'coins',
@@ -39,6 +88,45 @@
       'ladders', 'lanterns', 'marbles', 'mittens', 'napkins', 'pebbles', 'pencils', 'pillows',
       'pockets', 'puddles', 'ribbons', 'sandals', 'shelves', 'shovels', 'spoons', 'tickets',
       'towels', 'wagons', 'windows', 'zippers', 'anchors', 'blankets', 'cabinets', 'helmets',
+      // Added 2026-11-29 so every answer length has wrong choices with the same number of letters.
+      'days', 'ways', 'bees', 'eggs', 'eyes', 'dogs', 'legs', 'cars',
+      'ants', 'bats', 'arms', 'ears', 'maps', 'owls', 'bugs', 'cups',
+      'fans', 'logs', 'beds', 'rows', 'bags', 'cows', 'kids', 'tops',
+      'webs', 'pups', 'pets', 'dots', 'bins', 'pens', 'mats', 'cats',
+      'hats', 'toes', 'toys', 'lids', 'pins', 'keys', 'jars', 'pigs',
+      'hens', 'nets', 'rugs', 'pies', 'jets', 'vans', 'caps', 'ties',
+      'tubs', 'runs', 'sits', 'digs', 'hops', 'naps', 'eats', 'cuts',
+      'buys', 'hums', 'taps', 'years', 'parts', 'seeds', 'trees', 'cells',
+      'bones', 'waves', 'birds', 'hands', 'tools', 'teams', 'steps', 'weeks',
+      'homes', 'books', 'crops', 'rules', 'words', 'roots', 'towns', 'lines',
+      'rocks', 'wings', 'farms', 'roads', 'notes', 'walls', 'games', 'sides',
+      'holes', 'lakes', 'worms', 'boxes', 'parks', 'stars', 'ships', 'nests',
+      'signs', 'pipes', 'boats', 'bikes', 'songs', 'doors', 'lamps', 'bells',
+      'ropes', 'tents', 'kites', 'flags', 'ducks', 'frogs', 'goats', 'bears',
+      'seals', 'crabs', 'moths', 'shoes', 'socks', 'boots', 'rings', 'barns',
+      'caves', 'paths', 'gates', 'nails', 'wires', 'cards', 'pages', 'bowls',
+      'forks', 'hills', 'ponds', 'jumps', 'swims', 'sings', 'claps', 'kicks',
+      'draws', 'reads', 'bakes', 'folds', 'packs', 'rides', 'sails', 'walks',
+      'melts', 'spins', 'wipes', 'plants', 'places', 'sounds', 'colors', 'months',
+      'layers', 'cities', 'pieces', 'shapes', 'rivers', 'shells', 'wheels', 'trains',
+      'trucks', 'phones', 'sticks', 'storms', 'fields', 'stones', 'nights', 'plates',
+      'sheets', 'blocks', 'towers', 'oceans', 'tables', 'floors', 'chairs', 'horses',
+      'tigers', 'whales', 'sharks', 'snails', 'snakes', 'eagles', 'shirts', 'animals',
+      'workers', 'players', 'farmers', 'insects', 'flowers', 'schools', 'forests', 'signals',
+      'muscles', 'streets', 'magnets', 'parents', 'seasons', 'friends', 'doctors', 'drivers',
+      'letters', 'numbers', 'tunnels', 'gardens', 'minutes', 'streams', 'bubbles', 'turtles',
+      'spiders', 'bridges', 'engines', 'bottles', 'fingers', 'islands', 'students', 'families',
+      'machines', 'branches', 'pictures', 'problems', 'patterns', 'glaciers', 'teachers', 'stations',
+      'speakers', 'messages', 'rainbows', 'balloons', 'bicycles', 'penguins', 'tomatoes', 'potatoes',
+      'villages', 'vehicles', 'curtains', 'dolphins', 'giraffes', 'chickens', 'kitchens', 'engineers',
+      'questions', 'customers', 'materials', 'buildings', 'creatures', 'medicines', 'batteries', 'airplanes',
+      'squirrels', 'computers', 'neighbors', 'languages', 'mountains', 'volcanoes', 'triangles', 'sidewalks',
+      'factories', 'countries', 'elephants', 'dinosaurs', 'musicians', 'birthdays', 'notebooks', 'backpacks',
+      'hospitals', 'vegetables', 'scientists', 'classmates', 'passengers', 'volunteers', 'newspapers', 'sunflowers',
+      'crocodiles', 'astronauts', 'directions', 'hurricanes', 'satellites', 'inventions', 'containers', 'telephones',
+      'experiments', 'instruments', 'restaurants', 'earthquakes', 'playgrounds', 'flashlights', 'microscopes', 'ingredients',
+      'helicopters', 'skateboards', 'firefighters', 'temperatures', 'grasshoppers', 'caterpillars', 'thermometers', 'competitions',
+      'hummingbirds', 'strawberries', 'thunderstorms', 'neighborhoods', 'conversations', 'refrigerators',
     ],
     func: [
       'under', 'beside', 'during', 'before', 'without', 'around', 'behind', 'across',
@@ -76,17 +164,192 @@
       'polishing', 'rattle', 'rumble', 'scramble', 'shimmer', 'shuffle', 'sketch', 'snuggle',
       'sparkle', 'splatter', 'sprinkle', 'stumble', 'tangle', 'tinker', 'tumble', 'twinkle',
       'wander', 'whisper', 'wiggle', 'wobble', 'wrinkle',
+      // Added 2026-11-29 so every answer length has wrong choices with the same number of letters.
+      'run', 'eat', 'sit', 'cut', 'dig', 'mix', 'fix', 'hop',
+      'nap', 'hug', 'sip', 'tug', 'zip', 'mop', 'sew', 'buy',
+      'pay', 'win', 'fly', 'cry', 'add', 'rub', 'tap', 'pat',
+      'nod', 'hum', 'jog', 'fry', 'jump', 'swim', 'sing', 'clap',
+      'draw', 'read', 'wash', 'pull', 'push', 'bake', 'boil', 'chop',
+      'fold', 'pack', 'pour', 'ride', 'sail', 'walk', 'wink', 'yawn',
+      'dive', 'melt', 'race', 'skip', 'spin', 'toss', 'wipe', 'zoom',
+      'learn', 'carry', 'start', 'reach', 'study', 'build', 'check', 'share',
+      'sleep', 'catch', 'break', 'dance', 'climb', 'write', 'laugh', 'smile',
+      'shout', 'throw', 'sweep', 'drink', 'stand', 'crawl', 'float', 'hatch',
+    ],
+    // Things you can point at, from 3 to 12 letters (added 2026-11-29). Part of the "base" pool, and the only
+    // content words offered beside a small joining word such as "and" or "can".
+    noun: [
+      'sun', 'sky', 'sea', 'ice', 'air', 'mud', 'fog', 'bus',
+      'car', 'van', 'jet', 'bed', 'box', 'bag', 'cup', 'hat',
+      'map', 'key', 'pen', 'pan', 'jar', 'jug', 'mug', 'lid',
+      'net', 'rug', 'mat', 'toy', 'pie', 'jam', 'egg', 'nut',
+      'bun', 'tea', 'oil', 'ink', 'wax', 'tin', 'log', 'hay',
+      'oak', 'ivy', 'web', 'den', 'hut', 'zoo', 'gym', 'lab',
+      'dog', 'cat', 'pig', 'cow', 'hen', 'fox', 'owl', 'bee',
+      'ant', 'bug', 'ape', 'paw', 'fur', 'fin', 'toe', 'arm',
+      'leg', 'ear', 'eye', 'lip', 'jaw', 'cap', 'tie', 'bow',
+      'pin', 'peg', 'tag', 'dot', 'gap', 'rim', 'tub', 'bin',
+      'fan', 'kit', 'pad', 'cab', 'bay', 'pod', 'ray', 'dew',
+      'pit', 'lap', 'job', 'boy', 'man', 'kid', 'son', 'dad',
+      'mom', 'pal', 'vet', 'art', 'law', 'day', 'way', 'end',
+      'top', 'lot', 'time', 'food', 'home', 'team', 'wind', 'fish',
+      'rain', 'bird', 'tree', 'book', 'door', 'wall', 'road', 'park',
+      'farm', 'lake', 'pond', 'hill', 'rock', 'sand', 'snow', 'star',
+      'moon', 'boat', 'ship', 'bike', 'ball', 'game', 'song', 'desk',
+      'lamp', 'bell', 'coin', 'rope', 'tent', 'kite', 'flag', 'nest',
+      'seed', 'leaf', 'root', 'stem', 'corn', 'rice', 'milk', 'cake',
+      'soup', 'salt', 'bean', 'pear', 'plum', 'lime', 'duck', 'frog',
+      'goat', 'lamb', 'deer', 'bear', 'wolf', 'lion', 'seal', 'crab',
+      'worm', 'moth', 'toad', 'hand', 'foot', 'nose', 'neck', 'knee',
+      'chin', 'hair', 'bone', 'skin', 'coat', 'shoe', 'sock', 'boot',
+      'belt', 'ring', 'yard', 'barn', 'cave', 'path', 'gate', 'roof',
+      'tool', 'nail', 'wire', 'card', 'page', 'note', 'list', 'word',
+      'line', 'edge', 'side', 'hole', 'pile', 'week', 'year', 'hour',
+      'room', 'shop', 'town', 'city', 'mail', 'idea', 'plan', 'rule',
+      'wave', 'heat', 'dust', 'wood', 'coal', 'gold', 'iron', 'wool',
+      'silk', 'glue', 'soap', 'bath', 'sink', 'bowl', 'dish', 'fork',
+      'lock', 'tape', 'tire', 'bulb', 'cart', 'sled', 'raft', 'pool',
+      'club', 'crew', 'baby', 'girl', 'aunt', 'twin', 'chef', 'maze',
+      'quiz', 'math', 'tune', 'body', 'soil', 'part', 'water', 'place',
+      'light', 'plant', 'night', 'ocean', 'power', 'phone', 'paper', 'world',
+      'brain', 'group', 'shape', 'money', 'store', 'space', 'train', 'class',
+      'floor', 'storm', 'metal', 'truck', 'color', 'sound', 'house', 'earth',
+      'river', 'beach', 'field', 'grass', 'stone', 'shell', 'plane', 'music',
+      'story', 'movie', 'table', 'bread', 'fruit', 'juice', 'sugar', 'berry',
+      'grape', 'peach', 'onion', 'pizza', 'salad', 'snack', 'lunch', 'sheep',
+      'mouse', 'tiger', 'zebra', 'whale', 'shark', 'snail', 'snake', 'eagle',
+      'goose', 'robin', 'puppy', 'bunny', 'camel', 'panda', 'otter', 'moose',
+      'heart', 'mouth', 'tooth', 'thumb', 'elbow', 'wrist', 'ankle', 'shirt',
+      'dress', 'scarf', 'watch', 'brush', 'broom', 'plate', 'glass', 'bench',
+      'couch', 'shelf', 'stove', 'torch', 'candy', 'toast', 'crumb', 'canoe',
+      'kayak', 'wheel', 'motor', 'robot', 'pedal', 'track', 'trail', 'coast',
+      'cliff', 'creek', 'swamp', 'marsh', 'maple', 'daisy', 'tulip', 'acorn',
+      'queen', 'nurse', 'pilot', 'coach', 'actor', 'baker', 'diver', 'clown',
+      'child', 'uncle', 'month', 'piano', 'flute', 'banjo', 'tower', 'porch',
+      'attic', 'igloo', 'hotel', 'block', 'brick', 'board', 'paint', 'chart',
+      'graph', 'badge', 'medal', 'prize', 'score', 'people', 'ground', 'person',
+      'energy', 'school', 'system', 'driver', 'animal', 'bottom', 'player', 'summer',
+      'friend', 'screen', 'number', 'worker', 'moment', 'street', 'memory', 'signal',
+      'parent', 'liquid', 'reason', 'future', 'mother', 'father', 'sister', 'doctor',
+      'farmer', 'circle', 'corner', 'engine', 'bubble', 'marker', 'eraser', 'folder',
+      'tablet', 'stream', 'beaver', 'pigeon', 'insect', 'kitten', 'banana', 'cheese',
+      'butter', 'cereal', 'yogurt', 'surface', 'weather', 'problem', 'teacher', 'pattern',
+      'battery', 'station', 'picture', 'bicycle', 'shelter', 'student', 'climate', 'machine',
+      'balloon', 'rainbow', 'history', 'printer', 'sunrise', 'journey', 'village', 'country',
+      'library', 'hallway', 'bedroom', 'dolphin', 'penguin', 'giraffe', 'gorilla', 'chicken',
+      'lobster', 'seagull', 'popcorn', 'sunlight', 'computer', 'children', 'language', 'material',
+      'pressure', 'airplane', 'schedule', 'mountain', 'question', 'medicine', 'exercise', 'notebook',
+      'elephant', 'kangaroo', 'dinosaur', 'hospital', 'backpack', 'baseball', 'football', 'birthday',
+      'calendar', 'sandwich', 'triangle', 'envelope', 'magazine', 'necklace', 'doorbell', 'campfire',
+      'snowball', 'seashell', 'starfish', 'treasure', 'daughter', 'neighbor', 'direction', 'attention',
+      'satellite', 'community', 'knowledge', 'chocolate', 'afternoon', 'vegetable', 'hurricane', 'earthworm',
+      'structure', 'discovery', 'ecosystem', 'challenge', 'equipment', 'emergency', 'classmate', 'parachute',
+      'passenger', 'breakfast', 'invention', 'container', 'volunteer', 'telephone', 'newspaper', 'sunflower',
+      'pineapple', 'crocodile', 'spaceship', 'snowflake', 'classroom', 'fireplace', 'furniture', 'adventure',
+      'rectangle', 'alligator', 'porcupine', 'jellyfish', 'astronaut', 'scientist', 'librarian', 'carpenter',
+      'detective', 'atmosphere', 'difference', 'experience', 'microscope', 'earthquake', 'laboratory', 'background',
+      'vocabulary', 'confidence', 'technology', 'ingredient', 'instrument', 'restaurant', 'playground', 'toothpaste',
+      'experiment', 'flashlight', 'locomotive', 'salamander', 'greenhouse', 'generation', 'basketball', 'strawberry',
+      'watermelon', 'skateboard', 'helicopter', 'motorcycle', 'lighthouse', 'toothbrush', 'woodpecker', 'rainforest',
+      'wheelchair', 'trampoline', 'calculator', 'dictionary', 'electricity', 'information', 'temperature', 'competition',
+      'environment', 'improvement', 'explanation', 'partnership', 'performance', 'firefighter', 'measurement', 'observation',
+      'destination', 'grasshopper', 'caterpillar', 'thermometer', 'photography', 'celebration', 'imagination', 'wheelbarrow',
+      'hummingbird', 'rattlesnake', 'construction', 'neighborhood', 'thunderstorm', 'conversation', 'refrigerator', 'kindergarten',
+      'championship', 'encyclopedia', 'intersection', 'cheeseburger',
     ],
   };
 
+  // Small joining words, and the job each one does in a sentence (extended 2026-11-29). The job decides which
+  // wrong choices cannot fit: D points or counts (the, some), N stands for a name (they), P place or time word (with),
+  // C joins ideas (and), X helping verb (can), A tells how or when (also), W question word (when), R direction
+  // word (down). Two letters mean the word does both jobs.
   var FUNCTION_WORDS = {
-    about: 1, above: 1, across: 1, after: 1, against: 1, along: 1, among: 1, around: 1,
-    because: 1, before: 1, behind: 1, below: 1, beneath: 1, beside: 1, between: 1, beyond: 1,
-    during: 1, every: 1, inside: 1, into: 1, neither: 1, other: 1, outside: 1, over: 1,
-    since: 1, some: 1, than: 1, that: 1, their: 1, them: 1, then: 1, there: 1, these: 1,
-    they: 1, this: 1, those: 1, through: 1, toward: 1, under: 1, unless: 1, until: 1,
-    what: 1, when: 1, where: 1, which: 1, while: 1, with: 1, within: 1, without: 1,
+    the: 'D', this: 'D', these: 'D', those: 'D', his: 'D', its: 'D', our: 'D', your: 'D',
+    their: 'D', some: 'D', any: 'D', all: 'D', each: 'D', every: 'D', both: 'D', many: 'D',
+    most: 'D', few: 'D', much: 'D', more: 'D', less: 'D', other: 'D', another: 'D', several: 'D',
+    one: 'D', two: 'D', three: 'D', four: 'D', five: 'D', six: 'D', seven: 'D', eight: 'D',
+    nine: 'D', ten: 'D', such: 'D', same: 'D', own: 'D', enough: 'D',
+    that: 'DC',
+    her: 'DN',
+    they: 'N', them: 'N', you: 'N', she: 'N', him: 'N', others: 'N', someone: 'N', anyone: 'N',
+    everyone: 'N', something: 'N', anything: 'N', nothing: 'N', itself: 'N', yourself: 'N', themselves: 'N',
+    there: 'NA', here: 'NA',
+    with: 'P', from: 'P', into: 'P', onto: 'P', upon: 'P', near: 'P', under: 'P', about: 'P',
+    above: 'P', across: 'P', along: 'P', among: 'P', around: 'P', behind: 'P', below: 'P', beneath: 'P',
+    beside: 'P', between: 'P', beyond: 'P', during: 'P', inside: 'P', outside: 'P', through: 'P', toward: 'P',
+    within: 'P', without: 'P', against: 'P',
+    for: 'PC', before: 'PC', after: 'PC', since: 'PC', until: 'PC',
+    and: 'C', but: 'C', because: 'C', although: 'C', though: 'C', unless: 'C', than: 'C', whether: 'C',
+    nor: 'C', neither: 'C',
+    yet: 'CA', once: 'CA',
+    are: 'X', was: 'X', were: 'X', been: 'X', can: 'X', may: 'X', will: 'X', must: 'X',
+    could: 'X', would: 'X', should: 'X', might: 'X', cannot: 'X', shall: 'X', has: 'X', have: 'X',
+    had: 'X', does: 'X', did: 'X',
+    not: 'A', also: 'A', then: 'A', too: 'A', often: 'A', very: 'A', just: 'A', now: 'A',
+    still: 'A', even: 'A', again: 'A', never: 'A', always: 'A', only: 'A', well: 'A', sometimes: 'A',
+    together: 'A', soon: 'A', almost: 'A', already: 'A', ever: 'A', quite: 'A', rather: 'A', later: 'A',
+    however: 'A', instead: 'A', perhaps: 'A', maybe: 'A',
+    when: 'W', where: 'W', why: 'W', how: 'W', what: 'W', which: 'W', who: 'W', whose: 'W',
+    while: 'W',
+    over: 'R', off: 'R', out: 'R', down: 'R', back: 'R', away: 'R',
   };
+
+  // Words offered as the wrong choices for a small joining word, by kind. "verb" holds verb forms that are never
+  // a naming or describing word, so they cannot fit where a joining word goes.
+  var FUNCTION_DISTRACTORS = {
+    be: [
+      'are', 'was', 'can', 'may', 'will', 'were', 'must', 'been', 'could', 'would',
+      'might', 'should', 'cannot',
+    ],
+    have: ['has', 'had', 'did', 'have', 'does'],
+    subj: ['she', 'they'],
+    obj: ['him', 'them'],
+    det: ['the', 'its', 'our', 'your', 'their', 'every', 'these', 'those'],
+    prep: [
+      'with', 'from', 'into', 'onto', 'upon', 'near', 'under', 'about', 'above', 'across',
+      'along', 'among', 'around', 'behind', 'below', 'beneath', 'beside', 'between', 'beyond', 'during',
+      'inside', 'outside', 'through', 'toward', 'within', 'without', 'against',
+    ],
+    verb: [
+      'ran', 'sat', 'ate', 'got', 'met', 'won', 'fed', 'led', 'hid', 'dug',
+      'went', 'came', 'said', 'gave', 'took', 'knew', 'kept', 'told', 'sent', 'grew',
+      'flew', 'drew', 'wore', 'woke', 'sang', 'swam', 'rode', 'sold', 'paid', 'began',
+      'broke', 'spoke', 'wrote', 'drove', 'threw', 'stood', 'heard', 'slept', 'swept', 'spent',
+      'built', 'meant', 'shook', 'chose', 'froze', 'became', 'forgot', 'begins', 'brings', 'learns',
+      'allows', 'enjoys', 'exists', 'agrees', 'taught', 'caught', 'bought', 'thought', 'brought', 'becomes',
+      'happens', 'belongs', 'depends', 'arrives', 'decides', 'appears', 'follows', 'contains', 'includes', 'explains',
+      'provides', 'requires', 'believes', 'prepares', 'remembers', 'describes', 'continues', 'discovers', 'considers',
+    ],
+  };
+
+  // For each job, the kinds of word that cannot do that job. "noun" is the CURATED_BANK.noun list.
+  var FUNCTION_ALLOWED = {
+    D: ['be', 'have', 'subj', 'verb'],
+    N: ['be', 'have', 'prep', 'verb'],
+    P: ['subj', 'be', 'det', 'verb', 'noun'],
+    C: ['be', 'det', 'obj', 'verb', 'noun'],
+    X: ['det', 'prep', 'obj', 'subj', 'noun'],
+    A: ['det', 'obj', 'verb', 'noun'],
+    W: ['be', 'have', 'obj', 'verb', 'noun'],
+    R: ['be', 'verb', 'noun'],
+  };
+
+  // Pointer words. A "det" wrong choice is offered only when the word after the blank is one of these.
+  var POINTER_WORDS = Object.create(null);
+  ['a', 'an', 'the', 'my', 'his', 'her', 'its', 'our', 'your', 'their', 'this', 'that', 'these', 'those']
+    .forEach(function (w) { POINTER_WORDS[w] = true; });
+
+  // Never offered as a wrong choice: plain words that fit almost any sentence (big, get), and noises.
+  var NEVER_OFFERED = Object.create(null);
+  [
+    'new', 'old', 'big', 'bad', 'good', 'best', 'real', 'main', 'full', 'sure', 'nice', 'fine',
+    'able', 'true', 'free', 'easy', 'hard', 'next', 'last', 'first', 'whole', 'great', 'little', 'small',
+    'large', 'long', 'short', 'high', 'low', 'late', 'young', 'right', 'wrong', 'different', 'important', 'special',
+    'certain', 'common', 'simple', 'single', 'entire', 'extra', 'get', 'let', 'put', 'say', 'see', 'use',
+    'try', 'set', 'make', 'take', 'give', 'come', 'keep', 'look', 'want', 'need', 'like', 'know',
+    'think', 'find', 'seem', 'feel', 'become', 'begin', 'mean', 'yes', 'hey', 'wow', 'bye', 'aha',
+    'boo', 'bam', 'pah', 'goo', 'ish', 'los', 'com', 'ups', 'err', 'via', 'per', 'etc',
+  ].forEach(function (w) { NEVER_OFFERED[w] = true; });
 
   // Maze passages, all original text (rewritten and extended 2026-11-28).
   // Replaces the whole STARTER_PASSAGES array in packet_maze_builder.js. See HANDOFF.md first:
@@ -3694,7 +3957,7 @@
       contextLead: 'Every morning, the bakery opens its doors early. Warm bread fills the room with a sweet smell.',
       before: 'Neighbors stop by to ',
       after: ' fresh loaves before work.',
-      choices: ['table', 'buy', 'purple'],
+      choices: ['hat', 'buy', 'red'],
       answer: 'buy',
     },
   ];
@@ -3777,7 +4040,7 @@
   // ---------------------------------------------------------------------------
   function classifyWord(word) {
     var low = String(word || '').toLowerCase();
-    if (FUNCTION_WORDS[low]) return 'func';
+    if (typeof FUNCTION_WORDS[low] === 'string') return 'func';
     if (low.length >= 6 && /ing$/.test(low)) return 'ing';
     if (low.length >= 5 && /ed$/.test(low) && !/eed$/.test(low)) return 'ed';
     if (low.length >= 5 && /ly$/.test(low)) return 'ly';
@@ -3795,6 +4058,8 @@
   }
 
   var cachedWordlistIndex = null;
+  var cachedExplicitWordlist = null;
+  var cachedExplicitIndex = null;
   function buildWordlistPool(explicitWordlist) {
     var wl = explicitWordlist || null;
     if (!wl && typeof root.createWordSoundsWordlist === 'function') {
@@ -3802,32 +4067,37 @@
     }
     if (!wl || typeof wl.rows !== 'function') return null;
     if (!explicitWordlist && cachedWordlistIndex) return cachedWordlistIndex;
+    if (explicitWordlist && cachedExplicitWordlist === explicitWordlist) return cachedExplicitIndex;
     var EXCLUDE_DISTRACTORS = {
       childs: 1, womans: 1, mans: 1, foots: 1, tooths: 1, mouses: 1, sheeps: 1, fishs: 1,
       amino: 1, acids: 1, acid: 1, anxiety: 1, aspect: 1, aspects: 1, atlas: 1, algae: 1,
       alkali: 1, allele: 1, alleles: 1, alloy: 1, alloys: 1, anode: 1, aorta: 1, apex: 1,
     };
     var buckets = { ing: [], ed: [], ly: [], pl: [], func: [], base: [] };
+    var zipf = Object.create(null);
     var rows = wl.rows();
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
       if (!r || !r.word) continue;
-      if (r.blocked || r.nearBlocked || r.dropBlocked || r.british || r.soft) continue;
       var w = String(r.word).toLowerCase();
+      if (Number(r.zipf) > 0) zipf[w] = Number(r.zipf);
+      if (r.blocked || r.nearBlocked || r.dropBlocked || r.british || r.soft) continue;
       if (!/^[a-z]{3,12}$/.test(w)) continue;
       if (EXCLUDE_DISTRACTORS[w]) continue;
       if (!((Number(r.books) || 0) >= 25 || (Number(r.rank) > 0 && Number(r.rank) <= 3000))) continue;
       var cls = classifyWord(w);
       buckets[cls].push(w);
     }
-    // Deterministically scatter each bucket across A-Z before capping so distractors are never biased toward "a".
+    // Deterministically scatter each bucket across A-Z so distractors are never biased toward "a".
+    // (No cap since 2026-11-29: choices are now matched on exact length, which needs the whole bucket.)
     Object.keys(buckets).forEach(function (k) {
       buckets[k].sort(function (a, b) {
         return hashNum('mzpool:' + a) - hashNum('mzpool:' + b);
       });
-      if (buckets[k].length > 600) buckets[k] = buckets[k].slice(0, 600);
     });
+    buckets.zipf = zipf;
     if (!explicitWordlist) cachedWordlistIndex = buckets;
+    else { cachedExplicitWordlist = explicitWordlist; cachedExplicitIndex = buckets; }
     return buckets;
   }
 
@@ -3861,71 +4131,206 @@
     return false;
   }
 
-  function pickDistractors(targetWord, localWordsSet, seedStr, wlBuckets) {
+  // Word frequency on one scale (about 3.5 rare to 7.7 for "the"): the word list's figure when it is loaded,
+  // else a count over the starter passages. Used so the right word is not always the most familiar choice.
+  var cachedCorpusFrequency = null;
+  function corpusFrequency() {
+    if (cachedCorpusFrequency) return cachedCorpusFrequency;
+    var counts = Object.create(null);
+    var total = 0;
+    for (var i = 0; i < STARTER_PASSAGES.length; i++) {
+      var words = String(STARTER_PASSAGES[i].passage || '').toLowerCase().match(/[a-z]+/g) || [];
+      for (var j = 0; j < words.length; j++) {
+        counts[words[j]] = (counts[words[j]] || 0) + 1;
+        total++;
+      }
+    }
+    var perBillion = Math.log(1e9 / Math.max(1, total)) / Math.LN10;
+    var out = Object.create(null);
+    for (var w in counts) out[w] = perBillion + Math.log(counts[w]) / Math.LN10;
+    cachedCorpusFrequency = out;
+    return out;
+  }
+
+  // Wrong-choice candidates by class and exact length, built once per word list (or once for "no word list").
+  var cachedIndexKey = null;
+  var cachedIndex = null;
+  function distractorIndex(wlPool) {
+    var key = wlPool || CURATED_BANK;
+    if (cachedIndex && cachedIndexKey === key) return cachedIndex;
+    var index = { ing: {}, ed: {}, ly: {}, pl: {}, base: {}, kind: {} };
+    var seen = Object.create(null);
+    var add = function (table, tag, list, contentOnly) {
+      for (var i = 0; i < list.length; i++) {
+        var w = String(list[i]).toLowerCase();
+        if (seen[tag + w]) continue;
+        if (contentOnly && (classifyWord(w) === 'func' || NEVER_OFFERED[w])) continue;
+        seen[tag + w] = true;
+        (table[w.length] = table[w.length] || []).push(w);
+      }
+    };
+    ['ing', 'ed', 'ly', 'pl', 'base'].forEach(function (cls) {
+      add(index[cls], cls + ':', CURATED_BANK[cls], true);
+      if (cls === 'base') add(index.base, 'base:', CURATED_BANK.noun, true);
+      if (wlPool && Array.isArray(wlPool[cls])) add(index[cls], cls + ':', wlPool[cls], true);
+    });
+    Object.keys(FUNCTION_DISTRACTORS).forEach(function (kind) {
+      index.kind[kind] = {};
+      add(index.kind[kind], kind + ':', FUNCTION_DISTRACTORS[kind], false);
+    });
+    index.kind.noun = {};
+    add(index.kind.noun, 'noun:', CURATED_BANK.noun, false);
+    cachedIndexKey = key;
+    cachedIndex = index;
+    return index;
+  }
+
+  var FREQUENCY_WINDOW = 0.8;
+
+  // Picks the two wrong choices for one blank. Rules, in order:
+  // 1. Never a word that could also fit: not the right word's near-synonym, not a word printed within six words of
+  //    the blank (except below), not the same first four letters; a small joining word only gets words that do a
+  //    different job.
+  // 2. Same class as the right word (-ing, -ed, -ly, plural, other), as before.
+  // 3. Same number of letters as the right word. When that is not possible the right word takes turns being the
+  //    shortest, the middle and the longest choice, so length never points at the answer.
+  // 4. As common as the right word where there is a choice, with the right word taking turns being the most common.
+  function pickDistractors(targetWord, localWordsSet, seedStr, wlPool, nearWordsSet, nextWord) {
     var low = String(targetWord || '').toLowerCase();
     var cls = classifyWord(low);
     var wantLen = low.length;
     var stem = low.slice(0, Math.min(4, low.length));
+    var index = distractorIndex(wlPool);
+    var zipf = wlPool && wlPool.zipf ? wlPool.zipf : null;
+    var corpus = corpusFrequency();
+    var freq = function (w) { return zipf && zipf[w] > 0 ? zipf[w] : (corpus[w] || 3.6); };
+    var targetFreq = freq(low);
 
-    // Blend curated bank + optional wordlist bucket (contrasting meanings, matched length/class).
-    var primary = (CURATED_BANK[cls] || CURATED_BANK.base).slice();
-    if (wlBuckets && Array.isArray(wlBuckets[cls]) && wlBuckets[cls].length) {
-      primary = primary.concat(wlBuckets[cls]);
-    }
-    // Always include base content bank as secondary pool so distractors have clear meaning contrast.
-    var secondary = CURATED_BANK.base.slice();
-    if (wlBuckets && Array.isArray(wlBuckets.base) && wlBuckets.base.length) {
-      secondary = secondary.concat(wlBuckets.base);
-    }
-
-    var isEligible = function (cand, maxDiff) {
+    var isEligible = function (cand, allowLocal) {
       if (!cand || cand === low) return false;
-      if (localWordsSet[cand]) return false;
+      if (!allowLocal && localWordsSet[cand]) return false;
       if (sameSynGroup(low, cand)) return false;
       if (stem.length >= 4 && cand.slice(0, 4) === stem) return false;
-      if (Math.abs(cand.length - wantLen) > maxDiff) return false;
       return true;
     };
 
-    var collect = function (pool, maxDiff) {
-      var seen = Object.create(null);
-      var out = [];
-      for (var i = 0; i < pool.length; i++) {
-        var c = String(pool[i]).toLowerCase();
-        if (seen[c] || !isEligible(c, maxDiff)) continue;
-        seen[c] = true;
-        out.push(c);
+    // A small joining word: the kinds of word that cannot do its job, so cannot fit its place in the sentence.
+    var kinds = null;
+    if (cls === 'func') {
+      var jobs = FUNCTION_WORDS[low];
+      kinds = FUNCTION_ALLOWED[jobs.charAt(0)].slice();
+      for (var j = 1; j < jobs.length; j++) {
+        var alsoAllowed = FUNCTION_ALLOWED[jobs.charAt(j)];
+        kinds = kinds.filter(function (k) { return alsoAllowed.indexOf(k) !== -1; });
       }
-      return out;
+      // "learn about plants" -> "learn the plants" fits, "about the plants" -> "the the plants" does not:
+      // a pointer word is offered only when the next word is a pointer word too.
+      if (!POINTER_WORDS[String(nextWord || '').toLowerCase()]) {
+        kinds = kinds.filter(function (k) { return k !== 'det'; });
+      }
+    }
+
+    // Eligible candidates with lo..hi letters. For a joining word, "close" holds the other joining words and
+    // "all" adds plain things (one close choice and one clearly wrong one, as before).
+    var collect = function (lo, hi, withBase, allowLocal) {
+      var close = [];
+      var all = [];
+      var take = function (table, into) {
+        for (var len = Math.max(2, lo); len <= hi; len++) {
+          var list = table[len];
+          if (!list) continue;
+          for (var i = 0; i < list.length; i++) {
+            if (isEligible(list[i], allowLocal)) into.push(list[i]);
+          }
+        }
+      };
+      if (kinds) {
+        for (var k = 0; k < kinds.length; k++) take(index.kind[kinds[k]], kinds[k] === 'noun' ? all : close);
+        all = close.concat(all);
+      } else {
+        take(index[cls], all);
+        if (withBase && cls !== 'base') take(index.base, all);
+      }
+      return { close: close.length ? close : all, all: all };
     };
 
-    var pool = collect(primary, 2);
-    if (pool.length < 6) pool = collect(primary.concat(secondary), 2);
-    if (pool.length < 4) pool = collect(primary.concat(secondary), 4);
-    if (pool.length < 2) pool = ['apple', 'bridge', 'basket', 'winter'].filter(function (w) { return w !== low; });
+    // Candidates on one side of the right word's frequency (more common, or less), nearest in frequency first.
+    var bySide = function (list, moreCommon) {
+      var near = [];
+      var far = [];
+      for (var i = 0; i < list.length; i++) {
+        var f = freq(list[i]);
+        if (moreCommon ? f < targetFreq : f > targetFreq) continue;
+        if (Math.abs(f - targetFreq) <= FREQUENCY_WINDOW) near.push(list[i]); else far.push(list[i]);
+      }
+      if (near.length >= 3 || !far.length) return near;
+      far.sort(function (a, b) {
+        return (Math.abs(freq(a) - targetFreq) - Math.abs(freq(b) - targetFreq)) || (a < b ? -1 : a > b ? 1 : 0);
+      });
+      return near.concat(far.slice(0, 4 - near.length));
+    };
 
     var h1 = hashNum(seedStr + ':d1:' + low);
-    var idx1 = h1 % pool.length;
-    var d1 = pool[idx1];
     var h2 = hashNum(seedStr + ':d2:' + low);
-    var idx2 = h2 % pool.length;
-    var guard = 0;
-    while ((pool[idx2] === d1 || pool[idx2].slice(0, 3) === d1.slice(0, 3)) && guard < pool.length) {
-      idx2 = (idx2 + 1) % pool.length;
-      guard++;
-    }
-    var d2 = pool[idx2];
-    // A small word (preposition or joining word) often has a second small word that also fits, so the second
-    // choice comes from the content-word bank instead: one close choice and one clearly wrong one.
-    if (cls === 'func') {
-      var far = collect(secondary, 2);
-      if (far.length) {
-        var fi = h2 % far.length, fg = 0;
-        while (far[fi].slice(0, 3) === d1.slice(0, 3) && fg < far.length) { fi = (fi + 1) % far.length; fg++; }
-        d2 = far[fi];
+    var moreCommonCount = hashNum(seedStr + ':fq:' + low) % 3; // 0, 1 or 2 wrong choices more common than the right word
+    var pickPair = function (poolA, poolB, first) {
+      var firstHigh = moreCommonCount === 2 || (moreCommonCount === 1 && (h1 >>> 9) % 2 === 0);
+      var secondHigh = moreCommonCount === 2 || (moreCommonCount === 1 && !firstHigh);
+      var d1 = first || '';
+      if (!d1) {
+        var a = bySide(poolA.close, firstHigh);
+        if (!a.length) a = bySide(poolA.close, !firstHigh);
+        if (!a.length) return null;
+        d1 = a[h1 % a.length];
+      }
+      var differs = function (c) { return c !== d1 && c.slice(0, 3) !== d1.slice(0, 3); };
+      var b = bySide(poolB.all, secondHigh).filter(differs);
+      if (!b.length) b = bySide(poolB.all, !secondHigh).filter(differs);
+      if (!b.length) return null;
+      return [d1, b[h2 % b.length]];
+    };
+
+    var chooseByLength = function (withBase) {
+      var exact = collect(wantLen, wantLen, withBase);
+      var found = exact.all.length >= 3 ? pickPair(exact, exact) : null;
+      if (found) return found;
+      var turn = hashNum(seedStr + ':len:' + low) % 3; // 0 right word shortest, 1 in the middle, 2 longest
+      for (var t = 0; t < 3 && !found; t++) {
+        var role = (turn + t) % 3;
+        for (var spread = 1; spread <= 2 && !found; spread++) {
+          var shorter = role > 0 ? collect(wantLen - spread, wantLen - 1, withBase) : null;
+          var longer = role < 2 ? collect(wantLen + 1, wantLen + spread, withBase) : null;
+          if ((shorter && !shorter.all.length) || (longer && !longer.all.length)) continue;
+          found = role === 0 ? pickPair(longer, longer) : (role === 2 ? pickPair(shorter, shorter) : pickPair(shorter, longer));
+        }
+      }
+      return found;
+    };
+
+    var pair = null;
+    // The right word is also printed beside the blank. Offer a wrong choice that is printed there too, so
+    // "pick the word I can see nearby" does not work. Joining words only: their wrong choices cannot fit anyway.
+    // That word may be one letter longer or shorter; the other wrong choice then has the right word's length.
+    if (kinds && nearWordsSet && nearWordsSet[low]) {
+      var beside = collect(wantLen - 1, wantLen + 1, false, true).all.filter(function (c) { return nearWordsSet[c]; });
+      if (beside.length) {
+        var seen = beside[h1 % beside.length];
+        var sameLength = function (c) { return c.length === wantLen; };
+        pair = pickPair(null, { all: beside.filter(sameLength) }, seen) ||
+          pickPair(null, { all: collect(wantLen, wantLen, false).all }, seen);
       }
     }
-    return [matchCase(d1, targetWord), matchCase(d2, targetWord)];
+    if (!pair) pair = chooseByLength(false);
+    if (!pair && !kinds && cls !== 'base') pair = chooseByLength(true);
+    if (!pair) {
+      var wide = collect(wantLen - 4, wantLen + 4, true);
+      pair = wide.all.length >= 2 ? pickPair(wide, wide) : null;
+    }
+    if (!pair) {
+      var spare = ['apple', 'bridge', 'basket', 'winter'].filter(function (w) { return w !== low; });
+      pair = [spare[h1 % spare.length], spare[(h1 + 1) % spare.length]];
+    }
+    return [matchCase(pair[0], targetWord), matchCase(pair[1], targetWord)];
   }
 
   function orderThreeChoices(answer, d1, d2, seedStr) {
@@ -4066,7 +4471,18 @@
         if (tokens[r].isWord) { localSet[tokens[r].text.toLowerCase()] = true; seenW++; }
       }
 
-      var distractors = pickDistractors(targetWord, localSet, seedBase + ':' + bi, wlBuckets);
+      // Words printed beside this blank on screen (from the blank before it to the blank after it).
+      var nearSet = Object.create(null);
+      for (var nw = prevTarget + 1; nw < nextTarget && nw < tokens.length; nw++) {
+        if (nw !== tIdx && tokens[nw].isWord) nearSet[tokens[nw].text.toLowerCase()] = true;
+      }
+      var nextWord = '';
+      for (var nx = tIdx + 1; nx < tokens.length; nx++) {
+        if (tokens[nx].isWord) { nextWord = tokens[nx].text; break; }
+        if (!tokens[nx].isSpace) break;
+      }
+
+      var distractors = pickDistractors(targetWord, localSet, seedBase + ':' + bi, wlBuckets, nearSet, nextWord);
       var choices = orderThreeChoices(targetWord, distractors[0], distractors[1], seedBase + ':ord:' + bi);
       var answer = targetWord;
 
@@ -4371,6 +4787,238 @@
   };
 
   // ---------------------------------------------------------------------------
+  // Read aloud, practice files only (2026-11-29). Off unless the maker asks (input.readAloud). A file without it is
+  // byte for byte what it was: it carries renderMazeReading as before. A file with it carries renderMazeReadingAloud,
+  // which draws the same screen and adds one Read aloud button at the current blank: the sentence of that blank (a
+  // recording, else the device voice when the file carries it), then the three choices in their order on screen, each
+  // outlined while it is read. A check file never gets it.
+  // ---------------------------------------------------------------------------
+  // Self-contained like renderMazeReading (it runs inside the student file): only its parameters.
+  function mazeReadAloud(item, ctx, handle) {
+    var out = handle && typeof handle === 'object' ? handle : {};
+    var L = ctx.L || {};
+    var root = ctx.root;
+    var doc = root && root.ownerDocument;
+    var view = doc && doc.defaultView;
+    if (!root || !view || typeof ctx.playAll !== 'function') return out;
+    var labelStart = L.read_aloud || 'Read aloud';
+    var labelStop = L.stop_reading || 'Stop reading';
+    var choiceIds = Array.isArray(item.choiceAudio) ? item.choiceAudio : [];
+    var sentence = String(item.say || '');
+    var on = false, run = 0, counted = false, timers = [], dv = null;
+    var later = function (fn, ms) { var t = view.setTimeout(fn, ms); timers.push(t); return t; };
+    var clearTimers = function () { timers.forEach(function (t) { view.clearTimeout(t); }); timers = []; };
+    var choiceButtons = function () { return [].slice.call(root.querySelectorAll('[data-mz-choice]')); };
+    var clearMarks = function () { choiceButtons().forEach(function (b) { b.removeAttribute('data-hearing'); }); };
+    var btn = ctx.el('button', { type: 'button', 'data-mz-read-aloud': '', 'aria-pressed': 'false', on: { click: function () { if (on) halt(); else start(); } } });
+    var note = ctx.el('p', { class: 'hear-now muted', 'aria-live': 'polite', 'data-mz-read-now': '' });
+    var paint = function () {
+      btn.textContent = on ? labelStop : labelStart;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    };
+    var onKey = function (ev) {
+      if (!root.isConnected) { halt(); return; }
+      var k = String((ev && ev.key) || '');
+      if (/^([1-9rR]|Esc|Escape)$/.test(k)) halt();
+    };
+    var onClick = function (ev) {
+      var b = ev && ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (on && b && b !== btn) halt();
+    };
+    var listen = function (yes) {
+      var fn = yes ? 'addEventListener' : 'removeEventListener';
+      try { doc[fn]('keydown', onKey, true); root[fn]('click', onClick, true); } catch (_) {}
+    };
+    var halt = function () {
+      if (!on) return;
+      on = false; run++;
+      clearTimers();
+      listen(false);
+      clearMarks();
+      note.textContent = '';
+      paint();
+      if (dv) { try { dv.stop(); } catch (_) {} }
+      if (typeof ctx.stop === 'function') ctx.stop();
+    };
+    // Counted once a press is heard: readAloud, and slowAudio when the reading tools have the voice slower.
+    var heard = function (mine, voiceCountsSlow) {
+      if (counted || mine !== run || typeof ctx.support !== 'function') return;
+      counted = true;
+      ctx.support('readAloud');
+      var slowTool = !!(typeof ctx.toolPref === 'function' && ctx.toolPref('audioSpeed'));
+      var rate = typeof ctx.speedRate === 'function' ? Number(ctx.speedRate()) : 1;
+      if ((slowTool && !voiceCountsSlow) || (!slowTool && rate > 0 && rate < 1)) ctx.support('slowAudio');
+    };
+    // One recorded clip: true when it ended, false when it did not play (the player says so on screen), null when
+    // it was cut off. onStart runs once the clip is heard.
+    var clip = function (id, mine, onStart) {
+      return new Promise(function (resolve) {
+        var done = false, poll = 0;
+        var fin = function (ok) { if (done) return; done = true; if (poll) view.clearInterval(poll); resolve(ok); };
+        later(function () { fin(null); }, 90000);
+        if (onStart && typeof ctx.audioTime === 'function') {
+          poll = view.setInterval(function () { if (mine !== run) { fin(null); return; } if (Number(ctx.audioTime()) > 0) { view.clearInterval(poll); poll = 0; onStart(); } }, 80);
+        }
+        Promise.resolve(ctx.playAll([id])).then(function (ok) { if (ok && onStart) onStart(); fin(!!ok); }, function () { fin(false); });
+      });
+    };
+    // The sentence with the device voice: each blank is said "blank" with a pause on each side.
+    var voice = function (mine) {
+      return new Promise(function (resolve) {
+        if (!dv && typeof ctx.deviceVoice === 'function') {
+          try { dv = ctx.deviceVoice((doc.documentElement && doc.documentElement.lang) || L.lang || 'en'); } catch (_) { dv = null; }
+        }
+        if (!dv || !dv.available() || !sentence) { resolve(false); return; }
+        var text = sentence.replace(/\s*_{2,}\s*,?\s*/g, '... blank... ').replace(/\s+/g, ' ').trim();
+        var began = false, over = false;
+        var fin = function (ok) { if (over) return; over = true; resolve(ok); };
+        var rate = typeof ctx.speedRate === 'function' ? Math.max(0.5, Number(ctx.speedRate()) || 1) : 1;
+        later(function () { fin(began); }, Math.round((2000 + text.length * 130) / Math.min(1, rate)));
+        var started = dv.speak(text, function (ok) { fin(ok !== false && began); }, null, function () { began = true; heard(mine, true); });
+        if (!started) fin(false);
+      });
+    };
+    var failed = function () {
+      // The player's own note: "That sound did not play..." (an id the file does not have).
+      try { ctx.playAll(['mz-read-aloud-missing']); } catch (_) {}
+    };
+    var start = function () {
+      if (on || !root.isConnected) return;
+      on = true; counted = false;
+      var mine = ++run;
+      paint();
+      listen(true);
+      var said = item.sayAudio ? clip(item.sayAudio, mine, function () { heard(mine, false); }) : voice(mine);
+      said.then(function (ok) {
+        if (mine !== run) return;
+        if (ok === null) { halt(); return; }
+        if (!ok) { halt(); if (!item.sayAudio) failed(); return; }
+        var list = choiceButtons();
+        var step = function (i) {
+          if (mine !== run) return;
+          clearMarks();
+          if (i >= list.length || !root.isConnected) { halt(); return; }
+          var b = list[i], n = i + 1, id = choiceIds[Number(b.getAttribute('data-mz-choice'))];
+          b.setAttribute('data-hearing', String(n));
+          note.textContent = ctx.fmt(L.hear_all_now || 'Choice {n} of {total}', { n: n, total: list.length });
+          if (!id) { later(function () { step(i + 1); }, 700); return; }
+          clip(id, mine, null).then(function (res) {
+            if (mine !== run) return;
+            if (res === null) { halt(); return; }
+            later(function () { step(i + 1); }, 450);
+          });
+        };
+        later(function () { step(0); }, 450);
+      });
+    };
+    paint();
+    var row = ctx.el('div', { class: 'row mz-read-row', 'data-mz-read-row': '' }, [btn, note]);
+    var hint = root.querySelector('.mz-hint');
+    if (hint && hint.parentNode === root) root.insertBefore(row, hint); else root.appendChild(row);
+    var baseStop = typeof out.stop === 'function' ? out.stop : null;
+    out.stop = function (a) { halt(); if (baseStop) { try { baseStop(a); } catch (_) {} } };
+    return out;
+  }
+
+  function renderMazeReadingAloud(item, ctx) {
+    return mazeReadAloud(item, ctx, renderMazeReading(item, ctx));
+  }
+  // The file is given both functions in full, so the one it carries has no outer references either.
+  renderMazeReadingAloud.toString = function () {
+    return 'function (item, ctx) {\nreturn (' + mazeReadAloud.toString() + ')(item, ctx, (' + renderMazeReading.toString() + ')(item, ctx));\n}';
+  };
+
+  var READ_ALOUD_ADAPTERS = {
+    maze_reading: {
+      title: 'Maze Reading',
+      labels: MAZE_LABELS,
+      render: renderMazeReadingAloud,
+      prepare: prepareMazeCheck,
+      score: scoreMazeReading,
+      css: '.mz-read-row{margin:10px 0 0}',
+    },
+  };
+
+  var READ_ALOUD_BLANK = '___';
+  var READ_ALOUD_MAX_CLIP = 2 * 1024 * 1024;
+  var READ_ALOUD_SENTENCE_URI = /^data:audio\/(?:mpeg|mp3);base64,[A-Za-z0-9+/]+={0,2}$/i;
+  var READ_ALOUD_WORD_URI = /^data:audio\/(?:wav|x-wav|wave|mpeg|mp3);base64,[A-Za-z0-9+/]+={0,2}$/i;
+  function readAloudWordKey(word) {
+    return String(word == null ? '' : word).replace(/\s+/g, ' ').trim().toLowerCase().replace(/’/g, "'");
+  }
+  // The blanks of a file, with what they are read from, made the same way for the recordings and for the file:
+  // { sentences: [text], blanks: [{ id, sentence, choices }] }. A sentence runs to . ! or ? (or a blank line) and is
+  // kept only when it has a blank; it is shown text with every blank in it written ___ (never a choice), spaces
+  // squeezed. input is what lessonFromMaze takes (passage, everyN, maxItems, seed, wordlist, overrides, or generated).
+  function readAloudPlan(input) {
+    var cfg = input && typeof input === 'object' ? input : {};
+    var gen = cfg.generated && Array.isArray(cfg.generated.targets) && typeof cfg.generated.passage === 'string'
+      ? cfg.generated
+      : generateMaze(cfg.passage || '', {
+        everyN: Math.max(MIN_EVERY_N, Math.min(MAX_EVERY_N, Math.round(Number(cfg.everyN) || DEFAULT_EVERY_N))),
+        maxItems: cfg.maxItems || MAX_ITEMS,
+        seed: cfg.seed,
+        wordlist: cfg.wordlist,
+        overrides: cfg.overrides,
+      });
+    var tokens = tokenizePassage(gen.passage || '');
+    var targets = Array.isArray(gen.targets) ? gen.targets : [];
+    var items = Array.isArray(gen.items) ? gen.items : [];
+    var blankAt = Object.create(null);
+    targets.forEach(function (t, i) { blankAt[t.tokenIndex] = i + 1; });
+    var sentences = [], ofBlank = [];
+    var close = function (from, to) {
+      var text = '', inIt = [];
+      for (var k = from; k < to; k++) {
+        if (blankAt[k]) { text += READ_ALOUD_BLANK; inIt.push(blankAt[k] - 1); } else text += tokens[k].text;
+      }
+      if (!inIt.length) return;
+      text = str(text);
+      if (sentences.indexOf(text) < 0) sentences.push(text);
+      inIt.forEach(function (b) { ofBlank[b] = text; });
+    };
+    var from = 0;
+    for (var i = 0; i < tokens.length; i++) {
+      if (tokens[i].isParaBreak) { close(from, i); from = i + 1; }
+      else if (tokens[i].isSentEnd) { close(from, i + 1); from = i + 1; }
+    }
+    close(from, tokens.length);
+    return {
+      sentences: sentences,
+      blanks: targets.map(function (t, bi) {
+        var it = items[bi] || t;
+        return { id: t.id, sentence: ofBlank[bi] || '', choices: (Array.isArray(it.choices) ? it.choices : []).slice() };
+      }),
+    };
+  }
+  // The sentence texts to record for this file, in order, each once (the keys of input.readAloud.sentences).
+  function readAloudTexts(input) {
+    return readAloudPlan(input).sentences;
+  }
+  // Every choice word of the file, right and wrong, in lower case, each once (the keys of input.readAloud.words).
+  function readAloudWords(input) {
+    var out = [];
+    readAloudPlan(input).blanks.forEach(function (b) {
+      b.choices.forEach(function (c) { var k = readAloudWordKey(c); if (k && out.indexOf(k) < 0) out.push(k); });
+    });
+    return out;
+  }
+  // input.readAloud: { sentences: { text: data:audio/mpeg }, words: { word: data:audio/... } }, either may be empty.
+  function readAloudSpec(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var pick = function (map, re, keyOf) {
+      var outMap = Object.create(null);
+      if (!map || typeof map !== 'object' || Array.isArray(map)) return outMap;
+      Object.keys(map).forEach(function (k) {
+        var v = map[k], key = keyOf(k);
+        if (key && typeof v === 'string' && v.length <= READ_ALOUD_MAX_CLIP && re.test(v)) outMap[key] = v;
+      });
+      return outMap;
+    };
+    return { sentences: pick(raw.sentences, READ_ALOUD_SENTENCE_URI, function (k) { return str(k); }), words: pick(raw.words, READ_ALOUD_WORD_URI, readAloudWordKey) };
+  }
+
+  // ---------------------------------------------------------------------------
   // CBM-Maze Net Score Computation, 3-Consecutive-Error Ceiling & Early-Finish Proration
   // ---------------------------------------------------------------------------
   var MIN_PRORATION_SECONDS = 20;
@@ -4537,6 +5185,37 @@
       ? WARMUP_ITEMS.map(clone).concat(generated.items.map(clone))
       : generated.items.map(clone);
 
+    // Read aloud (practice only; a check ignores input.readAloud): each blank gets the text of its sentence (say),
+    // that sentence's recording (sayAudio) when there is one, and a recording for each choice (choiceAudio, null
+    // where the word has none). The recordings go in lesson.audio.
+    var readAloud = mode === 'practice' ? readAloudSpec(cfg.readAloud) : null;
+    var readAloudAudio = null, readAloudInfo = null;
+    if (readAloud) {
+      var plan = readAloudPlan(Object.assign({}, cfg, { everyN: everyN, generated: generated }));
+      readAloudAudio = {};
+      readAloudInfo = { sentences: plan.sentences.length, recorded: 0, words: 0, wordsRecorded: 0 };
+      var heardSentence = Object.create(null), seenWord = Object.create(null);
+      finalItems.forEach(function (it, bi) {
+        var text = plan.blanks[bi] ? plan.blanks[bi].sentence : '';
+        it.say = text;
+        if (text && readAloud.sentences[text]) {
+          var sid = 'ms' + fnv1a('maze-sentence|' + text);
+          readAloudAudio[sid] = readAloud.sentences[text];
+          it.sayAudio = sid;
+          heardSentence[text] = true;
+        }
+        it.choiceAudio = (it.choices || []).map(function (c) {
+          var k = readAloudWordKey(c);
+          if (k && !seenWord[k]) { seenWord[k] = true; readAloudInfo.words++; if (readAloud.words[k]) readAloudInfo.wordsRecorded++; }
+          if (!k || !readAloud.words[k]) return null;
+          var wid = 'mw' + fnv1a('maze-word|' + k);
+          readAloudAudio[wid] = readAloud.words[k];
+          return wid;
+        });
+      });
+      readAloudInfo.recorded = Object.keys(heardSentence).length;
+    }
+
     var homeLanguages = Array.isArray(cfg.homeLanguages)
       ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(Boolean).slice(0, 6)
       : [];
@@ -4581,6 +5260,7 @@
     var mazeMeta = mode === 'probe'
       ? { everyN: everyN, untimed: untimed, includeWarmup: includeWarmup }
       : { everyN: everyN, passage: generated.passage };
+    if (readAloudInfo) mazeMeta.readAloud = readAloudInfo;
     if (discontinueAfter3Errors) mazeMeta.discontinueAfter3Errors = true;
     if (canonical) {
       mazeMeta.passageId = canonical.id;
@@ -4597,7 +5277,7 @@
       mode: mode,
       blocks: [{ activity: 'maze_reading', items: finalItems }],
       activityTitles: { maze_reading: 'Maze Reading' },
-      audio: {},
+      audio: readAloudAudio || {},
       images: {},
       feedback: { correct: [], retry: null },
       mazeMeta: mazeMeta,
@@ -4611,7 +5291,7 @@
         scoreUnit: 'items_correct',
         allowSkip: true,
         scoringVersion: 1,
-        formVersion: 1,
+        formVersion: 2, // 2 = wrong choices matched on length, 2026-11-29
         untimed: untimed,
         usualTimeLimitS: DEFAULT_TIME_LIMIT_S,
       };
@@ -4622,6 +5302,47 @@
     if (hasGlossary) lesson.bilingualGlossary = bilingualGlossary;
     if (cfg.stationMode === true) lesson.stationMode = true;
     return lesson;
+  }
+
+  // 2026-11-29: "Hear the directions" on the Get ready screen of a Maze check, from the same recordings as the math
+  // checks (packets_check_directions.js: { clips: { line: data URI } }). The lines are the screen's own: the Maze
+  // directions, the time line and the one-try line. Every line needs a recording of exactly its words, or the file gets
+  // none (a translated screen, a missing clip). A time with no recording of its own (a custom timer) drops only the time
+  // line. Played only when the button is pressed, so a check without audio stays the default for the student.
+  function mazeDirections(lesson, loader, bank, labels) {
+    if (!lesson || lesson.mode !== 'probe' || !bank || typeof bank !== 'object' || !bank.clips || typeof bank.clips !== 'object') return null;
+    if (!loader || typeof loader !== 'object' || !loader.CHECK_LABELS) return null;
+    var copy = function (src) {
+      var out = {};
+      if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+      Object.keys(src).forEach(function (k) { if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') out[k] = src[k]; });
+      return out;
+    };
+    var L = Object.assign({}, copy(loader.CHECK_LABELS), copy(MAZE_LABELS), copy(labels));
+    var txt = function (v) { return typeof v === 'string' ? v : ''; };
+    var n = Math.round(Number(lesson.timeLimitS));
+    var timeLine;
+    if (!(n > 0)) timeLine = txt(L.check_ready_untimed);
+    else {
+      var time = n % 60 === 0 ? (n === 60 ? txt(L.check_one_minute) : txt(L.check_minutes).replace('{n}', n / 60)) : txt(L.check_seconds).replace('{n}', n);
+      timeLine = txt(L.check_ready_timed).replace('{time}', time);
+    }
+    var howLine = txt(L.maze_reading_directions);
+    var tryLine = txt(L.check_ready_one_try);
+    var isAudioUri = function (uri) { return /^data:audio\/(?:mpeg|wav);base64,[A-Za-z0-9+/]+=*$/.test(uri); };
+    var clipFor = function (line) { return line && Object.prototype.hasOwnProperty.call(bank.clips, line) ? txt(bank.clips[line]) : ''; };
+    var lines = [howLine, timeLine, tryLine];
+    var clips = lines.map(clipFor);
+    if (clips.some(function (uri) { return !isAudioUri(uri); })) {
+      var sameTimeWords = ['check_ready_timed', 'check_ready_untimed', 'check_one_minute', 'check_minutes', 'check_seconds'].every(function (k) { return txt(L[k]) === txt(loader.CHECK_LABELS[k]); });
+      if (n > 0 && sameTimeWords && !clipFor(timeLine) && isAudioUri(clips[0]) && isAudioUri(clips[2])) {
+        lines = [howLine, tryLine];
+        clips = [clips[0], clips[2]];
+      } else {
+        return null;
+      }
+    }
+    return { lines: lines, clips: clips, voice: txt(bank.voice).slice(0, 120) || 'a machine voice' };
   }
 
   function buildMazePacket(options) {
@@ -4635,8 +5356,15 @@
     var rawGloss = opts.bilingualGlossary != null ? opts.bilingualGlossary : lesson.bilingualGlossary;
     var hasGloss = !!(rawGloss && typeof rawGloss === 'object' && Object.keys(rawGloss).length > 0);
 
+    // Read aloud travels only in a practice file made with it. The device voice goes in only when a sentence has no
+    // recording (a teacher's own passage), and reads only those sentences.
+    var raMeta = !isProbe && lesson.mazeMeta && lesson.mazeMeta.readAloud && typeof lesson.mazeMeta.readAloud === 'object' ? lesson.mazeMeta.readAloud : null;
+    var raItems = raMeta ? ((lesson.blocks[0] && lesson.blocks[0].items) || []) : [];
+    var raVoice = !!raMeta && raItems.some(function (it) { return it && !it.sayAudio; });
+
     var buildOpts = {
-      extraAdapters: isProbe ? undefined : ADAPTERS,
+      extraAdapters: isProbe ? undefined : (raMeta ? READ_ALOUD_ADAPTERS : ADAPTERS),
+      readAloud: raVoice ? true : undefined,
       adapters: isProbe ? ADAPTERS : undefined,
       core: isProbe ? { soundAnswerMatches: function () { return false; } } : undefined,
       extraCss: EXTRA_CSS,
@@ -4651,6 +5379,14 @@
       stationBilingual: opts.stationBilingual || root.AlloPacketStationBilingual,
     };
 
+    var spoken = isProbe && opts.directions ? mazeDirections(lesson, loader, opts.directions, opts.labels) : null;
+    if (spoken) {
+      lesson.audio = Object.assign({}, lesson.audio || {});
+      lesson.directions = spoken.clips.map(function (uri, i) { var id = 'directions-' + (i + 1); lesson.audio[id] = uri; return id; });
+      buildOpts.labels = Object.assign({ about_never: 'It never uses the microphone or the camera. It has no cookies and runs no AI. The voice that reads the directions is a set of recordings made ahead of time with a computer voice; this file makes no speech itself.' }, opts.labels || {});
+      buildOpts.attributions = ['Recordings of the directions: made ahead of time with ' + spoken.voice + '. No person has listened to each one.'];
+    }
+
     var baseHtml = loader.buildHtml(lesson, buildOpts);
     var cleanLearner = codeName(opts.learner || '');
     var html = cleanLearner ? withCodeName(baseHtml, cleanLearner) : baseHtml;
@@ -4660,8 +5396,21 @@
     var allItems = (lesson.blocks[0] && lesson.blocks[0].items) || [];
     var scoredCount = allItems.filter(function (it) { return !it.practice; }).length;
     var warmupCount = allItems.length - scoredCount;
+    var readAloudOut;
+    if (raMeta) {
+      var clipBytes = 0;
+      Object.keys(lesson.audio || {}).forEach(function (id) { clipBytes += String(lesson.audio[id]).length; });
+      readAloudOut = {
+        sentences: Number(raMeta.sentences) || 0,
+        recorded: Number(raMeta.recorded) || 0,
+        words: Number(raMeta.words) || 0,
+        wordsRecorded: Number(raMeta.wordsRecorded) || 0,
+        deviceVoice: raVoice,
+        clipBytes: clipBytes,
+      };
+    }
 
-    return {
+    var built = {
       html: html,
       baseHtml: baseHtml,
       bytes: bytes,
@@ -4673,7 +5422,10 @@
       itemCount: scoredCount,
       warmupCount: warmupCount,
       revision: lesson.revision,
+      spoken: spoken ? spoken.lines : null,
     };
+    if (readAloudOut) built.readAloud = readAloudOut;
+    return built;
   }
 
   function readMazePacket(input, verifyCore) {
@@ -4768,6 +5520,7 @@
       passageId: typeof meta.passageId === 'string' ? meta.passageId : '',
       benchmarkBand: typeof meta.benchmarkBand === 'string' ? meta.benchmarkBand : '',
       itemCount: scoredItems.length,
+      readAloud: mode === 'practice' && !!(meta.readAloud && typeof meta.readAloud === 'object'),
       notes: notes,
     };
   }
@@ -4816,6 +5569,7 @@
     ADAPTERS: ADAPTERS,
     EXTRA_CSS: EXTRA_CSS,
     MAZE_LABELS: MAZE_LABELS,
+    mazeDirections: mazeDirections,
     WARMUP_ITEMS: WARMUP_ITEMS,
     passages: passages,
     passageById: passageById,
@@ -4828,6 +5582,9 @@
     lessonFromMaze: lessonFromMaze,
     buildMazePacket: buildMazePacket,
     readMazePacket: readMazePacket,
+    readAloudTexts: readAloudTexts,
+    readAloudWords: readAloudWords,
+    readAloudPlan: readAloudPlan,
     codeName: codeName,
     withCodeName: withCodeName,
     fileName: fileName,

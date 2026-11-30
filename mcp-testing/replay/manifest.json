@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "purpose": "Real public documents whose model answers are recorded, so the full remediation pipeline can be re-run without a model. See README.md.",
+  "sourceFiles": "The PDFs are not stored in git (mcp-testing/corpus/*/*.pdf is ignored). Each entry gives the public url and the sha256 the file must have; \"check\" verifies both.",
+  "documents": [
+    {
+      "id": "ed-parent-guide-idea",
+      "shape": "letter",
+      "pages": 2,
+      "why": "Two-page federal policy letter. Smallest document; the first one to record.",
+      "source": "mcp-testing/corpus/born-digital/ed-parent-guide-idea.pdf",
+      "sha256": "31910c54e4b52fea0b8c79d08a9a707ab43f413261b3ae15335d82c1fd0753a5",
+      "bytes": 64871,
+      "url": "https://sites.ed.gov/idea/files/policy_speced_guid_idea_memosdcltrs_iep-translation-06-14-2016.pdf",
+      "license": "US Government work (public domain)"
+    },
+    {
+      "id": "irs-f1040",
+      "shape": "form",
+      "pages": 2,
+      "why": "Fillable tax form: dense fields, tiny labels, two columns of boxes.",
+      "source": "mcp-testing/corpus/forms/irs-f1040.pdf",
+      "sha256": "3d31c226df0d189ced80e039d01cf0f8820c1019681a0f0ca6264de277b7e982",
+      "bytes": 220237,
+      "url": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
+      "license": "US Government work (public domain)"
+    },
+    {
+      "id": "ohchr-udhr-hebrew",
+      "shape": "right-to-left",
+      "pages": 4,
+      "why": "Hebrew text, right-to-left.",
+      "source": "mcp-testing/corpus/born-digital/ohchr-udhr-hebrew.pdf",
+      "sha256": "d38e6f39e98af665f49157796b6cd807dacec381ca1e35157a6453e0292e49a8",
+      "bytes": 29785,
+      "url": "https://www.ohchr.org/sites/default/files/UDHR/Documents/UDHR_Translations/hbr.pdf",
+      "license": "UN OHCHR; UDHR text is public domain; local test use only"
+    },
+    {
+      "id": "irs-f1040-1913-scan",
+      "shape": "typeset-form",
+      "pages": 4,
+      "why": "Typeset copy of the 1913 form: it has a real text layer despite its name, with pages of 3 to 6 text columns and ruled schedules.",
+      "source": "mcp-testing/corpus/scanned/irs-f1040-1913-scan.pdf",
+      "sha256": "7bb00943803f5cecc34782145cd75dfd8feaa07a1c4daadeab2689f0980f810b",
+      "bytes": 129985,
+      "url": "https://www.irs.gov/pub/irs-prior/f1040--1913.pdf",
+      "license": "US Government work (public domain)"
+    },
+    {
+      "id": "irs-f1040-1954-scan",
+      "shape": "scan",
+      "pages": 4,
+      "why": "True image-only scan (four fax-compressed page images, no fonts): every page goes through OCR.",
+      "source": "mcp-testing/corpus/scanned/irs-f1040-1954-scan.pdf",
+      "sha256": "5f610bb8dc37598d1d296da4ef46914e1aea618db45747b594f603a0e4c187dc",
+      "bytes": 502650,
+      "url": "https://www.irs.gov/pub/irs-prior/f1040--1954.pdf",
+      "license": "US Government work (public domain)"
+    },
+    {
+      "id": "fda-nexium-prea-letter",
+      "shape": "letter-tables",
+      "pages": 7,
+      "why": "Agency letter with redaction boxes and table rows drawn as positioned text.",
+      "source": "mcp-testing/corpus/figures/fda-nexium-prea-letter.pdf",
+      "sha256": "c2c6b405b820fce4ea338ebb2f62de3b3696bd68d465f19d480038a903c5c7b1",
+      "bytes": 170089,
+      "url": "https://www.fda.gov/media/135691/download",
+      "license": "US Government work (public domain)"
+    },
+    {
+      "id": "ohchr-udhr-english",
+      "shape": "articles",
+      "pages": 8,
+      "why": "Eight pages: the longest document that still takes the single-call structure path.",
+      "source": "mcp-testing/corpus/born-digital/ohchr-udhr-english.pdf",
+      "sha256": "e75f479c5cc632e88dcf3da247bbef96b093462610c0eee53d281f1fe379661c",
+      "bytes": 195195,
+      "url": "https://www.ohchr.org/sites/default/files/UDHR/Documents/UDHR_Translations/eng.pdf",
+      "license": "UN OHCHR; UDHR text is public domain; local test use only"
+    },
+    {
+      "id": "ohchr-udhr-spanish",
+      "shape": "articles-chunked",
+      "pages": 9,
+      "why": "Nine pages: the shortest document that takes the chunked structure path (3 chunks).",
+      "source": "mcp-testing/corpus/born-digital/ohchr-udhr-spanish.pdf",
+      "sha256": "bdb502756316c23f418f0f2a5a4855ebefc08b6f67e05028f187cd6e3357268e",
+      "bytes": 186317,
+      "url": "https://www.ohchr.org/sites/default/files/UDHR/Documents/UDHR_Translations/spn.pdf",
+      "license": "UN OHCHR; UDHR text is public domain; local test use only"
+    },
+    {
+      "id": "ohchr-udhr-urdu",
+      "shape": "right-to-left",
+      "pages": 7,
+      "why": "Urdu in Nastaliq script, right-to-left.",
+      "source": "mcp-testing/corpus/born-digital/ohchr-udhr-urdu.pdf",
+      "sha256": "551fdac248735b79ce87811c6cab873c95b741da2e82c38fb263474d7965dc76",
+      "bytes": 296273,
+      "url": "https://www.ohchr.org/sites/default/files/UDHR/Documents/UDHR_Translations/urd.pdf",
+      "license": "UN OHCHR; UDHR text is public domain; local test use only"
+    },
+    {
+      "id": "uscis-civics-100q",
+      "shape": "lists",
+      "pages": 11,
+      "why": "Numbered questions with bulleted answers and a repeated footer note.",
+      "source": "mcp-testing/corpus/born-digital/uscis-civics-100q.pdf",
+      "sha256": "a19050dcb6f64f97596c75089459de3a5ff8a84606924b26f149669ac7c4a379",
+      "bytes": 302640,
+      "url": "https://www.uscis.gov/sites/default/files/document/questions-and-answers/100q.pdf",
+      "license": "US Government work (public domain)"
+    },
+    {
+      "id": "nist-cyber-framework-quickstart",
+      "shape": "page-range",
+      "pages": 6,
+      "why": "First 6 of 32 pages of the NIST Cybersecurity Framework 2.0 (CSWP 29): cover, front matter, contents, preface. Exercises a page-range run; the file name in the corpus says quick start, but the file is the full framework.",
+      "source": "mcp-testing/corpus/tables/nist-cyber-framework-quickstart.pdf",
+      "sha256": "3c31f46fee98cac0c4323453e5109291a213b4de7fef8c058af9bf67f717433c",
+      "bytes": 1518858,
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+      "license": "US Government work (public domain)",
+      "options": {
+        "page_range": "1-6"
+      }
+    },
+    {
+      "id": "nces-condition-of-education",
+      "shape": "long-report",
+      "pages": 12,
+      "why": "Statistical report with data tables and charts: first 12 of 54 pages.",
+      "source": "mcp-testing/corpus/tables/nces-condition-of-education.pdf",
+      "sha256": "1af930c7316af4c17c67b61d080741e4ac5b99c6b1f8e2af217a97a9c6664700",
+      "bytes": 2126802,
+      "url": "https://nces.ed.gov/pubs2023/2023144.pdf",
+      "license": "US Government work (public domain)",
+      "options": {
+        "page_range": "1-12"
+      }
+    }
+  ]
+}

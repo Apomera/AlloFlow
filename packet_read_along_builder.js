@@ -782,6 +782,28 @@
     }
     return out;
   }
+  // 2026-11-29: the choices of a multiple-choice question go into the student file in a fixed mixed order. A teacher
+  // types the right answer first and the form's "right answer" starts at A, so the first button was nearly always
+  // right. The order depends only on the question and its choices (sorted, then mixed: xorshift32 seeded by FNV-1a,
+  // as in packet_vocab_builder.js): the same file every time it is made, and the same again when a saved file is
+  // opened and made again. answer moves with its choice. A choice that points at the others ("All of the above")
+  // stays last. True / False and the teacher's own list (lessonFromReadAlong().questions) keep their order.
+  var LAST_CHOICE = /\bof the above\b|\b(?:all|none|both|neither) of (?:these|them)\b|\b(?:las|los) anteriores\b/i;
+  function mixChoices(q) {
+    if (!q || q.kind !== 'mc' || !Array.isArray(q.choices) || q.choices.length < 2) return q;
+    var idx = [], last = [];
+    q.choices.forEach(function (c, i) { (LAST_CHOICE.test(c) ? last : idx).push(i); });
+    idx.sort(function (a, b) { return q.choices[a] < q.choices[b] ? -1 : q.choices[a] > q.choices[b] ? 1 : a - b; });
+    var s = parseInt(fnv(text(q.prompt) + '|' + idx.map(function (i) { return q.choices[i]; }).join('|')), 16) || 1;
+    for (var i = idx.length - 1; i > 0; i--) {
+      s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0;
+      var j = s % (i + 1), t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+    }
+    idx = idx.concat(last);
+    var out = Object.assign({}, q, { choices: idx.map(function (i) { return q.choices[i]; }) });
+    if (typeof q.answer === 'number') out.answer = idx.indexOf(q.answer);
+    return out;
+  }
 
   // Builds a compact per-page glossary from an offline dictionary lookup(word) -> { word, pos, def, example } | null
   // and optional offline picture lookup(word) -> { uri, label, set, credit } | null.
@@ -946,7 +968,7 @@
     var questions = cleanQuestions(questionsRaw, { maxPage: pages.length, maxSentences: sentences.length });
     var questionsByPage = pages.map(function () { return []; });
     questions.forEach(function (q) {
-      var qCopy = Object.assign({}, q);
+      var qCopy = Object.assign({}, mixChoices(q));
       var qAudioRaw = Object.prototype.hasOwnProperty.call(questionClipsIn, q.id) ? questionClipsIn[q.id]
         : (Object.prototype.hasOwnProperty.call(questionClipsIn, q.prompt) ? questionClipsIn[q.prompt] : null);
       if (qAudioRaw) {

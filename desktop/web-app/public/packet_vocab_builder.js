@@ -770,6 +770,10 @@
       return '';
     }
     if (!row.def) return row.inBank ? 'It has no meaning.' : 'Type a meaning for it.';
+    // 2026-11-29: a meaning that uses the word itself gives the answer away in both question kinds (the right choice
+    // is the only one with the word in it; the question holds its own answer). The bank's own meanings are checked
+    // for this when it is built; a meaning a teacher types never was. The same test the wrong answers get.
+    if ((type === 'meaning' || type === 'word') && namesWord([row.def], row.word, null)) return 'Its meaning uses the word "' + row.word + '" itself. Change the meaning so it does not give the answer.';
     var minWrong = row.customWrong ? 2 : WRONG;
     if (row.wrong.length < minWrong) return 'It needs ' + minWrong + ' wrong answers. Add more words to the list, so their meanings can be used.';
     if (type === 'blank') {

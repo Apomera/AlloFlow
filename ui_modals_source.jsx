@@ -2169,10 +2169,12 @@ const StudentEntryModal = React.memo(({ isOpen, onClose, onConfirm }) => {
   // New English wording, without dropping a pack's existing translation of the old key.
   const entryFresh = (key, oldKey, oldEnglish, english) => {
     const read = (k) => { try { const v = k ? t(k) : ''; return typeof v === 'string' && v && v !== k ? v : ''; } catch (_) { return ''; } };
-    const fresh = read(key);
-    if (fresh) return fresh;
     const old = read(oldKey);
-    return old && old !== oldEnglish ? old : english;
+    const kept = old && old !== oldEnglish ? old : '';
+    const fresh = read(key);
+    // A pack without the new key gets its English from ui_strings: keep that pack's old translation.
+    if (fresh && fresh !== oldKey && (fresh !== english || !kept)) return fresh;
+    return kept || english;
   };
   if (!isOpen) return null;
   return (

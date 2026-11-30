@@ -871,6 +871,237 @@
     };
   }
 
+  // ---- Visuals pass 2026-11-29: pure picture models. Every drawn value is read from the same
+  // CELL_TYPES evidence / real snapshot the numbers use; positions stay illustrative. ----
+  var VIS_BIN_LABELS = ['0-24', '25-49', '50-74', '75-100'];
+  var VIS_RAMP_LIGHT = ['#cfe9f2', '#7bc3d6', '#1f7fa6', '#0b3d5c'];
+  var VIS_RAMP_DARK = ['#3b4f6e', '#2b8fb3', '#5ad1e6', '#f0fdff'];
+  var VIS_RAMP_HC = ['#5c5c00', '#9e9e00', '#d6d600', '#ffff00'];
+  var VIS_TEACHING_DOTS = 14;
+  var VIS_REAL_CELLS_PER_DOT = 20;
+  function visNum(value) {
+    if (value === null || value === undefined || value === '') return null;
+    var n = Number(value);
+    return isFinite(n) ? n : null;
+  }
+  function visClamp100(value) {
+    var n = visNum(value);
+    return n === null ? 0 : Math.max(0, Math.min(100, n));
+  }
+  function visShadeBin(value) {
+    var n = visClamp100(value);
+    return n >= 75 ? 3 : n >= 50 ? 2 : n >= 25 ? 1 : 0;
+  }
+  function visDotRadius(value, maxR) {
+    var n = visClamp100(value);
+    if (n <= 0) return 0;
+    return Math.round(Math.max(1.6, maxR * Math.sqrt(n / 100)) * 100) / 100;
+  }
+  function visSeed(text) {
+    var hash = 2166136261;
+    var str = String(text || '');
+    for (var i = 0; i < str.length; i++) { hash ^= str.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+    return hash >>> 0;
+  }
+  function visRng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function visSpread(count) {
+    return count > 1 ? Math.round((9 + 4.6 * Math.sqrt(count)) * 10) / 10 : 9;
+  }
+  // Deterministic sunflower spread around the illustrative cluster center.
+  function visClusterPoints(cell, count) {
+    var n = Math.max(0, Math.floor(Number(count) || 0));
+    var cx = cell.center[0], cy = cell.center[1];
+    if (n === 1) return [[cx, cy]];
+    var rng = visRng(visSeed(cell.id));
+    var spread = visSpread(n);
+    var points = [];
+    for (var i = 0; i < n; i++) {
+      var angle = i * 2.399963 + rng() * 0.5;
+      var radius = spread * Math.sqrt((i + 0.5) / n) * (0.85 + rng() * 0.3);
+      points.push([Math.round((cx + Math.cos(angle) * radius) * 10) / 10, Math.round((cy + Math.sin(angle) * radius) * 10) / 10]);
+    }
+    return points;
+  }
+  function visRealOn(mode, tissue, snapshot) {
+    return mode === 'real' && tissue.id === 'pancreas' && !!(snapshot && snapshot.cellTypes && typeof snapshot.cellTypes === 'object');
+  }
+  function visMapModel(tissueId, mode, snapshot, geneId, realMetric) {
+    var tissue = tissueById(tissueId);
+    var real = visRealOn(mode, tissue, snapshot);
+    var metric = real ? (realMetric === 'detectionPct' ? 'detectionPct' : 'relativeMeanPct') : 'teaching';
+    var gene = tissue.genes.filter(function (item) { return item.id === geneId; })[0] || tissue.genes[0];
+    return {
+      mode: real ? 'real' : 'teaching',
+      metric: metric,
+      geneId: gene.id,
+      cellsPerDot: real ? VIS_REAL_CELLS_PER_DOT : null,
+      clusters: tissue.cells.map(function (cell, index) {
+        var agg = real ? snapshot.cellTypes[cell.id] : null;
+        var available = !real || !!(agg && agg.available);
+        var cellCount = real && available ? Math.max(0, Math.floor(visNum(agg.cellCount) || 0)) : null;
+        var dotCount = !available ? 0 : real ? Math.max(1, Math.round(cellCount / VIS_REAL_CELLS_PER_DOT)) : VIS_TEACHING_DOTS;
+        var value = !available ? null : visNum(real ? realEvidence(snapshot, cell.id, gene.id, metric) : markerStrength(cell.id, gene.id, tissue.id));
+        var lit = value === null ? 0 : metric === 'detectionPct' ? Math.round(dotCount * visClamp100(value) / 100) : dotCount;
+        // Which dots are filled: a fixed shuffle, so detected cells are scattered through the cluster.
+        var litRng = visRng(visSeed(cell.id + ':lit'));
+        var order = [];
+        for (var k = 0; k < dotCount; k++) order.push({ index: k, key: litRng() });
+        order.sort(function (x, y) { return x.key - y.key; });
+        var on = [];
+        for (var m = 0; m < dotCount; m++) on.push(false);
+        order.slice(0, lit).forEach(function (item) { on[item.index] = true; });
+        return {
+          cellId: cell.id,
+          label: cell.label,
+          number: index + 1,
+          center: cell.center,
+          available: available,
+          cellCount: cellCount,
+          dotCount: dotCount,
+          spread: visSpread(dotCount),
+          value: value,
+          lit: lit,
+          on: on,
+          bin: value === null ? -1 : visShadeBin(value),
+          ring: value === null ? 'none' : value >= 50 ? 'solid' : value >= 25 ? 'dashed' : 'none',
+          points: visClusterPoints(cell, dotCount)
+        };
+      })
+    };
+  }
+  function visDotPlotModel(tissueId, mode, snapshot) {
+    var tissue = tissueById(tissueId);
+    var real = visRealOn(mode, tissue, snapshot);
+    return {
+      mode: real ? 'real' : 'teaching',
+      tissueId: tissue.id,
+      genes: tissue.genes.map(function (gene) { return gene.id; }),
+      rows: tissue.cells.map(function (cell) {
+        var agg = real ? snapshot.cellTypes[cell.id] : null;
+        var available = !real || !!(agg && agg.available && agg.genes);
+        return {
+          cellId: cell.id,
+          label: cell.label,
+          marker: cell.marker,
+          available: available,
+          cellCount: real && available ? visNum(agg.cellCount) : null,
+          dots: tissue.genes.map(function (gene) {
+            var sizeValue = null, shadeValue = null;
+            if (available && real) {
+              sizeValue = visNum(realEvidence(snapshot, cell.id, gene.id, 'detectionPct'));
+              shadeValue = visNum(realEvidence(snapshot, cell.id, gene.id, 'relativeMeanPct'));
+            } else if (available) {
+              sizeValue = shadeValue = visNum(markerStrength(cell.id, gene.id, tissue.id));
+            }
+            return { geneId: gene.id, sizeValue: sizeValue, shadeValue: shadeValue, r: sizeValue === null ? 0 : visDotRadius(sizeValue, 12), bin: shadeValue === null ? -1 : visShadeBin(shadeValue) };
+          })
+        };
+      })
+    };
+  }
+  function visCompareModel(tissueId, mode, snapshot, realMetric, aId, bId) {
+    var tissue = tissueById(tissueId);
+    var real = visRealOn(mode, tissue, snapshot);
+    var metric = real ? (realMetric === 'detectionPct' ? 'detectionPct' : 'relativeMeanPct') : 'teaching';
+    var cellA = cellById(aId, tissue.id), cellB = cellById(bId, tissue.id);
+    function valueFor(cell, geneId) {
+      if (!real) return visNum(markerStrength(cell.id, geneId, tissue.id));
+      return visNum(realEvidence(snapshot, cell.id, geneId, metric));
+    }
+    var rows = tissue.genes.map(function (gene) {
+      var a = valueFor(cellA, gene.id), b = valueFor(cellB, gene.id);
+      return { geneId: gene.id, a: a, b: b, diff: a === null || b === null ? null : Math.abs(a - b) };
+    });
+    var biggest = rows.filter(function (row) { return row.diff !== null; }).sort(function (x, y) { return y.diff - x.diff; })[0] || null;
+    return {
+      mode: real ? 'real' : 'teaching', metric: metric, aId: cellA.id, bId: cellB.id,
+      aAvailable: rows.some(function (row) { return row.a !== null; }),
+      bAvailable: rows.some(function (row) { return row.b !== null; }),
+      rows: rows,
+      biggestGeneId: biggest ? biggest.geneId : null
+    };
+  }
+  function visMysteryModel(tissueId, challenge, answerId) {
+    var tissue = tissueById(tissueId);
+    var profile = (challenge && challenge.profile) || {};
+    var committed = !!answerId && tissue.cells.some(function (cell) { return cell.id === answerId; });
+    var model = {
+      committed: committed,
+      profile: tissue.genes.map(function (gene) { return { geneId: gene.id, value: visClamp100(profile[gene.id]) }; }),
+      references: tissue.cells.map(function (cell) {
+        return { cellId: cell.id, label: cell.label, values: tissue.genes.map(function (gene) { return visClamp100(cell.evidence[gene.id]); }) };
+      }),
+      ranking: null,
+      bestId: null
+    };
+    if (committed) {
+      var ranking = classifyExpression(profile, tissue.id);
+      model.ranking = ranking.map(function (row) { return { id: row.id, label: row.label, pct: Math.round(row.score * 100) }; });
+      model.bestId = ranking[0] ? ranking[0].id : null;
+    }
+    return model;
+  }
+  function visCrossModel(lensId) {
+    var lens = lensById(lensId);
+    var panels = lens.members.map(function (member) {
+      var memberTissue = tissueById(member.tissueId);
+      var cell = cellById(member.cellId, member.tissueId);
+      return {
+        tissueId: memberTissue.id, tissueLabel: memberTissue.label, cellId: cell.id, cellLabel: cell.label, marker: cell.marker,
+        bars: memberTissue.genes.map(function (gene) { return { geneId: gene.id, value: visClamp100(cell.evidence[gene.id]), isMarker: gene.id === cell.marker }; })
+      };
+    });
+    var shared = [];
+    panels.forEach(function (panel) {
+      panel.bars.forEach(function (bar) {
+        var tissues = panels.filter(function (other) { return other.bars.some(function (item) { return item.geneId === bar.geneId; }); }).map(function (other) { return other.tissueLabel; });
+        if (tissues.length > 1 && !shared.some(function (item) { return item.geneId === bar.geneId; })) shared.push({ geneId: bar.geneId, tissues: tissues });
+      });
+    });
+    return { lensId: lens.id, panels: panels, sharedGenes: shared };
+  }
+  function visDesignModel(config) {
+    var safe = config && typeof config === 'object' ? config : {};
+    function pick(fieldId) {
+      var field = DESIGN_FIELDS.filter(function (item) { return item.id === fieldId; })[0];
+      var option = field.options.filter(function (item) { return item.value === safe[fieldId]; })[0] || field.options[0];
+      return option.value;
+    }
+    var donors = Number(pick('donors'));
+    var regions = Number(pick('regions'));
+    var batchPlan = pick('batchPlan');
+    var groupA = Math.ceil(donors / 2), groupB = donors - groupA;
+    function split(total, parts) {
+      var out = [];
+      for (var i = 0; i < parts; i++) out.push(Math.floor(total / parts) + (i < total % parts ? 1 : 0));
+      return out;
+    }
+    var batches;
+    if (batchPlan === 'confounded') batches = [{ a: groupA, b: 0 }, { a: 0, b: groupB }];
+    else {
+      // Never draw an empty batch: with very few donors there are fewer batches than planned.
+      var parts = Math.max(1, Math.min(batchPlan === 'replicated' ? 3 : 2, groupA));
+      var aSplit = split(groupA, parts), bSplit = split(groupB, parts);
+      batches = aSplit.map(function (a, i) { return { a: a, b: bSplit[i] }; });
+    }
+    return {
+      donors: donors, regions: regions, preparation: pick('preparation'), depth: pick('depth'), batchPlan: batchPlan, question: pick('question'),
+      groupA: groupA, groupB: groupB,
+      batches: batches.map(function (batch, i) { return { label: 'Batch ' + (i + 1), a: batch.a, b: batch.b, mixed: batch.a > 0 && batch.b > 0 }; }),
+      confounded: batches.every(function (batch) { return !(batch.a > 0 && batch.b > 0); }),
+      allMixed: batches.every(function (batch) { return batch.a > 0 && batch.b > 0; })
+    };
+  }
+
   try {
     window.__alloCellAtlasPure = {
       SOURCE: SOURCE,
@@ -901,7 +1132,17 @@
       wilsonInterval: wilsonInterval,
       replicateDetectionSummary: replicateDetectionSummary,
       classifyExpression: classifyExpression,
-      markerStrength: markerStrength
+      markerStrength: markerStrength,
+      VIS_BIN_LABELS: VIS_BIN_LABELS,
+      VIS_REAL_CELLS_PER_DOT: VIS_REAL_CELLS_PER_DOT,
+      visShadeBin: visShadeBin,
+      visDotRadius: visDotRadius,
+      visMapModel: visMapModel,
+      visDotPlotModel: visDotPlotModel,
+      visCompareModel: visCompareModel,
+      visMysteryModel: visMysteryModel,
+      visCrossModel: visCrossModel,
+      visDesignModel: visDesignModel
     };
   } catch (_) {}
 
@@ -958,6 +1199,13 @@
       '.cal-next-step button,.cal-self-check-options button,.cal-choice,.cal-replicate-tab,.cal-panel-builder>summary,.cal-stability>summary,.cal-pseudo>summary{min-height:44px}',
       '.theme-contrast .cal-shell :focus-visible{outline:3px solid #ffff00!important;outline-offset:3px}',
       '@media(forced-colors:active){.cal-shell :focus-visible{outline:3px solid Highlight!important;outline-offset:3px}.cal-shell button,.cal-shell select,.cal-shell textarea,.cal-route-bar{border:1px solid ButtonText!important}}',
+      '.cal-fig{margin-top:12px;padding:12px;border:1px solid #bcccdc;border-radius:14px;background:#fff;color:#102a43}.cal-fig-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:8px}.cal-fig-head h4{margin:0;font-size:15px;color:#102a43}.cal-fig-badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:900;line-height:1.3}.cal-fig-badge[data-mode=teaching]{background:#fef3c7;color:#78350f;border:1px solid #d97706}.cal-fig-badge[data-mode=real]{background:#dcfce7;color:#14532d;border:1px solid #16a34a}.cal-fig-badge[data-mode=schematic]{background:#e0e7ff;color:#312e81;border:1px solid #6366f1}.cal-fig svg{display:block;width:100%;height:auto}.cal-fig-narrow{max-width:470px}.cal-fig-split{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:16px;align-items:start}.cal-fig-note{margin:8px 0 0;color:#334e68;font-size:13px;line-height:1.5}.cal-fig-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;color:#243b53;font-size:13px;line-height:1.4}.cal-fig-legend>span{display:inline-flex;align-items:center;gap:5px}.cal-fig-legend svg{display:inline-block;width:auto}.cal-fig details{margin-top:6px}.cal-fig summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:#075985;font-size:13px;font-weight:900}.cal-fig .cal-table{font-size:12px}.cal-fig .cal-table th,.cal-fig .cal-table td{padding:6px}',
+      '.cal-map-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px 0}.cal-map-head .cal-map-gene{color:#e0f2fe;font-size:13px;font-weight:900}.cal-map .cal-lbl-full{font-size:13px;font-weight:900}.cal-map .cal-lbl-num{display:none;font-size:26px;font-weight:950}.cal-map .cal-axis{font-size:11px}',
+      '.cal-map-key{margin-top:8px;padding:10px;border:1px solid #bae6fd;border-radius:10px;background:#f0f9ff;color:#0f3b4d;font-size:13px;line-height:1.45}.cal-map-key ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 12px;margin:8px 0 0;padding:0;list-style:none}.cal-map-key li{display:flex;gap:6px;align-items:baseline}.cal-map-key li b{min-width:1.3em}.cal-map-key li[data-selected=true]{font-weight:900;text-decoration:underline}',
+      '.cal-crossfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cal-crossfig-panel{padding:8px;border:1px solid #d9e2ec;border-radius:12px;background:#f8fafc}.cal-crossfig-panel h5{margin:0 0 4px;color:#102a43;font-size:13px;line-height:1.35}',
+      '@media(max-width:850px){.cal-map .cal-lbl-full{font-size:17px}.cal-map .cal-axis{font-size:14px}.cal-crossfig,.cal-fig-split{grid-template-columns:minmax(0,1fr)}}',
+      '@media(max-width:560px){.cal-map .cal-lbl-full,.cal-map .cal-axis{display:none}.cal-map .cal-lbl-num{display:inline}.cal-butterfly-wrap{padding:8px}.cal-fig{padding:9px}}',
+      '.theme-contrast .cal-fig,.theme-contrast .cal-map-key,.theme-contrast .cal-crossfig-panel,.theme-contrast .cal-fig-badge{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}.theme-contrast .cal-fig :is(h4,h5,p,span,summary,li,b,strong,caption,th,td),.theme-contrast .cal-map-key :is(p,span,li,b,strong){color:#ffff00!important}',
       '@media(prefers-reduced-motion:reduce){.cal-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}'
     ].join('');
     if (document.head) document.head.appendChild(style);
@@ -2300,8 +2548,437 @@
                   : 'That interpretation treats a designed stress grid as biological sampling. These 256 cases were constructed, not observed from donors or replicate experiments.'))));
       }
 
+      // ---- Visuals pass 2026-11-29: figures drawn from the vis*Model helpers (same data as the numbers) ----
+      function visFmt(value) {
+        var n = visNum(value);
+        return n === null ? 'n/a' : String(Math.round(n * 10) / 10);
+      }
+      function visBadge(mode) {
+        var text = mode === 'real'
+          ? __alloT('stem.cellatlas.vis1129_badge_real', 'Real data: Muraro 2016 pancreas snapshot')
+          : mode === 'schematic'
+            ? __alloT('stem.cellatlas.vis1129_badge_schematic', 'Schematic of your choices, not data')
+            : __alloT('stem.cellatlas.vis1129_badge_teaching', 'Curated teaching model, not measurements');
+        return h('span', { className: 'cal-fig-badge', 'data-mode': mode }, text);
+      }
+      function visWrap(text, maxChars) {
+        var lines = [];
+        var line = '';
+        String(text || '').split(/\s+/).filter(Boolean).forEach(function (word) {
+          if (!line) line = word;
+          else if ((line + ' ' + word).length <= maxChars) line += ' ' + word;
+          else { lines.push(line); line = word; }
+        });
+        if (line) lines.push(line);
+        return lines.length > 2 ? [lines[0], lines.slice(1).join(' ')] : lines;
+      }
+      function visMetricWords(mode, metric) {
+        if (mode !== 'real') return __alloT('stem.cellatlas.vis1129_metric_teaching', 'teaching score (0-100)');
+        return metric === 'detectionPct'
+          ? __alloT('stem.cellatlas.vis1129_metric_detect', 'percent of cells with the RNA detected')
+          : __alloT('stem.cellatlas.vis1129_metric_mean', 'average level, as a percent of the top cell type');
+      }
+      function visSwatch(fill, stroke, r, bg) {
+        return h('svg', { width: 20, height: 20, viewBox: '0 0 20 20', 'aria-hidden': 'true', focusable: 'false' },
+          h('rect', { x: 0, y: 0, width: 20, height: 20, rx: 4, fill: bg }),
+          h('circle', { cx: 10, cy: 10, r: r, fill: fill, stroke: stroke, strokeWidth: 1 }));
+      }
+
+      function renderAtlasMap() {
+        var isHC = !!(ctx && ctx.isContrast);
+        var model = visMapModel(tissue.id, evidenceMode, realSnapshot, selectedGene.id, realMetric);
+        var ramp = isHC ? VIS_RAMP_HC : VIS_RAMP_DARK;
+        var metricWords = visMetricWords(model.mode, model.metric);
+        var gridStroke = isHC ? '#333333' : '#16324f';
+        return h('div', { className: 'cal-map-wrap', 'data-cal-fig': 'map', 'data-mode': model.mode, style: isHC ? { background: '#000', borderColor: '#ffff00' } : undefined },
+          h('div', { className: 'cal-map-head' },
+            visBadge(model.mode),
+            h('span', { className: 'cal-map-gene', style: isHC ? { color: '#ffff00' } : undefined }, __alloT('stem.cellatlas.vis1129_map_gene', 'Dots shaded by gene') + ' ' + selectedGene.id)),
+          h('svg', { className: 'cal-map', viewBox: '0 0 680 430', role: 'group', 'aria-labelledby': 'cal-svg-title cal-svg-desc' },
+            h('title', { id: 'cal-svg-title' }, tissue.mapAria),
+            h('desc', { id: 'cal-svg-desc' }, (model.mode === 'real' ? 'Real snapshot. ' : 'Curated teaching model. ') + 'Eight numbered cell-type clusters. Dot shade shows ' + metricWords + ' for ' + selectedGene.id + '. Coordinates are illustrative, not a published UMAP.'),
+            h('rect', { x: 0, y: 0, width: 680, height: 430, fill: isHC ? '#000000' : '#051526' }),
+            [140, 260, 380, 500, 620].map(function (gx) {
+              return h('line', { key: 'gx-' + gx, x1: gx, y1: 18, x2: gx, y2: 396, stroke: gridStroke, strokeWidth: 0.9, strokeDasharray: '3 5' });
+            }),
+            [90, 170, 250, 330].map(function (gy) {
+              return h('line', { key: 'gy-' + gy, x1: 30, y1: gy, x2: 662, y2: gy, stroke: gridStroke, strokeWidth: 0.9, strokeDasharray: '3 5' });
+            }),
+            h('text', { className: 'cal-axis', x: 15, y: 215, transform: 'rotate(-90 15 215)', textAnchor: 'middle', style: isHC ? { fill: '#ffff00' } : undefined }, 'illustrative expression neighborhood 2'),
+            h('text', { className: 'cal-axis', x: 340, y: 423, textAnchor: 'middle', style: isHC ? { fill: '#ffff00' } : undefined }, 'illustrative expression neighborhood 1'),
+            model.clusters.map(function (cluster) {
+              var cell = localCellById(cluster.cellId);
+              var isSelected = cell.id === selectedCell.id;
+              var cx0 = cluster.center[0], cy0 = cluster.center[1];
+              var spread = cluster.spread;
+              var dotR = 3.2 + 4.3 * visClamp100(cluster.value) / 100;
+              var valueText = cluster.available ? visFmt(cluster.value) : '';
+              var labelFill = isHC ? (isSelected ? '#00ff00' : '#ffff00') : (isSelected ? '#ffffff' : '#cbd5e1');
+              return h('g', {
+                key: cell.id,
+                className: 'cal-cluster',
+                role: 'button',
+                tabIndex: 0,
+                'aria-pressed': isSelected ? 'true' : 'false',
+                'aria-label': cell.label + ', cluster ' + cluster.number + ', ' + selectedGene.id + ' ' + (cluster.available ? metricWords + ' ' + valueText : 'not represented in snapshot') + (model.mode === 'real' && cluster.available ? ', ' + cluster.cellCount + ' real cells' : ''),
+                'data-cluster': cell.id,
+                'data-value': cluster.value === null ? '' : String(cluster.value),
+                'data-dots': String(cluster.dotCount),
+                'data-lit': String(cluster.lit),
+                onClick: function () { chooseCell(cell.id); },
+                onKeyDown: function (event) { if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || (event.nativeEvent && event.nativeEvent.keyCode === 229) || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); chooseCell(cell.id); } }
+              },
+                h('circle', { cx: cx0, cy: cy0, r: 46, fill: 'transparent' }),
+                isSelected && h('circle', { cx: cx0, cy: cy0, r: Math.max(40, spread + 15), fill: 'none', stroke: isHC ? '#00ff00' : '#38bdf8', strokeWidth: 2.5, strokeDasharray: '6 4', className: !isHC ? 'cal-anim-orbit' : undefined }),
+                cluster.ring !== 'none' && h('circle', { cx: cx0, cy: cy0, r: spread + 7, fill: 'none', stroke: isHC ? '#ffff00' : '#e2e8f0', strokeWidth: 2, strokeDasharray: cluster.ring === 'dashed' ? '5 5' : undefined, 'data-ring': cluster.ring }),
+                !cluster.available && h('circle', { cx: cx0, cy: cy0, r: 18, fill: 'none', stroke: isHC ? '#ffff00' : '#94a3b8', strokeWidth: 1.5, strokeDasharray: '3 4' }),
+                cluster.points.map(function (pt, index) {
+                  var on = !!cluster.on[index];
+                  return h('circle', {
+                    key: index, cx: pt[0], cy: pt[1], r: on ? dotR : 3.2,
+                    fill: on ? ramp[cluster.bin] : 'none',
+                    stroke: on ? (cluster.bin >= 2 ? (isHC ? '#000000' : '#020617') : (isHC ? '#ffff00' : '#8aa0bf')) : (isHC ? '#ffff00' : '#64748b'),
+                    strokeWidth: on ? 0.8 : 1.1,
+                    'data-on': on ? '1' : '0'
+                  });
+                }),
+                h('text', { className: 'cal-lbl-full', x: Math.max(110, Math.min(570, cx0)), y: cy0 + spread + 24, textAnchor: 'middle', fill: labelFill }, (isSelected ? '▸ ' : '') + cluster.number + ' ' + cell.label + (cluster.available ? '' : ' *')),
+                h('text', { className: 'cal-lbl-num', x: cx0 + spread * 0.75 + 14, y: cy0 - spread * 0.75 + 6, textAnchor: 'middle', fill: labelFill }, String(cluster.number) + (cluster.available ? '' : '*'))
+              );
+            })
+          ));
+      }
+
+      function renderMapKey() {
+        var isHC = !!(ctx && ctx.isContrast);
+        var model = visMapModel(tissue.id, evidenceMode, realSnapshot, selectedGene.id, realMetric);
+        var real = model.mode === 'real';
+        var ramp = isHC ? VIS_RAMP_HC : VIS_RAMP_DARK;
+        var swatchBg = isHC ? '#000000' : '#051526';
+        var top = model.clusters.filter(function (c) { return c.value !== null; }).sort(function (a, b) { return b.value - a.value; })[0];
+        return h('div', { className: 'cal-map-key', 'data-cal-key': 'map' },
+          h('div', { className: 'cal-fig-legend', style: { marginTop: 0 } },
+            h('strong', null, __alloT('stem.cellatlas.vis1129_key_shade', 'Dot shade') + ' = ' + visMetricWords(model.mode, model.metric) + ':'),
+            VIS_BIN_LABELS.map(function (label, bin) {
+              return h('span', { key: label }, visSwatch(ramp[bin], bin >= 2 ? '#020617' : '#8aa0bf', 3 + bin * 1.3, swatchBg), label);
+            })),
+          h('p', { className: 'cal-fig-note', style: { marginTop: '6px' } },
+            __alloT('stem.cellatlas.vis1129_key_rings', 'Solid ring around a cluster: 50 or more. Dashed ring: 25 to 49. Bigger dots also mean higher values.') + ' ' +
+            (real
+              ? __alloT('stem.cellatlas.vis1129_key_real_dots', 'Each dot stands for about 20 real cells (rounded), so big clusters had more cells.') + (model.metric === 'detectionPct' ? ' ' + __alloT('stem.cellatlas.vis1129_key_lit', 'Filled dots show the share of cells with the RNA detected; hollow dots had none.') : '')
+              : __alloT('stem.cellatlas.vis1129_key_teaching_dots', 'Every cluster shows 14 dots. The dots are a drawing, not a cell count.'))),
+          top && h('p', { className: 'cal-fig-note', style: { marginTop: '4px', fontWeight: 900 } }, '★ Peak cluster: ' + top.label + ' (' + Math.round(top.value) + (real ? '%' : '/100') + ')'),
+          h('ol', { 'aria-label': __alloT('stem.cellatlas.vis1129_key_list', 'Cluster numbers and values') },
+            model.clusters.map(function (cluster) {
+              return h('li', { key: cluster.cellId, 'data-selected': cluster.cellId === selectedCell.id ? 'true' : 'false' },
+                h('b', null, cluster.number),
+                h('span', null, cluster.label + ': ' + (cluster.available ? visFmt(cluster.value) + (real ? '%' : '') : __alloT('stem.cellatlas.vis1129_not_in_snapshot', 'not in this snapshot')) + (real && cluster.available ? ' (' + cluster.cellCount + ' cells)' : '')));
+            })),
+          h('p', { className: 'cal-fig-note', style: { marginTop: '6px' } }, 'Select any cluster to inspect its full marker profile.'));
+      }
+
+      // Shared dot-matrix drawing (dot plot + mystery fingerprint). r and bin come from the models.
+      function renderDotMatrix(opts) {
+        var isHC = !!(ctx && ctx.isContrast);
+        var ramp = isHC ? VIS_RAMP_HC : VIS_RAMP_LIGHT;
+        var ink = isHC ? '#ffff00' : '#102a43';
+        var labelW = 124, colW = 28, x0 = labelW + 4, headH = 68, fs = 14;
+        var ys = [];
+        var acc = headH;
+        opts.rows.forEach(function (row) { ys.push(acc); acc += row.numbers ? 54 : 34; });
+        var W = x0 + colW * opts.genes.length + 4, H = acc + 4;
+        var selCol = opts.genes.indexOf(opts.selectedGeneId);
+        var marks = { selected: isHC ? '#222200' : '#f0f9ff', mystery: isHC ? '#1a001a' : '#f5f3ff', best: isHC ? '#003300' : '#dcfce7', chosen: isHC ? '#1a001a' : '#ede9fe' };
+        var markStroke = { best: isHC ? '#00ff00' : '#15803d', chosen: isHC ? '#ff66ff' : '#7c3aed' };
+        return h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': opts.ariaLabel, 'data-cal-svg': opts.id },
+          h('rect', { x: 0, y: 0, width: W, height: H, fill: isHC ? '#000000' : '#ffffff' }),
+          selCol >= 0 && h('rect', { x: x0 + selCol * colW, y: 4, width: colW, height: H - 8, rx: 6, fill: isHC ? '#222200' : '#e0f2fe' }),
+          opts.genes.map(function (geneId, j) {
+            var gx = x0 + j * colW + colW / 2 + 5;
+            return h('text', { key: 'g-' + geneId, x: gx, y: headH - 8, transform: 'rotate(-90 ' + gx + ' ' + (headH - 8) + ')', fontSize: fs, fontWeight: j === selCol ? 900 : 700, fill: ink }, geneId);
+          }),
+          opts.rows.map(function (row, i) {
+            var y = ys[i], rh = row.numbers ? 54 : 34, cy = y + 17;
+            var lines = visWrap(row.label, 15);
+            return h('g', { key: row.key, 'data-row': row.key, 'data-mark': row.mark || '' },
+              row.mark && h('rect', { x: 1, y: y + 1, width: W - 2, height: rh - 2, rx: 7, fill: marks[row.mark] || 'none', stroke: markStroke[row.mark] || 'none', strokeWidth: markStroke[row.mark] ? 2 : 0, strokeDasharray: row.mark === 'chosen' ? '6 4' : undefined }),
+              h('line', { x1: 0, y1: y + rh, x2: W, y2: y + rh, stroke: isHC ? '#666600' : '#d9e2ec', strokeWidth: 1 }),
+              h('text', { x: labelW, y: lines.length > 1 ? cy - 3 : cy + 5, textAnchor: 'end', fontSize: fs, fontWeight: row.mark ? 900 : 700, fill: ink },
+                lines.map(function (part, k) { return h('tspan', { key: k, x: labelW, dy: k === 0 ? 0 : fs + 1 }, part); })),
+              row.unavailable
+                ? h('text', { x: x0 + (colW * opts.genes.length) / 2, y: cy + 5, textAnchor: 'middle', fontSize: fs, fontStyle: 'italic', fill: isHC ? '#ffff00' : '#9a3412' }, __alloT('stem.cellatlas.vis1129_not_in_snapshot', 'not in this snapshot'))
+                : row.dots.map(function (dot, j) {
+                  var dx = x0 + j * colW + colW / 2;
+                  return h('g', { key: j },
+                    dot.r > 0 && h('circle', { cx: dx, cy: cy, r: dot.r, fill: ramp[Math.max(0, dot.bin)], stroke: dot.bin >= 2 ? (isHC ? '#ffffff' : '#0b2540') : (isHC ? '#ffff00' : '#486581'), strokeWidth: dot.bin >= 2 ? 1.6 : 0.8, 'data-r': String(dot.r), 'data-bin': String(dot.bin) }),
+                    row.numbers && h('text', { x: dx, y: y + 47, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: ink }, dot.text));
+                }));
+          }));
+      }
+
+      function renderDotSizeLegend(values, isHC) {
+        return h('span', null,
+          h('svg', { width: 96, height: 28, viewBox: '0 0 96 28', 'aria-hidden': 'true', focusable: 'false' },
+            values.map(function (v, i) {
+              return h('circle', { key: v, cx: 14 + i * 32, cy: 14, r: visDotRadius(v, 12), fill: isHC ? '#000000' : '#ffffff', stroke: isHC ? '#ffff00' : '#486581', strokeWidth: 1.2 });
+            })),
+          values.join(' / '));
+      }
+
+      function renderDotPlot() {
+        var isHC = !!(ctx && ctx.isContrast);
+        var model = visDotPlotModel(tissue.id, evidenceMode, realSnapshot);
+        var real = model.mode === 'real';
+        var ramp = isHC ? VIS_RAMP_HC : VIS_RAMP_LIGHT;
+        var strongest = model.rows.filter(function (row) { return row.available; }).map(function (row) {
+          var best = row.dots.reduce(function (acc, dot) { return acc === null || (dot.shadeValue || 0) > (acc.shadeValue || 0) ? dot : acc; }, null);
+          return row.label + ' ' + (best ? best.geneId : '');
+        });
+        var missing = model.rows.filter(function (row) { return !row.available; }).map(function (row) { return row.label; });
+        var aria = (real
+          ? 'Real snapshot dot plot. Dot size shows the percent of cells with the RNA detected. Dot shade shows the average level as a percent of the top cell type. '
+          : 'Curated teaching model dot plot. Dot size and shade both show the teaching score from 0 to 100. ')
+          + 'Darkest dot in each row: ' + strongest.join('; ') + '.' + (missing.length ? ' Not in this snapshot: ' + missing.join(', ') + '.' : '');
+        return h('section', { className: 'cal-fig', 'data-cal-fig': 'dotplot', 'data-mode': model.mode, 'aria-labelledby': 'cal-dotplot-title' },
+          h('div', { className: 'cal-fig-head' },
+            h('h4', { id: 'cal-dotplot-title' }, __alloT('stem.cellatlas.vis1129_dot_title', 'Dot plot: which genes light up which cell type?')),
+            visBadge(model.mode)),
+          h('p', { className: 'cal-fig-note', style: { marginTop: 0 } }, real
+            ? __alloT('stem.cellatlas.vis1129_dot_intro_real', 'Each row is a cell type and each column is a gene. A big dot means many of these cells had that RNA. A dark dot means a high average level. Big but pale dots are a warning: detected is not the same as defining.')
+            : __alloT('stem.cellatlas.vis1129_dot_intro_teaching', 'Each row is a cell type and each column is a gene. A marker gene makes a big, dark dot in its own row and small, pale dots in the other rows.')),
+          h('div', { className: 'cal-fig-split' },
+          h('div', { className: 'cal-fig-narrow' },
+            renderDotMatrix({
+              id: 'dotplot',
+              genes: model.genes,
+              selectedGeneId: selectedGene.id,
+              ariaLabel: aria,
+              rows: model.rows.map(function (row) {
+                return { key: row.cellId, label: row.label, unavailable: !row.available, mark: row.cellId === selectedCell.id ? 'selected' : null, dots: row.dots };
+              })
+            })),
+          h('div', null,
+          h('p', { className: 'cal-fig-note', style: { marginTop: 0 } }, __alloT('stem.cellatlas.vis1129_dot_highlight', 'Shaded column: the gene chosen above. Shaded row: the selected cell type.')),
+          h('div', { className: 'cal-fig-legend' },
+            h('strong', null, (real ? __alloT('stem.cellatlas.vis1129_dot_size_real', 'Dot size = % of cells detected') : __alloT('stem.cellatlas.vis1129_dot_size_teaching', 'Dot size = teaching score')) + ':'),
+            renderDotSizeLegend([10, 50, 100], isHC),
+            h('strong', null, (real ? __alloT('stem.cellatlas.vis1129_dot_shade_real', 'Shade = average level (% of top)') : __alloT('stem.cellatlas.vis1129_dot_shade_teaching', 'Shade = same score')) + ':'),
+            VIS_BIN_LABELS.map(function (label, bin) {
+              return h('span', { key: label }, visSwatch(ramp[bin], bin >= 2 ? '#0b2540' : '#486581', 7, isHC ? '#000000' : '#ffffff'), label);
+            })),
+          h('details', null,
+            h('summary', null, __alloT('stem.cellatlas.vis1129_show_numbers', 'Show the numbers as a table')),
+            h('div', { className: 'cal-table-wrap' },
+              h('table', { className: 'cal-table' },
+                h('caption', { style: { textAlign: 'left', padding: '6px 0', fontWeight: 900 } }, real ? __alloT('stem.cellatlas.vis1129_dot_caption_real', 'Real snapshot: % of cells detected / average level (% of top)') : __alloT('stem.cellatlas.vis1129_dot_caption_teaching', 'Curated teaching scores (0-100)')),
+                h('thead', null, h('tr', null, h('th', { scope: 'col' }, __alloT('stem.cellatlas.vis1129_cell_type', 'Cell type')), model.genes.map(function (geneId) { return h('th', { key: geneId, scope: 'col' }, geneId); }))),
+                h('tbody', null, model.rows.map(function (row) {
+                  return h('tr', { key: row.cellId }, h('th', { scope: 'row' }, row.label), row.dots.map(function (dot) {
+                    return h('td', { key: dot.geneId }, !row.available ? 'n/a' : real ? visFmt(dot.sizeValue) + ' / ' + visFmt(dot.shadeValue) : visFmt(dot.sizeValue));
+                  }));
+                }))))))));
+      }
+
+      function renderCompareChart() {
+        var isHC = !!(ctx && ctx.isContrast);
+        var model = visCompareModel(tissue.id, evidenceMode, realSnapshot, realMetric, compareA.id, compareB.id);
+        var W = 360, rowH = 28, top = 28, H = top + model.rows.length * rowH + 4;
+        var lx1 = 140, rx0 = 220, track = 102;
+        var colorA = isHC ? '#00ff00' : '#38bdf8', colorB = isHC ? '#ffff00' : '#fbbf24';
+        var tickInk = isHC ? '#ffff00' : '#9fb3c8';
+        var biggest = model.rows.filter(function (row) { return row.geneId === model.biggestGeneId; })[0];
+        var metricWords = visMetricWords(model.mode, model.metric);
+        var aria = 'Bar comparison, ' + (model.mode === 'real' ? 'real snapshot, ' : 'curated teaching model, ') + metricWords + '. ' + model.rows.map(function (row) {
+          return row.geneId + ': ' + compareA.label + ' ' + visFmt(row.a) + ', ' + compareB.label + ' ' + visFmt(row.b);
+        }).join('; ') + '.';
+        return h('div', { className: 'cal-butterfly-wrap', 'data-cal-fig': 'compare', 'data-mode': model.mode, style: isHC ? { background: '#000', borderColor: '#ffff00' } : undefined },
+          h('div', { className: 'cal-butterfly-head' },
+            h('span', { style: { color: colorA, fontSize: 13 } }, '◀ ' + compareA.label),
+            visBadge(model.mode),
+            h('span', { style: { color: colorB, fontSize: 13 } }, compareB.label + ' ▶')),
+          h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': aria, style: { display: 'block', maxWidth: 520, margin: '0 auto' } },
+            [0, 50, 100].map(function (v) {
+              var xl = lx1 - v / 100 * track, xr = rx0 + v / 100 * track;
+              return h('g', { key: 'tk-' + v },
+                h('line', { x1: xl, y1: top - 6, x2: xl, y2: H - 2, stroke: isHC ? '#666600' : 'rgba(148,163,184,0.35)', strokeWidth: 1, strokeDasharray: v === 0 ? undefined : '2 4' }),
+                h('line', { x1: xr, y1: top - 6, x2: xr, y2: H - 2, stroke: isHC ? '#666600' : 'rgba(148,163,184,0.35)', strokeWidth: 1, strokeDasharray: v === 0 ? undefined : '2 4' }),
+                h('text', { x: xl, y: 15, textAnchor: 'middle', fontSize: 14, fontWeight: 700, fill: tickInk }, v),
+                h('text', { x: xr, y: 15, textAnchor: 'middle', fontSize: 14, fontWeight: 700, fill: tickInk }, v));
+            }),
+            model.rows.map(function (row, idx) {
+              var y = top + idx * rowH;
+              var wa = row.a === null ? 0 : visClamp100(row.a) / 100 * track;
+              var wb = row.b === null ? 0 : visClamp100(row.b) / 100 * track;
+              var isBig = row.geneId === model.biggestGeneId;
+              return h('g', { key: 'cmp-' + row.geneId, 'data-gene': row.geneId, 'data-wa': String(Math.round(wa * 100) / 100), 'data-wb': String(Math.round(wb * 100) / 100) },
+                isBig && h('rect', { x: 1, y: y - 3, width: W - 2, height: rowH - 2, rx: 6, fill: isHC ? '#1a1a00' : '#1e3a5f', stroke: isHC ? '#ffff00' : '#fde047', strokeWidth: 1.4, strokeDasharray: '5 3' }),
+                h('rect', { x: lx1 - track, y: y + 2, width: track, height: 16, rx: 4, fill: isHC ? '#111111' : '#0b223a' }),
+                h('rect', { x: rx0, y: y + 2, width: track, height: 16, rx: 4, fill: isHC ? '#111111' : '#0b223a' }),
+                wa > 0 && h('rect', { x: lx1 - wa, y: y + 2, width: wa, height: 16, rx: 4, fill: colorA }),
+                wb > 0 && h('rect', { x: rx0, y: y + 2, width: wb, height: 16, rx: 4, fill: colorB }),
+                h('text', { x: 34, y: y + 15, textAnchor: 'end', fontSize: 14, fontWeight: 800, fill: colorA }, visFmt(row.a)),
+                h('text', { x: W / 2, y: y + 15, textAnchor: 'middle', fontSize: 14, fontWeight: 900, fill: isHC ? '#ffff00' : '#f8fafc' }, row.geneId),
+                h('text', { x: W - 34, y: y + 15, textAnchor: 'start', fontSize: 14, fontWeight: 800, fill: colorB }, visFmt(row.b)));
+            })),
+          h('p', { style: { margin: '8px 0 0', color: isHC ? '#ffff00' : '#e2e8f0', fontSize: 13, lineHeight: 1.45 } },
+            __alloT('stem.cellatlas.vis1129_cmp_scale', 'Both sides use the same 0-100 scale:') + ' ' + metricWords + '. ',
+            (!model.aAvailable || !model.bAvailable)
+              ? __alloT('stem.cellatlas.vis1129_cmp_missing', 'n/a means this cell type is not in the real snapshot, so no bars are drawn for it.')
+              : biggest
+                ? __alloT('stem.cellatlas.vis1129_cmp_biggest', 'Biggest difference (dashed box):') + ' ' + biggest.geneId + ', ' + compareA.label + ' ' + visFmt(biggest.a) + ' vs ' + compareB.label + ' ' + visFmt(biggest.b) + '.'
+                : ''));
+      }
+
+      function renderMysteryFigure(answerId) {
+        var isHC = !!(ctx && ctx.isContrast);
+        var model = visMysteryModel(tissue.id, challenge, answerId);
+        var genes = GENES.map(function (gene) { return gene.id; });
+        var rows = [{
+          key: 'mystery', label: __alloT('stem.cellatlas.vis1129_mys_row', 'Mystery cell ?'), mark: 'mystery', numbers: true,
+          dots: model.profile.map(function (p) { return { r: visDotRadius(p.value, 12), bin: visShadeBin(p.value), text: visFmt(p.value) }; })
+        }].concat(model.references.map(function (ref) {
+          return {
+            key: ref.cellId, label: ref.label,
+            mark: model.committed && ref.cellId === model.bestId ? 'best' : model.committed && ref.cellId === answerId ? 'chosen' : null,
+            dots: ref.values.map(function (v) { return { r: visDotRadius(v, 12), bin: visShadeBin(v) }; })
+          };
+        }));
+        var best = model.committed ? localCellById(model.bestId) : null;
+        var aria = 'Mystery cell fingerprint, curated teaching profile: ' + model.profile.map(function (p) { return p.geneId + ' ' + visFmt(p.value); }).join(', ') + '. Below it, the ' + model.references.length + ' reference cell types drawn the same way.' + (best ? ' Closest reference by pattern matching: ' + best.label + '.' : '');
+        var maxW = 360;
+        return h('div', { className: 'cal-fig', 'data-cal-fig': 'mystery', 'data-mode': 'teaching', 'data-committed': model.committed ? 'true' : 'false' },
+          h('div', { className: 'cal-fig-head' },
+            h('h4', null, __alloT('stem.cellatlas.vis1129_mys_title', 'Match the fingerprint')),
+            visBadge('teaching')),
+          h('p', { className: 'cal-fig-note', style: { marginTop: 0 } }, model.committed
+            ? __alloT('stem.cellatlas.vis1129_mys_after', 'Solid box: the closest reference by pattern matching.') + (answerId !== model.bestId ? ' ' + __alloT('stem.cellatlas.vis1129_mys_chosen', 'Dashed box: your choice.') : '')
+            : __alloT('stem.cellatlas.vis1129_mys_before', 'Find the reference row whose big, dark dots sit in the same columns as the mystery row. The answer stays hidden until you choose.')),
+          h('div', { className: 'cal-fig-narrow' },
+            renderDotMatrix({ id: 'mystery', genes: genes, selectedGeneId: '', ariaLabel: aria, rows: rows })),
+          model.committed && model.ranking && h('div', { 'data-cal-fig': 'mystery-similarity' },
+            h('h5', { style: { margin: '10px 0 4px', fontSize: 13 } }, __alloT('stem.cellatlas.vis1129_mys_sim', 'Pattern-matching score for each reference (guidance, not proof)')),
+            h('svg', { viewBox: '0 0 ' + maxW + ' ' + (model.ranking.length * 30 + 6), role: 'img', style: { maxWidth: 470 }, 'aria-label': 'Pattern-matching scores: ' + model.ranking.map(function (row) { return row.label + ' ' + row.pct + '%'; }).join(', ') },
+              h('rect', { x: 0, y: 0, width: maxW, height: model.ranking.length * 30 + 6, fill: isHC ? '#000000' : '#ffffff' }),
+              model.ranking.map(function (row, i) {
+                var y = 4 + i * 30;
+                var w = Math.max(0, Math.min(100, row.pct)) / 100 * 170;
+                return h('g', { key: row.id, 'data-sim': row.id, 'data-pct': String(row.pct) },
+                  h('text', { x: 124, y: y + 17, textAnchor: 'end', fontSize: 14, fontWeight: row.id === model.bestId ? 900 : 700, fill: isHC ? '#ffff00' : '#102a43' }, row.label),
+                  h('rect', { x: 130, y: y + 5, width: 170, height: 16, rx: 4, fill: isHC ? '#222222' : '#e2e8f0' }),
+                  w > 0 && h('rect', { x: 130, y: y + 5, width: w, height: 16, rx: 4, fill: row.id === model.bestId ? (isHC ? '#00ff00' : '#15803d') : (isHC ? '#ffff00' : '#7c3aed') }),
+                  h('text', { x: 354, y: y + 18, textAnchor: 'end', fontSize: 14, fontWeight: 800, fill: isHC ? '#ffff00' : '#102a43' }, row.pct + '%'));
+              }))));
+      }
+
+      function renderCrossFigure() {
+        var isHC = !!(ctx && ctx.isContrast);
+        var model = visCrossModel(systemLens.id);
+        var ink = isHC ? '#ffff00' : '#102a43';
+        var W = 300, top = 26, rowH = 24, H = top + 8 * rowH + 4, x0 = 72, track = 180;
+        return h('div', { className: 'cal-fig', 'data-cal-fig': 'cross', 'data-mode': 'teaching', style: { marginTop: '12px' } },
+          h('div', { className: 'cal-fig-head' },
+            h('h4', null, __alloT('stem.cellatlas.vis1129_cross_title', 'Same job, three organs: marker profiles on one 0-100 scale')),
+            visBadge('teaching')),
+          h('div', { className: 'cal-crossfig' },
+            model.panels.map(function (panel) {
+              var rows = panel.bars;
+              var height = top + rows.length * rowH + 4;
+              return h('div', { key: panel.tissueId, className: 'cal-crossfig-panel', 'data-tissue': panel.tissueId },
+                h('h5', null, panel.tissueLabel + ': ' + panel.cellLabel),
+                h('svg', { viewBox: '0 0 ' + W + ' ' + height, role: 'img', 'aria-label': panel.tissueLabel + ' ' + panel.cellLabel + ', curated teaching profile: ' + rows.map(function (bar) { return bar.geneId + ' ' + visFmt(bar.value) + (bar.isMarker ? ' (marker)' : ''); }).join(', ') + '.' },
+                  h('rect', { x: 0, y: 0, width: W, height: height, fill: isHC ? '#000000' : '#f8fafc' }),
+                  [0, 50, 100].map(function (v) {
+                    var x = x0 + v / 100 * track;
+                    return h('g', { key: v },
+                      h('line', { x1: x, y1: top - 6, x2: x, y2: height - 2, stroke: isHC ? '#666600' : '#cbd5e1', strokeWidth: 1, strokeDasharray: v === 0 ? undefined : '2 4' }),
+                      h('text', { x: x, y: 14, textAnchor: 'middle', fontSize: 12.5, fontWeight: 700, fill: isHC ? '#ffff00' : '#486581' }, v));
+                  }),
+                  rows.map(function (bar, i) {
+                    var y = top + i * rowH;
+                    var w = bar.value / 100 * track;
+                    return h('g', { key: bar.geneId, 'data-gene': bar.geneId, 'data-w': String(Math.round(w * 100) / 100) },
+                      h('text', { x: x0 - 6, y: y + 14, textAnchor: 'end', fontSize: 13, fontWeight: bar.isMarker ? 900 : 600, fill: ink }, bar.geneId),
+                      w > 0 && h('rect', { x: x0, y: y + 3, width: w, height: 15, rx: 3, fill: bar.isMarker ? (isHC ? '#00ff00' : '#0f766e') : (isHC ? '#ffff00' : '#64748b') }),
+                      bar.isMarker && w >= 70 && h('text', { x: x0 + 6, y: y + 15, fontSize: 12.5, fontWeight: 900, fill: isHC ? '#000000' : '#ffffff' }, __alloT('stem.cellatlas.vis1129_cross_marker', 'marker')),
+                      h('text', { x: W - 4, y: y + 15, textAnchor: 'end', fontSize: 13, fontWeight: 800, fill: ink }, visFmt(bar.value)));
+                  })));
+            })),
+          h('p', { className: 'cal-fig-note' },
+            __alloT('stem.cellatlas.vis1129_cross_note', 'Each organ uses its own 8-gene teaching panel, so compare the pattern (one tall marker bar, short others), not the gene names.') + ' ' +
+            (model.sharedGenes.length
+              ? __alloT('stem.cellatlas.vis1129_cross_shared', 'Genes in more than one panel:') + ' ' + model.sharedGenes.map(function (item) { return item.geneId + ' (' + item.tissues.join(', ') + ')'; }).join('; ') + '.'
+              : __alloT('stem.cellatlas.vis1129_cross_none', 'No gene appears in more than one of these panels.'))));
+      }
+
+      function renderDesignFigure() {
+        var isHC = !!(ctx && ctx.isContrast);
+        var model = visDesignModel(studyDesign);
+        var ink = isHC ? '#ffff00' : '#102a43';
+        var W = 360, gap = 8, k = model.batches.length;
+        var boxW = (W - gap * (k - 1)) / k;
+        var step = 14, perRow = Math.max(1, Math.floor((boxW - 12) / step));
+        var boxHs = model.batches.map(function (batch) { return 30 + Math.ceil(Math.max(1, batch.a + batch.b) / perRow) * step + 6; });
+        var boxH = Math.max.apply(Math, boxHs);
+        var regionY = boxH + 28;
+        var H = regionY + 24;
+        var colorA = isHC ? '#00ff00' : '#0369a1', colorB = isHC ? '#ffff00' : '#b45309';
+        var batchField = DESIGN_FIELDS.filter(function (field) { return field.id === 'batchPlan'; })[0];
+        var batchOption = batchField.options.filter(function (option) { return option.value === model.batchPlan; })[0] || batchField.options[0];
+        var aria = 'Schematic: ' + model.donors + ' donors, ' + model.groupA + ' in group A (circles) and ' + model.groupB + ' in group B (squares), across ' + k + ' sequencing batches: ' + model.batches.map(function (batch) { return batch.label + ' holds ' + batch.a + ' A and ' + batch.b + ' B'; }).join('; ') + '. ' + model.regions + ' tissue region(s) sampled per donor.';
+        return h('div', { className: 'cal-fig', 'data-cal-fig': 'design', 'data-mode': 'schematic' },
+          h('div', { className: 'cal-fig-head' },
+            h('h4', null, __alloT('stem.cellatlas.vis1129_design_title', 'Who goes into which sequencing batch?')),
+            visBadge('schematic')),
+          h('div', { className: 'cal-fig-narrow' },
+            h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria },
+              h('rect', { x: 0, y: 0, width: W, height: H, fill: isHC ? '#000000' : '#ffffff' }),
+              model.batches.map(function (batch, b) {
+                var bx = b * (boxW + gap);
+                var glyphs = [];
+                for (var i = 0; i < batch.a + batch.b; i++) glyphs.push(i < batch.a ? 'A' : 'B');
+                return h('g', { key: batch.label, 'data-batch': String(b + 1), 'data-a': String(batch.a), 'data-b': String(batch.b) },
+                  h('rect', { x: bx + 1, y: 1, width: boxW - 2, height: boxH - 2, rx: 9, fill: isHC ? '#000000' : (batch.mixed ? '#f0fdf4' : '#fff7ed'), stroke: isHC ? '#ffff00' : (batch.mixed ? '#15803d' : '#b45309'), strokeWidth: 2, strokeDasharray: batch.mixed ? undefined : '6 4' }),
+                  h('text', { x: bx + 10, y: 21, fontSize: 14.5, fontWeight: 900, fill: ink }, batch.label),
+                  glyphs.map(function (g, i) {
+                    var gx = bx + 12 + (i % perRow) * step + 5, gy = 34 + Math.floor(i / perRow) * step + 5;
+                    return g === 'A'
+                      ? h('circle', { key: i, cx: gx, cy: gy, r: 5, fill: colorA })
+                      : h('rect', { key: i, x: gx - 4.5, y: gy - 4.5, width: 9, height: 9, fill: colorB });
+                  }));
+              }),
+              h('text', { x: 0, y: regionY - 6, fontSize: 14.5, fontWeight: 800, fill: ink }, __alloT('stem.cellatlas.vis1129_design_regions', 'Tissue regions per donor:') + ' ' + model.regions),
+              Array.from({ length: model.regions }).map(function (_, i) {
+                return h('rect', { key: 'rg-' + i, x: 2 + i * 14, y: regionY + 4, width: 10, height: 14, rx: 2, fill: isHC ? '#ffff00' : '#0f766e' });
+              }))),
+          h('div', { className: 'cal-fig-legend' },
+            h('span', null, h('svg', { width: 14, height: 14, viewBox: '0 0 14 14', 'aria-hidden': 'true', focusable: 'false' }, h('circle', { cx: 7, cy: 7, r: 5, fill: colorA })), __alloT('stem.cellatlas.vis1129_design_group_a', 'Group A donor') + ' (' + model.groupA + ')'),
+            h('span', null, h('svg', { width: 14, height: 14, viewBox: '0 0 14 14', 'aria-hidden': 'true', focusable: 'false' }, h('rect', { x: 2.5, y: 2.5, width: 9, height: 9, fill: colorB })), __alloT('stem.cellatlas.vis1129_design_group_b', 'Group B donor') + ' (' + model.groupB + ')')),
+          h('p', { className: 'cal-fig-note' },
+            (model.confounded
+              ? __alloT('stem.cellatlas.vis1129_design_confounded', 'Each batch holds only one group (dashed boxes), so a group difference and a batch difference look the same.')
+              : model.allMixed
+                ? __alloT('stem.cellatlas.vis1129_design_mixed', 'Every batch holds both groups (solid boxes), so batch effects hit both groups.')
+                : __alloT('stem.cellatlas.vis1129_design_partial', 'Some batches hold only one group (dashed boxes): with this few donors, the groups cannot be fully balanced.')) + ' ' + batchOption.note +
+            (model.question !== 'comparison' ? ' ' + __alloT('stem.cellatlas.vis1129_design_groups_note', 'Groups matter most when your study question compares two groups.') : '')));
+      }
+
+      // Small drawn icon per atlas-building step (decorative; the card text carries the meaning).
+      function renderStageIcon(stageId) {
+        var isHC = !!(ctx && ctx.isContrast);
+        var ink = isHC ? '#ffff00' : '#0e7490', warm = isHC ? '#00ff00' : '#b45309', soft = isHC ? '#000000' : '#e0f2fe';
+        var parts;
+        if (stageId === 'design') parts = [h('path', { key: 'a', d: 'M8 30 C8 12 30 8 40 14 C52 6 66 16 62 30 C60 40 14 42 8 30 Z', fill: soft, stroke: ink, strokeWidth: 2 }), [20, 34, 48].map(function (x) { return h('circle', { key: x, cx: x, cy: 26, r: 4, fill: warm }); })];
+        else if (stageId === 'isolate') parts = [h('path', { key: 'a', d: 'M36 4 C46 18 52 26 52 32 A16 16 0 0 1 20 32 C20 26 26 18 36 4 Z', fill: soft, stroke: ink, strokeWidth: 2 }), h('circle', { key: 'b', cx: 36, cy: 31, r: 7, fill: 'none', stroke: warm, strokeWidth: 2 }), h('circle', { key: 'c', cx: 36, cy: 31, r: 2.5, fill: warm })];
+        else if (stageId === 'sequence') parts = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return h('rect', { key: i, x: 12 + i * 6, y: 8, width: i % 3 === 0 ? 4 : 2, height: 28, fill: i % 4 === 1 ? warm : ink }); });
+        else if (stageId === 'quality') parts = [0, 1, 2, 3].map(function (r) { return [0, 1, 2, 3, 4].map(function (c) { var bad = (r === 1 && c === 3) || (r === 3 && c === 1); return h('rect', { key: r + '-' + c, x: 14 + c * 9, y: 4 + r * 9, width: 7, height: 7, fill: bad ? 'none' : soft, stroke: bad ? warm : ink, strokeWidth: 1.5, strokeDasharray: bad ? '2 2' : undefined }); }); });
+        else if (stageId === 'integrate') parts = [[22, 14], [48, 12], [36, 32]].map(function (c, k) { return [0, 1, 2, 3].map(function (i) { return h('circle', { key: k + '-' + i, cx: c[0] + [-4, 4, -2, 3][i], cy: c[1] + [-2, -3, 3, 4][i], r: 2.6, fill: k === 1 ? warm : ink }); }); });
+        else parts = [[22, 14], [48, 12], [36, 32]].map(function (c, k) { return [h('circle', { key: 'c' + k, cx: c[0], cy: c[1], r: 6, fill: k === 1 ? warm : ink }), h('rect', { key: 't' + k, x: c[0] + 7, y: c[1] - 4, width: 10, height: 7, rx: 2, fill: 'none', stroke: ink, strokeWidth: 1.4 })]; });
+        var flat = [];
+        (function walk(list) { list.forEach(function (item) { if (Array.isArray(item)) walk(item); else flat.push(item); }); })(parts);
+        return h('svg', { width: 72, height: 44, viewBox: '0 0 72 44', 'aria-hidden': 'true', focusable: 'false', style: { display: 'block', marginBottom: '6px' } }, flat);
+      }
+
       function renderMap() {
-        var offsets = [[-20,-7],[-10,14],[0,-17],[10,7],[21,-2],[3,20]];
         var metricLabel = evidenceMode === 'real'
           ? (realMetric === 'detectionPct' ? 'raw RNA detection frequency (%)' : 'within-gene relative mean raw signal (%)')
           : 'teaching-normalized expression evidence';
@@ -2328,149 +3005,8 @@
                 GENES.map(function (gene) {
                   return h('button', { key: gene.id, type: 'button', className: 'cal-pill', 'aria-pressed': selectedGene.id === gene.id ? 'true' : 'false', onClick: function () { patch({ selectedGene: gene.id }); announce(gene.id + ' marker selected.'); } }, gene.id);
                 })),
-              h('div', { className: 'cal-map-wrap' },
-                (function () {
-                  var isHC = !!(ctx && ctx.isContrast);
-                  var selCx = selectedCell.center[0], selCy = selectedCell.center[1];
-                  return h('svg', { className: 'cal-map', viewBox: '0 0 680 430', role: 'group', 'aria-labelledby': 'cal-svg-title cal-svg-desc' },
-                    h('title', { id: 'cal-svg-title' }, tissue.mapAria),
-                    h('desc', { id: 'cal-svg-desc' }, 'Eight labeled cell-type clusters. Dot size and brightness indicate ' + metricLabel + ' for ' + selectedGene.id + '. Coordinates are illustrative, not a published UMAP.'),
-                    h('defs', null,
-                      h('radialGradient', { id: 'cal-bg-glow', cx: '48%', cy: '46%', r: '54%' },
-                        h('stop', { offset: '0%', stopColor: '#155e75', stopOpacity: 0.62 }),
-                        h('stop', { offset: '55%', stopColor: '#0b2540', stopOpacity: 0.45 }),
-                        h('stop', { offset: '100%', stopColor: '#041220', stopOpacity: 0 })
-                      ),
-                      h('radialGradient', { id: 'cal-vignette', cx: '50%', cy: '50%', r: '62%' },
-                        h('stop', { offset: '62%', stopColor: '#020617', stopOpacity: 0 }),
-                        h('stop', { offset: '100%', stopColor: '#020617', stopOpacity: 0.65 })
-                      ),
-                      h('radialGradient', { id: 'cal-sel-beacon', cx: '50%', cy: '50%', r: '50%' },
-                        h('stop', { offset: '0%', stopColor: '#38bdf8', stopOpacity: 0.34 }),
-                        h('stop', { offset: '65%', stopColor: '#2dd4bf', stopOpacity: 0.1 }),
-                        h('stop', { offset: '100%', stopColor: '#2dd4bf', stopOpacity: 0 })
-                      ),
-                      h('radialGradient', { id: 'cal-spec-shine', cx: '32%', cy: '28%', r: '65%' },
-                        h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: 0.8 }),
-                        h('stop', { offset: '40%', stopColor: '#ffffff', stopOpacity: 0.18 }),
-                        h('stop', { offset: '100%', stopColor: '#ffffff', stopOpacity: 0 })
-                      ),
-                      CELL_TYPES.map(function (c) {
-                        return h('radialGradient', { key: 'cg-' + c.id, id: 'cal-cell-grad-' + c.id, cx: '35%', cy: '30%', r: '68%' },
-                          h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: 0.42 }),
-                          h('stop', { offset: '34%', stopColor: c.color, stopOpacity: 0.96 }),
-                          h('stop', { offset: '100%', stopColor: '#041220', stopOpacity: 0.85 })
-                        );
-                      })
-                    ),
-                    // Optical-microscope dark-field stage & radial condenser illumination
-                    h('rect', { x: 0, y: 0, width: 680, height: 430, fill: isHC ? '#000000' : '#051526' }),
-                    !isHC && h('circle', { cx: 340, cy: 215, r: 295, fill: 'url(#cal-bg-glow)', className: 'cal-anim-sheen cal-decor-only' }),
-                    !isHC && h('rect', { x: 0, y: 0, width: 680, height: 430, fill: 'url(#cal-vignette)', pointerEvents: 'none' }),
-                    // Concentric optical-microscope field calibration rings
-                    !isHC && [96, 178, 258].map(function (rr) {
-                      return h('circle', { key: 'opt-' + rr, cx: 340, cy: 215, r: rr, fill: 'none', stroke: 'rgba(125,211,252,0.12)', strokeWidth: 1, strokeDasharray: rr === 178 ? '4 6' : undefined, className: rr === 178 ? 'cal-anim-orbit-slow cal-decor-only' : 'cal-decor-only' });
-                    }),
-                    // Subtle expression-space gridlines
-                    [140, 260, 380, 500, 620].map(function (gx) {
-                      return h('line', { key: 'gx-' + gx, x1: gx, y1: 18, x2: gx, y2: 396, stroke: isHC ? '#333333' : '#16324f', strokeWidth: 0.9, strokeDasharray: '3 5' });
-                    }),
-                    [90, 170, 250, 330].map(function (gy) {
-                      return h('line', { key: 'gy-' + gy, x1: 30, y1: gy, x2: 662, y2: gy, stroke: isHC ? '#333333' : '#16324f', strokeWidth: 0.9, strokeDasharray: '3 5' });
-                    }),
-                    // Flowing paracrine signaling / vesicle pathways between selected cluster and nearest neighbors
-                    !isHC && (function () {
-                      var neighbors = CELL_TYPES.filter(function (c) { return c.id !== selectedCell.id; }).sort(function (a, b) {
-                        var da = Math.hypot(a.center[0] - selCx, a.center[1] - selCy);
-                        var db = Math.hypot(b.center[0] - selCx, b.center[1] - selCy);
-                        return da - db;
-                      }).slice(0, 2);
-                      return h('g', { 'aria-hidden': 'true', pointerEvents: 'none', className: 'cal-decor-only' }, neighbors.map(function (nb, ni) {
-                        var nx = nb.center[0], ny = nb.center[1];
-                        var mx = Math.round((selCx + nx) / 2 + (ni === 0 ? -16 : 16));
-                        var my = Math.round((selCy + ny) / 2 + (ni === 0 ? -18 : 18));
-                        var pD = 'M ' + selCx + ' ' + selCy + ' Q ' + mx + ' ' + my + ' ' + nx + ' ' + ny;
-                        return h('g', { key: 'sig-' + nb.id },
-                          h('path', { d: pD, fill: 'none', stroke: '#2dd4bf', strokeWidth: 3.5, opacity: 0.1 }),
-                          h('path', { d: pD, fill: 'none', stroke: '#5eead4', strokeWidth: 1.25, strokeDasharray: '4 10', opacity: 0.48, className: 'cal-anim-flow', style: { animationDelay: (ni * 0.65) + 's' } })
-                        );
-                      }));
-                    })(),
-                    // Glowing anatomical callout leader line linking selected cluster to telemetry pill
-                    h('g', { 'aria-hidden': 'true' },
-                      !isHC && h('path', { d: 'M ' + selCx + ' ' + selCy + ' Q ' + Math.round((selCx + 454) / 2) + ' ' + Math.max(24, Math.min(selCy, 92)) + ' 454 30', fill: 'none', stroke: '#38bdf8', strokeWidth: 4, opacity: 0.14, className: 'cal-decor-only' }),
-                      h('path', { d: 'M ' + selCx + ' ' + selCy + ' Q ' + Math.round((selCx + 454) / 2) + ' ' + Math.max(24, Math.min(selCy, 92)) + ' 454 30', fill: 'none', stroke: isHC ? '#00ff00' : '#7dd3fc', strokeWidth: 1.25, strokeDasharray: '4 4', opacity: isHC ? 0.85 : 0.62, className: !isHC ? 'cal-anim-flow' : undefined }),
-                      !isHC && h('circle', { cx: 454, cy: 30, r: 6.5, fill: 'none', stroke: '#38bdf8', strokeWidth: 1.2, className: 'cal-anim-beacon cal-decor-only' }),
-                      h('circle', { cx: 454, cy: 30, r: 3, fill: isHC ? '#00ff00' : '#38bdf8' })
-                    ),
-                    // Top-right in-SVG expression legend pill
-                    h('g', { 'aria-hidden': 'true' },
-                      h('rect', { x: 454, y: 12, width: 214, height: 34, rx: 10, fill: isHC ? '#000000' : '#082038', stroke: isHC ? '#ffff00' : '#38bdf8', strokeWidth: 1.1, strokeOpacity: isHC ? 1 : 0.6 }),
-                      !isHC && h('line', { x1: 464, y1: 13.5, x2: 658, y2: 13.5, stroke: '#bae6fd', strokeWidth: 0.9, opacity: 0.35, className: 'cal-anim-bar-sheen cal-decor-only' }),
-                      h('text', { x: 466, y: 27, fill: isHC ? '#ffff00' : '#7dd3fc', fontSize: 9.5, fontWeight: 800 }, 'MARKER: ' + selectedGene.id),
-                      h('circle', { cx: 562, cy: 24, r: 3.5, fill: isHC ? '#ffff00' : '#94a3b8', opacity: isHC ? 0.65 : 0.45 }),
-                      h('text', { x: 570, y: 27, fill: isHC ? '#ffff00' : '#cbd5e1', fontSize: 8.5 }, 'Low'),
-                      h('circle', { cx: 604, cy: 24, r: 6.5, fill: isHC ? '#00ff00' : '#38bdf8', stroke: '#f8fafc', strokeWidth: 1.5 }),
-                      !isHC && h('circle', { cx: 602, cy: 22, r: 1.8, fill: '#ffffff', opacity: 0.78 }),
-                      h('text', { x: 615, y: 27, fill: isHC ? '#00ff00' : '#f8fafc', fontSize: 8.5, fontWeight: 800 }, 'High'),
-                      h('text', { x: 466, y: 40, fill: isHC ? '#ffff00' : '#94a3b8', fontSize: 8 }, 'Selected: ' + selectedCell.label)
-                    ),
-                    h('text', { className: 'cal-axis', x: 15, y: 215, transform: 'rotate(-90 15 215)' }, 'illustrative expression neighborhood 2'),
-                    h('text', { className: 'cal-axis', x: 245, y: 418 }, 'illustrative expression neighborhood 1'),
-                    CELL_TYPES.map(function (cell, cellIdx) {
-                      var rawStrength = currentEvidenceValue(cell.id, selectedGene.id);
-                      var strength = rawStrength === null ? 0 : rawStrength;
-                      var radius = 4.5 + strength / 22;
-                      var opacity = rawStrength === null ? .16 : .34 + strength / 150;
-                      var isSelected = cell.id === selectedCell.id;
-                      var isPeak = strength >= 80;
-                      var cx0 = cell.center[0], cy0 = cell.center[1];
-                      return h('g', {
-                        key: cell.id,
-                        className: 'cal-cluster',
-                        role: 'button',
-                        tabIndex: 0,
-                        'aria-pressed': isSelected ? 'true' : 'false',
-                        'aria-label': cell.label + ', ' + selectedGene.id + ' ' + (rawStrength === null ? 'not represented in snapshot' : metricLabel + ' ' + Math.round(strength * 10) / 10),
-                        onClick: function () { chooseCell(cell.id); },
-                        onKeyDown: function (event) { if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || (event.nativeEvent && event.nativeEvent.keyCode === 229) || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); chooseCell(cell.id); } }
-                      },
-                        // Soft optical density cloud & luminous fluorescence-channel breathing halo
-                        !isHC && isSelected && h('circle', { cx: cx0, cy: cy0, r: 48, fill: 'url(#cal-sel-beacon)', className: 'cal-anim-fluo cal-decor-only' }),
-                        !isHC && h('circle', { cx: cx0, cy: cy0, r: 32 + strength / 11, fill: cell.color, opacity: rawStrength === null ? 0.04 : 0.1 + (strength / 460), className: isPeak ? 'cal-anim-fluo cal-decor-only' : 'cal-decor-only', style: isPeak ? { animationDelay: (cellIdx * 0.35) + 's' } : undefined }),
-                        h('circle', { cx: cx0, cy: cy0, r: 28 + strength / 15, fill: 'none', stroke: isHC ? (isSelected ? '#00ff00' : '#ffff00') : cell.color, strokeWidth: isPeak ? 1.5 : 0.9, opacity: rawStrength === null ? 0.12 : (isPeak ? 0.55 : 0.25) }),
-                        // Active selection dual-pass telemetry reticle + optical crosshair ticks
-                        isSelected && !isHC && h('circle', { cx: cx0, cy: cy0, r: 42, fill: 'none', stroke: '#38bdf8', strokeWidth: 1.4, className: 'cal-anim-beacon cal-decor-only' }),
-                        isSelected && !isHC && h('circle', { cx: cx0, cy: cy0, r: 38, fill: 'none', stroke: '#38bdf8', strokeWidth: 5.5, opacity: 0.22, className: 'cal-anim-reticle cal-decor-only' }),
-                        isSelected && h('circle', { cx: cx0, cy: cy0, r: 38, fill: 'none', stroke: isHC ? '#00ff00' : '#38bdf8', strokeWidth: 2, strokeDasharray: '5 3', className: !isHC ? 'cal-anim-orbit' : undefined }),
-                        isSelected && h('path', { d: 'M' + (cx0 - 44) + ',' + cy0 + ' H' + (cx0 - 34) + ' M' + (cx0 + 34) + ',' + cy0 + ' H' + (cx0 + 44) + ' M' + cx0 + ',' + (cy0 - 44) + ' V' + (cy0 - 34) + ' M' + cx0 + ',' + (cy0 + 34) + ' V' + (cy0 + 44), stroke: isHC ? '#00ff00' : '#7dd3fc', strokeWidth: 1.5, strokeLinecap: 'round' }),
-                        // Translucent membrane / organelle cells with specular catchlights
-                        offsets.map(function (point, index) {
-                          var px = cx0 + point[0], py = cy0 + point[1];
-                          var rCell = radius + (index % 2);
-                          return h('g', { key: index },
-                            h('circle', { cx: px, cy: py, r: rCell, fill: isHC ? (isSelected || isPeak ? '#00ff00' : '#ffff00') : ('url(#cal-cell-grad-' + cell.id + ')'), opacity: isHC ? (rawStrength === null ? 0.25 : 0.92) : Math.min(0.98, opacity), stroke: (isSelected || isPeak) ? '#f8fafc' : 'rgba(255,255,255,.35)', strokeWidth: (isSelected || isPeak) ? 1.8 : 1 }),
-                            !isHC && (isSelected || isPeak || index % 2 === 0) && h('circle', { cx: px - rCell * 0.28, cy: py - rCell * 0.28, r: Math.max(1.2, rCell * 0.28), fill: '#ffffff', opacity: isPeak ? 0.72 : 0.42, className: (isSelected || isPeak) ? 'cal-anim-bar-sheen cal-decor-only' : 'cal-decor-only', style: (isSelected || isPeak) ? { animationDelay: (index * 0.32) + 's' } : undefined })
-                          );
-                        }),
-                        h('text', { x: cx0, y: cy0 + 41, textAnchor: 'middle', fill: isHC ? (isSelected ? '#00ff00' : '#ffff00') : ((isSelected || isPeak) ? '#ffffff' : '#cbd5e1') }, (isSelected ? '▸ ' : '') + cell.label + (rawStrength === null ? ' *' : ''))
-                      );
-                    })
-                  );
-                })()),
-              (function () {
-                var topCell = CELL_TYPES.slice().sort(function (a, b) {
-                  var va = currentEvidenceValue(a.id, selectedGene.id);
-                  var vb = currentEvidenceValue(b.id, selectedGene.id);
-                  return (vb == null ? -1 : vb) - (va == null ? -1 : va);
-                })[0];
-                var topVal = topCell ? currentEvidenceValue(topCell.id, selectedGene.id) : null;
-                return h('div', { className: 'cal-map-legend' },
-                  h('span', { className: 'cal-map-legend-pill' }, '🧬 Active marker: ' + selectedGene.id),
-                  topCell && topVal !== null && h('span', { className: 'cal-map-legend-pill' }, '★ Peak cluster: ' + topCell.label + ' (' + Math.round(topVal) + (evidenceMode === 'real' ? '%' : '/100') + ')'),
-                  h('span', null, 'Select any cluster to inspect its full marker profile →')
-                );
-              })(),
+              renderAtlasMap(),
+              renderMapKey(),
               h('p', { className: 'cal-map-note' },
                 evidenceMode === 'real'
                   ? (realMetric === 'detectionPct'
@@ -2502,6 +3038,7 @@
               h('div', { className: 'cal-actions', style: { marginTop: '12px' } },
                 h('button', { type: 'button', className: 'cal-primary', disabled: !selectedGene.accession, onClick: goGeneAlphaFold }, selectedGene.accession ? 'Follow ' + selectedGene.id + ' to AlphaFold \u2192' : 'No structure link for this marker'),
                 h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('cell', 'cell', { mode: 'processes', cellProcess: 'protein' }, 'Cell Simulator protein pathway'); } }, 'Cell processes \u2192')))),
+          renderDotPlot(),
           renderAlphaFoldEvidenceRecord(),
           renderRealInterpretation(),
           renderMetricStressTest(),
@@ -2526,73 +3063,15 @@
             h('div', { className: 'cal-field' }, h('label', { htmlFor: 'cal-compare-a' }, 'Cell type A'), h('select', { id: 'cal-compare-a', value: compareA.id, onChange: function (event) { patch({ compareA: event.target.value, comparisonViewed: true }); } }, CELL_TYPES.map(function (cell) { return h('option', { key: cell.id, value: cell.id }, cell.label); }))),
             h('div', { className: 'cal-compare-vs', 'aria-hidden': 'true' }, 'VS'),
             h('div', { className: 'cal-field' }, h('label', { htmlFor: 'cal-compare-b' }, 'Cell type B'), h('select', { id: 'cal-compare-b', value: compareB.id, onChange: function (event) { patch({ compareB: event.target.value, comparisonViewed: true }); } }, CELL_TYPES.map(function (cell) { return h('option', { key: cell.id, value: cell.id }, cell.label); })))),
-          // Diverging butterfly comparison chart SVG
-          (function () {
-            var isHC = !!(ctx && ctx.isContrast);
-            var W = 560, rowH = 22, topPad = 24, Hh = topPad + GENES.length * rowH + 14;
-            var midL = 236, midR = 324, maxBar = 194;
-            return h('div', { className: 'cal-butterfly-wrap' },
-              h('div', { className: 'cal-butterfly-head' },
-                h('span', { style: { color: isHC ? '#00ff00' : '#7dd3fc' } }, '◀ ' + compareA.label),
-                h('span', { style: { color: isHC ? '#ffff00' : '#cbd5e1', fontSize: 10 } }, 'Differential Marker Profile'),
-                h('span', { style: { color: isHC ? '#ffff00' : '#fde047' } }, compareB.label + ' ▶')
-              ),
-              h('svg', { viewBox: '0 0 ' + W + ' ' + Hh, width: '100%', role: 'img', 'aria-label': 'Diverging bar comparison of ' + compareA.label + ' and ' + compareB.label + ' across ' + GENES.length + ' marker genes.', style: { display: 'block', maxHeight: 230 } },
-                h('defs', null,
-                  h('linearGradient', { id: 'cal-bf-a', x1: '1', y1: '0', x2: '0', y2: '0' },
-                    h('stop', { offset: '0%', stopColor: '#0284c7' }),
-                    h('stop', { offset: '60%', stopColor: '#38bdf8' }),
-                    h('stop', { offset: '100%', stopColor: '#bae6fd' })
-                  ),
-                  h('linearGradient', { id: 'cal-bf-b', x1: '0', y1: '0', x2: '1', y2: '0' },
-                    h('stop', { offset: '0%', stopColor: '#d97706' }),
-                    h('stop', { offset: '60%', stopColor: '#fbbf24' }),
-                    h('stop', { offset: '100%', stopColor: '#fef08a' })
-                  )
-                ),
-                // Calibrated 50% / 100% comparison guides
-                [0.5, 1].map(function (frac) {
-                  var gxL = midL - frac * maxBar, gxR = midR + frac * maxBar;
-                  return h('g', { key: 'bfg-' + frac },
-                    h('line', { x1: gxL, y1: 14, x2: gxL, y2: Hh - 8, stroke: isHC ? '#333333' : 'rgba(148,163,184,0.2)', strokeWidth: 1, strokeDasharray: '2 4' }),
-                    h('line', { x1: gxR, y1: 14, x2: gxR, y2: Hh - 8, stroke: isHC ? '#333333' : 'rgba(148,163,184,0.2)', strokeWidth: 1, strokeDasharray: '2 4' }),
-                    h('text', { x: gxL, y: 11, textAnchor: 'middle', fill: isHC ? '#ffff00' : '#64748b', fontSize: 7.5, fontWeight: 700 }, Math.round(frac * 100)),
-                    h('text', { x: gxR, y: 11, textAnchor: 'middle', fill: isHC ? '#ffff00' : '#64748b', fontSize: 7.5, fontWeight: 700 }, Math.round(frac * 100))
-                  );
-                }),
-                h('line', { x1: midL, y1: 14, x2: midL, y2: Hh - 8, stroke: isHC ? '#ffff00' : '#475569', strokeWidth: 1.2 }),
-                h('line', { x1: midR, y1: 14, x2: midR, y2: Hh - 8, stroke: isHC ? '#ffff00' : '#475569', strokeWidth: 1.2 }),
-                GENES.map(function (gene, idx) {
-                  var a = evidenceMode === 'real' ? (realEvidence(realSnapshot, compareA.id, gene.id, realMetric) || 0) : compareA.evidence[gene.id];
-                  var b = evidenceMode === 'real' ? (realEvidence(realSnapshot, compareB.id, gene.id, realMetric) || 0) : compareB.evidence[gene.id];
-                  var y = topPad + idx * rowH;
-                  var wa = Math.max(2, (Math.max(0, Math.min(100, a)) / 100) * maxBar);
-                  var wb = Math.max(2, (Math.max(0, Math.min(100, b)) / 100) * maxBar);
-                  return h('g', { key: 'bf-' + gene.id },
-                    h('rect', { x: midL - maxBar, y: y, width: maxBar, height: 12, rx: 3.5, fill: isHC ? '#111111' : '#0b223a', stroke: isHC ? '#333333' : 'rgba(56,189,248,0.12)', strokeWidth: 0.7 }),
-                    h('rect', { x: midL - wa, y: y, width: wa, height: 12, rx: 3.5, fill: isHC ? '#00ff00' : 'url(#cal-bf-a)' }),
-                    !isHC && wa > 8 && h('line', { x1: midL - wa + 2, y1: y + 2, x2: midL - 2, y2: y + 2, stroke: '#ffffff', strokeWidth: 1.05, className: 'cal-anim-bar-sheen cal-decor-only', style: { animationDelay: (idx * 0.24) + 's' } }),
-                    !isHC && a >= 75 && h('circle', { cx: midL - wa + 3.5, cy: y + 6, r: 3.5, fill: '#bae6fd', opacity: 0.7, className: 'cal-anim-reticle cal-decor-only' }),
-                    h('text', { x: midL - maxBar - 6, y: y + 9.5, textAnchor: 'end', fill: isHC ? '#00ff00' : '#bae6fd', fontSize: 9, fontWeight: 800 }, Math.round(a)),
-                    h('text', { x: W / 2, y: y + 9.5, textAnchor: 'middle', fill: isHC ? '#ffff00' : '#f8fafc', fontSize: 9.5, fontWeight: 900 }, gene.id),
-                    h('rect', { x: midR, y: y, width: maxBar, height: 12, rx: 3.5, fill: isHC ? '#111111' : '#0b223a', stroke: isHC ? '#333333' : 'rgba(251,191,36,0.12)', strokeWidth: 0.7 }),
-                    h('rect', { x: midR, y: y, width: wb, height: 12, rx: 3.5, fill: isHC ? '#ffff00' : 'url(#cal-bf-b)' }),
-                    !isHC && wb > 8 && h('line', { x1: midR + 2, y1: y + 2, x2: midR + wb - 2, y2: y + 2, stroke: '#ffffff', strokeWidth: 1.05, className: 'cal-anim-bar-sheen cal-decor-only', style: { animationDelay: (idx * 0.24 + 0.15) + 's' } }),
-                    !isHC && b >= 75 && h('circle', { cx: midR + wb - 3.5, cy: y + 6, r: 3.5, fill: '#fef08a', opacity: 0.7, className: 'cal-anim-reticle cal-decor-only' }),
-                    h('text', { x: midR + maxBar + 6, y: y + 9.5, textAnchor: 'start', fill: isHC ? '#ffff00' : '#fef08a', fontSize: 9, fontWeight: 800 }, Math.round(b))
-                  );
-                })
-              )
-            );
-          })(),
+          renderCompareChart(),
           h('div', { className: 'cal-table-wrap' },
             h('table', { className: 'cal-table' },
               h('caption', { style: { textAlign: 'left', padding: '8px 0', fontWeight: 900 } }, (evidenceMode === 'real' ? 'Real aggregate ' + (realMetric === 'detectionPct' ? 'detection frequency' : 'relative mean signal') : 'Teaching-normalized marker evidence') + ': ' + compareA.label + ' and ' + compareB.label),
               h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Gene'), h('th', { scope: 'col' }, compareA.label), h('th', { scope: 'col' }, compareB.label), h('th', { scope: 'col' }, 'Interpretation'))),
               h('tbody', null, GENES.map(function (gene) {
-                var a = evidenceMode === 'real' ? (realEvidence(realSnapshot, compareA.id, gene.id, realMetric) || 0) : compareA.evidence[gene.id], b = evidenceMode === 'real' ? (realEvidence(realSnapshot, compareB.id, gene.id, realMetric) || 0) : compareB.evidence[gene.id];
-                var reading = Math.abs(a - b) < 15 ? 'Similar displayed evidence' : (a > b ? 'Higher in ' + compareA.label : 'Higher in ' + compareB.label);
-                return h('tr', { key: gene.id }, h('th', { scope: 'row' }, gene.id), h('td', null, scoreCell(a)), h('td', null, scoreCell(b)), h('td', null, reading));
+                var a = evidenceMode === 'real' ? visNum(realEvidence(realSnapshot, compareA.id, gene.id, realMetric)) : compareA.evidence[gene.id], b = evidenceMode === 'real' ? visNum(realEvidence(realSnapshot, compareB.id, gene.id, realMetric)) : compareB.evidence[gene.id];
+                var reading = a === null || b === null ? __alloT('stem.cellatlas.vis1129_cmp_row_missing', 'Not in this snapshot') : Math.abs(a - b) < 15 ? 'Similar displayed evidence' : (a > b ? 'Higher in ' + compareA.label : 'Higher in ' + compareB.label);
+                return h('tr', { key: gene.id }, h('th', { scope: 'row' }, gene.id), h('td', null, a === null ? 'n/a' : scoreCell(a)), h('td', null, b === null ? 'n/a' : scoreCell(b)), h('td', null, reading));
               })))),
           h('div', { className: 'cal-field', style: { marginTop: '14px' } },
             h('label', { htmlFor: 'cal-claim' }, 'Evidence-based claim'),
@@ -2619,7 +3098,8 @@
       }
 
       function renderMystery() {
-        var selectedAnswer = d.mysteryAnswer || '';
+        // A saved answer that is not a cell of this tissue counts as no answer (hostile or stale state).
+        var selectedAnswer = CELL_TYPES.some(function (cell) { return cell.id === d.mysteryAnswer; }) ? d.mysteryAnswer : '';
         var isCorrect = selectedAnswer === challenge.answer;
         var ranking = localClassifyExpression(challenge.profile);
         return h('section', { className: 'cal-mystery', 'aria-labelledby': 'cal-mystery-title' },
@@ -2628,7 +3108,8 @@
             h('h3', { id: 'cal-mystery-title' }, challenge.title),
             h('p', { className: 'cal-card-intro' }, challenge.prompt),
             GENES.map(function (gene) { return renderBar(gene, challenge.profile[gene.id], '#7c3aed'); }),
-            h('p', { className: 'cal-map-note' }, 'The bars summarize a curated teaching profile. A real analysis would consider many more genes, cells, quality checks, and possible batch effects.')),
+            h('p', { className: 'cal-map-note' }, 'The bars summarize a curated teaching profile. A real analysis would consider many more genes, cells, quality checks, and possible batch effects.'),
+            renderMysteryFigure(selectedAnswer)),
           h('div', { className: 'cal-question' },
             h('h3', null, 'Which cell identity is best supported?'),
             h('div', { className: 'cal-choice-grid', role: 'group', 'aria-label': __alloT('stem.cellatlas.a11y_mystery_cell_answer_choices', 'Mystery cell answer choices') },
@@ -2642,7 +3123,8 @@
             selectedAnswer && h('p', { className: 'cal-map-note' }, 'Pattern-matching model top result: ' + ranking[0].label + ' (' + Math.round(ranking[0].score * 100) + '% similarity). A similarity score is guidance, not proof.'),
             h('div', { className: 'cal-actions', style: { marginTop: '12px' } },
               h('button', { type: 'button', className: 'cal-primary', disabled: !isCorrect, onClick: function () { patch({ challengeIndex: (challengeIndex + 1) % CHALLENGES.length, mysteryAnswer: '' }); } }, challengeIndex === CHALLENGES.length - 1 ? 'Cycle to first mystery' : 'Next mystery'),
-              h('button', { type: 'button', className: 'cal-secondary', onClick: function () { patch({ view: 'compare', compareA: ranking[0].id, compareB: selectedAnswer || tissue.defaultCompare, comparisonViewed: true }); } }, 'Compare evidence')))
+              // Shown only after an answer: it opens Compare with the pattern-matching top result as cell A, which would give the answer away.
+              selectedAnswer && h('button', { type: 'button', className: 'cal-secondary', onClick: function () { patch({ view: 'compare', compareA: ranking[0].id, compareB: selectedAnswer || tissue.defaultCompare, comparisonViewed: true }); } }, 'Compare evidence')))
         );
       }
 
@@ -2711,7 +3193,8 @@
                   h('select', { id: 'cal-design-' + field.id, value: selected.value, onChange: function (event) { updateStudyDesign(field.id, event.target.value); } },
                     field.options.map(function (option) { return h('option', { key: option.value, value: option.value }, option.label); })),
                   h('p', null, selected.note));
-              }))),
+              })),
+            renderDesignFigure()),
           h('div', { className: 'cal-card' },
             h('p', { className: 'cal-kicker' }, 'Qualitative rubric'),
             h('h3', null, 'What this design emphasizes'),
@@ -2841,6 +3324,7 @@
                 }, lens.title);
               })),
             h('h4', { style: { marginTop: '14px' } }, systemLens.question),
+            renderCrossFigure(),
             h('div', { className: 'cal-cross-grid', style: { marginTop: '10px' } },
               systemLens.members.map(function (member) {
                 var memberTissue = tissueById(member.tissueId);
@@ -3059,7 +3543,7 @@
             h('h3', { id: 'cal-pipeline-title' }, 'How an expression atlas is built'),
             h('p', { className: 'cal-card-intro' }, 'An atlas is a chain of measurements and decisions. Open each step mentally as a place where evidence can strengthen—or uncertainty can enter.'),
             h('div', { className: 'cal-pipeline' }, ATLAS_PIPELINE.map(function (stage) {
-              return h('article', { key: stage.id, className: 'cal-stage' }, h('b', null, stage.label), h('p', null, stage.action), h('small', null, 'Uncertainty: ' + stage.uncertainty));
+              return h('article', { key: stage.id, className: 'cal-stage', 'data-stage': stage.id }, renderStageIcon(stage.id), h('b', null, stage.label), h('p', null, stage.action), h('small', null, 'Uncertainty: ' + stage.uncertainty));
             })),
             h('div', { className: 'cal-callout' }, h('strong', null, tissue.label + ' method context: '), SOURCE.methodNote),
             h('div', { className: 'cal-links' },

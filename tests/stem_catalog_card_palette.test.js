@@ -135,7 +135,8 @@ describe('STEM catalog card palette', () => {
     expect(categoryCount).toBe(16);
     expect(assigned.size).toBeGreaterThan(130);
     expect([...used].sort()).toEqual([...allowed].sort());
-    expect(assigned.get('rockCycle')).toBe('orange');
+    // Rock Cycle has no card of its own now: it lives in Rocks & Minerals.
+    expect(assigned.has('rockCycle')).toBe(false);
     expect(assigned.get('molecule')).toBe('amber');
   });
 

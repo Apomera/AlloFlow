@@ -37,6 +37,15 @@ function createTestPrepGuidedExpansion() {
     });
   const quote = value => '"' + quoteMarkOnly(value).replace(/\s+/g, ' ').trim() + '"';
   const inlineQuote = value => quote(String(value || '').replace(/[.?!]+$/, '').trim());
+  const EVIDENCE_PAIR_VERSION = 'evidence-comparison-parallel-v2';
+  const answerOptionsSentence = choices => 'The answer options are ' + choices.map(choice => inlineQuote(choice))
+    .map((text, index, all) => (index === all.length - 1 ? 'and ' + text : text)).join(', ') + '.';
+  // Fixed per item (FNV-1a of the source id), about half each way across a bank.
+  function evidencePairKeyFirst(id) {
+    let hash = 0x811c9dc5;
+    for (const ch of String(id || '')) { hash ^= ch.codePointAt(0); hash = Math.imul(hash, 0x01000193) >>> 0; }
+    return (hash & 1) === 0;
+  }
   function placeAnswer(correct, distractors, answerIndex) {
     const choices = [], wrong = [...distractors];
     for (let index = 0; index < 4; index += 1) choices.push(index === answerIndex ? correct : wrong.shift());
@@ -97,7 +106,10 @@ function createTestPrepGuidedExpansion() {
     const choices = item.choices.map(choice => clueRaw(choice));
     const wrongIndexes = choices.map((_, index) => index).filter(index => index !== item.answerIndex);
     let changed = false;
-    for (const index of wrongIndexes) {
+    // v2 evidence comparisons are built from identical pieces; softening words in the wrong
+    // choices only would make the key the one choice that still says "always" or "only".
+    const evidencePair = item.taskFormVersion === EVIDENCE_PAIR_VERSION;
+    for (const index of evidencePair ? [] : wrongIndexes) {
       let next = choices[index];
       for (const [pattern, replacement] of clueExtremeReplacements) next = next.replace(pattern, replacement);
       if (next !== choices[index]) { choices[index] = next; changed = true; }
@@ -118,17 +130,30 @@ function createTestPrepGuidedExpansion() {
       }
       return localChanged;
     };
-    if (closeLexicalLeakage()) changed = true;
-    const targetLength = Math.max(...choices.map(choice => clueCanonical(choice).length));
-    const balancedTarget = targetLength >= 20 ? targetLength : 0;
-    for (let index = 0; index < choices.length; index += 1) {
-      if ((!isGuided || index !== item.answerIndex)
-          && clueCanonical(choices[index]).length < balancedTarget) {
-        choices[index] = cluePadChoice(choices[index], balancedTarget, index);
-        changed = true;
+    // 2026-11-29: the two steps that APPENDED text to the wrong choices are off.
+    //   closeLexicalLeakage  added "(in the context of <stem words>)" to wrong choices
+    //   cluePadChoice        added " for this item in context under these facts ..." until a
+    //                        wrong choice was as long as the longest option, dropping its full stop
+    // Both satisfied a checker by marking the wrong answers: the filler sat on 10,461 wrong
+    // choices and on no key, so a choice ending in it was wrong every time, and "always pick the
+    // shortest option" scored 50.6% across the banks. The same padding was reverted by the owner
+    // on 2026-08-04 (f6e08fe43e) and came back through this function. Parallel-length
+    // distractors are authoring work; do not turn these back on. tests/
+    // test_prep_no_padded_choices.test.js fails if the filler reaches a bank again.
+    const APPEND_FILLER_TO_WRONG_CHOICES = false;
+    if (APPEND_FILLER_TO_WRONG_CHOICES) {
+      if (closeLexicalLeakage()) changed = true;
+      const targetLength = Math.max(...choices.map(choice => clueCanonical(choice).length));
+      const balancedTarget = targetLength >= 20 ? targetLength : 0;
+      for (let index = 0; index < choices.length; index += 1) {
+        if ((!isGuided || index !== item.answerIndex)
+            && clueCanonical(choices[index]).length < balancedTarget) {
+          choices[index] = cluePadChoice(choices[index], balancedTarget, index);
+          changed = true;
+        }
       }
+      if (closeLexicalLeakage()) changed = true;
     }
-    if (closeLexicalLeakage()) changed = true;
     if (!changed) return item;
     return { ...item, choices, answerChoiceClueNormalizationVersion: 'answer-choice-clue-normalization-v1' };
   }
@@ -155,9 +180,12 @@ function createTestPrepGuidedExpansion() {
     const feedbacks = source.choices.map((_, choiceIndex) => sourceFeedback(source, choiceIndex, principle));
     const context = taskContext(source);
     const taskForm = batch === 3 ? 'misconception-correction' : batch === 4 ? 'principle-justification' : 'evidence-comparison';
-    let prompt, correctChoice, distractors, rationale, wrongFeedbackReason, answerDerivation;
+    let prompt, correctChoice, distractors, rationale, wrongFeedbackReason, answerDerivation, evidencePairReasons = null;
     if (batch === 3) {
-      prompt = context + ' A candidate selects ' + inlineQuote(wrong[0]) + '. Which feedback most directly identifies the problem with that selection?';
+      // All four options are listed (2026-11-29). When only the selected answer was quoted, the
+      // right feedback was the one choice echoing the question's words: 55.5% by "pick the
+      // choice sharing the most question words". Each feedback now echoes a listed option.
+      prompt = context + ' ' + answerOptionsSentence(source.choices) + ' A candidate selects ' + inlineQuote(wrong[0]) + '. Which feedback most directly identifies the problem with that selection?';
       correctChoice = feedbacks[wrongIndexes[0]];
       distractors = [feedbacks[correctIndex], feedbacks[wrongIndexes[1]], feedbacks[wrongIndexes[2]]];
       rationale = 'The candidate selected ' + inlineQuote(wrong[0]) + '. ' + correctChoice + ' This feedback directly evaluates the selected response. ' + inlineQuote(correct) + ' remains the source-supported response. ' + principle;
@@ -171,21 +199,51 @@ function createTestPrepGuidedExpansion() {
       wrongFeedbackReason = 'This pairing assigns the affirmative evidence to a response that the evidence statement does not describe.';
       answerDerivation = 'source-correct-feedback:' + correctIndex;
     } else {
-      prompt = context + ' A team compares ' + inlineQuote(correct) + ' with ' + inlineQuote(wrong[0]) + '. Which evaluation most accurately distinguishes them?';
-      correctChoice = inlineQuote(correct) + ' is better supported: ' + feedbacks[correctIndex] + ' In contrast, ' + inlineQuote(wrong[0]) + ' is not supported: ' + feedbacks[wrongIndexes[0]];
-      distractors = wrongIndexes.map(choiceIndex => inlineQuote(source.choices[choiceIndex]) + ' is better supported: ' + feedbacks[correctIndex] + ' In contrast, its competing response is not supported: ' + feedbacks[choiceIndex]);
-      rationale = 'The accurate comparison assigns the affirmative source feedback to ' + inlineQuote(correct) + ' and the item-specific limitation to ' + inlineQuote(wrong[0]) + '. ' + principle;
-      wrongFeedbackReason = 'This comparison misassigns the source evidence to a response that the item-specific feedback does not support.';
-      answerDerivation = 'source-evidence-comparison:' + correctIndex + ':' + wrongIndexes[0];
+      // Evidence comparison, v2 (2026-11-29). v1 gave the answer away three ways: the question
+      // always quoted the correct response first (pick it: 99.6%), only the key named a second
+      // quoted response, and two distractors named responses the question never mentioned. Now
+      // the question quotes the pair in a fixed per-item order, and all four evaluations are
+      // built from the SAME four pieces (both responses, the affirmative evidence, the limitation)
+      // arranged differently, so length and vocabulary are identical across the choices and only
+      // matching each piece of evidence to the response it describes separates them.
+      const affirm = feedbacks[correctIndex];
+      const limit = feedbacks[wrongIndexes[0]];
+      const keyed = inlineQuote(correct);
+      const rival = inlineQuote(wrong[0]);
+      const evaluation = (better, betterWhy, weaker, weakerWhy) => better + ' is better supported: ' + betterWhy
+        + ' In contrast, ' + weaker + ' is not supported: ' + weakerWhy;
+      // The question states both criteria. Without them, "right verdict, evidence swapped" is
+      // defensible: citing the weaker response's flaw does argue for the stronger one.
+      prompt = context + ' A team compares ' + (evidencePairKeyFirst(source.id) ? keyed + ' with ' + rival : rival + ' with ' + keyed)
+        + '. Which evaluation both reaches the better-supported verdict and pairs each piece of evidence with the response it describes?';
+      correctChoice = evaluation(keyed, affirm, rival, limit);
+      distractors = [
+        evaluation(rival, affirm, keyed, limit),
+        evaluation(keyed, limit, rival, affirm),
+        evaluation(rival, limit, keyed, affirm),
+      ];
+      rationale = 'The accurate evaluation reaches the better-supported verdict for ' + keyed + ' and pairs each piece of evidence with the response it describes: the affirmative evidence with '
+        + keyed + ', and the limitation with ' + rival + '. ' + principle;
+      evidencePairReasons = [
+        'This evaluation reaches the wrong verdict. It names ' + rival + ' as better supported and attaches to it the affirmative evidence, which describes '
+          + keyed + '; the limitation it attaches to ' + keyed + ' describes ' + rival + '.',
+        'This evaluation reaches the right verdict but pairs the evidence with the wrong responses: the limitation it gives as support for ' + keyed
+          + ' describes ' + rival + ', and the affirmative evidence it cites against ' + rival + ' describes ' + keyed + '.',
+        'This evaluation pairs each piece of evidence with the response it describes but draws the wrong verdict from it: the limitation of ' + rival
+          + ' cannot make it better supported, and the affirmative evidence for ' + keyed + ' cannot count against it.',
+      ];
+      answerDerivation = 'source-evidence-comparison-v2:' + correctIndex + ':' + wrongIndexes[0];
     }
     const choices = placeAnswer(correctChoice, distractors, correctIndex);
+    const reasonQueue = evidencePairReasons ? [...evidencePairReasons] : null;
     const choiceRationales = choices.map((choice, choiceIndex) => choiceIndex === correctIndex
-      ? 'Correct. ' + rationale : 'Not the best answer. ' + wrongFeedbackReason + ' ' + rationale);
+      ? 'Correct. ' + rationale : 'Not the best answer. ' + (reasonQueue ? reasonQueue.shift() : wrongFeedbackReason) + ' ' + rationale);
     return normalizeItem({ ...source, id: source.id + '-exp' + batch, prompt, choices, choiceRationales,
       answerIndex: correctIndex, rationale, difficulty: batch === 3 ? 'application' : 'analysis',
       reviewStatus: 'assistant-reviewed-guided-practice-only', qaStatus: 'structural-qa-passed-guided-practice-only',
       qaReviewedAt: source.qaReviewedAt || '2026-07-16', sourceItemId: source.id, sourceAnswerIndex: correctIndex,
-      expansionBatch: batch, taskForm, answerDerivation, expansionStatus: 'assistant-authored-guided-reasoning-task',
+      expansionBatch: batch, taskForm, ...(batch === 5 ? { taskFormVersion: EVIDENCE_PAIR_VERSION } : {}),
+      answerDerivation, expansionStatus: 'assistant-authored-guided-reasoning-task',
       authorship: 'assistant-authored-derived-from-reviewed-core', editorialReviewer: 'OpenAI Codex',
       assistantReviewStatus: 'reviewed-guided-practice-only', examItemStatus: 'not-approved-as-independent-exam-item',
       assistantReviewedAt: '2026-07-16',

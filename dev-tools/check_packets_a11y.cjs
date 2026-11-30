@@ -120,6 +120,11 @@ async function makeFiles(dir) {
   put('stem-data', stB.buildStemLabPacket({ loader, lesson: stB.lessonFromStemLab(Object.assign({}, stData, { loader, title: stData.title, activity: stData.activity, items: stData.items.slice(0, 2) })) }), 'STEM Lab: Data & Graph Explorer');
   const lsB = require(path.join(ROOT, 'packet_life_skills_builder.js'));
   put('life-skills', lsB.buildLifeSkillsPacket({ loader, lesson: lsB.lessonFromLifeSkills({ loader, title: 'Daily Independence Practice', blocks: lsB.mixedDefaultBlocks() }) }), 'Life Skills & Transition Practice');
+  // 2026-11-29: the timetable and the calendar are keyboard grids (one tab stop, arrow keys). A file that opens on each.
+  for (const [key, act, label] of [['life-timetable', 'life_transit', 'timetable'], ['life-calendar', 'life_calendar', 'calendar']]) {
+    const st = lsB.defaultStarterFor(act);
+    put(key, lsB.buildLifeSkillsPacket({ loader, lesson: lsB.lessonFromLifeSkills({ loader, title: st.title, blocks: [{ activity: act, items: st.items.slice(0, 2) }] }) }), 'Life Skills: ' + label + ' grid');
+  }
   const aacB = require(path.join(ROOT, 'packet_aac_builder.js'));
   const aacS = aacB.starters()[0];
   put('aac-board', aacB.buildAacPacket({ loader, title: aacS.title, folders: aacS.folders, grid: aacS.gridLayout || '4x3' }), 'Offline AAC Communication Board');
@@ -127,6 +132,13 @@ async function makeFiles(dir) {
   put('sel-toolkit', selB.buildSelPacket({ loader, lesson: selB.lessonFromSel({ loader, title: 'Start Routine', blocks: selB.mixedDefaultBlocks() }) }), 'SEL & Executive Function Toolkit');
   const mcB = require(path.join(ROOT, 'packets_main_app_compiler.js'));
   put('compiled-quiz', mcB.compileActivityPacket({ loader, artifact: mcB.samples()[0].artifact }), 'Main-App Compiled Offline Packet');
+  // 2026-11-29: the Adaptive Word Reading Check file. Until now only its maker page was opened, never the file.
+  const catB = require(path.join(ROOT, 'packet_cat_builder.js'));
+  put('cat-file', catB.buildOfflineHtml({ pool: JSON.parse(read('packets_cat_pools/pool-01.json')), startTier: 3, mode: 'student', studentCode: 'Amber Otter', homeLang: 'es' }), 'Adaptive Word Reading Check file (student, Spanish notes)');
+  // 2026-11-29: the Sound Skills Check file. Never built here before, and its script did not even parse
+  // (a regular expression lost its backslashes on the way into the file), so the file opened blank.
+  const scB = require(path.join(ROOT, 'packet_sound_check_builder.js'));
+  put('sound-check-file', scB.buildOfflineHtml({ form: 'A', startLevel: 3, mode: 'student', studentCode: 'Amber Otter', homeLang: 'es' }), 'Sound Skills Check file (student, Spanish notes)');
   return out;
 }
 
@@ -591,6 +603,13 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
   site('maze: step 2, blank editor', '/packets-maze.html', async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); await p.click('#next-1'); await p.waitForSelector('#step-2:not([hidden])', { timeout: 8000 }); });
   site('manipulatives: step 1', '/packets-manipulatives.html', async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); }, true);
   site('stem lab: step 1', '/packets-stem-lab.html', async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); }, true);
+  // 2026-11-29: the screens the day's changes are on, which no state opened: step 1 with Check chosen (the Read aloud
+  // box, on by default for non-reading skills) and the last step (the Show QR code at end switch).
+  for (const [label, url] of [['life skills', '/packets-life-skills.html'], ['manipulatives', '/packets-manipulatives.html'], ['stem lab', '/packets-stem-lab.html'], ['choice', '/packets-choice.html']]) {
+    // (Choice shows its Practice or check switch only for some activity kinds, so only its last step is opened.)
+    if (label !== 'choice') site(label + ': maker check chosen', url, async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); await p.check('input[name="mode"][value="probe"]'); await p.waitForSelector('#f-check-read-aloud', { state: 'visible', timeout: 8000 }); }, true);
+    site(label + ': maker last step', url, async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); await p.click('#next-1'); await p.waitForSelector('#step-2:not([hidden])', { timeout: 8000 }); await p.click('#next-2'); await p.waitForSelector('#step-3:not([hidden])', { timeout: 15000 }); await wait(p, 600); }, true);
+  }
   site('life skills: step 1', '/packets-life-skills.html', async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); }, true);
   site('aac: step 1', '/packets-aac.html', async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); });
   site('aac: step 2, tile editor', '/packets-aac.html', async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); await p.click('#next-1'); await p.waitForSelector('#step-2:not([hidden])', { timeout: 8000 }); }, true);
@@ -721,9 +740,24 @@ function fileStates(gen) {
   simpleFile('manip-baseten', 'manipulatives base-ten');
   simpleFile('stem-data', 'stem data explorer');
   simpleFile('life-skills', 'life skills');
+  simpleFile('life-timetable', 'life grid timetable');
+  simpleFile('life-calendar', 'life grid calendar');
   simpleFile('aac-board', 'aac board');
   simpleFile('sel-toolkit', 'sel toolkit');
   simpleFile('compiled-quiz', 'compiled quiz');
+  // 2026-11-29: the Adaptive Word Reading Check file has its own small player (no screen heading that takes the
+  // focus, no reading tools), so it is walked the way a page is: its start, a question, and its end with the
+  // teacher summary open.
+  const catFile = (name, steps) => S.push({ name, url: '/__gen/' + gen.files['cat-file'].file, steps, isFile: false, dark: true });
+  const catQuestion = async (p) => { await p.waitForSelector('#b-start', { timeout: 8000 }); await p.click('#b-start'); await p.click('#b-skip-warm'); await p.waitForSelector('#r-choices button', { timeout: 8000 }); };
+  catFile('cat file: start', async (p) => { await p.waitForSelector('#b-start', { timeout: 8000 }); });
+  catFile('cat file: question', catQuestion);
+  const scFile = (name, steps) => S.push({ name, url: '/__gen/' + gen.files['sound-check-file'].file, steps, isFile: false, dark: true });
+  const scQuestion = async (p) => { await p.waitForSelector('#b-start', { timeout: 8000 }); await p.click('#b-start'); await p.waitForSelector('#r-choices button', { timeout: 8000 }); };
+  scFile('sound check file: start', async (p) => { await p.waitForSelector('#b-start', { timeout: 8000 }); });
+  scFile('sound check file: question', scQuestion);
+  scFile('sound check file: end', async (p) => { await scQuestion(p); await p.click('#b-stop'); await p.waitForSelector('#s-done:not([hidden])', { timeout: 8000 }); await p.evaluate(() => { document.getElementById('d-teacher-wrap').open = true; }); });
+  catFile('cat file: end', async (p) => { await catQuestion(p); await p.click('#b-stop'); await p.waitForSelector('#s-done:not([hidden])', { timeout: 8000 }); await p.evaluate(() => { document.getElementById('d-teacher-wrap').open = true; }); });
   return S;
 }
 

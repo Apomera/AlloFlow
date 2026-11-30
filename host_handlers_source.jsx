@@ -5679,8 +5679,13 @@ const handleGenerateFrayerImage = async (refinementInstruction = '') => {
       __d.setIsProcessing(false);
     }
   };
-const handleRefineGlossaryImage = async (index, instructionOverride = null) => {
+// options.quiet (batch use): no per-term toasts, failures throw, the new image is returned.
+// options.signal cancels this term's task.
+const handleRefineGlossaryImage = async (index, instructionOverride = null, options = null) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'glossary') return;
+    const quiet = !!(options && options.quiet);
+    const outerSignal = options && options.signal;
+    if (outerSignal && outerSignal.aborted) return;
     const entry = __d.generatedContent.data?.[index];
     const inputKey = entry?.entryId || entry?.glossaryEntryId || entry?.id;
     const refinementKey = inputKey ? (entry.entryId || entry.glossaryEntryId ? 'entry:' : 'id:') + inputKey : 'index:' + index;
@@ -5688,13 +5693,15 @@ const handleRefineGlossaryImage = async (index, instructionOverride = null) => {
     if (!instruction) return;
     const currentItem = __d.generatedContent?.data[index];
     if (!currentItem || !currentItem.image) {
-        __d.addToast(__d.t('glossary.actions.no_image_refine'), "error");
+        if (!quiet) __d.addToast(__d.t('glossary.actions.no_image_refine'), "error");
         return;
     }
     const task = __d._alloBeginGlossaryTask(index, ['term', 'def', 'image'], 'image');
     if (!task) return;
+    const stopOnOuter = () => task.cancel();
+    if (outerSignal) outerSignal.addEventListener('abort', stopOnOuter, { once: true });
     task.busy(__d.setIsGeneratingTermImage, true);
-    __d.addToast(__d.t('visuals.actions.refining_icon'), "info");
+    if (!quiet) __d.addToast(__d.t('visuals.actions.refining_icon'), "info");
     try {
         // A picked symbol or photo carries its credit drawn in a band at the bottom:
         // take it off before the edit and draw a fresh "edited" credit after.
@@ -5703,10 +5710,12 @@ const handleRefineGlossaryImage = async (index, instructionOverride = null) => {
         const redrawCredit = !!(currentItem.imageAttribution && creditBand > 0 && AltText && AltText.cropImageBottom && AltText.bakeCreditBand);
         const editSource = redrawCredit ? await AltText.cropImageBottom(currentItem.image, creditBand) : currentItem.image;
         const rawBase64 = editSource.split(',')[1];
+        const effectiveGlossaryStyle = String(__d.glossaryImageStyle || '').trim() || String(__d.universalImageStyle || '').trim();
+        const styleLine = effectiveGlossaryStyle ? `Maintain this art style: ${effectiveGlossaryStyle}.` : 'Maintain the simple, flat vector art style.';
         const refinementPrompt = `
             Edit this educational icon.
             Instruction: ${instruction}
-            Maintain the simple, flat vector art style. White background.
+            ${styleLine} White background.
         `;
         const newImageBase64 = await __d.callGeminiImageEdit(refinementPrompt, rawBase64, undefined, undefined, null, { signal: task.signal });
         if (!newImageBase64) throw new Error('No edited image returned');
@@ -5715,16 +5724,23 @@ const handleRefineGlossaryImage = async (index, instructionOverride = null) => {
         const recredited = redrawCredit && typeof newImageBase64 === 'string' && /^data:image\//i.test(newImageBase64)
             ? await AltText.bakeCreditBand(newImageBase64, AltText.openImageCreditLine(editedCredit), { kind: currentItem.imageSource === 'mulberry' ? 'symbol' : 'photo', attribution: editedCredit })
             : null;
-        if (!task.commit(() => ({ image: recredited ? recredited.dataUrl : newImageBase64, ...(editedCredit ? { imageAttribution: editedCredit } : {}), ...(redrawCredit ? { imageCreditBand: recredited ? recredited.bandHeight : 0 } : {}) })) || !task.visible()) return;
+        const editedImage = recredited ? recredited.dataUrl : newImageBase64;
+        if (!task.commit(() => ({ image: editedImage, ...(editedCredit ? { imageAttribution: editedCredit } : {}), ...(redrawCredit ? { imageCreditBand: recredited ? recredited.bandHeight : 0 } : {}) }))) return;
+        if (quiet) return editedImage;
+        if (!task.visible()) return;
         if (!instructionOverride) {
             __d.setGlossaryRefinementInputs(prev => prev[refinementKey] === instruction ? ({ ...prev, [refinementKey]: '' }) : prev);
         }
         __d.addToast(__d.t('visuals.actions.icon_refined'), "success");
+        return editedImage;
     } catch (e) {
-        if (!task.isCurrent() || !task.visible()) return;
+        if (!task.isCurrent()) return;
+        if (quiet) throw e;
+        if (!task.visible()) return;
         __d.warnLog("Glossary image refinement failed", e);
         __d.addToast(__d.t('visuals.actions.refinement_failed'), "error");
     } finally {
+        if (outerSignal) outerSignal.removeEventListener('abort', stopOnOuter);
         task.busy(__d.setIsGeneratingTermImage, false);
         task.finish();
     }
@@ -6539,10 +6555,16 @@ const handleOutlineChange = (branchIndex, field, value, itemIndex = null, isEn =
     __d.setGeneratedContent(updatedContent);
     __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
   };
-const handleGenerateTermImage = async (index, term) => {
+// options.quiet (batch use): no per-term toasts and failures throw. options.signal cancels this term's task.
+const handleGenerateTermImage = async (index, term, options = null) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'glossary') return;
+    const quiet = !!(options && options.quiet);
+    const outerSignal = options && options.signal;
+    if (outerSignal && outerSignal.aborted) return;
     const task = __d._alloBeginGlossaryTask(index, ['term', 'def', 'image'], 'image');
     if (!task) return;
+    const stopOnOuter = () => task.cancel();
+    if (outerSignal) outerSignal.addEventListener('abort', stopOnOuter, { once: true });
     task.busy(__d.setIsGeneratingTermImage, true);
     try {
         const definition = __d.generatedContent?.data[index]?.def || "";
@@ -6553,7 +6575,7 @@ const handleGenerateTermImage = async (index, term) => {
         if (!task.isCurrent()) return;
         if (__d.autoRemoveWords && imageUrl) {
              try {
-                 if (task.visible()) __d.addToast(__d.t('visuals.actions.auto_remove_toast'), "info");
+                 if (!quiet && task.visible()) __d.addToast(__d.t('visuals.actions.auto_remove_toast'), "info");
                  const rawBase64 = imageUrl.split(',')[1];
                  const editPrompt = "Remove all text, labels, letters, and words from the image. Keep the illustration clean.";
                  imageUrl = await __d.callGeminiImageEdit(editPrompt, rawBase64, undefined, undefined, null, { signal: task.signal });
@@ -6562,14 +6584,19 @@ const handleGenerateTermImage = async (index, term) => {
              }
         }
         if (!imageUrl) throw new Error('No image returned');
-        if (!task.commit(() => ({ image: imageUrl, imageAlt: '', imageAltHash: '', imageAltSource: '', imageDecorative: false, imageSource: 'ai-generated', imageAttribution: null, imageCreditBand: 0 })) || !task.visible()) return;
+        if (!task.commit(() => ({ image: imageUrl, imageAlt: '', imageAltHash: '', imageAltSource: '', imageDecorative: false, imageSource: 'ai-generated', imageAttribution: null, imageCreditBand: 0 }))) return;
+        if (quiet) return imageUrl;
+        if (!task.visible()) return;
         __d.addToast(__d.t('glossary.actions.icon_generated', { term: term }), "success");
         return imageUrl;
     } catch (e) {
-        if (!task.isCurrent() || !task.visible()) return;
+        if (!task.isCurrent()) return;
+        if (quiet) throw e;
+        if (!task.visible()) return;
         __d.warnLog("Unhandled error:", e);
         __d.addToast(__d.t('glossary.actions.icon_failed'), "error");
     } finally {
+        if (outerSignal) outerSignal.removeEventListener('abort', stopOnOuter);
         task.busy(__d.setIsGeneratingTermImage, false);
         task.finish();
     }

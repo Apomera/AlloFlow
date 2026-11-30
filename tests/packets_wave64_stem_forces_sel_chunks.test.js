@@ -301,24 +301,28 @@ describe('Wave 64 — STEM Lab Balanced Forces & Simple Machines (stem_forces_le
     expect(app.q('[data-frc-hint-btn]')).toBeTruthy();
     app.q('[data-frc-hint-btn]').click();
     expect(app.q('[data-frc-hint]').hidden).toBe(false);
-    expect(app.q('[data-frc-readout]').textContent).toContain('L = 12, R = 4');
+    // 2026-11-29: the torque products and the verdict wait for the first press of Check work; the beam still tilts.
+    expect(app.q('[data-frc-readout]').textContent).toContain('Left: weight 6 at notch 2 | Right: weight 2 at notch 2');
+    expect(app.q('[data-frc-readout]').textContent).not.toMatch(/L = |Balanced|heavier/);
     expect(Number(app.q('[data-frc-beam]').getAttribute('data-frc-tilt'))).toBeLessThan(0);
 
     // Increase right mass 2 -> 4, move right notch 2 -> 3 => 4x3 = 12 (Balanced!)
     app.q('[data-frc-mass-inc="R"]').click();
     app.q('[data-frc-mass-inc="R"]').click();
     app.q('[data-frc-notch="R-3"]').click();
-    expect(app.q('[data-frc-readout]').textContent).toContain('L = 12, R = 12');
-    expect(app.q('[data-frc-readout]').textContent).toContain('Balanced!');
+    expect(app.q('[data-frc-readout]').textContent).not.toMatch(/L = |Balanced/);
     expect(app.q('[data-frc-beam]').getAttribute('data-frc-tilt')).toBe('0');
     app.q('[data-frc-submit]').click();
+    expect(app.q('[data-frc-readout]').textContent).toContain('L = 12, R = 12');
+    expect(app.q('[data-frc-readout]').textContent).toContain('Balanced!');
     app.q('[data-next]').click();
 
     // Item 2: Left 8x1=8, Right weight 2 locked -> move to notch 4
     expect(app.q('[data-frc-mass-inc="R"]')).toBeNull();
     app.q('[data-frc-notch="R-4"]').click();
-    expect(app.q('[data-frc-readout]').textContent).toContain('L = 8, R = 8');
+    expect(app.q('[data-frc-readout]').textContent).not.toMatch(/L = /);
     app.q('[data-frc-submit]').click();
+    expect(app.q('[data-frc-readout]').textContent).toContain('L = 8, R = 8');
     app.q('[data-next]').click();
 
     // Item 3: Inclined Plane IMA (adjust ramp length 4 -> 8, height 2 -> IMA = 4)

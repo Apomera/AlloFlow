@@ -1578,7 +1578,7 @@
     "warning": "No uses tu nombre real.",
     "start": "Comenzar Aventura Nueva",
     "load": "Cargar Archivo Guardado",
-    "start_plain": "entry.start"
+    "start_plain": "Comenzar Aventura Nueva"
   },
   "meta": {
     "engagement_ideas": "Ideas para Involucrar",
@@ -23181,7 +23181,7 @@
       "confirm": "Iniciar Transcripción por Fragmentos",
       "select_audio_label": "Seleccionar archivo de audio"
     },
-    "student_entry_pick": "modals.student_entry_sub",
+    "student_entry_pick": "Ingresa tu Nombre Clave de Clase o Apodo para comenzar.",
     "submit_change_codename": "Cambiar",
     "submit_error": "No se pudo enviar tu trabajo en este momento. Inténtalo de nuevo.",
     "submit_pick_codename": "Elige un nombre clave",
@@ -38599,7 +38599,7 @@
           "label": "Temperatura",
           "headline": "Agua fría en la cara",
           "steps": {
-            "0": "Fill a bowl with cold tap water (no ice needed).",
+            "0": "Llena un tazón con agua fría de la llave (no hace falta hielo).",
             "1": "Aguanta la respiración.",
             "2": "Inclínate y sumerge la cara, desde arriba de las cejas hasta debajo de los pómulos, durante 15-30 segundos. (Si no puedes sumergirla, ponte una compresa fría o una toallita mojada sobre los ojos y la parte alta de las mejillas.)",
             "3": "Saca la cara del agua y respira con normalidad.",
@@ -38630,7 +38630,7 @@
             "3": "Mantén este ritmo durante 1 a 2 minutos.",
             "4": "No hace falta forzarte ni esforzarte; la EXHALACIÓN MÁS LARGA es el ingrediente activo."
           },
-          "why": "A longer exhale than inhale shifts the autonomic nervous system toward parasympathetic dominance (\"rest and digest\"). Studies of slow, paced breathing find that it raises heart rate variability and can lower heart rate within a few minutes. The point is not relaxation; it is biology.",
+          "why": "Exhalar más tiempo del que inhalas inclina el sistema nervioso autónomo hacia el predominio parasimpático («descanso y digestión»). Los estudios sobre respiración lenta y pausada muestran que aumenta la variabilidad de la frecuencia cardíaca y puede bajar el pulso en pocos minutos. No se trata de relajación; es biología.",
           "caution": "Si respirar despacio te pone MÁS ansioso (algo que les pasa a algunas personas con trastorno de pánico o con trauma), prueba otra habilidad TIPP. No lo fuerces."
         },
         "paired": {
@@ -38851,7 +38851,7 @@
         },
         "bigFeelings": {
           "label": "Emociones intensas (enojo)",
-          "desc": "Anger-specific psychoeducation and skill-building. Anger as information, not the problem; reactive aggression as the trap. Built on the CBT-for-anger tradition (Lochman's Coping Power for younger students, Feindler's anger-control training for teens). Hassle log, trigger inventory, the choice point, personalized cool-downs."
+          "desc": "Psicoeducación y práctica de habilidades enfocadas en el enojo. El enojo es información, no el problema; la agresión reactiva es la trampa. Basado en la tradición de terapia cognitivo-conductual para el enojo (Coping Power de Lochman para menores y entrenamiento de control del enojo de Feindler para adolescentes). Registro de molestias, inventario de detonantes, punto de elección y pausas de calma personalizadas."
         },
         "substancePsychoed": {
           "label": "Consumo de sustancias",
@@ -38883,7 +38883,7 @@
         },
         "sfbt": {
           "label": "Centrado en soluciones",
-          "desc": "Solution-Focused Brief Therapy: the Miracle Question, Scaling, Exception-finding, and Compliments. Looks forward instead of backward, asks what is already working. Widely used in US school counseling. From de Shazer and Berg."
+          "desc": "Terapia breve centrada en soluciones: la pregunta del milagro, escalas, búsqueda de excepciones y cumplidos. Mira hacia adelante en lugar de hacia atrás y pregunta qué ya está funcionando. Muy usada en orientación escolar en Estados Unidos. De de Shazer y Berg."
         },
         "careConstellations": {
           "label": "Constelaciones de cuidado",
@@ -38891,7 +38891,7 @@
         },
         "ecomap": {
           "label": "Ecomapa",
-          "desc": "Person-in-environment relationship map. You at the center; the 12 major life systems around you. Each connection rated for strength, stress, and energy direction. Standard social-work tool since Hartman (1978); used in school social work, family assessment, and personal life inventory."
+          "desc": "Mapa de relaciones persona-entorno. Tú en el centro y los 12 sistemas principales de tu vida alrededor. Cada conexión se evalúa según su fuerza, nivel de estrés y dirección de la energía. Herramienta clásica de trabajo social desde Hartman (1978), usada en trabajo social escolar, evaluación familiar e inventario personal."
         },
         "circlesOfSupport": {
           "label": "Círculos de apoyo",
@@ -38911,7 +38911,7 @@
         },
         "bodyStory": {
           "label": "Historia del cuerpo",
-          "desc": "Body-acceptance and embodiment tool. NOT weight-focused, NOT diet-adjacent, NOT a screener. Built on Tylka body appreciation, intuitive eating principles, and media literacy. Inclusive of all bodies, all genders, all sizes. Refers students to current eating-disorder support lines."
+          "desc": "Herramienta de aceptación corporal y conexión con el cuerpo. NO se enfoca en el peso, NO promueve dietas y NO es una prueba de detección. Basada en la apreciación corporal de Tylka, los principios de alimentación intuitiva y la alfabetización mediática. Inclusiva con todos los cuerpos, géneros y tallas. Remite a líneas actuales de apoyo para trastornos de la conducta alimentaria."
         },
         "sourcesOfStrength": {
           "label": "Fuentes de fortaleza",
@@ -38955,7 +38955,7 @@
         },
         "careerCompass": {
           "label": "Brújula vocacional",
-          "desc": "Explore careers through your interests. 36-item RIASEC self-check gives a top-three Holland code; browse careers, the 16 Career Clusters (the long-standing national framework; a 2024 update regroups them into 14), and concrete next steps (shadow days, info interviews, CTE, apprenticeships). Built on Holland's framework; points to the authoritative O*NET Interest Profiler at mynextmove.org."
+          "desc": "Explora carreras a partir de tus intereses. Una autoevaluación RIASEC de 36 ítems genera un código Holland de tres letras; explora ocupaciones, los 16 grupos de carreras (el marco nacional tradicional; una actualización de 2024 los reagrupa en 14) y pasos concretos (días de observación, entrevistas informativas, educación técnica y aprendizajes). Basado en el marco de Holland; enlaza con el perfilador oficial O*NET Interest Profiler en mynextmove.org."
         },
         "selfAdvocacy": {
           "label": "Estudio de autorrepresentación",
@@ -39943,7 +39943,7 @@
         "saving_failed_body": "El trabajo actual sigue disponible en este Hub abierto. Si falla un guardado local, puede quedar una copia más antigua en este dispositivo.",
         "saving_ok_body": "Las estaciones guardadas, las notas de las estaciones y los puntos de control del Hub se están guardando en este dispositivo. Cada actividad tiene sus propios controles para guardar; este estado no confirma que se hayan guardado todas las respuestas de cada actividad.",
         "saving_drafts": "Los borradores de estaciones se quedan en este dispositivo para poder recuperarlos. Guardar una estación la agrega a los datos del proyecto disponibles en Guardar / Exportar; solicitar que se guarde el proyecto no confirma que se haya escrito un archivo.",
-        "saving_live": "A live session is connected. It saves your progress but does not alert your teacher if something worrying comes up, so tell a trusted adult directly. Optional AI sends activity text to the configured service. Review a Share Packet before choosing to share it.",
+        "saving_live": "Hay una sesión en vivo conectada. Guarda tu progreso, pero no avisa a tu docente si surge algo preocupante, así que díselo directamente a un adulto de confianza. La IA opcional envía el texto de la actividad al servicio configurado. Revisa el paquete para compartir antes de decidir enviarlo.",
         "saving_ai": "La IA opcional envía el texto de la actividad al servicio configurado. Un Paquete para compartir contiene los elementos y los niveles de detalle que selecciones; revisa su vista previa antes de compartir.",
         "saving_retry": "Reintentar el guardado local",
         "saving_request": "Solicitar que se guarde el proyecto",
@@ -40087,7 +40087,7 @@
         },
         "international": {
           "label": "¿Fuera de EE. UU.?",
-          "desc": "The U.S. services above may not work where you are (Canada has its own 988 and 211). These directories cover the rest of the world."
+          "desc": "Los servicios de Estados Unidos mencionados arriba pueden no funcionar donde estás (Canadá tiene sus propios 988 y 211). Estos directorios cubren el resto del mundo."
         },
         "maine": {
           "label": "Aliados en Maine (agencias locales con nombre)",
@@ -40095,7 +40095,7 @@
         },
         "school": {
           "label": "Ayuda en la escuela",
-          "desc": "Often the easiest adult to reach during the school day. Most U.S. public schools have one; if yours does not, any teacher or the principal can connect you to help."
+          "desc": "Suele ser el adulto más fácil de encontrar durante el día escolar. La mayoría de las escuelas públicas de Estados Unidos tienen uno; si la tuya no tiene, cualquier docente o la dirección escolar puede conectarte con ayuda."
         }
       },
       "depression_patterns": {
@@ -40236,9 +40236,9 @@
         "to": " al ",
         "reach_a_real_person_24_7": "Habla con una persona real, 24/7.",
         "my_safety_plan": "Mi plan de seguridad",
-        "stanley_brown_2012_strongest_evidence_interventi": "Stanley + Brown 2012. A 2018 JAMA Psychiatry study linked safety planning with follow-up to fewer later crises. Build YOUR plan when calm.",
+        "stanley_brown_2012_strongest_evidence_interventi": "Stanley y Brown (2012). Un estudio de 2018 en JAMA Psychiatry vinculó el plan de seguridad con seguimiento con menos crisis posteriores. Arma TU plan cuando estés en calma.",
         "why_this_works": "🎓 Por qué funciona: ",
-        "stanley_brown_2012_jama_psychiatry_the": "Stanley + Brown 2012, Cognitive and Behavioral Practice. The act of writing this plan when calm makes it accessible during crisis. Share with someone you trust — counselor, parent, friend.",
+        "stanley_brown_2012_jama_psychiatry_the": "Stanley y Brown (2012), Cognitive and Behavioral Practice. Escribir este plan cuando estás en calma hace que sea fácil de usar durante una crisis. Compártelo con alguien de confianza: consejero escolar, madre, padre o amistad.",
         "need_a_sign": "Hace falta escribir una señal.",
         "my_warning_signs_log": "Mi registro de señales de alerta",
         "track_when_warning_signs_appear_so": "Anota cuándo aparecen las señales de alerta para que el patrón se vuelva visible. Conocer tu patrón = detectarlo antes.",
@@ -40426,7 +40426,7 @@
         "examples_2": "Ejemplos: ",
         "are_you_thinking_about_hurting_yourself_2": "“¿Estás pensando en hacerte daño?” · “¿Estás teniendo pensamientos de suicidio?” · “¿Estás pensando en quitarte la vida?”",
         "the_most_cited_barrier_to_asking": "🔬 La barrera más citada para preguntar es falsa: ",
-        "asking_does_not_plant_the_idea": "Asking does NOT plant the idea. A systematic review (Dazzi et al., 2014, Psychological Medicine) and a later meta-analysis (DeCou & Schumann, 2018) found that asking directly does not increase risk. It often comes as a relief — the person was waiting for someone to notice.",
+        "asking_does_not_plant_the_idea": "Preguntar NO siembra la idea. Una revisión sistemática (Dazzi et al., 2014, Psychological Medicine) y un metanálisis posterior (DeCou y Schumann, 2018) hallaron que preguntar directamente no aumenta el riesgo. Muchas veces trae alivio: la persona esperaba que alguien lo notara.",
         "persuade_listen_and_stay": "Persuadir — escucha y quédate",
         "persuade_doesn_t_mean_talking_them": "“Persuadir” no significa convencerlo de que no sienta lo que siente. Significa escuchar de verdad, validar que esto es difícil y ayudarle a decir SÍ a recibir ayuda.",
         "listen_without_judgment": "Escucha sin juzgar. ",
@@ -40685,7 +40685,7 @@
         "0": {
           "claim": "Preguntarle a alguien si está pensando en el suicidio le va a sembrar la idea.",
           "truth": "Falso. La investigación es constante y clara: preguntar NO aumenta el riesgo. A menudo se siente como un alivio — la persona esperaba que alguien se diera cuenta. Preguntar es una de las cosas más protectoras que puede hacer un amigo.",
-          "cite": "Dazzi et al., Psychological Medicine (2014) systematic review · AFSP · QPR Institute · NIMH"
+          "cite": "Dazzi et al., Psychological Medicine (2014), revisión sistemática · AFSP · QPR Institute · NIMH"
         },
         "1": {
           "claim": "Las personas que hablan del suicidio solo buscan atención. En realidad no harían nada.",
@@ -41096,7 +41096,7 @@
       "res_opportunityalliance_what": "Dirige el equipo de Respuesta Móvil de Crisis del condado de Cumberland: las personas que de verdad acuden a donde estás cuando el 1-888-568-1112 las envía en Portland y las comunidades cercanas. También ofrece Servicios de Salud Conductual Infantil, salud conductual a domicilio, apoyo familiar y la base del 211 Maine para el sur del estado.",
       "res_namimaine_who": "Cualquier persona en Maine que busque información, apoyo o referencias de salud mental",
       "res_namimaine_what": "No es una línea de crisis, sino un buen recurso de horario diurno para orientarte dentro de los sistemas de salud mental, el apoyo entre pares y los programas locales. También dirige el programa escolar Ending the Silence, con presentadores de edad estudiantil que enseñan sobre la enfermedad mental directamente en las aulas de secundaria y preparatoria.",
-      "res_school_who": "Most public schools have a school counselor, and many share a school psychologist, social worker or nurse. If yours has none, any teacher or the principal can connect you to help",
+      "res_school_who": "La mayoría de las escuelas públicas cuentan con un consejero escolar, y muchas comparten psicólogo escolar, trabajador social o personal de enfermería. Si la tuya no tiene, cualquier docente o la dirección escolar puede conectarte con ayuda.",
       "res_school_what": "Están capacitados para esto. Están obligados a mantener la confidencialidad, salvo cuando hay un riesgo para tu seguridad. Pueden conectarte con atención fuera de la escuela, hablar con tus padres contigo presente y acompañarte durante todo el proceso."
     },
     "safety": {
@@ -41190,7 +41190,7 @@
       "footer_trevor": "Trevor (LGBTQ+): 1-866-488-7386",
       "modal_741741": "Manda HOME al 741741 — Crisis Text Line",
       "modal_body": "Lo que sientes es real, y no tienes que cargar con esto por tu cuenta. Las personas de abajo tienen preparación para escuchar — no te van a juzgar, y no necesitas una razón para buscarlas. Si puedes, cuéntale hoy a una persona adulta en la que confíes, aunque se sienta difícil. Tú importas, y este momento no es toda tu historia.",
-      "modal_call_988": "Call 988 — Suicide & Crisis Lifeline",
+      "modal_call_988": "Llama al 988 — Línea de Prevención del Suicidio y Crisis",
       "modal_close": "Cerrar esto — estoy bien",
       "modal_micro": "Si eso cambia en los próximos minutos, el 988 siempre está ahí.",
       "modal_or_text": "o toca aquí para mandar un mensaje: ",
@@ -41232,7 +41232,7 @@
       "volcano_angry_label": "Enojado",
       "volcano_angry_bodyCue": "Calor en la cara, puños apretados, temblor",
       "volcano_angry_thoughtCue": "Tengo ganas de gritar, golpear o romper algo.",
-      "volcano_angry_actionCue": "CRITICAL pause. Remove yourself. Cold water. Move safely (walk fast, push a wall), then breathe out slowly.",
+      "volcano_angry_actionCue": "Pausa CRÍTICA. Aléjate un momento. Agua fría. Muévete de forma segura (camina rápido o empuja una pared) y luego exhala despacio.",
       "volcano_about_to_erupt_label": "A punto de estallar",
       "volcano_about_to_erupt_bodyCue": "Visión de túnel, respiración corta, cuerpo temblando",
       "volcano_about_to_erupt_thoughtCue": "Voy a decir o hacer algo de lo que me voy a arrepentir.",
@@ -41241,7 +41241,7 @@
       "volcano_erupted_bodyCue": "El cuerpo en plena respuesta de lucha",
       "volcano_erupted_thoughtCue": "Ya no estoy eligiendo: estoy reaccionando desde el cerebro más primitivo.",
       "volcano_erupted_actionCue": "DESPUÉS: descansa. Toma agua. Pide disculpas SOLO cuando estés en calma. Reflexiona: ¿cuál fue la señal temprana que no vi?",
-      "color_red_activates_the_sympathetic_nerv_reason": "Red is often linked with strong feelings such as anger and love, though its meaning changes across cultures (in China it also means luck and celebration).",
+      "color_red_activates_the_sympathetic_nerv_reason": "El rojo suele asociarse con emociones intensas como el enojo y el amor, aunque su significado cambia según la cultura (en China también simboliza suerte y celebración).",
       "color_orange_combines_red_s_activation_w_reason": "El naranja combina la activación del rojo con el brillo del amarillo; culturalmente se asocia con la energía y el juego.",
       "color_yellow_correlates_with_happiness_i_reason": "El amarillo se asocia con la alegría en la mayoría de las culturas, pero el amarillo muy saturado puede leerse como ansioso o inestable (por algo lo usan las señales de precaución).",
       "color_green_correlates_with_restoration__reason": "El verde se asocia con la recuperación, el crecimiento y el equilibrio; en inglés, además, con los celos y la envidia (una asociación idiomática de esa lengua).",
@@ -41860,11 +41860,11 @@
       "tab_arc_title": "Arco del ánimo \\u2014 tus últimos 14 registros en una gráfica",
       "tab_atlas_hint": "49 palabras de emociones de culturas del mundo que no tienen equivalente en inglés. Saudade (portugués), Hygge (danés), Yugen (japonés), Mudita (sánscrito), Hozho (diné). Inspirado en la lexicografía positiva de Tim Lomas.",
       "tab_atlas_title": "Atlas cultural \\u2014 palabras de emociones intraducibles",
-      "tab_bodymap_hint": "Nummenmaa et al. (2014) PNAS mapped where 13 emotions are felt in the body, in European and East Asian samples. Pick an emotion to see the heat map; click any region for what tends to show up there and how to ground via the body.",
+      "tab_bodymap_hint": "Nummenmaa et al. (2014) en PNAS mapearon en qué partes del cuerpo se sienten 13 emociones en muestras europeas y de Asia oriental. Elige una emoción para ver el mapa de calor; haz clic en cualquier zona para saber qué suele aparecer ahí y cómo anclarte mediante el cuerpo.",
       "tab_bodymap_title": "Mapa corporal \\u2014 dónde viven las emociones en el cuerpo",
-      "tab_checkin_hint": "Mood + intensity + brief context = the data set. Over weeks, patterns emerge: which days, which classes, which sleep amounts shift mood. Self-tracking IS the intervention. Draws on RULER, from the Yale Center for Emotional Intelligence.",
+      "tab_checkin_hint": "Estado de ánimo + intensidad + contexto breve = tus datos. Con las semanas surgen patrones: qué días, qué clases y cuántas horas de sueño cambian tu ánimo. Registrarte ES la intervención. Se inspira en RULER, del Centro de Inteligencia Emocional de Yale.",
       "tab_checkin_title": "Registro \\u2014 un pulso diario de 1 minuto",
-      "tab_color_hint": "Adams & Osgood (1973) and Jonauskaite et al. (2020) found many color-emotion associations are shared across cultures, with real local differences. Drag hue, saturation, and lightness to see how the emotional read shifts. Your color for YOUR feeling is more accurate than any wheel.",
+      "tab_color_hint": "Adams y Osgood (1973) y Jonauskaite et al. (2020) encontraron que muchas asociaciones entre color y emoción se comparten entre culturas, con diferencias locales reales. Mueve el matiz, la saturación y la luminosidad para ver cómo cambia la lectura emocional. Tu propio color para TU emoción es más preciso que cualquier rueda.",
       "tab_color_title": "Sintonizador de color y ánimo \\u2014 elige un color para tu sentimiento",
       "tab_compounds_hint": "La mayoría de los sentimientos son mezclas. Díadas primarias de Plutchik (amor=alegría+confianza), emociones autoconscientes (Tracy y Robins: vergüenza, orgullo, culpa), emociones morales (Haidt) y emociones existenciales (Brown, Atlas of the Heart).",
       "tab_compounds_title": "Emociones compuestas \\u2014 mezclas y díadas",
@@ -41876,11 +41876,11 @@
       "tab_empathy_mirror_title": "Espejo de empatía \\u2014 predice el arco del personaje",
       "tab_face_builder_hint": "Mueve la inclinación de las cejas, la apertura de los ojos, la boca, la mandíbula y el levantamiento de las mejillas para armar un rostro. La lectura se basa en el sistema FACS de Ekman y Friesen. Las sonrisas auténticas (de Duchenne) necesitan el levantamiento de las mejillas, no solo la boca.",
       "tab_face_builder_title": "Constructor de rostros \\u2014 arma expresiones con controles",
-      "tab_faces_hint": "Anger, fear, disgust, surprise, sadness, happiness, and (added later) contempt. In a 1971 experiment by Ekman and Friesen, people in an isolated community in Papua New Guinea matched faces to six of these much as Americans did; later research found more cultural variation, so “universal” is debated. Micro-expressions are brief flashes, roughly 1/25 to 1/5 of a second.",
-      "tab_faces_title": "Face Reader — Ekman’s 7 basic emotions",
+      "tab_faces_hint": "Enojo, miedo, asco, sorpresa, tristeza, alegría y (añadido después) desprecio. En un experimento de 1971 de Ekman y Friesen, personas de una comunidad aislada en Papúa Nueva Guinea emparejaron rostros con seis de estas emociones de forma parecida a participantes de Estados Unidos; estudios posteriores hallaron mayor variación cultural, por lo que lo «universal» sigue en debate. Las microexpresiones son destellos breves, de entre 1/25 y 1/5 de segundo.",
+      "tab_faces_title": "Lector de rostros — Las 7 emociones básicas de Ekman",
       "tab_history_hint": "Tus registros en una gráfica. Busca detonantes (día de clases o fin de semana, antes o después del almuerzo, antes o después de dormir). Los patrones que le puedes MOSTRAR a alguien (consejera, madre o padre) sirven 10\\u00d7 más que \\u201Ca veces me siento mal\\u201D.",
       "tab_history_title": "Historial \\u2014 30 días de ti",
-      "tab_iceberg_hint": "Anger often covers hurt. People-pleasing often covers fear of rejection. What shows above the waterline is usually protecting much more underneath. Click hidden emotions to reveal what they might be saying.",
+      "tab_iceberg_hint": "El enojo suele cubrir dolor. Querer complacer a todos suele cubrir miedo al rechazo. Lo que se ve sobre la superficie suele proteger mucho más debajo. Haz clic en las emociones ocultas para descubrir qué podrían estar diciendo.",
       "tab_iceberg_title": "Iceberg emocional \\u2014 qué hay debajo del sentimiento visible",
       "tab_journal_hint": "Los estudios de escritura expresiva de Pennebaker (1986): de 15 a 20 minutos, de 3 a 4 días, sobre algo difícil \\u2192 mejoras medibles en salud física y mental 6 meses después. El mecanismo parece ser convertir el caos en relato.",
       "tab_journal_title": "Diario \\u2014 la escritura expresiva como investigación",
@@ -41904,7 +41904,7 @@
       "tab_volcano_title": "Volcán del enojo \\u2014 un mapa etapa por etapa",
       "tab_weather_hint": "Sol, lluvia, tormenta, niebla, nieve. Las emociones nos atraviesan como el clima: ninguna es permanente, y tratar de detener el clima no funciona. La metáfora te ayuda a dejar que los sentimientos se muevan sin pelear con ellos.",
       "tab_weather_title": "El clima emocional \\u2014 llegan, se intensifican y pasan",
-      "tab_wheel_hint": "Plutchik’s 1980 wheel of 8 primaries; later feelings wheels add intermediates. Naming a feeling specifically (“resentful” vs “mad”) was linked to lower amygdala activity in an fMRI study of “affect labeling” (Lieberman 2007).",
+      "tab_wheel_hint": "La rueda de Plutchik de 1980 con 8 emociones primarias; las ruedas posteriores agregan matices intermedios. Nombrar una emoción con precisión («resentido» en vez de «molesto») se asoció con menor actividad en la amígdala en un estudio de resonancia magnética funcional sobre «etiquetado afectivo» (Lieberman, 2007).",
       "tab_wheel_title": "Rueda de las emociones \\u2014 28 sentimientos, más precisión",
       "badge_ai_coach_desc": "Recibe consejo del Entrenador de Emociones con IA",
       "badge_ai_coach_name": "Con acompañamiento",
@@ -42038,7 +42038,7 @@
       "cmp_contempt_bodyFeels_3": "brazos cruzados",
       "cmp_contempt_bodyFeels_4": "mandíbula tensa",
       "cmp_contempt_definition_elementary": "El desprecio es cuando ves a alguien por encima del hombro, como si estuviera por debajo de ti. Se siente distinto del enojo: se siente más frío.",
-      "cmp_contempt_definition_high": "Contempt is the disgust+anger dyad expressed from a position of perceived superiority. Gottman's research names it as one of the strongest warning signs that a relationship will end.",
+      "cmp_contempt_definition_high": "El desprecio es la combinación de asco y enojo expresada desde una postura de superioridad percibida. La investigación de Gottman lo señala como una de las señales más fuertes de que una relación terminará.",
       "cmp_contempt_definition_middle": "El desprecio mezcla el asco con el enojo. Le dice a la otra persona \\u201Cno mereces mi respeto\\u201D. Es una de las emociones más dañinas en una relación.",
       "cmp_contempt_feelsLike": "Una mirada fría. Un gesto de hartazgo que viene del alma. La otra persona se vuelve pequeña en tu mente.",
       "cmp_contempt_helpfulNext_0": "pregúntate qué necesidad de fondo no está cubierta (casi siempre respeto o justicia)",
@@ -42355,7 +42355,7 @@
       "ni_before_sleep_s3_prompt": "¿Qué es una cosa por la que estés agradecido hoy, aunque sea mínima?",
       "ni_before_sleep_s4_prompt": "Permiso: \\u201CNo hay nada que tenga que resolver esta noche. Mi trabajo ahora es dormir\\u201D. ¿Puedes decirlo?",
       "ni_before_sleep_trigger": "Cuando ya estás en la cama pero la mente no se calma",
-      "ni_body_sensation_first_closingInsight": "Naming a feeling, even tentatively, was linked to lower amygdala activity in an fMRI study (Lieberman et al., 2007).",
+      "ni_body_sensation_first_closingInsight": "Nombrar lo que sientes, aunque sea de forma tentativa, se asoció con menor actividad de la amígdala en un estudio de resonancia magnética funcional (Lieberman et al., 2007).",
       "ni_body_sensation_first_followUp": "Una vez que lo nombres, elige de tus herramientas una estrategia desde el cuerpo o desde el pensamiento que encaje con este sentimiento.",
       "ni_body_sensation_first_s0_opt0": "Pecho",
       "ni_body_sensation_first_s0_opt1": "Estómago",
@@ -42514,7 +42514,7 @@
       "ni_jealous_not_wanting_to_be_trigger": "Cuando sientes celos de alguien que en realidad te cae bien o quieres",
       "ni_loading": "Las prácticas guiadas de Nómbralo para domarlo se están cargando. Vuelve en un momento.",
       "ni_loading_short": "Cargando...",
-      "ni_mixed_feeling_first_closingInsight": "Mixed emotions are normal, not confusion (Larsen et al., 2001). Both can be honored.",
+      "ni_mixed_feeling_first_closingInsight": "Las emociones encontradas son normales, no son confusión (Larsen et al., 2001). Ambas pueden reconocerse.",
       "ni_mixed_feeling_first_followUp": "Elige primero la estrategia que le queda al sentimiento más fuerte; el más callado saldrá después.",
       "ni_mixed_feeling_first_s0_prompt": "¿Puedes nombrar los sentimientos, aunque se contradigan? Es normal sentir dos cosas opuestas.",
       "ni_mixed_feeling_first_s1_prompt": "¿Cuál sentimiento suena más fuerte o está más al frente?",
@@ -42652,7 +42652,7 @@
       "ni_should_feel_different_s5_prompt": "¿La distancia entre lo que se espera y lo que sientes es algo que valga hablar con alguien?",
       "ni_should_feel_different_trigger": "Cuando todos dicen que deberías sentir una cosa, pero sientes otra",
       "ni_step_of": "Paso %1 de %2",
-      "ni_strong_feeling_first_closingInsight": "Big emotions rise and fall like a wave if not fed by thoughts; naming slows the loop. (The \"90 seconds\" figure is a popular rule of thumb, not a measurement.)",
+      "ni_strong_feeling_first_closingInsight": "Las emociones intensas suben y bajan como una ola si no se alimentan con pensamientos; nombrarlas frena el ciclo. (La cifra de «90 segundos» es una regla práctica popular, no una medición exacta.)",
       "ni_strong_feeling_first_followUp": "Elige de tus herramientas una estrategia de alta intensidad: agua fría, golpecitos bilaterales, llamar a alguien. Si aparecen pensamientos de hacerte daño: 988.",
       "ni_strong_feeling_first_s0_prompt": "Antes de las palabras: ¿puedes poner los pies en el piso y tomar 3 respiraciones lentas?",
       "ni_strong_feeling_first_s1_opt0": "Caliente (enojo, urgencia, pánico)",
@@ -43111,7 +43111,7 @@
       "val_hope_007_alt1": "No tienes que adelantar la cinta.",
       "val_hope_007_alt2": "Esta etapa también tiene sentido.",
       "val_hope_007_avoidSaying": "No digas \"ya deberías haber salido de esto\" \\u2014 le agrega vergüenza al sufrimiento.",
-      "val_hope_007_phrase": "You don't have to feel hopeful right now. I'm staying with you while it's this heavy, and I'll help you get support.",
+      "val_hope_007_phrase": "No tienes que sentir esperanza ahora mismo. Me quedo contigo mientras esto se sienta tan pesado y te ayudaré a conseguir apoyo.",
       "val_hope_007_whyItWorks": "Presenta la desesperación como una etapa con su propia integridad, no como un fracaso que hay que saltarse.",
       "val_hope_008_alt0": "Solo esta noche. Esa es la única meta.",
       "val_hope_008_alt1": "Pasa esta noche. Mañana es aparte.",
@@ -43535,7 +43535,7 @@
       "strat_anxiety_panic_attack_body0_step0": "Llena un recipiente con agua fría",
       "strat_anxiety_panic_attack_body0_step1": "Sumerge la cara de 15 a 30 segundos aguantando la respiración",
       "strat_anxiety_panic_attack_body0_step2": "Sal y exhala despacio",
-      "strat_anxiety_panic_attack_body0_why": "The dive reflex slows heart rate within seconds. Use cool water, not icy. Use a cool cloth instead if you have a heart condition, take heart medicine, or have an eating disorder, unless a doctor has said it is OK.",
+      "strat_anxiety_panic_attack_body0_why": "El reflejo de inmersión reduce el ritmo cardíaco en segundos. Usa agua fresca, no helada. Usa un paño fresco en su lugar si tienes una afección cardíaca, tomas medicación para el corazón o tienes un trastorno de la conducta alimentaria, salvo que un médico indique que es seguro.",
       "strat_anxiety_panic_attack_body1_dur": "2 min",
       "strat_anxiety_panic_attack_body1_name": "Suspiro fisiológico",
       "strat_anxiety_panic_attack_body1_step0": "Doble inhalación por la nariz",
@@ -43559,7 +43559,7 @@
       "strat_anxiety_panic_attack_body4_step0": "Pon hielo o una compresa fría en los ojos o el pecho por 30 segundos",
       "strat_anxiety_panic_attack_body4_step1": "Respira con exhalación larga",
       "strat_anxiety_panic_attack_body4_step2": "Repite",
-      "strat_anxiety_panic_attack_body4_why": "Cold around the eyes and cheeks can trigger the dive reflex, which slows the heart. Use a cool cloth instead if you have a heart condition or an eating disorder.",
+      "strat_anxiety_panic_attack_body4_why": "El frío alrededor de los ojos y las mejillas puede activar el reflejo de inmersión, que desacelera el corazón. Usa un paño fresco en su lugar si tienes una afección cardíaca o un trastorno de la conducta alimentaria.",
       "strat_anxiety_panic_attack_conn0_name": "Quédate con alguien",
       "strat_anxiety_panic_attack_conn0_step0": "Si estás con alguien seguro, quédate cerca",
       "strat_anxiety_panic_attack_conn0_step1": "Dile: \"ataque de pánico, solo necesito que estés aquí\"",
@@ -43653,19 +43653,19 @@
       "strat_anger_high_body1_step0": "Llena el lavabo con agua fría",
       "strat_anger_high_body1_step1": "Sumerge la cara de 20 a 30 segundos",
       "strat_anger_high_body1_step2": "Sal y exhala largo",
-      "strat_anger_high_body1_why": "The dive reflex slows heart rate within seconds. Use cool water, not icy. Use a cool cloth instead if you have a heart condition, take heart medicine, or have an eating disorder, unless a doctor has said it is OK.",
+      "strat_anger_high_body1_why": "El reflejo de inmersión reduce el ritmo cardíaco en segundos. Usa agua fresca, no helada. Usa un paño fresco en su lugar si tienes una afección cardíaca, tomas medicación para el corazón o tienes un trastorno de la conducta alimentaria, salvo que un médico indique que es seguro.",
       "strat_anger_high_body2_dur": "5 min",
       "strat_anger_high_body2_name": "Corre a toda velocidad",
       "strat_anger_high_body2_step0": "Corre lo más rápido que puedas durante 60 segundos",
       "strat_anger_high_body2_step1": "Luego camina",
       "strat_anger_high_body2_step2": "Luego respira",
-      "strat_anger_high_body2_why": "A short burst of hard movement gives the energy somewhere to go. Follow it with slow breathing, because calming the body is what lowers anger.",
+      "strat_anger_high_body2_why": "Una breve ráfaga de movimiento intenso le da salida a la energía. Sigue con respiración lenta, porque calmar el cuerpo es lo que baja el enojo.",
       "strat_anger_high_body3_dur": "2 min",
-      "strat_anger_high_body3_name": "Wall Push and Long Exhale",
-      "strat_anger_high_body3_step0": "Find a private space with a solid wall",
-      "strat_anger_high_body3_step1": "Push hard against the wall for 10 seconds, 3 times",
-      "strat_anger_high_body3_step2": "Finish with five slow, long exhales",
-      "strat_anger_high_body3_why": "Hard muscle effort gives the energy somewhere to go without rehearsing aggression. The slow exhales are what bring the body down; venting by screaming or hitting does not lower anger (Bushman, 2002).",
+      "strat_anger_high_body3_name": "Empuje contra la pared y exhalación larga",
+      "strat_anger_high_body3_step0": "Busca un espacio privado con una pared firme",
+      "strat_anger_high_body3_step1": "Empuja fuerte contra la pared durante 10 segundos, 3 veces",
+      "strat_anger_high_body3_step2": "Termina con cinco exhalaciones lentas y largas",
+      "strat_anger_high_body3_why": "El esfuerzo muscular intenso canaliza la energía sin ensayar conductas agresivas. Las exhalaciones lentas son lo que calma el cuerpo; desahogarse gritando o golpeando no disminuye el enojo (Bushman, 2002).",
       "strat_anger_high_body4_dur": "2 min",
       "strat_anger_high_body4_name": "Hielo en los ojos",
       "strat_anger_high_body4_step0": "Pon una compresa fría o un trapo frío sobre los ojos cerrados por 30 segundos",
@@ -43752,7 +43752,7 @@
       "strat_fear_high_body0_step0": "Doble inhalación por la nariz (grande, y luego rematas)",
       "strat_fear_high_body0_step1": "Exhalación larga y lenta por la boca",
       "strat_fear_high_body0_step2": "Repite 5 veces",
-      "strat_fear_high_body0_why": "In one study, five minutes a day of this \"cyclic sighing\" improved mood more than mindfulness meditation (Balban et al., 2023).",
+      "strat_fear_high_body0_why": "En un estudio, cinco minutos al día de este «suspiro cíclico» mejoraron el estado de ánimo más que la meditación de atención plena (Balban et al., 2023).",
       "strat_fear_high_body1_dur": "2 min",
       "strat_fear_high_body1_name": "Abrázate fuerte",
       "strat_fear_high_body1_step0": "Cruza los brazos apretados sobre el pecho",
@@ -43764,7 +43764,7 @@
       "strat_fear_high_body2_step0": "Pon una compresa fría o hielo envuelto en una toalla sobre el pecho",
       "strat_fear_high_body2_step1": "Respira con exhalaciones largas",
       "strat_fear_high_body2_step2": "Quédate 2 minutos",
-      "strat_fear_high_body2_why": "A cool pack on the chest is a strong, steady sensation that many people find settling. The heart-slowing dive reflex comes from cold on the face.",
+      "strat_fear_high_body2_why": "Una compresa fresca en el pecho ofrece una sensación firme y constante que a muchas personas les resulta calmante. El reflejo de inmersión que desacelera el corazón se activa con frío en el rostro.",
       "strat_fear_high_body3_dur": "2 min",
       "strat_fear_high_body3_name": "Sentadilla contra la pared",
       "strat_fear_high_body3_step0": "Espalda contra la pared, baja hasta quedar como sentado",
@@ -43776,13 +43776,13 @@
       "strat_fear_high_body4_step0": "Cruza los brazos y da golpecitos alternando los hombros",
       "strat_fear_high_body4_step1": "Lento, parejo, durante 2 minutos",
       "strat_fear_high_body4_step2": "Respira normal",
-      "strat_fear_high_body4_why": "Slow alternating taps (the \"butterfly hug\") give the body a steady rhythm to focus on, which many people find calming.",
+      "strat_fear_high_body4_why": "Los golpecitos alternos lentos (el «abrazo de mariposa») dan al cuerpo un ritmo estable en el cual enfocarse, lo que a muchas personas les resulta tranquilizador.",
       "strat_fear_high_body5_dur": "1 min",
       "strat_fear_high_body5_name": "Échate agua fría",
       "strat_fear_high_body5_step0": "Échate agua fría en la cara 3 veces",
       "strat_fear_high_body5_step1": "Presiona la palma fresca contra la frente",
       "strat_fear_high_body5_step2": "Exhalación larga",
-      "strat_fear_high_body5_why": "Cold on the face can trigger the dive reflex, which slows the heart.",
+      "strat_fear_high_body5_why": "El frío en el rostro puede activar el reflejo de inmersión, que desacelera el corazón.",
       "strat_fear_high_conn0_name": "Llama a una persona tranquila",
       "strat_fear_high_conn0_step0": "Llama a la persona más tranquila que conozcas",
       "strat_fear_high_conn0_step1": "Di: \"Tengo mucho miedo y necesito escuchar tu voz\"",
@@ -43964,13 +43964,13 @@
       "strat_heartbreak_body2_step0": "Protege el sueño",
       "strat_heartbreak_body2_step1": "El celular fuera del cuarto",
       "strat_heartbreak_body2_step2": "Una rutina para bajar revoluciones",
-      "strat_heartbreak_body2_why": "Poor sleep makes emotional pain hit harder; protect sleep.",
+      "strat_heartbreak_body2_why": "Dormir mal hace que el dolor emocional golpee más fuerte; protege tu descanso.",
       "strat_heartbreak_body3_dur": "5 min al día",
       "strat_heartbreak_body3_name": "Tres abrazos al día",
-      "strat_heartbreak_body3_step0": "A long hug from anyone safe, three times a day",
-      "strat_heartbreak_body3_step1": "Let yourself be held",
+      "strat_heartbreak_body3_step0": "Un abrazo largo de alguien seguro, tres veces al día",
+      "strat_heartbreak_body3_step1": "Permítete recibir contención",
       "strat_heartbreak_body3_step2": "Restauración del corazón",
-      "strat_heartbreak_body3_why": "Warm touch from safe people is linked with lower stress and can ease the ache of heartbreak.",
+      "strat_heartbreak_body3_why": "El contacto cálido de personas seguras se asocia con menos estrés y puede aliviar el dolor del desamor.",
       "strat_heartbreak_conn0_name": "No te aísles",
       "strat_heartbreak_conn0_step0": "Oblígate a un contacto social al día como mínimo",
       "strat_heartbreak_conn0_step1": "Aunque sea pequeño",
@@ -44019,7 +44019,7 @@
       "strat_loneliness_chronic_body2_step0": "Adopta, acoge o cuida a un animal",
       "strat_loneliness_chronic_body2_step1": "Contacto y rutina todos los días",
       "strat_loneliness_chronic_body2_step2": "Un vínculo mutuo",
-      "strat_loneliness_chronic_body2_why": "Companion animals reduce chronic loneliness through touch, routine and being needed.",
+      "strat_loneliness_chronic_body2_why": "Los animales de compañía reducen la soledad crónica mediante el contacto, la rutina y el sentido de cuidado.",
       "strat_loneliness_chronic_conn0_name": "Un grupo nuevo al mes",
       "strat_loneliness_chronic_conn0_step0": "Prueba un grupo, clase o evento nuevo al mes",
       "strat_loneliness_chronic_conn0_step1": "Durante 6 meses",
@@ -44052,7 +44052,7 @@
       "strat_numbness_dissociation_body0_step0": "Agua fría, un dulce ácido, un olor fuerte, música alta",
       "strat_numbness_dissociation_body0_step1": "Lo bastante fuerte como para sentirlo",
       "strat_numbness_dissociation_body0_step2": "Trae de vuelta al cuerpo",
-      "strat_numbness_dissociation_body0_why": "Sensory grounding helps bring you back from shutdown to feeling present.",
+      "strat_numbness_dissociation_body0_why": "El anclaje sensorial te ayuda a volver del bloqueo hacia el momento presente.",
       "strat_numbness_dissociation_body1_dur": "2 min",
       "strat_numbness_dissociation_body1_name": "Golpecitos bilaterales",
       "strat_numbness_dissociation_body1_step0": "Cruza los brazos, golpecitos lentos en los hombros",
@@ -44117,7 +44117,7 @@
       "strat_overwhelm_body2_step0": "Compresa fría en los ojos por 60 segundos",
       "strat_overwhelm_body2_step1": "Respira",
       "strat_overwhelm_body2_step2": "Repite",
-      "strat_overwhelm_body2_why": "Cold around the eyes can slow the heart (the dive reflex); closing the eyes reduces input load.",
+      "strat_overwhelm_body2_why": "El frío alrededor de los ojos puede desacelerar el corazón (el reflejo de inmersión); cerrar los ojos reduce la sobrecarga sensorial.",
       "strat_overwhelm_body3_dur": "4 min",
       "strat_overwhelm_body3_name": "Respiración en caja, 10 ciclos",
       "strat_overwhelm_body3_step0": "4-4-4-4",
@@ -44182,7 +44182,7 @@
       "strat_rejection_rsd_body3_step0": "Cruza los brazos y da golpecitos alternando los hombros por 2 min",
       "strat_rejection_rsd_body3_step1": "Respira normal",
       "strat_rejection_rsd_body3_step2": "Nota el cambio",
-      "strat_rejection_rsd_body3_why": "Slow alternating taps give the body a steady rhythm to focus on while the sting of rejection eases.",
+      "strat_rejection_rsd_body3_why": "Los golpecitos alternos lentos dan al cuerpo un ritmo estable en el cual enfocarse mientras cede el ardor del rechazo.",
       "strat_rejection_rsd_conn0_name": "Llama a tu amistad que entiende la DSR",
       "strat_rejection_rsd_conn0_step0": "Identifica a una amistad que sepa de la DSR",
       "strat_rejection_rsd_conn0_step1": "Llámale cuando venga la oleada",
@@ -44195,8 +44195,8 @@
       "strat_rejection_rsd_conn2_step0": "Relee mensajes viejos de cariño, mira fotos con tus amistades",
       "strat_rejection_rsd_conn2_step1": "Evidencia de que sí te eligen",
       "strat_rejection_rsd_conn2_step2": "Ánclate",
-      "strat_rejection_rsd_crisisEscalation": "If rejection pain brings suicidal thoughts: call or text 988. The surge will pass.",
-      "strat_rejection_rsd_shortDesc": "Painful response to perceived rejection (slight, criticism, not chosen); often more intense for people with ADHD, who sometimes call it RSD (rejection sensitive dysphoria; not an official diagnosis).",
+      "strat_rejection_rsd_crisisEscalation": "Si el dolor del rechazo trae pensamientos de suicidio: llama o envía un mensaje de texto al 988. Esta oleada pasará.",
+      "strat_rejection_rsd_shortDesc": "Respuesta dolorosa ante un rechazo percibido (desaire, crítica o no ser elegido); suele ser más intensa en personas con TDAH, quienes a veces la llaman disforia sensible al rechazo (RSD; no es un diagnóstico oficial).",
       "strat_rejection_rsd_thought0_name": "Nombra la DSR",
       "strat_rejection_rsd_thought0_step0": "Di: \"Esto es DSR. El dolor es real, el significado puede que no\".",
       "strat_rejection_rsd_thought0_step1": "Saber que es DSR reduce la oleada",
@@ -44229,7 +44229,7 @@
       "strat_sadness_high_body1_step0": "Cruza los brazos sobre el pecho",
       "strat_sadness_high_body1_step1": "Da golpecitos lentos alternando los hombros por 2 minutos",
       "strat_sadness_high_body1_step2": "Respira normal",
-      "strat_sadness_high_body1_why": "Slow alternating taps (the \"butterfly hug\") give the body a steady rhythm to focus on, which many people find calming.",
+      "strat_sadness_high_body1_why": "Los golpecitos alternos lentos (el «abrazo de mariposa») dan al cuerpo un ritmo estable en el cual enfocarse, lo que a muchas personas les resulta tranquilizador.",
       "strat_sadness_high_body2_dur": "5 min",
       "strat_sadness_high_body2_name": "TIPP: frío + movimiento",
       "strat_sadness_high_body2_step0": "Échate agua fría en la cara",
@@ -44304,7 +44304,7 @@
       "strat_shame_body1_step0": "Agua fría en la cara o una regadera completa",
       "strat_shame_body1_step1": "Interrumpe la parálisis",
       "strat_shame_body1_step2": "Respira despacio",
-      "strat_shame_body1_why": "Shame often triggers a freeze; a cold sensation can help you feel present again.",
+      "strat_shame_body1_why": "La vergüenza suele provocar bloqueo; una sensación fresca puede ayudarte a volver a sentirte presente.",
       "strat_shame_body2_dur": "15 min",
       "strat_shame_body2_name": "Camina afuera entre gente",
       "strat_shame_body2_step0": "Camina por donde haya gente",

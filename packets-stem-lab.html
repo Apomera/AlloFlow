@@ -126,7 +126,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the parts of the page, about 1.6 MB.</p>
+      <p class="count-line" role="status">Getting the parts of the page, about 1.8 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -183,7 +183,7 @@
       </fieldset>
 
       <fieldset class="block">
-        <legend>Practice or Check mode</legend>
+        <legend>Practice or check</legend>
         <div class="radios">
           <label class="radio"><input type="radio" name="mode" value="practice"> <span>Practice (immediate feedback, hints, and retry)</span></label>
           <label class="radio"><input type="radio" name="mode" value="probe"> <span>Check (one try per item, answers hidden until finished)</span></label>
@@ -207,8 +207,8 @@
             <input type="password" id="f-teacher-code" maxlength="64" autocomplete="off" spellcheck="false">
           </div>
           <div class="field">
-            <label class="radio"><input type="checkbox" id="f-check-read-aloud" aria-describedby="check-read-aloud-hint"> <span>Allow Read Aloud accommodation in Check mode</span></label>
-            <span class="hint" id="check-read-aloud-hint">Off by default in Check mode; turn on only as a student read-aloud accommodation (recorded in Check results).</span>
+            <label class="radio"><input type="checkbox" id="f-check-read-aloud" aria-describedby="check-read-aloud-hint" checked> <span>Students can press Read aloud in the check</span></label>
+            <span class="hint" id="check-read-aloud-hint">On unless you turn it off, so the check measures the skill and not reading. Results show when a student used it.</span>
           </div>
         </div>
       </fieldset>
@@ -305,7 +305,7 @@
 
       <details class="more" id="more-supports">
         <summary>
-          <span class="more-name">Bilingual directions, Station Mode &amp; Sealed QR</span>
+          <span class="more-name">Home language, shared devices and QR results</span>
           <span class="more-now" id="supports-now">English only</span>
         </summary>
         <div class="more-body">
@@ -322,7 +322,7 @@
             <label class="radio"><input type="checkbox" id="f-station-mode"> <span>Enable Station Mode (shared-device kiosk reset between students)</span></label>
           </div>
           <div class="field">
-            <label for="f-qr-key">Optional Sealed QR public key (<code>AFPK1...</code>)</label>
+            <label for="f-qr-key">Optional Sealed QR public key (<code>AFPK1...</code> or <code>AFPK2...</code>)</label>
             <span class="hint" id="qr-key-hint">Paste your public key from <a href="packets-qr.html">Sealed QR setup</a> so students can show an encrypted results QR code offline.</span>
             <input type="text" id="f-qr-key" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="qr-key-hint">
           </div>

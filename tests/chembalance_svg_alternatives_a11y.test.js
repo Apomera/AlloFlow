@@ -26,11 +26,14 @@ beforeEach(() => {
 
 describe('ChemBalance SVG alternatives', () => {
   it('describes the live balance state and both atom totals', () => {
-    const diagram = renderSubtool('balance').querySelector('svg[role="img"]');
+    // 2026-11-29: the scale now weighs MASS (heavier pan down) and sits in the mass card
+    // below the coefficient steppers, so it is found by test id, not as the first SVG.
+    const diagram = renderSubtool('balance').querySelector('svg[role="img"][data-testid="chem-balance-scale"]');
     const label = diagram.getAttribute('aria-label');
 
-    expect(label).toContain('Balance scale comparing reactant and product atom counts');
+    expect(label).toContain('Balance scale weighing the reactants against the products');
     expect(label).toMatch(/(?:Balanced|Not balanced)\./);
+    expect(label).toMatch(/Reactant mass \d+\.\d\d g\. Product mass \d+\.\d\d g\./);
     expect(label).toContain('Reactant atoms:');
     expect(label).toContain('Product atoms:');
   });
@@ -99,7 +102,18 @@ describe('ChemBalance SVG alternatives', () => {
     // Note this scanner is LINE-based, so role/aria-label must sit on the same
     // line as the h('svg' - the decay curve originally wrapped them onto the next
     // line and was correctly reported as undescribed.
-    expect(declarations).toHaveLength(7);
+    //
+    // 9 since the 2026-11-29 visuals pass: the reaction-type pictogram and the old
+    // particle view became ONE shared reaction-stage picture (-1), the per-element
+    // bars switched to h('svg' (+1), and Stoichiometry gained the composition bars
+    // (+1) and the limiting-reagent yield bars (+1).
+    //
+    // 11 since round 2 of that pass: Thermodynamics gained the delta-G line (+1) and
+    // Redox the galvanic-cell picture (+1); the dilution beaker was redrawn in place (0).
+    //
+    // 14 since round 3: Kinetics gained the energy-spread pair (linear + powers of ten, +2)
+    // and History the to-scale timeline (one declaration drawn as four panels, +1).
+    expect(declarations).toHaveLength(14);
     for (const declaration of declarations) {
       expect(declaration).toMatch(/role:\s*['"]img['"]/);
       expect(declaration).toContain('aria-label');

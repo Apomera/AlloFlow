@@ -156,80 +156,80 @@
       "label": "Pool 1",
       "file": "pool-01.json",
       "words": 96,
-      "bytes": 909875,
-      "sha256": "9efd0b7931110045498f04d2df9f06a9ee16a33a3d1cf6486cf3e51966656ff3"
+      "bytes": 586716,
+      "sha256": "230e0d4451243c5d6fc16d240fe7249114b59eab02dcdd675e1909c7d00d52f7"
     },
     {
       "id": "pool-02",
       "label": "Pool 2",
       "file": "pool-02.json",
       "words": 96,
-      "bytes": 908573,
-      "sha256": "8d0b91a1481df46f695b4fa5b53d4a564020f347c177dac1a474ecc159564235"
+      "bytes": 586115,
+      "sha256": "07856ec876a7e8e97deaafde74e68fad41b8a225401636a94b12150a540c0208"
     },
     {
       "id": "pool-03",
       "label": "Pool 3",
       "file": "pool-03.json",
       "words": 96,
-      "bytes": 896232,
-      "sha256": "b1c8ea2190c4a6d06e1bba29bdeabd2222c6d6bf05da3f24edd12a75f9584805"
+      "bytes": 579209,
+      "sha256": "bd40cc424fb530a46bacdc7bef8e003fa03386cff7f7d9dccfa165ac2b6203d5"
     },
     {
       "id": "pool-04",
       "label": "Pool 4",
       "file": "pool-04.json",
       "words": 96,
-      "bytes": 918422,
-      "sha256": "e9201d268474e06ddea3c6e4dfa5205121ca8e347b9a1c1f882d49e09b3d3246"
+      "bytes": 593461,
+      "sha256": "0676f976e0535b40a237f207d87e3ae505c80009a969a42b5048162105a78882"
     },
     {
       "id": "pool-05",
       "label": "Pool 5",
       "file": "pool-05.json",
       "words": 96,
-      "bytes": 906732,
-      "sha256": "29e66093eca1dd6585e895592de2f161697724d29bb66e6e3ce079e621520bbb"
+      "bytes": 587663,
+      "sha256": "c457269c2b0b64ad43ea06c7ab7f3585ca5293cd2b87ee2e99199b48a5d80212"
     },
     {
       "id": "pool-06",
       "label": "Pool 6",
       "file": "pool-06.json",
       "words": 96,
-      "bytes": 905265,
-      "sha256": "ecc9b5b72802fa9ddddb7ef589581c36f3130cbf7f78c74604aa47dc28b3bf86"
+      "bytes": 583021,
+      "sha256": "fbe02f7e8af7a862acd53cc6435758819ad06ee9f929217b8b4acd78dbbf5c9b"
     },
     {
       "id": "pool-07",
       "label": "Pool 7",
       "file": "pool-07.json",
       "words": 96,
-      "bytes": 903877,
-      "sha256": "ac5e11d734c17e86adcee597e0c98a821160e9fe2dc94e442ccdbaff66bf7451"
+      "bytes": 585531,
+      "sha256": "b3c77e3d0521b0b69bdec834fc99400590f9a92cd1e342abcc81572f55622f22"
     },
     {
       "id": "pool-08",
       "label": "Pool 8",
       "file": "pool-08.json",
       "words": 96,
-      "bytes": 906104,
-      "sha256": "78e057660a90c4e0976d05c46bd995d8ad6125a24b5b6d2b5db075214981bdeb"
+      "bytes": 586528,
+      "sha256": "71f135ad78823aff5464d3fc9e7b601b49eda47414af8bbd24998cddba7daadd"
     },
     {
       "id": "pool-09",
       "label": "Pool 9",
       "file": "pool-09.json",
       "words": 96,
-      "bytes": 915889,
-      "sha256": "d49c88b196d10407bd705a7c10e27b386d6ce8c9ccdf57d359e2183e327c88a3"
+      "bytes": 588614,
+      "sha256": "df56b4089bafaf4aad8ceede5a6d7fa09086f987304d224eafee9fd49e9932e6"
     },
     {
       "id": "pool-10",
       "label": "Pool 10",
       "file": "pool-10.json",
       "words": 96,
-      "bytes": 909140,
-      "sha256": "5653b1b80792d8730e075e18e33bbc94648a5cec1393360eba651f0e12c56681"
+      "bytes": 585568,
+      "sha256": "ab87a63c6dabce39c791b4c2e3184d802a913bff470e33001cfc63a62f31c1f1"
     }
   ]
 }

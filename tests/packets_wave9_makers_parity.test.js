@@ -492,9 +492,11 @@ describe('Wave 9 P0-4: IT & Privacy disclosure sync across packets-it.html, pack
     expect(body).toContain('Standard practice files and checks never use the microphone.');
     expect(body).toContain('Device Voice');
     expect(body).toContain('Start camera');
-    // 2026-11-28: names both exceptions accurately (reusable browser Class Key in IndexedDB + hand-over to Add up results).
+    // 2026-11-28: names both exceptions accurately (a step-1 teacher key in IndexedDB + hand-over to Add up results).
     expect(body).toContain('Collect by sealed QR keeps scanned student results in tab memory only, never in browser storage after the tab closes, with two exceptions');
-    expect(body).toContain('Forget browser class key');
+    expect(body).toContain('Forget key in this browser');
+    // 2026-11-29 merge: the password QR path is disclosed too.
+    expect(body).toContain('neither the password nor the unlocking key is saved anywhere');
     expect(body).toContain('are removed when Add up results reads them');
     expect(body).toContain('AlloFlow Curriculum Diagrams (AGPL-3.0)');
     expect(body).toContain('exact text size');

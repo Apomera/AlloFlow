@@ -339,11 +339,11 @@
         prompt: 'Arrange the steps showing how a federal bill becomes a law from first to last.',
         hint: 'A bill starts as an idea in committee before both chambers vote and the president decides.',
         steps: [
-          { id: 's1', label: 'Step 1: Proposal', text: 'A member of Congress introduces a bill.' },
-          { id: 's2', label: 'Step 2: Committee', text: 'A committee studies, debates, and revises the bill.' },
-          { id: 's3', label: 'Step 3: First Chamber', text: 'Members debate and vote in the first chamber.' },
-          { id: 's4', label: 'Step 4: Second Chamber', text: 'The other chamber reviews and passes the same version.' },
-          { id: 's5', label: 'Step 5: Executive Action', text: 'The president signs the bill into law (or Congress overrides a veto).' },
+          { id: 's1', label: 'Proposal', text: 'A member of Congress introduces a bill.' },
+          { id: 's2', label: 'Committee', text: 'A committee studies, debates, and revises the bill.' },
+          { id: 's3', label: 'Floor Vote', text: 'Members debate and vote in the chamber where the bill began.' },
+          { id: 's4', label: 'Other Chamber', text: 'The other chamber reviews and passes the same version.' },
+          { id: 's5', label: 'Executive Action', text: 'The president signs the bill into law (or Congress overrides a veto).' },
         ],
       },
     },
@@ -511,6 +511,41 @@
             add(L.cs_directions);
           }
           return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+        },
+        // 2026-11-29: the choices that show as text right now, read after the question, in the order on screen.
+        // Choice board: the paths, and after a path is picked, what that path shows. Sort: the cards still to sort,
+        // then the groups. Order: the steps as they stand. Fill in the blank: the word bank. Writing has none
+        // (its word bank, starters and checklist are writing help, not answers).
+        getChoices: function () {
+          if (!root) return [];
+          var txt = function (n) { return n ? String(n.textContent || '').replace(/\s+/g, ' ').trim() : ''; };
+          var all = function (sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel)).filter(function (n) { return !(n.closest && n.closest('[hidden]')); });
+          };
+          var both = function (a, b) { return [txt(a), txt(b)].filter(Boolean).join('. '); };
+          var noCount = function (s) { return s.replace(/\s*\(\d+\)$/, ''); };
+          var out = [];
+          var picks = all('[data-cb-picker] [data-cb-pick]');
+          if (picks.length) {
+            return picks.map(function (b) { return both(b.querySelector('.cb-card-title'), b.querySelector('.cb-card-summary')); });
+          }
+          var cards = all('[data-cs-tray] [data-cs-card]');
+          if (cards.length) {
+            out.push({
+              title: noCount(txt(root.querySelector('.cs-tray .sw-h3'))),
+              plain: true,
+              items: cards.map(function (c) { return both(c.querySelector('.cs-card-text'), c.querySelector('.cs-card-detail')); }),
+            });
+          }
+          all('[data-cs-bin]').forEach(function (bin) {
+            out.push([noCount(txt(bin.querySelector('.cs-bin-titles .sw-h3'))), txt(bin.querySelector('.cs-bin-desc'))].filter(Boolean).join('. '));
+          });
+          all('[data-sq-step]').forEach(function (row) {
+            out.push(both(row.querySelector('.sq-label'), row.querySelector('.sq-text')));
+          });
+          var bank = all('[data-cz-word]');
+          if (bank.length) out.push({ title: txt(root.querySelector('[data-cz-bank] .sw-label')), plain: true, items: bank.map(txt) });
+          return out;
         },
       });
     };

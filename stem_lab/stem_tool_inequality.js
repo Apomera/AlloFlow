@@ -26,7 +26,20 @@
     '[data-inequality-root] .iq-mirror-pulse{animation:iqMirrorPulse 2.8s ease-in-out infinite;will-change:opacity}',
     '.theme-contrast [data-inequality-root] .iq-flow-right,.theme-contrast [data-inequality-root] .iq-flow-left,.theme-contrast [data-inequality-root] .iq-flow-dash,.theme-contrast [data-inequality-root] .iq-boundary-shimmer,.theme-contrast [data-inequality-root] .iq-mirror-pulse{display:none!important;animation:none!important}',
     '.theme-contrast [data-inequality-root] .iq-endpoint-ring,.theme-contrast [data-inequality-root] .iq-overlap-aura{animation:none!important}',
-    '@media (prefers-reduced-motion:reduce){[data-inequality-root] .iq-flow-right,[data-inequality-root] .iq-flow-left,[data-inequality-root] .iq-flow-dash,[data-inequality-root] .iq-endpoint-ring,[data-inequality-root] .iq-boundary-shimmer,[data-inequality-root] .iq-overlap-aura,[data-inequality-root] .iq-mirror-pulse{animation:none!important;transition:none!important;transform:none!important}}'
+    '@media (prefers-reduced-motion:reduce){[data-inequality-root] .iq-flow-right,[data-inequality-root] .iq-flow-left,[data-inequality-root] .iq-flow-dash,[data-inequality-root] .iq-endpoint-ring,[data-inequality-root] .iq-boundary-shimmer,[data-inequality-root] .iq-overlap-aura,[data-inequality-root] .iq-mirror-pulse{animation:none!important;transition:none!important;transform:none!important}}',
+    // Sweep (test every number on the line) and Flip Lab arrows: each mark appears once, in order.
+    // Reduced motion (read live by the media query) shows the finished picture at once.
+    '@keyframes iqSweepPop{from{opacity:0;transform:scale(0.3)}to{opacity:1;transform:scale(1)}}',
+    '@keyframes iqSweepProbe{0%{opacity:1;transform:translateX(0)}96%{opacity:1}100%{opacity:0;transform:translateX(var(--iq-run,0px))}}',
+    '@keyframes iqFadeIn{from{opacity:0}to{opacity:1}}',
+    '@keyframes iqFlipDrop{from{opacity:0.4;transform:translate(var(--iq-fx,0px),var(--iq-fy,0px))}to{opacity:1;transform:translate(0px,0px)}}',
+    '@keyframes iqDrawOn{from{stroke-dashoffset:var(--iq-len,200)}to{stroke-dashoffset:0}}',
+    '[data-inequality-root] .iq-sweep-pop{transform-box:fill-box;transform-origin:center;animation:iqSweepPop 0.22s ease-out both}',
+    '[data-inequality-root] .iq-sweep-probe{animation:iqSweepProbe var(--iq-dur,1.8s) linear both}',
+    '[data-inequality-root] .iq-sweep-reveal{animation:iqFadeIn 0.45s ease-out both}',
+    '[data-inequality-root] .iq-flip-drop{animation:iqFlipDrop 0.8s ease-in-out both}',
+    '[data-inequality-root] .iq-flip-arrow{animation:iqDrawOn 0.7s ease-out both}',
+    '@media (prefers-reduced-motion:reduce){[data-inequality-root] .iq-sweep-pop,[data-inequality-root] .iq-sweep-reveal,[data-inequality-root] .iq-flip-drop,[data-inequality-root] .iq-flip-arrow{animation:none!important}[data-inequality-root] .iq-sweep-probe{display:none!important}}'
   ].join('\n');
   document.head.appendChild(style);
 })();
@@ -195,6 +208,77 @@ window.StemLab = window.StemLab || {
           o.start(); o.stop(ac.currentTime + 0.12);
       }
     } catch (e) { /* audio not available */ }
+  }
+
+  // ── Picture helpers (visuals pass 2026-11-29): pure, no React, no DOM ──
+  var IQ_NICE_STEPS = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000];
+  // The smallest "nice" step (a multiple of base) whose marks sit at least minPx apart.
+  function iqNiceStep(span, pxPerUnit, minPx, base) {
+    base = base || 1;
+    for (var i = 0; i < IQ_NICE_STEPS.length; i++) {
+      var s = IQ_NICE_STEPS[i];
+      if (s % base === 0 && s * pxPerUnit >= minPx && span / s <= 80) return s;
+    }
+    return Math.max(base, Math.ceil(span / 40 / base) * base);
+  }
+  // The numbers a sweep tests, left to right: an even grid over [min, max] plus every finite
+  // boundary inside it, so the open or closed end itself is tested too.
+  function iqSweepSamples(min, max, boundaries, maxN) {
+    if (!(typeof min === 'number' && typeof max === 'number' && isFinite(min) && isFinite(max) && max > min)) return [];
+    var n = maxN || 41, span = max - min, step = span / (n - 1);
+    var nice = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 250, 500, 1000];
+    for (var i = 0; i < nice.length; i++) if (span / nice[i] <= n - 1) { step = nice[i]; break; }
+    var out = [], first = Math.ceil(min / step - 1e-9);
+    for (var j = 0; j < 400; j++) {
+      var x = Math.round((first + j) * step * 1e9) / 1e9;
+      if (x > max + 1e-9) break;
+      out.push(x);
+    }
+    (boundaries || []).forEach(function(b) {
+      if (typeof b === 'number' && isFinite(b) && b >= min && b <= max && !out.some(function(v) { return Math.abs(v - b) < 1e-9; })) out.push(b);
+    });
+    return out.sort(function(a, b) { return a - b; });
+  }
+  // Flip Lab: one arrow per point, from its old place to its new one. Two arrows cross
+  // exactly when the two points swap order, which is what a flipped sign means.
+  function iqFlipArrows(before, after) {
+    var arrows = [], reversed = false, kept = false;
+    for (var i = 0; i < before.length && i < after.length; i++) arrows.push({ from: before[i].v, to: after[i].v });
+    for (var a = 0; a < arrows.length; a++) {
+      for (var b = a + 1; b < arrows.length; b++) {
+        var s = (arrows[a].from - arrows[b].from) * (arrows[a].to - arrows[b].to);
+        if (s < 0) reversed = true; else if (s > 0) kept = true;
+      }
+    }
+    return { arrows: arrows, reversed: reversed, kept: kept };
+  }
+  // |a·x + b| compared with c, read as a distance: the band's center and how far each
+  // boundary is from it. Taken from the parser's own boundaries; null when there is no band.
+  function iqAbsDistance(p) {
+    if (!p || !p.absSource || p.empty || p.emptySet || p.allReals) return null;
+    if (p.compound && isFinite(p.lo) && isFinite(p.hi) && p.hi > p.lo) {
+      return { lo: p.lo, hi: p.hi, loText: p.loText, hiText: p.hiText, center: (p.lo + p.hi) / 2, radius: (p.hi - p.lo) / 2, op: p.op1, inside: true };
+    }
+    if (!p.compound && p.absRight && !p.ne && isFinite(p.val) && isFinite(p.absRight.val) && p.absRight.val > p.val) {
+      return { lo: p.val, hi: p.absRight.val, loText: p.valText, hiText: p.absRight.valText, center: (p.val + p.absRight.val) / 2, radius: (p.absRight.val - p.val) / 2, op: p.absRight.op, inside: false };
+    }
+    return null;
+  }
+  // The statements a solve passes through: the start, then every rewritten inequality.
+  // A multiply / divide by a negative number marks the statement that follows it.
+  function iqSolverStages(steps, startExpr) {
+    var out = [], pending = null;
+    if (startExpr) out.push({ text: String(startExpr).trim(), flip: null });
+    for (var i = 0; i < (steps || []).length; i++) {
+      var s = steps[i];
+      if (!s || typeof s !== 'object' || typeof s.text !== 'string') continue;
+      if (s.warning) pending = { by: s.move && s.move.by != null ? String(s.move.by) : '', kind: s.move && s.move.kind === 'mul' ? 'mul' : 'div' };
+      if (s.highlight) {
+        out.push({ text: s.text.replace(/\s*\(≈[^)]*\)\s*$/, '').trim(), flip: pending });
+        pending = null;
+      }
+    }
+    return out;
   }
 
   // ── Badge definitions ──
@@ -2147,8 +2231,38 @@ window.StemLab = window.StemLab || {
       if (!reduceMotion) {
         try { reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { reduceMotion = false; }
       }
+      // The tool's measured width, so the number lines draw in real pixels: labels stay
+      // 13-14 px on a phone instead of shrinking to 7 px, and do not balloon on a wide screen.
+      var iqRootRef = React.useRef(null);
+      var _iqBoxState = React.useState(0), iqBoxW = _iqBoxState[0], setIqBoxW = _iqBoxState[1];
+      React.useEffect(function() {
+        var el = iqRootRef.current;
+        if (!el || typeof window === 'undefined' || typeof window.ResizeObserver !== 'function') return undefined;
+        var ro = new window.ResizeObserver(function(entries) {
+          var w = entries && entries[0] && entries[0].contentRect ? entries[0].contentRect.width : 0;
+          if (w > 0) setIqBoxW(function(prev) { return Math.abs(prev - w) >= 4 ? Math.round(w) : prev; });
+        });
+        ro.observe(el);
+        return function() { ro.disconnect(); };
+      }, []);
+      // inset = the card padding around a picture (26 px for a p-3 card with a border).
+      var iqLineW = function(inset) { return iqBoxW > 0 ? Math.max(240, Math.min(1024, Math.round(iqBoxW - (inset || 0)))) : 420; };
+      // Numbers tested on the current inequality (marks under the line) and the last sweep.
+      // Display only: nothing here is saved, counted as a test or credited.
+      var _iqTrailState = React.useState(null), iqTrail = _iqTrailState[0], setIqTrail = _iqTrailState[1];
+      var _iqSweepState = React.useState(null), iqSweep = _iqSweepState[0], setIqSweep = _iqSweepState[1];
+      var iqExprKey = typeof d.expr === 'string' ? d.expr.replace(/\s+/g, '') : '';
+      var trailVals = iqTrail && iqTrail.key === iqExprKey ? iqTrail.vals : [];
+      var pushTrail = function(v) {
+        if (typeof v !== 'number' || !isFinite(v)) return;
+        setIqTrail(function(prev) {
+          var cur = prev && prev.key === iqExprKey ? prev.vals : [];
+          if (cur.indexOf(v) >= 0) return { key: iqExprKey, vals: cur };
+          return { key: iqExprKey, vals: cur.concat([v]).slice(-12) };
+        });
+      };
 
-      var W = 420, H = 140, pad = 35;
+      var W = iqLineW(0), H = 140, pad = 35;
       var range = (d.range && typeof d.range === 'object' && !Array.isArray(d.range) && typeof d.range.min === 'number' && typeof d.range.max === 'number' && isFinite(d.range.min) && isFinite(d.range.max) && d.range.max > d.range.min)
         ? d.range : { min: -10, max: 10 };
       var toSX = function(x) { return pad + ((x - range.min) / (range.max - range.min)) * (W - 2 * pad); };
@@ -3023,7 +3137,8 @@ window.StemLab = window.StemLab || {
       // counting keystrokes made typing "12" two tests.
       var commitTest = function(e) {
         if (testResult === null) return;
-        var r = window.StemLab.grading.creditOnce(d.testsRun, String(d.expr || '').replace(/\s+/g, '') + '|' + parseFloat(testVal));
+        pushTrail(parseFloat(testVal));
+        var r =window.StemLab.grading.creditOnce(d.testsRun, String(d.expr || '').replace(/\s+/g, '') + '|' + parseFloat(testVal));
         // Enter always reads the result back; leaving the box only does when it is new.
         if (r.isNew || (e && e.type === 'keydown')) iqAnnounce(testResult ? testVal + __alloT('stem.inequality.is_in_solution_set', ' IS in the solution set') : testVal + __alloT('stem.inequality.is_not_in_solution_set', ' is NOT in the solution set'));
         if (!r.isNew) return;
@@ -3040,8 +3155,11 @@ window.StemLab = window.StemLab || {
         });
         if (testCount + 1 >= 10) checkBadges({ testMaster: true });
       };
-      if (ineq && testVal !== '' && !isNaN(parseFloat(testVal))) {
-        var tv = parseFloat(testVal);
+      // One value against the inequality: the evaluator behind Test a Value, the marks under
+      // the line and the sweep, so all three always agree.
+      var iqTestOne = function(ineq, tv) {
+        var testResult = null;
+        if (!ineq) return null;
         if (ineq.emptySet || ineq.allReals) {
           testResult = !!ineq.allReals;
         } else if (ineq.compound) {
@@ -3062,6 +3180,10 @@ window.StemLab = window.StemLab || {
             else if (rv.op === '>=') testResult = tv >= rv.val;
           }
         }
+        return testResult;
+      };
+      if (ineq && testVal !== '' && !isNaN(parseFloat(testVal))) {
+        testResult = iqTestOne(ineq, parseFloat(testVal));
       }
 
       // ── PRESETS ──
@@ -3399,8 +3521,12 @@ window.StemLab = window.StemLab || {
       // ── Number line drawing, shared by Explore, Build and Read ──
       // B2: a boundary outside R is drawn as a marker at the edge it lies beyond and the
       // shading is clamped to the axis, so nothing is drawn off the line or backwards.
+      // Drawn in real pixels (W = the card's width) with 13-14 px labels. Optional rows under
+      // the axis: o.sweep (every number on the line tested, left to right), o.marks (the
+      // numbers the student tested) and o.absDist (|x - c| < r drawn as a distance from c).
       var renderNumberLine = function(ineq, R, o) {
         o = o || {};
+        var W = iqLineW(o.inset || 0);
         var sx = function(x) { return pad + ((x - R.min) / (R.max - R.min)) * (W - 2 * pad); };
         var vis = function(x) { return x >= R.min && x <= R.max; };
         var csx = function(x) { return sx(Math.max(R.min, Math.min(R.max, x))); };
@@ -3410,9 +3536,24 @@ window.StemLab = window.StemLab || {
         var tickInk = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
         var axisInk = isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
         var gridInk = isContrast ? '#333333' : (isDark ? '#1e293b' : '#f1f5f9');
-        var span = R.max - R.min, tickStep = Math.max(1, Math.ceil(span / 40));
-        var lblStep = Math.max(tickStep, Math.ceil(span / 20 / tickStep) * tickStep);
-        var kids = [], v = (ineq && ineq.v) || 'x';
+        var rowInk = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
+        var guideInk = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#64748b');
+        var span = R.max - R.min, ppu = (W - 2 * pad) / span;
+        var maxChars = Math.max(String(Math.round(R.min)).length, String(Math.round(R.max)).length);
+        var tickStep = iqNiceStep(span, ppu, 7, 1);
+        var lblStep = iqNiceStep(span, ppu, Math.max(24, maxChars * 7 + 6), tickStep);
+        var kids = [], setKids = [], v = (ineq && ineq.v) || 'x';
+        var sweep = o.sweep && Array.isArray(o.sweep.samples) && o.sweep.samples.length ? o.sweep : null;
+        var marks = Array.isArray(o.marks) ? o.marks.filter(function(m) { return m && typeof m.x === 'number' && vis(m.x); }) : [];
+        var absD = o.absDist || null;
+        var yNext = 104, ySweep = 0, yMarks = 0, yAbs = 0;
+        if (sweep) { ySweep = yNext + 9; yNext += 24; }
+        if (marks.length) { yMarks = yNext + 9; yNext += 36; }
+        if (absD) { yAbs = yNext + 20; yNext += 44; }
+        var H = yNext + 4;
+        // A sweep lasts about 1.8 s; each mark appears when the probe reaches it.
+        var sweepTotal = sweep ? Math.min(1800, sweep.samples.length * 45) : 0;
+        var animate = !!sweep && !reduceMotion;
         var gid = (o.id || 'main');
         var gradId = 'iqBandGrad_' + gid;
         var wellId = 'iqWellGrad_' + gid;
@@ -3429,7 +3570,7 @@ window.StemLab = window.StemLab || {
             h('stop', { offset: '0%', stopColor: isContrast ? '#00ff00' : '#f5d0fe' }),
             h('stop', { offset: '45%', stopColor: mark }),
             h('stop', { offset: '100%', stopColor: isContrast ? '#00cc00' : '#86198f' }))));
-        // Recessed studio rail well (strictly clamped to pad..W-pad = 35..385)
+        // Recessed studio rail well (strictly clamped to pad..W-pad)
         if (!isContrast) {
           kids.push(h('rect', { key: 'railwell', x: pad, y: 24, width: W - 2 * pad, height: 52, rx: 8, fill: 'url(#' + wellId + ')', stroke: isDark ? 'rgba(148,163,184,0.22)' : '#e2e8f0', strokeWidth: 1 }));
           kids.push(h('path', { key: 'railbevel', d: 'M' + (pad + 8) + ',25 H' + (W - pad - 8), stroke: isDark ? 'rgba(255,255,255,0.08)' : '#ffffff', strokeWidth: 1, fill: 'none' }));
@@ -3437,47 +3578,54 @@ window.StemLab = window.StemLab || {
         var band = function(key, x0, x1) {
           var a = csx(x0), b = csx(x1);
           if (b - a > 0.5) {
-            kids.push(h('rect', { key: key, x: a, y: 26, width: b - a, height: 48, fill: 'url(#' + gradId + ')', rx: 6 }));
-            if (!isContrast && b - a > 12) kids.push(h('path', { key: key + 'top', d: 'M' + (a + 4) + ',27.2 H' + (b - 4), stroke: '#f5d0fe', strokeWidth: 1.1, opacity: isDark ? 0.45 : 0.65, fill: 'none' }));
+            setKids.push(h('rect', { key: key, 'data-iq-band': 'true', 'data-lo': Math.max(R.min, x0), 'data-hi': Math.min(R.max, x1), x: a, y: 26, width: b - a, height: 48, fill: 'url(#' + gradId + ')', rx: 6 }));
+            if (!isContrast && b - a > 12) setKids.push(h('path', { key: key + 'top', d: 'M' + (a + 4) + ',27.2 H' + (b - 4), stroke: '#f5d0fe', strokeWidth: 1.1, opacity: isDark ? 0.45 : 0.65, fill: 'none' }));
           }
         };
         var seg = function(key, x0, x1, gapL, gapR, flowDir) {
           var a = csx(x0) + (gapL && vis(x0) ? 8 : 0), b = csx(x1) - (gapR && vis(x1) ? 8 : 0);
           if (b - a > 0.5) {
             // Dual-pass luminous boundary laser segment + directional energy flow dashes
-            if (!isContrast) kids.push(h('path', { key: key + 'glow', d: 'M' + a + ',50 L' + b + ',50', stroke: mark, strokeWidth: 10, strokeLinecap: 'round', opacity: isDark ? 0.28 : 0.18, fill: 'none', className: 'iq-boundary-shimmer' }));
-            kids.push(h('line', { key: key, x1: a, y1: 50, x2: b, y2: 50, stroke: mark, strokeWidth: 4.5, strokeLinecap: 'round' }));
-            if (!isContrast) kids.push(h('path', { key: key + 'core', d: 'M' + a + ',49.2 L' + b + ',49.2', stroke: '#fdf4ff', strokeWidth: 1.2, strokeLinecap: 'round', opacity: 0.65, fill: 'none' }));
+            if (!isContrast) setKids.push(h('path', { key: key + 'glow', d: 'M' + a + ',50 L' + b + ',50', stroke: mark, strokeWidth: 10, strokeLinecap: 'round', opacity: isDark ? 0.28 : 0.18, fill: 'none', className: 'iq-boundary-shimmer' }));
+            setKids.push(h('line', { key: key, x1: a, y1: 50, x2: b, y2: 50, stroke: mark, strokeWidth: 4.5, strokeLinecap: 'round' }));
+            if (!isContrast) setKids.push(h('path', { key: key + 'core', d: 'M' + a + ',49.2 L' + b + ',49.2', stroke: '#fdf4ff', strokeWidth: 1.2, strokeLinecap: 'round', opacity: 0.65, fill: 'none' }));
             if (!isContrast && !reduceMotion && b - a > 12) {
-              kids.push(h('path', { key: key + 'flow', d: 'M' + a + ',50 L' + b + ',50', stroke: '#fdf4ff', strokeWidth: 2, strokeDasharray: '6 8', strokeLinecap: 'round', opacity: 0.82, fill: 'none', className: flowDir === 'left' ? 'iq-flow-left' : 'iq-flow-right' }));
+              setKids.push(h('path', { key: key + 'flow', d: 'M' + a + ',50 L' + b + ',50', stroke: '#fdf4ff', strokeWidth: 2, strokeDasharray: '6 8', strokeLinecap: 'round', opacity: 0.82, fill: 'none', className: flowDir === 'left' ? 'iq-flow-left' : 'iq-flow-right' }));
             }
           }
         };
         var arrow = function(key, right) {
           var e = right ? W - pad : pad, s = right ? -11 : 11;
-          kids.push(h('polygon', { key: key, points: e + ',50 ' + (e + s) + ',42 ' + (e + s) + ',58', fill: mark }));
+          setKids.push(h('polygon', { key: key, points: e + ',50 ' + (e + s) + ',42 ' + (e + s) + ',58', fill: mark }));
         };
-        var dot = function(key, x, closed, text, labelY) {
-          var y = labelY || 19, sym = closed ? '● ' : '○ ';
+        // anchor: 'middle', or 'end' / 'start' to push two close labels apart.
+        var dot = function(key, x, closed, text, anchor) {
+          var sym = closed ? '● ' : '○ ';
           if (vis(x)) {
             var cxPos = sx(x);
             var specCx = Math.max(pad, Math.min(W - pad, cxPos - 1.8));
-            kids.push(h('circle', { key: key + 'halo', cx: cxPos, cy: 50, r: 11.5, fill: mark, opacity: isContrast ? 0.25 : 0.18, className: isContrast ? undefined : 'iq-endpoint-ring' }));
-            if (!isContrast) kids.push(h('circle', { key: key + 'ring', cx: cxPos, cy: 50, r: 9.8, fill: 'none', stroke: mark, strokeWidth: closed ? 1.4 : 1.2, strokeDasharray: closed ? undefined : '3 2.5', opacity: 0.42, className: 'iq-endpoint-ring' }));
-            kids.push(h('circle', { key: key, cx: cxPos, cy: 50, r: 6.8, fill: closed ? (isContrast ? mark : 'url(#' + beadId + ')') : hollow, stroke: mark, strokeWidth: 2.6, strokeDasharray: o.dashedDot ? '3,2' : undefined }));
-            if (closed && !isContrast) kids.push(h('circle', { key: key + 'spec', cx: specCx, cy: 47.8, r: 1.6, fill: '#ffffff', opacity: 0.8 }));
-            if (text) kids.push(h('text', { key: key + 't', x: Math.max(pad + 18, Math.min(W - pad - 18, cxPos)), y: y, textAnchor: 'middle', fill: ink, style: { fontSize: '10px', fontWeight: 'bold' } }, sym + text));
+            setKids.push(h('circle', { key: key + 'halo', cx: cxPos, cy: 50, r: 11.5, fill: mark, opacity: isContrast ? 0.25 : 0.18, className: isContrast ? undefined : 'iq-endpoint-ring' }));
+            if (!isContrast) setKids.push(h('circle', { key: key + 'ring', cx: cxPos, cy: 50, r: 9.8, fill: 'none', stroke: mark, strokeWidth: closed ? 1.4 : 1.2, strokeDasharray: closed ? undefined : '3 2.5', opacity: 0.42, className: 'iq-endpoint-ring' }));
+            setKids.push(h('circle', { key: key, 'data-iq-end': x, 'data-closed': closed ? 'true' : 'false', cx: cxPos, cy: 50, r: 6.8, fill: closed ? (isContrast ? mark : 'url(#' + beadId + ')') : hollow, stroke: mark, strokeWidth: 2.6, strokeDasharray: o.dashedDot ? '3,2' : undefined }));
+            if (closed && !isContrast) setKids.push(h('circle', { key: key + 'spec', cx: specCx, cy: 47.8, r: 1.6, fill: '#ffffff', opacity: 0.8 }));
+            if (text) {
+              var full = sym + text, estW = full.length * 8, anc = anchor || 'middle', lx = cxPos;
+              if (anc === 'end') { lx = cxPos + 6; if (lx - estW < 2) { anc = 'start'; lx = Math.max(2, cxPos - 6); } }
+              else if (anc === 'start') { lx = cxPos - 6; if (lx + estW > W - 2) { anc = 'end'; lx = Math.min(W - 2, cxPos + 6); } }
+              else lx = Math.max(2 + estW / 2, Math.min(W - 2 - estW / 2, cxPos));
+              setKids.push(h('text', { key: key + 't', x: lx, y: 18, textAnchor: anc, fill: ink, style: { fontSize: '14px', fontWeight: 'bold' } }, full));
+            }
             return;
           }
           // Off-screen boundary: a chevron at the edge it lies beyond, with its value.
           var right = x > R.max, ex = right ? W - pad : pad, dx = right ? -1 : 1;
-          kids.push(h('path', { key: key, 'data-inequality-offscreen-marker': 'true', d: 'M' + (ex + dx * 14) + ',12 L' + (ex + dx * 4) + ',19 L' + (ex + dx * 14) + ',26', fill: 'none', stroke: mark, strokeWidth: 2.5 }));
-          if (text) kids.push(h('text', { key: key + 't', x: ex + dx * 18, y: 23, textAnchor: right ? 'end' : 'start', fill: ink, style: { fontSize: '10px', fontWeight: 'bold' } }, right ? sym + text + ' →' : '← ' + sym + text));
+          setKids.push(h('path', { key: key, 'data-inequality-offscreen-marker': 'true', d: 'M' + (ex + dx * 14) + ',12 L' + (ex + dx * 4) + ',19 L' + (ex + dx * 14) + ',26', fill: 'none', stroke: mark, strokeWidth: 2.5 }));
+          if (text) setKids.push(h('text', { key: key + 't', x: ex + dx * 18, y: 23, textAnchor: right ? 'end' : 'start', fill: ink, style: { fontSize: '14px', fontWeight: 'bold' } }, right ? sym + text + ' →' : '← ' + sym + text));
         };
-        var ray = function(key, b, right, closed, text, labelY) {
+        var ray = function(key, b, right, closed, text, anchor) {
           if (right && b < R.max) { band(key + 'b', b, R.max); seg(key + 's', b, R.max, true, false, 'right'); arrow(key + 'a', true); }
           if (!right && b > R.min) { band(key + 'b', R.min, b); seg(key + 's', R.min, b, false, true, 'left'); arrow(key + 'a', false); }
-          dot(key + 'd', b, closed, text, labelY);
+          dot(key + 'd', b, closed, text, anchor);
         };
         var bt = function(x, txt) { return v + ' = ' + endText(x, txt); };
         // Subtle vertical grid lines
@@ -3489,7 +3637,7 @@ window.StemLab = window.StemLab || {
           var isOrigin = n === 0, showLbl = isOrigin || n % lblStep === 0;
           kids.push(h('g', { key: 'tk' + n },
             h('line', { x1: sx(n), y1: isOrigin ? 35 : 43, x2: sx(n), y2: isOrigin ? 65 : 57, stroke: isOrigin ? axisInk : (isContrast ? '#ffff00' : '#94a3b8'), strokeWidth: isOrigin ? 2.2 : 1, opacity: showLbl ? 1 : 0.45 }),
-            showLbl && h('text', { x: sx(n), y: 88, textAnchor: 'middle', fill: isOrigin ? axisInk : tickInk, style: { fontSize: isOrigin ? '11px' : '10px', fontWeight: isOrigin ? 'bold' : 'normal' } }, n)));
+            showLbl && h('text', { x: sx(n), y: 93, textAnchor: 'middle', fill: isOrigin ? axisInk : tickInk, style: { fontSize: isOrigin ? '14px' : '13px', fontWeight: isOrigin ? 'bold' : 'normal' } }, n)));
         }
         kids.push(h('polygon', { key: 'axr', points: (W - pad) + ',50 ' + (W - pad - 8) + ',45 ' + (W - pad - 8) + ',55', fill: isContrast ? '#ffff00' : '#94a3b8' }));
         kids.push(h('polygon', { key: 'axl', points: pad + ',50 ' + (pad + 8) + ',45 ' + (pad + 8) + ',55', fill: isContrast ? '#ffff00' : '#94a3b8' }));
@@ -3498,25 +3646,67 @@ window.StemLab = window.StemLab || {
         } else if (ineq && ineq.compound && !ineq.empty) {
           band('cb', ineq.lo, ineq.hi);
           if (ineq.hi >= R.min && ineq.lo <= R.max) seg('cs', ineq.lo, ineq.hi, true, true);
-          var close = vis(ineq.lo) && vis(ineq.hi) && sx(ineq.hi) - sx(ineq.lo) < 56;
-          dot('clo', ineq.lo, ineq.op1.includes('='), bt(ineq.lo, ineq.loText));
-          if (ineq.hi !== ineq.lo) dot('chi', ineq.hi, ineq.op2.includes('='), bt(ineq.hi, ineq.hiText), close ? 11 : 19);
+          var close = vis(ineq.lo) && vis(ineq.hi) && sx(ineq.hi) - sx(ineq.lo) < 120;
+          dot('clo', ineq.lo, ineq.op1.includes('='), bt(ineq.lo, ineq.loText), close ? 'end' : 'middle');
+          if (ineq.hi !== ineq.lo) dot('chi', ineq.hi, ineq.op2.includes('='), bt(ineq.hi, ineq.hiText), close ? 'start' : 'middle');
         } else if (ineq && !ineq.compound && !ineq.emptySet && ineq.op) {
-          ray('r1', ineq.val, ineq.op.includes('>'), ineq.op.includes('='), bt(ineq.val, ineq.valText));
+          var near = ineq.absRight && vis(ineq.val) && vis(ineq.absRight.val) && sx(ineq.absRight.val) - sx(ineq.val) < 120;
+          ray('r1', ineq.val, ineq.op.includes('>'), ineq.op.includes('='), bt(ineq.val, ineq.valText), near ? 'end' : 'middle');
           // Union case (|x - c| > b, "or", x != n): draw the RIGHT ray too.
           ineq.absRight && (function() {
-            var near = vis(ineq.val) && vis(ineq.absRight.val) && sx(ineq.absRight.val) - sx(ineq.val) < 56;
-            ray('r2', ineq.absRight.val, true, ineq.absRight.op.includes('='), ineq.ne ? '' : bt(ineq.absRight.val, ineq.absRight.valText), near ? 11 : 19);
+            ray('r2', ineq.absRight.val, true, ineq.absRight.op.includes('='), ineq.ne ? '' : bt(ineq.absRight.val, ineq.absRight.valText), near ? 'start' : 'middle');
           })();
         }
         if (o.dotOnly && isFinite(o.dotOnly.x)) dot('only', o.dotOnly.x, !!o.dotOnly.closed, v + ' = ' + iqNumFmt(o.dotOnly.x));
-        if (o.testVal != null && isFinite(o.testVal) && vis(o.testVal)) {
-          var tx = sx(o.testVal), tcol = o.testOk ? okInk : badInk;
-          kids.push(h('g', { key: 'tv' },
-            h('line', { x1: tx, y1: 24, x2: tx, y2: 76, stroke: tcol, strokeWidth: 2.2, strokeDasharray: '4,2' }),
-            !isContrast && h('circle', { cx: tx, cy: 50, r: 8.5, fill: tcol, opacity: 0.24, className: 'iq-endpoint-ring' }),
-            h('circle', { cx: tx, cy: 50, r: 4.4, fill: tcol, stroke: hollow, strokeWidth: 1.4 }),
-            h('text', { x: Math.max(pad + 18, Math.min(W - pad - 18, tx)), y: 120, textAnchor: 'middle', fill: tcol, style: { fontSize: '10px', fontWeight: 'bold' } }, (o.testOk ? '✅ ' : '❌ ') + o.testVal)));
+        if (!ineq && !o.dotOnly && o.emptyText) kids.push(h('text', { key: 'empty', 'data-iq-empty': 'true', x: W / 2, y: 17, textAnchor: 'middle', fill: tickInk, style: { fontSize: '13px', fontStyle: 'italic' } }, o.emptyText));
+        // During a sweep the shading waits until every number has been tested, then fades in.
+        kids.push(h('g', { key: 'set' + (sweep ? sweep.run : ''), 'data-iq-set': 'true', className: animate ? 'iq-sweep-reveal' : undefined, style: animate ? { animationDelay: sweepTotal + 'ms' } : undefined }, setKids));
+        // Sweep row: a dot for every number that makes the statement true, a cross for every one that does not.
+        if (sweep) {
+          var sk = [h('line', { key: 'sbase', x1: pad, y1: ySweep, x2: W - pad, y2: ySweep, stroke: rowInk, strokeWidth: 1 })];
+          sweep.samples.forEach(function(s, i) {
+            if (!vis(s.x)) return;
+            var px = sx(s.x), cls = animate ? 'iq-sweep-pop' : undefined;
+            var st = animate ? { animationDelay: Math.round((px - pad) / (W - 2 * pad) * sweepTotal) + 'ms' } : undefined;
+            sk.push(s.ok
+              ? h('circle', { key: 'sd' + i, 'data-iq-sweep-dot': 'true', 'data-x': s.x, 'data-ok': 'true', cx: px, cy: ySweep, r: 4.4, fill: okInk, className: cls, style: st })
+              : h('path', { key: 'sd' + i, 'data-iq-sweep-dot': 'true', 'data-x': s.x, 'data-ok': 'false', d: 'M' + (px - 3.6) + ',' + (ySweep - 3.6) + ' L' + (px + 3.6) + ',' + (ySweep + 3.6) + ' M' + (px - 3.6) + ',' + (ySweep + 3.6) + ' L' + (px + 3.6) + ',' + (ySweep - 3.6), stroke: badInk, strokeWidth: 2, strokeLinecap: 'round', fill: 'none', className: cls, style: st }));
+          });
+          if (animate) sk.push(h('line', { key: 'probe', x1: pad, y1: 22, x2: pad, y2: ySweep + 7, stroke: guideInk, strokeWidth: 2, className: 'iq-sweep-probe', style: { '--iq-run': (W - 2 * pad) + 'px', '--iq-dur': sweepTotal + 'ms' } }));
+          kids.push(h('g', { key: 'sweep' + sweep.run, 'data-iq-sweep': 'true' }, sk));
+        }
+        // Tested numbers: a filled dot inside the set, a cross outside, with the value.
+        if (marks.length) {
+          var mk = [h('line', { key: 'mbase', x1: pad, y1: yMarks, x2: W - pad, y2: yMarks, stroke: rowInk, strokeWidth: 1 })];
+          var labeled = [];
+          marks.slice().sort(function(a, b) { return (b.current ? 1 : 0) - (a.current ? 1 : 0); }).forEach(function(m, i) {
+            var px = sx(m.x), col = m.ok ? okInk : badInk;
+            if (m.current) mk.push(h('line', { key: 'mg' + i, x1: px, y1: 24, x2: px, y2: yMarks - 9, stroke: col, strokeWidth: 2, strokeDasharray: '4,3' }));
+            mk.push(m.ok
+              ? h('circle', { key: 'mk' + i, 'data-iq-mark': 'true', 'data-x': m.x, 'data-ok': 'true', cx: px, cy: yMarks, r: 6, fill: col, stroke: hollow, strokeWidth: 1.5 })
+              : h('path', { key: 'mk' + i, 'data-iq-mark': 'true', 'data-x': m.x, 'data-ok': 'false', d: 'M' + (px - 5) + ',' + (yMarks - 5) + ' L' + (px + 5) + ',' + (yMarks + 5) + ' M' + (px - 5) + ',' + (yMarks + 5) + ' L' + (px + 5) + ',' + (yMarks - 5), stroke: col, strokeWidth: 2.6, strokeLinecap: 'round', fill: 'none' }));
+            if (m.current) mk.push(h('circle', { key: 'mr' + i, cx: px, cy: yMarks, r: 9.5, fill: 'none', stroke: col, strokeWidth: 1.5 }));
+            if (labeled.every(function(lx) { return Math.abs(lx - px) >= 40; })) {
+              labeled.push(px);
+              mk.push(h('text', { key: 'ml' + i, x: Math.max(pad + 14, Math.min(W - pad - 14, px)), y: yMarks + 23, textAnchor: 'middle', fill: col, style: { fontSize: '13px', fontWeight: 'bold' } }, iqNumFmt(m.x) + (m.ok ? ' ✓' : ' ✗')));
+            }
+          });
+          kids.push(h('g', { key: 'marks', 'data-iq-marks': 'true' }, mk));
+        }
+        // |x - c| < r as a distance: arrows of length r from the center c to each boundary.
+        if (absD) {
+          var ak = [], cx0 = csx(absD.center);
+          [absD.lo, absD.hi].forEach(function(b, i) {
+            var bx = csx(b), dir = bx >= cx0 ? 1 : -1;
+            if (vis(b)) ak.push(h('line', { key: 'ag' + i, x1: bx, y1: 60, x2: bx, y2: yAbs + 8, stroke: guideInk, strokeWidth: 1.2, strokeDasharray: '3,3' }));
+            ak.push(h('g', { key: 'aa' + i, 'data-iq-abs-arrow': 'true', 'data-from': absD.center, 'data-to': b },
+              h('line', { x1: cx0, y1: yAbs, x2: bx, y2: yAbs, stroke: ink, strokeWidth: 2.4 }),
+              vis(b) && h('polygon', { points: bx + ',' + yAbs + ' ' + (bx - dir * 9) + ',' + (yAbs - 5) + ' ' + (bx - dir * 9) + ',' + (yAbs + 5), fill: ink }),
+              Math.abs(bx - cx0) > 26 && h('text', { x: (cx0 + bx) / 2, y: yAbs - 7, textAnchor: 'middle', fill: ink, style: { fontSize: '13px', fontWeight: 'bold' } }, absD.radiusText)));
+          });
+          if (vis(absD.center)) ak.push(h('line', { key: 'ac', x1: cx0, y1: yAbs - 7, x2: cx0, y2: yAbs + 7, stroke: ink, strokeWidth: 2.4 }));
+          ak.push(h('text', { key: 'acl', x: Math.max(pad + 30, Math.min(W - pad - 30, cx0)), y: yAbs + 22, textAnchor: 'middle', fill: ink, style: { fontSize: '13px', fontWeight: 'bold' } }, absD.centerLabel));
+          kids.push(h('g', { key: 'abs', 'data-iq-abs': 'true' }, ak));
         }
         var pick = o.onPick ? function(e) {
           var box = e.currentTarget.getBoundingClientRect();
@@ -3524,7 +3714,7 @@ window.StemLab = window.StemLab || {
           var x = R.min + (((e.clientX - box.left) / box.width) * W - pad) / (W - 2 * pad) * (R.max - R.min);
           o.onPick(Math.max(R.min, Math.min(R.max, Math.round(x))));
         } : undefined;
-        return h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.label, 'data-inequality-graph': o.id || 'main', onClick: pick, style: pick ? { cursor: 'crosshair' } : undefined,
+        return h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.label, 'data-inequality-graph': o.id || 'main', 'data-min': R.min, 'data-max': R.max, onClick: pick, style: pick ? { cursor: 'crosshair' } : undefined,
           className: 'w-full rounded-xl border-2 shadow-sm ' + (isContrast ? 'bg-black border-yellow-300' : (isDark ? 'bg-slate-900 border-fuchsia-700' : 'bg-white border-fuchsia-200')) }, kids);
       };
 
@@ -3559,17 +3749,18 @@ window.StemLab = window.StemLab || {
           kids.push(h('line', { key: 'gx' + gi, x1: toGX(gi), y1: pad2, x2: toGX(gi), y2: H2 - pad2, stroke: gi === 0 ? axisStroke : gridStroke, strokeWidth: gi === 0 ? 2 : 0.7 }));
           kids.push(h('line', { key: 'gy' + gi, x1: pad2, y1: toGY(gi), x2: W2 - pad2, y2: toGY(gi), stroke: gi === 0 ? axisStroke : gridStroke, strokeWidth: gi === 0 ? 2 : 0.7 }));
           if (gi !== 0 && gi % 2 === 0) {
-            kids.push(h('text', { key: 'xl' + gi, x: toGX(gi), y: toGY(0) + 14, textAnchor: 'middle', fill: tickInk, style: { fontSize: '10px' } }, gi));
-            kids.push(h('text', { key: 'yl' + gi, x: toGX(0) - 9, y: toGY(gi) + 3, textAnchor: 'end', fill: tickInk, style: { fontSize: '10px' } }, gi));
+            // 14 units: about 12 px on a 390 px phone (the plane is drawn 400 wide and scaled).
+            kids.push(h('text', { key: 'xl' + gi, x: toGX(gi), y: toGY(0) + 17, textAnchor: 'middle', fill: tickInk, style: { fontSize: '14px', paintOrder: 'stroke', stroke: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), strokeWidth: '3px', strokeLinejoin: 'round' } }, gi));
+            kids.push(h('text', { key: 'yl' + gi, x: toGX(0) - 7, y: toGY(gi) + 5, textAnchor: 'end', fill: tickInk, style: { fontSize: '14px', paintOrder: 'stroke', stroke: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), strokeWidth: '3px', strokeLinejoin: 'round' } }, gi));
           }
         }
         // Axis directional arrowheads using <path> (keeps <polygon> set strictly limited to feasible region)
         kids.push(h('path', { key: 'axarr', d: 'M' + (W2 - pad2) + ',' + toGY(0) + ' L' + (W2 - pad2 - 7) + ',' + (toGY(0) - 4) + ' L' + (W2 - pad2 - 7) + ',' + (toGY(0) + 4) + ' Z M' + toGX(0) + ',' + pad2 + ' L' + (toGX(0) - 4) + ',' + (pad2 + 7) + ' L' + (toGX(0) + 4) + ',' + (pad2 + 7) + ' Z', fill: axisStroke }));
         // Subtle quadrant labels
-        kids.push(h('text', { key: 'q1', x: W2 - pad2 - 14, y: pad2 + 14, fill: tickInk, opacity: 0.45, style: { fontSize: '10px', fontWeight: 'bold' } }, 'I'));
-        kids.push(h('text', { key: 'q2', x: pad2 + 8, y: pad2 + 14, fill: tickInk, opacity: 0.45, style: { fontSize: '10px', fontWeight: 'bold' } }, 'II'));
-        kids.push(h('text', { key: 'q3', x: pad2 + 8, y: H2 - pad2 - 8, fill: tickInk, opacity: 0.45, style: { fontSize: '10px', fontWeight: 'bold' } }, 'III'));
-        kids.push(h('text', { key: 'q4', x: W2 - pad2 - 18, y: H2 - pad2 - 8, fill: tickInk, opacity: 0.45, style: { fontSize: '10px', fontWeight: 'bold' } }, 'IV'));
+        kids.push(h('text', { key: 'q1', x: W2 - pad2 - 6, y: pad2 + 17, textAnchor: 'end', fill: tickInk, opacity: 0.6, style: { fontSize: '14px', fontWeight: 'bold' } }, 'I'));
+        kids.push(h('text', { key: 'q2', x: pad2 + 6, y: pad2 + 17, fill: tickInk, opacity: 0.6, style: { fontSize: '14px', fontWeight: 'bold' } }, 'II'));
+        kids.push(h('text', { key: 'q3', x: pad2 + 6, y: H2 - pad2 - 8, fill: tickInk, opacity: 0.6, style: { fontSize: '14px', fontWeight: 'bold' } }, 'III'));
+        kids.push(h('text', { key: 'q4', x: W2 - pad2 - 6, y: H2 - pad2 - 8, textAnchor: 'end', fill: tickInk, opacity: 0.6, style: { fontSize: '14px', fontWeight: 'bold' } }, 'IV'));
         var region = cons.length ? iqRegion(cons, gRange) : [];
         if (region.length >= 3) {
           var ptsStr = region.map(function(p) { return toGX(p[0]) + ',' + toGY(p[1]); }).join(' ');
@@ -3594,7 +3785,7 @@ window.StemLab = window.StemLab || {
           }
           if (cons.length > 1) {
             var ex = x2, ey = y2, sx0 = x1, sy0 = y1, len = Math.sqrt((ex - sx0) * (ex - sx0) + (ey - sy0) * (ey - sy0)) || 1;
-            kids.push(h('text', { key: 'bn' + i, x: Math.max(pad2 + 6, Math.min(W2 - pad2 - 14, ex + (sx0 - ex) * 16 / len + 6)), y: Math.max(pad2 + 12, Math.min(H2 - pad2 - 6, ey + (sy0 - ey) * 16 / len)), fill: col, style: { fontSize: '13px', fontWeight: 'bold' } }, o.labels ? o.labels[i] : CIRCLED[i % 3]));
+            kids.push(h('text', { key: 'bn' + i, x: Math.max(pad2 + 6, Math.min(W2 - pad2 - 14, ex + (sx0 - ex) * 16 / len + 6)), y: Math.max(pad2 + 12, Math.min(H2 - pad2 - 6, ey + (sy0 - ey) * 16 / len)), fill: col, style: { fontSize: '15px', fontWeight: 'bold' } }, o.labels ? o.labels[i] : CIRCLED[i % 3]));
           }
         });
         (o.corners || []).forEach(function(c, i) {
@@ -3602,7 +3793,7 @@ window.StemLab = window.StemLab || {
           var ccx = toGX(c.x), ccy = toGY(c.y);
           if (!isContrast) kids.push(h('circle', { key: 'cnh' + i, cx: ccx, cy: ccy, r: 9.5, fill: '#d946ef', opacity: 0.22, className: 'iq-endpoint-ring', style: { animationDelay: (i * 0.35).toFixed(2) + 's' } }));
           kids.push(h('circle', { key: 'cn' + i, cx: ccx, cy: ccy, r: 5.2, fill: c.strict ? (isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff')) : ink, stroke: ink, strokeWidth: 1.8 }));
-          kids.push(h('text', { key: 'cl' + i, x: Math.min(W2 - pad2 - 12, ccx + 7), y: Math.max(pad2 + 12, ccy - 6), fill: ink, style: { fontSize: '11px', fontWeight: 'bold' } }, String.fromCharCode(65 + i)));
+          kids.push(h('text', { key: 'cl' + i, x: Math.min(W2 - pad2 - 12, ccx + 7), y: Math.max(pad2 + 14, ccy - 6), fill: ink, style: { fontSize: '14px', fontWeight: 'bold', paintOrder: 'stroke', stroke: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), strokeWidth: '3px', strokeLinejoin: 'round' } }, String.fromCharCode(65 + i)));
         });
         (o.points || []).forEach(function(p, i) {
           var px = toGX(p.x), py = toGY(p.y), col = p.ok ? okInk : badInk;
@@ -3613,11 +3804,18 @@ window.StemLab = window.StemLab || {
             ? h('circle', { key: 'tp' + i, cx: px, cy: py, r: 5.8, fill: col, stroke: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), strokeWidth: 1.8 })
             : h('path', { key: 'tp' + i, d: 'M' + (px - 5) + ',' + (py - 5) + ' L' + (px + 5) + ',' + (py + 5) + ' M' + (px - 5) + ',' + (py + 5) + ' L' + (px + 5) + ',' + (py - 5), stroke: col, strokeWidth: 2.5, strokeLinecap: 'round' }));
           if (p.ok && !isContrast) kids.push(h('circle', { key: 'tps' + i, cx: px - 1.6, cy: py - 1.6, r: 1.4, fill: '#ffffff', opacity: 0.78 }));
-          if (p.label) kids.push(h('text', { key: 'tpl' + i, x: Math.min(W2 - pad2 - 42, px + 8), y: Math.max(pad2 + 12, py - 6), fill: col, style: { fontSize: '10px', fontWeight: 'bold', paintOrder: 'stroke', stroke: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), strokeWidth: '3px', strokeLinejoin: 'round' } }, p.label));
+          if (p.label) kids.push(h('text', { key: 'tpl' + i, x: Math.min(W2 - pad2 - 62, px + 9), y: Math.max(pad2 + 14, py - 7), fill: col, style: { fontSize: '14px', fontWeight: 'bold', paintOrder: 'stroke', stroke: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), strokeWidth: '3px', strokeLinejoin: 'round' } }, p.label));
         });
-        kids.push(h('text', { key: 'axx', x: W2 - pad2 + 5, y: toGY(0) + 4, fill: axisStroke, style: { fontSize: '11px', fontWeight: 'bold' } }, 'x'));
-        kids.push(h('text', { key: 'axy', x: toGX(0) + 5, y: pad2 - 5, fill: axisStroke, style: { fontSize: '11px', fontWeight: 'bold' } }, 'y'));
-        if (!cons.length) kids.push(h('text', { key: 'empty', x: W2 / 2, y: H2 / 2, textAnchor: 'middle', fill: tickInk, style: { fontSize: '12px' } }, __alloT('stem.inequality.plane_enter_prompt', 'Enter an inequality such as y > 2x + 1 or 2x + 3y ≤ 6')));
+        kids.push(h('text', { key: 'axx', x: W2 - pad2 + 5, y: toGY(0) + 5, fill: axisStroke, style: { fontSize: '15px', fontWeight: 'bold' } }, 'x'));
+        kids.push(h('text', { key: 'axy', x: toGX(0) + 6, y: pad2 - 6, fill: axisStroke, style: { fontSize: '15px', fontWeight: 'bold' } }, 'y'));
+        if (!cons.length) {
+          // Two lines, so the prompt fits the plot at 14 units (about 12 px on a phone).
+          var promptWords = __alloT('stem.inequality.plane_enter_prompt', 'Enter an inequality such as y > 2x + 1 or 2x + 3y ≤ 6').split(' '), promptCut = 0, promptLen = 0, promptTotal = promptWords.join(' ').length;
+          while (promptCut < promptWords.length - 1 && promptLen + promptWords[promptCut].length < promptTotal / 2) { promptLen += promptWords[promptCut].length + 1; promptCut++; }
+          [promptWords.slice(0, promptCut || 1).join(' '), promptWords.slice(promptCut || 1).join(' ')].forEach(function(line, li) {
+            if (line) kids.push(h('text', { key: 'empty' + li, x: W2 / 2, y: H2 / 2 - 6 + li * 20, textAnchor: 'middle', fill: tickInk, style: { fontSize: '14px', paintOrder: 'stroke', stroke: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), strokeWidth: '4px', strokeLinejoin: 'round' } }, line));
+          });
+        }
         var pick = o.onPick ? function(e) {
           var box = e.currentTarget.getBoundingClientRect();
           if (!box || !box.width || !box.height) return;
@@ -3630,13 +3828,71 @@ window.StemLab = window.StemLab || {
       };
 
       // ── Explore, 1D ──
+      // Sweep: every number on the visible line is tested with iqTestOne (the same evaluator as
+      // Test a Value), left to right, and the shading only fades in once all are tested.
+      var sweepKey = iqExprKey + '|' + range.min + '|' + range.max;
+      var sweepSamplesFor = function(p) {
+        var bounds = [];
+        (iqIntervals(p) || []).forEach(function(r) { if (isFinite(r.lo)) bounds.push(r.lo); if (isFinite(r.hi)) bounds.push(r.hi); });
+        // Up to 41 numbers, at least about 10 px apart so each mark can be seen.
+        var maxN = Math.max(11, Math.min(41, Math.floor((iqLineW(0) - 2 * pad) / 10) + 1));
+        return iqSweepSamples(range.min, range.max, bounds, maxN).map(function(x) { return { x: x, ok: iqTestOne(p, x) === true }; });
+      };
+      var sweepTextFor = function(samples) {
+        var k = samples.filter(function(s) { return s.ok; }).length;
+        return iqFill(__alloT('stem.inequality.vis_sweep_result', 'Tested {n} numbers from {a} to {b}: {k} make it true (dots) and {m} make it false (crosses).'), { n: samples.length, a: range.min, b: range.max, k: k, m: samples.length - k });
+      };
+      // |x - c| < r read as a distance, with the center and the distance kept exact.
+      var absDistFor = function(p) {
+        var a = iqAbsDistance(p);
+        if (!a) return null;
+        var qlo = qParse(a.loText != null ? String(a.loText) : iqNumFmt(a.lo)), qhi = qParse(a.hiText != null ? String(a.hiText) : iqNumFmt(a.hi));
+        var frac = /\//.test(String(a.loText || '') + String(a.hiText || ''));
+        var qc = qlo && qhi ? qDiv(qAdd(qlo, qhi), qMake(2)) : null, qr = qlo && qhi ? qDiv(qSub(qhi, qlo), qMake(2)) : null;
+        var cTxt = qc ? qText(qc, frac) : iqNumFmt(a.center), rTxt = qr ? qText(qr, frac) : iqNumFmt(a.radius);
+        var tpl = a.op === '<' ? __alloT('stem.inequality.vis_abs_lt', '{src} means: {v} is less than {r} away from {c}.')
+          : a.op === '<=' ? __alloT('stem.inequality.vis_abs_le', '{src} means: {v} is at most {r} away from {c}.')
+          : a.op === '>' ? __alloT('stem.inequality.vis_abs_gt', '{src} means: {v} is more than {r} away from {c}.')
+          : __alloT('stem.inequality.vis_abs_ge', '{src} means: {v} is at least {r} away from {c}.');
+        return Object.assign({}, a, { centerText: cTxt, radiusText: rTxt,
+          centerLabel: iqFill(__alloT('stem.inequality.vis_abs_center', 'center {c}'), { c: cTxt }),
+          caption: iqFill(tpl, { src: prettyOp(p.absSource), v: p.v || 'x', r: rTxt, c: cTxt }) });
+      };
       var mainNumberLine = function() {
         var label = ineq
           ? iqFill(__alloT('stem.inequality.aria_number_line_described', 'Number line graph of {expr}. {desc}'), { expr: d.expr, desc: readSentence })
           : __alloT('stem.inequality.aria_number_line_graph', 'Number line inequality graph');
         var tvNum = testResult !== null ? parseFloat(testVal) : null;
+        var marks = ineq ? trailVals.filter(function(x) { return x !== tvNum; }).map(function(x) { return { x: x, ok: iqTestOne(ineq, x) === true }; }) : [];
+        if (ineq && tvNum !== null && isFinite(tvNum)) marks.push({ x: tvNum, ok: testResult === true, current: true });
+        var sweepOn = !!(ineq && iqSweep && iqSweep.key === sweepKey);
+        var samples = sweepOn ? sweepSamplesFor(ineq) : null;
+        var sweepText = samples ? sweepTextFor(samples) : '';
+        var sweepDelay = samples && !reduceMotion ? Math.min(1800, samples.length * 45) : 0;
+        var absD = ineq ? absDistFor(ineq) : null;
+        var marksText = marks.length ? iqFill(__alloT('stem.inequality.vis_marks_aria', 'Tested numbers under the line: {list}.'), { list: marks.map(function(m) {
+          return iqFill(m.ok ? __alloT('stem.inequality.vis_mark_in', '{x} is in the set') : __alloT('stem.inequality.vis_mark_out', '{x} is not in the set'), { x: iqNumFmt(m.x) });
+        }).join(', ') }) : '';
+        var fullLabel = [label, sweepText, marksText, absD ? absD.caption : ''].filter(Boolean).join(' ');
+        var runSweep = function() {
+          var s = sweepSamplesFor(ineq);
+          setIqSweep({ key: sweepKey, run: ((iqSweep && iqSweep.run) || 0) + 1 });
+          iqAnnounce(sweepTextFor(s) + ' ' + describeSet(ineq));
+        };
+        // These lines sit on the host's tool card, which stays light in the dark theme
+        // (axe measured text-slate-100 there at 1.1:1), and is black in the contrast theme.
+        var hostText = isContrast ? 'text-white' : 'text-slate-700';
         return h('div', null,
-          renderNumberLine(ineq, range, { label: label, id: 'main', testVal: tvNum, testOk: testResult }),
+          renderNumberLine(ineq, range, { label: fullLabel, id: 'main', marks: marks, sweep: samples ? { samples: samples, run: iqSweep.run } : null, absDist: absD,
+            emptyText: __alloT('stem.inequality.vis_line_empty', 'Type an inequality or tap a preset') }),
+          absD && h('p', { className: 'mt-1 text-sm font-semibold ' + hostText, 'data-iq-abs-caption': 'true' }, absD.caption),
+          ineq && h('div', { className: 'mt-2 flex flex-wrap items-center gap-2', 'data-iq-sweep-controls': 'true' },
+            h('button', { type: 'button', onClick: runSweep, style: { minHeight: 44 }, className: pressCls(false),
+              'aria-label': __alloT('stem.inequality.vis_sweep_aria', 'Sweep: test every number on the line, from left to right') }, '▶ ' + __alloT('stem.inequality.vis_sweep_btn', 'Sweep: test every number')),
+            (marks.length > 0 || sweepOn) && h('button', { type: 'button', style: { minHeight: 44 }, className: pressCls(false),
+              onClick: function() { setIqSweep(null); setIqTrail(null); if (testVal !== '') upd('testVal', ''); } }, __alloT('stem.inequality.vis_clear_marks', 'Clear marks')),
+            sweepOn && h('p', { key: 'sw' + iqSweep.run, 'data-iq-sweep-summary': 'true', className: 'text-xs font-semibold ' + hostText + (sweepDelay ? ' iq-sweep-reveal' : ''),
+              style: { flex: '1 1 14rem', minWidth: 0, animationDelay: sweepDelay ? sweepDelay + 'ms' : undefined } }, sweepText)),
           readBlock(readSentence, 'main'));
       };
 
@@ -3695,7 +3951,7 @@ window.StemLab = window.StemLab || {
         var buildLblCls = isContrast ? 'text-yellow-300' : (isDark ? 'text-slate-200' : 'text-slate-700');
         return h('div', { className: 'mb-3 rounded-xl border p-3 space-y-2 ' + buildCardCls, 'data-inequality-build': 'true' },
           h('p', { className: 'text-sm font-bold ' + (isContrast ? 'text-yellow-300' : (isDark ? 'text-fuchsia-300' : 'text-fuchsia-800')) }, __alloT('stem.inequality.build_title', 'Build the graph of:') + ' ', h('span', { className: 'font-mono' }, tPretty)),
-          renderNumberLine(pseudo, R, { id: 'build', dashedDot: b.closed == null, dotOnly: !pseudo && ptVal != null ? { x: ptVal, closed: b.closed } : null,
+          renderNumberLine(pseudo, R, { id: 'build', inset: 26, emptyText: __alloT('stem.inequality.vis_build_empty', 'Click the line to place the boundary point'), dashedDot: b.closed == null, dotOnly: !pseudo && ptVal != null ? { x: ptVal, closed: b.closed } : null,
             label: iqFill(__alloT('stem.inequality.build_svg_label', 'Your graph so far: {desc}'), { desc: yourDesc }),
             onPick: function(x) { setB({ pt: String(x) }); } }),
           h('div', { className: 'flex flex-wrap items-end gap-3' },
@@ -3781,7 +4037,7 @@ window.StemLab = window.StemLab || {
               className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold border ' + (isContrast ? 'bg-black text-yellow-300 border-yellow-300' : (isDark ? 'bg-slate-800 text-purple-200 border-purple-500 hover:bg-slate-700' : 'bg-purple-50 text-purple-800 border-purple-400 hover:bg-purple-100'))
             }, '\uD83D\uDCD0 ' + t('stem.inequality.open_translator_lab', 'Open Word-Problem Translator Lab (12)'))
           ),
-          renderNumberLine(tp, R, { id: 'read', label: iqFill(__alloT('stem.inequality.read_svg_label', 'Graph to read: {desc}'), { desc: describeSet(tp) }) }),
+          renderNumberLine(tp, R, { id: 'read', inset: 26, label: iqFill(__alloT('stem.inequality.read_svg_label', 'Graph to read: {desc}'), { desc: describeSet(tp) }) }),
           h('div', { className: 'grid grid-cols-2 gap-2' },
             rg.opts.map(function(opt) {
               var chosen = rg.answered && rg.chosen === opt;
@@ -3933,6 +4189,9 @@ window.StemLab = window.StemLab || {
           iqAnnounce(ev.summary);
         };
         var sysTextCls = isContrast ? 'text-white' : (isDark ? 'text-slate-200' : 'text-slate-700');
+        // The intro, the objective and the point labels sit on the host card, which stays light in
+        // the dark theme (the browser a11y test measured text-slate-200 there at 1.2:1).
+        var sysHostCls = isContrast ? 'text-white' : 'text-slate-700';
         var sysSubCls = isContrast ? 'text-yellow-300' : (isDark ? 'text-slate-300' : 'text-slate-600');
         var sysSummaryBoxCls = isContrast
           ? 'rounded-lg border border-yellow-300 bg-black p-2 text-xs text-white space-y-1.5'
@@ -3941,12 +4200,12 @@ window.StemLab = window.StemLab || {
           ? 'rounded-xl border-2 border-yellow-300 bg-black text-white p-3 space-y-2.5'
           : (isDark ? 'rounded-xl border-2 border-indigo-500 bg-slate-900 text-slate-100 p-3 space-y-2.5' : 'rounded-xl border-2 border-indigo-300 bg-indigo-50 text-slate-900 p-3 space-y-2.5');
         return h('div', { className: 'mb-3 space-y-2', 'data-inequality-system': 'true' },
-          h('p', { className: 'text-xs ' + sysTextCls }, __alloT('stem.inequality.sys_intro', 'Enter 2 or 3 constraints. Standard form (2x + y ≤ 8) and vertical lines (x ≥ 0) both work. The region where every constraint is true is shaded.')),
+          h('p', { className: 'text-xs ' + sysHostCls }, __alloT('stem.inequality.sys_intro', 'Enter 2 or 3 constraints. Standard form (2x + y ≤ 8) and vertical lines (x ≥ 0) both work. The region where every constraint is true is shaded.')),
           h('div', { className: 'grid gap-2 sm:grid-cols-3' },
             srcs.map(function(s, i) {
               var bad = s.trim() && !parsed[i];
               return h('div', { key: i },
-                h('label', { htmlFor: 'iq-sys-' + i, className: 'block text-[0.6875rem] font-bold', style: { color: isContrast ? 'var(--allo-stem-text,#ffff00)' : (isDark ? (i === 0 ? '#f0abfc' : i === 1 ? '#7dd3fc' : '#fcd34d') : (i === 0 ? '#a21caf' : i === 1 ? '#0369a1' : '#92400e')) } },
+                h('label', { htmlFor: 'iq-sys-' + i, className: 'block text-[0.6875rem] font-bold', style: { color: isContrast ? 'var(--allo-stem-text,#ffff00)' : (i === 0 ? '#a21caf' : i === 1 ? '#0369a1' : '#92400e') } },
                   CIRCLED[i] + ' ' + (i === 2 ? __alloT('stem.inequality.sys_constraint_optional', 'Constraint 3 (optional)') : iqFill(__alloT('stem.inequality.sys_constraint_n', 'Constraint {n}'), { n: i + 1 }))),
                 h('input', { id: 'iq-sys-' + i, type: 'text', value: s, style: fieldStyle, 'aria-invalid': bad ? 'true' : undefined, 'aria-describedby': bad ? 'iq-sys-err-' + i : undefined,
                   onChange: function(e) { var next = srcs.slice(); next[i] = e.target.value; setSys({ cons: next }); },
@@ -3954,7 +4213,7 @@ window.StemLab = window.StemLab || {
                 bad && h('p', { id: 'iq-sys-err-' + i, className: 'text-[0.6875rem] font-semibold', style: { color: badText } }, __alloT('stem.inequality.sys_constraint_bad', 'Not a linear inequality in x and y.')));
             })),
           h('div', null,
-            h('label', { htmlFor: 'iq-sys-obj', className: 'block text-[0.6875rem] font-bold ' + sysTextCls }, __alloT('stem.inequality.sys_objective_label', 'Objective (optional), such as P = 3x + 2y')),
+            h('label', { htmlFor: 'iq-sys-obj', className: 'block text-[0.6875rem] font-bold ' + sysHostCls }, __alloT('stem.inequality.sys_objective_label', 'Objective (optional), such as P = 3x + 2y')),
             h('input', { id: 'iq-sys-obj', type: 'text', value: objSrc, style: fieldStyle, onChange: function(e) { setSys({ obj: e.target.value }); },
               className: 'w-full max-w-xs px-2 py-1 border-2 border-fuchsia-600 rounded-lg font-mono text-sm' })),
           render2DPlane(cons, { id: 'system', label: svgLabel, labels: labels, corners: corners,
@@ -3962,16 +4221,16 @@ window.StemLab = window.StemLab || {
             onPick: function(x, y) { testPoint(String(x), String(y)); } }),
           h('div', { className: 'flex flex-wrap items-end gap-2' },
             h('div', null,
-              h('label', { htmlFor: 'iq-sys-px', className: 'block text-[0.6875rem] font-bold ' + sysTextCls }, 'x'),
+              h('label', { htmlFor: 'iq-sys-px', className: 'block text-[0.6875rem] font-bold ' + sysHostCls }, 'x'),
               h('input', { id: 'iq-sys-px', type: 'text', inputMode: 'decimal', value: px, style: fieldStyle, onChange: function(e) { setSys({ px: e.target.value }); },
                 onKeyDown: function(e) { if (e.key === 'Enter') testPoint(px, py); }, className: 'w-20 px-2 py-1 border-2 border-fuchsia-600 rounded-lg font-mono text-sm text-center' })),
             h('div', null,
-              h('label', { htmlFor: 'iq-sys-py', className: 'block text-[0.6875rem] font-bold ' + sysTextCls }, 'y'),
+              h('label', { htmlFor: 'iq-sys-py', className: 'block text-[0.6875rem] font-bold ' + sysHostCls }, 'y'),
               h('input', { id: 'iq-sys-py', type: 'text', inputMode: 'decimal', value: py, style: fieldStyle, onChange: function(e) { setSys({ py: e.target.value }); },
                 onKeyDown: function(e) { if (e.key === 'Enter') testPoint(px, py); }, className: 'w-20 px-2 py-1 border-2 border-fuchsia-600 rounded-lg font-mono text-sm text-center' })),
             h('button', { type: 'button', onClick: function() { testPoint(px, py); }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-fuchsia-700 text-white' }, __alloT('stem.inequality.sys_test_point', 'Test this point')),
             tested.length > 0 && h('button', { type: 'button', onClick: function() { setSys({ pts: [] }); }, className: pressCls(false) }, __alloT('stem.inequality.sys_clear_points', 'Clear tested points'))),
-          h('p', { className: 'text-[0.6875rem] italic ' + sysSubCls }, __alloT('stem.inequality.sys_click_hint', 'Or click a point on the graph to test it.')),
+          h('p', { className: 'text-[0.6875rem] italic ' + (isContrast ? 'text-yellow-300' : 'text-slate-600') }, __alloT('stem.inequality.sys_click_hint', 'Or click a point on the graph to test it.')),
           sys.ptError && h('p', { className: 'text-xs font-semibold', style: { color: badText } }, __alloT('stem.inequality.sys_point_invalid', 'Enter two numbers for x and y, such as 2 and 3.')),
           h('div', { className: sysSummaryBoxCls, 'data-inequality-system-text': 'true' },
             h('p', { className: 'font-bold' }, __alloT('stem.inequality.sys_constraints', 'Constraints')),
@@ -4136,11 +4395,13 @@ window.StemLab = window.StemLab || {
       // _ineqHunt state key and its hypothesis / explanation notebook.
       var flipLab = function() {
         var iq = (d._ineqHunt && typeof d._ineqHunt === 'object' && !Array.isArray(d._ineqHunt)) ? d._ineqHunt : {};
-        var numOr = function(x, dflt) { return typeof x === 'number' && isFinite(x) ? x : dflt; };
+        // Saved values are held to the sliders' own whole-number ranges (an old or edited save
+        // could hold 1e300 or 2.5, which no slider can make).
+        var numOr = function(x, dflt, lo, hi) { return typeof x === 'number' && isFinite(x) ? Math.max(lo, Math.min(hi, Math.round(x))) : dflt; };
         var mode = iq.mode === 'set' ? 'set' : 'numbers';
-        var fa = numOr(iq.a, 2), fb = numOr(iq.b, 5), k = numOr(iq.k, -2);
+        var fa = numOr(iq.a, 2, -10, 10), fb = numOr(iq.b, 5, -10, 10), k = numOr(iq.k, -2, -5, 5);
         var op = ['add', 'sub', 'mul', 'div'].indexOf(iq.op) >= 0 ? iq.op : 'mul';
-        var setOp = ['<', '<=', '>', '>='].indexOf(iq.setOp) >= 0 ? iq.setOp : '>', setV = numOr(iq.setV, 2);
+        var setOp = ['<', '<=', '>', '>='].indexOf(iq.setOp) >= 0 ? iq.setOp : '>', setV = numOr(iq.setV, 2, -6, 6);
         var pred = iq.pred === 'stays' || iq.pred === 'flips' ? iq.pred : null, checked = !!iq.checked && !!pred;
         // Changing the experiment clears the prediction; notebook fields keep everything.
         var setIQ = function(patch, keep) {
@@ -4184,16 +4445,23 @@ window.StemLab = window.StemLab || {
           setIQ({ checked: true, pred: pred, log: log.concat([entry]).slice(-8) }, true);
           playSound(pred === actual ? 'correct' : 'wrong');
           iqAnnounce(iqFill(__alloT('stem.inequality.flip_result', '{s0} became {s1}: the sign {did}.'), { s0: stmt0, s1: stmt1, did: actual === 'stays' ? __alloT('stem.inequality.flip_did_stay', 'stayed the same') : __alloT('stem.inequality.flip_did_flip', 'flipped') })
-            + ' ' + (pred === actual ? __alloT('stem.inequality.flip_pred_right', 'Your prediction matched.') : __alloT('stem.inequality.flip_pred_wrong', 'Your prediction did not match.')));
+            + ' ' + (pred === actual ? __alloT('stem.inequality.flip_pred_right', 'Your prediction matched.') : __alloT('stem.inequality.flip_pred_wrong', 'Your prediction did not match.'))
+            + (function() { var ai = iqFlipArrows(before, after); return ai.reversed ? ' ' + __alloT('stem.inequality.vis_flip_cross', 'The arrows cross: the points swapped places, so the order reversed and the sign flips.') : ai.kept ? ' ' + __alloT('stem.inequality.vis_flip_parallel', 'The arrows do not cross: the points kept their order, so the sign stays the same.') : ''; })());
         };
-        // Number line: before row on top, after row below; after points slide to their new places.
-        var all = before.concat(after).map(function(p) { return p.v; }).concat([0]);
-        var lo = Math.floor(Math.min.apply(null, all)) - 1, hi = Math.ceil(Math.max.apply(null, all)) + 1;
-        if (hi - lo < 10) { var grow = Math.ceil((10 - (hi - lo)) / 2); lo -= grow; hi += grow; }
-        var FW = 420, FH = 130, fp = 35, fsx = function(x) { return fp + (x - lo) / (hi - lo) * (FW - 2 * fp); };
-        var tStep = Math.max(1, Math.ceil((hi - lo) / 20)), fk = [];
-        var lineInk = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#64748b'), txtInk = isContrast ? '#ffff00' : (isDark ? '#e2e8f0' : '#1e293b');
+        // Number line: Before row on top, After row below. Until Check the After row stays empty:
+        // where the points land would give the prediction away. After Check each point drops along
+        // an arrow to its new place, and the arrows cross exactly when the order reverses.
+        // The window is symmetric about 0, so its size never hints at a sign.
+        var all = before.concat(after).map(function(p) { return Math.abs(p.v); });
+        var M = Math.max(6, Math.ceil(Math.max.apply(null, all.concat([0]))) + 1), lo = -M, hi = M;
+        var FW = iqLineW(26), fp = 58, fr = 16, yB = 48, yA = 124, FH = 186;
+        var fsx = function(x) { return fp + (x - lo) / (hi - lo) * (FW - fp - fr); };
+        var fppu = (FW - fp - fr) / (hi - lo);
+        var tStep = iqNiceStep(hi - lo, fppu, 6, 1), tLbl = iqNiceStep(hi - lo, fppu, Math.max(26, String(lo).length * 8 + 8), tStep), fk = [];
+        var lineInk = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569'), txtInk = isContrast ? '#ffff00' : (isDark ? '#e2e8f0' : '#1e293b');
         var beforeCol = isContrast ? '#00ff00' : '#d946ef', afterCol = isContrast ? '#ffff00' : '#0284c7';
+        var beforeTxt = isContrast ? '#00ff00' : (isDark ? '#f0abfc' : '#a21caf'), afterTxt = isContrast ? '#ffff00' : (isDark ? '#7dd3fc' : '#0369a1');
+        var hollowF = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), arrowInk = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#334155');
         fk.push(h('defs', { key: 'fdefs' },
           h('linearGradient', { id: 'iqFlipWell', x1: '0', y1: '0', x2: '0', y2: '1' },
             h('stop', { offset: '0%', stopColor: isDark ? '#020617' : '#f8fafc' }),
@@ -4206,37 +4474,79 @@ window.StemLab = window.StemLab || {
             h('stop', { offset: '0%', stopColor: '#bae6fd' }),
             h('stop', { offset: '45%', stopColor: '#0284c7' }),
             h('stop', { offset: '100%', stopColor: '#075985' }))));
-        // Recessed rail wells for Before and After rows (note: no <g> added before `after` loop)
-        [40, 95].forEach(function(y, row) {
-          if (!isContrast) fk.push(h('rect', { key: 'fw' + row, x: fp, y: y - 13, width: FW - 2 * fp, height: 26, rx: 6, fill: 'url(#iqFlipWell)', stroke: isDark ? 'rgba(148,163,184,0.2)' : '#e2e8f0', strokeWidth: 0.9 }));
-          fk.push(h('line', { key: 'ax' + row, x1: fp, y1: y, x2: FW - fp, y2: y, stroke: isContrast ? '#ffff00' : '#94a3b8', strokeWidth: 1.6 }));
+        // Recessed rail wells for Before and After rows (no <g> before the result group below)
+        [yB, yA].forEach(function(y, row) {
+          if (!isContrast) fk.push(h('rect', { key: 'fw' + row, x: fp, y: y - 13, width: FW - fp - fr, height: 26, rx: 6, fill: 'url(#iqFlipWell)', stroke: isDark ? 'rgba(148,163,184,0.2)' : '#e2e8f0', strokeWidth: 0.9 }));
+          fk.push(h('line', { key: 'ax' + row, x1: fp, y1: y, x2: FW - fr, y2: y, stroke: isContrast ? '#ffff00' : '#94a3b8', strokeWidth: 1.6 }));
           for (var tk = Math.ceil(lo / tStep) * tStep; tk <= hi; tk += tStep) fk.push(h('line', { key: 'tk' + row + '_' + tk, x1: fsx(tk), y1: y - 4, x2: fsx(tk), y2: y + 4, stroke: tk === 0 ? txtInk : (isContrast ? '#ffff00' : '#94a3b8'), strokeWidth: tk === 0 ? 2 : 1 }));
-          fk.push(h('text', { key: 'rl' + row, x: 4, y: y - 8, fill: txtInk, style: { fontSize: '9px', fontWeight: 'bold' } }, row ? __alloT('stem.inequality.flip_after', 'After') : __alloT('stem.inequality.flip_before', 'Before')));
+          fk.push(h('text', { key: 'rl' + row, x: 4, y: y + 5, fill: txtInk, style: { fontSize: '13px', fontWeight: 'bold' } }, row ? __alloT('stem.inequality.flip_after', 'After') : __alloT('stem.inequality.flip_before', 'Before')));
         });
-        for (var t0 = Math.ceil(lo / tStep) * tStep; t0 <= hi; t0 += tStep) if (t0 % (tStep * 2) === 0 || t0 === 0) fk.push(h('text', { key: 'tn' + t0, x: fsx(t0), y: 122, textAnchor: 'middle', fill: lineInk, style: { fontSize: '9px' } }, t0));
+        for (var t0 = Math.ceil(lo / tLbl) * tLbl; t0 <= hi; t0 += tLbl) fk.push(h('text', { key: 'tn' + t0, x: fsx(t0), y: FH - 8, textAnchor: 'middle', fill: lineInk, style: { fontSize: '13px', fontWeight: t0 === 0 ? 'bold' : 'normal' } }, t0));
+        // A solution set on one row: shading from the boundary toward the side that is true.
+        var shadeRow = function(key, y, b, right, col, which) {
+          var a0 = right ? fsx(b) : fp, a1 = right ? FW - fr : fsx(b), tip = right ? FW - fr : fp, dir = right ? 1 : -1;
+          return [
+            h('rect', { key: key, 'data-iq-flip-band': which, 'data-from': b, 'data-dir': right ? 'right' : 'left', x: a0, y: y - 9, width: Math.max(0, a1 - a0), height: 18, rx: 5, fill: col, opacity: isContrast ? 0.35 : 0.2 }),
+            h('line', { key: key + 'l', x1: a0, y1: y, x2: a1 - dir * 6, y2: y, stroke: col, strokeWidth: 4, strokeLinecap: 'round' }),
+            h('polygon', { key: key + 'a', points: tip + ',' + y + ' ' + (tip - dir * 10) + ',' + (y - 6) + ' ' + (tip - dir * 10) + ',' + (y + 6), fill: col })
+          ];
+        };
+        if (mode === 'set') shadeRow('sb', yB, setV, up, beforeCol, 'before').forEach(function(el) { fk.push(el); });
         var mirror = checked && (op === 'mul' || op === 'div') && k < 0;
         if (mirror) {
-          if (!isContrast) fk.push(h('line', { key: 'mirrorGlow', x1: fsx(0), y1: 18, x2: fsx(0), y2: 112, stroke: '#38bdf8', strokeWidth: 7, opacity: 0.22, className: 'iq-mirror-pulse' }));
-          fk.push(h('line', { key: 'mirror', x1: fsx(0), y1: 20, x2: fsx(0), y2: 110, stroke: isContrast ? '#00ff00' : '#0284c7', strokeWidth: 1.8, strokeDasharray: '4,3', className: isContrast ? undefined : 'iq-flow-dash' }));
-          fk.push(h('text', { key: 'mirrorT', x: fsx(0) + 5, y: 70, fill: isContrast ? '#00ff00' : (isDark ? '#7dd3fc' : '#0369a1'), style: { fontSize: '9px', fontWeight: 'bold' } }, __alloT('stem.inequality.flip_mirror', 'mirror at 0')));
+          if (!isContrast) fk.push(h('line', { key: 'mirrorGlow', x1: fsx(0), y1: yB - 24, x2: fsx(0), y2: yA + 14, stroke: '#38bdf8', strokeWidth: 7, opacity: 0.22, className: 'iq-mirror-pulse' }));
+          fk.push(h('line', { key: 'mirror', x1: fsx(0), y1: 18, x2: fsx(0), y2: yA + 12, stroke: isContrast ? '#00ff00' : '#0284c7', strokeWidth: 1.8, strokeDasharray: '4,3', className: isContrast ? undefined : 'iq-flow-dash' }));
+          fk.push(h('text', { key: 'mirrorT', x: Math.max(fp + 40, Math.min(FW - fr - 40, fsx(0))), y: 14, textAnchor: 'middle', fill: isContrast ? '#00ff00' : (isDark ? '#7dd3fc' : '#0369a1'), style: { fontSize: '13px', fontWeight: 'bold', paintOrder: 'stroke', stroke: hollowF, strokeWidth: '4px', strokeLinejoin: 'round' } }, __alloT('stem.inequality.flip_mirror', 'mirror at 0')));
         }
+        // Labels: skip one that would sit on top of another (every value is also in the sentence below).
+        var labelSpots = function(list) {
+          var placed = [];
+          return list.map(function(p, i) { return { i: i, x: fsx(p.v), w: String(p.t).length * 7.5, pri: p.boundary ? 0 : 1 }; })
+            .sort(function(a, b) { return a.pri - b.pri || a.i - b.i; })
+            .reduce(function(acc, s) { if (placed.every(function(q) { return Math.abs(q.x - s.x) >= (q.w + s.w) / 2 + 4; })) { placed.push(s); acc[s.i] = true; } return acc; }, {});
+        };
+        // The result: hidden before Check; afterwards the arrows, the moved points and (for a set) its new shading.
+        var arrowInfo = iqFlipArrows(before, after), resultKids = [];
+        if (!checked) {
+          resultKids.push(h('text', { key: 'hid', 'data-iq-flip-hidden': 'true', x: (fp + FW - fr) / 2, y: yA + 5, textAnchor: 'middle', fill: txtInk, style: { fontSize: '13px', fontWeight: 'bold', paintOrder: 'stroke', stroke: hollowF, strokeWidth: '4px', strokeLinejoin: 'round' } }, '? ' + __alloT('stem.inequality.vis_flip_hidden', 'Predict, then press Check')));
+        } else {
+          if (mode === 'set' && actual && actual !== 'neither' && bv2) {
+            var opAfter = actual === 'stays' ? setOp : iqFlipOp(setOp);
+            shadeRow('sa', yA, qVal(bv2), opAfter.charAt(0) === '>', afterCol, 'after').forEach(function(el) { resultKids.push(el); });
+          }
+          arrowInfo.arrows.forEach(function(ar, i) {
+            var x0 = fsx(ar.from), x1 = fsx(ar.to), y0 = yB + 10, y1 = yA - 11;
+            var len = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) || 1, ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+            var hx = x1 - ux * 9, hy = y1 - uy * 9;
+            var head = x1 + ',' + y1 + ' ' + (hx - uy * 5) + ',' + (hy + ux * 5) + ' ' + (hx + uy * 5) + ',' + (hy - ux * 5);
+            resultKids.push(h('g', { key: 'ar' + i, 'data-iq-flip-arrow': 'true', 'data-from': ar.from, 'data-to': ar.to },
+              h('path', { d: 'M' + x0 + ',' + y0 + ' L' + hx + ',' + hy, stroke: arrowInk, strokeWidth: 2, fill: 'none', strokeLinecap: 'round', opacity: 0.85,
+                className: reduceMotion ? undefined : 'iq-flip-arrow', style: reduceMotion ? undefined : { strokeDasharray: len, '--iq-len': len, animationDelay: (i * 120) + 'ms' } }),
+              h('polygon', { points: head, fill: arrowInk, opacity: 0.85, className: reduceMotion ? undefined : 'iq-sweep-reveal', style: reduceMotion ? undefined : { animationDelay: (i * 120 + 450) + 'ms' } })));
+          });
+          var afterLbl = labelSpots(after);
+          after.forEach(function(p, i) {
+            var to = fsx(p.v), from = before[i] ? fsx(before[i].v) : to, isOpen = p.boundary && setOp.indexOf('=') < 0;
+            resultKids.push(h('g', { key: 'a' + i, className: reduceMotion ? undefined : 'iq-flip-drop', style: reduceMotion ? undefined : { '--iq-fx': (from - to) + 'px', '--iq-fy': (yB - yA) + 'px', animationDelay: (i * 120) + 'ms' } },
+              !isContrast && h('circle', { cx: to, cy: yA, r: p.boundary ? 10 : 8.5, fill: afterCol, opacity: 0.2 }),
+              h('circle', { 'data-iq-flip-after': p.v, cx: to, cy: yA, r: p.boundary ? 7 : 6, fill: isOpen ? hollowF : (isContrast ? afterCol : 'url(#iqFlipBeadB)'), stroke: afterCol, strokeWidth: 2 }),
+              !isOpen && !isContrast && h('circle', { cx: to - 1.5, cy: yA - 1.8, r: 1.3, fill: '#ffffff', opacity: 0.78 }),
+              afterLbl[i] && h('text', { x: to, y: yA + 27, textAnchor: 'middle', fill: afterTxt, style: { fontSize: '13px', fontWeight: 'bold' } }, p.t)));
+          });
+        }
+        fk.push(h('g', { key: 'result', 'data-iq-flip-result': checked ? 'shown' : 'hidden', style: { transition: reduceMotion ? 'none' : 'opacity 0.3s ease' } }, resultKids));
+        var beforeLbl = labelSpots(before);
         before.forEach(function(p, i) {
           var bx = fsx(p.v), isOpen = p.boundary && setOp.indexOf('=') < 0;
-          if (!isContrast) fk.push(h('circle', { key: 'bh' + i, cx: bx, cy: 40, r: p.boundary ? 9.5 : 8, fill: beforeCol, opacity: 0.18, className: 'iq-endpoint-ring', style: { animationDelay: (i * 0.28).toFixed(2) + 's' } }));
-          fk.push(h('circle', { key: 'b' + i, cx: bx, cy: 40, r: p.boundary ? 6 : 5, fill: isOpen ? (isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff')) : (isContrast ? beforeCol : 'url(#iqFlipBeadA)'), stroke: beforeCol, strokeWidth: 2 }));
-          if (!isOpen && !isContrast) fk.push(h('circle', { key: 'bs' + i, cx: bx - 1.5, cy: 38.2, r: 1.3, fill: '#ffffff', opacity: 0.78 }));
-          fk.push(h('text', { key: 'bt' + i, x: bx, y: 24, textAnchor: 'middle', fill: isContrast ? '#00ff00' : (isDark ? '#f0abfc' : '#a21caf'), style: { fontSize: '9px', fontWeight: 'bold' } }, p.t));
+          if (!isContrast) fk.push(h('circle', { key: 'bh' + i, cx: bx, cy: yB, r: p.boundary ? 10 : 8.5, fill: beforeCol, opacity: 0.18, className: 'iq-endpoint-ring', style: { animationDelay: (i * 0.28).toFixed(2) + 's' } }));
+          fk.push(h('circle', { key: 'b' + i, 'data-iq-flip-before': p.v, cx: bx, cy: yB, r: p.boundary ? 7 : 6, fill: isOpen ? hollowF : (isContrast ? beforeCol : 'url(#iqFlipBeadA)'), stroke: beforeCol, strokeWidth: 2 }));
+          if (!isOpen && !isContrast) fk.push(h('circle', { key: 'bs' + i, cx: bx - 1.5, cy: yB - 1.8, r: 1.3, fill: '#ffffff', opacity: 0.78 }));
+          if (beforeLbl[i]) fk.push(h('text', { key: 'bt' + i, x: bx, y: yB - 17, textAnchor: 'middle', fill: beforeTxt, style: { fontSize: '13px', fontWeight: 'bold' } }, p.t));
         });
-        after.forEach(function(p, i) {
-          var from = before[i] ? fsx(before[i].v) : fsx(p.v), dx = checked ? fsx(p.v) - from : 0;
-          var isOpen = p.boundary && setOp.indexOf('=') < 0;
-          fk.push(h('g', { key: 'a' + i, style: { transform: 'translate(' + dx + 'px, 0px)', transition: reduceMotion ? 'none' : 'transform 0.6s ease', opacity: checked ? 1 : 0.35 } },
-            !isContrast && h('circle', { cx: from, cy: 95, r: p.boundary ? 9.5 : 8, fill: afterCol, opacity: 0.2, className: checked ? 'iq-endpoint-ring' : undefined }),
-            h('circle', { cx: from, cy: 95, r: p.boundary ? 6 : 5, fill: isOpen ? (isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff')) : (isContrast ? afterCol : 'url(#iqFlipBeadB)'), stroke: afterCol, strokeWidth: 2 }),
-            !isOpen && !isContrast && h('circle', { cx: from - 1.5, cy: 93.2, r: 1.3, fill: '#ffffff', opacity: 0.78 }),
-            checked && h('text', { x: from, y: 112, textAnchor: 'middle', fill: isContrast ? '#ffff00' : (isDark ? '#7dd3fc' : '#0369a1'), style: { fontSize: '9px', fontWeight: 'bold' } }, p.t)));
-        });
-        var flipLabel = iqFill(__alloT('stem.inequality.flip_svg_label', 'Before: {s0}. After {act}: {s1}.'), { s0: stmt0, act: act, s1: checked ? stmt1 : __alloT('stem.inequality.flip_hidden', 'hidden until you check') });
+        var arrowCaption = !checked ? '' : arrowInfo.reversed
+          ? __alloT('stem.inequality.vis_flip_cross', 'The arrows cross: the points swapped places, so the order reversed and the sign flips.')
+          : arrowInfo.kept ? __alloT('stem.inequality.vis_flip_parallel', 'The arrows do not cross: the points kept their order, so the sign stays the same.') : '';
+        var flipLabel = iqFill(__alloT('stem.inequality.flip_svg_label', 'Before: {s0}. After {act}: {s1}.'), { s0: stmt0, act: act, s1: checked ? stmt1 : __alloT('stem.inequality.flip_hidden', 'hidden until you check') }) + (arrowCaption ? ' ' + arrowCaption : '');
         var sliders = mode === 'numbers'
           ? [{ id: 'a', l: __alloT('stem.inequality.flip_left_number', 'Left number'), v: fa, min: -10, max: 10 }, { id: 'b', l: __alloT('stem.inequality.flip_right_number', 'Right number'), v: fb, min: -10, max: 10 }, { id: 'k', l: 'k', v: k, min: -5, max: 5 }]
           : [{ id: 'setV', l: __alloT('stem.inequality.flip_boundary', 'Boundary'), v: setV, min: -6, max: 6 }, { id: 'k', l: 'k', v: k, min: -5, max: 5 }];
@@ -4278,6 +4588,7 @@ window.StemLab = window.StemLab || {
           h('svg', { viewBox: '0 0 ' + FW + ' ' + FH, role: 'img', 'aria-label': flipLabel, 'data-inequality-flip-line': 'true', className: 'w-full rounded-lg border ' + (isContrast ? 'bg-black border-yellow-300' : (isDark ? 'bg-slate-900 border-fuchsia-800' : 'bg-white border-fuchsia-200')) }, fk),
           checked && actual && h('div', { role: 'status', className: 'p-2 rounded border text-xs', style: { borderColor: pred === actual ? okText : badText } },
             h('p', { className: isContrast ? 'font-bold font-mono text-yellow-300' : (isDark ? 'font-bold font-mono text-slate-100' : 'font-bold font-mono text-slate-800'), style: isContrast ? { color: 'var(--allo-stem-text,#ffff00)' } : undefined }, iqFill(__alloT('stem.inequality.flip_result', '{s0} became {s1}: the sign {did}.'), { s0: stmt0, s1: stmt1, did: did })),
+            arrowCaption && h('p', { 'data-iq-flip-caption': 'true', className: isContrast ? 'text-white' : (isDark ? 'text-slate-200' : 'text-slate-700') }, arrowCaption),
             h('p', { style: { color: pred === actual ? okText : badText }, className: 'font-semibold' },
               pred === actual ? '✓ ' + __alloT('stem.inequality.flip_pred_right', 'Your prediction matched.') : '✗ ' + __alloT('stem.inequality.flip_pred_wrong', 'Your prediction did not match.'))),
           log.length > 0 && h('div', { className: isContrast ? 'text-[0.6875rem] text-white' : (isDark ? 'text-[0.6875rem] text-slate-200' : 'text-[0.6875rem] text-slate-700') },
@@ -4358,6 +4669,86 @@ window.StemLab = window.StemLab || {
               h('button', { type: 'button', 'aria-pressed': pick.flip === 'no', disabled: pick.flip != null, className: pressCls(pick.flip === 'no'), onClick: function() { answerFlip('no'); } }, __alloT('stem.inequality.solver_flip_no', 'No, it stays'))),
             pick.flip != null && h('p', { role: 'status', className: 'mt-1 text-xs font-semibold', style: { color: flipRight ? okText : badText } }, (flipRight ? '✓ ' : '✗ ') + flipText),
             pick.flip != null && h('button', { type: 'button', onClick: function() { revealTo(idx + 2); }, className: 'mt-1 px-3 py-1 text-[0.6875rem] font-bold bg-teal-700 text-white rounded' }, '▶ ' + __alloT('stem.inequality.solver_show_step', 'Show the step'))));
+      };
+
+      // ── The solution set at every step (shown once every step is revealed) ──
+      // Each statement the solve passes through is solved again on its own and drawn on one
+      // shared scale, so a student sees valid steps keep the same set; a flip is marked where
+      // the sign reverses. Hidden until the last step is out, so it never answers the
+      // "Predict before revealing steps" questions early.
+      var iqStageSet = function(text) {
+        var r = solveInequality(text);
+        if (!r) return null;
+        if (r.solution) { var pp = parseIneq(r.solution); return pp ? iqIntervals(pp) : null; }
+        if (r.identity === 'all') return [{ lo: -Infinity, loInc: false, hi: Infinity, hiInc: false }];
+        if (r.identity === 'none') return [];
+        return null;
+      };
+      var stageStrip = function() {
+        if (!solverSteps || !solverSolution || solverRevealIdx < solverSteps.length) return null;
+        // The start row only when the box still holds the inequality these steps came from.
+        var again = solverExpr ? solveInequality(solverExpr) : null;
+        var startOk = !!(again && again.length === solverSteps.length && again.solution === solverSolution);
+        var stages = iqSolverStages(solverSteps, startOk ? solverExpr : '').map(function(s) { return Object.assign({}, s, { set: iqStageSet(s.text) }); });
+        if (stages.length < 2 || stages.some(function(s) { return !s.set; })) return null;
+        var finalSet = stages[stages.length - 1].set, vName = (parseIneq(solverSolution) || {}).v || 'x';
+        var finalP = iqFromIntervals(finalSet, vName);
+        var R = iqFitRange(finalP, { min: -10, max: 10 });
+        var SW = iqLineW(44), sp = 14, rowH = 56, flipH = 26;
+        var ssx = function(x) { return sp + (x - R.min) / (R.max - R.min) * (SW - 2 * sp); };
+        var scx = function(x) { return ssx(Math.max(R.min, Math.min(R.max, x))); };
+        var svis = function(x) { return x >= R.min && x <= R.max; };
+        var mark = isContrast ? '#00ff00' : '#d946ef', ink = isContrast ? '#ffff00' : (isDark ? '#f1f5f9' : '#0f172a');
+        var tickInk = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569'), axisInk = isContrast ? '#ffff00' : '#94a3b8';
+        var hollowS = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), flipInk = isContrast ? '#ffff00' : (isDark ? '#fcd34d' : '#92400e');
+        var sk = [], y = 4, axisYs = [], flips = 0;
+        stages.forEach(function(s, i) {
+          if (s.flip) {
+            flips++;
+            var byTxt = String(s.flip.by).charAt(0) === '-' ? '(' + s.flip.by + ')' : s.flip.by;
+            sk.push(h('text', { key: 'fl' + i, 'data-iq-stage-flip': 'true', x: sp, y: y + 18, fill: flipInk, style: { fontSize: '13px', fontWeight: 'bold' } },
+              '⇅ ' + iqFill(__alloT('stem.inequality.vis_stage_flip', '{op} {n}: sign flips, set stays'), { op: s.flip.kind === 'mul' ? '×' : '÷', n: byTxt })));
+            y += flipH;
+          }
+          var ay = y + 36, same = iqSameSet(s.set, finalSet), rk = [];
+          axisYs.push(ay);
+          rk.push(h('text', { key: 't', x: sp, y: y + 15, fill: ink, style: { fontSize: '13px', fontWeight: 'bold', fontFamily: 'ui-monospace, monospace' } },
+            INEQUALITY_ENGINE.prettyExpr(s.text), h('tspan', { fill: same ? okInk : badInk, dx: 8, style: { fontFamily: 'inherit' } }, same ? '✓ ' + __alloT('stem.inequality.vis_stage_same', 'same set') : '✗ ' + __alloT('stem.inequality.vis_stage_diff', 'a different set'))));
+          rk.push(h('line', { key: 'ax', x1: sp, y1: ay, x2: SW - sp, y2: ay, stroke: axisInk, strokeWidth: 1.6 }));
+          s.set.forEach(function(r, j) {
+            var a = scx(r.lo), b = scx(r.hi);
+            if (b - a > 0.5) {
+              rk.push(h('rect', { key: 'b' + j, 'data-iq-band': 'true', 'data-lo': Math.max(R.min, r.lo), 'data-hi': Math.min(R.max, r.hi), x: a, y: ay - 8, width: b - a, height: 16, rx: 4, fill: mark, opacity: isContrast ? 0.35 : 0.22 }));
+              rk.push(h('line', { key: 'l' + j, x1: a, y1: ay, x2: b, y2: ay, stroke: mark, strokeWidth: 4, strokeLinecap: 'round' }));
+            }
+            if (r.lo === -Infinity || r.lo < R.min) rk.push(h('polygon', { key: 'pl' + j, points: sp + ',' + ay + ' ' + (sp + 9) + ',' + (ay - 5) + ' ' + (sp + 9) + ',' + (ay + 5), fill: mark }));
+            if (r.hi === Infinity || r.hi > R.max) rk.push(h('polygon', { key: 'pr' + j, points: (SW - sp) + ',' + ay + ' ' + (SW - sp - 9) + ',' + (ay - 5) + ' ' + (SW - sp - 9) + ',' + (ay + 5), fill: mark }));
+            [[r.lo, r.loInc], [r.hi, r.hiInc]].forEach(function(e, k2) {
+              if (!isFinite(e[0]) || !svis(e[0])) return;
+              rk.push(h('circle', { key: 'e' + j + '_' + k2, 'data-iq-end': e[0], 'data-closed': e[1] ? 'true' : 'false', cx: ssx(e[0]), cy: ay, r: 5.5, fill: e[1] ? mark : hollowS, stroke: mark, strokeWidth: 2.4 }));
+            });
+          });
+          sk.push(h('g', { key: 'row' + i, 'data-iq-stage': s.text, 'data-iq-stage-same': same ? 'true' : 'false' }, rk));
+          y += rowH;
+        });
+        // Dashed guides through every row at the final boundaries: the shading lines up under them.
+        var guides = [];
+        finalSet.forEach(function(r) { [r.lo, r.hi].forEach(function(b) { if (isFinite(b) && svis(b) && guides.indexOf(b) < 0) guides.push(b); }); });
+        var gk = [];
+        guides.forEach(function(b, i) { axisYs.forEach(function(ay, j) { gk.push(h('line', { key: 'g' + i + '_' + j, x1: ssx(b), y1: ay - 13, x2: ssx(b), y2: ay + 16, stroke: tickInk, strokeWidth: 1.2, strokeDasharray: '3,3', opacity: 0.8 })); }); });
+        var lblStep = iqNiceStep(R.max - R.min, (SW - 2 * sp) / (R.max - R.min), 30, 1), lk = [];
+        for (var n = Math.ceil(R.min / lblStep) * lblStep; n <= R.max; n += lblStep) {
+          lk.push(h('line', { key: 'tk' + n, x1: ssx(n), y1: y - 2, x2: ssx(n), y2: y + 4, stroke: axisInk, strokeWidth: 1 }));
+          lk.push(h('text', { key: 'tn' + n, x: ssx(n), y: y + 19, textAnchor: 'middle', fill: tickInk, style: { fontSize: '13px', fontWeight: n === 0 ? 'bold' : 'normal' } }, n));
+        }
+        var SH = y + 26;
+        var desc = describeSet(finalP) || '';
+        var label = iqFill(__alloT('stem.inequality.vis_stage_aria', 'The solution set at every step: all {n} statements are true for the same numbers. {desc}'), { n: stages.length, desc: desc })
+          + (flips ? ' ' + __alloT('stem.inequality.vis_stage_aria_flip', 'At the flip the sign reverses, and the set stays the same.') : '');
+        return h('div', { className: 'mt-2 rounded-lg border p-2 ' + (isContrast ? 'border-yellow-300 bg-black' : (isDark ? 'border-teal-700 bg-slate-900' : 'border-teal-300 bg-white')), 'data-iq-stage-panel': 'true' },
+          h('p', { className: 'text-xs font-bold mb-1 ' + (isContrast ? 'text-yellow-300' : (isDark ? 'text-teal-200' : 'text-teal-900')) }, __alloT('stem.inequality.vis_stage_title', 'The solution set at every step')),
+          h('p', { className: 'text-xs mb-1 ' + (isContrast ? 'text-white' : (isDark ? 'text-slate-200' : 'text-slate-700')) }, __alloT('stem.inequality.vis_stage_intro', 'Each line shows the numbers that make that step true. A valid step changes how the inequality looks, not which numbers work.')),
+          h('svg', { viewBox: '0 0 ' + SW + ' ' + SH, role: 'img', 'aria-label': label, 'data-iq-stage-strip': 'true', 'data-min': R.min, 'data-max': R.max, className: 'w-full' }, gk, sk, lk));
       };
 
       // ── Predict-Before-Solve Sign-Flip & Boundary Check (inside active solver only) ──
@@ -4657,7 +5048,7 @@ window.StemLab = window.StemLab || {
 
       var safeExprText = typeof d.expr === 'string' ? d.expr : '';
 
-      return h('div', { className: 'max-w-5xl mx-auto animate-in fade-in duration-200', 'data-inequality-root': 'true' },
+      return h('div', { ref: iqRootRef, className: 'max-w-5xl mx-auto animate-in fade-in duration-200', 'data-inequality-root': 'true' },
 
         // ── Header ──
         h('section', { 'data-inequality-command': 'true', className: 'mb-4 overflow-hidden rounded-2xl border border-fuchsia-300/40 bg-gradient-to-br from-slate-950 via-fuchsia-950 to-purple-950 text-white shadow-xl' },
@@ -4692,7 +5083,8 @@ window.StemLab = window.StemLab || {
                 ),
                 h('div', { className: 'rounded-xl border border-white/15 bg-black/25 px-3 py-2 flex items-center justify-between gap-2' },
                   h('span', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-fuchsia-200' }, __alloT('stem.inequality.active_set', 'Active set')),
-                  h('code', { className: 'text-xs font-mono font-bold text-white truncate', title: (safeExprText || 'x > 3') + (intervalStr ? ' \u00B7 ' + intervalStr : '') }, (safeExprText || 'x > 3') + (ineq && intervalStr ? ' \u00B7 ' + intervalStr : ''))
+                  // No expression -> a dash: the old 'x > 3' fallback named a set that was not on the line.
+                  h('code', { className: 'text-xs font-mono font-bold text-white truncate', 'data-iq-active-set': 'true', title: (safeExprText || '\u2014') + (intervalStr ? ' \u00B7 ' + intervalStr : '') }, (safeExprText || '\u2014') + (ineq && intervalStr ? ' \u00B7 ' + intervalStr : ''))
                 )
               )
             ),
@@ -4795,7 +5187,7 @@ window.StemLab = window.StemLab || {
           )
         ),
 
-        h('p', { className: 'text-xs ' + (isDark ? 'text-slate-100' : 'text-slate-600') + ' italic -mt-1 mb-3' + (isContrast ? onHostInk : '') },
+        h('p', { className: 'text-xs ' + 'text-slate-600' + ' italic -mt-1 mb-3' + (isContrast ? onHostInk : '') },
           graphMode === '2d'
             ? __alloT('stem.inequality.hint_type_2d', 'Type a two-variable inequality like y > 2x + 1 to graph on the Cartesian plane.')
             : __alloT('stem.inequality.hint_type_1d', 'Type an inequality like x > 3 or a compound like -2 < x \u2264 5 to visualize it on a number line.')),
@@ -4885,10 +5277,10 @@ window.StemLab = window.StemLab || {
 
         // ── Legend (1D number line) ──
         graphMode === '1d' && h('div', { className: 'flex flex-wrap items-center justify-center gap-x-6 gap-y-1 mt-2 text-xs' },
-          h('span', { className: isContrast ? 'flex items-center gap-1.5 text-yellow-300 font-bold' : (isDark ? 'flex items-center gap-1.5 text-fuchsia-300 font-bold' : 'flex items-center gap-1.5 text-fuchsia-700 font-bold') },
+          h('span', { className: isContrast ? 'flex items-center gap-1.5 text-yellow-300 font-bold' : 'flex items-center gap-1.5 text-fuchsia-700 font-bold' },
             h('span', { style: { display: 'inline-block', width: 10, height: 10, borderRadius: '50%', backgroundColor: '#d946ef' } }),
             __alloT('stem.inequality.legend_closed', 'Closed (≤ ≥) includes the value')),
-          h('span', { className: isContrast ? 'flex items-center gap-1.5 text-yellow-300 font-bold' : (isDark ? 'flex items-center gap-1.5 text-fuchsia-300 font-bold' : 'flex items-center gap-1.5 text-fuchsia-700 font-bold') },
+          h('span', { className: isContrast ? 'flex items-center gap-1.5 text-yellow-300 font-bold' : 'flex items-center gap-1.5 text-fuchsia-700 font-bold' },
             h('span', { style: { display: 'inline-block', width: 10, height: 10, borderRadius: '50%', backgroundColor: 'white', border: '2px solid #d946ef' } }),
             __alloT('stem.inequality.legend_open', 'Open (< >) excludes the value'))
         ),
@@ -4897,7 +5289,7 @@ window.StemLab = window.StemLab || {
         graphMode === '1d' && oneDMode === 'explore' && h('div', { className: 'flex flex-wrap items-center justify-center gap-2 mt-2' },
           h('button', { onClick: function() { shiftRange(-5); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-white border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-slate-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-100 text-slate-600 rounded hover:bg-slate-200 transition-all'), title: __alloT('stem.inequality.shift_range_left', 'Shift range left') }, '◀ -5'),
           h('button', { onClick: function() { zoomRange(1.5); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-white border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-slate-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-100 text-slate-600 rounded hover:bg-slate-200 transition-all'), title: __alloT('stem.inequality.zoom_out', 'Zoom out') }, '− ' + __alloT('stem.inequality.zoom', 'Zoom')),
-          h('span', { className: 'text-[0.6875rem] ' + (isDark ? 'text-slate-100' : 'text-slate-600') + ' font-mono' + (isContrast ? onHostInk : '') }, '[' + range.min + ', ' + range.max + ']'),
+          h('span', { className: 'text-[0.6875rem] ' + 'text-slate-600' + ' font-mono' + (isContrast ? onHostInk : '') }, '[' + range.min + ', ' + range.max + ']'),
           h('button', { onClick: function() { zoomRange(0.67); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-white border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-slate-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-100 text-slate-600 rounded hover:bg-slate-200 transition-all'), title: __alloT('stem.inequality.zoom_in', 'Zoom in') }, '+ ' + __alloT('stem.inequality.zoom', 'Zoom')),
           h('button', { 'aria-label': '+5', onClick: function() { shiftRange(5); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-white border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-slate-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-100 text-slate-600 rounded hover:bg-slate-200 transition-all'), title: __alloT('stem.inequality.shift_range_right', 'Shift range right') }, '+5 ▶'),
           h('button', { 'aria-label': __alloT('stem.inequality.reset_range', 'Reset range'), onClick: function() { upd('range', { min: -10, max: 10 }); }, className: isContrast ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-black text-yellow-300 border border-yellow-300 rounded transition-all' : (isDark ? 'px-2 py-0.5 text-[0.6875rem] font-bold bg-slate-800 text-fuchsia-200 rounded hover:bg-slate-700 transition-all' : 'px-2 py-0.5 text-[0.6875rem] font-bold bg-fuchsia-50 text-fuchsia-700 rounded hover:bg-fuchsia-100 transition-all'), title: __alloT('stem.inequality.reset_range', 'Reset range') }, '↺'),
@@ -4931,7 +5323,7 @@ window.StemLab = window.StemLab || {
                   return h('button', {
                     key: String(pv),
                     type: 'button',
-                    onClick: function() { upd('testVal', String(pv)); },
+                    onClick: function() { upd('testVal', String(pv)); pushTrail(pv); },
                     className: isContrast
                       ? 'px-2 py-0.5 rounded-full text-[0.6875rem] font-mono font-bold bg-black text-white border border-yellow-300 transition-colors cursor-pointer'
                       : (isDark ? 'px-2 py-0.5 rounded-full text-[0.6875rem] font-mono font-bold bg-slate-800 text-sky-200 border border-sky-500 hover:bg-slate-700 transition-colors cursor-pointer' : 'px-2 py-0.5 rounded-full text-[0.6875rem] font-mono font-bold bg-white text-sky-800 border border-sky-600 hover:bg-sky-100 transition-colors cursor-pointer')
@@ -4961,7 +5353,7 @@ window.StemLab = window.StemLab || {
         h('div', { className: 'mt-3' },
           h('button', { 'aria-label': __alloT('stem.inequality.toggle_tips', 'Toggle tips (C)'),
             onClick: function() { upd('showCoach', !showCoach); },
-            className: isDark ? 'text-[0.6875rem] font-bold text-amber-300 hover:text-amber-200 transition-all' : ('text-[0.6875rem] font-bold text-amber-800 hover:text-amber-900 transition-all' + onHostInk),
+            className: 'text-[0.6875rem] font-bold text-amber-800 hover:text-amber-900 transition-all' + (isContrast ? onHostInk : ''),
             title: __alloT('stem.inequality.toggle_tips', 'Toggle tips (C)')
           }, (showCoach ? '\u25BC' : '\u25B6') + ' \uD83D\uDCA1 ' + __alloT('stem.inequality.learning_tips', 'Learning Tips')),
           showCoach && h('div', { className: isContrast ? 'mt-2 bg-black rounded-lg p-3 border border-yellow-300 space-y-2' : (isDark ? 'mt-2 bg-slate-900 rounded-lg p-3 border border-amber-600 space-y-2' : 'mt-2 bg-amber-50 rounded-lg p-3 border border-amber-200 space-y-2') },
@@ -5227,7 +5619,8 @@ window.StemLab = window.StemLab || {
             solverRevealIdx < solverSteps.length && !(solverPractice && solverSteps[solverRevealIdx] && solverSteps[solverRevealIdx].move && solverSteps[solverRevealIdx].move.alts) && h('button', { 'aria-label': __alloT('stem.inequality.aria_reveal_next_step', 'Reveal next solver step'),
               onClick: function() { revealTo(solverRevealIdx + 1); },
               className: 'px-3 py-1 text-[0.6875rem] font-bold transition-all mt-1 ' + (isContrast ? 'bg-black text-yellow-300 rounded border border-yellow-300' : (isDark ? 'bg-slate-800 text-teal-200 rounded border border-teal-500 hover:bg-slate-700' : 'bg-teal-100 text-teal-800 rounded hover:bg-teal-200'))
-            }, '▶ ' + __alloT('stem.inequality.next_step', 'Next Step') + ' (' + solverRevealIdx + '/' + (solverSteps.length - 1) + ')')
+            }, '▶ ' + __alloT('stem.inequality.next_step', 'Next Step') + ' (' + solverRevealIdx + '/' + (solverSteps.length - 1) + ')'),
+            stageStrip()
           )
         ),
 
@@ -5250,7 +5643,7 @@ window.StemLab = window.StemLab || {
         ),
 
         // ── Keyboard shortcuts legend ──
-        h('div', { className: 'text-[0.6875rem] ' + (isDark ? 'text-slate-100' : 'text-slate-600') + ' text-center mt-3 space-x-3' + (isContrast ? onHostInk : '') },
+        h('div', { className: 'text-[0.6875rem] ' + 'text-slate-600' + ' text-center mt-3 space-x-3' + (isContrast ? onHostInk : '') },
           h('span', null, '1 ' + __alloT('stem.inequality.mode_number_line', 'Number Line')),
           h('span', null, '2 ' + __alloT('stem.inequality.mode_coordinate_plane', 'Coordinate plane')),
           h('span', null, 'Q ' + __alloT('stem.inequality.legend_quiz', 'Quiz')),

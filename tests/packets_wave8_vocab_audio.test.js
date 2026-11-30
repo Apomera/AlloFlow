@@ -759,7 +759,8 @@ describe('Hard byte-budget & isolation guardrails', () => {
     }).html;
     // Wave 8 Track A baseline was 223,899 B (<225 KB) before a concurrent session added ~6.4 KB to word_sounds_take_home_loader.js.
     // Re-pinned 2026-11-26 (Wave K) from 235000 -> 260000 (~251.1 KB) and 2026-11-28 -> 280000 (~270 KB) after Wave 63 UI polish & mobile audio stability.
-    expect(Buffer.byteLength(mcHtml, 'utf8')).toBeLessThan(280000);
+    // Re-pinned 2026-11-29 -> 380000 (~367 KB): Math Fluency now carries its recorded directions (+94 KB, as the two youngest-student checks already did).
+    expect(Buffer.byteLength(mcHtml, 'utf8')).toBeLessThan(380000);
     expect(mcHtml).not.toMatch(/speechSynthesis/);
 
     const rows = V.draftRows({ words: V.parseWords('habitat, predator, prey, cell, bat, adapt, camouflage, ancient').words, bank });

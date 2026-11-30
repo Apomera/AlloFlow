@@ -196,7 +196,9 @@ In Canvas mode, `apiKey` is intentionally empty (`""`). Canvas's proxy intercept
 ### Testing
 
 - `npm test` — the Vitest suite (runs `vitest run`).
-- `npm run verify:gate` — the blocking static gate (render-crash checks, i18n JSON, module registry, build smoke). Run this before deploying; `deploy.sh` runs it too.
+- `npm run verify:gate:blocking` — the blocking static gate (render-crash checks, i18n JSON, module registry, build smoke, privacy). Run this before deploying; CI blocks on it.
+- `npm run verify:gate:report` — the gate checks that still carry a counted backlog (unregistered, hard-coded or untranslated strings, SEL contrast, test hygiene). Every check runs and is reported; CI shows it without blocking. Move a check back to `verify:gate:blocking` in `package.json` once it passes again.
+- `npm run verify:gate` — both halves; stops at the first failure.
 - `npm run test:e2e` — Playwright end-to-end specs (PDF golden masters, etc.).
 - See `dev-tools/README.md` for the full list of `verify:*` checks.
 

@@ -224,7 +224,12 @@ describe('weathering trial log', () => {
   it('keeps the widget a notebook, not a leaderboard', () => {
     PATHS.forEach((p) => {
       const src = readFileSync(p, 'utf8');
-      const block = src.slice(src.indexOf("mode === 'weathHunt'"), src.indexOf('// Bottom controls'));
+      // Anchored on the widget itself (2026-11-29, round 4b): the bare
+      // "mode === 'weathHunt'" first matched an earlier assess-mode check, so
+      // the slice spanned 700 KB of unrelated code and failed on its sorts.
+      const block = src.slice(src.indexOf("mode === 'weathHunt' && (function"), src.indexOf('// Bottom controls'));
+      expect(block.length).toBeGreaterThan(1000);
+      expect(block.length).toBeLessThan(60000);
       // The design note pins no rate score / no reveal. The log must not sort,
       // rank or total anything.
       expect(block).not.toContain('.sort(');
@@ -441,7 +446,10 @@ describe('trials map: the student\'s own evidence, never the answer', () => {
       expect(g).toContain('>' + (i + 1) + '</text>');
       const num = /<text x="([\d.]+)" y="([\d.]+)"/.exec(g);
       expect(Number(num[1])).toBeCloseTo(x(e.rm), 5);
-      expect(Number(num[2]) - (e.st === 'minimal' ? 4 : 3)).toBeCloseTo(y(e.t), 5);
+      // Baseline offset re-pinned 2026-11-29 (round 4b): the trial numbers grew
+      // from 8 to 15 user units (dots 8 -> 12) so they read at 12 px on a phone;
+      // the offset that centres a digit in its dot grew with them (3/4 -> 5/6).
+      expect(Number(num[2]) - (e.st === 'minimal' ? 6 : 5)).toBeCloseTo(y(e.t), 5);
     });
     // Dots are drawn after the "you" marker, so none hides under it.
     expect(map.indexOf('data-wx-trial=')).toBeGreaterThan(map.indexOf('data-wx-you='));

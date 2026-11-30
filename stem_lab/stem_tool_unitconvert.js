@@ -67,6 +67,10 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
     { sym: 'G', name: 'giga', exp: 9,   powLabel: '10⁹',   color: '#fb7185', fallbackEx: 'Gm = Sun-Earth' },
     { sym: 'T', name: 'tera', exp: 12,  powLabel: '10¹²',  color: '#dc2626', fallbackEx: 'Tm = Jupiter-Sun' }
   ];
+  // Read live (every frame and on each change), never once at load.
+  function _ucReducedMotionNow() {
+    try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
   var _UC_PACKET_TRAIL = 5;
   var _ucTrailU = typeof Float32Array === 'function' ? new Float32Array(_UC_PACKET_TRAIL) : [0, 0, 0, 0, 0];
 
@@ -1961,6 +1965,158 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
     var same = STACK_PAIRS.filter(function(p) { return p.cat === category && ((p.small === from && p.big === to) || (p.small === to && p.big === from)); })[0];
     return same || STACK_PAIRS.filter(function(p) { return p.cat === category; })[0] || STACK_PAIRS[0];
   }
+  // Area blocks fill a square, side x side. The count comes from
+  // UNIT_FACTORS.area and the side from UNIT_FACTORS.length; both must agree.
+  var AREA_STACK_PAIRS = [
+    { cat: 'area', small: 'mm²', big: 'cm²', side: ['mm', 'cm'], grid: true },
+    { cat: 'area', small: 'ft²', big: 'yd²', side: ['ft', 'yd'], grid: true },
+    { cat: 'area', small: 'in²', big: 'ft²', side: ['in', 'ft'], grid: true }
+  ];
+  AREA_STACK_PAIRS.forEach(function(p) { p.id = p.small + '|' + p.big; });
+  var STACKER_CATEGORIES = ['length', 'weight', 'volume', 'time', 'area'];
+  function areaStackModel(pair) {
+    var fa = UNIT_FACTORS.area, fl = UNIT_FACTORS.length;
+    if (!pair || !pair.side || !(fa[pair.big] > 0) || !(fa[pair.small] > 0) || !(fl[pair.side[0]] > 0) || !(fl[pair.side[1]] > 0)) return null;
+    var r = fa[pair.big] / fa[pair.small], n = Math.round(r);
+    var s = fl[pair.side[1]] / fl[pair.side[0]], side = Math.round(s);
+    if (n < 4 || n > 144 || Math.abs(r - n) > 1e-9 * n || side * side !== n || Math.abs(s - side) > 1e-9 * side) return null;
+    return { n: n, side: side };
+  }
+  function stackerCount(pair) { return pair && pair.grid ? ((areaStackModel(pair) || {}).n || 0) : stackCount(pair); }
+  // The stacker for the Convert screen: a pair of the current category (or the
+  // pair picked in its own list); none for a category with no stacking picture.
+  function stackerPairFor(category, from, to, savedId) {
+    if (STACKER_CATEGORIES.indexOf(category) === -1) return null;
+    var all = STACK_PAIRS.concat(AREA_STACK_PAIRS);
+    var byId = all.filter(function(p) { return p.id === savedId && stackerCount(p) > 0; })[0];
+    if (byId) return byId;
+    var mine = all.filter(function(p) { return p.cat === category && stackerCount(p) > 0; });
+    var same = mine.filter(function(p) { return (p.small === from && p.big === to) || (p.small === to && p.big === from); })[0];
+    return same || mine[0] || null;
+  }
+
+  // All units: how big ONE of each unit is, measured in the category's first
+  // unit with convertUnitValue (for temperature, the size of one degree).
+  // A spread of more than 10 times is drawn on a log scale.
+  function unitSizeBarsModel(category) {
+    var units = UNIT_FACTORS[category];
+    if (!units) return null;
+    var keys = Object.keys(units), ref = keys[0];
+    var a = category === 'temperature' ? 300 : 0;
+    var rows = keys.map(function(u) { return { unit: u, size: convertUnitValue(a + 1, u, ref, category) - convertUnitValue(a, u, ref, category) }; });
+    if (rows.some(function(r) { return !(r.size > 0) || !Number.isFinite(r.size); })) return null;
+    var sizes = rows.map(function(r) { return r.size; });
+    var min = Math.min.apply(null, sizes), max = Math.max.apply(null, sizes);
+    var log = max / min > 10, lo = 0, hi = max, ticks = [];
+    if (log) {
+      lo = Math.floor(Math.log10(min) + 1e-9) - 1;
+      hi = Math.ceil(Math.log10(max) - 1e-9);
+      if (hi <= lo + 1) hi = lo + 2;
+      for (var k = lo + 1; k < hi; k++) ticks.push((k - lo) / (hi - lo));
+    }
+    rows.forEach(function(r) { r.frac = log ? (Math.log10(r.size) - lo) / (hi - lo) : r.size / max; });
+    var smallest = rows.filter(function(r) { return r.size === min; })[0], largest = rows.filter(function(r) { return r.size === max; })[0];
+    return { category: category, ref: ref, log: log, lo: lo, hi: hi, ticks: ticks, rows: rows, smallest: smallest.unit, largest: largest.unit };
+  }
+
+  // Time and money pictures (drawn only once an answer is in).
+  function timeBarModel(totalMinutes) {
+    var per = Math.round(UNIT_FACTORS.time.hr / UNIT_FACTORS.time.min);
+    var total = Math.max(0, Math.round(Number(totalMinutes) || 0));
+    var hours = Math.floor(total / per), rem = total - hours * per;
+    if (hours > 12) return null;
+    return { per: per, total: total, hours: hours, rem: rem, rows: hours + (rem > 0 ? 1 : 0) };
+  }
+  // Hands on a 12-hour face, in degrees clockwise from 12.
+  function clockHandsModel(minutes) {
+    var m = Math.round(Number(minutes) || 0);
+    var per = Math.round(UNIT_FACTORS.time.hr / UNIT_FACTORS.time.min);
+    var mm = ((m % per) + per) % per, hh = Math.floor(m / per);
+    return { minutes: m, hour: ((hh % 12) + mm / per) * 30, minute: mm * 360 / per };
+  }
+  var CENTS_PER_DOLLAR = 100;
+  function hundredGridModel(cents) {
+    var c = Math.round(Number(cents));
+    if (!(c >= 0) || c > 10 * CENTS_PER_DOLLAR) return null;
+    var full = Math.floor(c / CENTS_PER_DOLLAR), rem = c - full * CENTS_PER_DOLLAR;
+    var grids = [];
+    for (var i = 0; i < full; i++) grids.push(CENTS_PER_DOLLAR);
+    if (rem > 0) grids.push(rem);
+    return { cents: c, full: full, rem: rem, grids: grids, side: Math.round(Math.sqrt(CENTS_PER_DOLLAR)) };
+  }
+  // The total in cents a money problem is about, from the problem's own numbers.
+  function moneyItemCents(item) {
+    if (!item || !item.params) return NaN;
+    if (item.kind === 'centsToDollars') return Number(item.params.c);
+    if (item.kind === 'dollarsToCents' || item.kind === 'moneyMixed') return Number(item.a);
+    return NaN;
+  }
+  // Mass -> moles -> particles for a mole problem, from its own compound,
+  // molar mass and Avogadro number. Null unless it gives the problem's answer.
+  function moleChainModel(item) {
+    if (!item || item.kind !== 'mole' || !item.params) return null;
+    var stations = ['g', 'mol', 'particles'];
+    if (stations.indexOf(item.fromUnit) === -1 || stations.indexOf(item.toUnit) === -1 || item.fromUnit === item.toUnit) return null;
+    var c = compoundById(item.params.cmp), M = molarMass(c), v = Number(item.inputValue);
+    if (!(v > 0) || !(M > 0)) return null;
+    var mol = item.fromUnit === 'g' ? v / M : item.fromUnit === 'mol' ? v : v / AVOGADRO;
+    var values = { g: mol * M, mol: mol, particles: mol * AVOGADRO };
+    values[item.fromUnit] = v;
+    var a = Number(item.a);
+    if (!Number.isFinite(a) || Math.abs(values[item.toUnit] - a) > 1e-9 * Math.abs(a)) return null;
+    var gi = stations.indexOf(item.fromUnit), ai = stations.indexOf(item.toUnit);
+    // The given amount is shown as the problem wrote it (its significant figures).
+    var givenText = item.fromUnit === 'particles' ? sciText(v, 3) : localizeNumberText(String(item.fromUnit === 'g' ? item.params.mass : item.params.mol));
+    return { formula: c.f, particle: c.particle, M: M, NA: AVOGADRO, given: item.fromUnit, asked: item.toUnit, values: values, givenText: givenText, route: gi < ai ? 'down' : 'up', lo: Math.min(gi, ai), hi: Math.max(gi, ai) };
+  }
+
+  // Metric-prefix canvas: layout in CSS pixels for a canvas W wide. Text is
+  // never under 12 px. The tiles are evenly spaced powers of 1,000, so any
+  // power of ten has a place on the rail (hecto sits 2/3 of the way to kilo).
+  function metricPrefixLayout(W, scale) {
+    var k = Math.max(1, Math.min(2.2, Number(scale) || 1));
+    var pad = 10, n = _UC_PREFIXES.length;
+    var cellW = (Math.max(200, W) - pad * 2) / n;
+    var compact = cellW < 60;
+    var f = { sym: Math.round((compact ? 15 : 17) * k), name: Math.round(12 * k), pow: Math.round((compact ? 12 : 13) * k), info: Math.round(14 * k), sub: Math.round(13 * k), foot: Math.round(12 * k), mark: Math.round(12 * k) };
+    var top = Math.round(34 * k);
+    var tileH = Math.round((compact ? 46 : 64) * k);
+    var infoY = top + tileH + Math.round(22 * k);
+    var subY = infoY + Math.round(20 * k);
+    var footY = subY + Math.round(22 * k);
+    return { k: k, pad: pad, n: n, cellW: cellW, tileW: cellW - 4, compact: compact, showName: !compact, fonts: f, top: top, tileY: top, tileH: tileH, infoY: infoY, subY: subY, footY: footY, footLine: Math.round(16 * k), baseIdx: 4 };
+  }
+  function metricPrefixX(L, exp) {
+    var e = Math.max(-12, Math.min(12, Number(exp) || 0));
+    return L.pad + (L.baseIdx + e / 3) * L.cellW + L.tileW / 2;
+  }
+  // Greedy word wrap with a measuring function (or an estimate).
+  function metricPrefixWrap(text, room, measure) {
+    var words = String(text || '').split(' '), lines = [], line = '';
+    words.forEach(function(w) {
+      var tryLine = line ? line + ' ' + w : w;
+      if (line && measure(tryLine) > room) { lines.push(line); line = w; } else line = tryLine;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+  function metricPrefixHeight(L, footLines) { return L.footY + Math.max(1, footLines) * L.footLine - Math.round(4 * L.k); }
+  // What the canvas marks. On the ladder and Compare scales it follows the
+  // screen: a start mark and a now mark at their own powers of ten, no cycling.
+  function metricPrefixFocusModel(fromExp, toExp) {
+    var a = Math.round(Number(fromExp)), b = Math.round(Number(toExp));
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+    var tileOf = function(e) { return e % 3 === 0 && e >= -12 && e <= 12 ? e / 3 + 4 : -1; };
+    var side = function(e) { return e < -12 ? -1 : e > 12 ? 1 : 0; };
+    return { from: a, to: b, fromTile: tileOf(a), toTile: tileOf(b), fromSide: side(a), toSide: side(b) };
+  }
+  // Auto-advance through the prefixes: one step every 2 seconds from where
+  // the student left it.
+  function metricPrefixCycleIndex(fromIdx, elapsedSeconds) {
+    var n = _UC_PREFIXES.length;
+    var i = Math.round(Number(fromIdx) || 0) + Math.floor(Math.max(0, Number(elapsedSeconds) || 0) * 0.5);
+    return ((i % n) + n) % n;
+  }
 
   // ═══════════════════════════════════════════════════════════════════════
   // Factor-chain (dimensional analysis) engine. A unit string becomes a map
@@ -2121,6 +2277,723 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
     return out.filter(function(u) { if (seen[u]) return false; seen[u] = true; return true; });
   }
 
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // Pictures (2026-11-29). Every position, length and label below is worked
+  // out from convertUnitValue / UNIT_FACTORS and the ladder and chain
+  // engines. No conversion factor is typed into drawing code.
+  // ═══════════════════════════════════════════════════════════════════════
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-unitconvert-figs-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-unitconvert-figs-css';
+    st.textContent = [
+      '@keyframes ucFigReveal{from{opacity:0}to{opacity:1}}',
+      '@keyframes ucStrikeIn{from{text-decoration-color:transparent}}',
+      '[data-uc-fig] .uc-fig-reveal{animation:ucFigReveal .6s ease-out both}',
+      '[data-uc-fig] .uc-fig-move{transition:transform .6s ease-out}',
+      '[data-uc-fig] .uc-strike{animation:ucStrikeIn .35s ease-out both}',
+      '@media (prefers-reduced-motion: reduce){[data-uc-fig] .uc-fig-reveal,[data-uc-fig] .uc-strike{animation:none!important}[data-uc-fig] .uc-fig-move{transition:none!important}}'
+    ].join('');
+    document.head.appendChild(st);
+  })();
+
+  // A "nice" step (1, 2 or 5 x 10^n): the smallest that cuts `span` into at
+  // most `maxSteps` parts.
+  function ucNiceStep(span, maxSteps) {
+    if (!(span > 0) || !Number.isFinite(span)) return 1;
+    var raw = span / Math.max(1, maxSteps);
+    var base = Math.pow(10, Math.floor(Math.log10(raw)));
+    var m = raw / base;
+    var step = (m <= 1 + 1e-9 ? 1 : m <= 2 + 1e-9 ? 2 : m <= 5 + 1e-9 ? 5 : 10) * base;
+    return Number(step.toPrecision(12));
+  }
+  // Small ticks between two numbered ticks: halves for a 2-step, fifths otherwise.
+  function ucSubdivisions(step) {
+    var m = Math.round(step / Math.pow(10, Math.floor(Math.log10(step) + 1e-9)));
+    return m === 2 ? 2 : 5;
+  }
+  function ucTickValues(lo, hi, step, sub) {
+    var out = [];
+    var unit = step / sub;
+    var k0 = Math.ceil(lo / unit - 1e-9), k1 = Math.floor(hi / unit + 1e-9);
+    if (!(k1 >= k0) || k1 - k0 > 400) return out;
+    for (var k = k0; k <= k1; k++) out.push({ v: Number((k * unit).toPrecision(12)), major: ((k % sub) + sub) % sub === 0 });
+    return out;
+  }
+  var UC_SKINS = { length: 'ruler', volume: 'jug', temperature: 'thermo', weight: 'dial', speed: 'dial', pressure: 'dial', time: 'bar', area: 'bar', energy: 'bar' };
+  var UC_TEMP_MIN = { '°C': -273.15, '°F': -459.67, K: 0 };
+  // One amount against two scales, like a ruler marked in cm and inches or a
+  // jug marked in mL and cups. Scale A counts in the From unit, scale B in the
+  // To unit; a tick's place on B comes from converting its value back to A.
+  // The axis, the A ticks and the pointer depend only on the amount and its
+  // own unit, so drawing them cannot hint at the answer.
+  function dualScaleModel(category, value, from, to) {
+    var units = UNIT_FACTORS[category];
+    var v = Number(value);
+    if (!units || !Number.isFinite(v) || !Object.prototype.hasOwnProperty.call(units, from) || !Object.prototype.hasOwnProperty.call(units, to)) return null;
+    var result = convertUnitValue(v, from, to, category);
+    if (!Number.isFinite(result)) return null;
+    var lo, hi, stepA;
+    if (category === 'temperature') {
+      stepA = from === '°F' ? 20 : 10;
+      lo = (Math.floor(v / stepA + 1e-9) - 3) * stepA;
+      if (lo < UC_TEMP_MIN[from]) lo = UC_TEMP_MIN[from];
+      hi = lo + 7 * stepA;
+    } else {
+      if (v < 0) return null;
+      stepA = v > 0 ? ucNiceStep(v, 5) : 0.2;
+      lo = 0;
+      hi = v > 0 ? (Math.floor(v / stepA + 1e-9) + 1) * stepA : 1;
+    }
+    hi = Number(hi.toPrecision(12));
+    var bLo = convertUnitValue(lo, from, to, category), bHi = convertUnitValue(hi, from, to, category);
+    if (!Number.isFinite(bLo) || !Number.isFinite(bHi) || !Number.isFinite(hi) || !(hi > lo) || !(bHi > bLo)) return null;
+    var stepB = ucNiceStep(bHi - bLo, 8);
+    var frac = function(x) { return (x - lo) / (hi - lo); };
+    var a = ucTickValues(lo, hi, stepA, ucSubdivisions(stepA)).map(function(tk) { return { v: tk.v, major: tk.major, f: frac(tk.v) }; });
+    var b = ucTickValues(bLo, bHi, stepB, ucSubdivisions(stepB)).map(function(tk) { return { v: tk.v, major: tk.major, f: frac(convertUnitValue(tk.v, to, from, category)) }; })
+      .filter(function(tk) { return Number.isFinite(tk.f) && tk.f >= -1e-9 && tk.f <= 1 + 1e-9; });
+    return { category: category, skin: UC_SKINS[category] || 'bar', from: from, to: to, value: v, result: result, lo: lo, hi: hi, bLo: bLo, bHi: bHi, stepA: stepA, stepB: stepB, pointer: frac(v), a: a, b: b };
+  }
+
+  // Area units as squares drawn to scale: the side ratio is the square root of
+  // the area ratio in UNIT_FACTORS, so "100 times the area" is "10 times the side".
+  function areaSquaresModel(from, to) {
+    var cmp = unitSizeComparison('area', from, to);
+    if (!cmp || cmp.same) return null;
+    var side = Math.sqrt(cmp.ratio);
+    var n = Math.round(side);
+    var whole = n >= 2 && Math.abs(side - n) <= 1e-9 * n;
+    return { big: cmp.big, small: cmp.small, ratio: cmp.ratio, side: side, whole: whole, n: whole ? n : 0, grid: whole && n <= 12 ? n : 0 };
+  }
+
+  // Significant digits of a number and the power of ten of the first one.
+  function ucDecimalDigits(value) {
+    var v = Math.abs(Number(value));
+    if (!(v > 0) || !Number.isFinite(v)) return { digits: [], top: 0 };
+    var parts = v.toExponential(11).split('e');
+    var mant = parts[0].replace('.', '').replace(/0+$/, '');
+    return { digits: mant.split('').map(Number), top: Number(parts[1]) };
+  }
+  // Place-value strip for the prefix ladder. Each column is one power of ten
+  // of the base unit. The digits of the amount never change column; the
+  // decimal point sits just after the column of the unit being read. `reading`
+  // is what those columns spell, and must equal shiftDecimal(value, places).
+  function ladderStripModel(value, startExp, atExp, rungList) {
+    var dd = ucDecimalDigits(value);
+    var rungs = Array.isArray(rungList) ? rungList : [];
+    var exps = rungs.map(function(r) { return r.exp; });
+    var hasDigits = dd.digits.length > 0;
+    var dTop = hasDigits ? startExp + dd.top : atExp;
+    var dBot = hasDigits ? dTop - dd.digits.length + 1 : atExp;
+    var hi = Math.max.apply(null, exps.concat([dTop, atExp, startExp]));
+    var lo = Math.min.apply(null, exps.concat([dBot, atExp, startExp]));
+    var count = hi - lo + 1;
+    if (!(count >= 1) || count > 16) return { tooWide: true, count: count };
+    var cells = [];
+    for (var e = hi; e >= lo; e--) {
+      var ch = '', kind = 'empty';
+      if (hasDigits && e <= dTop && e >= dBot) { ch = String(dd.digits[dTop - e]); kind = 'digit'; }
+      else if (hasDigits ? ((e <= atExp && e > dTop) || (e >= atExp && e < dBot)) : e === atExp) { ch = '0'; kind = 'zero'; }
+      var rung = null;
+      for (var r = 0; r < rungs.length; r++) if (rungs[r].exp === e) rung = rungs[r];
+      cells.push({ exp: e, ch: ch, kind: kind, rung: rung ? rung.id : null, sym: rung ? rung.sym : null });
+    }
+    var whole = '', part = '';
+    cells.forEach(function(c) { if (!c.ch) return; if (c.exp >= atExp) whole += c.ch; else part += c.ch; });
+    var reading = (whole || '0') + (part ? '.' + part : '');
+    return { tooWide: false, cells: cells, hi: hi, lo: lo, count: count, atExp: atExp, startExp: startExp, places: startExp - atExp, reading: reading, value: Number(reading) };
+  }
+
+  // Factor chain as fractions: which unit on a top cancels which unit on a
+  // bottom. Units are split into their base tokens ("km/h" is km on top, hr on
+  // the bottom; "cm²" is cm twice). What is left unpaired is exactly the
+  // running unit checkFactorChain ends with.
+  function ucChainTokens(map) {
+    var num = [], den = [];
+    Object.keys(map || {}).forEach(function(tok) {
+      var n = map[tok];
+      for (var i = 0; i < Math.abs(n); i++) (n > 0 ? num : den).push(tok);
+    });
+    return { num: num, den: den };
+  }
+  function chainCancelModel(fromUnit, steps) {
+    var from = parseChainUnit(fromUnit);
+    if (!from) return null;
+    var groups = [];
+    var open = false;
+    var st = ucChainTokens(from);
+    groups.push({ start: true, pow: 1, top: st.num, bot: st.den });
+    (Array.isArray(steps) ? steps : []).forEach(function(step) {
+      var s = step || {};
+      var top = parseChainUnit(s.topU), bot = parseChainUnit(s.botU);
+      var pow = [1, 2, 3].indexOf(Number(s.pow)) !== -1 ? Number(s.pow) : 1;
+      if (!top || !bot) open = true;
+      var a = ucChainTokens(top || {}), b = ucChainTokens(bot || {});
+      var up = [], down = [];
+      for (var k = 0; k < pow; k++) { up = up.concat(a.num, b.den); down = down.concat(a.den, b.num); }
+      groups.push({ start: false, pow: pow, top: up, bot: down, open: !top || !bot });
+    });
+    groups.forEach(function(g) {
+      g.top = g.top.map(function(tok) { return { tok: tok, pair: 0 }; });
+      g.bot = g.bot.map(function(tok) { return { tok: tok, pair: 0 }; });
+    });
+    var pairs = 0;
+    groups.forEach(function(g) {
+      g.top.forEach(function(item) {
+        for (var gi = 0; gi < groups.length && !item.pair; gi++) {
+          for (var bi = 0; bi < groups[gi].bot.length; bi++) {
+            var other = groups[gi].bot[bi];
+            if (!other.pair && other.tok === item.tok) { pairs += 1; item.pair = pairs; other.pair = pairs; break; }
+          }
+        }
+      });
+    });
+    var left = {};
+    groups.forEach(function(g) {
+      g.top.forEach(function(item) { if (!item.pair) left[item.tok] = (left[item.tok] || 0) + 1; });
+      g.bot.forEach(function(item) { if (!item.pair) left[item.tok] = (left[item.tok] || 0) - 1; });
+    });
+    return { groups: groups, pairs: pairs, open: open, leftover: left, leftoverText: Object.keys(left).length ? chainUnitText(left) : '' };
+  }
+
+  // ── Drawing ──
+  // Colours are picked here in JS (never CSS variables): text and lines are at
+  // least 4.5:1 and 3:1 on the card each theme really draws them on.
+  function ucFigPalette(isDark, isContrast) {
+    if (isContrast) return { ink: '#ffffff', soft: '#ffffff', a: '#ffff00', b: '#00ffff', rail: '#ffffff', body: '#000000', amount: '#ffff00', accent: '#00ff00', surface: '#000000', tint: '#000000' };
+    if (isDark) return { ink: '#f1f5f9', soft: '#cbd5e1', a: '#67e8f9', b: '#a5b4fc', rail: '#94a3b8', body: '#0f172a', amount: '#0e7490', accent: '#fbbf24', surface: '#1e293b', tint: '#0b2a33' };
+    return { ink: '#0f172a', soft: '#334155', a: '#0e7490', b: '#4338ca', rail: '#64748b', body: '#f8fafc', amount: '#67e8f9', accent: '#b45309', surface: '#ffffff', tint: '#ecfeff' };
+  }
+  // Squeeze a label that would run past its room instead of clipping it.
+  function ucFit(text, room, size) {
+    var est = String(text).length * size * 0.6;
+    return est > room ? { textLength: room, lengthAdjust: 'spacingAndGlyphs' } : {};
+  }
+  // Number every tick, or every 2nd, 3rd ... when the numbers would touch.
+  function ucLabelEvery(ticks, pxPerTick, size) {
+    var longest = 1;
+    ticks.forEach(function(tk) { longest = Math.max(longest, fmtN(tk.v).length); });
+    return Math.max(1, Math.ceil((longest * size * 0.6 + 8) / Math.max(1, pxPerTick)));
+  }
+  // A centred label that would run past the picture's edge is pinned to that edge.
+  function ucEdgeLabel(x, text, size, W) {
+    var half = String(text).length * size * 0.3;
+    if (x + half > W - 2) return { x: W - 2, textAnchor: 'end' };
+    if (x - half < 2) return { x: 2, textAnchor: 'start' };
+    return { x: x, textAnchor: 'middle' };
+  }
+  function ucMajors(list) { return list.filter(function(tk) { return tk.major; }); }
+
+  function ucInstrumentFigure(env, m, hidden) {
+    var h = env.h, t = env.t, P = env.pal;
+    var W = 320, FS = 14;
+    var pf = Math.max(0, Math.min(1, m.pointer));
+    var fromU = env.unitShort(m.from), toU = env.unitShort(m.to);
+    var valueText = env.fmt(m.value) + ' ' + fromU;
+    var resultText = hidden ? '? ' + toU : env.fmt(m.result) + ' ' + toU;
+    var aMaj = ucMajors(m.a), bMaj = hidden ? [] : ucMajors(m.b);
+    var bAll = hidden ? [] : m.b;
+    var things = {
+      ruler: t('stem.unitconvert.fig_thing_ruler', 'A ruler'), jug: t('stem.unitconvert.fig_thing_jug', 'A measuring jug'), thermo: t('stem.unitconvert.fig_thing_thermo', 'A thermometer'),
+      bar: t('stem.unitconvert.fig_thing_bar', 'A measuring bar'),
+      dial: m.category === 'weight' ? t('stem.unitconvert.fig_thing_scale', 'A weighing scale dial') : m.category === 'speed' ? t('stem.unitconvert.fig_thing_speed', 'A speed dial') : t('stem.unitconvert.fig_thing_gauge', 'A pressure gauge')
+    };
+    var thing = things[m.skin] || things.bar;
+    var aria = hidden
+      ? fill(t('stem.unitconvert.fig_twin_aria_hidden', '{thing} showing {value}. The {to} scale is hidden until you commit to your answer.'), { thing: thing, value: valueText, to: toU })
+      : fill(t('stem.unitconvert.fig_twin_aria', '{thing} with two scales. {value} lines up with {result}.'), { thing: thing, value: valueText, result: resultText });
+    var parts = [];
+    var H = 134;
+    var key = function(k) { return m.skin + '-' + k; };
+    if (m.skin === 'thermo' || m.skin === 'jug') {
+      H = 242;
+      var cx = 160, yBot = 202, yTop = 46, hw = m.skin === 'thermo' ? 9 : 40;
+      var yOf = function(f) { return yBot - f * (yBot - yTop); };
+      var py = yOf(pf);
+      parts.push(h('text', Object.assign({ key: key('va'), x: cx - 14, y: 17, fontSize: 15, fontWeight: 800, fill: P.a, textAnchor: 'end' }, ucFit(valueText, 140, 15)), valueText));
+      parts.push(h('text', Object.assign({ key: key('vb'), x: cx + 14, y: 17, fontSize: 15, fontWeight: 800, fill: P.b, textAnchor: 'start', className: hidden ? undefined : 'uc-fig-reveal' }, ucFit(resultText, 140, 15)), resultText));
+      if (m.skin === 'thermo') {
+        parts.push(h('rect', { key: key('tube'), x: cx - hw, y: yTop - 8, width: hw * 2, height: yBot - yTop + 16, rx: hw, fill: P.body, stroke: P.ink, strokeWidth: 1.5 }));
+        parts.push(h('rect', { key: key('col'), x: cx - 4, y: py, width: 8, height: yBot + 8 - py, fill: P.amount, stroke: P.a, strokeWidth: 1 }));
+        parts.push(h('circle', { key: key('bulb'), cx: cx, cy: yBot + 18, r: 14, fill: P.amount, stroke: P.ink, strokeWidth: 1.5 }));
+      } else {
+        parts.push(h('rect', { key: key('liq'), x: cx - hw + 1.5, y: py, width: hw * 2 - 3, height: yBot - py, fill: P.amount }));
+        parts.push(h('path', { key: key('jug'), d: 'M ' + (cx - hw - 9) + ' ' + (yTop - 14) + ' L ' + (cx - hw) + ' ' + (yTop - 8) + ' L ' + (cx - hw) + ' ' + (yBot - 6) + ' Q ' + (cx - hw) + ' ' + yBot + ' ' + (cx - hw + 6) + ' ' + yBot + ' L ' + (cx + hw - 6) + ' ' + yBot + ' Q ' + (cx + hw) + ' ' + yBot + ' ' + (cx + hw) + ' ' + (yBot - 6) + ' L ' + (cx + hw) + ' ' + (yTop - 14), fill: 'none', stroke: P.ink, strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' }));
+        parts.push(h('line', { key: key('surf'), x1: cx - hw + 1.5, x2: cx + hw - 1.5, y1: py, y2: py, stroke: P.a, strokeWidth: 2 }));
+      }
+      m.a.forEach(function(tk, i) {
+        var y = yOf(tk.f);
+        parts.push(h('line', { key: key('at' + i), x1: cx - hw - 2, x2: cx - hw - (tk.major ? 12 : 7), y1: y, y2: y, stroke: P.ink, strokeWidth: tk.major ? 1.5 : 1 }));
+        if (tk.major) parts.push(h('text', { key: key('al' + i), x: cx - hw - 16, y: y + 4.5, fontSize: FS, fill: P.a, fontWeight: 700, textAnchor: 'end' }, fmtN(tk.v)));
+      });
+      if (hidden) {
+        parts.push(h('line', { key: key('hid'), x1: cx + hw + 8, x2: cx + hw + 8, y1: yTop, y2: yBot, stroke: P.rail, strokeWidth: 1.5, strokeDasharray: '4 4' }));
+      } else {
+        parts.push(h('g', { key: key('bg'), className: 'uc-fig-reveal', 'data-twin-b': true }, bAll.map(function(tk, i) {
+          var y = yOf(tk.f);
+          return h('g', { key: i },
+            h('line', { x1: cx + hw + 2, x2: cx + hw + (tk.major ? 12 : 7), y1: y, y2: y, stroke: P.ink, strokeWidth: tk.major ? 1.5 : 1 }),
+            tk.major ? h('text', { x: cx + hw + 16, y: y + 4.5, fontSize: FS, fill: P.b, fontWeight: 700, textAnchor: 'start' }, fmtN(tk.v)) : null);
+        })));
+      }
+      parts.push(h('line', { key: key('ptr'), 'data-twin-ptr': true, x1: cx - hw - 14, x2: cx + hw + 14, y1: py, y2: py, stroke: P.accent, strokeWidth: 2 }));
+      parts.push(h('path', { key: key('ptl'), d: 'M ' + (cx - hw - 14) + ' ' + (py - 4) + ' L ' + (cx - hw - 7) + ' ' + py + ' L ' + (cx - hw - 14) + ' ' + (py + 4) + ' Z', fill: P.accent }));
+      parts.push(h('path', { key: key('ptr2'), d: 'M ' + (cx + hw + 14) + ' ' + (py - 4) + ' L ' + (cx + hw + 7) + ' ' + py + ' L ' + (cx + hw + 14) + ' ' + (py + 4) + ' Z', fill: P.accent }));
+    } else if (m.skin === 'dial') {
+      H = 214;
+      var dcx = 160, dcy = 146, RA = 100, RB = 74;
+      var ang = function(f) { return (190 - f * 200) * Math.PI / 180; };
+      var pt = function(r, f) { var a = ang(f); return [dcx + r * Math.cos(a), dcy - r * Math.sin(a)]; };
+      var arc = function(r, f0, f1) { var p0 = pt(r, f0), p1 = pt(r, f1); return 'M ' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + ((f1 - f0) * 200 > 180 ? 1 : 0) + ' 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2); };
+      if (pf > 0.002) parts.push(h('path', { key: key('amt'), d: arc(87, 0, pf), fill: 'none', stroke: P.amount, strokeWidth: 10 }));
+      parts.push(h('path', { key: key('ra'), d: arc(RA, 0, 1), fill: 'none', stroke: P.ink, strokeWidth: 1.5 }));
+      parts.push(h('path', { key: key('rb'), d: arc(RB, 0, 1), fill: 'none', stroke: hidden ? P.rail : P.ink, strokeWidth: hidden ? 1.5 : 1.2, strokeDasharray: hidden ? '4 4' : undefined }));
+      var everyA = ucLabelEvery(aMaj, 415 * m.stepA / (m.hi - m.lo), FS);
+      var majorIndexA = 0;
+      m.a.forEach(function(tk, i) {
+        var p0 = pt(RA, tk.f), p1 = pt(RA + (tk.major ? 8 : 4), tk.f);
+        parts.push(h('line', { key: key('at' + i), x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: P.ink, strokeWidth: tk.major ? 1.5 : 1 }));
+        if (tk.major) {
+          if (majorIndexA % everyA === 0) {
+            var pl = pt(RA + 19, tk.f), c = Math.cos(ang(tk.f));
+            var side = c < -0.3 ? 'end' : c > 0.3 ? 'start' : 'middle';
+            var room = side === 'end' ? pl[0] - 2 : side === 'start' ? W - 2 - pl[0] : 2 * Math.min(pl[0] - 2, W - 2 - pl[0]);
+            parts.push(h('text', Object.assign({ key: key('al' + i), x: pl[0], y: pl[1] + 4.5, fontSize: FS, fill: P.a, fontWeight: 700, textAnchor: side }, ucFit(fmtN(tk.v), room, FS)), fmtN(tk.v)));
+          }
+          majorIndexA += 1;
+        }
+      });
+      if (!hidden) {
+        var everyB = ucLabelEvery(bMaj, 188 * m.stepB / (m.bHi - m.bLo), FS);
+        var majorIndexB = 0;
+        parts.push(h('g', { key: key('bg'), className: 'uc-fig-reveal', 'data-twin-b': true }, bAll.map(function(tk, i) {
+          var q0 = pt(RB, tk.f), q1 = pt(RB - (tk.major ? 8 : 4), tk.f);
+          var cb = Math.cos(ang(tk.f));
+          var sideB = cb < -0.8 ? 'start' : cb > 0.8 ? 'end' : 'middle';
+          var ql = pt(RB - (sideB === 'middle' ? 21 : 13), tk.f);
+          var showLabel = tk.major && majorIndexB % everyB === 0;
+          if (tk.major) majorIndexB += 1;
+          return h('g', { key: i },
+            h('line', { x1: q0[0], y1: q0[1], x2: q1[0], y2: q1[1], stroke: P.ink, strokeWidth: tk.major ? 1.5 : 1 }),
+            showLabel ? h('text', { x: ql[0], y: ql[1] + 5, fontSize: FS, fill: P.b, fontWeight: 700, textAnchor: sideB }, fmtN(tk.v)) : null);
+        })));
+      }
+      parts.push(h('g', { key: key('needle'), className: 'uc-fig-move', style: { transform: 'rotate(' + (-(190 - pf * 200)).toFixed(2) + 'deg)', transformOrigin: dcx + 'px ' + dcy + 'px' } },
+        h('line', { x1: dcx, y1: dcy, x2: dcx + 98, y2: dcy, stroke: P.accent, strokeWidth: 1.5 }),
+        h('line', { x1: dcx + RB + 2, y1: dcy, x2: dcx + RA - 2, y2: dcy, stroke: P.accent, strokeWidth: 4, strokeLinecap: 'round' }),
+        h('path', { d: 'M ' + (dcx + RA) + ' ' + (dcy - 5) + ' L ' + (dcx + RA + 9) + ' ' + dcy + ' L ' + (dcx + RA) + ' ' + (dcy + 5) + ' Z', fill: P.accent })));
+      parts.push(h('circle', { key: key('hub'), cx: dcx, cy: dcy, r: 6, fill: P.ink }));
+      parts.push(h('text', Object.assign({ key: key('va'), x: dcx, y: 184, fontSize: 15, fontWeight: 800, fill: P.a, textAnchor: 'middle' }, ucFit(valueText, 200, 15)), valueText));
+      parts.push(h('text', Object.assign({ key: key('vb'), x: dcx, y: 205, fontSize: 15, fontWeight: 800, fill: P.b, textAnchor: 'middle', className: hidden ? undefined : 'uc-fig-reveal' }, ucFit('= ' + resultText, 200, 15)), '= ' + resultText));
+    } else {
+      var X0 = 22, XW = 276;
+      var xOf = function(f) { return X0 + f * XW; };
+      var px = xOf(pf);
+      var anchor = px < 70 ? 'start' : px > 250 ? 'end' : 'middle';
+      var lx = anchor === 'start' ? Math.max(4, px - 6) : anchor === 'end' ? Math.min(W - 4, px + 6) : px;
+      parts.push(h('text', Object.assign({ key: key('va'), x: lx, y: 15, fontSize: 15, fontWeight: 800, fill: P.a, textAnchor: anchor }, ucFit(valueText, 230, 15)), valueText));
+      parts.push(h('rect', { key: key('body'), x: X0 - 6, y: 53, width: XW + 12, height: 28, rx: m.skin === 'ruler' ? 4 : 2, fill: P.body, stroke: P.ink, strokeWidth: 1.5 }));
+      if (pf > 0) parts.push(h('rect', { key: key('amt'), x: X0, y: 58, width: px - X0, height: 18, fill: P.amount, stroke: P.a, strokeWidth: 1 }));
+      var everyTop = ucLabelEvery(aMaj, XW * m.stepA / (m.hi - m.lo), FS);
+      var mi = 0;
+      m.a.forEach(function(tk, i) {
+        var x = xOf(tk.f);
+        parts.push(h('line', { key: key('at' + i), x1: x, x2: x, y1: tk.major ? 43 : 48, y2: 53, stroke: P.ink, strokeWidth: tk.major ? 1.5 : 1 }));
+        if (tk.major) {
+          if (mi % everyTop === 0) parts.push(h('text', Object.assign({ key: key('al' + i), y: 38, fontSize: FS, fill: P.a, fontWeight: 700 }, ucEdgeLabel(x, fmtN(tk.v), FS, W)), fmtN(tk.v)));
+          mi += 1;
+        }
+      });
+      if (hidden) {
+        parts.push(h('line', { key: key('hid'), x1: X0, x2: X0 + XW, y1: 92, y2: 92, stroke: P.rail, strokeWidth: 1.5, strokeDasharray: '4 4' }));
+      } else {
+        var everyBot = ucLabelEvery(bMaj, XW * m.stepB / (m.bHi - m.bLo), FS);
+        var mj = 0;
+        parts.push(h('g', { key: key('bg'), className: 'uc-fig-reveal', 'data-twin-b': true }, bAll.map(function(tk, i) {
+          var x = xOf(tk.f);
+          var showLabel = tk.major && mj % everyBot === 0;
+          if (tk.major) mj += 1;
+          return h('g', { key: i },
+            h('line', { x1: x, x2: x, y1: 81, y2: tk.major ? 91 : 86, stroke: P.ink, strokeWidth: tk.major ? 1.5 : 1 }),
+            showLabel ? h('text', Object.assign({ y: 106, fontSize: FS, fill: P.b, fontWeight: 700 }, ucEdgeLabel(x, fmtN(tk.v), FS, W)), fmtN(tk.v)) : null);
+        })));
+      }
+      parts.push(h('line', { key: key('ptr'), 'data-twin-ptr': true, x1: px, x2: px, y1: 43, y2: 91, stroke: P.accent, strokeWidth: 3 }));
+      parts.push(h('path', { key: key('pt1'), d: 'M ' + (px - 5) + ' 53 L ' + (px + 5) + ' 53 L ' + px + ' 60 Z', fill: P.accent }));
+      parts.push(h('path', { key: key('pt2'), d: 'M ' + (px - 5) + ' 81 L ' + (px + 5) + ' 81 L ' + px + ' 74 Z', fill: P.accent }));
+      parts.push(h('text', Object.assign({ key: key('vb'), x: lx, y: 129, fontSize: 15, fontWeight: 800, fill: P.b, textAnchor: anchor, className: hidden ? undefined : 'uc-fig-reveal' }, ucFit(resultText, 230, 15)), resultText));
+    }
+    var vertical = m.skin === 'thermo' || m.skin === 'jug';
+    var legend = fill(m.skin === 'dial'
+      ? t('stem.unitconvert.fig_twin_legend_dial', 'Outer ring: {from}. Inner ring: {to}.')
+      : vertical ? t('stem.unitconvert.fig_twin_legend_sides', 'Left scale: {from}. Right scale: {to}.')
+        : t('stem.unitconvert.fig_twin_legend_rows', 'Top scale: {from}. Bottom scale: {to}.'), { from: fromU, to: toU });
+    return h('figure', { 'data-uc-fig': 'twin', 'data-twin-skin': m.skin, 'data-twin-hidden': hidden ? 'true' : 'false', 'data-twin-pointer': pf.toFixed(4), className: 'mt-3 rounded-xl border border-slate-300 bg-white p-3', style: { margin: '12px 0 0' } },
+      h('figcaption', { className: 'text-sm font-bold text-slate-800' }, t('stem.unitconvert.fig_twin_title', 'One amount, two scales')),
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': aria, style: { display: 'block', maxWidth: vertical ? 420 : 560, margin: '4px auto 0' } }, parts),
+      h('p', { className: 'mt-1 text-xs text-slate-700' }, legend),
+      h('p', { className: 'text-sm text-slate-800', 'data-twin-caption': true }, hidden
+        ? fill(t('stem.unitconvert.fig_twin_hidden_note', 'This much is {value}. The {to} scale shows up after you commit to your answer.'), { value: valueText, to: toU })
+        : fill(t('stem.unitconvert.fig_twin_shown_note', 'The same amount, read two ways: {value} = {result}.'), { value: valueText, result: resultText })));
+  }
+
+  function ucAreaSquaresSvg(env, sq) {
+    var h = env.h, P = env.pal;
+    var S = 132, X = 16, Y = 10;
+    var s = S / sq.side;
+    var drawS = Math.max(2.5, s);
+    var sx = 176, sy = Y + S - drawS;
+    var bigU = env.unitShort(sq.big), smallU = env.unitShort(sq.small);
+    var lines = [];
+    if (sq.grid) for (var i = 1; i < sq.grid; i++) {
+      var off = S * i / sq.grid;
+      lines.push(h('line', { key: 'v' + i, x1: X + off, x2: X + off, y1: Y, y2: Y + S, stroke: P.a, strokeWidth: 0.8, strokeOpacity: 0.7 }));
+      lines.push(h('line', { key: 'h' + i, x1: X, x2: X + S, y1: Y + off, y2: Y + off, stroke: P.a, strokeWidth: 0.8, strokeOpacity: 0.7 }));
+    }
+    return h('svg', { viewBox: '0 0 320 172', width: '100%', role: 'img', 'aria-labelledby': 'uc-size-title uc-size-desc', className: 'mt-2', style: { maxWidth: 520, display: 'block' }, 'data-area-squares': sq.grid || 'scale' },
+      h('title', { id: 'uc-size-title' }, env.title),
+      h('desc', { id: 'uc-size-desc' }, env.desc),
+      h('rect', { x: X, y: Y, width: S, height: S, fill: P.tint, stroke: P.a, strokeWidth: 2 }),
+      lines,
+      sq.grid ? h('rect', { x: X, y: Y + S - s, width: s, height: s, fill: P.b }) : null,
+      h('rect', { x: sx, y: sy, width: drawS, height: drawS, fill: P.b }),
+      h('text', { x: X, y: Y + S + 18, fontSize: 14, fontWeight: 700, fill: P.ink }, '1 ' + bigU),
+      h('text', { x: sx + drawS + 8, y: Y + S - 1, fontSize: 14, fontWeight: 700, fill: P.ink }, '1 ' + smallU),
+      sq.whole ? h('text', Object.assign({ x: sx, y: Y + 22, fontSize: 14, fontWeight: 700, fill: P.ink }, ucFit(fmtN(sq.n) + ' × ' + fmtN(sq.n) + ' = ' + fmtN(sq.ratio), 138, 14)), fmtN(sq.n) + ' × ' + fmtN(sq.n) + ' = ' + fmtN(sq.ratio)) : null);
+  }
+
+  function ucLadderStripFigure(env, sm, o) {
+    var h = env.h, t = env.t, P = env.pal;
+    if (!sm || sm.tooWide) {
+      return h('p', { 'data-uc-fig': 'strip', 'data-strip-wide': 'true', className: 'mt-3 text-xs text-slate-700' }, t('stem.unitconvert.fig_strip_too_wide', 'This number has too many places to draw as a strip. The table below still shows every unit.'));
+    }
+    var W = 320, n = sm.count;
+    var colW = Math.min(34, 300 / n);
+    var sx = (W - colW * n) / 2;
+    var stagger = colW < 30;
+    var colX = function(exp) { return sx + (sm.hi - exp) * colW; };
+    var edgeX = function(exp) { return colX(exp) + colW; };
+    var nowX = edgeX(sm.atExp), startX = edgeX(sm.startExp);
+    var parts = [];
+    sm.cells.forEach(function(c, i) {
+      var x = colX(c.exp);
+      var isAt = c.exp === sm.atExp, isStart = c.exp === sm.startExp;
+      if (c.sym != null) parts.push(h('text', Object.assign({ key: 'u' + i, x: x + colW / 2, y: stagger && i % 2 === 1 ? 28 : (stagger ? 13 : 26), fontSize: 13, fontWeight: isAt ? 800 : 600, fill: isAt ? P.a : P.ink, textAnchor: 'middle' }, ucFit(c.sym + o.base, stagger ? colW * 2 - 4 : colW - 2, 13)), c.sym + o.base));
+      parts.push(h('rect', { key: 'c' + i, x: x + 1, y: 36, width: colW - 2, height: 40, rx: 4, fill: isAt ? P.tint : P.surface, stroke: isAt ? P.a : P.rail, strokeWidth: isAt ? 2.5 : 1, strokeDasharray: isStart && !isAt ? '4 3' : undefined }));
+      if (c.ch) parts.push(h('text', { key: 'd' + i, x: x + colW / 2, y: 64, fontSize: 22, fontWeight: c.kind === 'digit' ? 800 : 400, fill: c.kind === 'digit' ? P.ink : P.soft, textAnchor: 'middle', 'data-strip-cell': c.kind }, c.ch));
+    });
+    if (sm.places !== 0) {
+      var dir = nowX > startX ? 1 : -1;
+      var d = 'M ' + startX + ' 84';
+      for (var k = 0; k < Math.abs(sm.places); k++) {
+        var x0 = startX + dir * k * colW, x1 = x0 + dir * colW;
+        d += ' Q ' + (x0 + x1) / 2 + ' 100 ' + x1 + ' 84';
+      }
+      parts.push(h('path', { key: 'hops', d: d, fill: 'none', stroke: P.accent, strokeWidth: 2, strokeLinecap: 'round' }));
+      parts.push(h('path', { key: 'head', d: 'M ' + (nowX - dir * 7) + ' 90 L ' + nowX + ' 83 L ' + (nowX - dir * 1) + ' 93', fill: 'none', stroke: P.accent, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+      parts.push(h('circle', { key: 'was', cx: startX, cy: 72, r: 4.5, fill: P.surface, stroke: P.b, strokeWidth: 2 }));
+      var mid = Math.max(40, Math.min(W - 40, (startX + nowX) / 2));
+      parts.push(h('text', { key: 'fx', x: mid, y: 120, fontSize: 15, fontWeight: 800, fill: P.accent, textAnchor: 'middle' }, (sm.places > 0 ? '× ' : '÷ ') + fmtN(Math.pow(10, Math.abs(sm.places)))));
+    }
+    parts.push(h('g', { key: 'now', className: 'uc-fig-move', style: { transform: 'translateX(' + nowX.toFixed(2) + 'px)' } },
+      h('circle', { cx: 0, cy: 72, r: 5, fill: P.accent, stroke: P.surface, strokeWidth: 1.5 })));
+    var unitNow = o.unitNow, unitStart = o.unitStart;
+    return h('figure', { 'data-uc-fig': 'strip', 'data-strip-reading': sm.reading, className: 'mt-3 rounded-xl border border-slate-300 bg-white p-3', style: { margin: '12px 0 0' } },
+      h('figcaption', { className: 'text-sm font-bold text-slate-800' }, t('stem.unitconvert.fig_strip_title', 'The digits stay. The decimal point moves.')),
+      h('svg', { viewBox: '0 0 ' + W + ' 128', width: '100%', role: 'img', style: { display: 'block', maxWidth: 560, margin: '4px auto 0' },
+        'aria-label': fill(t('stem.unitconvert.fig_strip_aria', 'Place-value strip with one column for each unit. The digits of {value} {start} stay in their columns. The decimal point sits after the {unit} column, so the strip reads {reading} {unit}.'), { value: o.valueText, start: unitStart, unit: unitNow, reading: o.readingText }) }, parts),
+      h('p', { className: 'mt-1 text-sm text-slate-800' }, fill(t('stem.unitconvert.fig_strip_note', 'Read the strip with the point after the {unit} column: {reading} {unit}.'), { unit: unitNow, reading: o.readingText })),
+      h('p', { className: 'text-xs text-slate-700' }, t('stem.unitconvert.fig_strip_key', 'Filled dot: the decimal point now. Ring: where it started. Thin 0: a zero that only holds a place.')));
+  }
+
+  function ucChainFigure(env, cm, o) {
+    var h = env.h, t = env.t, P = env.pal;
+    if (!cm) return null;
+    var show = !!o.showCancel;
+    function chip(item, k) {
+      var gone = show && item.pair > 0;
+      var left = show && !item.pair;
+      return h('span', { key: k, 'data-chain-token': gone ? 'cancelled' : left ? 'left' : 'plain', className: gone ? 'uc-strike' : undefined,
+        style: { display: 'inline-block', padding: '0 4px', margin: '0 1px', borderRadius: 6, fontWeight: 800, color: gone ? P.soft : left ? P.b : P.ink,
+          textDecoration: gone ? 'line-through' : 'none', textDecorationColor: gone ? P.accent : undefined, textDecorationThickness: gone ? '2px' : undefined,
+          border: left ? '2px solid ' + P.b : '2px solid transparent', animationDelay: gone ? ((item.pair - 1) * 0.25).toFixed(2) + 's' : undefined } },
+        env.unitShort(item.tok), gone ? h('sup', { style: { fontSize: '0.75em', fontWeight: 800, color: P.accent, marginLeft: 1, textDecoration: 'none', display: 'inline-block' } }, item.pair) : null);
+    }
+    function row(num, items, pow) {
+      return h('div', { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 3, minHeight: 28, padding: '0 6px' } },
+        num !== '' ? h('span', { style: { fontWeight: 700, color: P.ink } }, num, pow > 1 ? h('sup', null, pow) : null) : null,
+        items.map(chip));
+    }
+    var fractions = cm.groups.map(function(g, gi) {
+      var step = g.start ? null : (o.steps[gi - 1] || {});
+      var topN = g.start ? o.startText : (String(step.topN == null ? '' : step.topN).trim() || '?');
+      var botN = g.start ? (g.bot.length ? '1' : '') : (String(step.botN == null ? '' : step.botN).trim() || '?');
+      var hasBottom = !g.start || g.bot.length > 0;
+      return [
+        gi > 0 ? h('span', { key: 'x' + gi, 'aria-hidden': 'true', style: { fontWeight: 800, color: P.ink } }, '×') : null,
+        h('div', { key: 'f' + gi, style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch' } },
+          row(topN, g.top, g.pow),
+          hasBottom ? h('div', { style: { borderTop: '2px solid ' + P.ink, margin: '2px 0' } }) : null,
+          hasBottom ? row(botN, g.bot, g.pow) : null)
+      ];
+    });
+    fractions.push(h('span', { key: 'eq', 'aria-hidden': 'true', style: { fontWeight: 800, color: P.ink } }, '='));
+    fractions.push(h('span', { key: 'res', 'data-chain-fig-result': true, style: { fontWeight: 800, color: show && o.ok ? P.b : P.ink } }, show && o.ok && o.resultText ? o.resultText : '?'));
+    var said = cm.groups.map(function(g, gi) {
+      var step = g.start ? null : (o.steps[gi - 1] || {});
+      var top = (g.start ? o.startText : String(step.topN == null ? '' : step.topN)) + ' ' + g.top.map(function(i) { return env.unitShort(i.tok); }).join(' ');
+      var bot = g.bot.length || !g.start ? (g.start ? '1' : String(step.botN == null ? '' : step.botN)) + ' ' + g.bot.map(function(i) { return env.unitShort(i.tok); }).join(' ') : '';
+      return bot ? fill(t('stem.unitconvert.fig_chain_over', '{top} over {bottom}'), { top: top.trim(), bottom: bot.trim() }) : top.trim();
+    }).join(', ' + t('stem.unitconvert.fig_chain_times', 'times') + ' ');
+    var leftText = cm.leftoverText ? cm.leftoverText.split('/').map(function(side) { return side.split('·').map(function(u) { return u === '1' ? '1' : env.unitShort(u); }).join('·'); }).join('/') : '';
+    var status = !show
+      ? t('stem.unitconvert.fig_chain_wait', 'Check my chain to see which units cancel.')
+      : !leftText ? t('stem.unitconvert.fig_chain_none_left', 'Every unit cancelled. No unit is left.')
+        : o.ok ? fill(t('stem.unitconvert.fig_chain_left_ok', 'Units left: {left}. That is the unit you want.'), { left: o.toText })
+          : fill(t('stem.unitconvert.fig_chain_left', 'Units left: {left}. You want {want}.'), { left: leftText, want: o.toText });
+    return h('figure', { 'data-uc-fig': 'chain', 'data-chain-shown': show ? 'true' : 'false', 'data-chain-left': show ? cm.leftoverText : '', className: 'mt-3 rounded-xl border border-slate-300 bg-white p-3', style: { margin: '12px 0 0' } },
+      h('figcaption', { className: 'text-sm font-bold text-slate-800' }, t('stem.unitconvert.fig_chain_title', 'Your chain as fractions')),
+      h('div', { role: 'img', 'aria-label': fill(t('stem.unitconvert.fig_chain_aria', 'Your chain: {chain}. {status}'), { chain: said, status: status }),
+        style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 8, fontSize: '1.125rem', lineHeight: 1.35, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' } }, fractions),
+      h('p', { className: 'mt-2 text-sm text-slate-800', 'data-chain-fig-status': true }, status),
+      show && cm.pairs > 0 ? h('p', { className: 'text-xs text-slate-700' }, t('stem.unitconvert.fig_chain_key', 'A crossed-out unit cancelled. The small number shows its partner. A boxed unit is still there.')) : null);
+  }
+
+  // Compare scales: the two powers of ten the sliders are set to, and the
+  // jumps of x10 between them. It draws the student's own setting only (no
+  // band map, no score), so the widget stays "no reveal".
+  function ucMagFigure(env, s, e) {
+    var h = env.h, t = env.t, P = env.pal;
+    var W = 320, X0 = 28, XW = 264, MIN = -18, MAX = 24, Y = 50;
+    // Saved state may hold anything: read both powers as whole numbers.
+    s = Math.max(MIN, Math.min(MAX, Math.round(Number(s)) || 0));
+    e = Math.max(MIN, Math.min(MAX, Math.round(Number(e)) || 0));
+    var xOf = function(p) { return X0 + (p - MIN) / (MAX - MIN) * XW; };
+    var sx = xOf(s), ex = xOf(e), n = Math.abs(e - s), dir = e >= s ? 1 : -1;
+    var pow = function(p) { return '10' + superscriptInt(p); };
+    var diamond = function(x, y, r) { return 'M ' + x + ' ' + (y - r) + ' L ' + (x + r) + ' ' + y + ' L ' + x + ' ' + (y + r) + ' L ' + (x - r) + ' ' + y + ' Z'; };
+    var jumpText = n === 0 ? t('stem.unitconvert.fig_mag_same', 'Same power of ten: no jump')
+      : n === 1 ? (dir > 0 ? t('stem.unitconvert.fig_mag_jump_one_up', '1 jump of × 10') : t('stem.unitconvert.fig_mag_jump_one_down', '1 jump of ÷ 10'))
+        : fill(dir > 0 ? t('stem.unitconvert.fig_mag_jumps_up', '{n} jumps of × 10') : t('stem.unitconvert.fig_mag_jumps_down', '{n} jumps of ÷ 10'), { n: n });
+    var startText = fill(t('stem.unitconvert.fig_mag_start', 'Start: {power}'), { power: pow(s) });
+    var endText = fill(t('stem.unitconvert.fig_mag_end', 'End: {power}'), { power: pow(e) });
+    var parts = [h('text', { key: 'jt', x: W / 2, y: 18, fontSize: 15, fontWeight: 800, fill: P.accent, textAnchor: 'middle' }, jumpText)];
+    // The whole line, 10^-18 to 10^24, with the stretch between the two powers marked.
+    parts.push(h('line', { key: 'axis', x1: X0, x2: X0 + XW, y1: Y, y2: Y, stroke: P.ink, strokeWidth: 1.5 }));
+    for (var p = MIN; p <= MAX; p++) {
+      var x = xOf(p), big = (p - MIN) % 6 === 0;
+      parts.push(h('line', { key: 'k' + p, x1: x, x2: x, y1: Y, y2: Y + (big ? 9 : 5), stroke: P.ink, strokeWidth: big ? 1.5 : 1 }));
+      if (big) parts.push(h('text', { key: 'l' + p, x: x, y: Y + 24, fontSize: 13, fill: P.ink, textAnchor: 'middle' }, pow(p)));
+    }
+    if (n > 0) parts.push(h('line', { key: 'span', 'data-mag-span': true, x1: sx, x2: ex, y1: Y - 9, y2: Y - 9, stroke: P.accent, strokeWidth: 4, strokeLinecap: 'round' }));
+    parts.push(h('circle', { key: 'ms', cx: sx, cy: Y, r: 6, fill: P.a, stroke: P.surface, strokeWidth: 1.5 }));
+    parts.push(h('path', { key: 'me', d: diamond(ex, Y, 7), fill: P.b, stroke: P.surface, strokeWidth: 1.5 }));
+    parts.push(h('circle', { key: 'ls', cx: X0 - 6, cy: 95, r: 5, fill: P.a }));
+    parts.push(h('text', { key: 'ts', x: X0 + 4, y: 99.5, fontSize: 13, fontWeight: 700, fill: P.a, textAnchor: 'start' }, startText));
+    parts.push(h('path', { key: 'le', d: diamond(X0 + XW + 6, 95, 6), fill: P.b }));
+    parts.push(h('text', { key: 'te', x: X0 + XW - 4, y: 99.5, fontSize: 13, fontWeight: 700, fill: P.b, textAnchor: 'end' }, endText));
+    // Zoomed in: one clear hop for each jump (up to 12 jumps).
+    var zoom = n >= 1 && n <= 12;
+    var H = 108;
+    if (zoom) {
+      H = 190;
+      var ZY = 160, Z0 = 40, ZW = 240, lowP = Math.min(s, e);
+      var zx = function(pp) { return Z0 + (pp - lowP) / n * ZW; };
+      var labelEvery = Math.max(1, Math.ceil(n / 6));
+      parts.push(h('text', { key: 'zt', x: X0 - 12, y: 122, fontSize: 13, fontWeight: 700, fill: P.ink }, t('stem.unitconvert.fig_mag_zoom', 'Zoomed in, one hop for each jump:')));
+      parts.push(h('line', { key: 'zaxis', x1: Z0 - 10, x2: Z0 + ZW + 10, y1: ZY, y2: ZY, stroke: P.ink, strokeWidth: 1.5 }));
+      var d = '';
+      for (var k = 0; k < n; k++) {
+        var a0 = zx(s + dir * k), a1 = zx(s + dir * (k + 1));
+        d += (k === 0 ? 'M ' + a0 + ' ' + (ZY - 4) : '') + ' Q ' + (a0 + a1) / 2 + ' ' + (ZY - 34) + ' ' + a1 + ' ' + (ZY - 4);
+        if (n <= 6) parts.push(h('text', { key: 'zh' + k, x: (a0 + a1) / 2, y: ZY - 24, fontSize: 13, fontWeight: 700, fill: P.accent, textAnchor: 'middle' }, dir > 0 ? '×10' : '÷10'));
+      }
+      parts.push(h('path', { key: 'hops', 'data-mag-hops': n, d: d, fill: 'none', stroke: P.accent, strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' }));
+      for (var q = lowP; q <= lowP + n; q++) {
+        var qx = zx(q);
+        parts.push(h('line', { key: 'zk' + q, x1: qx, x2: qx, y1: ZY, y2: ZY + 7, stroke: P.ink, strokeWidth: 1.5 }));
+        if ((q - lowP) % labelEvery === 0) parts.push(h('text', { key: 'zl' + q, x: qx, y: ZY + 22, fontSize: 13, fill: P.ink, textAnchor: 'middle' }, pow(q)));
+      }
+      parts.push(h('circle', { key: 'zs', cx: zx(s), cy: ZY, r: 6, fill: P.a, stroke: P.surface, strokeWidth: 1.5 }));
+      parts.push(h('path', { key: 'ze', d: diamond(zx(e), ZY, 7), fill: P.b, stroke: P.surface, strokeWidth: 1.5 }));
+    }
+    var product = n === 0 ? '' : (n <= 6
+      ? pow(s) + new Array(n + 1).join(dir > 0 ? ' × 10' : ' ÷ 10') + ' = ' + pow(e)
+      : fill(dir > 0 ? t('stem.unitconvert.fig_mag_product_up', '{start} × 10, {n} times = {end}') : t('stem.unitconvert.fig_mag_product_down', '{start} ÷ 10, {n} times = {end}'), { start: pow(s), n: n, end: pow(e) }));
+    var times = n === 0 ? t('stem.unitconvert.fig_mag_times_same', 'The two amounts are the same size.')
+      : fill(dir > 0 ? t('stem.unitconvert.fig_mag_times_up', 'The end is {factor} times as big as the start.') : t('stem.unitconvert.fig_mag_times_down', 'The start is {factor} times as big as the end.'), { factor: fmtN(Math.pow(10, n)) });
+    return h('figure', { 'data-uc-fig': 'mag', 'data-mag-jumps': n, className: 'rounded-xl border border-slate-300 bg-white p-3', style: { margin: 0 } },
+      h('figcaption', { className: 'text-sm font-bold text-slate-800' }, t('stem.unitconvert.fig_mag_title', 'Powers of ten on a line')),
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', style: { display: 'block', maxWidth: 640, margin: '4px auto 0' },
+        'aria-label': fill(t('stem.unitconvert.fig_mag_aria', 'A line of powers of ten from {lo} to {hi}. {start}. {end}. {jumps}.'), { lo: pow(MIN), hi: pow(MAX), start: startText, end: endText, jumps: jumpText }) }, parts),
+      product ? h('p', { className: 'mt-1 text-sm font-bold text-slate-800', style: { fontVariantNumeric: 'tabular-nums' } }, product) : null,
+      h('p', { className: 'text-sm text-slate-800' }, times));
+  }
+
+  // All units: one bar per row, the size of 1 of that unit (aria-hidden; the
+  // key above the table says the same in words).
+  function ucUnitSizeBar(env, m, row) {
+    var h = env.h, P = env.pal;
+    var w = Math.max(1.5, Math.min(100, row.frac * 100));
+    return h('svg', { 'aria-hidden': 'true', focusable: 'false', 'data-unit-bar': row.unit, 'data-unit-bar-frac': row.frac.toFixed(4), viewBox: '0 0 100 12', preserveAspectRatio: 'none',
+      style: { display: 'block', width: '100%', maxWidth: 220, height: 12, marginTop: 4 } },
+      h('rect', { x: 0, y: 3, width: 100, height: 6, fill: 'none', stroke: P.rail, strokeWidth: 1, vectorEffect: 'non-scaling-stroke' }),
+      m.ticks.map(function(f, i) { return h('line', { key: i, x1: f * 100, x2: f * 100, y1: 0, y2: 12, stroke: P.rail, strokeWidth: 1, vectorEffect: 'non-scaling-stroke' }); }),
+      h('rect', { x: 0, y: 3, width: w, height: 6, fill: P.a }));
+  }
+  function ucUnitSizeKey(env, m) {
+    var h = env.h, t = env.t;
+    var text = m.log
+      ? fill(t('stem.unitconvert.fig_bars_key_log', 'The bar under each unit shows how big 1 of that unit is. Each grid line is 10 times the one before it. Smallest: {small}. Largest: {big}.'), { small: env.unitShort(m.smallest), big: env.unitShort(m.largest) })
+      : fill(t('stem.unitconvert.fig_bars_key_linear', 'The bar under each unit shows how big 1 degree of that unit is, drawn to scale. Smallest: {small}. Largest: {big}.'), { small: env.unitShort(m.smallest), big: env.unitShort(m.largest) });
+    return h('p', { 'data-uc-fig': 'unitbars', 'data-bars-scale': m.log ? 'log' : 'linear', className: 'px-4 py-2 text-xs text-slate-800 border-b border-slate-200' }, text);
+  }
+
+  // Hours as rows of 60 minutes: full rows for whole hours, a part row for the rest.
+  function ucTimeBarFigure(env, m, o) {
+    var h = env.h, t = env.t, P = env.pal;
+    var W = 320, X0 = 66, BW = 248, RH = 22, GAP = 14, Y0 = 6;
+    var parts = [];
+    for (var r = 0; r < m.rows; r++) {
+      var y = Y0 + r * (RH + GAP);
+      var mins = r < m.hours ? m.per : m.rem;
+      var bw = BW * mins / m.per;
+      parts.push(h('text', { key: 'l' + r, x: 4, y: y + 16, fontSize: 15, fontWeight: 700, fill: P.ink }, fill(t('stem.unitconvert.fig_time_row', 'Hour {n}'), { n: r + 1 })));
+      if (mins < m.per) parts.push(h('rect', { key: 'o' + r, x: X0, y: y, width: BW, height: RH, fill: 'none', stroke: P.rail, strokeWidth: 1.2, strokeDasharray: '4 3' }));
+      parts.push(h('rect', { key: 'f' + r, 'data-time-row': mins, x: X0, y: y, width: bw, height: RH, fill: P.a, stroke: P.a, strokeWidth: 1 }));
+      var inside = bw > 70;
+      parts.push(h('text', { key: 't' + r, x: inside ? X0 + bw / 2 : X0 + bw + 6, y: y + 16, fontSize: 15, fontWeight: 800, fill: inside ? P.body : P.ink, textAnchor: inside ? 'middle' : 'start' }, fill(t('stem.unitconvert.fig_time_mins', '{n} min'), { n: mins })));
+      for (var q = 0; q <= m.per; q += 5) {
+        var x = X0 + BW * q / m.per, major = q % 15 === 0;
+        parts.push(h('line', { key: 'k' + r + '-' + q, x1: x, x2: x, y1: y + RH + 1, y2: y + RH + (major ? 8 : 4), stroke: P.rail, strokeWidth: major ? 1.5 : 1 }));
+      }
+    }
+    var H = Y0 + m.rows * (RH + GAP) + 2;
+    var sum = fill(t('stem.unitconvert.fig_time_sum', '{h} h {m} min = {total} min'), { h: m.hours, m: m.rem, total: fmtN(m.total) });
+    return h('figure', { 'data-uc-fig': 'timebar', 'data-time-total': m.total, className: 'mt-3 rounded-xl border border-slate-300 bg-white p-3', style: { margin: '12px 0 0' } },
+      h('figcaption', { className: 'text-sm font-bold text-slate-800' }, (o && o.title) || t('stem.unitconvert.fig_time_title', 'Each row is 1 hour: 60 minutes')),
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', style: { display: 'block', maxWidth: 560, marginTop: 6 },
+        'aria-label': fill(t('stem.unitconvert.fig_time_aria', '{h} full rows of 60 minutes and {m} more minutes. {sum}.'), { h: m.hours, m: m.rem, sum: sum }) }, parts),
+      !(o && o.noSum) && h('p', { className: 'mt-1 text-sm font-bold text-slate-800', 'data-time-sum': true }, sum),
+      h('p', { className: 'text-xs text-slate-700' }, t('stem.unitconvert.fig_time_ticks', 'Small marks are every 5 minutes. Long marks are every 15 minutes.')));
+  }
+
+  // Start and end on two clock faces.
+  function ucClockFigure(env, start, end, o) {
+    var h = env.h, t = env.t, P = env.pal;
+    var W = 320, H = 196, R = 64, CY = 100;
+    function dial(cx, minutes, key, label) {
+      var hm = clockHandsModel(minutes);
+      var g = [h('circle', { key: 'face', cx: cx, cy: CY, r: R, fill: P.surface, stroke: P.ink, strokeWidth: 2 })];
+      for (var i = 0; i < 60; i++) {
+        var a = i * Math.PI / 30, big = i % 5 === 0;
+        var r1 = R - (big ? 8 : 4);
+        g.push(h('line', { key: 'm' + i, x1: cx + Math.sin(a) * r1, y1: CY - Math.cos(a) * r1, x2: cx + Math.sin(a) * (R - 1), y2: CY - Math.cos(a) * (R - 1), stroke: big ? P.ink : P.rail, strokeWidth: big ? 1.6 : 1 }));
+      }
+      for (var n = 1; n <= 12; n++) {
+        var an = n * Math.PI / 6;
+        g.push(h('text', { key: 'n' + n, x: cx + Math.sin(an) * (R - 18), y: CY - Math.cos(an) * (R - 18) + 4.5, fontSize: 15, fontWeight: 700, fill: P.ink, textAnchor: 'middle' }, String(n)));
+      }
+      var hand = function(deg, len, w, col, k) { var ar = deg * Math.PI / 180; return h('line', { key: k, x1: cx, y1: CY, x2: cx + Math.sin(ar) * len, y2: CY - Math.cos(ar) * len, stroke: col, strokeWidth: w, strokeLinecap: 'round' }); };
+      g.push(hand(hm.hour, R * 0.5, 5, P.ink, 'hh'));
+      g.push(hand(hm.minute, R * 0.8, 3, P.a, 'mh'));
+      g.push(h('circle', { key: 'c', cx: cx, cy: CY, r: 4, fill: P.ink }));
+      g.push(h('text', { key: 'lab', x: cx, y: H - 4, fontSize: 16, fontWeight: 800, fill: P.ink, textAnchor: 'middle' }, label));
+      return h('g', { key: key, 'data-clock': key, 'data-hour-deg': hm.hour.toFixed(2), 'data-minute-deg': hm.minute.toFixed(2) }, g);
+    }
+    var startText = fill(t('stem.unitconvert.fig_clock_start', 'Start {time}'), { time: formatClock(start) });
+    var endText = fill(t('stem.unitconvert.fig_clock_end', 'End {time}'), { time: formatClock(end) });
+    var durText = '+' + durationText(end - start);
+    return h('figure', { 'data-uc-fig': 'clocks', className: 'mt-3 rounded-xl border border-slate-300 bg-white p-3', style: { margin: '12px 0 0' } },
+      h('figcaption', { className: 'text-sm font-bold text-slate-800' }, t('stem.unitconvert.fig_clock_title', 'The start and end on clock faces')),
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', style: { display: 'block', maxWidth: 520, marginTop: 6 },
+        'aria-label': fill(t('stem.unitconvert.fig_clock_aria', 'Two clocks. {start}. {end}. Time passed: {dur}.'), { start: startText, end: endText, dur: durationText(end - start) }) },
+        h('text', { x: W / 2, y: 18, fontSize: 17, fontWeight: 800, fill: P.accent, textAnchor: 'middle' }, durText),
+        h('path', { d: 'M 146 30 L 174 30 M 168 25 L 174 30 L 168 35', fill: 'none', stroke: P.accent, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        dial(78, start, 'start', startText), dial(242, end, 'end', endText)),
+      h('p', { className: 'text-xs text-slate-700' }, t('stem.unitconvert.fig_clock_hands', 'The short hand points to the hour. The long hand points to the minutes.')));
+  }
+
+  // Money as hundred grids: one full grid is $1, one small square is 1 cent.
+  function ucHundredGridFigure(env, g, o) {
+    var h = env.h, t = env.t, P = env.pal;
+    var W = 320, PER_ROW = 5, GAP = 8, G = (W - 4 - GAP * (PER_ROW - 1)) / PER_ROW, cell = G / g.side, LAB = 18;
+    var rows = Math.ceil(g.grids.length / PER_ROW);
+    var parts = [];
+    g.grids.forEach(function(count, i) {
+      var gx = 2 + (i % PER_ROW) * (G + GAP), gy = 2 + Math.floor(i / PER_ROW) * (G + LAB + 6);
+      var cells = [];
+      for (var c = 0; c < g.side * g.side; c++) {
+        var on = c < count;
+        cells.push(h('rect', { key: c, x: gx + (c % g.side) * cell, y: gy + Math.floor(c / g.side) * cell, width: cell, height: cell, fill: on ? P.a : 'none', stroke: on ? P.surface : P.rail, strokeWidth: on ? 0.5 : 0.4 }));
+      }
+      parts.push(h('g', { key: 'g' + i, 'data-grid-filled': count }, cells,
+        h('rect', { x: gx, y: gy, width: G, height: G, fill: 'none', stroke: P.ink, strokeWidth: 1.2 }),
+        h('text', { x: gx + G / 2, y: gy + G + 15, fontSize: 15, fontWeight: 700, fill: P.ink, textAnchor: 'middle' }, count === g.side * g.side ? formatMoney(1) : count + '¢')));
+    });
+    var H = 4 + rows * (G + LAB + 6);
+    // Fewer grids than a row: a narrower picture, so one grid is not blown up.
+    var cols = Math.min(PER_ROW, g.grids.length), VW = Math.round(cols * (G + GAP) - GAP + 4);
+    var sum = fill(t('stem.unitconvert.fig_money_sum', '{c}¢ = {d}'), { c: fmtN(g.cents), d: formatMoney(g.cents / CENTS_PER_DOLLAR) });
+    return h('figure', { 'data-uc-fig': 'hundreds', 'data-money-cents': g.cents, className: 'mt-3 rounded-xl border border-slate-300 bg-white p-3', style: { margin: '12px 0 0' } },
+      h('figcaption', { className: 'text-sm font-bold text-slate-800' }, (o && o.title) || t('stem.unitconvert.fig_money_title', 'Each small square is 1 cent. A full grid of 100 is $1.')),
+      h('svg', { viewBox: '0 0 ' + VW + ' ' + H, width: '100%', role: 'img', style: { display: 'block', maxWidth: Math.round(VW * 1.75), marginTop: 6 },
+        'aria-label': fill(t('stem.unitconvert.fig_money_aria', '{full} full grids and {rem} more squares. {sum}.'), { full: g.full, rem: g.rem, sum: sum }) }, parts),
+      !(o && o.noSum) && h('p', { className: 'mt-1 text-sm font-bold text-slate-800', 'data-money-sum': true }, sum));
+  }
+
+  // Grams -> moles -> particles, top to bottom, with the step on each arrow.
+  function ucMoleChainFigure(env, m) {
+    var h = env.h, t = env.t, P = env.pal;
+    var W = 320, BX = 10, BW = 196, BH = 48, GAPH = 40;
+    var words = { molecule: t('stem.unitconvert.particles_molecules', 'molecules'), atom: t('stem.unitconvert.particles_atoms', 'atoms'), formulaUnit: t('stem.unitconvert.particles_formula_units', 'formula units') };
+    var names = { g: t('stem.unitconvert.fig_mole_mass', 'Mass'), mol: t('stem.unitconvert.fig_mole_amount', 'Amount (moles)'), particles: fill(t('stem.unitconvert.fig_mole_count', 'Number of {things}'), { things: words[m.particle] || words.molecule }) };
+    var valueText = function(k) { var v = k === m.given && m.givenText ? m.givenText : formatUnitNumber(m.values[k], 4); return k === 'g' ? v + ' g' : k === 'mol' ? v + ' mol' : v; };
+    var keys = ['g', 'mol', 'particles'];
+    var MText = fmtN(m.M) + ' g/mol', NText = sciText(m.NA, 4) + ' /mol';
+    var stepWord = [
+      m.route === 'down' ? fill(t('stem.unitconvert.fig_mole_div_m', '÷ {m}'), { m: MText }) : fill(t('stem.unitconvert.fig_mole_times_m', '× {m}'), { m: MText }),
+      m.route === 'down' ? fill(t('stem.unitconvert.fig_mole_times_na', '× {na}'), { na: NText }) : fill(t('stem.unitconvert.fig_mole_div_na', '÷ {na}'), { na: NText })
+    ];
+    var parts = [];
+    keys.forEach(function(k, i) {
+      var y = 4 + i * (BH + GAPH);
+      var on = i >= m.lo && i <= m.hi;
+      var role = k === m.given ? t('stem.unitconvert.fig_mole_given', 'given') : k === m.asked ? t('stem.unitconvert.fig_mole_asked', 'answer') : on ? t('stem.unitconvert.fig_mole_middle', 'middle step') : '';
+      parts.push(h('g', { key: k, 'data-mole-station': k, 'data-mole-on': on ? 'true' : 'false' },
+        h('rect', { x: BX, y: y, width: BW, height: BH, rx: 8, fill: on ? P.tint : P.surface, stroke: k === m.given ? P.a : k === m.asked ? P.b : P.rail, strokeWidth: on ? 2.5 : 1.2, strokeDasharray: on ? undefined : '5 4' }),
+        h('text', { x: BX + 10, y: y + 18, fontSize: 15, fontWeight: 700, fill: P.soft }, names[k]),
+        h('text', Object.assign({ x: BX + 10, y: y + 38, fontSize: 17, fontWeight: 800, fill: on ? P.ink : P.soft }, ucFit(valueText(k), BW - 20, 17)), valueText(k)),
+        role ? h('text', { x: W - 4, textAnchor: 'end', y: y + 29, fontSize: 15, fontWeight: 800, fill: k === m.given ? P.a : k === m.asked ? P.b : P.soft }, role) : null));
+      if (i < 2) {
+        var active = i >= m.lo && i < m.hi;
+        var y1 = y + BH + 4, y2 = y + BH + GAPH - 4, ax = BX + 40;
+        var down = m.route === 'down';
+        var tip = down ? y2 : y1;
+        parts.push(h('g', { key: 'arrow' + i, 'data-mole-step': active ? stepWord[i] : '' },
+          h('line', { x1: ax, x2: ax, y1: y1, y2: y2, stroke: active ? P.accent : P.rail, strokeWidth: active ? 3 : 1.2, strokeDasharray: active ? undefined : '4 4' }),
+          active && h('path', { d: 'M ' + (ax - 6) + ' ' + (tip + (down ? -8 : 8)) + ' L ' + ax + ' ' + tip + ' L ' + (ax + 6) + ' ' + (tip + (down ? -8 : 8)), fill: 'none', stroke: P.accent, strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+          active && h('text', { x: ax + 14, y: (y1 + y2) / 2 + 5, fontSize: 16, fontWeight: 800, fill: P.accent }, stepWord[i])));
+      }
+    });
+    var H = 8 + 3 * BH + 2 * GAPH;
+    var order = [];
+    for (var s = 0; s < 3; s++) {
+      var ii = m.route === 'down' ? s : 2 - s;
+      if (ii < m.lo || ii > m.hi) continue;
+      order.push(names[keys[ii]] + ' ' + valueText(keys[ii]));
+      var gi = m.route === 'down' ? ii : ii - 1;
+      if (s < 2 && gi >= m.lo && gi < m.hi && (m.route === 'down' ? ii < m.hi : ii > m.lo)) order.push(stepWord[gi]);
+    }
+    return h('figure', { 'data-uc-fig': 'molechain', 'data-mole-route': m.given + '>' + m.asked, className: 'mt-3 rounded-xl border border-slate-300 bg-white p-3', style: { margin: '12px 0 0' } },
+      h('figcaption', { className: 'text-sm font-bold text-slate-800' }, fill(t('stem.unitconvert.fig_mole_title', 'The mole chain for {formula}'), { formula: m.formula })),
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', style: { display: 'block', maxWidth: 520, marginTop: 6 },
+        'aria-label': fill(t('stem.unitconvert.fig_mole_aria', 'Mole chain for {formula}: {steps}.'), { formula: m.formula, steps: order.join(', ') }) }, parts),
+      h('p', { className: 'mt-1 text-xs text-slate-700' }, t('stem.unitconvert.fig_mole_key', 'Molar mass M links grams and moles. The Avogadro number Nₐ links moles and particles.')));
+  }
+
   window.__UnitConvertCore = Object.assign({}, window.__UnitConvertCore || {}, {
     factors: UNIT_FACTORS,
     defaultPairs: DEFAULT_PAIRS,
@@ -2188,7 +3061,36 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
     avogadro: AVOGADRO,
     avogadroExact: AVOGADRO_EXACT,
     everydayKinds: EVERYDAY_KINDS,
-    chemKinds: CHEM_KINDS
+    chemKinds: CHEM_KINDS,
+    // Pictures (2026-11-29)
+    dualScaleModel: dualScaleModel,
+    areaSquaresModel: areaSquaresModel,
+    ladderStripModel: ladderStripModel,
+    chainCancelModel: chainCancelModel,
+    chainUnitText: chainUnitText,
+    figPalette: ucFigPalette,
+    niceStep: ucNiceStep,
+    prefixPanelTabs: function() { return UC_PREFIX_PANEL_TABS.slice(); },
+    // Pictures, round 2 (2026-11-29)
+    areaStackPairs: AREA_STACK_PAIRS,
+    areaStackModel: areaStackModel,
+    stackerCount: stackerCount,
+    stackerPairFor: stackerPairFor,
+    stackerCategories: STACKER_CATEGORIES.slice(),
+    unitSizeBarsModel: unitSizeBarsModel,
+    timeBarModel: timeBarModel,
+    clockHandsModel: clockHandsModel,
+    hundredGridModel: hundredGridModel,
+    moneyItemCents: moneyItemCents,
+    centsPerDollar: CENTS_PER_DOLLAR,
+    moleChainModel: moleChainModel,
+    metricPrefixLayout: metricPrefixLayout,
+    metricPrefixX: metricPrefixX,
+    metricPrefixWrap: metricPrefixWrap,
+    metricPrefixHeight: metricPrefixHeight,
+    metricPrefixFocusModel: metricPrefixFocusModel,
+    metricPrefixCycleIndex: metricPrefixCycleIndex,
+    prefixes: _UC_PREFIXES
   });
 
   // Grade band from the host, or from the grade level when an older host
@@ -2251,6 +3153,9 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
   }
 
   var UNIT_CONVERT_TAB_ORDER = ['convert', 'table', 'quiz', 'wordproblem', 'magHunt', 'chain', 'estimate', 'ladder', 'everyday', 'chem'];
+  // The pico-to-tera scale shows only on the activities about prefixes and
+  // powers of ten; under the others it was moving decoration far below the work.
+  var UC_PREFIX_PANEL_TABS = ['convert', 'table', 'ladder', 'magHunt', 'chem'];
 
   // ── Stage C: band-aware learning path and tab order ──
   // UNIT_CONVERT_TAB_ORDER stays the stable shortcut order (digit n always
@@ -3871,6 +4776,11 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           if (tickable) for (var i = 1; i < Math.round(ratio); i++) ticks.push({ x: X0 + BW * i / ratio, major: (ratio >= 10 && i % 5 === 0) });
           var ratioText = fmtN(ratio);
           var desc = fill(t('stem.unitconvert.size_desc', 'One {big} equals {ratio} {small}. One {small} is 1/{ratio} of a {big}.'), { big: unitShort(cmp.big), small: unitShort(cmp.small), ratio: ratioText });
+          // Area units are squares: draw both to scale, so the side ratio shows.
+          var areaSq = d.category === 'area' ? areaSquaresModel(d.fromUnit, d.toUnit) : null;
+          if (areaSq) desc = areaSq.whole
+            ? fill(t('stem.unitconvert.size_area_whole', 'The big square is {n} small squares wide and {n} tall. {n} × {n} = {ratio}, so 1 {big} = {ratio} {small}.'), { n: fmtN(areaSq.n), ratio: ratioText, big: unitShort(cmp.big), small: unitShort(cmp.small) })
+            : fill(t('stem.unitconvert.size_area_any', 'Both squares are drawn to scale. 1 {big} covers the same space as {ratio} {small}.'), { ratio: ratioText, big: unitShort(cmp.big), small: unitShort(cmp.small) });
           var bigFill = isContrast ? '#000000' : (isDarkUI ? '#0b2a33' : '#cffafe');
           var bigStroke = isContrast ? '#ffff00' : (isDarkUI ? '#22d3ee' : '#0e7490');
           var smallFill = isContrast ? '#00ff00' : (isDarkUI ? '#818cf8' : '#4338ca');
@@ -3881,6 +4791,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               h('figcaption', { className: 'text-sm font-bold text-slate-800' }, t('stem.unitconvert.size_title', 'How big is one of each unit?')),
               h('span', { className: 'rounded-full px-2.5 py-0.5 text-xs font-extrabold border', style: isContrast ? { background: '#000000', color: '#ffff00', borderColor: '#ffff00', fontVariantNumeric: 'tabular-nums' } : isDarkUI ? { background: '#0b2a33', color: '#67e8f9', borderColor: '#0e7490', fontVariantNumeric: 'tabular-nums' } : { background: '#ecfeff', color: '#0e7490', borderColor: '#a5f3fc', fontVariantNumeric: 'tabular-nums' } }, '1 ' + unitShort(cmp.big) + ' = ' + ratioText + ' ' + unitShort(cmp.small))
             ),
+            areaSq ? ucAreaSquaresSvg(Object.assign(figEnv(), { title: t('stem.unitconvert.size_title', 'How big is one of each unit?'), desc: desc }), areaSq) :
             h('svg', { viewBox: '0 0 ' + W + ' 92', width: '100%', role: 'img', 'aria-labelledby': 'uc-size-title uc-size-desc', className: 'mt-2', style: { maxWidth: 520, display: 'block' } },
               h('title', { id: 'uc-size-title' }, t('stem.unitconvert.size_title', 'How big is one of each unit?')),
               h('desc', { id: 'uc-size-desc' }, desc),
@@ -3940,15 +4851,61 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 d: 'M ' + (X0 + drawSmallW) + ' 55 L ' + (X0 + drawSmallW) + ' 32',
                 fill: 'none', stroke: isDarkUI ? '#818cf8' : '#4f46e5', strokeWidth: 1.3, strokeDasharray: '3 2', strokeOpacity: 0.78, className: 'uc-bridge-dash'
               }),
-              h('text', { x: X0, y: 47, fontSize: 11, fill: labelFill, fontWeight: 700 }, '1 ' + unitShort(cmp.big)),
+              // Starts to the right of the dashed guide, which used to run through it.
+              h('text', { x: Math.min(X0 + drawSmallW + 6, W - 64), y: 47, fontSize: 11, fill: labelFill, fontWeight: 700, 'data-size-big-label': true }, '1 ' + unitShort(cmp.big)),
               !isContrast && h('rect', { x: X0 + 1, y: 57, width: drawSmallW, height: 20, rx: 3, fill: 'rgba(15,23,42,0.16)' }),
               h('rect', { x: X0, y: 55, width: drawSmallW, height: 20, rx: 3, fill: isContrast ? smallFill : 'url(#ucSmallGloss)', stroke: isContrast ? '#00ff00' : (isDarkUI ? '#c7d2fe' : '#312e81'), strokeWidth: isContrast ? 0 : 1 }),
               !isContrast && drawSmallW >= 8 && h('line', { x1: X0 + 2, y1: 57.5, x2: X0 + drawSmallW - 2, y2: 57.5, stroke: 'rgba(255,255,255,0.6)', strokeWidth: 1.2, strokeLinecap: 'round' }),
               h('text', { x: Math.min(X0 + drawSmallW + 6, W - 64), y: 69, fontSize: 11, fill: labelFill, fontWeight: 700 }, '1 ' + unitShort(cmp.small))
             ),
             h('p', { className: 'mt-1 text-sm text-slate-800' }, desc),
-            !tickable && h('p', { className: 'text-xs text-slate-700' }, t('stem.unitconvert.size_too_many', 'There are too many small units to draw each one, so only one is shown to scale.'))
+            ratio > 60 && !areaSq && h('p', { className: 'text-xs text-slate-700' }, t('stem.unitconvert.size_too_many', 'There are too many small units to draw each one, so only one is shown to scale.')),
+            areaSq && 132 / areaSq.side < 2.5 && h('p', { className: 'text-xs text-slate-700', 'data-area-tiny': true }, t('stem.unitconvert.size_area_tiny', 'The small square is too small to draw at this scale, so it is shown as a dot.'))
           );
+        }
+        // ── Pictures: shared drawing setup, and the two-scale instrument ──
+        function figEnv() { return { h: h, t: t, pal: ucFigPalette(isDarkUI, isContrast), unitShort: unitShort, fmt: fmt }; }
+        // The amount on a ruler, jug, thermometer or dial. While the result
+        // is hidden only the From scale is drawn; the To scale is not in the page.
+        function renderTwinFigure() {
+          if (!temperatureCheck.valid) return null;
+          var model = dualScaleModel(d.category, conversionValue, d.fromUnit, d.toUnit);
+          return model ? ucInstrumentFigure(figEnv(), model, hideConversionResult) : null;
+        }
+        // After an answer is in (right, or shown): the same conversion on an
+        // instrument. Only for problems that ARE one plain conversion: it is drawn
+        // only when convertUnitValue gives the problem's own answer.
+        function answeredTwinFigure(inputValue, from, to, answer, format) {
+          var catKey = categoryFor(from, to);
+          // Elapsed time is minutes to minutes: no conversion to draw.
+          if (from === to) return null;
+          if (!catKey || !Number.isFinite(Number(answer)) || !Number.isFinite(Number(inputValue))) return null;
+          var model = dualScaleModel(catKey, Number(inputValue), from, to);
+          if (!model || Math.abs(model.result - Number(answer)) > 1e-9 * Math.max(1, Math.abs(Number(answer)))) return null;
+          return ucInstrumentFigure(Object.assign(figEnv(), { fmt: format || fmt }), model, false);
+        }
+        // Time, money and mole problems get their own picture once an answer
+        // is in (right, or shown), never before: each one draws the answer.
+        function answeredItemFigure(item) {
+          if (!item || !item.answered) return null;
+          var env = figEnv(), p = item.params || {};
+          if (item.kind === 'hoursToMin' || item.kind === 'minToHours') {
+            var tb = timeBarModel(item.a);
+            return tb && tb.rows > 0 ? ucTimeBarFigure(env, tb) : null;
+          }
+          if (item.kind === 'elapsed' || item.kind === 'elapsedEnd') {
+            var s = Number(p.start), e = item.kind === 'elapsed' ? Number(p.end) : Number(item.a);
+            return Number.isFinite(s) && Number.isFinite(e) && e > s ? ucClockFigure(env, s, e) : null;
+          }
+          if (item.money) {
+            var g = hundredGridModel(moneyItemCents(item));
+            return g && g.cents > 0 ? ucHundredGridFigure(env, g) : null;
+          }
+          if (item.kind === 'mole') {
+            var mc = moleChainModel(item);
+            return mc ? ucMoleChainFigure(env, mc) : null;
+          }
+          return null;
         }
         // ── Guess first: slider, lock, then the guess-vs-true bars ──
         function guessText(k) {
@@ -4119,9 +5076,15 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
         // ── Unit stacker: tap or drag small blocks into one big unit ──
         function renderStacker() {
           var savedStack = d.stack && typeof d.stack === 'object' ? d.stack : {};
-          var pair = stackPairFor(d.category, d.fromUnit, d.toUnit, savedStack.pair);
-          var target = stackCount(pair);
+          var pair = stackerPairFor(d.category, d.fromUnit, d.toUnit, savedStack.pair);
+          // Temperature, speed, pressure and energy have no stacking picture here.
+          if (!pair) return h('section', { 'data-unit-stacker': 'none', 'aria-labelledby': 'uc-stack-title', className: 'mt-3 rounded-xl border border-slate-300 bg-white p-3' },
+            h('h4', { id: 'uc-stack-title', className: 'text-sm font-black text-slate-900' }, t('stem.unitconvert.stack_title_plain', 'Unit stacker')),
+            h('p', { className: 'mt-1 text-sm text-slate-800', 'data-stack-none': d.category }, fill(t('stem.unitconvert.stack_none_note', 'The unit stacker fills one big unit with small blocks. It works with {list}. Change the measurement to one of those to use it.'), {
+              list: STACKER_CATEGORIES.map(function(k) { return CATEGORIES[k] ? CATEGORIES[k].name : k; }).join(', ') })));
+          var target = stackerCount(pair);
           if (!target) return null;
+          var gridSide = pair.grid ? areaStackModel(pair).side : 0;
           var n = savedStack.pair === pair.id ? Math.max(0, Math.min(target, Math.round(Number(savedStack.n) || 0))) : 0;
           var full = n >= target;
           // While a guess about this same pair is still open, building it
@@ -4186,14 +5149,14 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           var blockFill = isContrast ? '#ffff00' : isDarkUI ? '#818cf8' : '#4338ca';
           var edge = isContrast ? '#000000' : isDarkUI ? '#0f172a' : '#ffffff';
           var blocks = [];
-          for (var i = 0; i < n; i++) blocks.push(h('div', { key: i, 'data-stack-block': true, style: { width: (100 / target) + '%', height: '100%', background: blockFill, backgroundImage: isContrast ? undefined : 'linear-gradient(180deg, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0.06) 45%, rgba(15,23,42,0.22) 100%)', boxShadow: isContrast ? ('inset -1px 0 0 ' + edge) : ('inset 0 1.5px 0 rgba(255,255,255,0.5), inset -1px 0 0 ' + edge), flexShrink: 0 } }));
+          for (var i = 0; i < n; i++) blocks.push(h('div', { key: i, 'data-stack-block': true, style: { width: gridSide ? '100%' : (100 / target) + '%', height: '100%', background: blockFill, backgroundImage: isContrast ? undefined : 'linear-gradient(180deg, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0.06) 45%, rgba(15,23,42,0.22) 100%)', boxShadow: isContrast ? ('inset -1px 0 0 ' + edge) : ('inset 0 1.5px 0 rgba(255,255,255,0.5), inset -1px 0 0 ' + edge), flexShrink: 0 } }));
           return h('section', { 'data-unit-stacker': pair.id, 'aria-labelledby': 'uc-stack-title', className: 'mt-3 rounded-xl border border-slate-300 bg-white p-3' },
             h('h4', { id: 'uc-stack-title', className: 'text-sm font-black text-slate-900' },
               fill(t('stem.unitconvert.stack_title', 'Unit stacker: fill 1 {big} with {small} blocks'), { big: big, small: small })),
             h('label', { htmlFor: 'uc-stack-pair', className: 'mt-2 block text-xs font-bold text-slate-800' }, t('stem.unitconvert.stack_pair_label', 'Blocks and bar')),
             h('select', { id: 'uc-stack-pair', value: pair.id, onChange: function(e) { upd('stack', { pair: e.target.value, n: 0 }); },
               className: 'mt-1 w-full max-w-xs min-h-[2.75rem] rounded border border-slate-500 bg-white px-2 text-sm text-slate-800' },
-              STACK_PAIRS.filter(function(p) { return stackCount(p) > 0; }).map(function(p) {
+              STACK_PAIRS.concat(AREA_STACK_PAIRS).filter(function(p) { return stackerCount(p) > 0; }).map(function(p) {
                 return h('option', { key: p.id, value: p.id }, fill(t('stem.unitconvert.stack_pair_option', '{small} blocks into 1 {big}'), { small: unitShort(p.small), big: unitShort(p.big) }));
               })),
             blocked
@@ -4202,11 +5165,15 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                   h('p', { className: 'text-xs font-bold text-slate-800 mb-1' }, fill(t('stem.unitconvert.stack_bar_label', 'One {big}'), { big: big })),
                   h('div', {
                     id: 'uc-stack-bar', 'data-stack-bar': true, 'data-stack-full': full ? 'true' : 'false', role: 'img',
-                    'aria-label': full
+                    'aria-label': gridSide
+                      ? fill(t('stem.unitconvert.stack_grid_aria', 'A 1 {big} square, {side} blocks wide and {side} blocks tall, with {n} {small} blocks in it.'), { big: big, side: gridSide, n: fmtN(n), small: small })
+                      : full
                       ? fill(t('stem.unitconvert.stack_bar_full_aria', 'The 1 {big} bar is full: {n} {small} blocks.'), { big: big, n: fmtN(n), small: small })
                       : fill(t('stem.unitconvert.stack_bar_aria', 'A 1 {big} bar with {n} {small} blocks in it.'), { big: big, n: fmtN(n), small: small }),
                     onClick: function() { if (!full) addBlocks(1); },
-                    style: { display: 'flex', height: 36, border: '3px solid ' + (full ? (isContrast ? '#00ff00' : isDarkUI ? '#34d399' : '#047857') : (isContrast ? '#ffffff' : isDarkUI ? '#94a3b8' : '#475569')), borderRadius: 6, background: isContrast ? '#000000' : isDarkUI ? '#0f172a' : '#f8fafc', overflow: 'hidden', cursor: full ? 'default' : 'pointer' }
+                    'data-stack-grid': gridSide ? gridSide : undefined,
+                    // Area: a square of side x side small squares, filled row by row.
+                    style: gridSide ? { display: 'grid', gridTemplateColumns: 'repeat(' + gridSide + ', 1fr)', gridAutoRows: (100 / gridSide) + '%', width: '100%', maxWidth: 240, aspectRatio: '1 / 1', alignContent: 'start', border: '3px solid ' + (full ? (isContrast ? '#00ff00' : isDarkUI ? '#34d399' : '#047857') : (isContrast ? '#ffffff' : isDarkUI ? '#94a3b8' : '#475569')), borderRadius: 4, background: isContrast ? '#000000' : isDarkUI ? '#0f172a' : '#f8fafc', backgroundImage: isContrast ? undefined : 'linear-gradient(' + (isDarkUI ? 'rgba(148,163,184,0.35)' : 'rgba(71,85,105,0.28)') + ' 1px, transparent 1px), linear-gradient(90deg, ' + (isDarkUI ? 'rgba(148,163,184,0.35)' : 'rgba(71,85,105,0.28)') + ' 1px, transparent 1px)', backgroundSize: (100 / gridSide) + '% ' + (100 / gridSide) + '%', overflow: 'hidden', cursor: full ? 'default' : 'pointer' } : { display: 'flex', height: 36, border: '3px solid ' + (full ? (isContrast ? '#00ff00' : isDarkUI ? '#34d399' : '#047857') : (isContrast ? '#ffffff' : isDarkUI ? '#94a3b8' : '#475569')), borderRadius: 6, background: isContrast ? '#000000' : isDarkUI ? '#0f172a' : '#f8fafc', overflow: 'hidden', cursor: full ? 'default' : 'pointer' }
                   }, blocks),
                   h('div', { className: 'mt-2 flex flex-wrap items-center gap-2' },
                     h('button', { type: 'button', 'data-stack-source': true,
@@ -4240,7 +5207,10 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                     var pair = DEFAULT_PAIRS[k];
                     _unitConvertWordProblemRequestId += 1;
                     setLabToolData(function(prev) {
-                      return Object.assign({}, prev, { unitConvert: Object.assign({}, (prev || {}).unitConvert, {
+                      var was = ((prev || {}).unitConvert || {});
+                      return Object.assign({}, prev, { unitConvert: Object.assign({}, was, {
+                        // A new measurement starts its own stacker.
+                        stack: was.category === k ? was.stack : null,
                         category: k,
                         fromUnit: pair[0],
                         toUnit: pair[1],
@@ -4342,6 +5312,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 className: 'mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-center text-sm font-bold text-red-800'
               }, '⚠️ ' + temperatureCheck.message),
 
+              renderTwinFigure(),
               renderGuessPanel(),
               renderCategoryPicker(),
 
@@ -4462,7 +5433,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                     key: pr.tag, type: 'button', 'aria-pressed': active,
                     onClick: function() {
                       stemBeep && stemBeep(520, 0.05);
-                      upd({ category: pr.cat, fromUnit: pr.from, toUnit: pr.to, value: pr.val, valueDraft: null, conversionRevealSignature: null });
+                      upd(Object.assign({ category: pr.cat, fromUnit: pr.from, toUnit: pr.to, value: pr.val, valueDraft: null, conversionRevealSignature: null }, pr.cat !== d.category ? { stack: null } : {}));
                     },
                     className: 'min-h-[2.75rem] px-3 py-1.5 rounded-full text-xs font-bold border transition',
                     style: isContrast
@@ -4489,58 +5460,8 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             !hideConversionResult && temperatureCheck.valid && unitSizeModel(),
             renderStacker(),
 
-            // Temperature thermometer visual — borosilicate glass tubes with glowing thermal columns & meniscus
-            d.category === 'temperature' && temperatureCheck.valid && Number.isFinite(result) && h('div', { className: 'mt-3 bg-slate-50 rounded-xl border p-4 flex items-center justify-center gap-8 sm:gap-10', role: 'img', 'aria-label': fill(t('stem.unitconvert.thermo_aria', 'Two thermometers at the same temperature: {value} {from} and {result} {to}.'), { value: formatTemperatureNumber(conversionValue), from: d.fromUnit, result: formatTemperatureNumber(result), to: d.toUnit }) },
-              (function() {
-                var toCelsius = function(val, unit) {
-                  if (unit === '°C') return val;
-                  if (unit === '°F') return (val - 32) * 5 / 9;
-                  return val - 273.15;
-                };
-                var thermo = function(val, unit, color, glowHex) {
-                  var pct = Math.min(100, Math.max(4, ((toCelsius(val, unit) + 50) / 150) * 100));
-                  return h('div', { key: unit + color, className: 'text-center' },
-                    h('p', { className: 'text-xs font-bold mb-1.5', style: { color: isContrast ? '#ffff00' : (isDarkUI ? '#f1f5f9' : '#0f172a'), fontVariantNumeric: 'tabular-nums' } }, formatUnitNumber(val, 4) + ' ' + unit),
-                    h('div', { className: 'relative w-10 h-32 mx-auto rounded-full overflow-hidden border-2', style: {
-                      background: isContrast ? '#000000' : (isDarkUI ? 'linear-gradient(90deg, #0f172a 0%, #1e293b 45%, #0f172a 100%)' : 'linear-gradient(90deg, #cbd5e1 0%, #f8fafc 42%, #e2e8f0 100%)'),
-                      borderColor: isContrast ? '#ffffff' : (isDarkUI ? '#64748b' : '#94a3b8'),
-                      boxShadow: isContrast ? undefined : 'inset 2px 0 4px rgba(255,255,255,0.65), inset -2px 0 4px rgba(15,23,42,0.16), 0 4px 10px rgba(15,23,42,0.14)'
-                    } },
-                      // Glowing liquid thermal column with subtle thermal-convection glow
-                      h('div', { className: 'uc-thermal-col absolute bottom-0 left-1 right-1 rounded-t-full transition-all motion-reduce:transition-none duration-700', style: {
-                        backgroundColor: isContrast ? '#ffff00' : color,
-                        backgroundImage: isContrast ? undefined : ('linear-gradient(90deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 38%, rgba(15,23,42,0.22) 100%)'),
-                        boxShadow: isContrast ? undefined : ('0 0 12px ' + glowHex + ', inset 0 2px 3px rgba(255,255,255,0.65)'),
-                        height: pct + '%'
-                      } }),
-                      // Borosilicate glass vertical specular reflection streak
-                      !isContrast && h('div', { 'aria-hidden': 'true', style: { position: 'absolute', top: 6, bottom: 6, left: 4, width: 4, borderRadius: 999, background: 'linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.16))', pointerEvents: 'none' } }),
-                      // Fine etched laboratory graduation ticks (major + minor)
-                      [12.5, 25, 37.5, 50, 62.5, 75, 87.5].map(function(tk, idx) {
-                        var isMajor = idx % 2 === 1;
-                        return h('div', { key: tk, 'aria-hidden': 'true', style: { position: 'absolute', left: isMajor ? 0 : '50%', right: 0, bottom: tk + '%', height: isMajor ? 1.5 : 1, background: isContrast ? '#ffffff' : (isDarkUI ? 'rgba(241,245,249,0.42)' : 'rgba(15,23,42,0.34)'), pointerEvents: 'none' } });
-                      })
-                    ),
-                    // Sculpted spherical glass bulb with specular catchlight & thermal glow
-                    h('div', { className: 'relative w-11 h-11 rounded-full mx-auto -mt-2 border-2', style: {
-                      backgroundColor: isContrast ? '#ffff00' : color,
-                      backgroundImage: isContrast ? undefined : 'radial-gradient(circle at 32% 28%, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.18) 30%, transparent 52%, rgba(15,23,42,0.34) 100%)',
-                      borderColor: isContrast ? '#ffffff' : (isDarkUI ? '#94a3b8' : '#64748b'),
-                      boxShadow: isContrast ? undefined : ('0 0 14px ' + glowHex + ', 0 4px 10px rgba(15,23,42,0.22)')
-                    } })
-                  );
-                };
-                return [
-                  thermo(conversionValue, d.fromUnit, isDarkUI ? '#22d3ee' : '#0891b2', 'rgba(34,211,238,0.55)'),
-                  h('svg', { key: 'arr', width: 44, height: 34, viewBox: '0 0 44 34', className: 'mt-4 shrink-0', 'aria-hidden': 'true' },
-                    h('path', { d: 'M 4 22 Q 22 4 38 20', fill: 'none', stroke: isContrast ? '#ffff00' : (isDarkUI ? '#38bdf8' : '#0e7490'), strokeWidth: isContrast ? 2.5 : 6, strokeOpacity: isContrast ? 1 : 0.16, strokeLinecap: 'round' }),
-                    h('path', { d: 'M 4 22 Q 22 4 38 20', fill: 'none', stroke: isContrast ? '#ffff00' : (isDarkUI ? '#67e8f9' : '#0e7490'), strokeWidth: 2.2, strokeLinecap: 'round', strokeDasharray: '4 2.5', className: isContrast ? undefined : 'uc-bridge-dash' }),
-                    h('path', { d: 'M 33 13 L 40 21 L 31 22', fill: 'none', stroke: isContrast ? '#ffff00' : (isDarkUI ? '#67e8f9' : '#0e7490'), strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' })
-                  ),
-                  thermo(result, d.toUnit, isDarkUI ? '#a5b4fc' : '#4f46e5', 'rgba(129,140,248,0.55)')
-                ];
-              })()
-            ),
+            // (The two side-by-side thermometers are gone: the two-scale thermometer
+            // in renderTwinFigure shows the same reading against both scales.)
 
             // Real-world reference
             !hideConversionResult && refText && h('div', { className: 'mt-3 bg-amber-50 rounded-xl border border-amber-200 p-3 text-center' },
@@ -4628,6 +5549,8 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
         // ═══ VIEW: ALL UNITS TABLE ═══
         function renderTable() {
+          var bars = unitSizeBarsModel(d.category);
+          var barRow = function(u) { return bars ? bars.rows.filter(function(r) { return r.unit === u; })[0] : null; };
           return h('div', { key: 'table' },
             h('div', { className: 'bg-white rounded-xl border border-slate-400 overflow-hidden' },
               h('div', { className: 'bg-slate-50 border-b border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2' },
@@ -4654,6 +5577,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 role: 'alert',
                 className: 'm-3 rounded-lg border border-red-300 bg-red-50 p-3 text-center text-sm font-bold text-red-800'
               }, '⚠️ ' + temperatureCheck.message),
+              temperatureCheck.valid && bars && ucUnitSizeKey(figEnv(), bars),
               temperatureCheck.valid && h('table', { className: 'w-full text-sm' },
                 h('caption', { className: 'sr-only' }, fill(t('stem.unitconvert.table_caption', '{category}: {value} {unit} written in every unit'), { category: cat.name, value: fmtValue, unit: unitShort(d.fromUnit) })),
                 h('thead', null,
@@ -4668,7 +5592,8 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                     var val = convert(conversionValue, d.fromUnit, u);
                     var isFrom = u === d.fromUnit;
                     return h('tr', { key: u, className: (isFrom ? 'bg-cyan-50 ' : i % 2 === 0 ? 'bg-white ' : 'bg-slate-50 ') + 'border-b border-slate-100' },
-                      h('th', { scope: 'row', className: 'text-left px-4 py-2 font-bold ' + (isFrom ? 'text-cyan-800' : 'text-slate-700') }, unitOption(u) + (isFrom ? ' ' + t('stem.unitconvert.table_start_marker', '(start)') : '')),
+                      h('th', { scope: 'row', className: 'text-left px-4 py-2 font-bold ' + (isFrom ? 'text-cyan-800' : 'text-slate-700') }, unitOption(u) + (isFrom ? ' ' + t('stem.unitconvert.table_start_marker', '(start)') : ''),
+                        barRow(u) && ucUnitSizeBar(figEnv(), bars, barRow(u))),
                       h('td', { className: 'px-4 py-2 text-right font-mono ' + (isFrom ? 'text-cyan-800 font-bold' : 'text-slate-700') }, fmt(val)),
                       h('td', { className: 'px-4 py-2 text-right' },
                         !isFrom && h('button', { type: 'button', 'aria-label': fill(t('stem.unitconvert.use_unit', 'Convert to {unit}'), { unit: unitOption(u) }),
@@ -4911,7 +5836,9 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                   ? fill(t('stem.unitconvert.prediction_was_right', 'Your prediction was right: the answer is {dir}.'), { dir: predictLabels[item.direction].toLowerCase() })
                   : fill(t('stem.unitconvert.prediction_was_off', 'Your prediction was {pred}, but the answer is {dir}. Compare the size of the two units.'), { pred: (predictLabels[item.predict] || '').toLowerCase(), dir: predictLabels[item.direction].toLowerCase() })),
                 h('p', { className: 'mt-2 text-xs font-black uppercase tracking-wider text-slate-700' }, t('stem.unitconvert.worked_solution', 'Worked solution')),
-                stepsList(item.steps, t('stem.unitconvert.worked_solution', 'Worked solution'))
+                stepsList(item.steps, t('stem.unitconvert.worked_solution', 'Worked solution')),
+                answeredTwinFigure(item.inputValue, item.fromUnit, item.toUnit, item.a, fmtN),
+                answeredItemFigure(item)
               )
             ),
 
@@ -5026,7 +5953,8 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               (d.wordProblemSolved || d.wordProblemRevealed) && h('section', { className: 'mt-4 rounded-lg border border-emerald-300 bg-emerald-50 p-4', 'aria-labelledby': 'unitconvert-worked-answer-title' },
                 h('h4', { id: 'unitconvert-worked-answer-title', className: 'text-xs font-black uppercase tracking-wider text-emerald-800' }, t('stem.unitconvert.worked_answer', 'Worked answer')),
                 h('p', { className: 'mt-1 text-lg font-black text-emerald-900' }, fmt(wordProblem.answer) + ' ' + unitShort(wordProblem.unit)),
-                h('p', { className: 'mt-2 text-sm leading-relaxed text-slate-700' }, wordProblem.explanation)
+                h('p', { className: 'mt-2 text-sm leading-relaxed text-slate-700' }, wordProblem.explanation),
+                answeredTwinFigure(wordProblem.inputValue, wordProblem.fromUnit, wordProblem.toUnit, wordProblem.answer, fmt)
               ),
               h('div', { className: 'mt-4 flex flex-wrap gap-2' },
                 !d.wordProblemSolved && !d.wordProblemRevealed && (d.wordProblemHintLevel || 0) < hints.length && hintButton((d.wordProblemHintLevel || 0) + 1, hints.length, showNextWordProblemHint),
@@ -5072,6 +6000,10 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             medium: { color: '#fcd34d', bg: '#2b1e07', border: '#d97706' }, large: { color: '#fca5a5', bg: '#2d1215', border: '#ef4444' },
             massive: { color: '#c4b5fd', bg: '#1e1638', border: '#8b5cf6' }
           }[mag]);
+          var mhS = Math.max(-18, Math.min(24, Math.round(Number(iq.sourceExp)) || 0)), mhT = Math.max(-18, Math.min(24, Math.round(Number(iq.targetExp)) || 0));
+          mpFocus = { from: mhS, to: mhT,
+            line1: fill(t('stem.unitconvert.mp_focus_mag', '○ Source: {s}   ▼ Target: {e}'), { s: '10' + superscriptInt(mhS), e: '10' + superscriptInt(mhT) }),
+            line2: (mhS < -12 || mhS > 12 || mhT < -12 || mhT > 12) ? t('stem.unitconvert.mp_focus_mag_off', 'An arrow at an end means that power is past pico or tera.') : t('stem.unitconvert.mp_focus_mag_note', 'The marks follow the two sliders.') };
           return h('div', { key: 'mh', className: 'p-3' },
             h('div', { className: 'p-4 rounded-xl bg-white border border-cyan-300 space-y-3' },
               h('h3', { className: 'text-sm font-black text-cyan-700' }, t('stem.unitconvert.magnitude_discovery', '⚙️ Magnitude discovery')),
@@ -5081,6 +6013,8 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 h('div', { className: 'text-[0.6875rem] text-slate-700 mt-1' }, mm.desc),
                 h('div', { className: 'text-[0.625rem] text-slate-600 mt-1 font-mono' }, '10^' + iq.sourceExp + ' → 10^' + iq.targetExp + ' (Δ ' + diff + ' OOM)')
               ),
+              // Shows only the two powers the sliders are set to (no band map, no answer).
+              ucMagFigure(figEnv(), iq.sourceExp, iq.targetExp),
               h('div', { className: 'grid grid-cols-2 gap-3' },
                 [{ k: 'sourceExp', l: t('stem.unitconvert.mag_source_exp', 'Source power of ten, 10^') }, { k: 'targetExp', l: t('stem.unitconvert.mag_target_exp', 'Target power of ten, 10^') }].map(function(s) {
                   return h('div', { key: s.k },
@@ -5153,6 +6087,13 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               !chainValueOk && h('p', { role: 'alert', className: 'mt-2 text-xs font-bold text-red-700' }, t('stem.unitconvert.chain_value_invalid', 'Enter a number that is 0 or more.')),
               h('p', { className: 'mt-3 text-sm text-slate-800' }, fill(t('stem.unitconvert.chain_instructions', 'Multiply {value} {from} by fractions that each equal 1 (top and bottom are the same amount). Arrange each one so the unit you do not want is on the opposite side and cancels, until only {to} is left.'), { value: chainValueOk ? fmtN(chainValueState.value) : '?', from: unitShort(chainFrom), to: unitShort(chainTo) })),
 
+              // The chain typeset as fractions. Cancel marks appear only after
+              // Check my chain, and only for results where the units were judged.
+              ucChainFigure(figEnv(), chainCancelModel(chainFrom, chainSteps), {
+                steps: chainSteps, startText: chainValueOk ? fmtN(chainValueState.value) : '?', toText: unitShort(chainTo),
+                showCancel: !!res && (res.ok || ['leftover', 'needPower', 'upsideDown', 'noCancel'].indexOf(res.code) !== -1), ok: !!(res && res.ok),
+                resultText: res && res.ok && chainValueOk ? fmtN(resultValue) + ' ' + unitShort(chainTo) : ''
+              }),
               h('ol', { className: 'mt-3 space-y-3', 'aria-label': t('stem.unitconvert.chain_factors', 'Conversion factors') },
                 chainSteps.map(function(step, i) {
                   var nLabel = i + 1;
@@ -5291,7 +6232,8 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                         ? fill(t('stem.unitconvert.est_wrong', 'Not quite: about {about} {unit} is closer.'), { about: fmtN(item.options[item.correctIndex].value), unit: unitShort(item.options[item.correctIndex].unit) })
                         : fill(t('stem.unitconvert.est_wrong', 'Not quite: about {about} {unit} is closer.'), { about: fmtN(item.correct), unit: unitShort(item.to) })),
                     compareFeedback,
-                    h('p', { className: 'mt-1 text-sm text-slate-800' }, why)
+                    h('p', { className: 'mt-1 text-sm text-slate-800' }, why),
+                    !isCompare && item.type === 'convert' && answeredTwinFigure(item.value, item.from, item.to, item.exact, function(x) { return formatUnitNumber(x, 4); })
                   ))
               ),
               h('p', { className: 'mt-3 text-xs text-slate-700' }, fill(t('stem.unitconvert.est_count', 'Good estimates so far: {n}'), { n: d.estimateCorrect || 0 }))
@@ -5379,7 +6321,11 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 ? t('stem.unitconvert.ladder_moved_right', 'The decimal point moved {n} places to the right: × {factor}. A smaller unit needs a bigger number.')
                 : t('stem.unitconvert.ladder_moved_left', 'The decimal point moved {n} places to the left: ÷ {factor}. A bigger unit needs a smaller number.'), { n: Math.abs(placesFromStart), factor: factorText });
           var gap = function(i) { return Math.pow(10, rungs[i].exp - rungs[i + 1].exp); };
-          var inkSoft = isDarkUI ? '#cbd5e1' : '#334155';
+          var inkSoft = isContrast ? '#ffffff' : isDarkUI ? '#cbd5e1' : '#334155';
+          var powOf = function(r) { return '10' + superscriptInt(r.exp); };
+          mpFocus = { from: startR.exp, to: atR.exp,
+            line1: fill(t('stem.unitconvert.mp_focus_ladder', '○ Start: {start} ({sp})   ▼ Now: {now} ({np})'), { start: unitOf(startR), sp: powOf(startR), now: unitOf(atR), np: powOf(atR) }),
+            line2: t('stem.unitconvert.mp_focus_ladder_note', 'The marks follow your rung on the ladder.') };
           return h('div', { key: 'ladder' },
             h('div', { className: 'rounded-xl border-2 border-cyan-200 bg-white p-4' },
               h('div', { className: 'flex flex-wrap items-end gap-3' },
@@ -5399,6 +6345,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               ),
               !ok && h('p', { id: 'uc-ladder-value-error', role: 'alert', className: 'mt-2 text-xs font-bold text-red-700' }, t('stem.unitconvert.chain_value_invalid', 'Enter a number that is 0 or more.')),
               h('p', { className: 'mt-3 text-sm text-slate-800' }, t('stem.unitconvert.ladder_intro', 'Each step down the ladder is a unit 10 times smaller, so the number is multiplied by 10. Each step up divides by 10. Use the arrow keys or click a rung.')),
+              ok && ucLadderStripFigure(figEnv(), ladderStripModel(st.value, startR.exp, atR.exp, rungs), { base: base, unitNow: unitOf(atR), unitStart: unitOf(startR), valueText: fmtN(st.value), readingText: fmtN(valueAt(at)) }),
               h('div', { className: 'mt-3 grid gap-4 sm:grid-cols-2' },
                 h('div', { role: 'radiogroup', 'aria-label': t('stem.unitconvert.ladder_label', 'Metric prefix ladder'), 'data-prefix-ladder': true, className: 'flex flex-col' },
                   rungs.map(function(r, i) {
@@ -5463,7 +6410,11 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               h('p', { className: 'font-black' }, t('stem.unitconvert.day_remember', 'Remember')),
               h('ul', { className: 'mt-1 list-disc pl-5 space-y-0.5' },
                 h('li', null, t('stem.unitconvert.day_fact_hour', '1 hour = 60 minutes. Time does not go in hundreds.')),
-                h('li', null, t('stem.unitconvert.day_fact_dollar', '1 dollar = 100 cents. Money does go in hundreds: $2.75 is 275 cents.')))),
+                h('li', null, t('stem.unitconvert.day_fact_dollar', '1 dollar = 100 cents. Money does go in hundreds: $2.75 is 275 cents.'))),
+              // The two facts as pictures: one hour of minutes, one dollar of cents.
+              h('div', { className: 'mt-2 grid gap-2 sm:grid-cols-2', 'data-day-remember-figs': true },
+                ucTimeBarFigure(figEnv(), timeBarModel(UNIT_FACTORS.time.hr / UNIT_FACTORS.time.min), { title: t('stem.unitconvert.fig_time_one_hour', '1 hour is 60 minutes'), noSum: true }),
+                ucHundredGridFigure(figEnv(), hundredGridModel(CENTS_PER_DOLLAR), { title: t('stem.unitconvert.fig_money_one_dollar', '1 dollar is 100 cents'), noSum: true }))),
             practiceSlotHeader('everyday', t('stem.unitconvert.day_start', '🕒 Start time and money practice'), t('stem.unitconvert.new_problem_btn', '🔄 New problem')),
             !item && h('p', { className: 'text-sm text-slate-700' }, t('stem.unitconvert.day_intro', 'Change hours and minutes, find elapsed time on a number line, and change cents and dollars. New problems every time.')),
             item && renderPracticeItem(item, 'everyday')
@@ -5704,6 +6655,8 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
         };
         if (PLAIN_35[tab]) meta = Object.assign({}, meta, PLAIN_35[tab]);
         var introHeadColor = 'rgb(' + [16, 8, 0].map(function (sh) { var ch = parseInt(meta.accent.slice(1), 16) >> sh & 255; return Math.round(isDarkUI ? ch * 0.4 + 255 * 0.6 : ch * 0.55); }).join(',') + ')';
+        // The ladder and Compare scales tell the prefix canvas what to mark.
+        var mpFocus = null;
         var tabContent = tab === 'convert' ? renderConvert()
           : tab === 'table' ? renderTable()
           : tab === 'quiz' ? renderPractice()
@@ -5720,6 +6673,23 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           footerText: t('stem.unitconvert.prefix_footer', 'These prefixes step by 1,000. Centi (10⁻²) and deci (10⁻¹) sit in between.'),
           examples: { pico: t('stem.unitconvert.prefix_ex_pico', 'pm = bond lengths'), nano: t('stem.unitconvert.prefix_ex_nano', 'nm = wavelengths of light'), micro: t('stem.unitconvert.prefix_ex_micro', 'µm = bacteria'), milli: t('stem.unitconvert.prefix_ex_milli', 'mm = grains of sand'), base: t('stem.unitconvert.prefix_ex_base', 'meter, second, gram, ampere'), kilo: t('stem.unitconvert.prefix_ex_kilo', 'km = walking distance'), mega: t('stem.unitconvert.prefix_ex_mega', 'Mm = continents'), giga: t('stem.unitconvert.prefix_ex_giga', 'Gm = Sun to Earth'), tera: t('stem.unitconvert.prefix_ex_tera', 'Tm = Sun to Jupiter') }
         };
+        // Pause / step state for the prefix scale, and reduced motion followed live.
+        var mpPausedPair = React.useState(false), mpPaused = mpPausedPair[0], setMpPaused = mpPausedPair[1];
+        var mpIdxPair = React.useState(4), mpIdx = Math.max(0, Math.min(_UC_PREFIXES.length - 1, Math.round(Number(mpIdxPair[0]) || 0))), setMpIdx = mpIdxPair[1];
+        // The canvas itself listens for the reduced-motion setting (only while it is shown).
+        var mpRmPair = React.useState(_ucReducedMotionNow), mpReduced = mpRmPair[0];
+        var mpSetRmRef = React.useRef(null);
+        mpSetRmRef.current = mpRmPair[1];
+        var mpFocusNow = (tab === 'ladder' || tab === 'magHunt') && mpFocus ? mpFocus : null;
+        var mpElRef = React.useRef(null);
+        var mpCtlRef = React.useRef(null);
+        mpCtlRef.current = { paused: mpPaused, idx: mpIdx, focus: mpFocusNow };
+        var mpFocusKey = mpFocusNow ? [mpFocusNow.from, mpFocusNow.to, mpFocusNow.line1].join('|') : '';
+        React.useEffect(function() {
+          var el = mpElRef.current;
+          if (el && el._mpKick) el._mpKick();
+          // A still frame is redrawn when the theme changes too.
+        }, [mpPaused, mpIdx, mpFocusKey, mpReduced, isContrast]);
         var mpCanvasRef = React.useCallback(function(cvEl) {
           if (!cvEl) {
             try { if (window.__alloMetricPrefixCleanup) window.__alloMetricPrefixCleanup(); } catch (e) {}
@@ -5728,25 +6698,40 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           if (cvEl._mpCleanup) cvEl._mpCleanup();
           else if (cvEl._mpAnim) { cancelAnimationFrame(cvEl._mpAnim); cvEl._mpAnim = null; }
           try { if (window.__alloMetricPrefixCleanup && window.__alloMetricPrefixCleanup !== cvEl._mpCleanup) window.__alloMetricPrefixCleanup(); } catch (e) {}
+          mpElRef.current = cvEl;
           var c2 = cvEl.getContext('2d');
           if (!c2) return;
           var W = cvEl.offsetWidth || 600;
           var H = cvEl.offsetHeight || 180;
-          cvEl.width = W * 2; cvEl.height = H * 2;
-          if (c2.setTransform) c2.setTransform(2, 0, 0, 2, 0, 0);
-          else c2.scale(2, 2);
+          var L = metricPrefixLayout(W, 1);
+          var offY = 0;
+          var footLines = [];
           var start = performance.now();
           var alive = true;
           var reducedMotion = false;
+          var stillNow = false;
           var ro = null;
           try { reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+          var cyc = { idx: 4, from: 4, playAt: null, ringAt: -1, last: -1 };
+          function measureWith(px) {
+            return function(s) {
+              if (typeof c2.measureText === 'function') { c2.font = 'bold ' + px + 'px sans-serif'; var mt = c2.measureText(String(s)); if (mt && mt.width > 0) return mt.width; }
+              return String(s).length * px * 0.55;
+            };
+          }
           function isMetricPrefixHidden() { return typeof document !== 'undefined' && !!document.hidden; }
+          function isMetricPrefixFull() {
+            var st = cvEl.parentNode;
+            if (!st || typeof document === 'undefined') return false;
+            return !!((st.hasAttribute && st.hasAttribute('data-allo-fullscreen-active')) || document.fullscreenElement === st || document.webkitFullscreenElement === st);
+          }
           function cancelMetricPrefixFrame() {
             if (cvEl._mpAnim && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(cvEl._mpAnim);
             cvEl._mpAnim = null;
           }
           function scheduleMetricPrefixFrame() {
             if (!alive || reducedMotion || cvEl._mpAnim || isMetricPrefixHidden()) return;
+            if (stillNow) return;
             if (typeof requestAnimationFrame !== 'function') return;
             cvEl._mpAnim = requestAnimationFrame(drawMp);
           }
@@ -5754,9 +6739,15 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             alive = false;
             cancelMetricPrefixFrame();
             if (ro) ro.disconnect();
-            if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onMetricPrefixVisibilityChange);
+            if (typeof document !== 'undefined') {
+              document.removeEventListener('visibilitychange', onMetricPrefixVisibilityChange);
+              document.removeEventListener('fullscreenchange', resizeMetricPrefixCanvas);
+            }
+            if (rmMq) { if (rmMq.removeEventListener) rmMq.removeEventListener('change', onMetricPrefixMotionChange); else if (rmMq.removeListener) rmMq.removeListener(onMetricPrefixMotionChange); }
             if (window.__alloMetricPrefixCleanup === cvEl._mpCleanup) window.__alloMetricPrefixCleanup = null;
+            if (mpElRef.current === cvEl) mpElRef.current = null;
             cvEl._mpCleanup = null;
+            cvEl._mpKick = null;
             cvEl._mpRO = null;
           }
           function onMetricPrefixVisibilityChange() {
@@ -5765,190 +6756,232 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             if (isMetricPrefixHidden()) cancelMetricPrefixFrame();
             else { cancelMetricPrefixFrame(); drawMp(); }
           }
-          function resizeMetricPrefixCanvas() {
-            if (!alive || !cvEl.isConnected) { cleanupMetricPrefixCanvas(); return; }
-            cancelMetricPrefixFrame();
-            W = cvEl.offsetWidth || 600; H = cvEl.offsetHeight || 180;
+          // The canvas is as tall as its text needs (12 px and up); in
+          // fullscreen it fills the stage and everything is drawn larger.
+          function sizeMetricPrefixCanvas() {
+            W = cvEl.offsetWidth || 600;
+            var labels = mpLabelsRef.current || {};
+            var base = metricPrefixLayout(W, 1);
+            var need = metricPrefixHeight(base, metricPrefixWrap(labels.footerText || '', W - base.pad * 2, measureWith(base.fonts.foot)).length);
+            var full = isMetricPrefixFull();
+            if (cvEl.style) { cvEl.style.flex = full ? '1 1 auto' : '0 0 auto'; cvEl.style.height = full ? '' : need + 'px'; cvEl.style.minHeight = full ? '0' : ''; }
+            var avail = full ? (cvEl.offsetHeight || need) : need;
+            var k = full ? Math.min(avail / need, base.cellW / 50) : 1;
+            L = metricPrefixLayout(W, k);
+            footLines = metricPrefixWrap(labels.footerText || '', W - L.pad * 2, measureWith(L.fonts.foot));
+            H = full ? avail : metricPrefixHeight(L, footLines.length);
+            offY = Math.max(0, (H - metricPrefixHeight(L, footLines.length)) / 2);
             cvEl.width = W * 2; cvEl.height = H * 2;
             if (c2.setTransform) c2.setTransform(2, 0, 0, 2, 0, 0);
             else c2.scale(2, 2);
+          }
+          function resizeMetricPrefixCanvas() {
+            if (!alive || !cvEl.isConnected) { cleanupMetricPrefixCanvas(); return; }
+            cancelMetricPrefixFrame();
+            sizeMetricPrefixCanvas();
             drawMp();
           }
           cvEl._mpCleanup = cleanupMetricPrefixCanvas;
+          cvEl._mpKick = function() { if (!alive) return; cancelMetricPrefixFrame(); drawMp(); };
           try { window.__alloMetricPrefixCleanup = cvEl._mpCleanup; } catch (e) {}
-          if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onMetricPrefixVisibilityChange);
+          if (typeof document !== 'undefined') {
+            document.addEventListener('visibilitychange', onMetricPrefixVisibilityChange);
+            document.addEventListener('fullscreenchange', resizeMetricPrefixCanvas);
+          }
+          // Reduced motion, followed live: the frame re-reads it too.
+          var rmMq = null;
+          try { rmMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null; } catch (e) { rmMq = null; }
+          function onMetricPrefixMotionChange() {
+            if (!alive) return;
+            if (mpSetRmRef.current) mpSetRmRef.current(_ucReducedMotionNow());
+            cancelMetricPrefixFrame();
+            drawMp();
+          }
+          if (rmMq) { if (rmMq.addEventListener) rmMq.addEventListener('change', onMetricPrefixMotionChange); else if (rmMq.addListener) rmMq.addListener(onMetricPrefixMotionChange); }
+          if (mpSetRmRef.current) mpSetRmRef.current(_ucReducedMotionNow());
           var prefixes = _UC_PREFIXES;
-          var lastMpBlink = -1;
-          var mpBlinkAt = 0;
           function drawMp() {
             if (!alive) return;
             cvEl._mpAnim = null;
             if (!cvEl.isConnected) { cleanupMetricPrefixCanvas(); return; }
             if (isMetricPrefixHidden()) { cancelMetricPrefixFrame(); return; }
+            reducedMotion = _ucReducedMotionNow();
             var labels = mpLabelsRef.current || { exampleText: 'Example: {example}', footerText: '', examples: {} };
+            var ctl = mpCtlRef.current || {};
             var t = reducedMotion ? 8 : (performance.now() - start) / 1000;
+            var focus = ctl.focus ? metricPrefixFocusModel(ctl.focus.from, ctl.focus.to) : null;
+            // On the ladder and Compare scales the marks follow the screen; with
+            // reduced motion or Pause the frame is final and nothing moves.
+            stillNow = reducedMotion || !!ctl.paused || !!focus;
+            if (!focus) {
+              if (stillNow) { cyc.idx = Math.max(0, Math.min(prefixes.length - 1, Math.round(Number(ctl.idx) || 0))); cyc.playAt = null; }
+              else {
+                if (cyc.playAt === null) { cyc.playAt = t; cyc.from = Math.max(0, Math.min(prefixes.length - 1, Math.round(Number(ctl.idx) || 0))); }
+                cyc.idx = metricPrefixCycleIndex(cyc.from, t - cyc.playAt);
+              }
+              if (cyc.idx !== cyc.last) { cyc.last = cyc.idx; cyc.ringAt = t; }
+              cvEl._mpIdx = cyc.idx;
+            }
+            var blink = focus ? focus.toTile : cyc.idx;
+            var fromX = focus ? metricPrefixX(L, focus.from) : metricPrefixX(L, 0);
+            var toX = focus ? metricPrefixX(L, focus.to) : metricPrefixX(L, prefixes[blink].exp);
             var isHC = _ucIsHighContrast();
             var hasLin = !isHC && typeof c2.createLinearGradient === 'function';
             var hasRad = !isHC && typeof c2.createRadialGradient === 'function';
             var hasPath = typeof c2.beginPath === 'function' && typeof c2.stroke === 'function' && typeof c2.moveTo === 'function' && typeof c2.lineTo === 'function';
             var hasArc = hasPath && typeof c2.arc === 'function' && typeof c2.fill === 'function';
             var hasQuad = hasPath && typeof c2.quadraticCurveTo === 'function';
-            // Studio metrology slate backdrop with subtle radial spotlight (bypassed in high contrast)
-            if (isHC) {
-              c2.fillStyle = '#000000';
-            } else if (hasRad) {
+            var k = L.k, F = L.fonts;
+            var font = function(px) { c2.font = 'bold ' + px + 'px sans-serif'; };
+            // Slate backdrop with a soft spotlight (plain black in high contrast)
+            if (isHC) c2.fillStyle = '#000000';
+            else if (hasRad) {
               var bgG = c2.createRadialGradient(W * 0.5, H * 0.35, 16, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
               bgG.addColorStop(0, '#132a47');
               bgG.addColorStop(0.58, '#0c1a2e');
               bgG.addColorStop(1, '#060e1a');
               c2.fillStyle = bgG;
-            } else {
-              c2.fillStyle = '#0c1a2e';
-            }
+            } else c2.fillStyle = '#0c1a2e';
             c2.fillRect(0, 0, W, H);
-            var cellW = (W - 30) / prefixes.length;
-            var blink = Math.floor((t * 0.5) % prefixes.length);
-            if (blink !== lastMpBlink) { lastMpBlink = blink; mpBlinkAt = t; }
-            var baseIdx = 4; // 10^0 base unit
-            var tileY = H * 0.28;
-            var tileH = H * 0.44;
-            var activeCx = 15 + blink * cellW + (cellW - 4) / 2;
-            var activeCol = isHC ? '#ffff00' : prefixes[blink].color;
-            // Fine vernier brushed-steel graduation ticks along top rail + active tick beacon
+            if (typeof c2.save === 'function') c2.save();
+            if (offY && typeof c2.translate === 'function') c2.translate(0, offY);
+            var railY = L.tileY - Math.round(9 * k);
+            // The rail: one tick for every power of ten, a long one under each tile.
             if (hasPath) {
               c2.save();
-              c2.strokeStyle = isHC ? '#ffffff' : 'rgba(148,163,184,0.22)';
+              c2.strokeStyle = isHC ? '#ffffff' : 'rgba(148,163,184,0.7)';
               c2.lineWidth = 1;
-              c2.beginPath(); c2.moveTo(15, tileY - 5); c2.lineTo(W - 15, tileY - 5); c2.stroke();
-              for (var vt = 0; vt <= 36; vt++) {
-                var vx = 15 + (W - 30) * (vt / 36);
-                var vh = vt % 4 === 0 ? 6 : 3;
-                c2.beginPath(); c2.moveTo(vx, tileY - 5); c2.lineTo(vx, tileY - 5 - vh); c2.stroke();
+              c2.beginPath(); c2.moveTo(metricPrefixX(L, -12), railY); c2.lineTo(metricPrefixX(L, 12), railY); c2.stroke();
+              for (var e = -12; e <= 12; e++) {
+                var ex = metricPrefixX(L, e), big = e % 3 === 0;
+                c2.beginPath(); c2.moveTo(ex, railY); c2.lineTo(ex, railY - (big ? 7 : 4) * k); c2.stroke();
               }
-              // Illuminated vernier index tick aligned with active prefix
-              c2.strokeStyle = activeCol;
-              c2.lineWidth = 2;
-              c2.beginPath(); c2.moveTo(activeCx, tileY - 4); c2.lineTo(activeCx, tileY - 12); c2.stroke();
               c2.restore();
             }
-            // Luminous animated factor-label bridge arc from base (10^0) to active prefix with trailing photon packets
-            if (hasQuad && blink !== baseIdx) {
-              var xBase = 15 + baseIdx * cellW + (cellW - 4) / 2;
-              var xCur = activeCx;
-              var xMid = (xBase + xCur) / 2;
-              var arcY = Math.max(8, tileY - Math.min(34, 16 + Math.abs(blink - baseIdx) * 4.5));
-              var curColor = activeCol;
+            var activeCol = isHC ? '#ffff00' : (blink >= 0 ? prefixes[blink].color : '#fbbf24');
+            // The factor bridge: from the base unit (or the start mark) to the highlight.
+            if (hasQuad && Math.abs(toX - fromX) > 1) {
+              var xMid = (fromX + toX) / 2;
+              var arcY = Math.max(4 * k, railY - Math.min(26 * k, 10 * k + Math.abs(toX - fromX) / L.cellW * 4 * k));
               c2.save();
               if (!isHC) {
-                c2.strokeStyle = curColor;
-                c2.globalAlpha = 0.22;
-                c2.lineWidth = 6;
-                c2.beginPath(); c2.moveTo(xBase, tileY - 2); c2.quadraticCurveTo(xMid, arcY, xCur, tileY - 2); c2.stroke();
+                c2.strokeStyle = activeCol; c2.globalAlpha = 0.22; c2.lineWidth = 6;
+                c2.beginPath(); c2.moveTo(fromX, railY); c2.quadraticCurveTo(xMid, arcY, toX, railY); c2.stroke();
               }
-              c2.strokeStyle = curColor;
-              c2.globalAlpha = isHC ? 1 : 0.92;
-              c2.lineWidth = 1.8;
+              c2.strokeStyle = activeCol; c2.globalAlpha = 1; c2.lineWidth = 2;
               if (typeof c2.setLineDash === 'function') c2.setLineDash([4, 3]);
-              c2.beginPath(); c2.moveTo(xBase, tileY - 2); c2.quadraticCurveTo(xMid, arcY, xCur, tileY - 2); c2.stroke();
+              c2.beginPath(); c2.moveTo(fromX, railY); c2.quadraticCurveTo(xMid, arcY, toX, railY); c2.stroke();
               if (typeof c2.setLineDash === 'function') c2.setLineDash([]);
-              // Zero-GC multi-packet trailing photon stream along conversion bridge arc
+              // Packets run along the bridge only while it plays.
               if (hasArc) {
-                var uLead = reducedMotion ? 0.5 : ((t * 0.92) % 1);
-                var steps = (reducedMotion || isHC) ? 1 : _UC_PACKET_TRAIL;
+                var uLead = stillNow ? 1 : ((t * 0.92) % 1);
+                var steps = (stillNow || isHC) ? 1 : _UC_PACKET_TRAIL;
                 for (var pi = steps - 1; pi >= 0; pi--) {
                   var pu = uLead - pi * 0.048;
                   if (pu < 0) continue;
                   _ucTrailU[pi] = pu;
                   var inv = 1 - pu;
-                  var bx = inv * inv * xBase + 2 * inv * pu * xMid + pu * pu * xCur;
-                  var by = inv * inv * (tileY - 2) + 2 * inv * pu * arcY + pu * pu * (tileY - 2);
+                  var bx = inv * inv * fromX + 2 * inv * pu * xMid + pu * pu * toX;
+                  var by = inv * inv * railY + 2 * inv * pu * arcY + pu * pu * railY;
                   var pFrac = 1 - (pi / Math.max(1, steps));
-                  if (!isHC && pi === 0) { c2.shadowColor = curColor; c2.shadowBlur = 10; }
-                  else { c2.shadowBlur = 0; }
+                  if (!isHC && pi === 0 && !stillNow) { c2.shadowColor = activeCol; c2.shadowBlur = 10; } else { c2.shadowBlur = 0; }
                   c2.globalAlpha = isHC ? 1 : (0.28 + pFrac * 0.72);
-                  c2.fillStyle = pi === 0 ? (isHC ? '#ffff00' : '#ffffff') : curColor;
-                  c2.beginPath(); c2.arc(bx, by, pi === 0 ? 3.2 : (1.2 + pFrac * 1.6), 0, Math.PI * 2); c2.fill();
+                  c2.fillStyle = pi === 0 ? (isHC ? '#ffff00' : '#ffffff') : activeCol;
+                  c2.beginPath(); c2.arc(bx, by, pi === 0 ? 3.2 * k : (1.2 + pFrac * 1.6) * k, 0, Math.PI * 2); c2.fill();
                 }
               }
               c2.restore();
             }
-            // Zero-GC prefix tile rendering loop
+            // Prefix tiles: dark tiles with light text; the highlighted one is
+            // light with dark text and a ring, so it never relies on color alone.
             for (var i = 0; i < prefixes.length; i++) {
               var p = prefixes[i];
-              var x = 15 + i * cellW;
-              var y = tileY;
+              var x = L.pad + i * L.cellW;
+              var y = L.tileY;
               var sel = i === blink;
-              var tileW = cellW - 4;
+              var tileW = L.tileW;
               var tileCx = x + tileW / 2;
-              var tileCy = y + tileH / 2;
-              // Ambient glow halo + transition landing impact ring behind active prefix tile
-              if (sel && !isHC && hasArc) {
-                if (hasRad) {
+              if (sel && !isHC && !stillNow && hasArc && typeof c2.stroke === 'function') {
+                var stepAge = t - cyc.ringAt;
+                if (stepAge >= 0 && stepAge < 0.65) {
+                  var ringP = stepAge / 0.65;
                   c2.save();
-                  var glowG = c2.createRadialGradient(tileCx, tileCy, 4, tileCx, tileCy, Math.max(tileW, tileH) * 0.85);
-                  glowG.addColorStop(0, p.color);
-                  glowG.addColorStop(1, 'rgba(12,26,46,0)');
-                  c2.globalAlpha = 0.28;
-                  c2.fillStyle = glowG;
-                  c2.beginPath(); c2.arc(tileCx, tileCy, Math.max(tileW, tileH) * 0.85, 0, Math.PI * 2); c2.fill();
+                  c2.globalAlpha = (1 - ringP) * 0.72;
+                  c2.strokeStyle = p.color;
+                  c2.lineWidth = Math.max(0.8, 2.2 * (1 - ringP));
+                  c2.beginPath(); c2.arc(tileCx, y + L.tileH / 2, Math.min(tileW, L.tileH) * 0.42 + ringP * 20, 0, Math.PI * 2); c2.stroke();
                   c2.restore();
-                }
-                if (!reducedMotion) {
-                  var stepAge = t - mpBlinkAt;
-                  if (stepAge >= 0 && stepAge < 0.65) {
-                    var ringP = stepAge / 0.65;
-                    c2.save();
-                    c2.globalAlpha = (1 - ringP) * 0.72;
-                    c2.strokeStyle = p.color;
-                    c2.lineWidth = Math.max(0.8, 2.2 * (1 - ringP));
-                    c2.beginPath(); c2.arc(tileCx, tileCy, Math.min(tileW, tileH) * 0.42 + ringP * 20, 0, Math.PI * 2); c2.stroke();
-                    c2.restore();
-                  }
                 }
               }
               c2.save();
-              if (sel && !isHC) { c2.shadowColor = p.color; c2.shadowBlur = 16; }
-              c2.fillStyle = isHC ? (sel ? '#ffff00' : '#000000') : p.color;
-              c2.globalAlpha = isHC ? 1 : (sel ? 1 : 0.72);
-              c2.fillRect(x, y, tileW, tileH);
-              // Translucent glass top-bevel highlight on each scale tile
-              if (hasLin) {
-                var gSheen = c2.createLinearGradient(x, y, x, y + tileH);
-                gSheen.addColorStop(0, 'rgba(255,255,255,0.42)');
-                gSheen.addColorStop(0.35, 'rgba(255,255,255,0.08)');
-                gSheen.addColorStop(1, 'rgba(15,23,42,0.24)');
+              c2.fillStyle = isHC ? (sel ? '#ffff00' : '#000000') : (sel ? '#f8fafc' : '#13263f');
+              c2.fillRect(x, y, tileW, L.tileH);
+              if (!isHC) { c2.fillStyle = p.color; c2.fillRect(x, y, tileW, Math.max(3, 4 * k)); }
+              if (hasLin && !sel) {
+                var gSheen = c2.createLinearGradient(x, y, x, y + L.tileH);
+                gSheen.addColorStop(0, 'rgba(255,255,255,0.10)');
+                gSheen.addColorStop(1, 'rgba(15,23,42,0.20)');
                 c2.fillStyle = gSheen;
-                c2.fillRect(x, y, tileW, tileH);
+                c2.fillRect(x, y, tileW, L.tileH);
               }
               c2.restore();
               if (typeof c2.strokeRect === 'function') {
                 c2.save();
-                c2.strokeStyle = isHC ? (sel ? '#00ff00' : '#ffffff') : (sel ? '#ffffff' : 'rgba(255,255,255,0.22)');
-                c2.lineWidth = sel ? (isHC ? 2.4 : 1.5) : 0.8;
-                c2.strokeRect(x + 0.5, y + 0.5, tileW - 1, tileH - 1);
+                c2.strokeStyle = isHC ? '#ffffff' : (sel ? p.color : 'rgba(148,163,184,0.55)');
+                c2.lineWidth = sel ? 3 : 1;
+                if (sel) c2.strokeRect(x - 2, y - 2, tileW + 4, L.tileH + 4);
+                else c2.strokeRect(x + 0.5, y + 0.5, tileW - 1, L.tileH - 1);
                 c2.restore();
               }
-              c2.fillStyle = isHC ? (sel ? '#000000' : '#ffffff') : (sel ? '#0c1a2e' : (p.exp === 0 ? '#0c1a2e' : 'rgba(0,0,0,0.75)'));
-              c2.font = 'bold 14px serif';
+              var ink = isHC ? (sel ? '#000000' : '#ffffff') : (sel ? '#0c1a2e' : '#f1f5f9');
+              var inkSoft = isHC ? ink : (sel ? '#1e293b' : '#cbd5e1');
               c2.textAlign = 'center';
-              c2.fillText(p.sym || '—', x + cellW / 2, y + 20);
-              c2.font = 'bold 9px sans-serif';
-              c2.fillText(p.name, x + cellW / 2, y + 35);
-              c2.font = 'bold 10px monospace';
-              c2.fillText(p.powLabel, x + cellW / 2, y + 50);
+              c2.fillStyle = ink;
+              font(F.sym);
+              c2.fillText(p.sym || '—', tileCx, y + (L.compact ? 20 : 23) * k, tileW - 2);
+              if (L.showName) { font(F.name); c2.fillText(p.name, tileCx, y + 41 * k, tileW - 2); }
+              c2.fillStyle = inkSoft;
+              font(F.pow);
+              c2.fillText(p.powLabel, tileCx, y + (L.compact ? 39 : 58) * k, tileW - 2);
             }
-            // Selected info
-            var cur = prefixes[blink];
-            c2.fillStyle = isHC ? '#ffff00' : cur.color;
-            c2.font = 'bold 12px sans-serif';
+            // Marks for the ladder / Compare scales: a ring for the start, a
+            // pointer for now. A power past either end points off the rail.
+            if (focus && hasPath) {
+              var mark = function(xm, sideOff, kind) {
+                var col = isHC ? (kind === 'now' ? '#ffff00' : '#00ffff') : (kind === 'now' ? '#fbbf24' : '#67e8f9');
+                c2.save();
+                c2.strokeStyle = col; c2.fillStyle = col; c2.lineWidth = 2.5;
+                if (sideOff) {
+                  var dx = sideOff * 9 * k;
+                  c2.beginPath(); c2.moveTo(xm, railY - 6 * k); c2.lineTo(xm + dx, railY); c2.lineTo(xm, railY + 6 * k); c2.stroke();
+                } else if (kind === 'now') {
+                  c2.beginPath(); c2.moveTo(xm - 7 * k, railY - 14 * k); c2.lineTo(xm + 7 * k, railY - 14 * k); c2.lineTo(xm, railY - 1); c2.closePath && c2.closePath(); c2.fill();
+                } else if (hasArc) {
+                  c2.beginPath(); c2.arc(xm, railY - 7 * k, 6 * k, 0, Math.PI * 2); c2.stroke();
+                }
+                c2.restore();
+              };
+              mark(fromX, focus.fromSide, 'start');
+              mark(toX, focus.toSide, 'now');
+            }
+            // Two lines of words under the tiles, then the footer.
+            var cur = blink >= 0 ? prefixes[blink] : null;
+            var line1 = focus ? (ctl.focus.line1 || '') : (cur.name + (cur.sym ? ' (' + cur.sym + ')' : '') + ' = ' + cur.powLabel);
+            var line2 = focus ? (ctl.focus.line2 || '') : labels.exampleText.split('{example}').join(labels.examples[cur.name] || cur.fallbackEx || '');
             c2.textAlign = 'center';
-            c2.fillText(labels.exampleText.split('{example}').join(labels.examples[cur.name] || cur.fallbackEx || ''), W / 2, H - 22);
-            c2.fillStyle = isHC ? '#000000' : 'rgba(0,0,0,0.85)';
-            c2.fillRect(8, H - 14, W - 16, 12);
-            c2.font = 'bold 8px sans-serif'; c2.fillStyle = isHC ? '#ffffff' : '#93c5fd'; c2.textAlign = 'center';
-            c2.fillText(labels.footerText, W / 2, H - 5);
+            c2.fillStyle = isHC ? '#ffff00' : '#f8fafc';
+            font(F.info);
+            c2.fillText(line1, W / 2, L.infoY, W - L.pad * 2);
+            c2.fillStyle = isHC ? '#ffffff' : '#cbd5e1';
+            font(F.sub);
+            c2.fillText(line2, W / 2, L.subY, W - L.pad * 2);
+            c2.fillStyle = isHC ? '#ffffff' : '#93c5fd';
+            font(F.foot);
+            for (var fl = 0; fl < footLines.length; fl++) c2.fillText(footLines[fl], W / 2, L.footY + fl * L.footLine, W - L.pad * 2);
+            if (typeof c2.restore === 'function') c2.restore();
             scheduleMetricPrefixFrame();
           }
+          sizeMetricPrefixCanvas();
           drawMp();
           if (typeof ResizeObserver === 'function') {
             ro = new ResizeObserver(resizeMetricPrefixCanvas);
@@ -5956,25 +6989,65 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             ro.observe(cvEl);
           }
         }, []);
+        var mpPrefixLine = function(i) { var p = _UC_PREFIXES[i]; return p.name + (p.sym ? ' (' + p.sym + ')' : '') + ', ' + p.powLabel; };
+        var mpPlaying = !mpFocusNow && !mpPaused && !mpReduced;
+        function mpStep(delta) {
+          var el = mpElRef.current;
+          var from = mpPlaying && el && el._mpIdx != null ? el._mpIdx : mpIdx;
+          var next = Math.max(0, Math.min(_UC_PREFIXES.length - 1, from + delta));
+          setMpIdx(next);
+          setMpPaused(true);
+          say(mpPrefixLine(next));
+        }
+        function mpTogglePlay() {
+          if (mpPlaying) {
+            var el = mpElRef.current;
+            var at = el && el._mpIdx != null ? el._mpIdx : mpIdx;
+            setMpIdx(at);
+            setMpPaused(true);
+            say(fill(t('stem.unitconvert.mp_paused_sr', 'Paused at {prefix}.'), { prefix: mpPrefixLine(at) }));
+          } else {
+            setMpPaused(false);
+            say(t('stem.unitconvert.mp_playing_sr', 'Playing: the highlight moves to the next prefix every 2 seconds.'));
+          }
+        }
+        var mpAria = mpFocusNow
+          ? fill(t('stem.unitconvert.prefix_scale_desc_focus', 'Metric prefixes from pico 10⁻¹² to tera 10¹², each 1,000 times the one before. {marks}'), { marks: mpFocusNow.line1 })
+          : mpPlaying
+            ? t('stem.unitconvert.prefix_scale_desc', 'Metric prefixes from small to large: pico 10⁻¹², nano 10⁻⁹, micro 10⁻⁶, milli 10⁻³, the base unit 10⁰, kilo 10³, mega 10⁶, giga 10⁹ and tera 10¹². Each step is 1,000 times the one before. The highlight moves from one prefix to the next.')
+            : fill(t('stem.unitconvert.prefix_scale_desc_still', 'Metric prefixes from pico 10⁻¹² to tera 10¹², each 1,000 times the one before. Highlighted: {prefix}.'), { prefix: mpPrefixLine(mpIdx) });
+        var mpBtnStyle = { minHeight: 44, minWidth: 44, padding: '0 12px', borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+          background: isContrast ? '#000000' : 'rgba(15,23,42,0.9)', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(147,197,253,0.7)'), color: isContrast ? '#ffff00' : '#dbeafe', fontSize: 14, fontWeight: 700, cursor: 'pointer' };
+        var mpBtnCls = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 disabled:opacity-50';
         var prefixPanel = (
           // ═══ METRIC PREFIXES ═══
-          h('div', { className: 'mt-5 rounded-2xl border border-blue-300 bg-white p-3 shadow-sm' },
-            h('h4', { className: 'text-sm font-bold text-blue-700 mb-2' }, t('stem.unitconvert.metric_prefixes_powers_of_10_from_atom', '🔬 Metric Prefixes — Powers of 10 from atoms to galaxies')),
-            h('div', { 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); }, className: 'rounded-xl overflow-hidden border border-blue-200', style: { position: 'relative', background: '#0c1a2e', aspectRatio: '16/5' } },
-              h('button', {
-                type: 'button',
-                'data-allo-fs-btn': 'true',
-                'aria-pressed': 'false',
-                'aria-label': t('stem.unitconvert.enter_fullscreen', 'View the metric prefix scale fullscreen'),
-                'data-fs-out': t('stem.unitconvert.enter_fullscreen', 'View the metric prefix scale fullscreen'),
-                'data-fs-in': t('stem.unitconvert.exit_fullscreen', 'Exit fullscreen metric prefix scale (Escape)'),
-                style: { position: 'absolute', top: 8, right: 8, zIndex: 20, width: 34, height: 34, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid rgba(147,197,253,0.6)', color: '#dbeafe', fontSize: 16, fontWeight: 700, cursor: 'pointer' }
-              }, h('span', { 'aria-hidden': 'true' }, '⛶')),
+          h('div', { className: 'mt-5 rounded-2xl border border-blue-300 bg-white p-3 shadow-sm', 'data-mp-panel': mpFocusNow ? 'focus' : mpPlaying ? 'playing' : 'still' },
+            h('h4', { className: 'text-sm font-bold text-blue-700 mb-2', style: isContrast ? { color: '#ffffff' } : undefined }, t('stem.unitconvert.metric_prefixes_powers_of_10_from_atom', '🔬 Metric Prefixes — Powers of 10 from atoms to galaxies')),
+            h('div', { 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); }, className: 'rounded-xl overflow-hidden border border-blue-200', style: { position: 'relative', background: '#0c1a2e', display: 'flex', flexDirection: 'column' } },
               h('canvas', {
-                role: 'img', tabIndex: 0, 'aria-label': t('stem.unitconvert.prefix_scale_desc', 'Metric prefixes from small to large: pico 10⁻¹², nano 10⁻⁹, micro 10⁻⁶, milli 10⁻³, the base unit 10⁰, kilo 10³, mega 10⁶, giga 10⁹ and tera 10¹². Each step is 1,000 times the one before. The highlight moves from one prefix to the next.'),
+                role: 'img', tabIndex: 0, 'aria-label': mpAria, 'data-mp-canvas': true,
                 ref: mpCanvasRef,
-                style: { width: '100%', height: '100%', display: 'block' }
-              })
+                style: { width: '100%', height: 170, display: 'block', flex: '0 0 auto' }
+              }),
+              h('div', { 'data-mp-controls': true, className: 'flex flex-wrap items-center gap-2', style: { padding: 8, background: isContrast ? '#000000' : '#0c1a2e', borderTop: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(147,197,253,0.35)') } },
+                !mpFocusNow && h('button', { type: 'button', 'data-mp-step': '-1', disabled: !mpPlaying && mpIdx === 0, onClick: function() { mpStep(-1); }, 'aria-label': t('stem.unitconvert.mp_smaller_aria', 'Highlight the next smaller prefix'), className: mpBtnCls, style: mpBtnStyle },
+                  h('span', { 'aria-hidden': 'true' }, '◀'), t('stem.unitconvert.mp_smaller', 'Smaller')),
+                !mpFocusNow && !mpReduced && h('button', { type: 'button', 'data-mp-play': mpPlaying ? 'playing' : 'paused', 'aria-pressed': mpPlaying ? 'false' : 'true', onClick: mpTogglePlay, 'aria-label': mpPlaying ? t('stem.unitconvert.mp_pause_aria', 'Pause the moving highlight') : t('stem.unitconvert.mp_play_aria', 'Play: move the highlight by itself'), className: mpBtnCls, style: mpBtnStyle },
+                  h('span', { 'aria-hidden': 'true' }, mpPlaying ? '❚❚' : '▶'), mpPlaying ? t('stem.unitconvert.mp_pause', 'Pause') : t('stem.unitconvert.mp_play', 'Play')),
+                !mpFocusNow && h('button', { type: 'button', 'data-mp-step': '1', disabled: !mpPlaying && mpIdx === _UC_PREFIXES.length - 1, onClick: function() { mpStep(1); }, 'aria-label': t('stem.unitconvert.mp_bigger_aria', 'Highlight the next bigger prefix'), className: mpBtnCls, style: mpBtnStyle },
+                  t('stem.unitconvert.mp_bigger', 'Bigger'), h('span', { 'aria-hidden': 'true' }, '▶')),
+                h('span', { style: { flex: '1 1 auto' } }),
+                h('button', {
+                  type: 'button',
+                  'data-allo-fs-btn': 'true',
+                  'aria-pressed': 'false',
+                  'aria-label': t('stem.unitconvert.enter_fullscreen', 'View the metric prefix scale fullscreen'),
+                  'data-fs-out': t('stem.unitconvert.enter_fullscreen', 'View the metric prefix scale fullscreen'),
+                  'data-fs-in': t('stem.unitconvert.exit_fullscreen', 'Exit fullscreen metric prefix scale (Escape)'),
+                  className: mpBtnCls,
+                  style: Object.assign({}, mpBtnStyle, { padding: 0, width: 44, fontSize: 18 })
+                }, h('span', { 'aria-hidden': 'true' }, '⛶'))
+              )
             )
           )
         );
@@ -6129,7 +7202,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
 
           // The pico-to-tera scale is for grade 6 and up.
           // While a result is hidden on Convert it waits: kilo 10³ is km to m.
-          pathBand !== 'b45' && !(tab === 'convert' && hideConversionResult) && prefixPanel
+          pathBand !== 'b45' && UC_PREFIX_PANEL_TABS.indexOf(tab) !== -1 && !(tab === 'convert' && hideConversionResult) && prefixPanel
 
         );
       })();

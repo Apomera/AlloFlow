@@ -1049,8 +1049,9 @@ describe('the guide for school IT', () => {
     const m = manifestOf(F.practice);
     expect(m.stores[0].key).toBe('alloflow-take-home:' + m.packet.id + ':' + m.packet.version);
     expect(m.stores[0].until).toBe('Start over or Practice again');
-    expect(manifestOf(F.check).stores[0].until).toBe('the browser storage is cleared; Start over keeps only the learner label and the count of tries');
-    expect(steps[6]).toContain("A check keeps the student's label and a count of tries after Start over, so clear a check in the browser.");
+    // 2026-11-29: a check also keeps whether its answers screen was opened, so a later try is marked after_review.
+    expect(manifestOf(F.check).stores[0].until).toBe('the browser storage is cleared; Start over keeps only the learner label, the count of tries and whether the answers screen was opened');
+    expect(steps[6]).toContain("A check keeps the student's label, a count of tries and whether its answers screen was opened after Start over, so clear a check in the browser.");
     expect(doc.querySelector('section[aria-labelledby="steps-title"] a').getAttribute('href')).toBe(PAGE);
   });
 

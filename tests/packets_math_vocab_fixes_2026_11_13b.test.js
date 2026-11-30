@@ -371,8 +371,8 @@ describe('Math Fluency: the sample is of the form\'s own operation and size (L7)
     // Grade 3 (multiply and divide): 2 x 3. Kindergarten form B has 1 + 1 as a problem: its sample is another.
     expect(PC.lessonFromMathForm({ bank: BANK, measure: 'math_computation', grade: '3', form: 'A' }).blocks[0].items[0]).toMatchObject({ a: 2, b: 3, op: 'mul' });
     expect(PC.lessonFromMathForm({ bank: BANK, measure: 'math_computation', grade: 'K', form: 'B' }).blocks[0].items[0]).toMatchObject({ a: 2, b: 2, op: 'add' });
-    // The other checks keep theirs, and a sample the caller gives is used.
-    expect(PC.lessonFromMathForm({ bank: BANK, measure: 'missing_number', grade: '1', form: 'A' }).blocks[0].items[0]).toMatchObject({ display: '2 + __ = 3', practice: true });
+    // Missing Number chooses a sample matching the first item's blank position that is not on the form (Grade 1A begins with "__ + ...").
+    expect(PC.lessonFromMathForm({ bank: BANK, measure: 'missing_number', grade: '1', form: 'A' }).blocks[0].items[0]).toMatchObject({ display: '__ + 1 = 3', practice: true });
     expect(PC.lessonFromMathForm({ bank: BANK, measure: 'math_computation', grade: '3', form: 'A', practice: [{ a: 1, b: 1, op: 'add' }] }).blocks[0].items[0]).toMatchObject({ a: 1, b: 1, op: 'add' });
   });
 

@@ -70,7 +70,9 @@ describe('Epidemic Lab prediction and evidence pedagogy', () => {
   });
 
   it('describes already-live model buttons as recording a setup', () => {
-    expect(source).toContain('The curves and statistics above update live as settings change.');
+    // 2026-11-29 visuals pass: the sliders now sit beside the town picture, above the curves,
+    // so "above" no longer described the layout. Same claim, accurate wording.
+    expect(source).toContain('The pictures and curves update live as settings change.');
     expect(source).toContain("'Record current live SIR setup'");
     expect(source).toContain("'Record current live SEIR setup'");
     expect(source).toContain("'Record current live vaccination setup'");

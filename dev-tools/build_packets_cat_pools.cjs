@@ -10,12 +10,26 @@
 // then runs with zero network requests during the check (supporting FERPA
 // privacy review with zero district IT setup).
 //
+// 2026-11-29: the recordings are stored in the pools as MP3 (one channel, 24 kHz, 48 kbps: the Word Sounds
+// recipe), made from the bank's WebM/Opus clips with ffmpeg. WebM does not play on iPad or older Safari, and a
+// check whose word does not play measures nothing. A build needs ffmpeg on the PATH (or FFMPEG=<path>).
+// --check does NOT need ffmpeg: it takes the MP3 from the pool files already here and fails if a pool's
+// audioSourceSha256 (the digest of the WebM clips it was made from) no longer matches the bank.
+// A build reuses a pool's MP3 when that pool's audioSourceSha256 still matches the bank (same words, same
+// clips), so changing difficulty or wrong answers does not re-encode anything; only a pool whose clips
+// changed goes through ffmpeg. --reencode converts every clip again.
+//
+// Each word's b is a research-based starting value (see startingB), not a calibrated one.
+//
 // Usage:
 //   node dev-tools/build_packets_cat_pools.cjs
+//   node dev-tools/build_packets_cat_pools.cjs --reencode
 //   node dev-tools/build_packets_cat_pools.cjs --check
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const childProcess = require('node:child_process');
+const os = require('node:os');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'packets_cat_pools');
@@ -126,8 +140,46 @@ const EXCLUDE_WORDS = new Set([
   'laugh', 'cough', 'rough', 'tough', 'enough', 'calm', 'palm', 'half', 'calf', 'walk', 'talk', 'chalk',
 ]);
 
+// Wrong answers set by hand. "just" (pool 1) was changed in the pool file on 2026-11-28 (a6b4332d64): its three
+// rhymes (bust, dust, gust) became words that start the same way. Kept here so a rebuild does not undo it.
+// (The 2026-11-29 cloud bundle carried the same fix as CHOICE_OVERRIDES; this one table now holds it.)
+const DISTRACTOR_OVERRIDES = Object.freeze({ just: Object.freeze(['jug', 'jut', 'jump']) });
+
 function sha256(str) {
   return crypto.createHash('sha256').update(str, 'utf8').digest('hex');
+}
+
+const MP3_ARGS = ['-vn', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', '-map_metadata', '-1',
+  '-write_xing', '0', '-id3v2_version', '0', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-f', 'mp3'];
+
+// One WebM/Opus data: address as an MP3 data: address, through ffmpeg (a build only).
+function webmUriToMp3Uri(uri, word, workDir) {
+  const m = /^data:audio\/[a-z0-9.+-]+(?:;[^,]*)?;base64,(.*)$/i.exec(uri);
+  if (!m) throw new Error('Not a base64 audio address: ' + word);
+  const inFile = path.join(workDir, 'in.webm');
+  const outFile = path.join(workDir, 'out.mp3');
+  fs.writeFileSync(inFile, Buffer.from(m[1], 'base64'));
+  const bin = process.env.FFMPEG || 'ffmpeg';
+  const run = childProcess.spawnSync(bin, ['-y', '-loglevel', 'error', '-i', inFile].concat(MP3_ARGS, [outFile]), { encoding: 'utf8' });
+  if (run.error) throw new Error('ffmpeg is needed to build the pools (set FFMPEG=<path> if it is not on the PATH): ' + run.error.message);
+  if (run.status !== 0) throw new Error('ffmpeg could not convert "' + word + '": ' + String(run.stderr || '').trim());
+  const out = fs.readFileSync(outFile);
+  if (out.length < 400) throw new Error('ffmpeg made an empty recording for "' + word + '"');
+  return 'data:audio/mpeg;base64,' + out.toString('base64');
+}
+
+// The MP3 already in the pool files, by word, with each pool's recorded source digest (for --check).
+function existingPoolAudio() {
+  const byWord = Object.create(null), sourceOf = Object.create(null);
+  for (let p = 1; p <= NUM_POOLS; p++) {
+    const id = 'pool-' + String(p).padStart(2, '0');
+    const full = path.join(OUT_DIR, id + '.json');
+    if (!fs.existsSync(full)) continue;
+    const pool = JSON.parse(fs.readFileSync(full, 'utf8'));
+    sourceOf[id] = pool.audioSourceSha256 || '';
+    for (const it of pool.items || []) if (it && it.word && it.audio) byWord[it.word] = it.audio;
+  }
+  return { byWord, sourceOf };
 }
 
 function loadCoreAndWordlist() {
@@ -269,7 +321,91 @@ function pickDistractors(item, tierCandidates) {
   return picked;
 }
 
-function buildPools() {
+// Starting item difficulty (b, in logits) from research, to be replaced by calibrated values once real
+// responses exist. b = tier value + a frequency step + a pattern step, centered so each tier's average stays
+// at its tier value (so the estimated tier and the suggested next step are not moved by the spread).
+// - Frequency: -0.3 logits per SD of CYP-LEX (ages 7-9) Zipf above the tier's own mean, capped at +/-0.3.
+//   Item-level studies of children's word reading report about 0.6 logits per SD (Kellenberger et al., 2024,
+//   JECP 246); half that is used because those were older readers on their own scales. A cap of 0.4 or 0.5
+//   let a weak reader drift to tier 4 words in simulation, so 0.3 is used.
+// - Pattern steps inside a tier, where research gives the direction:
+//   tier 3: +0.2 for a final nasal blend (-mp, -nd, -nt, -nk) or blends at both ends
+//           (Werfel & Schuele, 2012, LSHSS 43; Vloedgraven & Verhoeven, 2007, Annals of Dyslexia 57);
+//   tier 5: +0.2 for a vowel team that spells more than one sound (ea, oo, ow)
+//           (Gilbert, Compton & Kearns, 2011, J. Educ. Psych. 103);
+//   tiers 7-8: +0.15 for each prefix or suffix found on a common stem, at most 2
+//           (Kellenberger et al., 2024; Kearns, polysyllabic word reading).
+const FREQ_LOGITS_PER_SD = 0.3;
+const FREQ_CAP = 0.3;
+const PREFIXES = ['un', 'dis', 'mis', 'pre', 'non', 'over', 'under', 'out'];
+const SUFFIXES = ['ness', 'ment', 'less', 'ful', 'able', 'ible', 'tion', 'sion', 'ous', 'ive', 'ly', 'ing', 'ed'];
+
+function stemCandidates(stem) {
+  // Undo the usual spelling changes before a suffix: doubled final consonant, dropped e, y to i.
+  const out = [stem, stem + 'e'];
+  if (/([b-df-hj-np-tv-z])\1$/.test(stem)) out.push(stem.slice(0, -1));
+  if (/i$/.test(stem)) out.push(stem.slice(0, -1) + 'y');
+  return out;
+}
+
+// A stem counts only if it is a word children meet often in books (CYP-LEX Zipf 3 or more), so chance letter
+// strings (poss-ible, un-til) are not read as affixes. known maps word -> Zipf.
+const STEM_MIN_ZIPF = 3;
+function isCommonStem(stem, known) {
+  return (known.get(stem) || 0) >= STEM_MIN_ZIPF;
+}
+
+function affixCount(word, known) {
+  let w = word;
+  let n = 0;
+  for (let guard = 0; guard < 3 && n < 2; guard++) {
+    let peeled = false;
+    for (const suf of SUFFIXES) {
+      if (w.length - suf.length < 3 || !w.endsWith(suf)) continue;
+      const stem = stemCandidates(w.slice(0, -suf.length)).find((x) => x.length >= 3 && isCommonStem(x, known));
+      if (stem) { w = stem; n++; peeled = true; break; }
+    }
+    if (!peeled) {
+      for (const pre of PREFIXES) {
+        if (w.length - pre.length < 3 || !w.startsWith(pre)) continue;
+        const stem = w.slice(pre.length);
+        if (stem.length >= 4 && isCommonStem(stem, known)) { w = stem; n++; peeled = true; break; }
+      }
+    }
+    if (!peeled) break;
+  }
+  return n;
+}
+
+function patternStep(cand, tier, known) {
+  const w = cand.word;
+  if (tier === 3) return (/(?:mp|nd|nt|nk)$/.test(w) || cand.shape === 'CCVCC') ? 0.2 : 0;
+  if (tier === 5) return /(?:ea|oo|ow)/.test(w) ? 0.2 : 0;
+  if (tier === 7 || tier === 8) return 0.15 * affixCount(w, known);
+  return 0;
+}
+
+function zipfStats(list) {
+  const z = list.map((c) => c.zipf);
+  const mean = z.reduce((a, b) => a + b, 0) / (z.length || 1);
+  const sd = Math.sqrt(z.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (z.length || 1)) || 1;
+  return { mean, sd };
+}
+
+function withinTierStep(cand, tier, stats, known) {
+  const zScore = (cand.zipf - stats.mean) / stats.sd;
+  const freq = Math.max(-FREQ_CAP, Math.min(FREQ_CAP, -FREQ_LOGITS_PER_SD * zScore));
+  return freq + patternStep(cand, tier, known);
+}
+
+// stats = zipfStats(the tier's words) plus stepMean, the mean withinTierStep over the same words.
+function startingB(cand, t, stats, known) {
+  return Number((t.b + withinTierStep(cand, t.tier, stats, known) - stats.stepMean).toFixed(2));
+}
+
+function buildPools(options) {
+  const checkOnly = !!(options && options.checkOnly);
+  const reencode = !checkOnly && !!(options && options.reencode);
   const { dictionary, wordlist } = loadCoreAndWordlist();
   const shardIdx = JSON.parse(fs.readFileSync(path.join(SHARD_DIR, 'index.json'), 'utf8').replace(/^\uFEFF/, ''));
   const shardWords = shardIdx.words || {};
@@ -321,17 +457,19 @@ function buildPools() {
   // Deal round-robin across pools so every pool has balanced familiarity!
   const poolItems = Array.from({ length: NUM_POOLS }, () => []);
   const neededWords = new Set();
+  const known = new Map(rows.filter((r) => r && r.word && !r.blocked).map((r) => [r.word, r.zipf || 0]));
   for (const t of TIERS) {
     const poolSlice = buckets.get(t.tier).slice(0, neededPerTier);
+    const stats = zipfStats(poolSlice);
+    stats.stepMean = poolSlice.reduce((a, c) => a + withinTierStep(c, t.tier, stats, known), 0) / poolSlice.length;
     const distractorUniverse = buckets.get(t.tier).slice(0, Math.min(buckets.get(t.tier).length, 400));
     for (let i = 0; i < poolSlice.length; i++) {
       const pIdx = i % NUM_POOLS;
       const rankInTier = Math.floor(i / NUM_POOLS);
       const cand = poolSlice[i];
-      // Slight within-tier difficulty spread around tier.b (-0.22 to +0.22) based on familiarity rank
-      const offset = Number((((rankInTier / (WORDS_PER_TIER - 1)) - 0.5) * 0.44).toFixed(2));
-      const bVal = Number((t.b + offset).toFixed(2));
-      const distractors = pickDistractors(cand, distractorUniverse);
+      // Research-based starting difficulty (see startingB above), not a calibrated value.
+      const bVal = startingB(cand, t, stats, known);
+      const distractors = DISTRACTOR_OVERRIDES[cand.word] ? DISTRACTOR_OVERRIDES[cand.word].slice() : pickDistractors(cand, distractorUniverse);
       if (distractors.length < 3) {
         throw new Error(`Could not find 3 distractors for ${cand.word} in tier ${t.tier}`);
       }
@@ -366,6 +504,43 @@ function buildPools() {
     audioByWord[w] = uri;
   }
 
+  // The bank's clips (WebM/Opus) as MP3. --check takes the MP3 in the pool files. A build reuses a pool's MP3
+  // when its source digest still matches (same words, same clips) and converts the rest; --reencode converts all.
+  const isMp3 = (uri) => typeof uri === 'string' && /^data:audio\/mpeg;base64,/.test(uri);
+  const have = existingPoolAudio();
+  const sourceDigest = poolItems.map((list) => sha256(list.map((it) => audioByWord[it.word]).join('\n')));
+  const mp3ByWord = Object.create(null);
+  const problems = [];
+  const toConvert = [];
+  const audioStats = { reused: 0, converted: 0 };
+  for (let p = 0; p < NUM_POOLS; p++) {
+    const poolId = `pool-${String(p + 1).padStart(2, '0')}`;
+    const fresh = have.sourceOf[poolId] === sourceDigest[p];
+    if (checkOnly && !fresh) problems.push(poolId + ': the recordings in the bank changed since the pool MP3 was made (rebuild without --check)');
+    for (const it of poolItems[p]) {
+      const got = have.byWord[it.word];
+      if (checkOnly) {
+        if (isMp3(got)) mp3ByWord[it.word] = got;
+        else { problems.push('no MP3 recording for "' + it.word + '" in the pool files'); mp3ByWord[it.word] = ''; }
+      } else if (!reencode && fresh && isMp3(got)) {
+        mp3ByWord[it.word] = got;
+        audioStats.reused++;
+      } else {
+        toConvert.push(it.word);
+      }
+    }
+  }
+  let workDir = null;
+  try {
+    if (toConvert.length) workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cat-pool-mp3-'));
+    for (const w of toConvert) {
+      mp3ByWord[w] = webmUriToMp3Uri(audioByWord[w], w, workDir);
+      audioStats.converted++;
+    }
+  } finally {
+    if (workDir) { try { fs.rmSync(workDir, { recursive: true, force: true }); } catch (_) {} }
+  }
+
   const outputs = new Map();
   const poolIndexEntries = [];
   for (let p = 0; p < NUM_POOLS; p++) {
@@ -377,13 +552,17 @@ function buildPools() {
       tier: it.tier,
       b: it.b,
       choices: it.choices,
-      audio: audioByWord[it.word],
+      audio: mp3ByWord[it.word],
     }));
+    // What the MP3 was made from: if the bank's clip for any of these words changes, --check says so.
+    const audioSourceSha256 = sourceDigest[p];
     const payload = {
       format: 'alloflow-cat-pool/1',
       poolId,
       label: `Pool ${p + 1}`,
       wordCount: items.length,
+      audioFormat: 'audio/mpeg',
+      audioSourceSha256,
       tiers: TIERS,
       items,
     };
@@ -410,15 +589,17 @@ function buildPools() {
     pools: poolIndexEntries,
   };
   outputs.set('index.json', JSON.stringify(indexObj, null, 2) + '\n');
-  return { outputs, indexObj, buckets };
+  return { outputs, indexObj, buckets, problems, audioStats };
 }
 
 function main() {
   const checkOnly = process.argv.includes('--check');
-  const { outputs, indexObj, buckets } = buildPools();
+  const reencode = process.argv.includes('--reencode');
+  const { outputs, indexObj, buckets, problems, audioStats } = buildPools({ checkOnly, reencode });
 
   if (checkOnly) {
     let drift = 0;
+    for (const line of problems) { console.error('DRIFT: ' + line); drift++; }
     for (const [file, expected] of outputs.entries()) {
       const full = path.join(OUT_DIR, file);
       if (!fs.existsSync(full) || fs.readFileSync(full, 'utf8') !== expected) {
@@ -435,7 +616,7 @@ function main() {
   for (const [file, content] of outputs.entries()) {
     fs.writeFileSync(path.join(OUT_DIR, file), content, 'utf8');
   }
-  console.log(`Built ${indexObj.totalPools} CAT pools (${indexObj.totalDistinctWords} distinct recorded words):`);
+  console.log(`Built ${indexObj.totalPools} CAT pools (${indexObj.totalDistinctWords} distinct recorded words; MP3 reused ${audioStats.reused}, converted with ffmpeg ${audioStats.converted}):`);
   for (const t of TIERS) {
     const sample = buckets.get(t.tier).slice(0, 6).map((x) => x.word).join(', ');
     console.log(`  Tier ${t.tier} (${t.id.padEnd(17)}): ${buckets.get(t.tier).length} eligible | sample: ${sample}`);
@@ -446,4 +627,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { TIERS, buildPools };
+module.exports = { TIERS, buildPools, startingB, affixCount, patternStep, DISTRACTOR_OVERRIDES };

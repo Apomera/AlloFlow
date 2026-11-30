@@ -520,7 +520,7 @@
           id: 'dat-p1',
           word: 'Full Sun Mean Height',
           prompt: 'Filter the chart to Full Sun. What is the mean sprout height (in cm)?',
-          hint: 'Select the Full Sun button and check the Mean box in the summary stats.',
+          hint: 'Select the Full Sun button. Add the four heights, then divide the total by 4.',
           questionKind: 'numeric',
           unit: 'cm',
           answer: '16',
@@ -577,7 +577,7 @@
           id: 'dat-r1',
           word: '20-deg Ramp Median Speed',
           prompt: 'Filter the trials to 20 deg. What is the median cart speed (in cm/s)?',
-          hint: 'Select 20 deg and check the Median readout.',
+          hint: 'Select 20 deg. Put the three speeds in order from lowest to highest and find the middle one.',
           questionKind: 'numeric',
           unit: 'cm/s',
           answer: '40',
@@ -587,7 +587,7 @@
           id: 'dat-r2',
           word: 'All Trials Maximum Speed',
           prompt: 'Select All groups. What is the highest speed recorded across every run (in cm/s)?',
-          hint: 'Select All groups and inspect Max in the stats strip.',
+          hint: 'Select All groups and look for the longest bar in the bar chart.',
           questionKind: 'numeric',
           unit: 'cm/s',
           answer: '60',
@@ -688,7 +688,7 @@
           id: 'geo-a3',
           word: 'Build a 90-Degree Right Angle',
           prompt: 'Use the angle controls to rotate the ray to exactly 90 degrees (a right angle), then check your angle.',
-          hint: 'Tap +15 deg or -15 deg until the live readout shows 90 deg.',
+          hint: 'A right angle is a square corner. Turn the ray until it lines up with the dashed corner mark.',
           geoMode: 'angle',
           targetType: 'build_angle',
           startDeg: 30,
@@ -978,10 +978,12 @@
     var board = el('section', { class: 'cir-board', 'aria-label': 'Interactive circuit workbench', 'data-cir-board': '' });
     var readout = el('p', { class: 'stem-readout', role: 'status', 'aria-live': 'polite', 'data-cir-readout': '' });
     var localNote = el('p', { class: 'status warn', hidden: true, 'data-cir-local-note': '' });
+    // 2026-11-29: said once. The feedback line (ctx.feedback) is a status region and speaks the message itself, so
+    // ctx.announce is kept for the note of a check, which is not one (before, both spoke the same sentence). The same
+    // holds for showMsg in the other three labs. The readouts stay live: they say the lab's state, which nothing else says.
     var showMsg = function (msg) {
       if (typeof ctx.feedback === 'function') ctx.feedback(msg);
-      else { localNote.hidden = !msg; localNote.textContent = msg; }
-      if (msg) ctx.announce(msg);
+      else { localNote.hidden = !msg; localNote.textContent = msg; if (msg) ctx.announce(msg); }
     };
 
     var paintBoard = function (focusSwId) {
@@ -1259,6 +1261,24 @@
     var chartKind = 'bar';
     var locked = false;
     var hintVisible = false;
+    // 2026-11-29: a typed answer here is usually one of the summary numbers (mean, median, range, highest), and the
+    // strip showed it. In practice the numbers the question asks for (and any that give them away) now wait for the
+    // first press of Check answer; a typed question that names none of them holds all but Count. A choice question
+    // keeps the strip: there the numbers are the evidence to read. A check shows Count alone, as before, and not even
+    // that when the question asks for a count.
+    var askText = (String(item.prompt || '') + ' ' + String(item.word || '')).toLowerCase().replace(/dot\s*\/\s*range/g, ' ');
+    var heldStats = Object.create(null);
+    if (item.questionKind !== 'mc') {
+      if (/\b(?:mean|average)\b/.test(askText)) heldStats.mean = true;
+      if (/\bmedian\b|\bmiddle (?:value|number)\b/.test(askText)) heldStats.median = true;
+      if (/\b(?:max|maximum|highest|largest|greatest|biggest|tallest|fastest|longest|most)\b/.test(askText)) heldStats.max = heldStats.range = true;
+      if (/\b(?:min|minimum|lowest|smallest|least|shortest|slowest|fewest)\b/.test(askText)) heldStats.min = heldStats.range = true;
+      if (/\brange\b|\bspread\b/.test(askText)) heldStats.range = heldStats.min = heldStats.max = true;
+      if (/\bhow many\b|\bcount\b|\bnumber of\b/.test(askText)) heldStats.count = true;
+      if (!Object.keys(heldStats).length) heldStats.min = heldStats.max = heldStats.range = heldStats.median = heldStats.mean = true;
+    }
+    var statsOpen = !isCheck && typeof ctx.attempts === 'function' && ctx.attempts() > 0;
+    var statHeld = function (key) { return !isCheck && !statsOpen && heldStats[key] === true; };
 
     var filterBar = el('div', { class: 'row stem-bar', role: 'group', 'aria-label': 'Filter data by ' + (item.groupCol || 'group') }, [
       el('span', { class: 'stem-bar-lbl', 'aria-hidden': 'true', text: 'Filter:' }),
@@ -1272,8 +1292,7 @@
     var localNote = el('p', { class: 'status warn', hidden: true, 'data-dat-local-note': '' });
     var showMsg = function (msg) {
       if (typeof ctx.feedback === 'function') ctx.feedback(msg);
-      else { localNote.hidden = !msg; localNote.textContent = msg; }
-      if (msg) ctx.announce(msg);
+      else { localNote.hidden = !msg; localNote.textContent = msg; if (msg) ctx.announce(msg); }
     };
 
     var statsOf = function (list) {
@@ -1333,9 +1352,11 @@
           rangeBand.style.left = minPct + '%';
           rangeBand.style.width = Math.max(2, maxPct - minPct) + '%';
           track.appendChild(rangeBand);
-          var medMark = el('span', { class: 'dat-med-mark', 'aria-hidden': 'true' });
-          medMark.style.left = medPct + '%';
-          track.appendChild(medMark);
+          if (!statHeld('median')) {
+            var medMark = el('span', { class: 'dat-med-mark', 'aria-hidden': 'true' });
+            medMark.style.left = medPct + '%';
+            track.appendChild(medMark);
+          }
         }
         var stackCounts = Object.create(null);
         var maxStack = 1;
@@ -1370,7 +1391,7 @@
           : 'Dot plot has no data points for this filter.';
         dotWrap.appendChild(track);
         var axisChildren = [el('span', { text: 'Scale: ' + axisMin + unitTxt })];
-        if (!isCheck) axisChildren.push(el('span', { text: 'Median: ' + st.median + unitTxt }));
+        if (!isCheck && !statHeld('median')) axisChildren.push(el('span', { text: 'Median: ' + st.median + unitTxt }));
         axisChildren.push(el('span', { text: axisMax + unitTxt }));
         dotWrap.appendChild(el('div', { class: 'dat-axis' }, axisChildren));
         dotWrap.appendChild(el('p', { class: 'sr', 'data-dat-dot-summary': '', text: freqText }));
@@ -1379,7 +1400,7 @@
 
       statsBox.textContent = '';
       var statPairs = isCheck
-        ? [['Count', String(st.count)]]
+        ? (heldStats.count === true ? [] : [['Count', String(st.count)]])
         : [
           ['Count', String(st.count)],
           ['Min', String(st.min) + unitTxt],
@@ -1389,9 +1410,12 @@
           ['Mean', String(st.mean) + unitTxt],
         ];
       statPairs.forEach(function (pair) {
+        var held = statHeld(pair[0].toLowerCase());
+        var valueEl = el('dd', { 'data-dat-stat': pair[0].toLowerCase(), text: held ? (L.dat_stat_after_check || 'After you check') : pair[1] });
+        if (held) valueEl.setAttribute('data-dat-stat-held', '');
         statsBox.appendChild(el('div', { class: 'dat-stat-cell' }, [
           el('dt', { text: pair[0] }),
-          el('dd', { 'data-dat-stat': pair[0].toLowerCase(), text: pair[1] }),
+          valueEl,
         ]));
       });
     };
@@ -1540,6 +1564,8 @@
             var g = Number(raw), w = Number(String(item.answer || '').trim());
             var tol = Number(item.tolerance) >= 0 ? Number(item.tolerance) : 0.1;
             var ok = isFinite(g) && isFinite(w) ? Math.abs(g - w) <= tol : raw.toLowerCase() === String(item.answer || '').trim().toLowerCase();
+            var firstCheck = !statsOpen;
+            statsOpen = true;
             var out = ctx.answer(raw, ok, {
               correctText: L.dat_right || 'Correct interpretation.',
               retryText: L.dat_retry || 'Check the stats and try again.',
@@ -1548,6 +1574,7 @@
             if (out === 'correct' || out === 'missed') {
               locked = true; submitBtn.disabled = true; numInput.readOnly = true;
             }
+            if (firstCheck) paintExplorer();
           },
         },
         text: isCheck ? (L.dat_submit || 'Submit answer') : (L.dat_check || 'Check answer'),
@@ -1576,6 +1603,7 @@
         if (submitBtn) submitBtn.disabled = true;
         if (numInput) numInput.readOnly = true;
         mcButtons.forEach(function (b) { b.disabled = true; });
+        if (!isCheck && !statsOpen) { statsOpen = true; paintExplorer(); }
       },
     };
   }
@@ -1612,8 +1640,7 @@
     var localNote = el('p', { class: 'status warn', hidden: true, 'data-geo-local-note': '' });
     var showMsg = function (msg) {
       if (typeof ctx.feedback === 'function') ctx.feedback(msg);
-      else { localNote.hidden = !msg; localNote.textContent = msg; }
-      if (msg) ctx.announce(msg);
+      else { localNote.hidden = !msg; localNote.textContent = msg; if (msg) ctx.announce(msg); }
     };
 
     var promptEl = el('p', { class: 'stem-prompt', text: item.prompt || '' });
@@ -1924,17 +1951,24 @@
       stageBox.appendChild(degLabel);
 
       var angleClassOf = function (d) { return d === 180 ? 'straight' : d === 90 ? 'right' : d < 90 ? 'acute' : 'obtuse'; };
-      var isEstimate = item.hideDeg === true || item.targetType === 'estimate_angle' || /\bestimat/i.test(String(item.prompt || ''));
+      // 2026-11-29: in "build this angle" the measured angle IS the answer, so the badge, the readout and the picture's
+      // label no longer say it while the ray is being turned (before, a check hid it only when the prompt said
+      // "estimate", and practice never did). A check never shows it. Practice shows it from the first press of
+      // Check work on (also when the item is opened again after a try, and when the answer is shown).
+      var angleChecked = !isCheck && typeof ctx.attempts === 'function' && ctx.attempts() > 0;
       var decBtn = null, decFineBtn = null, incFineBtn = null, incBtn = null;
       var paintAngle = function (showRevealed) {
         ray.style.transform = 'rotate(-' + deg + 'deg)';
         if (isBuild) {
-          var hideBuildDeg = isCheck && isEstimate;
+          var hideBuildDeg = isCheck || !(angleChecked || showRevealed);
           if (hideBuildDeg) {
             degLabel.hidden = true;
             degLabel.textContent = '';
             stageBox.setAttribute('aria-label', 'Angle diagram with a horizontal base ray, a movable top ray, and a dashed 90-degree reference corner.');
-            readout.textContent = 'Rotate the ray to match the target angle.';
+            var turnLine = isCheck
+              ? 'Rotate the ray to match the target angle.'
+              : (L.geo_angle_after_check || 'Rotate the ray to match the target angle. The measure shows after you press Check work.');
+            if (readout.textContent !== turnLine) readout.textContent = turnLine;
           } else {
             degLabel.hidden = false;
             degLabel.textContent = deg + ' deg';
@@ -1989,14 +2023,16 @@
                 return;
               }
               var ok = deg === Number(item.targetDeg);
+              angleChecked = true;
               var out = ctx.answer(resp, ok, {
                 correctText: L.geo_right || 'Exact angle.',
                 retryText: L.geo_retry || 'Rotate the ray and check again.',
                 missedText: fmt(L.geo_missed || 'Target: {answer}.', { answer: item.targetDeg + ' degrees' }),
               });
               if (out === 'correct' || out === 'missed') {
-                locked = true; submitBtn.disabled = true; paintAngle();
+                locked = true; submitBtn.disabled = true;
               }
+              paintAngle();
             },
           },
           text: isCheck ? (L.geo_submit || 'Submit work') : (L.geo_check || 'Check work'),
@@ -2128,8 +2164,7 @@
     var localNote = el('p', { class: 'status warn', hidden: true, 'data-frc-local-note': '' });
     var showMsg = function (msg) {
       if (typeof ctx.feedback === 'function') ctx.feedback(msg);
-      else { localNote.hidden = !msg; localNote.textContent = msg; }
-      if (msg) ctx.announce(msg);
+      else { localNote.hidden = !msg; localNote.textContent = msg; if (msg) ctx.announce(msg); }
     };
 
     var promptEl = el('p', { class: 'stem-prompt', text: item.prompt || '' });
@@ -2170,6 +2205,11 @@
       var rightMassLocked = rightLocked || item.rightMassLocked === true;
       var rightDistLocked = rightLocked || item.rightDistLocked === true;
       var targetType = String(item.targetType || 'balance').toLowerCase();
+      // 2026-11-29: the readout worked the answer out live ("L = 12, R = 12, Balanced!"), so a learner could tap until
+      // it said so. In practice the two products, the verdict and the green beam now wait for the first press of
+      // Check work (also shown when the item is opened again after a try, and when it is done). The beam still tilts:
+      // that is the model itself. A check shows neither the tilt nor the verdict, as before.
+      var leverChecked = !isCheck && typeof ctx.attempts === 'function' && ctx.attempts() > 0;
 
       var visual = el('div', { class: 'frc-lever-visual', role: 'img', 'data-frc-visual': 'lever' });
       var controlsGrid = el('div', { class: 'frc-ctrl-grid' });
@@ -2190,8 +2230,9 @@
           ? ('Seesaw lever with weight ' + leftMass + ' at left notch ' + leftDist + ' and weight ' + rightMass + ' at right notch ' + rightDist + '.')
           : ('Seesaw lever with weight ' + leftMass + ' at left notch ' + leftDist + ' and weight ' + rightMass + ' at right notch ' + rightDist + '. ' + (bal ? 'Beam is balanced.' : (lT > rT ? 'Beam tilts down on the left.' : 'Beam tilts down on the right.'))));
 
+        var showTorque = !isCheck && (leverChecked || locked);
         var beam = el('div', {
-          class: 'frc-beam' + (!isCheck && bal ? ' is-balanced' : ''),
+          class: 'frc-beam' + (showTorque && bal ? ' is-balanced' : ''),
           'data-frc-beam': '',
           'data-frc-tilt': isCheck ? 'hidden' : String(showTilt),
         });
@@ -2301,6 +2342,9 @@
 
         if (isCheck) {
           readout.textContent = 'Left: weight ' + leftMass + ' at notch ' + leftDist + ' | Right: weight ' + rightMass + ' at notch ' + rightDist;
+        } else if (!showTorque) {
+          readout.textContent = 'Left: weight ' + leftMass + ' at notch ' + leftDist + ' | Right: weight ' + rightMass + ' at notch ' + rightDist
+            + '. ' + (L.frc_after_check || 'The force times distance numbers show after you press Check work.');
         } else {
           var statusTxt = bal ? 'Balanced!' : (lT > rT ? 'Left side heavier' : 'Right side heavier');
           readout.textContent = 'L = ' + lT + ', R = ' + rT + ' \u2014 ' + statusTxt + ' (Left: ' + leftMass + ' x ' + leftDist + ' | Right: ' + rightMass + ' x ' + rightDist + ')';
@@ -2335,6 +2379,7 @@
             }
             var ok = targetType === 'left_heavy' ? (lT > rT) : targetType === 'right_heavy' ? (rT > lT) : (lT === rT);
             var wantTxt = targetType === 'left_heavy' ? 'Left torque > Right torque' : targetType === 'right_heavy' ? 'Right torque > Left torque' : ('Equal torque (L = ' + lT + ', R = ' + lT + ')');
+            leverChecked = true;
             var out = ctx.answer(resp, ok, {
               correctText: L.frc_right || 'Balanced forces confirmed.',
               retryText: L.frc_retry || 'Adjust weight or notch so Left force x distance matches Right force x distance.',
@@ -2343,8 +2388,8 @@
             if (out === 'correct' || out === 'missed') {
               locked = true;
               submitBtn.disabled = true;
-              paintLever();
             }
+            paintLever();
           },
         },
         text: isCheck ? (L.frc_submit || 'Submit work') : (L.frc_check || 'Check work'),
@@ -2851,6 +2896,18 @@
           add(item && item.prompt);
           add(dirKey && L[dirKey]);
           return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+        },
+        // 2026-11-29: the answer buttons of a multiple-choice question (and of the angle names), read after the
+        // question in the order on screen. Each button shows its own number ("1. "), which the reader says for it.
+        // A typed number has no choices. The lab's own buttons (switches, steppers, filters) are tools, not choices.
+        getChoices: function () {
+          var out = [];
+          var list = ctx.root ? ctx.root.querySelectorAll('.stem-mc-btn') : [];
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].closest && list[i].closest('[hidden]')) continue;
+            out.push(String(list[i].textContent || '').replace(/\s+/g, ' ').trim().replace(/^\d+\.\s+/, ''));
+          }
+          return out;
         },
       });
     };

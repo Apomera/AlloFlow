@@ -2702,13 +2702,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
         // legend and the plateau counter, with a halo so they read over particles
         var label = function (text, x, y, align, colour) {
-          c.font = '700 ' + u(10) + 'px system-ui, sans-serif';
+          c.font = '700 ' + u(wide ? 10 : 12) + 'px system-ui, sans-serif';
           c.textAlign = align; c.textBaseline = 'top';
           c.lineWidth = u(3); c.strokeStyle = pal.halo; c.strokeText(text, x, y);
           c.fillStyle = colour || pal.ink; c.fillText(text, x, y);
         };
         list.forEach(function (p, li) {
-          var ly = box.y + u(4) + li * u(13);
+          var ly = box.y + u(4) + li * u(wide ? 13 : 15);
           c.fillStyle = p.colour; c.beginPath(); c.arc(box.x + u(9), ly + u(5.5), u(3.5), 0, 6.2832); c.fill();
           label(p.label + ' · ' + fmt(p.tempC, 1) + ' °C', box.x + u(16), ly, 'left');
         });
@@ -2754,7 +2754,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           var mx = px0 + mean / xMax * pw;
           c.beginPath(); c.moveTo(mx, py0 + ph); c.lineTo(mx, py0 + ph - u(8)); c.stroke();
         });
-        c.font = '700 ' + u(9) + 'px system-ui, sans-serif';
+        c.font = '700 ' + u(wide ? 9 : 12) + 'px system-ui, sans-serif';
         c.fillStyle = pal.dim; c.textBaseline = 'top'; c.textAlign = 'left';
         c.fillText(sameM ? t('stem.heatlab.lens_axis_speed', 'particle speed (m/s)') : t('stem.heatlab.lens_axis_energy', 'energy per particle'), plot.x + u(5), plot.y + u(3));
         c.textBaseline = 'bottom';
@@ -2819,6 +2819,88 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       }, props.description),
       props.children || null
     );
+  }
+
+  // ── Pictures driven by the models (STEAM visuals pass, 2026-11-29) ──────
+  // Each picture is a pure function of the model output, so a test can check
+  // the drawing against the numbers on screen.
+  //
+  // Bar particles: cols x rows dots along the bar. Each dot reads the bar's
+  // temperature at its own place, with the same straight-line interpolation
+  // the thermometers use. Jiggle size follows the kinetic picture of a solid:
+  // the mean square vibration of a lattice particle grows with the absolute
+  // temperature, so the amplitude goes as sqrt(T in kelvin); 1 = 20 C.
+  var HEAT_JIGGLE_REF_K = 293.15;
+  function heatJiggle(tempC) {
+    var k = heatKelvin(tempC);
+    return k > 0 && isFinite(k) ? Math.sqrt(k / HEAT_JIGGLE_REF_K) : 0;
+  }
+  function heatBarParticles(T, o) {
+    var opt = o || {};
+    var n = T && T.length ? T.length : 0;
+    var cols = clamp(Math.round(Number(opt.cols) || 24), 2, 200);
+    var rows = clamp(Math.round(Number(opt.rows) || 2), 1, 6);
+    var out = [];
+    if (n < 2) return out;
+    for (var col = 0; col < cols; col++) {
+      var f = (col + 0.5) / cols;
+      var pos = f * (n - 1), i0 = Math.floor(pos), i1 = Math.min(n - 1, i0 + 1), w = pos - i0;
+      var temp = T[i0] + (T[i1] - T[i0]) * w;
+      var amp = heatJiggle(temp);
+      for (var row = 0; row < rows; row++) out.push({ col: col, row: row, f: f, cm: f * HEAT_BAR_LENGTH * 100, T: temp, amp: amp });
+    }
+    return out;
+  }
+  // Convection cross-section for section 10, from heatConvectionModel output.
+  // Rolls are about as wide as the layer is deep (between rigid plates the
+  // onset wavenumber is 3.117 / depth, Chandrasekhar 1961, so one roll pair
+  // spans about two depths): a 1 cm dish under the 10 cm plate holds ten
+  // rolls, the 10 cm tank two. The loop time is the model's flow-speed
+  // scale; it is shown at real speed when that takes 1.5 to 30 s per loop,
+  // otherwise sped up or slowed down by a stated factor.
+  var HEAT_CV_PERIOD_MIN = 1.5, HEAT_CV_PERIOD_MAX = 30;
+  function heatConvectionPicture(cv) {
+    var side = Math.sqrt(cv && cv.areaM2 > 0 ? cv.areaM2 : HEAT_CONV_AREA);
+    var depth = cv && cv.depthM > 0 ? cv.depthM : 0.01;
+    var moving = !!cv && (cv.regime === 'rolls' || cv.regime === 'plumes') && cv.speedMs > 0;
+    var cells = moving ? Math.max(2, 2 * Math.round(side / depth / 2)) : 0;
+    // one loop: an ellipse filling 80% of a cell of width side/cells, height depth
+    var a = 0.4 * side / Math.max(1, cells || 1), b = 0.4 * depth;
+    var perimeterM = moving ? Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b))) : 0;
+    var realS = moving ? perimeterM / cv.speedMs : Infinity;
+    var shownS = moving ? clamp(realS, HEAT_CV_PERIOD_MIN, HEAT_CV_PERIOD_MAX) : Infinity;
+    return {
+      moving: moving, regime: cv ? cv.regime : 'conduction', cells: cells,
+      sideM: side, depthM: depth, aspect: depth / side,
+      heatedFrom: cv && cv.from === 'above' ? 'above' : 'below',
+      baseC: cv ? cv.baseC : HEAT_COLD_C, topC: cv ? cv.topC : HEAT_COLD_C,
+      perimeterM: perimeterM, realPeriodS: realS, shownPeriodS: shownS,
+      // > 1: the picture runs faster than real life; < 1: slower
+      timeFactor: moving ? realS / shownS : 1
+    };
+  }
+  // Radiation diagram for section 11. Both arrows share one scale, so their
+  // lengths compare the two streams the model computes; the curve is the
+  // model's emitted power at every slider temperature for this surface.
+  var HEAT_RAD_T_MIN = -20, HEAT_RAD_T_MAX = 900;
+  function heatRadiationPicture(surfaceC, eps, o) {
+    var opt = o || {};
+    var T = clamp(isFinite(Number(surfaceC)) ? Number(surfaceC) : 33, HEAT_RAD_T_MIN, HEAT_RAD_T_MAX);
+    var e = eps >= 0 && eps <= 1 ? eps : 0.98;
+    var area = opt.area > 0 ? opt.area : 1.8, room = opt.roomC == null ? 20 : opt.roomC;
+    var rm = heatRadiationModel(T, room, area, e);
+    var big = Math.max(rm.emittedW, rm.absorbedW);
+    var curve = [], step = opt.step > 0 ? opt.step : 10;
+    for (var x = HEAT_RAD_T_MIN; x <= HEAT_RAD_T_MAX + 1e-9; x += step) curve.push([x, heatRadiationModel(x, room, area, e).emittedW]);
+    return {
+      surfaceC: T, eps: e, model: rm,
+      outFrac: big > 0 ? rm.emittedW / big : 0,
+      backFrac: big > 0 ? rm.absorbedW / big : 0,
+      net: Math.abs(rm.netToRoomW) < 0.05 ? 'none' : rm.netToRoomW > 0 ? 'out' : 'in',
+      curve: curve, yMax: heatRadiationModel(HEAT_RAD_T_MAX, room, area, e).emittedW,
+      // the same colour position the section 1 radiation canvas uses
+      colourFrac: clamp((T + 20) / 920, 0, 1)
+    };
   }
 
   // Pure models, shared by the UI, the tests and other tools. Kitchen, Weld and
@@ -2934,7 +3016,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     sonifyPlan: heatSonifyPlan,
     sonifyPlay: heatSonifyPlay,
     tickIntervalMs: heatTickIntervalMs,
-    describeSeries: heatDescribeSeries
+    describeSeries: heatDescribeSeries,
+    // visuals pass 2026-11-29
+    jiggle: heatJiggle,
+    barParticles: heatBarParticles,
+    convectionPicture: heatConvectionPicture,
+    radiationPicture: heatRadiationPicture
   };
   try { window.StemLab._heat = HEAT_MODELS; } catch (e) {}
 
@@ -3166,6 +3253,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var stRaceStatus = React.useState(htFmt(t('stem.heatlab.bars_begin_at_20_c_the', 'Bars begin at 20 °C. The finish line is {0} °C at the midpoint.'), [HEAT_FINISH_C]));
       var raceStatus = stRaceStatus[0], setRaceStatus = stRaceStatus[1];
       var prefersReducedMotion = heatPrefersReducedMotion();
+      // Re-render when the OS motion setting changes, so render-time reads of
+      // it (the SVG loops, the Pause / Advance buttons) follow it live.
+      var setRmTick = React.useState(0)[1];
+      React.useEffect(function () {
+        var mq = null;
+        var on = function () { setRmTick(function (n) { return n + 1; }); };
+        try {
+          mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+          if (mq && mq.addEventListener) mq.addEventListener('change', on); else if (mq && mq.addListener) mq.addListener(on);
+        } catch (e) { mq = null; }
+        return function () {
+          try { if (mq && mq.removeEventListener) mq.removeEventListener('change', on); else if (mq && mq.removeListener) mq.removeListener(on); } catch (e2) {}
+        };
+      }, []);
       // Conduction race plumbing. The simulation lives in a ref so a theme
       // change or a time-scale change never wipes a race in progress; React
       // only sees a throttled snapshot (raceLive) for readouts.
@@ -3555,6 +3656,79 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         // layout reads the same as the rest of the tool instead of being littered
         // with `* dpr`.
         function u(px) { return px * dpr; }
+        // Phone floor: no text under 12 px once the canvas is narrow.
+        function narrow() { return W / dpr < 560; }
+        function fpx(px) { return u(narrow() ? Math.max(12, px) : px); }
+        // Words into lines no wider than maxW (device pixels), for the current font.
+        function wrapLines(text, maxW) {
+          var words = String(text).split(' '), lines = [], cur = '';
+          for (var wi = 0; wi < words.length; wi++) {
+            var next = cur ? cur + ' ' + words[wi] : words[wi];
+            if (cur && c.measureText(next).width > maxW) { lines.push(cur); cur = words[wi]; } else cur = next;
+          }
+          if (cur) lines.push(cur);
+          return lines;
+        }
+        // Draws wrapped text centred on x. `up`: y is the LAST line's baseline.
+        function fillWrapped(text, x, y, maxW, lineH, up) {
+          var lines = wrapLines(text, maxW);
+          for (var li = 0; li < lines.length; li++) c.fillText(lines[li], x, up ? y - (lines.length - 1 - li) * lineH : y + li * lineH);
+          return lines.length;
+        }
+        // What the last frame drew along each bar, for the tests and the probe:
+        // the particles (model temperature, jiggle) and whether each bar shows
+        // its finish.
+        var drawnParts = { a: [], b: [], finished: { a: false, b: false } };
+        var frameTs = 0;
+        // A row of particles along the bar. Each dot is coloured by, and
+        // jiggles with, the model temperature at its own place (heatBarParticles):
+        // size and pace both grow as sqrt(kelvin). Neighbours are joined so the
+        // picture says "they bump each other"; no dot travels along the bar.
+        function drawParticles(T, top, barH, pad, which) {
+          var span = W - pad * 2;
+          var cols = clamp(Math.round(span / u(narrow() ? 11 : 13)), 8, 80);
+          var rows = barH >= u(60) ? 3 : 2;
+          var list = heatBarParticles(T, { cols: cols, rows: rows });
+          var colW = span / cols, rowH = barH / rows;
+          var sp = Math.min(colW, rowH), rad = sp * 0.25;
+          var still = reduce || el.dataset.paused === 'on';
+          var tsec = still ? 0 : frameTs / 1000;
+          var out = [], i, p;
+          for (i = 0; i < list.length; i++) {
+            p = list[i];
+            var ampPx = 0.2 * sp * p.amp, w = 2 * Math.PI * 1.3 * p.amp;
+            var dx = still ? 0 : ampPx * Math.cos(w * tsec + (i * 2.399) % 6.2832);
+            var dy = still ? 0 : ampPx * Math.sin(1.37 * w * tsec + (i * 1.7) % 6.2832);
+            out.push({ col: p.col, row: p.row, f: p.f, cm: p.cm, T: p.T, amp: p.amp, ampPx: ampPx, dx: dx, dy: dy,
+              x: pad + p.f * span + dx, y: top + (p.row + 0.5) * rowH + dy });
+          }
+          c.strokeStyle = 'rgba(2,6,23,0.32)';
+          c.lineWidth = Math.max(1, dpr * 0.8);
+          c.beginPath();
+          for (i = 0; i < out.length; i++) {
+            p = out[i];
+            var right = i + rows < out.length ? out[i + rows] : null, below = p.row < rows - 1 ? out[i + 1] : null;
+            if (right) { c.moveTo(p.x, p.y); c.lineTo(right.x, right.y); }
+            if (below) { c.moveTo(p.x, p.y); c.lineTo(below.x, below.y); }
+          }
+          c.stroke();
+          for (i = 0; i < out.length; i++) {
+            p = out[i];
+            // Still frame: a faint ring shows how far this particle swings.
+            if (still) {
+              c.strokeStyle = 'rgba(2,6,23,0.28)';
+              c.lineWidth = Math.max(1, dpr * 0.8);
+              c.beginPath(); c.arc(p.x, p.y, rad + p.ampPx, 0, 6.2832); c.stroke();
+            }
+            c.fillStyle = colourFor(p.T);
+            c.beginPath(); c.arc(p.x, p.y, rad, 0, 6.2832); c.fill();
+            c.strokeStyle = 'rgba(2,6,23,0.62)';
+            c.lineWidth = Math.max(1, dpr);
+            c.stroke();
+          }
+          drawnParts[which] = out;
+          drawnParts[which + 'T'] = Array.prototype.slice.call(T);
+        }
 
         // The canvas used to paint itself near-black in both themes, which left a
         // slab of midnight sitting inside a white card in light mode — the only
@@ -3609,7 +3783,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.lineWidth = Math.max(1, dpr);
           c.strokeRect(kx, ky, kw, kh);
 
-          c.font = '700 ' + u(9.5) + 'px system-ui, sans-serif';
+          c.font = '700 ' + fpx(9.5) + 'px system-ui, sans-serif';
           c.textBaseline = 'middle';
           c.fillStyle = s.dim;
           c.textAlign = 'right';
@@ -3626,7 +3800,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             c.beginPath();
             c.moveTo(fx, ky - u(3)); c.lineTo(fx, ky + kh + u(3));
             c.stroke();
-            c.font = '700 ' + u(8.5) + 'px system-ui, sans-serif';
+            c.font = '700 ' + fpx(8.5) + 'px system-ui, sans-serif';
             c.textAlign = 'center';
             c.textBaseline = 'top';
             c.fillStyle = s.dim;
@@ -3634,7 +3808,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           }
         }
 
-        function oneBar(T, mat, top, barH, pad, reached, label, showEnds) {
+        function oneBar(T, mat, top, barH, pad, reached, label, showEnds, which) {
           var s = skin();
           var cellW = (W - pad * 2) / N, i;
           for (i = 0; i < N; i++) {
@@ -3661,6 +3835,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             c.fillStyle = coldEdgeGlow;
             c.fillRect(W - pad - u(14), top, u(18), barH);
           }
+          drawParticles(T, top, barH, pad, which || 'a');
 
           // The temperature profile along the bar — the actual shape the heat
           // equation produces. Colour alone never showed that it is a curve, nor
@@ -3708,7 +3883,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.arc(pad + u(4), top - u(9), u(3.5), 0, 6.2832);
           c.fill();
 
-          c.font = '700 ' + u(10) + 'px system-ui, sans-serif';
+          c.font = '700 ' + fpx(10) + 'px system-ui, sans-serif';
           c.textBaseline = 'alphabetic';
           c.textAlign = 'left';
           c.fillStyle = s.ink;
@@ -3716,17 +3891,29 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.textAlign = 'right';
           c.fillStyle = reached === null ? s.dim : s.win;
           var reachable = (hotEndNow() + HEAT_COLD_C) / 2 > HEAT_FINISH_C;
-          c.fillText(reached === null
+          var rightText = reached === null
             ? (reachable
               ? htFmt(t('stem.heatlab.c_at_the_middle_still_climbing', '{0}°C at the middle, still climbing'), [fmt(T[MID], 0)])
               : t('stem.heatlab.canvas_never_reaches', '{t}°C at the middle; it can never reach the finish at this hot end').replace('{t}', fmt(T[MID], 0)))
-            : htFmt(t('stem.heatlab.middle_hit_c_in_s', 'middle hit {0}°C in {1} s'), [HEAT_FINISH_C, secs(reached)]),
-            // The top race bar's label row runs under the 34 px fullscreen button.
-            top - u(6) < u(46) ? W - u(48) : W - pad, top - u(6));
+            : htFmt(t('stem.heatlab.middle_hit_c_in_s', 'middle hit {0}°C in {1} s'), [HEAT_FINISH_C, secs(reached)]);
+          // The top race bar's label row runs under the 34 px fullscreen button.
+          var rightX = top - u(6) < u(46) ? W - u(48) : W - pad;
+          c.fillText(rightText, rightX, top - u(6));
+          // Finish flag on the midpoint, only once the model says this middle
+          // has crossed the line (state.reach), and only where it clears the label.
+          if (reached !== null && rightX - c.measureText(rightText).width > W / 2 + u(14)) {
+            var fx0 = W / 2, fy0 = top - u(2);
+            c.strokeStyle = s.ink; c.lineWidth = Math.max(1, u(1.5));
+            c.beginPath(); c.moveTo(fx0, fy0); c.lineTo(fx0, fy0 - u(15)); c.stroke();
+            c.fillStyle = s.win;
+            c.beginPath(); c.moveTo(fx0, fy0 - u(15)); c.lineTo(fx0 + u(11), fy0 - u(11)); c.lineTo(fx0, fy0 - u(7)); c.closePath(); c.fill();
+            c.strokeStyle = s.ink; c.lineWidth = Math.max(1, dpr); c.stroke();
+          }
+          drawnParts.finished[which || 'a'] = reached !== null;
 
           // Which end is heated was never stated anywhere on the canvas.
           if (showEnds) {
-            c.font = '700 ' + u(9) + 'px system-ui, sans-serif';
+            c.font = '700 ' + fpx(9) + 'px system-ui, sans-serif';
             c.textBaseline = 'top';
             c.fillStyle = s.dim;
             c.textAlign = 'left';
@@ -3764,22 +3951,22 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             c.strokeStyle = colour;
             c.beginPath(); c.moveTo(x, top - u(2)); c.lineTo(x, top + barH + u(2)); c.stroke();
             var tag = 'P' + (i + 1);
-            c.font = '800 ' + u(9) + 'px system-ui, sans-serif';
+            c.font = '800 ' + fpx(9) + 'px system-ui, sans-serif';
             var tw = c.measureText(tag).width + u(8);
-            var ty = top + u(3);
+            var ty = top + u(3), tagH = Math.max(u(13), fpx(9) + u(3));
             c.fillStyle = 'rgba(2,6,23,0.88)';
-            c.fillRect(x - tw / 2, ty, tw, u(13));
+            c.fillRect(x - tw / 2, ty, tw, tagH);
             c.strokeStyle = colour;
             c.lineWidth = Math.max(1, dpr);
-            c.strokeRect(x - tw / 2, ty, tw, u(13));
+            c.strokeRect(x - tw / 2, ty, tw, tagH);
             c.fillStyle = '#ffffff';
             c.textAlign = 'center';
             c.textBaseline = 'middle';
-            c.fillText(tag, x, ty + u(6.5));
+            c.fillText(tag, x, ty + tagH / 2);
             // "Drag me": arrowheads either side of P1's tag and a word under
             // it, until a thermometer has been moved this session.
             if (i === 0 && el.dataset.dragHint === 'on') {
-              var ay = ty + u(6.5), gap = tw / 2 + u(3);
+              var ay = ty + tagH / 2, gap = tw / 2 + u(3);
               c.fillStyle = '#ffffff';
               c.strokeStyle = 'rgba(2,6,23,0.85)';
               c.lineWidth = Math.max(1, dpr);
@@ -3792,12 +3979,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 c.fill(); c.stroke();
               });
               var word = t('stem.heatlab.canvas_drag_me', 'drag');
-              c.font = '800 ' + u(9) + 'px system-ui, sans-serif';
+              c.font = '800 ' + fpx(9) + 'px system-ui, sans-serif';
               var ww = c.measureText(word).width + u(8);
               c.fillStyle = 'rgba(2,6,23,0.88)';
-              c.fillRect(x - ww / 2, ty + u(16), ww, u(13));
+              c.fillRect(x - ww / 2, ty + tagH + u(3), ww, tagH);
               c.fillStyle = '#ffffff';
-              c.fillText(word, x, ty + u(22.5));
+              c.fillText(word, x, ty + tagH * 1.5 + u(3));
             }
           });
         }
@@ -3814,7 +4001,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.lineWidth = u(1.5); c.strokeStyle = '#00ffff';
           c.beginPath(); c.moveTo(x - u(12), y); c.lineTo(x + u(12), y); c.moveTo(x, y - u(12)); c.lineTo(x, y + u(12)); c.stroke();
           var tag = fmt(temp, 1) + ' °C';
-          c.font = '800 ' + u(10) + 'px system-ui, sans-serif';
+          c.font = '800 ' + fpx(10) + 'px system-ui, sans-serif';
           var tw = c.measureText(tag).width + u(8);
           var tx = x + u(14) + tw > W - u(2) ? x - u(14) - tw : x + u(14), ty = y - u(7);
           c.fillStyle = 'rgba(0,0,0,0.88)'; c.fillRect(tx, ty, tw, u(14));
@@ -3828,18 +4015,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           var s = backdrop();
 
           var mA = matOf(el.dataset.material, MATERIALS[0]);
+          frameTs = ts || 0;
+          drawnParts = { a: [], b: [], finished: { a: false, b: false } };
           if (racing) {
             var mB = matOf(el.dataset.materialB, MATERIALS[5]);
             var bh = H * 0.20;
-            oneBar(sim.a.T, mA, H * 0.14, bh, pad, sim.a.reach, mA.name, false);
-            oneBar(sim.b.T, mB, H * 0.44, bh, pad, sim.b.reach, mB.name, true);
+            oneBar(sim.a.T, mA, H * 0.14, bh, pad, sim.a.reach, mA.name, false, 'a');
+            oneBar(sim.b.T, mB, H * 0.44, bh, pad, sim.b.reach, mB.name, true, 'b');
             drawProbes('a', H * 0.14, bh, pad);
             drawProbes('b', H * 0.44, bh, pad);
             drawCross(H * 0.14, bh, pad);
             geo = { pad: pad, a: { top: H * 0.14, h: bh }, b: { top: H * 0.44, h: bh } };
-            drawColourKey(H * 0.81);
+            drawColourKey(H * (narrow() ? 0.77 : 0.81));
           } else {
-            oneBar(sim.a.T, mA, H * 0.22, H * 0.30, pad, sim.a.reach, mA.name, true);
+            oneBar(sim.a.T, mA, H * 0.22, H * 0.30, pad, sim.a.reach, mA.name, true, 'a');
             drawProbes('a', H * 0.22, H * 0.30, pad);
             drawCross(H * 0.22, H * 0.30, pad);
             geo = { pad: pad, a: { top: H * 0.22, h: H * 0.30 }, b: null };
@@ -3848,12 +4037,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.textAlign = 'center';
           c.textBaseline = 'alphabetic';
           c.fillStyle = s.dim;
-          c.font = '600 ' + u(10) + 'px system-ui, sans-serif';
+          c.font = '600 ' + fpx(10) + 'px system-ui, sans-serif';
           var state = el.dataset.paused === 'on' ? t('stem.heatlab.canvas_paused', 'paused')
             : (reduce ? t('stem.heatlab.canvas_step_mode', 'step with the Advance button') : t('stem.heatlab.canvas_running', 'running'));
-          c.fillText(t('stem.heatlab.canvas_bar_caption', '20 cm bar, held at {hot}°C and 20°C · {scale}× real time · t = {time} s · {state}')
+          fillWrapped(t('stem.heatlab.canvas_bar_caption', '20 cm bar, held at {hot}°C and 20°C · {scale}× real time · t = {time} s · {state}')
             .replace('{hot}', fmt(hotEndNow(), 0)).replace('{scale}', fmt(scaleNow(), 0))
-            .replace('{time}', secs(sim.a.clock)).replace('{state}', state), W / 2, H - u(9));
+            .replace('{time}', secs(sim.a.clock)).replace('{state}', state), W / 2, H - u(9), W - u(16), fpx(10) * 1.25, true);
         }
 
         // ── Convection ────────────────────────────────────────────────────
@@ -3868,10 +4057,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         // tank in section 8 exactly. Each cell is traversed as an ellipse, and
         // increasing theta gives up-the-centre, out-along-the-top, down-the-wall,
         // back-along-the-floor.
-        function convectionCells() {
+        function convectionCells(topY, bottomGap) {
           var m = u(16);
-          var tankX = m, tankY = u(30), tankW = W - m * 2, tankH = H - tankY - u(30);
-          var plate = u(9);
+          var tankX = m, tankY = topY || u(30), tankW = W - m * 2, tankH = H - tankY - (bottomGap || u(30));
+          var plate = narrow() ? u(15) : u(9);
           var innerY = tankY + plate, innerH = tankH - plate * 2;
           var rx = tankW / 4 - u(10), ry = innerH / 2 - u(8);
           return {
@@ -3889,7 +4078,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
         function drawConvection(ts) {
           var s = backdrop();
-          var g = convectionCells();
+          // Title and caption wrap on a narrow canvas; the tank fills what is left.
+          var cvTitle = t('stem.heatlab.warm_fluid_rises_up_the_middle', 'Warm fluid rises up the middle, cools at the top, and sinks down the walls');
+          var cvCap = t('stem.heatlab.only_fluids_can_do_this_a', 'Only fluids can do this. A solid cannot convect — its particles cannot move past each other.');
+          c.font = '700 ' + fpx(11.5) + 'px system-ui, sans-serif';
+          var titleN = wrapLines(cvTitle, W - u(96)).length, titleLh = fpx(11.5) * 1.2;
+          c.font = '600 ' + fpx(9.5) + 'px system-ui, sans-serif';
+          var capN = wrapLines(cvCap, W - u(16)).length, capLh = fpx(9.5) * 1.25;
+          var g = convectionCells(u(14) + titleN * titleLh, u(16) + capN * capLh);
           var tt = reduce ? 0 : ts / 1000;
           var i, k, p, th;
 
@@ -3986,9 +4182,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.textAlign = 'center';
           c.textBaseline = 'alphabetic';
           c.fillStyle = s.ink;
-          c.font = '700 ' + u(11.5) + 'px system-ui, sans-serif';
-          c.fillText(t('stem.heatlab.warm_fluid_rises_up_the_middle', 'Warm fluid rises up the middle, cools at the top, and sinks down the walls'), W / 2, u(19));
-          c.font = '700 ' + u(9) + 'px system-ui, sans-serif';
+          c.font = '700 ' + fpx(11.5) + 'px system-ui, sans-serif';
+          fillWrapped(cvTitle, W / 2, u(6) + fpx(11.5), W - u(96), titleLh, false);
+          c.font = '700 ' + fpx(9) + 'px system-ui, sans-serif';
           c.textBaseline = 'middle';
           // The plates are opposite ends of the ramp, so one label has to be light
           // and the other dark. A single ink colour left "cold ceiling" as
@@ -3999,8 +4195,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.fillText(t('stem.heatlab.hot_plate_heat_enters_here', 'hot plate — heat enters here'), W / 2, g.tankY + g.tankH - g.plate / 2);
           c.textBaseline = 'alphabetic';
           c.fillStyle = s.dim;
-          c.font = '600 ' + u(9.5) + 'px system-ui, sans-serif';
-          c.fillText(t('stem.heatlab.only_fluids_can_do_this_a', 'Only fluids can do this. A solid cannot convect — its particles cannot move past each other.'), W / 2, H - u(9));
+          c.font = '600 ' + fpx(9.5) + 'px system-ui, sans-serif';
+          fillWrapped(cvCap, W / 2, H - u(9), W - u(16), capLh, true);
         }
 
         // ── Radiation ─────────────────────────────────────────────────────
@@ -4036,6 +4232,28 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           var outStr = clamp(Math.log10(Math.max(1, rm.emittedW)) / 5, 0.06, 1);
           var inStr = clamp(Math.log10(Math.max(1, rm.absorbedW)) / 5, 0.06, 1);
           var surfF = clamp((surfC + 20) / 920, 0, 1);
+          var wTxt = function (w) { return Math.abs(w) >= 100 ? fmt(w, 0) : Math.abs(w).toFixed(1); };
+          var net = rm.netToRoomW;
+          var radTitle = t('stem.heatlab.rad_canvas_title', 'Radiation needs no medium, and both sides radiate');
+          var radNetTxt = (Math.abs(net) < 0.05
+            ? t('stem.heatlab.rad_canvas_net_zero', 'Net: 0 W. Equal streams both ways (section 11 model, 1.8 m²)')
+            : (net > 0 ? t('stem.heatlab.rad_canvas_net_out', 'Net: {w} W from the surface to the room (section 11 model, 1.8 m²)')
+              : t('stem.heatlab.rad_canvas_net_in', 'Net: {w} W from the room to the colder surface (section 11 model, 1.8 m²)'))).replace('{w}', wTxt(Math.abs(net)));
+          var vacTxt = t('stem.heatlab.vacuum_no_particles_nothing_to_carry', 'vacuum — no particles, nothing to carry the heat');
+          var radTitleLh = fpx(11.5) * 1.2, radNetLh = fpx(9.5) * 1.25, vacLh = fpx(9) * 1.25;
+          var vacY = cy + H * 0.30;
+          // Narrow canvas: wrapped title, net line and vacuum label, and the two
+          // bodies centred in the space left between them.
+          if (narrow()) {
+            c.font = '700 ' + fpx(11.5) + 'px system-ui, sans-serif';
+            var topY = u(10) + wrapLines(radTitle, W - u(96)).length * radTitleLh;
+            c.font = '600 ' + fpx(9.5) + 'px system-ui, sans-serif';
+            var netTop = H - u(9) - (wrapLines(radNetTxt, W - u(16)).length - 1) * radNetLh - fpx(9.5);
+            c.font = '600 ' + fpx(9) + 'px system-ui, sans-serif';
+            vacY = netTop - u(8) - wrapLines(vacTxt, reach).length * vacLh;
+            cy = topY + (vacY - topY) * 0.40;
+            absH = Math.min(H * 0.40, (vacY - topY) * 0.5);
+          }
 
           // The vacuum between them, called out because "no medium" is the whole
           // point of the mode and nothing used to say it.
@@ -4043,15 +4261,15 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.strokeStyle = 'rgba(148,163,184,0.35)';
           c.lineWidth = Math.max(1, dpr);
           c.beginPath();
-          c.moveTo(srcX + srcR + u(8), cy + H * 0.30);
-          c.lineTo(absX - u(8), cy + H * 0.30);
+          c.moveTo(srcX + srcR + u(8), vacY);
+          c.lineTo(absX - u(8), vacY);
           c.stroke();
           c.setLineDash([]);
-          c.font = '600 ' + u(9) + 'px system-ui, sans-serif';
+          c.font = '600 ' + fpx(9) + 'px system-ui, sans-serif';
           c.textAlign = 'center';
           c.textBaseline = 'top';
           c.fillStyle = dim;
-          c.fillText(t('stem.heatlab.vacuum_no_particles_nothing_to_carry', 'vacuum — no particles, nothing to carry the heat'), (srcX + absX) / 2, cy + H * 0.30 + u(4));
+          fillWrapped(vacTxt, (srcX + absX) / 2, vacY + u(4), reach, vacLh, false);
 
           // Wavefronts that actually cross the gap and land on the absorber.
           // A fixed angular width made the near arcs a sliver and the far ones
@@ -4122,35 +4340,30 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.lineWidth = Math.max(1, dpr);
           c.strokeRect(absX, cy - absH / 2, absW, absH);
 
-          var wTxt = function (w) { return Math.abs(w) >= 100 ? fmt(w, 0) : Math.abs(w).toFixed(1); };
-          c.font = '700 ' + u(9.5) + 'px system-ui, sans-serif';
+          c.font = '700 ' + fpx(9.5) + 'px system-ui, sans-serif';
           c.textAlign = 'left';
           c.textBaseline = 'top';
           c.fillStyle = ink;
           c.fillText(t('stem.heatlab.rad_canvas_surface', 'surface {T} °C, ε {e}').replace('{T}', fmt(surfC, 0)).replace('{e}', surfEps.toFixed(2)), u(8), cy + srcR + u(8));
           c.fillStyle = dim;
-          c.font = '600 ' + u(9) + 'px system-ui, sans-serif';
-          c.fillText(t('stem.heatlab.rad_canvas_emits', 'emits {w} W').replace('{w}', wTxt(rm.emittedW)), u(8), cy + srcR + u(20));
-          c.font = '700 ' + u(9.5) + 'px system-ui, sans-serif';
+          c.font = '600 ' + fpx(9) + 'px system-ui, sans-serif';
+          c.fillText(t('stem.heatlab.rad_canvas_emits', 'emits {w} W').replace('{w}', wTxt(rm.emittedW)), u(8), cy + srcR + u(8) + fpx(9.5) * 1.2);
+          c.font = '700 ' + fpx(9.5) + 'px system-ui, sans-serif';
           c.fillStyle = ink;
           c.textAlign = 'right';
           c.fillText(t('stem.heatlab.rad_canvas_room', 'room, 20 °C'), W - u(10), cy + absH / 2 + u(8));
-          c.font = '600 ' + u(9) + 'px system-ui, sans-serif';
+          c.font = '600 ' + fpx(9) + 'px system-ui, sans-serif';
           c.fillStyle = dim;
-          c.fillText(t('stem.heatlab.rad_canvas_back', 'sends back {w} W').replace('{w}', wTxt(rm.absorbedW)), W - u(10), cy + absH / 2 + u(20));
+          c.fillText(t('stem.heatlab.rad_canvas_back', 'sends back {w} W').replace('{w}', wTxt(rm.absorbedW)), W - u(10), cy + absH / 2 + u(8) + fpx(9.5) * 1.2);
 
           c.textAlign = 'center';
           c.textBaseline = 'alphabetic';
           c.fillStyle = ink;
-          c.font = '700 ' + u(11.5) + 'px system-ui, sans-serif';
-          c.fillText(t('stem.heatlab.rad_canvas_title', 'Radiation needs no medium, and both sides radiate'), W / 2, u(19));
-          c.font = '600 ' + u(9.5) + 'px system-ui, sans-serif';
+          c.font = '700 ' + fpx(11.5) + 'px system-ui, sans-serif';
+          fillWrapped(radTitle, W / 2, u(6) + fpx(11.5), W - u(96), radTitleLh, false);
+          c.font = '600 ' + fpx(9.5) + 'px system-ui, sans-serif';
           c.fillStyle = dim;
-          var net = rm.netToRoomW;
-          c.fillText(Math.abs(net) < 0.05
-            ? t('stem.heatlab.rad_canvas_net_zero', 'Net: 0 W. Equal streams both ways (section 11 model, 1.8 m²)')
-            : (net > 0 ? t('stem.heatlab.rad_canvas_net_out', 'Net: {w} W from the surface to the room (section 11 model, 1.8 m²)')
-              : t('stem.heatlab.rad_canvas_net_in', 'Net: {w} W from the room to the colder surface (section 11 model, 1.8 m²)')).replace('{w}', wTxt(Math.abs(net))), W / 2, H - u(9));
+          fillWrapped(radNetTxt, W / 2, H - u(9), W - u(16), radNetLh, true);
         }
 
         function drawCurrent(ts) {
@@ -4204,6 +4417,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         };
         el._heatKick = function () { last = 0; requestNext(); };
         el._heatSnapshot = function () { return snapshot(); };
+        el._heatParticles = function () { return drawnParts; };
         // Stage D: each thermometer's T(t) points, for "Hear it" and "Describe".
         el._heatProbeSeries = function () { return chartCfg().series.map(function (s) { return s.points.slice(); }); };
         // Manual step: one press = one real second at the chosen time scale.
@@ -4275,6 +4489,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           el._heatStep = null;
           el._heatKick = null;
           el._heatSnapshot = null;
+          el._heatParticles = null;
           el._heatProbeSeries = null;
           el._heatProbeHit = null;
           el._heatProbeCmAt = null;
@@ -4284,7 +4499,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       // keep the canvas fed without re-creating the loop
       var probesKey = JSON.stringify(probes);
       // (read straight from toolData: the section 11 variables come later)
-      var canvasRadT = typeof d.radT === 'number' && isFinite(d.radT) ? d.radT : 33;
+      var canvasRadT = typeof d.radT === 'number' && isFinite(d.radT) ? clamp(d.radT, HEAT_RAD_T_MIN, HEAT_RAD_T_MAX) : 33;
       var canvasRadEps = heatSurface(d.radSurf).eps;
       React.useEffect(function () {
         var el = canvasRef.current;
@@ -4339,6 +4554,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         el._htRedraw = function () { drawChart(el, cfg); };
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var ow = el.offsetWidth || 560, oh = el.offsetHeight || 190;
+        // Phone floor: no chart text under 12 px on a narrow chart.
+        var fz = function (p) { return (ow < 560 ? Math.max(12, p) : p) * dpr; };
         var W = el.width = Math.round(ow * dpr);
         var H = el.height = Math.round(oh * dpr);
         var c = el.getContext('2d');
@@ -4365,7 +4582,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         var xStep = xTicks.length > 1 ? xTicks[1] - xTicks[0] : 1;
         c.strokeStyle = isContrast ? 'rgba(255,255,255,0.35)' : isDark ? 'rgba(148,163,184,0.18)' : 'rgba(100,116,139,0.18)';
         c.lineWidth = Math.max(1, dpr);
-        c.font = '600 ' + (9 * dpr) + 'px system-ui, sans-serif';
+        c.font = '600 ' + fz(9) + 'px system-ui, sans-serif';
         c.fillStyle = axisInk;
         c.textAlign = 'right';
         c.textBaseline = 'middle';
@@ -4384,7 +4601,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         // particular read "133, 117, 101" with nothing to say those were logs.
         if (cfg.xLabel) {
           c.fillStyle = titleInk;
-          c.font = '700 ' + (9.5 * dpr) + 'px system-ui, sans-serif';
+          c.font = '700 ' + fz(9.5) + 'px system-ui, sans-serif';
           c.fillText(cfg.xLabel, padL + pw / 2, H - 14 * dpr);
         }
         if (cfg.yLabel) {
@@ -4392,7 +4609,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.translate(12 * dpr, padT + ph / 2);
           c.rotate(-Math.PI / 2);
           c.fillStyle = titleInk;
-          c.font = '700 ' + (9.5 * dpr) + 'px system-ui, sans-serif';
+          c.font = '700 ' + fz(9.5) + 'px system-ui, sans-serif';
           c.textAlign = 'center';
           c.textBaseline = 'top';
           c.fillText(cfg.yLabel, 0, 0);
@@ -4413,7 +4630,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.fillRect(px(b.from), padT, px(b.to) - px(b.from), ph);
           c.save();
           c.fillStyle = b.label_colour || b.colour;
-          c.font = '700 ' + (9 * dpr) + 'px system-ui, sans-serif';
+          c.font = '700 ' + fz(9) + 'px system-ui, sans-serif';
           c.textAlign = 'center';
           c.textBaseline = 'top';
           c.fillText(b.label, (px(b.from) + px(b.to)) / 2, padT + 4 * dpr);
@@ -4468,7 +4685,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           c.stroke();
           c.setLineDash([]);
           if (ref.label) {
-            c.font = '700 ' + (8.5 * dpr) + 'px system-ui, sans-serif';
+            c.font = '700 ' + fz(8.5) + 'px system-ui, sans-serif';
             c.fillStyle = ref.colour;
             if (vertical) {
               // Along the bottom, not the top: a vertical line marks a peak often
@@ -4493,8 +4710,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         // Legend. The cooling chart draws three lines and named them only in a
         // paragraph underneath, which meant matching prose to pixels from memory.
         if (cfg.legend && cfg.legend.length) {
-          var lgH = 12 * dpr, lgPad = 6 * dpr;
-          c.font = '700 ' + (8.5 * dpr) + 'px system-ui, sans-serif';
+          var lgH = Math.max(12 * dpr, fz(8.5) + 3 * dpr), lgPad = 6 * dpr;
+          c.font = '700 ' + fz(8.5) + 'px system-ui, sans-serif';
           var lgW = 0;
           cfg.legend.forEach(function (item) {
             lgW = Math.max(lgW, c.measureText(item.label).width + 22 * dpr);
@@ -4861,7 +5078,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       //    which is why a small temperature rise changes so much. ──
       // 33 C is SKIN temperature. Core body temperature is 37 C, but skin is what
       // actually radiates, and using the core figure overstates the loss by a third.
-      var radT = typeof d.radT === 'number' ? d.radT : 33;
+      var radT = clamp(typeof d.radT === 'number' && isFinite(d.radT) ? d.radT : 33, HEAT_RAD_T_MIN, HEAT_RAD_T_MAX);
       // Stage C: the surface finish sets the emissivity. Skin (0.98) is the
       // default, so every original figure is unchanged until one is picked.
       var radSurf = heatSurface(d.radSurf);
@@ -5468,7 +5685,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         return { c: c, W: W, H: H, dpr: dpr, u: function (px) { return px * dpr; } };
       }
       function irLabel(g, text, x, y, align) {
-        g.c.font = '700 ' + g.u(10) + 'px system-ui, sans-serif';
+        g.c.font = '700 ' + g.u(g.W / g.dpr < 560 ? 12 : 10) + 'px system-ui, sans-serif';
         g.c.textAlign = align || 'center'; g.c.textBaseline = 'middle';
         g.c.lineWidth = g.u(3); g.c.strokeStyle = '#000000'; g.c.strokeText(text, x, y);
         g.c.fillStyle = '#ffffff'; g.c.fillText(text, x, y);
@@ -6076,6 +6293,175 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var cvSpeedText = cv.speedMs > 0
         ? (cv.speedMs >= 0.01 ? fmt(cv.speedMs * 100, 1) + ' cm/s' : fmt(cv.speedMs * 1000, 1) + ' mm/s')
         : t('stem.heatlab.cv_still', 'still');
+
+      // ── Section 10 picture: the layer in cross-section, drawn from cv ──
+      // Drawn to scale (the 1 cm dish really is ten times wider than deep),
+      // with the model's regime, plate temperatures and flow-speed scale.
+      // Motion is SVG SMIL, rendered only when reduced motion is off; with it
+      // on, the same loops are drawn still, with their direction arrows.
+      var cvPic = heatConvectionPicture(cv);
+      function cvPicture() {
+        var VW = 360, side = cvPic.sideM, depth = cvPic.depthM;
+        var s = Math.min(300 / side, 150 / depth);
+        var tw = side * s, td = depth * s;
+        var x0 = (VW - tw) / 2, plate = 8, y0 = 40;
+        var VH = Math.round(y0 + td + plate + 44);
+        var stroke = isContrast ? '#ffffff' : isDark ? '#94a3b8' : '#475569';
+        var warmCol = heatRampColour(0.8), coolCol = heatRampColour(0.12), midCol = heatRampColour(0.46);
+        var below = cvPic.heatedFrom === 'below';
+        var hotPlateY = below ? y0 + td : y0 - plate, coldPlateY = below ? y0 - plate : y0 + td;
+        // Fluid shading. Still layers: a straight conduction gradient. Moving
+        // layers: mixed in the middle, with the temperature drop squeezed into
+        // a boundary layer about depth / (2 Nu) thick at each plate.
+        var gid = 'ht-cvpic-grad', stops;
+        if (cvPic.moving) {
+          var bl = clamp(1 / (2 * Math.max(1, cv.Nu)), 0.02, 0.5);
+          stops = [[0, coolCol], [bl, midCol], [1 - bl, midCol], [1, warmCol]];
+        } else stops = below ? [[0, coolCol], [1, warmCol]] : [[0, warmCol], [1, coolCol]];
+        var kids = [
+          h('defs', { key: 'defs' }, h('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 },
+            stops.map(function (st, i) { return h('stop', { key: i, offset: st[0], stopColor: st[1], stopOpacity: 0.4 }); }))),
+          h('rect', { key: 'fluid', x: x0, y: y0, width: tw, height: td, fill: 'url(#' + gid + ')', stroke: stroke, strokeWidth: 1.5 }),
+          h('rect', { key: 'hot', x: x0, y: hotPlateY, width: tw, height: plate, fill: heatRampColour(0.9), stroke: stroke, strokeWidth: 1 }),
+          h('rect', { key: 'cold', x: x0, y: coldPlateY, width: tw, height: plate, fill: heatRampColour(0.04), stroke: stroke, strokeWidth: 1 })
+        ];
+        var txt = function (key, x, y, str, anchor, weight) {
+          return h('text', { key: key, x: x, y: y, textAnchor: anchor || 'middle', fontSize: 15, fontWeight: weight || 700, fill: bodyInk }, str);
+        };
+        var hotLabel = t('stem.heatlab.vis_cv_heater', 'heater plate {t} °C').replace('{t}', fmt(below ? cv.baseC : cv.topC, cv.dT < 1 ? 2 : 1));
+        var coldLabel = t('stem.heatlab.vis_cv_cold', 'held at {t} °C').replace('{t}', fmt(HEAT_COLD_C, 0));
+        kids.push(txt('lh', VW / 2, below ? y0 + td + plate + 16 : y0 - plate - 6, hotLabel));
+        kids.push(txt('lc', VW / 2, below ? y0 - plate - 6 : y0 + td + plate + 16, coldLabel));
+        kids.push(txt('lw', VW / 2, VH - 6, t('stem.heatlab.vis_cv_width', '10 cm plate · layer {d} deep (to scale)').replace('{d}', cvDepth === 0.1 ? '10 cm' : '1 cm'), 'middle', 600));
+        var reduceNow = prefersReducedMotion;
+        if (cvPic.moving) {
+          var n = cvPic.cells, cw = tw / n, rx = 0.4 * cw, ry = 0.4 * td, cy = y0 + td / 2;
+          var per = Math.max(2, Math.min(6, Math.round(2 * Math.PI * Math.sqrt((rx * rx + ry * ry) / 2) / 24)));
+          var r = Math.max(2, Math.min(4, ry * 0.22));
+          var dur = cvPic.shownPeriodS.toFixed(2) + 's';
+          // One arrow per boundary between rolls (and at each wall): neighbouring
+          // rolls turn opposite ways, so they share their rising and sinking
+          // columns. Odd boundaries rise, even ones (and both walls) sink.
+          for (var bj = 0; bj <= n; bj++) {
+            var bx = x0 + clamp(bj * cw, 0.1 * cw, tw - 0.1 * cw), up = bj % 2 === 1, ah = Math.min(7, td * 0.2);
+            kids.push(h('path', { key: 'ar' + bj, 'data-ht-vis-arrow': up ? 'up' : 'down',
+              d: 'M' + (bx - ah * 0.7) + ',' + (cy + (up ? 1 : -1) * ah * 0.6) + ' L' + bx + ',' + (cy - (up ? 1 : -1) * ah * 0.6) + ' L' + (bx + ah * 0.7) + ',' + (cy + (up ? 1 : -1) * ah * 0.6) + ' Z',
+              fill: up ? warmCol : coolCol, stroke: stroke, strokeWidth: 1 }));
+          }
+          for (var k = 0; k < n; k++) {
+            var cx = x0 + (k + 0.5) * cw, sx = k % 2 === 0 ? 1 : -1;
+            var sweep = sx > 0 ? 0 : 1;
+            var d = 'M' + cx + ',' + (cy + ry) + ' A' + rx + ',' + ry + ' 0 0 ' + sweep + ' ' + (cx + sx * rx) + ',' + cy +
+              ' A' + rx + ',' + ry + ' 0 0 ' + sweep + ' ' + cx + ',' + (cy - ry) +
+              ' A' + rx + ',' + ry + ' 0 0 ' + sweep + ' ' + (cx - sx * rx) + ',' + cy +
+              ' A' + rx + ',' + ry + ' 0 0 ' + sweep + ' ' + cx + ',' + (cy + ry);
+            kids.push(h('path', { key: 'loop' + k, d: d, fill: 'none', stroke: stroke, strokeOpacity: 0.55, strokeWidth: 1, strokeDasharray: '3 3' }));
+            for (var j = 0; j < per; j++) {
+              var phase = j / per;
+              if (reduceNow) {
+                // still: dots spread around the loop, coloured by the leg they are on
+                var th = Math.PI / 2 - sx * phase * 2 * Math.PI;
+                var px = cx + rx * Math.cos(th), py = cy + ry * Math.sin(th);
+                var rising = phase < 0.5;
+                kids.push(h('circle', { key: 'p' + k + '-' + j, cx: px, cy: py, r: r, fill: rising ? warmCol : coolCol, stroke: '#0f172a', strokeWidth: 0.8 }));
+              } else {
+                kids.push(h('circle', { key: 'p' + k + '-' + j, r: r, fill: warmCol, stroke: '#0f172a', strokeWidth: 0.8 },
+                  h('animateMotion', { dur: dur, begin: (-phase * cvPic.shownPeriodS).toFixed(2) + 's', repeatCount: 'indefinite', path: d }),
+                  h('animate', { attributeName: 'fill', dur: dur, begin: (-phase * cvPic.shownPeriodS).toFixed(2) + 's', repeatCount: 'indefinite',
+                    values: [warmCol, warmCol, coolCol, coolCol, warmCol].join(';'), keyTimes: '0;0.42;0.58;0.92;1' })));
+              }
+            }
+          }
+        } else {
+          // Still layer: a few rows of resting parcels and the heat crossing it by conduction.
+          var rowsN = Math.max(1, Math.min(4, Math.floor(td / 14))), colsN = Math.max(6, Math.round(tw / 22));
+          for (var rr = 0; rr < rowsN; rr++) for (var cc = 0; cc < colsN; cc++) {
+            var fy = (rr + 0.5) / rowsN;
+            var warmth = below ? fy : 1 - fy;
+            kids.push(h('circle', { key: 's' + rr + '-' + cc, cx: x0 + (cc + 0.5) * tw / colsN, cy: y0 + fy * td, r: Math.min(3.5, td / rowsN * 0.25), fill: heatRampColour(0.12 + 0.68 * warmth), stroke: '#0f172a', strokeWidth: 0.8 }));
+          }
+          [0.2, 0.5, 0.8].forEach(function (fx, ai) {
+            var ax = x0 + fx * tw, yA = below ? y0 + td - 3 : y0 + 3, yB = below ? y0 + 3 : y0 + td - 3;
+            kids.push(h('line', { key: 'ca' + ai, x1: ax, y1: yA, x2: ax, y2: yB + (below ? 6 : -6), stroke: bodyInk, strokeWidth: 2 }));
+            kids.push(h('path', { key: 'cah' + ai, d: 'M' + (ax - 5) + ',' + (yB + (below ? 7 : -7)) + ' L' + ax + ',' + yB + ' L' + (ax + 5) + ',' + (yB + (below ? 7 : -7)) + ' Z', fill: bodyInk }));
+          });
+        }
+        var label = cvPic.moving
+          ? t('stem.heatlab.vis_cv_aria_moving', 'Cross-section of the layer, to scale: {n} rolls. Warm fluid rises from the heater plate at {hot} °C, cools under the 20 °C top and sinks again. Each dot takes {p} to go round.')
+            .replace('{n}', String(cvPic.cells)).replace('{hot}', fmt(cv.baseC, cv.dT < 1 ? 2 : 1)).replace('{p}', heatTimeLabel(cvPic.realPeriodS))
+          : t('stem.heatlab.vis_cv_aria_still', 'Cross-section of the layer, to scale. The fluid stays still; heat crosses it by conduction from the {hot} °C plate to the 20 °C plate.')
+            .replace('{hot}', fmt(below ? cv.baseC : cv.topC, cv.dT < 1 ? 2 : 1));
+        return h('div', { 'data-ht-vis': 'convection', 'data-ht-vis-cells': String(cvPic.cells), 'data-ht-vis-moving': cvPic.moving ? 'true' : 'false', className: 'mt-2' },
+          h('svg', { viewBox: '0 0 ' + VW + ' ' + VH, width: '100%', role: 'img', 'aria-label': label, style: { display: 'block', maxWidth: 460, margin: '0 auto' } }, kids),
+          h('p', { className: 'text-[0.6875rem] mt-1 leading-relaxed', 'data-ht-vis-speed': cvPic.moving ? cvPic.timeFactor.toFixed(3) : '0', style: { color: softInk } },
+            cvPic.moving
+              ? (Math.abs(cvPic.timeFactor - 1) < 0.005
+                ? t('stem.heatlab.vis_cv_speed_real', 'Dots go round at the model’s flow-speed scale, {v}: one loop takes {p}, shown at real speed.')
+                : cvPic.timeFactor > 1
+                  ? t('stem.heatlab.vis_cv_speed_fast', 'Dots go round at the model’s flow-speed scale, {v}: one loop takes {p}, shown {n}× faster.')
+                  : t('stem.heatlab.vis_cv_speed_slow', 'Dots go round at the model’s flow-speed scale, {v}: one loop takes {p}, shown {n}× slower.'))
+                .replace('{v}', cvSpeedText).replace('{p}', heatTimeLabel(cvPic.realPeriodS))
+                .replace('{n}', fmt(cvPic.timeFactor > 1 ? cvPic.timeFactor : 1 / cvPic.timeFactor, Math.max(cvPic.timeFactor, 1 / cvPic.timeFactor) >= 10 ? 0 : 1)) +
+                (cv.regime === 'plumes' ? ' ' + t('stem.heatlab.vis_cv_plumes_note', 'In this regime the real flow is unsteady: plumes wander and mix. The loops show its average path.') : '')
+              : (cvFrom === 'above'
+                ? t('stem.heatlab.vis_cv_still_above', 'Warm fluid already sits on top, so nothing moves. The arrows show heat creeping down by conduction alone.')
+                : t('stem.heatlab.vis_cv_still_below', 'Too little push to start a flow (Ra below 1,708), so the fluid stays still. The arrows show heat crossing by conduction alone.'))));
+      }
+
+      // ── Section 11 picture: two streams on one scale, and the T⁴ curve ──
+      function radPicture() {
+        var rp = heatRadiationPicture(radT, radSurf.eps);
+        var stroke = isContrast ? '#ffffff' : isDark ? '#94a3b8' : '#475569';
+        var outCol = isContrast ? '#ffff00' : isDark ? '#fb923c' : '#c2410c';
+        var backCol = isContrast ? '#00ffff' : isDark ? '#7dd3fc' : '#0369a1';
+        var wTxt = function (w) { return Math.abs(w) >= 1000 ? fmt(w / 1000, 1) + ' kW' : fmt(w, 0) + ' W'; };
+        var kids = [];
+        var txt = function (key, x, y, str, anchor, col, weight) {
+          return h('text', { key: key, x: x, y: y, textAnchor: anchor || 'middle', fontSize: 15, fontWeight: weight || 700, fill: col || bodyInk }, str);
+        };
+        // the surface (left) and the 20 °C room wall (right)
+        kids.push(h('rect', { key: 'src', x: 14, y: 34, width: 40, height: 84, rx: 4, fill: heatRampColour(rp.colourFrac), stroke: stroke, strokeWidth: 1.5 }));
+        kids.push(h('rect', { key: 'room', x: 306, y: 34, width: 40, height: 84, rx: 4, fill: heatRampColour(40 / 920), stroke: stroke, strokeWidth: 1.5 }));
+        kids.push(txt('ls', 34, 22, t('stem.heatlab.vis_rad_surface', 'surface {t} °C').replace('{t}', fmt(rp.surfaceC, 0)), 'start'));
+        kids.push(txt('lr', 346, 22, t('stem.heatlab.vis_rad_room', 'room 20 °C'), 'end'));
+        var maxLen = 236, x1 = 60, x2 = 300;
+        var arrow = function (key, xFrom, dir, y, frac, col, dashed) {
+          var len = Math.max(0, frac * maxLen), xTo = xFrom + dir * len;
+          if (len < 1) return;
+          // the head never makes an arrow longer than its stream
+          var hl = Math.min(11, len * 0.6), hw = Math.min(7, Math.max(3, hl * 0.64));
+          kids.push(h('line', { key: key, x1: xFrom, y1: y, x2: xTo - dir * hl * 0.7, y2: y, stroke: col, strokeWidth: 4, strokeDasharray: dashed ? '8 5' : null, strokeLinecap: 'butt' }));
+          kids.push(h('path', { key: key + 'h', d: 'M' + xTo + ',' + y + ' L' + (xTo - dir * hl) + ',' + (y - hw) + ' L' + (xTo - dir * hl) + ',' + (y + hw) + ' Z', fill: col }));
+        };
+        [46, 76, 106].forEach(function (y, i) { arrow('o' + i, x1, 1, y, rp.outFrac, outCol, false); });
+        [61, 91].forEach(function (y, i) { arrow('b' + i, x2, -1, y, rp.backFrac, backCol, true); });
+        kids.push(txt('lo', x1, 140, t('stem.heatlab.vis_rad_out', 'gives out {w}').replace('{w}', wTxt(rp.model.emittedW)), 'start', outCol));
+        kids.push(txt('lb', x2, 140, t('stem.heatlab.vis_rad_back', 'gets back {w}').replace('{w}', wTxt(rp.model.absorbedW)), 'end', backCol));
+        kids.push(txt('ln', 180, 162, rp.net === 'none'
+          ? t('stem.heatlab.vis_rad_net_none', 'Equal streams: net 0 W')
+          : (rp.net === 'out' ? t('stem.heatlab.vis_rad_net_out', 'Net {w} to the room') : t('stem.heatlab.vis_rad_net_in', 'Net {w} into the surface'))
+            .replace('{w}', wTxt(Math.abs(rp.model.netToRoomW))), 'middle', bodyInk, 800));
+        // the curve: emitted power at every slider temperature, this surface
+        var gx = 72, gy = 198, gw = 274, gh = 84;
+        var X = function (T) { return gx + (T - HEAT_RAD_T_MIN) / (HEAT_RAD_T_MAX - HEAT_RAD_T_MIN) * gw; };
+        var Y = function (w) { return gy + gh - (rp.yMax > 0 ? w / rp.yMax : 0) * gh; };
+        kids.push(h('path', { key: 'ax', d: 'M' + gx + ',' + gy + ' V' + (gy + gh) + ' H' + (gx + gw), fill: 'none', stroke: stroke, strokeWidth: 1.5 }));
+        kids.push(h('polyline', { key: 'curve', points: rp.curve.map(function (p) { return X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(' '), fill: 'none', stroke: outCol, strokeWidth: 2.5 }));
+        var mx = X(rp.surfaceC), my = Y(rp.model.emittedW);
+        kids.push(h('line', { key: 'mv', x1: mx, y1: gy + gh, x2: mx, y2: my, stroke: stroke, strokeWidth: 1, strokeDasharray: '3 3' }));
+        kids.push(h('circle', { key: 'mk', cx: mx, cy: my, r: 6, fill: outCol, stroke: isContrast ? '#000000' : '#ffffff', strokeWidth: 2 }));
+        [0, 300, 600, 900].forEach(function (T) { kids.push(txt('xt' + T, X(T), gy + gh + 16, String(T), 'middle', softInk, 600)); });
+        kids.push(txt('xl', gx + gw, gy + gh + 32, t('stem.heatlab.vis_rad_xlabel', 'surface temperature (°C)'), 'end', softInk, 600));
+        kids.push(txt('yt', gx - 6, gy + 5, wTxt(rp.yMax), 'end', softInk, 600));
+        kids.push(txt('y0', gx - 6, gy + gh + 4, '0', 'end', softInk, 600));
+        kids.push(txt('cl', 14, gy - 12, t('stem.heatlab.vis_rad_curve', 'Power given out grows as T⁴ (kelvin)'), 'start', bodyInk, 700));
+        var label = t('stem.heatlab.vis_rad_aria', 'The surface at {t} °C gives out {o}; the 20 °C room sends back {b}; the arrows share one scale. {net}. The curve below shows the power given out at every temperature from −20 to 900 °C, rising as the fourth power of the absolute temperature.')
+          .replace('{t}', fmt(rp.surfaceC, 0)).replace('{o}', wTxt(rp.model.emittedW)).replace('{b}', wTxt(rp.model.absorbedW))
+          .replace('{net}', rp.net === 'none' ? t('stem.heatlab.vis_rad_net_none', 'Equal streams: net 0 W')
+            : (rp.net === 'out' ? t('stem.heatlab.vis_rad_net_out', 'Net {w} to the room') : t('stem.heatlab.vis_rad_net_in', 'Net {w} into the surface')).replace('{w}', wTxt(Math.abs(rp.model.netToRoomW))));
+        return h('div', { 'data-ht-vis': 'radiation', 'data-ht-vis-out': rp.outFrac.toFixed(4), 'data-ht-vis-back': rp.backFrac.toFixed(4), className: 'mt-2 rounded-lg border p-2', style: panelStyle('#f472b6') },
+          h('svg', { viewBox: '0 0 360 320', width: '100%', role: 'img', 'aria-label': label, style: { display: 'block', maxWidth: 460, margin: '0 auto' } }, kids));
+      }
 
       // ── Surfaces and the sun ──
       var SURFACE_NAMES = {
@@ -7422,7 +7808,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         style: isContrast ? { background: '#000000', color: '#ffffff', borderRadius: 12, padding: 10 } : isDark ? { background: '#0b1120', borderRadius: 12, padding: 10 } : null },
         // The topic bar sticks only where it costs little: wide AND tall
         // screens. Phones and short landscape windows get a static bar.
-        h('style', null, '[data-heat-lab] [data-ht-topicbar]{position:static}@media (min-width:640px) and (min-height:501px){[data-heat-lab] [data-ht-topicbar]{position:sticky;top:0}[data-heat-lab] :is(a,button,input,select,textarea,canvas,summary,[tabindex]){scroll-margin-top:72px}}' +
+        h('style', null, '[data-heat-lab] [data-ht-stage]{height:260px}@media (max-width:600px){[data-heat-lab] [data-ht-stage]{height:300px}}[data-heat-lab] [data-ht-topicbar]{position:static}@media (min-width:640px) and (min-height:501px){[data-heat-lab] [data-ht-topicbar]{position:sticky;top:0}[data-heat-lab] :is(a,button,input,select,textarea,canvas,summary,[tabindex]){scroll-margin-top:72px}}' +
           '[data-ht-hc] section[data-ht-sec],[data-ht-hc] nav{background:#000!important;border:2px solid #fbbf24!important}' +
           '[data-ht-hc] :is(p,span,label,dt,dd,td,th,caption,legend,output,b,div):not([data-ht-keep]){color:#fff!important}[data-ht-hc] h4{color:#fbbf24!important}' +
           '[data-ht-hc] button{background:#000!important;color:#fff!important;border:2px solid #fbbf24!important}' +
@@ -7516,7 +7902,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('div', { ref: heatStageRef, 'data-allo-fs-stage': 'true', className: 'relative rounded-lg overflow-hidden border',
             style: heatFs
               ? { borderColor: 'rgba(251,146,60,0.35)', height: '100%', display: 'flex', flexDirection: 'column', padding: 12, boxSizing: 'border-box' }
-              : { borderColor: 'rgba(251,146,60,0.35)', height: '260px' } },
+              : { borderColor: 'rgba(251,146,60,0.35)' }, 'data-ht-stage': 'true' },
             h('button', {
               type: 'button',
               onClick: function () { if (typeof window.__alloStemFS === 'function') window.__alloStemFS(heatStageRef.current); },
@@ -7613,6 +7999,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('span', { className: 'text-[0.6875rem] font-bold', style: { color: isContrast ? '#00ffff' : (isDark ? '#7dd3fc' : '#0369a1') } },
               t('stem.heatlab.scale_room_end', 'Room') + ': ' + fmt(HEAT_COLD_C, 0) + ' °C · ' + t('stem.heatlab.scale_flow_dir', 'Heat flows Hot → Cool'))
           ) : null,
+          mode === 'conduction' ? h('p', { 'data-ht-vis-note': 'particles', className: 'text-[0.6875rem] mt-1.5 leading-relaxed', style: { color: bodyInk } },
+            t('stem.heatlab.vis_particles_note', 'Each dot is a particle of the bar. Hotter particles jiggle harder and bump their neighbors, and that is how heat moves along. No particle travels down the bar.')) : null,
+          mode === 'convection' ? h('p', { 'data-ht-vis-note': 'sketch', className: 'text-[0.6875rem] mt-1.5 leading-relaxed', style: { color: bodyInk } },
+            t('stem.heatlab.vis_convection_sketch', 'This is a sketch of the loop, not a model. Topic 10 runs the real convection model: pick a fluid and a heater power and see when the fluid starts to move.')) : null,
           // Keyboard hint, shown while the bar has focus (the aria-label says
           // the same to a screen reader).
           mode === 'conduction' && canvasFocus ? h('p', { 'data-ht-key-hint': 'true', className: 'text-[0.6875rem] mt-1.5 font-bold', style: { color: bodyInk } },
@@ -8964,6 +9354,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               })),
             slider('heat-cv-power', t('stem.heatlab.cv_power', 'Heater power'), -3, 2, 0.1, cvPowerExp,
               function (e) { upd({ cvPowerExp: parseFloat(e.target.value) }); }, fmtPowerW(cvPower), 'ht-cv-status'),
+            cvPicture(),
             h('div', { className: 'mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2' },
               [[t('stem.heatlab.cv_tile_dt', 'Plate above top'), fmt(cv.dT, cv.dT < 1 ? 3 : 1) + ' °C'],
                [t('stem.heatlab.cv_tile_ra', 'Rayleigh number'), bigNum(cv.Ra)],
@@ -9132,6 +9523,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             })),
           slider('heat-radt', t('stem.heatlab.surface_temp', 'Surface temp'), -20, 900, 5, radT,
             function (e) { upd({ radT: parseFloat(e.target.value) }); }, radT + ' °C', 'ht-radiation-status'),
+          radPicture(),
           h('p', {
             id: 'ht-radiation-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'sr-only'
           }, htFmt(t('stem.heatlab.at_degrees_celsius_the_surface_emits', 'At {0} degrees Celsius the surface emits {1} watts. {2} Its peak wavelength is {3} micrometres.'), [radT, fmt(radGross, 0), (radNet > 0

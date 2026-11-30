@@ -29,7 +29,7 @@ function setup(compiled = false, overrides = {}) {
     section(source, 'function _createProjectLoadOperationManager', 'function handleRestoreView') + '\nreturn { handleLoadProject, cancelProjectLoad };')(
     { AlloModules: {}, dispatchEvent() {} }, ControlledFileReader, AbortController, { setItem() {} }, class CustomEvent {});
   const deps = {
-    setStudentProjectSettings() {}, setStickers() {},
+    setStudentProjectSettings() {}, setStudentNickname() {}, setStickers() {},
     setHistory(value) { state.history = value; }, hydrateHistory: value => value,
     restoreBuilderDraft: async () => true,
     setGeneratedContent(value) { state.content = value; }, setActiveView() {}, setIsMapLocked() {},

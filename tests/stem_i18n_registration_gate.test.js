@@ -10,7 +10,9 @@ const PACKAGE = process.env.STEM_I18N_GATE_PACKAGE || 'package.json';
 
 describe('STEM i18n registration gate', () => {
   it('verify:gate runs it', () => {
-    const gate = JSON.parse(readFileSync(PACKAGE, 'utf8')).scripts['verify:gate'];
+    // verify:gate is two halves since 2026-11-29 (blocking + counted backlog); it runs both.
+    const scripts = JSON.parse(readFileSync(PACKAGE, 'utf8')).scripts;
+    const gate = [scripts['verify:gate'], scripts['verify:gate:blocking'], scripts['verify:gate:backlog']].filter(Boolean).join(' && ');
     expect(gate.includes('node dev-tools/check_stem_i18n_registration.cjs'), 'verify:gate no longer runs the STEM i18n registration ratchet').toBe(true);
   });
 

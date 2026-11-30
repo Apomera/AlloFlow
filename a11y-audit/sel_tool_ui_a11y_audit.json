@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22T02:26:05.705Z",
+  "generatedAt": "2026-11-29T19:50:24.027Z",
   "toolCount": 72,
   "themesAudited": [
     "light",
@@ -9,15 +9,15 @@
   "loadErrors": [],
   "renderErrors": [],
   "summary": {
-    "issueCount": 0,
+    "issueCount": 18,
     "errorCount": 0,
-    "warningCount": 0,
-    "toolsWithIssues": 0,
+    "warningCount": 18,
+    "toolsWithIssues": 2,
     "toolsWithoutStandardShell": [],
     "contrastCoverage": {
-      "textNodesGraded": 18745,
-      "skippedGradientBackground": 683,
-      "skippedColourFromCssClass": 741,
+      "textNodesGraded": 18945,
+      "skippedGradientBackground": 660,
+      "skippedColourFromCssClass": 777,
       "note": "Skipped nodes are NOT passes. Gradient-backed text has no single background to measure; class-sourced colours cannot be resolved from SSR markup."
     }
   },
@@ -25,7 +25,7 @@
     {
       "id": "advocacy",
       "label": "Self-Advocacy Workshop",
-      "renderedBytes": 433120,
+      "renderedBytes": 440647,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -33,7 +33,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 144376,
+          "renderedBytes": 146885,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -42,7 +42,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 144376,
+          "renderedBytes": 146885,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -51,7 +51,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 144368,
+          "renderedBytes": 146877,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -64,7 +64,7 @@
     {
       "id": "anxietyToolkit",
       "label": "Anxiety Toolkit",
-      "renderedBytes": 24405,
+      "renderedBytes": 25580,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -72,7 +72,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 8135,
+          "renderedBytes": 8558,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -81,7 +81,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 8135,
+          "renderedBytes": 8558,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -90,7 +90,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 8135,
+          "renderedBytes": 8464,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -103,7 +103,7 @@
     {
       "id": "behavioralActivation",
       "label": "Behavioral Activation",
-      "renderedBytes": 26760,
+      "renderedBytes": 28413,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -111,7 +111,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 8919,
+          "renderedBytes": 9470,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -120,7 +120,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 8919,
+          "renderedBytes": 9470,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -129,7 +129,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 8922,
+          "renderedBytes": 9473,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -142,7 +142,7 @@
     {
       "id": "bigFeelings",
       "label": "Big Feelings (Anger)",
-      "renderedBytes": 36807,
+      "renderedBytes": 38751,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -150,7 +150,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 12269,
+          "renderedBytes": 12917,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -159,7 +159,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 12269,
+          "renderedBytes": 12917,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -168,7 +168,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 12269,
+          "renderedBytes": 12917,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -181,7 +181,7 @@
     {
       "id": "bodyStory",
       "label": "Body Story",
-      "renderedBytes": 42455,
+      "renderedBytes": 44324,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -189,7 +189,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 14205,
+          "renderedBytes": 14828,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -198,7 +198,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 14205,
+          "renderedBytes": 14828,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -207,7 +207,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 14045,
+          "renderedBytes": 14668,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -220,7 +220,7 @@
     {
       "id": "careConstellations",
       "label": "Care Constellations",
-      "renderedBytes": 36999,
+      "renderedBytes": 38679,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -228,7 +228,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 12374,
+          "renderedBytes": 12934,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -237,7 +237,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 12374,
+          "renderedBytes": 12934,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -246,7 +246,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 12251,
+          "renderedBytes": 12811,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -259,7 +259,7 @@
     {
       "id": "careerCompass",
       "label": "Career Compass",
-      "renderedBytes": 36232,
+      "renderedBytes": 37519,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -267,7 +267,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 12137,
+          "renderedBytes": 12566,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -276,7 +276,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 12137,
+          "renderedBytes": 12566,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -285,7 +285,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 11958,
+          "renderedBytes": 12387,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -298,7 +298,7 @@
     {
       "id": "circlesOfSupport",
       "label": "Circles of Support",
-      "renderedBytes": 20494,
+      "renderedBytes": 22009,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -306,7 +306,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 6872,
+          "renderedBytes": 7377,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -315,7 +315,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 6872,
+          "renderedBytes": 7377,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -324,7 +324,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 6750,
+          "renderedBytes": 7255,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -337,7 +337,7 @@
     {
       "id": "civicAction",
       "label": "Civic Action & Hope",
-      "renderedBytes": 53748,
+      "renderedBytes": 55524,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -345,7 +345,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 17916,
+          "renderedBytes": 18508,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -354,7 +354,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 17916,
+          "renderedBytes": 18508,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -363,7 +363,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 17916,
+          "renderedBytes": 18508,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -376,7 +376,7 @@
     {
       "id": "community",
       "label": "Community & Culture",
-      "renderedBytes": 72869,
+      "renderedBytes": 77872,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -384,7 +384,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 24315,
+          "renderedBytes": 25984,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -393,7 +393,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 24315,
+          "renderedBytes": 25984,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -402,7 +402,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 24239,
+          "renderedBytes": 25904,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -415,7 +415,7 @@
     {
       "id": "compassion",
       "label": "Self-Compassion",
-      "renderedBytes": 47941,
+      "renderedBytes": 49780,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -423,7 +423,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 16064,
+          "renderedBytes": 16677,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -432,7 +432,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 16064,
+          "renderedBytes": 16677,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -441,7 +441,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 15813,
+          "renderedBytes": 16426,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -454,7 +454,7 @@
     {
       "id": "conflict",
       "label": "Conflict Resolution Lab",
-      "renderedBytes": 70857,
+      "renderedBytes": 76974,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -462,7 +462,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 23622,
+          "renderedBytes": 25661,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -471,7 +471,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 23622,
+          "renderedBytes": 25661,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -480,7 +480,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 23613,
+          "renderedBytes": 25652,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -493,7 +493,7 @@
     {
       "id": "conflicttheater",
       "label": "Conflict Theater (Beta)",
-      "renderedBytes": 42753,
+      "renderedBytes": 42826,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -501,7 +501,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 14251,
+          "renderedBytes": 14280,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -510,7 +510,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 14251,
+          "renderedBytes": 14280,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -519,7 +519,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 14251,
+          "renderedBytes": 14266,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -532,7 +532,7 @@
     {
       "id": "coping",
       "label": "Coping Toolkit",
-      "renderedBytes": 957282,
+      "renderedBytes": 963663,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -540,7 +540,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 319107,
+          "renderedBytes": 321234,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -549,7 +549,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 319107,
+          "renderedBytes": 321234,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -558,7 +558,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 319068,
+          "renderedBytes": 321195,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -571,7 +571,7 @@
     {
       "id": "costBenefit",
       "label": "Cost-Benefit Grid",
-      "renderedBytes": 20668,
+      "renderedBytes": 22033,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -579,7 +579,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 6934,
+          "renderedBytes": 7389,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -588,7 +588,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 6934,
+          "renderedBytes": 7389,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -597,7 +597,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 6800,
+          "renderedBytes": 7255,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -610,7 +610,7 @@
     {
       "id": "crewProtocols",
       "label": "Crew Protocols",
-      "renderedBytes": 35762,
+      "renderedBytes": 40054,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -618,7 +618,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 11965,
+          "renderedBytes": 13405,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -627,7 +627,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 11965,
+          "renderedBytes": 13405,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -636,7 +636,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 11832,
+          "renderedBytes": 13244,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -649,7 +649,7 @@
     {
       "id": "crisiscompanion",
       "label": "Crisis Companion",
-      "renderedBytes": 19665,
+      "renderedBytes": 19845,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -657,7 +657,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 6555,
+          "renderedBytes": 6615,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -666,7 +666,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 6555,
+          "renderedBytes": 6615,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -675,7 +675,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 6555,
+          "renderedBytes": 6615,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -688,7 +688,7 @@
     {
       "id": "cultureExplorer",
       "label": "Culture Explorer",
-      "renderedBytes": 51087,
+      "renderedBytes": 52875,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -696,7 +696,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 17029,
+          "renderedBytes": 17625,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -705,7 +705,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 17029,
+          "renderedBytes": 17625,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -714,7 +714,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 17029,
+          "renderedBytes": 17625,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -727,7 +727,7 @@
     {
       "id": "dearMan",
       "label": "DEAR MAN",
-      "renderedBytes": 54651,
+      "renderedBytes": 56310,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -735,7 +735,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 18216,
+          "renderedBytes": 18769,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -744,7 +744,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 18216,
+          "renderedBytes": 18769,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -753,7 +753,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 18219,
+          "renderedBytes": 18772,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -766,7 +766,7 @@
     {
       "id": "decisions",
       "label": "Decision Workshop",
-      "renderedBytes": 66888,
+      "renderedBytes": 74169,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -774,7 +774,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 22296,
+          "renderedBytes": 24723,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -783,7 +783,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 22296,
+          "renderedBytes": 24723,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -792,7 +792,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 22296,
+          "renderedBytes": 24723,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -805,46 +805,266 @@
     {
       "id": "digitalWellbeing",
       "label": "Digital Wellbeing Studio",
-      "renderedBytes": 47139,
+      "renderedBytes": 49512,
       "standardShell": true,
-      "issueCount": 0,
+      "issueCount": 9,
       "errorCount": 0,
-      "warningCount": 0,
+      "warningCount": 9,
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 15713,
+          "renderedBytes": 16504,
           "standardShell": true,
-          "issueCount": 0,
+          "issueCount": 3,
           "errorCount": 0,
-          "warningCount": 0,
-          "issues": []
+          "warningCount": 3,
+          "issues": [
+            {
+              "toolId": "digitalWellbeing",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "light",
+              "index": 87,
+              "ratio": 1.1,
+              "color": "#f1f5f9",
+              "background": "rgb(255,255,255)",
+              "text": "🔊 Listen"
+            },
+            {
+              "toolId": "digitalWellbeing",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "light",
+              "index": 88,
+              "ratio": 1.1,
+              "color": "#f1f5f9",
+              "background": "rgb(255,255,255)",
+              "text": "📋 Copy summary"
+            },
+            {
+              "toolId": "digitalWellbeing",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "light",
+              "index": 89,
+              "ratio": 1.1,
+              "color": "#f1f5f9",
+              "background": "rgb(255,255,255)",
+              "text": "⬇ Download .txt"
+            }
+          ]
         },
         {
           "theme": "dark",
-          "renderedBytes": 15713,
+          "renderedBytes": 16504,
           "standardShell": true,
-          "issueCount": 0,
+          "issueCount": 3,
           "errorCount": 0,
-          "warningCount": 0,
-          "issues": []
+          "warningCount": 3,
+          "issues": [
+            {
+              "toolId": "digitalWellbeing",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "dark",
+              "index": 87,
+              "ratio": 1.1,
+              "color": "#f1f5f9",
+              "background": "rgb(255,255,255)",
+              "text": "🔊 Listen"
+            },
+            {
+              "toolId": "digitalWellbeing",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "dark",
+              "index": 88,
+              "ratio": 1.1,
+              "color": "#f1f5f9",
+              "background": "rgb(255,255,255)",
+              "text": "📋 Copy summary"
+            },
+            {
+              "toolId": "digitalWellbeing",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "dark",
+              "index": 89,
+              "ratio": 1.1,
+              "color": "#f1f5f9",
+              "background": "rgb(255,255,255)",
+              "text": "⬇ Download .txt"
+            }
+          ]
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 15713,
+          "renderedBytes": 16504,
           "standardShell": true,
-          "issueCount": 0,
+          "issueCount": 3,
           "errorCount": 0,
-          "warningCount": 0,
-          "issues": []
+          "warningCount": 3,
+          "issues": [
+            {
+              "toolId": "digitalWellbeing",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "high-contrast",
+              "index": 87,
+              "ratio": 1.07,
+              "color": "#ffff00",
+              "background": "rgb(255,255,255)",
+              "text": "🔊 Listen"
+            },
+            {
+              "toolId": "digitalWellbeing",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "high-contrast",
+              "index": 88,
+              "ratio": 1.07,
+              "color": "#ffff00",
+              "background": "rgb(255,255,255)",
+              "text": "📋 Copy summary"
+            },
+            {
+              "toolId": "digitalWellbeing",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "high-contrast",
+              "index": 89,
+              "ratio": 1.07,
+              "color": "#ffff00",
+              "background": "rgb(255,255,255)",
+              "text": "⬇ Download .txt"
+            }
+          ]
         }
       ],
-      "issues": []
+      "issues": [
+        {
+          "toolId": "digitalWellbeing",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "light",
+          "index": 87,
+          "ratio": 1.1,
+          "color": "#f1f5f9",
+          "background": "rgb(255,255,255)",
+          "text": "🔊 Listen"
+        },
+        {
+          "toolId": "digitalWellbeing",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "light",
+          "index": 88,
+          "ratio": 1.1,
+          "color": "#f1f5f9",
+          "background": "rgb(255,255,255)",
+          "text": "📋 Copy summary"
+        },
+        {
+          "toolId": "digitalWellbeing",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "light",
+          "index": 89,
+          "ratio": 1.1,
+          "color": "#f1f5f9",
+          "background": "rgb(255,255,255)",
+          "text": "⬇ Download .txt"
+        },
+        {
+          "toolId": "digitalWellbeing",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "dark",
+          "index": 87,
+          "ratio": 1.1,
+          "color": "#f1f5f9",
+          "background": "rgb(255,255,255)",
+          "text": "🔊 Listen"
+        },
+        {
+          "toolId": "digitalWellbeing",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "dark",
+          "index": 88,
+          "ratio": 1.1,
+          "color": "#f1f5f9",
+          "background": "rgb(255,255,255)",
+          "text": "📋 Copy summary"
+        },
+        {
+          "toolId": "digitalWellbeing",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "dark",
+          "index": 89,
+          "ratio": 1.1,
+          "color": "#f1f5f9",
+          "background": "rgb(255,255,255)",
+          "text": "⬇ Download .txt"
+        },
+        {
+          "toolId": "digitalWellbeing",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "high-contrast",
+          "index": 87,
+          "ratio": 1.07,
+          "color": "#ffff00",
+          "background": "rgb(255,255,255)",
+          "text": "🔊 Listen"
+        },
+        {
+          "toolId": "digitalWellbeing",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "high-contrast",
+          "index": 88,
+          "ratio": 1.07,
+          "color": "#ffff00",
+          "background": "rgb(255,255,255)",
+          "text": "📋 Copy summary"
+        },
+        {
+          "toolId": "digitalWellbeing",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "high-contrast",
+          "index": 89,
+          "ratio": 1.07,
+          "color": "#ffff00",
+          "background": "rgb(255,255,255)",
+          "text": "⬇ Download .txt"
+        }
+      ]
     },
     {
       "id": "disabilityVoices",
       "label": "Disability Voices",
-      "renderedBytes": 83221,
+      "renderedBytes": 88011,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -852,7 +1072,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 27860,
+          "renderedBytes": 29522,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -861,7 +1081,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 27860,
+          "renderedBytes": 29522,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -870,7 +1090,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 27501,
+          "renderedBytes": 28967,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -883,7 +1103,7 @@
     {
       "id": "ecomap",
       "label": "Ecomap",
-      "renderedBytes": 20114,
+      "renderedBytes": 21704,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -891,7 +1111,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 6755,
+          "renderedBytes": 7285,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -900,7 +1120,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 6755,
+          "renderedBytes": 7285,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -909,7 +1129,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 6604,
+          "renderedBytes": 7134,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -922,7 +1142,7 @@
     {
       "id": "emotions",
       "label": "Emotions Explorer",
-      "renderedBytes": 80619,
+      "renderedBytes": 82938,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -930,7 +1150,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 26873,
+          "renderedBytes": 27646,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -939,7 +1159,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 26873,
+          "renderedBytes": 27646,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -948,7 +1168,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 26873,
+          "renderedBytes": 27646,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -961,7 +1181,7 @@
     {
       "id": "ethicalReasoning",
       "label": "Ethical Reasoning Lab",
-      "renderedBytes": 52653,
+      "renderedBytes": 54228,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -969,7 +1189,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 17551,
+          "renderedBytes": 18076,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -978,7 +1198,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 17551,
+          "renderedBytes": 18076,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -987,7 +1207,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 17551,
+          "renderedBytes": 18076,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1000,7 +1220,7 @@
     {
       "id": "execfunction",
       "label": "Executive Function",
-      "renderedBytes": 91460,
+      "renderedBytes": 99779,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1008,7 +1228,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 30537,
+          "renderedBytes": 33310,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1017,7 +1237,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 30537,
+          "renderedBytes": 33310,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1026,7 +1246,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 30386,
+          "renderedBytes": 33159,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1039,7 +1259,7 @@
     {
       "id": "friendship",
       "label": "Friendship Workshop",
-      "renderedBytes": 73461,
+      "renderedBytes": 76220,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1047,7 +1267,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 24585,
+          "renderedBytes": 25506,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1056,7 +1276,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 24585,
+          "renderedBytes": 25506,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1065,7 +1285,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 24291,
+          "renderedBytes": 25208,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1078,7 +1298,7 @@
     {
       "id": "genogram",
       "label": "Genogram",
-      "renderedBytes": 23205,
+      "renderedBytes": 24801,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1086,7 +1306,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 7803,
+          "renderedBytes": 8335,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1095,7 +1315,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 7803,
+          "renderedBytes": 8335,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1104,7 +1324,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 7599,
+          "renderedBytes": 8131,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1117,7 +1337,7 @@
     {
       "id": "goals",
       "label": "Goal Setter",
-      "renderedBytes": 39852,
+      "renderedBytes": 41081,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1125,7 +1345,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 13283,
+          "renderedBytes": 13761,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1134,7 +1354,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 13283,
+          "renderedBytes": 13761,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1143,7 +1363,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 13286,
+          "renderedBytes": 13559,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1156,7 +1376,7 @@
     {
       "id": "griefLoss",
       "label": "Grief & Loss",
-      "renderedBytes": 47259,
+      "renderedBytes": 49251,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1164,7 +1384,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 15810,
+          "renderedBytes": 16474,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1173,7 +1393,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 15810,
+          "renderedBytes": 16474,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1182,7 +1402,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 15639,
+          "renderedBytes": 16303,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1234,7 +1454,7 @@
     {
       "id": "healthyRelationships",
       "label": "Healthy Relationships",
-      "renderedBytes": 61608,
+      "renderedBytes": 62622,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1242,7 +1462,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 20536,
+          "renderedBytes": 20874,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1251,7 +1471,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 20536,
+          "renderedBytes": 20874,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1260,7 +1480,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 20536,
+          "renderedBytes": 20874,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1273,7 +1493,7 @@
     {
       "id": "howlTracker",
       "label": "HOWL Tracker",
-      "renderedBytes": 74580,
+      "renderedBytes": 77631,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1281,7 +1501,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 24857,
+          "renderedBytes": 25874,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1290,7 +1510,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 24857,
+          "renderedBytes": 25874,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1299,7 +1519,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 24866,
+          "renderedBytes": 25883,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1312,7 +1532,7 @@
     {
       "id": "identitySupport",
       "label": "Identity Support",
-      "renderedBytes": 38214,
+      "renderedBytes": 40696,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1320,7 +1540,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 12738,
+          "renderedBytes": 13619,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1329,7 +1549,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 12738,
+          "renderedBytes": 13619,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1338,7 +1558,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 12738,
+          "renderedBytes": 13458,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1351,7 +1571,7 @@
     {
       "id": "journal",
       "label": "Feelings Journal",
-      "renderedBytes": 72592,
+      "renderedBytes": 79098,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1359,7 +1579,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 24226,
+          "renderedBytes": 26396,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1368,7 +1588,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 24226,
+          "renderedBytes": 26396,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1377,7 +1597,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 24140,
+          "renderedBytes": 26306,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1390,7 +1610,7 @@
     {
       "id": "landPlace",
       "label": "Land & Place",
-      "renderedBytes": 54073,
+      "renderedBytes": 55275,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1398,7 +1618,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 18047,
+          "renderedBytes": 18508,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1407,7 +1627,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 18047,
+          "renderedBytes": 18508,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1416,7 +1636,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 17979,
+          "renderedBytes": 18259,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1429,7 +1649,7 @@
     {
       "id": "maps",
       "label": "MAPS",
-      "renderedBytes": 35522,
+      "renderedBytes": 39122,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1437,7 +1657,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 11897,
+          "renderedBytes": 13097,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1446,7 +1666,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 11897,
+          "renderedBytes": 13097,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1455,7 +1675,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 11728,
+          "renderedBytes": 12928,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1468,7 +1688,7 @@
     {
       "id": "mindfulness",
       "label": "Mindfulness Corner",
-      "renderedBytes": 115941,
+      "renderedBytes": 118989,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1476,7 +1696,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 38645,
+          "renderedBytes": 39661,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1485,7 +1705,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 38645,
+          "renderedBytes": 39661,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1494,7 +1714,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 38651,
+          "renderedBytes": 39667,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1507,7 +1727,7 @@
     {
       "id": "motivationalInterviewing",
       "label": "Motivational Interviewing",
-      "renderedBytes": 30994,
+      "renderedBytes": 33373,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1515,7 +1735,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 10371,
+          "renderedBytes": 11164,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1524,7 +1744,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 10371,
+          "renderedBytes": 11164,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1533,7 +1753,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 10252,
+          "renderedBytes": 11045,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1546,7 +1766,7 @@
     {
       "id": "onePageProfile",
       "label": "One-Page Profile",
-      "renderedBytes": 19798,
+      "renderedBytes": 20854,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1554,7 +1774,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 6644,
+          "renderedBytes": 6996,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1563,7 +1783,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 6644,
+          "renderedBytes": 6996,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1572,7 +1792,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 6510,
+          "renderedBytes": 6862,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1585,7 +1805,7 @@
     {
       "id": "orientations",
       "label": "Orientations",
-      "renderedBytes": 31758,
+      "renderedBytes": 34569,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1593,7 +1813,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 10624,
+          "renderedBytes": 11561,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1602,7 +1822,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 10624,
+          "renderedBytes": 11561,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1611,7 +1831,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 10510,
+          "renderedBytes": 11447,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1624,7 +1844,7 @@
     {
       "id": "path",
       "label": "PATH",
-      "renderedBytes": 40377,
+      "renderedBytes": 43971,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1632,7 +1852,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 13520,
+          "renderedBytes": 14718,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1641,7 +1861,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 13520,
+          "renderedBytes": 14718,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1650,7 +1870,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 13337,
+          "renderedBytes": 14535,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1663,7 +1883,7 @@
     {
       "id": "peersupport",
       "label": "Peer Support Coach",
-      "renderedBytes": 56157,
+      "renderedBytes": 56802,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1671,7 +1891,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 18719,
+          "renderedBytes": 18934,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1680,7 +1900,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 18719,
+          "renderedBytes": 18934,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1689,7 +1909,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 18719,
+          "renderedBytes": 18934,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1702,7 +1922,7 @@
     {
       "id": "perma",
       "label": "PERMA Wellbeing",
-      "renderedBytes": 25372,
+      "renderedBytes": 26134,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1710,7 +1930,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 8491,
+          "renderedBytes": 8745,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1719,7 +1939,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 8491,
+          "renderedBytes": 8745,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1728,7 +1948,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 8390,
+          "renderedBytes": 8644,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1741,7 +1961,7 @@
     {
       "id": "perspective",
       "label": "Perspective-Taking Lab",
-      "renderedBytes": 72033,
+      "renderedBytes": 75171,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1749,7 +1969,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 24032,
+          "renderedBytes": 25078,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1758,7 +1978,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 24032,
+          "renderedBytes": 25078,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1767,7 +1987,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 23969,
+          "renderedBytes": 25015,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1819,7 +2039,7 @@
     {
       "id": "quietQuestions",
       "label": "Quiet Questions",
-      "renderedBytes": 27164,
+      "renderedBytes": 29653,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1827,7 +2047,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 9092,
+          "renderedBytes": 9923,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1836,7 +2056,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 9092,
+          "renderedBytes": 9923,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1845,7 +2065,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 8980,
+          "renderedBytes": 9807,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1858,7 +2078,7 @@
     {
       "id": "restorativeCircle",
       "label": "Restorative Circle",
-      "renderedBytes": 53466,
+      "renderedBytes": 61227,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1866,7 +2086,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 17822,
+          "renderedBytes": 20409,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1875,7 +2095,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 17822,
+          "renderedBytes": 20409,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1884,7 +2104,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 17822,
+          "renderedBytes": 20409,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1897,7 +2117,7 @@
     {
       "id": "safety",
       "label": "Safety & Boundaries",
-      "renderedBytes": 83466,
+      "renderedBytes": 85848,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1905,7 +2125,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 27850,
+          "renderedBytes": 28644,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1914,7 +2134,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 27850,
+          "renderedBytes": 28644,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1923,7 +2143,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 27766,
+          "renderedBytes": 28560,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1936,7 +2156,7 @@
     {
       "id": "selfAdvocacy",
       "label": "Self-Advocacy Studio",
-      "renderedBytes": 111081,
+      "renderedBytes": 113130,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1944,7 +2164,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 37027,
+          "renderedBytes": 37710,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1953,7 +2173,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 37027,
+          "renderedBytes": 37710,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1962,7 +2182,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 37027,
+          "renderedBytes": 37710,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1975,7 +2195,7 @@
     {
       "id": "sensoryRegulation",
       "label": "Sensory Regulation",
-      "renderedBytes": 65453,
+      "renderedBytes": 67742,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1983,7 +2203,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 21910,
+          "renderedBytes": 22673,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1992,7 +2212,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 21910,
+          "renderedBytes": 22673,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2001,7 +2221,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 21633,
+          "renderedBytes": 22396,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2014,7 +2234,7 @@
     {
       "id": "sfbt",
       "label": "Solution-Focused",
-      "renderedBytes": 29769,
+      "renderedBytes": 31614,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2022,7 +2242,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 9954,
+          "renderedBytes": 10574,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2031,7 +2251,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 9954,
+          "renderedBytes": 10574,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2040,7 +2260,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 9861,
+          "renderedBytes": 10466,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2053,7 +2273,7 @@
     {
       "id": "sleep",
       "label": "Sleep & Rest",
-      "renderedBytes": 30360,
+      "renderedBytes": 32133,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2061,7 +2281,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 10120,
+          "renderedBytes": 10747,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2070,7 +2290,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 10120,
+          "renderedBytes": 10747,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2079,7 +2299,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 10120,
+          "renderedBytes": 10639,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2092,7 +2312,7 @@
     {
       "id": "social",
       "label": "Social Skills Lab",
-      "renderedBytes": 38026,
+      "renderedBytes": 38764,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2100,7 +2320,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 12669,
+          "renderedBytes": 12915,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2109,7 +2329,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 12669,
+          "renderedBytes": 12915,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2118,7 +2338,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 12688,
+          "renderedBytes": 12934,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2131,7 +2351,7 @@
     {
       "id": "sociallab",
       "label": "Social Skills Roleplay",
-      "renderedBytes": 52335,
+      "renderedBytes": 53412,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2139,7 +2359,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 17445,
+          "renderedBytes": 17804,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2148,7 +2368,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 17445,
+          "renderedBytes": 17804,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2157,7 +2377,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 17445,
+          "renderedBytes": 17804,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2170,7 +2390,7 @@
     {
       "id": "somaticReset",
       "label": "Body & Breath Reset",
-      "renderedBytes": 35038,
+      "renderedBytes": 37771,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2178,7 +2398,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 11698,
+          "renderedBytes": 12609,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2187,7 +2407,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 11694,
+          "renderedBytes": 12605,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2196,7 +2416,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 11646,
+          "renderedBytes": 12557,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2209,7 +2429,7 @@
     {
       "id": "sourcesOfStrength",
       "label": "Sources of Strength",
-      "renderedBytes": 38874,
+      "renderedBytes": 40257,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2217,7 +2437,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 13002,
+          "renderedBytes": 13463,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2226,7 +2446,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 13002,
+          "renderedBytes": 13463,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2235,7 +2455,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 12870,
+          "renderedBytes": 13331,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2248,7 +2468,7 @@
     {
       "id": "strengths",
       "label": "Strengths Finder",
-      "renderedBytes": 78152,
+      "renderedBytes": 80561,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2256,7 +2476,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 26076,
+          "renderedBytes": 26879,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2265,7 +2485,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 26076,
+          "renderedBytes": 26879,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2274,7 +2494,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 26000,
+          "renderedBytes": 26803,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2287,7 +2507,7 @@
     {
       "id": "stressBucket",
       "label": "Stress Bucket",
-      "renderedBytes": 22861,
+      "renderedBytes": 23569,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2295,7 +2515,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 7629,
+          "renderedBytes": 7865,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2304,7 +2524,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 7629,
+          "renderedBytes": 7865,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2313,7 +2533,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 7603,
+          "renderedBytes": 7839,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2326,7 +2546,7 @@
     {
       "id": "substancePsychoed",
       "label": "Substance Use",
-      "renderedBytes": 40638,
+      "renderedBytes": 43260,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2334,7 +2554,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 13546,
+          "renderedBytes": 14490,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2343,7 +2563,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 13546,
+          "renderedBytes": 14490,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2352,7 +2572,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 13546,
+          "renderedBytes": 14280,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2365,7 +2585,7 @@
     {
       "id": "teamwork",
       "label": "Teamwork Builder",
-      "renderedBytes": 58433,
+      "renderedBytes": 60839,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2373,7 +2593,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 19503,
+          "renderedBytes": 20305,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2382,7 +2602,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 19503,
+          "renderedBytes": 20305,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2391,7 +2611,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 19427,
+          "renderedBytes": 20229,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2404,7 +2624,7 @@
     {
       "id": "thoughtRecord",
       "label": "CBT Thought Record",
-      "renderedBytes": 70263,
+      "renderedBytes": 71112,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2412,7 +2632,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 23486,
+          "renderedBytes": 23769,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2421,7 +2641,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 23486,
+          "renderedBytes": 23769,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2430,7 +2650,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 23291,
+          "renderedBytes": 23574,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2443,7 +2663,7 @@
     {
       "id": "tipp",
       "label": "TIPP",
-      "renderedBytes": 37660,
+      "renderedBytes": 39955,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2451,7 +2671,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 12635,
+          "renderedBytes": 13405,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2460,7 +2680,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 12635,
+          "renderedBytes": 13405,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2469,7 +2689,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 12390,
+          "renderedBytes": 13145,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2482,7 +2702,7 @@
     {
       "id": "transitions",
       "label": "Transitions & Change",
-      "renderedBytes": 49311,
+      "renderedBytes": 53031,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2490,7 +2710,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 16482,
+          "renderedBytes": 17722,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2499,7 +2719,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 16482,
+          "renderedBytes": 17722,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2508,7 +2728,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 16347,
+          "renderedBytes": 17587,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2521,7 +2741,7 @@
     {
       "id": "traumaPsychoed",
       "label": "Understanding Trauma",
-      "renderedBytes": 40311,
+      "renderedBytes": 42696,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2529,7 +2749,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 13437,
+          "renderedBytes": 14288,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2538,7 +2758,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 13437,
+          "renderedBytes": 14288,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2547,7 +2767,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 13437,
+          "renderedBytes": 14120,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2560,46 +2780,266 @@
     {
       "id": "upstander",
       "label": "Upstander Workshop",
-      "renderedBytes": 205170,
+      "renderedBytes": 207687,
       "standardShell": true,
-      "issueCount": 0,
+      "issueCount": 9,
       "errorCount": 0,
-      "warningCount": 0,
+      "warningCount": 9,
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 68390,
+          "renderedBytes": 69229,
           "standardShell": true,
-          "issueCount": 0,
+          "issueCount": 3,
           "errorCount": 0,
-          "warningCount": 0,
-          "issues": []
+          "warningCount": 3,
+          "issues": [
+            {
+              "toolId": "upstander",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "light",
+              "index": 85,
+              "ratio": 1.1,
+              "color": "#f1f5f9",
+              "background": "rgb(255,255,255)",
+              "text": "🔊 Listen"
+            },
+            {
+              "toolId": "upstander",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "light",
+              "index": 86,
+              "ratio": 1.1,
+              "color": "#f1f5f9",
+              "background": "rgb(255,255,255)",
+              "text": "📋 Copy summary"
+            },
+            {
+              "toolId": "upstander",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "light",
+              "index": 87,
+              "ratio": 1.1,
+              "color": "#f1f5f9",
+              "background": "rgb(255,255,255)",
+              "text": "⬇ Download .txt"
+            }
+          ]
         },
         {
           "theme": "dark",
-          "renderedBytes": 68390,
+          "renderedBytes": 69229,
           "standardShell": true,
-          "issueCount": 0,
+          "issueCount": 3,
           "errorCount": 0,
-          "warningCount": 0,
-          "issues": []
+          "warningCount": 3,
+          "issues": [
+            {
+              "toolId": "upstander",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "dark",
+              "index": 85,
+              "ratio": 1.1,
+              "color": "#f1f5f9",
+              "background": "rgb(255,255,255)",
+              "text": "🔊 Listen"
+            },
+            {
+              "toolId": "upstander",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "dark",
+              "index": 86,
+              "ratio": 1.1,
+              "color": "#f1f5f9",
+              "background": "rgb(255,255,255)",
+              "text": "📋 Copy summary"
+            },
+            {
+              "toolId": "upstander",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "dark",
+              "index": 87,
+              "ratio": 1.1,
+              "color": "#f1f5f9",
+              "background": "rgb(255,255,255)",
+              "text": "⬇ Download .txt"
+            }
+          ]
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 68390,
+          "renderedBytes": 69229,
           "standardShell": true,
-          "issueCount": 0,
+          "issueCount": 3,
           "errorCount": 0,
-          "warningCount": 0,
-          "issues": []
+          "warningCount": 3,
+          "issues": [
+            {
+              "toolId": "upstander",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "high-contrast",
+              "index": 85,
+              "ratio": 1.07,
+              "color": "#ffff00",
+              "background": "rgb(255,255,255)",
+              "text": "🔊 Listen"
+            },
+            {
+              "toolId": "upstander",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "high-contrast",
+              "index": 86,
+              "ratio": 1.07,
+              "color": "#ffff00",
+              "background": "rgb(255,255,255)",
+              "text": "📋 Copy summary"
+            },
+            {
+              "toolId": "upstander",
+              "severity": "warning",
+              "code": "inline-contrast",
+              "message": "Text contrast is below 4.5:1 against its resolved background.",
+              "theme": "high-contrast",
+              "index": 87,
+              "ratio": 1.07,
+              "color": "#ffff00",
+              "background": "rgb(255,255,255)",
+              "text": "⬇ Download .txt"
+            }
+          ]
         }
       ],
-      "issues": []
+      "issues": [
+        {
+          "toolId": "upstander",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "light",
+          "index": 85,
+          "ratio": 1.1,
+          "color": "#f1f5f9",
+          "background": "rgb(255,255,255)",
+          "text": "🔊 Listen"
+        },
+        {
+          "toolId": "upstander",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "light",
+          "index": 86,
+          "ratio": 1.1,
+          "color": "#f1f5f9",
+          "background": "rgb(255,255,255)",
+          "text": "📋 Copy summary"
+        },
+        {
+          "toolId": "upstander",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "light",
+          "index": 87,
+          "ratio": 1.1,
+          "color": "#f1f5f9",
+          "background": "rgb(255,255,255)",
+          "text": "⬇ Download .txt"
+        },
+        {
+          "toolId": "upstander",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "dark",
+          "index": 85,
+          "ratio": 1.1,
+          "color": "#f1f5f9",
+          "background": "rgb(255,255,255)",
+          "text": "🔊 Listen"
+        },
+        {
+          "toolId": "upstander",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "dark",
+          "index": 86,
+          "ratio": 1.1,
+          "color": "#f1f5f9",
+          "background": "rgb(255,255,255)",
+          "text": "📋 Copy summary"
+        },
+        {
+          "toolId": "upstander",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "dark",
+          "index": 87,
+          "ratio": 1.1,
+          "color": "#f1f5f9",
+          "background": "rgb(255,255,255)",
+          "text": "⬇ Download .txt"
+        },
+        {
+          "toolId": "upstander",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "high-contrast",
+          "index": 85,
+          "ratio": 1.07,
+          "color": "#ffff00",
+          "background": "rgb(255,255,255)",
+          "text": "🔊 Listen"
+        },
+        {
+          "toolId": "upstander",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "high-contrast",
+          "index": 86,
+          "ratio": 1.07,
+          "color": "#ffff00",
+          "background": "rgb(255,255,255)",
+          "text": "📋 Copy summary"
+        },
+        {
+          "toolId": "upstander",
+          "severity": "warning",
+          "code": "inline-contrast",
+          "message": "Text contrast is below 4.5:1 against its resolved background.",
+          "theme": "high-contrast",
+          "index": 87,
+          "ratio": 1.07,
+          "color": "#ffff00",
+          "background": "rgb(255,255,255)",
+          "text": "⬇ Download .txt"
+        }
+      ]
     },
     {
       "id": "valuesCommittedAction",
       "label": "Values & Action",
-      "renderedBytes": 38150,
+      "renderedBytes": 40316,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2607,7 +3047,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 12785,
+          "renderedBytes": 13507,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2616,7 +3056,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 12785,
+          "renderedBytes": 13507,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2625,7 +3065,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 12580,
+          "renderedBytes": 13302,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2638,7 +3078,7 @@
     {
       "id": "viaStrengths",
       "label": "VIA Strengths",
-      "renderedBytes": 45779,
+      "renderedBytes": 48653,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2646,7 +3086,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 15317,
+          "renderedBytes": 16280,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2655,7 +3095,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 15317,
+          "renderedBytes": 16280,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2664,7 +3104,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 15145,
+          "renderedBytes": 16093,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2677,7 +3117,7 @@
     {
       "id": "voicedetective",
       "label": "Voice Detective",
-      "renderedBytes": 40341,
+      "renderedBytes": 41091,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2685,7 +3125,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 13447,
+          "renderedBytes": 13697,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2694,7 +3134,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 13447,
+          "renderedBytes": 13697,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2703,7 +3143,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 13447,
+          "renderedBytes": 13697,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2716,7 +3156,7 @@
     {
       "id": "wheelOfLife",
       "label": "Wheel of Life",
-      "renderedBytes": 19831,
+      "renderedBytes": 21758,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2724,7 +3164,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 6644,
+          "renderedBytes": 7301,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2733,7 +3173,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 6644,
+          "renderedBytes": 7301,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2742,7 +3182,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 6543,
+          "renderedBytes": 7156,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2755,7 +3195,7 @@
     {
       "id": "windowOfTolerance",
       "label": "Window of Tolerance",
-      "renderedBytes": 28717,
+      "renderedBytes": 31168,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2763,7 +3203,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 9644,
+          "renderedBytes": 10461,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2772,7 +3212,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 9644,
+          "renderedBytes": 10461,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2781,7 +3221,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 9429,
+          "renderedBytes": 10246,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2794,7 +3234,7 @@
     {
       "id": "zones",
       "label": "Emotion Zones",
-      "renderedBytes": 97050,
+      "renderedBytes": 99495,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -2802,7 +3242,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 32302,
+          "renderedBytes": 33117,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2811,7 +3251,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 32302,
+          "renderedBytes": 33117,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -2820,7 +3260,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 32446,
+          "renderedBytes": 33261,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,

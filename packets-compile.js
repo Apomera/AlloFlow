@@ -397,7 +397,7 @@
     }
     var qrKey = String(state.qrPublicKey || '').trim();
     if (qrKey && qrCrypto && !qrCrypto.parsePublicKey(qrKey)) {
-      return 'The Sealed QR public key must start with AFPK1.';
+      return 'That Sealed QR key is not valid. Leave it blank, or turn on Show QR code at end in the last step and pick a QR password.';
     }
     return '';
   }
@@ -1408,6 +1408,7 @@
         + (strippedTotal > 0 ? 'Stripped ' + strippedTotal + ' external/metadata item(s). ' : '')
         + (report && report.result === 'closed' ? 'Verified offline: 0 network connections.' : 'Ready to save.');
       if ($('summary-facts')) $('summary-facts').textContent = facts;
+      sizeWarning(builtResult.html.length);
       if (sum) sum.hidden = false;
 
       if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch (_) {} previewUrl = ''; }
@@ -1433,8 +1434,7 @@
       if ($('making-said')) $('making-said').textContent = 'The offline packet is ready.';
     } catch (err) {
       if (making) making.hidden = true;
-      if (prob) prob.hidden = false;
-      if ($('build-problem-text')) $('build-problem-text').textContent = (err && err.message) || 'Could not compile that activity JSON.';
+      buildProblem(err);
     }
   }
 
@@ -1468,7 +1468,37 @@
     return who ? (base + '__' + who) : base;
   }
 
+  // Step 3 helpers shared with the other newer makers (packets_handoff.js): a plain message when the file cannot be
+  // made or saved, the same large-file warning the older makers show, and the "Show QR code at end" switch. The
+  // switch fills the Sealed QR box in step 2 and the box is what goes into the file, so the two cannot disagree.
+  var CANNOT_SAVE_SAID = 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.';
+  function buildProblem(err, said) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.showBuildProblem === 'function') { ho.showBuildProblem(document, err, said); return; }
+    if ($('build-problem')) $('build-problem').hidden = false;
+    if ($('build-problem-text')) $('build-problem-text').textContent = said || 'The file could not be made. Press Try again.';
+  }
+  function sizeWarning(bytes) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.showSizeWarning === 'function') ho.showSizeWarning(document, bytes);
+  }
+  function syncQrSwitch() {
+    var ho = window.AlloPacketHandoff;
+    if (!ho || ho.QR_SWITCH_LINKS_BOX !== true || typeof ho.mountStep3AutoQrToggle !== 'function' || !$('batch') || !$('f-qr-key')) return;
+    var sw = ho.mountStep3AutoQrToggle($('batch'), {
+      qrCrypto: window.AlloPacketQrCrypto,
+      input: $('f-qr-key'),
+      onChange: function () { if (currentStep === 3) buildPacket(); },
+    });
+    if (sw && typeof sw.sync === 'function') sw.sync(String((state && state.qrPublicKey) || ''));
+  }
+
   function triggerDownload(name, content, mime) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.startDownload === 'function') {
+      if (!ho.startDownload(document, content, name, mime)) throw new Error(CANNOT_SAVE_SAID);
+      return;
+    }
     var blob = content instanceof Blob ? content : new Blob([content], { type: mime });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -1530,6 +1560,7 @@
       }
     }
     currentStep = step;
+    syncQrSwitch();
     [1, 2, 3].forEach(function (n) {
       var sec = $('step-' + n);
       if (sec) sec.hidden = n !== step;
@@ -1797,7 +1828,14 @@
     if ($('save')) $('save').addEventListener('click', function () {
       if (!builtResult) return;
       var who = batchNames.length === 1 ? batchNames[0] : '';
-      triggerDownload(fileStem(state.title, who) + '.html', builtResult.html, 'text/html;charset=utf-8');
+      try {
+        triggerDownload(fileStem(state.title, who) + '.html', builtResult.html, 'text/html;charset=utf-8');
+      } catch (_) {
+        if ($('after-save')) $('after-save').hidden = true;
+        buildProblem(null, CANNOT_SAVE_SAID);
+        announce(CANNOT_SAVE_SAID);
+        return;
+      }
       if ($('after-save')) { $('after-save').hidden = false; $('after-save').focus(); }
     });
 

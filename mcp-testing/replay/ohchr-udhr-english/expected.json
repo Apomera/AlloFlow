@@ -1,0 +1,46 @@
+{
+  "verdict": "ready",
+  "verdictReasons": [],
+  "scores": {
+    "beforeScore": 90,
+    "afterScore": 100,
+    "aiVerificationIncomplete": false,
+    "scoreSource": "min"
+  },
+  "delivery": {
+    "deliveryStatus": "complete-for-tested-scope",
+    "reviewRequired": false,
+    "taggedPdfExportMode": "original_layout"
+  },
+  "remaining": {
+    "remainingAxeViolations": 0,
+    "remainingEqualAccessFailures": 0,
+    "candidateRejectionCount": 0
+  },
+  "coverage": {
+    "status": "matched",
+    "reviewRequired": false,
+    "method": "normalized-token-occurrence-check",
+    "sourceTokens": 1784,
+    "outputTokens": 1830,
+    "matchedTokens": 1784,
+    "missingTokens": 0,
+    "tokenRecall": 1,
+    "missingPassagesTruncated": 0,
+    "note": "Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank."
+  },
+  "htmlSha256": "07ac2b9f2bbef6f5fcc63973047a9c2587437f1bef128d833da5f41d06fc1fc3",
+  "outputs": [
+    "accessibleHtml",
+    "completionManifest",
+    "report",
+    "taggedPdf"
+  ],
+  "pdfUa": {
+    "status": "passed",
+    "compliant": true,
+    "failedChecks": 0,
+    "validator": "veraPDF CLI"
+  },
+  "modelCalls": 11
+}

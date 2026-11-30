@@ -157,38 +157,45 @@ describe('Section 4: Read-Along comprehension questions tied to reading', () => 
     expect(app.q('[data-check-q="q1"]')).toBeTruthy();
     expect(app.q('[data-check-q="q2"]')).toBeNull();
 
+    // 2026-11-29: the choices are in a fixed mixed order in the file, so they are found by their words.
+    const q1Btn = (words) => [...app.d.querySelectorAll('[data-check-q="q1"] [data-check-choice]')].find((b) => b.textContent === words);
     // Miss 1 -> Again
-    app.click('[data-check-q="q1"] [data-check-choice="2"]');
+    app.click(q1Btn('Deep river'));
     expect(app.q('[data-check-help-box="q1"]').getAttribute('data-help-step')).toBe('again');
 
     // Miss 2 -> Look back (highlights sentence 4 -> local line 2 on page 2!)
-    app.click('[data-check-q="q1"] [data-check-choice="3"]');
+    app.click(q1Btn('Warm barn'));
     expect(app.q('[data-check-help-box="q1"]').getAttribute('data-help-step')).toBe('look_back');
     expect(app.q('[data-read-along-line="2"]').getAttribute('data-evidence-hit')).toBe('1');
     expect(app.q('[data-evidence-quote]').textContent).toContain('dry hollow log');
 
-    // Miss 3 -> Fewer choices (keeps answer 0 and first wrong 1; disables 2 and 3!)
-    app.click('[data-check-q="q1"] [data-check-choice="1"]');
+    // Miss 3 -> Fewer choices (keeps the answer and one wrong choice; the other two are off)
+    app.click(q1Btn('Tall tree'));
     expect(app.q('[data-check-help-box="q1"]').getAttribute('data-help-step')).toBe('fewer_choices');
-    expect(app.q('[data-check-q="q1"] [data-check-choice="0"]').disabled).toBe(false);
-    expect(app.q('[data-check-q="q1"] [data-check-choice="1"]').disabled).toBe(false);
-    expect(app.q('[data-check-q="q1"] [data-check-choice="2"]').disabled).toBe(true);
-    expect(app.q('[data-check-q="q1"] [data-check-choice="3"]').disabled).toBe(true);
+    const left = [...app.d.querySelectorAll('[data-check-q="q1"] [data-check-choice]')].filter((b) => !b.disabled).map((b) => b.textContent);
+    expect(left).toHaveLength(2);
+    expect(left).toContain('Hollow log');
 
     // Pick right answer -> helpLevel = 3 (fewer_choices)
-    app.click('[data-check-q="q1"] [data-check-choice="0"]');
+    app.click(q1Btn('Hollow log'));
     expect(app.q('[data-check-feedback="q1"]').getAttribute('data-ok')).toBe('1');
 
     // Advance to page 3 and test Put-in-order
     app.click('[data-read-along-done]');
     await sleep(15);
     expect(app.q('[data-check-q="q2"]')).toBeTruthy();
-    // Starts scrambled [1, 2, 0]: check order -> wrong -> Again step
+    // Starts scrambled (never in order): check order -> wrong -> Again step
     app.click('[data-check-order-submit="q2"]');
     expect(app.q('[data-check-help-box="q2"]').getAttribute('data-help-step')).toBe('again');
-    // Move item at pos 2 (ev 0) up twice to reach [0, 1, 2]
-    app.click('[data-check-q="q2"] [data-order-up="2"]');
-    app.click('[data-check-q="q2"] [data-order-up="1"]');
+    // Sort it with the Move up buttons, as a student would.
+    const want = ['Ran across field', 'Found hollow log', 'Trotted home'];
+    const shown = () => [...app.d.querySelectorAll('[data-check-order="q2"] .ra-chk-order-text')].map((n) => n.textContent);
+    for (let pass = 0; pass < 6 && shown().join('|') !== want.join('|'); pass++) {
+      const now = shown();
+      const at = now.findIndex((text, pos) => pos > 0 && want.indexOf(text) < want.indexOf(now[pos - 1]));
+      app.click('[data-check-q="q2"] [data-order-up="' + at + '"]');
+    }
+    expect(shown()).toEqual(want);
     app.click('[data-check-order-submit="q2"]');
     expect(app.q('[data-check-feedback="q2"]').getAttribute('data-ok')).toBe('1');
 

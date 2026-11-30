@@ -110,10 +110,11 @@ describe('answer-length clue ratchet', () => {
         suspicious.push(packId);
       }
     }
-    // Two packs still carry the original padding: reverting them would have
-    // deleted 300 newly authored items each that have no clean ancestor.
-    expect(suspicious.sort()).toEqual(
-      ['reading_specialist_5302', 'speech_language_pathology_5331'].sort(),
-    );
+    // Until 2026-11-29 two packs (reading_specialist_5302, speech_language_pathology_5331)
+    // were allowed to keep the padding, because reverting them would have deleted 300 newly
+    // authored items each. The padding has since been removed from the choices themselves in
+    // every pack, and the generator step that added it is off, so the allowance is gone.
+    // tests/test_prep_no_padded_choices.test.js checks every choice for the shorter forms.
+    expect(suspicious.sort()).toEqual([]);
   });
 });

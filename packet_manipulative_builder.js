@@ -231,7 +231,9 @@
     if (exact && !ctx.check) {
       wrap.appendChild(ctx.el('p', { class: 'mn-sub', text: 'Use regrouping so each column has the standard place-value count (fewer than 10 tens and fewer than 10 ones).' }));
     }
-    var readout = ctx.el('p', { class: 'mn-readout', 'data-b10-readout': '', 'aria-live': 'polite' });
+    // 2026-11-29: the readout is not a live region. Every change a student makes is sent to ctx.announce with the same
+    // sentence, so a live readout made a screen reader say it twice. The same holds for the other five readouts here.
+    var readout = ctx.el('p', { class: 'mn-readout', 'data-b10-readout': '' });
     wrap.appendChild(readout);
 
     var mat = ctx.el('div', { class: 'b10-mat' });
@@ -485,7 +487,7 @@
       wrap.appendChild(refList);
     }
 
-    var readout = ctx.el('p', { class: 'mn-readout', 'data-fb-readout': '', 'aria-live': 'polite' });
+    var readout = ctx.el('p', { class: 'mn-readout', 'data-fb-readout': '' });
     wrap.appendChild(readout);
 
     var denomBtns = [];
@@ -755,7 +757,7 @@
     var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'number_line' });
     wrap.appendChild(ctx.el('p', { class: 'mn-prompt', 'data-mn-prompt': '', text: item.prompt || ('Move the point to ' + formatNum(targetVal) + '.') }));
 
-    var readout = ctx.el('p', { class: 'mn-readout', 'data-nl-readout': '', 'aria-live': 'polite' });
+    var readout = ctx.el('p', { class: 'mn-readout', 'data-nl-readout': '' });
     wrap.appendChild(readout);
 
     var pctOf = function (v) {
@@ -1007,7 +1009,7 @@
     ]);
     var beamWrap = ctx.el('div', { class: 'bal-beam-wrap' }, [beam, ctx.el('div', { class: 'bal-fulcrum', 'aria-hidden': 'true' })]);
     var logList = ctx.el('ul', { class: 'bal-log', 'data-bal-log': '', 'aria-label': 'Balanced equation steps' });
-    var readout = ctx.el('p', { class: 'mn-readout', 'data-bal-readout': '', 'aria-live': 'polite' });
+    var readout = ctx.el('p', { class: 'mn-readout', 'data-bal-readout': '' });
 
     var stage = ctx.el('div', { class: 'bal-stage' }, [eqEl, beamWrap, logList]);
     wrap.appendChild(stage);
@@ -1405,7 +1407,7 @@
     }, [svg, digitalRow, trail]);
     wrap.appendChild(stage);
 
-    var readout = ctx.el('p', { class: 'mn-readout', 'data-clk-readout': '', 'aria-live': 'polite' });
+    var readout = ctx.el('p', { class: 'mn-readout', 'data-clk-readout': '' });
     wrap.appendChild(readout);
 
     var hopSpecs = [-60, -15, -5, -1, 1, 5, 15, 60];
@@ -1593,7 +1595,7 @@
     wrap.appendChild(ctx.el('p', { class: 'mn-prompt', 'data-mn-prompt': '', text: promptText }));
 
     var eqEl = ctx.el('p', { class: 'am-eq', 'data-am-eq': '' });
-    var readout = ctx.el('p', { class: 'mn-readout', 'data-am-readout': '', 'aria-live': 'polite' });
+    var readout = ctx.el('p', { class: 'mn-readout', 'data-am-readout': '' });
 
     var hintBox = null, hintBtn = null;
     if (!ctx.check && item.hint) {
@@ -2017,6 +2019,19 @@
           if (subEl && !subEl.hidden) add(subEl.textContent);
           add(L[activityId + '_directions']);
           return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+        },
+        // 2026-11-29: these tools are built with blocks, bars, hops and hands, so they have no answer choices to read.
+        // The one set is the three compare buttons of the fraction bars (<, =, >), read by their names in practice.
+        // In a check they are not named: knowing which symbol is which is part of what the check asks.
+        getChoices: function () {
+          if (!root || ctx.check) return [];
+          var out = [];
+          var cmp = root.querySelectorAll('[data-fb-cmp]');
+          for (var i = 0; i < cmp.length; i++) {
+            if (cmp[i].closest && cmp[i].closest('[hidden]')) continue;
+            out.push(String(cmp[i].getAttribute('aria-label') || cmp[i].textContent || '').replace(/\s*\([^)]*\)\s*$/, ''));
+          }
+          return out;
         },
       });
     };

@@ -4522,6 +4522,48 @@
     }) + pXml('', { before: 40, after: 20 });
   }
 
+  // 2026-11-29: the averages of a report, each taken within one kind of score. summary.averages comes from Add up
+  // results: [{ label, averageText, average, students, results, noScore }], one per measure and unit. A caller that
+  // gives summary.avgPercent vouches that it is one kind of score, and it is shown as before. With neither, the rows'
+  // percents are grouped by what they measure (measure, else title, else activity) and only averaged within a group;
+  // a single group keeps the one-line average. Different kinds of score are never averaged together.
+  //   -> { single: '84%' or '', lines: ['Maze: average 12 correct (5 students)', ...] }
+  function reportAverages(sum, rows, oneStudent) {
+    var countText = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
+    if (Array.isArray(sum.averages)) {
+      return { single: '', lines: sum.averages.filter(function (a) { return a && typeof a === 'object' && String(a.label || '').trim(); }).map(function (a) {
+        var n = oneStudent ? Number(a.results) || 0 : Number(a.students) || 0;
+        var has = a.average !== null && a.average !== undefined && a.average !== '' && String(a.averageText || '').trim();
+        var line = String(a.label).trim() + ': ' + (has
+          ? 'average ' + String(a.averageText).trim() + ' (' + (oneStudent ? countText(n, 'result', 'results') : countText(n, 'student', 'students')) + ')'
+          : 'no score to average');
+        var none = Number(a.noScore) || 0;
+        if (none > 0) line += ' \u00b7 ' + countText(none, 'result', 'results') + ' with no score, not averaged';
+        return line;
+      }) };
+    }
+    if (sum.avgPercent != null && sum.avgPercent !== '') {
+      return { single: typeof sum.avgPercent === 'number' && Number.isFinite(sum.avgPercent) ? (Math.round(sum.avgPercent) + '%') : String(sum.avgPercent).trim(), lines: [] };
+    }
+    var groups = Object.create(null), order = [];
+    rows.forEach(function (r) {
+      var v = Number(r.percent);
+      if (r.percent === null || r.percent === undefined || r.percent === '' || !Number.isFinite(v)) return;
+      var name = String(r.measure || r.title || r.activity || 'Results').trim() || 'Results';
+      var key = name.toLowerCase();
+      if (!groups[key]) { groups[key] = { name: name, values: [], learners: Object.create(null) }; order.push(key); }
+      groups[key].values.push(v);
+      var who = String(r.learner || r.student || r.name || '').trim().toLowerCase();
+      if (who) groups[key].learners[who] = true;
+    });
+    var avgOf = function (g) { return Math.round(g.values.reduce(function (a, b) { return a + b; }, 0) / g.values.length); };
+    if (order.length === 1) return { single: avgOf(groups[order[0]]) + '%', lines: [] };
+    return { single: '', lines: order.map(function (key) {
+      var g = groups[key], n = oneStudent ? g.values.length : Object.keys(g.learners).length || g.values.length;
+      return g.name + ': average ' + avgOf(g) + '% (' + (oneStudent ? countText(n, 'result', 'results') : countText(n, 'student', 'students')) + ')';
+    }) };
+  }
+
   function buildSingleStudentConferenceDocx(m, o) {
     var d = resolveDensity(o.density || m.density || 'standard');
     var pageSize = resolvePageSize(m, o);
@@ -4559,17 +4601,8 @@
     ).trim();
 
     var sum = m.summary && typeof m.summary === 'object' ? m.summary : {};
-    var avgPctText = '';
-    if (sum.avgPercent != null && sum.avgPercent !== '') {
-      avgPctText = typeof sum.avgPercent === 'number' && Number.isFinite(sum.avgPercent)
-        ? (Math.round(sum.avgPercent) + '%')
-        : String(sum.avgPercent).trim();
-    } else {
-      var pctVals = rows.map(function (r) { return Number(r.percent); }).filter(function (v) { return Number.isFinite(v); });
-      if (pctVals.length) {
-        avgPctText = Math.round(pctVals.reduce(function (a, b) { return a + b; }, 0) / pctVals.length) + '%';
-      }
-    }
+    var averages = reportAverages(sum, rows, true);
+    var avgPctText = averages.single;
 
     var body = [];
 
@@ -4630,6 +4663,7 @@
     // Student Overview Summary Box
     var stats = ['Activities Completed: ' + (sum.files != null ? sum.files : rows.length)];
     if (avgPctText) stats.push('Average Score: ' + avgPctText);
+    if (Number(sum.noScore) > 0) stats.push('No Score: ' + Number(sum.noScore) + ' (not averaged)');
     if (dateRangeStr) stats.push('Date Range: ' + dateRangeStr);
     var tier = String(m.tier || primaryFocus.tier || '').trim();
     if (tier) stats.push('Support Tier: ' + tier);
@@ -4637,6 +4671,12 @@
       pXml([rXml('Student Snapshot', { bold: true, sz: d.headingHp - 2, color: '000000' })], { before: 15, after: 40, keepNext: true }),
       pXml([rXml(stats.join('    \u00b7    '), { bold: true, sz: d.bodyHp, color: '000000' })], { before: 10, after: 25 })
     ];
+    if (averages.lines.length) {
+      sumParas.push(pXml([rXml('Averages, each kind of score on its own:', { bold: true, sz: d.smallHp, color: '222222' })], { before: 25, after: 15, keepNext: true }));
+      averages.lines.forEach(function (line) {
+        sumParas.push(pXml([rXml('\u2022  ' + line, { sz: d.smallHp, color: '222222' })], { before: 10, after: 20, indentLeft: 220, hanging: 160 }));
+      });
+    }
     var measures = Array.isArray(sum.measures) ? sum.measures : [];
     measures.forEach(function (ms) {
       var line = typeof ms === 'string' ? ms.trim() : formatFocusEntry(ms);
@@ -5209,18 +5249,8 @@
     var fileCount = sum.files != null && Number.isFinite(Number(sum.files))
       ? Number(sum.files)
       : (sum.results != null && Number.isFinite(Number(sum.results)) ? Number(sum.results) : rows.length);
-    var avgPctText = '';
-    if (sum.avgPercent != null && sum.avgPercent !== '') {
-      avgPctText = typeof sum.avgPercent === 'number' && Number.isFinite(sum.avgPercent)
-        ? (Math.round(sum.avgPercent) + '%')
-        : String(sum.avgPercent).trim();
-    } else {
-      var pctVals = rows.map(function (r) { return Number(r.percent); }).filter(function (v) { return Number.isFinite(v); });
-      if (pctVals.length) {
-        var avg = pctVals.reduce(function (a, b) { return a + b; }, 0) / pctVals.length;
-        avgPctText = Math.round(avg) + '%';
-      }
-    }
+    var averages = reportAverages(sum, rows, false);
+    var avgPctText = averages.single;
 
     var body = [];
 
@@ -5257,12 +5287,19 @@
       'Results / Files: ' + fileCount
     ];
     if (avgPctText) overviewStats.push('Class Average: ' + avgPctText);
+    if (Number(sum.noScore) > 0) overviewStats.push('No Score: ' + Number(sum.noScore) + ' (not averaged)');
     if (sum.paperCount != null && Number(sum.paperCount) > 0) overviewStats.push('Paper Scores: ' + Number(sum.paperCount));
 
     var sumParas = [
       pXml([rXml('Class Overview', { bold: true, sz: d.headingHp - 2, color: '000000' })], { before: 15, after: 45, keepNext: true }),
       pXml([rXml(overviewStats.join('    \u00b7    '), { bold: true, sz: d.bodyHp, color: '000000' })], { before: 10, after: 35 })
     ];
+    if (averages.lines.length) {
+      sumParas.push(pXml([rXml('Class averages, each kind of score on its own' + (Array.isArray(sum.averages) ? ' (each student\u2019s latest result)' : '') + ':', { bold: true, sz: d.smallHp, color: '222222' })], { before: 35, after: 20, keepNext: true }));
+      averages.lines.forEach(function (line) {
+        sumParas.push(pXml([rXml('\u2022  ' + line, { sz: d.smallHp, color: '222222' })], { before: 10, after: 20, indentLeft: 220, hanging: 160 }));
+      });
+    }
 
     var measures = Array.isArray(sum.measures) ? sum.measures : [];
     if (measures.length) {

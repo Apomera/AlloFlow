@@ -791,7 +791,7 @@
       } catch (_) {}
       return { ok: false, reason: 'invalid', key: '' };
     }
-    if (/^AFPK1\.[A-Za-z0-9_-]{40,64}$/.test(trimmed)) return { ok: true, reason: '', key: trimmed };
+    if (/^AFPK1\.[A-Za-z0-9_-]{40,64}$/.test(trimmed) || /^AFPK2\.[A-Za-z0-9_-]{20,30}\.[A-Za-z0-9_-]{40,64}$/.test(trimmed)) return { ok: true, reason: '', key: trimmed };
     return { ok: false, reason: 'invalid', key: '' };
   }
 
@@ -825,8 +825,10 @@
     }
   }
 
-  // Browser-local Teacher Class Key (IndexedDB only, never sent anywhere): lets one toggle on any maker
-  // create/reuse an encrypted QR keypair automatically, and lets Collect by sealed QR unlock without a .json file.
+  // Browser-local Teacher Class Key (IndexedDB only, never sent anywhere): a key made or loaded in step 1 of Collect by
+  // sealed QR is kept here, both parts, so that page can unlock older (AFPK1) codes without the .json file.
+  // 2026-11-29: the makers' "Show QR code at end" switch no longer uses it; it makes a lock-only key from the teacher's
+  // QR password instead, and nothing that opens those codes is stored.
   var qrCryptoLoadPromise = null;
   function ensureQrCryptoScript(doc) {
     if (root && root.AlloPacketQrCrypto && typeof root.AlloPacketQrCrypto.generateKeyPair === 'function') {
@@ -943,28 +945,10 @@
     var o = options || {};
     var existing = inputEl.parentNode.querySelector('[data-qr-key-bar="1"]');
     if (existing) existing.remove();
-    var existingAuto = inputEl.parentNode.querySelector('[data-qr-auto-wrap="1"]');
-    if (existingAuto) existingAuto.remove();
 
-    var autoWrap = doc.createElement('div');
-    autoWrap.className = 'row qr-auto-wrap';
-    autoWrap.setAttribute('data-qr-auto-wrap', '1');
-    var autoLbl = doc.createElement('label');
-    autoLbl.className = 'qr-check-opt';
-    var autoCb = doc.createElement('input');
-    autoCb.type = 'checkbox';
-    autoCb.setAttribute('data-qr-auto-toggle', '1');
-    autoLbl.appendChild(autoCb);
-    autoLbl.appendChild(doc.createTextNode(' Show a QR code at the end for teacher scanning (locked to this browser)'));
-    var scanLink = doc.createElement('a');
-    scanLink.href = 'packets-qr.html#scan';
-    scanLink.className = 'btn btn-text btn-small';
-    scanLink.textContent = 'Open scanner';
-    scanLink.hidden = true;
-    autoWrap.appendChild(autoLbl);
-    autoWrap.appendChild(scanLink);
-    inputEl.parentNode.insertBefore(autoWrap, inputEl);
-
+    // 2026-11-29: the checkbox that used to sit above this box ("Show a QR code at the end for teacher scanning")
+    // is gone. The "Show QR code at end" switch in the last step (mountStep3AutoQrToggle, linked to this box) is
+    // the one control for that. This box stays as the place to paste a key made on another computer.
     var bar = doc.createElement('div');
     bar.className = 'row qr-key-bar';
     bar.setAttribute('data-qr-key-bar', '1');
@@ -1002,54 +986,25 @@
     bar.appendChild(said);
     inputEl.parentNode.insertBefore(bar, inputEl.nextSibling);
 
-    function dispatchVal(val) {
-      inputEl.value = val;
-      try {
-        var WinEv = (doc.defaultView && doc.defaultView.Event) || Event;
-        inputEl.dispatchEvent(new WinEv('input', { bubbles: true }));
-      } catch (_) {}
-    }
-
     function sync(msg) {
       var saved = getSavedQrPublicKey(o.qrCrypto);
       var current = cleanQrText(inputEl.value);
-      var validCur = validateQrPublicKey(current, o.qrCrypto);
-      autoCb.checked = !!validCur.ok;
-      scanLink.hidden = !validCur.ok;
       cb.checked = !!(saved && current && saved === current);
       useBtn.hidden = !(saved && current !== saved);
       forgetBtn.hidden = !saved;
       if (msg != null) said.textContent = msg;
     }
 
-    autoCb.addEventListener('change', function () {
-      if (!autoCb.checked) {
-        dispatchVal('');
-        sync('Student QR code turned off for this file.');
-        return;
-      }
-      var loadCrypto = o.qrCrypto ? Promise.resolve(o.qrCrypto) : ensureQrCryptoScript(doc);
-      loadCrypto.then(function (cryptoMod) {
-        return ensureAutoQrKey(cryptoMod, 'This browser');
-      }).then(function (kp) {
-        dispatchVal(kp.publicKey);
-        sync('Locked QR on (Key ID ' + kp.fingerprint + '). Scan on Collect by sealed QR in this browser — no key file needed.');
-      }, function () {
-        autoCb.checked = false;
-        sync('Could not set up the browser class key here. Paste a public key (AFPK1.) below or open Collect by sealed QR.');
-      });
-    });
-
     cb.addEventListener('change', function () {
       if (cb.checked) {
         var res = saveQrPublicKey(inputEl.value, o.qrCrypto);
         if (!res.ok) {
           cb.checked = false;
-          if (res.reason === 'secret') sync('Only a public key (AFPK1.) can be saved here, never a private key.');
-          else sync('Paste a valid class public key (AFPK1.) first.');
+          if (res.reason === 'secret') sync('Only a public key (AFPK1. or AFPK2.) can be saved here, never a private key.');
+          else sync('Paste a valid class public key (AFPK1. or AFPK2.) first.');
           return;
         }
-        sync('Class public key saved on this device (private key is never stored).');
+        sync('Class public key saved on this device. Only the lock-only public key is saved here.');
       } else {
         clearSavedQrPublicKey();
         sync('Saved class key removed from this device.');
@@ -1075,7 +1030,7 @@
     inputEl.addEventListener('input', function () {
       var val = cleanQrText(inputEl.value);
       if (/^AFSK1[.:]/i.test(val)) {
-        sync('Only a public key (AFPK1.) belongs here, never a private key.');
+        sync('Only a public key (AFPK1. or AFPK2.) belongs here, never a private key.');
         return;
       }
       if (cb.checked && val) {
@@ -1091,20 +1046,162 @@
     return ctrl;
   }
 
-  // One-toggle auto-key encrypted QR switch for Step 3 on core makers (Word Sounds, Math Check, Vocabulary,
-  // Read-Along, Symbol Runner, Math Fact Practice). Uses an accessible button[role="switch"] so it stays clearly
-  // visible in Step 3 without altering static checkbox inventories or proof-bar script counts.
+  // 2026-11-29: the QR password box that the "Show QR code at end" switch shows. The teacher types a password; a
+  // lock-only key is made from it (packets_qr_crypto.js keyFromPassword) and only that public key goes into the student
+  // file. The password and the private key stay in this page's memory and are never stored, so nothing in browser
+  // storage opens results, and a cleared browser loses nothing: the same password opens the QR codes on any device.
+  var qrPwSeq = 0;
+  var qrPwMemo = { norm: '', key: null };
+  var QR_PW_HINT = 'You will type this password again when you scan the QR codes, on any computer or iPad. Capital letters do not matter. It is never saved in the student file or in this browser, and it cannot be recovered, so keep it somewhere safe.';
+  function makeQrPasswordBox(doc, o, onKey) {
+    var id = 'qr-pw-' + (++qrPwSeq);
+    var box = doc.createElement('div');
+    box.className = 'qr-pw-box';
+    box.setAttribute('data-qr-password-box', '1');
+    box.hidden = true;
+    var lbl = doc.createElement('label');
+    lbl.setAttribute('for', id);
+    lbl.textContent = 'QR password';
+    var row = doc.createElement('div');
+    row.className = 'row';
+    var input = doc.createElement('input');
+    input.type = 'password';
+    input.id = id;
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('autocapitalize', 'off');
+    input.setAttribute('spellcheck', 'false');
+    input.setAttribute('maxlength', '200');
+    input.setAttribute('data-qr-password', '1');
+    var hintId = id + '-hint';
+    input.setAttribute('aria-describedby', hintId);
+    var showBtn = doc.createElement('button');
+    showBtn.type = 'button';
+    showBtn.className = 'btn btn-text btn-small';
+    showBtn.setAttribute('aria-pressed', 'false');
+    showBtn.setAttribute('data-qr-password-show', '1');
+    showBtn.textContent = 'Show';
+    showBtn.addEventListener('click', function () {
+      var showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      showBtn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+      showBtn.textContent = showing ? 'Show' : 'Hide';
+    });
+    row.appendChild(input);
+    row.appendChild(showBtn);
+    var hint = doc.createElement('p');
+    hint.className = 'hint';
+    hint.id = hintId;
+    hint.textContent = QR_PW_HINT;
+    var meter = doc.createElement('p');
+    meter.className = 'hint';
+    meter.setAttribute('role', 'status');
+    meter.setAttribute('data-qr-password-meter', '1');
+    box.appendChild(lbl);
+    box.appendChild(row);
+    box.appendChild(hint);
+    box.appendChild(meter);
+    var gen = 0, timer = 0;
+    var win = doc.defaultView || root;
+    // A Save pressed while a just-typed password's key is still being made would hand out a file with no QR code:
+    // hold that click and say so.
+    var pending = false;
+    function report(kp, st) { pending = st === 'pending'; onKey(kp, st); }
+    doc.addEventListener('click', function (e) {
+      if (!pending || box.hidden) return;
+      var t = e.target && e.target.closest ? e.target.closest('#save, #batch-make') : null;
+      if (!t) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      meter.textContent = 'Wait a moment: the QR lock is still being set up. Then press Save again.';
+    }, true);
+    function settle() {
+      var my = ++gen;
+      var raw = input.value;
+      var loadCrypto = o.qrCrypto && typeof o.qrCrypto.keyFromPassword === 'function' ? Promise.resolve(o.qrCrypto) : ensureQrCryptoScript(doc);
+      loadCrypto.then(function (cryptoMod) {
+        if (my !== gen) return null;
+        if (!cryptoMod || typeof cryptoMod.keyFromPassword !== 'function') throw new Error('old module');
+        var check = cryptoMod.checkPassword(raw);
+        if (!check.ok) {
+          meter.textContent = raw ? 'Use at least ' + cryptoMod.PASSWORD_MIN + ' characters. Three or four words is best.' : '';
+          report(null, raw ? 'short' : 'empty');
+          return null;
+        }
+        meter.textContent = check.strong ? 'Good password. Setting up the QR lock...' : 'This works, but a longer one is safer: three or four words, like “purple tiger reads maps”. Setting up the QR lock...';
+        var norm = cryptoMod.normalizePassword(raw);
+        var keyP = qrPwMemo.norm === norm && qrPwMemo.key ? Promise.resolve(qrPwMemo.key) : cryptoMod.keyFromPassword(raw);
+        report(null, 'pending');
+        return keyP.then(function (kp) {
+          if (my !== gen) return;
+          qrPwMemo = { norm: norm, key: kp };
+          meter.textContent = (check.strong ? 'Good password.' : 'This works, but a longer one is safer: three or four words, like “purple tiger reads maps”.') + ' QR lock ready (Key ID ' + kp.fingerprint + ').';
+          report(kp, 'ready');
+        });
+      }).then(null, function () {
+        if (my !== gen) return;
+        meter.textContent = 'Could not set up the QR lock in this browser. Reload the page and try again, or hand out the file without a QR code.';
+        report(null, 'error');
+      });
+    }
+    input.addEventListener('input', function () {
+      gen++;
+      report(null, 'pending');
+      if (timer) win.clearTimeout(timer);
+      timer = win.setTimeout(settle, 250);
+    });
+    input.addEventListener('change', function () { if (timer) win.clearTimeout(timer); timer = 0; settle(); });
+    return {
+      node: box,
+      input: input,
+      show: function (on) { box.hidden = !on; },
+      clear: function () {
+        gen++;
+        if (timer) win.clearTimeout(timer);
+        timer = 0;
+        input.value = '';
+        meter.textContent = '';
+        input.type = 'password';
+        showBtn.textContent = 'Show';
+        showBtn.setAttribute('aria-pressed', 'false');
+      },
+      settle: settle,
+    };
+  }
+
+  // The "Show QR code at end" switch in the last step of every maker: the six core makers (Word Sounds, Math Check,
+  // Vocabulary, Read-Along, Symbol Runner, Math Fact Practice), the two adaptive checks, and the nine newer makers. It
+  // stays an accessible button[role="switch"] so static checkbox inventories and proof-bar script counts do not change.
+  // 2026-11-29: turned on, it shows a QR password box; the file gets a lock-only key made from that password
+  // (AFPK2). It no longer makes a key that lives in this browser. With the switch on and no usable password yet, files
+  // are made with no QR code and the status line says so.
+  // options.input (the nine newer makers: Choice, Maze, Manipulatives, STEM Lab, Life Skills, SEL, AAC, Playlist,
+  // Compile): that maker's own "Sealed QR public key" box. One rule: the box is what goes into the file. The switch
+  // fills the box with the password key and empties it when turned off, and it reads its own state from the box, so a
+  // key the teacher pasted (or a key in a reopened file or saved choices) shows the switch as on and is the key used,
+  // until the teacher types a new QR password.
+  var AUTO_QR_OFF_SAID = 'Turn this on so the student sees a QR code at the end. You pick a QR password; scan the codes on Collect by sealed QR and type the same password, on any device.';
+  var AUTO_QR_READY_SAID = 'QR code on. Files you make now show a QR code at the end, locked with this password.';
+  var AUTO_QR_WAIT_SAID = 'Type a QR password, or files made now will have no QR code.';
+  var AUTO_QR_PENDING_SAID = 'Setting up the QR lock...';
   function mountStep3AutoQrToggle(anchorEl, options) {
     if (!anchorEl || !anchorEl.parentNode || !anchorEl.ownerDocument) return null;
     if (anchorEl._alloAutoQrToggle) return anchorEl._alloAutoQrToggle;
     var doc = anchorEl.ownerDocument;
     var o = options || {};
+    var linked = o.input && o.input.ownerDocument === doc ? o.input : null;
     var on = false;
     var activePubKey = '';
     var activeFp = '';
+    var keyState = 'empty';
+    // pwKey: the key made from the password box (this page's memory only). source: where activePubKey came from,
+    // 'password' or 'box' (a key that was already in the maker's box).
+    var pwKey = null;
+    var source = '';
+    var notifiedPubKey = '';
+    var filling = false;
 
     var box = doc.createElement('div');
-    box.className = 'block auto-qr-box';
+    box.className = linked ? 'block auto-qr-box no-print' : 'block auto-qr-box';
     box.setAttribute('data-auto-qr-box', '1');
 
     var row = doc.createElement('div');
@@ -1128,11 +1225,65 @@
     status.className = 'hint';
     status.setAttribute('role', 'status');
     status.setAttribute('data-auto-qr-status', '1');
-    status.textContent = 'Turn this on so the student sees a locked QR code at the end. This browser keeps your class key automatically — no key file needed on this computer.';
+    status.textContent = AUTO_QR_OFF_SAID;
+
+    function fillLinked(val) {
+      if (!linked || linked.value === val) return;
+      filling = true;
+      linked.value = val;
+      try {
+        var WinEv = (doc.defaultView && doc.defaultView.Event) || Event;
+        linked.dispatchEvent(new WinEv('input', { bubbles: true }));
+      } catch (_) {}
+      filling = false;
+    }
+    function fingerprintOf(key) {
+      var cryptoMod = o.qrCrypto || (root && root.AlloPacketQrCrypto) || null;
+      try {
+        var parsed = cryptoMod && typeof cryptoMod.parsePublicKey === 'function' ? cryptoMod.parsePublicKey(key) : null;
+        return parsed && parsed.fingerprint ? String(parsed.fingerprint) : '';
+      } catch (_) { return ''; }
+    }
+    function use(key, fp, from) {
+      activePubKey = key || '';
+      activeFp = key ? (fp || fingerprintOf(key)) : '';
+      source = key ? from : (from === 'password' ? 'password' : '');
+      fillLinked(activePubKey);
+    }
+    // Tell the page only when the key itself changes, not at every keystroke.
+    function notify() {
+      if (activePubKey === notifiedPubKey) return;
+      notifiedPubKey = activePubKey;
+      if (typeof o.onChange === 'function') o.onChange({ on: !!activePubKey, publicKey: activePubKey, fingerprint: activeFp });
+    }
+    // What the status line says about a key that was already in the maker's box.
+    function boxKeySaid() {
+      var isPw = /^AFPK2\./.test(activePubKey);
+      return isPw
+        ? 'QR code on (Key ID ' + activeFp + '), locked with the QR password picked when this key was made. To use a new password, type it below.'
+        : 'Locked QR on' + (activeFp ? ' (Key ID ' + activeFp + ')' : '') + ', with the teacher key in the Sealed QR box. Open its codes on Collect by sealed QR with that key file (step 1). To use a QR password instead, type it below.';
+    }
+
+    var pw = makeQrPasswordBox(doc, o, function (kp, state) {
+      keyState = state;
+      pwKey = kp || null;
+      if (!on) return;
+      if (kp) {
+        use(kp.publicKey, kp.fingerprint, 'password');
+        syncUi(AUTO_QR_READY_SAID);
+      } else {
+        // A password is being typed, is too short, or was deleted: no password key is ready, so files made now have no
+        // QR code. (A key that was in the box is dropped once the teacher starts typing a new password.)
+        use('', '', 'password');
+        syncUi(state === 'pending' ? AUTO_QR_PENDING_SAID : state === 'error' ? 'Could not set up the QR lock in this browser, so files made now will have no QR code.' : AUTO_QR_WAIT_SAID);
+      }
+      notify();
+    });
 
     row.appendChild(btn);
     row.appendChild(scanLink);
     box.appendChild(row);
+    box.appendChild(pw.node);
     box.appendChild(status);
     anchorEl.parentNode.insertBefore(box, anchorEl);
 
@@ -1140,36 +1291,57 @@
       btn.setAttribute('aria-checked', on ? 'true' : 'false');
       btn.className = on ? 'btn btn-primary btn-small' : 'btn btn-small';
       btn.textContent = on ? 'Show QR code at end: On' : 'Show QR code at end: Off';
-      scanLink.hidden = !on;
+      scanLink.hidden = !(on && activePubKey);
+      pw.show(on);
       if (msg != null) status.textContent = msg;
+    }
+
+    function switchOff(msg) {
+      on = false;
+      pwKey = null;
+      keyState = 'empty';
+      pw.clear();
+      use('', '', '');
+      syncUi(msg);
+    }
+
+    // The box changed (typed, pasted, filled, emptied or set by the page): take the switch state from it.
+    function readLinked() {
+      if (filling) return;
+      var check = validateQrPublicKey(linked.value, o.qrCrypto);
+      var nextKey = check.ok ? check.key : '';
+      if (nextKey) {
+        if (on && nextKey === activePubKey) return;
+        on = true;
+        activePubKey = nextKey;
+        activeFp = fingerprintOf(nextKey);
+        source = pwKey && pwKey.publicKey === nextKey ? 'password' : 'box';
+        notifiedPubKey = nextKey;
+        syncUi(source === 'password' ? AUTO_QR_READY_SAID : boxKeySaid());
+        return;
+      }
+      // On and waiting for a password: an empty box is expected.
+      if (!on || !activePubKey) return;
+      // The key was taken out of the box (by the teacher, or the page forgot saved choices): the switch goes off.
+      notifiedPubKey = '';
+      switchOff(AUTO_QR_OFF_SAID);
+    }
+    if (linked) {
+      linked.addEventListener('input', readLinked);
+      readLinked();
     }
 
     btn.addEventListener('click', function () {
       if (on) {
-        on = false;
-        activePubKey = '';
-        activeFp = '';
-        syncUi('Student QR code turned off for this file.');
+        switchOff('Student QR code turned off for this file.');
+        notifiedPubKey = '';
         if (typeof o.onChange === 'function') o.onChange({ on: false, publicKey: '', fingerprint: '' });
         return;
       }
-      btn.disabled = true;
-      status.textContent = 'Setting up your class QR key in this browser...';
-      var loadCrypto = o.qrCrypto ? Promise.resolve(o.qrCrypto) : ensureQrCryptoScript(doc);
-      loadCrypto.then(function (cryptoMod) {
-        return ensureAutoQrKey(cryptoMod, 'This browser');
-      }).then(function (kp) {
-        btn.disabled = false;
-        on = true;
-        activePubKey = kp.publicKey;
-        activeFp = kp.fingerprint;
-        syncUi('Locked QR on (Key ID ' + kp.fingerprint + '). Scan student screens on Collect by sealed QR in this browser — no key file needed.');
-        if (typeof o.onChange === 'function') o.onChange({ on: true, publicKey: kp.publicKey, fingerprint: kp.fingerprint });
-      }, function () {
-        btn.disabled = false;
-        on = false;
-        syncUi('Could not set up the browser class key here. You can still attach a key on Collect by sealed QR.');
-      });
+      on = true;
+      keyState = 'empty';
+      syncUi(AUTO_QR_WAIT_SAID);
+      try { pw.input.focus(); } catch (_) {}
     });
 
     function wrapLoader(baseLoader) {
@@ -1187,6 +1359,9 @@
     var ctrl = {
       node: box,
       isOn: function () { return on && !!activePubKey; },
+      // True while the switch is on but no QR lock is ready (no password yet, too short, or still being set up).
+      isWaiting: function () { return on && !activePubKey; },
+      state: function () { return !on ? 'off' : activePubKey ? 'ready' : keyState; },
       getPublicKey: function () { return on ? activePubKey : ''; },
       getFingerprint: function () { return on ? activeFp : ''; },
       wrapLoader: wrapLoader,
@@ -1194,11 +1369,110 @@
         on = false;
         activePubKey = '';
         activeFp = '';
-        syncUi('Turn this on so the student sees a locked QR code at the end. This browser keeps your class key automatically — no key file needed on this computer.');
+        source = '';
+        pwKey = null;
+        keyState = 'empty';
+        notifiedPubKey = '';
+        pw.clear();
+        syncUi(AUTO_QR_OFF_SAID);
+      },
+      // Linked makers call this when they move between steps or forget saved choices: value is the key the page
+      // holds (its state), put back in the box without an input event, then the switch is read from the box.
+      sync: function (value) {
+        if (!linked) return;
+        if (typeof value === 'string' && linked.value !== value) linked.value = value;
+        readLinked();
       },
     };
     anchorEl._alloAutoQrToggle = ctrl;
     return ctrl;
+  }
+
+  // Step 3 helpers for the nine newer makers (2026-11-29), which had shown the raw exception text when a build
+  // failed, had no large-file warning and showed "Saved" without checking that the browser can save a file.
+  var LARGE_FILE_BYTES = 10e6;
+  var LARGE_FILE_SAID = 'This file is over 10 MB. Some email and school platforms block large files, and older phones open them slowly. Use fewer or smaller pictures and recordings, or shorten the activity, to make it smaller.';
+  var CANNOT_SAVE_SAID = 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.';
+  var BUILD_FAILED_SAID = 'The file could not be made. Press Try again. If it still does not work, press Change the choices and look for a box that is empty or has a mistake. Your choices are kept.';
+
+  // Shows #build-problem with a plain message. The technical text of the error goes to the console and into a
+  // closed "Technical details" fold under the message, never into the message itself.
+  function showBuildProblem(doc, error, said) {
+    var d = doc || (root && root.document);
+    if (!d) return;
+    var box = d.getElementById('build-problem');
+    var text = d.getElementById('build-problem-text');
+    var detail = error && error.message ? String(error.message) : (typeof error === 'string' ? error : '');
+    try { if (error && root.console && typeof root.console.error === 'function') root.console.error(error); } catch (_) {}
+    if (text) text.textContent = said || BUILD_FAILED_SAID;
+    if (!box) return;
+    var old = box.querySelector('[data-build-problem-details="1"]');
+    if (old) old.remove();
+    if (detail && text && text.parentNode === box) {
+      var fold = d.createElement('details');
+      fold.className = 'hint';
+      fold.setAttribute('data-build-problem-details', '1');
+      var sum = d.createElement('summary');
+      sum.textContent = 'Technical details';
+      var line = d.createElement('p');
+      line.textContent = detail.slice(0, 600);
+      fold.appendChild(sum);
+      fold.appendChild(line);
+      box.insertBefore(fold, text.nextSibling);
+    }
+    box.hidden = false;
+  }
+
+  // Called when a file was made: shows the large-file warning under the summary line when the file is at or over
+  // LARGE_FILE_BYTES (the limit and first two sentences the older makers use), hides it otherwise, and removes the
+  // technical details left by an earlier failed build. Returns true when the warning is showing.
+  function showSizeWarning(doc, bytes) {
+    var d = doc || (root && root.document);
+    if (!d) return false;
+    var stale = d.querySelector('#build-problem [data-build-problem-details="1"]');
+    if (stale) stale.remove();
+    var big = Number(bytes) >= LARGE_FILE_BYTES;
+    var note = d.getElementById('size-warn');
+    if (!note && big) {
+      var facts = d.getElementById('summary-facts');
+      if (!facts || !facts.parentNode) return big;
+      note = d.createElement('p');
+      note.id = 'size-warn';
+      note.className = 'note';
+      facts.parentNode.insertBefore(note, facts.nextSibling);
+    }
+    if (note) {
+      note.textContent = big ? LARGE_FILE_SAID : '';
+      note.hidden = !big;
+    }
+    return big;
+  }
+
+  // Starts a download of content (a Blob, or text with a mime type) as name. Returns true only when the download
+  // was started, false when this browser cannot make a file from a page, so a maker never says "Saved" for nothing.
+  function startDownload(doc, content, name, mime) {
+    var d = doc || (root && root.document);
+    var url = '';
+    try {
+      var isBlob = !!content && typeof content === 'object' && ((typeof root.Blob === 'function' && content instanceof root.Blob)
+        || (typeof content.size === 'number' && typeof content.type === 'string'));
+      var blob = isBlob ? content : new root.Blob([content], { type: mime || 'application/octet-stream' });
+      url = root.URL.createObjectURL(blob);
+    } catch (_) { url = ''; }
+    if (!url || typeof url !== 'string' || !d || !d.body) return false;
+    try {
+      var a = d.createElement('a');
+      a.href = url;
+      a.download = String(name || 'file');
+      d.body.appendChild(a);
+      a.click();
+      if (a.parentNode) a.parentNode.removeChild(a);
+    } catch (_) {
+      try { root.URL.revokeObjectURL(url); } catch (__) {}
+      return false;
+    }
+    try { root.setTimeout(function () { try { root.URL.revokeObjectURL(url); } catch (_) {} }, 60000); } catch (_) {}
+    return true;
   }
 
   var BATCH_HEADER_RE = /^(?:student|student[_ ]?code|student[_ ]?name|code|code[_ ]?name|learner|learner[_ ]?code|name|initials)$/i;
@@ -1414,7 +1688,9 @@
     return ctrl;
   }
 
-  var api = { put: put, take: take, clear: clear, redirect: redirect, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES };
+  var api = { put: put, take: take, clear: clear, redirect: redirect, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
+    showBuildProblem: showBuildProblem, showSizeWarning: showSizeWarning, startDownload: startDownload, QR_SWITCH_LINKS_BOX: true,
+    LARGE_FILE_BYTES: LARGE_FILE_BYTES, LARGE_FILE_SAID: LARGE_FILE_SAID, CANNOT_SAVE_SAID: CANNOT_SAVE_SAID, BUILD_FAILED_SAID: BUILD_FAILED_SAID };
   root.AlloPacketHandoff = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

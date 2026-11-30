@@ -43,6 +43,33 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 // Extracted from stem_tool_science.js for modular loading
 // =================================================================
 (function () {
+  // High contrast, tool-wide. The host's contrast theme turns only .bg-white /
+  // .bg-slate-50..100 black and .text-slate-* white. Every other pale tint
+  // (bg-amber-50, bg-sky-100, gradients...) stayed pale under now-white text,
+  // and every dark tinted ink (text-amber-900...) sat on now-black ground.
+  // Here pale tints go black and dark tinted inks go yellow, so a panel reads
+  // the same whichever utilities it was written with.
+  var RK_CONTRAST_UTIL_CSS = (function () {
+    var hues = ['amber', 'orange', 'yellow', 'emerald', 'green', 'lime', 'sky', 'blue', 'cyan', 'teal', 'violet', 'purple', 'indigo', 'fuchsia', 'pink', 'rose', 'red', 'stone', 'zinc', 'gray', 'neutral', 'slate'];
+    var bg = [], ink = [];
+    hues.forEach(function (c) {
+      [50, 100, 200].forEach(function (n) { bg.push('[class~="bg-' + c + '-' + n + '"]', '[class*="bg-' + c + '-' + n + '/"]'); });
+      [600, 700, 800, 900, 950].forEach(function (n) { if (c !== 'slate') ink.push('[class~="text-' + c + '-' + n + '"]'); });
+    });
+    ['white/50', 'white/60', 'white/70', 'white/80', 'white/90', 'white/95'].forEach(function (n) { bg.push('[class~="bg-' + n + '"]'); });
+    var on = ':is(.theme-contrast,[data-stem-theme=contrast]) .rk-explorer ';
+    // Panels painted by this file's own CSS or inline styles, found by the
+    // contrast audit (round 4b): their pale grounds go black too.
+    var panels = ['.rk-cabinet', '.rk-specimen-intro', '.rk-detail-card', '[data-mohs-scale]', '.rk-wb-notebook', '[data-wx-live-result]',
+      '[data-rk-mystery-tile]', '[data-rk-mystery-panel]', '[data-rk-mystery-family]', '[data-rk-mystery-left]', '[data-rk-mystery-clue]',
+      '[data-rk-mystery-intro] span.ml-auto', '[data-rk-ign-cell]', '[data-rk-ign-col]', '[data-rk-ign-row]', '.rk-study-card', '.rk-study-card *:not(textarea):not(input):not(button)'];
+    var inks = ['.rk-detail-position', '[data-rk-detail-step]', '[data-rk-detail-step] span', '.rk-scroll-hint', '[data-wx-live-result] .text-base', '.rk-specimen-intro h4', '[data-rk-rock-card] .text-base',
+      '[data-rk-shelf]>p', '[data-rk-mystery-family] h5', '.rk-specimen-formula', '.rk-specimen-description p',
+      '.rk-detail-card [style^="color:"]', '.rk-detail-card [style*="; color:"]', '[data-rk-ign-col]', '[data-rk-ign-col] p', '[data-rk-ign-row] p', '.rk-study-card p', '.rk-study-card :is(h5,summary,label)'];
+    panels.push('[data-rk-detail-step]');
+    return '\n' + on + ':is(' + bg.join(',') + ',[class*="bg-gradient-to-"],' + panels.join(',') + '){background:#000!important;background-image:none!important}\n' +
+      on + ':is(' + ink.join(',') + ',' + inks.join(',') + '){color:#ffff00!important}\n';
+  })();
   // Scoped presentation: no dependency on the host's generated utility bundle.
   var RK_PRESENTATION_CSS = `
     .rk-explorer { color:#1e293b; min-width:0; }
@@ -84,6 +111,21 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     .theme-dark .rk-explorer .rk-progress-track { background:#475569; }
     .theme-dark .rk-explorer .rk-progress-track>div { background:#f59e0b; }
     .theme-dark .rk-explorer .rk-progress-body { border-top-color:#475569; }
+    .theme-dark .rk-explorer .rk-progress-counts .text-amber-800 { color:#fcd34d; }
+    .theme-dark .rk-explorer [data-rk-challenge-help-toggle] { color:#fcd34d; }
+    .theme-contrast .rk-explorer .rk-progress .rk-disclosure-summary, .theme-contrast .rk-explorer .rk-progress-counts .text-amber-800, .theme-contrast .rk-explorer [data-rk-challenge-help-toggle], .theme-contrast .rk-explorer [data-rk-challenge-progress] { color:#ffff00!important; }
+    .rk-explorer .rk-fam-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:6px; }
+    .rk-explorer .rk-fam-node { border-radius:9px; padding:5px 8px; text-align:center; background:rgba(20,14,9,0.88); border:1.2px solid var(--rk-fam); color:#fff; font-size:12px; font-weight:700; line-height:1.3; }
+    .rk-explorer .rk-fam-node b { display:block; color:#fde68a; font-size:12px; font-weight:800; letter-spacing:.06em; }
+    .rk-explorer .rk-fam-node[data-on="1"] { background:rgba(217,119,6,0.28); border:2px solid #fde68a; }
+    .theme-contrast .rk-explorer .rk-fam-node, .theme-contrast .rk-explorer .rk-fam-node b { background:#000!important; color:#ffff00!important; border-color:#ffff00!important; }
+    .theme-contrast .rk-explorer :is(.rk-mode-hero,.rk-catalogue-controls) { background:#000!important; border-color:#ffff00!important; }
+    .theme-contrast .rk-explorer .rk-hero-copy :is(h3,p,summary), .theme-contrast .rk-explorer .rk-catalogue-controls :is(h4,p,summary,label) { color:#ffff00!important; }
+    .theme-contrast .rk-explorer .rk-quiz-workspace { background:#000!important; border-color:#ffff00!important; }
+    :is(.theme-contrast,[data-stem-theme=contrast]) .rk-explorer .rk-browse-toggle { background:#000!important; color:#ffff00!important; border-color:#ffff00!important; }
+    .theme-contrast .rk-explorer .rk-quiz-workspace :is(#rk-quiz-question,#rk-quiz-practice-question,.rk-quiz-header p,.rk-quiz-header span) { color:#ffff00!important; }
+    .theme-contrast .rk-explorer :is(.rk-visual-drill,[data-rk-mystery-intro],[data-rk-drill-lens="off"]) { background:#000!important; border-color:#ffff00!important; }
+    .theme-contrast .rk-explorer [data-rk-mystery-intro] :is(h3,h4,p), .theme-contrast .rk-explorer .rk-visual-drill>div>:is(h4,span,p), .theme-contrast .rk-explorer .rk-visual-drill>div>div>p, .theme-contrast .rk-explorer [data-rk-drill-lens="off"] { color:#ffff00!important; }
     .rk-explorer .rk-mode-hero { position:relative; display:flex; align-items:center; gap:14px; margin:0 0 18px; padding:18px; border:1px solid #e2e8f0; border-left:4px solid var(--rk-accent); border-radius:14px; background:linear-gradient(110deg,var(--rk-soft),#fff 85%); }
     .rk-explorer .rk-hero-symbol { display:grid; place-items:center; width:46px; height:46px; flex:none; color:var(--rk-accent); background:#fff; border:1px solid #cbd5e1; border-radius:13px; }
     .rk-explorer .rk-hero-copy { min-width:0; flex:1; }
@@ -213,7 +255,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     @media(forced-colors:active) {
       .rk-explorer .rk-compare-value,.rk-explorer .rk-compare-value-name .rk-specimen-number,.rk-explorer .rk-compare-scratch,.rk-explorer .rk-compare-scratch-results li { border-color:CanvasText; }
       .rk-explorer [data-rk-compare-preset][aria-pressed=true] { outline:2px solid Highlight; outline-offset:-5px; }
+      .rk-explorer :is([data-rk-ta-test],[data-rk-ta-kind])[aria-pressed=true] { outline:3px solid Highlight; outline-offset:-6px; }
+      .rk-explorer .rk-ta-pic { forced-color-adjust:none; background:#ffffff; border-radius:6px; }
     }
+    .rk-explorer .rk-compare-desk>summary { list-style:none; }
     .rk-explorer :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible { outline:3px solid #1d4ed8!important; outline-offset:3px; }
     .rk-explorer .rk-landscape-instructions { line-height:1.6; }
     .rk-explorer .rk-catalogue-controls { padding:16px; margin-bottom:14px; border:1px solid #cbd5e1; border-radius:14px; background:#f8fafc; }
@@ -240,7 +285,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     .rk-explorer .rk-study-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
     .rk-explorer .rk-skip-link { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); pointer-events:none; }
     .rk-explorer .rk-skip-link:focus { pointer-events:auto; position:relative; display:inline-flex; align-items:center; width:auto; height:auto; min-height:44px; overflow:visible; clip-path:none; padding:8px 12px; margin:4px 0 12px; background:#fff; color:#1e40af; text-decoration:underline; font-weight:700; }
+    .rk-explorer .rk-browse-toggle { display:none; }
     @media (max-width:600px) {
+      .rk-explorer .rk-browse-toggle { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:48px; margin:0 0 12px; padding:10px 14px; border:2px solid #475569; border-radius:12px; background:#ffffff; color:#0f172a; font-size:15px; font-weight:800; text-align:start; }
+      .rk-explorer .rk-browse-toggle::after { content:''; width:9px; height:9px; flex:none; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); margin:0 3px 4px; }
+      .rk-explorer .rk-browse-toggle[aria-expanded=true]::after { transform:rotate(225deg); margin:4px 3px 0; }
+      .rk-explorer [data-rk-browse-collapsed=true] { display:none; }
       .rk-explorer .rk-brand { font-size:17px; gap:7px; }
       .rk-explorer .rk-brand-mark { display:none; }
       .rk-explorer .rk-mode-nav { gap:3px; padding:5px; }
@@ -273,6 +323,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       .rk-explorer .rk-study-card { border-color:CanvasText; }
       .rk-explorer .rk-study-card button[aria-pressed=true] { border:2px solid Highlight; outline:2px solid Highlight; }
       .rk-explorer :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible { outline-color:Highlight!important; }
+      /* The host paints a pressed control Highlight + HighlightText, but forced colours still
+         draw a Canvas backplate behind its text, so the label vanished. Opt out of the backplate. */
+      .rk-explorer.rk-explorer :is(button[aria-pressed=true],[role=tab][aria-selected=true],[aria-current=step]) { forced-color-adjust:none!important; background:Highlight!important; color:HighlightText!important; -webkit-text-fill-color:HighlightText!important; border-color:Highlight!important; }
+      .rk-explorer.rk-explorer :is(button[aria-pressed=true],[role=tab][aria-selected=true],[aria-current=step]) :not(svg):not(svg *) { color:inherit!important; -webkit-text-fill-color:inherit!important; background:transparent!important; }
     }
     .rk-explorer .rk-quiz-workspace { margin-top:16px; padding:24px; border:1px solid #cbbda8; border-radius:20px; background:#fbf8f0; color:#20383e; line-height:1.65; min-width:0; }
     .rk-explorer .rk-quiz-workspace :is(h4,h5,p,span,button,li) { overflow-wrap:anywhere; }
@@ -311,7 +365,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     }
   `;
   function rkActivityHeading(mode) {
-    return ({ compare:'rk-compare-title', fieldwork:'rk-field-title', densityLab:'rk-density-title', notebook:'rk-notebook-title' })[mode] || 'rk-activity-title';
+    return ({ compare:'rk-compare-title', fieldwork:'rk-field-title', densityLab:'rk-density-title', notebook:'rk-notebook-title', journey:'rk-journey-title' })[mode] || 'rk-activity-title';
   }
   // STEAM Lab remounts its plugin on each activity change. Keep this one
   // explicit focus request on the surrounding lab, outside the saved work.
@@ -420,6 +474,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   function rkActivityIcon(h, mode, size) {
     var paths = {
       landscape: 'M2 19 8 7l4 7 3-5 7 10H2ZM6 11l2 2 2-2M13 12l2 2 2-2',
+      journey: 'm3 17 3-3 4 1 1 4-4 2-4-4Zm11-12 3-2 4 2-1 4-4 1-2-5ZM9 13c1-5 3-7 7-7M14 4l2 2-2 2',
       rocks: 'm3 8 6-5 9 2 4 9-7 7-10-3L3 8Zm0 0 8 2 7-5M11 10l4 11M11 10l11 4',
       minerals: 'm12 2 7 4 2 9-9 7-9-7 2-9 7-4Zm0 0v20M5 6l7 4 7-4M3 15l9-5 9 5',
       compare: 'M3 5h7v14H3zM14 5h7v14h-7zM6 9h1M17 9h1M6 13h1M17 13h1',
@@ -457,7 +512,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('div', null, h('label', { htmlFor:id + '-search' }, T('stem.rocks.catalogue_search','Search specimens')),
           h('input', { id:id + '-search', type:'search', value:o.query, maxLength:160, 'data-rk-catalogue-search':o.kind, 'aria-describedby':id + '-help',
             onChange:function (e) { o.change({ query:e.target.value.slice(0,160) }); },
-            onKeyDown:function (e) { if (e.key === 'Escape' && o.query) { e.preventDefault(); o.change({ query:'' }); } } })),
+            onKeyDown:function (e) { if (e.key === 'Escape' && o.query) { e.preventDefault(); o.change({ query:'' }); } } }))),
+      // Sorting, reset, the search help and the saved filter sit in one
+      // disclosure, so the specimens start on the first phone screen. It opens
+      // by itself while a sort or the saved filter is in use.
+      h('details', { className:'rk-catalogue-more', 'data-rk-catalogue-more':o.kind, open:(o.sort && o.sort !== 'catalogue') || !!o.savedOnly },
+        h('summary', { style:{ minHeight:44, display:'flex', alignItems:'center', cursor:'pointer', fontSize:13, fontWeight:700, color:'#334155' } }, T('stem.rocks.catalogue_more','Sort, saved specimens and search tips')),
+      h('div', { className:'rk-catalogue-fields' },
         h('div', null, h('label', { htmlFor:id + '-sort' }, T('stem.rocks.catalogue_sort','Sort specimens')),
           h('select', { id:id + '-sort', value:o.sort, 'data-rk-catalogue-sort':o.kind, onChange:function (e) { o.change({ sort:e.target.value }); } },
             h('option',{ value:'catalogue' },T('stem.rocks.catalogue_order','Catalogue order')),
@@ -469,7 +530,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('label',{ className:'rk-saved-filter',htmlFor:id + '-saved' },
         h('input',{ id:id + '-saved',type:'checkbox',checked:o.savedOnly,'data-rk-catalogue-saved':o.kind,onChange:function (e) { o.change({savedOnly:e.target.checked}); } }),
         T('stem.rocks.catalogue_saved_only','My saved specimens') + ' (' + o.savedCount + ')'),
-      o.savedOnly ? h('p',{style:{fontSize:12,lineHeight:1.6,color:'#475569'}},T('stem.rocks.catalogue_saved_help','Saved specimens have a bookmark, a note, or a question. Open any specimen to start your journal.')) : null,
+      o.savedOnly ? h('p',{style:{fontSize:12,lineHeight:1.6,color:'#475569'}},T('stem.rocks.catalogue_saved_help','Saved specimens have a bookmark, a note, or a question. Open any specimen to start your journal.')) : null),
       h('p',{ role:'status','aria-live':'polite','aria-atomic':true,'data-rk-catalogue-count':o.kind,style:{fontSize:13,fontWeight:700,margin:'8px 0'} },
         T('stem.rocks.catalogue_showing','Showing') + ' ' + o.count + ' / ' + o.total + ' ' + T('stem.rocks.catalogue_specimens','specimens')),
       o.count === 0 ? h('p',{style:{fontSize:13,lineHeight:1.6,margin:'8px 0',color:'#78350f'},'data-rk-catalogue-empty':o.kind},T('stem.rocks.catalogue_empty','No specimens match these filters. Try fewer words or reset the filters.')) : null,
@@ -2534,9 +2595,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('g', { key: 'field', clipPath: 'url(#' + uid + '-clip)' }, g,
         h('circle', { key: 'vig', cx: C, cy: C, r: R, fill: 'url(#' + uid + '-vig)' }),
         h('path', { key: 'glare', d: 'M' + (C - 70) + ' ' + (C - 30) + ' A 80 80 0 0 1 ' + (C - 20) + ' ' + (C - 78), fill: 'none', stroke: 'rgba(255,255,255,0.35)', strokeWidth: 6, strokeLinecap: 'round' }),
-        h('rect', { key: 'barbg', x: C - bar / 2 - 18, y: C + R - 30, width: bar + 36, height: 18, rx: 4, fill: 'rgba(15,23,42,0.72)' }),
-        h('rect', { key: 'bar', x: C - bar / 2, y: C + R - 26, width: bar, height: 3, fill: '#ffffff' }),
-        h('text', { key: 'bart', x: C, y: C + R - 15, textAnchor: 'middle', fontSize: 9, fontWeight: 700, fill: '#ffffff' }, T('stem.rocks.lens_scale', '1 mm'))),
+        h('rect', { key: 'barbg', x: C - bar / 2 - 22, y: C + R - 38, width: bar + 44, height: 26, rx: 4, fill: 'rgba(15,23,42,0.78)' }),
+        h('rect', { key: 'bar', x: C - bar / 2, y: C + R - 34, width: bar, height: 3, fill: '#ffffff' }),
+        h('text', { key: 'bart', x: C, y: C + R - 17, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: '#ffffff' }, T('stem.rocks.lens_scale', '1 mm'))),
       h('path', { key: 'handle', d: 'M' + (C + R * 0.72) + ' ' + (C + R * 0.72) + ' L ' + (C + R * 1.18) + ' ' + (C + R * 1.18), stroke: '#475569', strokeWidth: 16, strokeLinecap: 'round' }),
       h('circle', { key: 'rim', cx: C, cy: C, r: R + 4, fill: 'none', stroke: '#334155', strokeWidth: 8 }),
       h('circle', { key: 'rim2', cx: C, cy: C, r: R, fill: 'none', stroke: '#cbd5e1', strokeWidth: 1.5 })
@@ -3239,13 +3300,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       if (g >= 0.18) o.rock = 'quartzite';
     } else if (parent === 'granite') {
       if (squeeze && g >= 0.94) { o.rock = null; o.other = 'migmatite'; o.fol = 'gneissic'; o.melt = true; }
-      else if (squeeze && g >= 0.55) { o.rock = 'gneiss'; o.fol = 'gneissic'; }
+      // Same gneiss band as shale's (0.78-0.94, about 600-700 °C): RC_TRANSFORMS
+      // gives granite -> gneiss "600-700 °C, 20-30 km deep".
+      else if (squeeze && g >= 0.78) { o.rock = 'gneiss'; o.fol = 'gneissic'; }
     }
     // How well the flat minerals line up with the squeeze (0 random, 1 all
     // parallel). Zero with heat alone, and zero for a rock with none.
     // Rotation happens as slate forms: none while it is still shale, complete
     // by mid-slate grade, because slaty cleavage IS near-perfect alignment.
-    o.align = (squeeze && (parent === 'shale' || parent === 'granite')) ? Math.max(0, Math.min(1, (g - 0.16) / 0.1)) : 0;
+    // Granite's grains line up only as it turns into gneiss.
+    o.align = !squeeze ? 0 : parent === 'shale' ? Math.max(0, Math.min(1, (g - 0.16) / 0.1)) : parent === 'granite' ? Math.max(0, Math.min(1, (g - 0.68) / 0.1)) : 0;
     o.tempC = Math.round((150 + 600 * g) / 50) * 50;
     o.depthKm = squeeze ? Math.round(5 + 25 * g) : null;
     return o;
@@ -3658,7 +3722,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     kids.push(h('line', { key: 'sb', x1: CX - 46, y1: CY + R - 16, x2: CX + 46, y2: CY + R - 16, stroke: xpl ? '#e2e8f0' : '#1e293b', strokeWidth: 2.5 }));
     // The bar is 92 units long across a field of view 2R units wide — divide by
     // the FIELD diameter, not the viewBox width, or the labelled length is wrong.
-    kids.push(h('text', { key: 'sbt', x: CX, y: CY + R - 5, textAnchor: 'middle', fontSize: '10', fontWeight: '700', fill: xpl ? '#e2e8f0' : '#1e293b' },
+    kids.push(h('text', { key: 'sbt', x: CX, y: CY + R - 3, textAnchor: 'middle', fontSize: '13', fontWeight: '700', stroke: xpl ? '#0f172a' : '#ffffff', strokeWidth: 3, paintOrder: 'stroke', fill: xpl ? '#e2e8f0' : '#1e293b' },
       (fovMm * 92 / (R * 2)).toFixed(2) + ' mm'));
 
     return h('svg', {
@@ -4981,7 +5045,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     { id: 'quiz_ace', name: 'Earth Science Ace', desc: 'Correctly answer 3 questions in the quiz', icon: '🎓', rp: 20, target: 3, go: 'quiz', where: 'In the Quiz, get 3 answers right in one round.', count: function (s) { return rkChNum((s || {}).quizScore); } },
     { id: 'vocab_studied', name: 'Vocabulary Master', desc: 'Study 3 key terminology definitions', icon: '📖', rp: 15, target: 3, go: 'quiz', where: 'In the Quiz, after you answer, press Study Term under Concept Focus. Do it for 3 terms.', count: function (s) { var v = (s || {}).vocabLookedUp; return Array.isArray(v) ? v.length : 0; } },
     { id: 'wb_identify', name: 'Field Mineralogist', desc: 'Identify 2 unknown specimens at the Mineral Workbench', icon: '🔬', rp: 25, target: 2, go: 'workbench', where: 'At the Workbench, test 2 unknown specimens and name them correctly.', count: function (s) { var w = (s || {}).wb; return rkChNum(w && w.solved); } },
-    { id: 'cycle_interact', name: 'Cycle Creator', desc: 'Perform 3 operations in the Rock Cycle simulator', icon: '🔄', rp: 20, target: 3, go: 'rockCycle', where: 'Open the Rock Cycle tool and press Transform! 3 times.', count: function (s) { return rkChNum((s || {}).cycleInteractions); } }
+    { id: 'cycle_interact', name: 'Cycle Creator', desc: 'Change a rock 3 times in Rock\u2019s journey', icon: '🔄', rp: 20, target: 3, go: 'journey', where: 'Open Rock\u2019s journey, predict, then run a change. Do it 3 times.', rekey: ['desc', 'where'], count: function (s) { return rkChNum((s || {}).cycleInteractions); } }
   ];
   ROCKS_CHALLENGES.forEach(function (ch) { ch.check = function (st) { return ch.count(st) >= ch.target; }; });
 
@@ -5010,47 +5074,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return english ? T('stem.rocks.vocab_def_' + rkVocabSlug(term), english) : '';
   }
 
-  // ── Stable callback ref for the Rock Cycle canvas ──
-  // The canvas ref USED to be an inline `function (canvasEl) {...}` created fresh
-  // inside the tool body on every render. React compares callback-ref identity: a
-  // new function each commit means it calls the OLD ref with null (running the
-  // cleanup, clearing _rcInit) and the NEW ref with the element — so the canvas
-  // tore down and fully re-initialised on EVERY state update. tick reset to 0 and
-  // all 125 particles were re-randomised, so the cycle animation visibly snapped
-  // back to its start whenever anything changed: clicking a rock node, picking a
-  // process, and — worst — ten times a second while the transformation machine's
-  // progress timer ran. That is the "rock cycle keeps resetting" glitch.
-  //
-  // The draw loop was already written for a LONG-LIVED canvas: it reads the live
-  // selection from canvasEl.dataset.selectedRock rather than from a closure, and
-  // its click handler uses functional setState because "this listener's closure is
-  // bound once at canvas init". The inline ref was defeating that design.
-  //
-  // Fix: one module-level function whose identity never changes, delegating to a
-  // mutable box that each render refreshes. React sees the same ref every commit
-  // and leaves the canvas mounted; the box keeps the initialiser current. No hook
-  // is used — STEM tool bodies are inlined into the host bridge, so adding a hook
-  // in one tool would shift hook order when navigating between tools.
-  var _rcInitBox = { fn: null };
-  var _rcLastCanvas = null;
-  // Transformation-machine progress timer. Module-scoped so a run can always be
-  // cancelled — by a new run, or by the tool unmounting — instead of leaking an
-  // interval that keeps writing state into a tool nobody is looking at.
+  // Timer of the retired Rock Cycle transformation machine. Nothing starts it
+  // now; the cleanup below still stops it, so a page that loaded an older
+  // copy mid-run cannot leak the interval.
   var _rcTransformTimer = null;
   function rcStopTransformTimer() {
     if (_rcTransformTimer) { clearInterval(_rcTransformTimer); _rcTransformTimer = null; }
-  }
-  function rockCycleCanvasRef(canvasEl) {
-    if (!canvasEl) {
-      // Real unmount: React passes null. Tear the animation down for good.
-      if (_rcLastCanvas && _rcLastCanvas._rcCleanup) { _rcLastCanvas._rcCleanup(); }
-      if (_rcLastCanvas) _rcLastCanvas._rcInit = false;
-      _rcLastCanvas = null;
-      return;
-    }
-    _rcLastCanvas = canvasEl;
-    if (canvasEl._rcInit) return;
-    if (_rcInitBox.fn) _rcInitBox.fn(canvasEl);
   }
 
   // ═══ 🔬 rocks (rocks) ═══
@@ -6248,10 +6277,22 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       } catch (e) { o.setState({ exportText: text, message: label('download_fallback', 'Download is unavailable. Select and copy the notebook text below.') }); }
       finally { if (a && a.parentNode) a.remove(); if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 1000); }
     };
+    // Round 5: the "Tell them apart" challenge leads; the desk (pickers,
+    // property table, notes, search) sits in one disclosure, opened by
+    // links that bring a pair here and remembered in compare.deskOpen.
+    var deskOpen = !!s.deskOpen;
     return h('section', { 'data-rk-compare': mineral ? 'minerals' : 'rocks', 'aria-labelledby': 'rk-compare-title', style: { color: '#0f172a', display: 'grid', gap: 14 } },
+      h('div', { className: 'rk-compare-head', style: Object.assign({}, panel, { background: '#f0fdfa', borderColor: '#0f766e', padding: '12px 16px' }) },
+        h('p', { style: { fontSize: 12, letterSpacing: '.14em', fontWeight: 800, color: '#115e59', margin: '0 0 4px' } }, label('eyebrow', 'THE COMPARISON DESK')),
+        h('h4', { id: 'rk-compare-title', style: { fontSize: 21, fontWeight: 800, margin: 0 } }, label('title', 'What tells these specimens apart?'))),
+      o.tellApart ? rkRenderTellApart(h, o.tellApart) : null,
+      h('details', { className: 'rk-compare-desk', 'data-rk-compare-desk': deskOpen ? 'open' : 'closed', open: deskOpen, style: { border: '1px solid #0f766e', borderRadius: 16, background: '#ffffff', minWidth: 0 },
+        onToggle: function (e) { var op = !!(e && e.currentTarget && e.currentTarget.open); if (op !== deskOpen) o.setState({ deskOpen: op }); } },
+        h('summary', { id: 'rk-compare-desk-summary', className: 'rk-disclosure-summary', style: { fontWeight: 800, color: '#115e59' } },
+          label('desk_open', 'Comparison desk: every property side by side'),
+          h('span', { style: { fontWeight: 600, color: '#334155', fontSize: 13 } }, left.label + ' / ' + right.label)),
+        h('div', { style: { display: 'grid', gap: 14, padding: '0 10px 12px', minWidth: 0 } },
       h('div', { style: Object.assign({}, panel, { background: '#f0fdfa', borderColor: '#0f766e' }) },
-        h('p', { style: { fontSize: 11, letterSpacing: '.14em', fontWeight: 800, color: '#115e59', margin: '0 0 5px' } }, label('eyebrow', 'THE COMPARISON DESK')),
-        h('h4', { id: 'rk-compare-title', style: { fontSize: 23, fontWeight: 800, margin: '0 0 6px' } }, label('title', 'What tells these specimens apart?')),
         h('p', { style: { fontSize: 14, margin: 0 } }, label('intro', 'Put two specimens beside each other. Compare their properties, find the useful differences, and explain which evidence you would trust.')),
         h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 } }, ['rocks', 'minerals'].map(function (kind) {
           var active = kind === (mineral ? 'minerals' : 'rocks');
@@ -6322,7 +6363,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('p', { role: 'status', 'data-rk-compare-results': matches.length, style: { fontSize: 13, margin: '10px 0' } }, matches.length + ' / ' + pool.length + ' ' + label('matches', 'specimens match')),
         matches.length ? h('div', { style: grid }, matches.map(function (r) { return h('div', { key: r.id, style: { border: '1px solid #cbd5e1', padding: 10, borderRadius: 8 } },
           h('p', { style: { fontWeight: 800, margin: '0 0 8px' } }, r.label),
-          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } }, ['left', 'right'].map(function (side) { return h('button', { key: side, type: 'button', style: button, 'aria-label': (side === 'left' ? label('place_left', 'Use as first specimen') : label('place_right', 'Use as second specimen')) + ': ' + r.label, onClick: function () { choose(side, r.id); } }, side === 'left' ? label('place_left', 'Use as first specimen') : label('place_right', 'Use as second specimen')); }))); })) : h('p', null, label('empty', 'No specimens match. Try a name such as quartz, a property such as metallic, or a use such as glass.'))),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } }, ['left', 'right'].map(function (side) { return h('button', { key: side, type: 'button', style: button, 'aria-label': (side === 'left' ? label('place_left', 'Use as first specimen') : label('place_right', 'Use as second specimen')) + ': ' + r.label, onClick: function () { choose(side, r.id); } }, side === 'left' ? label('place_left', 'Use as first specimen') : label('place_right', 'Use as second specimen')); }))); })) : h('p', null, label('empty', 'No specimens match. Try a name such as quartz, a property such as metallic, or a use such as glass.'))))),
       h('p', { style: { fontSize: 12, color: '#334155', background: '#f8fafc', padding: 12, borderRadius: 9 } }, label('limits', 'Illustrations are models, not photographs. Natural specimens vary. Use several properties together to identify a sample.'), ' ',
         h('a', { href: 'https://www.nps.gov/subjects/geology/minerals.htm', target: '_blank', rel: 'noopener noreferrer', style: { color: '#115e59', textDecoration: 'underline' } }, label('source', 'Mineral properties: National Park Service'))));
   }
@@ -7397,6 +7438,9 @@ const d = (_rawRocksD && typeof _rawRocksD === 'object' && !Array.isArray(_rawRo
 const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
           const upd = (key, val) => updMulti({ [key]: val });
+          if (labToolData && labToolData.rockCycle && d.journeyMigrated !== 1 && rkJourneyMigrate(d, labToolData.rockCycle)) setTimeout(function () {
+            setLabToolData(function (prev) { var r = (prev && prev.rocks && typeof prev.rocks === 'object' && !Array.isArray(prev.rocks)) ? prev.rocks : {}; var patch = rkJourneyMigrate(r, prev && prev.rockCycle); return patch ? Object.assign({}, prev, { rocks: Object.assign({}, r, patch) }) : prev; });
+          }, 0);
 
           const updMulti = function(obj) {
             setLabToolData(function(prev) {
@@ -7404,6 +7448,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               // A return to the cabinet belongs to the card opened there. A
               // later gallery, cross-reference or activity selection supersedes it.
               if (r.cabinetOrigin && ('selectedRock' in obj || 'selectedMineral' in obj || 'mode' in obj)) delete r.cabinetOrigin;
+              if (('selectedRock' in obj || 'selectedMineral' in obj) && !('browseOpen' in obj)) delete r.browseOpen;
               Object.assign(r, obj);
               return Object.assign({}, prev, { rocks: r });
             });
@@ -7411,6 +7456,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
           const activities = [
             {id:'landscape', label:__alloT('stem.rocks.mode_landscape', 'Landscape')},
+            {id:'journey', label:__alloT('stem.rocks.mode_journey', "Rock's journey")},
             {id:'rocks', label:__alloT('stem.rocks.mode_rocks', 'Rocks')},
             {id:'minerals', label:__alloT('stem.rocks.mode_minerals', 'Minerals')},
             {id:'compare', label:__alloT('stem.rocks.mode_compare', 'Compare')},
@@ -7463,7 +7509,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
           // raw English.
           const rkChallengeText = function (ch, field) {
             return (ch && typeof ch[field] === 'string')
-              ? __alloT('stem.rocks.challenge_' + ch.id + '_' + field, ch[field])
+              ? __alloT('stem.rocks.challenge_' + ch.id + '_' + field + (ch.rekey && ch.rekey.indexOf(field) !== -1 ? '_v2' : ''), ch[field])
               : '';
           };
 
@@ -7726,7 +7772,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
             { id: 'diamond', label: t('stem.rocks.diamond', 'Diamond'), hardness: 10, density: 3.52, streak: 'None (too hard)', luster: 'Adamantine', crystal: 'Cubic (Isometric)', habit: 'octahedral', color: '#f0f9ff', formula: 'C', desc: 'Pure crystallized carbon, the hardest natural substance on Earth. Forms deep in the mantle (150+ km below surface) under extreme pressure and temperature. Brought to surface by violent volcanic eruptions in kimberlite pipes. High refractive index creates "fire" (rainbow flashes). Its crystals usually grow as octahedra: two pyramids base to base.', uses: 'Gemstones, cutting/grinding tools, drill bits, thermal conductors, optical windows', funFact: 'Diamond and graphite (pencil lead) are both pure carbon! The only difference is how the carbon atoms are arranged. Diamond is the hardest mineral; graphite is one of the softest. Same atoms, completely different properties!', occurrence: 'Kimberlite pipes in South Africa, Russia, Australia, Canada, Botswana. Also found in river gravels (alluvial deposits).' },
 
-            { id: 'magnetite', label: t('stem.rocks.magnetite', 'Magnetite'), hardness: 5.5, density: 5.18, streak: 'Black', luster: 'Metallic/Submetallic', crystal: 'Cubic (Isometric)', habit: 'octahedral', color: '#1f2937', formula: 'Fe\u2083O\u2084', desc: 'The most magnetic naturally occurring mineral on Earth. Strongly attracted to magnets and can itself act as a natural magnet ("lodestone"). Black, heavy, and opaque. Important iron ore mineral. Octahedral crystal habit.', uses: 'Iron/steel production, magnetic recording media, heavy concrete, water purification', funFact: 'Lodestone (naturally magnetized magnetite) was the first compass! Ancient Chinese and Greek navigators used floating lodestones to find north. Magnetite crystals have even been found in the brains of pigeons and sea turtles, helping them navigate!', occurrence: 'Igneous and metamorphic rocks worldwide. Major deposits in Sweden (Kiruna), Australia, Brazil, South Africa, and Minnesota (USA).' },
+            { id: 'magnetite', label: t('stem.rocks.magnetite', 'Magnetite'), hardness: 5.5, density: 5.18, streak: 'Black', luster: 'Metallic/Submetallic', crystal: 'Cubic (Isometric)', habit: 'octahedral', color: '#1f2937', formula: 'Fe\u2083O\u2084', desc: 'The most magnetic naturally occurring mineral on Earth. Strongly attracted to magnets and can itself act as a natural magnet ("lodestone"). Black, heavy, and opaque. Important iron ore mineral. Octahedral crystal habit.', uses: 'Iron/steel production, magnetic recording media, heavy concrete, water purification', factKey: 'magnetite_v2', funFact: 'Lodestone is magnetite that is a natural magnet. People in ancient Greece and China noticed that it pulls on iron. Much later, Chinese sailors steered by needles that had been rubbed on lodestone: an early compass.', occurrence: 'Igneous and metamorphic rocks worldwide. Major deposits in Sweden (Kiruna), Australia, Brazil, South Africa, and Minnesota (USA).' },
 
             { id: 'hematite', label: t('stem.rocks.hematite', 'Hematite'), hardness: 5.5, density: 5.26, streak: 'Red-brown', luster: 'Metallic/Earthy', crystal: 'Trigonal', color: '#991b1b', formula: 'Fe\u2082O\u2083', desc: 'The most important iron ore mineral. Name from Greek "haima" (blood) due to its red streak. Can appear metallic silver-gray (specular hematite) or earthy red-brown. Always produces a distinctive red-brown streak regardless of surface color.', uses: 'Iron/steel production (primary ore), pigment (red ochre), polishing compound (jeweler\u2019s rouge), radiation shielding', funFact: 'Mars looks red because its surface materials contain oxidized iron minerals. Hematite occurs on Mars, but newer evidence suggests ferrihydrite may also be an important source of the planet\u2019s red dust. Hematite was also used as a pigment by prehistoric humans.', occurrence: 'Banded iron formations, volcanic rocks, red soils. Lake Superior region (USA), Minas Gerais (Brazil), Pilbara (Australia), Mars!' },
 
@@ -7756,7 +7802,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
             return Object.assign({}, m, {
               desc: __alloT('stem.rocks.mdesc_' + m.id, m.desc),
               uses: __alloT('stem.rocks.muses_' + m.id, m.uses),
-              funFact: __alloT('stem.rocks.mfact_' + m.id, m.funFact),
+              funFact: __alloT('stem.rocks.mfact_' + (m.factKey || m.id), m.funFact),
               occurrence: __alloT('stem.rocks.mwhere_' + m.id, m.occurrence)
             });
           });
@@ -8236,6 +8282,73 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 __alloT('stem.rocks.incorrect_cubic_crystals_6_sides_are_typical_of', 'Incorrect. Cubic crystals (6 sides) are typical of halite or pyrite.'),
                 __alloT('stem.rocks.incorrect_octahedral_crystals_8_sides_are_typical_of', 'Incorrect. Octahedral crystals (8 sides) are typical of fluorite or diamond.')
               ]
+            },
+            // ── From the Rock Cycle tool's quiz (folded in 2026-11-29) ──
+            {
+              q: __alloT('stem.rocks.rc_which_rock_type_often_contains_fossils', 'Which rock type often contains fossils?'),
+              a: t('stem.rocks.sedimentary', 'Sedimentary'),
+              options: [t('stem.rocks.sedimentary', 'Sedimentary'), t('stem.rocks.igneous', 'Igneous'), t('stem.rocks.metamorphic', 'Metamorphic')],
+              concept: 'Sedimentary',
+              wrongFeedback: [
+                __alloT('stem.rocks.rc_correct_fossils_are_preserved_in_layers_of_sedimentary', 'Correct! Fossils are preserved in layers of sedimentary rock.'),
+                __alloT('stem.rocks.rc_incorrect_magma_temperatures_destroy_fossil_evidence_in_igneous', 'Incorrect. Magma temperatures destroy fossil evidence in igneous rocks.'),
+                __alloT('stem.rocks.rc_incorrect_heat_and_pressure_deform_and_destroy_fossils', 'Incorrect. Heat and pressure deform and destroy fossils in metamorphic rocks.')
+              ]
+            },
+            {
+              q: __alloT('stem.rocks.rc_which_rock_type_forms_under_heat_and_pressure', 'Which rock type forms under heat and pressure?'),
+              a: t('stem.rocks.metamorphic', 'Metamorphic'),
+              options: [t('stem.rocks.metamorphic', 'Metamorphic'), t('stem.rocks.igneous', 'Igneous'), t('stem.rocks.sedimentary', 'Sedimentary')],
+              concept: 'Metamorphic',
+              wrongFeedback: [
+                __alloT('stem.rocks.rc_correct_heat_and_pressure_change_pre_existing_rocks', 'Correct! Heat and pressure change pre-existing rocks into metamorphic ones.'),
+                __alloT('stem.rocks.rc_incorrect_igneous_rocks_form_from_cooling_magma_not', 'Incorrect. Igneous rocks form from cooling magma, not solid alteration.'),
+                __alloT('stem.rocks.rc_incorrect_sedimentary_rocks_form_from_compaction_of_loose', 'Incorrect. Sedimentary rocks form from compaction of loose sediment.')
+              ]
+            },
+            {
+              q: __alloT('stem.rocks.rc_granite_is_an_example_of_which_rock_type', 'Granite is an example of which rock type?'),
+              a: t('stem.rocks.igneous', 'Igneous'),
+              options: [t('stem.rocks.igneous', 'Igneous'), t('stem.rocks.sedimentary', 'Sedimentary'), t('stem.rocks.metamorphic', 'Metamorphic')],
+              concept: 'Igneous',
+              wrongFeedback: [
+                __alloT('stem.rocks.rc_correct_granite_is_a_coarse_grained_intrusive_igneous', 'Correct! Granite is a coarse-grained intrusive igneous rock.'),
+                __alloT('stem.rocks.rc_incorrect_granite_crystallizes_from_magma_and_is_not', 'Incorrect. Granite crystallizes from magma and is not sedimentary.'),
+                __alloT('stem.rocks.rc_incorrect_granite_is_igneous_its_metamorphic_equivalent_is', 'Incorrect. Granite is igneous; its metamorphic equivalent is gneiss.')
+              ]
+            },
+            {
+              q: __alloT('stem.rocks.rc_what_breaks_rocks_into_sediment', 'What breaks rocks into sediment?'),
+              a: __alloT('stem.rocks.ls_weathering', 'Weathering & erosion'),
+              options: [__alloT('stem.rocks.ls_weathering', 'Weathering & erosion'), __alloT('stem.rocks.rcopt_heat_and_pressure_at_depth', 'Heat & pressure at depth'), __alloT('stem.rocks.ls_melting', 'Melting')],
+              concept: 'Lithification',
+              wrongFeedback: [
+                __alloT('stem.rocks.rc_correct_wind_water_and_ice_weather_rocks_down', 'Correct! Wind, water, and ice weather rocks down into sediment particles.'),
+                __alloT('stem.rocks.rc_incorrect_heat_and_pressure_trigger_metamorphic_alteration', 'Incorrect. Heat and pressure trigger metamorphic alteration.'),
+                __alloT('stem.rocks.rc_incorrect_melting_creates_magma_which_forms_igneous_rocks', 'Incorrect. Melting creates magma, which forms igneous rocks.')
+              ]
+            },
+            {
+              q: __alloT('stem.rocks.rc_what_must_happen_for_metamorphic_rock_to_become', 'What must happen for metamorphic rock to become igneous?'),
+              a: __alloT('stem.rocks.rcopt_it_must_melt_then_cool', 'It must melt, then cool'),
+              options: [__alloT('stem.rocks.rcopt_it_must_melt_then_cool', 'It must melt, then cool'), __alloT('stem.rocks.rcopt_it_must_be_weathered', 'It must be weathered'), __alloT('stem.rocks.rcopt_it_must_be_compressed_further', 'It must be compressed further')],
+              concept: 'Crystallization',
+              wrongFeedback: [
+                __alloT('stem.rocks.rc_correct_metamorphic_rocks_must_melt_into_magma_then', 'Correct! Metamorphic rocks must melt into magma, then cool and solidify.'),
+                __alloT('stem.rocks.rc_incorrect_weathering_turns_metamorphic_rocks_into_sedimentary_ones', 'Incorrect. Weathering turns metamorphic rocks into sedimentary ones.'),
+                __alloT('stem.rocks.rc_incorrect_compression_leads_to_metamorphism_not_igneous_rock', 'Incorrect. Compression leads to metamorphism, not igneous rock.')
+              ]
+            },
+            {
+              q: __alloT('stem.rocks.rc_the_white_cliffs_of_dover_are_made_of', 'The White Cliffs of Dover are made of which sedimentary rock?'),
+              a: t('stem.rocks.chalk', 'Chalk'),
+              options: [t('stem.rocks.chalk', 'Chalk'), t('stem.rocks.sandstone', 'Sandstone'), t('stem.rocks.limestone', 'Limestone')],
+              concept: 'Sedimentary',
+              wrongFeedback: [
+                __alloT('stem.rocks.rc_correct_the_cliffs_are_made_of_chalk_formed', 'Correct! The cliffs are made of chalk, formed from marine micro-fossils.'),
+                __alloT('stem.rocks.rc_incorrect_sandstone_is_granular_and_not_white_chalky', 'Incorrect. Sandstone is granular and not white/chalky.'),
+                __alloT('stem.rocks.rc_incorrect_limestone_is_related_but_the_cliffs_are', 'Incorrect. Limestone is related, but the cliffs are specifically soft chalk.')
+              ]
             }
           ];
 
@@ -8340,6 +8453,20 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
           };
 
           const selMineral = d.selectedMineral ? MINERALS.find(m => m.id === d.selectedMineral) : null;
+          // Phones: once a specimen card is open, the search, filters, collection and
+          // grid fold behind one button so the card starts near the top. The CSS
+          // (max-width:600px, the tool's phone breakpoint) does the hiding; on wider
+          // screens the button is not shown and nothing folds.
+          const rkBrowseSel = function (kind) { return kind === 'rocks' ? selRock : selMineral; };
+          const rkBrowseCollapsed = function (kind) { return !!rkBrowseSel(kind) && !d.browseOpen; };
+          const rkBrowseToggle = function (kind, n) {
+            if (!rkBrowseSel(kind)) return null;
+            var open = !!d.browseOpen;
+            var text = open ? (kind === 'rocks' ? __alloT('stem.rocks.browse_hide_rocks', 'Hide the rock list') : __alloT('stem.rocks.browse_hide_minerals', 'Hide the mineral list'))
+              : (kind === 'rocks' ? __alloT('stem.rocks.browse_change_rock', 'Change rock ({n})') : __alloT('stem.rocks.browse_change_mineral', 'Change mineral ({n})')).replace('{n}', n);
+            return React.createElement('button', { type: 'button', className: 'rk-browse-toggle', 'data-rk-browse-toggle': kind, 'aria-expanded': open, 'aria-controls': 'rk-browse-' + kind,
+              onClick: function () { upd('browseOpen', !open); } }, text);
+          };
           const rkStudyPanel = function (kind, specimen) {
             var key=kind + ':' + specimen.id;
             return rkRenderSpecimenStudy(h,{key:key,label:specimen.label,T:__alloT,record:rkStudyRecord(d.specimenNotes,key),
@@ -8355,8 +8482,8 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
           const rkOpenComparison = function (kind,left,right) {
             var pool=kind === 'rocks' ? ROCKS : MINERALS;
             if(left === right || !pool.some(function(r){return r.id === left;}) || !pool.some(function(r){return r.id === right;})) return;
-            setLabToolData(function(prev){var r=prev && prev.rocks || {};return Object.assign({},prev,{rocks:Object.assign({},r,{mode:'compare',compare:Object.assign({},r.compare || {},{kind:kind,left:left,right:right,query:'',exportText:'',message:''})})});});
-            rkRevealSoon('#rk-compare-title');
+            setLabToolData(function(prev){var r=prev && prev.rocks || {};return Object.assign({},prev,{rocks:Object.assign({},r,{mode:'compare',compare:Object.assign({},r.compare || {},{kind:kind,left:left,right:right,query:'',exportText:'',message:'',deskOpen:true})})});});
+            rkRevealSoon('#rk-compare-desk-summary');
           };
           const rkCatalogue = function (kind) {
             var all = kind === 'rocks' ? ROCKS : MINERALS;
@@ -8390,6 +8517,8 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
             var matches=catalogue.matches, index=matches.findIndex(function(item){return item.id === specimen.id;});
             var fromCabinet = kind === 'rocks' && d.cabinetOrigin === specimen.id && !!rkCollection[specimen.id];
             var back = function (event) {
+              // On phones the list may be folded away (rkBrowseCollapsed): unfold it first.
+              if (!d.browseOpen) upd('browseOpen', true);
               if (fromCabinet) {
                 var explorer = event && event.currentTarget && event.currentTarget.closest('.rk-explorer');
                 var cabinet = explorer && explorer.querySelector('[data-rk-cabinet]');
@@ -8695,9 +8824,9 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               ctx.save();
               ctx.setLineDash([]);
               ctx.textBaseline = 'alphabetic';
-                            // Scale with the scene: a fixed 9px label was a speck on a scene
-              // 1150px wide. 9px at phone width, up to 12px on a desktop.
-              var pillK = Math.max(1, Math.min(12 / 9, (W / dpr) / 95 / 9));
+              // 12 px at every width (readability floor). 9 px at phone width was
+              // too small; at 12 px the pills still clear each other at 390 px.
+              var pillK = 12 / 9;
               ctx.font = 'bold ' + (9 * pillK * dpr).toFixed(2) + 'px sans-serif';
               var tw = ctx.measureText(text).width;
               var padX = 5 * pillK * dpr, boxH = 14 * pillK * dpr;
@@ -8982,12 +9111,12 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               // Superposition cue: youngest on top.
               rkLsArrow(W * 0.405, H * 0.93, W * 0.405, H * 0.78, W * 0.405, H * 0.60, 'rgba(15,23,42,0.85)', 1.6 * dpr, false);
               ctx.save();
-              ctx.font = 'bold ' + (8 * dpr) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               var ygTxt = __alloT('stem.rocks.ls_younger', 'younger');
               var ygW = ctx.measureText(ygTxt).width;
               ctx.translate(W * 0.419, H * 0.76); ctx.rotate(-Math.PI / 2);
               ctx.fillStyle = 'rgba(15,23,42,0.72)';
-              ctx.fillRect(-ygW / 2 - 4 * dpr, -6 * dpr, ygW + 8 * dpr, 12 * dpr);
+              ctx.fillRect(-ygW / 2 - 4 * dpr, -8 * dpr, ygW + 8 * dpr, 16 * dpr);
               ctx.fillStyle = 'rgba(255,255,255,0.95)';
               ctx.fillText(ygTxt, 0, 0);
               ctx.restore();
@@ -9320,7 +9449,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
                             var dsLabel = function (text, y, px) {
                 // Grows with the scene, like the process pills.
-                px = px * Math.max(1, Math.min(1.3, W / dpr / 855));
+                px = Math.max(12, px * Math.max(1, Math.min(1.3, W / dpr / 855)));
                 ctx.font = 'bold ' + (px * dpr).toFixed(2) + 'px sans-serif';
                 var tw = ctx.measureText(text).width;
                 ctx.fillStyle = 'rgba(15,23,42,0.62)';
@@ -9379,7 +9508,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 // tan beds and the lava-streaked cone; they now read at rest.
                 ctx.globalAlpha = isHover ? 1 : 0.92;
                                 var zk = Math.max(1, Math.min(1.3, W / dpr / 855));
-                ctx.font = 'bold ' + ((isHover ? 12 : 10) * zk * dpr).toFixed(2) + 'px sans-serif';
+                ctx.font = 'bold ' + ((isHover ? 13 : 12) * zk * dpr).toFixed(2) + 'px sans-serif';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'top';
                 var labelText = z.id === 'volcano' ? __alloT('stem.rocks.igneous', 'Igneous') : z.id === 'river' ? __alloT('stem.rocks.sedimentary', 'Sedimentary') : __alloT('stem.rocks.metamorphic', 'Metamorphic');
                                 var labelW = ctx.measureText(labelText).width + 12 * zk * dpr;
@@ -9391,7 +9520,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 ctx.restore();
                 if (isHover) {
                   ctx.save();
-                  ctx.font = (9 * dpr) + 'px sans-serif';
+                  ctx.font = (12 * dpr) + 'px sans-serif';
                   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
                   ctx.fillStyle = 'rgba(255,255,255,0.7)';
                   ctx.fillText(__alloT('stem.rocks.ls_click_to_explore', 'Click to explore →'), cxZ, cyZ + 36 * dpr);
@@ -9407,10 +9536,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               // 'Heat & Pressure' pill lands straight on top of it.
               (function () {
                 ctx.save();
-                ctx.font = (10 * dpr) + 'px monospace';
+                ctx.font = (12 * dpr) + 'px monospace';
                 var capX = dsX + 8 * dpr + ctx.measureText(__alloT('stem.rocks.ls_depth_bottom', '~35 km · hot')).width + 14 * dpr;
                 var capW = ctx.measureText('🪨 ' + __alloT('stem.rocks.ls_cross_section', 'Cross-Section View')).width;
-                rkLsPillBoxes.push({ x: capX, y: H - 8 * dpr - 10 * dpr, w: capW, h: 14 * dpr });
+                rkLsPillBoxes.push({ x: capX, y: H - 8 * dpr - 12 * dpr, w: capW, h: 16 * dpr });
                 ctx.restore();
               })();
 
@@ -9432,7 +9561,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
               rkLsDrawTour();
               // Caption
-              ctx.font = (10 * dpr) + 'px monospace';
+              ctx.font = (12 * dpr) + 'px monospace';
               ctx.fillStyle = 'rgba(255,255,255,0.6)';
               ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
               // Right of the depth-scale labels, so the two never overlap on a narrow canvas.
@@ -9671,7 +9800,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
           // crowd. Siblings (angles, calculus, birdlab, arithmetic) already use
           // 5xl/6xl, so this stays in-house.
           return React.createElement("div", { ref: rocksRootCleanupRef, className: "rk-explorer max-w-6xl mx-auto animate-in fade-in duration-200", "data-rk-explorer": true },
-            React.createElement('style', null, RK_PRESENTATION_CSS),
+            React.createElement('style', null, RK_PRESENTATION_CSS + RK_CONTRAST_UTIL_CSS),
             React.createElement('a', { className:'rk-skip-link', href:'#' + rkActivityHeading(mode),
               onClick:function (e) { e.preventDefault(); rkRevealSoon(e.currentTarget.getAttribute('href')); } }, __alloT('stem.rocks.skip_to_activity','Skip to current activity')),
 
@@ -9685,7 +9814,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 React.createElement('span', { className: 'rk-brand-mark', 'aria-hidden': true }, rkActivityIcon(h, 'rocks', 28)),
                 __alloT('stem.rocks.rocks_minerals_explorer', "Rocks & Minerals Explorer")),
 
-              React.createElement("button", { type: 'button', onClick: function () { setStemLabTool('geologyExplorer'); }, title: __alloT('stem.rocks.open_3d_voxel_cross_section', 'Open the 3D voxel cross-section of the crust'), 'aria-label': __alloT('stem.rocks.explore_in_3d', 'Explore in 3D') + '. ' + __alloT('stem.rocks.open_geology_explorer_3d', 'Open Geology Explorer \u2014 3D voxel cross-section'), className: "transition-colors motion-reduce:transition-none active:scale-[0.97] min-h-[44px] text-[0.6875rem] font-bold px-2.5 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100", "data-rocks-header-action": "geology-3d" }, "\u26F0\uFE0F " + __alloT('stem.rocks.explore_in_3d', "Explore in 3D") + " \u2192"),
+              React.createElement("button", { type: 'button', onClick: function () { setStemLabTool('geologyExplorer'); }, title: __alloT('stem.rocks.open_3d_voxel_cross_section', 'Open the 3D voxel cross-section of the crust'), 'aria-label': __alloT('stem.rocks.explore_in_3d', 'Explore in 3D') + '. ' + __alloT('stem.rocks.open_geology_explorer_3d', 'Open Geology Explorer \u2014 3D voxel cross-section'), className: "transition-colors motion-reduce:transition-none active:scale-[0.97] min-h-[44px] text-xs font-bold px-2.5 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100", "data-rocks-header-action": "geology-3d" }, "\u26F0\uFE0F " + __alloT('stem.rocks.explore_in_3d', "Explore in 3D") + " \u2192"),
 
               h(RkActivityNavigation, {
                 react: React, mode: mode, label: __alloT('stem.rocks.activity_navigation', 'Rocks and minerals activities'),
@@ -9706,7 +9835,31 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
             ),
 
-            // Petrology Studio Workbench Deck
+            // Challenges Progress Card
+            React.createElement("details", {
+              className: "rk-progress mb-3 rounded-xl border border-slate-200", "data-rk-progress-panel": true, "data-rk-deck": d.deckOpen === true ? "open" : "closed",
+              open: d.deckOpen === true,
+              onToggle: function (e) { var o = !!(e.currentTarget && e.currentTarget.open); if (o !== (d.deckOpen === true)) upd('deckOpen', o); }
+            },
+              React.createElement('summary', { className: 'rk-disclosure-summary' },
+              React.createElement('span', { className: 'rk-progress-name' }, __alloT('stem.rocks.lab_overview_progress', 'Lab overview and progress')),
+              React.createElement("div", { className: "rk-progress-counts flex items-center justify-between" },
+                React.createElement("div", { className: "flex items-center gap-2" },
+                  React.createElement("span", { style: { fontSize: "18px" } }, "⭐"),
+                  React.createElement("span", { className: "text-sm font-bold text-amber-800" }, (d.researchPoints || 0) + " RP")
+                ),
+                React.createElement("span", {
+                  className: "text-xs font-bold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700"
+                }, (Array.isArray(d.completedChallenges) ? d.completedChallenges : []).length + "/" + ROCKS_CHALLENGES.length + " " + __alloT('stem.rocks.challenges', "challenges"))
+              ),
+              React.createElement("div", { className: "rk-progress-track w-full rounded-full h-2.5 bg-orange-100", 'aria-hidden': true },
+                React.createElement("div", {
+                  className: "bg-gradient-to-r from-amber-500 to-orange-500 h-2.5 rounded-full transition-all motion-reduce:transition-none duration-500",
+                  style: { width: Math.min(100, ((Array.isArray(d.completedChallenges) ? d.completedChallenges : []).length / ROCKS_CHALLENGES.length) * 100) + "%", boxShadow: "0 0 8px rgba(245,158,11,0.4)" }
+                })
+              )),
+              React.createElement('div', { className: 'rk-progress-body' },
+              // Petrology Studio Workbench Deck (inside the one disclosure)
             (function () {
               var isRocksAssess = mode === 'quiz' || mode === 'mystery' || mode === 'weathHunt';
               var doneChallenges = (Array.isArray(d.completedChallenges) ? d.completedChallenges : []).length;
@@ -9738,33 +9891,16 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   React.createElement('span', { className: 'rk-telemetry-pill' }, __alloT('stem.rocks.pill_rp', 'Research:') + ' ' + (typeof d.researchPoints === 'number' && isFinite(d.researchPoints) ? d.researchPoints : 0) + ' RP'),
                   React.createElement('span', { className: 'rk-telemetry-pill' }, __alloT('stem.rocks.pill_challenges', 'Challenges:') + ' ' + doneChallenges + '/' + ROCKS_CHALLENGES.length)
                 ),
-                React.createElement('div', { className: 'rk-cycle-schematic' },
-                  React.createElement('svg', {
-                    viewBox: '0 0 580 54',
-                    style: { width: '100%', height: 'auto', maxHeight: 56, display: 'block' },
-                    role: 'img',
-                    'aria-label': __alloT('stem.rocks.classification_schematic_aria', 'Three major rock families: igneous from cooling magma, sedimentary from compressed layers, and metamorphic from heat and pressure')
-                  },
-                    React.createElement('line', { x1: 182, y1: 27, x2: 208, y2: 27, stroke: '#fb923c', strokeWidth: 2, strokeDasharray: '4 3' }),
-                    React.createElement('line', { x1: 372, y1: 27, x2: 398, y2: 27, stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '4 3' }),
-                    [
-                      { x: 10, w: 172, k: 'IGNEOUS', v: __alloT('stem.rocks.fam_igneous_cue', 'Magma & Crystal Size'), stroke: '#fb923c', idx: 0 },
-                      { x: 208, w: 164, k: 'SEDIMENTARY', v: __alloT('stem.rocks.fam_sed_cue', 'Strata, Grains & Fossils'), stroke: '#38bdf8', idx: 1 },
-                      { x: 398, w: 172, k: 'METAMORPHIC', v: __alloT('stem.rocks.fam_meta_cue', 'Heat, Pressure & Bands'), stroke: '#c084fc', idx: 2 }
-                    ].map(function (stNode) {
-                      var on = activeFamIdx === stNode.idx;
-                      return React.createElement('g', { key: stNode.k },
-                        React.createElement('rect', {
-                          x: stNode.x, y: 6, width: stNode.w, height: 42, rx: 9,
-                          fill: on ? 'rgba(217,119,6,0.28)' : 'rgba(20,14,9,0.88)',
-                          stroke: on ? '#fde68a' : stNode.stroke,
-                          strokeWidth: on ? 2 : 1.2
-                        }),
-                        React.createElement('text', { x: stNode.x + stNode.w / 2, y: 22, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, stNode.k),
-                        React.createElement('text', { x: stNode.x + stNode.w / 2, y: 38, textAnchor: 'middle', fill: '#ffffff', fontSize: 11, fontWeight: 700, fontFamily: 'system-ui, sans-serif' }, stNode.v)
-                      );
-                    })
-                  )
+                React.createElement('div', { className: 'rk-cycle-schematic rk-fam-strip', role: 'img', 'data-rk-fam-strip': activeFamIdx,
+                  'aria-label': __alloT('stem.rocks.classification_schematic_aria', 'Three major rock families: igneous from cooling magma, sedimentary from compressed layers, and metamorphic from heat and pressure') },
+                  [
+                    { k: __alloT('stem.rocks.igneous', 'Igneous'), v: __alloT('stem.rocks.fam_igneous_cue', 'Magma & Crystal Size'), stroke: '#fb923c', idx: 0 },
+                    { k: __alloT('stem.rocks.sedimentary', 'Sedimentary'), v: __alloT('stem.rocks.fam_sed_cue', 'Strata, Grains & Fossils'), stroke: '#38bdf8', idx: 1 },
+                    { k: __alloT('stem.rocks.metamorphic', 'Metamorphic'), v: __alloT('stem.rocks.fam_meta_cue', 'Heat, Pressure & Bands'), stroke: '#c084fc', idx: 2 }
+                  ].map(function (stNode) {
+                    return React.createElement('div', { key: stNode.idx, className: 'rk-fam-node', 'aria-hidden': true, 'data-on': activeFamIdx === stNode.idx ? '1' : '0', style: { '--rk-fam': stNode.stroke } },
+                      React.createElement('b', { style: { textTransform: 'uppercase' } }, stNode.k), stNode.v);
+                  })
                 ),
                 (!isRocksAssess && !isRocksLocked) && React.createElement('div', { className: 'rk-starter-bar', role: 'group', 'aria-label': __alloT('stem.rocks.quick_starters_aria', 'Quick geology lab starters') },
                   React.createElement('span', { className: 'rk-starter-label' }, __alloT('stem.rocks.quick_starters_label', 'Quick Stations:')),
@@ -9781,29 +9917,6 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 )
               );
             })(),
-
-            // Challenges Progress Card
-            React.createElement("details", {
-              className: "rk-progress mb-3 rounded-xl border border-slate-200", "data-rk-progress-panel": true
-            },
-              React.createElement('summary', { className: 'rk-disclosure-summary' },
-              React.createElement('span', { className: 'rk-progress-name' }, __alloT('stem.rocks.research_progress', 'Research progress')),
-              React.createElement("div", { className: "rk-progress-counts flex items-center justify-between" },
-                React.createElement("div", { className: "flex items-center gap-2" },
-                  React.createElement("span", { style: { fontSize: "18px" } }, "⭐"),
-                  React.createElement("span", { className: "text-sm font-bold text-amber-800" }, (d.researchPoints || 0) + " RP")
-                ),
-                React.createElement("span", {
-                  className: "text-[0.6875rem] font-bold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700"
-                }, (Array.isArray(d.completedChallenges) ? d.completedChallenges : []).length + "/" + ROCKS_CHALLENGES.length + " " + __alloT('stem.rocks.challenges', "challenges"))
-              ),
-              React.createElement("div", { className: "rk-progress-track w-full rounded-full h-2.5 bg-orange-100", 'aria-hidden': true },
-                React.createElement("div", {
-                  className: "bg-gradient-to-r from-amber-500 to-orange-500 h-2.5 rounded-full transition-all motion-reduce:transition-none duration-500",
-                  style: { width: Math.min(100, ((Array.isArray(d.completedChallenges) ? d.completedChallenges : []).length / ROCKS_CHALLENGES.length) * 100) + "%", boxShadow: "0 0 8px rgba(245,158,11,0.4)" }
-                })
-              )),
-              React.createElement('div', { className: 'rk-progress-body' },
               // Named chips, not bare emoji: the six icons at 25% opacity carried
               // their names only in a hover title, which no keyboard, touch or
               // screen-reader user could reach, so the goals were invisible.
@@ -9813,7 +9926,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   return React.createElement("li", {
                     key: ch.id, "data-rk-challenge": ch.id, "data-rk-challenge-done": done ? '1' : '0',
                     title: __alloFill(__alloT('stem.rocks.a11y_challenge_title_rp', '{desc} ({rp} RP)'), { desc: rkChallengeText(ch, 'desc'), rp: ch.rp }),
-                    className: "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6875rem] font-bold " + (done ? "bg-amber-100 border-amber-500 text-amber-900" : "bg-white border-orange-200 text-slate-700")
+                    className: "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-bold " + (done ? "bg-amber-100 border-amber-500 text-amber-900" : "bg-white border-orange-200 text-slate-700")
                   },
                     React.createElement("span", { "aria-hidden": true, className: done ? "" : "grayscale opacity-60" }, (done ? '✓ ' : '') + ch.icon),
                     rkChallengeText(ch, 'name'),
@@ -9823,15 +9936,14 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               ),
               React.createElement("button", { type: "button", "aria-expanded": !!d.chHelp, "aria-controls": "rk-challenge-help", "data-rk-challenge-help-toggle": true,
                 onClick: function () { upd('chHelp', !d.chHelp); },
-                className: "mt-2 min-h-[28px] text-[0.6875rem] font-bold text-amber-900 underline hover:text-amber-950" },
+                className: "mt-2 min-h-[28px] text-xs font-bold text-amber-900 underline hover:text-amber-950" },
                 (d.chHelp ? '\u25B4 ' : '\u25BE ') + __alloT('stem.rocks.ch_how_to_earn', 'How to earn them')),
               d.chHelp && React.createElement("ul", { id: "rk-challenge-help", className: "mt-2 grid gap-1.5 sm:grid-cols-2", "data-rk-challenge-help": true },
                 ROCKS_CHALLENGES.map(function (ch) {
                   var done = (Array.isArray(d.completedChallenges) ? d.completedChallenges : []).indexOf(ch.id) !== -1;
                   var n = Math.min(ch.count(d), ch.target);
-                  var here = ch.go !== 'rockCycle' && mode === ch.go;
+                  var here = mode === ch.go;
                   var goThere = function () {
-                    if (ch.go === 'rockCycle') { if (typeof setStemLabTool === 'function') setStemLabTool('rockCycle'); return; }
                     // Opening an activity preserves its current investigation.
                     updMulti({ mode: ch.go });
                     sfxRockClick();
@@ -9840,23 +9952,23 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("div", { className: "flex items-center gap-1.5" },
                       React.createElement("span", { "aria-hidden": true }, ch.icon),
                       React.createElement("span", { className: "text-xs font-black text-slate-900" }, rkChallengeText(ch, 'name')),
-                      React.createElement("span", { className: "ml-auto text-[0.6875rem] font-bold " + (done ? "text-amber-900" : "text-slate-700") },
+                      React.createElement("span", { className: "ml-auto text-xs font-bold " + (done ? "text-amber-900" : "text-slate-700") },
                         done ? '\u2713 ' + __alloT('stem.rocks.ch_done', 'Done') : n + ' ' + __alloT('stem.rocks.myst_of', 'of') + ' ' + ch.target)),
-                    React.createElement("p", { className: "text-[0.6875rem] text-slate-700 leading-snug mt-0.5" }, rkChallengeText(ch, 'desc') + ' (' + ch.rp + ' RP)'),
-                    React.createElement("p", { className: "text-[0.6875rem] font-bold text-slate-800 leading-snug mt-0.5" }, rkChallengeText(ch, 'where')),
+                    React.createElement("p", { className: "text-xs text-slate-700 leading-snug mt-0.5" }, rkChallengeText(ch, 'desc') + ' (' + ch.rp + ' RP)'),
+                    React.createElement("p", { className: "text-xs font-bold text-slate-800 leading-snug mt-0.5" }, rkChallengeText(ch, 'where')),
                     !done && React.createElement("div", { className: "mt-1 h-1.5 w-full rounded-full bg-orange-100", "aria-hidden": true },
                       React.createElement("div", { className: "h-1.5 rounded-full bg-orange-500", style: { width: (n / ch.target * 100) + '%' } })),
                     !done && !here && React.createElement("button", { type: "button", "data-rk-challenge-go": ch.go, onClick: goThere,
-                      className: "mt-1.5 min-h-[28px] rounded-full border border-orange-300 bg-white px-2.5 py-0.5 text-[0.6875rem] font-bold text-orange-900 hover:border-orange-600" },
-                      ch.go === 'rockCycle' ? '\u2197 ' + __alloT('stem.rocks.ch_open_cycle', 'Open the Rock Cycle tool') : '\u2192 ' + __alloT('stem.rocks.ch_take_me', 'Take me there')),
-                    !done && here && React.createElement("p", { className: "mt-1 text-[0.6875rem] font-bold text-emerald-800", "data-rk-challenge-here": true }, __alloT('stem.rocks.ch_you_are_here', 'You are on this tab now.')));
+                      className: "mt-1.5 min-h-[28px] rounded-full border border-orange-300 bg-white px-2.5 py-0.5 text-xs font-bold text-orange-900 hover:border-orange-600" },
+                      '\u2192 ' + __alloT('stem.rocks.ch_take_me', 'Take me there')),
+                    !done && here && React.createElement("p", { className: "mt-1 text-xs font-bold text-emerald-800", "data-rk-challenge-here": true }, __alloT('stem.rocks.ch_you_are_here', 'You are on this tab now.')));
                 })))
             ),
 
             // ── Topic-accent hero band per mode ──
             (function() {
               // These workspaces already provide their own named introduction.
-              if (['compare', 'fieldwork', 'densityLab', 'notebook'].indexOf(mode) !== -1) return null;
+              if (['compare', 'fieldwork', 'densityLab', 'notebook', 'journey'].indexOf(mode) !== -1) return null;
               var MODE_META = {
                 notebook: { accent: '#1e40af', soft: '#eff6ff', icon: '📖', title: __alloT('stem.rocks.hero_notebook_title', 'Notebook, review and continue your investigations'), hint: __alloT('stem.rocks.hero_notebook_hint', 'Bring your observations and explanations together. Save a portable notebook or a readable report.') },
                 densityLab: { accent: '#0e7490', soft: '#ecfeff', icon: '⚖️', title: __alloT('stem.rocks.hero_density_title', 'Density lab, measure before you conclude'), hint: __alloT('stem.rocks.hero_density_hint', 'Weigh specimens, measure displaced water, and test how changing sample size affects mass and density.') },
@@ -9877,8 +9989,15 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               var shortHints = {
                 landscape: __alloT('stem.rocks.visual_landscape_hint', 'Explore the cross-section. Follow a rock through the cycle, or choose a region to discover its rocks.'),
                 rocks: __alloT('stem.rocks.visual_rocks_hint', 'Read the textures. Explore the specimens and discover how they formed.'),
-                minerals: __alloT('stem.rocks.visual_minerals_hint', 'Look beyond color. Compare crystal shapes, hardness, streak, and the minerals that make up rocks.')
+                minerals: __alloT('stem.rocks.visual_minerals_hint', 'Look beyond color. Compare crystal shapes, hardness, streak, and the minerals that make up rocks.'),
+                // The standards line is for teachers; it sits in its own disclosure below.
+                quiz: __alloT('stem.rocks.visual_quiz_hint', 'Answer one question at a time. At the end you see which topics you know and which to practice.'),
+                // Short, plain hints; the longer original text stays one tap away below.
+                mystery: __alloT('stem.rocks.visual_mystery_hint', 'A rock is hidden. Read a clue, then guess. Each wrong guess shows one more clue.'),
+                workbench: __alloT('stem.rocks.visual_wb_hint', 'Test an unknown mineral. Each test rules some minerals out. Name it when only one fits.'),
+                weathHunt: __alloT('stem.rocks.visual_weath_hint', 'Pick a rock and a climate. See if the rock cracks apart, dissolves, does both, or barely changes.')
               };
+              var longHintModes = ['mystery', 'workbench', 'weathHunt'];
               return React.createElement('div', {
                 className: 'rk-mode-hero', 'data-rk-mode-hero': mode,
                 style: { '--rk-accent': meta.accent, '--rk-soft': meta.soft }
@@ -9893,7 +10012,13 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 // tool paints no themed ground anywhere, so its substrate is white in
                 // BOTH themes and its ink is a fixed dark utility like every other
                 // colour in the file.
-                  React.createElement('p', null, shortHints[mode] || meta.hint)
+                  React.createElement('p', null, shortHints[mode] || meta.hint),
+                  mode === 'quiz' && React.createElement('details', { 'data-rk-quiz-teachers': true, className: 'mt-1 text-xs' },
+                    React.createElement('summary', { className: 'cursor-pointer font-bold text-slate-700 min-h-[44px] flex items-center' }, __alloT('stem.rocks.for_teachers', 'For teachers')),
+                    React.createElement('p', { className: 'text-slate-700' }, meta.hint)),
+                  longHintModes.indexOf(mode) !== -1 && React.createElement('details', { 'data-rk-hero-more': mode, className: 'mt-1 text-xs' },
+                    React.createElement('summary', { className: 'cursor-pointer font-bold text-slate-700 min-h-[44px] flex items-center' }, __alloT('stem.rocks.hero_more', 'More about this activity')),
+                    React.createElement('p', { className: 'text-slate-700' }, meta.hint))
                 )
               );
             })(),
@@ -9920,7 +10045,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   setLabToolData(function (prev) {
                     var r = (prev && prev.rocks) || {}, next = Object.assign({}, r, { mode: mode });
                     var key = mode === 'fieldwork' ? 'fieldCases' : mode;
-                    if (patch) next[key] = Object.assign({}, r[key] || {}, patch);
+                    if (patch) next[key] = Object.assign({}, r[key] || {}, patch, mode === 'compare' ? { deskOpen: true } : null);
                     return Object.assign({}, prev, { rocks: next });
                   });
                   if (fieldTarget) rkFocusFieldStep(fieldTarget.event, fieldTarget.c, fieldTarget.step);
@@ -9946,6 +10071,12 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               });
             })(),
 
+            // ── Balance puzzle: predict which pan sinks (masses from the lab's balance) ──
+            mode === 'densityLab' && h(RkBalancePuzzle, {
+              react: React, T: __alloT, state: d.densityBalance, minerals: MINERALS, announce: announceToSR, awardXP: awardStemXP,
+              setState: function (next) { setLabToolData(function (prev) { var r = (prev && prev.rocks && typeof prev.rocks === 'object' && !Array.isArray(prev.rocks)) ? prev.rocks : {}; return Object.assign({}, prev, { rocks: Object.assign({}, r, { densityBalance: next }) }); }); }
+            }),
+
             mode === 'densityLab' && rkRenderDensityLab(h, {
               state: d.densityLab, T: __alloT, minerals: MINERALS, mineralPic: function (m, size) { return rkMineralSwatch(h, m, size); }, announce: announceToSR,
               setState: function (patch) { setLabToolData(function (prev) { var r = (prev && prev.rocks) || {}; return Object.assign({}, prev, { rocks: Object.assign({}, r, { densityLab: Object.assign({}, r.densityLab || {}, patch) }) }); }); },
@@ -9964,8 +10095,24 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               texture: rkTextureName, gloss: rkGloss, from: rkLinkFrom, clue: rkLinkClue, lookAlike: rkLookAlike,
               luster: rkLusterText, streak: rkStreakText, habit: rkHabitText, crystal: rkCrystalName,
               announce: announceToSR,
+              tellApart: {
+                T: __alloT, state: d.tellApart, rocks: ROCKS, minerals: MINERALS, textureName: rkTextureName, lookAlike: rkLookAlike,
+                announce: announceToSR, awardXP: awardStemXP,
+                setState: function (next) { setLabToolData(function (prev) { var r = (prev && prev.rocks && typeof prev.rocks === 'object' && !Array.isArray(prev.rocks)) ? prev.rocks : {}; return Object.assign({}, prev, { rocks: Object.assign({}, r, { tellApart: next }) }); }); },
+                openDesk: function (kind, a, b) { rkOpenComparison(kind, a, b); }
+              },
               setState: function (patch) { setLabToolData(function (prev) { var r = (prev && prev.rocks) || {}; return Object.assign({}, prev, { rocks: Object.assign({}, r, { compare: Object.assign({}, r.compare || {}, patch) }) }); }); },
               open: function (id, mineral) { updMulti({ mode: mineral ? 'minerals' : 'rocks', selectedRock: mineral ? null : id, selectedMineral: mineral ? id : null, selectedType: null }); rkRevealSoon(mineral ? '[data-rk-mineral-hero]' : '[data-rk-rock-card]'); }
+            }),
+
+            // ── Rock's journey (folded in from the Rock Cycle tool) ──
+            mode === 'journey' && h(RkJourneyPanel, {
+              react: React, T: __alloT, state: d, rocks: ROCKS, announce: announceToSR, awardXP: awardStemXP,
+              rockPic: function (r, size) { return rkRockSwatch(h, r, size); },
+              commit: function (fn) { setLabToolData(function (prev) { var r = (prev && prev.rocks && typeof prev.rocks === 'object' && !Array.isArray(prev.rocks)) ? prev.rocks : {}; return Object.assign({}, prev, { rocks: fn(Object.assign({}, r)) }); }); },
+              afterRun: function (next) { setTimeout(function () { checkRocksChallenges(next); }, 0); },
+              openTool: typeof setStemLabTool === 'function' ? function (id) { setStemLabTool(id); } : null,
+              openRock: function (id) { updMulti({ mode: 'rocks', selectedRock: id, selectedMineral: null, selectedType: null }); rkRevealSoon('[data-rk-rock-card]'); }
             }),
 
             // ── Landscape mode ──
@@ -9973,13 +10120,13 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
             mode === 'landscape' && React.createElement("div", null,
 
               React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-2", role: "group", "aria-label": __alloT('stem.rocks.tour_controls_aria', 'Rock cycle tour controls') },
-                React.createElement("button", { type: "button", "data-rocks-tour": d.tourOn ? 'stop' : 'play', "aria-pressed": !!d.tourOn, className: "rounded-xl px-3 py-2 min-h-[44px] text-[0.6875rem] font-black " + (d.tourOn ? "bg-amber-800 text-white hover:bg-amber-900" : "bg-amber-700 text-white hover:bg-amber-800"),
+                React.createElement("button", { type: "button", "data-rocks-tour": d.tourOn ? 'stop' : 'play', "aria-pressed": !!d.tourOn, className: "rounded-xl px-3 py-2 min-h-[44px] text-xs font-black " + (d.tourOn ? "bg-amber-800 text-white hover:bg-amber-900" : "bg-amber-700 text-white hover:bg-amber-800"),
                   onClick: function () { var cv = document.querySelector('[data-rocks-canvas]'); if (cv && cv._rocksTourCmd) cv._rocksTourCmd(d.tourOn ? 'stop' : 'play'); upd('tourOn', !d.tourOn); } },
                   d.tourOn ? '■ ' + __alloT('stem.rocks.tour_stop', 'Stop the tour') : '▶ ' + __alloT('stem.rocks.tour_play', 'Follow one rock around the cycle')),
-                d.tourOn ? React.createElement("button", { type: "button", "data-rocks-tour": "prev", className: "rounded-xl border border-amber-300 bg-white px-3 py-2 min-h-[44px] text-[0.6875rem] font-black text-amber-900 hover:bg-amber-50", "aria-label": __alloT('stem.rocks.tour_prev', 'Previous stage'), onClick: function () { var cv = document.querySelector('[data-rocks-canvas]'); if (cv && cv._rocksTourCmd) cv._rocksTourCmd('prev'); } }, '◀') : null,
-                d.tourOn ? React.createElement("button", { type: "button", "data-rocks-tour": "next", className: "rounded-xl border border-amber-300 bg-white px-3 py-2 min-h-[44px] text-[0.6875rem] font-black text-amber-900 hover:bg-amber-50", "aria-label": __alloT('stem.rocks.tour_next', 'Next stage'), onClick: function () { var cv = document.querySelector('[data-rocks-canvas]'); if (cv && cv._rocksTourCmd) cv._rocksTourCmd('next'); } }, '▶') : null,
+                d.tourOn ? React.createElement("button", { type: "button", "data-rocks-tour": "prev", className: "rounded-xl border border-amber-300 bg-white px-3 py-2 min-h-[44px] text-xs font-black text-amber-900 hover:bg-amber-50", "aria-label": __alloT('stem.rocks.tour_prev', 'Previous stage'), onClick: function () { var cv = document.querySelector('[data-rocks-canvas]'); if (cv && cv._rocksTourCmd) cv._rocksTourCmd('prev'); } }, '◀') : null,
+                d.tourOn ? React.createElement("button", { type: "button", "data-rocks-tour": "next", className: "rounded-xl border border-amber-300 bg-white px-3 py-2 min-h-[44px] text-xs font-black text-amber-900 hover:bg-amber-50", "aria-label": __alloT('stem.rocks.tour_next', 'Next stage'), onClick: function () { var cv = document.querySelector('[data-rocks-canvas]'); if (cv && cv._rocksTourCmd) cv._rocksTourCmd('next'); } }, '▶') : null,
                 React.createElement("button", { type: "button", "data-rocks-motion": d.motionOff ? 'off' : 'on', "aria-pressed": !!d.motionOff,
-                  className: "rounded-xl border border-amber-300 bg-white px-3 py-2 min-h-[44px] text-[0.6875rem] font-black text-amber-900 hover:bg-amber-50",
+                  className: "rounded-xl border border-amber-300 bg-white px-3 py-2 min-h-[44px] text-xs font-black text-amber-900 hover:bg-amber-50",
                   onClick: function () {
                     var nextOff = !d.motionOff;
                     upd('motionOff', nextOff);
@@ -9988,10 +10135,8 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     if (typeof announceToSR === 'function') { try { announceToSR(nextOff ? __alloT('stem.rocks.motion_paused_sr', 'Scene motion paused. The cross-section is still fully readable.') : __alloT('stem.rocks.motion_resumed_sr', 'Scene motion resumed.')); } catch (e) {} }
                   }
                 }, d.motionOff ? '\u25b6 ' + __alloT('stem.rocks.motion_resume', 'Resume motion') : '\u23f8 ' + __alloT('stem.rocks.motion_pause', 'Pause motion')),
-                React.createElement("span", { className: "text-[10.5px] text-slate-600" + onHostInk }, d.tourOn ? __alloT('stem.rocks.tour_hint_on', 'Watch the tracer; each stage is announced. Reduced motion shows one still frame per stage.') : __alloT('stem.rocks.tour_hint_off', 'A guided trip through all five stages, one rock at a time. You can also click any process label on the picture to start there.'))
+                React.createElement("span", { className: "text-xs text-slate-600" + onHostInk }, d.tourOn ? __alloT('stem.rocks.tour_hint_on', 'Watch the tracer; each stage is announced. Reduced motion shows one still frame per stage.') : __alloT('stem.rocks.tour_hint_off', 'A guided trip through all five stages, one rock at a time. You can also click any process label on the picture to start there.'))
               ),
-              React.createElement("p", { className: "rk-landscape-instructions text-xs text-slate-600 mb-2 italic" + onHostInk }, __alloT('stem.rocks.landscape_click_zones_hint', "Click landscape zones to explore rock types. Hover to see labels. Keyboard: Tab to canvas, then 1=Volcano, 2=River, 3=Mountain.") + ' ' + __alloT('stem.rocks.ls_not_to_scale', 'Vertical scale is exaggerated: the cross-section is schematic, not to scale.')),
-
               // Height follows width on narrow screens so the scene keeps its shape
               // (a fixed 520px at phone width squeezed it and collided the labels).
               React.createElement("div", { className: "relative rounded-xl overflow-hidden border-2 border-amber-200", style: { height: 'clamp(280px, 58vw, 660px)' } },
@@ -10011,6 +10156,8 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 })
 
               ),
+              // How to use the picture, under it, so the scene starts higher on a phone.
+              React.createElement("p", { className: "rk-landscape-instructions text-xs text-slate-600 mt-2 mb-2 italic" + onHostInk }, __alloT('stem.rocks.landscape_click_zones_hint', "Click landscape zones to explore rock types. Hover to see labels. Keyboard: Tab to canvas, then 1=Volcano, 2=River, 3=Mountain.") + ' ' + __alloT('stem.rocks.ls_not_to_scale', 'Vertical scale is exaggerated: the cross-section is schematic, not to scale.')),
 
               // ── The rock cycle as a network ──
               // This was a legend plus one sentence that ran the cycle one way
@@ -10117,7 +10264,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             tourAt && tourAt.node === fam ? h('circle', { 'data-rk-cyc-tour-node': fam, cx: p[0], cy: p[1], r: 38, fill: 'none', stroke: rt.ink, strokeWidth: 3, strokeDasharray: '5 4' }) : null,
                             h('circle', { cx: p[0], cy: p[1], r: 32, fill: '#ffffff', stroke: rt.color, strokeWidth: 4, opacity: tourAt && !(tourAt.node === fam) && !shown ? 0.55 : 1 }),
                             h('text', { x: p[0], y: p[1] + 8, textAnchor: 'middle', fontSize: 24, 'aria-hidden': true }, rt.icon),
-                            h('text', { x: p[0], y: p[1] + (fam === 'igneous' ? -42 : 54), textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: rt.ink }, rt.label));
+                            h('text', { x: p[0], y: p[1] + (fam === 'igneous' ? -42 : 54), textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: rt.ink }, rt.label));
                         }))),
                     React.createElement("ul", { className: "space-y-1.5 min-w-0", style: { flex: '1 1 220px' } },
                       ['sedimentary', 'metamorphic', 'igneous'].map(function (to) {
@@ -10125,8 +10272,8 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           React.createElement("span", { "aria-hidden": true, className: "shrink-0 rounded-full mt-1", style: { width: 22, height: 5, background: PROC[to].color } }),
                           PROC[to].text);
                       }),
-                      tourAt ? React.createElement("li", { className: "pt-1 text-[0.6875rem] font-bold text-slate-800", "data-rk-cyc-tour": d.tourStage }, "\u{1F6B6} " + __alloT('stem.rocks.cyc_tour_line', 'The tour is on this step. It follows one route; the faded arrows are other routes a rock can take.')) : null,
-                      !shown ? React.createElement("li", { className: "pt-1 text-[0.6875rem] font-bold text-amber-900", "data-rk-cyc-hint": true }, "👉 " + __alloT('stem.rocks.cyc_pick_hint', 'Pick an arrow to see a real rock make that change.')) : null,
+                      tourAt ? React.createElement("li", { className: "pt-1 text-xs font-bold text-slate-800", "data-rk-cyc-tour": d.tourStage }, "\u{1F6B6} " + __alloT('stem.rocks.cyc_tour_line', 'The tour is on this step. It follows one route; the faded arrows are other routes a rock can take.')) : null,
+                      !shown ? React.createElement("li", { className: "pt-1 text-xs font-bold text-amber-900", "data-rk-cyc-hint": true }, "👉 " + __alloT('stem.rocks.cyc_pick_hint', 'Pick an arrow to see a real rock make that change.')) : null,
                       shown ? React.createElement("li", { className: "pt-1" }, (function () {
                         var ft = shown.split('-'), from = ft[0], to = ft[1];
                         var ex = examplesFor(from, to);
@@ -10137,7 +10284,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             "aria-label": r.label + '. ' + __alloT('stem.rocks.found_in_open', 'Open its rock card.'),
                             className: "flex flex-col items-center gap-0.5 rounded-lg border border-slate-300 bg-white px-1.5 py-1 hover:border-slate-600" },
                             React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, r, 44)),
-                            React.createElement("span", { className: "text-[0.6875rem] font-black text-slate-900" }, r.label));
+                            React.createElement("span", { className: "text-xs font-black text-slate-900" }, r.label));
                         };
                         return React.createElement("div", { className: "rounded-lg border-2 bg-white p-2.5", style: { borderColor: PROC[to].color }, "data-rk-cyc-example": shown + ':' + (e ? e.rock.id : '') },
                           React.createElement("p", { className: "text-xs font-black text-slate-900" }, ROCK_TYPES[from].icon + ' ' + ROCK_TYPES[from].label + ' → ' + ROCK_TYPES[to].icon + ' ' + ROCK_TYPES[to].label),
@@ -10146,11 +10293,11 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             React.createElement("span", { "aria-hidden": true, className: "text-lg font-black", style: { color: PROC[to].color } }, '→'),
                             e.targets.length
                               ? e.targets.map(function (r) { return tile(r, r.id); })
-                              : React.createElement("span", { className: "rounded-lg border border-red-300 bg-red-50 px-2 py-1 text-[0.6875rem] font-bold text-red-900", "data-rk-cyc-magma": true }, "🔥 " + __alloT('stem.rocks.cyc_magma', 'Magma, which cools into a new igneous rock'))) : null,
+                              : React.createElement("span", { className: "rounded-lg border border-red-300 bg-red-50 px-2 py-1 text-xs font-bold text-red-900", "data-rk-cyc-magma": true }, "🔥 " + __alloT('stem.rocks.cyc_magma', 'Magma, which cools into a new igneous rock'))) : null,
                           e ? React.createElement("p", { className: "text-xs text-slate-800 leading-snug mt-1.5" },
                             React.createElement("span", { className: "font-bold" }, e.rock.label + ': '), rkLinkInto(e.rock.id, e.row)) : null,
                           ex.length > 1 ? React.createElement("button", { type: "button", "data-rk-cyc-next": k + 1 + '/' + ex.length, onClick: function () { upd('cycEx', k + 1); sfxRockClick(); },
-                            className: "mt-1.5 rounded-full border border-slate-300 bg-white px-2.5 py-0.5 min-h-[28px] text-[0.6875rem] font-bold text-slate-800 hover:border-slate-600" },
+                            className: "mt-1.5 rounded-full border border-slate-300 bg-white px-2.5 py-0.5 min-h-[28px] text-xs font-bold text-slate-800 hover:border-slate-600" },
                             '↻ ' + __alloT('stem.rocks.cyc_another', 'Another example') + ' (' + (k + 1) + ' ' + __alloT('stem.rocks.myst_of', 'of') + ' ' + ex.length + ')') : null);
                       })()) : null)));
               })(),
@@ -10197,9 +10344,9 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-1" },
                     React.createElement("span", { "aria-hidden": true }, "📍"),
                     React.createElement("h4", { className: "font-black text-sm text-emerald-900" }, __alloT('stem.rocks.env_title', "Where did it form?")),
-                    queue.length > 0 && React.createElement("span", { className: "ml-auto text-[0.6875rem] font-black text-emerald-900", "data-rk-env-score": score + '/' + queue.length },
+                    queue.length > 0 && React.createElement("span", { className: "ml-auto text-xs font-black text-emerald-900", "data-rk-env-score": score + '/' + queue.length },
                       __alloT('stem.rocks.env_score', 'Placed correctly: ') + score + ' / ' + queue.length)),
-                  React.createElement("p", { className: "text-[0.6875rem] text-slate-700 mb-2 leading-snug" },
+                  React.createElement("p", { className: "text-xs text-slate-700 mb-2 leading-snug" },
                     __alloT('stem.rocks.env_intro', "Every rock is a record of the place it formed. Put each one where it was made: pick a place on the picture or in the list.")),
                   !cur && !finished && React.createElement("button", { type: "button", onClick: start, "data-rk-env-start": "1",
                     className: "px-4 py-1.5 rounded-full text-xs font-black bg-emerald-800 text-white hover:bg-emerald-900" }, "▶ " + __alloT('stem.rocks.env_start', "Play a round of 8 rocks")),
@@ -10210,14 +10357,14 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       cur && React.createElement("div", { className: "flex items-center gap-2 mb-2", "data-rk-env-current": cur.id },
                         React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, cur, 56)),
                         React.createElement("div", null,
-                          React.createElement("p", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-600" }, __alloT('stem.rocks.env_rock_n', 'Rock ') + (idx + 1) + ' / ' + queue.length),
+                          React.createElement("p", { className: "text-xs font-black uppercase tracking-wide text-slate-600" }, __alloT('stem.rocks.env_rock_n', 'Rock ') + (idx + 1) + ' / ' + queue.length),
                           React.createElement("p", { className: "text-sm font-black text-slate-900" }, cur.label),
-                          React.createElement("p", { className: "text-[0.6875rem] text-slate-700" }, __alloT('stem.rocks.env_prompt', "Where did it form?")))),
+                          React.createElement("p", { className: "text-xs text-slate-700" }, __alloT('stem.rocks.env_prompt', "Where did it form?")))),
                       cur && !answered && React.createElement("div", { className: "grid gap-1", role: "group", "aria-label": __alloT('stem.rocks.env_places_aria', "Places where rocks form") },
                                                 RK_ENVS.map(function (e, ei) {
                           return React.createElement("button", { key: e.id, type: "button", "data-rk-env-pick": e.id, onClick: function () { pick(e.id); },
-                            className: "rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 min-h-[36px] text-[0.6875rem] font-bold text-slate-900 hover:border-emerald-600 hover:bg-emerald-50", style: { textAlign: 'left' } },
-                            React.createElement("span", { "aria-hidden": true, className: "inline-flex items-center justify-center rounded-full bg-slate-800 text-white text-[0.625rem] font-black mr-1.5", style: { width: 18, height: 18 } }, String(ei + 1)),
+                            className: "rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 min-h-[36px] text-xs font-bold text-slate-900 hover:border-emerald-600 hover:bg-emerald-50", style: { textAlign: 'left' } },
+                            React.createElement("span", { "aria-hidden": true, className: "inline-flex items-center justify-center rounded-full bg-slate-800 text-white text-xs font-black mr-1.5", style: { width: 18, height: 18 } }, String(ei + 1)),
                             envName(e.id));
                         })),
                       cur && answered && React.createElement("div", { className: "rounded-xl border-2 p-2.5 " + (misses[cur.id] ? "border-rose-300 bg-rose-50" : "border-emerald-400 bg-white"), "data-rk-env-feedback": misses[cur.id] ? 'wrong' : 'right' },
@@ -10225,10 +10372,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           misses[cur.id]
                             ? '❌ ' + __alloT('stem.rocks.env_wrong_a', 'Not there: ') + cur.label + __alloT('stem.rocks.env_wrong_b', ' formed ') + envName(RK_ENV_OF[cur.id]).charAt(0).toLowerCase() + envName(RK_ENV_OF[cur.id]).slice(1) + '.'
                             : '✅ ' + envName(RK_ENV_OF[cur.id]) + '.'),
-                        React.createElement("p", { className: "text-[0.6875rem] text-slate-800 leading-snug mt-1" }, rkLinkFrom(cur.id)),
-                        React.createElement("p", { className: "text-[0.625rem] text-slate-600 leading-snug mt-1" }, envBlurb(RK_ENV_OF[cur.id])),
+                        React.createElement("p", { className: "text-xs text-slate-800 leading-snug mt-1" }, rkLinkFrom(cur.id)),
+                        React.createElement("p", { className: "text-xs text-slate-600 leading-snug mt-1" }, envBlurb(RK_ENV_OF[cur.id])),
                         React.createElement("button", { type: "button", onClick: next, "data-rk-env-next": "1",
-                          className: "mt-2 px-3 py-1 rounded-lg text-[0.6875rem] font-black bg-emerald-800 text-white hover:bg-emerald-900" },
+                          className: "mt-2 px-3 py-1 rounded-lg text-xs font-black bg-emerald-800 text-white hover:bg-emerald-900" },
                           idx + 1 < queue.length ? '→ ' + __alloT('stem.rocks.env_next', "Next rock") : '🏁 ' + __alloT('stem.rocks.env_finish', "See your round"))),
                       finished && React.createElement("div", { "data-rk-env-summary": score },
                         React.createElement("p", { className: "text-sm font-black text-emerald-900 mb-1" }, __alloT('stem.rocks.env_done', 'Round complete: ') + score + ' / ' + queue.length),
@@ -10236,14 +10383,14 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           queue.map(function (id) {
                             var r = ROCKS.find(function (x) { return x.id === id; });
                             var ok = !misses[id];
-                            return React.createElement("li", { key: id, className: "flex items-center gap-1.5 text-[0.6875rem] text-slate-800" },
+                            return React.createElement("li", { key: id, className: "flex items-center gap-1.5 text-xs text-slate-800" },
                               React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, r, 22)),
                               React.createElement("span", { className: "font-black" }, (ok ? '✓ ' : '✗ ') + r.label),
                               React.createElement("span", null, '· ' + envName(RK_ENV_OF[id])));
                           })),
-                        React.createElement("p", { className: "text-[0.6875rem] text-slate-700 leading-snug mb-2" },
+                        React.createElement("p", { className: "text-xs text-slate-700 leading-snug mb-2" },
                           __alloT('stem.rocks.env_takeaway', "The same place makes the same kind of rock, which is why geologists can read an old beach in a sandstone or a vanished volcano in a basalt.")),
-                        React.createElement("button", { type: "button", onClick: start, className: "px-3 py-1 rounded-lg text-[0.6875rem] font-black bg-emerald-800 text-white hover:bg-emerald-900" }, "↻ " + __alloT('stem.rocks.env_again', "Play another round")))))
+                        React.createElement("button", { type: "button", onClick: start, className: "px-3 py-1 rounded-lg text-xs font-black bg-emerald-800 text-white hover:bg-emerald-900" }, "↻ " + __alloT('stem.rocks.env_again', "Play another round")))))
                 );
               })()
 
@@ -10255,6 +10402,8 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
             mode === 'rocks' && React.createElement("div", null,
 
+              rkBrowseToggle('rocks', rkRockCatalogue.matches.length),
+              React.createElement("div", { id: 'rk-browse-rocks', className: 'rk-browse', 'data-rk-browse': 'rocks', 'data-rk-browse-collapsed': rkBrowseCollapsed('rocks') ? 'true' : 'false' },
               rkRockCatalogue.controls,
 
               // Type filter
@@ -10288,16 +10437,16 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   React.createElement("summary", { className: "rk-disclosure-summary" },
                     rkActivityIcon(h, 'rocks', 18),
                     React.createElement("h4", { id: "rk-cabinet-title", className: "font-black text-sm text-amber-900" }, __alloT('stem.rocks.cab_title', "Your rock collection")),
-                    React.createElement("span", { className: "ml-auto text-[0.6875rem] font-black text-amber-900" }, have + ' / ' + ROCKS.length)),
+                    React.createElement("span", { className: "ml-auto text-xs font-black text-amber-900" }, have + ' / ' + ROCKS.length)),
                   React.createElement('div', { className: 'rk-cabinet-body' },
-                  React.createElement("p", { className: "text-[0.6875rem] text-amber-900 mb-2 leading-snug" },
+                  React.createElement("p", { className: "text-xs text-amber-900 mb-2 leading-snug" },
                     __alloT('stem.rocks.cab_hint', "A rock joins your collection when you identify it: in the Visual ID drill, with the identification key, or in Mystery Rock.")),
                   ['igneous', 'sedimentary', 'metamorphic'].map(function (fam) {
                     var shelf = ROCKS.filter(function (r) { return r.type === fam; });
                     var got = shelf.filter(function (r) { return rkCollection[r.id]; }).length;
                     var full = got === shelf.length;
                     return React.createElement("div", { key: fam, className: "mb-1.5", "data-rk-shelf": fam, "data-rk-shelf-full": full ? '1' : '0' },
-                      React.createElement("p", { className: "text-[0.625rem] font-black uppercase tracking-wide mb-0.5", style: { color: ROCK_TYPES[fam].ink } },
+                      React.createElement("p", { className: "text-xs font-black uppercase tracking-wide mb-0.5", style: { color: ROCK_TYPES[fam].ink } },
                         ROCK_TYPES[fam].label + ' · ' + got + ' / ' + shelf.length + (full ? ' · ✓ ' + __alloT('stem.rocks.cab_full', 'shelf complete') : '')),
                       React.createElement("div", { className: "rk-cabinet-shelf rounded-lg px-1.5 pt-1.5 pb-2", style: { background: 'rgba(255,255,255,0.55)', borderBottom: '5px solid #92400e', boxShadow: 'inset 0 -2px 0 rgba(0,0,0,0.12)' } },
                         shelf.map(function (r) {
@@ -10351,7 +10500,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                 })
 
-              ),
+              )),
 
               // ── The selected rock, right under the grid it was picked from ──
               selRock && React.createElement("div", { className: "rk-detail-card bg-white rounded-xl border-2 p-4 animate-in fade-in", style: { borderColor: ROCK_TYPES[selRock.type].color } },
@@ -10373,17 +10522,17 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     "aria-label": __alloT('stem.rocks.rock_texture_close_up', "Rock texture close-up") + ' — ' + selRock.label + ', ' + rkGloss(selRock.texture, selRock.id),
                     style: { width: 220, borderColor: ROCK_TYPES[selRock.type].color + '66', background: 'radial-gradient(circle at 50% 36%, #ffffff 0%, #ffffff 30%, ' + ROCK_TYPES[selRock.type].color + '1f 62%, ' + ROCK_TYPES[selRock.type].color + '3d 100%)' }
                   }, rkRockSwatch(React.createElement, selRock, 136),
-                    React.createElement("span", { className: "mt-1 w-full rounded-md bg-white border border-slate-300 px-1.5 py-0.5 text-center text-[0.625rem] font-black text-slate-800 leading-tight" }, rkTextureName(selRock.texture, selRock.id))),
+                    React.createElement("span", { className: "mt-1 w-full rounded-md bg-white border border-slate-300 px-1.5 py-0.5 text-center text-xs font-black text-slate-800 leading-tight" }, rkTextureName(selRock.texture, selRock.id))),
 
                   React.createElement("div", { className: "rk-specimen-description" },
 
                     React.createElement("h4", { id:'rk-specimen-title',tabIndex:-1,className: "font-bold text-base mb-1", style: { color: ROCK_TYPES[selRock.type].ink } }, ROCK_TYPES[selRock.type].icon + " " + selRock.label),
 
-                    React.createElement("span", { className: "inline-block px-2 py-0.5 rounded-full text-[0.6875rem] font-bold mb-2", style: { background: ROCK_TYPES[selRock.type].color + '20', color: ROCK_TYPES[selRock.type].ink } }, ROCK_TYPES[selRock.type].label + " Rock"),
+                    React.createElement("span", { className: "inline-block px-2 py-0.5 rounded-full text-xs font-bold mb-2", style: { background: ROCK_TYPES[selRock.type].color + '20', color: ROCK_TYPES[selRock.type].ink } }, ROCK_TYPES[selRock.type].label + " Rock"),
 
                                         React.createElement("p", { className: "text-xs text-slate-600 leading-relaxed" }, selRock.desc),
                     rkMineralsOf(selRock.id).length > 0 && React.createElement("div", { className: "mt-2 flex flex-wrap items-center gap-1.5", "data-rk-made-of": selRock.id },
-                      React.createElement("span", { className: "text-[0.6875rem] font-black text-slate-700" }, __alloT('stem.rocks.made_of', 'Made of:')),
+                      React.createElement("span", { className: "text-xs font-black text-slate-700" }, __alloT('stem.rocks.made_of', 'Made of:')),
                       rkMineralsOf(selRock.id).map(function (p) {
                         var pct = Math.round(p.frac * 100) + '%';
                         var nm = __alloT('stem.rocks.tsmin_' + p.part, p.part);
@@ -10391,10 +10540,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           ? React.createElement("button", { key: p.part, type: "button", "data-rk-made-of-mineral": p.part,
                               "aria-label": nm + ' ' + pct + '. ' + __alloT('stem.rocks.made_of_open', 'Open its mineral card.'),
                               onClick: function () { updMulti({ mode: 'minerals', selectedMineral: p.mineral.id, selectedRock: null }); sfxRockClick(); rkRevealSoon('[data-rk-mineral-hero]'); },
-                              className: "inline-flex items-center gap-1 rounded-full border border-violet-300 bg-white pl-0.5 pr-2 py-0.5 text-[0.6875rem] font-bold text-violet-900 hover:border-violet-600" },
+                              className: "inline-flex items-center gap-1 rounded-full border border-violet-300 bg-white pl-0.5 pr-2 py-0.5 text-xs font-bold text-violet-900 hover:border-violet-600" },
                               React.createElement("span", { "aria-hidden": true }, rkMineralSwatch(React.createElement, p.mineral, 20)),
                               nm + ' ' + pct)
-                          : React.createElement("span", { key: p.part, "data-rk-made-of-part": p.part, className: "inline-flex items-center rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-[0.6875rem] font-bold text-slate-700" }, nm + ' ' + pct);
+                          : React.createElement("span", { key: p.part, "data-rk-made-of-part": p.part, className: "inline-flex items-center rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs font-bold text-slate-700" }, nm + ' ' + pct);
                       })),
 
                   )
@@ -10403,10 +10552,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                 // On this card: one link per section, from the same list the card uses.
                 React.createElement("nav", { className: "mt-3 flex flex-wrap items-center gap-1.5", "aria-label": __alloT('stem.rocks.sec_nav_aria', 'Sections of this card'), "data-rk-sec-nav": rkSelSecs.join(' ') },
-                  React.createElement("span", { className: "text-[0.6875rem] font-black text-slate-700" }, __alloT('stem.rocks.sec_nav_label', 'On this card:')),
+                  React.createElement("span", { className: "text-xs font-black text-slate-700" }, __alloT('stem.rocks.sec_nav_label', 'On this card:')),
                   rkSelSecs.map(function (sec) {
                     return React.createElement("button", { key: sec, type: "button", "data-rk-sec-jump": sec, onClick: function () { rkJumpTo(sec); },
-                      className: "rounded-full border border-slate-300 bg-white px-2.5 py-0.5 min-h-[28px] text-[0.6875rem] font-bold text-slate-800 hover:border-slate-500" }, rkSecLabel(sec));
+                      className: "rounded-full border border-slate-300 bg-white px-2.5 py-0.5 min-h-[28px] text-xs font-bold text-slate-800 hover:border-slate-500" }, rkSecLabel(sec));
                   })),
 
                 // Properties
@@ -10428,11 +10577,11 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                     return React.createElement("div", { key: prop.label, className: "bg-slate-50 rounded-lg p-2 text-center" },
 
-                      React.createElement("p", { className: "text-[0.6875rem] text-slate-600 font-bold" }, prop.icon + " " + prop.label),
+                      React.createElement("p", { className: "text-xs text-slate-600 font-bold" }, prop.icon + " " + prop.label),
 
                       React.createElement("p", { className: "text-xs font-bold text-slate-700 mt-0.5" }, prop.value),
 
-                      prop.hint && React.createElement("p", { className: "text-[0.625rem] text-slate-600 leading-snug mt-0.5" }, prop.hint));
+                      prop.hint && React.createElement("p", { className: "text-xs text-slate-600 leading-snug mt-0.5" }, prop.hint));
 
                   })
 
@@ -10460,18 +10609,18 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       key: id, type: "button", "data-rk-link-rock": id,
                       onClick: function () { goRock(id); },
                       "aria-label": __alloT('stem.rocks.rlink_open_aria', 'Open ') + r.label,
-                      className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 py-1 min-h-[36px] text-[0.6875rem] font-bold text-slate-800 hover:border-amber-500 hover:bg-amber-50"
+                      className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 py-1 min-h-[36px] text-xs font-bold text-slate-800 hover:border-amber-500 hover:bg-amber-50"
                     }, React.createElement("span", { "aria-hidden": true, className: "shrink-0" }, rkRockSwatch(React.createElement, r, 22)), r.label);
                   };
                   var agentIcon = { heat: '🔥', weather: '🌧️', melt: '🌋' };
                   return React.createElement("div", { className: "mt-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3", "data-rk-rock-links": selRock.id },
                     React.createElement("p", { className: "text-xs font-black text-amber-900 mb-1.5" }, "🔄 " + __alloT('stem.rocks.rlink_title', 'Where it comes from, where it goes')),
-                    React.createElement("p", { className: "text-[0.6875rem] text-slate-800 leading-snug" },
+                    React.createElement("p", { className: "text-xs text-slate-800 leading-snug" },
                       React.createElement("span", { className: "font-black text-slate-900" }, __alloT('stem.rocks.rlink_formed_from', 'Formed from: ')),
                       rkLinkFrom(selRock.id)),
                     React.createElement("ul", { className: "mt-2 space-y-1.5" },
                       L.into.map(function (row) {
-                        return React.createElement("li", { key: row[0], className: "flex flex-wrap items-center gap-1.5 text-[0.6875rem] text-slate-800", "data-rk-link-agent": row[0] },
+                        return React.createElement("li", { key: row[0], className: "flex flex-wrap items-center gap-1.5 text-xs text-slate-800", "data-rk-link-agent": row[0] },
                           React.createElement("span", { className: "font-black text-slate-900" }, (agentIcon[row[0]] || '→') + ' ' + __alloT('stem.rocks.rlink_agent_' + row[0], RK_LINK_AGENTS[row[0]]) + ' →'),
                           row[1].map(chip),
                           React.createElement("span", { className: "text-slate-700 leading-snug" }, rkLinkInto(selRock.id, row)));
@@ -10497,7 +10646,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           // row at one size would repeat its DOM ids; 34, 35, 36 keep
                           // them unique and look the same.
                           rkRockSwatch(React.createElement, selRock, 34 + li),
-                          React.createElement("span", { className: "text-[0.625rem] font-black text-slate-600" }, __alloT('stem.rocks.rlink_vs', 'vs')),
+                          React.createElement("span", { className: "text-xs font-black text-slate-600" }, __alloT('stem.rocks.rlink_vs', 'vs')),
                           rkRockSwatch(React.createElement, other, 34)),
                         React.createElement("div", { className: "min-w-0" },
                           React.createElement("button", {
@@ -10506,9 +10655,9 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                               updMulti({ selectedRock: row[0], selectedMineral: null, selectedType: (d.selectedType && d.selectedType !== other.type) ? null : d.selectedType });
                               sfxRockClick();
                             },
-                            className: "text-[0.6875rem] font-black text-amber-900 underline decoration-amber-400 hover:text-amber-700"
+                            className: "text-xs font-black text-amber-900 underline decoration-amber-400 hover:text-amber-700"
                           }, selRock.label + ' ' + __alloT('stem.rocks.rlink_vs', 'vs') + ' ' + other.label),
-                          React.createElement("p", { className: "text-[0.6875rem] text-slate-700 leading-snug mt-0.5" }, rkLookAlike(selRock.id, row[0])),
+                          React.createElement("p", { className: "text-xs text-slate-700 leading-snug mt-0.5" }, rkLookAlike(selRock.id, row[0])),
                           React.createElement("button",{type:'button','data-rk-look-compare':'rocks:' + selRock.id + ':' + other.id,'aria-label':__alloT('stem.rocks.look_compare','Compare these specimens') + ': ' + selRock.label + ' / ' + other.label,onClick:function(){rkOpenComparison('rocks',selRock.id,other.id);},className:'mt-2 min-h-[44px] rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800'},__alloT('stem.rocks.look_compare','Compare these specimens'))
                         )
                       );
@@ -10520,7 +10669,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                 React.createElement("div", { className: "mt-3" },
 
-                  React.createElement("p", { className: "text-[0.6875rem] font-bold text-slate-600 mb-1" }, __alloT('stem.rocks.rock_hardness_scale', "Roughly where that sits on the Mohs scale")),
+                  React.createElement("p", { className: "text-xs font-bold text-slate-600 mb-1" }, __alloT('stem.rocks.rock_hardness_scale', "Roughly where that sits on the Mohs scale")),
 
                   React.createElement("div", { className: "flex gap-0.5 items-end" },
 
@@ -10544,7 +10693,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   ),
 
-                  React.createElement("div", { className: "flex justify-between text-[0.6875rem] text-slate-600 mt-0.5" },
+                  React.createElement("div", { className: "flex justify-between text-xs text-slate-600 mt-0.5" },
 
                     React.createElement("span", null, __alloT('stem.rocks.mohs_min_talc', "1 (Talc)")),
 
@@ -10573,7 +10722,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         var here = stp[0] === 'lens';
                         return React.createElement("li", {
                           key: stp[0], "data-rk-scale-step": stp[0], "aria-current": here ? "step" : undefined,
-                          className: "flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[0.6875rem] " + (here ? "bg-slate-800 border-slate-900 text-white font-black" : "bg-white border-slate-300 text-slate-700 font-bold")
+                          className: "flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs " + (here ? "bg-slate-800 border-slate-900 text-white font-black" : "bg-white border-slate-300 text-slate-700 font-bold")
                         },
                           React.createElement("span", { "aria-hidden": true }, stp[1]),
                           React.createElement("span", null, stp[2] + (stp[3] ? ' · ' + stp[3] : '')),
@@ -10585,7 +10734,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("div", { className: "min-w-0", style: { flex: '1 1 240px' } },
                         React.createElement("p", { className: "text-xs font-black text-slate-900" }, __alloT('stem.rocks.lens_look_title', "What to look for")),
                         React.createElement("p", { className: "text-xs text-slate-800 leading-relaxed mt-0.5" }, __alloT('stem.rocks.lens_note_' + selRock.id, RK_LENS_NOTE[selRock.id] || '')),
-                        React.createElement("p", { className: "text-[0.6875rem] text-slate-600 leading-snug mt-2" },
+                        React.createElement("p", { className: "text-xs text-slate-600 leading-snug mt-2" },
                           React.createElement("span", { className: "font-black text-slate-700" }, __alloT('stem.rocks.lens_tip_title', "Using a real lens: ")),
                           __alloT('stem.rocks.lens_tip', "hold it close to your eye, then bring the rock up to it until it comes into focus. Look at a fresh broken surface, not a weathered one.")))
                     )
@@ -10607,9 +10756,9 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("p", { className: "text-xs font-black text-slate-800 mb-1 flex items-center gap-1.5" },
                       React.createElement("span", { "aria-hidden": true }, "🔬"),
                       React.createElement("span", null, __alloT('stem.rocks.thin_title', "Thin section — polarizing microscope")),
-                      React.createElement("span", { className: "ml-auto text-[0.625rem] font-bold text-slate-600" }, "≈" + sec.mag + "×")
+                      React.createElement("span", { className: "ml-auto text-xs font-bold text-slate-600" }, "≈" + sec.mag + "×")
                     ),
-                    React.createElement("p", { className: "text-[0.6875rem] text-slate-700 mb-2 leading-snug" },
+                    React.createElement("p", { className: "text-xs text-slate-700 mb-2 leading-snug" },
                       __alloT('stem.rocks.thin_intro', "A slice of the rock ground to 30 micrometres — thin enough for light to pass through. This is how the minerals in a rock are actually identified.")
                     ),
 
@@ -10627,7 +10776,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                               key: opt[2], type: "button",
                               "aria-pressed": on,
                               onClick: function () { setTS({ xpl: opt[0] }); sfxRockClick(); },
-                              className: "px-2.5 py-1 rounded-lg text-[0.6875rem] font-black border transition-colors motion-reduce:transition-none " +
+                              className: "px-2.5 py-1 rounded-lg text-xs font-black border transition-colors motion-reduce:transition-none " +
                                 (on ? "bg-slate-800 border-slate-900 text-white" : "bg-white border-slate-300 text-slate-800 hover:bg-slate-100")
                             }, opt[1]);
                           })
@@ -10638,7 +10787,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         // no-op slider in plane light made the control look
                         // broken, so it now pauses and says exactly how to use it.
                         React.createElement("div", { className: "rounded-lg border p-2 " + (xpl ? "border-indigo-200 bg-indigo-50/60" : "border-slate-200 bg-slate-50") },
-                          React.createElement("label", { htmlFor: "rk-stage", className: "block text-[0.6875rem] font-bold text-slate-700" },
+                          React.createElement("label", { htmlFor: "rk-stage", className: "block text-xs font-bold text-slate-700" },
                             __alloT('stem.rocks.thin_stage', "Stage angle: "),
                             React.createElement("span", { className: "font-mono text-slate-900" }, stage + "°")),
                           React.createElement("input", {
@@ -10649,15 +10798,15 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             "aria-describedby": "rk-stage-help",
                             "aria-label": __alloT('stem.rocks.thin_stage_aria', "Microscope stage angle in degrees; use crossed polars to observe extinction")
                           }),
-                          xpl && React.createElement("p", { id: "rk-stage-help", className: "text-[0.6875rem] text-slate-700 leading-snug mt-1" },
+                          xpl && React.createElement("p", { id: "rk-stage-help", className: "text-xs text-slate-700 leading-snug mt-1" },
                             __alloT('stem.rocks.thin_extinction', "Why rotate? Under crossed polars, turn the stage and watch individual grains darken and brighten. A crystal reaches extinction when it turns black. Anything that stays black at every angle is isotropic or opaque.")
                           ),
-                          !xpl && React.createElement("p", { id: "rk-stage-help", className: "text-[0.6875rem] text-slate-700 leading-snug mt-1" },
+                          !xpl && React.createElement("p", { id: "rk-stage-help", className: "text-xs text-slate-700 leading-snug mt-1" },
                             __alloT('stem.rocks.thin_ppl_hint', "Plane light shows natural colour, relief and cleavage. In this model, stage rotation is used to investigate extinction: choose Crossed polars, then drag from 0° to 90° and watch different grains turn black.")
                           )
                         ),
 
-                        React.createElement("p", { className: "text-[0.6875rem] text-slate-800 leading-snug mt-2 bg-slate-50 border border-slate-200 rounded-lg p-2" },
+                        React.createElement("p", { className: "text-xs text-slate-800 leading-snug mt-2 bg-slate-50 border border-slate-200 rounded-lg p-2" },
                           React.createElement("span", { className: "font-black" }, __alloT('stem.rocks.thin_what_you_see', "What you're looking at: ")),
                           __alloT('stem.rocks.thin_look_' + selRock.id, sec.look))
                       )
@@ -10666,14 +10815,14 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     // Mineral key — the payoff. This is the rock's composition, and
                     // each entry is a mineral the Minerals tab covers in its own right.
                     React.createElement("div", { className: "mt-2" },
-                      React.createElement("p", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-600 mb-1" },
+                      React.createElement("p", { className: "text-xs font-black uppercase tracking-wide text-slate-600 mb-1" },
                         __alloT('stem.rocks.thin_assemblage', "Minerals in this section")),
                       React.createElement("div", { className: "flex flex-wrap gap-1.5" },
                         sec.parts.map(function (p) {
                           var opt = RK_OPTICS[p[0]] || RK_OPTICS.clay;
                           return React.createElement("span", {
                             key: p[0],
-                            className: "inline-flex items-center gap-1.5 text-[0.6875rem] font-bold text-slate-800 bg-white border border-slate-300 rounded-lg px-2 py-1",
+                            className: "inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-lg px-2 py-1",
                             title: __alloT('stem.rocks.opt_note_' + p[0], opt.note)
                           },
                             React.createElement("span", {
@@ -10690,7 +10839,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("ul", { className: "mt-1.5 space-y-0.5" },
                         sec.parts.map(function (p) {
                           var opt = RK_OPTICS[p[0]] || RK_OPTICS.clay;
-                          return React.createElement("li", { key: p[0], className: "text-[0.625rem] text-slate-700 leading-snug" },
+                          return React.createElement("li", { key: p[0], className: "text-xs text-slate-700 leading-snug" },
                             React.createElement("span", { className: "font-bold text-slate-900" }, __alloT('stem.rocks.tsmin_' + p[0], p[0]) + ': '), __alloT('stem.rocks.opt_note_' + p[0], opt.note));
                         })
                       )
@@ -11098,10 +11247,15 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       )
                     ),
 
+                    // Reverse cooling: match a texture the same model made.
+                    React.createElement(RkCoolMatch, { react: React, T: __alloT, state: d.coolMatch, rock: selRock, speeds: speeds, chosen: coolingSpeed, busy: isAnimActive,
+                      paint: thumbRef, announce: announceToSR, awardXP: awardStemXP,
+                      setState: function (next) { setLabToolData(function (prev) { var r = Object.assign({}, (prev && prev.rocks) || {}); r.coolMatch = next; return Object.assign({}, prev, { rocks: r }); }); } }),
+
                     // The finished runs, side by side, at one scale.
                     doneRuns.length > 0 && React.createElement("div", { className: "mt-3 rounded-xl border border-slate-200 bg-white p-3", "data-rk-cooling-compare": doneRuns.length },
                       React.createElement("p", { className: "text-xs font-black text-slate-800" }, __alloT('stem.rocks.cooling_compare_title', 'Your finished runs, side by side')),
-                      React.createElement("p", { className: "text-[0.6875rem] text-slate-700 leading-snug mb-2" }, __alloT('stem.rocks.cooling_compare_hint', 'Same view, same melt. Only the cooling history changed, and with it the number of crystals that got started.')),
+                      React.createElement("p", { className: "text-xs text-slate-700 leading-snug mb-2" }, __alloT('stem.rocks.cooling_compare_hint', 'Same view, same melt. Only the cooling history changed, and with it the number of crystals that got started.')),
                       React.createElement("div", { className: "flex flex-wrap gap-3" },
                         doneRuns.map(function (s) {
                           var n = s.id === 'rapid' ? 0 : rkCoolingModel(s.id, selRock).grains;
@@ -11111,7 +11265,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                               "aria-label": s.label + ': ' + s.visual + '. ' + __alloT('stem.rocks.cooling_count_done_a', 'Crystals formed: ') + n + '.',
                               style: { width: '120px', height: '75px', borderRadius: '8px', border: '2px solid ' + (s.id === coolingSpeed ? '#b45309' : '#cbd5e1'), display: 'block', background: '#1e293b' }
                             }),
-                            React.createElement("figcaption", { className: "text-[0.625rem] text-slate-700 mt-0.5 leading-tight max-w-[120px]" },
+                            React.createElement("figcaption", { className: "text-xs text-slate-700 mt-0.5 leading-tight max-w-[120px]" },
                               React.createElement("span", { className: "block font-black text-slate-900" }, s.label),
                               __alloT('stem.rocks.cooling_thumb_count', 'Crystals: ') + n));
                         })
@@ -11220,32 +11374,32 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     },
                       reveal
                         ? [React.createElement("span", { key: 's', "aria-hidden": true }, rkRockSwatch(React.createElement, r, 42)),
-                           React.createElement("span", { key: 'n', className: "text-[0.6875rem] font-black text-slate-900 leading-tight" }, r.label),
+                           React.createElement("span", { key: 'n', className: "text-xs font-black text-slate-900 leading-tight" }, r.label),
                            React.createElement("div", { key: 'b', style: { width: '80%' } }, compBar(r.id))]
                         : React.createElement("span", { className: "text-lg font-black text-slate-600", "aria-hidden": true }, "?"),
-                      isSel && tab === 'build' && React.createElement("span", { className: "text-[0.5625rem] font-black uppercase tracking-wide text-violet-900" }, __alloT('stem.rocks.ign_this_rock', 'This rock')));
+                      isSel && tab === 'build' && React.createElement("span", { className: "text-xs font-black uppercase tracking-wide text-violet-900" }, __alloT('stem.rocks.ign_this_rock', 'This rock')));
                   };
                   var chart = React.createElement("div", { className: "grid gap-1", role: "group", "aria-label": __alloT('stem.rocks.ign_chart_aria', 'Igneous rock chart: magma type across, cooling down'), style: { gridTemplateColumns: 'minmax(76px, 0.7fr) repeat(3, minmax(0, 1fr))' } },
-                                        React.createElement("div", { key: 'corner', "aria-hidden": true, className: "flex flex-col justify-end items-end gap-0.5 p-1 text-[0.5625rem] font-black text-slate-600 leading-tight", style: { textAlign: 'right' } },
+                                        React.createElement("div", { key: 'corner', "aria-hidden": true, className: "flex flex-col justify-end items-end gap-0.5 p-1 text-xs font-black text-slate-600 leading-tight", style: { textAlign: 'right' } },
                       React.createElement("span", null, __alloT('stem.rocks.ign_axis_magma', 'Magma') + ' →'),
                       React.createElement("span", null, __alloT('stem.rocks.ign_axis_cooling', 'Cooling') + ' ↓')),
                     RK_IGN_COLS.map(function (c, i) {
                       var range = i === 0 ? c.silica + '%+' : c.silica + '–' + RK_IGN_COLS[i - 1].silica + '%';
                                             return React.createElement("div", { key: c.id, className: "rounded-lg px-0.5 py-1 text-center", "data-rk-ign-col": c.id, style: { background: HEAD_BG[c.id][0], color: HEAD_BG[c.id][1], border: '1px solid #94a3b8' } },
                         React.createElement("p", { className: "font-black", style: { fontSize: 'clamp(0.5625rem, 2.5vw, 0.6875rem)' } }, ignT('col', c, 'name')),
-                        React.createElement("p", { className: "text-[0.5625rem] font-bold" }, __alloT('stem.rocks.ign_silica', 'Silica ') + range),
-                        React.createElement("p", { className: "text-[0.5625rem] leading-tight" }, ignT('col', c, 'look')));
+                        React.createElement("p", { className: "text-xs font-bold" }, __alloT('stem.rocks.ign_silica', 'Silica ') + range),
+                        React.createElement("p", { className: "text-xs leading-tight" }, ignT('col', c, 'look')));
                     }),
                     RK_IGN_ROWS.map(function (r) {
                       return [
                                                                         React.createElement("div", { key: 'h' + r.id, className: "rounded-lg bg-orange-100 border border-orange-300 px-1 py-1 flex flex-col justify-center", "data-rk-ign-row": r.id },
                           React.createElement("p", { className: "font-black text-orange-900 leading-tight", style: { fontSize: 'clamp(0.5625rem, 2.5vw, 0.6875rem)' } }, ignT('row', r, 'short')),
-                          React.createElement("p", { className: "text-[0.5625rem] text-slate-700 leading-tight mt-0.5" }, ignT('row', r, 'crystals')))
+                          React.createElement("p", { className: "text-xs text-slate-700 leading-tight mt-0.5" }, ignT('row', r, 'crystals')))
                       ].concat(RK_IGN_COLS.map(function (c) { return cell(r.id, c.id); }));
                     }));
                   var tabBtn = function (id, icon, label) {
                     return React.createElement("button", { type: "button", "aria-pressed": tab === id, "data-rk-ign-tab": id, onClick: function () { upd('ignTab', id); sfxRockClick(); },
-                      className: "px-2.5 py-1 min-h-[32px] rounded-lg text-[0.6875rem] font-black border " + (tab === id ? "bg-orange-800 border-orange-900 text-white" : "bg-white border-orange-300 text-orange-900 hover:bg-orange-50") }, icon + ' ' + label);
+                      className: "px-2.5 py-1 min-h-[32px] rounded-lg text-xs font-black border " + (tab === id ? "bg-orange-800 border-orange-900 text-white" : "bg-white border-orange-300 text-orange-900 hover:bg-orange-50") }, icon + ' ' + label);
                   };
                   var specials = ROCKS.filter(function (r) { return r.type === 'igneous' && !cellOf[r.id]; });
                   var mineralsOf = function (id) {
@@ -11260,14 +11414,14 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("div", { className: "ml-auto flex gap-1" },
                         tabBtn('build', '🧪', __alloT('stem.rocks.ign_tab_build', "Build a rock")),
                         tabBtn('sort', '🎯', __alloT('stem.rocks.ign_tab_sort', "Sort the specimens")))),
-                    React.createElement("p", { className: "text-[0.6875rem] text-slate-700 mb-2 leading-snug" },
+                    React.createElement("p", { className: "text-xs text-slate-700 mb-2 leading-snug" },
                       __alloT('stem.rocks.ign_intro', "Two questions name any igneous rock with crystals in it: what was the magma made of (across), and where did it cool (down)? The cooling model above answers the second.")),
                     React.createElement("div", { className: "flex flex-wrap gap-3 items-start" },
                       React.createElement("div", { className: "min-w-0", style: { flex: '1 1 320px', maxWidth: 520 } }, chart),
                       React.createElement("div", { className: "min-w-0", style: { flex: '1 1 240px' } },
                         // Build a rock: set the magma and the cooling, read the answer.
                         tab === 'build' && React.createElement("div", { className: "rounded-xl border border-orange-200 bg-white p-2.5", "data-rk-ign-build": built ? built.id : '' },
-                          React.createElement("label", { htmlFor: "rk-ign-silica", className: "block text-[0.6875rem] font-black text-slate-800" },
+                          React.createElement("label", { htmlFor: "rk-ign-silica", className: "block text-xs font-black text-slate-800" },
                             __alloT('stem.rocks.ign_silica_label', 'Magma recipe: silica ') + silica + '% → ' + ignT('col', colOf(buildCol), 'name')),
                           // Reversed so the slider runs the same way as the chart:
                           // silica-rich on the left, silica-poor on the right.
@@ -11275,30 +11429,30 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             "aria-valuetext": silica + '% ' + lower(__alloT('stem.rocks.ign_silica', 'Silica ').trim()) + ', ' + ignT('col', colOf(buildCol), 'name'),
                             onChange: function (e) { upd('ignSilica', 75 - Number(e.target.value)); },
                             className: "w-full mt-1", style: { accentColor: '#c2410c' } }),
-                          React.createElement("div", { className: "flex justify-between text-[0.5625rem] font-bold text-slate-600" },
+                          React.createElement("div", { className: "flex justify-between text-xs font-bold text-slate-600" },
                             React.createElement("span", null, __alloT('stem.rocks.ign_more_silica', 'More silica, lighter')),
                             React.createElement("span", null, __alloT('stem.rocks.ign_less_silica', 'Less silica, darker'))),
-                          React.createElement("p", { className: "text-[0.6875rem] font-black text-slate-800 mt-2" }, __alloT('stem.rocks.ign_where_cool', 'Where does it cool?')),
+                          React.createElement("p", { className: "text-xs font-black text-slate-800 mt-2" }, __alloT('stem.rocks.ign_where_cool', 'Where does it cool?')),
                           React.createElement("div", { className: "flex flex-wrap gap-1 mt-1", role: "group", "aria-label": __alloT('stem.rocks.ign_where_cool', 'Where does it cool?') },
                             RK_IGN_ROWS.map(function (r) {
                               return React.createElement("button", { key: r.id, type: "button", "aria-pressed": cool === r.id, "data-rk-ign-cool": r.id, onClick: function () { upd('ignCool', r.id); sfxRockClick(); },
-                                className: "px-2 py-1 min-h-[32px] rounded-lg text-[0.6875rem] font-bold border " + (cool === r.id ? "bg-orange-800 border-orange-900 text-white" : "bg-white border-orange-300 text-orange-900") }, ignT('row', r, 'name'));
+                                className: "px-2 py-1 min-h-[32px] rounded-lg text-xs font-bold border " + (cool === r.id ? "bg-orange-800 border-orange-900 text-white" : "bg-white border-orange-300 text-orange-900") }, ignT('row', r, 'name'));
                             })),
                           built && React.createElement("div", { className: "mt-2.5 rounded-lg border border-orange-300 bg-orange-50 p-2" },
                             React.createElement("div", { className: "flex items-center gap-2" },
                               React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, built, 58)),
                               React.createElement("div", { className: "min-w-0" },
-                                React.createElement("p", { className: "text-[0.625rem] font-black uppercase tracking-wide text-orange-900" }, __alloT('stem.rocks.ign_makes', 'That magma makes')),
+                                React.createElement("p", { className: "text-xs font-black uppercase tracking-wide text-orange-900" }, __alloT('stem.rocks.ign_makes', 'That magma makes')),
                                 React.createElement("p", { className: "text-base font-black text-slate-900", "aria-live": "polite" }, built.label))),
                             React.createElement("div", { className: "mt-1.5" }, compBar(built.id, true)),
-                            React.createElement("p", { className: "text-[0.625rem] text-slate-700 mt-0.5" },
+                            React.createElement("p", { className: "text-xs text-slate-700 mt-0.5" },
                               __alloT('stem.rocks.ign_dark', 'Dark minerals: ') + darkPct(built.id) + '% · ' + mineralsOf(built.id)),
-                            React.createElement("p", { className: "text-[0.6875rem] text-slate-800 leading-snug mt-1.5" }, '🌋 ' + ignT('col', colOf(buildCol), 'magma')),
+                            React.createElement("p", { className: "text-xs text-slate-800 leading-snug mt-1.5" }, '🌋 ' + ignT('col', colOf(buildCol), 'magma')),
                             twin && React.createElement("button", { type: "button", "data-rk-ign-twin": twin.id, onClick: function () { upd('ignCool', cellOf[twin.id][0]); sfxRockClick(); },
-                              className: "mt-1.5 text-left text-[0.6875rem] font-bold text-orange-900 underline decoration-dotted underline-offset-2 hover:text-orange-700" },
+                              className: "mt-1.5 text-left text-xs font-bold text-orange-900 underline decoration-dotted underline-offset-2 hover:text-orange-700" },
                               __alloT('stem.rocks.ign_twin', 'Same magma, the other cooling: ') + twin.label),
                             built.id !== selRock.id && React.createElement("button", { type: "button", "data-rk-ign-open": built.id, onClick: function () { upd('selectedRock', built.id); sfxRockClick(); },
-                              className: "mt-1.5 ml-2 px-2 py-0.5 rounded-lg text-[0.6875rem] font-black bg-orange-800 text-white hover:bg-orange-900" }, '→ ' + __alloT('stem.rocks.ign_open', 'Open ') + built.label))),
+                              className: "mt-1.5 ml-2 px-2 py-0.5 rounded-lg text-xs font-black bg-orange-800 text-white hover:bg-orange-900" }, '→ ' + __alloT('stem.rocks.ign_open', 'Open ') + built.label))),
                         // Sort the specimens: a rock with no name, only evidence.
                         tab === 'sort' && !gCur && !gDone && React.createElement("div", { className: "rounded-xl border border-orange-200 bg-white p-2.5" },
                           React.createElement("p", { className: "text-xs text-slate-800 leading-snug" }, __alloT('stem.rocks.ign_sort_intro', "Six unnamed specimens. Read the crystals and the minerals, then put each one in its place on the chart.")),
@@ -11307,37 +11461,37 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           React.createElement("div", { className: "flex items-center gap-2" },
                             React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, gCur, 62)),
                             React.createElement("div", { className: "min-w-0" },
-                              React.createElement("p", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-600" }, __alloT('stem.rocks.ign_specimen', 'Specimen ') + (gi + 1) + ' / ' + gq.length),
+                              React.createElement("p", { className: "text-xs font-black uppercase tracking-wide text-slate-600" }, __alloT('stem.rocks.ign_specimen', 'Specimen ') + (gi + 1) + ' / ' + gq.length),
                               React.createElement("p", { className: "text-sm font-black text-slate-900" }, gPick ? gCur.label : __alloT('stem.rocks.ign_unnamed', 'Name hidden')))),
-                          React.createElement("ul", { className: "mt-1.5 space-y-0.5 text-[0.6875rem] text-slate-800" },
+                          React.createElement("ul", { className: "mt-1.5 space-y-0.5 text-xs text-slate-800" },
                             React.createElement("li", { "data-rk-ign-clue": "crystals" }, '🔍 ' + ignT('row', rowByTexture(gCur) || rowOf(cellOf[gCur.id][0]), 'crystals')),
                             React.createElement("li", { "data-rk-ign-clue": "minerals" }, '🧪 ' + __alloT('stem.rocks.ign_minerals', 'Minerals: ') + mineralsOf(gCur.id))),
-                          !gPick && React.createElement("p", { className: "text-[0.6875rem] font-bold text-orange-900 mt-1.5" }, __alloT('stem.rocks.ign_sort_prompt', "Tap its place on the chart.")),
+                          !gPick && React.createElement("p", { className: "text-xs font-bold text-orange-900 mt-1.5" }, __alloT('stem.rocks.ign_sort_prompt', "Tap its place on the chart.")),
                           gPick && (function () {
                             var c = cellOf[gCur.id], okCol = gPick[1] === c[1], okRow = gPick[0] === c[0], ok = okCol && okRow;
                             return React.createElement("div", { className: "mt-2 rounded-lg p-2 " + (ok ? "bg-emerald-50 border border-emerald-300" : "bg-rose-50 border border-rose-300"), "data-rk-ign-feedback": ok ? 'right' : !okCol && !okRow ? 'both' : !okCol ? 'col' : 'row' },
                               React.createElement("p", { className: "text-xs font-black " + (ok ? "text-emerald-900" : "text-rose-900") },
                                 ok ? '✅ ' + __alloT('stem.rocks.ign_right', 'Right place: ') + gCur.label
                                   : '❌ ' + (okCol ? __alloT('stem.rocks.ign_wrong_row', 'Right column, wrong row.') : okRow ? __alloT('stem.rocks.ign_wrong_col', 'Right row, wrong column.') : __alloT('stem.rocks.ign_wrong_both', 'Both clues point elsewhere.'))),
-                              React.createElement("p", { className: "text-[0.6875rem] text-slate-800 leading-snug mt-1" }, '🧪 ' + ignT('col', colOf(c[1]), 'why')),
-                              React.createElement("p", { className: "text-[0.6875rem] text-slate-800 leading-snug mt-0.5" }, '🔍 ' + ignT('row', rowOf(c[0]), 'why')),
+                              React.createElement("p", { className: "text-xs text-slate-800 leading-snug mt-1" }, '🧪 ' + ignT('col', colOf(c[1]), 'why')),
+                              React.createElement("p", { className: "text-xs text-slate-800 leading-snug mt-0.5" }, '🔍 ' + ignT('row', rowOf(c[0]), 'why')),
                               React.createElement("button", { type: "button", "data-rk-ign-next": "1", onClick: function () { upd('ignSort', { queue: gq, idx: gi + 1, picks: gp }); sfxRockClick(); },
-                                className: "mt-1.5 px-2.5 py-1 rounded-lg text-[0.6875rem] font-black bg-orange-800 text-white hover:bg-orange-900" },
+                                className: "mt-1.5 px-2.5 py-1 rounded-lg text-xs font-black bg-orange-800 text-white hover:bg-orange-900" },
                                 gi + 1 < gq.length ? '→ ' + __alloT('stem.rocks.ign_next', "Next specimen") : '🏁 ' + __alloT('stem.rocks.ign_finish', "See the chart")));
                           })()),
                         gDone && React.createElement("div", { className: "rounded-xl border-2 border-emerald-400 bg-white p-2.5", "data-rk-ign-done": gScore },
                           React.createElement("p", { className: "text-sm font-black text-emerald-900" }, __alloT('stem.rocks.ign_done', 'Chart complete: ') + gScore + ' / ' + gq.length),
-                          React.createElement("p", { className: "text-[0.6875rem] text-slate-700 leading-snug mt-1" }, __alloT('stem.rocks.ign_takeaway', "Each column is one magma and each row is one cooling. Granite and rhyolite are the same melt: one cooled slowly underground, the other erupted.")),
-                          React.createElement("button", { type: "button", onClick: startSort, className: "mt-2 px-2.5 py-1 rounded-lg text-[0.6875rem] font-black bg-orange-800 text-white hover:bg-orange-900" }, "↻ " + __alloT('stem.rocks.ign_again', "Sort again"))))),
+                          React.createElement("p", { className: "text-xs text-slate-700 leading-snug mt-1" }, __alloT('stem.rocks.ign_takeaway', "Each column is one magma and each row is one cooling. Granite and rhyolite are the same melt: one cooled slowly underground, the other erupted.")),
+                          React.createElement("button", { type: "button", onClick: startSort, className: "mt-2 px-2.5 py-1 rounded-lg text-xs font-black bg-orange-800 text-white hover:bg-orange-900" }, "↻ " + __alloT('stem.rocks.ign_again', "Sort again"))))),
                     // The igneous rocks the chart cannot place, and why.
                     specials.length > 0 && React.createElement("div", { className: "mt-2 rounded-lg border border-slate-300 bg-white p-2", "data-rk-ign-specials": specials.map(function (r) { return r.id; }).join(' ') },
-                      React.createElement("p", { className: "text-[0.6875rem] text-slate-800 leading-snug" },
+                      React.createElement("p", { className: "text-xs text-slate-800 leading-snug" },
                         React.createElement("span", { className: "font-black" }, __alloT('stem.rocks.ign_special_label', 'Not on the chart:') + ' '),
                         __alloT('stem.rocks.ign_special', "these have no crystals to read. They are glass, froth or welded ash, usually from sticky, silica-rich magma that froze in an instant or blew apart.")),
                       React.createElement("div", { className: "flex flex-wrap gap-1.5 mt-1.5" },
                         specials.map(function (r) {
                           return React.createElement("button", { key: r.id, type: "button", "data-rk-ign-special": r.id, onClick: function () { upd('selectedRock', r.id); sfxRockClick(); },
-                            className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 py-1 min-h-[36px] text-[0.6875rem] font-black text-slate-900 hover:border-orange-600" + (r.id === selRock.id ? " ring-2 ring-violet-600" : "") },
+                            className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 py-1 min-h-[36px] text-xs font-black text-slate-900 hover:border-orange-600" + (r.id === selRock.id ? " ring-2 ring-violet-600" : "") },
                             React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, r, 26)), r.label);
                         }))));
                 })(),
@@ -11390,7 +11544,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           return React.createElement("button", {
                             key: st.id, type: "button", "aria-pressed": on, "data-rk-sed-stop": st.id,
                             onClick: function () { setT(st.at); sfxRockClick(); },
-                            className: "px-2 py-1 min-h-[36px] rounded-lg text-[0.6875rem] font-bold border " + (on ? "bg-sky-800 border-sky-900 text-white" : "bg-white border-slate-300 text-slate-800 hover:border-sky-500")
+                            className: "px-2 py-1 min-h-[36px] rounded-lg text-xs font-bold border " + (on ? "bg-sky-800 border-sky-900 text-white" : "bg-white border-slate-300 text-slate-800 hover:border-sky-500")
                           }, envName(st));
                         })
                       )
@@ -11401,7 +11555,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("dl", { className: "grid gap-1.5", style: { flex: '1 1 220px' } },
                         rows.map(function (row) {
                           return React.createElement("div", { key: row[2], className: "rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5", "data-rk-sed-row": row[2] },
-                            React.createElement("dt", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-600" }, row[0]),
+                            React.createElement("dt", { className: "text-xs font-black uppercase tracking-wide text-slate-600" }, row[0]),
                             React.createElement("dd", { className: "text-xs font-bold text-slate-900" }, row[1]));
                         })
                       )
@@ -11413,7 +11567,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         onClick: function () { if (result.id !== selRock.id) { updMulti({ selectedRock: result.id, selectedMineral: null, selectedType: (d.selectedType && d.selectedType !== result.type) ? null : d.selectedType }); sfxRockClick(); } },
                         className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 py-1 min-h-[36px] text-xs font-black text-slate-900 hover:border-amber-500"
                       }, React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, result, 24)), result.label),
-                      React.createElement("span", { className: "text-[0.6875rem] text-slate-700" },
+                      React.createElement("span", { className: "text-xs text-slate-700" },
                         result && result.id === selRock.id
                           ? __alloT('stem.rocks.sed_is_this', "That is this rock.")
                           : (tPos < stop.at
@@ -11456,11 +11610,11 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         return React.createElement("button", {
                           key: rk.id, type: "button", "aria-pressed": on, "data-rk-coal-rank": rk.id,
                           onClick: function () { upd('coalLab', { t: rk.at + 0.02 }); sfxRockClick(); },
-                          className: "px-2 py-1 min-h-[36px] rounded-lg text-[0.6875rem] font-bold border " + (on ? "bg-stone-800 border-stone-900 text-white" : "bg-white border-slate-300 text-slate-800 hover:border-stone-500")
+                          className: "px-2 py-1 min-h-[36px] rounded-lg text-xs font-bold border " + (on ? "bg-stone-800 border-stone-900 text-white" : "bg-white border-slate-300 text-slate-800 hover:border-stone-500")
                         }, rankName(rk));
                       })
                     ),
-                    React.createElement("label", { htmlFor: "rk-coal-t", className: "block text-[0.6875rem] font-bold text-slate-700" }, __alloT('stem.rocks.coal_slider', "Burial: deeper, hotter and longer →")),
+                    React.createElement("label", { htmlFor: "rk-coal-t", className: "block text-xs font-bold text-slate-700" }, __alloT('stem.rocks.coal_slider', "Burial: deeper, hotter and longer →")),
                     React.createElement("input", {
                       id: "rk-coal-t", type: "range", min: 0, max: 100, step: 1, value: Math.round(tPos * 100),
                       "aria-valuetext": c.graphite ? __alloT('stem.rocks.coal_graphite_short', 'Graphite') : rankName(r),
@@ -11471,16 +11625,16 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("div", { className: "rounded-xl border-2 border-slate-300 overflow-hidden bg-white", style: { flex: '1 1 300px', maxWidth: 440 }, role: "img",
                         "aria-label": rankName(r) + ': ' + __alloT('stem.rocks.coal_look_' + r.id, r.look) },
                         rkCoalSvg(React.createElement, tPos),
-                        React.createElement("p", { className: "text-[0.625rem] text-slate-600 px-2 py-1 border-t border-slate-200 leading-snug" },
+                        React.createElement("p", { className: "text-xs text-slate-600 px-2 py-1 border-t border-slate-200 leading-snug" },
                           __alloT('stem.rocks.coal_key', "Left: the same layer as it is buried (the dashed box is where it started). Right: a close-up of the rock."))),
                       React.createElement("dl", { className: "grid gap-1.5", style: { flex: '1 1 220px' } },
                         React.createElement("div", { className: "rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1.5" },
-                          React.createElement("dt", { className: "text-[0.625rem] font-black uppercase tracking-wide text-stone-700" }, __alloT('stem.rocks.coal_row_rank', "Rank")),
+                          React.createElement("dt", { className: "text-xs font-black uppercase tracking-wide text-stone-700" }, __alloT('stem.rocks.coal_row_rank', "Rank")),
                           React.createElement("dd", { className: "text-xs font-black text-slate-900" }, rankName(r)),
-                          React.createElement("dd", { className: "text-[0.6875rem] text-slate-700 leading-snug mt-0.5" }, __alloT('stem.rocks.coal_look_' + r.id, r.look))),
+                          React.createElement("dd", { className: "text-xs text-slate-700 leading-snug mt-0.5" }, __alloT('stem.rocks.coal_look_' + r.id, r.look))),
                         rows.map(function (row) {
                           return React.createElement("div", { key: row[0], className: "rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5", "data-rk-coal-row": row[0] },
-                            React.createElement("dt", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-600" }, row[1]),
+                            React.createElement("dt", { className: "text-xs font-black uppercase tracking-wide text-slate-600" }, row[1]),
                             React.createElement("dd", { className: "text-xs font-bold text-slate-900" }, row[2]));
                         })
                       )
@@ -11519,7 +11673,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         return React.createElement("button", {
                           key: e.id, type: "button", "aria-pressed": on, "data-rk-carb-env": e.id,
                           onClick: function () { upd('carbLab', { env: e.id, forRock: selRock.id }); sfxRockClick(); },
-                          className: "px-2.5 py-1 min-h-[36px] rounded-lg text-[0.6875rem] font-bold border " + (on ? "bg-sky-800 border-sky-900 text-white" : "bg-white border-slate-300 text-slate-800 hover:border-sky-500")
+                          className: "px-2.5 py-1 min-h-[36px] rounded-lg text-xs font-bold border " + (on ? "bg-sky-800 border-sky-900 text-white" : "bg-white border-slate-300 text-slate-800 hover:border-sky-500")
                         }, __alloT('stem.rocks.carb_name_' + e.id, e.name));
                       })
                     ),
@@ -11530,7 +11684,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("dl", { className: "grid gap-1.5", style: { flex: '1 1 220px' } },
                         rows.map(function (row) {
                           return React.createElement("div", { key: row[0], className: "rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5", "data-rk-carb-row": row[0] },
-                            React.createElement("dt", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-600" }, row[1]),
+                            React.createElement("dt", { className: "text-xs font-black uppercase tracking-wide text-slate-600" }, row[1]),
                             React.createElement("dd", { className: "text-xs text-slate-900 leading-snug" }, row[2]));
                         }),
                         result && React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5" },
@@ -11540,7 +11694,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             onClick: function () { if (result.id !== selRock.id) { updMulti({ selectedRock: result.id, selectedMineral: null }); sfxRockClick(); } },
                             className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 py-1 min-h-[36px] text-xs font-black text-slate-900 hover:border-amber-500"
                           }, React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, result, 24)), result.label),
-                          result.id === selRock.id && React.createElement("span", { className: "text-[0.6875rem] text-slate-700" }, __alloT('stem.rocks.sed_is_this', "That is this rock.")))
+                          result.id === selRock.id && React.createElement("span", { className: "text-xs text-slate-700" }, __alloT('stem.rocks.sed_is_this', "That is this rock.")))
                       )
                     ),
                     React.createElement("div", { className: "mt-2 rounded-xl border border-orange-200 bg-orange-50 p-3" },
@@ -11575,7 +11729,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("p", { className: "text-xs text-slate-700 leading-relaxed mb-2" },
                       __alloT('stem.rocks.meta_intro', "Pick a starting rock, choose how it is changed, then raise the heat and pressure. It stays solid the whole way until the very top of the scale.")),
                     React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 mb-2", role: "group", "aria-label": __alloT('stem.rocks.meta_parent_aria', "Starting rock") },
-                      React.createElement("span", { className: "text-[0.6875rem] font-black text-slate-700 mr-1" }, __alloT('stem.rocks.meta_parent', "Start with:")),
+                      React.createElement("span", { className: "text-xs font-black text-slate-700 mr-1" }, __alloT('stem.rocks.meta_parent', "Start with:")),
                       RK_META_PARENTS.map(function (pid) {
                         var pr = ROCKS.find(function (r) { return r.id === pid; });
                         if (!pr) return null;
@@ -11583,7 +11737,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         return React.createElement("button", {
                           key: pid, type: "button", "aria-pressed": on, "data-rk-meta-parent": pid,
                           onClick: function () { setML({ parent: pid }); sfxRockClick(); },
-                          className: "inline-flex items-center gap-1.5 px-1.5 py-1 min-h-[36px] rounded-lg text-[0.6875rem] font-bold border " + (on ? "bg-violet-800 border-violet-900 text-white" : "bg-white border-slate-300 text-slate-800 hover:border-violet-500")
+                          className: "inline-flex items-center gap-1.5 px-1.5 py-1 min-h-[36px] rounded-lg text-xs font-bold border " + (on ? "bg-violet-800 border-violet-900 text-white" : "bg-white border-slate-300 text-slate-800 hover:border-violet-500")
                         }, React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, pr, 20)), pr.label);
                       })
                     ),
@@ -11593,11 +11747,11 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         return React.createElement("button", {
                           key: mid, type: "button", "aria-pressed": on, "data-rk-meta-mode": mid,
                           onClick: function () { setML({ mode: mid }); sfxRockClick(); },
-                          className: "px-2.5 py-1 min-h-[36px] rounded-lg text-[0.6875rem] font-bold border " + (on ? "bg-violet-800 border-violet-900 text-white" : "bg-white border-slate-300 text-slate-800 hover:border-violet-500")
+                          className: "px-2.5 py-1 min-h-[36px] rounded-lg text-xs font-bold border " + (on ? "bg-violet-800 border-violet-900 text-white" : "bg-white border-slate-300 text-slate-800 hover:border-violet-500")
                         }, (mid === 'squeeze' ? '⇥⇤ ' : '♨ ') + __alloT('stem.rocks.meta_mode_' + mid, RK_META_TEXT.mode[mid]));
                       })
                     ),
-                    React.createElement("label", { htmlFor: "rk-meta-grade", className: "block text-[0.6875rem] font-bold text-slate-700" },
+                    React.createElement("label", { htmlFor: "rk-meta-grade", className: "block text-xs font-bold text-slate-700" },
                       __alloT('stem.rocks.meta_grade', "Heat and pressure (metamorphic grade): "),
                       React.createElement("span", { className: "font-mono text-violet-900" },
                         __alloT('stem.rocks.meta_about', "about ") + o.tempC + ' °C' + (o.depthKm ? ', ' + o.depthKm + __alloT('stem.rocks.meta_km_down', ' km down') : __alloT('stem.rocks.meta_near_surface', ', close to the surface')))),
@@ -11611,7 +11765,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("div", { className: "rounded-xl border-2 border-slate-300 overflow-hidden bg-white", style: { flex: '1 1 300px', maxWidth: 440 }, role: "img",
                         "aria-label": __alloT('stem.rocks.meta_aria_prefix', "Close-up of the rock: ") + resultName + '. ' + __alloT('stem.rocks.meta_fol_' + o.fol, RK_META_TEXT.fol[o.fol]) + '.' },
                         rkMetaSvg(React.createElement, parent, mode, grade),
-                        React.createElement("p", { className: "text-[0.625rem] text-slate-600 px-2 py-1 border-t border-slate-200 leading-snug" },
+                        React.createElement("p", { className: "text-xs text-slate-600 px-2 py-1 border-t border-slate-200 leading-snug" },
                                                     (mode === 'squeeze'
                             ? __alloT('stem.rocks.meta_key_squeeze', "Red arrows: the squeeze.")
                             : __alloT('stem.rocks.meta_key_heat', "Orange edge: heat from the magma body. No arrows: no squeeze.")) + ' ' +
@@ -11621,7 +11775,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             : __alloT('stem.rocks.meta_key_noflakes', "No flat minerals here, so there is nothing to line up.")))),
                       React.createElement("dl", { className: "grid gap-1.5", style: { flex: '1 1 220px' } },
                         React.createElement("div", { className: "rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5", "data-rk-meta-row": "result" },
-                          React.createElement("dt", { className: "text-[0.625rem] font-black uppercase tracking-wide text-violet-800" }, __alloT('stem.rocks.meta_row_result', "Result")),
+                          React.createElement("dt", { className: "text-xs font-black uppercase tracking-wide text-violet-800" }, __alloT('stem.rocks.meta_row_result', "Result")),
                           React.createElement("dd", { className: "text-xs font-black text-slate-900 flex flex-wrap items-center gap-1.5" },
                             resultRock
                               ? React.createElement("button", {
@@ -11630,19 +11784,19 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                                   className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 py-1 min-h-[36px] hover:border-violet-500"
                                 }, React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, resultRock, 24)), resultRock.label)
                               : resultName),
-                          !resultRock && React.createElement("p", { className: "text-[0.6875rem] text-slate-700 leading-snug mt-0.5" }, __alloT('stem.rocks.meta_why_' + o.other, RK_META_TEXT.otherWhy[o.other]))),
+                          !resultRock && React.createElement("p", { className: "text-xs text-slate-700 leading-snug mt-0.5" }, __alloT('stem.rocks.meta_why_' + o.other, RK_META_TEXT.otherWhy[o.other]))),
                         React.createElement("div", { className: "rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5", "data-rk-meta-row": "fol" },
-                          React.createElement("dt", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-600" }, __alloT('stem.rocks.meta_row_fol', "Foliation")),
+                          React.createElement("dt", { className: "text-xs font-black uppercase tracking-wide text-slate-600" }, __alloT('stem.rocks.meta_row_fol', "Foliation")),
                           React.createElement("dd", { className: "text-xs font-bold text-slate-900" }, __alloT('stem.rocks.meta_fol_' + o.fol, RK_META_TEXT.fol[o.fol]))),
                         React.createElement("div", { className: "rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5", "data-rk-meta-row": "change" },
-                          React.createElement("dt", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-600" }, __alloT('stem.rocks.meta_row_change', "What changed")),
+                          React.createElement("dt", { className: "text-xs font-black uppercase tracking-wide text-slate-600" }, __alloT('stem.rocks.meta_row_change', "What changed")),
                           React.createElement("dd", { className: "text-xs font-bold text-slate-900" }, __alloT('stem.rocks.meta_change_' + changeKey, RK_META_TEXT.change[changeKey])))
                       )
                     ),
                     !(isPreset && o.rock === selRock.id) && React.createElement("button", {
                       type: "button", "data-rk-meta-reset": selRock.id,
                       onClick: function () { setML({ parent: pre[0], mode: pre[1], grade: pre[2] }); sfxRockClick(); },
-                      className: "mt-2 px-3 py-1.5 min-h-[36px] rounded-lg text-[0.6875rem] font-black border border-violet-300 bg-white text-violet-900 hover:bg-violet-50"
+                      className: "mt-2 px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-black border border-violet-300 bg-white text-violet-900 hover:bg-violet-50"
                     }, '↺ ' + __alloT('stem.rocks.meta_reset', "Show how this rock forms: ") + selRock.label),
                     React.createElement("div", { className: "mt-2 rounded-xl border border-orange-200 bg-orange-50 p-3" },
                       React.createElement("p", { className: "text-xs font-black text-orange-900" }, __alloT('stem.rocks.meta_why_title', "Why some rocks get layers and others never do")),
@@ -11668,7 +11822,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("span", null, "🧪"),
                       React.createElement("span", null, __alloT('stem.rocks.acid_fizz_test_lab', "Acid Fizz Test Lab"))
                     ),
-                    React.createElement("p", { className: "text-[0.6875rem] text-slate-600 mb-3" },
+                    React.createElement("p", { className: "text-xs text-slate-600 mb-3" },
                       __alloT('stem.rocks.acid_fizz_rock_intro', "Put a drop of dilute hydrochloric acid on the rock. A fizz means calcite (calcium carbonate) is there, which is how limestone, chalk, travertine and marble give themselves away.")
                     ),
                     React.createElement("div", { className: "rounded-xl border border-slate-300 bg-white p-2 mb-2" },
@@ -11704,7 +11858,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("span", null, "🧠"),
                     React.createElement("span", null, __alloT('stem.rocks.ask_ai_petrologist', "Ask the AI Petrologist"))
                   ),
-                  React.createElement("p", { className: "text-[0.625rem] text-slate-600 mb-2" },
+                  React.createElement("p", { className: "text-xs text-slate-600 mb-2" },
                     __alloT('stem.rocks.query_ai_about_prefix', "Query the AI about ") + selRock.label + __alloT('stem.rocks.query_ai_suffix', "'s geologic origin, chemical properties, or tectonic significance.")
                   ),
                   React.createElement("div", { className: "rk-specimen-question-row flex gap-2" },
@@ -11823,11 +11977,11 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   }
                 }
 
-                return React.createElement("div", { className: "mt-3 rounded-xl border-2 border-sky-300 bg-sky-50 p-3", role: "region", "aria-label": __alloT('stem.rocks.visual_id_region', "Visual rock identification drill") },
+                return React.createElement("div", { className: "rk-visual-drill mt-3 rounded-xl border-2 border-sky-300 bg-sky-50 p-3", role: "region", "aria-label": __alloT('stem.rocks.visual_id_region', "Visual rock identification drill") },
                   React.createElement("div", { className: "flex items-center gap-2 mb-2" },
                     React.createElement("span", { className: "text-base", "aria-hidden": true }, "🔎"),
                     React.createElement("h4", { className: "font-bold text-sm text-sky-900" }, __alloT('stem.rocks.visual_id_title', "Visual ID drill")),
-                                        vid && vid.asked > 0 && React.createElement("span", { className: "ml-auto text-[0.6875rem] font-bold text-sky-900", "data-rk-drill-streak": vid.streak || 0 },
+                                        vid && vid.asked > 0 && React.createElement("span", { className: "ml-auto text-xs font-bold text-sky-900", "data-rk-drill-streak": vid.streak || 0 },
                       (vid.score || 0) + " / " + (vid.answered ? vid.asked : Math.max(0, vid.asked - 1)) + " " + __alloT('stem.rocks.visual_id_correct', "correct") +
                       ((vid.streak || 0) > 1 ? ' · 🔥 ' + __alloT('stem.rocks.drill_streak', 'streak ') + vid.streak : '') +
                       ((vid.best || 0) > 1 ? ' · ' + __alloT('stem.rocks.drill_best', 'best ') + vid.best : ''))
@@ -11839,15 +11993,15 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("button", {
                       type: "button", "aria-pressed": !!d.drillLens, "data-rk-drill-lens": d.drillLens ? 'on' : 'off',
                       onClick: function () { upd('drillLens', !d.drillLens); sfxRockClick(); },
-                      className: "px-2.5 py-1 min-h-[32px] rounded-full text-[0.6875rem] font-black border " + (d.drillLens ? "bg-sky-800 border-sky-900 text-white" : "bg-white border-sky-300 text-sky-900 hover:bg-sky-100")
+                      className: "px-2.5 py-1 min-h-[32px] rounded-full text-xs font-black border " + (d.drillLens ? "bg-sky-800 border-sky-900 text-white" : "bg-white border-sky-300 text-sky-900 hover:bg-sky-100")
                     }, "🔍 " + __alloT('stem.rocks.drill_lens_mode', "Hand lens challenge")),
-                    React.createElement("span", { className: "text-[0.6875rem] text-slate-700" },
+                    React.createElement("span", { className: "text-xs text-slate-700" },
                       d.drillLens
                         ? __alloT('stem.rocks.drill_lens_on', "Name each rock from a 10x view of its surface only: no outline, no overall shape.")
                         : __alloT('stem.rocks.drill_lens_off', "Harder: switch this on to name each rock from its hand lens view alone."))),
 
                   !vid && React.createElement("div", null,
-                    React.createElement("p", { className: "text-[0.6875rem] text-slate-700 mb-2" },
+                    React.createElement("p", { className: "text-xs text-slate-700 mb-2" },
                       __alloT('stem.rocks.visual_id_intro', "No clues, no AI needed — just the specimen. Name it from what you can see. Wrong options are usually the same rock type, so look at texture and grain size, not colour alone.")),
                     React.createElement("button", {
                       type: "button",
@@ -11884,7 +12038,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                               disabled: vid.answered,
                               onClick: function () { answerVisualId(oid); },
                               "aria-label": opt.label,
-                              className: "px-2 py-1.5 rounded-lg text-[0.6875rem] font-bold border-2 transition-colors motion-reduce:transition-none text-left " + cls
+                              className: "px-2 py-1.5 rounded-lg text-xs font-bold border-2 transition-colors motion-reduce:transition-none text-left " + cls
                             }, opt.label);
                           })
                         )
@@ -11896,7 +12050,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         vid.chosen === vid.rockId
                           ? "✅ " + __alloT('stem.rocks.visual_id_right', "Correct — ") + vidAnswer.label
                           : "❌ " + __alloT('stem.rocks.visual_id_wrong', "It was ") + vidAnswer.label),
-                      React.createElement("p", { className: "text-[0.6875rem] text-slate-800 leading-snug mt-1" },
+                      React.createElement("p", { className: "text-xs text-slate-800 leading-snug mt-1" },
                         React.createElement("span", { className: "font-bold" }, ROCK_TYPES[vidAnswer.type].label + " · " + rkTextureName(vidAnswer.texture, vidAnswer.id) + " — "),
                         rkGloss(vidAnswer.texture, vidAnswer.id)),
                       // A wrong pick is the most useful moment in the drill: the
@@ -11912,19 +12066,19 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                               [[wrong, __alloT('stem.rocks.drill_you_chose', 'You chose')], [vidAnswer, __alloT('stem.rocks.drill_it_was', 'It was')]].map(function (pair) {
                                 return React.createElement("figure", { key: pair[0].id, className: "m-0 text-center" },
                                   React.createElement("div", { className: "rounded-lg border-2 border-slate-300 bg-white p-0.5 inline-block", "aria-hidden": true }, rkRockSwatch(React.createElement, pair[0], 56)),
-                                  React.createElement("figcaption", { className: "text-[0.625rem] text-slate-700 mt-0.5" },
+                                  React.createElement("figcaption", { className: "text-xs text-slate-700 mt-0.5" },
                                     React.createElement("span", { className: "block font-black text-slate-900" }, pair[1]),
                                     pair[0].label + ' · ' + rkTextureName(pair[0].texture)));
                               })
                             ),
-                            React.createElement("p", { className: "text-[0.6875rem] text-slate-800 leading-snug mt-1.5" },
+                            React.createElement("p", { className: "text-xs text-slate-800 leading-snug mt-1.5" },
                               React.createElement("span", { className: "font-black" }, __alloT('stem.rocks.drill_difference', 'The difference: ')),
                               how || (rkGloss(vidAnswer.texture, vidAnswer.id) + ' ' + __alloT('stem.rocks.drill_versus', 'versus') + ' ' + rkGloss(wrong.texture, wrong.id) + '.'))
                           );
                         }
                         var watch = RK_ROCK_LINKS[vid.rockId] && RK_ROCK_LINKS[vid.rockId].look[0];
                         var watchRock = watch && ROCKS.find(function (r) { return r.id === watch[0]; });
-                        return watchRock ? React.createElement("p", { className: "text-[0.6875rem] text-slate-700 leading-snug mt-1.5", "data-rk-drill-watch": watchRock.id },
+                        return watchRock ? React.createElement("p", { className: "text-xs text-slate-700 leading-snug mt-1.5", "data-rk-drill-watch": watchRock.id },
                           React.createElement("span", { className: "font-black text-slate-900" }, __alloT('stem.rocks.drill_watch_for', 'Look-alike to watch for: ') + watchRock.label + '. '),
                           rkLookAlike(vid.rockId, watchRock.id)) : null;
                       })(),
@@ -11932,7 +12086,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         React.createElement("button", {
                           type: "button",
                           onClick: startVisualId,
-                          className: "px-3 py-1 bg-sky-800 hover:bg-sky-900 text-white font-bold text-[0.6875rem] rounded-lg transition-colors motion-reduce:transition-none active:scale-[0.97]"
+                          className: "px-3 py-1 bg-sky-800 hover:bg-sky-900 text-white font-bold text-xs rounded-lg transition-colors motion-reduce:transition-none active:scale-[0.97]"
                         }, "↻ " + __alloT('stem.rocks.visual_id_next', "Next specimen")),
                         // A wrong pick is where the method helps most: key the
                         // same specimen out step by step.
@@ -11942,7 +12096,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             upd('rkKey', { target: vid.rockId, path: [], tests: {}, scored: false, from: 'drill' });
                             try { var el = document.getElementById('rk-key-panel'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' }); } catch (e) {}
                           },
-                          className: "px-3 py-1 bg-white border border-amber-400 text-amber-900 hover:bg-amber-50 font-bold text-[0.6875rem] rounded-lg"
+                          className: "px-3 py-1 bg-white border border-amber-400 text-amber-900 hover:bg-amber-50 font-bold text-xs rounded-lg"
                         }, "🗝️ " + __alloT('stem.rocks.drill_key_it', "Key this specimen out, step by step")))
                     )
                   )
@@ -12016,29 +12170,29 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("button", {
                       type: "button", disabled: done, "aria-pressed": done,
                       onClick: function () { var t2 = Object.assign({}, tests); t2[tid] = true; setKey({ tests: t2 }); sfxRockClick(); if (typeof announceToSR === 'function' && targetRock) announceToSR(RES[rkKeyTest(targetRock, tid)]); },
-                      className: "text-[0.6875rem] font-black " + (done ? "text-slate-500" : "text-sky-900 underline decoration-sky-400 hover:text-sky-700")
+                      className: "text-xs font-black " + (done ? "text-slate-500" : "text-sky-900 underline decoration-sky-400 hover:text-sky-700")
                     }, icon + ' ' + label),
-                    res && React.createElement("p", { className: "text-[0.6875rem] font-bold text-slate-900 mt-0.5" }, RES[res]));
+                    res && React.createElement("p", { className: "text-xs font-bold text-slate-900 mt-0.5" }, RES[res]));
                 };
                 return React.createElement("div", { id: "rk-key-panel", className: "mt-3 rounded-xl border-2 border-amber-300 bg-amber-50/70 p-3", role: "region", "aria-label": __alloT('stem.rocks.key_region', "Rock identification key"), "data-rk-key": target ? 'unknown' : 'explore', "data-rk-key-node": leaf ? 'leaf' : node },
                   React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-2" },
                     React.createElement("span", { className: "text-base", "aria-hidden": true }, "🗝️"),
                     React.createElement("h4", { className: "font-bold text-sm text-amber-900" }, __alloT('stem.rocks.key_title', "Rock identification key")),
-                    (stats.tries || 0) > 0 && React.createElement("span", { className: "ml-auto text-[0.6875rem] font-bold text-amber-900", "data-rk-key-stats": (stats.right || 0) + '/' + (stats.tries || 0) },
+                    (stats.tries || 0) > 0 && React.createElement("span", { className: "ml-auto text-xs font-bold text-amber-900", "data-rk-key-stats": (stats.right || 0) + '/' + (stats.tries || 0) },
                       __alloT('stem.rocks.key_stats', 'Keyed correctly: ') + (stats.right || 0) + ' / ' + (stats.tries || 0))),
-                  React.createElement("p", { className: "text-[0.6875rem] text-slate-700 mb-2 leading-snug" },
+                  React.createElement("p", { className: "text-xs text-slate-700 mb-2 leading-snug" },
                     __alloT('stem.rocks.key_intro', "This is how a geologist names a rock they have never seen: one observation at a time. Each answer rules rocks out until one is left.")),
                   React.createElement("div", { className: "flex flex-wrap gap-2 mb-2" },
                     React.createElement("button", { type: "button", onClick: startUnknown, "data-rk-key-start": "unknown",
-                      className: "px-3 py-1.5 min-h-[36px] rounded-lg text-[0.6875rem] font-black bg-amber-700 text-white hover:bg-amber-800" }, "🎲 " + __alloT('stem.rocks.key_start_unknown', "Key out a mystery specimen")),
+                      className: "px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-black bg-amber-700 text-white hover:bg-amber-800" }, "🎲 " + __alloT('stem.rocks.key_start_unknown', "Key out a mystery specimen")),
                     React.createElement("button", { type: "button", onClick: function () { setKey({ target: null, path: [], tests: {}, scored: false }); sfxRockClick(); }, "data-rk-key-start": "explore",
-                      className: "px-3 py-1.5 min-h-[36px] rounded-lg text-[0.6875rem] font-black border border-amber-400 bg-white text-amber-900 hover:bg-amber-100" }, "🧭 " + __alloT('stem.rocks.key_start_explore', "Explore the key")),
+                      className: "px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-black border border-amber-400 bg-white text-amber-900 hover:bg-amber-100" }, "🧭 " + __alloT('stem.rocks.key_start_explore', "Explore the key")),
                     React.createElement("button", { type: "button", "aria-pressed": !!d.rkKeyMap, onClick: function () { upd('rkKeyMap', !d.rkKeyMap); },
-                      className: "px-3 py-1.5 min-h-[36px] rounded-lg text-[0.6875rem] font-black border border-slate-300 bg-white text-slate-800 hover:bg-slate-50" }, (d.rkKeyMap ? '▾ ' : '▸ ') + __alloT('stem.rocks.key_show_map', "Show the whole key"))),
+                      className: "px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-black border border-slate-300 bg-white text-slate-800 hover:bg-slate-50" }, (d.rkKeyMap ? '▾ ' : '▸ ') + __alloT('stem.rocks.key_show_map', "Show the whole key"))),
                   React.createElement("div", { className: "flex flex-wrap gap-3 items-start" },
                     // The specimen and the tests, when keying an unknown.
                     targetRock && React.createElement("div", { className: "rounded-xl border border-slate-300 bg-white p-2", style: { flex: '0 1 250px', minWidth: 200 }, "data-rk-key-specimen": "1" },
-                      React.createElement("p", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-600 mb-1" }, __alloT('stem.rocks.key_unknown', "Unknown specimen")),
+                      React.createElement("p", { className: "text-xs font-black uppercase tracking-wide text-slate-600 mb-1" }, __alloT('stem.rocks.key_unknown', "Unknown specimen")),
                       React.createElement("div", { className: "flex justify-center", "aria-hidden": true }, rkRockSwatch(React.createElement, targetRock, 110)),
                       React.createElement("div", { className: "grid grid-cols-2 gap-1.5 mt-2" },
                         testBtn('lens', '🔍', __alloT('stem.rocks.key_test_lens', 'Hand lens')),
@@ -12050,7 +12204,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("div", { className: "min-w-0", style: { flex: '1 1 300px' } },
                       path.length > 0 && React.createElement("ol", { className: "flex flex-wrap items-center gap-1 mb-2", "aria-label": __alloT('stem.rocks.key_route_aria', "Your route so far") },
                         path.map(function (st, i) {
-                          return React.createElement("li", { key: i, className: "text-[0.625rem] font-bold rounded-full border border-amber-300 bg-white px-2 py-0.5 text-amber-900" }, (i + 1) + '. ' + optLabel(st[0], st[1]));
+                          return React.createElement("li", { key: i, className: "text-xs font-bold rounded-full border border-amber-300 bg-white px-2 py-0.5 text-amber-900" }, (i + 1) + '. ' + optLabel(st[0], st[1]));
                         })),
                       !leaf && React.createElement("div", { className: "rounded-xl border border-amber-300 bg-white p-3" },
                         React.createElement("p", { className: "text-xs font-black text-slate-900 mb-2" }, __alloT('stem.rocks.key_step', 'Step ') + (path.length + 1) + ': ' + q(node)),
@@ -12063,17 +12217,17 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             }, optLabel(node, o[0]));
                           })),
                         path.length > 0 && React.createElement("button", { type: "button", onClick: function () { setKey({ path: path.slice(0, -1) }); },
-                          className: "mt-2 text-[0.6875rem] font-bold text-slate-700 underline hover:text-slate-900" }, "↩ " + __alloT('stem.rocks.key_back', "Back one step"))),
+                          className: "mt-2 text-xs font-bold text-slate-700 underline hover:text-slate-900" }, "↩ " + __alloT('stem.rocks.key_back', "Back one step"))),
                       // Candidates still possible: the narrowing, made visible.
                       !leaf && React.createElement("div", { className: "mt-2", "data-rk-key-candidates": candidates.length },
-                        React.createElement("p", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-600 mb-1" },
+                        React.createElement("p", { className: "text-xs font-black uppercase tracking-wide text-slate-600 mb-1" },
                           candidates.length + __alloT('stem.rocks.key_candidates', ' rocks still possible')),
                         React.createElement("div", { className: "flex flex-wrap gap-1" },
                           candidates.map(function (id) {
                             var r = ROCKS.find(function (x) { return x.id === id; });
                                                         // Pictures once the list is short enough to compare; names
                             // before that, when 24 swatches would only be clutter.
-                            return r ? React.createElement("span", { key: id, title: r.label, className: "inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1 py-0.5 text-[0.625rem] font-bold text-slate-700" },
+                            return r ? React.createElement("span", { key: id, title: r.label, className: "inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1 py-0.5 text-xs font-bold text-slate-700" },
                               candidates.length <= 8 ? React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, r, 18)) : null, r.label) : null;
                           }))),
                       // The end of the route.
@@ -12084,25 +12238,25 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             !target ? __alloT('stem.rocks.key_leads_to', 'The key leads to ') + rockLabel(leaf) + '.'
                               : leaf === target ? '✅ ' + __alloT('stem.rocks.key_right', 'You keyed it out: ') + rockLabel(leaf)
                               : '❌ ' + __alloT('stem.rocks.key_wrong_a', 'The key led to ') + rockLabel(leaf) + __alloT('stem.rocks.key_wrong_b', ', but this specimen is ') + rockLabel(target) + '.')),
-                        target && leaf === target && React.createElement("p", { className: "text-[0.6875rem] font-bold text-emerald-900 mt-1" }, "🗄️ " + __alloT('stem.rocks.key_collected', "It is in your collection.")),
+                        target && leaf === target && React.createElement("p", { className: "text-xs font-bold text-emerald-900 mt-1" }, "🗄️ " + __alloT('stem.rocks.key_collected', "It is in your collection.")),
                         div && React.createElement("div", { className: "mt-2 rounded-lg bg-white border border-rose-200 p-2", "data-rk-key-diverged": div.node },
                           React.createElement("p", { className: "text-xs text-slate-900 leading-snug" },
                             React.createElement("span", { className: "font-black" }, __alloT('stem.rocks.key_div_step', 'Your route went off at step ') + (div.step + 1) + ': '), q(div.node)),
                           React.createElement("p", { className: "text-xs text-slate-800 leading-snug mt-1" },
                             __alloT('stem.rocks.key_div_chose', 'You chose: ') + '“' + optLabel(div.node, div.chose) + '”. ' +
                             __alloT('stem.rocks.key_div_fits', 'For this specimen: ') + div.fits.map(function (f) { return '“' + optLabel(div.node, f) + '”'; }).join(__alloT('stem.rocks.key_or', ' or ')) + '.'),
-                          React.createElement("p", { className: "text-[0.6875rem] text-slate-700 leading-snug mt-1" },
+                          React.createElement("p", { className: "text-xs text-slate-700 leading-snug mt-1" },
                             HINT_TEST[div.node] === 'acid' ? __alloT('stem.rocks.key_div_hint_acid', 'The acid test settles this step.')
                               : HINT_TEST[div.node] === 'nail' ? __alloT('stem.rocks.key_div_hint_nail', 'The steel nail settles this step.')
                               : HINT_TEST[div.node] === 'water' ? __alloT('stem.rocks.key_div_hint_water', 'Dropping it in water settles this step.')
                               : __alloT('stem.rocks.key_div_hint_lens', 'Look again through the hand lens: this step is about what you can see.')),
                           React.createElement("button", { type: "button", "data-rk-key-retry": div.step, onClick: function () { setKey({ path: path.slice(0, div.step) }); },
-                            className: "mt-1.5 px-2.5 py-1 rounded-lg text-[0.6875rem] font-black bg-rose-700 text-white hover:bg-rose-800" }, "↩ " + __alloT('stem.rocks.key_retry', "Go back to that step"))),
+                            className: "mt-1.5 px-2.5 py-1 rounded-lg text-xs font-black bg-rose-700 text-white hover:bg-rose-800" }, "↩ " + __alloT('stem.rocks.key_retry', "Go back to that step"))),
                         React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" },
                           React.createElement("button", { type: "button", onClick: function () { updMulti({ selectedRock: leaf, selectedMineral: null }); sfxRockClick(); },
-                            className: "px-2.5 py-1 rounded-lg text-[0.6875rem] font-black border border-slate-300 bg-white text-slate-900 hover:bg-slate-50" }, __alloT('stem.rocks.key_open_card', "Open its card: ") + rockLabel(target || leaf)),
-                          target ? React.createElement("button", { type: "button", onClick: startUnknown, className: "px-2.5 py-1 rounded-lg text-[0.6875rem] font-black bg-amber-700 text-white hover:bg-amber-800" }, "🎲 " + __alloT('stem.rocks.key_another', "Key another specimen"))
-                            : React.createElement("button", { type: "button", onClick: function () { setKey({ path: [] }); }, className: "px-2.5 py-1 rounded-lg text-[0.6875rem] font-black border border-amber-400 bg-white text-amber-900 hover:bg-amber-100" }, "↺ " + __alloT('stem.rocks.key_restart', "Start again"))))
+                            className: "px-2.5 py-1 rounded-lg text-xs font-black border border-slate-300 bg-white text-slate-900 hover:bg-slate-50" }, __alloT('stem.rocks.key_open_card', "Open its card: ") + rockLabel(target || leaf)),
+                          target ? React.createElement("button", { type: "button", onClick: startUnknown, className: "px-2.5 py-1 rounded-lg text-xs font-black bg-amber-700 text-white hover:bg-amber-800" }, "🎲 " + __alloT('stem.rocks.key_another', "Key another specimen"))
+                            : React.createElement("button", { type: "button", onClick: function () { setKey({ path: [] }); }, className: "px-2.5 py-1 rounded-lg text-xs font-black border border-amber-400 bg-white text-amber-900 hover:bg-amber-100" }, "↺ " + __alloT('stem.rocks.key_restart', "Start again"))))
                     )
                   ),
                   d.rkKeyMap && React.createElement("div", { className: "mt-3 rounded-xl border border-slate-200 bg-white p-2 overflow-x-auto", "data-rk-key-map": "1" }, rkKeyMapSvg(React.createElement, rockLabel, path, __alloT, function (id) { var kr = ROCKS.find(function (x) { return x.id === id; }); return kr ? rkRockSwatch(React.createElement, kr, 15) : null; }))
@@ -12128,6 +12282,8 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
               return React.createElement("div", { className: "space-y-3" },
 
+                rkBrowseToggle('minerals', rkMineralCatalogue.matches.length),
+                React.createElement("div", { id: 'rk-browse-minerals', className: 'rk-browse space-y-3', 'data-rk-browse': 'minerals', 'data-rk-browse-collapsed': rkBrowseCollapsed('minerals') ? 'true' : 'false' },
                 rkMineralCatalogue.controls,
 
                 React.createElement("section", { className: "rounded-xl border border-violet-200 bg-violet-50 p-2.5", "data-mohs-scale": "index-minerals", "aria-labelledby": "mohs-scale-title" },
@@ -12152,9 +12308,9 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                               onClick: function () { upd("selectedMineral", stepOn ? null : stepM.id); upd("selectedRock", null); }
                             },
                               React.createElement("span", { "aria-hidden": "true", className: "shrink-0 leading-none" }, rkMineralSwatch(React.createElement, stepM, 30)),
-                              React.createElement("span", { className: "text-[0.625rem] font-black text-violet-900 leading-tight text-center" }, stepM.label),
+                              React.createElement("span", { className: "text-xs font-black text-violet-900 leading-tight text-center" }, stepM.label),
                               React.createElement("span", { "aria-hidden": "true", "data-mohs-bar": String(step[1]), className: "w-full rounded-b-md flex items-start justify-center pt-0.5", style: { height: 8 + step[1] * 8, background: 'hsl(262, 60%, ' + (92 - step[1] * 5) + '%)' } },
-                                React.createElement("span", { className: "w-5 h-5 rounded-full bg-violet-700 text-white text-[0.625rem] font-black flex items-center justify-center" }, String(step[1])))
+                                React.createElement("span", { className: "w-5 h-5 rounded-full bg-violet-700 text-white text-xs font-black flex items-center justify-center" }, String(step[1])))
                             )
                           );
                         })
@@ -12166,7 +12322,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         })),
                       React.createElement("div", { "aria-hidden": true, className: "relative mt-1", style: { height: 34 } },
                         RK_MOHS_REFS.map(function (ref, ri) {
-                          return React.createElement("span", { key: ref[0], className: "absolute whitespace-nowrap rounded-full border border-amber-400 bg-amber-50 px-1.5 text-[0.625rem] font-black text-amber-900", style: { left: ((ref[1] - 0.5) * 10) + '%', top: ri % 2 ? 17 : 0, transform: 'translateX(-50%)' } }, ref[2] + ' ' + ref[1]);
+                          return React.createElement("span", { key: ref[0], className: "absolute whitespace-nowrap rounded-full border border-amber-400 bg-amber-50 px-1.5 text-xs font-black text-amber-900", style: { left: ((ref[1] - 0.5) * 10) + '%', top: ri % 2 ? 17 : 0, transform: 'translateX(-50%)' } }, ref[2] + ' ' + ref[1]);
                         })))),
                   React.createElement("p", { className: "text-[10.5px] text-violet-900 mt-1 leading-snug", "data-rk-mohs-refs": RK_MOHS_REFS.map(function (r) { return r[0]; }).join(' ') },
                     React.createElement("span", { className: "font-black" }, __alloT('stem.rocks.mohs_refs_rule', 'A tool scratches every mineral to its left: ')),
@@ -12196,7 +12352,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("span", { className: "rk-specimen-caption" }, rkLusterText(mineral)),
                       React.createElement("span", { "aria-hidden": true, "data-rk-mineral-h": mineral.hardness, className: "rk-specimen-hardness" }, 'H ' + mineral.hardness));
                   })
-                ),
+                )),
 
                 // Selected mineral detail
                 selMineral && React.createElement("div", { className: "rk-detail-card bg-white rounded-xl border-2 border-violet-300 p-4 animate-in fade-in space-y-3" },
@@ -12218,21 +12374,21 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     return React.createElement("div", { className: "rk-specimen-close-up shrink-0 rounded-xl border-2 p-2 flex flex-col items-center", "aria-hidden": true, "data-rk-mineral-hero": selMineral.id,
                       style: { width: 220, borderColor: '#c4b5fd', background: 'radial-gradient(circle at 50% 38%, #ffffff 0%, #ffffff 28%, ' + tint + '40 70%, ' + tint + '70 100%)' } },
                       rkMineralSwatch(React.createElement, selMineral, 120),
-                                            React.createElement("span", { className: "mt-1 w-full rounded-md bg-white border border-slate-300 px-1.5 py-0.5 text-center text-[0.625rem] font-black text-slate-800 leading-tight" }, rkCrystalName(selMineral.crystal)),
-                      rkHabitText(selMineral) && React.createElement("span", { className: "mt-0.5 w-full rounded-md px-1.5 py-0.5 text-center text-[0.625rem] font-bold text-slate-700 leading-tight", style: { background: '#ffffff' }, "data-rk-mineral-habit": selMineral.habit }, rkHabitText(selMineral)));
+                                            React.createElement("span", { className: "mt-1 w-full rounded-md bg-white border border-slate-300 px-1.5 py-0.5 text-center text-xs font-black text-slate-800 leading-tight" }, rkCrystalName(selMineral.crystal)),
+                      rkHabitText(selMineral) && React.createElement("span", { className: "mt-0.5 w-full rounded-md px-1.5 py-0.5 text-center text-xs font-bold text-slate-700 leading-tight", style: { background: '#ffffff' }, "data-rk-mineral-habit": selMineral.habit }, rkHabitText(selMineral)));
                   })(),
 
                   React.createElement("div", { className: "rk-specimen-description" },
 
                                         selMineral.desc && React.createElement("p", null, selMineral.desc),
                     rkRocksWith(selMineral.id).length > 0 && React.createElement("div", { className: "mt-2 flex flex-wrap items-center gap-1.5", "data-rk-found-in": selMineral.id },
-                      React.createElement("span", { className: "text-[0.6875rem] font-black text-slate-700" }, __alloT('stem.rocks.found_in_rocks', 'Found in these rocks:')),
+                      React.createElement("span", { className: "text-xs font-black text-slate-700" }, __alloT('stem.rocks.found_in_rocks', 'Found in these rocks:')),
                       rkRocksWith(selMineral.id).map(function (x) {
                         var pct = Math.round(x.frac * 100) + '%';
                         return React.createElement("button", { key: x.rock.id, type: "button", "data-rk-found-in-rock": x.rock.id,
                           "aria-label": x.rock.label + ', ' + pct + ' ' + selMineral.label + '. ' + __alloT('stem.rocks.found_in_open', 'Open its rock card.'),
                           onClick: function () { updMulti({ mode: 'rocks', selectedRock: x.rock.id, selectedMineral: null }); sfxRockClick(); rkRevealSoon('[data-rk-rock-card]'); },
-                          className: "inline-flex items-center gap-1 rounded-full border border-amber-300 bg-white pl-0.5 pr-2 py-0.5 text-[0.6875rem] font-bold text-amber-900 hover:border-amber-600" },
+                          className: "inline-flex items-center gap-1 rounded-full border border-amber-300 bg-white pl-0.5 pr-2 py-0.5 text-xs font-bold text-amber-900 hover:border-amber-600" },
                           React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, x.rock, 22)),
                           x.rock.label + ' ' + pct);
                       }))
@@ -12265,12 +12421,12 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     // was cream instead of brass. A swatch below carries the colour.
                     return React.createElement("div", { key: prop.label, className: "rounded-lg p-2.5 text-center bg-slate-50 border border-slate-200" },
 
-                      React.createElement("p", { className: "text-[0.6875rem] text-slate-600 font-bold" }, prop.icon + " " + prop.label),
+                      React.createElement("p", { className: "text-xs text-slate-600 font-bold" }, prop.icon + " " + prop.label),
 
                       React.createElement("p", { className: "text-sm font-bold text-slate-800 mt-0.5 flex items-center justify-center gap-1.5" },
                         prop.chip !== undefined ? React.createElement("span", { "aria-hidden": true, "data-rk-streak-chip": prop.chip || "none", style: { display: "inline-block", width: 22, height: 8, borderRadius: 999, background: prop.chip || "transparent", border: "1px solid #64748b" } }) : null,
                         prop.value),
-                      prop.hint ? React.createElement("p", { className: "text-[0.625rem] text-slate-600 leading-snug mt-0.5" }, prop.hint) : null);
+                      prop.hint ? React.createElement("p", { className: "text-xs text-slate-600 leading-snug mt-0.5" }, prop.hint) : null);
 
                   })
 
@@ -12292,11 +12448,11 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         React.createElement("p", { className: "text-sm font-black text-slate-900" }, __alloT('stem.rocks.brk_kind_' + kind, info.name)),
                         React.createElement("p", { className: "text-xs text-slate-800 leading-snug mt-0.5" },
                           __alloT('stem.rocks.brk_pieces_prefix', 'It breaks into ') + (uneven ? __alloT('stem.rocks.brk_pieces_uneven', 'rough, uneven chunks') : __alloT('stem.rocks.brk_pieces_' + kind, info.pieces)) + '.'),
-                        React.createElement("p", { className: "text-[0.6875rem] text-slate-700 leading-snug mt-1.5" },
+                        React.createElement("p", { className: "text-xs text-slate-700 leading-snug mt-1.5" },
                           kind === 'none'
                             ? __alloT('stem.rocks.brk_why_none', 'Its bonds are about equally strong in every direction, so there is no easy plane to split along. It fractures instead: curved and shell-like in glassy minerals such as quartz, rough and uneven in massive ones such as hematite. No flat planes is evidence too.')
                             : __alloT('stem.rocks.brk_why_planes', 'Cleavage is breaking along flat planes where the bonds between atoms are weakest. Count the directions and check whether they meet at right angles: halite and galena both give cubes, calcite gives leaning rhombs, mica peels into sheets.')),
-                        React.createElement("p", { className: "text-[0.625rem] text-slate-600 leading-snug mt-1" },
+                        React.createElement("p", { className: "text-xs text-slate-600 leading-snug mt-1" },
                           __alloT('stem.rocks.brk_badge_note', 'The number in the badge is how many directions it cleaves in. Parallel planes count as one direction.') +
                           (info.planes >= 3 ? ' ' + __alloT('stem.rocks.brk_face_note', 'The drawing looks straight at one face, so one direction lies flat in the page: the badge counts it, the lines cannot show it.') : ''))
                       )
@@ -12343,7 +12499,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         var om = MINERALS.find(function (m) { return m.id === l.other; });
                         var on = l.other === cur.other;
                         return React.createElement("button", { key: l.other, type: "button", "aria-pressed": on, "data-rk-min-look": l.other, onClick: function () { upd('minLook', l.other); sfxRockClick(); },
-                          className: "inline-flex items-center gap-1 rounded-full border pl-0.5 pr-2 py-0.5 text-[0.6875rem] font-bold " + (on ? "bg-sky-900 border-sky-950 text-white" : "bg-white border-sky-300 text-sky-900 hover:border-sky-700") },
+                          className: "inline-flex items-center gap-1 rounded-full border pl-0.5 pr-2 py-0.5 text-xs font-bold " + (on ? "bg-sky-900 border-sky-950 text-white" : "bg-white border-sky-300 text-sky-900 hover:border-sky-700") },
                           React.createElement("span", { "aria-hidden": true }, rkMineralSwatch(React.createElement, om, 20)), om.label);
                       })),
                     React.createElement("button",{type:'button','data-rk-look-compare':'minerals:' + a.id + ':' + b.id,'aria-label':__alloT('stem.rocks.look_compare','Compare these specimens') + ': ' + a.label + ' / ' + b.label,onClick:function(){rkOpenComparison('minerals',a.id,b.id);},className:'mb-2 min-h-[44px] rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800'},__alloT('stem.rocks.look_compare','Compare these specimens')),
@@ -12357,13 +12513,13 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           React.createElement("span", { "aria-hidden": true }, rkMineralSwatch(React.createElement, b, 44)),
                           React.createElement("span", { className: "text-sm font-black text-slate-900" }, b.label)),
                         React.createElement("button", { type: "button", "data-rk-min-look-open": b.id, onClick: function () { updMulti({ selectedMineral: b.id, minLook: a.id }); sfxRockClick(); rkRevealSoon('[data-rk-mineral-hero]'); },
-                          className: "ml-auto rounded-full border border-sky-300 bg-white px-2.5 py-0.5 min-h-[28px] text-[0.6875rem] font-bold text-sky-900 hover:border-sky-700" },
+                          className: "ml-auto rounded-full border border-sky-300 bg-white px-2.5 py-0.5 min-h-[28px] text-xs font-bold text-sky-900 hover:border-sky-700" },
                           __alloT('stem.rocks.ml_open', 'Open') + ' ' + b.label + ' \u2192')),
                       React.createElement("p", { className: "text-xs font-bold text-slate-900 leading-snug mt-2" },
                         React.createElement("span", { className: "text-sky-900" }, __alloT('stem.rocks.ml_quick', 'The quick test:') + ' '),
                         __alloT('stem.rocks.minlook_' + cur.key, cur.text)),
                       React.createElement("div", { className: "overflow-x-auto mt-2", tabIndex:0, role:'region', 'aria-label':__alloT('stem.rocks.mineral_evidence_scroll_region', 'Scrollable mineral evidence comparison') },
-                        React.createElement("table", { className: "w-full text-[0.6875rem] border-collapse", "data-rk-min-look-table": true },
+                        React.createElement("table", { className: "w-full text-xs border-collapse", "data-rk-min-look-table": true },
                           React.createElement("thead", null,
                             React.createElement("tr", { className: "text-left text-slate-700" },
                               React.createElement("th", { scope: "col", className: "py-1 pr-2 font-bold" }, __alloT('stem.rocks.ml_col_test', 'Test')),
@@ -12380,12 +12536,12 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                                 React.createElement("td", { className: "py-1 font-bold " + (r.splits ? "text-emerald-800" : "text-slate-600") },
                                   r.splits ? '\u2714 ' + __alloT('stem.rocks.ml_yes', 'Yes') : '\u2013 ' + __alloT('stem.rocks.ml_no', 'No')));
                             })))),
-                      React.createElement("p", { className: "text-[0.6875rem] text-slate-700 leading-snug mt-1.5", "data-rk-min-look-hard": true },
+                      React.createElement("p", { className: "text-xs text-slate-700 leading-snug mt-1.5", "data-rk-min-look-hard": true },
                         React.createElement("span", { className: "font-bold" }, __alloT('stem.rocks.ml_scratch_label', 'Scratch test:') + ' '), hardHow)));
                 })(),
                 selMineral.uses && React.createElement("div", { className: "bg-blue-50 rounded-lg p-2.5" },
 
-                  React.createElement("p", { className: "text-[0.6875rem] font-bold text-blue-800 uppercase mb-0.5" }, "\uD83C\uDFD7\uFE0F " + __alloT('stem.rocks.uses_heading', "Uses")),
+                  React.createElement("p", { className: "text-xs font-bold text-blue-800 uppercase mb-0.5" }, "\uD83C\uDFD7\uFE0F " + __alloT('stem.rocks.uses_heading', "Uses")),
 
                   React.createElement("p", { className: "text-xs text-slate-700 leading-relaxed" }, selMineral.uses)
 
@@ -12393,7 +12549,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                 selMineral.funFact && React.createElement("div", { className: "bg-amber-50 rounded-lg p-2.5 border border-amber-200" },
 
-                  React.createElement("p", { className: "text-[0.6875rem] font-bold text-amber-800 uppercase mb-0.5" }, "\uD83D\uDCA1 " + __alloT('stem.rocks.fun_fact_heading', "Fun Fact")),
+                  React.createElement("p", { className: "text-xs font-bold text-amber-800 uppercase mb-0.5" }, "\uD83D\uDCA1 " + __alloT('stem.rocks.fun_fact_heading', "Fun Fact")),
 
                   React.createElement("p", { className: "text-xs text-slate-700 leading-relaxed italic" }, selMineral.funFact)
 
@@ -12401,7 +12557,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                 selMineral.occurrence && React.createElement("div", { className: "bg-emerald-50 rounded-lg p-2.5" },
 
-                  React.createElement("p", { className: "text-[0.6875rem] font-bold text-emerald-800 uppercase mb-0.5" }, "\uD83C\uDF0D " + __alloT('stem.rocks.where_found_heading', "Where Found")),
+                  React.createElement("p", { className: "text-xs font-bold text-emerald-800 uppercase mb-0.5" }, "\uD83C\uDF0D " + __alloT('stem.rocks.where_found_heading', "Where Found")),
 
                   React.createElement("p", { className: "text-xs text-slate-700 leading-relaxed" }, selMineral.occurrence)
 
@@ -12411,7 +12567,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                 React.createElement("div", { className: "mt-1" },
 
-                  React.createElement("p", { className: "text-[0.6875rem] font-bold text-slate-600 mb-1" }, __alloT('stem.rocks.mohs_position', "Mohs Position")),
+                  React.createElement("p", { className: "text-xs font-bold text-slate-600 mb-1" }, __alloT('stem.rocks.mohs_position', "Mohs Position")),
 
                   React.createElement("div", { className: "flex gap-0.5 items-end" },
 
@@ -12435,7 +12591,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   ),
 
-                  React.createElement("div", { className: "flex justify-between text-[0.6875rem] text-slate-600 mt-0.5" },
+                  React.createElement("div", { className: "flex justify-between text-xs text-slate-600 mt-0.5" },
 
                     React.createElement("span", null, __alloT('stem.rocks.mohs_min_talc', "1 (Talc)")),
 
@@ -12444,11 +12600,11 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   // scratch lab's own rule: harder scratches, equal is too close
                   // to call. The numbers above only mean something in this form.
                   React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 mt-1.5", "data-rk-mohs-verdicts": selMineral.id },
-                    React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-700" }, __alloT('stem.rocks.mohs_scratched_by', 'Would it be scratched by…')),
+                    React.createElement("span", { className: "text-xs font-bold text-slate-700" }, __alloT('stem.rocks.mohs_scratched_by', 'Would it be scratched by…')),
                     RK_MOHS_REFS.map(function (ref) {
                       var out = rkScratchOutcome(ref[1], selMineral.hardness);
                       return React.createElement("span", { key: ref[0], "data-rk-mohs-verdict": ref[0] + ':' + out,
-                        className: "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6875rem] font-bold " + (out === 'scratched' ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : out === 'borderline' ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-slate-300 bg-white text-slate-700') },
+                        className: "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-bold " + (out === 'scratched' ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : out === 'borderline' ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-slate-300 bg-white text-slate-700') },
                         React.createElement("span", { "aria-hidden": true }, ref[2]),
                         rkMohsRefName(ref[0]) + ' (' + ref[1] + '): ' + (out === 'scratched' ? __alloT('stem.rocks.mohs_verdict_yes', 'yes') : out === 'borderline' ? __alloT('stem.rocks.mohs_verdict_close', 'too close to call') : __alloT('stem.rocks.mohs_verdict_no', 'no')));
                     }))
@@ -12461,7 +12617,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("span", null, "💅"),
                     React.createElement("span", null, __alloT('stem.rocks.mohs_scratch_test_lab', "Mohs Hardness Scratch Test Lab"))
                   ),
-                  React.createElement("p", { className: "text-[0.6875rem] text-slate-600 mb-3" },
+                  React.createElement("p", { className: "text-xs text-slate-600 mb-3" },
                     __alloT('stem.rocks.mohs_scratch_intro', 'Select a scratch tool and run the test. A harder tool leaves a scratch, a softer tool does not, and equal modeled hardness is a borderline result that should be retested.')
                   ),
                   React.createElement("div", { className: "grid grid-cols-3 sm:grid-cols-6 gap-1.5 mb-3" },
@@ -12480,15 +12636,15 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                           updMulti({ scratchTool: tool.id, scratchResult: null, scratchAnimProgress: 0 });
                           sfxRockClick();
                         },
-                        className: "p-1.5 rounded-lg border-2 text-[0.625rem] font-bold text-center transition-all motion-reduce:transition-none " +
+                        className: "p-1.5 rounded-lg border-2 text-xs font-bold text-center transition-all motion-reduce:transition-none " +
                           (isSelected ? "bg-violet-100 border-violet-500 text-violet-800" : "transition-colors motion-reduce:transition-none bg-slate-50 border-slate-200 text-slate-600 hover:border-violet-200")
                       },
                         React.createElement("div", null, tool.label),
-                        React.createElement("div", { className: "text-[0.625rem] text-slate-600 font-mono mt-0.5" }, "H: " + tool.h)
+                        React.createElement("div", { className: "text-xs text-slate-600 font-mono mt-0.5" }, "H: " + tool.h)
                       );
                     })
                   ),
-                  React.createElement("p", { className: "text-[0.625rem] text-slate-600 -mt-1 mb-3" }, __alloT('stem.rocks.reference_variability_note', 'Reference values are modeled; real objects vary.')),
+                  React.createElement("p", { className: "text-xs text-slate-600 -mt-1 mb-3" }, __alloT('stem.rocks.reference_variability_note', 'Reference values are modeled; real objects vary.')),
                   d.scratchTool && (function() {
                     var toolData = [
                       { id: 'fingernail', label: __alloT('stem.rocks.tool_fingernail', 'Fingernail'), h: 2.5 },
@@ -12531,13 +12687,13 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                     return React.createElement("div", { className: "bg-slate-50 rounded-lg p-3 border border-slate-200" },
                       React.createElement("div", { className: "flex justify-between items-center gap-2 mb-2" },
-                        React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-700" }, __alloT('stem.rocks.active_tool_label', "Active Tool: ") + toolData.label + " (" + __alloT('stem.rocks.hardness_word', "Hardness") + " " + toolData.h + ")"),
+                        React.createElement("span", { className: "text-xs font-bold text-slate-700" }, __alloT('stem.rocks.active_tool_label', "Active Tool: ") + toolData.label + " (" + __alloT('stem.rocks.hardness_word', "Hardness") + " " + toolData.h + ")"),
                         // The old condition was `animProgress === 0`, so once a run
                         // finished at 100 the button disappeared and the only way to
                         // retest was to re-pick a tool. Show it whenever idle.
                         React.createElement("button", { type: 'button', 'data-rk-mineral-test':'scratch','aria-disabled':animProgress > 0 && animProgress < 100,
                           onClick: function () { if (!(animProgress > 0 && animProgress < 100)) runTest(); },
-                          className: "min-h-[44px] px-3 py-1 bg-violet-700 hover:bg-violet-800 text-white rounded-lg text-[0.625rem] font-bold transition-colors motion-reduce:transition-none shadow-sm active:scale-[0.97] shrink-0"
+                          className: "min-h-[44px] px-3 py-1 bg-violet-700 hover:bg-violet-800 text-white rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none shadow-sm active:scale-[0.97] shrink-0"
                         }, animProgress > 0 && animProgress < 100 ? __alloT('stem.rocks.test_running','Testing…') : (animProgress >= 100 ? "↻ " + __alloT('stem.rocks.run_scratch_again', "Test again") : "⚡ " + __alloT('stem.rocks.run_scratch_test', "Run Scratch Test")))
                       ),
                       // Watch the tool travel, see whether it cuts a groove or just
@@ -12563,7 +12719,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       // Only shown for minerals whose real structure is drawn;
                       // pointing at a generic unit cell would promise an
                       // explanation the panel does not actually contain.
-                      rkLabFresh && d.scratchResult && RK_LATTICE[selMineral.id] && React.createElement("p", { className: "text-[0.6875rem] text-slate-700 leading-snug mt-1.5" },
+                      rkLabFresh && d.scratchResult && RK_LATTICE[selMineral.id] && React.createElement("p", { className: "text-xs text-slate-700 leading-snug mt-1.5" },
                         __alloT('stem.rocks.scratch_see_structure', "Why is it this hard? Scroll to 3D crystal structure below — ") +
                         (selMineral.hardness >= 7
                           ? __alloT('stem.rocks.scratch_hard_hint', "strongly bonded in every direction leaves nothing to break along.")
@@ -12610,7 +12766,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     // reached a student. Every mineral with a structure was
                     // introduced as "how the atoms are actually stacked",
                     // including the ones drawn as a simplified layer model.
-                    React.createElement("p", { className: "text-[0.6875rem] text-slate-700 mb-2" },
+                    React.createElement("p", { className: "text-xs text-slate-700 mb-2" },
                       !spec
                         ? __alloT('stem.rocks.crystal3d_intro_cell', "Drag to rotate the unit cell — the smallest repeating box of this mineral's crystal system.")
                         : spec.exact
@@ -12667,7 +12823,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       species.map(function (sp) {
                         var def = RK_ATOM[sp] || RK_ATOM.X;
                         var atomLabel = __alloT('stem.rocks.atom_' + sp, def.label);
-                        return React.createElement("span", { key: sp, className: "inline-flex items-center gap-1.5 text-[0.6875rem] font-bold text-slate-800" },
+                        return React.createElement("span", { key: sp, className: "inline-flex items-center gap-1.5 text-xs font-bold text-slate-800" },
                           React.createElement("span", {
                             "aria-hidden": true,
                             style: {
@@ -12682,7 +12838,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     ),
 
                     // Why the structure explains the property — the actual payoff.
-                    React.createElement("p", { className: "text-[0.6875rem] text-slate-800 leading-relaxed mt-2 bg-violet-50 border border-violet-200 rounded-lg p-2" },
+                    React.createElement("p", { className: "text-xs text-slate-800 leading-relaxed mt-2 bg-violet-50 border border-violet-200 rounded-lg p-2" },
                       React.createElement("span", { className: "font-black text-violet-900" }, __alloT('stem.rocks.crystal3d_why', "Why it matters: ")),
                       spec ? __alloT('stem.rocks.lat_why_' + selMineral.id, spec.why) : (selMineral.label + __alloT('stem.rocks.lat_cell_a', ' crystallises in the ') + __alloT('stem.rocks.sys_' + cellInfo.key, cellInfo.key) + __alloT('stem.rocks.lat_cell_b', ' system — ') + __alloT('stem.rocks.geo_note_' + cellInfo.key, cellInfo.geo.note) + __alloT('stem.rocks.lat_cell_c', '. That symmetry can influence its observed form and cleavage.'))
                     ),
@@ -12690,7 +12846,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     // Say plainly when the drawing is the SYSTEM's cell rather than
                     // this mineral's real atomic arrangement. Inventing an
                     // authoritative-looking structure would be worse than saying so.
-                    !spec && React.createElement("p", { className: "text-[0.625rem] text-slate-700 leading-snug mt-1.5 italic" },
+                    !spec && React.createElement("p", { className: "text-xs text-slate-700 leading-snug mt-1.5 italic" },
                       __alloT('stem.rocks.crystal3d_model_limit', "Model limit: this shows the unit-cell geometry of the ") + cellInfo.key +
                       __alloT('stem.rocks.crystal3d_model_limit_b', " system, not this mineral's full atomic arrangement — that structure is more complex than this view is built to show.")
                     ),
@@ -12701,11 +12857,11 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     // amount of network access will help. Offering only the first
                     // explanation sends anyone hitting the second down the wrong path.
                     RK_CRYSTAL_UNAVAILABLE === 'host'
-                      ? React.createElement("p", { className: "text-[0.6875rem] text-slate-800 mt-1.5 bg-amber-50 border border-amber-300 rounded-lg p-2" },
+                      ? React.createElement("p", { className: "text-xs text-slate-800 mt-1.5 bg-amber-50 border border-amber-300 rounded-lg p-2" },
                           React.createElement("span", { className: "font-black" }, __alloT('stem.rocks.crystal3d_host_stale_label', "3D unavailable: ")),
                           __alloT('stem.rocks.crystal3d_host_stale', "this build's STEAM Lab host is older than this tool and does not provide the 3D viewer. Everything else on this page works normally; the structure is described in full above.")
                         )
-                      : React.createElement("p", { className: "text-[0.6875rem] text-slate-700 mt-1.5" },
+                      : React.createElement("p", { className: "text-xs text-slate-700 mt-1.5" },
                           __alloT('stem.rocks.crystal3d_offline_note', "If the 3D view stays blank, the engine is served from a CDN your network may block — every other panel on this page still works offline.")
                         )
                   );
@@ -12716,7 +12872,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("span", null, "🍽️"),
                     React.createElement("span", null, __alloT('stem.rocks.streak_plate_test_lab', "Streak Plate Test Lab"))
                   ),
-                  React.createElement("p", { className: "text-[0.6875rem] text-slate-600 mb-3" },
+                  React.createElement("p", { className: "text-xs text-slate-600 mb-3" },
                     __alloT('stem.rocks.streak_test_intro', 'Scratch the mineral across an unglazed porcelain streak plate (modeled Mohs 6.5). Softer minerals leave powder whose color can aid identification; harder minerals scratch the plate, so no reliable powder streak is produced.')
                   ),
                   // The plate itself is now drawn, with the specimen's outward
@@ -12743,7 +12899,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     }, d.streakAnimActive ? "✏️ " + __alloT('stem.rocks.scratching_plate', "Scratching plate...") : "🍽️ " + __alloT('stem.rocks.perform_streak_test', "Perform Streak Test")),
                     React.createElement("span", { role:'status','aria-live':'polite','aria-atomic':true,'data-rk-mineral-result':'streak',className: "text-xs font-bold text-slate-800" }, rkLabFresh && d.streakResult || ''),
                     rkLabFresh && d.streakResult && selMineral.streak && !rkStreakPlateTooHard(selMineral) && !selMineral.streak.includes('None') &&
-                      React.createElement("p", { className: "text-[0.6875rem] text-slate-700 basis-full leading-snug" },
+                      React.createElement("p", { className: "text-xs text-slate-700 basis-full leading-snug" },
                         __alloT('stem.rocks.streak_vs_colour', "Compare the two chips: the powder colour is the reliable identifier, because a mineral's outward colour can vary with impurities while its streak does not."))
                   )
                 ),
@@ -12754,7 +12910,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("span", null, "🧪"),
                     React.createElement("span", null, __alloT('stem.rocks.acid_fizz_test_lab', "Acid Fizz Test Lab"))
                   ),
-                  React.createElement("p", { className: "text-[0.6875rem] text-slate-600 mb-3" },
+                  React.createElement("p", { className: "text-xs text-slate-600 mb-3" },
                     __alloT('stem.rocks.acid_fizz_intro', "Use the virtual dilute-HCl dropper. A fizz means a carbonate, not a particular mineral: calcite, malachite and azurite all react at once. Some other carbonates, such as dolomite, react only weakly or when powdered, so no fizz is weaker evidence than a fizz.")
                   ),
                   // Carbonate status drives the drawing too, so it is derived once
@@ -12796,7 +12952,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         }, d.fizzAnimActive ? "🫧 " + __alloT('stem.rocks.dropping_acid', "Dropping Acid...") : "🧪 " + __alloT('stem.rocks.drop_hcl_acid', "Drop HCl Acid")),
                         d.fizzAnimActive && React.createElement("div", { className: "flex items-center gap-1 animate-pulse motion-reduce:animate-none" },
                           React.createElement("span", { className: "text-lg", "aria-hidden": true }, "🫧"),
-                          React.createElement("span", { className: "text-[0.625rem] text-violet-800 font-bold" }, __alloT('stem.rocks.bubbling_reaction_active', "Bubbling reaction active..."))
+                          React.createElement("span", { className: "text-xs text-violet-800 font-bold" }, __alloT('stem.rocks.bubbling_reaction_active', "Bubbling reaction active..."))
                         )
                       )
                     );
@@ -12812,7 +12968,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement("span", null, "🧠"),
                     React.createElement("span", null, __alloT('stem.rocks.ask_ai_petrologist', "Ask the AI Petrologist"))
                   ),
-                  React.createElement("p", { className: "text-[0.625rem] text-slate-600 mb-2" },
+                  React.createElement("p", { className: "text-xs text-slate-600 mb-2" },
                     __alloT('stem.rocks.query_ai_about_prefix', "Query the AI about ") + selMineral.label + __alloT('stem.rocks.query_ai_suffix', "'s geologic origin, chemical properties, or tectonic significance.")
                   ),
                   React.createElement("div", { className: "rk-specimen-question-row flex gap-2" },
@@ -12896,10 +13052,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("h4", { id: "rk-life-title", className: "font-black text-sm text-amber-900" }, __alloT('stem.rocks.life_title', "Minerals in your life")),
                       React.createElement("div", { className: "ml-auto flex gap-1" },
                         React.createElement("button", { type: "button", "aria-pressed": !hunting, onClick: function () { upd('lifeHunt', null); },
-                          className: "px-2.5 py-1 min-h-[32px] rounded-lg text-[0.6875rem] font-black border " + (!hunting ? "bg-amber-800 border-amber-900 text-white" : "bg-white border-amber-300 text-amber-900") }, __alloT('stem.rocks.life_explore', "Explore")),
+                          className: "px-2.5 py-1 min-h-[32px] rounded-lg text-xs font-black border " + (!hunting ? "bg-amber-800 border-amber-900 text-white" : "bg-white border-amber-300 text-amber-900") }, __alloT('stem.rocks.life_explore', "Explore")),
                         React.createElement("button", { type: "button", "aria-pressed": hunting, "data-rk-life-hunt-start": "1", onClick: function () { upd('lifeHunt', { i: 0, tries: 0, first: 0 }); sfxRockClick(); },
-                          className: "px-2.5 py-1 min-h-[32px] rounded-lg text-[0.6875rem] font-black border " + (hunting ? "bg-amber-800 border-amber-900 text-white" : "bg-white border-amber-300 text-amber-900") }, "🔎 " + __alloT('stem.rocks.life_hunt', "Scavenger hunt")))),
-                    React.createElement("p", { className: "text-[0.6875rem] text-slate-700 mb-2 leading-snug" },
+                          className: "px-2.5 py-1 min-h-[32px] rounded-lg text-xs font-black border " + (hunting ? "bg-amber-800 border-amber-900 text-white" : "bg-white border-amber-300 text-amber-900") }, "🔎 " + __alloT('stem.rocks.life_hunt', "Scavenger hunt")))),
+                    React.createElement("p", { className: "text-xs text-slate-700 mb-2 leading-snug" },
                       __alloT('stem.rocks.life_intro', "Almost everything around you started as a mineral dug out of the ground. Pick an object to find the mineral inside it.")),
                     React.createElement("div", { className: "flex flex-wrap gap-3 items-start" },
                                             React.createElement("div", { className: "min-w-0", style: { flex: '1 1 340px', maxWidth: 560 } },
@@ -12912,38 +13068,38 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                               key: it.id, type: "button", "data-rk-life-chip": it.id, disabled: huntDone || undefined,
                               "aria-pressed": hunting ? undefined : !!on,
                               onClick: function () { onPick(it.id); },
-                              className: "rounded-full border px-2 py-0.5 min-h-[30px] text-[0.6875rem] font-bold disabled:opacity-60 " + (m === 'right' ? "bg-emerald-50 border-emerald-700 text-emerald-900" : m === 'wrong' ? "bg-rose-50 border-rose-700 text-rose-900" : on ? "bg-blue-50 border-blue-700 text-blue-900" : "bg-white border-amber-300 text-slate-800 hover:border-amber-700")
+                              className: "rounded-full border px-2 py-0.5 min-h-[30px] text-xs font-bold disabled:opacity-60 " + (m === 'right' ? "bg-emerald-50 border-emerald-700 text-emerald-900" : m === 'wrong' ? "bg-rose-50 border-rose-700 text-rose-900" : on ? "bg-blue-50 border-blue-700 text-blue-900" : "bg-white border-amber-300 text-slate-800 hover:border-amber-700")
                             },
                               wasSeen && React.createElement("span", { "aria-hidden": true, className: "text-emerald-800 mr-0.5" }, "✓"),
                               lifeName(it),
                               wasSeen && React.createElement("span", { className: "sr-only" }, __alloT('stem.rocks.life_seen_sr', " (explored)")));
                           }))),
                       React.createElement("div", { className: "min-w-0", style: { flex: '1 1 240px' } },
-                                                !hunting && React.createElement("p", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-600 mb-1", "data-rk-life-seen": seen.length },
+                                                !hunting && React.createElement("p", { className: "text-xs font-black uppercase tracking-wide text-slate-600 mb-1", "data-rk-life-seen": seen.length },
                           __alloT('stem.rocks.life_seen', 'Objects explored: ') + seen.length + ' / ' + RK_LIFE_ITEMS.length),
                         !hunting && !sel && React.createElement("p", { className: "text-xs text-slate-700" }, __alloT('stem.rocks.life_pick', "Pick any object in the room.")),
                         !hunting && sel && React.createElement("div", { className: "rounded-xl border border-amber-300 bg-white p-2.5", "data-rk-life-card": sel.id },
                           React.createElement("p", { className: "text-sm font-black text-slate-900" }, lifeName(sel)),
                           React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 mt-1" },
-                            React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-700" }, __alloT('stem.rocks.life_made_with', "Made with:")),
+                            React.createElement("span", { className: "text-xs font-bold text-slate-700" }, __alloT('stem.rocks.life_made_with', "Made with:")),
                             minOf(sel) && mineralChip(minOf(sel))),
                           React.createElement("p", { className: "text-xs text-slate-800 leading-snug mt-1.5" }, lifeWhy(sel)),
-                          minOf(sel) && React.createElement("p", { className: "text-[0.625rem] text-slate-600 mt-1 font-mono" }, facts(minOf(sel)))),
+                          minOf(sel) && React.createElement("p", { className: "text-xs text-slate-600 mt-1 font-mono" }, facts(minOf(sel)))),
                         hunting && hq && React.createElement("div", { className: "rounded-xl border border-amber-300 bg-white p-2.5", "data-rk-life-q": hq.id },
-                          React.createElement("p", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-600" }, __alloT('stem.rocks.life_find', 'Find ') + (qi + 1) + ' / ' + RK_LIFE_HUNT.length),
+                          React.createElement("p", { className: "text-xs font-black uppercase tracking-wide text-slate-600" }, __alloT('stem.rocks.life_find', 'Find ') + (qi + 1) + ' / ' + RK_LIFE_HUNT.length),
                           React.createElement("p", { className: "text-xs font-black text-slate-900 mt-0.5" }, __alloT('stem.rocks.life_q_' + hq.id, hq.q)),
                           last && last.q === hq.id && lastItem && lastMin && React.createElement("div", { className: "mt-2 rounded-lg p-2 " + (last.right ? "bg-emerald-50 border border-emerald-300" : "bg-rose-50 border border-rose-300"), "data-rk-life-feedback": last.right ? 'right' : 'wrong' },
                             React.createElement("p", { className: "text-xs font-black " + (last.right ? "text-emerald-900" : "text-rose-900") },
                               (last.right ? '✅ ' : '❌ ') + lifeName(lastItem) + ': ' + lastMin.label + (last.right ? '' : __alloT('stem.rocks.life_not_fit', " does not fit."))),
-                                                        React.createElement("p", { className: "text-[0.625rem] text-slate-700 font-mono mt-0.5" }, facts(lastMin)),
-                            !last.right && (lh.tries || 0) >= 2 && React.createElement("p", { className: "text-[0.6875rem] font-bold text-slate-800 mt-1.5", "data-rk-life-hint": hq.id },
+                                                        React.createElement("p", { className: "text-xs text-slate-700 font-mono mt-0.5" }, facts(lastMin)),
+                            !last.right && (lh.tries || 0) >= 2 && React.createElement("p", { className: "text-xs font-bold text-slate-800 mt-1.5", "data-rk-life-hint": hq.id },
                               '💡 ' + __alloT('stem.rocks.life_hint', 'Hint: the mineral you need is ') + (function (ls) { return ls.length > 1 ? ls.slice(0, -1).join(', ') + __alloT('stem.rocks.life_or', ' or ') + ls[ls.length - 1] : ls.join(''); })(used.filter(function (m, i) { return FITS[hq.id](m) && used.indexOf(m) === i; }).map(function (m) { return m.label; })) + '.'),
                             last.right && React.createElement("button", { type: "button", "data-rk-life-next": "1", onClick: function () { upd('lifeHunt', Object.assign({}, lh, { i: qi + 1, tries: 0, last: null })); sfxRockClick(); },
-                              className: "mt-1.5 px-2.5 py-1 rounded-lg text-[0.6875rem] font-black bg-emerald-800 text-white hover:bg-emerald-900" }, qi + 1 < RK_LIFE_HUNT.length ? '→ ' + __alloT('stem.rocks.life_next', "Next find") : '🏁 ' + __alloT('stem.rocks.life_finish', "Finish")))),
+                              className: "mt-1.5 px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-800 text-white hover:bg-emerald-900" }, qi + 1 < RK_LIFE_HUNT.length ? '→ ' + __alloT('stem.rocks.life_next', "Next find") : '🏁 ' + __alloT('stem.rocks.life_finish', "Finish")))),
                         huntDone && React.createElement("div", { className: "rounded-xl border-2 border-emerald-400 bg-white p-2.5", "data-rk-life-done": lh.first || 0 },
                           React.createElement("p", { className: "text-sm font-black text-emerald-900" }, __alloT('stem.rocks.life_done', 'Hunt complete! First-try finds: ') + (lh.first || 0) + ' / ' + RK_LIFE_HUNT.length),
-                          React.createElement("p", { className: "text-[0.6875rem] text-slate-700 leading-snug mt-1" }, __alloT('stem.rocks.life_takeaway', "Every find matched a property, not a name. That is how people choose a mineral for a job: soft for powder, hard for grit, sheets for sparkle.")),
-                          React.createElement("button", { type: "button", onClick: function () { upd('lifeHunt', { i: 0, tries: 0, first: 0 }); }, className: "mt-2 px-2.5 py-1 rounded-lg text-[0.6875rem] font-black bg-amber-800 text-white hover:bg-amber-900" }, "↻ " + __alloT('stem.rocks.life_again', "Hunt again")))))
+                          React.createElement("p", { className: "text-xs text-slate-700 leading-snug mt-1" }, __alloT('stem.rocks.life_takeaway', "Every find matched a property, not a name. That is how people choose a mineral for a job: soft for powder, hard for grit, sheets for sparkle.")),
+                          React.createElement("button", { type: "button", onClick: function () { upd('lifeHunt', { i: 0, tries: 0, first: 0 }); }, className: "mt-2 px-2.5 py-1 rounded-lg text-xs font-black bg-amber-800 text-white hover:bg-amber-900" }, "↻ " + __alloT('stem.rocks.life_again', "Hunt again")))))
                   );
                 })()
 
@@ -13158,7 +13314,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                     React.createElement("h4", { className: "font-bold text-sm text-amber-900", "data-rk-mystery-heading": true }, __alloT('stem.rocks.mystery_rock_challenge_title', "Mystery Rock Challenge")),
 
-                    React.createElement("span", { className: "ml-auto text-[0.6875rem] text-amber-800 font-bold" }, __alloT('stem.rocks.reading_level_label', "Reading level: ") + (gradeLevel || '5th Grade'))
+                    React.createElement("span", { className: "ml-auto text-xs text-amber-800 font-bold" }, __alloT('stem.rocks.reading_level_label', "Reading level: ") + (gradeLevel || '5th Grade'))
 
                   ),
 
@@ -13183,7 +13339,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   }, "🎲 " + __alloT('stem.rocks.start_challenge', "Start Challenge")),
 
-                  myst.error && React.createElement("p", { className: "text-[0.6875rem] text-red-700 mt-1", role: "alert", tabIndex: -1, 'data-rk-mystery-error': true }, myst.error),
+                  myst.error && React.createElement("p", { className: "text-xs text-red-700 mt-1", role: "alert", tabIndex: -1, 'data-rk-mystery-error': true }, myst.error),
                   myst.error && Boolean(callGemini) && React.createElement('button', {
                     type: 'button', 'data-rk-mystery-local': true,
                     onClick: function (event) { startMystery(event, true); },
@@ -13200,7 +13356,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   React.createElement("div", { className: "bg-white rounded-xl border-2 border-amber-200 p-3 mb-3", "data-rk-mystery-clues": true },
 
-                    React.createElement("h5", { className: "text-[0.6875rem] font-bold text-amber-800 mb-2", tabIndex: -1, 'data-rk-mystery-clues-title': true }, __alloT('stem.rocks.clues_label', "Clues") + " (" + cluesShown + "/" + clues.length + ")" + (myst.offline ? ' · ' + __alloT('stem.rocks.offline_badge', 'from the field notes, no AI') : '')),
+                    React.createElement("h5", { className: "text-xs font-bold text-amber-800 mb-2", tabIndex: -1, 'data-rk-mystery-clues-title': true }, __alloT('stem.rocks.clues_label', "Clues") + " (" + cluesShown + "/" + clues.length + ")" + (myst.offline ? ' · ' + __alloT('stem.rocks.offline_badge', 'from the field notes, no AI') : '')),
 
                     clues.slice(0, cluesShown).map(function (c, i) {
 
@@ -13218,7 +13374,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       "aria-label": __alloT('stem.rocks.reveal_next_clue', "Reveal next clue"),
 
-                      className: "transition-colors motion-reduce:transition-none mt-1 px-3 py-1 text-[0.6875rem] font-bold bg-amber-100 text-amber-800 rounded-lg hover:bg-amber-200 active:scale-[0.97]"
+                      className: "transition-colors motion-reduce:transition-none mt-1 px-3 py-1 text-xs font-bold bg-amber-100 text-amber-800 rounded-lg hover:bg-amber-200 active:scale-[0.97]"
 
                     }, "+ " + __alloT('stem.rocks.reveal_next_clue', "Reveal next clue"))
 
@@ -13245,10 +13401,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                           (myst.solved ? "✅ " + __alloT('stem.rocks.correct_it_was', "Correct! It was ") : "📖 " + __alloT('stem.rocks.the_answer_was', "The answer was ")) + ROCK_TYPES[mysteryRock.type].icon + " " + mysteryRock.label),
 
-                        React.createElement("p", { className: "text-[0.6875rem] font-bold text-slate-700 mt-0.5" }, rkTextureName(mysteryRock.texture, mysteryRock.id) + " — " + rkGloss(mysteryRock.texture, mysteryRock.id)),
+                        React.createElement("p", { className: "text-xs font-bold text-slate-700 mt-0.5" }, rkTextureName(mysteryRock.texture, mysteryRock.id) + " — " + rkGloss(mysteryRock.texture, mysteryRock.id)),
 
-                        React.createElement("p", { className: "text-[0.6875rem] text-slate-600 mt-1 leading-relaxed" }, mysteryRock.desc),
-                        myst.solved && React.createElement("p", { className: "text-[0.6875rem] font-bold text-green-800 mt-1", "data-rk-mystery-record": cluesShown + ':' + mystWrong.length },
+                        React.createElement("p", { className: "text-xs text-slate-600 mt-1 leading-relaxed" }, mysteryRock.desc),
+                        myst.solved && React.createElement("p", { className: "text-xs font-bold text-green-800 mt-1", "data-rk-mystery-record": cluesShown + ':' + mystWrong.length },
                           __alloT('stem.rocks.myst_record_clues', 'You used') + ' ' + cluesShown + ' ' + __alloT('stem.rocks.myst_of', 'of') + ' ' + clues.length + ' ' + __alloT('stem.rocks.myst_record_clues_tail', 'clues') + ' · ' +
                           (mystWrong.length === 0 ? __alloT('stem.rocks.myst_record_no_wrong', 'no wrong guesses') : mystWrong.length + ' ' + (mystWrong.length === 1 ? __alloT('stem.rocks.myst_record_wrong_one', 'wrong guess') : __alloT('stem.rocks.myst_record_wrong_many', 'wrong guesses'))))
                       )
@@ -13260,7 +13416,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       "aria-label": __alloT('stem.rocks.new_mystery', "New Mystery") + '. ' + __alloT('stem.rocks.start_new_mystery_aria', "Start a new Mystery Rock challenge"),
 
-                      className: "transition-colors motion-reduce:transition-none mt-2 px-3 py-1 text-[0.6875rem] font-bold bg-amber-700 text-white rounded-lg hover:bg-amber-800 active:scale-[0.97]"
+                      className: "transition-colors motion-reduce:transition-none mt-2 px-3 py-1 text-xs font-bold bg-amber-700 text-white rounded-lg hover:bg-amber-800 active:scale-[0.97]"
 
                     }, "🎲 " + __alloT('stem.rocks.new_mystery', "New Mystery"))
 
@@ -13268,17 +13424,17 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                   !myst.solved && !myst.revealed && React.createElement("div", { "data-rk-mystery-candidates": true },
 
-                    React.createElement("h5", { className: "text-[0.6875rem] font-bold text-slate-600 mb-1.5", tabIndex: -1, "data-rk-mystery-options-title": true }, __alloT('stem.rocks.click_rock_matches_clues', "Click the rock you think matches the clues:")),
+                    React.createElement("h5", { className: "text-xs font-bold text-slate-600 mb-1.5", tabIndex: -1, "data-rk-mystery-options-title": true }, __alloT('stem.rocks.click_rock_matches_clues', "Click the rock you think matches the clues:")),
 
                     // How many rocks the student still thinks it could be.
                     React.createElement("div", { className: "flex flex-wrap items-center gap-x-3 gap-y-1 mb-2", "data-rk-mystery-left": mystLeft },
                       React.createElement("span", { className: "text-[0.75rem] font-black text-slate-900", role: "status", "aria-live": "polite" },
                         __alloT('stem.rocks.myst_still_possible', 'Still possible:') + ' ' + mystLeft + ' ' + __alloT('stem.rocks.myst_of', 'of') + ' ' + ROCKS.length),
-                      React.createElement("span", { className: "text-[0.6875rem] text-slate-700" }, __alloT('stem.rocks.myst_cross_hint', 'Cross out the rocks a clue rules out, with ⊘ on a rock or a whole family at once.')),
+                      React.createElement("span", { className: "text-xs text-slate-700" }, __alloT('stem.rocks.myst_cross_hint', 'Cross out the rocks a clue rules out, with ⊘ on a rock or a whole family at once.')),
                       mystOut.length > 0 && React.createElement("button", { type: "button", "data-rk-mystery-clear": true, onClick: function (event) { var panel = mysteryPanel(event); mystSetOut([]); focusMystery('[data-rk-mystery-options-title]', panel); },
-                        className: "text-[0.6875rem] font-bold text-slate-800 underline hover:text-slate-950" }, __alloT('stem.rocks.myst_clear_out', 'Bring them all back'))
+                        className: "text-xs font-bold text-slate-800 underline hover:text-slate-950" }, __alloT('stem.rocks.myst_clear_out', 'Bring them all back'))
                     ),
-                    mystLeft === 0 && React.createElement("p", { className: "text-[0.6875rem] font-bold text-amber-900 mb-2", "data-rk-mystery-none-left": true },
+                    mystLeft === 0 && React.createElement("p", { className: "text-xs font-bold text-amber-900 mb-2", "data-rk-mystery-none-left": true },
                       __alloT('stem.rocks.myst_none_left', 'You have crossed out every rock, so one of them must be wrong. Read the clues again and bring one back.')),
                     ['igneous', 'sedimentary', 'metamorphic'].map(function (type) {
                       const fam = ROCKS.filter(function (r) { return r.type === type; });
@@ -13288,10 +13444,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       return React.createElement("div", { key: type, className: "mb-2", "data-rk-mystery-family": type + ':' + famLeft },
                         React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-1" },
                           React.createElement("h5", { className: "text-[0.75rem] font-black", style: { color: ROCK_TYPES[type].ink } }, ROCK_TYPES[type].icon + ' ' + famName),
-                          React.createElement("span", { className: "text-[0.6875rem] text-slate-700" }, famLeft + ' ' + __alloT('stem.rocks.myst_of', 'of') + ' ' + fam.length + ' ' + __alloT('stem.rocks.myst_still_in', 'still possible')),
+                          React.createElement("span", { className: "text-xs text-slate-700" }, famLeft + ' ' + __alloT('stem.rocks.myst_of', 'of') + ' ' + fam.length + ' ' + __alloT('stem.rocks.myst_still_in', 'still possible')),
                           React.createElement("button", { type: "button", "aria-pressed": famAllOut, "data-rk-mystery-family-out": type,
                             onClick: function () { mystToggleFamily(type); },
-                            className: "ml-auto px-2.5 py-0.5 min-h-[28px] rounded-full border text-[0.6875rem] font-bold " + (famAllOut ? "bg-slate-700 border-slate-800 text-white" : "bg-white border-slate-300 text-slate-800 hover:border-slate-600") },
+                            className: "ml-auto px-2.5 py-0.5 min-h-[28px] rounded-full border text-xs font-bold " + (famAllOut ? "bg-slate-700 border-slate-800 text-white" : "bg-white border-slate-300 text-slate-800 hover:border-slate-600") },
                             (famAllOut ? '↺ ' + __alloT('stem.rocks.myst_family_back', 'Bring back all') : '⊘ ' + __alloT('stem.rocks.myst_family_out', 'Cross out all')) + ' ' + famName)
                         ),
                         React.createElement("div", { className: "rk-mystery-grid", role: "group", "aria-label": __alloT('stem.rocks.rock_guess_options_aria', "Rock guess options") + ': ' + famName },
@@ -13318,7 +13474,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                             },
                               React.createElement("div", { className: "flex justify-center mb-1 rounded-lg py-1", "data-rk-mystery-picture": true, style: { opacity: crossed ? 0.35 : 1, filter: crossed ? 'grayscale(1)' : undefined, background: 'radial-gradient(circle at 50% 42%, ' + ROCK_TYPES[rock.type].color + '26 0%, ' + ROCK_TYPES[rock.type].color + '0d 45%, rgba(255,255,255,0) 72%)' } }, rkRockSwatch(React.createElement, rock, 96)),
                               React.createElement("span", { className: "block text-xs font-black leading-tight " + (wasWrong ? "text-red-800" : crossed ? "text-slate-600 line-through" : "text-slate-900") }, (wasWrong ? '✗ ' : '') + rock.label),
-                              React.createElement("span", { className: "block text-[0.625rem] font-bold text-slate-600 leading-tight mt-0.5" }, rkTextureName(rock.texture, rock.id)),
+                              React.createElement("span", { className: "block text-xs font-bold text-slate-600 leading-tight mt-0.5" }, rkTextureName(rock.texture, rock.id)),
                               wasWrong && React.createElement("span", { "data-rk-mystery-wrong": true }, __alloT('stem.rocks.myst_already_wrong', 'already guessed, not it'))),
                               !wasWrong && React.createElement("button", {
                                 type: "button",
@@ -13339,7 +13495,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
                       "aria-label": __alloT('stem.rocks.give_up_show_answer', "Give up · show answer") + '. ' + __alloT('stem.rocks.give_up_aria', "Give up and reveal the answer"),
 
-                      className: "transition-colors motion-reduce:transition-none px-3 py-1 text-[0.6875rem] font-bold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 active:scale-[0.97]"
+                      className: "transition-colors motion-reduce:transition-none px-3 py-1 text-xs font-bold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 active:scale-[0.97]"
 
                     }, "🤷 " + __alloT('stem.rocks.give_up_show_answer', "Give up · show answer"))
 
@@ -13361,6 +13517,13 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
             // evidence. All interactions are buttons (no drag requirement), every
             // async completion is try/finally-guarded so a busy flag can never
             // latch, and the candidate order is shuffled once per specimen draw.
+            // ── Spot the fake: one closed disclosure above the bench ──
+            mode === 'workbench' && h(RkSpotFake, {
+              react: React, T: __alloT, state: d.spotFake, minerals: MINERALS, announce: announceToSR, awardXP: awardStemXP,
+              mineralPic: function (m, size) { return rkMineralSwatch(h, m, size); },
+              setState: function (next) { setLabToolData(function (prev) { var r = (prev && prev.rocks && typeof prev.rocks === 'object' && !Array.isArray(prev.rocks)) ? prev.rocks : {}; return Object.assign({}, prev, { rocks: Object.assign({}, r, { spotFake: next }) }); }); }
+            }),
+
             mode === 'workbench' && (function () {
               rkEnsureBenchCss();
               if (typeof document !== 'undefined') {
@@ -15421,21 +15584,13 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               };
               return React.createElement("div", { className: "space-y-4", "data-rocks-workbench": "mineral-identification", "data-wb-guided-focus": wbGuided ? 'active' : 'full', "aria-busy": wbBusy },
                 React.createElement("style", null, "[data-rocks-workbench=\"mineral-identification\"] :is(p,span,button,label,summary,dt,dd){overflow-wrap:anywhere}[data-rocks-workbench=\"mineral-identification\"] :is(p,button,label,summary,dt,dd){line-height:1.6}[data-rocks-workbench=\"mineral-identification\"] :is(button,input,select,textarea,summary){min-height:44px}[data-rocks-workbench=\"mineral-identification\"] :is(h3,h4,h5)[tabindex=\"-1\"]{scroll-margin-block:18px}[data-rocks-workbench=\"mineral-identification\"] :is(button,input,select,textarea,summary,[tabindex=\"-1\"]):focus-visible{outline:3px solid #0369a1;outline-offset:4px}[data-rocks-workbench=\"mineral-identification\"] [data-wb-section-nav]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;padding:14px;border:1px solid #94a3b8;border-radius:16px;background:#f8fafc}[data-rocks-workbench=\"mineral-identification\"] [data-wb-jump]{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:10px 14px;border:1px solid #64748b;border-radius:10px;background:white;color:#1e293b;font-size:.875rem;font-weight:750;text-align:left}[data-rocks-workbench=\"mineral-identification\"] [data-wb-jump]:hover{border-color:#0369a1;background:#f0f9ff}[data-rocks-workbench=\"mineral-identification\"] [data-wb-jump]::after{content:\"↓\";flex-shrink:0}[data-rocks-workbench=\"mineral-identification\"] [data-wb-step]{align-items:flex-start;padding:14px;gap:10px}[data-rocks-workbench=\"mineral-identification\"] [data-wb-evidence-rail] [role=\"list\"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))}[data-rocks-workbench=\"mineral-identification\"] #wb-tools-content{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px}[data-rocks-workbench=\"mineral-identification\"] [data-wb-tool]{padding:14px;gap:4px}[data-rocks-workbench=\"mineral-identification\"] [data-wb-observe-choice]{padding:14px;align-items:flex-start}[data-rocks-workbench=\"mineral-identification\"] [data-wb-candidate-filter]{min-width:0}[data-rocks-workbench=\"mineral-identification\"] [data-wb-forecast-branch]>div:first-child{flex-wrap:wrap}[data-rocks-workbench=\"mineral-identification\"] [data-wb-forecast-branch]>div:first-child>span:last-child{min-width:0;max-width:100%;flex-shrink:1}[data-rocks-workbench=\"mineral-identification\"] #wb-tools-panel>div:first-child{flex-wrap:wrap}[data-rocks-workbench=\"mineral-identification\"] #wb-tools-panel>div:first-child>button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}[data-rocks-workbench=\"mineral-identification\"] #wb-tools-panel>div:first-child>span{min-width:0;max-width:100%;flex-shrink:1}[data-rocks-workbench=\"mineral-identification\"] [data-wb-match-property]>div:first-child{flex-wrap:wrap}[data-rocks-workbench=\"mineral-identification\"] [data-wb-match-property]>div:first-child>span{min-width:0;max-width:100%;flex-shrink:1}[data-rocks-workbench=\"mineral-identification\"] [data-wb-mohs-interval]>div:nth-child(2){padding-inline:20px}[data-rocks-workbench=\"mineral-identification\"] [data-wb-mohs-interval] [role=\"img\"]{height:calc(40px + 3em)}[data-rocks-workbench=\"mineral-identification\"] [data-wb-mohs-interval] [role=\"img\"]>.top-10{white-space:nowrap;overflow-wrap:normal}@media(max-width:600px){[data-rocks-workbench=\"mineral-identification\"] [data-wb-step]{flex-direction:column;gap:8px;padding:10px}[data-rocks-workbench=\"mineral-identification\"] [data-wb-density-readings]{grid-template-columns:1fr}[data-rocks-workbench=\"mineral-identification\"] [data-wb-comparison-dock]>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}[data-rocks-workbench=\"mineral-identification\"] [data-wb-comparison-dock]>div>div:nth-child(1){grid-area:2/1}[data-rocks-workbench=\"mineral-identification\"] [data-wb-comparison-dock]>div>div:nth-child(2){grid-area:1/1/2/4}[data-rocks-workbench=\"mineral-identification\"] [data-wb-comparison-dock]>div>span{grid-area:2/2}[data-rocks-workbench=\"mineral-identification\"] [data-wb-comparison-dock]>div>div:nth-child(4){grid-area:2/3}[data-rocks-workbench=\"mineral-identification\"] [data-wb-comparison-dock] svg{max-width:100%;height:auto}}@media(forced-colors:active){[data-rocks-workbench=\"mineral-identification\"] [data-wb-section-nav],[data-rocks-workbench=\"mineral-identification\"] [data-wb-jump]{background:Canvas;color:CanvasText;border-color:ButtonText}[data-rocks-workbench=\"mineral-identification\"] :is(button,input,select,textarea,summary,[tabindex=\"-1\"]):focus-visible{outline-color:Highlight}}@media(prefers-reduced-motion:reduce){[data-rocks-workbench=\"mineral-identification\"] [data-wb-jump]{transition:none;scroll-behavior:auto}}"),
-                !sp ? React.createElement("section", { className: "rounded-2xl border-2 border-amber-300 p-5 sm:p-7 text-center overflow-hidden", style: { background: 'radial-gradient(circle at 50% 0%,#ffffff 0%,#fffbeb 38%,#fef3c7 100%)' }, "aria-labelledby": "wb-intro-title" },
-                  React.createElement("div", { className: "mx-auto w-16 h-16 rounded-2xl bg-slate-900 flex items-center justify-center shadow-lg", style: { fontSize: 36 }, "aria-hidden": "true" }, '🔬'),
-                  React.createElement("p", { className: "text-[0.875rem] font-black tracking-[0.18em] uppercase text-amber-800 mt-4" }, __alloT('stem.rocks.wb_intro_eyebrow', 'Evidence-first mineral identification')),
+                // Phone-first: title, set choice and the start button come first.
+                // The longer description and the three steps sit in one disclosure.
+                !sp ? React.createElement("section", { className: "rounded-2xl border-2 border-amber-300 p-4 sm:p-7 text-center overflow-hidden", style: { background: 'radial-gradient(circle at 50% 0%,#ffffff 0%,#fffbeb 38%,#fef3c7 100%)' }, "aria-labelledby": "wb-intro-title", "data-wb-intro": true },
+                  React.createElement("div", { className: "mx-auto w-16 h-16 rounded-2xl bg-slate-900 hidden sm:flex items-center justify-center shadow-lg", style: { fontSize: 36 }, "aria-hidden": "true" }, '🔬'),
+                  React.createElement("p", { className: "text-[0.875rem] font-black tracking-[0.18em] uppercase text-amber-800 sm:mt-4" }, __alloT('stem.rocks.wb_intro_eyebrow', 'Evidence-first mineral identification')),
                   React.createElement("h3", { id: "wb-intro-title", className: "text-xl font-black text-amber-900 mt-1" }, __alloT('stem.rocks.wb_intro_title', 'The Mineral Workbench')),
-                  React.createElement("p", { className: "text-[0.875rem] sm:text-sm text-amber-900 max-w-xl mx-auto mt-2 leading-relaxed" }, __alloT('stem.rocks.wb_intro_body', 'An unknown specimen, real instruments, and a field notebook. Run the tests a geologist would, watch your evidence eliminate suspects, then name the mineral.')),
-                  React.createElement("ol", { className: "grid sm:grid-cols-3 gap-2.5 max-w-2xl mx-auto mt-5 text-left", "aria-label": __alloT('stem.rocks.wb_sequence_aria', 'Mineral identification sequence') },
-                    wbSteps.map(function (step) { return React.createElement("li", { key: step.id, className: "rounded-xl border border-amber-200 bg-white/80 p-3 flex gap-2.5" },
-                      React.createElement("span", { className: "w-7 h-7 rounded-full bg-amber-700 text-white text-xs font-black flex items-center justify-center shrink-0", "aria-hidden": "true" }, step.icon),
-                      React.createElement("span", null,
-                        React.createElement("span", { className: "block text-[0.875rem] font-black text-amber-900" }, step.title),
-                        React.createElement("span", { className: "block text-[0.875rem] text-amber-800 mt-0.5 leading-snug" }, step.detail)
-                      )
-                    ); })
-                  ),
-                  React.createElement("div", { className: "mt-5 inline-flex rounded-xl border border-amber-300 bg-white/80 p-1", role: "group", "aria-label": __alloT('stem.rocks.wb_pool_aria', 'Choose the candidate set') },
+                  React.createElement("div", { className: "mt-3 sm:mt-5 inline-flex rounded-xl border border-amber-300 bg-white/80 p-1", role: "group", "aria-label": __alloT('stem.rocks.wb_pool_aria', 'Choose the candidate set') },
                     [['standard', __alloT('stem.rocks.wb_pool_standard', 'Standard set') + ' · ' + WB_POOL.length], ['challenge', __alloT('stem.rocks.wb_pool_challenge', 'Challenge set') + ' · ' + WB_POOL_CHALLENGE.length]].map(function (opt) {
                       var on = (wb.pool || 'standard') === opt[0];
                       return React.createElement("button", { key: opt[0], type: "button", "aria-pressed": on, "data-wb-pool": opt[0], className: "rounded-lg px-3 py-2 min-h-[40px] text-[0.875rem] font-black " + (on ? "bg-amber-700 text-white" : "text-amber-900 hover:bg-amber-100"), onClick: function () { updWb({ pool: opt[0] }); } }, opt[1]);
@@ -15444,6 +15599,19 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   React.createElement("p", { className: "text-[0.875rem] text-amber-900 mt-1.5" }, (wb.pool || 'standard') === 'challenge' ? __alloT('stem.rocks.wb_pool_challenge_help', 'Adds diamond, garnet, olivine, sulfur, corundum, topaz, graphite and the two copper carbonates. Several are harder than the streak plate, and three of them fizz, so neither test finishes the job alone.') : __alloT('stem.rocks.wb_pool_standard_help', 'Twelve common minerals with clearly different signatures.')),
                   React.createElement("div", null,
                     React.createElement("button", { type: 'button', className: "mt-4 px-5 py-3 rounded-xl bg-amber-700 text-white font-black shadow-md hover:bg-amber-800 hover:-translate-y-0.5 transition-all motion-reduce:transition-none min-h-[48px]", onClick: wbDraw }, __alloT('stem.rocks.wb_open', '🪨 Put a specimen on the bench'))
+                  ),
+                  React.createElement("details", { className: "mt-4 max-w-2xl mx-auto text-left", "data-wb-intro-more": true },
+                    React.createElement("summary", { className: "cursor-pointer min-h-[44px] flex items-center justify-center text-[0.875rem] font-black text-amber-900" }, __alloT('stem.rocks.wb_how_it_works', 'How the workbench works')),
+                    React.createElement("p", { className: "text-[0.875rem] sm:text-sm text-amber-900 max-w-xl mx-auto mt-2 leading-relaxed text-center" }, __alloT('stem.rocks.wb_intro_body', 'An unknown specimen, real instruments, and a field notebook. Run the tests a geologist would, watch your evidence eliminate suspects, then name the mineral.')),
+                    React.createElement("ol", { className: "grid sm:grid-cols-3 gap-2.5 mt-3 text-left", "aria-label": __alloT('stem.rocks.wb_sequence_aria', 'Mineral identification sequence') },
+                      wbSteps.map(function (step) { return React.createElement("li", { key: step.id, className: "rounded-xl border border-amber-200 bg-white/80 p-3 flex gap-2.5" },
+                        React.createElement("span", { className: "w-7 h-7 rounded-full bg-amber-700 text-white text-xs font-black flex items-center justify-center shrink-0", "aria-hidden": "true" }, step.icon),
+                        React.createElement("span", null,
+                          React.createElement("span", { className: "block text-[0.875rem] font-black text-amber-900" }, step.title),
+                          React.createElement("span", { className: "block text-[0.875rem] text-amber-800 mt-0.5 leading-snug" }, step.detail)
+                        )
+                      ); })
+                    )
                   )
                 ) : React.createElement(React.Fragment, null,
                   // A compact investigation map stays visible as the state
@@ -15548,7 +15716,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     ),
                     // The notebook makes elimination visible as a consequence
                     // of evidence, with enough context to explain the reasoning.
-                    React.createElement("aside", { className: "rounded-2xl border border-amber-300 p-3 sm:p-4 lg:col-span-2", style: { background: 'repeating-linear-gradient(180deg,#fffbeb,#fffbeb 29px,#fde68a55 30px)' }, "aria-labelledby": "wb-notebook-title" },
+                    React.createElement("aside", { className: "rk-wb-notebook rounded-2xl border border-amber-300 p-3 sm:p-4 lg:col-span-2", style: { background: 'repeating-linear-gradient(180deg,#fffbeb,#fffbeb 29px,#fde68a55 30px)' }, "aria-labelledby": "wb-notebook-title" },
                       React.createElement("div", { className: "flex items-center justify-between gap-3" },
                         React.createElement("h4", { id: "wb-notebook-title", tabIndex: -1, className: "text-[0.875rem] font-black text-amber-900 uppercase tracking-wide" }, '📓 ' + __alloT('stem.rocks.wb_notebook', 'Field notebook')),
                         React.createElement("span", { className: "rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[0.875rem] font-black text-amber-900" }, wbEvidenceTypeCount + ' / 7 ' + __alloT('stem.rocks.wb_confirmed_types_short', 'confirmed') + (wbProvisionalTypeCount ? ' · ' + wbProvisionalTypeCount + ' ' + __alloT('stem.rocks.wb_provisional_short', 'provisional') : ''))
@@ -15930,7 +16098,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   if (!sp) return null;
                   return React.createElement("figure", { key: sid, className: "m-0 flex flex-col items-center rounded-xl border-2 border-amber-200 bg-white px-2 pt-1.5 pb-1", style: { minWidth: 92 } },
                     React.createElement("span", { "aria-hidden": true }, sp.pic(96)),
-                    React.createElement("figcaption", { className: "text-[0.6875rem] font-black text-slate-800 mt-0.5" }, sp.label));
+                    React.createElement("figcaption", { className: "text-xs font-black text-slate-800 mt-0.5" }, sp.label));
                 })),
               React.createElement("h4", { id:'rk-quiz-question',tabIndex:-1,className: "text-sm font-bold text-slate-800 mb-3" }, quizQ.q),
               React.createElement("div", { className: "rk-quiz-options" },
@@ -15982,7 +16150,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   return React.createElement("div", { className: "p-3 rounded-lg bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in" },
                     React.createElement("div", { className: "flex-1" },
                       React.createElement("p", { className: "text-xs font-bold text-amber-800" }, "🔍 " + __alloT('stem.rocks.concept_focus_label', "Concept Focus: ") + rkVocabTerm(__alloT, concept)),
-                      React.createElement("p", { className: "text-[0.6875rem] text-slate-600 mt-0.5 leading-relaxed" }, definition)
+                      React.createElement("p", { className: "text-xs text-slate-600 mt-0.5 leading-relaxed" }, definition)
                     ),
                     React.createElement("button", { type: 'button', 'data-rk-quiz-study':true,'aria-disabled':studied,
                       onClick: function() {
@@ -15996,7 +16164,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                         var nextState = Object.assign({}, d, { vocabLookedUp: newList });
                         setTimeout(function() { checkRocksChallenges(nextState); }, 50);
                       },
-                      className: "px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white font-bold rounded-lg text-[0.625rem] shrink-0 self-start sm:self-center transition-all motion-reduce:transition-none hover:scale-105 active:scale-[0.97]"
+                      className: "px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white font-bold rounded-lg text-xs shrink-0 self-start sm:self-center transition-all motion-reduce:transition-none hover:scale-105 active:scale-[0.97]"
                     }, studied ? '✓ ' + __alloT('stem.rocks.quiz_term_studied','Term studied') : "📖 " + __alloT('stem.rocks.study_term', "Study Term (+5 RP)"))
                   );
                 })(),
@@ -16034,7 +16202,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   } }, rkQuizPractice.done ? __alloT('stem.rocks.quiz_practice_review', 'Review practice results') : __alloT('stem.rocks.quiz_practice_resume', 'Resume practice')),
                   missed.length > 0 && React.createElement('button', { type: 'button', 'data-rk-practice-start': 'all', className: 'min-h-[44px] px-3 py-2 rounded-lg bg-amber-700 text-xs font-bold text-white hover:bg-amber-800', onClick: function () { rkQuizPracticeStart(missed.map(Number)); } }, __alloT('stem.rocks.quiz_practice_missed', 'Practise all missed questions') + ' (' + missed.length + ')'),
                   weakest !== null && React.createElement('button', { type: 'button', 'data-rk-practice-start': 'topic', className: 'min-h-[44px] px-3 py-2 rounded-lg border border-amber-700 bg-white text-xs font-bold text-amber-900 hover:bg-amber-100', onClick: function () { rkQuizPracticeStart(missed.filter(function (k) { return (QUIZ_BANK[k].concept || '') === weakest; }).map(Number)); } }, __alloT('stem.rocks.quiz_practice_topic', 'Practise weakest topic') + (weakest ? ': ' + rkVocabTerm(__alloT, weakest) : ''))),
-                React.createElement("p", { className: "text-[0.6875rem] font-black uppercase tracking-wide text-amber-900 mt-3 mb-1" }, __alloT('stem.rocks.quiz_by_topic', "By topic, weakest first")),
+                React.createElement("p", { className: "text-xs font-black uppercase tracking-wide text-amber-900 mt-3 mb-1" }, __alloT('stem.rocks.quiz_by_topic', "By topic, weakest first")),
                 React.createElement("ul", { className: "rk-quiz-topics", role:'list' },
                   order.map(function (c) {
                     var t = topics[c], pct = t.r / t.n;
@@ -16045,11 +16213,11 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       React.createElement("span", { className: "rk-quiz-topic-score" }, t.r + ' / ' + t.n)),
                       React.createElement("span", { "aria-hidden": true, className: "rk-quiz-topic-meter" },
                         React.createElement("span", { style: { display: 'block', height: '100%', width: (pct * 100).toFixed(0) + '%', background: pct >= 0.75 ? '#047857' : pct >= 0.5 ? '#b45309' : '#b91c1c' } })),
-                      c === weakest && React.createElement("span", { className: "rounded-full px-2 py-0.5 text-[0.625rem] font-black text-white", style: { background: '#b91c1c', alignSelf:'flex-start' } }, __alloT('stem.rocks.quiz_practise_next', "Practise next")),
+                      c === weakest && React.createElement("span", { className: "rounded-full px-2 py-0.5 text-xs font-black text-white", style: { background: '#b91c1c', alignSelf:'flex-start' } }, __alloT('stem.rocks.quiz_practise_next', "Practise next")),
                       queue.length > 0 && React.createElement('button', { type:'button', 'data-rk-practice-topic':c, 'aria-label':__alloT('stem.rocks.quiz_practice_title','Missed-question practice') + ' (' + queue.length + '): ' + label, onClick:function(){rkQuizPracticeStart(queue);} }, __alloT('stem.rocks.quiz_practice_title','Missed-question practice') + ' (' + queue.length + ')'));
                   })),
                 missed.length > 0 && React.createElement("div", { className: "mt-3" },
-                  React.createElement("p", { className: "text-[0.6875rem] font-black uppercase tracking-wide text-amber-900 mb-1" }, __alloT('stem.rocks.quiz_revisit', "Questions to revisit")),
+                  React.createElement("p", { className: "text-xs font-black uppercase tracking-wide text-amber-900 mb-1" }, __alloT('stem.rocks.quiz_revisit', "Questions to revisit")),
                   React.createElement("ol", { className: "space-y-1.5 list-decimal pl-5" },
                     missed.map(function (k) {
                       var qq = QUIZ_BANK[k];
@@ -16074,7 +16242,9 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               // The same climate weathers different rocks differently: a
               // carbonate dissolves, quartz barely reacts, porous sandstone
               // soaks up water that then freezes.
-              var WX_ROCKS = { granite: { chem: 1, phys: 1 }, limestone: { chem: 2, phys: 0.9 }, sandstone: { chem: 0.7, phys: 1.25 } };
+              // The table and the classifier now live at file scope (RK_WX_ROCKS,
+              // rkWxClassify) so "Stone for the job" runs this same model.
+              var WX_ROCKS = RK_WX_ROCKS;
               var wxRock = WX_ROCKS[iq.rock] ? iq.rock : 'granite';
               // Chemical weathering used to be (|pH - 7| / 4), which gave neutral
               // rain ZERO chemical weathering at any rainfall and made alkaline
@@ -16104,17 +16274,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 if (st === 'minimal') return h('path', Object.assign({ d: 'M' + x + ',' + (y - 8.5 * k) + 'L' + (x + 8.5 * k) + ',' + (y + 6 * k) + 'L' + (x - 8.5 * k) + ',' + (y + 6 * k) + 'Z' }, props));
                 return h('circle', Object.assign({ cx: x, cy: y, r: 6.5 * k }, props));
               };
-              var wxClassify = function (sw, mm, ph, rockId) {
-                var acidity = 0.45 + Math.max(0, 7 - ph) / 6.5;
-                var physical = (sw / 50) * WX_ROCKS[rockId].phys;
-                var chemical = (mm / 3000) * acidity * WX_ROCKS[rockId].chem;
-                if (chemical > physical * 1.5 && chemical > 0.4) return 'chemDom';
-                if (physical > chemical * 1.5 && physical > 0.4) return 'physDom';
-                if (physical + chemical > 0.5) return 'mixed';
-                return 'minimal';
-              };
+              var wxClassify = rkWxClassify;
               var state = wxClassify(swing, rainMm, rainPH, wxRock);
               // Places to start from, so the sliders mean something. Natural rain.
+              // RK_WX_PLACE (file scope) repeats these for the job game; a test pins them equal.
               var WX_PLACES = [
                 { id: 'desert', icon: '🏜️', sw: 30, mm: 100, label: __alloT('stem.rocks.wx_place_desert', 'Hot desert') },
                 { id: 'temperate', icon: '🌳', sw: 14, mm: 1300, label: __alloT('stem.rocks.wx_place_temperate', 'Temperate lowland') },
@@ -16175,195 +16338,204 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               };
               return h('div', { className: 'p-4 rounded-xl bg-white border border-amber-300 space-y-3' },
                 h('h3', { className: 'text-sm font-black text-amber-800' }, '\u26cf\ufe0f ' + __alloT('stem.rocks.rock_weathering_discovery', 'Rock weathering discovery')),
-                h('p', { className: 'text-[0.75rem] text-slate-700 leading-relaxed' }, __alloT('stem.rocks.weathering_intro', 'Choose a rock and set the climate, then see which kind of weathering wins. Log each trial so you can compare them.')),
+                h('p', { className: 'text-[0.75rem] text-slate-700 leading-relaxed' }, __alloT('stem.rocks.weathering_intro', 'Choose a rock and set the climate, then see which kind of weathering wins. Log each trial so you can compare them.'),
+                  ' ', h('button', { type: 'button', 'data-rk-job-jump': true, className: 'min-h-[44px] px-2 font-bold text-amber-900 underline hover:text-amber-950', onClick: function () { rkRevealSoon('#rk-job-title'); } }, __alloT('stem.rocks.jb_jump', 'Or predict the weather on a carved stone') + ' ↓')),
                 // Draw the outcrop. A weathering simulator that never showed
                 // weathering was asking students to picture the whole thing.
                 // The frame belongs around the artwork, not around a 420px
                 // drawing floating in a full-width box with white on both sides.
-                h('div', { className: 'grid gap-3 md:grid-cols-2 items-center' },
+                // The picture sits beside (phone: right above) the controls that
+                // drive it, so a student sees the stone change as they set the
+                // climate. The climate map of logged trials follows below.
+                h('div', { className: 'grid gap-3 md:grid-cols-2 items-start', 'data-wx-stage': true },
                   h('div', { className: 'rounded-lg overflow-hidden border-2 w-full', style: { borderColor: sm.border, maxWidth: '420px', margin: '0 auto' } },
                     rkWeatheringSvg(h, state, __alloT, wxRock)
                   ),
-                  // Your trials on a climate map. This is an inquiry widget, so
-                  // the map starts as the student's own evidence only: each logged
-                  // trial is a dot coloured by what it got. The model's regions
-                  // appear only once the gate above is met (or for a teacher).
-                  (function () {
-                    var M = { W: 360, H: 216, x0: 46, x1: 350, y0: 10, y1: 180 };
-                    var xOf = function (mm) { return M.x0 + (mm / 3000) * (M.x1 - M.x0); };
-                    var yOf = function (sw) { return M.y1 - (sw / 50) * (M.y1 - M.y0); };
-                    var trials = wxLog.map(function (e, li) {
-                      if (!e || typeof e !== 'object') return null;
-                      var tsw = wxNum(e.t, 0, 50), tmm = wxNum(e.rm, 0, 3000);
-                      if (tmm == null) { var or = wxNum(e.r, 0, 500); tmm = or == null ? null : or * 6; }
-                      if (tsw == null || tmm == null) return null;
-                      var same = (e.rk || 'granite') === wxRock && Math.abs((wxNum(e.p, 3, 8) || 0) - rainPH) < 0.05;
-                      var tst = SM_ALL[e.st] ? e.st : 'minimal';
-                      return { n: li + 1, x: xOf(tmm), y: yOf(tsw), st: tst, ink: SM_ALL[tst].color, same: same };
-                    }).filter(Boolean);
-                    var anyHollow = trials.some(function (tr) { return !tr.same; });
-                    var cx = xOf(rainMm), cy = yOf(swing);
-                    var runs = [], labels = [];
-                    if (wxModelOn) {
-                      var NX = 60, NY = 40, cw = (M.x1 - M.x0) / NX, ch = (M.y1 - M.y0) / NY, tally = {};
-                      for (var j = 0; j < NY; j++) {
-                        var gsw = (j + 0.5) * 50 / NY, runAt = 0, runSt = null;
-                        for (var i = 0; i <= NX; i++) {
-                          var gst = i < NX ? wxClassify(gsw, (i + 0.5) * 3000 / NX, rainPH, wxRock) : null;
-                          if (gst) { var tt = tally[gst] || (tally[gst] = { n: 0, sx: 0, sy: 0, cells: [] }); tt.n++; tt.sx += i; tt.sy += j; tt.cells.push([i, j]); }
-                          if (gst !== runSt) { if (runSt) runs.push({ st: runSt, i0: runAt, i1: i, j: j, x: M.x0 + runAt * cw, y: M.y1 - (j + 1) * ch, w: (i - runAt) * cw, hh: ch }); runAt = i; runSt = gst; }
-                        }
+                  h('div', { className: 'space-y-3 min-w-0', 'data-wx-controls': true },
+                  h('div', { role:'status','aria-live':'polite','aria-atomic':true,'data-wx-live-result':true,className: 'p-3 rounded-lg text-center', style: { background: sm.bg, border: '2px solid ' + sm.border } },
+                    h('div', { className: 'text-base font-black', style: { color: sm.color } }, sm.label),
+                    h('div', { className: 'text-xs text-slate-700 mt-1' }, sm.desc),
+                    WX_NOTES[wxRock][state] ? h('div', { className: 'text-xs font-bold text-slate-800 mt-1.5', 'data-wx-rock-note': wxRock + '-' + state }, WX_NOTES[wxRock][state]) : null
+                  ),
+                  h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': __alloT('stem.rocks.weath_rock_group', 'Rock being weathered') },
+                    h('span', { className: 'text-xs font-black text-slate-700 mr-1' }, __alloT('stem.rocks.weath_rock_label', 'Rock:')),
+                    [['granite', t('stem.rocks.granite', 'Granite')], ['limestone', __alloT('stem.rocks.weath_rock_carbonate', 'Limestone or marble')], ['sandstone', t('stem.rocks.sandstone', 'Sandstone')]].map(function (opt) {
+                      var on = wxRock === opt[0];
+                      return h('button', { key: opt[0], type: 'button', 'aria-pressed': on, 'data-wx-rock': opt[0],
+                        onClick: function () { setIQ({ rock: opt[0] }); },
+                        className: 'px-2.5 py-1 min-h-[36px] rounded-lg text-xs font-bold border ' + (on ? 'bg-amber-800 border-amber-900 text-white' : 'bg-white border-slate-300 text-slate-800 hover:border-amber-500') }, opt[1]);
+                    })
+                  ),
+                                  // Try a place: sets rainfall and swing, with natural rain.
+                  h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': __alloT('stem.rocks.wx_places_aria', 'Try the climate of a place'), 'data-wx-places': true },
+                    h('span', { className: 'text-xs font-black text-slate-700 mr-1' }, __alloT('stem.rocks.wx_places_label', 'Try a place:')),
+                    WX_PLACES.map(function (p) {
+                      var on = swing === p.sw && rainMm === p.mm && Math.abs(rainPH - 5.6) < 0.01;
+                      return h('button', { key: p.id, type: 'button', 'aria-pressed': on, 'data-wx-place': p.id,
+                        onClick: function () { setIQ({ tempSwing: p.sw, rainMm: p.mm, pH: 5.6 }); },
+                        className: 'inline-flex items-center gap-1 px-2.5 py-1 min-h-[36px] rounded-lg text-xs font-bold border ' + (on ? 'bg-sky-800 border-sky-900 text-white' : 'bg-white border-slate-300 text-slate-800 hover:border-sky-600') },
+                        h('span', { 'aria-hidden': true }, p.icon), p.label);
+                    }),
+                    h('span', { className: 'text-xs text-slate-600' }, __alloT('stem.rocks.wx_places_note', 'Places use natural rain, pH 5.6.'))
+                  ),
+                  h('div', { className: 'grid gap-3 sm:grid-cols-3 md:grid-cols-1' },
+                    [{ k: 'tempSwing', v: swing, l: __alloT('stem.rocks.weath_temp_swing', 'Temp swing (\u00b0C)'), mn: 0, mx: 50, st: 1, scale: __alloT('stem.rocks.weath_swing_scale', 'How far it heats and cools. Big swings, and ice in cracks, split rock.') },
+                     { k: 'rainMm', v: rainMm, l: __alloT('stem.rocks.weath_rainfall', 'Rainfall (mm/yr)'), mn: 0, mx: 3000, st: 50, scale: __alloT('stem.rocks.weath_rain_scale', 'Desert under 250 · temperate about 600 to 1500 · rainforest over 2000') },
+                     { k: 'pH', v: rainPH, l: __alloT('stem.rocks.weath_rain_ph', 'Rain pH'), mn: 3, mx: 8, st: 0.1, scale: __alloT('stem.rocks.weath_ph_scale', '3 = strong acid rain · 5.6 = natural rain · 7 = neutral') }].map(function(s) {
+                      return h('div', { key: s.k },
+                        h('label', { htmlFor: 'wh-' + s.k, className: 'block text-xs font-bold text-slate-700' }, s.l + ': ', h('span', { className: 'font-mono text-amber-800' }, s.v)),
+                        h('input', { id: 'wh-' + s.k, type: 'range', min: s.mn, max: s.mx, step: s.st, value: s.v,
+                          onChange: function(e) { var p = {}; p[s.k] = parseFloat(e.target.value); setIQ(p); },
+                          className: 'w-full', 'aria-label': s.l }),
+                        s.scale ? h('p', { className: 'text-xs text-slate-600 leading-snug mt-0.5' }, s.scale) : null);
+                    })
+                  ),
+                  h('div', { className: 'flex gap-2 items-center flex-wrap' },
+                    h('button', { type: 'button', 'data-wx-log-action':true,onClick: function() { setIQ({ log: wxLog.concat([{ t: swing, rm: rainMm, p: rainPH, rk: wxRock, st: state }]).slice(-8) }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.rocks.wx_trial_saved','Trial saved.') + ' ' + sm.label + '. ' + Math.min(8,wxLog.length + 1) + ' ' + __alloT('stem.rocks.weath_log_title','Logged trials')); }, className: 'px-2 py-1 min-h-[44px] rounded bg-slate-100 text-xs font-bold text-slate-700 border border-slate-300' }, '\ud83d\udccb ' + __alloT('stem.rocks.weath_log', 'Log')),
+                    h('button', { type: 'button', onClick: function() { setIQ({ tempSwing: 20, rainMm: 1200, rainfall: null, pH: 5.6, rock: 'granite', log: [], modelOn: false, hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.rocks.wx_reset_notice','Weathering settings, trials, and explanations reset.')); }, className: 'px-2 py-1 min-h-[44px] rounded bg-white text-xs font-semibold text-slate-600 border border-slate-300' }, '\u21ba ' + __alloT('stem.rocks.weath_reset', 'Reset'))
+                  )
+                  )
+                ),
+                // Your trials on a climate map. This is an inquiry widget, so
+                // the map starts as the student's own evidence only: each logged
+                // trial is a dot coloured by what it got. The model's regions
+                // appear only once the gate above is met (or for a teacher).
+                (function () {
+                  var M = { W: 360, H: 216, x0: 46, x1: 350, y0: 10, y1: 180 };
+                  var xOf = function (mm) { return M.x0 + (mm / 3000) * (M.x1 - M.x0); };
+                  var yOf = function (sw) { return M.y1 - (sw / 50) * (M.y1 - M.y0); };
+                  var trials = wxLog.map(function (e, li) {
+                    if (!e || typeof e !== 'object') return null;
+                    var tsw = wxNum(e.t, 0, 50), tmm = wxNum(e.rm, 0, 3000);
+                    if (tmm == null) { var or = wxNum(e.r, 0, 500); tmm = or == null ? null : or * 6; }
+                    if (tsw == null || tmm == null) return null;
+                    var same = (e.rk || 'granite') === wxRock && Math.abs((wxNum(e.p, 3, 8) || 0) - rainPH) < 0.05;
+                    var tst = SM_ALL[e.st] ? e.st : 'minimal';
+                    return { n: li + 1, x: xOf(tmm), y: yOf(tsw), st: tst, ink: SM_ALL[tst].color, same: same };
+                  }).filter(Boolean);
+                  var anyHollow = trials.some(function (tr) { return !tr.same; });
+                  var cx = xOf(rainMm), cy = yOf(swing);
+                  var runs = [], labels = [];
+                  if (wxModelOn) {
+                    var NX = 60, NY = 40, cw = (M.x1 - M.x0) / NX, ch = (M.y1 - M.y0) / NY, tally = {};
+                    for (var j = 0; j < NY; j++) {
+                      var gsw = (j + 0.5) * 50 / NY, runAt = 0, runSt = null;
+                      for (var i = 0; i <= NX; i++) {
+                        var gst = i < NX ? wxClassify(gsw, (i + 0.5) * 3000 / NX, rainPH, wxRock) : null;
+                        if (gst) { var tt = tally[gst] || (tally[gst] = { n: 0, sx: 0, sy: 0, cells: [] }); tt.n++; tt.sx += i; tt.sy += j; tt.cells.push([i, j]); }
+                        if (gst !== runSt) { if (runSt) runs.push({ st: runSt, i0: runAt, i1: i, j: j, x: M.x0 + runAt * cw, y: M.y1 - (j + 1) * ch, w: (i - runAt) * cw, hh: ch }); runAt = i; runSt = gst; }
                       }
-                      // Each label sits wholly inside its own region, clear of
-                      // every pin and dot, as near the region's middle as it can.
-                      var marks = WX_PLACES.map(function (p) { return [xOf(p.mm), yOf(p.sw), 10]; })
-                        .concat(trials.map(function (tr) { return [tr.x, tr.y, 8.5]; })).concat([[cx, cy, 9.5]]);
-                      var stateAt = function (x, y) { return wxClassify((M.y1 - y) / (M.y1 - M.y0) * 50, (x - M.x0) / (M.x1 - M.x0) * 3000, rainPH, wxRock); };
-                      labels = Object.keys(tally).map(function (k) {
-                        var tk = tally[k], mx = M.x0 + (tk.sx / tk.n + 0.5) * cw, my = M.y1 - (tk.sy / tk.n + 0.5) * ch;
-                        var hw = WX_SHORT[k].length * 3.1 + 3, hh = 7, best = null, bd = Infinity;
-                        tk.cells.forEach(function (c) {
-                          var lx = M.x0 + (c[0] + 0.5) * cw, ly = M.y1 - (c[1] + 0.5) * ch;
-                          var dd = (lx - mx) * (lx - mx) + (ly - my) * (ly - my);
-                          if (dd >= bd) return;
-                          var l = lx - hw, r = lx + hw, tp = ly - hh, bt = ly + hh;
-                          if (l < M.x0 + 2 || r > M.x1 - 2 || tp < M.y0 + 1 || bt > M.y1 - 1) return;
-                          var pts = [[l, tp], [r, tp], [l, bt], [r, bt], [lx, tp], [lx, bt]];
-                          for (var q = 0; q < pts.length; q++) if (stateAt(pts[q][0], pts[q][1]) !== k) return;
-                          for (var o = 0; o < marks.length; o++) {
-                            var nx = Math.max(l, Math.min(r, marks[o][0])), ny = Math.max(tp, Math.min(bt, marks[o][1]));
-                            if ((nx - marks[o][0]) * (nx - marks[o][0]) + (ny - marks[o][1]) * (ny - marks[o][1]) < marks[o][2] * marks[o][2]) return;
-                          }
-                          bd = dd; best = [lx, ly];
-                        });
-                        return best ? { st: k, x: best[0], y: best[1] + 3.7 } : null;
-                      }).filter(Boolean);
                     }
-                    // Where the example places land on this map, in words: the
-                    // model's answer for anyone who cannot see the colours.
-                    var placeWords = WX_PLACES.map(function (p) { return p.label + ': ' + WX_SHORT[wxClassify(p.sw, p.mm, rainPH, wxRock)]; }).join(' · ');
-                    var mapAria = __alloT('stem.rocks.wx_map_aria_lead', 'Climate map: rainfall across, 0 to 3000 mm a year; temperature swing up, 0 to 50 degrees.') + ' ' +
-                      __alloT('stem.rocks.wx_map_you', 'Your climate') + ': ' + rainMm + ' mm, ' + swing + ' °C. ' +
-                      trials.length + ' ' + __alloT('stem.rocks.wx_map_aria_trials', 'logged trials, listed below.') +
-                      (wxModelOn ? ' ' + __alloT('stem.rocks.wx_model_aria', 'The model is shown. Where the places land:') + ' ' + placeWords + '.' : '');
-                    return h('div', { className: 'rounded-lg border-2 border-slate-200 bg-white p-2', 'data-wx-map': trials.length, 'data-wx-model': wxModelOn ? 'on' : 'off' },
-                      h('div', { className: 'text-[0.75rem] font-black text-slate-800' }, '\u{1F5FA}\u{FE0F} ' + __alloT('stem.rocks.wx_map_title', 'Your trials on a climate map')),
-                      h('p', { className: 'text-[0.6875rem] text-slate-700 leading-snug mb-1' }, __alloT('stem.rocks.wx_map_hint', 'Each logged trial is a dot, coloured by what won. Log trials in different climates and look for a pattern. Click the map to try that climate.')),
-                      h('svg', { viewBox: '0 0 ' + M.W + ' ' + M.H, width: '100%', role: 'img', 'aria-label': mapAria, style: { display: 'block', cursor: 'crosshair', maxWidth: 520, margin: '0 auto' },
-                        onClick: function (ev) {
-                          try {
-                            var r = ev.currentTarget.getBoundingClientRect();
-                            if (!r.width || !r.height) return;
-                            var vx = (ev.clientX - r.left) / r.width * M.W, vy = (ev.clientY - r.top) / r.height * M.H;
-                            if (vx < M.x0 || vx > M.x1 || vy < M.y0 || vy > M.y1) return;
-                            setIQ({ rainMm: Math.round((vx - M.x0) / (M.x1 - M.x0) * 60) * 50, tempSwing: Math.round((M.y1 - vy) / (M.y1 - M.y0) * 50) });
-                          } catch (err) {}
-                        } },
-                        h('rect', { x: M.x0, y: M.y0, width: M.x1 - M.x0, height: M.y1 - M.y0, fill: '#f8fafc' }),
-                        runs.map(function (ru, k) {
-                          return h('rect', { key: 'r' + k, 'data-wx-run': ru.st, x: ru.x, y: ru.y, width: ru.w, height: ru.hh + 0.4, fill: WX_FILL[ru.st] });
-                        }),
-                        [500, 1000, 1500, 2000, 2500].map(function (v) { return h('line', { key: 'gx' + v, x1: xOf(v), y1: M.y0, x2: xOf(v), y2: M.y1, stroke: '#e2e8f0', strokeWidth: 1 }); }),
-                        [10, 20, 30, 40].map(function (v) { return h('line', { key: 'gy' + v, x1: M.x0, y1: yOf(v), x2: M.x1, y2: yOf(v), stroke: '#e2e8f0', strokeWidth: 1 }); }),
-                        h('line', { x1: M.x0, y1: M.y1, x2: M.x1, y2: M.y1, stroke: '#475569', strokeWidth: 1.2 }),
-                        h('line', { x1: M.x0, y1: M.y0, x2: M.x0, y2: M.y1, stroke: '#475569', strokeWidth: 1.2 }),
-                        [0, 1000, 2000, 3000].map(function (v) { return h('text', { key: 'x' + v, x: xOf(v), y: M.y1 + 12, textAnchor: v === 3000 ? 'end' : v === 0 ? 'start' : 'middle', fontSize: 9, fill: '#334155' }, String(v)); }),
-                        [0, 25, 50].map(function (v) { return h('text', { key: 'y' + v, x: M.x0 - 5, y: yOf(v) + (v === 50 ? 7 : v === 0 ? 0 : 3), textAnchor: 'end', fontSize: 9, fill: '#334155' }, String(v)); }),
-                        h('text', { x: (M.x0 + M.x1) / 2, y: M.H - 6, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: '#1e293b' }, __alloT('stem.rocks.wx_map_x', 'Rainfall (mm a year)')),
-                        h('text', { x: 12, y: (M.y0 + M.y1) / 2, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: '#1e293b', transform: 'rotate(-90 12 ' + (M.y0 + M.y1) / 2 + ')' }, __alloT('stem.rocks.wx_map_y', 'Temperature swing (°C)')),
-                        labels.map(function (lb) {
-                          return h('text', { key: 'l' + lb.st, 'data-wx-region': lb.st, x: lb.x, y: lb.y, textAnchor: 'middle', fontSize: 10.5, fontWeight: 800, fill: WX_INK[lb.st], stroke: '#ffffff', strokeWidth: 2.5, paintOrder: 'stroke', style: { pointerEvents: 'none' } }, WX_SHORT[lb.st]);
-                        }),
-                        trials.length === 0 && !wxModelOn ? h('text', { x: (M.x0 + M.x1) / 2, y: M.y0 + 22, textAnchor: 'middle', fontSize: 10, fill: '#475569', 'data-wx-map-empty': true }, __alloT('stem.rocks.wx_map_empty', 'Log a trial and it lands here as a dot.')) : null,
-                        WX_PLACES.map(function (p) {
-                          return h('g', { key: 'p' + p.id, 'data-wx-pin': p.id, 'aria-hidden': true, style: { pointerEvents: 'none' } },
-                            h('circle', { cx: xOf(p.mm), cy: yOf(p.sw), r: 8.5, fill: '#ffffff', stroke: '#94a3b8', strokeWidth: 1 }),
-                            h('text', { x: xOf(p.mm), y: yOf(p.sw) + 3.8, textAnchor: 'middle', fontSize: 10.5 }, p.icon));
-                        }),
-                        h('g', { 'data-wx-you': rainMm + ':' + swing, style: { pointerEvents: 'none' } },
-                          h('line', { x1: cx, y1: cy, x2: cx, y2: M.y1, stroke: '#0f172a', strokeWidth: 1, strokeDasharray: '3 2' }),
-                          h('line', { x1: M.x0, y1: cy, x2: cx, y2: cy, stroke: '#0f172a', strokeWidth: 1, strokeDasharray: '3 2' }),
-                          h('circle', { cx: cx, cy: cy, r: 7.5, fill: 'none', stroke: '#0f172a', strokeWidth: 2.5 })),
-                        // Dots last, so a trial is never hidden under the marker.
-                        trials.map(function (tr) {
-                          return h('g', { key: 't' + tr.n, 'data-wx-trial': tr.n + ':' + (tr.same ? 'same' : 'other'), style: { pointerEvents: 'none' } },
-                            wxShape(tr.st, tr.x, tr.y, 8, { 'data-wx-shape': tr.st, fill: tr.same ? tr.ink : '#ffffff', stroke: tr.same ? '#ffffff' : tr.ink, strokeWidth: tr.same ? 1.2 : 2, strokeDasharray: tr.same ? null : '2.5 1.5' }),
-                            h('text', { x: tr.x, y: tr.y + (tr.st === 'minimal' ? 4 : 3), textAnchor: 'middle', fontSize: 8, fontWeight: 800, fill: tr.same ? '#ffffff' : '#0f172a' }, String(tr.n)));
-                        })
-                      ),
-                      h('div', { className: 'flex flex-wrap gap-x-3 gap-y-1 mt-1 text-[0.6875rem] text-slate-800' },
-                        ['chemDom', 'physDom', 'mixed', 'minimal'].map(function (k) {
-                          return h('span', { key: k, className: 'inline-flex items-center gap-1' },
-                            h('svg', { 'aria-hidden': true, width: 13, height: 13, viewBox: '0 0 18 18', 'data-wx-key-shape': k }, wxModelOn ? h('rect', { width: 18, height: 18, rx: 3, fill: WX_FILL[k] }) : null, wxShape(k, 9, 9.5, 8, { fill: SM_ALL[k].color })),
-                            WX_SHORT[k]);
-                        }),
-                        h('span', { className: 'inline-flex items-center gap-1' },
-                          h('span', { 'aria-hidden': true, style: { display: 'inline-block', width: 11, height: 11, borderRadius: 99, background: '#ffffff', border: '2.5px solid #0f172a' } }),
-                          __alloT('stem.rocks.wx_map_you', 'Your climate'))),
-                      anyHollow ? h('p', { className: 'text-[0.6875rem] text-slate-700 leading-snug mt-1', 'data-wx-hollow-note': true }, wxModelOn
-                        ? __alloT('stem.rocks.wx_map_hollow_model', 'A hollow dot was logged with another rock or rain pH, so these colours are not its answer.')
-                        : __alloT('stem.rocks.wx_map_hollow', 'A hollow dot was logged with another rock or rain pH.')) : null,
-                      h('div', { className: 'mt-2 rounded-lg border p-2 ' + (wxModelOpen ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'), 'data-wx-model-gate': wxModelOpen ? 'open' : 'locked' },
-                        h('button', { type: 'button', disabled: !wxModelOpen, 'aria-pressed': wxModelOn, 'data-wx-model-toggle': true,
-                          onClick: function () { if (wxModelOpen) setIQ({ modelOn: !wxModelOn }); },
-                          className: 'px-3 py-1 min-h-[36px] rounded-lg text-[0.75rem] font-bold border ' + (!wxModelOpen ? 'bg-slate-100 border-slate-300 text-slate-600 cursor-not-allowed' : wxModelOn ? 'bg-white border-emerald-700 text-emerald-900' : 'bg-emerald-700 border-emerald-800 text-white hover:bg-emerald-800') },
-                          (wxModelOpen ? '' : '🔒 ') + (wxModelOn ? __alloT('stem.rocks.wx_model_hide', 'Hide the model') : __alloT('stem.rocks.wx_model_show', 'Compare with the model'))),
-                        wxTeacher ? h('p', { className: 'text-[0.6875rem] text-slate-700 mt-1', 'data-wx-model-teacher': true }, __alloT('stem.rocks.wx_model_teacher', 'Teacher view: the model is open to you without the steps.')) : null,
-                        !wxModelOpen ? h('div', { className: 'mt-1.5 space-y-0.5 text-[0.6875rem] text-slate-800' },
-                          h('p', { className: 'font-bold' }, __alloT('stem.rocks.wx_model_gate', 'The model shows where each kind of weathering wins. Find your own pattern first:')),
-                          h('p', { 'data-wx-gate-step': 'evidence:' + (wxEvidenceOk ? 'done' : 'todo'), className: 'flex items-start gap-1.5' }, wxGateMark(wxEvidenceOk), h('span', null,
-                            __alloT('stem.rocks.wx_gate_evidence', 'Log 4 trials that get at least 2 different results') + ' (' + wxGood.length + ' ' + __alloT('stem.rocks.wx_gate_logged', 'logged') + ', ' + wxKinds + ' ' + __alloT('stem.rocks.wx_gate_kinds', 'different') + ')')),
-                          h('p', { 'data-wx-gate-step': 'explain:' + (wxExplainOk ? 'done' : 'todo'), className: 'flex items-start gap-1.5' }, wxGateMark(wxExplainOk), h('span', null,
-                            __alloT('stem.rocks.wx_gate_explain', 'Tick "I understand" below and explain the pattern in your own words')))) : null,
-                        wxModelOn ? h('div', { className: 'mt-1.5 text-[0.6875rem] text-slate-800 leading-snug', 'data-wx-model-notes': true },
-                          h('p', null, __alloT('stem.rocks.wx_model_compare', 'This is the model\'s answer for this rock and this rain pH. Where does it agree with your explanation, and what surprised you? Change the rock or the rain pH and watch the colours move.')),
-                          h('p', { className: 'mt-1', 'data-wx-model-places': true }, h('span', { className: 'font-bold' }, __alloT('stem.rocks.wx_model_places', 'Where the places land:') + ' '), placeWords)) : null
-                      )
-                    );
-                  })()
-                ),
-                h('div', { role:'status','aria-live':'polite','aria-atomic':true,'data-wx-live-result':true,className: 'p-3 rounded-lg text-center', style: { background: sm.bg, border: '2px solid ' + sm.border } },
-                  h('div', { className: 'text-base font-black', style: { color: sm.color } }, sm.label),
-                  h('div', { className: 'text-[0.6875rem] text-slate-700 mt-1' }, sm.desc),
-                  WX_NOTES[wxRock][state] ? h('div', { className: 'text-[0.6875rem] font-bold text-slate-800 mt-1.5', 'data-wx-rock-note': wxRock + '-' + state }, WX_NOTES[wxRock][state]) : null
-                ),
-                h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': __alloT('stem.rocks.weath_rock_group', 'Rock being weathered') },
-                  h('span', { className: 'text-[0.6875rem] font-black text-slate-700 mr-1' }, __alloT('stem.rocks.weath_rock_label', 'Rock:')),
-                  [['granite', t('stem.rocks.granite', 'Granite')], ['limestone', __alloT('stem.rocks.weath_rock_carbonate', 'Limestone or marble')], ['sandstone', t('stem.rocks.sandstone', 'Sandstone')]].map(function (opt) {
-                    var on = wxRock === opt[0];
-                    return h('button', { key: opt[0], type: 'button', 'aria-pressed': on, 'data-wx-rock': opt[0],
-                      onClick: function () { setIQ({ rock: opt[0] }); },
-                      className: 'px-2.5 py-1 min-h-[36px] rounded-lg text-[0.6875rem] font-bold border ' + (on ? 'bg-amber-800 border-amber-900 text-white' : 'bg-white border-slate-300 text-slate-800 hover:border-amber-500') }, opt[1]);
-                  })
-                ),
-                                // Try a place: sets rainfall and swing, with natural rain.
-                h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': __alloT('stem.rocks.wx_places_aria', 'Try the climate of a place'), 'data-wx-places': true },
-                  h('span', { className: 'text-[0.6875rem] font-black text-slate-700 mr-1' }, __alloT('stem.rocks.wx_places_label', 'Try a place:')),
-                  WX_PLACES.map(function (p) {
-                    var on = swing === p.sw && rainMm === p.mm && Math.abs(rainPH - 5.6) < 0.01;
-                    return h('button', { key: p.id, type: 'button', 'aria-pressed': on, 'data-wx-place': p.id,
-                      onClick: function () { setIQ({ tempSwing: p.sw, rainMm: p.mm, pH: 5.6 }); },
-                      className: 'inline-flex items-center gap-1 px-2.5 py-1 min-h-[36px] rounded-lg text-[0.6875rem] font-bold border ' + (on ? 'bg-sky-800 border-sky-900 text-white' : 'bg-white border-slate-300 text-slate-800 hover:border-sky-600') },
-                      h('span', { 'aria-hidden': true }, p.icon), p.label);
-                  }),
-                  h('span', { className: 'text-[0.625rem] text-slate-600' }, __alloT('stem.rocks.wx_places_note', 'Places use natural rain, pH 5.6.'))
-                ),
-                h('div', { className: 'grid gap-3 sm:grid-cols-3' },
-                  [{ k: 'tempSwing', v: swing, l: __alloT('stem.rocks.weath_temp_swing', 'Temp swing (\u00b0C)'), mn: 0, mx: 50, st: 1, scale: __alloT('stem.rocks.weath_swing_scale', 'How far it heats and cools. Big swings, and ice in cracks, split rock.') },
-                   { k: 'rainMm', v: rainMm, l: __alloT('stem.rocks.weath_rainfall', 'Rainfall (mm/yr)'), mn: 0, mx: 3000, st: 50, scale: __alloT('stem.rocks.weath_rain_scale', 'Desert under 250 · temperate about 600 to 1500 · rainforest over 2000') },
-                   { k: 'pH', v: rainPH, l: __alloT('stem.rocks.weath_rain_ph', 'Rain pH'), mn: 3, mx: 8, st: 0.1, scale: __alloT('stem.rocks.weath_ph_scale', '3 = strong acid rain · 5.6 = natural rain · 7 = neutral') }].map(function(s) {
-                    return h('div', { key: s.k },
-                      h('label', { htmlFor: 'wh-' + s.k, className: 'block text-[0.6875rem] font-bold text-slate-700' }, s.l + ': ', h('span', { className: 'font-mono text-amber-800' }, s.v)),
-                      h('input', { id: 'wh-' + s.k, type: 'range', min: s.mn, max: s.mx, step: s.st, value: s.v,
-                        onChange: function(e) { var p = {}; p[s.k] = parseFloat(e.target.value); setIQ(p); },
-                        className: 'w-full', 'aria-label': s.l }),
-                      s.scale ? h('p', { className: 'text-[0.625rem] text-slate-600 leading-snug mt-0.5' }, s.scale) : null);
-                  })
-                ),
-                h('div', { className: 'flex gap-2 items-center flex-wrap' },
-                  h('button', { type: 'button', 'data-wx-log-action':true,onClick: function() { setIQ({ log: wxLog.concat([{ t: swing, rm: rainMm, p: rainPH, rk: wxRock, st: state }]).slice(-8) }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.rocks.wx_trial_saved','Trial saved.') + ' ' + sm.label + '. ' + Math.min(8,wxLog.length + 1) + ' ' + __alloT('stem.rocks.weath_log_title','Logged trials')); }, className: 'px-2 py-1 min-h-[44px] rounded bg-slate-100 text-[0.6875rem] font-bold text-slate-700 border border-slate-300' }, '\ud83d\udccb ' + __alloT('stem.rocks.weath_log', 'Log')),
-                  h('button', { type: 'button', onClick: function() { setIQ({ tempSwing: 20, rainMm: 1200, rainfall: null, pH: 5.6, rock: 'granite', log: [], modelOn: false, hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.rocks.wx_reset_notice','Weathering settings, trials, and explanations reset.')); }, className: 'px-2 py-1 min-h-[44px] rounded bg-white text-[0.6875rem] font-semibold text-slate-600 border border-slate-300' }, '\u21ba ' + __alloT('stem.rocks.weath_reset', 'Reset'))
-                ),
+                    // Each label sits wholly inside its own region, clear of
+                    // every pin and dot, as near the region's middle as it can.
+                    var marks = WX_PLACES.map(function (p) { return [xOf(p.mm), yOf(p.sw), 12.5]; })
+                      .concat(trials.map(function (tr) { return [tr.x, tr.y, 12.5]; })).concat([[cx, cy, 9.5]]);
+                    var stateAt = function (x, y) { return wxClassify((M.y1 - y) / (M.y1 - M.y0) * 50, (x - M.x0) / (M.x1 - M.x0) * 3000, rainPH, wxRock); };
+                    labels = Object.keys(tally).map(function (k) {
+                      var tk = tally[k], mx = M.x0 + (tk.sx / tk.n + 0.5) * cw, my = M.y1 - (tk.sy / tk.n + 0.5) * ch;
+                      var hw = WX_SHORT[k].length * 3.1 + 3, hh = 7, best = null, bd = Infinity;
+                      tk.cells.forEach(function (c) {
+                        var lx = M.x0 + (c[0] + 0.5) * cw, ly = M.y1 - (c[1] + 0.5) * ch;
+                        var dd = (lx - mx) * (lx - mx) + (ly - my) * (ly - my);
+                        if (dd >= bd) return;
+                        var l = lx - hw, r = lx + hw, tp = ly - hh, bt = ly + hh;
+                        if (l < M.x0 + 2 || r > M.x1 - 2 || tp < M.y0 + 1 || bt > M.y1 - 1) return;
+                        var pts = [[l, tp], [r, tp], [l, bt], [r, bt], [lx, tp], [lx, bt]];
+                        for (var q = 0; q < pts.length; q++) if (stateAt(pts[q][0], pts[q][1]) !== k) return;
+                        for (var o = 0; o < marks.length; o++) {
+                          var nx = Math.max(l, Math.min(r, marks[o][0])), ny = Math.max(tp, Math.min(bt, marks[o][1]));
+                          if ((nx - marks[o][0]) * (nx - marks[o][0]) + (ny - marks[o][1]) * (ny - marks[o][1]) < marks[o][2] * marks[o][2]) return;
+                        }
+                        bd = dd; best = [lx, ly];
+                      });
+                      return best ? { st: k, x: best[0], y: best[1] + 3.7 } : null;
+                    }).filter(Boolean);
+                  }
+                  // Where the example places land on this map, in words: the
+                  // model's answer for anyone who cannot see the colours.
+                  var placeWords = WX_PLACES.map(function (p) { return p.label + ': ' + WX_SHORT[wxClassify(p.sw, p.mm, rainPH, wxRock)]; }).join(' · ');
+                  var mapAria = __alloT('stem.rocks.wx_map_aria_lead', 'Climate map: rainfall across, 0 to 3000 mm a year; temperature swing up, 0 to 50 degrees.') + ' ' +
+                    __alloT('stem.rocks.wx_map_you', 'Your climate') + ': ' + rainMm + ' mm, ' + swing + ' °C. ' +
+                    trials.length + ' ' + __alloT('stem.rocks.wx_map_aria_trials', 'logged trials, listed below.') +
+                    (wxModelOn ? ' ' + __alloT('stem.rocks.wx_model_aria', 'The model is shown. Where the places land:') + ' ' + placeWords + '.' : '');
+                  return h('div', { className: 'rounded-lg border-2 border-slate-200 bg-white p-2', 'data-wx-map': trials.length, 'data-wx-model': wxModelOn ? 'on' : 'off' },
+                    h('div', { className: 'text-[0.75rem] font-black text-slate-800' }, '\u{1F5FA}\u{FE0F} ' + __alloT('stem.rocks.wx_map_title', 'Your trials on a climate map')),
+                    h('p', { className: 'text-xs text-slate-700 leading-snug mb-1' }, __alloT('stem.rocks.wx_map_hint', 'Each logged trial is a dot, coloured by what won. Log trials in different climates and look for a pattern. Click the map to try that climate.')),
+                    h('svg', { viewBox: '0 0 ' + M.W + ' ' + M.H, width: '100%', role: 'img', 'aria-label': mapAria, style: { display: 'block', cursor: 'crosshair', maxWidth: 520, margin: '0 auto' },
+                      onClick: function (ev) {
+                        try {
+                          var r = ev.currentTarget.getBoundingClientRect();
+                          if (!r.width || !r.height) return;
+                          var vx = (ev.clientX - r.left) / r.width * M.W, vy = (ev.clientY - r.top) / r.height * M.H;
+                          if (vx < M.x0 || vx > M.x1 || vy < M.y0 || vy > M.y1) return;
+                          setIQ({ rainMm: Math.round((vx - M.x0) / (M.x1 - M.x0) * 60) * 50, tempSwing: Math.round((M.y1 - vy) / (M.y1 - M.y0) * 50) });
+                        } catch (err) {}
+                      } },
+                      h('rect', { x: M.x0, y: M.y0, width: M.x1 - M.x0, height: M.y1 - M.y0, fill: '#f8fafc' }),
+                      runs.map(function (ru, k) {
+                        return h('rect', { key: 'r' + k, 'data-wx-run': ru.st, x: ru.x, y: ru.y, width: ru.w, height: ru.hh + 0.4, fill: WX_FILL[ru.st] });
+                      }),
+                      [500, 1000, 1500, 2000, 2500].map(function (v) { return h('line', { key: 'gx' + v, x1: xOf(v), y1: M.y0, x2: xOf(v), y2: M.y1, stroke: '#e2e8f0', strokeWidth: 1 }); }),
+                      [10, 20, 30, 40].map(function (v) { return h('line', { key: 'gy' + v, x1: M.x0, y1: yOf(v), x2: M.x1, y2: yOf(v), stroke: '#e2e8f0', strokeWidth: 1 }); }),
+                      h('line', { x1: M.x0, y1: M.y1, x2: M.x1, y2: M.y1, stroke: '#475569', strokeWidth: 1.2 }),
+                      h('line', { x1: M.x0, y1: M.y0, x2: M.x0, y2: M.y1, stroke: '#475569', strokeWidth: 1.2 }),
+                      [0, 1000, 2000, 3000].map(function (v) { return h('text', { key: 'x' + v, x: xOf(v), y: M.y1 + 14, textAnchor: v === 3000 ? 'end' : v === 0 ? 'start' : 'middle', fontSize: 13, fill: '#334155' }, String(v)); }),
+                      [0, 25, 50].map(function (v) { return h('text', { key: 'y' + v, x: M.x0 - 5, y: yOf(v) + (v === 50 ? 9 : v === 0 ? 0 : 4), textAnchor: 'end', fontSize: 13, fill: '#334155' }, String(v)); }),
+                      h('text', { x: (M.x0 + M.x1) / 2, y: M.H - 4, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: '#1e293b' }, __alloT('stem.rocks.wx_map_x', 'Rainfall (mm a year)')),
+                      h('text', { x: 13, y: (M.y0 + M.y1) / 2, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: '#1e293b', transform: 'rotate(-90 13 ' + (M.y0 + M.y1) / 2 + ')' }, __alloT('stem.rocks.wx_map_y', 'Temperature swing (°C)')),
+                      labels.map(function (lb) {
+                        return h('text', { key: 'l' + lb.st, 'data-wx-region': lb.st, x: lb.x, y: lb.y, textAnchor: 'middle', fontSize: 10.5, fontWeight: 800, fill: WX_INK[lb.st], stroke: '#ffffff', strokeWidth: 2.5, paintOrder: 'stroke', style: { pointerEvents: 'none' } }, WX_SHORT[lb.st]);
+                      }),
+                      trials.length === 0 && !wxModelOn ? h('text', { x: (M.x0 + M.x1) / 2, y: M.y0 + 22, textAnchor: 'middle', fontSize: 13, fill: '#475569', 'data-wx-map-empty': true }, __alloT('stem.rocks.wx_map_empty', 'Log a trial and it lands here as a dot.')) : null,
+                      WX_PLACES.map(function (p) {
+                        return h('g', { key: 'p' + p.id, 'data-wx-pin': p.id, 'aria-hidden': true, style: { pointerEvents: 'none' } },
+                          h('circle', { cx: xOf(p.mm), cy: yOf(p.sw), r: 11, fill: '#ffffff', stroke: '#64748b', strokeWidth: 1.2 }),
+                          h('text', { x: xOf(p.mm), y: yOf(p.sw) + 5, textAnchor: 'middle', fontSize: 14 }, p.icon));
+                      }),
+                      h('g', { 'data-wx-you': rainMm + ':' + swing, style: { pointerEvents: 'none' } },
+                        h('line', { x1: cx, y1: cy, x2: cx, y2: M.y1, stroke: '#0f172a', strokeWidth: 1, strokeDasharray: '3 2' }),
+                        h('line', { x1: M.x0, y1: cy, x2: cx, y2: cy, stroke: '#0f172a', strokeWidth: 1, strokeDasharray: '3 2' }),
+                        h('circle', { cx: cx, cy: cy, r: 7.5, fill: 'none', stroke: '#0f172a', strokeWidth: 2.5 })),
+                      // Dots last, so a trial is never hidden under the marker.
+                      trials.map(function (tr) {
+                        return h('g', { key: 't' + tr.n, 'data-wx-trial': tr.n + ':' + (tr.same ? 'same' : 'other'), style: { pointerEvents: 'none' } },
+                          wxShape(tr.st, tr.x, tr.y, 12, { 'data-wx-shape': tr.st, fill: tr.same ? tr.ink : '#ffffff', stroke: tr.same ? '#ffffff' : tr.ink, strokeWidth: tr.same ? 1.2 : 2, strokeDasharray: tr.same ? null : '2.5 1.5' }),
+                          h('text', { x: tr.x, y: tr.y + (tr.st === 'minimal' ? 6 : 5), textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: tr.same ? '#ffffff' : '#0f172a' }, String(tr.n)));
+                      })
+                    ),
+                    h('div', { className: 'flex flex-wrap gap-x-3 gap-y-1 mt-1 text-xs text-slate-800' },
+                      ['chemDom', 'physDom', 'mixed', 'minimal'].map(function (k) {
+                        return h('span', { key: k, className: 'inline-flex items-center gap-1' },
+                          h('svg', { 'aria-hidden': true, width: 13, height: 13, viewBox: '0 0 18 18', 'data-wx-key-shape': k }, wxModelOn ? h('rect', { width: 18, height: 18, rx: 3, fill: WX_FILL[k] }) : null, wxShape(k, 9, 9.5, 8, { fill: SM_ALL[k].color })),
+                          WX_SHORT[k]);
+                      }),
+                      h('span', { className: 'inline-flex items-center gap-1' },
+                        h('span', { 'aria-hidden': true, style: { display: 'inline-block', width: 11, height: 11, borderRadius: 99, background: '#ffffff', border: '2.5px solid #0f172a' } }),
+                        __alloT('stem.rocks.wx_map_you', 'Your climate'))),
+                    // The pins are pictures; say in words which place each one is.
+                    h('p', { className: 'text-xs text-slate-800 mt-1', 'data-wx-pin-key': true },
+                      __alloT('stem.rocks.wx_map_pins', 'Pins show the places you can try:') + ' ' + WX_PLACES.map(function (p) { return p.icon + ' ' + p.label; }).join(' · ')),
+                    anyHollow ? h('p', { className: 'text-xs text-slate-700 leading-snug mt-1', 'data-wx-hollow-note': true }, wxModelOn
+                      ? __alloT('stem.rocks.wx_map_hollow_model', 'A hollow dot was logged with another rock or rain pH, so these colours are not its answer.')
+                      : __alloT('stem.rocks.wx_map_hollow', 'A hollow dot was logged with another rock or rain pH.')) : null,
+                    h('div', { className: 'mt-2 rounded-lg border p-2 ' + (wxModelOpen ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'), 'data-wx-model-gate': wxModelOpen ? 'open' : 'locked' },
+                      h('button', { type: 'button', disabled: !wxModelOpen, 'aria-pressed': wxModelOn, 'data-wx-model-toggle': true,
+                        onClick: function () { if (wxModelOpen) setIQ({ modelOn: !wxModelOn }); },
+                        className: 'px-3 py-1 min-h-[36px] rounded-lg text-[0.75rem] font-bold border ' + (!wxModelOpen ? 'bg-slate-100 border-slate-300 text-slate-600 cursor-not-allowed' : wxModelOn ? 'bg-white border-emerald-700 text-emerald-900' : 'bg-emerald-700 border-emerald-800 text-white hover:bg-emerald-800') },
+                        (wxModelOpen ? '' : '🔒 ') + (wxModelOn ? __alloT('stem.rocks.wx_model_hide', 'Hide the model') : __alloT('stem.rocks.wx_model_show', 'Compare with the model'))),
+                      wxTeacher ? h('p', { className: 'text-xs text-slate-700 mt-1', 'data-wx-model-teacher': true }, __alloT('stem.rocks.wx_model_teacher', 'Teacher view: the model is open to you without the steps.')) : null,
+                      !wxModelOpen ? h('div', { className: 'mt-1.5 space-y-0.5 text-xs text-slate-800' },
+                        h('p', { className: 'font-bold' }, __alloT('stem.rocks.wx_model_gate', 'The model shows where each kind of weathering wins. Find your own pattern first:')),
+                        h('p', { 'data-wx-gate-step': 'evidence:' + (wxEvidenceOk ? 'done' : 'todo'), className: 'flex items-start gap-1.5' }, wxGateMark(wxEvidenceOk), h('span', null,
+                          __alloT('stem.rocks.wx_gate_evidence', 'Log 4 trials that get at least 2 different results') + ' (' + wxGood.length + ' ' + __alloT('stem.rocks.wx_gate_logged', 'logged') + ', ' + wxKinds + ' ' + __alloT('stem.rocks.wx_gate_kinds', 'different') + ')')),
+                        h('p', { 'data-wx-gate-step': 'explain:' + (wxExplainOk ? 'done' : 'todo'), className: 'flex items-start gap-1.5' }, wxGateMark(wxExplainOk), h('span', null,
+                          __alloT('stem.rocks.wx_gate_explain', 'Tick "I understand" below and explain the pattern in your own words')))) : null,
+                      wxModelOn ? h('div', { className: 'mt-1.5 text-xs text-slate-800 leading-snug', 'data-wx-model-notes': true },
+                        h('p', null, __alloT('stem.rocks.wx_model_compare', 'This is the model\'s answer for this rock and this rain pH. Where does it agree with your explanation, and what surprised you? Change the rock or the rain pH and watch the colours move.')),
+                        h('p', { className: 'mt-1', 'data-wx-model-places': true }, h('span', { className: 'font-bold' }, __alloT('stem.rocks.wx_model_places', 'Where the places land:') + ' '), placeWords)) : null
+                    )
+                  );
+                })(),
                 // The Log button has always written iq.log — and nothing has ever
                 // rendered it. Clicking it stored a trial and showed the student
                 // nothing, so the affordance read as broken. Comparing trials IS
@@ -16376,24 +16548,24 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     // The log keeps the last 8 (see the Log button's slice). Say so
                     // when it is full, rather than silently dropping the oldest
                     // trial out from under a student who is comparing runs.
-                    h('span', { className: 'text-[0.6875rem] font-black text-slate-700' },
+                    h('span', { className: 'text-xs font-black text-slate-700' },
                       '📋 ' + __alloT('stem.rocks.weath_log_title', 'Logged trials') + ' (' + wxLog.length + ')' +
                       (wxLog.length >= 8 ? ' · ' + __alloT('stem.rocks.weath_log_capped', 'showing the last 8') : '')),
                     h('button', {
                       type: 'button',
                       onClick: function() { setIQ({ log: [] }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.rocks.wx_log_cleared','Logged trials cleared. Your settings and explanations are unchanged.')); rkRevealSoon('[data-wx-log-action]'); },
-                      className: 'min-h-[44px] px-2 text-[0.625rem] font-bold text-slate-700 underline hover:text-slate-900'
+                      className: 'min-h-[44px] px-2 text-xs font-bold text-slate-700 underline hover:text-slate-900'
                     }, __alloT('stem.rocks.weath_log_clear', 'Clear'))
                   ),
                   h('ul', { className: 'space-y-1' }, wxLog.map(function(entry, li) {
                     if (!entry || typeof entry !== 'object') return null;
                     var em = SM_ALL[entry.st] || SM_ALL.minimal;
                     var entryMm = entry.rm != null ? entry.rm : (entry.r != null && isFinite(Number(entry.r)) ? Number(entry.r) * 6 : '?');
-                    return h('li', { key: li, className: 'flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem]' },
+                    return h('li', { key: li, className: 'flex flex-wrap items-center gap-x-2 gap-y-1 text-xs' },
                       // The number of its dot on the map.
-                      h('svg', { 'aria-hidden': true, width: 20, height: 20, viewBox: '0 0 20 20', className: 'shrink-0', 'data-wx-log-badge': (SM_ALL[entry.st] ? entry.st : 'minimal') },
-                        wxShape(SM_ALL[entry.st] ? entry.st : 'minimal', 10, 10.5, 9, { fill: em.color }),
-                        h('text', { x: 10, y: entry.st === 'minimal' ? 15 : 14, textAnchor: 'middle', fontSize: 9, fontWeight: 800, fill: '#ffffff' }, String(li + 1))),
+                      h('svg', { 'aria-hidden': true, width: 26, height: 26, viewBox: '0 0 26 26', className: 'shrink-0', 'data-wx-log-badge': (SM_ALL[entry.st] ? entry.st : 'minimal') },
+                        wxShape(SM_ALL[entry.st] ? entry.st : 'minimal', 13, 13.5, 12, { fill: em.color }),
+                        h('text', { x: 13, y: entry.st === 'minimal' ? 19 : 18, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: '#ffffff' }, String(li + 1))),
                       h('span', { className: 'font-mono text-slate-700 min-w-0' },
                         (__alloT('stem.rocks.weath_log_temp', 'ΔT') + ' ' + entry.t + '°  ' +
                          __alloT('stem.rocks.weath_log_rain', 'rain') + ' ' + entryMm + ' mm  ' +
@@ -16408,8 +16580,8 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 ),
                 h('textarea', { value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, 'aria-label': __alloT('stem.rocks.hypothesis_input', 'Weathering climate hypothesis'), placeholder: __alloT('stem.rocks.weath_hypothesis_placeholder', 'Hypothesis: What climate produces chemical vs physical dominance?'),
                   className: 'w-full text-[0.75rem] border border-slate-300 rounded p-2 font-mono leading-snug', rows: 3 }),
-                !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-50 text-[0.6875rem] font-bold text-amber-800 border border-amber-300' }, '\ud83e\udd14 ' + __alloT('stem.rocks.weath_stuck_btn', 'Stuck \u2014 show open prompts')),
-                iq.stuckRevealed && h('div', { className: 'p-3 rounded bg-amber-50 border border-amber-200 text-[0.6875rem] text-slate-700 leading-relaxed' },
+                !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-1 rounded bg-amber-50 text-xs font-bold text-amber-800 border border-amber-300' }, '\ud83e\udd14 ' + __alloT('stem.rocks.weath_stuck_btn', 'Stuck \u2014 show open prompts')),
+                iq.stuckRevealed && h('div', { className: 'p-3 rounded bg-amber-50 border border-amber-200 text-xs text-slate-700 leading-relaxed' },
                   h('ul', { className: 'list-disc pl-5 space-y-1' },
                     h('li', null, __alloT('stem.rocks.weath_prompt_ph', 'Try pH=4 (acid rain). Does that change the mode?')),
                     h('li', null, __alloT('stem.rocks.weath_prompt_temp', 'Why does temperature swing matter more in arid climates?')),
@@ -16423,12 +16595,19 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   iq.understood && !wxTeacher && h('div', { className: 'mt-2 flex flex-wrap items-center gap-2', 'data-wx-explain-next': wxModelOpen ? 'open' : 'locked' },
                     wxModelOpen
                       ? h('button', { type: 'button', onClick: wxShowModel, className: 'px-3 py-1 min-h-[36px] rounded-lg text-[0.75rem] font-bold border bg-emerald-700 border-emerald-800 text-white hover:bg-emerald-800' }, '↑ ' + __alloT('stem.rocks.wx_explain_compare', 'Compare your explanation with the model'))
-                      : h('p', { className: 'text-[0.6875rem] text-slate-700' }, !wxEvidenceOk
+                      : h('p', { className: 'text-xs text-slate-700' }, !wxEvidenceOk
                         ? __alloT('stem.rocks.wx_explain_need_trials', 'To compare with the model, log 4 trials that get at least 2 different results.')
                         : __alloT('stem.rocks.wx_explain_need_words', 'Write a little more, then you can compare with the model.')))),
-                h('div', { className: 'text-[0.6875rem] text-slate-700 leading-snug' }, __alloT('stem.rocks.weath_design_note', 'This lab shows which kind of weathering wins, not how fast it happens. Real rates also depend on time, on how cracked the rock is, and on plants and soil.'))
+                h('div', { className: 'text-xs text-slate-700 leading-snug' }, __alloT('stem.rocks.weath_design_note', 'This lab shows which kind of weathering wins, not how fast it happens. Real rates also depend on time, on how cracked the rock is, and on plants and soil.'))
               );
             })(),
+
+            // ── Carved stone in the weather: the same model, as predictions ──
+            mode === 'weathHunt' && h(RkStoneJob, {
+              react: React, T: __alloT, state: d.stoneJob, rocks: ROCKS, announce: announceToSR, awardXP: awardStemXP,
+              rockPic: function (r, size) { return rkRockSwatch(h, r, size); },
+              setState: function (next) { setLabToolData(function (prev) { var r = (prev && prev.rocks && typeof prev.rocks === 'object' && !Array.isArray(prev.rocks)) ? prev.rocks : {}; return Object.assign({}, prev, { rocks: Object.assign({}, r, { stoneJob: next }) }); }); }
+            }),
 
 
             // Bottom controls
@@ -16476,56 +16655,14 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
   // NOTE the old name for the families table was ROCKS - the SAME identifier
   // the sibling tool uses for its 20 specimens. Two different datasets under
   // one name in one file; renamed RC_FAMILIES.
+  // Only the family ink colours are read now (Rock's journey). The family
+  // text fields (desc, examples, hardness, crystals, uses, funFact) were the
+  // old Rock Cycle cards and nothing reads them since the fold-in; removed
+  // 2026-11-29. The catalogue cards carry this content.
   var RC_FAMILIES = [
-
-    {
-
-      id: 'igneous', labelKey: 'stem.rocks.igneous', emoji: '\uD83C\uDF0B', color: '#ef4444', glow: '#fca5a5', ink: '#b91c1c',
-
-      desc: 'Formed when magma or lava cools and solidifies. Intrusive igneous rocks (granite) cool slowly underground with large crystals. Extrusive rocks (basalt) cool quickly at the surface with fine grains.',
-
-      examples: 'Granite, Basalt, Obsidian, Pumice, Rhyolite, Gabbro',
-
-      hardness: '6-7 (Mohs)', crystals: 'Visible in intrusive; microscopic in extrusive',
-
-      uses: 'Countertops (granite), road gravel (basalt), surgical blades (obsidian)',
-
-      funFact: 'Obsidian fractures so cleanly it was used for Stone Age scalpels, sharper than modern steel!'
-
-    },
-
-    {
-
-      id: 'sedimentary', labelKey: 'stem.rocks.sedimentary', emoji: '\uD83C\uDFD6\uFE0F', color: '#eab308', glow: '#fde68a', ink: '#92400e',
-
-      desc: 'Formed from layers of sediment (sand, mud, shells, organic matter) compressed and cemented over millions of years. The only rock type that commonly contains fossils, making it essential for paleontology.',
-
-      examples: 'Sandstone, Limestone, Shale, Chalk, Conglomerate, Coal',
-
-      hardness: '3-6 (Mohs)', crystals: 'Layered grain structure, not crystalline',
-
-      uses: 'Building stone (sandstone), cement (limestone), energy (coal)',
-
-      funFact: 'The White Cliffs of Dover are chalk, made from trillions of microscopic coccolithophore shells!'
-
-    },
-
-    {
-
-      id: 'metamorphic', labelKey: 'stem.rocks.metamorphic', emoji: '\uD83D\uDC8E', color: '#8b5cf6', glow: '#c4b5fd', ink: '#6d28d9',
-
-      desc: 'Formed when existing rocks are transformed by extreme heat and/or pressure deep underground. The minerals recrystallize without melting, creating new textures and sometimes foliation (layered banding).',
-
-      examples: 'Marble, Slate, Quartzite, Gneiss, Schist, Phyllite',
-
-      hardness: '6-8 (Mohs)', crystals: 'Recrystallized; often banded (foliated)',
-
-      uses: 'Sculpture (marble), roofing (slate), decorative stone (gneiss)',
-
-      funFact: 'Michelangelo\'s David is carved from Carrara marble, metamorphosed limestone from Tuscany!'
-
-    },
-
+    { id: 'igneous', labelKey: 'stem.rocks.igneous', emoji: '\uD83C\uDF0B', color: '#ef4444', glow: '#fca5a5', ink: '#b91c1c' },
+    { id: 'sedimentary', labelKey: 'stem.rocks.sedimentary', emoji: '\uD83C\uDFD6\uFE0F', color: '#eab308', glow: '#fde68a', ink: '#92400e' },
+    { id: 'metamorphic', labelKey: 'stem.rocks.metamorphic', emoji: '\uD83D\uDC8E', color: '#8b5cf6', glow: '#c4b5fd', ink: '#6d28d9' },
   ];
 
   var RC_PROCESSES = [
@@ -16534,7 +16671,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
     { from: 'sedimentary', to: 'metamorphic', labelKey: 'stem.rock_cycle.heat_pressure', emoji: '\uD83D\uDD25', desc: 'Deep burial subjects sedimentary rock to intense heat (200-800°C) and pressure, transforming its mineral structure without melting.' },
 
-    { from: 'metamorphic', to: 'igneous', labelKey: 'stem.rock_cycle.melting_cooling', emoji: '\uD83C\uDF0B', desc: 'Extreme heat (>800\u00B0C) melts metamorphic rock into magma. When it cools (slowly underground or quickly at the surface), new igneous rock forms.' },
+    { from: 'metamorphic', to: 'igneous', labelKey: 'stem.rock_cycle.melting_cooling', emoji: '\uD83C\uDF0B', desc: 'Enough heat (roughly 650\u00B0C and up, lower when the rock holds water) melts metamorphic rock into magma. When it cools (slowly underground or quickly at the surface), new igneous rock forms.' },
 
     { from: 'igneous', to: 'metamorphic', labelKey: 'stem.rock_cycle.heat_pressure', emoji: '\u2B07\uFE0F', desc: 'Igneous rock can be buried deep and subjected to extreme conditions, directly transforming into metamorphic rock.' },
 
@@ -16542,23 +16679,6 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
 
     { from: 'metamorphic', to: 'sedimentary', labelKey: 'stem.rock_cycle.weathering_erosion', emoji: '\uD83C\uDF2C\uFE0F', desc: 'Metamorphic rocks exposed at the surface weather and erode into sediments over time.' },
 
-  ];
-
-  var RC_SPECIMENS = [
-    { id: 'granite',   label: 'Granite',   family: 'igneous',     texture: 'crystalline', note: 'Coarse interlocking quartz, feldspar and mica crystals.' },
-    { id: 'basalt',    label: 'Basalt',    family: 'igneous',     texture: 'finegrained', note: 'Dark, fine-grained; often pitted with gas vesicles.' },
-    { id: 'sandstone', label: 'Sandstone', family: 'sedimentary', texture: 'clastic',     note: 'Cemented quartz sand grains with visible bedding.' },
-    { id: 'limestone', label: 'Limestone', family: 'sedimentary', texture: 'bioclastic',  note: 'Calcite (CaCO₃); often fossil-rich; fizzes in acid.' },
-    { id: 'shale',     label: 'Shale',     family: 'sedimentary', texture: 'finelayered', note: 'Compacted clay; splits into thin sheets.' },
-    { id: 'slate',     label: 'Slate',     family: 'metamorphic', texture: 'foliated',    note: 'Low-grade; flat cleavage planes, dull sheen.' },
-    { id: 'marble',    label: 'Marble',    family: 'metamorphic', texture: 'nonfoliated', note: 'Recrystallized calcite; sugary, unlayered.' },
-    { id: 'gneiss',    label: 'Gneiss',    family: 'metamorphic', texture: 'banded',      note: 'High-grade; alternating light and dark mineral bands.' }
-  ];
-
-  var RC_AGENTS = [
-    { id: 'melting_cooling',    short: 'Melt & Cool',      icon: '🌋', produces: 'igneous',     verb: 'Melting and crystallization' },
-    { id: 'heat_pressure',      short: 'Heat & Press',     icon: '🔥', produces: 'metamorphic', verb: 'Metamorphism' },
-    { id: 'weathering_erosion', short: 'Weather & Erode',  icon: '🌧️', produces: 'sedimentary', verb: 'Weathering, transport and lithification' }
   ];
 
   var RC_TRANSFORMS = {
@@ -16584,7 +16704,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
     },
     shale: {
       melting_cooling:    { product: 'Granite (S-type)', family: 'igneous', texture: 'crystalline', process: 'Melting of sedimentary crust', conditions: '650–800 °C, deep crust', time: 'Millions of years', change: 'Clay-rich rock buried into the deep crust melts to a silica- and aluminium-rich magma. Geologists call the granite it forms "S-type" because its source was Sedimentary.', evidence: 'S-type granites carry aluminium-rich minerals inherited from the original clay.', stages: ['Deep burial of clay beds', 'Water-bearing minerals break down', 'Aluminous melt forms', 'Crystallization as S-type granite'] },
-      heat_pressure:      { product: 'Slate → Phyllite → Schist → Gneiss', family: 'metamorphic', texture: 'foliated', process: 'Prograde regional metamorphism', conditions: '200 °C (slate) rising to 700 °C (gneiss)', time: 'Millions of years', change: 'This is the classic metamorphic series. Flat clay minerals rotate to sit perpendicular to the squeeze, then regrow larger at each step: slate (too small to see) → phyllite (silky sheen) → schist (visible mica flakes) → gneiss (segregated bands).', evidence: 'Grain size IS the thermometer — the coarser the mica, the higher the grade it reached.', stages: ['Clay flakes rotate — slate', 'Mica grows — phyllite sheen', 'Visible flakes — schist', 'Bands segregate — gneiss'] },
+      heat_pressure:      { product: 'Slate → Phyllite → Schist → Gneiss', family: 'metamorphic', texture: 'foliated', process: 'Prograde regional metamorphism', conditions: '200 °C (slate) rising to 700 °C (gneiss)', time: 'Millions of years', change: 'This is the classic metamorphic series. Flat clay minerals rotate to sit perpendicular to the squeeze, then regrow larger at each step: slate (too small to see) → phyllite (silky sheen) → schist (visible mica flakes) → gneiss (segregated bands).', evidence: 'Bigger mica flakes and new minerals such as garnet show that the rock reached a higher grade.', rekey: ['evidence'], stages: ['Clay flakes rotate — slate', 'Mica grows — phyllite sheen', 'Visible flakes — schist', 'Bands segregate — gneiss'] },
       weathering_erosion: { product: 'Mudstone or Shale', family: 'sedimentary', texture: 'finelayered', process: 'Erosion, transport, lithification', conditions: 'Surface conditions', time: '1,000s–millions of years', change: 'Clay is already the end product of chemical weathering, so it does not break down further — it just splits apart, washes into quiet water and settles again. Clay particles are so fine they only settle where currents are nearly still.', evidence: 'Shale means quiet water: deep sea floor, lake bottom, or floodplain.', stages: ['Layers split and flake', 'Clay suspended in water', 'Settles in still water', 'Compaction to new shale'] }
     },
     slate: {
@@ -16703,9 +16823,9 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
       clues: 'so deep that it melts|cools into new rock',
       why: 'A shortcut: the shale melted, so it did not matter what kind of rock it had been. The magma cooled into igneous rock.' },
     { id: 'marble_rain', rock: 'marble', ans: 5,
-      story: 'A marble statue stands in the rain for 300 years. Rain slowly dissolves and crumbles it, and the loose grains wash into a lake and settle on the bottom.',
-      clues: 'dissolves and crumbles|settle on the bottom',
-      why: 'A shortcut: weathering broke the marble down at the surface. Buried and cemented, the grains can become limestone, a sedimentary rock.' },
+      story: 'A marble statue stands in the rain for 300 years. Rain slowly dissolves it. A river carries the dissolved calcite to the sea, where shells and coral build it into new layers on the sea floor.',
+      clues: 'slowly dissolves|new layers on the sea floor',
+      why: 'A shortcut: weathering broke the marble down at the surface. The dissolved calcite became limestone, a sedimentary rock.' },
     { id: 'limestone_baked', rock: 'limestone', ans: 1, trap: 4,
       story: 'Magma pushes up next to a bed of limestone. The limestone bakes and its crystals grow into a new pattern, but it does not melt.',
       clues: 'bakes|does not melt',
@@ -16887,2562 +17007,2127 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
     }, rcSwatch(h, key, RC_FAMILY_TEXTURE[familyId] || 'crystalline', familyId, 0, 0, S, S, 1));
   };
 
+  // ══ The Weathering lab's model, at file scope ══
+  // Moved unchanged out of the weathHunt render so the job game below runs
+  // the same numbers. physical and chemical are the model's two scores; the
+  // classifier compares them, and treats their sum as how much weathering
+  // happens at all (under 0.5 is "little weathering").
+  var RK_WX_ROCKS = { granite: { chem: 1, phys: 1 }, limestone: { chem: 2, phys: 0.9 }, sandstone: { chem: 0.7, phys: 1.25 } };
+  var RK_WX_PLACE = { desert: { sw: 30, mm: 100 }, temperate: { sw: 14, mm: 1300 }, mountains: { sw: 35, mm: 1500 }, rainforest: { sw: 8, mm: 2800 } };
+  function rkWxParts(sw, mm, ph, rockId) {
+    var R = RK_WX_ROCKS[rockId] || RK_WX_ROCKS.granite;
+    var acidity = 0.45 + Math.max(0, 7 - ph) / 6.5;
+    return { physical: (sw / 50) * R.phys, chemical: (mm / 3000) * acidity * R.chem };
+  }
+  function rkWxClassify(sw, mm, ph, rockId) {
+    var p = rkWxParts(sw, mm, ph, rockId), physical = p.physical, chemical = p.chemical;
+    if (chemical > physical * 1.5 && chemical > 0.4) return 'chemDom';
+    if (physical > chemical * 1.5 && physical > 0.4) return 'physDom';
+    if (physical + chemical > 0.5) return 'mixed';
+    return 'minimal';
+  }
+
+  // ══ Carved stone in the weather (Weathering) ══
+  // Four places, four questions, each one the lab's model answers clearly:
+  // which stone rain attacks CHEMICALLY hardest (the model's chemical score;
+  // limestone and marble, which share the lab's "Limestone or marble" row,
+  // come first everywhere, with granite at half their score), and which KIND
+  // of weathering wins on a named stone (the lab's own classifier). The model
+  // has no clock and no durability measure, so nothing here ranks stones by
+  // how long they last: the lettering fades with the chemical score only,
+  // and cracks are drawn from the physical score. Climates are the lab's
+  // "Try a place" values; rain is its natural pH 5.6 or its "pH 4 (acid
+  // rain)" prompt. Each answer was checked against the model (tests) and
+  // against the textbook pattern (deserts and high mountains: physical;
+  // rainforest: chemical; acid rain dissolves carbonate stone first).
+  var RK_JOB_PROMPTS = [
+    { id: 'city', place: 'temperate', rain: 'acid', ask: 'stone' },
+    { id: 'desert', place: 'desert', rain: 'natural', ask: 'kind', stone: 'granite' },
+    { id: 'jungle', place: 'rainforest', rain: 'natural', ask: 'kind', stone: 'granite' },
+    { id: 'peak', place: 'mountains', rain: 'natural', ask: 'kind', stone: 'sandstone' }
+  ];
+  var RK_JOB_PROMPT_TEXT = {
+    city: { title: 'A gravestone in a rainy town with acid rain', icon: '🌳', ask: 'Which stone will lose its carved letters to chemical weathering fastest?' },
+    desert: { title: 'A granite monument in a hot desert', icon: '🏜️', ask: 'Which kind of weathering wins on this granite?' },
+    jungle: { title: 'Granite temple steps in a rainforest', icon: '🌴', ask: 'Which kind of weathering wins on this granite?' },
+    peak: { title: 'A sandstone wall on a high mountain hut', icon: '🏔️', ask: 'Which kind of weathering wins on this sandstone?' }
+  };
+  var RK_JOB_STONES = ['granite', 'sandstone', 'limestone', 'marble'];
+  var RK_JOB_KINDS = ['physDom', 'chemDom', 'mixed', 'minimal'];
+  var RK_JOB_PH = { natural: 5.6, acid: 4 };
+  function rkJobModelRock(stone) { return stone === 'marble' ? 'limestone' : stone; }
+  function rkJobPrompt(id) { return RK_JOB_PROMPTS.filter(function (p) { return p.id === id; })[0] || null; }
+  function rkJobScores(p, stone) {
+    var pl = RK_WX_PLACE[p.place], ph = RK_JOB_PH[p.rain], rk = rkJobModelRock(stone);
+    var s = rkWxParts(pl.sw, pl.mm, ph, rk);
+    return { stone: stone, physical: s.physical, chemical: s.chemical, state: rkWxClassify(pl.sw, pl.mm, ph, rk) };
+  }
+  // Picture scales: the largest score of each kind on this board.
+  var RK_JOB_SCALE = (function () {
+    var c = 0, f = 0;
+    RK_JOB_PROMPTS.forEach(function (p) { RK_JOB_STONES.forEach(function (s) { var x = rkJobScores(p, s); c = Math.max(c, x.chemical); f = Math.max(f, x.physical); }); });
+    return { chemical: c, physical: f };
+  })();
+  // The model's answer to one prompt.
+  function rkJobAnswer(p) {
+    if (p.ask === 'kind') return [rkJobScores(p, p.stone).state];
+    var all = RK_JOB_STONES.map(function (s) { return rkJobScores(p, s); });
+    var top = Math.max.apply(null, all.map(function (x) { return x.chemical; }));
+    return all.filter(function (x) { return x.chemical === top; }).map(function (x) { return x.stone; });
+  }
+  function rkJobRun(id, guess) {
+    var p = rkJobPrompt(id);
+    if (!p) return null;
+    var shown = p.ask === 'kind' ? [p.stone] : RK_JOB_STONES;
+    var all = shown.map(function (s) {
+      var x = rkJobScores(p, s);
+      x.fade = x.chemical / RK_JOB_SCALE.chemical;
+      x.cracks = Math.round(6 * x.physical / RK_JOB_SCALE.physical);
+      return x;
+    });
+    var answer = rkJobAnswer(p);
+    return { prompt: p, all: all, answer: answer, guess: guess, right: answer.indexOf(guess) !== -1 };
+  }
+  function rkJobClean(s) {
+    s = (s && typeof s === 'object' && !Array.isArray(s)) ? s : {};
+    var p = rkJobPrompt(s.p);
+    var opts = p ? (p.ask === 'kind' ? RK_JOB_KINDS : RK_JOB_STONES) : [];
+    var guess = opts.indexOf(s.guess) !== -1 ? s.guess : null;
+    var done = {};
+    if (s.done && typeof s.done === 'object' && !Array.isArray(s.done)) RK_JOB_PROMPTS.forEach(function (q) { if (s.done[q.id] === 1) done[q.id] = 1; });
+    return { p: p ? p.id : null, guess: guess, ran: !!(s.ran === true && p && guess), done: done };
+  }
+  if (typeof window !== 'undefined') window.RocksStoneJob = { prompts: RK_JOB_PROMPTS, stones: RK_JOB_STONES, kinds: RK_JOB_KINDS, ph: RK_JOB_PH, places: RK_WX_PLACE, scores: rkJobScores, answer: rkJobAnswer, run: rkJobRun, clean: rkJobClean, scale: function () { return RK_JOB_SCALE; }, parts: rkWxParts, classify: rkWxClassify };
+
+  // A carved stone, new or weathered. Lettering grooves fade with the
+  // chemical score (`fade`), pits follow it too; cracks come from the
+  // physical score (`cracks`). Line weights and palette match the outcrop.
+  function rkJobStoneSvg(h, rock, w, opts) {
+    opts = opts || {};
+    var f = Math.max(0, Math.min(1, opts.fade || 0));
+    var cracks = Math.max(0, Math.min(6, opts.cracks || 0));
+    var cols = (rock && rock.grainColors) || ['#d4d4d8', '#a1a1aa'];
+    var face = cols[0], fleck = cols[1] || cols[0];
+    var rnd = rkSeed('job-' + (rock ? rock.id : 'x'));
+    var k = [];
+    var rc = 3 + 9 * f;
+    k.push(h('path', { key: 'face', d: 'M12 116 L12 ' + (34 + rc * 0.4) + ' Q12 8 50 8 Q88 8 88 ' + (34 + rc * 0.4) + ' L88 ' + (116 - rc) + ' Q88 116 ' + (88 - rc) + ' 116 L' + (12 + rc) + ' 116 Q12 116 12 ' + (116 - rc) + ' Z', fill: face, stroke: '#44403c', strokeWidth: 2, strokeLinejoin: 'round' }));
+    for (var i = 0; i < 18; i++) k.push(h('circle', { key: 'fl' + i, cx: (18 + rnd() * 64).toFixed(1), cy: (30 + rnd() * 80).toFixed(1), r: (0.8 + rnd() * 1.4).toFixed(1), fill: fleck, opacity: 0.7 }));
+    var grooveOp = 1 - 0.85 * f, grooveW = 3 + 2.5 * f;
+    [[30, 40], [24, 58], [34, 76]].forEach(function (row, ri) {
+      var x = row[0];
+      while (x < 100 - row[0] - 4) {
+        var len = 6 + Math.floor(rnd() * 9);
+        if (x + len > 100 - row[0]) break;
+        k.push(h('line', { key: 'g' + ri + '-' + x, x1: x, y1: row[1], x2: x + len, y2: row[1], stroke: '#292524', strokeWidth: grooveW, strokeLinecap: 'round', opacity: grooveOp }));
+        x += len + 4;
+      }
+    });
+    var pits = Math.round(16 * f);
+    for (var p = 0; p < pits; p++) k.push(h('circle', { key: 'pit' + p, cx: (18 + rnd() * 64).toFixed(1), cy: (26 + rnd() * 84).toFixed(1), r: (1.4 + rnd() * 2.2).toFixed(1), fill: '#78716c', opacity: 0.75 }));
+    for (var c = 0; c < cracks; c++) {
+      var cx = 20 + rnd() * 60, cy = 20 + rnd() * 30, d = 'M' + cx.toFixed(1) + ' ' + cy.toFixed(1);
+      for (var s = 0; s < 4; s++) { cx += (rnd() - 0.5) * 14; cy += 10 + rnd() * 10; d += ' L' + cx.toFixed(1) + ' ' + Math.min(114, cy).toFixed(1); }
+      k.push(h('path', { key: 'cr' + c, d: d, fill: 'none', stroke: '#1c1917', strokeWidth: 1.6, strokeLinejoin: 'round', strokeLinecap: 'round' }));
+    }
+    var a11y = opts.label ? { role: 'img', 'aria-label': opts.label } : { 'aria-hidden': true, focusable: 'false' };
+    return h('svg', Object.assign({ viewBox: '0 0 100 124', width: w, style: { display: 'block', maxWidth: '100%', height: 'auto' }, 'data-rk-job-stone': (rock ? rock.id : '') + ':' + f.toFixed(2) + ':' + cracks }, a11y),
+      h('rect', { x: 4, y: 116, width: 92, height: 6, rx: 3, fill: '#a8a29e' }), k);
+  }
+
+  function RkStoneJob(props) {
+    var React = props.react, h = React.createElement, T = props.T;
+    var S = rkJobClean(props.state);
+    var P = rkJobPrompt(S.p);
+    var rockOf = function (id) { return props.rocks.filter(function (r) { return r.id === id; })[0] || null; };
+    var label = function (id) { var r = rockOf(id); return r ? r.label : id; };
+    var title = function (q) { return T('stem.rocks.jb_' + q.id + '_title', RK_JOB_PROMPT_TEXT[q.id].title); };
+    var kindLabel = function (st) { return st === 'chemDom' ? T('stem.rocks.wx_map_chem', 'Chemical wins') : st === 'physDom' ? T('stem.rocks.wx_map_phys', 'Physical wins') : st === 'mixed' ? T('stem.rocks.wx_map_mixed', 'Both at work') : T('stem.rocks.wx_map_minimal', 'Little weathering'); };
+    var res = S.ran ? rkJobRun(S.p, S.guess) : null;
+    var set = function (patch) { props.setState(Object.assign({}, S, patch)); };
+    var two = function (x) { return (Math.round(x * 100) / 100).toFixed(2); };
+    var why = function (r) {
+      if (r.prompt.ask === 'stone') return T('stem.rocks.jb_why_stone', 'In this lab, limestone and marble get the highest chemical score: both are calcite, and acid rain dissolves calcite. Granite scores half as much.');
+      var st = r.answer[0];
+      return st === 'physDom' ? T('stem.rocks.jb_why_phys', 'Here the frost and heat score is much bigger than the water score.')
+        : st === 'chemDom' ? T('stem.rocks.jb_why_chem', 'Here the water score is much bigger than the frost and heat score.')
+        : T('stem.rocks.jb_why_mixed', 'Here neither score is much bigger than the other.');
+    };
+    var verdict = function (r) {
+      var ans = r.prompt.ask === 'stone' ? r.answer.map(label).join(' ' + T('stem.rocks.jb_and', 'and') + ' ') : kindLabel(r.answer[0]);
+      return (r.right ? T('stem.rocks.jb_right', 'Your prediction was right!') : T('stem.rocks.jb_wrong', 'Not this time. The answer: {answer}.').replace('{answer}', ans)) + ' ' + why(r);
+    };
+    var go = function () {
+      if (!P || !S.guess || S.ran) return;
+      var r = rkJobRun(S.p, S.guess);
+      var first = r.right && !S.done[S.p];
+      var done = Object.assign({}, S.done);
+      if (r.right) done[S.p] = 1;
+      props.setState(Object.assign({}, S, { ran: true, done: done }));
+      if (first && typeof props.awardXP === 'function') props.awardXP('rocks', 3, 'Weathering prediction');
+      if (r.right) sfxRockCorrect(); else sfxRockClick();
+      if (typeof props.announce === 'function') props.announce(verdict(r));
+    };
+    var place = P ? title(P) : '';
+    var stoneLabel = function (x, after) {
+      return after
+        ? T('stem.rocks.jb_after_aria', '{stone} after many years, {place}: chemical score {chem}, physical score {phys}. {kind}.').replace('{stone}', label(x.stone)).replace('{place}', place).replace('{chem}', two(x.chemical)).replace('{phys}', two(x.physical)).replace('{kind}', kindLabel(x.state))
+        : T('stem.rocks.jb_new_aria', '{stone}, newly carved: sharp letters.').replace('{stone}', label(x.stone));
+    };
+    var empty = function (k) { return h('div', { key: k, className: 'rounded-lg border-2 border-dashed border-slate-400 text-slate-700 font-black', style: { height: 150, display: 'grid', placeItems: 'center' } }, '?'); };
+    var hero = null;
+    if (P && P.ask === 'kind') {
+      var one = res ? res.all[0] : null, rk = rockOf(P.stone);
+      hero = h('div', { className: 'grid grid-cols-2 gap-2 items-end', 'data-rk-job-hero': res ? 'after' : 'before', style: { maxWidth: 340, margin: '0 auto' } },
+        h('figure', { style: { margin: 0, textAlign: 'center' } }, rkJobStoneSvg(h, rk, 130, { label: stoneLabel({ stone: P.stone }, false) }),
+          h('figcaption', { className: 'text-[0.75rem] font-black text-slate-800 mt-1' }, T('stem.rocks.jb_before', 'Newly carved'))),
+        h('figure', { style: { margin: 0, textAlign: 'center' } }, one ? rkJobStoneSvg(h, rk, 130, { fade: one.fade, cracks: one.cracks, label: stoneLabel(one, true) }) : empty('e'),
+          h('figcaption', { className: 'text-[0.75rem] font-black text-slate-800 mt-1' }, T('stem.rocks.jb_after', 'After many years'))));
+    } else if (P) {
+      hero = h('ul', { className: 'grid grid-cols-4 gap-1.5', role: 'list', 'data-rk-job-hero': res ? 'after' : 'before' }, RK_JOB_STONES.map(function (s) {
+        var x = res ? res.all.filter(function (y) { return y.stone === s; })[0] : null;
+        var top = res && res.answer.indexOf(s) !== -1;
+        return h('li', { key: s, 'data-rk-job-row': s + (x ? ':' + x.fade.toFixed(2) + (top ? ':top' : '') : ''), className: 'rounded-lg p-1 text-center bg-white ' + (S.guess === s ? 'border-4 border-amber-800' : 'border border-slate-300') },
+          S.guess === s ? h('span', { className: 'block text-[0.75rem] font-black text-slate-900 leading-tight' }, T('stem.rocks.jb_yours', 'Your pick')) : null,
+          rkJobStoneSvg(h, rockOf(s), 64, x ? { fade: x.fade, cracks: 0, label: stoneLabel(x, true) } : { label: stoneLabel({ stone: s }, false) }),
+          h('span', { className: 'block text-[0.75rem] font-black text-slate-900 leading-tight' }, (top ? '★ ' : '') + label(s)));
+      }));
+    }
+    var bars = res && P.ask === 'kind' ? (function () {
+      var x = res.all[0];
+      var bar = function (k, name, v, max) {
+        return h('div', { key: k, className: 'flex items-center gap-2 text-[0.75rem] font-bold text-slate-900' },
+          h('span', { style: { minWidth: '9.5rem' } }, name),
+          h('span', { 'aria-hidden': true, style: { flex: 1, height: 12, borderRadius: 6, background: '#e7e5e4', border: '1px solid #a8a29e', overflow: 'hidden' } },
+            h('span', { style: { display: 'block', height: '100%', width: Math.round(100 * v / max) + '%', background: k === 'chem' ? '#6d28d9' : '#b91c1c' } })),
+          h('span', { className: 'font-mono' }, two(v)));
+      };
+      var max = Math.max(RK_JOB_SCALE.chemical, RK_JOB_SCALE.physical);
+      return h('div', { className: 'mt-2 grid gap-1', 'data-rk-job-bars': two(x.physical) + ':' + two(x.chemical) },
+        bar('phys', T('stem.rocks.jb_score_phys', 'Frost and heat score'), x.physical, max),
+        bar('chem', T('stem.rocks.jb_score_chem', 'Water and acid score'), x.chemical, max));
+    })() : null;
+    var opts = !P ? [] : P.ask === 'kind' ? RK_JOB_KINDS : RK_JOB_STONES;
+    var btnCls = function (on) { return 'min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border-2 px-2.5 py-1 text-[0.75rem] font-bold ' + (on ? '' : 'disabled:opacity-60 ') + (on ? 'bg-amber-800 border-amber-900 text-white' : 'bg-white border-slate-300 text-slate-800 hover:border-amber-600'); };
+    return h('section', { className: 'p-3 rounded-xl bg-white border-2 border-amber-300 mt-3', 'data-rk-stone-job': !P ? 'pick' : res ? (res.right ? 'right' : 'wrong') : 'ready', 'aria-labelledby': 'rk-job-title', id: 'rk-stone-job' },
+      h('h3', { id: 'rk-job-title', tabIndex: -1, className: 'text-sm font-black text-slate-900' }, T('stem.rocks.jb_title', 'Carved stone in the weather')),
+      h('p', { className: 'text-[0.75rem] text-slate-700 leading-snug mb-2' }, T('stem.rocks.jb_intro', 'Pick a place. Predict what the weather will do to a carved stone there. Then let the weather work.')),
+      P ? h('p', { className: 'text-[0.8125rem] font-black text-slate-900 mb-2', 'data-rk-job-ask': P.id }, T('stem.rocks.jb_' + P.id + '_ask', RK_JOB_PROMPT_TEXT[P.id].ask)) : null,
+      hero, bars,
+      h('div', { 'aria-live': 'polite', className: 'mt-2' }, res ? h('p', { 'data-rk-job-verdict': res.right ? 'right' : 'wrong', className: 'text-[0.8125rem] font-black rounded-lg px-2 py-1.5 ' + (res.right ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-orange-50 border border-orange-300 text-orange-900') }, (res.right ? '✔ ' : '✖ ') + verdict(res)) : null),
+      h('p', { className: 'text-[0.75rem] font-black text-slate-800 mt-3 mb-1' }, '1. ' + T('stem.rocks.jb_pick_place', 'Pick a place')),
+      h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': T('stem.rocks.jb_pick_place', 'Pick a place') },
+        RK_JOB_PROMPTS.map(function (q) {
+          return h('button', { key: q.id, type: 'button', 'aria-pressed': S.p === q.id, 'data-rk-job': q.id, className: btnCls(S.p === q.id), onClick: function () { if (S.p !== q.id) { set({ p: q.id, guess: null, ran: false }); sfxRockClick(); } } },
+            h('span', { 'aria-hidden': true }, RK_JOB_PROMPT_TEXT[q.id].icon), h('span', null, title(q) + (S.done[q.id] ? ' ✓' : '')));
+        })),
+      P ? h('p', { className: 'text-[0.75rem] font-black text-slate-800 mt-3 mb-1' }, '2. ' + T('stem.rocks.jb_predict', 'Your prediction')) : null,
+      P ? h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': T('stem.rocks.jb_predict', 'Your prediction') },
+        opts.map(function (o) {
+          var r = P.ask === 'stone' ? rockOf(o) : null;
+          return h('button', { key: o, type: 'button', 'aria-pressed': S.guess === o, 'data-rk-job-guess': o, disabled: S.ran, className: btnCls(S.guess === o), onClick: function () { set({ guess: o, ran: false }); sfxRockClick(); } },
+            r ? h('span', { 'aria-hidden': true, style: { display: 'inline-flex' } }, props.rockPic(r, 24)) : null, h('span', null, P.ask === 'stone' ? label(o) : kindLabel(o)));
+        })) : null,
+      P ? h('div', { className: 'flex flex-wrap items-center gap-2 mt-3' },
+        !S.ran ? h('button', { type: 'button', 'data-rk-job-run': S.guess ? 'ready' : 'locked', disabled: !S.guess, onClick: go, className: 'min-h-[44px] px-4 py-2 rounded-lg text-[0.8125rem] font-black ' + (S.guess ? 'bg-amber-700 text-white hover:bg-amber-800' : 'bg-slate-200 text-slate-600') }, '▶ ' + T('stem.rocks.jb_go', 'Let the weather work'))
+          : h('button', { type: 'button', 'data-rk-job-again': true, onClick: function () { set({ guess: null, ran: false }); sfxRockClick(); }, className: 'min-h-[44px] px-4 py-2 rounded-lg border-2 border-amber-700 bg-white text-slate-900 text-[0.8125rem] font-black' }, T('stem.rocks.jg_again', 'Try again')),
+        !S.guess ? h('span', { className: 'text-[0.75rem] text-slate-700' }, T('stem.rocks.jb_hint', 'Make your prediction first.')) : null) : null,
+      h('p', { className: 'text-xs text-slate-700 leading-snug mt-2' }, T('stem.rocks.jb_note', 'The lab gives each stone a frost and heat score and a water and acid score for this climate. It has no clock, so it does not say how many years, or which stone lasts longest overall.')));
+  }
+
+  // ══ Texture match: the cooling simulator run backwards ══
+  // The tool shows a texture that rkCoolingModel made for this rock; the
+  // student picks the cooling history they think made it, then checks.
+  // Match and hint both come from the model's own output (crystal count,
+  // and how many crystals grew in the deep-chamber stage).
+  var RK_COOL_TARGETS = ['slow', 'fast', 'rapid', 'porphyritic', 'medium'];
+  function rkCoolFacts(speed, rock) {
+    if (speed === 'rapid') return { speed: speed, grains: 0, big: 0 };
+    var m = rkCoolingModel(speed, rock);
+    return { speed: speed, grains: m.grains, big: m.nuclei.filter(function (n) { return n.big; }).length };
+  }
+  function rkCoolMatchJudge(rock, chosen, target) {
+    if (RK_COOL_TARGETS.indexOf(chosen) === -1 || RK_COOL_TARGETS.indexOf(target) === -1) return null;
+    var mine = rkCoolFacts(chosen, rock), goal = rkCoolFacts(target, rock);
+    var match = mine.grains === goal.grains && mine.big === goal.big;
+    var hint = null;
+    if (!match) {
+      if (goal.grains === 0) hint = 'glass';
+      else if (mine.grains === 0) hint = 'crystals';
+      else if (goal.big > 0 && mine.big === 0) hint = 'twosizes';
+      else if (mine.big > 0 && goal.big === 0) hint = 'onesize';
+      else hint = mine.grains > goal.grains ? 'slower' : 'faster';
+    }
+    return { match: match, mine: mine, goal: goal, hint: hint };
+  }
+  function rkCoolMatchClean(s) {
+    s = (s && typeof s === 'object' && !Array.isArray(s)) ? s : {};
+    var done = {};
+    if (s.done && typeof s.done === 'object' && !Array.isArray(s.done)) RK_COOL_TARGETS.forEach(function (k) { if (s.done[k] === 1) done[k] = 1; });
+    var i = typeof s.i === 'number' && isFinite(s.i) ? Math.abs(Math.floor(s.i)) % RK_COOL_TARGETS.length : 0;
+    return { i: i, checked: RK_COOL_TARGETS.indexOf(s.checked) !== -1 ? s.checked : null, done: done };
+  }
+  if (typeof window !== 'undefined') window.RocksCoolMatch = { judge: rkCoolMatchJudge, facts: rkCoolFacts, clean: rkCoolMatchClean, targets: RK_COOL_TARGETS };
+
+  function RkCoolMatch(props) {
+    var React = props.react, h = React.createElement, T = props.T;
+    var S = rkCoolMatchClean(props.state);
+    var target = RK_COOL_TARGETS[S.i];
+    var chosen = props.chosen;
+    var nameOf = function (sid) { var s = props.speeds.filter(function (x) { return x.id === sid; })[0]; return s ? s.label : sid; };
+    var showing = S.checked && S.checked === chosen;
+    var J = showing ? rkCoolMatchJudge(props.rock, S.checked, target) : null;
+    var hintText = function (k) {
+      return k === 'glass' ? T('stem.rocks.cm_hint_glass', 'The target has no crystals at all. What cooling leaves no time for any to start?')
+        : k === 'crystals' ? T('stem.rocks.cm_hint_crystals', 'Yours froze as glass, but the target has crystals. Give the melt some time.')
+        : k === 'twosizes' ? T('stem.rocks.cm_hint_twosizes', 'Look again: the target has two sizes of crystal. What cooling history makes two sizes?')
+        : k === 'onesize' ? T('stem.rocks.cm_hint_onesize', 'Yours has two sizes of crystal, but the target has one size.')
+        : k === 'slower' ? T('stem.rocks.cm_hint_slower', 'Yours has more crystals than the target, so each one is smaller. Cool it more slowly.')
+        : T('stem.rocks.cm_hint_faster', 'Yours has fewer crystals than the target, so each one is bigger. Cool it faster.');
+    };
+    var factText = function (f) {
+      return f.grains === 0 ? T('stem.rocks.cm_fact_glass', 'No crystals: glass.')
+        : f.big > 0 ? T('stem.rocks.cm_fact_two', '{big} large crystals in a fine matrix of many small ones.').replace('{big}', f.big)
+        : T('stem.rocks.cm_fact_n', '{n} crystals.').replace('{n}', f.grains);
+    };
+    var check = function () {
+      var r = rkCoolMatchJudge(props.rock, chosen, target);
+      if (!r) return;
+      var first = r.match && !S.done[target];
+      var done = Object.assign({}, S.done);
+      if (r.match) done[target] = 1;
+      props.setState(Object.assign({}, S, { checked: chosen, done: done }));
+      if (first && typeof props.awardXP === 'function') props.awardXP('rocks', 3, 'Cooling texture match');
+      if (r.match) sfxRockCorrect(); else sfxRockClick();
+      if (typeof props.announce === 'function') props.announce(r.match ? T('stem.rocks.cm_match', 'A match! Same cooling history, same texture.') : T('stem.rocks.cm_miss', 'Not a match yet.') + ' ' + hintText(r.hint));
+    };
+    var thumb = function (sid, aria, key) {
+      return h('canvas', { key: key, ref: props.paint(sid), role: 'img', 'aria-label': aria, 'data-rk-cool-match-pic': key + ':' + sid,
+        style: { width: '100%', maxWidth: 150, aspectRatio: '8 / 5', borderRadius: 8, border: '2px solid #cbd5e1', display: 'block', background: '#1e293b' } });
+    };
+    var goalFacts = rkCoolFacts(target, props.rock);
+    var doneN = Object.keys(S.done).length;
+    return h('section', { className: 'mt-3 rounded-xl border-2 border-amber-300 bg-amber-50 p-3', 'data-rk-cool-match': target + ':' + (J ? (J.match ? 'match' : 'miss') : 'open'), 'aria-labelledby': 'rk-cool-match-title' },
+      h('div', { className: 'flex flex-wrap items-center gap-2' },
+        h('h4', { id: 'rk-cool-match-title', className: 'text-sm font-black text-amber-900 m-0' }, '🎯 ' + T('stem.rocks.cm_title', 'Texture match')),
+        h('span', { className: 'ml-auto text-xs font-bold text-amber-900' }, T('stem.rocks.cm_done', '{n} of {total} matched').replace('{n}', doneN).replace('{total}', RK_COOL_TARGETS.length))),
+      h('p', { className: 'text-xs text-slate-800 leading-relaxed mt-1 mb-2' }, T('stem.rocks.cm_intro', 'This texture came from the same model and the same melt. Pick the cooling history you think made it, then check.')),
+      h('div', { className: 'grid grid-cols-2 gap-2 items-start', style: { maxWidth: 320 } },
+        h('figure', { className: 'm-0' }, thumb(target, T('stem.rocks.cm_target', 'Target texture') + ': ' + factText(goalFacts), 'target'),
+          h('figcaption', { className: 'text-xs font-black text-slate-900 mt-0.5' }, T('stem.rocks.cm_target', 'Target texture'))),
+        h('figure', { className: 'm-0' }, J ? thumb(chosen, T('stem.rocks.cm_yours', 'Your cooling') + ' (' + nameOf(chosen) + '): ' + factText(J.mine), 'yours')
+          : h('div', { className: 'rounded-lg border-2 border-dashed border-slate-400 text-slate-700 font-black', style: { maxWidth: 150, aspectRatio: '8 / 5', display: 'grid', placeItems: 'center' } }, '?'),
+          h('figcaption', { className: 'text-xs font-black text-slate-900 mt-0.5' }, T('stem.rocks.cm_yours', 'Your cooling') + (J ? ': ' + nameOf(chosen) : '')))),
+      h('div', { className: 'flex flex-wrap items-center gap-2 mt-2' },
+        h('button', { type: 'button', 'data-rk-cool-match-check': chosen, disabled: !!props.busy, onClick: check, className: 'min-h-[44px] px-3 py-2 rounded-lg bg-amber-700 text-white text-xs font-black hover:bg-amber-800 disabled:opacity-50' },
+          T('stem.rocks.cm_check', 'Check my match: {speed}').replace('{speed}', nameOf(chosen))),
+        h('button', { type: 'button', 'data-rk-cool-match-next': true, onClick: function () { props.setState(Object.assign({}, S, { i: (S.i + 1) % RK_COOL_TARGETS.length, checked: null })); sfxRockClick(); }, className: 'min-h-[44px] px-3 py-2 rounded-lg border border-amber-700 bg-white text-amber-900 text-xs font-black hover:bg-amber-100' },
+          T('stem.rocks.cm_next', 'New target'))),
+      h('p', { className: 'text-xs text-slate-700 mt-1' }, T('stem.rocks.cm_how', 'Choose the cooling history with the buttons above.')),
+      h('div', { 'aria-live': 'polite' }, J ? h('p', { 'data-rk-cool-match-verdict': J.match ? 'match' : J.hint, className: 'mt-2 text-xs font-bold rounded-lg px-2 py-1.5 ' + (J.match ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-white border border-orange-300 text-orange-900') },
+        J.match ? '✔ ' + T('stem.rocks.cm_match', 'A match! Same cooling history, same texture.') + ' ' + factText(J.mine)
+          : '✖ ' + T('stem.rocks.cm_miss', 'Not a match yet.') + ' ' + T('stem.rocks.cm_yours_had', 'Yours: {mine} Target: {goal}').replace('{mine}', factText(J.mine)).replace('{goal}', factText(J.goal)) + ' ' + hintText(J.hint)) : null));
+  }
+
+  // ══ Spot the fake (Workbench) ══
+  // A seller names a stone; the stone on the table is a real catalogue
+  // mineral. Each test reads that mineral's MINERALS data with the Workbench's
+  // own rules: rkScratchOutcome against a reference hardness, the streak
+  // plate (too hard above 6.5 leaves no powder), RK_CARBONATE_IDS for acid,
+  // RK_MAGNETIC_IDS for the magnet, density in the Workbench's 0.5 g/cm3
+  // bands. What the REAL stone would do comes from the same data: ruby is
+  // red corundum (the corundum card), diamond is the diamond card. Gold is
+  // not in the catalogue, so its values are cited:
+  // webmineral.com/data/Gold.shtml (hardness 2.5-3, streak yellow,
+  // density 16-19.3 g/cm3, nonmagnetic). Gold is not a carbonate, so by the
+  // Workbench rule it does not fizz.
+  var RK_FAKE_GOLD = { id: 'gold', hardness: [2.5, 3], density: [16, 19.3], streak: 'Yellow', magnetic: false, carbonate: false };
+  var RK_FAKE_CASES = [
+    { id: 'gold_pyrite', claim: 'gold', stone: 'pyrite' },
+    { id: 'ruby_garnet', claim: 'ruby', stone: 'garnet' },
+    { id: 'diamond_real', claim: 'diamond', stone: 'diamond' },
+    { id: 'diamond_quartz', claim: 'diamond', stone: 'quartz' },
+    { id: 'ruby_real', claim: 'ruby', stone: 'corundum' }
+  ];
+  var RK_FAKE_REF = { ruby: 'corundum', diamond: 'diamond' };
+  var RK_FAKE_TESTS = [
+    { id: 'streak', cost: 2 }, { id: 'glass', cost: 3, h: 5.5 }, { id: 'point', cost: 3, h: 8.5 },
+    { id: 'magnet', cost: 1 }, { id: 'acid', cost: 2 }, { id: 'density', cost: 4 }
+  ];
+  var RK_FAKE_BUDGET = 8;
+  var RK_FAKE_BAND = 0.5;
+  // One test on a mineral record (or the cited gold record): a result id.
+  function rkFakeResult(test, m) {
+    var lo = Array.isArray(m.hardness) ? m.hardness[0] : m.hardness, hi = Array.isArray(m.hardness) ? m.hardness[1] : m.hardness;
+    var outcome = function (toolH) { var a = rkScratchOutcome(toolH, lo), b = rkScratchOutcome(toolH, hi); return a === b ? a : 'borderline'; };
+    if (test === 'streak') return hi > RK_STREAK_PLATE_HARDNESS ? 'plate' : 'streak:' + String(m.streak).toLowerCase();
+    if (test === 'glass') return outcome(5.5);
+    if (test === 'point') return outcome(8.5);
+    if (test === 'magnet') return (m.magnetic != null ? m.magnetic : RK_MAGNETIC_IDS.indexOf(m.id) !== -1) ? 'pull' : 'none';
+    if (test === 'acid') return (m.carbonate != null ? m.carbonate : RK_CARBONATE_IDS.indexOf(m.id) !== -1) ? 'fizz' : 'none';
+    if (test === 'density') {
+      var band = function (v) { return Math.floor((v + 0.000001) / RK_FAKE_BAND) * RK_FAKE_BAND; };
+      var dl = Array.isArray(m.density) ? m.density[0] : m.density, dh = Array.isArray(m.density) ? m.density[1] : m.density;
+      return 'density:' + band(dl).toFixed(1) + '-' + band(dh).toFixed(1);
+    }
+    return null;
+  }
+  function rkFakeRefRecord(claim, minerals) {
+    if (claim === 'gold') return RK_FAKE_GOLD;
+    var id = RK_FAKE_REF[claim];
+    return (minerals || []).filter(function (m) { return m.id === id; })[0] || null;
+  }
+  // Does this stone answer the test the way the real thing would?
+  function rkFakeCompare(c, test, minerals) {
+    var stone = (minerals || []).filter(function (m) { return m.id === c.stone; })[0];
+    var ref = rkFakeRefRecord(c.claim, minerals);
+    if (!stone || !ref) return null;
+    var a = rkFakeResult(test, stone), b = rkFakeResult(test, ref);
+    // A density inside the real stone's range is a match.
+    var same = a === b;
+    if (test === 'density' && Array.isArray(ref.density)) same = stone.density >= ref.density[0] && stone.density <= ref.density[1];
+    return { stone: a, real: b, same: same };
+  }
+  function rkFakeIsReal(c) { return c.claim !== 'gold' && RK_FAKE_REF[c.claim] === c.stone; }
+  function rkFakeClean(s) {
+    s = (s && typeof s === 'object' && !Array.isArray(s)) ? s : {};
+    var i = typeof s.i === 'number' && isFinite(s.i) ? Math.abs(Math.floor(s.i)) % RK_FAKE_CASES.length : 0;
+    var ran = [];
+    (Array.isArray(s.ran) ? s.ran : []).forEach(function (t) { if (RK_FAKE_TESTS.some(function (x) { return x.id === t; }) && ran.indexOf(t) === -1) ran.push(t); });
+    var spent = 0, keep = [];
+    ran.forEach(function (t) { var c = RK_FAKE_TESTS.filter(function (x) { return x.id === t; })[0].cost; if (spent + c <= RK_FAKE_BUDGET) { spent += c; keep.push(t); } });
+    var done = {};
+    if (s.done && typeof s.done === 'object' && !Array.isArray(s.done)) RK_FAKE_CASES.forEach(function (c) { if (s.done[c.id] === 1) done[c.id] = 1; });
+    return { i: i, ran: keep, spent: spent, decision: s.decision === 'buy' || s.decision === 'walk' ? s.decision : null, done: done, open: s.open === true };
+  }
+  if (typeof window !== 'undefined') window.RocksSpotFake = { cases: RK_FAKE_CASES, tests: RK_FAKE_TESTS, budget: RK_FAKE_BUDGET, gold: RK_FAKE_GOLD, result: rkFakeResult, compare: rkFakeCompare, isReal: rkFakeIsReal, clean: rkFakeClean, ref: rkFakeRefRecord };
+
+  function RkSpotFake(props) {
+    var React = props.react, h = React.createElement, T = props.T;
+    var S = rkFakeClean(props.state);
+    var c = RK_FAKE_CASES[S.i];
+    var stone = props.minerals.filter(function (m) { return m.id === c.stone; })[0];
+    var claimName = function (k) { return k === 'gold' ? T('stem.rocks.sf_gold', 'gold') : k === 'ruby' ? T('stem.rocks.sf_ruby', 'ruby') : T('stem.rocks.sf_diamond', 'diamond'); };
+    var testName = function (t) {
+      return t === 'streak' ? T('stem.rocks.sf_t_streak', 'Streak plate') : t === 'glass' ? T('stem.rocks.sf_t_glass', 'Scratch with glass (5.5)') : t === 'point' ? T('stem.rocks.sf_t_point', 'Scratch with the hard point (8.5)')
+        : t === 'magnet' ? T('stem.rocks.sf_t_magnet', 'Magnet') : t === 'acid' ? T('stem.rocks.sf_t_acid', 'Drop of acid') : T('stem.rocks.sf_t_density', 'Weigh it in water (density)');
+    };
+    var resultName = function (r) {
+      if (r === 'plate') return T('stem.rocks.sf_r_plate', 'scratches the plate: no powder');
+      if (r.indexOf('streak:') === 0) return T('stem.rocks.sf_r_streak', '{color} powder').replace('{color}', r.slice(7));
+      if (r === 'scratched') return T('stem.rocks.sf_r_scratched', 'gets scratched');
+      if (r === 'no') return T('stem.rocks.sf_r_no', 'no scratch');
+      if (r === 'borderline') return T('stem.rocks.sf_r_borderline', 'too close to tell');
+      if (r === 'pull') return T('stem.rocks.sf_r_pull', 'pulled by the magnet');
+      if (r === 'fizz') return T('stem.rocks.sf_r_fizz', 'fizzes');
+      if (r === 'none') return T('stem.rocks.sf_r_none', 'nothing happens');
+      if (r.indexOf('density:') === 0) { var p = r.slice(8).split('-'); return (p[0] === p[1] ? p[0] + '–' + (Number(p[0]) + RK_FAKE_BAND).toFixed(1) : p[0] + '–' + (Number(p[1]) + RK_FAKE_BAND).toFixed(1)) + ' g/cm³'; }
+      return r;
+    };
+    var left = RK_FAKE_BUDGET - S.spent;
+    var set = function (patch) { props.setState(Object.assign({}, S, patch)); };
+    var runTest = function (t) {
+      if (S.decision || S.ran.indexOf(t.id) !== -1 || t.cost > left) return;
+      set({ ran: S.ran.concat([t.id]) });
+      sfxRockClick();
+      var cmp = rkFakeCompare(c, t.id, props.minerals);
+      if (typeof props.announce === 'function' && cmp) props.announce(testName(t.id) + ': ' + resultName(cmp.stone) + '. ' + (cmp.same ? T('stem.rocks.sf_same', 'Real {claim} does the same.') : T('stem.rocks.sf_differs', 'Real {claim} would not.')).replace('{claim}', claimName(c.claim)));
+    };
+    var real = rkFakeIsReal(c);
+    var decide = function (dec) {
+      if (S.decision) return;
+      var right = (dec === 'buy') === real;
+      var first = right && !S.done[c.id];
+      var done = Object.assign({}, S.done);
+      if (right) done[c.id] = 1;
+      set({ decision: dec, done: done });
+      if (first && typeof props.awardXP === 'function') props.awardXP('rocks', 3, 'Spot the fake');
+      if (right) sfxRockCorrect(); else sfxRockClick();
+      if (typeof props.announce === 'function') props.announce(verdict(dec));
+    };
+    var catches = RK_FAKE_TESTS.filter(function (t) { var cmp = rkFakeCompare(c, t.id, props.minerals); return cmp && !cmp.same; });
+    var verdict = function (dec) {
+      var right = (dec === 'buy') === real;
+      var what = real ? T('stem.rocks.sf_was_real', 'It really was {claim}.').replace('{claim}', claimName(c.claim))
+        : T('stem.rocks.sf_was_fake', 'It was not {claim}: it was {stone}.').replace('{claim}', claimName(c.claim)).replace('{stone}', stone ? stone.label : c.stone);
+      var tells = !real && catches.length ? ' ' + T('stem.rocks.sf_tells', 'Tests that give it away: {list}.').replace('{list}', catches.map(function (t) { return testName(t.id); }).join(', ')) : '';
+      return (right ? T('stem.rocks.sf_right', 'Good call!') : T('stem.rocks.sf_wrong', 'Oh no!')) + ' ' + what + tells;
+    };
+    var doneN = Object.keys(S.done).length;
+    var rows = S.ran.map(function (tid) {
+      var cmp = rkFakeCompare(c, tid, props.minerals);
+      return h('li', { key: tid, 'data-rk-fake-result': tid + ':' + (cmp.same ? 'same' : 'differs'), className: 'rounded-lg border p-2 ' + (cmp.same ? 'border-slate-300 bg-white' : 'border-orange-400 bg-orange-50') },
+        h('span', { className: 'block text-xs font-black text-slate-900' }, testName(tid)),
+        h('span', { className: 'block text-xs text-slate-800' }, T('stem.rocks.sf_this', 'This stone: {r}').replace('{r}', resultName(cmp.stone))),
+        h('span', { className: 'block text-xs text-slate-800' }, T('stem.rocks.sf_real', 'Real {claim}: {r}').replace('{claim}', claimName(c.claim)).replace('{r}', tid === 'density' && c.claim === 'gold' ? T('stem.rocks.sf_gold_density', '16 to 19.3 g/cm³') : resultName(cmp.real))),
+        h('span', { className: 'block text-xs font-bold ' + (cmp.same ? 'text-slate-700' : 'text-orange-900') }, cmp.same ? '= ' + T('stem.rocks.sf_match', 'matches') : '≠ ' + T('stem.rocks.sf_nomatch', 'does not match')));
+    });
+    return h('details', { className: 'mb-3 rounded-xl border-2 border-amber-300 bg-amber-50', 'data-rk-spot-fake': c.id + ':' + (S.decision || 'open'), open: S.open,
+      onToggle: function (e) { var o = !!(e && e.currentTarget && e.currentTarget.open); if (o !== S.open) set({ open: o }); } },
+      h('summary', { className: 'min-h-[44px] flex items-center gap-2 px-3 py-2 cursor-pointer text-sm font-black text-amber-900' },
+        h('span', { 'aria-hidden': true }, '🕵️'), T('stem.rocks.sf_title', 'Challenge: Spot the fake'),
+        h('span', { className: 'ml-auto text-xs font-bold' }, T('stem.rocks.sf_done', '{n} of {total} deals judged right').replace('{n}', doneN).replace('{total}', RK_FAKE_CASES.length))),
+      h('div', { className: 'px-3 pb-3' },
+        h('div', { className: 'flex items-start gap-3' },
+          stone ? h('div', { 'aria-hidden': true, className: 'shrink-0 rounded-lg bg-white border border-amber-200 p-1' }, props.mineralPic(stone, 64)) : null,
+          h('div', { className: 'min-w-0' },
+            h('p', { className: 'text-sm font-black text-slate-900', 'data-rk-fake-claim': c.claim }, T('stem.rocks.sf_offer', '“Real {claim}, a bargain!” says the seller.').replace('{claim}', claimName(c.claim))),
+            h('p', { className: 'text-xs text-slate-800 mt-1' }, T('stem.rocks.sf_intro', 'You have {budget} minutes of test time. Each test costs minutes. Then buy it or walk away.').replace('{budget}', RK_FAKE_BUDGET)),
+            h('p', { className: 'text-xs font-black text-amber-900 mt-1', 'data-rk-fake-left': left }, T('stem.rocks.sf_left', 'Time left: {n} min').replace('{n}', left)))),
+        h('div', { className: 'grid gap-1.5 mt-2', style: { gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,11rem),1fr))' }, role: 'group', 'aria-label': T('stem.rocks.sf_tests', 'Tests') },
+          RK_FAKE_TESTS.map(function (t) {
+            var used = S.ran.indexOf(t.id) !== -1, cant = !used && t.cost > left;
+            return h('button', { key: t.id, type: 'button', 'data-rk-fake-test': t.id, disabled: !!S.decision || used || cant, onClick: function () { runTest(t); },
+              className: 'min-h-[44px] px-2 py-1.5 rounded-lg border-2 text-xs font-bold text-left disabled:opacity-60 ' + (used ? 'bg-amber-100 border-amber-600 text-amber-950' : 'bg-white border-slate-300 text-slate-900 hover:border-amber-600') },
+              (used ? '✓ ' : '') + testName(t.id) + ' · ' + T('stem.rocks.sf_cost', '{n} min').replace('{n}', t.cost));
+          })),
+        rows.length ? h('ul', { className: 'grid gap-1.5 mt-2', role: 'list', style: { gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,11rem),1fr))' } }, rows) : null,
+        h('div', { className: 'flex flex-wrap gap-2 mt-3' },
+          h('button', { type: 'button', 'data-rk-fake-decide': 'buy', disabled: !!S.decision, onClick: function () { decide('buy'); }, className: 'min-h-[44px] px-3 py-2 rounded-lg bg-emerald-800 text-white text-xs font-black disabled:opacity-60' }, T('stem.rocks.sf_buy', 'Buy it')),
+          h('button', { type: 'button', 'data-rk-fake-decide': 'walk', disabled: !!S.decision, onClick: function () { decide('walk'); }, className: 'min-h-[44px] px-3 py-2 rounded-lg bg-white border-2 border-slate-700 text-slate-900 text-xs font-black disabled:opacity-60' }, T('stem.rocks.sf_walk', 'Walk away')),
+          S.decision ? h('button', { type: 'button', 'data-rk-fake-next': true, onClick: function () { set({ i: (S.i + 1) % RK_FAKE_CASES.length, ran: [], decision: null }); sfxRockClick(); }, className: 'min-h-[44px] px-3 py-2 rounded-lg border border-amber-700 bg-white text-amber-900 text-xs font-black' }, T('stem.rocks.sf_next', 'Next seller') + ' →') : null),
+        h('div', { 'aria-live': 'polite' }, S.decision ? h('p', { 'data-rk-fake-verdict': ((S.decision === 'buy') === real) ? 'right' : 'wrong', className: 'mt-2 text-xs font-bold rounded-lg px-2 py-1.5 ' + (((S.decision === 'buy') === real) ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-orange-50 border border-orange-300 text-orange-900') }, verdict(S.decision)) : null),
+        c.claim === 'gold' && (S.ran.length || S.decision) ? h('p', { className: 'text-xs text-slate-700 mt-2', 'data-rk-fake-source': true }, T('stem.rocks.sf_source', 'Real gold: hardness 2.5 to 3, yellow streak, density 16 to 19.3 g/cm³, not magnetic (webmineral.com). The other stones come from this tool’s mineral cards.')) : null));
+  }
+
+  // ══ Tell them apart (Compare) ══
+  // Two look-alikes from the tool's own tables (RK_ROCK_LINKS for rocks,
+  // RK_MIN_LOOKALIKES for minerals). The student picks the ONE test they
+  // think separates them, then runs it. Every result reads the data with
+  // rules the tool already has: rkKeyTest (the rock key's steel nail, acid
+  // and water tests), the texture each rock card shows under the hand lens
+  // (rkTexOverride gives chalk its own view), and rkFakeResult /
+  // rkScratchOutcome with the Workbench's references, streak plate, magnet,
+  // acid and 0.5 g/cm3 density bands. Equal hardness, "barely marks" and
+  // densities less than one band apart are too close to trust. Only pairs
+  // that some test splits and some test does not are offered.
+  var RK_TA_TESTS = {
+    rocks: ['lens', 'nail', 'acid', 'water'],
+    minerals: ['streak', 'fingernail', 'copper', 'glass', 'point', 'magnet', 'acid', 'density']
+  };
+  var RK_TA_REF_H = { fingernail: 2.5, copper: 3.5, glass: 5.5, point: 8.5 };
+  function rkTaLensKey(r) { return r.id === 'chalk' ? 'chalk' : String(r.texture); }
+  function rkTaResult(kind, test, m) {
+    if (!m || !RK_TA_TESTS[kind] || RK_TA_TESTS[kind].indexOf(test) === -1) return null;
+    if (kind === 'rocks') return test === 'lens' ? 'lens:' + rkTaLensKey(m) : rkKeyTest(m, test);
+    if (RK_TA_REF_H[test]) return rkScratchOutcome(RK_TA_REF_H[test], m.hardness);
+    return rkFakeResult(test, m);
+  }
+  function rkTaVerdict(kind, test, a, b) {
+    var ra = rkTaResult(kind, test, a), rb = rkTaResult(kind, test, b);
+    if (ra == null || rb == null) return null;
+    // 'plate': harder than the plate, "no reliable powder streak" (rkStreakPlateTooHard).
+    var fuzzy = function (r) { return r === 'borderline' || r === 'barely' || r === 'plate'; };
+    var v = ra === rb ? 'same' : (fuzzy(ra) || fuzzy(rb)) ? 'close' : 'splits';
+    if (v === 'splits' && test === 'density' && Math.abs(Number(a.density) - Number(b.density)) < RK_FAKE_BAND) v = 'close';
+    return { a: ra, b: rb, verdict: v };
+  }
+  function rkTaPairs(kind, pool) {
+    var find = function (id) { return (pool || []).filter(function (r) { return r.id === id; })[0]; };
+    var raw = [];
+    if (kind === 'rocks') Object.keys(RK_ROCK_LINKS).forEach(function (a) { (RK_ROCK_LINKS[a].look || []).forEach(function (l) { raw.push([a, l[0]]); }); });
+    else RK_MIN_LOOKALIKES.forEach(function (p) { raw.push([p[0], p[1]]); });
+    var seen = {}, out = [];
+    raw.forEach(function (p) {
+      var key = kind + ':' + p.slice().sort().join(':');
+      var A = find(p[0]), B = find(p[1]);
+      if (seen[key] || p[0] === p[1] || !A || !B) return;
+      seen[key] = 1;
+      var vs = RK_TA_TESTS[kind].map(function (t) { var v = rkTaVerdict(kind, t, A, B); return v ? v.verdict : null; });
+      if (vs.indexOf('splits') !== -1 && vs.some(function (v) { return v !== 'splits'; })) out.push({ key: key, a: p[0], b: p[1], splits: RK_TA_TESTS[kind].filter(function (t, i) { return vs[i] === 'splits'; }) });
+    });
+    // Pairs the hand lens alone settles go last, so the first rock pairs
+    // need a test other than looking.
+    var lensOnly = function (p) { return p.splits.length === 1 && p.splits[0] === 'lens' ? 1 : 0; };
+    return out.map(function (p, n) { return [p, n]; }).sort(function (x, y) { return lensOnly(x[0]) - lensOnly(y[0]) || x[1] - y[1]; }).map(function (x) { return x[0]; });
+  }
+  // done[pairKey]: 1 = the first test ever run split them (earns XP once),
+  // 2 = solved after a miss, 9 = tried, not solved yet.
+  function rkTaClean(s) {
+    s = (s && typeof s === 'object' && !Array.isArray(s)) ? s : {};
+    var kind = s.kind === 'minerals' ? 'minerals' : 'rocks';
+    var idx = function (v) { return typeof v === 'number' && isFinite(v) ? Math.min(9999, Math.abs(Math.floor(v))) : 0; };
+    var tests = RK_TA_TESTS[kind], ran = [];
+    (Array.isArray(s.ran) ? s.ran : []).forEach(function (t) { if (typeof t === 'string' && tests.indexOf(t) !== -1 && ran.indexOf(t) === -1) ran.push(t); });
+    var done = {};
+    if (s.done && typeof s.done === 'object' && !Array.isArray(s.done)) Object.keys(s.done).slice(0, 400).forEach(function (k) {
+      if (/^(rocks|minerals):[a-z0-9_]+:[a-z0-9_]+$/.test(k) && (s.done[k] === 1 || s.done[k] === 2 || s.done[k] === 9)) done[k] = s.done[k];
+    });
+    return { kind: kind, ri: idx(s.ri), mi: idx(s.mi), pick: typeof s.pick === 'string' && tests.indexOf(s.pick) !== -1 ? s.pick : null,
+      ran: ran, ranFor: typeof s.ranFor === 'string' ? s.ranFor.slice(0, 80) : '', done: done };
+  }
+  if (typeof window !== 'undefined') window.RocksTellApart = { tests: RK_TA_TESTS, result: rkTaResult, verdict: rkTaVerdict, pairs: rkTaPairs, clean: rkTaClean };
+
+  // A small drawn result for the picked test. The words beside it carry the
+  // result too, so the picture is decorative (aria-hidden).
+  function rkTaPic(h, test, r, m) {
+    var ink = '#334155', k = [];
+    var block = function (y) { k.push(h('rect', { key: 'blk', x: 26, y: y, width: 28, height: 16, rx: 3, fill: '#cbd5e1', stroke: ink, strokeWidth: 1.5 })); };
+    if (test === 'nail' || RK_TA_REF_H[test]) {
+      k.push(h('rect', { key: 'blk', x: 10, y: 18, width: 60, height: 20, rx: 4, fill: '#cbd5e1', stroke: ink, strokeWidth: 1.5 }));
+      k.push(h('path', { key: 'tool', d: 'M6 4 L22 22', stroke: ink, strokeWidth: 3, strokeLinecap: 'round' }));
+      var cut = r === 'scratched' || r === 'scratch', fuzzy = r === 'borderline' || r === 'barely';
+      if (cut || fuzzy) k.push(h('path', { key: 'groove', d: 'M22 24 L64 31', stroke: '#0f172a', strokeWidth: 2.5, strokeLinecap: 'round', strokeDasharray: fuzzy ? '3 3' : null }));
+    } else if (test === 'streak') {
+      k.push(h('rect', { key: 'plate', x: 6, y: 10, width: 68, height: 26, rx: 3, fill: '#ffffff', stroke: ink, strokeWidth: 1.5 }));
+      if (r === 'plate') k.push(h('path', { key: 'mark', d: 'M16 24 L62 22', stroke: ink, strokeWidth: 1.2, strokeDasharray: '2 3' }));
+      else {
+        var col = Object.prototype.hasOwnProperty.call(RK_STREAK_HEX, m.streak) ? RK_STREAK_HEX[m.streak] : '#64748b';
+        k.push(h('path', { key: 'edge', d: 'M16 26 Q 40 18 64 24', fill: 'none', stroke: ink, strokeWidth: 8, strokeLinecap: 'round' }));
+        k.push(h('path', { key: 'pow', d: 'M16 26 Q 40 18 64 24', fill: 'none', stroke: col, strokeWidth: 5.5, strokeLinecap: 'round' }));
+      }
+    } else if (test === 'acid') {
+      block(24);
+      k.push(h('path', { key: 'drop', d: 'M40 3 C 36 10 35 13 35 15 A 5 5 0 0 0 45 15 C 45 13 44 10 40 3 Z', fill: '#bae6fd', stroke: '#0369a1', strokeWidth: 1.5 }));
+      if (r === 'fizz') [[22, 22], [58, 20], [20, 32], [60, 31], [30, 16], [52, 14]].forEach(function (b, i) { k.push(h('circle', { key: 'b' + i, cx: b[0], cy: b[1], r: 2.6, fill: 'none', stroke: ink, strokeWidth: 1.4 })); });
+    } else if (test === 'magnet') {
+      block(22);
+      k.push(h('path', { key: 'mag', d: 'M8 6 L8 18 A 8 8 0 0 0 24 18 L24 6', fill: 'none', stroke: '#b91c1c', strokeWidth: 5 }));
+      if (r === 'pull') k.push(h('path', { key: 'pull', d: 'M30 12 L36 16 L30 20 M38 12 L44 16 L38 20', fill: 'none', stroke: ink, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+    } else if (test === 'water') {
+      k.push(h('rect', { key: 'water', x: 6, y: 16, width: 68, height: 26, rx: 3, fill: '#bae6fd', stroke: '#0369a1', strokeWidth: 1.5 }));
+      block(r === 'float' ? 9 : 24);
+    } else return null;
+    return h('svg', { viewBox: '0 0 80 44', width: '100%', 'aria-hidden': true, focusable: 'false', className: 'rk-ta-pic', 'data-rk-ta-pic': test + ':' + r, style: { display: 'block', maxWidth: 112, margin: '6px auto 0' } }, k);
+  }
+
+  function rkRenderTellApart(h, o) {
+    var T = o.T;
+    var S = rkTaClean(o.state);
+    var kind = S.kind, pool = kind === 'rocks' ? o.rocks : o.minerals;
+    var pairs = rkTaPairs(kind, pool);
+    if (!pairs.length) return null;
+    var i = (kind === 'rocks' ? S.ri : S.mi) % pairs.length, P = pairs[i];
+    var byId = function (id) { return pool.filter(function (r) { return r.id === id; })[0]; };
+    var A = byId(P.a), B = byId(P.b);
+    var ran = S.ranFor === P.key ? S.ran : [];
+    var pick = S.ranFor === P.key ? S.pick : null;
+    var solvedNow = ran.some(function (t) { var v = rkTaVerdict(kind, t, A, B); return v && v.verdict === 'splits'; });
+    var last = ran.length ? ran[ran.length - 1] : null;
+    var lastV = last ? rkTaVerdict(kind, last, A, B) : null;
+    var solvedN = Object.keys(S.done).filter(function (k) { return S.done[k] !== 9; }).length;
+    var allPairs = rkTaPairs('rocks', o.rocks).length + rkTaPairs('minerals', o.minerals).length;
+    var set = function (patch) { o.setState(Object.assign({}, S, patch)); };
+    var testName = function (t) {
+      return t === 'lens' ? T('stem.rocks.ta_t_lens', 'Hand lens: look at the grains')
+        : t === 'nail' ? T('stem.rocks.ta_t_steel', 'Scratch with a steel nail')
+        : t === 'fingernail' ? T('stem.rocks.ta_t_fingernail', 'Scratch with a fingernail (2.5)')
+        : t === 'copper' ? T('stem.rocks.ta_t_copper', 'Scratch with copper (3.5)')
+        : t === 'water' ? T('stem.rocks.ta_t_water', 'Drop it in water')
+        : t === 'streak' ? T('stem.rocks.sf_t_streak', 'Streak plate') : t === 'glass' ? T('stem.rocks.sf_t_glass', 'Scratch with glass (5.5)') : t === 'point' ? T('stem.rocks.sf_t_point', 'Scratch with the hard point (8.5)')
+        : t === 'magnet' ? T('stem.rocks.sf_t_magnet', 'Magnet') : t === 'acid' ? T('stem.rocks.sf_t_acid', 'Drop of acid') : T('stem.rocks.sf_t_density', 'Weigh it in water (density)');
+    };
+    var resultName = function (r, m) {
+      if (r.indexOf('lens:') === 0) return o.textureName(m.texture, m.id);
+      if (r === 'scratch' || r === 'scratched') return T('stem.rocks.sf_r_scratched', 'gets scratched');
+      if (r === 'noscratch' || r === 'no') return T('stem.rocks.sf_r_no', 'no scratch');
+      if (r === 'barely') return T('stem.rocks.ta_r_barely', 'barely marked');
+      if (r === 'borderline') return T('stem.rocks.sf_r_borderline', 'too close to tell');
+      if (r === 'nofizz' || r === 'none') return T('stem.rocks.sf_r_none', 'nothing happens');
+      if (r === 'fizz') return T('stem.rocks.sf_r_fizz', 'fizzes');
+      if (r === 'pull') return T('stem.rocks.sf_r_pull', 'pulled by the magnet');
+      if (r === 'float') return T('stem.rocks.ta_r_float', 'floats');
+      if (r === 'sink') return T('stem.rocks.ta_r_sink', 'sinks');
+      if (r === 'plate') return T('stem.rocks.sf_r_plate', 'scratches the plate: no powder');
+      if (r.indexOf('streak:') === 0) return T('stem.rocks.sf_r_streak', '{color} powder').replace('{color}', r.slice(7));
+      if (r.indexOf('density:') === 0) { var p = r.slice(8).split('-'); return p[0] + '–' + (Number(p[1]) + RK_FAKE_BAND).toFixed(1) + ' g/cm³'; }
+      return r;
+    };
+    var verdictText = function (t, v) {
+      var both = A.label + ': ' + resultName(v.a, A) + '. ' + B.label + ': ' + resultName(v.b, B) + '.';
+      if (v.verdict === 'splits') return T('stem.rocks.ta_yes', 'Yes! {test} tells them apart.').replace('{test}', testName(t)) + ' ' + both;
+      if (v.verdict === 'close') return T('stem.rocks.ta_close', 'Too close to trust. {test} gives results that are almost the same.').replace('{test}', testName(t)) + ' ' + both + ' ' + T('stem.rocks.ta_try', 'Pick another test.');
+      return T('stem.rocks.ta_no', 'No. {test} gives the same result for both: {r}.').replace('{test}', testName(t)).replace('{r}', resultName(v.a, A)) + ' ' + T('stem.rocks.ta_try', 'Pick another test.');
+    };
+    var run = function () {
+      if (!pick || solvedNow || ran.indexOf(pick) !== -1) return;
+      var v = rkTaVerdict(kind, pick, A, B);
+      if (!v) return;
+      var done = Object.assign({}, S.done);
+      var first = !Object.prototype.hasOwnProperty.call(done, P.key);
+      if (v.verdict === 'splits') done[P.key] = first || done[P.key] === 1 ? 1 : 2;
+      else if (first) done[P.key] = 9;
+      else if (done[P.key] !== 1 && done[P.key] !== 2) done[P.key] = 9;
+      set({ ran: ran.concat([pick]), ranFor: P.key, pick: null, done: done });
+      if (v.verdict === 'splits' && first && typeof o.awardXP === 'function') o.awardXP('rocks', 3, 'Tell them apart');
+      if (v.verdict === 'splits') sfxRockCorrect(); else sfxRockClick();
+      if (typeof o.announce === 'function') o.announce(verdictText(pick, v));
+      // Run disables itself; keep focus on the next useful control.
+      var sel = v.verdict === 'splits' ? '[data-rk-ta-next]' : '[data-rk-ta-test]:not([disabled])';
+      try { setTimeout(function () { var el = document.querySelector(sel); if (el) el.focus({ preventScroll: true }); }, 0); } catch (e) {}
+    };
+    var go = function (step) {
+      var n = (i + step + pairs.length) % pairs.length;
+      var patch = { pick: null, ran: [], ranFor: '' };
+      patch[kind === 'rocks' ? 'ri' : 'mi'] = n;
+      set(patch); sfxRockClick();
+    };
+    var tip = kind === 'rocks' ? o.lookAlike(P.a, P.b) : (function () {
+      var hit = RK_MIN_LOOKALIKES.filter(function (p) { return (p[0] === P.a && p[1] === P.b) || (p[0] === P.b && p[1] === P.a); })[0];
+      return hit ? T('stem.rocks.minlook_' + hit[0] + '_' + hit[1], hit[2]) : '';
+    })();
+    var col = function (m, side) {
+      var v = lastV;
+      return h('div', { key: side, 'data-rk-ta-specimen': side, className: 'min-w-0 rounded-lg border border-slate-300 bg-white p-2 text-center' },
+        h('div', { 'aria-hidden': true, className: 'flex justify-center' }, kind === 'rocks' ? rkRockSwatch(h, m, 88) : rkMineralSwatch(h, m, 88)),
+        h('p', { className: 'text-sm font-black text-slate-900 mt-1', style: { overflowWrap: 'anywhere' } }, m.label),
+        v ? rkTaPic(h, last, side === 'a' ? v.a : v.b, m) : null,
+        v ? h('p', { 'data-rk-ta-result': side + ':' + (side === 'a' ? v.a : v.b), className: 'text-xs font-bold text-slate-800 mt-1', style: { overflowWrap: 'anywhere' } }, resultName(side === 'a' ? v.a : v.b, m)) : null);
+    };
+    var btn = 'min-h-[44px] px-2 py-1.5 rounded-lg border-2 text-xs font-bold text-left ';
+    return h('section', { 'data-rk-tellapart': kind + ':' + P.key + ':' + (solvedNow ? 'solved' : ran.length ? 'tried' : 'open'), 'aria-labelledby': 'rk-ta-title', className: 'rounded-xl border-2 border-teal-700 bg-teal-50 p-3 rk-ta-card' },
+      h('div', { className: 'flex flex-wrap items-center gap-2' },
+        h('h5', { id: 'rk-ta-title', className: 'text-base font-black text-teal-900 m-0' }, T('stem.rocks.ta_title', 'Challenge: Tell them apart')),
+        h('span', { className: 'ml-auto text-xs font-bold text-teal-900', 'data-rk-ta-count': solvedN }, T('stem.rocks.ta_count', '{n} of {total} pairs solved').replace('{n}', solvedN).replace('{total}', allPairs))),
+      h('div', { className: 'flex flex-wrap gap-2 mt-2', role: 'group', 'aria-label': T('stem.rocks.ta_kind', 'Look-alikes to work on') },
+        ['rocks', 'minerals'].map(function (kd) {
+          var on = kd === kind;
+          return h('button', { key: kd, type: 'button', 'data-rk-ta-kind': kd, 'aria-pressed': on, onClick: function () { if (!on) { set({ kind: kd, pick: null, ran: [], ranFor: '' }); sfxRockClick(); } },
+            className: btn + (on ? 'bg-teal-800 border-teal-900 text-white' : 'bg-white border-slate-300 text-slate-900 hover:border-teal-700') },
+            kd === 'rocks' ? T('stem.rocks.ta_rocks', 'Rock look-alikes') : T('stem.rocks.ta_minerals', 'Mineral look-alikes'));
+        })),
+      h('p', { className: 'text-sm text-slate-900 mt-2' }, T('stem.rocks.ta_ask', 'These two look alike. Which ONE test tells them apart? Pick it, then run it.')),
+      h('div', { className: 'grid gap-2 mt-2', style: { gridTemplateColumns: 'repeat(2,minmax(0,1fr))', maxWidth: 560 }, 'data-rk-ta-pair': P.key }, col(A, 'a'), col(B, 'b')),
+      h('div', { className: 'grid gap-1.5 mt-2', style: { gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,10.5rem),1fr))' }, role: 'group', 'aria-label': T('stem.rocks.ta_tests', 'Tests you can run') },
+        RK_TA_TESTS[kind].map(function (t) {
+          var used = ran.indexOf(t) !== -1, on = pick === t;
+          var uv = used ? rkTaVerdict(kind, t, A, B) : null;
+          return h('button', { key: t, type: 'button', 'data-rk-ta-test': t, 'aria-pressed': on, disabled: solvedNow || used,
+            onClick: function () { set({ pick: t, ranFor: P.key, ran: ran }); sfxRockClick(); },
+            style: solvedNow && !used ? { borderStyle: 'dashed', cursor: 'default' } : null,
+            className: btn + (on ? 'bg-teal-800 border-teal-900 text-white' : used ? (uv && uv.verdict === 'splits' ? 'bg-emerald-50 border-emerald-700 text-emerald-900' : 'bg-slate-100 border-slate-400 text-slate-800') : 'bg-white border-slate-300 text-slate-900 hover:border-teal-700') },
+            (used ? (uv && uv.verdict === 'splits' ? '✓ ' : '✗ ') : on ? '● ' : '') + testName(t) + (used ? ' · ' + (uv && uv.verdict === 'splits' ? T('stem.rocks.ta_tag_split', 'tells them apart') : uv && uv.verdict === 'close' ? T('stem.rocks.ta_tag_close', 'too close') : T('stem.rocks.ta_tag_same', 'same result')) : ''));
+        })),
+      h('div', { className: 'flex flex-wrap gap-2 mt-2' },
+        solvedNow ? null : h('button', { type: 'button', 'data-rk-ta-run': pick || '', disabled: !pick, onClick: run, className: 'min-h-[44px] px-3 py-2 rounded-lg text-xs font-black ' + (pick ? 'bg-teal-800 border-2 border-teal-900 text-white' : 'bg-white border-2 border-dashed border-slate-400 text-slate-700') },
+          pick ? T('stem.rocks.ta_run', 'Run it: {test}').replace('{test}', testName(pick)) : T('stem.rocks.ta_pick_first', 'Pick a test first')),
+        h('button', { type: 'button', 'data-rk-ta-next': true, onClick: function () { go(1); }, className: 'min-h-[44px] px-3 py-2 rounded-lg border border-teal-700 bg-white text-teal-900 text-xs font-black' }, T('stem.rocks.ta_next', 'Next pair') + ' →')),
+      h('div', null, lastV ? h('p', { 'data-rk-ta-verdict': lastV.verdict, className: 'mt-2 text-sm font-bold rounded-lg px-2 py-1.5 ' + (lastV.verdict === 'splits' ? 'bg-emerald-50 border border-emerald-700 text-emerald-900' : 'bg-white border border-orange-700 text-orange-900') },
+        (lastV.verdict === 'splits' ? '✔ ' : '✖ ') + verdictText(last, lastV)) : null),
+      solvedNow ? h('div', { className: 'mt-2' },
+        tip ? h('p', { className: 'text-xs text-slate-800', 'data-rk-ta-tip': true }, h('strong', null, T('stem.rocks.ta_tip', 'Field tip:') + ' '), tip) : null,
+        h('details', { className: 'mt-2 rounded-lg border border-slate-300 bg-white', 'data-rk-ta-all': P.key },
+          h('summary', { className: 'min-h-[44px] flex items-center px-2 cursor-pointer text-xs font-black text-slate-900' }, T('stem.rocks.ta_all', 'See what every test shows for this pair')),
+          h('ul', { role: 'list', className: 'px-2 pb-2 grid gap-1' }, RK_TA_TESTS[kind].map(function (t) {
+            var v = rkTaVerdict(kind, t, A, B);
+            return h('li', { key: t, 'data-rk-ta-row': t + ':' + v.verdict, className: 'text-xs text-slate-800 border-t border-slate-200 pt-1' },
+              h('strong', null, testName(t) + ': '), A.label + ': ' + resultName(v.a, A) + ' · ' + B.label + ': ' + resultName(v.b, B) + ' → ',
+              h('strong', null, v.verdict === 'splits' ? T('stem.rocks.ta_tag_split', 'tells them apart') : v.verdict === 'close' ? T('stem.rocks.ta_tag_close', 'too close') : T('stem.rocks.ta_tag_same', 'same result')));
+          }))),
+        typeof o.openDesk === 'function' ? h('button', { type: 'button', 'data-rk-ta-desk': P.key, onClick: function () { o.openDesk(kind, P.a, P.b); }, className: 'mt-2 min-h-[44px] px-3 py-2 rounded-lg border border-slate-400 bg-white text-slate-900 text-xs font-bold' }, T('stem.rocks.ta_desk', 'Put this pair on the comparison desk')) : null) : null,
+      h('p', { className: 'text-xs text-slate-700 mt-2' }, T('stem.rocks.ta_source', 'Every result comes from the specimen cards in this tool, read with the same rules as the Workbench and the rock key. Real specimens vary.')));
+  }
+
+  // ══ Balance puzzle (Density lab) ══
+  // Predict which pan sinks, then the balance tips. Masses come from the
+  // density lab's own balance model (rkDensityBalanceReading, 0.1 g display)
+  // and the mineral cards' density values, so the puzzle can never disagree
+  // with the lab below it. The last round asks for a size that balances.
+  var RK_BAL_SIZES = [5, 10, 15, 20, 25, 30]; // the density lab's size scale, cm³
+  var RK_BAL_ROUNDS = [
+    { id: 'same_size', left: ['quartz', 10], right: ['galena', 10] },
+    { id: 'big_light', left: ['quartz', 30], right: ['galena', 5] },
+    { id: 'small_heavy', left: ['calcite', 25], right: ['pyrite', 15] },
+    { id: 'near_tie', left: ['galena', 10], right: ['pyrite', 15] },
+    { id: 'balance_it', left: ['galena', 10], right: ['magnetite', null] }
+  ];
+  function rkBalMineral(minerals, id) { return (minerals || []).filter(function (m) { return m.id === id && Number.isFinite(m.density) && m.density > 0; })[0] || null; }
+  function rkBalMass(minerals, id, vol) { var m = rkBalMineral(minerals, id); return m ? rkDensityBalanceReading(m.density, vol) : null; }
+  // 'left' | 'right' | 'level': the side whose displayed reading is larger.
+  function rkBalSide(mL, mR) { return mL > mR + 1e-9 ? 'left' : mR > mL + 1e-9 ? 'right' : 'level'; }
+  // Every size on the scale with its mass gap; best = smallest gap.
+  function rkBalBest(minerals, round) {
+    var target = rkBalMass(minerals, round.left[0], round.left[1]);
+    var rows = RK_BAL_SIZES.map(function (v) { var m = rkBalMass(minerals, round.right[0], v); return { vol: v, mass: m, gap: Math.round(Math.abs(m - target) * 10) / 10 }; });
+    var min = Math.min.apply(null, rows.map(function (r) { return r.gap; }));
+    return { target: target, rows: rows, best: rows.filter(function (r) { return r.gap === min; }).map(function (r) { return r.vol; }) };
+  }
+  function rkBalClean(s) {
+    s = (s && typeof s === 'object' && !Array.isArray(s)) ? s : {};
+    var i = typeof s.i === 'number' && isFinite(s.i) ? Math.abs(Math.floor(s.i)) % RK_BAL_ROUNDS.length : 0;
+    var done = {};
+    if (s.done && typeof s.done === 'object' && !Array.isArray(s.done)) RK_BAL_ROUNDS.forEach(function (r) { if (s.done[r.id] === 1) done[r.id] = 1; });
+    var tries = typeof s.tries === 'number' && isFinite(s.tries) ? Math.max(0, Math.min(99, Math.floor(s.tries))) : 0;
+    return {
+      i: i, done: done, tries: tries, open: s.open !== false,
+      pick: s.pick === 'left' || s.pick === 'right' || s.pick === 'level' ? s.pick : null,
+      size: RK_BAL_SIZES.indexOf(s.size) !== -1 ? s.size : null,
+      checked: RK_BAL_SIZES.indexOf(s.checked) !== -1 ? s.checked : null
+    };
+  }
+  if (typeof window !== 'undefined') window.RocksBalance = { rounds: RK_BAL_ROUNDS, sizes: RK_BAL_SIZES, mass: rkBalMass, side: rkBalSide, best: rkBalBest, clean: rkBalClean };
+
+  function rkBalSvg(h, o) {
+    // o: { left:{m,vol,mass}, right:{m,vol,mass}, tip:'left'|'right'|'level'|null, showMass, T, rm }
+    // Pans swing; the name and mass labels stay put under them, inside the frame.
+    var ang = o.tip === 'right' ? 9 : o.tip === 'left' ? -9 : 0;
+    var rad = ang * Math.PI / 180, arm = 100;
+    var dyR = arm * Math.sin(rad), dyL = -dyR, dx = arm * (1 - Math.cos(rad));
+    var ink = '#0f172a';
+    var move = o.rm ? 'none' : 'transform .8s cubic-bezier(.3,1.4,.5,1)';
+    var X = { left: 180 - arm, right: 180 + arm };
+    var specimen = function (side) {
+      var s = o[side];
+      if (!s || !s.m) return null;
+      var size = 36 * Math.cbrt(s.vol / 10);
+      var cx = X[side], py = 122;
+      return h('g', { key: side + 'rock', transform: 'translate(' + (cx - size / 2) + ' ' + (py - size) + ') scale(' + (size / 50) + ')' },
+        h('polygon', { points: '4,41 0,17 18,2 40,7 50,32 37,49 15,48', fill: s.m.color, stroke: ink, strokeWidth: 2 / (size / 50) }),
+        h('path', { d: 'M0 17L24 23L40 7M24 23L37 49', fill: 'none', stroke: '#334155', strokeWidth: 1.6 / (size / 50) }));
+    };
+    var pan = function (side) {
+      var cx = X[side], dy = side === 'left' ? dyL : dyR, ddx = side === 'left' ? dx : -dx;
+      return h('g', { key: side, style: { transform: 'translate(' + ddx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px)', transition: move } },
+        h('path', { d: 'M' + cx + ' 58L' + (cx - 42) + ' 120M' + cx + ' 58L' + (cx + 42) + ' 120', stroke: '#475569', strokeWidth: 1.5, fill: 'none' }),
+        specimen(side),
+        h('path', { d: 'M' + (cx - 48) + ' 120Q' + cx + ' 146 ' + (cx + 48) + ' 120Z', fill: '#cbd5e1', stroke: ink, strokeWidth: 2 }));
+    };
+    var labels = function (side) {
+      var s = o[side];
+      if (!s || !s.m) return null;
+      return h('g', { key: side + 'lab' },
+        h('text', { x: X[side], y: 184, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: ink }, s.m.label + ' · ' + s.vol + ' cm³'),
+        h('text', { x: X[side], y: 204, textAnchor: 'middle', fontSize: 15, fontWeight: 700, fill: o.showMass ? '#115e59' : '#475569', fontFamily: 'ui-monospace,monospace' }, o.showMass ? s.mass.toFixed(1) + ' g' : '? g'));
+    };
+    return h('svg', { viewBox: '0 0 360 212', width: '100%', role: 'img', 'aria-label': o.label, 'data-rk-bal-svg': o.tip || 'locked', style: { display: 'block', maxWidth: 520, margin: '0 auto', background: '#ffffff', borderRadius: 10 } },
+      h('rect', { x: 152, y: 160, width: 56, height: 9, rx: 3, fill: '#64748b' }),
+      h('path', { d: 'M180 58V160', stroke: '#475569', strokeWidth: 6 }),
+      h('g', { style: { transform: 'rotate(' + ang + 'deg)', transformOrigin: '180px 58px', transition: move } },
+        h('rect', { x: 180 - arm - 6, y: 54, width: arm * 2 + 12, height: 8, rx: 4, fill: '#334155' })),
+      h('circle', { cx: 180, cy: 58, r: 7, fill: '#f8fafc', stroke: ink, strokeWidth: 2 }),
+      !o.tip ? h('g', { 'data-rk-bal-lock': true },
+        h('rect', { x: 161, y: 70, width: 38, height: 24, rx: 5, fill: '#fef3c7', stroke: '#92400e', strokeWidth: 1.5 }),
+        h('text', { x: 180, y: 87, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: '#78350f' }, o.T('stem.rocks.bal_locked', 'held'))) : null,
+      pan('left'), pan('right'), labels('left'), labels('right'));
+  }
+
+  function RkBalancePuzzle(props) {
+    var React = props.react, h = React.createElement, T = props.T;
+    var S = rkBalClean(props.state);
+    var R = RK_BAL_ROUNDS[S.i];
+    var mins = props.minerals;
+    var mL = rkBalMineral(mins, R.left[0]), mR = rkBalMineral(mins, R.right[0]);
+    if (!mL || !mR) return null;
+    var set = function (patch) { props.setState(Object.assign({}, S, patch)); };
+    var say = function (t) { if (typeof props.announce === 'function') props.announce(t); };
+    var isBal = R.right[1] == null;
+    var volR = isBal ? (S.size || 0) : R.right[1];
+    var massL = rkBalMass(mins, R.left[0], R.left[1]);
+    var massR = volR ? rkBalMass(mins, R.right[0], volR) : 0;
+    var truth = rkBalSide(massL, massR);
+    var best = isBal ? rkBalBest(mins, R) : null;
+    // The beam is held level until the student commits: a prediction, or a
+    // size put on the pan with the button. A new size is held again.
+    var revealed = isBal ? (S.size != null && S.size === S.checked) : S.pick != null;
+    var name = function (side) { return side === 'left' ? mL.label : side === 'right' ? mR.label : T('stem.rocks.bal_level', 'Stays level'); };
+    var dens = function (m) { return m.density.toFixed(2); };
+    // Why it tipped, from the same numbers.
+    var why = function () {
+      if (R.left[1] === volR) return T('stem.rocks.bal_why_same', 'Same size, so the denser mineral is heavier.');
+      var heavy = truth === 'left' ? 'left' : 'right';
+      if (truth === 'level') return T('stem.rocks.bal_why_level', 'The two masses are equal.');
+      var hv = heavy === 'left' ? R.left[1] : volR, lv = heavy === 'left' ? volR : R.left[1];
+      var hm = heavy === 'left' ? mL : mR, lm = heavy === 'left' ? mR : mL;
+      if (hv > lv && lm.density > hm.density) return T('stem.rocks.bal_why_big', '{heavy} is less dense, but its piece is bigger. Size won this time.').replace('{heavy}', hm.label);
+      if (hv < lv) return T('stem.rocks.bal_why_small', '{heavy} is the smaller piece, but it is denser: each cm³ holds more mass.').replace('{heavy}', hm.label);
+      return T('stem.rocks.bal_why_both', '{heavy} is bigger and denser.').replace('{heavy}', hm.label);
+    };
+    var award = function () {
+      if (S.done[R.id]) return {};
+      if (typeof props.awardXP === 'function') props.awardXP('rocks', 2, 'Balance puzzle');
+      var d2 = Object.assign({}, S.done); d2[R.id] = 1; return { done: d2 };
+    };
+    var predict = function (side) {
+      if (revealed) return;
+      var right = side === truth;
+      var first = right ? award() : {};
+      set(Object.assign({ pick: side }, first));
+      if (right) sfxRockCorrect(); else sfxRockClick();
+      say((right ? T('stem.rocks.bal_right', 'Right!') : T('stem.rocks.bal_wrong', 'Not this time.')) + ' ' + T('stem.rocks.bal_tipped', 'The pan that sinks: {side}.').replace('{side}', name(truth)) + ' ' + mL.label + ' ' + massL.toFixed(1) + ' g, ' + mR.label + ' ' + massR.toFixed(1) + ' g.');
+    };
+    var check = function () {
+      if (!S.size) return;
+      var good = best.best.indexOf(S.size) !== -1;
+      var tries = S.tries + 1;
+      var patch = { checked: S.size, tries: tries };
+      // XP only for a solve within two checks: six sizes can be brute-forced.
+      if (good && tries <= 2) Object.assign(patch, award());
+      else if (good) { var d2 = Object.assign({}, S.done); d2[R.id] = 1; patch.done = d2; }
+      set(patch);
+      var m2 = rkBalMass(mins, R.right[0], S.size);
+      if (good) sfxRockCorrect(); else sfxRockClick();
+      say(good ? T('stem.rocks.bal_closest', 'Closest balance on this scale!') + ' ' + massL.toFixed(1) + ' g / ' + m2.toFixed(1) + ' g'
+        : (m2 < massL ? T('stem.rocks.bal_too_light', 'Too light: the {m} side rises. Try a bigger piece.') : T('stem.rocks.bal_too_heavy', 'Too heavy: the {m} side sinks. Try a smaller piece.')).replace('{m}', mR.label));
+    };
+    var next = function () { set({ i: (S.i + 1) % RK_BAL_ROUNDS.length, pick: null, size: null, checked: null, tries: 0 }); sfxRockClick(); };
+    var tip = revealed ? truth : null;
+    var label = T('stem.rocks.bal_aria', 'Balance. Left pan: {l}. Right pan: {r}.').replace('{l}', mL.label + ' ' + R.left[1] + ' cm³' + (revealed ? ', ' + massL.toFixed(1) + ' g' : ''))
+      .replace('{r}', mR.label + (volR ? ' ' + volR + ' cm³' : '') + (revealed ? ', ' + massR.toFixed(1) + ' g' : '')) + ' ' + (tip ? T('stem.rocks.bal_tipped', 'The pan that sinks: {side}.').replace('{side}', name(tip)) : isBal ? T('stem.rocks.bal_held_size', 'The beam is held level until you put the piece on the pan.') : T('stem.rocks.bal_held', 'The beam is held level until you predict.'));
+    var doneN = Object.keys(S.done).length;
+    var btn = 'min-h-[44px] px-3 py-2 rounded-lg border-2 text-sm font-black ';
+    var good = isBal && revealed && best.best.indexOf(S.checked) !== -1;
+    var m2 = isBal && S.checked ? rkBalMass(mins, R.right[0], S.checked) : null;
+    return h('details', { 'data-rk-balance': R.id + ':' + (revealed ? 'shown' : 'open'), open: S.open, className: 'mb-3 rounded-2xl border-2 border-teal-700 bg-white text-slate-900',
+      onToggle: function (e) { var o = !!(e && e.currentTarget && e.currentTarget.open); if (o !== S.open) set({ open: o }); } },
+      // High contrast: the card follows the tool-wide contrast rules (black
+      // ground, yellow or white ink); the picture keeps its own white ground.
+      h('style', null, '@media (prefers-reduced-motion: reduce){[data-rk-balance] svg *{transition:none!important}}'
+        + ':is(.theme-contrast,[data-stem-theme=contrast]) .rk-explorer [data-rk-balance]{border-color:#ffff00!important}'),
+      h('summary', { className: 'min-h-[44px] flex items-center gap-2 px-3 py-2 cursor-pointer text-base font-black text-teal-900' },
+        T('stem.rocks.bal_title', 'Balance puzzle: which pan sinks?'),
+        h('span', { className: 'ml-auto text-xs font-bold text-slate-700', 'data-rk-bal-done': doneN }, T('stem.rocks.bal_done', '{n} of {total} solved').replace('{n}', doneN).replace('{total}', RK_BAL_ROUNDS.length))),
+      h('div', { className: 'px-3 pb-3' },
+        h('p', { className: 'text-sm text-slate-800 mb-1' }, (S.i + 1) + ' / ' + RK_BAL_ROUNDS.length + ' · ' + (isBal
+          ? T('stem.rocks.bal_ask_size', 'Pick a size of {r} that balances {l}.').replace('{r}', mR.label).replace('{l}', mL.label + ' (' + R.left[1] + ' cm³)')
+          : T('stem.rocks.bal_ask', 'Predict first: which pan will sink?'))),
+        rkBalSvg(h, { left: { m: mL, vol: R.left[1], mass: massL }, right: volR ? { m: mR, vol: volR, mass: massR } : { m: null }, tip: tip, showMass: revealed, T: T, rm: rkJourneyReduced(), label: label }),
+        !isBal ? h('div', { className: 'flex flex-wrap gap-2 mt-2', role: 'group', 'aria-label': T('stem.rocks.bal_ask', 'Predict first: which pan will sink?') },
+          ['left', 'level', 'right'].map(function (side) {
+            var on = S.pick === side;
+            return h('button', { key: side, type: 'button', 'data-rk-bal-pick': side, 'aria-pressed': on, disabled: revealed && !on, onClick: function () { predict(side); },
+              className: btn + (on ? 'bg-teal-800 border-teal-800 text-white' : 'bg-white border-slate-400 text-slate-900 hover:border-teal-700 disabled:opacity-60') },
+              side === 'level' ? name(side) : (side === 'left' ? '← ' : '') + T('stem.rocks.bal_sinks', '{m} sinks').replace('{m}', name(side)) + (side === 'right' ? ' →' : ''));
+          })) : h('div', { className: 'mt-2' },
+          h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': T('stem.rocks.bal_size_group', 'Size of the {m} piece').replace('{m}', mR.label) },
+            RK_BAL_SIZES.map(function (v) {
+              var on = S.size === v;
+              return h('button', { key: v, type: 'button', 'data-rk-bal-size': v, 'aria-pressed': on, disabled: good, onClick: function () { set({ size: v }); },
+                className: 'min-h-[44px] min-w-[52px] px-2 py-1 rounded-lg border-2 text-sm font-bold ' + (on ? 'bg-teal-800 border-teal-800 text-white' : 'bg-white border-slate-400 text-slate-900 hover:border-teal-700 disabled:opacity-60') }, v + ' cm³');
+            })),
+          h('button', { type: 'button', 'data-rk-bal-check': true, disabled: !S.size || good || S.size === S.checked, onClick: check, className: btn + 'mt-2 bg-teal-800 border-teal-800 text-white disabled:opacity-60' }, T('stem.rocks.bal_check', 'Put it on the pan'))),
+        h('div', { 'aria-live': 'polite' },
+          !isBal && revealed ? h('div', { 'data-rk-bal-verdict': S.pick === truth ? 'right' : 'wrong', className: 'mt-2 rounded-lg border px-3 py-2 text-sm ' + (S.pick === truth ? 'border-emerald-400 bg-emerald-50 text-emerald-950' : 'border-orange-400 bg-orange-50 text-orange-950') },
+            h('p', { className: 'font-black' }, (S.pick === truth ? T('stem.rocks.bal_right', 'Right!') : T('stem.rocks.bal_wrong', 'Not this time.')) + ' ' + T('stem.rocks.bal_tipped', 'The pan that sinks: {side}.').replace('{side}', name(truth))),
+            h('p', null, why()),
+            h('p', { className: 'text-xs mt-1' }, T('stem.rocks.bal_density_line', 'Density from the mineral cards: {a}, {b}.').replace('{a}', mL.label + ' ' + dens(mL) + ' g/cm³').replace('{b}', mR.label + ' ' + dens(mR) + ' g/cm³'))) : null,
+          isBal && revealed ? h('div', { 'data-rk-bal-verdict': good ? 'right' : 'wrong', className: 'mt-2 rounded-lg border px-3 py-2 text-sm ' + (good ? 'border-emerald-400 bg-emerald-50 text-emerald-950' : 'border-orange-400 bg-orange-50 text-orange-950') },
+            h('p', { className: 'font-black' }, good ? T('stem.rocks.bal_closest', 'Closest balance on this scale!') : (m2 < massL ? T('stem.rocks.bal_too_light', 'Too light: the {m} side rises. Try a bigger piece.') : T('stem.rocks.bal_too_heavy', 'Too heavy: the {m} side sinks. Try a smaller piece.')).replace('{m}', mR.label)),
+            good ? h('p', null, T('stem.rocks.bal_gap', 'The pans differ by {g} g. No size on this scale comes closer.').replace('{g}', (Math.round(Math.abs(m2 - massL) * 10) / 10).toFixed(1))) : null,
+            good ? h('p', { className: 'text-xs mt-1' }, T('stem.rocks.bal_tries', 'Checks used: {n}. XP comes for a solve in 1 or 2 checks.').replace('{n}', S.tries)) : null) : null),
+        revealed && (!isBal || good) ? h('button', { type: 'button', 'data-rk-bal-next': true, onClick: next, className: btn + 'mt-2 bg-white border-teal-700 text-teal-900' }, T('stem.rocks.bal_next', 'Next puzzle') + ' →') : null,
+        h('p', { className: 'text-xs text-slate-700 mt-2' }, T('stem.rocks.bal_note', 'Masses come from the balance in this lab, which rounds to 0.1 g. The beam only shows which side is heavier, not by how much.'))));
+  }
+
+  // ══ Rock's journey: one real rock, changed again and again ══
+  // Folded in from the old Rock Cycle tool (2026-11-29). The student holds one
+  // RK_ROCKS specimen and picks what happens to it. Every choice runs a model
+  // this file already has: rkMetaOutcome (squeeze and heat), rkCoolingModel
+  // (melt, then cool), rkSedAt (weather and carry). The product is always a
+  // real catalogue rock, or null with the reason. Where no model covers the
+  // sample, the run falls back to RC_TRANSFORMS / RK_ROCK_LINKS and says so.
+  var RK_JOURNEY_SHELF = ['granite', 'basalt', 'sandstone', 'shale', 'limestone', 'slate', 'marble', 'gneiss'];
+  var RK_JOURNEY_ACTS = ['bury', 'melt', 'weather'];
+  var RK_JOURNEY_AGENT = { bury: 'heat_pressure', melt: 'melting_cooling', weather: 'weathering_erosion' };
+  var RK_JOURNEY_SPEEDS = ['slow', 'fast', 'rapid'];
+  var RK_JOURNEY_FAMS = ['igneous', 'sedimentary', 'metamorphic'];
+  // Melt chemistry, read from the catalogue's own text: RC_TRANSFORMS (granite,
+  // sandstone, shale, slate and gneiss melt to a silica-rich granitic magma;
+  // basalt to a mafic one), RK_ROCKS (rhyolite "Rich in silica"), RK_ROCK_LINKS
+  // (obsidian "Silica-rich lava", diorite "between granite and gabbro", andesite
+  // "same chemistry" as diorite, gabbro "the same iron-rich magma" as basalt).
+  // Quartzite, phyllite and schist inherit their parent's (sandstone, shale).
+  var RK_JOURNEY_MELT = { granite: 'felsic', rhyolite: 'felsic', obsidian: 'felsic', sandstone: 'felsic', quartzite: 'felsic', shale: 'felsic', slate: 'felsic', phyllite: 'felsic', schist: 'felsic', gneiss: 'felsic', diorite: 'intermediate', andesite: 'intermediate', basalt: 'mafic', gabbro: 'mafic' };
+  // Cooling rate -> catalogue rock, from the same cards: granite/rhyolite/
+  // obsidian, diorite/andesite, gabbro/basalt are "same magma, cooled slow or
+  // fast". The catalogue has no glass of the darker two.
+  var RK_JOURNEY_COOL = {
+    felsic: { slow: 'granite', fast: 'rhyolite', rapid: 'obsidian' },
+    intermediate: { slow: 'diorite', fast: 'andesite', rapid: null },
+    mafic: { slow: 'gabbro', fast: 'basalt', rapid: null }
+  };
+  var RK_JOURNEY_MS = 2400;
+  // The starting grade: the gneiss preset, where granite (the first rock in
+  // hand) visibly changes, about 650 °C and 27 km deep.
+  var RK_JOURNEY_GRADE0 = RK_META_PRESET.gneiss[2];
+  function rkJourneyType(id) {
+    for (var i = 0; i < RK_ROCKS.length; i++) if (RK_ROCKS[i].id === id) return RK_ROCKS[i].type;
+    return null;
+  }
+  function rkJourneyIsRock(id) { return typeof id === 'string' && rkJourneyType(id) !== null; }
+  function rkJourneyLinkRow(id, agent) {
+    var L = RK_ROCK_LINKS[id];
+    if (!L) return null;
+    for (var i = 0; i < L.into.length; i++) if (L.into[i][0] === agent) return L.into[i];
+    return null;
+  }
+  function rkJourneyNum(v, lo, hi, dflt) {
+    return (typeof v === 'number' && isFinite(v)) ? Math.max(lo, Math.min(hi, v)) : dflt;
+  }
+  // The model parent for squeeze and heat, and the grade the sample has
+  // already reached (RK_META_PRESET), so a run never turns a rock back.
+  function rkJourneyMetaParent(id) {
+    if (RK_META_PARENTS.indexOf(id) !== -1) return [id, 0];
+    var pre = RK_META_PRESET[id];
+    return pre ? [pre[0], pre[2]] : null;
+  }
+  // The field-notes fallback: RC_TRANSFORMS when it has the pair, then the
+  // rock card's own link. The product is a catalogue id or null.
+  function rkJourneyNotes(id, act) {
+    var agent = RK_JOURNEY_AGENT[act];
+    var tx = RC_TRANSFORMS[id] && RC_TRANSFORMS[id][agent] ? [id, agent] : null;
+    var next = tx && RC_NEXT[id] ? RC_NEXT[id][agent] : null;
+    var link = rkJourneyLinkRow(id, act === 'bury' ? 'heat' : act === 'melt' ? 'melt' : 'weather');
+    var to = next || (link && link[1].length ? link[1][0] : null);
+    return { to: rkJourneyIsRock(to) ? to : null, tx: tx, link: link ? [id, link[0]] : null };
+  }
+  // One run. Pure and deterministic: (sample, change, settings) -> outcome.
+  // `quick` skips only the crystal count (the goal search does not read it).
+  function rkJourneyRun(sample, act, set, quick) {
+    set = set || {};
+    var from = rkJourneyIsRock(sample) ? sample : 'granite';
+    var out = { from: from, act: act, to: null, how: 'none', note: null, tx: null, link: null, data: {} };
+    if (RK_JOURNEY_ACTS.indexOf(act) === -1) return out;
+    var agent = RK_JOURNEY_AGENT[act];
+    if (RC_TRANSFORMS[from] && RC_TRANSFORMS[from][agent]) out.tx = [from, agent];
+    var carb = !!RK_KEY_ROCKS_FIZZ[from];
+    if (act === 'bury') {
+      var mode = set.mode === 'heat' ? 'heat' : 'squeeze';
+      var grade = rkJourneyNum(set.grade, 0, 1, RK_JOURNEY_GRADE0);
+      var mp = rkJourneyMetaParent(from);
+      // The squeeze model's heat-only branch starts from SHALE; for the
+      // metamorphic rocks of the shale series it would be a guess.
+      if (mp && !(mode === 'heat' && mp[0] === 'shale' && from !== 'shale')) {
+        var g = Math.max(grade, mp[1]);
+        var o = rkMetaOutcome(mp[0], mode, g);
+        out.how = 'model';
+        out.data = { mode: mode, grade: grade, tempC: o.tempC, depthKm: o.depthKm, fol: o.fol, other: o.other, change: o.rock || o.other };
+        // A model rock that is the unchanged sedimentary parent means "only buried".
+        if (o.rock && o.rock === mp[0] && from !== mp[0]) out.to = from;
+        else out.to = o.rock;
+        if (o.rock === null) out.note = 'other';
+        else if (out.to === from && from !== mp[0]) out.note = 'same';
+        return out;
+      }
+      // The field notes describe squeezing; with heat alone they would answer
+      // a different question, so say nothing forms that the tool can name.
+      if (mode === 'heat') {
+        out.how = 'none'; out.note = 'heatonly'; out.tx = null;
+        out.data = { mode: mode, grade: grade };
+        return out;
+      }
+      var nb = rkJourneyNotes(from, act);
+      out.how = (nb.tx || nb.link) ? 'notes' : 'none';
+      out.to = nb.to; out.tx = nb.tx; out.link = nb.link;
+      out.data = { mode: mode, grade: grade };
+      return out;
+    }
+    if (act === 'melt') {
+      var speed = RK_JOURNEY_SPEEDS.indexOf(set.speed) !== -1 ? set.speed : 'slow';
+      if (carb) {
+        // RC_TRANSFORMS limestone/marble caveat: calcite gives off CO2 rather
+        // than melting. Chalk and travertine are calcite too.
+        out.how = 'notes'; out.note = 'co2';
+        out.tx = [from === 'marble' ? 'marble' : 'limestone', 'melting_cooling'];
+        out.data = { speed: speed };
+        return out;
+      }
+      var chem = RK_JOURNEY_MELT[from];
+      if (!chem) {
+        var nm = rkJourneyNotes(from, act);
+        out.how = nm.link ? 'notes' : 'none'; out.link = nm.link; out.note = 'nochem';
+        out.data = { speed: speed };
+        return out;
+      }
+      var to = RK_JOURNEY_COOL[chem][speed];
+      out.how = 'model';
+      out.to = to;
+      out.data = { speed: speed, chem: chem, grains: 0 };
+      if (to) {
+        var rock = RK_ROCKS.filter(function (r) { return r.id === to; })[0];
+        out.data.grains = speed === 'rapid' || quick ? 0 : rkCoolingModel(speed, rock).grains;
+      } else out.note = 'noglass';
+      return out;
+    }
+    // Weather and carry.
+    var t = rkJourneyNum(set.dist, 0, 1, 0.5);
+    if (carb) {
+      // RC_TRANSFORMS: rain with CO2 dissolves calcite, which re-precipitates
+      // "as cave formations, travertine, or new marine limestone". Near the
+      // source it is a spring or cave, far down the route the sea.
+      out.how = 'model'; out.note = 'dissolve';
+      out.to = t < 0.5 ? 'travertine' : 'limestone';
+      out.data = { dist: t, dissolve: true };
+      return out;
+    }
+    var link = rkJourneyLinkRow(from, 'weather');
+    // Coal is plant matter, not mineral grains: its card says it "slowly
+    // oxidizes and crumbles", so the grain model does not apply.
+    if (from === 'coal' || (!link && from !== 'sandstone' && from !== 'siltstone')) {
+      var nw = rkJourneyNotes(from, act);
+      out.how = nw.tx || nw.link ? 'notes' : 'none'; out.to = nw.to; out.tx = nw.tx; out.link = nw.link;
+      out.data = { dist: t };
+      return out;
+    }
+    var s = rkSedAt(t);
+    var here = RK_SED_STOPS.reduce(function (best, st) { return Math.abs(st.at - t) < Math.abs(best.at - t) ? st : best; }, RK_SED_STOPS[0]);
+    out.how = 'model';
+    out.data = { dist: t, cls: s.cls, round: rkSedRoundClass(s), sort: rkSedSortClass(s), stop: here.id };
+    // Sand and silt need tough grains (quartz). A rock whose card says it
+    // weathers only to clay makes shale once it leaves the gravel stops.
+    var quartzy = from === 'sandstone' || from === 'siltstone' || (link && link[1].indexOf('sandstone') !== -1);
+    if (s.cls === 'gravel' || quartzy) out.to = s.rock;
+    else { out.to = 'shale'; out.note = 'clay'; out.link = [from, 'weather']; }
+    return out;
+  }
+  // A saved journey is input: keep only what the panel can use, and re-run a
+  // saved result from its own inputs instead of trusting its product.
+  function rkJourneyClean(j) {
+    j = (j && typeof j === 'object' && !Array.isArray(j)) ? j : {};
+    var out = {
+      sample: rkJourneyIsRock(j.sample) ? j.sample : 'granite',
+      act: RK_JOURNEY_ACTS.indexOf(j.act) !== -1 ? j.act : null,
+      mode: j.mode === 'heat' ? 'heat' : 'squeeze',
+      grade: rkJourneyNum(j.grade, 0, 1, RK_JOURNEY_GRADE0),
+      speed: RK_JOURNEY_SPEEDS.indexOf(j.speed) !== -1 ? j.speed : 'slow',
+      dist: rkJourneyNum(j.dist, 0, 1, 0.5),
+      pred: RK_JOURNEY_FAMS.indexOf(j.pred) !== -1 ? j.pred : null,
+      n: Math.floor(rkJourneyNum(j.n, 0, 1e6, 0)),
+      by: j.by === 'place' ? 'place' : 'change',
+      place: rkJourneyPlaceById(j.place) ? j.place : null,
+      steps: [],
+      result: null
+    };
+    // A picked place decides the change and its setting, whatever was saved.
+    if (out.place) Object.assign(out, rkJourneyPlaceSet(out.place));
+    (Array.isArray(j.steps) ? j.steps : []).slice(-30).some(function (st) {
+      var ok = st && typeof st === 'object' && rkJourneyIsRock(st.from) && rkJourneyIsRock(st.to) && RK_JOURNEY_ACTS.indexOf(st.act) !== -1 &&
+        (out.steps.length === 0 || out.steps[out.steps.length - 1].to === st.from);
+      if (!ok) return true;
+      out.steps.push({ from: st.from, act: st.act, to: st.to });
+      return false;
+    });
+    var r = j.result;
+    if (r && typeof r === 'object' && !Array.isArray(r) && rkJourneyIsRock(r.from) && RK_JOURNEY_ACTS.indexOf(r.act) !== -1) {
+      var set = (r.set && typeof r.set === 'object') ? r.set : {};
+      // A result from a place re-runs from that place's own setting.
+      var rPlace = rkJourneyPlaceById(set.place) && rkJourneyPlaceSet(set.place).act === r.act ? set.place : null;
+      if (rPlace) set = rkJourneyPlaceSet(rPlace);
+      var again = rPlace ? rkJourneyPlaceRun(r.from, rPlace) : rkJourneyRun(r.from, r.act, set);
+      out.result = Object.assign(again, {
+        n: Math.floor(rkJourneyNum(r.n, 0, 1e6, 0)),
+        pred: RK_JOURNEY_FAMS.indexOf(r.pred) !== -1 ? r.pred : null,
+        at: rkJourneyNum(r.at, 0, 8.64e15, 0),
+        set: { mode: again.data.mode, grade: again.data.grade, speed: again.data.speed, dist: again.data.dist, place: rPlace }
+      });
+    }
+    return out;
+  }
+  // Families a rock has belonged to on this journey, sample included.
+  function rkJourneyFamilies(j) {
+    var f = {};
+    j.steps.forEach(function (st) { f[rkJourneyType(st.from)] = 1; f[rkJourneyType(st.to)] = 1; });
+    f[rkJourneyType(j.sample)] = 1;
+    return f;
+  }
+  function rkJourneyStepKind(st) {
+    var a = rkJourneyType(st.from), b = rkJourneyType(st.to);
+    return a === b ? 'stay' : RC_LOOP[a] === b ? 'loop' : 'branch';
+  }
+  // Old Rock Cycle saves -> Rocks & Minerals. Returns the patch for
+  // toolData.rocks, or null when there is nothing (or nothing left) to move.
+  // The old rockCycle object is never deleted.
+  var RK_JOURNEY_OLD_AGENT = { heat_pressure: 'bury', melting_cooling: 'melt', weathering_erosion: 'weather' };
+  function rkJourneyMigrate(rocks, rockCycle) {
+    var r = (rocks && typeof rocks === 'object' && !Array.isArray(rocks)) ? rocks : {};
+    var rc = (rockCycle && typeof rockCycle === 'object' && !Array.isArray(rockCycle)) ? rockCycle : null;
+    if (!rc || r.journeyMigrated === 1) return null;
+    // Nothing to move (the host seeds an empty slice): write nothing.
+    if (rc.rcPath === undefined && rc.rcJourney === undefined && rc.transformsRun === undefined) return null;
+    var patch = { journeyMigrated: 1 };
+    var p = rcPathClean(rc.rcPath);
+    if (p && !rcPathClean(r.journeyPath)) patch.journeyPath = { on: true, i: p.i, picks: p.picks, shown: p.shown, log: p.log, done: p.done };
+    var steps = [];
+    (Array.isArray(rc.rcJourney) ? rc.rcJourney : []).slice(0, 30).some(function (st) {
+      var ok = st && typeof st === 'object' && typeof st.from === 'string' && RC_NEXT[st.from] && typeof st.agent === 'string' &&
+        Object.prototype.hasOwnProperty.call(RC_NEXT[st.from], st.agent) && RC_NEXT[st.from][st.agent] === st.to && rkJourneyIsRock(st.to) &&
+        (steps.length === 0 || steps[steps.length - 1].to === st.from);
+      if (!ok) return true;
+      steps.push({ from: st.from, act: RK_JOURNEY_OLD_AGENT[st.agent], to: st.to });
+      return false;
+    });
+    var had = rkJourneyClean(r.journey);
+    if (steps.length && !had.steps.length) patch.journey = Object.assign({}, had, { steps: steps, sample: steps[steps.length - 1].to, result: null });
+    var runs = Number(rc.transformsRun);
+    if (isFinite(runs) && runs >= 1) patch.journeyRuns = Math.floor(rkJourneyNum(r.journeyRuns, 0, 1e6, 0)) + Math.min(1000, Math.floor(runs));
+    return patch;
+  }
+  // ══ Journey goals ══
+  // Make one rock into another with the journey's own three changes. The
+  // verdicts come from searching the same rkJourneyRun the panel uses, over
+  // every setting its controls can make (grade and distance in steps of 1%),
+  // so "impossible" and "fewest changes" are the models' answers, not ours.
+  // A target starting with '*' is a model outcome with no catalogue card.
+  // RC_TRANSFORMS gives times only as words ("Millions of years"), so goals
+  // count changes, not years.
+  var RK_JOURNEY_GOALS = [
+    { id: 'granite_quartzite', from: 'granite', target: 'quartzite' },
+    { id: 'sandstone_marble', from: 'sandstone', target: 'marble' },
+    { id: 'shale_migmatite', from: 'shale', target: '*migmatite' },
+    { id: 'basalt_gneiss', from: 'basalt', target: 'gneiss' }
+  ];
+  // The "why" lines restate the tool's own data: rkMetaOutcome (granite
+  // squeezes to gneiss, sandstone to quartzite, clay to mica), RC_TRANSFORMS
+  // (granite weathering frees quartz sand; basalt weathers to clay and
+  // squeezes to greenschist, which has no card; "Marble is calcite").
+  var RK_JOURNEY_GOAL_TEXT = {
+    granite_quartzite: { title: 'Turn granite into quartzite', brief: 'Start with granite. End with quartzite.', why: 'Squeezing granite makes gneiss, not quartzite. Weathering frees the quartz in granite as sand. Then squeezed sandstone becomes quartzite.' },
+    sandstone_marble: { title: 'Make marble from sandstone', brief: 'Start with sandstone. End with marble.', why: 'Marble is made of calcite. Sandstone is quartz sand. No change in these models adds calcite, so sandstone can never become marble. Marble starts out as limestone.' },
+    shale_migmatite: { title: 'Push shale to the edge of melting', brief: 'Start with shale. End with migmatite, a rock that has just started to melt.', why: null }, // why: RK_META_TEXT.otherWhy.migmatite
+    basalt_gneiss: { title: 'Turn basalt into gneiss', brief: 'Start with basalt. End with gneiss, a rock with light and dark bands.', why: 'Squeezing basalt makes greenschist, and this catalogue has no card for it. Weathering turns basalt into clay first. Squeezed clay grows mica, and then bands.' }
+  };
+  var RK_JOURNEY_REASON_TEXT = {
+    comp: '{start} does not have the minerals that {target} is made of.',
+    family: '{start} ({sfam}) can never become a rock of the {tfam} family.',
+    hard: '{start} is too tough to change at all.'
+  };
+  var RK_JOURNEY_REASONS = ['comp', 'family', 'hard'];
+  var RK_JOURNEY_SETTINGS = (function () {
+    var s = [], i;
+    ['squeeze', 'heat'].forEach(function (m) { for (i = 0; i <= 100; i++) s.push(['bury', { mode: m, grade: i / 100 }]); });
+    RK_JOURNEY_SPEEDS.forEach(function (sp) { s.push(['melt', { speed: sp }]); });
+    for (i = 0; i <= 100; i++) s.push(['weather', { dist: i / 100 }]);
+    return s;
+  })();
+  function rkJourneyGoalById(id) { return RK_JOURNEY_GOALS.filter(function (g) { return g.id === id; })[0] || null; }
+  function rkJourneyNode(out) { return out.to || (out.data && out.data.other ? '*' + out.data.other : null); }
+  // New rock from the mantle is not a change of the rock you hold.
+  function rkJourneyGoalHit(out, goal) { return !!(out && goal && out.note !== 'mantle' && rkJourneyNode(out) === goal.target); }
+  function rkJourneyTargetFamily(goal) { return goal.target.charAt(0) === '*' ? 'metamorphic' : rkJourneyType(goal.target); }
+  // Fewest runs from `start` to everything the models can make from it.
+  var _rkJourneyReach = {};
+  function rkJourneyReach(start) {
+    if (!rkJourneyIsRock(start)) return {};
+    if (_rkJourneyReach[start]) return _rkJourneyReach[start];
+    var dist = {}, q = [start];
+    dist[start] = 0;
+    while (q.length) {
+      var x = q.shift();
+      if (x.charAt(0) === '*') continue;
+      for (var i = 0; i < RK_JOURNEY_SETTINGS.length; i++) {
+        var k = rkJourneyNode(rkJourneyRun(x, RK_JOURNEY_SETTINGS[i][0], RK_JOURNEY_SETTINGS[i][1], true));
+        if (k && !Object.prototype.hasOwnProperty.call(dist, k)) { dist[k] = dist[x] + 1; q.push(k); }
+      }
+    }
+    return (_rkJourneyReach[start] = dist);
+  }
+  function rkJourneyGoalPar(goal) {
+    var d = goal ? rkJourneyReach(goal.from) : {};
+    return Object.prototype.hasOwnProperty.call(d, goal && goal.target) ? d[goal.target] : null;
+  }
+  // "It can't be done, because ...": 'possible' when the models can reach
+  // it, 'right' for the composition reason, 'reason' for any other reason.
+  function rkJourneyGoalClaim(goal, reason) {
+    if (!goal || RK_JOURNEY_REASONS.indexOf(reason) === -1) return null;
+    if (rkJourneyGoalPar(goal) !== null) return 'possible';
+    return reason === 'comp' ? 'right' : 'reason';
+  }
+  // One run from the start rock into the target's family: the evidence
+  // against "that family is out of reach" and "too tough to change".
+  function rkJourneyGoalEvidence(goal) {
+    var fam = rkJourneyTargetFamily(goal);
+    for (var i = 0; i < RK_JOURNEY_SETTINGS.length; i++) {
+      var o = rkJourneyRun(goal.from, RK_JOURNEY_SETTINGS[i][0], RK_JOURNEY_SETTINGS[i][1], true);
+      if (o.to && o.to !== goal.from && rkJourneyType(o.to) === fam) return { act: o.act, to: o.to };
+    }
+    return null;
+  }
+  function rkJourneyGoalsClean(g) {
+    g = (g && typeof g === 'object' && !Array.isArray(g)) ? g : {};
+    var done = {};
+    if (g.done && typeof g.done === 'object' && !Array.isArray(g.done)) {
+      RK_JOURNEY_GOALS.forEach(function (goal) {
+        var v = g.done[goal.id];
+        if (!v || typeof v !== 'object') return;
+        // A saved "impossible" only counts if the models agree it is.
+        if (v.how === 'impossible' && rkJourneyGoalPar(goal) === null) done[goal.id] = { how: 'impossible', runs: 0 };
+        else if (v.how === 'reach' && rkJourneyGoalPar(goal) !== null) done[goal.id] = { how: 'reach', runs: Math.max(1, Math.floor(rkJourneyNum(v.runs, 1, 999, 1))) };
+      });
+    }
+    var active = rkJourneyGoalById(g.active) ? g.active : null;
+    var claim = (g.claim && typeof g.claim === 'object' && rkJourneyGoalById(g.claim.id) && RK_JOURNEY_REASONS.indexOf(g.claim.reason) !== -1) ? { id: g.claim.id, reason: g.claim.reason } : null;
+    var won = rkJourneyGoalById(g.won) && done[g.won] && done[g.won].how === 'reach' ? g.won : null;
+    return {
+      active: active,
+      runs: active ? Math.floor(rkJourneyNum(g.runs, 0, 999, 0)) : 0,
+      asking: rkJourneyGoalById(g.asking) ? g.asking : null,
+      claim: claim,
+      won: won,
+      wonRuns: won ? Math.max(1, Math.floor(rkJourneyNum(g.wonRuns, 1, 999, 1))) : 0,
+      wonPath: won && Array.isArray(g.wonPath) ? g.wonPath.filter(function (id) { return rkJourneyIsRock(id); }).slice(0, 31) : [],
+      done: done
+    };
+  }
+  // The goal side of one run: pure, so the panel and the tests share it.
+  function rkJourneyGoalAfterRun(goals, out, pathSoFar) {
+    var G = rkJourneyGoalsClean(goals);
+    var goal = rkJourneyGoalById(G.active);
+    // With no goal running, a new run puts away the last goal's "done" card.
+    if (!goal) return { goals: Object.assign({}, G, { won: null, wonRuns: 0, wonPath: [] }), won: false, first: false };
+    var runs = G.runs + 1;
+    if (!rkJourneyGoalHit(out, goal)) return { goals: Object.assign({}, G, { runs: runs }), won: false, first: false };
+    var prev = G.done[goal.id];
+    var best = prev && prev.how === 'reach' ? Math.min(prev.runs, runs) : runs;
+    var done = Object.assign({}, G.done);
+    if (!prev || prev.how === 'reach') done[goal.id] = { how: 'reach', runs: best };
+    var path = (Array.isArray(pathSoFar) ? pathSoFar : []).slice(0, 30);
+    return { goals: Object.assign({}, G, { active: null, runs: 0, won: goal.id, wonRuns: runs, wonPath: path, asking: null, claim: null, done: done }), won: true, first: !prev };
+  }
+  // ══ Choose the place on Earth ══
+  // A second way to pick "what happens next": a place on a drawn cross-section
+  // of plate boundaries. Each place names ONE journey change and its setting,
+  // then runs the same rkJourneyRun. The place -> process mapping is textbook
+  // level and qualitative, from Earle, Physical Geology 2nd ed. (BCcampus,
+  // CC BY 4.0): 7.3 "Plate Tectonics and Metamorphism" (collision: strong
+  // directional pressure, deep mountain roots; subduction: very high pressure
+  // but relatively low temperature; magma bodies heat rock "in the absence of
+  // directed pressure"), 4.1 "Plate Tectonics and Volcanism" (ridges:
+  // decompression melting, mafic magma, basalt pillows on the sea floor),
+  // 6.3 Table 6.5 (deltas: sand, silt, clay; reefs and tropical shallow seas:
+  // carbonates). No new numbers: grades are points of the tool's own grade
+  // slider taken from RK_META_PRESET (marble/quartzite 0.6 = "middle",
+  // gneiss 0.86 = "near the top"), distances are RK_SED_STOPS stops.
+  var RK_JOURNEY_PLACES = [
+    { id: 'delta', n: 1, act: 'weather', stop: 'delta' },
+    { id: 'reef', n: 2, act: 'weather', stop: 'sea' },
+    { id: 'ridge', n: 3, act: 'melt', speed: 'fast', mantle: true },
+    { id: 'subduction', n: 4, act: 'bury', mode: 'squeeze', level: 'mid', limit: true },
+    { id: 'intrusion', n: 5, act: 'bury', mode: 'heat', level: 'high' },
+    { id: 'collision', n: 6, act: 'bury', mode: 'squeeze', level: 'high' }
+  ];
+  var RK_JOURNEY_LEVEL = { mid: RK_META_PRESET.marble[2], high: RK_META_PRESET.gneiss[2] };
+  var RK_JOURNEY_PLACE_TEXT = {
+    delta: { name: 'River delta', what: 'A river slows down where it meets the sea. It drops the sand, silt and mud it carried.' },
+    reef: { name: 'Warm shallow sea or reef', what: 'Reefs and warm, shallow seas build up calcite. It hardens into limestone. Bits of other rock wash out into the quiet water nearby.' },
+    ridge: { name: 'Mid-ocean ridge', what: 'Two plates pull apart. Hot rock deep below rises and melts. The lava cools fast on the sea floor.' },
+    subduction: { name: 'Subduction zone', what: 'One plate sinks under another. Rock carried down is squeezed very hard, but it stays fairly cool.', limit: 'Real subduction zones are deep but fairly cool. There, sinking ocean crust turns into blueschist, which this catalogue does not have. In this tool, deeper always means hotter, like in a mountain belt. So its result is not what really forms here.' },
+    intrusion: { name: 'Next to a magma intrusion', what: 'Hot magma pushes into the rock around it. The rock next to it gets baked, but nothing squeezes it.' },
+    collision: { name: 'Continental collision', what: 'Two continents crash together and push up mountains. Rock deep in the mountain roots is squeezed and heated.' }
+  };
+  function rkJourneyPlaceById(id) { return RK_JOURNEY_PLACES.filter(function (p) { return p.id === id; })[0] || null; }
+  // The journey change and setting a place stands for.
+  function rkJourneyPlaceSet(id) {
+    var p = rkJourneyPlaceById(id);
+    if (!p) return null;
+    if (p.act === 'bury') return { act: 'bury', mode: p.mode, grade: RK_JOURNEY_LEVEL[p.level] };
+    if (p.act === 'melt') return { act: 'melt', speed: p.speed };
+    return { act: 'weather', dist: RK_SED_STOPS.filter(function (s) { return s.id === p.stop; })[0].at };
+  }
+  // A ridge makes NEW rock: the mantle below melts as it rises (Earle 4.1:
+  // decompression melting, mafic magma, basalt on the sea floor). The rock you
+  // hold does not melt. The product is the cooling model's fast-cooled mafic
+  // rock, with the model's own crystal count.
+  function rkJourneyMantleRun(sample) {
+    var from = rkJourneyIsRock(sample) ? sample : 'granite';
+    var to = RK_JOURNEY_COOL.mafic.fast;
+    var rock = RK_ROCKS.filter(function (r) { return r.id === to; })[0];
+    return { from: from, act: 'melt', to: to, how: 'model', note: 'mantle', tx: null, link: null, data: { speed: 'fast', chem: 'mafic', mantle: true, grains: rkCoolingModel('fast', rock).grains } };
+  }
+  function rkJourneyPlaceRun(sample, id, quick) {
+    var p = rkJourneyPlaceById(id), s = rkJourneyPlaceSet(id);
+    if (p && p.mantle) return rkJourneyMantleRun(sample);
+    return s ? rkJourneyRun(sample, s.act, s, quick) : null;
+  }
+  function rkJourneyReduced() {
+    try { return !(typeof window !== 'undefined' && window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return true; }
+  }
+  if (typeof window !== 'undefined') {
+    window.RocksJourney = { run: rkJourneyRun, clean: rkJourneyClean, migrate: rkJourneyMigrate, families: rkJourneyFamilies, stepKind: rkJourneyStepKind, shelf: RK_JOURNEY_SHELF, cool: RK_JOURNEY_COOL, melt: RK_JOURNEY_MELT, models: { meta: rkMetaOutcome, cool: rkCoolingModel, sed: rkSedAt },
+      goals: RK_JOURNEY_GOALS, reach: rkJourneyReach, goalPar: rkJourneyGoalPar, goalHit: rkJourneyGoalHit, goalClaim: rkJourneyGoalClaim, goalEvidence: rkJourneyGoalEvidence, goalsClean: rkJourneyGoalsClean, goalAfterRun: rkJourneyGoalAfterRun, settings: RK_JOURNEY_SETTINGS,
+      places: RK_JOURNEY_PLACES, placeSet: rkJourneyPlaceSet, placeRun: rkJourneyPlaceRun, mantleRun: rkJourneyMantleRun, levels: RK_JOURNEY_LEVEL, grade0: RK_JOURNEY_GRADE0 };
+  }
+
+  var RK_JOURNEY_CSS = '[data-rk-journey]{background:#fffdf8;color:#1c1917;border:1px solid #d6c7ae;border-radius:16px;padding:14px;min-width:0;overflow-wrap:anywhere}' +
+    '[data-rk-journey] button,[data-rk-journey] input,[data-rk-journey] summary{min-height:44px}' +
+    '[data-rk-journey] button:focus-visible,[data-rk-journey] input:focus-visible,[data-rk-journey] summary:focus-visible,[data-rk-journey] [tabindex="-1"]:focus{outline:3px solid #1c1917;outline-offset:2px;box-shadow:0 0 0 5px #fff}' +
+    '[data-rk-journey] .rkj-hero{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:start;background:#f5efe3;border:1px solid #d6c7ae;border-radius:14px;padding:10px}' +
+    '[data-rk-journey] .rkj-slot{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center}' +
+    '[data-rk-journey] .rkj-tile{display:grid;place-items:center;width:100%;max-width:120px;aspect-ratio:1;background:#fff;border:2px solid #a8a29e;border-radius:12px}' +
+    '[data-rk-journey] .rkj-tile svg{width:86%;height:auto}' +
+    '[data-rk-journey] .rkj-empty{border-style:dashed;color:#57534e;font-size:28px;font-weight:900}' +
+    '[data-rk-journey] .rkj-name{font-size:15px;font-weight:900;line-height:1.25}' +
+    '[data-rk-journey] .rkj-fam{font-size:13px;font-weight:800;color:#44403c}' +
+    '[data-rk-journey] .rkj-row{display:flex;flex-wrap:wrap;gap:6px}' +
+    '[data-rk-journey] .rkj-choice{display:inline-flex;align-items:center;gap:6px;border:2px solid #a8a29e;background:#fff;color:#1c1917;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:800;text-align:start}' +
+    '[data-rk-journey] .rkj-choice[aria-pressed="true"]{background:#7c2d12;border-color:#431407;color:#fff}' +
+    '[data-rk-journey] .rkj-choice:disabled{opacity:.55}' +
+    '[data-rk-journey] .rkj-go{background:#9a3412;color:#fff;border:2px solid #7c2d12;border-radius:12px;padding:8px 16px;font-size:15px;font-weight:900}' +
+    '[data-rk-journey] .rkj-go:disabled{background:#e7e5e4;color:#57534e;border-color:#a8a29e}' +
+    '[data-rk-journey] .rkj-h{font-size:14px;font-weight:900;margin:12px 0 6px;color:#1c1917}' +
+    '[data-rk-journey] .rkj-p{font-size:14px;line-height:1.5;margin:0;color:#292524}' +
+    '[data-rk-journey] .rkj-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:6px;margin-top:8px}' +
+    '[data-rk-journey] .rkj-chip{background:#fff;border:1px solid #d6c7ae;border-radius:10px;padding:6px 9px;font-size:13.5px;line-height:1.4}' +
+    '[data-rk-journey] .rkj-chip b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#7c2d12}' +
+    '[data-rk-journey] .rkj-card{margin-top:10px;background:#fff;border:2px solid #c2410c;border-radius:14px;padding:12px}' +
+    '[data-rk-journey] .rkj-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}' +
+    '[data-rk-journey] .rkj-bar span{height:8px;border-radius:4px;background:#e7e5e4;border:1px solid #a8a29e}' +
+    '[data-rk-journey] .rkj-bar span[data-on="1"]{background:#9a3412;border-color:#7c2d12}' +
+    '[data-rk-journey] input[type=range]{width:100%;accent-color:#9a3412}' +
+    '[data-rk-journey] details{margin-top:12px;border:1px solid #d6c7ae;border-radius:12px;background:#fff;padding:0 12px}' +
+    '[data-rk-journey] summary{display:flex;align-items:center;font-size:14px;font-weight:900;cursor:pointer}' +
+    '[data-rk-journey] .rkj-goal{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#fff7ed;border:2px solid #c2410c;border-radius:12px;padding:6px 10px;margin-bottom:10px}' +
+    '[data-rk-journey] .rkj-won{background:#f0fdf4;border:2px solid #166534;border-radius:12px;padding:10px;margin-bottom:10px}' +
+    '[data-rk-journey] .rkj-goal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:8px}' +
+    '[data-rk-journey] .rkj-goal-card{background:#fff;border:1px solid #d6c7ae;border-radius:12px;padding:10px;min-width:0}' +
+    '[data-rk-journey] .rkj-goal-card[data-on="1"]{border:2px solid #c2410c;background:#fff7ed}' +
+    '[data-rk-journey] .rkj-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
+    '[data-rk-journey] .rkj-map{display:block;width:100%;height:auto;border:1px solid #a8a29e;border-radius:12px;background:#e0f2fe}' +
+    '[data-rk-journey] .rkj-map [data-rk-place-dot]{cursor:pointer}' +
+    '[data-rk-journey] .rkj-place-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:6px;margin-top:8px}' +
+    '[data-rk-journey] .rkj-num{display:inline-grid;place-items:center;flex-shrink:0;width:24px;height:24px;border-radius:12px;border:2px solid currentColor;font-size:13px;font-weight:900}' +
+    '[data-rk-journey] .rkj-place-card{margin-top:8px;background:#fff;border:2px solid #7c2d12;border-radius:12px;padding:10px}' +
+    '@media(prefers-reduced-motion:no-preference){[data-rk-journey] .rkj-map [data-rk-place-ring]{animation:rkjRing 1.6s ease-in-out infinite}}' +
+    '@keyframes rkjRing{0%,100%{stroke-opacity:1}50%{stroke-opacity:.35}}' +
+    '@media(max-width:420px){[data-rk-journey]{padding:10px}[data-rk-journey] .rkj-tile{max-width:96px}}' +
+    '@media(forced-colors:active){[data-rk-journey] .rkj-choice[aria-pressed="true"]{outline:3px solid Highlight}[data-rk-journey] .rkj-bar span[data-on="1"]{background:Highlight}}';
+
+  // The drawn change between the two rocks. Line art in one small palette.
+  function rkJourneyFigure(h, act, mode, p) {
+    var k = [];
+    var ink = '#57534e';
+    if (act === 'bury') {
+      var sq = mode === 'heat' ? 0 : 6 * p;
+      for (var i = 0; i < 4; i++) {
+        var y = 24 + i * 12;
+        k.push(h('path', { key: 'l' + i, d: 'M' + (22 + sq) + ' ' + y + ' Q44 ' + (y - 4 - 3 * p) + ' ' + (66 - sq) + ' ' + y, fill: 'none', stroke: '#78716c', strokeWidth: 2, strokeLinecap: 'round' }));
+      }
+      if (mode === 'heat') {
+        k.push(h('path', { key: 'fl', d: 'M44 82 C34 74 38 66 44 60 C46 68 52 68 50 76 C56 72 56 80 44 82 Z', fill: '#fdba74', stroke: '#9a3412', strokeWidth: 2, strokeLinejoin: 'round' }));
+      } else {
+        k.push(h('path', { key: 'al', d: 'M4 42 h12 v-6 l10 10 l-10 10 v-6 h-12 z', fill: '#fed7aa', stroke: '#9a3412', strokeWidth: 2, strokeLinejoin: 'round', transform: 'translate(' + (4 * p) + ' 0)' }));
+        k.push(h('path', { key: 'ar', d: 'M84 42 h-12 v-6 l-10 10 l10 10 v-6 h12 z', fill: '#fed7aa', stroke: '#9a3412', strokeWidth: 2, strokeLinejoin: 'round', transform: 'translate(' + (-4 * p) + ' 0)' }));
+        k.push(h('path', { key: 'fl', d: 'M44 86 C38 81 40 76 44 72 C45 77 49 77 48 82 C51 80 51 85 44 86 Z', fill: '#fdba74', stroke: '#9a3412', strokeWidth: 2, strokeLinejoin: 'round' }));
+      }
+    } else if (act === 'melt') {
+      k.push(h('path', { key: 'f', d: 'M30 70 C16 58 24 42 30 30 C33 44 42 44 40 56 C48 50 48 66 30 70 Z', fill: '#fca5a5', stroke: '#b91c1c', strokeWidth: 2, strokeLinejoin: 'round', opacity: 1 - 0.5 * p }));
+      k.push(h('path', { key: 'a', d: 'M48 50 H62', stroke: ink, strokeWidth: 2.5, strokeLinecap: 'round' }));
+      k.push(h('path', { key: 'ah', d: 'M57 44 L63 50 L57 56', fill: 'none', stroke: ink, strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+      for (var c = 0; c < 6; c++) {
+        var ang = c * Math.PI / 3;
+        k.push(h('line', { key: 's' + c, x1: 74, y1: 50, x2: 74 + 11 * Math.cos(ang), y2: 50 + 11 * Math.sin(ang), stroke: '#0369a1', strokeWidth: 2.2, strokeLinecap: 'round', opacity: 0.4 + 0.6 * p }));
+      }
+    } else if (act === 'weather') {
+      k.push(h('path', { key: 'cl', d: 'M20 28 a9 9 0 0 1 16 -6 a11 11 0 0 1 21 3 a8 8 0 0 1 1 16 h-36 a7 7 0 0 1 -2 -13 z', fill: '#e0f2fe', stroke: '#0369a1', strokeWidth: 2, strokeLinejoin: 'round' }));
+      for (var d = 0; d < 4; d++) {
+        var x = 26 + d * 9, yy = 48 + ((p * 20 + d * 5) % 12);
+        k.push(h('line', { key: 'r' + d, x1: x, y1: yy, x2: x - 3, y2: yy + 7, stroke: '#0369a1', strokeWidth: 2, strokeLinecap: 'round' }));
+      }
+      k.push(h('path', { key: 'rv', d: 'M6 82 C24 72 40 90 58 80 S80 76 86 80', fill: 'none', stroke: '#0369a1', strokeWidth: 3, strokeLinecap: 'round' }));
+      for (var g = 0; g < 5; g++) k.push(h('circle', { key: 'g' + g, cx: 14 + g * 15 + 8 * p, cy: 80 - (g % 2) * 3, r: 2.2, fill: '#a16207' }));
+    } else {
+      k.push(h('circle', { key: 'q', cx: 44, cy: 50, r: 26, fill: 'none', stroke: '#a8a29e', strokeWidth: 2, strokeDasharray: '5 4' }));
+      k.push(h('path', { key: 'qa', d: 'M30 50 H58 M51 43 L58 50 L51 57', fill: 'none', stroke: '#a8a29e', strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+    }
+    return h('svg', { viewBox: '0 0 88 96', width: 88, height: 96, 'aria-hidden': true, focusable: 'false', style: { display: 'block' } }, k);
+  }
+
+  // The plate-boundary cross-section for "Pick a place on Earth". Schematic,
+  // not to scale. The numbered dots are a pointer shortcut; the buttons under
+  // the picture are the keyboard path, so the picture itself is one image.
+  var RK_JOURNEY_PLACE_DOT = { delta: [64, 56, 64, 84], reef: [104, 66, 104, 92], ridge: [200, 62, 200, 100], subduction: [314, 196, 328, 154], intrusion: [394, 120, 370, 113], collision: [440, 96, 440, 96] };
+  function rkJourneyPlaceMap(h, T, sel, onPick, placeName) {
+    var ink = '#1c1917', k = [];
+    var P = function (key, d, fill, stroke, w, extra) { k.push(h('path', Object.assign({ key: key, d: d, fill: fill || 'none', stroke: stroke || 'none', strokeWidth: w || 0, strokeLinejoin: 'round', strokeLinecap: 'round' }, extra || {}))); };
+    k.push(h('rect', { key: 'sky', x: 0, y: 0, width: 480, height: 84, fill: '#e0f2fe' }));
+    k.push(h('rect', { key: 'mantle', x: 0, y: 84, width: 480, height: 136, fill: '#fed7aa' }));
+    // Ocean water between the two continents.
+    P('sea', 'M58 84 L306 84 L296 128 L250 116 L210 104 L200 100 L190 104 L150 116 L120 98 Z', '#7dd3fc', '#0369a1', 1.5);
+    // Continent on the left: a river, its delta, and a reef on the shallow shelf.
+    P('contA', 'M0 72 L50 74 L60 84 L120 98 L150 116 L150 128 L0 152 Z', '#e7d8b9', '#78716c', 2);
+    P('river', 'M4 66 C18 72 30 64 42 72 S54 80 60 84', null, '#0369a1', 3);
+    P('delta', 'M56 84 L76 86 L82 92 L60 90 Z', '#fcd34d', '#a16207', 1.5);
+    P('reef', 'M92 96 q3 -7 6 0 q3 -8 6 0 q3 -7 6 0 Z', '#fb7185', '#9f1239', 1.5);
+    // Ocean plate: made at the ridge, dives under the right-hand continent.
+    P('slab', 'M150 116 L190 104 L200 100 L210 104 L250 116 L296 128 L420 220 L394 220 L288 142 L250 130 L210 118 L200 116 L190 118 L150 130 Z', '#78716c', '#44403c', 1.5);
+    P('plume', 'M190 220 C193 176 196 140 200 108 C204 140 207 176 210 220 Z', '#fb923c', '#9a3412', 1.5);
+    P('spreadL', 'M182 110 L158 117 M164 112 L158 117 L165 120', null, ink, 2);
+    P('spreadR', 'M218 110 L242 117 M236 112 L242 117 L235 120', null, ink, 2);
+    // Continent on the right: volcano, magma body, mountain belt.
+    P('contB', 'M296 128 L306 84 L316 66 L400 64 L414 44 L428 24 L440 40 L452 18 L466 36 L480 28 L480 160 L350 160 Z', '#e7d8b9', '#78716c', 2);
+    P('fold1', 'M412 70 q14 -14 28 0 t28 0', null, '#78716c', 2);
+    P('fold2', 'M404 90 q16 -16 32 0 t32 0 t14 0', null, '#78716c', 2);
+    P('fold3', 'M404 114 q16 -16 32 0 t32 0 t14 0', null, '#78716c', 2);
+    P('squeeze', 'M478 132 L462 132 M468 126 L462 132 L468 138', null, ink, 2.5);
+    P('volcano', 'M324 66 L344 36 L354 36 L374 66 Z', '#a8a29e', '#57534e', 2);
+    P('vent', 'M349 38 L352 102', null, '#ea580c', 3);
+    k.push(h('ellipse', { key: 'halo', cx: 352, cy: 113, rx: 28, ry: 18, fill: 'none', stroke: '#9a3412', strokeWidth: 1.5, strokeDasharray: '4 3' }));
+    k.push(h('ellipse', { key: 'magma', cx: 352, cy: 113, rx: 17, ry: 10, fill: '#fb923c', stroke: '#9a3412', strokeWidth: 1.5 }));
+    k.push(h('text', { key: 'tOcean', x: 236, y: 98, fontSize: 16, fontWeight: 700, fill: '#0c4a6e', textAnchor: 'middle' }, T('stem.rocks.jp_map_ocean', 'Ocean')));
+    k.push(h('text', { key: 'tMantle', x: 12, y: 208, fontSize: 16, fontWeight: 700, fill: '#7c2d12' }, T('stem.rocks.jp_map_mantle', 'Mantle')));
+    RK_JOURNEY_PLACES.forEach(function (p) {
+      var d = RK_JOURNEY_PLACE_DOT[p.id], on = sel === p.id;
+      var g = [];
+      if (d[0] !== d[2] || d[1] !== d[3]) g.push(h('line', { key: 'lead', x1: d[0], y1: d[1], x2: d[2], y2: d[3], stroke: ink, strokeWidth: 2 }));
+      g.push(h('circle', { key: 'hit', cx: d[0], cy: d[1], r: 24, fill: '#ffffff', fillOpacity: 0.001 }));
+      if (on) g.push(h('circle', { key: 'ring', cx: d[0], cy: d[1], r: 20, fill: 'none', stroke: '#7c2d12', strokeWidth: 3, 'data-rk-place-ring': true }));
+      g.push(h('circle', { key: 'dot', cx: d[0], cy: d[1], r: 14, fill: on ? '#7c2d12' : '#ffffff', stroke: ink, strokeWidth: 2 }));
+      g.push(h('text', { key: 'n', x: d[0], y: d[1] + 6, fontSize: 17, fontWeight: 900, fill: on ? '#ffffff' : ink, textAnchor: 'middle' }, String(p.n)));
+      k.push(h('g', { key: 'dot' + p.id, 'data-rk-place-dot': p.id, onClick: onPick ? function () { onPick(p.id); } : undefined }, g));
+    });
+    var label = T('stem.rocks.jp_map_aria', 'Cross-section of the plates, not to scale, with six numbered places:') + ' ' +
+      RK_JOURNEY_PLACES.map(function (p) { return p.n + ' ' + placeName(p.id); }).join(', ') + '. ' +
+      (sel ? T('stem.rocks.jp_map_picked', 'Picked: {place}.').replace('{place}', placeName(sel)) : T('stem.rocks.jp_map_none', 'No place picked yet.'));
+    return h('svg', { className: 'rkj-map', viewBox: '0 0 480 220', role: 'img', 'aria-label': label, 'data-rk-place-map': sel || 'none' }, k);
+  }
+
+  // The Rocks & Minerals mode. A component so its reveal timer lives and dies
+  // with it: leaving the mode mid-run unmounts it and the timer is cleared.
+  // All saved state is toolData.rocks (journey, journeyPath); the timer only
+  // decides when the already-saved result becomes visible.
+  function RkJourneyPanel(props) {
+    var React = props.react, h = React.createElement, T = props.T;
+    var animPair = React.useState(null), anim = animPair[0], setAnim = animPair[1];
+    var tickPair = React.useState(0), setTick = tickPair[1];
+    var d = props.state || {};
+    var j = rkJourneyClean(d.journey);
+    var res = j.result;
+    var now = Date.now();
+    var animating = !!(anim && res && anim.n === res.n && now - anim.start < RK_JOURNEY_MS);
+    var prog = animating ? Math.max(0, Math.min(1, (now - anim.start) / RK_JOURNEY_MS)) : 1;
+    React.useEffect(function () {
+      if (!anim) return undefined;
+      var id = setInterval(function () {
+        if (Date.now() - anim.start >= RK_JOURNEY_MS) { clearInterval(id); setAnim(null); if (typeof props.announce === 'function' && anim.say) props.announce(anim.say); }
+        else setTick(function (x) { return x + 1; });
+      }, 100);
+      return function () { clearInterval(id); };
+    }, [anim]);
+
+    var rockOf = function (id) { return props.rocks.filter(function (r) { return r.id === id; })[0] || null; };
+    var label = function (id) { var r = rockOf(id); return r ? r.label : id; };
+    var famLabel = function (f) { return T('stem.rocks.' + f, f.charAt(0).toUpperCase() + f.slice(1)); };
+    var actLabel = function (a) { return a === 'bury' ? T('stem.rocks.jr_act_bury', 'Bury & squeeze') : a === 'melt' ? T('stem.rocks.jr_act_melt', 'Melt, then cool') : T('stem.rocks.jr_act_weather', 'Weather & carry'); };
+    var setJ = function (patch) {
+      props.commit(function (r) {
+        var cur = rkJourneyClean(r.journey);
+        var next = Object.assign({}, cur, patch);
+        // Setting up the next run hides the last result card.
+        if (!('result' in patch)) next.result = null;
+        // Changing the change or its setting by hand leaves the picked place.
+        if (!('place' in patch) && ['act', 'mode', 'grade', 'speed', 'dist'].some(function (k) { return k in patch; })) next.place = null;
+        return Object.assign({}, r, { journey: next });
+      });
+    };
+    var txText = function (pair, key) {
+      if (!pair) return '';
+      var rec = RC_TRANSFORMS[pair[0]] && RC_TRANSFORMS[pair[0]][pair[1]];
+      if (!rec || typeof rec[key] !== 'string') return '';
+      return T('stem.rock_cycle.tx_' + pair[0] + '_' + pair[1] + '_' + key + (rec.rekey && rec.rekey.indexOf(key) !== -1 ? '_v2' : ''), rec[key]);
+    };
+    var linkText = function (pair) {
+      if (!pair) return '';
+      var row = rkJourneyLinkRow(pair[0], pair[1]);
+      return row ? T('stem.rocks.rlink_into_' + pair[0] + '_' + pair[1], row[2]) : '';
+    };
+    // The hero shows the last change (from -> to) while its result is up; the
+    // shelf marks the rock in hand, except mid-reveal, when that would tell.
+    var held = rockOf(res ? res.from : j.sample);
+    var shown = animating ? res.from : j.sample;
+    var ready = !!(j.act && j.pred);
+    var resultLine = function (r) {
+      if (!r) return '';
+      if (r.note === 'mantle') return T('stem.rocks.jp_mantle_line', 'Your {from} did not melt here. Magma from the mantle cooled fast into new {to}.').replace('{from}', label(r.from)).replace('{to}', label(r.to));
+      if (r.to && r.to !== r.from) return T('stem.rocks.jr_became', '{from} became {to}.').replace('{from}', label(r.from)).replace('{to}', label(r.to));
+      if (r.to) return T('stem.rocks.jr_stayed', '{from} stayed {from}: nothing new formed.').split('{from}').join(label(r.from));
+      return T('stem.rocks.jr_no_rock', 'No rock from this catalogue came out. Your {from} stays as it is.').replace('{from}', label(r.from));
+    };
+
+    // ── Goals: state and text ──
+    var G = rkJourneyGoalsClean(d.journeyGoals);
+    var goalNow = rkJourneyGoalById(G.active);
+    var goalTitle = function (g) { return T('stem.rocks.jg_' + g.id + '_title', RK_JOURNEY_GOAL_TEXT[g.id].title); };
+    var targetLabel = function (g) { return g.target.charAt(0) === '*' ? T('stem.rocks.meta_other_' + g.target.slice(1), RK_META_TEXT.other[g.target.slice(1)]) : label(g.target); };
+    var setG = function (patch, jPatch) {
+      props.commit(function (r) {
+        var out = Object.assign({}, r, { journeyGoals: Object.assign({}, rkJourneyGoalsClean(r.journeyGoals), patch) });
+        if (jPatch) out.journey = Object.assign({}, rkJourneyClean(r.journey), jPatch, { result: null });
+        return out;
+      });
+    };
+    var soon = function (sel) { setTimeout(function () { try { var el = document.querySelector(sel); if (el) { el.focus({ preventScroll: true }); if (el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: rkJourneyReduced() ? 'auto' : 'smooth' }); } } catch (e) {} }, 0); };
+    var pathOf = function (steps, from) { return steps.length ? [steps[0].from].concat(steps.map(function (st) { return st.to; })) : [from]; };
+
+    var run = function () {
+      if (!ready || animating) return;
+      var out = j.place ? rkJourneyPlaceRun(j.sample, j.place) : rkJourneyRun(j.sample, j.act, j);
+      var n = j.n + 1;
+      var result = Object.assign(out, { n: n, pred: j.pred, at: Date.now(), set: { mode: j.mode, grade: j.grade, speed: j.speed, dist: j.dist, place: j.place } });
+      var match = out.to ? rkJourneyType(out.to) === j.pred : null;
+      // Mantle rock is new rock: your rock and its journey stay as they were.
+      var mantle = out.note === 'mantle';
+      var stepsAfter = function (cur) { return out.to && out.to !== out.from && !mantle ? cur.steps.concat([{ from: out.from, act: out.act, to: out.to }]).slice(-30) : cur.steps; };
+      var apply = function (r) {
+        var cur = rkJourneyClean(r.journey);
+        var steps = stepsAfter(cur);
+        var next = Object.assign({}, cur, { result: result, pred: null, n: n, steps: steps, sample: (!mantle && out.to) || cur.sample });
+        var gr = rkJourneyGoalAfterRun(r.journeyGoals, out, pathOf(steps, out.from));
+        return Object.assign({}, r, { journey: next, journeyGoals: gr.goals, cycleInteractions: rkChNum(r.cycleInteractions) + 1, journeyRuns: rkChNum(r.journeyRuns) + 1 });
+      };
+      var gWin = rkJourneyGoalAfterRun(d.journeyGoals, out, pathOf(stepsAfter(j), out.from));
+      props.commit(apply);
+      if (typeof props.afterRun === 'function') props.afterRun(apply(Object.assign({}, d)));
+      if (match && typeof props.awardXP === 'function') props.awardXP('rocks', 2, 'Rock journey prediction');
+      if (gWin.won && gWin.first && typeof props.awardXP === 'function') props.awardXP('rocks', 5, 'Rock journey goal');
+      if (match || gWin.won) sfxRockCorrect(); else if (j.act === 'melt') sfxRockMelt(); else if (j.act === 'bury') sfxRockCrack(); else sfxRockCool();
+      var say = resultLine(result) + (match === true ? ' ' + T('stem.rocks.jr_pred_right', 'Your prediction was right.') : match === false ? ' ' + T('stem.rocks.jr_pred_wrong', 'Your prediction did not match.') : '') +
+        (gWin.won ? ' ' + T('stem.rocks.jg_won_say', 'Goal done: {goal}.').replace('{goal}', goalTitle(rkJourneyGoalById(gWin.goals.won))) : '');
+      if (rkJourneyReduced()) { if (typeof props.announce === 'function') props.announce(say); }
+      else setAnim({ n: n, start: Date.now(), say: say });
+    };
+
+    // ── Hero: the rock you hold, the change, what it becomes ──
+    var outRock = res && !animating ? (res.to ? rockOf(res.to) : null) : null;
+    var figAct = animating || res ? res.act : j.act;
+    var figMode = animating || res ? (res.data.mode || 'squeeze') : j.mode;
+    var stageList = (function () {
+      var a = figAct;
+      if (!a) return [];
+      var rec = res && res.tx && RC_TRANSFORMS[res.tx[0]] && RC_TRANSFORMS[res.tx[0]][res.tx[1]];
+      if (rec && res.to && RC_NEXT[res.from] && RC_NEXT[res.from][res.tx[1]] === res.to && Array.isArray(rec.stages)) {
+        return rec.stages.map(function (s, i) { return T('stem.rock_cycle.tx_' + res.tx[0] + '_' + res.tx[1] + '_stage' + i, s); });
+      }
+      return a === 'bury' ? [T('stem.rocks.jr_stage_bury0', 'Buried deeper'), T('stem.rocks.jr_stage_bury1', 'Heat and pressure rise'), T('stem.rocks.jr_stage_bury2', 'Minerals regrow, still solid'), T('stem.rocks.jr_stage_bury3', 'A new texture is locked in')]
+        : a === 'melt' ? [T('stem.rocks.jr_stage_melt0', 'Heating up'), T('stem.rocks.jr_stage_melt1', 'The rock melts into magma'), T('stem.rocks.jr_stage_melt2', 'The magma cools'), T('stem.rocks.jr_stage_melt3', 'It turns solid again')]
+        : [T('stem.rocks.jr_stage_weather0', 'Rain and frost attack it'), T('stem.rocks.jr_stage_weather1', 'Pieces break off or dissolve'), T('stem.rocks.jr_stage_weather2', 'Water carries them away'), T('stem.rocks.jr_stage_weather3', 'They settle and harden')];
+    })();
+    var stageAt = Math.min(3, Math.floor(prog * 4));
+    var heroSay = held ? T('stem.rocks.jr_hero_aria', 'You hold {rock}, a {family} rock.').replace('{rock}', held.label).replace('{family}', famLabel(held.type)) : '';
+    if (res && !animating) heroSay += ' ' + resultLine(res);
+    else if (animating) heroSay += ' ' + actLabel(res.act) + '. ' + (stageList[stageAt] || '');
+    var tile = function (rock, empty, key) {
+      return h('div', { key: key, className: 'rkj-tile' + (rock ? '' : ' rkj-empty'), 'aria-hidden': true }, rock ? props.rockPic(rock, 96) : empty);
+    };
+    var hero = h('div', { className: 'rkj-hero', role: 'group', 'aria-label': heroSay, 'data-rk-journey-hero': animating ? 'running' : res ? 'result' : 'ready' },
+      h('div', { className: 'rkj-slot' },
+        tile(held, '?', 'in'),
+        h('span', { className: 'rkj-name' }, held ? held.label : ''),
+        h('span', { className: 'rkj-fam', style: { color: held ? (RC_FAMILIES.filter(function (f) { return f.id === held.type; })[0] || {}).ink : undefined } }, held ? famLabel(held.type) : '')),
+      h('div', { className: 'rkj-slot', style: { paddingTop: 6 } },
+        rkJourneyFigure(h, figAct, figMode, animating ? prog : 1),
+        h('span', { className: 'rkj-fam', style: { maxWidth: 110 } }, res && res.note === 'mantle' ? T('stem.rocks.jp_hero_mantle', 'New rock from the mantle') : figAct ? actLabel(figAct) : T('stem.rocks.jr_pick_change', 'Pick a change'))),
+      h('div', { className: 'rkj-slot' },
+        tile(outRock, res && !animating ? '—' : '?', 'out'),
+        h('span', { className: 'rkj-name', 'data-rk-journey-out': res && !animating ? (res.to || 'none') : '' }, outRock ? outRock.label : res && !animating ? T('stem.rocks.jr_none_short', 'No catalogue rock') : ''),
+        h('span', { className: 'rkj-fam', style: { color: outRock ? (RC_FAMILIES.filter(function (f) { return f.id === outRock.type; })[0] || {}).ink : undefined } }, outRock ? famLabel(outRock.type) : '')));
+
+    var bar = animating ? h('div', { 'data-rk-journey-stage': stageAt },
+      h('div', { className: 'rkj-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 4, 'aria-valuenow': stageAt + 1, 'aria-label': T('stem.rocks.jr_progress', 'Change in progress') },
+        [0, 1, 2, 3].map(function (i) { return h('span', { key: i, 'data-on': i <= stageAt ? '1' : '0' }); })),
+      h('p', { className: 'rkj-p', style: { marginTop: 4, fontWeight: 800 } }, (stageAt + 1) + '/4 ' + (stageList[stageAt] || ''))) : null;
+
+    // ── Shelf ──
+    var shelfIds = RK_JOURNEY_SHELF.slice();
+    if (shelfIds.indexOf(shown) === -1) shelfIds.unshift(shown);
+    var shelf = h('div', { className: 'rkj-row', role: 'group', 'aria-label': T('stem.rocks.jr_shelf', 'Pick a rock to hold') },
+      shelfIds.map(function (id) {
+        var r = rockOf(id), on = shown === id;
+        return h('button', { key: id, type: 'button', className: 'rkj-choice', 'aria-pressed': on, 'data-rk-journey-pick': id, disabled: animating,
+          onClick: function () {
+            if (on) return;
+            // Picking another rock leaves a goal that is running.
+            if (goalNow) setG({ active: null, runs: 0 }, { sample: id, steps: [], act: j.act, pred: null });
+            else setJ({ sample: id, steps: [], act: j.act, pred: null, place: j.place });
+            sfxRockClick();
+          } },
+          r ? h('span', { 'aria-hidden': true, style: { display: 'inline-flex' } }, props.rockPic(r, 28)) : null, (on ? '✓ ' : '') + label(id));
+      }));
+
+    // ── Choose the change, and its one setting ──
+    var acts = h('div', { className: 'rkj-row', role: 'group', 'aria-label': T('stem.rocks.jr_what_next', 'What happens next?') },
+      RK_JOURNEY_ACTS.map(function (a) {
+        return h('button', { key: a, type: 'button', className: 'rkj-choice', 'aria-pressed': j.act === a, 'data-rk-journey-act': a, disabled: animating,
+          onClick: function () { setJ({ act: a }); sfxRockClick(); } }, (j.act === a ? '✓ ' : '') + actLabel(a));
+      }));
+    var setting = null;
+    if (j.act === 'bury') {
+      var mo = rkMetaOutcome('shale', j.mode, j.grade);
+      setting = h('div', { 'data-rk-journey-setting': 'bury' },
+        h('div', { className: 'rkj-row', role: 'group', 'aria-label': T('stem.rocks.jr_bury_how', 'How is it changed?') },
+          ['squeeze', 'heat'].map(function (m) {
+            return h('button', { key: m, type: 'button', className: 'rkj-choice', 'aria-pressed': j.mode === m, 'data-rk-journey-mode': m, disabled: animating, onClick: function () { setJ({ mode: m }); } },
+              (j.mode === m ? '✓ ' : '') + T('stem.rocks.meta_mode_' + m, RK_META_TEXT.mode[m]));
+          })),
+        h('label', { htmlFor: 'rk-journey-grade', className: 'rkj-p', style: { display: 'block', marginTop: 8, fontWeight: 800 } }, T('stem.rocks.jr_grade', 'How hot and deep')),
+        h('input', { id: 'rk-journey-grade', type: 'range', min: 0, max: 100, step: 1, value: Math.round(j.grade * 100), disabled: animating, 'data-rk-journey-grade': true,
+          'aria-valuetext': T('stem.rocks.jr_grade_value', 'About {t} °C').replace('{t}', mo.tempC) + (mo.depthKm != null ? ', ' + T('stem.rocks.jr_depth_value', '{km} km deep').replace('{km}', mo.depthKm) : ''),
+          onChange: function (e) { setJ({ grade: (parseInt(e.target.value, 10) || 0) / 100 }); } }),
+        h('p', { className: 'rkj-p' }, T('stem.rocks.jr_grade_value', 'About {t} °C').replace('{t}', mo.tempC) + (mo.depthKm != null ? ', ' + T('stem.rocks.jr_depth_value', '{km} km deep').replace('{km}', mo.depthKm) : '')));
+    } else if (j.act === 'melt') {
+      var speedLabel = { slow: T('stem.rocks.jr_speed_slow', 'Cools slowly, deep underground'), fast: T('stem.rocks.jr_speed_fast', 'Erupts and cools fast'), rapid: T('stem.rocks.jr_speed_rapid', 'Chilled in an instant') };
+      setting = h('div', { className: 'rkj-row', role: 'group', 'aria-label': T('stem.rocks.jr_cool_how', 'How does the magma cool?'), 'data-rk-journey-setting': 'melt' },
+        RK_JOURNEY_SPEEDS.map(function (s) {
+          return h('button', { key: s, type: 'button', className: 'rkj-choice', 'aria-pressed': j.speed === s, 'data-rk-journey-speed': s, disabled: animating, onClick: function () { setJ({ speed: s }); } }, (j.speed === s ? '✓ ' : '') + speedLabel[s]);
+        }));
+    } else if (j.act === 'weather') {
+      var hereStop = RK_SED_STOPS.reduce(function (best, st) { return Math.abs(st.at - j.dist) < Math.abs(best.at - j.dist) ? st : best; }, RK_SED_STOPS[0]);
+      var stopName = T('stem.rocks.sed_stop_' + hereStop.id, hereStop.env);
+      setting = h('div', { 'data-rk-journey-setting': 'weather' },
+        h('label', { htmlFor: 'rk-journey-dist', className: 'rkj-p', style: { display: 'block', fontWeight: 800 } }, T('stem.rocks.jr_dist', 'How far the water carries it')),
+        h('input', { id: 'rk-journey-dist', type: 'range', min: 0, max: 100, step: 1, value: Math.round(j.dist * 100), disabled: animating, 'data-rk-journey-dist': true, 'aria-valuetext': stopName,
+          onChange: function (e) { setJ({ dist: (parseInt(e.target.value, 10) || 0) / 100 }); } }),
+        h('p', { className: 'rkj-p' }, T('stem.rocks.jr_dist_value', 'It ends up: {place}').replace('{place}', stopName)));
+    }
+
+    // ── Or choose a place on Earth: the same change, picked by where it happens ──
+    var placeName = function (id) { return T('stem.rocks.jp_' + id + '_name', RK_JOURNEY_PLACE_TEXT[id].name); };
+    var byRow = h('div', { className: 'rkj-row', role: 'group', 'aria-label': T('stem.rocks.jp_by', 'How do you want to choose?') },
+      [['change', T('stem.rocks.jp_by_change', 'Pick a change')], ['place', T('stem.rocks.jp_by_place', 'Pick a place on Earth')]].map(function (b) {
+        return h('button', { key: b[0], type: 'button', className: 'rkj-choice', 'aria-pressed': j.by === b[0], 'data-rk-journey-by': b[0], disabled: animating,
+          onClick: function () { if (j.by !== b[0]) { setJ({ by: b[0], result: j.result }); sfxRockClick(); } } }, (j.by === b[0] ? '✓ ' : '') + b[1]);
+      }));
+    var placeView = null;
+    if (j.by === 'place') {
+      var pickPlace = function (id) {
+        if (animating) return;
+        setJ(Object.assign({ place: id }, rkJourneyPlaceSet(id)));
+        sfxRockClick();
+        if (typeof props.announce === 'function') props.announce(placeName(id) + '. ' + T('stem.rocks.jp_' + id + '_what', RK_JOURNEY_PLACE_TEXT[id].what));
+      };
+      var pc = null;
+      if (j.place) {
+        var P = rkJourneyPlaceById(j.place), PT = RK_JOURNEY_PLACE_TEXT[j.place];
+        var runs = '';
+        if (P.act === 'bury') {
+          var pmo = rkMetaOutcome('shale', P.mode, j.grade);
+          runs = (P.mode === 'heat' ? T('stem.rocks.jp_heated', 'heated only, no squeeze') : T('stem.rocks.jp_squeezed', 'squeezed')) + ', ' +
+            (P.level === 'high' ? T('stem.rocks.jp_level_high', 'near the top of the scale') : T('stem.rocks.jp_level_mid', 'the middle of the scale')) + '. ' +
+            T('stem.rocks.jr_grade_value', 'About {t} °C').replace('{t}', pmo.tempC) + (pmo.depthKm != null ? ', ' + T('stem.rocks.jr_depth_value', '{km} km deep').replace('{km}', pmo.depthKm) : '');
+        } else if (P.mantle) runs = T('stem.rocks.jp_runs_mantle', 'on new magma from the mantle, which erupts and cools fast. The rock you hold does not melt here');
+        else if (P.act === 'melt') runs = speedLabel ? speedLabel[P.speed] : T('stem.rocks.jr_speed_fast', 'Erupts and cools fast');
+        else {
+          var pst = RK_SED_STOPS.filter(function (s) { return s.id === P.stop; })[0];
+          runs = T('stem.rocks.jp_to_stop', 'carried to the “{stop}” stop').replace('{stop}', T('stem.rocks.sed_stop_' + pst.id, pst.env));
+        }
+        pc = h('div', { className: 'rkj-place-card', 'data-rk-place-card': j.place },
+          h('p', { className: 'rkj-p', style: { fontWeight: 900, fontSize: 15 } }, P.n + '. ' + placeName(j.place)),
+          h('p', { className: 'rkj-p', style: { marginTop: 4 } }, T('stem.rocks.jp_' + j.place + '_what', PT.what)),
+          h('p', { className: 'rkj-p', 'data-rk-place-runs': P.act, style: { marginTop: 6 } }, h('b', null, T('stem.rocks.jp_runs', 'What the tool runs:') + ' '), actLabel(P.act) + ', ' + runs + '.'),
+          PT.limit ? h('p', { className: 'rkj-p', 'data-rk-place-limit': true, style: { marginTop: 6, background: '#fff7ed', border: '1px solid #fdba74', borderRadius: 10, padding: '6px 9px' } },
+            h('b', null, T('stem.rocks.machine_model_limit', 'Model limit: ')), T('stem.rocks.jp_' + j.place + '_limit', PT.limit)) : null);
+      }
+      placeView = h('div', { 'data-rk-journey-places': j.place || 'none' },
+        rkJourneyPlaceMap(h, T, j.place, animating ? null : pickPlace, placeName),
+        h('div', { className: 'rkj-place-grid', role: 'group', 'aria-label': T('stem.rocks.jp_pick', 'Pick a place') },
+          RK_JOURNEY_PLACES.map(function (p) {
+            var on = j.place === p.id;
+            return h('button', { key: p.id, type: 'button', className: 'rkj-choice', 'aria-pressed': on, 'data-rk-place-pick': p.id, disabled: animating, onClick: function () { if (!on) pickPlace(p.id); } },
+              h('span', { className: 'rkj-num', 'aria-hidden': true }, p.n), (on ? '✓ ' : '') + placeName(p.id));
+          })),
+        pc || h('p', { className: 'rkj-p', style: { marginTop: 6 } }, T('stem.rocks.jp_hint', 'Tap a place on the map. The tool will say what happens to rock there.')),
+        typeof props.openTool === 'function' ? h('button', { type: 'button', className: 'rkj-choice', 'data-rk-pt-link': true, style: { marginTop: 8 }, onClick: function () { props.openTool('plateTectonics'); } },
+          T('stem.rocks.jp_pt_link', 'See it in Plate Tectonics') + ' →') : null);
+    }
+
+    // ── Predict, then run ──
+    var predict = h('div', { className: 'rkj-row', role: 'group', 'aria-label': T('stem.rocks.jr_predict', 'Predict: what family will it be?') },
+      RK_JOURNEY_FAMS.map(function (f) {
+        return h('button', { key: f, type: 'button', className: 'rkj-choice', 'aria-pressed': j.pred === f, 'data-rk-journey-pred': f, disabled: animating || !j.act,
+          onClick: function () { setJ({ pred: f }); sfxRockClick(); } }, rcFamilyChip(h, 'jp' + f, f, 20), (j.pred === f ? '✓ ' : '') + famLabel(f));
+      }));
+    var runBtn = h('button', { type: 'button', className: 'rkj-go', 'data-rk-journey-run': ready ? 'ready' : 'locked', disabled: !ready || animating, 'aria-disabled': !ready || animating, onClick: run },
+      animating ? T('stem.rocks.jr_running', 'Changing...') : '▶ ' + T('stem.rocks.jr_run', 'Run it'));
+    var runHint = !j.act ? T('stem.rocks.jr_hint_act', 'First pick a change.') : !j.pred ? T('stem.rocks.jr_hint_pred', 'Now predict the family. Then you can run it.') : '';
+
+    // ── Result ──
+    var card = null;
+    if (res && !animating) {
+      var match = res.to && res.pred ? rkJourneyType(res.to) === res.pred : null;
+      var chips = [];
+      var chip = function (k, name, val) { if (val) chips.push(h('div', { key: k, className: 'rkj-chip', 'data-rk-journey-chip': k }, h('b', null, name), val)); };
+      var dt = res.data || {};
+      if (res.set && res.set.place) chip('setting', T('stem.rocks.jp_chip_place', 'Place on Earth'), placeName(res.set.place));
+      if (res.act === 'bury' && res.how === 'model') {
+        chip('temp', T('stem.rocks.jr_chip_temp', 'Temperature'), T('stem.rocks.jr_grade_value', 'About {t} °C').replace('{t}', dt.tempC));
+        chip('depth', T('stem.rocks.jr_chip_depth', 'Depth'), dt.depthKm != null ? T('stem.rocks.jr_depth_value', '{km} km deep').replace('{km}', dt.depthKm) : T('stem.rocks.meta_mode_heat', RK_META_TEXT.mode.heat));
+        chip('fol', T('stem.rocks.jr_chip_texture', 'Texture'), T('stem.rocks.meta_fol_' + dt.fol, RK_META_TEXT.fol[dt.fol]));
+        if (dt.change && RK_META_TEXT.change[dt.change]) chip('change', T('stem.rocks.jr_chip_change', 'What changed'), T('stem.rocks.meta_change_' + dt.change, RK_META_TEXT.change[dt.change]));
+        if (dt.other) chip('other', T('stem.rocks.meta_other_' + dt.other, RK_META_TEXT.other[dt.other]), T('stem.rocks.meta_why_' + dt.other, RK_META_TEXT.otherWhy[dt.other]));
+      }
+      if (res.act === 'melt' && res.how === 'model') {
+        chip('chem', T('stem.rocks.jr_chip_magma', 'Magma'), dt.mantle ? T('stem.rocks.jp_magma_mantle', 'Iron- and magnesium-rich (mafic), from the mantle under the ridge') : dt.chem === 'felsic' ? T('stem.rocks.jr_magma_felsic', 'Silica-rich (felsic), from the rock it melted from') : dt.chem === 'mafic' ? T('stem.rocks.jr_magma_mafic', 'Iron- and magnesium-rich (mafic), from the rock it melted from') : T('stem.rocks.jr_magma_mid', 'Between the two (intermediate), from the rock it melted from'));
+        chip('crystals', T('stem.rocks.jr_chip_crystals', 'Crystals'), dt.speed === 'rapid' ? T('stem.rocks.jr_glass', 'None: it froze as glass') : T('stem.rocks.jr_crystal_count', '{n} crystals grew in the cooling model').replace('{n}', dt.grains));
+      }
+      if (res.act === 'weather' && res.how === 'model' && !dt.dissolve) {
+        chip('size', T('stem.rocks.sed_row_size', 'Grain size'), T('stem.rocks.sed_cls_' + dt.cls, RK_SED_TEXT.cls[dt.cls]));
+        chip('round', T('stem.rocks.sed_row_round', 'Rounding'), T('stem.rocks.sed_round_' + dt.round, RK_SED_TEXT.round[dt.round]));
+        chip('sort', T('stem.rocks.sed_row_sort', 'Sorting'), T('stem.rocks.sed_sort_' + dt.sort, RK_SED_TEXT.sort[dt.sort]));
+        var stp = RK_SED_STOPS.filter(function (s) { return s.id === dt.stop; })[0];
+        if (stp) chip('place', T('stem.rocks.jr_chip_place', 'Where it settled'), T('stem.rocks.sed_stop_' + stp.id, stp.env));
+      }
+      if (dt.dissolve) chip('place', T('stem.rocks.jr_chip_place', 'Where it settled'), dt.dist < 0.5 ? T('stem.rocks.jr_place_spring', 'Near the source, in a cave or a spring') : T('stem.rocks.jr_place_sea', 'Far away, on the sea floor'));
+      // Field notes (RC_TRANSFORMS) for this rock and change. Their conditions
+      // and evidence describe THEIR product, so they show only when it agrees.
+      // A carbonate melt shows only its caveat: those notes describe the
+      // tidy-cycle "model outcome" the caveat corrects.
+      var txShow = res.note === 'co2' ? null : res.tx;
+      var agrees = txShow && RC_NEXT[txShow[0]] && (RC_NEXT[txShow[0]][txShow[1]] === res.to || res.how === 'notes');
+      if (txShow) {
+        if (agrees) chip('cond', T('stem.rocks.machine_conditions', 'Conditions'), txText(txShow, 'conditions'));
+        chip('time', T('stem.rocks.machine_timescale', 'Timescale'), txText(txShow, 'time'));
+        if (agrees) chip('evidence', T('stem.rocks.jr_chip_evidence', "How you'd know"), txText(txShow, 'evidence'));
+      }
+      var caveat = res.tx ? txText(res.tx, 'caveat') : '';
+      var noteText = res.note === 'co2' ? '' : res.note === 'noglass' ? T('stem.rocks.jr_note_noglass', 'This catalogue has no glass of this kind of magma, so no rock card matches.')
+        : res.note === 'nochem' ? T('stem.rocks.jr_note_nochem', 'The tool does not know this rock’s melt chemistry, so it cannot say which igneous rock would form.')
+        : res.note === 'clay' ? T('stem.rocks.jr_note_clay', 'Its minerals weather to clay, and clay settles as mud: shale.')
+        : res.note === 'same' ? T('stem.rocks.jr_note_same', 'The model only turns the heat up. At this level nothing new grows.')
+        : res.note === 'dissolve' ? T('stem.rocks.jr_note_dissolve', 'Rain dissolves calcite instead of breaking it into grains. The calcite comes back out of the water as new rock.')
+        : res.note === 'heatonly' ? T('stem.rocks.jr_note_heatonly', 'The tool has no model for baking this rock with no squeeze, and its field notes are about squeezing. So it cannot say what forms.') : '';
+      var fromNotes = res.how === 'notes' && res.note !== 'co2' ? T('stem.rocks.jr_from_notes', 'No model in this tool covers this rock for this change, so this result comes from its field notes.') : res.how === 'none' && res.note !== 'heatonly' ? T('stem.rocks.jr_not_covered', 'Neither a model nor the field notes cover this change for this rock.') : '';
+      var linkLine = linkText(res.link);
+      card = h('div', { className: 'rkj-card', 'data-rk-journey-result': (res.to || 'none') + ':' + res.how, tabIndex: -1, id: 'rk-journey-result' },
+        h('p', { className: 'rkj-p', style: { fontWeight: 900, fontSize: 15 } }, resultLine(res)),
+        match !== null ? h('p', { className: 'rkj-p', 'data-rk-journey-verdict': match ? 'match' : 'miss', style: { marginTop: 4, fontWeight: 800, color: match ? '#166534' : '#9a3412' } },
+          (match ? '✔ ' : '✖ ') + T('stem.rocks.jr_you_predicted', 'You predicted {pred}.').replace('{pred}', famLabel(res.pred)) + ' ' +
+          (match ? T('stem.rocks.jr_pred_right', 'Your prediction was right.') : T('stem.rocks.jr_it_was', 'It is {fam}.').replace('{fam}', famLabel(rkJourneyType(res.to)))))
+          : !res.to ? h('p', { className: 'rkj-p', 'data-rk-journey-verdict': 'none', style: { marginTop: 4 } }, T('stem.rocks.jr_pred_none', 'With no new rock, there is no family to check.')) : null,
+        noteText ? h('p', { className: 'rkj-p', style: { marginTop: 6 } }, noteText) : null,
+        res.set && res.set.place && RK_JOURNEY_PLACE_TEXT[res.set.place].limit ? h('p', { className: 'rkj-p', 'data-rk-journey-place-limit': res.set.place, style: { marginTop: 6, background: '#fff7ed', border: '1px solid #fdba74', borderRadius: 10, padding: '6px 9px' } },
+          h('b', null, T('stem.rocks.machine_model_limit', 'Model limit: ')), T('stem.rocks.jp_' + res.set.place + '_limit', RK_JOURNEY_PLACE_TEXT[res.set.place].limit)) : null,
+        res.note === 'co2' || caveat ? h('p', { className: 'rkj-p', 'data-rk-journey-caveat': true, style: { marginTop: 6, background: '#fff7ed', border: '1px solid #fdba74', borderRadius: 10, padding: '6px 9px' } },
+          h('b', null, T('stem.rocks.machine_model_limit', 'Model limit: ')), caveat || txText(['limestone', 'melting_cooling'], 'caveat')) : null,
+        fromNotes ? h('p', { className: 'rkj-p', 'data-rk-journey-notes': res.how, style: { marginTop: 6, fontStyle: 'italic' } }, fromNotes) : null,
+        linkLine ? h('p', { className: 'rkj-p', style: { marginTop: 4 } }, linkLine) : null,
+        res.how === 'notes' && txShow && txText(txShow, 'product') ? h('p', { className: 'rkj-p', style: { marginTop: 4 } }, h('b', null, T('stem.rocks.jr_notes_say', 'The field notes say: ')), txText(res.tx, 'product'), '. ', txText(res.tx, 'change')) : null,
+        chips.length ? h('div', { className: 'rkj-chips' }, chips) : null,
+        res.to ? h('div', { className: 'rkj-row', style: { marginTop: 10 } },
+          h('button', { type: 'button', className: 'rkj-choice', 'data-rk-journey-open': res.to, onClick: function () { props.openRock(res.to); } }, T('stem.rocks.jr_open_card', 'Open the {rock} card').replace('{rock}', label(res.to))),
+          res.note === 'mantle' ? h('button', { type: 'button', className: 'rkj-choice', 'data-rk-journey-hold': res.to, onClick: function () {
+              // The new rock starts a new journey: your old rock never became it.
+              if (goalNow) setG({ active: null, runs: 0 }, { sample: res.to, steps: [], pred: null });
+              else setJ({ sample: res.to, steps: [], pred: null, place: j.place });
+              sfxRockClick();
+              if (typeof props.announce === 'function') props.announce(T('stem.rocks.jp_hold_said', 'You now hold the new {rock}. A new journey starts here.').replace('{rock}', label(res.to)));
+            } }, T('stem.rocks.jp_hold_new', 'Hold the new {rock}').replace('{rock}', label(res.to)))
+          : res.to !== res.from ? h('span', { className: 'rkj-p', style: { alignSelf: 'center' } }, T('stem.rocks.jr_now_hold', 'You now hold {rock}. Change it again!').replace('{rock}', label(res.to))) : null) : null);
+    }
+
+    // ── The journey so far ──
+    var strip = null;
+    if (j.steps.length) {
+      var ids = [j.steps[0].from].concat(j.steps.map(function (st) { return st.to; }));
+      var fams = {}; ids.forEach(function (id) { fams[rkJourneyType(id)] = 1; });
+      var full = fams.igneous && fams.sedimentary && fams.metamorphic;
+      var shortcuts = j.steps.filter(function (st) { return rkJourneyStepKind(st) === 'branch'; }).length;
+      var parts = [h('span', { key: 'c0', className: 'rkj-slot', 'data-rc-journey-rock': ids[0] }, h('span', { 'aria-hidden': true }, props.rockPic(rockOf(ids[0]), 36)), h('span', { className: 'rkj-fam' }, label(ids[0])))];
+      j.steps.forEach(function (st, i) {
+        var kind = rkJourneyStepKind(st);
+        parts.push(h('span', { key: 'a' + i, className: 'rkj-slot', 'data-rc-journey-step': st.from + '>' + st.act + '>' + st.to + ':' + kind, style: { justifyContent: 'center', paddingTop: 6 } },
+          h('span', { 'aria-hidden': true, style: { fontSize: 18, fontWeight: 900, color: kind === 'branch' ? '#6d28d9' : '#9a3412' } }, '→'),
+          h('span', { className: 'rkj-fam', style: { color: kind === 'branch' ? '#5b21b6' : '#44403c' } }, kind === 'branch' ? T('stem.rock_cycle.jr_shortcut', 'shortcut') : kind === 'stay' ? T('stem.rock_cycle.jr_stay', 'same family') : T('stem.rock_cycle.jr_loop', 'next in the loop'))));
+        parts.push(h('span', { key: 'c' + (i + 1), className: 'rkj-slot', 'data-rc-journey-rock': st.to }, h('span', { 'aria-hidden': true }, props.rockPic(rockOf(st.to), 36)), h('span', { className: 'rkj-fam' }, label(st.to))));
+      });
+      strip = h('div', { 'data-rc-journey': j.steps.length + ':' + (full ? 'full' : 'part'), role: 'group', 'aria-label': T('stem.rock_cycle.jr_title', 'Your rock\'s journey') + ': ' + ids.map(label).join(', '),
+        style: { marginTop: 12, background: '#fff', border: '1px solid #d6c7ae', borderRadius: 12, padding: 10 } },
+        h('div', { className: 'rkj-row', style: { alignItems: 'center' } },
+          h('span', { className: 'rkj-h', style: { margin: 0 } }, T('stem.rock_cycle.jr_title', 'Your rock\'s journey')),
+          h('span', { className: 'rkj-p' }, j.steps.length + ' ' + (j.steps.length === 1 ? T('stem.rock_cycle.jr_step', 'step') : T('stem.rock_cycle.jr_steps', 'steps')) + ', ' + T('stem.rock_cycle.jr_each_time', 'each taking thousands to millions of years')),
+          h('button', { type: 'button', className: 'rkj-choice', 'data-rc-journey-reset': true, style: { marginInlineStart: "auto" }, disabled: animating, onClick: function () {
+            // During a goal, starting over goes back to the goal's first rock.
+            if (goalNow) setG({ runs: 0 }, { sample: goalNow.from, steps: [], pred: null });
+            else setJ({ steps: [] });
+            sfxRockClick();
+          } }, T('stem.rock_cycle.jr_new', 'Start a new journey'))),
+        h('div', { className: 'rkj-row', style: { alignItems: 'flex-start', marginTop: 6 } }, parts),
+        full ? h('p', { className: 'rkj-p', 'data-rc-journey-full': true, style: { marginTop: 6, fontWeight: 900, color: '#166534' } }, '✔ ' + T('stem.rock_cycle.jr_full', 'A full trip: your rock has been igneous, sedimentary and metamorphic.')) : null,
+        shortcuts > 0 ? h('p', { className: 'rkj-p', 'data-rc-journey-shortcuts': shortcuts, style: { marginTop: 4, color: '#4c1d95' } },
+          T('stem.rock_cycle.jr_shortcuts', 'Shortcuts the one-way loop leaves out:') + ' ' + shortcuts + '. ' + T('stem.rock_cycle.jr_shortcuts_why', 'Rock can skip a family: it does not have to go round in order.')) : null);
+    }
+
+    // ── Goals: the banner over the picture, and the board ──
+    var goalWhy = function (g) { return g.id === 'shale_migmatite' ? T('stem.rocks.meta_why_migmatite', RK_META_TEXT.otherWhy.migmatite) : T('stem.rocks.jg_' + g.id + '_why', RK_JOURNEY_GOAL_TEXT[g.id].why); };
+    var parText = function (g) { var p = rkJourneyGoalPar(g); return p === null ? '' : T('stem.rocks.jg_par', 'The fewest changes it needs: {n}.').replace('{n}', p); };
+    var goalTop = null;
+    if (goalNow) {
+      goalTop = h('div', { className: 'rkj-goal', 'data-rk-goal-active': goalNow.id + ':' + G.runs },
+        h('span', { className: 'rkj-p', style: { fontWeight: 900 } }, '🎯 ' + T('stem.rocks.jg_active', 'Goal: {goal}').replace('{goal}', goalTitle(goalNow))),
+        h('span', { className: 'rkj-p' }, T('stem.rocks.jg_runs', 'Changes so far: {n}').replace('{n}', G.runs)),
+        h('button', { type: 'button', className: 'rkj-choice', 'data-rk-goal-leave': true, disabled: animating, style: { marginInlineStart: "auto" },
+          onClick: function () { setG({ active: null, runs: 0 }); sfxRockClick(); } }, T('stem.rocks.jg_leave', 'Leave this goal')));
+    } else if (G.won && !animating) {
+      var wg = rkJourneyGoalById(G.won);
+      var wpath = G.wonPath.map(label);
+      if (wg.target.charAt(0) === '*') wpath.push(targetLabel(wg));
+      goalTop = h('div', { className: 'rkj-won', 'data-rk-goal-won': wg.id + ':' + G.wonRuns, tabIndex: -1, id: 'rk-goal-won' },
+        h('p', { className: 'rkj-p', style: { fontWeight: 900, fontSize: 15, color: '#14532d' } }, '✔ ' + T('stem.rocks.jg_won', 'Goal done!') + ' ' + goalTitle(wg)),
+        h('p', { className: 'rkj-p', style: { marginTop: 4 } }, h('b', null, T('stem.rocks.jg_path', 'Your path:') + ' '), wpath.join(' → ')),
+        h('p', { className: 'rkj-p', style: { marginTop: 4 }, 'data-rk-goal-par': rkJourneyGoalPar(wg) }, T('stem.rocks.jg_won_runs', 'You used {n} changes. The fewest possible is {par}.').replace('{n}', G.wonRuns).replace('{par}', rkJourneyGoalPar(wg))),
+        h('p', { className: 'rkj-p', style: { marginTop: 4 } }, goalWhy(wg)),
+        h('button', { type: 'button', className: 'rkj-choice', style: { marginTop: 8 }, 'data-rk-goal-more': true, onClick: function () { soon('#rk-goals-title'); } }, T('stem.rocks.jg_more', 'Pick another goal')));
+    }
+    var goalCard = function (g) {
+      var st = G.done[g.id], on = G.active === g.id, asking = G.asking === g.id;
+      var claim = G.claim && G.claim.id === g.id ? G.claim : null;
+      var verdict = claim ? rkJourneyGoalClaim(g, claim.reason) : null;
+      var fill = function (s) { return s.split('{start}').join(label(g.from)).split('{target}').join(targetLabel(g)).replace('{sfam}', famLabel(rkJourneyType(g.from))).replace('{tfam}', famLabel(rkJourneyTargetFamily(g))); };
+      var say = function (v) {
+        if (v === 'right') return T('stem.rocks.jg_claim_right', "Right: it can't be done.") + ' ' + goalWhy(g);
+        if (v === 'possible') return T('stem.rocks.jg_claim_possible', 'The models can do this one. Keep trying!') + ' ' + parText(g);
+        var ev = rkJourneyGoalEvidence(g);
+        return T('stem.rocks.jg_claim_reason', "It really can't be done, but not for that reason.") + (ev ? ' ' + T('stem.rocks.jg_counter', '{act} turns {from} into {to}, a {fam} rock.').replace('{act}', actLabel(ev.act)).replace('{from}', label(g.from)).replace('{to}', label(ev.to)).replace('{fam}', famLabel(rkJourneyType(ev.to))) : '');
+      };
+      var claimIt = function (reason) {
+        var v = rkJourneyGoalClaim(g, reason);
+        var first = v === 'right' && !(st && st.how === 'impossible');
+        props.commit(function (r) {
+          var cur = rkJourneyGoalsClean(r.journeyGoals);
+          var done = Object.assign({}, cur.done);
+          if (v === 'right') done[g.id] = { how: 'impossible', runs: 0 };
+          return Object.assign({}, r, { journeyGoals: Object.assign({}, cur, { claim: { id: g.id, reason: reason }, asking: v === 'right' ? null : g.id, done: done }) });
+        });
+        if (first && typeof props.awardXP === 'function') props.awardXP('rocks', 5, 'Rock journey goal');
+        if (v === 'right') sfxRockCorrect(); else sfxRockClick();
+        if (typeof props.announce === 'function') props.announce(say(v));
+      };
+      var startIt = function () {
+        setG({ active: g.id, runs: 0, won: null, asking: null, claim: null }, { sample: g.from, steps: [], pred: null });
+        sfxRockClick();
+        if (typeof props.announce === 'function') props.announce(T('stem.rocks.jg_started', 'Goal: {goal}. You now hold {rock}.').replace('{goal}', goalTitle(g)).replace('{rock}', label(g.from)));
+        soon('#rk-journey-title');
+      };
+      var endPic = g.target.charAt(0) === '*' ? null : rockOf(g.target);
+      return h('div', { key: g.id, className: 'rkj-goal-card', 'data-on': on ? '1' : '0', 'data-rk-goal': g.id + ':' + (st ? st.how : on ? 'active' : 'open') },
+        h('div', { className: 'rkj-row', style: { alignItems: 'center', flexWrap: 'nowrap' } },
+          h('span', { 'aria-hidden': true, style: { display: 'inline-flex', flexShrink: 0 } }, props.rockPic(rockOf(g.from), 30)),
+          h('span', { 'aria-hidden': true, style: { fontWeight: 900, color: '#57534e' } }, '→'),
+          h('span', { 'aria-hidden': true, style: { display: 'inline-flex', flexShrink: 0 } }, endPic ? props.rockPic(endPic, 30) : h('span', { className: 'rkj-tile rkj-empty', style: { width: 30, fontSize: 16 } }, '?')),
+          h('b', { style: { fontSize: 14, lineHeight: 1.3, minWidth: 0 } }, goalTitle(g))),
+        h('p', { className: 'rkj-p', style: { marginTop: 4 } }, T('stem.rocks.jg_' + g.id + '_brief', RK_JOURNEY_GOAL_TEXT[g.id].brief)),
+        st ? h('p', { className: 'rkj-p', 'data-rk-goal-status': st.how, style: { marginTop: 4, fontWeight: 800, color: '#14532d' } }, '✔ ' + (st.how === 'reach' ? T('stem.rocks.jg_status_reach', 'Done in {n} changes').replace('{n}', st.runs) : T('stem.rocks.jg_status_impossible', 'Shown impossible'))) : null,
+        h('div', { className: 'rkj-row', style: { marginTop: 6 } },
+          on ? h('span', { className: 'rkj-p', style: { alignSelf: 'center', fontWeight: 800 } }, T('stem.rocks.jg_on', 'You are on this goal.'))
+            : h('button', { type: 'button', className: 'rkj-choice', 'data-rk-goal-start': g.id, disabled: animating, onClick: startIt }, (st && st.how === 'reach' ? T('stem.rocks.jg_again', 'Try again') : '▶ ' + T('stem.rocks.jg_try', 'Try it'))),
+          !(st && st.how === 'impossible') ? h('button', { type: 'button', className: 'rkj-choice', 'data-rk-goal-claim': g.id, 'aria-expanded': asking, disabled: animating,
+            onClick: function () { setG({ asking: asking ? null : g.id }); sfxRockClick(); } }, T('stem.rocks.jg_cant', "It can't be done")) : null),
+        asking ? h('div', { role: 'group', 'aria-label': T('stem.rocks.jg_why_not', 'Why not?'), 'data-rk-goal-reasons': g.id, style: { marginTop: 6, display: 'grid', gap: 6 } },
+          h('p', { className: 'rkj-p', style: { fontWeight: 800 } }, T('stem.rocks.jg_why_not', 'Why not?')),
+          RK_JOURNEY_REASONS.map(function (rs) {
+            return h('button', { key: rs, type: 'button', className: 'rkj-choice', 'data-rk-goal-reason': rs, 'aria-pressed': !!(claim && claim.reason === rs), onClick: function () { claimIt(rs); } },
+              fill(T('stem.rocks.jg_reason_' + rs, RK_JOURNEY_REASON_TEXT[rs])));
+          })) : null,
+        h('div', { 'aria-live': 'polite' }, verdict ? h('p', { className: 'rkj-p', 'data-rk-goal-verdict': verdict, style: { marginTop: 6, padding: '6px 9px', borderRadius: 10, background: verdict === 'right' ? '#f0fdf4' : '#fff7ed', border: '1px solid ' + (verdict === 'right' ? '#86efac' : '#fdba74') } },
+          (verdict === 'right' ? '✔ ' : '✖ ') + say(verdict)) : null));
+    };
+    var goalsDone = RK_JOURNEY_GOALS.filter(function (g) { return G.done[g.id]; }).length;
+    var goalBoard = h('section', { 'data-rk-goals': goalsDone + '/' + RK_JOURNEY_GOALS.length, 'aria-labelledby': 'rk-goals-title', style: { marginTop: 14 } },
+      h('div', { className: 'rkj-row', style: { alignItems: 'center' } },
+        h('h4', { id: 'rk-goals-title', tabIndex: -1, style: { fontSize: 15, fontWeight: 900, margin: 0 } }, T('stem.rocks.jg_title', 'Journey goals')),
+        h('span', { className: 'rkj-p', style: { marginInlineStart: "auto", fontWeight: 800 } }, T('stem.rocks.jg_done_count', '{n} of {total} done').replace('{n}', goalsDone).replace('{total}', RK_JOURNEY_GOALS.length))),
+      h('p', { className: 'rkj-p', style: { margin: '4px 0 8px' } }, T('stem.rocks.jg_intro', "Make one rock into another. Some goals can't be done. If you think so, say why.")),
+      h('div', { className: 'rkj-goal-grid' }, RK_JOURNEY_GOALS.map(goalCard)));
+
+    return h('section', { 'data-rk-journey': animating ? 'running' : res ? 'result' : 'ready', 'aria-labelledby': 'rk-journey-title' },
+      h('style', null, RK_JOURNEY_CSS),
+      h('h3', { id: 'rk-journey-title', tabIndex: -1, style: { fontSize: 18, fontWeight: 900, margin: '0 0 2px' } }, T('stem.rocks.mode_journey', "Rock's journey")),
+      h('p', { className: 'rkj-p', style: { marginBottom: 10 } }, T('stem.rocks.jr_intro', 'Hold one real rock. Pick what happens to it, predict, and see what it becomes.')),
+      goalTop, hero, bar,
+      h('div', { 'aria-live': 'polite', className: 'rkj-sr' }, res && !animating ? resultLine(res) : ''),
+      card,
+      h('p', { className: 'rkj-h' }, '1. ' + T('stem.rocks.jr_shelf', 'Pick a rock to hold')), shelf,
+      h('p', { className: 'rkj-h' }, '2. ' + T('stem.rocks.jr_what_next', 'What happens next?')), byRow,
+      j.by === 'place' ? h('div', { style: { marginTop: 8 } }, placeView) : h('div', { style: { marginTop: 8 } }, acts),
+      j.by !== 'place' && setting ? h('div', { style: { marginTop: 8 } }, setting) : null,
+      h('p', { className: 'rkj-h' }, '3. ' + T('stem.rocks.jr_predict', 'Predict: what family will it be?')), predict,
+      h('div', { className: 'rkj-row', style: { marginTop: 10, alignItems: 'center' } }, runBtn, runHint ? h('span', { className: 'rkj-p', 'data-rk-journey-hint': true }, runHint) : null),
+      strip,
+      goalBoard,
+      h(RkPathDetective, { react: React, T: T, state: d.journeyPath, rocks: props.rocks, rockPic: props.rockPic, announce: props.announce, awardXP: props.awardXP,
+        setPath: function (p) { props.commit(function (r) { return Object.assign({}, r, { journeyPath: p }); }); } }),
+      h('details', { 'data-rk-journey-myths': true },
+        h('summary', null, T('stem.rocks.jr_myths', 'Rock cycle myths')),
+        h('p', { className: 'rkj-p', style: { fontWeight: 900 } }, T('stem.rocks.branching_network_title', 'A branching network, not a one-way circle')),
+        h('p', { className: 'rkj-p' }, T('stem.rocks.branching_network_body_v2', 'Any rock can become any other kind of rock. Which path it takes depends on what happens to it, not on a fixed order.')),
+        h('ul', { className: 'rkj-p', style: { paddingInlineStart: 18, margin: '6px 0 10px', listStyle: 'disc' } },
+          h('li', null, T('stem.rocks.myth_rocks_never_change', '“Rocks never change.” They change constantly — just over thousands to millions of years.')),
+          h('li', null, T('stem.rocks.myth_one_way_v2', '“The cycle only goes one way.” A rock can take any path, shortcuts too.')),
+          h('li', null, T('stem.rocks.myth_soil_is_rock', '“Soil is a rock.” Soil is weathered rock plus organic matter — not a rock itself.')),
+          h('li', null, T('stem.rocks.myth_lava_magma', '“Lava and magma are the same.” Magma is molten rock UNDERGROUND; once it erupts it\'s lava.')))));
+  }
+
+  // ══ Path detective: the journey's challenge ══
+  // A named rock's story; the student names the path it took. A wrong pick
+  // gets a hint aimed at THAT pick; the answer shows only once earned (right,
+  // or "Show me" after two misses); then the clue words are marked.
+  function RkPathDetective(props) {
+    var React = props.react, h = React.createElement, T = props.T;
+    var rcPath = rcPathClean(props.state);
+    var rcPathCase = rcPath && !rcPath.done ? RC_PATH_CASES[rcPath.i] : null;
+    var rockOf = function (id) { return props.rocks.filter(function (r) { return r.id === id; })[0] || null; };
+    var famLabel = function (f) { return T('stem.rocks.' + f, f.charAt(0).toUpperCase() + f.slice(1)); };
+    var procLabel = function (p) { return T(p.labelKey, p.labelKey === 'stem.rock_cycle.heat_pressure' ? 'Heat & Pressure' : p.labelKey === 'stem.rock_cycle.melting_cooling' ? 'Melting & Cooling' : 'Weathering & Erosion'); };
+    var C = {}; RC_PATH_CASES.forEach(function (c) { C[c.id] = c; });
+    var tx = {
+      granite_peak: { story: T('stem.rock_cycle.pd_granite_peak_story', C.granite_peak.story), clues: T('stem.rock_cycle.pd_granite_peak_clues', C.granite_peak.clues), why: T('stem.rock_cycle.pd_granite_peak_why', C.granite_peak.why) },
+      shale_collide: { story: T('stem.rock_cycle.pd_shale_collide_story', C.shale_collide.story), clues: T('stem.rock_cycle.pd_shale_collide_clues', C.shale_collide.clues), why: T('stem.rock_cycle.pd_shale_collide_why', C.shale_collide.why) },
+      gneiss_melt: { story: T('stem.rock_cycle.pd_gneiss_melt_story', C.gneiss_melt.story), clues: T('stem.rock_cycle.pd_gneiss_melt_clues', C.gneiss_melt.clues), why: T('stem.rock_cycle.pd_gneiss_melt_why', C.gneiss_melt.why) },
+      basalt_subduct: { story: T('stem.rock_cycle.pd_basalt_subduct_story', C.basalt_subduct.story), clues: T('stem.rock_cycle.pd_basalt_subduct_clues', C.basalt_subduct.clues), why: T('stem.rock_cycle.pd_basalt_subduct_why', C.basalt_subduct.why) },
+      shale_sink: { story: T('stem.rock_cycle.pd_shale_sink_story', C.shale_sink.story), clues: T('stem.rock_cycle.pd_shale_sink_clues', C.shale_sink.clues), why: T('stem.rock_cycle.pd_shale_sink_why', C.shale_sink.why) },
+      marble_rain: { story: T('stem.rock_cycle.pd_marble_rain_story_v2', C.marble_rain.story), clues: T('stem.rock_cycle.pd_marble_rain_clues_v2', C.marble_rain.clues), why: T('stem.rock_cycle.pd_marble_rain_why_v2', C.marble_rain.why) },
+      limestone_baked: { story: T('stem.rock_cycle.pd_limestone_baked_story', C.limestone_baked.story), clues: T('stem.rock_cycle.pd_limestone_baked_clues', C.limestone_baked.clues), why: T('stem.rock_cycle.pd_limestone_baked_why', C.limestone_baked.why), trap: T('stem.rock_cycle.pd_limestone_baked_trap', C.limestone_baked.trapMsg) },
+      slate_roof: { story: T('stem.rock_cycle.pd_slate_roof_story', C.slate_roof.story), clues: T('stem.rock_cycle.pd_slate_roof_clues', C.slate_roof.clues), why: T('stem.rock_cycle.pd_slate_roof_why', C.slate_roof.why) }
+    };
+    var hintTo = {
+      igneous: T('stem.rock_cycle.pd_hint_to_igneous', RC_PATH_TO_HINT.igneous),
+      metamorphic: T('stem.rock_cycle.pd_hint_to_metamorphic', RC_PATH_TO_HINT.metamorphic),
+      sedimentary: T('stem.rock_cycle.pd_hint_to_sedimentary', RC_PATH_TO_HINT.sedimentary)
+    };
+    var hint = function (c, k, wrongSoFar) {
+      var pr = RC_PROCESSES[k], fam = rkJourneyType(c.rock), name = rockOf(c.rock) ? rockOf(c.rock).label : c.rock;
+      if (!pr) return '';
+      if (c.trap === k) return tx[c.id].trap || c.trapMsg;
+      if (pr.from !== fam) {
+        return wrongSoFar < 2
+          ? T('stem.rock_cycle.pd_hint_from_ask', 'Check where that arrow starts. Which family does {rock} belong to?').replace('{rock}', name)
+          : T('stem.rock_cycle.pd_hint_from_tell', '{rock} belongs to the {family} family, so its arrow starts at {family}.').replace('{rock}', name).split('{family}').join(famLabel(fam));
+      }
+      return hintTo[pr.to];
+    };
+    var story = function (c, mark) {
+      var text = tx[c.id].story;
+      if (!mark) return text;
+      var clues = String(tx[c.id].clues).split('|').filter(function (x) { return x.trim(); });
+      var parts = [], rest = text, n = 0;
+      while (rest) {
+        var at = -1, len = 0;
+        clues.forEach(function (cl) { var q = rest.toLowerCase().indexOf(cl.toLowerCase()); if (q >= 0 && (at < 0 || q < at)) { at = q; len = cl.length; } });
+        if (at < 0) { parts.push(rest); break; }
+        if (at > 0) parts.push(rest.slice(0, at));
+        parts.push(h('mark', { key: 'clue' + (n++), 'data-rc-path-clue': true, style: { background: '#fde68a', color: '#1c1917', fontWeight: 800, borderRadius: 4, padding: '0 2px' } }, rest.slice(at, at + len)));
+        rest = rest.slice(at + len);
+      }
+      return parts;
+    };
+    var focusSoon = function (sel) { setTimeout(function () { try { var el = document.querySelector(sel); if (el) el.focus({ preventScroll: true }); } catch (e) {} }, 0); };
+    var pick = function (k) {
+      if (!rcPath || !RC_PROCESSES[k]) return;
+      var np = rcPathAnswer(rcPath, k);
+      if (np === rcPath) return;
+      props.setPath(np);
+      var c = RC_PATH_CASES[np.i];
+      if (np.solved) {
+        sfxRockCorrect();
+        if (np.picks.length === 1 && typeof props.awardXP === 'function') props.awardXP('rocks', 5, 'Path detective');
+        if (typeof props.announce === 'function') props.announce(T('stem.rock_cycle.pd_right', 'Right!') + ' ' + tx[c.id].why);
+      } else {
+        sfxRockClick();
+        if (typeof props.announce === 'function') props.announce(hint(c, k, np.picks.length));
+      }
+    };
+    var startFresh = function () { props.setPath({ on: true, i: 0, picks: [], shown: false, log: {}, done: false }); sfxRockClick(); focusSoon('[data-rc-path-story]'); };
+    var btn = { className: 'rkj-choice' };
+    var body;
+    if (!rcPath) {
+      body = h('div', null,
+        h('p', { className: 'rkj-p', style: { marginBottom: 8 } }, T('stem.rock_cycle.pd_intro_v2', 'Read what happened to a real rock, then pick the path it took. The story holds the clues.')),
+        h('button', Object.assign({ type: 'button', 'data-rc-path-start': true, onClick: startFresh }, btn), T('stem.rock_cycle.pd_start', 'Start a case')));
+    } else if (rcPath.done) {
+      var ft = Object.keys(rcPath.log).filter(function (k) { return rcPath.log[k] === 1; }).length;
+      body = h('div', { 'data-rc-path-summary': ft, tabIndex: -1 },
+        h('p', { className: 'rkj-p', style: { fontWeight: 900 } }, T('stem.rock_cycle.pd_done', 'You traced all {total} paths, {k} on the first try.').replace('{total}', RC_PATH_CASES.length).replace('{k}', ft)),
+        h('p', { className: 'rkj-p', style: { margin: '4px 0 8px' } }, T('stem.rock_cycle.pd_done_note', 'Every arrow was used, the shortcuts too. What decides the path is what happens to the rock, not a fixed order.')),
+        h('button', Object.assign({ type: 'button', 'data-rc-path-again': true, onClick: startFresh }, btn), T('stem.rock_cycle.pd_again', 'Play again')));
+    } else {
+      var c = rcPathCase, look = rockOf(c.rock);
+      var over = rcPath.solved || rcPath.shown;
+      var wrong = rcPath.picks.filter(function (k) { return k !== c.ans; });
+      var last = rcPath.picks.length ? rcPath.picks[rcPath.picks.length - 1] : -1;
+      var ansP = RC_PROCESSES[c.ans];
+      var fb = rcPath.solved ? 'right' : rcPath.shown ? 'shown' : last >= 0 ? 'hint' : 'none';
+      body = h('div', null,
+        h('div', { style: { display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 8 } },
+          h('div', { 'aria-hidden': true, style: { flexShrink: 0, background: '#fff', border: '1px solid #d6c7ae', borderRadius: 10, padding: 3 } }, look ? props.rockPic(look, 48) : null),
+          h('div', { style: { minWidth: 0 } },
+            h('p', { className: 'rkj-p', style: { fontWeight: 900, textTransform: 'uppercase', fontSize: 13 } }, T('stem.rock_cycle.pd_case', 'Case {n}').replace('{n}', rcPath.i + 1) + ' · ' + (look ? look.label : c.rock)),
+            h('p', { className: 'rkj-p', 'data-rc-path-story': c.id, tabIndex: -1 }, story(c, over)))),
+        !over ? h('p', { className: 'rkj-p', style: { fontWeight: 800, marginBottom: 6 } }, T('stem.rock_cycle.pd_ask_v2', 'Which path did it take?')) : null,
+        h('div', { 'data-rc-path-choices': true, role: 'group', 'aria-label': T('stem.rock_cycle.pd_choices', 'The six arrows'), style: { display: 'grid', gap: 6, gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,15rem),1fr))' } },
+          RC_PROCESSES.map(function (pr, k) {
+            var isAns = over && k === c.ans, isWrong = wrong.indexOf(k) >= 0;
+            return h('button', { key: k, type: 'button', className: 'rkj-choice', 'data-rc-path-pick': k + (isAns ? ':answer' : isWrong ? ':wrong' : ''),
+              'aria-pressed': k === last,
+              'aria-label': famLabel(pr.from) + ' → ' + famLabel(pr.to) + ', ' + procLabel(pr) + (isWrong ? '. ' + T('stem.rock_cycle.pd_not_this', 'Not this one.') : isAns ? '. ' + T('stem.rock_cycle.pd_this_one', 'This one.') : ''),
+              onClick: function () { pick(k); },
+              style: { background: isAns ? '#dcfce7' : isWrong ? '#fee2e2' : '#fff', borderColor: isAns ? '#166534' : isWrong ? '#991b1b' : '#a8a29e', color: '#1c1917' } },
+              rcFamilyChip(h, 'pd' + k + 'f', pr.from, 20), h('span', { 'aria-hidden': true }, '→'), rcFamilyChip(h, 'pd' + k + 't', pr.to, 20),
+              h('span', { style: { flex: '1 1 8rem' } }, famLabel(pr.from) + ' → ' + famLabel(pr.to) + ': ' + procLabel(pr)),
+              (isWrong || isAns) ? h('span', { 'aria-hidden': true, style: { fontWeight: 900, color: isAns ? '#166534' : '#991b1b' } }, isAns ? '✓' : '✗') : null);
+          })),
+        h('div', { 'aria-live': 'polite', 'data-rc-path-feedback': fb, style: { marginTop: 8 } },
+          fb === 'right' ? h('div', { style: { background: '#f0fdf4', border: '1px solid #86efac', borderRadius: 10, padding: 8 } },
+            h('p', { className: 'rkj-p', style: { fontWeight: 900, color: '#166534' } }, '✓ ' + T('stem.rock_cycle.pd_right', 'Right!') + (rcPath.picks.length === 1 ? ' ' + T('stem.rock_cycle.pd_first_try', 'First try.') : '')),
+            h('p', { className: 'rkj-p' }, tx[c.id].why),
+            h('p', { className: 'rkj-p', style: { marginTop: 4 } }, T('stem.rock_cycle.pd_clues_marked_v2', 'The clues are marked in the story.'))) : null,
+          fb === 'shown' ? h('div', { style: { background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 10, padding: 8 } },
+            h('p', { className: 'rkj-p', style: { fontWeight: 900, color: '#78350f' } }, T('stem.rock_cycle.pd_it_took', 'It took {from} → {to}, by {process}.').replace('{from}', famLabel(ansP.from)).replace('{to}', famLabel(ansP.to)).replace('{process}', procLabel(ansP))),
+            h('p', { className: 'rkj-p' }, tx[c.id].why)) : null,
+          fb === 'hint' ? h('div', { style: { background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 10, padding: 8 } },
+            h('p', { className: 'rkj-p', style: { fontWeight: 900, color: '#991b1b' } }, '✗ ' + T('stem.rock_cycle.pd_not_yet', 'Not that one.')),
+            h('p', { className: 'rkj-p' }, hint(c, last, wrong.length))) : null),
+        h('div', { className: 'rkj-row', style: { marginTop: 8 } },
+          !over && wrong.length >= 2 ? h('button', Object.assign({ type: 'button', 'data-rc-path-show': true, onClick: function () { var np = rcPathReveal(rcPath); if (np !== rcPath) props.setPath(np); } }, btn), T('stem.rock_cycle.pd_show', 'Show me')) : null,
+          over ? h('button', Object.assign({ type: 'button', 'data-rc-path-next': true, onClick: function () { props.setPath(rcPathNext(rcPath)); sfxRockClick(); focusSoon('[data-rc-path-story],[data-rc-path-summary]'); } }, btn),
+            rcPath.i + 1 >= RC_PATH_CASES.length ? T('stem.rock_cycle.pd_finish', 'See how you did') : T('stem.rock_cycle.pd_next', 'Next case') + ' →') : null));
+    }
+    var score = null;
+    if (rcPath) {
+      var firstTry = Object.keys(rcPath.log).filter(function (k) { return rcPath.log[k] === 1; }).length;
+      var solvedN = Object.keys(rcPath.log).length;
+      score = h('div', { role: 'img', 'data-rc-path-score': firstTry + '/' + solvedN, style: { display: 'flex', gap: 4, marginInlineStart: "auto" },
+        'aria-label': __alloOneWord(T('stem.rock_cycle.pd_score_aria', '{n} of {total} cases solved, {k} on the first try.').replace('{n}', solvedN).replace('{total}', RC_PATH_CASES.length).replace('{k}', firstTry)) },
+        RC_PATH_CASES.map(function (pc, ci) {
+          var r = rcPath.log[ci], here = !rcPath.done && ci === rcPath.i;
+          return h('span', { key: pc.id, 'data-rc-path-dot': r === 1 ? 'first' : r === 0 ? 'later' : 'open',
+            style: { display: 'inline-block', width: 12, height: 12, borderRadius: 6, border: '1.5px solid ' + (r === 1 ? '#14532d' : r === 0 ? '#92400e' : '#78716c'), background: r === 1 ? '#16a34a' : r === 0 ? '#fbbf24' : '#fff', outline: here ? '2px solid #0369a1' : 'none', outlineOffset: 1 } });
+        }));
+    }
+    return h('section', { 'data-rc-path': !rcPath ? 'intro' : rcPath.done ? 'done' : rcPath.i + ':' + (rcPath.solved ? 'solved' : rcPath.shown ? 'shown' : 'open'), 'aria-labelledby': 'rk-path-title',
+      style: { marginTop: 14, background: '#f0f9ff', border: '2px solid #7dd3fc', borderRadius: 14, padding: 12 } },
+      h('div', { className: 'rkj-row', style: { alignItems: 'center', marginBottom: 6 } },
+        h('h4', { id: 'rk-path-title', tabIndex: -1, style: { fontSize: 15, fontWeight: 900, margin: 0, color: '#0c4a6e' } }, T('stem.rocks.jr_challenge', 'Challenge:') + ' ' + T('stem.rock_cycle.pd_title', 'Path detective')),
+        score),
+      body);
+  }
+
+  // The old Rock Cycle tool id still opens: it moves the saves over once and
+  // switches to Rocks & Minerals with Rock's journey selected.
+  function RkRockCycleRedirect(props) {
+    var ctx = props.ctx, React = ctx.React, h = React.createElement;
+    var T = function (k, fb) { var v; try { v = typeof ctx.t === 'function' ? ctx.t(k, fb) : null; } catch (e) {} return typeof v === 'string' && v.trim() && v !== k ? v : fb; };
+    var go = function () {
+      if (typeof ctx.setToolData === 'function') {
+        ctx.setToolData(function (prev) {
+          prev = (prev && typeof prev === 'object') ? prev : {};
+          var r = Object.assign({}, (prev.rocks && typeof prev.rocks === 'object' && !Array.isArray(prev.rocks)) ? prev.rocks : {});
+          var patch = rkJourneyMigrate(r, prev.rockCycle);
+          if (patch) Object.assign(r, patch);
+          r.mode = 'journey';
+          return Object.assign({}, prev, { rocks: r });
+        });
+      }
+      if (typeof ctx.setStemLabTool === 'function') ctx.setStemLabTool('rocks');
+    };
+    React.useEffect(function () { go(); }, []);
+    return h('div', { 'data-rc-redirect': true, style: { background: '#fffdf8', color: '#1c1917', border: '1px solid #d6c7ae', borderRadius: 14, padding: 14, maxWidth: 560, margin: '0 auto' } },
+      h('p', { style: { fontSize: 15, fontWeight: 800, margin: '0 0 8px' } }, T('stem.rocks.jr_redirect', 'Rock Cycle now lives in Rocks & Minerals: Rock’s journey.')),
+      h('button', { type: 'button', 'data-rc-redirect-go': true, onClick: go, style: { minHeight: 44, padding: '8px 14px', borderRadius: 10, border: '2px solid #7c2d12', background: '#9a3412', color: '#fff', fontWeight: 900, fontSize: 15 } },
+        T('stem.rocks.jr_redirect_go', 'Open Rock’s journey')));
+  }
+
   window.StemLab.registerTool('rockCycle', {
-    // 🔬 (microscope) said nothing about a rock cycle and collided with the
-    // sibling tool in the catalog; 🔄 matches the animated cycle and the
-    // transformation machine this tool is built around.
     icon: '🔄',
     label: 'Rock Cycle',
-    desc: 'Earth Science: the rock cycle as a branching network, not a one-way circle. Animated cross-section diagram with all six pathways clickable, and a transformation machine that takes a named specimen and an agent of change and returns the specific named product with its real temperatures, depths, timescale and field evidence — shale to slate, limestone to marble, granite to gneiss.',
+    desc: 'Earth Science: the rock cycle now lives in Rocks & Minerals as Rock’s journey. Hold one real rock, bury it, melt it or weather it, and follow what it becomes.',
     color: 'slate',
     category: 'science',
+    // Quest state is Rocks & Minerals' own data: the journey and its challenge.
+    questDataKey: 'rocks',
     questHooks: [
-      { id: 'view_3_rocks', label: 'Explore all 3 rock families', icon: '🪨', check: function(d) { return Object.keys(d.rcViewed || {}).length >= 3; }, progress: function(d) { return Object.keys(d.rcViewed || {}).length + '/3 families'; } },
-      { id: 'try_process', label: 'Inspect a transformation process', icon: '↔️', check: function(d) { return !!d.selectedProcess; }, progress: function(d) { return d.selectedProcess ? 'Done' : 'Pick a process'; } },
-      { id: 'run_3_transforms', label: 'Run the Transformation Machine 3 times', icon: '🔄', check: function(d) { return (d.transformsRun || 0) >= 3; }, progress: function(d) { return (d.transformsRun || 0) + '/3 runs'; } },
-      { id: 'path_detective_4', label: 'Work through 4 Path detective cases', icon: '🔍', check: function(d) { var p = rcPathClean(d && d.rcPath); return !!p && Object.keys(p.log).length >= 4; }, progress: function(d) { var p = rcPathClean(d && d.rcPath); return (p ? Object.keys(p.log).length : 0) + '/4 cases'; } }
+      { id: 'view_3_rocks', label: 'Explore all 3 rock families', icon: '🪨', check: function (d) { var f = rkJourneyFamilies(rkJourneyClean(d && d.journey)); var tv = (d && d.typesViewed && typeof d.typesViewed === 'object') ? d.typesViewed : {}; RK_JOURNEY_FAMS.forEach(function (k) { if (tv[k]) f[k] = 1; }); return RK_JOURNEY_FAMS.filter(function (k) { return f[k]; }).length >= 3; }, progress: function (d) { var f = rkJourneyFamilies(rkJourneyClean(d && d.journey)); var tv = (d && d.typesViewed && typeof d.typesViewed === 'object') ? d.typesViewed : {}; RK_JOURNEY_FAMS.forEach(function (k) { if (tv[k]) f[k] = 1; }); return RK_JOURNEY_FAMS.filter(function (k) { return f[k]; }).length + '/3 families'; } },
+      { id: 'try_process', label: 'Run one change in Rock’s journey', icon: '↔️', check: function (d) { return rkChNum(d && d.journeyRuns) >= 1; }, progress: function (d) { return rkChNum(d && d.journeyRuns) >= 1 ? 'Done' : 'Run a change'; } },
+      { id: 'run_3_transforms', label: 'Run 3 changes in Rock’s journey', icon: '🔄', check: function (d) { return rkChNum(d && d.journeyRuns) >= 3; }, progress: function (d) { return Math.min(3, rkChNum(d && d.journeyRuns)) + '/3 runs'; } },
+      { id: 'path_detective_4', label: 'Work through 4 Path detective cases', icon: '🔍', check: function (d) { var p = rcPathClean(d && d.journeyPath); return !!p && Object.keys(p.log).length >= 4; }, progress: function (d) { var p = rcPathClean(d && d.journeyPath); return (p ? Object.keys(p.log).length : 0) + '/4 cases'; } }
     ],
-    _MotionControl: function(props) {
-      var React=props.React, pair=React.useState(false), paused=pair[0];
-      function preferred(){try{return !!(typeof window!=='undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){return false;}}
-      var motionState=React.useState(preferred),reduced=motionState[0];
-      React.useEffect(function(){var media;try{media=typeof window!=='undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');}catch(e){}if(!media)return;var update=function(event){motionState[1](!!event.matches);};update(media);if(typeof media.addEventListener==='function')media.addEventListener('change',update);else if(typeof media.addListener==='function')media.addListener(update);return function(){if(typeof media.removeEventListener==='function')media.removeEventListener('change',update);else if(typeof media.removeListener==='function')media.removeListener(update);};},[]);
-      if(reduced)return null;
-      return React.createElement('button',{type:'button','data-rc-motion':paused?'paused':'running',className:'mb-2 rounded-lg border-2 border-slate-400 bg-white px-3 py-2 text-sm font-bold text-slate-900',onClick:function(event){
-        var root=event.currentTarget.closest('[data-rc-workspace]'),canvas=root && root.querySelector('canvas');
-        if(!canvas || typeof canvas._rcSetPaused!=='function')return;
-        canvas._rcSetPaused(!paused);pair[1](!paused);
-        try{if(typeof props.announce==='function')props.announce(paused?props.translate('stem.rocks.motion_resumed_sr','Scene motion resumed.'):props.translate('stem.rocks.motion_paused_sr','Scene motion paused. The cross-section is still fully readable.'));}catch(e){}
-      }},paused?props.translate('stem.rocks.motion_resume','Resume motion'):props.translate('stem.rocks.motion_pause','Pause motion'));
-    },
-    render: function(ctx) {
-      // rockCycle paints no ground of its own, so its chrome sits on the HOST
-      // surface - a white card in light AND dark, but pure BLACK in the
-      // contrast theme. This tool had never been rendered by the layout gate at
-      // all (it is the SECOND registerTool in this file, and the gate used to
-      // read only the first), which is why 9 sites went unseen.
-      var isContrast = !!ctx.isContrast;
-      var onHostInk = isContrast ? ' text-white' : '';
-      // Aliases: maps ctx properties to original variable names
-      var React = ctx.React;
-      var h = React.createElement;
-      var labToolData = ctx.toolData;
-      var setLabToolData = ctx.setToolData;
-      var setStemLabTool = ctx.setStemLabTool;
-      var setStemLabTab = ctx.setStemLabTab;
-      var stemLabTab = ctx.stemLabTab || 'explore';
-      var stemLabTool = ctx.stemLabTool;
-      var toolSnapshots = ctx.toolSnapshots;
-      var setToolSnapshots = ctx.setToolSnapshots;
-      var addToast = ctx.addToast;
-      var rcEnglishLabels = {"stem.rock_cycle.heat_pressure":"Heat & Pressure","stem.rock_cycle.melting_cooling":"Melting & Cooling","stem.rock_cycle.weathering_erosion":"Weathering & Erosion","stem.rocks.chalk":"Chalk","stem.rocks.granite":"Granite","stem.rocks.igneous":"Igneous","stem.rocks.limestone":"Limestone","stem.rocks.metamorphic":"Metamorphic","stem.rocks.sandstone":"Sandstone","stem.rocks.sedimentary":"Sedimentary","stem.rocks.slate":"Slate","stem.tools_menu.rock_cycle":"Rock Cycle"};
-      var t = function(k,fb) { var v; try { v = typeof ctx.t === 'function' ? ctx.t(k,fb) : null; } catch(e) {} return typeof v === 'string' && v.trim() && v !== k ? v : fb != null ? fb : Object.prototype.hasOwnProperty.call(rcEnglishLabels,k) ? rcEnglishLabels[k] : k; };
-      var __alloT = t;
-      // Fills {name} placeholders, so a translation can reorder them.
-      var __alloFill = function (template, values) { return String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; }); };
-      var ArrowLeft = ctx.icons.ArrowLeft;
-      var Calculator = ctx.icons.Calculator;
-      var Sparkles = ctx.icons.Sparkles;
-      var X = ctx.icons.X;
-      var GripVertical = ctx.icons.GripVertical;
-      var announceToSR = ctx.announceToSR;
-      var awardStemXP = ctx.awardXP;
-      var getStemXP = ctx.getXP;
-      var stemCelebrate = ctx.celebrate;
-      var stemBeep = ctx.beep;
-      var _rcAiUsable = function (fn) {
-        if (typeof fn !== 'function' || fn._alloQrBlocked === true) return false;
-        if (typeof window !== 'undefined') {
-          var qr = window.__alloQrStudentMode;
-          var qrOff = qr === true || (qr && typeof qr === 'object' && (qr.aiDisabled === true || qr.aiPolicy === 'off'));
-          if (window.__alloOfflineOnly === true || window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || qrOff || window._alloQrBlocked === true) return false;
-          if (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.enabled === false) return false;
-          if (typeof window.__alloAiUsable === 'function') {
-            try { return !!window.__alloAiUsable('text', fn); } catch (_) { return false; }
-          }
-        }
-        return true;
-      };
-      var _rawRcGemini = ctx.callGemini;
-      var callGemini = (ctx.aiAvailable !== false && (!!ctx.isTeacherMode ? (typeof _rawRcGemini === 'function' && !(typeof window !== 'undefined' && window.__alloOfflineOnly === true)) : _rcAiUsable(_rawRcGemini))) ? _rawRcGemini : null;
-      var callTTS = ctx.callTTS;
-      var callImagen = ctx.callImagen;
-      var callGeminiVision = ctx.callGeminiVision;
-      var gradeLevel = ctx.gradeLevel;
-      var srOnly = ctx.srOnly;
-      var a11yClick = ctx.a11yClick;
-      var canvasA11yDesc = ctx.canvasA11yDesc;
-      var props = ctx.props;
-      function rcFocusAfter(event,selector) {
-        var trigger=event && event.currentTarget, root=trigger && trigger.closest && trigger.closest('[data-rc-workspace]');
-        if(!root || typeof document==='undefined' || document.activeElement!==trigger) return;
-        var move=function(){var active=document.activeElement;if(!root.isConnected || (active!==trigger && active!==document.body))return;var target=root.querySelector(selector);if(!target || !target.getClientRects().length)return;try{target.focus({preventScroll:true});target.scrollIntoView({block:target.matches('input,select,textarea')?'center':'start',inline:'nearest',behavior:'instant'});}catch(e){target.focus();}};
-        if(typeof requestAnimationFrame==='function')requestAnimationFrame(move);else setTimeout(move,0);
-      }
-      function rcSectionJump(event,key) { rcFocusAfter(event,'[data-rc-section="'+key+'"]'); }
-
-      // ── Tool body (rockCycle) ──
-      return (function() {
-const _rawRcD = labToolData && labToolData.rockCycle;
-const d = (_rawRcD && typeof _rawRcD === 'object' && !Array.isArray(_rawRcD)) ? _rawRcD : {};
-        // Every read below gates on truthiness, which a saved STRING passes;
-        // .asked / .score / .concept then come back undefined. Declared here,
-        // in the render scope, because the uses span several callbacks.
-        // A bare {} passes an object check and then throws on .opts.map, so
-        // require the fields the quiz UI actually reads.
-        var _rcQuizSafe = (d.rcQuiz && typeof d.rcQuiz === 'object' && !Array.isArray(d.rcQuiz)
-          && Array.isArray(d.rcQuiz.opts)) ? d.rcQuiz : null;
-
-          // Localized views of the hoisted tables. The data lives at module scope
-          // as pure records carrying `labelKey`; the display label is resolved
-          // here, once per render, so every existing ROCKS/PROCESSES reference
-          // below keeps reading a plain `.label`.
-          const ROCKS = RC_FAMILIES.map(function (r) { return Object.assign({}, r, { label: t(r.labelKey) }); });
-          const PROCESSES = RC_PROCESSES.map(function (p) { return Object.assign({}, p, { label: t(p.labelKey) }); });
-
-          const upd = (key, val) => setLabToolData(prev => ({ ...prev, rockCycle: { ...prev.rockCycle, [key]: val } }));
-
-          // Batched sibling of `upd`. The transformation machine called this to
-          // finish a run, but it was only ever defined inside the `rocks` tool —
-          // so the call threw ReferenceError the instant the progress bar hit
-          // 100%, leaving transformationAnimActive stuck TRUE forever (button
-          // permanently disabled, result panel never rendered). That was the
-          // "transformation machine gets stuck" bug.
-          const updMulti = function(obj) {
-            setLabToolData(function(prev) {
-              var rc = Object.assign({}, (prev && prev.rockCycle) || {});
-              Object.assign(rc, obj);
-              return Object.assign({}, prev, { rockCycle: rc });
-            });
-          };
-
-
-
-          const sel = d.selectedRock ? ROCKS.find(r => r.id === d.selectedRock) : null;
-
-
-
-          // ══ Transformation Machine: petrology model ══
-          // The machine used to take a rock FAMILY and print one generic paragraph
-          // per agent, so "Igneous + Heat & Press" and "Sedimentary + Heat & Press"
-          // said nearly the same thing. It now takes a NAMED SPECIMEN and returns a
-          // named product with the real conditions, timescale, mineral change and
-          // field evidence for that specific pairing — the pairings students are
-          // actually asked to know (shale → slate, limestone → marble, sandstone →
-          // quartzite, granite → gneiss).
-
-
-          // [specimen][agent] → the specific, named outcome.
-          // `caveat` is only set where the tidy classroom rock cycle genuinely
-          // oversimplifies, so the tool teaches the model without asserting
-          // something a geologist would call wrong.
-
-          // Localized view. The row's `label` and `note` were reaching the
-          // transformation machine in English while the transformation text
-          // beside them was translated, so the dropdown and its specimen note
-          // were the only English left on the panel. `family` and `texture` stay
-          // untouched: they are ids the renderer switches on.
-          const rcSpecimen = function (id) {
-            var row = RC_SPECIMENS[0];
-            for (var i = 0; i < RC_SPECIMENS.length; i++) { if (RC_SPECIMENS[i].id === id) { row = RC_SPECIMENS[i]; break; } }
-            return Object.assign({}, row, {
-              label: __alloT('stem.rocks.' + row.id, row.label),
-              note: __alloT('stem.rock_cycle.spec_note_' + row.id, row.note)
-            });
-          };
-          const rcAgent = function (id) {
-            for (var i = 0; i < RC_AGENTS.length; i++) { if (RC_AGENTS[i].id === id) return Object.assign({},RC_AGENTS[i],{short:__alloT('stem.rock_cycle.'+id,RC_AGENTS[i].short)}); }
-            return null;
-          };
-          // Text fields only. `family` and `texture` are ids the renderer
-          // switches on, so translating them would break the drawing.
-          const RC_TX_TEXT = ['product', 'process', 'conditions', 'time', 'change', 'evidence', 'caveat'];
-          const rcLookup = function (specimenId, agentId) {
-            var row = RC_TRANSFORMS[specimenId];
-            var rec = (row && row[agentId]) ? row[agentId] : null;
-            if (!rec) return null;
-            var base = 'stem.rock_cycle.tx_' + specimenId + '_' + agentId + '_';
-            var out = Object.assign({}, rec);
-            RC_TX_TEXT.forEach(function (key) {
-              if (typeof rec[key] === 'string') out[key] = __alloT(base + key, rec[key]);
-            });
-            if (Object.prototype.toString.call(rec.stages) === '[object Array]') {
-              out.stages = rec.stages.map(function (stage, i) { return __alloT(base + 'stage' + i, stage); });
-            }
-            return out;
-          };
-
-          // The journey a student has built in the machine: saved steps, kept
-          // only while they still make a chain. The diagram and the machine
-          // both read this one list.
-          const rcJourneySteps = (function () {
-            var out = [];
-            (Array.isArray(d.rcJourney) ? d.rcJourney : []).some(function (st) {
-              var ok = st && typeof st === 'object' && RC_NEXT[st.from] && typeof st.agent === 'string' && Object.prototype.hasOwnProperty.call(RC_NEXT[st.from], st.agent) && RC_NEXT[st.from][st.agent] === st.to && st.to &&
-                (out.length === 0 || out[out.length - 1].to === st.from);
-              if (!ok) return true;
-              out.push({ from: st.from, agent: st.agent, to: st.to });
-              return false;
-            });
-            return out;
-          })();
-
-          // Path detective: the open case, if any.
-          const rcPath = rcPathClean(d.rcPath);
-          const rcPathCase = rcPath && !rcPath.done ? RC_PATH_CASES[rcPath.i] : null;
-          // While a case is open the diagram lights the student's own pick (or
-          // the answer once shown), never an arrow picked before the case.
-          const rcPathLit = rcPathCase ? (rcPath.shown ? rcPathCase.ans : rcPath.picks.length ? rcPath.picks[rcPath.picks.length - 1] : -1) : null;
-          const rcFamilyLabel = function (id) { var f = ROCKS.find(function (r) { return r.id === id; }); return f ? f.label : id; };
-          // Case text, each string under its own literal key so the i18n gate
-          // and the translation tools can see it. The English is RC_PATH_CASES.
-          const rcPathTx = (function () {
-            var C = {};
-            RC_PATH_CASES.forEach(function (c) { C[c.id] = c; });
-            return {
-              granite_peak: { story: __alloT('stem.rock_cycle.pd_granite_peak_story', C.granite_peak.story), clues: __alloT('stem.rock_cycle.pd_granite_peak_clues', C.granite_peak.clues), why: __alloT('stem.rock_cycle.pd_granite_peak_why', C.granite_peak.why) },
-              shale_collide: { story: __alloT('stem.rock_cycle.pd_shale_collide_story', C.shale_collide.story), clues: __alloT('stem.rock_cycle.pd_shale_collide_clues', C.shale_collide.clues), why: __alloT('stem.rock_cycle.pd_shale_collide_why', C.shale_collide.why) },
-              gneiss_melt: { story: __alloT('stem.rock_cycle.pd_gneiss_melt_story', C.gneiss_melt.story), clues: __alloT('stem.rock_cycle.pd_gneiss_melt_clues', C.gneiss_melt.clues), why: __alloT('stem.rock_cycle.pd_gneiss_melt_why', C.gneiss_melt.why) },
-              basalt_subduct: { story: __alloT('stem.rock_cycle.pd_basalt_subduct_story', C.basalt_subduct.story), clues: __alloT('stem.rock_cycle.pd_basalt_subduct_clues', C.basalt_subduct.clues), why: __alloT('stem.rock_cycle.pd_basalt_subduct_why', C.basalt_subduct.why) },
-              shale_sink: { story: __alloT('stem.rock_cycle.pd_shale_sink_story', C.shale_sink.story), clues: __alloT('stem.rock_cycle.pd_shale_sink_clues', C.shale_sink.clues), why: __alloT('stem.rock_cycle.pd_shale_sink_why', C.shale_sink.why) },
-              marble_rain: { story: __alloT('stem.rock_cycle.pd_marble_rain_story', C.marble_rain.story), clues: __alloT('stem.rock_cycle.pd_marble_rain_clues', C.marble_rain.clues), why: __alloT('stem.rock_cycle.pd_marble_rain_why', C.marble_rain.why) },
-              limestone_baked: { story: __alloT('stem.rock_cycle.pd_limestone_baked_story', C.limestone_baked.story), clues: __alloT('stem.rock_cycle.pd_limestone_baked_clues', C.limestone_baked.clues), why: __alloT('stem.rock_cycle.pd_limestone_baked_why', C.limestone_baked.why), trap: __alloT('stem.rock_cycle.pd_limestone_baked_trap', C.limestone_baked.trapMsg) },
-              slate_roof: { story: __alloT('stem.rock_cycle.pd_slate_roof_story', C.slate_roof.story), clues: __alloT('stem.rock_cycle.pd_slate_roof_clues', C.slate_roof.clues), why: __alloT('stem.rock_cycle.pd_slate_roof_why', C.slate_roof.why) }
-            };
-          })();
-          const rcPathHintTo = {
-            igneous: __alloT('stem.rock_cycle.pd_hint_to_igneous', RC_PATH_TO_HINT.igneous),
-            metamorphic: __alloT('stem.rock_cycle.pd_hint_to_metamorphic', RC_PATH_TO_HINT.metamorphic),
-            sedimentary: __alloT('stem.rock_cycle.pd_hint_to_sedimentary', RC_PATH_TO_HINT.sedimentary)
-          };
-          const rcPathHint = function (c, k, wrongSoFar) {
-            var pr = RC_PROCESSES[k], start = rcSpecimen(c.rock);
-            if (!pr) return '';
-            if (c.trap === k) return rcPathTx[c.id].trap || c.trapMsg;
-            if (pr.from !== start.family) {
-              // Ask first; name the family only on a second miss.
-              return wrongSoFar < 2
-                ? __alloT('stem.rock_cycle.pd_hint_from_ask', 'Check where that arrow starts. Which family does {rock} belong to?').replace('{rock}', start.label)
-                : __alloT('stem.rock_cycle.pd_hint_from_tell', '{rock} belongs to the {family} family, so its arrow starts at {family}.').replace('{rock}', start.label).split('{family}').join(rcFamilyLabel(start.family));
-            }
-            return rcPathHintTo[pr.to];
-          };
-          const rcPathWhy = function (c) { return rcPathTx[c.id].why; };
-          // The story, with its clue phrases marked once the case is over.
-          const rcPathStory = function (c, mark) {
-            var text = rcPathTx[c.id].story;
-            if (!mark) return text;
-            var clues = String(rcPathTx[c.id].clues).split('|').filter(function (x) { return x.trim(); });
-            var parts = [], rest = text, n = 0;
-            while (rest) {
-              var at = -1, len = 0;
-              clues.forEach(function (cl) { var j = rest.toLowerCase().indexOf(cl.toLowerCase()); if (j >= 0 && (at < 0 || j < at)) { at = j; len = cl.length; } });
-              if (at < 0) { parts.push(rest); break; }
-              if (at > 0) parts.push(rest.slice(0, at));
-              parts.push(h('mark', { key: 'clue' + (n++), 'data-rc-path-clue': true, className: 'rounded px-0.5 bg-amber-200 text-slate-900 font-bold' }, rest.slice(at, at + len)));
-              rest = rest.slice(at + len);
-            }
-            return parts;
-          };
-          // One pick, from the buttons or from an arrow on the diagram.
-          const rcPathPick = function (k) {
-            if (!rcPath || !PROCESSES[k]) return;
-            var np = rcPathAnswer(rcPath, k);
-            var patch = { selectedProcess: PROCESSES[k] };
-            if (np !== rcPath) {
-              patch.rcPath = np;
-              var c = RC_PATH_CASES[np.i];
-              if (np.solved) {
-                sfxRockCorrect();
-                if (np.picks.length === 1 && typeof awardStemXP === 'function') awardStemXP(5, 'Path detective');
-                if (typeof announceToSR === 'function') announceToSR(__alloT('stem.rock_cycle.pd_right', 'Right!') + ' ' + rcPathWhy(c));
-              } else {
-                sfxRockClick();
-                if (typeof announceToSR === 'function') announceToSR(rcPathHint(c, k, np.picks.length));
-              }
-            }
-            updMulti(patch);
-          };
-          // Family palette. Literal hex only — SVG presentation attributes do not
-          // accept CSS var(), so a token here would silently render black.
-          // base/mid/detail only — an `ink` was defined here and never read, which
-          // is exactly the write-only-data smell this pass went looking for. Text
-          // colour comes from each ROCKS entry's own `ink`.
-
-          // Mix two hex colours. Literal hex in, literal hex out — for the same
-          // reason the palette above is literal: an SVG presentation attribute
-          // takes neither var() nor color-mix(), and would render black.
-
-          // A TILING grain mosaic: cols × rows of jittered polygons whose radius
-          // comes from the cell half-diagonal, so neighbouring grains always
-          // overlap and every boundary is a shared edge rather than a gap. That
-          // is what "interlocking" means, and drawing separated grains instead
-          // was contradicting the captions that rest on it.
-          //
-          // Tones must stay inside the family hue: tiling in the pale `detail`
-          // colour would repaint the whole swatch and break the colour coding
-          // the three families depend on.
-          //
-          // Deterministic — index-driven, never Math.random — so a re-render at
-          // the same progress redraws exactly the same frame.
-          // Grains are quads over a JITTERED LATTICE, sharing their corners with
-          // their neighbours. That tiles exactly: every edge is a boundary
-          // between two grains and there is no space left between them, which is
-          // the claim these captions make.
-          //
-          // The first attempt scattered overlapping hexagons on a square grid
-          // instead. It looked interlocking, because the gaps showed the body
-          // colour and read as dark boundaries — but sampling the area found
-          // only 72-79% of the rock covered by a grain. Hexagons cannot tile a
-          // square lattice without overlap so heavy that late grains bury early
-          // ones. Sharing corners removes the problem rather than compensating
-          // for it, and needs no clipping to hide the shortfall.
-          //
-          // Lattice points on the outer border move only ALONG that border, so
-          // the rock's own outline stays exactly the rect its caller asked for.
-
-          // Draws one rock specimen as a textured SVG swatch. Texture is the whole
-          // point: a student should be able to SEE that quartzite is interlocking
-          // and shale is layered, not just read the words.
-
-          // A standalone family chip, so the process list and the transformation
-          // machine speak the same visual language. One representative texture
-          // per family: igneous crystallises, sedimentary beds, metamorphic bands.
-
-          // ── Animated Canvas2D for Rock Cycle ──
-          // This initialiser is re-created each render (it closes over the current
-          // upd/setLabToolData), but it is NOT handed to React as the ref. It is
-          // published into _rcInitBox and invoked by the identity-stable
-          // rockCycleCanvasRef, so the canvas mounts exactly once per visit.
-
-          const initRockCycleCanvas = function (canvasEl) {
-
-            if (!canvasEl) return;
-
-            if (canvasEl._rcInit) return;
-
-            // Zero-size guard. We now initialise ONCE per mount, so a canvas
-            // measured at 0×0 (ref fired before layout, or mounted inside a
-            // hidden ancestor) would stay permanently blank — the old
-            // re-init-every-render behaviour used to paper over that by accident.
-            // Retry on the next frame instead of latching a dead canvas.
-            if (!canvasEl.offsetWidth || !canvasEl.offsetHeight) {
-              if (typeof requestAnimationFrame === 'function' && !canvasEl._rcSizeRetry) {
-                canvasEl._rcSizeRetry = requestAnimationFrame(function () {
-                  canvasEl._rcSizeRetry = null;
-                  if (canvasEl.isConnected) rockCycleCanvasRef(canvasEl);
-                });
-              }
-              return;
-            }
-
-            canvasEl._rcInit = true;
-
-            var cW = canvasEl.width = canvasEl.offsetWidth * 2;
-
-            var cH = canvasEl.height = canvasEl.offsetHeight * 2;
-
-            var ctx = canvasEl.getContext('2d');
-            if (!ctx) { canvasEl._rcInit = false; return; }
-
-            var dpr = 2;
-
-            var tick = 0;
-            var rcAlive = true;
-            var rcMotionReduced=false,rcMotionQuery=null;
-            try{rcMotionQuery=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');rcMotionReduced=!!(rcMotionQuery && rcMotionQuery.matches);}catch(e){}
-            function onRockCycleMotionChange(event){rcMotionReduced=!!event.matches;cancelRockCycleFrame();draw();}
-            if(rcMotionQuery){if(typeof rcMotionQuery.addEventListener==='function')rcMotionQuery.addEventListener('change',onRockCycleMotionChange);else if(typeof rcMotionQuery.addListener==='function')rcMotionQuery.addListener(onRockCycleMotionChange);}
-
-            function isRockCycleHidden() {
-              return typeof document !== 'undefined' && !!document.hidden;
-            }
-
-            function cancelRockCycleFrame() {
-              if (canvasEl._rcAnim && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(canvasEl._rcAnim);
-              canvasEl._rcAnim = null;
-            }
-
-            function scheduleRockCycleFrame() {
-              if (!rcAlive || rcMotionReduced || canvasEl.dataset.rcPaused==='true' || canvasEl._rcAnim || isRockCycleHidden()) return;
-              if (typeof requestAnimationFrame !== 'function') return;
-              canvasEl._rcAnim = requestAnimationFrame(draw);
-            }
-
-            function cleanupRockCycleCanvas() {
-              rcAlive = false;
-              if(rcMotionQuery){if(typeof rcMotionQuery.removeEventListener==='function')rcMotionQuery.removeEventListener('change',onRockCycleMotionChange);else if(typeof rcMotionQuery.removeListener==='function')rcMotionQuery.removeListener(onRockCycleMotionChange);}
-              cancelRockCycleFrame();
-              if (canvasEl._rcSizeRetry && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(canvasEl._rcSizeRetry);
-              canvasEl._rcSizeRetry = null;
-              // The canvas only unmounts when the whole tool does, so this is the
-              // one reliable place to stop an in-flight transformation run.
-              rcStopTransformTimer();
-              canvasEl.removeEventListener('click', onRockCycleClick);
-              canvasEl.removeEventListener('keydown', onRockCycleKey);
-              if (canvasEl._rcObs) { canvasEl._rcObs.disconnect(); canvasEl._rcObs = null; }
-              if (canvasEl._rcResizeObserver) { canvasEl._rcResizeObserver.disconnect(); canvasEl._rcResizeObserver = null; }
-              if (typeof window!=='undefined') window.removeEventListener('resize',onRockCycleResize);
-              if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onRockCycleVisibilityChange);
-              canvasEl._rcCleanup = null;
-              canvasEl._rcSetPaused = null;
-              canvasEl._rcInit = false;
-            }
-
-            function onRockCycleVisibilityChange() {
-              if (!rcAlive) return;
-              if (!canvasEl.isConnected) { cleanupRockCycleCanvas(); return; }
-              if (isRockCycleHidden()) cancelRockCycleFrame();
-              else { cancelRockCycleFrame(); draw(); }
-            }
-
-
-
-            // Rock node positions (in CSS pixels)
-
-            var nodes = {
-
-              igneous: { x: cW * 0.5 / dpr, y: cH * 0.15 / dpr },
-
-              sedimentary: { x: cW * 0.82 / dpr, y: cH * 0.7 / dpr },
-
-              metamorphic: { x: cW * 0.18 / dpr, y: cH * 0.7 / dpr }
-
-            };
-
-
-
-            // Lava particles
-
-            var lavaPs = [];
-
-            for (var li = 0; li < 40; li++) {
-
-              lavaPs.push({ x: Math.random() * cW / dpr, y: cH * 0.92 / dpr + Math.random() * cH * 0.08 / dpr, vx: (Math.random() - 0.5) * 0.5, vy: -Math.random() * 0.8, size: 1.5 + Math.random() * 2.5, life: Math.random() });
-
-            }
-
-
-
-            // Process flow particles
-
-            var flowPs = [];
-
-            for (var fi = 0; fi < 60; fi++) {
-
-              var procIdx = fi % 6;
-
-              flowPs.push({ proc: procIdx, t: Math.random(), speed: 0.001 + Math.random() * 0.003, size: 1 + Math.random() * 1.5 });
-
-            }
-
-
-
-            // Erosion particles (falling bits)
-
-            var erosionPs = [];
-
-            for (var ei = 0; ei < 25; ei++) {
-
-              erosionPs.push({ x: Math.random() * cW / dpr, y: Math.random() * cH / dpr, vy: 0.2 + Math.random() * 0.5, size: 0.8 + Math.random() * 1.5, phase: Math.random() * Math.PI * 2 });
-
-            }
-
-
-
-            // ── Scene set-up ──
-            // Drawn from fixed seeds, so the landscape is the same on every
-            // visit; only the particles move.
-            var rcSeed = 1234567;
-            function rcRand() { rcSeed = (rcSeed * 16807) % 2147483647; return (rcSeed - 1) / 2147483646; }
-            var rcStars = [];
-            for (var rsi = 0; rsi < 70; rsi++) rcStars.push({ x: rcRand(), y: rcRand() * 0.5, r: 0.4 + rcRand() * 1.1, ph: rcRand() * 6.28 });
-            // Rain on the mountains, grains in the river, grains settling in the sea.
-            var rcRain = [];
-            for (var rri = 0; rri < 34; rri++) rcRain.push({ x: rcRand(), y: rcRand(), v: 0.006 + rcRand() * 0.006 });
-            var rcSettle = [];
-            for (var rsd = 0; rsd < 26; rsd++) rcSettle.push({ x: 0.67 + rcRand() * 0.32, y: rcRand(), v: 0.0012 + rcRand() * 0.0015, s: 0.6 + rcRand() * 1.1 });
-            var rcRiverPs = [];
-            for (var rvp = 0; rvp < 14; rvp++) rcRiverPs.push({ t: rcRand(), v: 0.0015 + rcRand() * 0.002 });
-            // Pre-allocated zero-GC pools for convective magma thermal plumes & wind/river sediment drift motes
-            var RC_PLUME_N = 14;
-            var rcPlumeT = new Float32Array(RC_PLUME_N);
-            var rcPlumeOff = new Float32Array(RC_PLUME_N);
-            var rcPlumeSpd = new Float32Array(RC_PLUME_N);
-            for (var rpi0 = 0; rpi0 < RC_PLUME_N; rpi0++) {
-              rcPlumeT[rpi0] = rcRand();
-              rcPlumeOff[rpi0] = (rcRand() - 0.5) * 1.4;
-              rcPlumeSpd[rpi0] = 0.004 + rcRand() * 0.003;
-            }
-            var RC_WIND_N = 18;
-            var rcWindT = new Float32Array(RC_WIND_N);
-            var rcWindY = new Float32Array(RC_WIND_N);
-            var rcWindSpd = new Float32Array(RC_WIND_N);
-            var rcWindSz = new Float32Array(RC_WIND_N);
-            for (var rwi0 = 0; rwi0 < RC_WIND_N; rwi0++) {
-              rcWindT[rwi0] = rcRand();
-              rcWindY[rwi0] = rcRand();
-              rcWindSpd[rwi0] = 0.0018 + rcRand() * 0.0022;
-              rcWindSz[rwi0] = 0.8 + rcRand() * 1.1;
-            }
-            var RC_BEDS = ['#7c5f3c', '#4b5160', '#8b7d5e', '#5d4a33', '#6b6f7a', '#7a5c3a'];
-            var RC_FOLD = ['#3b1d6e', '#5b2a9e', '#2e1a52', '#6d3fc4', '#35205e', '#4c2a86'];
-            var RC_MTN = [[0, 0.65], [0.04, 0.47], [0.09, 0.53], [0.15, 0.36], [0.21, 0.5], [0.27, 0.43], [0.35, 0.65]];
-            var RC_FACETS = [[0.15, 0.36, 0.21, 0.50, 0.16, 0.65], [0.27, 0.43, 0.35, 0.65, 0.26, 0.65]];
-            var RC_SNOW = [[0.15, 0.36], [0.27, 0.43], [0.04, 0.47]];
-            var RC_CLOUDS = [[0.1, 0.2, 22], [0.14, 0.175, 28], [0.19, 0.2, 22], [0.145, 0.225, 30]];
-            // Each process in the colour of the family it makes (as the Rocks
-            // tool's network card draws them).
-            var RC_PROC_COL = { sedimentary: '251,191,36', metamorphic: '167,139,250', igneous: '249,115,22' };
-            function rcPill(x, y, w, h, r) {
-              ctx.beginPath();
-              ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-              ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-              ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-              ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
-              ctx.closePath();
-            }
-            // Each family as a specimen you can SEE: interlocking crystals, beds
-            // of sand and mud with a shell, bands squeezed into folds with garnets.
-            // Drawn once into an offscreen canvas and reused every frame.
-            var RC_TEX_R = 34;
-            function rcFamTexture(id) {
-              if (typeof document === 'undefined' || !document.createElement) return null;
-              var S = RC_TEX_R * 2 * dpr, oc = document.createElement('canvas');
-              oc.width = S; oc.height = S;
-              var o = oc.getContext ? oc.getContext('2d') : null;
-              if (!o) return null;
-              var c = S / 2;
-              o.save(); o.beginPath(); o.arc(c, c, c, 0, Math.PI * 2); o.clip();
-              rcSeed = id === 'igneous' ? 11 : id === 'sedimentary' ? 22 : 33;
-              if (id === 'igneous') {
-                // Granite: grains on a jittered lattice that share corners, so
-                // they interlock; family reds, dark mica, glassy grey quartz.
-                var N = 11, cell = S / N, pts = [];
-                for (var gy = 0; gy <= N; gy++) {
-                  pts.push([]);
-                  for (var gx = 0; gx <= N; gx++) {
-                    var edge = gx === 0 || gy === 0 || gx === N || gy === N;
-                    pts[gy].push([gx * cell + (edge ? 0 : (rcRand() - 0.5) * cell * 0.9), gy * cell + (edge ? 0 : (rcRand() - 0.5) * cell * 0.9)]);
-                  }
-                }
-                var IGN = ['#f87171', '#ef4444', '#dc2626', '#fca5a5', '#b91c1c', '#e87a7a'];
-                for (var qy = 0; qy < N; qy++) for (var qx = 0; qx < N; qx++) {
-                  var k = rcRand();
-                  o.beginPath();
-                  o.moveTo(pts[qy][qx][0], pts[qy][qx][1]); o.lineTo(pts[qy][qx + 1][0], pts[qy][qx + 1][1]);
-                  o.lineTo(pts[qy + 1][qx + 1][0], pts[qy + 1][qx + 1][1]); o.lineTo(pts[qy + 1][qx][0], pts[qy + 1][qx][1]);
-                  o.closePath();
-                  o.fillStyle = k < 0.13 ? '#1f1720' : k < 0.27 ? '#8f98a6' : IGN[Math.floor(rcRand() * IGN.length)];
-                  o.fill();
-                  o.strokeStyle = 'rgba(69,10,10,0.5)'; o.lineWidth = 1; o.stroke();
-                }
-              } else if (id === 'sedimentary') {
-                // Sandstone and shale: beds of different grain and a shell.
-                var SED = ['#fde68a', '#eab308', '#ca8a04', '#fef3c7', '#a16207', '#facc15'];
-                var yb = 0, bi = 0;
-                while (yb < S) {
-                  var bh = S * (0.08 + rcRand() * 0.1);
-                  o.fillStyle = SED[bi % SED.length];
-                  o.beginPath(); o.moveTo(0, yb);
-                  for (var bx2 = 0; bx2 <= S; bx2 += S / 16) o.lineTo(bx2, yb + Math.sin(bx2 / S * 6.28 + bi) * S * 0.012);
-                  o.lineTo(S, yb + bh + 2); o.lineTo(0, yb + bh + 2); o.closePath(); o.fill();
-                  yb += bh; bi++;
-                }
-                o.fillStyle = 'rgba(120,53,15,0.35)';
-                for (var gi2 = 0; gi2 < 140; gi2++) { o.beginPath(); o.arc(rcRand() * S, rcRand() * S, 0.8 + rcRand() * 1.4, 0, Math.PI * 2); o.fill(); }
-                o.strokeStyle = 'rgba(120,53,15,0.85)'; o.lineWidth = 2;
-                o.beginPath();
-                for (var sa = 0; sa < Math.PI * 3.2; sa += 0.25) { var sr2 = 1.5 + sa * 2.3; o.lineTo(S * 0.64 + Math.cos(sa) * sr2, S * 0.38 + Math.sin(sa) * sr2); }
-                o.stroke();
-              } else {
-                // Gneiss: light and dark bands squeezed into folds, with garnets.
-                var MET = ['#ede9fe', '#8b5cf6', '#c4b5fd', '#5b21b6', '#a78bfa', '#2e1065'];
-                for (var mb = -2; mb < 14; mb++) {
-                  var y0 = mb * S / 10;
-                  o.fillStyle = MET[(mb + 12) % MET.length];
-                  o.beginPath(); o.moveTo(0, y0);
-                  for (var mx2 = 0; mx2 <= S; mx2 += S / 24) o.lineTo(mx2, y0 + Math.sin(mx2 / S * 9 + mb * 0.4) * S * 0.07);
-                  for (var mx3 = S; mx3 >= 0; mx3 -= S / 24) o.lineTo(mx3, y0 + S / 10 + 1 + Math.sin(mx3 / S * 9 + (mb + 1) * 0.4) * S * 0.07);
-                  o.closePath(); o.fill();
-                }
-                o.fillStyle = '#be123c';
-                for (var gt = 0; gt < 6; gt++) {
-                  var gxp = S * (0.2 + rcRand() * 0.6), gyp = S * (0.2 + rcRand() * 0.6);
-                  o.beginPath();
-                  for (var gk = 0; gk < 6; gk++) { var ga = gk * Math.PI / 3; o.lineTo(gxp + Math.cos(ga) * S * 0.035, gyp + Math.sin(ga) * S * 0.035); }
-                  o.closePath(); o.fill();
-                }
-              }
-              // Lit from the top left, so it reads as a specimen, not a sticker.
-              var sh = o.createRadialGradient(c * 0.65, c * 0.6, c * 0.1, c, c, c);
-              sh.addColorStop(0, 'rgba(255,255,255,0.35)'); sh.addColorStop(0.55, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.45)');
-              o.fillStyle = sh; o.fillRect(0, 0, S, S);
-              o.restore();
-              return oc;
-            }
-            var rcTex = { igneous: rcFamTexture('igneous'), sedimentary: rcFamTexture('sedimentary'), metamorphic: rcFamTexture('metamorphic') };
-
-            function draw() {
-              if (!rcAlive) return;
-              var rcFreezeMotion=rcMotionReduced || canvasEl.dataset.rcPaused==='true';
-              canvasEl._rcAnim = null;
-              if (!canvasEl.isConnected) { cleanupRockCycleCanvas(); return; }
-              if (isRockCycleHidden()) { cancelRockCycleFrame(); return; }
-
-              if (!rcFreezeMotion) tick++;
-
-              ctx.clearRect(0, 0, cW, cH);
-
-
-
-              // ── The scene: where each process happens ──
-              // Rain wears mountains down, a river carries the grains to the sea,
-              // they settle into beds; deep under the mountains rock is squeezed
-              // into folds; a magma chamber feeds the volcano.
-              var W = cW, H = cH, SURF = H * 0.65, SHORE = W * 0.64;
-
-              // Sky at dusk, with stars.
-              var sky = ctx.createLinearGradient(0, 0, 0, SURF);
-              sky.addColorStop(0, '#0b1026'); sky.addColorStop(0.55, '#26204a'); sky.addColorStop(0.85, '#5b3350'); sky.addColorStop(1, '#8a4a3c');
-              ctx.fillStyle = sky;
-              ctx.fillRect(0, 0, W, SURF + 2 * dpr);
-              for (var sti = 0; sti < rcStars.length; sti++) {
-                var st = rcStars[sti];
-                var tw = rcFreezeMotion ? 0.6 : 0.45 + 0.35 * Math.sin(tick * 0.03 + st.ph);
-                ctx.fillStyle = 'rgba(255,255,255,' + tw.toFixed(3) + ')';
-                ctx.beginPath(); ctx.arc(st.x * W, st.y * H, st.r * dpr, 0, Math.PI * 2); ctx.fill();
-              }
-
-              // The crust.
-              var crust = ctx.createLinearGradient(0, SURF, 0, H);
-              crust.addColorStop(0, '#3b2a20'); crust.addColorStop(0.6, '#2a1c16'); crust.addColorStop(1, '#1f130f');
-              ctx.fillStyle = crust;
-              ctx.fillRect(0, SURF, W, H - SURF);
-
-              // Beds on the sea floor: sand, mud and shell layers, gently dipping.
-              var isHCRC = rkIsHighContrast();
-              ctx.save();
-              ctx.beginPath(); ctx.rect(W * 0.56, SURF, W * 0.44, H * 0.27); ctx.clip();
-              for (var bdi = 0; bdi < RC_BEDS.length; bdi++) {
-                var bTop = SURF + H * (0.03 + bdi * 0.038), bBot = bTop + H * 0.04;
-                ctx.fillStyle = RC_BEDS[bdi];
-                ctx.beginPath(); ctx.moveTo(W * 0.56, bTop + H * 0.02);
-                for (var bx = W * 0.56; bx <= W; bx += 8 * dpr) ctx.lineTo(bx, bTop + (1 - (bx - W * 0.56) / (W * 0.44)) * H * 0.02 + Math.sin(bx * 0.01 + bdi) * dpr);
-                ctx.lineTo(W, bBot); ctx.lineTo(W * 0.56, bBot + H * 0.02); ctx.closePath(); ctx.fill();
-              }
-              var bedFade = ctx.createLinearGradient(W * 0.56, 0, W * 0.67, 0);
-              bedFade.addColorStop(0, 'rgba(42,28,22,1)'); bedFade.addColorStop(1, 'rgba(42,28,22,0)');
-              ctx.fillStyle = bedFade; ctx.fillRect(W * 0.56, SURF, W * 0.11, H * 0.27);
-              ctx.restore();
-
-              // Deep under the mountains: rock squeezed into folded bands + tectonic P-T stress waves.
-              ctx.save();
-              ctx.beginPath(); ctx.rect(0, SURF + H * 0.02, W * 0.42, H * 0.3); ctx.clip();
-              for (var fdi = 0; fdi < 9; fdi++) {
-                var fy0 = SURF + H * (0.02 + fdi * 0.034);
-                ctx.fillStyle = RC_FOLD[fdi % RC_FOLD.length];
-                ctx.beginPath(); ctx.moveTo(0, fy0);
-                for (var fx0 = 0; fx0 <= W * 0.42; fx0 += 6 * dpr) ctx.lineTo(fx0, fy0 + Math.sin(fx0 / (W * 0.42) * Math.PI * 3) * H * (0.008 + fdi * 0.003));
-                for (var fx1 = W * 0.42; fx1 >= 0; fx1 -= 6 * dpr) ctx.lineTo(fx1, fy0 + H * 0.036 + Math.sin(fx1 / (W * 0.42) * Math.PI * 3) * H * (0.008 + (fdi + 1) * 0.003));
-                ctx.closePath(); ctx.fill();
-              }
-              // Inward tectonic pressure-temperature metamorphic stress wave arcs
-              for (var msw = 0; msw < 3; msw++) {
-                var mswP = rcFreezeMotion ? ((msw + 0.5) / 3) : (((tick * 0.008) + msw / 3) % 1);
-                var mswF = Math.sin(mswP * Math.PI);
-                var mswX = W * (0.04 + mswP * 0.30);
-                ctx.strokeStyle = isHCRC ? '#ffff00' : ('rgba(233,213,255,' + (mswF * 0.42).toFixed(3) + ')');
-                ctx.lineWidth = (1.5 - mswP * 0.4) * dpr;
-                ctx.beginPath();
-                ctx.arc(mswX, SURF + H * 0.16, H * 0.11, -0.7, 0.7);
-                ctx.stroke();
-              }
-              ctx.fillStyle = 'rgba(190,18,60,0.75)';
-              for (var gni = 0; gni < 10; gni++) {
-                var gnx = W * (0.03 + ((gni * 37) % 36) / 100), gny = SURF + H * (0.06 + ((gni * 23) % 22) / 100);
-                ctx.beginPath(); ctx.arc(gnx, gny, 1.8 * dpr, 0, Math.PI * 2); ctx.fill();
-                if (!isHCRC) {
-                  var gSh = rcFreezeMotion ? 0.6 : (0.35 + 0.55 * Math.abs(Math.sin(tick * 0.04 + gni * 1.3)));
-                  ctx.fillStyle = 'rgba(255,241,242,' + gSh.toFixed(2) + ')';
-                  ctx.beginPath(); ctx.arc(gnx - 0.5 * dpr, gny - 0.5 * dpr, 0.7 * dpr, 0, Math.PI * 2); ctx.fill();
-                  ctx.fillStyle = 'rgba(190,18,60,0.75)';
-                }
-              }
-              var foldFade = ctx.createLinearGradient(W * 0.31, 0, W * 0.42, 0);
-              foldFade.addColorStop(0, 'rgba(42,28,22,0)'); foldFade.addColorStop(1, 'rgba(42,28,22,1)');
-              ctx.fillStyle = foldFade; ctx.fillRect(W * 0.31, SURF, W * 0.11, H * 0.35);
-              ctx.restore();
-
-              // ── Magma chamber (bottom) ──
-              var magmaY = cH * 0.88;
-              var magmaGrad = ctx.createRadialGradient(cW / 2, cH, cW * 0.08, cW / 2, cH, cW * 0.54);
-              magmaGrad.addColorStop(0, 'rgba(255,140,20,0.88)');
-              magmaGrad.addColorStop(0.45, 'rgba(220,38,38,0.56)');
-              magmaGrad.addColorStop(1, 'rgba(180,20,0,0)');
-              ctx.fillStyle = magmaGrad;
-              ctx.fillRect(0, magmaY, cW, cH - magmaY);
-              var chX = W * 0.5, chY = H * 0.95, flick = rcFreezeMotion ? 0 : Math.sin(tick * 0.05) * 0.06;
-              // Warm contact-metamorphic crust aura above the magma reservoir.
-              if (!isHCRC) {
-                var crustAura = ctx.createRadialGradient(chX, chY - H * 0.05, W * 0.06, chX, chY - H * 0.05, W * 0.24);
-                crustAura.addColorStop(0, 'rgba(251,146,60,' + (0.28 + flick * 0.5).toFixed(3) + ')');
-                crustAura.addColorStop(1, 'rgba(180,40,10,0)');
-                ctx.fillStyle = crustAura;
-                ctx.fillRect(chX - W * 0.24, chY - H * 0.24, W * 0.48, H * 0.28);
-              }
-              var chG = ctx.createRadialGradient(chX, chY, 4 * dpr, chX, chY, W * 0.17);
-              chG.addColorStop(0, 'rgba(254,249,195,0.98)'); chG.addColorStop(0.32, 'rgba(251,146,60,0.92)');
-              chG.addColorStop(0.75, 'rgba(220,38,38,' + (0.60 + flick).toFixed(3) + ')'); chG.addColorStop(1, 'rgba(127,29,29,0)');
-              ctx.fillStyle = chG;
-              ctx.beginPath(); rkSafeEllipse(ctx, chX, chY, W * 0.17, H * 0.09, 0, 0, Math.PI * 2); ctx.fill();
-              // Magma convection currents (animated flow lines)
-              ctx.strokeStyle = isHCRC ? '#ffff00' : 'rgba(254,240,138,0.32)'; ctx.lineWidth = 2.1 * dpr;
-              for (var mci = 0; mci < 4; mci++) {
-                var mcOff = ((tick * 0.3 + mci * 60) % 240) - 40;
-                var mcXCenter = cW * (0.15 + mci * 0.22);
-                ctx.beginPath();
-                ctx.moveTo(mcXCenter - 20 * dpr, cH - 5 * dpr);
-                ctx.quadraticCurveTo(mcXCenter - 15 * dpr, cH - (20 + mcOff * 0.2) * dpr, mcXCenter, cH - (30 + mcOff * 0.3) * dpr);
-                ctx.quadraticCurveTo(mcXCenter + 15 * dpr, cH - (20 + mcOff * 0.2) * dpr, mcXCenter + 20 * dpr, cH - 5 * dpr);
-                ctx.stroke();
-              }
-              // Lava bubbles
-              for (var lbi = 0; lbi < lavaPs.length; lbi++) {
-                var lp = lavaPs[lbi];
-                if (!rcFreezeMotion) { lp.x += lp.vx; lp.y += lp.vy * 0.3; lp.life -= 0.005; }
-                if (lp.life <= 0 || lp.y < magmaY / dpr) {
-                  lp.x = Math.random() * cW / dpr;
-                  lp.y = cH * 0.92 / dpr + Math.random() * cH * 0.08 / dpr;
-                  lp.life = 0.8 + Math.random() * 0.2;
-                }
-                ctx.beginPath();
-                ctx.arc(lp.x * dpr, lp.y * dpr, lp.size * dpr, 0, Math.PI * 2);
-                ctx.fillStyle = 'hsla(' + Math.round(lp.life * 60) + ',100%,58%,' + (lp.life * 0.84) + ')';
-                ctx.fill();
-              }
-              // The dike: magma rising from the chamber to the volcano + glowing convective thermal plumes.
-              var volX = cW * 0.5, volBaseY = cH * 0.65, volTopY = cH * 0.28;
-              ctx.save(); ctx.lineCap = 'round';
-              ctx.beginPath(); ctx.moveTo(chX, chY - H * 0.07);
-              ctx.bezierCurveTo(chX - 8 * dpr, H * 0.8, chX + 6 * dpr, H * 0.72, volX, volBaseY);
-              if (!isHCRC) {
-                ctx.strokeStyle = 'rgba(234,88,12,0.22)'; ctx.lineWidth = 17 * dpr; ctx.stroke();
-                ctx.strokeStyle = 'rgba(251,146,60,0.44)'; ctx.lineWidth = 10 * dpr; ctx.stroke();
-              }
-              ctx.strokeStyle = isHCRC ? '#ffff00' : ('rgba(254,240,138,' + (0.85 + flick).toFixed(3) + ')'); ctx.lineWidth = 3.2 * dpr; ctx.stroke();
-              // Zero-GC convective magma thermal plumes ascending from reservoir up the volcanic dike
-              if (!isHCRC) {
-                for (var rpi2 = 0; rpi2 < RC_PLUME_N; rpi2++) {
-                  var rpu = rcFreezeMotion ? rcPlumeT[rpi2] : ((rcPlumeT[rpi2] + tick * rcPlumeSpd[rpi2]) % 1);
-                  var rpf = Math.sin(rpu * Math.PI);
-                  var rpx = chX + rcPlumeOff[rpi2] * W * 0.05 * (1 - rpu * 0.88) + Math.sin(rpu * 8 + rpi2) * 3 * dpr;
-                  var rpy = chY - rpu * (chY - volTopY - 8 * dpr);
-                  ctx.fillStyle = 'rgba(254,249,195,' + (rpf * 0.76).toFixed(3) + ')';
-                  ctx.beginPath(); ctx.arc(rpx, rpy, (2.4 - rpu * 1.1) * dpr, 0, Math.PI * 2); ctx.fill();
-                }
-              }
-              ctx.restore();
-
-              // Mountains: uplifted and snow-capped, where rain wears rock down.
-              var mtnG = ctx.createLinearGradient(0, H * 0.36, 0, SURF);
-              mtnG.addColorStop(0, '#7c8598'); mtnG.addColorStop(0.55, '#524b5d'); mtnG.addColorStop(1, '#37323f');
-              ctx.fillStyle = mtnG;
-              ctx.beginPath(); ctx.moveTo(0, SURF);
-              for (var mi2 = 0; mi2 < RC_MTN.length; mi2++) ctx.lineTo(RC_MTN[mi2][0] * W, RC_MTN[mi2][1] * H);
-              ctx.closePath(); ctx.fill();
-              // Sculpted sunlit vs shadow alpine facets on the main peaks.
-              ctx.fillStyle = 'rgba(15,23,42,0.28)';
-              for (var fci = 0; fci < RC_FACETS.length; fci++) {
-                var sf = RC_FACETS[fci];
-                ctx.beginPath(); ctx.moveTo(sf[0] * W, sf[1] * H); ctx.lineTo(sf[2] * W, sf[3] * H); ctx.lineTo(sf[4] * W, sf[5] * H); ctx.closePath(); ctx.fill();
-              }
-              ctx.fillStyle = 'rgba(241,245,249,0.94)';
-              for (var sni = 0; sni < RC_SNOW.length; sni++) {
-                var kx = RC_SNOW[sni][0] * W, ky = RC_SNOW[sni][1] * H;
-                ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(kx - 12 * dpr, ky + 13 * dpr); ctx.lineTo(kx - 4 * dpr, ky + 9 * dpr);
-                ctx.lineTo(kx + 2 * dpr, ky + 13 * dpr); ctx.lineTo(kx + 11 * dpr, ky + 11 * dpr); ctx.closePath(); ctx.fill();
-              }
-              // A rain cloud over the peaks.
-              ctx.fillStyle = 'rgba(148,163,184,0.88)';
-              for (var cli = 0; cli < RC_CLOUDS.length; cli++) {
-                var cl = RC_CLOUDS[cli];
-                ctx.beginPath(); rkSafeEllipse(ctx, cl[0] * W, cl[1] * H, cl[2] * dpr, cl[2] * 0.55 * dpr, 0, 0, Math.PI * 2); ctx.fill();
-              }
-              ctx.strokeStyle = 'rgba(147,197,253,0.7)'; ctx.lineWidth = 1.2 * dpr;
-              for (var rni = 0; rni < rcRain.length; rni++) {
-                var rd = rcRain[rni];
-                if (!rcFreezeMotion) { rd.y += rd.v; if (rd.y > 1) rd.y -= 1; }
-                var rx = W * (0.08 + rd.x * 0.14), ry = H * (0.25 + rd.y * 0.2);
-                ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 2 * dpr, ry + 7 * dpr); ctx.stroke();
-              }
-              // Suspended wind/river sediment-transport drift motes sweeping off alpine peaks toward the sea basin
-              if (!isHCRC) {
-                for (var rwi = 0; rwi < RC_WIND_N; rwi++) {
-                  var rwu = rcFreezeMotion ? rcWindT[rwi] : ((rcWindT[rwi] + tick * rcWindSpd[rwi]) % 1);
-                  var rwx = W * (0.18 + rwu * 0.64);
-                  var rwy = H * (0.42 + rcWindY[rwi] * 0.16 + rwu * 0.08) + Math.sin(rwu * 8 + rwi) * 3 * dpr;
-                  var rwf = Math.sin(rwu * Math.PI);
-                  ctx.fillStyle = 'rgba(253,230,138,' + (rwf * 0.54).toFixed(3) + ')';
-                  ctx.beginPath(); ctx.arc(rwx, rwy, rcWindSz[rwi] * dpr, 0, Math.PI * 2); ctx.fill();
-                }
-              }
-
-              // The land surface, with grass, up to the shore.
-              ctx.fillStyle = '#4a3a2a';
-              ctx.fillRect(W * 0.3, SURF - 1 * dpr, SHORE - W * 0.3, 5 * dpr);
-              ctx.strokeStyle = 'rgba(134,239,172,0.85)'; ctx.lineWidth = 2 * dpr;
-              ctx.beginPath(); ctx.moveTo(0, SURF); ctx.lineTo(SHORE, SURF); ctx.stroke();
-              for (var gti = 0; gti < 22; gti++) {
-                var gtx = W * 0.34 + gti * (SHORE - W * 0.34) / 22;
-                var gtSway = rcFreezeMotion ? 0 : Math.sin(tick * 0.012 + gti * 0.9) * 2 * dpr;
-                ctx.strokeStyle = 'rgba(74,222,128,' + (0.45 + gti % 3 * 0.1) + ')'; ctx.lineWidth = 1 * dpr;
-                ctx.beginPath(); ctx.moveTo(gtx, SURF); ctx.lineTo(gtx + gtSway, SURF - (3 + gti % 3) * dpr); ctx.stroke();
-              }
-
-              // A river carries the worn-down grains from the mountains to the sea.
-              var rvPt = function (tt) { return [W * (0.3 + tt * (0.64 - 0.3)), SURF + (2.5 + Math.sin(tt * 11) * 1.5) * dpr]; };
-              ctx.save(); ctx.lineCap = 'round';
-              ctx.strokeStyle = 'rgba(56,189,248,0.95)'; ctx.lineWidth = 3 * dpr;
-              ctx.beginPath();
-              for (var rvi = 0; rvi <= 50; rvi++) { var rp = rvPt(rvi / 50); if (rvi === 0) ctx.moveTo(rp[0], rp[1]); else ctx.lineTo(rp[0], rp[1]); }
-              ctx.stroke();
-              ctx.restore();
-              ctx.fillStyle = 'rgba(253,230,138,0.95)';
-              for (var rpi = 0; rpi < rcRiverPs.length; rpi++) {
-                var rv = rcRiverPs[rpi];
-                if (!rcFreezeMotion) { rv.t += rv.v; if (rv.t > 1) rv.t -= 1; }
-                var rq = rvPt(rv.t);
-                ctx.beginPath(); ctx.arc(rq[0], rq[1] - 0.5 * dpr, 1.1 * dpr, 0, Math.PI * 2); ctx.fill();
-              }
-
-              // The sea, and grains settling to its floor.
-              var seaTop = SURF - 3 * dpr;
-              var seaG = ctx.createLinearGradient(0, seaTop, 0, SURF + H * 0.035);
-              seaG.addColorStop(0, 'rgba(56,189,248,0.9)'); seaG.addColorStop(1, 'rgba(12,74,110,0.95)');
-              ctx.fillStyle = seaG;
-              ctx.beginPath(); ctx.moveTo(SHORE - 14 * dpr, SURF + 1 * dpr);
-              for (var swx = SHORE; swx <= W; swx += 6 * dpr) ctx.lineTo(swx, seaTop + (rcFreezeMotion ? 0 : Math.sin(swx * 0.02 + tick * 0.05)) * 1.5 * dpr);
-              ctx.lineTo(W, SURF + H * 0.035); ctx.lineTo(SHORE + 30 * dpr, SURF + H * 0.035); ctx.closePath(); ctx.fill();
-              ctx.fillStyle = 'rgba(253,230,138,0.8)';
-              for (var sdi = 0; sdi < rcSettle.length; sdi++) {
-                var sd = rcSettle[sdi];
-                if (!rcFreezeMotion) { sd.y += sd.v; if (sd.y > 1) sd.y -= 1; }
-                ctx.beginPath(); ctx.arc(sd.x * W, seaTop + 2 * dpr + sd.y * H * 0.03, sd.s * dpr, 0, Math.PI * 2); ctx.fill();
-              }
-
-              // ── Volcano: where magma reaches the surface ──
-              var volG = ctx.createLinearGradient(volX - 60 * dpr, 0, volX + 60 * dpr, 0);
-              volG.addColorStop(0, '#2b2522'); volG.addColorStop(0.5, '#4a3f38'); volG.addColorStop(1, '#231d1a');
-              ctx.fillStyle = volG;
-              ctx.beginPath(); ctx.moveTo(volX - 62 * dpr, volBaseY);
-              ctx.quadraticCurveTo(volX - 30 * dpr, volBaseY - 30 * dpr, volX - 11 * dpr, volTopY);
-              ctx.lineTo(volX + 11 * dpr, volTopY);
-              ctx.quadraticCurveTo(volX + 30 * dpr, volBaseY - 30 * dpr, volX + 62 * dpr, volBaseY);
-              ctx.closePath(); ctx.fill();
-              var lf = rcFreezeMotion ? 0.8 : 0.7 + 0.25 * Math.sin(tick * 0.06);
-              ctx.save(); ctx.lineCap = 'round';
-              ctx.beginPath(); ctx.moveTo(volX + 4 * dpr, volTopY + 2 * dpr);
-              ctx.quadraticCurveTo(volX + 16 * dpr, volTopY + (volBaseY - volTopY) * 0.35, volX + 30 * dpr, volTopY + (volBaseY - volTopY) * 0.75);
-              ctx.strokeStyle = 'rgba(251,146,60,' + (0.35 * lf).toFixed(3) + ')'; ctx.lineWidth = 7 * dpr; ctx.stroke();
-              ctx.strokeStyle = 'rgba(253,224,71,' + (0.85 * lf).toFixed(3) + ')'; ctx.lineWidth = 2.2 * dpr; ctx.stroke();
-              ctx.beginPath(); ctx.moveTo(volX - 5 * dpr, volTopY + 2 * dpr);
-              ctx.quadraticCurveTo(volX - 14 * dpr, volTopY + (volBaseY - volTopY) * 0.3, volX - 22 * dpr, volTopY + (volBaseY - volTopY) * 0.55);
-              ctx.strokeStyle = 'rgba(251,146,60,' + (0.7 * lf).toFixed(3) + ')'; ctx.lineWidth = 1.8 * dpr; ctx.stroke();
-              ctx.restore();
-              // Crater glow
-              var craterGlow = ctx.createRadialGradient(volX, volTopY + 2 * dpr, 2 * dpr, volX, volTopY + 2 * dpr, 12 * dpr);
-              craterGlow.addColorStop(0, 'rgba(255,190,60,' + (0.8 + (rcFreezeMotion ? 0 : Math.sin(tick * 0.04) * 0.15)).toFixed(3) + ')'); craterGlow.addColorStop(1, 'rgba(255,50,0,0)');
-              ctx.fillStyle = craterGlow;
-              ctx.beginPath(); rkSafeEllipse(ctx, volX, volTopY + 2 * dpr, 12 * dpr, 4 * dpr, 0, 0, Math.PI * 2); ctx.fill();
-              // Ash rising from the crater
-              for (var vsi = 0; vsi < 7; vsi++) {
-                var vsAge = ((tick * 0.5 + vsi * 34) % 120) / 120;
-                var vsx = volX + Math.sin(tick * 0.01 + vsi * 1.1) * (5 + vsAge * 15) * dpr;
-                var vsy = volTopY - vsAge * 40 * dpr;
-                ctx.fillStyle = 'rgba(148,138,128,' + ((1 - vsAge) * 0.35).toFixed(3) + ')';
-                ctx.beginPath(); ctx.arc(vsx, vsy, (2 + vsAge * 5) * dpr, 0, Math.PI * 2); ctx.fill();
-              }
-
-              // Where each process happens, in words.
-              // Too narrow for captions on a phone: the panels below say the same.
-              var rcCap = function (text, x, y) {
-                if (W / dpr < 520) return;
-                ctx.font = 'italic 600 ' + (8.5 * dpr) + 'px sans-serif'; ctx.textAlign = 'center';
-                var cw2 = ctx.measureText(text).width;
-                x = Math.max(cw2 / 2 + 8 * dpr, Math.min(W - cw2 / 2 - 8 * dpr, x));
-                rcPill(x - cw2 / 2 - 5 * dpr, y - 9 * dpr, cw2 + 10 * dpr, 12.5 * dpr, 3 * dpr);
-                ctx.fillStyle = 'rgba(2,6,23,0.62)'; ctx.fill();
-                ctx.fillStyle = 'rgba(241,245,249,0.95)'; ctx.fillText(text, x, y);
-              };
-              rcCap(__alloT('stem.rock_cycle.cap_rain', 'Rain and rivers wear rock down'), W * 0.155, H * 0.11);
-              rcCap(__alloT('stem.rock_cycle.cap_sea', 'Grains settle on the sea floor'), W * 0.905, H * 0.585);
-              rcCap(__alloT('stem.rock_cycle.cap_deep', 'Squeezed and heated deep down'), W * 0.2, H * 0.94);
-              rcCap(__alloT('stem.rock_cycle.cap_magma', 'Magma melts rock here'), W * 0.69, H * 0.955);
-
-              // ── Process particles: each process moves its own material ──
-              // Grains tumble along weathering, violet heat sparks along heat and
-              // pressure, glowing droplets along melting. Each follows ITS arrow:
-              // the three branch arrows bow the other way, and their particles
-              // used to follow the forward curve instead.
-              var selRockId = canvasEl.dataset.selectedRock || '';
-              for (var fpi = 0; fpi < flowPs.length; fpi++) {
-                var fp = flowPs[fpi];
-                if (!rcFreezeMotion) { fp.t += fp.speed; if (fp.t > 1) fp.t -= 1; }
-                var proc = PROCESSES[fp.proc];
-                if (!proc) continue;
-                var fromN = nodes[proc.from];
-                var toN = nodes[proc.to];
-                if (!fromN || !toN) continue;
-                var fpBow = fp.proc >= 3 ? -0.34 : 0.2;
-                var midX = (fromN.x + toN.x) / 2 + (toN.y - fromN.y) * fpBow;
-                var midY = (fromN.y + toN.y) / 2 - (toN.x - fromN.x) * fpBow;
-                var t2 = fp.t;
-                var px = ((1 - t2) * (1 - t2) * fromN.x + 2 * (1 - t2) * t2 * midX + t2 * t2 * toN.x) * dpr;
-                var py = ((1 - t2) * (1 - t2) * fromN.y + 2 * (1 - t2) * t2 * midY + t2 * t2 * toN.y) * dpr;
-                var fade = Math.sin(t2 * Math.PI);
-                var sz = fp.size * dpr * (fp.proc >= 3 ? 1.0 : 1.35);
-                if (proc.to === 'sedimentary') {
-                  ctx.save(); ctx.translate(px, py); ctx.rotate(t2 * 12 + fpi);
-                  ctx.fillStyle = 'rgba(253,230,138,' + (0.5 + 0.45 * fade).toFixed(3) + ')';
-                  ctx.fillRect(-sz * 1.2, -sz * 0.9, sz * 2.4, sz * 1.8);
-                  ctx.restore();
-                } else if (proc.to === 'metamorphic') {
-                  ctx.fillStyle = 'rgba(167,139,250,' + (0.2 * fade).toFixed(3) + ')';
-                  ctx.beginPath(); ctx.arc(px, py, sz * 3.2, 0, Math.PI * 2); ctx.fill();
-                  ctx.fillStyle = 'rgba(237,233,254,' + (0.55 + 0.4 * fade).toFixed(3) + ')';
-                  ctx.beginPath(); ctx.arc(px, py, sz * 0.9, 0, Math.PI * 2); ctx.fill();
-                } else {
-                  ctx.fillStyle = 'rgba(251,146,60,' + (0.24 * fade).toFixed(3) + ')';
-                  ctx.beginPath(); ctx.arc(px, py, sz * 3.4, 0, Math.PI * 2); ctx.fill();
-                  ctx.fillStyle = 'rgba(254,240,138,' + (0.6 + 0.4 * fade).toFixed(3) + ')';
-                  ctx.beginPath(); ctx.arc(px, py, sz * 1.1, 0, Math.PI * 2); ctx.fill();
-                }
-              }
-
-
-
-              // Which arrow the student picked (a process card or a click here).
-              var selProcRaw = canvasEl.dataset.selectedProc;
-              var selProcIdx = /^\d+$/.test(selProcRaw || '') && Number(selProcRaw) < PROCESSES.length ? Number(selProcRaw) : -1;
-              // Label boxes this frame (CSS px), so journey badges avoid them.
-              var rcLblBoxes = [], rcLabelDraws = [];
-              // ── Process arrow curves ──
-              // Render ALL 6 process edges — the 3 forward (canonical) cycle steps PLUS the 3
-              // "shortcut" reverse edges — so the diagram shows the rock cycle as the BRANCHING
-              // network it really is (any rock → any rock), not a one-way circle. Shortcuts arc the
-              // opposite way and are de-emphasized; every edge gets a direction arrowhead.
-              // Each is a ribbon in the colour of the family the process makes,
-              // glowing around a bright core whose dashes march toward that family.
-              PROCESSES.forEach(function (proc, i) {
-                var fromN = nodes[proc.from];
-                var toN = nodes[proc.to];
-                var shortcut = i >= 3;
-                var bow = shortcut ? -0.34 : 0.2;
-                var midX = (fromN.x + toN.x) / 2 + (toN.y - fromN.y) * bow;
-                var midY = (fromN.y + toN.y) / 2 - (toN.x - fromN.x) * bow;
-                var pc = RC_PROC_COL[proc.to] || '226,232,240';
-                var picked = selProcIdx === i, dimmed = selProcIdx >= 0 && !picked;
-                var trace = function () {
-                  ctx.beginPath();
-                  ctx.moveTo(fromN.x * dpr, fromN.y * dpr);
-                  ctx.quadraticCurveTo(midX * dpr, midY * dpr, toN.x * dpr, toN.y * dpr);
-                };
-                ctx.save();
-                if (dimmed) ctx.globalAlpha = 0.4;
-                ctx.lineCap = 'round';
-                trace(); ctx.strokeStyle = 'rgba(' + pc + ',' + (picked ? 0.5 : shortcut ? 0.16 : 0.26) + ')'; ctx.lineWidth = (picked ? 18 : shortcut ? 7 : 12) * dpr; ctx.stroke();
-                trace(); ctx.strokeStyle = 'rgba(' + pc + ',' + (shortcut ? 0.55 : 0.8) + ')'; ctx.lineWidth = (shortcut ? 2.5 : 4) * dpr; ctx.stroke();
-                ctx.lineCap = 'butt';
-                trace();
-                // The panel two sections down says "the diagram's 6 arrows show
-                // every path", and the three branch arrows were drawn at 0.22
-                // alpha in mid-slate — composited over this backdrop that is
-                // roughly 1.4:1, so the diagram did not really show what the
-                // text claimed. Lighter base colour and higher alpha for both,
-                // keeping the forward/branch distinction that makes the
-                // canonical loop readable at a glance.
-                ctx.strokeStyle = shortcut ? 'rgba(226,232,240,0.52)' : 'rgba(226,232,240,0.78)';
-                ctx.lineWidth = (shortcut ? 1 : 1.5) * dpr;
-                ctx.setLineDash([6 * dpr, 6 * dpr]);
-                ctx.lineDashOffset = rcFreezeMotion ? 0 : -tick * 0.5 * dpr;
-                ctx.stroke();
-                ctx.setLineDash([]);
-                ctx.restore();
-                // Direction arrowhead at ~80% along the curve (just outside the destination node).
-                var tt = 0.8;
-                var bx = (1 - tt) * (1 - tt) * fromN.x + 2 * (1 - tt) * tt * midX + tt * tt * toN.x;
-                var by = (1 - tt) * (1 - tt) * fromN.y + 2 * (1 - tt) * tt * midY + tt * tt * toN.y;
-                var ang = Math.atan2(2 * (1 - tt) * (midY - fromN.y) + 2 * tt * (toN.y - midY), 2 * (1 - tt) * (midX - fromN.x) + 2 * tt * (toN.x - midX));
-                var ah = (shortcut && !picked ? 7 : 10) * dpr;
-                ctx.save();
-                if (dimmed) ctx.globalAlpha = 0.4;
-                ctx.beginPath();
-                ctx.moveTo(bx * dpr, by * dpr);
-                ctx.lineTo(bx * dpr - ah * Math.cos(ang - 0.45), by * dpr - ah * Math.sin(ang - 0.45));
-                ctx.lineTo(bx * dpr - ah * Math.cos(ang + 0.45), by * dpr - ah * Math.sin(ang + 0.45));
-                ctx.closePath();
-                ctx.fillStyle = 'rgb(' + pc + ')';
-                ctx.fill();
-                ctx.strokeStyle = shortcut ? 'rgba(241,245,249,0.6)' : 'rgba(241,245,249,0.9)';
-                ctx.lineWidth = 1 * dpr;
-                ctx.stroke();
-                // Label only the 3 forward edges (the 3 shortcuts repeat the same process names and
-                // would clutter the small canvas). A dot in the process colour
-                // ties each label to its ribbon.
-                // A picked shortcut's label lands on its reverse forward arrow's.
-                var selP = selProcIdx >= 3 ? PROCESSES[selProcIdx] : null;
-                var underPicked = !!selP && selP.from === proc.to && selP.to === proc.from;
-                ctx.restore();
-                if ((!shortcut && !underPicked) || picked) {
-                  var labelX = (fromN.x + midX + toN.x) / 3;
-                  var labelY = (fromN.y + midY + toN.y) / 3;
-                  ctx.font = 'bold ' + (9 * dpr) + 'px sans-serif';
-                  var plw = ctx.measureText(proc.label).width;
-                  var plx = labelX * dpr, ply = labelY * dpr;
-                  var pbw = plw + 21 * dpr, pbx = plx - pbw / 2, pby = ply - 10.5 * dpr;
-                  rcLblBoxes.push([pbx / dpr, pby / dpr, pbw / dpr, 15]);
-                  // Drawn after the travelling chip, so it passes under them.
-                  rcLabelDraws.push(function () {
-                    ctx.save();
-                    if (dimmed) ctx.globalAlpha = 0.4;
-                    ctx.font = 'bold ' + (9 * dpr) + 'px sans-serif';
-                    ctx.textAlign = 'center';
-                    rcPill(pbx, pby, pbw, 15 * dpr, 4 * dpr);
-                    ctx.fillStyle = 'rgba(2,6,23,0.84)';
-                    ctx.fill();
-                    ctx.strokeStyle = 'rgba(' + pc + ',0.9)'; ctx.lineWidth = 1 * dpr; ctx.stroke();
-                    ctx.beginPath(); ctx.arc(pbx + 7 * dpr, pby + 7.5 * dpr, 3 * dpr, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgb(' + pc + ')'; ctx.fill();
-                    ctx.fillStyle = '#f1f5f9';
-                    ctx.fillText(proc.label, plx + 4.5 * dpr, ply);
-                    ctx.restore();
-                  });
-                }
-              });
-
-              // ── A chip of rock rides the picked arrow and changes on the way ──
-              // Weathering breaks it into grains that settle and are cemented
-              // into beds; melting turns it into glowing magma that cools into
-              // crystals; heat and pressure squash and band it while it stays
-              // SOLID (metamorphism is not melting). The change happens where no
-              // label covers it; with reduced motion the chip rests there.
-              if (selProcIdx >= 0) {
-                var cpr = PROCESSES[selProcIdx], cF = nodes[cpr.from], cT = nodes[cpr.to];
-                var cBow = selProcIdx >= 3 ? -0.34 : 0.2;
-                var cMx = (cF.x + cT.x) / 2 + (cT.y - cF.y) * cBow, cMy = (cF.y + cT.y) / 2 - (cT.x - cF.x) * cBow;
-                var cAt = function (q) { return [(1 - q) * (1 - q) * cF.x + 2 * (1 - q) * q * cMx + q * q * cT.x, (1 - q) * (1 - q) * cF.y + 2 * (1 - q) * q * cMy + q * q * cT.y]; };
-                var cGap = function (pt) {
-                  return rcLblBoxes.reduce(function (m, lb) { return Math.min(m, Math.hypot(Math.max(lb[0] - pt[0], 0, pt[0] - lb[0] - lb[2]), Math.max(lb[1] - pt[1], 0, pt[1] - lb[1] - lb[3]))); }, Infinity);
-                };
-                var cClear = function (pt, gap) { return cGap(pt) > gap; };
-                // The first spot well clear of labels, else the clearest one.
-                var cMid = 0.3, cBest = -1;
-                [0.3, 0.7, 0.25, 0.75, 0.35, 0.65, 0.2, 0.8, 0.4, 0.6, 0.15, 0.85].some(function (q) {
-                  var g = cGap(cAt(q));
-                  if (g > cBest) { cBest = g; cMid = q; }
-                  return g > 16;
-                });
-                var cU = rcFreezeMotion ? cMid : 0.1 + 0.8 * ((tick % 300) / 300);
-                var cSm = function (a, b, v) { var k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
-                var cInto = cSm(cMid - 0.1, cMid - 0.02, cU), cOut = cSm(cMid + 0.02, cMid + 0.1, cU);
-                var cHalf = Math.min(cInto, 1 - cOut);
-                var cP = cAt(cU), cN = cAt(Math.min(1, cU + 0.01)), cAng = Math.atan2(cN[1] - cP[1], cN[0] - cP[0]);
-                var CR = 13;
-                // One chip of a family's specimen, squashed across its path by sq.
-                var cChip = function (fam, alpha, grow, sq) {
-                  if (alpha < 0.02) return;
-                  ctx.save();
-                  ctx.globalAlpha = alpha;
-                  ctx.translate(cP[0] * dpr, cP[1] * dpr);
-                  ctx.rotate(cAng); ctx.scale(grow * (1 + 0.25 * sq), grow * (1 - 0.35 * sq)); ctx.rotate(-cAng);
-                  ctx.beginPath(); ctx.arc(0, 0, CR * dpr, 0, Math.PI * 2);
-                  ctx.save(); ctx.clip();
-                  if (rcTex[fam]) ctx.drawImage(rcTex[fam], -CR * dpr, -CR * dpr, CR * 2 * dpr, CR * 2 * dpr);
-                  else { ctx.fillStyle = 'rgb(' + RC_PROC_COL[fam] + ')'; ctx.fillRect(-CR * dpr, -CR * dpr, CR * 2 * dpr, CR * 2 * dpr); }
-                  ctx.restore();
-                  ctx.strokeStyle = 'rgba(2,6,23,0.85)'; ctx.lineWidth = 4 * dpr; ctx.stroke();
-                  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8 * dpr; ctx.stroke();
-                  ctx.restore();
-                };
-                var cCap = '';
-                if (cpr.to === 'sedimentary') {
-                  cChip(cpr.from, 1 - cInto, 1 - 0.4 * cInto, 0);
-                  // Grains: broken off, carried, then packed back together.
-                  var GR = ['#fde68a', '#d6a35c', '#e7e5e4'];
-                  for (var gk = 0; gk < 9; gk++) {
-                    var ga = gk * 2.4 + 0.3, gd = (4 + 12 * cHalf) * (0.55 + 0.45 * ((gk * 53) % 10) / 10);
-                    ctx.beginPath(); ctx.arc((cP[0] + Math.cos(ga) * gd) * dpr, (cP[1] + Math.sin(ga) * gd) * dpr, (2.4 + (gk % 3) * 0.7) * dpr, 0, Math.PI * 2);
-                    ctx.save(); ctx.globalAlpha = cHalf;
-                    ctx.fillStyle = GR[gk % 3]; ctx.fill();
-                    ctx.strokeStyle = 'rgba(15,23,42,0.6)'; ctx.lineWidth = 0.6 * dpr; ctx.stroke();
-                    ctx.restore();
-                  }
-                  cChip(cpr.to, cOut, 0.6 + 0.4 * cOut, 0);
-                  cCap = __alloT('stem.rock_cycle.chip_grains', 'broken into grains');
-                } else if (cpr.to === 'igneous') {
-                  cChip(cpr.from, 1 - cInto, 1, 0);
-                  if (cHalf > 0.02) {
-                    var wob = rcFreezeMotion ? 0 : 0.08 * Math.sin(tick * 0.15);
-                    ctx.save();
-                    ctx.globalAlpha = cHalf;
-                    ctx.translate(cP[0] * dpr, cP[1] * dpr); ctx.scale(1 + wob, 1 - wob);
-                    var mh = ctx.createRadialGradient(0, 0, CR * 0.8 * dpr, 0, 0, CR * 2.8 * dpr);
-                    mh.addColorStop(0, 'rgba(251,146,60,0.45)'); mh.addColorStop(1, 'rgba(251,146,60,0)');
-                    ctx.beginPath(); ctx.arc(0, 0, CR * 2.8 * dpr, 0, Math.PI * 2);
-                    ctx.fillStyle = mh; ctx.fill();
-                    var mg = ctx.createRadialGradient(0, 0, 0, 0, 0, CR * 1.6 * dpr);
-                    mg.addColorStop(0, '#fef9c3'); mg.addColorStop(0.5, 'rgba(251,146,60,0.95)'); mg.addColorStop(1, 'rgba(220,38,38,0)');
-                    ctx.beginPath(); ctx.arc(0, 0, CR * 1.6 * dpr, 0, Math.PI * 2);
-                    ctx.fillStyle = mg; ctx.fill();
-                    ctx.restore();
-                  }
-                  cChip(cpr.to, cOut, 1, 0);
-                  cCap = __alloT('stem.rock_cycle.chip_melt', 'melted into magma');
-                } else {
-                  var cX = cSm(cMid - 0.08, cMid + 0.02, cU);
-                  cChip(cpr.from, 1 - cX, 1, cHalf);
-                  cChip(cpr.to, cX, 1, cHalf);
-                  // Pressure from both sides, pressing it flat.
-                  if (cHalf > 0.02) {
-                    ctx.save();
-                    ctx.globalAlpha = cHalf;
-                    ctx.translate(cP[0] * dpr, cP[1] * dpr); ctx.rotate(cAng);
-                    [-1, 1].forEach(function (sd) {
-                      var e = (CR * (1 - 0.35 * cHalf) + 3) * sd * dpr;
-                      ctx.beginPath(); ctx.moveTo(0, e); ctx.lineTo(-5.5 * dpr, e + 8 * sd * dpr); ctx.lineTo(5.5 * dpr, e + 8 * sd * dpr); ctx.closePath();
-                      ctx.fillStyle = '#e2e8f0'; ctx.fill();
-                    });
-                    ctx.restore();
-                  }
-                  cCap = __alloT('stem.rock_cycle.chip_squeezed', 'squeezed, not melted');
-                }
-                // What is happening, while it happens: below the chip, or above
-                // if that is where the room is.
-                if (cHalf > 0.02 && cCap) {
-                  ctx.font = 'bold ' + (8 * dpr) + 'px sans-serif'; ctx.textAlign = 'center';
-                  var ccw = ctx.measureText(cCap).width / dpr + 10;
-                  // Past the pressure arrows when there are some.
-                  var cOff = cpr.to === 'metamorphic' ? 32 : 24;
-                  var ccy = Math.min(H / dpr - 6, cP[1] + cOff);
-                  if (!cClear([cP[0], ccy], ccw / 2) && cClear([cP[0], cP[1] - cOff], ccw / 2)) ccy = Math.max(10, cP[1] - cOff);
-                  ctx.save();
-                  ctx.globalAlpha = cHalf;
-                  rcPill((cP[0] - ccw / 2) * dpr, (ccy - 8) * dpr, ccw * dpr, 12 * dpr, 3 * dpr);
-                  ctx.fillStyle = 'rgba(2,6,23,0.88)'; ctx.fill();
-                  ctx.strokeStyle = 'rgba(' + (RC_PROC_COL[cpr.to] || '226,232,240') + ',0.9)'; ctx.lineWidth = 1 * dpr; ctx.stroke();
-                  ctx.fillStyle = '#ffffff'; ctx.fillText(cCap, cP[0] * dpr, (ccy + 1) * dpr);
-                  ctx.restore();
-                }
-              }
-              rcLabelDraws.forEach(function (f) { f(); });
-
-
-
-              // ── Rock families: each drawn as a specimen you can see ──
-              ROCKS.forEach(function (rock) {
-                var n = nodes[rock.id];
-                var isSel = selRockId === rock.id;
-                var radius = isSel ? 34 : 28;
-                var pulse = 1 + (rcFreezeMotion ? 0 : 0.05 * Math.sin(tick * 0.04));
-                var glowGrad = ctx.createRadialGradient(n.x * dpr, n.y * dpr, radius * 0.5 * dpr, n.x * dpr, n.y * dpr, radius * 2 * dpr * pulse);
-                glowGrad.addColorStop(0, rock.color + '70');
-                glowGrad.addColorStop(0.5, rock.color + '26');
-                glowGrad.addColorStop(1, rock.color + '00');
-                ctx.beginPath();
-                ctx.arc(n.x * dpr, n.y * dpr, radius * 2 * dpr * pulse, 0, Math.PI * 2);
-                ctx.fillStyle = glowGrad;
-                ctx.fill();
-                // The specimen itself.
-                ctx.save();
-                ctx.beginPath(); ctx.arc(n.x * dpr, n.y * dpr, radius * dpr, 0, Math.PI * 2); ctx.clip();
-                var tex = rcTex[rock.id];
-                if (tex) {
-                  ctx.drawImage(tex, (n.x - radius) * dpr, (n.y - radius) * dpr, radius * 2 * dpr, radius * 2 * dpr);
-                } else {
-                  var innerGrad = ctx.createRadialGradient(n.x * dpr - 5 * dpr, n.y * dpr - 5 * dpr, 2 * dpr, n.x * dpr, n.y * dpr, radius * dpr);
-                  innerGrad.addColorStop(0, rock.glow);
-                  innerGrad.addColorStop(1, rock.color);
-                  ctx.fillStyle = innerGrad;
-                  ctx.fillRect((n.x - radius) * dpr, (n.y - radius) * dpr, radius * 2 * dpr, radius * 2 * dpr);
-                }
-                ctx.restore();
-                // Rim in the family colour; white when it is the chosen one.
-                ctx.beginPath(); ctx.arc(n.x * dpr, n.y * dpr, radius * dpr, 0, Math.PI * 2);
-                ctx.strokeStyle = isSel ? '#ffffff' : rock.color;
-                ctx.lineWidth = (isSel ? 3.5 : 3) * dpr;
-                ctx.stroke();
-                ctx.beginPath(); ctx.arc(n.x * dpr, n.y * dpr, (radius - 2.5) * dpr, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1 * dpr; ctx.stroke();
-                // Orbiting dashed ring on the selected node — a clear "you are here"
-                if (isSel) {
-                  ctx.save();
-                  ctx.setLineDash([6 * dpr, 5 * dpr]);
-                  ctx.lineDashOffset = -tick * 0.6 * dpr;
-                  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-                  ctx.lineWidth = 1.5 * dpr;
-                  ctx.beginPath();
-                  ctx.arc(n.x * dpr, n.y * dpr, (radius + 8) * dpr, 0, Math.PI * 2);
-                  ctx.stroke();
-                  ctx.restore();
-                }
-                // The family's icon on a badge at the rim.
-                var bdx = (n.x + radius * 0.74) * dpr, bdy = (n.y - radius * 0.74) * dpr;
-                ctx.beginPath(); ctx.arc(bdx, bdy, 10 * dpr, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.fill();
-                ctx.strokeStyle = rock.color; ctx.lineWidth = 1.5 * dpr; ctx.stroke();
-                ctx.font = (11 * dpr) + 'px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText(rock.emoji, bdx, bdy + 4 * dpr);
-                // Its name on a pill below.
-                ctx.font = 'bold ' + (9.5 * dpr) + 'px sans-serif';
-                var nw = ctx.measureText(rock.label).width;
-                var npx = n.x * dpr - nw / 2 - 7 * dpr, npy = (n.y + radius + 6) * dpr;
-                rcPill(npx, npy, nw + 14 * dpr, 15.5 * dpr, 4 * dpr);
-                rcLblBoxes.push([npx / dpr, npy / dpr, (nw + 14 * dpr) / dpr, 15.5]);
-                ctx.fillStyle = 'rgba(2,6,23,0.86)'; ctx.fill();
-                ctx.strokeStyle = rock.color; ctx.lineWidth = 1.2 * dpr; ctx.stroke();
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText(rock.label, n.x * dpr, npy + 11.2 * dpr);
-              });
-
-
-
-              // ── The student's journey: numbered steps on the arrows it took ──
-              var jRaw = canvasEl.dataset.journey || '';
-              if (jRaw) {
-                var jSteps = jRaw.split(',').map(function (x) { return x.split('>'); }).filter(function (p) { return p.length === 2 && nodes[p[0]] && nodes[p[1]]; });
-                var jLast = jSteps.length ? jSteps[jSteps.length - 1][1] : null;
-                var jTag = __alloT('stem.rock_cycle.canvas_your_rock', 'Your rock is here');
-                var ln, lr, jtw, jtx, jty;
-                if (jLast) {
-                  ln = nodes[jLast]; lr = (selRockId === jLast ? 34 : 28) + 13;
-                  ctx.font = 'bold ' + (9 * dpr) + 'px sans-serif';
-                  // Above the top family; under the name of the two low ones,
-                  // clear of the scene captions beside them.
-                  var jLow = ln.y * dpr > H / 2;
-                  jtw = ctx.measureText(jTag).width; jtx = ln.x * dpr;
-                  jty = jLow ? Math.min(H - 5 * dpr, (ln.y + lr - 13 + 35) * dpr) : Math.max(14 * dpr, (ln.y - lr - 6) * dpr);
-                  rcLblBoxes.push([(jtx - jtw / 2) / dpr - 6, jty / dpr - 10, jtw / dpr + 12, 14]);
-                }
-                // Each badge takes the first spot along its arrow that is clear
-                // of every label, specimen and earlier badge, so repeats spread
-                // out and nothing covers a process name.
-                var jPlaced = [];
-                // How far a spot is from crowding anything (negative = overlaps).
-                var jSlack = function (x, y) {
-                  var s = Math.min(x - 11, y - 11, W / dpr - 11 - x, H / dpr - 11 - y);
-                  for (var q = 0; q < jPlaced.length; q++) s = Math.min(s, Math.hypot(x - jPlaced[q][0], y - jPlaced[q][1]) - 26);
-                  for (var q2 = 0; q2 < rcLblBoxes.length; q2++) {
-                    var lb = rcLblBoxes[q2];
-                    s = Math.min(s, Math.hypot(Math.max(lb[0] - x, 0, x - lb[0] - lb[2]), Math.max(lb[1] - y, 0, y - lb[1] - lb[3])) - 12);
-                  }
-                  ROCKS.forEach(function (r) { s = Math.min(s, Math.hypot(x - nodes[r.id].x, y - nodes[r.id].y) - (selRockId === r.id ? 34 : 28) - 12); });
-                  return s;
-                };
-                // The first clear spot in order of preference; on a crowded
-                // canvas, the least crowded one.
-                var jPick = function (cands) {
-                  var best = cands[0], bestS = -Infinity;
-                  for (var c = 0; c < cands.length; c++) {
-                    var sl = jSlack(cands[c][0], cands[c][1]);
-                    if (sl >= 0) return cands[c];
-                    if (sl > bestS) { bestS = sl; best = cands[c]; }
-                  }
-                  return best;
-                };
-                jSteps.forEach(function (p, k) {
-                  var jFrom = p[0], jTo = p[1], bxy = null;
-                  if (jFrom === jTo) {
-                    // Stayed in its family (melted and cooled again, recycled
-                    // sand, higher grade): a badge beside that family.
-                    var nn = nodes[jFrom];
-                    bxy = jPick([[-40, -24], [-47, 4], [-62, -10], [-66, 16], [-84, -24], [-86, 4]].map(function (o) { return [nn.x + o[0], nn.y + o[1]]; }));
-                  } else {
-                    var jpi = -1;
-                    PROCESSES.forEach(function (pr, ii) { if (pr.from === jFrom && pr.to === jTo) jpi = ii; });
-                    if (jpi < 0) return;
-                    var fN = nodes[jFrom], tN = nodes[jTo], jbw = jpi >= 3 ? -0.34 : 0.2;
-                    var jmX = (fN.x + tN.x) / 2 + (tN.y - fN.y) * jbw, jmY = (fN.y + tN.y) / 2 - (tN.x - fN.x) * jbw;
-                    var jAt = function (tq, off) {
-                      var gx = 2 * (1 - tq) * (jmX - fN.x) + 2 * tq * (tN.x - jmX), gy = 2 * (1 - tq) * (jmY - fN.y) + 2 * tq * (tN.y - jmY), gl = Math.hypot(gx, gy) || 1;
-                      return [(1 - tq) * (1 - tq) * fN.x + 2 * (1 - tq) * tq * jmX + tq * tq * tN.x - gy / gl * off, (1 - tq) * (1 - tq) * fN.y + 2 * (1 - tq) * tq * jmY + tq * tq * tN.y + gx / gl * off];
-                    };
-                    var jTs = [0.3, 0.7, 0.4, 0.6, 0.2, 0.8, 0.5, 0.25, 0.75, 0.35, 0.65, 0.15, 0.85, 0.45, 0.55];
-                    // On the arrow if there is room, else just beside it.
-                    bxy = jPick([0, 17, -17, 32, -32].reduce(function (all, off) { return all.concat(jTs.map(function (tq) { return jAt(tq, off); })); }, []));
-                  }
-                  jPlaced.push(bxy);
-                  ctx.beginPath(); ctx.arc(bxy[0] * dpr, bxy[1] * dpr, 9.5 * dpr, 0, Math.PI * 2);
-                  ctx.fillStyle = '#c2410c'; ctx.fill();
-                  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * dpr; ctx.stroke();
-                  ctx.font = 'bold ' + (10 * dpr) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
-                  ctx.fillText(String(k + 1), bxy[0] * dpr, (bxy[1] + 3.6) * dpr);
-                });
-                if (jLast) {
-                  ctx.save();
-                  ctx.setLineDash([4 * dpr, 4 * dpr]);
-                  ctx.lineDashOffset = rcFreezeMotion ? 0 : tick * 0.4 * dpr;
-                  ctx.strokeStyle = 'rgba(251,146,60,0.95)'; ctx.lineWidth = 2.5 * dpr;
-                  // Open at the bottom so it does not cross the family's name.
-                  ctx.beginPath(); ctx.arc(ln.x * dpr, ln.y * dpr, lr * dpr, Math.PI / 2 + 0.85, Math.PI * 2.5 - 0.85); ctx.stroke();
-                  ctx.restore();
-                  ctx.font = 'bold ' + (9 * dpr) + 'px sans-serif'; ctx.textAlign = 'center';
-                  rcPill(jtx - jtw / 2 - 6 * dpr, jty - 10 * dpr, jtw + 12 * dpr, 14 * dpr, 4 * dpr);
-                  ctx.fillStyle = '#c2410c'; ctx.fill();
-                  ctx.fillStyle = '#ffffff'; ctx.fillText(jTag, jtx, jty + 1 * dpr);
-                }
-              }
-
-              // ── HUD ──
-
-              ctx.fillStyle = 'rgba(0,0,0,0.5)';
-
-              ctx.fillRect(6 * dpr, 6 * dpr, 100 * dpr, 18 * dpr);
-
-              ctx.font = 'bold ' + (7 * dpr) + 'px sans-serif';
-
-              ctx.textAlign = 'left';
-
-              ctx.fillStyle = 'rgba(226,232,240,0.8)';
-
-              ctx.fillText('\uD83E\uDEA8 ' + __alloT('stem.rock_cycle.canvas_badge', 'Rock Cycle'), 12 * dpr, 19 * dpr);
-
-              scheduleRockCycleFrame();
-
-            }
-
-            draw();
-
-            function onRockCycleResize() {
-              if(!rcAlive || !canvasEl.isConnected) return;
-              var width=canvasEl.offsetWidth*2,height=canvasEl.offsetHeight*2;
-              if(!width || !height || (width===cW && height===cH)) return;
-              cW=canvasEl.width=width;cH=canvasEl.height=height;
-              nodes.igneous.x=cW*0.5/dpr;nodes.igneous.y=cH*0.15/dpr;
-              nodes.sedimentary.x=cW*0.82/dpr;nodes.sedimentary.y=cH*0.7/dpr;
-              nodes.metamorphic.x=cW*0.18/dpr;nodes.metamorphic.y=cH*0.7/dpr;
-              cancelRockCycleFrame();draw();
-            }
-            if(typeof ResizeObserver==='function'){canvasEl._rcResizeObserver=new ResizeObserver(onRockCycleResize);canvasEl._rcResizeObserver.observe(canvasEl);}else if(typeof window!=='undefined')window.addEventListener('resize',onRockCycleResize);
-            canvasEl._rcSetPaused=function(value){if(!rcAlive || !canvasEl.isConnected)return;canvasEl.dataset.rcPaused=value?'true':'false';cancelRockCycleFrame();draw();};
-            canvasEl._rcCleanup = cleanupRockCycleCanvas;
-            if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onRockCycleVisibilityChange);
-
-
-
-            // Selecting a family. Shared by pointer and keyboard so the two can
-            // never drift apart — the keyboard path was added later, and the only
-            // safe way to add it was to make the existing click path call this.
-            function rcSelectFamily(rock) {
-              if (!rock) return;
-              canvasEl.dataset.selectedRock = rock.id;
-
-              upd('selectedRock', rock.id);
-
-              // Track families explored (functional update — this listener's
-              // closure is bound once at canvas init, so `d` here is stale)
-              setLabToolData(function (prev) {
-                var rc = prev.rockCycle || {};
-                var v = Object.assign({}, rc.rcViewed);
-                v[rock.id] = true;
-                return Object.assign({}, prev, { rockCycle: Object.assign({}, rc, { rcViewed: v }) });
-              });
-              if (rcMotionReduced) draw();
-              // The canvas is role=application, so nothing about a selection is
-              // announced by the platform — a screen-reader user pressing 2 got
-              // silence. The detail panel that appears below is out of the
-              // reading position, so say what was selected here.
-              try {
-                if (typeof announceToSR === 'function') {
-                  announceToSR(rock.label + ' ' + __alloT('stem.rocks.selected_word', 'selected') + '. ' + rock.desc);
-                }
-              } catch (e) {}
-            }
-
-            // Picking a process from the diagram: the mission panel asks for
-            // "an arrow", and until now the arrows could not be clicked.
-            function rcSelectProcess(i) {
-              var proc = PROCESSES[i];
-              if (!proc) return;
-              canvasEl.dataset.selectedProc = String(i);
-              upd('selectedProcess', proc);
-              if (_rcInitBox.onPick) _rcInitBox.onPick(i);
-              if (rcMotionReduced) draw();
-              try {
-                if (typeof announceToSR === 'function') {
-                  var fr = ROCKS.find(function (r) { return r.id === proc.from; }), to = ROCKS.find(function (r) { return r.id === proc.to; });
-                  announceToSR(proc.label + ', ' + (fr ? fr.label : proc.from) + ' \u2192 ' + (to ? to.label : proc.to) + ' ' + __alloT('stem.rocks.selected_word', 'selected') + '. ' + proc.desc);
-                }
-              } catch (e) {}
-            }
-            function onRockCycleClick(e) {
-              var rect = canvasEl.getBoundingClientRect();
-              var mx = (e.clientX - rect.left) / rect.width * (cW / dpr);
-              var my = (e.clientY - rect.top) / rect.height * (cH / dpr);
-              var hitNode = false;
-              ROCKS.forEach(function (rock) {
-                var n = nodes[rock.id];
-                var dist = Math.sqrt((mx - n.x) * (mx - n.x) + (my - n.y) * (my - n.y));
-                if (dist < 40) { rcSelectFamily(rock); hitNode = true; }
-              });
-              if (hitNode) return;
-              var best = -1, bestD = 12;
-              PROCESSES.forEach(function (proc, i) {
-                var fN = nodes[proc.from], tN = nodes[proc.to];
-                if (!fN || !tN) return;
-                var bw = i >= 3 ? -0.34 : 0.2;
-                var cmX = (fN.x + tN.x) / 2 + (tN.y - fN.y) * bw, cmY = (fN.y + tN.y) / 2 - (tN.x - fN.x) * bw;
-                for (var si = 0; si <= 60; si++) {
-                  var tq = si / 60;
-                  var qx = (1 - tq) * (1 - tq) * fN.x + 2 * (1 - tq) * tq * cmX + tq * tq * tN.x;
-                  var qy = (1 - tq) * (1 - tq) * fN.y + 2 * (1 - tq) * tq * cmY + tq * tq * tN.y;
-                  var dd = Math.sqrt((qx - mx) * (qx - mx) + (qy - my) * (qy - my));
-                  if (dd < bestD) { bestD = dd; best = i; }
-                }
-              });
-              if (best >= 0) rcSelectProcess(best);
-            }
-            // React changes the selected process and the journey through data
-            // attributes; with reduced motion there is no frame loop to notice.
-            if (typeof MutationObserver === 'function') {
-              canvasEl._rcObs = new MutationObserver(function () { if ((rcMotionReduced || canvasEl.dataset.rcPaused==='true') && rcAlive) draw(); });
-              canvasEl._rcObs.observe(canvasEl, { attributes: true, attributeFilter: ['data-selected-proc', 'data-journey', 'data-selected-rock'] });
-            }
-            canvasEl.addEventListener('click', onRockCycleClick);
-
-            // ── Keyboard family selector (WCAG 2.1.1) ──
-            // The canvas was tabIndex=0 with a click listener and NO key handler:
-            // a keyboard user landed on a focus stop whose own label said "click
-            // to inspect" and then had nothing to press. Same keys as the sibling
-            // rocks landscape canvas, which has had this since its own audit.
-            function onRockCycleKey(e) {
-              if (e.altKey || e.ctrlKey || e.metaKey) return;
-              var id = null;
-              if (e.key === '1' || e.key === 'i' || e.key === 'I') id = 'igneous';
-              else if (e.key === '2' || e.key === 's' || e.key === 'S') id = 'sedimentary';
-              else if (e.key === '3' || e.key === 'm' || e.key === 'M') id = 'metamorphic';
-              if (!id) return;
-              e.preventDefault();
-              // Deliberately NOT StemLab.findById: ROCKS is right here in scope
-              // with three known ids, and reaching into the host for that would
-              // make the keyboard path go dead wherever findById is absent —
-              // silently, because the null result is swallowed by the guard.
-              for (var ri = 0; ri < ROCKS.length; ri++) {
-                if (ROCKS[ri].id === id) { rcSelectFamily(ROCKS[ri]); return; }
-              }
-            }
-            canvasEl.addEventListener('keydown', onRockCycleKey);
-
-          };
-
-          // Publish the current initialiser for the stable ref to call. Assigning a
-          // property does NOT change rockCycleCanvasRef's identity, so React keeps
-          // the canvas mounted across re-renders.
-          _rcInitBox.fn = initRockCycleCanvas;
-          // An arrow clicked on the diagram answers the open case with this
-          // render's state (the canvas listeners are bound once, at init).
-          _rcInitBox.onPick = rcPathPick;
-
-
-          var viewedFamilies = Object.keys(d.rcViewed || {}).length;
-          var transformsRun = d.transformsRun || 0;
-          var nextMission = viewedFamilies < 3 ? { icon: '🪨', title: __alloT('stem.rocks.mission_compare_title', 'Compare all three rock families'), detail: __alloT('stem.rocks.mission_compare_detail', 'Select each node and look for evidence of how it formed.') }
-            : !d.selectedProcess ? { icon: '↔️', title: __alloT('stem.rocks.mission_trace_title', 'Trace a transformation'), detail: __alloT('stem.rocks.mission_trace_detail', 'Choose an arrow to connect process, energy, and time.') }
-            : transformsRun < 3 ? { icon: '🔄', title: __alloT('stem.rocks.mission_test_title', 'Test the transformation machine'), detail: __alloT('stem.rocks.mission_test_detail', 'Run another pathway and compare its inputs and products.') }
-            : { icon: '🧠', title: __alloT('stem.rocks.mission_explain_title', 'Explain the branching cycle'), detail: __alloT('stem.rocks.mission_explain_detail', 'Use evidence to show why the rock cycle has many valid paths.') };
-
-          return React.createElement("div", { "data-rc-workspace": true, className: "max-w-5xl mx-auto animate-in fade-in duration-200" },
-            h('style',null,"[data-rc-workspace]{min-width:0;overflow-wrap:anywhere}[data-rc-workspace] :not(svg):not(svg *){line-height:1.5}[data-rc-workspace] select{min-height:3.5em}[data-rc-workspace] button,[data-rc-workspace] select{min-height:44px;min-width:44px;white-space:normal;overflow-wrap:anywhere}[data-rc-workspace] button:focus-visible,[data-rc-workspace] [tabindex=\"-1\"]:focus,[data-rc-workspace] canvas:focus-visible{outline:3px solid #0f172a;outline-offset:3px;box-shadow:0 0 0 5px #fff}[data-rc-workspace] [data-rc-section],[data-rc-workspace] [tabindex]{scroll-margin-block:16px}[data-rockcycle-command] ol>li>span:first-child{flex:none;white-space:nowrap}[data-rc-machine-controls]{grid-template-columns:minmax(0,1fr)}[data-rc-machine-controls]>div{min-width:0}[data-rc-workspace] svg{max-width:100%;height:auto}@media(min-width:1024px){[data-rc-machine-controls]{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}}@media(max-width:639px){[data-rc-agent-options]{grid-template-columns:minmax(0,1fr);gap:8px}[data-rc-metrics]{grid-template-columns:minmax(0,1fr)}[data-rc-metrics]>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;min-width:0;text-align:start}}@media(prefers-reduced-motion:reduce){[data-rc-workspace],[data-rc-workspace] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media(forced-colors:active){[data-rc-workspace] button,[data-rc-workspace] select{border:2px solid ButtonText}[data-rc-workspace] button[aria-pressed=\"true\"]{outline:2px solid Highlight}[data-rc-workspace] button:focus-visible,[data-rc-workspace] [tabindex=\"-1\"]:focus,[data-rc-workspace] canvas:focus-visible{outline-color:Highlight;box-shadow:none}}"),
-
-            React.createElement("div", { className: "flex flex-wrap items-center gap-3 mb-3" },
-
-              React.createElement("button", { type: 'button', onClick: () => setStemLabTool(null), className: "transition-colors motion-reduce:transition-none grid h-11 w-11 shrink-0 place-items-center border border-slate-200 hover:bg-slate-100 rounded-xl active:scale-[0.97]", 'aria-label': __alloT('stem.rocks.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" })),
-
-              React.createElement("h3", { className: "text-lg font-bold text-slate-800 tracking-tight" + onHostInk }, "\uD83E\uDEA8 " + __alloT('stem.rocks.rock_cycle_title', "Rock Cycle")),
-
-              React.createElement("span", { className: "px-2 py-0.5 bg-orange-100 text-orange-800 text-sm font-bold rounded-full" }, __alloT('stem.rocks.animated_badge', "ANIMATED"))
-
-            ),
-
-            React.createElement('section', { className: 'rc-studio-hero', 'aria-label': __alloT('stem.rocks.rc_studio_aria', 'Rock Cycle crustal recycling workbench header') },
-              React.createElement('div', { className: 'rc-hero-row' },
-                React.createElement('div', { className: 'rc-emblem-box', 'aria-hidden': 'true' },
-                  React.createElement('svg', { width: 32, height: 32, viewBox: '0 0 36 36', fill: 'none', 'aria-hidden': 'true' },
-                    React.createElement('circle', { cx: 18, cy: 18, r: 12, stroke: '#fcd34d', strokeWidth: 2, strokeDasharray: '16 6', fill: 'none' }),
-                    React.createElement('circle', { cx: 18, cy: 6, r: 3.2, fill: '#fb923c' }),
-                    React.createElement('circle', { cx: 28, cy: 24, r: 3.2, fill: '#38bdf8' }),
-                    React.createElement('circle', { cx: 8, cy: 24, r: 3.2, fill: '#c084fc' })
-                  )
-                ),
-                React.createElement('div', { style: { flex: 1, minWidth: 200 } },
-                  React.createElement('span', { className: 'rc-subject-badge' }, __alloT('stem.rocks.rc_subject_badge', 'Earth Systems · Crustal Recycling · Energy & Time')),
-                  React.createElement('p', { style: { margin: '5px 0 0', fontSize: 12.5, lineHeight: 1.45, color: '#fef3c7' } }, __alloT('stem.rocks.rc_studio_subcopy', 'Trace how magma, surface weathering, burial, and tectonic heat continuously recycle rock families along branching geological pathways.'))
-                )
-              ),
-              React.createElement('div', { className: 'rc-cycle-schematic' },
-                React.createElement('svg', {
-                  viewBox: '0 0 580 54',
-                  style: { width: '100%', height: 'auto', maxHeight: 56, display: 'block' },
-                  role: 'img',
-                  'aria-label': __alloT('stem.rocks.rc_cycle_schematic_aria', 'Rock cycle transformation paths connecting igneous, sedimentary, and metamorphic rock families')
-                },
-                  React.createElement('line', { x1: 182, y1: 27, x2: 208, y2: 27, stroke: '#fb923c', strokeWidth: 2, strokeDasharray: '4 3' }),
-                  React.createElement('line', { x1: 372, y1: 27, x2: 398, y2: 27, stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '4 3' }),
-                  [
-                    { x: 10, w: 172, id: 'igneous', k: 'IGNEOUS', v: __alloT('stem.rocks.rc_ig_tag', 'Melt & Crystallize'), stroke: '#fb923c' },
-                    { x: 208, w: 164, id: 'sedimentary', k: 'SEDIMENTARY', v: __alloT('stem.rocks.rc_sed_tag', 'Weather & Cement'), stroke: '#38bdf8' },
-                    { x: 398, w: 172, id: 'metamorphic', k: 'METAMORPHIC', v: __alloT('stem.rocks.rc_meta_tag', 'Heat & Pressure'), stroke: '#c084fc' }
-                  ].map(function (stNode) {
-                    var on = d.selectedRock === stNode.id;
-                    return React.createElement('g', { key: stNode.id },
-                      React.createElement('rect', {
-                        x: stNode.x, y: 6, width: stNode.w, height: 42, rx: 9,
-                        fill: on ? 'rgba(217,119,6,0.32)' : 'rgba(20,14,9,0.88)',
-                        stroke: on ? '#fde68a' : stNode.stroke,
-                        strokeWidth: on ? 2 : 1.2
-                      }),
-                      React.createElement('text', { x: stNode.x + stNode.w / 2, y: 22, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, stNode.k),
-                      React.createElement('text', { x: stNode.x + stNode.w / 2, y: 38, textAnchor: 'middle', fill: '#ffffff', fontSize: 11, fontWeight: 700, fontFamily: 'system-ui, sans-serif' }, stNode.v)
-                    );
-                  })
-                )
-              )
-            ),
-
-            
-            h('nav',{'aria-label':__alloT('stem.rocks.rock_cycle_title','Rock Cycle'),'data-rc-navigation':true,className:'mb-4 flex flex-wrap gap-2'},
-              [['diagram',__alloT('stem.rock_cycle.canvas_badge','Rock Cycle')],['detective',__alloT('stem.rock_cycle.pd_title','Path detective')],['processes',__alloT('stem.rocks.transformation_processes','Transformation Processes')],['machine',__alloT('stem.rocks.transformation_machine_title','Rock Transformation Machine')],['quiz',__alloT('stem.rocks.quiz_mode','Quiz Mode')]].map(function(item){return h('button',{key:item[0],type:'button','data-rc-jump':item[0],className:'rounded-lg border-2 border-slate-400 bg-white px-3 py-2 text-sm font-bold text-slate-900',onClick:function(event){rcSectionJump(event,item[0]);}},item[1]);})),
-            React.createElement("section", { "data-rockcycle-command": true, className: "relative overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-sky-50 p-4 sm:p-5 mb-4", "aria-labelledby": "rockcycle-command-title" },
-              React.createElement("div", { className: "absolute -right-6 -top-8 text-8xl opacity-[0.06]", "aria-hidden": true }, "🪨"),
-              React.createElement("div", { className: "relative grid gap-4 lg:grid-cols-[1.15fr_.85fr]" },
-                React.createElement("div", null,
-                  React.createElement("div", { className: "text-sm font-black uppercase tracking-[0.15em] text-orange-700" }, __alloT('stem.rocks.earth_systems_mission', "Earth systems mission")),
-                  React.createElement("h2", { id: "rockcycle-command-title", className: "mt-2 text-xl sm:text-2xl font-black text-slate-900" }, nextMission.icon + " " + nextMission.title),
-                  React.createElement("p", { className: "mt-1 text-sm sm:text-sm text-slate-600 leading-relaxed" }, nextMission.detail),
-                  // role=group is load-bearing, not decoration: a plain div maps
-                  // to role=generic, which does not support an accessible name,
-                  // so this aria-label was in the DOM and announced to nobody.
-                  // Same shape as a role=button with no key handler — present in
-                  // the markup, dead in use.
-                  React.createElement("div", { "data-rc-metrics": true, className: "mt-4 grid grid-cols-3 gap-2", role: "group", "aria-label": __alloT('stem.rocks.mission_progress_aria', "Rock cycle mission progress") },
-                    [[viewedFamilies + '/3', __alloT('stem.rocks.metric_families', 'Families')], [d.selectedProcess ? '1/1' : '0/1', __alloT('stem.rocks.metric_process', 'Process')], [transformsRun + '/3', __alloT('stem.rocks.metric_transforms', 'Transforms')]].map(function(metric) { return React.createElement("div", { key: metric[1], className: "rounded-xl border border-orange-100 bg-white p-3 text-center" }, React.createElement("div", { className: "text-lg font-black text-slate-900" }, metric[0]), React.createElement("div", { className: "text-sm font-bold text-slate-600" }, metric[1])); })
-                  )
-                ),
-                React.createElement("aside", { className: "rounded-xl border border-sky-200 bg-sky-50 p-4", "aria-label": __alloT('stem.rocks.evidence_route_aria', "Rock cycle evidence route") },
-                  React.createElement("div", { className: "text-sm font-black uppercase tracking-wide text-sky-800" }, __alloT('stem.rocks.evidence_route', "Evidence route")),
-                  React.createElement("ol", { className: "mt-2 space-y-2 text-sm text-slate-700" }, [__alloT('stem.rocks.evidence_step_observe', 'Observe texture and composition'), __alloT('stem.rocks.evidence_step_connect', 'Connect process to energy and time'), __alloT('stem.rocks.evidence_step_explain', 'Explain more than one valid pathway')].map(function(step, i) { return React.createElement("li", { key: step, className: "flex gap-2" }, React.createElement("span", { className: "font-black text-orange-800" }, (i + 1) + '.'), React.createElement("span", null, step)); }))
-                )
-              )
-            ),
-
-            h(window.StemLab._registry.rockCycle._MotionControl,{React:React,translate:__alloT,announce:announceToSR}),
-            React.createElement("div", { className: "relative rounded-xl overflow-hidden border-2 border-amber-400 shadow-lg mb-3", style: { height: "420px" } },
-
-              // The label here used to read "Rock sample close-up of igneous —
-              // click to inspect", copied from the sibling rocks tool's specimen
-              // canvas. This canvas draws nothing of the kind: it is an Earth
-              // cross-section with three family nodes and six pathway arrows over
-              // a magma chamber. A screen-reader user was told about a picture
-              // that is not on the screen, and told to click it. role=img also
-              // contradicted tabIndex=0 — an image is not a focus stop.
-              React.createElement("canvas", { ref: rockCycleCanvasRef, role: "application", tabIndex: 0, "data-rc-section": "diagram",
-                "aria-label": __alloT('stem.rocks.rc_canvas_aria',
-                  "Rock cycle diagram: an Earth cross-section with a magma chamber below. Three rock family nodes — igneous at the top, metamorphic at lower left, sedimentary at lower right — are joined by six curved arrows, one per transformation pathway.")
-                  + " " + __alloT('stem.rocks.rc_canvas_keys', "Press 1 for igneous, 2 for sedimentary, 3 for metamorphic.")
-                  + (sel ? " " + __alloT('stem.rocks.rc_canvas_selected', "Currently selected:") + " " + sel.label + "." : "")
-                  + " " + __alloT('stem.rock_cycle.canvas_arrow_hint', 'Click an arrow to see its process.')
-                  + (d.selectedProcess && typeof d.selectedProcess.label === 'string' ? " " + __alloT('stem.rock_cycle.canvas_proc_selected', 'Selected process:') + " " + d.selectedProcess.label + "." : "")
-                  + (rcJourneySteps.length ? " " + __alloT('stem.rock_cycle.canvas_journey', 'Your rock\'s journey is marked with numbered steps.') : ""),
-                "data-selected-rock": d.selectedRock || '',
-                "data-selected-proc": (function () {
-                  if (rcPathLit !== null) return rcPathLit >= 0 ? String(rcPathLit) : '';
-                  var sp = d.selectedProcess;
-                  if (!sp || typeof sp !== 'object') return '';
-                  for (var pi = 0; pi < PROCESSES.length; pi++) { if (PROCESSES[pi].from === sp.from && PROCESSES[pi].to === sp.to) return String(pi); }
-                  return '';
-                })(),
-                "data-journey": rcJourneySteps.map(function (st) { return rcSpecimen(st.from).family + '>' + rcSpecimen(st.to).family; }).join(','),
-                style: { width: "100%", height: "100%", display: "block", cursor: "pointer" } })
-
-            ),
-
-            // ══ Path detective ══
-            // A rock's story; the student names the arrow it took, on the diagram
-            // or with the buttons here (the keyboard and screen-reader route). A
-            // wrong pick gets a hint aimed at THAT pick; the answer shows only
-            // once earned (right, or "Show me" after two misses). Then the arrow
-            // lights on the diagram, the chip plays the change and the clue words
-            // in the story are marked. The rock is drawn as it looks, not in its
-            // family colour, so naming its family is still the student's job.
-            React.createElement("section", {
-              "data-rc-path": !rcPath ? 'intro' : rcPath.done ? 'done' : rcPath.i + ':' + (rcPath.solved ? 'solved' : rcPath.shown ? 'shown' : 'open'),
-              "aria-labelledby": "rc-path-title",
-              className: "rounded-xl border-2 border-sky-300 bg-sky-50 p-3 sm:p-4 mb-3"
-            },
-              React.createElement("div", { className: "flex items-center gap-2 flex-wrap mb-2" },
-                React.createElement("h4", { id: "rc-path-title", tabIndex: -1, "data-rc-section": "detective", className: "text-sm font-black text-sky-900" }, "🔍 " + __alloT('stem.rock_cycle.pd_title', 'Path detective')),
-                rcPath && (function () {
-                  var firstTry = Object.keys(rcPath.log).filter(function (k) { return rcPath.log[k] === 1; }).length;
-                  var solvedN = Object.keys(rcPath.log).length;
-                  return React.createElement("div", { className: "ml-auto flex items-center gap-1", role: "img", "data-rc-path-score": firstTry + '/' + solvedN,
-                    "aria-label": __alloOneWord(__alloT('stem.rock_cycle.pd_score_aria', '{n} of {total} cases solved, {k} on the first try.').replace('{n}', solvedN).replace('{total}', RC_PATH_CASES.length).replace('{k}', firstTry)) },
-                    RC_PATH_CASES.map(function (c, ci) {
-                      var r = rcPath.log[ci], here = !rcPath.done && ci === rcPath.i;
-                      return React.createElement("span", { key: c.id, "data-rc-path-dot": r === 1 ? 'first' : r === 0 ? 'later' : 'open',
-                        className: "inline-block w-2.5 h-2.5 rounded-full border " + (r === 1 ? 'bg-emerald-600 border-emerald-800' : r === 0 ? 'bg-amber-400 border-amber-700' : 'bg-white border-slate-400') + (here ? ' ring-2 ring-sky-600 ring-offset-1' : '') });
-                    }));
-                })()
-              ),
-
-              !rcPath && React.createElement("div", null,
-                React.createElement("p", { className: "text-sm text-slate-700 leading-relaxed mb-2" },
-                  __alloT('stem.rock_cycle.pd_intro', 'Read what happened to a real rock, then click the arrow it took on the diagram. The story holds the clues.')),
-                React.createElement("button", { type: "button", "data-rc-path-start": true,
-                  onClick: function (event) { rcFocusAfter(event,'[data-rc-path-story]'); updMulti({ rcPath: { on: true, i: 0, picks: [], shown: false, log: {}, done: false } }); sfxRockClick(); },
-                  className: "px-3 py-1.5 rounded-lg text-sm font-bold bg-sky-800 text-white hover:bg-sky-900 transition-colors motion-reduce:transition-none" },
-                  "🔍 " + __alloT('stem.rock_cycle.pd_start', 'Start a case'))
-              ),
-
-              rcPath && rcPath.done && (function () {
-                var firstTry = Object.keys(rcPath.log).filter(function (k) { return rcPath.log[k] === 1; }).length;
-                return React.createElement("div", { "data-rc-path-summary": firstTry, tabIndex: -1 },
-                  React.createElement("p", { className: "text-sm font-bold text-slate-900 mb-1" },
-                    __alloT('stem.rock_cycle.pd_done', 'You traced all {total} paths, {k} on the first try.').replace('{total}', RC_PATH_CASES.length).replace('{k}', firstTry)),
-                  React.createElement("p", { className: "text-sm text-slate-700 leading-relaxed mb-2" },
-                    __alloT('stem.rock_cycle.pd_done_note', 'Every arrow was used, the shortcuts too. What decides the path is what happens to the rock, not a fixed order.')),
-                  React.createElement("button", { type: "button", "data-rc-path-again": true,
-                    onClick: function (event) { rcFocusAfter(event,'[data-rc-path-story]'); updMulti({ rcPath: { on: true, i: 0, picks: [], shown: false, log: {}, done: false } }); sfxRockClick(); },
-                    className: "px-3 py-1.5 rounded-lg text-sm font-bold bg-sky-800 text-white hover:bg-sky-900 transition-colors motion-reduce:transition-none" },
-                    "🔄 " + __alloT('stem.rock_cycle.pd_again', 'Play again')));
-              })(),
-
-              rcPathCase && (function () {
-                var c = rcPathCase, sp = rcSpecimen(c.rock);
-                var look = RK_ROCKS.find(function (r) { return r.id === c.rock; });
-                var over = rcPath.solved || rcPath.shown;
-                var wrong = rcPath.picks.filter(function (k) { return k !== c.ans; });
-                var last = rcPath.picks.length ? rcPath.picks[rcPath.picks.length - 1] : -1;
-                var ansP = PROCESSES[c.ans];
-                var fb = rcPath.solved ? 'right' : rcPath.shown ? 'shown' : last >= 0 ? 'hint' : 'none';
-                return React.createElement("div", null,
-                  React.createElement("div", { className: "flex items-start gap-3 mb-2" },
-                    React.createElement("div", { className: "shrink-0 rounded-lg border border-slate-300 bg-white p-1", "aria-hidden": true }, look ? rkRockSwatch(h, look, 48) : null),
-                    React.createElement("div", { className: "min-w-0" },
-                      React.createElement("p", { className: "text-sm font-black uppercase tracking-wide text-slate-700" },
-                        __alloT('stem.rock_cycle.pd_case', 'Case {n}').replace('{n}', rcPath.i + 1) + ' · ' + sp.label),
-                      React.createElement("p", { className: "text-sm text-slate-900 leading-relaxed", "data-rc-path-story": c.id, tabIndex: -1 }, rcPathStory(c, over)))),
-                  !over && React.createElement("p", { className: "text-sm font-bold text-sky-900 mb-1.5" },
-                    __alloT('stem.rock_cycle.pd_ask', 'Which arrow did it take? Click it on the diagram, or choose here:')),
-                  React.createElement("div", { "data-rc-path-choices": true, className: "grid gap-1.5 mb-2", style: { gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,16rem),1fr))" }, role: "group", "aria-label": __alloT('stem.rock_cycle.pd_choices', 'The six arrows') },
-                    PROCESSES.map(function (pr, k) {
-                      var isAns = over && k === c.ans, isWrong = wrong.indexOf(k) >= 0;
-                      return React.createElement("button", { key: k, type: "button", "data-rc-path-pick": k + (isAns ? ':answer' : isWrong ? ':wrong' : ''),
-                        "aria-pressed": k === last,
-                        "aria-label": rcFamilyLabel(pr.from) + ' → ' + rcFamilyLabel(pr.to) + ', ' + pr.label
-                          + (isWrong ? '. ' + __alloT('stem.rock_cycle.pd_not_this', 'Not this one.') : isAns ? '. ' + __alloT('stem.rock_cycle.pd_this_one', 'This one.') : ''),
-                        onClick: function () { rcPathPick(k); },
-                        className: "min-w-0 flex flex-wrap items-center gap-1.5 p-1.5 rounded-lg border-2 text-left transition-colors motion-reduce:transition-none "
-                          + (isAns ? 'bg-emerald-50 border-emerald-600' : isWrong ? 'bg-red-50 border-red-600' : 'bg-white border-slate-300 hover:border-sky-600') },
-                        rcFamilyChip(h, 'pd' + k + 'f', pr.from, 20),
-                        React.createElement("span", { className: "text-sm font-black text-slate-700", "aria-hidden": true }, "→"),
-                        rcFamilyChip(h, 'pd' + k + 't', pr.to, 20),
-                        React.createElement("span", { className: "min-w-0 text-sm font-bold text-slate-800 leading-tight break-words", style: { flex: "1 1 12rem" } }, pr.label),
-                        (isWrong || isAns) && React.createElement("span", { className: "ml-auto text-sm font-black " + (isAns ? 'text-emerald-800' : 'text-red-800'), "aria-hidden": true }, isAns ? '✓' : '✗'));
-                    })),
-                  React.createElement("div", { "aria-live": "polite", "data-rc-path-feedback": fb },
-                    fb === 'right' && React.createElement("div", { className: "rounded-lg border border-emerald-300 bg-emerald-50 p-2.5" },
-                      React.createElement("p", { className: "text-sm font-black text-emerald-900 mb-0.5" }, "✓ " + __alloT('stem.rock_cycle.pd_right', 'Right!') + (rcPath.picks.length === 1 ? ' ' + __alloT('stem.rock_cycle.pd_first_try', 'First try.') : '')),
-                      React.createElement("p", { className: "text-sm text-slate-800 leading-relaxed" }, rcPathWhy(c)),
-                      React.createElement("p", { className: "text-sm text-slate-700 mt-1" }, __alloT('stem.rock_cycle.pd_clues_marked', 'The clues are marked in the story. Watch the arrow on the diagram.'))),
-                    fb === 'shown' && React.createElement("div", { className: "rounded-lg border border-amber-300 bg-amber-50 p-2.5" },
-                      React.createElement("p", { className: "text-sm font-black text-amber-900 mb-0.5" },
-                        __alloT('stem.rock_cycle.pd_it_took', 'It took {from} → {to}, by {process}.').replace('{from}', rcFamilyLabel(ansP.from)).replace('{to}', rcFamilyLabel(ansP.to)).replace('{process}', ansP.label)),
-                      React.createElement("p", { className: "text-sm text-slate-800 leading-relaxed" }, rcPathWhy(c))),
-                    fb === 'hint' && React.createElement("div", { className: "rounded-lg border border-red-300 bg-red-50 p-2.5" },
-                      React.createElement("p", { className: "text-sm font-black text-red-800 mb-0.5" }, "✗ " + __alloT('stem.rock_cycle.pd_not_yet', 'Not that one.')),
-                      React.createElement("p", { className: "text-sm text-slate-800 leading-relaxed" }, rcPathHint(c, last, wrong.length)))),
-                  React.createElement("div", { className: "flex flex-wrap gap-2 mt-2" },
-                    !over && wrong.length >= 2 && React.createElement("button", { type: "button", "data-rc-path-show": true,
-                      onClick: function () { var np = rcPathReveal(rcPath); if (np !== rcPath) updMulti({ rcPath: np, selectedProcess: ansP }); },
-                      className: "px-3 py-1.5 rounded-lg text-sm font-bold border-2 border-amber-600 bg-white text-amber-900 hover:bg-amber-50 transition-colors motion-reduce:transition-none" },
-                      __alloT('stem.rock_cycle.pd_show', 'Show me')),
-                    over && React.createElement("button", { type: "button", "data-rc-path-next": true,
-                      onClick: function (event) { rcFocusAfter(event,'[data-rc-path-story],[data-rc-path-summary]'); updMulti({ rcPath: rcPathNext(rcPath) }); sfxRockClick(); },
-                      className: "px-3 py-1.5 rounded-lg text-sm font-bold bg-sky-800 text-white hover:bg-sky-900 transition-colors motion-reduce:transition-none" },
-                      rcPath.i + 1 >= RC_PATH_CASES.length ? __alloT('stem.rock_cycle.pd_finish', 'See how you did') : __alloT('stem.rock_cycle.pd_next', 'Next case') + ' →')));
-              })()
-            ),
-
-            React.createElement("div", { className: "flex flex-wrap gap-1.5 mb-3" },
-
-              ROCKS.map(function (rock) {
-
-                return React.createElement("button", { type: 'button', key: rock.id, "aria-pressed": d.selectedRock === rock.id, onClick: function () { upd('selectedRock', rock.id); setLabToolData(function (prev) { var rc = prev.rockCycle || {}; var v = Object.assign({}, rc.rcViewed); v[rock.id] = true; return Object.assign({}, prev, { rockCycle: Object.assign({}, rc, { rcViewed: v }) }); }); },
-
-                  className: "px-3 py-2 rounded-lg text-sm font-bold transition-all motion-reduce:transition-none " + (d.selectedRock === rock.id ? 'text-white shadow-md scale-105' : 'border'),
-
-                  style: { backgroundColor: d.selectedRock === rock.id ? rock.ink : rock.color + (isContrast ? '55' : '15'), borderColor: rock.ink, color: (d.selectedRock === rock.id || isContrast) ? '#ffffff' : rock.ink }
-
-                }, rock.emoji + " " + rock.label);
-
-              })
-
-            ),
-
-            sel && React.createElement("div", { className: "rounded-xl border-2 p-4 animate-in slide-in-from-bottom-2 shadow-md mb-3", style: { borderColor: sel.color, background: 'linear-gradient(135deg, ' + sel.color + '12, ' + sel.color + '05)' } },
-
-              React.createElement("div", { className: "flex items-center gap-3 mb-3" },
-
-                React.createElement("span", { className: "text-3xl", style: { filter: 'drop-shadow(0 0 8px ' + sel.color + ')' }, "aria-hidden": true }, sel.emoji),
-
-                // Show the family's texture, not only its emoji — same chip the
-                // process list and the transformation machine use.
-                React.createElement("div", { className: "rounded-lg border border-slate-400 bg-white p-0.5 shrink-0" }, rcFamilyChip(h, 'selFamily', sel.id, 36)),
-
-                React.createElement("div", null,
-
-                  // `sel.label` is translated; " Rocks" was a bare English
-                  // suffix glued onto it, so a Spanish pack rendered "Ígneas
-                  // Rocks" and a language that puts the noun first could not fix
-                  // it at all. A placeholder lets the pack own the word order —
-                  // the same {token} convention the rest of ui_strings uses.
-                  React.createElement("h4", { className: "text-lg font-black tracking-tight", style: { color: sel.ink } },
-                    __alloT('stem.rocks.family_rocks_heading', '{family} Rocks').replace('{family}', sel.label)),
-
-                  React.createElement("p", { className: "text-sm text-slate-600" }, sel.examples)
-
-                )
-
-              ),
-
-              React.createElement("p", { className: "text-sm text-slate-600 leading-relaxed mb-3" }, sel.desc),
-
-              React.createElement("div", { className: "grid grid-cols-3 gap-2 mb-3" },
-
-                React.createElement("div", { className: "bg-white rounded-lg p-2 text-center border" },
-
-                  React.createElement("p", { className: "text-sm font-bold text-slate-600 uppercase" }, __alloT('stem.rocks.hardness_word', "Hardness")),
-
-                  React.createElement("p", { className: "text-sm font-bold", style: { color: sel.ink } }, sel.hardness)
-
-                ),
-
-                React.createElement("div", { className: "bg-white rounded-lg p-2 text-center border" },
-
-                  React.createElement("p", { className: "text-sm font-bold text-slate-600 uppercase" }, __alloT('stem.rocks.crystals_label', "Crystals")),
-
-                  React.createElement("p", { className: "text-sm font-bold", style: { color: sel.ink } }, sel.crystals)
-
-                ),
-
-                React.createElement("div", { className: "bg-white rounded-lg p-2 text-center border" },
-
-                  React.createElement("p", { className: "text-sm font-bold text-slate-600 uppercase" }, __alloT('stem.rocks.real_uses_label', "Real Uses")),
-
-                  React.createElement("p", { className: "text-sm font-bold", style: { color: sel.ink } }, sel.uses)
-
-                )
-
-              ),
-
-              React.createElement("div", { className: "bg-amber-50 rounded-lg p-2 border border-amber-200" },
-
-                React.createElement("p", { className: "text-sm text-amber-800 italic" }, "\uD83D\uDCA1 " + sel.funFact)
-
-              )
-
-            ),
-
-            React.createElement("div", { className: "mb-3" },
-
-              React.createElement("h4", { tabIndex: -1, "data-rc-section": "processes", className: "text-sm font-black text-slate-800 mb-2" + onHostInk }, "\u2194\uFE0F " + __alloT('stem.rocks.transformation_processes', "Transformation Processes")),
-
-              // This panel used to render only the first three PROCESSES \u2014 the
-              // steps of the simple loop. The three DIRECT branches (igneous \u2192
-              // metamorphic, sedimentary \u2192 igneous, metamorphic \u2192 sedimentary)
-              // were unreachable, which flatly contradicted this tool's own
-              // teaching two panels down ("the diagram's 6 arrows show every
-              // path", "the cycle only goes one way" listed as a myth) and the
-              // mission "Explain the branching cycle". The canvas already drew
-              // all six; only the clickable list was truncated. All six now.
-              // The copy used to say "the three on the LEFT ... the three on the
-              // RIGHT". The grid is grid-cols-2 sm:grid-cols-3, so at the wide
-              // breakpoint the loop is the TOP row and the branches the BOTTOM
-              // row, and at the narrow one they interleave across three rows —
-              // left/right is wrong at every size. Ordering is the only claim
-              // that survives a reflow, and each branch already carries a
-              // visible "direct branch" tag to point at instead.
-              React.createElement("p", { className: "text-sm text-slate-700 mb-2" + onHostInk },
-                __alloT('stem.rocks.processes_intro', "Every pathway is real. The first three are the familiar loop; the last three are marked direct branch and skip a step entirely.")),
-
-              React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-2" },
-
-                PROCESSES.map(function (proc, i) {
-
-                  var isActive = d.selectedProcess && d.selectedProcess.label === proc.label && d.selectedProcess.from === proc.from;
-
-                  // findById is null-safe \u2014 chained `.find(...).label` was the
-                  // single-click-crashes-the-panel pattern the 2026-06-07 audit
-                  // flagged. Fallback to the raw id keeps the panel renderable.
-                  var fromRock = window.StemLab && window.StemLab.findById ? window.StemLab.findById(ROCKS, proc.from) : null;
-                  var toRock = window.StemLab && window.StemLab.findById ? window.StemLab.findById(ROCKS, proc.to) : null;
-                  var processFromTo = rcFamilyLabel(proc.from) + " \u2192 " + rcFamilyLabel(proc.to);
-
-                  // A "direct branch" skips the familiar loop order entirely.
-                  var isBranch = i >= 3;
-
-                  return React.createElement("button", { key: i, type: "button", "data-rc-process": i, onClick: function () { upd('selectedProcess', proc); },
-
-                    "aria-pressed": !!isActive,
-                    "aria-label": proc.label + ". " + processFromTo + (isBranch ? ". " + __alloT('stem.rocks.process_direct_branch','direct branch') : ""),
-
-                    className: "min-w-0 p-2 rounded-lg text-left border transition-colors motion-reduce:transition-none " + (isActive ? 'bg-orange-100 border-orange-500 shadow-md' : 'bg-slate-50 border-slate-200 hover:bg-orange-50 active:scale-[0.97]')
-
-                  },
-
-                    React.createElement("p", { className: "text-sm font-bold break-words " + (isActive ? 'text-orange-800' : 'text-slate-700') }, proc.emoji + " " + proc.label),
-
-                    // Show the two rock families rather than only naming them, so
-                    // the pathway reads at a glance and matches the textures the
-                    // transformation machine uses.
-                    React.createElement("div", { className: "flex items-center gap-1 my-1" },
-                      rcFamilyChip(h, 'pf' + i, proc.from, 22),
-                      React.createElement("span", { className: "text-sm font-black text-slate-600" }, "→"),
-                      rcFamilyChip(h, 'pt' + i, proc.to, 22)
-                    ),
-
-                    React.createElement("p", { className: "text-sm text-slate-700 break-words" }, processFromTo),
-
-                    isBranch && React.createElement("p", { className: "text-sm font-bold text-violet-800 mt-0.5" }, __alloT('stem.rocks.process_direct_branch', "direct branch"))
-
-                  );
-
-                })
-
-              ),
-
-              d.selectedProcess && React.createElement("div", { className: "mt-2 p-3 bg-orange-50 rounded-lg border border-orange-300 animate-in slide-in-from-bottom" },
-
-                // Larger from → to figure: the selected pathway was described in
-                // prose with nothing to look at.
-                React.createElement("div", { className: "flex items-center gap-3 mb-2" },
-                  React.createElement("div", { className: "rounded-lg border border-slate-400 bg-white p-0.5" }, rcFamilyChip(h, 'selFrom', d.selectedProcess.from, 40)),
-                  React.createElement("div", { className: "text-center" },
-                    React.createElement("div", { className: "text-lg leading-none", "aria-hidden": true }, d.selectedProcess.emoji),
-                    React.createElement("div", { className: "text-sm font-black text-orange-800" }, "→")
-                  ),
-                  React.createElement("div", { className: "rounded-lg border border-slate-400 bg-white p-0.5" }, rcFamilyChip(h, 'selTo', d.selectedProcess.to, 40)),
-                  React.createElement("p", { className: "text-sm font-black text-orange-900 ml-1" }, d.selectedProcess.label)
-                ),
-
-                React.createElement("p", { className: "text-sm text-orange-900 leading-relaxed" }, d.selectedProcess.desc)
-
-              )
-
-            ),
-
-            // ── Branching-network + common-myths note ──
-            React.createElement("div", { className: "mt-3 p-3 rounded-lg border border-violet-200 bg-violet-50 text-sm text-violet-900 leading-relaxed" },
-              React.createElement("p", { className: "font-bold mb-1" }, "🔀 " + __alloT('stem.rocks.branching_network_title', "A branching network, not a one-way circle")),
-              React.createElement("p", { className: "mb-2" }, __alloT('stem.rocks.branching_network_body', "ANY rock can become ANY other rock — the diagram's 6 arrows show every path. Which one happens depends on the process (the geological agent), not on a fixed order.")),
-              React.createElement("p", { className: "font-bold mb-1" }, "⚠ " + __alloT('stem.rocks.common_myths', "Common myths")),
-              React.createElement("ul", { className: "list-disc pl-4 space-y-0.5" },
-                React.createElement("li", null, __alloT('stem.rocks.myth_rocks_never_change', "“Rocks never change.” They change constantly — just over thousands to millions of years.")),
-                React.createElement("li", null, __alloT('stem.rocks.myth_one_way', "“The cycle only goes one way.” It can run in any direction (follow the arrows).")),
-                React.createElement("li", null, __alloT('stem.rocks.myth_soil_is_rock', "“Soil is a rock.” Soil is weathered rock plus organic matter — not a rock itself.")),
-                React.createElement("li", null, __alloT('stem.rocks.myth_lava_magma', "“Lava and magma are the same.” Magma is molten rock UNDERGROUND; once it erupts it's lava."))
-              )
-            ),
-
-            // ══ Rock Transformation Machine ══
-            // Wrapped in an IIFE so the scene builder and the run handler can be
-            // plain statements instead of being inlined into an argument list.
-            (function () {
-
-              var mSpecId = d.startingRock || 'granite';
-              // Guard against state saved by the OLD machine, which stored a rock
-              // FAMILY ('igneous') where a named specimen id now belongs.
-              if (!RC_TRANSFORMS[mSpecId]) {
-                mSpecId = mSpecId === 'sedimentary' ? 'shale' : mSpecId === 'metamorphic' ? 'slate' : 'granite';
-              }
-              var mSpec = rcSpecimen(mSpecId);
-              var mAgent = rcAgent(d.geologicalAgent);
-              var mPreview = mAgent ? rcLookup(mSpecId, mAgent.id) : null;
-              var running = !!d.transformationAnimActive;
-              var prog = running ? (d.transformationProgress || 0) : (d.transformationResult ? 100 : 0);
-              // Tool data persists across sessions, so a student can arrive with a
-              // result saved by the OLD machine — shaped { id, desc } rather than
-              // { product, family, conditions, ... }. Rendering that would print
-              // "undefined" into the panel, so treat a shapeless result as absent.
-              var result = (d.transformationResult && d.transformationResult.product) ? d.transformationResult : null;
-              // While a run is in flight the scene shows the run's OWN pairing, not
-              // whatever the dropdown currently says — changing the select mid-run
-              // must not rewrite the animation under the student.
-              var liveRec = running ? (d.transformationRun || mPreview) : (result || mPreview);
-              var liveSpec = rcSpecimen((running && d.transformationRun ? d.transformationRun.fromId : null) || (result ? result.fromId : null) || mSpecId);
-              // ── The journey: each step a specimen, an agent and what it became ──
-              var journey = rcJourneySteps;
-              var famOf = function (id) { return rcSpecimen(id).family; };
-              var stepKind = function (st) {
-                var a = famOf(st.from), b = famOf(st.to);
-                return a === b ? 'stay' : RC_LOOP[a] === b ? 'loop' : 'branch';
-              };
-              var nextOf = function (rec) { return rec && RC_NEXT[rec.fromId] ? RC_NEXT[rec.fromId][rec.agentId] || null : null; };
-              var rcKeepGoing = function (event) {
-                var nx = nextOf(result);
-                if (!nx) return;
-                rcFocusAfter(event,'[data-rc-machine] select');
-                // A run from somewhere else starts a new journey.
-                var base = journey.length && journey[journey.length - 1].to === result.fromId ? journey : [];
-                updMulti({ rcJourney: base.concat([{ from: result.fromId, agent: result.agentId, to: nx }]), startingRock: nx, geologicalAgent: null,
-                  transformationAnimActive: false, transformationProgress: 0, transformationResult: null, transformationRun: null });
-                sfxRockClick();
-              };
-
-              // ── Stage caption ──
-              var stageIdx = Math.min(3, Math.floor(prog / 25));
-              var stageText = (liveRec && liveRec.stages) ? liveRec.stages[stageIdx] : '';
-
-              // ── SVG scene: input specimen → process chamber → product ──
-              // Deterministic geometry only (index-driven, never Math.random), so a
-              // re-render at the same progress redraws exactly the same frame.
-              var rcScene = function () {
-                var W = 340, H = 124;
-                var inX = 6, outX = 248, swW = 86, swY = 26, swH = 70;
-                var agentId = mAgent ? mAgent.id : null;
-                var outFamily = liveRec ? liveRec.family : 'igneous';
-                var outTexture = liveRec ? liveRec.texture : 'crystalline';
-                var inOpacity = prog < 50 ? 1 : Math.max(0.18, 1 - (prog - 50) / 50);
-                var outOpacity = prog <= 50 ? 0 : (prog - 50) / 50;
-                var fx = [];
-                var i;
-                var midX = 104, midW = 132;
-
-                // Chamber shell
-                fx.push(h('rect', { key: 'chamber', x: midX, y: swY - 6, width: midW, height: swH + 12, rx: 9, fill: '#0f172a', opacity: 0.06, stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '4 3' }));
-
-                if (agentId === 'melting_cooling') {
-                  // Rising melt: blobs climb and brighten with progress.
-                  for (i = 0; i < 9; i++) {
-                    var ph = ((prog * 1.6) + i * 34) % 100;
-                    var bx = midX + 14 + ((i * 29) % (midW - 28));
-                    var by = swY + swH - (ph / 100) * (swH - 6);
-                    fx.push(h('circle', { key: 'melt' + i, cx: bx, cy: by, r: 2.6 + (i % 3), fill: i % 2 ? '#f59e0b' : '#ef4444', opacity: 0.25 + 0.55 * (prog / 100) * (1 - ph / 140) }));
-                  }
-                  fx.push(h('rect', { key: 'pool', x: midX + 6, y: swY + swH - 12, width: midW - 12, height: 10, rx: 5, fill: '#dc2626', opacity: 0.15 + 0.5 * (prog / 100) }));
-                } else if (agentId === 'heat_pressure') {
-                  // Opposing squeeze: arrows converge as progress rises.
-                  //
-                  // The two arrowheads used to point AWAY from each other —
-                  // outward, at the top and bottom edges. That is tension, the
-                  // opposite of what "Heat & Press" means, on the tool's central
-                  // animation for metamorphism. Their POSITIONS converged, which
-                  // is what the comment described and what made it look right at
-                  // a glance; only the heads were reversed.
-                  //
-                  // The raw path has its tip at the anchor and its shaft ABOVE,
-                  // so un-rotated it points down. Anchoring the top arrow at the
-                  // low end of its footprint and rotating the bottom one about
-                  // its own tip keeps both footprints exactly where they were and
-                  // turns both heads inward.
-                  var sq = (prog / 100) * 14;
-                  var arrX = midX + midW / 2;
-                  var topTip = swY + 12 + sq;
-                  var botTip = swY + swH - 12 - sq;
-                  fx.push(h('path', { key: 'arrTop', d: 'M' + arrX + ',' + topTip + ' l-9,-9 h5 v-7 h8 v7 h5 z', fill: '#b45309', opacity: 0.85 }));
-                  fx.push(h('path', { key: 'arrBot', d: 'M' + arrX + ',' + botTip + ' l-9,-9 h5 v-7 h8 v7 h5 z', fill: '#b45309', opacity: 0.85, transform: 'rotate(180 ' + arrX + ' ' + botTip + ')' }));
-                  for (i = 0; i < 5; i++) {
-                    var wy = swY + 12 + i * ((swH - 24) / 4);
-                    fx.push(h('path', { key: 'sq' + i, d: 'M' + (midX + 14) + ',' + wy + ' Q' + (midX + midW / 2) + ',' + (wy - 4 - (prog / 100) * 5) + ' ' + (midX + midW - 14) + ',' + wy, fill: 'none', stroke: '#f97316', strokeWidth: 1.6, opacity: 0.3 + 0.5 * (prog / 100) }));
-                  }
-                } else if (agentId === 'weathering_erosion') {
-                  // Rain plus grains detaching and settling into a growing bed.
-                  for (i = 0; i < 10; i++) {
-                    var rp = ((prog * 2.1) + i * 27) % 100;
-                    var rx = midX + 12 + ((i * 31) % (midW - 24));
-                    fx.push(h('line', { key: 'rain' + i, x1: rx, y1: swY + (rp / 100) * (swH - 16), x2: rx - 2, y2: swY + (rp / 100) * (swH - 16) + 7, stroke: '#0ea5e9', strokeWidth: 1.4, opacity: 0.45 }));
-                  }
-                  for (i = 0; i < 12; i++) {
-                    var gp = ((prog * 1.4) + i * 23) % 100;
-                    fx.push(h('circle', { key: 'grain' + i, cx: midX + 16 + ((i * 37) % (midW - 32)), cy: swY + 6 + (gp / 100) * (swH - 18), r: 1.5, fill: '#a16207', opacity: 0.65 }));
-                  }
-                  fx.push(h('rect', { key: 'bed', x: midX + 8, y: swY + swH - 4 - (prog / 100) * 9, width: midW - 16, height: 4 + (prog / 100) * 9, rx: 2, fill: '#b45309', opacity: 0.5 }));
-                } else {
-                  // #cbd5e1 on the slate-50 panel is 1.42:1 — the machine's own
-                  // call to action was the palest thing on the screen, and it is
-                  // the one instruction a student needs before anything happens.
-                  // #475569 is 6.4:1 on the same panel and matches the family
-                  // captions above and below it.
-                  fx.push(h('text', { key: 'hint', x: midX + midW / 2, y: swY + swH / 2 + 4, textAnchor: 'middle', fontSize: '10', fontWeight: '600', fill: '#475569' }, __alloT('stem.rocks.machine_pick_agent', 'Pick an agent of change')));
-                }
-
-                return h('svg', {
-                  viewBox: '0 0 ' + W + ' ' + H,
-                  width: '100%',
-                  role: 'img',
-                  'aria-label': (liveRec
-                    ? __alloFill(__alloT('stem.rock_cycle.a11y_scene_produces', '{rock} {verb} produces {product}. {stage}'), { rock: liveSpec.label, verb: mAgent ? mAgent.verb.toLowerCase() : '', product: liveRec.product, stage: stageText ? __alloFill(__alloT('stem.rock_cycle.a11y_scene_stage', 'Stage: {stage}.'), { stage: stageText }) : '' })
-                    : __alloFill(__alloT('stem.rock_cycle.a11y_scene_loaded', '{rock} loaded. Choose an agent of change to begin.'), { rock: liveSpec.label })),
-                  className: 'block w-full h-auto',
-                  style: { maxHeight: '190px' }
-                },
-                  // Input specimen. Deliberately rcSwatch and NOT the sibling's
-                  // rkRockSwatch: the two are not duplicate renderers. rcSwatch
-                  // tiles a fixed box to show grain FABRIC, which is what this
-                  // machine teaches (and what the >90% coverage test pins for the
-                  // "no pore space" claim); rkRockSwatch draws a hand-specimen
-                  // silhouette for identification, which leaves most of the box
-                  // empty. Swapping it dropped grain coverage to 23.6%.
-                  rcSwatch(h, 'in', liveSpec.texture, liveSpec.family, inX + 4, swY, swW, swH, inOpacity),
-                  h('text', { key: 'inLbl', x: inX + 4 + swW / 2, y: swY + swH + 15, textAnchor: 'middle', fontSize: '10', fontWeight: '700', fill: '#334155' }, liveSpec.label),
-                  h('text', { key: 'inFam', x: inX + 4 + swW / 2, y: swY - 10, textAnchor: 'middle', fontSize: '8', fontWeight: '700', fill: '#475569' }, liveSpec.family.toUpperCase()),
-                  // Process chamber
-                  h('g', { key: 'fx' }, fx),
-                  h('text', { key: 'agLbl', x: 104 + 66, y: swY - 10, textAnchor: 'middle', fontSize: '8', fontWeight: '700', fill: '#475569' }, mAgent ? mAgent.short.toUpperCase() : ''),
-                  // Arrows
-                  h('path', { key: 'a1', d: 'M96,' + (swY + swH / 2) + ' l0,-5 l8,5 l-8,5 z', fill: '#78716c' }),
-                  h('path', { key: 'a2', d: 'M240,' + (swY + swH / 2) + ' l0,-5 l8,5 l-8,5 z', fill: '#78716c', opacity: prog > 50 ? 1 : 0.3 }),
-                  // Product
-                  outOpacity > 0 ? rcSwatch(h, 'out', outTexture, outFamily, outX, swY, swW, swH, outOpacity) : h('rect', { key: 'outGhost', x: outX, y: swY, width: swW, height: swH, rx: 7, fill: 'none', stroke: '#cbd5e1', strokeWidth: 1.5, strokeDasharray: '5 4' }),
-                  h('text', { key: 'outLbl', x: outX + swW / 2, y: swY + swH + 15, textAnchor: 'middle', fontSize: '10', fontWeight: '700', fill: outOpacity > 0.4 ? '#334155' : '#64748b' },
-                    outOpacity > 0.4 && liveRec ? liveRec.product.split(' → ')[0].split(' or ')[0] : '?'),
-                  h('text', { key: 'outFam', x: outX + swW / 2, y: swY - 10, textAnchor: 'middle', fontSize: '8', fontWeight: '700', fill: '#475569' }, outOpacity > 0.4 && liveRec ? liveRec.family.toUpperCase() : '')
-                );
-              };
-
-              // ── Run handler ──
-              var runMachine = function () {
-                if (d.transformationAnimActive) return;
-                if (!mAgent) return;
-                var rec = rcLookup(mSpecId, mAgent.id);
-                if (!rec) return;
-
-                rcStopTransformTimer();
-
-                if (mAgent.id === 'melting_cooling') sfxRockMelt();
-                else if (mAgent.id === 'heat_pressure') sfxRockCrack();
-                else sfxRockCool();
-
-                var runRec = Object.assign({}, rec, { fromId: mSpecId, fromLabel: mSpec.label, agentId: mAgent.id, agentShort: mAgent.short });
-
-                // Every completion path routes through here, and the whole body is
-                // guarded — a throw inside the award logic must never be able to
-                // leave transformationAnimActive stuck TRUE again (that is exactly
-                // how the old machine wedged: an unguarded ReferenceError at 100%
-                // left the button permanently disabled).
-                var finish = function () {
-                  try {
-                    // Functional update: `d` here is the click-time snapshot, so
-                    // reading the run counter off it would drop concurrent writes.
-                    setLabToolData(function (prev) {
-                      var rc = Object.assign({}, (prev && prev.rockCycle) || {});
-                      rc.transformationAnimActive = false;
-                      rc.transformationProgress = 100;
-                      rc.transformationResult = runRec;
-                      rc.transformationRun = null;
-                      rc.transformsRun = (rc.transformsRun || 0) + 1;
-                      return Object.assign({}, prev, { rockCycle: rc });
-                    });
-                  } catch (e) {
-                    try { upd('transformationAnimActive', false); } catch (e2) {}
-                  }
-                  try { awardCycleInteraction(); } catch (e) { console.error('[rockCycle] challenge award failed', e); }
-                  try {
-                    if (typeof announceToSR === 'function') {
-                      announceToSR(mSpec.label + ' ' + mAgent.verb.toLowerCase() + ' produced ' + rec.product + '. ' + rec.change);
-                    }
-                  } catch (e) {}
-                };
-
-                var reduced = false;
-                try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
-
-                updMulti({
-                  transformationAnimActive: !reduced,
-                  transformationProgress: reduced ? 100 : 0,
-                  transformationResult: null,
-                  transformationRun: reduced ? null : runRec
-                });
-
-                // WCAG 2.3.3 — honour reduced motion by jumping straight to the result.
-                if (reduced) { finish(); return; }
-
-                var p = 0;
-                _rcTransformTimer = setInterval(function () {
-              if (typeof document !== 'undefined' && document.hidden) return;
-                  p += 5;
-                  if (p >= 100) {
-                    rcStopTransformTimer();
-                    finish();
-                  } else {
-                    upd('transformationProgress', p);
-                  }
-                }, 100);
-              };
-
-              // Cross-tool challenge credit for using the cycle simulator. Kept in a
-              // named function so runMachine's happy path stays readable, and so a
-              // failure here cannot strand the machine.
-              var awardCycleInteraction = function () {
-                setLabToolData(function (prev) {
-                  var r = Object.assign({}, (prev && prev.rocks) || {});
-                  r.cycleInteractions = (r.cycleInteractions || 0) + 1;
-
-                  var completed = r.completedChallenges || [];
-                  var newlyCompleted = [];
-                  var pointsEarned = 0;
-
-                  for (var ci = 0; ci < ROCKS_CHALLENGES.length; ci++) {
-                    var ch = ROCKS_CHALLENGES[ci];
-                    if (completed.indexOf(ch.id) === -1 && ch.check(r)) {
-                      newlyCompleted.push(ch);
-                      pointsEarned += (ch.rp || 0);
-                    }
-                  }
-
-                  if (newlyCompleted.length > 0) {
-                    r.completedChallenges = completed.concat(newlyCompleted.map(function (c) { return c.id; }));
-                    r.researchPoints = (r.researchPoints || 0) + pointsEarned;
-                    r.totalRP = (r.totalRP || 0) + pointsEarned;
-                    sfxRockCorrect();
-                    if (typeof addToast === 'function') {
-                      newlyCompleted.forEach(function (c) {
-                        // addToast is (message, type) — the object form used here
-                        // before rendered as "[object Object]" in the toast.
-                        addToast('🏆 Challenge complete: ' + c.name + ' (+' + c.rp + ' RP)', 'success');
-                      });
-                    }
-                  }
-                  return Object.assign({}, prev, { rocks: r });
-                });
-              };
-
-              var chip = function (key, label, value) {
-                return h('div', { key: key, className: 'rounded-lg bg-white border border-orange-200 px-2.5 py-1.5' },
-                  h('div', { className: 'text-sm font-black uppercase tracking-wide text-orange-800' }, label),
-                  h('div', { className: 'text-sm font-semibold text-slate-800 leading-snug' }, value)
-                );
-              };
-
-              return React.createElement("div", { "data-rc-machine": true, className: "mt-4 border-t border-slate-200 pt-3" },
-                React.createElement("h4", { tabIndex: -1, "data-rc-section": "machine", className: "text-sm font-black text-orange-800 mb-2" + onHostInk },
-                  React.createElement("span", { "aria-hidden": true, style: { marginInlineEnd: "0.375rem" } }, "🔄"),
-                  React.createElement("span", null, __alloT('stem.rocks.transformation_machine_title', "Rock Transformation Machine"))
-                ),
-                React.createElement("p", { className: "text-sm text-slate-700 mb-3" + onHostInk },
-                  __alloT('stem.rocks.transformation_machine_intro2', "Load a named rock specimen, choose an agent of change, and run the machine. Each pairing produces a specific named product with its real conditions, timescale and field evidence.")
-                ),
-
-                // ── Controls ──
-                React.createElement("div", { "data-rc-machine-controls": true, className: "grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] mb-3" },
-                  React.createElement("div", null,
-                    React.createElement("label", { htmlFor: "rc-machine-specimen", className: "block text-sm font-bold text-slate-700 uppercase mb-1" + onHostInk }, __alloT('stem.rocks.starting_specimen', "Starting specimen")),
-                    React.createElement("select", {
-                      id: "rc-machine-specimen",
-                      value: mSpecId,
-                      disabled: running,
-                      onChange: function (e) { upd("startingRock", e.target.value); sfxRockClick(); },
-                      className: "w-full p-1.5 text-sm border border-slate-500 rounded-lg bg-white font-bold text-slate-800 disabled:opacity-60"
-                    },
-                      RC_SPECIMENS.map(function (s) {
-                        return React.createElement("option", { key: s.id, value: s.id }, rcSpecimen(s.id).label + ' (' + rcFamilyLabel(s.family) + ')');
-                      })
-                    )
-                  ),
-                  React.createElement("div", null,
-                    React.createElement("span", { id: "rc-agent-label", className: "block text-sm font-bold text-slate-700 uppercase mb-1" + onHostInk }, __alloT('stem.rocks.geological_agent', "Geological Agent")),
-                    React.createElement("div", { "data-rc-agent-options": true, className: "grid grid-cols-3 gap-1", role: "group", "aria-labelledby": "rc-agent-label" },
-                      RC_AGENTS.map(function (agent) {
-                        var isSel = d.geologicalAgent === agent.id;
-                        return React.createElement("button", {
-                          key: agent.id,
-                          "data-rc-agent": agent.id,
-                          type: "button",
-                          disabled: running,
-                          "aria-pressed": isSel,
-                          onClick: function () { upd("geologicalAgent", agent.id); sfxRockClick(); },
-                          className: "px-1 py-1.5 rounded text-sm font-black text-center border transition-colors motion-reduce:transition-none disabled:opacity-60 " +
-                            (isSel ? "bg-orange-700 border-orange-800 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-orange-500 hover:bg-orange-50")
-                        }, agent.icon + ' ' + rcAgent(agent.id).short);
-                      })
-                    )
-                  ),
-                  React.createElement("div", { "data-rc-machine-actions": true, className: "grid gap-2 min-w-0", style: { gridColumn: "1 / -1", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,16rem),1fr))" } },
-                    React.createElement("button", {
-                      type: "button",
-                      disabled: !mAgent,
-                      "aria-disabled": running || !mAgent,
-                      "aria-busy": running,
-                      "data-rc-run": true,
-                      onClick: runMachine,
-                      className: "flex-1 px-3 py-1.5 bg-orange-700 hover:bg-orange-800 text-white font-bold rounded-lg text-sm transition-colors motion-reduce:transition-none disabled:opacity-50 active:scale-[0.97]"
-                    }, running ? __alloT('stem.rocks.transforming_ellipsis', "Transforming...") : "⚡ " + __alloT('stem.rocks.transform_btn', "Transform!")),
-                    (result || running) && React.createElement("button", {
-                      type: "button",
-                      "data-rc-reset": true,
-                      title: __alloT('stem.rocks.machine_reset', "Reset machine"),
-                      "aria-label": __alloT('stem.rocks.machine_reset', "Reset machine"),
-                      onClick: function (event) {
-                        rcFocusAfter(event,'[data-rc-machine] select');
-                        rcStopTransformTimer();
-                        updMulti({ transformationAnimActive: false, transformationProgress: 0, transformationResult: null, transformationRun: null });
-                        sfxRockClick();
-                      },
-                      className: "min-w-0 max-w-full px-2 py-1.5 rounded-lg text-sm font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none"
-                    }, React.createElement("span", { "aria-hidden": true }, "↺"), " ", __alloT('stem.rocks.machine_reset', "Reset machine"))
-                  )
-                ),
-
-                // ── Pairing preview (before the run, so the choice is legible) ──
-                mPreview && !result && !running && React.createElement("p", { className: "text-sm text-slate-700 mb-2" + onHostInk },
-                  React.createElement("span", { className: "font-bold text-slate-900" + onHostInk }, mSpec.label),
-                  " + " + (mAgent ? mAgent.short : '') + " → ",
-                  React.createElement("span", { className: "font-bold text-orange-800" + onHostInk }, mPreview.product)
-                ),
-
-                // ── The journey so far ──
-                journey.length > 0 && (function () {
-                  var ids = [journey[0].from].concat(journey.map(function (st) { return st.to; }));
-                  var fams = {};
-                  ids.forEach(function (id) { fams[famOf(id)] = true; });
-                  var full = fams.igneous && fams.sedimentary && fams.metamorphic;
-                  var shortcuts = journey.filter(function (st) { return stepKind(st) === 'branch'; }).length;
-                  var chip = function (id, key, now) {
-                    var sp = rcSpecimen(id);
-                    return React.createElement("span", { key: key, className: "inline-flex flex-col items-center gap-0.5", "data-rc-journey-rock": id + (now ? ':now' : '') },
-                      React.createElement("svg", { width: 44, height: 34, viewBox: '0 0 44 34', "aria-hidden": true, className: "rounded-md", style: { outline: now ? '2px solid #c2410c' : 'none', outlineOffset: 2 } },
-                        rcSwatch(h, 'jr' + key, sp.texture, sp.family, 1, 1, 42, 32, 1)),
-                      React.createElement("span", { className: "text-sm font-black text-slate-900 leading-none" }, sp.label));
-                  };
-                  var parts = [chip(ids[0], 'c0', ids.length === 1)];
-                  journey.forEach(function (st, i) {
-                    var ag = rcAgent(st.agent), rec = rcLookup(st.from, st.agent);
-                    var kind = stepKind(st);
-                    parts.push(React.createElement("span", { key: 'a' + i, className: "inline-flex flex-col items-center px-1", "data-rc-journey-step": st.from + '>' + st.agent + '>' + st.to + ':' + kind,
-                      title: (rec ? rec.product + ' · ' + rec.time : '') },
-                      React.createElement("span", { className: "text-base leading-none", "aria-hidden": true }, ag ? ag.icon : ''),
-                      React.createElement("span", { "aria-hidden": true, className: "text-lg font-black leading-none", style: { color: kind === 'branch' ? '#7c3aed' : '#c2410c' } }, '\u2192'),
-                      React.createElement("span", { className: "text-sm font-bold leading-none " + (kind === 'branch' ? "text-violet-800" : kind === 'stay' ? "text-slate-600" : "text-orange-800") },
-                        kind === 'branch' ? __alloT('stem.rock_cycle.jr_shortcut', 'shortcut') : kind === 'stay' ? __alloT('stem.rock_cycle.jr_stay', 'same family') : __alloT('stem.rock_cycle.jr_loop', 'next in the loop'))));
-                    parts.push(chip(st.to, 'c' + (i + 1), i === journey.length - 1));
-                  });
-                  return React.createElement("div", { className: "mb-2 rounded-xl border border-orange-200 bg-gradient-to-r from-orange-50 via-amber-50 to-violet-50 p-2.5", "data-rc-journey": journey.length + ':' + (full ? 'full' : 'part'),
-                    role: "group", "aria-label": __alloT('stem.rock_cycle.jr_title', 'Your rock\'s journey') + ': ' + ids.map(function (id) { return rcSpecimen(id).label; }).join(', ') },
-                    React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-1.5" },
-                      React.createElement("span", { className: "text-sm font-black text-orange-900" }, "\u{1F9ED} " + __alloT('stem.rock_cycle.jr_title', 'Your rock\'s journey')),
-                      React.createElement("span", { className: "text-sm text-slate-700" }, journey.length + ' ' + (journey.length === 1 ? __alloT('stem.rock_cycle.jr_step', 'step') : __alloT('stem.rock_cycle.jr_steps', 'steps')) + ', ' + __alloT('stem.rock_cycle.jr_each_time', 'each taking thousands to millions of years')),
-                      React.createElement("button", { type: "button", "data-rc-journey-reset": true, onClick: function () { upd('rcJourney', []); sfxRockClick(); },
-                        className: "ml-auto text-sm font-bold text-slate-800 underline hover:text-slate-950" }, __alloT('stem.rock_cycle.jr_new', 'Start a new journey'))),
-                    React.createElement("div", { className: "flex flex-wrap items-end gap-1" }, parts),
-                    React.createElement("div", { className: "flex flex-wrap gap-1.5 mt-2 text-sm" },
-                      ['igneous', 'sedimentary', 'metamorphic'].map(function (f) {
-                        var been = !!fams[f];
-                        var rt = ROCKS.find(function (r) { return r.id === f; });
-                        return React.createElement("span", { key: f, "data-rc-journey-fam": f + ':' + (been ? 'yes' : 'no'), className: "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-bold " + (been ? "bg-white border-slate-400 text-slate-900" : "bg-white/50 border-dashed border-slate-300 text-slate-600") },
-                          (been ? '\u2714 ' : '') + (rt ? rt.label : f));
-                      })),
-                    full ? React.createElement("p", { className: "mt-1.5 text-sm font-black text-emerald-800", "data-rc-journey-full": true }, "\u{1F504} " + __alloT('stem.rock_cycle.jr_full', 'A full trip: your rock has been igneous, sedimentary and metamorphic.')) : null,
-                    shortcuts > 0 ? React.createElement("p", { className: "mt-1 text-sm text-violet-900 leading-snug", "data-rc-journey-shortcuts": shortcuts },
-                      __alloT('stem.rock_cycle.jr_shortcuts', 'Shortcuts the one-way loop leaves out:') + ' ' + shortcuts + '. ' + __alloT('stem.rock_cycle.jr_shortcuts_why', 'Rock can skip a family: it does not have to go round in order.')) : null);
-                })(),
-
-                // ── Visual scene ──
-                React.createElement("div", { className: "rounded-xl border border-slate-300 bg-slate-50 p-2 mb-2" }, rcScene()),
-
-                // ── Progress + stage caption ──
-                (running || result) && React.createElement("div", { className: "mb-2" },
-                  React.createElement("div", {
-                    className: "w-full bg-slate-200 h-2.5 rounded-full overflow-hidden",
-                    role: "progressbar",
-                    "aria-valuenow": Math.round(prog),
-                    "aria-valuemin": 0,
-                    "aria-valuemax": 100,
-                    "aria-label": __alloT('stem.rocks.transformation_progress_aria', "Transformation progress")
-                  },
-                    React.createElement("div", { className: "bg-orange-700 h-full transition-all motion-reduce:transition-none duration-100", style: { width: prog + '%' } })
-                  ),
-                  stageText && React.createElement("p", { className: "mt-1 text-sm font-semibold text-slate-700" },
-                    React.createElement("span", { className: "text-orange-800 font-black" }, (stageIdx + 1) + '/4 '), stageText)
-                ),
-
-                // ── Result ──
-                result && React.createElement("div", { className: "p-3 bg-orange-50 border border-orange-300 rounded-lg animate-in slide-in-from-bottom" },
-                  React.createElement("div", { className: "flex items-start gap-2 mb-2" },
-                    React.createElement("span", { className: "text-2xl leading-none", "aria-hidden": true }, result.family === 'igneous' ? '🌋' : result.family === 'sedimentary' ? '🏖' : '💎'),
-                    React.createElement("div", { style: { minWidth: 0, flex: "1 1 0%" } },
-                      React.createElement("p", { className: "text-sm font-black text-orange-900" }, (result.fromLabel || mSpec.label) + " → " + result.product),
-                      React.createElement("p", { className: "text-sm font-bold text-slate-700" }, result.process)
-                    )
-                  ),
-                  React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2" },
-                    chip('cond', __alloT('stem.rocks.machine_conditions', "Conditions"), result.conditions),
-                    chip('time', __alloT('stem.rocks.machine_timescale', "Timescale"), result.time)
-                  ),
-                  React.createElement("p", { className: "text-sm text-slate-800 leading-relaxed mb-2" },
-                    React.createElement("span", { className: "font-black text-orange-900" }, __alloT('stem.rocks.machine_what_changes', "What changes: ")), result.change),
-                  React.createElement("p", { className: "text-sm text-slate-800 leading-relaxed" },
-                    React.createElement("span", { className: "font-black text-orange-900" }, __alloT('stem.rocks.machine_how_you_know', "How you'd know: ")), result.evidence),
-                  result.caveat && React.createElement("p", { className: "mt-2 text-sm text-slate-800 leading-relaxed bg-white border border-slate-300 rounded-lg p-2" },
-                    React.createElement("span", { className: "font-black text-slate-900" }, __alloT('stem.rocks.machine_model_limit', "Model limit: ")), result.caveat),
-                  nextOf(result)
-                    ? React.createElement("div", { className: "mt-2 flex flex-wrap items-center gap-2", "data-rc-keep-going": nextOf(result) },
-                        React.createElement("button", { type: "button", "data-rc-continue": true, onClick: rcKeepGoing,
-                          className: "px-3 py-1.5 min-h-[36px] rounded-lg bg-orange-700 hover:bg-orange-800 text-white text-sm font-black" },
-                          "\u21AA " + __alloT('stem.rock_cycle.jr_keep_going', 'Keep going with') + ' ' + rcSpecimen(nextOf(result)).label),
-                        React.createElement("span", { className: "text-sm text-slate-700" }, __alloT('stem.rock_cycle.jr_keep_hint', 'Put what it became back in the machine and follow one rock round the cycle.')))
-                    : React.createElement("p", { className: "mt-2 text-sm text-slate-800 leading-snug", "data-rc-journey-end": result.fromId + '>' + result.agentId },
-                        React.createElement("span", { className: "font-black" }, result.product + ': '),
-                        __alloT('stem.rock_cycle.jr_end', 'the machine has no specimen for this rock, so a journey stops here. Try another agent.'))
-                ),
-
-                // Specimen note keeps the dropdown meaningful even before a run.
-                !result && React.createElement("p", { className: "text-sm text-slate-700" + onHostInk },
-                  React.createElement("span", { className: "font-bold text-slate-900" + onHostInk }, mSpec.label + ': '), mSpec.note)
-              );
-            })(),
-
-            React.createElement("div", { className: "border-t border-slate-200 pt-3 mt-3" },
-              h('h4',{tabIndex:-1,'data-rc-section':'quiz',className:'mb-2 text-sm font-black text-slate-800'},__alloT('stem.rocks.quiz_mode','Quiz Mode')),
-              React.createElement("button", { type: "button", "aria-label": (_rcQuizSafe ? __alloT('stem.rocks.next_question','Next Question') : __alloT('stem.rocks.start_rock_cycle_quiz_aria','Start rock cycle quiz')), "data-rc-quiz": true,
-                onClick: function () {
-                  var RC_QS = [
-                    {
-                      q: __alloT('stem.rocks.rc_which_rock_type_forms_from_cooled_magma_lava', 'Which rock type forms from cooled magma/lava?'),
-                      a: t('stem.rocks.igneous', 'Igneous'),
-                      opts: [t('stem.rocks.igneous', 'Igneous'), t('stem.rocks.sedimentary', 'Sedimentary'), t('stem.rocks.metamorphic', 'Metamorphic')],
-                      concept: 'Igneous',
-                      wrongFeedback: [
-                        __alloT('stem.rocks.rc_correct_igneous_rocks_solidify_directly_from_cooled_magma', 'Correct! Igneous rocks solidify directly from cooled magma.'),
-                        __alloT('stem.rocks.rc_incorrect_sedimentary_rocks_form_from_accumulated_layer_deposits', 'Incorrect. Sedimentary rocks form from accumulated layer deposits.'),
-                        __alloT('stem.rocks.rc_incorrect_metamorphic_rocks_form_from_existing_rocks_altered', 'Incorrect. Metamorphic rocks form from existing rocks altered by heat and pressure.')
-                      ]
-                    },
-                    {
-                      q: __alloT('stem.rocks.rc_which_rock_type_often_contains_fossils', 'Which rock type often contains fossils?'),
-                      a: t('stem.rocks.sedimentary', 'Sedimentary'),
-                      opts: [t('stem.rocks.igneous', 'Igneous'), t('stem.rocks.sedimentary', 'Sedimentary'), t('stem.rocks.metamorphic', 'Metamorphic')],
-                      concept: 'Sedimentary',
-                      wrongFeedback: [
-                        __alloT('stem.rocks.rc_incorrect_magma_temperatures_destroy_fossil_evidence_in_igneous', 'Incorrect. Magma temperatures destroy fossil evidence in igneous rocks.'),
-                        __alloT('stem.rocks.rc_correct_fossils_are_preserved_in_layers_of_sedimentary', 'Correct! Fossils are preserved in layers of sedimentary rock.'),
-                        __alloT('stem.rocks.rc_incorrect_heat_and_pressure_deform_and_destroy_fossils', 'Incorrect. Heat and pressure deform and destroy fossils in metamorphic rocks.')
-                      ]
-                    },
-                    {
-                      q: __alloT('stem.rocks.rc_which_rock_type_forms_under_heat_and_pressure', 'Which rock type forms under heat and pressure?'),
-                      a: t('stem.rocks.metamorphic', 'Metamorphic'),
-                      opts: [t('stem.rocks.igneous', 'Igneous'), t('stem.rocks.sedimentary', 'Sedimentary'), t('stem.rocks.metamorphic', 'Metamorphic')],
-                      concept: 'Metamorphic',
-                      wrongFeedback: [
-                        __alloT('stem.rocks.rc_incorrect_igneous_rocks_form_from_cooling_magma_not', 'Incorrect. Igneous rocks form from cooling magma, not solid alteration.'),
-                        __alloT('stem.rocks.rc_incorrect_sedimentary_rocks_form_from_compaction_of_loose', 'Incorrect. Sedimentary rocks form from compaction of loose sediment.'),
-                        __alloT('stem.rocks.rc_correct_heat_and_pressure_change_pre_existing_rocks', 'Correct! Heat and pressure change pre-existing rocks into metamorphic ones.')
-                      ]
-                    },
-                    {
-                      q: __alloT('stem.rocks.rc_granite_is_an_example_of_which_rock_type', 'Granite is an example of which rock type?'),
-                      a: t('stem.rocks.igneous', 'Igneous'),
-                      opts: [t('stem.rocks.igneous', 'Igneous'), t('stem.rocks.sedimentary', 'Sedimentary'), t('stem.rocks.metamorphic', 'Metamorphic')],
-                      concept: 'Igneous',
-                      wrongFeedback: [
-                        __alloT('stem.rocks.rc_correct_granite_is_a_coarse_grained_intrusive_igneous', 'Correct! Granite is a coarse-grained intrusive igneous rock.'),
-                        __alloT('stem.rocks.rc_incorrect_granite_crystallizes_from_magma_and_is_not', 'Incorrect. Granite crystallizes from magma and is not sedimentary.'),
-                        __alloT('stem.rocks.rc_incorrect_granite_is_igneous_its_metamorphic_equivalent_is', 'Incorrect. Granite is igneous; its metamorphic equivalent is gneiss.')
-                      ]
-                    },
-                    {
-                      q: __alloT('stem.rocks.rc_marble_forms_from_which_rock', 'Marble forms from which rock?'),
-                      a: __alloT('stem.rocks.rcopt_limestone_sedimentary', 'Limestone (sedimentary)'),
-                      opts: [__alloT('stem.rocks.rcopt_granite_igneous_coarse', 'Granite (igneous, coarse)'), __alloT('stem.rocks.rcopt_limestone_sedimentary', 'Limestone (sedimentary)'), __alloT('stem.rocks.rcopt_basalt_igneous', 'Basalt (igneous)')],
-                      concept: 'Metamorphic',
-                      wrongFeedback: [
-                        __alloT('stem.rocks.rc_incorrect_granite_transforms_into_gneiss', 'Incorrect. Granite transforms into gneiss.'),
-                        __alloT('stem.rocks.rc_correct_limestone_transforms_into_marble_under_metamorphism', 'Correct! Limestone transforms into marble under metamorphism.'),
-                        __alloT('stem.rocks.rc_incorrect_basalt_transforms_into_greenstone_or_amphibolite', 'Incorrect. Basalt transforms into greenstone or amphibolite.')
-                      ]
-                    },
-                    {
-                      q: __alloT('stem.rocks.rc_what_breaks_rocks_into_sediment', 'What breaks rocks into sediment?'),
-                      a: __alloT('stem.rocks.ls_weathering', 'Weathering & erosion'),
-                      opts: [__alloT('stem.rocks.rcopt_heat_and_pressure_at_depth', 'Heat & pressure at depth'), __alloT('stem.rocks.ls_weathering', 'Weathering & erosion'), __alloT('stem.rocks.ls_melting', 'Melting')],
-                      concept: 'Lithification',
-                      wrongFeedback: [
-                        __alloT('stem.rocks.rc_incorrect_heat_and_pressure_trigger_metamorphic_alteration', 'Incorrect. Heat and pressure trigger metamorphic alteration.'),
-                        __alloT('stem.rocks.rc_correct_wind_water_and_ice_weather_rocks_down', 'Correct! Wind, water, and ice weather rocks down into sediment particles.'),
-                        __alloT('stem.rocks.rc_incorrect_melting_creates_magma_which_forms_igneous_rocks', 'Incorrect. Melting creates magma, which forms igneous rocks.')
-                      ]
-                    },
-                    {
-                      q: __alloT('stem.rocks.rc_what_must_happen_for_metamorphic_rock_to_become', 'What must happen for metamorphic rock to become igneous?'),
-                      a: __alloT('stem.rocks.rcopt_it_must_melt_then_cool', 'It must melt, then cool'),
-                      opts: [__alloT('stem.rocks.rcopt_it_must_be_weathered', 'It must be weathered'), __alloT('stem.rocks.rcopt_it_must_be_compressed_further', 'It must be compressed further'), __alloT('stem.rocks.rcopt_it_must_melt_then_cool', 'It must melt, then cool')],
-                      concept: 'Crystallization',
-                      wrongFeedback: [
-                        __alloT('stem.rocks.rc_incorrect_weathering_turns_metamorphic_rocks_into_sedimentary_ones', 'Incorrect. Weathering turns metamorphic rocks into sedimentary ones.'),
-                        __alloT('stem.rocks.rc_incorrect_compression_leads_to_metamorphism_not_igneous_rock', 'Incorrect. Compression leads to metamorphism, not igneous rock.'),
-                        __alloT('stem.rocks.rc_correct_metamorphic_rocks_must_melt_into_magma_then', 'Correct! Metamorphic rocks must melt into magma, then cool and solidify.')
-                      ]
-                    },
-                    {
-                      q: __alloT('stem.rocks.rc_what_is_the_mohs_scale_used_to_measure', 'What is the Mohs scale used to measure?'),
-                      a: __alloT('stem.rocks.rcopt_mineral_hardness', 'Mineral hardness'),
-                      opts: [__alloT('stem.rocks.rcopt_rock_age', 'Rock age'), __alloT('stem.rocks.rcopt_mineral_hardness', 'Mineral hardness'), __alloT('stem.rocks.rcopt_crystal_size_and_shape', 'Crystal size and shape')],
-                      concept: 'Hardness',
-                      wrongFeedback: [
-                        __alloT('stem.rocks.rc_incorrect_radiometric_dating_measures_rock_age_not_the', 'Incorrect. Radiometric dating measures rock age, not the Mohs scale.'),
-                        __alloT('stem.rocks.rc_correct_the_mohs_scale_rates_scratch_resistance_from', 'Correct! The Mohs scale rates scratch resistance from 1 to 10.'),
-                        __alloT('stem.rocks.rc_incorrect_crystallization_rate_determines_crystal_size', 'Incorrect. Crystallization rate determines crystal size.')
-                      ]
-                    },
-                    {
-                      q: __alloT('stem.rocks.rc_which_rock_is_used_for_countertops', 'Which rock is used for countertops?'),
-                      a: t('stem.rocks.granite', 'Granite'),
-                      opts: [t('stem.rocks.sandstone', 'Sandstone'), t('stem.rocks.granite', 'Granite'), t('stem.rocks.slate', 'Slate')],
-                      concept: 'Igneous',
-                      wrongFeedback: [
-                        __alloT('stem.rocks.rc_incorrect_sandstone_is_too_porous_for_durable_countertops', 'Incorrect. Sandstone is too porous for durable countertops.'),
-                        __alloT('stem.rocks.rc_correct_granite_is_extremely_hard_heat_resistant_and', 'Correct! Granite is extremely hard, heat-resistant, and durable.'),
-                        __alloT('stem.rocks.rc_incorrect_slate_is_used_for_roofing_and_writing', 'Incorrect. Slate is used for roofing and writing boards, not typically heavy kitchen countertops.')
-                      ]
-                    },
-                    {
-                      q: __alloT('stem.rocks.rc_the_white_cliffs_of_dover_are_made_of', 'The White Cliffs of Dover are made of which sedimentary rock?'),
-                      a: t('stem.rocks.chalk', 'Chalk'),
-                      opts: [t('stem.rocks.sandstone', 'Sandstone'), t('stem.rocks.limestone', 'Limestone'), t('stem.rocks.chalk', 'Chalk')],
-                      concept: 'Sedimentary',
-                      wrongFeedback: [
-                        __alloT('stem.rocks.rc_incorrect_sandstone_is_granular_and_not_white_chalky', 'Incorrect. Sandstone is granular and not white/chalky.'),
-                        __alloT('stem.rocks.rc_incorrect_limestone_is_related_but_the_cliffs_are', 'Incorrect. Limestone is related, but the cliffs are specifically soft chalk.'),
-                        __alloT('stem.rocks.rc_correct_the_cliffs_are_made_of_chalk_formed', 'Correct! The cliffs are made of chalk, formed from marine micro-fossils.')
-                      ]
-                    }
-                  ];
-
-                  // Draw from the questions NOT yet asked. A plain random pick
-                  // over ten questions repeats constantly — pressing "Next
-                  // Question" had a one-in-ten chance of serving the identical
-                  // question straight back, and a ten-press run showed about six
-                  // distinct ones. Refill once the bag is empty so the quiz
-                  // never runs out.
-                  // A saved quiz is INPUT and every read below gates on truthiness,
-                  // which a string passes; .asked/.score then come back undefined.
-                  var rcAsked = (_rcQuizSafe && typeof _rcQuizSafe === 'object' && Array.isArray(_rcQuizSafe.asked) ? _rcQuizSafe.asked : []);
-                  var rcPool = RC_QS.filter(function (item) { return rcAsked.indexOf(item.q) === -1; });
-                  if (!rcPool.length) { rcAsked = []; rcPool = RC_QS; }
-                  var q = rcPool[Math.floor(Math.random() * rcPool.length)];
-                  upd('rcQuiz', { q: q.q, a: q.a, opts: q.opts, wrongFeedback: q.wrongFeedback, concept: q.concept, answered: false, score: (_rcQuizSafe && typeof _rcQuizSafe === 'object' && typeof _rcQuizSafe.score === 'number' ? _rcQuizSafe.score : 0), asked: rcAsked.concat([q.q]) });
-                }, className: "px-3 py-1.5 rounded-lg text-sm font-bold " + (_rcQuizSafe ? 'bg-orange-100 text-orange-700' : 'bg-orange-700 text-white') + " transition-all motion-reduce:transition-none"
-              }, _rcQuizSafe ? "🔄 " + __alloT('stem.rocks.next_question', "Next Question") : "🧠 " + __alloT('stem.rocks.start_rock_cycle_quiz_aria', "Start rock cycle quiz")),
-
-              _rcQuizSafe && _rcQuizSafe.score > 0 && React.createElement("span", { className: "ml-2 text-sm font-bold text-emerald-800" }, "⭐ " + _rcQuizSafe.score + " " + __alloT('stem.rocks.correct_count_suffix', "correct")),
-
-              _rcQuizSafe && React.createElement("div", { className: "mt-2 bg-orange-50 rounded-lg p-3 border border-orange-200" },
-                React.createElement("p", { className: "text-sm font-bold text-orange-800 mb-2" }, _rcQuizSafe.q),
-                React.createElement("div", { className: "grid grid-cols-1 gap-2 animate-in fade-in" },
-                  _rcQuizSafe.opts.map(function (opt, i) {
-                    var isCorrect = opt === _rcQuizSafe.a;
-                    var wasChosen = _rcQuizSafe.chosen === opt;
-                    var cls = !_rcQuizSafe.answered ? 'transition-colors motion-reduce:transition-none bg-white border-slate-200 hover:border-orange-400' : isCorrect ? 'bg-emerald-100 border-emerald-600 text-emerald-800' : wasChosen ? 'bg-red-100 border-red-600 text-red-800' : 'bg-slate-50 border-slate-200 opacity-50';
-
-                    return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.rocks.select_answer_label', "Select answer: ") + opt,
-                      key: opt, disabled: _rcQuizSafe.answered, onClick: function () {
-                        var correct = opt === _rcQuizSafe.a;
-                        upd('rcQuiz', Object.assign({}, _rcQuizSafe, { answered: true, chosen: opt, chosenIdx: i, score: _rcQuizSafe.score + (correct ? 1 : 0) }));
-                        if (correct) {
-                          sfxRockCorrect();
-                        } else {
-                          sfxRockCrack();
-                        }
-                        if (typeof addToast === 'function') {
-                          addToast(correct ? '✅ Correct!' : '❌ Incorrect', correct ? 'success' : 'error');
-                        }
-                      }, className: "px-3 py-2 rounded-lg text-sm font-bold border-2 transition-all motion-reduce:transition-none " + cls
-                    }, opt);
-                  })
-                ),
-                _rcQuizSafe.answered && React.createElement("div", { className: "mt-3 space-y-2 animate-in slide-in-from-bottom-1" },
-                  React.createElement("div", { className: "p-3 rounded-lg text-sm leading-relaxed bg-white border border-slate-200 text-slate-700" },
-                    _rcQuizSafe.wrongFeedback ? _rcQuizSafe.wrongFeedback[_rcQuizSafe.opts.indexOf(_rcQuizSafe.chosen)] : (_rcQuizSafe.chosen === _rcQuizSafe.a ? __alloT('stem.rocks.correct_exclaim', 'Correct!') : __alloT('stem.rocks.incorrect', 'Incorrect.'))
-                  ),
-                  _rcQuizSafe.concept && ROCKS_VOCAB[_rcQuizSafe.concept] && (function() {
-                    var rState = labToolData.rocks || {};
-                    var studied = (rState.vocabLookedUp || []).indexOf(_rcQuizSafe.concept) !== -1;
-                    return React.createElement("div", { className: "p-2.5 rounded-lg bg-orange-100 border border-orange-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3" },
-                      React.createElement("div", { className: "flex-1" },
-                        React.createElement("p", { className: "text-sm font-bold text-orange-800" }, "🔍 " + __alloT('stem.rocks.concept_focus_label', "Concept Focus: ") + rkVocabTerm(__alloT, _rcQuizSafe.concept)),
-                        React.createElement("p", { className: "text-sm text-slate-600 mt-0.5 leading-relaxed" }, rkVocabDef(__alloT, _rcQuizSafe.concept))
-                      ),
-                      !studied && React.createElement("button", { type: 'button',
-                        onClick: function() {
-                          setLabToolData(function(prev) {
-                            var r = Object.assign({}, (prev && prev.rocks) || {});
-                            var list = r.vocabLookedUp || [];
-                            var newList = list.concat([_rcQuizSafe.concept]);
-                            r.vocabLookedUp = newList;
-                            
-                            var completed = r.completedChallenges || [];
-                            var newlyCompleted = [];
-                            var pointsEarned = 0;
-                            
-                            var typesExploredCheck = Object.keys(r.typesViewed || {}).length >= 3;
-                            var specimensCheck = Object.keys(r.rocksViewed || {}).length >= 5;
-                            var quizCheck = (r.quizScore || 0) >= 3;
-                            var vocabCheck = newList.length >= 3;
-                            var cycleCheck = (r.cycleInteractions || 0) >= 3;
-
-                            var challengeChecks = {
-                              types_explored: typesExploredCheck,
-                              specimens_examined: specimensCheck,
-                              quiz_ace: quizCheck,
-                              vocab_studied: vocabCheck,
-                              cycle_interact: cycleCheck
-                            };
-
-                            Object.keys(challengeChecks).forEach(function(cid) {
-                              if (completed.indexOf(cid) === -1 && challengeChecks[cid]) {
-                                newlyCompleted.push(cid);
-                                // findById is null-safe — challenge id drift no
-                                // longer crashes the unlock event; renames just
-                                // silently skip the rp award for that challenge.
-                                var ch = window.StemLab && window.StemLab.findById ? window.StemLab.findById(ROCKS_CHALLENGES, cid) : null;
-                                pointsEarned += ch ? (ch.rp || 0) : 0;
-                              }
-                            });
-
-                            if (newlyCompleted.length > 0) {
-                              r.completedChallenges = completed.concat(newlyCompleted);
-                              r.researchPoints = (r.researchPoints || 0) + pointsEarned;
-                              r.totalRP = (r.totalRP || 0) + pointsEarned;
-                              sfxRockCorrect();
-                            }
-                            return Object.assign({}, prev, { rocks: r });
-                          });
-                          sfxRockClick();
-                          if (typeof awardStemXP === 'function') awardStemXP(5, 'Concept studied: ' + _rcQuizSafe.concept);
-                          if (typeof addToast === 'function') addToast('📖 Concept studied: ' + _rcQuizSafe.concept + ' (+5 RP)', 'success');
-                        },
-                        className: "px-2 py-1 bg-orange-700 hover:bg-orange-800 text-white font-bold rounded text-sm shrink-0 self-start sm:self-center transition-all motion-reduce:transition-none hover:scale-105 active:scale-[0.97]"
-                      }, "📖 " + __alloT('stem.rocks.study_term', "Study Term (+5 RP)"))
-                    );
-                  })()
-                )
-              )
-            ),
-
-            React.createElement("button", { type: 'button', "aria-label": __alloT('stem.rocks.snapshot', "Snapshot"), onClick: () => { setToolSnapshots(prev => [...prev, { id: 'rc-' + Date.now(), tool: 'rockCycle', label: sel ? sel.label : t('stem.tools_menu.rock_cycle', 'Rock Cycle'), data: { ...d }, timestamp: Date.now() }]); addToast('\uD83D\uDCF8 Snapshot saved!', 'success'); }, className: "mt-3 ml-auto px-4 py-2 text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none" }, "\uD83D\uDCF8 " + __alloT('stem.rocks.snapshot', "Snapshot"))
-
-          );
-      })();
-    },
-    cleanup: function() {
-      rcStopTransformTimer();
-      if (typeof window !== 'undefined') {
-        if (window.__alloRkCoolInt) { clearInterval(window.__alloRkCoolInt); window.__alloRkCoolInt = null; }
-        if (window.__alloRkScratchInt) { clearInterval(window.__alloRkScratchInt); window.__alloRkScratchInt = null; }
-      }
-      try { if (_rockAC && _rockAC.state === 'running' && typeof _rockAC.suspend === 'function') _rockAC.suspend(); } catch (_) {}
+    render: function (ctx) {
+      return ctx.React.createElement(RkRockCycleRedirect, { ctx: ctx });
     }
   });
 

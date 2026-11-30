@@ -1394,11 +1394,20 @@ module.exports = {
         if (q.kind === 'tf') return ['again', 'look_back', 'show_me'];
         return ['again', 'look_back', 'fewer_choices', 'show_me'];
       };
-      var initialOrderFor = function (len) {
-        if (len === 3) return [1, 2, 0];
-        if (len === 4) return [2, 0, 3, 1];
-        var arr = [];
-        for (var oi = 0; oi < len; oi++) arr.push((oi + 1) % len);
+      // 2026-11-29: where a "put in order" question starts. It was the same for every question ([1,2,0] or [2,0,3,1]),
+      // so the moves that solve one solved them all. Now a fixed mix for each question (its own words are the seed:
+      // FNV-1a, then xorshift32, as in packet_vocab_builder.js), the same every time the file is opened, and never
+      // the right order: when the mix lands on it, the first event goes to the end.
+      var initialOrderFor = function (q) {
+        var len = q.events.length, arr = [], seedText = String(q.id || '') + '|' + String(q.prompt || '') + '|' + q.events.join('|'), h = 0x811c9dc5, oi;
+        for (oi = 0; oi < seedText.length; oi++) { h ^= seedText.charCodeAt(oi); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; }
+        h = h || 1;
+        for (oi = 0; oi < len; oi++) arr.push(oi);
+        for (oi = len - 1; oi > 0; oi--) {
+          h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0;
+          var oj = h % (oi + 1), ot = arr[oi]; arr[oi] = arr[oj]; arr[oj] = ot;
+        }
+        if (arr.every(function (v, idx) { return v === idx; })) arr.push(arr.shift());
         return arr;
       };
       var qNodes = item.questions.map(function (q, qi) {
@@ -1419,12 +1428,14 @@ module.exports = {
           var lastHelpStep = stepsSeen.length ? stepsSeen[stepsSeen.length - 1] : '';
           var applyFewerChoices = function () {
             if (q.kind !== 'mc' || typeof q.answer !== 'number' || q.choices.length <= 2) return;
-            var firstWrong = -1;
-            for (var wi = 0; wi < q.choices.length; wi++) {
-              if (wi !== q.answer) { firstWrong = wi; break; }
-            }
+            // 2026-11-29: the wrong choice that stays is picked by the question's words, not by place (with the choices
+            // mixed, "the first wrong one" would tell which of the two left is right).
+            var wrongs = [], fh = 0, fs = String(q.id || '') + '|' + String(q.prompt || ''), wi;
+            for (wi = 0; wi < q.choices.length; wi++) if (wi !== q.answer) wrongs.push(wi);
+            for (wi = 0; wi < fs.length; wi++) fh = (fh * 31 + fs.charCodeAt(wi)) >>> 0;
+            var keepWrong = wrongs[fh % wrongs.length];
             optBtns.forEach(function (b, bi) {
-              var keep = bi === q.answer || bi === firstWrong;
+              var keep = bi === q.answer || bi === keepWrong;
               b.disabled = !keep;
               if (!keep) b.setAttribute('data-dimmed', '1');
             });
@@ -1518,7 +1529,7 @@ module.exports = {
             if (lastHelpStep && useLadder) runHelpStep(lastHelpStep);
           }
         } else if (q.kind === 'order' && Array.isArray(q.events)) {
-          var orderState = (kept && Array.isArray(kept.o) && kept.o.length === q.events.length) ? kept.o.slice() : initialOrderFor(q.events.length);
+          var orderState = (kept && Array.isArray(kept.o) && kept.o.length === q.events.length) ? kept.o.slice() : initialOrderFor(q);
           var orderPicks = kept && kept.n > 0 ? kept.n : 0;
           var orderStepsSeen = (kept && Array.isArray(kept.ss)) ? kept.ss.slice() : [];
           var orderLocked = !!(isCheckMode && kept && Array.isArray(kept.o));
@@ -1531,7 +1542,8 @@ module.exports = {
           var drawOrderList = function () {
             orderList.textContent = '';
             orderState.forEach(function (evIdx, pos) {
-              var li = ctx.el('li', { class: 'ra-chk-order-item', 'data-order-pos': String(pos), 'data-order-ev': String(evIdx) });
+              // 2026-11-29: the place on screen only. The event's right place (it was data-order-ev) stays in orderState.
+              var li = ctx.el('li', { class: 'ra-chk-order-item', 'data-order-pos': String(pos) });
               var pinLock = orderLocked || (firstSlotLocked && pos === 0);
               var upBtn = B({ class: 'btn-small', 'data-order-up': String(pos), 'aria-label': (L.read_along_checks_move_up || 'Move up') + ': ' + q.events[evIdx], text: '\u2191' });
               var dnBtn = B({ class: 'btn-small', 'data-order-down': String(pos), 'aria-label': (L.read_along_checks_move_down || 'Move down') + ': ' + q.events[evIdx], text: '\u2193' });

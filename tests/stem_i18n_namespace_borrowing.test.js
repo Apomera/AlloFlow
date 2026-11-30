@@ -73,7 +73,7 @@ function findBorrows() {
  * Reviewed 2026-09-05, the tool-picker borrows in PICKER_OWN_NAMES below: the
  * picker in stem_lab_module labels each card with the name that tool already
  * ships in its OWN namespace, rather than a second English name a translator
- * would have to translate again. `rocks -> stem.tools_menu` above is the same
+ * would have to translate again. `watercycle -> stem.tools_menu` above is the same
  * arrangement seen from the other side. Checked against the packs, not English:
  * each key resolves to the tool's name (ja stem.astronomy.night_sky_astronomy,
  * ru stem.assessment.number_line = "Числовая прямая", ar
@@ -97,7 +97,6 @@ const PICKER_OWN_NAMES = [
 const REVIEWED = [
   'money -> stem.dissection',
   'music -> stem.synth_ui',
-  'rocks -> stem.tools_menu',
   'universe -> stem.galaxy',
   'watercycle -> stem.tools_menu',
   // Reviewed 2026-11-23: the Mastery Atlas card for the Wave tool is labelled from

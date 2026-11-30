@@ -235,7 +235,8 @@ describe('Other Resources Polish — Wave 100 (ResearchLaneEngineering, ViewGemi
   it('view_gemini_bridge_module.js: 4-way parity, AST 40/40 typed buttons, live BridgeMessageModal WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('view_gemini_bridge_module.js');
     const ast = auditModuleAst('view_gemini_bridge_module.js');
-    expect(ast.reactBtnTotal).toBe(40);
+    // 47 = 40 + six send-panel buttons (face-to-face, retry, view, clear confirm/cancel, undo) + student Play message, 2026-11-29.
+    expect(ast.reactBtnTotal).toBe(47);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
 

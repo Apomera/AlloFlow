@@ -236,12 +236,15 @@ describe('Wave 55: Static Invariants & Accessibility Across All 5 Updated Pages'
     assertMonochromeCss(read('packets-check-print.css'), 'packets-check-print.css');
   });
 
-  it('places #f-check-read-aloud inside Check options on all 4 makers defaulting to unchecked', () => {
+  // 2026-11-29: Life Skills, STEM Lab and Manipulatives check skills that are not reading, so the box starts on
+  // there ("Students can press Read aloud in the check"). Choice checks reading and keeps the older box, off.
+  // The signs exception is in tests/packets_round3_makers_2026_11_29.test.js.
+  it('places #f-check-read-aloud inside Check options on all 4 makers: off in Choice, on in the three non-reading makers', () => {
     const makers = [
-      { html: 'packets-choice.html', boxId: 'check-extra' },
-      { html: 'packets-life-skills.html', boxId: 'check-extra', requireSignsHint: true },
-      { html: 'packets-stem-lab.html', boxId: 'check-opts' },
-      { html: 'packets-manipulatives.html', boxId: 'check-extra' },
+      { html: 'packets-choice.html', boxId: 'check-extra', defaultOn: false },
+      { html: 'packets-life-skills.html', boxId: 'check-extra', defaultOn: true, hintSays: 'the check measures the life skill and not reading' },
+      { html: 'packets-stem-lab.html', boxId: 'check-opts', defaultOn: true, hintSays: 'the check measures the skill and not reading' },
+      { html: 'packets-manipulatives.html', boxId: 'check-extra', defaultOn: true, hintSays: 'the check measures the math and not reading' },
     ];
     for (const m of makers) {
       const doc = new JSDOM(read(m.html)).window.document;
@@ -251,14 +254,22 @@ describe('Wave 55: Static Invariants & Accessibility Across All 5 Updated Pages'
       expect(cb, m.html + ' #f-check-read-aloud').toBeTruthy();
       expect(box.contains(cb), m.html + ' checkbox inside check container').toBe(true);
       expect(cb.type).toBe('checkbox');
-      expect(cb.checked).toBe(false);
-      expect(cb.closest('label')?.textContent).toContain('Allow Read Aloud accommodation in Check mode');
-      if (m.requireSignsHint) {
+      expect(cb.checked, m.html + ' default').toBe(m.defaultOn);
+      if (m.defaultOn) {
+        expect(cb.closest('label')?.textContent.trim()).toBe('Students can press Read aloud in the check');
         const hint = doc.getElementById('check-read-aloud-hint');
-        expect(hint?.textContent).toContain('Community & Emergency Signs');
-        expect(hint?.textContent).toContain('IEP read-aloud accommodation');
+        expect(hint?.textContent).toMatch(/^On unless you turn it off, /);
+        expect(hint?.textContent).toContain(m.hintSays);
+        expect(hint?.textContent).toContain('Results show when a student used it.');
+      } else {
+        expect(cb.closest('label')?.textContent).toContain('Allow Read Aloud accommodation in Check mode');
       }
     }
+    // Life Skills: the choice to read a sign aloud in a mix is its own box, hidden until a check has signs in a mix.
+    const ls = new JSDOM(read('packets-life-skills.html')).window.document;
+    expect(ls.getElementById('check-read-signs-field').hidden).toBe(true);
+    expect(ls.getElementById('f-check-read-signs').checked).toBe(false);
+    expect(ls.getElementById('check-read-signs-hint').textContent).toContain('reading the sign is the skill');
   });
 
   it('keeps packets-check.html main children & script counts unchanged with both print font selectors inside existing details folds', () => {
@@ -282,6 +293,13 @@ describe('Wave 55: Static Invariants & Accessibility Across All 5 Updated Pages'
 });
 
 describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers', () => {
+  // 2026-11-29: three kinds of maker now.
+  //   optIn:     Choice. Reading is what it checks: the box starts off, and on is a marked accommodation (as before).
+  //   signs:     Life Skills, Community & Emergency Signs. Reading the sign is the skill: the same flow as optIn,
+  //              but the page starts with the box on (its first activity is not signs) and the saved field is
+  //              readSignsAloudInCheck.
+  //   defaultOn: STEM Lab and Manipulatives. The box starts on, the file is not marked as an accommodation, and
+  //              the teacher can turn it off.
   const MAKERS = [
     {
       name: 'Choice (Concept Sort)',
@@ -289,6 +307,7 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       storeKey: 'alloflow-packets-choice/1',
       activity: 'concept_sort',
       printApi: 'AlloChoicePrint',
+      kind: 'optIn',
     },
     {
       name: 'Life Skills (Community & Emergency Signs)',
@@ -296,6 +315,7 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       storeKey: 'alloflow-packets-life-skills/1',
       activity: 'life_signs',
       printApi: 'AlloLifeSkillsPrint',
+      kind: 'signs',
     },
     {
       name: 'STEM Lab (Circuit Lab)',
@@ -303,6 +323,7 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       storeKey: 'alloflow-packets-stem-lab/1',
       activity: 'stem_circuit',
       printApi: 'AlloStemLabPrint',
+      kind: 'defaultOn',
     },
     {
       name: 'Manipulatives (Balance Scale)',
@@ -310,14 +331,91 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       storeKey: 'alloflow-packets-manipulatives/1',
       activity: 'manip_balance_scale',
       printApi: 'AlloManipulativesPrint',
+      kind: 'defaultOn',
     },
   ];
 
-  for (const m of MAKERS) {
+  for (const m of MAKERS.filter((x) => x.kind === 'defaultOn')) {
+    it(`${m.name}: defaults ON without marking an accommodation, persists OFF in localStorage, and gates Read Aloud OFF in standalone & Classroom Bundle`, async () => {
+      // 1. Default Check mode build -> Read Aloud ON, and the file is not marked as an accommodation
+      const p1 = mountPage(m.html);
+      expect(p1.$('f-check-read-aloud').checked).toBe(true);
+      p1.choose('activity', m.activity);
+      p1.choose('mode', 'probe');
+      expect(p1.$('f-check-read-aloud').checked).toBe(true);
+
+      p1.$('next-1').click();
+      p1.$('next-2').click();
+      await until(() => !p1.$('save').hidden, m.name + ' built (on)');
+      expect(p1.$('summary-rows').textContent).toContain('On. Students can press Read aloud. Results show when it was used.');
+      expect(p1.$('summary-rows').textContent).not.toMatch(/accommodation/i);
+      p1.$('save').click();
+      const onHtml = await readBlobText(p1.downloads.at(-1).blob);
+      expect(onHtml).toMatch(/\bspeechSynthesis\b/);
+      const onParts = VERIFY.readParts(onHtml);
+      expect(onParts.manifest.check.readAloudAccommodation).toBeUndefined();
+      expect(onParts.lesson.check.readAloudAccommodation).toBeUndefined();
+      const onReport = await VERIFY.verifyPacket(onHtml);
+      expect(onReport.ok && onReport.result === 'closed').toBe(true);
+
+      const onBoot = bootCheckPacket(onHtml);
+      const raBtn = onBoot.doc.querySelector('[data-read-aloud-btn]');
+      expect(raBtn && !raBtn.hidden).toBe(true);
+      raBtn.click();
+      expect(onBoot.spoken.length).toBe(1);
+
+      // Classroom bundle (.zip) with the box ON carries Read Aloud, still unmarked
+      await p1.w[m.printApi].downloadClassroomBundle();
+      const onZipDl = p1.downloads.find((dl) => dl.name.endsWith('-classroom-bundle.zip'));
+      expect(onZipDl).toBeTruthy();
+      const onZipEntries = parseZipToMap(await readBlobBytes(onZipDl.blob));
+      const onBundleInteractive = new TextDecoder('utf-8').decode(onZipEntries['01-Interactive-Packet.html']);
+      expect(onBundleInteractive).toMatch(/\bspeechSynthesis\b/);
+      expect(VERIFY.readParts(onBundleInteractive).manifest.check.readAloudAccommodation).toBeUndefined();
+
+      // 2. Toggle #f-check-read-aloud OFF -> persists to localStorage, marked as saved under the new rule
+      p1.$('back-3').click();
+      p1.$('back-2').click();
+      p1.setVal('f-check-read-aloud', false);
+      const savedRaw = p1.w.localStorage.getItem(m.storeKey);
+      expect(savedRaw).toBeTruthy();
+      expect(JSON.parse(savedRaw).allowReadAloudInCheck).toBe(false);
+      expect(JSON.parse(savedRaw).readAloudRule).toBe(2);
+
+      // 3. Reload page from persisted storage -> checkbox stays unchecked and builds with Read Aloud OFF
+      const p2 = mountPage(m.html, { [m.storeKey]: savedRaw });
+      expect(p2.$('f-check-read-aloud').checked).toBe(false);
+      p2.$('next-1').click();
+      p2.$('next-2').click();
+      await until(() => !p2.$('save').hidden, m.name + ' built (off)');
+      p2.$('save').click();
+      const offHtml = await readBlobText(p2.downloads.at(-1).blob);
+      expect(offHtml).not.toMatch(/\bspeechSynthesis\b/);
+      expect(VERIFY.readParts(offHtml).manifest.check.readAloudAccommodation).toBeUndefined();
+      const offReport = await VERIFY.verifyPacket(offHtml);
+      expect(offReport.ok && offReport.result === 'closed').toBe(true);
+      const offBoot = bootCheckPacket(offHtml);
+      expect(offBoot.doc.querySelector('[data-read-aloud-btn]')).toBeNull();
+
+      // Classroom bundle (.zip) with the box OFF also excludes readAloud
+      await p2.w[m.printApi].downloadClassroomBundle();
+      const offZipDl = p2.downloads.find((dl) => dl.name.endsWith('-classroom-bundle.zip'));
+      expect(offZipDl).toBeTruthy();
+      const offZipEntries = parseZipToMap(await readBlobBytes(offZipDl.blob));
+      const offBundleInteractive = new TextDecoder('utf-8').decode(offZipEntries['01-Interactive-Packet.html']);
+      expect(offBundleInteractive).not.toMatch(/\bspeechSynthesis\b/);
+
+      // Forget my choices goes back to the default: on
+      p2.$('forget').click();
+      expect(p2.$('f-check-read-aloud').checked).toBe(true);
+    });
+  }
+
+  for (const m of MAKERS.filter((x) => x.kind !== 'defaultOn')) {
     it(`${m.name}: defaults false, persists in localStorage, gates Read Aloud OFF when unchecked, and enables + logs accommodation ON in standalone & Classroom Bundle`, async () => {
       // 1. Default unchecked Check mode build -> Read Aloud OFF
       const p1 = mountPage(m.html);
-      expect(p1.$('f-check-read-aloud').checked).toBe(false);
+      expect(p1.$('f-check-read-aloud').checked).toBe(m.kind === 'signs');
       p1.choose('activity', m.activity);
       p1.choose('mode', 'probe');
       expect(p1.$('f-check-read-aloud').checked).toBe(false);
@@ -351,6 +449,7 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       const savedRaw = p1.w.localStorage.getItem(m.storeKey);
       expect(savedRaw).toBeTruthy();
       expect(JSON.parse(savedRaw).allowReadAloudInCheck).toBe(true);
+      if (m.kind === 'signs') expect(JSON.parse(savedRaw).readSignsAloudInCheck).toBe(true);
 
       // 3. Reload page from persisted storage -> checkbox remains checked and builds Read Aloud accommodation ON
       const p2 = mountPage(m.html, { [m.storeKey]: savedRaw });
@@ -384,9 +483,14 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       const onBundleParts = VERIFY.readParts(onBundleInteractive);
       expect(onBundleParts.manifest.check.readAloudAccommodation).toBe(true);
 
-      // Forget my choices resets allowReadAloudInCheck to false
+      // Forget my choices resets to the default: off in Choice; in Life Skills the page goes back to its first
+      // activity, which is not signs, so the box is on again and the choice to read signs aloud is gone.
       p2.$('forget').click();
-      expect(p2.$('f-check-read-aloud').checked).toBe(false);
+      expect(p2.$('f-check-read-aloud').checked).toBe(m.kind === 'signs');
+      if (m.kind === 'signs') {
+        p2.choose('activity', 'life_signs');
+        expect(p2.$('f-check-read-aloud').checked).toBe(false);
+      }
     });
   }
 });

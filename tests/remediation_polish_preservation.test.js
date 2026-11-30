@@ -13,8 +13,9 @@ const start = source.indexOf('const polishChunks = splitHtmlOnTagBoundary(_polis
 const end = source.indexOf('              } catch (polishErr) {', start);
 if (start < 0 || end < start) throw Error('Missing production polish pass');
 const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
-const runPass = new AsyncFunction('bodyContent', 'pieces', 'respond', 'gate', 'records', `
+const runPass = new AsyncFunction('bodyContent', 'pieces', 'respond', 'gate', 'records', 'serial', `
  const _polishBody = bodyContent, POLISH_CHUNK = 16000, _polishStyleBlock = '', polishIdx = 0;
+ const _usesLocalTextBackend = () => !!serial, _geminiRateWindowMs = 0, _geminiRateMaxStarts = 0;
  const _pipeLog = () => {}, _neutralizePromptFence = s => s, _restoreNeutralizedPromptFences = s => s, stripFence = s => s.trim();
  const splitHtmlOnTagBoundary = () => pieces;
  const textCharCount = gate.textCharCount, acceptFixedHtmlDetailed = gate.acceptFixedHtmlDetailed;
@@ -26,9 +27,22 @@ const runPass = new AsyncFunction('bodyContent', 'pieces', 'respond', 'gate', 'r
 `);
 const padding = '<p>Read the original instructions carefully and record all observations in your notebook.</p>'.repeat(6);
 const input = body => '<main><h1>Original instructions</h1>' + body + padding + '</main>';
-async function polish(html, change, pieces = [html]) {
+async function polish(html, change, pieces = [html], serial = false) {
   const records = [], gate = makeGate(s => s);
-  return { html: await runPass(html, pieces, change, gate, records), records };
+  return { html: await runPass(html, pieces, change, gate, records, serial), records };
+}
+// Six fragments, each with its own heading, and a responder that reports how many calls overlap.
+const sections = Array.from({ length: 6 }, (_, i) => '<h2>Observation ' + (i + 1) + '</h2>' + padding);
+function overlapping(change) {
+  const state = { inFlight: 0, most: 0, order: [] };
+  state.respond = async (piece, call) => {
+    state.order.push(call);
+    state.most = Math.max(state.most, ++state.inFlight);
+    await new Promise(resolve => setTimeout(resolve, 5));
+    state.inFlight--;
+    return change(piece, call);
+  };
+  return state;
 }
 
 describe('long-document extra polish preserves source content', () => {
@@ -75,6 +89,51 @@ describe('long-document extra polish preserves source content', () => {
     const original = pieces.join('');
     const result = await polish(original, s => s.replace('<strong>', '<strong class="term">'), pieces);
     expect(result.html).toContain('Read alpha <strong class="term">beta');
+  });
+
+  it('keeps a fragment the model reports as UNCHANGED, without a rejection', async () => {
+    const original = input('<h2>Observation</h2>');
+    for (const reply of ['UNCHANGED', ' unchanged.\n', '**UNCHANGED**']) {
+      const result = await polish(original, () => reply);
+      expect(result.html).toBe(original);
+      expect(result.records).toEqual([]);
+    }
+  });
+
+  it('asks the model for UNCHANGED instead of a retyped fragment', () => {
+    expect(source.slice(start, end)).toContain('If nothing in this fragment needs to change, reply with exactly UNCHANGED and nothing else.');
+  });
+
+  it('runs fragments four at a time and joins them in document order', async () => {
+    const run = overlapping((piece, call) => piece.replace('<h2>', '<h2 class="section-' + call + '">'));
+    const result = await polish(sections.join(''), run.respond, sections);
+    expect(run.most).toBe(4);
+    expect(run.order).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(result.html).toBe(sections.map((piece, i) => piece.replace('<h2>', '<h2 class="section-' + (i + 1) + '">')).join(''));
+    expect(result.records).toEqual([]);
+  });
+
+  it('runs fragments one at a time on a local or paced run', async () => {
+    const run = overlapping(piece => piece.replace('<h2>', '<h2 class="section">'));
+    const result = await polish(sections.join(''), run.respond, sections, true);
+    expect(run.most).toBe(1);
+    expect(result.html).toBe(sections.map(piece => piece.replace('<h2>', '<h2 class="section">')).join(''));
+  });
+
+  it('names the refused fragment by its position when replies arrive out of order', async () => {
+    const run = overlapping((piece, call) => call === 5 ? piece.replace('Observation 5', 'Conclusion 5') : piece.replace('<h2>', '<h2 class="section">'));
+    const result = await polish(sections.join(''), run.respond, sections);
+    expect(result.records).toEqual([expect.objectContaining({ pass: 1, chunkId: '5', phase: 'chunk' })]);
+    expect(result.html).toContain('<h2>Observation 5</h2>');
+    expect(result.html).toContain('<h2 class="section">Observation 6</h2>');
+  });
+
+  it('stops asking once most fragments so far were refused', async () => {
+    const twelve = Array.from({ length: 12 }, (_, i) => '<h2>Observation ' + (i + 1) + '</h2>' + padding);
+    const run = overlapping(piece => piece.replace('Observation', 'Conclusion'));
+    const result = await polish(twelve.join(''), run.respond, twelve);
+    expect(run.order).toEqual([1, 2, 3, 4]);
+    expect(result.html).toBe(twelve.join(''));
   });
 
   it('retains bounded canonical rejection evidence alongside later fix-loop evidence', () => {

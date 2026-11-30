@@ -147,7 +147,7 @@ function kokoroVoiceIds(assetsRoot) {
 }
 // Runs in the existing remediation browser. This is a conservative lexical
 // retention check, not a semantic equivalence or accessibility certificate.
-function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,lowConfidencePages,pageRange,figureText,furniture}) {
+function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,lowConfidencePages,pageRange,figureText,furniture,corrections}) {
   // (2026-11-07) Arabic vowel and tanween marks are optional and their order around a letter varies: the Portland letter
   // prints "مذهلاً", the HTML has "مذهلًا" (same on the page), but as word breaks the marks split them differently and the
   // word was listed as missing. Compare without them.
@@ -177,6 +177,23 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
     for(const raw of furniture.slice(0,2000)){const w=String(raw||'').normalize('NFKC').split(/\s+/).filter(Boolean);if(!w.length||w.length>30)continue;
       const re=new RegExp('(^|\\s)'+w.map(uEsc).join('\\s+')+'(?=\\s|$)','u');
       if(re.test(sourceText)){sourceText=sourceText.replace(re,(m,s)=>s+' ');furnitureWordsCredited+=w.length;}}}
+  // (2026-11-29) Spelling corrections the pipeline's proofreading step applied to the HTML (corrections: {wrong, right,
+  // applied}). The source still carries the misread form, so a correct fix counted as missing words and held the
+  // document (a Hebrew scan: 10 garbled words corrected, 10 "missing"). Only a same-length run of words each within
+  // a quarter of its length of the source spelling is credited, and only as many times as it was applied, so a
+  // rewording is never credited. Counted in correctionWordsCredited.
+  let correctionWordsCredited=0;
+  if(Array.isArray(corrections)&&corrections.length){sourceText=String(sourceText||'');
+    const cEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const cDist=(a,b)=>{if(Math.abs(a.length-b.length)>3)return 99;let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}return p[b.length];};
+    for(const c of corrections.slice(0,500)){
+      const ww=String(c&&c.wrong||'').normalize('NFKC').split(/\s+/).filter(Boolean),rw=String(c&&c.right||'').normalize('NFKC').split(/\s+/).filter(Boolean);
+      let left=Math.max(0,Math.min(50,Math.floor(Number(c&&c.applied)||0)));
+      if(!ww.length||ww.length!==rw.length||ww.length>6||!left)continue;
+      if(!ww.every((x,i)=>cDist(x,rw[i])<=Math.max(1,Math.floor(Math.max(x.length,rw[i].length)/4))))continue;
+      const changed=ww.filter((x,i)=>x!==rw[i]).length;if(!changed)continue;
+      const re=new RegExp('(^|[^\\p{L}\\p{N}])'+ww.map(cEsc).join('\\s+')+'(?![\\p{L}\\p{N}])','gu');
+      sourceText=sourceText.replace(re,(m,s)=>{if(left<=0)return m;left--;correctionWordsCredited+=changed;return s+rw.join(' ');});}}
   // An OCR transcript is markdown: table cell pipes and divider rows are layout, not printed text, and
   // never reach the HTML (284 of 292 "missing" tokens on the 1954 scan, 2026-10-20). Born-digital text is untouched.
   if(/ocr|tesseract/i.test(String(method||'')))sourceText=String(sourceText||'').replace(/^[ \t]*\|?[ \t]*:?-{3,}:?(?:[ \t]*\|[ \t]*:?-{3,}:?)*[ \t]*\|?[ \t]*$/gm,' ').replace(/\|/g,' ');
@@ -734,6 +751,6 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
   const pageIds=items=>Array.isArray(items)?items.slice(0,100).map(item=>typeof item==='number'?item:item?.pageNum??item?.page??null).filter(value=>Number.isSafeInteger(value)&&value>0):[];
   const extraction={method:method||'unknown',pagesExamined:pageList?pageList.length:null,emptyPageCandidates:pageList?pageList.filter(page=>!String(page?.text||'').trim()).length:null,pageErrorCount:Array.isArray(pageErrors)?pageErrors.length:null,lowConfidencePageCount:Array.isArray(lowConfidencePages)?lowConfidencePages.length:null,errorPages:pageIds(pageErrors),lowConfidencePages:pageIds(lowConfidencePages)};
   const reviewRequired=!source.length||missingTokens>0||(extraction.pageErrorCount||0)>0||(extraction.lowConfidencePageCount||0)>0;
-  return {status:!source.length?'unavailable':reviewRequired?'review_required':'matched',reviewRequired,method:'normalized-token-occurrence-check',sourceTokens:source.length,outputTokens:output.length+sourceMarkerCredits.size,matchedTokens:source.length-missingTokens,missingTokens,tokenRecall:source.length?Math.round((source.length-missingTokens)/source.length*10000)/10000:null,missingPassages,missingPassagesTruncated:Math.max(0,missingPassageCount-50),missingWords:[...missingWordCounts].map(([word,count])=>({word,count})),...(figureWordsCredited?{figureWordsCredited}:{}),...(furnitureWordsCredited?{furnitureWordsCredited}:{}),...(preservedHrefUrlsCount?{preservedHrefUrlsCount}:{}),extraction,scope:{pageRange:pageRange||null,wholeDocument:!pageRange},note:'Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank.'};
+  return {status:!source.length?'unavailable':reviewRequired?'review_required':'matched',reviewRequired,method:'normalized-token-occurrence-check',sourceTokens:source.length,outputTokens:output.length+sourceMarkerCredits.size,matchedTokens:source.length-missingTokens,missingTokens,tokenRecall:source.length?Math.round((source.length-missingTokens)/source.length*10000)/10000:null,missingPassages,missingPassagesTruncated:Math.max(0,missingPassageCount-50),missingWords:[...missingWordCounts].map(([word,count])=>({word,count})),...(figureWordsCredited?{figureWordsCredited}:{}),...(furnitureWordsCredited?{furnitureWordsCredited}:{}),...(correctionWordsCredited?{correctionWordsCredited}:{}),...(preservedHrefUrlsCount?{preservedHrefUrlsCount}:{}),extraction,scope:{pageRange:pageRange||null,wholeDocument:!pageRange},note:'Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank.'};
 }
 module.exports={assessSourceCoverage,LABELS,normalizeLanguage,voiceCatalog,selectVoice,planDocument,routePlan,kokoroVoiceIds};

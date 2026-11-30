@@ -235,6 +235,8 @@ describe('Pedigree solve-mode names, visibility and feedback', () => {
     const wrong = answer('Autosomal Recessive'); await activate(wrong); expect(live.textContent).toMatch(/Not quite/i); expect(document.activeElement).toBe(wrong); expect(callsFor('pedigreeSolve')).toEqual([]);
     const correct = answer('Autosomal Dominant'); await activate(correct); expect(live.textContent).toMatch(/Correct!/); expect(document.activeElement).toBe(correct); expect(latest.punnett._pedigreeSolved).toBe(true);
     expect(callsFor('pedigreeSolve')).toEqual([['pedigreeSolve', 20, 'Pedigree Analysis']]); expect(query('#punnett-pedigree-feedback')).toBe(live);
-    const preset = buttons('pedigree').find(button => nameOf(button) === 'Autosomal Recessive' && !group.contains(button)); await activate(preset); expect(latest.punnett._pedSolveAnswer).toBe(''); expect(live.textContent).toBe(''); preserved();
+    // 2026-11-29: in Solve Mode the family tabs are named "Family N"; the old pattern names gave the answer away.
+    expect(buttons('pedigree').filter(button => !group.contains(button)).map(nameOf)).not.toContain('Autosomal Dominant');
+    const preset = buttons('pedigree').find(button => nameOf(button) === 'Family 2' && !group.contains(button)); await activate(preset); expect(latest.punnett._pedSolveAnswer).toBe(''); expect(live.textContent).toBe(''); preserved();
   });
 });

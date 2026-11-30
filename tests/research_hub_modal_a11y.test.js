@@ -49,7 +49,7 @@ describe('Research Hub modal accessibility', () => {
 
   it('renders the inquiry command center and rigor-labeled method packs', () => {
     expect(source).toContain('data-research-command="true"');
-    expect(source).toContain('aria-label="Inquiry progress"');
+    expect(source).toContain('aria-label={_alloE2T("research_hub.ui.inquiry_progress", "Inquiry progress")}');
     expect(source).toContain('Inquiry command center');
     expect(source).toContain('researchNextMove');
     expect(source).toContain('data-research-method-pack={pack.id}');
@@ -62,7 +62,7 @@ describe('Research Hub modal accessibility', () => {
 
   it('supports student-authored question framing with live non-AI signals', () => {
     expect(source).toContain('data-research-question-coach="true"');
-    expect(source).toContain('aria-label="Inquiry question starters"');
+    expect(source).toContain('aria-label={_alloE2T("research_hub.ui.inquiry_question_starters", "Inquiry question starters")}');
     expect(source).toContain('What patterns do you notice in ');
     expect(source).toContain('Whose perspectives are missing from ');
     expect(source).toContain('Open to investigation');
@@ -119,7 +119,7 @@ describe('Research Hub modal accessibility', () => {
   });
 
   it('shows method and tool provenance in educator view', () => {
-    expect(educatorSource).toContain('Approach: <strong>{methodPackLabel(j.activeMethodPack)}</strong>');
+    expect(educatorSource).toContain('{_alloE2T("research_hub_ed.ui.approach", "· Approach:")} <strong>{methodPackLabel(j.activeMethodPack)}</strong>');
     expect(educatorSource).toContain('Method, episodes, and tool provenance');
     expect(educatorSource).toContain('Learner interpretation:');
     expect(educatorSource).toContain('Qualitative plan:');
@@ -135,7 +135,7 @@ describe('Research Hub modal accessibility', () => {
 
   it('renders an accessible evidence repair workbench with portable standards-based exports', () => {
     expect(source).toContain('data-research-evidence-graph="true"');
-    expect(source).toContain('aria-label="Claims and their evidence relationships"');
+    expect(source).toContain('aria-label={_alloE2T("research_hub.ui.claims_and_their_evidence_relationships", "Claims and their evidence relationships")}');
     expect(source).toContain('data-evidence-relationship={row.edge.type}');
     expect(source).toContain('data-evidence-repair-form="true"');
     expect(source).toContain('Connect evidence');

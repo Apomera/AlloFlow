@@ -17,7 +17,7 @@ const mounted = [];
 function stageComponent(path) {
   const source = readFileSync(path, 'utf8');
   const start = source.indexOf('  function WaterCyclePilotStage(');
-  const end = source.indexOf('  if(!window.StemLab', start);
+  const end = source.indexOf("  if(typeof window==='undefined'||!window.StemLab", start);
   if (start < 0 || end < 0) throw new Error('Cannot locate the shipped pilot stage component');
   return new Function(source.slice(start, end) + '\nreturn WaterCyclePilotStage;')();
 }

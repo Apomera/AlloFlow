@@ -23,6 +23,9 @@
   var activeBlankIdx = -1;
   var activeBandFilter = '2-3';
   var state = null;
+  var raCache = { key: '', clips: null, waiters: [] };
+  var raTimer = 0;
+  var buildRun = 0;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -100,11 +103,17 @@
       glossaryText: '',
       stationMode: false,
       qrPublicKey: '',
+      readAloud: false,
     };
   }
 
+  // Read aloud is never kept on this device: it starts off each time (a reopened file made with it turns it on).
   function remember() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+    try {
+      var kept = Object.assign({}, state);
+      delete kept.readAloud;
+      localStorage.setItem(STORE_KEY, JSON.stringify(kept));
+    } catch (_) {}
   }
 
   function readSharedUdlDefaults() {
@@ -173,6 +182,7 @@
       if (!next.overrides || typeof next.overrides !== 'object' || Array.isArray(next.overrides)) next.overrides = {};
       if (!Array.isArray(next.homeLanguages)) next.homeLanguages = [];
       next.wsReflection = !!next.wsReflection;
+      next.readAloud = false;
       return next;
     } catch (_) {
       return base;
@@ -217,6 +227,67 @@
     if (state.stationMode) parts.push('Station Mode on');
     if (String(state.qrPublicKey || '').trim()) parts.push('Sealed QR on');
     setText('supports-now', parts.join(' | '));
+  }
+
+  // Read aloud (practice only, 2026-11-29). The sentences and choice words to look up come from the builder
+  // (readAloudTexts, readAloudWords), the same lists the recordings are made from, so the two cannot drift apart.
+  // Sentence recordings: packets_vocab_media.js meaningClips (the site's recording store, found by exact text). Word
+  // recordings: the Word Sounds word store (clips). Either may be missing; the file then reads what it has.
+  function readAloudWanted() {
+    return !!state && state.mode === 'practice' && !!state.readAloud;
+  }
+
+  // { lists: { texts, words }, clips: { sentences, words } } once the recordings for these lists are here, else null
+  // (then() runs when they are).
+  function readAloudClips(gen, then) {
+    var input = { generated: gen };
+    var lists = { texts: maze.readAloudTexts(input), words: maze.readAloudWords(input) };
+    var key = JSON.stringify([lists.texts, lists.words]);
+    if (raCache.key === key) {
+      if (raCache.clips) return { lists: lists, clips: raCache.clips };
+      if (typeof then === 'function') raCache.waiters.push(then);
+      return null;
+    }
+    var mine = raCache = { key: key, clips: null, waiters: typeof then === 'function' ? [then] : [] };
+    var media = window.AlloVocabMedia || null;
+    var gotSentences = media && typeof media.meaningClips === 'function' && lists.texts.length
+      ? Promise.resolve().then(function () { return media.meaningClips(lists.texts); }).then(function (c) { return c || {}; }, function () { return {}; })
+      : Promise.resolve({});
+    var gotWords = media && typeof media.clips === 'function' && lists.words.length
+      ? Promise.resolve().then(function () { return media.clips(lists.words, loader); }).then(function (c) { return c || {}; }, function () { return {}; })
+      : Promise.resolve({});
+    Promise.all([gotSentences, gotWords]).then(function (both) {
+      mine.clips = { sentences: both[0], words: both[1] };
+      var waiting = mine.waiters;
+      mine.waiters = [];
+      if (raCache !== mine) return;
+      waiting.forEach(function (fn) { try { fn(); } catch (_) {} });
+    });
+    return null;
+  }
+
+  function plural(n, one, many) {
+    return n + ' ' + (n === 1 ? one : many);
+  }
+
+  function readAloudSaid(got) {
+    var n = got.lists.texts.length;
+    if (!n) return '';
+    var have = got.lists.texts.filter(function (t) { return Object.prototype.hasOwnProperty.call(got.clips.sentences, t); }).length;
+    var device = 'the voice built into the student\'s device, where it has one';
+    if (have === n) return 'Recorded voice for all ' + plural(n, 'sentence', 'sentences') + '.';
+    if (!have) return 'No recorded voice for these ' + plural(n, 'sentence', 'sentences') + '. They use ' + device + '.';
+    return 'Recorded voice for ' + have + ' of ' + plural(n, 'sentence', 'sentences') + '. The rest use ' + device + '.';
+  }
+
+  function drawReadAloudLine() {
+    var line = $('read-aloud-said');
+    if (!line) return;
+    if (!readAloudWanted()) { line.textContent = ''; return; }
+    var gen = currentGenerated();
+    if (!gen.items.length) { line.textContent = ''; return; }
+    var got = readAloudClips(gen, drawReadAloudLine);
+    line.textContent = got ? readAloudSaid(got) : 'Looking for recordings of the sentences on this site.';
   }
 
   function drawBandFilter() {
@@ -295,6 +366,9 @@
     }
     var isProbe = state.mode === 'probe';
     $('check-opts').hidden = !isProbe;
+    if ($('practice-opts')) $('practice-opts').hidden = isProbe;
+    if ($('f-read-aloud')) $('f-read-aloud').checked = !isProbe && !!state.readAloud;
+    drawReadAloudLine();
     $('f-form').value = state.form || 'Form A';
     syncPaperFormSelect($('f-paper-form'), state.form);
     $('f-time-min').value = String(state.timeMin || 3);
@@ -501,7 +575,7 @@
     if (targetsErr) return targetsErr;
     var qrKey = String(state.qrPublicKey || '').trim();
     if (qrKey && window.AlloPacketQrCrypto && !window.AlloPacketQrCrypto.parsePublicKey(qrKey)) {
-      return 'The Sealed QR public key must start with AFPK1.';
+      return 'That Sealed QR key is not valid. Leave it blank, or turn on Show QR code at end in the last step and pick a QR password.';
     }
     return '';
   }
@@ -568,6 +642,16 @@
 
     try {
       var gen = currentGenerated();
+      var readAloud;
+      if (readAloudWanted()) {
+        var runAt = ++buildRun;
+        var got = readAloudClips(gen, function () { if (step === 3 && runAt === buildRun) buildNow(); });
+        if (!got) {
+          setText('making-line', 'Getting the recordings for read aloud from this site...');
+          return;
+        }
+        readAloud = { sentences: got.clips.sentences, words: got.clips.words };
+      }
       var list = batchList();
       var singleCode = list.names.length === 1 ? list.names[0] : '';
       var teacherCode = String(($('f-teacher-code') && $('f-teacher-code').value) || '').trim();
@@ -593,6 +677,9 @@
         loader: loader,
         stationBilingual: bilingualMod,
         qrCrypto: window.AlloPacketQrCrypto,
+        readAloud: readAloud,
+        // 2026-11-29: a Maze check gets "Hear the directions" when packets_check_directions.js holds its lines.
+        directions: state.mode === 'probe' ? (window.AlloPacketCheckDirections || null) : null,
       });
 
       built = res;
@@ -605,7 +692,10 @@
       var timingText = res.mode === 'probe'
         ? (state.untimed ? 'Untimed accommodation' : (mins + '-minute countdown'))
         : 'Untimed practice';
-      setText('summary-facts', res.name + ' (' + fileSize(res.bytes) + ') — ' + res.itemCount + ' Maze blanks, ' + timingText + '.');
+      var sizeText = fileSize(res.bytes);
+      if (res.readAloud && res.readAloud.clipBytes > 0) sizeText += '; the read-aloud recordings are ' + fileSize(res.readAloud.clipBytes) + ' of it';
+      setText('summary-facts', res.name + ' (' + sizeText + ') — ' + res.itemCount + ' Maze blanks, ' + timingText + '.');
+      sizeWarning(res.bytes);
       setText('making-said', 'The file is ready: ' + res.name);
 
       var rows = $('summary-rows');
@@ -616,6 +706,11 @@
       };
       addRow('Mode', res.mode === 'probe' ? 'CBM-Maze Check (' + (state.form || 'Form A') + ')' : 'Maze Practice (feedback and retry)');
       addRow('Timing', timingText);
+      if (res.readAloud) {
+        var ra = res.readAloud;
+        addRow('Read aloud', 'On. Recorded voice for ' + ra.recorded + ' of ' + plural(ra.sentences, 'sentence', 'sentences') + ' and ' + ra.wordsRecorded + ' of ' + plural(ra.words, 'choice word', 'choice words') + '.'
+          + (ra.deviceVoice ? ' The other sentences use the voice built into the student\'s device, where it has one.' : ''));
+      }
       addRow('Maze blanks', res.itemCount + ' blanks (every ' + state.everyN + 'th eligible word; first sentence intact)');
       if (res.warmupCount) addRow('Warm-up', res.warmupCount + ' practice items before the clock');
       if (res.mode === 'probe' && state.discontinueAfter3Errors) {
@@ -640,8 +735,7 @@
       drawPaperSheet(gen, res);
     } catch (err) {
       $('making').hidden = true;
-      $('build-problem').hidden = false;
-      setText('build-problem-text', (err && err.message) || 'Could not build the Maze file.');
+      buildProblem(err);
     }
   }
 
@@ -1302,7 +1396,37 @@
     });
   }
 
+  // Step 3 helpers shared with the other newer makers (packets_handoff.js): a plain message when the file cannot be
+  // made or saved, the same large-file warning the older makers show, and the "Show QR code at end" switch. The
+  // switch fills the Sealed QR box in step 2 and the box is what goes into the file, so the two cannot disagree.
+  var CANNOT_SAVE_SAID = 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.';
+  function buildProblem(err, said) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.showBuildProblem === 'function') { ho.showBuildProblem(document, err, said); return; }
+    if ($('build-problem')) $('build-problem').hidden = false;
+    if ($('build-problem-text')) $('build-problem-text').textContent = said || 'The file could not be made. Press Try again.';
+  }
+  function sizeWarning(bytes) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.showSizeWarning === 'function') ho.showSizeWarning(document, bytes);
+  }
+  function syncQrSwitch() {
+    var ho = window.AlloPacketHandoff;
+    if (!ho || ho.QR_SWITCH_LINKS_BOX !== true || typeof ho.mountStep3AutoQrToggle !== 'function' || !$('batch') || !$('f-qr-key')) return;
+    var sw = ho.mountStep3AutoQrToggle($('batch'), {
+      qrCrypto: window.AlloPacketQrCrypto,
+      input: $('f-qr-key'),
+      onChange: function () { if (step === 3) buildNow(); },
+    });
+    if (sw && typeof sw.sync === 'function') sw.sync(String((state && state.qrPublicKey) || ''));
+  }
+
   function downloadBlob(blob, filename) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.startDownload === 'function') {
+      if (!ho.startDownload(document, blob, filename)) throw new Error(CANNOT_SAVE_SAID);
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -1315,7 +1439,14 @@
 
   function saveFile() {
     if (!built) return;
-    downloadBlob(new Blob([built.html], { type: 'text/html;charset=utf-8' }), built.name);
+    try {
+      downloadBlob(new Blob([built.html], { type: 'text/html;charset=utf-8' }), built.name);
+    } catch (_) {
+      $('after-save').hidden = true;
+      buildProblem(null, CANNOT_SAVE_SAID);
+      announce(CANNOT_SAVE_SAID);
+      return;
+    }
     $('after-save').hidden = false;
     $('after-save').focus();
     announce('Saved ' + built.name + '.');
@@ -1359,6 +1490,7 @@
       if (p2) return;
     }
     step = next;
+    syncQrSwitch();
     [1, 2, 3].forEach(function (n) {
       var sec = $('step-' + n);
       if (sec) sec.hidden = n !== step;
@@ -1439,6 +1571,7 @@
     state.glossaryText = formatGlossaryText(res.bilingualGlossary || {});
     state.stationMode = !!res.stationMode;
     state.qrPublicKey = typeof res.qrPublicKey === 'string' ? res.qrPublicKey : '';
+    state.readAloud = state.mode === 'practice' && res.readAloud === true;
     if ($('f-batch-names')) $('f-batch-names').value = res.learner || '';
     if ($('f-teacher-code')) $('f-teacher-code').value = '';
     remember();
@@ -1559,7 +1692,19 @@
       state.overrides = {};
       remember();
       updatePassageStats();
+      if (readAloudWanted()) {
+        clearTimeout(raTimer);
+        raTimer = setTimeout(drawReadAloudLine, 400);
+      }
     });
+
+    if ($('f-read-aloud')) {
+      $('f-read-aloud').addEventListener('change', function (e) {
+        state.readAloud = state.mode === 'practice' && !!e.target.checked;
+        remember();
+        drawReadAloudLine();
+      });
+    }
 
     var modeRadios = document.querySelectorAll('input[name="mode"]');
     for (var mi = 0; mi < modeRadios.length; mi++) {

@@ -4553,6 +4553,7 @@ try {
         bingo: null,
         wordScramble: null,
         definitionDetective: null,
+        fillTheGap: null,
         symbolRunner: null,
         labelChallengeAvg: 0,
         labelChallengeAttempts: 0,
@@ -4632,12 +4633,13 @@ try {
           bingo: 'bingo',
           wordScramble: 'wordScramble',
           definitionDetective: 'definitionDetective',
+          fillTheGap: 'fillTheGap',
           symbolRunner: 'symbolRunner'
         };
         for (const [rawType, statKey] of Object.entries(typeMap)) {
           const entries = data.gameCompletions[rawType] || [];
           if (entries.length > 0) {
-            const scores = entries.map(e => rawType === 'definitionDetective'
+            const scores = entries.map(e => (rawType === 'definitionDetective' || rawType === 'fillTheGap')
               ? (Number.isFinite(e.totalItems) && e.totalItems > 0 && Number.isFinite(e.correctCount)
                 ? Math.max(0, Math.min(100, e.correctCount / e.totalItems * 100)) : 0)
               : e.score ?? e.accuracy ?? 0);
@@ -13317,6 +13319,10 @@ try {
       key: 'definitionDetective',
       label: 'Definition Detective',
       icon: '🔎'
+    }, {
+      key: 'fillTheGap',
+      label: 'Fill the Gap',
+      icon: '✍️'
     }, {
       key: 'symbolRunner',
       label: 'Symbol Runner',

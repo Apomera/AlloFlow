@@ -8,12 +8,39 @@
   var VERSION = 'alloflow-word-reading-cat/1';
   var MEASURE = 'word_reading_cat';
   var SCORE_UNIT = 'tier_1_to_8';
+  // 2026-11-29: names the routing rules in force, so pilot results can be grouped by engine.
+  var ENGINE_VERSION = 'word-reading-cat-engine/2026-11-29';
+  // 2026-11-29: one quick rule for both checks (the Sound Skills Check has the same), decided here by isQuick and not
+  // by the pages. Quick = answered within AUTO_MS of the END of the first playing of the word (in student mode the
+  // page restarts the word's clock then, so hearing the word, longer with the slower voice, does not count against
+  // the student). When no playing finished (adult-led, or the audio failed), within NO_AUDIO_MS of the word appearing.
   var AUTO_MS = 2500;
+  var NO_AUDIO_MS = 2500;
   var DEFAULT_MIN_ITEMS = 12;
   var DEFAULT_MAX_ITEMS = 18;
   var DEFAULT_SE_TARGET = 0.48;
+  var DEFAULT_TOP_K = 3;       // 2026-11-29: pick the next word at random among the 3 best-fitting ones
+  // 2026-11-29: written next to theta and se in both results files. They are kept for research, never shown as a score.
+  var THETA_NOTE = 'theta and se come from uncalibrated word difficulties: for research, not a score';
   var MAX_PER_TIER = 7;
   var STUDENT_GUESSING = 0.25;
+  // 2026-11-29. The reported score no longer leans toward the starting step. The starting step still chooses the
+  // first words (the routing estimate keeps the old prior), but the score a teacher sees is worked out from the
+  // answers with one neutral prior: the middle of the scale, standard deviation 2.
+  var ROUTE_PRIOR_VAR = 2.25;
+  var REPORT_PRIOR_MEAN = 0;
+  var REPORT_PRIOR_VAR = 4;
+  // A student who misses the easiest words is not kept going: after FLOOR_MIN_ITEMS words, FLOOR_RUN misses in a
+  // row, at least FLOOR_LOWEST of them on the lowest step, end the check (stop reason "floor_reached"). The words
+  // alternate between the two lowest steps by then, so the run is not asked to sit on one step.
+  var FLOOR_RUN = 5;
+  var FLOOR_LOWEST = 3;
+  var FLOOR_MIN_ITEMS = 6;
+  // 2026-11-29, routing only (the score is worked out from the answers as before): the next word is never more than
+  // one tier above the highest tier where the student has read CEILING_RIGHT words right, or the starting tier if
+  // that is higher. One lucky guess (1 in 4 in student mode) no longer opens the next tier, so a reader who guesses
+  // is not sent on to Tier 6-8 words. See routeCeiling.
+  var CEILING_RIGHT = 2;
 
   var TIERS = [
     {
@@ -131,13 +158,30 @@
     return h >>> 0;
   }
 
-  function orderedChoices(item) {
+  // 2026-11-29: a random number from the device's secure source, falling back to Math.random.
+  function secureRandom() {
+    try {
+      var c = (typeof globalThis !== 'undefined' && globalThis.crypto) || (typeof self !== 'undefined' && self.crypto) || null;
+      if (c && typeof c.getRandomValues === 'function') {
+        var a = new Uint32Array(1);
+        c.getRandomValues(a);
+        return a[0] / 4294967296;
+      }
+    } catch (_) { /* no secure source */ }
+    return Math.random();
+  }
+
+  // salt (2026-11-29): one per student session, so a word's right answer is not in the same place for every student
+  // (students side by side see different layouts). The order stays the same within a session (warm-up, replays,
+  // undo). No salt: the fixed order of before. Either way the shuffle draws on the high bits of the generator (the
+  // low bits of this LCG repeat with a short period and put the right answer in some places far more often).
+  function orderedChoices(item, salt) {
     var arr = Array.isArray(item && item.choices) ? item.choices.slice() : [item && item.word ? item.word : ''];
     if (arr.length < 2) return arr;
-    var seed = fnv1a((item.id || '') + ':' + (item.word || ''));
+    var seed = fnv1a((salt != null && salt !== '' ? String(salt) + ':' : '') + (item.id || '') + ':' + (item.word || ''));
     for (var i = arr.length - 1; i > 0; i--) {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      var j = seed % (i + 1);
+      var j = (seed >>> 16) % (i + 1);
       var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
     }
     return arr;
@@ -159,10 +203,10 @@
   }
 
   // 1PL / 1PL-G (fixed guessing c=0.25 in 4-choice student mode, c=0 in adult mode) EAP update over 41 quadrature points.
-  function estimateEap(history, priorMean, guessing) {
+  function estimateEap(history, priorMean, guessing, priorVar) {
     var mu = typeof priorMean === 'number' && isFinite(priorMean) ? priorMean : 0;
     var c = typeof guessing === 'number' && guessing > 0 && guessing < 0.5 ? guessing : 0;
-    var sigma2 = 2.25; // 1.5^2
+    var sigma2 = typeof priorVar === 'number' && priorVar > 0 ? priorVar : 2.25; // default 1.5^2
     var logW = [];
     var maxLog = -Infinity;
     for (var g = 0; g < GRID.length; g++) {
@@ -192,6 +236,41 @@
     return { theta: Number(mean.toFixed(3)), se: Number(Math.sqrt(Math.max(0.0001, v)).toFixed(3)) };
   }
 
+  // The highest tier the next word may come from: one above the highest tier with CEILING_RIGHT words read right,
+  // never below the starting tier (so the first words come from where the teacher started the check).
+  function routeCeiling(history, startTier) {
+    var right = {};
+    var hi = 0;
+    for (var i = 0; i < (history || []).length; i++) {
+      var h = history[i];
+      if (!h || !h.correct) continue;
+      right[h.tier] = (right[h.tier] || 0) + 1;
+      if (right[h.tier] >= CEILING_RIGHT && h.tier > hi) hi = h.tier;
+    }
+    return Math.max(Number(startTier) || 1, hi + 1);
+  }
+
+  // 2026-11-29, reporting only (routing, theta and se are not changed): the reported tier is never above the highest
+  // tier where the student read at least one word right (Tier 1 if none), so a student is never reported at a tier
+  // where every word was missed. The likely range stays one standard error either side of the estimate, widened if
+  // needed so it always holds the reported tier.
+  function reportCap(history) {
+    var hi = 0;
+    for (var i = 0; i < (history || []).length; i++) {
+      var h = history[i];
+      if (h && h.correct && h.tier > hi) hi = h.tier;
+    }
+    return hi || 1;
+  }
+  function reportedTiers(e, history) {
+    var tier = Math.min(nearestTierForTheta(e.theta).tier, reportCap(history));
+    return {
+      tier: tier,
+      low: Math.min(tier, nearestTierForTheta(e.theta - e.se).tier),
+      high: Math.max(tier, nearestTierForTheta(e.theta + e.se).tier),
+    };
+  }
+
   function createCatEngine(opts) {
     var o = opts || {};
     var pool = o.pool && Array.isArray(o.pool.items) ? o.pool : { poolId: 'custom', label: 'Pool 1', items: [] };
@@ -203,14 +282,37 @@
     var maxItems = Math.max(minItems, Math.min(30, Math.round(Number(o.maxItems) || DEFAULT_MAX_ITEMS)));
     var seTarget = Math.max(0.2, Math.min(0.8, Number(o.seTarget) || DEFAULT_SE_TARGET));
     var priorMean = tierInfo(startTier).b;
+    // 2026-11-29: rng (tests pass their own), the session's answer-order salt, and topK: the next word is picked at
+    // random from the topK best-fitting words, so the same few words are not shown to every student. topK 1 = old rule.
+    var rng = typeof o.rng === 'function' ? o.rng : secureRandom;
+    var choiceSalt = o.choiceSalt != null ? String(o.choiceSalt) : String(Math.floor(rng() * 4294967296));
+    var topK = Math.max(1, Math.min(10, Math.round(Number(o.topK) || DEFAULT_TOP_K)));
 
     var usedIds = Object.create(null);
     var tierCounts = Object.create(null);
     var history = [];
     var done = false;
     var stopReason = '';
+    // est is the reported score (neutral prior). route chooses the next word (prior at the starting step).
     var est = { theta: priorMean, se: 1.5 };
+    var route = { theta: priorMean, se: 1.5 };
     var curItem = null;
+    var lowestTier = TIERS.length;
+    for (var lt = 0; lt < items.length; lt++) if (items[lt] && items[lt].tier < lowestTier) lowestTier = items[lt].tier;
+    function estimates() {
+      if (!history.length) { est = { theta: priorMean, se: 1.5 }; route = { theta: priorMean, se: 1.5 }; return; }
+      est = estimateEap(history, REPORT_PRIOR_MEAN, guessing, REPORT_PRIOR_VAR);
+      route = estimateEap(history, priorMean, guessing, ROUTE_PRIOR_VAR);
+    }
+    function atFloor() {
+      if (history.length < FLOOR_MIN_ITEMS) return false;
+      var onLowest = 0;
+      for (var f = history.length - FLOOR_RUN; f < history.length; f++) {
+        if (f < 0 || history[f].correct) return false;
+        if (history[f].tier === lowestTier) onLowest++;
+      }
+      return onLowest >= FLOOR_LOWEST;
+    }
 
     // Reserve one high-familiarity Tier 1 word for the optional unscored Student sound-check warm-up
     var warmup = null;
@@ -230,21 +332,28 @@
         if (!stopReason) stopReason = history.length >= maxItems ? 'max_items' : 'pool_exhausted';
         return null;
       }
-      var targetTheta = est.theta;
-      var best = null, bestScore = -Infinity;
-      for (var pass = 0; pass < 2 && !best; pass++) {
-        var allowOverCap = pass === 1;
+      var targetTheta = route.theta;
+      var best = null;
+      // Pass 0: the rules. Pass 1: a tier may go over MAX_PER_TIER. Pass 2 (only if nothing is left at or below the
+      // ceiling): any unused word, so the check never ends early because of the ceiling.
+      var ceiling = routeCeiling(history, startTier);
+      for (var pass = 0; pass < 3 && !best; pass++) {
+        var allowOverCap = pass >= 1;
+        var cands = [];
         for (var i = 0; i < items.length; i++) {
           var it = items[i];
           if (!it || usedIds[it.id]) continue;
           if (!allowOverCap && (tierCounts[it.tier] || 0) >= MAX_PER_TIER) continue;
+          if (pass < 2 && it.tier > ceiling) continue;
           if (history.length === 0 && it.tier !== startTier && !allowOverCap) continue;
           var info = fisherInfo(targetTheta, Number(it.b || 0), guessing);
           var score = info * Math.pow(0.88, tierCounts[it.tier] || 0);
-          if (score > bestScore) {
-            bestScore = score;
-            best = it;
-          }
+          cands.push({ it: it, score: score, n: i });
+        }
+        if (cands.length) {
+          cands.sort(function (a, b) { return (b.score - a.score) || (a.n - b.n); });
+          var k = Math.min(topK, cands.length);
+          best = cands[Math.min(k - 1, Math.floor(rng() * k))].it;
         }
       }
       if (!best) {
@@ -261,7 +370,7 @@
       if (!warmup) return null;
       return {
         item: warmup,
-        choices: orderedChoices(warmup),
+        choices: orderedChoices(warmup, choiceSalt),
         tier: warmup.tier,
         tierInfo: tierInfo(warmup.tier),
       };
@@ -271,7 +380,7 @@
       if (done || !curItem) return null;
       return {
         item: curItem,
-        choices: orderedChoices(curItem),
+        choices: orderedChoices(curItem, choiceSalt),
         tier: curItem.tier,
         tierInfo: tierInfo(curItem.tier),
         itemNumber: history.length + 1,
@@ -295,7 +404,11 @@
           b.missedWords.push(h.word);
         }
       });
-      var estTierInfo = nearestTierForTheta(est.theta);
+      // The reported tier and its likely range (one standard error either side, as steps): see reportedTiers.
+      var rep = reportedTiers(est, history);
+      var estTierInfo = tierInfo(rep.tier);
+      var lowTier = rep.low;
+      var highTier = rep.high;
       var tiersChecked = Object.keys(byTier).map(Number).sort(function (a, b) { return a - b; }).map(function (t) {
         var b = byTier[t];
         if (b.given < 3) {
@@ -314,8 +427,14 @@
       var totalAuto = history.filter(function (h) { return h.automatic; }).length;
       var unifiedTeachNext = teachTiersAtOrAbove[0] || slowTiersAtOrAbove[0] || null;
       if (!unifiedTeachNext && history.length > 0 && totalRight < history.length) {
-        var eb = byTier[estTierInfo.tier];
-        unifiedTeachNext = eb || { tier: estTierInfo.tier, info: estTierInfo, given: 0, right: 0, automatic: 0, missed: 0, status: 'teach_next', missedWords: [] };
+        // The first tier at or above the reported one that was not read word for word: a tier with a missed word, or
+        // one not shown. Never a tier the student read every word of (since the reporting cap the reported tier is
+        // often one of those). None left (every word from the reported tier to Tier 8 read right): no next step.
+        for (var nt = estTierInfo.tier; nt <= TIERS.length && !unifiedTeachNext; nt++) {
+          var eb = byTier[nt];
+          if (eb && eb.missed > 0) unifiedTeachNext = eb;
+          else if (!eb) unifiedTeachNext = { tier: nt, info: tierInfo(nt), given: 0, right: 0, automatic: 0, missed: 0, status: 'teach_next', missedWords: [] };
+        }
       }
       var missedWords = history.filter(function (h) { return !h.correct; }).map(function (h) { return h.word; });
 
@@ -328,10 +447,14 @@
         startTier: startTier,
         done: done,
         stopReason: stopReason,
+        engineVersion: ENGINE_VERSION,
         theta: est.theta,
         se: est.se,
         estimatedTier: estTierInfo.tier,
         estimatedTierInfo: estTierInfo,
+        tierLow: lowTier,
+        tierHigh: highTier,
+        floorReached: stopReason === 'floor_reached',
         itemsGiven: history.length,
         totalRight: totalRight,
         totalAutomatic: totalAuto,
@@ -348,7 +471,8 @@
       var e = entry || {};
       var ok = !!e.correct;
       var ms = Math.max(0, Number(e.ms) || 0);
-      var auto = ok && (e.automatic !== undefined ? !!e.automatic : ms <= AUTO_MS);
+      var msAfter = (e.msAfterAudio == null || !isFinite(Number(e.msAfterAudio))) ? null : Math.max(0, Math.round(Number(e.msAfterAudio)));
+      var auto = ok && (e.automatic !== undefined ? !!e.automatic : isQuick(ms, msAfter));
       var resp = e.response != null ? String(e.response) : (ok ? curItem.word : 'missed');
       usedIds[curItem.id] = true;
       tierCounts[curItem.tier] = (tierCounts[curItem.tier] || 0) + 1;
@@ -365,11 +489,21 @@
         ms: ms,
         choicePositions: Array.isArray(e.choicePositions) ? e.choicePositions.slice() : null,
         correctSlot: Number(e.correctSlot) || 0,
+        // 2026-11-29 pilot logging: replays of this word, slower audio on, time from the end of its first playing
+        // (0 while it still played, null if none ended), and when it was shown.
+        replays: Math.max(0, Math.round(Number(e.replays) || 0)),
+        slowAudio: !!e.slowAudio,
+        msAfterAudio: msAfter,
+        shownAt: Number(e.shownAt) > 0 ? Number(e.shownAt) : null,
       });
-      est = estimateEap(history, priorMean, guessing);
+      estimates();
       if (history.length >= maxItems) {
         done = true;
         stopReason = 'max_items';
+        curItem = null;
+      } else if (atFloor()) {
+        done = true;
+        stopReason = 'floor_reached';
         curItem = null;
       } else if (history.length >= minItems && est.se <= seTarget) {
         done = true;
@@ -388,7 +522,7 @@
       tierCounts[prev.tier] = Math.max(0, (tierCounts[prev.tier] || 1) - 1);
       done = false;
       stopReason = '';
-      est = history.length ? estimateEap(history, priorMean, guessing) : { theta: priorMean, se: 1.5 };
+      estimates();
       curItem = items.filter(function (it) { return it.id === prev.itemId; })[0] || pickNext();
       return summary();
     }
@@ -408,6 +542,25 @@
       finishEarly: finishEarly,
       summary: summary,
     };
+  }
+
+  // The one quick rule: within AUTO_MS of the end of the first playing; with no finished playing, within NO_AUDIO_MS
+  // of the word appearing.
+  function isQuick(ms, msAfterAudio) {
+    if (msAfterAudio != null && isFinite(Number(msAfterAudio))) return Number(msAfterAudio) <= AUTO_MS;
+    return Math.max(0, Number(ms) || 0) <= NO_AUDIO_MS;
+  }
+
+  // "About Tier 4: Silent-e long vowels (likely Tier 3 to 5)". The one line every screen uses to name the step:
+  // the estimate with its likely range (one standard error either side), never a bare tier.
+  function tierLine(sum) {
+    var info = sum.estimatedTierInfo || tierInfo(sum.estimatedTier);
+    var range = sum.tierLow < sum.tierHigh ? ' (likely Tier ' + sum.tierLow + ' to ' + sum.tierHigh + ')' : '';
+    return 'About Tier ' + sum.estimatedTier + ': ' + info.name + range;
+  }
+  function tierNote(sum) {
+    if (sum.floorReached) return 'The check stopped early because the easiest words were missed. Start with Tier 1, or try the Sound Skills Check first.';
+    return 'This is an informal check. The tier is an estimate, so use the likely range and what you see in class.';
   }
 
   function csvCell(v) {
@@ -430,8 +583,10 @@
     var o = opts || {};
     var student = String(o.codeName || 'Student').trim().slice(0, 60) || 'Student';
     var now = o.now instanceof Date ? o.now : new Date();
-    var durMs = Math.max(1000, Number(o.durationMs) || sum.history.reduce(function (a, h) { return a + (h.ms || 1500); }, 0));
-    var start = new Date(now.getTime() - durMs);
+    // 2026-11-29: use the real start time when the page passes it, not the end time minus a rounded duration.
+    var realStart = Number(o.startedAtMs) > 0 && Number(o.startedAtMs) <= now.getTime() ? Number(o.startedAtMs) : 0;
+    var durMs = realStart ? Math.max(1000, now.getTime() - realStart) : Math.max(1000, Number(o.durationMs) || sum.history.reduce(function (a, h) { return a + (h.ms || 1500); }, 0));
+    var start = realStart ? new Date(realStart) : new Date(now.getTime() - durMs);
     var isoNow = now.toISOString();
     var isoStart = start.toISOString();
     var locNow = localIsoWithOffset(now);
@@ -457,8 +612,12 @@
         correct: !!h.correct,
         done: true,
         ms: h.ms || 0,
-        supports: { tier: h.tier, b: h.b, automatic: h.automatic ? 1 : 0, slow: h.slow ? 1 : 0, correctSlot: h.correctSlot || 0 },
+        supports: { tier: h.tier, b: h.b, automatic: h.automatic ? 1 : 0, slow: h.slow ? 1 : 0, correctSlot: h.correctSlot || 0, replays: h.replays || 0, slowAudio: h.slowAudio ? 1 : 0 },
         choicePositions: h.choicePositions || null,
+        replays: h.replays || 0,
+        slowAudio: !!h.slowAudio,
+        msAfterAudio: h.msAfterAudio == null ? null : h.msAfterAudio,
+        shownAt: h.shownAt ? new Date(h.shownAt).toISOString() : null,
         practice: null,
         flag: h.slow ? 'slow' : '',
       };
@@ -468,6 +627,7 @@
       kind: 'alloflow-take-home-result',
       schemaVersion: 3,
       player: VERSION,
+      engineVersion: sum.engineVersion || ENGINE_VERSION,
       sessionId: sid,
       packet: {
         id: packetId,
@@ -501,7 +661,11 @@
         automatic: sum.totalAutomatic,
         theta: sum.theta,
         se: sum.se,
+        thetaNote: THETA_NOTE,
         estimatedTier: sum.estimatedTier,
+        tierLow: sum.tierLow || sum.estimatedTier,
+        tierHigh: sum.tierHigh || sum.estimatedTier,
+        stopReason: sum.stopReason || '',
         teachNextTier: sum.teachNext ? sum.teachNext.tier : null,
         elapsedS: durS,
         completion: sum.stopReason === 'stopped_early' ? 'ended_early' : 'complete',
@@ -509,6 +673,7 @@
         startTier: sum.startTier || 3,
         poolId: poolId,
         appVersion: VERSION,
+        engineVersion: sum.engineVersion || ENGINE_VERSION,
         replays: Number(o.replays) || 0,
         slowAudioUsed: !!o.slowAudioUsed,
         audioFailures: Number(o.audioFailures) || 0,
@@ -523,15 +688,26 @@
       'digits_correct', 'digits_possible'];
     var rows = [header.map(csvCell).join(',')];
     items.forEach(function (it) {
-      var sup = 'tier=' + it.supports.tier + ';b=' + it.supports.b + (it.supports.automatic ? ';automatic=1' : (it.supports.slow ? ';slow=1' : '')) + (it.supports.correctSlot ? ';slot=' + it.supports.correctSlot : '');
+      var sup = 'tier=' + it.supports.tier + ';b=' + it.supports.b + (it.supports.automatic ? ';automatic=1' : (it.supports.slow ? ';slow=1' : '')) + (it.supports.correctSlot ? ';slot=' + it.supports.correctSlot : '') +
+        (it.replays ? ';replays=' + it.replays : '') + (it.slowAudio ? ';slow_audio=1' : '') + (it.msAfterAudio != null ? ';ms_after_audio=' + it.msAfterAudio : '');
       rows.push([
         'alloflow-packet-result/1', sid, packetId, 'v1', poolId, 'check', student, locStart, locNow, durS,
         it.n, it.itemId, 'word_reading_cat', it.activityTitle, '1', it.word, it.target, it.responses.join(' | '),
         it.correct ? '1' : '0', it.firstTry ? '1' : '0', '1', it.ms, sup, it.flag, '', '',
       ].map(csvCell).join(','));
     });
-    rows.push(['summary', 'title', title].map(csvCell).join(','));
-    rows.push(['summary', 'score', JSON.stringify(jsonObj.score)].map(csvCell).join(','));
+    // The two closing lines Add up results reads (packets_results_reader.js): name=value cells after the session id.
+    // 2026-11-29: before this the score went out as one JSON cell in a row the reader skips, so a CSV read "No score".
+    var sc = jsonObj.score;
+    var kv = function (k, v) { return k + '=' + (v == null ? '' : v); };
+    rows.push(['#summary', sid, kv('title', title)].map(csvCell).join(','));
+    rows.push(['#score', sid, kv('measure', sc.measure), kv('score', sc.score), kv('score_unit', sc.scoreUnit),
+      kv('items_correct', sc.itemsCorrect), kv('items_attempted', sc.itemsAttempted), kv('elapsed_s', sc.elapsedS),
+      kv('completion', sc.completion), kv('estimated_tier', sc.estimatedTier), kv('tier_low', sc.tierLow), kv('tier_high', sc.tierHigh),
+      kv('teach_next_tier', sc.teachNextTier), kv('theta', sc.theta), kv('se', sc.se), kv('theta_note', sc.thetaNote), kv('automatic', sc.automatic),
+      kv('delivery_mode', sc.deliveryMode), kv('start_tier', sc.startTier), kv('pool_id', sc.poolId), kv('stop_reason', sc.stopReason),
+      kv('replays', sc.replays), kv('slow_audio_used', sc.slowAudioUsed ? 1 : 0), kv('audio_failures', sc.audioFailures),
+      kv('warmup_result', sc.warmupResult), kv('home_language_on', sc.homeLanguageOn ? 1 : 0), kv('engine_version', sc.engineVersion)].map(csvCell).join(','));
 
     var safeSlug = (student || 'student').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'student';
     var dateSlug = locNow.slice(0, 10);
@@ -619,6 +795,31 @@
     return { hex: hex, base64: b64 };
   }
 
+  // Said on screen when a recording does not play, so a student is never left with four words and no prompt.
+  var NO_SOUND_TEXT = 'The word did not play. Press Hear word again, or ask your teacher.';
+
+  // 2026-11-29: the student file runs THIS engine and THIS results writer, copied in with toString(), so there is
+  // one engine and the tests of it are tests of the file. Each function listed may use only its arguments, the
+  // other functions listed and the constants declared here. Whole-line comments and blank lines are left out.
+  function engineEmbedSource() {
+    var consts = {
+      VERSION: VERSION, MEASURE: MEASURE, SCORE_UNIT: SCORE_UNIT, ENGINE_VERSION: ENGINE_VERSION, AUTO_MS: AUTO_MS,
+      NO_AUDIO_MS: NO_AUDIO_MS, DEFAULT_TOP_K: DEFAULT_TOP_K, THETA_NOTE: THETA_NOTE, DEFAULT_MIN_ITEMS: DEFAULT_MIN_ITEMS,
+      DEFAULT_MAX_ITEMS: DEFAULT_MAX_ITEMS, DEFAULT_SE_TARGET: DEFAULT_SE_TARGET, MAX_PER_TIER: MAX_PER_TIER,
+      STUDENT_GUESSING: STUDENT_GUESSING, ROUTE_PRIOR_VAR: ROUTE_PRIOR_VAR, REPORT_PRIOR_MEAN: REPORT_PRIOR_MEAN,
+      REPORT_PRIOR_VAR: REPORT_PRIOR_VAR, FLOOR_RUN: FLOOR_RUN, FLOOR_LOWEST: FLOOR_LOWEST, FLOOR_MIN_ITEMS: FLOOR_MIN_ITEMS,
+      CEILING_RIGHT: CEILING_RIGHT, TIERS: TIERS, GRID: GRID,
+    };
+    var decl = Object.keys(consts).map(function (k) { return 'var ' + k + '=' + JSON.stringify(consts[k]) + ';'; }).join('');
+    var fns = [tierInfo, nearestTierForTheta, fnv1a, secureRandom, orderedChoices, probCorrect, fisherInfo, estimateEap, routeCeiling, reportCap, reportedTiers, createCatEngine,
+      isQuick, tierLine, tierNote, csvCell, localIsoWithOffset, buildResultsFiles];
+    var body = fns.map(function (f) {
+      return String(f).split(/\r?\n/).filter(function (line) { return !/^\s*(?:\/\/.*)?$/.test(line); }).join('\n');
+    }).join('\n');
+    return 'function(){"use strict";' + decl + '\n' + body
+      + '\nreturn{createCatEngine:createCatEngine,buildResultsFiles:buildResultsFiles,tierInfo:tierInfo,tierLine:tierLine,tierNote:tierNote};}';
+  }
+
   var HOME_LANGUAGES = Object.freeze([
     { code: 'es', name: 'Spanish', nativeName: 'Español', dir: 'ltr' },
     { code: 'pt', name: 'Portuguese', nativeName: 'Português', dir: 'ltr' },
@@ -629,12 +830,12 @@
   ]);
 
   var CAT_BI_PACKS = {
-    es: { code: 'es', nativeName: 'Español', dir: 'ltr', setupNote: 'Prepárate. Elige tu nombre clave y presiona Comenzar. Las palabras a leer se mantienen en inglés.', warmNote: 'Prueba de sonido (práctica — sin puntaje): escucha la palabra y elige cómo se escribe.', runNote: 'Escucha la palabra en inglés y elige la escritura correcta. Usa "Más lento (0.75×)" si necesitas.', retryNote: 'Escucha otra vez y toca la palabra que oyes.', doneNote: '¡Terminaste! Guarda los resultados o muestra el código QR sellado al docente.', engOnly: 'Solo inglés', showQr: 'Mostrar código QR sellado', slower: 'Más lento (0.75×)' },
-    pt: { code: 'pt', nativeName: 'Português', dir: 'ltr', setupNote: 'Prepare-se. Escolha seu codinome e toque em Começar. As palavras de leitura permanecem em inglês.', warmNote: 'Teste de som (prática — sem nota): ouça a palavra e escolha a grafia correta.', runNote: 'Ouça a palavra em inglês e escolha a grafia certa. Use "Mais devagar (0.75×)" se precisar.', retryNote: 'Ouça novamente e toque na palavra que você ouve.', doneNote: 'Concluído! Salve os resultados ou mostre o código QR selado ao professor.', engOnly: 'Somente inglês', showQr: 'Mostrar QR selado', slower: 'Mais devagar (0.75×)' },
-    fr: { code: 'fr', nativeName: 'Français', dir: 'ltr', setupNote: 'Prépare-toi. Choisis ton nom de code et appuie sur Commencer. Les mots à lire restent en anglais.', warmNote: 'Essai de son (pratique — non noté) : écoute le mot et choisis la bonne orthographe.', runNote: 'Écoute le mot en anglais et choisis la bonne orthographe. Utilise "Plus lent (0.75×)" au besoin.', retryNote: 'Écoute encore et touche le mot que tu entends.', doneNote: 'Terminé ! Enregistre tes résultats ou montre le code QR scellé à l’enseignant.', engOnly: 'Anglais seulement', showQr: 'Afficher le QR scellé', slower: 'Plus lent (0.75×)' },
-    ar: { code: 'ar', nativeName: 'العربية', dir: 'rtl', setupNote: 'استعد. اختر اسمك الرمزي ثم اضغط ابدأ. تبقى كلمات القراءة باللغة الإنجليزية.', warmNote: 'تجربة الصوت (تدريب بدون درجة): استمع إلى الكلمة واختر الكتابة المطابقة.', runNote: 'استمع إلى الكلمة الإنجليزية واختر الكتابة الصحيحة. يمكنك استخدام "أبطأ (0.75×)" عند الحاجة.', retryNote: 'استمع مرة أخرى واضغط على الكلمة التي تسمعها.', doneNote: 'انتهيت! احفظ النتائج أو اعرض رمز QR المشفّر للمعلم.', engOnly: 'الإنجليزية فقط', showQr: 'عرض رمز QR للمعلم', slower: 'أبطأ (0.75×)' },
-    vi: { code: 'vi', nativeName: 'Tiếng Việt', dir: 'ltr', setupNote: 'Chuẩn bị. Chọn tên mã rồi nhấn Bắt đầu. Các từ luyện đọc giữ nguyên bằng tiếng Anh.', warmNote: 'Thử âm thanh (luyện tập — không chấm điểm): nghe từ và chọn cách viết đúng.', runNote: 'Nghe từ tiếng Anh và chọn cách viết đúng. Dùng "Chậm hơn (0.75×)" nếu cần.', retryNote: 'Nghe lại và chạm vào từ bạn nghe thấy.', doneNote: 'Hoàn thành! Lưu kết quả hoặc đưa mã QR niêm phong cho giáo viên.', engOnly: 'Chỉ tiếng Anh', showQr: 'Hiện mã QR niêm phong', slower: 'Chậm hơn (0.75×)' },
-    zh: { code: 'zh', nativeName: '中文', dir: 'ltr', setupNote: '准备开始。选择代号后点击开始。朗读和听选的单词保持为英文。', warmNote: '声音测试（练习 — 不计分）：听录音并选择对应的英文单词。', runNote: '听英文单词并选择正确的拼写。需要时可点“慢速 (0.75×)”。', retryNote: '再听一次，点选你听到的单词。', doneNote: '已完成！保存结果文件，或向老师展示加密二维码。', engOnly: '仅显示英文', showQr: '展示加密二维码', slower: '慢速 (0.75×)' },
+    es: { code: 'es', nativeName: 'Español', dir: 'ltr', setupNote: 'Prepárate. Elige tu nombre clave y presiona Comenzar. Las palabras a leer se mantienen en inglés.', warmNote: 'Prueba de sonido (práctica — sin puntaje): escucha la palabra y elige cómo se escribe.', runNote: 'Escucha la palabra en inglés y elige la escritura correcta. Usa "Más lento (0.75×)" si necesitas.', retryNote: 'Escucha otra vez y toca la palabra que oyes.', doneNote: '¡Terminaste! Guarda los resultados o muestra el código QR sellado al docente.', engOnly: 'Solo inglés', showQr: 'Mostrar código QR sellado', slower: 'Más lento (0.75×)', noSound: 'La palabra no se escuchó. Presiona el botón para oírla otra vez o avisa a tu docente.' },
+    pt: { code: 'pt', nativeName: 'Português', dir: 'ltr', setupNote: 'Prepare-se. Escolha seu codinome e toque em Começar. As palavras de leitura permanecem em inglês.', warmNote: 'Teste de som (prática — sem nota): ouça a palavra e escolha a grafia correta.', runNote: 'Ouça a palavra em inglês e escolha a grafia certa. Use "Mais devagar (0.75×)" se precisar.', retryNote: 'Ouça novamente e toque na palavra que você ouve.', doneNote: 'Concluído! Salve os resultados ou mostre o código QR selado ao professor.', engOnly: 'Somente inglês', showQr: 'Mostrar QR selado', slower: 'Mais devagar (0.75×)', noSound: 'A palavra não tocou. Toque no botão para ouvir de novo ou avise seu professor.' },
+    fr: { code: 'fr', nativeName: 'Français', dir: 'ltr', setupNote: 'Prépare-toi. Choisis ton nom de code et appuie sur Commencer. Les mots à lire restent en anglais.', warmNote: 'Essai de son (pratique — non noté) : écoute le mot et choisis la bonne orthographe.', runNote: 'Écoute le mot en anglais et choisis la bonne orthographe. Utilise "Plus lent (0.75×)" au besoin.', retryNote: 'Écoute encore et touche le mot que tu entends.', doneNote: 'Terminé ! Enregistre tes résultats ou montre le code QR scellé à l’enseignant.', engOnly: 'Anglais seulement', showQr: 'Afficher le QR scellé', slower: 'Plus lent (0.75×)', noSound: 'Le mot n’a pas été lu. Appuie sur le bouton pour le réécouter ou préviens ton enseignant.' },
+    ar: { code: 'ar', nativeName: 'العربية', dir: 'rtl', setupNote: 'استعد. اختر اسمك الرمزي ثم اضغط ابدأ. تبقى كلمات القراءة باللغة الإنجليزية.', warmNote: 'تجربة الصوت (تدريب بدون درجة): استمع إلى الكلمة واختر الكتابة المطابقة.', runNote: 'استمع إلى الكلمة الإنجليزية واختر الكتابة الصحيحة. يمكنك استخدام "أبطأ (0.75×)" عند الحاجة.', retryNote: 'استمع مرة أخرى واضغط على الكلمة التي تسمعها.', doneNote: 'انتهيت! احفظ النتائج أو اعرض رمز QR المشفّر للمعلم.', engOnly: 'الإنجليزية فقط', showQr: 'عرض رمز QR للمعلم', slower: 'أبطأ (0.75×)', noSound: 'لم يُسمع صوت الكلمة. اضغط الزر لتسمعها مرة أخرى أو أخبر معلمك.' },
+    vi: { code: 'vi', nativeName: 'Tiếng Việt', dir: 'ltr', setupNote: 'Chuẩn bị. Chọn tên mã rồi nhấn Bắt đầu. Các từ luyện đọc giữ nguyên bằng tiếng Anh.', warmNote: 'Thử âm thanh (luyện tập — không chấm điểm): nghe từ và chọn cách viết đúng.', runNote: 'Nghe từ tiếng Anh và chọn cách viết đúng. Dùng "Chậm hơn (0.75×)" nếu cần.', retryNote: 'Nghe lại và chạm vào từ bạn nghe thấy.', doneNote: 'Hoàn thành! Lưu kết quả hoặc đưa mã QR niêm phong cho giáo viên.', engOnly: 'Chỉ tiếng Anh', showQr: 'Hiện mã QR niêm phong', slower: 'Chậm hơn (0.75×)', noSound: 'Từ chưa phát ra tiếng. Nhấn nút để nghe lại hoặc báo cho giáo viên.' },
+    zh: { code: 'zh', nativeName: '中文', dir: 'ltr', setupNote: '准备开始。选择代号后点击开始。朗读和听选的单词保持为英文。', warmNote: '声音测试（练习 — 不计分）：听录音并选择对应的英文单词。', runNote: '听英文单词并选择正确的拼写。需要时可点“慢速 (0.75×)”。', retryNote: '再听一次，点选你听到的单词。', doneNote: '已完成！保存结果文件，或向老师展示加密二维码。', engOnly: '仅显示英文', showQr: '展示加密二维码', slower: '慢速 (0.75×)', noSound: '单词没有播放出声音。请点按钮再听一次，或告诉老师。' },
   };
 
   function bilingualPack(lang) {
@@ -643,7 +844,7 @@
   }
 
   // Build a self-contained single-file offline HTML Adaptive Word Reading Check (CAT).
-  // Strict connect-src 'none', pinned SHA-256 CSP, embedded recorded clips (~900 KB), zero AI, zero network.
+  // Strict connect-src 'none', pinned SHA-256 CSP, embedded recorded clips (MP3, about 570 KB), zero AI, zero network.
   function buildOfflineHtml(opts) {
     var o = opts || {};
     var pool = o.pool && Array.isArray(o.pool.items) && o.pool.items.length ? o.pool : null;
@@ -717,88 +918,79 @@
       'var CFG=' + safeJsonEmbed(cfg) + ';',
       qrPubKey ? ('var qrLib=' + qrCrypto.studentEmbedSource() + ';') : 'var qrLib=null;',
       'var win=window;',
-      'var ADJ=["Alpine","Amber","Bright","Calm","Cedar","Clear","Cobalt","Coral","Crisp","Dawn","Fern","Flint","Forest","Gentle","Golden","Harbor","Hazel","Indigo","Ivory","Jade","Lively","Maple","Meadow","Misty","Mossy","Nimbus","Noble","Ochre","Olive","Pebble","Pine","Prairie","Quartz","Quiet","River","Russet","Saffron","Silver","Solar","Spruce","Steady","Summit","Sunny","Swift","Timber","Willow"];',
-      'var ANI=["Badger","Beaver","Bison","Bobcat","Caribou","Condor","Cougar","Crane","Cricket","Dolphin","Eagle","Egret","Elk","Falcon","Finch","Fox","Gazelle","Gecko","Giraffe","Hawk","Heron","Ibis","Iguana","Jaguar","Jay","Kestrel","Koala","Lemur","Leopard","Lizard","Loon","Lynx","Marmot","Marten","Moose","Newt","Ocelot","Osprey","Otter","Owl","Panda","Panther","Pelican","Penguin","Puffin","Puma","Quail","Rabbit","Raccoon","Raven","Robin","Salmon","Seal","Wolf"];',
-      'var GRID=[];for(var gi=0;gi<=40;gi++)GRID.push(Number((-3.2+gi*0.16).toFixed(4)));',
+      'var CAT=(' + engineEmbedSource() + ')();',
+      'var ADJ=["Alpine","Arctic","Bold","Brave","Bright","Calm","Clever","Cool","Cosmic","Daring","Eager","Epic","Fair","Fast","Fierce","Gentle","Grand","Happy","Heroic","Hyper","Jolly","Kind","Lively","Lucky","Magic","Mighty","Neon","Noble","Proud","Quick","Rapid","Royal","Silent","Smart","Solar","Sonic","Steady","Super","Swift","Tough","Turbo","Unique","Vivid","Wild","Wise","Zealous"];',
+      'var ANI=["Badger","Bear","Beaver","Bison","Cat","Cobra","Cougar","Crane","Crow","Deer","Dingo","Dolphin","Dragon","Eagle","Elk","Falcon","Ferret","Fox","Gecko","Goat","Hawk","Heron","Horse","Husky","Ibex","Jaguar","Koala","Lemur","Leopard","Lion","Lizard","Lynx","Moose","Otter","Owl","Panda","Panther","Parrot","Penguin","Puma","Rabbit","Raven","Ray","Rhino","Seal","Shark","Sloth","Snake","Spider","Swan","Tiger","Turtle","Viper","Wolf"];',
       'var $=function(id){return document.getElementById(id);};',
       'function mk(tag,attrs,kids){var n=document.createElement(tag);if(attrs)Object.keys(attrs).forEach(function(k){if(k==="text")n.textContent=attrs[k];else if(k==="hidden")n.hidden=!!attrs[k];else n.setAttribute(k,attrs[k]);});if(kids)kids.forEach(function(c){if(c)n.appendChild(typeof c==="string"?document.createTextNode(c):c);});return n;}',
-      'function tInfo(n){var i=Math.max(1,Math.min(CFG.tiers.length,Math.round(Number(n)||1)));return CFG.tiers[i-1];}',
-      'function nearTier(th){var b=CFG.tiers[0],bd=1e9;for(var i=0;i<CFG.tiers.length;i++){var d=Math.abs(th-CFG.tiers[i].b);if(d<bd){bd=d;b=CFG.tiers[i];}}return b;}',
-      'function fnv(s){var h=2166136261;s=String(s||"");for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}',
-      'function shuf(it){var a=(it.choices||[it.word]).slice(),sd=fnv(it.id+":"+it.word);for(var i=a.length-1;i>0;i--){sd=(Math.imul(sd,1664525)+1013904223)>>>0;var j=sd%(i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;}',
-      'function pCorr(th,b,c){return c+(1-c)*(1/(1+Math.exp(-(th-b))));}',
-      'function fInfo(th,b,c){var p=pCorr(th,b,c);return (((p-c)*(p-c))/((1-c)*(1-c)))*((1-p)/Math.max(1e-9,p));}',
-      'function eap(hist,mu,c){var lw=[],mx=-1e9;for(var g=0;g<GRID.length;g++){var th=GRID[g],lp=-((th-mu)*(th-mu))/4.5;for(var k=0;k<hist.length;k++){var p=pCorr(th,hist[k].b,c);lp+=hist[k].correct?Math.log(Math.max(1e-9,p)):Math.log(Math.max(1e-9,1-p));}lw.push(lp);if(lp>mx)mx=lp;}var sw=0,w=[];for(var i=0;i<GRID.length;i++){var wi=Math.exp(lw[i]-mx);w.push(wi);sw+=wi;}var mn=0;for(var j=0;j<GRID.length;j++)mn+=(w[j]/sw)*GRID[j];var vv=0;for(var m=0;m<GRID.length;m++){var d=GRID[m]-mn;vv+=(w[m]/sw)*d*d;}return{theta:Number(mn.toFixed(3)),se:Number(Math.sqrt(Math.max(0.0001,vv)).toFixed(3))};}',
-      'function locIso(d){var p=function(n){return(n<10?"0":"")+n;},o=-d.getTimezoneOffset(),sg=o>=0?"+":"-",a=Math.abs(o);return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())+sg+p(Math.floor(a/60))+":"+p(a%60);}',
       'var app=$("app"),cAdj=mk("select",{id:"c-adj"}),cAni=mk("select",{id:"c-ani"}),biOn=!!CFG.bi;',
       'var biBar=CFG.bi?mk("div",{"class":"bi-bar"},[mk("button",{id:"b-bi",type:"button","aria-pressed":"true",text:CFG.bi.nativeName})]):null;',
       'if(biBar)app.appendChild(biBar);',
-      'var sBi=CFG.bi?mk("p",{id:"s-bi","class":"bi-note",dir:CFG.bi.dir,text:CFG.bi.setupNote}):null;',
-      'var rBi=CFG.bi?mk("p",{id:"r-bi","class":"bi-note",dir:CFG.bi.dir,text:CFG.bi.runNote}):null;',
-      'var dBi=CFG.bi?mk("p",{id:"d-bi","class":"bi-note",dir:CFG.bi.dir,text:CFG.bi.doneNote}):null;',
+      'var sBi=CFG.bi?mk("p",{id:"s-bi","class":"bi-note",dir:CFG.bi.dir,lang:CFG.bi.code,text:CFG.bi.setupNote}):null;',
+      'var rBi=CFG.bi?mk("p",{id:"r-bi","class":"bi-note",dir:CFG.bi.dir,lang:CFG.bi.code,text:CFG.bi.runNote}):null;',
+      'var dBi=CFG.bi?mk("p",{id:"d-bi","class":"bi-note",dir:CFG.bi.dir,lang:CFG.bi.code,text:CFG.bi.doneNote}):null;',
       'var whoFixed=CFG.studentCode?mk("p",{id:"c-fixed","class":"hint",text:"Student code name: "+CFG.studentCode}):null;',
       'var nameGrid=mk("div",{"class":"grid",hidden:!!CFG.studentCode},[mk("div",{},[mk("label",{"for":"c-adj",text:"Student code name (first word)"}),cAdj]),mk("div",{},[mk("label",{"for":"c-ani",text:"Student code name (second word)"}),cAni])]);',
       'var sSetup=mk("section",{id:"s-setup","class":"card"},[mk("h2",{text:"Get ready"}),sBi,whoFixed,nameGrid,mk("p",{"class":"hint",text:CFG.poolLabel+" · Up to "+CFG.maxItems+" words · "+(CFG.mode==="adult"?"Adult-led reading mode":"Student listen-and-pick mode (1 audio check + scored words)")}),mk("p",{id:"s-note","class":"hint",role:"alert",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-start",type:"button","class":"primary",text:"Start check"})])]);',
-      'var sRun=mk("section",{id:"s-run","class":"card",hidden:true},[mk("h2",{id:"r-head",tabindex:"-1"}),mk("p",{id:"r-meta","class":"hint"}),rBi,mk("div",{"class":"prompt-box"},[mk("p",{id:"r-prompt","class":"prompt"}),mk("p",{id:"r-note","class":"hint",role:"status",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-play",type:"button",text:"Hear word again (R)"}),mk("button",{id:"b-slow-audio",type:"button","aria-pressed":"false",text:"0.75\u00d7 Slower"}),mk("span",{id:"r-timer","class":"hint",text:"0.0 s",hidden:CFG.mode==="student"})])]),mk("div",{id:"r-adult","class":"row",hidden:true},[mk("button",{id:"b-quick",type:"button","class":"primary",text:"Quick (< 2.5 s) [1]"}),mk("button",{id:"b-slow",type:"button",text:"Slow (2.5+ s) [2]"}),mk("button",{id:"b-miss",type:"button",text:"Missed [3]"})]),mk("div",{id:"r-choices","class":"choices",role:"group","aria-label":"Word choices",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-undo",type:"button",text:"Undo last word (Z)",hidden:true}),mk("button",{id:"b-skip-warm",type:"button",text:"Skip audio check",hidden:true}),mk("button",{id:"b-stop",type:"button",text:"Stop check now"})])]);',
-      'var qrWrap=mk("div",{id:"d-qr-wrap","class":"qr-box",hidden:true},[mk("p",{id:"d-qr-head","class":"hint",text:"Sealed QR for teacher (key "+CFG.qrFp+")"}),mk("div",{id:"d-qr-img"}),mk("p",{id:"d-qr-note","class":"hint"})]);',
+      'var sRun=mk("section",{id:"s-run","class":"card",hidden:true},[mk("h2",{id:"r-head",tabindex:"-1"}),mk("p",{id:"r-meta","class":"hint"}),rBi,mk("div",{"class":"prompt-box"},[mk("p",{id:"r-prompt","class":"prompt"}),mk("p",{id:"r-note","class":"hint",role:"status",hidden:true}),mk("p",{id:"r-sound","class":"hint warn",role:"status",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-play",type:"button",text:"Hear word again (R)"}),mk("button",{id:"b-slow-audio",type:"button","aria-pressed":"false",text:"0.75\u00d7 Slower"}),mk("span",{id:"r-timer","class":"hint",text:"0.0 s",hidden:CFG.mode==="student"})])]),mk("div",{id:"r-adult","class":"row",hidden:true},[mk("button",{id:"b-quick",type:"button","class":"primary",text:"Quick (< 2.5 s) [1]"}),mk("button",{id:"b-slow",type:"button",text:"Slow (2.5+ s) [2]"}),mk("button",{id:"b-miss",type:"button",text:"Missed [3]"})]),mk("div",{id:"r-choices","class":"choices",role:"group","aria-label":"Word choices",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-undo",type:"button",text:"Undo last word (Z)",hidden:true}),mk("button",{id:"b-skip-warm",type:"button",text:"Skip audio check",hidden:true}),mk("button",{id:"b-stop",type:"button",text:"Stop check now"})])]);',
+      'var qrWrap=mk("div",{id:"d-qr-wrap","class":"qr-box",hidden:true},[mk("p",{id:"d-qr-head","class":"hint",text:"Show this QR code to your teacher"}),mk("div",{id:"d-qr-img"}),mk("p",{id:"d-qr-note","class":"hint"})]);',
       'var bQr=CFG.qrPublicKey?mk("button",{id:"b-qr",type:"button","class":"primary",text:"Show sealed QR for teacher"}):null;',
-      'var tDetails=mk("details",{id:"d-teacher-wrap",open:CFG.mode!=="student"},[mk("summary",{text:"Teacher summary"}),mk("p",{id:"d-lead"}),mk("div",{id:"d-tiers"}),mk("p",{id:"d-next"})]);',
-      'var sDone=mk("section",{id:"s-done","class":"card",hidden:true},[mk("h2",{id:"d-title",tabindex:"-1",text:CFG.mode==="student"?"All done!":"Check summary"}),dBi,mk("p",{id:"d-student-msg","class":"hint",hidden:CFG.mode!=="student",text:"Great work! Save your results file or show the QR code to your teacher."}),qrWrap,mk("div",{"class":"row"},[bQr,mk("button",{id:"b-csv",type:"button","class":bQr?"":"primary",text:"Save results CSV"}),mk("button",{id:"b-json",type:"button",text:"Save results JSON"}),mk("button",{id:"b-print",type:"button",text:"Print summary"}),mk("button",{id:"b-again",type:"button",text:"Check another student"})]),tDetails,mk("p",{id:"d-said","class":"hint",role:"status"})]);',
+      'var tDetails=mk("details",CFG.mode==="student"?{id:"d-teacher-wrap",hidden:true}:{id:"d-teacher-wrap",open:"open"},[mk("summary",{text:"Teacher summary"}),mk("p",{id:"d-lead"}),mk("p",{id:"d-note","class":"hint"}),mk("div",{id:"d-tiers"}),mk("p",{id:"d-next"})]);',
+      'var sDone=mk("section",{id:"s-done","class":"card",hidden:true},[mk("h2",{id:"d-title",tabindex:"-1",text:CFG.mode==="student"?"All done!":"Check summary"}),dBi,mk("p",{id:"d-student-msg","class":"hint",hidden:CFG.mode!=="student",text:bQr?"Great work! Show your teacher the QR code below. Press Save my results if it does not scan.":"Great work! Press Save my results."}),qrWrap,mk("div",{"class":"row"},[mk("button",{id:"b-json",type:"button","class":"primary",text:"Save my results"}),mk("button",{id:"b-csv",type:"button",text:"Save as spreadsheet (CSV)"}),mk("button",{id:"b-print",type:"button",text:"Print summary"}),mk("button",{id:"b-again",type:"button",text:"Check another student"})]),tDetails,mk("p",{id:"d-said","class":"hint",role:"status"})]);',
       'app.appendChild(sSetup);app.appendChild(sRun);app.appendChild(sDone);',
       'function syncBi(){if(!CFG.bi)return;if(sBi)sBi.hidden=!biOn;if(rBi){rBi.hidden=!biOn;rBi.textContent=inWarmup?CFG.bi.warmNote:CFG.bi.runNote;}if(dBi)dBi.hidden=!biOn;var bt=$("b-bi");if(bt){bt.setAttribute("aria-pressed",biOn?"true":"false");bt.textContent=biOn?(CFG.bi.nativeName+" ("+CFG.bi.engOnly+")"):CFG.bi.nativeName;}}',
       'if($("b-bi"))$("b-bi").onclick=function(){biOn=!biOn;syncBi();};',
       'function fill(sel,arr,ph){sel.textContent="";var o0=document.createElement("option");o0.value="";o0.textContent=ph;sel.appendChild(o0);arr.forEach(function(w){var o=document.createElement("option");o.value=w;o.textContent=w;sel.appendChild(o);});}',
       'fill(cAdj,ADJ,"Pick first word");fill(cAni,ANI,"Pick second word");',
-      'var state=null,inWarmup=false,warmupObj=null,timerId=0,startedAt=0,itemAt=0,lastFiles=null,activeAudio=null,slowAudio=false,slowAudioUsed=false,replays=0,audioFailures=0,warmupResult="none";',
+      'var state=null,inWarmup=false,warmupObj=null,timerId=0,startedAt=0,itemAt=0,lastFiles=null,activeAudio=null,slowAudio=false,slowAudioUsed=false,replays=0,audioFailures=0,warmupResult="none",playGen=0,failGen=-1,endHook=null,itRep=0,itSlow=false,shownAt=0,firstEnd=0,audOn=false;',
+      'var STOPNOTE="Ending early keeps only the answers so far. An adult presses Stop again to end.",stopArmed=false,stopAt=0,stopTm=0,stopLabel="";',
+      'function disarmStop(){stopArmed=false;if(stopTm){clearTimeout(stopTm);stopTm=0;}var b=$("b-stop");if(b&&stopLabel)b.textContent=stopLabel;var n=$("r-note");if(n&&n.textContent===STOPNOTE){n.hidden=true;n.textContent="";}}',
+      'function armStop(){stopArmed=true;stopAt=Date.now();$("b-stop").textContent="Adult: press again to end";var n=$("r-note");n.hidden=false;n.textContent=STOPNOTE;if(stopTm)clearTimeout(stopTm);stopTm=setTimeout(disarmStop,6000);}',
+      'var saved=true,leaveArmed=false,againLabel="";',
+      'function disarmLeave(){leaveArmed=false;var b=$("b-again");if(b&&againLabel)b.textContent=againLabel;}',
+      'function markSaved(){saved=true;disarmLeave();}',
+      'win.addEventListener("beforeunload",function(ev){if(!state||(lastFiles&&saved))return;ev.preventDefault();ev.returnValue="";return "";});',
       'function fNoScroll(n){if(!n||typeof n.focus!=="function")return;try{n.focus({preventScroll:true});}catch(_){try{n.focus();}catch(_){}}}',
       'function stopAudio(){if(activeAudio){try{activeAudio.pause();}catch(_){}}}',
       'function applyRate(a){if(!a)return;var r=slowAudio?0.75:1;try{if("preservesPitch" in a)a.preservesPitch=true;else if("mozPreservesPitch" in a)a.mozPreservesPitch=true;else if("webkitPreservesPitch" in a)a.webkitPreservesPitch=true;}catch(_){}try{a.defaultPlaybackRate=r;a.playbackRate=r;}catch(_){}}',
-      'function playClip(uri){stopAudio();if(!uri){audioFailures++;return;}try{if(!activeAudio)activeAudio=new Audio();activeAudio.src=uri;applyRate(activeAudio);var p=activeAudio.play();if(p&&p.catch)p.catch(function(){audioFailures++;});}catch(_){audioFailures++;}}',
+      'var NO_SOUND=' + JSON.stringify(NO_SOUND_TEXT) + ';',
+      'function soundNote(on){var n=$("r-sound");if(!n)return;n.hidden=!on;n.textContent=on?(biOn&&CFG.bi&&CFG.bi.noSound?NO_SOUND+" ("+CFG.bi.noSound+")":NO_SOUND):"";}',
+      // One count and one note for each word that did not play. A clip cut off by the next word is not a failure.
+      'function clipFailed(g,err){if(g!==playGen||failGen===g)return;if(err&&err.name==="AbortError")return;failGen=g;audioFailures++;soundNote(true);}',
+      'function playClip(uri){stopAudio();audOn=false;var g=++playGen;soundNote(false);if(!uri){clipFailed(g);return;}try{if(!activeAudio)activeAudio=new Audio();activeAudio.onerror=function(){if(g===playGen)audOn=false;clipFailed(g);};activeAudio.onended=function(){if(g!==playGen)return;audOn=false;if(!endHook)return;var h=endHook;endHook=null;h();};activeAudio.src=uri;applyRate(activeAudio);if(slowAudio)itSlow=true;audOn=true;var p=activeAudio.play();if(p&&p.catch)p.catch(function(e){if(g===playGen&&!(e&&e.name==="AbortError"))audOn=false;clipFailed(g,e);});}catch(_){audOn=false;clipFailed(g);}}',
+      'function itLog(e){e.replays=itRep;e.slowAudio=itSlow;e.msAfterAudio=firstEnd?Math.max(0,Date.now()-firstEnd):(audOn?0:null);e.shownAt=shownAt;return e;}',
       'function stopT(){if(timerId){clearInterval(timerId);timerId=0;}}',
-      'function startT(){stopT();itemAt=Date.now();if(CFG.mode==="student"){$("r-timer").hidden=true;return;}$("r-timer").hidden=false;$("r-timer").textContent="0.0 s";timerId=setInterval(function(){var s=(Date.now()-itemAt)/1000;$("r-timer").textContent=s.toFixed(1)+" s"+(s>=2.5?" (2.5+ s)":"");},100);}',
+      'function startT(){stopT();itemAt=Date.now();shownAt=itemAt;firstEnd=0;itRep=0;itSlow=slowAudio;if(CFG.mode==="student"){$("r-timer").hidden=true;return;}$("r-timer").hidden=false;$("r-timer").textContent="0.0 s";timerId=setInterval(function(){var s=(Date.now()-itemAt)/1000;$("r-timer").textContent=s.toFixed(1)+" s"+(s>=2.5?" (2.5+ s)":"");},100);}',
       'function show(id){["s-setup","s-run","s-done"].forEach(function(k){$(k).hidden=k!==id;});}',
-      'function mkEng(){var used={},tc={},hist=[],done=false,sr="",mu=tInfo(CFG.startTier).b,g=CFG.guessing||0,est={theta:mu,se:1.5},ci=null,wu=null;',
-      'if(CFG.mode==="student"){for(var wi=0;wi<CFG.items.length;wi++){if(CFG.items[wi].tier===1){wu=CFG.items[wi];used[wu.id]=true;break;}}}',
-      'function pick(){if(done||hist.length>=CFG.maxItems){done=true;if(!sr)sr="max_items";return null;}var best=null,bs=-1e9;for(var p=0;p<2&&!best;p++){for(var i=0;i<CFG.items.length;i++){var it=CFG.items[i];if(used[it.id])continue;if(!p&&(tc[it.tier]||0)>=CFG.maxPerTier)continue;if(!p&&hist.length===0&&it.tier!==CFG.startTier)continue;var sc=fInfo(est.theta,it.b,g)*Math.pow(0.88,tc[it.tier]||0);if(sc>bs){bs=sc;best=it;}}}if(!best){done=true;sr="pool_exhausted";}return best;}',
-      'ci=pick();',
-      'function sum(){var by={};hist.forEach(function(h){if(!by[h.tier])by[h.tier]={tier:h.tier,info:tInfo(h.tier),given:0,right:0,automatic:0,missed:0};var b=by[h.tier];b.given++;if(h.correct){b.right++;if(h.automatic)b.automatic++;}else b.missed++;});var et=nearTier(est.theta);var ts=Object.keys(by).map(Number).sort(function(a,b){return a-b;}).map(function(t){var b=by[t];if(b.given<3){b.status="too_few";return b;}var acc=b.right/b.given;b.status=acc>=0.67?((b.automatic/Math.max(1,b.right))>=0.5?"solid":"accurate_slow"):"teach_next";return b;});var tr=hist.filter(function(h){return h.correct;}).length;var tn=ts.filter(function(x){return x.tier>=et.tier&&x.status==="teach_next";})[0]||ts.filter(function(x){return x.tier>=et.tier&&x.status==="accurate_slow";})[0]||null;if(!tn&&hist.length>0&&tr<hist.length)tn=by[et.tier]||{tier:et.tier,info:et,given:0,right:0,automatic:0,missed:0,status:"teach_next"};return{poolId:CFG.poolId,poolLabel:CFG.poolLabel,theta:est.theta,se:est.se,estimatedTier:et.tier,estimatedTierInfo:et,itemsGiven:hist.length,totalRight:tr,totalAutomatic:hist.filter(function(h){return h.automatic;}).length,tiersChecked:ts,teachNext:tn,stopReason:sr,history:hist.slice()};}',
-      'function rec(e){if(done||!ci)return sum();var ok=!!e.correct,ms=Math.max(0,Number(e.ms)||0),au=ok&&(e.automatic!==undefined?!!e.automatic:ms<=CFG.autoMs);used[ci.id]=true;tc[ci.tier]=(tc[ci.tier]||0)+1;hist.push({n:hist.length+1,itemId:ci.id,word:ci.word,tier:ci.tier,b:ci.b,response:String(e.response!=null?e.response:(ok?ci.word:"missed")),correct:ok,automatic:au,slow:ok&&!au,ms:ms,choicePositions:Array.isArray(e.choicePositions)?e.choicePositions.slice():null,correctSlot:Number(e.correctSlot)||0});est=eap(hist,mu,g);if(hist.length>=CFG.maxItems){done=true;sr="max_items";ci=null;}else if(hist.length>=CFG.minItems&&est.se<=CFG.seTarget){done=true;sr="precision_reached";ci=null;}else ci=pick();return sum();}',
-      'function undo(){if(!hist.length)return sum();var pr=hist.pop();delete used[pr.itemId];tc[pr.tier]=Math.max(0,(tc[pr.tier]||1)-1);done=false;sr="";est=hist.length?eap(hist,mu,g):{theta:mu,se:1.5};ci=CFG.items.filter(function(it){return it.id===pr.itemId;})[0]||pick();return sum();}',
-      'return{wu:function(){return wu?{item:wu,choices:shuf(wu)}:null;},cur:function(){return done||!ci?null:{item:ci,choices:shuf(ci),n:hist.length+1,max:CFG.maxItems};},rec:rec,undo:undo,sum:sum,stop:function(){done=true;sr="stopped_early";ci=null;return sum();}};}',
-      'function cell(v){var s=String(v==null?"":v);if(/^[=+\\-@\\t\\r]/.test(s))s="\'"+s;return \'"\'+s.replace(/"/g,\'""\')+\'"\';}',
-      'function buildFiles(s,who){var now=new Date(),dur=Math.max(1,Math.round((Date.now()-startedAt)/1000)),st=new Date(now.getTime()-dur*1000),iso=now.toISOString(),isoS=st.toISOString(),loc=locIso(now),locS=locIso(st),sid="cat-"+Math.abs(now.getTime()).toString(36),pid="word-reading-cat",ttl="Adaptive Word Reading Check ("+CFG.poolLabel+")";',
-      'var items=s.history.map(function(h,i){return{n:i+1,itemId:h.itemId,activity:"word_reading_cat",activityTitle:"Word Reading CAT (T"+h.tier+" "+tInfo(h.tier).shortName+")",word:h.word,target:h.word,responses:[h.response],attempts:1,firstTry:!!h.correct,correct:!!h.correct,done:true,ms:h.ms||0,supports:{tier:h.tier,b:h.b,automatic:h.automatic?1:0,slow:h.slow?1:0,correctSlot:h.correctSlot||0},choicePositions:h.choicePositions||null,practice:null,flag:h.slow?"slow":""};});',
-      'var j={kind:"alloflow-take-home-result",schemaVersion:3,player:CFG.version,sessionId:sid,packet:{id:pid,version:"v1",engine:"alloflow-packet/1",form:CFG.poolId,mode:"check"},lessonId:pid,revision:"v1",lessonTitle:ttl,activityTitles:{word_reading_cat:"Adaptive Word Reading Check"},learner:who,learnerName:who,startedAt:isoS,finishedAt:iso,startedLocal:locS,finishedLocal:loc,durationMs:dur*1000,timesAreFromTheLearnerDevice:true,score:{measure:CFG.measure,score:s.estimatedTier,scoreUnit:CFG.scoreUnit,unit:CFG.scoreUnit,value:s.estimatedTier,itemsCorrect:s.totalRight,itemsAttempted:s.itemsGiven,correct:s.totalRight,attempted:s.itemsGiven,automatic:s.totalAutomatic,theta:s.theta,se:s.se,estimatedTier:s.estimatedTier,teachNextTier:s.teachNext?s.teachNext.tier:null,elapsedS:dur,completion:s.stopReason==="stopped_early"?"ended_early":"complete",deliveryMode:CFG.mode,startTier:CFG.startTier,poolId:CFG.poolId,appVersion:CFG.version,replays:replays,slowAudioUsed:slowAudioUsed,audioFailures:audioFailures,warmupResult:warmupResult,homeLanguageOn:!!(CFG.bi&&biOn)},items:items};',
-      'var hdr=["format","session_id","packet_id","packet_version","form","mode","learner","started_local","finished_local","duration_s","item_n","item_id","activity","activity_title","scored","word","target","responses","correct","first_try","tries","time_ms","supports","flag","digits_correct","digits_possible"];',
-      'var rows=[hdr.map(cell).join(",")];items.forEach(function(it){var sup="tier="+it.supports.tier+";b="+it.supports.b+(it.supports.automatic?";automatic=1":(it.supports.slow?";slow=1":""))+(it.supports.correctSlot?";slot="+it.supports.correctSlot:"");rows.push(["alloflow-packet-result/1",sid,pid,"v1",CFG.poolId,"check",who,locS,loc,dur,it.n,it.itemId,"word_reading_cat",it.activityTitle,"1",it.word,it.target,it.responses.join(" | "),it.correct?"1":"0",it.firstTry?"1":"0","1",it.ms,sup,it.flag,"",""].map(cell).join(","));});',
-      'rows.push(["summary","title",ttl].map(cell).join(","));rows.push(["summary","score",JSON.stringify(j.score)].map(cell).join(","));',
-      'var slug=(who||"student").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")||"student",d=loc.slice(0,10);',
-      'return{csvName:"Word-Reading-CAT-"+CFG.poolId+"__"+slug+"__"+d+".csv",csvText:"\\uFEFF"+rows.join("\\r\\n")+"\\r\\n",jsonName:"Word-Reading-CAT-"+CFG.poolId+"__"+slug+"__"+d+".json",jsonText:JSON.stringify(j,null,2),jsonObj:j};}',
       'function dl(name,txt,type){var snap=document.getElementById(\'packet-store-snapshot\');if(snap&&win.parent!==win){try{var message={kind:"alloflow-packet-save",name:name,text:txt,type:type};win.parent.postMessage(message,\'*\');return;}catch(_){}}var b=new Blob([txt],{type:type}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){try{URL.revokeObjectURL(u);}catch(_){}},5000);}',
-      'function renderQr(){if(!CFG.qrPublicKey||!qrLib||!lastFiles||!lastFiles.jsonObj)return;try{var sealed=qrLib.sealResult(lastFiles.jsonObj,CFG.qrPublicKey);var host=$("d-qr-img");host.textContent="";host.appendChild(qrLib.qrImgEl(document,sealed.code,"Sealed results QR code for teacher"));$("d-qr-note").textContent="Teacher scans this code on Collect by sealed QR (key "+CFG.qrFp+").";qrWrap.hidden=false;}catch(_){$("d-qr-note").textContent="Could not create a QR code on this browser — save the CSV or JSON file instead.";qrWrap.hidden=false;}}',
-      'function render(){syncBi();if(inWarmup&&warmupObj){$("r-head").textContent="Audio check (practice — not scored)";$("r-meta").textContent="Make sure you can hear the word, then pick the matching spelling.";$("r-prompt").textContent="Listen and choose the matching word";$("r-note").hidden=true;$("r-adult").hidden=true;$("r-choices").hidden=false;$("b-skip-warm").hidden=false;$("r-choices").textContent="";warmupObj.choices.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=opt;b.setAttribute("data-key",String(idx+1));b.onclick=function(){if(opt===warmupObj.item.word){inWarmup=false;warmupResult="passed";$("b-skip-warm").hidden=true;$("r-note").hidden=true;startedAt=Date.now();render();}else{$("r-note").hidden=false;$("r-note").textContent=biOn&&CFG.bi?("Listen again and tap the word you hear. ("+CFG.bi.retryNote+")"):"Listen again and tap the word you hear.";playClip(warmupObj.item.audio);}};$("r-choices").appendChild(b);});playClip(warmupObj.item.audio);return;}',
-      '$("b-skip-warm").hidden=true;$("r-note").hidden=true;var c=state&&state.cur();if(!c){finish();return;}$("r-head").textContent="Word "+c.n+" of up to "+c.max;$("r-meta").textContent=CFG.mode==="adult"?"Ask the student to read this word aloud.":"Listen to the word and pick the matching spelling.";',
-      '$("b-undo").hidden=!(CFG.mode==="adult"&&c.n>1);if(CFG.mode==="adult"){$("r-prompt").textContent=c.item.word;$("r-adult").hidden=false;$("r-choices").hidden=true;}else{$("r-prompt").textContent="Listen and choose the matching word";$("r-adult").hidden=true;$("r-choices").hidden=false;$("r-choices").textContent="";var cSlot=c.choices.indexOf(c.item.word)+1;c.choices.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=opt;b.setAttribute("data-key",String(idx+1));b.onclick=function(){var ms=Date.now()-itemAt;state.rec({correct:opt===c.item.word,automatic:opt===c.item.word&&ms<=CFG.autoMs,response:opt,ms:ms,choicePositions:c.choices,correctSlot:cSlot});render();};$("r-choices").appendChild(b);});playClip(c.item.audio);}startT();}',
-      'function finish(){stopT();stopAudio();var s=state.sum(),who=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"Student";lastFiles=buildFiles(s,who);qrWrap.hidden=true;show("s-done");syncBi();$("d-lead").textContent=who+" · "+s.totalRight+" of "+s.itemsGiven+" right · Estimated reading step: Tier "+s.estimatedTier+" ("+s.estimatedTierInfo.name+").";var box=$("d-tiers");box.textContent="";s.tiersChecked.forEach(function(r){var d=document.createElement("div");d.className="lvl";var st=r.status==="solid"?"Solid and quick":r.status==="accurate_slow"?"Accurate, building speed":r.status==="too_few"?"Too few items (< 3)":"Teach next";var s1=document.createElement("strong");s1.textContent="Tier "+r.tier+": "+r.info.name;var s2=document.createElement("span");s2.className="badge";s2.textContent=st;var s3=document.createElement("span");s3.className="hint";s3.textContent=r.right+"/"+r.given+" right · "+r.automatic+" quick";d.append(s1,s2,s3);box.appendChild(d);});$("d-next").textContent=s.teachNext?("Suggested next step: Tier "+s.teachNext.info.tier+" — "+s.teachNext.info.name+". Recommended Word Sounds activities: "+s.teachNext.info.activityNames.join(", ")+"."):"All checked reading tiers were solid and quick.";if(CFG.qrPublicKey)renderQr();fNoScroll($("d-title"));}',
-      '$("b-start").onclick=function(){var who=CFG.studentCode||((cAdj.value&&cAni.value)?(cAdj.value+" "+cAni.value):"");if(!who){$("s-note").hidden=false;$("s-note").textContent="Pick both words of the student code name before starting.";fNoScroll(cAdj.value?cAni:cAdj);return;}$("s-note").hidden=true;replays=0;audioFailures=0;slowAudioUsed=slowAudio;warmupResult="none";state=mkEng();warmupObj=state.wu();inWarmup=!!(CFG.mode==="student"&&warmupObj);startedAt=Date.now();show("s-run");render();fNoScroll($("r-head"));};',
+      'function noQrMsg(){var m=$("d-student-msg");if(m)m.textContent="Great work! Press Save my results.";}function renderQr(){if(!CFG.qrPublicKey)return;if(!qrLib||!lastFiles||!lastFiles.json){noQrMsg();return;}try{var sealed=qrLib.sealResult(lastFiles.json,CFG.qrPublicKey);var host=$("d-qr-img");host.textContent="";host.appendChild(qrLib.qrImgEl(document,sealed.code,"Sealed results QR code for teacher"));$("d-qr-note").textContent="Your results are locked inside this code. "+(String(CFG.qrPublicKey).indexOf("AFPK2.")===0?"Your teacher opens it with their QR password.":"Your teacher opens it with their teacher key.")+" Nothing is sent over the internet. (Key "+CFG.qrFp+")";qrWrap.hidden=false;}catch(_){$("d-qr-note").textContent="Could not create a QR code on this browser — press Save my results instead.";qrWrap.hidden=false;noQrMsg();}}',
+      'function render(){syncBi();disarmStop();endHook=null;if(inWarmup&&warmupObj){$("r-head").textContent="Audio check (practice — not scored)";$("r-meta").textContent="Make sure you can hear the word, then pick the matching spelling.";$("r-prompt").textContent="Listen and choose the matching word";$("r-note").hidden=true;$("r-adult").hidden=true;$("r-choices").hidden=false;$("b-skip-warm").hidden=false;$("r-choices").textContent="";warmupObj.choices.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=opt;b.setAttribute("data-key",String(idx+1));b.onclick=function(){if(opt===warmupObj.item.word){inWarmup=false;warmupResult="passed";$("b-skip-warm").hidden=true;$("r-note").hidden=true;startedAt=Date.now();render();}else{$("r-note").hidden=false;$("r-note").textContent=biOn&&CFG.bi?("Listen again and tap the word you hear. ("+CFG.bi.retryNote+")"):"Listen again and tap the word you hear.";playClip(warmupObj.item.audio);}};$("r-choices").appendChild(b);});playClip(warmupObj.item.audio);return;}',
+      '$("b-skip-warm").hidden=true;$("r-note").hidden=true;var c=state&&state.currentItem();if(!c){finish();return;}$("r-head").textContent="Word "+c.itemNumber+" of up to "+c.maxItems;$("r-meta").textContent=CFG.mode==="adult"?"Ask the student to read this word aloud.":"Listen to the word and pick the matching spelling.";',
+      '$("b-undo").hidden=!(CFG.mode==="adult"&&c.itemNumber>1);if(CFG.mode==="adult"){$("r-prompt").textContent=c.item.word;$("r-adult").hidden=false;$("r-choices").hidden=true;}else{$("r-prompt").textContent="Listen and choose the matching word";$("r-adult").hidden=true;$("r-choices").hidden=false;$("r-choices").textContent="";var cSlot=c.choices.indexOf(c.item.word)+1;c.choices.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=opt;b.setAttribute("data-key",String(idx+1));b.onclick=function(){var ms=Date.now()-itemAt;state.record(itLog({correct:opt===c.item.word,response:opt,ms:ms,choicePositions:c.choices,correctSlot:cSlot}));render();fNoScroll($("r-head"));};$("r-choices").appendChild(b);});playClip(c.item.audio);}startT();endHook=CFG.mode==="student"?function(){itemAt=Date.now();firstEnd=itemAt;}:null;}',
+      'function finish(){stopT();stopAudio();var s=state.summary(),who=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"Student";lastFiles=CAT.buildResultsFiles(s,{codeName:who,durationMs:Math.max(1000,Date.now()-startedAt),startedAtMs:startedAt,replays:replays,slowAudioUsed:slowAudioUsed,audioFailures:audioFailures,warmupResult:warmupResult,homeLanguageOn:!!(CFG.bi&&biOn)});saved=false;disarmLeave();qrWrap.hidden=true;show("s-done");syncBi();$("d-lead").textContent=who+" · "+s.totalRight+" of "+s.itemsGiven+" right · "+CAT.tierLine(s)+".";$("d-note").textContent=CAT.tierNote(s);var box=$("d-tiers");box.textContent="";s.tiersChecked.forEach(function(r){var d=document.createElement("div");d.className="lvl";var st=r.status==="solid"?"Solid and quick":r.status==="accurate_slow"?"Accurate, building speed":r.status==="too_few"?"Too few items (< 3)":"Teach next";var s1=document.createElement("strong");s1.textContent="Tier "+r.tier+": "+r.info.name;var s2=document.createElement("span");s2.className="badge";s2.textContent=st;var s3=document.createElement("span");s3.className="hint";s3.textContent=r.right+"/"+r.given+" right · "+r.automatic+" quick";d.append(s1,s2,s3);box.appendChild(d);});$("d-next").textContent=s.teachNext?("Suggested next step: Tier "+s.teachNext.info.tier+" — "+s.teachNext.info.name+". Recommended Word Sounds activities: "+s.teachNext.info.activityNames.join(", ")+"."):"All checked reading tiers were solid and quick.";if(CFG.qrPublicKey)renderQr();fNoScroll($("d-title"));}',
+      '$("b-start").onclick=function(){var who=CFG.studentCode||((cAdj.value&&cAni.value)?(cAdj.value+" "+cAni.value):"");if(!who){$("s-note").hidden=false;$("s-note").textContent="Pick both words of the student code name before starting.";fNoScroll(cAdj.value?cAni:cAdj);return;}$("s-note").hidden=true;replays=0;audioFailures=0;slowAudioUsed=slowAudio;warmupResult="none";state=CAT.createCatEngine({pool:{poolId:CFG.poolId,label:CFG.poolLabel,items:CFG.items},startTier:CFG.startTier,mode:CFG.mode,minItems:CFG.minItems,maxItems:CFG.maxItems,seTarget:CFG.seTarget});warmupObj=state.warmupItem();inWarmup=!!(CFG.mode==="student"&&warmupObj);startedAt=Date.now();show("s-run");render();fNoScroll($("r-head"));};',
       '$("b-skip-warm").onclick=function(){inWarmup=false;warmupResult="skipped";startedAt=Date.now();render();};',
-      '$("b-play").onclick=function(){replays++;if(inWarmup&&warmupObj){playClip(warmupObj.item.audio);return;}var c=state&&state.cur();if(c)playClip(c.item.audio);};',
-      '$("b-slow-audio").onclick=function(){slowAudio=!slowAudio;if(slowAudio)slowAudioUsed=true;$("b-slow-audio").setAttribute("aria-pressed",slowAudio?"true":"false");applyRate(activeAudio);};',
-      '$("b-quick").onclick=function(){state.rec({correct:true,automatic:true,ms:Date.now()-itemAt});render();};',
-      '$("b-slow").onclick=function(){state.rec({correct:true,automatic:false,ms:Date.now()-itemAt});render();};',
-      '$("b-miss").onclick=function(){state.rec({correct:false,automatic:false,ms:Date.now()-itemAt});render();};',
+      '$("b-play").onclick=function(){replays++;if(inWarmup&&warmupObj){playClip(warmupObj.item.audio);return;}var c=state&&state.currentItem();if(c){itRep++;playClip(c.item.audio);}};',
+      '$("b-slow-audio").onclick=function(){slowAudio=!slowAudio;if(slowAudio){slowAudioUsed=true;itSlow=true;}$("b-slow-audio").setAttribute("aria-pressed",slowAudio?"true":"false");applyRate(activeAudio);};',
+      '$("b-quick").onclick=function(){state.record(itLog({correct:true,automatic:true,ms:Date.now()-itemAt}));render();};',
+      '$("b-slow").onclick=function(){state.record(itLog({correct:true,automatic:false,ms:Date.now()-itemAt}));render();};',
+      '$("b-miss").onclick=function(){state.record(itLog({correct:false,automatic:false,ms:Date.now()-itemAt}));render();};',
       '$("b-undo").onclick=function(){if(!state||CFG.mode!=="adult")return;state.undo();render();$("r-note").hidden=false;$("r-note").textContent="Undid last word — re-score this word.";};',
-      '$("b-stop").onclick=function(){inWarmup=false;state.stop();finish();};',
+      'stopLabel=$("b-stop").textContent;',
+      '$("b-stop").onclick=function(){if(CFG.mode==="student"){if(!stopArmed){armStop();return;}if(Date.now()-stopAt<700)return;}disarmStop();inWarmup=false;state.finishEarly();finish();};',
       'if($("b-qr"))$("b-qr").onclick=function(){renderQr();};',
-      '$("b-csv").onclick=function(){if(!lastFiles)return;dl(lastFiles.csvName,lastFiles.csvText,"text/csv;charset=utf-8");$("d-said").textContent="Saved "+lastFiles.csvName+".";};',
-      '$("b-json").onclick=function(){if(!lastFiles)return;dl(lastFiles.jsonName,lastFiles.jsonText,"application/json;charset=utf-8");$("d-said").textContent="Saved "+lastFiles.jsonName+".";};',
+      '$("b-csv").onclick=function(){if(!lastFiles)return;dl(lastFiles.csvName,lastFiles.csvText,"text/csv;charset=utf-8");markSaved();$("d-said").textContent="Saved "+lastFiles.csvName+".";};',
+      '$("b-json").onclick=function(){if(!lastFiles)return;dl(lastFiles.jsonName,lastFiles.jsonText,"application/json;charset=utf-8");markSaved();$("d-said").textContent="Saved "+lastFiles.jsonName+".";};',
       '$("b-print").onclick=function(){if(typeof win.print==="function")win.print();};',
-      '$("b-again").onclick=function(){stopT();stopAudio();state=null;inWarmup=false;warmupObj=null;lastFiles=null;qrWrap.hidden=true;show("s-setup");syncBi();};',
+      'againLabel=$("b-again").textContent;',
+      '$("b-again").onclick=function(){if(lastFiles&&!saved&&!leaveArmed){leaveArmed=true;$("b-again").textContent="Next student anyway";var w=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"This student";$("d-said").textContent=w+"\u2019s results are not saved on this device yet. Save them first, or press Next student anyway if the QR code was already scanned.";return;}disarmLeave();saved=true;stopT();stopAudio();state=null;inWarmup=false;warmupObj=null;lastFiles=null;qrWrap.hidden=true;if(!CFG.studentCode){cAdj.value="";cAni.value="";}show("s-setup");syncBi();fNoScroll(CFG.studentCode?$("b-start"):cAdj);};',
       'document.addEventListener("keydown",function(ev){if(!state||$("s-run").hidden||ev.altKey||ev.ctrlKey||ev.metaKey)return;var tg=ev.target&&ev.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;if(ev.key==="r"||ev.key==="R"){ev.preventDefault();$("b-play").click();return;}if(CFG.mode==="adult"){var k=ev.key;if(k==="1"||k==="q"||k==="Q"){ev.preventDefault();$("b-quick").click();return;}if(k==="2"||k==="s"||k==="S"){ev.preventDefault();$("b-slow").click();return;}if(k==="3"||k==="m"||k==="M"){ev.preventDefault();$("b-miss").click();return;}if((k==="z"||k==="Z"||k==="Backspace")&&!$("b-undo").hidden){ev.preventDefault();$("b-undo").click();return;}}if(CFG.mode==="student"&&/^[1-4]$/.test(ev.key)){var b=document.querySelector("#r-choices button[data-key=\'"+ev.key+"\']");if(b){ev.preventDefault();b.click();}}});',
       'syncBi();',
       '})();',
     ].join('\n');
 
+    // The script sits inside one script element: nothing in it may end that element early.
+    if (/<\/script|<!--/i.test(scriptBody)) throw new Error('The check file script would end its own script element.');
     var hash = sha256OfText(scriptBody);
     var manifestObj = {
       kind: 'alloflow-packet-manifest',
@@ -831,6 +1023,7 @@
       '*{box-sizing:border-box;}body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);}',
       'main{max-width:44rem;margin:0 auto;padding:1.25rem;}h1{margin:0 0 0.35rem;font-size:1.6rem;}h2{margin:0 0 0.75rem;font-size:1.25rem;}',
       '.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem;margin-top:1rem;}',
+      '.hint.warn{color:var(--ink);font-weight:700;border-inline-start:4px solid var(--accent);padding-inline-start:0.6rem;}',
       '.hint{color:var(--muted);font-size:0.92rem;}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:0.85rem;margin:0.85rem 0;}',
       'label{display:block;font-weight:700;margin-bottom:0.25rem;}select,button{font:inherit;min-height:48px;border-radius:8px;}',
       'select{width:100%;padding:0.5rem 0.65rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);}',
@@ -838,7 +1031,7 @@
       'button.primary,button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}',
       'button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}',
       '.bi-bar{display:flex;justify-content:flex-end;margin:0.5rem 0;}.bi-note{margin:0 0 0.75rem;padding:0.65rem 0.85rem;border-inline-start:4px solid var(--accent);background:var(--bg);border-radius:8px;font-size:0.95rem;}.bi-note[dir="rtl"]{text-align:right;}',
-      '.qr-box{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);text-align:center;}.qr-box img{max-width:100%;height:auto;background:#fff;padding:8px;border-radius:8px;}',
+      '.qr-box{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);text-align:center;}.qr-box img{width:min(480px,86vw);max-width:100%;height:auto;background:#fff;padding:24px;border-radius:8px;image-rendering:pixelated;}#d-qr-head{font-size:1.15em;font-weight:700;}',
       '@media print{.row,#d-said,.bi-bar{display:none!important;}.card{border:0;padding:0;}}',
       '.prompt-box{padding:1.1rem;border:2px solid var(--line);border-radius:var(--radius);margin:0.85rem 0;}',
       '.prompt{font-size:1.45rem;font-weight:700;margin:0 0 0.45rem;}',
@@ -869,15 +1062,29 @@
     MEASURE: MEASURE,
     SCORE_UNIT: SCORE_UNIT,
     AUTO_MS: AUTO_MS,
+    NO_AUDIO_MS: NO_AUDIO_MS,
+    ENGINE_VERSION: ENGINE_VERSION,
+    DEFAULT_TOP_K: DEFAULT_TOP_K,
+    THETA_NOTE: THETA_NOTE,
+    isQuick: isQuick,
     STUDENT_GUESSING: STUDENT_GUESSING,
     TIERS: TIERS,
     HOME_LANGUAGES: HOME_LANGUAGES,
     bilingualPack: bilingualPack,
     tierInfo: tierInfo,
+    orderedChoices: orderedChoices,
+    tierLine: tierLine,
+    tierNote: tierNote,
+    engineEmbedSource: engineEmbedSource,
+    NO_SOUND_TEXT: NO_SOUND_TEXT,
     nearestTierForTheta: nearestTierForTheta,
     probCorrect: probCorrect,
     fisherInfo: fisherInfo,
     estimateEap: estimateEap,
+    CEILING_RIGHT: CEILING_RIGHT,
+    routeCeiling: routeCeiling,
+    reportCap: reportCap,
+    reportedTiers: reportedTiers,
     createCatEngine: createCatEngine,
     buildResultsFiles: buildResultsFiles,
     buildOfflineHtml: buildOfflineHtml,

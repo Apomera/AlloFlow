@@ -82,7 +82,8 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     st.id = 'allo-ll-focus-css';
     st.textContent = '[data-ll-focusable]:focus-visible{outline:3px solid #fbbf24!important;outline-offset:2px!important;border-radius:6px}' +
       '[data-ll-focusable][href="#ll-menu-categories"]:focus{position:static!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;overflow:visible!important;display:inline-block!important;padding:6px 12px!important;background:#2563eb!important;color:#fff!important;text-decoration:none!important;font-weight:700!important;border-radius:6px!important;margin-bottom:10px!important}' +
-      '.ll-workbench{background:#0f172a;color:#f1f5f9;border-radius:16px;}' +
+      '.ll-workbench{background:#0f172a;color:#f1f5f9;border-radius:16px;--allo-stem-text:#e2e8f0;--allo-stem-text-soft:#94a3b8;}' +
+      '.theme-contrast .ll-workbench{--allo-stem-text:#ffffff;--allo-stem-text-soft:#ffffff;}' +
       '.ll-hero-deck{position:relative;border-radius:16px;padding:18px;margin-bottom:16px;border:1px solid rgba(192,132,252,0.42);background:linear-gradient(135deg,#1e1b4b 0%,#3b0764 52%,#0f172a 100%);color:#f8fafc;box-shadow:0 14px 32px rgba(15,23,42,0.34),inset 0 1px 0 rgba(255,255,255,0.1);overflow:hidden;}' +
       '.ll-hero-top{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;}' +
       '.ll-hero-emblem{flex:0 0 54px;width:54px;height:54px;border-radius:14px;border:1px solid rgba(216,180,254,0.52);background:radial-gradient(circle at 30% 25%,rgba(192,132,252,0.34),rgba(15,23,42,0.88));display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,0.34);}' +
@@ -2701,6 +2702,427 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
   var R = (typeof window !== 'undefined' && window.React) ? window.React : null;
   var hh = R ? R.createElement : null;
 
+  // ──────────────────────────────────────────────────────────────────
+  // LEARNING-SCIENCE PICTURES (STEAM visuals pass, 2026-11-29)
+  // Pure helpers read only this module's own data, so a test can check that
+  // what a picture draws IS that data. Each picture says on screen that it is
+  // a model, or which stated numbers it plots. Exposed as
+  // window.LearningLabVisuals for tests.
+  // ──────────────────────────────────────────────────────────────────
+  var LL_PIC = { card: '#1e293b', text: '#f1f5f9', muted: '#cbd5e1', dim: '#94a3b8', edge: '#64748b', accent: '#c084fc', good: '#34d399', warn: '#fbbf24', bad: '#f87171', hc: false };
+  var LL_PIC_HC = { card: '#000000', text: '#ffffff', muted: '#ffffff', dim: '#ffffff', edge: '#ffffff', accent: '#facc15', good: '#facc15', warn: '#facc15', bad: '#facc15', hc: true };
+  function llPic() { return _llIsHC() ? LL_PIC_HC : LL_PIC; }
+  function llInt(v, lo, hi, dflt) {
+    var n = typeof v === 'number' ? v : NaN;
+    if (!isFinite(n) || Math.floor(n) !== n || n < lo || n > hi) return dflt;
+    return n;
+  }
+  function llFigure(h, name, title, tag, body, caption) {
+    var P = llPic();
+    return h('figure', { 'data-ll-fig': name, style: { margin: '0 0 14px', padding: 12, borderRadius: 10, background: P.card, border: '1px solid ' + P.edge, maxWidth: '100%', boxSizing: 'border-box' } },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        h('strong', { style: { fontSize: 14, color: P.text } }, title),
+        tag ? h('span', { 'data-ll-model-tag': 'true', style: { fontSize: 12, fontWeight: 800, padding: '2px 8px', borderRadius: 999, border: '1px solid ' + P.warn, color: P.warn } }, tag) : null),
+      body,
+      caption ? h('figcaption', { style: { marginTop: 8, fontSize: 12, lineHeight: 1.5, color: P.muted } }, caption) : null);
+  }
+
+  // Ebbinghaus: the three amounts the Forgetting-curve card states in words
+  // (FORGETTING_CURVE.summary). Each `phrase` must appear in that summary;
+  // `kept` is 1 minus the share the text says was lost.
+  var LL_EBBINGHAUS_STATED = [
+    { phrase: 'half within an hour', when: ['After', '1 hour'], kept: 1 / 2, keptShort: 'about 1/2', keptWords: 'about half left' },
+    { phrase: 'two-thirds within a day', when: ['After', '1 day'], kept: 1 / 3, keptShort: 'about 1/3', keptWords: 'about a third left' },
+    { phrase: 'three-quarters within a week', when: ['After', '1 week'], kept: 1 / 4, keptShort: 'about 1/4', keptWords: 'about a quarter left' }
+  ];
+  function llEbbinghausBars(stated) {
+    var rows = [{ when: ['Just', 'learned'], kept: 1, keptShort: 'all', keptWords: 'all of it' }];
+    (Array.isArray(stated) ? stated : []).forEach(function (s) {
+      if (s && typeof s.kept === 'number' && isFinite(s.kept)) rows.push({ when: s.when, kept: Math.max(0, Math.min(1, s.kept)), keptShort: s.keptShort, keptWords: s.keptWords });
+    });
+    return rows.map(function (r, i) {
+      var top = 50, base = 168;
+      return { when: r.when, kept: r.kept, keptShort: r.keptShort, keptWords: r.keptWords, x: 46 + i * 76, y: base - r.kept * (base - top), height: r.kept * (base - top), base: base };
+    });
+  }
+  function llEbbinghausSvg(h, stated) {
+    var P = llPic();
+    var bars = llEbbinghausBars(stated);
+    var label = __alloFill(__alloLLT('stem.learning_lab.vis1129_ebb_aria', 'Bar picture of the forgetting this page states for Ebbinghaus\'s nonsense syllables: {value1}.'), {
+      value1: bars.map(function (b) { return b.when.join(' ') + ', ' + b.keptWords; }).join('; ')
+    });
+    return h('svg', { viewBox: '0 0 320 212', role: 'img', 'aria-label': label, 'data-ll-ebb-bars': String(bars.length), style: { width: '100%', maxWidth: 420, height: 'auto', display: 'block', margin: '0 auto' } },
+      h('line', { x1: 8, y1: 168, x2: 312, y2: 168, stroke: P.dim, strokeWidth: 1.5 }),
+      bars.map(function (b, i) {
+        return h('g', { key: 'eb' + i, 'data-ll-kept': b.kept.toFixed(4) },
+          h('rect', { x: b.x - 23, y: b.y, width: 46, height: Math.max(0, b.height), rx: 4, fill: P.hc ? '#000000' : '#7c3aed', stroke: P.hc ? '#ffffff' : P.accent, strokeWidth: 1.5 }),
+          h('text', { x: b.x, y: b.y - 7, fontSize: 14.5, fontWeight: 800, fill: P.text, textAnchor: 'middle' }, b.keptShort),
+          h('text', { x: b.x, y: 186, fontSize: 15, fill: P.muted, textAnchor: 'middle' }, b.when[0]),
+          h('text', { x: b.x, y: 205, fontSize: 15, fill: P.muted, textAnchor: 'middle' }, b.when[1])
+        );
+      }),
+      h('text', { x: 6, y: 16, fontSize: 14.5, fill: P.dim }, __alloLLT('stem.learning_lab.vis1129_ebb_axis', 'Share of the list kept, as stated above'))
+    );
+  }
+
+  // Spacing schedule: one bar per gap in FORGETTING_CURVE.schedule. Bars grow
+  // in order only (illustration, not to scale).
+  function llSpacingRows(schedule) {
+    var list = Array.isArray(schedule) ? schedule.filter(function (s) { return s && typeof s.gap === 'string'; }) : [];
+    var n = list.length;
+    return list.map(function (s, i) { return { gap: s.gap, n: i + 1, len: n > 0 ? (i + 1) / n : 0, y: 14 + i * 34 }; });
+  }
+  function llSpacingSvg(h, schedule) {
+    var P = llPic();
+    var rows = llSpacingRows(schedule);
+    var height = 14 + rows.length * 34 + 4;
+    var label = __alloFill(__alloLLT('stem.learning_lab.vis1129_spacing_aria', 'Spacing plan as bars that get longer each time: {value1}. Illustration, not to scale.'), {
+      value1: rows.map(function (r) { return 'review ' + r.n + ' ' + r.gap; }).join('; ')
+    });
+    return h('svg', { viewBox: '0 0 320 ' + height, role: 'img', 'aria-label': label, 'data-ll-spacing-rows': String(rows.length), style: { width: '100%', maxWidth: 420, height: 'auto', display: 'block', margin: '0 auto' } },
+      rows.map(function (r) {
+        var w = 12 + r.len * 156;
+        return h('g', { key: 'sp' + r.n },
+          h('text', { x: 2, y: r.y + 14, fontSize: 15, fill: P.text }, r.gap),
+          h('rect', { x: 142, y: r.y + 1, width: w, height: 16, rx: 8, fill: P.hc ? '#000000' : '#312e81', stroke: P.accent, strokeWidth: 1.5 }),
+          h('circle', { cx: 142 + w, cy: r.y + 9, r: 6, fill: P.hc ? '#facc15' : '#34d399', stroke: P.hc ? '#000000' : '#0f172a', strokeWidth: 1.5 })
+        );
+      })
+    );
+  }
+
+  // Cognitive load "worksheet makeover". Items come from COGNITIVE_LOAD_TYPES:
+  // each `phrase` must appear in that type's `example`. Room and block sizes
+  // are pretend model units, shown as blocks with no number scale.
+  var LL_WORKSHEET_MODEL = {
+    room: 5,
+    intrinsic: { id: 'problem', label: 'The math problem', size: 2, phrase: 'the math problem' },
+    extraneous: [
+      { id: 'tiny', label: 'Tiny text', phrase: 'tiny text' },
+      { id: 'busy', label: 'Busy background', phrase: 'busy background graphics' },
+      { id: 'cartoons', label: 'Unrelated cartoons', phrase: 'unrelated cartoons' }
+    ],
+    germane: [
+      { id: 'explain', label: 'Self-explanation', phrase: 'Self-explanation' },
+      { id: 'vary', label: 'Try variations', phrase: 'attempting variations' }
+    ]
+  };
+  function llWorksheetLoad(removed, added) {
+    var M = LL_WORKSHEET_MODEL;
+    var rm = (removed && typeof removed === 'object') ? removed : {};
+    var ad = (added && typeof added === 'object') ? added : {};
+    var blocks = [{ kind: 'intrinsic', id: M.intrinsic.id, label: M.intrinsic.label, size: M.intrinsic.size }];
+    M.extraneous.forEach(function (x) { if (rm[x.id] !== true) blocks.push({ kind: 'extraneous', id: x.id, label: x.label, size: 1 }); });
+    var used = blocks.reduce(function (a, b) { return a + b.size; }, 0);
+    M.germane.forEach(function (g) {
+      if (ad[g.id] === true && used + 1 <= M.room) { blocks.push({ kind: 'germane', id: g.id, label: g.label, size: 1 }); used += 1; }
+    });
+    var slot = 0;
+    blocks.forEach(function (b) { b.slot = slot; slot += b.size; });
+    return { room: M.room, blocks: blocks, used: used, free: M.room - used };
+  }
+  var LL_LOAD_KIND = {
+    intrinsic: { fill: '#1d4ed8', word: 'intrinsic' },
+    extraneous: { fill: '#b91c1c', word: 'extraneous' },
+    germane: { fill: '#047857', word: 'germane' }
+  };
+  function llWorksheetSvg(h, model) {
+    var P = llPic();
+    var SLOT = 32, TOP = 28, room = model.room, bottom = TOP + room * SLOT;
+    var kindWord = function (k) { return __alloLLT('stem.learning_lab.vis1129_kind_' + k, LL_LOAD_KIND[k].word); };
+    var label = __alloFill(__alloLLT('stem.learning_lab.vis1129_wm_aria', 'Model of working memory with room for {value1} blocks. Filled from the bottom: {value2}. Free room: {value3} blocks.'), {
+      value1: room,
+      value2: model.blocks.map(function (b) { return b.label + ' (' + kindWord(b.kind) + (b.size > 1 ? ', ' + b.size + ' blocks' : '') + ')'; }).join(', '),
+      value3: model.free
+    });
+    var free = [];
+    for (var s = model.used; s < room; s++) free.push(s);
+    return h('svg', { viewBox: '0 0 320 ' + (bottom + 8), role: 'img', 'aria-label': label, 'data-ll-wm-used': String(model.used), 'data-ll-wm-free': String(model.free), style: { width: '100%', maxWidth: 420, height: 'auto', display: 'block', margin: '0 auto' } },
+      h('text', { x: 8, y: 18, fontSize: 14, fontWeight: 700, fill: P.text }, __alloLLT('stem.learning_lab.vis1129_wm_title', 'Working memory (model)')),
+      h('rect', { x: 6, y: TOP - 2, width: 308, height: room * SLOT + 4, rx: 8, fill: 'none', stroke: P.dim, strokeWidth: 2 }),
+      model.blocks.map(function (b) {
+        var y = bottom - (b.slot + b.size) * SLOT + 3, hgt = b.size * SLOT - 6;
+        return h('g', { key: 'wb-' + b.id, 'data-ll-block': b.kind + ':' + b.id },
+          h('rect', { x: 12, y: y, width: 296, height: hgt, rx: 6, fill: P.hc ? '#000000' : LL_LOAD_KIND[b.kind].fill, stroke: P.hc ? '#ffffff' : '#0f172a', strokeWidth: P.hc ? 2 : 1, strokeDasharray: b.kind === 'extraneous' ? '6 3' : null }),
+          h('text', { x: 22, y: y + hgt / 2 + 5, fontSize: 15, fontWeight: 700, fill: '#ffffff' }, b.label),
+          h('text', { x: 298, y: y + hgt / 2 + 5, fontSize: 13, fill: '#ffffff', textAnchor: 'end' }, kindWord(b.kind))
+        );
+      }),
+      free.map(function (s) {
+        var y = bottom - (s + 1) * SLOT + 3;
+        return h('g', { key: 'wf-' + s, 'data-ll-block': 'free' },
+          h('rect', { x: 12, y: y, width: 296, height: SLOT - 6, rx: 6, fill: 'none', stroke: P.dim, strokeWidth: 1.5, strokeDasharray: '4 4' }),
+          h('text', { x: 160, y: y + SLOT / 2 + 2, fontSize: 14, fill: P.dim, textAnchor: 'middle' }, __alloLLT('stem.learning_lab.vis1129_free_room', 'free room'))
+        );
+      })
+    );
+  }
+  function WorksheetLoadModel() {
+    if (!R) return null;
+    var rs = R.useState({}); var removed = rs[0]; var setRemoved = rs[1];
+    var as = R.useState({}); var added = as[0]; var setAdded = as[1];
+    var ms = R.useState(''); var msg = ms[0]; var setMsg = ms[1];
+    var M = LL_WORKSHEET_MODEL;
+    var P = llPic();
+    var model = llWorksheetLoad(removed, added);
+    function say(text) { setMsg(text); llAnnounce(text); }
+    function toggleClutter(x) {
+      var nextRemoved = Object.assign({}, removed); nextRemoved[x.id] = !removed[x.id];
+      var nextAdded = Object.assign({}, added);
+      var pushed = [];
+      // Putting clutter back can crowd out learning work that no longer fits.
+      while (llWorksheetLoad(nextRemoved, {}).used + M.germane.filter(function (g) { return nextAdded[g.id]; }).length > M.room) {
+        var last = M.germane.filter(function (g) { return nextAdded[g.id]; }).pop();
+        if (!last) break;
+        nextAdded[last.id] = false; pushed.push(last.label);
+      }
+      setRemoved(nextRemoved); setAdded(nextAdded);
+      var after = llWorksheetLoad(nextRemoved, nextAdded);
+      if (nextRemoved[x.id]) say(__alloFill(__alloLLT('stem.learning_lab.vis1129_wm_removed', 'Removed {value1}. Free room: {value2} of {value3} blocks.'), { value1: x.label, value2: after.free, value3: after.room }));
+      else if (pushed.length) say(__alloFill(__alloLLT('stem.learning_lab.vis1129_wm_pushed', 'Put back {value1}. It pushed out {value2}. Clutter took room that learning work was using.'), { value1: x.label, value2: pushed.join(', ') }));
+      else say(__alloFill(__alloLLT('stem.learning_lab.vis1129_wm_putback', 'Put back {value1}. Free room: {value2} of {value3} blocks.'), { value1: x.label, value2: after.free, value3: after.room }));
+    }
+    function toggleGermane(g) {
+      if (added[g.id]) {
+        var off = Object.assign({}, added); off[g.id] = false; setAdded(off);
+        var a0 = llWorksheetLoad(removed, off);
+        say(__alloFill(__alloLLT('stem.learning_lab.vis1129_wm_dropped', 'Took out {value1}. Free room: {value2} of {value3} blocks.'), { value1: g.label, value2: a0.free, value3: a0.room }));
+        return;
+      }
+      if (model.free < 1) { say(__alloFill(__alloLLT('stem.learning_lab.vis1129_wm_full', 'No free room for {value1}. Remove some clutter first.'), { value1: g.label })); return; }
+      var on = Object.assign({}, added); on[g.id] = true; setAdded(on);
+      var a1 = llWorksheetLoad(removed, on);
+      say(__alloFill(__alloLLT('stem.learning_lab.vis1129_wm_added', 'Added {value1}. Free room: {value2} of {value3} blocks.'), { value1: g.label, value2: a1.free, value3: a1.room }));
+    }
+    function chip(key, text, pressed, onClick, color) {
+      return hh('button', { type: 'button', key: key, 'data-ll-focusable': true, 'aria-pressed': pressed ? 'true' : 'false', onClick: onClick,
+        style: { minHeight: 44, minWidth: 44, padding: '8px 12px', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer', textAlign: 'left',
+          background: pressed ? (P.hc ? '#facc15' : color) : (P.hc ? '#000000' : '#172033'), color: pressed ? (P.hc ? '#000000' : '#ffffff') : P.text,
+          border: '2px solid ' + (P.hc ? '#ffffff' : color) } }, text);
+    }
+    var body = hh('div', null,
+      llWorksheetSvg(hh, model),
+      hh('div', { style: { marginTop: 10, fontSize: 12, fontWeight: 800, color: P.muted } }, __alloLLT('stem.learning_lab.vis1129_wm_clutter_head', 'Clutter on the worksheet (extraneous load): tap to remove')),
+      hh('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 } },
+        M.extraneous.map(function (x) {
+          var gone = removed[x.id] === true;
+          return chip('x-' + x.id, (gone ? __alloLLT('stem.learning_lab.vis1129_put_back', 'Put back: ') : __alloLLT('stem.learning_lab.vis1129_remove', 'Remove: ')) + x.label, gone, function () { toggleClutter(x); }, '#b91c1c');
+        })),
+      hh('div', { style: { marginTop: 10, fontSize: 12, fontWeight: 800, color: P.muted } }, __alloLLT('stem.learning_lab.vis1129_wm_germane_head', 'Learning work (germane load): tap to add')),
+      hh('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 } },
+        M.germane.map(function (g) {
+          var on = model.blocks.some(function (b) { return b.id === g.id; });
+          return chip('g-' + g.id, (on ? __alloLLT('stem.learning_lab.vis1129_take_out', 'Take out: ') : __alloLLT('stem.learning_lab.vis1129_add', 'Add: ')) + g.label, on, function () { toggleGermane(g); }, '#047857');
+        })),
+      hh('div', { role: 'status', 'aria-live': 'polite', 'data-ll-wm-status': 'true', style: { marginTop: 8, minHeight: 18, fontSize: 13, color: P.text } }, msg)
+    );
+    return llFigure(hh, 'worksheet-load', __alloLLT('stem.learning_lab.vis1129_wm_fig_title', 'Worksheet makeover: where working memory goes'), __alloLLT('stem.learning_lab.vis1129_model_tag', 'Model'), body,
+      __alloLLT('stem.learning_lab.vis1129_wm_caption', 'Model, not data: each block is a pretend unit of working memory, not a measured amount. The items come from this page\'s examples. The idea: clutter takes room that learning work could use.'));
+  }
+
+  // Bloom's levels as steps. Verbs are the first three this module lists.
+  function llBloomStairs(levels) {
+    var list = Array.isArray(levels) ? levels.filter(function (l) { return l && typeof l.id === 'string'; }) : [];
+    var n = list.length;
+    return list.map(function (l, i) {
+      var row = n - 1 - i; // top row = highest level
+      return { id: l.id, n: i + 1, name: String(l.name || l.label || l.id), verbs: Array.isArray(l.verbs) ? l.verbs.slice(0, 3) : [], x: 26 + i * 12, y: 6 + row * 38 };
+    });
+  }
+  function llBloomStairsSvg(h, levels, pickedId) {
+    var P = llPic();
+    var rows = llBloomStairs(levels);
+    var picked = rows.filter(function (r) { return r.id === pickedId; })[0] || null;
+    var height = 6 + rows.length * 38 + 4;
+    var label = __alloFill(__alloLLT('stem.learning_lab.vis1129_stairs_aria', 'Bloom\'s levels drawn as steps, low to high demand: {value1}. {value2}'), {
+      value1: rows.map(function (r) { return r.n + ' ' + r.name + ' (' + r.verbs.join(', ') + ')'; }).join('; '),
+      value2: picked ? __alloFill(__alloLLT('stem.learning_lab.vis1129_stairs_sel', 'Selected: level {value1}, {value2}.'), { value1: picked.n, value2: picked.name }) : ''
+    });
+    return h('svg', { viewBox: '0 0 340 ' + height, role: 'img', 'aria-label': label, 'data-ll-stairs': String(rows.length), style: { width: '100%', maxWidth: 520, height: 'auto', display: 'block', margin: '0 auto' } },
+      h('line', { x1: 10, y1: height - 8, x2: 10, y2: 12, stroke: P.dim, strokeWidth: 2 }),
+      h('path', { d: 'M 4 20 L 10 8 L 16 20 Z', fill: P.dim }),
+      h('text', { x: 0, y: 0, fontSize: 13, fill: P.dim, textAnchor: 'middle', transform: 'translate(21 ' + (height / 2) + ') rotate(-90)' }, __alloLLT('stem.learning_lab.vis1129_more_demand', 'more demanding')),
+      rows.map(function (r) {
+        var sel = picked && picked.id === r.id;
+        return h('g', { key: 'bs-' + r.id, 'data-ll-step': r.id },
+          h('rect', { x: r.x, y: r.y, width: 254, height: 34, rx: 6, fill: sel ? (P.hc ? '#000000' : '#9333ea') : (P.hc ? '#000000' : '#172033'), stroke: sel ? P.warn : P.dim, strokeWidth: sel ? 3 : 1.25 }),
+          h('text', { x: r.x + 8, y: r.y + 15, fontSize: 15, fontWeight: 800, fill: P.hc && sel ? '#facc15' : P.text }, r.n + '  ' + r.name),
+          h('text', { x: r.x + 8, y: r.y + 30, fontSize: 14, fill: sel && !P.hc ? '#f3e8ff' : P.muted }, r.verbs.join(', '))
+        );
+      })
+    );
+  }
+
+  // After a Bloom answer is committed: where the pick and the answer sit.
+  function llBloomLadder(levels, pickId, answerId) {
+    var list = Array.isArray(levels) ? levels.filter(function (l) { return l && typeof l.id === 'string'; }) : [];
+    var at = function (id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return i; return -1; };
+    var p = at(pickId), a = at(answerId);
+    return {
+      rungs: list.map(function (l, i) { return { id: l.id, n: i + 1, label: String(l.label || l.name || l.id), pick: i === p, answer: i === a }; }),
+      pick: p, answer: a,
+      gap: (p >= 0 && a >= 0) ? Math.abs(p - a) : null,
+      direction: (p >= 0 && a >= 0) ? (p < a ? 'lower' : p > a ? 'higher' : 'same') : null
+    };
+  }
+  function llBloomLadderSvg(h, levels, pickId, answerId) {
+    var P = llPic();
+    var L = llBloomLadder(levels, pickId, answerId);
+    if (L.answer < 0) return null;
+    var n = L.rungs.length, RH = 31, height = n * RH + 6;
+    var pickR = L.pick >= 0 ? L.rungs[L.pick] : null, ansR = L.rungs[L.answer];
+    var summary = L.direction === 'same'
+      ? __alloFill(__alloLLT('stem.learning_lab.vis1129_ladder_same', 'You picked level {value1}, {value2}. That is the answer.'), { value1: ansR.n, value2: ansR.label })
+      : pickR
+        ? __alloFill(__alloLLT('stem.learning_lab.vis1129_ladder_diff', 'You picked level {value1}, {value2}. The answer is level {value3}, {value4}: {value5} {value6} than your pick.'), { value1: pickR.n, value2: pickR.label, value3: ansR.n, value4: ansR.label, value5: L.gap, value6: (L.gap === 1 ? __alloLLT('stem.learning_lab.vis1129_level', 'level') : __alloLLT('stem.learning_lab.vis1129_levels', 'levels')) + ' ' + (L.direction === 'lower' ? __alloLLT('stem.learning_lab.vis1129_higher', 'higher') : __alloLLT('stem.learning_lab.vis1129_lower', 'lower')) })
+        : __alloFill(__alloLLT('stem.learning_lab.vis1129_ladder_ans', 'The answer is level {value1}, {value2}.'), { value1: ansR.n, value2: ansR.label });
+    var svg = h('svg', { viewBox: '0 0 320 ' + height, role: 'img', 'aria-label': summary, 'data-ll-ladder-pick': pickR ? pickR.id : '', 'data-ll-ladder-answer': ansR.id, style: { width: '100%', maxWidth: 420, height: 'auto', display: 'block' } },
+      L.rungs.slice().reverse().map(function (r, k) {
+        var y = 3 + k * RH;
+        var mark = r.answer && r.pick ? __alloLLT('stem.learning_lab.vis1129_mark_both', '✓ you + answer') : r.answer ? __alloLLT('stem.learning_lab.vis1129_mark_answer', '✓ answer') : r.pick ? __alloLLT('stem.learning_lab.vis1129_mark_pick', '✗ your pick') : '';
+        return h('g', { key: 'lr-' + r.id, 'data-ll-rung': r.id },
+          h('rect', { x: 4, y: y, width: 176, height: RH - 4, rx: 5, fill: P.hc ? '#000000' : (r.answer ? '#064e3b' : r.pick ? '#7f1d1d' : '#172033'), stroke: r.answer ? P.good : r.pick ? P.bad : P.edge, strokeWidth: r.answer || r.pick ? 2.5 : 1, strokeDasharray: r.pick && !r.answer ? '5 3' : null }),
+          h('text', { x: 12, y: y + 20, fontSize: 15.5, fontWeight: r.answer || r.pick ? 800 : 500, fill: P.text }, r.n + '  ' + r.label),
+          mark ? h('text', { x: 188, y: y + 20, fontSize: 15.5, fontWeight: 800, fill: r.answer ? P.good : P.bad }, mark) : null
+        );
+      })
+    );
+    return h('div', { 'data-ll-fig': 'bloom-ladder', style: { marginTop: 10 } }, svg,
+      h('p', { style: { margin: '6px 0 0', fontSize: 12, lineHeight: 1.5, color: P.muted } }, summary));
+  }
+
+  // ZPD: the three zones nested (model, not to scale).
+  function llZpdZonesSvg(h, zones) {
+    var P = llPic();
+    var z = Array.isArray(zones) ? zones : [];
+    var byId = function (id) { return z.filter(function (q) { return q && q.id === id; })[0] || null; };
+    var alone = byId('alone'), help = byId('with-help'), far = byId('too-far');
+    if (!alone || !help || !far) return null;
+    var label = __alloFill(__alloLLT('stem.learning_lab.vis1129_zones_aria', 'Three nested zones. Inside: {value1}. Around it: {value2}. Outside: {value3}.'), { value1: alone.name, value2: help.name, value3: far.name });
+    return h('svg', { viewBox: '0 0 320 196', role: 'img', 'aria-label': label, 'data-ll-zones': 'alone,with-help,too-far', style: { width: '100%', maxWidth: 420, height: 'auto', display: 'block', margin: '0 auto' } },
+      h('rect', { x: 3, y: 3, width: 314, height: 190, rx: 16, fill: P.hc ? '#000000' : '#2a1215', stroke: P.bad, strokeWidth: 2, strokeDasharray: '7 4' }),
+      h('text', { x: 160, y: 26, fontSize: 14, fontWeight: 700, fill: P.text, textAnchor: 'middle', 'data-ll-zone': far.id }, far.name),
+      h('rect', { x: 20, y: 40, width: 280, height: 142, rx: 14, fill: P.hc ? '#000000' : '#2e1065', stroke: P.accent, strokeWidth: 3 }),
+      h('text', { x: 160, y: 63, fontSize: 14, fontWeight: 800, fill: P.text, textAnchor: 'middle', 'data-ll-zone': help.id }, help.name),
+      h('rect', { x: 62, y: 80, width: 196, height: 88, rx: 12, fill: P.hc ? '#000000' : '#052e2b', stroke: P.good, strokeWidth: 2 }),
+      h('text', { x: 160, y: 129, fontSize: 15, fontWeight: 700, fill: P.text, textAnchor: 'middle', 'data-ll-zone': alone.id }, alone.name)
+    );
+  }
+
+  // Scaffolding fade: the steps a strategy states, split on its arrows. Uses
+  // `fade` when it lists steps, else `what`, else `example`.
+  function llArrowSteps(text) {
+    var parts = String(text == null ? '' : text).split('→');
+    if (parts.length < 2) return [];
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var s = parts[i].replace(/\s+/g, ' ').trim();
+      if (i === 0) s = s.replace(/^.*\(\d{4}\)\.\s*/, '').replace(/^move from\s+/i, '');
+      s = s.replace(/[.;]+$/, '').trim();
+      if (s) out.push(s.charAt(0).toUpperCase() + s.slice(1));
+    }
+    return out;
+  }
+  function llFadeSteps(strategy) {
+    if (!strategy || typeof strategy !== 'object') return [];
+    var fields = ['fade', 'what', 'example'];
+    for (var i = 0; i < fields.length; i++) {
+      var steps = llArrowSteps(strategy[fields[i]]);
+      if (steps.length >= 2) return steps;
+    }
+    return [];
+  }
+  function llFadeModel(steps, step) {
+    var list = Array.isArray(steps) ? steps : [];
+    var n = list.length;
+    if (n < 2) return { n: n, step: 0, rows: [] };
+    var k = llInt(step, 0, n - 1, 0);
+    return { n: n, step: k, rows: list.map(function (label, i) {
+      var help = (n - 1 - i) / (n - 1);
+      return { label: String(label), help: help, own: 1 - help, now: i === k };
+    }) };
+  }
+  function llHelpWords(f) {
+    if (f >= 0.999) return __alloLLT('stem.learning_lab.vis1129_amt_all', 'all of it');
+    if (f >= 0.6) return __alloLLT('stem.learning_lab.vis1129_amt_most', 'most of it');
+    if (f >= 0.4) return __alloLLT('stem.learning_lab.vis1129_amt_some', 'about half');
+    if (f > 0.001) return __alloLLT('stem.learning_lab.vis1129_amt_little', 'a little');
+    return __alloLLT('stem.learning_lab.vis1129_amt_none', 'none');
+  }
+  function llFadeFigure(h, strategy, step, onStep) {
+    var P = llPic();
+    var steps = llFadeSteps(strategy);
+    var M = llFadeModel(steps, step);
+    if (M.n < 2) return null;
+    var cur = M.rows[M.step];
+    var label = __alloFill(__alloLLT('stem.learning_lab.vis1129_fade_aria', 'Fading plan for {value1}, {value2} steps. Now at step {value3}: {value4}. Help from the teacher: {value5}. Learner on their own: {value6}.'), {
+      value1: strategy.name, value2: M.n, value3: M.step + 1, value4: cur.label, value5: llHelpWords(cur.help), value6: llHelpWords(cur.own)
+    });
+    var helpBg = P.hc ? 'repeating-linear-gradient(45deg,#facc15 0 6px,#000000 6px 10px)' : 'repeating-linear-gradient(45deg,#9333ea 0 7px,#7e22ce 7px 11px)';
+    var ownBg = P.hc ? '#ffffff' : '#34d399';
+    var stepBtn = function (key, text, disabled, delta) {
+      return h('button', { type: 'button', key: key, 'data-ll-focusable': true, disabled: disabled, onClick: function () { onStep(M.step + delta, M); },
+        style: { minWidth: 44, minHeight: 44, padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 800, cursor: disabled ? 'default' : 'pointer', background: P.hc ? '#000000' : (disabled ? '#172033' : '#9333ea'), color: disabled ? P.dim : (P.hc ? '#facc15' : '#ffffff'), border: '2px solid ' + (P.hc ? '#ffffff' : disabled ? P.edge : '#9333ea') } }, text);
+    };
+    var body = h('div', null,
+      h('div', { role: 'img', 'aria-label': label, 'data-ll-fade-steps': String(M.n), 'data-ll-fade-now': String(M.step) },
+        M.rows.map(function (r, i) {
+          return h('div', { key: 'fr' + i, 'data-ll-fade-row': String(i), 'data-ll-help': r.help.toFixed(4), style: { padding: '6px 8px', marginBottom: 6, borderRadius: 8, border: r.now ? '2px solid ' + P.warn : '1px solid ' + P.edge, background: P.hc ? '#000000' : (r.now ? '#2e1065' : '#172033') } },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13, color: P.text, marginBottom: 4 } },
+              h('span', { style: { fontWeight: r.now ? 800 : 600 } }, (i + 1) + '. ' + r.label),
+              r.now ? h('span', { style: { fontWeight: 800, color: P.warn, whiteSpace: 'nowrap' } }, __alloLLT('stem.learning_lab.vis1129_now', '◀ now')) : null),
+            h('div', { style: { display: 'flex', height: 14, borderRadius: 7, overflow: 'hidden', border: '1px solid ' + P.dim } },
+              r.help > 0 ? h('div', { style: { width: (r.help * 100).toFixed(2) + '%', background: helpBg } }) : null,
+              r.own > 0 ? h('div', { style: { width: (r.own * 100).toFixed(2) + '%', background: ownBg } }) : null)
+          );
+        })),
+      h('div', { 'aria-hidden': 'true', style: { display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: 12, color: P.muted, margin: '2px 0 8px' } },
+        h('span', null, h('span', { style: { display: 'inline-block', width: 18, height: 10, marginRight: 6, verticalAlign: 'middle', background: helpBg, border: '1px solid ' + P.dim } }), __alloLLT('stem.learning_lab.vis1129_leg_help', 'Help from the teacher (striped)')),
+        h('span', null, h('span', { style: { display: 'inline-block', width: 18, height: 10, marginRight: 6, verticalAlign: 'middle', background: ownBg, border: '1px solid ' + P.dim } }), __alloLLT('stem.learning_lab.vis1129_leg_own', 'Learner on their own (solid)'))),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 } },
+        stepBtn('back', __alloLLT('stem.learning_lab.vis1129_step_back', '← More help'), M.step === 0, -1),
+        stepBtn('next', __alloLLT('stem.learning_lab.vis1129_step_next', 'Fade the help →'), M.step === M.n - 1, 1),
+        h('span', { style: { fontSize: 13, color: P.text } }, __alloFill(__alloLLT('stem.learning_lab.vis1129_step_of', 'Step {value1} of {value2}'), { value1: M.step + 1, value2: M.n })))
+    );
+    return llFigure(h, 'scaffold-fade', __alloFill(__alloLLT('stem.learning_lab.vis1129_fade_title', 'How the help fades: {value1}'), { value1: strategy.name }), __alloLLT('stem.learning_lab.vis1129_model_tag', 'Model'), body,
+      __alloLLT('stem.learning_lab.vis1129_fade_caption', 'Model, not data: the steps are the ones this strategy lists. Bar lengths only show the order (less help each step); they are not measured.'));
+  }
+
+  // Metacognition: the three phases as a loop.
+  function llMetacogLoopSvg(h, phases, pickedId) {
+    var P = llPic();
+    var list = Array.isArray(phases) ? phases.filter(function (p) { return p && typeof p.id === 'string'; }).slice(0, 3) : [];
+    if (list.length !== 3) return null;
+    // Stacked top to bottom with a return arrow, so it fits a phone.
+    var cy = [30, 96, 162];
+    var label = __alloFill(__alloLLT('stem.learning_lab.vis1129_loop_aria', 'A loop of three phases: {value1}, then {value2}, then {value3}, then back to the start.'), { value1: list[0].name, value2: list[1].name, value3: list[2].name });
+    var arrow = function (d, k) { return h('path', { key: 'ma' + k, d: d, fill: 'none', stroke: P.dim, strokeWidth: 2, markerEnd: 'url(#ll-mc-arrow)' }); };
+    return h('svg', { viewBox: '0 0 320 192', role: 'img', 'aria-label': label, 'data-ll-loop': list.map(function (p) { return p.id; }).join(','), style: { width: '100%', maxWidth: 420, height: 'auto', display: 'block', margin: '0 auto' } },
+      h('defs', null, h('marker', { id: 'll-mc-arrow', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, h('path', { d: 'M 0 0 L 10 5 L 0 10 Z', fill: P.dim }))),
+      arrow('M 130 51 L 130 73', 0),
+      arrow('M 130 117 L 130 139', 1),
+      arrow('M 242 162 C 300 162 300 30 244 30', 2),
+      h('text', { x: 0, y: 0, fontSize: 13, fill: P.dim, textAnchor: 'middle', transform: 'translate(306 96) rotate(90)' }, __alloLLT('stem.learning_lab.vis1129_loop_back', 'back to the start')),
+      list.map(function (p, i) {
+        var sel = p.id === pickedId;
+        return h('g', { key: 'mn' + p.id, 'data-ll-phase': p.id },
+          h('rect', { x: 20, y: cy[i] - 19, width: 220, height: 38, rx: 10, fill: sel ? (P.hc ? '#000000' : '#9333ea') : (P.hc ? '#000000' : '#172033'), stroke: sel ? P.warn : P.accent, strokeWidth: sel ? 3 : 1.5 }),
+          h('text', { x: 130, y: cy[i] + 5, fontSize: 14, fontWeight: 800, fill: P.text, textAnchor: 'middle' }, p.n + '. ' + p.name)
+        );
+      })
+    );
+  }
+
+  if (typeof window !== 'undefined') {
+    window.LearningLabVisuals = {
+      data: { FORGETTING_CURVE: FORGETTING_CURVE, COGNITIVE_LOAD_TYPES: COGNITIVE_LOAD_TYPES, BLOOMS_LEVELS: BLOOMS_LEVELS, ZPD_ZONES: ZPD_ZONES, SCAFFOLDING_STRATEGIES: SCAFFOLDING_STRATEGIES, METACOG_PHASES: METACOG_PHASES },
+      LL_EBBINGHAUS_STATED: LL_EBBINGHAUS_STATED, llEbbinghausBars: llEbbinghausBars, llSpacingRows: llSpacingRows,
+      LL_WORKSHEET_MODEL: LL_WORKSHEET_MODEL, llWorksheetLoad: llWorksheetLoad,
+      llBloomStairs: llBloomStairs, llBloomLadder: llBloomLadder,
+      llArrowSteps: llArrowSteps, llFadeSteps: llFadeSteps, llFadeModel: llFadeModel, llInt: llInt
+    };
+  }
+
   // ── 1. FORGETTING CURVE SIMULATOR (Ebbinghaus + spaced reviews) ──
   // Two overlaid retention curves over 30 days: CRAM (one study session,
   // exponential decay) vs SPACED (review boosts at user-selected days).
@@ -2784,7 +3206,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       return 'M ' + first + ' ' + (h - marginY) + ' ' + pathFromPoints(pts, w, h, marginX, marginY).replace(/^M /, 'L ') + ' L ' + last + ' ' + (h - marginY) + ' Z';
     }
 
-    var W = 100, H = 60, mx = 6, my = 6;
+    var W = 100, H = 60, mx = 10, my = 6; // mx 10 (was 6) so the "100%" label is not cut off
 
     function svgClick(e) {
       var svg = e.currentTarget;
@@ -2807,7 +3229,9 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         hh('div', { 'aria-hidden': 'true', style: { width: 36, height: 36, borderRadius: '50%', background: 'rgba(147,51,234,0.18)', border: '1.5px solid #9333ea', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 } }, '📉'),
         hh('div', { style: { flex: 1, minWidth: 200 } },
           hh('div', { style: { fontSize: 13, fontWeight: 800, color: '#c084fc' } }, 'Forgetting curve simulator'),
-          hh('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: 2, fontStyle: 'italic' } }, 'Click anywhere on the chart to add a spaced review. Watch the green curve hold up.')
+          hh('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: 2, fontStyle: 'italic' } }, 'Click anywhere on the chart to add a spaced review. Watch the green curve hold up.'),
+          hh('div', { 'data-ll-model-note': 'forgetting-sim', style: { fontSize: 12, color: '#fde68a', marginTop: 4, fontWeight: 700 } },
+            __alloLLT('stem.learning_lab.vis1129_sim_model_note', 'Model, not data: these curves come from a simple formula in this tool, not from a study. Compare plans with it; do not read the percents as facts about real memory.'))
         )
       ),
 
@@ -2863,7 +3287,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             hh('line', { x1: mx, y1: my, x2: mx, y2: H - my, stroke: hc ? '#ffffff' : 'rgba(148,163,184,0.45)', strokeWidth: 0.45 }),
             // 70% reference laser line
             hh('line', { x1: mx, y1: y70, x2: W - mx, y2: y70, stroke: hc ? '#facc15' : 'rgba(52,211,153,0.55)', strokeWidth: 0.35, strokeDasharray: '1.2,1.2', className: !hc ? 'll-anim-shimmer' : undefined }),
-            hh('text', { x: W - mx - 1, y: y70 - 0.8, fontSize: 3.1, fill: hc ? '#facc15' : '#34d399', textAnchor: 'end', fontWeight: 700 }, '70% target'),
+            hh('text', { x: W - mx - 5, y: y70 - 0.8, fontSize: 3.9, fill: hc ? '#facc15' : '#34d399', textAnchor: 'end', fontWeight: 700 }, '70% target'),
             // Cram curve (red)
             !hc && hh('path', { className: 'll-svg-fx', d: fillFromPoints(cramPts, W, H, mx, my), fill: 'url(#ll-fc-cram-fill)', stroke: 'none' }),
             hh('path', { d: cramD, fill: 'none', stroke: hc ? '#fb7185' : '#ef4444', strokeWidth: 0.75, strokeDasharray: '1.6,1.1', strokeLinecap: 'round' }),
@@ -2901,13 +3325,13 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
               );
             })(),
             // Y-axis labels
-            hh('text', { x: mx - 1, y: my + 1, fontSize: 2.5, fill: hc ? '#ffffff' : '#94a3b8', textAnchor: 'end' }, '100%'),
-            hh('text', { x: mx - 1, y: H - my - 0.5 * (H - my * 2) + 0.8, fontSize: 2.4, fill: hc ? '#e2e8f0' : '#64748b', textAnchor: 'end' }, '50%'),
-            hh('text', { x: mx - 1, y: H - my, fontSize: 3.1, fill: hc ? '#ffffff' : '#94a3b8', textAnchor: 'end' }, '0%'),
+            hh('text', { x: mx - 1, y: my + 1.2, fontSize: 3.9, fill: hc ? '#ffffff' : '#94a3b8', textAnchor: 'end' }, '100%'),
+            hh('text', { x: mx - 1, y: H - my - 0.5 * (H - my * 2) + 1.1, fontSize: 3.9, fill: hc ? '#ffffff' : '#94a3b8', textAnchor: 'end' }, '50%'),
+            hh('text', { x: mx - 1, y: H - my, fontSize: 3.9, fill: hc ? '#ffffff' : '#94a3b8', textAnchor: 'end' }, '0%'),
             // X-axis labels
-            hh('text', { x: mx, y: H - 1, fontSize: 3.1, fill: hc ? '#ffffff' : '#94a3b8' }, 'today'),
-            hh('text', { x: W / 2, y: H - 1, fontSize: 2.8, fill: hc ? '#e2e8f0' : '#64748b', textAnchor: 'middle' }, 'day ' + Math.round(totalDays / 2)),
-            hh('text', { x: W - mx, y: H - 1, fontSize: 3.1, fill: hc ? '#ffffff' : '#94a3b8', textAnchor: 'end' }, 'day ' + totalDays)
+            hh('text', { x: mx, y: H - 1, fontSize: 3.9, fill: hc ? '#ffffff' : '#94a3b8' }, 'today'),
+            hh('text', { x: W / 2, y: H - 1, fontSize: 3.9, fill: hc ? '#ffffff' : '#94a3b8', textAnchor: 'middle' }, 'day ' + Math.round(totalDays / 2)),
+            hh('text', { x: W - mx, y: H - 1, fontSize: 3.9, fill: hc ? '#ffffff' : '#94a3b8', textAnchor: 'end' }, 'day ' + totalDays)
           );
         })(),
         // Legend
@@ -3091,14 +3515,14 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
               var tx = 27 + frac * 13;
               return hh('g', { key: 'wm-tk-' + mark },
                 hh('line', { x1: tx, y1: ty, x2: tx + 5, y2: ty, stroke: hc ? '#facc15' : 'rgba(148,163,184,0.45)', strokeWidth: 0.7 }),
-                hh('text', { x: tx - 3, y: ty + 2, fontSize: 6.2, fill: hc ? '#ffffff' : '#64748b', textAnchor: 'end', fontFamily: 'ui-monospace, Menlo, monospace' }, mark)
+                hh('text', { x: tx - 3, y: ty + 3, fontSize: 9.5, fill: hc ? '#ffffff' : '#94a3b8', textAnchor: 'end', fontFamily: 'ui-monospace, Menlo, monospace' }, mark)
               );
             }),
             // Capacity laser threshold line + pill tag
             !hc && hh('line', { className: 'll-svg-fx ll-anim-phosphor', x1: 35, y1: 35, x2: 165, y2: 35, stroke: isOver ? '#ef4444' : '#fbbf24', strokeWidth: 2.6, opacity: 0.22 }),
             hh('line', { x1: 35, y1: 35, x2: 165, y2: 35, stroke: isOver ? '#f87171' : '#fbbf24', strokeWidth: 1, strokeDasharray: '3,2', className: !hc ? 'll-anim-flow' : undefined }),
             hh('rect', { x: 64, y: 17, width: 72, height: 13, rx: 6.5, fill: hc ? '#000000' : '#1e1b4b', stroke: isOver ? '#f87171' : '#fbbf24', strokeWidth: 0.9 }),
-            hh('text', { x: 100, y: 26, fontSize: 7.4, fill: isOver ? '#fca5a5' : '#fde047', textAnchor: 'middle', fontWeight: 800 }, 'capacity = ' + CAPACITY),
+            hh('text', { x: 100, y: 26.5, fontSize: 9.4, fill: isOver ? '#fca5a5' : '#fde047', textAnchor: 'middle', fontWeight: 800 }, 'capacity = ' + CAPACITY),
             // Sculpted 3D-beveled chunk tokens stacked from the bottom
             chunks.map(function(c, i) {
               var perRow = 5;
@@ -3658,6 +4082,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       picked ? hh('div', { role: 'status', style: { padding: '12px 14px', borderRadius: 8, background: correct ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.10)', border: '1px solid ' + (correct ? 'rgba(34,197,94,0.30)' : 'rgba(239,68,68,0.30)'), marginBottom: 8 } },
         hh('div', { style: { fontSize: 12, fontWeight: 800, color: correct ? '#22c55e' : '#ef4444', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' } }, correct ? '✓ Correct' : '✗ Actually ' + (correctLevel ? correctLevel.label : '?')),
         hh('div', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6 } }, item.why),
+        llBloomLadderSvg(hh, LEVELS, pick, item.answer),
         hh('div', { style: { marginTop: 10, textAlign: 'right' } },
           hh('button', { type: 'button', onClick: next,
             style: { padding: '8px 16px', borderRadius: 8, background: '#9333ea', color: '#fff', border: 'none', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
@@ -21902,7 +22327,10 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       var currentViewLabel = String(d.viewLabel || friendlyViewName(view));
       function focusCurrentView(nextView) { setTimeout(function() { if (typeof document === 'undefined') return; var target = document.getElementById(nextView === 'menu' ? 'learning-lab-menu-heading' : 'learning-lab-current-view'); if (target && typeof target.focus === 'function') target.focus(); }, 0); }
       var setView = function(value, label) { var nextLabel = String(label || friendlyViewName(value)); updMulti({ view: value, viewLabel: nextLabel }); llAnnounce(__alloFill(__alloLLT('stem.learning_lab.sr_opening', 'Opening {value1}.'), { value1: nextLabel })); focusCurrentView(value); };
-      function wrapShellView(content) { return h('main', { id: 'learning-lab-current-view', tabIndex: -1, 'aria-label': currentViewLabel, style: {  } }, content); }
+      // Module views draw with the dark palette T, like the menu, so they sit on
+      // the same dark workbench surface (on a light host shell their headings
+      // were near-white on white).
+      function wrapShellView(content) { return h('main', { id: 'learning-lab-current-view', tabIndex: -1, 'aria-label': currentViewLabel, className: 'll-workbench', 'data-ll-view-surface': 'true', style: {  } }, content); }
 
       var badges = (d.badges && typeof d.badges === 'object' && !Array.isArray(d.badges)) ? d.badges : {};
       var awardBadge = function(id, label) {
@@ -22343,6 +22771,9 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             h('p', { style: { margin: 0, color: T.dim, fontSize: 12, lineHeight: 1.5, fontStyle: 'italic' } },
               __alloT('stem.learning_lab.source_anderson_krathwohl_2001_revised', 'Source: Anderson + Krathwohl (2001) revised Bloom\'s. Tap any level for verbs, examples, and the common pitfall.'))
           ),
+          llFigure(h, 'bloom-stairs', __alloLLT('stem.learning_lab.vis1129_stairs_title', 'The six levels, low to high demand'), __alloLLT('stem.learning_lab.vis1129_picture_tag', 'Picture of this page\'s list'),
+            llBloomStairsSvg(h, BLOOMS_LEVELS, picked),
+            __alloLLT('stem.learning_lab.vis1129_stairs_caption', 'Each step shows the first three verbs this page lists for that level. Tap a level below to see all of its verbs. Real thinking does not always climb in order (see the usage notes).')),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginBottom: 14 } },
             BLOOMS_LEVELS.map(function(l) {
               var sel = picked === l.id;
@@ -22400,6 +22831,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         var pickedLoad = picked ? COGNITIVE_LOAD_TYPES.find(function(c) { return c.id === picked; }) : null;
         return h('div', { style: { padding: 20, maxWidth: 880, margin: '0 auto', color: T.text } },
           backBar('⚖️ Cognitive Load Theory'),
+          h(WorksheetLoadModel, null),
           h(CognitiveLoadBuilder, { awardXP: ctx.awardXP }),
           h('div', { style: { padding: 14, borderRadius: 10, background: T.card, border: '1px solid ' + T.border, marginBottom: 14 } },
             h('h3', { style: { margin: '0 0 6px', fontSize: 15, color: T.text } }, __alloT('stem.learning_lab.sweller_s_cognitive_load_theory', '⚖️ Sweller\'s Cognitive Load Theory')),
@@ -22466,6 +22898,9 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
               __alloT('stem.learning_lab.metacognition_monitoring_regulating_yo', 'Metacognition = monitoring + regulating your own thinking. Strong metacognition predicts academic outcomes BEYOND raw IQ + prior knowledge. The 3 phases below are the loop.'))
           ),
           h('h4', { style: { margin: '0 0 8px', fontSize: 14, color: T.accentHi } }, __alloT('stem.learning_lab.the_3_phases', '⏱️ The 3 phases')),
+          llFigure(h, 'metacog-loop', __alloLLT('stem.learning_lab.vis1129_loop_title', 'The three phases make a loop'), null,
+            llMetacogLoopSvg(h, METACOG_PHASES, picked),
+            __alloLLT('stem.learning_lab.vis1129_loop_caption', 'Before, during, after, and then the next study session starts with a new plan. Tap a phase below for its questions.')),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8, marginBottom: 14 } },
             METACOG_PHASES.map(function(p) {
               var sel = picked === p.id;
@@ -22537,6 +22972,18 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       function renderZpd() {
         var picked = d.scaffPicked || null;
         var pickedScaff = picked ? SCAFFOLDING_STRATEGIES.find(function(s) { return s.id === picked; }) : null;
+        // The fading picture shows the picked strategy, or gradual release
+        // (the module's own "I do, we do, you do") before anything is picked.
+        var fadeScaff = pickedScaff || SCAFFOLDING_STRATEGIES.filter(function (s) { return s.id === 'i-do-we-do-you-do'; })[0] || SCAFFOLDING_STRATEGIES[0];
+        var fadeSteps = (d.zpdFadeSteps && typeof d.zpdFadeSteps === 'object' && !Array.isArray(d.zpdFadeSteps)) ? d.zpdFadeSteps : {};
+        var fadeStep = Object.prototype.hasOwnProperty.call(fadeSteps, fadeScaff.id) ? fadeSteps[fadeScaff.id] : 0;
+        function onFadeStep(next, model) {
+          var k = llInt(next, 0, model.n - 1, model.step);
+          var nv = Object.assign({}, fadeSteps); nv[fadeScaff.id] = k;
+          upd('zpdFadeSteps', nv);
+          var row = model.rows[k];
+          llAnnounce(__alloFill(__alloLLT('stem.learning_lab.vis1129_fade_sr', 'Step {value1} of {value2}: {value3}. Help from the teacher: {value4}. Learner on their own: {value5}.'), { value1: k + 1, value2: model.n, value3: row.label, value4: llHelpWords(row.help), value5: llHelpWords(row.own) }));
+        }
         return h('div', { style: { padding: 20, maxWidth: 880, margin: '0 auto', color: T.text } },
           backBar('🤝 ZPD + scaffolding'),
           h('div', { style: { padding: 14, borderRadius: 10, background: T.card, border: '1px solid ' + T.border, marginBottom: 14 } },
@@ -22545,6 +22992,9 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
               __alloT('stem.learning_lab.the_zpd_the_gap_between_what_a_learner', 'The ZPD = the gap between what a learner can do alone and what they can do with help. The "sweet spot" for instruction. Scaffolding = the temporary support that makes ZPD work accessible; faded as competence grows.'))
           ),
           h('h4', { style: { margin: '0 0 8px', fontSize: 14, color: T.accentHi } }, __alloT('stem.learning_lab.the_3_zones', '📍 The 3 zones')),
+          llFigure(h, 'zpd-zones', __alloLLT('stem.learning_lab.vis1129_zones_title', 'The three zones, one inside the next'), __alloLLT('stem.learning_lab.vis1129_model_tag', 'Model'),
+            llZpdZonesSvg(h, ZPD_ZONES),
+            __alloLLT('stem.learning_lab.vis1129_zones_caption', 'Model, not to scale. The middle band is the ZPD: work a learner can do with help. The cards below explain each zone.')),
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 } },
             ZPD_ZONES.map(function(z) {
               return h('div', { key: z.id, style: { padding: 12, borderRadius: 8, background: T.cardAlt, border: '1px solid ' + T.border } },
@@ -22559,6 +23009,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             })
           ),
           h('h4', { style: { margin: '0 0 8px', fontSize: 14, color: T.accentHi } }, __alloT('stem.learning_lab.6_scaffolding_strategies', '🪜 6 scaffolding strategies')),
+          llFadeFigure(h, fadeScaff, fadeStep, onFadeStep),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8, marginBottom: 14 } },
             SCAFFOLDING_STRATEGIES.map(function(s) {
               var sel = picked === s.id;
@@ -22659,8 +23110,14 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { style: { padding: 14, borderRadius: 10, background: T.card, border: '1px solid ' + T.border, marginBottom: 14 } },
             h('h3', { style: { margin: '0 0 6px', fontSize: 15, color: T.text } }, '⏰ ' + FORGETTING_CURVE.title),
             h('p', { style: { margin: '0 0 10px', color: T.text, fontSize: 13, lineHeight: 1.55, fontWeight: 700 } }, FORGETTING_CURVE.summary),
+            llFigure(h, 'ebbinghaus', __alloLLT('stem.learning_lab.vis1129_ebb_title', 'What Ebbinghaus found, as stated above'), __alloLLT('stem.learning_lab.vis1129_stated_tag', 'Stated numbers only'),
+              llEbbinghausSvg(h, LL_EBBINGHAUS_STATED),
+              __alloLLT('stem.learning_lab.vis1129_ebb_caption', 'Draws only the amounts in the paragraph above (Ebbinghaus 1885, lists of nonsense syllables), rounded the same way. He measured "kept" as time saved when he relearned a list. The columns are not evenly spaced in time. Meaningful material is usually forgotten more slowly.')),
             h('p', { style: { margin: '0 0 10px', color: T.muted, fontSize: 13, lineHeight: 1.55 } }, FORGETTING_CURVE.bigIdea),
             h('h5', { style: { margin: '8px 0 6px', fontSize: 13, color: T.accentHi } }, __alloT('stem.learning_lab.an_evidence_backed_spacing_schedule', '📅 An evidence-backed spacing schedule')),
+            llFigure(h, 'spacing-plan', __alloLLT('stem.learning_lab.vis1129_spacing_title', 'Each wait is longer than the last'), __alloLLT('stem.learning_lab.vis1129_illustration_tag', 'Illustration, not to scale'),
+              llSpacingSvg(h, FORGETTING_CURVE.schedule),
+              __alloLLT('stem.learning_lab.vis1129_spacing_caption', 'One bar per review in the plan below. Longer bar = longer wait before that review. Only the order of the lengths is meaningful.')),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
               FORGETTING_CURVE.schedule.map(function(s, i) {
                 return h('div', { key: i, style: { padding: 8, borderRadius: 6, background: T.cardAlt, border: '1px solid ' + T.border } },
@@ -24142,15 +24599,17 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             why: '"Decide which is most likely" + "defend your choice" = Evaluate. Requires applying diagnostic interpretation (Apply), comparing the three approaches against the student\'s profile (Analyze), and making + justifying a recommendation. The defense is the diagnostic verb for Evaluate.' }
         ];
 
-        var bmIdx = d.bmIdx == null ? -1 : d.bmIdx;
-        var bmSeed = d.bmSeed || 1;
+        // Saved state can be old or hand-edited: an out-of-range task index
+        // used to throw on V[bmIdx].task and blank the whole view.
+        var bmIdx = llInt(d.bmIdx, 0, V.length - 1, -1);
+        var bmSeed = llInt(d.bmSeed, 1, 2147483646, 1);
         var bmAns = !!d.bmAns;
-        var bmPick = d.bmPick;
-        var bmScore = d.bmScore || 0;
-        var bmRounds = d.bmRounds || 0;
-        var bmStreak = d.bmStreak || 0;
-        var bmBest = d.bmBest || 0;
-        var bmShown = d.bmShown || [];
+        var bmPick = typeof d.bmPick === 'string' ? d.bmPick : null;
+        var bmScore = llInt(d.bmScore, 0, 1e6, 0);
+        var bmRounds = llInt(d.bmRounds, 0, 1e6, 0);
+        var bmStreak = llInt(d.bmStreak, 0, 1e6, 0);
+        var bmBest = llInt(d.bmBest, 0, 1e6, 0);
+        var bmShown = Array.isArray(d.bmShown) ? d.bmShown.filter(function (i) { return llInt(i, 0, V.length - 1, -1) >= 0; }) : [];
 
         function startBm() {
           var pool = [];
@@ -24270,6 +24729,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                 : '❌ The level is ' + correctLevel.label + (pickedLevel ? ' (you picked ' + pickedLevel.label + ')' : '')
             ),
             h('p', { style: { margin: '0 0 10px', color: T.text, fontSize: 12, lineHeight: 1.55 } }, v.why),
+            h('div', { style: { margin: '0 0 10px' } }, llBloomLadderSvg(h, LEVELS, bmPick, v.correct)),
             allDone
               ? h('div', { style: { padding: 10, borderRadius: 8, background: T.card, border: '1px solid ' + T.accent } },
                   h('div', { style: { fontSize: 13, fontWeight: 800, color: T.accentHi, marginBottom: 4 } }, __alloT('stem.learning_lab.all_10_tasks_complete', '🏆 All 10 tasks complete')),

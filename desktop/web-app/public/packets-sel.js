@@ -518,7 +518,7 @@
     }
     var qrKey = String(state.qrPublicKey || '').trim();
     if (qrKey && window.AlloPacketQrCrypto && !window.AlloPacketQrCrypto.parsePublicKey(qrKey)) {
-      return 'The Sealed QR public key should start with AFPK1. Leave it blank or paste the key from Sealed QR setup.';
+      return 'That Sealed QR key is not valid. Leave it blank, or turn on Show QR code at end in the last step and pick a QR password.';
     }
     return '';
   }
@@ -1316,6 +1316,7 @@
         ? 'Daily Executive Function & UDL Toolkit'
         : (builder.ADAPTERS[result.activity] ? builder.ADAPTERS[result.activity].title : result.activity);
       setText('summary-facts', result.name + ' (' + fileSize(result.bytes) + ') \u2014 ' + actTitle + ', non-scored, private reflections by default.');
+      sizeWarning(result.bytes);
       setText('making-said', 'The file is ready: ' + result.name);
 
       var rows = $('summary-rows');
@@ -1346,12 +1347,41 @@
       drawBatch();
     } catch (err) {
       $('making').hidden = true;
-      $('build-problem').hidden = false;
-      setText('build-problem-text', (err && err.message) || 'Could not build the toolkit.');
+      buildProblem(err);
     }
   }
 
+  // Step 3 helpers shared with the other newer makers (packets_handoff.js): a plain message when the file cannot be
+  // made or saved, the same large-file warning the older makers show, and the "Show QR code at end" switch. The
+  // switch fills the Sealed QR box in step 2 and the box is what goes into the file, so the two cannot disagree.
+  var CANNOT_SAVE_SAID = 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.';
+  function buildProblem(err, said) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.showBuildProblem === 'function') { ho.showBuildProblem(document, err, said); return; }
+    if ($('build-problem')) $('build-problem').hidden = false;
+    if ($('build-problem-text')) $('build-problem-text').textContent = said || 'The file could not be made. Press Try again.';
+  }
+  function sizeWarning(bytes) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.showSizeWarning === 'function') ho.showSizeWarning(document, bytes);
+  }
+  function syncQrSwitch() {
+    var ho = window.AlloPacketHandoff;
+    if (!ho || ho.QR_SWITCH_LINKS_BOX !== true || typeof ho.mountStep3AutoQrToggle !== 'function' || !$('batch') || !$('f-qr-key')) return;
+    var sw = ho.mountStep3AutoQrToggle($('batch'), {
+      qrCrypto: window.AlloPacketQrCrypto,
+      input: $('f-qr-key'),
+      onChange: function () { if (step === 3) buildNow(); },
+    });
+    if (sw && typeof sw.sync === 'function') sw.sync(String((state && state.qrPublicKey) || ''));
+  }
+
   function downloadBlob(blob, filename) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.startDownload === 'function') {
+      if (!ho.startDownload(document, blob, filename)) throw new Error(CANNOT_SAVE_SAID);
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -1364,7 +1394,14 @@
 
   function saveFile() {
     if (!built) return;
-    downloadBlob(new Blob([built.html], { type: 'text/html;charset=utf-8' }), built.name);
+    try {
+      downloadBlob(new Blob([built.html], { type: 'text/html;charset=utf-8' }), built.name);
+    } catch (_) {
+      $('after-save').hidden = true;
+      buildProblem(null, CANNOT_SAVE_SAID);
+      announce(CANNOT_SAVE_SAID);
+      return;
+    }
     $('after-save').hidden = false;
     $('after-save').focus();
     announce('Saved ' + built.name + '.');
@@ -1403,6 +1440,7 @@
       if (problem) return;
     }
     step = next;
+    syncQrSwitch();
     [1, 2, 3].forEach(function (n) {
       var sec = $('step-' + n);
       if (sec) sec.hidden = n !== step;

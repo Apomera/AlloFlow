@@ -830,6 +830,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var nextIdx = -1;
       steps.forEach(function (s, i) { if (nextIdx === -1 && !s.claimDone) nextIdx = i; });
       var pathDoneCount = steps.filter(function (s) { return s.claimDone; }).length;
+      // A finished investigation may show its data again, unless the teacher hid the comparison for that dataset.
+      function recapFor(s, suffix) {
+        if (!s || !s.claimDone || !s.ds || !s.inv) return null;
+        if (assignment && assignment.allowReveal === false && assignment.datasetId === s.ds.id) return null;
+        return h(DataLabRecap, { key: 'recap-' + s.inv.id + suffix, React: React, t: t, ds: s.ds, inv: s.inv, band: band, isDark: isDark, isContrast: isContrast, smallBtn: smallBtn, idSuffix: suffix });
+      }
+      var lastDoneIdx = -1;
+      steps.forEach(function (s, i) { if (s.claimDone && (nextIdx === -1 || i < nextIdx)) lastDoneIdx = i; });
       var safeAsked = (typeof slice.askedCount === 'number' && isFinite(slice.askedCount) && slice.askedCount >= 0) ? Math.floor(slice.askedCount) : 0;
       var safeOpened = !!slice.opened;
 
@@ -1103,7 +1111,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           return h('section', { className: 'rounded-xl p-4 border-2 border-sky-600 bg-white text-slate-800', 'aria-labelledby': 'datalab-path-h', 'data-datalab-hero': 'done' },
             heading,
             h('p', { className: 'text-base font-bold leading-snug mt-1 mb-3' }, t('stem.dataLab.path_all_done', 'You finished every step on this path. Try any other question in the Data Lab.')),
-            openButton(true));
+            openButton(true),
+            lastDoneIdx !== -1 ? lastDoneNote() : null,
+            lastDoneIdx !== -1 ? recapFor(steps[lastDoneIdx], '-hero') : null);
         }
         var s = steps[nextIdx];
         var pctDone = steps.length ? Math.round((pathDoneCount / steps.length) * 100) : 0;
@@ -1136,7 +1146,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('p', { id: 'datalab-hero-q', className: 'text-lg font-bold leading-snug mt-1' }, s.inv.question),
           h('p', { className: 'text-xs text-slate-600 mt-1 mb-3' }, t('stem.dataLab.assigned_dataset', 'Dataset: {title}').replace('{title}', function () { return s.ds.title; })),
           h('button', { type: 'button', className: primaryBtn, style: { backgroundColor: isContrast ? '#000000' : '#4338ca', color: isContrast ? '#ffff00' : '#ffffff', border: isContrast ? '2px solid #00ff00' : '1px solid #4338ca' }, 'data-path-hero': s.inv.id, 'aria-describedby': 'datalab-hero-q',
-            onClick: function () { openDataLab(s.inv.id); } }, t('stem.dataLab.hero_start', 'Start')));
+            onClick: function () { openDataLab(s.inv.id); } }, t('stem.dataLab.hero_start', 'Start')),
+          lastDoneIdx !== -1 ? lastDoneNote() : null,
+          lastDoneIdx !== -1 ? recapFor(steps[lastDoneIdx], '-hero') : null);
+      }
+      function lastDoneNote() {
+        var d = steps[lastDoneIdx];
+        return h('p', { className: 'text-xs text-slate-600 mt-3', 'data-datalab-last-done': d.inv.id },
+          t('stem.dataLab.recap_last_done', 'You finished step {n}: {question}').replace('{n}', function () { return String(lastDoneIdx + 1); }).replace('{question}', function () { return d.inv.question; }));
       }
 
       // Every step of the band's path, ticked from saved progress (behind a disclosure).
@@ -1160,6 +1177,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               h('ul', { className: 'text-xs mt-1 flex flex-wrap gap-x-4' },
                 h('li', { className: s.graphDone ? ink.ok : 'text-slate-600' }, s.graphDone ? '✓ ' + t('stem.dataLab.path_graph_done', 'Graph checked by CODAP') : '○ ' + t('stem.dataLab.path_graph_todo', 'Graph not checked yet')),
                 h('li', { className: s.claimDone ? ink.ok : 'text-slate-600' }, s.claimDone ? '✓ ' + t('stem.dataLab.path_claim_done', 'Claim finished') : '○ ' + t('stem.dataLab.path_claim_todo', 'Claim not finished yet'))),
+              recapFor(s, '-path'),
               !assignment && h('button', { type: 'button', className: smallBtn + ' mt-1', 'data-path-start': s.inv.id,
                 'aria-label': t('stem.dataLab.path_start_label', 'Start step {n}: {question}').replace('{n}', function () { return n; }).replace('{question}', function () { return s.inv.question; }),
                 onClick: function () { openDataLab(s.inv.id); } }, t('stem.dataLab.path_start', 'Start this one')));
@@ -2603,6 +2621,571 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return den > 0 ? _dlRound(num / den, 4) : 0;
   }
 
+  // ═══════════════════════════════════════════════════════════════════════
+  // Plots (2026-11-29). Every mark is computed from the same rows and the same
+  // functions as the numbers beside it; the geometry functions are pure.
+  // ═══════════════════════════════════════════════════════════════════════
+  // A fitted line passes through the means, drawn over its own cases' x range.
+  function _dlLineAnchor(xs, ys) {
+    var n = Math.min(xs.length, ys.length), sx = 0, sy = 0, lo = Infinity, hi = -Infinity, k = 0;
+    for (var i = 0; i < n; i += 1) {
+      if (typeof xs[i] !== 'number' || !Number.isFinite(xs[i]) || typeof ys[i] !== 'number' || !Number.isFinite(ys[i])) continue;
+      sx += xs[i]; sy += ys[i]; k += 1;
+      if (xs[i] < lo) lo = xs[i];
+      if (xs[i] > hi) hi = xs[i];
+    }
+    return k ? { meanX: sx / k, meanY: sy / k, minX: lo, maxX: hi } : null;
+  }
+  function _dlNiceStep(span, count) {
+    if (!(span > 0) || !Number.isFinite(span)) return 1;
+    var raw = span / Math.max(1, count);
+    var p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    var m = raw / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+  }
+  function _dlAxis(lo, hi, count, log) {
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) { lo = 0; hi = 1; }
+    if (log && lo > 0) {
+      var a = Math.floor(Math.log(lo) / Math.LN10 + 1e-9), b = Math.ceil(Math.log(hi) / Math.LN10 - 1e-9);
+      if (b <= a) b = a + 1;
+      var lt = [];
+      for (var e = a; e <= b; e += 1) lt.push(Math.pow(10, e));
+      return { lo: Math.pow(10, a), hi: Math.pow(10, b), ticks: lt, log: true };
+    }
+    if (lo === hi) { lo -= 1; hi += 1; }
+    var step = _dlNiceStep(hi - lo, count);
+    var nlo = Math.floor(lo / step + 1e-9) * step, nhi = Math.ceil(hi / step - 1e-9) * step;
+    var ticks = [];
+    for (var v = nlo; v <= nhi + step * 1e-6; v += step) ticks.push(_dlRound(v, 6));
+    return { lo: nlo, hi: nhi, ticks: ticks, log: false };
+  }
+  function _dlMap(axis, v, a, b) {
+    var t = axis.log
+      ? (Math.log(v) - Math.log(axis.lo)) / (Math.log(axis.hi) - Math.log(axis.lo))
+      : (v - axis.lo) / (axis.hi - axis.lo);
+    return a + (b - a) * t;
+  }
+  function _dlUnmap(axis, px, a, b) {
+    var t = (px - a) / (b - a);
+    return axis.log ? Math.exp(Math.log(axis.lo) + t * (Math.log(axis.hi) - Math.log(axis.lo))) : axis.lo + t * (axis.hi - axis.lo);
+  }
+  function _dlTickText(v) {
+    var a = Math.abs(v);
+    if (a >= 1e9) return String(_dlRound(v / 1e9, 2)) + 'B';
+    if (a >= 1e6) return String(_dlRound(v / 1e6, 2)) + 'M';
+    if (a >= 1e4) return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return String(_dlRound(v, 4));
+  }
+  function _dlFinite(v) { return typeof v === 'number' && Number.isFinite(v); }
+  // A scatter plot's geometry. spec: { w, points:[{x,y,group,test,label}], lines:[{group,slope,meanX,meanY,minX,maxX}], xLog, yLog }.
+  function _dlScatterGeometry(spec) {
+    spec = spec || {};
+    var w = Math.round(Math.max(260, Math.min(760, Number(spec.w) || 600)));
+    var h = Math.round(Math.max(230, Math.min(360, w * 0.6)));
+    var m = { l: 58, r: 30, t: 14, b: 46 };
+    var pts = (Array.isArray(spec.points) ? spec.points : []).filter(function (p) {
+      return p && _dlFinite(p.x) && _dlFinite(p.y) && (!spec.xLog || p.x > 0) && (!spec.yLog || p.y > 0);
+    });
+    var lines = (Array.isArray(spec.lines) ? spec.lines : []).filter(function (l) {
+      return l && _dlFinite(l.slope) && _dlFinite(l.meanX) && _dlFinite(l.meanY) && _dlFinite(l.minX) && _dlFinite(l.maxX);
+    }).map(function (l) {
+      return { group: l.group, slope: l.slope, x1: l.minX, y1: l.meanY + l.slope * (l.minX - l.meanX), x2: l.maxX, y2: l.meanY + l.slope * (l.maxX - l.meanX), dashed: !!l.dashed };
+    });
+    var segs = (Array.isArray(spec.segments) ? spec.segments : []).filter(function (s) {
+      return s && _dlFinite(s.x1) && _dlFinite(s.y1) && _dlFinite(s.x2) && _dlFinite(s.y2);
+    });
+    var xv = [], yv = [];
+    pts.forEach(function (p) { xv.push(p.x); yv.push(p.y); });
+    lines.concat(segs).forEach(function (l) { xv.push(l.x1, l.x2); yv.push(l.y1, l.y2); });
+    var xLog = !!spec.xLog && xv.every(function (v) { return v > 0; });
+    var yLog = !!spec.yLog && yv.every(function (v) { return v > 0; });
+    var xAxis = _dlAxis(xv.length ? Math.min.apply(null, xv) : 0, xv.length ? Math.max.apply(null, xv) : 1, w < 420 ? 4 : 6, xLog);
+    var yAxis = _dlAxis(yv.length ? Math.min.apply(null, yv) : 0, yv.length ? Math.max.apply(null, yv) : 1, 5, yLog);
+    var longest = Math.max.apply(null, yAxis.ticks.map(function (v) { return _dlTickText(v).length; }).concat([1]));
+    m.l = Math.max(48, Math.round(longest * 7 + 30));
+    var X0 = m.l, X1 = w - m.r, Y0 = h - m.b, Y1 = m.t;
+    function px(x) { return _dlRound(_dlMap(xAxis, x, X0, X1), 2); }
+    function py(y) { return _dlRound(_dlMap(yAxis, y, Y0, Y1), 2); }
+    var outPts = pts.map(function (p) { return { x: p.x, y: p.y, cx: px(p.x), cy: py(p.y), group: p.group == null ? '' : String(p.group), test: !!p.test, label: p.label || '' }; });
+    // Point labels: try four spots around each point and take the first that is
+    // inside the plot and clear of the labels already placed.
+    var boxes = [], labels = [];
+    outPts.filter(function (p) { return p.label && !p.test; }).sort(function (a, b) { return a.cx - b.cx || a.cy - b.cy; }).forEach(function (p) {
+      var tw = p.label.length * 7.4 + 4;
+      var spots = [[8, -7, 'start'], [-8, -7, 'end'], [8, 17, 'start'], [-8, 17, 'end'], [8, -21, 'start'], [-8, 31, 'end']];
+      var pick = null;
+      for (var s = 0; s < spots.length && !pick; s += 1) {
+        var lx = p.cx + spots[s][0], ly = p.cy + spots[s][1];
+        var bx0 = spots[s][2] === 'start' ? lx : lx - tw, bx1 = bx0 + tw, by0 = ly - 11, by1 = ly + 3;
+        if (bx0 < X0 + 2 || bx1 > w - 2 || by0 < 0 || by1 > Y0 - 2) continue;
+        var hit = boxes.some(function (b) { return bx0 < b[2] && bx1 > b[0] && by0 < b[3] && by1 > b[1]; });
+        if (!hit) pick = { x: lx, y: ly, anchor: spots[s][2], box: [bx0, by0, bx1, by1] };
+      }
+      if (!pick) return; // no clear spot: the table beside the picture still names it
+      boxes.push(pick.box);
+      labels.push({ text: p.label, x: _dlRound(pick.x, 2), y: _dlRound(pick.y, 2), anchor: pick.anchor });
+    });
+    return {
+      w: w, h: h, m: m, xAxis: xAxis, yAxis: yAxis, x0: X0, x1: X1, y0: Y0, y1: Y1, labels: labels,
+      xTicks: xAxis.ticks.map(function (v) { return { v: v, px: px(v), text: _dlTickText(v) }; }),
+      yTicks: yAxis.ticks.map(function (v) { return { v: v, px: py(v), text: _dlTickText(v) }; }),
+      pts: outPts,
+      lines: lines.map(function (l) { return { group: l.group == null ? '' : String(l.group), slope: l.slope, dashed: l.dashed, ax: px(l.x1), ay: py(l.y1), bx: px(l.x2), by: py(l.y2) }; }),
+      segs: segs.map(function (s) { return { label: s.label || '', ax: px(s.x1), ay: py(s.y1), bx: px(s.x2), by: py(s.y2) }; })
+    };
+  }
+  // One number line: the values as stacked dots (or bars when they would not fit),
+  // with the summary marks taken straight from a _dlComputeSummaryStats result.
+  function _dlDistGeometry(spec) {
+    spec = spec || {};
+    var w = Math.round(Math.max(260, Math.min(760, Number(spec.w) || 600)));
+    var vals = (Array.isArray(spec.values) ? spec.values : []).filter(_dlFinite);
+    var st = spec.stats || null;
+    var m = { l: 16, r: 16 };
+    var top = 12, base = 118;
+    var lo = vals.length ? Math.min.apply(null, vals) : 0, hi = vals.length ? Math.max.apply(null, vals) : 1;
+    var showSd = !!(st && spec.sdBar && _dlFinite(st.sd) && _dlFinite(st.mean));
+    if (showSd) { lo = Math.min(lo, st.mean - st.sd); hi = Math.max(hi, st.mean + st.sd); }
+    if (spec.band && _dlFinite(spec.band.lo) && _dlFinite(spec.band.hi)) { lo = Math.min(lo, spec.band.lo); hi = Math.max(hi, spec.band.hi); }
+    var axis = _dlAxis(lo, hi, w < 420 ? 4 : 6, false);
+    var X0 = m.l + 8, X1 = w - m.r - 8;
+    function px(v) { return _dlRound(_dlMap(axis, v, X0, X1), 2); }
+    var B = Math.max(12, Math.min(48, Math.round((X1 - X0) / 12)));
+    var bw = (axis.hi - axis.lo) / B;
+    var counts = [];
+    for (var b = 0; b < B; b += 1) counts.push(0);
+    var tests = [];
+    vals.forEach(function (v, i) {
+      var k = Math.min(B - 1, Math.max(0, Math.floor((v - axis.lo) / bw)));
+      counts[k] += 1;
+      if (spec.testIndex === i) tests.push({ v: v, bin: k });
+    });
+    var maxCount = Math.max.apply(null, counts.concat([1]));
+    var colW = (X1 - X0) / B;
+    var r = Math.max(2, Math.min(5.5, colW / 2 - 0.6));
+    var asDots = maxCount * (2 * r + 1) <= (base - top);
+    var dots = [], bars = [];
+    counts.forEach(function (c, k) {
+      var cx = _dlRound(X0 + colW * (k + 0.5), 2);
+      if (!c) return;
+      if (asDots) { for (var j = 0; j < c; j += 1) dots.push({ cx: cx, cy: _dlRound(base - r - 1 - j * (2 * r + 1), 2), bin: k }); }
+      else {
+        var bh = _dlRound((base - top) * (c / maxCount), 2);
+        bars.push({ x: _dlRound(X0 + colW * k + 0.5, 2), y: _dlRound(base - bh, 2), w: _dlRound(Math.max(1, colW - 1), 2), h: bh, count: c, bin: k });
+      }
+    });
+    var marks = null;
+    var hasIqr = false;
+    if (st) {
+      marks = { mean: _dlFinite(st.mean) ? px(st.mean) : null, median: _dlFinite(st.median) ? px(st.median) : null };
+      hasIqr = _dlFinite(st.q1) && _dlFinite(st.q3);
+      if (hasIqr) { marks.q1 = px(st.q1); marks.q3 = px(st.q3); }
+      if (showSd) { marks.sdLo = px(st.mean - st.sd); marks.sdHi = px(st.mean + st.sd); }
+    }
+    var callouts = (Array.isArray(spec.callouts) ? spec.callouts : []).filter(function (c) { return c && _dlFinite(c.v); })
+      .map(function (c) { return { v: c.v, cx: px(c.v), text: String(c.text || '') }; });
+    return {
+      callouts: callouts,
+      w: w, h: showSd ? 214 : (hasIqr ? 176 : 146), base: base, top: top, x0: X0, x1: X1, axis: axis, binWidth: bw, counts: counts,
+      mode: asDots ? 'dots' : 'bars', r: r, dots: dots, bars: bars, marks: marks,
+      band: spec.band && _dlFinite(spec.band.lo) ? { a: px(spec.band.lo), b: px(spec.band.hi) } : null,
+      tests: tests.map(function (tp) { return { v: tp.v, cx: px(tp.v) }; }),
+      ticks: axis.ticks.map(function (v) { return { v: v, px: px(v), text: _dlTickText(v) }; })
+    };
+  }
+  // Colors for pictures, per host theme. Shape always carries the group too.
+  function _dlPlotPal(isDark, isContrast) {
+    if (isContrast) return { bg: '#000000', ink: '#ffffff', sub: '#ffff00', grid: '#3f3f00', axis: '#ffffff', pooled: '#ffffff', groups: ['#ffff00', '#00ff00', '#00ffff'], test: '#ff66ff', mean: '#ffff00', median: '#00ff00', sd: '#ffffff', band: 'rgba(0,255,0,0.22)', dotOpacity: 1 };
+    if (isDark) return { bg: '#0b1220', ink: '#f1f5f9', sub: '#cbd5e1', grid: '#1e293b', axis: '#94a3b8', pooled: '#a5b4fc', groups: ['#fbbf24', '#c4b5fd', '#5eead4'], test: '#f472b6', mean: '#a5b4fc', median: '#5eead4', sd: '#fbbf24', band: 'rgba(94,234,212,0.18)', dotOpacity: 0.7 };
+    return { bg: '#ffffff', ink: '#1e293b', sub: '#475569', grid: '#e2e8f0', axis: '#475569', pooled: '#3730a3', groups: ['#b45309', '#7c3aed', '#0f766e'], test: '#be185d', mean: '#3730a3', median: '#0f766e', sd: '#b45309', band: 'rgba(15,118,110,0.14)', dotOpacity: 0.6 };
+  }
+  var _DL_SHAPES = ['circle', 'triangle', 'square', 'diamond'];
+  function _dlMark(h, shape, cx, cy, r, attrs) {
+    var a = _safePlainMerge({}, attrs || {});
+    if (shape === 'triangle') { a.d = 'M' + cx + ' ' + (cy - r * 1.2) + 'L' + (cx + r * 1.1) + ' ' + (cy + r * 0.8) + 'L' + (cx - r * 1.1) + ' ' + (cy + r * 0.8) + 'Z'; return h('path', a); }
+    if (shape === 'square') { a.x = cx - r * 0.9; a.y = cy - r * 0.9; a.width = r * 1.8; a.height = r * 1.8; return h('rect', a); }
+    if (shape === 'diamond') { a.d = 'M' + cx + ' ' + (cy - r * 1.3) + 'L' + (cx + r * 1.1) + ' ' + cy + 'L' + cx + ' ' + (cy + r * 1.3) + 'L' + (cx - r * 1.1) + ' ' + cy + 'Z'; return h('path', a); }
+    a.cx = cx; a.cy = cy; a.r = r; return h('circle', a);
+  }
+  // The width a picture really has, so 1 SVG unit = 1 CSS pixel and text stays 12 px+.
+  // A callback ref, so it re-attaches when the picture mounts later (a tab or a disclosure).
+  function _dlUseWidth(React, fallback) {
+    var st = React.useState(fallback); var w = st[0], setW = st[1];
+    var stopRef = React.useRef(null);
+    var ref = React.useCallback(function (el) {
+      if (stopRef.current) { stopRef.current(); stopRef.current = null; }
+      if (!el) return;
+      function measure() { var cw = el.clientWidth; if (cw > 0) setW(function (prev) { return Math.abs(prev - cw) >= 2 ? Math.round(cw) : prev; }); }
+      measure();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(measure); ro.observe(el);
+        stopRef.current = function () { ro.disconnect(); };
+      } else if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('resize', measure);
+        stopRef.current = function () { window.removeEventListener('resize', measure); };
+      }
+    }, []);
+    React.useEffect(function () { return function () { if (stopRef.current) { stopRef.current(); stopRef.current = null; } }; }, []);
+    return [ref, w];
+  }
+  function _dlSigned(v) { return (v > 0 ? '+' : '') + String(v); }
+  // Draws a scatter geometry. props: { React, geo, pal, shapes:{group:shape}, colors:{group:color}, xTitle, yTitle, aria, testLabel, labelPoints }
+  function DataLabScatterSvg(props) {
+    var h = props.React.createElement;
+    var g = props.geo, pal = props.pal;
+    var shapeOf = function (grp) { return _safeOwnGet(props.shapes || {}, grp, 'circle'); };
+    var colorOf = function (grp) { return _safeOwnGet(props.colors || {}, grp, pal.pooled); };
+    var r = g.pts.length > 120 ? 3.2 : 4.5;
+    var testPts = g.pts.filter(function (p) { return p.test; });
+    return h('svg', { viewBox: '0 0 ' + g.w + ' ' + g.h, width: '100%', role: 'img', 'aria-label': props.aria, style: { display: 'block', width: '100%', maxWidth: g.w + 'px', height: 'auto', margin: '0 auto' }, 'data-dl-svg': props.kind || 'scatter' },
+      h('rect', { x: 0, y: 0, width: g.w, height: g.h, fill: pal.bg }),
+      g.yTicks.map(function (tk) {
+        return h('g', { key: 'y' + tk.v },
+          h('line', { x1: g.x0, x2: g.x1, y1: tk.px, y2: tk.px, stroke: pal.grid, strokeWidth: 1 }),
+          h('text', { x: g.x0 - 6, y: tk.px + 4, textAnchor: 'end', fontSize: 12, fill: pal.sub }, tk.text));
+      }),
+      g.xTicks.map(function (tk) {
+        return h('g', { key: 'x' + tk.v },
+          h('line', { x1: tk.px, x2: tk.px, y1: g.y0, y2: g.y0 + 5, stroke: pal.axis, strokeWidth: 1 }),
+          h('text', { x: tk.px, y: g.y0 + 18, textAnchor: 'middle', fontSize: 12, fill: pal.sub }, tk.text));
+      }),
+      h('line', { x1: g.x0, x2: g.x1, y1: g.y0, y2: g.y0, stroke: pal.axis, strokeWidth: 1.5 }),
+      h('line', { x1: g.x0, x2: g.x0, y1: g.y0, y2: g.y1, stroke: pal.axis, strokeWidth: 1.5 }),
+      h('text', { x: (g.x0 + g.x1) / 2, y: g.h - 6, textAnchor: 'middle', fontSize: 12.5, fontWeight: 700, fill: pal.ink }, props.xTitle),
+      h('text', { x: 14, y: (g.y0 + g.y1) / 2, textAnchor: 'middle', fontSize: 12.5, fontWeight: 700, fill: pal.ink, transform: 'rotate(-90 14 ' + ((g.y0 + g.y1) / 2) + ')' }, props.yTitle),
+      h('g', { 'data-dl-points': g.pts.length },
+        g.pts.map(function (p, i) {
+          if (p.test) return null;
+          var c = colorOf(p.group);
+          return h('g', { key: i }, _dlMark(h, shapeOf(p.group), p.cx, p.cy, r, { fill: c, fillOpacity: pal.dotOpacity, stroke: c, strokeWidth: 0.8 }));
+        })),
+      g.segs.map(function (s, i) {
+        return h('g', { key: 'seg' + i, 'data-dl-seg': i },
+          h('line', { x1: s.ax, y1: s.ay, x2: s.bx, y2: s.by, stroke: pal.sd, strokeWidth: 3, strokeLinecap: 'round' }),
+          _dlMark(h, 'circle', s.ax, s.ay, 4.5, { fill: pal.bg, stroke: pal.sd, strokeWidth: 2.5 }),
+          _dlMark(h, 'circle', s.bx, s.by, 4.5, { fill: pal.bg, stroke: pal.sd, strokeWidth: 2.5 }));
+      }),
+      g.lines.map(function (l, i) {
+        var c = colorOf(l.group);
+        return h('line', { key: 'l' + i, 'data-dl-line': l.group, x1: l.ax, y1: l.ay, x2: l.bx, y2: l.by, stroke: c, strokeWidth: 3, strokeDasharray: l.dashed ? '8 5' : undefined, strokeLinecap: 'round' });
+      }),
+      props.labelPoints ? g.labels.map(function (lb, i) {
+        return h('text', { key: 'lab' + i, x: lb.x, y: lb.y, textAnchor: lb.anchor, fontSize: 12, fontWeight: 700, fill: pal.ink, paintOrder: 'stroke', stroke: pal.bg, strokeWidth: 3 }, lb.text);
+      }) : null,
+      testPts.map(function (p, i) {
+        var right = p.cx > g.x1 - 110;
+        return h('g', { key: 'test' + i, 'data-dl-test': 'true' },
+          _dlMark(h, 'circle', p.cx, p.cy, 9, { fill: 'none', stroke: pal.test, strokeWidth: 2.5 }),
+          h('path', { d: 'M' + (p.cx - 5) + ' ' + (p.cy - 5) + 'L' + (p.cx + 5) + ' ' + (p.cy + 5) + 'M' + (p.cx - 5) + ' ' + (p.cy + 5) + 'L' + (p.cx + 5) + ' ' + (p.cy - 5), stroke: pal.test, strokeWidth: 2.5 }),
+          h('text', { x: p.cx + (right ? -14 : 14), y: p.cy + (p.cy < g.y1 + 20 ? 16 : -10), textAnchor: right ? 'end' : 'start', fontSize: 12, fontWeight: 800, fill: pal.test, paintOrder: 'stroke', stroke: pal.bg, strokeWidth: 3 }, props.testLabel || ''));
+      }));
+  }
+  // Draws a number-line geometry (dots or bars, then the median/IQR row and the mean/SD row).
+  function DataLabDistSvg(props) {
+    var h = props.React.createElement;
+    var g = props.geo, pal = props.pal, mk = g.marks;
+    var rowA = g.base + 44, rowB = g.base + 82;
+    return h('svg', { viewBox: '0 0 ' + g.w + ' ' + g.h, width: '100%', role: 'img', 'aria-label': props.aria, style: { display: 'block', width: '100%', maxWidth: g.w + 'px', height: 'auto', margin: '0 auto' }, 'data-dl-svg': props.kind || 'dist' },
+      h('rect', { x: 0, y: 0, width: g.w, height: g.h, fill: pal.bg }),
+      g.band ? h('rect', { 'data-dl-band': 'true', x: Math.min(g.band.a, g.band.b), y: g.top - 4, width: Math.abs(g.band.b - g.band.a), height: g.base - g.top + 4, fill: pal.band, stroke: pal.median, strokeDasharray: '4 3', strokeWidth: 1 }) : null,
+      h('g', { 'data-dl-dist': g.mode },
+        g.dots.map(function (d, i) { return h('circle', { key: i, cx: d.cx, cy: d.cy, r: g.r, fill: pal.pooled, fillOpacity: pal.dotOpacity, stroke: pal.pooled, strokeWidth: 0.8 }); }),
+        g.bars.map(function (b, i) { return h('rect', { key: i, x: b.x, y: b.y, width: b.w, height: b.h, fill: pal.pooled, fillOpacity: pal.dotOpacity }); })),
+      g.tests.map(function (tp, i) {
+        return h('g', { key: 'tp' + i, 'data-dl-test': 'true' },
+          h('path', { d: 'M' + tp.cx + ' ' + (g.base - 30) + 'L' + tp.cx + ' ' + (g.base - 2), stroke: pal.test, strokeWidth: 2.5 }),
+          h('text', { x: tp.cx - 4, y: g.base - 36, textAnchor: 'end', fontSize: 12, fontWeight: 800, fill: pal.test }, props.testLabel || ''));
+      }),
+      g.callouts.map(function (c, i) {
+        var right = c.cx > g.x1 - 120;
+        return h('g', { key: 'co' + i, 'data-dl-callout': 'true' },
+          h('path', { d: 'M' + c.cx + ' ' + (g.top + 14) + 'L' + c.cx + ' ' + (g.base - 2), stroke: pal.ink, strokeWidth: 1.5, strokeDasharray: '3 3' }),
+          h('text', { x: c.cx + (right ? -5 : 5), y: g.top + 10, textAnchor: right ? 'end' : 'start', fontSize: 12, fontWeight: 800, fill: pal.ink, paintOrder: 'stroke', stroke: pal.bg, strokeWidth: 3 }, c.text));
+      }),
+      (mk && mk.median != null) ? h('line', { 'data-dl-mark': 'median-line', x1: mk.median, x2: mk.median, y1: g.top, y2: g.base, stroke: pal.median, strokeWidth: 2.5 }) : null,
+      (mk && mk.mean != null) ? h('line', { 'data-dl-mark': 'mean-line', x1: mk.mean, x2: mk.mean, y1: g.top, y2: g.base, stroke: pal.mean, strokeWidth: 2.5, strokeDasharray: '6 4' }) : null,
+      h('line', { x1: g.x0 - 8, x2: g.x1 + 8, y1: g.base, y2: g.base, stroke: pal.axis, strokeWidth: 1.5 }),
+      g.ticks.map(function (tk) {
+        return h('g', { key: 't' + tk.v },
+          h('line', { x1: tk.px, x2: tk.px, y1: g.base, y2: g.base + 5, stroke: pal.axis }),
+          h('text', { x: tk.px, y: g.base + 18, textAnchor: 'middle', fontSize: 12, fill: pal.sub }, tk.text));
+      }),
+      (mk && mk.q1 != null && mk.median != null) ? h('g', { 'data-dl-row': 'median' },
+        h('text', { x: g.x0 - 8, y: rowA - 12, fontSize: 12, fontWeight: 700, fill: pal.ink }, props.rowA || ''),
+        h('rect', { 'data-dl-mark': 'iqr', x: Math.min(mk.q1, mk.q3), y: rowA - 6, width: Math.max(1, Math.abs(mk.q3 - mk.q1)), height: 12, fill: pal.band, stroke: pal.median, strokeWidth: 2 }),
+        _dlMark(h, 'diamond', mk.median, rowA, 6, { 'data-dl-mark': 'median', fill: pal.median, stroke: pal.bg, strokeWidth: 1.5 })) : null,
+      (mk && mk.sdLo != null) ? h('g', { 'data-dl-row': 'mean' },
+        h('text', { x: g.x0 - 8, y: rowB - 12, fontSize: 12, fontWeight: 700, fill: pal.ink }, props.rowB || ''),
+        h('line', { 'data-dl-mark': 'sd', x1: mk.sdLo, x2: mk.sdHi, y1: rowB, y2: rowB, stroke: pal.sd, strokeWidth: 3 }),
+        h('line', { x1: mk.sdLo, x2: mk.sdLo, y1: rowB - 7, y2: rowB + 7, stroke: pal.sd, strokeWidth: 3 }),
+        h('line', { x1: mk.sdHi, x2: mk.sdHi, y1: rowB - 7, y2: rowB + 7, stroke: pal.sd, strokeWidth: 3 }),
+        _dlMark(h, 'triangle', mk.mean, rowB, 6, { 'data-dl-mark': 'mean', fill: pal.mean, stroke: pal.bg, strokeWidth: 1.5 })) : null);
+  }
+
+  // ── "See the data again" for a FINISHED investigation (the comparison step is
+  // over, so the picture gives nothing away). The picture is the investigation's
+  // own graph (inv.graph) and its marks are the facts the pop-up reveals, computed
+  // the same way: Spearman rank correlation, medians, the mean, first-to-last rates.
+  function _dlAttrAt(ds, key) {
+    if (!ds || !Array.isArray(ds.attributes)) return null;
+    for (var i = 0; i < ds.attributes.length; i += 1) if (ds.attributes[i] && ds.attributes[i].key === key) return { a: ds.attributes[i], i: i };
+    return null;
+  }
+  function _dlAttrTitle(a) { return a.name + (a.unit ? ' (' + a.unit + ')' : ''); }
+  function _dlMeanOf(vals) { var s = 0; for (var i = 0; i < vals.length; i += 1) s += vals[i]; return vals.length ? s / vals.length : 0; }
+  function _dlInvestigationPicture(ds, inv) {
+    if (!ds || !inv || !inv.graph || typeof inv.graph !== 'object' || !Array.isArray(ds.rows) || !ds.rows.length) return null;
+    var X = _dlAttrAt(ds, inv.graph.x);
+    if (!X) return null;
+    var Y = inv.graph.y ? _dlAttrAt(ds, inv.graph.y) : null;
+    var facts = Array.isArray(inv.facts) ? inv.facts : [];
+    var labelAt = inv.label ? _dlAttrAt(ds, inv.label) : null;
+    if (!labelAt) ds.attributes.forEach(function (a, i) { if (!labelAt && a && a.type === 'categorical') labelAt = { a: a, i: i }; });
+    if (Y && X.a.type === 'numeric' && Y.a.type === 'numeric') {
+      var small = ds.rows.length <= 12;
+      var pts = [];
+      ds.rows.forEach(function (row, ri) {
+        if (!Array.isArray(row) || !_dlFinite(row[X.i]) || !_dlFinite(row[Y.i])) return;
+        pts.push({ x: row[X.i], y: row[Y.i], row: ri, label: small && labelAt ? String(row[labelAt.i]) : '', group: '' });
+      });
+      if (!pts.length) return null;
+      var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
+      var xMin = Math.min.apply(null, xs), xMax = Math.max.apply(null, xs), yMin = Math.min.apply(null, ys), yMax = Math.max.apply(null, ys);
+      var out = {
+        type: 'scatter', id: inv.id, n: pts.length, points: pts, xKey: X.a.key, yKey: Y.a.key,
+        xTitle: _dlAttrTitle(X.a), yTitle: _dlAttrTitle(Y.a), yUnit: Y.a.unit || '',
+        xLog: xMin > 0 && xMax / xMin >= 100, yLog: yMin > 0 && yMax / yMin >= 100,
+        rho: inv.kind === 'trend' && pts.length >= 3 ? _dlComputeSpearmanRho(xs, ys) : null,
+        segments: [], groups: null, rhoByGroup: [], extremes: null
+      };
+      facts.forEach(function (f) {
+        if (!f || typeof f !== 'object') return;
+        if (f.type === 'ratePerYear' && f.x === X.a.key && f.y === Y.a.key) {
+          var inRange = pts.filter(function (p) { return p.x >= f.from && p.x <= f.to; }).sort(function (a, b) { return a.x - b.x; });
+          if (inRange.length < 2 || inRange[inRange.length - 1].x === inRange[0].x) return;
+          var a0 = inRange[0], b0 = inRange[inRange.length - 1];
+          out.segments.push({ x1: a0.x, y1: a0.y, x2: b0.x, y2: b0.y, rate: (b0.y - a0.y) / (b0.x - a0.x) });
+        } else if (f.type === 'extremes') {
+          var A = _dlAttrAt(ds, f.attr), L = _dlAttrAt(ds, f.label);
+          if (!A || !L) return;
+          var hi = -1, lo = -1;
+          ds.rows.forEach(function (row, k) {
+            var v = Array.isArray(row) ? row[A.i] : null;
+            if (!_dlFinite(v)) return;
+            if (hi < 0 || v > ds.rows[hi][A.i]) hi = k;
+            if (lo < 0 || v < ds.rows[lo][A.i]) lo = k;
+          });
+          if (hi < 0) return;
+          out.extremes = { attrTitle: _dlAttrTitle(A.a), maxLabel: String(ds.rows[hi][L.i]), max: ds.rows[hi][A.i], minLabel: String(ds.rows[lo][L.i]), min: ds.rows[lo][A.i] };
+          pts.forEach(function (p) { if (p.row === hi || p.row === lo) p.label = String(ds.rows[p.row][L.i]); });
+        } else if (f.type === 'groupTrend') {
+          var G = _dlAttrAt(ds, f.group);
+          if (!G) return;
+          var order = [];
+          pts.forEach(function (p) { p.group = String(ds.rows[p.row][G.i]); if (p.group && order.indexOf(p.group) === -1) order.push(p.group); });
+          out.groups = order;
+          out.groupTitle = G.a.name;
+          out.rho = _dlComputeSpearmanRho(xs, ys);
+          out.rhoByGroup = order.map(function (gname) {
+            var sub = pts.filter(function (p) { return p.group === gname; });
+            return { group: gname, n: sub.length, rho: sub.length >= 3 ? _dlComputeSpearmanRho(sub.map(function (p) { return p.x; }), sub.map(function (p) { return p.y; })) : null };
+          });
+        }
+      });
+      return out;
+    }
+    if (Y && X.a.type === 'categorical' && Y.a.type === 'numeric') {
+      var by = Object.create(null), names = [];
+      ds.rows.forEach(function (row) {
+        if (!Array.isArray(row)) return;
+        var gk = row[X.i], v = row[Y.i];
+        if (gk === '' || gk == null || !_dlFinite(v)) return;
+        gk = String(gk);
+        if (!by[gk]) { by[gk] = []; names.push(gk); }
+        by[gk].push(v);
+      });
+      if (!names.length) return null;
+      return {
+        type: 'groups', id: inv.id, xTitle: X.a.name, yTitle: _dlAttrTitle(Y.a), yUnit: Y.a.unit || '',
+        groups: names.map(function (gname) {
+          var vals = by[gname].slice();
+          return { label: gname, values: vals, n: vals.length, median: _dlQuantile(vals.slice().sort(function (a, b) { return a - b; }), 0.5) };
+        })
+      };
+    }
+    if (!Y && X.a.type === 'numeric') {
+      var vals1 = [], labs = [];
+      ds.rows.forEach(function (row) { if (Array.isArray(row) && _dlFinite(row[X.i])) { vals1.push(row[X.i]); labs.push(labelAt ? String(row[labelAt.i]) : ''); } });
+      if (!vals1.length) return null;
+      var d = { type: 'dist', id: inv.id, n: vals1.length, values: vals1, xTitle: _dlAttrTitle(X.a), unit: X.a.unit || '', center: null, near: null, max: null };
+      facts.forEach(function (f) {
+        if (!f || f.attr !== X.a.key) return;
+        var sorted = vals1.slice().sort(function (a, b) { return a - b; });
+        if (f.type === 'center') d.center = { mean: _dlMeanOf(vals1), median: _dlQuantile(sorted, 0.5), min: sorted[0], max: sorted[sorted.length - 1] };
+        else if (f.type === 'nearMean' && _dlFinite(f.width)) {
+          var mu = _dlMeanOf(vals1);
+          d.near = { lo: mu - f.width, hi: mu + f.width, width: f.width, mean: mu, count: vals1.filter(function (v) { return Math.abs(v - mu) <= f.width; }).length };
+        }
+      });
+      if (inv.kind === 'max') {
+        var best = 0;
+        for (var k = 1; k < vals1.length; k += 1) if (vals1[k] > vals1[best]) best = k;
+        d.max = { label: labs[best], value: vals1[best] };
+      }
+      return d;
+    }
+    return null;
+  }
+  // Numbers as the pop-up shows them: at most two decimals; a small rate keeps two significant digits.
+  function _dlFmt(n) { return String(_dlRound(n, 2)); }
+  function _dlFmtRate(n) { return Math.abs(n) >= 1 || n === 0 ? _dlFmt(n) : String(Number(n.toPrecision(2))); }
+  // Group strips: one row per group, each case a dot, the median a bar.
+  function _dlGroupGeometry(spec) {
+    var w = Math.round(Math.max(260, Math.min(760, Number(spec.w) || 600)));
+    var groups = Array.isArray(spec.groups) ? spec.groups : [];
+    var all = [];
+    groups.forEach(function (gq) { all = all.concat(gq.values); });
+    var axis = _dlAxis(Math.min.apply(null, all), Math.max.apply(null, all), w < 420 ? 4 : 6, false);
+    var m = { l: 16, r: 16, t: 26 };
+    var rowH = 58;
+    var X0 = m.l + 4, X1 = w - m.r - 4;
+    function px(v) { return _dlRound(_dlMap(axis, v, X0, X1), 2); }
+    var rows = groups.map(function (gq, gi) {
+      var cy = m.t + gi * rowH + 22;
+      return {
+        label: gq.label, n: gq.n, median: gq.median, cy: cy, mx: px(gq.median),
+        dots: gq.values.map(function (v, k) { return { v: v, cx: px(v), cy: _dlRound(cy + (((k * 7) % 11) - 5) * 1.6, 2) }; })
+      };
+    });
+    var base = m.t + groups.length * rowH + 4;
+    return { w: w, h: base + 40, x0: X0, x1: X1, base: base, axis: axis, rows: rows, ticks: axis.ticks.map(function (v) { return { v: v, px: px(v), text: _dlTickText(v) }; }) };
+  }
+  function DataLabGroupSvg(props) {
+    var h = props.React.createElement;
+    var g = props.geo, pal = props.pal;
+    return h('svg', { viewBox: '0 0 ' + g.w + ' ' + g.h, width: '100%', role: 'img', 'aria-label': props.aria, style: { display: 'block', width: '100%', maxWidth: g.w + 'px', height: 'auto', margin: '0 auto' }, 'data-dl-svg': 'groups' },
+      h('rect', { x: 0, y: 0, width: g.w, height: g.h, fill: pal.bg }),
+      g.rows.map(function (row, ri) {
+        var c = pal.groups[ri % pal.groups.length], shape = _DL_SHAPES[ri % _DL_SHAPES.length];
+        return h('g', { key: row.label, 'data-dl-group': row.label },
+          h('text', { x: g.x0, y: row.cy - 16, fontSize: 12.5, fontWeight: 700, fill: pal.ink }, row.label + ' (n = ' + row.n + ')'),
+          row.dots.map(function (d, k) { return h('g', { key: k }, _dlMark(h, shape, d.cx, d.cy, 3.4, { fill: c, fillOpacity: pal.dotOpacity, stroke: c, strokeWidth: 0.6 })); }),
+          h('line', { 'data-dl-mark': 'median', x1: row.mx, x2: row.mx, y1: row.cy - 13, y2: row.cy + 13, stroke: pal.ink, strokeWidth: 3.5 }));
+      }),
+      h('line', { x1: g.x0 - 4, x2: g.x1 + 4, y1: g.base, y2: g.base, stroke: pal.axis, strokeWidth: 1.5 }),
+      g.ticks.map(function (tk) {
+        return h('g', { key: 't' + tk.v },
+          h('line', { x1: tk.px, x2: tk.px, y1: g.base, y2: g.base + 5, stroke: pal.axis }),
+          h('text', { x: tk.px, y: g.base + 18, textAnchor: 'middle', fontSize: 12, fill: pal.sub }, tk.text));
+      }),
+      h('text', { x: (g.x0 + g.x1) / 2, y: g.h - 4, textAnchor: 'middle', fontSize: 12.5, fontWeight: 700, fill: pal.ink }, props.xTitle));
+  }
+  // The words under a recap picture: the same object the picture was drawn from.
+  function _dlPictureFacts(pic, t, band) {
+    var out = [];
+    if (!pic) return out;
+    var older = band === 'g68' || band === 'g912';
+    if (pic.type === 'scatter') {
+      if (pic.groups && pic.rhoByGroup.length) {
+        if (pic.rho != null) out.push(t('stem.dataLab.recap_rho_all', 'All together: rank correlation ρ = {rho}.').replace('{rho}', function () { return _dlFmt(pic.rho); }));
+        pic.rhoByGroup.forEach(function (gr) { if (gr.rho != null) out.push(t('stem.dataLab.recap_rho_group', '{group} only: ρ = {rho}.').replace('{group}', function () { return gr.group; }).replace('{rho}', function () { return _dlFmt(gr.rho); })); });
+      } else if (pic.rho != null && older) {
+        out.push(t('stem.dataLab.recap_rho', 'Rank correlation ρ = {rho} (1 means the points rise together perfectly, −1 means they fall perfectly).').replace('{rho}', function () { return _dlFmt(pic.rho); }));
+      }
+      pic.segments.forEach(function (s) {
+        out.push(t('stem.dataLab.recap_rate', 'From {from} to {to}: {rate} {unit} per year (the thick segment).')
+          .replace('{from}', function () { return String(s.x1); }).replace('{to}', function () { return String(s.x2); })
+          .replace('{rate}', function () { return _dlFmtRate(s.rate); }).replace('{unit}', function () { return pic.yUnit; }));
+      });
+      if (pic.extremes) out.push(t('stem.dataLab.recap_extremes', 'Highest {attr}: {maxLabel} ({max}). Lowest: {minLabel} ({min}).')
+        .replace('{attr}', function () { return pic.extremes.attrTitle; })
+        .replace('{maxLabel}', function () { return pic.extremes.maxLabel; }).replace('{max}', function () { return _dlTickText(pic.extremes.max); })
+        .replace('{minLabel}', function () { return pic.extremes.minLabel; }).replace('{min}', function () { return _dlTickText(pic.extremes.min); }));
+      if (pic.xLog || pic.yLog) out.push(t('stem.dataLab.recap_log', 'Each step on a log-scale axis is 10 times the one before, so near and far values both fit.'));
+    } else if (pic.type === 'groups') {
+      pic.groups.forEach(function (gq) {
+        out.push(t('stem.dataLab.recap_group_median', '{group}: median {median} {unit} (the dark bar), {n} cases.')
+          .replace('{group}', function () { return gq.label; }).replace('{median}', function () { return _dlFmt(gq.median); })
+          .replace('{unit}', function () { return pic.yUnit; }).replace('{n}', function () { return String(gq.n); }));
+      });
+    } else if (pic.type === 'dist') {
+      if (pic.center) out.push(t('stem.dataLab.recap_center', 'Median {median} (solid line), mean {mean} (dashed line).')
+        .replace('{median}', function () { return _dlFmt(pic.center.median); }).replace('{mean}', function () { return _dlFmt(pic.center.mean); }));
+      if (pic.near) out.push(t('stem.dataLab.recap_near', '{count} of {total} are within {width} of the mean (the shaded band).')
+        .replace('{count}', function () { return String(pic.near.count); }).replace('{total}', function () { return String(pic.n); }).replace('{width}', function () { return String(pic.near.width); }));
+      if (pic.max) out.push(t('stem.dataLab.recap_max', 'Highest: {label} ({value} {unit}).')
+        .replace('{label}', function () { return pic.max.label; }).replace('{value}', function () { return _dlTickText(pic.max.value); }).replace('{unit}', function () { return pic.unit; }));
+    }
+    return out;
+  }
+  function DataLabRecap(props) {
+    var React = props.React, h = React.createElement, t = props.t;
+    var pic = React.useMemo(function () { return _dlInvestigationPicture(props.ds, props.inv); }, [props.ds, props.inv]);
+    var so = React.useState(false); var open = so[0], setOpen = so[1];
+    var stb = React.useState(false); var tableOpen = stb[0], setTableOpen = stb[1];
+    var wr = _dlUseWidth(React, 600);
+    if (!pic) return null;
+    var pal = _dlPlotPal(!!props.isDark, !!props.isContrast);
+    var facts = _dlPictureFacts(pic, t, props.band);
+    var id = 'datalab-recap-' + String(props.inv.id).replace(/[^A-Za-z0-9_]/g, '') + (props.idSuffix || '');
+    var picture = null, aria = '';
+    if (open && pic.type === 'scatter') {
+      var shapes = {}, colors = {};
+      (pic.groups || []).forEach(function (gname, i) { shapes[gname] = _DL_SHAPES[i % _DL_SHAPES.length]; colors[gname] = pal.groups[i % pal.groups.length]; });
+      var geo = _dlScatterGeometry({ w: wr[1], points: pic.points, segments: pic.segments, xLog: pic.xLog, yLog: pic.yLog });
+      aria = t('stem.dataLab.recap_scatter_aria', 'Scatter plot of {y} against {x}, {n} points{log}.')
+        .replace('{y}', function () { return pic.yTitle; }).replace('{x}', function () { return pic.xTitle; }).replace('{n}', function () { return String(pic.n); })
+        .replace('{log}', function () { return pic.xLog || pic.yLog ? ' ' + t('stem.dataLab.recap_log_aria', 'on a log scale') : ''; }) + ' ' + facts.join(' ');
+      picture = h(DataLabScatterSvg, { React: React, geo: geo, pal: pal, shapes: shapes, colors: colors, labelPoints: true, kind: 'recap-scatter', aria: aria,
+        xTitle: pic.xTitle + (pic.xLog ? ', ' + t('stem.dataLab.recap_log_axis', 'log') : ''),
+        yTitle: pic.yTitle + (pic.yLog ? ', ' + t('stem.dataLab.recap_log_axis', 'log') : '') });
+      if (pic.groups) {
+        picture = h('div', null, picture,
+          h('ul', { 'data-dl-legend': 'true', style: { listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 14px', fontSize: '12px', color: pal.ink } },
+            pic.groups.map(function (gname) {
+              return h('li', { key: gname, style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+                h('svg', { width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false' }, _dlMark(h, shapes[gname], 8, 8, 5, { fill: colors[gname], stroke: colors[gname] })),
+                gname);
+            })));
+      }
+    } else if (open && pic.type === 'groups') {
+      aria = t('stem.dataLab.recap_groups_aria', 'Dot plot of {y} for each {x}.').replace('{y}', function () { return pic.yTitle; }).replace('{x}', function () { return pic.xTitle; }) + ' ' + facts.join(' ');
+      picture = h(DataLabGroupSvg, { React: React, geo: _dlGroupGeometry({ w: wr[1], groups: pic.groups }), pal: pal, aria: aria, xTitle: pic.yTitle });
+    } else if (open && pic.type === 'dist') {
+      aria = t('stem.dataLab.recap_dist_aria', 'Dot plot of {x}, {n} values.').replace('{x}', function () { return pic.xTitle; }).replace('{n}', function () { return String(pic.n); }) + ' ' + facts.join(' ');
+      var dg = _dlDistGeometry({ w: wr[1], values: pic.values, stats: pic.center ? { mean: pic.center.mean, median: pic.center.median } : null, band: pic.near ? { lo: pic.near.lo, hi: pic.near.hi } : null,
+        callouts: pic.max ? [{ v: pic.max.value, text: pic.max.label }] : [] });
+      picture = h('div', null,
+        h(DataLabDistSvg, { React: React, geo: dg, pal: pal, aria: aria, kind: 'recap-dist' }),
+        h('p', { style: { margin: '4px 0 0', fontSize: '12px', fontWeight: 700, color: pal.ink, textAlign: 'center' } }, pic.xTitle));
+    }
+    var cols = pic.type === 'scatter' ? [pic.xTitle, pic.yTitle] : (pic.type === 'groups' ? [pic.xTitle, pic.yTitle] : [pic.xTitle]);
+    var tableRows = !tableOpen ? [] : (pic.type === 'scatter' ? pic.points.map(function (p) { return [p.label || p.group || '', p.x, p.y]; })
+      : (pic.type === 'groups' ? [].concat.apply([], pic.groups.map(function (gq) { return gq.values.map(function (v) { return [gq.label, v]; }); }))
+        : pic.values.map(function (v) { return ['', v]; })));
+    var showLabelCol = pic.type === 'scatter' && pic.points.some(function (p) { return p.label || p.group; });
+    return h('div', { 'data-datalab-recap': props.inv.id, className: 'mt-2' },
+      h('button', { type: 'button', className: props.smallBtn, 'aria-expanded': open ? 'true' : 'false', 'aria-controls': id, 'data-recap-toggle': props.inv.id,
+        onClick: function () { setOpen(function (v) { return !v; }); } },
+        '📈 ' + (open ? t('stem.dataLab.recap_hide', 'Hide the data picture') : t('stem.dataLab.recap_show', 'See the data again'))),
+      open ? h('figure', { id: id, 'data-dl-fig': 'recap', style: { margin: '8px 0 0', padding: '10px', borderRadius: '10px', backgroundColor: pal.bg, border: '1px solid ' + (props.isContrast ? '#ffff00' : (props.isDark ? '#334155' : '#cbd5e1')), display: 'flex', flexDirection: 'column', gap: '6px' } },
+        h('div', { ref: wr[0], style: { width: '100%', minWidth: 0 } }, picture),
+        h('figcaption', { style: { fontSize: '12.5px', lineHeight: 1.45, color: pal.ink } },
+          h('ul', { style: { margin: 0, paddingInlineStart: '18px' } }, facts.map(function (f, i) { return h('li', { key: i }, f); }))),
+        h('button', { type: 'button', className: props.smallBtn, 'aria-expanded': tableOpen ? 'true' : 'false', onClick: function () { setTableOpen(function (v) { return !v; }); } },
+          tableOpen ? t('stem.dataLab.recap_table_hide', 'Hide the table') : t('stem.dataLab.recap_table_show', 'Show these numbers as a table')),
+        tableOpen ? h('div', { tabIndex: 0, role: 'region', 'aria-label': t('stem.dataLab.recap_table_aria', 'The plotted numbers'), style: { maxHeight: '240px', overflow: 'auto', border: '1px solid ' + pal.grid, borderRadius: '8px' } },
+          h('table', { style: { fontSize: '12px', color: pal.ink, borderCollapse: 'collapse', width: '100%' } },
+            h('thead', null, h('tr', null,
+              (showLabelCol || pic.type === 'groups') ? h('th', { scope: 'col', style: { textAlign: 'start', padding: '4px 8px' } }, pic.type === 'groups' ? cols[0] : (pic.groupTitle || '')) : null,
+              (pic.type === 'groups' ? [cols[1]] : cols).map(function (c) { return h('th', { key: c, scope: 'col', style: { textAlign: 'start', padding: '4px 8px' } }, c); }))),
+            h('tbody', null, tableRows.map(function (r, i) {
+              return h('tr', { key: i },
+                (showLabelCol || pic.type === 'groups') ? h('td', { style: { padding: '2px 8px' } }, r[0]) : null,
+                r.slice(1).map(function (v, j) { return h('td', { key: j, style: { padding: '2px 8px' } }, String(v)); }));
+            })))) : null) : null);
+  }
+
   function _getDataLabPureEngine() {
     if (_dataLabPureCache) return _dataLabPureCache;
 
@@ -2733,7 +3316,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             iqr: st.iqr,
             pearsonR: _dlComputePearsonR(sx, sy),
             spearmanRho: _dlComputeSpearmanRho(sx, sy),
-            slopePerUnit: _dlLinearSlope(sx, sy)
+            slopePerUnit: _dlLinearSlope(sx, sy),
+            line: _dlLineAnchor(sx, sy)
           };
         });
         var paradoxReversed = pooledR < 0 && subgroups.length > 0 && subgroups.every(function (g) { return g.pearsonR > 0; });
@@ -2765,8 +3349,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             iqr: activeStats.iqr,
             pearsonR: pooledR,
             spearmanRho: pooledRho,
-            slopePerUnit: _dlLinearSlope(pooledX, pooledY)
+            slopePerUnit: _dlLinearSlope(pooledX, pooledY),
+            line: _dlLineAnchor(pooledX, pooledY)
           },
+          // The plotted cases: the same rows every number above is computed from.
+          points: activeRows.map(function (r, i) { return { x: r.billLength, y: r.billDepth, group: r.species, test: injectOutlier && i === activeRows.length - 1 }; }),
+          metricValues: activeMass,
           subgroups: subgroups,
           paradoxReversed: paradoxReversed,
           takeaway: paradoxReversed
@@ -2806,7 +3394,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           iqr: st.iqr,
           pearsonR: _dlComputePearsonR(sx, sy),
           spearmanRho: _dlComputeSpearmanRho(sx, sy),
-          slopePerUnit: _dlLinearSlope(sx, sy)
+          slopePerUnit: _dlLinearSlope(sx, sy),
+          line: _dlLineAnchor(sx, sy)
         };
       });
       var oShiftPct = {
@@ -2837,8 +3426,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           iqr: oActiveStats.iqr,
           pearsonR: oPooledR,
           spearmanRho: oPooledRho,
-          slopePerUnit: _dlLinearSlope(ox, oy)
+          slopePerUnit: _dlLinearSlope(ox, oy),
+          line: _dlLineAnchor(ox, oy)
         },
+        points: oActive.map(function (r, i) { return { x: r.year, y: r.time, group: r.era, test: injectOutlier && i === oActive.length - 1 }; }),
+        metricValues: oActive.map(function (r) { return r.time; }),
         subgroups: oSubgroups,
         paradoxReversed: false,
         takeaway: injectOutlier
@@ -3095,8 +3687,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   }
 
   // ═══════════════════════════════════════════════════════════════════════
-  // Non-default Interactive Workbench Drawer (PURE HTML/CSS — zero vector/bitmap
-  // graphics elements, explicit 3-theme Light / Dark / HC, no dark ground in Light)
+  // Non-default Interactive Workbench Drawer (explicit 3-theme Light / Dark / HC,
+  // no dark ground in Light). Its SVG plots are drawn from analyzeSensitivity.
   // ═══════════════════════════════════════════════════════════════════════
   var _dlNoopSub = function () { return function () {}; };
   var _dlClientSnap = function () { return true; };
@@ -3200,6 +3792,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var sDs = React.useState('penguins'); var sensDs = sDs[0], setSensDs = sDs[1];
     var sOut = React.useState(false); var injectOutlier = sOut[0], setInjectOutlier = sOut[1];
     var sDis = React.useState(false); var disaggregate = sDis[0], setDisaggregate = sDis[1];
+    var sScale = React.useState(1); var outlierScale = sScale[0], setOutlierScale = sScale[1];
+    var plotPal = _dlPlotPal(isDark, isContrast);
+    var scatterW = _dlUseWidth(React, 600);
+    var distW = _dlUseWidth(React, 600);
     var sPick = React.useState(''); var forecastPick = sPick[0], setForecastPick = sPick[1];
     var sFcRes = React.useState(null); var forecastRes = sFcRes[0], setForecastRes = sFcRes[1];
 
@@ -3218,7 +3814,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var sCoachOut = React.useState(null); var coachOut = sCoachOut[0], setCoachOut = sCoachOut[1];
     var sCoachBusy = React.useState(false); var coachBusy = sCoachBusy[0], setCoachBusy = sCoachBusy[1];
 
-    var sensData = pure.analyzeSensitivity({ datasetId: sensDs, injectOutlier: injectOutlier, disaggregate: disaggregate });
+    var sensData = pure.analyzeSensitivity({ datasetId: sensDs, injectOutlier: injectOutlier, disaggregate: disaggregate, outlierScale: outlierScale });
+    // Pictures wait for the locked forecast: before it, they draw the untoggled data so they cannot answer it.
+    var picHeld = !forecastRes && (injectOutlier || disaggregate);
+    var picData = picHeld ? pure.analyzeSensitivity({ datasetId: sensDs, injectOutlier: false, disaggregate: false, outlierScale: outlierScale }) : sensData;
     var scenario = _safeOwnGet(pure.FORECAST_SCENARIOS, sensDs, pure.FORECAST_SCENARIOS.penguins);
 
     function switchSensDataset(nextId) {
@@ -3226,6 +3825,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       setSensDs(safeId);
       setInjectOutlier(false);
       setDisaggregate(false);
+      setOutlierScale(1);
       setForecastPick('');
       setForecastRes(null);
     }
@@ -3396,6 +3996,82 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       }, msg);
     }
 
+    // ── Pictures for the sensitivity lab: the same sensData the bars and table read ──
+    function dirWord(slope) {
+      return slope > 0 ? t('stem.dataLab.wb_dir_up', 'up') : (slope < 0 ? t('stem.dataLab.wb_dir_down', 'down') : t('stem.dataLab.wb_dir_flat', 'flat'));
+    }
+    function legendGlyph(shape, color, dashed) {
+      return h('svg', { width: 22, height: 16, viewBox: '0 0 22 16', 'aria-hidden': 'true', focusable: 'false', style: { flexShrink: 0 } },
+        shape ? _dlMark(h, shape, 11, 8, 5, { fill: color, stroke: color }) : h('line', { x1: 1, y1: 8, x2: 21, y2: 8, stroke: color, strokeWidth: 3, strokeDasharray: dashed ? '6 3' : undefined }));
+    }
+    var testLabel = t('stem.dataLab.wb_plot_test_label', 'made-up test point');
+    function renderSensScatter() {
+      var split = !!picData.disaggregate;
+      var shapes = {}, colors = {};
+      picData.subgroups.forEach(function (sg, i) {
+        shapes[sg.label] = split ? _DL_SHAPES[i % _DL_SHAPES.length] : 'circle';
+        colors[sg.label] = split ? plotPal.groups[i % plotPal.groups.length] : plotPal.pooled;
+      });
+      var lines = [];
+      var pooledLine = picData.pooled.line;
+      if (pooledLine) lines.push(_safePlainMerge(pooledLine, { group: '__pooled', slope: picData.pooled.slopePerUnit, dashed: split }));
+      if (split) picData.subgroups.forEach(function (sg) { if (sg.line && sg.n >= 2) lines.push(_safePlainMerge(sg.line, { group: sg.label, slope: sg.slopePerUnit })); });
+      colors.__pooled = plotPal.pooled;
+      var geo = _dlScatterGeometry({ w: scatterW[1], points: picData.points, lines: lines });
+      var pooledText = t('stem.dataLab.wb_plot_pooled_line', 'All {n} together: the line slopes {dir}, r = {r}.')
+        .replace('{n}', function () { return String(picData.pooled.n); })
+        .replace('{dir}', function () { return dirWord(picData.pooled.slopePerUnit); })
+        .replace('{r}', function () { return String(picData.pooled.pearsonR); });
+      var groupTexts = split ? picData.subgroups.map(function (sg) {
+        return t('stem.dataLab.wb_plot_group_line', '{group}: slopes {dir}, r = {r}.')
+          .replace('{group}', function () { return sg.label; })
+          .replace('{dir}', function () { return dirWord(sg.slopePerUnit); })
+          .replace('{r}', function () { return _dlSigned(sg.pearsonR); });
+      }) : [];
+      var aria = t('stem.dataLab.wb_plot_aria', 'Scatter plot of {y} against {x}.').replace('{y}', function () { return picData.yLabel; }).replace('{x}', function () { return picData.xLabel; })
+        + ' ' + pooledText + (groupTexts.length ? ' ' + groupTexts.join(' ') : '')
+        + (picData.injectOutlier ? ' ' + t('stem.dataLab.wb_plot_aria_test', 'One made-up test point is marked with a ring and an X.') : '');
+      return h('figure', {
+        'data-dl-fig': 'sens-scatter',
+        style: { position: 'relative', margin: 0, padding: '10px', borderRadius: '10px', backgroundColor: plotPal.bg, border: '1px solid ' + pal.border, display: 'flex', flexDirection: 'column', gap: '6px' }
+      },
+        h('figcaption', { style: { fontSize: '13px', fontWeight: 800, color: pal.ink } },
+          t('stem.dataLab.wb_plot_heading', 'See it: {y} against {x}').replace('{y}', function () { return picData.yLabel; }).replace('{x}', function () { return picData.xLabel; })),
+        picHeld ? h('p', { 'data-dl-pic-held': 'true', style: { margin: 0, fontSize: '12px', fontWeight: 700, color: pal.subInk } },
+          t('stem.dataLab.wb_pic_held', 'The picture still shows the data without your change. Lock your forecast below to see it here.')) : null,
+        h('div', { ref: scatterW[0], style: { width: '100%', minWidth: 0 } },
+          h(DataLabScatterSvg, { React: React, geo: geo, pal: plotPal, shapes: shapes, colors: colors, xTitle: picData.xLabel, yTitle: picData.yLabel, aria: aria, testLabel: testLabel, kind: 'sens-scatter' })),
+        h('ul', { 'data-dl-legend': 'true', style: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: '12px', color: plotPal.ink } },
+          h('li', { style: { display: 'flex', alignItems: 'center', gap: '6px' } }, legendGlyph(null, plotPal.pooled, split), pooledText),
+          split ? picData.subgroups.map(function (sg, i) {
+            return h('li', { key: sg.label, style: { display: 'flex', alignItems: 'center', gap: '6px' } }, legendGlyph(shapes[sg.label], colors[sg.label]), groupTexts[i]);
+          }) : null),
+        h('p', { 'aria-live': 'polite', 'data-dl-live': 'sens', style: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', margin: 0 } },
+          pooledText + (groupTexts.length ? ' ' + groupTexts.join(' ') : '')),
+        picData.injectOutlier ? h('p', { style: { margin: 0, fontSize: '12px', color: plotPal.sub } },
+          t('stem.dataLab.wb_plot_test_note', 'The ring with an X is a made-up test point, added to show what one extreme value does. It is not real data.')) : null);
+    }
+    function renderSensDist() {
+      var st = picData.active;
+      var geo = _dlDistGeometry({ w: distW[1], values: picData.metricValues, stats: st, sdBar: true, testIndex: picData.injectOutlier ? picData.metricValues.length - 1 : -1 });
+      var aria = t('stem.dataLab.wb_dist_aria', 'Number line of {metric} for {n} cases. Median {median}, middle half from {q1} to {q3}. Mean {mean}, mean plus or minus one SD from {lo} to {hi}.')
+        .replace('{metric}', function () { return picData.primaryMetricLabel; })
+        .replace('{n}', function () { return String(st.n); })
+        .replace('{median}', function () { return String(st.median); })
+        .replace('{q1}', function () { return String(st.q1); })
+        .replace('{q3}', function () { return String(st.q3); })
+        .replace('{mean}', function () { return String(st.mean); })
+        .replace('{lo}', function () { return String(_dlRound(st.mean - st.sd, 3)); })
+        .replace('{hi}', function () { return String(_dlRound(st.mean + st.sd, 3)); });
+      return h('figure', { 'data-dl-fig': 'sens-dist', style: { margin: 0, display: 'flex', flexDirection: 'column', gap: '4px' } },
+        h('div', { ref: distW[0], style: { width: '100%', minWidth: 0, borderRadius: '8px', overflow: 'hidden', border: '1px solid ' + pal.border } },
+          h(DataLabDistSvg, { React: React, geo: geo, pal: plotPal, aria: aria, kind: 'sens-dist', testLabel: testLabel,
+            rowA: t('stem.dataLab.wb_dist_row_median', 'Median (◆) and middle half (IQR box)'),
+            rowB: t('stem.dataLab.wb_dist_row_mean', 'Mean (▲) and mean ± 1 SD') })),
+        h('figcaption', { style: { fontSize: '12px', color: pal.subInk } },
+          t('stem.dataLab.wb_dist_caption', 'Solid line: median. Dashed line: mean. Watch which one moves when the test point is on.')));
+    }
+
     var tabDefs = [
       { id: 'sensitivity', label: '📊 ' + t('stem.dataLab.wb_tab_sensitivity', 'Outlier & Simpson’s Paradox') },
       { id: 'cer', label: '🧪 ' + t('stem.dataLab.wb_tab_cer', 'CER & Graph Rubric') },
@@ -3423,7 +4099,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('h3', { style: { margin: 0, fontSize: '15px', fontWeight: 800, color: pal.ink } },
             t('stem.dataLab.wb_heading', 'Interactive Data Lab Workbench')),
           h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: pal.subInk } },
-            t('stem.dataLab.wb_offline_badge', 'Works 100% offline · Pure HTML/CSS · Zero CODAP dependency'))),
+            t('stem.dataLab.wb_offline_badge_v2', 'Works offline · No CODAP needed'))),
 
         // Accessible Tablist
         h('div', {
@@ -3482,6 +4158,18 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             }, disaggregate
               ? t('stem.dataLab.wb_disagg_on', '🔀 Disaggregated by {label}: ON').replace('{label}', function () { return sensData.confounderLabel; })
               : t('stem.dataLab.wb_disagg_off', 'Disaggregate by {label}').replace('{label}', function () { return sensData.confounderLabel; }))),
+          injectOutlier ? h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' } },
+            h('label', { htmlFor: 'datalab-wb-scale', style: { fontSize: '12px', fontWeight: 700, color: pal.ink } },
+              t('stem.dataLab.wb_scale_label', 'How far out is the test point?')),
+            h('input', {
+              id: 'datalab-wb-scale', type: 'range', min: 0.5, max: 3, step: 0.25, value: outlierScale,
+              'data-wb-outlier-scale': 'true',
+              'aria-valuetext': t('stem.dataLab.wb_scale_valuetext', '{scale} times as far').replace('{scale}', function () { return String(outlierScale); }),
+              onChange: function (e) { var v = Number(e.target.value); setOutlierScale(Number.isFinite(v) ? Math.min(3, Math.max(0.5, v)) : 1); },
+              style: { flex: '1 1 160px', minWidth: '140px', minHeight: '44px', accentColor: pal.accentBorder }
+            }),
+            h('span', { style: { fontSize: '12px', fontWeight: 700, color: pal.subInk, minWidth: '3em' } }, '×' + outlierScale)) : null,
+          renderSensScatter(),
 
           // Forecast-before-Reveal Card (uses Forecast phrasing with explicit reveal)
           h('div', {
@@ -3539,6 +4227,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           },
             h('h4', { style: { margin: 0, fontSize: '13px', fontWeight: 800, color: pal.ink } },
               t('stem.dataLab.wb_bars_heading', 'Live Center & Spread Resistance: ') + sensData.primaryMetricLabel),
+            renderSensDist(),
             renderBarRow(t('stem.dataLab.wb_bar_mean', 'Mean (sensitive to outliers)'), sensData.active.mean + ' (' + (sensData.shiftPct.mean >= 0 ? '+' : '') + sensData.shiftPct.mean + '%)', (Math.abs(sensData.active.mean) / meanBase) * 100, pal.barA),
             renderBarRow(t('stem.dataLab.wb_bar_median', 'Median (rank-resistant)'), sensData.active.median + ' (' + (sensData.shiftPct.median >= 0 ? '+' : '') + sensData.shiftPct.median + '%)', (Math.abs(sensData.active.median) / meanBase) * 100, pal.barB),
             renderBarRow(t('stem.dataLab.wb_bar_sd', 'Standard Deviation (SD)'), sensData.active.sd + ' (' + (sensData.shiftPct.sd >= 0 ? '+' : '') + sensData.shiftPct.sd + '%)', (sensData.active.sd / spreadBase) * 100, pal.barWarn),

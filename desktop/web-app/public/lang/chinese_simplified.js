@@ -7383,7 +7383,7 @@
     "warning": "请勿使用真实姓名。",
     "start": "开始新冒险",
     "load": "加载已保存的文件",
-    "start_plain": "entry.start"
+    "start_plain": "开始新冒险"
   },
   "meta": {
     "engagement_ideas": "参与创意",
@@ -24754,7 +24754,7 @@
       "confirm": "开始分块转录",
       "select_audio_label": "选择音频文件"
     },
-    "student_entry_pick": "modals.student_entry_sub",
+    "student_entry_pick": "输入你的班级代号或昵称开始。",
     "submit_change_codename": "更改",
     "submit_error": "目前无法发送你的作业，请重试。",
     "submit_pick_codename": "选择一个代号",

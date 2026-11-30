@@ -367,8 +367,49 @@
     var el = ctx.el;
     var fmt = ctx.fmt;
     var categories = Array.isArray(item.categories) ? item.categories : [];
-    var cards = Array.isArray(item.cards) ? item.cards : [];
     var isCheck = !!ctx.check;
+    // 2026-11-29: the cards come out in a mixed order, fixed by the item's id (before, they were listed group by
+    // group, so the first cards belonged to the first group). The answer is kept by card id, which the order does
+    // not touch.
+    var mixCards = function (list, seedText) {
+      var out = list.slice();
+      if (out.length < 2) return out;
+      var h = 2166136261 >>> 0;
+      var s = String(seedText || 'cs');
+      for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      var st = h || 1;
+      for (var k = out.length - 1; k > 0; k--) {
+        st = (Math.imul(st, 1664525) + 1013904223) >>> 0;
+        var j = Math.floor((st / 4294967296) * (k + 1));
+        var tmp = out[k]; out[k] = out[j]; out[j] = tmp;
+      }
+      if (out.every(function (x, idx) { return x === list[idx]; })) out.push(out.shift());
+      return out;
+    };
+    var cards = mixCards(Array.isArray(item.cards) ? item.cards : [], 'cs-cards|' + String(item.id || 'cs'));
+    // In a check a card does not wear a group's own marker (a card picture that is no group's marker stays), and
+    // when any card's detail line repeats a word of a group's name or description, no card shows its detail line:
+    // all or none, so a missing line tells nothing. Practice shows both, as before.
+    var groupMarks = Object.create(null);
+    categories.forEach(function (g) { if (g.icon) groupMarks[String(g.icon)] = true; });
+    var keyWords = function (text) {
+      var skip = ' the and for with into from that this its their your are was has have own out off down over under not but can all any each other where when what who how than then ';
+      var out = [];
+      String(text == null ? '' : text).toLowerCase().split(/[^a-z0-9\u00c0-\uffff]+/).forEach(function (w) {
+        if (w.length < 3 || skip.indexOf(' ' + w + ' ') >= 0) return;
+        var stem = w.replace(/(?:ing|ed|es|s)$/, '');
+        out.push(stem.length >= 3 ? stem : w);
+      });
+      return out;
+    };
+    var hideDetails = false;
+    if (isCheck) {
+      var groupWords = Object.create(null);
+      categories.forEach(function (g) { keyWords(String(g.label || '') + ' ' + String(g.description || '')).forEach(function (w) { groupWords[w] = true; }); });
+      hideDetails = cards.some(function (c) { return keyWords(c.detail).some(function (w) { return groupWords[w] === true; }); });
+    }
+    var cardIcon = function (card) { return isCheck && card.icon && groupMarks[String(card.icon)] === true ? '' : card.icon; };
+    var cardDetail = function (card) { return hideDetails ? '' : card.detail; };
     var placed = Object.create(null);
     var grades = Object.create(null);
     var selectedId = '';
@@ -474,10 +515,10 @@
           },
         },
       }, [
-        makeIcon(card.icon),
+        makeIcon(cardIcon(card)),
         el('span', { class: 'cs-card-body' }, [
           el('span', { class: 'cs-card-text', text: card.text }),
-          card.detail ? el('span', { class: 'cs-card-detail', text: card.detail }) : null,
+          cardDetail(card) ? el('span', { class: 'cs-card-detail', text: cardDetail(card) }) : null,
         ]),
       ]);
 
@@ -723,7 +764,22 @@
     var el = ctx.el;
     var fmt = ctx.fmt;
     var isCheck = !!ctx.check;
-    var rawSteps = Array.isArray(item.steps) ? item.steps.slice() : [];
+    // 2026-11-29: a step named "Step 1: Proposal" (or "1. ...", or just "First") told its own place, on the card and
+    // in every control's name. That lead-in is not shown: a name that is nothing else is dropped, and the text is
+    // kept when nothing else is left of it. The stored order is untouched (it goes by step id).
+    var plainStep = function (value, isName) {
+      var whole = String(value == null ? '' : value);
+      var cut = whole.replace(/^\s*(?:(?:step|stage|phase|part)\s*#?\d{1,2}\s*(?:[:.)\u2013\u2014-]+\s*|$)|\(?#?\d{1,2}[.):]\s+)/i, '');
+      if (isName && /^\s*(?:#?\d{1,2}|first|second|third|fourth|fifth|sixth|seventh|eighth|last|final|1st|2nd|3rd|[4-8]th)\s*[:.)]?\s*$/i.test(cut)) return '';
+      return isName || cut.replace(/\s+/g, '') ? cut : whole;
+    };
+    var rawSteps = (Array.isArray(item.steps) ? item.steps : []).map(function (s) {
+      var shown = {};
+      Object.keys(s || {}).forEach(function (k) { shown[k] = s[k]; });
+      shown.label = plainStep(shown.label, true);
+      shown.text = plainStep(shown.text, false);
+      return shown;
+    });
 
     var shuffleSteps = function (list, seedText) {
       var out = list.slice();
@@ -1488,8 +1544,43 @@
 
     var runConceptSortPath = function (subItem, subCtx) {
       var cats = Array.isArray(subItem.categories) ? subItem.categories : [];
-      var cards = Array.isArray(subItem.cards) ? subItem.cards : [];
       var isSubCheck = !!subCtx.check;
+      // 2026-11-29: as in renderConceptSort. The cards come out in a mixed order fixed by the item's id (before, group
+      // by group). In a check a card does not wear a group's own marker, and no card shows its detail line when any
+      // detail repeats a word of a group's name or description.
+      var cards = (Array.isArray(subItem.cards) ? subItem.cards : []).slice();
+      if (cards.length > 1) {
+        var listed = cards.slice();
+        var mh = 2166136261 >>> 0, ms = 'cs-cards|' + String(subItem.id || item.id || 'cs');
+        for (var mi = 0; mi < ms.length; mi++) { mh ^= ms.charCodeAt(mi); mh = Math.imul(mh, 16777619) >>> 0; }
+        var mst = mh || 1;
+        for (var mk = cards.length - 1; mk > 0; mk--) {
+          mst = (Math.imul(mst, 1664525) + 1013904223) >>> 0;
+          var mj = Math.floor((mst / 4294967296) * (mk + 1));
+          var mt = cards[mk]; cards[mk] = cards[mj]; cards[mj] = mt;
+        }
+        if (cards.every(function (x, idx) { return x === listed[idx]; })) cards.push(cards.shift());
+      }
+      var groupMarks = Object.create(null);
+      cats.forEach(function (g) { if (g.icon) groupMarks[String(g.icon)] = true; });
+      var keyWords = function (text) {
+        var skip = ' the and for with into from that this its their your are was has have own out off down over under not but can all any each other where when what who how than then ';
+        var out = [];
+        String(text == null ? '' : text).toLowerCase().split(/[^a-z0-9\u00c0-\uffff]+/).forEach(function (w) {
+          if (w.length < 3 || skip.indexOf(' ' + w + ' ') >= 0) return;
+          var stem = w.replace(/(?:ing|ed|es|s)$/, '');
+          out.push(stem.length >= 3 ? stem : w);
+        });
+        return out;
+      };
+      var hideDetails = false;
+      if (isSubCheck) {
+        var groupWords = Object.create(null);
+        cats.forEach(function (g) { keyWords(String(g.label || '') + ' ' + String(g.description || '')).forEach(function (w) { groupWords[w] = true; }); });
+        hideDetails = cards.some(function (c) { return keyWords(c.detail).some(function (w) { return groupWords[w] === true; }); });
+      }
+      var cardIcon = function (card) { return isSubCheck && card.icon && groupMarks[String(card.icon)] === true ? '' : card.icon; };
+      var cardDetail = function (card) { return hideDetails ? '' : card.detail; };
       var placed = Object.create(null);
       var grades = Object.create(null);
       var selectedId = '';
@@ -1557,7 +1648,7 @@
             'aria-pressed': isSel ? 'true' : 'false',
             disabled: locked,
             on: { click: function () { if (!locked) { selectedId = isSel ? '' : card.id; paint(); focusCard(card.id, 'btn'); if (selectedId && subCtx.announce) subCtx.announce(fmt(L.cs_selected_note || 'Selected {card}. Choose a category.', { card: card.text })); } } },
-          }, [makeIcon(card.icon), el('span', { class: 'cs-card-body' }, [el('span', { class: 'cs-card-text', text: card.text }), card.detail ? el('span', { class: 'cs-card-detail', text: card.detail }) : null])]),
+          }, [makeIcon(cardIcon(card)), el('span', { class: 'cs-card-body' }, [el('span', { class: 'cs-card-text', text: card.text }), cardDetail(card) ? el('span', { class: 'cs-card-detail', text: cardDetail(card) }) : null])]),
           gr ? el('span', { class: 'sw-badge ' + (gr === 'right' ? 'is-right' : 'is-wrong'), 'data-cs-grade': gr, text: gr === 'right' ? (L.cs_badge_right || 'Matches') : (L.cs_badge_wrong || 'Try another group') }) : null,
           el('div', { class: 'cs-card-controls' }, [sel, inBin && !locked ? el('button', { type: 'button', class: 'sw-btn-sm cs-remove', on: { click: function () { assign(card.id, '', 'btn'); } }, text: L.cs_remove || 'Move back' }) : null]),
         ]);
@@ -1684,7 +1775,21 @@
     };
 
     var runSequencePath = function (subItem, subCtx) {
-      var rawSteps = Array.isArray(subItem.steps) ? subItem.steps.slice() : [];
+      // 2026-11-29: as in renderSequenceOrder, a lead-in that tells a step's own place ("Step 1:", "1.", a name that
+      // is only "First") is not shown.
+      var plainStep = function (value, isName) {
+        var whole = String(value == null ? '' : value);
+        var cut = whole.replace(/^\s*(?:(?:step|stage|phase|part)\s*#?\d{1,2}\s*(?:[:.)\u2013\u2014-]+\s*|$)|\(?#?\d{1,2}[.):]\s+)/i, '');
+        if (isName && /^\s*(?:#?\d{1,2}|first|second|third|fourth|fifth|sixth|seventh|eighth|last|final|1st|2nd|3rd|[4-8]th)\s*[:.)]?\s*$/i.test(cut)) return '';
+        return isName || cut.replace(/\s+/g, '') ? cut : whole;
+      };
+      var rawSteps = (Array.isArray(subItem.steps) ? subItem.steps : []).map(function (s) {
+        var shown = {};
+        Object.keys(s || {}).forEach(function (k) { shown[k] = s[k]; });
+        shown.label = plainStep(shown.label, true);
+        shown.text = plainStep(shown.text, false);
+        return shown;
+      });
       var isSubCheck = !!subCtx.check;
       var cur = rawSteps.slice();
       if (!isSubCheck && cur.length > 1) {
@@ -2181,6 +2286,35 @@
   // ---------------------------------------------------------------------------
   // Check-mode prepare hooks (used by sealCheck when lesson.mode === 'probe')
   // ---------------------------------------------------------------------------
+  // 2026-11-29: a check file keeps no card picture that is a group's marker and, when any card's detail repeats a
+  // word of a group's name or description, no detail at all (the same rule the card render uses), so the sealed
+  // answer is not left in the file either.
+  function checkCards(categories, cards) {
+    var marks = Object.create(null), groupWords = Object.create(null);
+    var keyWords = function (text) {
+      var skip = ' the and for with into from that this its their your are was has have own out off down over under not but can all any each other where when what who how than then ';
+      var out = [];
+      String(text == null ? '' : text).toLowerCase().split(/[^a-z0-9À-￿]+/).forEach(function (w) {
+        if (w.length < 3 || skip.indexOf(' ' + w + ' ') >= 0) return;
+        var stem = w.replace(/(?:ing|ed|es|s)$/, '');
+        out.push(stem.length >= 3 ? stem : w);
+      });
+      return out;
+    };
+    (categories || []).forEach(function (g) {
+      if (g.icon) marks[String(g.icon)] = true;
+      keyWords(String(g.label || '') + ' ' + String(g.description || '')).forEach(function (w) { groupWords[w] = true; });
+    });
+    var list = cards || [];
+    var noDetail = list.some(function (c) { return keyWords(c.detail).some(function (w) { return groupWords[w] === true; }); });
+    return list.map(function (c) {
+      var out = { id: c.id, text: c.text };
+      if (c.detail && !noDetail) out.detail = c.detail;
+      if (c.icon && marks[String(c.icon)] !== true) out.icon = c.icon;
+      return out;
+    });
+  }
+
   function prepareConceptSortCheck(raw) {
     var norm = normalizeConceptSortItem(raw, 0);
     if (norm.categories.length < 2 || norm.cards.length < 2) {
@@ -2188,9 +2322,7 @@
     }
     var sorted = norm.cards.slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
     var answer = sorted.map(function (c) { return c.id + '=' + c.category; }).join(';');
-    var strippedCards = norm.cards.map(function (c) {
-      return { id: c.id, text: c.text, detail: c.detail, icon: c.icon };
-    });
+    var strippedCards = checkCards(norm.categories, norm.cards);
     return {
       item: {
         id: norm.id,
@@ -2251,9 +2383,7 @@
             word: d.word,
             prompt: d.prompt,
             categories: d.categories || [],
-            cards: (d.cards || []).map(function (c) {
-              return { id: c.id, text: c.text, detail: c.detail, icon: c.icon };
-            }),
+            cards: checkCards(d.categories || [], d.cards || []),
           },
         };
       }

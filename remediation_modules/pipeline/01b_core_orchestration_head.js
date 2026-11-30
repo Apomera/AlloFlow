@@ -3742,12 +3742,13 @@ var createDocPipeline = function(deps) {
     // between positions. A silently transposed score table is this tool's worst-case
     // failure (psych-report subtest tables), so the chunk ships as ORIGINAL instead.
     if (/<table\b/i.test(original) && /<table\b/i.test(fixed)) {
-      try {
-        var _cellDrift = _alloTableCellDrift(original, fixed);
-        if (_cellDrift && _cellDrift.moved && _cellDrift.moved.length > 0) {
-          return { accepted: false, reason: 'table-cell-transposition', cellDrift: _cellDrift };
-        }
-      } catch (_) {}
+      // A check that errors must not pass the candidate (2026-11-29): refuse, like the image gate above.
+      var _cellDrift = null;
+      try { _cellDrift = _alloTableCellDrift(original, fixed); } catch (_) { _cellDrift = { uncheckable: true }; }
+      if (_cellDrift && _cellDrift.uncheckable) return { accepted: false, reason: 'source-contract-uncheckable' };
+      if (_cellDrift && _cellDrift.moved && _cellDrift.moved.length > 0) {
+        return { accepted: false, reason: 'table-cell-transposition', cellDrift: _cellDrift };
+      }
     }
     if (strictContent && fixed !== original) {
       // Source-preserving fixes have a stronger contract than intentional source
@@ -3783,7 +3784,7 @@ var createDocPipeline = function(deps) {
         const matches = (el, selector) => Element.prototype.matches.call(el, selector);
         const nodes = (doc, selector) => Array.from((domValue(doc, 'nodeType') === 9
           ? Document.prototype.querySelectorAll : Element.prototype.querySelectorAll).call(doc, selector));
-        const hiddenContent = doc => {
+        const hiddenContent = (doc, counts) => {
           const hidden = new Set(nodes(doc, '[hidden],[inert],[aria-hidden]').filter(el => hasAttribute(el, 'hidden') || hasAttribute(el, 'inert') || String(attribute(el, 'aria-hidden')).toLowerCase() === 'true'));
           // Resolve ordinary static CSS declarations without running document scripts.
           // Unsupported selectors/conditional rules remain conservative; rendered
@@ -3828,7 +3829,7 @@ var createDocPipeline = function(deps) {
             if (value('display') === 'none' || /^(hidden|collapse)$/.test(value('visibility') || '')
               || value('content-visibility') === 'hidden' || (value('opacity') && Number(value('opacity')) === 0)) hidden.add(el);
           }
-          if (!hidden.size) return new Set();
+          if (!hidden.size && !counts) return new Set();
           // Track each word occurrence in document order, including visible copies.
           // A hidden duplicate in another section cannot authorize hiding this one.
           let text = ''; const masks = [];
@@ -3850,11 +3851,24 @@ var createDocPipeline = function(deps) {
             occurrences.set(word, count);
             if (masks.slice(match.index, match.index + word.length).some(Boolean)) result.add(JSON.stringify([word, count]));
           }
+          if (counts) for (const [word, count] of occurrences) counts.set(word, count);
           return result;
         };
-        const sourceHidden = hiddenContent(before);
-        for (const key of hiddenContent(after)) {
-          if (!sourceHidden.has(key)) return rejectAt('source-visibility-changed', 'document');
+        // (2026-11-29) Hidden text the fix ADDED is not source text that got hidden. The page's own print rule
+        // hides .sr-only, so a new screen-reader-only heading or caption was refused here (and so was any edit
+        // that only shifted a hidden word's position). A word may gain hidden copies as long as it keeps at
+        // least as many visible copies as the source had; the added-content check owns what is new. A hidden
+        // copy elsewhere still cannot pay for hiding a visible one: that lowers the visible count.
+        const sourceHidden = hiddenContent(before), outputHidden = hiddenContent(after);
+        if (Array.from(outputHidden).some(key => !sourceHidden.has(key))) {
+          const perWord = keys => { const tally = new Map(); for (const key of keys) { const word = JSON.parse(key)[0]; tally.set(word, (tally.get(word) || 0) + 1); } return tally; };
+          const sourceTotal = new Map(), outputTotal = new Map();
+          hiddenContent(before, sourceTotal); hiddenContent(after, outputTotal);
+          const hiddenThen = perWord(sourceHidden);
+          for (const [word, hiddenNow] of perWord(outputHidden)) {
+            const was = hiddenThen.get(word) || 0;
+            if (hiddenNow > was && (outputTotal.get(word) || 0) - hiddenNow < (sourceTotal.get(word) || 0) - was) return rejectAt('source-visibility-changed', 'document');
+          }
         }
         const sourceTableNodes = nodes(before, 'table'), outputTableNodes = nodes(after, 'table');
         for (let ti = 0; ti < sourceTableNodes.length; ti++) {
@@ -4316,17 +4330,29 @@ var createDocPipeline = function(deps) {
         // Anchor labels can become descriptive without authorizing href changes.
         sourceLinks.forEach((anchor, index) => { anchor.textContent = ' ' + markerPrefix + 'link' + index + ' '; });
         outputLinks.forEach((anchor, index) => { anchor.textContent = ' ' + markerPrefix + 'link' + index + ' '; });
-        const imageContext = doc => {
+        // (2026-11-29) The 12 source words on each side of an image must still be on that side of it, in
+        // order, within reach of it. Words a fix ADDS beside an image are allowed (up to 40 a side). The two
+        // windows used to have to be identical, which refused every heading placed next to a letterhead image
+        // and, with it, every other fix in the pass (first replay recording, a US Department of Education
+        // letter). An image moved across source text still fails: those words are then on its wrong side.
+        const imageContext = (doc, reach) => {
           const media = Array.from(doc.querySelectorAll('img,image,source'));
           media.forEach((el, index) => el.replaceWith(doc.createTextNode(' ' + markerPrefix + 'figure' + index + ' ')));
           const text = norm(doc.body.textContent);
           return media.map((_, index) => {
             const marker = markerPrefix + 'figure' + index, at = text.indexOf(marker);
-            return [text.slice(0, at).split(/\s+/).filter(Boolean).slice(-12).join(' '),
-              text.slice(at + marker.length).split(/\s+/).filter(Boolean).slice(0, 12).join(' ')];
+            return [text.slice(0, at).split(/\s+/).filter(Boolean).slice(-reach),
+              text.slice(at + marker.length).split(/\s+/).filter(Boolean).slice(0, reach)];
           });
         };
-        if (JSON.stringify(imageContext(before)) !== JSON.stringify(imageContext(after))) {
+        const wordsKeptInOrder = (sourceWords, outputWords) => {
+          let found = 0;
+          for (const word of outputWords) if (found < sourceWords.length && word === sourceWords[found]) found++;
+          return found === sourceWords.length;
+        };
+        const sourceImageContext = imageContext(before, 12), outputImageContext = imageContext(after, 52);
+        if (sourceImageContext.length !== outputImageContext.length
+          || sourceImageContext.some((side, index) => !wordsKeptInOrder(side[0], outputImageContext[index][0]) || !wordsKeptInOrder(side[1], outputImageContext[index][1]))) {
           return { accepted: false, reason: 'image-association-changed' };
         }
         const normalizeTextNodes = node => {
@@ -4352,8 +4378,9 @@ var createDocPipeline = function(deps) {
     // legitimate remediation pass can lightly reflow; making it BLOCKING is a follow-up after Canvas
     // calibration on real multi-section docs. (checkReadingOrderPreserved is top-level in this module.)
     let _roWarn = null;
-    try { var _ro = checkReadingOrderPreserved(readingInput, readingOutput); if (_ro && _ro.ok === false) _roWarn = { droppedToken: _ro.droppedToken, beforeCount: _ro.beforeCount, afterCount: _ro.afterCount }; } catch (_) {}
-    if (strictContent && _roWarn) return { accepted: false, reason: 'source-reading-order-changed' };
+    try { var _ro = checkReadingOrderPreserved(readingInput, readingOutput); if (_ro && _ro.ok === false) { _roWarn = { droppedToken: _ro.droppedToken, beforeCount: _ro.beforeCount, afterCount: _ro.afterCount }; if (_ro.uncheckable) _roWarn.uncheckable = true; } } catch (_) { _roWarn = { droppedToken: null, beforeCount: 0, afterCount: 0, uncheckable: true }; }
+    // (2026-11-29) An order check that errors refuses under the source contract instead of passing.
+    if (strictContent && _roWarn) return { accepted: false, reason: _roWarn.uncheckable ? 'source-contract-uncheckable' : 'source-reading-order-changed' };
     // Content-fabrication (hallucination) signal — WARN-ONLY, faithful path only. Attaches
     // a `fabrication` report to the accepted decision; never flips `accepted` (see
     // detectFabrication). The caller surfaces it so the teacher can verify before
@@ -4363,7 +4390,7 @@ var createDocPipeline = function(deps) {
         const _fab = detectFabrication(readingOutput, readingInput, opts);
         if (strictContent && _fab && _fab.suspected) return { accepted: false, reason: 'source-content-added' };
         if (_fab && _fab.suspected) return { accepted: true, fabrication: _fab, readingOrderWarn: _roWarn, sizeRatio, textRatio: (origText > 0 ? fixedText / origText : 1), textLost: Math.max(0, origText - fixedText) };
-      } catch (_) {}
+      } catch (_) { if (strictContent) return { accepted: false, reason: 'source-contract-uncheckable' }; }
     }
     // 2026-06-07: always return ratios in the success branch so the caller can
     // surface accepted-but-shrunk passes (textRatio in [0.97, 1.0) was previously
@@ -4375,7 +4402,9 @@ var createDocPipeline = function(deps) {
     if (r && r.accepted && typeof r.textRatio === 'number' && r.textRatio < 1.0 && r.textLost > 0) {
       try { warnLog('[acceptFixedHtml] Accepted with text-shrink: textRatio=' + r.textRatio.toFixed(4) + ' textLost=' + r.textLost + ' (within textFloor — surfaced for audit)'); } catch (_) {}
     }
-    if (r && r.accepted && r.readingOrderWarn) { // H-4: reading order changed but content magnitude held — surface it (was silent)
+    if (r && r.accepted && r.readingOrderWarn && r.readingOrderWarn.uncheckable) {
+      try { warnLog('[acceptFixedHtml] reading-order WARN — the order check could not run on this pass, so block order was NOT verified. Review before distributing.'); } catch (_) {}
+    } else if (r && r.accepted && r.readingOrderWarn) { // H-4: reading order changed but content magnitude held — surface it (was silent)
       try { warnLog('[acceptFixedHtml] reading-order WARN — a block may have moved or dropped (token "' + (r.readingOrderWarn.droppedToken || '') + '"; ' + r.readingOrderWarn.beforeCount + '->' + r.readingOrderWarn.afterCount + '). Char/word checks passed but ORDER was not preserved — review before distributing.'); } catch (_) {}
     }
     if (r && !r.accepted && r.reason === 'table-cell-transposition') {
@@ -5177,7 +5206,7 @@ var createDocPipeline = function(deps) {
         const _fb = _routing.feedback ? '\n\n' + _routing.feedback : '';
         _perChunkText = chunks.map((_c, ci) => {
           const _list = _routing.entries.filter((e, ei) => _r.assign[ei] === -1 || _r.assign[ei] === ci);
-          return _list.length === 0 ? null : (_list.map((e) => e.text).join('\n') + _fb);
+          return _list.length === 0 ? null : ([...new Set(_list.map((e) => e.text))].join('\n') + _fb); // (2026-11-29) each finding once
         });
         const _skipped = _perChunkText.filter((t) => t === null).length;
         warnLog(`[aiFixChunked:${label}] $4 routing: ${_r.routedCount}/${_routing.entries.length} violation(s) element-routed, ${_skipped}/${chunks.length} chunk(s) skipped`);
@@ -5781,12 +5810,37 @@ var createDocPipeline = function(deps) {
   // SHIP it when _validateTableGrid confirms the spans reconcile — otherwise we
   // return null and the caller keeps the honest image (accept-or-revert). Verbatim,
   // no-invent prompt; the schema demands accessibility structure (scope, spans).
-  const _reextractAsRichTable = async (originalBlock, pdfBase64, pdfMimeType, pageRange, callGeminiVisionFn) => {
+  // (2026-11-29) What the first reading found in a table: its non-empty headers and cells, in order.
+  // It names WHICH table to rebuild, and the rebuilt grid must still contain it.
+  const _tableReadingTexts = (block) => {
+    const texts = [];
+    const add = (value) => { const text = String(value == null ? '' : value).replace(/\s+/g, ' ').trim(); if (text) texts.push(text); };
+    (Array.isArray(block && block.headers) ? block.headers : []).forEach(add);
+    (Array.isArray(block && block.rows) ? block.rows : []).forEach((row) => { if (Array.isArray(row)) row.forEach(add); else add(row); });
+    return texts;
+  };
+  const _tableTextKey = (text) => String(text || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const _reextractAsRichTable = async (originalBlock, pdfBase64, pdfMimeType, pageRange, callGeminiVisionFn, tablePosition) => {
     if (!callGeminiVisionFn) return null;
     const pageHint = pageRange && pageRange.length === 2 ? 'Focus on pages ' + pageRange[0] + ' through ' + pageRange[1] + ' of the PDF. ' : '';
     const captionHint = originalBlock.caption ? _untrustedPromptDataBlock('PRIOR TABLE CAPTION HINT', String(originalBlock.caption).slice(0, 200)) + '\n' : '';
+    // (2026-11-29) The prompt used to name no table at all. On a page with several tables every call asked
+    // the same thing, the model transcribed the same table each time (the MCP lane even served one cached
+    // answer to all of them), and each rebuilt grid REPLACED its own table's rows: a 1954 tax form shipped
+    // five schedules holding the wage table's headers. Say which table, by position and by what was read.
+    const readingTexts = _tableReadingTexts(originalBlock);
+    const position = tablePosition && tablePosition.count > 1
+      ? 'This is table ' + tablePosition.index + ' of ' + tablePosition.count + ' in this part of the document, counting in reading order. '
+      : '';
+    const readingHint = readingTexts.length
+      ? _untrustedPromptDataBlock('FIRST READING OF THIS TABLE', readingTexts.slice(0, 24).map((text) => text.slice(0, 120)).join(' | ').slice(0, 1500)) + '\n'
+      : '';
     const prompt =
       pageHint + captionHint + '\n\n' +
+      (position || readingHint
+        ? 'WHICH TABLE: ' + position + (readingHint ? 'A first reading of it found these headers and cells (partly empty or garbled, which is why it is being transcribed again):\n' + readingHint : '\n') +
+          'Transcribe ONLY that table, not any other table on the page. If no table on these pages matches it, output exactly: null\n\n'
+        : '') +
       'You are transcribing a TABLE from a document image into a structured grid. It may be COMPLEX: borderless, with MERGED cells (spanning multiple columns or rows), and with header cells on the top row AND/OR the left column.\n\n' +
       'Transcribe the table VERBATIM. Do NOT invent, summarize, infer, or add content — copy each cell exactly as shown.\n\n' +
       'Output a single JSON object with this EXACT shape:\n' +
@@ -5841,6 +5895,19 @@ var createDocPipeline = function(deps) {
     const v = _validateTableGrid(grid);
     if (!v.ok) { _legendDiag({ phase: 'rich-table-invalid-grid', pageRange, reason: v.reason }); return null; } // REVERT — keep the image
     if (v.rows < 2 || v.cols < 2) { _legendDiag({ phase: 'rich-table-too-small', pageRange, cols: v.cols, rows: v.rows }); return null; }
+    // (2026-11-29) The rebuilt grid replaces the table's rows, so it must be THIS table: at least half of
+    // what the first reading found must appear in it. Otherwise keep the first reading (the caller falls
+    // back to it) rather than ship another table's contents in this one's place.
+    const readKeys = readingTexts.map(_tableTextKey).filter((key) => key.length >= 2);
+    if (readKeys.length) {
+      const gridText = ' ' + grid.rows.map((row) => row.cells.map((cell) => _tableTextKey(cell.text)).join(' ')).join(' ') + ' ';
+      const found = readKeys.filter((key) => gridText.indexOf(key) !== -1).length;
+      if (found * 2 < readKeys.length) {
+        _legendDiag({ phase: 'rich-table-other-table', pageRange, found, read: readKeys.length });
+        warnLog('[Legend repair] the rebuilt table holds ' + found + ' of the ' + readKeys.length + ' headers and cells first read for this table, so it is probably a different table: keeping the first reading.');
+        return null;
+      }
+    }
     _legendDiag({ phase: 'rich-table-success', pageRange, cols: v.cols, rows: v.rows });
     var _hf = (parsed && typeof parsed.headerFill === 'string') ? parsed.headerFill.trim() : '';
     var _headerBg = /^#?[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(_hf) ? (_hf.charAt(0) === '#' ? _hf : '#' + _hf) : null;
@@ -5851,7 +5918,10 @@ var createDocPipeline = function(deps) {
     if (!Array.isArray(blocks) || blocks.length === 0) return blocks;
     if (!callGeminiVisionFn || !pdfBase64) return blocks;
     const out = [];
+    const tableCount = blocks.filter((b) => b && b.type === 'table').length;
+    let tableIndex = 0;
     for (let i = 0; i < blocks.length; i++) {
+      if (blocks[i] && blocks[i].type === 'table') tableIndex++;
       const block = blocks[i];
       const reason = _isSuspectExtraction(block);
       if (!reason) { out.push(block); continue; }
@@ -5873,7 +5943,7 @@ var createDocPipeline = function(deps) {
       // ships when the grid validates; otherwise falls through to the legend /
       // honest-downgrade path below.
       if (block.type === 'table') {
-        const richTable = await _reextractAsRichTable(block, pdfBase64, pdfMimeType, pageRange, callGeminiVisionFn);
+        const richTable = await _reextractAsRichTable(block, pdfBase64, pdfMimeType, pageRange, callGeminiVisionFn, { index: tableIndex, count: tableCount });
         if (richTable) { out.push(richTable); continue; }
       }
       const replacement = await _reextractAsLegend(block, pdfBase64, pdfMimeType, pageRange, callGeminiVisionFn);

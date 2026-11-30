@@ -1,0 +1,43 @@
+{
+  "verdict": "ready",
+  "verdictReasons": [],
+  "scores": {
+    "beforeScore": 0,
+    "afterScore": 100,
+    "aiVerificationIncomplete": false,
+    "scoreSource": "min"
+  },
+  "delivery": {
+    "deliveryStatus": "complete-for-tested-scope",
+    "reviewRequired": false,
+    "taggedPdfError": "tagged_pdf_delivery_unverified (validator-failed: No orphaned semantic leaves)",
+    "taggedPdfExportMode": "original_layout"
+  },
+  "remaining": {
+    "remainingAxeViolations": 0,
+    "remainingEqualAccessFailures": 0,
+    "candidateRejectionCount": 0
+  },
+  "coverage": {
+    "status": "matched",
+    "reviewRequired": false,
+    "method": "normalized-token-occurrence-check",
+    "sourceTokens": 2477,
+    "outputTokens": 2606,
+    "matchedTokens": 2477,
+    "missingTokens": 0,
+    "tokenRecall": 1,
+    "missingPassagesTruncated": 0,
+    "note": "Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank."
+  },
+  "htmlSha256": "f42b1fa96c2112c7b562f85863d666b7b431369c7342bf6568df4360acc2dc44",
+  "outputs": [
+    "accessibleHtml",
+    "completionManifest",
+    "report"
+  ],
+  "pdfUa": {
+    "status": "not-applicable"
+  },
+  "modelCalls": 15
+}

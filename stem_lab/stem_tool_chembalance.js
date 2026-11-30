@@ -2175,7 +2175,52 @@
     buildConservationMatrixSteps: buildConservationMatrixSteps,
     BALANCE_PRINCIPLES: BALANCE_PRINCIPLES,
     ELEMENTS: ELEMENTS,
-    BALANCE_PRESETS: ALL_PRESETS
+    BALANCE_PRESETS: ALL_PRESETS,
+    REACTION_TYPES: REACTION_TYPES,
+    // Reaction-stage picture geometry (function declarations, hoisted from further down).
+    stage: {
+      coef: chemStageCoef,
+      formulaAtoms: chemStageFormulaAtoms,
+      parseEquation: chemStageParseEquation,
+      scene: chemStageScene,
+      outcome: chemStageOutcome,
+      outcomeText: chemStageOutcomeText,
+      layout: chemStageLayout,
+      plan: chemStagePlan,
+      frame: chemStageFrame,
+      compositionShares: chemCompositionShares,
+      ink: chemStageInk
+    },
+    // Round-2 pictures (function declarations, hoisted; the data tables they read exist by call time).
+    visuals2: {
+      expandConfig: chemExpandConfig,
+      orbitalBoxes: chemOrbitalBoxes,
+      configLookup: chemElementConfigLookup,
+      allElements: chemAllElements,
+      periodicValues: chemPeriodicValues,
+      heatT: chemHeatT,
+      heatColor: chemHeatColor,
+      fmtProp: chemFmtProp,
+      dilutionPicture: chemDilutionPicture,
+      gibbsGraph: chemGibbsGraph,
+      coupleShort: chemCoupleShort,
+      cellPicture: chemCellPicture
+    },
+    // Round-3 pictures (function declarations, hoisted).
+    visuals3: {
+      kinState: chemKinState,
+      kinEffEa: chemKinEffEa,
+      kinOdds: chemKinOdds,
+      oddsTick: chemOddsTick,
+      energySpread: chemEnergySpread,
+      freeSpot: chemFreeSpot,
+      timeline: chemTimeline,
+      timelineDodge: chemTimelineDodge,
+      yearLabel: chemYearLabel,
+      truncate: chemTruncate,
+      apWeights: chemApWeights,
+      famousStage: chemFamousStage
+    }
   };
 
   try {
@@ -5018,8 +5063,1076 @@
   ];
 
 
+  // ═══════════════════════════════════════════════════════════
+  // REACTION STAGE (visuals pass 2026-11-29)
+  // One model-driven picture shared by the balancer, the five reaction-type
+  // patterns, the classify game and the limiting-reagent bench: atoms grouped
+  // into molecules on a reactant side and a product side, plus a rearrangement
+  // in which every reactant atom travels to a place in a product. Atoms with no
+  // place stay behind ("left over"); product places nothing reached stay empty
+  // ("missing"). The geometry is pure so tests can hold the picture to the same
+  // counts the tool prints.
+  // A MODEL: touching circles are one molecule. Not real shapes, sizes or angles.
+  // ═══════════════════════════════════════════════════════════
+
+  // Concentric packing in units of the atom radius: 1 centre, then ring r at
+  // radius 2r holding 6r atoms (its circumference just fits them). Capacity
+  // after R rings is 1 + 3R(R+1), so BOTH helpers below derive from that one
+  // formula and add rings for as long as atoms remain.
+  //
+  // They used to be two hand-written tables - rings capped at 3, positions
+  // capped at [6,12,18] - which silently DROPPED any atom past the 37th
+  // instead of failing. Nothing would have caught it: the picture would just
+  // have been quietly wrong. The bank's biggest molecule is glucose at 24
+  // atoms today, but this bank has been extended before.
+  var pvRings = function(k) {
+    var R = 0;
+    while (1 + 3 * R * (R + 1) < k) R++;
+    return R;
+  };
+  var pvPositions = function(k) {
+    if (k <= 1) return [[0, 0]];
+    if (k === 2) return [[-1, 0], [1, 0]];
+    if (k === 3) return [[0, -1.15], [-1, 0.6], [1, 0.6]];
+    var pos = [[0, 0]];
+    var left = k - 1;
+    for (var ring = 1; left > 0; ring++) {
+      var count = Math.min(6 * ring, left);
+      var rad = 2 * ring;
+      for (var j = 0; j < count; j++) {
+        var ang = -Math.PI / 2 + (2 * Math.PI * j) / count;
+        pos.push([rad * Math.cos(ang), rad * Math.sin(ang)]);
+      }
+      left -= count;
+    }
+    return pos;   // length === k, always
+  };
+  // Label ink chosen by relative luminance (WCAG), not by a hand-kept list of
+  // "light" elements — the palette has 19 entries and a list drifts out of date.
+  var pvInk = function(hex) {
+    var c = String(hex || '').replace('#', '');
+    if (c.length !== 6) return '#ffffff';
+    var ch = [0, 2, 4].map(function(i) {
+      var v = parseInt(c.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    var L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+    return (L + 0.05) / 0.05 > 4.5 ? '#0f172a' : '#ffffff';
+  };
+
+  // Letter ink for the stage and the composition bars: the first of white, navy and black
+  // that reaches 4.5:1 on the fill. (pvInk's single threshold leaves a few mid-tone fills,
+  // such as zinc's indigo, just under 4.5:1 with either of its two inks.)
+  function chemStageInk(hex) {
+    var c = String(hex || '').replace('#', '');
+    if (!/^[0-9a-fA-F]{6}$/.test(c)) return '#000000';
+    var ch = [0, 2, 4].map(function(i) {
+      var v = parseInt(c.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    var L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+    if (1.05 / (L + 0.05) >= 4.5) return '#ffffff';
+    if ((L + 0.05) / 0.0589 >= 4.5) return '#0f172a';
+    return '#000000';
+  }
+
+  var CHEM_STAGE_MAX_COEF = 12;          // the coefficient stepper's own ceiling
+  var CHEM_STAGE_MAX_ATOMS_DRAWN = 60;   // per substance; every count still uses all of them
+  var chemStageLastAvail = 0;            // last measured picture width, reused as the next first guess
+
+  // Saved state is input: a coefficient may arrive as a string, NaN, 0 or 1e9.
+  function chemStageCoef(raw) {
+    var n = Number(raw);
+    if (!isFinite(n)) return 1;
+    n = Math.round(n);
+    return n < 1 ? 1 : (n > CHEM_STAGE_MAX_COEF ? CHEM_STAGE_MAX_COEF : n);
+  }
+  function chemStageFill(text, key, value) {
+    return String(text).split('{' + key + '}').join(String(value));
+  }
+
+  // Ordered atom list for one formula: 'Ca(OH)₂' -> [{el:'Ca',n:1},{el:'O',n:2},{el:'H',n:2}].
+  // For drawing only, so it reads any element symbol (the reaction-type examples use
+  // Ag and Ba, which the 26-element mass table does not hold). null = cannot be read.
+  function chemStageFormulaAtoms(formula) {
+    var s = String(formula == null ? '' : formula)
+      .replace(/[₀-₉]/g, function(ch) { return String(ch.charCodeAt(0) - 0x2080); })
+      .replace(/\s+/g, '');
+    if (!s || s.length > 60 || !/^[A-Za-z0-9()]+$/.test(s)) return null;
+    var i = 0, bad = false;
+    var readInt = function() {
+      var st = i;
+      while (i < s.length && s[i] >= '0' && s[i] <= '9') i++;
+      if (i === st) return 1;
+      var v = parseInt(s.slice(st, i), 10);
+      if (!(v >= 1 && v <= 99)) bad = true;
+      return v;
+    };
+    var group = function(depth) {
+      var local = [];
+      while (i < s.length && !bad) {
+        var ch = s[i];
+        if (ch === '(') {
+          if (depth >= 3) { bad = true; break; }
+          i++;
+          var inner = group(depth + 1);
+          if (bad || s[i] !== ')') { bad = true; break; }
+          i++;
+          var mult = readInt();
+          for (var q = 0; q < inner.length; q++) local.push({ el: inner[q].el, n: inner[q].n * mult });
+        } else if (ch === ')') {
+          if (depth === 0) bad = true;
+          break;
+        } else if (ch >= 'A' && ch <= 'Z') {
+          var el = ch; i++;
+          if (i < s.length && s[i] >= 'a' && s[i] <= 'z') { el += s[i]; i++; }
+          local.push({ el: el, n: readInt() });
+        } else { bad = true; break; }
+      }
+      if (!local.length) bad = true;
+      return local;
+    };
+    var flat = group(0);
+    if (bad || i !== s.length) return null;
+    var order = [], counts = Object.create(null), total = 0;
+    for (var f = 0; f < flat.length; f++) {
+      var sym = flat[f].el;
+      if (!_isSafeKey(sym)) return null;
+      if (counts[sym] === undefined) { counts[sym] = 0; order.push(sym); }
+      counts[sym] += flat[f].n;
+      total += flat[f].n;
+    }
+    if (total > 200) return null;
+    return order.map(function(sym2) { return { el: sym2, n: counts[sym2] }; });
+  }
+
+  // '2H₂ + O₂ → 2H₂O' -> { left: [{label, count, atoms}], right: [...] }, or null.
+  function chemStageParseEquation(str) {
+    if (typeof str !== 'string' || str.length > 200) return null;
+    var sides = str.replace(/->|=>|⟶|⇒/g, '→').split('→');
+    if (sides.length !== 2) return null;
+    var bad = false;
+    var side = function(text) {
+      return text.split('+').map(function(tok) {
+        var raw = tok.trim();
+        var m = /^(\d{1,2})\s*(.+)$/.exec(raw);
+        var count = m ? parseInt(m[1], 10) : 1;
+        var label = m ? m[2].trim() : raw;
+        var atoms = chemStageFormulaAtoms(label);
+        if (!atoms || count < 1) bad = true;
+        return { label: label, count: count, atoms: atoms || [] };
+      });
+    };
+    var left = side(sides[0]), right = side(sides[1]);
+    if (bad || !left.length || !right.length) return null;
+    return { left: left, right: right };
+  }
+
+  // scene = what the picture shows. A substance is { label, count, atoms: [{el, n}] }
+  // (optional: caption = text under it, tag: 'leftover' = drawn with a warning outline).
+  // `count` is the real number of molecules; `drawn` may be smaller (capped), and every
+  // tally below uses `count`, never `drawn`.
+  function chemStageScene(leftSpecies, rightSpecies) {
+    var slot = 0;
+    var build = function(list, sideName) {
+      var out = [];
+      (Array.isArray(list) ? list : []).forEach(function(sp) {
+        var heavy = [], hs = [];
+        (sp && Array.isArray(sp.atoms) ? sp.atoms : []).forEach(function(a) {
+          var el = String((a && a.el) || '');
+          var n = Math.max(0, Math.min(200, Math.round(Number(a && a.n) || 0)));
+          if (!el || !_isSafeKey(el)) return;
+          for (var q = 0; q < n && heavy.length + hs.length < 200; q++) (el === 'H' ? hs : heavy).push(el);
+        });
+        var els = heavy.concat(hs);   // heavy atoms first, hydrogens on the rim
+        var mySlot = slot++;
+        if (!els.length) return;
+        var count = Math.max(0, Math.min(999, Math.round(Number(sp && sp.count) || 0)));
+        var fit = Math.max(1, Math.floor(CHEM_STAGE_MAX_ATOMS_DRAWN / els.length));
+        var drawn = Math.min(count, CHEM_STAGE_MAX_COEF, fit);
+        out.push({ side: sideName, slot: mySlot, label: String(sp && sp.label != null ? sp.label : ''), els: els, k: els.length, count: count, drawn: drawn, hidden: count - drawn, tag: sp && sp.tag ? String(sp.tag) : '', caption: sp && typeof sp.caption === 'string' ? sp.caption : '' });
+      });
+      return out;
+    };
+    var left = build(leftSpecies, 'left'), right = build(rightSpecies, 'right');
+    var capped = left.concat(right).some(function(sp) { return sp.hidden > 0; });
+    var key = left.concat(right).map(function(sp) { return sp.side[0] + sp.count + '*' + sp.els.join('') + sp.tag; }).join('|');
+    return { left: left, right: right, capped: capped, key: key };
+  }
+
+  // What happens to the atoms, by element, from the REAL counts.
+  function chemStageOutcome(scene) {
+    var order = [], L = Object.create(null), Rr = Object.create(null);
+    var add = function(list, map) {
+      list.forEach(function(sp) {
+        sp.els.forEach(function(el) {
+          if (L[el] === undefined && Rr[el] === undefined) order.push(el);
+          if (map[el] === undefined) map[el] = 0;
+          map[el] += sp.count;
+        });
+      });
+    };
+    add(scene.left, L); add(scene.right, Rr);
+    var rows = order.map(function(el) {
+      var l = L[el] || 0, r = Rr[el] || 0;
+      return { el: el, left: l, right: r, moved: Math.min(l, r), leftover: Math.max(0, l - r), missing: Math.max(0, r - l) };
+    });
+    var sum = function(kind) { return rows.reduce(function(acc, row) { return acc + row[kind]; }, 0); };
+    var out = { rows: rows, moved: sum('moved'), leftover: sum('leftover'), missing: sum('missing'), leftTotal: sum('left'), rightTotal: sum('right') };
+    out.balanced = out.leftover === 0 && out.missing === 0 && out.moved > 0;
+    return out;
+  }
+  function chemStageOutcomeText(outcome, tr) {
+    var list = function(kind) {
+      return outcome.rows.filter(function(row) { return row[kind] > 0; }).map(function(row) { return row[kind] + ' ' + row.el; }).join(', ');
+    };
+    if (outcome.balanced) {
+      return chemStageFill(tr('stem.chembalance.stage_out_balanced', 'All {n} atoms moved into the products. None left over. None missing.'), 'n', outcome.moved);
+    }
+    var parts = [];
+    if (outcome.leftover > 0) parts.push(chemStageFill(tr('stem.chembalance.stage_out_leftover', 'Left over with no place to go: {list}.'), 'list', list('leftover')));
+    if (outcome.missing > 0) parts.push(chemStageFill(tr('stem.chembalance.stage_out_missing', 'Missing from the products: {list}.'), 'list', list('missing')));
+    parts.push(tr('stem.chembalance.stage_out_rule', 'Atoms cannot be made or destroyed, so this is not balanced yet.'));
+    return parts.join(' ');
+  }
+
+  // Share of the ATOMS against share of the MASS for one formula, from the same
+  // per-element counts and atomic masses the molar-mass total uses.
+  function chemCompositionShares(elems, table) {
+    var rows = [], atoms = 0, mass = 0;
+    Object.keys(elems || {}).forEach(function(el) {
+      if (!_isSafeKey(el)) return;
+      var n = Number(_ownGet(elems, el, 0)) || 0;
+      var rec = _ownGet(table, el, null);
+      if (!(n > 0) || !rec || !(rec.m > 0)) return;
+      rows.push({ el: el, n: n, mass: n * rec.m });
+      atoms += n;
+      mass += n * rec.m;
+    });
+    rows.forEach(function(row) {
+      row.atomShare = atoms > 0 ? row.n / atoms : 0;
+      row.massShare = mass > 0 ? row.mass / mass : 0;
+    });
+    return { rows: rows, atoms: atoms, mass: mass };
+  }
+
+  // One molecule's atom offsets, recentred, with its size in atom radii.
+  function chemStageShape(k) {
+    var pos = pvPositions(k), minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    pos.forEach(function(p) {
+      if (p[0] < minX) minX = p[0];
+      if (p[0] > maxX) maxX = p[0];
+      if (p[1] < minY) minY = p[1];
+      if (p[1] > maxY) maxY = p[1];
+    });
+    var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    return { pos: pos.map(function(p) { return [p[0] - cx, p[1] - cy]; }), w: maxX - minX + 2, h: maxY - minY + 2 };
+  }
+
+  // Where everything sits, for a picture `avail` CSS pixels wide. Side by side when
+  // both sides fit; otherwise reactants above products. One viewBox unit is one CSS
+  // pixel or more, so the 12.5-unit labels never render under 12 px.
+  function chemStageLayout(scene, avail) {
+    var R = 11, GAP = 8, PAD = 10, HEAD = 26, CAP = 20, CAP2 = 15, PLUS = 26, MINPW = 150, MAXPW = 330;
+    var width = Math.max(280, Math.min(760, Math.round(Number(avail) || 720)));
+    var measure = function(list, innerW, forceStack) {
+      var blocks = list.map(function(sp) {
+        var shape = chemStageShape(sp.k);
+        var r = R;
+        if (shape.w * r + GAP > innerW) r = Math.max(2, (innerW - GAP) / shape.w);
+        var cellW = shape.w * r + GAP, cellH = shape.h * r + GAP;
+        var capText = sp.caption || (sp.count + ' × ' + sp.label);
+        return { sp: sp, shape: shape, r: r, cellW: cellW, cellH: cellH, capText: capText, capW: Math.max(44, 8 * capText.length + 6), capH: CAP + (sp.hidden > 0 ? CAP2 : 0) };
+      });
+      var rowTotal = 0;
+      blocks.forEach(function(b, bi) {
+        var n = b.sp.drawn;
+        b.cols = Math.max(1, n <= 3 ? n : (n <= 8 ? Math.ceil(n / 2) : Math.ceil(n / 3)));
+        b.rows = Math.max(1, Math.ceil(n / b.cols));
+        b.blockW = Math.max(b.cols * b.cellW, b.capW);
+        rowTotal += b.blockW + (bi > 0 ? PLUS : 0);
+      });
+      var stacked = forceStack || rowTotal > innerW;
+      var gridH = 0, capH = 0, contentH = 0, contentW = rowTotal;
+      if (stacked) {
+        contentW = 0;
+        blocks.forEach(function(b, bi) {
+          var n = b.sp.drawn;
+          b.cols = Math.max(1, Math.min(n, Math.floor(innerW / b.cellW)));
+          b.rows = Math.max(1, Math.ceil(n / b.cols));
+          b.blockW = Math.max(b.cols * b.cellW, Math.min(innerW, b.capW));
+          contentW = Math.max(contentW, b.blockW);
+          contentH += b.rows * b.cellH + b.capH + (bi > 0 ? PLUS : 0);
+        });
+      } else {
+        blocks.forEach(function(b) { gridH = Math.max(gridH, b.rows * b.cellH); capH = Math.max(capH, b.capH); });
+        contentH = gridH + capH;
+      }
+      return { blocks: blocks, stacked: stacked, gridH: gridH, contentH: contentH, contentW: contentW };
+    };
+    var ARROW = width < 560 ? 56 : 84;
+    var maxSide = Math.min(MAXPW, Math.floor((width - ARROW) / 2));
+    var mL = measure(scene.left, maxSide - 2 * PAD, false);
+    var mR = measure(scene.right, maxSide - 2 * PAD, false);
+    var narrow = width < 560 && (mL.stacked || mR.stacked || maxSide < MINPW);
+    var pwL, pwR;
+    if (narrow) {
+      pwL = pwR = Math.min(width, 360);
+      mL = measure(scene.left, pwL - 2 * PAD, false);
+      mR = measure(scene.right, pwR - 2 * PAD, false);
+      ARROW = 44;
+    } else {
+      pwL = Math.max(MINPW, Math.min(maxSide, Math.ceil(mL.contentW) + 2 * PAD));
+      pwR = Math.max(MINPW, Math.min(maxSide, Math.ceil(mR.contentW) + 2 * PAD));
+    }
+    var hL = Math.max(64, HEAD + mL.contentH + PAD), hR = Math.max(64, HEAD + mR.contentH + PAD);
+    var out = { narrow: narrow, R: R, atomsL: [], atomsR: [], mols: [], captions: [], plus: [], panels: {}, arrow: null };
+    if (narrow) {
+      out.W = pwL; out.H = hL + ARROW + hR;
+      out.panels.left = { x: 0, y: 0, w: pwL, h: hL };
+      out.panels.right = { x: 0, y: hL + ARROW, w: pwR, h: hR };
+      out.arrow = { x1: pwL / 2, y1: hL + 8, x2: pwL / 2, y2: hL + ARROW - 8 };
+    } else {
+      var hh = Math.max(hL, hR);
+      out.W = pwL + ARROW + pwR; out.H = hh;
+      out.panels.left = { x: 0, y: 0, w: pwL, h: hh };
+      out.panels.right = { x: pwL + ARROW, y: 0, w: pwR, h: hh };
+      out.arrow = { x1: pwL + 14, y1: hh / 2, x2: pwL + ARROW - 14, y2: hh / 2 };
+    }
+    var place = function(m, panel, atomList) {
+      var innerW = panel.w - 2 * PAD;
+      var top = panel.y + HEAD + Math.max(0, (panel.h - HEAD - PAD - m.contentH) / 2);
+      var putBlock = function(b, gx, gy, capX, capY) {
+        for (var c = 0; c < b.sp.drawn; c++) {
+          var cx = gx + (c % b.cols) * b.cellW + b.cellW / 2;
+          var cy = gy + Math.floor(c / b.cols) * b.cellH + b.cellH / 2;
+          var mol = { side: b.sp.side, slot: b.sp.slot, copy: c, k: b.sp.k, cx: cx, cy: cy, r: b.r, w: b.shape.w * b.r + 4, h: b.shape.h * b.r + 4, tag: b.sp.tag, atoms: [] };
+          var molIndex = out.mols.length;
+          for (var a = 0; a < b.sp.k; a++) {
+            mol.atoms.push(atomList.length);
+            atomList.push({ el: b.sp.els[a], x: cx + b.shape.pos[a][0] * b.r, y: cy + b.shape.pos[a][1] * b.r, r: b.r, mol: molIndex, side: b.sp.side });
+          }
+          out.mols.push(mol);
+        }
+        out.captions.push({ side: b.sp.side, slot: b.sp.slot, x: capX, y: capY, text: b.capText, hidden: b.sp.hidden, drawn: b.sp.drawn });
+      };
+      if (m.stacked) {
+        var y = top;
+        m.blocks.forEach(function(b, bi) {
+          if (bi > 0) { out.plus.push({ x: panel.x + panel.w / 2, y: y + PLUS / 2 + 5, side: b.sp.side }); y += PLUS; }
+          var gx = panel.x + PAD + (innerW - b.cols * b.cellW) / 2;
+          putBlock(b, gx, y, panel.x + panel.w / 2, y + b.rows * b.cellH + 14);
+          y += b.rows * b.cellH + b.capH;
+        });
+      } else {
+        var x = panel.x + PAD + (innerW - m.contentW) / 2;
+        m.blocks.forEach(function(b, bi) {
+          if (bi > 0) { out.plus.push({ x: x + PLUS / 2, y: top + m.gridH / 2 + 6, side: b.sp.side }); x += PLUS; }
+          var gx2 = x + (b.blockW - b.cols * b.cellW) / 2;
+          var gy2 = top + (m.gridH - b.rows * b.cellH) / 2;
+          putBlock(b, gx2, gy2, x + b.blockW / 2, top + m.gridH + 14);
+          x += b.blockW;
+        });
+      }
+    };
+    place(mL, out.panels.left, out.atomsL);
+    place(mR, out.panels.right, out.atomsR);
+    return out;
+  }
+
+  // Pair every reactant atom with a product place of the same element, in drawing
+  // order. to[i] = index into atomsR, or -1 when that atom has no place (left over).
+  function chemStagePlan(layout) {
+    var places = Object.create(null), used = Object.create(null);
+    layout.atomsR.forEach(function(a, idx) {
+      if (!places[a.el]) places[a.el] = [];
+      places[a.el].push(idx);
+    });
+    var filled = [];
+    var to = layout.atomsL.map(function(a) {
+      var list = places[a.el], n = used[a.el] || 0;
+      if (list && n < list.length) { used[a.el] = n + 1; filled[list[n]] = true; return list[n]; }
+      return -1;
+    });
+    var missing = [], leftover = [];
+    layout.atomsR.forEach(function(_a, idx) { if (!filled[idx]) missing.push(idx); });
+    to.forEach(function(j, i) { if (j < 0) leftover.push(i); });
+    var molsR = 0;
+    layout.mols.forEach(function(m) { if (m.side === 'right') molsR++; });
+    // A reactant molecule that lands whole in a "left over" molecule never comes apart.
+    var rigid = [];
+    layout.mols.forEach(function(m) {
+      if (m.side !== 'left' || !m.atoms.length) return;
+      var first = to[m.atoms[0]];
+      var destMol = first >= 0 ? layout.atomsR[first].mol : -1;
+      var whole = destMol >= 0 && layout.mols[destMol].tag === 'leftover' && layout.mols[destMol].k === m.k
+        && m.atoms.every(function(i) { return to[i] >= 0 && layout.atomsR[to[i]].mol === destMol; });
+      if (whole) m.atoms.forEach(function(i) { rigid[i] = true; });
+    });
+    return { to: to, missing: missing, leftover: leftover, rigid: rigid, molsR: molsR, firstRightMol: layout.mols.length - molsR };
+  }
+  function chemStageEase(u) {
+    u = !(u > 0) ? 0 : (u > 1 ? 1 : u);
+    return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  }
+  // Where every reactant atom is at progress t: 0 = the equation as written, 1 = settled.
+  // Always one entry per reactant atom, so none is made and none is lost on the way.
+  // First the molecules come apart, then the atoms travel (one product molecule after
+  // another), and atoms with no place drift back to where they started.
+  function chemStageFrame(layout, plan, t) {
+    t = !(t > 0) ? 0 : (t > 1 ? 1 : t);
+    var split = chemStageEase(t / 0.18);
+    return layout.atomsL.map(function(a, i) {
+      var j = plan.to[i];
+      var mol = layout.mols[a.mol];
+      var ox = (a.x - mol.cx) * 0.3, oy = (a.y - mol.cy) * 0.3;
+      if (j < 0) {
+        var back = 1 - chemStageEase((t - 0.6) / 0.3);
+        return { x: a.x + ox * split * back, y: a.y + oy * split * back, arrived: false, leftover: true };
+      }
+      var dest = layout.atomsR[j];
+      if (t >= 1) return { x: dest.x, y: dest.y, arrived: true, leftover: false };
+      var order = plan.molsR > 1 ? (dest.mol - plan.firstRightMol) / (plan.molsR - 1) : 0;
+      var e = chemStageEase((t - 0.18 - 0.22 * order) / 0.45);
+      var keep = plan.rigid && plan.rigid[i] ? 0 : split;
+      var sx = a.x + ox * keep, sy = a.y + oy * keep;
+      var arc = Math.sin(Math.PI * e) * 14;
+      return {
+        x: sx + (dest.x - sx) * e + (layout.narrow ? arc : 0),
+        y: sy + (dest.y - sy) * e - (layout.narrow ? 0 : arc),
+        arrived: e >= 1, leftover: false
+      };
+    });
+  }
+
+  // The picture. props: React, scene, colorOf(el), isDark, isContrast, reduceMotion,
+  // tr(key, fallback), srLabel, autoRunToken, canRun (default true), runLabel, idleHint,
+  // headLeft / headRight (fixed panel titles), texts: { running, done } (status overrides).
+  function ChemReactionStage(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var tr = props.tr || function(_k, fb) { return fb; };
+    var scene = props.scene;
+    var wrapRef = React.useRef(null);
+    var rafRef = React.useRef(0);
+    var nodesRef = React.useRef([]);
+    var liveRef = React.useRef({ layout: null, plan: null, mounted: true, reduce: false, token: props.autoRunToken || '' });
+    var availState = React.useState(function() {
+      if (chemStageLastAvail > 0) return chemStageLastAvail;
+      var vw = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 1024;
+      return Math.max(280, Math.min(760, vw - 64));
+    });
+    var avail = availState[0], setAvail = availState[1];
+    var runState = React.useState({ phase: 'idle', key: '' });
+    var run = runState[0], setRun = runState[1];
+    var phase = run.key === scene.key ? run.phase : 'idle';
+    var layout = chemStageLayout(scene, avail);
+    var plan = chemStagePlan(layout);
+    var outcome = chemStageOutcome(scene);
+    var canRun = props.canRun !== false && !scene.capped && layout.atomsL.length > 0 && layout.atomsR.length > 0;
+    liveRef.current.layout = layout;
+    liveRef.current.plan = plan;
+    liveRef.current.propReduce = !!props.reduceMotion;
+
+    var stopLoop = function() {
+      if (rafRef.current && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    };
+    var wantsReduce = function() { return !!(liveRef.current.reduce || liveRef.current.propReduce); };
+    var start = function() {
+      if (!canRun) return;
+      stopLoop();
+      var key = scene.key;
+      if (wantsReduce() || typeof requestAnimationFrame !== 'function') { setRun({ phase: 'done', key: key }); return; }
+      setRun({ phase: 'running', key: key });
+      var t0 = null;
+      var dur = 2600 + Math.min(1400, layout.atomsL.length * 40);
+      var step = function(now) {
+        var live = liveRef.current;
+        if (!live.mounted) return;
+        if (wantsReduce()) { rafRef.current = 0; setRun({ phase: 'done', key: key }); return; }
+        if (t0 == null) t0 = now;
+        var t = Math.min(1, (now - t0) / dur);
+        var frame = chemStageFrame(live.layout, live.plan, t);
+        var nodes = nodesRef.current;
+        for (var i = 0; i < frame.length; i++) {
+          if (nodes[i]) nodes[i].setAttribute('transform', 'translate(' + frame[i].x.toFixed(2) + ' ' + frame[i].y.toFixed(2) + ')');
+        }
+        if (t >= 1) { rafRef.current = 0; setRun({ phase: 'done', key: key }); return; }
+        rafRef.current = requestAnimationFrame(step);
+      };
+      rafRef.current = requestAnimationFrame(step);
+    };
+
+    // Mount / unmount: cancel the loop, watch the picture's width and the motion setting.
+    React.useEffect(function() {
+      var live = liveRef.current;
+      live.mounted = true;
+      var measureNow = function() {
+        var el = wrapRef.current;
+        var w = el && el.clientWidth ? Math.round(el.clientWidth) : 0;
+        if (w > 0) {
+          chemStageLastAvail = w;
+          setAvail(function(prev) { return Math.abs(prev - w) > 3 ? w : prev; });
+        }
+      };
+      measureNow();
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && wrapRef.current) {
+        ro = new ResizeObserver(measureNow);
+        ro.observe(wrapRef.current);
+      } else if (typeof window !== 'undefined') {
+        window.addEventListener('resize', measureNow);
+      }
+      var mq = null;
+      var onMq = function() { live.reduce = !!(mq && mq.matches); };
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        try {
+          mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+          onMq();
+          if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+        } catch (_mqErr) { mq = null; }
+      }
+      return function() {
+        live.mounted = false;
+        stopLoop();
+        if (ro) ro.disconnect(); else if (typeof window !== 'undefined') window.removeEventListener('resize', measureNow);
+        if (mq) { if (mq.removeEventListener) mq.removeEventListener('change', onMq); else if (mq.removeListener) mq.removeListener(onMq); }
+      };
+    }, []);
+    // A new equation or coefficient ends any run in progress.
+    React.useEffect(function() {
+      return function() { stopLoop(); };
+    }, [scene.key]);
+    // Play once when the caller reports a correct check (never on first mount).
+    React.useEffect(function() {
+      var token = props.autoRunToken || '';
+      if (token && token !== liveRef.current.token) start();
+      liveRef.current.token = token;
+    }, [props.autoRunToken]);
+
+    var contrast = !!props.isContrast, dark = !!props.isDark && !contrast;
+    var pal = contrast
+      ? { panelL: '#000000', panelR: '#000000', lineL: '#ffffff', lineR: '#ffffff', ink: '#ffffff', muted: '#ffffff', halo: '#000000', haloLine: '#ffffff', atomLine: '#ffffff', arrow: '#fde047', warn: '#fde047', slot: '#ffffff' }
+      : dark
+        ? { panelL: '#0c2638', panelR: '#0b2920', lineL: '#7dd3fc', lineR: '#6ee7b7', ink: '#f1f5f9', muted: '#cbd5e1', halo: '#1e293b', haloLine: '#94a3b8', atomLine: '#e2e8f0', arrow: '#bef264', warn: '#fcd34d', slot: '#cbd5e1' }
+        : { panelL: '#f0f9ff', panelR: '#f0fdf4', lineL: '#0369a1', lineR: '#15803d', ink: '#0f172a', muted: '#475569', halo: '#ffffff', haloLine: '#64748b', atomLine: '#0f172a', arrow: '#3f6212', warn: '#b45309', slot: '#475569' };
+    var colorOf = typeof props.colorOf === 'function' ? props.colorOf : function() { return '#94a3b8'; };
+    var moving = phase !== 'idle';
+    var frame = chemStageFrame(layout, plan, phase === 'done' ? 1 : 0);
+    var missingSet = {};
+    plan.missing.forEach(function(j) { missingSet[j] = true; });
+    var fontFor = function(r) { return Math.max(4, Math.min(12.5, r * 1.14)); };
+    nodesRef.current.length = layout.atomsL.length;
+
+    var headL = props.headLeft || tr('stem.chembalance.reactants', 'Reactants'), headR = props.headRight || tr('stem.chembalance.products', 'Products');
+    if (phase === 'done' && !props.headLeft && !props.headRight) {
+      headL = outcome.leftover > 0
+        ? chemStageFill(tr('stem.chembalance.stage_head_leftover', 'Left over: {n}'), 'n', outcome.leftover)
+        : tr('stem.chembalance.stage_head_all_used', 'Reactants: all used');
+      headR = outcome.missing > 0
+        ? chemStageFill(tr('stem.chembalance.stage_head_missing', 'Missing: {n}'), 'n', outcome.missing)
+        : tr('stem.chembalance.stage_head_complete', 'Products: complete');
+    }
+    var kids = [];
+    ['left', 'right'].forEach(function(side) {
+      var p = layout.panels[side];
+      kids.push(h('rect', { key: 'panel-' + side, x: p.x + 1, y: p.y + 1, width: p.w - 2, height: p.h - 2, rx: 12, fill: side === 'left' ? pal.panelL : pal.panelR, stroke: side === 'left' ? pal.lineL : pal.lineR, strokeWidth: 1.5 }));
+      kids.push(h('text', { key: 'head-' + side, x: p.x + p.w / 2, y: p.y + 18, textAnchor: 'middle', fill: pal.ink, style: { fontSize: '12.5px', fontWeight: 800 } }, side === 'left' ? headL : headR));
+      // A side with nothing drawn yet (the bench before the forecast is locked) shows a question mark.
+      if (side === 'right' && !layout.atomsR.length && props.rightUnknown) kids.push(h('text', { key: 'empty-' + side, x: p.x + p.w / 2, y: p.y + p.h / 2 + 18, textAnchor: 'middle', fill: pal.muted, style: { fontSize: '30px', fontWeight: 800 } }, '?'));
+    });
+    var ar = layout.arrow;
+    kids.push(layout.narrow
+      ? h('path', { key: 'arrow', d: 'M' + ar.x1 + ' ' + ar.y1 + ' V' + ar.y2 + ' M' + (ar.x2 - 8) + ' ' + (ar.y2 - 9) + ' L' + ar.x2 + ' ' + ar.y2 + ' L' + (ar.x2 + 8) + ' ' + (ar.y2 - 9), fill: 'none', stroke: pal.arrow, strokeWidth: 3.5, strokeLinecap: 'round', strokeLinejoin: 'round' })
+      : h('path', { key: 'arrow', d: 'M' + ar.x1 + ' ' + ar.y1 + ' H' + ar.x2 + ' M' + (ar.x2 - 10) + ' ' + (ar.y2 - 9) + ' L' + ar.x2 + ' ' + ar.y2 + ' L' + (ar.x2 - 10) + ' ' + (ar.y2 + 9), fill: 'none', stroke: pal.arrow, strokeWidth: 3.5, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+    layout.plus.forEach(function(pl, pi) {
+      kids.push(h('text', { key: 'plus' + pi, x: pl.x, y: pl.y, textAnchor: 'middle', fill: pal.ink, style: { fontSize: '18px', fontWeight: 800 } }, '+'));
+    });
+    layout.captions.forEach(function(cp, ci) {
+      kids.push(h('text', { key: 'cap' + ci, x: cp.x, y: cp.y, textAnchor: 'middle', fill: pal.ink, style: { fontSize: '12.5px', fontWeight: 800 } }, cp.text));
+      if (cp.hidden > 0) {
+        kids.push(h('text', { key: 'cap2' + ci, x: cp.x, y: cp.y + 15, textAnchor: 'middle', fill: pal.muted, style: { fontSize: '12px', fontWeight: 600 } },
+          chemStageFill(tr('stem.chembalance.stage_only_drawn', '(only {n} drawn)'), 'n', cp.drawn)));
+      }
+    });
+    // Products first, so travelling reactant atoms are painted over them.
+    var molNode = function(mol, mi) {
+      var isLeft = mol.side === 'left';
+      var list = isLeft ? layout.atomsL : layout.atomsR;
+      var whole = !moving || (!isLeft && phase === 'done' && mol.atoms.every(function(j) { return !missingSet[j]; }));
+      var parts = [h('rect', { key: 'halo', x: mol.cx - mol.w / 2, y: mol.cy - mol.h / 2, width: mol.w, height: mol.h, rx: Math.min(mol.w, mol.h) / 2, fill: whole ? pal.halo : 'none', stroke: mol.tag === 'leftover' ? pal.warn : pal.haloLine, strokeWidth: mol.tag === 'leftover' ? 2.5 : 1.2, strokeDasharray: whole && mol.tag !== 'leftover' ? undefined : '4 3', opacity: whole ? 1 : 0.7 })];
+      mol.atoms.forEach(function(idx, ai) {
+        var a = list[idx];
+        var col = colorOf(a.el);
+        var fs = fontFor(a.r, a.el);
+        if (isLeft) {
+          var f = frame[idx];
+          var stay = moving && f.leftover;
+          if (moving && !f.leftover) parts.push(h('circle', { key: 'was' + ai, cx: a.x, cy: a.y, r: a.r - 1.5, fill: 'none', stroke: pal.slot, strokeWidth: 1, strokeDasharray: '2 3', opacity: 0.55 }));
+          parts.push(h('g', { key: 'a' + ai, ref: function(node) { nodesRef.current[idx] = node; }, transform: 'translate(' + f.x.toFixed(2) + ' ' + f.y.toFixed(2) + ')', 'data-stage-atom': a.el, 'data-stage-state': stay && phase === 'done' ? 'leftover' : (phase === 'done' ? 'moved' : 'home') },
+            h('circle', { cx: 0, cy: 0, r: a.r - 0.75, fill: col, stroke: pal.atomLine, strokeWidth: 1.5 }),
+            h('text', { x: 0, y: fs * 0.36, textAnchor: 'middle', fill: chemStageInk(col), style: { fontSize: fs + 'px', fontWeight: 800 } }, a.el),
+            // Left over: a dashed warning ring outside the atom (a shape cue, not only a color).
+            stay && phase === 'done' ? h('circle', { cx: 0, cy: 0, r: a.r + 2.5, fill: 'none', stroke: pal.warn, strokeWidth: 2.5, strokeDasharray: '5 3' }) : null
+          ));
+        } else if (!moving) {
+          parts.push(h('g', { key: 'a' + ai, transform: 'translate(' + a.x.toFixed(2) + ' ' + a.y.toFixed(2) + ')', 'data-stage-atom': a.el, 'data-stage-state': 'home' },
+            h('circle', { cx: 0, cy: 0, r: a.r - 0.75, fill: col, stroke: pal.atomLine, strokeWidth: 1.5 }),
+            h('text', { x: 0, y: fs * 0.36, textAnchor: 'middle', fill: chemStageInk(col), style: { fontSize: fs + 'px', fontWeight: 800 } }, a.el)
+          ));
+        } else {
+          parts.push(h('g', { key: 'a' + ai, transform: 'translate(' + a.x.toFixed(2) + ' ' + a.y.toFixed(2) + ')', 'data-stage-atom': a.el, 'data-stage-state': missingSet[idx] ? 'missing' : 'place' },
+            h('circle', { cx: 0, cy: 0, r: a.r - 1.5, fill: pal.halo, stroke: missingSet[idx] && phase === 'done' ? pal.warn : pal.slot, strokeWidth: missingSet[idx] && phase === 'done' ? 2.5 : 1.5, strokeDasharray: '4 3' }),
+            h('text', { x: 0, y: fs * 0.36, textAnchor: 'middle', fill: pal.muted, style: { fontSize: fs + 'px', fontWeight: 800 } }, missingSet[idx] && phase === 'done' ? '?' : a.el)
+          ));
+        }
+      });
+      return h('g', { key: 'm' + mi, 'data-pv-slot': mol.slot, 'data-pv-copy': mol.copy, 'data-pv-atoms': mol.k, 'data-pv-side': mol.side }, parts);
+    };
+    layout.mols.forEach(function(mol, mi) { if (mol.side === 'right') kids.push(molNode(mol, mi)); });
+    layout.mols.forEach(function(mol, mi) { if (mol.side === 'left') kids.push(molNode(mol, mi)); });
+
+    var texts = props.texts || {};
+    var outcomeText = texts.done || chemStageOutcomeText(outcome, tr);
+    var srNow = String(props.srLabel || '') + (phase === 'done' ? ' ' + tr('stem.chembalance.stage_sr_after', 'After rearranging:') + ' ' + outcomeText : '');
+    var statusText = phase === 'done' ? outcomeText
+      : phase === 'running' ? (texts.running || tr('stem.chembalance.stage_running', 'The molecules come apart. Each atom moves to a place in the products.'))
+        : (props.idleHint || tr('stem.chembalance.stage_idle_hint', 'Press the button to see where each atom goes.'));
+    var btnBase = 'min-h-[44px] px-4 py-2 rounded-lg text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ';
+    return h('div', { ref: wrapRef, 'data-cb-fig': 'stage', 'data-stage-phase': phase, 'data-stage-narrow': layout.narrow ? 'true' : 'false' },
+      h('svg', { viewBox: '0 0 ' + layout.W + ' ' + layout.H, role: 'img', 'aria-label': srNow, style: { width: '100%', maxWidth: Math.round(layout.W * (layout.narrow ? 1.15 : 1.5)) + 'px', height: 'auto', display: 'block', margin: '0 auto' } }, kids),
+      scene.capped && h('p', { className: 'mt-1 text-xs font-bold text-slate-700 text-center' },
+        tr('stem.chembalance.stage_capped_note', 'Too many atoms to draw every molecule. The counts still use all of them. Use smaller numbers to watch the atoms move.')),
+      (canRun || phase === 'done') && h('div', { className: 'mt-2 flex flex-wrap items-center justify-center gap-2' },
+        phase !== 'done' && h('button', { type: 'button', disabled: phase === 'running', onClick: start, 'data-testid': 'chem-stage-run', className: btnBase + 'bg-indigo-700 text-white hover:bg-indigo-800 focus-visible:ring-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed' },
+          phase === 'running' ? tr('stem.chembalance.stage_btn_running', 'Rearranging…') : (props.runLabel || tr('stem.chembalance.stage_btn_run', '▶ Rearrange the atoms'))),
+        phase === 'done' && h('button', { type: 'button', onClick: function() { stopLoop(); setRun({ phase: 'idle', key: '' }); }, 'data-testid': 'chem-stage-reset', className: btnBase + 'bg-white text-slate-800 border border-slate-400 hover:bg-slate-100 focus-visible:ring-indigo-700' },
+          tr('stem.chembalance.stage_btn_reset', '↺ Back to the start')),
+        phase === 'done' && h('button', { type: 'button', onClick: function() { setRun({ phase: 'idle', key: '' }); start(); }, 'data-testid': 'chem-stage-again', className: btnBase + 'bg-indigo-700 text-white hover:bg-indigo-800 focus-visible:ring-indigo-700' },
+          tr('stem.chembalance.stage_btn_again', '▶ Run again'))
+      ),
+      // Nothing to animate (one side is empty): say the outcome in words when the caller has one.
+      (canRun || phase === 'done' || (props.canRun !== false && !scene.capped && texts.done)) && h('p', { role: 'status', 'aria-live': 'polite', 'data-testid': 'chem-stage-status', className: 'mt-2 text-sm font-bold text-center ' + (phase === 'done' ? (outcome.balanced ? 'text-emerald-800' : 'text-amber-900') : 'text-slate-700') }, canRun || phase === 'done' ? statusText : texts.done)
+    );
+  }
+
   // Count-up display for the optional speed challenge. This is a component so
   // its interval has React lifecycle cleanup and never imposes a response limit.
+  // ═══ Round-2 pictures (2026-11-29): orbital boxes, periodic color-by, dilution dots, ═══
+  // ═══ Gibbs line, galvanic cell. Every quantity drawn comes from the function or the ═══
+  // ═══ data table that prints the number beside it; nothing here adds a new fact.     ═══
+  var CHEM_SUP_DIGITS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
+  var CHEM_ORBITALS_PER = { s: 1, p: 3, d: 5, f: 7 };   // the block guide's "1 / 3 / 5 / 7 orbitals"
+
+  function chemAllElements() {
+    return ELEMENT_DB.concat(ELEMENT_DB_2).concat(ELEMENT_DB_3).concat(ELEMENT_DB_4);
+  }
+  function chemElementConfigLookup(sym) {
+    var all = chemAllElements();
+    for (var i = 0; i < all.length; i++) if (all[i].sym === sym) return all[i].config || null;
+    return null;
+  }
+  // '[Ar]3d⁵ 4s¹' -> [{label:'1s', n:1, l:'s', e:2}, ...]. A noble-gas core is expanded from
+  // that gas's OWN configuration in the same table (lookup(sym) -> string), so the boxes never
+  // show a configuration the data does not hold. null when anything is unreadable.
+  function chemExpandConfig(config, lookup, depth) {
+    depth = depth || 0;
+    if (typeof config !== 'string' || !config.trim() || depth > 4) return null;
+    var s = config.trim(), out = [];
+    var core = /^\[([A-Z][a-z]?)\]/.exec(s);
+    if (core) {
+      var inner = chemExpandConfig(typeof lookup === 'function' ? lookup(core[1]) : null, lookup, depth + 1);
+      if (!inner) return null;
+      out = inner.slice();
+      s = s.slice(core[0].length);
+    }
+    var re = /([1-7])([spdf])([⁰¹²³⁴-⁹]+|[0-9]+)/g, m, used = '';
+    while ((m = re.exec(s)) !== null) {
+      var e = Number(m[3].split('').map(function(ch) { return _ownGet(CHEM_SUP_DIGITS, ch, ch); }).join(''));
+      if (!(e > 0) || e > 2 * CHEM_ORBITALS_PER[m[2]]) return null;
+      var label = m[1] + m[2];
+      if (out.some(function(o) { return o.label === label; })) return null;   // a subshell listed twice
+      out.push({ label: label, n: Number(m[1]), l: m[2], e: e });
+      used += m[0];
+    }
+    if (s.replace(/\s+/g, '') !== used || !out.length) return null;
+    return out;
+  }
+  // One subshell -> electrons per orbital box (0, 1 or 2): one per box first, then pairs.
+  function chemOrbitalBoxes(sub) {
+    var k = (sub && _ownGet(CHEM_ORBITALS_PER, sub.l, 0)) || 0, boxes = [];
+    for (var i = 0; i < k; i++) boxes.push(0);
+    var e = Math.max(0, Math.min(2 * k, Math.round(Number(sub && sub.e) || 0)));
+    for (var j = 0; j < e; j++) boxes[j % k] += 1;
+    return boxes;
+  }
+  function chemSupNumber(n) {
+    var map = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+    return String(n).split('').map(function(ch) { return /[0-9]/.test(ch) ? map[Number(ch)] : ch; }).join('');
+  }
+
+  // Periodic "color by": values come only from this file's tables. No value -> null (drawn hatched).
+  var CHEM_COLOR_BY = {
+    en: { label: 'Electronegativity', unit: '', source: 'Data Tables' },
+    mp: { label: 'Melting point', unit: '°C', source: 'Element Encyclopedia' },
+    density: { label: 'Density', unit: 'g/cm³', source: 'Element Encyclopedia' },
+    mass: { label: 'Atomic mass', unit: '', source: 'Element Encyclopedia' }
+  };
+  function chemPeriodicValues(prop) {
+    var all = chemAllElements(), values = {}, min = Infinity, max = -Infinity, count = 0;
+    var en = {};
+    if (prop === 'en') (CHEM_DATA_TABLES.electronegativity || []).forEach(function(r) { if (r && typeof r.value === 'number') en[r.elem] = r.value; });
+    all.forEach(function(el) {
+      var v = prop === 'en' ? _ownGet(en, el.sym, null) : (prop === 'mp' || prop === 'density' || prop === 'mass') ? el[prop] : null;
+      if (typeof v !== 'number' || !isFinite(v)) { values[el.z] = null; return; }
+      values[el.z] = v; count++;
+      if (v < min) min = v;
+      if (v > max) max = v;
+    });
+    return { values: values, min: count ? min : NaN, max: count ? max : NaN, count: count };
+  }
+  function chemHeatT(v, min, max) {
+    if (typeof v !== 'number' || !isFinite(v) || !isFinite(min) || !isFinite(max)) return null;
+    return max > min ? (v - min) / (max - min) : 0.5;
+  }
+  // Sequential ramp, pale yellow -> orange -> dark brown. t outside 0..1 is clamped.
+  function chemHeatColor(t) {
+    var stops = [[254, 249, 195], [251, 146, 60], [124, 45, 18]];
+    t = !(t > 0) ? 0 : (t > 1 ? 1 : t);
+    var seg = t < 0.5 ? 0 : 1, u = t < 0.5 ? t / 0.5 : (t - 0.5) / 0.5;
+    var a = stops[seg], b = stops[seg + 1];
+    return '#' + [0, 1, 2].map(function(i) { var c = Math.round(a[i] + (b[i] - a[i]) * u); return (c < 16 ? '0' : '') + c.toString(16); }).join('');
+  }
+  // Short form fits a table cell; long form (legend, selected element, cell label) keeps 3 figures.
+  function chemFmtProp(prop, v, long) {
+    if (typeof v !== 'number' || !isFinite(v)) return '';
+    var a = Math.abs(v), s;
+    if (prop === 'en') s = v.toFixed(1);
+    else if (prop === 'mp') s = String(Math.round(v));
+    else if (prop === 'density') s = a >= 1 ? v.toFixed(2) : (a >= 0.01 ? v.toFixed(3) : (long ? String(+v.toPrecision(3)) : '<0.01'));
+    else s = String(+v.toPrecision(3));
+    return s.replace(/^-/, '−');
+  }
+
+  // Dilution: the SAME solute dots in both beakers; liquid heights on one volume scale.
+  var CHEM_DIL_DOTS = 24;
+  function chemDilSeed(i) { var x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+  function chemDotsIn(rect, n, seedBase) {
+    var w = Math.max(1, rect.x1 - rect.x0), hh = Math.max(1, rect.y1 - rect.y0);
+    var cell = Math.sqrt(w * hh / n);
+    var cols = Math.max(1, Math.min(n, Math.round(w / cell))), rows = Math.ceil(n / cols);
+    var cw = w / cols, ch = hh / rows;
+    var r = Math.max(1.5, Math.min(4.5, Math.min(cw, ch) / 2.4));
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var c = i % cols, rr = Math.floor(i / cols);
+      var jx = (chemDilSeed(seedBase + i) - 0.5) * Math.max(0, cw - 2 * r) * 0.7;
+      var jy = (chemDilSeed(seedBase + i + 101) - 0.5) * Math.max(0, ch - 2 * r) * 0.7;
+      pts.push({ x: rect.x0 + cw * (c + 0.5) + jx, y: rect.y1 - ch * (rr + 0.5) + jy });
+    }
+    return { pts: pts, r: r };
+  }
+  function chemDilutionPicture(m1, v1, m2) {
+    var v2 = dilutionSolve('v2', { m1: m1, v1: v1, m2: m2 });
+    if (!(isFinite(v2) && v2 > 0) || !(v2 >= v1)) return null;   // dilution cannot make it stronger
+    var moles = m1 * v1 / 1000;                                   // mol/L x mL / 1000
+    var G = { W: 300, H: 168, rim: 18, bottom: 128, fill: 100, L: [24, 120], R: [180, 276] };
+    var hStock = G.fill * v1 / v2, hAfter = G.fill;
+    // A sliver under 2 units would vanish; it is drawn 2 units tall (the labels carry the numbers).
+    var drawStock = Math.max(2, hStock);
+    var stockRect = { x0: G.L[0] + 3, x1: G.L[1] - 3, y0: G.bottom - drawStock, y1: G.bottom - 0.5 };
+    var afterRect = { x0: G.R[0] + 3, x1: G.R[1] - 3, y0: G.bottom - hAfter, y1: G.bottom - 0.5 };
+    var a = chemDotsIn(stockRect, CHEM_DIL_DOTS, 11), b = chemDotsIn(afterRect, CHEM_DIL_DOTS, 57);
+    return {
+      G: G, v2: v2, moles: moles, perDot: moles / CHEM_DIL_DOTS, dots: CHEM_DIL_DOTS,
+      stock: { h: hStock, drawH: drawStock, rect: stockRect, pts: a.pts, r: a.r },
+      after: { h: hAfter, rect: afterRect, pts: b.pts, r: b.r },
+      // dots per unit of liquid height: the picture's own concentration, for the tests
+      densityRatio: (CHEM_DIL_DOTS / Math.max(1e-9, hStock)) / (CHEM_DIL_DOTS / hAfter)
+    };
+  }
+
+  // Gibbs: dG(T) = dH - T dS drawn over the slider's own range.
+  var CHEM_GIBBS_TRANGE = [100, 1500];
+  function chemGibbsGraph(dhKJ, dsJ, tempK) {
+    var W = 340, H = 196, pad = { l: 50, r: 14, t: 16, b: 34 };
+    var T0 = CHEM_GIBBS_TRANGE[0], T1 = CHEM_GIBBS_TRANGE[1];
+    var g0 = gibbsFreeEnergy(dhKJ, dsJ, T0), g1 = gibbsFreeEnergy(dhKJ, dsJ, T1);
+    if (!isFinite(g0) || !isFinite(g1)) return null;
+    var gMin = Math.min(g0, g1, 0), gMax = Math.max(g0, g1, 0);
+    var span = (gMax - gMin) || 1;
+    gMin -= span * 0.1; gMax += span * 0.1;
+    var xOf = function(T) { return pad.l + (T - T0) / (T1 - T0) * (W - pad.l - pad.r); };
+    var yOf = function(g) { return pad.t + (gMax - g) / (gMax - gMin) * (H - pad.t - pad.b); };
+    var tNow = Number(tempK);
+    if (!isFinite(tNow)) tNow = 298;
+    tNow = Math.max(T0, Math.min(T1, tNow));
+    var gNow = gibbsFreeEnergy(dhKJ, dsJ, tNow);
+    var cross = gibbsCrossoverK(dhKJ, dsJ);
+    var line = [];
+    for (var i = 0; i <= 28; i++) { var T = T0 + (T1 - T0) * i / 28; line.push([xOf(T), yOf(gibbsFreeEnergy(dhKJ, dsJ, T))]); }
+    return {
+      W: W, H: H, pad: pad, T0: T0, T1: T1, gMin: gMin, gMax: gMax, line: line, zeroY: yOf(0),
+      xOf: xOf, yOf: yOf,
+      marker: { T: tNow, g: gNow, x: xOf(tNow), y: yOf(gNow) },
+      cross: (isFinite(cross) && cross >= T0 && cross <= T1) ? { T: cross, x: xOf(cross) } : null
+    };
+  }
+
+  // Galvanic cell picture: the model picks the roles; the anode is always drawn on the left.
+  function chemCoupleShort(key) {
+    var sub = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
+    var supSign = { '+': '⁺', '-': '⁻' };
+    return String(key || '').split('/').map(function(tok) {
+      var m = /^([A-Za-z]+)([0-9]*)([+-]?)$/.exec(tok);
+      if (!m) return tok;
+      if (m[3]) return m[1] + (m[2] ? chemSupNumber(m[2]) : '') + supSign[m[3]];
+      return m[1] + m[2].split('').map(function(ch) { return sub[ch]; }).join('');
+    }).join('/');
+  }
+  function chemCellPicture(keyA, keyB) {
+    var a = _ownGet(STANDARD_REDUCTION, keyA, null), b = _ownGet(STANDARD_REDUCTION, keyB, null);
+    if (!a || !b) return null;
+    var roles = assignElectrodes(keyA, keyB);
+    if (!roles) return { same: true, left: { key: keyA, slot: 'A', e: a.e }, right: { key: keyB, slot: 'B', e: b.e }, volts: 0, electronsFlow: false };
+    var eCell = cellPotential(roles.cathode, roles.anode);
+    return {
+      same: false,
+      left: { key: roles.anode, slot: roles.anode === keyA ? 'A' : 'B', e: STANDARD_REDUCTION[roles.anode].e, role: 'anode' },
+      right: { key: roles.cathode, slot: roles.cathode === keyA ? 'A' : 'B', e: STANDARD_REDUCTION[roles.cathode].e, role: 'cathode' },
+      volts: eCell, electronsFlow: eCell > 0
+    };
+  }
+
+  // ═══ Round-3 pictures (2026-11-29): the kinetics energy spread, the history timeline and ═══
+  // ═══ the AP unit weights. Each one draws the sub-tool's own function or data field.      ═══
+  var CHEM_KIN_T_RANGE = [-20, 200];   // the temperature slider's own ends, °C
+  var CHEM_KIN_EA_RANGE = [10, 150];   // the Ea slider's own ends, kJ/mol
+  // Saved state is input: clamp it onto the sliders so no number or picture can show NaN.
+  function chemKinState(raw) {
+    var src = raw && typeof raw === 'object' ? raw : {};
+    var num = function(v, lo, hi, dflt) {
+      if (v === null || v === '' || typeof v === 'boolean' || typeof v === 'object') return dflt;
+      var n = Number(v);
+      if (!isFinite(n)) return dflt;
+      return n < lo ? lo : (n > hi ? hi : n);
+    };
+    return {
+      eaKJ: num(src.eaKJ, CHEM_KIN_EA_RANGE[0], CHEM_KIN_EA_RANGE[1], 50),
+      tempC: num(src.tempC, CHEM_KIN_T_RANGE[0], CHEM_KIN_T_RANGE[1], 25),
+      catalyst: !!src.catalyst
+    };
+  }
+  // A catalyst lowers Ea; it does not change A or the temperature.
+  function chemKinEffEa(state) { return state.catalyst ? Math.max(5, state.eaKJ - 25) : state.eaKJ; }
+  // "1.74e-7 %" is true but unreadable; "about 1 in 574 million collisions" can be held.
+  function chemKinOdds(f) {
+    if (!isFinite(f) || f <= 0) return '--';
+    if (f >= 0.01) return (f * 100).toFixed(1) + '% of collisions';
+    var oneIn = 1 / f;
+    if (oneIn >= 1e15) return 'fewer than 1 in a quadrillion collisions';
+    return 'about 1 in ' + Math.round(oneIn).toLocaleString('en-US') + ' collisions';
+  }
+  function chemOddsTick(dec, allWord) {
+    if (dec === 0) return allWord || 'all';
+    if (dec <= 2) return '1 in ' + Math.pow(10, dec);
+    return '1 in 10' + chemSupNumber(String(dec));
+  }
+  // The energy spread behind arrheniusFraction: the share of molecules with at least E is
+  // arrheniusFraction(E, T), so the curve of how many have each energy is that share / RT.
+  // Linear view: the area past Ea, over the whole area, is the printed share. Log view: the
+  // line's depth where it meets Ea is that same share, in powers of ten. One x axis (kJ/mol)
+  // for both. The right edge sits 10 RT (at the slider's hottest) past Ea, so the part of
+  // the curve beyond the picture is under e^-10 of the shaded share at every setting.
+  function chemEnergySpread(eaRawKJ, effEaKJ, tempK) {
+    var ea0 = Number(eaRawKJ), ea = Number(effEaKJ), T = Number(tempK);
+    if (!isFinite(ea0) || !isFinite(ea) || !isFinite(T) || ea0 <= 0 || ea <= 0 || T <= 0) return null;
+    var tMin = CHEM_KIN_T_RANGE[0] + 273.15, tMax = CHEM_KIN_T_RANGE[1] + 273.15;
+    var rt = ARRH_R * T / 1000, rtMin = ARRH_R * tMin / 1000, rtMax = ARRH_R * tMax / 1000;
+    var X = Math.max(ea0, ea) + 10 * rtMax;
+    var W = 340, px0 = 70, px1 = W - 14;
+    var xOf = function(E) { return px0 + E / X * (px1 - px0); };
+    // Linear view. Height 1 = the curve's top at the slider's coldest temperature, so a warmer
+    // curve is lower and wider with the same area (the same molecules).
+    var top1 = 30, bot1 = 128;
+    var y1 = function(E) { return bot1 - (rtMin / rt) * arrheniusFraction(E, T) * (bot1 - top1); };
+    var es = [];
+    for (var i = 0; i <= 240; i++) es.push(X * i / 240);
+    if (es.indexOf(ea) < 0) es.push(ea);
+    es.sort(function(a, b) { return a - b; });
+    var curve = es.map(function(E) { return [xOf(E), y1(E)]; });
+    var past = es.filter(function(E) { return E >= ea; }).map(function(E) { return [xOf(E), y1(E)]; });
+    var shade = [[xOf(ea), bot1]].concat(past).concat([[xOf(X), bot1]]);
+    var area = function(list) {
+      var s = 0;
+      for (var k = 1; k < list.length; k++) s += (list[k][0] - list[k - 1][0]) * ((bot1 - list[k][1]) + (bot1 - list[k - 1][1])) / 2;
+      return s;
+    };
+    var areaAll = area(curve), areaPast = area(past);
+    var frac = arrheniusFraction(ea, T);
+    // Log view. Depth in powers of ten, deep enough for this Ea at the coldest slider stop.
+    var top2 = 24, bot2 = 156;
+    var decOf = function(E) { return -Math.log10(arrheniusFraction(E, T)); };
+    var dec0 = -Math.log10(arrheniusFraction(ea0, tMin));
+    var step = 20, steps = [1, 2, 5, 10, 20];
+    // At most about five grid lines, so their 13.6-unit labels never touch on a phone.
+    for (var si = 0; si < steps.length; si++) if (Math.ceil(dec0 / steps[si]) <= 4) { step = steps[si]; break; }
+    var K = Math.max(step, Math.ceil(dec0 / step) * step);
+    // Room under the deepest marker for its label.
+    while ((K - dec0) / K * (bot2 - top2) < 20) K += step;
+    var y2 = function(dec) { return top2 + dec / K * (bot2 - top2); };
+    var slope = decOf(X) / X;   // powers of ten per kJ/mol: a straight line in this view
+    var eEnd = Math.min(X, K / slope);
+    var grid = [];
+    for (var g = 0; g <= K; g += step) grid.push({ dec: g, y: y2(g) });
+    var tickStep = 50, tSteps = [10, 20, 25, 50];
+    for (var ti = 0; ti < tSteps.length; ti++) if (X / tSteps[ti] <= 5) { tickStep = tSteps[ti]; break; }
+    var xTicks = [];
+    for (var e = 0; e <= X; e += tickStep) xTicks.push({ E: e, x: xOf(e) });
+    return {
+      W: W, px0: px0, px1: px1, X: X, T: T, rt: rt, ea: ea, ea0: ea0, frac: frac, xOf: xOf, xTicks: xTicks,
+      spread: { H: 166, top: top1, bot: bot1, curve: curve, shade: shade, areaAll: areaAll, areaPast: areaPast,
+        share: areaAll > 0 ? areaPast / areaAll : 0, visible: areaPast >= 2 },
+      log: { H: 198, top: top2, bot: bot2, K: K, step: step, grid: grid, dec: decOf(ea),
+        line: [[xOf(0), y2(0)], [xOf(eEnd), y2(decOf(eEnd))]],
+        marker: { x: xOf(ea), y: y2(decOf(ea)) },
+        rawMarker: ea0 !== ea ? { x: xOf(ea0), y: y2(decOf(ea0)) } : null }
+    };
+  }
+
+  // The first candidate spot whose text box stays inside `bounds`, clear of every box in `avoid`
+  // and of the straight segment `seg` ([[x1, y1], [x2, y2]]). A box runs from y-12 to y+4 and
+  // is `w` wide to the right (anchor start) or left (anchor end) of x. null = nowhere free.
+  function chemFreeSpot(cands, w, avoid, seg, bounds) {
+    for (var i = 0; i < (cands || []).length; i++) {
+      var c = cands[i];
+      var b = { x0: c.anchor === 'end' ? c.x - w : c.x, x1: c.anchor === 'end' ? c.x : c.x + w, y0: c.y - 12, y1: c.y + 4 };
+      if (b.x0 < bounds.x0 || b.x1 > bounds.x1 || b.y0 < bounds.y0 || b.y1 > bounds.y1) continue;
+      var hit = (avoid || []).some(function(a) { return b.x0 < a.x1 && b.x1 > a.x0 && b.y0 < a.y1 && b.y1 > a.y0; });
+      if (!hit && seg && seg[1][0] !== seg[0][0]) {
+        var sx0 = seg[0][0], sy0 = seg[0][1], sx1 = seg[1][0], sy1 = seg[1][1];
+        var lo = Math.max(b.x0, Math.min(sx0, sx1)), hi = Math.min(b.x1, Math.max(sx0, sx1));
+        if (lo <= hi) {
+          var ya = sy0 + (sy1 - sy0) * (lo - sx0) / (sx1 - sx0), yb = sy0 + (sy1 - sy0) * (hi - sx0) / (sx1 - sx0);
+          if (Math.max(ya, yb) > b.y0 - 2 && Math.min(ya, yb) < b.y1 + 2) hit = true;
+        }
+      }
+      if (!hit) return c;
+    }
+    return null;
+  }
+
+  // History timeline: every event placed by its own `year`. One overview on a single scale,
+  // then to-scale panels cut at CHEM_TL_SPLITS, each with its own stated step. Labels that
+  // would touch are pushed apart and joined to their dot by a leader line.
+  var CHEM_TL_SPLITS = [1600, 1900];   // drawing choices, not date claims
+  function chemYearLabel(y) { return y < 0 ? Math.abs(y) + ' BCE' : String(y); }
+  function chemTimelineDodge(ys, lo, hi, pitch) {
+    var out = ys.slice();
+    for (var i = 0; i < out.length; i++) {
+      if (out[i] < lo) out[i] = lo;
+      if (i > 0 && out[i] < out[i - 1] + pitch) out[i] = out[i - 1] + pitch;
+    }
+    if (out.length && out[out.length - 1] > hi) {
+      out[out.length - 1] = hi;
+      for (var j = out.length - 2; j >= 0; j--) if (out[j] > out[j + 1] - pitch) out[j] = out[j + 1] - pitch;
+    }
+    return out;
+  }
+  function chemTruncate(text, maxChars) {
+    var s = String(text || '');
+    if (s.length <= maxChars) return s;
+    var cut = s.slice(0, Math.max(1, maxChars - 1));
+    var sp = cut.lastIndexOf(' ');
+    if (sp > maxChars * 0.5) cut = cut.slice(0, sp);
+    return cut.replace(/[\s,.;:—–+-]+$/, '') + '…';
+  }
+  function chemTimeline(list) {
+    var ev = (Array.isArray(list) ? list : []).map(function(e, i) {
+      return { i: i, year: Number(e && e.year), text: String((e && e.event) || '') };
+    }).filter(function(e) { return isFinite(e.year) && Math.abs(e.year) < 1e5 && e.year === Math.round(e.year); });
+    if (!ev.length) return null;
+    ev.sort(function(a, b) { return a.year - b.year || a.i - b.i; });
+    var W = 340, PITCH = 16.5, AX = 74, LX = 88;   // labels are 13.6 units: 12 px or more in a 300 px column
+    var first = ev[0].year, last = ev[ev.length - 1].year;
+    var lo = Math.floor(first / 1000) * 1000, hi = Math.max(last, lo + 10);   // the line ends at the last event
+    var splits = CHEM_TL_SPLITS.filter(function(s) { return s > first && s <= last; });
+    var nice = function(raw, list2) { for (var k = 0; k < list2.length; k++) if (list2[k] >= raw) return list2[k]; return list2[list2.length - 1]; };
+    var STEPS = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
+    // Overview: the whole span on one scale.
+    var ox0 = 14, ox1 = W - 14;
+    var xo = function(y) { return ox0 + (y - lo) / (hi - lo) * (ox1 - ox0); };
+    var oStep = nice((hi - lo) / 4, STEPS), oTicks = [];
+    for (var t = Math.ceil(lo / oStep) * oStep; t <= hi; t += oStep) oTicks.push({ year: t, x: xo(t) });
+    var edges = [lo].concat(splits).concat([hi]), bands = [];
+    for (var bi = 0; bi < edges.length - 1; bi++) bands.push({ id: 'ABCDEFG'.charAt(bi), lo: edges[bi], hi: edges[bi + 1] });
+    var panels = bands.map(function(b) {
+      var items = ev.filter(function(e) { return e.year >= b.lo && (e.year < b.hi || (b.hi === hi && e.year <= hi)); });
+      var top = 12, plotH = Math.max(120, (items.length + 2) * PITCH), bot = top + plotH;
+      var yOf = function(y) { return top + (y - b.lo) / (b.hi - b.lo) * plotH; };
+      var ys = items.map(function(e) { return yOf(e.year); });
+      var ls = chemTimelineDodge(ys, top, bot, PITCH);
+      var step2 = nice((b.hi - b.lo) / 6, STEPS), ticks = [];
+      for (var t2 = Math.ceil(b.lo / step2) * step2; t2 <= b.hi; t2 += step2) ticks.push({ year: t2, y: yOf(t2) });
+      return {
+        id: b.id, lo: b.lo, hi: b.hi, step: step2, top: top, bot: bot, H: bot + 12, perYear: plotH / (b.hi - b.lo),
+        ticks: ticks,
+        items: items.map(function(e, k) {
+          var yl = chemYearLabel(e.year);
+          var room = W - 4 - LX - (yl.length + 1) * 8;
+          return { i: e.i, year: e.year, yearText: yl, full: e.text, text: chemTruncate(e.text, Math.max(8, Math.floor(room / 7))), y: ys[k], ly: ls[k] };
+        })
+      };
+    });
+    return {
+      W: W, AX: AX, LX: LX, PITCH: PITCH, lo: lo, hi: hi, splits: splits, count: ev.length,
+      overview: { H: 64, x0: ox0, x1: ox1, xOf: xo, ticks: oTicks, marks: ev.map(function(e) { return { year: e.year, x: xo(e.year) }; }) },
+      panels: panels
+    };
+  }
+
+  // AP Chemistry: each unit's own `weight` text ("7-9%") read as a range. Nothing is added.
+  function chemApWeights(units) {
+    var rows = (Array.isArray(units) ? units : []).map(function(u, i) {
+      var w = String((u && u.weight) || '');
+      var m = /^\s*(\d+(?:\.\d+)?)\s*(?:[-–]\s*(\d+(?:\.\d+)?))?\s*%\s*$/.exec(w);
+      var lo = m ? Number(m[1]) : null, hi = m ? Number(m[2] != null ? m[2] : m[1]) : null;
+      var ok = !!m && hi >= lo && hi <= 100;
+      return { i: i, unit: u && u.unit, title: String((u && u.title) || ''), weight: w, lo: ok ? lo : null, hi: ok ? hi : null, ok: ok };
+    });
+    var good = rows.filter(function(r) { return r.ok; });
+    var sumLo = good.reduce(function(s, r) { return s + r.lo; }, 0);
+    var sumHi = good.reduce(function(s, r) { return s + r.hi; }, 0);
+    var maxHi = good.reduce(function(m2, r) { return Math.max(m2, r.hi); }, 0);
+    var scale = Math.max(5, Math.ceil(maxHi / 5) * 5);
+    rows.forEach(function(r) { if (r.ok) { r.loPct = r.lo / scale * 100; r.rangePct = (r.hi - r.lo) / scale * 100; } });
+    var ticks = [];
+    for (var t = 0; t <= scale; t += 5) ticks.push(t);
+    return { rows: rows, sumLo: sumLo, sumHi: sumHi, scale: scale, ticks: ticks, missing: rows.length - good.length };
+  }
+
+  // Famous reactions: draw only an equation the reaction stage can read AND whose every
+  // symbol is a real element ("ADP + Pi → ATP" parses as A, D, P, Pi, T: not drawn).
+  var chemElementSymbolSet = null;
+  function chemFamousStage(equation) {
+    var parsed = chemStageParseEquation(equation);
+    if (!parsed) return null;
+    if (!chemElementSymbolSet) {
+      chemElementSymbolSet = Object.create(null);
+      chemAllElements().forEach(function(e) { if (e && e.sym) chemElementSymbolSet[e.sym] = true; });
+    }
+    var real = parsed.left.concat(parsed.right).every(function(sp) {
+      return sp.atoms.length > 0 && sp.atoms.every(function(a) { return chemElementSymbolSet[a.el] === true; });
+    });
+    // "3O₂ + UV → 2O₃" reads UV as uranium + vanadium; a listed reaction that does not balance
+    // as written is not a set of formulas, so it is not drawn either. Nor is one too big for the
+    // stage to draw every molecule (octane: 25 O₂), whose note asks for smaller numbers.
+    if (!real) return null;
+    var scene = chemStageScene(parsed.left, parsed.right);
+    return chemStageOutcome(scene).balanced && !scene.capped ? parsed : null;
+  }
+
   var ChemBalanceElapsedTimer = function(props) {
     var React = props.React;
     var h = React.createElement;
@@ -5441,6 +6554,9 @@
         var numSlots = preset.target.length;
         var coeffs = (Array.isArray(d.coefficients) ? d.coefficients : []).slice(0, numSlots);
         while (coeffs.length < numSlots) coeffs.push(1);
+        // Saved state is input: every coefficient becomes a whole number from 1 to 12, so a
+        // stored "banana", 0 or 1e9 cannot print NaN or ask the picture for a billion molecules.
+        coeffs = coeffs.map(chemStageCoef);
         var showHints = d.showHints || false;
         var rtypeInfo = null;
         if (preset.rtype) {
@@ -5481,50 +6597,7 @@
           list.forEach(function(a) { for (var k = 0; k < a.n; k++) els.push(a.el); });
           return els;
         };
-        // Concentric packing in units of the atom radius: 1 centre, then ring r at
-        // radius 2r holding 6r atoms (its circumference just fits them). Capacity
-        // after R rings is 1 + 3R(R+1), so BOTH helpers below derive from that one
-        // formula and add rings for as long as atoms remain.
-        //
-        // They used to be two hand-written tables - rings capped at 3, positions
-        // capped at [6,12,18] - which silently DROPPED any atom past the 37th
-        // instead of failing. Nothing would have caught it: the picture would just
-        // have been quietly wrong. The bank's biggest molecule is glucose at 24
-        // atoms today, but this bank has been extended before.
-        var pvRings = function(k) {
-          var R = 0;
-          while (1 + 3 * R * (R + 1) < k) R++;
-          return R;
-        };
-        var pvPositions = function(k) {
-          if (k <= 1) return [[0, 0]];
-          if (k === 2) return [[-1, 0], [1, 0]];
-          if (k === 3) return [[0, -1.15], [-1, 0.6], [1, 0.6]];
-          var pos = [[0, 0]];
-          var left = k - 1;
-          for (var ring = 1; left > 0; ring++) {
-            var count = Math.min(6 * ring, left);
-            var rad = 2 * ring;
-            for (var j = 0; j < count; j++) {
-              var ang = -Math.PI / 2 + (2 * Math.PI * j) / count;
-              pos.push([rad * Math.cos(ang), rad * Math.sin(ang)]);
-            }
-            left -= count;
-          }
-          return pos;   // length === k, always
-        };
-        // Label ink chosen by relative luminance (WCAG), not by a hand-kept list of
-        // "light" elements — the palette has 19 entries and a list drifts out of date.
-        var pvInk = function(hex) {
-          var c = String(hex || '').replace('#', '');
-          if (c.length !== 6) return '#ffffff';
-          var ch = [0, 2, 4].map(function(i) {
-            var v = parseInt(c.slice(i, i + 2), 16) / 255;
-            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-          });
-          var L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
-          return (L + 0.05) / 0.05 > 4.5 ? '#0f172a' : '#ffffff';
-        };
+        // pvRings, pvPositions and pvInk now live at file scope beside the reaction stage.
         var pvSlotMass = function(slot) {
           var m = 0;
           Object.keys(preset.atoms).forEach(function(el) {
@@ -5540,76 +6613,31 @@
           else massRight += coeffs[pmi] * pvSlotMass(pmi);
         }
 
-        // ── Reaction-type particle pictograms (the 5 patterns, drawn) ────────
-        // Letters are the textbook placeholders (A, B, C, D). Combustion uses the
-        // real methane equation so the picture is balanced, not just a pattern.
-        var RXN_GLYPHS = {
-          synthesis:     { left: [['A'], ['B']],                                   right: [['A', 'B']] },
-          decomposition: { left: [['A', 'B']],                                     right: [['A'], ['B']] },
-          single:        { left: [['A'], ['B', 'C']],                              right: [['A', 'C'], ['B']] },
-          double:        { left: [['A', 'B'], ['C', 'D']],                         right: [['A', 'D'], ['C', 'B']] },
-          combustion:    { left: [['H', 'H', 'C', 'H', 'H'], ['O', 'O'], ['O', 'O']], right: [['O', 'C', 'O'], ['H', 'O', 'H'], ['H', 'O', 'H']] }
-        };
-        // Darkened from the tool's usual tints: these carry white 9px labels, which need 4.5:1.
+        // ── Reaction-type particle pictures (the 5 patterns, drawn on the reaction stage) ──
+        // Letters are the textbook placeholders (A, B, C, D), parsed from each type's own
+        // pattern text. Combustion uses the real methane equation so the picture is
+        // balanced, not just a pattern.
+        // Darkened from the tool's usual tints: these carry white labels, which need 4.5:1.
         var RXN_GLYPH_FILL = { A: '#047857', B: '#0369a1', C: '#b45309', D: '#6d28d9' };
+        var rxnStageSpecies = function(list) {
+          return list.map(function(sp) {
+            return { label: sp.label, count: sp.count, atoms: sp.atoms, caption: sp.count === 1 ? sp.label : '' };
+          });
+        };
         var renderReactionPattern = function(rt) {
-          var spec = _ownGet(RXN_GLYPHS, rt.id, null);
-          if (!spec) return null;
-          var R = 9, STEP = 16, GAP_PLUS = 18, GAP_ARROW = 30, PAD = 6, Hh = 30;
           var isCombustion = rt.id === 'combustion';
-          var fillFor = function(letter) { return isCombustion ? _ownGet(atomColors, letter, '#94a3b8') : _ownGet(RXN_GLYPH_FILL, letter, '#94a3b8'); };
-          var glossId = 'chem-rxn-gloss-' + rt.id;
-          var kids = [];
-          if (!ctx.isContrast) {
-            kids.push(h('defs', { key: 'defs' },
-              h('radialGradient', { id: glossId, cx: '32%', cy: '28%', r: '68%' },
-                h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: '0.62' }),
-                h('stop', { offset: '42%', stopColor: '#ffffff', stopOpacity: '0.14' }),
-                h('stop', { offset: '78%', stopColor: '#0f172a', stopOpacity: '0.06' }),
-                h('stop', { offset: '100%', stopColor: '#0f172a', stopOpacity: '0.32' })
-              )
-            ));
-          }
-          var x = PAD;
-          var draw = function(groups, side) {
-            groups.forEach(function(g, gi) {
-              if (gi > 0) {
-                kids.push(h('text', { key: side + 'p' + gi, x: x + GAP_PLUS / 2, y: Hh / 2 + 5, textAnchor: 'middle', fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#cbd5e1' : '#64748b'), style: { fontSize: '14px', fontWeight: 'bold' } }, '+'));
-                x += GAP_PLUS;
-              }
-              var w = R * 2 + (g.length - 1) * STEP;
-              if (g.length > 1) {
-                for (var bi = 0; bi < g.length - 1; bi++) {
-                  var bx1 = x + R + bi * STEP, bx2 = x + R + (bi + 1) * STEP;
-                  kids.push(h('line', { key: side + gi + 'b' + bi, x1: bx1, y1: Hh / 2, x2: bx2, y2: Hh / 2, stroke: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#94a3b8' : '#64748b'), strokeWidth: 4, strokeLinecap: 'round' }));
-                  if (!ctx.isContrast) kids.push(h('line', { key: side + gi + 'bh' + bi, className: 'allo-cb-catchlight', style: { animationDelay: ((gi * 0.3 + bi * 0.2) % 2).toFixed(2) + 's' }, x1: bx1, y1: Hh / 2 - 1, x2: bx2, y2: Hh / 2 - 1, stroke: '#e2e8f0', strokeWidth: 1.2, strokeLinecap: 'round', opacity: 0.8 }));
-                }
-              }
-              g.forEach(function(letter, li) {
-                var cx = x + R + li * STEP;
-                var baseFill = fillFor(letter);
-                if (!ctx.isContrast) {
-                  kids.push(h('ellipse', { key: side + gi + 'sh' + li, cx: cx, cy: Hh / 2 + R + 1.5, rx: R * 0.72, ry: 2, fill: isDarkMode ? 'rgba(0,0,0,0.42)' : 'rgba(15,23,42,0.16)' }));
-                }
-                kids.push(h('circle', { key: side + gi + 'c' + li, cx: cx, cy: Hh / 2, r: R, fill: baseFill, stroke: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#cbd5e1' : '#1e293b'), strokeWidth: 1 }));
-                if (!ctx.isContrast) {
-                  kids.push(h('circle', { key: side + gi + 'g' + li, cx: cx, cy: Hh / 2, r: R - 0.5, fill: 'url(#' + glossId + ')', style: { pointerEvents: 'none' } }));
-                  kids.push(h('ellipse', { key: side + gi + 'sp' + li, className: 'allo-cb-catchlight', style: { animationDelay: ((gi * 0.35 + li * 0.2) % 2.4).toFixed(2) + 's' }, cx: cx - R * 0.3, cy: Hh / 2 - R * 0.32, rx: R * 0.28, ry: R * 0.16, fill: '#ffffff', opacity: 0.65, transform: 'rotate(-28 ' + (cx - R * 0.3) + ' ' + (Hh / 2 - R * 0.32) + ')' }));
-                }
-                kids.push(h('text', { key: side + gi + 't' + li, x: cx, y: Hh / 2 + 3.5, textAnchor: 'middle', fill: pvInk(baseFill), style: { fontSize: '9px', fontWeight: 'bold' } }, letter));
-              });
-              x += w;
-            });
-          };
-          draw(spec.left, 'l');
-          if (!ctx.isContrast) kids.push(h('path', { key: 'arrow-g', className: 'allo-cb-eq-beam', d: 'M' + (x + 5) + ' ' + (Hh / 2) + ' H' + (x + GAP_ARROW - 7) + ' M' + (x + GAP_ARROW - 12) + ' ' + (Hh / 2 - 4.5) + ' L' + (x + GAP_ARROW - 6) + ' ' + (Hh / 2) + ' L' + (x + GAP_ARROW - 12) + ' ' + (Hh / 2 + 4.5), fill: 'none', stroke: '#84cc16', strokeWidth: 5.5, strokeLinecap: 'round', strokeLinejoin: 'round', opacity: 0.24 }));
-          kids.push(h('path', { key: 'arrow', d: 'M' + (x + 5) + ' ' + (Hh / 2) + ' H' + (x + GAP_ARROW - 7) + ' M' + (x + GAP_ARROW - 12) + ' ' + (Hh / 2 - 4.5) + ' L' + (x + GAP_ARROW - 6) + ' ' + (Hh / 2) + ' L' + (x + GAP_ARROW - 12) + ' ' + (Hh / 2 + 4.5), fill: 'none', stroke: ctx.isContrast ? '#fde047' : (isDarkMode ? '#a3e635' : '#65a30d'), strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }));
-          x += GAP_ARROW;
-          draw(spec.right, 'r');
-          var W = x + PAD;
           var eqText = isCombustion ? 'CH₄ + 2 O₂ → CO₂ + 2 H₂O' : rt.pattern;
-          return h('div', { className: 'mb-2 rounded-lg bg-white border border-slate-200 px-2 py-1 inline-block max-w-full', style: isDarkMode ? { background: '#0f172a', borderColor: '#475569' } : undefined, 'data-testid': 'chem-rxn-pattern-' + rt.id },
-            h('svg', { viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': __alloT('stem.chembalance.reaction_pattern_sr', 'Particle diagram of the pattern') + ' ' + rt.label + ': ' + eqText + '. ' + __alloT('stem.chembalance.reaction_pattern_sr_note', 'Each circle is an atom; touching circles are one molecule.'), style: { width: W + 'px', maxWidth: '100%', height: 'auto', display: 'block' } }, kids)
+          var parsedPattern = chemStageParseEquation(isCombustion ? 'CH₄ + 2O₂ → CO₂ + 2H₂O' : rt.pattern);
+          if (!parsedPattern) return null;
+          return h('div', { className: 'mb-2 rounded-lg bg-white border border-slate-200 p-2', 'data-testid': 'chem-rxn-pattern-' + rt.id },
+            h(ChemReactionStage, {
+              React: React,
+              scene: chemStageScene(rxnStageSpecies(parsedPattern.left), rxnStageSpecies(parsedPattern.right)),
+              colorOf: function(el) { return isCombustion ? _ownGet(atomColors, el, '#94a3b8') : _ownGet(RXN_GLYPH_FILL, el, '#94a3b8'); },
+              isDark: isDarkMode, isContrast: !!ctx.isContrast, reduceMotion: !!(ctx && ctx.reduceMotion), tr: __alloT,
+              srLabel: __alloT('stem.chembalance.reaction_pattern_sr', 'Particle diagram of the pattern') + ' ' + rt.label + ': ' + eqText + '. ' + __alloT('stem.chembalance.reaction_pattern_sr_note', 'Each circle is an atom; touching circles are one molecule.'),
+              idleHint: __alloT('stem.chembalance.stage_pattern_hint', 'Press the button to watch this pattern happen.')
+            })
           );
         };
 
@@ -5837,7 +6865,7 @@
               cells,
               h('span', { className: 'absolute inset-0 flex items-center justify-center pointer-events-none' },
                 h('span', {
-                  className: 'rounded-full border bg-white/90 px-1.5 py-0.5 text-[0.6875rem] font-black leading-none shadow-sm',
+                  className: 'rounded-full border bg-white/90 px-1.5 py-0.5 text-xs font-black leading-none shadow-sm',
                   style: { color: meta.ink, borderColor: meta.border }
                 }, region.label || region.block)
               )
@@ -5917,7 +6945,7 @@
                       row.regions.map(function(region) { return renderRegion(region, 'p' + row.period); })
                     );
                   }),
-                  h('div', { className: 'my-2 flex items-center gap-2 pl-12 text-[0.6875rem] font-bold text-violet-800' },
+                  h('div', { className: 'my-2 flex items-center gap-2 pl-12 text-xs font-bold text-violet-800' },
                     h('span', { className: 'flex h-5 w-5 items-center justify-center rounded-full bg-violet-100', 'aria-hidden': 'true' }, '\u21B3'),
                     __alloT('stem.chembalance.f_block_pulled_below', 'The f block is pulled below the main table from periods 6 and 7.')),
                   [
@@ -5969,6 +6997,47 @@
               h('p', { className: 'text-xs leading-relaxed text-emerald-950 sm:text-sm' },
                 __alloT('stem.chembalance.sodium_block_example', 'Sodium (Na) sits in period 3, group 1 \u2192 s-block \u2192 its ground-state electron configuration ends in 3s\u00B9.'))
             )
+          );
+        };
+
+        // Orbital boxes drawn from the element's own configuration string (elements 1-30 carry one).
+        var renderOrbitalBoxes = function(element) {
+          var subs = element && element.config ? chemExpandConfig(element.config, chemElementConfigLookup) : null;
+          if (!subs) {
+            return h('p', { 'data-testid': 'chem-orbitals-none', className: 'mt-2 text-xs text-slate-700' },
+              __alloT('stem.chembalance.orbitals_no_config', 'This lab lists electron configurations for elements 1 to 30, so it shows no orbital boxes for this element.'));
+          }
+          var total = subs.reduce(function(sum, s) { return sum + s.e; }, 0);
+          var boxLine = isDarkMode ? '#cbd5e1' : '#334155';
+          var aria = chemStageFill(__alloT('stem.chembalance.orbitals_aria', 'Orbital boxes for {name}:'), 'name', element.name) + ' '
+            + subs.map(function(s) {
+              var bx = chemOrbitalBoxes(s);
+              return s.label + ' ' + s.e + ' (' + bx.map(function(c) { return c === 2 ? 'pair' : (c === 1 ? 'one' : 'empty'); }).join(', ') + ')';
+            }).join('; ') + '. '
+            + chemStageFill(__alloT('stem.chembalance.orbitals_total', 'Total {n} electrons.'), 'n', total);
+          return h('figure', { 'data-testid': 'chem-orbitals', 'data-total': String(total), className: 'mt-3 mb-0' },
+            h('figcaption', { className: 'mb-2 text-xs font-bold text-slate-800' },
+              __alloT('stem.chembalance.orbitals_caption', 'Orbital boxes: each box is one orbital. It holds up to 2 electrons, drawn ↑↓.')),
+            h('div', { role: 'img', 'aria-label': aria, className: 'flex flex-wrap items-start gap-x-3 gap-y-2' },
+              subs.map(function(sub, si) {
+                return h('div', { key: sub.label + si, 'data-orbital': sub.label, 'data-electrons': String(sub.e), className: 'flex flex-col items-center' },
+                  h('div', { className: 'flex' },
+                    chemOrbitalBoxes(sub).map(function(c, bi) {
+                      return h('span', {
+                        key: bi, 'data-fill': String(c),
+                        className: 'flex items-center justify-center bg-white font-mono font-black text-slate-900',
+                        style: { width: '30px', height: '36px', border: '2px solid ' + boxLine, marginLeft: bi ? '-2px' : 0, fontSize: '16px', letterSpacing: '-1px' }
+                      }, c === 2 ? '↑↓' : (c === 1 ? '↑' : ''));
+                    })
+                  ),
+                  h('span', { className: 'mt-0.5 font-mono text-xs font-bold text-slate-800' }, sub.label + chemSupNumber(sub.e))
+                );
+              })
+            ),
+            h('p', { className: 'mt-2 text-xs leading-relaxed text-slate-700' },
+              chemStageFill(chemStageFill(total === element.z
+                ? __alloT('stem.chembalance.orbitals_sum', '{n} electrons in all, the same as the atomic number ({z}). In a part-filled subshell, electrons take empty boxes before they pair up (Hund’s rule).')
+                : __alloT('stem.chembalance.orbitals_sum_mismatch', '{n} electrons in this configuration, but the atomic number is {z}. Check the data.'), 'n', total), 'z', element.z))
           );
         };
 
@@ -6031,6 +7100,22 @@
           var selectedPosition = positions[selectedZ];
           var selectedBlock = blockFor(selectedZ, selectedPosition);
           var focusMode = ['element', 'group', 'period', 'block'].indexOf(d._periodicFocus) !== -1 ? d._periodicFocus : 'element';
+          var colorBy = ['block', 'en', 'mp', 'density', 'mass'].indexOf(d._periodicColorBy) !== -1 ? d._periodicColorBy : 'block';
+          var heat = colorBy === 'block' ? null : chemPeriodicValues(colorBy);
+          var heatMeta = heat ? CHEM_COLOR_BY[colorBy] : null;
+          var heatLabel = function(prop) {
+            return prop === 'en' ? __alloT('stem.chembalance.color_by_en', 'Electronegativity')
+              : prop === 'mp' ? __alloT('stem.chembalance.color_by_mp', 'Melting point')
+                : prop === 'density' ? __alloT('stem.chembalance.color_by_density', 'Density')
+                  : prop === 'mass' ? __alloT('stem.chembalance.color_by_mass', 'Atomic mass')
+                    : __alloT('stem.chembalance.color_by_block', 'Block');
+          };
+          var heatValueText = function(z) {
+            if (!heat) return '';
+            var v = heat.values[z];
+            return v == null ? __alloT('stem.chembalance.no_value_in_lab', 'no value in this lab’s data')
+              : chemFmtProp(colorBy, v, true) + (heatMeta.unit ? ' ' + heatMeta.unit : '');
+          };
 
           function selectElement(z) {
             var nextPosition = positions[z];
@@ -6103,19 +7188,26 @@
             var selected = selectedZ === cell.z;
             var related = isRelated(cell.z, position);
             var locationText = position.group ? 'group ' + position.group : position.seriesName;
+            var hv = heat ? heat.values[cell.z] : null;
+            var hasHeat = heat && hv != null;
+            var hcOn = !!ctx.isContrast;
+            var cellFill = !heat ? meta.fill : (hasHeat ? chemHeatColor(chemHeatT(hv, heat.min, heat.max)) : (hcOn ? '#000000' : (isDarkMode ? '#1e293b' : '#f1f5f9')));
+            var cellInk = !heat ? meta.ink : (hasHeat ? chemStageInk(cellFill) : (hcOn ? '#ffffff' : (isDarkMode ? '#cbd5e1' : '#475569')));
+            var cellBorder = !heat ? meta.border : (hasHeat ? (isDarkMode ? '#94a3b8' : '#78716c') : (hcOn ? '#ffffff' : (isDarkMode ? '#475569' : '#94a3b8')));
 
             return h('button', {
               key: cell.z,
               type: 'button',
               tabIndex: selected ? 0 : -1,
               'aria-pressed': selected,
+              'data-heat': heat ? (hasHeat ? chemFmtProp(colorBy, hv) : 'none') : undefined,
               'aria-label': t('stem.chembalance.periodic_cell_aria', '{name}, symbol {sym}, atomic number {z}, period {period}, {loc}, {block}')
                 .replace('{name}', element.name)
                 .replace('{sym}', element.sym)
                 .replace('{z}', String(element.z))
                 .replace('{period}', String(position.period))
                 .replace('{loc}', locationText)
-                .replace('{block}', meta.label),
+                .replace('{block}', meta.label) + (heat ? ', ' + heatLabel(colorBy).toLowerCase() + ' ' + heatValueText(cell.z) : ''),
               title: element.name + ' (' + element.sym + ')',
               'data-chem-periodic-z': String(cell.z),
               onClick: function() { selectElement(cell.z); },
@@ -6123,14 +7215,16 @@
               className: 'relative flex min-h-[48px] flex-col items-center justify-center rounded-md border px-0.5 transition-transform motion-reduce:transition-none motion-reduce:hover:transform-none hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-1',
               style: {
                 gridColumn: position.col + 1,
-                background: meta.fill,
-                borderColor: selected ? (isDarkMode ? '#f8fafc' : '#0f172a') : meta.border,
-                color: meta.ink,
+                background: cellFill,
+                borderColor: selected ? (isDarkMode ? '#f8fafc' : '#0f172a') : cellBorder,
+                borderStyle: heat && !hasHeat ? 'dashed' : undefined,
+                color: cellInk,
                 boxShadow: selected ? ('0 0 0 3px ' + (isDarkMode ? '#f8fafc' : '#0f172a')) : related && focusMode !== 'element' ? 'inset 0 0 0 2px #10b981' : 'none'
               }
             },
               h('span', { className: 'absolute left-1 top-0.5 text-xs font-bold leading-none' }, element.z),
-              h('span', { className: 'text-sm font-black leading-none' }, element.sym)
+              h('span', { className: 'text-sm font-black leading-none', style: heat ? { marginTop: '8px' } : undefined }, element.sym),
+              heat && h('span', { className: 'font-mono text-xs font-bold leading-none', style: { marginTop: '2px' } }, hasHeat ? chemFmtProp(colorBy, hv) : '–')
             );
           }
 
@@ -6145,7 +7239,7 @@
                 title: isSeries ? row.name : t('stem.chembalance.period_n_title', 'Period {period}').replace('{period}', String(row.period))
               },
                 h('span', null, isSeries ? row.label : 'P' + row.period),
-                isSeries && h('span', { className: 'text-[0.5rem] font-bold text-slate-300' }, row.period)
+                isSeries && h('span', { className: 'text-xs font-bold leading-none text-slate-300' }, row.period)
               ),
               row.cells.map(function(cell) { return renderCell(cell, row); })
             );
@@ -6200,11 +7294,37 @@
                 )
               )
             ),
-            h('div', { className: 'mb-3 flex flex-wrap gap-2', 'aria-label': __alloT('stem.chembalance.periodic_block_legend', 'Periodic table block legend') },
+            h('div', { role: 'group', 'aria-label': __alloT('stem.chembalance.color_table_by', 'Color the table by'), className: 'mb-3' },
+              h('span', { className: 'mb-1 block text-xs font-bold text-slate-700' }, __alloT('stem.chembalance.color_table_by', 'Color the table by')),
+              h('div', { className: 'flex flex-wrap gap-2' },
+                ['block', 'en', 'mp', 'density', 'mass'].map(function(prop) {
+                  return h('button', {
+                    key: prop, type: 'button', 'aria-pressed': colorBy === prop, 'data-color-by': prop,
+                    onClick: function() { upd('_periodicColorBy', prop); },
+                    className: 'min-h-[44px] rounded-lg border px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 ' +
+                      (colorBy === prop ? 'border-cyan-800 bg-cyan-800 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-cyan-600')
+                  }, heatLabel(prop));
+                })
+              )
+            ),
+            !heat && h('div', { className: 'mb-3 flex flex-wrap gap-2', 'aria-label': __alloT('stem.chembalance.periodic_block_legend', 'Periodic table block legend') },
               ['s', 'p', 'd', 'f'].map(function(block) {
                 var meta = palette[block];
                 return h('span', { key: block, className: 'rounded-full border px-2.5 py-1 text-xs font-black', style: { background: meta.fill, borderColor: meta.border, color: meta.ink } }, meta.label);
               })
+            ),
+            heat && h('div', { 'data-testid': 'chem-heat-legend', className: 'mb-3 rounded-xl border border-slate-200 bg-white p-3' },
+              h('div', { className: 'flex items-center gap-2' },
+                h('span', { 'data-legend': 'min', className: 'shrink-0 font-mono text-xs font-bold text-slate-800' }, chemFmtProp(colorBy, heat.min, true)),
+                h('span', { 'aria-hidden': 'true', className: 'h-4 min-w-0 flex-1 rounded border border-slate-400', style: { background: 'linear-gradient(90deg, ' + chemHeatColor(0) + ', ' + chemHeatColor(0.5) + ', ' + chemHeatColor(1) + ')' } }),
+                h('span', { 'data-legend': 'max', className: 'shrink-0 font-mono text-xs font-bold text-slate-800' }, chemFmtProp(colorBy, heat.max, true)),
+                heatMeta.unit && h('span', { className: 'shrink-0 text-xs font-bold text-slate-700' }, heatMeta.unit)
+              ),
+              h('p', { className: 'mt-2 text-xs leading-relaxed text-slate-700' },
+                chemStageFill(chemStageFill(chemStageFill(__alloT('stem.chembalance.heat_legend_note', '{label}: darker means a larger value. {count} of 118 elements have a value in this lab’s {source}; a dashed cell with – has none.'),
+                  'label', heatLabel(colorBy)), 'count', heat.count), 'source', heatMeta.source)),
+              colorBy === 'en' && h('p', { className: 'mt-1 text-xs leading-relaxed text-slate-700' },
+                PERIODIC_INFO.trends[1].trend + ': ' + PERIODIC_INFO.trends[1].acrossPeriod.toLowerCase() + '; down a group it ' + PERIODIC_INFO.trends[1].downGroup.charAt(0).toLowerCase() + PERIODIC_INFO.trends[1].downGroup.slice(1) + '.')
             ),
             h('figure', null,
               h('div', {
@@ -6239,7 +7359,9 @@
                 h('p', { className: 'mt-0.5 text-sm text-slate-700' },
                   'Atomic mass: ' + selectedElement.mass + ' · Period ' + selectedPosition.period + ' · ' +
                   (selectedPosition.group ? 'Group ' + selectedPosition.group : selectedPosition.seriesName) + ' · ' + palette[selectedBlock].label),
-                selectedElement.config && h('p', { className: 'mt-1 font-mono text-xs text-slate-600' }, 'Electron configuration: ' + selectedElement.config)
+                selectedElement.config && h('p', { className: 'mt-1 font-mono text-xs text-slate-600' }, 'Electron configuration: ' + selectedElement.config),
+                heat && h('p', { 'data-testid': 'chem-heat-selected', className: 'mt-1 text-sm font-bold text-slate-800' }, heatLabel(colorBy) + ': ' + heatValueText(selectedZ)),
+                renderOrbitalBoxes(selectedElement)
               ),
               h('button', {
                 type: 'button',
@@ -6964,261 +8086,38 @@
               h('span', { className: 'text-xs text-slate-600' },
                 __alloT('stem.chembalance.practice_next_hint', 'Picks an unsolved equation — ones you missed come back first.'))
             ),
-            // Balance Scale SVG — Sculpted Metallic Beam Scale with Balanced-State Aura
-            h('svg', { viewBox: '0 0 400 100', role: 'img', 'aria-label': __alloT('stem.chembalance.balance_scale_accessible_summary', 'Balance scale comparing reactant and product atom counts') + '. ' + (isBalanced ? t('stem.chembalance.scale_balanced', 'Balanced.') : t('stem.chembalance.scale_not_balanced', 'Not balanced.')) + ' ' + t('stem.chembalance.scale_reactant_atoms', 'Reactant atoms:') + ' ' + Object.keys(leftAtoms).map(function(atom) { return atom + ' ' + leftAtoms[atom]; }).join(', ') + '. ' + t('stem.chembalance.scale_product_atoms', 'Product atoms:') + ' ' + Object.keys(rightAtoms).map(function(atom) { return atom + ' ' + rightAtoms[atom]; }).join(', ') + '.', className: 'w-full mb-3', style: { maxHeight: '100px' } },
-              !ctx.isContrast && h('defs', null,
-                h('radialGradient', { id: 'chem-bal-aura', cx: '50%', cy: '55%', r: '50%' },
-                  h('stop', { offset: '0%', stopColor: '#22c55e', stopOpacity: '0.24' }),
-                  h('stop', { offset: '65%', stopColor: '#10b981', stopOpacity: '0.07' }),
-                  h('stop', { offset: '100%', stopColor: '#10b981', stopOpacity: '0' })
-                ),
-                h('linearGradient', { id: 'chem-bal-metal', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                  h('stop', { offset: '0%', stopColor: '#e2e8f0' }),
-                  h('stop', { offset: '48%', stopColor: '#94a3b8' }),
-                  h('stop', { offset: '100%', stopColor: '#475569' })
-                ),
-                h('linearGradient', { id: 'chem-bal-beam-ok', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-                  h('stop', { offset: '0%', stopColor: '#16a34a' }),
-                  h('stop', { offset: '50%', stopColor: '#4ade80' }),
-                  h('stop', { offset: '100%', stopColor: '#16a34a' })
-                ),
-                h('linearGradient', { id: 'chem-bal-pan-ok', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                  h('stop', { offset: '0%', stopColor: '#ecfdf5' }),
-                  h('stop', { offset: '100%', stopColor: '#bbf7d0' })
-                ),
-                h('linearGradient', { id: 'chem-bal-pan', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                  h('stop', { offset: '0%', stopColor: '#f8fafc' }),
-                  h('stop', { offset: '100%', stopColor: '#cbd5e1' })
-                ),
-                h('radialGradient', { id: 'chem-bal-gloss', cx: '32%', cy: '28%', r: '68%' },
-                  h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: '0.68' }),
-                  h('stop', { offset: '45%', stopColor: '#ffffff', stopOpacity: '0.12' }),
-                  h('stop', { offset: '100%', stopColor: '#0f172a', stopOpacity: '0.3' })
-                )
-              ),
-              // Balanced-state luminous aura
-              isBalanced && !ctx.isContrast && h('ellipse', { className: 'allo-cb-eq-beam', cx: 200, cy: 62, rx: 165, ry: 34, fill: 'url(#chem-bal-aura)' }),
-              // Grounded pedestal shadow + brushed metallic fulcrum
-              !ctx.isContrast && h('ellipse', { cx: 200, cy: 96, rx: 28, ry: 3, fill: 'rgba(15,23,42,0.18)' }),
-              h('rect', { x: 180, y: 92, width: 40, height: 5, rx: 2.5, fill: ctx.isContrast ? '#ffffff' : 'url(#chem-bal-metal)', stroke: ctx.isContrast ? '#ffffff' : '#475569', strokeWidth: 0.7 }),
-              h('polygon', { points: '200,72 188,93 212,93', fill: ctx.isContrast ? '#94a3b8' : 'url(#chem-bal-metal)', stroke: ctx.isContrast ? '#ffffff' : '#475569', strokeWidth: 0.8, strokeLinejoin: 'round' }),
-              // Pan support stems
-              h('line', { x1: 100, y1: 75 + tilt * 8, x2: 100, y2: 80 + tilt * 8, stroke: ctx.isContrast ? '#ffffff' : '#64748b', strokeWidth: 2, style: { transition: 'all 0.3s' } }),
-              h('line', { x1: 300, y1: 75 - tilt * 8, x2: 300, y2: 80 - tilt * 8, stroke: ctx.isContrast ? '#ffffff' : '#64748b', strokeWidth: 2, style: { transition: 'all 0.3s' } }),
-              // Sculpted balance beam + specular ridge + equilibrium energy flow when balanced
-              isBalanced && !ctx.isContrast && h('line', { className: 'allo-cb-eq-beam', x1: 60, y1: 75 + tilt * 8, x2: 340, y2: 75 - tilt * 8, stroke: '#22c55e', strokeWidth: 9, strokeLinecap: 'round', opacity: 0.26, style: { transition: 'all 0.3s' } }),
-              h('line', { x1: 60, y1: 75 + tilt * 8, x2: 340, y2: 75 - tilt * 8, stroke: ctx.isContrast ? (isBalanced ? '#fde047' : '#ffffff') : (isBalanced ? 'url(#chem-bal-beam-ok)' : 'url(#chem-bal-metal)'), strokeWidth: 4.2, strokeLinecap: 'round', style: { transition: 'all 0.3s' } }),
-              !ctx.isContrast && h('line', { x1: 64, y1: 73.9 + tilt * 8, x2: 336, y2: 73.9 - tilt * 8, stroke: '#ffffff', strokeWidth: 1.1, strokeLinecap: 'round', opacity: 0.65, style: { transition: 'all 0.3s' } }),
-              isBalanced && !ctx.isContrast && h('line', { className: 'allo-cb-arrow-flow', x1: 64, y1: 75, x2: 336, y2: 75, stroke: '#ffffff', strokeWidth: 1.5, strokeDasharray: '6 12', strokeLinecap: 'round', opacity: 0.72 }),
-              // Center fulcrum pivot pin + equilibrium pivot-lock resonance halo when balanced
-              isBalanced && !ctx.isContrast && h('circle', { className: 'allo-cb-pivot-lock', cx: 200, cy: 75, r: 9, fill: 'none', stroke: '#22c55e', strokeWidth: 2 }),
-              isBalanced && !ctx.isContrast && h('circle', { className: 'allo-cb-eq-beam', cx: 200, cy: 75, r: 7.2, fill: '#4ade80', opacity: 0.28 }),
-              h('circle', { cx: 200, cy: 75, r: 4.2, fill: isBalanced ? (ctx.isContrast ? '#fde047' : '#22c55e') : (ctx.isContrast ? '#ffffff' : '#cbd5e1'), stroke: '#334155', strokeWidth: 1 }),
-              !ctx.isContrast && h('circle', { cx: 198.8, cy: 73.8, r: 1.2, fill: '#ffffff', opacity: 0.85 }),
-              // Sculpted pans with rim specular highlight
-              h('ellipse', { cx: 100, cy: 80 + tilt * 8, rx: 50, ry: 8.5, fill: ctx.isContrast ? '#000000' : (isDarkMode ? (isBalanced ? '#064e3b' : '#1e293b') : (isBalanced ? 'url(#chem-bal-pan-ok)' : 'url(#chem-bal-pan)')), stroke: isBalanced ? (ctx.isContrast ? '#fde047' : (isDarkMode ? '#4ade80' : '#16a34a')) : (ctx.isContrast ? '#ffffff' : (isDarkMode ? '#94a3b8' : '#64748b')), strokeWidth: 1.6, style: { transition: 'all 0.3s' } }),
-              h('ellipse', { cx: 300, cy: 80 - tilt * 8, rx: 50, ry: 8.5, fill: ctx.isContrast ? '#000000' : (isDarkMode ? (isBalanced ? '#064e3b' : '#1e293b') : (isBalanced ? 'url(#chem-bal-pan-ok)' : 'url(#chem-bal-pan)')), stroke: isBalanced ? (ctx.isContrast ? '#fde047' : (isDarkMode ? '#4ade80' : '#16a34a')) : (ctx.isContrast ? '#ffffff' : (isDarkMode ? '#94a3b8' : '#64748b')), strokeWidth: 1.6, style: { transition: 'all 0.3s' } }),
-              Object.keys(leftAtoms).map(function(atom, idx) {
-                var count = leftAtoms[atom]; var balls = [];
-                var aCol = _ownGet(atomColors, atom, '#94a3b8');
-                for (var b = 0; b < Math.min(count, 8); b++) {
-                  var bx = 70 + idx * 18 + (b % 3) * 10, by = 60 + tilt * 8 - Math.floor(b / 3) * 10;
-                  balls.push(h('g', { key: atom + b },
-                    h('circle', { cx: bx, cy: by, r: 5.2, fill: aCol, stroke: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#cbd5e1' : '#1e293b'), strokeWidth: 0.6 }),
-                    !ctx.isContrast && h('circle', { cx: bx, cy: by, r: 4.8, fill: 'url(#chem-bal-gloss)' }),
-                    !ctx.isContrast && h('circle', { className: 'allo-cb-catchlight', style: { animationDelay: (((idx * 0.28 + b * 0.16) % 2.4)).toFixed(2) + 's' }, cx: bx - 1.6, cy: by - 1.6, r: 1.2, fill: '#ffffff', opacity: 0.72 })
-                  ));
-                }
-                return h('g', { key: 'l' + atom }, balls, h('text', { x: 70 + idx * 18, y: 42 + tilt * 8, textAnchor: 'middle', style: { fontSize: '10px', fontWeight: 'bold' }, fill: isDarkMode ? '#e2e8f0' : aCol }, atom + '\u00D7' + count));
-              }),
-              Object.keys(rightAtoms).map(function(atom, idx) {
-                var count = rightAtoms[atom]; var balls = [];
-                var aCol = _ownGet(atomColors, atom, '#94a3b8');
-                for (var b = 0; b < Math.min(count, 8); b++) {
-                  var bx = 270 + idx * 18 + (b % 3) * 10, by = 60 - tilt * 8 - Math.floor(b / 3) * 10;
-                  balls.push(h('g', { key: atom + b },
-                    h('circle', { cx: bx, cy: by, r: 5.2, fill: aCol, stroke: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#cbd5e1' : '#1e293b'), strokeWidth: 0.6 }),
-                    !ctx.isContrast && h('circle', { cx: bx, cy: by, r: 4.8, fill: 'url(#chem-bal-gloss)' }),
-                    !ctx.isContrast && h('circle', { className: 'allo-cb-catchlight', style: { animationDelay: (((idx * 0.28 + b * 0.16 + 0.35) % 2.4)).toFixed(2) + 's' }, cx: bx - 1.6, cy: by - 1.6, r: 1.2, fill: '#ffffff', opacity: 0.72 })
-                  ));
-                }
-                return h('g', { key: 'r' + atom }, balls, h('text', { x: 270 + idx * 18, y: 42 - tilt * 8, textAnchor: 'middle', style: { fontSize: '10px', fontWeight: 'bold' }, fill: isDarkMode ? '#e2e8f0' : aCol }, atom + '\u00D7' + count));
-              }),
-              h('text', { x: 100, y: 15, textAnchor: 'middle', style: { fontSize: '11px', fontWeight: 'bold' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, __alloT('stem.chembalance.reactants', 'Reactants')),
-              h('text', { x: 300, y: 15, textAnchor: 'middle', style: { fontSize: '11px', fontWeight: 'bold' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, __alloT('stem.chembalance.products', 'Products')),
-              isBalanced && h('g', null,
-                h('rect', { x: 158, y: 3, width: 84, height: 17, rx: 8.5, fill: ctx.isContrast ? '#000000' : (isDarkMode ? '#064e3b' : '#dcfce7'), stroke: ctx.isContrast ? '#fde047' : (isDarkMode ? '#34d399' : '#22c55e'), strokeWidth: 1.2 }),
-                h('text', { x: 200, y: 14.5, textAnchor: 'middle', style: { fontSize: '10px', fontWeight: 'bold' }, fill: ctx.isContrast ? '#fde047' : (isDarkMode ? '#6ee7b7' : '#15803d') }, __alloT('stem.chembalance.balanced', '\u2705 Balanced!'))
-              )
-            ),
-            // ── Particle view: coefficients multiply whole molecules ──
+            // ── Reaction stage: the molecules the coefficients count, and where each atom goes ──
+            // Sits directly above the coefficient steppers so a tap redraws the picture in view.
+            // It always shows the STUDENT'S coefficients, never the answer.
             (function() {
-              var maxRings = 0;
-              for (var s0 = 0; s0 < numSlots; s0++) maxRings = Math.max(maxRings, pvRings(pvExpand(pvSlotAtoms(s0)).length));
-              var CELL = 36 + 12 * Math.max(0, maxRings - 1);
-              var GAP_PLUS = 22, GAP_ARROW = 36, PAD = 8, LABEL_H = 30;
-              var groups = [];
-              var maxRows = 1;
+              var stageSpecies = { left: [], right: [] };
+              var srParts = { left: [], right: [] };
               for (var s = 0; s < numSlots; s++) {
-                var els = pvExpand(pvSlotAtoms(s));
-                var copies = coeffs[s];
-                var cols = Math.min(copies, 3);
-                var rows = Math.ceil(copies / 3);
-                maxRows = Math.max(maxRows, rows);
                 var side = s < leftCompounds.length ? 'left' : 'right';
                 var label = side === 'left' ? leftCompounds[s] : rightCompounds[s - leftCompounds.length];
-                groups.push({ slot: s, els: els, copies: copies, cols: cols, rows: rows, side: side, label: label, w: Math.max(cols * CELL, 52) });
+                var slotAtoms = pvSlotAtoms(s);
+                stageSpecies[side].push({ label: label, count: coeffs[s], atoms: slotAtoms });
+                srParts[side].push(coeffs[s] + ' × ' + label + ' (' + slotAtoms.map(function(a) { return a.n + ' ' + a.el; }).join(', ') + ' per molecule)');
               }
-              var W = PAD * 2;
-              groups.forEach(function(g, gi) {
-                if (gi > 0) W += (groups[gi - 1].side !== g.side) ? GAP_ARROW : GAP_PLUS;
-                W += g.w;
-              });
-              var H = maxRows * CELL + LABEL_H + 6;
-              var kids = [];
-              if (!ctx.isContrast) {
-                kids.push(h('defs', { key: 'pv-defs' },
-                  h('radialGradient', { id: 'chem-pv-gloss', cx: '32%', cy: '28%', r: '68%' },
-                    h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: '0.62' }),
-                    h('stop', { offset: '44%', stopColor: '#ffffff', stopOpacity: '0.12' }),
-                    h('stop', { offset: '100%', stopColor: '#0f172a', stopOpacity: '0.32' })
-                  )
-                ));
-              }
-              var srParts = { left: [], right: [] };
-              var x = PAD;
-              groups.forEach(function(g, gi) {
-                if (gi > 0) {
-                  var isArrow = groups[gi - 1].side !== g.side;
-                  var sepW = isArrow ? GAP_ARROW : GAP_PLUS;
-                  var midY = (maxRows * CELL) / 2;
-                  if (isArrow) {
-                    if (isBalanced && !ctx.isContrast) {
-                      kids.push(h('path', { key: 'sep-g' + gi, className: 'allo-cb-eq-beam', d: 'M' + (x + 6) + ' ' + midY + ' H' + (x + sepW - 8) + ' M' + (x + sepW - 14) + ' ' + (midY - 5.5) + ' L' + (x + sepW - 7) + ' ' + midY + ' L' + (x + sepW - 14) + ' ' + (midY + 5.5), fill: 'none', stroke: '#22c55e', strokeWidth: 7.5, strokeLinecap: 'round', strokeLinejoin: 'round', opacity: 0.28 }));
-                    }
-                    kids.push(h('path', { key: 'sep' + gi, d: 'M' + (x + 6) + ' ' + midY + ' H' + (x + sepW - 8) + ' M' + (x + sepW - 14) + ' ' + (midY - 5.5) + ' L' + (x + sepW - 7) + ' ' + midY + ' L' + (x + sepW - 14) + ' ' + (midY + 5.5), fill: 'none', stroke: ctx.isContrast ? '#fde047' : (isBalanced ? '#16a34a' : '#65a30d'), strokeWidth: 2.6, strokeLinecap: 'round', strokeLinejoin: 'round' }));
-                    if (isBalanced && !ctx.isContrast) {
-                      kids.push(h('line', { key: 'sep-f' + gi, className: 'allo-cb-arrow-flow', x1: x + 6, y1: midY, x2: x + sepW - 10, y2: midY, stroke: '#ffffff', strokeWidth: 1.6, strokeDasharray: '5 13', strokeLinecap: 'round', opacity: 0.85 }));
-                    }
-                  } else {
-                    kids.push(h('text', { key: 'sep' + gi, x: x + sepW / 2, y: midY + 6, textAnchor: 'middle', fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#cbd5e1' : '#64748b'), style: { fontSize: '18px', fontWeight: 'bold' } }, '+'));
-                  }
-                  x += sepW;
-                }
-                var k = g.els.length;
-                var rings = pvRings(k);
-                var r = Math.max(3, Math.floor(CELL / 2 / (2 * rings + 1)) - 1);
-                var pos = pvPositions(k);
-                var gx = x + (g.w - g.cols * CELL) / 2;
-                var gy = (maxRows * CELL - g.rows * CELL) / 2;
-                for (var c = 0; c < g.copies; c++) {
-                  var cx = gx + (c % 3) * CELL + CELL / 2;
-                  var cy = gy + Math.floor(c / 3) * CELL + CELL / 2;
-                  kids.push(h('g', { key: 'm' + g.slot + '_' + c, 'data-pv-slot': g.slot, 'data-pv-copy': c, 'data-pv-atoms': k },
-                    !ctx.isContrast && h('circle', { key: 'rip-' + g.copies, className: 'allo-cb-coeff-ripple', cx: cx, cy: cy, r: CELL / 2 - 1, fill: 'none', stroke: g.side === 'left' ? '#0ea5e9' : '#22c55e', strokeWidth: 1.8 }),
-                    h('circle', { className: isBalanced && !ctx.isContrast ? 'allo-cb-orbital-breathe' : undefined, cx: cx, cy: cy, r: CELL / 2 - 1, fill: ctx.isContrast ? 'transparent' : (isDarkMode ? (g.side === 'left' ? 'rgba(56,189,248,0.14)' : 'rgba(74,222,128,0.14)') : (g.side === 'left' ? 'rgba(14,165,233,0.08)' : 'rgba(34,197,94,0.09)')), stroke: ctx.isContrast ? '#ffffff' : (isDarkMode ? (g.side === 'left' ? 'rgba(125,211,252,0.55)' : 'rgba(134,239,172,0.55)') : (g.side === 'left' ? 'rgba(14,116,144,0.34)' : 'rgba(21,128,61,0.38)')), strokeWidth: 1.1, strokeDasharray: '3,2' }),
-                    pos.map(function(p, pi) {
-                      var el = g.els[pi];
-                      var ax = cx + p[0] * r, ay = cy + p[1] * r;
-                      var elCol = _ownGet(atomColors, el, '#94a3b8');
-                      return h('g', { key: pi },
-                        h('circle', { cx: ax, cy: ay, r: r, fill: elCol, stroke: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#cbd5e1' : '#1e293b'), strokeWidth: 0.8 }),
-                        !ctx.isContrast && h('g', { 'aria-hidden': 'true', style: { pointerEvents: 'none' } },
-                          h('circle', { cx: ax, cy: ay, r: Math.max(1, r - 0.4), fill: 'url(#chem-pv-gloss)' }),
-                          r >= 5 && h('circle', { className: 'allo-cb-catchlight', style: { animationDelay: (((g.slot * 0.35 + c * 0.22 + pi * 0.16) % 2.4)).toFixed(2) + 's' }, cx: ax - r * 0.28, cy: ay - r * 0.28, r: Math.max(1, r * 0.22), fill: '#ffffff', opacity: 0.68 })
-                        ),
-                        r >= 6 ? h('text', { x: ax, y: ay + r * 0.4, textAnchor: 'middle', fill: pvInk(elCol), style: { fontSize: (r * 1.1) + 'px', fontWeight: 'bold' } }, el) : null
-                      );
-                    })
-                  ));
-                }
-                kids.push(h('text', { key: 'n' + g.slot, x: x + g.w / 2, y: maxRows * CELL + 13, textAnchor: 'middle', fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? (g.side === 'left' ? '#7dd3fc' : '#bef264') : (g.side === 'left' ? '#334155' : '#3f6212')), style: { fontSize: '11px', fontWeight: 'bold' } }, '×' + g.copies));
-                kids.push(h('text', { key: 'f' + g.slot, x: x + g.w / 2, y: maxRows * CELL + 26, textAnchor: 'middle', fill: ctx.isContrast ? '#fde047' : (isDarkMode ? '#cbd5e1' : '#475569'), style: { fontSize: '10px' } }, g.label));
-                var perMol = pvSlotAtoms(g.slot).map(function(a) { return a.n + ' ' + a.el; }).join(', ');
-                srParts[g.side].push(g.copies + ' × ' + g.label + ' (' + perMol + ' per molecule)');
-                x += g.w;
-              });
               var srLabel = __alloT('stem.chembalance.particle_view_sr', 'Particle view of the equation as written') + '. '
                 + __alloT('stem.chembalance.reactants', 'Reactants') + ': ' + srParts.left.join('; ') + '. '
                 + __alloT('stem.chembalance.products', 'Products') + ': ' + srParts.right.join('; ') + '. '
                 + __alloT('stem.chembalance.particle_view_sr_rule', 'Coefficients count whole molecules; subscripts count atoms inside each molecule.');
-              var massDiff = Math.abs(massLeft - massRight);
+              // Plays once when a check comes back balanced; the student can also run it at any time.
+              var runToken = (d.feedback && d.feedback.correct && isBalanced) ? ('ok:' + preset.name + ':' + coeffs.join(',')) : '';
               return h('div', { className: 'bg-white rounded-xl border border-slate-200 p-3 mb-3', 'data-testid': 'chem-particle-view' },
-                h('div', { className: 'flex flex-wrap items-center gap-2 mb-1' },
+                h('div', { className: 'flex flex-wrap items-center gap-x-2 gap-y-1 mb-2' },
                   h('h4', { className: 'text-sm font-bold text-slate-800' }, __alloT('stem.chembalance.particle_view_title', 'Particle view — what the coefficients really count')),
-                  h('span', { className: 'ml-auto text-[0.6875rem] text-slate-500 italic' }, __alloT('stem.chembalance.particle_view_note', 'Clusters show atoms per molecule, not true shapes'))
+                  h('span', { className: 'ml-auto text-xs text-slate-600 italic' }, __alloT('stem.chembalance.particle_view_note_v2', 'A model: touching circles are one molecule. Real shapes and sizes are different.'))
                 ),
-                h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': srLabel, style: { width: '100%', maxWidth: Math.round(W * 1.4) + 'px', height: 'auto', display: 'block', margin: '0 auto' } }, kids),
-                // Conservation-of-mass ledger: the atoms above, weighed.
-                h('div', { role: 'status', 'aria-live': 'polite', 'data-testid': 'chem-mass-ledger', className: 'mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-bold rounded-lg px-3 py-2 border ' + (isBalanced ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800') },
-                  h('span', null, __alloT('stem.chembalance.mass_reactants', 'Reactant mass') + ' ' + massLeft.toFixed(2) + ' g'),
-                  h('span', { 'aria-hidden': 'true', className: 'text-base' }, isBalanced ? '=' : '≠'),
-                  h('span', null, __alloT('stem.chembalance.mass_products', 'Product mass') + ' ' + massRight.toFixed(2) + ' g'),
-                  h('span', { className: 'w-full text-center font-medium ' + (isBalanced ? 'text-emerald-700' : 'text-amber-700') },
-                    isBalanced
-                      ? __alloT('stem.chembalance.mass_conserved', '✓ Mass is conserved — every atom that goes in comes out (Lavoisier, 1789).')
-                      : (__alloT('stem.chembalance.mass_not_conserved', 'Not balanced yet: as written, the equation would create or destroy') + ' ' + massDiff.toFixed(2) + ' g. ' + __alloT('stem.chembalance.mass_never_lost', 'Real reactions never create or destroy mass — fix the coefficients.')))
-                ),
-                // Live Per-Element Atom Balance Bar Comparison (Reactants vs Products)
-                (function () {
-                  var elems = Array.from(new Set(Object.keys(leftAtoms).concat(Object.keys(rightAtoms))));
-                  if (!elems.length) return null;
-                  var maxCnt = 1;
-                  elems.forEach(function (el) { maxCnt = Math.max(maxCnt, leftAtoms[el] || 0, rightAtoms[el] || 0); });
-                  var rowH = 26, topPad = 20, svgH = topPad + elems.length * rowH + 6, midX = 210, maxBar = 132;
-                  var barSummary = elems.map(function (el) {
-                    var lc = leftAtoms[el] || 0, rc = rightAtoms[el] || 0;
-                    return el + ': ' + lc + ' vs ' + rc + (lc === rc ? ' (matched)' : ' (unmatched)');
-                  }).join('; ');
-                  return h('div', { className: 'mt-2.5 pt-2.5 border-t border-slate-200' },
-                    React.createElement('svg', {
-                      viewBox: '0 0 420 ' + svgH, width: '100%', role: 'img',
-                      'aria-label': __alloT('stem.chembalance.element_bars_aria', 'Per-element atom balance comparison between reactants and products') + '. ' + barSummary,
-                      style: { display: 'block', width: '100%', maxWidth: '460px', height: 'auto', margin: '0 auto' }
-                    },
-                      !ctx.isContrast && React.createElement('defs', null,
-                        React.createElement('linearGradient', { id: 'chem-eb-left', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-                          React.createElement('stop', { offset: '0%', stopColor: '#38bdf8' }),
-                          React.createElement('stop', { offset: '100%', stopColor: '#0284c7' })
-                        ),
-                        React.createElement('linearGradient', { id: 'chem-eb-right', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-                          React.createElement('stop', { offset: '0%', stopColor: '#059669' }),
-                          React.createElement('stop', { offset: '100%', stopColor: '#34d399' })
-                        ),
-                        React.createElement('linearGradient', { id: 'chem-eb-warn', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                          React.createElement('stop', { offset: '0%', stopColor: '#fbbf24' }),
-                          React.createElement('stop', { offset: '100%', stopColor: '#d97706' })
-                        )
-                      ),
-                      React.createElement('text', { x: midX - 24, y: 13, textAnchor: 'end', fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#7dd3fc' : '#0369a1'), style: { fontSize: '10.5px', fontWeight: 800 } }, __alloT('stem.chembalance.reactants', 'Reactants')),
-                      React.createElement('text', { x: midX + 24, y: 13, textAnchor: 'start', fill: ctx.isContrast ? '#fde047' : (isDarkMode ? '#6ee7b7' : '#047857'), style: { fontSize: '10.5px', fontWeight: 800 } }, __alloT('stem.chembalance.products', 'Products')),
-                      React.createElement('line', { className: isBalanced && !ctx.isContrast ? 'allo-cb-eq-beam' : undefined, x1: midX, y1: 16, x2: midX, y2: svgH - 4, stroke: ctx.isContrast ? '#ffffff' : (isBalanced ? '#22c55e' : (isDarkMode ? '#475569' : '#cbd5e1')), strokeWidth: isBalanced ? 1.8 : 1.2, strokeDasharray: '3 3' }),
-                      elems.map(function (el, idx) {
-                        var lc = leftAtoms[el] || 0, rc = rightAtoms[el] || 0, eq = lc === rc;
-                        var y = topPad + idx * rowH;
-                        var lw = Math.max(4, (lc / maxCnt) * maxBar), rw = Math.max(4, (rc / maxCnt) * maxBar);
-                        var leftFill = ctx.isContrast ? '#ffffff' : (eq ? 'url(#chem-eb-left)' : 'url(#chem-eb-warn)');
-                        var rightFill = ctx.isContrast ? '#fde047' : (eq ? 'url(#chem-eb-right)' : 'url(#chem-eb-warn)');
-                        return React.createElement('g', { key: 'eb-' + el },
-                          !ctx.isContrast && React.createElement('rect', { x: midX - 22 - maxBar, y: y + 4, width: maxBar, height: 14, rx: 4, fill: isDarkMode ? '#0f172a' : '#f1f5f9' }),
-                          !ctx.isContrast && React.createElement('rect', { x: midX + 22, y: y + 4, width: maxBar, height: 14, rx: 4, fill: isDarkMode ? '#0f172a' : '#f1f5f9' }),
-                          React.createElement('rect', { x: midX - 22 - lw, y: y + 4, width: lw, height: 14, rx: 4, fill: leftFill }),
-                          !ctx.isContrast && lw > 8 && React.createElement('rect', { className: eq ? 'allo-cb-catchlight' : undefined, style: eq ? { animationDelay: (idx * 0.25).toFixed(2) + 's' } : undefined, x: midX - 20 - lw, y: y + 5.5, width: lw - 4, height: 2.5, rx: 1.2, fill: '#ffffff', opacity: 0.42 }),
-                          React.createElement('text', { x: midX - 27 - lw, y: y + 15, textAnchor: 'end', fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#f1f5f9' : '#334155'), style: { fontSize: '10.5px', fontWeight: 800 } }, String(lc)),
-                          React.createElement('rect', { x: midX - 18, y: y + 2, width: 36, height: 18, rx: 5, fill: eq ? (ctx.isContrast ? '#fde047' : (isDarkMode ? '#064e3b' : '#dcfce7')) : (ctx.isContrast ? '#000000' : (isDarkMode ? '#451a03' : '#fef3c7')), stroke: eq ? (ctx.isContrast ? '#ffffff' : (isDarkMode ? '#34d399' : '#16a34a')) : (ctx.isContrast ? '#fde047' : (isDarkMode ? '#f59e0b' : '#d97706')), strokeWidth: 1.2 }),
-                          React.createElement('text', { x: midX, y: y + 15, textAnchor: 'middle', fill: eq ? (ctx.isContrast ? '#000000' : (isDarkMode ? '#d1fae5' : '#14532d')) : (ctx.isContrast ? '#fde047' : (isDarkMode ? '#fef3c7' : '#92400e')), style: { fontSize: '10.5px', fontWeight: 900 } }, el),
-                          React.createElement('rect', { x: midX + 22, y: y + 4, width: rw, height: 14, rx: 4, fill: rightFill }),
-                          !ctx.isContrast && rw > 8 && React.createElement('rect', { className: eq ? 'allo-cb-catchlight' : undefined, style: eq ? { animationDelay: (idx * 0.25 + 0.3).toFixed(2) + 's' } : undefined, x: midX + 24, y: y + 5.5, width: rw - 4, height: 2.5, rx: 1.2, fill: '#ffffff', opacity: 0.42 }),
-                          React.createElement('text', { x: midX + 27 + rw, y: y + 15, textAnchor: 'start', fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#f1f5f9' : '#334155'), style: { fontSize: '10.5px', fontWeight: 800 } }, String(rc))
-                        );
-                      })
-                    )
-                  );
-                })(),
-                h('details', { className: 'mt-2 text-xs text-slate-700' },
-                  h('summary', { className: 'cursor-pointer font-bold text-indigo-700' }, __alloT('stem.chembalance.subscript_why_summary', 'Why can’t I just change the small numbers?')),
-                  h('p', { className: 'mt-1 leading-relaxed' }, __alloT('stem.chembalance.subscript_why_body', 'A subscript is part of what the substance IS: H₂O is water, H₂O₂ is hydrogen peroxide — a bleach. Change a subscript and you have changed the chemical, not balanced it. A coefficient only says how many copies of that molecule take part, so coefficients are the only numbers balancing is allowed to touch.'))
-                )
+                h(ChemReactionStage, {
+                  React: React,
+                  scene: chemStageScene(stageSpecies.left, stageSpecies.right),
+                  colorOf: function(el) { return _ownGet(atomColors, el, '#94a3b8'); },
+                  isDark: isDarkMode, isContrast: !!ctx.isContrast, reduceMotion: !!(ctx && ctx.reduceMotion), tr: __alloT,
+                  srLabel: srLabel,
+                  autoRunToken: runToken
+                })
               );
             })(),
             // Equation card
@@ -7309,24 +8208,6 @@
                 h('button', { 'aria-label': __alloT('stem.chembalance.reset', 'Reset'), onClick: function() { var arr = []; for (var ri = 0; ri < numSlots; ri++) arr.push(1); updMulti({ coefficients: arr, feedback: null }); }, className: 'transition-colors px-3 py-2 bg-slate-100 text-slate-600 rounded-lg font-bold text-xs hover:bg-slate-200' }, __alloT('stem.chembalance.reset_2', '\uD83D\uDD04 Reset')),
                 h('button', { 'aria-label': __alloT('stem.chembalance.random', 'Random'), onClick: function() { var pick = filtered[Math.floor(Math.random() * filtered.length)]; switchPreset(pick.name); addToast('\uD83C\uDFB2 ' + pick.name, 'info'); }, className: 'transition-colors px-3 py-2 bg-purple-100 text-purple-700 rounded-lg font-bold text-xs hover:bg-purple-200 border border-purple-600' }, __alloT('stem.chembalance.random_2', '\uD83C\uDFB2 Random'))
               ),
-              h('div', { className: 'mt-4 bg-gradient-to-br from-indigo-50 to-slate-50 rounded-xl p-4 border-2 border-indigo-200 text-left' },
-                h('div', { className: 'flex items-center gap-2 mb-1 flex-wrap' },
-                  h('span', { 'aria-hidden': 'true', className: 'text-lg' }, '🧮'),
-                  h('h4', { className: 'font-bold text-slate-800 text-sm' }, __alloT('stem.chembalance.autobalance_title', 'Balance any equation')),
-                  h('span', { className: 'ml-auto text-xs font-bold uppercase tracking-wide text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full' }, __alloT('stem.chembalance.calc_badge', 'Calculated · not AI'))
-                ),
-                h('p', { className: 'text-xs text-slate-500 mb-2' }, __alloT('stem.chembalance.autobalance_hint', 'Type a neutral molecular equation. Solved exactly by atom-conservation math - the AI tutor is never the authority on coefficients. Ionic equations require separate charge conservation and are not supported here.')),
-                h('div', { className: 'flex flex-col gap-2 sm:flex-row' },
-                  h('input', { type: 'text', value: d._balanceInput || '', onChange: function(e) { updMulti({ _balanceInput: e.target.value, _balanceResult: null }); }, onKeyDown: function(e) { if (e.key === 'Enter') runAutoBalance(); }, placeholder: 'H2 + O2 -> H2O', 'aria-label': __alloT('stem.chembalance.equation_to_balance', 'Equation to balance'), className: 'min-w-0 flex-1 px-3 py-2 text-sm font-mono border border-indigo-300 rounded-lg focus:border-indigo-500 focus:outline-none' }),
-                  h('button', { type: 'button', onClick: runAutoBalance, className: 'w-full sm:w-auto min-h-[40px] px-4 py-2 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition-colors text-sm whitespace-nowrap' }, __alloT('stem.chembalance.balance_it', 'Balance'))
-                ),
-                _balRes && _balRes.ok && h('div', { role: 'status', 'aria-live': 'polite', className: 'mt-3 bg-white rounded-lg p-3 border border-emerald-300' },
-                  h('div', { className: 'text-[0.6875rem] font-bold uppercase tracking-wide text-emerald-700 mb-1' }, '✓ ' + __alloT('stem.chembalance.balanced_result', 'Balanced')),
-                  h('div', { dir: 'auto', className: 'text-base font-mono font-bold text-slate-800 break-words' }, _balRes.balancedString),
-                  _balRes.alreadyBalanced && h('div', { className: 'text-xs text-slate-500 mt-1' }, __alloT('stem.chembalance.already_balanced_note', 'You typed it already balanced — nice.'))
-                ),
-                _balRes && !_balRes.ok && h('div', { role: 'alert', 'aria-live': 'assertive', className: 'mt-3 bg-rose-50 rounded-lg p-3 border border-rose-200 text-sm text-rose-700' }, '⚠ ' + _balRes.error)
-              ),
               showHints && h('div', { className: 'mt-3 bg-blue-50 rounded-lg p-3 border border-blue-200 text-left' },
                 h('p', { className: 'text-xs font-bold text-blue-700 mb-1' }, '\uD83D\uDCA1 ' + preset.hint),
                 h('p', { className: 'text-[0.6875rem] text-blue-600' }, __alloT('stem.chembalance.balance_one_element_at_a_time_start_wi', '\u2022 Balance one element at a time \u2022 Start with the most complex compound \u2022 Save O or H for last')),
@@ -7346,6 +8227,136 @@
                   className: 'min-h-[40px] px-3 py-1.5 text-xs font-bold text-slate-800 bg-white border border-slate-400 rounded-lg hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-700'
                 }, t('stem.chembalance.read_aloud_btn', '\uD83D\uDD0A Read aloud'))
               )
+            ),
+            // ── Weigh it, then count it: mass scale + ledger, per-element bars ──
+            (function() {
+              var massDiff = Math.abs(massLeft - massRight);
+              // A real balance compares MASS, and the heavier pan goes DOWN. (The scale used to
+              // compare total atom counts with the heavier pan drawn higher, and it sat level
+              // for 1 H₂ + 2 O₂ → 2 H₂O, which is not balanced: 6 atoms a side, wrong elements.)
+              var scaleDir = isBalanced ? 0 : (massLeft > massRight ? -1 : (massLeft < massRight ? 1 : (leftTotal >= rightTotal ? -1 : 1)));
+              var scaleRad = scaleDir * 7 * Math.PI / 180;
+              var armX = 108 * Math.cos(scaleRad), armY = 108 * Math.sin(scaleRad);
+              var scaleInk = ctx.isContrast ? '#ffffff' : (isDarkMode ? '#cbd5e1' : '#334155');
+              var scaleBeam = isBalanced ? (ctx.isContrast ? '#fde047' : (isDarkMode ? '#4ade80' : '#15803d')) : scaleInk;
+              var scaleText = ctx.isContrast ? '#ffffff' : (isDarkMode ? '#f1f5f9' : '#0f172a');
+              var scalePan = function(key, endX, endY, mass, fill, line, title) {
+                var panY = endY + 38;
+                return h('g', { key: key },
+                  h('line', { x1: endX, y1: endY, x2: endX - 48, y2: panY, stroke: scaleInk, strokeWidth: 1.5 }),
+                  h('line', { x1: endX, y1: endY, x2: endX + 48, y2: panY, stroke: scaleInk, strokeWidth: 1.5 }),
+                  h('rect', { x: endX - 44, y: panY - 26, width: 88, height: 24, rx: 6, fill: fill, stroke: line, strokeWidth: 1.5 }),
+                  h('text', { x: endX, y: panY - 9, textAnchor: 'middle', fill: scaleText, style: { fontSize: '13px', fontWeight: 800 } }, mass.toFixed(2) + ' g'),
+                  h('line', { x1: endX - 48, y1: panY, x2: endX + 48, y2: panY, stroke: scaleInk, strokeWidth: 3, strokeLinecap: 'round' }),
+                  h('text', { x: endX, y: panY + 17, textAnchor: 'middle', fill: scaleText, style: { fontSize: '13px', fontWeight: 800 } }, title)
+                );
+              };
+              var scaleLabel = __alloT('stem.chembalance.balance_scale_accessible_summary_v2', 'Balance scale weighing the reactants against the products') + '. '
+                + (isBalanced ? t('stem.chembalance.scale_balanced', 'Balanced.') : t('stem.chembalance.scale_not_balanced', 'Not balanced.')) + ' '
+                + __alloT('stem.chembalance.mass_reactants', 'Reactant mass') + ' ' + massLeft.toFixed(2) + ' g. '
+                + __alloT('stem.chembalance.mass_products', 'Product mass') + ' ' + massRight.toFixed(2) + ' g. '
+                + (scaleDir === 0 ? '' : ((scaleDir < 0 ? __alloT('stem.chembalance.scale_left_down', 'The reactant side is heavier and hangs lower.') : __alloT('stem.chembalance.scale_right_down', 'The product side is heavier and hangs lower.')) + ' '))
+                + t('stem.chembalance.scale_reactant_atoms', 'Reactant atoms:') + ' ' + Object.keys(leftAtoms).map(function(atom) { return atom + ' ' + leftAtoms[atom]; }).join(', ') + '. '
+                + t('stem.chembalance.scale_product_atoms', 'Product atoms:') + ' ' + Object.keys(rightAtoms).map(function(atom) { return atom + ' ' + rightAtoms[atom]; }).join(', ') + '.';
+              var barElems = Array.from(new Set(Object.keys(leftAtoms).concat(Object.keys(rightAtoms))));
+              var barMax = 1;
+              barElems.forEach(function(el) { barMax = Math.max(barMax, leftAtoms[el] || 0, rightAtoms[el] || 0); });
+              var barRowH = 28, barTop = 22, barMid = 160, barLen = 92;
+              var barSvgH = barTop + barElems.length * barRowH + 4;
+              var barSummary = barElems.map(function(el) {
+                var lc = leftAtoms[el] || 0, rc = rightAtoms[el] || 0;
+                return el + ': ' + lc + ' vs ' + rc + (lc === rc ? ' (matched)' : ' (unmatched)');
+              }).join('; ');
+              var barLabel = __alloT('stem.chembalance.element_bars_aria', 'Per-element atom balance comparison between reactants and products') + '. ' + barSummary;
+              return h('div', { className: 'bg-white rounded-xl border border-slate-200 p-3 mt-3', 'data-testid': 'chem-mass-card' },
+                h('h4', { className: 'text-sm font-bold text-slate-800 mb-2' }, __alloT('stem.chembalance.mass_card_title', 'Weigh both sides, then count the atoms')),
+                h('svg', { viewBox: '0 0 320 150', role: 'img', 'aria-label': scaleLabel, 'data-testid': 'chem-balance-scale', 'data-scale-dir': scaleDir, style: { width: '100%', maxWidth: '400px', height: 'auto', display: 'block', margin: '0 auto' } },
+                  h('rect', { x: 124, y: 136, width: 72, height: 8, rx: 4, fill: scaleInk }),
+                  h('line', { x1: 160, y1: 40, x2: 160, y2: 138, stroke: scaleInk, strokeWidth: 5, strokeLinecap: 'round' }),
+                  h('line', { x1: 160 - armX, y1: 40 - armY, x2: 160 + armX, y2: 40 + armY, stroke: scaleBeam, strokeWidth: 5, strokeLinecap: 'round' }),
+                  h('circle', { cx: 160, cy: 40, r: 6, fill: scaleBeam, stroke: ctx.isContrast ? '#000000' : (isDarkMode ? '#0f172a' : '#ffffff'), strokeWidth: 2 }),
+                  scalePan('l', 160 - armX, 40 - armY, massLeft, ctx.isContrast ? '#000000' : (isDarkMode ? '#0c2638' : '#e0f2fe'), ctx.isContrast ? '#ffffff' : (isDarkMode ? '#7dd3fc' : '#0369a1'), __alloT('stem.chembalance.reactants', 'Reactants')),
+                  scalePan('r', 160 + armX, 40 + armY, massRight, ctx.isContrast ? '#000000' : (isDarkMode ? '#0b2920' : '#dcfce7'), ctx.isContrast ? '#ffffff' : (isDarkMode ? '#6ee7b7' : '#15803d'), __alloT('stem.chembalance.products', 'Products')),
+                  h('text', { x: 160, y: 15, textAnchor: 'middle', fill: isBalanced ? (ctx.isContrast ? '#fde047' : (isDarkMode ? '#6ee7b7' : '#166534')) : (ctx.isContrast ? '#ffffff' : (isDarkMode ? '#fcd34d' : '#92400e')), style: { fontSize: '13px', fontWeight: 800 } },
+                    isBalanced ? __alloT('stem.chembalance.balanced', '✅ Balanced!') : __alloT('stem.chembalance.scale_tilt_note', 'The heavier side hangs lower'))
+                ),
+                // Conservation-of-mass ledger: the atoms above, weighed.
+                h('div', { role: 'status', 'aria-live': 'polite', 'data-testid': 'chem-mass-ledger', className: 'mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-bold rounded-lg px-3 py-2 border ' + (isBalanced ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800') },
+                  h('span', null, __alloT('stem.chembalance.mass_reactants', 'Reactant mass') + ' ' + massLeft.toFixed(2) + ' g'),
+                  h('span', { 'aria-hidden': 'true', className: 'text-base' }, isBalanced ? '=' : '≠'),
+                  h('span', null, __alloT('stem.chembalance.mass_products', 'Product mass') + ' ' + massRight.toFixed(2) + ' g'),
+                  h('span', { className: 'w-full text-center font-medium ' + (isBalanced ? 'text-emerald-700' : 'text-amber-700') },
+                    isBalanced
+                      ? __alloT('stem.chembalance.mass_conserved', '✓ Mass is conserved — every atom that goes in comes out (Lavoisier, 1789).')
+                      : (__alloT('stem.chembalance.mass_not_conserved', 'Not balanced yet: as written, the equation would create or destroy') + ' ' + massDiff.toFixed(2) + ' g. ' + __alloT('stem.chembalance.mass_never_lost', 'Real reactions never create or destroy mass — fix the coefficients.')))
+                ),
+                // Per-element atom count, reactants against products. Bar length is the count.
+                barElems.length > 0 && h('div', { className: 'mt-2.5 pt-2.5 border-t border-slate-200' },
+                  h('svg', { viewBox: '0 0 320 ' + barSvgH, role: 'img', 'aria-label': barLabel, 'data-testid': 'chem-element-bars', style: { display: 'block', width: '100%', maxWidth: '440px', height: 'auto', margin: '0 auto' } },
+                    h('text', { x: barMid - 24, y: 14, textAnchor: 'end', fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#7dd3fc' : '#075985'), style: { fontSize: '13px', fontWeight: 800 } }, __alloT('stem.chembalance.reactants', 'Reactants')),
+                    h('text', { x: barMid + 24, y: 14, textAnchor: 'start', fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#6ee7b7' : '#166534'), style: { fontSize: '13px', fontWeight: 800 } }, __alloT('stem.chembalance.products', 'Products')),
+                    barElems.map(function(el, idx) {
+                      var lc = leftAtoms[el] || 0, rc = rightAtoms[el] || 0, same = lc === rc;
+                      var y = barTop + idx * barRowH;
+                      var lw = Math.max(3, (lc / barMax) * barLen), rw = Math.max(3, (rc / barMax) * barLen);
+                      var okFillL = ctx.isContrast ? '#ffffff' : (isDarkMode ? '#38bdf8' : '#0284c7');
+                      var okFillR = ctx.isContrast ? '#ffffff' : (isDarkMode ? '#34d399' : '#059669');
+                      var offFill = ctx.isContrast ? '#fde047' : (isDarkMode ? '#fbbf24' : '#d97706');
+                      var numInk = ctx.isContrast ? '#ffffff' : (isDarkMode ? '#f1f5f9' : '#0f172a');
+                      return h('g', { key: 'eb-' + el, 'data-bar-el': el, 'data-bar-left': lc, 'data-bar-right': rc },
+                        h('rect', { x: barMid - 22 - lw, y: y + 5, width: lw, height: 14, rx: 3, fill: same ? okFillL : offFill }),
+                        h('text', { x: barMid - 27 - lw, y: y + 17, textAnchor: 'end', fill: numInk, style: { fontSize: '13px', fontWeight: 800 } }, String(lc)),
+                        h('rect', { x: barMid - 19, y: y + 2, width: 38, height: 20, rx: 5, fill: ctx.isContrast ? '#000000' : (isDarkMode ? (same ? '#064e3b' : '#451a03') : (same ? '#dcfce7' : '#fef3c7')), stroke: ctx.isContrast ? (same ? '#ffffff' : '#fde047') : (isDarkMode ? (same ? '#34d399' : '#f59e0b') : (same ? '#15803d' : '#b45309')), strokeWidth: 1.5, strokeDasharray: same ? undefined : '4 2' }),
+                        h('text', { x: barMid, y: y + 17, textAnchor: 'middle', fill: ctx.isContrast ? (same ? '#ffffff' : '#fde047') : (isDarkMode ? (same ? '#d1fae5' : '#fef3c7') : (same ? '#14532d' : '#78350f')), style: { fontSize: '13px', fontWeight: 800 } }, el),
+                        h('rect', { x: barMid + 22, y: y + 5, width: rw, height: 14, rx: 3, fill: same ? okFillR : offFill }),
+                        h('text', { x: barMid + 27 + rw, y: y + 17, textAnchor: 'start', fill: numInk, style: { fontSize: '13px', fontWeight: 800 } }, String(rc) + (same ? '' : ' ≠'))
+                      );
+                    })
+                  )
+                ),
+                h('details', { className: 'mt-2 text-xs text-slate-700' },
+                  h('summary', { className: 'cursor-pointer font-bold text-indigo-700' }, __alloT('stem.chembalance.subscript_why_summary', 'Why can’t I just change the small numbers?')),
+                  h('p', { className: 'mt-1 leading-relaxed' }, __alloT('stem.chembalance.subscript_why_body', 'A subscript is part of what the substance IS: H₂O is water, H₂O₂ is hydrogen peroxide — a bleach. Change a subscript and you have changed the chemical, not balanced it. A coefficient only says how many copies of that molecule take part, so coefficients are the only numbers balancing is allowed to touch.'))
+                )
+              );
+            })(),
+            // Deterministic auto-balancer (moved below the practice card so feedback sits under Check)
+            h('div', { className: 'mt-3 bg-gradient-to-br from-indigo-50 to-slate-50 rounded-xl p-4 border-2 border-indigo-200 text-left' },
+              h('div', { className: 'flex items-center gap-2 mb-1 flex-wrap' },
+                h('span', { 'aria-hidden': 'true', className: 'text-lg' }, '🧮'),
+                h('h4', { className: 'font-bold text-slate-800 text-sm' }, __alloT('stem.chembalance.autobalance_title', 'Balance any equation')),
+                h('span', { className: 'ml-auto text-xs font-bold uppercase tracking-wide text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full' }, __alloT('stem.chembalance.calc_badge', 'Calculated · not AI'))
+              ),
+              h('p', { className: 'text-xs text-slate-500 mb-2' }, __alloT('stem.chembalance.autobalance_hint', 'Type a neutral molecular equation. Solved exactly by atom-conservation math - the AI tutor is never the authority on coefficients. Ionic equations require separate charge conservation and are not supported here.')),
+              h('div', { className: 'flex flex-col gap-2 sm:flex-row' },
+                h('input', { type: 'text', value: d._balanceInput || '', onChange: function(e) { updMulti({ _balanceInput: e.target.value, _balanceResult: null }); }, onKeyDown: function(e) { if (e.key === 'Enter') runAutoBalance(); }, placeholder: 'H2 + O2 -> H2O', 'aria-label': __alloT('stem.chembalance.equation_to_balance', 'Equation to balance'), className: 'min-w-0 flex-1 px-3 py-2 text-sm font-mono border border-indigo-300 rounded-lg focus:border-indigo-500 focus:outline-none' }),
+                h('button', { type: 'button', onClick: runAutoBalance, className: 'w-full sm:w-auto min-h-[40px] px-4 py-2 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition-colors text-sm whitespace-nowrap' }, __alloT('stem.chembalance.balance_it', 'Balance'))
+              ),
+              _balRes && _balRes.ok && h('div', { role: 'status', 'aria-live': 'polite', className: 'mt-3 bg-white rounded-lg p-3 border border-emerald-300' },
+                h('div', { className: 'text-[0.6875rem] font-bold uppercase tracking-wide text-emerald-700 mb-1' }, '✓ ' + __alloT('stem.chembalance.balanced_result', 'Balanced')),
+                h('div', { dir: 'auto', className: 'text-base font-mono font-bold text-slate-800 break-words' }, _balRes.balancedString),
+                _balRes.alreadyBalanced && h('div', { className: 'text-xs text-slate-500 mt-1' }, __alloT('stem.chembalance.already_balanced_note', 'You typed it already balanced — nice.'))
+              ),
+              // The calculator's own answer as particles (species, counts and coefficients come from balanceEquation).
+              _balRes && _balRes.ok && Array.isArray(_balRes.species) && Array.isArray(_balRes.coefficients) && (function() {
+                var nReact = Math.max(0, Math.min(_balRes.species.length, Math.round(Number(_balRes.reactantCount) || 0)));
+                var anySpecies = _balRes.species.map(function(sp, si) {
+                  var elemMap = (sp && sp.elems && typeof sp.elems === 'object') ? sp.elems : {};
+                  return { label: String((sp && sp.formula) || ''), count: _balRes.coefficients[si], atoms: Object.keys(elemMap).map(function(el) { return { el: el, n: _ownGet(elemMap, el, 0) }; }) };
+                });
+                var anyScene = chemStageScene(anySpecies.slice(0, nReact), anySpecies.slice(nReact));
+                if (!anyScene.left.length || !anyScene.right.length) return null;
+                return h('div', { className: 'mt-3 bg-white rounded-lg p-2 border border-slate-200', 'data-testid': 'chem-autobalance-picture' },
+                  h(ChemReactionStage, {
+                    React: React,
+                    scene: anyScene,
+                    colorOf: function(el) { return _ownGet(atomColors, el, '#94a3b8'); },
+                    isDark: isDarkMode, isContrast: !!ctx.isContrast, reduceMotion: !!(ctx && ctx.reduceMotion), tr: __alloT,
+                    srLabel: __alloT('stem.chembalance.autobalance_picture_sr', 'Particle picture of the balanced equation') + ' ' + String(_balRes.balancedString || '') + '. ' + __alloT('stem.chembalance.reaction_pattern_sr_note', 'Each circle is an atom; touching circles are one molecule.')
+                  })
+                );
+              })(),
+              _balRes && !_balRes.ok && h('div', { role: 'alert', 'aria-live': 'assertive', className: 'mt-3 bg-rose-50 rounded-lg p-3 border border-rose-200 text-sm text-rose-700' }, '⚠ ' + _balRes.error)
             ),
             // ── Predict-Before-Balance Check (optional pre-check commitment) ──
             (function() {
@@ -7663,9 +8674,10 @@
             h('div', { className: 'mt-3 bg-gradient-to-r from-purple-50 to-fuchsia-50 rounded-xl p-3 border border-purple-200' },
               h('p', { className: 'text-[0.6875rem] font-bold text-purple-600 uppercase tracking-wider mb-2' }, __alloT('stem.chembalance.classify_this_reaction', '\uD83E\uDDE9 Classify This Reaction')),
               (function() {
-                var classifyQ = d._classifyQ;
+                // Saved state is input: a question with no equation text or an unknown type starts over.
+                var classifyQ = (d._classifyQ && typeof d._classifyQ === 'object' && typeof d._classifyQ.eq === 'string') ? d._classifyQ : null;
                 var correctReaction = classifyQ && REACTION_TYPES.find(function(item) { return item.id === classifyQ.type; });
-                if (!classifyQ) {
+                if (!classifyQ || !correctReaction) {
                   return h('button', { 'aria-label': __alloT('stem.chembalance.start', 'Start'), onClick: function() {
                     var all = [];
                     REACTION_TYPES.forEach(function(rt) { rt.examples.forEach(function(ex) { all.push({ eq: ex.eq, type: rt.id, label: rt.label }); }); });
@@ -7689,6 +8701,22 @@
                     })
                   ),
                   d._classifyFb && h('p', { role: 'status', 'aria-live': 'polite', className: 'mt-2 text-sm font-bold ' + (d._classifyFb === classifyQ.type ? 'text-emerald-800' : 'text-red-700') }, d._classifyFb === classifyQ.type ? '✓ Correct — ' + correctReaction.label : '✗ Not quite — the correct type is ' + correctReaction.label),
+                  // The particles of THIS equation, drawn only after the student has answered.
+                  d._classifyFb && (function() {
+                    var parsedQ = chemStageParseEquation(classifyQ.eq);
+                    if (!parsedQ) return null;
+                    return h('div', { className: 'mt-2 rounded-lg bg-white border border-purple-200 p-2', 'data-testid': 'chem-classify-picture' },
+                      h('p', { className: 'text-xs font-bold text-slate-700 mb-1' },
+                        chemStageFill(chemStageFill(__alloT('stem.chembalance.classify_picture_caption', 'Kinds of substance going in: {l}. Coming out: {r}.'), 'l', parsedQ.left.length), 'r', parsedQ.right.length)),
+                      h(ChemReactionStage, {
+                        React: React,
+                        scene: chemStageScene(parsedQ.left, parsedQ.right),
+                        colorOf: function(el) { return _ownGet(atomColors, el, '#94a3b8'); },
+                        isDark: isDarkMode, isContrast: !!ctx.isContrast, reduceMotion: !!(ctx && ctx.reduceMotion), tr: __alloT,
+                        srLabel: __alloT('stem.chembalance.classify_picture_sr', 'Particle picture of') + ' ' + classifyQ.eq + '. ' + __alloT('stem.chembalance.reaction_pattern_sr_note', 'Each circle is an atom; touching circles are one molecule.')
+                      })
+                    );
+                  })(),
                   d._classifyFb && h('button', { type: 'button', 'aria-label': __alloT('stem.chembalance.next_aria', 'Next'), onClick: function() {
                     var all = [];
                     REACTION_TYPES.forEach(function(rt) { rt.examples.forEach(function(ex) { all.push({ eq: ex.eq, type: rt.id, label: rt.label }); }); });
@@ -7770,6 +8798,44 @@
                     );
                   })
                 ),
+                // Share of the atoms against share of the mass, both bars drawn to scale
+                // from the same counts and atomic masses as the total above.
+                (function() {
+                  var comp = chemCompositionShares(elems, ELEMENTS);
+                  if (!comp.rows.length || !(comp.mass > 0)) return null;
+                  var BX = 10, BW = 300;
+                  var pctText = function(v) { return (v * 100).toFixed(1) + '%'; };
+                  var compBar = function(key, y, shareKey) {
+                    var x = BX, out = [];
+                    comp.rows.forEach(function(row, ri) {
+                      var w = row[shareKey] * BW;
+                      var col = _ownGet(ATOM_COLORS, row.el, '#94a3b8');
+                      out.push(h('rect', { key: key + ri, x: x, y: y, width: Math.max(0.5, w), height: 26, fill: col, stroke: 'currentColor', strokeWidth: 1.2 }));
+                      var segText = w >= 70 ? (row.el + ' ' + pctText(row[shareKey])) : (w >= 22 ? row.el : '');
+                      if (segText) out.push(h('text', { key: key + 't' + ri, x: x + w / 2, y: y + 17.5, textAnchor: 'middle', fill: chemStageInk(col), style: { fontSize: '12.5px', fontWeight: 800 } }, segText));
+                      x += w;
+                    });
+                    return out;
+                  };
+                  // The sentence names the element whose two shares differ the most.
+                  var top = comp.rows[0];
+                  comp.rows.forEach(function(row) { if (Math.abs(row.atomShare - row.massShare) > Math.abs(top.atomShare - top.massShare) + 1e-12) top = row; });
+                  var compLabel = chemStageFill(__alloT('stem.chembalance.comp_sr', 'Two bars for {formula}, drawn to scale.'), 'formula', formulaText) + ' '
+                    + __alloT('stem.chembalance.comp_atoms', 'Share of the atoms') + ': ' + comp.rows.map(function(row) { return row.el + ' ' + pctText(row.atomShare); }).join(', ') + '. '
+                    + __alloT('stem.chembalance.comp_mass', 'Share of the mass') + ': ' + comp.rows.map(function(row) { return row.el + ' ' + pctText(row.massShare); }).join(', ') + '.';
+                  return h('div', { className: 'mb-3', 'data-testid': 'chem-composition' },
+                    h('svg', { viewBox: '0 0 320 108', role: 'img', 'aria-label': compLabel, style: { width: '100%', maxWidth: '460px', height: 'auto', display: 'block' } },
+                      h('text', { x: BX, y: 13, fill: 'currentColor', style: { fontSize: '12.5px', fontWeight: 800 } }, __alloT('stem.chembalance.comp_atoms', 'Share of the atoms') + ' (' + comp.atoms + ')'),
+                      compBar('a', 19, 'atomShare'),
+                      h('text', { x: BX, y: 69, fill: 'currentColor', style: { fontSize: '12.5px', fontWeight: 800 } }, __alloT('stem.chembalance.comp_mass', 'Share of the mass') + ' (' + mass.toFixed(3) + ' g/mol)'),
+                      compBar('m', 75, 'massShare')
+                    ),
+                    h('p', { className: 'text-xs font-bold text-slate-700 mt-1' },
+                      comp.rows.length === 1
+                        ? chemStageFill(__alloT('stem.chembalance.comp_single', 'Every atom here is {el}, so all of the mass is {el}.'), 'el', top.el)
+                        : chemStageFill(chemStageFill(chemStageFill(chemStageFill(__alloT('stem.chembalance.comp_insight', '{el}: {n} of the {total} atoms, {pct} of the mass.'), 'el', top.el), 'n', top.n), 'total', comp.atoms), 'pct', pctText(top.massShare)))
+                  );
+                })(),
                 h('p', { id: 'chem-conversion-help', className: 'text-xs text-slate-600 mb-2' }, __alloT('stem.chembalance.conversion_help', 'Edit either amount. The other is recalculated using the current formula: moles = grams ÷ molar mass.')),
                 amountError && h('p', { id: 'chem-conversion-error', role: 'alert', className: 'text-sm text-red-700 mb-2' }, __alloT('stem.chembalance.amount_error', 'Enter a finite, non-negative amount.')),
                 // Gram-mole converter
@@ -7852,6 +8918,41 @@
                       h('span', { className: 'chem-result-value' }, chemNumber(sr.theoreticalGrams) + ' g ' + sr.productFormula),
                       h('span', { className: 'chem-result-moles' }, ' (' + chemNumber(sr.molesProduct) + ' mol)')
                     ),
+                    // How much product each reactant could make, to scale. The dashed line is the
+                    // limit; the outlined part of a longer bar is reactant that will not be used.
+                    (function() {
+                      var steps = Array.isArray(sr.steps) ? sr.steps : [];
+                      var maxMol = 0;
+                      steps.forEach(function(step) { if (step.possibleProductMoles > maxMol) maxMol = step.possibleProductMoles; });
+                      if (!steps.length || !(maxMol > 0) || !isFinite(maxMol) || !(sr.molesProduct >= 0)) return null;
+                      var X0 = 10, BW = 300, ROW = 44, TOP = 30;
+                      var short = function(v) { return Number(Number(v).toPrecision(4)).toString(); };
+                      var limX = X0 + Math.min(1, sr.molesProduct / maxMol) * BW;
+                      var figH = TOP + steps.length * ROW + 4;
+                      var limitText = chemStageFill(chemStageFill(__alloT('stem.chembalance.yield_bars_limit', 'Limit: {n} mol {product}'), 'n', short(sr.molesProduct)), 'product', sr.productFormula);
+                      var rowText = function(step) {
+                        return chemStageFill(chemStageFill(chemStageFill(__alloT('stem.chembalance.yield_bars_row', '{formula} could make {n} mol {product}'), 'formula', step.formula), 'n', short(step.possibleProductMoles)), 'product', sr.productFormula);
+                      };
+                      var figLabel = __alloT('stem.chembalance.yield_bars_sr', 'Bars drawn to scale: how much product each reactant could make.') + ' ' + steps.map(rowText).join('. ') + '. ' + limitText + '.';
+                      return h('div', { className: 'mb-2', 'data-testid': 'chem-yield-bars' },
+                        h('svg', { viewBox: '0 0 320 ' + figH, role: 'img', 'aria-label': figLabel, style: { width: '100%', maxWidth: '460px', height: 'auto', display: 'block' } },
+                          h('text', { x: Math.max(4 + limitText.length * 3.8, Math.min(316 - limitText.length * 3.8, limX)), y: 14, textAnchor: 'middle', fill: 'currentColor', style: { fontSize: '12.5px', fontWeight: 800 } }, limitText),
+                          steps.map(function(step, si) {
+                            var y = TOP + si * ROW;
+                            var w = (step.possibleProductMoles / maxMol) * BW;
+                            var used = Math.min(w, limX - X0);
+                            return h('g', { key: 'yb' + si, 'data-yield-formula': step.formula, 'data-yield-mol': step.possibleProductMoles },
+                              h('text', { x: X0, y: y + 12, fill: 'currentColor', style: { fontSize: '12.5px', fontWeight: 700 } }, rowText(step)),
+                              h('rect', { x: X0, y: y + 18, width: Math.max(0.5, w), height: 14, rx: 3, fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeDasharray: '4 3' }),
+                              h('rect', { x: X0, y: y + 18, width: Math.max(0.5, used), height: 14, rx: 3, stroke: 'currentColor', strokeWidth: 1.5, style: { fill: 'var(--chem-accent, #09676b)' } }),
+                              // The limit mark crosses each bar only, so it never runs through a label.
+                              h('line', { 'data-yield-limit': 'true', x1: limX, y1: y + 14, x2: limX, y2: y + 36, stroke: 'currentColor', strokeWidth: 2.5 })
+                            );
+                          })
+                        ),
+                        h('p', { className: 'text-xs' }, __alloT('stem.chembalance.yield_bars_note', 'The shortest bar sets the limit. The outlined part of a longer bar is reactant left unused.'))
+                      );
+                    })(),
                     h('details', { className: 'mt-2 mb-2' },
                       h('summary', { className: 'cursor-pointer min-h-[40px] py-2 text-sm font-bold text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded' }, __alloT('stem.chembalance.yield_show_work', 'How this was calculated')),
                       h('p', { className: 'text-xs text-slate-600 mb-2' }, __alloT('stem.chembalance.yield_compare_moles', 'Compare how much of the selected product each reactant could form if the others were in excess. The smallest amount determines the theoretical yield.')),
@@ -7914,52 +9015,33 @@
                 .replace('{cycles}', String(sim.wholeCycles))
                 .replace('{prods}', sim.productsFormed.map(function(pf) { return pf.count + ' ' + pf.label; }).join(', '))
                 .replace('{excess}', (sim.excessA > 0 ? (sim.excessA + ' ' + bp.rA.label) : '') + (sim.excessA > 0 && sim.excessB > 0 ? ', ' : '') + (sim.excessB > 0 ? (sim.excessB + ' ' + bp.rB.label) : (sim.excessA === 0 ? 'none' : '')));
-              var renderMolToken = function(key, cx, cy, label, fill, stroke, dashed) {
-                return React.createElement('g', { key: key },
-                  React.createElement('rect', { x: cx - 18, y: cy - 10, width: 36, height: 20, rx: 10, fill: fill, stroke: stroke, strokeWidth: dashed ? 1.5 : 1.2, strokeDasharray: dashed ? '3 2' : undefined }),
-                  React.createElement('text', { x: cx, y: cy + 3.5, textAnchor: 'middle', fill: pvInk(fill), style: { fontSize: '9px', fontWeight: 800 } }, label)
-                );
+              // The bench as atoms: the student's molecules before, and (only once the forecast is
+              // locked) what the model says forms, with the extra molecules left whole.
+              var benchAtoms = function(atomObj) {
+                return Object.keys(atomObj || {}).map(function(el) { return { el: el, n: _ownGet(atomObj, el, 0) }; });
               };
-              var beforeTokens = [];
-              for (var ia = 0; ia < sim.countA; ia++) {
-                var isExcessA = ia >= sim.consumedA;
-                var bxA = 26 + (ia % 4) * 40;
-                var byA = 34 + Math.floor(ia / 4) * 24;
-                beforeTokens.push(renderMolToken('ba-' + ia, bxA, byA, bp.rA.label, isExcessA ? (ctx.isContrast ? '#000000' : (isDarkMode ? '#334155' : '#e2e8f0')) : (ctx.isContrast ? '#fde047' : '#0284c7'), ctx.isContrast ? '#ffffff' : (isExcessA ? '#f59e0b' : '#0369a1'), isExcessA));
+              var benchLeftSpecies = [
+                { label: bp.rA.label, count: sim.countA, atoms: benchAtoms(bp.rA.atoms) },
+                { label: bp.rB.label, count: sim.countB, atoms: benchAtoms(bp.rB.atoms) }
+              ];
+              var benchRightSpecies = [];
+              var benchLeftOverWord = t('stem.chembalance.bench_left_over', 'left over');
+              if (forecastRevealed) {
+                sim.productsFormed.forEach(function(pf) {
+                  if (pf.count > 0) benchRightSpecies.push({ label: pf.label, count: pf.count, atoms: benchAtoms(pf.atoms) });
+                });
+                if (sim.excessA > 0) benchRightSpecies.push({ label: bp.rA.label, count: sim.excessA, atoms: benchAtoms(bp.rA.atoms), tag: 'leftover', caption: sim.excessA + ' × ' + bp.rA.label + ' ' + benchLeftOverWord });
+                if (sim.excessB > 0) benchRightSpecies.push({ label: bp.rB.label, count: sim.excessB, atoms: benchAtoms(bp.rB.atoms), tag: 'leftover', caption: sim.excessB + ' × ' + bp.rB.label + ' ' + benchLeftOverWord });
               }
-              for (var ib = 0; ib < sim.countB; ib++) {
-                var isExcessB = ib >= sim.consumedB;
-                var bxB = 26 + (ib % 4) * 40;
-                var byB = 112 + Math.floor(ib / 4) * 24;
-                beforeTokens.push(renderMolToken('bb-' + ib, bxB, byB, bp.rB.label, isExcessB ? (ctx.isContrast ? '#000000' : (isDarkMode ? '#334155' : '#e2e8f0')) : (ctx.isContrast ? '#38bdf8' : '#7c3aed'), ctx.isContrast ? '#ffffff' : (isExcessB ? '#f59e0b' : '#5b21b6'), isExcessB));
-              }
-              var afterTokens = [];
-              var pSlot = 0;
-              sim.productsFormed.forEach(function(pf, pfi) {
-                var pFill = pfi === 0 ? (ctx.isContrast ? '#fde047' : '#059669') : (ctx.isContrast ? '#38bdf8' : '#0d9488');
-                for (var pi2 = 0; pi2 < Math.min(pf.count, 12); pi2++) {
-                  var px = 228 + (pSlot % 4) * 40;
-                  var py = 34 + Math.floor(pSlot / 4) * 24;
-                  afterTokens.push(renderMolToken('p-' + pfi + '-' + pi2, px, py, pf.label, pFill, ctx.isContrast ? '#ffffff' : '#065f46', false));
-                  pSlot++;
-                }
-              });
-              var exSlot = 0;
-              for (var ea = 0; ea < sim.excessA; ea++) {
-                var exX = 228 + (exSlot % 4) * 40;
-                var exY = 138 + Math.floor(exSlot / 4) * 24;
-                afterTokens.push(renderMolToken('exa-' + ea, exX, exY, bp.rA.label, ctx.isContrast ? '#000000' : (isDarkMode ? '#451a03' : '#fef3c7'), ctx.isContrast ? '#fde047' : '#d97706', true));
-                exSlot++;
-              }
-              for (var eb = 0; eb < sim.excessB; eb++) {
-                var exX2 = 228 + (exSlot % 4) * 40;
-                var exY2 = 138 + Math.floor(exSlot / 4) * 24;
-                afterTokens.push(renderMolToken('exb-' + eb, exX2, exY2, bp.rB.label, ctx.isContrast ? '#000000' : (isDarkMode ? '#451a03' : '#fef3c7'), ctx.isContrast ? '#fde047' : '#d97706', true));
-                exSlot++;
-              }
-              var benchBg = ctx.isContrast ? '#000000' : (isDarkMode ? '#0f172a' : '#f8fafc');
-              var benchStroke = ctx.isContrast ? '#ffffff' : (isDarkMode ? '#475569' : '#cbd5e1');
-              var benchInk = ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#334155');
+              var benchNone = t('stem.chembalance.bench_none', 'none');
+              var benchProdsText = sim.productsFormed.filter(function(pf) { return pf.count > 0; }).map(function(pf) { return pf.count + ' ' + pf.label; }).join(', ') || benchNone;
+              var benchExcessText = [sim.excessA > 0 ? sim.excessA + ' ' + bp.rA.label : '', sim.excessB > 0 ? sim.excessB + ' ' + bp.rB.label : ''].filter(Boolean).join(', ') || benchNone;
+              var benchDoneText = chemStageFill(chemStageFill(chemStageFill(
+                t('stem.chembalance.bench_stage_done', 'Reactions that ran: {cycles}. Formed: {prods}. Left over: {excess}.'),
+                'cycles', sim.wholeCycles), 'prods', benchProdsText), 'excess', benchExcessText);
+              var benchBeforeLabel = chemStageFill(chemStageFill(chemStageFill(chemStageFill(chemStageFill(
+                t('stem.chembalance.bench_before_aria', 'Particle bench for {eq}. Before the reaction: {nA} {rA} and {nB} {rB}.'),
+                'eq', bp.equation), 'nA', sim.countA), 'rA', bp.rA.label), 'nB', sim.countB), 'rB', bp.rB.label);
               return h('section', {
                 'aria-labelledby': 'chem-limiting-bench-title',
                 'data-testid': 'chem-limiting-bench',
@@ -8021,6 +9103,29 @@
                       );
                     })
                   ),
+                  // The molecules as atoms. Before the forecast is locked the right side stays a question mark.
+                  h('div', { className: 'rounded-lg border border-slate-300 bg-white p-2.5', 'data-testid': 'chem-bench-stage' },
+                    h(ChemReactionStage, {
+                      React: React,
+                      scene: chemStageScene(benchLeftSpecies, benchRightSpecies),
+                      colorOf: function(el) { return _ownGet(atomColors, el, '#94a3b8'); },
+                      isDark: isDarkMode, isContrast: !!ctx.isContrast, reduceMotion: !!(ctx && ctx.reduceMotion), tr: __alloT,
+                      srLabel: forecastRevealed ? benchSvgLabel : benchBeforeLabel,
+                      canRun: forecastRevealed,
+                      rightUnknown: !forecastRevealed,
+                      autoRunToken: forecastRevealed ? ('bench:' + bp.id + ':' + sim.countA + ':' + sim.countB) : '',
+                      headLeft: t('stem.chembalance.bench_head_before', 'Before the reaction'),
+                      headRight: t('stem.chembalance.bench_head_after', 'After the reaction'),
+                      runLabel: t('stem.chembalance.bench_stage_run', '▶ React the molecules'),
+                      idleHint: t('stem.chembalance.bench_stage_idle', 'Press the button to watch the molecules react.'),
+                      texts: {
+                        running: t('stem.chembalance.bench_stage_running', 'Reacting molecules come apart and regroup. Extra molecules stay whole.'),
+                        done: benchDoneText
+                      }
+                    }),
+                    !forecastRevealed && h('p', { className: 'mt-1 text-xs font-bold text-slate-700 text-center' },
+                      t('stem.chembalance.bench_stage_locked', 'These are your molecules. Pick a forecast below to see what they make.'))
+                  ),
                   // Forecast-Before-React Check
                   h('div', { 'data-testid': 'chem-bench-forecast', className: 'rounded-lg border border-indigo-200 bg-indigo-50 p-3' },
                     h('p', { className: 'text-xs font-black text-indigo-900 mb-1.5' },
@@ -8065,19 +9170,7 @@
                       className: 'mt-2 rounded-lg border p-2.5 text-xs font-medium leading-relaxed ' + (forecastEval.correct ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-950')
                     }, forecastEval.summary)
                   ),
-                  // Accessible Side-by-Side Particle Bench SVG (rendered via React.createElement on one line)
                   forecastRevealed && h('div', { className: 'rounded-lg border border-slate-300 bg-slate-50 p-2.5' },
-                    React.createElement('svg', { viewBox: '0 0 388 184', role: 'img', 'aria-label': benchSvgLabel, 'data-testid': 'chem-bench-svg', style: { width: '100%', maxWidth: '560px', height: 'auto', display: 'block', margin: '0 auto' } },
-                      React.createElement('rect', { x: 2, y: 2, width: 176, height: 178, rx: 10, fill: benchBg, stroke: benchStroke, strokeWidth: 1.2 }),
-                      React.createElement('text', { x: 90, y: 17, textAnchor: 'middle', fill: benchInk, style: { fontSize: '10px', fontWeight: 800 } }, 'BEFORE (' + sim.countA + ' ' + bp.rA.label + ' + ' + sim.countB + ' ' + bp.rB.label + ')'),
-                      beforeTokens,
-                      React.createElement('path', { d: 'M184 92 H200 M195 86 L201 92 L195 98', fill: 'none', stroke: ctx.isContrast ? '#fde047' : '#0d9488', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-                      React.createElement('rect', { x: 206, y: 2, width: 180, height: 102, rx: 10, fill: benchBg, stroke: ctx.isContrast ? '#fde047' : '#10b981', strokeWidth: 1.2 }),
-                      React.createElement('text', { x: 296, y: 17, textAnchor: 'middle', fill: ctx.isContrast ? '#fde047' : (isDarkMode ? '#6ee7b7' : '#047857'), style: { fontSize: '10px', fontWeight: 800 } }, 'PRODUCTS FORMED (' + sim.wholeCycles + ' cycle' + (sim.wholeCycles === 1 ? '' : 's') + ')'),
-                      React.createElement('rect', { x: 206, y: 108, width: 180, height: 72, rx: 10, fill: benchBg, stroke: ctx.isContrast ? '#ffffff' : '#f59e0b', strokeWidth: 1.2, strokeDasharray: '4 2' }),
-                      React.createElement('text', { x: 296, y: 121, textAnchor: 'middle', fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#fcd34d' : '#92400e'), style: { fontSize: '9.5px', fontWeight: 800 } }, 'LEFTOVER EXCESS' + (sim.excessA === 0 && sim.excessB === 0 ? ' (NONE)' : '')),
-                      afterTokens
-                    ),
                     // Semantic Atom-Ledger (<dl> grid — preserves exact single-table pin)
                     h('dl', { 'data-testid': 'chem-bench-atom-ledger', className: 'mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs m-0' },
                       sim.atomLedger.map(function(row) {
@@ -8444,18 +9537,18 @@
             battleActive && battleRound < BATTLE_QS.length && h('div', null,
               h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3' },
                 h('div', { className: 'bg-emerald-50 rounded-xl p-2 border border-emerald-200' },
-                  h('p', { className: 'text-[0.6875rem] font-bold text-emerald-600 mb-1' }, __alloT('stem.chembalance.your_compound', '\u2697\uFE0F Your Compound')),
+                  h('p', { className: 'text-xs font-bold text-emerald-700 mb-1' }, __alloT('stem.chembalance.your_compound', '\u2697\uFE0F Your Compound')),
                   h('div', { className: 'w-full bg-slate-200 rounded-full h-3 overflow-hidden' },
                     h('div', { className: 'h-full rounded-full transition-all duration-500', style: { width: Math.max(0, battleHP) + '%', background: battleHP > 50 ? '#22c55e' : battleHP > 25 ? '#f59e0b' : '#ef4444' } })
                   ),
-                  h('p', { className: 'text-[0.6875rem] font-bold text-emerald-700 mt-0.5' }, battleHP + ' HP')
+                  h('p', { className: 'text-xs font-bold text-emerald-700 mt-0.5' }, battleHP + ' HP')
                 ),
                 h('div', { className: 'bg-red-50 rounded-xl p-2 border border-red-200' },
-                  h('p', { className: 'text-[0.6875rem] font-bold text-red-600 mb-1' }, __alloT('stem.chembalance.rogue_element', '\uD83D\uDCA5 Rogue Element')),
+                  h('p', { className: 'text-xs font-bold text-red-700 mb-1' }, __alloT('stem.chembalance.rogue_element', '\uD83D\uDCA5 Rogue Element')),
                   h('div', { className: 'w-full bg-slate-200 rounded-full h-3 overflow-hidden' },
                     h('div', { className: 'bg-red-500 h-full rounded-full transition-all duration-500', style: { width: Math.max(0, battleEnemyHP) + '%' } })
                   ),
-                  h('p', { className: 'text-[0.6875rem] font-bold text-red-700 mt-0.5' }, battleEnemyHP + ' HP')
+                  h('p', { className: 'text-xs font-bold text-red-700 mt-0.5' }, battleEnemyHP + ' HP')
                 )
               ),
               h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 text-center mb-2' }, 'Round ' + (battleRound + 1) + '/' + BATTLE_QS.length),
@@ -8655,7 +9748,9 @@
                 h('div', { className: 'text-sm text-slate-600 font-mono mb-2' }, 'Z = ' + elem.z + ' \u00B7 Mass: ' + elem.mass),
                 elem.useCase && h('div', { className: 'text-sm text-slate-800 mb-1' }, 'Uses: ' + elem.useCase),
                 elem.funFact && h('div', { className: 'text-sm italic text-purple-800 mb-1' }, elem.funFact),
-                elem.danger && h('div', { className: 'text-sm text-red-700' }, 'Hazard: ' + elem.danger)
+                elem.danger && h('div', { className: 'text-sm text-red-700' }, 'Hazard: ' + elem.danger),
+                elem.config && h('div', { className: 'mt-2 text-sm font-mono text-slate-700' }, 'Electron configuration: ' + elem.config),
+                renderOrbitalBoxes(elem)
               )
             );
           })(),
@@ -8701,8 +9796,10 @@
           // FAMOUS REACTIONS SUB-TOOL
           // ════════════════════════════════════════
           subtool === 'famous_reactions' && (function() {
-            var rxnIdx = (d._rxnIdx != null) ? d._rxnIdx : 0;
+            var rxnIdx = Math.round(Number(d._rxnIdx));
+            if (!(rxnIdx >= 0 && rxnIdx < FAMOUS_REACTIONS.length)) rxnIdx = 0;   // saved state is input
             var r = FAMOUS_REACTIONS[rxnIdx];
+            var frParsed = chemFamousStage(r.equation);
             return h('div', null,
               h('p', { className: 'text-xs text-slate-600 italic mb-3' }, FAMOUS_REACTIONS.length + ' landmark chemical reactions.'),
               h('div', { className: 'flex flex-wrap gap-1 mb-3 max-h-32 overflow-y-auto p-2 bg-slate-50 rounded' },
@@ -8714,6 +9811,18 @@
               h('div', { className: 'bg-red-50 border-2 border-red-300 rounded-xl p-4 space-y-2' },
                 h('div', { className: 'text-lg font-bold text-red-700' }, '🔥 ' + r.name),
                 h('div', { className: 'bg-white border border-red-200 rounded p-3 font-mono text-sm text-slate-900' }, r.equation),
+                // The equation as particles, with the Core Labs reaction stage. Only equations the
+                // stage reads, made of real element symbols, are drawn; the rest keep their text alone.
+                frParsed && h('div', { className: 'bg-white border border-red-200 rounded p-2', 'data-testid': 'chem-famous-stage' },
+                  h('p', { className: 'text-xs text-slate-700 mb-1' }, __alloT('stem.chembalance.particle_view_note_v2', 'A model: touching circles are one molecule. Real shapes and sizes are different.')),
+                  h(ChemReactionStage, {
+                    React: React,
+                    scene: chemStageScene(frParsed.left, frParsed.right),
+                    colorOf: function(el) { return _ownGet(atomColors, el, '#94a3b8'); },
+                    isDark: isDarkMode, isContrast: !!ctx.isContrast, reduceMotion: !!(ctx && ctx.reduceMotion), tr: __alloT,
+                    srLabel: __alloT('stem.chembalance.famous_stage_sr', 'Particle picture of') + ' ' + r.name + ': ' + r.equation + '. ' + __alloT('stem.chembalance.reaction_pattern_sr_note', 'Each circle is an atom; touching circles are one molecule.')
+                  })
+                ),
                 h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs' },
                   h('div', { className: 'bg-amber-50 border border-amber-200 rounded p-2' },
                     h('div', { className: 'font-bold text-amber-700' }, 'ΔH'),
@@ -8766,10 +9875,51 @@
           // AP CHEMISTRY SUB-TOOL
           // ════════════════════════════════════════
           subtool === 'apchem' && (function() {
-            var uIdx = (d._apUnit != null) ? d._apUnit : 0;
+            var uIdx = Math.round(Number(d._apUnit));
+            if (!(uIdx >= 0 && uIdx < AP_CHEMISTRY.units.length)) uIdx = 0;   // saved state is input
             var u = AP_CHEMISTRY.units[uIdx];
             return h('div', null,
               h('p', { className: 'text-xs text-slate-600 italic mb-3' }, AP_CHEMISTRY.intro),
+              // Exam-weight bars, read from each unit's own `weight` text. A range draws as a solid
+              // part (the low end) and a striped part (up to the high end).
+              (function() {
+                var ap = chemApWeights(AP_CHEMISTRY.units);
+                if (!ap.rows.some(function(row) { return row.ok; })) return null;
+                var C = !!ctx.isContrast, Dk = isDarkMode;
+                var solid = C ? '#fde047' : (Dk ? '#a5b4fc' : '#4338ca');
+                var stripe = C ? '#fde047' : (Dk ? '#a5b4fc' : '#4338ca');
+                var track = C ? '#000000' : (Dk ? '#0f172a' : '#f1f5f9');
+                var trackLine = C ? '#ffffff' : (Dk ? '#94a3b8' : '#64748b');
+                var fmtPct = function(n) { return String(Math.round(n * 10) / 10); };
+                var srAp = __alloT('stem.chembalance.ap_weights_sr', 'Bar chart of how much of the exam each unit is, from this lab\'s unit list.') + ' '
+                  + ap.rows.map(function(row) { return 'Unit ' + row.unit + ', ' + row.title + ': ' + (row.ok ? row.weight : __alloT('stem.chembalance.ap_weight_none', 'no weight listed')); }).join('. ') + '.';
+                var axisRow = h('div', { className: 'flex items-end gap-2 mb-1', 'aria-hidden': 'true' },
+                  h('div', { className: 'relative flex-1 h-4' },
+                    ap.ticks.map(function(tk) {
+                      return h('span', { key: tk, className: 'absolute top-0 text-xs text-slate-700 leading-none', style: { left: (tk / ap.scale * 100) + '%', transform: tk === 0 ? 'none' : (tk === ap.scale ? 'translateX(-100%)' : 'translateX(-50%)') } }, tk + '%');
+                    })),
+                  h('span', { className: 'w-14 flex-shrink-0' }));
+                return h('div', { className: 'mb-3 bg-white border border-indigo-200 rounded-xl p-3', 'data-testid': 'chem-ap-weights', 'data-ap-scale': String(ap.scale), 'data-ap-sum-lo': String(ap.sumLo), 'data-ap-sum-hi': String(ap.sumHi) },
+                  h('div', { className: 'text-sm font-bold text-indigo-800 mb-1' }, __alloT('stem.chembalance.ap_weights_title', 'How much of the exam each unit is')),
+                  h('p', { className: 'text-xs text-slate-700 mb-2' }, __alloT('stem.chembalance.ap_weights_key', 'Each unit is a range. Solid: the low end. Striped: up to the high end.')),
+                  h('div', { role: 'img', 'aria-label': srAp },
+                    axisRow,
+                    ap.rows.map(function(row) {
+                      var sel = row.i === uIdx;
+                      return h('div', { key: row.i, className: 'mb-1.5', 'data-ap-unit': String(row.unit), 'data-ap-lo': row.ok ? String(row.lo) : 'none', 'data-ap-hi': row.ok ? String(row.hi) : 'none' },
+                        h('div', { className: 'text-xs leading-snug ' + (sel ? 'font-black text-indigo-800' : 'font-bold text-slate-800') }, (sel ? '▸ ' : '') + 'Unit ' + row.unit + ' · ' + row.title),
+                        h('div', { className: 'flex items-center gap-2' },
+                          h('div', { className: 'relative flex-1 h-4 rounded-sm overflow-hidden', style: { background: track, border: '1px solid ' + trackLine } },
+                            row.ok && h('div', { 'data-ap-bar': 'lo', style: { position: 'absolute', left: 0, top: 0, bottom: 0, width: row.loPct + '%', background: solid } }),
+                            row.ok && h('div', { 'data-ap-bar': 'range', style: { position: 'absolute', left: row.loPct + '%', top: 0, bottom: 0, width: row.rangePct + '%', boxSizing: 'border-box', border: '1.5px solid ' + stripe, backgroundImage: 'repeating-linear-gradient(135deg, ' + stripe + ' 0 2px, transparent 2px 5px)' } })),
+                          h('span', { className: 'w-14 flex-shrink-0 text-right text-xs font-mono font-bold text-slate-800' }, row.ok ? row.weight : '–'))
+                      );
+                    })),
+                  h('p', { className: 'text-xs text-slate-700 mt-2', 'data-testid': 'chem-ap-weights-sum' },
+                    chemStageFill(chemStageFill(__alloT('stem.chembalance.ap_weights_sum', 'The low ends add up to {lo}%. The high ends add up to {hi}%.'), 'lo', fmtPct(ap.sumLo)), 'hi', fmtPct(ap.sumHi))
+                    + (ap.missing > 0 ? ' ' + chemStageFill(__alloT('stem.chembalance.ap_weights_missing', '{n} units list no weight.'), 'n', ap.missing) : ''))
+                );
+              })(),
               h('div', { className: 'flex flex-wrap gap-1 mb-3' },
                 AP_CHEMISTRY.units.map(function(un, i) {
                   var sel = uIdx === i;
@@ -8872,6 +10022,78 @@
           // ════════════════════════════════════════
           subtool === 'history' && h('div', null,
             h('p', { className: 'text-xs text-slate-600 italic mb-3' }, 'Chemistry history: ' + CHEM_HISTORY.length + ' major events.'),
+            // To-scale timeline from each event's own `year` (no date is added or changed here).
+            (function() {
+              var tl = chemTimeline(CHEM_HISTORY);
+              if (!tl) return null;
+              var C = !!ctx.isContrast, Dk = isDarkMode;
+              var ink = C ? '#ffffff' : (Dk ? '#e2e8f0' : '#1e293b');
+              var axisCol = C ? '#ffffff' : (Dk ? '#94a3b8' : '#64748b');
+              var dotCol = C ? '#fde047' : (Dk ? '#fbbf24' : '#b45309');
+              var leadCol = C ? '#ffffff' : (Dk ? '#94a3b8' : '#64748b');
+              var bandFill = { A: C ? '#000000' : (Dk ? '#1e293b' : '#f1f5f9'), B: C ? '#000000' : (Dk ? '#422006' : '#fef3c7'), C: C ? '#000000' : (Dk ? '#431407' : '#fed7aa') };
+              var halo = C ? '#000000' : (Dk ? '#1e293b' : '#ffffff');
+              var T = function(key, x, y, s, fill, anchor, weight, extra) {
+                return h('text', Object.assign({ key: key, x: x, y: y, textAnchor: anchor || 'start', fill: fill, stroke: halo, strokeWidth: 3, paintOrder: 'stroke', style: { fontSize: '13.6px', fontWeight: weight || 600 } }, extra || {}), s);
+              };
+              var tickText = function(y) { return y === 0 && tl.lo < 0 ? 'BCE | CE' : chemYearLabel(y); };
+              var fig = function(id, H, label, kids) {
+                return h('svg', { key: id, viewBox: '0 0 ' + tl.W + ' ' + H, role: 'img', 'aria-label': label, 'data-testid': 'chem-timeline-' + id, style: { width: '100%', maxWidth: '420px', height: 'auto', display: 'block', margin: '0 auto' } }, kids);
+              };
+              var ov = tl.overview, oy = 40;
+              var countIn = function(p) { return p.items.length; };
+              var ovKids = [];
+              tl.panels.forEach(function(p) {
+                var x0 = ov.xOf(p.lo), x1 = ov.xOf(p.hi);
+                ovKids.push(h('rect', { key: 'band' + p.id, x: x0, y: 22, width: Math.max(1, x1 - x0), height: oy - 22, fill: bandFill[p.id] || bandFill.A, stroke: axisCol, strokeWidth: 1, 'data-tl-band': p.id }));
+              });
+              // The first part's count sits over it; the thin later parts share one label at the right end.
+              var p0 = tl.panels[0];
+              ovKids.push(T('bl0', (ov.xOf(p0.lo) + ov.xOf(p0.hi)) / 2, 15, p0.id + ': ' + chemStageFill(__alloT('stem.chembalance.tl_n_events', '{n} events'), 'n', countIn(p0)), ink, 'middle', 700));
+              if (tl.panels.length > 1) ovKids.push(T('bl1', ov.x1, 15, tl.panels.slice(1).map(function(p) { return p.id + ': ' + countIn(p); }).join(', ') + ' →', ink, 'end', 700));
+              ov.marks.forEach(function(m, mi) { ovKids.push(h('line', { key: 'mk' + mi, x1: m.x, y1: 25, x2: m.x, y2: oy - 3, stroke: dotCol, strokeWidth: 1.5, 'data-tl-mark': String(m.year) })); });
+              ovKids.push(h('line', { key: 'oax', x1: ov.x0, y1: oy, x2: ov.x1, y2: oy, stroke: axisCol, strokeWidth: 1.5 }));
+              ov.ticks.forEach(function(tk, ti) {
+                var anchor = ti === 0 ? 'start' : (tk.x > ov.x1 - 30 ? 'end' : 'middle');
+                ovKids.push(h('line', { key: 'ot' + tk.year, x1: tk.x, y1: oy, x2: tk.x, y2: oy + 5, stroke: axisCol, strokeWidth: 1.5 }));
+                ovKids.push(T('otl' + tk.year, anchor === 'end' ? ov.x1 : tk.x, oy + 19, tickText(tk.year), ink, anchor));
+              });
+              var srOv = chemStageFill(chemStageFill(chemStageFill(__alloT('stem.chembalance.tl_sr_overview', 'Timeline of all {n} events on one scale, from {a} to {b}.'), 'n', tl.count), 'a', chemYearLabel(tl.lo)), 'b', tl.hi)
+                + ' ' + tl.panels.map(function(p) { return p.id + ': ' + chemYearLabel(p.lo) + ' to ' + p.hi + ', ' + p.items.length; }).join('; ') + '.';
+              var panelFig = function(p) {
+                var kids = [h('line', { key: 'ax', x1: tl.AX, y1: p.top, x2: tl.AX, y2: p.bot, stroke: axisCol, strokeWidth: 2 })];
+                p.ticks.forEach(function(tk) {
+                  kids.push(h('line', { key: 't' + tk.year, x1: tl.AX - 5, y1: tk.y, x2: tl.AX, y2: tk.y, stroke: axisCol, strokeWidth: 1.5 }));
+                  kids.push(T('tl' + tk.year, tl.AX - 8, tk.y + 4, tickText(tk.year), ink, 'end', 600, { 'data-tl-tick': String(tk.year) }));
+                });
+                p.items.forEach(function(it, k) {
+                  var lead = Math.abs(it.ly - it.y) < 0.5
+                    ? 'M' + tl.AX + ' ' + it.y.toFixed(2) + ' H' + (tl.LX - 4)
+                    : 'M' + tl.AX + ' ' + it.y.toFixed(2) + ' H' + (tl.AX + 5) + ' L' + (tl.LX - 4) + ' ' + it.ly.toFixed(2);
+                  kids.push(h('path', { key: 'l' + k, d: lead, fill: 'none', stroke: leadCol, strokeWidth: 1 }));
+                  kids.push(h('circle', { key: 'c' + k, cx: tl.AX, cy: it.y, r: 3.5, fill: dotCol, stroke: halo, strokeWidth: 1, 'data-tl-year': String(it.year), 'data-tl-y': it.y.toFixed(3) }));
+                  kids.push(h('text', { key: 'x' + k, x: tl.LX, y: it.ly + 4.3, fill: ink, stroke: halo, strokeWidth: 3, paintOrder: 'stroke', 'data-tl-label': String(it.year), 'data-tl-ly': it.ly.toFixed(3), style: { fontSize: '13.6px', fontWeight: 500 } },
+                    h('tspan', { style: { fontWeight: 800 } }, it.yearText), ' ' + it.text));
+                });
+                var srP = chemStageFill(chemStageFill(chemStageFill(__alloT('stem.chembalance.tl_sr_panel', 'Panel {p}, from {a} to {b}, drawn to scale:'), 'p', p.id), 'a', chemYearLabel(p.lo)), 'b', p.hi)
+                  + ' ' + p.items.map(function(it) { return it.yearText + ', ' + it.full; }).join(' ');
+                return fig('panel' + p.id, p.H, srP, kids);
+              };
+              var stretch = tl.panels.slice(1).map(function(p) { return p.id + ' ' + Math.round(p.perYear / tl.panels[0].perYear) + '×'; }).join(', ');
+              var head = function(p) {
+                return h('p', { key: 'h' + p.id, className: 'text-xs font-bold text-slate-800 mt-3 mb-1' },
+                  chemStageFill(chemStageFill(chemStageFill(chemStageFill(__alloT('stem.chembalance.tl_panel_head', '{p}. {a} to {b}. One step on the line = {s} years.'), 'p', p.id), 'a', chemYearLabel(p.lo)), 'b', p.hi), 's', p.step.toLocaleString('en-US')));
+              };
+              return h('div', { className: 'mb-3 bg-white border border-amber-300 rounded-xl p-3', 'data-testid': 'chem-timeline', 'data-cb-fig': 'timeline' },
+                h('div', { className: 'text-sm font-bold text-amber-800 mb-1' }, __alloT('stem.chembalance.tl_title', 'Timeline, drawn to scale')),
+                h('p', { className: 'text-xs text-slate-700 mb-1' }, __alloT('stem.chembalance.tl_overview_note', 'The whole span on one scale. Each tick mark is one event.')),
+                fig('overview', ov.H, srOv, ovKids),
+                stretch && h('p', { className: 'text-xs text-slate-700 mt-1', 'data-testid': 'chem-timeline-stretch' },
+                  chemStageFill(__alloT('stem.chembalance.tl_stretch_note', 'Below, each part gets its own scale, so the crowded years can be read. Compared with A, the later parts are stretched about: {k}.'), 'k', stretch)),
+                tl.panels.map(function(p) { return h('div', { key: 'p' + p.id }, head(p), panelFig(p)); }),
+                h('p', { className: 'text-xs text-slate-700 mt-2' }, __alloT('stem.chembalance.tl_list_note', 'Long labels are cut short here. The full list is below.'))
+              );
+            })(),
             h('div', { className: 'space-y-1' },
               CHEM_HISTORY.map(function(e, i) {
                 return h('div', { key: i, className: 'flex items-start gap-3 bg-white border-l-4 border-amber-600 rounded-r p-2' },
@@ -8945,7 +10167,7 @@
                 var pOH = pOHFromPH(pH);
 
                 // Where this buffer sits on a 0-14 scale.
-                var SW = 240, SH = 26;
+                var SW = 240, SH = 36;
                 var x = Math.max(0, Math.min(14, pH)) / 14 * (SW - 8) + 4;
                 var xKa = Math.max(0, Math.min(14, acid.pKa)) / 14 * (SW - 8) + 4;
 
@@ -8991,7 +10213,7 @@
                     })
                   ),
 
-                  h('svg', { viewBox: '0 0 ' + SW + ' ' + SH, role: 'img', 'aria-label': srBuf, 'data-testid': 'chem-buffer-scale', style: { width: '100%', height: 'auto', display: 'block' }, className: 'mb-2' },
+                  h('svg', { viewBox: '0 0 ' + SW + ' ' + SH, role: 'img', 'aria-label': srBuf, 'data-testid': 'chem-buffer-scale', style: { width: '100%', maxWidth: '480px', height: 'auto', display: 'block', margin: '0 auto' }, className: 'mb-2' },
                     !ctx.isContrast && h('defs', null,
                       h('linearGradient', { id: 'chem-ph-spec', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
                         h('stop', { offset: '0%', stopColor: '#ef4444' }),
@@ -9016,13 +10238,13 @@
                     // 1:1 ratio (where they coincide - the whole point) the dot does
                     // not swallow the tick and hide the relationship.
                     h('line', { x1: xKa, y1: 0, x2: xKa, y2: 4, stroke: ctx.isContrast ? '#fde047' : (isDarkMode ? '#fcd34d' : '#78350f'), strokeWidth: 1.5 }),
-                    h('text', { x: xKa, y: 21, textAnchor: 'middle', style: { fontSize: '5px', fontWeight: 'bold' }, fill: ctx.isContrast ? '#fde047' : (isDarkMode ? '#fcd34d' : '#78350f') }, 'pKa'),
+                    h('text', { x: Math.max(10, Math.min(SW - 10, xKa)), y: 23, textAnchor: 'middle', style: { fontSize: '9px', fontWeight: 'bold' }, fill: ctx.isContrast ? '#fde047' : (isDarkMode ? '#fcd34d' : '#78350f') }, 'pKa'),
                     !ctx.isContrast && h('circle', { cx: x, cy: 8.5, r: 5.2, fill: '#0f172a', opacity: 0.2 }),
                     h('circle', { cx: x, cy: 8.5, r: 3.6, fill: ctx.isContrast ? '#fde047' : (isDarkMode ? '#f8fafc' : '#0f172a'), stroke: isDarkMode ? '#0f172a' : '#ffffff', strokeWidth: 1.1 }),
                     !ctx.isContrast && h('circle', { cx: x - 1, cy: 7.5, r: 0.9, fill: '#ffffff', opacity: 0.8 }),
-                    h('text', { x: 4, y: SH - 2, style: { fontSize: '6px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '0 acid'),
-                    h('text', { x: SW / 2, y: SH - 2, textAnchor: 'middle', style: { fontSize: '6px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '7'),
-                    h('text', { x: SW - 4, y: SH - 2, textAnchor: 'end', style: { fontSize: '6px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '14 base')
+                    h('text', { x: 4, y: SH - 2, style: { fontSize: '9px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '0 acid'),
+                    h('text', { x: SW / 2, y: SH - 2, textAnchor: 'middle', style: { fontSize: '9px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '7'),
+                    h('text', { x: SW - 4, y: SH - 2, textAnchor: 'end', style: { fontSize: '9px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '14 base')
                   ),
 
                   h('div', { className: 'grid grid-cols-3 gap-2 mb-2' },
@@ -9155,6 +10377,61 @@
                   picker('cell-b', __alloT('stem.chembalance.electrode_b', 'Electrode B'), cell.b,
                     function(e) { setCell({ b: e.target.value }); })
                 ),
+
+                (function() {
+                  // The cell as a picture: the model's anode on the left, its cathode on the right,
+                  // the meter reading the model's E-cell, electrons drawn from anode to cathode.
+                  var pic = chemCellPicture(cell.a, cell.b);
+                  if (!pic) return null;
+                  var C = ctx.isContrast, Dk = isDarkMode;
+                  var ink = C ? '#ffffff' : (Dk ? '#e2e8f0' : '#1e293b');
+                  var glass = C ? '#ffffff' : (Dk ? '#cbd5e1' : '#475569');
+                  var wire = C ? '#fde047' : (Dk ? '#fbbf24' : '#92400e');
+                  var liqL = C ? '#000000' : (Dk ? '#3b1118' : '#ffe4e6');
+                  var liqR = C ? '#000000' : (Dk ? '#0b2920' : '#dcfce7');
+                  var metal = C ? '#ffffff' : (Dk ? '#94a3b8' : '#64748b');
+                  var bridge = C ? '#ffffff' : (Dk ? '#a5b4fc' : '#4338ca');
+                  var meterBg = C ? '#000000' : (Dk ? '#0f172a' : '#ffffff');
+                  var W = 340, H = 262;
+                  var L = { x0: 22, x1: 132, ex: 66 }, R = { x0: 208, x1: 318, ex: 274 };
+                  var rim = 96, bot = 190, liq = 112, eTop = 62, eBot = 176;
+                  var side = function(s, box, fill, key) {
+                    var roleTxt = pic.same ? __alloT('stem.chembalance.cell_pic_same', 'Same couple')
+                      : (s.role === 'anode' ? __alloT('stem.chembalance.cell_pic_anode', 'Anode (−), oxidation') : __alloT('stem.chembalance.cell_pic_cathode', 'Cathode (+), reduction'));
+                    var mid = (box.x0 + box.x1) / 2;
+                    return h('g', { key: key, 'data-cell-side': key, 'data-cell-key': s.key },
+                      h('rect', { x: box.x0, y: liq, width: box.x1 - box.x0, height: bot - liq, fill: fill }),
+                      h('path', { d: 'M' + (box.x0 - 4) + ' ' + rim + ' H' + box.x0 + ' V' + (bot - 4) + ' Q' + box.x0 + ' ' + bot + ' ' + (box.x0 + 4) + ' ' + bot + ' H' + (box.x1 - 4) + ' Q' + box.x1 + ' ' + bot + ' ' + box.x1 + ' ' + (bot - 4) + ' V' + rim + ' H' + (box.x1 + 4), fill: 'none', stroke: glass, strokeWidth: 2.5, strokeLinejoin: 'round' }),
+                      h('rect', { x: box.ex - 7, y: eTop, width: 14, height: eBot - eTop, rx: 2, fill: metal, stroke: ink, strokeWidth: 1.2 }),
+                      h('text', { x: mid, y: bot + 20, textAnchor: 'middle', fill: ink, style: { fontSize: '13px', fontWeight: 800 } }, roleTxt.split(',')[0] + ' · ' + s.slot),
+                      h('text', { x: mid, y: bot + 38, textAnchor: 'middle', fill: ink, style: { fontSize: '13px', fontWeight: 700 } }, chemCoupleShort(s.key)),
+                      h('text', { x: mid, y: bot + 55, textAnchor: 'middle', fill: ink, style: { fontSize: '12.5px', fontWeight: 600 } },
+                        (pic.same ? '' : (roleTxt.split(',')[1] || '').trim() + ', ') + 'E° ' + sv(s.e) + ' V')
+                    );
+                  };
+                  var vTxt = (pic.same ? '0.00' : pic.volts.toFixed(2)) + ' V';
+                  var arrowHead = function(x, y, key) { return h('path', { key: key, d: 'M' + (x - 7) + ' ' + (y - 6) + ' L' + x + ' ' + y + ' L' + (x - 7) + ' ' + (y + 6), fill: 'none', stroke: wire, strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' }); };
+                  var srPic = pic.same
+                    ? __alloT('stem.chembalance.cell_pic_sr_same', 'Picture: two beakers with the same couple. The meter reads 0.00 volts and no electrons flow.')
+                    : chemStageFill(chemStageFill(chemStageFill(__alloT('stem.chembalance.cell_pic_sr', 'Picture: anode {an} on the left, cathode {ca} on the right, joined by a wire and a salt bridge. The meter reads {v}. Electrons flow through the wire from the anode to the cathode.'),
+                      'an', pic.left.key), 'ca', pic.right.key), 'v', vTxt);
+                  return h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': srPic, 'data-testid': 'chem-cell-picture', 'data-volts': pic.same ? '0' : pic.volts.toFixed(2),
+                    style: { width: '100%', maxWidth: '460px', height: 'auto', display: 'block', margin: '0 auto 10px' } },
+                    side(pic.left, L, pic.same ? liqL : liqL, 'left'),
+                    side(pic.right, R, pic.same ? liqL : liqR, 'right'),
+                    // salt bridge
+                    h('path', { d: 'M' + (L.x1 - 14) + ' ' + (liq + 22) + ' V' + (rim - 18) + ' H' + (R.x0 + 14) + ' V' + (liq + 22), fill: 'none', stroke: bridge, strokeWidth: 9, strokeLinejoin: 'round', opacity: 0.85 }),
+                    h('text', { x: W / 2, y: rim - 26, textAnchor: 'middle', fill: ink, style: { fontSize: '12.5px', fontWeight: 700 } }, __alloT('stem.chembalance.salt_bridge', 'salt bridge')),
+                    // wire and meter
+                    h('path', { d: 'M' + L.ex + ' ' + eTop + ' V28 H' + R.ex + ' V' + eTop, fill: 'none', stroke: wire, strokeWidth: 3, strokeLinejoin: 'round' }),
+                    h('rect', { x: W / 2 - 38, y: 12, width: 76, height: 32, rx: 8, fill: meterBg, stroke: ink, strokeWidth: 2 }),
+                    h('text', { x: W / 2, y: 34, textAnchor: 'middle', fill: ink, 'data-testid': 'chem-cell-picture-volts', style: { fontSize: '15px', fontWeight: 800 } }, vTxt),
+                    pic.electronsFlow && arrowHead(L.ex + 46, 28, 'ah1'),
+                    pic.electronsFlow && arrowHead(R.ex - 30, 28, 'ah2'),
+                    pic.electronsFlow && h('text', { x: L.ex + 2, y: 18, textAnchor: 'start', fill: ink, style: { fontSize: '13px', fontWeight: 800 } }, 'e⁻ →'),
+                    pic.electronsFlow && h('text', { x: R.ex - 2, y: 18, textAnchor: 'end', fill: ink, style: { fontSize: '13px', fontWeight: 800 } }, '→ e⁻')
+                  );
+                })(),
 
                 same
                   ? h('div', { 'data-testid': 'chem-cell-same', className: 'bg-amber-50 border border-amber-300 rounded p-2 text-[0.6875rem] text-amber-900' },
@@ -9445,7 +10722,11 @@
             // student moves T and watches the sign change at a temperature the model
             // computes (CaCO3: 1113 K, which is the real decomposition range).
             (function() {
-              var th = Object.assign({ preset: 'caco3', tempK: 298 }, d.gibbs || {});
+              var th = Object.assign({ preset: 'caco3', tempK: 298 }, d.gibbs && typeof d.gibbs === 'object' ? d.gibbs : {});
+              // Saved state is input: keep the temperature a number on the slider's own range.
+              th.tempK = Number(th.tempK);
+              if (!isFinite(th.tempK)) th.tempK = 298;
+              th.tempK = Math.max(CHEM_GIBBS_TRANGE[0], Math.min(CHEM_GIBBS_TRANGE[1], Math.round(th.tempK)));
               function setTh(patch) { upd('gibbs', Object.assign({}, th, patch)); }
 
               // dH in kJ/mol, dS in J/(mol*K). Values are standard tabulated data;
@@ -9506,6 +10787,55 @@
                   })
                 ),
 
+                (function() {
+                  var gg = chemGibbsGraph(p.dh, p.ds, th.tempK);
+                  if (!gg) return null;
+                  var C = ctx.isContrast, Dk = isDarkMode;
+                  var ink = C ? '#ffffff' : (Dk ? '#e2e8f0' : '#334155');
+                  var axis = C ? '#ffffff' : (Dk ? '#94a3b8' : '#64748b');
+                  var lineCol = C ? '#fde047' : (Dk ? '#fcd34d' : '#92400e');
+                  var goodFill = C ? 'none' : (Dk ? 'rgba(16,185,129,0.18)' : 'rgba(16,185,129,0.14)');
+                  var goodInk = C ? '#ffffff' : (Dk ? '#6ee7b7' : '#065f46');
+                  var badInk = C ? '#ffffff' : (Dk ? '#fda4af' : '#9f1239');
+                  var halo = C ? '#000000' : (Dk ? '#1e293b' : '#ffffff');
+                  var px0 = gg.pad.l, px1 = gg.W - gg.pad.r, py0 = gg.pad.t, py1 = gg.H - gg.pad.b;
+                  var zeroIn = gg.zeroY > py0 + 1 && gg.zeroY < py1 - 1;
+                  var lbl = function(x, y, txt, fill, anchor, size, key) {
+                    return h('text', { key: key, x: x, y: y, textAnchor: anchor || 'start', fill: fill, stroke: halo, strokeWidth: 3, paintOrder: 'stroke', style: { fontSize: (size || 12.5) + 'px', fontWeight: 700 } }, txt);
+                  };
+                  var mRight = gg.marker.x > (px0 + px1) / 2;
+                  // Zone labels go on the side where the line is farther from zero, so it does not cross them.
+                  var gAt = function(T) { return Math.abs(gibbsFreeEnergy(p.dh, p.ds, T)); };
+                  var zoneRight = gAt(gg.T1 - 250) >= gAt(gg.T0 + 250);
+                  var zx = zoneRight ? px1 - 4 : px0 + 6, za = zoneRight ? 'end' : 'start';
+                  var srGraph = chemStageFill(chemStageFill(__alloT('stem.chembalance.gibbs_graph_sr', 'Graph of delta G against temperature from 100 to 1500 kelvin. At {t} kelvin delta G is {g} kilojoules per mole.'), 't', gg.marker.T), 'g', sv(gg.marker.g))
+                    + (gg.cross ? ' ' + chemStageFill(__alloT('stem.chembalance.gibbs_graph_sr_cross', 'The line crosses zero at {k} kelvin.'), 'k', Math.round(gg.cross.T)) : '');
+                  return h('svg', { viewBox: '0 0 ' + gg.W + ' ' + gg.H, role: 'img', 'aria-label': srGraph, 'data-testid': 'chem-gibbs-graph',
+                    style: { width: '100%', maxWidth: '520px', height: 'auto', display: 'block', margin: '0 auto 8px' } },
+                    zeroIn && h('rect', { x: px0, y: gg.zeroY, width: px1 - px0, height: py1 - gg.zeroY, fill: goodFill }),
+                    h('path', { d: 'M' + px0 + ' ' + py0 + ' V' + py1 + ' H' + px1, fill: 'none', stroke: axis, strokeWidth: 1.5 }),
+                    h('line', { x1: px0, y1: gg.zeroY, x2: px1, y2: gg.zeroY, stroke: axis, strokeWidth: 1.5, strokeDasharray: '5 4' }),
+                    lbl(px0 - 6, gg.zeroY + 4, '0', ink, 'end', 12.5, 'z0'),
+                    lbl(px0 - 6, py0 + 10, String(Math.round(gg.gMax)), ink, 'end', 12.5, 'gmax'),
+                    lbl(px0 - 6, py1, String(Math.round(gg.gMin)), ink, 'end', 12.5, 'gmin'),
+                    [100, 500, 1000, 1500].map(function(T) {
+                      var x = gg.xOf(T);
+                      return h('g', { key: 'tx' + T },
+                        h('line', { x1: x, y1: py1, x2: x, y2: py1 + 5, stroke: axis, strokeWidth: 1.5 }),
+                        h('text', { x: x, y: py1 + 18, textAnchor: T === 1500 ? 'end' : (T === 100 ? 'start' : 'middle'), fill: ink, style: { fontSize: '12.5px', fontWeight: 600 } }, T + (T === 1500 ? ' K' : '')));
+                    }),
+                    lbl(px0 + 4, py0 - 3, __alloT('stem.chembalance.gibbs_axis_dg', 'ΔG (kJ)'), ink, 'start', 12.5, 'ylab'),
+                    zeroIn && lbl(zx, gg.zeroY - 6, __alloT('stem.chembalance.gibbs_above_zero', 'above 0: not on its own'), badInk, za, 12.5, 'up'),
+                    zeroIn && lbl(zx, gg.zeroY + 17, __alloT('stem.chembalance.gibbs_below_zero', 'below 0: runs on its own'), goodInk, za, 12.5, 'dn'),
+                    gg.cross && h('line', { x1: gg.cross.x, y1: py0, x2: gg.cross.x, y2: py1, stroke: lineCol, strokeWidth: 1.5, strokeDasharray: '3 3' }),
+                    gg.cross && lbl(gg.cross.x + (gg.cross.x > px1 - 60 ? -4 : 4), py1 - 6, Math.round(gg.cross.T) + ' K', lineCol, gg.cross.x > px1 - 60 ? 'end' : 'start', 12.5, 'cx'),
+                    h('polyline', { points: gg.line.map(function(q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '), fill: 'none', stroke: lineCol, strokeWidth: 3, strokeLinecap: 'round' }),
+                    h('line', { x1: gg.marker.x, y1: gg.marker.y, x2: gg.marker.x, y2: py1, stroke: ink, strokeWidth: 1, strokeDasharray: '2 3' }),
+                    h('circle', { cx: gg.marker.x, cy: gg.marker.y, r: 6.5, fill: spontaneous ? (C ? '#fde047' : '#059669') : (C ? '#ffffff' : '#e11d48'), stroke: halo, strokeWidth: 2, 'data-gibbs-marker': String(gg.marker.T) }),
+                    lbl(gg.marker.x + (mRight ? -10 : 10), gg.marker.y + (gg.marker.y < py0 + 30 ? 18 : -10), sv(gg.marker.g) + ' kJ', ink, mRight ? 'end' : 'start', 13, 'mval')
+                  );
+                })(),
+
                 h('div', { className: 'grid grid-cols-3 gap-2 mb-2' },
                   h('div', { className: 'bg-slate-50 border border-slate-300 rounded p-2 text-center' },
                     h('div', { className: 'text-[0.625rem] font-bold text-slate-700' }, '\u0394H'),
@@ -9565,26 +10895,8 @@
           // ════════════════════════════════════════
           subtool === 'kinetics' && h('div', null,
             h('p', { className: 'text-xs text-slate-600 italic mb-3' }, KINETICS.intro),
-            h('div', { className: 'bg-cyan-50 border border-cyan-300 rounded-xl p-3 mb-3' },
-              h('div', { className: 'text-sm font-bold text-cyan-700 mb-2' }, __alloT('stem.chembalance.factors_affecting_rate', 'Factors Affecting Rate')),
-              KINETICS.factors.map(function(f, i) {
-                return h('div', { key: i, className: 'bg-white border border-cyan-200 rounded p-2 mb-1 text-xs' },
-                  h('div', { className: 'font-bold text-cyan-700' }, f.factor),
-                  h('div', { className: 'text-slate-800' }, f.effect)
-                );
-              })
-            ),
-            h('div', { className: 'bg-purple-50 border border-purple-200 rounded-xl p-3 mb-3' },
-              h('div', { className: 'text-sm font-bold text-purple-700 mb-2' }, __alloT('stem.chembalance.rate_laws', 'Rate Laws')),
-              KINETICS.rateLaws.map(function(r, i) {
-                return h('div', { key: i, className: 'bg-white border border-purple-200 rounded p-2 mb-1 text-xs' },
-                  h('div', { className: 'font-bold text-purple-700' }, r.type),
-                  h('div', { className: 'font-mono text-slate-800' }, 'Rate: ' + r.equation),
-                  h('div', { className: 'font-mono text-slate-700' }, 'Integrated: ' + r.integrated),
-                  h('div', { className: 'font-mono text-amber-700' }, 'Half-life: ' + r.halfLife)
-                );
-              })
-            ),
+            // 2026-11-29: the equation and its live explorer (with the energy picture) come first;
+            // the reference cards (factors, rate laws, mechanisms) follow, unchanged.
             h('div', { className: 'bg-amber-50 border border-amber-200 rounded-xl p-3 mb-3' },
               h('div', { className: 'text-sm font-bold text-amber-700 mb-2' }, __alloT('stem.chembalance.arrhenius_equation', 'Arrhenius Equation')),
               h('div', { className: 'bg-white border border-amber-200 rounded p-2 font-mono text-xs' }, KINETICS.arrhenius)
@@ -9598,11 +10910,11 @@
             // testable instead of asserted (KINETICS.factors hedges it in
             // words; here the student can falsify it).
             (function() {
-              var kin = Object.assign({ eaKJ: 50, tempC: 25, catalyst: false }, d.kinetics || {});
+              var kin = chemKinState(d.kinetics);
               function setKin(patch) { upd('kinetics', Object.assign({}, kin, patch)); }
 
               // A catalyst lowers Ea; it does not change A or the temperature.
-              var effEa = kin.catalyst ? Math.max(5, kin.eaKJ - 25) : kin.eaKJ;
+              var effEa = chemKinEffEa(kin);
               var tK = kin.tempC + 273.15;
               var kNow = arrheniusK(effEa, tK);
               var frac = arrheniusFraction(effEa, tK);
@@ -9633,13 +10945,7 @@
               // "1.74e-7 %" is true but unreadable. The same number as "about 1 in
               // 574 million collisions" is the fact a student can actually hold --
               // and it is the reason activation energy matters at all.
-              function fmtOdds(f) {
-                if (!isFinite(f) || f <= 0) return '--';
-                if (f >= 0.01) return (f * 100).toFixed(1) + '% of collisions';
-                var oneIn = 1 / f;
-                if (oneIn >= 1e15) return 'fewer than 1 in a quadrillion collisions';
-                return 'about 1 in ' + Math.round(oneIn).toLocaleString('en-US') + ' collisions';
-              }
+              function fmtOdds(f) { return chemKinOdds(f); }   // shared with the energy-spread picture
 
               var summary = 'Activation energy ' + effEa + ' kilojoules per mole at '
                 + kin.tempC + ' degrees Celsius. Rate constant ' + fmt(kNow)
@@ -9690,6 +10996,107 @@
                   }),
                   __alloT('stem.chembalance.add_catalyst', 'Add a catalyst (lowers Ea by 25 kJ/mol)')),
 
+                // The energy spread: drawn from arrheniusFraction, the function behind the readouts.
+                (function() {
+                  var sp = chemEnergySpread(kin.eaKJ, effEa, tK);
+                  if (!sp) return null;
+                  var C = !!ctx.isContrast, Dk = isDarkMode;
+                  var ink = C ? '#ffffff' : (Dk ? '#e2e8f0' : '#334155');
+                  var axis = C ? '#ffffff' : (Dk ? '#94a3b8' : '#64748b');
+                  var curveCol = C ? '#ffffff' : (Dk ? '#93c5fd' : '#1d4ed8');
+                  var eaCol = C ? '#fde047' : (Dk ? '#fda4af' : '#be123c');
+                  var shadeFill = C ? '#fde047' : (Dk ? 'rgba(251,113,133,0.55)' : 'rgba(190,18,60,0.45)');
+                  var halo = C ? '#000000' : (Dk ? '#1e293b' : '#ffffff');
+                  // 13.6 units in a 340-wide view: 12 px or more down to a 300 px column (dark host frame on a phone).
+                  var FS = '13.6px';
+                  var lbl = function(key, x, y, txt, fill, anchor, extra) {
+                    return h('text', Object.assign({ key: key, x: x, y: y, textAnchor: anchor || 'start', fill: fill, stroke: halo, strokeWidth: 3, paintOrder: 'stroke', style: { fontSize: FS, fontWeight: 700 } }, extra || {}), txt);
+                  };
+                  // 4 decimals: the thin far tail must not round away (it is part of the shaded share).
+                  var pts = function(list) { return list.map(function(q) { return q[0].toFixed(3) + ',' + q[1].toFixed(4); }).join(' '); };
+                  var est = function(s) { return String(s).length * 7.5; };
+                  // A label beside a vertical line: to its right when it fits, else to its left.
+                  var side = function(x, s) { return x + 5 + est(s) <= sp.W - 2 ? { x: x + 5, a: 'start' } : { x: x - 5, a: 'end' }; };
+                  var odds = chemKinOdds(sp.frac).replace(/ (of )?collisions$/, '');
+                  var catalysed = sp.ea0 !== sp.ea;
+                  var eaX = sp.xOf(sp.ea), ea0X = sp.xOf(sp.ea0);
+                  var eaTxt = 'Ea ' + sp.ea + (catalysed ? ' ' + __alloT('stem.chembalance.kin_pic_with_cat', '(catalyst)') : '');
+                  var ea0Txt = String(sp.ea0);   // the dashed line; the note under the picture names it
+                  var xAxis = function(S, H) {
+                    return [h('path', { key: 'ax', d: 'M' + sp.px0 + ' ' + S.top + ' V' + S.bot + ' H' + sp.px1, fill: 'none', stroke: axis, strokeWidth: 1.5 })]
+                      .concat(sp.xTicks.map(function(tk) {
+                        return h('g', { key: 'xt' + tk.E },
+                          h('line', { x1: tk.x, y1: S.bot, x2: tk.x, y2: S.bot + 5, stroke: axis, strokeWidth: 1.5 }),
+                          h('text', { x: tk.x, y: S.bot + 18, textAnchor: 'middle', fill: ink, style: { fontSize: FS, fontWeight: 600 } }, String(tk.E)));
+                      }))
+                      .concat([lbl('xcap', sp.px1, H - 4, __alloT('stem.chembalance.kin_pic_xaxis', 'energy of a molecule (kJ/mol) →'), ink, 'end', { style: { fontSize: FS, fontWeight: 600 } })]);
+                  };
+                  var eaLines = function(S, key) {
+                    var out = [];
+                    if (catalysed) out.push(h('line', { key: key + 'e0', x1: ea0X, y1: S.top - 4, x2: ea0X, y2: S.bot, stroke: axis, strokeWidth: 1.5, strokeDasharray: '5 4' }));
+                    out.push(h('line', { key: key + 'e', x1: eaX, y1: S.top - 4, x2: eaX, y2: S.bot, stroke: eaCol, strokeWidth: 2.5, 'data-kin-ea-x': eaX.toFixed(2) }));
+                    var p1 = side(eaX, eaTxt);
+                    out.push(lbl(key + 'el', p1.x, S.top - 8, eaTxt, eaCol, p1.a));
+                    if (catalysed) out.push(lbl(key + 'e0l', ea0X + 5, S.top + 8, ea0Txt, ink, 'start', { style: { fontSize: FS, fontWeight: 600 } }));
+                    return out;
+                  };
+                  var S1 = sp.spread, S2 = sp.log;
+                  var pastTxt = S1.visible
+                    ? chemStageFill(__alloT('stem.chembalance.kin_pic_shaded', 'shaded part: {odds}'), 'odds', odds)
+                    : __alloT('stem.chembalance.kin_pic_too_thin', 'shaded part: too thin to see');
+                  var srSpread = chemStageFill(chemStageFill(chemStageFill(__alloT('stem.chembalance.kin_pic_sr1', 'Model curve of molecule energies at {t} degrees Celsius. The shaded part, past the activation energy of {ea} kilojoules per mole, is {odds}.'), 't', kin.tempC), 'ea', sp.ea), 'odds', odds);
+                  var srLog = chemStageFill(__alloT('stem.chembalance.kin_pic_sr2', 'The same model in powers of ten: the line falls from all molecules at zero energy and meets the activation energy at {odds}.'), 'odds', odds);
+                  var mk = S2.marker;
+                  // The odds label goes in the first free spot by the dot: clear of the line, the dot
+                  // and the Ea labels. When none is free it is left out here (the heading says it).
+                  var boxOf = function(x, y, w, a) { return { x0: a === 'end' ? x - w : x, x1: a === 'end' ? x : x + w, y0: y - 12, y1: y + 4 }; };
+                  var pEa = side(eaX, eaTxt);
+                  var avoid = [boxOf(pEa.x, S2.top - 8, est(eaTxt), pEa.a), { x0: mk.x - 8, x1: mk.x + 8, y0: mk.y - 8, y1: mk.y + 8 }];
+                  if (catalysed) {
+                    avoid.push(boxOf(ea0X + 5, S2.top + 8, est(ea0Txt), 'start'));
+                    if (S2.rawMarker) avoid.push({ x0: S2.rawMarker.x - 7, x1: S2.rawMarker.x + 7, y0: S2.rawMarker.y - 7, y1: S2.rawMarker.y + 7 });
+                  }
+                  var oddsPos = chemFreeSpot([
+                    { x: mk.x + 10, y: mk.y - 9, anchor: 'start' },
+                    { x: sp.px0 + 6, y: mk.y + 18, anchor: 'start' },
+                    { x: mk.x - 10, y: mk.y - 6, anchor: 'end' },
+                    { x: mk.x + 10, y: mk.y + 20, anchor: 'start' },
+                    { x: mk.x - 10, y: mk.y + 20, anchor: 'end' }
+                  ], est(odds), avoid, S2.line, { x0: sp.px0 + 2, x1: sp.W - 2, y0: 2, y1: S2.bot - 2 });
+                  var stepWord = S2.step === 1
+                    ? __alloT('stem.chembalance.kin_pic_log_step1', 'each grid line down = 10 times fewer molecules')
+                    : chemStageFill(__alloT('stem.chembalance.kin_pic_log_step', 'each grid line down = 10{p} times fewer molecules'), 'p', chemSupNumber(String(S2.step)));
+                  return h('div', { className: 'mb-3', 'data-testid': 'chem-kin-spread', 'data-cb-fig': 'kin-spread' },
+                    h('p', { className: 'text-xs font-bold text-slate-800 mb-1' }, __alloT('stem.chembalance.kin_pic_title1', 'How much energy the molecules have'),
+                      h('span', { className: 'font-normal text-slate-700', 'data-kin-past': S1.visible ? 'visible' : 'thin' }, ' (' + pastTxt + ')')),
+                    h('svg', { viewBox: '0 0 ' + sp.W + ' ' + S1.H, role: 'img', 'aria-label': srSpread, 'data-testid': 'chem-kin-spread-linear', style: { width: '100%', maxWidth: '440px', height: 'auto', display: 'block', margin: '0 auto' } },
+                      h('polygon', { points: pts(S1.shade), fill: shadeFill, stroke: S1.visible ? eaCol : 'none', strokeWidth: 1, strokeLinejoin: 'round', 'data-kin-shade': String(sp.frac) }),
+                      h('polyline', { points: pts(S1.curve), fill: 'none', stroke: curveCol, strokeWidth: 2.5, strokeLinejoin: 'round', 'data-kin-curve': 'linear' }),
+                      xAxis(S1, S1.H),
+                      lbl('ylab', sp.px0 - 10, (S1.top + S1.bot) / 2, __alloT('stem.chembalance.kin_pic_yaxis', 'molecules'), ink, 'middle', { transform: 'rotate(-90 ' + (sp.px0 - 10) + ' ' + ((S1.top + S1.bot) / 2) + ')' }),
+                      eaLines(S1, 'a')
+                    ),
+                    h('p', { className: 'text-xs font-bold text-slate-800 mt-2 mb-1' }, __alloT('stem.chembalance.kin_pic_title2', 'The same curve, counted in powers of ten'), h('span', { className: 'font-normal text-slate-700' }, ' (' + stepWord + '). '),
+                      h('span', { 'data-kin-meets': odds }, chemStageFill(__alloT('stem.chembalance.kin_pic_meets', 'The line meets Ea at {odds}.'), 'odds', odds))),
+                    h('svg', { viewBox: '0 0 ' + sp.W + ' ' + S2.H, role: 'img', 'aria-label': srLog, 'data-testid': 'chem-kin-spread-log', style: { width: '100%', maxWidth: '440px', height: 'auto', display: 'block', margin: '0 auto' } },
+                      S2.grid.map(function(gl) {
+                        return h('g', { key: 'g' + gl.dec },
+                          h('line', { x1: sp.px0, y1: gl.y, x2: sp.px1, y2: gl.y, stroke: axis, strokeWidth: 1, strokeDasharray: '2 4', opacity: 0.8 }),
+                          h('text', { x: sp.px0 - 6, y: gl.y + 4, textAnchor: 'end', fill: ink, 'data-kin-grid': String(gl.dec), style: { fontSize: FS, fontWeight: 600 } }, chemOddsTick(gl.dec, __alloT('stem.chembalance.kin_pic_all', 'all'))));
+                      }),
+                      xAxis(S2, S2.H),
+                      eaLines(S2, 'b'),
+                      h('polyline', { points: pts(S2.line), fill: 'none', stroke: curveCol, strokeWidth: 2.5, strokeLinecap: 'round', 'data-kin-curve': 'log' }),
+                      h('line', { x1: sp.px0, y1: mk.y, x2: mk.x, y2: mk.y, stroke: ink, strokeWidth: 1, strokeDasharray: '3 3' }),
+                      S2.rawMarker && h('circle', { cx: S2.rawMarker.x, cy: S2.rawMarker.y, r: 5, fill: halo, stroke: ink, strokeWidth: 2 }),
+                      h('circle', { cx: mk.x, cy: mk.y, r: 6, fill: eaCol, stroke: halo, strokeWidth: 2, 'data-kin-marker': String(S2.dec) }),
+                      oddsPos && lbl('odds', oddsPos.x, oddsPos.y, odds, ink, oddsPos.anchor, { 'data-kin-odds': odds })
+                    ),
+                    h('p', { className: 'text-xs text-slate-700 mt-1' }, __alloT('stem.chembalance.kin_pic_note', 'A model, drawn from the same formula as the numbers below (share past Ea = e^(−Ea/RT)), so the picture and the numbers agree. Warm it up and the curve spreads to the right: more of it passes Ea.'),
+                      catalysed ? ' ' + chemStageFill(__alloT('stem.chembalance.kin_pic_cat_note', 'Dashed line: Ea without the catalyst ({ea} kJ/mol).'), 'ea', sp.ea0) : '')
+                  );
+                })(),
+
                 // Readouts
                 h('div', { className: 'grid grid-cols-2 gap-2 mb-2' },
                   h('div', { className: 'bg-amber-50 border border-amber-200 rounded p-2' },
@@ -9733,6 +11140,26 @@
                 }, __alloT('stem.chembalance.reset_explorer', 'Reset'))
               );
             })(),
+            h('div', { className: 'bg-cyan-50 border border-cyan-300 rounded-xl p-3 mb-3' },
+              h('div', { className: 'text-sm font-bold text-cyan-700 mb-2' }, __alloT('stem.chembalance.factors_affecting_rate', 'Factors Affecting Rate')),
+              KINETICS.factors.map(function(f, i) {
+                return h('div', { key: i, className: 'bg-white border border-cyan-200 rounded p-2 mb-1 text-xs' },
+                  h('div', { className: 'font-bold text-cyan-700' }, f.factor),
+                  h('div', { className: 'text-slate-800' }, f.effect)
+                );
+              })
+            ),
+            h('div', { className: 'bg-purple-50 border border-purple-200 rounded-xl p-3 mb-3' },
+              h('div', { className: 'text-sm font-bold text-purple-700 mb-2' }, __alloT('stem.chembalance.rate_laws', 'Rate Laws')),
+              KINETICS.rateLaws.map(function(r, i) {
+                return h('div', { key: i, className: 'bg-white border border-purple-200 rounded p-2 mb-1 text-xs' },
+                  h('div', { className: 'font-bold text-purple-700' }, r.type),
+                  h('div', { className: 'font-mono text-slate-800' }, 'Rate: ' + r.equation),
+                  h('div', { className: 'font-mono text-slate-700' }, 'Integrated: ' + r.integrated),
+                  h('div', { className: 'font-mono text-amber-700' }, 'Half-life: ' + r.halfLife)
+                );
+              })
+            ),
             h('div', { className: 'bg-emerald-50 border border-emerald-200 rounded-xl p-3' },
               h('div', { className: 'text-sm font-bold text-emerald-700 mb-2' }, __alloT('stem.chembalance.reaction_mechanisms', 'Reaction Mechanisms')),
               KINETICS.mechanisms.map(function(m, i) {
@@ -9899,50 +11326,52 @@
                           h('div', { 'data-testid': 'chem-dilution-add', className: 'font-mono text-xs text-slate-900' }, num(add) + ' mL'))
                       ),
 
-                      h('svg', { viewBox: '0 0 ' + BW + ' ' + BH, role: 'img', 'aria-label': srSol,
-                        'data-testid': 'chem-dilution-beaker',
-                        style: { width: '100%', maxWidth: '220px', height: 'auto', display: 'block', margin: '0 auto' },
-                        className: 'mb-2'
-                      },
-                        !ctx.isContrast && h('defs', null,
-                          h('linearGradient', { id: 'chem-dil-stock', x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
-                            h('stop', { offset: '0%', stopColor: '#22d3ee' }),
-                            h('stop', { offset: '55%', stopColor: '#0891b2' }),
-                            h('stop', { offset: '100%', stopColor: '#155e75' })
+                      (function() {
+                        // Same solute dots in both beakers (the solute is unchanged); liquid heights on
+                        // one volume scale; the after-beaker's tint still pales with the dilution.
+                        var pic = chemDilutionPicture(sol.m1, sol.v1, sol.m2);
+                        if (!pic) return null;
+                        var G = pic.G;
+                        var glass = ctx.isContrast ? '#ffffff' : (isDarkMode ? '#cbd5e1' : '#475569');
+                        var ink = ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#334155');
+                        var dotFill = ctx.isContrast ? '#fde047' : (isDarkMode ? '#fbbf24' : '#7c2d12');
+                        var dotLine = ctx.isContrast ? '#000000' : (isDarkMode ? '#0f172a' : '#ffffff');
+                        var arrowInk = ctx.isContrast ? '#fde047' : (isDarkMode ? '#7dd3fc' : '#0e7490');
+                        var beaker = function(x0, x1, key) {
+                          return h('path', { key: key, d: 'M' + (x0 - 4) + ' ' + G.rim + ' H' + x0 + ' V' + (G.bottom - 3) + ' Q' + x0 + ' ' + G.bottom + ' ' + (x0 + 3) + ' ' + G.bottom + ' H' + (x1 - 3) + ' Q' + x1 + ' ' + G.bottom + ' ' + x1 + ' ' + (G.bottom - 3) + ' V' + G.rim + ' H' + (x1 + 4), fill: 'none', stroke: glass, strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' });
+                        };
+                        var dots = function(side, key) {
+                          return side.pts.map(function(p, i) {
+                            return h('circle', { key: key + i, cx: p.x.toFixed(2), cy: p.y.toFixed(2), r: side.r.toFixed(2), fill: dotFill, stroke: dotLine, strokeWidth: 1, 'data-dil-dot': key });
+                          });
+                        };
+                        var midY = G.bottom - G.fill / 2;
+                        return h('figure', { className: 'mb-2' },
+                          h('svg', { viewBox: '0 0 ' + G.W + ' ' + G.H, role: 'img', 'aria-label': srSol + ' ' + chemStageFill(chemStageFill(__alloT('stem.chembalance.dilution_dots_sr', 'Both beakers hold the same {n} dots of solute; each dot stands for {mol} moles.'), 'n', pic.dots), 'mol', String(+pic.perDot.toPrecision(3))),
+                            'data-testid': 'chem-dilution-beaker', 'data-dots-each': String(pic.dots),
+                            style: { width: '100%', maxWidth: '400px', height: 'auto', display: 'block', margin: '0 auto' }
+                          },
+                            h('rect', { x: pic.stock.rect.x0 - 3, y: G.bottom - pic.stock.drawH, width: (G.L[1] - G.L[0]), height: pic.stock.drawH, fill: ctx.isContrast ? '#000000' : (isDarkMode ? '#155e75' : '#a5f3fc'), rx: 2 }),
+                            h('rect', { x: pic.after.rect.x0 - 3, y: G.bottom - pic.after.h, width: (G.R[1] - G.R[0]), height: pic.after.h, fill: ctx.isContrast ? '#000000' : (isDarkMode ? '#155e75' : '#a5f3fc'), fillOpacity: Math.max(0.18, sol.v1 / pic.v2), rx: 2 }),
+                            beaker(G.L[0], G.L[1], 'bk1'),
+                            beaker(G.R[0], G.R[1], 'bk2'),
+                            dots(pic.stock, 's'),
+                            dots(pic.after, 'a'),
+                            h('path', { d: 'M' + (G.L[1] + 12) + ' ' + midY + ' H' + (G.R[0] - 12) + ' M' + (G.R[0] - 20) + ' ' + (midY - 7) + ' L' + (G.R[0] - 12) + ' ' + midY + ' L' + (G.R[0] - 20) + ' ' + (midY + 7), fill: 'none', stroke: arrowInk, strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+                            h('text', { x: (G.L[1] + G.R[0]) / 2, y: midY - 12, textAnchor: 'middle', fill: ink, style: { fontSize: '13px', fontWeight: 800 } }, '+' + num(add, 0) + ' mL'),
+                            h('text', { x: (G.L[0] + G.L[1]) / 2, y: G.H - 22, textAnchor: 'middle', fill: ink, style: { fontSize: '13px', fontWeight: 700 } },
+                              num(sol.v1, 0) + ' mL @ ' + num(sol.m1, 1) + ' M'),
+                            h('text', { x: (G.R[0] + G.R[1]) / 2, y: G.H - 22, textAnchor: 'middle', fill: ink, style: { fontSize: '13px', fontWeight: 700 } },
+                              num(pic.v2, 0) + ' mL @ ' + num(sol.m2, 1) + ' M'),
+                            h('text', { x: (G.L[0] + G.L[1]) / 2, y: G.H - 5, textAnchor: 'middle', fill: ink, style: { fontSize: '12.5px', fontWeight: 600 } },
+                              chemStageFill(__alloT('stem.chembalance.dilution_dots_count', '{n} dots'), 'n', pic.dots)),
+                            h('text', { x: (G.R[0] + G.R[1]) / 2, y: G.H - 5, textAnchor: 'middle', fill: ink, style: { fontSize: '12.5px', fontWeight: 600 } },
+                              chemStageFill(__alloT('stem.chembalance.dilution_dots_count', '{n} dots'), 'n', pic.dots))
                           ),
-                          h('linearGradient', { id: 'chem-dil-after', x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
-                            h('stop', { offset: '0%', stopColor: '#bae6fd' }),
-                            h('stop', { offset: '100%', stopColor: '#0ea5e9' })
-                          )
-                        ),
-                        // Two borosilicate beakers, before -> after: solute spreads through the
-                        // larger volume so color dilutes evenly rather than layering.
-                        !ctx.isContrast && h('ellipse', { cx: 25, cy: 7 + totalH, rx: 17, ry: 2, fill: 'rgba(15,23,42,0.14)' }),
-                        h('rect', { x: 8, y: 6 + (totalH - stockH), width: 34, height: stockH, fill: ctx.isContrast ? '#fde047' : 'url(#chem-dil-stock)', rx: 1.5 }),
-                        !ctx.isContrast && stockH > 3 && h('ellipse', { cx: 25, cy: 6 + (totalH - stockH), rx: 17, ry: 2, fill: '#a5f3fc', opacity: 0.72 }),
-                        h('path', { d: 'M5.5 6 H7 V' + (4 + totalH) + ' Q7 ' + (6 + totalH) + ' 9 ' + (6 + totalH) + ' H41 Q43 ' + (6 + totalH) + ' 43 ' + (4 + totalH) + ' V6 H44.5', fill: 'none', stroke: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#cbd5e1' : '#64748b'), strokeWidth: 1.8, strokeLinecap: 'round' }),
-                        !ctx.isContrast && h('line', { x1: 11, y1: 9, x2: 11, y2: 3 + totalH, stroke: '#ffffff', strokeWidth: 1.6, strokeLinecap: 'round', opacity: 0.48 }),
-                        [0.25, 0.5, 0.75].map(function(f, gi) {
-                          var gy = 6 + totalH * f;
-                          return h('line', { key: 'gt1_' + gi, x1: 37, y1: gy, x2: 41.5, y2: gy, stroke: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#cbd5e1' : '#475569'), strokeWidth: 0.7, opacity: 0.65 });
-                        }),
-                        h('text', { x: 25, y: BH - 1, textAnchor: 'middle', style: { fontSize: '6px', fontWeight: 600 }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') },
-                          num(sol.v1, 0) + ' mL @ ' + num(sol.m1, 1) + ' M'),
-                        h('path', { d: 'M51 ' + (6 + totalH / 2) + ' H68 M64 ' + (3 + totalH / 2) + ' L68.5 ' + (6 + totalH / 2) + ' L64 ' + (9 + totalH / 2), fill: 'none', stroke: ctx.isContrast ? '#fde047' : (isDarkMode ? '#38bdf8' : '#0891b2'), strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-                        h('text', { x: 60, y: 6 + totalH / 2 + 9, textAnchor: 'middle', style: { fontSize: '5px', fontWeight: 700 }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#7dd3fc' : '#0e7490') },
-                          '+' + num(add, 0) + ' mL'),
-                        !ctx.isContrast && h('ellipse', { cx: 95, cy: 7 + totalH, rx: 17, ry: 2, fill: 'rgba(15,23,42,0.14)' }),
-                        h('rect', { x: 78, y: 6, width: 34, height: totalH, fill: ctx.isContrast ? '#38bdf8' : 'url(#chem-dil-after)', fillOpacity: Math.max(0.18, stockFrac), rx: 1.5 }),
-                        !ctx.isContrast && h('ellipse', { cx: 95, cy: 6.5, rx: 17, ry: 2, fill: '#e0f2fe', fillOpacity: Math.max(0.32, stockFrac * 0.85) }),
-                        h('path', { d: 'M75.5 6 H77 V' + (4 + totalH) + ' Q77 ' + (6 + totalH) + ' 79 ' + (6 + totalH) + ' H111 Q113 ' + (6 + totalH) + ' 113 ' + (4 + totalH) + ' V6 H114.5', fill: 'none', stroke: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#cbd5e1' : '#64748b'), strokeWidth: 1.8, strokeLinecap: 'round' }),
-                        !ctx.isContrast && h('line', { x1: 81, y1: 9, x2: 81, y2: 3 + totalH, stroke: '#ffffff', strokeWidth: 1.6, strokeLinecap: 'round', opacity: 0.48 }),
-                        [0.25, 0.5, 0.75].map(function(f, gi) {
-                          var gy = 6 + totalH * f;
-                          return h('line', { key: 'gt2_' + gi, x1: 107, y1: gy, x2: 111.5, y2: gy, stroke: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#cbd5e1' : '#475569'), strokeWidth: 0.7, opacity: 0.65 });
-                        }),
-                        h('text', { x: 95, y: BH - 1, textAnchor: 'middle', style: { fontSize: '6px', fontWeight: 600 }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') },
-                          num(v2, 0) + ' mL @ ' + num(sol.m2, 1) + ' M')
-                      ),
+                          h('figcaption', { className: 'mt-1 text-xs leading-relaxed text-slate-700 text-center' },
+                            chemStageFill(__alloT('stem.chembalance.dilution_dots_caption', 'A model: each dot stands for {mol} mol of solute. Adding solvent spreads the same dots through more liquid.'), 'mol', String(+pic.perDot.toPrecision(3))))
+                        );
+                      })(),
 
                       h('div', { className: 'bg-slate-50 border border-slate-300 rounded p-2 text-[0.6875rem] text-slate-800' },
                         __alloT('stem.chembalance.dilution_factor', 'Dilution factor: ') + num(factor, 2)
@@ -10043,15 +11472,17 @@
               // PAD is the plot inset; the left gutter holds the % labels and the
               // bottom gutter the axis caption, so neither is clipped by the viewBox
               // edge nor drawn on top of the curve.
-              var CW = 260, CH = 104, PAD = 4, LGUT = 22, BGUT = 12;
+              // The axis spans the slider's full 0..10 half-lives, so the dot always sits ON the
+              // curve (it used to be pinned at the 6-half-life edge for 7..10).
+              var CW = 260, CH = 112, PAD = 4, LGUT = 28, BGUT = 16, HMAX = 10;
               var pts = [];
-              for (var s = 0; s <= 60; s++) {
+              for (var s = 0; s <= 100; s++) {
                 var hx = s / 10;
-                var x = LGUT + (hx / 6) * (CW - LGUT - PAD);
+                var x = LGUT + (hx / HMAX) * (CW - LGUT - PAD);
                 var y = PAD + (1 - Math.pow(0.5, hx)) * (CH - PAD - BGUT);
                 pts.push(x.toFixed(1) + ',' + y.toFixed(1));
               }
-              var markX = LGUT + (Math.min(nuc.halves, 6) / 6) * (CW - LGUT - PAD);
+              var markX = LGUT + (Math.max(0, Math.min(nuc.halves, HMAX)) / HMAX) * (CW - LGUT - PAD);
               var markY = PAD + (1 - remaining) * (CH - PAD - BGUT);
 
               var srCurve = 'Decay curve for ' + nuc.isotope + '. After '
@@ -10094,7 +11525,7 @@
 
                 h('svg', { viewBox: '0 0 ' + CW + ' ' + CH, role: 'img', 'aria-label': srCurve,
                   'data-testid': 'chem-decay-curve',
-                  style: { width: '100%', height: 'auto', display: 'block' },
+                  style: { width: '100%', maxWidth: '560px', height: 'auto', display: 'block', margin: '0 auto' },
                   className: 'mb-2 rounded bg-slate-50 border border-slate-200'
                 },
                   !ctx.isContrast && h('defs', null,
@@ -10107,8 +11538,8 @@
                     var gy = PAD + (q / 4) * (CH - PAD - BGUT);
                     return h('line', { key: 'g' + q, x1: LGUT, y1: gy, x2: CW - PAD, y2: gy, stroke: ctx.isContrast ? '#64748b' : (isDarkMode ? '#475569' : '#cbd5e1'), strokeWidth: 0.5, strokeDasharray: '3 3' });
                   }),
-                  [1, 2, 3, 4, 5].map(function(hlStep) {
-                    var vx = LGUT + (hlStep / 6) * (CW - LGUT - PAD);
+                  [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function(hlStep) {
+                    var vx = LGUT + (hlStep / HMAX) * (CW - LGUT - PAD);
                     return h('line', { key: 'v' + hlStep, x1: vx, y1: PAD, x2: vx, y2: CH - BGUT, stroke: ctx.isContrast ? '#64748b' : (isDarkMode ? '#334155' : '#e2e8f0'), strokeWidth: 0.6, strokeDasharray: '2 2' });
                   }),
                   // Translucent gradient area beneath the exponential decay curve
@@ -10123,9 +11554,10 @@
                   !ctx.isContrast && h('circle', { cx: markX, cy: markY, r: 7.5, fill: '#06b6d4', opacity: 0.2 }),
                   h('circle', { cx: markX, cy: markY, r: 4.2, fill: ctx.isContrast ? '#fde047' : (isDarkMode ? '#22d3ee' : '#0e7490'), stroke: '#ffffff', strokeWidth: 1.2 }),
                   !ctx.isContrast && h('circle', { cx: markX - 1.1, cy: markY - 1.1, r: 1.1, fill: '#ffffff', opacity: 0.85 }),
-                  h('text', { x: PAD, y: PAD + 6, style: { fontSize: '7px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '100%'),
-                  h('text', { x: PAD, y: CH - BGUT, style: { fontSize: '7px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '0%'),
-                  h('text', { x: CW - PAD, y: CH - 3, textAnchor: 'end', style: { fontSize: '7px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '6 half-lives')
+                  h('text', { x: PAD, y: PAD + 8, style: { fontSize: '9.5px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '100%'),
+                  h('text', { x: PAD, y: CH - BGUT, style: { fontSize: '9.5px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '0%'),
+                  h('text', { x: LGUT, y: CH - 3, textAnchor: 'start', style: { fontSize: '9.5px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '0'),
+                  h('text', { x: CW - PAD, y: CH - 3, textAnchor: 'end', style: { fontSize: '9.5px' }, fill: ctx.isContrast ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#475569') }, '10 half-lives')
                 ),
 
                 h('div', { className: 'grid grid-cols-2 gap-2 mb-2' },

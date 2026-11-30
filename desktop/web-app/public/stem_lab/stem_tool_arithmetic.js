@@ -2194,6 +2194,344 @@
     return { ok: true, op: op, a: a, b: b, sym: sym, strategies: list, estimate: est == null ? null : roundTo(est, 6), ra: ra, rb: rb };
   }
 
+  // ---------------------------------------------------------------- base-ten block mat (visuals pass 2026-11-29)
+  // One stage of placeValueStages drawn as proportional base-ten blocks: a unit is BLOCK_U square,
+  // a rod is ten units long and a flat is ten rods wide. Pure geometry, so tests can hold the
+  // picture to the stage counts. Walks of up to three places only; larger numbers keep the disks.
+  var BLOCK_U = 10;
+  // Where piece number `index` of a place sits inside its column (units in ten-frames of 5 + 5,
+  // rods in fives, flats fanned downward so every one keeps a visible strip).
+  function blockSlot(place, index) {
+    if (place === 0) { var k = index % 10; return { x: (k % 5) * 12, y: Math.floor(index / 10) * 32 + Math.floor(k / 5) * 12, w: BLOCK_U, h: BLOCK_U }; }
+    if (place === 1) { var c = index % 10; return { x: c * 13 + (c >= 5 ? 6 : 0), y: Math.floor(index / 10) * 110, w: BLOCK_U, h: 10 * BLOCK_U }; }
+    return { x: 0, y: index * 20, w: 10 * BLOCK_U, h: 10 * BLOCK_U };
+  }
+  // The ten smaller pieces that make up one rod (ten units) or one flat (ten rods), in order.
+  function blockSlices(place, slot) {
+    var out = [];
+    for (var i = 0; i < 10; i++) out.push(place === 1 ? { x: slot.x, y: slot.y + i * BLOCK_U, w: BLOCK_U, h: BLOCK_U } : { x: slot.x + i * BLOCK_U, y: slot.y, w: BLOCK_U, h: 10 * BLOCK_U });
+    return out;
+  }
+  function blockMatFor(op, left, right, stepIndex) {
+    op = op === 'subtract' ? 'subtract' : 'add';
+    left = Math.round(Number(left)); right = Math.round(Number(right));
+    if (!isFinite(left) || !isFinite(right) || left < 0 || right < 0 || (op === 'subtract' && right > left)) return null;
+    var walk = placeValueStages(op, left, right);
+    if (walk.places > 3) return null;
+    var places = walk.places, stages = walk.stages, p, i;
+    var step = clampInt(stepIndex, 0, stages.length - 1, 0);
+    var stage = stages[step], next = stages[step + 1] || null;
+    // Where each piece came from: 'a' first number, 'b' second number, 'new' made by a trade.
+    var seq = [], maxCount = [];
+    for (p = 0; p < places; p++) {
+      var list = [], da = Math.floor(left / Math.pow(10, p)) % 10, db = op === 'add' ? Math.floor(right / Math.pow(10, p)) % 10 : 0;
+      for (i = 0; i < da; i++) list.push('a');
+      for (i = 0; i < db; i++) list.push('b');
+      seq.push(list);
+      maxCount.push(stages.reduce(function (m, s) { return Math.max(m, s.counts[p]); }, 1));
+    }
+    for (i = 1; i <= step; i++) {
+      var s = stages[i];
+      if (s.kind === 'exchange' && op === 'add') { seq[s.place].splice(seq[s.place].length - 10, 10); seq[s.place + 1].push('new'); }
+      else if (s.kind === 'exchange') { seq[s.donor].pop(); for (var n = 0; n < 10; n++) seq[s.place].push('new'); }
+      else if (s.kind === 'remove') seq[s.place].splice(seq[s.place].length - s.removed, s.removed);
+    }
+    for (p = 0; p < places; p++) if (seq[p].length !== stage.counts[p]) return null;
+    // Columns, hundreds on the left. Sizes use the largest count of the whole walk, so nothing jumps between steps.
+    var PAD = 8, GAP = 8, M = 4, cols = [], x = M, innerH = 0;
+    function innerSize(place) {
+      var last = blockSlot(place, maxCount[place] - 1), wide = blockSlot(place, Math.min(maxCount[place], place === 1 ? 10 : place === 0 ? 5 : 1) - 1);
+      return { w: Math.max(wide.x + wide.w, place === 0 ? 58 : 0), h: last.y + last.h };
+    }
+    for (p = places - 1; p >= 0; p--) {
+      var size = innerSize(p), colW = Math.max(size.w + 2 * PAD, p === 2 ? 0 : 64);
+      cols.push({ place: p, count: stage.counts[p], x: x, w: colW, innerW: size.w });
+      innerH = Math.max(innerH, size.h);
+      x += colW + GAP;
+    }
+    var W = x - GAP + M;
+    // Header text is sized so it still renders at 12 px or more when the picture is about 310 px wide.
+    var fs = Math.max(9, Math.min(16, Math.round(13 * W / 310 * 10) / 10));
+    var head = Math.round(fs + 12);
+    var top = M + head + PAD, H = top + innerH + PAD + M;
+    function colOf(place) { return cols[places - 1 - place]; }
+    function at(place, index) { var slot = blockSlot(place, index), col = colOf(place); return { x: col.x + PAD + slot.x, y: top + slot.y, w: slot.w, h: slot.h }; }
+    cols.forEach(function (col) { col.y = M; col.h = H - 2 * M; col.cx = col.x + col.w / 2; });
+    var marks = {}, arrive = {};
+    if (next && next.kind === 'exchange') { if (op === 'add') marks[next.place] = 10; else marks[next.donor] = 1; }
+    if (next && next.kind === 'remove') marks[next.place] = next.removed;
+    if (stage.kind === 'exchange') { if (op === 'add') arrive[stage.place + 1] = 1; else arrive[stage.place] = 10; }
+    var pieces = [];
+    for (p = places - 1; p >= 0; p--) {
+      seq[p].forEach(function (src, index) {
+        var box = at(p, index), count = seq[p].length;
+        pieces.push({ place: p, index: index, x: box.x, y: box.y, w: box.w, h: box.h, src: src, marked: index >= count - (marks[p] || 0), arrived: index >= count - (arrive[p] || 0) });
+      });
+    }
+    // Ghosts: the pieces that just moved (a trade) or left (a take-away), for the one-time animation.
+    var ghosts = [];
+    if (stage.kind === 'exchange') {
+      var small = stage.place, big = op === 'add' ? stage.place + 1 : stage.donor;
+      var bigBox = at(big, op === 'add' ? stage.counts[big] - 1 : stage.counts[big]);
+      var slices = blockSlices(big, bigBox);
+      for (i = 0; i < 10; i++) {
+        var cell = at(small, op === 'add' ? stage.counts[small] + i : stage.counts[small] - 10 + i);
+        var from = op === 'add' ? cell : slices[i], to = op === 'add' ? slices[i] : cell;
+        ghosts.push({ place: small, x: from.x, y: from.y, w: from.w, h: from.h, dx: to.x - from.x, dy: to.y - from.y, fade: false });
+      }
+    } else if (stage.kind === 'remove') {
+      for (i = 0; i < stage.removed; i++) {
+        var gone = at(stage.place, stage.counts[stage.place] + i);
+        ghosts.push({ place: stage.place, x: gone.x, y: gone.y, w: gone.w, h: gone.h, dx: 0, dy: 0, fade: true });
+      }
+    }
+    return { op: op, places: places, step: step, stageCount: stages.length, kind: stage.kind, W: W, H: H, fs: fs, head: head, unit: BLOCK_U, cols: cols, pieces: pieces, ghosts: ghosts };
+  }
+
+  // ---------------------------------------------------------------- open number line layout (visuals pass 2026-11-29)
+  // x positions (24..336 of a 360-wide picture) for the points of a jump line. To scale when every jump
+  // is then at least 40 wide (room for its label); otherwise the older squeezed spacing, and the screen says so.
+  function numberLineLayout(line) {
+    var pts = [line.start].concat(line.jumps.map(function (j) { return j.to; }));
+    var vals = pts.slice().sort(function (x, y) { return x - y; }).filter(function (v, i, arr) { return i === 0 || v !== arr[i - 1]; });
+    var spans = vals.slice(1).map(function (v, i) { return v - vals[i]; });
+    var total = spans.reduce(function (s, g) { return s + g; }, 0) || 1;
+    var toScale = spans.length > 0 && spans.every(function (sp) { return 312 * sp / total >= 40; });
+    var xs = [24];
+    if (toScale) spans.forEach(function (sp) { xs.push(xs[xs.length - 1] + 312 * sp / total); });
+    else {
+      var gaps = spans.map(function (sp) { return Math.sqrt(sp); });
+      var sumG = gaps.reduce(function (s, g) { return s + g; }, 0) || 1;
+      var free = Math.max(0, 312 - 44 * gaps.length);
+      gaps.forEach(function (g) { xs.push(xs[xs.length - 1] + 44 + free * g / sumG); });
+    }
+    if (vals.length === 1) xs = [180];
+    return { vals: vals, xs: xs, toScale: toScale };
+  }
+
+  // ---------------------------------------------------------------- division: take groups in chunks (visuals pass 2026-11-29)
+  // Partial quotients as a to-scale tape. `chunks` is the student's own list of group counts; a chunk that
+  // is not offered or does not fit is skipped, so an old or hostile saved list cannot break the picture.
+  var CHUNK_SIZES = [1, 2, 5, 10, 100];
+  function chunkTapeFor(aRaw, bRaw, chunksRaw) {
+    var a = clampInt(aRaw, 0, 99999, 0), b = clampInt(bRaw, 1, 9999, 1);
+    var left = a, taken = [], groups = 0;
+    (Array.isArray(chunksRaw) ? chunksRaw : []).slice(0, 200).forEach(function (raw) {
+      var n = Math.round(Number(raw));
+      if (CHUNK_SIZES.indexOf(n) < 0 || n * b > left) return;
+      taken.push({ groups: n, amount: n * b, start: a - left, leftAfter: left - n * b });
+      left -= n * b; groups += n;
+    });
+    var res = calculate('divide', a, b);
+    return {
+      a: a, b: b, taken: taken, groups: groups, left: left, done: left < b,
+      options: CHUNK_SIZES.filter(function (n) { return n === 1 || n * b <= a; }).map(function (n) { return { groups: n, amount: n * b, fits: n * b <= left }; }),
+      // Tape fractions (0..1 of the dividend), in order; the rest of the tape is what is left.
+      segments: taken.map(function (t) { return { x: a ? t.start / a : 0, w: a ? t.amount / a : 0, groups: t.groups, amount: t.amount }; }),
+      leftX: a ? (a - left) / a : 0, leftW: a ? left / a : 0,
+      cells: a > 0 && a <= 60 ? a : 0,
+      quotient: res.answer, remainder: res.remainder
+    };
+  }
+
+  // ---------------------------------------------------------------- decimals: hundredths grid (visuals pass 2026-11-29)
+  // The decimal part of x on a 10 by 10 grid: each full column is one tenth, each single cell one hundredth.
+  function hundredthsGridFor(x) {
+    var scaled = Math.round(Number(x) * 100);
+    if (!isFinite(scaled) || scaled < 0) return null;
+    var frac = scaled % 100, tenths = Math.floor(frac / 10), hundredths = frac % 10, cells = [];
+    for (var col = 0; col < 10; col++) for (var row = 0; row < 10; row++) {
+      cells.push({ col: col, row: row, kind: col < tenths ? 'tenth' : (col === tenths && row < hundredths ? 'hundredth' : 'empty') });
+    }
+    return { whole: Math.floor(scaled / 100), tenths: tenths, hundredths: hundredths, shaded: frac, cells: cells };
+  }
+
+  // ---------------------------------------------------------------- error detective: picture numbers (visuals pass 2026-11-29)
+  // The four classic cases state their numbers only in their prompts; this table repeats them for the picture.
+  var CLASSIC_ERROR_NUMBERS = {
+    e1: { op: 'add', a: 58, b: 27, wrong: 715 },
+    e2: { op: 'subtract', a: 402, b: 186, wrong: 384 },
+    e3: { op: 'multiply', a: 24, b: 13, wrong: 72 },
+    e4: { op: 'divide', a: 65, b: 6, wrongQ: 10, wrongR: 0 }
+  };
+  // What the learner's answer does to the quantity, next to the right answer. For + − ×: the two answers as
+  // lengths. For ÷: "multiply back" rows that must rebuild the dividend.
+  function errorPictureFor(c) {
+    var n = c && (c.generated ? c : CLASSIC_ERROR_NUMBERS[c.id]);
+    if (!n || !OPERATIONS[n.op] || !isFinite(n.a) || !isFinite(n.b)) return null;
+    if (n.op === 'divide') {
+      var res = calculate('divide', n.a, n.b);
+      var wq = n.wrongQ != null ? n.wrongQ : n.wrong, wr = n.wrongR != null ? n.wrongR : 0;
+      if (res.answer == null || !isFinite(wq) || !isFinite(wr) || wq < 0 || wr < 0 || n.a <= 0) return null;
+      var used = wq * n.b, rest = n.a - used - wr;
+      if (rest < 0) return null;
+      return {
+        kind: 'back', op: 'divide', a: n.a, b: n.b,
+        learner: { q: wq, r: wr, used: used, missing: rest, extraGroup: wr >= n.b },
+        right: { q: res.answer, r: res.remainder, used: res.answer * n.b, missing: 0, extraGroup: false }
+      };
+    }
+    var correct = calcExact(n.op, n.a, n.b).answer;
+    if (correct == null || !isFinite(n.wrong) || n.wrong < 0 || correct < 0) return null;
+    var max = Math.max(n.wrong, correct);
+    if (!(max > 0)) return null;
+    return { kind: 'size', op: n.op, a: n.a, b: n.b, learner: n.wrong, right: correct, max: max, learnerShare: n.wrong / max, rightShare: correct / max };
+  }
+
+  // ---------------------------------------------------------------- error detective: where the mistake happened (visuals pass 2, 2026-11-29)
+  // Shown only after the diagnosis. Every number comes from the case (its prompt and work lines) or the calculator;
+  // a case whose numbers do not add up gets no picture. Remainder cases keep the multiply-back bars only.
+  var CLASSIC_ERROR_KIND = { e1: { kind: 'no_regroup' }, e2: { kind: 'smaller_from_larger' }, e3: { kind: 'missing_partial', keptY: 3 } };
+  function _digitsAt(num, low) {
+    var s = String(Math.round(Math.abs(num))), out = [];
+    for (var i = 0; i < s.length; i++) out.push({ e: low + s.length - 1 - i, d: Number(s.charAt(i)) });
+    return out;
+  }
+  function _shiftPic(kind, learnerRows, learnerSum, rightRows, rightSum) {
+    function row(r) { return r ? { num: r.num, low: r.low, digits: _digitsAt(r.num, r.low), moved: !!r.moved, zeros: r.zeros || [] } : null; }
+    var learner = { rows: learnerRows.map(row), sum: row(learnerSum) }, right = { rows: rightRows.map(row), sum: row(rightSum) };
+    var exps = [0];
+    learner.rows.concat(right.rows, [learner.sum, right.sum]).forEach(function (r) { if (r) r.digits.forEach(function (c) { exps.push(c.e); }); });
+    return { type: 'shift', kind: kind, hi: Math.max.apply(null, exps), lo: Math.min.apply(null, exps), learner: learner, right: right };
+  }
+  function errorKindPictureFor(c) {
+    if (!c) return null;
+    var cl = c.generated ? null : CLASSIC_ERROR_KIND[c.id];
+    var n = c.generated ? c : CLASSIC_ERROR_NUMBERS[c.id];
+    var kind = c.generated ? c.kind : cl && cl.kind;
+    if (!n || !kind || !isInt(n.a) || !isInt(n.b) || n.a < 0 || n.b < 0) {
+      if (!(n && kind === 'decimal_align')) return null;
+    }
+    var a = n.a, b = n.b, wrong = n.wrong, i;
+    if (kind === 'missing_partial') {
+      if (a <= 0 || b <= 0) return null;
+      var cells = partialProductList(a, b).map(function (p) {
+        return { x: p.x, y: p.y, value: p.value, dropped: c.generated ? !!(c.omitted && p.x === c.omitted.x && p.y === c.omitted.y) : p.y !== cl.keptY };
+      });
+      var kept = 0, lost = 0;
+      cells.forEach(function (x) { if (x.dropped) lost += x.value; else kept += x.value; });
+      if (kept !== wrong || kept + lost !== a * b || !lost) return null;
+      return { type: 'area', kind: kind, a: a, b: b, rows: splitPlaceValue(a).filter(function (x) { return x > 0; }), cols: splitPlaceValue(b).filter(function (x) { return x > 0; }), cells: cells, kept: kept, lost: lost, right: a * b };
+    }
+    if (kind === 'misaligned') {
+      var p1 = a * n.ones, p2 = a * n.tensDigit;
+      if (n.ones !== b % 10 || n.tensDigit !== Math.floor(b / 10) || b >= 100 || p1 + p2 !== wrong || p1 + 10 * p2 !== a * b) return null;
+      return _shiftPic(kind, [{ num: p1, low: 0 }, { num: p2, low: 0, moved: true }], { num: wrong, low: 0 },
+        [{ num: p1, low: 0 }, { num: p2 * 10, low: 0, moved: true, zeros: [0] }], { num: a * b, low: 0 });
+    }
+    if (kind === 'decimal_align') {
+      var A = n.digitsA, B = n.digitsB, rightH = Math.round(calcExact('add', a, b).answer * 100);
+      if (!isInt(A) || !isInt(B) || Math.round(a * 100) !== A || Math.round(b * 10) !== B || A + B !== n.digitsSum || Math.round(wrong * 100) !== n.digitsSum || A + 10 * B !== rightH) return null;
+      return _shiftPic(kind, [{ num: A, low: -2 }, { num: B, low: -2, moved: true }], { num: n.digitsSum, low: -2 },
+        [{ num: A, low: -2 }, { num: B * 10, low: -2, moved: true, zeros: [-2] }], { num: rightH, low: -2 });
+    }
+    if (kind === 'missing_zero') {
+      var q = n.q;
+      if (!isInt(q) || b * q !== a || Number(String(q).replace(/0/g, '')) !== wrong) return null;
+      var zeros = _digitsAt(q, 0).filter(function (x) { return x.d === 0; }).map(function (x) { return x.e; });
+      return _shiftPic(kind, [{ num: wrong, low: 0, moved: true }], null, [{ num: q, low: 0, moved: true, zeros: zeros }], null);
+    }
+    if (kind === 'no_regroup' || kind === 'smaller_from_larger' || kind === 'no_decrement') {
+      var op = kind === 'no_regroup' ? 'add' : 'subtract';
+      var correct = calculate(op, a, b).answer;
+      var expect = kind === 'no_regroup' ? [noCarrySum(a, b), columnConcatSum(a, b)] : [kind === 'no_decrement' ? noDecrement(a, b) : smallerFromLarger(a, b)];
+      if (correct < 0 || !isInt(wrong) || wrong === correct || expect.indexOf(wrong) < 0) return null;
+      var top = digitsOf(a), trades = [], short = [], notLowered = [];
+      if (op === 'add') {
+        var ca = columnAddition(a, b);
+        ca.carries.forEach(function (cin, p) { if (cin && p > 0) trades.push({ from: p - 1, to: p, made: false, sum: ca.colSums[p - 1] }); });
+      } else {
+        columnSubtraction(a, b).events.forEach(function (ev) { trades.push({ from: ev.from, to: ev.to, made: kind === 'no_decrement' }); });
+        var bot = digitsOf(b);
+        for (i = 0; i < top.length; i++) if (top[i] < (bot[i] || 0)) short.push(i);
+        if (kind === 'no_decrement') trades.forEach(function (tr) { if (top[tr.from] > 0 && notLowered.indexOf(tr.from) < 0) notLowered.push(tr.from); });
+      }
+      if (!trades.length) return null;
+      return {
+        type: 'columns', kind: kind, op: op, a: a, b: b, learner: wrong, right: correct,
+        places: Math.max(String(a).length, String(b).length, String(wrong).length, String(correct).length),
+        trades: trades, short: short, notLowered: notLowered, blocks: op === 'add' && !!blockMatFor('add', a, b, 0)
+      };
+    }
+    return null;
+  }
+
+  // ---------------------------------------------------------------- decimals: number-line zoom (visuals pass 2, 2026-11-29)
+  // A decimal placed between two whole numbers, then zoomed to tenths, then to hundredths. All in whole
+  // hundredths, so every line is exactly to scale. Numbers with more than two decimal places get no zoom.
+  function decimalZoomFor(xRaw) {
+    var x = Number(xRaw);
+    if (xRaw === '' || xRaw == null || typeof xRaw === 'boolean' || !isFinite(x) || x < 0 || x >= 100000) return null;
+    var scaled = Math.round(x * 100);
+    if (Math.abs(scaled - x * 100) > 1e-6) return null;
+    var whole = Math.floor(scaled / 100), tenths = Math.floor(scaled / 10) % 10, hundredths = scaled % 10;
+    var depth = hundredths ? 2 : tenths ? 1 : 0;
+    var lo0 = Math.max(0, whole - 1) * 100, t0 = whole * 100 + tenths * 10;
+    var specs = [{ step: 100, lo: lo0, hi: lo0 + 300 }, { step: 10, lo: whole * 100, hi: whole * 100 + 100 }, { step: 1, lo: t0, hi: t0 + 10 }];
+    var levels = specs.slice(0, depth + 1).map(function (s, i) {
+      var ticks = [];
+      for (var v = s.lo; v <= s.hi; v += s.step) ticks.push(v);
+      var next = i < depth ? specs[i + 1] : null, below = Math.floor(scaled / s.step) * s.step;
+      return {
+        dp: i, step: s.step, lo: s.lo, hi: s.hi, ticks: ticks, at: (scaled - s.lo) / (s.hi - s.lo),
+        onTick: below === scaled, below: below, above: below === scaled ? scaled : below + s.step,
+        zoomLo: next ? (next.lo - s.lo) / (s.hi - s.lo) : null, zoomHi: next ? (next.hi - s.lo) / (s.hi - s.lo) : null
+      };
+    });
+    return { x: scaled / 100, scaled: scaled, whole: whole, tenths: tenths, hundredths: hundredths, depth: depth, levels: levels };
+  }
+
+  // ---------------------------------------------------------------- halve and double: cut and move (visuals pass 2, 2026-11-29)
+  // One scale for the whole chain (so equal areas look equal): the longest shape fills 320 wide, the tallest
+  // at most 150 high. Step k shows shape k; the piece that moved (the bottom half of shape k - 1) is the
+  // right half of shape k. Too thin to see (under 2 units high) means not to scale, and the screen says so.
+  function halveDoubleMoveFor(rects, stepRaw) {
+    if (!Array.isArray(rects) || rects.length < 2 || rects.length > 12) return null;
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      if (!r || !isInt(r.x) || !isInt(r.y) || r.x < 1 || r.y < 1) return null;
+      if (i && (rects[i - 1].x !== r.x * 2 || rects[i - 1].y * 2 !== r.y)) return null;
+    }
+    var step = clampInt(stepRaw, 0, rects.length - 1, 0);
+    var maxW = Math.max.apply(null, rects.map(function (q) { return q.y; })), maxH = rects[0].x;
+    var s = Math.min(320 / maxW, 150 / maxH), lastX = rects[rects.length - 1].x;
+    var toScale = lastX * s >= 2;
+    // Too thin: heights get their own, larger scale (still halving each step), and the screen says so.
+    var sy = toScale ? s : Math.min(150 / maxH, 4 / lastX);
+    function box(q) { return { x: q.x, y: q.y, w: q.y * s, h: q.x * sy, area: q.x * q.y }; }
+    var cur = box(rects[step]), prev = step ? box(rects[step - 1]) : null;
+    return {
+      step: step, count: rects.length, scale: s, toScale: toScale, boxH: maxH * sy, shape: cur,
+      // The piece that moved: it starts as the bottom half of the shape before and ends as the right half of this one.
+      moved: prev ? { x: cur.w / 2, y: 0, w: cur.w / 2, h: cur.h, fromX: 0, fromY: cur.h } : null,
+      prev: prev, next: step < rects.length - 1 ? box(rects[step + 1]) : null,
+      chain: rects.map(function (q) { return { x: q.x, y: q.y }; })
+    };
+  }
+
+  // ---------------------------------------------------------------- bar models: how the clamps change the drawing (visuals pass 2, 2026-11-29)
+  // The same numbers renderBarSvg draws with. `clamped` is true when a bar is drawn at a length it does not have.
+  function barScaleFor(model, values) {
+    values = values && typeof values === 'object' ? values : {};
+    function num(slot) { var v = values[slot], n = Number(v); return v !== '' && v != null && v !== '?' && isFinite(n) && n > 0 ? n : null; }
+    if (model === 'partWhole') {
+      var pa = num('partA'), pb = num('partB'), w = num('whole');
+      if (pa == null && w != null && pb != null && w > pb) pa = w - pb;
+      if (pb == null && w != null && pa != null && w > pa) pb = w - pa;
+      var share = pa != null && pb != null ? pa / (pa + pb) : 0.5;
+      var raw = 320 * share, wa = Math.max(50, Math.min(270, raw));
+      return { model: model, share: share, wa: wa, clamped: wa !== raw, shortened: wa < raw ? 'partA' : wa > raw ? 'partB' : null };
+    }
+    if (model === 'compare') {
+      var L = num('larger'), S = num('smaller'), dd = num('difference');
+      if (S == null && L != null && dd != null && L > dd) S = L - dd;
+      if (L == null && S != null && dd != null) L = S + dd;
+      var trueRatio = L && S ? S / L : 0.6, ratio = L && S ? Math.max(0.15, Math.min(0.85, S / L)) : 0.6;
+      return { model: model, ratio: ratio, ws: 320 * ratio, clamped: ratio !== trueRatio, shortened: ratio < trueRatio ? 'smaller' : ratio > trueRatio ? 'difference' : null };
+    }
+    return { model: model, clamped: false, shortened: null };
+  }
+
   // Quest labels are read outside render, so they use the last render's translator.
   var questT = IDENTITY_T;
 
@@ -2266,6 +2604,15 @@
     placeShiftFor: placeShiftFor,
     divisionPartitionFor: divisionPartitionFor,
     coachPlanFor: coachPlanFor,
+    blockMatFor: blockMatFor,
+    numberLineLayout: numberLineLayout,
+    chunkTapeFor: chunkTapeFor,
+    hundredthsGridFor: hundredthsGridFor,
+    errorPictureFor: errorPictureFor,
+    errorKindPictureFor: errorKindPictureFor,
+    decimalZoomFor: decimalZoomFor,
+    halveDoubleMoveFor: halveDoubleMoveFor,
+    barScaleFor: barScaleFor,
     screenCrisis: _arithScreenCrisis,
     crisisForms: _arithCrisisForms,
     aiAllowed: _arithAiAllowed,
@@ -2343,6 +2690,22 @@
       '[data-arithmetic-studio] .arith-place-col-active{position:relative}',
       '[data-arithmetic-studio] .arith-place-col-active::after{content:"";position:absolute;inset:-2px;border-radius:10px;border:2px solid var(--arith-col-glow,#2563eb);pointer-events:none;opacity:.35;animation:arith-col-halo 2.4s ease-in-out infinite}',
       '[data-arithmetic-studio] .arith-disk-marked{animation:arith-disk-float 2.2s ease-in-out infinite;will-change:transform}',
+      // Visuals pass 2026-11-29: one-time moves for the block mat and the chunk tape (final state shows at once without motion).
+      '@keyframes arith-blk-fly{0%{opacity:1;transform:translate(0,0)}78%{opacity:1;transform:translate(var(--bx),var(--by))}100%{opacity:0;transform:translate(var(--bx),var(--by))}}',
+      '@keyframes arith-blk-land{0%,72%{opacity:0}100%{opacity:1}}',
+      '@keyframes arith-blk-gone{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(0,12px)}}',
+      '@keyframes arith-chunk-in{0%{opacity:0}100%{opacity:1}}',
+      '[data-arithmetic-studio] .arith-blk-ghost{opacity:0;pointer-events:none;animation:arith-blk-fly 1.2s ease-in-out both}',
+      '[data-arithmetic-studio] .arith-blk-land{animation:arith-blk-land 1.2s ease-out both}',
+      '[data-arithmetic-studio] .arith-blk-gone{opacity:0;pointer-events:none;animation:arith-blk-gone .8s ease-in both}',
+      '[data-arithmetic-studio] .arith-chunk-in{animation:arith-chunk-in .45s ease-out both}',
+      // Pass 2: a zoomed line grows out of the piece it magnifies; a halved piece slides right, then up.
+      '@keyframes arith-zoom-grow{0%{opacity:.25;transform:translate(var(--zx),var(--zy)) scale(var(--zk))}100%{opacity:1;transform:none}}',
+      '@keyframes arith-hd-move{0%{transform:translate(var(--hx),var(--hy))}50%{transform:translate(0,var(--hy))}100%{transform:none}}',
+      '[data-arithmetic-studio] .arith-zoom-grow{transform-origin:0 0;animation:arith-zoom-grow .7s ease-out both}',
+      '[data-arithmetic-studio] .arith-hd-move{animation:arith-hd-move 1.1s ease-in-out both}',
+      '@media(prefers-reduced-motion:reduce){[data-arithmetic-studio] .arith-blk-ghost,[data-arithmetic-studio] .arith-blk-land,[data-arithmetic-studio] .arith-blk-gone,[data-arithmetic-studio] .arith-chunk-in,[data-arithmetic-studio] .arith-zoom-grow,[data-arithmetic-studio] .arith-hd-move{animation:none!important}}',
+      '.theme-contrast [data-arithmetic-studio] .arith-blk-ghost,.theme-contrast [data-arithmetic-studio] .arith-blk-land,.theme-contrast [data-arithmetic-studio] .arith-blk-gone,.theme-contrast [data-arithmetic-studio] .arith-chunk-in,.theme-contrast [data-arithmetic-studio] .arith-zoom-grow,.theme-contrast [data-arithmetic-studio] .arith-hd-move{animation:none!important}',
       '@media(prefers-reduced-motion:reduce){[data-arithmetic-studio] .arith-dash-flow,[data-arithmetic-studio] .arith-dash-flow-rev,[data-arithmetic-studio] .arith-bevel-glint,[data-arithmetic-studio] .arith-beacon-pulse,[data-arithmetic-studio] .arith-ripple-ring,[data-arithmetic-studio] .arith-place-col-active::after,[data-arithmetic-studio] .arith-disk-marked{animation:none!important;transition:none!important}}',
       '.theme-contrast [data-arithmetic-studio] .arith-dash-flow,.theme-contrast [data-arithmetic-studio] .arith-dash-flow-rev,.theme-contrast [data-arithmetic-studio] .arith-bevel-glint,.theme-contrast [data-arithmetic-studio] .arith-beacon-pulse,.theme-contrast [data-arithmetic-studio] .arith-ripple-ring,.theme-contrast [data-arithmetic-studio] .arith-disk-marked{animation:none!important}',
       '.theme-contrast [data-arithmetic-studio] .arith-place-col-active::after,.theme-contrast [data-arithmetic-studio] .arith-decor-only{display:none!important}'
@@ -3408,6 +3771,78 @@
         return { source: null, marked: 0, label: t('stem.arithmetic.settle_btn', 'Check that every place is settled') };
       }
 
+      // The walk's notes in block words (the disk notes say "disk").
+      function blockStageNote(stage, op, left, right, totalOpen, places) {
+        if (stage.kind === 'start') return op === 'add'
+          ? t('stem.arithmetic.blocks_combine', 'Combine the blocks in matching places. One rod is the same as 10 ones.') + (places > 2 ? ' ' + t('stem.arithmetic.blocks_flat_note', 'One flat is the same as 10 rods.') : '')
+          : t('stem.arithmetic.blocks_start_quantity', 'Start with the first number. Break a larger block into 10 smaller ones when a place needs more.');
+        if (stage.kind === 'exchange') return fill(t('stem.arithmetic.blocks_exchange_note', '{from} = {to}. You traded the blocks; the total stays the same.'), op === 'add'
+          ? { from: placeCount(tr, stage.place, 10), to: placeCount(tr, stage.place + 1, 1) }
+          : { from: placeCount(tr, stage.donor, 1), to: placeCount(tr, stage.place, 10) });
+        if (stage.kind === 'summary' && !totalOpen) return t('stem.arithmetic.blocks_settled_hidden', 'Every place is settled. Read the blocks to find the difference.');
+        return stageNote(stage, op, left, right, totalOpen);
+      }
+
+      // Base-ten blocks for the same walk the disks show (numbers below 1000). Every position comes
+      // from blockMatFor; cfg: { id, advance, source } (source: a marked move is waiting).
+      function renderBlockMat(op, left, right, step, cfg) {
+        var mat = blockMatFor(op, left, right, step);
+        if (!mat) return null;
+        var uid = 'arith-blk-' + (cfg.id || 'learn');
+        var hot = isContrast ? '#fbbf24' : accentText;
+        var paper = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+        var fills = { a: fillA, b: fillB, 'new': isContrast ? '#000000' : (isDark ? '#422006' : '#fef3c7') };
+        var seen = {};
+        function shape(pc, key, opts) {
+          var u = mat.unit, lines = '', i;
+          if (pc.place >= 1) for (i = 1; i < 10; i++) lines += 'M' + pc.x + ' ' + (pc.y + i * u) + 'h' + pc.w;
+          if (pc.place === 2) for (i = 1; i < 10; i++) lines += 'M' + (pc.x + i * u) + ' ' + pc.y + 'v' + pc.h;
+          // Outline: plain for the two numbers, accent for a piece made by a trade, accent dashes for the pieces the next move uses.
+          var strong = opts.marked || opts.src === 'new', small = pc.place === 0;
+          return h('g', { key: key, className: opts.className, style: opts.style, onClick: opts.onClick, 'data-block': pc.place, 'data-block-src': opts.src, 'data-block-marked': opts.marked ? 'true' : undefined, 'data-block-ghost': opts.ghost ? 'true' : undefined },
+            h('rect', { x: pc.x, y: pc.y, width: pc.w, height: pc.h, rx: 1.5, fill: fills[opts.src] }),
+            opts.src === 'b' && h('rect', { x: pc.x, y: pc.y, width: pc.w, height: pc.h, rx: 1.5, fill: 'url(#' + uid + '-hatch)' }),
+            lines && h('path', { d: lines, fill: 'none', stroke: svgLine, strokeWidth: 0.6, opacity: isContrast ? 0.8 : 0.45 }),
+            h('rect', { x: pc.x, y: pc.y, width: pc.w, height: pc.h, rx: 1.5, fill: 'none', stroke: strong ? hot : svgLine, strokeWidth: opts.marked ? (small ? 1.6 : 2) : (strong || pc.place === 2 ? 1.5 : 1), strokeDasharray: opts.marked ? (small ? '2.5 2' : '4 3') : undefined }));
+        }
+        var label = fill(t('stem.arithmetic.blocks_label', 'Base-ten blocks: {expr}.'), { expr: mat.cols.map(function (col) { return placeCount(tr, col.place, col.count); }).join(', ') });
+        mat.pieces.forEach(function (pc) { seen[pc.src] = true; });
+        function swatch(src) {
+          return h('svg', { width: 18, height: 18, viewBox: '0 0 18 18', 'aria-hidden': true, style: { flexShrink: 0 } },
+            h('rect', { x: 2, y: 2, width: 14, height: 14, rx: 2, fill: fills[src] }),
+            src === 'b' && h('rect', { x: 2, y: 2, width: 14, height: 14, rx: 2, fill: 'url(#' + uid + '-hatch)' }),
+            h('rect', { x: 2, y: 2, width: 14, height: 14, rx: 2, fill: 'none', stroke: src === 'new' ? hot : svgLine, strokeWidth: src === 'new' ? 2 : 1 }));
+        }
+        var legend = [];
+        if (op === 'add') {
+          legend.push(['a', fill(t('stem.arithmetic.blocks_legend_first', '{n} (first number)'), { n: left })]);
+          legend.push(['b', fill(t('stem.arithmetic.blocks_legend_second', '{n} (second number)'), { n: right })]);
+        }
+        if (seen['new']) legend.push(['new', t('stem.arithmetic.blocks_legend_new', 'made by a trade')]);
+        return h('div', { 'data-block-mat': cfg.id || 'learn', 'data-block-step': mat.step, className: 'space-y-2' },
+          h('svg', { viewBox: '0 0 ' + mat.W + ' ' + mat.H, role: 'img', 'aria-label': label, style: { width: '100%', maxWidth: Math.min(520, Math.round(mat.W * 1.7)), display: 'block', margin: '0 auto' } },
+            h('defs', null,
+              h('pattern', { id: uid + '-hatch', width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+                h('line', { x1: 1, y1: 0, x2: 1, y2: 4, stroke: svgLine, strokeWidth: 1.2, opacity: isContrast ? 1 : 0.5 }))),
+            mat.cols.map(function (col) {
+              return h('g', { key: 'c' + col.place, 'data-block-col': Math.pow(10, col.place), 'data-block-count': col.count },
+                h('rect', { x: col.x, y: col.y, width: col.w, height: col.h, rx: 8, fill: paper, stroke: isContrast ? '#ffffff' : border, strokeWidth: 1 }),
+                h('text', { x: col.cx, y: col.y + mat.head - 6, textAnchor: 'middle', fill: svgInk, fontSize: mat.fs, fontWeight: 800 }, placeCount(tr, col.place, col.count)));
+            }),
+            mat.pieces.map(function (pc) {
+              var canTap = pc.marked && cfg.advance;
+              return shape(pc, 'p' + pc.place + '-' + pc.index + (pc.arrived ? '-s' + mat.step : ''), { src: pc.src, marked: pc.marked, className: pc.arrived ? 'arith-blk-land' : undefined, onClick: canTap ? cfg.advance : undefined, style: canTap ? { cursor: 'pointer' } : undefined });
+            }),
+            // One-time motion for the step just made; hidden at rest, in reduced motion and in high contrast.
+            mat.ghosts.map(function (g, i) {
+              return shape(g, 'g' + mat.step + '-' + i, { src: g.fade ? 'a' : 'new', ghost: true, className: g.fade ? 'arith-blk-gone' : 'arith-blk-ghost', style: g.fade ? undefined : { '--bx': g.dx + 'px', '--by': g.dy + 'px' } });
+            })),
+          cfg.advance && h('p', { className: 'text-xs', 'data-block-tap-hint': true, style: { color: muted } }, t('stem.arithmetic.blocks_tap_marked', 'Tap the blocks with the dashed outline to make this move.')),
+          legend.length > 0 && h('ul', { className: 'flex flex-wrap gap-x-4 gap-y-1 text-xs', 'data-block-legend': true, style: { listStyle: 'none', padding: 0, margin: 0, color: text } }, legend.map(function (item) {
+            return h('li', { key: item[0], className: 'flex items-center gap-1' }, swatch(item[0]), item[1]);
+          })));
+      }
+
       // Place-value disks for + and −. The student makes each trade or
       // take-away (button, or a tap on the marked disks); the counts come
       // from placeValueStages. cfg: { totalOpen, sigKey, stepKey, id }.
@@ -3443,23 +3878,33 @@
             ? (hideNow ? t('stem.arithmetic.value_change_summary_hidden', 'Nothing moves in this step; every place is already settled.') : fill(t('stem.arithmetic.value_change_summary', 'Nothing moves in this step; every place is already settled. Value: {v}.'), { v: total }))
             : (hideNow ? t('stem.arithmetic.value_change_exchange_hidden', 'The grouping changes, but the value stays the same.') : fill(t('stem.arithmetic.value_change_exchange', 'The grouping changes, but both representations have value {v}.'), { v: total }));
         var markBg = isContrast ? '#000000' : (isDark ? '#1e3a8a' : '#dbeafe');
+        // Blocks or disks, one picture at a time (visuals pass 2026-11-29). Blocks are to scale, so they need
+        // numbers below 1000; the younger bands start on blocks, and the choice is remembered.
+        var blocksOk = places <= 3;
+        var view = blocksOk && (d.modelView === 'blocks' || (d.modelView !== 'disks' && (band === 'k2' || band === 'g3'))) ? 'blocks' : 'disks';
+        var viewToggle = blocksOk && h('div', { role: 'group', 'aria-label': t('stem.arithmetic.model_view_group', 'Picture style'), 'data-model-view': view, className: 'flex gap-1' },
+          [['blocks', t('stem.arithmetic.model_view_blocks', 'Blocks')], ['disks', t('stem.arithmetic.model_view_disks', 'Disks')]].map(function (item) {
+            var on = view === item[0];
+            return h('button', { key: item[0], type: 'button', 'aria-pressed': on, 'data-model-view-btn': item[0], className: 'rounded-lg px-3 py-2 text-xs font-bold', style: toggleStyle(on), onClick: function () { update({ modelView: item[0] }); } }, item[1]);
+          }));
         return h('section', { className: 'rounded-xl p-3 space-y-3', 'data-place-value-model': cfg.id || true, style: { background: card, border: '1px solid ' + border } },
           h('h3', { className: 'text-sm font-black', style: { color: accentText } }, t('stem.arithmetic.place_value_model', 'Place-value model')),
-          h('p', { role: 'status', 'aria-live': 'polite', className: 'text-sm' }, stageNote(stage, op, left, right, totalOpen)),
+          h('p', { role: 'status', 'aria-live': 'polite', className: 'text-sm' }, view === 'blocks' ? blockStageNote(stage, op, left, right, totalOpen, places) : stageNote(stage, op, left, right, totalOpen)),
           // The move comes first, right above the disks it changes, so it is on the first screen.
           stages.length === 1
-            ? h('p', { className: 'text-xs', 'data-walk-nothing': true }, op === 'add'
-              ? t('stem.arithmetic.no_trade_needed', 'No place has 10 or more disks, so there is nothing to trade. Count the disks in each place.')
-              : t('stem.arithmetic.explain_final_disks', 'Explain how these disks represent the answer.'))
+            ? h(React.Fragment, null, h('p', { className: 'text-xs', 'data-walk-nothing': true }, op === 'add'
+              ? (view === 'blocks' ? t('stem.arithmetic.blocks_no_trade', 'No place has 10 or more blocks, so there is nothing to trade. Count the blocks in each place.') : t('stem.arithmetic.no_trade_needed', 'No place has 10 or more disks, so there is nothing to trade. Count the disks in each place.'))
+              : (view === 'blocks' ? t('stem.arithmetic.blocks_explain_final', 'Explain how these blocks show the answer.') : t('stem.arithmetic.explain_final_disks', 'Explain how these disks represent the answer.'))), viewToggle)
             : h('div', { className: 'flex flex-wrap items-center gap-2' },
               // Stays focusable at the end (aria-disabled), so focus is never dropped.
               h('button', { type: 'button', 'data-walk-next': action ? (stages[step + 1].kind) : 'done', 'aria-disabled': action ? undefined : 'true', className: 'rounded-lg px-3 py-2 text-sm font-bold', style: action ? solidAccent(opMeta) : _safeAssign(ghostStyle, { opacity: 0.7 }), onClick: advance },
                 action ? action.label : t('stem.arithmetic.walk_done_btn', 'All steps are done')),
               h('button', { type: 'button', 'data-walk-back': true, 'aria-disabled': step === 0 ? 'true' : undefined, className: 'rounded-lg px-3 py-2 text-sm', style: _safeAssign(ghostStyle, { opacity: step === 0 ? 0.6 : 1 }), onClick: function () { if (step > 0) go(step - 1); } }, t('stem.arithmetic.previous_exchange', 'Previous step')),
               h('span', { className: 'self-center text-xs' }, fill(t('stem.arithmetic.step_counter', 'Step {n} of {total}'), { n: step + 1, total: stages.length })),
-              h('p', { className: 'text-xs w-full' }, step === stages.length - 1 ? t('stem.arithmetic.explain_final_disks', 'Explain how these disks represent the answer.') : t('stem.arithmetic.predict_next_change', 'Before moving on, predict what will change in the next step.'))
+              viewToggle,
+              h('p', { className: 'text-xs w-full' }, step === stages.length - 1 ? (view === 'blocks' ? t('stem.arithmetic.blocks_explain_final', 'Explain how these blocks show the answer.') : t('stem.arithmetic.explain_final_disks', 'Explain how these disks represent the answer.')) : t('stem.arithmetic.predict_next_change', 'Before moving on, predict what will change in the next step.'))
             ),
-          (function () {
+          view === 'disks' && (function () {
             var nextStage = stages[step + 1];
             if (!action || !nextStage || nextStage.kind !== 'exchange' || places < 2) return null;
             var up = op === 'add';
@@ -3491,7 +3936,7 @@
               h('circle', { cx: x2, cy: 28, r: 3.8, fill: arcStroke, stroke: isContrast ? '#000000' : card, strokeWidth: 1.4 })
             );
           })(),
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(110px,1fr))', gap: 8 } }, stage.counts.map(function (_, reverseIndex) {
+          view === 'blocks' ? renderBlockMat(op, left, right, step, { id: cfg.id, advance: action && action.source != null ? advance : null }) : h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(110px,1fr))', gap: 8 } }, stage.counts.map(function (_, reverseIndex) {
             var i = places - 1 - reverseIndex, value = Math.pow(10, i), count = stage.counts[i];
             var delta = previousStage ? count - previousStage.counts[i] : 0;
             var isSource = !!action && action.source === i && count > 0;
@@ -3510,7 +3955,7 @@
                 style: { display: 'flex', flexWrap: 'wrap', gap: 4, cursor: isSource ? 'pointer' : undefined } },
                 Array.from({ length: count }, function (_, disk) {
                   var marked = disk >= markFrom && disk < markTo;
-                  return h('span', { key: disk, 'aria-hidden': true, className: !isContrast && marked ? 'arith-disk-marked' : undefined, 'data-disk-marked': marked ? 'true' : undefined, style: { minWidth: 28, height: 28, padding: '0 4px', borderRadius: 14, border: marked ? '2px dashed ' + accentText : '1px solid ' + accentText, display: 'inline-flex', justifyContent: 'center', alignItems: 'center', fontSize: 11, fontWeight: 700, color: text, background: marked ? markBg : card, boxShadow: isContrast ? 'none' : (marked ? 'inset 0 1.5px 0 rgba(255,255,255,0.68), 0 2px 5px rgba(15,23,42,0.18)' : 'inset 0 1px 0 rgba(255,255,255,0.42)'), animationDelay: !isContrast && marked ? ((disk % 5) * 0.14) + 's' : undefined } }, value);
+                  return h('span', { key: disk, 'aria-hidden': true, className: !isContrast && marked ? 'arith-disk-marked' : undefined, 'data-disk-marked': marked ? 'true' : undefined, style: { minWidth: 28, height: 28, padding: '0 4px', borderRadius: 14, border: marked ? '2px dashed ' + accentText : '1px solid ' + accentText, display: 'inline-flex', justifyContent: 'center', alignItems: 'center', fontSize: 12, fontWeight: 700, color: text, background: marked ? markBg : card, boxShadow: isContrast ? 'none' : (marked ? 'inset 0 1.5px 0 rgba(255,255,255,0.68), 0 2px 5px rgba(15,23,42,0.18)' : 'inset 0 1px 0 rgba(255,255,255,0.42)'), animationDelay: !isContrast && marked ? ((disk % 5) * 0.14) + 's' : undefined } }, value);
                 })
               ),
               isSource && h('p', { className: 'text-xs mt-2', style: { color: muted } }, t('stem.arithmetic.tap_marked_disks', 'Tap the marked disks to make this move.'))
@@ -3522,6 +3967,359 @@
             h('p', { className: 'text-sm font-bold', 'data-value-change': true }, valueChange)),
           h('p', { className: 'font-mono text-sm', 'data-model-total': hideNow ? '?' : total, style: { overflowWrap: 'anywhere' } }, stageExpression(stage) + ' = ' + shownValue(step, total))
         );
+      }
+
+      // ---------------------------------------------------------- to-scale tapes (visuals pass 2026-11-29)
+      // One horizontal tape: segments are { share (0..1 of the tape), kind: 'a' | 'b' | 'open', label, mark (0..1 inside) }.
+      function renderTape(uid, segments, opts) {
+        opts = opts || {};
+        var W = 340, x0 = 10, top = opts.top || 4, ht = opts.height || 30, at = x0;
+        var parts = segments.filter(function (s) { return s.share > 0; }).map(function (s, i) {
+          var w = Math.max(2, W * s.share), x = at;
+          at += W * s.share;
+          var room = w >= String(s.label == null ? '' : s.label).length * 8.4 + 8;
+          return h('g', { key: i, className: s.fresh ? 'arith-chunk-in' : undefined, 'data-tape-seg': s.kind, 'data-tape-share': Math.round(s.share * 10000) / 10000 },
+            s.kind !== 'open' && h('rect', { x: x, y: top, width: w, height: ht, rx: 3, fill: s.kind === 'b' ? fillB : fillA }),
+            s.kind === 'b' && h('rect', { x: x, y: top, width: w, height: ht, rx: 3, fill: 'url(#' + uid + '-hatch)' }),
+            h('rect', { x: x, y: top, width: w, height: ht, rx: 3, fill: 'none', stroke: svgArc, strokeWidth: s.kind === 'open' ? 1.6 : 1.8, strokeDasharray: s.kind === 'open' ? '5 4' : undefined }),
+            s.mark > 0 && s.mark < 1 && h('line', { x1: x + w * s.mark, y1: top, x2: x + w * s.mark, y2: top + ht, stroke: svgArc, strokeWidth: 1.6, strokeDasharray: '3 3' }),
+            // A plain patch behind a label on a striped segment, so the stripes never run through the digits.
+            s.label != null && room && s.kind === 'b' && h('rect', { x: x + w / 2 - (String(s.label).length * 4.2 + 3), y: top + ht / 2 - 10, width: String(s.label).length * 8.4 + 6, height: 20, rx: 4, fill: fillB }),
+            s.label != null && room && h('text', { x: x + w / 2, y: top + ht / 2, textAnchor: 'middle', dominantBaseline: 'central', fill: svgInk, fontSize: 14, fontWeight: 800 }, String(s.label)));
+        });
+        return h('svg', { viewBox: '0 0 360 ' + (top + ht + 4), 'aria-hidden': true, 'data-tape': uid, style: { width: '100%', maxWidth: 560, display: 'block' } },
+          h('defs', null, h('pattern', { id: uid + '-hatch', width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+            h('line', { x1: 1, y1: 0, x2: 1, y2: 5, stroke: svgLine, strokeWidth: 1.2, opacity: isContrast ? 1 : 0.45 }))),
+          opts.under, parts, opts.over);
+      }
+
+      // Error Detective, after the diagnosis: what the learner's answer does to the quantity, next to the right answer.
+      function renderErrorPicture(source) {
+        var pic = errorPictureFor(source);
+        if (!pic) return null;
+        var rows;
+        if (pic.kind === 'size') {
+          var gap = roundTo(Math.abs(pic.learner - pic.right), 6);
+          rows = [
+            h('p', { key: 'l', className: 'text-sm font-bold' }, fill(t('stem.arithmetic.err_pic_learner', 'The learner’s answer: {n}'), { n: fmtNum(pic.learner) })),
+            h('div', { key: 'lb' }, renderTape('arith-errpic-l', [{ share: pic.learnerShare, kind: 'b' }])),
+            h('p', { key: 'r', className: 'text-sm font-bold' }, fill(t('stem.arithmetic.err_pic_right', 'The right answer: {n}'), { n: fmtNum(pic.right) })),
+            h('div', { key: 'rb' }, renderTape('arith-errpic-r', [{ share: pic.rightShare, kind: 'a' }])),
+            h('p', { key: 'g', className: 'text-sm', 'data-error-gap': gap }, fill(pic.learner > pic.right
+              ? t('stem.arithmetic.err_pic_too_large', 'The bars are drawn to the same scale. The learner’s answer is {d} too large.')
+              : t('stem.arithmetic.err_pic_too_small', 'The bars are drawn to the same scale. The learner’s answer is {d} too small.'), { d: fmtNum(gap) }))
+          ];
+        } else {
+          var L = pic.learner, R = pic.right;
+          var learnerLine = L.missing > 0
+            ? fill(t('stem.arithmetic.err_pic_back_missing', 'The learner’s answer: {q} groups of {b} make {used}. That leaves {m} of the {a} not used.'), { q: L.q, b: pic.b, used: L.used, m: L.missing, a: pic.a })
+            : L.extraGroup
+              ? fill(t('stem.arithmetic.err_pic_back_extra', 'The learner’s answer: {q} groups of {b} make {used}, with {r} left over. One more group of {b} still fits in that {r}.'), { q: L.q, b: pic.b, used: L.used, r: L.r })
+              : fill(t('stem.arithmetic.err_pic_back_plain', 'The learner’s answer: {q} groups of {b} make {used}, with {r} left over.'), { q: L.q, b: pic.b, used: L.used, r: L.r });
+          var rightLine = R.r > 0
+            ? fill(t('stem.arithmetic.err_pic_back_right', 'The right answer: {q} groups of {b} make {used}, with {r} left over.'), { q: R.q, b: pic.b, used: R.used, r: R.r })
+            : fill(t('stem.arithmetic.err_pic_back_right_none', 'The right answer: {q} groups of {b} make {used}. Nothing is left over.'), { q: R.q, b: pic.b, used: R.used });
+          rows = [
+            h('p', { key: 'w', className: 'text-sm' }, fill(t('stem.arithmetic.err_pic_back_intro', 'Each bar is the whole {a}. Multiply back to see how much of it the groups use.'), { a: pic.a })),
+            h('p', { key: 'l', className: 'text-sm font-bold' }, learnerLine),
+            h('div', { key: 'lb' }, renderTape('arith-errpic-l', [
+              { share: L.used / pic.a, kind: 'a', label: L.used },
+              { share: L.r / pic.a, kind: 'b', label: L.r, mark: L.extraGroup ? pic.b / L.r : 0 },
+              { share: L.missing / pic.a, kind: 'open', label: L.missing }])),
+            h('p', { key: 'r', className: 'text-sm font-bold' }, rightLine),
+            h('div', { key: 'rb' }, renderTape('arith-errpic-r', [
+              { share: R.used / pic.a, kind: 'a', label: R.used },
+              { share: R.r / pic.a, kind: 'b', label: R.r }]))
+          ];
+        }
+        return h(React.Fragment, null,
+          renderErrorKindPicture(source),
+          h('section', { className: 'rounded-xl p-3 space-y-2', 'data-error-picture': pic.kind, style: sectionStyle },
+            h('h3', { className: 'text-sm font-black', style: { color: accentText } }, t('stem.arithmetic.err_pic_title', 'Picture: compare the two answers')),
+            rows));
+      }
+
+      // Error Detective, after the diagnosis: where the mistake happened (visuals pass 2, 2026-11-29). The area model
+      // with the left-out parts dashed, columns shifted by one place, or the trade that was skipped. Data: errorKindPictureFor.
+      function renderErrorKindPicture(source) {
+        var pic = errorKindPictureFor(source);
+        if (!pic) return null;
+        var hot = isContrast ? '#fbbf24' : svgArc;
+        var body = [], notes = [];
+        function cellBox(key, x, y, w, ht, style) {
+          return h('rect', { key: key, x: x, y: y, width: w, height: ht, rx: 4, fill: style === 'learner' ? fillB : style === 'right' ? fillA : 'none', stroke: style === 'learner' ? svgLine : hot, strokeWidth: style ? 1.4 : 1.8, strokeDasharray: style === 'learner' || style === 'zero' ? '4 3' : undefined });
+        }
+        function legend(items) {
+          return h('ul', { key: 'lg', className: 'flex flex-wrap gap-x-4 gap-y-1 text-xs', 'data-error-kind-legend': true, style: { listStyle: 'none', padding: 0, margin: 0, color: text } }, items.map(function (it, i) {
+            return h('li', { key: i, className: 'flex items-center gap-1' },
+              h('svg', { width: 22, height: 18, viewBox: '0 0 22 18', 'aria-hidden': true, style: { flexShrink: 0 } }, cellBox('s', 2, 2, 18, 14, it[0])), it[1]);
+          }));
+        }
+        if (pic.type === 'area') {
+          // Same layout rules as the Learn area model: to scale when every part has room for its label.
+          var left = 14 + 8.6 * String(Math.max.apply(null, pic.rows)).length, top = 30, aw = 350 - left, ah = 200 - top;
+          var longest = Math.max.apply(null, pic.cells.map(function (c) { return String(c.value).length; }));
+          var toScale = pic.cols.every(function (c) { return aw * c / pic.b >= longest * 9 + 10; }) && pic.rows.every(function (r) { return ah * r / pic.a >= 26; });
+          var cx = function (i) { return toScale ? aw * pic.cols.slice(0, i).reduce(function (s, n) { return s + n; }, 0) / pic.b : aw * i / pic.cols.length; };
+          var cw = function (i) { return toScale ? aw * pic.cols[i] / pic.b : aw / pic.cols.length; };
+          var ry = function (i) { return toScale ? ah * pic.rows.slice(0, i).reduce(function (s, n) { return s + n; }, 0) / pic.a : ah * i / pic.rows.length; };
+          var rh = function (i) { return toScale ? ah * pic.rows[i] / pic.a : ah / pic.rows.length; };
+          var dropped = pic.cells.filter(function (c) { return c.dropped; });
+          body.push(h('svg', { key: 'svg', viewBox: '0 0 360 210', role: 'img', 'data-error-kind-area': toScale ? 'scale' : 'schematic', 'aria-label': fill(t('stem.arithmetic.ek_area_label', 'Area model for {a} × {b}. Left out: {list}.'), { a: pic.a, b: pic.b, list: dropped.map(function (c) { return c.x + ' × ' + c.y; }).join(', ') }), style: { width: '100%', maxWidth: 480, display: 'block', margin: '0 auto' } },
+            pic.cols.map(function (c, i) { return h('text', { key: 'c' + i, x: left + cx(i) + cw(i) / 2, y: top - 9, textAnchor: 'middle', fill: svgInk, fontSize: 14, fontWeight: 800 }, String(c)); }),
+            pic.rows.map(function (r, i) { return h('text', { key: 'r' + i, x: left - 6, y: top + ry(i) + rh(i) / 2, textAnchor: 'end', dominantBaseline: 'central', fill: svgInk, fontSize: 14, fontWeight: 800 }, String(r)); }),
+            pic.cells.map(function (c, k) {
+              var ci = pic.cols.indexOf(c.y), ri = pic.rows.indexOf(c.x), x = left + cx(ci), y = top + ry(ri), w = cw(ci), ht = rh(ri);
+              return h('g', { key: 'p' + k, 'data-ek-part': c.value, 'data-ek-dropped': c.dropped ? 'true' : 'false' },
+                cellBox('b', x + 1, y + 1, w - 2, ht - 2, c.dropped ? 'zero' : 'right'),
+                h('text', { x: x + w / 2, y: y + ht / 2, textAnchor: 'middle', dominantBaseline: 'central', fill: svgInk, fontSize: 14, fontWeight: c.dropped ? 700 : 800 }, String(c.value)));
+            })));
+          body.push(legend([['right', t('stem.arithmetic.ek_area_kept', 'parts the learner found')], ['zero', t('stem.arithmetic.ek_area_dropped', 'parts the learner left out')]]));
+          if (!toScale) notes.push(t('stem.arithmetic.ek_area_schematic', 'Not drawn to scale, so every part has room for its number.'));
+          notes.push(fill(t('stem.arithmetic.ek_area_note', 'Left out: {list}. The learner added only the other parts and got {kept}. All the parts together make {right}.'), { list: dropped.map(function (c) { return c.x + ' × ' + c.y + ' = ' + c.value; }).join('; '), kept: pic.kept, right: pic.right }));
+        } else if (pic.type === 'shift') {
+          var cols = [];
+          for (var e = pic.hi; e >= pic.lo; e--) cols.push(e);
+          var CW = 40, RH = 30, gx = 26, gw = gx + cols.length * CW + 8;
+          var colX = function (ex) { return gx + cols.indexOf(ex) * CW; };
+          var grid = function (side, uid) {
+            var rows = side.rows.concat(side.sum ? [side.sum] : []), gh = 30 + rows.length * RH + (side.sum ? 8 : 0) + 4;
+            var kids = cols.map(function (ex) { return h('text', { key: 'h' + ex, x: colX(ex) + CW / 2, y: 17, textAnchor: 'middle', fill: svgInk, fontSize: 13, fontWeight: 700 }, unitLabel(ex)); });
+            rows.forEach(function (r, ri) {
+              var y = 26 + ri * RH + (side.sum && ri === rows.length - 1 ? 8 : 0), isSum = side.sum && ri === rows.length - 1;
+              r.digits.forEach(function (c) {
+                var zero = r.zeros.indexOf(c.e) >= 0;
+                kids.push(h('g', { key: uid + ri + '_' + c.e, 'data-ek-digit': (isSum ? 's' : ri) + ':' + c.e + ':' + c.d },
+                  r.moved && cellBox('m', colX(c.e) + 3, y + 2, CW - 6, RH - 4, side === pic.learner ? 'learner' : 'right'),
+                  zero && cellBox('z', colX(c.e) + 6, y + 4, CW - 12, RH - 8, 'zero'),
+                  h('text', { x: colX(c.e) + CW / 2, y: y + RH / 2 + 1, textAnchor: 'middle', dominantBaseline: 'central', fill: svgInk, fontSize: 18, fontWeight: isSum || zero ? 900 : 700 }, String(c.d))));
+              });
+              if (!isSum && rows.length - (side.sum ? 1 : 0) > 1 && ri === rows.length - (side.sum ? 2 : 1)) kids.push(h('text', { key: 'plus' + ri, x: 12, y: y + RH / 2 + 1, textAnchor: 'middle', dominantBaseline: 'central', fill: svgInk, fontSize: 18, fontWeight: 800 }, '+'));
+              if (isSum) kids.push(h('line', { key: 'sumline', x1: 6, y1: y - 3, x2: gw - 4, y2: y - 3, stroke: svgLine, strokeWidth: 2 }));
+            });
+            if (pic.lo < 0) kids.push(h('line', { key: 'pt', x1: colX(0) + CW, y1: 22, x2: colX(0) + CW, y2: gh - 2, stroke: hot, strokeWidth: 3 }));
+            return h('svg', { viewBox: '0 0 ' + gw + ' ' + gh, role: 'img', 'data-ek-grid': uid, 'aria-label': (uid === 'learner' ? t('stem.arithmetic.ek_shift_learner', 'The learner’s columns:') : t('stem.arithmetic.ek_shift_right', 'Lined up by place value:')) + ' ' + rows.map(function (r) { return fmtNum(roundTo(r.num * Math.pow(10, r.low), 6)); }).join(', ') + '.', style: { width: '100%', maxWidth: Math.round(gw * 1.6), display: 'block' } }, kids);
+          };
+          body.push(h('div', { key: 'grids', className: 'grid gap-3', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' } },
+            h('figure', { style: { margin: 0 } }, h('figcaption', { className: 'text-xs font-bold mb-1', style: { color: text } }, t('stem.arithmetic.ek_shift_learner_title', 'The learner’s columns')), grid(pic.learner, 'learner')),
+            h('figure', { style: { margin: 0 } }, h('figcaption', { className: 'text-xs font-bold mb-1', style: { color: text } }, t('stem.arithmetic.ek_shift_right_title', 'Lined up by place value')), grid(pic.right, 'right'))));
+          body.push(legend([['learner', t('stem.arithmetic.ek_shift_moved_learner', 'digits in the wrong places')], ['right', t('stem.arithmetic.ek_shift_moved_right', 'the same digits in their right places')], ['zero', t('stem.arithmetic.ek_shift_zero', 'a 0 that holds a place')]]));
+          var s0 = source;
+          if (pic.kind === 'misaligned') notes.push(fill(t('stem.arithmetic.ek_shift_misaligned', 'The {d} in {b} means {d0}. So {a} × {d0} = {p}: every digit moves one place to the left, and a 0 fills the ones place.'), { d: s0.tensDigit, b: s0.b, d0: s0.tensDigit * 10, a: s0.a, p: s0.a * s0.tensDigit * 10 }));
+          else if (pic.kind === 'decimal_align') notes.push(fill(t('stem.arithmetic.ek_shift_decimal', 'The learner lined up the last digits, so the digits of {b} sat one place too far to the right. Line up the decimal points: {b} is the same as {padded}.'), { b: fmtNum(s0.b), padded: fmtNum(s0.b, 2) }));
+          else notes.push(fill(t('stem.arithmetic.ek_shift_zero_note', 'Without the 0, the digits before it slide one place to the right: {wrong} instead of {q}. The 0 holds the place where no group of {b} fits.'), { wrong: s0.wrong, q: s0.q, b: s0.b }));
+        } else {
+          var topD = digitsOf(pic.a), botD = digitsOf(pic.b);
+          if (pic.kind === 'smaller_from_larger') pic.short.forEach(function (p) { notes.push(fill(t('stem.arithmetic.ek_short_col', 'In the {place}, {top} is less than {bottom}. The learner did {bottom} − {top} instead of trading first.'), { place: placeName(tr, p), top: topD[p], bottom: botD[p] || 0 })); });
+          pic.trades.forEach(function (tr0) {
+            if (pic.op === 'add') { notes.push(fill(t('stem.arithmetic.ek_trade_add', '{sum} make {one} and {rest}. The learner did not make this trade.'), { sum: placeCount(tr, tr0.from, tr0.sum), one: placeCount(tr, tr0.to, 1), rest: placeCount(tr, tr0.from, tr0.sum - 10) })); return; }
+            notes.push(fill(tr0.made ? t('stem.arithmetic.ek_trade_sub_made', 'The learner traded {one} for {ten}.') : t('stem.arithmetic.ek_trade_sub_skipped', 'The trade that was skipped: {one} for {ten}.'), { one: placeCount(tr, tr0.from, 1), ten: placeCount(tr, tr0.to, 10) }));
+            var p = tr0.from;
+            if (pic.notLowered.indexOf(p) >= 0) notes.push(fill(t('stem.arithmetic.ek_not_lowered', 'But the learner still used {was}. After the trade there are only {less}.'), { was: placeCount(tr, p, topD[p]), less: placeCount(tr, p, topD[p] - 1) }));
+          });
+          if (pic.blocks) {
+            body.push(h('p', { key: 'bt', className: 'text-xs', style: { color: muted } }, t('stem.arithmetic.ek_blocks_intro', 'The blocks for both numbers, before any trade. The dashed blocks are the first trade the learner skipped.')));
+            body.push(h('div', { key: 'blocks' }, renderBlockMat('add', pic.a, pic.b, 0, { id: 'errpic' })));
+          } else {
+            var P = pic.places, CW2 = 44, gx2 = 34, W2 = gx2 + P * CW2 + 8, H2 = 192;
+            var colX2 = function (p) { return gx2 + (P - 1 - p) * CW2; };
+            var learnD = digitsOf(pic.learner), rightD = digitsOf(pic.right), kids2 = [];
+            for (var p = 0; p < P; p++) {
+              kids2.push(h('text', { key: 'h' + p, x: colX2(p) + CW2 / 2, y: 15, textAnchor: 'middle', fill: svgInk, fontSize: 13, fontWeight: 700 }, String(Math.pow(10, p))));
+              if (p < topD.length) kids2.push(h('g', { key: 't' + p }, pic.notLowered.indexOf(p) >= 0 && cellBox('nl', colX2(p) + 5, 75, CW2 - 10, 26, 'zero'),
+                h('text', { x: colX2(p) + CW2 / 2, y: 88, textAnchor: 'middle', dominantBaseline: 'central', fill: svgInk, fontSize: 18, fontWeight: 700 }, String(topD[p]))));
+              if (p < botD.length) kids2.push(h('text', { key: 'b' + p, x: colX2(p) + CW2 / 2, y: 116, textAnchor: 'middle', dominantBaseline: 'central', fill: svgInk, fontSize: 18, fontWeight: 700 }, String(botD[p])));
+              if (p < learnD.length) kids2.push(h('g', { key: 'l' + p, 'data-ek-learner': p + ':' + learnD[p] }, cellBox('lb', colX2(p) + 4, 137, CW2 - 8, 24, 'learner'), h('text', { x: colX2(p) + CW2 / 2, y: 149, textAnchor: 'middle', dominantBaseline: 'central', fill: svgInk, fontSize: 17, fontWeight: 700 }, String(learnD[p]))));
+              if (p < rightD.length) kids2.push(h('g', { key: 'r' + p, 'data-ek-right': p + ':' + rightD[p] }, cellBox('rb', colX2(p) + 4, 164, CW2 - 8, 24, 'right'), h('text', { x: colX2(p) + CW2 / 2, y: 176, textAnchor: 'middle', dominantBaseline: 'central', fill: svgInk, fontSize: 17, fontWeight: 800 }, String(rightD[p]))));
+            }
+            kids2.push(h('text', { key: 'op', x: 14, y: 116, textAnchor: 'middle', dominantBaseline: 'central', fill: svgInk, fontSize: 18, fontWeight: 800 }, pic.op === 'add' ? '+' : '−'));
+            kids2.push(h('line', { key: 'ln', x1: 6, y1: 131, x2: W2 - 4, y2: 131, stroke: svgLine, strokeWidth: 2 }));
+            // Each trade as an arc between its two columns, its amount in a tag above; dashed when the learner skipped it.
+            pic.trades.forEach(function (tr0, k) {
+              var x1 = colX2(tr0.from) + CW2 / 2 + (tr0.from > tr0.to ? 5 : -5), x2 = colX2(tr0.to) + CW2 / 2 + (tr0.from > tr0.to ? -5 : 5), mx = (x1 + x2) / 2;
+              kids2.push(h('g', { key: 'tr' + k, 'data-ek-trade': tr0.from + '>' + tr0.to, 'data-ek-trade-made': tr0.made ? 'true' : 'false' },
+                h('path', { d: 'M' + x1 + ' 70 Q' + mx + ' 36 ' + x2 + ' 68', fill: 'none', stroke: hot, strokeWidth: 2, strokeDasharray: tr0.made ? undefined : '5 4' }),
+                h('path', { d: 'M' + (x2 - 4.5) + ' 61 L' + x2 + ' 69 L' + (x2 + 4.5) + ' 61', fill: 'none', stroke: hot, strokeWidth: 2 }),
+                h('rect', { x: mx - 14, y: 23, width: 28, height: 19, rx: 9.5, fill: card, stroke: hot, strokeWidth: 1.4, strokeDasharray: tr0.made ? undefined : '3 2' }),
+                h('text', { x: mx, y: 33, textAnchor: 'middle', dominantBaseline: 'central', fill: svgInk, fontSize: 13, fontWeight: 800 }, pic.op === 'add' ? '1' : '10')));
+            });
+            body.push(h('svg', { key: 'cols', viewBox: '0 0 ' + W2 + ' ' + H2, role: 'img', 'data-error-kind-columns': pic.op, 'aria-label': fill(t('stem.arithmetic.ek_cols_label', '{a} {sym} {b} in columns. The learner wrote {wrong}; the right answer is {right}.'), { a: pic.a, sym: sym(pic.op), b: pic.b, wrong: pic.learner, right: pic.right }), style: { width: '100%', maxWidth: Math.round(W2 * 1.6), display: 'block', margin: '0 auto' } }, kids2));
+            body.push(legend([['learner', t('stem.arithmetic.ek_cols_learner', 'the learner’s answer')], ['right', t('stem.arithmetic.ek_cols_right', 'the right answer')], ['zero', pic.notLowered.length ? t('stem.arithmetic.ek_cols_not_lowered', 'a place that should have gone down by 1') : t('stem.arithmetic.ek_cols_skipped', 'dashed arrow: a trade that was skipped')]]));
+          }
+        }
+        return h('section', { className: 'rounded-xl p-3 space-y-2', 'data-error-kind-picture': pic.type, 'data-error-kind': pic.kind, style: sectionStyle },
+          h('h3', { className: 'text-sm font-black', style: { color: accentText } }, t('stem.arithmetic.ek_title', 'Picture: where the mistake happened')),
+          body,
+          notes.length > 0 && h('ul', { className: 'text-sm list-disc pl-5 space-y-1', 'data-error-kind-notes': true }, notes.map(function (s, i) { return h('li', { key: i }, s); })));
+      }
+
+      // Division as taking equal groups away in chunks (partial quotients). The student makes every move; the tape,
+      // the running amounts and the end test all come from chunkTapeFor.
+      function renderChunkTape(a, b, open) {
+        var sig = a + ':' + b;
+        var tape = chunkTapeFor(a, b, d.chunkSig === sig ? d.chunks : []);
+        var list = tape.taken.map(function (c) { return c.groups; });
+        var full = list.length >= 200;
+        var hideEnd = tape.done && !open;
+        function groupsWord(n) { return fill(n === 1 ? t('stem.arithmetic.chunk_group_one', '{n} group') : t('stem.arithmetic.chunk_group_many', '{n} groups'), { n: n }); }
+        function take(n) {
+          var next = chunkTapeFor(a, b, list.concat([n]));
+          if (full || next.taken.length === list.length) return;
+          update({ chunkSig: sig, chunks: list.concat([n]) });
+          announce(next.done
+            ? fill(t('stem.arithmetic.chunk_sr_done', 'Took {g} of {b}. No more groups of {b} fit.'), { g: groupsWord(n), b: b })
+            : fill(t('stem.arithmetic.chunk_sr', 'Took {g} of {b}. {left} left.'), { g: groupsWord(n), b: b, left: next.left }));
+        }
+        function undo() { if (list.length) { update({ chunkSig: sig, chunks: list.slice(0, -1) }); announce(t('stem.arithmetic.chunk_sr_undo', 'The last chunk went back.')); } }
+        var segments = tape.segments.map(function (s, i) { return { share: s.w, kind: i % 2 ? 'b' : 'a', label: s.groups + ' × ' + b, fresh: i === tape.segments.length - 1 }; });
+        segments.push({ share: tape.leftW, kind: 'open', label: hideEnd ? '?' : tape.left });
+        var ticks = [];
+        // Small numbers get one space per unit; inside the part already taken, a stronger line closes each group.
+        if (tape.cells) for (var i = 1; i < tape.cells; i++) {
+          var groupEdge = i % b === 0 && i <= tape.a - tape.left;
+          ticks.push(h('line', { key: 'tk' + i, x1: 10 + 340 * i / tape.cells, y1: 24, x2: 10 + 340 * i / tape.cells, y2: 58, stroke: groupEdge ? svgArc : svgLine, strokeWidth: groupEdge ? 1.6 : 0.7, opacity: groupEdge ? 1 : 0.45 }));
+        }
+        var wholeBrace = h('g', { key: 'whole' },
+          h('path', { d: 'M10 20 L10 12 L350 12 L350 20', fill: 'none', stroke: svgArc, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+          h('rect', { x: 180 - (String(a).length * 5 + 8), y: 2, width: String(a).length * 10 + 16, height: 18, rx: 4, fill: isContrast ? '#000000' : card }),
+          h('text', { x: 180, y: 16, textAnchor: 'middle', fill: svgInk, fontSize: 14, fontWeight: 800 }, String(a)));
+        var takenText = list.length ? tape.taken.map(function (c) { return groupsWord(c.groups); }).join(', ') : t('stem.arithmetic.chunk_none_yet', 'nothing yet');
+        var label = fill(t('stem.arithmetic.chunk_label', 'A bar for {a}. Taken in groups of {b}: {taken}. Left: {left}.'), { a: a, b: b, taken: takenText, left: hideEnd ? t('stem.arithmetic.chunk_left_hidden', 'not shown yet') : tape.left });
+        return h('div', { className: 'space-y-3', 'data-chunk-tape': list.join(','), 'data-chunk-done': tape.done ? 'true' : 'false' },
+          h('p', { className: 'text-sm' }, fill(t('stem.arithmetic.chunk_intro', 'Take away groups of {b} until no more fit. Big chunks are faster. Small chunks work too.'), { b: b })),
+          h('div', { role: 'group', 'aria-label': t('stem.arithmetic.chunk_buttons', 'Take groups away'), className: 'flex flex-wrap gap-2' },
+            tape.options.map(function (o) {
+              var can = o.fits && !full;
+              return h('button', { key: o.groups, type: 'button', 'data-chunk-take': o.groups, 'aria-disabled': can ? undefined : 'true', className: 'rounded-lg px-3 py-2 text-sm font-bold', style: can ? solidAccent(opMeta) : _safeAssign(ghostStyle, { opacity: 0.6 }), onClick: function () { take(o.groups); } },
+                fill(o.groups === 1 ? t('stem.arithmetic.chunk_take_one', 'Take 1 group ({amount})') : t('stem.arithmetic.chunk_take_many', 'Take {n} groups ({amount})'), { n: o.groups, amount: o.amount }));
+            }),
+            h('button', { type: 'button', 'data-chunk-undo': true, 'aria-disabled': list.length ? undefined : 'true', className: 'rounded-lg px-3 py-2 text-sm', style: _safeAssign(ghostStyle, { opacity: list.length ? 1 : 0.6 }), onClick: undo }, t('stem.arithmetic.chunk_undo', 'Undo the last chunk'))),
+          full && h('p', { className: 'text-xs', role: 'status' }, t('stem.arithmetic.chunk_full', 'That is a lot of small steps. Undo some and take bigger chunks.')),
+          h('div', { role: 'img', 'aria-label': label }, renderTape('arith-chunk', segments, { top: 24, height: 34, under: wholeBrace, over: ticks })),
+          tape.cells > 0 && h('p', { className: 'text-xs', style: { color: muted } }, fill(t('stem.arithmetic.chunk_cells_note', 'Each small space on the bar is 1. The whole bar is {a}.'), { a: a })),
+          list.length > 0 && h('ol', { className: 'text-sm list-decimal pl-5 space-y-1', 'data-chunk-list': true }, tape.taken.map(function (c, i) {
+            var last = i === tape.taken.length - 1;
+            return h('li', { key: i }, fill(t('stem.arithmetic.chunk_line', '{g} of {b} = {amount}. Left: {left}.'), { g: groupsWord(c.groups), b: b, amount: c.amount, left: last && hideEnd ? '?' : c.leftAfter }));
+          })),
+          h('p', { className: 'text-sm font-bold', 'data-chunk-status': true }, !tape.done
+            ? fill(t('stem.arithmetic.chunk_status_more', 'Left: {left}. Take more groups of {b}.'), { left: tape.left, b: b })
+            : open
+              ? fill(t('stem.arithmetic.chunk_status_open', 'No more groups of {b} fit: {q} groups, with {r} left over.'), { b: b, q: tape.quotient, r: tape.remainder })
+              : fill(t('stem.arithmetic.chunk_status_done', 'No more groups of {b} fit. Add up your groups, and work out what is left over.'), { b: b })),
+          h('p', { className: 'font-mono text-sm', 'data-chunk-equation': true }, a + ' = ' + (open ? tape.quotient : '?') + ' × ' + b + ' + ' + (open ? tape.remainder : '?')));
+      }
+
+      // Decimals: the part after the decimal point on a hundredths grid (a full column is one tenth).
+      function renderHundredthGrid(x, uid, caption) {
+        var g = hundredthsGridFor(x);
+        if (!g) return null;
+        var cell = 15, pad = 5, size = cell * 10 + pad * 2;
+        var cap = fill(t('stem.arithmetic.dec_grid_caption', '{x}: tenths {t}, hundredths {h}'), { x: caption, t: g.tenths, h: g.hundredths });
+        return h('figure', { key: uid, 'data-dec-grid': g.shaded, style: { margin: 0, flex: '1 1 130px', maxWidth: 190, minWidth: 0 } },
+          h('svg', { viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': cap, style: { width: '100%', display: 'block' } },
+            h('defs', null, h('pattern', { id: uid + '-hatch', width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+              h('line', { x1: 1, y1: 0, x2: 1, y2: 5, stroke: svgLine, strokeWidth: 1.2, opacity: isContrast ? 1 : 0.45 }))),
+            h('rect', { x: pad, y: pad, width: cell * 10, height: cell * 10, fill: isContrast ? '#000000' : card }),
+            g.cells.map(function (c) {
+              if (c.kind === 'empty') return null;
+              var x0 = pad + c.col * cell, y0 = pad + c.row * cell;
+              return h('g', { key: c.col + '-' + c.row },
+                // High contrast has no tints, so a tenth is solid white there and a hundredth is striped.
+                h('rect', { x: x0, y: y0, width: cell, height: cell, fill: c.kind === 'tenth' ? (isContrast ? '#ffffff' : fillA) : fillB }),
+                c.kind === 'hundredth' && h('rect', { x: x0, y: y0, width: cell, height: cell, fill: 'url(#' + uid + '-hatch)' }));
+            }),
+            (function () { var lines = ''; for (var i = 1; i < 10; i++) lines += 'M' + pad + ' ' + (pad + i * cell) + 'h' + cell * 10 + 'M' + (pad + i * cell) + ' ' + pad + 'v' + cell * 10; return h('path', { d: lines, fill: 'none', stroke: isContrast ? '#767676' : svgLine, strokeWidth: isContrast ? 1 : 0.7, opacity: isContrast ? 1 : 0.55 }); })(),
+            // Each full tenth is outlined as one column, so "1 tenth = 10 hundredths" can be seen.
+            Array.from({ length: g.tenths }, function (_, col) { return h('rect', { key: 'col' + col, x: pad + col * cell, y: pad, width: cell, height: cell * 10, fill: 'none', stroke: isContrast ? '#000000' : svgArc, strokeWidth: isContrast ? 2.4 : 1.8 }); }),
+            h('rect', { x: pad, y: pad, width: cell * 10, height: cell * 10, fill: 'none', stroke: svgLine, strokeWidth: 1.6 })),
+          h('figcaption', { className: 'text-xs font-bold mt-1', style: { color: text } }, cap));
+      }
+      function renderDecimalGrids(item, walk) {
+        var grids = item.op === 'multiply'
+          ? [renderHundredthGrid(walk.dec, 'arith-decgrid-one', fmtNum(walk.dec))]
+          : [renderHundredthGrid(item.a, 'arith-decgrid-a', fmtNum(item.a)), renderHundredthGrid(item.b, 'arith-decgrid-b', fmtNum(item.b))];
+        return h('div', { className: 'space-y-2', 'data-dec-grids': true },
+          h('h4', { className: 'text-sm font-black', style: { color: accentText } }, t('stem.arithmetic.dec_grid_title', 'The decimal parts on a hundredths grid')),
+          h('p', { className: 'text-xs', style: { color: muted } }, t('stem.arithmetic.dec_grid_intro', 'Each grid is 1 whole. A full column is 1 tenth. A small square is 1 hundredth. Only the part after the decimal point is shaded.')),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 12 } }, grids));
+      }
+
+      // Decimals: zoom in on a number line (visuals pass 2, 2026-11-29). Before the answer is checked or shown
+      // only the starting numbers can be picked; the answer joins the choices afterwards.
+      function renderDecimalZoom(item, walk, withAnswer) {
+        var picks = item.op === 'multiply' ? [['dec', walk.dec]] : [['a', item.a], ['b', item.b]];
+        if (withAnswer) picks.push(['answer', item.answer]);
+        var mine = d.decZoomFor === item.id;
+        var pick = mine && picks.some(function (p) { return p[0] === d.decZoomPick; }) ? d.decZoomPick : picks[0][0];
+        var value = picks.filter(function (p) { return p[0] === pick; })[0][1];
+        var zoom = decimalZoomFor(value);
+        if (!zoom) return null;
+        var level = mine ? clampInt(d.decZoomLevel, 0, zoom.depth, 0) : 0;
+        function hv(v) { return v % 100 === 0 ? String(v / 100) : fmtNum(v / 100, v % 10 === 0 ? 1 : 2); }
+        var xs = fmtNum(zoom.x);
+        function levelText(i) {
+          var L = zoom.levels[i];
+          if (i === 0) return zoom.depth === 0 ? fill(t('stem.arithmetic.dz_whole', '{x} is a whole number, so it sits right on a whole-number mark.'), { x: xs })
+            : fill(t('stem.arithmetic.dz_between', '{x} is between {lo} and {hi}.'), { x: xs, lo: hv(L.below), hi: hv(L.above) });
+          if (i === 1) return fill(t('stem.arithmetic.dz_tenths', 'Zoom in: {lo} to {hi}, cut into 10 tenths.'), { lo: hv(L.lo), hi: hv(L.hi) }) + ' ' + (L.onTick
+            ? fill(t('stem.arithmetic.dz_on_tenth', '{x} lands right on a tenth mark.'), { x: xs })
+            : fill(t('stem.arithmetic.dz_between', '{x} is between {lo} and {hi}.'), { x: xs, lo: hv(L.below), hi: hv(L.above) }));
+          return fill(t('stem.arithmetic.dz_hundredths', 'Zoom in again: {lo} to {hi}, cut into 10 hundredths.'), { lo: hv(L.lo), hi: hv(L.hi) }) + ' ' +
+            fill(zoom.hundredths === 1 ? t('stem.arithmetic.dz_past_one', '{x} is 1 hundredth past {lo}.') : t('stem.arithmetic.dz_past', '{x} is {n} hundredths past {lo}.'), { x: xs, n: zoom.hundredths, lo: hv(L.lo) });
+        }
+        function setZoom(patch, say) { update(_safeAssign({ decZoomFor: item.id, decZoomPick: pick, decZoomLevel: level }, patch)); if (say) announce(say); }
+        var BAND = 82, X0 = 24, LW = 312, shown = zoom.levels.slice(0, level + 1);
+        var lineY = function (i) { return 40 + BAND * i; };
+        var H = lineY(level) + 34;
+        var hot = isContrast ? '#fbbf24' : svgArc;
+        var groups = shown.map(function (L, i) {
+          var y = lineY(i), span = L.hi - L.lo, placed = [];
+          function px(v) { return X0 + LW * (v - L.lo) / span; }
+          var ticks = L.ticks.map(function (v, k) {
+            var big = v === L.lo || v === L.hi || (L.step === 100) || (v % (L.step * 10) === 0), mid = !big && v % (L.step * 5) === 0;
+            return h('line', { key: 'tk' + k, x1: px(v), y1: y - (big ? 9 : mid ? 7 : 5), x2: px(v), y2: y + (big ? 9 : mid ? 7 : 5), stroke: svgLine, strokeWidth: big ? 1.8 : 1.2 });
+          });
+          // Tick labels: the ends of the line, then the two marks around the number; a label that would overlap is left out.
+          var want = L.step === 100 ? L.ticks.slice() : [L.lo, L.hi, L.below, L.above];
+          var labels = [];
+          want.forEach(function (v) {
+            // The number's own mark is already named by the label above the point.
+            if (v === zoom.scaled && L.step < 100) return;
+            var s = hv(v), w = s.replace(/\./g, '').length * 8.2 + (s.indexOf('.') >= 0 ? 4 : 0) + 2, cx = px(v);
+            if (placed.some(function (p) { return Math.abs(p.cx - cx) < (p.w + w) / 2; })) return;
+            placed.push({ cx: cx, w: w });
+            labels.push(h('text', { key: 'lb' + v, x: Math.max(4 + w / 2, Math.min(356 - w / 2, cx)), y: y + 25, textAnchor: 'middle', fill: svgInk, fontSize: 14, fontWeight: 700 }, s));
+          });
+          var at = X0 + LW * L.at;
+          var focus = i < level && L.zoomLo != null ? h('rect', { x: X0 + LW * L.zoomLo, y: y - 5, width: LW * (L.zoomHi - L.zoomLo), height: 10, rx: 3, fill: hot, opacity: isContrast ? 1 : 0.35, 'data-dz-focus': i }) : null;
+          var funnel = i > 0 ? (function () {
+            var P = zoom.levels[i - 1], py = lineY(i - 1);
+            var fx1 = X0 + LW * P.zoomLo, fx2 = X0 + LW * P.zoomHi;
+            return h('g', { key: 'fn', stroke: hot, strokeWidth: 1.4, strokeDasharray: '4 3', fill: 'none' },
+              h('line', { x1: fx1, y1: py + 6, x2: X0, y2: y - 12 }), h('line', { x1: fx2, y1: py + 6, x2: X0 + LW, y2: y - 12 }));
+          })() : null;
+          var grow = null;
+          if (i > 0) {
+            var Pz = zoom.levels[i - 1], k = Pz.zoomHi - Pz.zoomLo, pyz = lineY(i - 1);
+            grow = { '--zk': k, '--zx': (X0 + LW * Pz.zoomLo - X0 * k) + 'px', '--zy': (pyz - y * k) + 'px' };
+          }
+          return h('g', { key: 'lvl' + i + '-' + pick, 'data-dz-level': i, 'data-dz-at': Math.round(L.at * 10000) / 10000, className: i > 0 && i === level ? 'arith-zoom-grow' : undefined, style: i > 0 && i === level ? grow : undefined },
+            funnel,
+            h('line', { x1: X0, y1: y, x2: X0 + LW, y2: y, stroke: svgLine, strokeWidth: 2 }),
+            ticks, focus, labels,
+            h('circle', { cx: at, cy: y, r: 6, fill: hot, stroke: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), strokeWidth: 1.5, 'data-dz-point': xs }),
+            h('text', { x: Math.max(24, Math.min(336, at)), y: y - 14, textAnchor: 'middle', fill: svgInk, fontSize: 15, fontWeight: 900 }, xs));
+        });
+        var texts = shown.map(function (_, i) { return levelText(i); });
+        return h('div', { className: 'space-y-2', 'data-dec-zoom': pick, 'data-dec-zoom-level': level },
+          h('h4', { className: 'text-sm font-black', style: { color: accentText } }, t('stem.arithmetic.dz_title', 'Zoom in on the number line')),
+          picks.length > 1 && modeButtons(t('stem.arithmetic.dz_pick_group', 'Number to zoom in on'), picks.map(function (p) { return [p[0], p[0] === 'answer' ? fill(t('stem.arithmetic.dz_pick_answer', 'Answer: {x}'), { x: fmtNum(p[1]) }) : fmtNum(p[1])]; }), pick, function (id) { setZoom({ decZoomPick: id, decZoomLevel: 0 }); }, 'dz-pick'),
+          h('svg', { viewBox: '0 0 360 ' + H, role: 'img', 'aria-label': texts.join(' '), style: { width: '100%', maxWidth: 560, display: 'block' } }, groups),
+          h('ol', { className: 'text-sm list-decimal pl-5 space-y-1', 'data-dz-text': true }, texts.map(function (s, i) { return h('li', { key: i }, s); })),
+          h('div', { className: 'flex flex-wrap gap-2' },
+            h('button', { type: 'button', 'data-dz-in': true, 'aria-disabled': level < zoom.depth ? undefined : 'true', onClick: function () { if (level < zoom.depth) setZoom({ decZoomLevel: level + 1 }, levelText(level + 1)); }, className: 'rounded-lg px-3 py-2 text-sm font-bold', style: level < zoom.depth ? solidAccent(opMeta) : _safeAssign(ghostStyle, { opacity: 0.6 }) },
+              level >= zoom.depth ? t('stem.arithmetic.dz_in_done', 'Zoomed all the way in') : level === 0 ? t('stem.arithmetic.dz_in_tenths', 'Zoom in to tenths') : t('stem.arithmetic.dz_in_hundredths', 'Zoom in to hundredths')),
+            h('button', { type: 'button', 'data-dz-out': true, 'aria-disabled': level > 0 ? undefined : 'true', onClick: function () { if (level > 0) setZoom({ decZoomLevel: level - 1 }, t('stem.arithmetic.dz_out_sr', 'Zoomed out one step.')); }, className: 'rounded-lg px-3 py-2 text-sm', style: _safeAssign(ghostStyle, { opacity: level > 0 ? 1 : 0.6 }) }, t('stem.arithmetic.dz_out', 'Zoom out'))));
       }
 
       // ---------------------------------------------------------- models
@@ -3539,23 +4337,30 @@
             var dotColor = isContrast ? '#fbbf24' : (isDark ? opMeta.darkText : opMeta.color);
             return h('div', { className: 'rounded-xl p-3', style: { background: card, border: '1px solid ' + border } },
               h('h3', { className: 'text-sm font-black mb-2', style: { color: accentText } }, t('stem.arithmetic.array_model', 'Array model')),
-              h('div', { role: 'img', 'data-array-model': true, 'aria-label': learnTotalOpen ? fill(t('stem.arithmetic.array_label', '{r} rows of {c} dots, {n} in all'), { r: left, c: right, n: left * right }) : fill(t('stem.arithmetic.array_label_hidden', '{r} rows of {c} dots'), { r: left, c: right }), style: { display: 'grid', gridTemplateColumns: 'repeat(' + right + ', minmax(8px, 18px))', gap: 4, justifyContent: 'center' } },
-                Array.from({ length: left * right }).map(function (_, i) { return h('span', { key: i, 'data-array-dot': true, style: { width: 12, height: 12, borderRadius: '50%', background: dotColor, boxShadow: isContrast ? 'none' : 'inset 2px 2px 3px rgba(255,255,255,0.48), 0 1px 2px rgba(15,23,42,0.22)' } }); })
+              h('div', { role: 'img', 'data-array-model': true, 'aria-label': learnTotalOpen ? fill(t('stem.arithmetic.array_label', '{r} rows of {c} dots, {n} in all'), { r: left, c: right, n: left * right }) : fill(t('stem.arithmetic.array_label_hidden', '{r} rows of {c} dots'), { r: left, c: right }), style: { display: 'grid',
+                // A wider gap after every fifth row and column keeps the dots countable (visuals pass 2026-11-29).
+                gridTemplateColumns: Array.from({ length: right }, function (_, dc) { return dc % 5 === 4 && dc < right - 1 ? 'minmax(14px, 26px)' : 'minmax(8px, 18px)'; }).join(' '), gap: 4, justifyContent: 'center' } },
+                Array.from({ length: left * right }).map(function (_, i) { var dr = Math.floor(i / right); return h('span', { key: i, 'data-array-dot': true, style: { width: 12, height: 12, borderRadius: '50%', background: dotColor, marginBottom: dr % 5 === 4 && dr < left - 1 ? 8 : 0, boxShadow: isContrast ? 'none' : 'inset 2px 2px 3px rgba(255,255,255,0.48), 0 1px 2px rgba(15,23,42,0.22)' } }); })
               ),
-              h('p', { className: 'text-xs mt-2', style: { color: muted } }, fill(t('stem.arithmetic.array_caption', '{r} rows with {c} in each row.'), { r: left, c: right }))
+              h('p', { className: 'text-xs mt-2', style: { color: muted } }, fill(t('stem.arithmetic.array_caption', '{r} rows with {c} in each row.'), { r: left, c: right }) + (left > 5 || right > 5 ? ' ' + t('stem.arithmetic.array_fives_note', 'The wider gaps mark every 5.') : ''))
             );
           }
           var area = areaPartials(left, right);
           var partials = area.partials;
           // To scale when every part is wide enough for its label; otherwise
           // a labelled schematic (said so in text) so no partial is hidden.
-          var toScale = area.cols.every(function (c) { return 340 * c / right >= 22; }) && area.rows.every(function (r) { return 200 * r / left >= 22; });
-          function colX(idx) { return toScale ? 340 * area.cols.slice(0, idx).reduce(function (s, n) { return s + n; }, 0) / right : 340 * idx / area.cols.length; }
-          function colW(idx) { return toScale ? 340 * area.cols[idx] / right : 340 / area.cols.length; }
-          function rowY(idx) { return toScale ? 200 * area.rows.slice(0, idx).reduce(function (s, n) { return s + n; }, 0) / left : 200 * idx / area.rows.length; }
-          function rowH(idx) { return toScale ? 200 * area.rows[idx] / left : 200 / area.rows.length; }
+          // Visuals pass 2026-11-29: each side length is written on its edge (top and left gutters), so the
+          // student sees which two numbers make each rectangle. The grid keeps its proportions inside the gutters.
+          var areaLeft = 14 + 8.6 * String(Math.max.apply(null, area.rows)).length, areaTop = 30;
+          var areaW = 350 - areaLeft, areaH = 210 - areaTop;
+          var areaInk = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#1e1b4b');
+          var toScale = area.cols.every(function (c) { return areaW * c / right >= 22; }) && area.rows.every(function (r) { return areaH * r / left >= 22; });
+          function colX(idx) { return toScale ? areaW * area.cols.slice(0, idx).reduce(function (s, n) { return s + n; }, 0) / right : areaW * idx / area.cols.length; }
+          function colW(idx) { return toScale ? areaW * area.cols[idx] / right : areaW / area.cols.length; }
+          function rowY(idx) { return toScale ? areaH * area.rows.slice(0, idx).reduce(function (s, n) { return s + n; }, 0) / left : areaH * idx / area.rows.length; }
+          function rowH(idx) { return toScale ? areaH * area.rows[idx] / left : areaH / area.rows.length; }
           var fills = ['#ddd6fe', '#c4b5fd', '#a78bfa', '#ede9fe', '#e9d5ff', '#d8b4fe'];
-          var labelSize = Math.max(10, Math.min(16, Math.floor(Math.min(340 / area.cols.length, 200 / area.rows.length) / 3)));
+          var labelSize = Math.max(14, Math.min(16, Math.floor(Math.min(areaW / area.cols.length, areaH / area.rows.length) / 3)));
           return h('div', { className: 'rounded-xl p-3 space-y-2', style: { background: card, border: '1px solid ' + border, boxShadow: cardShadow } },
             h('h3', { className: 'text-sm font-black mb-2', style: { color: accentText } }, t('stem.arithmetic.area_model_decomposition', 'Area-model decomposition')),
             h('p', { className: 'text-sm' }, fill(t('stem.arithmetic.area_decompose_line', 'Split by place value: {a} = {ap} and {b} = {bp}.'), { a: left, ap: area.rows.join(' + '), b: right, bp: area.cols.join(' + ') })),
@@ -3575,9 +4380,11 @@
                   ),
                   h('rect', { x: 4, y: 4, width: 352, height: 212, rx: 9, fill: isContrast ? '#000000' : 'url(#arith-area-well)', stroke: isContrast ? '#fbbf24' : '#7c3aed', strokeWidth: 1.4, opacity: isContrast ? 1 : 0.9 }),
                   !isContrast && h('rect', { x: 4, y: 4, width: 352, height: 212, rx: 9, fill: 'none', stroke: '#a78bfa', strokeWidth: 1.2, strokeDasharray: '8 10', opacity: 0.42, className: 'arith-dash-flow arith-decor-only', pointerEvents: 'none' }),
+                  area.cols.map(function (c, ci) { return h('text', { key: 'side-c' + ci, x: areaLeft + colX(ci) + colW(ci) / 2, y: areaTop - 8, textAnchor: 'middle', fill: areaInk, fontSize: 14, fontWeight: 800, 'data-area-side': 'col' }, String(c)); }),
+                  area.rows.map(function (r, ri) { return h('text', { key: 'side-r' + ri, x: areaLeft - 6, y: areaTop + rowY(ri) + rowH(ri) / 2, textAnchor: 'end', dominantBaseline: 'central', fill: areaInk, fontSize: 14, fontWeight: 800, 'data-area-side': 'row' }, String(r)); }),
                   partials.map(function (part, i) {
                     var ci = area.cols.indexOf(part.col), ri = area.rows.indexOf(part.row);
-                    var x = 10 + colX(ci), y = 10 + rowY(ri), w = colW(ci), ht = rowH(ri);
+                    var x = areaLeft + colX(ci), y = areaTop + rowY(ri), w = colW(ci), ht = rowH(ri);
                     return h('g', { key: part.label },
                       h('rect', { x: x, y: y, width: w, height: ht, rx: 4, fill: isContrast ? '#ffffff' : fills[i % fills.length], stroke: isContrast ? '#000000' : '#4c1d95', strokeWidth: 1.5, 'data-partial-product': part.row * part.col }),
                       !isContrast && w > 8 && ht > 8 && h('rect', { x: x + 1.5, y: y + 1.5, width: w - 3, height: ht - 3, rx: 3, fill: 'url(#arith-area-sheen)', pointerEvents: 'none', className: 'arith-decor-only' }),
@@ -3591,17 +4398,25 @@
         }
         var division = calculate('divide', left, right);
         var sharing = d.divisionMeaning === 'sharing';
+        var chunkMode = d.divisionMeaning === 'chunks';
+        var meaning = chunkMode ? 'chunks' : sharing ? 'sharing' : 'groups';
         var groups = sharing ? right : division.answer;
         var perGroup = sharing ? division.answer : right;
         var shownGroups = Math.min(groups, 12);
+        var meaningButtons = h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': t('stem.arithmetic.division_meaning', 'Meaning of division') },
+          [['groups', t('stem.arithmetic.make_groups', 'Make groups of a given size')], ['sharing', t('stem.arithmetic.share_equally', 'Share among a given number of groups')], ['chunks', t('stem.arithmetic.take_chunks', 'Take groups away in chunks')]].map(function (item) {
+            var on = meaning === item[0];
+            return h('button', { key: item[0], type: 'button', 'aria-pressed': on, 'data-division-meaning': item[0], className: 'rounded-lg px-3 py-2 text-xs font-bold', style: toggleStyle(on), onClick: function () { update({ divisionMeaning: item[0] }); } }, item[1]);
+          })
+        );
+        // Third view (visuals pass 2026-11-29): the student takes the groups away, a chunk at a time, on a to-scale bar.
+        if (chunkMode) return h('section', { className: 'rounded-xl p-3 space-y-3', 'data-division-chunks': true, style: { background: card, border: '1px solid ' + border } },
+          h('h3', { className: 'text-sm font-black', style: { color: accentText } }, t('stem.arithmetic.equal_groups_model', 'Equal-groups model')),
+          meaningButtons,
+          renderChunkTape(left, right, learnTotalOpen));
         return h('section', { className: 'rounded-xl p-3 space-y-3', style: { background: card, border: '1px solid ' + border } },
           h('h3', { className: 'text-sm font-black', style: { color: accentText } }, t('stem.arithmetic.equal_groups_model', 'Equal-groups model')),
-          h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': t('stem.arithmetic.division_meaning', 'Meaning of division') },
-            [['groups', t('stem.arithmetic.make_groups', 'Make groups of a given size')], ['sharing', t('stem.arithmetic.share_equally', 'Share among a given number of groups')]].map(function (item) {
-              var on = (sharing ? 'sharing' : 'groups') === item[0];
-              return h('button', { key: item[0], type: 'button', 'aria-pressed': on, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: toggleStyle(on), onClick: function () { update({ divisionMeaning: item[0] }); } }, item[1]);
-            })
-          ),
+          meaningButtons,
           h('p', { className: 'text-sm' }, fill(sharing
             ? t('stem.arithmetic.sharing_prompt_line', 'Share equally among {b} groups. How many in each group?')
             : t('stem.arithmetic.grouping_prompt_line', 'Put {b} in each group. How many complete groups?'), { b: right })),
@@ -3609,13 +4424,13 @@
           h('div', { 'data-division-groups': groups, style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(110px,1fr))', gap: 8 } }, Array.from({ length: shownGroups }, function (_, i) {
             return h('div', { key: i, className: 'rounded-lg border p-2', 'data-group-size': perGroup, style: { borderColor: border } },
               h('p', { className: 'text-xs font-bold mb-2' }, learnTotalOpen || !sharing ? fill(t('stem.arithmetic.group_line', 'Group {n}: {p}'), { n: i + 1, p: perGroup }) : fill(t('stem.arithmetic.group_line_hidden', 'Group {n}'), { n: i + 1 })),
-              h('div', { 'aria-hidden': true, style: { display: 'flex', flexWrap: 'wrap', gap: 4 } }, Array.from({ length: Math.min(perGroup, 24) }, function (_, dot) { return h('span', { key: dot, style: { width: 10, height: 10, borderRadius: '50%', background: accentText } }); })),
+              h('div', { 'aria-hidden': true, 'data-group-dots': learnTotalOpen ? 'fives' : 'wrap', style: learnTotalOpen ? { display: 'grid', gridTemplateColumns: 'repeat(5, 10px)', gap: 4 } : { display: 'flex', flexWrap: 'wrap', gap: 4 } }, Array.from({ length: Math.min(perGroup, 24) }, function (_, dot) { return h('span', { key: dot, style: { width: 10, height: 10, borderRadius: '50%', background: accentText } }); })),
               perGroup > 24 && (learnTotalOpen || !sharing) && h('p', { className: 'text-xs mt-1' }, '24 + ' + (perGroup - 24) + ' = ' + perGroup)
             );
           })),
           groups > shownGroups && h('p', { className: 'text-sm' }, fill(t('stem.arithmetic.more_groups_line', 'Additional groups not drawn: {n}'), { n: groups - shownGroups })),
           h('p', { role: 'status', className: 'text-sm font-bold', 'data-division-remainder': division.remainder }, learnTotalOpen ? fill(t('stem.arithmetic.leftover_line', 'Left over: {r}'), { r: division.remainder }) : t('stem.arithmetic.leftover_hidden', 'Anything left over is drawn as squares below.')),
-          h('div', { 'aria-hidden': true, className: 'flex flex-wrap gap-1' }, Array.from({ length: Math.min(division.remainder, 24) }, function (_, i) { return h('span', { key: i, style: { width: 12, height: 12, border: '2px solid ' + accentText, background: card } }); })),
+          h('div', { 'aria-hidden': true, style: learnTotalOpen ? { display: 'grid', gridTemplateColumns: 'repeat(5, 12px)', gap: 4 } : { display: 'flex', flexWrap: 'wrap', gap: 4 } }, Array.from({ length: Math.min(division.remainder, 24) }, function (_, i) { return h('span', { key: i, style: { width: 12, height: 12, border: '2px solid ' + accentText, background: card } }); })),
           division.remainder > 24 && learnTotalOpen && h('p', { className: 'text-xs' }, '24 + ' + (division.remainder - 24) + ' = ' + division.remainder),
           h('p', { className: 'font-mono text-sm' }, left + ' = ' + (learnTotalOpen || sharing ? groups : '?') + ' × ' + (learnTotalOpen || !sharing ? perGroup : '?') + ' + ' + (learnTotalOpen ? division.remainder : '?'))
         );
@@ -4224,6 +5039,8 @@
               choice.label, ruledOut && h('span', { className: 'block text-xs font-normal' }, t('stem.arithmetic.choice_ruled_out', 'Ruled out: you tried this one.')));
           })),
           feedbackNode,
+          // The picture comes only after the diagnosis (solved or shown), so it cannot give the choice away.
+          (solvedCase || revealedCase) && renderErrorPicture(errorBase || errorCase),
           visibleErrorFeedback === 'try' && !revealedCase && revealButton(revealError, errorTries, 'errors'),
           h('div', { className: 'flex flex-wrap gap-2' },
             h('button', { type: 'button', onClick: function () { selectError(errorIndex + 1); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: solidAccent(opMeta) }, t('stem.arithmetic.next_mistake', 'Next mistake')),
@@ -4548,17 +5365,11 @@
 
       // ---------------------------------------------------------- mental math models
       function renderNumberLine(line, hideFinal) {
-        var pts = [line.start].concat(line.jumps.map(function (j) { return j.to; }));
-        var vals = pts.slice().sort(function (x, y) { return x - y; }).filter(function (v, i, arr) { return i === 0 || v !== arr[i - 1]; });
-        var gaps = vals.slice(1).map(function (v, i) { return Math.sqrt(v - vals[i]); });
-        var sumG = gaps.reduce(function (s, g) { return s + g; }, 0) || 1;
-        var free = Math.max(0, 312 - 44 * gaps.length);
-        var xs = [24];
-        gaps.forEach(function (g) { xs.push(xs[xs.length - 1] + 44 + free * g / sumG); });
-        if (vals.length === 1) xs = [180];
+        var layout = numberLineLayout(line);
+        var vals = layout.vals, xs = layout.xs;
         function xOf(v) { return xs[vals.indexOf(v)]; }
         var finalVal = line.jumps.length ? line.jumps[line.jumps.length - 1].to : line.start;
-        return h('svg', { viewBox: '0 0 360 130', 'aria-hidden': true, 'data-number-line': true, style: { width: '100%', maxWidth: 520, display: 'block', margin: 'auto' } },
+        return h('svg', { viewBox: '0 0 360 130', 'aria-hidden': true, 'data-number-line': true, 'data-number-line-scale': layout.toScale ? 'true' : 'false', style: { width: '100%', maxWidth: 520, display: 'block', margin: 'auto' } },
           !isContrast && h('defs', null,
             h('linearGradient', { id: 'arith-nl-well', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
               h('stop', { offset: '0%', stopColor: isDark ? '#0f172a' : '#f8fafc' }),
@@ -4579,8 +5390,8 @@
               h('path', { d: arcD, fill: 'none', stroke: svgArc, strokeWidth: 2.5, strokeLinecap: 'round' }),
               !isContrast && h('path', { d: arcD, fill: 'none', stroke: '#ffffff', strokeWidth: 1.35, strokeLinecap: 'round', strokeDasharray: '5 9', opacity: 0.72, className: 'arith-dash-flow arith-decor-only', style: { animationDelay: (i * 0.28) + 's' } }),
               h('polygon', { points: x2 + ',88 ' + (x2 - dir * 10) + ',82 ' + (x2 - dir * 3) + ',78', fill: svgArc }),
-              !isContrast && h('rect', { x: mid - 18, y: lblY - 12, width: 36, height: 16, rx: 8, fill: isDark ? '#0f172a' : '#ffffff', stroke: svgArc, strokeWidth: 1, opacity: 0.92 }),
-              h('text', { x: mid, y: lblY, textAnchor: 'middle', fill: svgInk, fontSize: 12, fontWeight: 800 }, lblText));
+              !isContrast && h('rect', { x: mid - Math.max(18, lblText.length * 4.1 + 4), y: lblY - 12.5, width: Math.max(36, lblText.length * 8.2 + 8), height: 17, rx: 8.5, fill: isDark ? '#0f172a' : '#ffffff', stroke: svgArc, strokeWidth: 1, opacity: 0.92 }),
+              h('text', { x: mid, y: lblY, textAnchor: 'middle', fill: svgInk, fontSize: 13, fontWeight: 800 }, lblText));
           }),
           vals.map(function (v, i) {
             var isFinal = v === finalVal && v !== line.start;
@@ -4591,7 +5402,7 @@
               !isContrast && isFinal && h('circle', { cx: xs[i], cy: 90, r: 8, fill: svgArc, opacity: 0.22, className: 'arith-beacon-pulse arith-decor-only' }),
               h('circle', { cx: xs[i], cy: 90, r: isFinal ? 5 : 3.8, fill: isFinal ? svgArc : svgLine, stroke: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), strokeWidth: 1.5 }),
               !isContrast && h('circle', { cx: xs[i] - 1.2, cy: 88.8, r: 1.1, fill: '#ffffff', opacity: 0.65 }),
-              h('text', { x: xs[i], y: 116, textAnchor: 'middle', fill: svgInk, fontSize: 12, fontWeight: 700 }, hideFinal && isFinal ? '?' : String(v)));
+              h('text', { x: xs[i], y: 116, textAnchor: 'middle', fill: svgInk, fontSize: 13, fontWeight: 700 }, hideFinal && isFinal ? '?' : String(v)));
           }));
       }
 
@@ -4626,11 +5437,11 @@
                 !isContrast && h('circle', { cx: p[0], cy: y, r: 9, fill: svgArc, opacity: 0.18, className: 'arith-beacon-pulse arith-decor-only', style: { animationDelay: (i * 0.45) + 's' } }),
                 h('circle', { cx: p[0], cy: y, r: 5.5, fill: svgArc, stroke: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), strokeWidth: 1.6 }),
                 !isContrast && h('circle', { cx: p[0] - 1.6, cy: y - 1.6, r: 1.5, fill: '#ffffff', opacity: 0.65 }),
-                h('text', { x: p[0], y: y + 22, textAnchor: 'middle', fill: svgInk, fontSize: 12, fontWeight: 700 }, String(p[1])));
+                h('text', { x: p[0], y: y + 22, textAnchor: 'middle', fill: svgInk, fontSize: 13, fontWeight: 700 }, String(p[1])));
             }),
             !isContrast && h('path', { d: bracketD, fill: 'none', stroke: svgArc, strokeWidth: 5.5, strokeLinecap: 'round', strokeLinejoin: 'round', opacity: 0.16, className: 'arith-decor-only' }),
             h('path', { d: bracketD, fill: 'none', stroke: svgArc, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-            h('text', { x: 170 + dx, y: y - 23, textAnchor: 'middle', fill: svgInk, fontSize: 11, fontWeight: 700 }, gapLabel));
+            h('text', { x: 170 + dx, y: y - 23, textAnchor: 'middle', fill: svgInk, fontSize: 13, fontWeight: 700 }, gapLabel));
         }
         return h('div', { 'data-shift-model': 'same' },
           h('svg', { viewBox: '0 0 360 150', 'aria-hidden': true, style: { width: '100%', maxWidth: 520, display: 'block', margin: 'auto' } },
@@ -4652,32 +5463,53 @@
             : t('stem.arithmetic.cd_shift_down', 'Both numbers move down by {k}, so the distance between them does not change. {a} − {b} has the same answer as {a2} − {b2}.'), shift)));
       }
 
+      // Halve and double as cut and move (visuals pass 2, 2026-11-29; replaces a row of separately clamped
+      // rectangles). The student cuts; every size comes from halveDoubleMoveFor on the strategy's own chain.
       function renderRects(rects) {
-        var clamped = false;
-        var boxes = rects.map(function (rc, i) {
-          var s = Math.sqrt(5000 / (rc.x * rc.y));
-          var w = rc.y * s, ht = rc.x * s;
-          if (w > 150 || ht > 96 || w < 12 || ht < 12) clamped = true;
-          w = Math.max(12, Math.min(150, w)); ht = Math.max(12, Math.min(96, ht));
-          var sheenId = 'arith-rc-sheen-' + i;
-          return h('svg', { key: i, viewBox: '0 0 160 126', width: 160, height: 126, 'aria-hidden': true, style: { maxWidth: '100%' } },
-            !isContrast && h('defs', null,
-              h('linearGradient', { id: sheenId, x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: 0.42 }),
-                h('stop', { offset: '50%', stopColor: '#ffffff', stopOpacity: 0.04 }),
-                h('stop', { offset: '100%', stopColor: '#000000', stopOpacity: 0.08 })
-              )
-            ),
-            !isContrast && h('rect', { x: 7, y: 7, width: w, height: ht, rx: 4, fill: svgArc, opacity: 0.12, className: 'arith-decor-only' }),
-            h('rect', { x: 5, y: 5, width: w, height: ht, rx: 4, fill: i % 2 ? fillB : fillA, stroke: svgArc, strokeWidth: 2 }),
-            !isContrast && w > 8 && ht > 8 && h('rect', { x: 6.5, y: 6.5, width: w - 3, height: ht - 3, rx: 3, fill: 'url(#' + sheenId + ')', className: 'arith-decor-only' }),
-            !isContrast && w > 12 && h('line', { x1: 8, y1: 7.5, x2: 5 + w - 3, y2: 7.5, stroke: '#ffffff', strokeWidth: 1.25, strokeLinecap: 'round', className: 'arith-bevel-glint arith-decor-only', style: { animationDelay: (i * 0.45) + 's' } }),
-            h('text', { x: 5, y: ht + 24, fill: svgInk, fontSize: 13, fontWeight: 800 }, rc.x + ' × ' + rc.y));
-        });
-        return h('div', { 'data-rect-model': rects.length },
-          h('div', { className: 'flex flex-wrap gap-3' }, boxes),
-          h('p', { className: 'text-sm' }, t('stem.arithmetic.hd_rect_note', 'Each rectangle has the same area: cutting one side in half and doubling the other side keeps the product the same.')),
-          clamped && h('p', { className: 'text-xs', style: { color: muted } }, t('stem.arithmetic.hd_rect_scale', 'Very long or thin rectangles are not drawn to scale.')));
+        var sig = rects.length ? rects[0].x + 'x' + rects[0].y : '';
+        var mv = halveDoubleMoveFor(rects, d.hdFor === sig ? d.hdStep : 0);
+        if (!mv) return null;
+        var cur = mv.shape, x0 = 40, y0 = 30, W = 368, H = y0 + mv.boxH + 34;
+        var paper = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+        function cut() {
+          if (!mv.next) return;
+          update({ hdFor: sig, hdStep: mv.step + 1 });
+          announce(fill(t('stem.arithmetic.hd_cut_sr', 'Cut {x} × {y} in half. The bottom half moved to the right end. Now it is {x2} × {y2}, with the same area.'), { x: cur.x, y: cur.y, x2: mv.next.x, y2: mv.next.y }));
+        }
+        function restart() { update({ hdFor: sig, hdStep: 0 }); announce(fill(t('stem.arithmetic.hd_restart_sr', 'Back to {x} × {y}.'), { x: rects[0].x, y: rects[0].y })); }
+        var label = fill(t('stem.arithmetic.hd_move_label', 'A rectangle {x} high and {y} wide. Shape {n} of {total}.'), { x: cur.x, y: cur.y, n: mv.step + 1, total: mv.count });
+        var halfW = cur.w / 2, hy = y0 + cur.h;
+        var pieces = mv.moved
+          ? [h('rect', { key: 'stay', x: x0, y: y0, width: halfW, height: cur.h, fill: fillA, stroke: svgArc, strokeWidth: 1.6, 'data-hd-piece': 'stayed' }),
+            h('rect', { key: 'move' + mv.step, x: x0 + halfW, y: y0, width: halfW, height: cur.h, fill: fillB, stroke: svgArc, strokeWidth: 1.6, strokeDasharray: isContrast ? '5 3' : undefined, className: 'arith-hd-move', style: { '--hx': -halfW + 'px', '--hy': cur.h + 'px' }, 'data-hd-piece': 'moved' })]
+          : [h('rect', { key: 'whole', x: x0, y: y0, width: cur.w, height: cur.h, fill: fillA, stroke: svgArc, strokeWidth: 1.6, 'data-hd-piece': 'whole' })];
+        return h('div', { className: 'space-y-2', 'data-rect-model': rects.length, 'data-hd-step': mv.step, 'data-hd-scale': mv.toScale ? 'true' : 'false' },
+          h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': label, style: { width: '100%', maxWidth: 560, display: 'block', margin: '0 auto' } },
+            h('rect', { x: 1, y: 1, width: W - 2, height: H - 2, rx: 10, fill: paper, stroke: isContrast ? '#ffffff' : border, strokeWidth: 1 }),
+            // Where the moved half came from: the bottom half of the shape before, outlined, with the path it took.
+            mv.moved && h('g', { 'data-hd-from': true },
+              h('rect', { x: x0, y: hy, width: halfW, height: cur.h, fill: 'none', stroke: svgLine, strokeWidth: 1.2, strokeDasharray: '4 3' }),
+              cur.h >= 8 && h('path', { d: 'M' + (x0 + halfW * 0.5) + ' ' + (hy + cur.h / 2) + ' H' + (x0 + halfW * 1.5) + ' V' + (hy + Math.min(3, cur.h / 2)), fill: 'none', stroke: svgLine, strokeWidth: 1.2, strokeDasharray: '2 3' })),
+            pieces,
+            // The next cut: across the middle of the long side.
+            mv.next && h('line', { 'data-hd-cut-line': true, x1: x0 - 6, y1: y0 + cur.h / 2, x2: x0 + cur.w + 6, y2: y0 + cur.h / 2, stroke: svgArc, strokeWidth: 1.6, strokeDasharray: '6 4' }),
+            mv.moved
+              ? [h('text', { key: 'w1', x: x0 + halfW / 2, y: y0 - 9, textAnchor: 'middle', fill: svgInk, fontSize: 14, fontWeight: 800 }, String(cur.y / 2)),
+                h('text', { key: 'w2', x: x0 + halfW * 1.5, y: y0 - 9, textAnchor: 'middle', fill: svgInk, fontSize: 14, fontWeight: 800 }, String(cur.y / 2))]
+              : h('text', { x: x0 + cur.w / 2, y: y0 - 9, textAnchor: 'middle', fill: svgInk, fontSize: 14, fontWeight: 800 }, String(cur.y)),
+            h('text', { x: x0 - 8, y: y0 + cur.h / 2, textAnchor: 'end', dominantBaseline: 'central', fill: svgInk, fontSize: 14, fontWeight: 800 }, String(cur.x)),
+            h('text', { x: x0, y: y0 + mv.boxH + 24, fill: svgInk, fontSize: 15, fontWeight: 800, 'data-hd-shape': cur.x + 'x' + cur.y }, cur.x + ' × ' + cur.y)),
+          h('p', { className: 'text-sm', 'data-hd-chain': true, style: { color: text } }, mv.chain.map(function (q, i) {
+            return h(React.Fragment, { key: i }, i > 0 && ' → ', h('span', { 'aria-current': i === mv.step ? 'step' : undefined, style: i === mv.step ? { fontWeight: 900, textDecoration: 'underline', textUnderlineOffset: 3 } : { color: muted } }, q.x + ' × ' + q.y));
+          })),
+          h('div', { className: 'flex flex-wrap gap-2' },
+            h('button', { type: 'button', 'data-hd-cut': true, 'aria-disabled': mv.next ? undefined : 'true', onClick: cut, className: 'rounded-lg px-3 py-2 text-sm font-bold', style: mv.next ? _safeAssign(solidAccent(opMeta), { minHeight: 44 }) : _safeAssign(ghostStyle, { minHeight: 44, opacity: 0.6 }) },
+              mv.next ? fill(t('stem.arithmetic.hd_cut_btn', 'Cut in half and move: {x} × {y}'), { x: mv.next.x, y: mv.next.y }) : t('stem.arithmetic.hd_cut_done', 'No more even halves')),
+            h('button', { type: 'button', 'data-hd-reset': true, 'aria-disabled': mv.step ? undefined : 'true', onClick: function () { if (mv.step) restart(); }, className: 'rounded-lg px-3 py-2 text-sm', style: _safeAssign(ghostStyle, { minHeight: 44, opacity: mv.step ? 1 : 0.6 }) }, t('stem.arithmetic.hd_restart', 'Start over'))),
+          h('p', { className: 'text-sm' }, mv.next
+            ? t('stem.arithmetic.hd_move_note', 'Cut along the dashed line. Slide the bottom half to the right end. The shape gets half as tall and twice as long, but it is made of the same pieces, so the area stays the same.')
+            : t('stem.arithmetic.hd_rect_note', 'Each rectangle has the same area: cutting one side in half and doubling the other side keeps the product the same.')),
+          !mv.toScale && h('p', { className: 'text-xs', style: { color: muted } }, t('stem.arithmetic.hd_rect_scale', 'Very long or thin rectangles are not drawn to scale.')));
       }
 
       function renderMentalModel(fit, hideFinal) {
@@ -4686,6 +5518,10 @@
           fit.shift && renderShift(fit.shift),
           fit.rects && renderRects(fit.rects),
           fit.line && h('div', { role: 'img', 'aria-label': t('stem.arithmetic.nl_label', 'Open number line. The jumps are listed below it.') }, renderNumberLine(fit.line, hideFinal)),
+          // Visuals pass 2026-11-29: the jumps are drawn to scale when each one has room for its label; when not, the screen says so.
+          fit.line && fit.line.jumps.length > 1 && h('p', { className: 'text-xs', 'data-number-line-note': true, style: { color: muted } }, numberLineLayout(fit.line).toScale
+            ? t('stem.arithmetic.nl_to_scale', 'The jumps are drawn to scale: a bigger jump is a longer arc.')
+            : t('stem.arithmetic.nl_not_to_scale', 'Not drawn to scale: the small jumps are stretched so their labels fit.')),
           fit.line && h('ol', { className: 'text-sm list-decimal pl-5 space-y-1', 'data-number-line-text': true }, numberLineList(fit.line, hideFinal).map(function (line, i) { return h('li', { key: i }, line); })));
       }
 
@@ -5145,7 +5981,7 @@
             h('rect', { x: x, y: y, width: rw, height: ht, rx: 5, fill: dashed ? (isContrast ? 'none' : (isDark ? 'rgba(147,197,253,0.08)' : 'rgba(29,78,216,0.06)')) : fillColor, stroke: svgArc, strokeWidth: 2, strokeDasharray: dashed ? '6 4' : undefined, className: !isContrast && dashed ? 'arith-dash-flow' : undefined }),
             !isContrast && !dashed && rw > 8 && h('rect', { x: x + 1.5, y: y + 1.5, width: rw - 3, height: Math.max(4, ht - 3), rx: 4, fill: 'url(#arith-bar-sheen)', className: 'arith-decor-only' }),
             !isContrast && !dashed && rw > 12 && h('line', { x1: x + 5, y1: y + 3, x2: x + rw - 5, y2: y + 3, stroke: '#ffffff', strokeWidth: 1.3, strokeLinecap: 'round', className: 'arith-bevel-glint arith-decor-only' }),
-            h('text', { x: x + w / 2, y: y + ht / 2, textAnchor: 'middle', dominantBaseline: 'central', fill: svgInk, fontSize: 13, fontWeight: 800 }, label(slot)));
+            h('text', { x: x + w / 2, y: y + ht / 2, textAnchor: 'middle', dominantBaseline: 'central', fill: svgInk, fontSize: 14, fontWeight: 800 }, label(slot)));
         }
         function brace(key, x1, x2, y, slot) {
           var dBrace = 'M' + x1 + ' ' + (y + 8) + ' L' + x1 + ' ' + y + ' L' + x2 + ' ' + y + ' L' + x2 + ' ' + (y + 8);
@@ -5157,23 +5993,27 @@
             !isContrast && h('circle', { cx: x2, cy: y + 8, r: 4.5, fill: svgArc, opacity: 0.22, className: 'arith-beacon-pulse arith-decor-only', style: { animationDelay: '0.5s' } }),
             h('circle', { cx: x1, cy: y + 8, r: 2.3, fill: svgArc }),
             h('circle', { cx: x2, cy: y + 8, r: 2.3, fill: svgArc }),
-            h('text', { x: (x1 + x2) / 2, y: y - 8, textAnchor: 'middle', fill: svgInk, fontSize: 13, fontWeight: 800 }, label(slot)));
+            h('text', { x: (x1 + x2) / 2, y: y - 8, textAnchor: 'middle', fill: svgInk, fontSize: 14, fontWeight: 800 }, label(slot)));
         }
-        var parts = [];
+        // A clamped bar gets a break mark (two slanted lines) near its end: it is really longer than drawn (visuals pass 2).
+        function breakMark(slot, x, y, w, ht) {
+          var bx = x + w * 0.8, paper = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+          return h('g', { key: 'brk', 'data-bar-break': slot },
+            h('polygon', { points: [[bx - 7, y + ht + 4], [bx - 1, y - 4], [bx + 6, y - 4], [bx, y + ht + 4]].map(function (p) { return p.join(','); }).join(' '), fill: paper }),
+            h('line', { x1: bx - 7, y1: y + ht + 4, x2: bx - 1, y2: y - 4, stroke: svgArc, strokeWidth: 2 }),
+            h('line', { x1: bx, y1: y + ht + 4, x2: bx + 6, y2: y - 4, stroke: svgArc, strokeWidth: 2 }));
+        }
+        var parts = [], scale = barScaleFor(model, values);
         if (model === 'partWhole') {
-          var pa = num('partA'), pb = num('partB'), w = num('whole');
-          if (pa == null && w != null && pb != null && w > pb) pa = w - pb;
-          if (pb == null && w != null && pa != null && w > pa) pb = w - pa;
-          var share = pa != null && pb != null ? pa / (pa + pb) : 0.5;
-          var wa = Math.max(50, Math.min(270, 320 * share));
+          var wa = scale.wa;
           parts = [brace('w', 20, 340, 30, 'whole'), box('a', 20, 44, wa, 44, fillA, 'partA'), box('b', 20 + wa, 44, 320 - wa, 44, fillB, 'partB')];
+          if (scale.shortened === 'partA') parts.push(breakMark('partA', 20, 44, wa, 44));
+          if (scale.shortened === 'partB') parts.push(breakMark('partB', 20 + wa, 44, 320 - wa, 44));
         } else if (model === 'compare') {
-          var L = num('larger'), S = num('smaller'), dd = num('difference');
-          if (S == null && L != null && dd != null && L > dd) S = L - dd;
-          if (L == null && S != null && dd != null) L = S + dd;
-          var ratio = L && S ? Math.max(0.15, Math.min(0.85, S / L)) : 0.6;
-          var ws = 320 * ratio;
+          var ws = scale.ws;
           parts = [box('l', 20, 14, 320, 40, fillA, 'larger'), box('s', 20, 74, ws, 40, fillB, 'smaller'), box('d', 20 + ws, 74, 320 - ws, 40, fillB, 'difference', true)];
+          if (scale.shortened === 'smaller') parts.push(breakMark('smaller', 20, 74, ws, 40));
+          if (scale.shortened === 'difference') parts.push(breakMark('difference', 20 + ws, 74, 320 - ws, 40));
         } else {
           var g = num('groups');
           var units = g != null && g <= 10 ? g : 5;
@@ -5184,9 +6024,9 @@
             if (gap && i === units - 2) { parts.push(h('text', { key: 'gap', x: 20 + uw * i + uw / 2, y: 66, textAnchor: 'middle', dominantBaseline: 'central', fill: svgInk, fontSize: 18, fontWeight: 800 }, '…')); continue; }
             parts.push(box('u' + i, 20 + uw * i, 44, uw, 44, i % 2 ? fillB : fillA, 'size'));
           }
-          parts.push(h('text', { key: 'g', x: 180, y: 112, textAnchor: 'middle', fill: svgInk, fontSize: 12, fontWeight: 700 }, fill(t('stem.arithmetic.bar_groups_label', 'Equal groups: {g}'), { g: label('groups') })));
+          parts.push(h('text', { key: 'g', x: 180, y: 112, textAnchor: 'middle', fill: svgInk, fontSize: 14, fontWeight: 700 }, fill(t('stem.arithmetic.bar_groups_label', 'Equal groups: {g}'), { g: label('groups') })));
         }
-        return h('svg', { viewBox: '0 0 360 124', 'aria-hidden': true, 'data-bar-svg': model, style: { width: '100%', maxWidth: 520, display: 'block', margin: 'auto' } },
+        return h('svg', { viewBox: '0 0 360 124', 'aria-hidden': true, 'data-bar-svg': model, 'data-bar-scale': scale.clamped ? 'clamped' : 'true', style: { width: '100%', maxWidth: 520, display: 'block', margin: 'auto' } },
           !isContrast && h('defs', null,
             h('linearGradient', { id: 'arith-bar-well', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
               h('stop', { offset: '0%', stopColor: isDark ? '#0f172a' : '#f8fafc' }),
@@ -5204,9 +6044,11 @@
 
       function renderBarModelView(model, values, title) {
         var slots = BAR_SLOTS[model];
+        var notToScale = barScaleFor(model, values).clamped ? t('stem.arithmetic.bar_not_to_scale', 'Not drawn to scale. The bar with the two slanted lines is really longer than it looks.') : '';
         return h('section', { className: 'rounded-xl p-3 space-y-2', 'data-bar-model-view': model, style: sectionStyle },
           h('h4', { className: 'text-sm font-black', style: { color: accentText } }, title),
-          h('div', { role: 'img', 'aria-label': barDescribe(model, values) }, renderBarSvg(model, values)),
+          h('div', { role: 'img', 'aria-label': barDescribe(model, values) + (notToScale ? ' ' + notToScale : '') }, renderBarSvg(model, values)),
+          notToScale && h('p', { className: 'text-xs font-bold', 'data-bar-not-to-scale': true, style: { color: muted } }, notToScale),
           h('table', { className: 'text-xs', style: { borderCollapse: 'collapse', color: text } },
             h('caption', { className: 'sr-only' }, barDescribe(model, values)),
             h('tbody', null, slots.map(function (slot) {
@@ -5407,7 +6249,7 @@
             return h('div', { key: i, 'data-dec-place': unitLabel(e), 'data-dec-count': count, style: { border: '1px solid ' + border, borderRadius: 8, padding: 6 } },
               h('p', { className: 'text-xs font-bold' }, fill(t('stem.arithmetic.dec_place_count', '{n} × {unit} ({place})'), { n: count, unit: unitLabel(e), place: decPlaceName(e) })),
               h('div', { 'aria-hidden': true, style: { display: 'flex', flexWrap: 'wrap', gap: 3, marginTop: 4 } }, Array.from({ length: drawn }, function (_, k) {
-                return h('span', { key: k, style: { minWidth: 26, height: 26, padding: '0 3px', borderRadius: 13, border: '1px solid ' + accentText, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, color: text, background: card, boxShadow: isContrast ? 'none' : 'inset 0 1px 0 rgba(255,255,255,0.48), 0 1px 2px rgba(15,23,42,0.12)' } }, unitLabel(e));
+                return h('span', { key: k, style: { minWidth: 26, height: 26, padding: '0 3px', borderRadius: 13, border: '1px solid ' + accentText, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: text, background: card, boxShadow: isContrast ? 'none' : 'inset 0 1px 0 rgba(255,255,255,0.48), 0 1px 2px rgba(15,23,42,0.12)' } }, unitLabel(e));
               })),
               count > drawn && h('p', { className: 'text-xs' }, fill(t('stem.arithmetic.dec_more_disks', 'and {n} more'), { n: count - drawn })));
           })));
@@ -5527,7 +6369,9 @@
                 h('p', { className: 'text-sm font-bold' }, fill(t('stem.arithmetic.dec_groups_like', 'There are {n} groups like this one.'), { n: walk.n })))
               : h(React.Fragment, null,
                 renderDiskRow(digitCounts(Math.round(item.a * f), places), walk.dp, fill(t('stem.arithmetic.dec_first_row', 'First number: {x}'), { x: fmtNum(item.a) }), 'a'),
-                renderDiskRow(digitCounts(Math.round(item.b * f), places), walk.dp, fill(t('stem.arithmetic.dec_second_row', 'Second number: {x}'), { x: fmtNum(item.b) }), 'b'))),
+                renderDiskRow(digitCounts(Math.round(item.b * f), places), walk.dp, fill(t('stem.arithmetic.dec_second_row', 'Second number: {x}'), { x: fmtNum(item.b) }), 'b')),
+            renderDecimalGrids(item, walk),
+            renderDecimalZoom(item, walk, false)),
           !finished && h('div', { className: 'flex flex-wrap items-end gap-2' },
             h('label', { className: 'text-xs font-bold' }, t('stem.arithmetic.exact_answer', 'Exact answer'),
               h('input', { type: 'number', step: 'any', inputMode: 'decimal', value: decAnswer, onChange: function (e) { update({ decFor: item.id, decAnswer: e.target.value, decFeedback: decFeedback === 'try' ? 'try' : null }); }, className: 'mt-1 block w-36 rounded-lg px-3 py-2 font-mono', style: inputStyle })),
@@ -5556,7 +6400,8 @@
               h('button', { type: 'button', disabled: stepNow === 0, onClick: function () { update({ decFor: item.id, decStep: stepNow - 1 }); }, className: 'rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50', style: ghostStyle }, t('stem.arithmetic.previous_exchange', 'Previous step')),
               h('button', { type: 'button', disabled: stepNow === walk.stages.length - 1, onClick: function () { update({ decFor: item.id, decStep: stepNow + 1 }); }, className: 'rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50', style: ghostStyle }, t('stem.arithmetic.next_exchange', 'Next step')),
               h('span', { className: 'text-xs' }, fill(t('stem.arithmetic.step_counter', 'Step {n} of {total}'), { n: stepNow + 1, total: walk.stages.length })),
-              renderReadAloud('decimal-walk', function () { return walk.stages.map(function (s, i) { return decStageNote(item, walk, s, i === walk.stages.length - 1); }).join(' '); }, t('stem.arithmetic.read_steps_aloud', 'Read the steps aloud')))),
+              renderReadAloud('decimal-walk', function () { return walk.stages.map(function (s, i) { return decStageNote(item, walk, s, i === walk.stages.length - 1); }).join(' '); }, t('stem.arithmetic.read_steps_aloud', 'Read the steps aloud'))),
+            renderDecimalZoom(item, walk, true)),
           h('div', { className: 'flex flex-wrap gap-2' },
             h('button', { type: 'button', onClick: function () { var next = nextAllowedIndex(decGen, decIndex + 1, allowedOps, function (q) { return !!mapOf('decSolved')[q.id]; }); selectDecimal(next < 0 ? decIndex + 1 : next, t('stem.arithmetic.new_problem_ready', 'A new problem is ready.')); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.next_problem', 'Next problem')),
             missedButton(decMissedIds, function () {
@@ -5646,12 +6491,12 @@
             var show = r.w >= 26 && r.hh >= 16;
             return h('g', { key: r.p.id },
               h('rect', { x: r.x, y: r.y, width: Math.max(0, r.w), height: Math.max(0, r.hh), fill: P.quad[i], stroke: P.accent, strokeWidth: 1.5 }),
-              show && h('text', { x: r.x + r.w / 2, y: r.y + r.hh / 2 + 4, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: P.ink }, revealed ? String(r.p.area) : '?'));
+              show && h('text', { x: r.x + r.w / 2, y: r.y + r.hh / 2 + 4, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: P.ink }, revealed ? String(r.p.area) : '?'));
           }),
-          h('text', { x: pad + wA1 / 2, y: 16, textAnchor: 'middle', fontSize: 11, fill: P.line }, String(M.a1)),
-          h('text', { x: pad + wA1 + wA2 / 2, y: 16, textAnchor: 'middle', fontSize: 11, fill: P.line }, String(M.a2)),
-          h('text', { x: 12, y: pad + hB1 / 2 + 4, textAnchor: 'middle', fontSize: 11, fill: P.line }, String(M.b1)),
-          h('text', { x: 12, y: pad + hB1 + hB2 / 2 + 4, textAnchor: 'middle', fontSize: 11, fill: P.line }, String(M.b2)));
+          h('text', { x: pad + wA1 / 2, y: 16, textAnchor: 'middle', fontSize: 13, fill: P.line }, String(M.a1)),
+          h('text', { x: pad + wA1 + wA2 / 2, y: 16, textAnchor: 'middle', fontSize: 13, fill: P.line }, String(M.a2)),
+          h('text', { x: 13, y: pad + hB1 / 2 + 4, textAnchor: 'middle', fontSize: 13, fill: P.line }, String(M.b1)),
+          h('text', { x: 13, y: pad + hB1 + hB2 / 2 + 4, textAnchor: 'middle', fontSize: 13, fill: P.line }, String(M.b2)));
         var comp = M.comp;
         var compLine = comp.delta === 0
           ? fill(tr('stem.arithmetic.w36_area_comp_friendly', '{a} is already a friendly number, so {a} × {b} = {t}.'), vals)

@@ -1,19 +1,19 @@
 {
   "apply": false,
   "languageCount": 63,
-  "canonicalKeyCount": 734,
-  "selectedKeyCount": 734,
+  "canonicalKeyCount": 742,
+  "selectedKeyCount": 742,
   "scope": {
     "fullAudit": true,
     "language": null,
     "keys": null
   },
-  "totalIdentities": 20181,
-  "totalRecoverable": 56,
+  "totalIdentities": 1726,
+  "totalRecoverable": 6,
   "totalApproved": 0,
-  "totalUnreviewed": 56,
+  "totalUnreviewed": 6,
   "totalAmbiguous": 0,
-  "totalContextSkipped": 63,
+  "totalContextSkipped": 54,
   "totalWritten": 0,
   "reviewNote": "Exact English matches identify candidates, not translation correctness. Writes require a value-bound review of the specific language and source-to-command pair.",
   "contextSensitiveKeys": [
@@ -31,576 +31,100 @@
       "ambiguousKeys": []
     },
     "amharic": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "በመሥራት ላይ...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "arabic": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "جارٍ العمل...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "bengali": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "কাজ চলছে...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "burmese": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "လုပ်ဆောင်နေသည်...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "chin_falam": {
-      "recoverable": 0,
+      "recoverable": 1,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
+      "unreviewed": 1,
+      "recoverableKeys": [
+        "palette.remove_favorite"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "palette.remove_favorite",
+          "english": "Remove from favorites",
+          "value": "Duhbikmi ihsin hlon",
+          "sourceKeys": [
+            "hub.remove_favorite"
+          ],
+          "approved": false
+        }
+      ],
       "ambiguousKeys": []
     },
     "chin_hakha": {
-      "recoverable": 0,
+      "recoverable": 1,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
+      "unreviewed": 1,
+      "recoverableKeys": [
+        "palette.remove_favorite"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "palette.remove_favorite",
+          "english": "Remove from favorites",
+          "value": "Duhbikmi in hlonh",
+          "sourceKeys": [
+            "hub.remove_favorite"
+          ],
+          "approved": false
+        }
+      ],
       "ambiguousKeys": []
     },
     "chinese_simplified": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "处理中...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "chinese_traditional": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "處理中...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "dari": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "در حال کار...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "dutch": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Bezig...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "esperanto": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Laborante...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "farsi": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "در حال انجام...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "french": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "En cours...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "french_canadian": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "En cours...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "german": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Wird bearbeitet...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "greek": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Γίνεται επεξεργασία...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "gujarati": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "કામ ચાલુ છે...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "haitian_creole": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Ap travay...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "hausa": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Ana aiki...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "hebrew": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "עובד...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "hindi": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "काम हो रहा है...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "hmong": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Tab tom ua...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "igbo": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Ọ na-arụ ọrụ...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "indonesian": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Sedang diproses...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "italian": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Elaborazione...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "japanese": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "処理中...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "kannada": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "karen": {
       "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
@@ -610,102 +134,267 @@
       "recoverableEntries": [],
       "ambiguousKeys": []
     },
-    "khmer": {
+    "dari": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "dutch": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "esperanto": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "farsi": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "french": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "french_canadian": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "german": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "greek": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "gujarati": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "haitian_creole": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "hausa": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "hebrew": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "hindi": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "hmong": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "igbo": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "indonesian": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "italian": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "japanese": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "kannada": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "karen": {
       "recoverable": 1,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
       "unreviewed": 1,
       "recoverableKeys": [
-        "cmd.working"
+        "palette.remove_favorite"
       ],
       "recoverableEntries": [
         {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "កំពុងដំណើរការ...",
+          "key": "palette.remove_favorite",
+          "english": "Remove from favorites",
+          "value": "ထုးကွံၥ်လၢတၢ်ဘၣ်သးတဖၣ်ပူၤ",
           "sourceKeys": [
-            "syllable_prep.working"
+            "hub.remove_favorite"
           ],
           "approved": false
         }
       ],
+      "ambiguousKeys": []
+    },
+    "khmer": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "kinyarwanda": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Birakorwa...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "kirundi": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Biriko birakorwa...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "korean": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "처리 중...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "lao": {
-      "recoverable": 1,
+      "recoverable": 2,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
+      "unreviewed": 2,
       "recoverableKeys": [
-        "cmd.working"
+        "cmd.working",
+        "palette.remove_favorite"
       ],
       "recoverableEntries": [
         {
@@ -716,30 +405,27 @@
             "syllable_prep.working"
           ],
           "approved": false
+        },
+        {
+          "key": "palette.remove_favorite",
+          "english": "Remove from favorites",
+          "value": "ລຶບອອກຈາກລາຍການທີ່ມັກ",
+          "sourceKeys": [
+            "hub.remove_favorite"
+          ],
+          "approved": false
         }
       ],
       "ambiguousKeys": []
     },
     "latin": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Labōrātur...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "lingala": {
@@ -763,50 +449,6 @@
       "ambiguousKeys": []
     },
     "malayalam": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "പ്രവർത്തിക്കുന്നു...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "marathi": {
-      "recoverable": 1,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "काम सुरू आहे...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": []
-    },
-    "marshallese": {
       "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
@@ -816,510 +458,266 @@
       "recoverableEntries": [],
       "ambiguousKeys": []
     },
-    "nepali": {
+    "marathi": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
+    },
+    "marshallese": {
       "recoverable": 1,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
       "unreviewed": 1,
       "recoverableKeys": [
-        "cmd.working"
+        "palette.remove_favorite"
       ],
       "recoverableEntries": [
         {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "काम हुँदैछ...",
+          "key": "palette.remove_favorite",
+          "english": "Remove from favorites",
+          "value": "Kōṃakūt jān ko eṃṃan tata",
           "sourceKeys": [
-            "syllable_prep.working"
+            "hub.remove_favorite"
           ],
           "approved": false
         }
       ],
+      "ambiguousKeys": []
+    },
+    "nepali": {
+      "recoverable": 0,
+      "ambiguous": 0,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "pashto": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "کار روان دی...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "polish": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Trwa praca...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "portuguese_angola": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "A processar...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "portuguese_brazil": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Processando...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "portuguese_portugal": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "A processar...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "punjabi": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "ਕੰਮ ਜਾਰੀ ਹੈ...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "romanian": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Se lucrează...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "russian": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Выполняется...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "somali": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Waa la shaqaynayaa...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "spanish_castilian": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Trabajando...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "spanish_latin_america": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Trabajando...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "swahili": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Inafanya kazi...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "tagalog": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Ginagawa...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "tamil": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "செயல்படுகிறது...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "telugu": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "పని జరుగుతోంది...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "thai": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "กำลังทำงาน...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "tigrinya": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "ይሰርሕ ኣሎ...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "turkish": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Çalışıyor...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "ukrainian": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Виконується...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "urdu": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "کام جاری ہے...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "vietnamese": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Đang xử lý...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "yoruba": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.working"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "Ó ń ṣiṣẹ́...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     }
   }

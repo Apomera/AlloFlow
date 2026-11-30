@@ -67,6 +67,8 @@
     var qrImgBtn = $('qr-img-btn');
     var qrImgFile = $('qr-img-file');
     var codeInput = $('code-input');
+    var unlockPwInput = $('unlock-password');
+    var unlockShowBtn = $('unlock-show');
     var codeAddBtn = $('code-add');
     var codeClearBtn = $('code-clear');
     var collectStatus = $('collect-status');
@@ -100,6 +102,8 @@
     var camStarting = false;
     var lastCamCode = '';
     var lastCamAt = 0;
+    // Keys made from the QR password, one per file, kept in this tab's memory only (never in browser storage).
+    var pwKeyCache = {};
 
     function announce(text) {
       if (said) said.textContent = String(text || '');
@@ -250,7 +254,14 @@
     }
 
     // Gentle optional pure Web Audio scan chime (zero audio files, zero network).
-    function playScanChime() {
+    // 2026-11-29: tablets and phones that can vibrate also buzz on a scan (iPad Safari has no vibration).
+    function buzz(pattern) {
+      try {
+        if (root.navigator && typeof root.navigator.vibrate === 'function') root.navigator.vibrate(pattern);
+      } catch (_) {}
+    }
+    function playScanChime(kind) {
+      buzz(kind === 'dup' ? [40, 60, 40] : 60);
       if (!camSoundChk || !camSoundChk.checked) return;
       var Ctx = root.AudioContext || root.webkitAudioContext;
       if (typeof Ctx !== 'function') return;
@@ -260,8 +271,8 @@
         var osc = ctx.createOscillator();
         var gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, now);
-        osc.frequency.setValueAtTime(1320, now + 0.065);
+        osc.frequency.setValueAtTime(kind === 'dup' ? 440 : 880, now);
+        osc.frequency.setValueAtTime(kind === 'dup' ? 440 : 1320, now + 0.065);
         gain.gain.setValueAtTime(0.08, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         osc.connect(gain);
@@ -318,8 +329,10 @@
           : readOnly
           ? 'Public key only: you can attach this key to student files in step 2. Unlocking student QR codes in step 3 needs the lead teacher\'s private key file (.json).'
           : keyInBrowser
-          ? 'Saved in this browser for one-toggle QR makers and instant scanning here. Press Save private key (.json) if you want a backup for another computer.'
-          : 'Save the private key file in your private teacher folder if you plan to scan results later or in a new tab. Closing this tab clears the key from memory.';
+          ? 'This browser keeps this key, both the public part and the private part, until you press Forget key in this browser or clear this site\'s data. This page can open codes from files made with it right away. Press Save private key (.json) for a backup, or to scan on another computer. (Files made with a QR password do not use this key: type the password in step 3.)'
+          : keySaved
+          ? 'This browser could not keep this key, so it is only in this tab. Keep your private key file. You will need to load it again to scan in a new tab.'
+          : 'This browser could not keep this key, so it is only in this tab. Press Save private key (.json) and put the file in your private teacher folder before you close the tab. Without the private key, nobody can read the results.';
       }
       updateSaveNudge();
       flushPendingSealHandoff();
@@ -999,7 +1012,10 @@
         });
         var timeMs = isCheck && res.score ? (Number(res.score.elapsedS) || 0) * 1000 : (Number(res.activeMs) || Number(res.durationMs) || 0);
         collectedBody.appendChild(makeEl('tr', { 'data-collected-row': row.id }, [
-          makeEl('td', { text: res.learnerName || res.learner || '(No name)' }),
+          makeEl('td', {}, [
+            makeEl('span', { text: res.learnerName || res.learner || '(No name)' }),
+            row.dups ? makeEl('span', { class: 'qr-dup-tag', 'data-dup-tag': '1', text: 'Scanned again' + (row.dups > 1 ? ' (' + (row.dups + 1) + ' times)' : '') + ', counted once' }) : null,
+          ]),
           packetCell,
           makeEl('td', { text: isCheck ? 'Check' : 'Practice' }),
           makeEl('td', { text: summarizeResult(res) }),
@@ -1008,6 +1024,68 @@
           makeEl('td', {}, [makeEl('div', { class: 'qr-row-actions' }, [csvBtn, removeBtn])]),
         ]));
       });
+    }
+
+    if (unlockShowBtn && unlockPwInput) {
+      unlockShowBtn.addEventListener('click', function () {
+        var show = unlockPwInput.type === 'password';
+        unlockPwInput.type = show ? 'text' : 'password';
+        unlockShowBtn.textContent = show ? 'Hide' : 'Show';
+        unlockShowBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      });
+    }
+    function typedPassword() {
+      return unlockPwInput ? String(unlockPwInput.value || '') : '';
+    }
+    function hasUsablePassword() {
+      return typeof Q.checkPassword === 'function' && Q.checkPassword(typedPassword()).ok;
+    }
+    function hasUsableKey() {
+      return !!(activeKey && !activeKey.readOnly && activeKey.secretKey);
+    }
+    // True for a code made with a QR password (AFPK2 files); false for an older code opened with a teacher key file.
+    function isReadableCode(forms) {
+      if (typeof Q.peekSealed !== 'function') return true;
+      for (var i = 0; i < forms.length; i++) { var p = Q.peekSealed(forms[i]); if (p && p.ok) return true; }
+      return false;
+    }
+    function isPasswordCode(forms) {
+      if (typeof Q.peekSealed !== 'function') return false;
+      for (var i = 0; i < forms.length; i++) {
+        var p = Q.peekSealed(forms[i]);
+        if (p && p.ok) return !!p.password;
+      }
+      return false;
+    }
+    function unlockMessage(unlocked) {
+      if (unlocked.reason === 'wrong_password') {
+        return 'That password doesn\'t open this QR code. Check it is the QR password you picked when you made this file (capital letters do not matter).';
+      } else if (unlocked.reason === 'wrong_key') {
+        return 'Wrong teacher key: this QR was sealed for Key ID ' + unlocked.expectedFingerprint + ', but your active key is ' + (activeKey ? activeKey.fingerprint : 'none') + '. Load the matching private key file in Step 1.';
+      } else if (unlocked.reason === 'tampered') {
+        return 'Could not unlock this code: it was changed or cut short. Ask the student to show the QR code again.';
+      } else if (unlocked.reason === 'old_condensed') {
+        return 'This code comes from a file made before 23 November 2026, and it does not hold every question, so no right score can be counted from it. Ask the student for the saved results file, or attach your key to the file again and give out the new copy.';
+      } else if (unlocked.reason === 'damaged') {
+        return 'This code could not be read: it may be cut short or damaged. Scan it again, or paste the whole code.';
+      } else if (unlocked.reason === 'version') {
+        return 'This code was made by a newer version of AlloFlow than this page. Load this page again to get the newest version.';
+      } else if (unlocked.reason === 'error') {
+        return 'This browser could not open the code just now. Try again, or paste the code.';
+      }
+      return 'This is not an AlloFlow sealed QR code (expected text starting with AFQR1:).';
+    }
+    // Tries each form of one code with the QR password, in turn.
+    function unlockFormsWithPassword(forms, pw) {
+      var i = 0;
+      var next = function () {
+        return Q.unsealWithPassword(forms[i], pw, pwKeyCache).then(function (unlocked) {
+          i++;
+          if (unlocked.ok || unlocked.reason === 'wrong_password' || unlocked.reason === 'old_condensed' || i >= forms.length) return unlocked;
+          return next();
+        });
+      };
+      return next().then(null, function () { return { ok: false, reason: 'error' }; });
     }
 
     // Each code found in pasted text, as the forms to try in turn: first with the white space inside it taken out (a
@@ -1027,57 +1105,43 @@
       });
     }
 
-    function ingestText(rawText, fromCamera) {
-      if (!activeKey) {
-        setStatus(collectStatus, 'Load your matching teacher private key in Step 1 before unlocking student QR codes.', 'warn');
-        return { added: 0, duplicates: 0, errors: 1 };
+    function addUnlocked(unlocked, stats) {
+      if (!unlocked.ok) {
+        if (!stats.firstError) stats.firstError = unlockMessage(unlocked);
+        return;
       }
-      if (activeKey.readOnly || !activeKey.secretKey) {
-        setStatus(collectStatus, 'Public key only is loaded (Key ID ' + activeKey.fingerprint + '). Load the matching private key file (.json) in Step 1 to unlock student QR codes.', 'warn');
-        return { added: 0, duplicates: 0, errors: 1 };
+      var res = unlocked.result;
+      var id = dedupeIdFor(res);
+      var existing = null;
+      collected.forEach(function (c) { if (c.id === id) existing = c; });
+      if (existing) {
+        // 2026-11-29: a student scanned again is flagged on the list, never counted twice.
+        existing.dups = (existing.dups || 0) + 1;
+        stats.duplicates++;
+        stats.lastDup = res;
+        return;
       }
-      var tokens = extractCodes(rawText);
-      if (!tokens.length) {
-        setStatus(collectStatus, 'Paste a sealed code starting with AFQR1: first.', 'warn');
-        return { added: 0, duplicates: 0, errors: 0 };
-      }
-      var added = 0, duplicates = 0, lastAdded = null, firstError = '';
-      tokens.forEach(function (forms) {
-        var unlocked = null;
-        for (var f = 0; f < forms.length; f++) {
-          unlocked = Q.unsealResult(forms[f], activeKey.secretKey);
-          if (unlocked.ok || unlocked.reason === 'wrong_key' || unlocked.reason === 'old_condensed') break;
-        }
-        if (!unlocked.ok) {
-          if (!firstError) {
-            if (unlocked.reason === 'wrong_key') {
-              firstError = 'Wrong teacher key: this QR was sealed for Key ID ' + unlocked.expectedFingerprint + ', but your active key is ' + activeKey.fingerprint + '. Load the matching private key file in Step 1.';
-            } else if (unlocked.reason === 'tampered') {
-              firstError = 'Could not unlock this code: it was changed or cut short. Ask the student to show the QR code again.';
-            } else if (unlocked.reason === 'old_condensed') {
-              firstError = 'This code comes from a file made before 23 November 2026, and it does not hold every question, so no right score can be counted from it. Ask the student for the saved results file, or attach your key to the file again and give out the new copy.';
-            } else if (unlocked.reason === 'version') {
-              firstError = 'This code was made by a newer version of AlloFlow than this page. Load this page again to get the newest version.';
-            } else {
-              firstError = 'This is not an AlloFlow sealed QR code (expected text starting with AFQR1:).';
-            }
-          }
-          return;
-        }
-        var res = unlocked.result;
-        var id = dedupeIdFor(res);
-        var exists = collected.some(function (c) { return c.id === id; });
-        if (exists) { duplicates++; return; }
-        var csv = buildCsvEntry(res);
-        collected.push({ id: id, result: res, truncated: !!unlocked.truncated, csvName: csv.csvName, csvText: csv.csvText });
-        resultsExported = false;
-        added++;
-        lastAdded = res;
-      });
+      var csv = buildCsvEntry(res);
+      collected.push({ id: id, result: res, truncated: !!unlocked.truncated, csvName: csv.csvName, csvText: csv.csvText, dups: 0 });
+      resultsExported = false;
+      stats.added++;
+      stats.lastAdded = res;
+    }
+
+    function finishIngest(stats, fromCamera) {
       renderCollected();
-      if (added > 0 && fromCamera && lastAdded) {
-        playScanChime();
-        showCamToast('Scanned: ' + (lastAdded.learnerName || 'student') + ' — ' + summarizeResult(lastAdded) + ' (' + collected.length + ' collected)');
+      var added = stats.added, duplicates = stats.duplicates, lastAdded = stats.lastAdded, firstError = stats.firstError;
+      var dupName = stats.lastDup ? (stats.lastDup.learnerName || stats.lastDup.learner || 'this student') : '';
+      if (fromCamera) {
+        if (added > 0 && lastAdded) {
+          playScanChime('ok');
+          showCamToast('Scanned: ' + (lastAdded.learnerName || 'student') + ' — ' + summarizeResult(lastAdded) + ' (' + collected.length + ' collected). Ready for the next student.');
+        } else if (duplicates > 0) {
+          playScanChime('dup');
+          showCamToast('Already scanned: ' + dupName + '. Not counted again.');
+        } else if (firstError) {
+          showCamToast(firstError);
+        }
       }
       if (added === 1 && !firstError && !duplicates && lastAdded) {
         setStatus(collectStatus, 'Added ' + (lastAdded.learnerName || 'student') + ' — ' + (lastAdded.lessonTitle || 'File') + ' (' + summarizeResult(lastAdded) + ').', 'ok');
@@ -1086,14 +1150,69 @@
       } else if (firstError) {
         setStatus(collectStatus, (added ? 'Added ' + added + ', but one code failed: ' : '') + firstError, 'warn');
       } else if (duplicates > 0) {
-        setStatus(collectStatus, 'Already collected (' + duplicates + ' duplicate skipped).', '');
+        setStatus(collectStatus, 'Already collected: ' + dupName + ' (' + duplicates + ' duplicate skipped, not counted again).', '');
       }
-      return { added: added, duplicates: duplicates, errors: firstError ? 1 : 0 };
+      stats.errors = firstError ? 1 : 0;
+      return stats;
+    }
+
+    // Unlocks every code in rawText and adds each new student. Codes from an older file open at once with the teacher
+    // key in step 1; codes made with a QR password open a moment later, so the result's done promise gives the totals.
+    function ingestText(rawText, fromCamera) {
+      var tokens = extractCodes(rawText);
+      var stats = { added: 0, duplicates: 0, errors: 0, firstError: '', lastAdded: null, lastDup: null };
+      if (!tokens.length) {
+        setStatus(collectStatus, 'Paste a sealed code starting with AFQR1: first.', 'warn');
+        stats.done = Promise.resolve(stats);
+        return stats;
+      }
+      var keyTokens = [], pwTokens = [];
+      tokens.forEach(function (forms) { (isPasswordCode(forms) ? pwTokens : keyTokens).push(forms); });
+      keyTokens.forEach(function (forms) {
+        if (!activeKey) {
+          if (!stats.firstError && !isReadableCode(forms)) { stats.firstError = 'This code could not be read: it may be cut short or damaged. Scan it again, or paste the whole code.'; return; }
+          if (!stats.firstError) stats.firstError = 'This code comes from a file made with a teacher key file. Load that private key file (.json) in Step 1 to unlock it.';
+          return;
+        }
+        if (activeKey.readOnly || !activeKey.secretKey) {
+          if (!stats.firstError) stats.firstError = 'Public key only is loaded (Key ID ' + activeKey.fingerprint + '). Load the matching private key file (.json) in Step 1 to unlock student QR codes.';
+          return;
+        }
+        var unlocked = null;
+        for (var f = 0; f < forms.length; f++) {
+          unlocked = Q.unsealResult(forms[f], activeKey.secretKey);
+          if (unlocked.ok || unlocked.reason === 'wrong_key' || unlocked.reason === 'old_condensed') break;
+        }
+        addUnlocked(unlocked, stats);
+      });
+      if (!pwTokens.length) {
+        finishIngest(stats, fromCamera);
+        stats.done = Promise.resolve(stats);
+        return stats;
+      }
+      var pw = typedPassword();
+      if (!hasUsablePassword() || typeof Q.unsealWithPassword !== 'function') {
+        if (!stats.firstError) stats.firstError = 'Type your QR password in step 3 first (the one you picked when you made the files), then scan again.';
+        finishIngest(stats, fromCamera);
+        stats.done = Promise.resolve(stats);
+        if (unlockPwInput && !fromCamera) { try { unlockPwInput.focus(); } catch (_) {} }
+        return stats;
+      }
+      if (stats.added) renderCollected();
+      stats.pending = pwTokens.length;
+      if (!fromCamera) setStatus(collectStatus, 'Unlocking ' + pwTokens.length + ' code' + (pwTokens.length === 1 ? '' : 's') + '...', '');
+      stats.done = Promise.all(pwTokens.map(function (forms) { return unlockFormsWithPassword(forms, pw); })).then(function (list) {
+        list.forEach(function (unlocked) { addUnlocked(unlocked, stats); });
+        stats.pending = 0;
+        return finishIngest(stats, fromCamera);
+      });
+      return stats;
     }
 
     codeAddBtn.addEventListener('click', function () {
-      var stats = ingestText(codeInput.value, false);
-      if (stats.added > 0 && !stats.errors) codeInput.value = '';
+      ingestText(codeInput.value, false).done.then(function (stats) {
+        if (stats.added > 0 && !stats.errors) codeInput.value = '';
+      });
     });
     codeClearBtn.addEventListener('click', function () {
       codeInput.value = '';
@@ -1240,8 +1359,9 @@
         setStatus(collectStatus, 'Camera stopped.', '');
         return;
       }
-      if (!activeKey || activeKey.readOnly) {
-        setStatus(collectStatus, 'Make or load your teacher key in step 1 before scanning.', 'warn');
+      if (!hasUsablePassword() && !hasUsableKey()) {
+        setStatus(collectStatus, 'Type your QR password first (at least 8 characters), or load a teacher key file in step 1 for older files.', 'warn');
+        if (unlockPwInput) { try { unlockPwInput.focus(); } catch (_) {} }
         return;
       }
       if (!canRead || !hasCamera) return;
@@ -1272,23 +1392,25 @@
               var val = String(codes[i] || '').trim();
               if (!val) continue;
               var now = Date.now();
-              if (val === lastCamCode && now - lastCamAt < 3500) continue;
+              if (val === lastCamCode && now - lastCamAt < 3500) { lastCamAt = now; continue; }
               lastCamCode = val;
               lastCamAt = now;
               if (!/^AFQR1:/i.test(val)) {
                 showCamToast('Saw a regular QR code, not an AlloFlow result code (expected AFQR1:).');
                 continue;
               }
-              var resCam = ingestText(val, true);
-              if (resCam && resCam.added > 0 && camBox) {
-                camBox.classList.add('is-hit');
-                root.setTimeout(function () { if (camBox) camBox.classList.remove('is-hit'); }, 900);
-              }
+              ingestText(val, true).done.then(function (resCam) {
+                if (!camBox || !resCam) return;
+                var cls = resCam.added > 0 ? 'is-hit' : resCam.duplicates > 0 ? 'is-dup' : '';
+                if (!cls) return;
+                camBox.classList.add(cls);
+                root.setTimeout(function () { if (camBox) camBox.classList.remove(cls); }, 900);
+              });
             }
           }, function () { busy = false; });
         }, 250);
         showCamToast('Scanning... hold the student\'s QR code steady inside the frame.');
-        setStatus(collectStatus, 'Camera started. Hold a student\'s sealed QR code in front of the lens.', '');
+        setStatus(collectStatus, 'Camera on. Hold up each student\'s QR code in turn; the camera stays ready for the next one.', '');
       }, function () {
         if (gen !== camGen) return;
         stopCamera();
@@ -1297,8 +1419,9 @@
     });
 
     qrImgBtn.addEventListener('click', function () {
-      if (!activeKey || activeKey.readOnly) {
-        setStatus(collectStatus, 'Make or load your teacher key in step 1 before scanning a QR photo.', 'warn');
+      if (!hasUsablePassword() && !hasUsableKey()) {
+        setStatus(collectStatus, 'Type your QR password first (at least 8 characters), or load a teacher key file in step 1 for older files.', 'warn');
+        if (unlockPwInput) { try { unlockPwInput.focus(); } catch (_) {} }
         return;
       }
       qrImgFile.value = '';
@@ -1402,6 +1525,10 @@
           try { camToggleBtn.focus(); } catch (_) {}
         }
       }, function () {});
+    }
+
+    if (root.location && /^#scan(?:=|$)/i.test(root.location.hash) && unlockPwInput) {
+      try { unlockPwInput.focus(); } catch (_) {}
     }
 
     if (root.location && root.location.hash === '#seal-batch' && HANDOFF && typeof HANDOFF.take === 'function') {

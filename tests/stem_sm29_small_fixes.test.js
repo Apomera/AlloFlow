@@ -267,9 +267,10 @@ describe('3. Rocks: English names when the translator returns the key', () => {
     expect(rocks).toMatch(/Granite/);
     expect(rocks).toMatch(/Conglomerate/);
     expect(rocks).not.toMatch(/>stem\.rocks\.[a-z_]+</);
-    const cycle = renderTool('rockCycle', {}, keyT);
+    // Rock Cycle now lives in Rocks & Minerals as the Rock's journey mode.
+    const cycle = renderTool('rocks', { rocks: { mode: 'journey' }, rockCycle: {} }, keyT);
     expect(cycle).toMatch(/Igneous/);
-    expect(cycle).toMatch(/Weathering &amp; Erosion|Weathering & Erosion/);
+    expect(cycle).toMatch(/Weather &amp; carry|Weather & carry/);
     expect(cycle).not.toMatch(/>stem\.(rocks|rock_cycle)\.[a-z_]+</);
   });
 });

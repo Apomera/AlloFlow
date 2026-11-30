@@ -33,7 +33,14 @@ function harness(host, options = {}) {
       window, ControlledReader, AbortController, { setItem() {} }, class CustomEvent {});
   window.AlloModules.MiscHandlers = importer;
   const hostText = read(host);
-  const source = section(hostText, '  const handleLoadProject = (e) => {', '  // Bridge for the Community Catalog:');
+  assert.ok(hostText.includes('const handleLoadProject = (...__a) => _alloHostHandlers().handleLoadProject(...__a);'), host + ' must delegate handleLoadProject');
+  const handlerFile = options.compiled === false ? 'host_handlers_source.jsx' : 'host_handlers_module.js';
+  const handlerText = read(handlerFile);
+  const source = section(
+    handlerText,
+    options.compiled === false ? 'const handleLoadProject = (e) => {' : 'const handleLoadProject=e=>{',
+    options.compiled === false ? 'const handleStartAdventure =' : 'const handleStartAdventure='
+  );
   const resetSource = section(hostText, '  const resetAllMathRuntimeState = React.useCallback(', '  const mathSelfGradeContextKey =');
   const scope = Object.fromEntries([...new Set((source + resetSource).match(/\bset[A-Z]\w*/g))].map(name => [name, () => {}]));
   Object.assign(scope, {
@@ -60,7 +67,7 @@ function harness(host, options = {}) {
   });
   // Execute the real reset callback: it clears the shared response map too.
   scope.resetAllMathRuntimeState = new Function(...Object.keys(scope), resetSource + '\nreturn resetAllMathRuntimeState;')(...Object.values(scope));
-  const load = new Function(...Object.keys(scope), source + '\nreturn handleLoadProject;')(...Object.values(scope));
+  const load = new Function('window', '__d', source + '\nreturn handleLoadProject;')(window, scope);
   return {
     state, scope, readers, importer,
     load(project) {

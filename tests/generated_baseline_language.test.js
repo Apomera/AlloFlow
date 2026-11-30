@@ -32,7 +32,12 @@ const { _alloSkipLinkLang, _stripExecutableScripts, _stripChromeForAudit } = new
 )();
 // Execute the real wrapper and both initial audit calls, stopping before unrelated fixes.
 // The deterministic-text fixture bypasses the OCR spelling branch in this production segment.
-const baselineSource = source.slice(generationStart, baselineEnd);
+// (2026-11-29) The AI audit now runs after the deterministic fixes of steps 4a-4c, so its own
+// statements are taken from there; the fixes between the two audits are not run here.
+const aiBaselineStart = source.indexOf('      // ── Step 3b (run here):', baselineEnd);
+const aiBaselineEnd = source.indexOf('      // Establish all three evidence sources before the fix loop.', aiBaselineStart);
+if (aiBaselineStart < 0 || aiBaselineEnd < aiBaselineStart) throw new Error('Baseline AI audit extraction boundaries changed');
+const baselineSource = source.slice(generationStart, baselineEnd) + source.slice(aiBaselineStart, aiBaselineEnd);
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 const prose = '<h1>Guía para familias</h1><p>Este documento explica cómo solicitar apoyo para estudiantes.</p>';
 
@@ -108,6 +113,16 @@ describe('generated language reaches the first axe and AI audits', () => {
     const result = await captureInitialAudits('ar', true);
     expectBothAudits(result, 'ar', 'rtl');
     expect(result.isRtlLang).toHaveBeenCalledWith('ar');
+  });
+  it('runs the AI baseline audit after the deterministic fixes and before the fix loop', () => {
+    // Its findings must describe the HTML that fix pass 1 receives (2026-11-29).
+    const at = text => { const index = source.indexOf(text, generationStart); if (index < 0) throw new Error('Missing anchor: ' + text); return index; };
+    const audit = at("{ trigger: 'primary-baseline-verification' }");
+    for (const step of ['// ── Step 4a:', '// ── Step 4b: Deterministic contrast fix', 'accessibleHtml = runDeterministicWcagFixes(accessibleHtml);', '// ── Step 4c: Deterministic list-structure fix']) {
+      expect(at(step)).toBeLessThan(audit);
+    }
+    expect(audit).toBeLessThan(at('const _loopOut = await _runMainFixLoop({ accessibleHtml, verification,'));
+    expect(source.split("{ trigger: 'primary-baseline-verification' }")).toHaveLength(2);
   });
   it('preserves an existing same-language region when the audit reports only its base', () => {
     const apply = new Function('_auditResult', 'warnLog', 'isRtlLang', helperSource + '\nreturn _applyDetectedLang;')(

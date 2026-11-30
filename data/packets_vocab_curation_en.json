@@ -142350,11 +142350,13 @@
       "senses": {
         "bonds|n|2": {
           "verdict": "fixed",
-          "def": "When a person is in ___, they are a prisoner or enslaved",
-          "reason": "Neutral wording: the source used \"he\" for anyone."
+          "def": "Ropes or chains tied around a person so that they cannot get free",
+          "reason": "Plain meaning with no blank, 2026-11-29: the old wording (\"When a person is in ___, ...\") gave no clue in Meaning to word; the source also used \"he\" for anyone.",
+          "example": "The rescuers cut the bonds around the hiker's wrists.",
+          "exampleEdited": true
         }
       },
-      "note": "2026-11-28 meaning fixes: only the senses listed here were checked; the others are still unchecked."
+      "note": "2026-11-28 meaning fixes, reworded 2026-11-29: only the senses listed here were checked; the others are still unchecked."
     },
     "relieve": {
       "batch": 86,

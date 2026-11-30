@@ -198,8 +198,9 @@ describe('Wave 64 — Interactive Clock & Elapsed Time (manip_clock)', () => {
     }
     expect(M.EXTRA_CSS).toContain('.clk-hops button{min-width:48px;min-height:44px;');
 
-    // Polite aria-live readout
-    expect(t.q('[data-clk-readout]').getAttribute('aria-live')).toBe('polite');
+    // 2026-11-29: the readout is not a live region. Every change is sent to ctx.announce (the page's one polite
+    // status line), so a live readout was said twice (tests/packets_round2_player_a11y_2026_11_29.test.js).
+    expect(t.q('[data-clk-readout]').hasAttribute('aria-live')).toBe(false);
 
     // Digital readout starts visible in Practice and toggles cleanly
     const dig = t.q('[data-clk-digital]');
@@ -327,8 +328,8 @@ describe('Wave 64 — Interactive Clock & Elapsed Time (manip_clock)', () => {
     t.q('[data-clk-hop="15"]').click();
     t.q('[data-mn-submit]').click();
 
-    t.q('[data-teacher] [data-qr-toggle]').click();
-    const dec = Q.unsealResult(t.q('[data-teacher] [data-qr-code]').textContent.trim(), kp.secretKey);
+    // 2026-11-29: the QR code is drawn at once on the student's done card, outside the teacher's fold.
+    const dec = Q.unsealResult(t.q('[data-qr-code]').textContent.trim(), kp.secretKey);
     expect(dec.ok).toBe(true);
     expect(dec.result.score.itemsCorrect).toBe(1);
     expect(dec.result.score.itemsAttempted).toBe(2);
@@ -469,8 +470,8 @@ describe('Wave 64 — Area Model & Multiplication Arrays (manip_area_model)', ()
     t.q('[data-am-total]').value = '84';
     t.q('[data-mn-submit]').click();
 
-    t.q('[data-teacher] [data-qr-toggle]').click();
-    const dec = Q.unsealResult(t.q('[data-teacher] [data-qr-code]').textContent.trim(), kp.secretKey);
+    // 2026-11-29: the QR code is drawn at once on the student's done card, outside the teacher's fold.
+    const dec = Q.unsealResult(t.q('[data-qr-code]').textContent.trim(), kp.secretKey);
     expect(dec.ok).toBe(true);
     expect(dec.result.score.itemsCorrect).toBe(2);
     expect(dec.result.score.itemsAttempted).toBe(2);

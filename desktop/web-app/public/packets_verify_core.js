@@ -1045,11 +1045,11 @@
       if (isObject(m.qr)) {
         var qrFp = show(m.qr.keyFingerprint, 32), qrAlg = show(m.qr.algorithm, 80);
         var dataQr = lesson && isObject(L.qr) ? L.qr : null;
-        var qrKeyOk = !!(dataQr && typeof dataQr.k === 'string' && /^AFPK1\.[A-Za-z0-9_-]{40,50}$/.test(dataQr.k) && show(dataQr.fp, 32) === qrFp);
+        var qrKeyOk = !!(dataQr && typeof dataQr.k === 'string' && (/^AFPK1\.[A-Za-z0-9_-]{40,50}$/.test(dataQr.k) || /^AFPK2\.[A-Za-z0-9_-]{20,30}\.[A-Za-z0-9_-]{40,50}$/.test(dataQr.k)) && show(dataQr.fp, 32) === qrFp);
         claim('sealed-qr', 'sealed QR results',
           'enabled for teacher key ' + (qrFp || '(none)') + (qrAlg ? ' (' + qrAlg + ')' : '') + ', with no internet connection.',
           qrKeyOk
-            ? 'The data block holds the matching AFPK1 public key (Key ID ' + qrFp + ') and the script encrypts results locally with no network access.'
+            ? 'The data block holds the matching lock-only public key (Key ID ' + qrFp + ') and the script encrypts results locally with no network access.'
             : 'The data block does not match the teacher QR key declared in the manifest.',
           qrKeyOk && closed ? AGREE : DIFFERS, LOOK);
       }

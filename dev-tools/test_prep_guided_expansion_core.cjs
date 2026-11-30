@@ -154,6 +154,10 @@ const feedbackCode = String.raw`
           + ' assigns the supporting rationale to a response it does not describe.';
       }
       if (principle) output += ' ' + principle;
+    } else if (taskForm === 'evidence-comparison' && item.taskFormVersion === 'evidence-comparison-parallel-v2') {
+      // v2 writes one specific explanation per distractor (reversed verdict, swapped evidence,
+      // self-defeating evidence). Keep it; the v1 sentence below would misdescribe two of them.
+      output = feedbackRaw(item.choiceRationales[index]);
     } else if (taskForm === 'evidence-comparison') {
       const wrongResp = quotedChoiceLead ? quotedChoiceLead[1] : cleanChoice.replace(/\s+is better supported:.*$/i, '').replace(/^["\u201c]|["\u201d]$/g, '');
       const safeRat = removeKeyEcho(rationale, key, 'the accurately aligned comparison');

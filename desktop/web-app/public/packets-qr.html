@@ -62,21 +62,22 @@
   </div>
 <details class="proof">
   <summary class="wrap">
-    <span class="proof-line">This page runs without AI. No account. Keys, files and scanned QR codes stay in this browser tab.</span>
+    <span class="proof-line">This page runs without AI. No account. Your QR password stays in this tab only. Files and scanned QR codes stay in this tab.</span>
     <span class="proof-open proof-open-closed">See the details</span>
     <span class="proof-open proof-open-opened">Hide the details</span>
   </summary>
   <div class="wrap proof-body">
     <ul>
-      <li>Your teacher key is made in this tab. It has two parts: a public part, which goes into student files and can only lock results, and a private part, which only you keep and which unlocks them.</li>
+      <li>With a QR password (the usual way): when you make a file, a lock-only key is made from your password and only that key goes into the student file. Here, the same password makes the unlocking key again, in this tab's memory only. The password and the unlocking key are never saved, in the file or in this browser, so they are gone when you close the tab, and a forgotten password cannot be recovered.</li>
+      <li>With a teacher key file (step 1, for older files): the key has two parts, a public part, which goes into student files and can only lock results, and a private part, which only you keep and which unlocks them.</li>
       <li>A code is locked, not signed. Only your private key can read it, and a code that was changed or cut short is refused. It does not prove which student made it, any more than a results file does.</li>
-      <li>For IT staff, the methods are standard ones: X25519, HKDF-SHA-256 and ChaCha20-Poly1305.</li>
-      <li>Each student QR code holds locked data that starts with <code>AFQR1:</code>. It is not a web link. A phone camera that reads it shows only scrambled letters; only your private key file unlocks it.</li>
+      <li>For IT staff, the methods are standard ones: X25519, HKDF-SHA-256 and ChaCha20-Poly1305, and for a QR password PBKDF2-HMAC-SHA-256 with 600,000 rounds and a random 16-byte salt made when the QR password is set up.</li>
+      <li>Each student QR code holds locked data that starts with <code>AFQR1:</code>. It is not a web link. A phone camera that reads it shows only scrambled letters; only your QR password (or, for an older file, your private key file) unlocks it.</li>
       <li>Every question the student was given is in the code and is counted. A long result leaves some details out to fit (the time on each question, or the words of some questions), and this page says so for that student. A result too long for one code is not shown as a code: the student saves the results file instead.</li>
       <li>Nothing is sent. This page cannot connect to anything: the rule below tells the browser to refuse every connection, and the browser enforces it.</li>
       <li>Reading a QR code happens in this tab. Where the browser has no QR reader of its own (Chrome and Edge on Windows, Safari on an iPad or iPhone, Firefox), the page uses jsQR, an open-source QR reader (Apache-2.0) kept on this site.</li>
       <li>The camera is never turned on unless you press <strong>Start camera</strong>. Video stays in memory in this tab and stops as soon as you press <strong>Stop camera</strong> or leave this page.</li>
-      <li>Scanned student results stay in this tab only and are cleared when you close it. Your reusable browser Class Key is kept in this browser's local storage (IndexedDB) so you can turn on <strong>Show QR code at end</strong> in any maker without pasting keys; press <strong>Forget browser class key</strong> to remove it at any time. If you press <strong>Open in Add up results</strong>, the results pass through this site's storage in this browser and are removed when <strong>Add up results</strong> reads them. If that page never opens, the copy stays in this browser until the next time a file is handed over.</li>
+      <li>Scanned student results stay in this tab only and are cleared when you close it. Your QR password is never kept. A teacher key you make or load in step 1 is kept in this browser's local storage (IndexedDB), both the public part and the private part, so this page can open codes from files made with it without the key file; press <strong>Forget key in this browser</strong> to remove it at any time. If you press <strong>Open in Add up results</strong>, the results pass through this site's storage in this browser and are removed when <strong>Add up results</strong> reads them. If that page never opens, the copy stays in this browser until the next time a file is handed over.</li>
       <li>Use a school-managed computer or tablet when collecting student results, and store any saved private key file in your private school folder.</li>
       <li>This page runs without AI. There are no cookies and nothing to sign in to.</li>
       <li>This page loads eleven files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-qr.css</code>), seven scripts (<code>packets-page.js</code>, <code>packets_qr_crypto.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packets_zip.js</code>, <code>packets_handoff.js</code>, <code>vendor/jsqr-1.4.0.js</code>, <code>packets-qr.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
@@ -92,7 +93,7 @@
 <main id="main" tabindex="-1" class="qr-page">
   <div class="wrap wrap-narrow">
     <h1>Collect by sealed QR</h1>
-    <p class="qr-lead">Collect results at your desk without students handing in files. Turn on <strong>Show QR code at end</strong> when making any file — this browser keeps your class key automatically, so you can open this page and scan right away.</p>
+    <p class="qr-lead">Collect results without students handing in files. When you make a file, turn on <strong>Show QR code at end</strong> in the last step and pick a QR password. Then, on any computer or iPad, go to <a href="#step-collect">step 3</a>, type the same password and scan each student. Steps 1 and 2 are only for files made with a teacher key file.</p>
     <p class="note qr-device-note"><strong>School-managed devices only:</strong> Scan and hold student results on a school-managed laptop or tablet, not a personal phone. Each QR code is locked data (not a web link) and stays inside this tab.</p>
 
     <div class="qr-demo-bar">
@@ -183,7 +184,7 @@
           <button type="button" class="btn" id="clear-key">Clear key from tab</button>
           <button type="button" class="btn" id="forget-browser-key" hidden>Forget key in this browser</button>
         </div>
-        <p id="key-save-hint" class="hint">Save the private key file in your private teacher folder if you plan to scan results later or in a new tab. Closing this tab clears the key from memory.</p>
+        <p id="key-save-hint" class="hint">This browser could not keep this key, so it is only in this tab. Press Save private key (.json) and put the file in your private teacher folder before you close the tab. Without the private key, nobody can read the results.</p>
       </div>
       <p id="key-status" class="qr-status" role="status" hidden></p>
     </section>
@@ -193,7 +194,7 @@
         <span class="qr-badge" aria-hidden="true">2</span>
         <div>
           <h2 id="step-seal-title">Attach your key to practice files and checks</h2>
-          <p class="qr-step-sub">Drop a practice file or check (.html), or a .zip of them (made by Windows, a Mac, Drive or AlloFlow). Each file still refuses every connection (its rule says <code>connect-src 'none'</code>) and gains a <strong>Show sealed QR for teacher</strong> button at the end. A file made with an older version of AlloFlow has to be made again first; the list below says so.</p>
+          <p class="qr-step-sub">Drop a practice file or check (.html), or a .zip of them (made by Windows, a Mac, Drive or AlloFlow). Each file still refuses every connection (its rule says <code>connect-src 'none'</code>) and shows a QR code for you on its last screen. A file made with an older version of AlloFlow has to be made again first; the list below says so.</p>
         </div>
       </div>
 
@@ -222,8 +223,17 @@
         <span class="qr-badge" aria-hidden="true">3</span>
         <div>
           <h2 id="step-collect-title">Scan or paste each student's QR code</h2>
-          <p class="qr-step-sub">At the end of a file, open <strong>Show my teacher</strong> (or <strong>For the teacher</strong> on a check) and press <strong>Show sealed QR for teacher</strong>.</p>
+          <p class="qr-step-sub">Each student sees a QR code on the last screen of their file. Type your QR password, press <strong>Start camera</strong> and hold up one screen after another. The camera stays on, and each student is added to the list below.</p>
         </div>
+      </div>
+
+      <div class="qr-unlock-box" id="unlock-box">
+        <label for="unlock-password">QR password (the one you picked when you made the files)</label>
+        <div class="qr-pub-row">
+          <input type="password" id="unlock-password" autocomplete="off" spellcheck="false" autocapitalize="off" data-unlock-password>
+          <button type="button" class="btn btn-small" id="unlock-show" aria-pressed="false">Show</button>
+        </div>
+        <p class="hint" id="unlock-hint">Capital letters do not matter. The password stays in this tab only and is gone when you close it. Codes from files made with a teacher key file open with the key in step 1 instead.</p>
       </div>
 
       <div class="qr-collect-methods">
@@ -235,17 +245,17 @@
             <button type="button" class="btn" id="qr-img-btn">Scan QR photo</button>
             <input type="file" id="qr-img-file" multiple accept="image/*" aria-label="QR code image files" hidden>
           </div>
-          <label class="qr-check-opt"><input type="checkbox" id="cam-sound"> Play a short chime when a scan succeeds</label>
+          <label class="qr-check-opt"><input type="checkbox" id="cam-sound" checked> Beep when a scan succeeds (tablets and phones that can vibrate also buzz)</label>
           <div id="cam-box" class="qr-cam-box" hidden>
             <video id="cam-video" class="qr-video" playsinline muted></video>
             <p id="cam-toast" class="qr-cam-toast" role="status" hidden></p>
-            <p class="hint">Hold the student's screen close, so the code fills most of the picture, and keep it still for a moment. Each new student is unlocked by itself.</p>
+            <p class="hint">Hold the student's screen close, so the code fills most of the picture, and keep it still for a moment. Each new student is unlocked by itself. A student scanned twice is flagged, not counted twice.</p>
           </div>
         </div>
 
         <div class="qr-method">
           <h3><label for="code-input">Paste sealed code (works in every browser)</label></h3>
-          <p class="hint">If the student pressed <strong>Copy sealed code</strong> (starting with <code>AFQR1:</code>), paste one or more codes below.</p>
+          <p class="hint">If a QR code will not scan, the student opens <strong>If the scan does not work</strong> and copies the code (it starts with <code>AFQR1:</code>). Paste one or more codes below.</p>
           <textarea id="code-input" class="qr-textarea" rows="3" spellcheck="false" placeholder="AFQR1:..."></textarea>
           <div class="qr-actions">
             <button type="button" class="btn btn-primary" id="code-add">Unlock and add</button>

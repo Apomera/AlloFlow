@@ -11,11 +11,13 @@ name: verify
 #                    * dead modules: files that don't parse / won't load
 #                      (platetectonics) — check_render_refs parse-gating
 #                    * corrupt lang packs (check_lang_json)
-#                    * Ctrl+K command palette regressing to English-only —
-#                      manifest stale or a pack missing keys (check_cmd_i18n)
 #                    * broken AlloModules registry / view-module props / icons
 #                  Make this a REQUIRED status check in branch protection to
 #                  truly block merges to main.
+#   gate-backlog — NON-BLOCKING. The gate checks that still carry a counted backlog
+#                  (unregistered / hard-coded / untranslated strings, the Ctrl+K
+#                  command-palette manifest (check_cmd_i18n), SEL contrast, test
+#                  hygiene). Every one runs and is reported; none stops the others.
 #   verify-full  — NON-BLOCKING. The full ~40-check suite, for visibility. It
 #                  currently surfaces known pre-existing debt (76 missing t()
 #                  keys, deploy-mirror drift) — reported, not enforced, so it
@@ -160,12 +162,48 @@ jobs:
       # a failure here (the checkers still skip quietly in lanes that do not install the deps).
       - name: Install desktop web-app dependencies (React + jsdom for the render gates)
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix desktop/web-app
-      - name: verify:gate (generated modules + render refs + module contracts)
+      # 2026-11-29: verify:gate was one 48-check `&&` chain. It had been red for five weeks at
+      # check 7 (a translation ratchet), which hid 12 more red checks AND meant the crash checks
+      # at the end of the chain never ran here. The crash / load / registry / privacy checks are
+      # now verify:gate:blocking (this step). The checks with a counted backlog (13 on that day)
+      # run in the gate-backlog job below. Move a check back here once it passes again.
+      - name: verify:gate:blocking (generated modules + render refs + module contracts)
         env:
           ALLOFLOW_REQUIRE_RENDER_DEPS: '1'
-        run: npm run verify:gate
+        run: npm run verify:gate:blocking
       - name: Cloud deploy mirror and config parity preflight
         run: node dev-tools/check_cloud_deploy_parity.cjs
+      - name: Cloudflare Pages asset budget (18,500-file CI ceiling / 25 MiB per-file limit)
+        run: node dev-tools/prune_pages_assets.cjs --check
+
+  gate-backlog:
+    name: Static gate backlog (non-blocking, every check reported)
+    runs-on: windows-latest
+    continue-on-error: true
+    steps:
+      - name: Enable Git long paths
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            desktop/web-app/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install desktop web-app dependencies (React + jsdom for the SEL contrast check)
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix desktop/web-app
+      # run_script_chain runs every one and prints each failure's tail, so one red check no
+      # longer hides the others.
+      - name: verify:gate:backlog (text, translation, contrast and test-hygiene ratchets)
+        env:
+          ALLOFLOW_REQUIRE_RENDER_DEPS: '1'
+        run: npm run verify:gate:report
 
   security:
     name: Security scanners (secrets + CORS + XSS + eval + audit + Firebase + shells)

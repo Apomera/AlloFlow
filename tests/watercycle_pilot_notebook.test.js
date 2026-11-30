@@ -9,7 +9,7 @@ const WATER_CYCLE_PATHS = [
 function loadNotebook(filePath) {
   const source = readFileSync(filePath, 'utf8');
   const start = source.indexOf('  var WC_PILOT_UNIT_M =');
-  const exportAt = source.indexOf('  window.WaterCyclePilotKernel = {');
+  const exportAt = source.indexOf('window.WaterCyclePilotKernel = {');
   expect(start, 'pilot start marker missing in ' + filePath).toBeGreaterThan(-1);
   expect(exportAt, 'pilot export missing in ' + filePath).toBeGreaterThan(start);
   const end = source.indexOf('\n  };', exportAt);

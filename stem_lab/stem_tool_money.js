@@ -110,6 +110,9 @@ window.StemLab = window.StemLab || {
       '[data-stem-tool-shell="moneyMath"] button:hover .allo-money-art{box-shadow:0 7px 15px rgba(15,23,42,0.30),0 2px 4px rgba(15,23,42,0.18),inset 0 1px 1.5px rgba(255,255,255,0.88),inset 0 -1px 2px rgba(15,23,42,0.26)!important}',
       '[data-stem-tool-shell="moneyMath"] .allo-money-beacon-halo{transform-box:fill-box;transform-origin:center;animation:allo-money-beacon-pulse 2.6s ease-in-out infinite}',
       '[data-money-root] :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}',
+      '@keyframes allo-money-countup-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}',
+      '[data-money-root] .allo-money-countup-piece{animation:allo-money-countup-in 340ms ease-out backwards}',
+      '@media (prefers-reduced-motion: reduce){[data-money-root] .allo-money-countup-piece{animation:none!important}}',
       '[data-money-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #059669;outline-offset:2px}',
       '.theme-contrast [data-stem-tool-shell="moneyMath"] .allo-money-placed-piece,.theme-contrast [data-stem-tool-shell="moneyMath"] .allo-money-beacon-halo{animation:none!important}',
       '.theme-contrast [data-stem-tool-shell="moneyMath"] button:hover .allo-money-art{box-shadow:none!important}',
@@ -325,7 +328,171 @@ window.StemLab = window.StemLab || {
       backUnits: roundRatio(backNumerator, backDenominator) };
   }
 
-  window.MoneyMathLearning = { exchangeModel: moneyExchangeModel, cashierModel: moneyCashierModel, changeJourney: moneyChangeJourney, percentModel: moneyPercentModel, budgetModel: moneyBudgetModel, budgetTransfer: moneyBudgetTransfer };
+  // ── Picture geometry (2026-11-29). Pure functions of model output; tests/money_visuals_1129.test.js ──
+  // A "nice" axis step (1, 2, 2.5 or 5 times a power of ten) for 0..max.
+  function moneyNiceStep(max, ticks) {
+    if (!(max > 0) || !Number.isFinite(max)) return 1;
+    var raw = max / Math.max(1, ticks || 4), mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
+  }
+  // Number line from the price to the amount paid (minor units), with the guide's jumps and the student's tray.
+  function moneyChangeLine(journey, trayUnits, stepCount, width) {
+    if (!journey || !journey.ok || !Array.isArray(journey.steps)) return null;
+    var W = width || 320, x0 = 30, x1 = W - 30;
+    var tray = Math.max(0, Math.round(Number(trayUnits) || 0));
+    var hi = Math.max(journey.end, journey.start + tray), span = hi - journey.start;
+    var x = function(u) { return span > 0 ? x0 + (u - journey.start) / span * (x1 - x0) : x0; };
+    var shown = Math.max(0, Math.min(journey.steps.length, Math.floor(Number(stepCount) || 0)));
+    var jumps = journey.steps.slice(0, shown).map(function(s) { return { from: s.from, to: s.to, add: s.add, xa: x(s.from), xb: x(s.to) }; });
+    return { width: W, x0: x0, x1: x1, start: journey.start, end: journey.end, due: journey.due, tray: tray,
+      xStart: x(journey.start), xEnd: x(journey.end), xTray: x(journey.start + tray),
+      trayMatches: tray === journey.due, jumps: jumps, reached: jumps.length ? jumps[jumps.length - 1].to : journey.start };
+  }
+  // The tool's greedy change pieces, counted UP from the price smallest first. Long runs are grouped.
+  function moneyCountUpPieces(startUnits, pieces, cap) {
+    var list = (Array.isArray(pieces) ? pieces : []).filter(function(p) { return p && p.units > 0 && p.count > 0 && Number.isInteger(p.count); }).slice().sort(function(a, b) { return a.units - b.units; });
+    var total = list.reduce(function(sum, p) { return sum + p.count; }, 0), grouped = total > (cap || 24), cur = Math.round(Number(startUnits) || 0), out = [];
+    list.forEach(function(p) {
+      var n = grouped ? 1 : p.count;
+      for (var i = 0; i < n; i++) {
+        var count = grouped ? p.count : 1;
+        out.push({ units: p.units, count: count, isBill: !!p.isBill, name: p.name, definition: p.definition, from: cur, to: cur + p.units * count });
+        cur += p.units * count;
+      }
+    });
+    return { pieces: out, end: cur, added: cur - Math.round(Number(startUnits) || 0), grouped: grouped };
+  }
+  // Part-whole bars for a tip or discount, from moneyPercentModel output (all in minor units).
+  function moneyPercentPicture(model, diners) {
+    if (!model || !model.ok) return null;
+    var pct = Math.max(0, Math.min(100, Number(model.percent) || 0));
+    var cells = []; for (var i = 0; i < 100; i++) cells.push(Math.max(0, Math.min(1, pct - i)));
+    if (model.mode === 'tip') {
+      var n = Math.max(1, Math.floor(Number(model.diners || diners) || 1)), whole = 100 + pct;
+      var shares = []; for (var k = 0; k < n; k++) shares.push({ index: k, a: k / n, b: (k + 1) / n, units: k < model.lowerCount ? model.low : model.high });
+      return { mode: 'tip', percent: pct, cells: cells, billFrac: 100 / whole, tipFrac: pct / whole, bill: model.original, tip: model.part, total: model.total, shares: shares,
+        sharesSum: shares.reduce(function(sum, s) { return sum + s.units; }, 0) };
+    }
+    var o = model.original, f = function(u) { return o > 0 ? u / o : 0; };
+    return { mode: 'discount', percent: pct, cells: cells, original: o, off: model.part, afterPercent: model.afterPercent, coupon: model.coupon, final: model.total,
+      offFrac: f(model.part), couponFrac: f(model.coupon), finalFrac: f(model.total) };
+  }
+  // Line chart frame: maps every series point and builds money / x ticks. Null for values the picture cannot honestly draw.
+  function moneyLineChart(series, opts) {
+    opts = opts || {};
+    var W = opts.width || 320, H = opts.height || 190, L = opts.left || 58, R = opts.right || 12, T = opts.top || 12, B = opts.bottom || 30;
+    var all = []; (series || []).forEach(function(s) { (s || []).forEach(function(p) { all.push(p); }); });
+    if (!all.length || !all.every(function(p) { return p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.y >= 0 && p.y <= 1e12; })) return null;
+    var xs = all.map(function(p) { return p.x; }), xMin = Math.min.apply(null, xs), xMax = Math.max.apply(null, xs);
+    if (xMax === xMin) xMax = xMin + 1;
+    var top = Math.max.apply(null, all.map(function(p) { return p.y; })), step = moneyNiceStep(top || 1, 4), yMax = Math.max(step, Math.ceil(top / step - 1e-9) * step);
+    var sx = function(x) { return L + (x - xMin) / (xMax - xMin) * (W - L - R); };
+    var sy = function(y) { return T + (1 - y / yMax) * (H - T - B); };
+    var yTicks = []; for (var v = 0; v <= yMax + step / 1000; v += step) yTicks.push({ v: v, y: sy(v) });
+    var xStep = Math.max(1, Math.round(moneyNiceStep(xMax - xMin, 5))), xTicks = [xMin];
+    for (var t = Math.ceil(xMin / xStep) * xStep; t < xMax; t += xStep) if (t > xMin && (t - xMin) / (xMax - xMin) > 0.08 && (xMax - t) / (xMax - xMin) > 0.08) xTicks.push(t);
+    xTicks.push(xMax);
+    return { width: W, height: H, left: L, right: R, top: T, bottom: B, xMin: xMin, xMax: xMax, yMax: yMax, step: step, sx: sx, sy: sy, baseY: sy(0),
+      pts: (series || []).map(function(s) { return (s || []).map(function(p) { return { x: p.x, y: p.y, sx: sx(p.x), sy: sy(p.y) }; }); }),
+      yTicks: yTicks, xTicks: xTicks.map(function(x) { return { v: x, x: sx(x) }; }) };
+  }
+  // One year of the compound table split into whole-unit parts that add up exactly to the rounded columns shown.
+  function moneyGrowthParts(row, principal) {
+    if (!row || ![row.compound, row.simple, principal].every(Number.isFinite)) return null;
+    var P = Math.round(principal), S = Math.round(row.simple), C = Math.round(row.compound);
+    return { year: row.year, principal: P, simpleInterest: S - P, extra: C - S, total: C, simple: S };
+  }
+  // Loan payments grouped into at most `maxBars` columns of interest + principal paid.
+  function moneyLoanColumns(years, maxBars) {
+    var list = (Array.isArray(years) ? years : []).filter(function(y) { return y && Number.isFinite(y.interest) && Number.isFinite(y.principal); });
+    if (!list.length) return null;
+    var size = Math.max(1, Math.ceil(list.length / (maxBars || 30))), cols = [];
+    for (var i = 0; i < list.length; i += size) {
+      var group = list.slice(i, i + size);
+      cols.push({ fromYear: group[0].year, toYear: group[group.length - 1].year, interest: group.reduce(function(s, y) { return s + y.interest; }, 0), principal: group.reduce(function(s, y) { return s + y.principal; }, 0), months: group.reduce(function(s, y) { return s + y.months; }, 0) });
+    }
+    var max = Math.max.apply(null, cols.map(function(c) { return c.interest + c.principal; }));
+    return { size: size, cols: cols, max: max > 0 ? max : 1, totalInterest: list.reduce(function(s, y) { return s + y.interest; }, 0), totalPrincipal: list.reduce(function(s, y) { return s + y.principal; }, 0) };
+  }
+
+  // Stacked bar: each part's share of the sum (minor units in, fractions out).
+  function moneyStackSegments(parts) {
+    var list = (Array.isArray(parts) ? parts : []).map(function(p) { var u = Math.round(Number(p)); return Number.isFinite(u) && u > 0 ? u : 0; });
+    var total = list.reduce(function(s, u) { return s + u; }, 0), cur = 0;
+    return { total: total, segs: list.map(function(u, i) { var a = total ? cur / total : 0; cur += u; return { index: i, units: u, a: a, b: total ? cur / total : 0 }; }) };
+  }
+  // Two aligned number lines for one conversion. Each tick is converted by moneyExchangeModel itself,
+  // and the most ticks (4, 2 or 1 gaps) whose labels do not overlap are kept.
+  function moneyExchangeScales(model, rates, opts) {
+    if (!model || !model.ok) return null;
+    opts = opts || {};
+    var W = opts.width || 320, x0 = opts.x0 == null ? 14 : opts.x0, x1 = W - x0, charW = opts.charW || 9, src = model.sourceUnits;
+    var fromLabel = opts.fromLabel || function(u) { return String(u / model.fromScale); };
+    var toLabel = opts.toLabel || function(u) { return String(u / model.toScale); };
+    var build = function(n) {
+      var seen = {}, out = [];
+      for (var k = 0; k <= n; k++) {
+        var units = Math.round(src * k / n);
+        if (seen[units]) continue;
+        seen[units] = true;
+        var m = moneyExchangeModel(units / model.fromScale, model.from, model.to, rates);
+        if (!m.ok) return null;
+        out.push({ fromUnits: units, toUnits: m.targetUnits, rounded: m.rounded, x: src > 0 ? x0 + units / src * (x1 - x0) : x0,
+          fromText: fromLabel(units), toText: toLabel(m.targetUnits, m.rounded) });
+      }
+      return out;
+    };
+    var fits = function(ticks) {
+      var ext = function(t, i, text) { var w = text.length * charW; return i === 0 ? [t.x, t.x + w] : i === ticks.length - 1 ? [t.x - w, t.x] : [t.x - w / 2, t.x + w / 2]; };
+      for (var i = 1; i < ticks.length; i++) {
+        if (ext(ticks[i - 1], i - 1, ticks[i - 1].fromText)[1] + 6 > ext(ticks[i], i, ticks[i].fromText)[0]) return false;
+        if (ext(ticks[i - 1], i - 1, ticks[i - 1].toText)[1] + 6 > ext(ticks[i], i, ticks[i].toText)[0]) return false;
+      }
+      return true;
+    };
+    var ticks = null, gaps = 0;
+    if (src > 0) {
+      [4, 2, 1].some(function(n) { var t = build(n); if (t && (n === 1 || fits(t))) { ticks = t; gaps = n; return true; } return false; });
+    } else ticks = build(1);
+    if (!ticks || !ticks.length) return null;
+    return { width: W, x0: x0, x1: x1, gaps: gaps, ticks: ticks, end: ticks[ticks.length - 1] };
+  }
+  // A savings goal month by month, from the planner's own monthly deposit and its end-of-month compounding
+  // (balance = saved x (1 + r)^m + deposit x ((1 + r)^m - 1) / r). Minor units; the three parts add up to the balance.
+  function moneySavingsPath(target, have, months, ratePct, deposit, scale, maxCols) {
+    if (![target, have, months, ratePct, deposit].every(function(v) { return typeof v === 'number' && Number.isFinite(v); })) return null;
+    if (target <= 0 || have < 0 || ratePct < 0 || ratePct > 100 || deposit < 0 || !Number.isInteger(months) || months < 1 || months > 1200) return null;
+    scale = scale || 100;
+    var r = ratePct / 100 / 12, step = Math.max(1, Math.ceil(months / (maxCols || 24))), S = Math.round(have * scale);
+    var at = function(m) {
+      var g = Math.pow(1 + r, m), bal = r > 0 ? have * g + deposit * (g - 1) / r : have + deposit * m;
+      if (!Number.isFinite(bal) || bal > 1e12) return null;
+      var B = Math.round(bal * scale), I = Math.max(0, B - S - Math.round(deposit * m * scale));
+      return { month: m, saved: S, deposits: B - S - I, interest: I, balance: B };
+    };
+    var points = [];
+    for (var m = 0; m < months; m += step) points.push(at(m));
+    points.push(at(months));
+    if (points.some(function(p) { return !p; })) return null;
+    var targetUnits = Math.round(target * scale), last = points[points.length - 1];
+    return { step: step, points: points, target: targetUnits, max: Math.max(targetUnits, last.balance, 1), last: last, deposit: Math.round(deposit * scale) };
+  }
+  // The Compound tab's formula with yearly compounding, one row per year (rows[0] is the start).
+  function moneyCompoundRows(principal, ratePct, years) {
+    if (![principal, ratePct, years].every(Number.isFinite) || principal <= 0 || ratePct < 0 || !Number.isInteger(years) || years < 1 || years > 100) return null;
+    var rows = [];
+    for (var t = 0; t <= years; t++) rows.push({ year: t, balance: principal * Math.pow(1 + ratePct / 100, t) });
+    return rows;
+  }
+  // The Loans tab's payment formula: P x r(1 + r)^n / ((1 + r)^n - 1), r = APR / 12.
+  function moneyLoanTotals(amount, ratePct, months) {
+    if (![amount, ratePct, months].every(Number.isFinite) || amount <= 0 || ratePct < 0 || !Number.isInteger(months) || months < 1 || months > 1200) return null;
+    var r = ratePct / 100 / 12, g = Math.pow(1 + r, months), pay = r > 0 ? amount * (r * g) / (g - 1) : amount / months;
+    return { payment: pay, totalPaid: pay * months, totalInterest: pay * months - amount };
+  }
+
+  window.MoneyMathLearning = { exchangeModel: moneyExchangeModel, cashierModel: moneyCashierModel, changeJourney: moneyChangeJourney, percentModel: moneyPercentModel, budgetModel: moneyBudgetModel, budgetTransfer: moneyBudgetTransfer,
+    visuals: { niceStep: moneyNiceStep, changeLine: moneyChangeLine, countUpPieces: moneyCountUpPieces, percentPicture: moneyPercentPicture, lineChart: moneyLineChart, growthParts: moneyGrowthParts, loanColumns: moneyLoanColumns, stackSegments: moneyStackSegments, exchangeScales: moneyExchangeScales, savingsPath: moneySavingsPath, compoundRows: moneyCompoundRows, loanTotals: moneyLoanTotals } };
 
   window.StemLab.registerTool('moneyMath', {
     icon: '\uD83D\uDCB5', label: 'Money Math',
@@ -2583,7 +2750,7 @@ window.StemLab = window.StemLab || {
               var r = annualReturn / 100 / 12;
               var totalContrib = 0;
               var balance = 0;
-              var yearly = [{ age: startAge, balance: 0 }];
+              var yearly = [{ age: startAge, balance: 0, contributed: 0 }];
               var assumedAnnualSalary = (typeof d.retSalary === 'number' && d.retSalary > 0) ? d.retSalary : 60000;
               var maxMatchableMonthly = (assumedAnnualSalary / 12) * (Math.max(0, matchCap) / 100);
               for (var m = 0; m < years * 12; m++) {
@@ -2592,7 +2759,7 @@ window.StemLab = window.StemLab || {
                 var contrib = employeeContrib + employerContrib;
                 totalContrib += contrib;
                 balance = (balance + contrib) * (1 + r);
-                if ((m + 1) % 12 === 0) yearly.push({ age: startAge + Math.floor((m + 1) / 12), balance: balance });
+                if ((m + 1) % 12 === 0) yearly.push({ age: startAge + Math.floor((m + 1) / 12), balance: balance, contributed: totalContrib });
               }
               return { total: balance, contributed: totalContrib, growth: balance - totalContrib, yearly: yearly };
             };
@@ -2623,10 +2790,14 @@ window.StemLab = window.StemLab || {
             // Amortization highlights
             var loanAmort = [];
             var loanBal = loanAmt;
+            var loanYears = [];
             for (var mo = 1; loanHasValidInputs && mo <= loanTerm; mo++) {
               var intPmt = loanBal * loanR;
               var prinPmt = loanMonthly - intPmt;
               loanBal = Math.max(0, loanBal - prinPmt);
+              var loanYearIdx = Math.floor((mo - 1) / 12);
+              if (!loanYears[loanYearIdx]) loanYears[loanYearIdx] = { year: loanYearIdx + 1, interest: 0, principal: 0, months: 0 };
+              loanYears[loanYearIdx].interest += intPmt; loanYears[loanYearIdx].principal += prinPmt; loanYears[loanYearIdx].months += 1;
               if (mo === 1 || mo === Math.floor(loanTerm / 4) || mo === Math.floor(loanTerm / 2) || mo === Math.floor(loanTerm * 3 / 4) || mo === loanTerm) {
                 loanAmort.push({ month: mo, payment: loanMonthly, interest: intPmt, principal: prinPmt, balance: loanBal });
               }
@@ -2787,6 +2958,354 @@ window.StemLab = window.StemLab || {
               upd('changeFeedback', { ok: ok, key: changeKey, msg: changeFeedbackText(ok, !valid, amount) });
               if (ok && !changeSession.assisted) awardMoneyXPOnce('making-change', [currency, changePrice, changePaid], 15, 'making change');
             }
+            // ── Pictures (2026-11-29): drawn from the same model values as the numbers beside them ──
+            var vizMuted = ctx.isContrast ? '#ffffff' : ctx.isDark ? '#cbd5e1' : '#475569';
+            var vizWarm = ctx.isContrast ? '#00ffff' : ctx.isDark ? '#fbbf24' : '#b45309';
+            var vizRose = ctx.isContrast ? '#ff99ff' : ctx.isDark ? '#fda4af' : '#be123c';
+            var vizText = function(x, y, text, extra) { return h('text', Object.assign({ x: x, y: y, fill: moneyInk, fontSize: 15, fontWeight: 700 }, extra || {}), text); };
+            var vizHatch = function(id, color) { return h('pattern', { id: id, patternUnits: 'userSpaceOnUse', width: 6, height: 6, patternTransform: 'rotate(45)' }, h('rect', { width: 6, height: 6, fill: color, fillOpacity: ctx.isContrast ? 0 : 0.35 }), h('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: color, strokeWidth: 2.5 })); };
+            var vizWhole = function(v) { return cur.symbol + Math.round(v).toLocaleString(); };
+            var vizFigure = function(name, label, svgChildren, viewW, viewH, maxW) {
+              return h('svg', { role: 'img', 'aria-label': label, viewBox: '0 0 ' + viewW + ' ' + viewH, width: '100%', 'data-money-fig': name, style: { display: 'block', maxWidth: maxW || 520, height: 'auto', overflow: 'visible', margin: '0 auto' } }, svgChildren);
+            };
+            function renderChangeLinePicture(revealed) {
+              var line = moneyChangeLine(changeJourney, changeTrayTotal, changeSession.step, 320);
+              if (!line) return null;
+              var base = 72, money = function(units) { return fmt(units / changeScale); };
+              var label = __alloT('stem.money.viz_change_line_aria', 'Number line from the price to the amount paid.') + ' ' + money(line.start) + ' → ' + money(line.end) + '. ' +
+                (revealed ? __alloT('stem.money.change_due', 'Change due') + ': ' + money(line.due) + '. ' : '') +
+                (line.jumps.length ? line.jumps.map(function(j) { return '+' + money(j.add); }).join(', ') + '. ' : '') +
+                (line.tray ? __alloT('stem.money.deep_price_plus_tray', 'Price + your tray: ') + money(line.start + line.tray) : '');
+              return h('div', { className: 'rounded-lg p-3 space-y-1', style: { background: moneySoft, color: moneyInk }, 'data-money-change-line-wrap': true },
+                vizFigure('change-line', label, [
+                  h('defs', { key: 'd' }, h('marker', { id: 'money-viz-arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, h('path', { d: 'M0,0 L10,5 L0,10 z', fill: moneyAccent }))),
+                  !line.jumps.length && h('g', { key: 'gap', 'data-money-change-gap': true },
+                    h('path', { d: 'M' + line.xStart + ',' + (base - 30) + ' L' + line.xStart + ',' + (base - 38) + ' L' + line.xEnd + ',' + (base - 38) + ' L' + line.xEnd + ',' + (base - 30), fill: 'none', stroke: moneyAccent, strokeWidth: 2 }),
+                    vizText((line.xStart + line.xEnd) / 2, base - 44, __alloT('stem.money.change_due', 'Change due') + ': ' + (revealed ? money(line.due) : '?'), { textAnchor: 'middle', fill: moneyAccent })),
+                  line.jumps.map(function(j, i) {
+                    var lift = i % 2 ? 26 : 44, mid = (j.xa + j.xb) / 2;
+                    return h('g', { key: 'j' + i, 'data-money-change-jump': i },
+                      h('path', { d: 'M' + j.xa + ',' + base + ' Q' + mid + ',' + (base - lift * 2) + ' ' + j.xb + ',' + base, fill: 'none', stroke: moneyAccent, strokeWidth: 2.5, markerEnd: 'url(#money-viz-arrow)' }),
+                      vizText(mid, base - lift - 6, '+' + money(j.add), { textAnchor: 'middle', fill: moneyAccent }));
+                  }),
+                  line.tray > 0 && h('rect', { key: 'tray', 'data-money-change-tray-bar': line.tray, x: line.xStart, y: base + 4, width: Math.max(2, line.xTray - line.xStart), height: 9, fill: moneyGreen, rx: 2 }),
+                  h('line', { key: 'base', x1: line.x0 - 8, y1: base, x2: line.x1 + 8, y2: base, stroke: moneyInk, strokeWidth: 2 }),
+                  [[line.xStart, money(line.start), __alloT('stem.money.price', 'Price')], [line.xEnd, money(line.end), __alloT('stem.money.viz_paid', 'Paid')]].map(function(m, i) {
+                    return h('g', { key: 'm' + i }, h('line', { x1: m[0], y1: base - 9, x2: m[0], y2: base + 9, stroke: moneyInk, strokeWidth: 2.5 }),
+                      vizText(m[0], base + 30, m[1], { textAnchor: i ? 'end' : 'start', dx: i ? 14 : -14 }), vizText(m[0], base + 46, m[2], { textAnchor: i ? 'end' : 'start', dx: i ? 14 : -14, fontWeight: 400 }));
+                  }),
+                  line.jumps.length > 0 && line.reached !== line.start && line.reached !== line.end && h('g', { key: 'r' }, h('circle', { cx: line.jumps[line.jumps.length - 1].xb, cy: base, r: 5, fill: moneyAccent }))
+                ], 320, 124, 420),
+                line.tray > 0 && h('p', { className: 'text-xs', 'data-money-change-tray-note': true }, __alloT('stem.money.viz_tray_bar', 'Green bar: your tray, counted up from the price. ') + money(line.start) + ' + ' + money(line.tray) + ' = ' + money(line.start + line.tray))
+              );
+            }
+            function renderCountUpStack() {
+              if (!changeJourney.ok || changeJourney.due <= 0) return null;
+              var stack = moneyCountUpPieces(changeJourney.start, changePieces.map(function(p) { return { units: p.units, count: p.count, isBill: p.isBill, name: p.name, definition: p.definition }; }));
+              if (!stack.pieces.length) return null;
+              var money = function(units) { return fmt(units / changeScale); };
+              return h('div', { className: 'space-y-2', 'data-money-countup': true },
+                h('p', { className: 'text-sm font-bold' }, __alloT('stem.money.viz_countup_title', 'Count up, smallest piece first:')),
+                h('ol', { className: 'flex flex-wrap items-end gap-2', 'data-money-countup-list': true, 'aria-label': __alloT('stem.money.viz_countup_title', 'Count up, smallest piece first:') },
+                  h('li', { className: 'rounded-lg px-2 py-1 text-sm font-bold', style: learningCard }, __alloT('stem.money.price', 'Price') + ' ' + money(changeJourney.start)),
+                  stack.pieces.map(function(p, i) {
+                    return h('li', { key: i, className: 'allo-money-countup-piece rounded-lg p-1 flex flex-col items-center text-xs font-bold', 'data-money-countup-piece': p.units * p.count, style: Object.assign({ animationDelay: (i * 380 + 150) + 'ms', minWidth: 58 }, learningCard) },
+                      h('span', { 'aria-hidden': true, style: { display: 'flex', alignItems: 'center', minHeight: 30 } }, p.definition ? (p.isBill ? renderBillVisual(p.definition, true) : renderCoinVisual(p.definition, true)) : null),
+                      h('span', null, '+' + (p.count > 1 ? p.count + ' × ' : '') + fmt(p.units / changeScale)),
+                      h('span', { style: { color: moneyAccent } }, '= ' + money(p.to)));
+                  })
+                ),
+                h('p', { className: 'text-sm', 'data-money-countup-sum': stack.added }, __alloT('stem.money.viz_countup_sum', 'Pieces added: ') + money(stack.added) + ' · ' + money(changeJourney.start) + ' + ' + money(stack.added) + ' = ' + money(stack.end)),
+                h('button', { type: 'button', className: 'rounded-lg px-3 py-2 text-sm', style: learningButton, onClick: function(event) {
+                  var list = event.currentTarget.parentNode.querySelectorAll('.allo-money-countup-piece');
+                  Array.prototype.forEach.call(list, function(el) { el.style.animationName = 'none'; void el.offsetWidth; el.style.animationName = ''; });
+                } }, __alloT('stem.money.viz_countup_replay', 'Count it up again'))
+              );
+            }
+            function renderPercentPicture(mode, revealed) {
+              var tip = mode === 'tip';
+              var model = moneyPercentModel(mode, tip ? d.tipBill : d.discOriginal, tip ? d.tipPct : d.discPercent, tip ? d.tipDiners : d.discCoupon || 0, changeScale);
+              var pic = moneyPercentPicture(model);
+              if (!pic) return null;
+              var money = function(units) { return fmt(units / changeScale); }, hid = '?';
+              var X = 120, BW = 196, partColor = tip ? vizWarm : vizRose, hatchId = 'money-viz-hatch-' + mode;
+              var grid = pic.cells.map(function(fill, i) {
+                var cx = 4 + (i % 10) * 10, cy = 22 + Math.floor(i / 10) * 10;
+                return h('g', { key: 'c' + i }, h('rect', { x: cx, y: cy, width: 9, height: 9, fill: 'none', stroke: moneyBorder, strokeWidth: 0.8 }),
+                  fill > 0 && h('rect', { x: cx, y: cy, width: 9 * fill, height: 9, fill: 'url(#' + hatchId + ')', stroke: partColor, strokeWidth: 0.8, 'data-money-percent-cell': true }));
+              });
+              var kids = [h('defs', { key: 'd' }, vizHatch(hatchId, partColor)), vizText(4, 14, pic.percent + __alloT('stem.money.viz_of_100', ' of 100'), { key: 'gt' })].concat(grid);
+              var label;
+              if (tip) {
+                var billW = BW * pic.billFrac, eachText = !revealed ? __alloT('stem.money.viz_each_share', 'Each share: ') + hid : model.higherCount === 0 ? __alloT('stem.money.viz_each_share', 'Each share: ') + money(model.low) : model.lowerCount + ' × ' + money(model.low) + ' + ' + model.higherCount + ' × ' + money(model.high);
+                kids = kids.concat([
+                  vizText(X, 14, __alloT('stem.money.viz_bill_plus_tip', 'Bill 100% + tip ') + pic.percent + '%', { key: 't1' }),
+                  h('rect', { key: 'b', x: X, y: 20, width: billW, height: 24, fill: moneySoft, stroke: moneyInk, strokeWidth: 1.5, 'data-money-viz-bill': pic.bill }),
+                  h('rect', { key: 'tp', x: X + billW, y: 20, width: BW - billW, height: 24, fill: 'url(#' + hatchId + ')', stroke: partColor, strokeWidth: 2, 'data-money-viz-tip': revealed ? pic.tip : '' }),
+                  vizText(X, 60, __alloT('stem.money.viz_bill', 'Bill ') + money(pic.bill), { key: 'bl' }),
+                  vizText(X + BW, 60, __alloT('stem.money.viz_tip', 'Tip ') + (revealed ? money(pic.tip) : hid), { key: 'tl', textAnchor: 'end', fill: partColor }),
+                  vizText(X, 84, __alloT('stem.money.viz_split', 'Split ') + pic.shares.length + __alloT('stem.money.viz_ways', ' ways') + (revealed ? ' · ' + money(pic.total) : ''), { key: 't2' }),
+                  pic.shares.map(function(s) { return h('rect', { key: 's' + s.index, x: X + BW * s.a, y: 90, width: BW * (s.b - s.a), height: 24, fill: s.index % 2 ? moneySoft : 'none', stroke: moneyInk, strokeWidth: 1.5, 'data-money-viz-share': revealed ? s.units : '' }); }),
+                  BW / pic.shares.length >= 14 && pic.shares.map(function(s) { return vizText(X + BW * (s.a + s.b) / 2, 107, String(s.index + 1), { key: 'sn' + s.index, textAnchor: 'middle', fontWeight: 400 }); }),
+                  vizText(X, 132, eachText, { key: 'each' })
+                ]);
+                label = __alloT('stem.money.viz_tip_aria', 'Tip picture.') + ' ' + pic.percent + __alloT('stem.money.viz_of_100', ' of 100') + ' = ' + pic.percent + '%. ' + __alloT('stem.money.viz_bill', 'Bill ') + money(pic.bill) + '. ' + __alloT('stem.money.viz_tip', 'Tip ') + (revealed ? money(pic.tip) : hid) + '. ' + __alloT('stem.money.viz_split', 'Split ') + pic.shares.length + __alloT('stem.money.viz_ways', ' ways') + '. ' + eachText;
+              } else {
+                var offW = BW * pic.offFrac, cpW = BW * pic.couponFrac;
+                kids = kids.concat([
+                  vizText(X, 14, __alloT('stem.money.viz_original', 'Original price'), { key: 't1' }),
+                  h('rect', { key: 'o', x: X, y: 20, width: BW, height: 24, fill: moneySoft, stroke: moneyInk, strokeWidth: 1.5, 'data-money-viz-original': pic.original }),
+                  vizText(X, 60, money(pic.original), { key: 'ol' }),
+                  vizText(X, 84, '−' + pic.percent + '%' + (pic.coupon > 0 ? ' ' + __alloT('stem.money.viz_then_coupon', 'then coupon') : ''), { key: 't2', fill: vizRose }),
+                  h('rect', { key: 'off', x: X, y: 90, width: offW, height: 24, fill: 'url(#' + hatchId + ')', stroke: vizRose, strokeWidth: 2, 'data-money-viz-off': revealed ? pic.off : '' }),
+                  cpW > 0 && h('rect', { key: 'cp', x: X + offW, y: 90, width: cpW, height: 24, fill: vizWarm, fillOpacity: vizFillOpacity(0.3), stroke: vizWarm, strokeWidth: 2, strokeDasharray: '4 3', 'data-money-viz-coupon': pic.coupon }),
+                  h('rect', { key: 'fin', x: X + offW + cpW, y: 90, width: Math.max(0, BW - offW - cpW), height: 24, fill: moneySoft, stroke: moneyInk, strokeWidth: 1.5, 'data-money-viz-final': revealed ? pic.final : '' }),
+                  vizText(X, 132, __alloT('stem.money.viz_off', 'Off: ') + (revealed ? '−' + money(pic.off) : hid), { key: 'offl', fill: vizRose }),
+                  pic.coupon > 0 && vizText(X, 150, __alloT('stem.money.viz_coupon_v2', 'Coupon: ') + '−' + money(pic.coupon), { key: 'cpl', fill: vizWarm }),
+                  vizText(X, pic.coupon > 0 ? 168 : 150, __alloT('stem.money.viz_pay', 'You pay: ') + (revealed ? money(pic.final) : hid), { key: 'pay' })
+                ]);
+                label = __alloT('stem.money.viz_discount_aria', 'Discount picture.') + ' ' + __alloT('stem.money.viz_original', 'Original price') + ' ' + money(pic.original) + '. −' + pic.percent + '%' + (revealed ? ' = −' + money(pic.off) : '') + '. ' + (pic.coupon > 0 ? __alloT('stem.money.viz_coupon', 'coupon ') + money(pic.coupon) + '. ' : '') + __alloT('stem.money.viz_pay', 'You pay: ') + (revealed ? money(pic.final) : hid);
+              }
+              return h('div', { className: 'rounded-xl p-3 space-y-2', style: learningCard, 'data-money-percent-picture': mode },
+                vizFigure(tip ? 'tip' : 'discount', label, kids, 320, tip ? 140 : (pic.coupon > 0 ? 176 : 158), 440),
+                h('p', { className: 'text-xs' }, revealed ? __alloT('stem.money.deep_percent_round_note', 'The bar shows the percentage of the original amount. Money labels follow the currency rounding used in this problem.') : __alloT('stem.money.viz_percent_hidden', 'Shaded squares and bars show the percent. Work out the money amounts, then check.'))
+              );
+            }
+            var vizPoly = function(pts) { return pts.map(function(p) { return p.sx.toFixed(1) + ',' + p.sy.toFixed(1); }).join(' '); };
+            var vizBand = function(upper, lower) { return 'M' + vizPoly(upper).split(' ').join(' L') + ' L' + vizPoly(lower.slice().reverse()).split(' ').join(' L') + ' Z'; };
+            var vizFillOpacity = function(o) { return ctx.isContrast ? 0 : o; };
+            function vizChart(series, opts) {
+              var chart = moneyLineChart(series, opts);
+              if (!chart) return null;
+              var widest = Math.max.apply(null, chart.yTicks.map(function(t) { return vizWhole(t.v).length; }));
+              var left = Math.max(48, 14 + widest * 9.1);
+              return left > chart.left + 0.5 ? moneyLineChart(series, Object.assign({}, opts, { left: left })) : chart;
+            }
+            function vizAxes(chart) {
+              return [
+                chart.yTicks.map(function(t) { return h('g', { key: 'y' + t.v }, h('line', { x1: chart.left, y1: t.y, x2: chart.width - chart.right, y2: t.y, stroke: moneyBorder, strokeWidth: t.v === 0 ? 1.5 : 0.6, strokeDasharray: t.v === 0 ? null : '2 3' }), vizText(chart.left - 5, t.y + 4, vizWhole(t.v), { textAnchor: 'end', fontWeight: 400 })); }),
+                chart.xTicks.map(function(t) { return vizText(t.x, chart.height - chart.bottom + 18, String(t.v), { key: 'x' + t.v, textAnchor: 'middle', fontWeight: 400 }); })
+              ];
+            }
+            var vizLegend = function(items) {
+              return h('div', { className: 'flex flex-wrap gap-x-4 gap-y-1 text-xs', 'aria-hidden': true }, items.map(function(item, i) {
+                return h('span', { key: i, className: 'inline-flex items-center gap-1' }, h('svg', { width: 26, height: 12, viewBox: '0 0 26 12' }, item.fill ? h('rect', { x: 1, y: 1, width: 24, height: 10, fill: item.color, fillOpacity: vizFillOpacity(0.35), stroke: item.color }) : h('line', { x1: 1, y1: 6, x2: 25, y2: 6, stroke: item.color, strokeWidth: item.w || 3, strokeDasharray: item.dash || null })), item.label);
+              }));
+            };
+            function renderCompoundChart() {
+              var rows = ciTable;
+              var chart = rows.length ? vizChart([rows.map(function(r) { return { x: r.year, y: r.compound }; }), rows.map(function(r) { return { x: r.year, y: r.simple }; }), rows.map(function(r) { return { x: r.year, y: ciPrincipal }; })], { width: 320, height: 196 }) : null;
+              if (!chart) return h('p', { role: 'status', className: 'text-sm rounded-lg p-3 mb-4', style: learningCard, 'data-money-fig-missing': 'compound' }, __alloT('stem.money.viz_chart_needs_values', 'The chart needs a principal and a rate of zero or more.'));
+              var comp = chart.pts[0], simp = chart.pts[1], prin = chart.pts[2], lastYear = rows[rows.length - 1].year;
+              var scrubRaw = Number(d.ciScrubYear), scrub = Number.isInteger(scrubRaw) ? Math.max(0, Math.min(lastYear, scrubRaw)) : lastYear;
+              var parts = moneyGrowthParts(rows[scrub], ciPrincipal), sxs = chart.sx(scrub);
+              var floor = [{ sx: chart.sx(chart.xMin), sy: chart.baseY }, { sx: chart.sx(chart.xMax), sy: chart.baseY }];
+              var readout = __alloT('stem.money.viz_year', 'Year ') + scrub + ': ' + vizWhole(parts.total) + ' = ' + vizWhole(parts.principal) + __alloT('stem.money.viz_put_in', ' put in') + ' + ' + vizWhole(parts.simpleInterest) + __alloT('stem.money.viz_interest_on_principal', ' interest on the principal') + ' + ' + vizWhole(parts.extra) + __alloT('stem.money.viz_interest_on_interest', ' interest earned on earlier interest');
+              return h('div', { className: 'rounded-xl p-3 mb-4 space-y-2', style: learningCard, 'data-money-compound-chart': true },
+                h('p', { className: 'text-sm font-bold' }, __alloT('stem.money.viz_compound_title', 'Balance each year: principal, simple interest and the extra from compounding')),
+                vizFigure('compound', __alloT('stem.money.viz_compound_aria', 'Line chart of the balance by year. Compound and simple interest start at the same principal.') + ' ' + readout, [
+                  h('path', { key: 'ap', d: vizBand(prin, floor), fill: vizMuted, fillOpacity: vizFillOpacity(0.16) }),
+                  h('path', { key: 'as', d: vizBand(simp, prin), fill: moneyGreen, fillOpacity: vizFillOpacity(0.22) }),
+                  ctx.isContrast && h('defs', { key: 'hd' }, vizHatch('money-viz-hatch-extra', moneyAccent)),
+                  h('path', { key: 'ac', d: vizBand(comp, simp), fill: ctx.isContrast ? 'url(#money-viz-hatch-extra)' : moneyAccent, fillOpacity: ctx.isContrast ? 1 : 0.3, 'data-money-compound-extra': true }),
+                  vizAxes(chart),
+                  h('polyline', { key: 'lp', points: vizPoly(prin), fill: 'none', stroke: vizMuted, strokeWidth: 1.5 }),
+                  h('polyline', { key: 'ls', points: vizPoly(simp), fill: 'none', stroke: moneyGreen, strokeWidth: 2.5, strokeDasharray: '6 4', 'data-money-line': 'simple' }),
+                  h('polyline', { key: 'lc', points: vizPoly(comp), fill: 'none', stroke: moneyAccent, strokeWidth: 3, 'data-money-line': 'compound' }),
+                  h('line', { key: 'sc', x1: sxs, y1: chart.top, x2: sxs, y2: chart.baseY, stroke: moneyInk, strokeWidth: 1.5, strokeDasharray: '3 3' }),
+                  h('circle', { key: 'dc', cx: comp[scrub].sx, cy: comp[scrub].sy, r: 4.5, fill: moneyAccent, stroke: moneySurface, strokeWidth: 1.5 }),
+                  h('circle', { key: 'ds', cx: simp[scrub].sx, cy: simp[scrub].sy, r: 4, fill: moneySurface, stroke: moneyGreen, strokeWidth: 2.5 })
+                ], 320, 196, 460),
+                vizLegend([{ color: moneyAccent, label: __alloT('stem.money.compound', 'Compound') }, { color: moneyGreen, dash: '6 4', label: __alloT('stem.money.simple', 'Simple') }, { color: vizMuted, fill: true, label: __alloT('stem.money.principal', 'Principal') }, { color: moneyGreen, fill: true, label: __alloT('stem.money.viz_simple_band', 'Interest on the principal') }, { color: moneyAccent, fill: true, label: __alloT('stem.money.viz_extra_label', 'Extra from compounding') }]),
+                h('p', { className: 'text-xs' }, __alloT('stem.money.viz_years_axis', 'Years run along the bottom. Money runs up the side.')),
+                h('label', { className: 'block text-sm font-bold' }, __alloT('stem.money.viz_look_year', 'Look at year: ') + scrub,
+                  h('input', { type: 'range', min: 0, max: lastYear, step: 1, value: scrub, 'aria-valuetext': __alloT('stem.money.viz_year', 'Year ') + scrub, onChange: function(e) { upd('ciScrubYear', parseInt(e.target.value, 10)); }, className: 'block w-full mt-1', style: { minHeight: 44, accentColor: moneyAccent } })),
+                h('p', { role: 'status', 'aria-live': 'polite', className: 'text-sm', 'data-money-compound-readout': JSON.stringify([parts.principal, parts.simpleInterest, parts.extra, parts.total]) }, readout)
+              );
+            }
+            function renderRetireChart() {
+              var early = retResult.yearly || [], late = retLateResult.yearly || [];
+              var pick = function(list, key) { return list.map(function(p) { return { x: p.age, y: p[key] }; }); };
+              var chart = early.length ? vizChart([pick(early, 'balance'), pick(early, 'contributed'), pick(late, 'balance'), pick(late, 'contributed')], { width: 320, height: 196 }) : null;
+              if (!chart) return null;
+              var eb = chart.pts[0], ec = chart.pts[1], lb = chart.pts[2], lc = chart.pts[3];
+              var maxTotal = Math.max(retResult.total, retLateResult.total, 1), BW = 300;
+              var bar = function(res, y, color, key) {
+                var cw = BW * Math.max(0, res.contributed) / maxTotal, gw = BW * Math.max(0, res.growth) / maxTotal;
+                return h('g', { key: key }, h('rect', { x: 10, y: y, width: cw, height: 20, fill: color, fillOpacity: vizFillOpacity(0.85), stroke: color, strokeWidth: 1.5, 'data-money-retire-contrib': Math.round(res.contributed) }),
+                  h('rect', { x: 10 + cw, y: y, width: gw, height: 20, fill: 'url(#money-viz-hatch-growth-' + key + ')', stroke: color, strokeWidth: 1.5, 'data-money-retire-growth': Math.round(res.growth) }));
+              };
+              var label = __alloT('stem.money.viz_retire_aria', 'Line chart of savings by age for two start ages.') + ' ' + 'Start at ' + retAge + ': ' + vizWhole(retResult.contributed) + ' + ' + vizWhole(retResult.growth) + ' = ' + vizWhole(retResult.total) + '. Start at ' + (retAge + 10) + ': ' + vizWhole(retLateResult.contributed) + ' + ' + vizWhole(retLateResult.growth) + ' = ' + vizWhole(retLateResult.total) + '.';
+              return h('div', { className: 'rounded-xl p-3 mb-4 space-y-2', style: learningCard, 'data-money-retire-chart': true },
+                h('p', { className: 'text-sm font-bold' }, __alloT('stem.money.viz_retire_title', 'Savings by age: money put in (dashed) and the balance with growth (solid)')),
+                vizFigure('retire', label, [
+                  eb.length > 1 && h('path', { key: 'g', d: vizBand(eb, ec), fill: moneyAccent, fillOpacity: vizFillOpacity(0.16) }),
+                  vizAxes(chart),
+                  h('polyline', { key: 'ec', points: vizPoly(ec), fill: 'none', stroke: moneyAccent, strokeWidth: 2, strokeDasharray: '6 4' }),
+                  h('polyline', { key: 'eb', points: vizPoly(eb), fill: 'none', stroke: moneyAccent, strokeWidth: 3, 'data-money-line': 'early' }),
+                  lb.length > 0 && h('polyline', { key: 'lc', points: vizPoly(lc), fill: 'none', stroke: vizWarm, strokeWidth: 2, strokeDasharray: '2 3' }),
+                  lb.length > 0 && h('polyline', { key: 'lb', points: vizPoly(lb), fill: 'none', stroke: vizWarm, strokeWidth: 3, 'data-money-line': 'late' })
+                ], 320, 196, 460),
+                vizLegend([{ color: moneyAccent, label: 'Start at ' + retAge }, { color: vizWarm, label: 'Start at ' + (retAge + 10) }, { color: moneyInk, w: 2, dash: '6 4', label: __alloT('stem.money.viz_put_in_label', 'Money put in') }]),
+                vizFigure('retire-bars', label, [
+                  h('defs', { key: 'd' }, vizHatch('money-viz-hatch-growth-e', moneyAccent), vizHatch('money-viz-hatch-growth-l', vizWarm)),
+                  vizText(10, 14, 'Start at ' + retAge + ': ' + vizWhole(retResult.contributed) + ' + ' + vizWhole(retResult.growth), { key: 't1' }),
+                  bar(retResult, 20, moneyAccent, 'e'),
+                  vizText(10, 60, 'Start at ' + (retAge + 10) + ': ' + vizWhole(retLateResult.contributed) + ' + ' + vizWhole(retLateResult.growth), { key: 't2' }),
+                  bar(retLateResult, 66, vizWarm, 'l')
+                ], 320, 92, 460),
+                h('p', { className: 'text-xs' }, __alloT('stem.money.viz_retire_bars_note', 'Solid part: money put in. Striped part: growth. Both bars use the same scale.'))
+              );
+            }
+            function renderLoanColumns() {
+              var cols = moneyLoanColumns(loanYears, 30);
+              if (!cols) return null;
+              var X0 = 10, X1 = 312, base = 138, top = 26, bw = (X1 - X0) / cols.cols.length;
+              var last = cols.cols[cols.cols.length - 1], yearLabel = function(c) { return c.fromYear === c.toYear ? String(c.fromYear) : c.fromYear + '–' + c.toYear; };
+              var label = __alloT('stem.money.viz_loan_aria', 'Columns of loan payments by year, split into interest and principal.') + ' ' + __alloT('stem.money.viz_year', 'Year ') + yearLabel(cols.cols[0]) + ': ' + vizWhole(cols.cols[0].interest) + ' ' + __alloT('stem.money.interest', 'Interest') + ', ' + vizWhole(cols.cols[0].principal) + ' ' + __alloT('stem.money.principal_2', 'Principal') + '. ' + __alloT('stem.money.viz_year', 'Year ') + yearLabel(last) + ': ' + vizWhole(last.interest) + ' ' + __alloT('stem.money.interest', 'Interest') + ', ' + vizWhole(last.principal) + ' ' + __alloT('stem.money.principal_2', 'Principal') + '.';
+              return h('div', { className: 'rounded-xl p-3 mb-4 space-y-2', style: learningCard, 'data-money-loan-chart': true },
+                h('p', { className: 'text-sm font-bold' }, cols.size > 1 ? __alloT('stem.money.viz_loan_title_grouped', 'Payments in each column of years, split into interest and principal') : __alloT('stem.money.viz_loan_title', 'Payments each year, split into interest and principal')),
+                vizFigure('loan', label, [
+                  h('defs', { key: 'd' }, vizHatch('money-viz-hatch-interest', vizRose)),
+                  vizText(X0, 14, __alloT('stem.money.viz_tallest', 'Tallest column: ') + vizWhole(cols.max), { key: 'mx', fontWeight: 400 }),
+                  cols.cols.map(function(c, i) {
+                    var ph = (base - top) * Math.max(0, c.principal) / cols.max, ih = (base - top) * Math.max(0, c.interest) / cols.max, x = X0 + i * bw + (bw > 6 ? 1 : 0), w = Math.max(1, bw - (bw > 6 ? 2 : 0));
+                    return h('g', { key: i, 'data-money-loan-col': JSON.stringify([Math.round(c.interest), Math.round(c.principal)]) },
+                      h('rect', { x: x, y: base - ph, width: w, height: ph, fill: moneyAccent, fillOpacity: vizFillOpacity(0.85), stroke: moneyAccent, strokeWidth: 1 }),
+                      h('rect', { x: x, y: base - ph - ih, width: w, height: ih, fill: 'url(#money-viz-hatch-interest)', stroke: vizRose, strokeWidth: 1 }));
+                  }),
+                  h('line', { key: 'b', x1: X0, y1: base, x2: X1, y2: base, stroke: moneyInk, strokeWidth: 1.5 }),
+                  vizText(X0, base + 18, __alloT('stem.money.viz_year', 'Year ') + yearLabel(cols.cols[0]), { key: 'f', fontWeight: 400 }),
+                  cols.cols.length > 1 && vizText(X1, base + 18, __alloT('stem.money.viz_year', 'Year ') + yearLabel(last), { key: 'l', textAnchor: 'end', fontWeight: 400 })
+                ], 320, 162, 460),
+                vizLegend([{ color: moneyAccent, fill: true, label: __alloT('stem.money.principal_2', 'Principal') }, { color: vizRose, fill: true, label: __alloT('stem.money.interest', 'Interest') + ' (' + __alloT('stem.money.viz_striped', 'striped') + ')' }]),
+                h('p', { className: 'text-xs' }, loanR > 0 ? __alloT('stem.money.viz_loan_note', 'Each full year costs the same in payments. Year by year, the interest part shrinks and the principal part grows.') : __alloT('stem.money.viz_loan_note_zero', 'At 0% interest, every payment goes to the principal.')),
+                last.months < 12 * cols.size && h('p', { className: 'text-xs' }, __alloT('stem.money.viz_loan_short_col', 'The last column has fewer monthly payments than the others, so it is shorter.'))
+              );
+            }
+            function renderSavingsPicture() {
+              var path = moneySavingsPath(sgTarget, sgHave, sgMonths, sgRate, sgMonthlyNeeded, changeScale, 24);
+              if (!path) return h('p', { role: 'status', className: 'text-sm rounded-lg p-3 mb-4', style: learningCard, 'data-money-fig-missing': 'savings' }, __alloT('stem.money.viz_savings_needs_values', 'The picture needs a target above zero, amounts of zero or more, a rate from 0 to 100, and a whole number of months from 1 to 1,200.'));
+              var money = function(units) { return fmt(units / changeScale); };
+              var pts = path.points, lastIdx = pts.length - 1, step = moneyNiceStep(path.max / changeScale, 4);
+              var yMax = Math.max(step, Math.ceil(path.max / changeScale / step - 1e-9) * step), ticks = [];
+              for (var v = 0; v <= yMax + step / 1000; v += step) ticks.push(v);
+              var widest = Math.max.apply(null, ticks.map(function(t) { return vizWhole(t).length; }));
+              var L = Math.max(48, 14 + widest * 9.1), R = 8, T = 26, base = 168, W = 300;
+              var sy = function(units) { return base - (base - T) * (units / changeScale) / yMax; };
+              var bw = (W - L - R) / pts.length, gap = bw > 8 ? 2 : 0.5;
+              var scrubRaw = typeof d.sgScrubMonth === 'number' ? d.sgScrubMonth : NaN, sel = lastIdx;
+              if (Number.isInteger(scrubRaw)) pts.forEach(function(p, i) { if (p.month <= scrubRaw) sel = i; });
+              var at = pts[sel], monthName = function(m) { return m === 0 ? __alloT('stem.money.viz_now', 'Now') : __alloT('stem.money.viz_month', 'Month ') + m; };
+              var reached = at.balance >= path.target;
+              var readout = monthName(at.month) + ': ' + money(at.balance) + ' = ' + money(at.saved) + __alloT('stem.money.viz_sg_start_part', ' saved at the start') + ' + ' + money(at.deposits) + __alloT('stem.money.viz_sg_deposit_part', ' in deposits') + ' + ' + money(at.interest) + __alloT('stem.money.viz_sg_interest_part', ' interest') + '. ' + (reached ? __alloT('stem.money.viz_sg_reached', 'Goal reached.') : __alloT('stem.money.viz_sg_to_go', 'Still to go: ') + money(path.target - at.balance));
+              var goalY = sy(path.target);
+              var aria = __alloT('stem.money.viz_sg_aria', 'Columns of the savings balance over time, with a dashed goal line.') + ' ' + __alloT('stem.money.viz_sg_goal', 'Goal ') + money(path.target) + '. ' + __alloT('stem.money.viz_sg_each_month', 'Deposit each month: ') + money(path.deposit) + '. ' + readout;
+              return h('div', { className: 'rounded-xl p-3 mb-4 space-y-2', style: learningCard, 'data-money-savings-chart': true },
+                h('p', { className: 'text-sm font-bold' }, __alloT('stem.money.viz_sg_title', 'Your savings, month by month, as the deposits and interest add up')),
+                vizFigure('savings', aria, [
+                  h('defs', { key: 'd' }, vizHatch('money-viz-hatch-sg', moneyGreen)),
+                  ticks.map(function(t) { var y = base - (base - T) * t / yMax; return h('g', { key: 'y' + t }, h('line', { x1: L, y1: y, x2: W - R, y2: y, stroke: moneyBorder, strokeWidth: t === 0 ? 1.5 : 0.6, strokeDasharray: t === 0 ? null : '2 3' }), vizText(L - 5, y + 4, vizWhole(t), { textAnchor: 'end', fontWeight: 400 })); }),
+                  pts.map(function(p, i) {
+                    var x = L + i * bw + gap / 2, w = Math.max(0.5, bw - gap), y0 = sy(p.saved), y1 = sy(p.saved + p.deposits), y2 = sy(p.balance);
+                    return h('g', { key: 'c' + i, 'data-money-sg-col': JSON.stringify([p.month, p.saved, p.deposits, p.interest]) },
+                      p.saved > 0 && h('rect', { x: x, y: y0, width: w, height: base - y0, fill: vizMuted, fillOpacity: vizFillOpacity(0.35), stroke: vizMuted, strokeWidth: 1 }),
+                      p.deposits > 0 && h('rect', { x: x, y: y1, width: w, height: y0 - y1, fill: moneyAccent, fillOpacity: vizFillOpacity(0.85), stroke: moneyAccent, strokeWidth: 1 }),
+                      p.interest > 0 && h('rect', { x: x, y: y2, width: w, height: y1 - y2, fill: 'url(#money-viz-hatch-sg)', stroke: moneyGreen, strokeWidth: 1 }),
+                      i === sel && h('rect', { x: x - 1.5, y: Math.min(y2, base - 3) - 1.5, width: w + 3, height: base - Math.min(y2, base - 3) + 3, fill: 'none', stroke: moneyInk, strokeWidth: 2, 'data-money-sg-selected': p.month }));
+                  }),
+                  h('line', { key: 'goal', x1: L, y1: goalY, x2: W - R, y2: goalY, stroke: vizWarm, strokeWidth: 2.5, strokeDasharray: '7 4', 'data-money-sg-goal': path.target }),
+                  vizText(W - R, goalY - 6, __alloT('stem.money.viz_sg_goal', 'Goal ') + money(path.target), { key: 'gl', textAnchor: 'end', fill: vizWarm, stroke: moneySurface, strokeWidth: 4, paintOrder: 'stroke' }),
+                  vizText(L, base + 20, monthName(pts[0].month), { key: 'x0', fontWeight: 400 }),
+                  vizText(W - R, base + 20, monthName(pts[lastIdx].month), { key: 'x1', textAnchor: 'end', fontWeight: 400 })
+                ], W, 194, 460),
+                vizLegend([{ color: vizMuted, fill: true, label: __alloT('stem.money.viz_sg_start_legend', 'Saved at the start') }, { color: moneyAccent, fill: true, label: __alloT('stem.money.viz_sg_deposit_legend', 'Deposits') }, { color: moneyGreen, fill: true, label: __alloT('stem.money.viz_sg_interest_legend', 'Interest (striped)') }, { color: vizWarm, w: 2.5, dash: '7 4', label: __alloT('stem.money.viz_sg_goal_legend', 'Goal') }]),
+                h('p', { className: 'text-xs' }, (path.step > 1 ? __alloT('stem.money.viz_sg_every', 'Each column is the balance at the end of a month. Columns are every ') + path.step + __alloT('stem.money.viz_sg_months', ' months, plus the last month.') : __alloT('stem.money.viz_sg_each', 'Each column is the balance at the end of one month.')) + ' ' + __alloT('stem.money.viz_sg_each_month', 'Deposit each month: ') + money(path.deposit) + '.'),
+                h('label', { className: 'block text-sm font-bold' }, __alloT('stem.money.viz_look_month', 'Look at: ') + monthName(at.month),
+                  h('input', { type: 'range', min: 0, max: lastIdx, step: 1, value: sel, 'aria-valuetext': monthName(at.month), onChange: function(e) { var p = pts[parseInt(e.target.value, 10)]; if (p) upd('sgScrubMonth', p.month); }, className: 'block w-full mt-1', style: { minHeight: 44, accentColor: moneyAccent } })),
+                h('p', { role: 'status', 'aria-live': 'polite', className: 'text-sm', 'data-money-sg-readout': JSON.stringify([at.month, at.saved, at.deposits, at.interest, at.balance]) }, readout)
+              );
+            }
+            // After a quiz answer is committed: the questions this tool can compute, redrawn with its Compound and Loans formulas.
+            // Inputs are the numbers printed in each question; questions without a model here get no picture.
+            var FIN_QUIZ_PICTURES = [
+              { prefix: 'If you invest $1,000 at 7% annual compound interest for 10 years', kind: 'growth', principal: 1000, rate: 7, years: 10 },
+              { prefix: 'Which costs more total: a $20,000 loan at 5% for 5 years, or at 3% for 10 years', kind: 'loans', amount: 20000, loans: [[5, 60], [3, 120]] },
+              { prefix: 'The "Rule of 72" estimates how long to double your money. At 6% interest', kind: 'double', principal: 1, rate: 6, years: 12 }
+            ];
+            function renderQuizPicture(fq) {
+              var spec = fq && typeof fq.q === 'string' ? FIN_QUIZ_PICTURES.filter(function(s) { return fq.q.indexOf(s.prefix) === 0; })[0] : null;
+              if (!spec) return null;
+              var usd = function(v) { return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+              var yearsWord = __alloT('stem.money.viz_quiz_years', ' years'), kids, text;
+              if (spec.kind === 'loans') {
+                var res = spec.loans.map(function(l) { return moneyLoanTotals(spec.amount, l[0], l[1]); });
+                if (res.some(function(r) { return !r; })) return null;
+                var max = Math.max.apply(null, res.map(function(r) { return r.totalInterest; })), colors = [moneyAccent, vizRose];
+                var lines = spec.loans.map(function(l, i) { return l[0] + '%, ' + (l[1] / 12) + yearsWord + ': ' + usd(res[i].totalInterest) + __alloT('stem.money.viz_quiz_interest', ' interest'); });
+                kids = [h('defs', { key: 'd' }, vizHatch('money-viz-hatch-quiz', vizRose))].concat(res.map(function(r, i) {
+                  return h('g', { key: 'l' + i, 'data-money-quiz-loan': Math.round(r.totalInterest * 100) },
+                    vizText(8, 18 + i * 52, lines[i], { fontWeight: 400 }),
+                    h('rect', { x: 8, y: 26 + i * 52, width: Math.max(2, 284 * r.totalInterest / max), height: 20, fill: i ? 'url(#money-viz-hatch-quiz)' : colors[i], fillOpacity: i ? 1 : vizFillOpacity(0.85), stroke: colors[i], strokeWidth: 1.5 }));
+                }));
+                text = __alloT('stem.money.viz_quiz_loans_note', 'Total interest on a ') + usd(spec.amount) + __alloT('stem.money.viz_quiz_loan_word', ' loan, from the Loans formula. ') + lines.join('. ') + '.';
+                kids = { list: kids, h: 104 };
+              } else {
+                var rows = moneyCompoundRows(spec.principal, spec.rate, spec.years);
+                if (!rows) return null;
+                var dbl = spec.kind === 'double', top = dbl ? 30 : 44, base = 150, maxBal = Math.max.apply(null, rows.map(function(r) { return r.balance; })) * 1.05;
+                var bw = 284 / rows.length, sy = function(v) { return base - (base - top) * v / maxBal; };
+                var cross = dbl ? rows.filter(function(r) { return r.balance >= 2 * spec.principal; })[0] : null, last = rows[rows.length - 1];
+                var show = function(v) { return dbl ? '×' + (v / spec.principal).toFixed(2) : usd(v); };
+                var marked = cross || last;
+                kids = [h('defs', { key: 'd' }, vizHatch('money-viz-hatch-quiz', moneyGreen))].concat(rows.map(function(r, i) {
+                  var x = 8 + i * bw + 1, y = sy(r.balance), py = sy(spec.principal);
+                  return h('g', { key: 'y' + i, 'data-money-quiz-year': JSON.stringify([r.year, Math.round(r.balance * 100)]) },
+                    h('rect', { x: x, y: py, width: bw - 2, height: base - py, fill: vizMuted, fillOpacity: vizFillOpacity(0.35), stroke: vizMuted, strokeWidth: 1 }),
+                    r.balance > spec.principal && h('rect', { x: x, y: y, width: bw - 2, height: py - y, fill: 'url(#money-viz-hatch-quiz)', stroke: moneyGreen, strokeWidth: 1 }),
+                    r === marked && h('rect', { x: x - 1.5, y: y - 1.5, width: bw + 1, height: base - y + 3, fill: 'none', stroke: moneyInk, strokeWidth: 2 }));
+                }), [
+                  dbl && h('line', { key: 'two', x1: 8, y1: sy(2 * spec.principal), x2: 292, y2: sy(2 * spec.principal), stroke: vizWarm, strokeWidth: 2, strokeDasharray: '7 4' }),
+                  dbl && vizText(8, sy(2 * spec.principal) - 6, __alloT('stem.money.viz_quiz_double', 'Double the start (×2)'), { key: 'twol', fill: vizWarm, stroke: moneySurface, strokeWidth: 4, paintOrder: 'stroke' }),
+                  !dbl && vizText(8, 18, __alloT('stem.money.viz_quiz_start', 'Start ') + show(spec.principal), { key: 's', fontWeight: 400 }),
+                  vizText(292, dbl ? 18 : 36, __alloT('stem.money.viz_year', 'Year ') + marked.year + ': ' + show(marked.balance), { key: 'e', textAnchor: 'end' }),
+                  h('line', { key: 'b', x1: 8, y1: base, x2: 292, y2: base, stroke: moneyInk, strokeWidth: 1.5 }),
+                  vizText(8, base + 18, __alloT('stem.money.viz_year', 'Year ') + '0', { key: 'x0', fontWeight: 400 }),
+                  vizText(292, base + 18, __alloT('stem.money.viz_year', 'Year ') + last.year, { key: 'x1', textAnchor: 'end', fontWeight: 400 })
+                ]);
+                var before = cross && rows[cross.year - 1];
+                text = dbl
+                  ? spec.rate + __alloT('stem.money.viz_quiz_double_note', '% a year, compounded yearly: ') + (before ? __alloT('stem.money.viz_year', 'Year ') + before.year + ': ' + show(before.balance) + ', ' : '') + __alloT('stem.money.viz_year', 'Year ') + marked.year + ': ' + show(marked.balance) + '.'
+                  : usd(spec.principal) + ' × ' + (1 + spec.rate / 100) + '^' + spec.years + ' = ' + usd(last.balance) + __alloT('stem.money.viz_quiz_growth_note', ' (compounded yearly, from the Compound Interest formula).');
+                kids = { list: kids, h: 176 };
+              }
+              return h('div', { className: 'rounded-xl p-3 space-y-2', style: learningCard, 'data-money-quiz-picture': spec.kind },
+                h('p', { className: 'text-sm font-bold' }, __alloT('stem.money.viz_quiz_title', 'Check it with the model')),
+                vizFigure('quiz-' + spec.kind, __alloT('stem.money.viz_quiz_title', 'Check it with the model') + '. ' + text, kids.list, 300, kids.h, 440),
+                spec.kind !== 'loans' && vizLegend([{ color: vizMuted, fill: true, label: __alloT('stem.money.viz_quiz_start_legend', 'Starting amount') }, { color: moneyGreen, fill: true, label: __alloT('stem.money.viz_quiz_interest_legend', 'Interest earned (striped)') }]),
+                h('p', { className: 'text-xs', 'data-money-quiz-note': true }, text));
+            }
+            function renderCartBar() {
+              if (!cartLineDetails.length) return null;
+              var parts = cartLineDetails.map(function(line) { return Math.round(line.lineTotal * changeScale); }).concat(cartTax > 0 ? [Math.round(cartTax * changeScale)] : []);
+              var stack = moneyStackSegments(parts);
+              if (!stack.total) return null;
+              var X = 4, BW = 292, items = cartLineDetails.length; // 300 wide: labels stay 12 px+ in the narrower dark shell at 390
+              var label = __alloT('stem.money.viz_cart_aria', 'Stacked bar of the cart total.') + ' ' + cartLineDetails.map(function(line, i) { return (i + 1) + ': ' + line.lineTotalLabel; }).join(', ') + (cartTax > 0 ? ', ' + __alloT('stem.money.sales_tax', 'sales tax') + ': ' + fmt(cartTax) : '') + '. ' + __alloT('stem.money.total_4', 'Total') + ': ' + fmt(stack.total / changeScale);
+              return h('div', { className: 'rounded-lg p-2 mb-2', style: { background: moneySurface, color: moneyInk, border: '1px solid ' + moneyBorder }, 'data-money-cart-bar': stack.total },
+                vizFigure('cart', label, [
+                  h('defs', { key: 'd' }, vizHatch('money-viz-hatch-tax', vizWarm)),
+                  stack.segs.map(function(s) {
+                    var isTax = s.index >= items, w = BW * (s.b - s.a);
+                    return h('g', { key: s.index }, h('rect', { x: X + BW * s.a, y: 4, width: w, height: 26, fill: isTax ? 'url(#money-viz-hatch-tax)' : s.index % 2 ? moneySoft : moneyAccent, fillOpacity: isTax ? 1 : s.index % 2 ? 1 : vizFillOpacity(0.25), stroke: isTax ? vizWarm : moneyInk, strokeWidth: 1.2, 'data-money-cart-seg': s.units }),
+                      w >= 16 && !isTax && vizText(X + BW * (s.a + s.b) / 2, 23, String(s.index + 1), { textAnchor: 'middle', fontWeight: 400, fontSize: 15 }));
+                  }),
+                  vizText(X, 50, __alloT('stem.money.viz_cart_items', 'Items ') + fmt(cartTotal) + (cartTax > 0 ? ' + ' + __alloT('stem.money.viz_tax', 'tax ') + fmt(cartTax) : ''), { key: 'l', fontSize: 15 }),
+                  vizText(X + BW, 50, '= ' + fmt(cartGrand), { key: 'r', textAnchor: 'end', fontSize: 15 })
+                ], 300, 56, 440),
+                h('p', { className: 'text-xs mt-1' }, __alloT('stem.money.viz_cart_note', 'Each numbered block is one cart line, in cart order. Longer block = more money.') + (cartTax > 0 ? ' ' + __alloT('stem.money.viz_cart_tax_note', 'The striped block is the sales tax.') : ''))
+              );
+            }
             function renderChangeLearning() {
               var active = d.changePrice != null && d.changePaid != null;
               var feedback = changeFeedback && (changeFeedback.key === changeKey || (!changeFeedback.key && changeFeedback.ok)) ? changeFeedback : null;
@@ -2798,6 +3317,7 @@ window.StemLab = window.StemLab || {
                 h('p', { className: 'text-sm' }, __alloT('stem.money.deep_change_intro', 'Find the difference between the price and the amount paid. Type an amount or build the change using coins and bills.')),
                 !active ? h('button', { type: 'button', 'aria-label': __alloT('stem.money.generate_problem', 'Generate Problem'), onClick: genChangeProblem, className: 'rounded-lg px-4 py-2 font-bold', style: learningButton }, __alloT('stem.money.generate_problem', 'Generate Problem')) : !changeJourney.ok ? h('p', { role: 'status' }, __alloT('stem.money.deep_invalid_problem', 'This saved payment does not cover the price. Generate a new problem.')) : h(React.Fragment, null,
                   h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-3' }, [[__alloT('stem.money.price', 'Price'), fmt(changePrice)], [__alloT('stem.money.customer_pays', 'Customer pays'), fmt(changePaid)], [__alloT('stem.money.change_due', 'Change due'), changeRevealed ? fmt(changeJourney.due / changeScale) : '?']].map(function(item) { return h('div', { key: item[0], className: 'rounded-lg p-3', style: { background: moneySoft } }, h('p', { className: 'text-sm' }, item[0]), h('p', { className: 'text-2xl font-black', style: { color: moneyAccent } }, item[1])); })),
+                  renderChangeLinePicture(changeRevealed),
                   h('form', { noValidate: true, className: 'flex flex-wrap items-end gap-2', onSubmit: function(event) { event.preventDefault(); checkLearningChange(false); } },
                     h('label', { className: 'text-sm font-bold' }, __alloT('stem.money.your_answer', 'Your answer:'),
                       h('input', { id: 'money-change-answer', type: 'number', min: 0, step: isJPY ? 1 : 0.01, inputMode: 'decimal', 'aria-label': __alloT('stem.money.change_answer_aria', 'Enter the amount of change due'), value: d.changeAnswer == null ? '' : d.changeAnswer, disabled: changeSolved || changeLocked, onChange: function(event) { upd('changeAnswer', event.target.value); upd('changeFeedback', null); }, className: 'block mt-1 rounded-lg px-3 py-2 w-36', style: learningButton })),
@@ -2837,8 +3357,7 @@ window.StemLab = window.StemLab || {
                     ),
                     changeSession.step != null && h('div', { className: 'space-y-3', 'data-money-count-guide': true },
                       h('p', { role: 'status', 'aria-live': 'polite', className: 'text-sm font-bold' }, __alloT('stem.money.deep_reached', 'Reached: ') + fmt(reached / changeScale) + '. ' + __alloT('stem.money.deep_added', 'Added so far: ') + fmt((reached - changeJourney.start) / changeScale)),
-                      h('div', { 'aria-hidden': true, style: { height: 16, background: moneySoft, border: '1px solid ' + moneyBorder } }, h('div', { 'data-money-count-progress': true, style: { height: '100%', width: (changeJourney.due ? (reached - changeJourney.start) / changeJourney.due * 100 : 0) + '%', background: moneyGreen } })),
-                      h('div', { className: 'flex justify-between gap-2 text-sm' }, h('span', null, fmt(changePrice)), h('span', null, fmt(changePaid))),
+                      h('p', { className: 'text-xs' }, __alloT('stem.money.viz_guide_on_line', 'Each jump is drawn on the number line above.')),
                       h('ol', { className: 'space-y-2' }, visibleSteps.map(function(step, index) { return h('li', { key: index, className: 'rounded-lg p-2 text-sm font-bold', style: { background: moneySoft }, 'data-money-count-step': true }, fmt(step.from / changeScale) + ' + ' + fmt(step.add / changeScale) + ' = ' + fmt(step.to / changeScale)); })),
                       changeSession.step >= changeJourney.steps.length && h('p', { className: 'font-bold text-sm' }, changeJourney.due === 0 ? __alloT('stem.money.deep_exact_payment', 'The payment equals the price. No change is needed.') : visibleSteps.map(function(step) { return fmt(step.add / changeScale); }).join(' + ') + ' = ' + fmt(changeJourney.due / changeScale))
                     )
@@ -2848,6 +3367,7 @@ window.StemLab = window.StemLab || {
                     h('p', { className: 'text-sm' }, fmt(changePaid) + ' − ' + fmt(changePrice) + ' = ' + fmt(changeJourney.due / changeScale)),
                     h('p', { className: 'text-sm' }, fmt(changePrice) + ' + ' + fmt(changeJourney.due / changeScale) + ' = ' + fmt(changePaid)),
                     h('p', { className: 'text-sm font-bold' }, __alloT('stem.money.deep_one_cash_solution', 'One way to return the cash:')),
+                    renderCountUpStack(),
                     changeJourney.due === 0 ? h('p', { className: 'text-sm' }, __alloT('stem.money.deep_exact_payment', 'The payment equals the price. No change is needed.')) : changePieces.map(function(item) { return h('p', { key: item.units, className: 'text-sm' }, item.count + ' × ' + item.name + ' = ' + fmt(item.subtotal)); }),
                     changeRemainderUnits > 0 && h('p', { className: 'text-sm' }, __alloT('stem.money.deep_cash_remainder', 'The available cash leaves an amount that cannot be represented: ') + fmt(changeRemainderUnits / changeScale))
                   )
@@ -2869,12 +3389,8 @@ window.StemLab = window.StemLab || {
                 !show ? h('button', { type: 'button', className: 'rounded-lg px-3 py-2 text-sm font-bold', style: learningButton, onClick: function() { markMoneyAnswerShown(tip ? tipItemId : discountItemId); upd('percentLearningKey', key); } }, __alloT('stem.money.deep_show_percent', 'Show percentage model (supported practice)')) : h('div', { className: 'space-y-3', 'data-money-percent-worked': mode },
                   h('h4', { className: 'font-bold' }, __alloT('stem.money.deep_percent_of_whole', 'Start with the whole: 100%')),
                   h('p', { className: 'text-sm' }, tip ? amount(model.original) + ' × ' + percent + '/100 → ' + amount(model.part) : '100% = ' + amount(model.original)),
-                  h('div', { 'aria-hidden': true, style: { display: 'flex', height: 28, border: '1px solid ' + moneyBorder, background: moneySoft } },
-                    h('div', { 'data-money-percent-part': percent, style: { width: percent + '%', background: moneyAccent } }),
-                    h('div', { style: { width: (100 - percent) + '%', background: moneyGreen, borderLeft: percent > 0 && percent < 100 ? '2px solid ' + moneySurface : 'none' } })
-                  ),
-                  h('div', { className: 'flex flex-wrap justify-between gap-2 text-sm' }, h('span', null, percent + '%: ' + amount(model.part)), h('span', null, (100 - percent) + '%: ' + amount(model.original - model.part))),
-                  h('p', { className: 'text-xs' }, __alloT('stem.money.deep_percent_round_note', 'The bar shows the percentage of the original amount. Money labels follow the currency rounding used in this problem.')),
+                  h('div', { className: 'flex flex-wrap justify-between gap-2 text-sm', 'data-money-percent-split': percent }, h('span', null, percent + '%: ' + amount(model.part)), h('span', null, (100 - percent) + '%: ' + amount(model.original - model.part))),
+                  h('p', { className: 'text-xs' }, __alloT('stem.money.viz_see_picture', 'The picture above now shows these amounts.')),
                   tip ? h(React.Fragment, null,
                     h('p', { className: 'text-sm font-bold' }, __alloT('stem.money.deep_add_tip', 'Add the tip to the whole bill: ') + amount(model.original) + ' + ' + amount(model.part) + ' = ' + amount(model.total)),
                     h('p', { className: 'text-sm' }, amount(model.total) + ' ÷ ' + model.diners + ' ≈ ' + amount(model.roundedShare) + __alloT('stem.money.deep_per_person', ' per person')),
@@ -2972,6 +3488,38 @@ window.StemLab = window.StemLab || {
             function startCashierPractice() {
               updateCashier({ crMode: 'practice', crActive: true, crIntro: true, crCustomer: null, crAnswer: '', crPractice: null, crWave: 1, crGameOver: false, crStartTime: null });
             }
+            // Shown only inside the step-3 / solved card: the end ticks are the answer.
+            function renderExchangeScales(model) {
+              var label = function(units, code, scale) { return CURRENCIES[code].symbol + formatCurrencyAmount(units / scale, code); };
+              var sc = moneyExchangeScales(model, RATES, { width: 280, x0: 12, charW: 9,
+                fromLabel: function(u) { return label(u, model.from, model.fromScale); },
+                toLabel: function(u, rounded) { return (rounded ? '≈' : '') + label(u, model.to, model.toScale); } });
+              if (!sc) return null;
+              var top = 50, bot = 92, last = sc.ticks.length - 1, lineEnd = sc.gaps ? sc.x1 : sc.x0 + 60; // a zero amount has no length to draw
+              var anchor = function(i) { return sc.ticks.length === 1 ? 'start' : i === 0 ? 'start' : i === last ? 'end' : 'middle'; };
+              var title = function(code) { return code + ' · ' + CURRENCIES[code].name; };
+              var aria = __alloT('stem.money.viz_exch_aria', 'Two number lines for the same value.') + ' ' + title(model.from) + ': ' + sc.ticks.map(function(t) { return t.fromText; }).join(', ') + '. ' +
+                title(model.to) + ': ' + sc.ticks.map(function(t) { return t.toText; }).join(', ') + '. ' + __alloT('stem.money.viz_exch_same_spot', 'Marks at the same spot on both lines show the same value.');
+              return h('div', { className: 'space-y-1', 'data-money-exchange-scales': JSON.stringify([sc.end.fromUnits, sc.end.toUnits]) },
+                vizFigure('exchange', aria, [
+                  vizText(sc.x0, 16, title(model.from), { key: 'tf', fontWeight: 400 }),
+                  vizText(sc.x0, 140, title(model.to), { key: 'tt', fontWeight: 400 }),
+                  h('line', { key: 'lf', x1: sc.x0, y1: top, x2: lineEnd, y2: top, stroke: moneyInk, strokeWidth: 2.5 }),
+                  h('line', { key: 'lt', x1: sc.x0, y1: bot, x2: lineEnd, y2: bot, stroke: moneyGreen, strokeWidth: 2.5, strokeDasharray: '8 4' }),
+                  sc.ticks.map(function(t, i) {
+                    var end = i === last && sc.ticks.length > 1;
+                    return h('g', { key: 'k' + i, 'data-money-exch-tick': JSON.stringify([t.fromUnits, t.toUnits]) },
+                      h('line', { x1: t.x, y1: top + 8, x2: t.x, y2: bot - 8, stroke: moneyBorder, strokeWidth: 1.2, strokeDasharray: '2 3' }),
+                      h('line', { x1: t.x, y1: top - 7, x2: t.x, y2: top + 7, stroke: moneyInk, strokeWidth: 2 }),
+                      h('line', { x1: t.x, y1: bot - 7, x2: t.x, y2: bot + 7, stroke: moneyGreen, strokeWidth: 2 }),
+                      vizText(t.x, top - 12, t.fromText, { textAnchor: anchor(i), fontWeight: end ? 700 : 400 }),
+                      vizText(t.x, bot + 25, t.toText, { textAnchor: anchor(i), fontWeight: end ? 700 : 400, fill: end ? moneyAccent : moneyInk }));
+                  })
+                ], 280, 148, 400),
+                h('p', { className: 'text-xs' }, __alloT('stem.money.viz_exch_same_spot', 'Marks at the same spot on both lines show the same value.') + ' ' + (sc.ticks.some(function(t) { return t.rounded; }) ? __alloT('stem.money.viz_exch_rounded', '≈ means the amount was rounded to the currency’s precision.') : '')),
+                h('p', { className: 'text-xs font-bold', 'data-money-exchange-model-note': true }, __alloT('stem.money.fixed_classroom_exchange_model', 'Practice with a fixed classroom rate model. These are not live market quotes.'))
+              );
+            }
             function renderExchangeLearning() {
               var model = moneyExchangeModel(d.exchAmount, d.exchFrom, d.exchTo, RATES);
               var key = JSON.stringify([currency, grade, moneyRoundIds['currency-conversion'] || 0, d.exchFrom, d.exchTo, d.exchAmount]);
@@ -3058,6 +3606,7 @@ window.StemLab = window.StemLab || {
                     step === 3 && h('div', { className: 'rounded-lg p-3 space-y-2', style: learningCard, 'data-exchange-equivalence': true },
                       h('h4', { className: 'font-bold' }, __alloT('stem.money.exchangelearn_value_title', 'Different units, equivalent value')),
                       h('p', { className: 'font-bold text-sm' }, money(model.amount, model.from) + (model.rounded ? ' ≈ ' : ' = ') + money(model.targetUnits / model.toScale, model.to)),
+                      renderExchangeScales(model),
                       h('p', { className: 'text-sm' }, model.direction === 'more' ? __alloT('stem.money.exchangelearn_more', 'Before rounding, the destination number is larger because its rate has more units per USD.') : model.direction === 'fewer' ? __alloT('stem.money.exchangelearn_fewer', 'Before rounding, the destination number is smaller because its rate has fewer units per USD.') : __alloT('stem.money.exchangelearn_same', 'The number stays the same when the rates are equal, or when the starting amount is zero.')),
                       h('details', null, h('summary', { className: 'text-sm font-bold cursor-pointer', style: { minHeight: 44, paddingBlock: '0.625rem', boxSizing: 'border-box' } }, __alloT('stem.money.exchangelearn_reverse', 'Check by converting back')),
                         h('p', { className: 'text-sm' }, (model.targetUnits / model.toScale) + ' ÷ ' + model.toRate + ' × ' + model.fromRate + ' → ' + money(model.backUnits / model.fromScale, model.from)),
@@ -3209,6 +3758,18 @@ window.StemLab = window.StemLab || {
                 }
               ];
 
+              // One panel of the overview: a window (x .. x + w, y 22 .. 150) onto the original 680 x 170 drawing.
+              // Flex grow and basis follow the window width, so panels sharing a row draw at the same scale.
+              var studioPanel = function (name, x, w) {
+                var kids = Array.prototype.slice.call(arguments, 3);
+                return React.createElement.apply(null, ['svg', {
+                  key: name, viewBox: x + ' 22 ' + w + ' 128', width: '100%', 'aria-hidden': 'true', focusable: 'false', 'data-money-studio-panel': name,
+                  style: { flex: w + ' 1 ' + Math.round(w * 0.8) + 'px', minWidth: 0, height: 'auto', display: 'block' }
+                },
+                  React.createElement('rect', { x: x, y: 22, width: w, height: 128, rx: 14, fill: ctx.isContrast ? '#000000' : 'url(#moneyStudioCounterBg)' }),
+                  !ctx.isContrast && React.createElement('rect', { x: x + 3, y: 25, width: w - 6, height: 122, rx: 12, fill: 'none', stroke: 'rgba(251,191,36,0.18)', strokeWidth: 1 })
+                ].concat(kids));
+              };
               return React.createElement('details', {
                 className: 'rounded-2xl border border-emerald-200 bg-white shadow-sm overflow-hidden',
                 'data-moneymath-focus': 'true',
@@ -3239,16 +3800,18 @@ window.StemLab = window.StemLab || {
                           React.createElement('p', { className: 'text-sm font-black text-slate-900' }, savingsProgress + '%')
                         )
                       )
-                    ),
-                    React.createElement('div', { className: 'rounded-2xl border border-emerald-200 bg-emerald-950 p-3' },
-                      React.createElement('svg', {
-                        width: '100%',
-                        height: 170,
-                        viewBox: '0 0 680 170',
-                        role: 'img',
-                        'aria-label': 'Money studio overview for ' + cur.code + ' showing cash, receipt, and savings progress'
-                      },
-                        React.createElement('defs', null,
+                    )
+                  ),
+                  // Three panels that wrap on narrow screens, so their text stays readable (was one 680-wide picture).
+                  React.createElement('div', {
+                    className: 'lg:col-span-2 lg:order-last rounded-2xl border border-emerald-200 bg-emerald-950 p-3',
+                    role: 'img',
+                    'aria-label': 'Money studio overview for ' + cur.code + ' showing cash, receipt, and savings progress',
+                    'data-money-studio-overview': true,
+                    style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-start' }
+                  },
+                      studioPanel('cash', 28, 252,
+                        React.createElement('defs', { key: 'defs' },
                           React.createElement('radialGradient', { id: 'moneyStudioCounterBg', cx: '32%', cy: '25%', r: '85%' },
                             React.createElement('stop', { offset: '0%', stopColor: '#0c3b2e' }),
                             React.createElement('stop', { offset: '60%', stopColor: '#03281f' }),
@@ -3278,9 +3841,6 @@ window.StemLab = window.StemLab || {
                             React.createElement('stop', { offset: '100%', stopColor: '#a5f3fc' })
                           )
                         ),
-                        React.createElement('rect', { x: 0, y: 0, width: 680, height: 170, rx: 22, fill: ctx.isContrast ? '#000000' : 'url(#moneyStudioCounterBg)' }),
-                        // Subtle warm brass counter trim line
-                        !ctx.isContrast && React.createElement('rect', { x: 6, y: 6, width: 668, height: 158, rx: 18, fill: 'none', stroke: 'rgba(251,191,36,0.18)', strokeWidth: 1 }),
                         // Cash Mat with recessed felt bevel & luminous grouping halo
                         React.createElement('rect', { x: 40, y: 33, width: 230, height: 110, rx: 14, fill: 'rgba(0,0,0,0.34)' }),
                         React.createElement('rect', { x: 38, y: 30, width: 230, height: 110, rx: 14, fill: ctx.isContrast ? '#000000' : 'url(#moneyStudioMatGrad)', stroke: ctx.isContrast ? '#ffff00' : '#34d399', strokeWidth: 2 }),
@@ -3302,9 +3862,11 @@ window.StemLab = window.StemLab || {
                             React.createElement('circle', { cx: cx, cy: 126, r: 15, fill: coin.color, stroke: '#fef3c7', strokeWidth: 2, strokeDasharray: idx % 2 === 1 ? '2.5 1.5' : undefined }),
                             !ctx.isContrast && React.createElement('circle', { cx: cx, cy: 126, r: 14, fill: 'url(#moneyStudioCoinSheen)' }),
                             React.createElement('circle', { cx: cx, cy: 126, r: 11.5, fill: 'none', stroke: 'rgba(15,23,42,0.32)', strokeWidth: 0.8 }),
-                            React.createElement('text', { x: cx, y: 130.5, textAnchor: 'middle', fill: '#111827', fontSize: 9, fontWeight: '900' }, coin.label)
+                            React.createElement('text', { x: cx, y: 130.5, textAnchor: 'middle', fill: '#111827', fontSize: 12, fontWeight: '900' }, coin.label)
                           );
-                        }),
+                        })
+                      ),
+                      studioPanel('receipt', 300, 172,
                         // Thermal receipt with serrated edge & shadow
                         React.createElement('rect', { x: 308, y: 33, width: 160, height: 108, rx: 12, fill: 'rgba(0,0,0,0.32)' }),
                         React.createElement('path', {
@@ -3313,20 +3875,21 @@ window.StemLab = window.StemLab || {
                           stroke: ctx.isContrast ? '#ffff00' : '#facc15',
                           strokeWidth: 2
                         }),
-                        React.createElement('text', { x: 325, y: 56, fill: ctx.isContrast ? '#ffff00' : '#713f12', fontSize: 15, fontWeight: '900' }, __alloT('stem.money.receipt', 'Receipt')),
+                        React.createElement('text', { x: 325, y: 56, fill: ctx.isContrast ? '#ffff00' : '#713f12', fontSize: 16, fontWeight: '900' }, __alloT('stem.money.receipt', 'Receipt')),
                         React.createElement('line', { x1: 325, y1: 70, x2: 445, y2: 70, stroke: ctx.isContrast ? '#ffffff' : '#ca8a04', strokeWidth: 1.5, strokeDasharray: '5 4' }),
-                        React.createElement('text', { x: 325, y: 94, fill: ctx.isContrast ? '#ffffff' : '#713f12', fontSize: 13, fontWeight: '800' }, __alloT('stem.money.cash_total', 'Cash') + ': ' + (challengeMode ? '?' : fmt(boardTotal))),
-                        React.createElement('text', { x: 325, y: 116, fill: ctx.isContrast ? '#ffffff' : '#713f12', fontSize: 13, fontWeight: '800' }, __alloT('stem.money.cart_total', 'Cart') + ': ' + (challengeMode ? '?' : fmt(cartGrand))),
+                        React.createElement('text', { x: 325, y: 94, fill: ctx.isContrast ? '#ffffff' : '#713f12', fontSize: 15, fontWeight: '800' }, __alloT('stem.money.cash_total', 'Cash') + ': ' + (challengeMode ? '?' : fmt(boardTotal))),
+                        React.createElement('text', { x: 325, y: 116, fill: ctx.isContrast ? '#ffffff' : '#713f12', fontSize: 15, fontWeight: '800' }, __alloT('stem.money.cart_total', 'Cart') + ': ' + (challengeMode ? '?' : fmt(cartGrand)))
+                      ),
+                      studioPanel('goal', 500, 140,
                         // Savings goal panel with luminous progress tube
                         React.createElement('rect', { x: 508, y: 33, width: 128, height: 110, rx: 14, fill: 'rgba(0,0,0,0.32)' }),
                         React.createElement('rect', { x: 505, y: 30, width: 128, height: 110, rx: 14, fill: ctx.isContrast ? '#000000' : '#0f172a', stroke: ctx.isContrast ? '#ffffff' : '#38bdf8', strokeWidth: 2 }),
-                        React.createElement('text', { x: 569, y: 58, textAnchor: 'middle', fill: '#bae6fd', fontSize: 14, fontWeight: '900' }, __alloT('stem.money.goal', 'Goal')),
+                        React.createElement('text', { x: 569, y: 58, textAnchor: 'middle', fill: '#bae6fd', fontSize: 15, fontWeight: '900' }, __alloT('stem.money.goal', 'Goal')),
                         React.createElement('rect', { x: 527, y: 78, width: 84, height: 14, rx: 7, fill: '#1e293b', stroke: '#64748b', strokeWidth: 1 }),
                         React.createElement('rect', { x: 527, y: 78, width: Math.max(4, 84 * savingsProgress / 100), height: 14, rx: 7, fill: ctx.isContrast ? '#ffff00' : 'url(#moneyStudioGoalBar)' }),
                         !ctx.isContrast && React.createElement('rect', { x: 529, y: 80, width: Math.max(2, 84 * savingsProgress / 100 - 4), height: 4, rx: 2, fill: 'rgba(255,255,255,0.45)' }),
                         React.createElement('text', { x: 569, y: 116, textAnchor: 'middle', fill: '#e0f2fe', fontSize: 16, fontWeight: '900' }, savingsProgress + '%')
                       )
-                    )
                   ),
                   React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
                     routeCards.map(function (card) {
@@ -3715,9 +4278,10 @@ window.StemLab = window.StemLab || {
                       React.createElement('span', { className: 'text-lg font-black text-emerald-700' }, fmt(boardTotal))
                     ),
                     boardTotal > 0 && cashGroups.length > 0 && (function () {
-                      var barW = 404, barX = 8, barY = 6, barH = 22, curX = barX;
+                      // Text sized for phones (was 10 of 420 units, about 8 px at 390 px wide); the caption moved below the bar.
+                      var barW = 404, barX = 8, barY = 4, barH = 32, curX = barX;
                       var billPalette = ['#047857', '#0f766e', '#0369a1', '#15803d'];
-                      var coinPalette = ['#d97706', '#b45309', '#64748b', '#7c3aed'];
+                      var coinPalette = ['#a16207', '#b45309', '#64748b', '#7c3aed']; // white % labels need 4.5:1 (#d97706 gave 3.2:1)
                       var segs = cashGroups.map(function (group, gi) {
                         var share = (group.value * group.count) / boardTotal;
                         var w = Math.max(2, share * barW);
@@ -3730,7 +4294,7 @@ window.StemLab = window.StemLab || {
                       });
                       return React.createElement('div', { className: 'mb-2.5' },
                         React.createElement('svg', {
-                          viewBox: '0 0 420 44', width: '100%', role: 'img',
+                          viewBox: '0 0 420 40', width: '100%', role: 'img', 'data-money-share-bar': true,
                           'aria-label': __alloT('stem.money.value_share_aria', 'Denomination value share bar') + ': ' + segs.map(function (s) { return s.group.name + ' ' + s.pct + '%'; }).join(', '),
                           style: { display: 'block', width: '100%', height: 'auto', maxHeight: '48px' }
                         },
@@ -3762,16 +4326,18 @@ window.StemLab = window.StemLab || {
                                   pointerEvents: 'none'
                                 }),
                                 s.w >= 54 && React.createElement('text', {
-                                  x: s.x + s.w / 2, y: barY + 15, textAnchor: 'middle',
+                                  x: s.x + s.w / 2, y: barY + 23, textAnchor: 'middle',
                                   fill: ctx.isContrast ? '#000000' : '#ffffff',
-                                  style: { fontSize: '10px', fontWeight: 800 }
+                                  style: { fontSize: '18px', fontWeight: 800 }
                                 }, s.pct + '%')
                               );
                             })
                           ),
-                          !ctx.isContrast && React.createElement('line', { x1: barX + 4, y1: barY + 1.5, x2: barX + barW - 4, y2: barY + 1.5, stroke: 'rgba(255,255,255,0.55)', strokeWidth: 1 }),
-                          React.createElement('text', { x: barX, y: 40, fill: ctx.isContrast ? '#ffffff' : '#475569', style: { fontSize: '10px', fontWeight: 700 } }, __alloT('stem.money.value_share_label', 'Share of total value by denomination')),
-                          React.createElement('text', { x: barX + barW, y: 40, textAnchor: 'end', fill: ctx.isContrast ? '#fde047' : '#047857', style: { fontSize: '10px', fontWeight: 800 } }, fmt(boardTotal))
+                          !ctx.isContrast && React.createElement('line', { x1: barX + 4, y1: barY + 1.5, x2: barX + barW - 4, y2: barY + 1.5, stroke: 'rgba(255,255,255,0.55)', strokeWidth: 1 })
+                        ),
+                        React.createElement('div', { className: 'flex flex-wrap justify-between gap-x-2 text-xs font-bold', 'data-money-share-caption': true },
+                          React.createElement('span', { className: 'text-slate-600' }, __alloT('stem.money.value_share_label', 'Share of total value by denomination')),
+                          React.createElement('span', { className: 'text-emerald-700' }, fmt(boardTotal))
                         )
                       );
                     })(),
@@ -4490,13 +5056,14 @@ window.StemLab = window.StemLab || {
                             ),
                             React.createElement('span', { className: 'px-2 py-1 rounded-full bg-emerald-100 text-[0.625rem] font-bold text-emerald-800' }, __alloT('stem.money.preview', 'Preview'))
                           ),
+                          !challengeMode && renderCartBar(),
                           React.createElement("div", { className: "flex justify-between text-xs py-1" },
                             React.createElement("span", { className: "text-slate-600" }, __alloT('stem.money.subtotal_2', "Subtotal")),
                             React.createElement("span", { className: "font-bold text-slate-800" }, fmt(cartTotal))
                           ),
                           gc.includeTax && React.createElement("div", { className: "flex justify-between gap-3 text-xs py-1" },
                             React.createElement("span", { className: "text-slate-600" }, '8% \u00D7 ' + fmt(cartTotal) + ' ' + __alloT('stem.money.sales_tax', 'sales tax')),
-                            React.createElement("span", { className: "font-bold text-orange-600 whitespace-nowrap" }, fmt(cartTax))
+                            React.createElement("span", { className: "font-bold text-orange-700 whitespace-nowrap" }, fmt(cartTax))
                           ),
                           React.createElement("div", { className: "flex justify-between text-base font-black pt-2 mt-1 border-t-2 border-dashed border-slate-300" },
                             React.createElement("span", { className: "text-slate-700" }, __alloT('stem.money.total_4', "Total")),
@@ -4725,6 +5292,7 @@ window.StemLab = window.StemLab || {
                           ),
                           React.createElement("p", { className: "text-xs text-center text-slate-600 mt-3" }, "How much does each person pay (bill + tip, split " + d.tipDiners + " ways)?")
                         ),
+                        renderPercentPicture('tip', !!(d.tipFeedback && d.tipFeedback.ok) || tipLocked),
                         React.createElement("div", { className: "flex flex-wrap items-center gap-3" },
                           React.createElement("input", { type: "number", min: 0, style: { background: moneySurface, color: moneyInk, minHeight: 44, maxWidth: '100%' }, step: isJPY ? '1' : '0.01', placeholder: __alloT('stem.money.per_person', 'Per person...'),
                             'aria-label': __alloT('stem.money.tip_per_person_answer', 'Tip per person answer'), disabled: tipLocked,
@@ -4769,6 +5337,7 @@ window.StemLab = window.StemLab || {
                             React.createElement("p", { className: "text-xs text-slate-600 mt-2" }, "What is the final price" + (d.discCoupon > 0 ? ' after discount AND coupon' : '') + '?')
                           )
                         ),
+                        renderPercentPicture('discount', !!(d.discFeedback && d.discFeedback.ok) || discountLocked),
                         React.createElement("div", { className: "flex flex-wrap items-center gap-3" },
                           React.createElement("input", { type: "number", min: 0, style: { background: moneySurface, color: moneyInk, minHeight: 44, maxWidth: '100%' }, step: isJPY ? '1' : '0.01', placeholder: __alloT('stem.money.sale_price_2', 'Sale price...'),
                             'aria-label': __alloT('stem.money.sale_price_answer', 'Sale price answer'), disabled: discountLocked,
@@ -5362,6 +5931,7 @@ window.StemLab = window.StemLab || {
                       React.createElement("p", { className: "text-xs text-slate-600 font-bold" }, "+" + cur.symbol + Math.round(ciSimpleInterest).toLocaleString() + " earned")
                     )
                   ),
+                  renderCompoundChart(),
                   React.createElement("p", { className: "text-xs font-bold text-center " + (ciCompoundInterest > ciSimpleInterest * 1.1 ? 'text-emerald-700' : 'text-slate-600'), style: { marginBottom: 8 } },
                     "\uD83D\uDCA1 Compound earns " + cur.symbol + Math.round(ciCompoundInterest - ciSimpleInterest).toLocaleString() + " MORE than simple interest!"
                   ),
@@ -5428,6 +5998,7 @@ window.StemLab = window.StemLab || {
                       React.createElement("p", { className: "text-[0.6875rem] font-bold text-slate-600" }, "Growth: " + cur.symbol + Math.round(retLateResult.growth).toLocaleString())
                     )
                   ),
+                  renderRetireChart(),
                   retResult.total > retLateResult.total && React.createElement("div", { className: "bg-violet-100 rounded-xl p-3 text-center border border-violet-200" },
                     React.createElement("p", { className: "text-xs font-bold text-violet-700" },
                       "\uD83D\uDCA1 Starting 10 years earlier = " + cur.symbol + Math.round(retResult.total - retLateResult.total).toLocaleString() + " MORE at retirement!"),
@@ -5467,7 +6038,7 @@ window.StemLab = window.StemLab || {
                   // Loan type presets
                   React.createElement("div", { className: "flex flex-wrap gap-2 mb-4" },
                     Object.keys(loanPresets).map(function (k) {
-                      return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.loan_amount', "Loan Amount"), key: k, onClick: function () {
+                      return React.createElement("button", { type: 'button', "aria-pressed": loanType === k ? 'true' : 'false', key: k, onClick: function () {
                         upd('loanType', k); upd('loanAmt', loanPresets[k].amt); upd('loanRate', loanPresets[k].rate); upd('loanTerm', loanPresets[k].term);
                         clearMoneyDrafts(['loanAmtDraft', 'loanRateDraft', 'loanTermDraft']);
                       }, className: "px-3 py-1.5 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none " + (loanType === k ? 'bg-rose-700 text-white shadow-md' : 'bg-white text-rose-700 border border-rose-700 hover:bg-rose-50') }, loanPresets[k].label);
@@ -5526,6 +6097,7 @@ window.StemLab = window.StemLab || {
                       )
                     )
                   ),
+                  renderLoanColumns(),
                   // Amortization highlights
                   React.createElement("div", { className: "bg-white rounded-xl border border-slate-400 overflow-x-auto focus:outline-none focus:ring-2 focus:ring-rose-400", role: "region", tabIndex: 0, "aria-label": __alloT('stem.money.loan_amortization_schedule', "Loan amortization schedule") },
                     React.createElement("table", { className: "w-full text-xs" },
@@ -5560,8 +6132,8 @@ window.StemLab = window.StemLab || {
                   // Goal picker
                   React.createElement("div", { className: "flex flex-wrap gap-2 mb-4" },
                     Object.keys(sgGoals).map(function (k) {
-                      return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.target_amount_2', "Target Amount"), key: k, onClick: function () {
-                        upd('sgGoal', k); upd('sgTarget', sgGoals[k].target); upd('sgHave', 0);
+                      return React.createElement("button", { type: 'button', "aria-pressed": sgGoal === k, key: k, onClick: function () {
+                        upd('sgGoal', k); upd('sgTarget', sgGoals[k].target); upd('sgHave', 0); upd('sgScrubMonth', null);
                         clearMoneyDrafts(['sgTargetDraft', 'sgHaveDraft']);
                       }, className: "px-3 py-1.5 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none " + (sgGoal === k ? 'bg-emerald-700 text-white shadow-md' : 'bg-white text-emerald-700 border border-emerald-700 hover:bg-emerald-50') }, sgGoals[k].label);
                     })
@@ -5589,6 +6161,7 @@ window.StemLab = window.StemLab || {
                         className: "w-full px-3 py-2 border border-slate-400 rounded-lg text-sm font-bold focus:ring-2 focus:ring-emerald-400 outline-none mt-1" })
                     )
                   ),
+                  renderSavingsPicture(),
                   // Progress bar
                   React.createElement("div", { className: "mb-4" },
                     React.createElement("div", { className: "flex items-center justify-between mb-1" },
@@ -5635,6 +6208,7 @@ window.StemLab = window.StemLab || {
                   ),
                   d.fqIdx != null && (function () {
                     var fq = FIN_QUIZZES[d.fqIdx];
+                    if (!fq) return null; // a saved index from an old or edited session: the header button starts a fresh question
                     // A fixed question can come back in a later round; its shown answer stays shown.
                     var fqItemId = moneyItemId('finance-quiz', [fq && fq.q]);
                     var fqLocked = isMoneyAnswerShown(fqItemId) && !(d.fqFb && d.fqFb.ok);
@@ -5666,6 +6240,7 @@ window.StemLab = window.StemLab || {
                       }, className: "w-full px-4 py-2 bg-amber-700 text-white font-bold rounded-xl hover:bg-amber-800 transition-all motion-reduce:transition-none text-sm" }, __alloT('stem.money.submit_answer_2', "\u2714 Submit Answer")),
                       d.fqFb && React.createElement("div", { className: "rounded-lg p-3 text-xs font-medium leading-relaxed " + (d.fqFb.ok ? 'bg-green-50 border border-green-200 text-green-700' : 'bg-red-50 border border-red-200 text-red-700') }, d.fqFb.msg),
                       fqLocked && moneyAnswerShownNotice('text-slate-700'),
+                      (d.fqFb || fqLocked) && renderQuizPicture(fq),
                       d.fqFb && React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.next_question', "Next Question"), onClick: genFinQuiz, className: "w-full px-4 py-2 bg-amber-700 text-white font-bold rounded-xl hover:bg-amber-800 transition-all motion-reduce:transition-none text-sm" }, __alloT('stem.money.next_question_2', "\u27A1\uFE0F Next Question"))
                     );
                   })()
@@ -5796,8 +6371,8 @@ window.StemLab = window.StemLab || {
                         })
                       );
                     }),
-                    React.createElement("text", { x: 30, y: 14, fill: iqIsContrast ? '#ffffff' : '#94a3b8', fontSize: 12 }, fmt(maxY)),
-                    React.createElement("text", { x: 160, y: 154, fill: iqIsContrast ? '#ffffff' : '#94a3b8', fontSize: 12, textAnchor: 'middle' }, '0 → ' + n + ' ' + __alloT('stem.money.deep_years', 'years'))
+                    React.createElement("text", { x: 30, y: 14, fill: iqIsContrast ? '#ffffff' : '#94a3b8', fontSize: 13.5 }, fmt(maxY)),
+                    React.createElement("text", { x: 160, y: 155, fill: iqIsContrast ? '#ffffff' : '#94a3b8', fontSize: 13.5, textAnchor: 'middle' }, '0 → ' + n + ' ' + __alloT('stem.money.deep_years', 'years'))
                   ),
                   h('p', { id:'money-inquiry-chart-description', className:'text-xs mb-3' }, __alloT('stem.money.deep_growth_description','Both lines use the same zero-based money scale. Dashed: money contributed. Solid: modeled balance, including interest. At the final year: ') + fmt(totalContrib) + ' + ' + fmt(interest) + ' = ' + fmt(fv)),
                   React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3" },

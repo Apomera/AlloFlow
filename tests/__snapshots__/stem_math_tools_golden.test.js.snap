@@ -14,13 +14,13 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for base10 1`] = `
 {
-  "buttons": 34,
+  "buttons": 40,
   "circles": 0,
   "inputs": 1,
-  "lengthBucket": 86,
-  "rects": 0,
-  "sha": "96a72c889bbd4a82",
-  "svgs": 0,
+  "lengthBucket": 125,
+  "rects": 16,
+  "sha": "13e8dc6c42ed4c0a",
+  "svgs": 3,
 }
 `;
 
@@ -38,49 +38,49 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for fractionViz 1`] = `
 {
-  "buttons": 39,
-  "circles": 1,
+  "buttons": 44,
+  "circles": 9,
   "inputs": 2,
-  "lengthBucket": 75,
-  "rects": 0,
-  "sha": "a5d6a4f8ee6a1f7b",
-  "svgs": 1,
+  "lengthBucket": 106,
+  "rects": 1,
+  "sha": "3d7f243fd23f4bb5",
+  "svgs": 4,
 }
 `;
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for fractions 1`] = `
 {
-  "buttons": 39,
-  "circles": 1,
+  "buttons": 44,
+  "circles": 9,
   "inputs": 2,
-  "lengthBucket": 75,
-  "rects": 0,
-  "sha": "a5d6a4f8ee6a1f7b",
-  "svgs": 1,
+  "lengthBucket": 106,
+  "rects": 1,
+  "sha": "3d7f243fd23f4bb5",
+  "svgs": 4,
 }
 `;
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for moneyMath 1`] = `
 {
-  "buttons": 24,
-  "circles": 7,
+  "buttons": 27,
+  "circles": 19,
   "inputs": 0,
-  "lengthBucket": 167,
-  "rects": 9,
-  "sha": "92280bca0c93e33a",
-  "svgs": 1,
+  "lengthBucket": 255,
+  "rects": 29,
+  "sha": "4bf7953708f9836a",
+  "svgs": 5,
 }
 `;
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for multtable 1`] = `
 {
   "buttons": 23,
-  "circles": 0,
+  "circles": 8,
   "inputs": 1,
-  "lengthBucket": 214,
-  "rects": 0,
-  "sha": "2cfd0abca7eb723a",
-  "svgs": 0,
+  "lengthBucket": 260,
+  "rects": 12,
+  "sha": "5ec4a09fa45092ed",
+  "svgs": 2,
 }
 `;
 
@@ -110,12 +110,12 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
 
 exports[`basic-math manipulatives render goldens (default state) > renders + pins a digest for volume 1`] = `
 {
-  "buttons": 32,
+  "buttons": 41,
   "circles": 0,
   "inputs": 6,
-  "lengthBucket": 208,
-  "rects": 0,
-  "sha": "51303763fe7a269a",
-  "svgs": 0,
+  "lengthBucket": 284,
+  "rects": 14,
+  "sha": "97c476a3c59c891c",
+  "svgs": 8,
 }
 `;

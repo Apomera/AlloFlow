@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 for (const file of ['stem_lab/stem_tool_watercycle.js', 'desktop/web-app/public/stem_lab/stem_tool_watercycle.js']) {
   const source = readFileSync(file, 'utf8');
   const start = source.indexOf('  var WC_PILOT_UNIT_M =');
-  const end = source.indexOf('\n  };', source.indexOf('  window.WaterCyclePilotKernel = {'));
+  const end = source.indexOf('\n  };', source.indexOf('window.WaterCyclePilotKernel = {'));
   const host = {};
   new Function('window', source.slice(start, end + 5))(host);
   const K = host.WaterCyclePilotKernel;

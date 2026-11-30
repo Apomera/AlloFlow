@@ -2821,7 +2821,17 @@ window.StemLab = window.StemLab || {
     runCltSimulation: runCltSimulation,
     ciPvalueChallenges: CI_PVALUE_CHALLENGES,
     runCiSimulation: runCiSimulation,
-    buildOfflineStatsCoach: buildOfflineStatsCoach
+    buildOfflineStatsCoach: buildOfflineStatsCoach,
+    nullModel: _slNullModel, nullPdf: _slNullPdf, nullCdf: _slNullCdf, nullTailArea: _slNullTailArea, nullCrit: _slNullCrit, nullGeometry: _slNullGeometry,
+    intervalModel: _slIntervalModel, effectModel: _slEffectModel, effectSizeLabel: effectSizeLabel,
+    dotStrip: _slDotStrip, pairedCounts: _slPairedCounts, tableShares: _slTableShares,
+    permData: _slPermData, permShownAt: _slPermShownAt, permFrame: _slPermFrame, permutationTest: permutationTest,
+    decisionPath: _slDecisionPath, decisionTree: function() { return SL_DECISION_TREE; },
+    histModel: _slHistModel, qqModel: _slQQModel, boxModel: _slBoxModel, scatterModel: _slScatterModel, barsModel: _slBarsModel, interactionModel: _slInteractionModel,
+    thinTicks: _slThinTicks, bandNames: _slBandNames,
+    inquiryPowerModel: _statsInquiryPowerModel, powerGeometry: _slPowerGeometry, powerNModel: _slPowerNModel,
+    bootData: _slBootData, bootFrame: _slBootFrame, stepShownAt: _slStepShownAt,
+    cltSamples: _slCltSamples, cltFrameAt: _slCltFrameAt, ciFrameAt: _slCiFrameAt
   });
   window.__StatsLabCore = __statsLabEngine;
 
@@ -3480,6 +3490,7 @@ window.StemLab = window.StemLab || {
             }
           }
           upd(bumps);
+          _slScrollToResult();
           if (!result.error) {
             if (awardRunXp && awardXP) awardXP('statsLab', 15, 'StatsLab — ' + (result.test || testType));
             if (awardPredXp && awardXP) awardXP('statsLab', 5, 'StatsLab — pre-run hypothesis prediction');
@@ -3731,7 +3742,7 @@ window.StemLab = window.StemLab || {
             ),
             h('aside', { className: 'rounded-xl border border-cyan-500/20 bg-black/20 p-4', 'aria-label': __alloSLT('stem.statslab.a11y_statistics_evidence_route', 'Statistics evidence route') },
               h('div', { className: 'flex items-center justify-between gap-3' }, h('span', { className: 'text-[0.625rem] font-black uppercase tracking-wide text-cyan-300' }, 'Evidence route'), h('span', { className: 'text-lg font-black text-white' }, analysisStage + '/4')),
-              h('svg', { viewBox: '0 0 260 66', width: '100%', height: 'auto', style: { display: 'block', marginTop: 8 }, 'aria-hidden': 'true', focusable: 'false' },
+              h('svg', { viewBox: '0 0 260 66', width: '100%', style: { display: 'block', marginTop: 8, height: 'auto' }, 'aria-hidden': 'true', focusable: 'false' },
                 _slRich() && h('defs', null,
                   h('linearGradient', { id: 'sl-mini-bell', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
                     h('stop', { offset: '0%', stopColor: '#38bdf8', stopOpacity: 0.34 }),
@@ -3829,6 +3840,14 @@ window.StemLab = window.StemLab || {
           })
         ),
 
+        // Tab panel: the hero band and the active mode's content together.
+        h('div', {
+          role: 'tabpanel',
+          id: 'statslab-panel-' + d.mode,
+          'aria-labelledby': 'statslab-tab-' + d.mode,
+          tabIndex: 0,
+          'data-statslab-panel': d.mode
+        },
         // Topic-accent hero band (swaps with the active mode)
         (function() {
           var TAB_META = {
@@ -3854,10 +3873,7 @@ window.StemLab = window.StemLab || {
           };
           var semanticTopicColors = _safeGet(topicColorMap, d.mode) || ['var(--sl-accent)', 'var(--sl-accent-soft)', 'var(--sl-accent-border)'];
           return h('div', {
-            role: 'tabpanel',
-            id: 'statslab-panel-' + d.mode,
-            'aria-labelledby': 'statslab-tab-' + d.mode,
-            tabIndex: 0,
+            'data-statslab-hero-band': d.mode,
             style: {
               background: 'linear-gradient(135deg, ' + semanticTopicColors[1] + ' 0%, var(--sl-panel) 100%)',
               border: '1px solid ' + semanticTopicColors[2],
@@ -3973,17 +3989,6 @@ window.StemLab = window.StemLab || {
           var evidenceReady = distinctDesignCount >= 2;
           var explanationComplete = evidenceReady && !!explanationText.trim();
 
-          var ns = [];
-          for (var nn = 5; nn <= 200; nn += 5) ns.push(nn);
-          var pts = ns.map(function(nv) {
-            var pointPower = _statsInquiryPowerModel(iq.effect, iq.alpha, nv).power;
-            var x = ((nv - 5) / 195) * 260 + 36;
-            var y = 130 - pointPower * 110;
-            return x + ',' + y;
-          }).join(' ');
-          var hereX = ((Math.min(200, Math.max(5, iq.nGroup)) - 5) / 195) * 260 + 36;
-          var hereY = 130 - power * 110;
-
           return h('div', {
             style: { padding: 16, borderRadius: 12, background: sm.bg, border: '1px solid ' + sm.border, color: '#e8f0f5' },
             'data-statslab-live-inquiry': 'observe-log-explain',
@@ -4009,25 +4014,10 @@ window.StemLab = window.StemLab || {
               h('strong', { style: { color: '#e2e8f0' } }, __alloT('stem.statslab.model_boundary_label', 'Model boundary: ')),
               __alloT('stem.statslab.model_boundary_copy', 'This is a two-sided, large-sample normal approximation for two independent, equal-size groups. Power is conditional on the assumed effect and alpha; it is not the probability that a hypothesis is true or a guaranteed replication rate. Small samples need a noncentral-t calculation.')
             ),
-            h('svg', { role: 'img', 'aria-label': __alloT('stem.statslab.inquiry_power_curve_a11y', 'Approximate two-sided power curve across per-group sample sizes'), width: '100%', height: 160, viewBox: '0 0 320 160', style: { background: 'var(--sl-chart-bg)', borderRadius: 6, marginBottom: 10 } },
-              _slDefs(h, 'iqp'),
-              _slWell(h, 'iqp', 36, 18, 260, 112),
-              _slRich() && [0.25, 0.5, 0.75, 1.0].map(function(p, i) { return h('line', { key: 'ig' + i, x1: 36, y1: 130 - p * 110, x2: 296, y2: 130 - p * 110, stroke: 'var(--sl-chart-grid)', strokeOpacity: 0.25, strokeDasharray: '2 4' }); }),
-              h('line', { x1: 36, y1: 130, x2: 296, y2: 130, stroke: 'var(--sl-chart-axis)' }),
-              h('line', { x1: 36, y1: 18, x2: 36, y2: 130, stroke: 'var(--sl-chart-axis)' }),
-              _slRich() && h('line', { className: _slAnimClass('sl-curve-phosphor'), x1: 36, y1: 42, x2: 296, y2: 42, stroke: 'var(--sl-chart-secondary)', strokeWidth: 5, strokeOpacity: 0.16 }),
-              h('line', { className: _slAnimClass('sl-dash-flow'), x1: 36, y1: 42, x2: 296, y2: 42, stroke: 'var(--sl-chart-secondary)', strokeWidth: 1.5, strokeDasharray: '3 3' }),
-              h('text', { x: 296, y: 39, fill: 'var(--sl-chart-secondary)', fontSize: 8, textAnchor: 'end' }, __alloT('stem.statslab.common_planning_reference', '80% planning reference')),
-              [5, 50, 100, 150, 200].map(function(nv, i) { return h('text', { key: 'nx' + i, x: 36 + ((nv - 5) / 195) * 260, y: 145, fill: 'var(--sl-chart-label)', fontSize: 8, textAnchor: 'middle' }, 'n=' + nv); }),
-              [0, 0.25, 0.5, 0.75, 1.0].map(function(p, i) { return h('text', { key: 'py' + i, x: 30, y: 132 - p * 110, fill: 'var(--sl-chart-label)', fontSize: 8, textAnchor: 'end' }, (p * 100).toFixed(0) + '%'); }),
-              _slRich() && h('polygon', { className: _slAnimClass('sl-sigma-shimmer'), points: '36,130 ' + pts + ' 296,130', fill: sm.color, fillOpacity: _slDark() ? 0.16 : 0.12 }),
-              _slRich() && h('polyline', { className: _slAnimClass('sl-curve-phosphor'), points: pts, fill: 'none', stroke: sm.color, strokeWidth: 6, strokeOpacity: 0.22, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-              h('polyline', { points: pts, fill: 'none', stroke: sm.color, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-              _slRich() && h('line', { className: _slAnimClass('sl-dash-flow'), x1: hereX, y1: hereY, x2: hereX, y2: 130, stroke: sm.color, strokeWidth: 1.2, strokeDasharray: '2 3', strokeOpacity: 0.62 }),
-              _slRich() && !isReduceMotion && h('circle', { className: 'sl-beacon-ripple', cx: hereX, cy: hereY, r: 8.5, fill: 'none', stroke: sm.color, strokeWidth: 1.4 }),
-              _slRich() && !isReduceMotion && h('circle', { className: 'sl-beacon-pulse', cx: hereX, cy: hereY, r: 9.5, fill: sm.color, fillOpacity: 0.22 }),
-              h('circle', { cx: hereX, cy: hereY, r: 5, fill: sm.color, stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1.5, filter: _slRich() ? 'url(#sl-sh-iqp)' : undefined }),
-              h('text', { x: 160, y: 156, fill: 'var(--sl-chart-label)', fontSize: 9, textAnchor: 'middle' }, 'Power vs n at assumed d=' + iq.effect.toFixed(2) + ', two-sided alpha=' + iq.alpha.toFixed(3))
+            // The two curves behind the number: alpha, beta and power as areas that move with the sliders.
+            // (This panel is dark in every theme, so the words under the picture use the panel's light text color.)
+            h('div', { 'data-statslab-inquiry-picture': 'curves', style: { '--sl-text': '#e8f0f5', marginBottom: 12 } },
+              _renderTypeErrorViz(iq.effect, iq.alpha, iq.nGroup, h, { id: 'iq' })
             ),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12, marginBottom: 10 } },
               h('label', null,
@@ -4045,6 +4035,10 @@ window.StemLab = window.StemLab || {
                 h('input', { type: 'range', min: 5, max: 200, step: 1, value: iq.nGroup, 'aria-label': controlLabels.nGroup, 'aria-describedby': 'statslab-n-hint', onChange: function(e) { setKey('nGroup', parseInt(e.target.value, 10)); }, style: { width: '100%' } }),
                 h('span', { id: 'statslab-n-hint', style: { display: 'block', marginTop: 3, color: '#cbd5e1', fontSize: 9, lineHeight: 1.35 } }, __alloT('stem.statslab.n_hint', 'More participants per group increase modeled power, while cost and feasibility also matter.'))
               )
+            ),
+            // Power against group size, with the student's own logged designs marked on it.
+            h('div', { 'data-statslab-inquiry-picture': 'power-n', style: { '--sl-text': '#e8f0f5', marginBottom: 12 } },
+              _renderPowerNViz(iq.effect, iq.alpha, iq.nGroup, inquiryLog, h, { xLabel: controlLabels.nGroup })
             ),
             h('div', {
               'data-statslab-evidence-log': 'distinct-designs',
@@ -4147,7 +4141,8 @@ window.StemLab = window.StemLab || {
                 : __alloT('stem.statslab.inquiry_collect_next', 'Collect two distinct designs. Completion depends on logging and explaining, not matching a hidden answer.')
             )
           );
-        })(),
+        })()
+        ),
         // Concept-mastery celebration overlay — same shape as Optics/Pets/BirdLab.
         slCeleb && h('div', {
           role: 'status',
@@ -4253,7 +4248,10 @@ window.StemLab = window.StemLab || {
               display: 'flex', flexDirection: 'column', gap: 6
             }
           },
-            h('div', { style: { fontSize: 10, fontWeight: 800, color: s.curriculum === 'AP Bio' ? 'var(--sl-positive)' : 'var(--sl-purple)', letterSpacing: '0.06em', textTransform: 'uppercase' } }, s.curriculum),
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 } },
+              h('div', { style: { fontSize: 10, fontWeight: 800, color: s.curriculum === 'AP Bio' ? 'var(--sl-positive)' : 'var(--sl-purple)', letterSpacing: '0.06em', textTransform: 'uppercase' } }, s.curriculum),
+              _renderSampleThumb(s, h)
+            ),
             h('div', { style: { fontSize: 14, fontWeight: 800, color: 'var(--sl-text)' } }, s.title),
             h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.4 } }, s.research_question),
             h('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', fontStyle: 'italic', marginTop: 4 } }, '→ ' + ((_safeGet(WIZARD_TESTS, s.recommendedTest) && _safeGet(WIZARD_TESTS, s.recommendedTest).label) || s.recommendedTest))
@@ -4266,7 +4264,7 @@ window.StemLab = window.StemLab || {
   // ──────────────────────────────────────────────────────────────────
   // WIZARD panel — decision tree
   // ──────────────────────────────────────────────────────────────────
-  function _renderWizard(d, upd, h) {
+  function _renderWizardSteps(d, upd, h) {
     var step = d.wizardStep || 0;
     var ans = d.wizardAnswers || {};
     function answer(key, val, nextStep) {
@@ -4491,6 +4489,17 @@ window.StemLab = window.StemLab || {
     });
     if (d.oneColData.values.length) sumCards.push(_summaryCard(d.oneColData.values, 'Single column (μ₀=' + d.oneColData.mu0 + ')', 'one'));
     return h('div', null,
+      // Picture of the data for the chosen test (or of whatever is loaded)
+      (function() {
+        var pic = _renderLeadPicture(d, h);
+        if (!pic) return null;
+        var selMeta = typeof d.selectedTest === 'string' ? _safeGet(WIZARD_TESTS, d.selectedTest) : null;
+        return h('div', { 'data-statslab-data-picture': 'true', style: { background: 'var(--sl-panel)', border: '1px solid var(--sl-accent-border)', borderRadius: 10, padding: 12, marginBottom: 12 } },
+          h('div', { style: { fontSize: 14, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 6 } },
+            __alloSLT('stem.statslab.viz_data_title', '👀 Picture of your data') + (selMeta ? ' · ' + selMeta.label : '')),
+          pic
+        );
+      })(),
       // At-a-glance summary stats
       sumCards.filter(Boolean).length > 0 && h('div', {
         style: {
@@ -5436,6 +5445,7 @@ window.StemLab = window.StemLab || {
     }
     if (r.error) {
       return h('div', {
+        id: 'statslab-result-top', tabIndex: -1, 'data-statslab-result-top': 'error',
         style: {
           background: 'rgba(220,38,38,0.10)', border: '1px solid rgba(220,38,38,0.45)',
           borderRadius: 10, padding: 14
@@ -5613,6 +5623,7 @@ window.StemLab = window.StemLab || {
           border: '1px solid ' + (pSig ? 'rgba(22,163,74,0.50)' : 'rgba(99,102,241,0.40)'),
           borderRadius: 10, padding: 14, marginBottom: 12
         },
+        id: 'statslab-result-top', tabIndex: -1, 'data-statslab-result-top': 'true',
         role: 'status', 'aria-live': 'polite'
       },
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 } },
@@ -5656,6 +5667,8 @@ window.StemLab = window.StemLab || {
         h('div', { style: { fontSize: 12, fontWeight: 700, color: 'var(--sl-text)', marginBottom: 4, lineHeight: 1.5 } }, d.lastPredictionEval.summary),
         h('div', { style: { fontSize: 11, color: 'var(--sl-muted)', lineHeight: 1.5 } }, d.lastPredictionEval.coaching)
       ),
+      // The result as pictures: null distribution + p-value, interval, effect size, shuffle simulation
+      _renderResultPictures(d, upd, h, r),
       // Visual chart of the data behind this result
       h('div', {
         style: {
@@ -5966,6 +5979,7 @@ window.StemLab = window.StemLab || {
             onClick: function() {
               var perm = permutationTest(d, d.lastTestType, 1000);
               upd('permResult', perm);
+              _slScrollToPerm();
             },
             'data-sl-focusable': 'true',
             style: {
@@ -5994,14 +6008,6 @@ window.StemLab = window.StemLab || {
             ? h('div', { style: { fontSize: 11, color: 'var(--sl-danger)' } }, '⚠ ' + d.bootResult.error)
             : h('div', null,
                 _renderBootstrapViz(d.bootResult, h),
-                h('div', { style: { marginTop: 8, fontSize: 12, color: 'var(--sl-text)', lineHeight: 1.6 } },
-                  h('b', null, 'Bootstrap 95% CI for ' + d.bootResult.statName + ': '),
-                  '[', h('b', { style: { color: 'var(--sl-positive)' } }, d.bootResult.ci[0].toFixed(3)),
-                  ', ', h('b', { style: { color: 'var(--sl-positive)' } }, d.bootResult.ci[1].toFixed(3)), ']  ',
-                  h('span', { style: { fontStyle: 'italic', color: 'var(--allo-stem-text, #cbd5e1)' } },
-                    '(observed = ', d.bootResult.observed.toFixed(3), ')'
-                  )
-                ),
                 d.bootResult.dropped > 0 && h('div', { 'data-sl-boot-dropped': String(d.bootResult.dropped), style: { marginTop: 6, fontSize: 11, color: 'var(--sl-warning)', lineHeight: 1.5 } },
                   __alloSLT('stem.statslab.boot_dropped_note', '{dropped} of {requested} resamples were dropped because {stat} is undefined in them (for example, every resampled x value was the same). The interval uses the other {kept}.')
                     .replace('{dropped}', function() { return String(d.bootResult.dropped); })
@@ -6014,22 +6020,8 @@ window.StemLab = window.StemLab || {
                 )
               )
         ),
-        d.permResult && h('div', { style: { marginTop: 12 } },
-          d.permResult.error
-            ? h('div', { style: { fontSize: 11, color: 'var(--sl-danger)' } }, '⚠ ' + d.permResult.error)
-            : h('div', null,
-                _renderPermutationViz(d.permResult, h),
-                h('div', { style: { marginTop: 8, fontSize: 12, color: 'var(--sl-text)', lineHeight: 1.6 } },
-                  h('b', null, d.permResult.moreExtreme + ' of ' + d.permResult.nReps),
-                  ' shuffles produced a test stat as extreme as your observed ',
-                  d.permResult.statName, ' = ', d.permResult.observed.toFixed(3),
-                  '. Empirical p = ', h('b', { style: { color: 'var(--sl-warning)' } }, d.permResult.pPerm.toFixed(4)), '.'
-                ),
-                h('div', { style: { marginTop: 6, fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.5, fontStyle: 'italic' } },
-                  '(Compare to the formula-based p = ', _isNum(r.p) ? (r.p < 0.001 ? '< .001' : r.p.toFixed(4)) : '?', '. They should be very close — both estimate the same thing two different ways.)'
-                )
-              )
-        )
+        d.permResult && h('p', { 'data-sl-perm-pointer': 'true', style: { margin: '10px 0 0', fontSize: 12, color: 'var(--sl-text)', lineHeight: 1.5 } },
+          d.permResult.error ? ('⚠ ' + d.permResult.error) : __alloSLT('stem.statslab.viz_perm_pointer', 'The shuffle simulation is in “See your result” near the top of this page.'))
       ),
       // Common misconceptions
       _renderMisconceptions(r, h, speakAloud),
@@ -6625,104 +6617,215 @@ window.StemLab = window.StemLab || {
       effect: safeEffect
     };
   }
-  function _renderTypeErrorViz(d_eff, alpha, n, h) {
-    // Two-sample t-test, equal n: under H₀ → test stat ~ N(0, 1),
-    // under H₁ → N(d × √(n/2), 1). For display we show standardized stats.
-    // Two-sided like the calculator: reject when |z| > z(1 − α/2).
-    var model = _statsInquiryPowerModel(d_eff, alpha, n);
-    var ncp = model.ncp;  // non-centrality (where H₁ peaks)
-    var W = 540, H = 220;
-    var pad = { l: 36, r: 12, t: 28, b: 36 };
-    var xMin = Math.min(-3.5, ncp - 3.5);
-    var xMax = Math.max(3.5, ncp + 3.5);
+  // Everything the two-curve picture draws, as plain numbers, from the same model the
+  // readout uses (_statsInquiryPowerModel). The shaded shapes are sampled from the two
+  // normal curves, so their areas are alpha, beta and power (checked in the tests).
+  function _slPowerGeometry(effect, alpha, n) {
+    var model = _statsInquiryPowerModel(effect, alpha, n);
+    var ncp = model.ncp, crit = model.criticalZ;
+    if (!_isNum(ncp) || !_isNum(crit) || !_isNum(model.power)) return null;
+    var xMin = Math.min(-3.5, ncp - 3.5), xMax = Math.max(3.5, ncp + 3.5);
+    var W = SL_FIG_W, H = 244, pad = { l: 10, r: 10, t: 68, b: 30 };
     var sx = _scaleLinear(xMin, xMax, pad.l, W - pad.r);
-    // Compute peak of either distribution
-    var peakPdf = _normalPdf(0, 0, 1);  // ≈ 0.399
-    var sy = _scaleLinear(0, peakPdf * 1.2, H - pad.b, pad.t);
-    var crit = model.criticalZ;  // two-sided critical z
-    var power = model.power;  // P(|Z| > crit | H₁)
-    var beta = 1 - power;
-    // Build polygon points for each shaded region
-    var stepN = 80;
-    var pathFill = function(fromX, toX, mu, sd) {
+    var sy = _scaleLinear(0, _normalPdf(0, 0, 1), H - pad.b, pad.t);
+    // A curve only has height within about 6.5 of its center: sample there, and treat the far ends as flat.
+    var region = function(from, to, mu, steps) {
+      from = Math.max(xMin, from); to = Math.min(xMax, to);
       var pts = [];
-      var step = (toX - fromX) / stepN;
-      pts.push([sx(fromX), sy(0)]);
-      for (var k = 0; k <= stepN; k++) {
-        var xv = fromX + step * k;
-        pts.push([sx(xv), sy(_normalPdf(xv, mu, sd))]);
-      }
-      pts.push([sx(toX), sy(0)]);
-      return 'M ' + pts.map(function(p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' L ') + ' Z';
+      if (!(to > from)) return pts;
+      var a = Math.max(from, Math.min(to, mu - 6.5)), b = Math.min(to, Math.max(from, mu + 6.5));
+      if (a > from) { pts.push([from, _normalPdf(from, mu, 1)]); if (mu - 40 > from && mu - 40 < a) pts.push([mu - 40, _normalPdf(mu - 40, mu, 1)]); }
+      if (b > a) { for (var k = 0; k <= steps; k++) { var xv = a + (b - a) * k / steps; pts.push([xv, _normalPdf(xv, mu, 1)]); } }
+      else pts.push([a, _normalPdf(a, mu, 1)]);
+      if (b < to) { if (mu + 40 < to && mu + 40 > b) pts.push([mu + 40, _normalPdf(mu + 40, mu, 1)]); pts.push([to, _normalPdf(to, mu, 1)]); }
+      return pts;
     };
-    // Curve outlines
-    var curveLine = function(mu, sd) {
-      var pts = [];
-      for (var k = 0; k <= stepN * 2; k++) {
-        var xv = xMin + (xMax - xMin) * (k / (stepN * 2));
-        pts.push([sx(xv), sy(_normalPdf(xv, mu, sd))]);
-      }
-      return 'M ' + pts.map(function(p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' L ');
+    var S = 160;
+    var regions = {
+      alpha: [region(xMin, -crit, 0, S), region(crit, xMax, 0, S)],
+      beta: [region(-crit, crit, ncp, S)],
+      power: [region(xMin, -crit, ncp, S), region(crit, xMax, ncp, S)]
     };
-    return h('svg', {
-      width: W, height: H, viewBox: '0 0 ' + W + ' ' + H,
-      role: 'img',
-      'aria-label': t('stem.statslab.power_viz_aria', 'Type I and Type II error visualization, two-sided test. Cohen\'s d = {d}, n = {n}, alpha = {alpha}. Power = {power}')
-        .replace('{d}', String(d_eff))
-        .replace('{n}', String(n))
-        .replace('{alpha}', String(alpha))
-        .replace('{power}', power.toFixed(3)),
-      style: { background: 'var(--sl-chart-bg)', borderRadius: 6 }
-    },
-      _slDefs(h, 'pv'),
-      _slWell(h, 'pv', pad.l, pad.t - 6, W - pad.l - pad.r, H - pad.b - pad.t + 6),
-      // Axis
-      h('line', { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
-      // Subtle ±1σ reference band shimmer under H₀
-      _slRich() && h('path', { className: _slAnimClass('sl-sigma-shimmer'), d: pathFill(-1, 1, 0, 1), fill: 'url(#sl-band-pv)', opacity: 0.55 }),
-      // β (Type II) region: under H₁ between −crit and +crit (failed to reject)
-      h('path', { className: _slAnimClass('sl-sigma-shimmer'), d: pathFill(-crit, crit, ncp, 1), fill: _slRich() ? 'url(#sl-area-pri-pv)' : 'var(--sl-chart-primary)', opacity: 0.78, stroke: 'var(--sl-chart-primary)', strokeWidth: 0.8 }),
-      // Power region: under H₁ beyond either critical value (correctly rejected)
-      h('path', { className: _slAnimClass('sl-sigma-shimmer'), d: pathFill(crit, xMax, ncp, 1), fill: _slRich() ? 'url(#sl-area-sec-pv)' : 'var(--sl-chart-secondary)', opacity: 0.78, stroke: 'var(--sl-chart-secondary)', strokeWidth: 0.8 }),
-      h('path', { className: _slAnimClass('sl-sigma-shimmer'), d: pathFill(xMin, -crit, ncp, 1), fill: _slRich() ? 'url(#sl-area-sec-pv)' : 'var(--sl-chart-secondary)', opacity: 0.78, stroke: 'var(--sl-chart-secondary)', strokeWidth: 0.8 }),
-      // α (Type I) regions: under H₀ beyond either critical value, α/2 each (false alarm)
-      h('path', { className: _slAnimClass('sl-sigma-shimmer'), d: pathFill(crit, xMax, 0, 1), fill: _slRich() ? 'url(#sl-area-dan-pv)' : 'var(--sl-chart-danger)', opacity: 0.78, stroke: 'var(--sl-chart-danger)', strokeWidth: 0.8 }),
-      h('path', { className: _slAnimClass('sl-sigma-shimmer'), d: pathFill(xMin, -crit, 0, 1), fill: _slRich() ? 'url(#sl-area-dan-pv)' : 'var(--sl-chart-danger)', opacity: 0.78, stroke: 'var(--sl-chart-danger)', strokeWidth: 0.8 }),
-      // Curve outlines (dual-pass luminous PDF curves drawn AFTER fills)
-      _slRich() && h('path', { className: _slAnimClass('sl-curve-phosphor'), d: curveLine(0, 1), fill: 'none', stroke: 'var(--sl-chart-label)', strokeWidth: 5.5, strokeOpacity: 0.18, strokeLinecap: 'round' }),
-      h('path', { d: curveLine(0, 1), fill: 'none', stroke: 'var(--sl-chart-label)', strokeWidth: 1.9, strokeLinecap: 'round' }),
-      _slRich() && h('path', { className: _slAnimClass('sl-curve-phosphor'), d: curveLine(ncp, 1), fill: 'none', stroke: 'var(--sl-chart-warning)', strokeWidth: 6, strokeOpacity: 0.24, strokeLinecap: 'round' }),
-      h('path', { d: curveLine(ncp, 1), fill: 'none', stroke: 'var(--sl-chart-warning)', strokeWidth: 2, strokeLinecap: 'round' }),
-      // Peak tracking beacons for H₀ and H₁
-      _slRich() && !_slReducedMotion() && h('circle', { className: 'sl-beacon-pulse', cx: sx(0), cy: sy(_normalPdf(0, 0, 1)), r: 5.5, fill: 'var(--sl-chart-label)', fillOpacity: 0.22 }),
-      _slRich() && !_slReducedMotion() && h('circle', { className: 'sl-beacon-ripple', cx: sx(ncp), cy: sy(_normalPdf(ncp, ncp, 1)), r: 6, fill: 'none', stroke: 'var(--sl-chart-warning)', strokeWidth: 1.3 }),
-      // Critical value vertical laser lines (two-sided)
-      _slRich() && h('line', { className: _slAnimClass('sl-curve-phosphor'), x1: sx(-crit), y1: pad.t - 8, x2: sx(-crit), y2: H - pad.b, stroke: 'var(--sl-chart-warning)', strokeWidth: 5.5, strokeOpacity: 0.18 }),
-      h('line', { className: _slAnimClass('sl-dash-flow'), x1: sx(-crit), y1: pad.t - 8, x2: sx(-crit), y2: H - pad.b, stroke: 'var(--sl-chart-warning)', strokeWidth: 1.6, strokeDasharray: '4 3' }),
-      _slRich() && h('line', { className: _slAnimClass('sl-curve-phosphor'), x1: sx(crit), y1: pad.t - 8, x2: sx(crit), y2: H - pad.b, stroke: 'var(--sl-chart-warning)', strokeWidth: 5.5, strokeOpacity: 0.18 }),
-      h('line', { className: _slAnimClass('sl-dash-flow'), x1: sx(crit), y1: pad.t - 8, x2: sx(crit), y2: H - pad.b, stroke: 'var(--sl-chart-warning)', strokeWidth: 1.6, strokeDasharray: '4 3' }),
-      _slRich() && !_slReducedMotion() && h('circle', { className: 'sl-beacon-ripple', cx: sx(-crit), cy: pad.t - 6, r: 5, fill: 'none', stroke: 'var(--sl-chart-warning)', strokeWidth: 1.1 }),
-      _slRich() && h('circle', { cx: sx(-crit), cy: pad.t - 6, r: 2.8, fill: 'var(--sl-chart-warning)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1 }),
-      _slRich() && !_slReducedMotion() && h('circle', { className: 'sl-beacon-ripple', cx: sx(crit), cy: pad.t - 6, r: 5, fill: 'none', stroke: 'var(--sl-chart-warning)', strokeWidth: 1.1 }),
-      _slRich() && h('circle', { cx: sx(crit), cy: pad.t - 6, r: 2.8, fill: 'var(--sl-chart-warning)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1 }),
-      h('text', { x: sx(crit), y: pad.t - 12, fill: 'var(--sl-chart-warning)', fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, 'crit z = ±' + crit.toFixed(2)),
-      // Distribution labels
-      h('text', { x: sx(0), y: sy(_normalPdf(0, 0, 1)) - 4, fill: 'var(--sl-chart-label)', fontSize: 11, fontWeight: 800, textAnchor: 'middle' }, 'H₀'),
-      h('text', { x: sx(ncp), y: sy(_normalPdf(ncp, ncp, 1)) - 4, fill: 'var(--sl-chart-warning)', fontSize: 11, fontWeight: 800, textAnchor: 'middle' }, 'H₁'),
-      // X axis ticks
-      _niceTicks(xMin, xMax, 7).map(function(t, ti) {
-        return h('g', { key: 't' + ti },
-          h('line', { x1: sx(t), y1: H - pad.b, x2: sx(t), y2: H - pad.b + 4, stroke: 'var(--sl-chart-axis)' }),
-          h('text', { x: sx(t), y: H - pad.b + 14, fill: 'var(--sl-chart-label)', fontSize: 9, textAnchor: 'middle' }, t.toFixed(1))
-        );
-      }),
-      // Legend bar at bottom
-      h('rect', { x: pad.l, y: H - 18, width: 10, height: 10, fill: 'var(--sl-chart-danger)', opacity: 0.78, stroke: 'var(--sl-chart-danger)' }),
-      h('text', { x: pad.l + 14, y: H - 9, fill: 'var(--sl-chart-danger)', fontSize: 10, fontWeight: 700 }, 'α = ' + alpha.toFixed(3) + ' (Type I)'),
-      h('rect', { x: pad.l + 130, y: H - 18, width: 10, height: 10, fill: 'var(--sl-chart-primary)', opacity: 0.78, stroke: 'var(--sl-chart-primary)' }),
-      h('text', { x: pad.l + 144, y: H - 9, fill: 'var(--sl-chart-primary)', fontSize: 10, fontWeight: 700 }, 'β = ' + beta.toFixed(3) + ' (Type II)'),
-      h('rect', { x: pad.l + 270, y: H - 18, width: 10, height: 10, fill: 'var(--sl-chart-secondary)', opacity: 0.78, stroke: 'var(--sl-chart-secondary)' }),
-      h('text', { x: pad.l + 284, y: H - 9, fill: 'var(--sl-chart-secondary)', fontSize: 10, fontWeight: 700 }, 'Power = ' + power.toFixed(3))
+    // Area of the shapes exactly as drawn (trapezoids), in probability units.
+    var area = function(list) {
+      var a = 0;
+      list.forEach(function(pts) { for (var k = 1; k < pts.length; k++) a += (pts[k][0] - pts[k - 1][0]) * (pts[k][1] + pts[k - 1][1]) / 2; });
+      return a;
+    };
+    return {
+      model: model, alpha: model.alpha, beta: 1 - model.power, power: model.power, ncp: ncp, crit: crit,
+      critIn: crit < xMax && -crit > xMin, xMin: xMin, xMax: xMax, W: W, H: H, pad: pad, sx: sx, sy: sy,
+      regions: regions, areas: { alpha: area(regions.alpha), beta: area(regions.beta), power: area(regions.power) },
+      curve0: region(xMin, xMax, 0, 220), curve1: region(xMin, xMax, ncp, 220), ticks: _slTicksIn(xMin, xMax, 7)
+    };
+  }
+  // Patterns laid over a colored area, so the areas are told apart without color.
+  function _slOverlayDefs(h, id) {
+    return h('defs', { key: 'od-' + id },
+      h('pattern', { id: 'sl2-stripes-' + id, width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+        h('line', { x1: 1.2, y1: 0, x2: 1.2, y2: 7, stroke: 'var(--sl-chart-bg)', strokeWidth: 2.4 })),
+      h('pattern', { id: 'sl2-dots-' + id, width: 7, height: 7, patternUnits: 'userSpaceOnUse' },
+        h('circle', { cx: 3.5, cy: 3.5, r: 1.5, fill: 'var(--sl-chart-bg)' })),
+      h('pattern', { id: 'sl2-out-' + id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(-45)' },
+        h('rect', { width: 6, height: 6, fill: 'var(--sl-chart-label)', fillOpacity: 0.16 }),
+        h('line', { x1: 1, y1: 0, x2: 1, y2: 6, stroke: 'var(--sl-chart-label)', strokeWidth: 1.6 }))
+    );
+  }
+  // TYPE I / TYPE II picture: the null (H₀) and alternative (H₁) curves with alpha,
+  // beta and power as labeled areas. Two-sided, like the calculator.
+  function _renderTypeErrorViz(d_eff, alpha, n, h, opts) {
+    opts = opts || {};
+    var g = _slPowerGeometry(d_eff, alpha, n);
+    if (!g) return null;
+    var id = opts.id || 'pv', W = g.W, H = g.H, base = H - g.pad.b;
+    var f = function(v) { return v.toFixed(1); };
+    var areaPath = function(pts) {
+      if (!pts.length) return '';
+      return 'M' + f(g.sx(pts[0][0])) + ',' + f(base) + ' ' + pts.map(function(p) { return 'L' + f(g.sx(p[0])) + ',' + f(g.sy(p[1])); }).join(' ') + ' L' + f(g.sx(pts[pts.length - 1][0])) + ',' + f(base) + ' Z';
+    };
+    var both = function(list) { return list.map(areaPath).filter(Boolean).join(' '); };
+    var linePath = function(pts) { return pts.map(function(p, i) { return (i ? 'L' : 'M') + f(g.sx(p[0])) + ',' + f(g.sy(p[1])); }).join(' '); };
+    var hAt = function(xv, mu) { return base - g.sy(_normalPdf(xv, mu, 1)); };
+    var critTxt = 'crit z = ±' + g.crit.toFixed(2);
+    var alphaTxt = 'α = ' + g.alpha.toFixed(3) + ' (Type I)', betaTxt = 'β = ' + g.beta.toFixed(3) + ' (Type II)', powerTxt = 'Power = ' + g.power.toFixed(3);
+    var xL = g.sx(-g.crit), xR = g.sx(g.crit), x0 = g.pad.l, x1 = W - g.pad.r;
+    var rejectTxt = __alloSLT('stem.statslab.viz2_power_reject', 'reject H₀'), keepTxt = __alloSLT('stem.statslab.viz2_power_keep', 'keep H₀');
+    var rejectShort = __alloSLT('stem.statslab.viz2_power_reject_short', 'reject'), keepShort = __alloSLT('stem.statslab.viz2_power_keep_short', 'keep');
+    var unX = function(px) { return g.xMin + (px - g.pad.l) / (W - g.pad.l - g.pad.r) * (g.xMax - g.xMin); };
+    var zone = function(key, a, b, text, shortText) {
+      if (!(b > a + 1)) return null;
+      var fits = b - a >= _slTextW(text) + 6;
+      if (!fits && shortText && b - a >= _slTextW(shortText) + 6) { text = shortText; fits = true; }
+      return h('g', { key: key },
+        h('rect', { x: a, y: 30, width: b - a, height: 20, fill: 'var(--sl-chart-bg)', stroke: 'var(--sl-chart-axis)', strokeWidth: 1 }),
+        fits && h('text', { x: (a + b) / 2, y: 44.5, textAnchor: 'middle', fontSize: SL_FIG_FS, fontWeight: 700, fill: 'var(--sl-chart-label)' }, text));
+    };
+    var chips = [];
+    // Labels on the areas themselves, where the area is tall enough to hold one.
+    // (placed in pixels, so the two labels next to a cutoff never touch)
+    var xp = unX(Math.max(xR + 34, g.sx(g.ncp))), powerChip = false;
+    if (g.critIn && g.beta >= 0.02 && xR - xL >= 40) {
+      var xb = unX(Math.max(xL + 18, Math.min(xR - 18, g.sx(g.ncp)))), hb = hAt(xb, g.ncp);
+      if (hb >= 30) chips.push(_slChip(h, 'cb', g.sx(xb), base - hb * 0.42 + 5, 'β', W));
+    }
+    if (g.power >= 0.02 && xp < g.xMax) {
+      var hp = hAt(xp, g.ncp);
+      if (hp >= 30) { powerChip = true; chips.push(_slChip(h, 'cp', g.sx(xp), base - hp * 0.42 + 5, __alloSLT('stem.statslab.viz2_power_chip', 'power'), W)); }
+    }
+    if (g.critIn && xL - x0 >= 34) chips.push(_slChip(h, 'cal', (x0 + xL) / 2, base - hAt(-g.crit, 0) - 9, 'α/2', W));
+    if (g.critIn && x1 - xR >= 34 && !(powerChip && Math.abs(g.sx(xp) - (xR + 20)) < 60)) chips.push(_slChip(h, 'car', xR + 20, base - hAt(g.crit, 0) - 9, 'α/2', W));
+    var ticks = _slXTicks(g.ticks, g.sx);
+    var aria = t('stem.statslab.power_viz_aria', 'Type I and Type II error visualization, two-sided test. Cohen\'s d = {d}, n = {n}, alpha = {alpha}. Power = {power}')
+      .replace('{d}', String(d_eff))
+      .replace('{n}', String(n))
+      .replace('{alpha}', String(alpha))
+      .replace('{power}', g.power.toFixed(3));
+    var sw = function(kids) { return h('svg', { width: 22, height: 16, viewBox: '0 0 22 16', focusable: 'false' }, [h('rect', { key: 'bg', x: 0, y: 0, width: 22, height: 16, rx: 2, fill: 'var(--sl-chart-bg)' })].concat(kids)); };
+    var swAlpha = sw([h('rect', { key: 'c', x: 1, y: 1, width: 20, height: 14, fill: 'var(--sl-chart-danger)', opacity: 0.78 }), h('rect', { key: 'o', x: 1, y: 1, width: 20, height: 14, fill: 'url(#sl2-stripes-' + id + ')' })]);
+    var swBeta = sw([h('rect', { key: 'c', x: 1, y: 1, width: 20, height: 14, fill: 'var(--sl-chart-primary)', opacity: 0.78 }), h('rect', { key: 'o', x: 1, y: 1, width: 20, height: 14, fill: 'url(#sl2-dots-' + id + ')' })]);
+    var swPower = sw([h('rect', { key: 'c', x: 1, y: 1, width: 20, height: 14, fill: 'var(--sl-chart-secondary)', opacity: 0.78 })]);
+    var swCut = h('svg', { width: 26, height: 12, viewBox: '0 0 26 12', focusable: 'false' },
+      [h('rect', { key: 'bg', x: 0, y: 0, width: 26, height: 12, rx: 2, fill: 'var(--sl-chart-bg)' })].concat([1, 10, 19].map(function(xs) { return h('line', { key: xs, x1: xs, y1: 6, x2: xs + 6, y2: 6, stroke: 'var(--sl-chart-warning)', strokeWidth: 3 }); })));
+    return h('div', { 'data-sl-fig': 'power-curves', 'data-sl-power': String(g.power), 'data-sl-power-areas': [g.areas.alpha, g.areas.beta, g.areas.power].join(','), style: { minWidth: 0, display: 'flex', flexWrap: 'wrap', gap: '6px 16px', alignItems: 'flex-start' } },
+      h('div', { style: { flex: '1 1 300px', minWidth: 0, maxWidth: 460 } }, h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slChartStyle({ background: 'var(--sl-chart-bg)' }) },
+        _slOverlayDefs(h, id),
+        // β (Type II): under H₁ between the cutoffs (the test keeps H₀ although the effect is real)
+        h('path', { 'data-sl-region': 'beta', d: both(g.regions.beta), fill: 'var(--sl-chart-primary)', opacity: 0.78 }),
+        h('path', { d: both(g.regions.beta), fill: 'url(#sl2-dots-' + id + ')' }),
+        // Power: under H₁ past either cutoff (the test finds the real effect)
+        h('path', { 'data-sl-region': 'power', d: both(g.regions.power), fill: 'var(--sl-chart-secondary)', opacity: 0.78 }),
+        // α (Type I): under H₀ past either cutoff, α/2 each (a false alarm)
+        h('path', { 'data-sl-region': 'alpha', d: both(g.regions.alpha), fill: 'var(--sl-chart-danger)', opacity: 0.78 }),
+        h('path', { d: both(g.regions.alpha), fill: 'url(#sl2-stripes-' + id + ')' }),
+        h('path', { d: linePath(g.curve0), fill: 'none', stroke: 'var(--sl-chart-label)', strokeWidth: 2.2, strokeLinejoin: 'round' }),
+        h('path', { d: linePath(g.curve1), fill: 'none', stroke: 'var(--sl-chart-warning)', strokeWidth: 2.6, strokeLinejoin: 'round' }),
+        h('line', { x1: x0, y1: base, x2: x1, y2: base, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        // Decision strip: where the test rejects H₀ and where it keeps it.
+        g.critIn ? h('g', { key: 'zones', 'data-sl-zones': 'true' }, zone('zl', x0, xL, rejectTxt, rejectShort), zone('zm', xL, xR, keepTxt, keepShort), zone('zr', xR, x1, rejectTxt, rejectShort)) : zone('zall', x0, x1, keepTxt),
+        // Two-sided critical values
+        g.critIn && h('line', { 'data-sl-crit': String(-g.crit), x1: xL, y1: 50, x2: xL, y2: base, stroke: 'var(--sl-chart-warning)', strokeWidth: 2, strokeDasharray: '4 3' }),
+        g.critIn && h('line', { 'data-sl-crit': String(g.crit), x1: xR, y1: 50, x2: xR, y2: base, stroke: 'var(--sl-chart-warning)', strokeWidth: 2, strokeDasharray: '4 3' }),
+        _slChip(h, 'crit', g.critIn ? xR : (x0 + x1) / 2, 18, critTxt, W, { stroke: 'var(--sl-chart-warning)' }),
+        h('text', { x: Math.max(22, g.sx(0) - 4), y: g.sy(_normalPdf(0, 0, 1)) - 4, textAnchor: 'end', fontSize: SL_FIG_FS, fontWeight: 800, fill: 'var(--sl-chart-label)', stroke: 'var(--sl-chart-bg)', strokeWidth: 3.5, paintOrder: 'stroke' }, 'H₀'),
+        h('text', { x: Math.min(W - 22, g.sx(g.ncp) + 4), y: g.sy(_normalPdf(0, 0, 1)) - 4, textAnchor: 'start', fontSize: SL_FIG_FS, fontWeight: 800, fill: 'var(--sl-chart-label)', stroke: 'var(--sl-chart-bg)', strokeWidth: 3.5, paintOrder: 'stroke' }, 'H₁'),
+        chips,
+        ticks.map(function(tv, ti) {
+          var lab = _slTickText(tv), half = _slTextW(lab) / 2;
+          return h('g', { key: 't' + ti },
+            h('line', { x1: g.sx(tv), y1: base, x2: g.sx(tv), y2: base + 5, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
+            h('text', { x: Math.max(half + 2, Math.min(W - half - 2, g.sx(tv))), y: base + 19, textAnchor: 'middle', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, lab));
+        })
+      )),
+      h('div', { style: { flex: '1 1 260px', minWidth: 0, maxWidth: 460 } },
+      h('ul', { style: { listStyle: 'none', margin: '2px 0 0', padding: 0 } },
+        _slLegendRow(h, 'la', swAlpha, alphaTxt + __alloSLT('stem.statslab.viz2_power_legend_alpha', ': the H₀ curve past the cutoffs, α/2 in each tail. A false alarm.')),
+        _slLegendRow(h, 'lb', swBeta, betaTxt + __alloSLT('stem.statslab.viz2_power_legend_beta', ': the H₁ curve between the cutoffs. A real effect is missed.')),
+        _slLegendRow(h, 'lp', swPower, powerTxt + __alloSLT('stem.statslab.viz2_power_legend_power', ': the H₁ curve past the cutoffs. A real effect is found.')),
+        _slLegendRow(h, 'lc', swCut, __alloSLT('stem.statslab.viz2_power_legend_crit', 'Dashed lines: the two cutoffs, ') + critTxt + '.')
+      ),
+      _slCaption(h, __alloSLT('stem.statslab.viz2_power_caption', 'Both curves show the test statistic z. H₀: what chance gives when there is no effect. H₁: what you get when the effect is as big as you set. The numbers are the areas under the curves.'))
+      )
+    );
+  }
+
+  // Power against group size for the Explore tab, from the same power model.
+  // The student's logged designs are drawn on it (their own evidence, recomputed by the model).
+  function _slPowerNModel(effect, alpha, nGroup, log) {
+    var cur = _statsInquiryPowerModel(effect, alpha, nGroup);
+    var pts = [];
+    for (var nv = 5; nv <= 200; nv += 5) pts.push([nv, _statsInquiryPowerModel(effect, alpha, nv).power]);
+    var marks = [];
+    (Array.isArray(log) ? log.slice(-6) : []).forEach(function(en) {
+      if (!en || typeof en !== 'object') return;
+      var e = Number(en.effect != null ? en.effect : en.d), a = Number(en.alpha != null ? en.alpha : en.a), nn = Number(en.nGroup != null ? en.nGroup : en.n);
+      if (!_isNum(e) || !_isNum(a) || !_isNum(nn)) return;
+      var mm = _statsInquiryPowerModel(e, a, nn);
+      marks.push({ n: mm.nPerGroup, power: mm.power, onCurve: Math.abs(mm.effect - cur.effect) < 1e-9 && Math.abs(mm.alpha - cur.alpha) < 1e-9 });
+    });
+    return { effect: cur.effect, alpha: cur.alpha, n: cur.nPerGroup, power: cur.power, pts: pts, marks: marks };
+  }
+  function _renderPowerNViz(effect, alpha, nGroup, log, h, opts) {
+    opts = opts || {};
+    var m = _slPowerNModel(effect, alpha, nGroup, log);
+    if (!_isNum(m.power)) return null;
+    var W = SL_FIG_W, H = 236, pl = 46, pr = 16, top = 18, base = H - 50;
+    var sx = function(nv) { return pl + ((Math.min(200, Math.max(5, nv)) - 5) / 195) * (W - pl - pr); };
+    var sy = function(p) { return base - Math.max(0, Math.min(1, p)) * (base - top); };
+    var pct = function(p) { return (p * 100).toFixed(0) + '%'; };
+    var hx = sx(m.n), hy = sy(m.power);
+    var hereTxt = 'n = ' + m.n + ': ' + pct(m.power);
+    var refTxt = __alloSLT('stem.statslab.common_planning_reference', '80% planning reference');
+    var xTitle = _slClip(String(opts.xLabel || __alloSLT('stem.statslab.participants_per_group', 'Participants per group')), 40);
+    var aria = _slFill('stem.statslab.viz2_power_n_aria', 'Power curve for effect size {d} and two-sided alpha {a}. Approximate power rises from {p5} at 5 per group to {p200} at 200 per group. Your design, {n} per group, has {p}.', {
+      d: m.effect.toFixed(2), a: m.alpha.toFixed(3), p5: pct(m.pts[0][1]), p200: pct(m.pts[m.pts.length - 1][1]), n: m.n, p: pct(m.power)
+    });
+    return _slFig(h, 'power-n', { 'data-sl-power-here': m.n + ',' + m.power },
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slChartStyle({ background: 'var(--sl-chart-bg)' }) },
+        [0, 0.25, 0.5, 0.75, 1].map(function(p, i) {
+          return h('g', { key: 'py' + i },
+            h('line', { x1: pl - 4, y1: sy(p), x2: W - pr, y2: sy(p), stroke: 'var(--sl-chart-grid)', strokeWidth: 1, strokeOpacity: 0.45 }),
+            h('text', { x: pl - 7, y: sy(p) + 4.5, textAnchor: 'end', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, pct(p)));
+        }),
+        h('line', { x1: pl, y1: top, x2: pl, y2: base, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        h('line', { x1: pl, y1: base, x2: W - pr, y2: base, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        [5, 50, 100, 150, 200].map(function(nv, i) {
+          return h('g', { key: 'nx' + i },
+            h('line', { x1: sx(nv), y1: base, x2: sx(nv), y2: base + 5, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
+            h('text', { x: Math.min(W - 12, sx(nv)), y: base + 19, textAnchor: 'middle', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, String(nv)));
+        }),
+        h('text', { x: (pl + W - pr) / 2, y: H - 9, textAnchor: 'middle', fontSize: SL_FIG_FS, fontWeight: 700, fill: 'var(--sl-chart-label)' }, xTitle),
+        h('line', { x1: pl, y1: sy(0.8), x2: W - pr, y2: sy(0.8), stroke: 'var(--sl-chart-secondary)', strokeWidth: 2, strokeDasharray: '7 4' }),
+        h('polyline', { 'data-sl-power-curve': 'true', points: m.pts.map(function(p) { return sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1); }).join(' '), fill: 'none', stroke: 'var(--sl-chart-primary)', strokeWidth: 2.8, strokeLinejoin: 'round', strokeLinecap: 'round' }),
+        _slChip(h, 'ref', W - pr - _slTextW(refTxt) / 2 - 6, sy(0.8) + (m.pts[m.pts.length - 1][1] > 0.86 ? 20 : -8), refTxt, W, { bold: false }),
+        m.marks.map(function(mk, mi) {
+          return _slMark(h, 'mk' + mi, 1, sx(mk.n), sy(mk.power), 4.6, mk.onCurve ? 'var(--sl-chart-primary)' : 'var(--sl-chart-bg)', mk.onCurve ? 'var(--sl-chart-point-stroke)' : 'var(--sl-chart-label)');
+        }),
+        h('line', { x1: hx, y1: hy, x2: hx, y2: base, stroke: 'var(--sl-chart-warning)', strokeWidth: 1.8, strokeDasharray: '2 3' }),
+        h('circle', { cx: hx, cy: hy, r: 6.5, fill: 'var(--sl-chart-warning)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 2 }),
+        _slChip(h, 'here', Math.max(pl + _slTextW(hereTxt) / 2 + 8, hx), hy < top + 34 ? hy + 28 : hy - 13, hereTxt, W, { stroke: 'var(--sl-chart-warning)' })
+      ),
+      _slCaption(h, _slFill('stem.statslab.viz2_power_n_caption', 'Curve: approximate power at each group size, for effect size d = {d} and two-sided alpha = {a}. Dot: your design now, {n} per group, {p} power.', { d: m.effect.toFixed(2), a: m.alpha.toFixed(3), n: m.n, p: pct(m.power) }),
+        m.marks.length ? ' ' + __alloSLT('stem.statslab.viz2_power_n_marks', 'Squares: the designs you logged. A hollow square used a different effect size or alpha, so it sits off this curve.') : '')
     );
   }
 
@@ -6842,18 +6945,6 @@ window.StemLab = window.StemLab || {
       slAnnounce('Central Limit Theorem simulation drawn: 200 samples of size ' + sim.n + ', empirical SE ' + sim.empiricalSE.toFixed(2) + ', theoretical SE ' + sim.theoreticalSE.toFixed(2));
     }
 
-    // Build SVG histogram of the 200 sample means + theoretical Normal(μ, σ/√n) overlay
-    var W = 520, H = 200;
-    var pad = { l: 42, r: 16, t: 22, b: 36 };
-    var sx = _scaleLinear(sim.xMin, sim.xMax, pad.l, W - pad.r);
-    var sy = _scaleLinear(0, sim.maxCount * 1.15, H - pad.b, pad.t);
-    var xTicks = _niceTicks(sim.xMin, sim.xMax, 6);
-    var normPts = [];
-    for (var np = 0; np <= 60; np++) {
-      var xv = sim.xMin + (sim.xMax - sim.xMin) * (np / 60);
-      var expectedCount = sim.numSamples * sim.binW * _normalPdf(xv, sim.theoreticalMean, sim.theoreticalSE);
-      normPts.push(sx(xv).toFixed(1) + ',' + sy(Math.min(sim.maxCount * 1.12, expectedCount)).toFixed(1));
-    }
     var pickedText = (clt.forecastPick != null && forecast.choices[clt.forecastPick]) ? forecast.choices[clt.forecastPick] : null;
     var whyNotRaw = (pickedText && forecast.whyNot) ? _safeGet(forecast.whyNot, pickedText) : null;
     var whyNotMsg = (clt.forecastChecked && clt.forecastPick !== forecast.correct && typeof whyNotRaw === 'string') ? whyNotRaw : '';
@@ -6994,66 +7085,8 @@ window.StemLab = window.StemLab || {
         ),
         // Live Sampling Distribution Histogram + Theoretical vs Empirical SE Readout
         showSim ? h('div', { 'data-statslab-clt-results': 'true' },
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginBottom: 10 } },
-            [
-              { label: 'Theoretical SE (σ/√n)', val: sim.theoreticalSE.toFixed(3), tone: 'var(--sl-heading)' },
-              { label: 'Empirical SE (200 x̄)', val: sim.empiricalSE.toFixed(3), tone: 'var(--sl-positive)' },
-              { label: 'Mean of 200 x̄ (vs μ=' + sim.theoreticalMean.toFixed(1) + ')', val: sim.empiricalMean.toFixed(2), tone: 'var(--sl-info)' },
-              { label: 'Skewness of 200 x̄', val: _isNum(sim.empiricalSkewness) ? sim.empiricalSkewness.toFixed(2) : '—', tone: 'var(--sl-warning)' }
-            ].map(function(card, idx) {
-              return h('div', { key: idx, style: { background: 'var(--sl-surface)', border: '1px solid var(--sl-border)', borderRadius: 8, padding: '8px 10px' } },
-                h('div', { style: { fontSize: 10, color: 'var(--sl-muted)', fontWeight: 700 } }, card.label),
-                h('div', { style: { fontSize: 16, fontWeight: 900, color: card.tone, fontFamily: 'monospace', marginTop: 2 } }, card.val)
-              );
-            })
-          ),
-          h('svg', {
-            width: W, height: H, viewBox: '0 0 ' + W + ' ' + H,
-            role: 'img',
-            'aria-label': t('stem.statslab.clt_hist_aria', 'Sampling distribution histogram of 200 sample means for {shape} population at n={n}. Theoretical SE {tse}, empirical SE {ese}.')
-              .replace('{shape}', sim.shapeShort)
-              .replace('{n}', String(sim.n))
-              .replace('{tse}', sim.theoreticalSE.toFixed(2))
-              .replace('{ese}', sim.empiricalSE.toFixed(2)),
-            style: { backgroundColor: 'var(--sl-chart-bg)', borderRadius: 8, border: '1px solid var(--sl-border)', display: 'block', width: '100%', maxWidth: W }
-          },
-            h('line', { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.3 }),
-            h('line', { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.3 }),
-            sim.bins.map(function(bin, bi) {
-              var x0 = sx(bin.lo), x1 = sx(bin.hi);
-              var barH = Math.max(0, (H - pad.b) - sy(bin.count));
-              return h('rect', {
-                key: 'b' + bi,
-                x: x0 + 1,
-                y: sy(bin.count),
-                width: Math.max(2, x1 - x0 - 2),
-                height: barH,
-                fill: 'var(--sl-chart-primary)',
-                opacity: 0.78
-              });
-            }),
-            h('polyline', {
-              points: normPts.join(' '),
-              fill: 'none',
-              stroke: 'var(--sl-chart-warning)',
-              strokeWidth: 2.2
-            }),
-            h('line', {
-              x1: sx(sim.theoreticalMean), y1: pad.t,
-              x2: sx(sim.theoreticalMean), y2: H - pad.b,
-              stroke: 'var(--sl-chart-secondary)', strokeWidth: 1.8, strokeDasharray: '4 3'
-            }),
-            h('text', { x: sx(sim.theoreticalMean), y: pad.t - 6, fill: 'var(--sl-chart-secondary)', fontSize: 10, fontWeight: 800, textAnchor: 'middle' }, 'μ = ' + sim.theoreticalMean.toFixed(1)),
-            xTicks.map(function(tickVal, ti) {
-              return h('g', { key: 'xt' + ti },
-                h('line', { x1: sx(tickVal), y1: H - pad.b, x2: sx(tickVal), y2: H - pad.b + 4, stroke: 'var(--sl-chart-axis)' }),
-                h('text', { x: sx(tickVal), y: H - pad.b + 15, fill: 'var(--sl-chart-label)', fontSize: 9, textAnchor: 'middle' }, tickVal.toFixed(0))
-              );
-            }),
-            h('text', { x: W / 2, y: H - 5, fill: 'var(--sl-chart-label)', fontSize: 10, fontWeight: 700, textAnchor: 'middle' },
-              '200 Sample Means (n=' + sim.n + ', ' + sim.shapeShort + ') · Gold curve = Normal(μ, σ/√n)'
-            )
-          ),
+          // The simulation: one sample at a time, then the rest, then the summary numbers.
+          _slSimReact() ? h(SlCltSim, { React: _slSimReact(), sim: sim, reduceMotion: _slSimReduce() }) : null,
           // Accessible SR-only table wrapped in <div className="sr-only"> for 375px mobile reflow
           h('div', { className: 'sr-only' },
             h('table', { 'aria-label': t('stem.statslab.clt_table_aria', 'CLT sampling distribution histogram bin counts') },
@@ -7129,12 +7162,6 @@ window.StemLab = window.StemLab || {
       }
     }
 
-    // SVG of 20 simulated confidence intervals around true μ = 50
-    var W = 520, H = 260;
-    var pad = { l: 42, r: 18, t: 24, b: 34 };
-    var sx = _scaleLinear(sim.minBound, sim.maxBound, pad.l, W - pad.r);
-    var rowStep = (H - pad.t - pad.b) / 20;
-    var xTicks = _niceTicks(sim.minBound, sim.maxBound, 6);
     var pickedText = (pickedOpt != null && ch.choices[pickedOpt]) ? ch.choices[pickedOpt] : null;
     var rawWhyNot = (pickedText && ch.whyNot) ? _safeGet(ch.whyNot, pickedText) : null;
     var whyNotMsg = (isChecked && pickedOpt !== ch.correct && typeof rawWhyNot === 'string') ? rawWhyNot : '';
@@ -7200,56 +7227,8 @@ window.StemLab = window.StemLab || {
             style: { padding: '7px 12px', minHeight: 36, borderRadius: 8, border: '1px solid var(--sl-accent-border)', background: 'var(--sl-accent-soft)', color: 'var(--sl-heading)', fontSize: 11, fontWeight: 800, cursor: 'pointer' }
           }, '🔁 Draw 20 new samples')
         ),
-        // Summary metrics
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, marginBottom: 10 } },
-          [
-            { label: 'Captured true μ', val: sim.capturedCount + ' / 20 (' + sim.captureRatePct + '%)', tone: 'var(--sl-positive)' },
-            { label: 'Missed μ (= Type I errors)', val: sim.missedCount + ' / 20 (α=' + sim.alpha.toFixed(2) + ')', tone: sim.missedCount > 0 ? 'var(--sl-danger)' : 'var(--sl-text)' },
-            { label: 'Critical t* (df=' + sim.df + ')', val: '±' + sim.tCrit.toFixed(3), tone: 'var(--sl-heading)' },
-            { label: 'Mean CI width', val: sim.avgWidth.toFixed(2), tone: 'var(--sl-warning)' }
-          ].map(function(card, idx) {
-            return h('div', { key: idx, style: { background: 'var(--sl-surface)', border: '1px solid var(--sl-border)', borderRadius: 8, padding: '8px 10px' } },
-              h('div', { style: { fontSize: 10, color: 'var(--sl-muted)', fontWeight: 700 } }, card.label),
-              h('div', { style: { fontSize: 15, fontWeight: 900, color: card.tone, fontFamily: 'monospace', marginTop: 2 } }, card.val)
-            );
-          })
-        ),
-        // Accessible SVG of 20 intervals
-        h('svg', {
-          width: W, height: H, viewBox: '0 0 ' + W + ' ' + H,
-          role: 'img',
-          'aria-label': t('stem.statslab.ci_svg_aria', 'Twenty simulated {pct}% confidence intervals at n={n}: {hit} capture true mean 50 and {miss} miss it.')
-            .replace('{pct}', String(sim.levelPct))
-            .replace('{n}', String(sim.n))
-            .replace('{hit}', String(sim.capturedCount))
-            .replace('{miss}', String(sim.missedCount)),
-          style: { backgroundColor: 'var(--sl-chart-bg)', borderRadius: 8, border: '1px solid var(--sl-border)', display: 'block', width: '100%', maxWidth: W, marginBottom: 12 }
-        },
-          h('line', { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
-          h('line', { x1: sx(sim.trueMu), y1: pad.t - 4, x2: sx(sim.trueMu), y2: H - pad.b, stroke: 'var(--sl-chart-warning)', strokeWidth: 2, strokeDasharray: '4 3' }),
-          h('text', { x: sx(sim.trueMu), y: pad.t - 8, fill: 'var(--sl-chart-warning)', fontSize: 10, fontWeight: 800, textAnchor: 'middle' }, 'True μ = ' + sim.trueMu),
-          sim.intervals.map(function(iv, idx) {
-            var cy = pad.t + rowStep * (idx + 0.5);
-            var col = iv.captures ? 'var(--sl-chart-secondary)' : 'var(--sl-chart-danger)';
-            return h('g', { key: 'iv' + idx },
-              h('line', { x1: sx(iv.lo), y1: cy, x2: sx(iv.hi), y2: cy, stroke: col, strokeWidth: 2.2 }),
-              h('line', { x1: sx(iv.lo), y1: cy - 3, x2: sx(iv.lo), y2: cy + 3, stroke: col, strokeWidth: 1.4 }),
-              h('line', { x1: sx(iv.hi), y1: cy - 3, x2: sx(iv.hi), y2: cy + 3, stroke: col, strokeWidth: 1.4 }),
-              iv.captures
-                ? h('circle', { cx: sx(iv.mean), cy: cy, r: 2.8, fill: col, stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 0.8 })
-                : h('text', { x: sx(iv.mean), y: cy + 3.5, fill: col, fontSize: 10, fontWeight: 900, textAnchor: 'middle' }, '×')
-            );
-          }),
-          xTicks.map(function(tickVal, ti) {
-            return h('g', { key: 'ct' + ti },
-              h('line', { x1: sx(tickVal), y1: H - pad.b, x2: sx(tickVal), y2: H - pad.b + 4, stroke: 'var(--sl-chart-axis)' }),
-              h('text', { x: sx(tickVal), y: H - pad.b + 15, fill: 'var(--sl-chart-label)', fontSize: 9, textAnchor: 'middle' }, tickVal.toFixed(0))
-            );
-          }),
-          h('text', { x: W / 2, y: H - 4, fill: 'var(--sl-chart-label)', fontSize: 10, fontWeight: 700, textAnchor: 'middle' },
-            sim.levelPct + '% CIs (n=' + sim.n + ') · Green dot = captures μ · Red × = misses μ (p < ' + sim.alpha.toFixed(2) + ')'
-          )
-        ),
+        // The simulation: twenty samples, one interval each, then the summary numbers.
+        _slSimReact() ? h(SlCiSim, { React: _slSimReact(), sim: sim, reduceMotion: _slSimReduce() }) : null,
         // SR-only table wrapped in <div className="sr-only"> for 375px mobile reflow
         h('div', { className: 'sr-only' },
           h('table', { 'aria-label': t('stem.statslab.ci_table_aria', 'Simulated confidence intervals table') },
@@ -7776,453 +7755,496 @@ window.StemLab = window.StemLab || {
     return ticks;
   }
 
-  // Histogram of a single column.
-  function _renderHistogram(values, label, h, opts) {
-    opts = opts || {};
-    var W = opts.width || 320, H = opts.height || 180;
-    var pad = { l: 36, r: 12, t: 18, b: 32 };
-    var x = _clean(values);
-    if (x.length < 2) return h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: 12 } }, '(need ≥2 values to plot histogram)');
-    var min = Math.min.apply(null, x), max = Math.max.apply(null, x);
-    var nBins = Math.max(5, Math.min(20, Math.ceil(Math.sqrt(x.length))));
-    var binW = (max - min) / nBins || 1;
-    var bins = new Array(nBins).fill(0);
-    for (var i = 0; i < x.length; i++) {
-      var b = Math.min(nBins - 1, Math.floor((x[i] - min) / binW));
-      bins[b]++;
-    }
-    var maxCount = Math.max.apply(null, bins);
-    var sx = _scaleLinear(min, max, pad.l, W - pad.r);
-    var sy = _scaleLinear(0, maxCount, H - pad.b, pad.t);
-    var ticks = _niceTicks(min, max, 5);
-    var m = mean(x), md = median(x), sdH = stdDev(x);
-    var sigLoX = _isNum(sdH) && sdH > 0 ? Math.max(pad.l, Math.min(W - pad.r, sx(m - sdH))) : sx(m);
-    var sigHiX = _isNum(sdH) && sdH > 0 ? Math.max(pad.l, Math.min(W - pad.r, sx(m + sdH))) : sx(m);
-    return h('svg', {
-      width: W, height: H, viewBox: '0 0 ' + W + ' ' + H,
-      role: 'img',
-      'aria-label': t('stem.statslab.histogram_aria', 'Histogram of {label}, n={n}, mean={mean}, median={median}')
-        .replace('{label}', String(label))
-        .replace('{n}', String(x.length))
-        .replace('{mean}', m.toFixed(2))
-        .replace('{median}', md.toFixed(2)),
-      style: { background: 'var(--sl-chart-bg)', borderRadius: 6 }
-    },
-      _slDefs(h, 'hist'),
-      _slWell(h, 'hist', pad.l, pad.t, W - pad.l - pad.r, H - pad.b - pad.t),
-      // Shaded M ± 1 SD sigma-band shimmer
-      _slRich() && sigHiX > sigLoX + 2 && h('rect', { className: _slAnimClass('sl-sigma-shimmer'), x: sigLoX, y: pad.t, width: sigHiX - sigLoX, height: H - pad.b - pad.t, fill: 'url(#sl-band-hist)', opacity: 0.72 }),
-      // Grid + axes
-      h('line', { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
-      h('line', { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
-      // Bars
-      bins.map(function(c, bi) {
-        var x0 = sx(min + bi * binW), x1 = sx(min + (bi + 1) * binW);
-        var y0 = sy(c);
-        return h('rect', {
-          key: bi,
-          x: x0 + 1, y: y0, width: Math.max(1, x1 - x0 - 2), height: H - pad.b - y0,
-          rx: _slRich() ? 2 : 0,
-          fill: _slRich() ? 'url(#sl-pri-hist)' : 'var(--sl-chart-primary)', opacity: _slRich() ? 0.94 : 0.85,
-          stroke: _slRich() ? 'var(--sl-chart-primary)' : undefined, strokeWidth: _slRich() ? 0.6 : undefined
-        });
-      }),
-      // Mean laser line + animated tracking beacon
-      _slRich() && h('line', { className: _slAnimClass('sl-curve-phosphor'), x1: sx(m), y1: pad.t, x2: sx(m), y2: H - pad.b, stroke: 'var(--sl-chart-warning)', strokeWidth: 6, strokeOpacity: 0.22 }),
-      h('line', { className: _slAnimClass('sl-dash-flow'), x1: sx(m), y1: pad.t, x2: sx(m), y2: H - pad.b, stroke: 'var(--sl-chart-warning)', strokeWidth: 2, strokeDasharray: '4 3' }),
-      _slRich() && !_slReducedMotion() && h('circle', { className: 'sl-beacon-ripple', cx: sx(m), cy: pad.t + 2, r: 5.2, fill: 'none', stroke: 'var(--sl-chart-warning)', strokeWidth: 1.2 }),
-      _slRich() && h('circle', { cx: sx(m), cy: pad.t + 2, r: 2.8, fill: 'var(--sl-chart-warning)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1 }),
-      h('text', { x: sx(m), y: pad.t - 4, fill: 'var(--sl-chart-warning)', fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, 'M=' + m.toFixed(1)),
-      // Median laser line + tracking beacon — the gap between this and the mean reveals skew at a glance
-      _slRich() && h('line', { className: _slAnimClass('sl-curve-phosphor'), x1: sx(md), y1: pad.t, x2: sx(md), y2: H - pad.b, stroke: 'var(--sl-chart-secondary)', strokeWidth: 6, strokeOpacity: 0.2 }),
-      h('line', { className: _slAnimClass('sl-dash-flow'), x1: sx(md), y1: pad.t, x2: sx(md), y2: H - pad.b, stroke: 'var(--sl-chart-secondary)', strokeWidth: 2, strokeDasharray: '2 3' }),
-      _slRich() && !_slReducedMotion() && h('circle', { className: 'sl-beacon-pulse', cx: sx(md), cy: H - pad.b - 3, r: 5, fill: 'var(--sl-chart-secondary)', fillOpacity: 0.28 }),
-      _slRich() && h('circle', { cx: sx(md), cy: H - pad.b - 3, r: 2.5, fill: 'var(--sl-chart-secondary)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1 }),
-      h('text', { x: sx(md), y: pad.t + 10, fill: 'var(--sl-chart-secondary)', fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, 'Mdn=' + md.toFixed(1)),
-      // X axis ticks
-      ticks.map(function(t, ti) {
-        return h('g', { key: 'xt' + ti },
-          h('line', { x1: sx(t), y1: H - pad.b, x2: sx(t), y2: H - pad.b + 4, stroke: 'var(--sl-chart-axis)' }),
-          h('text', { x: sx(t), y: H - pad.b + 14, fill: 'var(--sl-chart-label)', fontSize: 10, textAnchor: 'middle' }, '' + t)
+  // ── Round 2 (visuals pass 2026-11-29): the older charts, re-lettered ──
+  // Same data and the same statistics functions as before. Each chart is drawn in a
+  // 340-wide viewBox with 13 px text and width 100%, so its text stays at least 12 px
+  // on a 390 px phone. Marks are told apart by shape or pattern as well as color, each
+  // chart says its current values in its aria-label, and each has a plain-word caption.
+  var SL_CHAR_W = 7.3;
+  var SL_DASHES = [undefined, '7 4', '2 4', '9 3 2 3'];
+  var SL_SERIES = ['var(--sl-chart-primary)', 'var(--sl-chart-secondary)', 'var(--sl-purple)', 'var(--sl-teal)', 'var(--sl-chart-danger)', 'var(--sl-chart-warning)'];
+  function _slTextW(s) { return String(s == null ? '' : s).length * SL_CHAR_W; }
+  function _slChartStyle(base, maxW) {
+    return Object.assign({ display: 'block', width: '100%', maxWidth: maxW || 460, height: 'auto', borderRadius: 8, border: '1px solid var(--sl-chart-grid)' }, base);
+  }
+  function _slTicksIn(min, max, count) {
+    if (!_isNum(min) || !_isNum(max)) return [];
+    return _niceTicks(min, max, count || 5).filter(function(tv) { return _isNum(tv) && tv >= min - 1e-9 && tv <= max + 1e-9; });
+  }
+  // Drop ticks until neighbours are at least `need(a, b)` apart on screen.
+  function _slThinTicks(ticks, pos, need) {
+    var keep = ticks.slice(), step = 1;
+    var clash = function(list) {
+      for (var i = 1; i < list.length; i++) if (Math.abs(pos(list[i]) - pos(list[i - 1])) < need(list[i - 1], list[i])) return true;
+      return false;
+    };
+    while (keep.length > 2 && clash(keep) && step < 12) { step++; keep = ticks.filter(function(_tv, i) { return i % step === 0; }); }
+    return keep;
+  }
+  function _slXTicks(ticks, sx) { return _slThinTicks(ticks, sx, function(a, b) { return (_slTextW(_slTickText(a)) + _slTextW(_slTickText(b))) / 2 + 8; }); }
+  function _slYTicks(ticks, sy) { return _slThinTicks(ticks, sy, function() { return 16; }); }
+  function _slYPad(ticks) {
+    var w = 0;
+    ticks.forEach(function(tv) { w = Math.max(w, _slTextW(_slTickText(tv))); });
+    return Math.max(30, Math.ceil(w) + 13);
+  }
+  function _slDrawXAxis(h, ticks, sx, y, x0, x1, W) {
+    return h('g', { key: 'xaxis' },
+      h('line', { x1: x0, y1: y, x2: x1, y2: y, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+      ticks.map(function(tv, ti) {
+        var lab = _slTickText(tv), half = _slTextW(lab) / 2;
+        return h('g', { key: 'x' + ti },
+          h('line', { x1: sx(tv), y1: y, x2: sx(tv), y2: y + 5, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
+          h('text', { x: Math.max(half + 2, Math.min(W - half - 2, sx(tv))), y: y + 19, textAnchor: 'middle', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, lab)
+        );
+      })
+    );
+  }
+  function _slDrawYAxis(h, ticks, sy, x, xRight, yTop, yBase) {
+    return h('g', { key: 'yaxis' },
+      ticks.map(function(tv, ti) {
+        return h('g', { key: 'y' + ti },
+          h('line', { x1: x - 4, y1: sy(tv), x2: xRight, y2: sy(tv), stroke: 'var(--sl-chart-grid)', strokeWidth: 1, strokeOpacity: 0.45 }),
+          h('text', { x: x - 7, y: sy(tv) + 4.5, textAnchor: 'end', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, _slTickText(tv))
         );
       }),
-      // Y axis label
-      h('text', { x: 13, y: H / 2, fill: 'var(--sl-chart-label)', fontSize: 10, textAnchor: 'middle', transform: 'rotate(-90 13 ' + (H / 2) + ')' }, 'Count'),
-      // X axis label
-      h('text', { x: W / 2, y: H - 6, fill: 'var(--sl-chart-label)', fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, String(label || '').length > 42 ? String(label).slice(0, 40) + '…' : label)
+      h('line', { x1: x, y1: yTop, x2: x, y2: yBase, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 })
+    );
+  }
+  // Marker shapes: 0 circle, 1 square, 2 triangle, 3 diamond.
+  function _slMark(h, key, shape, x, y, r, fill, stroke) {
+    var common = { key: key, fill: fill, stroke: stroke || 'var(--sl-chart-point-stroke)', strokeWidth: 1.2 };
+    var f = function(v) { return v.toFixed(1); };
+    if (shape === 1) return h('rect', Object.assign({ x: x - r, y: y - r, width: 2 * r, height: 2 * r }, common));
+    if (shape === 2) return h('path', Object.assign({ d: 'M' + f(x) + ',' + f(y - r * 1.25) + ' L' + f(x + r * 1.2) + ',' + f(y + r) + ' L' + f(x - r * 1.2) + ',' + f(y + r) + ' Z' }, common));
+    if (shape === 3) return h('path', Object.assign({ d: 'M' + f(x) + ',' + f(y - r * 1.35) + ' L' + f(x + r * 1.35) + ',' + f(y) + ' L' + f(x) + ',' + f(y + r * 1.35) + ' L' + f(x - r * 1.35) + ',' + f(y) + ' Z' }, common));
+    return h('circle', Object.assign({ cx: x, cy: y, r: r }, common));
+  }
+  // A text label on its own small background, so it stays readable over lines and fills.
+  function _slChip(h, key, cx, y, text, W, opts) {
+    opts = opts || {};
+    var w = _slTextW(text) + 10, x = Math.max(opts.minX != null ? opts.minX : 2, Math.min(W - w - 2, cx - w / 2));
+    return h('g', { key: key },
+      h('rect', { x: x, y: y - 14, width: w, height: 19, rx: 5, fill: 'var(--sl-chart-bg)', stroke: opts.stroke || 'var(--sl-chart-grid)', strokeWidth: opts.stroke ? 1.5 : 1 }),
+      h('text', { x: x + w / 2, y: y, textAnchor: 'middle', fontSize: SL_FIG_FS, fontWeight: opts.bold === false ? 500 : 800, fill: 'var(--sl-chart-label)' }, text)
+    );
+  }
+  function _slCaption(h) {
+    var kids = Array.prototype.slice.call(arguments, 1);
+    return h.apply(null, ['p', { 'data-sl-caption': 'true', style: { margin: '6px 0 0', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-text)', maxWidth: 460 } }].concat(kids));
+  }
+  function _slNeed(h, text) { return h('div', { style: { fontSize: 13, color: 'var(--sl-muted)', padding: 12 } }, text); }
+  function _slFig(h, fig, attrs) {
+    var kids = Array.prototype.slice.call(arguments, 3);
+    return h.apply(null, ['div', Object.assign({ 'data-sl-fig': fig, style: { minWidth: 0 } }, attrs || {})].concat(kids));
+  }
+  // Names along a banded axis: clipped to the band, or numbered when the band is too narrow for words.
+  function _slBandNames(names, bandW) {
+    var chars = Math.floor((bandW - 6) / SL_CHAR_W);
+    var numbered = chars < 6 && names.some(function(nm) { return String(nm).length > Math.max(1, chars); });
+    return { numbered: numbered, short: names.map(function(nm, i) { return numbered ? String(i + 1) : _slClip(nm, Math.max(1, chars)); }), clipped: numbered || names.some(function(nm) { return String(nm).length > chars; }) };
+  }
+  function _slSwatchLine(h, color, dash, shape) {
+    return h('svg', { width: 34, height: 14, viewBox: '0 0 34 14', 'aria-hidden': 'true', focusable: 'false', style: { flex: '0 0 auto' } },
+      h('line', { x1: 1, y1: 7, x2: 33, y2: 7, stroke: color, strokeWidth: 2.6, strokeDasharray: dash || undefined }),
+      shape == null ? null : _slMark(h, 'm', shape, 17, 7, 4, color)
+    );
+  }
+  function _slLegendList(h, items) {
+    return h('ul', { 'data-sl-legend': 'true', style: { listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', maxWidth: 460 } },
+      items.map(function(it, i) {
+        return h('li', { key: i, style: { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, lineHeight: 1.4, color: 'var(--sl-text)', minWidth: 0 } }, it.swatch, h('span', { style: { minWidth: 0, overflowWrap: 'anywhere' } }, it.text));
+      })
+    );
+  }
+  function _slNum1(v) { return _isNum(v) ? v.toFixed(1) : '—'; }
+
+  // Histogram of a single column.
+  function _slHistModel(values) {
+    var x = _clean(values);
+    if (x.length < 2) return null;
+    var min = Math.min.apply(null, x), max = Math.max.apply(null, x);
+    var nBins = Math.max(5, Math.min(20, Math.ceil(Math.sqrt(x.length))));
+    var binW = (max - min) / nBins, lo = min, hi = max;
+    // Every value the same: one bar in the middle of a 5-wide axis.
+    if (!(binW > 0)) { nBins = 5; binW = 1; lo = min - 2.5; hi = min + 2.5; }
+    var bins = [], i;
+    for (i = 0; i < nBins; i++) bins.push(0);
+    for (i = 0; i < x.length; i++) bins[Math.min(nBins - 1, Math.max(0, Math.floor((x[i] - lo) / binW)))]++;
+    return { n: x.length, min: min, max: max, lo: lo, hi: hi, nBins: nBins, binW: binW, bins: bins, maxCount: Math.max.apply(null, bins), mean: mean(x), median: median(x), sd: stdDev(x) };
+  }
+  function _renderHistogram(values, label, h, opts) {
+    opts = opts || {};
+    var m = _slHistModel(values);
+    if (!m) return _slNeed(h, __alloSLT('stem.statslab.viz2_hist_need', 'This chart needs at least 2 values.'));
+    var W = SL_FIG_W, H = 244, top = 48, base = H - 52;
+    var sy = _scaleLinear(0, m.maxCount, base, top);
+    var yT = _slYTicks(_slTicksIn(0, m.maxCount, 4).filter(function(tv) { return tv === Math.round(tv); }), sy);
+    var pl = _slYPad(yT) + 16, pr = 14;
+    var sx = _scaleLinear(m.lo, m.hi, pl, W - pr);
+    var xT = _slXTicks(_slTicksIn(m.lo, m.hi, 5), sx);
+    var mx = sx(m.mean), mdx = sx(m.median);
+    var mTxt = 'M = ' + m.mean.toFixed(1), mdTxt = 'Mdn = ' + m.median.toFixed(1);
+    var hasBand = _isNum(m.sd) && m.sd > 0;
+    var bandLo = hasBand ? Math.max(pl, Math.min(W - pr, sx(m.mean - m.sd))) : mx, bandHi = hasBand ? Math.max(pl, Math.min(W - pr, sx(m.mean + m.sd))) : mx;
+    var xLabel = _slClip(String(label == null ? '' : label), 44);
+    var aria = t('stem.statslab.histogram_aria', 'Histogram of {label}, n={n}, mean={mean}, median={median}')
+      .replace('{label}', function() { return String(label); })
+      .replace('{n}', String(m.n))
+      .replace('{mean}', m.mean.toFixed(2))
+      .replace('{median}', m.median.toFixed(2));
+    return _slFig(h, 'histogram', { 'data-sl-hist-bins': m.bins.join(',') },
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slChartStyle({ background: 'var(--sl-chart-bg)' }) },
+        hasBand && bandHi > bandLo + 2 && h('rect', { 'data-sl-sd-band': (m.mean - m.sd) + ',' + (m.mean + m.sd), x: bandLo, y: top, width: bandHi - bandLo, height: base - top, fill: 'var(--sl-chart-secondary)', fillOpacity: 0.14 }),
+        _slDrawYAxis(h, yT, sy, pl, W - pr, top, base),
+        m.bins.map(function(c, bi) {
+          var x0 = sx(m.lo + bi * m.binW), x1 = sx(m.lo + (bi + 1) * m.binW), y0 = sy(c);
+          return h('rect', { key: 'b' + bi, 'data-sl-bin': String(c), x: x0 + 1, y: y0, width: Math.max(1, x1 - x0 - 2), height: Math.max(0, base - y0), fill: 'var(--sl-chart-primary)', fillOpacity: 0.85 });
+        }),
+        _slDrawXAxis(h, xT, sx, base, pl, W - pr, W),
+        h('line', { x1: mx, y1: 22, x2: mx, y2: base, stroke: 'var(--sl-chart-bg)', strokeWidth: 5.4, strokeOpacity: 0.85 }),
+        h('line', { x1: mdx, y1: 40, x2: mdx, y2: base, stroke: 'var(--sl-chart-bg)', strokeWidth: 5.2, strokeOpacity: 0.85 }),
+        h('line', { 'data-sl-mean': String(m.mean), x1: mx, y1: 22, x2: mx, y2: base, stroke: 'var(--sl-chart-warning)', strokeWidth: 2.6 }),
+        h('line', { 'data-sl-median': String(m.median), x1: mdx, y1: 40, x2: mdx, y2: base, stroke: 'var(--sl-chart-secondary)', strokeWidth: 2.4, strokeDasharray: '6 4' }),
+        _slMark(h, 'mm', 2, mx, base - 6, 4.5, 'var(--sl-chart-warning)'),
+        _slMark(h, 'mdm', 3, mdx, base - 6, 4, 'var(--sl-chart-secondary)'),
+        _slChip(h, 'ml', mx, 17, mTxt, W, { stroke: 'var(--sl-chart-warning)', minX: pl + 2 }),
+        _slChip(h, 'mdl', mdx, 39, mdTxt, W, { stroke: 'var(--sl-chart-secondary)', minX: pl + 2 }),
+        h('text', { x: 13, y: (top + base) / 2, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS, textAnchor: 'middle', transform: 'rotate(-90 13 ' + ((top + base) / 2) + ')' }, __alloSLT('stem.statslab.viz2_count', 'Count')),
+        h('text', { x: Math.max(_slTextW(xLabel) / 2 + 2, Math.min(W - _slTextW(xLabel) / 2 - 2, (pl + W - pr) / 2)), y: H - 9, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS, fontWeight: 700, textAnchor: 'middle' }, xLabel)
+      ),
+      _slCaption(h, _slFill('stem.statslab.viz2_hist_caption', 'Each bar counts the values in one range. Solid line with a triangle: the mean, {m}. Dashed line with a diamond: the median, {md}.', { m: m.mean.toFixed(1), md: m.median.toFixed(1) }),
+        hasBand ? ' ' + _slFill('stem.statslab.viz2_hist_band', 'Shaded band: one standard deviation on each side of the mean, {lo} to {hi}.', { lo: _slShortNum(m.mean - m.sd), hi: _slShortNum(m.mean + m.sd) }) : '')
     );
   }
 
   // Q-Q plot — sample quantiles vs theoretical normal quantiles.
-  // Points clustered along the diagonal = approximately normal.
-  // Curving away = skewed. S-shape = heavy/light tails.
-  function _renderQQPlot(values, label, h, opts) {
-    opts = opts || {};
-    var W = opts.width || 280, H = opts.height || 220;
-    var pad = { l: 44, r: 12, t: 18, b: 36 };
+  // Points clustered along the line = approximately normal.
+  function _slQQModel(values) {
     var x = _clean(values);
-    if (x.length < 4) return h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: 12 } }, '(need ≥4 values for Q-Q plot)');
-    if (!window.jStat) return h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: 12 } }, '(loading distribution lib…)');
+    if (x.length < 4) return null;
     var sorted = x.slice().sort(function(a, b) { return a - b; });
-    var n = sorted.length;
-    var m = mean(x), sd = stdDev(x);
-    // Build (theoretical_z, sample_value) points using rankit (i - 0.375) / (n + 0.25)
-    var pts = [];
+    var n = sorted.length, pts = [];
+    // (theoretical z, sample value) using rankit (i - 0.375) / (n + 0.25)
     for (var i = 0; i < n; i++) {
-      var pp = (i + 1 - 0.375) / (n + 0.25);
-      var z = window.jStat.normal.inv(pp, 0, 1);
+      var z = _normalInv((i + 1 - 0.375) / (n + 0.25));
+      if (!_isNum(z)) return null;
       pts.push([z, sorted[i]]);
     }
-    var zMin = pts[0][0], zMax = pts[n - 1][0];
-    var vMin = sorted[0], vMax = sorted[n - 1];
-    var sx = _scaleLinear(zMin - 0.3, zMax + 0.3, pad.l, W - pad.r);
-    var sy = _scaleLinear(vMin - (vMax - vMin) * 0.05, vMax + (vMax - vMin) * 0.05, H - pad.b, pad.t);
-    // Reference line: y = m + sd * z (the line the data should fall on if normal)
-    var lineX1 = zMin - 0.3, lineX2 = zMax + 0.3;
-    var lineY1 = m + sd * lineX1, lineY2 = m + sd * lineX2;
-    var children = [
-      _slDefs(h, 'qq'),
-      _slWell(h, 'qq', pad.l, pad.t, W - pad.l - pad.r, H - pad.b - pad.t),
-      h('line', { key: 'ax', x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: 'var(--sl-chart-axis)' }),
-      h('line', { key: 'ay', x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: 'var(--sl-chart-axis)' }),
-      // Reference line (dual-pass luminous normal reference)
-      _slRich() && h('line', { key: 'ref-g', className: _slAnimClass('sl-curve-phosphor'),
-        x1: sx(lineX1), y1: sy(lineY1), x2: sx(lineX2), y2: sy(lineY2),
-        stroke: 'var(--sl-chart-warning)', strokeWidth: 5.5, strokeOpacity: 0.2
-      }),
-      h('line', { key: 'ref', className: _slAnimClass('sl-dash-flow'),
-        x1: sx(lineX1), y1: sy(lineY1), x2: sx(lineX2), y2: sy(lineY2),
-        stroke: 'var(--sl-chart-warning)', strokeWidth: 1.7, strokeDasharray: '4 3', opacity: 0.85
-      })
-    ];
-    // Points
-    pts.forEach(function(p, pi) {
-      children.push(h('circle', { key: 'p' + pi, cx: sx(p[0]), cy: sy(p[1]), r: _slRich() ? 3.5 : 3, fill: 'var(--sl-chart-secondary)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1.1, opacity: 0.9, filter: _slRich() ? 'url(#sl-sh-qq)' : undefined }));
+    return { n: n, mean: mean(x), sd: stdDev(x), pts: pts, zMin: pts[0][0], zMax: pts[n - 1][0], vMin: sorted[0], vMax: sorted[n - 1] };
+  }
+  function _renderQQPlot(values, label, h, opts) {
+    opts = opts || {};
+    if (_clean(values).length < 4) return _slNeed(h, '(need ≥4 values for Q-Q plot)');
+    if (!window.jStat) return _slNeed(h, '(loading distribution lib…)');
+    var m = _slQQModel(values);
+    if (!m) return null;
+    var W = SL_FIG_W, H = 256, top = 30, base = H - 50, pr = 14;
+    var span = m.vMax - m.vMin;
+    var sy = _scaleLinear(m.vMin - span * 0.05, m.vMax + span * 0.05, base, top);
+    var yT = _slYTicks(_slTicksIn(m.vMin, m.vMax, 5), sy);
+    var pl = _slYPad(yT);
+    var sx = _scaleLinear(m.zMin - 0.3, m.zMax + 0.3, pl, W - pr);
+    var xT = _slXTicks(_slTicksIn(m.zMin, m.zMax, 5), sx);
+    // Reference line y = mean + sd × z: where the dots would fall if the data were normal.
+    var lx1 = m.zMin - 0.3, lx2 = m.zMax + 0.3;
+    var yTitle = _slClip(String(label == null ? '' : label), 44);
+    var xTitle = __alloSLT('stem.statslab.viz2_qq_x', 'Expected z-score if normal');
+    var aria = _slFill('stem.statslab.viz2_qq_aria', 'Q-Q plot of {label}: {n} values against a normal curve with mean {m} and standard deviation {sd}. Dots close to the line mean the data are close to normal.', {
+      label: String(label), n: m.n, m: _slShortNum(m.mean), sd: _slShortNum(m.sd)
     });
-    // Axis ticks
-    var zTicks = _niceTicks(zMin, zMax, 5);
-    zTicks.forEach(function(t, ti) {
-      children.push(h('line', { key: 'tx' + ti, x1: sx(t), y1: H - pad.b, x2: sx(t), y2: H - pad.b + 4, stroke: 'var(--sl-chart-axis)' }));
-      children.push(h('text', { key: 'tlx' + ti, x: sx(t), y: H - pad.b + 14, fill: 'var(--sl-chart-label)', fontSize: 10, textAnchor: 'middle' }, t.toFixed(1)));
-    });
-    var vTicks = _niceTicks(vMin, vMax, 5);
-    vTicks.forEach(function(t, ti) {
-      children.push(h('line', { key: 'ty' + ti, x1: pad.l - 4, y1: sy(t), x2: pad.l, y2: sy(t), stroke: 'var(--sl-chart-axis)' }));
-      children.push(h('text', { key: 'tly' + ti, x: pad.l - 6, y: sy(t) + 3, fill: 'var(--sl-chart-label)', fontSize: 10, textAnchor: 'end' }, '' + t));
-    });
-    // Labels
-    var qqYShort = String(label || '').length > 14 ? String(label).slice(0, 13) + '…' : String(label || '');
-    children.push(h('text', { key: 'xl', x: W / 2, y: H - 6, fill: 'var(--sl-chart-label)', fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, 'Theoretical normal quantile (z)'));
-    children.push(h('text', { key: 'yl', x: 13, y: H / 2, fill: 'var(--sl-chart-label)', fontSize: 10, fontWeight: 700, textAnchor: 'middle', transform: 'rotate(-90 13 ' + (H / 2) + ')' }, 'Sample (' + qqYShort + ')'));
-    children.push(h('text', { key: 'title', x: pad.l, y: pad.t - 5, fill: 'var(--sl-chart-secondary)', fontSize: 10, fontWeight: 700 }, 'Q-Q plot: dots near line = normal'));
-    return h('svg', {
-      width: W, height: H, viewBox: '0 0 ' + W + ' ' + H,
-      role: 'img',
-      'aria-label': t('stem.statslab.qqplot_aria', 'Q-Q plot of {label} against normal distribution. Points near the diagonal indicate approximate normality.').replace('{label}', String(label)),
-      style: { background: 'var(--sl-chart-bg)', borderRadius: 6 }
-    }, children);
+    return _slFig(h, 'qq-plot', null,
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slChartStyle({ background: 'var(--sl-chart-bg)' }) },
+        h('clipPath', { id: 'sl2-qq-clip-' + (opts.id || 'a') }, h('rect', { x: pl, y: top - 6, width: W - pr - pl, height: base - top + 6 })),
+        _slDrawYAxis(h, yT, sy, pl, W - pr, top - 6, base),
+        _slDrawXAxis(h, xT, sx, base, pl, W - pr, W),
+        h('line', { 'data-sl-qq-line': m.mean + ',' + m.sd, clipPath: 'url(#sl2-qq-clip-' + (opts.id || 'a') + ')', x1: sx(lx1), y1: sy(m.mean + m.sd * lx1), x2: sx(lx2), y2: sy(m.mean + m.sd * lx2), stroke: 'var(--sl-chart-warning)', strokeWidth: 2.2, strokeDasharray: '7 4' }),
+        m.pts.map(function(p, pi) { return h('circle', { key: 'p' + pi, cx: sx(p[0]), cy: sy(p[1]), r: 3.8, fill: 'var(--sl-chart-secondary)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1.1 }); }),
+        h('text', { x: 6, y: 17, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS, fontWeight: 700 }, yTitle),
+        h('text', { x: (pl + W - pr) / 2, y: H - 9, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS, fontWeight: 700, textAnchor: 'middle' }, xTitle)
+      ),
+      _slCaption(h, __alloSLT('stem.statslab.viz2_qq_caption', 'Q-Q plot. Each dot is one value. Across: the z-score a normal curve expects for it. Up: the value itself. Dots close to the dashed line mean the data are close to normal.'))
+    );
   }
 
   // Boxplots side by side.
+  function _slBoxModel(values) {
+    var x = _clean(values);
+    if (x.length < 2) return null;
+    var q = quartiles(x), iq = q.q3 - q.q1, lo = q.q1 - 1.5 * iq, hi = q.q3 + 1.5 * iq;
+    var inFence = x.filter(function(v) { return v >= lo && v <= hi; });
+    return {
+      n: x.length, q1: q.q1, q2: q.q2, q3: q.q3, mean: mean(x), min: Math.min.apply(null, x), max: Math.max.apply(null, x),
+      whiskerLow: inFence.length ? Math.min.apply(null, inFence) : q.q1, whiskerHigh: inFence.length ? Math.max.apply(null, inFence) : q.q3,
+      outliers: x.filter(function(v) { return v < lo || v > hi; })
+    };
+  }
   function _renderBoxplots(groups, h, opts) {
     opts = opts || {};
-    var W = opts.width || 360, H = opts.height || 220;
-    var pad = { l: 56, r: 16, t: 18, b: 50 };
-    var validGroups = groups.filter(function(g) { return g.values && _clean(g.values).length >= 2; });
-    if (validGroups.length === 0) return h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: 12 } }, '(need ≥2 values per group to plot boxplots)');
-    var allVals = [];
-    validGroups.forEach(function(g) { allVals = allVals.concat(_clean(g.values)); });
-    var min = Math.min.apply(null, allVals), max = Math.max.apply(null, allVals);
-    var pad_y = (max - min) * 0.05;
-    var sy = _scaleLinear(min - pad_y, max + pad_y, H - pad.b, pad.t);
-    var bandW = (W - pad.l - pad.r) / validGroups.length;
-    var ticks = _niceTicks(min, max, 5);
-    var palette = ['var(--sl-chart-primary)', 'var(--sl-chart-secondary)', 'var(--sl-chart-warning)', 'var(--sl-chart-danger)', 'var(--sl-purple)', 'var(--sl-teal)'];
-    return h('svg', {
-      width: W, height: H, viewBox: '0 0 ' + W + ' ' + H,
-      role: 'img',
-      'aria-label': t('stem.statslab.boxplots_aria', 'Boxplots comparing {count} groups: {names}')
-        .replace('{count}', String(validGroups.length))
-        .replace('{names}', validGroups.map(function(g) { return g.label; }).join(', ')),
-      style: { background: 'var(--sl-chart-bg)', borderRadius: 6 }
-    },
-      _slDefs(h, 'bp'),
-      _slWell(h, 'bp', pad.l, pad.t, W - pad.l - pad.r, H - pad.b - pad.t),
-      // Y axis
-      h('line', { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: 'var(--sl-chart-axis)' }),
-      ticks.map(function(t, ti) {
-        return h('g', { key: 'yt' + ti },
-          h('line', { x1: pad.l - 4, y1: sy(t), x2: W - pad.r, y2: sy(t), stroke: 'var(--sl-chart-grid)', strokeWidth: 1, strokeOpacity: _slRich() ? 0.35 : 1 }),
-          h('text', { x: pad.l - 6, y: sy(t) + 3, fill: 'var(--sl-chart-label)', fontSize: 9, textAnchor: 'end' }, '' + t)
-        );
-      }),
-      // Each box
-      validGroups.map(function(g, gi) {
-        var x = _clean(g.values);
-        var q = quartiles(x);
-        var iqr_ = q.q3 - q.q1;
-        var lo = q.q1 - 1.5 * iqr_, hi = q.q3 + 1.5 * iqr_;
-        var inFence = x.filter(function(v) { return v >= lo && v <= hi; });
-        var whiskerLow = inFence.length ? Math.min.apply(null, inFence) : q.q1;
-        var whiskerHigh = inFence.length ? Math.max.apply(null, inFence) : q.q3;
-        var outliers = x.filter(function(v) { return v < lo || v > hi; });
-        var cx = pad.l + bandW * (gi + 0.5);
-        var bw = Math.min(bandW * 0.55, 60);
-        var color = palette[gi % palette.length];
-        return h('g', { key: gi },
-          // Whiskers
-          h('line', { x1: cx, y1: sy(whiskerLow), x2: cx, y2: sy(whiskerHigh), stroke: color, strokeWidth: 1.7, strokeLinecap: 'round' }),
-          h('line', { x1: cx - bw / 4, y1: sy(whiskerLow), x2: cx + bw / 4, y2: sy(whiskerLow), stroke: color, strokeWidth: 1.8, strokeLinecap: 'round' }),
-          h('line', { x1: cx - bw / 4, y1: sy(whiskerHigh), x2: cx + bw / 4, y2: sy(whiskerHigh), stroke: color, strokeWidth: 1.8, strokeLinecap: 'round' }),
-          // Box + luminous IQR shimmer sheen
-          h('rect', { className: _slAnimClass('sl-sigma-shimmer'), x: cx - bw / 2, y: sy(q.q3), width: bw, height: Math.max(2, sy(q.q1) - sy(q.q3)), rx: _slRich() ? 4 : 0, fill: color, fillOpacity: _slRich() ? 0.28 : 0.30, stroke: color, strokeWidth: 1.7, filter: _slRich() ? 'url(#sl-sh-bp)' : undefined }),
-          // Median laser bar
-          _slRich() && h('line', { className: _slAnimClass('sl-curve-phosphor'), x1: cx - bw / 2, y1: sy(q.q2), x2: cx + bw / 2, y2: sy(q.q2), stroke: 'var(--sl-chart-warning)', strokeWidth: 6, strokeOpacity: 0.26, strokeLinecap: 'round' }),
-          h('line', { x1: cx - bw / 2, y1: sy(q.q2), x2: cx + bw / 2, y2: sy(q.q2), stroke: 'var(--sl-chart-warning)', strokeWidth: 2.5, strokeLinecap: 'round' }),
-          // Quartile value annotations (Q3 / Md / Q1) beside the box — only when
-          // there are few groups, so the labels never crowd adjacent boxes.
-          validGroups.length <= 4 ? h('g', { key: 'qlab' },
-            h('text', { x: cx + bw / 2 + 4, y: sy(q.q3) + 3, fill: 'var(--sl-chart-label)', fontSize: 8 }, 'Q3 ' + q.q3.toFixed(1)),
-            h('text', { x: cx + bw / 2 + 4, y: sy(q.q2) + 3, fill: 'var(--sl-chart-warning)', fontSize: 8, fontWeight: 700 }, 'Md ' + q.q2.toFixed(1)),
-            h('text', { x: cx + bw / 2 + 4, y: sy(q.q1) + 3, fill: 'var(--sl-chart-label)', fontSize: 8 }, 'Q1 ' + q.q1.toFixed(1))
-          ) : null,
-          // Mean tracking beacon + ripple halo
-          _slRich() && !_slReducedMotion() && h('circle', { className: 'sl-beacon-ripple', cx: cx, cy: sy(mean(x)), r: 6.2, fill: 'none', stroke: 'var(--sl-chart-warning)', strokeWidth: 1.2 }),
-          _slRich() && !_slReducedMotion() && h('circle', { className: 'sl-beacon-pulse', cx: cx, cy: sy(mean(x)), r: 6, fill: 'var(--sl-chart-warning)', fillOpacity: 0.22 }),
-          h('circle', { cx: cx, cy: sy(mean(x)), r: 3.3, fill: 'var(--sl-chart-warning)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1.1 }),
-          // Outliers
-          outliers.map(function(o, oi) {
-            return h('g', { key: 'o' + oi },
-              _slRich() && !_slReducedMotion() && h('circle', { className: 'sl-beacon-pulse', cx: cx, cy: sy(o), r: 5.8, fill: 'var(--sl-chart-danger)', fillOpacity: 0.24 }),
-              h('circle', { cx: cx, cy: sy(o), r: 2.8, fill: 'var(--sl-chart-danger)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1 })
-            );
-          }),
-          // Group label
-          h('text', { x: cx, y: H - pad.b + 14, fill: 'var(--sl-chart-label)', fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, g.label.length > 14 ? g.label.slice(0, 12) + '…' : g.label),
-          h('text', { x: cx, y: H - pad.b + 26, fill: 'var(--sl-chart-label)', fontSize: 9, textAnchor: 'middle' }, 'n=' + x.length + ', M=' + mean(x).toFixed(1))
-        );
-      }),
-      // Legend
-      h('text', { x: pad.l, y: H - 6, fill: 'var(--sl-chart-label)', fontSize: 8 }, '⎯ = median   • = mean   ● red = outlier')
+    var valid = [];
+    (Array.isArray(groups) ? groups : []).forEach(function(g) {
+      var bm = g ? _slBoxModel(g.values) : null;
+      if (bm) valid.push({ label: String(g.label == null ? '' : g.label), m: bm });
+    });
+    if (!valid.length) return _slNeed(h, __alloSLT('stem.statslab.viz2_box_need', 'Box plots need at least 2 values in a group.'));
+    var MAXG = 8, shown = valid.slice(0, MAXG);
+    var min = Infinity, max = -Infinity;
+    shown.forEach(function(g) { min = Math.min(min, g.m.min); max = Math.max(max, g.m.max); });
+    var W = SL_FIG_W, H = 240, top = 14, base = H - 32, pr = 12;
+    var padY = (max - min) * 0.05;
+    var sy = _scaleLinear(min - padY, max + padY, base, top);
+    var yT = _slYTicks(_slTicksIn(min, max, 5), sy);
+    var pl = _slYPad(yT);
+    var bandW = (W - pl - pr) / shown.length;
+    var few = shown.length <= 2;
+    var bw = Math.min(bandW * (few ? 0.4 : 0.55), 60);
+    // The Q1 / Md / Q3 numbers sit beside a box only when there is room; the list under the chart always has them.
+    var qRoom = bandW * 0.66 - bw / 2 - 8;
+    var qLabels = few && shown.every(function(g) { return Math.max(_slTextW('Q3 ' + _slNum1(g.m.q3)), _slTextW('Md ' + _slNum1(g.m.q2)) * 1.08, _slTextW('Q1 ' + _slNum1(g.m.q1))) <= qRoom; });
+    var names = _slBandNames(shown.map(function(g) { return g.label; }), bandW);
+    var anyOut = shown.some(function(g) { return g.m.outliers.length > 0; });
+    var aria = _slFill('stem.statslab.viz2_box_aria', 'Box plots of {count} groups. ', { count: shown.length })
+      + shown.map(function(g) {
+        return _slFill('stem.statslab.viz2_box_aria_group', '{name}: median {md}, middle half from {q1} to {q3}, mean {m}, {n} values', { name: g.label, md: _slNum1(g.m.q2), q1: _slNum1(g.m.q1), q3: _slNum1(g.m.q3), m: _slNum1(g.m.mean), n: g.m.n });
+      }).join('. ') + '.';
+    return _slFig(h, 'box-plots', null,
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slChartStyle({ background: 'var(--sl-chart-bg)' }) },
+        _slDrawYAxis(h, yT, sy, pl, W - pr, top, base),
+        h('line', { x1: pl, y1: base, x2: W - pr, y2: base, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        shown.map(function(g, gi) {
+          var b = g.m, color = SL_SERIES[gi % SL_SERIES.length];
+          var cx = pl + bandW * (gi + (few ? 0.34 : 0.5));
+          var yMd = sy(b.q2), y3 = Math.min(sy(b.q3) + 4, yMd - 11), y2 = yMd + 4.5, y1 = Math.max(sy(b.q1) + 4, yMd + 20);
+          var shift = y3 < top + 11 ? top + 11 - y3 : 0;
+          if (y1 + shift > base - 3) shift = base - 3 - y1;
+          var nameX = pl + bandW * (gi + 0.5), nm = names.short[gi], half = _slTextW(nm) / 2;
+          return h('g', { key: gi, 'data-sl-box': [b.q1, b.q2, b.q3, b.whiskerLow, b.whiskerHigh].join(',') },
+            h('line', { x1: cx, y1: sy(b.whiskerLow), x2: cx, y2: sy(b.whiskerHigh), stroke: color, strokeWidth: 2 }),
+            h('line', { x1: cx - bw / 4, y1: sy(b.whiskerLow), x2: cx + bw / 4, y2: sy(b.whiskerLow), stroke: color, strokeWidth: 2 }),
+            h('line', { x1: cx - bw / 4, y1: sy(b.whiskerHigh), x2: cx + bw / 4, y2: sy(b.whiskerHigh), stroke: color, strokeWidth: 2 }),
+            h('rect', { x: cx - bw / 2, y: sy(b.q3), width: bw, height: Math.max(2, sy(b.q1) - sy(b.q3)), rx: 3, fill: 'var(--sl-chart-bg)' }),
+            h('rect', { x: cx - bw / 2, y: sy(b.q3), width: bw, height: Math.max(2, sy(b.q1) - sy(b.q3)), rx: 3, fill: color, fillOpacity: 0.26, stroke: color, strokeWidth: 2 }),
+            h('line', { 'data-sl-box-median': String(b.q2), x1: cx - bw / 2, y1: yMd, x2: cx + bw / 2, y2: yMd, stroke: 'var(--sl-chart-label)', strokeWidth: 3.4 }),
+            b.outliers.slice(0, 40).map(function(o, oi) { return h('circle', { key: 'o' + oi, 'data-sl-outlier': String(o), cx: cx, cy: sy(o), r: 4, fill: 'var(--sl-chart-bg)', stroke: 'var(--sl-chart-danger)', strokeWidth: 2 }); }),
+            _slMark(h, 'mean', 3, cx, sy(b.mean), 4.2, 'var(--sl-chart-warning)'),
+            qLabels ? h('g', { key: 'qlab' },
+              h('text', { x: cx + bw / 2 + 6, y: y3 + shift, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS }, 'Q3 ' + _slNum1(b.q3)),
+              h('text', { x: cx + bw / 2 + 6, y: y2 + shift, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS, fontWeight: 800 }, 'Md ' + _slNum1(b.q2)),
+              h('text', { x: cx + bw / 2 + 6, y: y1 + shift, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS }, 'Q1 ' + _slNum1(b.q1))
+            ) : null,
+            h('text', { x: Math.max(half + 2, Math.min(W - half - 2, nameX)), y: base + 20, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS, fontWeight: 700, textAnchor: 'middle' }, nm)
+          );
+        })
+      ),
+      // The list keeps every group's numbers, also the ones past the first MAXG the chart draws.
+      h('ul', { 'data-sl-box-list': 'true', style: { listStyle: 'none', margin: '6px 0 0', padding: 0, maxWidth: 460 } },
+        valid.map(function(g, gi) {
+          var b = g.m;
+          return h('li', { key: gi, style: { margin: '0 0 3px', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-text)', overflowWrap: 'anywhere' } },
+            h('b', null, (names.numbered && gi < MAXG ? (gi + 1) + '. ' : '') + g.label + ': '),
+            'n = ' + b.n + ', M = ' + _slNum1(b.mean) + ', Q1 ' + _slNum1(b.q1) + ', Md ' + _slNum1(b.q2) + ', Q3 ' + _slNum1(b.q3)
+              + (b.outliers.length ? ', ' + _slFill('stem.statslab.viz2_box_outliers', 'outliers: {n}', { n: b.outliers.length }) : ''));
+        })
+      ),
+      _slCaption(h, __alloSLT('stem.statslab.viz2_box_caption', 'Box: the middle half of the values, from Q1 to Q3. Thick line: the median (Md). Diamond: the mean (M). Whiskers: the lowest and highest values that are not outliers.'),
+        anyOut ? ' ' + __alloSLT('stem.statslab.viz2_box_outlier_note', 'Open circles: outliers, more than 1.5 box lengths past the box.') : '',
+        valid.length > MAXG ? ' ' + _slFill('stem.statslab.viz2_box_more_groups', 'The chart shows the first {n} groups; the list has them all.', { n: MAXG }) : '')
     );
   }
 
-  // Scatter plot with optional regression line.
+  // Scatter plot with the least-squares line. The fit note (equation, r, r²) is shown as it
+  // always was; pass opts.stats = false to leave the numbers out (r is an effect size).
+  function _slScatterModel(xVals, yVals) {
+    var x = [], y = [];
+    var n = Math.min((xVals || []).length, (yVals || []).length);
+    for (var i = 0; i < n; i++) if (_isNum(xVals[i]) && _isNum(yVals[i])) { x.push(xVals[i]); y.push(yVals[i]); }
+    if (x.length < 2) return null;
+    var lr = linearRegression(x, y);
+    var hasFit = !lr.error && _isNum(lr.slope) && _isNum(lr.intercept);
+    // linearRegression() reports R², not r: recover r with the slope's sign.
+    var fitR = hasFit && _isNum(lr.rSquared) ? (lr.slope < 0 ? -1 : 1) * Math.sqrt(Math.max(0, lr.rSquared)) : null;
+    return { x: x, y: y, n: x.length, xMin: Math.min.apply(null, x), xMax: Math.max.apply(null, x), yMin: Math.min.apply(null, y), yMax: Math.max.apply(null, y),
+      hasFit: hasFit && fitR != null, slope: hasFit ? lr.slope : null, intercept: hasFit ? lr.intercept : null, r: fitR };
+  }
   function _renderScatter(xVals, yVals, xLabel, yLabel, h, opts) {
     opts = opts || {};
-    var W = opts.width || 340, H = opts.height || 220;
-    var pad = { l: 48, r: 12, t: 16, b: 38 };
-    var x = [], y = [];
-    var n = Math.min(xVals.length, yVals.length);
-    for (var i = 0; i < n; i++) {
-      if (_isNum(xVals[i]) && _isNum(yVals[i])) { x.push(xVals[i]); y.push(yVals[i]); }
-    }
-    if (x.length < 2) return h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: 12 } }, '(need ≥2 paired (x,y) values to plot)');
-    var xMin = Math.min.apply(null, x), xMax = Math.max.apply(null, x);
-    var yMin = Math.min.apply(null, y), yMax = Math.max.apply(null, y);
-    var px = (xMax - xMin) * 0.05, py = (yMax - yMin) * 0.05;
-    var sx = _scaleLinear(xMin - px, xMax + px, pad.l, W - pad.r);
-    var sy = _scaleLinear(yMin - py, yMax + py, H - pad.b, pad.t);
-    var xTicks = _niceTicks(xMin, xMax, 5), yTicks = _niceTicks(yMin, yMax, 5);
-    // Linear fit
-    var lr = linearRegression(x, y);
-    var hasFit = !lr.error && _isNum(lr.slope);
-    // linearRegression() reports R², not r: recover r with the slope's sign.
-    var fitR = hasFit ? (lr.slope < 0 ? -1 : 1) * Math.sqrt(Math.max(0, lr.rSquared)) : null;
-    var children = [
-      _slDefs(h, 'sc'),
-      _slWell(h, 'sc', pad.l, pad.t, W - pad.l - pad.r, H - pad.b - pad.t),
-      // Axes
-      h('line', { key: 'ax', x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: 'var(--sl-chart-axis)' }),
-      h('line', { key: 'ay', x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: 'var(--sl-chart-axis)' })
-    ];
-    yTicks.forEach(function(t, ti) {
-      children.push(h('line', { key: 'gy' + ti, x1: pad.l, y1: sy(t), x2: W - pad.r, y2: sy(t), stroke: 'var(--sl-chart-grid)', strokeWidth: 1, strokeOpacity: _slRich() ? 0.35 : 1 }));
-      children.push(h('text', { key: 'tyl' + ti, x: pad.l - 6, y: sy(t) + 3, fill: 'var(--sl-chart-label)', fontSize: 9, textAnchor: 'end' }, '' + t));
-    });
-    xTicks.forEach(function(t, ti) {
-      children.push(h('line', { key: 'gx' + ti, x1: sx(t), y1: H - pad.b, x2: sx(t), y2: H - pad.b + 4, stroke: 'var(--sl-chart-axis)' }));
-      children.push(h('text', { key: 'txl' + ti, x: sx(t), y: H - pad.b + 14, fill: 'var(--sl-chart-label)', fontSize: 9, textAnchor: 'middle' }, '' + t));
-    });
-    // Regression line (dual-pass luminous trend + glowing residual stems + centroid beacon)
-    if (hasFit) {
-      var lineX1 = xMin - px, lineX2 = xMax + px;
-      var lineY1 = lr.intercept + lr.slope * lineX1;
-      var lineY2 = lr.intercept + lr.slope * lineX2;
-      if (_slRich()) {
-        // Luminous vertical residual stems showing observed-to-predicted distance
-        for (var rdi = 0; rdi < x.length && rdi < 60; rdi++) {
-          var predY = lr.intercept + lr.slope * x[rdi];
-          if (Math.abs(sy(y[rdi]) - sy(predY)) >= 2) {
-            children.push(h('line', {
-              key: 'res-' + rdi,
-              className: _slAnimClass('sl-residual-glow'),
-              x1: sx(x[rdi]), y1: sy(y[rdi]), x2: sx(x[rdi]), y2: sy(predY),
-              stroke: 'var(--sl-chart-primary)', strokeWidth: 1.25, strokeDasharray: '2 2', strokeOpacity: 0.48
-            }));
-          }
-        }
-        children.push(h('line', { key: 'fit-g', className: _slAnimClass('sl-curve-phosphor'), x1: sx(lineX1), y1: sy(lineY1), x2: sx(lineX2), y2: sy(lineY2), stroke: 'var(--sl-chart-warning)', strokeWidth: 6.5, strokeOpacity: 0.22 }));
-      }
-      children.push(h('line', { key: 'fit', className: _slAnimClass('sl-dash-flow'),
-        x1: sx(lineX1), y1: sy(lineY1), x2: sx(lineX2), y2: sy(lineY2),
-        stroke: 'var(--sl-chart-warning)', strokeWidth: 2.2, strokeDasharray: '5 3', opacity: 0.92
-      }));
-      if (_slRich()) {
-        var meanX = mean(x), meanY = mean(y);
-        if (!_slReducedMotion()) children.push(h('circle', { key: 'cen-r', className: 'sl-beacon-ripple', cx: sx(meanX), cy: sy(meanY), r: 7, fill: 'none', stroke: 'var(--sl-chart-warning)', strokeWidth: 1.2 }));
-        children.push(h('circle', { key: 'cen-p', cx: sx(meanX), cy: sy(meanY), r: 3.2, fill: 'var(--sl-chart-warning)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1.1 }));
+    var m = _slScatterModel(xVals, yVals);
+    if (!m) return _slNeed(h, __alloSLT('stem.statslab.viz2_scatter_need', 'A scatterplot needs at least 2 pairs of values.'));
+    var W = SL_FIG_W, H = 262, top = 30, base = H - 50, pr = 14;
+    var px = (m.xMax - m.xMin) * 0.05, py = (m.yMax - m.yMin) * 0.05;
+    var sy = _scaleLinear(m.yMin - py, m.yMax + py, base, top);
+    var yT = _slYTicks(_slTicksIn(m.yMin, m.yMax, 5), sy);
+    var pl = _slYPad(yT);
+    var sx = _scaleLinear(m.xMin - px, m.xMax + px, pl, W - pr);
+    var xT = _slXTicks(_slTicksIn(m.xMin, m.xMax, 5), sx);
+    var stats = opts.stats !== false && m.hasFit;
+    var clipId = 'sl2-sc-clip-' + (opts.id || 'a');
+    var fitAt = function(v) { return m.intercept + m.slope * v; };
+    var eq = m.hasFit ? 'ŷ = ' + m.intercept.toFixed(2) + (m.slope < 0 ? ' − ' : ' + ') + Math.abs(m.slope).toFixed(2) + 'x' : '';
+    var xTitle = _slClip(String(xLabel == null ? '' : xLabel), 40), yTitle = _slClip(String(yLabel == null ? '' : yLabel), 44);
+    var aria = stats
+      ? t('stem.statslab.scatter_fit_aria', 'Scatterplot of {x} vs {y}, n={n}, r={r}')
+          .replace('{x}', function() { return String(xLabel); }).replace('{y}', function() { return String(yLabel); })
+          .replace('{n}', String(m.n)).replace('{r}', m.r.toFixed(2))
+      : t('stem.statslab.scatter_aria', 'Scatterplot of {x} vs {y}, n={n}')
+          .replace('{x}', function() { return String(xLabel); }).replace('{y}', function() { return String(yLabel); })
+          .replace('{n}', String(m.n));
+    var stems = [];
+    if (m.hasFit && m.n <= 60) {
+      for (var ri = 0; ri < m.n; ri++) {
+        var yFit = sy(fitAt(m.x[ri]));
+        if (Math.abs(sy(m.y[ri]) - yFit) >= 2) stems.push(h('line', { key: 'res' + ri, x1: sx(m.x[ri]), y1: sy(m.y[ri]), x2: sx(m.x[ri]), y2: yFit, stroke: 'var(--sl-chart-primary)', strokeWidth: 1.3, strokeDasharray: '2 3', strokeOpacity: 0.7 }));
       }
     }
-    // Points
-    for (var pi = 0; pi < x.length; pi++) {
-      children.push(h('circle', { key: 'p' + pi, cx: sx(x[pi]), cy: sy(y[pi]), r: _slRich() ? 4 : 3.5, fill: 'var(--sl-chart-secondary)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1.1, opacity: 0.92, filter: _slRich() ? 'url(#sl-sh-sc)' : undefined }));
-    }
-    // Labels
-    children.push(h('text', { key: 'xl', x: W / 2, y: H - 6, fill: 'var(--sl-chart-label)', fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, xLabel));
-    children.push(h('text', { key: 'yl', x: 12, y: H / 2, fill: 'var(--sl-chart-label)', fontSize: 10, fontWeight: 700, transform: 'rotate(-90 12 ' + (H / 2) + ')' }, yLabel));
-    if (hasFit) {
-      children.push(h('text', { key: 'fitnote', x: W - pad.r, y: pad.t + 4, fill: 'var(--sl-chart-warning)', fontSize: 9, textAnchor: 'end' },
-        'ŷ = ' + lr.intercept.toFixed(2) + ' + ' + lr.slope.toFixed(2) + 'x  (r=' + fitR.toFixed(2) + ', r²=' + (fitR * fitR).toFixed(2) + ')'
-      ));
-    }
-    return h('svg', {
-      width: W, height: H, viewBox: '0 0 ' + W + ' ' + H,
-      role: 'img',
-      'aria-label': (hasFit
-        ? t('stem.statslab.scatter_fit_aria', 'Scatterplot of {x} vs {y}, n={n}, r={r}')
-            .replace('{x}', String(xLabel))
-            .replace('{y}', String(yLabel))
-            .replace('{n}', String(x.length))
-            .replace('{r}', fitR.toFixed(2))
-        : t('stem.statslab.scatter_aria', 'Scatterplot of {x} vs {y}, n={n}')
-            .replace('{x}', String(xLabel))
-            .replace('{y}', String(yLabel))
-            .replace('{n}', String(x.length))),
-      style: { background: 'var(--sl-chart-bg)', borderRadius: 6 }
-    }, children);
+    return _slFig(h, 'scatter', { 'data-sl-scatter-stats': stats ? 'shown' : 'hidden' },
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slChartStyle({ background: 'var(--sl-chart-bg)' }) },
+        h('clipPath', { id: clipId }, h('rect', { x: pl, y: top - 6, width: W - pr - pl, height: base - top + 6 })),
+        _slDrawYAxis(h, yT, sy, pl, W - pr, top - 6, base),
+        _slDrawXAxis(h, xT, sx, base, pl, W - pr, W),
+        h('g', { clipPath: 'url(#' + clipId + ')' },
+          stems,
+          m.hasFit && h('line', { 'data-sl-fit': m.intercept + ',' + m.slope, x1: sx(m.xMin - px), y1: sy(fitAt(m.xMin - px)), x2: sx(m.xMax + px), y2: sy(fitAt(m.xMax + px)), stroke: 'var(--sl-chart-warning)', strokeWidth: 2.4, strokeDasharray: '7 4' })
+        ),
+        m.x.slice(0, 400).map(function(xv, pi) { return h('circle', { key: 'p' + pi, cx: sx(xv), cy: sy(m.y[pi]), r: 4, fill: 'var(--sl-chart-secondary)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1.1 }); }),
+        h('text', { x: 6, y: 17, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS, fontWeight: 700 }, yTitle),
+        h('text', { x: (pl + W - pr) / 2, y: H - 9, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS, fontWeight: 700, textAnchor: 'middle' }, xTitle)
+      ),
+      _slCaption(h, _slFill('stem.statslab.viz2_scatter_caption', 'Each dot is one pair of values, n = {n}.', { n: m.n }),
+        m.hasFit ? ' ' + (stats
+          ? _slFill('stem.statslab.viz2_scatter_fit', 'Dashed line: the best-fit line, {fit}.', { fit: eq + '  (r=' + m.r.toFixed(2) + ', r²=' + (m.r * m.r).toFixed(2) + ')' })
+          : __alloSLT('stem.statslab.viz2_scatter_line', 'Dashed line: the best-fit line.')) : '',
+        stems.length ? ' ' + __alloSLT('stem.statslab.viz2_scatter_stems', 'Thin dotted lines: how far each dot is from the line.') : '',
+        m.n > 400 ? ' ' + __alloSLT('stem.statslab.viz2_scatter_capped', 'Showing the first 400 dots; the line uses every pair.') : '')
+    );
   }
 
   // Side-by-side bar chart for chi-square: observed vs expected.
+  function _slBarsModel(observed, expected, labels) {
+    if (!Array.isArray(observed) || !observed.length) return null;
+    var num = function(v) { return (_isNum(v) && v > 0) ? v : 0; };
+    // rows: every category (for the list); drawn: the first MAXK, which the chart has room for.
+    var MAXK = 10, rows = [], maxV = 0;
+    for (var i = 0; i < observed.length; i++) {
+      var o = num(observed[i]), e = num(expected && expected[i]);
+      rows.push({ label: String((labels && labels[i]) || ('cat ' + (i + 1))), observed: o, expected: e });
+      if (i < MAXK) maxV = Math.max(maxV, o, e);
+    }
+    return { rows: rows, drawn: rows.slice(0, MAXK), maxV: maxV, total: observed.length, capped: observed.length > MAXK };
+  }
   function _renderBarObsExp(observed, expected, labels, h, opts) {
     opts = opts || {};
-    var W = opts.width || 360, H = opts.height || 200;
-    var pad = { l: 36, r: 12, t: 18, b: 50 };
-    if (!observed || !observed.length) return h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: 12 } }, '(no observed counts)');
-    var k = observed.length;
-    var maxV = Math.max(Math.max.apply(null, observed), Math.max.apply(null, expected || [0]));
-    var bandW = (W - pad.l - pad.r) / k;
-    var sy = _scaleLinear(0, maxV * 1.1, H - pad.b, pad.t);
-    var ticks = _niceTicks(0, maxV, 5);
-    return h('svg', {
-      width: W, height: H, viewBox: '0 0 ' + W + ' ' + H,
-      role: 'img', 'aria-label': t('stem.statslab.bar_obs_exp_aria', 'Bar chart of observed vs expected counts across {count} categories').replace('{count}', String(k)),
-      style: { background: 'var(--sl-chart-bg)', borderRadius: 6 }
-    },
-      _slDefs(h, 'bar'),
-      _slWell(h, 'bar', pad.l, pad.t, W - pad.l - pad.r, H - pad.b - pad.t),
-      h('line', { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: 'var(--sl-chart-axis)' }),
-      h('line', { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: 'var(--sl-chart-axis)' }),
-      ticks.map(function(t, ti) {
-        return h('g', { key: 't' + ti },
-          h('line', { x1: pad.l - 4, y1: sy(t), x2: W - pad.r, y2: sy(t), stroke: 'var(--sl-chart-grid)', strokeOpacity: _slRich() ? 0.35 : 1 }),
-          h('text', { x: pad.l - 6, y: sy(t) + 3, fill: 'var(--sl-chart-label)', fontSize: 9, textAnchor: 'end' }, '' + t)
-        );
-      }),
-      observed.map(function(o, oi) {
-        var cx = pad.l + bandW * (oi + 0.5);
-        var bw = Math.min(bandW * 0.36, 28);
-        var e = (expected && expected[oi]) || 0;
-        var label = (labels && labels[oi]) || ('cat ' + (oi + 1));
-        return h('g', { key: oi },
-          // Observed
-          h('rect', { x: cx - bw - 1, y: sy(o), width: bw, height: H - pad.b - sy(o), rx: _slRich() ? 3 : 0, fill: _slRich() ? 'url(#sl-pri-bar)' : 'var(--sl-chart-primary)', filter: _slRich() ? 'url(#sl-sh-bar)' : undefined }),
-          h('text', { x: cx - bw / 2 - 1, y: sy(o) - 3, fill: 'var(--sl-chart-primary)', fontSize: 9, fontWeight: 700, textAnchor: 'middle' }, '' + o),
-          // Expected
-          h('rect', { x: cx + 1, y: sy(e), width: bw, height: H - pad.b - sy(e), rx: _slRich() ? 3 : 0, fill: _slRich() ? 'url(#sl-warn-bar)' : 'var(--sl-chart-warning)', opacity: _slRich() ? 0.94 : 0.85, filter: _slRich() ? 'url(#sl-sh-bar)' : undefined }),
-          h('text', { x: cx + bw / 2 + 1, y: sy(e) - 3, fill: 'var(--sl-chart-warning)', fontSize: 9, fontWeight: 700, textAnchor: 'middle' }, e.toFixed ? e.toFixed(1) : e),
-          // Category label
-          h('text', { x: cx, y: H - pad.b + 14, fill: 'var(--sl-chart-label)', fontSize: 9, textAnchor: 'middle' }, label.length > 12 ? label.slice(0, 10) + '…' : label)
-        );
-      }),
-      // Legend
-      h('rect', { x: W - pad.r - 80, y: pad.t, width: 8, height: 8, fill: 'var(--sl-chart-primary)' }),
-      h('text', { x: W - pad.r - 68, y: pad.t + 7, fill: 'var(--sl-chart-primary)', fontSize: 9 }, 'Observed'),
-      h('rect', { x: W - pad.r - 80, y: pad.t + 12, width: 8, height: 8, fill: 'var(--sl-chart-warning)' }),
-      h('text', { x: W - pad.r - 68, y: pad.t + 19, fill: 'var(--sl-chart-warning)', fontSize: 9 }, 'Expected')
+    var m = _slBarsModel(observed, expected, labels);
+    if (!m) return _slNeed(h, __alloSLT('stem.statslab.viz2_bars_need', 'There are no observed counts to draw.'));
+    var W = SL_FIG_W, H = 240, top = 24, base = H - 32, pr = 12, id = 'bars' + (opts.id || '');
+    var sy = _scaleLinear(0, (m.maxV || 1) * 1.1, base, top);
+    var yT = _slYTicks(_slTicksIn(0, m.maxV || 1, 5), sy);
+    var pl = _slYPad(yT);
+    var bandW = (W - pl - pr) / m.drawn.length;
+    var bw = Math.min(bandW * 0.38, 40);
+    var names = _slBandNames(m.drawn.map(function(rw) { return rw.label; }), bandW);
+    var oTxt = function(rw) { return _slTickText(rw.observed); }, eTxt = function(rw) { return rw.expected.toFixed(1); };
+    var fits = m.drawn.every(function(rw) { return (_slTextW(oTxt(rw)) + _slTextW(eTxt(rw))) / 2 + 4 <= bw + 2 && _slTextW(oTxt(rw)) <= bandW / 2 + 4 && _slTextW(eTxt(rw)) <= bandW / 2 + 4; });
+    var aria = _slFill('stem.statslab.viz2_bars_aria', 'Bar chart of observed and expected counts in {count} categories. ', { count: m.rows.length })
+      + m.rows.map(function(rw) { return _slFill('stem.statslab.viz2_bars_aria_row', '{name}: observed {o}, expected {e}', { name: rw.label, o: oTxt(rw), e: eTxt(rw) }); }).join('. ') + '.';
+    var swObs = h('svg', { width: 22, height: 16, viewBox: '0 0 22 16', 'aria-hidden': 'true', focusable: 'false' }, h('rect', { x: 1, y: 1, width: 20, height: 14, fill: 'var(--sl-chart-primary)', stroke: 'var(--sl-chart-axis)' }));
+    var swExp = h('svg', { width: 22, height: 16, viewBox: '0 0 22 16', 'aria-hidden': 'true', focusable: 'false' }, h('rect', { x: 1, y: 1, width: 20, height: 14, fill: 'url(#sl-hatch-b-' + id + ')', stroke: 'var(--sl-chart-secondary)' }));
+    return _slFig(h, 'obs-exp-bars', null,
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slChartStyle({ background: 'var(--sl-chart-bg)' }) },
+        _slHatchDefs(h, id),
+        _slDrawYAxis(h, yT, sy, pl, W - pr, top, base),
+        h('line', { x1: pl, y1: base, x2: W - pr, y2: base, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        m.drawn.map(function(rw, oi) {
+          var cx = pl + bandW * (oi + 0.5), nm = names.short[oi], half = _slTextW(nm) / 2;
+          return h('g', { key: oi },
+            h('rect', { 'data-sl-obs': String(rw.observed), x: cx - bw - 1, y: sy(rw.observed), width: bw, height: Math.max(0, base - sy(rw.observed)), fill: 'var(--sl-chart-primary)' }),
+            h('rect', { 'data-sl-exp': String(rw.expected), x: cx + 1, y: sy(rw.expected), width: bw, height: Math.max(0, base - sy(rw.expected)), fill: 'url(#sl-hatch-b-' + id + ')', stroke: 'var(--sl-chart-secondary)', strokeWidth: 1.4 }),
+            fits && h('text', { x: cx - bw / 2 - 1, y: sy(rw.observed) - 5, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS, fontWeight: 700, textAnchor: 'middle' }, oTxt(rw)),
+            fits && h('text', { x: cx + bw / 2 + 1, y: sy(rw.expected) - 5, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS, fontWeight: 700, textAnchor: 'middle' }, eTxt(rw)),
+            h('text', { x: Math.max(half + 2, Math.min(W - half - 2, cx)), y: base + 20, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS, fontWeight: 700, textAnchor: 'middle' }, nm)
+          );
+        })
+      ),
+      _slLegendList(h, [
+        { swatch: swObs, text: __alloSLT('stem.statslab.viz2_bars_observed', 'Observed') },
+        { swatch: swExp, text: __alloSLT('stem.statslab.viz2_bars_expected', 'Expected') }
+      ]),
+      (!fits || names.clipped || m.capped) ? h('ul', { 'data-sl-bars-list': 'true', style: { listStyle: 'none', margin: '6px 0 0', padding: 0, maxWidth: 460 } },
+        m.rows.map(function(rw, oi) {
+          return h('li', { key: oi, style: { margin: '0 0 3px', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-text)', overflowWrap: 'anywhere' } },
+            h('b', null, (names.numbered && oi < m.drawn.length ? (oi + 1) + '. ' : '') + rw.label + ': '),
+            _slFill('stem.statslab.viz2_bars_row', 'observed {o}, expected {e}', { o: oTxt(rw), e: eTxt(rw) }));
+        })
+      ) : null,
+      _slCaption(h, __alloSLT('stem.statslab.viz2_bars_caption', 'Solid bars: the counts that were observed. Striped bars: the counts the null hypothesis expects. The bigger the gaps between them, the larger chi-square gets.'),
+        m.capped ? ' ' + _slFill('stem.statslab.viz2_bars_capped_v2', 'The chart shows the first {n} categories; the list has them all.', { n: m.drawn.length }) : '')
     );
   }
 
-  // Two-way ANOVA interaction plot — line per row level across col levels.
-  function _renderInteractionPlot(matrix, factorALabels, factorBLabels, h, opts) {
-    opts = opts || {};
-    var W = opts.width || 360, H = opts.height || 220;
-    var pad = { l: 44, r: 78, t: 22, b: 50 };
-    if (!matrix || !matrix.length || !matrix[0].length) return null;
-    var rows = matrix.length, cols = matrix[0].length;
-    var allMeans = [];
-    var cellMeans = [];
+  // Two-way ANOVA interaction plot — one line per row level across column levels.
+  function _slInteractionModel(matrix) {
+    if (!Array.isArray(matrix) || !matrix.length || !Array.isArray(matrix[0]) || !matrix[0].length) return null;
+    var rows = Math.min(6, matrix.length), cols = Math.min(8, matrix[0].length), cellMeans = [], all = [];
     for (var i = 0; i < rows; i++) {
       cellMeans[i] = [];
       for (var j = 0; j < cols; j++) {
-        var c = _clean(matrix[i][j] || []);
-        var m = c.length ? mean(c) : NaN;
-        cellMeans[i][j] = m;
-        if (isFinite(m)) allMeans.push(m);
+        var c = _clean((Array.isArray(matrix[i]) ? matrix[i][j] : null) || []);
+        var mv = c.length ? mean(c) : NaN;
+        cellMeans[i][j] = mv;
+        if (isFinite(mv)) all.push(mv);
       }
     }
-    if (!allMeans.length) return null;
-    var minM = Math.min.apply(null, allMeans), maxM = Math.max.apply(null, allMeans);
-    var pad_y = (maxM - minM) * 0.10 || 1;
-    var sy = _scaleLinear(minM - pad_y, maxM + pad_y, H - pad.b, pad.t);
-    var bandX = (W - pad.l - pad.r) / Math.max(1, cols - 1);
-    var palette = ['var(--sl-chart-primary)', 'var(--sl-chart-secondary)', 'var(--sl-chart-warning)', 'var(--sl-chart-danger)', 'var(--sl-purple)'];
-    var children = [
-      _slDefs(h, 'int'),
-      _slWell(h, 'int', pad.l, pad.t, W - pad.l - pad.r, H - pad.b - pad.t),
-      h('line', { key: 'ax', x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: 'var(--sl-chart-axis)' }),
-      h('line', { key: 'ay', x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: 'var(--sl-chart-axis)' })
-    ];
-    var yticks = _niceTicks(minM, maxM, 5);
-    yticks.forEach(function(t, ti) {
-      children.push(h('text', { key: 'yt' + ti, x: pad.l - 6, y: sy(t) + 3, fill: 'var(--sl-chart-label)', fontSize: 10, textAnchor: 'end' }, t.toFixed ? t.toFixed(1) : t));
-      children.push(h('line', { key: 'gy' + ti, x1: pad.l, y1: sy(t), x2: W - pad.r, y2: sy(t), stroke: 'var(--sl-chart-grid)', strokeOpacity: _slRich() ? 0.35 : 1 }));
-    });
-    // Each row = one line
-    for (var ri = 0; ri < rows; ri++) {
-      var pts = [];
-      for (var ci = 0; ci < cols; ci++) {
-        var cm = cellMeans[ri][ci];
-        if (!isFinite(cm)) continue;
-        pts.push({ x: pad.l + bandX * ci, y: sy(cm) });
+    if (!all.length) return null;
+    return { rows: rows, cols: cols, cellMeans: cellMeans, min: Math.min.apply(null, all), max: Math.max.apply(null, all) };
+  }
+  function _renderInteractionPlot(matrix, factorALabels, factorBLabels, h, opts) {
+    opts = opts || {};
+    var m = _slInteractionModel(matrix);
+    if (!m) return null;
+    var aName = function(i) { return String((factorALabels && factorALabels[i]) || ('A' + (i + 1))); };
+    var bName = function(j) { return String((factorBLabels && factorBLabels[j]) || ('B' + (j + 1))); };
+    var W = SL_FIG_W, H = 240, top = 14, base = H - 32, pr = 22;
+    var padY = (m.max - m.min) * 0.10 || 1;
+    var sy = _scaleLinear(m.min - padY, m.max + padY, base, top);
+    var yT = _slYTicks(_slTicksIn(m.min, m.max, 5), sy);
+    var pl = _slYPad(yT) + 10;
+    var bandX = (W - pl - pr) / Math.max(1, m.cols - 1);
+    var colX = function(j) { return m.cols === 1 ? (pl + W - pr) / 2 : pl + bandX * j; };
+    var bNames = [];
+    for (var j0 = 0; j0 < m.cols; j0++) bNames.push(bName(j0));
+    var names = _slBandNames(bNames, m.cols === 1 ? W - pl - pr : bandX);
+    var lines = [], ariaBits = [], legend = [];
+    for (var ri = 0; ri < m.rows; ri++) {
+      var color = SL_SERIES[ri % SL_SERIES.length], shape = ri % 4, dash = SL_DASHES[ri % SL_DASHES.length], pts = [], vals = [];
+      for (var ci = 0; ci < m.cols; ci++) {
+        var cm = m.cellMeans[ri][ci];
+        vals.push(isFinite(cm) ? _slNum1(cm) : '—');
+        if (isFinite(cm)) pts.push({ x: colX(ci), y: sy(cm), v: cm });
       }
-      var color = palette[ri % palette.length];
-      // Lines (dual-pass luminous interaction profiles)
-      for (var pp = 0; pp < pts.length - 1; pp++) {
-        if (_slRich()) children.push(h('line', { key: 'lg_' + ri + '_' + pp, className: _slAnimClass('sl-curve-phosphor'), x1: pts[pp].x, y1: pts[pp].y, x2: pts[pp + 1].x, y2: pts[pp + 1].y, stroke: color, strokeWidth: 6.5, strokeOpacity: 0.2, strokeLinecap: 'round' }));
-        children.push(h('line', { key: 'l_' + ri + '_' + pp, x1: pts[pp].x, y1: pts[pp].y, x2: pts[pp + 1].x, y2: pts[pp + 1].y, stroke: color, strokeWidth: 2.3, strokeLinecap: 'round' }));
-      }
-      // Dots
-      pts.forEach(function(p, pi) {
-        if (_slRich() && !_slReducedMotion()) children.push(h('circle', { key: 'dg_' + ri + '_' + pi, className: 'sl-beacon-pulse', cx: p.x, cy: p.y, r: 7.5, fill: color, fillOpacity: 0.2 }));
-        children.push(h('circle', { key: 'd_' + ri + '_' + pi, cx: p.x, cy: p.y, r: 4.2, fill: color, stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1.2, filter: _slRich() ? 'url(#sl-sh-int)' : undefined }));
-      });
-      // Series legend on right edge (fits inside pad.r)
-      var lastPt = pts[pts.length - 1];
-      var seriesLbl = String(factorALabels[ri] || ('A' + (ri + 1)));
-      if (seriesLbl.length > 11) seriesLbl = seriesLbl.slice(0, 10) + '…';
-      if (lastPt) children.push(h('text', { key: 'lab' + ri, x: lastPt.x + 6, y: lastPt.y + 3, fill: color, fontSize: 10, fontWeight: 700 }, seriesLbl));
+      lines.push(h('g', { key: 'row' + ri, 'data-sl-series': m.cellMeans[ri].join(',') },
+        pts.length > 1 && h('polyline', { points: pts.map(function(p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' '), fill: 'none', stroke: color, strokeWidth: 2.6, strokeDasharray: dash, strokeLinejoin: 'round' }),
+        pts.map(function(p, pi) { return _slMark(h, 'd' + pi, shape, p.x, p.y, 4.6, color); })
+      ));
+      ariaBits.push(aName(ri) + ': ' + vals.join(', '));
+      legend.push({ swatch: _slSwatchLine(h, color, dash, shape), text: aName(ri) });
     }
-    // Column labels
-    for (var ci2 = 0; ci2 < cols; ci2++) {
-      var cx2 = pad.l + bandX * ci2;
-      children.push(h('text', { key: 'xl' + ci2, x: cx2, y: H - pad.b + 14, fill: 'var(--sl-chart-label)', fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, factorBLabels[ci2] || ('B' + (ci2 + 1))));
-    }
-    return h('svg', {
-      width: W, height: H, viewBox: '0 0 ' + W + ' ' + H,
-      role: 'img', 'aria-label': __alloSLT('stem.statslab.a11y_interaction_plot_of_cell_means_across_factor_le', 'Interaction plot of cell means across factor levels'),
-      style: { background: 'var(--sl-chart-bg)', borderRadius: 6 }
-    }, children);
+    var aria = _slFill('stem.statslab.viz2_inter_aria', 'Interaction plot of group means. Across: {cols}. ', { cols: bNames.join(', ') }) + ariaBits.join('. ') + '.';
+    return _slFig(h, 'interaction', null,
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slChartStyle({ background: 'var(--sl-chart-bg)' }) },
+        _slDrawYAxis(h, yT, sy, pl - 10, W - pr + 10, top, base),
+        h('line', { x1: pl - 10, y1: base, x2: W - pr + 10, y2: base, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        lines,
+        names.short.map(function(nm, j) {
+          var half = _slTextW(nm) / 2;
+          return h('g', { key: 'xl' + j },
+            h('line', { x1: colX(j), y1: base, x2: colX(j), y2: base + 5, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
+            h('text', { x: Math.max(half + 2, Math.min(W - half - 2, colX(j))), y: base + 20, fill: 'var(--sl-chart-label)', fontSize: SL_FIG_FS, fontWeight: 700, textAnchor: 'middle' }, nm));
+        })
+      ),
+      _slLegendList(h, legend),
+      names.clipped ? h('p', { style: { margin: '4px 0 0', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-text)', maxWidth: 460, overflowWrap: 'anywhere' } },
+        __alloSLT('stem.statslab.viz2_inter_across', 'Across: ') + bNames.map(function(nm, j) { return (names.numbered ? (j + 1) + '. ' : '') + nm; }).join(', ')) : null,
+      _slCaption(h, __alloSLT('stem.statslab.viz2_inter_caption', 'Each point is the mean of one group. Each line joins the means for one level of the first factor.'))
+    );
   }
 
   // Pick the right chart for the loaded data + selected test.
@@ -8235,38 +8257,42 @@ window.StemLab = window.StemLab || {
     var multiColReady = t2.groups.length >= 2 && t2.groups.every(function(g) { return _clean(g.values).length >= 2; });
     var charts = [];
     var isParametric = /^(ttest_|anova_|pearson|linearRegression)/.test(sel);
+    var leadPic = _renderDataPicture(d, h, sel);
+    var cell = function(key, node) { return h('div', { key: key, style: { marginBottom: 10, flex: '1 1 300px', maxWidth: 460, minWidth: 0 } }, node); };
+    if (leadPic) charts.push(cell('lead', leadPic));
     if (sel === 'pearson' || sel === 'spearman' || sel === 'linearRegression') {
-      if (twoColReady) charts.push(h('div', { key: 'sc', style: { marginBottom: 10 } }, _renderScatter(t.a, t.b, t.aLabel, t.bLabel, h)));
+      if (twoColReady) charts.push(cell('sc', _renderScatter(t.a, t.b, t.aLabel, t.bLabel, h)));
       if (twoColReady && isParametric) {
-        charts.push(h('div', { key: 'qa', style: { marginBottom: 10 } }, _renderQQPlot(t.a, t.aLabel, h)));
-        charts.push(h('div', { key: 'qb', style: { marginBottom: 10 } }, _renderQQPlot(t.b, t.bLabel, h)));
+        charts.push(cell('qa', _renderQQPlot(t.a, t.aLabel, h, { id: 'a' })));
+        charts.push(cell('qb', _renderQQPlot(t.b, t.bLabel, h, { id: 'b' })));
       }
     } else if (sel === 'ttest_paired' || sel === 'wilcoxonSignedRank') {
       var pairedChart = _pairedRows(t.a, t.b);
       if (!pairedChart.error && pairedChart.differences.length >= 2) {
         var diffLabel = t.aLabel + ' minus ' + t.bLabel + ' difference scores';
-        charts.push(h('div', { key: 'hd', style: { marginBottom: 10 } }, _renderHistogram(pairedChart.differences, diffLabel, h)));
-        if (sel === 'ttest_paired' && pairedChart.differences.length >= 4) charts.push(h('div', { key: 'qd', style: { marginBottom: 10 } }, _renderQQPlot(pairedChart.differences, diffLabel, h)));
+        charts.push(cell('hd', _renderHistogram(pairedChart.differences, diffLabel, h)));
+        if (sel === 'ttest_paired' && pairedChart.differences.length >= 4) charts.push(cell('qd', _renderQQPlot(pairedChart.differences, diffLabel, h, { id: 'd' })));
       }
     } else if (/^ttest_independent$|^mannWhitneyU$/.test(sel)) {
-      if (twoColReady) charts.push(h('div', { key: 'bp', style: { marginBottom: 10 } }, _renderBoxplots([{ label: t.aLabel, values: t.a }, { label: t.bLabel, values: t.b }], h)));
+      if (twoColReady) charts.push(cell('bp', _renderBoxplots([{ label: t.aLabel, values: t.a }, { label: t.bLabel, values: t.b }], h)));
       if (twoColReady && isParametric) {
-        charts.push(h('div', { key: 'qa', style: { marginBottom: 10 } }, _renderQQPlot(t.a, t.aLabel, h)));
-        charts.push(h('div', { key: 'qb', style: { marginBottom: 10 } }, _renderQQPlot(t.b, t.bLabel, h)));
+        charts.push(cell('qa', _renderQQPlot(t.a, t.aLabel, h, { id: 'a' })));
+        charts.push(cell('qb', _renderQQPlot(t.b, t.bLabel, h, { id: 'b' })));
       }
     } else if (/^anova_oneWay$|^kruskalWallis$|^anova_repeatedMeasures$/.test(sel)) {
-      if (multiColReady) charts.push(h('div', { key: 'bp2', style: { marginBottom: 10 } }, _renderBoxplots(t2.groups, h)));
+      if (multiColReady) charts.push(cell('bp2', _renderBoxplots(t2.groups, h)));
     } else if (sel === 'ttest_oneSample') {
-      if (t1.values.length >= 2) charts.push(h('div', { key: 'h1', style: { marginBottom: 10 } }, _renderHistogram(t1.values, 'Sample (μ₀=' + t1.mu0 + ')', h)));
-      if (t1.values.length >= 4) charts.push(h('div', { key: 'qq1', style: { marginBottom: 10 } }, _renderQQPlot(t1.values, 'Sample', h)));
+      if (t1.values.length >= 2) charts.push(cell('h1', _renderHistogram(t1.values, 'Sample (μ₀=' + t1.mu0 + ')', h)));
+      if (t1.values.length >= 4) charts.push(cell('qq1', _renderQQPlot(t1.values, 'Sample', h, { id: 'one' })));
     } else if (sel === 'chiSquareGoodnessOfFit') {
-      if (d.chiGofData.observed.length) charts.push(h('div', { key: 'gof', style: { marginBottom: 10 } }, _renderBarObsExp(d.chiGofData.observed, _scaledExpected(d.chiGofData.observed, d.chiGofData.expected), d.chiGofData.labels, h)));
+      if (d.chiGofData.observed.length) charts.push(cell('gof', _renderBarObsExp(d.chiGofData.observed, _scaledExpected(d.chiGofData.observed, d.chiGofData.expected), d.chiGofData.labels, h)));
     } else if (sel === 'anova_twoWay') {
-      if (d.twoWayData) charts.push(h('div', { key: 'inter', style: { marginBottom: 10 } }, _renderInteractionPlot(d.twoWayData.matrix, d.twoWayData.factorALevels, d.twoWayData.factorBLevels, h)));
-    } else {
-      // Generic preview: histograms of whatever's loaded
-      if (t.a.length >= 2) charts.push(h('div', { key: 'ha', style: { marginBottom: 10 } }, _renderHistogram(t.a, t.aLabel, h)));
-      if (t.b.length >= 2) charts.push(h('div', { key: 'hb', style: { marginBottom: 10 } }, _renderHistogram(t.b, t.bLabel, h)));
+      if (d.twoWayData) charts.push(cell('inter', _renderInteractionPlot(d.twoWayData.matrix, d.twoWayData.factorALevels, d.twoWayData.factorBLevels, h)));
+    } else if (!sel) {
+      // Generic preview: histograms of whatever's loaded. Only when no test is chosen:
+      // for a chosen test that does not use the two-column data they would picture other data.
+      if (t.a.length >= 2) charts.push(cell('ha', _renderHistogram(t.a, t.aLabel, h)));
+      if (t.b.length >= 2) charts.push(cell('hb', _renderHistogram(t.b, t.bLabel, h)));
     }
     if (!charts.length) return null;
     return h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'flex-start' } }, charts);
@@ -8823,6 +8849,1470 @@ window.StemLab = window.StemLab || {
   }
 
   // ──────────────────────────────────────────────────────────────────
+  // RESULT AND DATA PICTURES (visuals pass 2026-11-29)
+  // The null distribution with the observed statistic and the p-value as a
+  // shaded tail, an interval number line, an effect-size meter, raw-data
+  // pictures, and the shuffle simulation. Every curve, area and cutoff comes
+  // from this file's own functions (_lnGamma, _ibeta, _gammaP, _quantileUp,
+  // effectSizeLabel, mean); nothing here is typed in by hand.
+  // All pictures use a 340-wide viewBox with 13 px text, so the text stays
+  // at least 12 px on a 390 px phone.
+  // ──────────────────────────────────────────────────────────────────
+  var SL_FIG_W = 340;
+  var SL_FIG_FS = 13;
+  function _slFill(key, fb, map) {
+    var s = __alloSLT(key, fb);
+    Object.keys(map || {}).forEach(function(k) { s = s.split('{' + k + '}').join(String(map[k])); });
+    return s;
+  }
+  function _slTickText(v) {
+    if (!_isNum(v)) return '';
+    var r = Number(v.toPrecision(6));
+    return String(r === 0 ? 0 : r);
+  }
+  function _slPText(p) {
+    if (!_isNum(p)) return '';
+    return p < 0.001 ? 'p < .001' : 'p = ' + p.toFixed(4);
+  }
+  function _slClip(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+  function _slFigStyle(maxW) {
+    return { display: 'block', width: '100%', maxWidth: maxW || 460, height: 'auto', background: 'var(--sl-chart-bg)', borderRadius: 8, border: '1px solid var(--sl-chart-grid)' };
+  }
+  // Hatch patterns: a shaded region is never told apart by color alone.
+  function _slHatchDefs(h, id) {
+    return h('defs', { key: 'hd-' + id },
+      h('pattern', { id: 'sl-hatch-a-' + id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+        h('rect', { width: 6, height: 6, fill: 'var(--sl-chart-danger)', fillOpacity: 0.55 }),
+        h('line', { x1: 1, y1: 0, x2: 1, y2: 6, stroke: 'var(--sl-chart-danger)', strokeWidth: 2 })
+      ),
+      h('pattern', { id: 'sl-hatch-b-' + id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(-45)' },
+        h('rect', { width: 6, height: 6, fill: 'var(--sl-chart-secondary)', fillOpacity: 0.35 }),
+        h('line', { x1: 1, y1: 0, x2: 1, y2: 6, stroke: 'var(--sl-chart-secondary)', strokeWidth: 2 })
+      ),
+      h('pattern', { id: 'sl-hatch-c-' + id, width: 6, height: 6, patternUnits: 'userSpaceOnUse' },
+        h('rect', { width: 6, height: 6, fill: 'var(--sl-purple)', fillOpacity: 0.28 }),
+        h('circle', { cx: 3, cy: 3, r: 1.4, fill: 'var(--sl-purple)' })
+      ),
+      h('pattern', { id: 'sl-hatch-d-' + id, width: 6, height: 6, patternUnits: 'userSpaceOnUse' },
+        h('rect', { width: 6, height: 6, fill: 'var(--sl-teal)', fillOpacity: 0.28 }),
+        h('line', { x1: 0, y1: 3, x2: 6, y2: 3, stroke: 'var(--sl-teal)', strokeWidth: 2 })
+      )
+    );
+  }
+
+  // ── Null distribution model ──
+  // Which distribution the test compared its statistic with, read from the
+  // result the test function returned. `which` picks the effect of a two-way ANOVA.
+  function _slNullModel(r, which) {
+    if (!r || typeof r !== 'object' || Array.isArray(r) || r.error) return null;
+    var test = typeof r.test === 'string' ? r.test : '';
+    var m = null;
+    if (test === 'Two-way ANOVA') {
+      var key = (which === 'A' || which === 'B') ? which : 'AB';
+      m = { family: 'F', symbol: 'F', stat: r['f' + key], df1: r['df' + key], df2: r.dfWithin, p: r['p' + key], effect: key };
+    } else if (test === 'Multiple linear regression') {
+      m = { family: 'F', symbol: 'F', stat: r.F, df1: r.df1, df2: r.df2, p: r.p };
+    } else if (test === 'One-way ANOVA') {
+      m = { family: 'F', symbol: 'F', stat: r.F, df1: r.dfBetween, df2: r.dfWithin, p: r.p };
+    } else if (test === 'Repeated-measures ANOVA') {
+      m = { family: 'F', symbol: 'F', stat: r.F, df1: r.dfCond, df2: r.dfError, p: r.p };
+    } else if (test === 'Kruskal-Wallis H test') {
+      m = { family: 'chi', symbol: 'H', stat: r.H, df: r.df, p: r.p };
+    } else if (test === 'Mann-Whitney U test' || test === 'Wilcoxon signed-rank test') {
+      m = { family: 'z', symbol: 'z', stat: r.z, p: r.p };
+    } else if (_isNum(r.chiSquared)) {
+      m = { family: 'chi', symbol: 'χ²', stat: r.chiSquared, df: r.df, p: r.p };
+    } else if (_isNum(r.t)) {
+      m = { family: 't', symbol: 't', stat: r.t, df: r.df, p: r.p };
+    }
+    if (!m || !_isNum(m.stat) || Math.abs(m.stat) > 1e9) return null;
+    var okDf = function(v) { return _isNum(v) && v > 0 && v <= 1e7; };
+    if (m.family === 't' && !okDf(m.df)) return null;
+    if (m.family === 'chi' && (!okDf(m.df) || m.stat < 0)) return null;
+    if (m.family === 'F' && (!okDf(m.df1) || !okDf(m.df2) || m.stat < 0)) return null;
+    m.tails = (m.family === 't' || m.family === 'z') ? 2 : 1;
+    m.pReported = (_isNum(m.p) && m.p >= 0 && m.p <= 1) ? m.p : null;
+    delete m.p;
+    try { m.pModel = _slNullTailArea(m); } catch (e) { return null; }
+    if (!_isNum(m.pModel)) return null;
+    return m;
+  }
+  function _slNullPdf(m, x) {
+    if (!m || !_isNum(x)) return NaN;
+    if (m.family === 'z') return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+    if (m.family === 't') {
+      var v = m.df;
+      return Math.exp(_lnGamma((v + 1) / 2) - _lnGamma(v / 2) - 0.5 * Math.log(v * Math.PI) - ((v + 1) / 2) * Math.log(1 + x * x / v));
+    }
+    if (x < 0) return 0;
+    if (m.family === 'chi') {
+      var k = m.df;
+      if (x === 0) return k < 2 ? Infinity : (k === 2 ? 0.5 : 0);
+      return Math.exp((k / 2 - 1) * Math.log(x) - x / 2 - (k / 2) * Math.LN2 - _lnGamma(k / 2));
+    }
+    if (m.family === 'F') {
+      var a = m.df1, b = m.df2;
+      if (x === 0) return a < 2 ? Infinity : (a === 2 ? 1 : 0);
+      return Math.exp(0.5 * (a * Math.log(a * x) + b * Math.log(b) - (a + b) * Math.log(a * x + b)) - Math.log(x)
+        - (_lnGamma(a / 2) + _lnGamma(b / 2) - _lnGamma((a + b) / 2)));
+    }
+    return NaN;
+  }
+  // P(X ≤ x) under the null, from this file's incomplete beta and gamma functions.
+  function _slNullCdf(m, x) {
+    if (m.family === 'z') return _stdNormalCdf(x);
+    if (m.family === 't') {
+      var half = 0.5 * _ibeta(m.df / (m.df + x * x), m.df / 2, 0.5);
+      return x >= 0 ? 1 - half : half;
+    }
+    if (!(x > 0)) return 0;
+    if (m.family === 'chi') return _gammaP(m.df / 2, x / 2);
+    return _ibeta(m.df1 * x / (m.df1 * x + m.df2), m.df1 / 2, m.df2 / 2);
+  }
+  // P(X ≥ x) for x ≥ 0, written to keep precision far out in the tail.
+  function _slNullUpper(m, x) {
+    if (m.family === 't') return 0.5 * _ibeta(m.df / (m.df + x * x), m.df / 2, 0.5);
+    if (m.family === 'z') return 0.5 * (1 - _gammaP(0.5, x * x / 2));
+    return 1 - _slNullCdf(m, x);
+  }
+  // The tail area the picture shades: both tails for t and z, the upper tail for chi-square and F.
+  function _slNullTailArea(m) {
+    return m.tails === 2 ? 2 * _slNullUpper(m, Math.abs(m.stat)) : _slNullUpper(m, m.stat);
+  }
+  // Cutoff for a given alpha (two-tailed for t and z: the positive cutoff).
+  function _slNullCrit(m, alpha) {
+    if (m.tails === 2) return _quantileUp(function(x) { return 1 - 2 * _slNullUpper(m, x); }, 1 - alpha);
+    return _quantileUp(function(x) { return _slNullCdf(m, x); }, 1 - alpha);
+  }
+  // Everything the picture draws, as plain numbers. Caps what is DRAWN (a statistic
+  // far off the scale is pinned to the edge and flagged), never what was computed.
+  function _slNullGeometry(m, opts) {
+    opts = opts || {};
+    var W = SL_FIG_W, H = opts.height || 196;
+    var pad = { l: 12, r: 12, t: 38, b: 30 };
+    var two = m.tails === 2, a = Math.abs(m.stat);
+    var crit = _slNullCrit(m, 0.05);
+    var xMin, xMax, statOff = false, base;
+    if (two) {
+      base = Math.min(8, Math.max(4, _slNullCrit(m, 0.002)));
+      var lim = base;
+      if (a * 1.15 > lim) { if (a * 1.15 <= base * 3) lim = a * 1.15; else { lim = base * 1.5; statOff = true; } }
+      xMin = -lim; xMax = lim;
+    } else {
+      base = _quantileUp(function(x) { return _slNullCdf(m, x); }, 0.999);
+      xMin = 0; xMax = base;
+      if (m.stat * 1.15 > xMax) { if (m.stat * 1.15 <= base * 3) xMax = m.stat * 1.15; else { xMax = base * 1.5; statOff = true; } }
+    }
+    if (!_isNum(xMin) || !_isNum(xMax) || !(xMax > xMin)) return null;
+    var N = 160, pts = [], yMax = 0, i, x, y;
+    // chi-square and F with fewer than 2 df shoot up without limit at 0; there the first steps do not set the scale.
+    var spike = !two && !isFinite(_slNullPdf(m, 0));
+    for (i = 0; i <= N; i++) {
+      x = xMin + (xMax - xMin) * i / N;
+      y = _slNullPdf(m, x);
+      pts.push([x, y]);
+      if (spike && i < 3) continue;
+      if (_isNum(y) && y > yMax) yMax = y;
+    }
+    if (!(yMax > 0)) return null;
+    var clip = function(v) { return _isNum(v) ? Math.min(v, yMax) : yMax; };
+    for (i = 0; i <= N; i++) pts[i][1] = clip(pts[i][1]);
+    var plotW = W - pad.l - pad.r, plotH = H - pad.b - pad.t;
+    var sx = function(v) { return pad.l + (v - xMin) / (xMax - xMin) * plotW; };
+    var sy = function(v) { return H - pad.b - (v / yMax) * plotH * 0.94; };
+    var aShown = Math.min(a, xMax);
+    var tails = statOff ? [] : (two ? [[xMin, -aShown], [aShown, xMax]] : [[Math.min(m.stat, xMax), xMax]]);
+    // Sample each tail more densely near the statistic, where the curve is steepest,
+    // so the striped shape's area stays within a fraction of a percent of the p-value.
+    var tailPts = tails.map(function(rg, ri) {
+      var out = [], S = 72, innerAtEnd = two && ri === 0;
+      for (var k = 0; k <= S; k++) {
+        var u = k / S;
+        var xv = innerAtEnd ? rg[1] - (rg[1] - rg[0]) * (1 - u) * (1 - u) : rg[0] + (rg[1] - rg[0]) * u * u;
+        out.push([xv, clip(_slNullPdf(m, xv))]);
+      }
+      return out;
+    });
+    // Area of the shaded shapes exactly as drawn (trapezoids), in probability units.
+    var drawnArea = 0;
+    tailPts.forEach(function(tp) { for (var k = 1; k < tp.length; k++) drawnArea += (tp[k][0] - tp[k - 1][0]) * (tp[k][1] + tp[k - 1][1]) / 2; });
+    var edgeHeightPx = statOff ? 0 : (clip(_slNullPdf(m, two ? aShown : Math.min(m.stat, xMax))) / yMax) * plotH * 0.94;
+    return {
+      W: W, H: H, pad: pad, xMin: xMin, xMax: xMax, yMax: yMax, sx: sx, sy: sy,
+      curve: pts, tails: tails, tailPts: tailPts, drawnArea: drawnArea,
+      crit: crit, critLines: two ? [-crit, crit] : [crit],
+      statX: statOff ? (m.stat < 0 ? xMin : xMax) : m.stat, statOff: statOff,
+      mirrorX: (two && !statOff && a > 0) ? -m.stat : null,
+      thin: !statOff && edgeHeightPx < 1.5,
+      ticks: _niceTicks(xMin, xMax, 5).filter(function(tv) { return tv >= xMin - 1e-9 && tv <= xMax + 1e-9; })
+    };
+  }
+  function _slNullName(m) {
+    var df = function(v) { return String(Math.round(v * 10) / 10); };
+    if (m.family === 't') return _slFill('stem.statslab.viz_null_name_t', 't distribution with df = {df}', { df: df(m.df) });
+    if (m.family === 'chi') return _slFill('stem.statslab.viz_null_name_chi', 'chi-square distribution with df = {df}', { df: df(m.df) });
+    if (m.family === 'F') return _slFill('stem.statslab.viz_null_name_f', 'F distribution with df = {df1} and {df2}', { df1: df(m.df1), df2: df(m.df2) });
+    return __alloSLT('stem.statslab.viz_null_name_z', 'standard normal (z) distribution');
+  }
+  function _slLegendRow(h, key, swatch, text) {
+    return h('li', { key: key, style: { display: 'flex', gap: 8, alignItems: 'flex-start', margin: '0 0 6px', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-text)' } },
+      h('span', { 'aria-hidden': 'true', style: { flex: '0 0 26px', height: 18, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, swatch),
+      h('span', { style: { minWidth: 0 } }, text)
+    );
+  }
+  // The null distribution, the observed statistic on it, and the p-value as the shaded tail.
+  function _renderNullDistViz(r, h, opts) {
+    opts = opts || {};
+    var m, g;
+    try { m = _slNullModel(r, opts.effect); g = m ? _slNullGeometry(m) : null; } catch (e) { m = null; g = null; }
+    if (!m || !g) return null;
+    var id = 'null';
+    var two = m.tails === 2;
+    var p = m.pReported != null ? m.pReported : m.pModel;
+    var statTxt = m.symbol + ' = ' + m.stat.toFixed(3);
+    var path = function(ptsArr, close) {
+      var s = ptsArr.map(function(pt, i) { return (i ? 'L' : 'M') + g.sx(pt[0]).toFixed(1) + ',' + g.sy(pt[1]).toFixed(1); }).join(' ');
+      if (close) s += ' L' + g.sx(ptsArr[ptsArr.length - 1][0]).toFixed(1) + ',' + g.sy(0).toFixed(1) + ' L' + g.sx(ptsArr[0][0]).toFixed(1) + ',' + g.sy(0).toFixed(1) + ' Z';
+      return s;
+    };
+    var base = g.H - g.pad.b, top = g.pad.t - 4;
+    var sxStat = g.sx(g.statX);
+    var lblW = Math.min(150, statTxt.length * 7.6 + (g.statOff ? 30 : 14));
+    var lblX = Math.max(4, Math.min(g.W - lblW - 4, sxStat - lblW / 2));
+    var pieces = [
+      _slHatchDefs(h, id),
+      h('path', { key: 'area', d: path(g.curve, true), fill: 'var(--sl-chart-primary)', fillOpacity: 0.12 })
+    ];
+    g.tailPts.forEach(function(tp, ti) {
+      pieces.push(h('path', { key: 'tail' + ti, 'data-sl-tail': 'true', d: path(tp, true), fill: 'url(#sl-hatch-a-' + id + ')', stroke: 'var(--sl-chart-danger)', strokeWidth: 1 }));
+    });
+    pieces.push(h('path', { key: 'curve', d: path(g.curve, false), fill: 'none', stroke: 'var(--sl-chart-primary)', strokeWidth: 2.2, strokeLinejoin: 'round' }));
+    pieces.push(h('line', { key: 'axis', x1: g.pad.l, y1: base, x2: g.W - g.pad.r, y2: base, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }));
+    g.critLines.forEach(function(cv, ci) {
+      if (cv < g.xMin || cv > g.xMax) return;
+      pieces.push(h('line', { key: 'crit' + ci, 'data-sl-crit': String(cv), x1: g.sx(cv), y1: base, x2: g.sx(cv), y2: g.pad.t + 18, stroke: 'var(--sl-chart-label)', strokeWidth: 1.6, strokeDasharray: '5 4' }));
+    });
+    if (g.mirrorX != null) pieces.push(h('line', { key: 'mirror', x1: g.sx(g.mirrorX), y1: base, x2: g.sx(g.mirrorX), y2: g.pad.t + 6, stroke: 'var(--sl-chart-warning)', strokeWidth: 1.6, strokeDasharray: '2 3' }));
+    pieces.push(h('line', { key: 'stat', 'data-sl-stat': String(m.stat), x1: sxStat, y1: base, x2: sxStat, y2: top + 2, stroke: 'var(--sl-chart-warning)', strokeWidth: 2.6 }));
+    pieces.push(h('path', { key: 'statmark', d: 'M' + (sxStat - 5) + ',' + (base + 1) + ' L' + (sxStat + 5) + ',' + (base + 1) + ' L' + sxStat + ',' + (base - 8) + ' Z', fill: 'var(--sl-chart-warning)' }));
+    pieces.push(h('rect', { key: 'lblbox', x: lblX, y: 6, width: lblW, height: 24, rx: 6, fill: 'var(--sl-chart-bg)', stroke: 'var(--sl-chart-warning)', strokeWidth: 1.5 }));
+    pieces.push(h('text', { key: 'lbl', x: lblX + lblW / 2, y: 23, textAnchor: 'middle', fontSize: SL_FIG_FS, fontWeight: 800, fill: 'var(--sl-chart-label)' }, statTxt + (g.statOff ? (m.stat < 0 ? ' ←' : ' →') : '')));
+    g.ticks.forEach(function(tv, ti) {
+      pieces.push(h('line', { key: 'tk' + ti, x1: g.sx(tv), y1: base, x2: g.sx(tv), y2: base + 5, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }));
+      pieces.push(h('text', { key: 'tl' + ti, x: Math.max(10, Math.min(g.W - 10, g.sx(tv))), y: base + 20, textAnchor: 'middle', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, _slTickText(tv)));
+    });
+    var critTxt = (two ? '±' : '') + g.crit.toFixed(3);
+    var aria = _slFill('stem.statslab.viz_null_aria', 'Null distribution picture: {name}. Your result is {stat}. The shaded {tails} is the p-value, {p}. The cutoff for alpha .05 is {sym} = {crit}.', {
+      name: _slNullName(m), stat: statTxt, p: _slPText(p), sym: m.symbol, crit: critTxt,
+      tails: two ? __alloSLT('stem.statslab.viz_null_two_tails', 'area in both tails') : __alloSLT('stem.statslab.viz_null_one_tail', 'area in the right tail')
+    });
+    var swLine = function(color, dash) { return h('svg', { width: 26, height: 12, viewBox: '0 0 26 12', focusable: 'false' }, h('line', { x1: 1, y1: 6, x2: 25, y2: 6, stroke: color, strokeWidth: 3, strokeDasharray: dash || undefined })); };
+    var swHatch = h('svg', { width: 22, height: 16, viewBox: '0 0 22 16', focusable: 'false' }, h('rect', { x: 1, y: 1, width: 20, height: 14, fill: 'url(#sl-hatch-a-' + id + ')', stroke: 'var(--sl-chart-danger)' }));
+    var past = _isNum(p) && p < 0.05;
+    return h('div', { 'data-sl-fig': 'null-dist', 'data-sl-null-family': m.family, 'data-sl-null-p': String(p), style: { minWidth: 0 } },
+      h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 2 } }, __alloSLT('stem.statslab.viz_null_title', 'Where your result falls if nothing is going on')),
+      h('p', { style: { margin: '0 0 8px', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-muted)' } },
+        _slFill('stem.statslab.viz_null_intro', 'The curve shows the {sym} values that chance alone would give if the null hypothesis were true ({name}).', { sym: m.symbol, name: _slNullName(m) })),
+      h('svg', { viewBox: '0 0 ' + g.W + ' ' + g.H, role: 'img', 'aria-label': aria, style: _slFigStyle() }, pieces),
+      h('ul', { style: { listStyle: 'none', margin: '8px 0 0', padding: 0, maxWidth: 460 } },
+        _slLegendRow(h, 'l1', swLine('var(--sl-chart-warning)'), _slFill('stem.statslab.viz_null_legend_stat', 'Solid line: your result, {stat}.', { stat: statTxt })),
+        _slLegendRow(h, 'l2', swHatch, two
+          ? _slFill('stem.statslab.viz_null_legend_p_two', 'Striped area: the p-value, {p}. It is the share of the curve at least this far from 0, on both sides.', { p: _slPText(p) })
+          : _slFill('stem.statslab.viz_null_legend_p_one', 'Striped area: the p-value, {p}. It is the share of the curve at or past your result.', { p: _slPText(p) })),
+        _slLegendRow(h, 'l3', swLine('var(--sl-chart-label)', '5 4'), _slFill('stem.statslab.viz_null_legend_crit', 'Dashed line: the cutoff for α = .05, {sym} = {crit}. Past it, p is below .05.', { sym: m.symbol, crit: critTxt }))
+      ),
+      h('p', { 'data-sl-null-verdict': past ? 'past' : 'inside', style: { margin: '2px 0 0', fontSize: 13, fontWeight: 700, lineHeight: 1.45, color: 'var(--sl-text)', maxWidth: 460 } },
+        past ? __alloSLT('stem.statslab.viz_null_verdict_past', 'Your result is past the cutoff, so p is below .05.')
+             : __alloSLT('stem.statslab.viz_null_verdict_inside', 'Your result is not past the cutoff, so p is .05 or more.'),
+        g.statOff ? ' ' + __alloSLT('stem.statslab.viz_null_off', 'It is so far out that it is off this chart, so the arrow points to it and no area can be drawn.')
+          : (g.thin ? ' ' + __alloSLT('stem.statslab.viz_null_thin', 'The striped area is too thin to see at this scale.') : '')
+      )
+    );
+  }
+
+  // ── Interval number line ──
+  function _slIntervalModel(r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r) || r.error) return null;
+    var test = typeof r.test === 'string' ? r.test : '';
+    var ci = null, est = null, nul = 0, what = '', fixed = null;
+    var pair = function(v) { return (Array.isArray(v) && v.length >= 2 && _isNum(v[0]) && _isNum(v[1])) ? [Math.min(v[0], v[1]), Math.max(v[0], v[1])] : null; };
+    if (test === 'One-sample t-test') { ci = pair(r.ci95); est = r.mean; nul = _isNum(r.mu0) ? r.mu0 : 0; what = __alloSLT('stem.statslab.viz_ci_what_mean', 'the mean'); }
+    else if (test === 'Paired-samples t-test') { ci = pair(r.ci95); est = r.meanDiff; what = __alloSLT('stem.statslab.viz_ci_what_meandiff', 'the mean difference'); }
+    else if (/^Independent t-test/.test(test)) { ci = pair(r.ci95); est = r.meanDiff; what = __alloSLT('stem.statslab.viz_ci_what_diff', 'the difference between the two means'); }
+    else if (test === 'Pearson correlation' || test === 'Spearman rank correlation') { ci = pair(r.ci95); est = r.r; what = __alloSLT('stem.statslab.viz_ci_what_r', 'the correlation'); fixed = [-1, 1]; }
+    else if (test === 'Linear regression') { ci = pair(r.ci95Slope); est = r.slope; what = __alloSLT('stem.statslab.viz_ci_what_slope', 'the slope'); }
+    if (!ci || !_isNum(est)) return null;
+    var lo = Math.min(ci[0], nul), hi = Math.max(ci[1], nul);
+    var span = (hi - lo) || Math.abs(hi) || 1;
+    var dMin = fixed ? fixed[0] : lo - span * 0.14, dMax = fixed ? fixed[1] : hi + span * 0.14;
+    return { lo: ci[0], hi: ci[1], est: est, nullValue: nul, what: what, dMin: dMin, dMax: dMax, nullInside: nul >= ci[0] && nul <= ci[1] };
+  }
+  function _slShortNum(v) {
+    if (!_isNum(v)) return '';
+    var a = Math.abs(v);
+    if (a !== 0 && (a >= 100000 || a < 0.001)) return v.toExponential(1);
+    return a >= 100 ? v.toFixed(1) : (a >= 10 ? v.toFixed(2) : v.toFixed(3));
+  }
+  function _renderIntervalViz(r, h) {
+    var m = _slIntervalModel(r);
+    if (!m) return null;
+    var W = SL_FIG_W, H = 104, pl = 22, pr = 22, yLine = 58;
+    var sx = function(v) { return pl + (v - m.dMin) / (m.dMax - m.dMin) * (W - pl - pr); };
+    var xLo = sx(m.lo), xHi = sx(m.hi), xE = sx(m.est), xN = sx(m.nullValue);
+    var ticks = _niceTicks(m.dMin, m.dMax, 4).filter(function(tv) { return tv >= m.dMin - 1e-9 && tv <= m.dMax + 1e-9; });
+    var nullLbl = _slFill('stem.statslab.viz_ci_null_label', 'no effect: {v}', { v: _slTickText(m.nullValue) });
+    var nlW = nullLbl.length * 6.9;
+    var aria = _slFill('stem.statslab.viz_ci_aria', 'Number line. The 95% confidence interval for {what} runs from {lo} to {hi}. The estimate is {est}. The no-effect value {nul} is {where} the interval.', {
+      what: m.what, lo: _slShortNum(m.lo), hi: _slShortNum(m.hi), est: _slShortNum(m.est), nul: _slTickText(m.nullValue),
+      where: m.nullInside ? __alloSLT('stem.statslab.viz_ci_inside_word', 'inside') : __alloSLT('stem.statslab.viz_ci_outside_word', 'outside')
+    });
+    return h('div', { 'data-sl-fig': 'interval', 'data-sl-null-inside': m.nullInside ? 'true' : 'false', style: { minWidth: 0 } },
+      h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 2 } }, __alloSLT('stem.statslab.viz_ci_title', 'How sure: the 95% confidence interval')),
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slFigStyle() },
+        h('line', { x1: pl - 8, y1: yLine + 22, x2: W - pr + 8, y2: yLine + 22, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        ticks.map(function(tv, ti) {
+          return h('g', { key: 't' + ti },
+            h('line', { x1: sx(tv), y1: yLine + 22, x2: sx(tv), y2: yLine + 27, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
+            h('text', { x: sx(tv), y: yLine + 42, textAnchor: 'middle', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, _slTickText(tv))
+          );
+        }),
+        h('line', { 'data-sl-null-line': String(m.nullValue), x1: xN, y1: 24, x2: xN, y2: yLine + 22, stroke: 'var(--sl-chart-label)', strokeWidth: 1.8, strokeDasharray: '5 4' }),
+        h('text', { x: Math.max(nlW / 2 + 2, Math.min(W - nlW / 2 - 2, xN)), y: 16, textAnchor: 'middle', fontSize: SL_FIG_FS, fontWeight: 700, fill: 'var(--sl-chart-label)' }, nullLbl),
+        h('line', { 'data-sl-ci-bar': m.lo + ',' + m.hi, x1: xLo, y1: yLine, x2: xHi, y2: yLine, stroke: 'var(--sl-chart-primary)', strokeWidth: 7, strokeLinecap: 'butt' }),
+        h('line', { x1: xLo, y1: yLine - 11, x2: xLo, y2: yLine + 11, stroke: 'var(--sl-chart-primary)', strokeWidth: 3 }),
+        h('line', { x1: xHi, y1: yLine - 11, x2: xHi, y2: yLine + 11, stroke: 'var(--sl-chart-primary)', strokeWidth: 3 }),
+        h('circle', { 'data-sl-ci-est': String(m.est), cx: xE, cy: yLine, r: 7, fill: 'var(--sl-chart-warning)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 2 })
+      ),
+      h('p', { style: { margin: '6px 0 0', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-text)', maxWidth: 460 } },
+        _slFill('stem.statslab.viz_ci_caption', 'Bar: the 95% interval for {what}, {lo} to {hi}. Dot: the estimate, {est}.', { what: m.what, lo: _slShortNum(m.lo), hi: _slShortNum(m.hi), est: _slShortNum(m.est) }), ' ',
+        h('b', null, m.nullInside
+          ? _slFill('stem.statslab.viz_ci_inside', 'The no-effect value {v} is inside the interval.', { v: _slTickText(m.nullValue) })
+          : _slFill('stem.statslab.viz_ci_outside', 'The no-effect value {v} is outside the interval.', { v: _slTickText(m.nullValue) }))
+      )
+    );
+  }
+
+  // ── Effect-size meter ──
+  // Band edges are found by asking effectSizeLabel itself, so the meter and the badge cannot disagree.
+  function _slEffectModel(r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r) || r.error) return null;
+    var type, value, symbol, cap;
+    if (_isNum(r.cohensD)) { type = 'd'; value = Math.abs(r.cohensD); symbol = "Cohen's d"; cap = 3; }
+    else if (_isNum(r.etaSquared)) { type = 'eta'; value = r.etaSquared; symbol = 'η²'; cap = 1; }
+    else if (_isNum(r.r)) { type = 'r'; value = Math.abs(r.r); symbol = '|r|'; cap = 1; }
+    else if (_isNum(r.cramersV)) { type = 'v'; value = r.cramersV; symbol = "Cramér's V"; cap = 1; }
+    else return null;
+    if (value < 0) return null;
+    var floor = type === 'd' ? 1.2 : (type === 'eta' ? 0.25 : 1);
+    var max = Math.min(cap, Math.max(floor, value * 1.15));
+    var off = value > max;
+    var bands = [], STEPS = 1000, prev = null, from = 0;
+    for (var i = 0; i <= STEPS; i++) {
+      var v = Math.round(max * i / STEPS * 100000) / 100000;
+      var lab = effectSizeLabel(v, type).label;
+      if (prev !== null && lab !== prev) { bands.push({ from: from, to: v, label: prev }); from = v; }
+      prev = lab;
+    }
+    bands.push({ from: from, to: max, label: prev });
+    // Snap edges to the 2-decimal grid the scan can resolve.
+    bands.forEach(function(b) { b.from = Math.round(b.from * 100) / 100; if (b.to !== max) b.to = Math.round(b.to * 100) / 100; });
+    return { type: type, value: value, symbol: symbol, max: max, off: off, bands: bands, label: effectSizeLabel(value, type).label };
+  }
+  function _renderEffectMeter(r, h) {
+    var m = _slEffectModel(r);
+    if (!m) return null;
+    var W = SL_FIG_W, H = 92, pl = 14, pr = 14, yBar = 40, hBar = 20;
+    var sx = function(v) { return pl + (Math.min(v, m.max) / m.max) * (W - pl - pr); };
+    var xV = sx(m.value);
+    var valTxt = m.symbol + ' = ' + m.value.toFixed(2) + (m.off ? ' →' : '');
+    var vW = valTxt.length * 7.4 + 12;
+    var vX = Math.max(2, Math.min(W - vW - 2, xV - vW / 2));
+    var aria = _slFill('stem.statslab.viz_es_aria', 'Effect-size meter. {sym} = {v}, which is in the {band} band.', { sym: m.symbol, v: m.value.toFixed(2), band: m.label });
+    return h('div', { 'data-sl-fig': 'effect-meter', 'data-sl-effect-band': m.label, style: { minWidth: 0 } },
+      h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 2 } }, __alloSLT('stem.statslab.viz_es_title', 'How big: the effect size')),
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slFigStyle() },
+        m.bands.map(function(b, bi) {
+          var x0 = sx(b.from), x1 = sx(b.to), here = b.label === m.label;
+          return h('g', { key: 'b' + bi },
+            h('rect', { 'data-sl-band': b.label + ':' + b.from + ':' + b.to, x: x0, y: yBar, width: Math.max(0, x1 - x0), height: hBar, fill: 'var(--sl-chart-primary)', fillOpacity: here ? 0.35 : (bi % 2 ? 0.06 : 0.16), stroke: 'var(--sl-chart-axis)', strokeWidth: here ? 2.4 : 1 }),
+            (x1 - x0) >= b.label.length * 7.2 + 6 && h('text', { x: (x0 + x1) / 2, y: yBar + 14.5, textAnchor: 'middle', fontSize: SL_FIG_FS, fontWeight: here ? 800 : 500, fill: 'var(--sl-chart-label)' }, b.label),
+            bi > 0 && h('text', { x: x0, y: yBar + hBar + 17, textAnchor: 'middle', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, _slTickText(b.from))
+          );
+        }),
+        h('path', { 'data-sl-effect-marker': String(m.value), d: 'M' + (xV - 6) + ',' + (yBar - 9) + ' L' + (xV + 6) + ',' + (yBar - 9) + ' L' + xV + ',' + (yBar + 2) + ' Z', fill: 'var(--sl-chart-warning)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1 }),
+        h('line', { x1: xV, y1: yBar + hBar, x2: xV, y2: yBar + hBar + 6, stroke: 'var(--sl-chart-warning)', strokeWidth: 2.5 }),
+        h('text', { x: vX + vW / 2, y: 22, textAnchor: 'middle', fontSize: SL_FIG_FS, fontWeight: 800, fill: 'var(--sl-chart-label)' }, valTxt)
+      ),
+      h('p', { style: { margin: '6px 0 0', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-text)', maxWidth: 460 } },
+        _slFill('stem.statslab.viz_es_caption', '{sym} = {v} falls in the {band} band. The bands are the same ones the effect-size badge uses.', { sym: m.symbol, v: m.value.toFixed(2), band: m.label }),
+        m.off ? ' ' + __alloSLT('stem.statslab.viz_es_off', 'It is past the end of this scale.') : ''
+      )
+    );
+  }
+
+  // ── Raw-data pictures ──
+  // Dot strip: every value is one dot, stacked where values share a spot. Draws at most `cap` dots.
+  function _slDotStrip(values, lo, hi, x0, x1, rad, cap) {
+    var v = _clean(values).slice().sort(function(a, b) { return a - b; });
+    var total = v.length, shownVals = v;
+    if (total > cap) { shownVals = []; for (var i = 0; i < cap; i++) shownVals.push(v[Math.floor(i * total / cap)]); }
+    var span = (hi - lo) || 1, binPx = rad * 2, counts = Object.create(null), dots = [], maxLevel = 0;
+    shownVals.forEach(function(val) {
+      var px = x0 + (val - lo) / span * (x1 - x0);
+      var bin = Math.round((px - x0) / binPx);
+      var level = counts[bin] || 0;
+      counts[bin] = level + 1;
+      if (level + 1 > maxLevel) maxLevel = level + 1;
+      dots.push({ x: x0 + bin * binPx, level: level, value: val });
+    });
+    return { dots: dots, maxLevel: maxLevel, shown: shownVals.length, total: total };
+  }
+  function _renderGroupDots(groups, h, opts) {
+    opts = opts || {};
+    var all = (groups || []).filter(function(g) { return g && _clean(g.values).length >= 1; });
+    if (!all.length) return null;
+    var MAXG = 8, shownGroups = all.slice(0, MAXG);
+    var lo = Infinity, hi = -Infinity;
+    shownGroups.forEach(function(g) { _clean(g.values).forEach(function(v) { if (v < lo) lo = v; if (v > hi) hi = v; }); });
+    if (_isNum(opts.refValue)) { lo = Math.min(lo, opts.refValue); hi = Math.max(hi, opts.refValue); }
+    if (!_isNum(lo) || !_isNum(hi)) return null;
+    if (hi === lo) { lo -= 1; hi += 1; }
+    var W = SL_FIG_W, pl = 16, pr = 16, rad = 4.5, rowH = 76, stackH = 44, top = 8;
+    var H = top + shownGroups.length * rowH + 30;
+    var sx = _scaleLinear(lo, hi, pl, W - pl);
+    var palette = ['var(--sl-chart-primary)', 'var(--sl-chart-secondary)', 'var(--sl-purple)', 'var(--sl-teal)', 'var(--sl-chart-danger)', 'var(--sl-chart-warning)'];
+    var capped = false, parts = [], ariaBits = [];
+    shownGroups.forEach(function(g, gi) {
+      var y0 = top + gi * rowH, baseY = y0 + 22 + stackH;
+      var strip = _slDotStrip(g.values, lo, hi, pl, W - pr, rad, 150);
+      if (strip.shown < strip.total) capped = true;
+      var step = strip.maxLevel > 1 ? Math.min(rad * 2, (stackH - rad * 2) / (strip.maxLevel - 1)) : rad * 2;
+      var mv = mean(g.values), color = palette[gi % palette.length];
+      var meanTxt = _slFill('stem.statslab.viz_dots_mean', 'mean {m}', { m: _slShortNum(mv) });
+      var room = W - pl - pr - meanTxt.length * 7.2 - 10;
+      var lab = _slClip(g.label, Math.max(6, Math.floor(room / 7.2))) + ' (n = ' + strip.total + ')';
+      if (lab.length * 7.2 > room) lab = _slClip(g.label, Math.max(4, Math.floor(room / 7.2) - 9)) + ' (n = ' + strip.total + ')';
+      ariaBits.push(g.label + ': ' + strip.total + ' ' + __alloSLT('stem.statslab.viz_dots_values', 'values') + ', ' + meanTxt);
+      parts.push(h('g', { key: 'g' + gi, 'data-sl-dot-group': String(gi) },
+        h('text', { x: pl, y: y0 + 14, fontSize: SL_FIG_FS, fontWeight: 700, fill: 'var(--sl-chart-label)' }, lab),
+        h('text', { x: W - pr, y: y0 + 14, textAnchor: 'end', fontSize: SL_FIG_FS, fontWeight: 700, fill: 'var(--sl-chart-label)' }, meanTxt),
+        h('line', { x1: pl, y1: baseY + rad + 2, x2: W - pr, y2: baseY + rad + 2, stroke: 'var(--sl-chart-grid)', strokeWidth: 1 }),
+        strip.dots.map(function(dt, di) { return h('circle', { key: di, cx: dt.x, cy: baseY - dt.level * step, r: rad, fill: color, stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1 }); }),
+        _isNum(mv) && h('line', { 'data-sl-mean': String(mv), x1: sx(mv), y1: y0 + 20, x2: sx(mv), y2: baseY + rad + 2, stroke: 'var(--sl-chart-warning)', strokeWidth: 2.4 }),
+        _isNum(mv) && h('path', { d: 'M' + (sx(mv) - 6) + ',' + (y0 + 19) + ' L' + (sx(mv) + 6) + ',' + (y0 + 19) + ' L' + sx(mv) + ',' + (y0 + 28) + ' Z', fill: 'var(--sl-chart-warning)' })
+      ));
+    });
+    var axisY = H - 28;
+    var ticks = _niceTicks(lo, hi, 5).filter(function(tv) { return tv >= lo - 1e-9 && tv <= hi + 1e-9; });
+    var refNode = _isNum(opts.refValue) ? h('line', { key: 'ref', 'data-sl-ref': String(opts.refValue), x1: sx(opts.refValue), y1: top, x2: sx(opts.refValue), y2: axisY, stroke: 'var(--sl-chart-label)', strokeWidth: 1.8, strokeDasharray: '5 4' }) : null;
+    var aria = __alloSLT('stem.statslab.viz_dots_aria', 'Dot plot of the data. Each dot is one value. ') + ariaBits.join('. ') + '.';
+    return h('div', { 'data-sl-fig': 'group-dots', style: { minWidth: 0, flex: '1 1 300px', maxWidth: 460 } },
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slFigStyle() },
+        refNode, parts,
+        h('line', { x1: pl, y1: axisY, x2: W - pr, y2: axisY, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        ticks.map(function(tv, ti) {
+          return h('g', { key: 'tk' + ti },
+            h('line', { x1: sx(tv), y1: axisY, x2: sx(tv), y2: axisY + 5, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
+            h('text', { x: Math.max(12, Math.min(W - 12, sx(tv))), y: axisY + 20, textAnchor: 'middle', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, _slTickText(tv))
+          );
+        })
+      ),
+      h('p', { style: { margin: '6px 0 0', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-text)' } },
+        __alloSLT('stem.statslab.viz_dots_caption', 'Each dot is one value. The line with a triangle marks each mean.'),
+        _isNum(opts.refValue) ? ' ' + _slFill('stem.statslab.viz_dots_ref', 'The dashed line is the value you are testing against, {v}.', { v: _slTickText(opts.refValue) }) : '',
+        capped ? ' ' + __alloSLT('stem.statslab.viz_dots_capped', 'Large groups show 150 evenly picked dots; the mean uses every value.') : '',
+        all.length > MAXG ? ' ' + _slFill('stem.statslab.viz_dots_more_groups', 'Showing the first {n} groups.', { n: MAXG }) : ''
+      )
+    );
+  }
+  // Paired design: one line per pair, from its first value to its second.
+  function _slPairedCounts(rows) {
+    var up = 0, down = 0, same = 0;
+    (rows || []).forEach(function(rw) { if (rw[1] > rw[0]) up++; else if (rw[1] < rw[0]) down++; else same++; });
+    return { up: up, down: down, same: same, n: (rows || []).length };
+  }
+  function _renderPairedSlopes(a, b, aLabel, bLabel, h) {
+    var paired = _pairedRows(a, b);
+    if (paired.error || !paired.rows || paired.rows.length < 2) return null;
+    var rows = paired.rows, c = _slPairedCounts(rows);
+    var lo = Infinity, hi = -Infinity;
+    rows.forEach(function(rw) { lo = Math.min(lo, rw[0], rw[1]); hi = Math.max(hi, rw[0], rw[1]); });
+    if (hi === lo) { lo -= 1; hi += 1; }
+    var W = SL_FIG_W, H = 236, xL = 118, xR = 300, top = 34, bot = H - 14;
+    var sy = _scaleLinear(lo, hi, bot, top);
+    var CAP = 60, drawn = rows;
+    if (rows.length > CAP) { drawn = []; for (var i = 0; i < CAP; i++) drawn.push(rows[Math.floor(i * rows.length / CAP)]); }
+    var mA = mean(paired.a), mB = mean(paired.b);
+    var ticks = _niceTicks(lo, hi, 5).filter(function(tv) { return tv >= lo - 1e-9 && tv <= hi + 1e-9; });
+    var aria = _slFill('stem.statslab.viz_pairs_aria', 'Paired lines. Each line joins one pair, from {a} to {b}. {up} of {n} pairs are higher in {b}, {down} are lower and {same} are the same. Means: {ma} and {mb}.', {
+      a: aLabel, b: bLabel, up: c.up, down: c.down, same: c.same, n: c.n, ma: _slShortNum(mA), mb: _slShortNum(mB)
+    });
+    return h('div', { 'data-sl-fig': 'paired-lines', 'data-sl-pairs': c.up + ',' + c.down + ',' + c.same, style: { minWidth: 0, flex: '1 1 300px', maxWidth: 460 } },
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slFigStyle() },
+        ticks.map(function(tv, ti) {
+          return h('g', { key: 'tk' + ti },
+            h('line', { x1: 56, y1: sy(tv), x2: W - 10, y2: sy(tv), stroke: 'var(--sl-chart-grid)', strokeWidth: 1, strokeOpacity: 0.5 }),
+            h('text', { x: 50, y: sy(tv) + 4.5, textAnchor: 'end', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, _slTickText(tv))
+          );
+        }),
+        h('line', { x1: xL, y1: top - 6, x2: xL, y2: bot, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        h('line', { x1: xR, y1: top - 6, x2: xR, y2: bot, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        h('text', { x: xL, y: 16, textAnchor: 'middle', fontSize: SL_FIG_FS, fontWeight: 800, fill: 'var(--sl-chart-label)' }, _slClip(aLabel, 16)),
+        h('text', { x: Math.min(xR, W - 4 - _slClip(bLabel, 16).length * 3.8), y: 16, textAnchor: 'middle', fontSize: SL_FIG_FS, fontWeight: 800, fill: 'var(--sl-chart-label)' }, _slClip(bLabel, 16)),
+        drawn.map(function(rw, ri) {
+          var up = rw[1] > rw[0], down = rw[1] < rw[0];
+          var col = up ? 'var(--sl-chart-primary)' : (down ? 'var(--sl-chart-secondary)' : 'var(--sl-chart-label)');
+          return h('g', { key: 'p' + ri },
+            h('line', { x1: xL, y1: sy(rw[0]), x2: xR, y2: sy(rw[1]), stroke: col, strokeWidth: 1.6, strokeOpacity: 0.8, strokeDasharray: up ? undefined : (down ? '6 4' : '2 3') }),
+            h('circle', { cx: xL, cy: sy(rw[0]), r: 3.2, fill: col }),
+            h('circle', { cx: xR, cy: sy(rw[1]), r: 3.2, fill: col })
+          );
+        }),
+        h('line', { 'data-sl-mean-line': mA + ',' + mB, x1: xL, y1: sy(mA), x2: xR, y2: sy(mB), stroke: 'var(--sl-chart-warning)', strokeWidth: 4, strokeLinecap: 'round' }),
+        h('rect', { x: xL - 6, y: sy(mA) - 6, width: 12, height: 12, fill: 'var(--sl-chart-warning)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1.5, transform: 'rotate(45 ' + xL + ' ' + sy(mA) + ')' }),
+        h('rect', { x: xR - 6, y: sy(mB) - 6, width: 12, height: 12, fill: 'var(--sl-chart-warning)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1.5, transform: 'rotate(45 ' + xR + ' ' + sy(mB) + ')' })
+      ),
+      h('p', { style: { margin: '6px 0 0', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-text)' } },
+        _slFill('stem.statslab.viz_pairs_caption', 'Each line is one pair. {up} of {n} go up (solid), {down} go down (dashed) and {same} stay level (dotted). The thick line joins the two means, {ma} and {mb}.', {
+          up: c.up, down: c.down, same: c.same, n: c.n, ma: _slShortNum(mA), mb: _slShortNum(mB)
+        }),
+        rows.length > CAP ? ' ' + _slFill('stem.statslab.viz_pairs_capped', 'Showing {cap} evenly picked lines; the counts and means use every pair.', { cap: CAP }) : ''
+      )
+    );
+  }
+  // Two-way table: one bar per row, split by column share, with the split every
+  // row would have if the two variables were not linked (the pooled column shares).
+  function _slTableShares(table) {
+    if (!Array.isArray(table)) return null;
+    var rows = table.filter(function(rw) { return Array.isArray(rw); });
+    var nCols = rows.reduce(function(mx, rw) { return Math.max(mx, rw.length); }, 0);
+    if (rows.length < 2 || nCols < 2) return null;
+    var colTotals = [], grand = 0, out = [];
+    for (var j = 0; j < nCols; j++) colTotals.push(0);
+    rows.forEach(function(rw, ri) {
+      var cells = [], tot = 0;
+      for (var jj = 0; jj < nCols; jj++) { var v = (_isNum(rw[jj]) && rw[jj] > 0) ? rw[jj] : 0; cells.push(v); tot += v; colTotals[jj] += v; }
+      grand += tot;
+      out.push({ index: ri, cells: cells, total: tot });
+    });
+    if (!(grand > 0)) return null;
+    return { rows: out, colTotals: colTotals, grand: grand, pooled: colTotals.map(function(cv) { return cv / grand; }) };
+  }
+  function _renderShareBars(table, rowLabels, colLabels, h) {
+    var s = _slTableShares(table);
+    if (!s) return null;
+    var MAXR = 6, MAXC = 4;
+    var rows = s.rows.filter(function(rw) { return rw.total > 0; }).slice(0, MAXR);
+    if (!rows.length) return null;
+    var nCols = Math.min(MAXC, s.colTotals.length), id = 'share';
+    var fills = ['var(--sl-chart-primary)', 'url(#sl-hatch-b-' + id + ')', 'url(#sl-hatch-c-' + id + ')', 'url(#sl-hatch-d-' + id + ')'];
+    var W = SL_FIG_W, pl = 12, pr = 12, rowH = 62, top = 28, barH = 26, bw = W - pl - pr;
+    var H = top + rows.length * rowH + 6;
+    var cuts = [], acc = 0;
+    for (var j = 0; j < nCols - 1; j++) { acc += s.pooled[j]; cuts.push(acc); }
+    var colName = function(jj) { return String((colLabels && colLabels[jj]) || ('Col ' + (jj + 1))); };
+    var rowName = function(ri) { return String((rowLabels && rowLabels[ri]) || ('Row ' + (ri + 1))); };
+    var ariaRows = rows.map(function(rw) { return rowName(rw.index) + ': ' + rw.cells.slice(0, nCols).map(function(cv, jj) { return cv + ' ' + colName(jj); }).join(', '); });
+    var aria = __alloSLT('stem.statslab.viz_share_aria', 'Split bars for the two-way table. ') + ariaRows.join('. ') + '. '
+      + _slFill('stem.statslab.viz_share_aria_pooled', 'With no link, every bar would split at {cuts}.', { cuts: cuts.map(function(cv) { return Math.round(cv * 100) + '%'; }).join(', ') });
+    return h('div', { 'data-sl-fig': 'share-bars', style: { minWidth: 0, flex: '1 1 300px', maxWidth: 460 } },
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slFigStyle() },
+        _slHatchDefs(h, id),
+        h('text', { x: pl, y: 17, fontSize: SL_FIG_FS, fontWeight: 700, fill: 'var(--sl-chart-label)' }, __alloSLT('stem.statslab.viz_share_head', 'Dashed lines: the split with no link')),
+        rows.map(function(rw, ri) {
+          var y0 = top + ri * rowH, x = pl;
+          return h('g', { key: 'r' + ri },
+            h('text', { x: pl, y: y0 + 16, fontSize: SL_FIG_FS, fontWeight: 700, fill: 'var(--sl-chart-label)' }, _slClip(rowName(rw.index), 30) + ' (n = ' + rw.total + ')'),
+            rw.cells.slice(0, nCols).map(function(cv, jj) {
+              var wSeg = bw * cv / rw.total, x0 = x; x += wSeg;
+              var txt = String(cv), tw = txt.length * 7.6 + 10;
+              return h('g', { key: 'c' + jj },
+                h('rect', { 'data-sl-share': rw.index + ':' + jj + ':' + (cv / rw.total), x: x0, y: y0 + 24, width: Math.max(0, wSeg), height: barH, fill: fills[jj], fillOpacity: jj === 0 ? 0.75 : 1, stroke: 'var(--sl-chart-axis)', strokeWidth: 1 }),
+                wSeg >= tw + 4 && h('rect', { x: x0 + wSeg / 2 - tw / 2, y: y0 + 28, width: tw, height: 18, rx: 4, fill: 'var(--sl-chart-bg)', stroke: 'var(--sl-chart-axis)', strokeWidth: 0.8 }),
+                wSeg >= tw + 4 && h('text', { x: x0 + wSeg / 2, y: y0 + 41.5, textAnchor: 'middle', fontSize: SL_FIG_FS, fontWeight: 700, fill: 'var(--sl-chart-label)' }, txt)
+              );
+            })
+          );
+        }),
+        cuts.map(function(cv, ci) { return h('line', { key: 'cut' + ci, 'data-sl-pooled': String(cv), x1: pl + bw * cv, y1: top + 18, x2: pl + bw * cv, y2: H - 4, stroke: 'var(--sl-chart-label)', strokeWidth: 2, strokeDasharray: '5 4' }); })
+      ),
+      h('ul', { style: { listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px' } },
+        s.colTotals.slice(0, nCols).map(function(cv, jj) {
+          return h('li', { key: jj, style: { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--sl-text)' } },
+            h('svg', { width: 22, height: 16, viewBox: '0 0 22 16', 'aria-hidden': 'true', focusable: 'false' }, h('rect', { x: 1, y: 1, width: 20, height: 14, fill: fills[jj], fillOpacity: jj === 0 ? 0.75 : 1, stroke: 'var(--sl-chart-axis)' })),
+            _slClip(colName(jj), 24)
+          );
+        })
+      ),
+      h('p', { style: { margin: '6px 0 0', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-text)' } },
+        __alloSLT('stem.statslab.viz_share_caption', 'Each bar is one row of the table, split by its counts. If the two variables were not linked, every bar would split at the dashed lines. The farther the splits sit from the lines, the larger chi-square gets.'),
+        (s.rows.length > MAXR || s.colTotals.length > MAXC) ? ' ' + _slFill('stem.statslab.viz_share_capped', 'Showing the first {r} rows and {c} columns.', { r: MAXR, c: MAXC }) : ''
+      )
+    );
+  }
+  // The raw-data picture for a test (or for whatever data is loaded when no test is chosen).
+  function _renderDataPicture(d, h, sel) {
+    try {
+      sel = typeof sel === 'string' ? sel : '';
+      var tc = d.twoColData, mc = d.multiColData, oc = d.oneColData;
+      var two = [{ label: tc.aLabel, values: tc.a }, { label: tc.bLabel, values: tc.b }];
+      var hasTwo = _clean(tc.a).length >= 1 && _clean(tc.b).length >= 1;
+      if (sel === 'ttest_paired' || sel === 'wilcoxonSignedRank') return _renderPairedSlopes(tc.a, tc.b, tc.aLabel, tc.bLabel, h);
+      if (sel === 'ttest_independent' || sel === 'mannWhitneyU') return hasTwo ? _renderGroupDots(two, h) : null;
+      if (sel === 'anova_oneWay' || sel === 'kruskalWallis' || sel === 'anova_repeatedMeasures') return _renderGroupDots(mc.groups, h);
+      if (sel === 'ttest_oneSample') return _renderGroupDots([{ label: __alloSLT('stem.statslab.viz_dots_sample', 'Sample'), values: oc.values }], h, { refValue: oc.mu0 });
+      if (sel === 'chiSquareIndependence') return _renderShareBars(d.chiIndepData.table, d.chiIndepData.rows, d.chiIndepData.cols, h);
+      if (sel) return null;
+      if (hasTwo) return _renderGroupDots(two, h);
+      if (mc.groups.some(function(g) { return _clean(g.values).length >= 1; })) return _renderGroupDots(mc.groups, h);
+      if (_clean(oc.values).length >= 1) return _renderGroupDots([{ label: __alloSLT('stem.statslab.viz_dots_sample', 'Sample'), values: oc.values }], h, { refValue: oc.mu0 });
+      return _renderShareBars(d.chiIndepData.table, d.chiIndepData.rows, d.chiIndepData.cols, h);
+    } catch (e) { return null; }
+  }
+  // One lead picture for the Data tab: the raw-data picture, or the chart that already fits the test.
+  function _renderLeadPicture(d, h) {
+    var sel = typeof d.selectedTest === 'string' ? d.selectedTest : '';
+    var pic = _renderDataPicture(d, h, sel);
+    if (pic) return pic;
+    try {
+      var tc = d.twoColData;
+      if ((sel === 'pearson' || sel === 'spearman' || sel === 'linearRegression') && tc.a.length >= 2 && tc.b.length >= 2) return _renderScatter(tc.a, tc.b, tc.aLabel, tc.bLabel, h);
+      if (sel === 'chiSquareGoodnessOfFit' && d.chiGofData.observed.length) return _renderBarObsExp(d.chiGofData.observed, _scaledExpected(d.chiGofData.observed, d.chiGofData.expected), d.chiGofData.labels, h);
+      if (sel === 'anova_twoWay' && d.twoWayData) return _renderInteractionPlot(d.twoWayData.matrix, d.twoWayData.factorALevels, d.twoWayData.factorBLevels, h);
+    } catch (e) {}
+    return null;
+  }
+
+  // Small picture of a sample dataset for its card on the first screen: the real values,
+  // drawn in the shape of the design (two groups, pairs, a relationship, counts).
+  // It has no text of its own; the card's words name the dataset.
+  function _slSampleThumbModel(s) {
+    if (!s || !s.data) return null;
+    var dt = s.data, test = String(s.recommendedTest || '');
+    var okArr = function(v) { return Array.isArray(v) && _clean(v).length >= 2; };
+    if (dt.groupA && dt.groupB && okArr(dt.groupA.values) && okArr(dt.groupB.values)) {
+      if (/^(pearson|spearman|linearRegression)$/.test(test)) return { kind: 'scatter', x: dt.groupA.values, y: dt.groupB.values };
+      if (/^(ttest_paired|wilcoxonSignedRank)$/.test(test)) return { kind: 'pairs', a: dt.groupA.values, b: dt.groupB.values };
+      return { kind: 'rows', rows: [dt.groupA.values, dt.groupB.values] };
+    }
+    if (Array.isArray(dt.groups) && dt.groups.length >= 2) return { kind: 'rows', rows: dt.groups.slice(0, 4).map(function(g) { return (g && g.values) || []; }) };
+    if (Array.isArray(dt.observed) && Array.isArray(dt.expected) && dt.observed.length >= 2) return { kind: 'bars', observed: dt.observed.slice(0, 6), expected: _scaledExpected(dt.observed, dt.expected).slice(0, 6) };
+    if (dt.contingency && _slTableShares(dt.contingency.table)) return { kind: 'shares', shares: _slTableShares(dt.contingency.table) };
+    if (dt.twoWay && Array.isArray(dt.twoWay.matrix)) {
+      var lines = dt.twoWay.matrix.slice(0, 3).map(function(row) { return (Array.isArray(row) ? row : []).slice(0, 4).map(function(cell) { return mean(cell); }); });
+      if (lines.length && lines.every(function(l) { return l.length >= 2 && l.every(_isNum); })) return { kind: 'lines', lines: lines };
+    }
+    if (dt.multiReg && Array.isArray(dt.multiReg.x) && Array.isArray(dt.multiReg.y)) {
+      var xs = dt.multiReg.x.map(function(row) { return Array.isArray(row) ? row[row.length - 1] : NaN; });
+      if (okArr(xs) && okArr(dt.multiReg.y)) return { kind: 'scatter', x: xs, y: dt.multiReg.y };
+    }
+    return null;
+  }
+  function _renderSampleThumb(s, h) {
+    var m;
+    try { m = _slSampleThumbModel(s); } catch (e) { m = null; }
+    if (!m) return null;
+    var W = 120, H = 46, pl = 6, pr = 6, kids = [], P = 'var(--sl-chart-primary)', S = 'var(--sl-chart-secondary)', WN = 'var(--sl-chart-warning)';
+    var colors = [P, S, 'var(--sl-purple)', 'var(--sl-teal)'];
+    var ext = function(arrs) { var lo = Infinity, hi = -Infinity; arrs.forEach(function(a) { _clean(a).forEach(function(v) { if (v < lo) lo = v; if (v > hi) hi = v; }); }); if (hi === lo) { lo -= 1; hi += 1; } return [lo, hi]; };
+    if (m.kind === 'rows') {
+      var e1 = ext(m.rows), sx1 = _scaleLinear(e1[0], e1[1], pl + 3, W - pr - 3), rh = (H - 6) / m.rows.length;
+      m.rows.forEach(function(row, ri) {
+        var y = 3 + rh * (ri + 0.5), mv = mean(row);
+        _clean(row).slice(0, 40).forEach(function(v, vi) { kids.push(h('circle', { key: 'r' + ri + '_' + vi, cx: sx1(v), cy: y, r: 2.6, fill: colors[ri % 4], fillOpacity: 0.8 })); });
+        if (_isNum(mv)) kids.push(h('line', { key: 'm' + ri, x1: sx1(mv), y1: y - rh * 0.42, x2: sx1(mv), y2: y + rh * 0.42, stroke: WN, strokeWidth: 2.4 }));
+      });
+    } else if (m.kind === 'pairs') {
+      var n2 = Math.min(m.a.length, m.b.length, 24), e2 = ext([m.a, m.b]), sy2 = _scaleLinear(e2[0], e2[1], H - 5, 5);
+      for (var i = 0; i < n2; i++) if (_isNum(m.a[i]) && _isNum(m.b[i])) kids.push(h('line', { key: 'p' + i, x1: 24, y1: sy2(m.a[i]), x2: W - 24, y2: sy2(m.b[i]), stroke: P, strokeWidth: 1.4, strokeOpacity: 0.75 }));
+      kids.push(h('line', { key: 'la', x1: 24, y1: 3, x2: 24, y2: H - 3, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }), h('line', { key: 'lb', x1: W - 24, y1: 3, x2: W - 24, y2: H - 3, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }));
+    } else if (m.kind === 'scatter') {
+      var ex = ext([m.x]), ey = ext([m.y]), sx3 = _scaleLinear(ex[0], ex[1], pl + 3, W - pr - 3), sy3 = _scaleLinear(ey[0], ey[1], H - 6, 6);
+      for (var j = 0; j < Math.min(m.x.length, m.y.length, 60); j++) if (_isNum(m.x[j]) && _isNum(m.y[j])) kids.push(h('circle', { key: 's' + j, cx: sx3(m.x[j]), cy: sy3(m.y[j]), r: 2.6, fill: S, fillOpacity: 0.85 }));
+    } else if (m.kind === 'bars') {
+      var mx = Math.max.apply(null, _clean(m.observed).concat(_clean(m.expected)).concat([1])), bw = (W - pl - pr) / m.observed.length;
+      m.observed.forEach(function(o, oi) {
+        var ho = (_isNum(o) && o > 0 ? o : 0) / mx * (H - 8), he = (_isNum(m.expected[oi]) && m.expected[oi] > 0 ? m.expected[oi] : 0) / mx * (H - 8), x0 = pl + bw * oi + bw * 0.14;
+        kids.push(h('rect', { key: 'o' + oi, x: x0, y: H - 4 - ho, width: bw * 0.34, height: ho, fill: P }), h('rect', { key: 'e' + oi, x: x0 + bw * 0.38, y: H - 4 - he, width: bw * 0.34, height: he, fill: 'none', stroke: WN, strokeWidth: 1.6 }));
+      });
+    } else if (m.kind === 'shares') {
+      var rws = m.shares.rows.filter(function(rw) { return rw.total > 0; }).slice(0, 3), bh = Math.min(12, (H - 8) / rws.length - 3);
+      rws.forEach(function(rw, ri) {
+        var x = pl, y = 4 + ri * (bh + 4);
+        rw.cells.slice(0, 4).forEach(function(cv, ci) { var wd = (W - pl - pr) * cv / rw.total; kids.push(h('rect', { key: 'c' + ri + '_' + ci, x: x, y: y, width: wd, height: bh, fill: colors[ci % 4], fillOpacity: ci % 2 ? 0.45 : 0.85, stroke: 'var(--sl-chart-bg)', strokeWidth: 1 })); x += wd; });
+      });
+    } else if (m.kind === 'lines') {
+      var e5 = ext(m.lines), sy5 = _scaleLinear(e5[0], e5[1], H - 6, 6);
+      m.lines.forEach(function(ln, li) {
+        var step = (W - 2 * 14) / (ln.length - 1);
+        kids.push(h('polyline', { key: 'l' + li, points: ln.map(function(v, vi) { return (14 + step * vi) + ',' + sy5(v); }).join(' '), fill: 'none', stroke: colors[li % 4], strokeWidth: 2.2, strokeDasharray: li ? '5 3' : undefined }));
+        ln.forEach(function(v, vi) { kids.push(h('circle', { key: 'd' + li + '_' + vi, cx: 14 + step * vi, cy: sy5(v), r: 2.8, fill: colors[li % 4] })); });
+      });
+    }
+    if (!kids.length) return null;
+    return h('svg', { 'data-sl-thumb': m.kind, width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', focusable: 'false', style: Object.assign(_slFigStyle(), { width: W, maxWidth: 'none', flex: '0 0 auto', borderRadius: 6 }) }, kids);
+  }
+
+  // ── Shuffle (permutation) simulation ──
+  // Frame model: which of the already-computed shuffles are on screen at a given
+  // progress, and how many of those are at least as extreme as the observed value.
+  // The last frame is the whole simulation, so the animation cannot invent an outcome.
+  function _slPermData(perm) {
+    if (!perm || typeof perm !== 'object' || perm.error || !Array.isArray(perm.simStats) || !_isNum(perm.observed)) return null;
+    var s = perm.simStats.filter(_isNum);
+    if (!s.length) return null;
+    var lo = perm.observed, hi = perm.observed;
+    for (var i = 0; i < s.length; i++) { if (s[i] < lo) lo = s[i]; if (s[i] > hi) hi = s[i]; }
+    var oneSided = !!perm.oneSided;
+    if (!oneSided) { var mx = Math.max(Math.abs(lo), Math.abs(hi)); lo = -mx; hi = mx; }
+    if (hi === lo) { lo -= 1; hi += 1; }
+    var nBins = 30, binW = (hi - lo) / nBins, absObs = Math.abs(perm.observed);
+    var isExtreme = function(v) { return oneSided ? v >= perm.observed : Math.abs(v) >= absObs; };
+    var counts = [], k;
+    for (k = 0; k < nBins; k++) counts.push(0);
+    var moreExtreme = 0;
+    for (k = 0; k < s.length; k++) {
+      counts[Math.min(nBins - 1, Math.max(0, Math.floor((s[k] - lo) / binW)))]++;
+      if (isExtreme(s[k])) moreExtreme++;
+    }
+    return { stats: s, total: s.length, lo: lo, hi: hi, nBins: nBins, binW: binW, maxCount: Math.max.apply(null, counts), observed: perm.observed, oneSided: oneSided, isExtreme: isExtreme, moreExtreme: moreExtreme, statName: typeof perm.statName === 'string' ? perm.statName : 'statistic' };
+  }
+  function _slPermShownAt(total, progress) {
+    var p = Math.max(0, Math.min(1, Number(progress) || 0));
+    if (p >= 1) return total;
+    // The first 8 shuffles arrive one at a time (under 3 a second), then the rest pour in.
+    if (total <= 8) return Math.min(total, Math.floor(p * total));
+    if (p < 0.45) return Math.min(8, Math.floor(p / 0.45 * 8));
+    var q = (p - 0.45) / 0.55;
+    return Math.min(total, 8 + Math.floor((total - 8) * q * q));
+  }
+  function _slPermFrameAt(pd, shown) {
+    shown = Math.max(0, Math.min(pd.total, Math.floor(Number(shown) || 0)));
+    var plain = [], extreme = [], k, nExt = 0;
+    for (k = 0; k < pd.nBins; k++) { plain.push(0); extreme.push(0); }
+    for (k = 0; k < shown; k++) {
+      var b = Math.min(pd.nBins - 1, Math.max(0, Math.floor((pd.stats[k] - pd.lo) / pd.binW)));
+      if (pd.isExtreme(pd.stats[k])) { extreme[b]++; nExt++; } else plain[b]++;
+    }
+    return { data: pd, shown: shown, total: pd.total, extreme: nExt, plain: plain, extremeBins: extreme, last: shown > 0 ? pd.stats[shown - 1] : null, done: shown >= pd.total };
+  }
+  function _slPermFrame(perm, progress) {
+    var pd = _slPermData(perm);
+    if (!pd) return null;
+    return _slPermFrameAt(pd, _slPermShownAt(pd.total, progress));
+  }
+  function _slPermSignature(perm) {
+    var s = (perm && Array.isArray(perm.simStats)) ? perm.simStats : [];
+    return [s.length, perm && perm.observed, perm && perm.moreExtreme, s[0], s[s.length - 1]].join('|');
+  }
+  var __slPermPlayed = '';
+  var SL_PERM_MS = 6500;
+  function _slPermShare(k, n) {
+    if (k === 0) return _slFill('stem.statslab.viz_perm_share_zero', '0 of {n} (fewer than 1 in {n})', { n: n });
+    return _slFill('stem.statslab.viz_perm_share', '{k} of {n} ({pct}%)', { k: k, n: n, pct: (k / n * 100).toFixed(1) });
+  }
+  function SlPermSim(props) {
+    var R = props.React, h = R.createElement, perm = props.perm;
+    var sig = _slPermSignature(perm);
+    var pd = _slPermData(perm);
+    var totalAll = pd ? pd.total : 0;
+    var st = R.useState(__slPermPlayed === sig ? totalAll : 0);
+    var shownState = st[0], setShown = st[1];
+    var rp = R.useState(0);
+    var replayN = rp[0], setReplayN = rp[1];
+    var skipRef = R.useRef(false);
+    R.useEffect(function() {
+      var alive = true, raf = 0, start = 0, mq = null, reduce = false;
+      try { mq = window.matchMedia('(prefers-reduced-motion: reduce)'); reduce = !!mq.matches; } catch (e) { mq = null; }
+      var onMq = function(ev) { reduce = !!ev.matches; };
+      if (mq) { if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq); }
+      var finish = function() { __slPermPlayed = sig; setShown(totalAll); };
+      skipRef.current = false;
+      var canAnimate = typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function';
+      if (reduce || props.reduceMotion || !canAnimate || (__slPermPlayed === sig && replayN === 0)) finish();
+      else {
+        setShown(0);
+        var tick = function(ts) {
+          if (!alive) return;
+          // Checked every frame: turning reduced motion on mid-run jumps to the finished picture.
+          if (reduce || skipRef.current) { finish(); return; }
+          if (!start) start = ts;
+          var p = Math.min(1, (ts - start) / SL_PERM_MS);
+          if (p >= 1) { finish(); return; }
+          setShown(_slPermShownAt(totalAll, p));
+          raf = window.requestAnimationFrame(tick);
+        };
+        raf = window.requestAnimationFrame(tick);
+      }
+      return function() {
+        alive = false;
+        if (raf && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(raf);
+        if (mq) { if (mq.removeEventListener) mq.removeEventListener('change', onMq); else if (mq.removeListener) mq.removeListener(onMq); }
+      };
+    }, [sig, replayN]);
+    var fr = pd ? _slPermFrameAt(pd, shownState) : null;
+    var done = !!(fr && fr.done);
+    var doneText = fr ? _slFill('stem.statslab.viz_perm_done', '{share} shuffles gave a result at least as extreme as yours ({stat} = {obs}).', {
+      share: _slPermShare(fr.extreme, fr.total), stat: pd.statName, obs: _slShortNum(pd.observed)
+    }) : '';
+    R.useEffect(function() { if (done) slAnnounce(__alloSLT('stem.statslab.viz_perm_announce', 'Shuffle simulation finished. ') + doneText); }, [done, sig, replayN]);
+    if (!pd || !fr) return null;
+    var W = SL_FIG_W, H = 196, pad = { l: 12, r: 12, t: 34, b: 30 }, id = 'perm';
+    var sx = _scaleLinear(pd.lo, pd.hi, pad.l, W - pad.r);
+    var plotH = H - pad.b - pad.t, base = H - pad.b;
+    var hOf = function(c) { return pd.maxCount > 0 ? (c / pd.maxCount) * plotH * 0.96 : 0; };
+    var ticks = _niceTicks(pd.lo, pd.hi, 5).filter(function(tv) { return tv >= pd.lo - 1e-9 && tv <= pd.hi + 1e-9; });
+    var obsX = sx(pd.observed), obsTxt = __alloSLT('stem.statslab.viz_perm_yours', 'yours:') + ' ' + _slShortNum(pd.observed);
+    var oW = obsTxt.length * 7.5 + 12, oX = Math.max(4, Math.min(W - oW - 4, obsX - oW / 2));
+    var bars = [];
+    for (var bi = 0; bi < pd.nBins; bi++) {
+      var x0 = sx(pd.lo + bi * pd.binW), x1 = sx(pd.lo + (bi + 1) * pd.binW), bwid = Math.max(1, x1 - x0 - 1);
+      var hp = hOf(fr.plain[bi]), he = hOf(fr.extremeBins[bi]);
+      if (hp > 0) bars.push(h('rect', { key: 'p' + bi, x: x0 + 0.5, y: base - hp, width: bwid, height: hp, fill: 'var(--sl-chart-label)', fillOpacity: 0.55 }));
+      if (he > 0) bars.push(h('rect', { key: 'e' + bi, 'data-sl-perm-extreme': String(fr.extremeBins[bi]), x: x0 + 0.5, y: base - hp - he, width: bwid, height: he, fill: 'url(#sl-hatch-a-' + id + ')', stroke: 'var(--sl-chart-danger)', strokeWidth: 0.8 }));
+    }
+    var aria = done
+      ? _slFill('stem.statslab.viz_perm_aria_done', 'Histogram of {n} shuffled results. {done}', { n: fr.total, done: doneText })
+      : _slFill('stem.statslab.viz_perm_aria_run', 'Histogram filling with shuffled results: {k} of {n} so far.', { k: fr.shown, n: fr.total });
+    var btn = { minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--sl-accent-border)', background: 'var(--sl-surface)', color: 'var(--sl-heading)', fontSize: 13, fontWeight: 800, cursor: 'pointer' };
+    return h('div', { id: 'statslab-perm-sim', tabIndex: -1, 'data-sl-fig': 'perm-sim', 'data-sl-perm-shown': String(fr.shown), 'data-sl-perm-extreme-total': String(fr.extreme), 'data-sl-perm-done': done ? 'true' : 'false', style: { minWidth: 0, outline: 'none' } },
+      h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 2 } }, __alloSLT('stem.statslab.viz_perm_title', 'Simulation: what chance alone does')),
+      h('p', { style: { margin: '0 0 8px', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-muted)', maxWidth: 460 } },
+        _slFill('stem.statslab.viz_perm_intro', 'Each shuffle mixes the data up as if there were no real effect, then works out {stat} again. The pile shows what those shuffled results look like.', { stat: pd.statName })),
+      h('p', { 'aria-hidden': done ? undefined : 'true', 'data-sl-perm-status': 'true', style: { margin: '0 0 6px', fontSize: 13, fontWeight: 700, lineHeight: 1.45, color: 'var(--sl-text)', minHeight: 38, maxWidth: 460 } },
+        done ? doneText
+          : (fr.shown === 0 ? __alloSLT('stem.statslab.viz_perm_starting', 'Starting the shuffles…')
+            : _slFill('stem.statslab.viz_perm_running', 'Shuffle {k} of {n}: this one gave {v}. At least as extreme as yours so far: {e}.', { k: fr.shown, n: fr.total, v: _slShortNum(fr.last), e: fr.extreme }))),
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slFigStyle() },
+        _slHatchDefs(h, id),
+        bars,
+        h('line', { x1: pad.l, y1: base, x2: W - pad.r, y2: base, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        // While the first shuffles arrive one by one, a ring shows where the newest one landed.
+        !done && fr.shown > 0 && fr.shown <= 8 && h('g', { 'data-sl-perm-latest': String(fr.last) },
+          h('line', { x1: sx(fr.last), y1: base - 26, x2: sx(fr.last), y2: base, stroke: 'var(--sl-chart-secondary)', strokeWidth: 2 }),
+          h('circle', { cx: sx(fr.last), cy: base - 32, r: 7, fill: 'var(--sl-chart-bg)', stroke: 'var(--sl-chart-secondary)', strokeWidth: 3 })
+        ),
+        !pd.oneSided && pd.observed !== 0 && h('line', { x1: sx(-pd.observed), y1: base, x2: sx(-pd.observed), y2: pad.t + 4, stroke: 'var(--sl-chart-warning)', strokeWidth: 1.6, strokeDasharray: '2 3' }),
+        h('line', { 'data-sl-perm-observed': String(pd.observed), x1: obsX, y1: base, x2: obsX, y2: pad.t - 6, stroke: 'var(--sl-chart-warning)', strokeWidth: 2.6 }),
+        h('rect', { x: oX, y: 4, width: oW, height: 24, rx: 6, fill: 'var(--sl-chart-bg)', stroke: 'var(--sl-chart-warning)', strokeWidth: 1.5 }),
+        h('text', { x: oX + oW / 2, y: 21, textAnchor: 'middle', fontSize: SL_FIG_FS, fontWeight: 800, fill: 'var(--sl-chart-label)' }, obsTxt),
+        ticks.map(function(tv, ti) {
+          return h('g', { key: 'tk' + ti },
+            h('line', { x1: sx(tv), y1: base, x2: sx(tv), y2: base + 5, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
+            h('text', { x: Math.max(12, Math.min(W - 12, sx(tv))), y: base + 20, textAnchor: 'middle', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, _slTickText(tv))
+          );
+        })
+      ),
+      done && h('p', { 'data-sl-perm-compare': 'true', style: { margin: '8px 0 0', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-text)', maxWidth: 460 } },
+        _slFill('stem.statslab.viz_perm_compare', 'Striped bars: the shuffles at least as extreme as yours. Simulated share: {share}. Formula result: {p}.', {
+          share: _slPermShare(fr.extreme, fr.total), p: _isNum(props.formulaP) ? _slPText(props.formulaP) : __alloSLT('stem.statslab.viz_perm_no_formula', 'not available')
+        }), ' ',
+        __alloSLT('stem.statslab.viz_perm_caveat', 'This is a simulation, so its share lands close to the formula value, not exactly on it, and it changes a little every time you shuffle again.')),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 } },
+        !done && h('button', { type: 'button', 'data-sl-focusable': 'true', onClick: function() { skipRef.current = true; __slPermPlayed = sig; setShown(pd.total); }, style: btn }, __alloSLT('stem.statslab.viz_perm_skip', 'Skip to the end')),
+        done && h('button', { type: 'button', 'data-sl-focusable': 'true', onClick: function() { __slPermPlayed = ''; setReplayN(replayN + 1); }, style: btn }, __alloSLT('stem.statslab.viz_perm_replay', 'Replay these shuffles')),
+        done && typeof props.onRerun === 'function' && h('button', { type: 'button', 'data-sl-focusable': 'true', onClick: props.onRerun, style: btn }, _slFill('stem.statslab.viz_perm_again', 'Shuffle {n} new times', { n: fr.total }))
+      )
+    );
+  }
+
+  function _slScrollToPerm() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    setTimeout(function() {
+      try {
+        var el = document.getElementById('statslab-perm-sim') || document.getElementById('statslab-result-pictures');
+        if (!el) return;
+        if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center' });
+        if (typeof el.focus === 'function') el.focus({ preventScroll: true });
+      } catch (e) {}
+    }, 120);
+  }
+  var SL_PERM_TESTS = /^(ttest_independent|mannWhitneyU|ttest_paired|wilcoxonSignedRank|pearson|spearman|linearRegression|anova_oneWay|kruskalWallis)$/;
+  // Results tab card: the result as pictures. Shown after a test has been run,
+  // so nothing here can give away a prediction made before the run.
+  function _renderResultPictures(d, upd, h, r) {
+    if (!r || typeof r !== 'object' || r.error) return null;
+    var effect = (d.nullVizEffect === 'A' || d.nullVizEffect === 'B') ? d.nullVizEffect : 'AB';
+    var nullViz = null, ci = null, es = null;
+    try { nullViz = _renderNullDistViz(r, h, { effect: effect }); } catch (e) { nullViz = null; }
+    try { ci = _renderIntervalViz(r, h); } catch (e2) { ci = null; }
+    try { es = _renderEffectMeter(r, h); } catch (e3) { es = null; }
+    var canShuffle = SL_PERM_TESTS.test(String(d.lastTestType || ''));
+    if (!nullViz && !ci && !es && !canShuffle) return null;
+    var React = __alloSLCtx && __alloSLCtx.React;
+    var perm = d.permResult;
+    var runShuffle = function() { upd('permResult', permutationTest(d, d.lastTestType, 1000)); };
+    var col = { flex: '1 1 300px', minWidth: 0, maxWidth: 460 };
+    var twoWay = r.test === 'Two-way ANOVA';
+    var effBtn = function(key, label) {
+      var on = effect === key;
+      return h('button', {
+        key: key, type: 'button', 'aria-pressed': on ? 'true' : 'false', 'data-sl-focusable': 'true',
+        onClick: function() { upd('nullVizEffect', key); },
+        style: { minHeight: 44, padding: '8px 12px', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 800,
+          background: on ? 'linear-gradient(135deg,#4338ca,#3730a3)' : 'var(--sl-surface)', color: on ? '#fff' : 'var(--sl-heading)',
+          border: '1px solid ' + (on ? '#312e81' : 'var(--sl-accent-border)') }
+      }, (on ? '● ' : '') + label);
+    };
+    var shuffleBtn = { minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid #059669', background: 'linear-gradient(135deg, #047857, #065f46)', color: '#fff', fontSize: 13, fontWeight: 800, cursor: 'pointer' };
+    var shuffleCol = null;
+    if (canShuffle) {
+      if (perm && !perm.error && React) shuffleCol = _renderPermutationViz(perm, h, { formulaP: r.p, onRerun: runShuffle });
+      if (!shuffleCol) {
+        shuffleCol = h('div', { 'data-sl-fig': 'perm-start', style: { minWidth: 0 } },
+          h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 2 } }, __alloSLT('stem.statslab.viz_perm_title', 'Simulation: what chance alone does')),
+          h('p', { style: { margin: '0 0 8px', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-muted)' } },
+            __alloSLT('stem.statslab.viz_perm_start_intro', 'Where does a curve like this come from? Shuffle the data 1000 times, as if there were no real effect, and watch the shuffled results pile up. Then see how many land at least as far out as yours.')),
+          perm && perm.error && h('p', { role: 'alert', style: { margin: '0 0 8px', fontSize: 13, color: 'var(--sl-danger)' } }, '⚠ ' + String(perm.error)),
+          h('button', { type: 'button', 'data-sl-focusable': 'true', onClick: runShuffle, style: shuffleBtn }, __alloSLT('stem.statslab.viz_perm_start_btn', '▶ Shuffle 1000 times'))
+        );
+      }
+    }
+    return h('section', {
+      id: 'statslab-result-pictures', tabIndex: -1, 'data-statslab-result-pictures': 'true', 'aria-label': __alloSLT('stem.statslab.viz_card_aria', 'Pictures of your result'),
+      style: { background: 'var(--sl-panel)', border: '1px solid var(--sl-accent-border)', borderRadius: 10, padding: 12, marginBottom: 12, outline: 'none' }
+    },
+      h('div', { style: { fontSize: 14, fontWeight: 900, color: 'var(--sl-heading)', marginBottom: 8 } }, __alloSLT('stem.statslab.viz_card_title', '🔍 See your result')),
+      twoWay && nullViz && h('div', { role: 'group', 'aria-label': __alloSLT('stem.statslab.viz_effect_group_aria', 'Which effect to show on the curve'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        effBtn('A', _slClip(typeof r.factorA === 'string' ? r.factorA : 'Factor A', 22)),
+        effBtn('B', _slClip(typeof r.factorB === 'string' ? r.factorB : 'Factor B', 22)),
+        effBtn('AB', __alloSLT('stem.statslab.viz_effect_interaction', 'Interaction'))
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' } },
+        nullViz && h('div', { key: 'null', style: col }, nullViz),
+        (ci || es) && h('div', { key: 'size', style: Object.assign({}, col, { display: 'flex', flexDirection: 'column', gap: 14 }) }, ci, es),
+        shuffleCol && h('div', { key: 'shuffle', style: col }, shuffleCol)
+      )
+    );
+  }
+
+  // ── Decision map: every path of the test chooser in one picture ──
+  // Mirrors the questions _renderWizardSteps asks; the highlighted path follows the answers so far.
+  var SL_DECISION_TREE = [
+    { q: 'q1', key: 'means', label: ['stem.statslab.map_means', 'Two or more group means'], children: [
+      { q: 'q2', key: 2, label: ['stem.statslab.map_two_groups', '2 groups'], children: [
+        { test: 'ttest_paired', label: ['stem.statslab.map_same_subjects', 'Same subjects (before and after)'] },
+        { test: 'ttest_independent', label: ['stem.statslab.map_diff_subjects', 'Different subjects'] }
+      ] },
+      { q: 'q2', key: 3, label: ['stem.statslab.map_three_groups', '3 or more groups'], children: [
+        { test: 'anova_repeatedMeasures', label: ['stem.statslab.map_same_all', 'Same subjects in every condition'] },
+        { test: 'anova_oneWay', label: ['stem.statslab.map_diff_one_factor', 'Different subjects, one factor'] },
+        { test: 'anova_twoWay', label: ['stem.statslab.map_two_factors', 'Two factors crossed'] }
+      ] }
+    ] },
+    { q: 'q1', key: 'relationship', label: ['stem.statslab.map_relationship', 'A relationship between two variables'], children: [
+      { test: 'pearson', label: ['stem.statslab.map_strength', 'Measure how strong it is'] },
+      { test: 'linearRegression', label: ['stem.statslab.map_predict_one', 'Predict one variable from the other'] },
+      { test: 'multipleRegression', label: ['stem.statslab.map_predict_many', 'Predict from several variables'] },
+      { test: 'spearman', label: ['stem.statslab.map_ranked', 'Ranked or non-normal data'] }
+    ] },
+    { q: 'q1', key: 'counts', label: ['stem.statslab.map_counts', 'Counts in categories'], children: [
+      { test: 'chiSquareGoodnessOfFit', label: ['stem.statslab.map_gof', 'One variable against expected counts'] },
+      { test: 'chiSquareIndependence', label: ['stem.statslab.map_indep', 'Two variables: are they linked?'] }
+    ] },
+    { test: 'ttest_oneSample', label: ['stem.statslab.map_one_sample', 'One sample mean against a known value'] }
+  ];
+  // Which nodes lie on the path of the answers given so far (pure; used by the map and its tests).
+  function _slDecisionPath(ans) {
+    ans = (ans && typeof ans === 'object') ? ans : {};
+    var path = [];
+    var walk = function(nodes, trail) {
+      nodes.forEach(function(n, i) {
+        if (!n.children) return;
+        var here = trail.concat([i]);
+        if (ans[n.q] === n.key) { path.push(here.join('.')); walk(n.children, here); }
+      });
+    };
+    walk(SL_DECISION_TREE, []);
+    return path;
+  }
+  function _renderDecisionMap(d, upd, h) {
+    var ans = (d.wizardAnswers && typeof d.wizardAnswers === 'object') ? d.wizardAnswers : {};
+    var onPath = Object.create(null);
+    _slDecisionPath(ans).forEach(function(k) { onPath[k] = true; });
+    var line = 'var(--sl-accent-border)';
+    var renderNodes = function(nodes, trail, parentOn) {
+      return h('ul', { style: { listStyle: 'none', margin: 0, padding: 0, marginLeft: trail.length ? 12 : 6, borderLeft: '2px solid ' + line } },
+        nodes.map(function(n, i) {
+          var id = trail.concat([i]).join('.');
+          var on = !!onPath[id];
+          var text = __alloSLT(n.label[0], n.label[1]);
+          var stub = h('span', { 'aria-hidden': 'true', style: { flex: '0 0 12px', height: 2, background: line, marginTop: 21 } });
+          if (n.test) {
+            var meta = _safeGet(WIZARD_TESTS, n.test);
+            var testName = meta ? meta.label : n.test;
+            return h('li', { key: id, style: { display: 'flex', alignItems: 'flex-start', margin: '6px 0' } },
+              stub,
+              h('button', {
+                type: 'button', 'data-sl-focusable': 'true', 'data-sl-map-test': n.test,
+                'aria-label': _slFill('stem.statslab.map_pick_aria', '{path}: use {test}', { path: text, test: testName }),
+                onClick: function() { upd({ selectedTest: n.test, mode: 'test', wizardStep: 0, wizardAnswers: {} }); },
+                style: { flex: '1 1 auto', minWidth: 0, minHeight: 44, textAlign: 'left', padding: '6px 10px', borderRadius: 8, cursor: 'pointer', fontSize: 13, lineHeight: 1.35,
+                  background: 'var(--sl-surface)', color: 'var(--sl-text)', border: (parentOn ? '2px' : '1px') + ' solid var(--sl-accent-border)' }
+              }, h('span', { style: { display: 'block' } }, text), h('b', { style: { display: 'block', color: 'var(--sl-heading)' } }, '→ ' + testName))
+            );
+          }
+          return h('li', { key: id, style: { margin: '6px 0' } },
+            h('div', { style: { display: 'flex', alignItems: 'flex-start' } },
+              stub,
+              h('div', { 'data-sl-map-node': id, 'data-sl-map-on': on ? 'true' : 'false', 'aria-current': on ? 'true' : undefined,
+                style: { flex: '1 1 auto', minWidth: 0, minHeight: 44, boxSizing: 'border-box', display: 'flex', alignItems: 'center', padding: '6px 10px', borderRadius: 8, fontSize: 13, fontWeight: 800, lineHeight: 1.35,
+                  background: on ? 'var(--sl-accent-soft)' : 'var(--sl-panel)', color: 'var(--sl-heading)', border: (on ? '2px' : '1px') + ' solid ' + (on ? 'var(--sl-accent)' : 'var(--sl-border)') } },
+                (on ? '● ' : '') + text + (on ? ' ' + __alloSLT('stem.statslab.map_your_answer', '(your answer)') : ''))
+            ),
+            renderNodes(n.children, trail.concat([i]), on)
+          );
+        })
+      );
+    };
+    return h('section', { 'data-statslab-decision-map': 'true', 'aria-label': __alloSLT('stem.statslab.map_aria', 'Map of every path to a test'),
+      style: { background: 'var(--sl-panel)', border: '1px solid var(--sl-accent-border)', borderRadius: 10, padding: 14, marginBottom: 12 } },
+      h('div', { style: { fontSize: 14, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 4 } }, __alloSLT('stem.statslab.map_title', '🗺️ Map of every path')),
+      h('p', { style: { margin: '0 0 8px', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-muted)' } }, __alloSLT('stem.statslab.map_intro', 'Start from what you are comparing and follow the branches to a test. Your answers above are marked on the map. You can also pick a test straight from it.')),
+      h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-text)', marginBottom: 2 } }, __alloSLT('stem.statslab.map_root', 'What are you comparing?')),
+      h('div', { style: { maxWidth: 560 } }, renderNodes(SL_DECISION_TREE, [], false))
+    );
+  }
+  function _renderWizard(d, upd, h) {
+    var map = null;
+    try { map = _renderDecisionMap(d, upd, h); } catch (e) { map = null; }
+    return h('div', null, _renderWizardSteps(d, upd, h), map);
+  }
+
+  // ──────────────────────────────────────────────────────────────────
+  // ROUND 2 SIMULATIONS (visuals pass 2026-11-29): bootstrap, sampling (CLT) and
+  // confidence-interval pictures a student can watch.
+  // Each one replays results the tool's own functions already produced
+  // (bootstrapCI, runCltSimulation, runCiSimulation). The frame functions are pure:
+  // a frame shows the first k results in the order they were made, and the last
+  // frame is all of them, so the animation cannot invent an outcome.
+  // ──────────────────────────────────────────────────────────────────
+  var SL_BOOT_MS = 6500, SL_CLT_MS = 7000, SL_CI_MS = 8000;
+  var __slRevealDone = Object.create(null);
+  // One at a time, evenly spaced (used where every single result should be seen arriving).
+  function _slStepShownAt(total, progress) {
+    var p = Math.max(0, Math.min(1, Number(progress) || 0));
+    if (p >= 1) return total;
+    if (p <= 0) return 0;
+    return Math.min(total, Math.floor(p * total) + 1);
+  }
+  // Reveal loop shared by the three simulations. Reduced motion is read live and checked
+  // inside every frame; with it on, the finished picture appears at once.
+  function _slUseReveal(R, kind, sig, total, ms, shownAt, reduceProp) {
+    var st = R.useState({ sig: sig, shown: __slRevealDone[kind] === sig ? total : 0 });
+    var rp = R.useState(0);
+    var replayN = rp[0];
+    var skipRef = R.useRef(false);
+    var setSt = st[1];
+    R.useEffect(function() {
+      var alive = true, raf = 0, start = -1, last = -1, mq = null, reduce = false;
+      try { mq = window.matchMedia('(prefers-reduced-motion: reduce)'); reduce = !!mq.matches; } catch (e) { mq = null; }
+      var onMq = function(ev) { reduce = !!ev.matches; };
+      if (mq) { if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq); }
+      var set = function(n) { if (n !== last) { last = n; setSt({ sig: sig, shown: n }); } };
+      var finish = function() { __slRevealDone[kind] = sig; set(total); };
+      skipRef.current = false;
+      var canAnimate = typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function';
+      if (total <= 0 || reduce || reduceProp || !canAnimate || (__slRevealDone[kind] === sig && replayN === 0)) finish();
+      else {
+        set(0);
+        var tick = function(ts) {
+          if (!alive) return;
+          // Checked every frame: turning reduced motion on mid-run jumps to the finished picture.
+          if (reduce || skipRef.current) { finish(); return; }
+          if (start < 0) start = ts;
+          var p = Math.min(1, (ts - start) / ms);
+          if (p >= 1) { finish(); return; }
+          set(shownAt(total, p));
+          raf = window.requestAnimationFrame(tick);
+        };
+        raf = window.requestAnimationFrame(tick);
+      }
+      return function() {
+        alive = false;
+        if (raf && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(raf);
+        if (mq) { if (mq.removeEventListener) mq.removeEventListener('change', onMq); else if (mq.removeListener) mq.removeListener(onMq); }
+      };
+    }, [sig, replayN]);
+    var live = st[0].sig === sig ? st[0].shown : (__slRevealDone[kind] === sig ? total : 0);
+    var shown = Math.max(0, Math.min(total, live));
+    return {
+      shown: shown, done: shown >= total, replayN: replayN,
+      skip: function() { skipRef.current = true; __slRevealDone[kind] = sig; setSt({ sig: sig, shown: total }); },
+      replay: function() { __slRevealDone[kind] = ''; rp[1](replayN + 1); }
+    };
+  }
+  function _slSimButton(h, key, label, onClick) {
+    return h('button', { key: key, type: 'button', 'data-sl-focusable': 'true', onClick: onClick,
+      style: { minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--sl-accent-border)', background: 'var(--sl-surface)', color: 'var(--sl-heading)', fontSize: 13, fontWeight: 800, cursor: 'pointer' } }, label);
+  }
+  function _slStatCards(h, cards) {
+    return h('div', { 'data-sl-stat-cards': 'true', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, margin: '10px 0 0', maxWidth: 620 } },
+      cards.map(function(card, idx) {
+        return h('div', { key: idx, style: { background: 'var(--sl-surface)', border: '1px solid var(--sl-border)', borderRadius: 8, padding: '8px 10px', minWidth: 0 } },
+          h('div', { style: { fontSize: 12, color: 'var(--sl-muted)', fontWeight: 700, lineHeight: 1.35 } }, card.label),
+          h('div', { style: { fontSize: 16, fontWeight: 900, color: card.tone, fontFamily: 'monospace', marginTop: 2, overflowWrap: 'anywhere' } }, card.val)
+        );
+      })
+    );
+  }
+  function _slSimStatus(h, done, text) {
+    return h('p', { 'aria-hidden': done ? undefined : 'true', 'data-sl-sim-status': 'true', style: { margin: '0 0 6px', fontSize: 13, fontWeight: 700, lineHeight: 1.45, color: 'var(--sl-text)', minHeight: 38, maxWidth: 460 } }, text);
+  }
+
+  // ── Bootstrap: the resamples pile up, then the interval is marked ──
+  function _slBootData(boot) {
+    if (!boot || typeof boot !== 'object' || Array.isArray(boot) || boot.error || !Array.isArray(boot.samples) || !Array.isArray(boot.ci) || !_isNum(boot.ci[0]) || !_isNum(boot.ci[1]) || !_isNum(boot.observed)) return null;
+    var s = boot.samples.filter(_isNum);
+    if (!s.length) return null;
+    var total = s.length, i, ordered = false, stats = s;
+    // order[k] is the place, in the sorted list, of the k-th resample that was drawn.
+    if (total === boot.samples.length && Array.isArray(boot.order) && boot.order.length === total) {
+      var seen = new Array(total), ok = true;
+      for (i = 0; i < total && ok; i++) {
+        var o = boot.order[i];
+        if (typeof o !== 'number' || o !== Math.floor(o) || o < 0 || o >= total || seen[o]) ok = false; else seen[o] = true;
+      }
+      if (ok) { ordered = true; stats = boot.order.map(function(o2) { return s[o2]; }); }
+    }
+    var ciLo = Math.min(boot.ci[0], boot.ci[1]), ciHi = Math.max(boot.ci[0], boot.ci[1]);
+    var lo = boot.observed, hi = boot.observed;
+    for (i = 0; i < total; i++) { if (s[i] < lo) lo = s[i]; if (s[i] > hi) hi = s[i]; }
+    if (hi === lo) { lo -= 1; hi += 1; }
+    var nBins = 30, binW = (hi - lo) / nBins;
+    var inside = function(v) { return v >= ciLo && v <= ciHi; };
+    var counts = [], insideTotal = 0;
+    for (i = 0; i < nBins; i++) counts.push(0);
+    for (i = 0; i < total; i++) {
+      counts[Math.min(nBins - 1, Math.max(0, Math.floor((s[i] - lo) / binW)))]++;
+      if (inside(s[i])) insideTotal++;
+    }
+    return {
+      stats: stats, ordered: ordered, total: total, lo: lo, hi: hi, nBins: nBins, binW: binW, maxCount: Math.max.apply(null, counts),
+      ci: [ciLo, ciHi], observed: boot.observed, inside: inside, insideTotal: insideTotal,
+      level: (_isNum(boot.level) && boot.level > 0 && boot.level < 1) ? boot.level : null,
+      statName: typeof boot.statName === 'string' ? boot.statName : 'statistic'
+    };
+  }
+  function _slBootFrameAt(bd, shown) {
+    shown = Math.max(0, Math.min(bd.total, Math.floor(Number(shown) || 0)));
+    var inBins = [], outBins = [], k, nIn = 0;
+    for (k = 0; k < bd.nBins; k++) { inBins.push(0); outBins.push(0); }
+    for (k = 0; k < shown; k++) {
+      var b = Math.min(bd.nBins - 1, Math.max(0, Math.floor((bd.stats[k] - bd.lo) / bd.binW)));
+      if (bd.inside(bd.stats[k])) { inBins[b]++; nIn++; } else outBins[b]++;
+    }
+    return { data: bd, shown: shown, total: bd.total, inside: nIn, inBins: inBins, outBins: outBins, last: shown > 0 ? bd.stats[shown - 1] : null, done: shown >= bd.total };
+  }
+  // A saved result with no draw order (made before this pass) can only show the finished picture.
+  function _slBootFrame(boot, progress) {
+    var bd = _slBootData(boot);
+    if (!bd) return null;
+    return _slBootFrameAt(bd, bd.ordered ? _slPermShownAt(bd.total, progress) : bd.total);
+  }
+  function _slBootSignature(bd) {
+    return bd ? [bd.total, bd.observed, bd.ci[0], bd.ci[1], bd.stats[0], bd.stats[bd.total - 1], bd.ordered].join('|') : 'none';
+  }
+  function SlBootSim(props) {
+    var R = props.React, h = R.createElement;
+    var bd = _slBootData(props.boot);
+    var sig = _slBootSignature(bd);
+    var rv = _slUseReveal(R, 'boot', sig, bd && bd.ordered ? bd.total : 0, SL_BOOT_MS, _slPermShownAt, props.reduceMotion);
+    var fr = bd ? _slBootFrameAt(bd, bd.ordered ? rv.shown : bd.total) : null;
+    var done = !!(fr && fr.done);
+    var levelPct = bd && bd.level != null ? (bd.level * 100).toFixed(0) : '95';
+    var doneText = fr ? _slFill('stem.statslab.viz2_boot_done', '{k} of {n} resamples ({pct}%) landed between {lo} and {hi}. That range is the {level}% bootstrap interval.', {
+      k: fr.inside, n: fr.total, pct: (fr.inside / fr.total * 100).toFixed(1), lo: bd.ci[0].toFixed(3), hi: bd.ci[1].toFixed(3), level: levelPct
+    }) : '';
+    R.useEffect(function() { if (done && bd) slAnnounce(__alloSLT('stem.statslab.viz2_boot_announce', 'Bootstrap simulation finished. ') + doneText); }, [done, sig, rv.replayN]);
+    if (!bd || !fr) return null;
+    var W = SL_FIG_W, H = 214, pad = { l: 12, r: 12, t: 58, b: 30 }, id = 'boot';
+    var sx = _scaleLinear(bd.lo, bd.hi, pad.l, W - pad.r);
+    var base = H - pad.b, plotH = base - pad.t;
+    var hOf = function(c) { return bd.maxCount > 0 ? (c / bd.maxCount) * plotH * 0.96 : 0; };
+    var ticks = _slXTicks(_slTicksIn(bd.lo, bd.hi, 5), sx);
+    var obsX = sx(bd.observed), obsTxt = __alloSLT('stem.statslab.viz_perm_yours', 'yours:') + ' ' + _slShortNum(bd.observed);
+    var bars = [];
+    for (var bi = 0; bi < bd.nBins; bi++) {
+      var x0 = sx(bd.lo + bi * bd.binW), x1 = sx(bd.lo + (bi + 1) * bd.binW), bwid = Math.max(1, x1 - x0 - 1);
+      var hi2 = hOf(fr.inBins[bi]), ho = hOf(fr.outBins[bi]);
+      if (hi2 > 0) bars.push(h('rect', { key: 'i' + bi, 'data-sl-boot-in': String(fr.inBins[bi]), x: x0 + 0.5, y: base - hi2, width: bwid, height: hi2, fill: 'var(--sl-chart-secondary)', fillOpacity: 0.85 }));
+      if (ho > 0) bars.push(h('rect', { key: 'o' + bi, 'data-sl-boot-out': String(fr.outBins[bi]), x: x0 + 0.5, y: base - hi2 - ho, width: bwid, height: ho, fill: 'url(#sl2-out-' + id + ')', stroke: 'var(--sl-chart-label)', strokeWidth: 0.8 }));
+    }
+    var loX = sx(bd.ci[0]), hiX = sx(bd.ci[1]), loTxt = _slShortNum(bd.ci[0]), hiTxt = _slShortNum(bd.ci[1]);
+    var loOut = loX - pad.l >= _slTextW(loTxt) + 8, hiOut = W - pad.r - hiX >= _slTextW(hiTxt) + 8;
+    var aria = done
+      ? t('stem.statslab.bootstrap_ci_aria', '{pct}% bootstrap CI for {stat}: [{lo}, {hi}]')
+          .replace('{pct}', levelPct)
+          .replace('{stat}', function() { return String(bd.statName); })
+          .replace('{lo}', bd.ci[0].toFixed(3))
+          .replace('{hi}', bd.ci[1].toFixed(3)) + '. ' + doneText
+      : _slFill('stem.statslab.viz2_boot_aria_run', 'Histogram filling with resampled results: {k} of {n} so far.', { k: fr.shown, n: fr.total });
+    return h('div', { id: 'statslab-boot-sim', 'data-sl-fig': 'boot-sim', 'data-sl-boot-shown': String(fr.shown), 'data-sl-boot-inside': String(fr.inside), 'data-sl-boot-done': done ? 'true' : 'false', style: { minWidth: 0, maxWidth: 460 } },
+      h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 2 } }, __alloSLT('stem.statslab.viz2_boot_title', 'Simulation: resampling your own data')),
+      h('p', { style: { margin: '0 0 8px', fontSize: 13, lineHeight: 1.45, color: 'var(--sl-muted)' } },
+        _slFill('stem.statslab.viz2_boot_intro', 'Each resample draws from your data again, with replacement, and works out {stat} for that new sample. The pile shows how much {stat} moves from one resample to the next.', { stat: bd.statName })),
+      _slSimStatus(h, done, done ? doneText
+        : (fr.shown === 0 ? __alloSLT('stem.statslab.viz2_boot_starting', 'Starting the resamples…')
+          : _slFill('stem.statslab.viz2_boot_running', 'Resample {k} of {n}: this one gave {v}.', { k: fr.shown, n: fr.total, v: _slShortNum(fr.last) }))),
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slChartStyle({ background: 'var(--sl-chart-bg)' }) },
+        _slOverlayDefs(h, id),
+        bars,
+        h('line', { x1: pad.l, y1: base, x2: W - pad.r, y2: base, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        !done && fr.shown > 0 && fr.shown <= 8 && h('g', { 'data-sl-boot-latest': String(fr.last) },
+          h('line', { x1: sx(fr.last), y1: base - 26, x2: sx(fr.last), y2: base, stroke: 'var(--sl-chart-primary)', strokeWidth: 2 }),
+          h('circle', { cx: sx(fr.last), cy: base - 32, r: 7, fill: 'var(--sl-chart-bg)', stroke: 'var(--sl-chart-primary)', strokeWidth: 3 })
+        ),
+        h('line', { 'data-sl-boot-observed': String(bd.observed), x1: obsX, y1: base, x2: obsX, y2: 24, stroke: 'var(--sl-chart-warning)', strokeWidth: 2.6 }),
+        _slMark(h, 'obsm', 2, obsX, base - 6, 4.5, 'var(--sl-chart-warning)'),
+        // The interval is marked only once every resample is in.
+        done && h('g', { 'data-sl-boot-ci': bd.ci[0] + ',' + bd.ci[1] },
+          h('line', { x1: loX, y1: 44, x2: loX, y2: base, stroke: 'var(--sl-chart-secondary)', strokeWidth: 2.4, strokeDasharray: '6 3' }),
+          h('line', { x1: hiX, y1: 44, x2: hiX, y2: base, stroke: 'var(--sl-chart-secondary)', strokeWidth: 2.4, strokeDasharray: '6 3' }),
+          h('line', { x1: loX, y1: 48, x2: hiX, y2: 48, stroke: 'var(--sl-chart-secondary)', strokeWidth: 4 }),
+          h('text', { x: loOut ? loX - 5 : loX + 5, y: 43, textAnchor: loOut ? 'end' : 'start', fontSize: SL_FIG_FS, fontWeight: 800, fill: 'var(--sl-chart-label)' }, loTxt),
+          h('text', { x: hiOut ? hiX + 5 : hiX - 5, y: 43, textAnchor: hiOut ? 'start' : 'end', fontSize: SL_FIG_FS, fontWeight: 800, fill: 'var(--sl-chart-label)' }, hiTxt)
+        ),
+        _slChip(h, 'obs', obsX, 18, obsTxt, W, { stroke: 'var(--sl-chart-warning)' }),
+        ticks.map(function(tv, ti) {
+          var lab = _slTickText(tv), half = _slTextW(lab) / 2;
+          return h('g', { key: 'tk' + ti },
+            h('line', { x1: sx(tv), y1: base, x2: sx(tv), y2: base + 5, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
+            h('text', { x: Math.max(half + 2, Math.min(W - half - 2, sx(tv))), y: base + 19, textAnchor: 'middle', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, lab));
+        })
+      ),
+      done && h('p', { 'data-sl-boot-result': 'true', style: { margin: '8px 0 0', fontSize: 13, color: 'var(--sl-text)', lineHeight: 1.5 } },
+        h('b', null, 'Bootstrap ' + levelPct + '% CI for ' + bd.statName + ': '),
+        '[' + bd.ci[0].toFixed(3) + ', ' + bd.ci[1].toFixed(3) + ']  (observed = ' + bd.observed.toFixed(3) + ')'),
+      done && _slCaption(h, __alloSLT('stem.statslab.viz2_boot_caption', 'Solid bars: resamples inside the interval. Striped bars: the ones outside it, at the two ends. Line with a triangle: the result from your real data.'),
+        ' ', __alloSLT('stem.statslab.viz2_boot_caveat', 'Resampling is random, so the interval shifts a little each time you run it.')),
+      bd.ordered && h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 } },
+        !done && _slSimButton(h, 'skip', __alloSLT('stem.statslab.viz_perm_skip', 'Skip to the end'), rv.skip),
+        done && _slSimButton(h, 'replay', __alloSLT('stem.statslab.viz2_boot_replay', 'Replay these resamples'), rv.replay)
+      )
+    );
+  }
+
+  // ── Sampling distribution (CLT): one sample at a time, then the rest pour in ──
+  // The values behind each sample mean, from the same seeded generator runCltSimulation uses,
+  // drawn in the same order, so sample k here is sample k there.
+  function _slCltSamples(shape, sampleSize, numSamples, seed, upTo) {
+    var pop = _safeGet(CLT_POPULATIONS, shape) || CLT_POPULATIONS.right_skewed;
+    var n = Math.max(1, Math.min(100, Math.floor(Number(sampleSize) || 5)));
+    var reps = Math.max(20, Math.min(500, Math.floor(Number(numSamples) || 200)));
+    var sNum = Math.max(1, Math.floor(Number(seed) || 1));
+    var rng = _slMulberry32('clt:' + pop.id + ':n=' + n + ':r=' + reps + ':s=' + sNum);
+    var out = [], lim = Math.min(reps, upTo == null ? reps : Math.max(0, Math.floor(Number(upTo) || 0)));
+    for (var i = 0; i < lim; i++) {
+      var vals = [];
+      for (var j = 0; j < n; j++) vals.push(_slDrawPopValue(pop.id, rng));
+      out.push(vals);
+    }
+    return out;
+  }
+  function _slCltFrameAt(sim, shown) {
+    var means = (sim && Array.isArray(sim.sampleMeans)) ? sim.sampleMeans : [];
+    var bins = (sim && Array.isArray(sim.bins)) ? sim.bins : [];
+    shown = Math.max(0, Math.min(means.length, Math.floor(Number(shown) || 0)));
+    var counts = [], k;
+    for (k = 0; k < bins.length; k++) counts.push(0);
+    for (k = 0; k < shown; k++) {
+      var idx = Math.floor((means[k] - sim.xMin) / sim.binW);
+      if (idx < 0) idx = 0;
+      if (idx >= bins.length) idx = bins.length - 1;
+      if (idx >= 0) counts[idx]++;
+    }
+    return { shown: shown, total: means.length, counts: counts, last: shown > 0 ? means[shown - 1] : null, done: shown >= means.length };
+  }
+  function SlCltSim(props) {
+    var R = props.React, h = R.createElement, sim = props.sim;
+    var total = (sim && Array.isArray(sim.sampleMeans)) ? sim.sampleMeans.length : 0;
+    var sig = sim ? [sim.shape, sim.n, sim.numSamples, sim.seed].join('|') : 'none';
+    var rv = _slUseReveal(R, 'clt', sig, total, SL_CLT_MS, _slPermShownAt, props.reduceMotion);
+    var draws = R.useMemo(function() { return sim ? _slCltSamples(sim.shape, sim.n, sim.numSamples, sim.seed) : []; }, [sig]);
+    var fr = _slCltFrameAt(sim, rv.shown);
+    var done = total > 0 && fr.done;
+    var doneText = total ? _slFill('stem.statslab.viz2_clt_done', 'All {n} sample means are in. They center on {em} (the population mean is {mu}). Their spread is {ese} (σ/√n says {tse}).', {
+      n: total, em: sim.empiricalMean.toFixed(2), mu: sim.theoreticalMean.toFixed(1), ese: sim.empiricalSE.toFixed(3), tse: sim.theoreticalSE.toFixed(3)
+    }) : '';
+    R.useEffect(function() { if (done) slAnnounce(__alloSLT('stem.statslab.viz2_clt_announce', 'Sampling simulation finished. ') + doneText); }, [done, sig, rv.replayN]);
+    if (!total) return null;
+    var W = SL_FIG_W, H = 262, pl = 12, pr = 12, stripY = 36, top = 80, base = H - 32;
+    var sx = _scaleLinear(sim.xMin, sim.xMax, pl, W - pr);
+    var sy = _scaleLinear(0, sim.maxCount * 1.15, base, top);
+    var ticks = _slXTicks(_slTicksIn(sim.xMin, sim.xMax, 6), sx);
+    var slow = !done && fr.shown > 0 && fr.shown <= 8;
+    var stripIdx = slow ? fr.shown - 1 : (done ? total - 1 : -1);
+    var stripVals = (stripIdx >= 0 && draws[stripIdx]) ? draws[stripIdx] : null;
+    var stripMean = stripIdx >= 0 ? sim.sampleMeans[stripIdx] : null;
+    var clampX = function(v) { return Math.max(pl, Math.min(W - pr, sx(v))); };
+    var stripLabel = stripVals
+      ? (stripVals.length === 1
+        ? _slFill('stem.statslab.viz2_clt_strip_one', 'Sample {k}: 1 value, {m}', { k: stripIdx + 1, m: _slShortNum(stripMean) })
+        : _slFill('stem.statslab.viz2_clt_strip', 'Sample {k}: {n} values, mean {m}', { k: stripIdx + 1, n: stripVals.length, m: _slShortNum(stripMean) }))
+      : (fr.shown === 0 ? __alloSLT('stem.statslab.viz2_clt_strip_wait', 'One sample at a time…') : _slFill('stem.statslab.viz2_clt_strip_pour', 'Sample {k} of {n}', { k: fr.shown, n: total }));
+    var curve = [];
+    if (done) {
+      for (var np = 0; np <= 80; np++) {
+        var xv = sim.xMin + (sim.xMax - sim.xMin) * (np / 80);
+        var expected = sim.numSamples * sim.binW * _normalPdf(xv, sim.theoreticalMean, sim.theoreticalSE);
+        curve.push(sx(xv).toFixed(1) + ',' + sy(Math.min(sim.maxCount * 1.12, expected)).toFixed(1));
+      }
+    }
+    var muX = sx(sim.theoreticalMean), muTxt = 'μ = ' + sim.theoreticalMean.toFixed(1);
+    var aria = done
+      ? t('stem.statslab.clt_hist_aria', 'Sampling distribution histogram of 200 sample means for {shape} population at n={n}. Theoretical SE {tse}, empirical SE {ese}.')
+          .replace('{shape}', function() { return String(sim.shapeShort); })
+          .replace('{n}', String(sim.n))
+          .replace('{tse}', sim.theoreticalSE.toFixed(2))
+          .replace('{ese}', sim.empiricalSE.toFixed(2))
+      : _slFill('stem.statslab.viz2_clt_aria_run', 'Histogram filling with sample means: {k} of {n} so far.', { k: fr.shown, n: total });
+    return h('div', { 'data-sl-fig': 'clt-sim', 'data-sl-clt-shown': String(fr.shown), 'data-sl-clt-done': done ? 'true' : 'false', style: { minWidth: 0 } },
+      _slSimStatus(h, done, done ? doneText
+        : (fr.shown === 0 ? __alloSLT('stem.statslab.viz2_clt_starting', 'Starting to draw samples…')
+          : _slFill('stem.statslab.viz2_clt_running', 'Sample {k} of {n}: its mean is {v}.', { k: fr.shown, n: total, v: _slShortNum(fr.last) }))),
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slFigStyle() },
+        h('text', { x: pl, y: 16, fontSize: SL_FIG_FS, fontWeight: 700, fill: 'var(--sl-chart-label)' }, stripLabel),
+        h('line', { x1: pl, y1: stripY, x2: W - pr, y2: stripY, stroke: 'var(--sl-chart-grid)', strokeWidth: 1 }),
+        stripVals && h('g', { 'data-sl-clt-sample': String(stripIdx) },
+          stripVals.map(function(v, vi) {
+            // A value past the end of the axis is drawn as an arrow at the edge, not as a dot at a false place.
+            if (v > sim.xMax) return h('path', { key: 'v' + vi, 'data-sl-clt-off': String(v), d: 'M' + (W - pr - 9) + ',' + (stripY - 5) + ' L' + (W - pr) + ',' + stripY + ' L' + (W - pr - 9) + ',' + (stripY + 5) + ' Z', fill: 'var(--sl-chart-label)' });
+            if (v < sim.xMin) return h('path', { key: 'v' + vi, 'data-sl-clt-off': String(v), d: 'M' + (pl + 9) + ',' + (stripY - 5) + ' L' + pl + ',' + stripY + ' L' + (pl + 9) + ',' + (stripY + 5) + ' Z', fill: 'var(--sl-chart-label)' });
+            return h('circle', { key: 'v' + vi, cx: sx(v), cy: stripY, r: 3.4, fill: 'var(--sl-chart-bg)', stroke: 'var(--sl-chart-label)', strokeWidth: 1.6 });
+          }),
+          h('line', { x1: clampX(stripMean), y1: stripY + 6, x2: clampX(stripMean), y2: base, stroke: 'var(--sl-chart-warning)', strokeWidth: 1.8, strokeDasharray: '2 3' }),
+          _slMark(h, 'sm', 2, clampX(stripMean), stripY + 12, 5, 'var(--sl-chart-warning)')
+        ),
+        fr.counts.map(function(c, bi) {
+          var bin = sim.bins[bi], x0 = sx(bin.lo), x1 = sx(bin.hi), y0 = sy(c);
+          if (!(c > 0)) return null;
+          return h('rect', { key: 'b' + bi, 'data-sl-clt-bin': String(c), x: x0 + 1, y: y0, width: Math.max(2, x1 - x0 - 2), height: Math.max(0, base - y0), fill: 'var(--sl-chart-primary)', fillOpacity: 0.85 });
+        }),
+        h('line', { x1: pl, y1: base, x2: W - pr, y2: base, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        h('line', { 'data-sl-clt-mu': String(sim.theoreticalMean), x1: muX, y1: 62, x2: muX, y2: base, stroke: 'var(--sl-chart-secondary)', strokeWidth: 2, strokeDasharray: '6 4' }),
+        done && h('polyline', { 'data-sl-clt-curve': 'true', points: curve.join(' '), fill: 'none', stroke: 'var(--sl-chart-warning)', strokeWidth: 2.6, strokeLinejoin: 'round' }),
+        _slChip(h, 'mu', muX, 68, muTxt, W, { stroke: 'var(--sl-chart-secondary)' }),
+        ticks.map(function(tv, ti) {
+          var lab = _slTickText(tv), half = _slTextW(lab) / 2;
+          return h('g', { key: 'xt' + ti },
+            h('line', { x1: sx(tv), y1: base, x2: sx(tv), y2: base + 5, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
+            h('text', { x: Math.max(half + 2, Math.min(W - half - 2, sx(tv))), y: base + 19, textAnchor: 'middle', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, lab));
+        })
+      ),
+      _slCaption(h, __alloSLT('stem.statslab.viz2_clt_caption_sample', 'Open circles on the top line: the values in one sample. An arrow at the edge is a value past the end of the axis. Triangle: the mean of that sample, which drops into the pile.'),
+        done ? ' ' + __alloSLT('stem.statslab.viz2_clt_caption_pile', 'Each bar counts sample means. Curved line: the normal curve with mean μ and spread σ/√n.') : ''),
+      done && _slStatCards(h, [
+        { label: 'Theoretical SE (σ/√n)', val: sim.theoreticalSE.toFixed(3), tone: 'var(--sl-heading)' },
+        { label: 'Empirical SE (' + total + ' x̄)', val: sim.empiricalSE.toFixed(3), tone: 'var(--sl-positive)' },
+        { label: 'Mean of ' + total + ' x̄ (vs μ=' + sim.theoreticalMean.toFixed(1) + ')', val: sim.empiricalMean.toFixed(2), tone: 'var(--sl-info)' },
+        { label: 'Skewness of ' + total + ' x̄', val: _isNum(sim.empiricalSkewness) ? sim.empiricalSkewness.toFixed(2) : '—', tone: 'var(--sl-warning)' }
+      ]),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 } },
+        !done && _slSimButton(h, 'skip', __alloSLT('stem.statslab.viz_perm_skip', 'Skip to the end'), rv.skip),
+        done && _slSimButton(h, 'replay', __alloSLT('stem.statslab.viz2_clt_replay', 'Replay these samples'), rv.replay)
+      )
+    );
+  }
+
+  // ── Confidence intervals: twenty samples, one interval each ──
+  function _slCiFrameAt(sim, shown) {
+    var ivs = (sim && Array.isArray(sim.intervals)) ? sim.intervals : [];
+    shown = Math.max(0, Math.min(ivs.length, Math.floor(Number(shown) || 0)));
+    var hit = 0;
+    for (var k = 0; k < shown; k++) if (ivs[k] && ivs[k].captures) hit++;
+    return { shown: shown, total: ivs.length, captured: hit, missed: shown - hit, last: shown > 0 ? ivs[shown - 1] : null, done: shown >= ivs.length };
+  }
+  function SlCiSim(props) {
+    var R = props.React, h = R.createElement, sim = props.sim;
+    var ivs = (sim && Array.isArray(sim.intervals)) ? sim.intervals : [];
+    var total = ivs.length;
+    var sig = sim ? [sim.level, sim.n, sim.seed, sim.trueMu, sim.popSD].join('|') : 'none';
+    var rv = _slUseReveal(R, 'ci', sig, total, SL_CI_MS, _slStepShownAt, props.reduceMotion);
+    var fr = _slCiFrameAt(sim, rv.shown);
+    var done = total > 0 && fr.done;
+    var doneText = total ? _slFill('stem.statslab.viz2_ci_done', '{hit} of {n} intervals cover the true mean, {mu}. {miss} missed it.', { hit: fr.captured, n: total, mu: _slTickText(sim.trueMu), miss: fr.missed }) : '';
+    R.useEffect(function() { if (done) slAnnounce(__alloSLT('stem.statslab.viz2_ci_announce', 'Interval simulation finished. ') + doneText); }, [done, sig, rv.replayN]);
+    if (!total) return null;
+    var W = SL_FIG_W, pl = 14, pr = 14, top = 36, rowStep = 13, base = top + rowStep * total + 4, H = base + 32;
+    var sx = _scaleLinear(sim.minBound, sim.maxBound, pl, W - pr);
+    var ticks = _slXTicks(_slTicksIn(sim.minBound, sim.maxBound, 6), sx);
+    var muX = sx(sim.trueMu), muTxt = 'True μ = ' + _slTickText(sim.trueMu);
+    var aria = done
+      ? t('stem.statslab.ci_svg_aria', 'Twenty simulated {pct}% confidence intervals at n={n}: {hit} capture true mean 50 and {miss} miss it.')
+          .replace('{pct}', String(sim.levelPct))
+          .replace('{n}', String(sim.n))
+          .replace('{hit}', String(sim.capturedCount))
+          .replace('{miss}', String(sim.missedCount))
+      : _slFill('stem.statslab.viz2_ci_aria_run', 'Confidence intervals appearing one at a time: {k} of {n} so far.', { k: fr.shown, n: total });
+    var lastIv = fr.last;
+    return h('div', { 'data-sl-fig': 'ci-sim', 'data-sl-ci-shown': String(fr.shown), 'data-sl-ci-captured': String(fr.captured), 'data-sl-ci-done': done ? 'true' : 'false', style: { minWidth: 0, marginBottom: 12 } },
+      _slSimStatus(h, done, done ? doneText
+        : (!lastIv ? __alloSLT('stem.statslab.viz2_ci_starting', 'Starting to draw samples…')
+          : _slFill('stem.statslab.viz2_ci_running', 'Sample {k} of {n}: mean {m}, interval {lo} to {hi}. It {verb} the true mean. Covered so far: {c} of {k}.', {
+            k: fr.shown, n: total, m: lastIv.mean.toFixed(1), lo: lastIv.lo.toFixed(1), hi: lastIv.hi.toFixed(1), c: fr.captured,
+            verb: lastIv.captures ? __alloSLT('stem.statslab.viz2_ci_covers', 'covers') : __alloSLT('stem.statslab.viz2_ci_misses', 'misses')
+          }))),
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slFigStyle() },
+        h('line', { x1: pl, y1: base, x2: W - pr, y2: base, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.4 }),
+        h('line', { 'data-sl-ci-mu': String(sim.trueMu), x1: muX, y1: 26, x2: muX, y2: base, stroke: 'var(--sl-chart-warning)', strokeWidth: 2.2, strokeDasharray: '2 3' }),
+        ivs.slice(0, fr.shown).map(function(iv, idx) {
+          var cy = top + rowStep * (idx + 0.5), hit = !!iv.captures, newest = !done && idx === fr.shown - 1;
+          var col = hit ? 'var(--sl-chart-secondary)' : 'var(--sl-chart-danger)', wLine = newest ? 3.8 : 2.4;
+          var x0 = Math.max(pl, Math.min(W - pr, sx(iv.lo))), x1 = Math.max(pl, Math.min(W - pr, sx(iv.hi))), xm = Math.max(pl, Math.min(W - pr, sx(iv.mean)));
+          return h('g', { key: 'iv' + idx, 'data-sl-ci-row': hit ? 'covers' : 'misses' },
+            h('line', { x1: x0, y1: cy, x2: x1, y2: cy, stroke: col, strokeWidth: wLine, strokeDasharray: hit ? undefined : '5 3' }),
+            h('line', { x1: x0, y1: cy - 4, x2: x0, y2: cy + 4, stroke: col, strokeWidth: 1.8 }),
+            h('line', { x1: x1, y1: cy - 4, x2: x1, y2: cy + 4, stroke: col, strokeWidth: 1.8 }),
+            hit ? h('circle', { cx: xm, cy: cy, r: 3.6, fill: col, stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1 })
+              : h('g', null,
+                  h('circle', { cx: xm, cy: cy, r: 5.2, fill: 'var(--sl-chart-bg)' }),
+                  h('line', { x1: xm - 4.5, y1: cy - 4.5, x2: xm + 4.5, y2: cy + 4.5, stroke: col, strokeWidth: 2.6 }),
+                  h('line', { x1: xm - 4.5, y1: cy + 4.5, x2: xm + 4.5, y2: cy - 4.5, stroke: col, strokeWidth: 2.6 }))
+          );
+        }),
+        _slChip(h, 'mu', muX, 18, muTxt, W, { stroke: 'var(--sl-chart-warning)' }),
+        ticks.map(function(tv, ti) {
+          var lab = _slTickText(tv), half = _slTextW(lab) / 2;
+          return h('g', { key: 'ct' + ti },
+            h('line', { x1: sx(tv), y1: base, x2: sx(tv), y2: base + 5, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
+            h('text', { x: Math.max(half + 2, Math.min(W - half - 2, sx(tv))), y: base + 19, textAnchor: 'middle', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, lab));
+        })
+      ),
+      _slCaption(h, _slFill('stem.statslab.viz2_ci_caption', 'Each line is the {pct}% interval from one sample of {n} values. Solid line with a dot: it covers the true mean. Dashed line with an ×: it misses.', { pct: sim.levelPct, n: sim.n })),
+      done && _slStatCards(h, [
+        { label: 'Captured true μ', val: sim.capturedCount + ' / ' + total + ' (' + sim.captureRatePct + '%)', tone: 'var(--sl-positive)' },
+        { label: 'Missed μ (= Type I errors)', val: sim.missedCount + ' / ' + total + ' (α=' + sim.alpha.toFixed(2) + ')', tone: sim.missedCount > 0 ? 'var(--sl-danger)' : 'var(--sl-text)' },
+        { label: 'Critical t* (df=' + sim.df + ')', val: '±' + sim.tCrit.toFixed(3), tone: 'var(--sl-heading)' },
+        { label: 'Mean CI width', val: sim.avgWidth.toFixed(2), tone: 'var(--sl-warning)' }
+      ]),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 } },
+        !done && _slSimButton(h, 'skip', __alloSLT('stem.statslab.viz_perm_skip', 'Skip to the end'), rv.skip),
+        done && _slSimButton(h, 'replay', __alloSLT('stem.statslab.viz2_ci_replay', 'Replay these samples'), rv.replay)
+      )
+    );
+  }
+  function _slSimReact() { return __alloSLCtx && __alloSLCtx.React; }
+  function _slSimReduce() { return !!(__alloSLCtx && __alloSLCtx.reduceMotion); }
+
+  // After a test is run the screen changes to Results. On a phone the long header would leave the
+  // result off screen, so bring the verdict card into view and move focus to it.
+  function _slScrollToResult() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    setTimeout(function() {
+      try {
+        var el = document.getElementById('statslab-result-top');
+        if (!el) return;
+        var r = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
+        var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+        var inView = !!r && r.top >= 0 && r.bottom <= vh;
+        if (!inView && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'start' });
+        if (typeof el.focus === 'function') el.focus({ preventScroll: true });
+      } catch (e) {}
+    }, 140);
+  }
+
+  // ──────────────────────────────────────────────────────────────────
   // BOOTSTRAP CONFIDENCE INTERVAL — resample WITH replacement, take percentiles
   // Pairs with permutation test for full resampling-pedagogy coverage.
   // ──────────────────────────────────────────────────────────────────
@@ -8921,7 +10411,11 @@ window.StemLab = window.StemLab || {
     }
     var dropped = nReps - samples.length;
     if (!samples.length) return { error: __alloSLT('stem.statslab.boot_err_all_dropped', 'Every resample left the statistic undefined (for example, no spread in a variable), so no interval can be formed.') };
-    samples.sort(function(a, b) { return a - b; });
+    // order[k] = where the k-th resample drawn sits in the sorted list, so a picture can replay the draws.
+    var byValue = samples.map(function(_v, i) { return i; }).sort(function(a, b) { return (samples[a] - samples[b]) || (a - b); });
+    var order = new Array(samples.length);
+    for (var oi = 0; oi < byValue.length; oi++) order[byValue[oi]] = oi;
+    samples = byValue.map(function(i) { return samples[i]; });
     var alpha = 1 - level;
     var loIdx = Math.max(0, Math.floor(samples.length * (alpha / 2)));
     var hiIdx = Math.min(samples.length - 1, Math.ceil(samples.length * (1 - alpha / 2)) - 1);
@@ -8931,6 +10425,7 @@ window.StemLab = window.StemLab || {
       level: level,
       ci: [samples[loIdx], samples[hiIdx]],
       samples: samples,
+      order: order,
       nReps: samples.length,
       requested: nReps,
       dropped: dropped,
@@ -8950,82 +10445,14 @@ window.StemLab = window.StemLab || {
     return sxx > 0 ? sxy / sxx : NaN;
   }
 
-  // Render bootstrap CI: histogram of resampled stats + observed marker + CI shaded band
+  // Bootstrap picture: the resamples pile up, then the interval is marked (SlBootSim).
+  // (Replaces the static histogram, which colored a whole bin by its midpoint, so the colored
+  // bars did not add up to the resamples inside the interval.)
   function _renderBootstrapViz(boot, h) {
-    if (!boot || boot.error) return h('div', { style: { fontSize: 12, color: 'var(--sl-danger)', padding: 10 } }, '⚠ ' + (boot && boot.error));
-    var W = 380, H = 160;
-    var pad = { l: 36, r: 12, t: 18, b: 30 };
-    var s = boot.samples;
-    var min = Math.min.apply(null, s.concat([boot.observed]));
-    var max = Math.max.apply(null, s.concat([boot.observed]));
-    var nBins = 30;
-    var binW = (max - min) / nBins || 1;
-    var bins = new Array(nBins).fill(0);
-    for (var i = 0; i < s.length; i++) {
-      var b = Math.min(nBins - 1, Math.floor((s[i] - min) / binW));
-      bins[b]++;
-    }
-    var maxCount = Math.max.apply(null, bins);
-    var sx = _scaleLinear(min, max, pad.l, W - pad.r);
-    var sy = _scaleLinear(0, maxCount, H - pad.b, pad.t);
-    var ticks = _niceTicks(min, max, 5);
-    return h('svg', {
-      width: W, height: H, viewBox: '0 0 ' + W + ' ' + H,
-      role: 'img',
-      'aria-label': t('stem.statslab.bootstrap_ci_aria', '{pct}% bootstrap CI for {stat}: [{lo}, {hi}]')
-        .replace('{pct}', String(boot.level * 100))
-        .replace('{stat}', String(boot.statName))
-        .replace('{lo}', boot.ci[0].toFixed(3))
-        .replace('{hi}', boot.ci[1].toFixed(3)),
-      style: { background: 'var(--sl-chart-bg)', borderRadius: 6 }
-    },
-      _slDefs(h, 'boot'),
-      _slWell(h, 'boot', pad.l, pad.t, W - pad.l - pad.r, H - pad.b - pad.t),
-      h('line', { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: 'var(--sl-chart-axis)' }),
-      h('line', { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: 'var(--sl-chart-axis)' }),
-      // Shaded CI band background with subtle shimmer
-      h('rect', { className: _slAnimClass('sl-sigma-shimmer'), x: sx(boot.ci[0]), y: pad.t, width: Math.max(2, sx(boot.ci[1]) - sx(boot.ci[0])), height: H - pad.b - pad.t, fill: _slRich() ? 'url(#sl-band-boot)' : 'var(--sl-chart-secondary)', opacity: _slRich() ? 1 : 0.15 }),
-      // Histogram bars
-      bins.map(function(c, bi) {
-        var x0 = sx(min + bi * binW), x1 = sx(min + (bi + 1) * binW);
-        var binMid = min + (bi + 0.5) * binW;
-        var inCI = binMid >= boot.ci[0] && binMid <= boot.ci[1];
-        return h('rect', {
-          key: bi,
-          x: x0 + 0.5, y: sy(c), width: Math.max(1, x1 - x0 - 1), height: H - pad.b - sy(c),
-          rx: _slRich() ? 1.5 : 0,
-          fill: _slRich() ? (inCI ? 'url(#sl-sec-boot)' : 'url(#sl-lbl-boot)') : (inCI ? 'var(--sl-chart-secondary)' : 'var(--sl-chart-label)'), opacity: _slRich() ? 0.94 : 0.85
-        });
-      }),
-      // CI bracket laser lines + CI span error bar with ripple endpoint beacons
-      _slRich() && h('line', { className: _slAnimClass('sl-ci-span-pulse'), x1: sx(boot.ci[0]), y1: pad.t, x2: sx(boot.ci[0]), y2: H - pad.b, stroke: 'var(--sl-chart-secondary)', strokeWidth: 5.5, strokeOpacity: 0.22 }),
-      h('line', { x1: sx(boot.ci[0]), y1: pad.t, x2: sx(boot.ci[0]), y2: H - pad.b, stroke: 'var(--sl-chart-secondary)', strokeWidth: 2 }),
-      _slRich() && h('line', { className: _slAnimClass('sl-ci-span-pulse'), x1: sx(boot.ci[1]), y1: pad.t, x2: sx(boot.ci[1]), y2: H - pad.b, stroke: 'var(--sl-chart-secondary)', strokeWidth: 5.5, strokeOpacity: 0.22 }),
-      h('line', { x1: sx(boot.ci[1]), y1: pad.t, x2: sx(boot.ci[1]), y2: H - pad.b, stroke: 'var(--sl-chart-secondary)', strokeWidth: 2 }),
-      _slRich() && h('line', { className: _slAnimClass('sl-ci-span-pulse'), x1: sx(boot.ci[0]), y1: H - pad.b - 6, x2: sx(boot.ci[1]), y2: H - pad.b - 6, stroke: 'var(--sl-chart-secondary)', strokeWidth: 6, strokeOpacity: 0.22 }),
-      _slRich() && h('line', { x1: sx(boot.ci[0]), y1: H - pad.b - 6, x2: sx(boot.ci[1]), y2: H - pad.b - 6, stroke: 'var(--sl-chart-secondary)', strokeWidth: 2.5 }),
-      _slRich() && !_slReducedMotion() && h('circle', { className: 'sl-beacon-ripple', cx: sx(boot.ci[0]), cy: H - pad.b - 6, r: 5.5, fill: 'none', stroke: 'var(--sl-chart-secondary)', strokeWidth: 1.2 }),
-      _slRich() && h('circle', { cx: sx(boot.ci[0]), cy: H - pad.b - 6, r: 3.2, fill: 'var(--sl-chart-secondary)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1 }),
-      _slRich() && !_slReducedMotion() && h('circle', { className: 'sl-beacon-ripple', cx: sx(boot.ci[1]), cy: H - pad.b - 6, r: 5.5, fill: 'none', stroke: 'var(--sl-chart-secondary)', strokeWidth: 1.2 }),
-      _slRich() && h('circle', { cx: sx(boot.ci[1]), cy: H - pad.b - 6, r: 3.2, fill: 'var(--sl-chart-secondary)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1 }),
-      // Observed laser marker + sample-drop ripple beacon
-      _slRich() && h('line', { className: _slAnimClass('sl-curve-phosphor'), x1: sx(boot.observed), y1: pad.t - 4, x2: sx(boot.observed), y2: H - pad.b, stroke: 'var(--sl-chart-warning)', strokeWidth: 6.5, strokeOpacity: 0.24 }),
-      h('line', { x1: sx(boot.observed), y1: pad.t - 4, x2: sx(boot.observed), y2: H - pad.b, stroke: 'var(--sl-chart-warning)', strokeWidth: 2.5 }),
-      _slRich() && !_slReducedMotion() && h('circle', { className: 'sl-beacon-ripple', cx: sx(boot.observed), cy: pad.t - 2, r: 5.8, fill: 'none', stroke: 'var(--sl-chart-warning)', strokeWidth: 1.3 }),
-      _slRich() && h('circle', { cx: sx(boot.observed), cy: pad.t - 2, r: 3.2, fill: 'var(--sl-chart-warning)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1 }),
-      h('text', { x: sx(boot.observed), y: pad.t - 6, fill: 'var(--sl-chart-warning)', fontSize: 10, fontWeight: 800, textAnchor: 'middle' },
-        '↓ ' + boot.observed.toFixed(2)
-      ),
-      ticks.map(function(t, ti) {
-        return h('g', { key: 'tk' + ti },
-          h('line', { x1: sx(t), y1: H - pad.b, x2: sx(t), y2: H - pad.b + 4, stroke: 'var(--sl-chart-axis)' }),
-          h('text', { x: sx(t), y: H - pad.b + 14, fill: 'var(--sl-chart-label)', fontSize: 10, textAnchor: 'middle' }, '' + t)
-        );
-      }),
-      h('text', { x: W / 2, y: H - 4, fill: 'var(--sl-chart-label)', fontSize: 10, fontWeight: 700, textAnchor: 'middle' },
-        'Bootstrap distribution of ' + boot.statName + ' (green band = ' + (boot.level * 100).toFixed(0) + '% CI)'
-      )
-    );
+    if (!boot || boot.error) return h('div', { style: { fontSize: 13, color: 'var(--sl-danger)', padding: 10 } }, '⚠ ' + (boot && boot.error));
+    var React = _slSimReact();
+    if (!React || !_slBootData(boot)) return null;
+    return h(SlBootSim, { React: React, boot: boot, reduceMotion: _slSimReduce() });
   }
 
   // ──────────────────────────────────────────────────────────────────
@@ -9150,73 +10577,13 @@ window.StemLab = window.StemLab || {
     };
   }
 
-  // Render the permutation test panel: histogram of simulated null + observed marker.
-  function _renderPermutationViz(perm, h) {
-    if (!perm || perm.error) {
-      return h('div', { style: { fontSize: 12, color: 'var(--sl-danger)', padding: 10 } }, '⚠ ' + (perm && perm.error));
-    }
-    var W = 380, H = 160;
-    var pad = { l: 36, r: 12, t: 18, b: 30 };
-    var s = perm.simStats;
-    var min = Math.min.apply(null, s.concat([perm.observed]));
-    var max = Math.max.apply(null, s.concat([perm.observed]));
-    var nBins = 30;
-    var binW = (max - min) / nBins || 1;
-    var bins = new Array(nBins).fill(0);
-    for (var i = 0; i < s.length; i++) {
-      var b = Math.min(nBins - 1, Math.floor((s[i] - min) / binW));
-      bins[b]++;
-    }
-    var maxCount = Math.max.apply(null, bins);
-    var sx = _scaleLinear(min, max, pad.l, W - pad.r);
-    var sy = _scaleLinear(0, maxCount, H - pad.b, pad.t);
-    var ticks = _niceTicks(min, max, 5);
-    return h('svg', {
-      width: W, height: H, viewBox: '0 0 ' + W + ' ' + H,
-      role: 'img',
-      'aria-label': t('stem.statslab.permutation_null_aria', 'Null distribution from {reps} permutations. Observed {stat} = {val}')
-        .replace('{reps}', String(perm.nReps))
-        .replace('{stat}', String(perm.statName))
-        .replace('{val}', perm.observed.toFixed(3)),
-      style: { background: 'var(--sl-chart-bg)', borderRadius: 6 }
-    },
-      _slDefs(h, 'perm'),
-      _slWell(h, 'perm', pad.l, pad.t, W - pad.l - pad.r, H - pad.b - pad.t),
-      h('line', { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, stroke: 'var(--sl-chart-axis)' }),
-      h('line', { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, stroke: 'var(--sl-chart-axis)' }),
-      bins.map(function(c, bi) {
-        var x0 = sx(min + bi * binW), x1 = sx(min + (bi + 1) * binW);
-        var y0 = sy(c);
-        // Highlight bins more extreme than observed
-        var binLo = min + bi * binW, binHi = min + (bi + 1) * binW;
-        var inExtreme = perm.oneSided
-          ? (binLo >= perm.observed)
-          : (Math.abs(binLo) >= Math.abs(perm.observed) || Math.abs(binHi) >= Math.abs(perm.observed));
-        return h('rect', {
-          key: bi,
-          x: x0 + 0.5, y: y0, width: Math.max(1, x1 - x0 - 1), height: H - pad.b - y0,
-          rx: _slRich() ? 1.5 : 0,
-          fill: _slRich() ? (inExtreme ? 'url(#sl-dan-perm)' : 'url(#sl-lbl-perm)') : (inExtreme ? 'var(--sl-chart-danger)' : 'var(--sl-chart-label)'), opacity: _slRich() ? 0.92 : 0.7
-        });
-      }),
-      // Observed laser marker + sample-drop ripple beacon
-      _slRich() && h('line', { className: _slAnimClass('sl-curve-phosphor'), x1: sx(perm.observed), y1: pad.t - 4, x2: sx(perm.observed), y2: H - pad.b, stroke: 'var(--sl-chart-warning)', strokeWidth: 6.5, strokeOpacity: 0.24 }),
-      h('line', { x1: sx(perm.observed), y1: pad.t - 4, x2: sx(perm.observed), y2: H - pad.b, stroke: 'var(--sl-chart-warning)', strokeWidth: 2.5 }),
-      _slRich() && !_slReducedMotion() && h('circle', { className: 'sl-beacon-ripple', cx: sx(perm.observed), cy: pad.t - 2, r: 5.8, fill: 'none', stroke: 'var(--sl-chart-warning)', strokeWidth: 1.3 }),
-      _slRich() && h('circle', { cx: sx(perm.observed), cy: pad.t - 2, r: 3.2, fill: 'var(--sl-chart-warning)', stroke: 'var(--sl-chart-point-stroke)', strokeWidth: 1 }),
-      h('text', { x: sx(perm.observed), y: pad.t - 6, fill: 'var(--sl-chart-warning)', fontSize: 10, fontWeight: 800, textAnchor: 'middle' },
-        '↓ Observed = ' + perm.observed.toFixed(2)
-      ),
-      ticks.map(function(t, ti) {
-        return h('g', { key: 'tk' + ti },
-          h('line', { x1: sx(t), y1: H - pad.b, x2: sx(t), y2: H - pad.b + 4, stroke: 'var(--sl-chart-axis)' }),
-          h('text', { x: sx(t), y: H - pad.b + 14, fill: 'var(--sl-chart-label)', fontSize: 10, textAnchor: 'middle' }, '' + t)
-        );
-      }),
-      h('text', { x: W / 2, y: H - 4, fill: 'var(--sl-chart-label)', fontSize: 10, fontWeight: 700, textAnchor: 'middle' },
-        perm.statName + ' under H₀ (red = ≥ observed)'
-      )
-    );
+  // The shuffle simulation: an animated pile-up of the shuffles permutationTest already ran.
+  // (Replaces the static histogram, whose red bars covered whole bins and so did not match the count.)
+  function _renderPermutationViz(perm, h, opts) {
+    opts = opts || {};
+    var React = __alloSLCtx && __alloSLCtx.React;
+    if (!React || !_slPermData(perm)) return null;
+    return h(SlPermSim, { React: React, perm: perm, formulaP: opts.formulaP, onRerun: opts.onRerun, reduceMotion: !!(__alloSLCtx && __alloSLCtx.reduceMotion) });
   }
 
   // ──────────────────────────────────────────────────────────────────

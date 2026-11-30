@@ -3146,6 +3146,13 @@
     };
     return MAP[base] || 'eng';
   };
+  // Tesseract models for scripts other than Latin (2026-11-29): English recognition of these pages is
+  // garbage, never a fallback. Multi-language codes ("ara+eng") count as non-Latin if any part is.
+  const _ALLO_TESS_NON_LATIN = new Set(['rus', 'ukr', 'bel', 'bul', 'srp', 'mkd', 'ell', 'heb', 'yid', 'ara', 'fas', 'pus', 'urd', 'snd', 'uig',
+    'hin', 'mar', 'nep', 'san', 'ben', 'asm', 'pan', 'guj', 'ori', 'tam', 'tel', 'kan', 'mal', 'sin', 'tha', 'lao', 'khm', 'mya', 'bod', 'dzo',
+    'jpn', 'jpn_vert', 'kor', 'kor_vert', 'chi_sim', 'chi_tra', 'chi_sim_vert', 'chi_tra_vert', 'amh', 'tir', 'kat', 'hye', 'div', 'syr', 'chr', 'iku',
+    'kaz', 'kir', 'tgk', 'mon']);
+  const _alloTesseractNonLatin = (lang) => String(lang || '').split('+').some((part) => _ALLO_TESS_NON_LATIN.has(part.trim()));
 
   // Best-effort document-language detection for OCR: ONE lightweight Gemini Vision call that
   // returns just the ISO 639-1 code, so Tesseract can run with the right model (its word
@@ -3235,7 +3242,11 @@
     // worker per attempt (same output form as the shared path: blocks + text), terminate it either
     // way; the b:false rungs remain as genuine plain-text retries.
     const attempts = [{ l: useLang, b: true }, { l: useLang, b: false }];
-    if (useLang !== 'eng') attempts.push({ l: 'eng', b: true }, { l: 'eng', b: false });
+    // (2026-11-29) English is a usable stand-in only for a language written in Latin script. For any other
+    // script it returns Latin-letter garbage, which then counted as the page's source text (an Urdu scan,
+    // replay recording ohchr-udhr-urdu). Then fail the page instead: Vision still reads it, and a page
+    // neither engine read is reported as a gap.
+    if (useLang !== 'eng' && !_alloTesseractNonLatin(useLang)) attempts.push({ l: 'eng', b: true }, { l: 'eng', b: false });
     let lastErr = null;
     for (let i = 0; i < attempts.length; i++) {
       const a = attempts[i];

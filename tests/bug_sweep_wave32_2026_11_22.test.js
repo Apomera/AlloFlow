@@ -214,8 +214,14 @@ describe('Wave 32 Bug Sweep (2026-11-22) - 18 flagship modules + 100% STEM Lab c
       expect(src).toContain('_evoSafeJsonParse');
       expect(src).toContain('_evoScreenCrisis');
       expect(src).toContain('alloflow-mute-changed');
+      // 2026-11-29: the five simulator canvases now share one loop helper (_evoCanvasStage) that holds the
+      // hidden-tab guard, so the guard text appears once for all five instead of once per loop.
       const hiddenMatches = src.match(/typeof document !== 'undefined' && document\.hidden/g) || [];
-      expect(hiddenMatches.length).toBeGreaterThanOrEqual(6);
+      expect(hiddenMatches.length).toBeGreaterThanOrEqual(3);
+      const helperStart = src.indexOf('function _evoCanvasStage(');
+      expect(helperStart).toBeGreaterThan(-1);
+      expect(src.slice(helperStart, helperStart + 3000)).toMatch(/typeof document !== 'undefined' && document\.hidden/);
+      expect((src.match(/_evoCanvasStage\(canvasRef\.current/g) || []).length).toBeGreaterThanOrEqual(5);
     });
 
     it('hardens stem_tool_rocks.js (crisis screening, prompt fencing, fail-closed AI, global mute, cleanup timer stop)', () => {

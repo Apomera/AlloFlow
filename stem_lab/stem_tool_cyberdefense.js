@@ -553,7 +553,13 @@
       '#cyber-defense-region .cyberd-ring-orbit { animation: cyberd-ring-orbit 4.6s linear infinite; }',
       '#cyber-defense-region .cyberd-needle-pulse { animation: cyberd-needle-pulse 2.4s ease-in-out infinite; }',
       '.theme-contrast #cyber-defense-region .cyberd-pkt-flow,.theme-contrast #cyber-defense-region .cyberd-pkt-flow-fast,.theme-contrast #cyber-defense-region .cyberd-shield-ripple,.theme-contrast #cyber-defense-region .cyberd-shield-ripple-b,.theme-contrast #cyber-defense-region .cyberd-radar-sweep,.theme-contrast #cyber-defense-region .cyberd-node-beacon,.theme-contrast #cyber-defense-region .cyberd-glow-breathe,.theme-contrast #cyber-defense-region .cyberd-ring-orbit,.theme-contrast #cyber-defense-region .cyberd-needle-pulse { animation: none !important; }',
+      '#cyber-defense-region .cdv-wheel-turn { transition: transform 0.45s ease; }',
+      '#cyber-defense-region .cdv-bar { transition: width 0.3s ease; }',
+      '@keyframes cdv-flow { to { stroke-dashoffset: -32; } }',
+      '#cyber-defense-region .cdv-flow { animation: cdv-flow 1.6s linear infinite; }',
       '@media (prefers-reduced-motion: reduce) {',
+      '  #cyber-defense-region .cdv-wheel-turn, #cyber-defense-region .cdv-bar { transition: none !important; }',
+      '  #cyber-defense-region .cdv-flow { animation: none !important; }',
       '  .war-pulse, .war-victory, .war-shake, .cyberd-content, .cyberd-status-dot { animation: none !important; }',
       '  .cyberd-pkt-flow, .cyberd-pkt-flow-fast, .cyberd-shield-ripple, .cyberd-shield-ripple-b, .cyberd-radar-sweep, .cyberd-node-beacon, .cyberd-glow-breathe, .cyberd-ring-orbit, .cyberd-needle-pulse { animation: none !important; }',
       '  #cyber-defense-region button { transition: none !important; }',
@@ -870,6 +876,11 @@
     for (var i = 0; i < lower.length; i++) { var c = lower.charAt(i); out += c === '1' ? oneAs : (map[c] || c); }
     return out;
   }
+  var PW_GUESSES_PER_SEC = 1e10; // the meter's stated assumption ("10B guesses/sec")
+  var PW_LABELS = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong', 'Excellent'];
+  var PW_LEN_STEPS = [1, 8, 12, 15, 20];   // characters needed for length score 1..5
+  var PW_BIT_STEPS = [18, 30, 45, 60, 80]; // bits needed for pattern score 1..5
+  function _pwStep(v, steps) { var k = 0; for (var i = 0; i < steps.length; i++) if (v >= steps[i]) k = i + 1; return k; }
   function analyzePasswordSample(pw) {
     var s = String(pw || '');
     var n = s.length;
@@ -959,13 +970,28 @@
       if (suffixFrom !== -1 && ci >= suffixFrom) bits += /\d/.test(s.charAt(ci)) ? 3.3 : 5;
       else bits += perChar;
     }
+    // The same accounting as one ordered list of pieces (for the picture):
+    // each pattern at its cost, each run of other characters at its rate.
+    var segments = [];
+    found.forEach(function(f) { if (f.kind !== 'suffix') segments.push({ start: f.start, end: f.end, kind: f.kind, bits: f.bits }); });
+    var run = null;
+    for (var si = 0; si < n; si++) {
+      if (covered[si]) { run = null; continue; }
+      var isTail = suffixFrom !== -1 && si >= suffixFrom;
+      var charBits = isTail ? (/\d/.test(s.charAt(si)) ? 3.3 : 5) : perChar;
+      var runKind = isTail ? 'tail' : 'free';
+      if (run && run.kind === runKind && run.end === si) { run.end = si + 1; run.bits += charBits; }
+      else { run = { start: si, end: si + 1, kind: runKind, bits: charBits }; segments.push(run); }
+    }
+    segments.sort(function(p, q) { return p.start - q.start; });
+    var uncappedBits = bits;
     bits = Math.min(rawBits, bits);
     var isCommon = PW_COMMON_PASSWORDS.indexOf(lower) !== -1;
     // NIST SP 800-63B-4 weighting: length first, then the pattern-adjusted bits.
-    var lengthScore = n >= 20 ? 5 : n >= 15 ? 4 : n >= 12 ? 3 : n >= 8 ? 2 : n > 0 ? 1 : 0;
-    var bitsScore = bits >= 80 ? 5 : bits >= 60 ? 4 : bits >= 45 ? 3 : bits >= 30 ? 2 : bits >= 18 ? 1 : 0;
+    var lengthScore = _pwStep(n, PW_LEN_STEPS);
+    var bitsScore = _pwStep(bits, PW_BIT_STEPS);
     var score = isCommon ? 0 : Math.min(lengthScore, bitsScore);
-    return { score: score, bits: bits, rawBits: rawBits, poolSize: pool, isCommon: isCommon, patterns: found, crackSeconds: isCommon ? 0 : Math.pow(2, bits) / 1e10 };
+    return { score: score, bits: bits, rawBits: rawBits, poolSize: pool, isCommon: isCommon, patterns: found, crackSeconds: isCommon ? 0 : Math.pow(2, bits) / PW_GUESSES_PER_SEC, length: n, perChar: perChar, lengthScore: lengthScore, bitsScore: bitsScore, uncappedBits: uncappedBits, segments: segments };
   }
   // One short, student-facing reason per pattern ("pattern found: ...").
   function describePasswordPattern(f) {
@@ -1117,6 +1143,634 @@
     return lines.join('\n');
   }
 
+  // ── Visual models (pure, 2026-11-29 visuals pass) ──
+  // Each picture below is drawn from one of these models, and each model calls
+  // the SAME function that produces the on-screen text (caesarCipher,
+  // analyzePasswordSample, the packet list, the email record), so a picture
+  // cannot disagree with its number. Exported on __cyberDefensePure for tests.
+  var CD_TWO_PART_SUFFIXES = ['co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'com.au', 'edu.au', 'co.nz', 'co.jp', 'com.br', 'com.mx', 'co.in', 'co.za'];
+  // Split a host name into the front words and the site that owns it
+  // ("accounts.google.com.verify-session.net" -> front "accounts.google.com.",
+  // site "verify-session.net"). Case is kept so the pieces re-join to the input.
+  function cdSplitHost(host) {
+    var h = String(host || '').replace(/\.+$/, '');
+    var labels = h ? h.split('.') : [];
+    if (labels.length <= 2 || /^\d{1,3}(\.\d{1,3}){3}$/.test(h)) return { host: h, sub: '', site: h };
+    var keep = CD_TWO_PART_SUFFIXES.indexOf(labels.slice(-2).join('.').toLowerCase()) !== -1 ? 3 : 2;
+    if (labels.length <= keep) return { host: h, sub: '', site: h };
+    return { host: h, sub: labels.slice(0, labels.length - keep).join('.') + '.', site: labels.slice(-keep).join('.') };
+  }
+  function cdParseAddress(addr) {
+    var a = String(addr || '').trim();
+    var at = a.lastIndexOf('@');
+    if (at <= 0) return { raw: a, local: a, sub: '', site: '', host: '' };
+    var hp = cdSplitHost(a.slice(at + 1));
+    return { raw: a, local: a.slice(0, at), sub: hp.sub, site: hp.site, host: hp.host };
+  }
+  function cdParseLink(link) {
+    var raw = String(link || '').trim();
+    if (!raw) return null;
+    var m = /^([a-z][a-z0-9+.\-]*):\/\//i.exec(raw);
+    var schemeText = m ? raw.slice(0, m[0].length) : '';
+    var rest = raw.slice(schemeText.length);
+    var cut = rest.search(/[\/?#]/);
+    var authority = cut === -1 ? rest : rest.slice(0, cut);
+    var path = cut === -1 ? '' : rest.slice(cut);
+    // Anything before an @ inside a link is a user name, never the site.
+    var at = authority.lastIndexOf('@');
+    var userinfo = at === -1 ? '' : authority.slice(0, at + 1);
+    var hostport = at === -1 ? authority : authority.slice(at + 1);
+    var pm = /:\d+$/.exec(hostport);
+    var port = pm ? pm[0] : '';
+    var hp = cdSplitHost(pm ? hostport.slice(0, pm.index) : hostport);
+    return { raw: raw, scheme: m ? m[1].toLowerCase() : '', schemeText: schemeText, userinfo: userinfo, sub: hp.sub, site: hp.site, host: hp.host, port: port, path: path };
+  }
+  // What an email shows next to where each address really points. Compares
+  // sites only; it never reads isPhish, so it cannot leak the verdict.
+  function cdEmailTrace(email) {
+    var e = email || {};
+    var sender = cdParseAddress(e.from);
+    var link = e.link ? cdParseLink(e.link) : null;
+    var rp = (e.headers && e.headers.returnPath) ? cdParseAddress(e.headers.returnPath) : null;
+    function key(p) { return p && p.site ? p.site.toLowerCase() : ''; }
+    return {
+      name: String(e.fromDisplay || ''),
+      sender: sender,
+      link: link,
+      returnPath: rp,
+      linkSameSite: link ? (key(link) !== '' && key(link) === key(sender)) : null,
+      returnSameSite: rp ? (key(rp) !== '' && key(rp) === key(sender)) : null
+    };
+  }
+  // The header checks, read from the header values themselves.
+  function cdHeaderSummary(email) {
+    var h = (email && email.headers) || {};
+    var failed = [];
+    if (h.spf !== 'pass') failed.push('SPF');
+    if (h.dkim !== 'pass') failed.push('DKIM');
+    if (h.dmarc !== 'pass') failed.push('DMARC');
+    var tr2 = cdEmailTrace(email);
+    return { failed: failed, returnSameSite: tr2.returnSameSite === true, allClear: failed.length === 0 && tr2.returnSameSite === true };
+  }
+
+  // Cipher wheel: the 26 pairs come from the tool's own cipher functions.
+  function cdCipherPairs(mode, shift) {
+    var out = [];
+    for (var i = 0; i < 26; i++) {
+      var p = String.fromCharCode(65 + i);
+      out.push({ plain: p, coded: mode === 'atbash' ? atbashCipher(p) : caesarCipher(p, shift, true) });
+    }
+    return out;
+  }
+  // How far the inner ring is turned, in whole letter slots (0 for Atbash).
+  function cdWheelSlots(mode, shift) {
+    if (mode !== 'caesar') return 0;
+    var k = caesarCipher('A', shift, true).charCodeAt(0) - 65;
+    return (k >= 0 && k < 26) ? k : 0;
+  }
+  // Geometry only: which inner-ring letter sits under outer slot `slot`.
+  // Caesar = an A-Z ring turned back by cdWheelSlots; Atbash = a Z-A ring.
+  function cdWheelLetterAt(mode, shift, slot) {
+    if (mode === 'atbash') return String.fromCharCode(90 - slot);
+    return String.fromCharCode(65 + ((slot + cdWheelSlots(mode, shift)) % 26));
+  }
+  // The student's message, one character at a time, through the same function
+  // that fills the output box.
+  function cdTraceMessage(mode, shift, encode, text, limit) {
+    var chars = String(text || '').split('');
+    var max = Math.max(1, limit || 24);
+    var rows = chars.slice(0, max).map(function(ch) {
+      var to = mode === 'atbash' ? atbashCipher(ch) : caesarCipher(ch, shift, encode);
+      return { from: ch, to: to, letter: /[A-Za-z]/.test(ch) };
+    });
+    return { rows: rows, total: chars.length, more: Math.max(0, chars.length - max) };
+  }
+  function _cdBits8(n) { var s = (n & 255).toString(2); while (s.length < 8) s = '0' + s; return s; }
+  // XOR, one byte at a time: plain byte, key byte, result byte, as 8 bits each.
+  function cdXorTrace(plainText, key, limit) {
+    var k = key || 42;
+    var bytes = [];
+    if (typeof TextEncoder !== 'undefined') { var enc = new TextEncoder().encode(String(plainText || '')); for (var i = 0; i < enc.length; i++) bytes.push(enc[i]); }
+    var max = Math.max(1, limit || 24);
+    return {
+      key: k, keyBits: _cdBits8(k), total: bytes.length,
+      bytes: bytes.slice(0, max).map(function(b) {
+        var c = b ^ k;
+        return { plain: b, coded: c, plainBits: _cdBits8(b), codedBits: _cdBits8(c), ch: (b >= 33 && b <= 126) ? String.fromCharCode(b) : (b === 32 ? 'space' : '') };
+      })
+    };
+  }
+
+  // Search-space wording. 2^bits guesses, said the way a student can read it.
+  function cdGuessWords(bits) {
+    var b = Math.max(0, Number(bits) || 0);
+    var log10 = b * Math.LOG10E * Math.LN2;
+    if (log10 < 3) return String(Math.max(1, Math.round(Math.pow(2, b))));
+    var names = ['thousand', 'million', 'billion', 'trillion'];
+    if (log10 < 15) {
+      var grp = Math.floor(log10 / 3);
+      var mant = Math.pow(10, log10 - grp * 3);
+      var shown = mant >= 100 ? Math.round(mant) : mant >= 10 ? Math.round(mant) : Math.round(mant * 10) / 10;
+      if (shown >= 1000 && grp < 4) { shown = 1; grp += 1; }
+      return shown + ' ' + names[grp - 1];
+    }
+    return 'a 1 with ' + Math.round(log10) + ' zeros';
+  }
+  // Axis label for a tick at `bits` (ticks sit on multiples of 10 bits, and
+  // 10 bits = 1,024, so each tick is "about 1,000 times more").
+  function cdAxisWords(bits) {
+    var zeros = Math.round((Number(bits) || 0) * Math.LOG10E * Math.LN2);
+    var named = { 3: 'thousand', 6: 'million', 9: 'billion', 12: 'trillion' };
+    return named[zeros] || (zeros + ' zeros');
+  }
+  // Where "1 second", "1 year" ... fall on the bits scale at the meter's own
+  // stated guess rate (PW_GUESSES_PER_SEC). Arithmetic only: time = guesses / rate.
+  function cdTimeMarks() {
+    var year = 86400 * 365;
+    return [
+      { id: 'second', label: '1 second', seconds: 1 },
+      { id: 'year', label: '1 year', seconds: year },
+      { id: 'myears', label: '1 million years', seconds: year * 1e6 }
+    ].map(function(m) { return { id: m.id, label: m.label, seconds: m.seconds, bits: Math.log2(m.seconds * PW_GUESSES_PER_SEC) }; });
+  }
+  // Everything the search-space picture draws, from one analyzePasswordSample call.
+  function cdPasswordPicture(pw) {
+    var a = analyzePasswordSample(pw);
+    var s = String(pw || '');
+    var rawTop = Math.max(a.rawBits, a.bits);
+    var scaleMax = Math.min(160, Math.max(80, Math.ceil(rawTop / 10) * 10));
+    var sum = 0;
+    a.segments.forEach(function(g) { sum += g.bits; });
+    var fit = (sum > 0 && a.bits < sum) ? a.bits / sum : 1; // only when the raw-bits cap bites
+    return {
+      analysis: a,
+      scaleMax: scaleMax,
+      rawPct: Math.min(100, a.rawBits / scaleMax * 100),
+      bitsPct: Math.min(100, a.bits / scaleMax * 100),
+      rawOff: a.rawBits > scaleMax,
+      bitsOff: a.bits > scaleMax,
+      segments: a.segments.map(function(g) {
+        return { start: g.start, end: g.end, kind: g.kind, text: s.slice(g.start, g.end), bits: g.bits * fit, rawBits: (g.end - g.start) * a.perChar, pattern: g.kind !== 'free' };
+      }),
+      guessWords: cdGuessWords(a.bits),
+      rawGuessWords: cdGuessWords(a.rawBits),
+      timeMarks: cdTimeMarks().filter(function(m) { return m.bits <= scaleMax; })
+    };
+  }
+
+  // Traffic map: who talks to whom, from the captured packet list itself.
+  function cdIsInsideIp(ip) {
+    var m = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(String(ip || ''));
+    if (!m) return false;
+    var a = +m[1], b = +m[2];
+    return a === 10 || a === 127 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31) || (a === 169 && b === 254);
+  }
+  var CD_NET_SIZE_TOP = 16000; // bytes that draw the thickest line
+  function cdNetWidth(size) {
+    var v = Math.max(0, Math.min(CD_NET_SIZE_TOP, Number(size) || 0));
+    return Math.round((1.5 + 5.5 * Math.sqrt(v / CD_NET_SIZE_TOP)) * 100) / 100;
+  }
+  function cdNetMap(packets) {
+    var list = Array.isArray(packets) ? packets.filter(function(p) { return p && typeof p === 'object'; }).slice(0, 12) : [];
+    var nodes = { inside: [], outside: [] };
+    var byIp = {};
+    function node(ip) {
+      var k = 'ip:' + ip;
+      if (!byIp[k]) { var side = cdIsInsideIp(ip) ? 'inside' : 'outside'; byIp[k] = { ip: ip, side: side, out: [], inn: [] }; nodes[side].push(byIp[k]); }
+      return byIp[k];
+    }
+    var links = list.map(function(p, i) {
+      var src = String(p.src == null ? '?' : p.src).slice(0, 40), dst = String(p.dst == null ? '?' : p.dst).slice(0, 40);
+      var a = node(src), b = node(dst);
+      var link = { n: i + 1, id: p.id, src: src, dst: dst, srcSide: a.side, dstSide: b.side, proto: String(p.proto || '?').slice(0, 8), port: Number(p.port) || 0, size: Math.max(0, Number(p.size) || 0), width: cdNetWidth(p.size), suspicious: !!p.suspicious };
+      a.out.push(link); b.inn.push(link);
+      return link;
+    });
+    return { links: links, inside: nodes.inside, outside: nodes.outside };
+  }
+  function cdNetArrivalLabel(nodeRec) {
+    var inn = nodeRec.inn;
+    if (!inn.length) return '';
+    var same = inn.every(function(l) { return l.proto === inn[0].proto && l.port === inn[0].port; });
+    var nums = '#' + inn.map(function(l) { return l.n; }).join(',');
+    return nums + ' ' + (same ? inn[0].proto + (inn[0].port ? ' :' + inn[0].port : '') : 'mixed');
+  }
+  // Geometry for the map, in a 360-unit-wide viewBox (so 12.5-unit text stays
+  // 12 px or more on a 390 px phone).
+  function cdNetLayout(map) {
+    var IN_X = 4, IN_W = 106, OUT_X = 228, OUT_W = 128, RX = 164, RR = 17, TOP = 34, GAP = 8;
+    function place(list, x, w) {
+      var y = TOP;
+      return list.map(function(nd) {
+        var lines = 1 + (nd.out.length ? 1 : 0) + (nd.inn.length ? 1 : 0);
+        // tall enough for the text, and for one 26-unit slot per arriving packet
+        // (so the number badges of packets that share a receiver never stack)
+        var h = Math.max(14 + lines * 16, 10 + nd.inn.length * 26 + (nd.out.length && nd.inn.length ? 20 : 0));
+        var box = { node: nd, x: x, y: y, w: w, h: h, cy: y + h / 2 };
+        y += h + GAP;
+        return box;
+      });
+    }
+    var inBoxes = place(map.inside, IN_X, IN_W), outBoxes = place(map.outside, OUT_X, OUT_W);
+    var bottom = TOP;
+    inBoxes.concat(outBoxes).forEach(function(b) { bottom = Math.max(bottom, b.y + b.h); });
+    var height = Math.max(150, bottom + 10);
+    var ry = Math.round((TOP + height - 10) / 2);
+    var boxOf = {};
+    inBoxes.concat(outBoxes).forEach(function(b) { boxOf['ip:' + b.node.ip] = b; });
+    function port(box, link, isSrc) { // spread several links along one box edge
+      var nd = box.node, both = nd.out.length && nd.inn.length;
+      var list = isSrc ? nd.out : nd.inn, idx = Math.max(0, list.indexOf(link)), cnt = list.length;
+      var pitch = isSrc ? Math.min(7, (box.h - 12) / Math.max(1, cnt - 1)) : 26;
+      var mid = box.cy + (both ? (isSrc ? -1 : 1) * box.h / 4 : 0); // sends leave the top half, arrivals enter the bottom half
+      var y = mid + (idx - (cnt - 1) / 2) * pitch;
+      var x = box.node.side === 'inside' ? box.x + box.w : box.x;
+      return { x: x, y: Math.round(y * 10) / 10 };
+    }
+    var paths = map.links.map(function(l) {
+      var sb = boxOf['ip:' + l.src], db = boxOf['ip:' + l.dst];
+      var s = port(sb, l, true), e = port(db, l, false);
+      var sIn = l.srcSide === 'inside', dIn = l.dstSide === 'inside';
+      var r1x = sIn ? RX - RR : RX + RR, r2x = dIn ? RX - RR : RX + RR;
+      var m1 = (s.x + r1x) / 2, m2 = (e.x + r2x) / 2;
+      var d1 = 'M ' + s.x + ' ' + s.y + ' C ' + m1 + ' ' + s.y + ', ' + m1 + ' ' + ry + ', ' + r1x + ' ' + ry;
+      var d2 = 'M ' + r2x + ' ' + ry + ' C ' + m2 + ' ' + ry + ', ' + m2 + ' ' + e.y + ', ' + e.x + ' ' + e.y;
+      // number badge sits on the second leg, close to the receiver
+      var t = dIn ? 0.6 : 0.72, u = 1 - t;
+      var bx = u * u * u * r2x + 3 * u * u * t * m2 + 3 * u * t * t * m2 + t * t * t * e.x;
+      var by = u * u * u * ry + 3 * u * u * t * ry + 3 * u * t * t * e.y + t * t * t * e.y;
+      return { link: l, d1: d1, d2: d2, end: e, start: s, badge: { x: Math.round(bx * 10) / 10, y: Math.round(by * 10) / 10 }, dir: dIn ? -1 : 1 };
+    });
+    return { width: 360, height: height, router: { x: RX, y: ry, r: RR }, inside: inBoxes, outside: outBoxes, paths: paths };
+  }
+
+  // ── Figure builders (2026-11-29 visuals pass) ──
+  // `el` is React.createElement. No hooks, no timers, no canvas: motion is
+  // CSS only (.cdv-* rules in allo-cyberd-keyframes) and stops under
+  // prefers-reduced-motion. The tool paints its own dark surface in every
+  // theme, so the palette is dark-surface, with a high-contrast variant.
+  function _cdvPal(isHC) {
+    return isHC
+      ? { hc: true, panel: '#000000', line: '#ffffff', ink: '#ffff00', soft: '#ffff00', plain: '#ffff00', key: '#00ff00', warn: '#ffffff', ok: '#00ff00', bad: '#ffffff', chip: '#000000', track: '#000000', node: '#000000' }
+      : { hc: false, panel: 'rgba(2,6,23,0.55)', line: 'rgba(148,163,184,0.42)', ink: '#e2e8f0', soft: '#cbd5e1', plain: '#7dd3fc', key: '#fcd34d', warn: '#fbbf24', ok: '#4ade80', bad: '#fb7185', chip: 'rgba(148,163,184,0.14)', track: 'rgba(148,163,184,0.16)', node: '#0f1b33' };
+  }
+  var CDV_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  function _cdvKids(el, type, props, kids) { return el.apply(null, [type, props].concat(kids || [])); }
+  function _cdvFrame(el, pal, figId, ariaLabel, title, sub, kids, pad) {
+    return el('div', { 'data-cd-fig': figId, role: 'group', 'aria-label': ariaLabel, style: { margin: '12px 0', padding: pad == null ? '12px 12px 10px' : pad, borderRadius: 12, background: pal.panel, border: (pal.hc ? '2px' : '1px') + ' solid ' + pal.line, overflow: 'hidden' } },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '2px 10px', marginBottom: 8, padding: pad == null ? 0 : '12px 12px 0' } },
+        el('div', { style: { color: pal.ink, fontSize: 14, fontWeight: 900 } }, title),
+        sub ? el('div', { style: { color: pal.soft, fontSize: 12, lineHeight: 1.4 } }, sub) : null),
+      _cdvKids(el, 'div', null, kids));
+  }
+
+  // 1. Cyber Detective: what the email shows next to where each address points.
+  function cdvEmailTrace(el, o) {
+    var pal = _cdvPal(o.isHC);
+    var tc = cdEmailTrace(o.email);
+    function seg(key, text, caption, kind) {
+      if (!text) return null;
+      var isSite = kind === 'site';
+      return el('span', { key: key, 'data-cd-seg': kind, style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', marginRight: kind === 'at' ? 3 : 8, marginBottom: 4, maxWidth: '100%' } },
+        el('span', { style: { fontFamily: CDV_MONO, fontSize: 14, lineHeight: 1.35, fontWeight: isSite ? 900 : 600, color: isSite ? pal.key : pal.ink, padding: isSite ? '0 6px' : '2px 0', border: isSite ? '2px solid ' + pal.key : 'none', borderRadius: 6, background: isSite && !pal.hc ? 'rgba(252,211,77,0.1)' : 'transparent', wordBreak: 'break-all' } }, text),
+        caption ? el('span', { style: { fontSize: 12, lineHeight: 1.3, color: isSite ? pal.key : pal.soft, fontWeight: isSite ? 800 : 500, borderTop: isSite ? 'none' : '2px ' + (kind === 'front' ? 'dotted ' : 'solid ') + pal.plain, marginTop: 2, paddingTop: 1, whiteSpace: 'nowrap' } }, caption) : null);
+    }
+    function mark(same) {
+      if (!o.answered || same == null) return null;
+      return el('div', { 'data-cd-same': same ? 'yes' : 'no', style: { flex: '1 0 100%', color: same ? pal.ok : pal.warn, fontSize: 12, fontWeight: 800 } },
+        same ? tr('stem.cyberdefense.viz_trace_same', '= Same site as the sender’s address') : tr('stem.cyberdefense.viz_trace_diff', '≠ A different site from the sender’s address'));
+    }
+    function row(key, label, segs, extra) {
+      return el('div', { key: key, 'data-cd-row': key, style: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '2px 10px', padding: '8px 0 4px', borderTop: '1px solid ' + pal.line } },
+        el('div', { style: { flex: '0 0 92px', color: pal.soft, fontSize: 12, fontWeight: 800, paddingTop: 3 } }, label),
+        _cdvKids(el, 'div', { style: { flex: '1 1 200px', minWidth: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start' } }, segs),
+        extra || null);
+    }
+    var capFront = tr('stem.cyberdefense.viz_trace_front', 'front words');
+    var capSite = tr('stem.cyberdefense.viz_trace_site', 'the site');
+    function addressSegs(p, pre) {
+      return [seg(pre + 'l', p.local, tr('stem.cyberdefense.viz_trace_mailbox', 'mailbox'), 'plain'), p.site ? seg(pre + 'a', '@', '', 'at') : null, seg(pre + 'f', p.sub, capFront, 'front'), seg(pre + 's', p.site, capSite, 'site')];
+    }
+    var rows = [
+      row('name', tr('stem.cyberdefense.viz_trace_name', 'Name shown'), [
+        el('span', { key: 'n', style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start' } },
+          el('span', { style: { fontSize: 14, fontWeight: 800, color: pal.ink, padding: '1px 8px', border: '2px solid ' + pal.plain, borderRadius: 999 } }, tc.name || '?'),
+          el('span', { style: { fontSize: 12, color: pal.soft, marginTop: 3 } }, tr('stem.cyberdefense.viz_trace_name_note', 'The sender types this. It can be any name.')))
+      ]),
+      row('from', tr('stem.cyberdefense.viz_trace_from', 'Sent from'), addressSegs(tc.sender, 'f')),
+      tc.link
+        ? row('link', tr('stem.cyberdefense.viz_trace_link', 'Link opens'), [
+            seg('k1', tc.link.schemeText, tr('stem.cyberdefense.viz_trace_scheme', 'connection'), 'plain'),
+            seg('k2', tc.link.userinfo, tr('stem.cyberdefense.viz_trace_user', 'not the site'), 'front'),
+            seg('k3', tc.link.sub, capFront, 'front'),
+            seg('k4', tc.link.site, capSite, 'site'),
+            seg('k5', tc.link.port, tr('stem.cyberdefense.viz_trace_port', 'port'), 'plain'),
+            seg('k6', tc.link.path, tr('stem.cyberdefense.viz_trace_page', 'page'), 'plain')
+          ], mark(tc.linkSameSite))
+        : row('link', tr('stem.cyberdefense.viz_trace_link', 'Link opens'), [el('span', { key: 'none', style: { color: pal.soft, fontSize: 13, paddingTop: 3 } }, tr('stem.cyberdefense.viz_trace_no_link', 'No link in this email.'))]),
+      (o.showHeaders && tc.returnPath) ? row('return', tr('stem.cyberdefense.viz_trace_return', 'Bounces go to'), addressSegs(tc.returnPath, 'r'), mark(tc.returnSameSite)) : null,
+      el('div', { key: 'hint', style: { borderTop: '1px solid ' + pal.line, paddingTop: 8, color: pal.soft, fontSize: 12, lineHeight: 1.5 } },
+        o.answered
+          ? tr('stem.cyberdefense.viz_trace_hint_after', 'The boxed part is the site that really owns the address. Words in front of it, or after the slash, can say anything.')
+          : tr('stem.cyberdefense.viz_trace_hint', 'Read each boxed site slowly, letter by letter. Is it the place this email says it is from?'))
+    ];
+    var aria = tr('stem.cyberdefense.viz_trace_aria', 'Address trace.') + ' ' + tr('stem.cyberdefense.viz_trace_name', 'Name shown') + ': ' + tc.name + '. ' + tr('stem.cyberdefense.viz_trace_from', 'Sent from') + ' ' + capSite + ': ' + (tc.sender.site || '?') + '. ' + (tc.link ? tr('stem.cyberdefense.viz_trace_link', 'Link opens') + ' ' + capSite + ': ' + tc.link.site + '.' : tr('stem.cyberdefense.viz_trace_no_link', 'No link in this email.'));
+    return _cdvFrame(el, pal, 'email-trace', aria, tr('stem.cyberdefense.viz_trace_title', 'Trace the addresses'), tr('stem.cyberdefense.viz_trace_sub', 'What the email shows, split into its parts.'), rows);
+  }
+
+  // 2. Password Forge: the search space this meter computes, on a scale a student can read.
+  var CDV_PW_KIND = { word: 'common word', leet: 'common word in disguise', year: 'year', keyboard: 'keyboard walk', sequence: 'sequence', repeat: 'repeat', chunk: 'repeated chunk', nameword: 'word or name', tail: 'tacked-on ending', free: 'no pattern found' };
+  function cdvPasswordFigure(el, o) {
+    var pal = _cdvPal(o.isHC);
+    var pic = cdPasswordPicture(o.sample);
+    var a = pic.analysis;
+    var has = !!o.sample;
+    var labels = o.labels || [];
+    var hatch = pal.hc ? '#000000' : 'repeating-linear-gradient(135deg, rgba(251,191,36,0.6) 0 5px, rgba(251,191,36,0.2) 5px 10px)';
+    function kindLabel(k) { return tr('stem.cyberdefense.viz_pw_kind_' + k, CDV_PW_KIND[k] || k); }
+    function mask(text) { if (o.show) return text; var n = Math.min(12, text.length), s = ''; for (var i = 0; i < n; i++) s += '•'; return s + (text.length > 12 ? '…' : ''); }
+    function edgeShift(pct) { return pct < 10 ? 'translateX(0)' : pct > 88 ? 'translateX(-100%)' : 'translateX(-50%)'; }
+    var strip = has ? _cdvKids(el, 'div', { 'data-cd-pw-strip': pic.segments.length, style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
+      pic.segments.map(function(g, gi) {
+        return el('div', { key: gi, 'data-cd-pw-seg': g.kind, style: { display: 'flex', flexDirection: 'column', maxWidth: '100%', padding: '4px 8px', borderRadius: 8, border: '2px ' + (g.pattern ? 'dashed ' + pal.warn : 'solid ' + pal.plain), background: 'transparent' } },
+          el('span', { style: { fontFamily: CDV_MONO, fontSize: 15, fontWeight: 800, color: pal.ink, wordBreak: 'break-all', lineHeight: 1.3 } }, mask(g.text)),
+          el('span', { style: { fontSize: 12, fontWeight: 700, color: g.pattern ? pal.warn : pal.plain, lineHeight: 1.35 } }, kindLabel(g.kind) + ' · ' + (Math.round(g.bits * 10) / 10) + ' ' + tr('stem.cyberdefense.bits_label', 'bits')));
+      })) : null;
+    function bar(key, label, words, pct, fill, off) {
+      return el('div', { key: key, style: { marginBottom: 8 } },
+        el('div', { style: { color: pal.soft, fontSize: 12, lineHeight: 1.4, marginBottom: 3 } }, label, has ? el('strong', { style: { color: pal.ink } }, ' ' + tr('stem.cyberdefense.viz_pw_about', 'about') + ' ' + words + ' ' + tr('stem.cyberdefense.viz_pw_guesses', 'guesses')) : null, off ? el('span', { style: { color: pal.soft } }, ' ' + tr('stem.cyberdefense.viz_pw_off_chart', '(runs off this chart)')) : null),
+        el('div', { style: { position: 'relative', height: 22, borderRadius: 5, background: pal.track, border: '1px solid ' + pal.line, overflow: 'hidden' } },
+          el('div', { className: 'cdv-bar', 'data-cd-bar': key, 'data-cd-pct': Math.round(pct * 100) / 100, style: { width: (has ? pct : 0) + '%', minWidth: has ? 3 : 0, height: '100%', display: 'flex' } }, fill)));
+    }
+    var segSum = 0;
+    pic.segments.forEach(function(g) { segSum += g.bits; });
+    var stacked = pic.segments.map(function(g, gi) {
+      return el('div', { key: gi, title: kindLabel(g.kind), style: { flex: (segSum > 0 ? g.bits / segSum : 0) + ' 1 0', minWidth: 0, height: '100%', background: g.pattern ? hatch : pal.plain, borderRight: gi < pic.segments.length - 1 ? '2px solid ' + (pal.hc ? '#ffffff' : '#020617') : 'none', boxSizing: 'border-box', outline: pal.hc ? '1px solid #ffffff' : 'none' } });
+    });
+    var step = pic.scaleMax <= 80 ? 20 : pic.scaleMax <= 120 ? 30 : 40;
+    var ticks = [];
+    for (var tb = 0; tb <= pic.scaleMax; tb += 10) ticks.push(tb);
+    var axis = el('div', { 'aria-hidden': true, style: { position: 'relative', height: 30, marginTop: -4 } },
+      ticks.map(function(tb) {
+        var pct = tb / pic.scaleMax * 100;
+        var labelled = tb > 0 && tb % step === 0;
+        return el('div', { key: tb, style: { position: 'absolute', left: pct + '%', top: 0 } },
+          el('div', { style: { width: 1, height: labelled ? 8 : 5, background: pal.hc ? '#ffffff' : 'rgba(203,213,225,0.7)' } }),
+          labelled ? el('div', { style: { position: 'absolute', top: 10, left: 0, transform: edgeShift(pct), whiteSpace: 'nowrap', fontSize: 12, color: pal.soft } }, cdAxisWords(tb)) : null);
+      }));
+    // Time arrows sit right under the tick marks, so each one points up at the
+    // place on the bars where that many guesses would be used up.
+    var marks = el('div', { style: { position: 'relative', height: 44, marginTop: 2 } },
+      pic.timeMarks.map(function(m, mi) {
+        var pct = m.bits / pic.scaleMax * 100;
+        var low = mi % 2 === 1;
+        return el('div', { key: m.id, 'data-cd-time': m.id, 'data-cd-pct': Math.round(pct * 100) / 100, style: { position: 'absolute', left: pct + '%', top: 0 } },
+          el('div', { 'aria-hidden': true, style: { position: 'absolute', left: -6, top: 0, width: 0, height: 0, borderLeft: '6px solid transparent', borderRight: '6px solid transparent', borderBottom: '8px solid ' + pal.key } }),
+          low ? el('div', { 'aria-hidden': true, style: { position: 'absolute', left: -1, top: 8, width: 2, height: 16, background: pal.key } }) : null,
+          el('div', { style: { position: 'absolute', top: low ? 25 : 9, left: 0, transform: edgeShift(pct), whiteSpace: 'nowrap', fontSize: 12, fontWeight: 800, color: pal.key } }, tr('stem.cyberdefense.viz_pw_time_' + m.id, m.label)));
+      }));
+    var rating = has ? el('div', { 'data-cd-pw-rating': a.score, style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 8, fontSize: 12, color: pal.soft } },
+      a.isCommon
+        ? el('span', { style: { padding: '3px 8px', borderRadius: 6, border: '1px solid ' + pal.bad, color: pal.bad, fontWeight: 800 } }, tr('stem.cyberdefense.viz_pw_common', 'On the common-password list: guessers try these first.'))
+        : [
+            el('span', { key: 'l', style: { padding: '3px 8px', borderRadius: 6, background: pal.chip, border: '1px solid ' + pal.line, color: pal.ink } }, tr('stem.cyberdefense.viz_pw_len_chip', 'Length') + ': ' + a.length + ' → ' + (labels[a.lengthScore] || a.lengthScore)),
+            el('span', { key: 'b', style: { padding: '3px 8px', borderRadius: 6, background: pal.chip, border: '1px solid ' + pal.line, color: pal.ink } }, tr('stem.cyberdefense.viz_pw_bits_chip', 'After patterns') + ': ' + Math.round(a.bits) + ' ' + tr('stem.cyberdefense.bits_label', 'bits') + ' → ' + (labels[a.bitsScore] || a.bitsScore)),
+            el('span', { key: 'r', style: { fontWeight: 800, color: pal.ink } }, tr('stem.cyberdefense.viz_pw_lower_wins', 'The lower one sets the rating:') + ' ' + (labels[a.score] || a.score))
+          ]) : null;
+    var aria = tr('stem.cyberdefense.viz_pw_aria', 'Search space picture.') + ' ' + (has
+      ? tr('stem.cyberdefense.viz_pw_row_raw', 'If every character were a random pick:') + ' ' + tr('stem.cyberdefense.viz_pw_about', 'about') + ' ' + pic.rawGuessWords + ' ' + tr('stem.cyberdefense.viz_pw_guesses', 'guesses') + '. ' + tr('stem.cyberdefense.viz_pw_row_model', 'After this meter’s pattern checks:') + ' ' + tr('stem.cyberdefense.viz_pw_about', 'about') + ' ' + pic.guessWords + ' ' + tr('stem.cyberdefense.viz_pw_guesses', 'guesses') + ', ' + Math.round(a.bits) + ' ' + tr('stem.cyberdefense.bits_label', 'bits') + '.'
+      : tr('stem.cyberdefense.viz_pw_empty', 'Type or generate a sample to see its search space.'));
+    return _cdvFrame(el, pal, 'pw-space', aria, tr('stem.cyberdefense.viz_pw_title', 'How many guesses would it take?'), has ? tr('stem.cyberdefense.viz_pw_sub', 'The sample, the way a guesser sees it.') : tr('stem.cyberdefense.viz_pw_empty', 'Type or generate a sample to see its search space.'), [
+      strip,
+      (has && pic.segments.some(function(g) { return g.pattern; })) ? el('div', { key: 'pk', style: { color: pal.soft, fontSize: 12, lineHeight: 1.45, margin: '-4px 0 10px' } }, tr('stem.cyberdefense.viz_pw_pattern_key', 'Dashed boxes and striped bar pieces are patterns. Guessers try patterns early, so they add few guesses.')) : null,
+      bar('raw', tr('stem.cyberdefense.viz_pw_row_raw', 'If every character were a random pick:'), pic.rawGuessWords, pic.rawPct, el('div', { style: { flex: 1, background: pal.hc ? '#ffff00' : 'rgba(125,211,252,0.55)' } }), pic.rawOff),
+      bar('model', tr('stem.cyberdefense.viz_pw_row_model', 'After this meter’s pattern checks:'), pic.guessWords, pic.bitsPct, stacked, pic.bitsOff),
+      axis,
+      marks,
+      el('div', { key: 'axl', style: { color: pal.soft, fontSize: 12, lineHeight: 1.45 } }, tr('stem.cyberdefense.viz_pw_axis_v2', 'Tick marks: guesses needed. Each small mark is about 1,000 times more than the one before. “18 zeros” means a 1 with 18 zeros.')),
+      el('div', { key: 'tml', style: { color: pal.soft, fontSize: 12, lineHeight: 1.45, marginTop: 3 } }, tr('stem.cyberdefense.viz_pw_time_label_v2', 'Arrows: how long that many guesses takes if a guesser tries 10 billion each second. That speed is this meter’s assumption, not a fact about real attackers.')),
+      rating,
+      o.extra || null
+    ]);
+  }
+
+  // 3. Cipher Lab: a full 26-letter cipher wheel. The inner ring really turns
+  //    by the shift; the pairs it lines up are checked against caesarCipher.
+  function cdvCipherWheel(el, o) {
+    var pal = _cdvPal(o.isHC);
+    var pairs = cdCipherPairs(o.mode, o.shift);
+    var slots = cdWheelSlots(o.mode, o.shift);
+    var turn = Math.round(-slots * (360 / 26) * 1000) / 1000;
+    var C = 170, RO = 146, RI = 108;
+    function pos(i, r) { var ang = (i / 26) * Math.PI * 2 - Math.PI / 2; return { x: Math.round((C + Math.cos(ang) * r) * 100) / 100, y: Math.round((C + Math.sin(ang) * r) * 100) / 100 }; }
+    var ti = (o.tracePlain && /^[A-Z]$/.test(o.tracePlain)) ? o.tracePlain.charCodeAt(0) - 65 : 0;
+    var pair = pairs[ti];
+    var outer = pairs.map(function(p, i) {
+      var q = pos(i, RO);
+      return el('text', { key: 'o' + i, x: q.x, y: q.y, textAnchor: 'middle', dominantBaseline: 'central', fill: pal.plain, style: { fontSize: '16px', fontWeight: i === ti ? 900 : 700, fontFamily: CDV_MONO } }, p.plain);
+    });
+    var inner = [];
+    for (var j = 0; j < 26; j++) {
+      var q2 = pos(j, RI);
+      var letter = o.mode === 'atbash' ? pairs[j].coded : String.fromCharCode(65 + j);
+      inner.push(el('g', { key: 'i' + j, transform: 'translate(' + q2.x + ' ' + q2.y + ')' },
+        el('text', { className: 'cdv-wheel-turn', x: 0, y: 0, transform: 'rotate(' + (-turn) + ')', textAnchor: 'middle', dominantBaseline: 'central', fill: pal.key, style: { fontSize: '15px', fontWeight: letter === pair.coded ? 900 : 700, fontFamily: CDV_MONO, transform: 'rotate(' + (-turn) + 'deg)' } }, letter)));
+    }
+    var spokes = [];
+    for (var s = 0; s < 26; s++) {
+      var ang = ((s + 0.5) / 26) * Math.PI * 2 - Math.PI / 2;
+      spokes.push(el('line', { key: 's' + s, x1: C + Math.cos(ang) * 90, y1: C + Math.sin(ang) * 90, x2: C + Math.cos(ang) * 165, y2: C + Math.sin(ang) * 165, stroke: pal.hc ? '#ffffff' : 'rgba(148,163,184,0.22)', strokeWidth: 1 }));
+    }
+    var po = pos(ti, RO), pi = pos(ti, RI);
+    var fromCh = o.encode ? pair.plain : pair.coded, toCh = o.encode ? pair.coded : pair.plain;
+    var list = pairs.map(function(p) { return p.plain + ' ' + p.coded; }).join(', ');
+    var aria = (o.mode === 'caesar' ? tr('stem.cyberdefense.viz_wheel_aria_caesar', 'Cipher wheel. The inner ring is turned by') + ' ' + slots + '. ' : tr('stem.cyberdefense.viz_wheel_aria_atbash', 'Mirror cipher wheel. The inner ring runs Z to A.') + ' ') + tr('stem.cyberdefense.viz_wheel_aria_pairs', 'Plain letter then coded letter:') + ' ' + list + '.';
+    return el('svg', { viewBox: '0 0 340 340', role: 'img', 'aria-label': aria, 'data-cd-wheel-slots': slots, 'data-cd-wheel-mode': o.mode, style: { display: 'block', width: '100%', maxWidth: 380, height: 'auto', margin: '0 auto' } },
+      el('circle', { cx: C, cy: C, r: 166, fill: pal.hc ? '#000000' : '#0b1730', stroke: pal.plain, strokeWidth: 2 }),
+      el('circle', { cx: C, cy: C, r: 127, fill: pal.hc ? '#000000' : '#1b1a12', stroke: pal.key, strokeWidth: 2 }),
+      el('circle', { cx: C, cy: C, r: 89, fill: pal.hc ? '#000000' : '#020617', stroke: pal.hc ? '#ffffff' : 'rgba(148,163,184,0.5)', strokeWidth: 1.5 }),
+      spokes,
+      // the traced pair: one spoke, two rings
+      el('line', { x1: po.x, y1: po.y, x2: pi.x, y2: pi.y, stroke: pal.ink, strokeWidth: 2, strokeDasharray: '3 3' }),
+      el('circle', { cx: po.x, cy: po.y, r: 14, fill: pal.hc ? '#000000' : '#0b1730', stroke: pal.ink, strokeWidth: 2.5 }),
+      el('circle', { cx: pi.x, cy: pi.y, r: 14, fill: pal.hc ? '#000000' : '#1b1a12', stroke: pal.ink, strokeWidth: 2.5 }),
+      outer,
+      // The plain SVG attribute carries the same turn as the CSS (which animates
+      // it), so the ring is turned correctly even where CSS cannot move SVG.
+      el('g', { className: 'cdv-wheel-turn', 'data-cd-wheel-turn': turn, transform: 'rotate(' + turn + ' ' + C + ' ' + C + ')', style: { transform: 'rotate(' + turn + 'deg)', transformOrigin: C + 'px ' + C + 'px' } }, inner),
+      el('text', { x: C, y: C - 34, textAnchor: 'middle', fill: pal.soft, style: { fontSize: '14px', fontWeight: 700 } }, o.mode === 'caesar' ? tr('stem.cyberdefense.viz_wheel_shift', 'Shift') + ' ' + slots : tr('stem.cyberdefense.viz_wheel_mirror', 'Mirror')),
+      el('text', { x: C, y: C + 8, textAnchor: 'middle', style: { fontSize: '30px', fontWeight: 900, fontFamily: CDV_MONO } },
+        el('tspan', { fill: o.encode ? pal.plain : pal.key }, fromCh), el('tspan', { fill: pal.ink }, ' → '), el('tspan', { fill: o.encode ? pal.key : pal.plain }, toCh)),
+      el('text', { x: C, y: C + 36, textAnchor: 'middle', fill: pal.soft, style: { fontSize: '14px', fontWeight: 700 } }, o.encode ? tr('stem.cyberdefense.viz_wheel_dir_enc', 'plain → coded') : tr('stem.cyberdefense.viz_wheel_dir_dec', 'coded → plain')));
+  }
+  // The student's own message, one tile per character, plus a stepper that
+  // moves the traced letter on the wheel.
+  function cdvMessageTiles(el, o) {
+    var pal = _cdvPal(o.isHC);
+    var rows = o.trace.rows;
+    var idx = o.idx;
+    var cur = rows[idx];
+    function show(ch) { return ch === ' ' ? '·' : ch; }
+    var topCol = o.encode ? pal.plain : pal.key, botCol = o.encode ? pal.key : pal.plain;
+    var tiles = rows.map(function(r, i) {
+      var on = i === idx;
+      return el('div', { key: i, 'data-cd-tile': i, 'data-cd-from': r.from, 'data-cd-to': r.to, style: { width: 28, padding: '3px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', borderRadius: 6, border: '2px solid ' + (on ? pal.ink : 'transparent'), background: on ? pal.chip : 'transparent', opacity: r.letter ? 1 : 0.7 } },
+        el('span', { style: { fontFamily: CDV_MONO, fontSize: 16, fontWeight: 800, color: r.letter ? topCol : pal.soft, lineHeight: 1.2 } }, show(r.from)),
+        el('span', { 'aria-hidden': true, style: { fontSize: 12, color: pal.soft, lineHeight: 1 } }, '↓'),
+        el('span', { style: { fontFamily: CDV_MONO, fontSize: 16, fontWeight: 900, color: r.letter ? botCol : pal.soft, lineHeight: 1.2 } }, show(r.to)));
+    });
+    var btn = { minWidth: 44, minHeight: 44, padding: '0 12px', borderRadius: 8, border: '1px solid ' + pal.line, background: pal.chip, color: pal.ink, fontSize: 13, fontWeight: 800, cursor: 'pointer' };
+    var status = !cur ? '' : cur.letter
+      ? tr('stem.cyberdefense.viz_tiles_letter', 'Letter') + ' ' + (idx + 1) + ' ' + tr('stem.cyberdefense.viz_tiles_of', 'of') + ' ' + rows.length + ': ' + cur.from + ' → ' + cur.to
+      : tr('stem.cyberdefense.viz_tiles_same', 'This one is not a letter, so it stays the same.');
+    return el('div', { 'data-cd-fig': 'cipher-tiles', style: { marginTop: 10 } },
+      el('div', { style: { color: pal.soft, fontSize: 12, fontWeight: 800, marginBottom: 4 } }, o.encode ? tr('stem.cyberdefense.viz_tiles_title_enc', 'Your message, letter by letter (top: plain, bottom: coded)') : tr('stem.cyberdefense.viz_tiles_title_dec', 'Your message, letter by letter (top: coded, bottom: plain)')),
+      rows.length === 0
+        ? el('div', { style: { color: pal.soft, fontSize: 13, padding: '6px 0' } }, tr('stem.cyberdefense.viz_tiles_empty', 'Type a message below to watch each letter change.'))
+        : el('div', { role: 'img', 'aria-label': rows.map(function(r) { return r.from + ' ' + r.to; }).join(', '), style: { display: 'flex', flexWrap: 'wrap', gap: 2 } }, tiles),
+      o.trace.more > 0 ? el('div', { style: { color: pal.soft, fontSize: 12, marginTop: 2 } }, '+ ' + o.trace.more + ' ' + tr('stem.cyberdefense.viz_tiles_more', 'more characters (the output box below has them all)')) : null,
+      rows.length > 0 ? el('div', { style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 8 } },
+        el('button', { type: 'button', style: btn, disabled: idx <= 0, 'aria-label': tr('stem.cyberdefense.viz_tiles_prev', 'Previous letter'), onClick: function() { o.onStep(idx - 1); } }, '◀'),
+        el('button', { type: 'button', style: btn, disabled: idx >= rows.length - 1, 'aria-label': tr('stem.cyberdefense.viz_tiles_next', 'Next letter'), onClick: function() { o.onStep(idx + 1); } }, tr('stem.cyberdefense.viz_tiles_next_short', 'Next') + ' ▶'),
+        el('span', { role: 'status', 'aria-live': 'polite', style: { color: pal.ink, fontSize: 13, fontWeight: 700 } }, status)) : null);
+  }
+  // XOR, one byte: where the key bit is 1 the bit flips.
+  function cdvXorBits(el, o) {
+    var pal = _cdvPal(o.isHC);
+    var t = o.trace, idx = o.idx, b = t.bytes[idx];
+    var btn = { minWidth: 44, minHeight: 44, padding: '0 12px', borderRadius: 8, border: '1px solid ' + pal.line, background: pal.chip, color: pal.ink, fontSize: 13, fontWeight: 800, cursor: 'pointer' };
+    if (!b) {
+      return _cdvFrame(el, pal, 'xor-bits', tr('stem.cyberdefense.viz_xor_title', 'XOR, one byte at a time'), tr('stem.cyberdefense.viz_xor_title', 'XOR, one byte at a time'), o.note || tr('stem.cyberdefense.viz_xor_empty', 'Type a message below to see its bits.'), []);
+    }
+    var topBits = o.encode ? b.plainBits : b.codedBits, botBits = o.encode ? b.codedBits : b.plainBits;
+    var topVal = o.encode ? b.plain : b.coded, botVal = o.encode ? b.coded : b.plain;
+    function cells(bits, color, bold) {
+      return bits.split('').map(function(bit, i) {
+        var flip = t.keyBits.charAt(i) === '1';
+        return el('span', { key: i, style: { width: 26, height: 28, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontFamily: CDV_MONO, fontSize: 16, fontWeight: bold ? 900 : 700, color: color, borderLeft: flip ? '2px solid ' + pal.key : '2px solid transparent', borderRight: flip ? '2px solid ' + pal.key : '2px solid transparent', background: flip && !pal.hc ? 'rgba(252,211,77,0.1)' : 'transparent', boxSizing: 'border-box' } }, bit);
+      });
+    }
+    function line(key, label, bits, color, value, bold) {
+      return el('div', { key: key, 'data-cd-xor-row': key, 'data-cd-bits': bits, style: { display: 'flex', alignItems: 'center', flexWrap: 'nowrap' } },
+        el('span', { style: { flex: '0 0 78px', fontSize: 12, fontWeight: 800, color: pal.soft } }, label),
+        cells(bits, color, bold),
+        el('span', { style: { marginLeft: 6, fontSize: 12, color: pal.soft, whiteSpace: 'nowrap' } }, value));
+    }
+    var same = topBits.split('').map(function(bit, i) { return bit === botBits.charAt(i) ? '=' : '≠'; }).join('');
+    var plainName = b.ch ? '“' + b.ch + '”' : '';
+    return _cdvFrame(el, pal, 'xor-bits',
+      tr('stem.cyberdefense.viz_xor_aria', 'XOR bits.') + ' ' + topBits + ' XOR ' + t.keyBits + ' = ' + botBits + '.',
+      tr('stem.cyberdefense.viz_xor_title', 'XOR, one byte at a time'),
+      tr('stem.cyberdefense.viz_xor_sub', 'Every letter is stored as 8 bits (a byte).'), [
+        el('div', { key: 'g', style: { overflowX: 'auto' } },
+          line('top', o.encode ? tr('stem.cyberdefense.viz_xor_plain', 'Plain byte') : tr('stem.cyberdefense.viz_xor_coded', 'Coded byte'), topBits, o.encode ? pal.plain : pal.key, '= ' + topVal + (o.encode && plainName ? ' ' + plainName : ''), false),
+          line('key', tr('stem.cyberdefense.viz_xor_key', 'Key') + ' ' + t.key, t.keyBits, pal.ink, '= ' + t.key, false),
+          el('div', { key: 'rule', style: { marginLeft: 78, width: 208, borderTop: '2px solid ' + pal.ink } }),
+          line('bot', o.encode ? tr('stem.cyberdefense.viz_xor_coded', 'Coded byte') : tr('stem.cyberdefense.viz_xor_plain', 'Plain byte'), botBits, o.encode ? pal.key : pal.plain, '= ' + botVal + (!o.encode && plainName ? ' ' + plainName : ''), true),
+          line('cmp', tr('stem.cyberdefense.viz_xor_changed', 'Changed?'), same, pal.soft, '', false)),
+        el('div', { key: 'r', style: { color: pal.soft, fontSize: 12, lineHeight: 1.5, marginTop: 6 } }, tr('stem.cyberdefense.viz_xor_rule', 'Where the key has a 1 (boxed columns), the bit flips. Where the key has a 0, the bit stays. Doing it twice with the same key brings the byte back.')),
+        el('div', { key: 's', style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 8 } },
+          el('button', { type: 'button', style: btn, disabled: idx <= 0, 'aria-label': tr('stem.cyberdefense.viz_xor_prev', 'Previous byte'), onClick: function() { o.onStep(idx - 1); } }, '◀'),
+          el('button', { type: 'button', style: btn, disabled: idx >= t.bytes.length - 1, 'aria-label': tr('stem.cyberdefense.viz_xor_next', 'Next byte'), onClick: function() { o.onStep(idx + 1); } }, tr('stem.cyberdefense.viz_tiles_next_short', 'Next') + ' ▶'),
+          el('span', { role: 'status', 'aria-live': 'polite', style: { color: pal.ink, fontSize: 13, fontWeight: 700 } }, tr('stem.cyberdefense.viz_xor_byte', 'Byte') + ' ' + (idx + 1) + ' ' + tr('stem.cyberdefense.viz_tiles_of', 'of') + ' ' + t.total + ': ' + topVal + ' → ' + botVal)),
+        o.note ? el('div', { key: 'n', style: { color: pal.soft, fontSize: 12, lineHeight: 1.5, marginTop: 6 } }, o.note) : null
+      ]);
+  }
+
+  // 4. Traffic Analyzer: who talks to whom. One line per captured packet,
+  //    numbered like the table; thickness = bytes; the dashes move sender -> receiver.
+  //    Nothing here reads `suspicious` until the student has submitted.
+  function cdvNetMap(el, o) {
+    var pal = _cdvPal(o.isHC);
+    var map = cdNetMap(o.packets);
+    var L = cdNetLayout(map);
+    var flagged = o.flagged || [];
+    var revealed = !!o.revealed;
+    function linkColor(l) { return revealed ? (l.suspicious ? pal.bad : pal.ok) : (flagged.indexOf(l.id) !== -1 ? pal.warn : pal.plain); }
+    function box(b, side) {
+      var nd = b.node, lines = [];
+      if (nd.out.length) lines.push('→ #' + nd.out.map(function(l) { return l.n; }).join(','));
+      if (nd.inn.length) lines.push('← ' + cdNetArrivalLabel(nd));
+      return el('g', { key: side + nd.ip, 'data-cd-node': nd.ip, 'data-cd-side': nd.side },
+        el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 7, fill: pal.node, stroke: side === 'in' ? pal.plain : pal.key, strokeWidth: 1.5 }),
+        el('text', { x: b.x + 7, y: b.y + 19, fill: pal.ink, style: { fontSize: '12.5px', fontWeight: 800, fontFamily: CDV_MONO } }, nd.ip),
+        lines.map(function(t, i) { return el('text', { key: i, x: b.x + 7, y: b.y + 35 + i * 16, fill: pal.soft, style: { fontSize: '12.5px', fontWeight: 600 } }, t); }));
+    }
+    var links = L.paths.map(function(p) {
+      var l = p.link, col = linkColor(l), isFl = flagged.indexOf(l.id) !== -1;
+      var e = p.end, d = p.dir;
+      return el('g', { key: 'l' + l.n, 'data-cd-link': l.n, 'data-cd-width': l.width, 'data-cd-flag': isFl ? 'yes' : 'no' },
+        el('path', { d: p.d1, fill: 'none', stroke: col, strokeWidth: l.width, strokeLinecap: 'round', opacity: 0.8 }),
+        el('path', { d: p.d2, fill: 'none', stroke: col, strokeWidth: l.width, strokeLinecap: 'round', opacity: 0.8 }),
+        el('path', { className: 'cdv-flow', d: p.d1, fill: 'none', stroke: pal.hc ? '#000000' : '#020617', strokeWidth: Math.max(1.2, l.width * 0.5), strokeDasharray: '3 13', strokeLinecap: 'round' }),
+        el('path', { className: 'cdv-flow', d: p.d2, fill: 'none', stroke: pal.hc ? '#000000' : '#020617', strokeWidth: Math.max(1.2, l.width * 0.5), strokeDasharray: '3 13', strokeLinecap: 'round' }),
+        el('polygon', { points: (e.x - 8 * d) + ',' + (e.y - 5) + ' ' + e.x + ',' + e.y + ' ' + (e.x - 8 * d) + ',' + (e.y + 5), fill: col }));
+    });
+    // Number badges are drawn after every line, so no line can cover a number.
+    var badges = L.paths.map(function(p) {
+      var l = p.link, col = linkColor(l), isFl = flagged.indexOf(l.id) !== -1;
+      var diamond = revealed && l.suspicious;
+      return el('g', { key: 'b' + l.n, 'data-cd-badge': l.n, 'data-cd-shape': diamond ? 'diamond' : 'circle' },
+        isFl ? el('circle', { cx: p.badge.x, cy: p.badge.y, r: 13.5, fill: 'none', stroke: pal.warn, strokeWidth: 2, strokeDasharray: '4 3' }) : null,
+        diamond
+          ? el('rect', { x: p.badge.x - 9, y: p.badge.y - 9, width: 18, height: 18, transform: 'rotate(45 ' + p.badge.x + ' ' + p.badge.y + ')', fill: pal.hc ? '#000000' : '#020617', stroke: col, strokeWidth: 2 })
+          : el('circle', { cx: p.badge.x, cy: p.badge.y, r: 10, fill: pal.hc ? '#000000' : '#020617', stroke: col, strokeWidth: 2 }),
+        el('text', { x: p.badge.x, y: p.badge.y, textAnchor: 'middle', dominantBaseline: 'central', fill: pal.ink, style: { fontSize: '12.5px', fontWeight: 900 } }, String(l.n)));
+    });
+    var n = map.links.length;
+    var aria = n === 0
+      ? tr('stem.cyberdefense.viz_net_aria_idle', 'Network map. No packets yet. Start a capture to see who talks to whom.')
+      : tr('stem.cyberdefense.viz_net_aria', 'Network map of the capture.') + ' ' + map.links.map(function(l) {
+          return '#' + l.n + ' ' + l.proto + ' ' + l.src + ' ' + tr('stem.cyberdefense.viz_net_to', 'to') + ' ' + l.dst + (l.port ? ' ' + tr('stem.cyberdefense.viz_net_port', 'port') + ' ' + l.port : '') + ', ' + l.size + ' ' + tr('stem.cyberdefense.viz_net_bytes', 'bytes') + (flagged.indexOf(l.id) !== -1 ? ', ' + tr('stem.cyberdefense.viz_net_flagged', 'flagged by you') : '') + (revealed ? ', ' + (l.suspicious ? tr('stem.cyberdefense.viz_net_susp', 'suspicious') : tr('stem.cyberdefense.viz_net_expected', 'expected')) : '');
+        }).join('. ') + '.';
+    var R = L.router;
+    var svg = el('svg', { viewBox: '0 0 ' + L.width + ' ' + L.height, role: 'img', 'aria-label': aria, 'data-cd-net-links': n, style: { display: 'block', width: '100%', maxWidth: 560, height: 'auto', margin: '0 auto' } },
+      el('text', { x: 4, y: 20, fill: pal.plain, style: { fontSize: '13px', fontWeight: 900 } }, tr('stem.cyberdefense.viz_net_inside', 'Your network')),
+      el('text', { x: 356, y: 20, textAnchor: 'end', fill: pal.key, style: { fontSize: '13px', fontWeight: 900 } }, tr('stem.cyberdefense.viz_net_outside', 'Internet')),
+      n === 0 ? el('text', { x: 180, y: R.y + 44, textAnchor: 'middle', fill: pal.soft, style: { fontSize: '13px', fontWeight: 700 } }, tr('stem.cyberdefense.viz_net_idle', 'Start a capture to see who talks to whom.')) : null,
+      links,
+      L.inside.map(function(b) { return box(b, 'in'); }),
+      L.outside.map(function(b) { return box(b, 'out'); }),
+      el('circle', { cx: R.x, cy: R.y, r: R.r, fill: pal.node, stroke: pal.ink, strokeWidth: 2 }),
+      el('path', { d: 'M ' + (R.x - 9) + ' ' + R.y + ' H ' + (R.x + 9) + ' M ' + (R.x + 4) + ' ' + (R.y - 5) + ' L ' + (R.x + 9) + ' ' + R.y + ' L ' + (R.x + 4) + ' ' + (R.y + 5) + ' M ' + (R.x - 4) + ' ' + (R.y - 5) + ' L ' + (R.x - 9) + ' ' + R.y + ' L ' + (R.x - 4) + ' ' + (R.y + 5), fill: 'none', stroke: pal.ink, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+      el('text', { x: R.x, y: R.y + R.r + 15, textAnchor: 'middle', fill: pal.ink, style: { fontSize: '12.5px', fontWeight: 800, paintOrder: 'stroke', stroke: pal.hc ? '#000000' : '#020617', strokeWidth: 3 } }, tr('stem.cyberdefense.viz_net_router', 'Router')),
+      badges);
+    var key = function(k, shape, text) { return el('span', { key: k, style: { display: 'inline-flex', alignItems: 'center', gap: 5, marginRight: 12, whiteSpace: 'nowrap' } }, shape, text); };
+    var dot = function(border, extra) { return el('span', { 'aria-hidden': true, style: Object.assign({ display: 'inline-block', width: 12, height: 12, borderRadius: '50%', border: border, boxSizing: 'border-box' }, extra || {}) }); };
+    var legend = el('div', { style: { padding: '6px 12px 10px', color: pal.soft, fontSize: 12, lineHeight: 1.7 } },
+      key('a', dot('2px solid ' + pal.plain), tr('stem.cyberdefense.viz_net_key_num', 'numbered packet (same number as the table)')),
+      key('b', el('span', { 'aria-hidden': true, style: { display: 'inline-block', width: 22, height: 6, borderRadius: 3, background: pal.plain } }), tr('stem.cyberdefense.viz_net_key_size', 'thicker line = more bytes')),
+      key('c', dot('2px dashed ' + pal.warn), tr('stem.cyberdefense.viz_net_key_flag', 'dashed ring = you flagged it')),
+      revealed ? key('d', dot('2px solid ' + pal.bad, { borderRadius: 0, transform: 'rotate(45deg)' }), tr('stem.cyberdefense.viz_net_key_susp', 'diamond = suspicious')) : null,
+      revealed ? key('e', dot('2px solid ' + pal.ok), tr('stem.cyberdefense.viz_net_key_ok', 'circle = expected')) : null);
+    return _cdvFrame(el, pal, 'net-map', tr('stem.cyberdefense.viz_net_title', 'Who is talking to whom?'), tr('stem.cyberdefense.viz_net_title', 'Who is talking to whom?'), n ? tr('stem.cyberdefense.viz_net_sub', 'One line for each packet. The dashes move from sender to receiver.') : null, [svg, legend], 0);
+  }
+
+  // 5. Defense Metrics: the student's own logged observations as bars.
+  //    No band lines and no "weakest" highlight: finding where the outcome
+  //    changes is the student's job.
+  function cdvDefenseLog(el, o) {
+    var pal = _cdvPal(o.isHC);
+    var log = Array.isArray(o.log) ? o.log.slice(0, 8) : [];
+    function num(v) { v = Number(v); return isFinite(v) ? Math.max(0, Math.min(100, v)) : 0; }
+    var cards = log.map(function(row, i) {
+      var vals = [{ k: 'D', v: num(row && row.d) }, { k: 'R', v: num(row && row.r) }, { k: 'T', v: num(row && row.t) }];
+      return el('div', { key: i, 'data-cd-log': i, style: { flex: '0 0 auto', width: 96, padding: '6px 6px 4px', borderRadius: 8, border: '1px solid ' + pal.line, background: pal.chip } },
+        el('div', { style: { color: pal.soft, fontSize: 12, fontWeight: 800 } }, '#' + (i + 1)),
+        el('div', { style: { display: 'flex', alignItems: 'flex-end', gap: 6, height: 64, borderBottom: '2px solid ' + pal.ink, marginTop: 2 } },
+          vals.map(function(c) {
+            return el('div', { key: c.k, style: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', height: '100%' } },
+              el('span', { style: { fontSize: 12, color: pal.ink, lineHeight: 1.1 } }, String(c.v)),
+              el('div', { 'data-cd-log-bar': c.k, 'data-cd-val': c.v, style: { width: '100%', height: Math.round(c.v * 0.48) + 'px', minHeight: 1, background: pal.plain, borderRadius: '3px 3px 0 0' } }));
+          })),
+        el('div', { style: { display: 'flex', gap: 6 } }, vals.map(function(c) { return el('span', { key: c.k, style: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: 800, color: pal.soft } }, c.k); })),
+        el('div', { style: { marginTop: 2, fontSize: 12, fontWeight: 800, color: pal.ink, textTransform: 'capitalize', textAlign: 'center' } }, String((row && row.st) || '')));
+    });
+    return el('div', { 'data-cd-fig': 'defense-log', role: 'img', 'aria-label': tr('stem.cyberdefense.viz_log_aria', 'Bar chart of your logged observations.') + ' ' + log.map(function(row, i) { return '#' + (i + 1) + ': D ' + num(row && row.d) + ', R ' + num(row && row.r) + ', T ' + num(row && row.t) + ', ' + String((row && row.st) || ''); }).join('. '), style: { marginBottom: 8 } },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } }, cards),
+      el('div', { style: { color: pal.soft, fontSize: 12, marginTop: 4 } }, tr('stem.cyberdefense.viz_log_key', 'D = detection, R = response speed, T = staff training. Compare the bars with the outcome under each one.')));
+  }
+
   var _cyberPureExport = _cyberDeepFreeze({
     caesarCipher: caesarCipher,
     atbashCipher: atbashCipher,
@@ -1131,6 +1785,11 @@
     computeEntropyLab: computeEntropyLab,
     computeChiSquaredShifts: computeChiSquaredShifts,
     computeDefenseInDepth: computeDefenseInDepth,
+    cdSplitHost: cdSplitHost, cdParseAddress: cdParseAddress, cdParseLink: cdParseLink, cdEmailTrace: cdEmailTrace, cdHeaderSummary: cdHeaderSummary,
+    cdCipherPairs: cdCipherPairs, cdWheelSlots: cdWheelSlots, cdWheelLetterAt: cdWheelLetterAt, cdTraceMessage: cdTraceMessage, cdXorTrace: cdXorTrace,
+    cdGuessWords: cdGuessWords, cdTimeMarks: cdTimeMarks, cdPasswordPicture: cdPasswordPicture, PW_LEN_STEPS: PW_LEN_STEPS, PW_BIT_STEPS: PW_BIT_STEPS, PW_GUESSES_PER_SEC: PW_GUESSES_PER_SEC,
+    cdIsInsideIp: cdIsInsideIp, cdNetWidth: cdNetWidth, cdNetMap: cdNetMap, cdNetArrivalLabel: cdNetArrivalLabel, cdNetLayout: cdNetLayout,
+    figures: { emailTrace: cdvEmailTrace, password: cdvPasswordFigure, wheel: cdvCipherWheel, tiles: cdvMessageTiles, xorBits: cdvXorBits, netMap: cdvNetMap, defenseLog: cdvDefenseLog },
     buildOfflineCyberCoachReply: buildOfflineCyberCoachReply,
     screenCrisis: _cyberScreenCrisis,
     fenceInput: _cyberFence
@@ -1236,7 +1895,9 @@
           // challenge rotates with phishScore + caesarShift, so a single global
           // flag leaked "solved" onto challenges the student never decoded.
           var solvedCiphers = (d.solvedCiphers && typeof d.solvedCiphers === 'object' && !Array.isArray(d.solvedCiphers)) ? d.solvedCiphers : {};
-          var difficulty      = _cdOneOf(d.difficulty, ['easy', 'medium', 'rookie', 'threatHunter'], 'medium');
+          // 'hard' is what the Hard button stores. It was missing here, so the
+          // button fell back to Medium and the 6 hard emails never appeared.
+          var difficulty      = _cdOneOf(d.difficulty, ['easy', 'medium', 'hard', 'rookie', 'threatHunter'], 'medium');
           var pwChallengeDone = d.pwChallengeDone || false;
           var phishMode       = _cdOneOf(d.phishMode, ['investigate', 'triage'], 'investigate');
           var cluesFound      = Array.isArray(d.cluesFound) ? d.cluesFound : [];
@@ -1975,7 +2636,7 @@
             // Predictable patterns (repeats, sequences, keyboard walks, common
             // words incl. leetspeak, suffixes on a word) cap the score too.
             var score = analysis.score;
-            var labels = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong', 'Excellent'];
+            var labels = PW_LABELS;
             var colors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#8b5cf6'];
             var patternReasons = analysis.patterns.map(describePasswordPattern);
             return { score: score, label: labels[score], color: colors[score], entropy: Math.round(entropy), crackTime: crackTime, patterns: patternReasons, checks: { length: len, hasLower: hasLower, hasUpper: hasUpper, hasDigit: hasDigit, hasSymbol: hasSymbol, isCommon: isCommon, poolSize: poolSize, hasPattern: patternReasons.length > 0 } };
@@ -4314,7 +4975,8 @@
                     el('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
                       el('div', null,
                         el('span', { style: { color: '#94a3b8' } }, 'Return-Path: '),
-                        el('span', { style: { color: activeEmail.isPhish && (activeEmail.from.indexOf('g00gle') !== -1 || activeEmail.from.indexOf('win-big') !== -1 || activeEmail.from.indexOf('paypa1') !== -1 || activeEmail.from.indexOf('sarah') !== -1 || activeEmail.from.indexOf('support-portal') !== -1) ? '#fb7185' : '#e2e8f0', fontWeight: activeEmail.isPhish ? 'bold' : 'normal' } }, activeEmail.headers.returnPath)
+                        el('span', { style: { color: cdHeaderSummary(activeEmail).returnSameSite ? '#e2e8f0' : '#fb7185', fontWeight: cdHeaderSummary(activeEmail).returnSameSite ? 'normal' : 'bold' } }, activeEmail.headers.returnPath),
+                        el('span', { style: { color: '#cbd5e1' } }, cdHeaderSummary(activeEmail).returnSameSite ? tr('stem.cyberdefense.viz_hdr_rp_same', '  (= the sender\u2019s site)') : tr('stem.cyberdefense.viz_hdr_rp_diff', '  (\u2260 not the sender\u2019s site)'))
                       ),
                       el('div', null,
                         el('span', { style: { color: '#94a3b8' } }, 'SPF-Status:   '),
@@ -4348,9 +5010,14 @@
                       )
                     ),
                     el('div', { style: { marginTop: 8, fontSize: 10, color: '#94a3b8', borderTop: '1px dashed rgba(255,255,255,0.06)', paddingTop: 6 } },
-                      activeEmail.isPhish ? 
-                      '\u26A0\uFE0F Domain mismatch or cryptographic signature failure detected. Check Return-Path alignment!' : 
-                      '\u2705 Cryptographic validation and SPF checks passed. Domain is verified.'
+                      (function() {
+                        // Built from the header values, never from the answer key.
+                        var hs = cdHeaderSummary(activeEmail);
+                        if (hs.allClear) return tr('stem.cyberdefense.viz_hdr_pass', 'All three checks passed, and the Return-Path is on the sender\u2019s site. So this mail really came from that site\u2019s mail system. That does not prove the writer is who they say.');
+                        return (hs.failed.length ? tr('stem.cyberdefense.viz_hdr_failed', 'Did not pass:') + ' ' + hs.failed.join(', ') + '. ' : tr('stem.cyberdefense.viz_hdr_all_passed', 'All three checks passed.') + ' ') +
+                          (hs.returnSameSite ? '' : tr('stem.cyberdefense.viz_hdr_rp_note', 'The Return-Path is on a different site from the sender\u2019s address.') + ' ') +
+                          tr('stem.cyberdefense.viz_hdr_compare', 'Weigh this with the other clues.');
+                      })()
                     )
                   ),
                   // Email body with clue buttons
@@ -4381,6 +5048,11 @@
                     )
                   )
                 ),
+
+                // Address trace: what the email shows, split into its parts. Investigation
+                // Mode shows it while investigating; the timed Inbox Triage drill shows it
+                // only in the recap, after the verdict. It never reads isPhish.
+                (phishMode === 'investigate' || !!phishAnswer) && cdvEmailTrace(el, { email: activeEmail, showHeaders: showHeaders, answered: !!phishAnswer, isHC: !!(ctx && ctx.isContrast) }),
 
                 // Evidence Board (investigation mode only, shows when clues found)
                 phishMode === 'investigate' && cluesFound.length > 0 && !phishAnswer && el('div', { style: { margin: '12px 0', padding: '12px 16px', borderRadius: 10, background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)' } },
@@ -4529,82 +5201,25 @@
                   el('div', { role: 'meter', 'aria-label': tr('stem.cyberdefense.sample_strength', 'Sample strength'), 'aria-valuemin': 0, 'aria-valuemax': 5, 'aria-valuenow': pwStrength.score, 'aria-valuetext': pwInput ? pwStrength.label : tr('stem.cyberdefense.empty', 'Empty'), style: { width: '100%', height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.06)', overflow: 'hidden' } },
                     el('div', { style: { width: (pwStrength.score / 5 * 100) + '%', height: '100%', borderRadius: 5, background: pwStrength.color, transition: 'all 0.5s ease-out', boxShadow: '0 0 10px ' + pwStrength.color + '60' } })
                   ),
-                  (function () {
-                    var isHC = !!(ctx && ctx.isContrast);
-                    var estBits = pwInput ? Math.min(100, Math.max(0, Math.round(pwStrength.entropy || (pwStrength.score * 16)))) : 0;
-                    var markerX = 16 + (estBits / 100) * 528;
-                    return el('div', { style: { marginTop: 10, padding: '10px 12px', borderRadius: 10, background: isHC ? '#000000' : 'rgba(2,6,23,0.48)', border: isHC ? '1px solid #ffff00' : '1px solid rgba(148,163,184,0.22)' } },
-                      el('svg', {
-                        viewBox: '0 0 560 72', width: '100%', role: 'img',
-                        'aria-label': tr('stem.cyberdefense.entropy_gauge_aria', 'Password entropy scale from 0 to 100 bits across four resistance zones') + ': ' + estBits + ' ' + tr('stem.cyberdefense.bits_label', 'bits'),
-                        style: { display: 'block', width: '100%', height: 'auto' }
-                      },
-                        el('defs', null,
-                          el('linearGradient', { id: 'cyberd-ent-bg', x1: '0', y1: '0', x2: '0', y2: '1' },
-                            el('stop', { offset: '0%', stopColor: '#020617' }),
-                            el('stop', { offset: '100%', stopColor: '#0f172a' })
-                          ),
-                          el('linearGradient', { id: 'cyberd-ent-weak', x1: '0', y1: '0', x2: '0', y2: '1' },
-                            el('stop', { offset: '0%', stopColor: '#f87171', stopOpacity: 0.52 }),
-                            el('stop', { offset: '100%', stopColor: '#991b1b', stopOpacity: 0.34 })
-                          ),
-                          el('linearGradient', { id: 'cyberd-ent-fair', x1: '0', y1: '0', x2: '0', y2: '1' },
-                            el('stop', { offset: '0%', stopColor: '#fbbf24', stopOpacity: 0.48 }),
-                            el('stop', { offset: '100%', stopColor: '#92400e', stopOpacity: 0.3 })
-                          ),
-                          el('linearGradient', { id: 'cyberd-ent-strong', x1: '0', y1: '0', x2: '0', y2: '1' },
-                            el('stop', { offset: '0%', stopColor: '#38bdf8', stopOpacity: 0.46 }),
-                            el('stop', { offset: '100%', stopColor: '#075985', stopOpacity: 0.28 })
-                          ),
-                          el('linearGradient', { id: 'cyberd-ent-resil', x1: '0', y1: '0', x2: '0', y2: '1' },
-                            el('stop', { offset: '0%', stopColor: '#34d399', stopOpacity: 0.5 }),
-                            el('stop', { offset: '100%', stopColor: '#065f46', stopOpacity: 0.3 })
-                          )
-                        ),
-                        // Recessed dark-field telemetry chassis
-                        el('rect', { x: 4, y: 2, width: 552, height: 68, rx: 9, fill: isHC ? '#000000' : 'url(#cyberd-ent-bg)', stroke: isHC ? '#ffff00' : 'rgba(56,189,248,0.2)', strokeWidth: 1 }),
-                        // Fine telemetry bit calibration ticks
-                        [0, 28, 48, 70, 100].map(function (bt) {
-                          var tx = 16 + (bt / 100) * 528;
-                          return el('line', { key: 'bt-' + bt, x1: tx, y1: 18, x2: tx, y2: 45, stroke: isHC ? '#ffff00' : 'rgba(148,163,184,0.28)', strokeWidth: 1, strokeDasharray: '2 2' });
-                        }),
-                        // Resistance zones with luminous specular top bevels
-                        el('rect', { x: 16, y: 23, width: 148, height: 17, rx: 4, fill: isHC ? '#000000' : 'url(#cyberd-ent-weak)', stroke: isHC ? '#ffff00' : '#f87171', strokeWidth: 1.1 }),
-                        el('rect', { x: 166, y: 23, width: 100, height: 17, rx: 2, fill: isHC ? '#000000' : 'url(#cyberd-ent-fair)', stroke: isHC ? '#ffff00' : '#fbbf24', strokeWidth: 1.1 }),
-                        el('rect', { x: 268, y: 23, width: 120, height: 17, rx: 2, fill: isHC ? '#000000' : 'url(#cyberd-ent-strong)', stroke: isHC ? '#ffff00' : '#38bdf8', strokeWidth: 1.1 }),
-                        el('rect', { x: 390, y: 23, width: 154, height: 17, rx: 4, fill: isHC ? '#000000' : 'url(#cyberd-ent-resil)', stroke: isHC ? '#00ff00' : '#4ade80', strokeWidth: 1.1 }),
-                        !isHC && el('line', { x1: 20, y1: 25, x2: 540, y2: 25, stroke: '#ffffff', strokeWidth: 0.9, opacity: 0.25 }),
-                        el('text', { x: 90, y: 58, textAnchor: 'middle', fill: isHC ? '#ffff00' : '#fca5a5', style: { fontSize: '10px', fontWeight: 700 } }, tr('stem.cyberdefense.tier_weak', '<28b Weak')),
-                        el('text', { x: 216, y: 58, textAnchor: 'middle', fill: isHC ? '#ffff00' : '#fde68a', style: { fontSize: '10px', fontWeight: 700 } }, tr('stem.cyberdefense.tier_fair', '28–48b Fair')),
-                        el('text', { x: 328, y: 58, textAnchor: 'middle', fill: isHC ? '#ffff00' : '#7dd3fc', style: { fontSize: '10px', fontWeight: 700 } }, tr('stem.cyberdefense.tier_strong', '48–70b Strong')),
-                        el('text', { x: 467, y: 58, textAnchor: 'middle', fill: isHC ? '#00ff00' : '#86efac', style: { fontSize: '10px', fontWeight: 700 } }, tr('stem.cyberdefense.tier_resilient', '70b+ Resilient')),
-                        pwInput && el('g', null,
-                          !isHC && el('rect', { x: 16, y: 23, width: Math.max(2, markerX - 16), height: 17, rx: 4, fill: pwStrength.color, opacity: 0.16 }),
-                          // Dual-pass luminous needle + glossy beacon indicator
-                          !isHC && el('line', { className: 'cyberd-needle-pulse', x1: markerX, y1: 14, x2: markerX, y2: 43, stroke: pwStrength.color, strokeWidth: 6.5, opacity: 0.3, strokeLinecap: 'round' }),
-                          el('line', { x1: markerX, y1: 14, x2: markerX, y2: 43, stroke: isHC ? '#00ff00' : '#ffffff', strokeWidth: 2.4, strokeLinecap: 'round' }),
-                          el('polygon', { points: (markerX - 6) + ',9 ' + (markerX + 6) + ',9 ' + markerX + ',17', fill: isHC ? '#00ff00' : pwStrength.color, stroke: '#ffffff', strokeWidth: 1 }),
-                          !isHC && el('circle', { className: 'cyberd-shield-ripple', cx: markerX, cy: 31.5, r: 6.5, fill: 'none', stroke: pwStrength.color, strokeWidth: 1.2 }),
-                          el('circle', { cx: markerX, cy: 31.5, r: 3.4, fill: isHC ? '#00ff00' : pwStrength.color, stroke: '#ffffff', strokeWidth: 1.2 }),
-                          el('text', { x: Math.min(510, Math.max(52, markerX)), y: 12, textAnchor: 'middle', fill: isHC ? '#ffff00' : '#f8fafc', style: { fontSize: '10px', fontWeight: 900 } }, estBits + 'b')
-                        )
-                      ),
-                      el('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
-                        el('span', { style: { fontSize: 10, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase' } }, tr('stem.cyberdefense.compare_samples', 'Compare demo samples:')),
-                        [
-                          { id: 'weak', label: tr('stem.cyberdefense.sample_weak_lbl', 'Predictable (8 chars)'), sample: 'abc12345' },
-                          { id: 'passphrase', label: tr('stem.cyberdefense.sample_phrase_lbl', '4-word passphrase'), sample: 'maple-orbit-candle-reef' },
-                          { id: 'long', label: tr('stem.cyberdefense.sample_long_lbl', 'Long mixed sample'), sample: 'K9#river!Mint42$plume' }
-                        ].map(function (sp) {
-                          return el('button', {
-                            key: sp.id, type: 'button',
-                            onClick: function () { setPasswordSample(sp.sample, { pwShowPassword: true, pwBruteAnim: null, pwBreachResult: null }); },
-                            style: { padding: '4px 9px', borderRadius: 999, border: '1px solid rgba(129,140,248,0.35)', background: 'rgba(99,102,241,0.14)', color: '#c7d2fe', fontSize: 10.5, fontWeight: 700, cursor: 'pointer' }
-                          }, sp.label);
-                        })
-                      )
-                    );
-                  })(),
+                  // Search-space picture: the sample split the way the scorer splits it, then
+                  // two bars on one scale (all-random vs after the pattern checks).
+                  cdvPasswordFigure(el, {
+                    sample: pwInput, show: pwShowPassword, isHC: !!(ctx && ctx.isContrast), labels: PW_LABELS,
+                    extra: el('div', { key: 'demo', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 10 } },
+                      el('span', { style: { fontSize: 12, fontWeight: 800, color: '#cbd5e1' } }, tr('stem.cyberdefense.compare_samples', 'Compare demo samples:')),
+                      [
+                        { id: 'weak', label: tr('stem.cyberdefense.sample_weak_lbl', 'Predictable (8 chars)'), sample: 'abc12345' },
+                        { id: 'passphrase', label: tr('stem.cyberdefense.sample_phrase_lbl', '4-word passphrase'), sample: 'maple-orbit-candle-reef' },
+                        { id: 'long', label: tr('stem.cyberdefense.sample_long_lbl', 'Long mixed sample'), sample: 'K9#river!Mint42$plume' }
+                      ].map(function (sp) {
+                        return el('button', {
+                          key: sp.id, type: 'button',
+                          onClick: function () { setPasswordSample(sp.sample, { pwShowPassword: true, pwBruteAnim: null, pwBreachResult: null }); },
+                          style: { minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(129,140,248,0.45)', background: 'rgba(99,102,241,0.16)', color: '#e0e7ff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+                        }, sp.label);
+                      })
+                    )
+                  }),
                   // Illustrative search-space estimate
                   el('div', { style: { marginTop: 12, padding: '12px 16px', borderRadius: 10, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' } },
                     el('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 } }, '\u231B Search-space estimate after pattern checks (10B guesses/sec):'),
@@ -4718,90 +5333,34 @@
                     style: { width: 180, minHeight: 44, accentColor: '#6366f1' } }),
                   el('span', { style: { color: '#a5b4fc', fontSize: 16, fontWeight: 900, fontFamily: 'monospace', minWidth: 28, textAlign: 'center' } }, caesarShift)
                 ),
-                // Letter mapping visualization + Interactive Dual-Ring Cipher Wheel SVG
-                cipherMode !== 'xor' && el('div', { style: { marginBottom: 16, padding: 12, borderRadius: 10, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', overflow: 'hidden' } },
-                  el('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 } },
-                    el('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase' } }, tr('stem.cyberdefense.letter_mapping', 'Letter Mapping & Cipher Ring')),
-                    el('div', { style: { color: '#fcd34d', fontSize: 11, fontWeight: 800 } }, cipherMode === 'caesar' ? ('A \u2192 ' + String.fromCharCode((caesarShift % 26) + 65) + ' (+' + caesarShift + ')') : 'A \u2194 Z (Mirror)')
-                  ),
-                  (function () {
-                    var isHC = !!(ctx && ctx.isContrast);
-                    var anchors = [0, 3, 6, 9, 12, 15, 18, 21, 24];
-                    var cx = 110, cy = 82, rOut = 64, rIn = 42;
-                    return el('svg', {
-                      viewBox: '0 0 220 164', width: '100%', role: 'img',
-                      'aria-label': cipherMode === 'caesar'
-                        ? tr('stem.cyberdefense.wheel_caesar_aria', 'Caesar cipher wheel diagram with shift') + ' ' + caesarShift
-                        : tr('stem.cyberdefense.wheel_atbash_aria', 'Atbash mirror cipher wheel diagram reversing A through Z'),
-                      style: { display: 'block', maxWidth: 240, margin: '0 auto 10px', height: 'auto' }
-                    },
-                      el('defs', null,
-                        el('radialGradient', { id: 'cyberd-wh-aura', cx: '50%', cy: '50%', r: '50%' },
-                          el('stop', { offset: '0%', stopColor: '#6366f1', stopOpacity: 0.36 }),
-                          el('stop', { offset: '68%', stopColor: '#0f172a', stopOpacity: 0.88 }),
-                          el('stop', { offset: '100%', stopColor: '#020617', stopOpacity: 0.96 })
-                        ),
-                        el('radialGradient', { id: 'cyberd-wh-in', cx: '38%', cy: '32%', r: '68%' },
-                          el('stop', { offset: '0%', stopColor: '#312e81', stopOpacity: 0.72 }),
-                          el('stop', { offset: '100%', stopColor: '#0f172a', stopOpacity: 0.92 })
-                        ),
-                        el('radialGradient', { id: 'cyberd-wh-hub', cx: '35%', cy: '30%', r: '68%' },
-                          el('stop', { offset: '0%', stopColor: '#451a03' }),
-                          el('stop', { offset: '55%', stopColor: '#0b1120' }),
-                          el('stop', { offset: '100%', stopColor: '#020617' })
-                        )
-                      ),
-                      // Outer dark-field telemetry rotor bezel
-                      !isHC && el('circle', { className: 'cyberd-glow-breathe', cx: cx, cy: cy, r: rOut + 15, fill: 'none', stroke: '#38bdf8', strokeWidth: 3.2, opacity: 0.16 }),
-                      el('circle', { cx: cx, cy: cy, r: rOut + 12, fill: isHC ? '#000000' : 'url(#cyberd-wh-aura)', stroke: isHC ? '#ffff00' : 'rgba(148,163,184,0.38)', strokeWidth: 1.5 }),
-                      el('circle', { className: !isHC ? 'cyberd-ring-orbit' : undefined, cx: cx, cy: cy, r: rOut + 8, fill: 'none', stroke: isHC ? '#ffff00' : 'rgba(56,189,248,0.34)', strokeWidth: 1, strokeDasharray: '2 4' }),
-                      // Inner ciphertext rotor ring with dual-pass glow
-                      !isHC && el('circle', { className: 'cyberd-glow-breathe', cx: cx, cy: cy, r: rIn + 10, fill: 'none', stroke: '#818cf8', strokeWidth: 4.5, opacity: 0.22 }),
-                      el('circle', { cx: cx, cy: cy, r: rIn + 10, fill: isHC ? '#000000' : 'url(#cyberd-wh-in)', stroke: isHC ? '#00ff00' : '#818cf8', strokeWidth: 1.6 }),
-                      // Spoke link lines mapping plaintext outer letters to inner ciphertext
-                      anchors.map(function (idx) {
-                        var ang = (idx / 26) * Math.PI * 2 - Math.PI / 2;
-                        var x1 = cx + Math.cos(ang) * (rOut - 8), y1 = cy + Math.sin(ang) * (rOut - 8);
-                        var x2 = cx + Math.cos(ang) * (rIn + 10), y2 = cy + Math.sin(ang) * (rIn + 10);
-                        var isPrimary = idx === 0;
-                        return el('g', { key: 'sp-' + idx },
-                          isPrimary && !isHC && el('line', { className: 'cyberd-glow-breathe', x1: x1, y1: y1, x2: x2, y2: y2, stroke: '#fbbf24', strokeWidth: 4.5, opacity: 0.3, strokeLinecap: 'round' }),
-                          el('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: isPrimary ? (isHC ? '#00ff00' : '#fbbf24') : (isHC ? '#ffff00' : 'rgba(148,163,184,0.28)'), strokeWidth: isPrimary ? 1.8 : 1, strokeDasharray: isPrimary ? undefined : '2 2' })
-                        );
-                      }),
-                      // Center gold/amber hub with specular rim reflection
-                      !isHC && el('circle', { className: 'cyberd-glow-breathe', cx: cx, cy: cy, r: 24, fill: 'none', stroke: '#fbbf24', strokeWidth: 3.5, opacity: 0.22 }),
-                      el('circle', { cx: cx, cy: cy, r: 22, fill: isHC ? '#000000' : 'url(#cyberd-wh-hub)', stroke: isHC ? '#ffff00' : '#fbbf24', strokeWidth: 1.8 }),
-                      !isHC && el('path', { d: 'M' + (cx - 14) + ',' + (cy - 11) + ' A18,18 0 0,1 ' + (cx + 14) + ',' + (cy - 11), fill: 'none', stroke: '#fef3c7', strokeWidth: 1.1, opacity: 0.45, strokeLinecap: 'round' }),
-                      el('text', { x: cx, y: cy + 4, textAnchor: 'middle', fill: isHC ? '#ffff00' : '#fde68a', style: { fontSize: '11px', fontWeight: 900 } }, cipherMode === 'caesar' ? ('+' + caesarShift) : 'A\u2194Z'),
-                      anchors.map(function (idx) {
-                        var ang = (idx / 26) * Math.PI * 2 - Math.PI / 2;
-                        var ox = cx + Math.cos(ang) * rOut, oy = cy + Math.sin(ang) * rOut;
-                        var ix = cx + Math.cos(ang) * rIn, iy = cy + Math.sin(ang) * rIn;
-                        var plainCh = String.fromCharCode(65 + idx);
-                        var mappedCh = cipherMode === 'caesar' ? String.fromCharCode(((idx + caesarShift) % 26) + 65) : String.fromCharCode(90 - idx);
-                        return el('g', { key: 'wh-' + idx },
-                          idx === 0 && !isHC && el('circle', { className: 'cyberd-node-beacon', cx: ix, cy: iy, r: 10.5, fill: 'rgba(251,191,36,0.24)' }),
-                          idx === 0 && el('circle', { cx: ix, cy: iy, r: 8.5, fill: isHC ? '#000000' : 'rgba(251,191,36,0.18)', stroke: isHC ? '#00ff00' : '#fbbf24', strokeWidth: 1 }),
-                          el('text', { x: ox, y: oy + 4, textAnchor: 'middle', fill: isHC ? '#ffff00' : '#e2e8f0', style: { fontSize: '10px', fontWeight: 800, fontFamily: 'monospace' } }, plainCh),
-                          el('text', { x: ix, y: iy + 4, textAnchor: 'middle', fill: idx === 0 ? (isHC ? '#00ff00' : '#fde047') : (isHC ? '#ffff00' : '#a5b4fc'), style: { fontSize: '10px', fontWeight: 900, fontFamily: 'monospace' } }, mappedCh)
-                        );
-                      })
-                    );
-                  })(),
-                  el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 2, justifyContent: 'center' } },
-                    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function(letter, li) {
-                      var mapped;
-                      if (cipherMode === 'caesar') mapped = String.fromCharCode(((li + caesarShift) % 26) + 65);
-                      else mapped = String.fromCharCode(90 - li);
-                      return el('div', { key: li, style: { display: 'flex', flexDirection: 'column', alignItems: 'center', width: 22 } },
-                        el('span', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', fontFamily: 'monospace' } }, letter),
-                        el('span', { style: { fontSize: 8, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, '\u2193'),
-                        el('span', { style: { fontSize: 10, fontWeight: 900, color: '#a5b4fc', fontFamily: 'monospace' } }, mapped)
-                      );
-                    })
-                  )
-                ),
+                // Cipher wheel (all 26 pairs, from the cipher functions) + the student's own
+                // message traced one letter at a time. XOR shows one byte as bits.
+                (function () {
+                  var isHC = !!(ctx && ctx.isContrast);
+                  var pal = _cdvPal(isHC);
+                  function stepTo(n) { upd('cipherTraceIdx', Math.max(0, n)); }
+                  if (cipherMode === 'xor') {
+                    var plainSide = cipherEncode ? cipherInput : (/^\[(Invalid Base64|UTF-8 (en|de)coding)/.test(cipherOutput) ? '' : cipherOutput);
+                    var xt = cdXorTrace(plainSide, 42, 24);
+                    var xi = Math.max(0, Math.min(xt.bytes.length - 1, _cdCount(d.cipherTraceIdx)));
+                    return cdvXorBits(el, { trace: xt, idx: xi, encode: cipherEncode, isHC: isHC, onStep: stepTo,
+                      note: xt.total ? tr('stem.cyberdefense.viz_xor_b64', 'After every byte is changed, the result bytes are written out as Base64 text so they can be shown.') : null });
+                  }
+                  var trace = cdTraceMessage(cipherMode, caesarShift, cipherEncode, cipherInput, 24);
+                  var ti = Math.max(0, Math.min(trace.rows.length - 1, _cdCount(d.cipherTraceIdx)));
+                  var cur = trace.rows[ti];
+                  var plainCh = (cur && cur.letter) ? (cipherEncode ? cur.from : cur.to).toUpperCase() : 'A';
+                  return _cdvFrame(el, pal, 'cipher-wheel',
+                    cipherMode === 'caesar' ? tr('stem.cyberdefense.viz_wheel_group_caesar', 'Caesar cipher wheel and message trace') : tr('stem.cyberdefense.viz_wheel_group_atbash', 'Atbash cipher wheel and message trace'),
+                    tr('stem.cyberdefense.viz_wheel_title', 'Cipher wheel'),
+                    cipherMode === 'caesar' ? tr('stem.cyberdefense.viz_wheel_sub_caesar', 'Move the Shift slider. The inner ring turns.') : tr('stem.cyberdefense.viz_wheel_sub_atbash', 'The inner ring is the alphabet backwards.'), [
+                      cdvCipherWheel(el, { mode: cipherMode, shift: caesarShift, encode: cipherEncode, tracePlain: plainCh, isHC: isHC }),
+                      el('div', { key: 'lg', style: { color: pal.soft, fontSize: 12, lineHeight: 1.5, marginTop: 6, textAlign: 'center' } },
+                        tr('stem.cyberdefense.viz_wheel_rings', 'Outer ring: plain letters. Inner ring: coded letters.') + ' ' +
+                        (cipherEncode ? tr('stem.cyberdefense.viz_wheel_how_enc', 'To encode, find your letter on the outer ring and read the letter under it.') : tr('stem.cyberdefense.viz_wheel_how_dec', 'To decode, find the coded letter on the inner ring and read the letter above it.'))),
+                      cdvMessageTiles(el, { trace: trace, idx: ti, encode: cipherEncode, isHC: isHC, onStep: stepTo })
+                    ]);
+                })(),
                 // Input/Output
                 el('div', { className: 'cyberd-two-column', style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 } },
                   el('div', null,
@@ -5116,132 +5675,16 @@
                   })),
                 el('div', { role: 'note', style: { marginBottom: 14, padding: '10px 12px', borderRadius: 8, background: 'rgba(96,165,250,0.08)', border: '1px solid rgba(96,165,250,0.25)', color: '#bfdbfe', fontSize: 11, lineHeight: 1.55 } },
                   el('strong', null, 'Analyst rule: '), 'one port or protocol is rarely proof. Use several indicators, compare traffic with the organization\'s normal baseline, and treat a flag as a reason to investigate.'),
-                // Live Network Topology, Packet-Flow & Threat-Shield SVG (strictly zero spoilers before submission)
-                (function () {
-                  var isHC = !!(ctx && ctx.isContrast);
-                  var totalPkts = netPackets.length;
-                  var flaggedCount = netFlagged.length;
-                  var encryptedCount = netPackets.filter(function (p) { return p.proto === 'HTTPS'; }).length;
-                  var confirmedThreats = netShowAnswer ? netPackets.filter(function (p) { return p.suspicious; }).length : 0;
-                  var shieldColor = isHC ? '#00ff00' : (netShowAnswer ? (confirmedThreats > 0 ? '#fb7185' : '#34d399') : (flaggedCount > 0 ? '#fbbf24' : '#38bdf8'));
-                  var protoColors = { HTTPS: '#34d399', HTTP: '#fb923c', DNS: '#38bdf8', TCP: '#a78bfa', SMTP: '#f472b6', FTP: '#fbbf24', ICMP: '#94a3b8', NTP: '#94a3b8' };
-                  var lanes = [
-                    { y: 42, label: 'TLS / HTTPS', color: isHC ? '#00ff00' : '#34d399' },
-                    { y: 78, label: 'DNS / App', color: isHC ? '#ffff00' : '#38bdf8' },
-                    { y: 114, label: 'Raw / Ports', color: isHC ? '#ffff00' : '#a78bfa' }
-                  ];
-                  var topologyAria = totalPkts > 0
-                    ? tr('stem.cyberdefense.net_topo_active_aria', 'Network topology telemetry showing LAN workstation, packet-inspection firewall shield, and external endpoints') + ': ' + totalPkts + ' packets, ' + flaggedCount + ' flagged'
-                    : tr('stem.cyberdefense.net_topo_idle_aria', 'Network topology telemetry standby showing LAN workstation, packet-inspection firewall shield, and external endpoints');
-                  return el('div', { style: { marginBottom: 14, borderRadius: 12, overflow: 'hidden', border: isHC ? '2px solid #ffff00' : '1px solid rgba(56,189,248,0.26)', background: isHC ? '#000000' : '#020617' } },
-                    el('svg', { viewBox: '0 0 660 156', width: '100%', role: 'img', 'aria-label': topologyAria, style: { display: 'block', width: '100%', height: 'auto' } },
-                      el('defs', null,
-                        el('radialGradient', { id: 'cyberd-net-bg', cx: '50%', cy: '50%', r: '62%' },
-                          el('stop', { offset: '0%', stopColor: '#0c2340', stopOpacity: 0.92 }),
-                          el('stop', { offset: '65%', stopColor: '#071124', stopOpacity: 0.96 }),
-                          el('stop', { offset: '100%', stopColor: '#020617', stopOpacity: 1 })
-                        ),
-                        el('radialGradient', { id: 'cyberd-net-shield-halo', cx: '50%', cy: '50%', r: '50%' },
-                          el('stop', { offset: '0%', stopColor: shieldColor, stopOpacity: 0.36 }),
-                          el('stop', { offset: '65%', stopColor: shieldColor, stopOpacity: 0.08 }),
-                          el('stop', { offset: '100%', stopColor: shieldColor, stopOpacity: 0 })
-                        ),
-                        el('linearGradient', { id: 'cyberd-net-node', x1: '0', y1: '0', x2: '0', y2: '1' },
-                          el('stop', { offset: '0%', stopColor: '#1e293b' }),
-                          el('stop', { offset: '100%', stopColor: '#0f172a' })
-                        )
-                      ),
-                      // Dark-field cyber-ops telemetry backdrop + tactical grid
-                      el('rect', { x: 0, y: 0, width: 660, height: 156, fill: isHC ? '#000000' : 'url(#cyberd-net-bg)' }),
-                      !isHC && [110, 220, 330, 440, 550].map(function (gx) {
-                        return el('line', { key: 'ngx-' + gx, x1: gx, y1: 12, x2: gx, y2: 144, stroke: 'rgba(56,189,248,0.08)', strokeWidth: 1, strokeDasharray: '3 5' });
-                      }),
-                      !isHC && [42, 78, 114].map(function (gy) {
-                        return el('line', { key: 'ngy-' + gy, x1: 20, y1: gy, x2: 640, y2: gy, stroke: 'rgba(56,189,248,0.07)', strokeWidth: 1 });
-                      }),
-                      // Dual-pass network-link traces + GPU-composited animated packet-flow pulses (LAN -> Firewall Shield -> External Cloud)
-                      lanes.map(function (ln, li) {
-                        var dLeft = 'M 148 78 C 204 78, 218 ' + ln.y + ', 296 ' + ln.y;
-                        var dRight = 'M 364 ' + ln.y + ' C 442 ' + ln.y + ', 456 78, 512 78';
-                        var isThreatFlow = !isHC && netShowAnswer && confirmedThreats > 0 && li === 2;
-                        var pulseCol = isThreatFlow ? '#fb7185' : ln.color;
-                        var flowCls = isThreatFlow ? 'cyberd-pkt-flow-fast' : 'cyberd-pkt-flow';
-                        var flowDelay = (li * -0.65).toFixed(2) + 's';
-                        return el('g', { key: 'lane-' + li },
-                          !isHC && el('path', { className: 'cyberd-glow-breathe', d: dLeft, fill: 'none', stroke: pulseCol, strokeWidth: 5.5, opacity: totalPkts > 0 ? 0.22 : 0.08 }),
-                          el('path', { d: dLeft, fill: 'none', stroke: ln.color, strokeWidth: 1.7, strokeDasharray: totalPkts > 0 ? undefined : '5 4', opacity: totalPkts > 0 ? 0.85 : 0.45 }),
-                          !isHC && totalPkts > 0 && el('path', { className: flowCls, d: dLeft, fill: 'none', stroke: isThreatFlow ? '#fda4af' : '#f0f9ff', strokeWidth: 2.3, strokeLinecap: 'round', strokeDasharray: '6 30', opacity: 0.86, style: { animationDelay: flowDelay } }),
-                          !isHC && el('path', { className: 'cyberd-glow-breathe', d: dRight, fill: 'none', stroke: pulseCol, strokeWidth: 5.5, opacity: totalPkts > 0 ? 0.22 : 0.08 }),
-                          el('path', { d: dRight, fill: 'none', stroke: ln.color, strokeWidth: 1.7, strokeDasharray: totalPkts > 0 ? undefined : '5 4', opacity: totalPkts > 0 ? 0.85 : 0.45 }),
-                          !isHC && totalPkts > 0 && el('path', { className: flowCls, d: dRight, fill: 'none', stroke: isThreatFlow ? '#fda4af' : '#f0f9ff', strokeWidth: 2.3, strokeLinecap: 'round', strokeDasharray: '6 30', opacity: 0.86, style: { animationDelay: ((li * -0.65) - 0.35).toFixed(2) + 's' } })
-                        );
-                      }),
-                      // Packet beads along telemetry links (neutral protocol color before review; reveals threat beacons ONLY after netShowAnswer)
-                      netPackets.slice(0, 8).map(function (pkt, pi) {
-                        var laneIdx = pkt.proto === 'HTTPS' ? 0 : (pkt.proto === 'DNS' || pkt.proto === 'HTTP' || pkt.proto === 'SMTP' ? 1 : 2);
-                        var ly = lanes[laneIdx].y;
-                        var onLeft = pi % 2 === 0;
-                        var slot = Math.floor(pi / 2);
-                        var px = onLeft ? (194 + slot * 24) : (392 + slot * 24);
-                        var py = ly + (onLeft ? (78 - ly) * (0.34 - slot * 0.08) : (78 - ly) * (0.08 + slot * 0.08));
-                        var isFl = netFlagged.indexOf(pkt.id) !== -1;
-                        var isAlertBead = isFl || (netShowAnswer && pkt.suspicious);
-                        var beadCol = isHC ? (isFl ? '#00ff00' : '#ffff00') : (netShowAnswer ? (pkt.suspicious ? '#f43f5e' : '#34d399') : (isFl ? '#fbbf24' : (protoColors[pkt.proto] || '#38bdf8')));
-                        return el('g', { key: 'pb-' + pi },
-                          !isHC && el('circle', { className: 'cyberd-node-beacon', cx: px, cy: py, r: isAlertBead ? 9.5 : 6.5, fill: beadCol, opacity: 0.24, style: { animationDelay: (pi * -0.25).toFixed(2) + 's' } }),
-                          !isHC && isAlertBead && el('circle', { className: 'cyberd-shield-ripple', cx: px, cy: py, r: 8, fill: 'none', stroke: beadCol, strokeWidth: 1.2, style: { animationDelay: (pi * -0.3).toFixed(2) + 's' } }),
-                          isAlertBead && el('circle', { cx: px, cy: py, r: 7.2, fill: 'none', stroke: beadCol, strokeWidth: 1.2, strokeDasharray: '2.5 2' }),
-                          el('circle', { cx: px, cy: py, r: 4.2, fill: beadCol, stroke: '#f8fafc', strokeWidth: 1 }),
-                          !isHC && el('circle', { cx: px - 1.2, cy: py - 1.2, r: 1.1, fill: '#ffffff', opacity: 0.85 })
-                        );
-                      }),
-                      // Left Node: Campus / Internal LAN
-                      el('g', null,
-                        el('rect', { x: 26, y: 46, width: 122, height: 64, rx: 10, fill: isHC ? '#000000' : 'url(#cyberd-net-node)', stroke: isHC ? '#ffff00' : '#38bdf8', strokeWidth: 1.5 }),
-                        !isHC && el('line', { x1: 36, y1: 48, x2: 138, y2: 48, stroke: '#bae6fd', strokeWidth: 1, opacity: 0.4 }),
-                        !isHC && el('circle', { className: 'cyberd-node-beacon', cx: 42, cy: 62, r: 6.2, fill: '#34d399', opacity: 0.3 }),
-                        el('circle', { cx: 42, cy: 62, r: 3.2, fill: isHC ? '#00ff00' : '#34d399' }),
-                        el('text', { x: 52, y: 65, fill: isHC ? '#ffff00' : '#e0f2fe', style: { fontSize: '10px', fontWeight: 900 } }, tr('stem.cyberdefense.net_lan_node', 'INTERNAL LAN')),
-                        el('text', { x: 40, y: 82, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '9px', fontFamily: 'monospace' } }, '10.0.x.x / 192.168.x'),
-                        el('text', { x: 40, y: 98, fill: isHC ? '#00ff00' : '#7dd3fc', style: { fontSize: '9px', fontWeight: 800 } }, totalPkts > 0 ? (totalPkts + ' ' + tr('stem.cyberdefense.net_pkts_captured', 'pkts captured')) : tr('stem.cyberdefense.net_standby', 'Capture standby'))
-                      ),
-                      // Center Node: Firewall / Inspection Shield Halo + Deflection Ripples + Subtle Live Threat-Radar Sweep Arc
-                      el('g', null,
-                        !isHC && el('circle', { className: 'cyberd-glow-breathe', cx: 330, cy: 78, r: 52, fill: 'url(#cyberd-net-shield-halo)' }),
-                        !isHC && el('circle', { className: 'cyberd-shield-ripple', cx: 330, cy: 78, r: 36, fill: 'none', stroke: shieldColor, strokeWidth: 1.5 }),
-                        !isHC && el('circle', { className: 'cyberd-shield-ripple-b', cx: 330, cy: 78, r: 36, fill: 'none', stroke: shieldColor, strokeWidth: 1.1 }),
-                        !isHC && el('path', { className: 'cyberd-radar-sweep', d: 'M 330 78 L 330 41 A 37 37 0 0 1 362 60 Z', fill: shieldColor, opacity: 0.16, style: { transformOrigin: '330px 78px' } }),
-                        el('circle', { className: !isHC ? 'cyberd-ring-orbit' : undefined, cx: 330, cy: 78, r: 37, fill: 'none', stroke: shieldColor, strokeWidth: 1.2, strokeDasharray: '4 3', opacity: 0.68 }),
-                        el('path', { d: 'M330 43 L360 54 V77 C360 95 347.5 107.5 330 113 C312.5 107.5 300 95 300 77 V54 Z', fill: isHC ? '#000000' : '#0f172a', stroke: shieldColor, strokeWidth: 2.1 }),
-                        el('path', { d: 'M330 50 L353 58.5 V76.5 C353 90 343.5 100 330 104.5 C316.5 100 307 90 307 76.5 V58.5 Z', fill: isHC ? '#000000' : 'rgba(56,189,248,0.12)', stroke: shieldColor, strokeWidth: 1, opacity: 0.8 }),
-                        el('text', { x: 330, y: 74, textAnchor: 'middle', fill: isHC ? '#ffff00' : '#f8fafc', style: { fontSize: '9px', fontWeight: 900, letterSpacing: '0.06em' } }, tr('stem.cyberdefense.net_firewall', 'FIREWALL')),
-                        el('text', { x: 330, y: 88, textAnchor: 'middle', fill: shieldColor, style: { fontSize: '9.5px', fontWeight: 900, fontFamily: 'monospace' } }, netShowAnswer ? (confirmedThreats + ' ' + tr('stem.cyberdefense.net_alerts', 'ALERTS')) : (flaggedCount + ' ' + tr('stem.cyberdefense.net_flagged', 'FLAGGED')))
-                      ),
-                      // Right Node: External Endpoints
-                      el('g', null,
-                        el('rect', { x: 512, y: 46, width: 122, height: 64, rx: 10, fill: isHC ? '#000000' : 'url(#cyberd-net-node)', stroke: isHC ? '#ffff00' : '#818cf8', strokeWidth: 1.5 }),
-                        !isHC && el('line', { x1: 522, y1: 48, x2: 624, y2: 48, stroke: '#c7d2fe', strokeWidth: 1, opacity: 0.4 }),
-                        !isHC && el('circle', { className: 'cyberd-node-beacon', cx: 528, cy: 62, r: 6.2, fill: '#a78bfa', opacity: 0.3, style: { animationDelay: '-1.1s' } }),
-                        el('circle', { cx: 528, cy: 62, r: 3.2, fill: isHC ? '#00ff00' : '#a78bfa' }),
-                        el('text', { x: 538, y: 65, fill: isHC ? '#ffff00' : '#e0e7ff', style: { fontSize: '10px', fontWeight: 900 } }, tr('stem.cyberdefense.net_ext_hosts', 'EXTERNAL NET')),
-                        el('text', { x: 526, y: 82, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '9px', fontFamily: 'monospace' } }, totalPkts > 0 ? (encryptedCount + ' TLS / ' + (totalPkts - encryptedCount) + ' other') : 'WAN / DNS / Cloud'),
-                        el('text', { x: 526, y: 98, fill: isHC ? '#00ff00' : '#c4b5fd', style: { fontSize: '9px', fontWeight: 800 } }, netShowAnswer ? tr('stem.cyberdefense.net_review_done', 'Audit complete') : tr('stem.cyberdefense.net_inspect_hint', 'Inspect packet rows'))
-                      ),
-                      // Bottom telemetry legend bar
-                      el('text', { x: 26, y: 142, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '9px', fontWeight: 700 } }, tr('stem.cyberdefense.net_legend_tls', '● Encrypted TLS')),
-                      el('text', { x: 140, y: 142, fill: isHC ? '#ffff00' : '#7dd3fc', style: { fontSize: '9px', fontWeight: 700 } }, tr('stem.cyberdefense.net_legend_app', '● DNS / App Traffic')),
-                      el('text', { x: 274, y: 142, fill: isHC ? '#00ff00' : '#fbbf24', style: { fontSize: '9px', fontWeight: 700 } }, tr('stem.cyberdefense.net_legend_flag', '◎ Analyst Flagged')),
-                      netShowAnswer && el('text', { x: 422, y: 142, fill: isHC ? '#00ff00' : '#fb7185', style: { fontSize: '9px', fontWeight: 800 } }, tr('stem.cyberdefense.net_legend_threat', '◎ Confirmed Threat'))
-                    )
-                  );
-                })(),
+                // Traffic map: who talks to whom, drawn from the capture itself. It reads
+                // `suspicious` only after the student submits.
+                cdvNetMap(el, { packets: netPackets, flagged: netFlagged, revealed: netShowAnswer, isHC: !!(ctx && ctx.isContrast) }),
                 netPackets.length > 0 && el('div', { id: 'cyber-packet-table-help', role: 'note', style: { marginBottom: 8, color: '#cbd5e1', fontSize: 11, lineHeight: 1.5 } },
                   '\u2194 Scroll sideways to inspect every field. Select rows you would investigate; with a keyboard, use Tab and then Enter or Space.'),
                 // Packet list
                 netPackets.length > 0 && el('div', { role: 'region', 'aria-label': tr('stem.cyberdefense.packet_capture', 'Packet capture'), 'aria-describedby': 'cyber-packet-table-help', tabIndex: 0, style: { borderRadius: 10, overflowX: 'auto', border: '1px solid rgba(99,102,241,0.15)' } },
                   // Header
-                  el('div', { 'aria-hidden': true, style: { display: 'grid', gridTemplateColumns: '70px 120px 120px 50px minmax(180px,1fr)', minWidth: 600, gap: 0, background: 'rgba(99,102,241,0.1)', padding: '8px 12px' } },
-                    el('span', { style: { color: '#a5b4fc', fontSize: 10, fontWeight: 800 } }, 'PROTO'),
+                  el('div', { 'aria-hidden': true, style: { display: 'grid', gridTemplateColumns: '96px 120px 120px 50px minmax(180px,1fr)', minWidth: 626, gap: 0, background: 'rgba(99,102,241,0.1)', padding: '8px 12px' } },
+                    el('span', { style: { color: '#a5b4fc', fontSize: 10, fontWeight: 800 } }, '#  PROTO'),
                     el('span', { style: { color: '#a5b4fc', fontSize: 10, fontWeight: 800 } }, 'SOURCE'),
                     el('span', { style: { color: '#a5b4fc', fontSize: 10, fontWeight: 800 } }, 'DESTINATION'),
                     el('span', { style: { color: '#a5b4fc', fontSize: 10, fontWeight: 800 } }, 'PORT'),
@@ -5252,13 +5695,14 @@
                     var isFlagged = netFlagged.indexOf(pkt.id) !== -1;
                     var protoColors = { HTTPS: '#22c55e', HTTP: '#f97316', DNS: '#60a5fa', TCP: '#a78bfa', SMTP: '#f472b6', FTP: '#fbbf24', ICMP: '#94a3b8', NTP: '#94a3b8' };
                     var pColor = protoColors[pkt.proto] || '#94a3b8';
-                    var packetLabel = pkt.proto + ' packet from ' + pkt.src + ' to ' + pkt.dst + ', port ' + pkt.port + ', payload ' + pkt.payload + '. ' + (netShowAnswer ? (pkt.suspicious ? 'Suspicious. ' : 'Expected. ') + pkt.reason : (isFlagged ? 'Flagged for investigation.' : 'Not flagged.'));
+                    var packetLabel = 'Packet ' + (pi + 1) + ': ' + pkt.proto + ' packet from ' + pkt.src + ' to ' + pkt.dst + ', port ' + pkt.port + ', payload ' + pkt.payload + '. ' + (netShowAnswer ? (pkt.suspicious ? 'Suspicious. ' : 'Expected. ') + pkt.reason : (isFlagged ? 'Flagged for investigation.' : 'Not flagged.'));
                     return el('div', { key: pi, role: netShowAnswer ? 'group' : 'button', tabIndex: netShowAnswer ? -1 : 0, 'aria-pressed': netShowAnswer ? undefined : isFlagged, 'aria-label': packetLabel, onClick: function() { toggleNetPacket(pkt); }, onKeyDown: function(event) { if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229) return; if (!netShowAnswer && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); toggleNetPacket(pkt); } },
-                      style: { display: 'grid', gridTemplateColumns: '70px 120px 120px 50px minmax(180px,1fr)', minWidth: 600, gap: 0, padding: '8px 12px', cursor: netShowAnswer ? 'default' : 'pointer', background: netShowAnswer ? (pkt.suspicious ? 'rgba(239,68,68,0.06)' : 'rgba(34,197,94,0.03)') : isFlagged ? 'rgba(244,63,94,0.08)' : 'rgba(255,255,255,0.02)', borderBottom: '1px solid rgba(255,255,255,0.04)', transition: 'background 0.2s' } },
+                      style: { display: 'grid', gridTemplateColumns: '96px 120px 120px 50px minmax(180px,1fr)', minWidth: 626, gap: 0, padding: '8px 12px', cursor: netShowAnswer ? 'default' : 'pointer', background: netShowAnswer ? (pkt.suspicious ? 'rgba(239,68,68,0.06)' : 'rgba(34,197,94,0.03)') : isFlagged ? 'rgba(244,63,94,0.08)' : 'rgba(255,255,255,0.02)', borderBottom: '1px solid rgba(255,255,255,0.04)', transition: 'background 0.2s' } },
                       el('div', { style: { display: 'flex', alignItems: 'center', gap: 4 } },
                         isFlagged && el('span', { style: { color: '#f43f5e', fontSize: 10 } }, '\u26A0\uFE0F'),
                         netShowAnswer && pkt.suspicious && el('span', { style: { color: '#ef4444', fontSize: 10 } }, '\uD83D\uDEA8'),
                         netShowAnswer && !pkt.suspicious && el('span', { style: { color: '#22c55e', fontSize: 10 } }, '\u2705'),
+                        el('span', { style: { color: '#e2e8f0', fontSize: 11, fontWeight: 800, fontFamily: 'monospace' } }, '#' + (pi + 1)),
                         el('span', { style: { color: pColor, fontSize: 11, fontWeight: 700, fontFamily: 'monospace' } }, pkt.proto)
                       ),
                       el('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: 10, fontFamily: 'monospace' } }, pkt.src),
@@ -7949,6 +8393,7 @@
                     ),
                     (iq.log || []).length > 0 && el('div', { style: { marginBottom: 10, padding: 10, borderRadius: 6, background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(100,116,139,0.3)' } },
                       el('div', { style: { color: '#a5b4fc', fontSize: 11, fontWeight: 800, marginBottom: 6 } }, 'Observation log (' + iq.log.length + '/8)'),
+                      cdvDefenseLog(el, { log: iq.log, isHC: !!(ctx && ctx.isContrast) }),
                       el('div', { role: 'list', 'aria-label': tr('stem.cyberdefense.logged_defense_observations','Logged defense observations') }, iq.log.map(function(row, idx) {
                         return el('div', { key: idx, role: 'listitem', style: { display: 'grid', gridTemplateColumns: '28px repeat(3, 1fr) minmax(82px, 1.2fr)', gap: 5, padding: '4px 0', borderTop: idx ? '1px solid rgba(100,116,139,0.18)' : 'none', color: '#cbd5e1', fontSize: 10 } },
                           el('span', null, '#' + (idx + 1)), el('span', null, 'D ' + row.d), el('span', null, 'R ' + row.r), el('span', null, 'T ' + row.t), el('strong', { style: { color: '#e2e8f0', textTransform: 'capitalize' } }, row.st));

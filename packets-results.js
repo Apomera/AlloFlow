@@ -16,9 +16,14 @@
   function probeScoreText(s) {
     if (!s || s.value === null || s.value === undefined) return 'No score';
     if (s.unit === 'tier_1_to_8' || s.measure === 'word_reading_cat') {
-      var catAtt = s.score && s.score.itemsAttempted ? (' (' + s.score.itemsCorrect + '/' + s.score.itemsAttempted + ')') : '';
+      // 2026-11-29: never a bare tier. The check places a student to within about one tier, so the estimate
+      // is shown with its likely range, and with how the check was given (the two ways are different tasks).
+      var catAtt = s.score && s.score.itemsAttempted ? (' (' + s.score.itemsCorrect + '/' + s.score.itemsAttempted + ' right)') : '';
       var catNext = s.score && s.score.teachNextTier ? (' · Teach Tier ' + s.score.teachNextTier) : '';
-      return 'Tier ' + s.value + ' of 8' + catAtt + catNext;
+      var catLow = s.score && s.score.tierLow, catHigh = s.score && s.score.tierHigh;
+      var catRange = catLow && catHigh && catLow < catHigh ? (', likely ' + catLow + ' to ' + catHigh) : '';
+      var catMode = s.score && s.score.deliveryMode === 'adult' ? ' · read aloud to an adult' : s.score && s.score.deliveryMode === 'student' ? ' · heard each word and picked its spelling' : '';
+      return 'About Tier ' + s.value + ' of 8' + catRange + catAtt + catNext + catMode;
     }
     if (s.measure === 'sound_skills_check' || s.measure === 'sound_check') {
       var scAtt = s.score && s.score.itemsAttempted ? ('/' + s.score.itemsAttempted) : '';
@@ -60,9 +65,15 @@
     untimed: 'untimed (an accommodation): kept apart from timed results and never compared with them',
     untimed_no_rate: 'no clock, so there is no score per minute; the answers right are in the table',
     paper_examiner: 'scored by examiner on a paper sheet',
+    // 2026-11-29: the adaptive word reading check.
+    cat_sound_failed: 'at least one word did not play on the student\'s device, so some answers may be guesses; check the sound and give the check again',
+    cat_slow_audio: 'the slower audio (0.75x) was used',
+    cat_floor: 'stopped early because the easiest words were missed; the student may not be ready for this check yet',
+    // 2026-11-29: a try begun on a device after the check's answers were shown there (behind the teacher code).
+    after_review: 'this try was started on a device where the answers to this check had already been shown',
   };
   // Notes that say how to read a result. They do not put a ring on a chart dot.
-  var QUIET = { finished_early: true, no_check_value: true, untimed: true, untimed_no_rate: true, qr_short: true, paper_examiner: true };
+  var QUIET = { finished_early: true, no_check_value: true, untimed: true, untimed_no_rate: true, qr_short: true, paper_examiner: true, cat_slow_audio: true, cat_floor: true };
   var TOOL_NAMES = { textLarger: 'larger text', textLargest: 'largest text', textExtraLarge: 'extra large text', contrastHigh: 'high contrast',
     contrastSoft: 'soft contrast', colorsDark: 'dark colors', colorsOcean: 'ocean colors', colorsSunny: 'sunny colors',
     colorsForest: 'forest colors', colorsRose: 'rose colors', spacingWide: 'wider spacing', spacingExtraWide: 'Extra-wide spacing', lettersLexend: 'Lexend letters', lettersAtkinson: 'Atkinson letters', lettersBook: 'book letters', lettersRounded: 'rounded letters', lettersMono: 'monospace letters', lettersOpenDyslexic: 'OpenDyslexic letters', readingFocus: 'reading focus line',
@@ -3684,6 +3695,38 @@
       bilingualLang: familyLang,
     };
   }
+  var FIRST_TRY_UNIT_NAME = 'first-try percent';
+  // One line of the averages for each kind of score: { label, unit, percent, average, averageText, students, results,
+  // noScore, basis }. A kind with no score at all still says how many results had none.
+  function averagesOf(kinds, singleMode) {
+    return kinds.map(function (kind) {
+      var values = [];
+      kind.learnerOrder.forEach(function (key) {
+        var list = kind.byLearner[key];
+        if (singleMode) { list.forEach(function (row) { values.push(row.value); }); return; }
+        var latest = list.reduce(function (best, row) {
+          if (!best) return row;
+          if (row.start !== best.start) return row.start > best.start ? row : best;
+          if (row.date !== best.date) return row.date > best.date ? row : best;
+          return row.index > best.index ? row : best;
+        }, null);
+        values.push(latest.value);
+      });
+      var avg = values.length ? values.reduce(function (a, b) { return a + b; }, 0) / values.length : null;
+      var shown = avg === null ? null : kind.percent ? Math.round(avg) : Math.round(avg * 10) / 10;
+      return {
+        label: kind.label,
+        unit: kind.percent ? 'percent' : (shown === null ? kind.unitName : unitFor(shown, kind.unitName)),
+        percent: kind.percent,
+        average: shown,
+        averageText: shown === null ? '' : kind.percent ? shown + '%' : shown + (kind.unitName ? ' ' + unitFor(shown, kind.unitName) : ''),
+        students: kind.learnerOrder.length,
+        results: kind.learnerOrder.reduce(function (n, key) { return n + kind.byLearner[key].length; }, 0),
+        noScore: kind.noScore,
+        basis: singleMode ? 'all results' : 'latest result per student',
+      };
+    });
+  }
   function buildProgressReportModel(onlyLearner, reportOpts) {
     var rOpts = readReportExportOptions(reportOpts);
     var singleMode = !!(onlyLearner && onlyLearner.key);
@@ -3706,14 +3749,27 @@
         if (st && st.studentCode) mtssByCode[String(st.studentCode).toLowerCase()] = st;
       });
     }
-    var pctSum = 0;
-    var pctCount = 0;
+    // 2026-11-29: averages are taken only within one kind of score (one measure, in one unit), each with its count of
+    // students. A percent correct, a words-per-minute score and a decoding tier are never averaged together, and a
+    // result with no score is left out of every average and counted as "no score". The class report takes each
+    // student's latest score of a kind; a one-student handout averages that student's own results of the kind.
+    var avgKinds = Object.create(null);
+    var avgOrder = [];
+    var noScoreCount = 0;
+    function avgKind(key, label, unitName, percent) {
+      if (!avgKinds[key]) { avgKinds[key] = { key: key, label: label, unitName: unitName, percent: percent, byLearner: Object.create(null), learnerOrder: [], noScore: 0 }; avgOrder.push(key); }
+      return avgKinds[key];
+    }
+    function addAverage(kind, learnerKey, s, value, index) {
+      if (!kind.byLearner[learnerKey]) { kind.byLearner[learnerKey] = []; kind.learnerOrder.push(learnerKey); }
+      kind.byLearner[learnerKey].push({ value: value, start: typeof s.start === 'number' ? s.start : 0, date: String(s.date || ''), index: index });
+    }
     var learnerKeySet = Object.create(null);
 
     learners.forEach(function (learner) {
       learnerKeySet[learner.key] = true;
       var learnerMazeCeilings = [];
-      (learner.sessions || []).forEach(function (s) {
+      (learner.sessions || []).forEach(function (s, sIndex) {
         allIncludedSessions.push(s);
         var probe = s.mode === 'probe';
         var actTitle = probe
@@ -3741,9 +3797,15 @@
         } else {
           scoreText = s.summary && s.summary.done ? (s.summary.done + ' done (not scored)') : 'Not scored';
         }
-        if (typeof pctVal === 'number' && isFinite(pctVal)) {
-          pctSum += pctVal;
-          pctCount += 1;
+        if (probe) {
+          var checkKind = avgKind('check\t' + s.measure + '\t' + (s.unit || '') + (s.untimed ? '\tuntimed' : ''),
+            String(s.measureName || s.measure || 'Check') + (s.untimed ? ' (untimed)' : ''), String(s.unitName || s.unit || ''), false);
+          if (typeof s.value === 'number' && isFinite(s.value)) addAverage(checkKind, learner.key, s, s.value, sIndex);
+          else { checkKind.noScore += 1; noScoreCount += 1; }
+        } else if (typeof pctVal === 'number' && isFinite(pctVal)) {
+          addAverage(avgKind('practice\tfirst_try_pct', 'Practice (first try)', FIRST_TRY_UNIT_NAME, true), learner.key, s, pctVal, sIndex);
+        } else {
+          noScoreCount += 1;
         }
         var tc = timeCell(s);
         var timeText = Array.isArray(tc) ? tc.filter(Boolean).join(' \u2014 ') : String(tc || '');
@@ -4037,7 +4099,8 @@
       summary: {
         students: totalStudents,
         files: singleMode ? (onlyLearner.sessions ? onlyLearner.sessions.length : rows.length) : state.sessions.length,
-        avgPercent: pctCount > 0 ? Math.round(pctSum / pctCount) : null,
+        averages: averagesOf(avgOrder.map(function (key) { return avgKinds[key]; }), singleMode),
+        noScore: noScoreCount,
         paperCount: paperList.length,
         dateRange: span,
         measures: measures,

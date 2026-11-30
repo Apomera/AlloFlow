@@ -23,7 +23,8 @@ describe('Gemini Bridge WCAG dialog behavior', () => {
 
   it('uses explicit non-submit types for every button', () => {
     const jsxButtons = source.match(/<button\b[\s\S]*?>/g) || [];
-    expect(jsxButtons).toHaveLength(32);
+    // 39 = 32 + Face-to-face, Retry send, View message, Clear confirm, Clear cancel, Undo, student Play message (2026-11-29).
+    expect(jsxButtons).toHaveLength(39);
     for (const button of jsxButtons) expect(button).toContain('type="button"');
     expect(source.match(/React\.createElement\('button', \{ type: 'button'/g)).toHaveLength(8);
   });

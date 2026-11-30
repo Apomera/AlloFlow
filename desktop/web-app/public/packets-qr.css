@@ -543,3 +543,43 @@
     border-color: CanvasText;
   }
 }
+
+/* 2026-11-29: password unlock box and the running class list on the Collect step. */
+.qr-unlock-box {
+  margin: 0 0 1rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--accent, #2a6df4);
+  border-radius: 10px;
+}
+.qr-unlock-box label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+.qr-pub-row input[type="password"],
+.qr-pub-row input[data-unlock-password] {
+  flex: 1 1 15rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  font-size: 1.05rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+.qr-unlock-box {
+  border-color: var(--accent, #2a6df4);
+}
+.qr-dup-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border-radius: 6px;
+  font-size: 0.85em;
+  background: #fff3cd;
+  color: #5c4400;
+}
+.qr-cam-box.is-dup .qr-video {
+  outline: 4px solid #e0a800;
+}

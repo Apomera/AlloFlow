@@ -197,10 +197,15 @@ describe('Wave 6: posScheme, posStyle, posPalette, defaultTools, and questions b
     expect(back.posStyle).toBe('pill');
     expect(back.posPalette).toEqual({ n: '#112233', v: '#445566', a: '#778899' });
     expect(back.defaultTools).toEqual({ focus: 3, font: 1, spacing: 2, colors: 2, rulerTint: 'sky' });
+    // 2026-11-29: the file keeps the choices in a fixed mixed order (the right answer was nearly always first), so
+    // they come back in that order, with the right answer moved along with its choice.
+    const q1 = back.questions[0];
     expect(back.questions).toEqual([
-      { id: 'q1', prompt: 'Where did she walk?', kind: 'mc', choices: ['Across the bridge', 'Into a cave', 'Up a hill'], answer: 0 },
+      { id: 'q1', prompt: 'Where did she walk?', kind: 'mc', choices: q1.choices, answer: q1.answer },
       { id: 'q2', prompt: 'What did he watch?', kind: 'open' },
     ]);
+    expect(q1.choices.slice().sort()).toEqual(['Across the bridge', 'Into a cave', 'Up a hill']);
+    expect(q1.choices[q1.answer]).toBe('Across the bridge');
   });
 });
 

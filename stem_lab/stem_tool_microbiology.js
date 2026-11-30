@@ -1818,7 +1818,7 @@
           padding: '6px 10px',
           borderRadius: '6px',
           color: '#fff',
-          fontSize: '9.5px',
+          fontSize: '13px',
           pointerEvents: 'none',
           zIndex: 10,
           boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
@@ -1832,17 +1832,19 @@
     }
 
     return hh('section', { className: 'micro-snow-map', 'aria-label': 'John Snow outbreak evidence illustration', style: { background: 'var(--allo-stem-deeper, rgba(15,23,42,0.7))', borderRadius: 12, padding: 16, marginBottom: 14, borderTop: '1px solid rgba(168,85,247,0.30)', borderRight: '1px solid rgba(168,85,247,0.30)', borderBottom: '1px solid rgba(168,85,247,0.30)', borderLeft: '4px solid #a855f7' } },
-      hh('style', null, '.micro-snow-map :is(button,input,select,summary,a):focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}.micro-snow-map button{min-height:40px}.micro-snow-map select{max-width:100%}'),
+      hh('style', null, '.micro-snow-map :is(button,input,select,summary,a):focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}.micro-snow-map button{min-height:44px}.micro-snow-map select{max-width:100%;min-height:44px}' +
+        // Round 2: map labels are sized in map units so they read at about 13-14 px wherever the 400-unit map is drawn.
+        '.micro-snow-map .snow-lbl{font-size:14px;paint-order:stroke;stroke:#1a1410;stroke-width:4px;stroke-linejoin:round;pointer-events:none}@media (max-width:560px){.micro-snow-map .snow-lbl{font-size:18px}}@media (max-width:380px){.micro-snow-map .snow-lbl{font-size:19px}}'),
       hh('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, flexWrap: 'wrap' } },
         hh('div', { 'aria-hidden': 'true', style: { width: 36, height: 36, borderRadius: '50%', background: 'rgba(168,85,247,0.18)', border: '1.5px solid #a855f7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 } }, '🗺️'),
         hh('div', { style: { flex: 1, minWidth: 200 } },
           hh('div', { style: { fontSize: 13, fontWeight: 800, color: microInk('#d8b4fe') } }, 'Snow\'s map · Soho cholera outbreak, 1854'),
-          hh('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: 2 } }, 'Explore seven dated checkpoints from August 31 to September 15. Compare evidence about a shared water source.')
+          hh('div', { style: { fontSize: 13, color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: 2 } }, 'Explore seven dated checkpoints from August 31 to September 15. Compare evidence about a shared water source.')
         )
       ),
       hh('p', { style: { fontSize: 12, lineHeight: 1.6, color: 'var(--allo-stem-text, #e2e8f0)' } }, 'Illustrative reconstruction: the layout, example addresses, marker positions, and reveal sequence are generated for teaching. They are not Snow\'s original map or a historical death-count dataset. Theory overlays are conceptual sketches, not measured air or water networks.'),
       hh('div', { style: { position: 'relative', background: 'var(--allo-stem-deeper, rgba(2,6,23,0.7))', borderRadius: 10, padding: 8, marginBottom: 10 } },
-        hh('svg', { viewBox: '0 0 400 300', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'Illustrative map of a death-marker cluster near the Broad Street pump. Generated locations are examples, not historical records. Text summary and controls follow the map.', style: { width: '100%', maxHeight: 300, display: 'block' } },
+        hh('svg', { viewBox: '0 0 400 300', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'Illustrative map of a death-marker cluster near the Broad Street pump. Generated locations are examples, not historical records. Text summary and controls follow the map. ' + __alloMBT('stem.microbiology.vis_snow_alt_state', 'Now showing') + ': ' + w.label + ', 1854; ' + (showDeaths ? visibleMarkers.length : 0) + ' ' + __alloMBT('stem.microbiology.vis_snow_alt_markers', 'markers') + '; ' + (handleRemoved ? __alloMBT('stem.microbiology.vis_snow_alt_closed', 'pump handle removed') : __alloMBT('stem.microbiology.vis_snow_alt_open', 'pump handle attached')) + '.', style: { width: '100%', maxHeight: 300, display: 'block' } },
           hh('rect', { x: 0, y: 0, width: 400, height: 300, fill: '#1a1410', onClick: function() { setActiveTooltip(null); } }),
           hh('rect', { x: 0, y: 0, width: 400, height: 300, fill: '#3d2f1f', opacity: 0.4, onClick: function() { setActiveTooltip(null); } }),
           hh('g', { stroke: '#9ca3af', strokeWidth: 6, fill: 'none', opacity: 0.5 },
@@ -1853,15 +1855,6 @@
             hh('line', { x1: 30, y1: 80, x2: 370, y2: 80 }),
             hh('line', { x1: 30, y1: 220, x2: 370, y2: 220 })
           ),
-          hh('g', { fill: '#ca8a04', fontSize: 6, fontFamily: 'Georgia, serif', fontStyle: 'italic' },
-            hh('text', { x: 200, y: 145, textAnchor: 'middle' }, 'BROAD STREET'),
-            hh('text', { x: 95, y: 28 }, 'Wardour'),
-            hh('text', { x: 225, y: 28 }, 'Berwick'),
-            hh('text', { x: 315, y: 28 }, 'Marshall'),
-            hh('text', { x: 30, y: 78 }, 'Brewer'),
-            hh('text', { x: 30, y: 218 }, 'Lexington')
-          ),
-          
           overlay === 'miasma' ? hh('g', { opacity: 0.25 },
             [
               { cx: 100, cy: 90, r: 40 },
@@ -1920,10 +1913,20 @@
             });
           })) : null,
 
-          hh('g', null, [{ x: 80, y: 90 }, { x: 320, y: 90 }, { x: 350, y: 200 }, { x: 80, y: 240 }, { x: 240, y: 240 }].map(function(p, i) {
+          // Street names sit on their own streets, above the markers, with a dark halo (Round 2: were 6 units = 3-4 px on a phone).
+          hh('g', { 'data-snow-labels': 'true', fill: '#fbbf24', fontFamily: 'Georgia, serif', fontStyle: 'italic', fontWeight: 700 },
+            hh('text', { className: 'snow-lbl', x: 34, y: 143, fontSize: 14 }, 'BROAD STREET'),
+            hh('text', { className: 'snow-lbl', x: 100, y: 22, fontSize: 14, textAnchor: 'middle' }, 'Wardour'),
+            hh('text', { className: 'snow-lbl', x: 230, y: 22, fontSize: 14, textAnchor: 'middle' }, 'Berwick'),
+            hh('text', { className: 'snow-lbl', x: 320, y: 292, fontSize: 14, textAnchor: 'middle' }, 'Marshall'),
+            hh('text', { className: 'snow-lbl', x: 34, y: 73, fontSize: 14 }, 'Brewer'),
+            hh('text', { className: 'snow-lbl', x: 34, y: 213, fontSize: 14 }, 'Lexington')
+          ),
+
+          // Other pumps: gray squares, named in the key below the map (the old 4-unit labels could not be read).
+          hh('g', { 'data-snow-other-pumps': '5' }, [{ x: 80, y: 90 }, { x: 320, y: 90 }, { x: 350, y: 200 }, { x: 80, y: 240 }, { x: 240, y: 240 }].map(function(p, i) {
             return hh('g', { key: 'op-' + i },
-              hh('rect', { x: p.x - 4, y: p.y - 6, width: 8, height: 12, fill: '#64748b', stroke: '#1f2937', strokeWidth: 0.5 }),
-              hh('text', { x: p.x, y: p.y + 18, fontSize: 4, fill: '#94a3b8', textAnchor: 'middle', fontFamily: 'Georgia, serif' }, 'other pump')
+              hh('rect', { x: p.x - 5, y: p.y - 5, width: 10, height: 10, fill: '#94a3b8', stroke: '#0f172a', strokeWidth: 1 })
             );
           })),
 
@@ -1954,18 +1957,34 @@
               r: 2.5,
               fill: '#b45309'
             }) : null,
+            hh('path', { d: 'M 210 136 L 262 116', stroke: '#fde047', strokeWidth: 1.2, fill: 'none', pointerEvents: 'none' }),
             hh('text', {
-              x: 200,
-              y: 172,
-              fontSize: 6,
-              fill: handleRemoved ? '#94a3b8' : '#fde047',
-              textAnchor: 'middle',
+              className: 'snow-lbl',
+              'data-snow-pump-label': 'true',
+              x: 392,
+              y: 112,
+              fontSize: 14,
+              fill: handleRemoved ? '#cbd5e1' : '#fde047',
+              textAnchor: 'end',
               fontFamily: 'Georgia, serif',
               fontWeight: 700
             }, handleRemoved ? '✗ pump handle removed' : 'BROAD ST PUMP')
           )
         ),
         tooltipEl
+      ),
+      // Round 2: a key replaces the unreadable "other pump" labels; each mark has its own shape.
+      hh('ul', { 'data-snow-key': 'true', 'aria-label': __alloMBT('stem.microbiology.vis_snow_key', 'Map key'), style: { listStyle: 'none', margin: '0 0 10px', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '6px 16px', fontSize: 13, color: 'var(--allo-stem-text, #e2e8f0)' } },
+        [
+          { id: 'marker', icon: hh('circle', { cx: 9, cy: 9, r: 4.5, fill: '#dc2626', stroke: '#fff', strokeWidth: 0.8 }), text: __alloMBT('stem.microbiology.vis_snow_key_marker', 'Illustrative marker (generated, not a historical record)') },
+          { id: 'pump', icon: hh('g', null, hh('rect', { x: 6, y: 3, width: 6, height: 13, fill: '#334155', stroke: '#fde047', strokeWidth: 1 }), hh('line', { x1: 11, y1: 6, x2: 17, y2: 2, stroke: '#b45309', strokeWidth: 2 })), text: __alloMBT('stem.microbiology.vis_snow_key_pump', 'Broad Street pump') },
+          { id: 'other', icon: hh('rect', { x: 4, y: 4, width: 10, height: 10, fill: '#94a3b8', stroke: '#0f172a', strokeWidth: 1 }), text: __alloMBT('stem.microbiology.vis_snow_key_other', 'Other pump') },
+          overlay === 'miasma' ? { id: 'miasma', icon: hh('circle', { cx: 9, cy: 9, r: 7, fill: '#22c55e', opacity: 0.45 }), text: __alloMBT('stem.microbiology.vis_snow_key_miasma', 'Miasma Theory overlay (conceptual sketch)') } : null,
+          overlay === 'waterborne' ? { id: 'waterborne', icon: hh('path', { d: 'M1 9 L17 9', stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '4,2' }), text: __alloMBT('stem.microbiology.vis_snow_key_water', 'Waterborne Theory overlay (conceptual sketch)') } : null
+        ].filter(Boolean).map(function(item) {
+          return hh('li', { key: item.id, 'data-snow-key-item': item.id, style: { display: 'flex', alignItems: 'center', gap: 6 } },
+            hh('svg', { viewBox: '0 0 18 18', width: 18, height: 18, 'aria-hidden': 'true', focusable: 'false', style: { flex: '0 0 18px' } }, item.icon), item.text);
+        })
       ),
       hh('p', { role: 'status', 'aria-live': 'polite', 'data-snow-summary': 'true', style: { fontSize: 12, lineHeight: 1.6, color: 'var(--allo-stem-text, #e2e8f0)' } },
         w.label + ', 1854. ' + (showDeaths ? visibleMarkers.length + ' illustrative markers are visible, with a cluster near the central pump. ' : 'The marker display is hidden. ') +
@@ -1998,7 +2017,7 @@
               background: active ? '#a855f7' : 'rgba(168,85,247,0.1)',
               color: active ? '#0f172a' : '#d8b4fe',
               border: '1.5px solid #a855f7',
-              fontSize: 10,
+              fontSize: 13,
               fontWeight: 700,
               cursor: 'pointer'
             }
@@ -2006,24 +2025,24 @@
         })
       ),
       hh('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' } },
-        hh('span', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', whiteSpace: 'nowrap' } }, w.label),
+        hh('span', { style: { fontSize: 13, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', whiteSpace: 'nowrap' } }, w.label),
         hh('input', { type: 'range', min: 0, max: TIMELINE.length - 1, step: 1, value: checkpoint, 'aria-valuetext': w.label + ', 1854; checkpoint ' + (checkpoint + 1) + ' of ' + TIMELINE.length, 'aria-label': __alloMBT('stem.microbiology.snow_checkpoint', 'Outbreak date checkpoint'), onChange: function(e) { setCheckpoint(parseInt(e.target.value, 10)); setActiveTooltip(null); }, style: { flex: 1, minWidth: 120, accentColor: '#a855f7' } }),
-        hh('div', { style: { padding: '4px 10px', borderRadius: 999, background: 'rgba(220,38,38,0.18)', color: microInk('#fca5a5'), fontSize: 10, fontWeight: 800, fontFamily: 'ui-monospace, Menlo, monospace', border: '1px solid rgba(220,38,38,0.40)' } }, 'Checkpoint ' + (checkpoint + 1) + '/' + TIMELINE.length)
+        hh('div', { style: { padding: '4px 10px', borderRadius: 999, background: 'rgba(220,38,38,0.18)', color: microInk('#fca5a5'), fontSize: 13, fontWeight: 800, fontFamily: 'ui-monospace, Menlo, monospace', border: '1px solid rgba(220,38,38,0.40)' } }, 'Checkpoint ' + (checkpoint + 1) + '/' + TIMELINE.length)
       ),
       hh('div', { style: { padding: '10px 12px', borderRadius: 8, marginBottom: 10, background: 'var(--allo-stem-deeper, rgba(2,6,23,0.5))', borderLeft: '3px solid #a855f7' } },
-        hh('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.6 } }, w.note)
+        hh('div', { style: { fontSize: 13, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.6 } }, w.note)
       ),
       hh('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', marginBottom: 10 } },
-        hh('button', { type: 'button', onClick: animatePump, disabled: handleRemoved, style: { padding: '10px 14px', borderRadius: 8, background: '#164e63', color: '#cffafe', border: '1px solid #38bdf8', fontSize: 11, cursor: handleRemoved ? 'default' : 'pointer', opacity: handleRemoved ? 0.5 : 1 } }, 'Animate pump'),
-        hh('button', { type: 'button', 'aria-pressed': handleRemoved, onClick: toggleHandle, style: { padding: '10px 16px', borderRadius: 8, background: handleRemoved ? 'rgba(148,163,184,0.18)' : '#fbbf24', color: handleRemoved ? '#cbd5e1' : '#0f172a', border: '1.5px solid #fbbf24', fontSize: 11, fontWeight: 800, cursor: 'pointer' } }, handleRemoved ? '↺ Replace pump handle' : '🔧 Remove pump handle (Snow\'s intervention)'),
-        hh('button', { type: 'button', 'aria-pressed': showDeaths, onClick: function() { setShowDeaths(function(s) { return !s; }); setActiveTooltip(null); }, style: { padding: '10px 14px', borderRadius: 8, background: 'rgba(148,163,184,0.10)', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid rgba(148,163,184,0.30)', fontSize: 11, fontWeight: 700, cursor: 'pointer' } }, showDeaths ? '👁 Hide death dots' : '👁 Show death dots'),
-        hh('button', { type: 'button', onClick: function() { clearTimeout(pumpTimerRef.current); setIsPumping(false); setCheckpoint(0); setHandleRemoved(false); setOverlay('none'); setShowDeaths(true); setActiveTooltip(null); }, style: { padding: '10px 14px', borderRadius: 8, background: 'rgba(148,163,184,0.10)', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid rgba(148,163,184,0.30)', fontSize: 11, fontWeight: 700, cursor: 'pointer' } }, '↺ Restart walkthrough')
+        hh('button', { type: 'button', onClick: animatePump, disabled: handleRemoved, style: { padding: '10px 14px', borderRadius: 8, background: '#164e63', color: '#cffafe', border: '1px solid #38bdf8', fontSize: 13, cursor: handleRemoved ? 'default' : 'pointer', opacity: handleRemoved ? 0.5 : 1 } }, 'Animate pump'),
+        hh('button', { type: 'button', 'aria-pressed': handleRemoved, onClick: toggleHandle, style: { padding: '10px 16px', borderRadius: 8, background: handleRemoved ? 'rgba(148,163,184,0.18)' : '#fbbf24', color: handleRemoved ? '#cbd5e1' : '#0f172a', border: '1.5px solid #fbbf24', fontSize: 13, fontWeight: 800, cursor: 'pointer' } }, handleRemoved ? '↺ Replace pump handle' : '🔧 Remove pump handle (Snow\'s intervention)'),
+        hh('button', { type: 'button', 'aria-pressed': showDeaths, onClick: function() { setShowDeaths(function(s) { return !s; }); setActiveTooltip(null); }, style: { padding: '10px 14px', borderRadius: 8, background: 'rgba(148,163,184,0.10)', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid rgba(148,163,184,0.30)', fontSize: 13, fontWeight: 700, cursor: 'pointer' } }, showDeaths ? '👁 Hide death dots' : '👁 Show death dots'),
+        hh('button', { type: 'button', onClick: function() { clearTimeout(pumpTimerRef.current); setIsPumping(false); setCheckpoint(0); setHandleRemoved(false); setOverlay('none'); setShowDeaths(true); setActiveTooltip(null); }, style: { padding: '10px 14px', borderRadius: 8, background: 'rgba(148,163,184,0.10)', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid rgba(148,163,184,0.30)', fontSize: 13, fontWeight: 700, cursor: 'pointer' } }, '↺ Restart walkthrough')
       ),
       hh('div', { style: { padding: 10, borderRadius: 8, background: 'rgba(34,197,94,0.10)', border: '1px solid rgba(34,197,94,0.30)', fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6 } },
         hh('strong', { style: { color: microInk('#22c55e') } }, 'What the evidence supports: '),
         'Snow combined locations with inquiries about drinking water and households that used other sources. This supported the pump-water explanation. The handle was removed on September 8, 1854. Snow acknowledged that attacks had already declined; a before-and-after pattern alone cannot measure the intervention\'s effect. Closing a source can prevent future exposure, but cannot undo deaths that already occurred.'
       ),
-      hh('p', { style: { fontSize: 11, lineHeight: 1.6 } },
+      hh('p', { style: { fontSize: 13, lineHeight: 1.6 } },
         hh('a', { href: 'https://epi-snow.ph.ucla.edu/Stream2_BSPoutbreak_d.html', target: '_blank', rel: 'noopener noreferrer', style: { color: microInk('#7dd3fc') } }, 'Read Snow\'s 1855 account (UCLA archive)'),
         ' · ', hh('a', { href: 'https://www.cdc.gov/mmwr/preview/mmwrhtml/mm5334a1.htm', target: '_blank', rel: 'noopener noreferrer', style: { color: microInk('#7dd3fc') } }, 'CDC historical overview')
       )
@@ -2544,7 +2563,7 @@
     function setupSlide() {
       updateObservationView({ selectedScope: organism === 'phage' ? 'em' : 'lightbright', magnification: sel.bestMag, microscopeZoom: sel.zoom });
     }
-    var buttonStyle = { minHeight: 36, padding: '7px 11px', borderRadius: 7, background: 'rgba(16,185,129,0.10)', color: microInk('#6ee7b7'), border: '1px solid #10b981', fontSize: 11, fontWeight: 700, cursor: 'pointer' };
+    var buttonStyle = { minHeight: 44, padding: '7px 11px', borderRadius: 7, background: 'rgba(16,185,129,0.10)', color: microInk('#6ee7b7'), border: '1px solid #10b981', fontSize: 11, fontWeight: 700, cursor: 'pointer' };
 
     function renderOrganism(o, size, showLabels) {
       var c = o.color; var s = size; var cx = 100, cy = 100;
@@ -2767,15 +2786,15 @@
         hh('p', { id: measurementId + '-readiness', role: 'status', 'aria-live': 'polite', style: { margin: '0 0 10px', color: microInk(measurementReady ? '#6ee7b7' : '#fbbf24'), fontSize: 11, lineHeight: 1.7 } }, measurementHint),
         hh('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' } },
           hh('label', { style: { display: 'block', flex: '1 1 140px', minWidth: 0, fontSize: 11, color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 700 } }, __alloMBT('stem.microbiology.measure_estimate', 'Your size estimate'),
-            hh('input', { ref: estimateInputRef, type: 'number', min: 0, max: 1000000000, step: 'any', inputMode: 'decimal', value: measurementDraft.value, 'aria-describedby': measurementId + '-feature ' + measurementId + '-readiness ' + measurementId + '-validation micro-measure-conversion-preview', 'aria-invalid': measurementDraft.value.trim() !== '' && !estimateValid, onChange: function(e) { updateMeasurementDraft(e.target.value, measurementDraft.unit, false); }, style: { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 6, minHeight: 38, padding: 8, borderRadius: 7, background: '#0f172a', color: '#e2e8f0', border: '1px solid #64748b' } })
+            hh('input', { ref: estimateInputRef, type: 'number', min: 0, max: 1000000000, step: 'any', inputMode: 'decimal', value: measurementDraft.value, 'aria-describedby': measurementId + '-feature ' + measurementId + '-readiness ' + measurementId + '-validation micro-measure-conversion-preview', 'aria-invalid': measurementDraft.value.trim() !== '' && !estimateValid, onChange: function(e) { updateMeasurementDraft(e.target.value, measurementDraft.unit, false); }, style: { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 6, minHeight: 44, padding: 8, borderRadius: 7, background: '#0f172a', color: '#e2e8f0', border: '1px solid #64748b' } })
           ),
           hh('label', { style: { display: 'block', flex: '0 1 170px', minWidth: 0, fontSize: 11, color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 700 } }, __alloMBT('stem.microbiology.measure_units', 'Estimate units'),
-            hh('select', { 'aria-label': __alloMBT('stem.microbiology.measure_units', 'Estimate units'), 'aria-describedby': 'micro-measure-unit-choice-help micro-measure-conversion-preview', value: measurementDraft.unit, onChange: function(e) { updateMeasurementDraft(measurementDraft.value, e.target.value, false); }, style: { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 6, minHeight: 38, padding: 8, borderRadius: 7, background: '#0f172a', color: '#e2e8f0', border: '1px solid #64748b' } },
+            hh('select', { 'aria-label': __alloMBT('stem.microbiology.measure_units', 'Estimate units'), 'aria-describedby': 'micro-measure-unit-choice-help micro-measure-conversion-preview', value: measurementDraft.unit, onChange: function(e) { updateMeasurementDraft(measurementDraft.value, e.target.value, false); }, style: { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 6, minHeight: 44, padding: 8, borderRadius: 7, background: '#0f172a', color: '#e2e8f0', border: '1px solid #64748b' } },
               hh('option', { value: 'um' }, __alloMBT('stem.microbiology.measure_um', 'µm · micrometers')),
               hh('option', { value: 'nm' }, __alloMBT('stem.microbiology.measure_nm', 'nm · nanometers'))
             )
           ),
-          hh('button', { type: 'button', disabled: !measurementReady || !estimateValid || draftStale, onClick: checkMeasurement, style: Object.assign({}, buttonStyle, { minHeight: 38, opacity: !measurementReady || !estimateValid || draftStale ? 0.6 : 1 }) }, __alloMBT('stem.microbiology.measure_check', 'Check and save estimate'))
+          hh('button', { type: 'button', disabled: !measurementReady || !estimateValid || draftStale, onClick: checkMeasurement, style: Object.assign({}, buttonStyle, { minHeight: 44, opacity: !measurementReady || !estimateValid || draftStale ? 0.6 : 1 }) }, __alloMBT('stem.microbiology.measure_check', 'Check and save estimate'))
         ),
         hh('div', { id: 'micro-measure-conversion', style: { marginTop: 10, minWidth: 0, overflowWrap: 'anywhere', fontSize: 12, lineHeight: 1.7 } },
           hh('p', { id: 'micro-measure-unit-choice-help', style: { margin: '0 0 7px' } }, __alloMBT('stem.microbiology.measure_unit_choice_help', 'Choosing a unit keeps your entered number. Use Convert working estimate to express the same size in the other unit.')),
@@ -3581,7 +3600,7 @@
         h('button', { id: 'gl-keep-removal', type: 'button', onClick: function() { change('keep'); } }, gt('keep_removal', 'Keep removal'))
       ) : null);
   }
-  var MICRO_GROWTH_CSS = ".micro-growth-workspace{box-sizing:border-box;min-width:0;overflow-wrap:anywhere;max-width:1180px;margin:0 auto;padding:24px;line-height:1.55;font-size:14px;color:var(--allo-stem-text,#e2e8f0)}\n.micro-growth-workspace *{box-sizing:border-box}.micro-growth-workspace h3{font-size:28px;line-height:1.18;margin:6px 0 12px;letter-spacing:-.5px}.micro-growth-workspace h4{font-size:17px;margin:0 0 16px}.micro-growth-workspace p{margin:8px 0 14px}.micro-growth-intro{max-width:760px}.micro-growth-kicker{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#6ee7b7}.micro-growth-muted{font-size:12px;color:var(--allo-stem-text-soft,#94a3b8)}\n.micro-growth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:stretch}.micro-growth-card{min-width:0;border:1px solid var(--allo-stem-border,#334155);border-radius:14px;padding:22px;margin:0 0 18px;background:var(--allo-stem-panel,#1e293b)}\n.micro-growth-workspace button{min-height:42px;border:1px solid #475569;border-radius:8px;padding:9px 14px;background:var(--allo-stem-button-bg,#0f172a);color:var(--allo-stem-button-text,#e2e8f0);font:inherit;font-size:13px;line-height:1.4;cursor:pointer}.micro-growth-workspace button:hover{border-color:#6ee7b7}.micro-growth-workspace button:disabled{opacity:.5;cursor:default}.micro-growth-workspace :is(button,input,select,textarea,summary,a,[tabindex]):focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}\n.micro-growth-workspace label{display:block;font-weight:650;font-size:13px;margin:12px 0 5px}.micro-growth-workspace textarea,.micro-growth-workspace select{width:100%;border:1px solid #64748b;border-radius:8px;padding:10px;background:var(--allo-stem-canvas,#0f172a);color:var(--allo-stem-text,#e2e8f0);font:inherit;font-size:14px}.micro-growth-workspace textarea{resize:vertical;min-height:88px}.micro-growth-workspace input[type=range]{width:100%;min-height:30px;accent-color:#34d399}.micro-growth-slider label{display:flex;justify-content:space-between;gap:12px}.micro-growth-slider output{color:#6ee7b7;font-variant-numeric:tabular-nums}.micro-growth-workspace .micro-growth-primary{background:#6ee7b7;color:#052e22;border-color:#6ee7b7;font-weight:800;width:100%;margin-top:14px}\n.micro-growth-scenarios{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}.micro-growth-scenarios button{background:#083344;color:#cffafe;border-color:#155e75}.micro-growth-control{border-left:3px solid #7dd3fc;background:var(--allo-stem-canvas,#0f172a);padding:14px;margin:18px 0}.micro-growth-control button{margin:4px 6px 0 0;font-size:12px}.micro-growth-predictions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;border:0;padding:0;margin:14px 0}.micro-growth-predictions label{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #475569;border-radius:8px;margin:0;cursor:pointer}.micro-growth-predictions label.selected{border-color:#6ee7b7;background:#064e3b;color:#ecfdf5}.micro-growth-predictions input{accent-color:#34d399;flex-shrink:0}.micro-growth-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.micro-growth-workspace summary{cursor:pointer;font-weight:650;padding:10px 0}.micro-growth-workspace details ul{padding-left:20px}.micro-growth-empty{min-height:185px;display:grid;place-content:center;text-align:center;max-width:540px;margin:auto;color:#94a3b8}.micro-growth-empty>span{font-size:45px;color:#6ee7b7}\n.micro-growth-result-head{display:flex;flex-wrap:wrap;gap:6px 20px;margin-bottom:16px}.micro-growth-result-head strong{font-size:17px;color:#6ee7b7}.micro-growth-result-head span{font-size:13px}.micro-growth-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:12px;margin:16px 0}.micro-growth-metrics>div{min-width:0;padding:14px;background:var(--allo-stem-canvas,#0f172a);border-radius:10px}.micro-growth-metrics span{display:block;font-size:12px;color:#cbd5e1}.micro-growth-metrics strong{font-size:30px;font-variant-numeric:tabular-nums;display:block}.micro-growth-design{border-left:3px solid #7dd3fc;padding:10px 14px;background:#0f172a}.micro-growth-design[data-design=confounded]{border-color:#fbbf24}.micro-growth-snapshots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;font-size:12px;color:#cbd5e1}.micro-growth-figure{margin:16px 0;background:#0b1427;border:1px solid #334155;border-radius:12px;padding:16px}.micro-growth-figure figcaption{font-size:14px;margin-bottom:14px}.micro-growth-figure svg{display:block;width:100%;height:auto}.micro-growth-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:24px;font-size:13px}.micro-growth-legend span:first-child{color:#7dd3fc}.micro-growth-legend span:last-child{color:#6ee7b7}\n.micro-growth-table-wrap{overflow:auto}.micro-growth-workspace table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}.micro-growth-workspace caption{text-align:left;padding:8px}.micro-growth-workspace th,.micro-growth-workspace td{text-align:left;padding:8px 12px;border-bottom:1px solid #475569}.micro-growth-workspace blockquote{margin:16px 0;padding:12px 16px;border-left:3px solid #64748b;background:#0f172a;white-space:pre-wrap;overflow-wrap:anywhere}.micro-growth-notebook-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.micro-growth-trials{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}.micro-growth-trials button{width:100%;text-align:left;display:grid;gap:4px;overflow-wrap:anywhere}.micro-growth-trials button[aria-pressed=true]{border-color:#6ee7b7;background:#064e3b}.micro-growth-trials span{font-size:12px}.micro-growth-remove{margin-top:8px}.micro-growth-model{padding:18px 6px;font-size:12px;color:#cbd5e1}.micro-growth-model h4{font-size:14px;margin-bottom:8px}.micro-growth-workspace a{color:#7dd3fc;text-underline-offset:3px}\n@media(max-width:700px){.micro-growth-workspace{padding:16px 12px}.micro-growth-grid{grid-template-columns:1fr;gap:0}.micro-growth-card{padding:16px}.micro-growth-workspace h3{font-size:24px}.micro-growth-snapshots,.micro-growth-trials{grid-template-columns:1fr}.micro-growth-figure{padding:10px}.micro-growth-metrics{gap:7px}.micro-growth-metrics>div{padding:10px}.micro-growth-metrics strong{font-size:24px}.micro-growth-metrics span{font-size:11px}.micro-growth-scenarios button{flex:1 1 200px}.micro-growth-predictions{grid-template-columns:1fr}}\n.theme-contrast .micro-growth-workspace{--allo-stem-text-soft:#ffff00}.theme-contrast .micro-growth-workspace :is(p,span,strong,h3,h4,label,output,figcaption,a){color:#ffff00}.theme-contrast .micro-growth-workspace :is(button,.micro-growth-card,.micro-growth-control,.micro-growth-design,.micro-growth-metrics>div,.micro-growth-figure,.micro-growth-predictions label){background:#000;color:#ffff00;border-color:#ffff00}.theme-contrast .micro-growth-workspace button:focus-visible{outline-color:#00ff00}\n";
+  var MICRO_GROWTH_CSS = ".micro-growth-workspace{box-sizing:border-box;min-width:0;overflow-wrap:anywhere;max-width:1180px;margin:0 auto;padding:24px;line-height:1.55;font-size:14px;color:var(--allo-stem-text,#e2e8f0)}\n.micro-growth-workspace *{box-sizing:border-box}.micro-growth-workspace h3{font-size:28px;line-height:1.18;margin:6px 0 12px;letter-spacing:-.5px}.micro-growth-workspace h4{font-size:17px;margin:0 0 16px}.micro-growth-workspace p{margin:8px 0 14px}.micro-growth-intro{max-width:760px}.micro-growth-kicker{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#6ee7b7}.micro-growth-muted{font-size:12px;color:var(--allo-stem-text-soft,#94a3b8)}\n.micro-growth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:stretch}.micro-growth-card{min-width:0;border:1px solid var(--allo-stem-border,#334155);border-radius:14px;padding:22px;margin:0 0 18px;background:var(--allo-stem-panel,#1e293b)}\n.micro-growth-workspace button{min-height:44px;border:1px solid #475569;border-radius:8px;padding:9px 14px;background:var(--allo-stem-button-bg,#0f172a);color:var(--allo-stem-button-text,#e2e8f0);font:inherit;font-size:13px;line-height:1.4;cursor:pointer}.micro-growth-workspace button:hover{border-color:#6ee7b7}.micro-growth-workspace button:disabled{opacity:.5;cursor:default}.micro-growth-workspace :is(button,input,select,textarea,summary,a,[tabindex]):focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}\n.micro-growth-workspace label{display:block;font-weight:650;font-size:13px;margin:12px 0 5px}.micro-growth-workspace textarea,.micro-growth-workspace select{width:100%;border:1px solid #64748b;border-radius:8px;padding:10px;background:var(--allo-stem-canvas,#0f172a);color:var(--allo-stem-text,#e2e8f0);font:inherit;font-size:14px}.micro-growth-workspace textarea{resize:vertical;min-height:88px}.micro-growth-workspace input[type=range]{width:100%;min-height:30px;accent-color:#34d399}.micro-growth-slider label{display:flex;justify-content:space-between;gap:12px}.micro-growth-slider output{color:#6ee7b7;font-variant-numeric:tabular-nums}.micro-growth-workspace .micro-growth-primary{background:#6ee7b7;color:#052e22;border-color:#6ee7b7;font-weight:800;width:100%;margin-top:14px}\n.micro-growth-scenarios{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}.micro-growth-scenarios button{background:#083344;color:#cffafe;border-color:#155e75}.micro-growth-control{border-left:3px solid #7dd3fc;background:var(--allo-stem-canvas,#0f172a);padding:14px;margin:18px 0}.micro-growth-control button{margin:4px 6px 0 0;font-size:12px}.micro-growth-predictions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;border:0;padding:0;margin:14px 0}.micro-growth-predictions label{display:flex;align-items:center;gap:8px;padding:10px;min-height:44px;box-sizing:border-box;border:1px solid #475569;border-radius:8px;margin:0;cursor:pointer}.micro-growth-predictions label.selected{border-color:#6ee7b7;background:#064e3b;color:#ecfdf5}.micro-growth-predictions input{accent-color:#34d399;flex-shrink:0}.micro-growth-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.micro-growth-workspace summary{cursor:pointer;font-weight:650;padding:10px 0}.micro-growth-workspace details ul{padding-left:20px}.micro-growth-empty{min-height:185px;display:grid;place-content:center;text-align:center;max-width:540px;margin:auto;color:#94a3b8}.micro-growth-empty>span{font-size:45px;color:#6ee7b7}\n.micro-growth-result-head{display:flex;flex-wrap:wrap;gap:6px 20px;margin-bottom:16px}.micro-growth-result-head strong{font-size:17px;color:#6ee7b7}.micro-growth-result-head span{font-size:13px}.micro-growth-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:12px;margin:16px 0}.micro-growth-metrics>div{min-width:0;padding:14px;background:var(--allo-stem-canvas,#0f172a);border-radius:10px}.micro-growth-metrics span{display:block;font-size:12px;color:#cbd5e1}.micro-growth-metrics strong{font-size:30px;font-variant-numeric:tabular-nums;display:block}.micro-growth-design{border-left:3px solid #7dd3fc;padding:10px 14px;background:#0f172a}.micro-growth-design[data-design=confounded]{border-color:#fbbf24}.micro-growth-snapshots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;font-size:12px;color:#cbd5e1}.micro-growth-figure{margin:16px 0;background:#0b1427;border:1px solid #334155;border-radius:12px;padding:16px}.micro-growth-figure figcaption{font-size:14px;margin-bottom:14px}.micro-growth-figure svg{display:block;width:100%;height:auto}.micro-growth-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:24px;font-size:13px}.micro-growth-legend span:first-child{color:#7dd3fc}.micro-growth-legend span:last-child{color:#6ee7b7}\n.micro-growth-table-wrap{overflow:auto}.micro-growth-workspace table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}.micro-growth-workspace caption{text-align:left;padding:8px}.micro-growth-workspace th,.micro-growth-workspace td{text-align:left;padding:8px 12px;border-bottom:1px solid #475569}.micro-growth-workspace blockquote{margin:16px 0;padding:12px 16px;border-left:3px solid #64748b;background:#0f172a;white-space:pre-wrap;overflow-wrap:anywhere}.micro-growth-notebook-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.micro-growth-trials{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}.micro-growth-trials button{width:100%;text-align:left;display:grid;gap:4px;overflow-wrap:anywhere}.micro-growth-trials button[aria-pressed=true]{border-color:#6ee7b7;background:#064e3b}.micro-growth-trials span{font-size:12px}.micro-growth-remove{margin-top:8px}.micro-growth-model{padding:18px 6px;font-size:12px;color:#cbd5e1}.micro-growth-model h4{font-size:14px;margin-bottom:8px}.micro-growth-workspace a{color:#7dd3fc;text-underline-offset:3px}\n@media(max-width:700px){.micro-growth-workspace{padding:16px 12px}.micro-growth-grid{grid-template-columns:1fr;gap:0}.micro-growth-card{padding:16px}.micro-growth-workspace h3{font-size:24px}.micro-growth-snapshots,.micro-growth-trials{grid-template-columns:1fr}.micro-growth-figure{padding:10px}.micro-growth-metrics{gap:7px}.micro-growth-metrics>div{padding:10px}.micro-growth-metrics strong{font-size:24px}.micro-growth-metrics span{font-size:11px}.micro-growth-scenarios button{flex:1 1 200px}.micro-growth-predictions{grid-template-columns:1fr}}\n.theme-contrast .micro-growth-workspace{--allo-stem-text-soft:#ffff00}.theme-contrast .micro-growth-workspace :is(p,span,strong,h3,h4,label,output,figcaption,a){color:#ffff00}.theme-contrast .micro-growth-workspace :is(button,.micro-growth-card,.micro-growth-control,.micro-growth-design,.micro-growth-metrics>div,.micro-growth-figure,.micro-growth-predictions label){background:#000;color:#ffff00;border-color:#ffff00}.theme-contrast .micro-growth-workspace button:focus-visible{outline-color:#00ff00}\n";
 
   // Fictional evidence cases teach group-level inference, including uncertainty.
   var MicroMystery = (function() {
@@ -4280,6 +4299,964 @@
           selectedNotice && selectedNotice.key === feedbackKey ? h('span', { key: selectedNotice.sequence }, selectedNotice.message) : '')));
   }
 
+  // ──────────────────────────────────────────────────────────────────
+  // Visuals pass 2026-11-29. Drawn models built from the tool's OWN data
+  // fields and models. MicroVisuals holds the pure spec / geometry
+  // functions (tested); the Micro*Figure helpers below only draw them.
+  // Nothing here adds a size, rate or structure the cards do not state.
+  // ──────────────────────────────────────────────────────────────────
+  var MicroVisuals = (function () {
+    function text(value) { return typeof value === 'string' ? value : ''; }
+    function finitePositive(value) { return typeof value === 'number' && isFinite(value) && value > 0; }
+
+    // Bacteria: the card's `shape` text -> a form and grouping a picture can draw.
+    function shapeSpec(value) {
+      var s = text(value).toLowerCase();
+      var form = /cocc|spher/.test(s) ? 'coccus' : /rod|bacill/.test(s) ? 'rod' : /spiral|spirill|spiroch/.test(s) ? 'spiral' : /var/.test(s) ? 'varies' : 'unknown';
+      var grouping = form === 'varies' || form === 'unknown' ? 'none' : /cluster/.test(s) ? 'clusters' : /chain/.test(s) ? 'chains' : /pair/.test(s) ? 'pairs' : 'single';
+      return { form: form, grouping: grouping };
+    }
+    // Cell outlines inside a 200 x 110 frame. An unknown or varying shape draws no cells.
+    function shapeCells(spec) {
+      var s = spec && typeof spec === 'object' ? spec : {}, cells = [], i;
+      if (s.form === 'coccus') {
+        if (s.grouping === 'clusters') {
+          [[-22, -28], [0, -28], [22, -28], [-33, -9], [-11, -9], [11, -9], [33, -9], [-22, 10], [0, 10], [22, 10], [-11, 29], [11, 29]].forEach(function (p) {
+            cells.push({ type: 'circle', cx: 100 + p[0], cy: 54 + p[1], r: 10.5 });
+          });
+        } else if (s.grouping === 'chains') {
+          for (i = 0; i < 7; i++) cells.push({ type: 'circle', cx: 34 + i * 22, cy: 55 + 12 * Math.sin(i * 0.9), r: 10.5 });
+        } else if (s.grouping === 'pairs') {
+          [[42, 30, 0], [122, 26, 0.6], [162, 74, -0.5], [74, 80, 0.3]].forEach(function (p) {
+            cells.push({ type: 'circle', cx: p[0] - 10.5 * Math.cos(p[2]), cy: p[1] - 10.5 * Math.sin(p[2]), r: 10.5 });
+            cells.push({ type: 'circle', cx: p[0] + 10.5 * Math.cos(p[2]), cy: p[1] + 10.5 * Math.sin(p[2]), r: 10.5 });
+          });
+        } else {
+          [[36, 30], [92, 24], [150, 34], [60, 78], [118, 72], [170, 84]].forEach(function (p) { cells.push({ type: 'circle', cx: p[0], cy: p[1], r: 11 }); });
+        }
+      } else if (s.form === 'rod') {
+        (s.grouping === 'chains' ? [[34, 55, 0], [78, 55, 0], [122, 55, 0], [166, 55, 0]] : [[45, 30, -18], [122, 24, 12], [165, 64, -35], [76, 76, 8], [128, 92, -10]]).forEach(function (p) {
+          cells.push({ type: 'rod', cx: p[0], cy: p[1], rot: p[2], len: s.grouping === 'chains' ? 40 : 44, wid: 15 });
+        });
+      } else if (s.form === 'spiral') {
+        [[28, 30, 0], [72, 62, -10], [36, 90, 6]].forEach(function (p) { cells.push({ type: 'spiral', x: p[0], y: p[1], rot: p[2], len: 110, waves: 3, amp: 7 }); });
+      }
+      return cells;
+    }
+    // One large outline per basic shape, for the shape key.
+    function shapeKeyCell(form) {
+      return form === 'coccus' ? { type: 'circle', cx: 100, cy: 55, r: 34 }
+        : form === 'rod' ? { type: 'rod', cx: 100, cy: 55, rot: 0, len: 140, wid: 46 }
+        : form === 'spiral' ? { type: 'spiral', x: 32, y: 55, rot: 0, len: 136, waves: 2.5, amp: 18, weight: 13 } : null;
+    }
+    // A few large outlines for the small gallery glyph: the form, and the grouping when the card names one.
+    function shapeGlyphCells(spec) {
+      var s = spec && typeof spec === 'object' ? spec : {};
+      if (s.form === 'coccus') {
+        var centers = s.grouping === 'clusters' ? [[76, 34], [124, 34], [100, 76]] : s.grouping === 'chains' ? [[54, 55], [100, 55], [146, 55]] : s.grouping === 'pairs' ? [[77, 55], [123, 55]] : [[100, 55]];
+        return centers.map(function (p) { return { type: 'circle', cx: p[0], cy: p[1], r: centers.length === 1 ? 34 : 23 }; });
+      }
+      if (s.form === 'rod') return [{ type: 'rod', cx: 100, cy: 55, rot: -12, len: 140, wid: 46 }];
+      if (s.form === 'spiral') return [shapeKeyCell('spiral')];
+      return [];
+    }
+    function spiralPath(cell) {
+      var d = '', steps = 44, i, x, y;
+      for (i = 0; i <= steps; i++) {
+        x = cell.x + cell.len * i / steps;
+        y = cell.y + cell.amp * Math.sin(i / steps * cell.waves * 2 * Math.PI);
+        d += (i ? 'L' : 'M') + x.toFixed(2) + ',' + y.toFixed(2) + ' ';
+      }
+      return d.trim();
+    }
+
+    // Fungi: the card's `kind` text -> single cells (yeast), threads (hyphae), or both.
+    function fungusSpec(value) {
+      var s = text(value).toLowerCase();
+      return { cells: /yeast/.test(s), threads: /filament|mold|hypha|mycel/.test(s) };
+    }
+    // Viruses: the card's `structure` and `genome` text -> the parts a model may draw.
+    // A part the card does not name is not drawn.
+    function virusSpec(virus) {
+      var v = virus && typeof virus === 'object' ? virus : {};
+      var structure = text(v.structure), s = structure.toLowerCase(), genome = text(v.genome).toLowerCase();
+      // A range ("20-80 nm") or a negative value reads as negative here and is not drawn.
+      var size = /(-?\d+(?:\.\d+)?)\s*nm/.exec(structure), sizeNm = size ? Number(size[1]) : null;
+      if (!(finitePositive(sizeNm) && sizeNm <= 100000)) sizeNm = null;
+      var enveloped = /envelop/.test(s) && !/non[- ]?envelop|no envelope|unenvelop|naked/.test(s);
+      var form = /head/.test(s) && /tail/.test(s) ? 'phage' : enveloped ? 'enveloped' : 'coat';
+      return {
+        form: form, sizeNm: sizeNm,
+        surface: form !== 'enveloped' ? 'none' : /spike/.test(s) ? 'spike' : /hemagglutinin|neuraminidase/.test(s) ? 'hn' : 'none',
+        strands: /double/.test(genome) ? 2 : /single/.test(genome) ? 1 : 0,
+        acid: /dna/.test(genome) ? 'DNA' : /rna/.test(genome) ? 'RNA' : '',
+        segmented: /segment/.test(genome)
+      };
+    }
+    // One nm-to-pixel factor for the bacterium and every virus, so drawn lengths compare truthfully.
+    function scaleStrip(viruses, cellNm, width) {
+      var W = finitePositive(width) ? width : 340, pad = 12, usable = W - 2 * pad;
+      var sized = (Array.isArray(viruses) ? viruses : []).map(function (v) {
+        return { id: v && typeof v === 'object' ? v.id : undefined, name: v && typeof v === 'object' ? text(v.name) : '', spec: virusSpec(v) };
+      }).filter(function (item) { return item.spec.sizeNm; });
+      var cell = finitePositive(cellNm) ? cellNm : null;
+      var largest = sized.reduce(function (best, item) { return Math.max(best, item.spec.sizeNm); }, 0);
+      if (!cell && !largest) return { pxPerNm: 0, cell: null, items: [], bar: null, width: W };
+      var column = sized.length ? usable / sized.length : usable;
+      // The cell spans the frame; without a cell the largest particle fills 60% of one column.
+      var pxPerNm = cell ? usable / cell : column * 0.6 / largest;
+      var barNm = cell ? 500 : 100;
+      return {
+        pxPerNm: pxPerNm, width: W,
+        cell: cell ? { nm: cell, x: pad, lengthPx: cell * pxPerNm } : null,
+        items: sized.map(function (item, index) {
+          return { id: item.id, name: item.name, n: index + 1, form: item.spec.form, sizeNm: item.spec.sizeNm, sizePx: item.spec.sizeNm * pxPerNm, cx: pad + column * (index + 0.5) };
+        }),
+        bar: { nm: barNm, px: barNm * pxPerNm }
+      };
+    }
+
+    // Antibiotic classes: the card's `target` text -> the part of the model cell it names.
+    function abxTargetKey(value) {
+      var s = text(value).toLowerCase();
+      return /wall|peptidoglycan/.test(s) ? 'wall' : /30s/.test(s) ? 'ribo30' : /50s/.test(s) ? 'ribo50' : /dna|gyrase/.test(s) ? 'dna' : /folate/.test(s) ? 'folate' : 'unknown';
+    }
+    function abxIndex(value, count) {
+      return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < count ? value : 0;
+    }
+    function abxShortName(value) { var name = text(value), cut = name.indexOf(' ('); return cut > 0 ? name.slice(0, cut) : name; }
+
+    // Growth Lab dish: one dot per population unit of the SAME simulated value the chart plots.
+    var CULTURE_SLOTS = 100;
+    function cultureCount(population) {
+      return typeof population === 'number' && isFinite(population) ? Math.max(0, Math.min(CULTURE_SLOTS, Math.round(population))) : 0;
+    }
+    function cultureSlots(radius) {
+      var R = finitePositive(radius) ? radius : 46, slots = [], i, r, a;
+      for (i = 0; i < CULTURE_SLOTS; i++) {
+        r = R * Math.sqrt((i + 0.5) / CULTURE_SLOTS); a = i * 2.399963229728653;
+        slots.push({ x: r * Math.cos(a), y: r * Math.sin(a) });
+      }
+      return slots;
+    }
+    // Play frames for the hour scrubber: every model hour once, ending on 24. Reduced motion gets the end state alone.
+    function playHours(reduced) {
+      if (reduced) return [24];
+      var hours = [], hour;
+      for (hour = 0; hour <= 24; hour++) hours.push(hour);
+      return hours;
+    }
+
+    // Gene-sharing diagrams: three drawn steps per mechanism.
+    var HGT_STEPS = 3;
+    function hgtStep(value) { return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < HGT_STEPS ? value : 0; }
+    function hgtKind(value) { return value === 'transduce' || value === 'conjugate' ? value : 'transform'; }
+
+    // Round 2 (2026-11-29). Protists: the parts a card's own kind / where / what text names. The science
+    // note is left out on purpose: it is about relatives. A part the text does not name is not drawn.
+    function protistSpec(protist) {
+      var p = protist && typeof protist === 'object' ? protist : {};
+      var s = [text(p.kind), text(p.where), text(p.what)].join(' ').toLowerCase(), parts = [], skipped = [];
+      if (/two-host/.test(s)) {
+        ['mosquito', 'human'].forEach(function (id) { if (s.indexOf(id) >= 0) parts.push('host-' + id); });
+        ['liver', 'blood', 'gut'].forEach(function (id) { if (new RegExp('\\b' + id + '\\b').test(s)) parts.push('place-' + id); });
+        return { drawing: parts.length >= 2 ? 'hosts' : 'none', outline: 'none', parts: parts, skipped: ['order'] };
+      }
+      var outline = /slipper/.test(s) ? 'slipper' : /tear-?drop/.test(s) ? 'teardrop' : /pseudopod/.test(s) ? 'blob' : 'plain';
+      if (/\bcilia\b/.test(s)) parts.push('cilia');
+      if (/macronucleus/.test(s)) parts.push('macronucleus');
+      if (/micronucleus/.test(s)) parts.push('micronucleus');
+      if (!/macronucleus/.test(s) && /\btwo (large )?nuclei\b/.test(s)) parts.push('nuclei2');
+      if (/pseudopod/.test(s)) parts.push('pseudopods');
+      if (/cytoplasm/.test(s)) parts.push('cytoplasm');
+      if (/engulf/.test(s) && /\bprey\b/.test(s)) parts.push('prey');
+      if (/\bflagellum\b/.test(s)) parts.push('flagellum');
+      else if (/flagellat/.test(s)) skipped.push('flagella-count');
+      if (/chloroplast/.test(s)) parts.push('chloroplasts');
+      if (/eyespot/.test(s)) parts.push('eyespot');
+      if (/silica/.test(s)) { parts.push('silica'); if (/each species/.test(s)) skipped.push('shape-species'); }
+      if (/sucker/.test(s)) parts.push('sucker');
+      if (/intestinal wall/.test(s)) parts.push('gutwall');
+      if (outline === 'plain' && skipped.indexOf('shape-species') < 0) skipped.push('shape-none');
+      return { drawing: parts.length ? 'cell' : 'none', outline: parts.length ? outline : 'none', parts: parts, skipped: parts.length ? skipped : [] };
+    }
+    // A smooth bump centered on angle c (wraps around the circle).
+    function bump(t, c, w) { var d = Math.atan2(Math.sin(t - c), Math.cos(t - c)); return Math.exp(-Math.pow(d / w, 2)); }
+    // Closed outline points inside the 320 x 180 portrait frame (cell area x 12-204).
+    function protistOutline(kind, steps) {
+      var n = typeof steps === 'number' && steps >= 12 && steps <= 400 ? Math.round(steps) : 72, pts = [], i, t, x, y, r;
+      for (i = 0; i < n; i++) {
+        t = i / n * 2 * Math.PI;
+        if (kind === 'slipper') {
+          x = 108 + 88 * Math.cos(t);
+          y = 92 + 40 * (1 + 0.14 * Math.cos(t)) * Math.sin(t) * (1 - (Math.sin(t) > 0 ? 0.34 * Math.exp(-Math.pow((Math.cos(t) + 0.12) / 0.36, 2)) : 0));
+        } else if (kind === 'teardrop') {
+          x = 104 + 86 * Math.cos(t);
+          y = 82 + 52 * Math.sin(t) * Math.pow((1 - Math.cos(t)) / 2, 0.6);
+        } else if (kind === 'blob') {
+          r = 44 * (1 + 0.1 * Math.sin(3 * t + 0.5) + 0.75 * bump(t, 0.6, 0.22) + 0.75 * bump(t, -0.6, 0.22) + 0.5 * bump(t, 2.75, 0.3));
+          x = 96 + r * Math.cos(t); y = 92 + 0.92 * r * Math.sin(t);
+        } else {
+          x = 120 + 68 * Math.cos(t); y = 116 + 32 * Math.sin(t);
+        }
+        pts.push({ x: x, y: y });
+      }
+      return pts;
+    }
+    function pointsPath(pts) {
+      return (Array.isArray(pts) ? pts : []).map(function (p, i) { return (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' ') + (pts && pts.length ? ' Z' : '');
+    }
+
+    // Biofilm: a fixed layout per cell index, so moving the slider adds or removes cells instead of
+    // reshuffling them. The density is the slider value (5-200); the picture draws exactly that many cells.
+    function biofilmDensity(value) {
+      return typeof value === 'number' && isFinite(value) ? Math.max(5, Math.min(200, Math.round(value))) : 50;
+    }
+    function hash01(i, k) { var v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }
+    function biofilmScene(density) {
+      var n = biofilmDensity(density), cells = [], signals = [], i, matrix = null;
+      for (i = 0; i < n; i++) cells.push({ x: 14 + hash01(i, 1) * 292, y: 116 + hash01(i, 2) * 38, r: 3 + hash01(i, 3) * 2 });
+      var signalCount = n > 30 ? Math.ceil(Math.min(40, n / 3)) : 0;
+      for (i = 0; i < signalCount; i++) signals.push({ x: 14 + hash01(i, 4) * 292, y: 74 + hash01(i, 5) * 70 });
+      if (n >= 100) {
+        var pts = [];
+        for (i = 0; i < 30; i++) pts.push((12 + i / 29 * 296).toFixed(1) + ',' + (98 + Math.sin(i * 0.4) * 7).toFixed(1));
+        matrix = 'M 12,160 L ' + pts.join(' L ') + ' L 308,160 Z';
+      }
+      return { density: n, active: n >= 100, percent: n, cells: cells, signals: signals, matrix: matrix };
+    }
+
+    // Earth history as one year: every position and date comes from microCosmicCalendar.
+    var CAL_YEAR_SECONDS = 365 * 86400;
+    function calendarStrip(events, width) {
+      var W = finitePositive(width) ? width : 300, x0 = 10, x1 = W - 10, span = x1 - x0;
+      var list = (Array.isArray(events) ? events : []).filter(function (e) { return e && typeof e === 'object' && typeof e.yearsAgo === 'number' && isFinite(e.yearsAgo); });
+      var months = [], day = 0;
+      MICRO_MONTH_DAYS.forEach(function (days, i) {
+        months.push({ i: i, name: MICRO_MONTH_NAMES[i], x0: x0 + day / 365 * span, x1: x0 + (day + days) / 365 * span });
+        day += days;
+      });
+      var lastInRow = [], marks = list.map(function (e, index) {
+        var c = microCosmicCalendar(e.yearsAgo), fraction = 1 - c.secondsBeforeEnd / CAL_YEAR_SECONDS;
+        return { id: e.id, n: index + 1, label: text(e.label), dateText: microCalendarDateText(c), secondsBeforeEnd: c.secondsBeforeEnd, month: c.month, day: c.day, fraction: fraction, x: x0 + fraction * span };
+      });
+      marks.slice().sort(function (a, b) { return a.x - b.x || a.n - b.n; }).forEach(function (m) {
+        m.cx = Math.max(x0 + 1, Math.min(x1 - 1, m.x));
+        var row = 0;
+        while (lastInRow[row] !== undefined && m.cx - lastInRow[row] < 23) row++;
+        m.row = row; lastInRow[row] = m.cx;
+      });
+      // Zoom on the last hour of December 31, where the newest events crowd together.
+      var zoomSeconds = 3600;
+      function tick(seconds) {
+        var c = microCosmicCalendar((seconds - 0.5) / CAL_YEAR_SECONDS * MICRO_EARTH_AGE_YEARS);
+        return { seconds: seconds, x: x0 + (1 - seconds / zoomSeconds) * span, text: microCalendarDateText(c).replace(/^December 31, /, '') };
+      }
+      var zoomMarks = marks.filter(function (m) { return m.secondsBeforeEnd <= zoomSeconds; }).map(function (m) {
+        return { id: m.id, n: m.n, x: x0 + (1 - m.secondsBeforeEnd / zoomSeconds) * span };
+      });
+      return { width: W, x0: x0, x1: x1, months: months, marks: marks, rows: lastInRow.length, zoom: { seconds: zoomSeconds, marks: zoomMarks, ticks: [tick(3600), tick(1800)] } };
+    }
+
+    // Plant Microbes: the nitrogen forms and arrows named in the five step cards' own process / actor text
+    // (fix: N2 -> NH3; nitrify: NH3 -> NO2- -> NO3-; plant: NO3- + NH4+ -> proteins; cons: protein -> ammonia; denit: NO3- -> N2).
+    var NITROGEN = {
+      nodes: [
+        { id: 'n2', label: 'N₂ (air)', formula: 'N₂', x: 160, y: 28, w: 96 },
+        { id: 'nh3', label: 'NH₃ / NH₄⁺', formula: 'NH₃', x: 54, y: 112, w: 96 },
+        { id: 'no3', label: 'NO₃⁻', formula: 'NO₃⁻', x: 266, y: 112, w: 70 },
+        { id: 'prot', label: 'Proteins', formula: 'protein', x: 160, y: 150, w: 84 },
+        { id: 'no2', label: 'NO₂⁻', formula: 'NO₂⁻', x: 160, y: 206, w: 64 }
+      ],
+      edges: [
+        { id: 'fix', step: 'fix', from: 'n2', to: 'nh3', d: 'M112 28 C 76 30, 56 56, 54 96' },
+        { id: 'nitrify1', step: 'nitrify', from: 'nh3', to: 'no2', d: 'M40 126 C 40 176, 80 206, 126 206' },
+        { id: 'nitrify2', step: 'nitrify', from: 'no2', to: 'no3', d: 'M194 206 C 240 206, 280 176, 280 128' },
+        { id: 'plant1', step: 'plant', from: 'no3', to: 'prot', d: 'M246 126 L 205 144' },
+        { id: 'plant2', step: 'plant', from: 'nh3', to: 'prot', d: 'M88 126 L 115 142' },
+        { id: 'cons', step: 'cons', from: 'prot', to: 'nh3', d: 'M118 160 C 86 162, 66 148, 62 129' },
+        { id: 'denit', step: 'denit', from: 'no3', to: 'n2', d: 'M266 98 C 264 56, 244 30, 210 28' }
+      ]
+    };
+    function nitrogenEdges(stepId) {
+      var known = NITROGEN.edges.some(function (e) { return e.step === stepId; });
+      var step = known ? stepId : 'fix';
+      return NITROGEN.edges.map(function (e) { return { id: e.id, step: e.step, from: e.from, to: e.to, d: e.d, on: e.step === step }; });
+    }
+
+    // Header scale: true log10 positions for the values the header shows.
+    function logScale(values, x0, x1, minExp, maxExp) {
+      var lo = typeof minExp === 'number' ? minExp : -1, hi = typeof maxExp === 'number' ? maxExp : 2;
+      return (Array.isArray(values) ? values : []).filter(finitePositive).map(function (v) {
+        var e = Math.log(v) / Math.LN10;
+        return { value: v, x: x0 + (Math.max(lo, Math.min(hi, e)) - lo) / (hi - lo) * (x1 - x0) };
+      });
+    }
+
+    return {
+      protistSpec: protistSpec, protistOutline: protistOutline, pointsPath: pointsPath, biofilmDensity: biofilmDensity, biofilmScene: biofilmScene,
+      calendarStrip: calendarStrip, logScale: logScale, NITROGEN: NITROGEN, nitrogenEdges: nitrogenEdges,
+      shapeSpec: shapeSpec, shapeCells: shapeCells, shapeKeyCell: shapeKeyCell, shapeGlyphCells: shapeGlyphCells, spiralPath: spiralPath, fungusSpec: fungusSpec, virusSpec: virusSpec, scaleStrip: scaleStrip,
+      abxTargetKey: abxTargetKey, abxIndex: abxIndex, abxShortName: abxShortName,
+      CULTURE_SLOTS: CULTURE_SLOTS, cultureCount: cultureCount, cultureSlots: cultureSlots, playHours: playHours,
+      HGT_STEPS: HGT_STEPS, hgtStep: hgtStep, hgtKind: hgtKind
+    };
+  })();
+  if (_mbWin) { _mbWin.__MicrobiologyCore = _mbWin.__MicrobiologyCore || {}; _mbWin.__MicrobiologyCore.visuals = MicroVisuals; }
+
+  var MICRO_VIS_CSS = [
+    '.micro-vis{margin:0 0 12px;padding:12px;border:1px solid #475569;border-radius:10px;background:var(--allo-stem-canvas,#0f172a);color:var(--allo-stem-text,#e2e8f0);min-width:0}',
+    '.micro-vis *{box-sizing:border-box}',
+    '.micro-vis svg{display:block;width:100%;height:auto;max-width:100%}',
+    '.micro-vis figcaption,.micro-vis .micro-vis-title{font-size:14px;font-weight:750;line-height:1.4;margin:0 0 8px;color:var(--allo-stem-text,#e2e8f0)}',
+    '.micro-vis-note{font-size:12.5px;line-height:1.55;color:var(--allo-stem-text-soft,#cbd5e1);margin:8px 0 0}',
+    '.micro-vis-row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}',
+    '.micro-vis-pic{flex:1 1 240px;max-width:430px;min-width:0}',
+    '.micro-vis-side{flex:1 1 220px;min-width:0;font-size:13px;line-height:1.6;color:var(--allo-stem-text,#e2e8f0)}',
+    '.micro-vis-side p{margin:0 0 8px}',
+    '.micro-vis-side dl{margin:0 0 8px}.micro-vis-side dt{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.4px;color:var(--allo-stem-text-soft,#cbd5e1)}.micro-vis-side dd{margin:0 0 8px}',
+    '.micro-vis-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}',
+    '.micro-vis button{min-height:44px;padding:8px 14px;border:1px solid #64748b;border-radius:8px;background:#1e293b;color:#e2e8f0;font:inherit;font-size:13px;font-weight:700;cursor:pointer}',
+    '.micro-vis button[aria-pressed=true]{border:2px solid #fbbf24;background:#3b2f0b;color:#fff}',
+    '.micro-vis button:is(:disabled,[aria-disabled=true]){opacity:.55;cursor:default}',
+    '.micro-vis :is(button,summary):focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}',
+    '.micro-vis-keys{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}',
+    '.micro-vis-keys li{flex:1 1 84px;min-width:0;padding:6px 8px;border:1px solid #475569;border-radius:8px;font-size:12.5px;line-height:1.35;text-align:center}',
+    '.micro-vis-keys li[data-match=true]{border:2px solid #6ee7b7;font-weight:750}',
+    '.micro-vis-keys svg{max-width:72px;margin:0 auto 4px}',
+    '.micro-vis-legend{margin:8px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.6}',
+    '.micro-vis-legend li{padding-left:24px;text-indent:-24px}',
+    '.micro-vis-legend-n{display:inline-block;min-width:24px;text-indent:0;font-weight:750}',
+    '@media (max-width:600px){.micro-vis{padding:10px}}',
+    '.micro-vis-legend li[data-selected=true]{font-weight:750}',
+    '.micro-vis-stepbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}',
+    '.micro-vis-stepbar span{font-size:13px;font-weight:700}',
+    '.micro-vis-caption{font-size:13.5px;line-height:1.55;margin:8px 0 0;min-height:3.1em}',
+    '.micro-vis-dishes{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 4px}',
+    '.micro-vis-dish{flex:1 1 130px;max-width:210px;min-width:0;margin:0;text-align:center;font-size:13px;line-height:1.45}',
+    '.micro-vis-dish svg{max-width:170px;margin:0 auto 4px}',
+    '.micro-vis-dish strong{display:block;font-size:14px}',
+    '.micro-org-glyph{display:block;width:52px;height:auto;margin:0 0 4px}',
+    '.micro-vis-step{animation:microVisFade .35s ease both}',
+    '@keyframes microVisFade{from{opacity:0}to{opacity:1}}',
+    '@media (prefers-reduced-motion: reduce){.micro-vis-step{animation:none}}',
+    '.theme-contrast .micro-vis{background:#000;border-color:#ffff00;color:#ffff00}',
+    '.theme-contrast .micro-vis :is(figcaption,p,li,span,strong,dt,dd,.micro-vis-title){color:#ffff00}',
+    '.theme-contrast .micro-vis button{background:#000;color:#00ff00;border-color:#00ff00}',
+    '.theme-contrast .micro-vis button[aria-pressed=true]{background:#000;color:#ffff00;border-color:#ffff00}',
+    '.theme-contrast .micro-vis-keys li{border-color:#ffff00}',
+    '.theme-contrast .micro-vis svg text{fill:#ffff00}',
+    '.theme-contrast .micro-vis-step{animation:none}'
+  ].join('');
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('microbiology-visuals-css')) {
+    var _mbVisCss = document.createElement('style');
+    _mbVisCss.id = 'microbiology-visuals-css';
+    _mbVisCss.textContent = MICRO_VIS_CSS;
+    document.head.appendChild(_mbVisCss);
+  }
+  var MICRO_VIS_INK = { line: '#e2e8f0', lead: '#94a3b8', mint: '#6ee7b7', sky: '#7dd3fc', amber: '#fbbf24', violet: '#c4b5fd', pink: '#f9a8d4', rose: '#fca5a5' };
+  function microVisT(key, fallback) { return __alloMBT('stem.microbiology.vis_' + key, fallback); }
+
+  // Cell outlines for one shape spec (shared by the portrait, the shape key and the gallery glyphs).
+  function microDrawCells(h, cells, color, weight) {
+    var w = weight || 2.2;
+    return cells.map(function (cell, index) {
+      if (cell.type === 'circle') return h('circle', { key: index, cx: cell.cx, cy: cell.cy, r: cell.r, fill: color, fillOpacity: 0.22, stroke: color, strokeWidth: w });
+      if (cell.type === 'rod') return h('rect', { key: index, x: cell.cx - cell.len / 2, y: cell.cy - cell.wid / 2, width: cell.len, height: cell.wid, rx: cell.wid / 2, fill: color, fillOpacity: 0.22, stroke: color, strokeWidth: w, transform: 'rotate(' + cell.rot + ' ' + cell.cx + ' ' + cell.cy + ')' });
+      return h('path', { key: index, d: MicroVisuals.spiralPath(cell), fill: 'none', stroke: color, strokeWidth: cell.weight || 5, strokeLinecap: 'round', strokeLinejoin: 'round', opacity: 0.9, transform: 'rotate(' + cell.rot + ' ' + cell.x + ' ' + cell.y + ')' });
+    });
+  }
+  function microShapeWords(spec) {
+    var form = spec.form === 'coccus' ? microVisT('shape_coccus_cells', 'sphere-shaped cells') : spec.form === 'rod' ? microVisT('shape_rod_cells', 'rod-shaped cells') : spec.form === 'spiral' ? microVisT('shape_spiral_cells', 'spiral-shaped cells') : '';
+    var grouping = spec.grouping === 'clusters' ? microVisT('shape_in_clusters', 'in clusters') : spec.grouping === 'chains' ? microVisT('shape_in_chains', 'in chains') : spec.grouping === 'pairs' ? microVisT('shape_in_pairs', 'in pairs') : '';
+    return form + (form && grouping ? ' ' + grouping : '');
+  }
+  // Small decorative glyph for a gallery button. The button's text names the microbe.
+  function microShapeGlyph(h, shapeText) {
+    var spec = MicroVisuals.shapeSpec(shapeText), cells = MicroVisuals.shapeGlyphCells(spec);
+    return h('svg', { className: 'micro-org-glyph', viewBox: '0 0 200 110', 'aria-hidden': true, focusable: 'false', 'data-micro-glyph': spec.form },
+      cells.length ? microDrawCells(h, cells, MICRO_VIS_INK.mint, 7) : h('path', { d: 'M52 30 C80 6 136 10 152 40 C168 70 138 100 100 96 C62 92 30 60 52 30 Z', fill: 'none', stroke: MICRO_VIS_INK.lead, strokeWidth: 7, strokeDasharray: '14 10' }));
+  }
+  // Bacteria card: what the named shape looks like, plus a key of the three basic shapes the tab names.
+  function microShapePortrait(h, organism) {
+    var item = organism && typeof organism === 'object' ? organism : {};
+    var shapeText = typeof item.shape === 'string' ? item.shape : '';
+    var spec = MicroVisuals.shapeSpec(shapeText), cells = MicroVisuals.shapeCells(spec), words = microShapeWords(spec);
+    var alt = cells.length ? microVisT('shape_alt', 'Model drawing') + ': ' + words + '. ' + microVisT('not_to_scale', 'Not to scale.')
+      : spec.form === 'varies' ? microVisT('shape_alt_varies', 'No single shape is drawn, because the shape varies in this group.')
+      : microVisT('shape_alt_unknown', 'No shape is drawn, because this card does not list one.');
+    var keys = [
+      { form: 'coccus', label: microVisT('shape_key_coccus', 'Sphere (coccus)') },
+      { form: 'rod', label: microVisT('shape_key_rod', 'Rod (bacillus)') },
+      { form: 'spiral', label: microVisT('shape_key_spiral', 'Spiral (spirillum)') }
+    ];
+    return h('figure', { className: 'micro-vis', 'data-micro-portrait': item.id || '', 'data-shape-form': spec.form, 'data-shape-grouping': spec.grouping },
+      h('figcaption', null, microVisT('shape_title', 'What it looks like (model drawing)')),
+      h('div', { className: 'micro-vis-row' },
+        h('div', { className: 'micro-vis-pic' },
+          h('svg', { viewBox: '0 0 200 110', role: 'img', 'aria-label': alt },
+            h('rect', { x: 1, y: 1, width: 198, height: 108, rx: 10, fill: 'none', stroke: '#475569', strokeWidth: 1.5 }),
+            cells.length ? microDrawCells(h, cells, MICRO_VIS_INK.mint)
+              : h('path', { d: 'M52 30 C80 6 136 10 152 40 C168 70 138 100 100 96 C62 92 30 60 52 30 Z', fill: 'none', stroke: MICRO_VIS_INK.lead, strokeWidth: 2.5, strokeDasharray: '7 6' }))),
+        h('div', { className: 'micro-vis-side' },
+          h('p', null, h('strong', null, microVisT('shape_on_card', 'Shape on this card') + ': '), shapeText || microVisT('shape_not_listed', 'not listed')),
+          h('p', { 'data-shape-drawn': cells.length ? 'cells' : 'none' }, cells.length ? microVisT('shape_drawn', 'The drawing shows') + ' ' + words + '.'
+            : spec.form === 'varies' ? microVisT('shape_varies', 'This group has more than one shape, so no single shape is drawn.')
+            : microVisT('shape_unknown', 'No shape is listed for this microbe, so no shape is drawn.')),
+          h('ul', { className: 'micro-vis-keys', 'aria-label': microVisT('shape_key', 'Key: three basic bacterial shapes') }, keys.map(function (key) {
+            var match = key.form === spec.form;
+            return h('li', { key: key.form, 'data-match': match ? 'true' : 'false' },
+              h('svg', { viewBox: '0 0 200 110', 'aria-hidden': true, focusable: 'false' }, microDrawCells(h, [MicroVisuals.shapeKeyCell(key.form)], match ? MICRO_VIS_INK.mint : MICRO_VIS_INK.lead, 6)),
+              key.label, match ? h('span', null, ' · ' + microVisT('shape_key_match', 'this shape')) : null);
+          })),
+          h('p', { className: 'micro-vis-note' }, microVisT('shape_note', 'A model drawing built from the shape named on this card. It is not to scale and not a microscope image. Shape alone does not identify a species.')))));
+  }
+
+  // Fungi card: single cells, threads, or both, as the card's `kind` text says. The Fungi tab's own intro
+  // names the two forms (thread-like cells called hyphae; yeasts are single-celled).
+  function microFungusPortrait(h, organism) {
+    var item = organism && typeof organism === 'object' ? organism : {};
+    var kindText = typeof item.kind === 'string' ? item.kind : '', spec = MicroVisuals.fungusSpec(kindText), ink = MICRO_VIS_INK;
+    var both = spec.cells && spec.threads, none = !spec.cells && !spec.threads;
+    function cells(list) { return list.map(function (p, i) { return h('ellipse', { key: 'c' + i, 'data-fungus-cell': 'true', cx: p[0], cy: p[1], rx: 15, ry: 12, fill: ink.violet, fillOpacity: 0.22, stroke: ink.violet, strokeWidth: 2.2, transform: 'rotate(' + p[2] + ' ' + p[0] + ' ' + p[1] + ')' }); }); }
+    function threads(dx) {
+      return ['M18 84 C46 74 64 44 104 46 C134 48 156 32 184 22', 'M66 58 C78 80 98 88 128 94', 'M104 46 C110 28 124 16 142 10', 'M142 40 C156 54 170 70 186 76', 'M42 76 C38 54 46 36 58 22'].map(function (d, i) {
+        return h('path', { key: 't' + i, 'data-fungus-thread': 'true', d: d, fill: 'none', stroke: ink.mint, strokeWidth: 5.5, strokeLinecap: 'round', opacity: 0.9, transform: dx ? 'translate(' + dx + ' 26) scale(0.52)' : undefined });
+      });
+    }
+    var words = both ? microVisT('fungus_both', 'single cells (the yeast form) and branching threads')
+      : spec.cells ? microVisT('fungus_cells', 'single cells (the yeast form)') : spec.threads ? microVisT('fungus_threads', 'branching threads, called hyphae') : '';
+    var alt = none ? microVisT('fungus_alt_none', 'No form is drawn, because this card does not say whether the fungus grows as single cells or as threads.')
+      : microVisT('shape_alt', 'Model drawing') + ': ' + words + '. ' + microVisT('not_to_scale', 'Not to scale.');
+    var keys = [{ id: 'cells', on: spec.cells, label: microVisT('fungus_key_cells', 'Single cells (yeast)') }, { id: 'threads', on: spec.threads, label: microVisT('fungus_key_threads', 'Threads (hyphae)') }];
+    return h('figure', { className: 'micro-vis', 'data-micro-fungus': item.id || '', 'data-fungus-cells': spec.cells ? 'true' : 'false', 'data-fungus-threads': spec.threads ? 'true' : 'false' },
+      h('figcaption', null, microVisT('shape_title', 'What it looks like (model drawing)')),
+      h('div', { className: 'micro-vis-row' },
+        h('div', { className: 'micro-vis-pic' },
+          h('svg', { viewBox: '0 0 200 110', role: 'img', 'aria-label': alt },
+            h('rect', { x: 1, y: 1, width: 198, height: 108, rx: 10, fill: 'none', stroke: '#475569', strokeWidth: 1.5 }),
+            none ? h('path', { d: 'M52 30 C80 6 136 10 152 40 C168 70 138 100 100 96 C62 92 30 60 52 30 Z', fill: 'none', stroke: ink.lead, strokeWidth: 2.5, strokeDasharray: '7 6' }) : null,
+            both ? h('path', { d: 'M92 10 L92 100', stroke: '#475569', strokeWidth: 1.5, strokeDasharray: '4 4' }) : null,
+            spec.cells ? cells(both ? [[30, 30, -20], [62, 58, 15], [30, 84, 30]] : [[40, 32, -20], [92, 26, 10], [150, 36, 30], [62, 78, 25], [118, 70, -15], [166, 84, 5]]) : null,
+            spec.threads ? threads(both ? 98 : 0) : null)),
+        h('div', { className: 'micro-vis-side' },
+          h('p', null, h('strong', null, microVisT('fungus_on_card', 'Kind on this card') + ': '), kindText || microVisT('shape_not_listed', 'not listed')),
+          h('p', null, none ? microVisT('fungus_none', 'This card does not say whether the fungus grows as single cells or as threads, so no form is drawn.') : microVisT('shape_drawn', 'The drawing shows') + ' ' + words + '.'),
+          h('ul', { className: 'micro-vis-keys', 'aria-label': microVisT('fungus_key', 'Key: two ways fungi grow') }, keys.map(function (key) {
+            return h('li', { key: key.id, 'data-match': key.on ? 'true' : 'false' }, key.label, key.on ? h('span', null, ' · ' + microVisT('fungus_key_match', 'drawn here')) : null);
+          })),
+          h('p', { className: 'micro-vis-note' }, microVisT('fungus_note', 'A model drawing built from the kind named on this card. It is not to scale and not a microscope image.')))));
+  }
+
+  // Virus card: a schematic particle (only the parts the card names) and a to-scale size strip.
+  function microVirusParticle(h, spec, hasEnvelopeLabel) {
+    var ink = MICRO_VIS_INK, parts = [], i, a;
+    function leader(x1, y1, x2, y2, key) { return h('path', { key: key, d: 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2, stroke: ink.lead, strokeWidth: 1.5, fill: 'none' }); }
+    function label(x, y, lines, key) {
+      return h('text', { key: key, x: x, y: y, fill: ink.line, fontSize: 14, fontWeight: 600 }, lines.map(function (line, index) { return h('tspan', { key: index, x: x, dy: index ? 16 : 0 }, line); }));
+    }
+    function genome(cx, cy, width, key) {
+      var out = [], rows, r, x0, d, k;
+      if (spec.segmented) {
+        for (r = 0; r < 8; r++) {
+          x0 = cx - width / 2 + (r % 2) * (width / 2 + 2); d = 'M' + x0.toFixed(1) + ' ' + (cy - 21 + Math.floor(r / 2) * 14).toFixed(1);
+          for (k = 0; k < 3; k++) d += ' q' + (width / 12).toFixed(1) + ' -5 ' + (width / 6).toFixed(1) + ' 0';
+          out.push(h('path', { key: key + r, d: d, fill: 'none', stroke: ink.amber, strokeWidth: 2.4, strokeLinecap: 'round' }));
+        }
+        return out;
+      }
+      rows = spec.strands === 2 ? [-4, 4] : [0];
+      rows.forEach(function (offset, index) {
+        d = 'M' + (cx - width / 2).toFixed(1) + ' ' + (cy + offset).toFixed(1);
+        for (k = 0; k < 4; k++) d += ' q' + (width / 16).toFixed(1) + ' ' + (k % 2 ? 9 : -9) + ' ' + (width / 8).toFixed(1) + ' 0' + ' q' + (width / 16).toFixed(1) + ' ' + (k % 2 ? -9 : 9) + ' ' + (width / 8).toFixed(1) + ' 0';
+        out.push(h('path', { key: key + index, d: d, fill: 'none', stroke: ink.amber, strokeWidth: 2.4, strokeLinecap: 'round' }));
+      });
+      return out;
+    }
+    var genomeLabel = spec.acid ? microVisT('virus_genome', 'Genome') + ' (' + spec.acid + ')' : microVisT('virus_genome', 'Genome');
+    if (spec.form === 'phage') {
+      parts.push(h('polygon', { key: 'head', points: '95,22 127,40 127,78 95,96 63,78 63,40', fill: ink.violet, fillOpacity: 0.14, stroke: ink.violet, strokeWidth: 2.5, strokeLinejoin: 'round' }));
+      parts = parts.concat(genome(95, 59, 44, 'g'));
+      parts.push(h('rect', { key: 'tail', x: 89, y: 96, width: 12, height: 56, fill: ink.sky, fillOpacity: 0.16, stroke: ink.sky, strokeWidth: 2.2 }));
+      parts.push(h('path', { key: 'plate', d: 'M78 152 L112 152', stroke: ink.sky, strokeWidth: 4, strokeLinecap: 'round' }));
+      [-1, 1].forEach(function (side) {
+        [18, 30, 42].forEach(function (reach, index) {
+          parts.push(h('path', { key: 'leg' + side + index, d: 'M' + (95 + side * 12) + ' 152 L' + (95 + side * reach) + ' 136 L' + (95 + side * (reach + 14)) + ' 178', fill: 'none', stroke: ink.mint, strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' }));
+        });
+      });
+      parts.push(leader(128, 44, 176, 30, 'l1'), label(180, 34, [microVisT('virus_head', 'Head'), microVisT('virus_head_coat', '(protein coat)')], 't1'));
+      parts.push(leader(112, 62, 176, 76, 'l2'), label(180, 80, [genomeLabel + ' ' + microVisT('virus_inside', 'inside')], 't2'));
+      parts.push(leader(102, 124, 176, 112, 'l3'), label(180, 116, [microVisT('virus_tail', 'Tail')], 't3'));
+      parts.push(leader(150, 170, 176, 156, 'l4'), label(180, 150, [microVisT('virus_legs', 'Leg-like'), microVisT('virus_legs_2', 'tail fibers')], 't4'));
+      if (spec.sizeNm) {
+        parts.push(h('path', { key: 'dim', d: 'M22 22 L22 178 M16 22 L28 22 M16 178 L28 178', stroke: ink.line, strokeWidth: 1.6, fill: 'none' }));
+        parts.push(h('text', { key: 'dimt', x: 95, y: 197, textAnchor: 'middle', fill: ink.line, fontSize: 14, fontWeight: 700 }, microVisT('virus_about', 'about') + ' ' + spec.sizeNm + ' nm ' + microVisT('virus_tall', 'tall')));
+      }
+      return parts;
+    }
+    if (spec.form === 'enveloped') {
+      parts.push(h('circle', { key: 'env', cx: 95, cy: 96, r: 58, fill: ink.sky, fillOpacity: 0.1, stroke: ink.sky, strokeWidth: 3 }));
+      if (spec.surface !== 'none') {
+        for (i = 0; i < 14; i++) {
+          a = i / 14 * 2 * Math.PI;
+          parts.push(h('path', { key: 'sp' + i, d: 'M' + (95 + 58 * Math.cos(a)).toFixed(1) + ' ' + (96 + 58 * Math.sin(a)).toFixed(1) + ' L' + (95 + 66 * Math.cos(a)).toFixed(1) + ' ' + (96 + 66 * Math.sin(a)).toFixed(1), stroke: ink.pink, strokeWidth: 2.2 }));
+          parts.push(spec.surface === 'hn' && i % 2
+            ? h('rect', { key: 'sk' + i, x: (95 + 68 * Math.cos(a) - 3.4).toFixed(1), y: (96 + 68 * Math.sin(a) - 3.4).toFixed(1), width: 6.8, height: 6.8, fill: ink.pink })
+            : h('circle', { key: 'sk' + i, cx: (95 + 68 * Math.cos(a)).toFixed(1), cy: (96 + 68 * Math.sin(a)).toFixed(1), r: 3.8, fill: ink.pink }));
+        }
+      }
+    }
+    // A plain rounded coat: the cards do not say what shape each capsid is, so the model must not imply one.
+    parts.push(h('ellipse', { key: 'coat', cx: 95, cy: 96, rx: 35, ry: 38, fill: ink.violet, fillOpacity: 0.14, stroke: ink.violet, strokeWidth: 2.5 }));
+    parts = parts.concat(genome(95, 96, 46, 'g'));
+    var row = 0;
+    if (spec.form === 'enveloped' && spec.surface !== 'none') {
+      parts.push(leader(152, 52, 178, 26, 'l0'), label(182, 30, spec.surface === 'spike' ? [microVisT('virus_spike', 'Spike proteins')] : [microVisT('virus_hn', 'H and N'), microVisT('virus_hn_2', 'surface proteins')], 't0'));
+      row = 1;
+    }
+    if (spec.form === 'enveloped' && hasEnvelopeLabel !== false) parts.push(leader(151, 82, 178, row ? 72 : 46, 'l1'), label(182, row ? 76 : 50, [microVisT('virus_envelope', 'Envelope (lipid)')], 't1'));
+    parts.push(leader(128, 104, 178, 108, 'l2'), label(182, 112, [microVisT('virus_coat', 'Protein coat'), microVisT('virus_capsid', '(capsid)')], 't2'));
+    parts.push(leader(112, 100, 178, 150, 'l3'), label(182, 154, [genomeLabel], 't3'));
+    if (spec.sizeNm && spec.form === 'enveloped') {
+      parts.push(h('path', { key: 'dim', d: 'M37 172 L153 172 M37 166 L37 178 M153 166 L153 178', stroke: ink.line, strokeWidth: 1.6, fill: 'none' }));
+      parts.push(h('text', { key: 'dimt', x: 95, y: 193, textAnchor: 'middle', fill: ink.line, fontSize: 14, fontWeight: 700 }, microVisT('virus_about', 'about') + ' ' + spec.sizeNm + ' nm ' + microVisT('virus_across', 'across')));
+    }
+    return parts;
+  }
+  function microVirusFigure(h, viruses, selected, cellNm) {
+    var list = Array.isArray(viruses) ? viruses : [], item = selected && typeof selected === 'object' ? selected : {};
+    var spec = MicroVisuals.virusSpec(item), strip = MicroVisuals.scaleStrip(list, cellNm, 340), ink = MICRO_VIS_INK;
+    var formWords = spec.form === 'phage' ? microVisT('virus_form_phage', 'a head, a tail and leg-like tail fibers') : spec.form === 'enveloped' ? microVisT('virus_form_enveloped', 'an outer envelope around a protein coat') : microVisT('virus_form_coat', 'a protein coat around the genome');
+    var alt = microVisT('virus_alt', 'Schematic model of') + ' ' + (item.name || microVisT('virus_this', 'this virus')) + ': ' + formWords +
+      (spec.surface === 'spike' ? ', ' + microVisT('virus_alt_spike', 'with spike proteins on the surface') : spec.surface === 'hn' ? ', ' + microVisT('virus_alt_hn', 'with H and N proteins on the surface') : '') +
+      '. ' + microVisT('virus_alt_genome', 'Genome') + ': ' + (item.genome || microVisT('virus_not_listed', 'not listed')) + '.' + (spec.sizeNm ? ' ' + microVisT('virus_alt_size', 'Size: about') + ' ' + spec.sizeNm + ' nm.' : '');
+    var stripAlt = strip.items.length ? microVisT('scale_alt', 'Sizes drawn to one scale.') + ' ' + (strip.cell ? microVisT('scale_alt_cell', 'An E. coli bacterium is drawn about') + ' ' + Number((strip.cell.nm / strip.bar.nm).toFixed(1)) + ' ' + microVisT('scale_alt_bars', 'scale bars long. The scale bar is') + ' ' + strip.bar.nm + ' nm. ' + microVisT('scale_alt_next', 'Below it, to the same scale:') + ' ' : '') +
+      strip.items.map(function (v) { return v.name + ' ' + v.sizeNm + ' nm'; }).join(', ') + '.' : '';
+    var rodH = strip.cell ? Math.min(92, strip.cell.lengthPx * 0.28) : 0, rowY = strip.cell ? 26 + rodH + 34 : 46;
+    return h('figure', { className: 'micro-vis', 'data-micro-virus': item.id || '', 'data-virus-form': spec.form, 'data-virus-size': spec.sizeNm == null ? '' : spec.sizeNm },
+      h('figcaption', null, microVisT('virus_title', 'What the particle is made of (schematic model)')),
+      h('div', { className: 'micro-vis-row' },
+        h('div', { className: 'micro-vis-pic' }, h('svg', { viewBox: '0 0 340 204', role: 'img', 'aria-label': alt }, microVirusParticle(h, spec))),
+        h('div', { className: 'micro-vis-side' },
+          h('dl', null,
+            h('dt', null, microVisT('virus_side_genome', 'Genome on this card')), h('dd', null, item.genome || microVisT('virus_not_listed', 'not listed')),
+            h('dt', null, microVisT('virus_side_size', 'Size on this card')), h('dd', null, spec.sizeNm ? microVisT('virus_about', 'about') + ' ' + spec.sizeNm + ' nm' : microVisT('virus_not_listed', 'not listed'))),
+          h('p', { className: 'micro-vis-note' }, microVisT('virus_note', 'A schematic model. It draws only the parts this card names. Real particles differ in detail, and the colors are not real.')))),
+      strip.items.length ? h('div', { 'data-micro-scale-strip': 'true', 'data-px-per-nm': strip.pxPerNm, style: { marginTop: 12 } },
+        h('div', { className: 'micro-vis-title' }, microVisT('scale_title', 'Size check: every length drawn to one scale')),
+        h('div', { className: 'micro-vis-pic', style: { maxWidth: 480 } },
+          h('svg', { viewBox: '0 0 340 ' + (rowY + 66), role: 'img', 'aria-label': stripAlt },
+            strip.cell ? h('g', null,
+              h('text', { x: strip.cell.x, y: 16, fill: ink.line, fontSize: 14, fontWeight: 600 }, microVisT('scale_cell_same', 'E. coli bacterium, same scale')),
+              h('rect', { 'data-scale-cell': strip.cell.nm, x: strip.cell.x, y: 26, width: strip.cell.lengthPx, height: rodH, rx: rodH / 2, fill: ink.mint, fillOpacity: 0.14, stroke: ink.mint, strokeWidth: 2.2 })) : null,
+            strip.items.map(function (v) {
+              var active = v.id === item.id, r = v.sizePx / 2;
+              return h('g', { key: v.n, 'data-scale-item': v.id, 'data-size-nm': v.sizeNm, 'data-size-px': v.sizePx },
+                active ? h('circle', { cx: v.cx, cy: rowY, r: r + 7, fill: 'none', stroke: ink.amber, strokeWidth: 2, strokeDasharray: '4 3' }) : null,
+                v.form === 'phage'
+                  ? h('g', null,
+                      h('polygon', { points: [[0, -r], [r * 0.42, -r * 0.72], [r * 0.42, -r * 0.2], [0, 0.08 * r], [-r * 0.42, -r * 0.2], [-r * 0.42, -r * 0.72]].map(function (p) { return (v.cx + p[0]).toFixed(2) + ',' + (rowY + p[1]).toFixed(2); }).join(' '), fill: ink.violet, fillOpacity: 0.3, stroke: ink.violet, strokeWidth: 1.6 }),
+                      h('path', { d: 'M' + v.cx + ' ' + (rowY + 0.08 * r).toFixed(2) + ' L' + v.cx + ' ' + (rowY + 0.7 * r).toFixed(2) + ' M' + (v.cx - 0.45 * r).toFixed(2) + ' ' + (rowY + r).toFixed(2) + ' L' + v.cx + ' ' + (rowY + 0.7 * r).toFixed(2) + ' L' + (v.cx + 0.45 * r).toFixed(2) + ' ' + (rowY + r).toFixed(2), fill: 'none', stroke: ink.sky, strokeWidth: 1.6 }))
+                  : h('circle', { cx: v.cx, cy: rowY, r: r, fill: ink.sky, fillOpacity: 0.22, stroke: ink.sky, strokeWidth: 1.8 }),
+                h('text', { x: v.cx, y: rowY + 36, textAnchor: 'middle', fill: active ? ink.amber : ink.line, fontSize: 14, fontWeight: active ? 800 : 600 }, String(v.n)));
+            }),
+            h('path', { 'data-scale-bar': strip.bar.nm, d: 'M12 ' + (rowY + 54) + ' L' + (12 + strip.bar.px).toFixed(2) + ' ' + (rowY + 54) + ' M12 ' + (rowY + 48) + ' L12 ' + (rowY + 60) + ' M' + (12 + strip.bar.px).toFixed(2) + ' ' + (rowY + 48) + ' L' + (12 + strip.bar.px).toFixed(2) + ' ' + (rowY + 60), stroke: ink.line, strokeWidth: 2, fill: 'none' }),
+            h('text', { x: 12 + strip.bar.px + 8, y: rowY + 59, fill: ink.line, fontSize: 14, fontWeight: 700 }, strip.bar.nm + ' nm'))),
+        h('ol', { className: 'micro-vis-legend' }, strip.items.map(function (v) {
+          var active = v.id === item.id;
+          return h('li', { key: v.n, 'data-selected': active ? 'true' : 'false' }, h('span', { className: 'micro-vis-legend-n' }, v.n + '. '), v.name + ': ' + microVisT('virus_about', 'about') + ' ' + v.sizeNm + ' nm' + (active ? ' · ' + microVisT('scale_selected', 'the card open above') : ''));
+        })),
+        h('p', { className: 'micro-vis-note' }, strip.cell
+          ? microVisT('scale_note_bar', 'Lengths are to scale: each particle uses the size on its card, and the E. coli length is the one used in the Microscope tab. Use the scale bar to compare them. The width of the cell is a sketch.')
+          : microVisT('scale_note_no_cell', 'Lengths are to scale: each particle uses the size on its card.'))) : null);
+  }
+
+  // Resistance tab: a model cell that shows which part each antibiotic class's `target` text names.
+  // Round 2: protist card -> a labeled model of only the parts the card's own text names.
+  function microProtistPartLabel(id) {
+    var labels = {
+      cilia: microVisT('protist_cilia', 'Cilia'), macronucleus: microVisT('protist_macronucleus', 'Macronucleus'), micronucleus: microVisT('protist_micronucleus', 'Micronucleus'),
+      nuclei2: microVisT('protist_nuclei2', 'Two nuclei'), pseudopods: microVisT('protist_pseudopods', 'Pseudopods'), cytoplasm: microVisT('protist_cytoplasm', 'Cytoplasm'),
+      prey: microVisT('protist_prey', 'Prey being engulfed'), flagellum: microVisT('protist_flagellum', 'Flagellum'), chloroplasts: microVisT('protist_chloroplasts', 'Chloroplasts'),
+      eyespot: microVisT('protist_eyespot', 'Eyespot'), silica: microVisT('protist_silica', 'Silica (glass) wall'), sucker: microVisT('protist_sucker', 'Sucker disk'),
+      gutwall: microVisT('protist_gutwall', 'Intestinal wall'), 'host-mosquito': microVisT('protist_mosquito', 'Mosquito'), 'host-human': microVisT('protist_human', 'Human'),
+      'place-liver': microVisT('protist_liver', 'Liver'), 'place-blood': microVisT('protist_blood', 'Blood'), 'place-gut': microVisT('protist_gut', 'Gut')
+    };
+    return labels[id] || id;
+  }
+  function microProtistSkipText(id) {
+    return id === 'flagella-count' ? microVisT('protist_skip_flagella', 'The card says it has flagella but not how many, so no flagella are drawn.')
+      : id === 'shape-species' ? microVisT('protist_skip_species', 'The card says each species has its own shell shape, so the outline is a plain placeholder.')
+      : id === 'shape-none' ? microVisT('protist_skip_shape', 'The card does not describe the body shape, so the outline is a plain oval.')
+      : id === 'order' ? microVisT('protist_skip_order', 'The card names the hosts and the places, but not the order of the life stages, so the arrows only show that the cycle passes between the two hosts.') : '';
+  }
+  function microProtistPortrait(h, protist) {
+    var item = protist && typeof protist === 'object' ? protist : {}, spec = MicroVisuals.protistSpec(item), ink = MICRO_VIS_INK;
+    var has = function (id) { return spec.parts.indexOf(id) >= 0; };
+    var shapes = [], anchors = [], pts = spec.drawing === 'cell' ? MicroVisuals.protistOutline(spec.outline) : [];
+    function wrapLines(x, y, value) {
+      var words = String(value).split(' '), lines = [], line = '';
+      words.forEach(function (w) { if ((line + ' ' + w).trim().length > 13 && line) { lines.push(line); line = w; } else line = (line + ' ' + w).trim(); });
+      if (line) lines.push(line);
+      return lines.map(function (l, i) { return h('tspan', { key: i, x: x, dy: i ? 16 : 0 }, l); });
+    }
+    if (spec.drawing === 'cell') {
+      var cellColor = spec.outline === 'teardrop' ? ink.pink : spec.outline === 'blob' ? ink.violet : ink.sky;
+      if (has('gutwall')) {
+        shapes.push(h('rect', { key: 'wall', 'data-protist-part': 'gutwall', x: 12, y: 136, width: 192, height: 22, rx: 4, fill: 'url(#micro-protist-hatch)', stroke: ink.lead, strokeWidth: 1.5 }));
+        anchors.push({ id: 'gutwall', x: 196, y: 147 });
+      }
+      if (has('silica')) {
+        var inner = pts.map(function (p) { return { x: 120 + (p.x - 120) * 0.82, y: 116 + (p.y - 116) * 0.7 }; });
+        shapes.push(h('path', { key: 'shell', 'data-protist-part': 'silica', d: MicroVisuals.pointsPath(pts) + ' ' + MicroVisuals.pointsPath(inner.slice().reverse()), fill: 'url(#micro-protist-hatch)', fillRule: 'evenodd', stroke: ink.line, strokeWidth: 2.4 }));
+        shapes.push(h('path', { key: 'cell', d: MicroVisuals.pointsPath(inner), fill: ink.mint, fillOpacity: 0.12, stroke: ink.mint, strokeWidth: 1.6 }));
+        anchors.push({ id: 'silica', x: 150, y: 86 });
+      } else {
+        shapes.push(h('path', { key: 'cell', 'data-protist-outline': spec.outline, d: MicroVisuals.pointsPath(pts), fill: cellColor, fillOpacity: 0.14, stroke: cellColor, strokeWidth: 2.4, strokeLinejoin: 'round' }));
+      }
+      if (has('cilia')) {
+        var cilia = [], i, a, b, nx, ny, len, cx0 = 108, cy0 = 92;
+        for (i = 0; i < pts.length; i += 2) {
+          a = pts[(i + pts.length - 1) % pts.length]; b = pts[(i + 1) % pts.length];
+          nx = b.y - a.y; ny = -(b.x - a.x); len = Math.sqrt(nx * nx + ny * ny) || 1; nx /= len; ny /= len;
+          if (nx * (pts[i].x - cx0) + ny * (pts[i].y - cy0) < 0) { nx = -nx; ny = -ny; }
+          cilia.push('M' + pts[i].x.toFixed(1) + ' ' + pts[i].y.toFixed(1) + ' l' + (nx * 8).toFixed(1) + ' ' + (ny * 8).toFixed(1));
+        }
+        shapes.push(h('path', { key: 'cilia', 'data-protist-part': 'cilia', d: cilia.join(' '), stroke: ink.mint, strokeWidth: 1.6, strokeLinecap: 'round', fill: 'none' }));
+        anchors.push({ id: 'cilia', x: 170, y: 52 });
+      }
+      if (has('macronucleus')) { shapes.push(h('ellipse', { key: 'mac', 'data-protist-part': 'macronucleus', cx: 100, cy: 94, rx: 26, ry: 15, fill: ink.violet, fillOpacity: 0.3, stroke: ink.violet, strokeWidth: 2 })); anchors.push({ id: 'macronucleus', x: 118, y: 104 }); }
+      if (has('micronucleus')) { shapes.push(h('circle', { key: 'mic', 'data-protist-part': 'micronucleus', cx: 140, cy: 84, r: 5.5, fill: ink.violet, fillOpacity: 0.55, stroke: ink.violet, strokeWidth: 2 })); anchors.push({ id: 'micronucleus', x: 145, y: 82 }); }
+      if (has('nuclei2')) {
+        shapes.push(h('g', { key: 'nuc', 'data-protist-part': 'nuclei2' }, h('ellipse', { cx: 58, cy: 68, rx: 11, ry: 9, fill: ink.violet, fillOpacity: 0.3, stroke: ink.violet, strokeWidth: 2 }), h('ellipse', { cx: 58, cy: 96, rx: 11, ry: 9, fill: ink.violet, fillOpacity: 0.3, stroke: ink.violet, strokeWidth: 2 })));
+        anchors.push({ id: 'nuclei2', x: 68, y: 66 });
+      }
+      if (has('pseudopods')) {
+        var tipA = pts[Math.round(0.6 / (2 * Math.PI) * pts.length)], tipB = pts[Math.round(2.75 / (2 * Math.PI) * pts.length)];
+        anchors.push({ id: 'pseudopods', x: tipA.x, y: tipA.y, x2: tipB.x, y2: tipB.y });
+      }
+      if (has('cytoplasm')) anchors.push({ id: 'cytoplasm', x: 92, y: 72 });
+      if (has('prey')) { shapes.push(h('circle', { key: 'prey', 'data-protist-part': 'prey', cx: 151, cy: 92, r: 8.5, fill: ink.amber, fillOpacity: 0.35, stroke: ink.amber, strokeWidth: 2, strokeDasharray: '3 2' })); anchors.push({ id: 'prey', x: 159.5, y: 92 }); }
+      if (has('flagellum')) {
+        shapes.push(h('path', { key: 'flag', 'data-protist-part': 'flagellum', d: 'M52 114 C32 98 38 72 64 62 C90 52 104 38 128 32 C150 26 162 16 190 12', fill: 'none', stroke: ink.mint, strokeWidth: 2.4, strokeLinecap: 'round' }));
+        anchors.push({ id: 'flagellum', x: 150, y: 26 });
+      }
+      if (has('chloroplasts')) {
+        shapes.push(h('g', { key: 'chl', 'data-protist-part': 'chloroplasts' }, [[98, 108], [116, 130], [132, 106], [148, 128], [162, 110], [88, 128], [172, 124]].map(function (p, i) {
+          return h('ellipse', { key: i, cx: p[0], cy: p[1], rx: 7, ry: 4, fill: '#4ade80', fillOpacity: 0.55, stroke: '#4ade80', strokeWidth: 1.4, transform: 'rotate(' + (i % 2 ? 20 : -20) + ' ' + p[0] + ' ' + p[1] + ')' });
+        })));
+        anchors.push({ id: 'chloroplasts', x: 172, y: 124 });
+      }
+      if (has('eyespot')) { shapes.push(h('circle', { key: 'eye', 'data-protist-part': 'eyespot', cx: 70, cy: 110, r: 5, fill: ink.rose, stroke: '#0f172a', strokeWidth: 1 })); anchors.push({ id: 'eyespot', x: 74, y: 107 }); }
+      if (has('sucker')) { shapes.push(h('path', { key: 'suck', 'data-protist-part': 'sucker', d: 'M36 114 Q61 156 88 118', fill: ink.amber, fillOpacity: 0.25, stroke: ink.amber, strokeWidth: 2.4 })); anchors.push({ id: 'sucker', x: 76, y: 128 }); }
+    } else if (spec.drawing === 'hosts') {
+      var hostBox = function (id, x) {
+        var places = id === 'host-mosquito' ? ['place-gut'] : ['place-liver', 'place-blood'];
+        return h('g', { key: id, 'data-protist-part': id },
+          h('rect', { x: x, y: 40, width: 120, height: 110, rx: 12, fill: '#1e293b', stroke: id === 'host-mosquito' ? ink.amber : ink.sky, strokeWidth: 2.2 }),
+          h('text', { x: x + 60, y: 64, textAnchor: 'middle', fill: ink.line, fontSize: 15, fontWeight: 800 }, microProtistPartLabel(id)),
+          places.filter(has).map(function (pid, i) {
+            return h('g', { key: pid, 'data-protist-part': pid },
+              h('rect', { x: x + 18, y: 78 + i * 34, width: 84, height: 26, rx: 13, fill: 'none', stroke: ink.pink, strokeWidth: 1.8, strokeDasharray: '5 3' }),
+              h('text', { x: x + 60, y: 96 + i * 34, textAnchor: 'middle', fill: ink.line, fontSize: 14, fontWeight: 600 }, microProtistPartLabel(pid)));
+          }));
+      };
+      if (has('host-mosquito')) shapes.push(hostBox('host-mosquito', 14));
+      if (has('host-human')) shapes.push(hostBox('host-human', 186));
+      shapes.push(h('path', { key: 'arc1', 'data-protist-cycle': 'true', d: 'M96 36 C124 8 196 8 224 36', fill: 'none', stroke: ink.line, strokeWidth: 2, markerEnd: 'url(#micro-protist-arrow)' }));
+      shapes.push(h('path', { key: 'arc2', 'data-protist-cycle': 'true', d: 'M224 154 C196 180 124 180 96 154', fill: 'none', stroke: ink.line, strokeWidth: 2, markerEnd: 'url(#micro-protist-arrow)' }));
+    }
+    anchors.sort(function (a, b) { return a.y - b.y; });
+    var rows = anchors.length > 2 ? [34, 90, 146] : anchors.length === 2 ? [52, 128] : [90];
+    var labelNodes = anchors.map(function (an, i) {
+      var y = rows[i] !== undefined ? rows[i] : 34 + i * 40;
+      return h('g', { key: 'lbl' + an.id, 'data-protist-label': an.id },
+        h('path', { d: 'M' + an.x.toFixed(1) + ' ' + an.y.toFixed(1) + ' L210 ' + (y - 5) + (an.x2 !== undefined ? ' M' + an.x2.toFixed(1) + ' ' + an.y2.toFixed(1) + ' L210 ' + (y - 5) : ''), stroke: ink.lead, strokeWidth: 1.3, fill: 'none' }),
+        h('circle', { cx: an.x, cy: an.y, r: 2.4, fill: ink.line }),
+        an.x2 !== undefined ? h('circle', { cx: an.x2, cy: an.y2, r: 2.4, fill: ink.line }) : null,
+        h('text', { x: 214, y: y, fill: ink.line, fontSize: 14, fontWeight: 650 }, wrapLines(214, y, microProtistPartLabel(an.id))));
+    });
+    var partWords = spec.parts.map(microProtistPartLabel);
+    var alt = spec.drawing === 'none' ? microVisT('protist_alt_none', 'No drawing: this card does not name any parts to draw.')
+      : spec.drawing === 'hosts' ? microVisT('protist_alt_hosts', 'Model diagram: the life cycle passes between a mosquito and a human. Places named on the card: gut in the mosquito; liver and blood in the human.')
+      : microVisT('shape_alt', 'Model drawing') + ' (' + (item.name || '') + '): ' + partWords.join(', ') + '. ' + microVisT('not_to_scale', 'Not to scale.');
+    var skips = spec.skipped.map(microProtistSkipText).filter(Boolean);
+    return h('figure', { className: 'micro-vis', 'data-micro-protist': item.id || '', 'data-protist-drawing': spec.drawing, 'data-protist-parts': spec.parts.join(' ') },
+      h('figcaption', null, spec.drawing === 'hosts' ? microVisT('protist_title_hosts', 'Where it lives in its life cycle (model diagram)') : microVisT('shape_title', 'What it looks like (model drawing)')),
+      h('div', { className: 'micro-vis-row' },
+        h('div', { className: 'micro-vis-pic', style: { maxWidth: 400 } },
+          h('svg', { viewBox: '0 0 320 180', role: 'img', 'aria-label': alt },
+            h('defs', null,
+              h('pattern', { id: 'micro-protist-hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, h('rect', { width: 6, height: 6, fill: '#1e293b' }), h('path', { d: 'M0 0 L0 6', stroke: ink.lead, strokeWidth: 2.4 })),
+              h('marker', { id: 'micro-protist-arrow', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, h('path', { d: 'M0 0 L10 5 L0 10 Z', fill: ink.line }))),
+            spec.drawing === 'none' ? h('path', { d: 'M52 50 C90 20 170 26 186 70 C200 110 150 150 104 144 C58 138 24 90 52 50 Z', fill: 'none', stroke: ink.lead, strokeWidth: 2.5, strokeDasharray: '7 6' }) : null,
+            shapes, labelNodes)),
+        h('div', { className: 'micro-vis-side' },
+          h('p', null, h('strong', null, microVisT('fungus_on_card', 'Kind on this card') + ': '), item.kind || microVisT('shape_not_listed', 'not listed')),
+          spec.drawing === 'none' ? h('p', { 'data-protist-none': 'true' }, microVisT('protist_none', 'This card does not name any parts to draw, so nothing is drawn.'))
+            : h('ul', { className: 'micro-vis-keys', 'aria-label': microVisT('protist_key', 'Parts this card names') }, spec.parts.map(function (id) {
+              return h('li', { key: id, 'data-match': 'true' }, microProtistPartLabel(id));
+            })),
+          skips.length ? h('div', { 'data-protist-skipped': spec.skipped.join(' ') }, skips.map(function (s, i) { return h('p', { key: i, className: 'micro-vis-note' }, s); })) : null,
+          h('p', { className: 'micro-vis-note' }, microVisT('protist_note', 'A model drawing built only from the words on this card. It is not to scale and not a microscope image. The colors are not real.')))));
+  }
+
+  // Round 2: Earth's history as one year, drawn from microCosmicCalendar. Shown only after a prediction.
+  function microCalendarStrip(h, chosen) {
+    var strip = MicroVisuals.calendarStrip(MICRO_CALENDAR_EVENTS, 300), ink = MICRO_VIS_INK, choice = chosen && typeof chosen === 'object' ? chosen : null;
+    var markY = function (row) { return 46 - row * 24; };
+    var pickedMonth = choice && !choice.lastDay && typeof choice.month === 'number' ? strip.months[choice.month] : null;
+    var lastDay = choice && choice.lastDay ? strip.months[11] : null;
+    function marker(m, x, y, key) {
+      return h('g', { key: key, 'data-cal-mark': m.id, 'data-cal-n': m.n },
+        h('circle', { cx: x, cy: y, r: 10.5, fill: m.id === 'cambrian' ? '#3b2f0b' : '#0f172a', stroke: m.id === 'cambrian' ? ink.amber : ink.line, strokeWidth: m.id === 'cambrian' ? 2.4 : 1.6 }),
+        h('text', { x: x, y: y + 5, textAnchor: 'middle', fill: m.id === 'cambrian' ? ink.amber : ink.line, fontSize: 14, fontWeight: 800 }, String(m.n)));
+    }
+    var zoomed = strip.zoom.marks.map(function (z) { return strip.marks.filter(function (m) { return m.id === z.id; })[0]; });
+    var alt = microVisT('cal_alt', 'Earth\'s history as one year, drawn as a strip from January to December.') + ' ' +
+      strip.marks.map(function (m) { return m.n + '. ' + m.label + ': ' + m.dateText + '.'; }).join(' ') + ' ' +
+      (zoomed.length ? microVisT('cal_alt_zoom', 'The last hour of December 31 is enlarged below the year. It holds:') + ' ' + zoomed.map(function (m) { return m.label; }).join('; ') + '.' : '') +
+      (choice ? ' ' + microVisT('cal_alt_pick', 'Your prediction is hatched:') + ' ' + choice.label + '.' : '');
+    return h('figure', { className: 'micro-vis', 'data-micro-calendar-strip': 'true', style: { margin: '10px 0' } },
+      h('figcaption', null, microVisT('cal_title', 'The year as a strip (every date computed from the timeline ages)')),
+      h('div', { className: 'micro-vis-pic', style: { maxWidth: 400 } },
+        h('svg', { viewBox: '0 0 300 198', role: 'img', 'aria-label': alt },
+          h('defs', null, h('pattern', { id: 'micro-cal-hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, h('path', { d: 'M0 0 L0 6', stroke: ink.amber, strokeWidth: 2.2 }))),
+          strip.months.map(function (mo) {
+            return h('g', { key: mo.i, 'data-cal-month': mo.i },
+              h('rect', { x: mo.x0, y: 58, width: mo.x1 - mo.x0, height: 24, fill: mo.i % 2 ? '#273449' : '#1e293b', stroke: '#64748b', strokeWidth: 1 }),
+              pickedMonth && pickedMonth.i === mo.i ? h('rect', { 'data-cal-pick': choice.id, x: mo.x0, y: 58, width: mo.x1 - mo.x0, height: 24, fill: 'url(#micro-cal-hatch)', stroke: ink.amber, strokeWidth: 2.4 }) : null,
+              h('text', { x: (mo.x0 + mo.x1) / 2, y: 75, textAnchor: 'middle', fill: ink.line, fontSize: 14, fontWeight: 700 }, mo.name.charAt(0)));
+          }),
+          lastDay ? h('rect', { 'data-cal-pick': choice.id, x: strip.x1 - 4, y: 56, width: 4, height: 28, fill: ink.amber, stroke: ink.amber, strokeWidth: 1 }) : null,
+          strip.marks.map(function (m) {
+            var y = markY(m.row);
+            return h('g', { key: 'm' + m.n }, h('path', { d: 'M' + m.cx.toFixed(1) + ' ' + (y + 10.5) + ' L' + m.x.toFixed(2) + ' 58', stroke: ink.lead, strokeWidth: 1.3, fill: 'none' }), marker(m, m.cx, y, 'c' + m.n));
+          }),
+          // zoom: the last hour of December 31
+          h('path', { d: 'M' + strip.x1 + ' 82 L' + strip.x0 + ' 124 M' + strip.x1 + ' 82 L' + strip.x1 + ' 124', stroke: ink.lead, strokeWidth: 1.2, strokeDasharray: '4 3', fill: 'none' }),
+          h('rect', { 'data-cal-zoom': strip.zoom.seconds, x: strip.x0, y: 124, width: strip.x1 - strip.x0, height: 20, fill: lastDay ? 'url(#micro-cal-hatch)' : '#1e293b', stroke: lastDay ? ink.amber : '#64748b', strokeWidth: lastDay ? 2.4 : 1 }),
+          strip.zoom.marks.map(function (z) { var m = strip.marks.filter(function (k) { return k.id === z.id; })[0]; return h('g', { key: 'z' + z.n, 'data-cal-zoom-mark': z.id, 'data-x': z.x }, marker(m, Math.min(strip.x1 - 10.5, z.x), 134, 'zc' + z.n), h('path', { d: 'M' + z.x.toFixed(2) + ' 144 L' + z.x.toFixed(2) + ' 148', stroke: ink.line, strokeWidth: 1.6 })); }),
+          strip.zoom.ticks.map(function (t, i) { return h('text', { key: 't' + i, 'data-cal-tick': t.seconds, x: t.x, y: 162, textAnchor: i ? 'middle' : 'start', fill: ink.line, fontSize: 14, fontWeight: 600 }, t.text); }),
+          h('text', { x: strip.x1, y: 162, textAnchor: 'end', fill: ink.line, fontSize: 14, fontWeight: 600 }, microVisT('cal_midnight', 'midnight')),
+          h('text', { x: 150, y: 188, textAnchor: 'middle', fill: ink.line, fontSize: 14, fontWeight: 700 }, microVisT('cal_zoom_title', 'Zoom: the last hour of December 31')))),
+      h('p', { className: 'micro-vis-note' }, microVisT('cal_note', 'The numbers match the list below. Each month is as wide as its number of days.') + (choice ? ' ' + microVisT('cal_note_pick', 'The hatched part is your prediction') + ' (' + choice.label + ').' : '')));
+  }
+
+  // Round 2: Plant Microbes nitrogen cycle. The step buttons above it choose which arrows are highlighted.
+  function microNitrogenFigure(h, stepId, stepName) {
+    var ink = MICRO_VIS_INK, edges = MicroVisuals.nitrogenEdges(stepId), nodes = MicroVisuals.NITROGEN.nodes;
+    var byId = {}; nodes.forEach(function (n) { byId[n.id] = n; });
+    var lit = edges.filter(function (e) { return e.on; });
+    var path = lit.map(function (e) { return byId[e.from].label + ' → ' + byId[e.to].label; }).join('; ');
+    var alt = microVisT('n_alt', 'Model of the nitrogen cycle built from the five step cards. Forms: N₂ in the air, ammonia (NH₃ / NH₄⁺), nitrite (NO₂⁻), nitrate (NO₃⁻), and proteins in living things.') + ' ' +
+      microVisT('n_alt_lit', 'Highlighted step') + ': ' + (stepName || '') + ' (' + path + ').';
+    return h('figure', { className: 'micro-vis', 'data-micro-nitrogen': lit.length ? lit[0].step : '', style: { marginBottom: 12 } },
+      h('figcaption', null, microVisT('n_title', 'The cycle as a diagram (model)')),
+      h('div', { className: 'micro-vis-pic', style: { maxWidth: 400 } },
+        h('svg', { viewBox: '0 0 320 228', role: 'img', 'aria-label': alt },
+          h('defs', null,
+            h('marker', { id: 'micro-n-arrow', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, h('path', { d: 'M0 0 L10 5 L0 10 Z', fill: '#94a3b8' })),
+            h('marker', { id: 'micro-n-arrow-on', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, h('path', { d: 'M0 0 L10 5 L0 10 Z', fill: ink.amber }))),
+          edges.map(function (e) {
+            return h('path', { key: e.id, 'data-n-edge': e.id, 'data-n-step': e.step, 'data-on': e.on ? 'true' : 'false', d: e.d, fill: 'none', stroke: e.on ? ink.amber : '#94a3b8', strokeWidth: e.on ? 4 : 1.8, strokeDasharray: e.on ? undefined : '5 4', markerEnd: e.on ? 'url(#micro-n-arrow-on)' : 'url(#micro-n-arrow)' });
+          }),
+          nodes.map(function (n) {
+            var touched = lit.some(function (e) { return e.from === n.id || e.to === n.id; });
+            return h('g', { key: n.id, 'data-n-node': n.id },
+              h('rect', { x: n.x - n.w / 2, y: n.y - 14, width: n.w, height: 28, rx: 14, fill: '#1e293b', stroke: touched ? ink.amber : ink.mint, strokeWidth: touched ? 2.4 : 1.6 }),
+              h('text', { x: n.x, y: n.y + 5, textAnchor: 'middle', fill: ink.line, fontSize: 14, fontWeight: 700 }, n.label));
+          }))),
+      h('p', { className: 'micro-vis-note', 'aria-live': 'polite', 'data-n-caption': 'true' }, microVisT('n_caption', 'Solid arrows: the step you picked') + ' (' + (stepName || '') + '): ' + path + '. ' + microVisT('n_caption_2', 'Dashed arrows: the other steps. The forms come from the step cards below.')));
+  }
+
+  function microAbxFigure(h, classes, selectedIndex, onSelect) {
+    var list = Array.isArray(classes) ? classes : [];
+    if (!list.length) return null;
+    var index = MicroVisuals.abxIndex(selectedIndex, list.length), chosen = list[index] || {}, key = MicroVisuals.abxTargetKey(chosen.target), ink = MICRO_VIS_INK;
+    function on(part) { return key === part || (part === 'ribo' && (key === 'ribo30' || key === 'ribo50')); }
+    function partLabel(x, y, textValue, active, anchor) {
+      return h('text', { x: x, y: y, textAnchor: anchor || 'start', fill: active ? ink.amber : ink.line, fontSize: 14, fontWeight: active ? 800 : 600 }, (active ? '✕ ' : '') + textValue);
+    }
+    function ring(cx, cy, rx, ry) { return h('ellipse', { 'data-abx-ring': key, cx: cx, cy: cy, rx: rx, ry: ry, fill: 'none', stroke: ink.amber, strokeWidth: 3, strokeDasharray: '6 4' }); }
+    var ribosomes = [[70, 86], [58, 128], [112, 150], [150, 74], [176, 146], [206, 104]];
+    var alt = microVisT('abx_alt', 'Model bacterial cell.') + ' ' + microVisT('abx_alt_class', 'Selected class') + ': ' + MicroVisuals.abxShortName(chosen.name) + '. ' +
+      microVisT('abx_alt_target', 'Target') + ': ' + (chosen.target || microVisT('abx_no_target', 'not listed')) + '. ' +
+      microVisT('abx_alt_parts', 'Parts shown: cell wall, plasma membrane, DNA, ribosomes with a 30S and a 50S subunit, and folate-making enzymes.');
+    return h('figure', { className: 'micro-vis', 'data-micro-abx': index, 'data-abx-target': key },
+      h('figcaption', null, microVisT('abx_title', 'Where each antibiotic class attacks (model cell)')),
+      h('div', { className: 'micro-vis-chips', role: 'group', 'aria-label': microVisT('abx_choose', 'Choose an antibiotic class') }, list.map(function (c, i) {
+        return h('button', { key: i, type: 'button', 'aria-pressed': i === index ? 'true' : 'false', 'data-abx-class': i, onClick: function () { onSelect(i); } }, MicroVisuals.abxShortName(c.name));
+      })),
+      h('div', { className: 'micro-vis-row' },
+        h('div', { className: 'micro-vis-pic' },
+          h('svg', { viewBox: '0 0 340 232', role: 'img', 'aria-label': alt },
+            // wall, membrane, cytoplasm
+            h('rect', { x: 16, y: 52, width: 222, height: 124, rx: 62, fill: '#1e293b', stroke: on('wall') ? ink.amber : ink.violet, strokeWidth: 9, strokeDasharray: on('wall') ? '12 5' : undefined, 'data-abx-part': 'wall' }),
+            h('rect', { x: 25, y: 61, width: 204, height: 106, rx: 53, fill: 'none', stroke: '#fde68a', strokeWidth: 2.5 }),
+            // DNA
+            h('path', { 'data-abx-part': 'dna', d: 'M78 104 C70 88 96 82 104 96 C112 110 132 92 124 108 C116 124 138 122 126 134 C114 146 96 128 86 138 C76 148 66 128 78 118 C88 110 86 116 78 104 Z', fill: 'none', stroke: on('dna') ? ink.amber : ink.sky, strokeWidth: 2.6, strokeLinejoin: 'round' }),
+            // ribosomes: 30S (smaller) on 50S (larger)
+            ribosomes.map(function (p, i) {
+              return h('g', { key: i }, h('ellipse', { cx: p[0], cy: p[1] + 2.5, rx: 5.2, ry: 3.8, fill: ink.mint, fillOpacity: 0.85 }), h('ellipse', { cx: p[0], cy: p[1] - 2.6, rx: 3.8, ry: 2.6, fill: ink.mint, fillOpacity: 0.55 }));
+            }),
+            // folate-making enzymes: a short chain of steps
+            h('g', { 'data-abx-part': 'folate' },
+              [0, 1, 2].map(function (i) { return h('rect', { key: i, x: 156 + i * 20, y: 118, width: 11, height: 11, rx: 2, fill: on('folate') ? ink.amber : ink.pink, fillOpacity: 0.85 }); }),
+              h('path', { d: 'M168 123.5 L175 123.5 M188 123.5 L195 123.5', stroke: ink.line, strokeWidth: 1.6 })),
+            // zoomed ribosome
+            h('path', { d: 'M211 102 L262 96', stroke: ink.lead, strokeWidth: 1.5, strokeDasharray: '3 3', fill: 'none' }),
+            h('ellipse', { 'data-abx-part': 'ribo50', cx: 294, cy: 119, rx: 40, ry: 22, fill: ink.mint, fillOpacity: 0.2, stroke: on('ribo50') ? ink.amber : ink.mint, strokeWidth: on('ribo50') ? 3.5 : 2.2, strokeDasharray: on('ribo50') ? '6 4' : undefined }),
+            h('ellipse', { 'data-abx-part': 'ribo30', cx: 294, cy: 85, rx: 34, ry: 15, fill: ink.mint, fillOpacity: 0.12, stroke: on('ribo30') ? ink.amber : ink.mint, strokeWidth: on('ribo30') ? 3.5 : 2.2, strokeDasharray: on('ribo30') ? '6 4' : undefined }),
+            h('text', { x: 294, y: 91, textAnchor: 'middle', fill: on('ribo30') ? ink.amber : ink.line, fontSize: 14, fontWeight: on('ribo30') ? 800 : 600 }, (on('ribo30') ? '✕ ' : '') + '30S'),
+            h('text', { x: 294, y: 124, textAnchor: 'middle', fill: on('ribo50') ? ink.amber : ink.line, fontSize: 14, fontWeight: on('ribo50') ? 800 : 600 }, (on('ribo50') ? '✕ ' : '') + '50S'),
+            partLabel(294, 60, microVisT('abx_ribosome', 'Ribosome'), false, 'middle'),
+            h('text', { x: 294, y: 160, textAnchor: 'middle', fill: ink.line, fontSize: 14 }, microVisT('abx_zoomed', '(zoomed in)')),
+            // labels + leaders
+            h('path', { d: 'M44 26 L52 58 M168 26 L160 62 M84 206 L96 140 M216 206 L178 132', stroke: ink.lead, strokeWidth: 1.5, fill: 'none' }),
+            partLabel(12, 20, microVisT('abx_wall', 'Cell wall'), on('wall')),
+            partLabel(118, 20, microVisT('abx_membrane', 'Plasma membrane'), false),
+            partLabel(62, 222, 'DNA', on('dna')),
+            partLabel(134, 222, microVisT('abx_folate', 'Folate-making enzymes'), on('folate')),
+            key === 'dna' ? ring(100, 114, 40, 36) : key === 'folate' ? ring(182, 123.5, 38, 16) : null)),
+        h('div', { className: 'micro-vis-side', role: 'status', 'aria-live': 'polite', 'aria-atomic': true, 'data-abx-detail': index },
+          h('p', null, h('strong', null, chosen.name || '')),
+          h('p', { 'data-abx-target-text': key }, h('strong', null, (key === 'unknown' ? '' : '✕ ') + microVisT('abx_target', 'Target') + ': '), chosen.target || microVisT('abx_no_target', 'not listed')),
+          key === 'unknown' ? h('p', null, microVisT('abx_unknown', 'This target is not one of the parts on the model cell, so nothing is marked.')) : null,
+          chosen.how ? h('p', null, h('strong', null, microVisT('abx_how', 'How it works') + ': '), chosen.how) : null,
+          chosen.resists ? h('p', null, h('strong', null, microVisT('abx_resists', 'How resistance breaks it') + ': '), chosen.resists) : null)),
+      h('p', { className: 'micro-vis-note' }, microVisT('abx_note', 'A model cell, not to scale. The dashed amber mark and the ✕ show the part named as this class\'s target. It shows where a drug class acts, not which drug treats an infection.')));
+  }
+
+  // Resistance tab: three drawn steps for each way bacteria share genes.
+  function MicroHgtFigure(props) {
+    var React = props.React, h = React.createElement, kind = MicroVisuals.hgtKind(props.kind), ink = MICRO_VIS_INK;
+    var state = React.useState(0), step = MicroVisuals.hgtStep(state[0]), setStep = state[1];
+    var captions = {
+      transform: [
+        microVisT('hgt_transform_1', 'A nearby bacterium dies and breaks open. Pieces of its DNA float free.'),
+        microVisT('hgt_transform_2', 'A living bacterium takes in one piece of the free DNA.'),
+        microVisT('hgt_transform_3', 'The new DNA can join the cell\'s own chromosome. The cell now carries that gene.')],
+      transduce: [
+        microVisT('hgt_transduce_1', 'A phage (a virus that infects bacteria) infects a bacterium and makes copies of itself inside.'),
+        microVisT('hgt_transduce_2', 'By mistake, one new phage packs a piece of the bacterium\'s DNA.'),
+        microVisT('hgt_transduce_3', 'That phage carries the DNA into the next bacterium it infects.')],
+      conjugate: [
+        microVisT('hgt_conjugate_1', 'A donor bacterium grows a thin tube, called a pilus, that touches another bacterium.'),
+        microVisT('hgt_conjugate_2', 'The pilus pulls the cells together. A copy of the plasmid (a small loop of DNA) passes across.'),
+        microVisT('hgt_conjugate_3', 'Now both cells carry the plasmid.')]
+    }[kind];
+    function cell(cx, cy, broken, key) {
+      return h('rect', { key: key, x: cx - 52, y: cy - 32, width: 104, height: 64, rx: 32, fill: '#1e293b', stroke: broken ? ink.lead : ink.mint, strokeWidth: 2.6, strokeDasharray: broken ? '9 7' : undefined });
+    }
+    function chromosome(cx, cy, withGene, key) {
+      return h('g', { key: key },
+        h('path', { d: 'M' + (cx - 24) + ' ' + cy + ' c-6 -16 16 -20 22 -8 c6 12 22 -8 20 6 c-2 14 -14 6 -20 14 c-6 8 -18 0 -22 -12 Z', fill: 'none', stroke: ink.sky, strokeWidth: 2.4, strokeLinejoin: 'round' }),
+        withGene ? h('path', { d: 'M' + (cx - 2) + ' ' + (cy - 8) + ' c6 12 22 -8 20 6', fill: 'none', stroke: ink.amber, strokeWidth: 4.5, strokeLinecap: 'round' }) : null);
+    }
+    function piece(x, y, rot, key) { return h('path', { key: key, d: 'M' + x + ' ' + y + ' q5 -8 10 0 q5 8 10 0', fill: 'none', stroke: ink.amber, strokeWidth: 4, strokeLinecap: 'round', transform: 'rotate(' + rot + ' ' + x + ' ' + y + ')' }); }
+    function plasmid(x, y, key) { return h('circle', { key: key, cx: x, cy: y, r: 8, fill: 'none', stroke: ink.amber, strokeWidth: 4 }); }
+    function phage(x, y, rot, carrying, key) {
+      return h('g', { key: key, transform: 'rotate(' + rot + ' ' + x + ' ' + y + ')' },
+        h('polygon', { points: (x) + ',' + (y - 22) + ' ' + (x + 9) + ',' + (y - 17) + ' ' + (x + 9) + ',' + (y - 7) + ' ' + x + ',' + (y - 2) + ' ' + (x - 9) + ',' + (y - 7) + ' ' + (x - 9) + ',' + (y - 17), fill: carrying ? ink.amber : ink.violet, fillOpacity: carrying ? 0.55 : 0.25, stroke: carrying ? ink.amber : ink.violet, strokeWidth: carrying ? 2.6 : 1.8 }),
+        h('path', { d: 'M' + x + ' ' + (y - 2) + ' L' + x + ' ' + (y + 10) + ' M' + (x - 7) + ' ' + (y + 15) + ' L' + x + ' ' + (y + 10) + ' L' + (x + 7) + ' ' + (y + 15), fill: 'none', stroke: carrying ? ink.amber : ink.violet, strokeWidth: 1.8 }));
+    }
+    function word(x, y, value, key, bold) { return h('text', { key: key, x: x, y: y, textAnchor: 'middle', fill: bold ? ink.amber : ink.line, fontSize: 16, fontWeight: bold ? 800 : 600 }, value); }
+    var frame = [];
+    if (kind === 'transform') {
+      frame.push(cell(74, 88, true, 'dead'), cell(258, 88, false, 'live'), chromosome(262, 88, step === 2, 'chr'));
+      if (step === 0) frame.push(piece(132, 60, -20, 'p1'), piece(140, 96, 10, 'p2'), piece(126, 124, 35, 'p3'), word(74, 148, microVisT('hgt_dead_cell', 'dead cell'), 'w1'), word(152, 36, microVisT('hgt_free_dna', 'free DNA'), 'w2', true), word(258, 148, microVisT('hgt_living_cell', 'living cell'), 'w3'));
+      if (step === 1) frame.push(piece(118, 60, -20, 'p1'), piece(196, 86, 0, 'p2'), piece(126, 124, 35, 'p3'), h('path', { key: 'arrow', d: 'M160 90 L186 90 M180 84 L187 90 L180 96', fill: 'none', stroke: ink.line, strokeWidth: 2 }), word(196, 36, microVisT('hgt_dna_enters', 'DNA enters'), 'w2', true), word(74, 148, microVisT('hgt_dead_cell', 'dead cell'), 'w1'), word(258, 148, microVisT('hgt_living_cell', 'living cell'), 'w3'));
+      if (step === 2) frame.push(piece(118, 60, -20, 'p1'), piece(126, 124, 35, 'p3'), word(74, 148, microVisT('hgt_dead_cell', 'dead cell'), 'w1'), word(248, 148, microVisT('hgt_new_gene', 'new gene in its DNA'), 'w3', true));
+    } else if (kind === 'transduce') {
+      if (step === 0) frame.push(cell(84, 92, false, 'donor'), chromosome(72, 100, true, 'chr'), phage(84, 58, 0, false, 'ph0'), phage(112, 96, 25, false, 'ph1'), cell(258, 92, false, 'next'), chromosome(262, 92, false, 'chr2'), word(84, 150, microVisT('hgt_phage_infects', 'phage infects'), 'w1'), word(258, 150, microVisT('hgt_next_cell', 'next cell'), 'w2'));
+      if (step === 1) frame.push(cell(84, 92, true, 'donor'), phage(150, 50, 20, false, 'ph0'), phage(160, 96, 60, true, 'ph1'), phage(170, 132, 100, false, 'ph2'), cell(258, 92, false, 'next'), chromosome(262, 92, false, 'chr2'), word(84, 150, microVisT('hgt_first_cell', 'first cell'), 'w1'), word(196, 30, microVisT('hgt_carries_dna', 'carries cell DNA'), 'w3', true), h('path', { key: 'lead', d: 'M178 36 L166 76', stroke: ink.lead, strokeWidth: 1.5, fill: 'none' }), word(258, 150, microVisT('hgt_next_cell', 'next cell'), 'w2'));
+      if (step === 2) frame.push(cell(84, 92, true, 'donor'), phage(150, 50, 20, false, 'ph0'), phage(170, 132, 100, false, 'ph2'), cell(258, 92, false, 'next'), chromosome(268, 96, false, 'chr2'), phage(258, 58, 0, true, 'ph1'), piece(226, 84, 20, 'p1'), word(84, 150, microVisT('hgt_first_cell', 'first cell'), 'w1'), word(258, 150, microVisT('hgt_dna_delivered', 'DNA delivered'), 'w2', true));
+    } else {
+      var gap = step === 1 ? 62 : 92;
+      frame.push(cell(170 - gap, 88, false, 'donor'), chromosome(170 - gap - 12, 88, false, 'chr1'), plasmid(170 - gap + 28, 76, 'pl1'),
+        cell(170 + gap, 88, false, 'recipient'), chromosome(170 + gap + 8, 88, false, 'chr2'));
+      if (step === 0) frame.push(h('path', { key: 'pilus', d: 'M' + (170 - gap + 52) + ' 88 L' + (170 + gap - 52) + ' 88', stroke: ink.line, strokeWidth: 2.4 }), word(170, 74, microVisT('hgt_pilus', 'pilus'), 'w0'), word(170 - gap, 148, microVisT('hgt_donor', 'donor'), 'w1'), word(170 + gap, 148, microVisT('hgt_recipient', 'recipient'), 'w2'), word(170 - gap + 28, 50, microVisT('hgt_plasmid', 'plasmid'), 'w3', true));
+      if (step === 1) frame.push(h('path', { key: 'bridge', d: 'M160 82 L180 82 M160 94 L180 94', stroke: ink.line, strokeWidth: 2.4 }), plasmid(170, 88, 'pl2'), word(170, 44, microVisT('hgt_copy_crosses', 'plasmid copy crosses'), 'w3', true), word(170 - gap, 148, microVisT('hgt_donor', 'donor'), 'w1'), word(170 + gap, 148, microVisT('hgt_recipient', 'recipient'), 'w2'));
+      if (step === 2) frame.push(plasmid(170 + gap - 28, 76, 'pl2'), word(170, 148, microVisT('hgt_both_have', 'both cells have the plasmid'), 'w3', true));
+    }
+    var alt = microVisT('hgt_alt', 'Model drawing, step') + ' ' + (step + 1) + ' ' + microVisT('hgt_of', 'of') + ' ' + MicroVisuals.HGT_STEPS + ': ' + captions[step];
+    return h('figure', { className: 'micro-vis', 'data-micro-hgt': kind, 'data-hgt-step': step },
+      h('figcaption', null, microVisT('hgt_title', 'Watch it happen, step by step (model drawing)')),
+      h('div', { className: 'micro-vis-pic', style: { maxWidth: 520 } },
+        h('svg', { viewBox: '0 0 340 164', role: 'img', 'aria-label': alt }, h('g', { key: kind + step, className: 'micro-vis-step' }, frame))),
+      h('p', { className: 'micro-vis-caption', role: 'status', 'aria-live': 'polite', 'aria-atomic': true, 'data-hgt-caption': step },
+        h('strong', null, microVisT('hgt_step', 'Step') + ' ' + (step + 1) + ' ' + microVisT('hgt_of', 'of') + ' ' + MicroVisuals.HGT_STEPS + ': '), captions[step]),
+      h('div', { className: 'micro-vis-stepbar' },
+        // aria-disabled, not disabled: a keyboard user who reaches the last step keeps focus on the button.
+        h('button', { type: 'button', 'data-hgt-back': 'true', 'aria-disabled': step === 0 ? 'true' : undefined, onClick: function () { setStep(Math.max(0, step - 1)); } }, microVisT('hgt_back', 'Back')),
+        h('button', { type: 'button', 'data-hgt-next': 'true', 'aria-disabled': step === MicroVisuals.HGT_STEPS - 1 ? 'true' : undefined, onClick: function () { setStep(Math.min(MicroVisuals.HGT_STEPS - 1, step + 1)); } }, microVisT('hgt_next', 'Next step')),
+        step === MicroVisuals.HGT_STEPS - 1 ? h('button', { type: 'button', 'data-hgt-restart': 'true', onClick: function () { setStep(0); } }, microVisT('hgt_restart', 'Start again')) : null),
+      h('p', { className: 'micro-vis-note' }, microVisT('hgt_note', 'A model drawing, not to scale. The amber piece is the DNA being shared.')));
+  }
+
+  // Growth Lab: two model dishes that hold one dot per population unit at the chart's selected hour,
+  // and a Play control that walks the SAME selected hour from 0 to 24.
+  function MicroGrowthCulture(props) {
+    var React = props.React, h = React.createElement, ink = MICRO_VIS_INK;
+    var hour = props.hour, playing = React.useState(false), setPlaying = playing[1];
+    var ref = React.useRef({ timer: null, expect: null, starting: false });
+    var slots = React.useMemo(function () { return MicroVisuals.cultureSlots(46); }, []);
+    function reduced() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (error) { return false; } }
+    function quiet(on) {
+      // The chart announces every selected hour. During Play only the end result is announced.
+      var node = typeof document !== 'undefined' ? document.getElementById('gl-growth-selected-hour') : null;
+      if (node) node.setAttribute('aria-live', on ? 'off' : 'polite');
+    }
+    function stop() {
+      if (ref.current.timer) { clearTimeout(ref.current.timer); ref.current.timer = null; }
+      ref.current.expect = null; ref.current.starting = false; quiet(false); setPlaying(false);
+    }
+    React.useEffect(function () { return function () { if (ref.current.timer) { clearTimeout(ref.current.timer); ref.current.timer = null; } quiet(false); }; }, []);
+    React.useEffect(function () {
+      if (!playing[0]) return undefined;
+      if (ref.current.starting) { if (hour !== 0) return undefined; ref.current.starting = false; }
+      else if (hour !== ref.current.expect) { stop(); return undefined; }
+      if (hour >= 24) { stop(); return undefined; }
+      ref.current.timer = setTimeout(function () {
+        ref.current.timer = null;
+        // Reduced motion is read live on every frame: its only frame is the final hour.
+        var frames = MicroVisuals.playHours(reduced()), next = frames[Math.min(frames.length - 1, frames.indexOf(hour) + 1)];
+        ref.current.expect = next; props.setHour(next);
+      }, 300);
+      return function () { if (ref.current.timer) { clearTimeout(ref.current.timer); ref.current.timer = null; } };
+    }, [playing[0], hour]);
+    function play() {
+      if (playing[0]) { stop(); return; }
+      if (reduced()) { props.setHour(MicroVisuals.playHours(true)[0]); return; }
+      ref.current.expect = 0; ref.current.starting = hour !== 0; quiet(true); setPlaying(true);
+      if (hour !== 0) props.setHour(0);
+    }
+    function dish(kind, label, value) {
+      var count = MicroVisuals.cultureCount(value), color = kind === 'control' ? ink.sky : ink.mint;
+      var alt = label + ' ' + microVisT('dish_at_hour', 'dish at model hour') + ' ' + hour + ': ' + count + ' ' + microVisT('dish_of', 'of') + ' ' + MicroVisuals.CULTURE_SLOTS + ' ' + microVisT('dish_dots', 'dots') + ', ' + props.numText(value) + ' ' + microVisT('dish_units', 'population units') + '.';
+      return h('figure', { className: 'micro-vis-dish', 'data-growth-dish': kind, 'data-dots': count, 'data-value': value },
+        h('svg', { viewBox: '0 0 120 120', role: 'img', 'aria-label': alt },
+          h('circle', { cx: 60, cy: 60, r: 56, fill: '#0b1220', stroke: ink.lead, strokeWidth: 3 }),
+          h('circle', { cx: 60, cy: 60, r: 51, fill: 'none', stroke: '#475569', strokeWidth: 1.2 }),
+          slots.slice(0, count).map(function (slot, index) {
+            return kind === 'control'
+              ? h('circle', { key: index, 'data-dish-dot': kind, cx: (60 + slot.x).toFixed(2), cy: (60 + slot.y).toFixed(2), r: 3, fill: 'none', stroke: color, strokeWidth: 1.6 })
+              : h('rect', { key: index, 'data-dish-dot': kind, x: (60 + slot.x - 2.6).toFixed(2), y: (60 + slot.y - 2.6).toFixed(2), width: 5.2, height: 5.2, fill: color, transform: 'rotate(45 ' + (60 + slot.x).toFixed(2) + ' ' + (60 + slot.y).toFixed(2) + ')' });
+          })),
+        h('strong', null, label),
+        h('span', null, count + ' ' + microVisT('dish_dots', 'dots') + ' · ' + props.numText(value) + ' ' + microVisT('dish_units_short', 'units')));
+    }
+    return h('div', { className: 'micro-vis', id: 'gl-growth-culture', role: 'group', 'aria-label': microVisT('dish_group', 'Model dishes at the selected hour'), 'data-growth-culture-hour': hour, 'data-playing': playing[0] ? 'true' : 'false' },
+      h('div', { className: 'micro-vis-title' }, microVisT('dish_title', 'Model dishes at hour') + ' ' + hour),
+      h('div', { className: 'micro-vis-dishes' }, dish('control', props.controlLabel, props.control), dish('trial', props.trialLabel, props.trial)),
+      h('div', { className: 'micro-vis-stepbar' },
+        h('button', { type: 'button', id: 'gl-growth-play', 'aria-pressed': playing[0] ? 'true' : 'false', onClick: play, style: { minHeight: 44 } }, playing[0] ? microVisT('dish_stop', 'Stop') : microVisT('dish_play', 'Play hours 0 to 24'))),
+      h('p', { className: 'micro-vis-note', role: 'status', 'aria-live': 'polite', 'aria-atomic': true, id: 'gl-growth-play-status' },
+        !playing[0] && hour === 24 ? microVisT('dish_end', 'Hour 24') + ': ' + props.controlLabel + ' ' + props.numText(props.control) + ', ' + props.trialLabel + ' ' + props.numText(props.trial) + '.' : ''),
+      h('p', { className: 'micro-vis-note' }, microVisT('dish_note', 'Each dot is 1 population unit from the same model as the curves. A full dish (100 dots) is the model\'s capacity. Dots are not single cells. Control dots are rings; trial dots are filled diamonds.')));
+  }
+
   var DEFAULT_MICROBIOLOGY_STATE = {
     tab: 'home',
     showMicroLibrary: false,
@@ -4866,6 +5843,7 @@
             feedback ? h('p', { 'data-earth-calendar-feedback': chosen.id === answerId ? 'right' : 'wrong', style: { margin: 0, fontWeight: 600 } }, feedback) : null
           ),
           chosen ? h('div', { style: { marginTop: 8 } },
+            microCalendarStrip(h, chosen),
             h('div', { style: { fontWeight: 700, marginBottom: 4 } }, __alloT('stem.microbiology.earth_calendar_table_title', 'The whole year, computed from the timeline ages:')),
             h('ol', { 'data-earth-calendar-table': 'true', style: { margin: 0, padding: '0 0 0 20px' } },
               MICRO_CALENDAR_EVENTS.map(function(e) {
@@ -5039,53 +6017,45 @@
         var roleColor = { beneficial: '#86efac', 'mostly-beneficial': '#86efac', 'mostly-pathogenic': '#fcd34d', pathogenic: '#fca5a5' };
         var roleLabel = { beneficial: 'beneficial', 'mostly-beneficial': 'mostly beneficial', 'mostly-pathogenic': 'mostly pathogenic', pathogenic: 'pathogenic' };
 
-        // SVG of bacterial cell wall - one for Gram-positive, one for Gram-negative
+        // Cell-envelope layers for one wall type: outside the cell at the TOP, cytoplasm at the BOTTOM. Both
+        // pictures share one plasma-membrane line so the thick and thin peptidoglycan layers compare. Not to scale.
         function gramSvg(kind) {
           var isPos = kind === 'positive';
           var dyeColor = isPos ? '#7c3aed' : '#ec4899';
           var label = isPos ? 'Gram-positive' : 'Gram-negative';
-          return h('svg', { viewBox: '0 0 240 200', width: '100%', height: 200, role: 'img', 'aria-labelledby': 'g' + kind + 'Title g' + kind + 'Desc' },
+          return h('svg', { viewBox: '0 0 300 214', width: '100%', role: 'img', 'aria-labelledby': 'g' + kind + 'Title g' + kind + 'Desc', 'data-gram-wall': kind, style: { display: 'block', height: 'auto' } },
             h('title', { id: 'g' + kind + 'Title' }, label + ' bacterial cell wall'),
-            h('desc', { id: 'g' + kind + 'Desc' }, isPos ? 'A Gram-positive cell wall: thick layer (about 20-80 nanometers) of peptidoglycan outside a single plasma membrane. Stains purple with crystal violet.' : 'A Gram-negative cell wall: thin peptidoglycan layer (about 5-10 nm) sandwiched between two membranes, with the outer membrane containing lipopolysaccharide (LPS, also called endotoxin). Stains pink after counterstain.'),
-            // Background - cytoplasm
-            h('rect', { x: 0, y: 0, width: 240, height: 200, fill: '#1e293b' }),
-            // Cytoplasm label
-            h('text', { x: 30, y: 30, fill: '#94a3b8', fontSize: 10, fontStyle: 'italic' }, __alloT('stem.microbiology.cytoplasm', 'Cytoplasm')),
-            // Plasma membrane (inner phospholipid bilayer)
-            h('rect', { x: 0, y: 80, width: 240, height: 16, fill: '#fde68a', opacity: 0.85 }),
-            h('text', { x: 120, y: 92, textAnchor: 'middle', fill: '#92400e', fontSize: 9, fontWeight: 700 }, __alloT('stem.microbiology.plasma_membrane', 'Plasma membrane')),
-            // Peptidoglycan layer - thick for positive, thin for negative
+            h('desc', { id: 'g' + kind + 'Desc' }, (isPos ? 'A Gram-positive cell wall: thick layer (about 20-80 nanometers) of peptidoglycan outside a single plasma membrane. Stains purple with crystal violet.' : 'A Gram-negative cell wall: thin peptidoglycan layer (about 5-10 nm) sandwiched between two membranes, with the outer membrane containing lipopolysaccharide (LPS, also called endotoxin). Stains pink after counterstain.') + ' ' + __alloT('stem.microbiology.wall_layer_order', 'Layers are drawn from the outside of the cell at the top to the cytoplasm at the bottom. Not to scale.')),
+            h('rect', { x: 0, y: 0, width: 300, height: 214, fill: '#1e293b' }),
+            h('text', { 'data-wall-label': 'outside', x: 150, y: 15, textAnchor: 'middle', fill: '#cbd5e1', fontSize: 14, fontStyle: 'italic' }, __alloT('stem.microbiology.wall_outside_the_cell', 'Outside the cell')),
             isPos
               ? h('g', null,
-                  // Big thick wall
-                  h('rect', { x: 0, y: 30, width: 240, height: 50, fill: dyeColor, opacity: 0.48 }),
-                  h('rect', { className: 'micro-gram-sheen micro-fx-decor', x: 0, y: 30, width: 240, height: 10, fill: '#c4b5fd', opacity: 0.22, 'aria-hidden': true }),
-                  // Cross-link patterns
-                  [0, 1, 2, 3, 4, 5].map(function(i) {
-                    return h('line', { key: 'cl' + i, className: 'micro-gram-sheen', x1: 20 + i * 40, y1: 35, x2: 20 + i * 40, y2: 76, stroke: '#fff', strokeWidth: 1.1, opacity: 0.45, style: { animationDelay: (-i * 0.4) + 's' } });
+                  h('rect', { 'data-wall-layer': 'peptidoglycan', x: 0, y: 34, width: 300, height: 70, fill: dyeColor, opacity: 0.48 }),
+                  h('rect', { className: 'micro-gram-sheen micro-fx-decor', x: 0, y: 34, width: 300, height: 10, fill: '#c4b5fd', opacity: 0.22, 'aria-hidden': true }),
+                  [0, 1, 2, 3, 4, 5, 6].map(function(i) {
+                    return h('line', { key: 'cl' + i, className: 'micro-gram-sheen', x1: 22 + i * 43, y1: 40, x2: 22 + i * 43, y2: 98, stroke: '#fff', strokeWidth: 1.1, opacity: 0.4, style: { animationDelay: (-i * 0.4) + 's' } });
                   }),
-                  h('text', { x: 120, y: 60, textAnchor: 'middle', fill: '#fff', fontSize: 11, fontWeight: 800 }, __alloT('stem.microbiology.peptidoglycan_thick_20_80_nm', 'Peptidoglycan (thick: 20-80 nm)'))
+                  h('rect', { x: 28, y: 58, width: 244, height: 24, rx: 4, fill: '#2e1065', opacity: 0.82 }),
+                  h('text', { x: 150, y: 75, textAnchor: 'middle', fill: '#fff', fontSize: 14, fontWeight: 800 }, __alloT('stem.microbiology.peptidoglycan_thick_20_80_nm', 'Peptidoglycan (thick: 20-80 nm)'))
                 )
               : h('g', null,
-                  // Thin peptidoglycan layer in middle of two membranes
-                  h('rect', { x: 0, y: 55, width: 240, height: 8, fill: dyeColor, opacity: 0.58 }),
-                  h('text', { x: 120, y: 50, textAnchor: 'middle', fill: '#cbd5e1', fontSize: 9 }, __alloT('stem.microbiology.peptidoglycan_thin_5_10_nm', 'Peptidoglycan (thin: 5-10 nm)')),
-                  // Outer membrane (lipid bilayer with LPS)
-                  h('rect', { x: 0, y: 18, width: 240, height: 30, fill: '#fbbf24', opacity: 0.6 }),
-                  // LPS spikes from outer membrane
-                  [10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210, 230].map(function(x, i) {
+                  [12, 35, 58, 81, 104, 127, 150, 173, 196, 219, 242, 265, 288].map(function(x, i) {
                     return h('g', { key: 'lps' + i, className: 'micro-lps-sway', style: { animationDelay: (-i * 0.22) + 's' } },
-                      h('line', { x1: x, y1: 18, x2: x, y2: 5, stroke: '#fbbf24', strokeWidth: 1 }),
-                      h('circle', { cx: x, cy: 4, r: 2, fill: dyeColor, opacity: 0.9 })
+                      h('line', { x1: x, y1: 34, x2: x, y2: 27, stroke: '#fbbf24', strokeWidth: 1.4 }),
+                      h('circle', { cx: x, cy: 25, r: 2.6, fill: dyeColor, opacity: 0.95 })
                     );
                   }),
-                  h('text', { x: 120, y: 36, textAnchor: 'middle', fill: '#92400e', fontSize: 9, fontWeight: 700 }, __alloT('stem.microbiology.outer_membrane_lps', 'Outer membrane + LPS'))
+                  h('rect', { 'data-wall-layer': 'outer-membrane', x: 0, y: 34, width: 300, height: 24, fill: '#fbbf24', opacity: 0.85 }),
+                  h('text', { x: 150, y: 51, textAnchor: 'middle', fill: '#3b1d04', fontSize: 14, fontWeight: 700 }, __alloT('stem.microbiology.outer_membrane_lps', 'Outer membrane + LPS')),
+                  h('text', { x: 150, y: 76, textAnchor: 'middle', fill: '#e2e8f0', fontSize: 14 }, __alloT('stem.microbiology.peptidoglycan_thin_5_10_nm', 'Peptidoglycan (thin: 5-10 nm)')),
+                  h('rect', { 'data-wall-layer': 'peptidoglycan', x: 0, y: 82, width: 300, height: 8, fill: dyeColor, opacity: 0.75 })
                 ),
-            // Outside / environment
-            h('text', { x: 120, y: 115, textAnchor: 'middle', fill: '#94a3b8', fontSize: 10, fontStyle: 'italic' }, __alloT('stem.microbiology.periplasm_environment_outside', 'Periplasm / environment outside →')),
-            // Label
-            h('rect', { x: 0, y: 175, width: 240, height: 25, fill: dyeColor, opacity: 0.4 }),
-            h('text', { x: 120, y: 192, textAnchor: 'middle', fill: '#fff', fontSize: 13, fontWeight: 800 }, label + ' (stains ' + (isPos ? 'purple' : 'pink') + ')')
+            h('rect', { 'data-wall-layer': 'plasma-membrane', x: 0, y: 104, width: 300, height: 22, fill: '#fde68a', opacity: 0.85 }),
+            h('text', { x: 150, y: 120, textAnchor: 'middle', fill: '#78350f', fontSize: 14, fontWeight: 700 }, __alloT('stem.microbiology.plasma_membrane', 'Plasma membrane')),
+            h('rect', { 'data-wall-layer': 'cytoplasm', x: 0, y: 126, width: 300, height: 50, fill: '#0f172a' }),
+            h('text', { 'data-wall-label': 'cytoplasm', x: 150, y: 156, textAnchor: 'middle', fill: '#cbd5e1', fontSize: 14, fontStyle: 'italic' }, __alloT('stem.microbiology.cytoplasm', 'Cytoplasm')),
+            h('rect', { x: 0, y: 180, width: 300, height: 34, fill: dyeColor, opacity: 0.4 }),
+            h('text', { x: 150, y: 202, textAnchor: 'middle', fill: '#fff', fontSize: 14, fontWeight: 800 }, label + ' (stains ' + (isPos ? 'purple' : 'pink') + ')')
           );
         }
 
@@ -5302,9 +6272,83 @@
           );
         }
 
+        // Predict first: the step summary and wall pictures below the investigation state its result. They open once
+        // the learner has observed decolorization (or already holds a saved report, including legacy saved steps).
+        var gramReferenceState = MicroGram.evaluate(d.gramInvestigation, d.gramStep).state;
+        var gramReferenceOpen = gramReferenceState.maxStep >= 3 || !!gramReferenceState.record;
         return h('div', { style: { padding: 16 } },
           h('p', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 13, marginBottom: 12, lineHeight: 1.6 } },
             __alloT('stem.microbiology.bacteria_are_single_celled_organisms_w_v2', 'Bacteria are single-celled organisms without a nucleus. Scientists have named only a small fraction of all bacterial species; one 2016 estimate suggests there may be up to a trillion kinds of microbes. They come in shapes (cocci=spheres, bacilli=rods, spirilla=spirals), with cell wall types (gram-positive thick / gram-negative thin), and metabolic strategies (aerobic, anaerobic, fermenters, chemoautotrophs).')
+          ),
+
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 8, marginBottom: 14 } },
+            BACTERIA.map(function(b) {
+              var active = d.selectedBacterium === b.id;
+              return h('button', { type: 'button', key: b.id,
+                onClick: function() { upd({ selectedBacterium: b.id }); },
+                'aria-label': b.name,
+                style: { padding: 10, borderRadius: 8, textAlign: 'left', background: active ? 'rgba(16,185,129,0.20)' : '#1e293b', border: '1px solid ' + (active ? EMERALD : '#334155'), cursor: 'pointer', color: 'var(--allo-stem-text, #e2e8f0)' }
+              },
+                microShapeGlyph(h, b.shape),
+                h('div', { style: { fontSize: 12, fontWeight: 800, marginBottom: 2 } }, b.name),
+                h('div', { style: { fontSize: 10, color: roleColor[b.role] || '#94a3b8', fontWeight: 700, textTransform: 'uppercase' } }, roleLabel[b.role] || b.role)
+              );
+            })
+          ),
+          h('div', { style: { padding: 14, borderRadius: 12, background: 'var(--allo-stem-panel, #1e293b)', borderTop: '1px solid var(--allo-stem-border, #334155)', borderRight: '1px solid var(--allo-stem-border, #334155)', borderBottom: '1px solid var(--allo-stem-border, #334155)', borderLeft: '3px solid ' + (roleColor[selected.role] || EMERALD) } },
+            h('h3', { style: { margin: '0 0 4px', color: microAccentText('#6ee7b7'), fontSize: 18 } }, selected.name),
+            h('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: 12 } }, 'Shape: ' + selected.shape + ' · ', h('span', { style: { color: roleColor[selected.role], fontWeight: 700, textTransform: 'uppercase' } }, roleLabel[selected.role])),
+            microShapePortrait(h, selected),
+            infoBlock('Where', selected.where, '#94a3b8'),
+            infoBlock('What it does', selected.what, EMERALD),
+            infoBlock('Science note', selected.sciFact, '#38bdf8'),
+            renderMicroscopeLink('bacteria', selected.id)
+          ),
+          // Gram stain visualizer
+          sectionCard('🟣 Gram stain - the foundational microbiology test',
+            h('div', null,
+              h('p', { style: { margin: '0 0 12px', fontSize: 13, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.7 } },
+                __alloT('stem.microbiology.gram_reference_intro', 'Developed by Hans Christian Gram in 1884, Gram staining reveals patterns related to bacterial cell-envelope structure. It provides one line of evidence to interpret alongside other observations and tests.')
+              ),
+              interactiveGramStain(),
+              gramReferenceOpen ? h('div', { 'data-gram-reference': 'open' },
+              h('div', { style: { padding: 10, borderRadius: 8, background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', marginBottom: 10 } },
+                h('div', { style: { fontSize: 13, fontWeight: 800, color: microAccentText('#6ee7b7'), marginBottom: 6 } }, __alloT('stem.microbiology.gram_reference_sequence', 'Conceptual sequence:')),
+                h('ol', { style: { margin: 0, padding: '0 0 0 22px', fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.7 } },
+                  h('li', null, __alloT('stem.microbiology.gram_reference_primary', 'Primary stain: both wall models appear purple.')),
+                  h('li', null, __alloT('stem.microbiology.gram_reference_mordant', 'Mordant: iodine forms a complex with crystal violet.')),
+                  h('li', null, __alloT('stem.microbiology.gram_reference_decolorization', 'Decolorization: the thick peptidoglycan model retains the dye complex; the model with thin peptidoglycan and an outer membrane loses it.')),
+                  h('li', null, __alloT('stem.microbiology.gram_reference_counterstain', 'Counterstain: decolorized cells appear pink; cells retaining violet still appear purple.'))
+                )
+              ),
+              h('div', { style: { fontSize: 11, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', marginBottom: 8 } }, __alloT('stem.microbiology.cell_wall_macromolecular_structure_ref', 'Cell wall macromolecular structure reference:')),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 12, marginBottom: 12 } },
+                gramSvg('positive'),
+                gramSvg('negative')
+              )) : h('p', { 'data-gram-reference': 'locked', style: { margin: '0 0 12px', padding: 12, borderRadius: 8, background: 'var(--allo-stem-canvas, #0f172a)', border: '1px dashed var(--allo-stem-border, #475569)', fontSize: 13, lineHeight: 1.6, color: 'var(--allo-stem-text, #e2e8f0)' } },
+                __alloT('stem.microbiology.gram_reference_locked', 'The step-by-step summary and the cell-wall pictures show the result. They open here after you make a prediction and observe stage 3 (decolorization) in the investigation above.')),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 10, marginBottom: 10 } },
+                h('div', { style: { padding: 10, borderRadius: 8, background: 'rgba(124,58,237,0.10)', borderLeft: '3px solid #7c3aed' } },
+                  h('div', { style: { fontSize: 12, fontWeight: 800, color: microAccentText('#c4b5fd'), marginBottom: 4 } }, __alloT('stem.microbiology.gram_positive_examples', 'Gram-positive examples')),
+                  h('div', { style: { fontSize: 11.5, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.6 } }, __alloT('stem.microbiology.staphylococcus_aureus_incl_mrsa_strept', 'Staphylococcus aureus (incl. MRSA), Streptococcus pneumoniae, Streptococcus pyogenes (strep throat), Bacillus anthracis (anthrax), Clostridium difficile, C. tetani, C. botulinum, Listeria, Enterococcus.')),
+                  h('div', { style: { fontSize: 12, color: microAccentText('#a78bfa'), marginTop: 6 } }, __alloT('stem.microbiology.gram_reference_positive_limit', 'Purple staining describes dye retention. Antibiotic susceptibility varies between species and strains.'))
+                ),
+                h('div', { style: { padding: 10, borderRadius: 8, background: 'rgba(236,72,153,0.10)', borderLeft: '3px solid #ec4899' } },
+                  h('div', { style: { fontSize: 12, fontWeight: 800, color: microAccentText('#fbcfe8'), marginBottom: 4 } }, __alloT('stem.microbiology.gram_negative_examples', 'Gram-negative examples')),
+                  h('div', { style: { fontSize: 11.5, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.6 } }, __alloT('stem.microbiology.e_coli_salmonella_klebsiella_pseudomon', 'E. coli, Salmonella, Klebsiella, Pseudomonas aeruginosa, Vibrio (cholera + Maine shellfish Vibrios), Helicobacter pylori (ulcers), Neisseria gonorrhoeae + meningitidis, Haemophilus influenzae.')),
+                  h('div', { style: { fontSize: 12, color: microAccentText('#fbcfe8'), marginTop: 6 } }, __alloT('stem.microbiology.gram_reference_negative_limit', 'An outer membrane affects permeability, but pink staining does not establish which antibiotics will work.'))
+                )
+              ),
+              h('div', { style: { padding: 10, borderRadius: 8, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.3)', fontSize: 11.5, color: 'var(--allo-stem-text, #fde68a)', lineHeight: 1.6 } },
+                h('strong', null, __alloT('stem.microbiology.why_this_matters_clinically', 'Why this matters clinically: ')),
+                __alloT('stem.microbiology.gram_reference_clinical', 'Trained laboratories use Gram-stain findings alongside the specimen context and other tests. A stain alone does not identify a species, measure antibiotic susceptibility, or determine how severe an infection is. Both Gram-positive and Gram-negative bacteria can cause serious disease.')
+              ),
+              h('div', { style: { marginTop: 10, padding: 10, borderRadius: 8, background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #475569)', fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.55, fontStyle: 'italic' } },
+                h('strong', null, __alloT('stem.microbiology.a_few_exceptions', 'A few exceptions: ')),
+                __alloT('stem.microbiology.gram_reference_exceptions', 'Mycobacteria have lipid-rich envelopes and are commonly examined with acid-fast methods. Mycoplasma lack a cell wall. Some bacteria show variable Gram staining, and cell condition or staining technique can also change the observed pattern. The two-model illustration does not cover every bacterium.')
+              )
+            ),
+            '#7c3aed'
           ),
 
           // CRISPR - bacterial immunity that became gene editing
@@ -5444,72 +6488,6 @@
               );
             })(),
             EMERALD
-          ),
-
-          // Gram stain visualizer
-          sectionCard('🟣 Gram stain - the foundational microbiology test',
-            h('div', null,
-              h('p', { style: { margin: '0 0 12px', fontSize: 13, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.7 } },
-                __alloT('stem.microbiology.gram_reference_intro', 'Developed by Hans Christian Gram in 1884, Gram staining reveals patterns related to bacterial cell-envelope structure. It provides one line of evidence to interpret alongside other observations and tests.')
-              ),
-              interactiveGramStain(),
-              h('div', { style: { padding: 10, borderRadius: 8, background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', marginBottom: 10 } },
-                h('div', { style: { fontSize: 13, fontWeight: 800, color: microAccentText('#6ee7b7'), marginBottom: 6 } }, __alloT('stem.microbiology.gram_reference_sequence', 'Conceptual sequence:')),
-                h('ol', { style: { margin: 0, padding: '0 0 0 22px', fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.7 } },
-                  h('li', null, __alloT('stem.microbiology.gram_reference_primary', 'Primary stain: both wall models appear purple.')),
-                  h('li', null, __alloT('stem.microbiology.gram_reference_mordant', 'Mordant: iodine forms a complex with crystal violet.')),
-                  h('li', null, __alloT('stem.microbiology.gram_reference_decolorization', 'Decolorization: the thick peptidoglycan model retains the dye complex; the model with thin peptidoglycan and an outer membrane loses it.')),
-                  h('li', null, __alloT('stem.microbiology.gram_reference_counterstain', 'Counterstain: decolorized cells appear pink; cells retaining violet still appear purple.'))
-                )
-              ),
-              h('div', { style: { fontSize: 11, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', marginBottom: 8 } }, __alloT('stem.microbiology.cell_wall_macromolecular_structure_ref', 'Cell wall macromolecular structure reference:')),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 12, marginBottom: 12 } },
-                gramSvg('positive'),
-                gramSvg('negative')
-              ),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 10, marginBottom: 10 } },
-                h('div', { style: { padding: 10, borderRadius: 8, background: 'rgba(124,58,237,0.10)', borderLeft: '3px solid #7c3aed' } },
-                  h('div', { style: { fontSize: 12, fontWeight: 800, color: microAccentText('#c4b5fd'), marginBottom: 4 } }, __alloT('stem.microbiology.gram_positive_examples', 'Gram-positive examples')),
-                  h('div', { style: { fontSize: 11.5, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.6 } }, __alloT('stem.microbiology.staphylococcus_aureus_incl_mrsa_strept', 'Staphylococcus aureus (incl. MRSA), Streptococcus pneumoniae, Streptococcus pyogenes (strep throat), Bacillus anthracis (anthrax), Clostridium difficile, C. tetani, C. botulinum, Listeria, Enterococcus.')),
-                  h('div', { style: { fontSize: 12, color: microAccentText('#a78bfa'), marginTop: 6 } }, __alloT('stem.microbiology.gram_reference_positive_limit', 'Purple staining describes dye retention. Antibiotic susceptibility varies between species and strains.'))
-                ),
-                h('div', { style: { padding: 10, borderRadius: 8, background: 'rgba(236,72,153,0.10)', borderLeft: '3px solid #ec4899' } },
-                  h('div', { style: { fontSize: 12, fontWeight: 800, color: microAccentText('#fbcfe8'), marginBottom: 4 } }, __alloT('stem.microbiology.gram_negative_examples', 'Gram-negative examples')),
-                  h('div', { style: { fontSize: 11.5, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.6 } }, __alloT('stem.microbiology.e_coli_salmonella_klebsiella_pseudomon', 'E. coli, Salmonella, Klebsiella, Pseudomonas aeruginosa, Vibrio (cholera + Maine shellfish Vibrios), Helicobacter pylori (ulcers), Neisseria gonorrhoeae + meningitidis, Haemophilus influenzae.')),
-                  h('div', { style: { fontSize: 12, color: microAccentText('#fbcfe8'), marginTop: 6 } }, __alloT('stem.microbiology.gram_reference_negative_limit', 'An outer membrane affects permeability, but pink staining does not establish which antibiotics will work.'))
-                )
-              ),
-              h('div', { style: { padding: 10, borderRadius: 8, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.3)', fontSize: 11.5, color: 'var(--allo-stem-text, #fde68a)', lineHeight: 1.6 } },
-                h('strong', null, __alloT('stem.microbiology.why_this_matters_clinically', 'Why this matters clinically: ')),
-                __alloT('stem.microbiology.gram_reference_clinical', 'Trained laboratories use Gram-stain findings alongside the specimen context and other tests. A stain alone does not identify a species, measure antibiotic susceptibility, or determine how severe an infection is. Both Gram-positive and Gram-negative bacteria can cause serious disease.')
-              ),
-              h('div', { style: { marginTop: 10, padding: 10, borderRadius: 8, background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #475569)', fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.55, fontStyle: 'italic' } },
-                h('strong', null, __alloT('stem.microbiology.a_few_exceptions', 'A few exceptions: ')),
-                __alloT('stem.microbiology.gram_reference_exceptions', 'Mycobacteria have lipid-rich envelopes and are commonly examined with acid-fast methods. Mycoplasma lack a cell wall. Some bacteria show variable Gram staining, and cell condition or staining technique can also change the observed pattern. The two-model illustration does not cover every bacterium.')
-              )
-            ),
-            '#7c3aed'
-          ),
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 8, marginBottom: 14 } },
-            BACTERIA.map(function(b) {
-              var active = d.selectedBacterium === b.id;
-              return h('button', { type: 'button', key: b.id,
-                onClick: function() { upd({ selectedBacterium: b.id }); },
-                'aria-label': b.name,
-                style: { padding: 10, borderRadius: 8, textAlign: 'left', background: active ? 'rgba(16,185,129,0.20)' : '#1e293b', border: '1px solid ' + (active ? EMERALD : '#334155'), cursor: 'pointer', color: 'var(--allo-stem-text, #e2e8f0)' }
-              },
-                h('div', { style: { fontSize: 12, fontWeight: 800, marginBottom: 2 } }, b.name),
-                h('div', { style: { fontSize: 10, color: roleColor[b.role] || '#94a3b8', fontWeight: 700, textTransform: 'uppercase' } }, roleLabel[b.role] || b.role)
-              );
-            })
-          ),
-          h('div', { style: { padding: 14, borderRadius: 12, background: 'var(--allo-stem-panel, #1e293b)', borderTop: '1px solid var(--allo-stem-border, #334155)', borderRight: '1px solid var(--allo-stem-border, #334155)', borderBottom: '1px solid var(--allo-stem-border, #334155)', borderLeft: '3px solid ' + (roleColor[selected.role] || EMERALD) } },
-            h('h3', { style: { margin: '0 0 4px', color: microAccentText('#6ee7b7'), fontSize: 18 } }, selected.name),
-            h('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: 12 } }, 'Shape: ' + selected.shape + ' · ', h('span', { style: { color: roleColor[selected.role], fontWeight: 700, textTransform: 'uppercase' } }, roleLabel[selected.role])),
-            infoBlock('Where', selected.where, '#94a3b8'),
-            infoBlock('What it does', selected.what, EMERALD),
-            infoBlock('Science note', selected.sciFact, '#38bdf8'),
-            renderMicroscopeLink('bacteria', selected.id)
           )
         );
         function infoBlock(title, body, color) {
@@ -5594,6 +6572,7 @@
           ),
           h('div', { style: { padding: 14, borderRadius: 12, background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)' } },
             h('h3', { style: { margin: '0 0 8px', color: microAccentText('#6ee7b7'), fontSize: 18 } }, selected.name),
+            microVirusFigure(h, VIRUSES, selected, MicroMeasurements.sizes.ecoli * 1000),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, marginBottom: 10 } },
               h('div', { style: { padding: 8, borderRadius: 6, background: 'var(--allo-stem-canvas, #0f172a)' } },
                 h('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase' } }, __alloT('stem.microbiology.genome', 'Genome')),
@@ -5755,6 +6734,7 @@
           h('div', { style: { padding: 14, borderRadius: 12, background: 'var(--allo-stem-panel, #1e293b)', borderTop: '1px solid var(--allo-stem-border, #334155)', borderRight: '1px solid var(--allo-stem-border, #334155)', borderBottom: '1px solid var(--allo-stem-border, #334155)', borderLeft: '3px solid ' + (roleColor[selected.role] || '#a855f7') } },
             h('h3', { style: { margin: '0 0 4px', color: microAccentText('#d8b4fe'), fontSize: 18 } }, selected.name),
             h('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: 12 } }, 'Kind: ' + selected.kind + ' · ', h('span', { style: { color: roleColor[selected.role] || '#94a3b8', fontWeight: 700, textTransform: 'uppercase' } }, selected.role)),
+            microFungusPortrait(h, selected),
             h('div', { style: { padding: 10, borderRadius: 8, background: 'var(--allo-stem-canvas, #0f172a)', borderLeft: '3px solid #94a3b8', marginBottom: 8 } },
               h('div', { style: { fontSize: 11, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 } }, __alloT('stem.microbiology.where', 'Where')),
               h('div', { style: { fontSize: 12.5, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.65 } }, selected.where)
@@ -5867,6 +6847,7 @@
           h('div', { style: { padding: 14, borderRadius: 12, background: 'var(--allo-stem-panel, #1e293b)', borderTop: '1px solid var(--allo-stem-border, #334155)', borderRight: '1px solid var(--allo-stem-border, #334155)', borderBottom: '1px solid var(--allo-stem-border, #334155)', borderLeft: '3px solid ' + (roleColor[selected.role] || '#0ea5e9') } },
             h('h3', { style: { margin: '0 0 4px', color: microAccentText('#7dd3fc'), fontSize: 18 } }, selected.name),
             h('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: 12 } }, 'Kind: ' + selected.kind + ' · ', h('span', { style: { color: roleColor[selected.role] || '#94a3b8', fontWeight: 700, textTransform: 'uppercase' } }, selected.role)),
+            microProtistPortrait(h, selected),
             h('div', { style: { padding: 10, borderRadius: 8, background: 'var(--allo-stem-canvas, #0f172a)', borderLeft: '3px solid #94a3b8', marginBottom: 8 } },
               h('div', { style: { fontSize: 11, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 } }, __alloT('stem.microbiology.where_2', 'Where')),
               h('div', { style: { fontSize: 12.5, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.65 } }, selected.where)
@@ -6033,7 +7014,7 @@
               var active = selected.id === scope.id;
               return h('button', { key: scope.id, type: 'button', 'aria-pressed': active,
                 onClick: function() { upd({ microscopeReference: scope.id }); },
-                style: { minHeight: 36, padding: '6px 12px', borderRadius: 8, background: active ? 'rgba(16,185,129,0.20)' : '#1e293b', border: '1px solid ' + (active ? EMERALD : '#334155'), color: active ? '#6ee7b7' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+                style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, background: active ? 'rgba(16,185,129,0.20)' : '#1e293b', border: '1px solid ' + (active ? EMERALD : '#334155'), color: active ? '#6ee7b7' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
               }, scope.name);
             })
           ),
@@ -6197,6 +7178,7 @@
                 ),
                 h('div', { style: { padding: 14, borderRadius: 12, background: 'var(--allo-stem-canvas, #0f172a)', borderTop: '1px solid var(--allo-stem-border, #334155)', borderRight: '1px solid var(--allo-stem-border, #334155)', borderBottom: '1px solid var(--allo-stem-border, #334155)', borderLeft: '3px solid ' + sel.color } },
                   h('div', { style: { fontSize: 14, fontWeight: 800, color: sel.color, marginBottom: 8 } }, sel.name),
+                  h(MicroHgtFigure, { key: sel.id, React: React, kind: sel.id }),
                   h('div', { style: { padding: 8, borderRadius: 6, background: 'rgba(56,189,248,0.08)', borderLeft: '3px solid #38bdf8', marginBottom: 8 } },
                     h('div', { style: { fontSize: 10.5, fontWeight: 800, color: microAccentText('#7dd3fc'), textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 } }, __alloT('stem.microbiology.what_happens', 'What happens')),
                     h('div', { style: { fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.6 } }, sel.what)
@@ -6228,12 +7210,8 @@
           ),
 
           sectionCard('💊 How antibiotics actually work (and what resistance breaks)',
-            h('div', null,
-              h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.65 } },
-                __alloT('stem.microbiology.antibiotics_are_not_all_the_same_each_', 'Antibiotics are NOT all the same. Each class attacks a different essential bacterial function. Bacteria can evolve resistance to one mechanism without losing susceptibility to others. Knowing which class is which is the foundation of antibiotic stewardship - and the reason we still have working drugs.')
-              ),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 } },
-                [
+            (function() {
+              var ABX_CLASSES = [
                   { name: __alloT('stem.microbiology.beta_lactams_penicillin_amoxicillin_ce', 'Beta-lactams (penicillin, amoxicillin, cephalosporins, carbapenems)'), target: 'Cell wall (peptidoglycan synthesis)',
                     how: 'Block the enzyme that cross-links peptidoglycan strands. The bacterium tries to divide, can\'t build a wall, ruptures. Only works on actively dividing bacteria.',
                     resists: 'Bacteria produce β-lactamase enzymes that destroy the antibiotic. ESBL (extended-spectrum) and carbapenemase-producing bacteria break almost all β-lactams.',
@@ -6262,7 +7240,16 @@
                     how: 'Bind directly to the D-Ala-D-Ala terminus of peptidoglycan precursors, physically blocking wall assembly. Last-line drug for MRSA + many Gram-positives.',
                     resists: 'VanA/VanB resistance changes the terminus to D-Ala-D-Lac, which vancomycin can\'t bind. VRE (vancomycin-resistant Enterococcus) and VRSA (vancomycin-resistant Staph) are growing problems.',
                     color: microAccentText('#ef4444') }
-                ].map(function(c, i) {
+                ];
+              return h('div', null,
+              h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.65 } },
+                __alloT('stem.microbiology.antibiotics_are_not_all_the_same_each_', 'Antibiotics are NOT all the same. Each class attacks a different essential bacterial function. Bacteria can evolve resistance to one mechanism without losing susceptibility to others. Knowing which class is which is the foundation of antibiotic stewardship - and the reason we still have working drugs.')
+              ),
+              microAbxFigure(h, ABX_CLASSES, d.selectedAbxClass, function(index) { upd({ selectedAbxClass: index }); }),
+              h('details', { 'data-abx-all': 'true', style: { margin: '0 0 4px' } },
+                h('summary', { style: { minHeight: 44, padding: '10px 0', cursor: 'pointer', fontSize: 13, fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)' } }, __alloT('stem.microbiology.vis_abx_compare_all', 'Compare all {n} classes side by side').replace('{n}', function() { return String(ABX_CLASSES.length); })),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 } },
+                ABX_CLASSES.map(function(c, i) {
                   return h('div', { key: i, style: { padding: 10, borderRadius: 8, background: 'var(--allo-stem-canvas, #0f172a)', borderTop: '1px solid var(--allo-stem-border, #334155)', borderRight: '1px solid var(--allo-stem-border, #334155)', borderBottom: '1px solid var(--allo-stem-border, #334155)', borderLeft: '3px solid ' + c.color } },
                     h('div', { style: { fontSize: 12.5, fontWeight: 800, color: c.color, marginBottom: 4 } }, c.name),
                     h('div', { style: { fontSize: 10.5, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 700, marginBottom: 4 } }, 'Target: ' + c.target),
@@ -6270,12 +7257,12 @@
                     h('div', { style: { fontSize: 11, color: microAccentText('#fca5a5'), lineHeight: 1.5, fontStyle: 'italic' } }, h('strong', null, __alloT('stem.microbiology.how_resistance_breaks_it', 'How resistance breaks it: ')), c.resists)
                   );
                 })
-              ),
+              )),
               h('div', { style: { marginTop: 10, padding: 10, borderRadius: 8, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.35)', fontSize: 12, color: 'var(--allo-stem-text, #fde68a)', lineHeight: 1.6 } },
                 h('strong', null, __alloT('stem.microbiology.key_insight', 'Key insight: ')),
                 __alloT('stem.microbiology.antibiotics_that_work_via_the_cell_wal', 'Antibiotics that work via the cell wall (β-lactams, vancomycin) are useless against organisms without a typical bacterial cell wall - including all viruses, fungi, and humans. This is why antibiotics don\'t treat the flu or a cold. The body has no equivalent target.')
               )
-            ),
+            ); })(),
             '#fbbf24'
           ),
           sectionCard('What accelerates resistance',
@@ -7101,12 +8088,13 @@
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
                 STEPS.map(function(s) {
                   var active = (d.selectedNStep || STEPS[0].id) === s.id;
-                  return h('button', { type: 'button', key: s.id,
+                  return h('button', { type: 'button', key: s.id, 'aria-pressed': active ? 'true' : 'false',
                     onClick: function() { upd({ selectedNStep: s.id }); },
                     style: { padding: '8px 14px', borderRadius: 8, background: active ? s.color + '33' : '#1e293b', border: '1px solid ' + (active ? s.color : '#334155'), color: active ? '#fff' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
                   }, s.name);
                 })
               ),
+              microNitrogenFigure(h, sel.id, sel.name),
               h('div', { style: { padding: 12, borderRadius: 10, background: 'var(--allo-stem-canvas, #0f172a)', borderTop: '1px solid var(--allo-stem-border, #334155)', borderRight: '1px solid var(--allo-stem-border, #334155)', borderBottom: '1px solid var(--allo-stem-border, #334155)', borderLeft: '3px solid ' + sel.color } },
                 h('div', { style: { fontSize: 15, fontWeight: 800, color: sel.color, marginBottom: 4 } }, sel.name),
                 h('div', { style: { padding: 8, borderRadius: 6, background: 'rgba(56,189,248,0.08)', borderLeft: '3px solid #38bdf8', marginBottom: 8 } },
@@ -7242,61 +8230,52 @@
 
       // BIOFILMS + QUORUM SENSING
       function renderBiofilm() {
-        var density = (typeof d.biofilmDensity === 'number' && isFinite(d.biofilmDensity)) ? d.biofilmDensity : 50;
+        // Round 2: the slider range (5-200) bounds a saved value too; a hostile 1e9 used to build 1e9 circles.
+        var density = MicroVisuals.biofilmDensity(d.biofilmDensity);
         // Quorum-sensing threshold: cells start coordinated behavior at high density
         var threshold = 100;
         var pctOfThreshold = (density / threshold) * 100;
         var active = density >= threshold;
 
+        // Round 2: sized for a phone (320 wide, 14-unit text), a fixed layout per cell, and shape + pattern
+        // as well as color: cells are circles, signal molecules are small diamonds, the matrix is hatched.
         function biofilmSvg() {
-          var svgW = 600, svgH = 200;
-          // Substrate (surface) along bottom
-          var nCells = density;
-          var cells = [];
-          for (var i = 0; i < nCells; i++) {
-            cells.push({
-              x: 20 + Math.random() * (svgW - 40),
-              y: 130 + Math.random() * 50,
-              r: 3 + Math.random() * 2
-            });
+          var scene = MicroVisuals.biofilmScene(density), ink = MICRO_VIS_INK;
+          var statusText = active ? __alloT('stem.microbiology.quorum_reached_biofilm_activated', '✓ Quorum reached - biofilm activated') : '... cells behave individually (' + pctOfThreshold.toFixed(0) + '% of quorum)';
+          function swatch(kind) {
+            return h('svg', { viewBox: '0 0 20 20', width: 20, height: 20, 'aria-hidden': 'true', focusable: 'false', style: { flex: '0 0 20px' } },
+              kind === 'cell' ? h('circle', { cx: 10, cy: 10, r: 6, fill: active ? '#86efac' : '#fde68a', stroke: active ? '#065f46' : '#92400e', strokeWidth: 1 })
+                : kind === 'signal' ? h('rect', { x: 6, y: 6, width: 8, height: 8, fill: ink.amber, transform: 'rotate(45 10 10)' })
+                : kind === 'matrix' ? h('rect', { x: 1, y: 3, width: 18, height: 14, rx: 3, fill: 'url(#micro-biofilm-hatch)', stroke: '#10b981', strokeWidth: 1.4 })
+                : h('rect', { x: 1, y: 6, width: 18, height: 9, fill: '#475569' }));
           }
-          return h('svg', { viewBox: '0 0 ' + svgW + ' ' + svgH, width: '100%', height: svgH, role: 'img', 'aria-labelledby': 'biofilmTitle biofilmDesc' },
-            h('title', { id: 'biofilmTitle' }, __alloT('stem.microbiology.biofilm_formation_visualization', 'Biofilm formation visualization')),
-            h('desc', { id: 'biofilmDesc' }, 'A surface with ' + density + ' bacterial cells. At low density, cells behave individually. At quorum-sensing threshold (~100 cells/area), they coordinate into a biofilm community with shared protective matrix.'),
-            // Substrate
-            h('rect', { x: 0, y: 180, width: svgW, height: 20, fill: '#475569' }),
-            h('text', { x: svgW / 2, y: 196, textAnchor: 'middle', fill: '#cbd5e1', fontSize: 10 }, __alloT('stem.microbiology.surface_catheter_tooth_lung_rock_anyth', 'Surface (catheter, tooth, lung, rock, anything)')),
-            // Quorum signal molecules (small dots floating between cells when density rises)
-            density > 30 ? (function() {
-              var sigs = [];
-              for (var k = 0; k < Math.min(40, density / 3); k++) {
-                sigs.push(h('circle', { key: 's' + k,
-                  className: 'micro-quorum-pulse micro-fx-decor',
-                  cx: 20 + Math.random() * (svgW - 40),
-                  cy: 100 + Math.random() * 70,
-                  r: 1.35,
-                  fill: '#fbbf24', opacity: 0.65,
-                  style: { animationDelay: ((k % 6) * -0.45) + 's' }
-                }));
-              }
-              return h('g', null, sigs);
-            })() : null,
-            // Matrix (EPS) - only visible above threshold
-            active ? (function() {
-              var pts = [];
-              for (var j = 0; j < 30; j++) {
-                pts.push((20 + (j / 29) * (svgW - 40)) + ',' + (110 + Math.sin(j * 0.4) * 8 + Math.random() * 5));
-              }
-              return h('path', { d: 'M 20,180 L ' + pts.join(' L ') + ' L ' + (svgW - 20) + ',180 Z', fill: '#10b981', opacity: 0.25, stroke: '#10b981', strokeWidth: 1, strokeOpacity: 0.5 });
-            })() : null,
-            // Cells
-            cells.map(function(c, i) {
-              return h('circle', { key: 'c' + i, cx: c.x, cy: c.y, r: c.r, fill: active ? '#86efac' : '#fde68a', stroke: active ? '#065f46' : '#92400e', strokeWidth: 0.5, opacity: 0.9 });
-            }),
-            // Activated communication signals between cells (when active)
-            active ? h('text', { x: svgW / 2, y: 30, textAnchor: 'middle', fill: '#86efac', fontSize: 14, fontWeight: 800 }, __alloT('stem.microbiology.quorum_reached_biofilm_activated', '✓ Quorum reached - biofilm activated')) :
-              h('text', { x: svgW / 2, y: 30, textAnchor: 'middle', fill: '#fbbf24', fontSize: 14, fontWeight: 800 }, '... cells behave individually (' + pctOfThreshold.toFixed(0) + '% of quorum)')
-          );
+          var legend = [['cell', active ? __alloT('stem.microbiology.vis_biofilm_cell_on', 'Bacterial cell, part of the biofilm') : __alloT('stem.microbiology.vis_biofilm_cell_off', 'Bacterial cell, acting on its own')]];
+          if (scene.signals.length) legend.push(['signal', __alloT('stem.microbiology.vis_biofilm_signal', 'Signal molecule (autoinducer)')]);
+          if (scene.matrix) legend.push(['matrix', __alloT('stem.microbiology.vis_biofilm_matrix', 'Shared protective matrix')]);
+          legend.push(['surface', __alloT('stem.microbiology.surface_catheter_tooth_lung_rock_anyth', 'Surface (catheter, tooth, lung, rock, anything)')]);
+          return h('div', { 'data-micro-biofilm': scene.density, 'data-biofilm-active': active ? 'true' : 'false' },
+            h('p', { id: 'biofilmStatus', 'data-biofilm-status': 'true', style: { margin: '0 0 6px', fontSize: 14, fontWeight: 800, color: active ? microAccentText('#86efac') : microAccentText('#fbbf24') } }, statusText),
+            h('svg', { viewBox: '0 0 320 186', role: 'img', 'aria-labelledby': 'biofilmTitle biofilmDesc biofilmStatus', style: { display: 'block', width: '100%', maxWidth: 420, height: 'auto' } },
+              h('title', { id: 'biofilmTitle' }, __alloT('stem.microbiology.biofilm_formation_visualization', 'Biofilm formation visualization')),
+              h('desc', { id: 'biofilmDesc' }, 'A surface with ' + density + ' bacterial cells. At low density, cells behave individually. At quorum-sensing threshold (~100 cells/area), they coordinate into a biofilm community with shared protective matrix.'),
+              h('defs', null, h('pattern', { id: 'micro-biofilm-hatch', width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, h('rect', { width: 7, height: 7, fill: '#10b981', fillOpacity: 0.16 }), h('path', { d: 'M0 0 L0 7', stroke: '#34d399', strokeWidth: 2, strokeOpacity: 0.75 }))),
+              h('rect', { x: 0, y: 0, width: 320, height: 186, rx: 8, fill: '#0b1222' }),
+              // Substrate
+              h('rect', { x: 0, y: 160, width: 320, height: 26, fill: '#475569' }),
+              h('text', { x: 160, y: 178, textAnchor: 'middle', fill: '#f1f5f9', fontSize: 14, fontWeight: 700 }, __alloT('stem.microbiology.vis_biofilm_surface', 'Surface')),
+              // Matrix (EPS) - only drawn at or above the threshold
+              scene.matrix ? h('path', { 'data-biofilm-matrix': 'true', d: scene.matrix, fill: 'url(#micro-biofilm-hatch)', stroke: '#10b981', strokeWidth: 1.5 }) : null,
+              // Quorum signal molecules: small diamonds between the cells
+              scene.signals.length ? h('g', { 'data-biofilm-signals': scene.signals.length }, scene.signals.map(function(s, k) {
+                // Not micro-fx-decor: the key names these diamonds, so high contrast keeps them (still, no pulse).
+                return h('rect', { key: 's' + k, className: 'micro-quorum-pulse', x: (s.x - 2.6).toFixed(1), y: (s.y - 2.6).toFixed(1), width: 5.2, height: 5.2, fill: ink.amber, transform: 'rotate(45 ' + s.x.toFixed(1) + ' ' + s.y.toFixed(1) + ')', style: { animationDelay: ((k % 6) * -0.45) + 's' } });
+              })) : null,
+              // Cells
+              h('g', { 'data-biofilm-cells': scene.cells.length }, scene.cells.map(function(c, i) {
+                return h('circle', { key: 'c' + i, cx: c.x.toFixed(1), cy: c.y.toFixed(1), r: c.r.toFixed(2), fill: active ? '#86efac' : '#fde68a', stroke: active ? '#065f46' : '#92400e', strokeWidth: 0.8 });
+              }))),
+            h('ul', { 'aria-label': __alloT('stem.microbiology.vis_biofilm_key', 'Key'), style: { listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '6px 14px', fontSize: 13, color: 'var(--allo-stem-text, #e2e8f0)' } },
+              legend.map(function(item) { return h('li', { key: item[0], 'data-biofilm-key': item[0], style: { display: 'flex', alignItems: 'center', gap: 6 } }, swatch(item[0]), item[1]); })));
         }
 
         return h('div', { style: { padding: 16 } },
@@ -8780,7 +9759,7 @@
           onClickCapture: cancelDeferredFocus, onPointerDownCapture: cancelDeferredFocus, onKeyDownCapture: cancelDeferredFocus,
           onFocusCapture: cancelDeferredFocus, onInputCapture: cancelDeferredFocus, onChangeCapture: cancelDeferredFocus },
           h('style', null,
-            '.micro-mystery{max-width:1160px;margin:auto;padding:24px;color:var(--allo-stem-text,#e2e8f0);font-size:14px;line-height:1.6}.micro-mystery *{box-sizing:border-box}.micro-mystery h3{font-size:29px;line-height:1.2;margin:4px 0 10px}.micro-mystery h4{font-size:18px;margin:0 0 12px}.micro-mystery p{margin:8px 0 14px}.micro-mystery-kicker{font-size:11px;font-weight:800;letter-spacing:1.4px;color:#7dd3fc}.micro-mystery small{color:var(--allo-stem-text-soft,#94a3b8);font-size:12px}.micro-mystery-header{display:flex;gap:20px;justify-content:space-between;align-items:center}.micro-mystery-header>div{max-width:760px}.micro-mystery-progress{flex-shrink:0;font-size:14px;border:1px solid #0e7490;border-radius:12px;padding:16px;background:#083344;color:#cffafe}.micro-mystery button{min-height:44px;padding:10px 14px;background:var(--allo-stem-button-bg,#0f172a);color:var(--allo-stem-button-text,#e2e8f0);border:1px solid #475569;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}.micro-mystery button:disabled{opacity:.5;cursor:default}.micro-mystery :is(button,input,textarea,summary,a,h4):focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}.micro-mystery-cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}.micro-mystery-cases button{display:flex;align-items:center;gap:12px;text-align:left}.micro-mystery-cases button[aria-pressed=true]{background:#083344;border-color:#7dd3fc}.micro-mystery-cases b{font-size:22px;color:#7dd3fc}.micro-mystery-cases span{display:block}.micro-mystery-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}.micro-mystery-card{background:var(--allo-stem-panel,#1e293b);border:1px solid var(--allo-stem-border,#334155);padding:22px;border-radius:14px;min-width:0;margin-bottom:18px}.micro-mystery-figure{background:#071426;border:1px solid #334155;border-radius:12px;margin:0 0 18px;padding:14px}.micro-mystery-figure svg{display:block;width:100%;max-height:230px}.micro-mystery-figure figcaption{font-size:12px;color:#cbd5e1;text-align:center}.micro-mystery-clue{border-top:1px solid #475569;padding:12px 0}.micro-mystery-clue button{width:100%;text-align:left}.micro-mystery-clue p{margin:10px 0 4px;font-size:13px}.micro-mystery fieldset{border:0;padding:0;margin:18px 0}.micro-mystery legend{font-weight:800;font-size:14px;margin-bottom:9px}.micro-mystery label{display:flex;align-items:flex-start;gap:9px;padding:9px 0;font-size:13px;cursor:pointer}.micro-mystery input{margin-top:5px;accent-color:#34d399;flex-shrink:0}.micro-mystery .micro-mystery-choice{padding:9px 12px;border:1px solid #475569;border-radius:8px;margin:7px 0}.micro-mystery-choice:has(input:checked){border-color:#6ee7b7;background:#064e3b}.micro-mystery label:has(input:disabled){opacity:.5;cursor:default}.micro-mystery textarea{width:100%;background:var(--allo-stem-canvas,#0f172a);color:var(--allo-stem-text,#e2e8f0);border:1px solid #64748b;border-radius:8px;padding:12px;font:inherit;resize:vertical;min-height:110px}.micro-mystery .micro-mystery-primary{background:#6ee7b7;color:#052e22;border-color:#6ee7b7;font-weight:800}.micro-mystery-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.micro-mystery-review{padding:14px;border:1px solid #fbbf24;border-radius:9px;margin-top:16px;background:#1c2536}.micro-mystery-review[data-ready=true]{border-color:#6ee7b7}.micro-mystery-record{border-left:3px solid #6ee7b7;padding:14px;margin-top:20px;background:#0f172a}.micro-mystery-record p{white-space:pre-wrap;overflow-wrap:anywhere}.micro-mystery a{color:#7dd3fc;text-underline-offset:3px}.micro-mystery footer{font-size:12px;color:#cbd5e1}.micro-mystery summary{cursor:pointer;padding:7px 0;font-weight:700}.micro-mystery-comparison{margin-top:16px}.micro-mystery-comparison section{border-top:1px solid #64748b;padding:12px 0}.micro-mystery-comparison h5{font-size:14px;margin:0 0 8px}.micro-mystery-comparison h6{font-size:12px;margin:0 0 8px}.micro-mystery-comparison-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.micro-mystery-comparison-values>div{min-width:0;background:var(--allo-stem-canvas,#0f172a);padding:10px;border:1px solid var(--allo-stem-border,#334155);border-radius:8px}.micro-mystery-comparison :is(p,li){white-space:pre-wrap;overflow-wrap:anywhere}.micro-mystery-comparison ul{padding-left:18px;margin:8px 0}@media(max-width:760px){.micro-mystery{padding:16px 12px}.micro-mystery-grid,.micro-mystery-comparison-values{grid-template-columns:1fr}.micro-mystery-cases{grid-template-columns:repeat(2,minmax(0,1fr))}.micro-mystery-header{display:block}.micro-mystery-progress{display:inline-block;padding:8px 14px}.micro-mystery-card{padding:16px}.micro-mystery h3{font-size:25px}.micro-mystery-cases button{padding:10px;gap:8px;font-size:12px}}.theme-contrast .micro-mystery :is(p,span,small,b,h3,h4,legend,label,figcaption,a){color:#ffff00}.theme-contrast .micro-mystery :is(button,.micro-mystery-card,.micro-mystery-choice,.micro-mystery-progress,.micro-mystery-record,.micro-mystery-review){background:#000;color:#ffff00;border-color:#ffff00}'
+            '.micro-mystery{max-width:1160px;margin:auto;padding:24px;color:var(--allo-stem-text,#e2e8f0);font-size:14px;line-height:1.6}.micro-mystery *{box-sizing:border-box}.micro-mystery h3{font-size:29px;line-height:1.2;margin:4px 0 10px}.micro-mystery h4{font-size:18px;margin:0 0 12px}.micro-mystery p{margin:8px 0 14px}.micro-mystery-kicker{font-size:11px;font-weight:800;letter-spacing:1.4px;color:#7dd3fc}.micro-mystery small{color:var(--allo-stem-text-soft,#94a3b8);font-size:12px}.micro-mystery-header{display:flex;gap:20px;justify-content:space-between;align-items:center}.micro-mystery-header>div{max-width:760px}.micro-mystery-progress{flex-shrink:0;font-size:14px;border:1px solid #0e7490;border-radius:12px;padding:16px;background:#083344;color:#cffafe}.micro-mystery button{min-height:44px;padding:10px 14px;background:var(--allo-stem-button-bg,#0f172a);color:var(--allo-stem-button-text,#e2e8f0);border:1px solid #475569;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}.micro-mystery button:disabled{opacity:.5;cursor:default}.micro-mystery :is(button,input,textarea,summary,a,h4):focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}.micro-mystery-cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}.micro-mystery-cases button{display:flex;align-items:center;gap:12px;text-align:left}.micro-mystery-cases button[aria-pressed=true]{background:#083344;border-color:#7dd3fc}.micro-mystery-cases b{font-size:22px;color:#7dd3fc}.micro-mystery-cases span{display:block}.micro-mystery-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}.micro-mystery-card{background:var(--allo-stem-panel,#1e293b);border:1px solid var(--allo-stem-border,#334155);padding:22px;border-radius:14px;min-width:0;margin-bottom:18px}.micro-mystery-figure{background:#071426;border:1px solid #334155;border-radius:12px;margin:0 0 18px;padding:14px}.micro-mystery-figure svg{display:block;width:100%;max-height:230px}.micro-mystery-figure figcaption{font-size:12px;color:#cbd5e1;text-align:center}.micro-mystery-clue{border-top:1px solid #475569;padding:12px 0}.micro-mystery-clue button{width:100%;text-align:left}.micro-mystery-clue p{margin:10px 0 4px;font-size:13px}.micro-mystery fieldset{border:0;padding:0;margin:18px 0}.micro-mystery legend{font-weight:800;font-size:14px;margin-bottom:9px}.micro-mystery label{display:flex;align-items:flex-start;gap:9px;padding:9px 0;min-height:44px;box-sizing:border-box;font-size:13px;cursor:pointer}.micro-mystery input{margin-top:5px;accent-color:#34d399;flex-shrink:0}.micro-mystery .micro-mystery-choice{padding:9px 12px;border:1px solid #475569;border-radius:8px;margin:7px 0}.micro-mystery-choice:has(input:checked){border-color:#6ee7b7;background:#064e3b}.micro-mystery label:has(input:disabled){opacity:.5;cursor:default}.micro-mystery textarea{width:100%;background:var(--allo-stem-canvas,#0f172a);color:var(--allo-stem-text,#e2e8f0);border:1px solid #64748b;border-radius:8px;padding:12px;font:inherit;resize:vertical;min-height:110px}.micro-mystery .micro-mystery-primary{background:#6ee7b7;color:#052e22;border-color:#6ee7b7;font-weight:800}.micro-mystery-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.micro-mystery-review{padding:14px;border:1px solid #fbbf24;border-radius:9px;margin-top:16px;background:#1c2536}.micro-mystery-review[data-ready=true]{border-color:#6ee7b7}.micro-mystery-record{border-left:3px solid #6ee7b7;padding:14px;margin-top:20px;background:#0f172a}.micro-mystery-record p{white-space:pre-wrap;overflow-wrap:anywhere}.micro-mystery a{color:#7dd3fc;text-underline-offset:3px}.micro-mystery footer{font-size:12px;color:#cbd5e1}.micro-mystery summary{cursor:pointer;padding:7px 0;font-weight:700}.micro-mystery-comparison{margin-top:16px}.micro-mystery-comparison section{border-top:1px solid #64748b;padding:12px 0}.micro-mystery-comparison h5{font-size:14px;margin:0 0 8px}.micro-mystery-comparison h6{font-size:12px;margin:0 0 8px}.micro-mystery-comparison-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.micro-mystery-comparison-values>div{min-width:0;background:var(--allo-stem-canvas,#0f172a);padding:10px;border:1px solid var(--allo-stem-border,#334155);border-radius:8px}.micro-mystery-comparison :is(p,li){white-space:pre-wrap;overflow-wrap:anywhere}.micro-mystery-comparison ul{padding-left:18px;margin:8px 0}@media(max-width:760px){.micro-mystery{padding:16px 12px}.micro-mystery-grid,.micro-mystery-comparison-values{grid-template-columns:1fr}.micro-mystery-cases{grid-template-columns:repeat(2,minmax(0,1fr))}.micro-mystery-header{display:block}.micro-mystery-progress{display:inline-block;padding:8px 14px}.micro-mystery-card{padding:16px}.micro-mystery h3{font-size:25px}.micro-mystery-cases button{padding:10px;gap:8px;font-size:12px}}.theme-contrast .micro-mystery :is(p,span,small,b,h3,h4,legend,label,figcaption,a){color:#ffff00}.theme-contrast .micro-mystery :is(button,.micro-mystery-card,.micro-mystery-choice,.micro-mystery-progress,.micro-mystery-record,.micro-mystery-review){background:#000;color:#ffff00;border-color:#ffff00}'
           ),
           h('style', null,
             '.micro-mystery{container-name:microMystery;container-type:inline-size;min-width:0;overflow-wrap:anywhere}' +
@@ -9034,6 +10013,8 @@
             ),
             h('p', { id: 'gl-growth-marker-note' }, __alloMBT('stem.microbiology.growth_visual_legend', 'Control: dashed line and circle. Trial: solid line and diamond.')),
             h('p', { id: 'gl-growth-selected-hour', role: 'status', 'aria-live': 'polite', 'aria-atomic': true }, __alloMBT('stem.microbiology.growth_visual_selected', 'Selected model hour') + ': ' + hour),
+            // Below the chart so the chart stays the figure's first picture; the dishes read the same hour and values.
+            h(MicroGrowthCulture, { React: React, hour: hour, control: controlValue, trial: trialValue, setHour: setGrowthReviewHour, numText: num, controlLabel: gt('control', 'Control'), trialLabel: gt('trial', 'Trial') }),
             h('dl', { id: 'gl-growth-hour-values', className: 'micro-growth-hour-values' },
               h('div', null, h('dt', null, __alloMBT('stem.microbiology.growth_visual_control', 'Control at selected hour')), h('dd', { 'data-growth-hour-value': 'control', 'data-value': controlValue }, num(controlValue))),
               h('div', null, h('dt', null, __alloMBT('stem.microbiology.growth_visual_trial', 'Trial at selected hour')), h('dd', { 'data-growth-hour-value': 'trial', 'data-value': trialValue }, num(trialValue))),
@@ -9351,6 +10332,7 @@
           '.micro-scope-cross { position: absolute; inset: 50% 14px auto; height: 1px; background: rgba(125,211,252,0.18); }\n' +
           '.micro-scope-cross::after { content: ""; position: absolute; left: 50%; top: -45px; width: 1px; height: 90px; background: rgba(125,211,252,0.18); }\n' +
           '.micro-scope-cell { position: absolute; display: block; border-radius: 999px; background: #6ee7b7; border: 1px solid rgba(2,6,23,0.55); box-shadow: 0 0 14px rgba(110,231,183,0.34); }\n' +
+          '.selh-microbiology :is(button, select, summary) { min-height: 44px; }\n' +
           '.micro-library-toggle { width: 100%; margin-top: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(110,231,183,0.32); background: rgba(16,185,129,0.10); color: #a7f3d0; font-size: 11px; font-weight: 900; cursor: pointer; }\n' +
           '@media (max-width: 760px) { .micro-focus-grid { grid-template-columns: 1fr; } .micro-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .micro-content-region { flex: none !important; overflow: visible !important; } }\n' +
           '.micro-tab-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; border-bottom: 1px solid rgba(30, 41, 59, 0.5); flex-shrink: 0; background: rgba(10, 14, 26, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }\n' +
@@ -9388,7 +10370,7 @@
           '.micro-header-telemetry { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }\n' +
           '.micro-telemetry-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: rgba(2, 6, 23, 0.52); border: 1px solid rgba(148, 163, 184, 0.28); color: #e2e8f0; font-size: 11px; font-weight: 700; }\n' +
           '.micro-telemetry-pill strong { color: #6ee7b7; font-weight: 900; }\n' +
-          '.micro-scale-svg { display: block; width: 256px; max-width: 100%; height: 58px; border-radius: 10px; border: 1px solid rgba(110, 231, 183, 0.28); background: rgba(2, 6, 23, 0.56); flex-shrink: 0; }\n' +
+          '.micro-scale-svg { display: block; width: 258px; max-width: 100%; height: 68px; border-radius: 10px; border: 1px solid rgba(110, 231, 183, 0.28); background: rgba(2, 6, 23, 0.56); flex-shrink: 0; }\n' +
           '.theme-contrast .selh-microbiology { background: #000 !important; color: #fff !important; }\n' +
           '.theme-contrast .micro-header-shell, .theme-contrast .micro-focus-panel, .theme-contrast .micro-tab-list { background: #000 !important; border-color: #fff !important; box-shadow: none !important; }\n' +
           '.theme-contrast .micro-header-emblem, .theme-contrast .micro-subject-badge, .theme-contrast .micro-telemetry-pill, .theme-contrast .micro-scale-svg { background: #000 !important; border: 2px solid #fff !important; color: #fff !important; }\n' +
@@ -9421,18 +10403,22 @@
               )
             )
           ),
-          h('svg', { className: 'micro-scale-svg', viewBox: '0 0 256 58', fill: 'none', 'aria-hidden': 'true' },
-            h('text', { x: 12, y: 15, fill: '#94a3b8', fontSize: 10, fontWeight: 800 }, 'MICROBIAL LOG SCALE (µm)'),
-            h('line', { x1: 14, y1: 29, x2: 242, y2: 29, stroke: '#475569', strokeWidth: 1.8, strokeLinecap: 'round' }),
-            h('circle', { cx: 28, cy: 29, r: 3.5, fill: '#a78bfa' }),
-            h('circle', { cx: 92, cy: 29, r: 5, fill: '#10b981' }),
-            h('circle', { cx: 162, cy: 29, r: 6.2, fill: '#fbbf24' }),
-            h('circle', { cx: 228, cy: 29, r: 7.5, fill: '#38bdf8' }),
-            h('text', { x: 28, y: 49, textAnchor: 'middle', fill: '#ddd6fe', fontSize: 10, fontWeight: 700 }, '0.1'),
-            h('text', { x: 92, y: 49, textAnchor: 'middle', fill: '#a7f3d0', fontSize: 10, fontWeight: 700 }, '2 µm'),
-            h('text', { x: 162, y: 49, textAnchor: 'middle', fill: '#fde68a', fontSize: 10, fontWeight: 700 }, '8 µm'),
-            h('text', { x: 228, y: 49, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10, fontWeight: 700 }, '100')
-          )
+          // Round 2: the dots now sit at true log10 positions (they were evenly spaced under a "log scale"
+          // title), every dot carries its own value and unit, and the text is 13 px.
+          (function() {
+            var marks = MicroVisuals.logScale([0.1, 2, 8, 100], 28, 224), ticks = MicroVisuals.logScale([0.1, 1, 10, 100], 28, 224);
+            var dots = [{ r: 3.5, fill: '#a78bfa', text: '#ddd6fe' }, { r: 5, fill: '#10b981', text: '#a7f3d0' }, { r: 6.2, fill: '#fbbf24', text: '#fde68a' }, { r: 7.5, fill: '#38bdf8', text: '#bae6fd' }];
+            var alt = __alloT('stem.microbiology.vis_logscale_alt', 'Microbial log scale in micrometers (µm). Each tick mark is 10 times the one before. Dots mark') + ' ' + marks.map(function(m) { return m.value + ' µm'; }).join(', ') + '.';
+            return h('svg', { className: 'micro-scale-svg', viewBox: '0 0 256 66', fill: 'none', role: 'img', 'aria-label': alt, 'data-micro-log-scale': 'true' },
+              h('text', { x: 12, y: 17, fill: '#cbd5e1', fontSize: 13.5, fontWeight: 800 }, 'MICROBIAL LOG SCALE (µm)'),
+              h('line', { x1: 14, y1: 33, x2: 242, y2: 33, stroke: '#64748b', strokeWidth: 1.8, strokeLinecap: 'round' }),
+              ticks.map(function(t, i) { return h('line', { key: 't' + i, 'data-log-tick': t.value, x1: t.x, y1: 26, x2: t.x, y2: 40, stroke: '#94a3b8', strokeWidth: 1.4 }); }),
+              marks.map(function(m, i) {
+                return h('g', { key: 'm' + i, 'data-log-value': m.value, 'data-x': m.x.toFixed(2) },
+                  h('circle', { cx: m.x, cy: 33, r: dots[i].r, fill: dots[i].fill, stroke: '#0f172a', strokeWidth: 1 }),
+                  h('text', { x: m.x, y: 58, textAnchor: i === 0 ? 'start' : i === marks.length - 1 ? 'end' : 'middle', dx: i === 0 ? -14 : i === marks.length - 1 ? 18 : 0, fill: dots[i].text, fontSize: 13.5, fontWeight: 700 }, m.value + ' µm'));
+              }));
+          })()
         ),
         h('button', { type: 'button', className: 'micro-library-toggle', style: { alignSelf: 'flex-end', width: 'auto', margin: '8px 16px' }, 'aria-expanded': showFullMicroNav, onClick: function() { upd({ showMicroLibrary: !showFullMicroNav, tab: showFullMicroNav && MICRO_CORE_TABS.indexOf(d.tab) === -1 ? 'home' : d.tab }); } }, showFullMicroNav ? __alloT('stem.microbiology.hide_topic_library', 'Hide topic library') : __alloT('stem.microbiology.show_topic_library', 'Show topic library')),
         tabBar,

@@ -232,6 +232,10 @@ function HeaderBar(props) {
   const WifiOff = (win && win.WifiOff) || noop;
   const Zap = (win && win.Zap) || noop;
   const ZapOff = (win && win.ZapOff) || noop;
+  const Volume2 = (win && win.Volume2) || noop;
+  const Mic = (win && win.Mic) || noop;
+  const ImageIcon = (win && win.ImageIcon) || noop;
+  const Monitor = (win && win.Monitor) || noop;
 
   // Phase 2 migration (May 10 2026): consume cross-cutting state via the
   // contexts added in Phase 1. Safe fallback contexts cover SSR/early-load.
@@ -1100,8 +1104,6 @@ function HeaderBar(props) {
     setRulerLinesState(n);
     try { if (typeof window !== 'undefined' && window.__alloReadingSettings && typeof window.__alloReadingSettings.set === 'function') window.__alloReadingSettings.set({ readingRuler: true, rulerLines: n }); } catch (_) {}
   };
-  const overlayLabelMap = { none: t('header.overlay_none') || 'None', blue: t('header.reading_theme_blue') || 'Blue', peach: t('header.overlay_peach') || 'Peach', yellow: t('header.overlay_yellow') || 'Yellow' };
-  const selectedOverlayLabel = Object.prototype.hasOwnProperty.call(overlayLabelMap, colorOverlay) ? overlayLabelMap[colorOverlay] : colorOverlay;
   const notebookLabel = t('cmd.open_notebook') || 'Open my notebook';
   const personalAIConnectLabel = t('header.personal_ai_connect') || 'Connect personal AI';
   const personalAIConnectedLabel = t('header.personal_ai_connected') || 'Personal AI connected';
@@ -1276,7 +1278,23 @@ function HeaderBar(props) {
     const bump = () => setEngineStatusRev(n => n + 1);
     const events = ['alloflow:ai-config-changed', 'alloflow:student-ai-config-changed', 'alloflow:ai-key-lock-changed', 'storage'];
     events.forEach(ev => window.addEventListener(ev, bump));
-    return () => events.forEach(ev => window.removeEventListener(ev, bump));
+    // The image on/off switch notifies subscribers, not window events.
+    const imageGen = window.AlloImageGeneration;
+    const unsubscribeImages = imageGen && typeof imageGen.subscribe === 'function' ? imageGen.subscribe(bump) : null;
+    return () => {
+      events.forEach(ev => window.removeEventListener(ev, bump));
+      if (typeof unsubscribeImages === 'function') unsubscribeImages();
+    };
+  }, []);
+  // Set by the host's mic tracker (AlloFlowANTI.txt _alloInstallMicActivityTracker): true only
+  // while a dictation session or a microphone stream is actually open.
+  const [micListening, setMicListening] = React.useState(() => !!(win && win.__alloMicActive));
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    const onMic = (event) => setMicListening(!!(event && event.detail && typeof event.detail.active === 'boolean' ? event.detail.active : window.__alloMicActive));
+    window.addEventListener('alloflow:mic-activity', onMic);
+    setMicListening(!!window.__alloMicActive);
+    return () => window.removeEventListener('alloflow:mic-activity', onMic);
   }, []);
   React.useEffect(() => {
     if (!showEngineStatus) return undefined;
@@ -1304,10 +1322,11 @@ function HeaderBar(props) {
       return 'gemini';
     })();
     const aiDisabled = (typeof window !== 'undefined' && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true)) || rawBackend === 'off' || rawBackend === 'none';
-    const isLocalAi = !aiDisabled && (
-      (typeof window !== 'undefined' && window.AIBackendLocal && typeof window.AIBackendLocal.isLocalTextBackend === 'function' && window.AIBackendLocal.isLocalTextBackend(rawBackend))
-      || ['ollama', 'lmstudio', 'webllm', 'chrome', 'chrome-ai', 'local', 'llamacpp', 'vllm', 'jan'].includes(rawBackend)
+    const isLocalBackendName = (name) => !!(
+      (typeof window !== 'undefined' && window.AIBackendLocal && typeof window.AIBackendLocal.isLocalTextBackend === 'function' && window.AIBackendLocal.isLocalTextBackend(name))
+      || ['ollama', 'lmstudio', 'webllm', 'chrome', 'chrome-ai', 'local', 'llamacpp', 'vllm', 'jan'].includes(name)
     );
+    const isLocalAi = !aiDisabled && isLocalBackendName(rawBackend);
     const aiReady = !aiDisabled && (isLocalAi || _aiUsable('text', win && win.callGemini));
     const aiNames = {
       gemini: 'Gemini',
@@ -1344,24 +1363,181 @@ function HeaderBar(props) {
     const isGeminiVoice = !isKokoro && Array.isArray(GEMINI_VOICES) && GEMINI_VOICES.some(v => v && (v.id === voiceId || v.name === voiceId));
     const isEdgeVoice = !isKokoro && !isGeminiVoice && Array.isArray(EDGE_TTS_VOICES) && EDGE_TTS_VOICES.some(v => v && (v.id === voiceId || v.name === voiceId));
     const geminiTtsUsable = isGeminiVoice && !aiDisabled && (aiReady || _isCanvasEnv);
+    // Browser read-aloud mirrors the host's voice pick (AlloFlowANTI.txt _browserFallback):
+    // an on-device voice for the language first, else any voice for it. When only a
+    // remote voice (localService false) fits, the spoken text goes to the browser's server.
+    const browserVoiceOnline = (() => {
+      try {
+        const synth = win && win.speechSynthesis;
+        const voices = synth && typeof synth.getVoices === 'function' ? (synth.getVoices() || []) : [];
+        if (!voices.length) return false;
+        const want = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || (win.navigator && win.navigator.language) || 'en').toLowerCase();
+        const base = want.split('-')[0];
+        const pickFrom = (list) => list.find(v => String(v && v.lang || '').toLowerCase() === want)
+          || list.find(v => String(v && v.lang || '').toLowerCase().split('-')[0] === base);
+        const match = pickFrom(voices.filter(v => v && v.localService === true)) || pickFrom(voices);
+        return !!(match && match.localService === false);
+      } catch (_) { return false; }
+    })();
     const ttsInfo = isKokoro
       ? { name: t('header.engine_kokoro_name') || 'Kokoro', mode: 'local', label: kokoroDownloading ? (t('header.engine_kokoro_loading') || 'Kokoro (local, loading…)') : (t('header.engine_kokoro_local') || 'Kokoro (local)') }
       : geminiTtsUsable
         ? { name: t('header.engine_gemini_tts') || 'Gemini TTS', mode: 'cloud', label: t('header.engine_gemini_tts_cloud') || 'Gemini TTS (cloud)' }
         : isEdgeVoice
           ? { name: t('header.engine_edge_tts') || 'Edge TTS', mode: 'cloud', label: t('header.engine_edge_tts_cloud') || 'Edge TTS (cloud)' }
-          : { name: t('header.engine_browser_speech') || 'Browser Speech', mode: 'local', label: t('header.engine_browser_speech_local') || 'Browser Speech (local)' };
+          : browserVoiceOnline
+            ? { name: t('header.engine_browser_speech') || 'Browser Speech', mode: 'cloud', label: t('header.engine_browser_voice_online') || 'Browser voice (online)' }
+            : { name: t('header.engine_browser_speech') || 'Browser Speech', mode: 'local', label: t('header.engine_browser_speech_local') || 'Browser Speech (local)' };
 
+    // Chrome's Web Speech sends audio to Google's servers, so browser dictation is
+    // only "local" in the app's local-only speech modes.
+    const sttLocalOnly = !!(win && (win.__alloLocalSpeechOnly === true || win.__alloLocalSRShim === true));
     const sttMap = {
       whisper: { name: t('header.engine_whisper_name') || 'Whisper', mode: 'local', label: t('header.engine_whisper_local') || 'Whisper (local)' },
-      webspeech: { name: t('header.engine_browser_speech') || 'Browser Speech', mode: 'local', label: t('header.engine_browser_speech_local') || 'Browser Speech (local)' },
+      webspeech: sttLocalOnly
+        ? { name: t('header.engine_browser_speech') || 'Browser Speech', mode: 'local', label: t('header.engine_browser_speech_local') || 'Browser Speech (local)' }
+        : { name: t('header.engine_browser_speech') || 'Browser Speech', mode: 'cloud', label: t('header.engine_browser_speech_online') || 'Browser speech (online service)' },
       gemini: { name: t('header.engine_gemini_audio') || 'Gemini Audio', mode: 'cloud', label: t('header.engine_gemini_audio_cloud') || 'Gemini Audio (cloud)' },
       off: { name: t('header.engine_mic_off') || 'Mic Off', mode: 'local', label: t('header.engine_mic_off') || 'Mic Off' },
-      auto: { name: t('header.engine_auto') || 'Auto', mode: 'local', label: t('header.engine_auto_stt') || 'Auto (Whisper local / Browser)' },
+      auto: sttLocalOnly
+        ? { name: t('header.engine_auto') || 'Auto', mode: 'local', label: t('header.engine_auto_stt') || 'Auto (Whisper local / Browser)' }
+        : { name: t('header.engine_auto') || 'Auto', mode: 'cloud', label: t('header.engine_auto_stt_online') || 'Auto (on-device Whisper if downloaded, else browser speech)' },
     };
-    const sttInfo = sttMap[voiceInputEngine] || sttMap.auto;
-    return { ai: aiInfo, tts: ttsInfo, stt: sttInfo };
-  }, [ai, selectedVoice, voiceInputEngine, kokoroDownloading, kokoroSavedOnDevice, KOKORO_VOICES, GEMINI_VOICES, EDGE_TTS_VOICES, engineStatusRev]);
+    let sttInfo = sttMap[voiceInputEngine] || sttMap.auto;
+    // Ask the voice module which engine dictation will really use (Auto included).
+    try {
+      const voice = win && win.AlloFlowVoice;
+      if (voiceInputEngine !== 'off' && voice && typeof voice.resolveHandsFreeEngine === 'function') {
+        const resolved = voice.resolveHandsFreeEngine({ engine: voiceInputEngine || 'auto', callGeminiAudio: win.callGeminiAudio });
+        const used = resolved && resolved.resolved;
+        if (used === 'whisper' || used === 'desktop-whisper') sttInfo = sttMap.whisper;
+        else if (used === 'webspeech') sttInfo = sttMap.webspeech;
+        else if (used === 'gemini') sttInfo = sttMap.gemini;
+      }
+    } catch (_) {}
+
+    // Images: the host's _alloImageRoute (AlloFlowANTI.txt) shares callImagen's own
+    // branch choice and reads the tag on the image function it installed.
+    let imageRoute = null;
+    try { imageRoute = win && typeof win.__alloImageRoute === 'function' ? win.__alloImageRoute() : null; } catch (_) { imageRoute = null; }
+    const imageEngineInfo = (engine) => {
+      if (engine === 'sana') return { mode: 'local', label: t('header.engine_image_sana_local') || 'SANA-Sprint (local)' };
+      if (engine === 'flux') return { mode: 'local', label: t('header.engine_image_flux_local') || 'FLUX (local)' };
+      if (engine === 'sd-turbo') return { mode: 'local', label: t('header.engine_image_sd_local') || 'SD-Turbo (local)' };
+      if (engine === 'gemini') return { mode: 'cloud', label: t('header.engine_image_gemini_cloud') || 'Gemini (cloud)' };
+      if (engine === 'backend' && imageRoute && imageRoute.backend) {
+        const b = String(imageRoute.backend).toLowerCase();
+        const local = isLocalBackendName(b);
+        const name = aiNames[b] || b.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        return { mode: local ? 'local' : 'cloud', label: `${name} (${local ? localWord : cloudWord})` };
+      }
+      return { mode: 'local', label: t('header.engine_images_off') || 'Images off' };
+    };
+    let imgInfo = null;
+    if (imageRoute && typeof imageRoute === 'object') {
+      const create = imageEngineInfo(imageRoute.create);
+      const edit = imageEngineInfo(imageRoute.edit);
+      imgInfo = imageRoute.create === imageRoute.edit
+        ? create
+        : { mode: create.mode === 'cloud' || edit.mode === 'cloud' ? 'cloud' : 'local', label: create.label, editLabel: edit.label };
+    }
+    const anyCloud = [aiInfo, ttsInfo, sttInfo, imgInfo].some(info => info && info.mode === 'cloud');
+    return { ai: aiInfo, tts: ttsInfo, stt: sttInfo, img: imgInfo, anyCloud };
+  }, [ai, selectedVoice, voiceInputEngine, kokoroDownloading, kokoroSavedOnDevice, KOKORO_VOICES, GEMINI_VOICES, EDGE_TTS_VOICES, engineStatusRev, showEngineStatus]);
+  // One engine control for BOTH header layouts (only one renders at a time, so the
+  // ref and popover state are shared). Face: overall cloud/device marker, AI, voice,
+  // and a mic marker only while the mic is open. Popover: all four engines.
+  const renderEngineStatus = () => {
+    const s = engineSummary;
+    const contrast = theme === 'contrast';
+    const overallLabel = s.anyCloud ? (t('header.engine_overall_cloud') || 'Uses cloud') : (t('header.engine_overall_local') || 'All on device');
+    const OverallIcon = s.anyCloud ? Cloud : Monitor;
+    const imagesText = s.img ? (s.img.editLabel ? `${s.img.label}; ${t('header.engine_image_edits') || 'edits'}: ${s.img.editLabel}` : s.img.label) : '';
+    const summary = s.img
+      ? (t('header.engine_summary_title_images', { ai: s.ai.label, voice: s.tts.label, mic: s.stt.label, images: imagesText }) || `AI: ${s.ai.label} · Voice: ${s.tts.label} · Mic: ${s.stt.label} · Images: ${imagesText}`)
+      : (t('header.engine_summary_title', { ai: s.ai.label, voice: s.tts.label, mic: s.stt.label }) || `AI: ${s.ai.label} · Voice: ${s.tts.label} · Mic: ${s.stt.label}`);
+    const micLiveText = t('header.engine_mic_listening') || 'Microphone in use';
+    const ariaLabel = `${t('header.active_engines_heading') || 'Active Engines'}: ${overallLabel}. ${summary}${micListening ? `. ${micLiveText}` : ''}`;
+    const actionClass = 'shrink-0 min-h-6 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100';
+    const row = (key, Icon, heading, info, action, extra) => (
+      <div data-engine-row={key} className={`flex items-center justify-between gap-2 ${key === 'ai' ? '' : 'border-t border-slate-100 pt-2'}`}>
+        <div className="flex min-w-0 items-start gap-2">
+          <Icon size={14} className="mt-0.5 shrink-0 text-slate-500" aria-hidden="true" />
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold text-slate-600">{heading}</div>
+            <div className="font-bold text-slate-800 truncate">{info.label}</div>
+            {extra}
+          </div>
+        </div>
+        {action}
+      </div>
+    );
+    const openVoiceSettings = () => { _voiceAnchorElRef.current = engineStatusRef.current; setShowEngineStatus(false); setShowVoiceSettings(true); };
+    const canChangeAi = typeof setShowAIBackendModal === 'function' && isTeacherMode;
+    return (
+      <div ref={engineStatusRef} className="relative inline-flex">
+        <button
+          type="button"
+          data-header-engine-status
+          data-engine-overall={s.anyCloud ? 'cloud' : 'local'}
+          aria-expanded={showEngineStatus}
+          aria-haspopup="dialog"
+          aria-label={ariaLabel}
+          onClick={() => setShowEngineStatus(open => !open)}
+          title={summary}
+          className={`inline-flex min-h-6 items-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-semibold leading-none tracking-normal normal-case transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${contrast ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300' : 'border-white/25 bg-white/10 text-white hover:bg-white/20 focus-visible:ring-white/80'}`}
+        >
+          <span data-engine-overall-marker className="inline-flex items-center gap-1">
+            <OverallIcon size={13} aria-hidden="true" />
+            <span>{overallLabel}</span>
+          </span>
+          <span aria-hidden="true" className="h-3 w-px bg-current opacity-40"></span>
+          <span className="inline-flex items-center gap-1">
+            <Sparkles size={13} aria-hidden="true" />
+            <span>{s.ai.name}</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Volume2 size={13} aria-hidden="true" />
+            <span>{s.tts.name}</span>
+          </span>
+          {micListening && (
+            <span data-engine-mic-live className={`inline-flex items-center gap-1 rounded-md px-1 py-0.5 ${contrast ? 'bg-yellow-300 text-black' : 'bg-rose-600 text-white'}`}>
+              <Mic size={12} aria-hidden="true" />
+              <span>{t('header.engine_mic_listening_short') || 'Listening'}</span>
+            </span>
+          )}
+          <ChevronDown size={12} aria-hidden="true" className={`opacity-75 transition-transform motion-reduce:transition-none ${showEngineStatus ? 'rotate-180' : ''}`} />
+        </button>
+        {showEngineStatus && (
+          <div
+            role="dialog"
+            aria-label={t('header.active_engines_aria') || 'Active AI and speech engines'}
+            data-header-engine-popover
+            style={engineMenuShift ? { left: -engineMenuShift } : undefined}
+            className="absolute left-0 top-full mt-1.5 z-[120] w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-3 text-left text-xs text-slate-800 shadow-xl normal-case tracking-normal"
+          >
+            <div className="font-black text-[11px] uppercase tracking-wider text-slate-500 mb-1">{t('header.active_engines_heading') || 'Active Engines'}</div>
+            <p data-engine-overall-note className="mb-2 flex items-start gap-1.5 text-[11px] font-medium leading-snug text-slate-700">
+              <OverallIcon size={13} className="mt-px shrink-0" aria-hidden="true" />
+              <span>{s.anyCloud ? (t('header.engine_overall_cloud_note') || 'At least one engine sends work to an online service.') : (t('header.engine_overall_local_note') || 'Every engine runs on this device.')}</span>
+            </p>
+            <div className="space-y-2">
+              {row('ai', Sparkles, t('header.engine_ai_model') || 'AI Model', s.ai,
+                canChangeAi ? <button type="button" onClick={() => { setShowEngineStatus(false); setShowAIBackendModal(true); }} className={actionClass}>{t('header.engine_change_btn') || 'Change'}</button> : null)}
+              {row('tts', Volume2, t('header.engine_read_aloud_tts') || 'Read-aloud (TTS)', s.tts,
+                typeof setShowVoiceSettings === 'function' ? <button type="button" onClick={openVoiceSettings} className={actionClass}>{t('header.engine_voice_btn') || 'Voice'}</button> : null)}
+              {row('stt', Mic, t('header.engine_stt_mic') || 'Speech-to-text (Mic)', s.stt,
+                typeof setShowVoiceSettings === 'function' ? <button type="button" onClick={openVoiceSettings} className={actionClass}>{t('header.engine_mic_btn') || 'Mic'}</button> : null,
+                micListening ? <div data-engine-mic-live-row className="text-[11px] font-bold text-rose-700">{micLiveText}</div> : null)}
+              {s.img && row('img', ImageIcon, t('header.engine_images') || 'Images', s.img,
+                canChangeAi ? <button type="button" data-engine-images-change onClick={() => { setShowEngineStatus(false); setShowAIBackendModal(true); }} className={actionClass}>{t('header.engine_change_btn') || 'Change'}</button> : null,
+                s.img.editLabel ? <div className="text-[11px] font-medium text-slate-600 truncate">{t('header.engine_image_edits_label', { engine: s.img.editLabel }) || `Edits: ${s.img.editLabel}`}</div> : null)}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
   // Teachers' "?" opens a short menu: explain the screen, the tour, past tips. The
   // tour and tips used to be unlabelled icons seen only in the expanded header.
   // With Help Mode on, "?" turns it off in one click. Students have one item, so no menu.
@@ -1449,7 +1625,17 @@ function HeaderBar(props) {
           .allo-premium-appbar { min-height: 56px; }
           .allo-premium-appbar-brand { display: flex; flex: 1 1 auto; align-items: center; gap: .75rem; min-width: 0; }
           .allo-premium-context-block { min-width: 0; max-width: 21rem; flex: 1 1 auto; }
-          @media (min-width: 1180px) { .allo-premium-context-block { max-width: 30rem; } }
+          /* One compact row from laptop width up: the brand block yields width first (down to a floor),
+             then the nav strip scrolls; Help and Settings never drop to a second row. The privacy
+             line sits beside the role/engine line when it fits and wraps under it when it does not. */
+          @media (min-width: 1024px) {
+            .allo-premium-compact-cluster { flex-wrap: nowrap; }
+            .allo-premium-header .allo-premium-appbar-brand { flex-shrink: 1000; min-width: auto; }
+            .allo-premium-header .allo-premium-context-block { min-width: 16rem; max-width: 48rem; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: .75rem; row-gap: .125rem; }
+            .allo-premium-header .allo-premium-context-block > .allo-premium-pii-row { margin-top: 0; }
+          }
+          /* Secondary compact destinations are icon-only (each keeps its aria-label and tooltip); the expanded header labels them. */
+          .allo-premium-compact-cluster .allo-compact-label { display: none; }
           .allo-premium-context-line, .allo-premium-pii-text { overflow-wrap: anywhere; }
           .allo-premium-compact-nav { scrollbar-width: none; }
           .allo-premium-compact-nav::-webkit-scrollbar { display: none; }
@@ -1609,64 +1795,7 @@ function HeaderBar(props) {
                     <span className={`allo-premium-context-line text-[11px] font-black uppercase tracking-[.14em] ${theme === 'contrast' ? 'text-yellow-400' : 'text-indigo-100'}`}>
                       {compactRoleLabel}<span className="sr-only"> / {compactContextLabel}</span>
                     </span>
-                    <div ref={engineStatusRef} className="relative inline-flex">
-                      <button
-                        type="button"
-                        data-header-engine-status
-                        aria-expanded={showEngineStatus}
-                        aria-haspopup="dialog"
-                        onClick={() => setShowEngineStatus(open => !open)}
-                        title={t('header.engine_summary_title', { ai: engineSummary.ai.label, voice: engineSummary.tts.label, mic: engineSummary.stt.label }) || `AI: ${engineSummary.ai.label} · Voice: ${engineSummary.tts.label} · Mic: ${engineSummary.stt.label}`}
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-normal normal-case transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15' : 'border-white/25 bg-white/10 text-white/95 hover:bg-white/20'}`}
-                      >
-                        <span aria-hidden="true">🔊</span>
-                        <span>{engineSummary.tts.label}</span>
-                        <span aria-hidden="true" className="opacity-60">·</span>
-                        <span aria-hidden="true">✨</span>
-                        <span>{engineSummary.ai.label}</span>
-                        <span aria-hidden="true" className="opacity-75">{showEngineStatus ? '▴' : '▾'}</span>
-                      </button>
-                      {showEngineStatus && (
-                        <div
-                          role="dialog"
-                          aria-label={t('header.active_engines_aria') || 'Active AI and speech engines'}
-                          data-header-engine-popover
-                          style={engineMenuShift ? { left: -engineMenuShift } : undefined}
-                          className="absolute left-0 top-full mt-1.5 z-[120] w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-3 text-left text-xs text-slate-800 shadow-xl normal-case tracking-normal"
-                        >
-                          <div className="font-black text-[11px] uppercase tracking-wider text-slate-500 mb-2">{t('header.active_engines_heading') || 'Active Engines'}</div>
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="min-w-0">
-                                <div className="text-[11px] font-semibold text-slate-500">{t('header.engine_ai_model') || 'AI Model'}</div>
-                                <div className="font-bold text-slate-800 truncate">{engineSummary.ai.label}</div>
-                              </div>
-                              {typeof setShowAIBackendModal === 'function' && isTeacherMode && (
-                                <button type="button" onClick={() => { setShowEngineStatus(false); setShowAIBackendModal(true); }} className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100">{t('header.engine_change_btn') || 'Change'}</button>
-                              )}
-                            </div>
-                            <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                              <div className="min-w-0">
-                                <div className="text-[11px] font-semibold text-slate-500">{t('header.engine_read_aloud_tts') || 'Read-aloud (TTS)'}</div>
-                                <div className="font-bold text-slate-800 truncate">{engineSummary.tts.label}</div>
-                              </div>
-                              {typeof setShowVoiceSettings === 'function' && (
-                                <button type="button" onClick={() => { _voiceAnchorElRef.current = engineStatusRef.current; setShowEngineStatus(false); setShowVoiceSettings(true); }} className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100">{t('header.engine_voice_btn') || 'Voice'}</button>
-                              )}
-                            </div>
-                            <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                              <div className="min-w-0">
-                                <div className="text-[11px] font-semibold text-slate-500">{t('header.engine_stt_mic') || 'Speech-to-text (Mic)'}</div>
-                                <div className="font-bold text-slate-800 truncate">{engineSummary.stt.label}</div>
-                              </div>
-                              {typeof setShowVoiceSettings === 'function' && (
-                                <button type="button" onClick={() => { _voiceAnchorElRef.current = engineStatusRef.current; setShowEngineStatus(false); setShowVoiceSettings(true); }} className="shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100">{t('header.engine_mic_btn') || 'Mic'}</button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
+                    {renderEngineStatus()}
                   </div>
                   <span className={`allo-premium-pii-row mt-1 flex min-w-0 items-start gap-1 text-xs font-medium ${theme === 'contrast' ? 'text-red-400' : 'text-orange-100'}`} title={piiWarningText}>
                     <AlertCircle size={11} className="mt-px shrink-0" aria-hidden="true" />
@@ -1674,6 +1803,7 @@ function HeaderBar(props) {
                   </span>
                 </div>
               ) : <div className="flex flex-wrap items-center gap-2 mt-2">
+                {renderEngineStatus()}
                 <span className="allo-expanded-pii-chip">
                   <AlertCircle size={11} aria-hidden="true" /> {piiWarningText}
                 </span>
@@ -1832,7 +1962,7 @@ function HeaderBar(props) {
                                 </>
             )}
             {headerCollapsed && (
-              <div className="ml-auto min-w-0 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+              <div className="allo-premium-compact-cluster ml-auto min-w-0 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
                 <nav aria-label={t('common.content_tabs') || 'Primary navigation'} className="allo-premium-compact-nav flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain">
                   {/* Jump to the generated lesson plan. The expanded header has carried
                       this button for a while, but collapsing the header hid it — which is
@@ -1852,7 +1982,7 @@ function HeaderBar(props) {
                       aria-label={t('header.jump_to_lesson')}
                     >
                       <ClipboardList size={18} aria-hidden="true" />
-                      <span className="hidden lg:inline text-xs font-bold">{t('header.nav_lesson_plan') || 'Lesson Plan'}</span>
+                      <span className="hidden xl:inline text-xs font-bold">{t('header.nav_lesson_plan') || 'Lesson Plan'}</span>
                     </button>
                   )}
                   <button type="button"
@@ -1864,7 +1994,7 @@ function HeaderBar(props) {
                     aria-label={dashboardNavLabel}
                   >
                     <Layout size={18} aria-hidden="true" />
-                    <span className="hidden 2xl:inline text-xs font-bold">{dashboardNavLabel}</span>
+                    <span className="allo-compact-label text-xs font-bold">{dashboardNavLabel}</span>
                   </button>
                   {/* NOT gated on isTeacherMode. The Learning Hub IS the learner
                       surface, and the LaunchPad "Learning Tools" card drops the user
@@ -1881,7 +2011,7 @@ function HeaderBar(props) {
                       aria-label={t('header.learning_tools_aria') || 'Learning Tools'}
                     >
                       <BookOpen size={18} aria-hidden="true" />
-                      <span className="hidden 2xl:inline text-xs font-bold">{t('header.nav_learn') || 'Learn'}</span>
+                      <span className="allo-compact-label text-xs font-bold">{t('header.nav_learn') || 'Learn'}</span>
                     </button>
                   )}
                   {/* Not for Independent Learners: a self-study learner has no use for
@@ -1914,7 +2044,7 @@ function HeaderBar(props) {
                       aria-label={t('header.educator_tools_aria') || 'Educator Tools'}
                     >
                       <GraduationCap size={18} aria-hidden="true" />
-                      <span className="text-xs font-bold whitespace-nowrap">{homeToolsText('header.nav_educator_tools', 'Educator tools')}</span>
+                      <span className="allo-compact-label text-xs font-bold whitespace-nowrap">{homeToolsText('header.nav_educator_tools', 'Educator tools')}</span>
                     </button>
                   )}
                   {!isTeacherMode && (
@@ -1940,7 +2070,7 @@ function HeaderBar(props) {
                   >
                     <span data-live-lamp={activeSessionCode ? 'on' : 'off'} aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${activeSessionCode ? 'bg-white animate-pulse motion-reduce:animate-none' : 'border-2 border-white/80'}`} />
                     <Wifi size={16} aria-hidden="true" />
-                    <span className="hidden lg:inline">{activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : t('session.start')}</span>
+                    <span className="hidden xl:inline">{activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : t('session.start')}</span>
                   </button>
                 )}
                 {!isTeacherMode && !activeSessionCode && (
@@ -2034,7 +2164,7 @@ function HeaderBar(props) {
                     aria-label={isTeacherMode ? t('header.view_student') : t('header.view_teacher')}
                   >
                     {isTeacherMode ? <School size={16} aria-hidden="true" /> : <GraduationCap size={16} aria-hidden="true" />}
-                    <span className="hidden sm:inline whitespace-nowrap">{isTeacherMode ? homeToolsText('header.nav_student_view', 'Student view') : homeToolsText('header.nav_teacher_view', 'Teacher view')}</span>
+                    <span className="allo-compact-label whitespace-nowrap">{isTeacherMode ? homeToolsText('header.nav_student_view', 'Student view') : homeToolsText('header.nav_teacher_view', 'Teacher view')}</span>
                   </button>
                 )}
                 {isTeacherMode && (
@@ -2048,7 +2178,7 @@ function HeaderBar(props) {
                     aria-label={t('toolbar.start_setup') || 'Start & setup'}
                   >
                     <Sparkles size={16} aria-hidden="true" />
-                    <span className="hidden sm:inline max-w-[10rem] truncate">{t('toolbar.start_setup') || 'Start & setup'}</span>
+                    <span className="allo-compact-label max-w-[10rem] truncate">{t('toolbar.start_setup') || 'Start & setup'}</span>
                   </button>
                 )}
                 <div className="flex max-w-full flex-wrap md:flex-nowrap items-center justify-end gap-1.5 sm:gap-2">
@@ -2158,16 +2288,8 @@ function HeaderBar(props) {
                           {theme === 'dark' && <Moon size={18} aria-hidden="true" />}
                           {theme === 'contrast' && <Eye size={18} aria-hidden="true" />}
                         </button>
-                        <button type="button"
-                          onClick={toggleOverlay}
-                          data-help-key="header_settings_overlay"
-                          aria-pressed={colorOverlay !== 'none'}
-                          className={`p-2 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${colorOverlay !== 'none' ? 'bg-white text-indigo-900 shadow-sm' : 'allo-expanded-ghost-btn'}`}
-                          title={`${t('settings.overlay')}: ${selectedOverlayLabel}`}
-                          aria-label={`${t('a11y.overlay_toggle')}: ${selectedOverlayLabel}`}
-                        >
-                          <Palette size={18} aria-hidden="true" />
-                        </button>
+                        {/* Colour overlay lives in the Text settings dialog only (one control,
+                            pick-a-tint radios), reachable from both header layouts. */}
                         <button type="button"
                           onClick={handleToggleDisableAnimations}
                           data-help-key="header_settings_anim"

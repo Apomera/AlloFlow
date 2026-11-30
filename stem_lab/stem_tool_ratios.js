@@ -1935,6 +1935,51 @@
     return { a: a, b: b, units: a + b, unit: unit, partA: unit * a, partB: unit * b, total: whole, boxes: a + b <= 24 };
   }
 
+  // ===== Visuals pass 2026-11-29 =====
+  // Tape geometry: one unit is the same length in every bar, and each bar's value sits in its own column to the right
+  // of the longest bar, so a value never lands on a bar whatever the student builds. Widths come from the rows shown.
+  function tapeLayout(rows, barStart, tapeW, valueChars) {
+    var units = (Array.isArray(rows) ? rows : []).map(function(row) { return Math.max(0, Math.round(finiteNumber(row && row.units, 0))); });
+    var maxUnits = Math.max.apply(null, [1].concat(units));
+    var chars = Math.max(0, Math.floor(finiteNumber(valueChars, 0)));
+    var valueW = chars > 0 ? Math.min(96, Math.round(chars * 7.4) + 16) : 12;
+    var barEnd = tapeW - 8 - valueW;
+    var unitWidth = (barEnd - barStart) / maxUnits;
+    return { maxUnits: maxUnits, unitWidth: unitWidth, barStart: barStart, barEnd: barEnd, valueX: barEnd + 10,
+      bars: units.map(function(n) { return { x: barStart, units: n, w: unitWidth * n }; }) };
+  }
+  // Ratio-table rows as equal groups: row x k is k copies of the same first:second group. The row being predicted
+  // keeps its second quantity hidden (each copy shows "?") until the prediction is checked.
+  function ratioGroupsModel(first, second, selectedFactor, revealed) {
+    var a = clamp(Math.round(finiteNumber(first, 1)), 1, 100), b = clamp(Math.round(finiteNumber(second, 1)), 1, 100);
+    var f = clamp(Math.round(finiteNumber(selectedFactor, 1)), 1, 12);
+    var factors = [1, 2, 3];
+    if (factors.indexOf(f) < 0) factors.push(f);
+    factors.sort(function(x, y) { return x - y; });
+    return { a: a, b: b, dots: a <= 8 && b <= 8, rows: factors.map(function(k) {
+      return { factor: k, copies: k, first: a * k, second: b * k, selected: k === f, hidden: k === f && !revealed };
+    }) };
+  }
+  // A hundred grid: one square per percent of the whole. Fills only up to one whole; more is drawn by the tapes.
+  function percentGridModel(percent) {
+    var p = clamp(finiteNumber(percent, 0), 0, MAX_PERCENT);
+    var shown = Math.min(100, p), full = Math.floor(shown + 1e-9);
+    var partial = roundTo(shown - full, 6);
+    var cells = [];
+    for (var i = 0; i < 100; i++) cells.push(i < full ? 1 : i === full ? partial : 0);
+    return { percent: p, full: full, partial: partial, over: p > 100, cells: cells };
+  }
+  // "Per 1" for one option: the package split into equal units, one unit pulled out, then built back up to the
+  // comparison quantity. Units are drawn one by one only for whole amounts up to 30.
+  // scaleMax is shared by both options, so 10 units is the same length in A and in B.
+  function unitSplitModel(amount, quantity, scaleMax) {
+    var a = Math.max(0, finiteNumber(amount, 0)), q = Math.max(0, finiteNumber(quantity, 1));
+    var whole = function(v) { return v >= 1 && v <= 30 && Math.abs(v - Math.round(v)) < 1e-9; };
+    var scale = Math.max(a, q, 1, finiteNumber(scaleMax, 0));
+    return { amount: a, quantity: q, scale: scale, cells: whole(a) ? Math.round(a) : 0, qCells: whole(q) ? Math.round(q) : 0,
+      widths: { pack: a / scale, one: 1 / scale, scaled: q / scale } };
+  }
+
   // Graphing Calculator handoff: y = kx goes into its first empty function
   // slot (or the first slot); nothing else of its state changes.
   function graphCalcHandoff(previous, expr) {
@@ -2648,6 +2693,10 @@
     workedSibling: workedSibling,
     ratioTableRows: ratioTableRows,
     tapeModel: tapeModel,
+    tapeLayout: tapeLayout,
+    ratioGroupsModel: ratioGroupsModel,
+    percentGridModel: percentGridModel,
+    unitSplitModel: unitSplitModel,
     graphCalcHandoff: graphCalcHandoff,
     misconceptionLabel: misconceptionLabel,
     localModes: localModes,
@@ -3074,13 +3123,13 @@
         var showUnit = !!spec.unitText && String(spec.unitText).length * charW + 2 <= unitWidth;
         var parts = spec.rows.map(function(row, rowIndex) {
           var color = colors[rowIndex % colors.length], units = Math.max(0, row.units);
-          var gradId = titleId + '-seg-' + rowIndex;
           var wrapped = wrapTapeLabel(row.label, chars, 2), lines = wrapped.lines, rowText = row.text ? String(row.text) : '';
           var inline = !!rowText && (lines[lines.length - 1].length + rowText.length) * charW + 10 <= W;
           var textLines = rowText && !inline ? wrapTapeLabel(rowText, chars, 3).lines : [];
           var top = y, barY = top + (lines.length + textLines.length) * lineH + 3;
           y = barY + 28 + 10;
-          return h('g', { key: rowIndex, 'aria-hidden': 'true' },
+          var tint = { fill: isContrast ? soft : color, fillOpacity: isContrast ? 1 : (isDark ? 0.3 : 0.14) };
+          return h('g', { key: rowIndex, 'aria-hidden': 'true', 'data-tape-bar': rowIndex, 'data-bar-units': units, 'data-bar-width': formatNumber(unitWidth * units, 3) },
             h('text', { x: 2, y: top + 12, fill: text, fontSize: 12, fontWeight: 700, 'data-tape-label': rowIndex, 'data-truncated': wrapped.truncated ? 'true' : undefined },
               lines.map(function(line, lineIndex) { return h('tspan', { key: lineIndex, x: 2, dy: lineIndex ? lineH : 0 }, line); })),
             inline && h('text', { x: W - 2, y: top + 12 + (lines.length - 1) * lineH, textAnchor: 'end', fill: text, fontSize: 12, fontWeight: 700 }, rowText),
@@ -3088,30 +3137,15 @@
             boxes ? Array.apply(null, Array(units)).map(function(_, index) {
               var sx = 2 + index * unitWidth;
               return h('g', { key: index },
-                h('rect', { x: sx, y: barY, width: unitWidth, height: 28, rx: unitWidth < 9 ? 1 : 3, fill: isContrast ? soft : 'url(#' + gradId + ')', stroke: color, strokeWidth: unitWidth < 9 ? 1 : 2 }),
-                !isContrast && unitWidth >= 8 && h('line', { className: 'allo-rl-shimmer', style: { animationDelay: ((rowIndex * 0.35 + index * 0.14) % 2.4).toFixed(2) + 's' }, x1: sx + 2.5, y1: barY + 3, x2: sx + unitWidth - 2.5, y2: barY + 3, stroke: '#ffffff', strokeWidth: 1.8, strokeLinecap: 'round', opacity: isDark ? 0.28 : 0.76 }),
-                !isContrast && unitWidth >= 8 && h('line', { x1: sx + 2.5, y1: barY + 25.2, x2: sx + unitWidth - 2.5, y2: barY + 25.2, stroke: isDark ? '#020617' : '#0f172a', strokeWidth: 1.4, strokeLinecap: 'round', opacity: isDark ? 0.34 : 0.14 }),
+                h('rect', Object.assign({ x: sx, y: barY, width: unitWidth, height: 28, rx: unitWidth < 9 ? 1 : 3, stroke: color, strokeWidth: unitWidth < 9 ? 1 : 2 }, tint)),
                 showUnit && h('text', { x: sx + unitWidth / 2, y: barY + 19, textAnchor: 'middle', fill: text, fontSize: 12, fontWeight: 700 }, spec.unitText));
-            }) : h('g', null,
-              h('rect', { x: 2, y: barY, width: unitWidth * units, height: 28, rx: 3, fill: isContrast ? soft : 'url(#' + gradId + ')', stroke: color, strokeWidth: 2 }),
-              !isContrast && h('line', { className: 'allo-rl-shimmer', style: { animationDelay: (rowIndex * 0.35).toFixed(2) + 's' }, x1: 4.5, y1: barY + 3, x2: Math.max(4.5, 2 + unitWidth * units - 2.5), y2: barY + 3, stroke: '#ffffff', strokeWidth: 1.8, strokeLinecap: 'round', opacity: isDark ? 0.28 : 0.76 }),
-              !isContrast && h('line', { x1: 4.5, y1: barY + 25.2, x2: Math.max(4.5, 2 + unitWidth * units - 2.5), y2: barY + 25.2, stroke: isDark ? '#020617' : '#0f172a', strokeWidth: 1.4, strokeLinecap: 'round', opacity: isDark ? 0.34 : 0.14 })));
+            }) : h('rect', Object.assign({ x: 2, y: barY, width: unitWidth * units, height: 28, rx: 3, stroke: color, strokeWidth: 2 }, tint)));
         });
         var totalLines = spec.totalText ? wrapTapeLabel(spec.totalText, chars, 4).lines : [], totalY = y;
         y += totalLines.length * lineH;
         return h('svg', { viewBox: '0 0 ' + W + ' ' + Math.max(1, y + 2), role: 'img', 'aria-labelledby': titleId + ' ' + descId, style: { width: '100%', maxWidth: W, display: 'block' } },
           h('title', { id: titleId }, spec.title || t('stem.ratios.tape_title', 'Tape diagram')),
           h('desc', { id: descId }, description),
-          !isContrast && h('defs', null,
-            spec.rows.map(function(_, rowIndex) {
-              var col = colors[rowIndex % colors.length];
-              return h('linearGradient', { key: 'g' + rowIndex, id: titleId + '-seg-' + rowIndex, x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                h('stop', { offset: '0%', stopColor: col, stopOpacity: isDark ? 0.28 : 0.14 }),
-                h('stop', { offset: '55%', stopColor: soft, stopOpacity: 0.96 }),
-                h('stop', { offset: '100%', stopColor: col, stopOpacity: isDark ? 0.22 : 0.18 })
-              );
-            })
-          ),
           parts,
           totalLines.map(function(line, i) { return h('text', { key: 'total' + i, x: 2, y: totalY + 12 + i * lineH, fill: text, fontSize: 12, fontWeight: 700, 'aria-hidden': 'true' }, line); }));
       }
@@ -3125,7 +3159,10 @@
         var longestLine = Math.max.apply(null, wrapped.map(function(w) { return Math.max.apply(null, w.lines.map(function(line) { return line.length; })); }));
         var barStart = clamp(Math.round(longestLine * 7) + 10, 56, 110);
         var tapePhone = phoneWidthNow(), tapeW = 500;
-        var unitWidth = (tapeW - 20 - barStart) / maxUnits;
+        var valueChars = Math.max.apply(null, [0].concat(spec.rows.map(function(row) { return row.text ? String(row.text).length : 0; })));
+        var layout = tapeLayout(spec.rows, barStart, tapeW, valueChars);
+        var unitWidth = layout.unitWidth;
+        var unitTextW = spec.unitText ? String(spec.unitText).length * 7 + 8 : 0;
         var rowHeight = 46, height = spec.rows.length * rowHeight + (spec.totalText ? 30 : 10);
         var colors = [accentStrong, success, warning];
         var titleId = idBase + '-title', descId = idBase + '-desc';
@@ -3143,39 +3180,30 @@
           h('svg', { viewBox: '0 0 ' + tapeW + ' ' + height, role: 'img', 'aria-labelledby': titleId + ' ' + descId, style: { width: '100%', maxWidth: 560, display: 'block' } },
             h('title', { id: titleId }, spec.title || t('stem.ratios.tape_title', 'Tape diagram')),
             h('desc', { id: descId }, description),
-            !isContrast && h('defs', null,
-              spec.rows.map(function(_, rowIndex) {
-                var col = colors[rowIndex % colors.length];
-                return h('linearGradient', { key: 'g' + rowIndex, id: idBase + '-seg-' + rowIndex, x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                  h('stop', { offset: '0%', stopColor: col, stopOpacity: isDark ? 0.28 : 0.14 }),
-                  h('stop', { offset: '55%', stopColor: soft, stopOpacity: 0.96 }),
-                  h('stop', { offset: '100%', stopColor: col, stopOpacity: isDark ? 0.22 : 0.18 })
-                );
-              })
-            ),
+            // Unit guides: dashed lines at every unit edge, through all the bars, so equal units visibly line up.
+            boxes && spec.rows.length > 1 && h('g', { 'aria-hidden': 'true', 'data-tape-guides': layout.maxUnits },
+              Array.apply(null, Array(layout.maxUnits + 1)).map(function(_, index) {
+                var gx = barStart + index * unitWidth;
+                return h('line', { key: index, x1: gx, x2: gx, y1: 4, y2: 8 + (spec.rows.length - 1) * rowHeight + 38, stroke: border, strokeWidth: 1, strokeDasharray: '2 4' });
+              })),
             spec.rows.map(function(row, rowIndex) {
               var y = 8 + rowIndex * rowHeight, color = colors[rowIndex % colors.length], units = Math.max(0, row.units);
-              var gradId = idBase + '-seg-' + rowIndex;
               var labelLines = wrapped[rowIndex].lines;
-              var barTotalW = unitWidth * units;
-              return h('g', { key: rowIndex, 'aria-hidden': 'true' },
+              var barTotalW = unitWidth * units, barEndX = barStart + barTotalW;
+              var tint = { fill: isContrast ? soft : color, fillOpacity: isContrast ? 1 : (isDark ? 0.3 : 0.14) };
+              return h('g', { key: rowIndex, 'aria-hidden': 'true', 'data-tape-bar': rowIndex, 'data-bar-units': units, 'data-bar-width': formatNumber(barTotalW, 3) },
                 h('text', { x: 4, y: y + (labelLines.length > 1 ? 14 : 22), fill: text, fontSize: 12, fontWeight: 700, 'data-tape-label': rowIndex, 'data-truncated': wrapped[rowIndex].truncated ? 'true' : undefined },
                   labelLines.map(function(line, lineIndex) { return h('tspan', { key: lineIndex, x: 4, dy: lineIndex ? 14 : 0 }, line); })),
-                !isContrast && barTotalW > 4 && h('path', { d: 'M' + (barStart + 2) + ' ' + (y + 34) + ' H' + (barStart + barTotalW), stroke: 'rgba(15,23,42,0.12)', strokeWidth: 2.5, strokeLinecap: 'round' }),
                 boxes ? Array.apply(null, Array(units)).map(function(_, index) {
                   var sx = barStart + index * unitWidth;
                   return h('g', { key: index },
-                    h('rect', { x: sx, y: y, width: unitWidth, height: 32, rx: unitWidth < 12 ? 1.5 : 3.5, fill: isContrast ? soft : 'url(#' + gradId + ')', stroke: color, strokeWidth: 2 }),
-                    !isContrast && unitWidth >= 10 && h('line', { className: 'allo-rl-shimmer', style: { animationDelay: ((rowIndex * 0.4 + index * 0.14) % 2.4).toFixed(2) + 's' }, x1: sx + 3, y1: y + 3.2, x2: sx + unitWidth - 3, y2: y + 3.2, stroke: '#ffffff', strokeWidth: 2, strokeLinecap: 'round', opacity: isDark ? 0.28 : 0.76 }),
-                    !isContrast && unitWidth >= 10 && h('line', { x1: sx + 3, y1: y + 29, x2: sx + unitWidth - 3, y2: y + 29, stroke: isDark ? '#020617' : '#0f172a', strokeWidth: 1.5, strokeLinecap: 'round', opacity: isDark ? 0.36 : 0.14 }),
-                    unitWidth >= 22 && spec.unitText && h('text', { x: sx + unitWidth / 2, y: y + 21, textAnchor: 'middle', fill: text, fontSize: 11, fontWeight: 700 }, spec.unitText));
-                }) : h('g', null,
-                  h('rect', { x: barStart, y: y, width: barTotalW, height: 32, rx: 3.5, fill: isContrast ? soft : 'url(#' + gradId + ')', stroke: color, strokeWidth: 2 }),
-                  !isContrast && h('line', { className: 'allo-rl-shimmer', style: { animationDelay: (rowIndex * 0.4).toFixed(2) + 's' }, x1: barStart + 3, y1: y + 3.2, x2: Math.max(barStart + 3, barStart + barTotalW - 3), y2: y + 3.2, stroke: '#ffffff', strokeWidth: 2, strokeLinecap: 'round', opacity: isDark ? 0.28 : 0.76 }),
-                  !isContrast && h('line', { x1: barStart + 3, y1: y + 29, x2: Math.max(barStart + 3, barStart + barTotalW - 3), y2: y + 29, stroke: isDark ? '#020617' : '#0f172a', strokeWidth: 1.5, strokeLinecap: 'round', opacity: isDark ? 0.36 : 0.14 })),
-                row.text && barTotalW > 14 && h('path', { d: 'M' + barStart + ' ' + (y + 35) + ' V' + (y + 38) + ' H' + (barStart + barTotalW) + ' V' + (y + 35), fill: 'none', stroke: color, strokeWidth: 1.2, opacity: isContrast ? 1 : 0.55 }),
-                !isContrast && barTotalW > 14 && h('circle', { className: 'allo-rl-beacon-pulse', style: { animationDelay: (rowIndex * 0.45).toFixed(2) + 's' }, cx: barStart + barTotalW, cy: y + 16, r: 4.5, fill: color, opacity: 0.24 }),
-                row.text && h('text', { x: Math.min(tapeW - 8, barStart + 6 + barTotalW), y: y + 21, fill: text, fontSize: 12, fontWeight: 700, textAnchor: barStart + barTotalW > tapeW - 40 ? 'end' : 'start' }, row.text));
+                    h('rect', Object.assign({ x: sx, y: y, width: unitWidth, height: 32, rx: unitWidth < 12 ? 1.5 : 3, stroke: color, strokeWidth: 2 }, tint)),
+                    unitWidth >= unitTextW && spec.unitText && h('text', { x: sx + unitWidth / 2, y: y + 21, textAnchor: 'middle', fill: text, fontSize: 12, fontWeight: 700 }, spec.unitText));
+                }) : h('rect', Object.assign({ x: barStart, y: y, width: barTotalW, height: 32, rx: 3, stroke: color, strokeWidth: 2 }, tint)),
+                row.text && barTotalW > 14 && h('path', { d: 'M' + barStart + ' ' + (y + 35) + ' V' + (y + 38) + ' H' + barEndX + ' V' + (y + 35), fill: 'none', stroke: color, strokeWidth: 1.5 }),
+                // The value sits in its own column; a dotted leader ties it to the end of its bar.
+                row.text && layout.valueX - 6 - barEndX > 8 && h('line', { x1: barEndX + 4, x2: layout.valueX - 6, y1: y + 16, y2: y + 16, stroke: muted, strokeWidth: 1.2, strokeDasharray: '1 4', strokeLinecap: 'round' }),
+                row.text && h('text', { x: layout.valueX, y: y + 21, fill: text, fontSize: 12, fontWeight: 700, 'data-tape-value': rowIndex }, row.text));
             }),
             spec.totalText && h('text', { x: barStart, y: height - 8, fill: text, fontSize: 12, fontWeight: 700, 'aria-hidden': 'true' }, spec.totalText)
           ),
@@ -3213,15 +3241,15 @@
               return h('g', { key: index, 'aria-hidden': 'true' },
                 h('line', { x1: sx(f * maxX), y1: 30, x2: sx(f * maxX), y2: 180, stroke: border, strokeWidth: 1, strokeDasharray: '3 4' }),
                 h('line', { x1: 46, y1: sy(f * maxY), x2: 286, y2: sy(f * maxY), stroke: border, strokeWidth: 1, strokeDasharray: '3 4' }),
-                h('text', { x: sx(f * maxX), y: 196, textAnchor: 'middle', fill: muted, fontSize: 10 }, formatSignificantNumber(f * maxX, 3)),
-                h('text', { x: 40, y: sy(f * maxY) + 3, textAnchor: 'end', fill: muted, fontSize: 10 }, formatSignificantNumber(f * maxY, 3)));
+                h('text', { x: sx(f * maxX), y: 197, textAnchor: 'middle', fill: muted, fontSize: 13.5 }, formatSignificantNumber(f * maxX, 3)),
+                h('text', { x: 40, y: sy(f * maxY) + 4, textAnchor: 'end', fill: muted, fontSize: 13.5 }, formatSignificantNumber(f * maxY, 3)));
             }),
             h('line', { x1: 46, y1: 180, x2: 290, y2: 180, stroke: text, strokeWidth: 2, 'aria-hidden': 'true' }),
             h('path', { d: 'M285 176 L292 180 L285 184', fill: 'none', stroke: text, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }),
             h('line', { x1: 46, y1: 180, x2: 46, y2: 24, stroke: text, strokeWidth: 2, 'aria-hidden': 'true' }),
             h('path', { d: 'M42 29 L46 22 L50 29', fill: 'none', stroke: text, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }),
-            h('text', { x: 290, y: 214, textAnchor: 'end', fill: muted, fontSize: 10, fontWeight: 700, 'aria-hidden': 'true' }, spec.xLabel),
-            h('text', { x: 6, y: 16, fill: muted, fontSize: 10, fontWeight: 700, 'aria-hidden': 'true' }, spec.yLabel),
+            h('text', { x: 296, y: 216, textAnchor: 'end', fill: muted, fontSize: 13.5, fontWeight: 700, 'aria-hidden': 'true' }, spec.xLabel),
+            h('text', { x: 4, y: 15, fill: muted, fontSize: 13.5, fontWeight: 700, 'aria-hidden': 'true' }, spec.yLabel),
             spec.line !== false && slope > 0 && !isContrast && h('line', { className: 'allo-rl-beam-pulse', x1: sx(x0), y1: sy(y0), x2: sx(endX), y2: sy(endY), stroke: success, strokeWidth: 8, strokeLinecap: 'round', opacity: 0.22, 'aria-hidden': 'true' }),
             spec.line !== false && slope > 0 && h('line', { x1: sx(x0), y1: sy(y0), x2: sx(endX), y2: sy(endY), stroke: success, strokeWidth: 3, strokeLinecap: 'round', 'aria-hidden': 'true' }),
             spec.line !== false && slope > 0 && !isContrast && h('line', { className: 'allo-rl-beam-flow', x1: sx(x0), y1: sy(y0), x2: sx(endX), y2: sy(endY), stroke: '#ffffff', strokeWidth: 1.4, strokeDasharray: '4 10', strokeLinecap: 'round', opacity: 0.55, 'aria-hidden': 'true' }),
@@ -3231,7 +3259,7 @@
                 !isContrast && h('circle', { className: 'allo-rl-beacon-pulse', style: { animationDelay: (index * 0.28).toFixed(2) + 's' }, cx: px, cy: py, r: 9.5, fill: accentStrong, opacity: 0.2 }),
                 h('circle', { cx: px, cy: py, r: 5.2, fill: accentStrong, stroke: panel, strokeWidth: 2 }),
                 !isContrast && h('circle', { cx: px - 1.4, cy: py - 1.4, r: 1.4, fill: '#ffffff', opacity: 0.8 }),
-                h('text', { x: px + 7, y: py - 7, fill: text, fontSize: 10, fontWeight: 700 }, '(' + num(pt[0]) + ', ' + num(pt[1]) + ')'));
+                h('text', { x: px > 200 ? px - 8 : px + 8, y: py - 9, textAnchor: px > 200 ? 'end' : 'start', fill: text, fontSize: 13.5, fontWeight: 700, paintOrder: 'stroke', stroke: panel, strokeWidth: 3 }, '(' + num(pt[0]) + ', ' + num(pt[1]) + ')'));
             })
           ),
           h('table', { style: srOnlyStyle },
@@ -3240,6 +3268,44 @@
             h('tbody', null, spec.points.map(function(pt, index) { return h('tr', { key: index }, h('td', null, num(pt[0])), h('td', null, num(pt[1]))); }))
           )
         );
+      }
+
+      // ---- Equal groups: each ratio-table row drawn as copies of one first:second group ----
+      // A table: the row header names the scale step and the totals; the cell holds the copies, which wrap on a phone.
+      function ratioGroupPicture(model, row, index) {
+        var pitch = 12, pad = 6;
+        var w = model.dots ? Math.max(model.a, model.b) * pitch + pad * 2 - 2 : Math.round((String(model.a).length + String(model.b).length + 3) * 7.4) + 16;
+        var hgt = model.dots ? pitch * 2 + pad * 2 : 28;
+        return h('svg', { key: index, width: w, height: hgt, viewBox: '0 0 ' + w + ' ' + hgt, 'aria-hidden': 'true', focusable: 'false', 'data-group-copy': index, style: { display: 'block', flex: '0 0 auto' } },
+          h('rect', { x: 1, y: 1, width: w - 2, height: hgt - 2, rx: 6, fill: 'none', stroke: row.selected ? accent : muted, strokeWidth: row.selected ? 2.5 : 1.2 }),
+          model.dots
+            ? h(React.Fragment, null,
+                Array.apply(null, Array(model.a)).map(function(_, i) { return h('circle', { key: 'a' + i, cx: pad + 4.5 + i * pitch, cy: pad + 5, r: 4.5, fill: accentStrong, 'data-group-first': true }); }),
+                row.hidden
+                  ? h('text', { x: w / 2, y: pad + pitch + 9, textAnchor: 'middle', fill: text, fontSize: 12, fontWeight: 800 }, '?')
+                  : Array.apply(null, Array(model.b)).map(function(_, i) { return h('rect', { key: 'b' + i, x: pad + i * pitch, y: pad + pitch, width: 9, height: 9, rx: 1, fill: success, 'data-group-second': true }); }))
+            : h('text', { x: w / 2, y: 18, textAnchor: 'middle', fill: text, fontSize: 12, fontWeight: 700 }, model.a + ' : ' + (row.hidden ? '?' : model.b)));
+      }
+      function renderRatioGroups(first, second, selectedFactor, revealed) {
+        var model = ratioGroupsModel(first, second, selectedFactor, revealed);
+        return h('figure', { className: 'space-y-2 mb-4', 'data-ratio-groups': model.a + ':' + model.b, 'data-groups-style': model.dots ? 'dots' : 'chips', 'data-rl-fig': 'groups' },
+          h('table', { className: 'w-full text-sm border-collapse' },
+            h('caption', { className: 'text-left font-bold mb-2' }, fill(t('stem.ratios.groups_heading', 'Equal groups: every row repeats {a}:{b}'), { a: model.a, b: model.b })),
+            h('tbody', null, model.rows.map(function(row) {
+              return h('tr', { key: row.factor, 'data-groups-row': row.factor, 'data-groups-hidden': row.hidden ? 'true' : undefined, style: { borderTop: '1px solid ' + border } },
+                h('th', { scope: 'row', className: 'py-2 pr-3 text-left align-top whitespace-nowrap', style: { color: text } },
+                  h('span', { className: 'block text-base font-black' }, '× ' + row.factor),
+                  h('span', { className: 'block text-xs font-bold font-mono', 'data-groups-total': row.factor }, row.first + ' : ' + (row.hidden ? '?' : row.second))),
+                h('td', { className: 'py-2' },
+                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'img', 'data-groups-copies': row.copies,
+                    'aria-label': row.hidden
+                      ? fill(t('stem.ratios.groups_row_hidden', '{k} copies of the group. The second quantity is hidden until you check your prediction.'), { k: row.copies })
+                      : fill(t('stem.ratios.groups_row', '{k} copies of the group: {a} and {b} in all.'), { k: row.copies, a: row.first, b: row.second }) },
+                    Array.apply(null, Array(row.copies)).map(function(_, i) { return ratioGroupPicture(model, row, i); }))));
+            }))),
+          h('p', { className: 'text-xs', style: { color: muted } }, model.dots
+            ? t('stem.ratios.groups_key_dots', 'Circles count the first quantity and squares count the second. Each box is one copy of the ratio.')
+            : t('stem.ratios.groups_key_chips', 'Each box is one copy of the ratio. The numbers are too big to draw one by one.')));
       }
 
       function renderRatioTable() {
@@ -3308,6 +3374,7 @@
             ),
             h('div', { className: 'rounded-xl p-4 overflow-x-auto', tabIndex: 0, role: 'region', 'aria-label': fill(t('stem.ratios.equivalent_ratio_table_caption', 'Equivalent ratio table for {ratio}'), { ratio: first + ':' + second }), style: cardStyle },
               ratioReady ? h(React.Fragment, null,
+                renderRatioGroups(first, second, selectedFactor, revealed),
                 h('table', { className: 'w-full text-sm border-collapse', 'data-ratio-table': true },
                 h('caption', { className: 'text-left font-bold mb-3' }, fill(t('stem.ratios.equivalent_ratio_table_caption', 'Equivalent ratio table for {ratio}'), { ratio: first + ':' + second })),
                 h('thead', null, h('tr', null,
@@ -3496,6 +3563,41 @@
         function pickExample(values) {
           update(Object.assign(resetPrediction(), { amountA: values[0], costA: values[1], amountB: values[2], costB: values[3], amountADraft: null, costADraft: null, amountBDraft: null, costBDraft: null, unitCompareQuantity: 1, unitCompareQuantityDraft: null }));
         }
+        // "Per 1" drawn: the package split into equal units, one unit pulled out, then built back up to the comparison
+        // quantity. Lengths share one scale per option; the labels are the same values the rows above print.
+        function unitSplitPicture(index, amount, quantity) {
+          if (phoneWidthNow()) return h(fitWidthComponent(React), { fallback: 260, render: function(boxWidth) { return unitSplitSvg(Math.max(140, Math.min(340, boxWidth)), index, amount, quantity); } });
+          return unitSplitSvg(300, index, amount, quantity);
+        }
+        function unitSplitSvg(W, index, amount, quantity) {
+          var m = unitSplitModel(amount, quantity, Math.max(amountA, amountB)), barW = W - 4, color = index === 0 ? accentStrong : success;
+          var rows = [{ id: 'pack', units: precise(amount), value: '$' + precise(index === 0 ? costA : costB), frac: m.widths.pack, cells: m.cells }, { id: 'one', units: '1', value: rateText(index), frac: m.widths.one, cells: 1 }];
+          if (quantity !== 1) rows.push({ id: 'scaled', units: precise(quantity), value: costText(index), frac: m.widths.scaled, cells: m.qCells });
+          var y = 0, chars = Math.floor(W / 7.2);
+          var drawn = rows.map(function(row) {
+            var w = Math.max(3, row.frac * barW);
+            var text1 = row.id === 'one' ? fill(t('stem.ratios.split_row_one', '1 unit: {v}'), { v: row.value }) : fill(t('stem.ratios.split_row', '{q} units: {v}'), { q: row.units, v: row.value });
+            // The single unit carries its label beside it, so the guides from the package drop straight onto it.
+            var side = row.id === 'one' && 2 + w + 8 + text1.length * 7.2 <= W;
+            var label = side ? [text1] : wrapTapeLabel(text1, chars, 2).lines;
+            var top = y, barY = side ? top : top + label.length * 15 + 2;
+            y = barY + 22 + (row.id === 'pack' ? 16 : 12);
+            return { row: row, label: label, side: side, top: top, barY: barY, w: w };
+          });
+          var one = drawn[1];
+          return h('svg', { viewBox: '0 0 ' + W + ' ' + y, role: 'img', 'aria-label': fill(t('stem.ratios.split_aria', '{option}: the package split into equal units, one unit pulled out, then built back up.'), { option: names[index] }), 'data-unit-split': index, 'data-rl-fig': 'unit-split-' + index, style: { width: '100%', maxWidth: 340, display: 'block' } },
+            // Dashed guides: the single unit is the first unit of the package, the same length.
+            h('path', { d: 'M2 ' + (drawn[0].barY + 22) + ' V' + one.barY + ' M' + (2 + one.w) + ' ' + (drawn[0].barY + 22) + ' V' + one.barY, stroke: muted, strokeWidth: 1.2, strokeDasharray: '3 3', fill: 'none', 'aria-hidden': 'true' }),
+            drawn.map(function(item) {
+              var row = item.row, cellW = row.cells > 0 ? item.w / row.cells : 0;
+              return h('g', { key: row.id, 'aria-hidden': 'true', 'data-split-row': row.id, 'data-split-width': formatNumber(item.w, 3) },
+                item.side
+                  ? h('text', { x: 2 + item.w + 8, y: item.barY + 16, fill: text, fontSize: 12, fontWeight: 700 }, item.label[0])
+                  : h('text', { x: 2, y: item.top + 12, fill: text, fontSize: 12, fontWeight: 700 }, item.label.map(function(line, i) { return h('tspan', { key: i, x: 2, dy: i ? 15 : 0 }, line); })),
+                h('rect', { x: 2, y: item.barY, width: item.w, height: 22, rx: 2, fill: isContrast && row.id !== 'one' ? soft : color, fillOpacity: isContrast ? 1 : (row.id === 'one' ? 0.55 : 0.2), stroke: color, strokeWidth: 2 }),
+                row.cells > 1 && cellW >= 3 && Array.apply(null, Array(row.cells - 1)).map(function(_, i) { return h('line', { key: i, x1: 2 + (i + 1) * cellW, x2: 2 + (i + 1) * cellW, y1: item.barY, y2: item.barY + 22, stroke: color, strokeWidth: cellW < 6 ? 0.8 : 1.4 }); }));
+            }));
+        }
         function optionCard(index, amount, cost, amountKey, costKey) {
           var optionReady = index === 0 ? optionAReady : optionBReady;
           var rate = optionReady && amount > 0 ? cost / amount : null;
@@ -3562,6 +3664,7 @@
                 var amount = index === 0 ? amountA : amountB, cost = index === 0 ? costA : costB;
                 return h('div', { key: index, className: 'rounded-lg p-3 space-y-2 text-sm', style: { background: soft, border: '1px solid ' + border, minWidth: 0, overflowWrap: 'anywhere' }, 'data-unit-scaling': index },
                   h('h4', { className: 'font-bold' }, names[index]),
+                  unitSplitPicture(index, amount, quantity),
                   h('p', null, fill(t('stem.ratios.fair_row_package', '{q} units ↔ ${cost}'), { q: precise(amount), cost: precise(cost) })),
                   h('p', { className: 'font-bold', style: { color: accent } }, fill(t('stem.ratios.fair_row_divide', '÷ {q} → both quantities'), { q: precise(amount) })),
                   h('p', null, fill(t('stem.ratios.fair_row_one_unit', '1 unit ↔ {rate}'), { rate: rateText(index) })),
@@ -3745,6 +3848,38 @@
           );
         }
 
+        // The hundred grid: the whole is all 100 squares; the part is the shaded squares. Drawn from the same percent
+        // the tape uses, and only once the result is shown.
+        function renderPercentGrid() {
+          var gridPercent = tapePercent;
+          var g = percentGridModel(gridPercent);
+          var wholeValue = kind === 'findWhole' ? result : whole;
+          var partValue = kind === 'findPart' ? result : part;
+          var cell = 17, x0 = 2, y0 = 2, size = cell * 10;
+          var squaresText = g.partial > 0 ? formatNumber(g.full + g.partial) : String(g.full);
+          var wholeLine = fill(t('stem.ratios.grid_whole', 'Whole: {w}. The whole is the full grid.'), { w: formatNumber(wholeValue) });
+          var partLine = g.over
+            ? fill(t('stem.ratios.grid_part_over', 'Part: {p}. That is more than one whole: every square, plus more. The tapes show each whole.'), { p: formatNumber(partValue) })
+            : fill(t('stem.ratios.grid_part', 'Part: {p}. {n} squares are shaded, so the part is {pct}% of the whole.'), { p: formatNumber(partValue), n: squaresText, pct: formatNumber(gridPercent) });
+          return h('figure', { className: 'flex flex-wrap items-center gap-4', 'data-percent-grid': formatNumber(gridPercent), 'data-rl-fig': 'hundred-grid' },
+            h('svg', { viewBox: '0 0 ' + (size + 4) + ' ' + (size + 4), role: 'img', 'aria-labelledby': 'ratio-grid-title ratio-grid-desc', style: { width: size + 4, maxWidth: '100%', display: 'block', flex: '0 0 auto' } },
+              h('title', { id: 'ratio-grid-title' }, t('stem.ratios.grid_title', 'Hundred grid')),
+              h('desc', { id: 'ratio-grid-desc' }, wholeLine + ' ' + partLine),
+              g.cells.map(function(amount, i) {
+                var cx = x0 + (i % 10) * cell, cy = y0 + Math.floor(i / 10) * cell;
+                return h('g', { key: i, 'aria-hidden': 'true' },
+                  h('rect', { x: cx, y: cy, width: cell, height: cell, fill: panel, stroke: muted, strokeWidth: 0.8 }),
+                  amount > 0 && h('rect', { x: cx + 1, y: cy + 1, width: roundTo((cell - 2) * amount, 3), height: cell - 2, fill: accentStrong, 'data-grid-fill': formatNumber(amount, 6) }));
+              }),
+              // Every row of ten is 10%, the same as one section of the tape.
+              [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function(r) { return h('line', { key: 'r' + r, x1: x0, x2: x0 + size, y1: y0 + r * cell, y2: y0 + r * cell, stroke: text, strokeWidth: r === 5 ? 1.6 : 0.6, 'aria-hidden': 'true' }); }),
+              h('rect', { x: x0, y: y0, width: size, height: size, fill: 'none', stroke: text, strokeWidth: 2, 'aria-hidden': 'true' })),
+            h('div', { className: 'space-y-2 text-sm', style: { minWidth: 0, flex: '1 1 160px' } },
+              h('p', { className: 'font-bold' }, wholeLine),
+              h('p', { className: 'font-bold', style: { color: accent } }, partLine),
+              h('p', { className: 'text-xs', style: { color: muted } }, t('stem.ratios.grid_key', 'The grid has 100 equal squares, so each square is 1% of the whole. Each row of 10 squares is 10%, the same as one section of the tape.'))));
+        }
+
         var shownWholeTapes = tapeModel ? tapeModel.tapes.length - (tapeModel.remainderPercent > 0 ? 1 : 0) : 0;
         return h('div', { className: 'space-y-4' },
           predictFirstToggle(),
@@ -3774,6 +3909,7 @@
               ),
               !percentRevealed ? h('p', { role: 'status', className: 'rounded-lg p-4 text-center text-sm font-semibold', style: { background: soft, border: '1px solid ' + border } }, t('stem.ratios.percent_hidden_until_prediction', 'The result and the percent tape appear after you check your prediction.'))
               : tapeModel ? h('div', { className: 'space-y-3', 'data-percent-tape-total': formatNumber(tapeModel.percent), 'data-percent-tape-count': tapeModel.totalTapeCount },
+                result != null && renderPercentGrid(),
                 h('p', { id: 'ratio-percent-tape-summary', className: 'text-sm font-semibold', style: { color: text } }, tapeSummary),
                 h('p', { id: 'ratio-percent-tape-key', className: 'text-xs', style: { color: muted } }, t('stem.ratios.each_outlined_section_is_exactly_10_of', "Each outlined section is exactly 10% of one whole. A partially filled section shows the exact fraction of that 10% section.")),
                 h('div', { className: 'space-y-3', 'aria-describedby': 'ratio-percent-tape-summary ratio-percent-tape-key' }, tapeModel.tapes.map(renderPercentTape)),
@@ -3805,8 +3941,6 @@
         var graphPairs = analysis.complete ? pairs.slice().sort(function(a, b) { return a.x - b.x; }) : [];
         var maxX = positiveAxisMaximum(graphPairs.map(function(pair) { return pair.x; }));
         var maxY = positiveAxisMaximum(graphPairs.map(function(pair) { return pair.y; }));
-        function scaleX(value) { return 42 + (value / maxX) * 290; }
-        function scaleY(value) { return 185 - (value / maxY) * 145; }
         var xTicks = [0, maxX / 2, maxX];
         var yTicks = [0, maxY / 2, maxY];
         var includesOrigin = graphPairs.some(function(pair) { return pair.x === 0 && pair.y === 0; });
@@ -3825,6 +3959,74 @@
 
         var propExample = exploreExampleFor('proportional', 'proportional', challenge) || exploreDefaults;
         var nonPropExample = exploreExampleFor('nonProportional', 'proportional', challenge) || EXPLORE_EXAMPLES.nonProportional[0];
+        // The graph of the student's own table. Before the prediction is checked it shows only the plotted points; after,
+        // a proportional table gets its ray and a slope step (across x, up y, so k = y ÷ x), and a table that is not
+        // proportional gets the line through (0, 0) and its first point, which the other points miss.
+        var firstPt = graphPairs.filter(function(pair) { return pair.x > 0; })[0] || null;
+        var showRay = revealed && validForDecision && proportional && analysis.constant !== null;
+        var showStep = showRay && !!firstPt && firstPt.y > 0;
+        var showMiss = revealed && validForDecision && !proportional && !!firstPt;
+        function propGraphSvg(W) {
+          var left = 42, right = W - 28, top = 40, bottom = 185, phone = W < 360;
+          function gx(value) { return left + (value / maxX) * (right - left); }
+          function gy(value) { return bottom - (value / maxY) * (bottom - top); }
+          function lineEnd(slope) { var ex = maxX, ey = slope * maxX; if (ey > maxY * 1.12) { ey = maxY * 1.12; ex = ey / slope; } return [ex, ey]; }
+          var missSlope = showMiss ? firstPt.y / firstPt.x : 0, missEnd = showMiss ? lineEnd(missSlope) : null;
+          var placed = [];
+          var labels = graphPairs.map(function(pair) {
+            var s = '(' + formatSignificantNumber(pair.x, 6) + ', ' + formatSignificantNumber(pair.y, 6) + ')', w = s.length * 7.2;
+            var px = gx(pair.x), py = gy(pair.y);
+            var options = [[px + 8, py - 8, 'start'], [px - 8, py - 8, 'end'], [px + 8, py + 18, 'start'], [px - 8, py + 18, 'end']];
+            for (var i = 0; i < options.length; i++) {
+              var o = options[i], l = o[2] === 'start' ? o[0] : o[0] - w, box = [l, o[1] - 11, l + w, o[1] + 3];
+              if (box[0] < left + 2 || box[2] > W - 2 || box[1] < 2 || box[3] > bottom - 2) continue;
+              if (placed.some(function(b) { return b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3]; })) continue;
+              placed.push(box);
+              return { s: s, x: o[0], y: o[1], anchor: o[2] };
+            }
+            return null;
+          });
+          return h('svg', { viewBox: '0 0 ' + W + ' 220', role: 'img', 'aria-labelledby': 'ratio-graph-title ratio-graph-desc', 'data-axis-max-x': formatNumber(maxX, 6), 'data-axis-max-y': formatNumber(maxY, 6), style: { width: '100%', maxWidth: phone ? W : 480, display: 'block', margin: '0 auto' } },
+            h('title', { id: 'ratio-graph-title' }, t('stem.ratios.relationship_graph', "Relationship graph")),
+            h('desc', { id: 'ratio-graph-desc' }, graphDesc),
+            xTicks.map(function(value, index) {
+              return h('g', { key: 'x-tick-' + index },
+                h('line', { x1: gx(value), y1: top, x2: gx(value), y2: bottom, stroke: border, strokeWidth: 1, strokeDasharray: '3 4' }),
+                h('text', { x: gx(value), y: 201, textAnchor: index === 2 && phone ? 'end' : 'middle', style: { fill: muted, fontSize: '12px' } }, formatSignificantNumber(value, 6))
+              );
+            }),
+            yTicks.map(function(value, index) {
+              return h('g', { key: 'y-tick-' + index },
+                h('line', { x1: left, y1: gy(value), x2: right, y2: gy(value), stroke: border, strokeWidth: 1, strokeDasharray: '3 4' }),
+                h('text', { x: left - 9, y: gy(value) + 4, textAnchor: 'end', style: { fill: muted, fontSize: '12px' } }, formatSignificantNumber(value, 6))
+              );
+            }),
+            h('line', { x1: left, y1: bottom, x2: right + 8, y2: bottom, stroke: text, strokeWidth: 2 }),
+            h('path', { d: 'M' + (right + 3) + ' 181 L' + (right + 10) + ' 185 L' + (right + 3) + ' 189', fill: 'none', stroke: text, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+            h('line', { x1: left, y1: bottom, x2: left, y2: 28, stroke: text, strokeWidth: 2 }),
+            h('path', { d: 'M' + (left - 4) + ' 33 L' + left + ' 26 L' + (left + 4) + ' 33', fill: 'none', stroke: text, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+            h('text', { x: W - 4, y: 217, textAnchor: 'end', style: { fill: muted, fontSize: '12px', fontWeight: 'bold' } }, t('stem.ratios.x_quantity', "x quantity")),
+            h('text', { x: 4, y: 20, style: { fill: muted, fontSize: '12px', fontWeight: 'bold' } }, t('stem.ratios.y_quantity', "y quantity")),
+            showRay && h('line', { x1: gx(0), y1: gy(0), x2: gx(maxX), y2: gy(analysis.constant * maxX), stroke: success, strokeWidth: 3, strokeLinecap: 'round', 'data-proportional-ray': 'true' }),
+            showRay && h('circle', { cx: gx(0), cy: gy(0), r: 6.5, fill: 'none', stroke: success, strokeWidth: 1.8, strokeDasharray: '2 2' }),
+            // Slope step: across the first x, then up to its point.
+            showStep && h('g', { 'data-slope-step': rateEvidence.displays[0], 'aria-hidden': 'true' },
+              h('line', { x1: gx(0), y1: bottom - 3, x2: gx(firstPt.x), y2: bottom - 3, stroke: accentStrong, strokeWidth: 4, strokeLinecap: 'round' }),
+              h('line', { x1: gx(firstPt.x), y1: bottom - 3, x2: gx(firstPt.x), y2: gy(firstPt.y), stroke: accentStrong, strokeWidth: 2.5, strokeDasharray: '6 3' })),
+            showMiss && h('line', { x1: gx(0), y1: gy(0), x2: gx(missEnd[0]), y2: gy(missEnd[1]), stroke: warning, strokeWidth: 2.5, strokeDasharray: '8 5', strokeLinecap: 'round', 'data-origin-test-line': 'true', 'aria-hidden': 'true' }),
+            graphPairs.map(function(pair, index) {
+              var px = gx(pair.x), py = gy(pair.y), lab = labels[index];
+              return h('g', { key: index, 'data-graph-point': formatSignificantNumber(pair.x, 6) + ',' + formatSignificantNumber(pair.y, 6) },
+                h('circle', { cx: px, cy: py, r: 5.2, fill: accentStrong, stroke: panel, strokeWidth: 2 }, h('title', null, '(' + pair.x + ', ' + pair.y + ')')),
+                lab && h('text', { x: lab.x, y: lab.y, textAnchor: lab.anchor, style: { fill: text, fontSize: '12px', fontWeight: 'bold', paintOrder: 'stroke', stroke: panel, strokeWidth: 3 } }, lab.s));
+            }));
+        }
+        var graphNote = showStep
+          ? fill(t('stem.ratios.graph_step_note', 'Slope step: across {x}, up {y}. So k = y ÷ x = {k}, the unit rate. The line through (0, 0) is y = {k} × x.'), { x: formatSignificantNumber(firstPt.x, 6), y: formatSignificantNumber(firstPt.y, 6), k: rateEvidence.displays[0] })
+          : showMiss
+          ? fill(t('stem.ratios.graph_miss_note', 'The dashed line goes through (0, 0) and ({x}, {y}). If the relationship were proportional, every point would sit on it.'), { x: formatSignificantNumber(firstPt.x, 6), y: formatSignificantNumber(firstPt.y, 6) })
+          : '';
+
         function setExample(isProportional) {
           var pair = isProportional ? propExample : nonPropExample;
           update({ propX: pair[0], propY: pair[1] });
@@ -3876,53 +4078,9 @@
                 }) : h('tr', null, h('td', { colSpan: 3, className: 'p-4 text-center', style: { color: muted } }, t('stem.ratios.no_valid_paired_rows_yet', "No valid paired rows yet."))))
               )
             ),
-            h('div', { className: 'rounded-xl p-3', style: cardStyle },
-              h('svg', { viewBox: '0 0 360 220', className: 'w-full min-h-[220px]', role: 'img', 'aria-labelledby': 'ratio-graph-title ratio-graph-desc', 'data-axis-max-x': formatNumber(maxX, 6), 'data-axis-max-y': formatNumber(maxY, 6) },
-                h('title', { id: 'ratio-graph-title' }, t('stem.ratios.relationship_graph', "Relationship graph")),
-                h('desc', { id: 'ratio-graph-desc' }, graphDesc),
-                !isContrast && h('defs', null,
-                  h('linearGradient', { id: 'ratio-prop-stage', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                    h('stop', { offset: '0%', stopColor: accent, stopOpacity: isDark ? 0.14 : 0.07 }),
-                    h('stop', { offset: '100%', stopColor: soft, stopOpacity: 0.85 })
-                  )
-                ),
-                !isContrast && h('rect', { x: 42, y: 28, width: 298, height: 157, rx: 6, fill: 'url(#ratio-prop-stage)', stroke: border, strokeWidth: 0.7 }),
-                xTicks.map(function(value, index) {
-                  return h('g', { key: 'x-tick-' + index },
-                    h('line', { x1: scaleX(value), y1: 40, x2: scaleX(value), y2: 185, stroke: border, strokeWidth: 1, strokeDasharray: '3 4' }),
-                    h('text', { x: scaleX(value), y: 201, textAnchor: 'middle', style: { fill: muted, fontSize: '9px' } }, formatSignificantNumber(value, 6))
-                  );
-                }),
-                yTicks.map(function(value, index) {
-                  return h('g', { key: 'y-tick-' + index },
-                    h('line', { x1: 42, y1: scaleY(value), x2: 332, y2: scaleY(value), stroke: border, strokeWidth: 1, strokeDasharray: '3 4' }),
-                    h('text', { x: 36, y: scaleY(value) + 3, textAnchor: 'end', style: { fill: muted, fontSize: '9px' } }, formatSignificantNumber(value, 6))
-                  );
-                }),
-                h('line', { x1: 42, y1: 185, x2: 340, y2: 185, stroke: text, strokeWidth: 2 }),
-                h('path', { d: 'M335 181 L342 185 L335 189', fill: 'none', stroke: text, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-                h('line', { x1: 42, y1: 185, x2: 42, y2: 28, stroke: text, strokeWidth: 2 }),
-                h('path', { d: 'M38 33 L42 26 L46 33', fill: 'none', stroke: text, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-                h('text', { x: 340, y: 216, textAnchor: 'end', style: { fill: muted, fontSize: '10px', fontWeight: 'bold' } }, t('stem.ratios.x_quantity', "x quantity")),
-                h('text', { x: 8, y: 24, style: { fill: muted, fontSize: '10px', fontWeight: 'bold' } }, t('stem.ratios.y_quantity', "y quantity")),
-                revealed && validForDecision && proportional && analysis.constant !== null && !isContrast && h('line', { className: 'allo-rl-beam-pulse', x1: scaleX(0), y1: scaleY(0), x2: scaleX(maxX), y2: scaleY(analysis.constant * maxX), stroke: success, strokeWidth: 9, strokeLinecap: 'round', opacity: 0.22 }),
-                revealed && validForDecision && proportional && analysis.constant !== null && h('line', { x1: scaleX(0), y1: scaleY(0), x2: scaleX(maxX), y2: scaleY(analysis.constant * maxX), stroke: success, strokeWidth: 3, strokeLinecap: 'round', 'data-proportional-ray': 'true' }),
-                revealed && validForDecision && proportional && analysis.constant !== null && !isContrast && h('line', { className: 'allo-rl-beam-flow', x1: scaleX(0), y1: scaleY(0), x2: scaleX(maxX), y2: scaleY(analysis.constant * maxX), stroke: '#ffffff', strokeWidth: 1.4, strokeDasharray: '4 10', strokeLinecap: 'round', opacity: 0.62 }),
-                revealed && validForDecision && proportional && analysis.constant !== null && !isContrast && h('circle', { className: 'allo-rl-scale-ripple', cx: scaleX(0), cy: scaleY(0), r: 7.5, fill: 'none', stroke: success, strokeWidth: 1.6 }),
-                revealed && validForDecision && proportional && analysis.constant !== null && h('circle', { cx: scaleX(0), cy: scaleY(0), r: 6.5, fill: 'none', stroke: success, strokeWidth: 1.8, strokeDasharray: '2 2' }),
-                graphPairs.map(function(pair, index) {
-                  var px = scaleX(pair.x), py = scaleY(pair.y);
-                  var flipLeft = px > 280;
-                  var isUnitPt = revealed && validForDecision && proportional && nearlyEqual(pair.x, 1);
-                  return h('g', { key: index },
-                    !isContrast && isUnitPt && h('circle', { className: 'allo-rl-scale-ripple', style: { animationDelay: '0.35s' }, cx: px, cy: py, r: 8.5, fill: 'none', stroke: success, strokeWidth: 1.6 }),
-                    !isContrast && h('circle', { className: 'allo-rl-beacon-pulse', style: { animationDelay: (index * 0.24).toFixed(2) + 's' }, cx: px, cy: py, r: 9.5, fill: isUnitPt ? success : accentStrong, opacity: 0.2 }),
-                    h('circle', { cx: px, cy: py, r: 5.2, fill: accentStrong, stroke: panel, strokeWidth: 2 }, h('title', null, '(' + pair.x + ', ' + pair.y + ')')),
-                    !isContrast && h('circle', { cx: px - 1.4, cy: py - 1.4, r: 1.4, fill: '#ffffff', opacity: 0.8 }),
-                    h('text', { x: flipLeft ? px - 7 : px + 7, y: py - 7, textAnchor: flipLeft ? 'end' : 'start', style: { fill: text, fontSize: '9px', fontWeight: 'bold' } }, '(' + formatSignificantNumber(pair.x, 6) + ',' + formatSignificantNumber(pair.y, 6) + ')')
-                  );
-                })
-              )
+            h('div', { className: 'rounded-xl p-3 space-y-2', style: cardStyle, 'data-rl-fig': 'prop-graph' },
+              phoneWidthNow() ? h(fitWidthComponent(React), { fallback: 300, render: function(boxWidth) { return propGraphSvg(Math.max(220, Math.min(360, boxWidth))); } }) : propGraphSvg(360),
+              graphNote && h('p', { className: 'text-sm font-semibold', 'data-graph-note': showStep ? 'step' : 'miss' }, graphNote)
             )
           ),
           revealed ? h('div', { className: 'rounded-xl p-4', role: 'status', 'aria-live': 'polite', style: { background: soft, border: '1px solid ' + border } },
@@ -4683,7 +4841,7 @@
           h('div', { className: 'space-y-2', role: 'group', 'aria-label': t('stem.ratios.model_tape_group', 'Units in each bar') }, spec.rows.map(function(row, i) {
             var n = tapeUnits[i];
             return h('div', { key: i, className: 'flex flex-wrap items-center gap-2', 'data-tape-units-row': i },
-              h('span', { className: 'text-sm font-bold', style: { minWidth: 110 } }, row.label),
+              h('span', { className: 'text-sm font-bold w-full sm:w-auto', style: { minWidth: 110 } }, row.label),
               h('button', { type: 'button', 'data-tape-fewer': i, 'aria-label': fill(t('stem.ratios.model_fewer_units', 'Fewer units in {label}'), { label: row.label }), 'aria-disabled': n <= 1 ? 'true' : undefined, onClick: function() { setUnits(i, n - 1); }, className: 'rounded-lg font-black text-lg', style: smallButton }, '−'),
               h('span', { className: 'font-mono font-bold text-sm', 'data-tape-units': i, style: { minWidth: 64, textAlign: 'center' } }, fill(n === 1 ? t('stem.ratios.model_units_one', '1 unit') : t('stem.ratios.model_units_count', '{n} units'), { n: n })),
               h('button', { type: 'button', 'data-tape-more': i, 'aria-label': fill(t('stem.ratios.model_more_units', 'More units in {label}'), { label: row.label }), 'aria-disabled': n >= 24 ? 'true' : undefined, onClick: function() { setUnits(i, n + 1); }, className: 'rounded-lg font-black text-lg', style: smallButton }, '+'));

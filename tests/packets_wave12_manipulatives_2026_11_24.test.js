@@ -390,8 +390,8 @@ describe('Wave 3A — Check mode, Adaptive Scaffolding, Bilingual RTL, Station M
     t.q('[data-mn-submit]').click();
 
     // Sealed QR inside For the teacher card
-    t.q('[data-teacher] [data-qr-toggle]').click();
-    const code = t.q('[data-teacher] [data-qr-code]').textContent.trim();
+    // 2026-11-29: the QR code is drawn at once on the student's done card, outside the teacher's fold.
+    const code = t.q('[data-qr-code]').textContent.trim();
     const dec = Q.unsealResult(code, kp.secretKey);
     expect(dec.ok).toBe(true);
     expect(dec.result.learnerName).toBe('Samira');

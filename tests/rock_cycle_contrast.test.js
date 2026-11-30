@@ -59,27 +59,25 @@ function classNamesIn(body) {
 const SURFACES = ['white', 'orange-50', 'orange-100', 'slate-50', 'sky-50', 'amber-50'];
 
 describe('rock cycle colour contrast', () => {
-  it('every text colour clears WCAG AA 4.5:1 on every surface the tool uses', () => {
-    PATHS.forEach((p) => {
-      const body = rockCycleBody(readFileSync(p, 'utf8'));
-      const used = new Set();
-      classNamesIn(body).forEach((cn) => {
-        [...cn.matchAll(/(?:^|\s)text-((?:slate|orange|amber|emerald|sky)-\d{2,3})/g)]
-          .forEach((m) => used.add(m[1]));
-      });
-
-      expect(used.size).toBeGreaterThan(3); // sanity: we actually parsed something
-
-      const failures = [];
-      used.forEach((tc) => {
-        expect(TW[tc], `unknown colour text-${tc} — add it to the table`).toBeTruthy();
-        SURFACES.forEach((bg) => {
-          const r = contrast(TW[tc], TW[bg]);
-          if (r < 4.5) failures.push(`text-${tc} on ${bg} = ${r.toFixed(2)}:1`);
-        });
-      });
-
-      expect(failures, `${p}\n  ${failures.join('\n  ')}`).toEqual([]);
+  // The Rock Cycle tool became Rocks & Minerals' "Rock's journey" mode
+  // (2026-11-29). That panel paints its own grounds with inline literals, so
+  // the pairs are listed here and each one must still be in the source.
+  it('every text colour in Rock\'s journey clears WCAG AA 4.5:1 on the ground it sits on', () => {
+    const src = readFileSync(PATHS[0], 'utf8');
+    const body = src.slice(src.indexOf("// ══ Rock's journey: one real rock"), src.indexOf("window.StemLab.registerTool('rockCycle'"));
+    expect(body.length).toBeGreaterThan(1000);
+    const PAIRS = [
+      ['#1c1917', '#fffdf8'], ['#292524', '#fffdf8'], ['#44403c', '#f5efe3'], ['#57534e', '#ffffff'], ['#ffffff', '#7c2d12'], ['#ffffff', '#9a3412'],
+      ['#57534e', '#e7e5e4'], ['#7c2d12', '#ffffff'], ['#166534', '#ffffff'], ['#9a3412', '#ffffff'], ['#4c1d95', '#ffffff'], ['#5b21b6', '#ffffff'],
+      ['#b91c1c', '#f5efe3'], ['#92400e', '#f5efe3'], ['#6d28d9', '#f5efe3'],
+      ['#1c1917', '#fde68a'], ['#166534', '#f0fdf4'], ['#78350f', '#fffbeb'], ['#991b1b', '#fef2f2'], ['#0c4a6e', '#f0f9ff'], ['#1c1917', '#dcfce7'], ['#1c1917', '#fee2e2'],
+    ];
+    PAIRS.forEach(([ink, ground]) => {
+      const tok = (hex) => (hex === '#ffffff' ? '#fff' : hex);
+      expect(body, ink + ' is no longer used').toContain(tok(ink));
+      expect(body, ground + ' is no longer used').toContain(tok(ground));
+      const r = contrast(ink, ground);
+      expect(r, `${ink} on ${ground} = ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
     });
   });
 
@@ -247,55 +245,6 @@ describe('rock cycle colour contrast', () => {
       expect(body).not.toContain('text-orange-600');
       expect(body).not.toContain('text-emerald-600');
       expect(body).not.toContain('text-slate-400');
-    });
-  });
-
-  // ── The diagram canvas ──
-  // Canvas2D pixels are invisible to jsdom, so this composites the rgba()
-  // literals the way the browser does and checks the RESULT, rather than
-  // asserting a colour string is present. Lowering an alpha moves the number.
-  describe('process arrows on the animated diagram', () => {
-    // The arcs cross an earth cross-section that runs dark slate at the top
-    // through brown crust; this is the mid-crust tone they spend most of their
-    // length on, and the darkest realistic case for a light stroke.
-    const BACKDROP = '#44403c';
-
-    function over(rgba, bg) {
-      const m = /rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/.exec(rgba);
-      const a = parseFloat(m[4]);
-      const b = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16));
-      const mix = [1, 2, 3].map((i) =>
-        Math.round(parseInt(m[i], 10) * a + b[i - 1] * (1 - a)));
-      return '#' + mix.map((v) => v.toString(16).padStart(2, '0')).join('');
-    }
-
-    function strokes(src) {
-      const body = rockCycleBody(src);
-      const line = /ctx\.strokeStyle = shortcut \? '(rgba\([^']+\))' : '(rgba\([^']+\))';/.exec(body);
-      expect(line, 'could not find the process-arrow stroke line').toBeTruthy();
-      return { shortcut: line[1], forward: line[2] };
-    }
-
-    it('draws all six arrows findably — the tool claims they show every path', () => {
-      PATHS.forEach((p) => {
-        const { shortcut, forward } = strokes(readFileSync(p, 'utf8'));
-        // The three branch arrows shipped at rgba(148,163,184,0.22) = ~1.4:1,
-        // while the panel below says "the diagram's 6 arrows show every path".
-        expect(contrast(over(shortcut, BACKDROP), BACKDROP),
-          `branch arrows composite to ${over(shortcut, BACKDROP)}`).toBeGreaterThanOrEqual(3);
-        expect(contrast(over(forward, BACKDROP), BACKDROP),
-          `forward arrows composite to ${over(forward, BACKDROP)}`).toBeGreaterThanOrEqual(3);
-      });
-    });
-
-    it('still de-emphasises the branches relative to the canonical loop', () => {
-      PATHS.forEach((p) => {
-        const { shortcut, forward } = strokes(readFileSync(p, 'utf8'));
-        const cs = contrast(over(shortcut, BACKDROP), BACKDROP);
-        const cf = contrast(over(forward, BACKDROP), BACKDROP);
-        // Readable, but the three-step loop still reads first.
-        expect(cs).toBeLessThan(cf);
-      });
     });
   });
 });

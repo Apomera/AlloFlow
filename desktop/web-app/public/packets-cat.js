@@ -14,8 +14,9 @@
     return n;
   };
 
-  var ADJ = ['Alpine', 'Amber', 'Bright', 'Calm', 'Cedar', 'Clear', 'Cobalt', 'Coral', 'Crisp', 'Dawn', 'Fern', 'Flint', 'Forest', 'Gentle', 'Golden', 'Harbor', 'Hazel', 'Indigo', 'Ivory', 'Jade', 'Lively', 'Maple', 'Meadow', 'Misty', 'Mossy', 'Nimbus', 'Noble', 'Ochre', 'Olive', 'Pebble', 'Pine', 'Prairie', 'Quartz', 'Quiet', 'River', 'Russet', 'Saffron', 'Silver', 'Solar', 'Spruce', 'Steady', 'Summit', 'Sunny', 'Swift', 'Timber', 'Willow'];
-  var ANI = ['Badger', 'Beaver', 'Bison', 'Bobcat', 'Caribou', 'Condor', 'Cougar', 'Crane', 'Cricket', 'Dolphin', 'Eagle', 'Egret', 'Elk', 'Falcon', 'Finch', 'Fox', 'Gazelle', 'Gecko', 'Giraffe', 'Hawk', 'Heron', 'Ibis', 'Iguana', 'Jaguar', 'Jay', 'Kestrel', 'Koala', 'Lemur', 'Leopard', 'Lizard', 'Loon', 'Lynx', 'Marmot', 'Marten', 'Moose', 'Newt', 'Ocelot', 'Osprey', 'Otter', 'Owl', 'Panda', 'Panther', 'Pelican', 'Penguin', 'Puffin', 'Puma', 'Quail', 'Rabbit', 'Raccoon', 'Raven', 'Robin', 'Salmon', 'Seal', 'Wolf'];
+  // Same code-name list as every other Packets maker (AlloPacketHandoff.CODENAME_ADJECTIVES / CODENAME_ANIMALS).
+  var ADJ = ['Alpine', 'Arctic', 'Bold', 'Brave', 'Bright', 'Calm', 'Clever', 'Cool', 'Cosmic', 'Daring', 'Eager', 'Epic', 'Fair', 'Fast', 'Fierce', 'Gentle', 'Grand', 'Happy', 'Heroic', 'Hyper', 'Jolly', 'Kind', 'Lively', 'Lucky', 'Magic', 'Mighty', 'Neon', 'Noble', 'Proud', 'Quick', 'Rapid', 'Royal', 'Silent', 'Smart', 'Solar', 'Sonic', 'Steady', 'Super', 'Swift', 'Tough', 'Turbo', 'Unique', 'Vivid', 'Wild', 'Wise', 'Zealous'];
+  var ANI = ['Badger', 'Bear', 'Beaver', 'Bison', 'Cat', 'Cobra', 'Cougar', 'Crane', 'Crow', 'Deer', 'Dingo', 'Dolphin', 'Dragon', 'Eagle', 'Elk', 'Falcon', 'Ferret', 'Fox', 'Gecko', 'Goat', 'Hawk', 'Heron', 'Horse', 'Husky', 'Ibex', 'Jaguar', 'Koala', 'Lemur', 'Leopard', 'Lion', 'Lizard', 'Lynx', 'Moose', 'Otter', 'Owl', 'Panda', 'Panther', 'Parrot', 'Penguin', 'Puma', 'Rabbit', 'Raven', 'Ray', 'Rhino', 'Seal', 'Shark', 'Sloth', 'Snake', 'Spider', 'Swan', 'Tiger', 'Turtle', 'Viper', 'Wolf'];
 
   var poolIndex = null;
   var loadedPool = null;
@@ -35,9 +36,31 @@
   var replays = 0;
   var audioFailures = 0;
   var warmupResult = 'none';
+  // 2026-11-29 pilot logging, per word: replays, slower audio on, when it was shown, and when its first playing ended.
+  var itemReplays = 0;
+  var itemSlowAudio = false;
+  var itemShownAt = 0;
+  var firstEndAt = 0;
+  var audioPlaying = false;
   var loadSeq = 0;
   var autoQr = null;
   var biOn = true;
+  var playGen = 0;
+  var failGen = -1;
+  // Student mode: run once when the first playing of the current word ends (the clock for that word starts then).
+  var endHook = null;
+  // 2026-11-29: results live only in this tab until they are saved, so warn before they are dropped.
+  var resultsSaved = true;
+  var leaveArmed = false;
+  var restartLabel = '';
+  // 2026-11-29: in student mode, ending a check early takes a second press by an adult.
+  var STOP_NOTE = 'Ending early keeps only the answers so far. An adult presses Stop again to end.';
+  var STOP_DISARM_MS = 6000;
+  var STOP_DOUBLE_TAP_MS = 700;
+  var stopArmed = false;
+  var stopArmedAt = 0;
+  var stopArmTimer = null;
+  var stopLabel = '';
 
   function selectedHomeLang() {
     return ($('cat-lang') && $('cat-lang').value) || '';
@@ -66,11 +89,13 @@
     if (runNote) {
       runNote.hidden = !biOn;
       runNote.dir = pack.dir;
+      runNote.lang = pack.code;
       runNote.textContent = inWarmup ? pack.warmNote : pack.runNote;
     }
     if (doneNote) {
       doneNote.hidden = !biOn;
       doneNote.dir = pack.dir;
+      doneNote.lang = pack.code;
       doneNote.textContent = pack.doneNote;
     }
   }
@@ -92,8 +117,8 @@
         host.textContent = '';
         host.appendChild(qrCrypto.qrImgEl(document, sealed.code, 'Sealed results QR code for teacher'));
       }
-      if ($('cat-qr-head')) $('cat-qr-head').textContent = 'Sealed QR for teacher (key ' + fp + ')';
-      if ($('cat-qr-note')) $('cat-qr-note').textContent = 'Scan this code on Collect by sealed QR in this browser — no file transfer needed.';
+      if ($('cat-qr-head')) $('cat-qr-head').textContent = 'Show this QR code to your teacher (key ' + fp + ')';
+      if ($('cat-qr-note')) $('cat-qr-note').textContent = 'Scan it on Collect by sealed QR and type your QR password. Any computer or iPad works, and nothing is sent over the internet.';
       wrap.hidden = false;
     } catch (_) {
       wrap.hidden = true;
@@ -159,6 +184,50 @@
     return (a && b) ? (a + ' ' + b) : '';
   }
 
+  // True while a check is running, or while finished results have not been saved yet.
+  function hasUnsavedWork() {
+    if (!engine) return false;
+    return !lastFiles || !resultsSaved;
+  }
+
+  function disarmLeave() {
+    leaveArmed = false;
+    var btn = $('cat-restart');
+    if (btn && restartLabel) btn.textContent = restartLabel;
+  }
+
+  function markSaved() {
+    resultsSaved = true;
+    disarmLeave();
+  }
+
+  function armStop() {
+    stopArmed = true;
+    stopArmedAt = Date.now();
+    var btn = $('cat-stop');
+    if (btn) btn.textContent = 'Adult: press again to end';
+    var note = $('cat-run-note');
+    if (note) { note.hidden = false; note.textContent = STOP_NOTE; }
+    if (stopArmTimer) window.clearTimeout(stopArmTimer);
+    stopArmTimer = window.setTimeout(disarmStop, STOP_DISARM_MS);
+  }
+
+  function disarmStop() {
+    stopArmed = false;
+    if (stopArmTimer) { window.clearTimeout(stopArmTimer); stopArmTimer = null; }
+    var btn = $('cat-stop');
+    if (btn && stopLabel) btn.textContent = stopLabel;
+    var note = $('cat-run-note');
+    if (note && note.textContent === STOP_NOTE) { note.hidden = true; note.textContent = ''; }
+  }
+
+  // 2026-11-29: clear the code name between students, so the next student's results
+  // can never be saved under the last student's name.
+  function clearCodeName() {
+    if ($('cat-adj')) $('cat-adj').value = '';
+    if ($('cat-animal')) $('cat-animal').value = '';
+  }
+
   function stopAudio() {
     if (activeAudio) {
       try { activeAudio.pause(); } catch (_) {}
@@ -176,17 +245,58 @@
     try { a.defaultPlaybackRate = rate; a.playbackRate = rate; } catch (_) {}
   }
 
+  // Said on screen when a recording does not play, so nobody is left with four words and no prompt.
+  function soundNote(on) {
+    var n = $('cat-sound-note');
+    if (!n) return;
+    var bp = currentBiPack();
+    n.hidden = !on;
+    n.textContent = on ? ((biOn && bp && bp.noSound) ? (api.NO_SOUND_TEXT + ' (' + bp.noSound + ')') : api.NO_SOUND_TEXT) : '';
+  }
+
+  // One count and one note for each word that did not play. A clip cut off by the next word is not a failure.
+  function clipFailed(gen, err) {
+    if (gen !== playGen || failGen === gen) return;
+    if (err && err.name === 'AbortError') return;
+    failGen = gen;
+    audioFailures++;
+    soundNote(true);
+  }
+
   function playClip(uri) {
     stopAudio();
-    if (!uri) return;
+    audioPlaying = false;
+    var gen = ++playGen;
+    soundNote(false);
+    if (!uri) { clipFailed(gen); return; }
     try {
       // Reuse ONE audio element so iPhone/iPad Safari stays unlocked across sequential words.
       if (!activeAudio) activeAudio = new Audio();
+      activeAudio.onerror = function () { if (gen === playGen) audioPlaying = false; clipFailed(gen); };
+      activeAudio.onended = function () { if (gen !== playGen) return; audioPlaying = false; if (!endHook) return; var hook = endHook; endHook = null; hook(); };
       activeAudio.src = uri;
       applyAudioRate(activeAudio);
+      if (slowAudio) itemSlowAudio = true;
+      audioPlaying = true;
       var p = activeAudio.play();
-      if (p && typeof p.catch === 'function') p.catch(function () { audioFailures++; });
-    } catch (_) { audioFailures++; }
+      if (p && typeof p.catch === 'function') p.catch(function (e) { if (gen === playGen && !(e && e.name === 'AbortError')) audioPlaying = false; clipFailed(gen, e); });
+    } catch (_) { audioPlaying = false; clipFailed(gen); }
+  }
+
+  // Time from the end of the first playing of this word (the same moment the student-mode clock restarts, see
+  // endHook): 0 while that first playing is still going, null if no playing of this word finished (adult-led, or
+  // the audio failed). The engine's quick rule (api.isQuick) reads it.
+  function msAfterAudio() {
+    if (firstEndAt) return Math.max(0, Date.now() - firstEndAt);
+    return audioPlaying ? 0 : null;
+  }
+
+  function withItemLog(entry) {
+    entry.replays = itemReplays;
+    entry.slowAudio = itemSlowAudio;
+    entry.msAfterAudio = msAfterAudio();
+    entry.shownAt = itemShownAt;
+    return entry;
   }
 
   function stopTimer() {
@@ -196,6 +306,10 @@
   function startTimer() {
     stopTimer();
     itemStartedAt = Date.now();
+    itemShownAt = itemStartedAt;
+    firstEndAt = 0;
+    itemReplays = 0;
+    itemSlowAudio = slowAudio;
     var out = $('cat-timer');
     if (currentMode === 'student') {
       if (out) out.hidden = true;
@@ -223,7 +337,7 @@
     if ($('cat-save-offline')) $('cat-save-offline').disabled = !ok;
     if ($('cat-pool-status')) {
       $('cat-pool-status').textContent = noteText || (ok
-        ? ('Audio pool loaded (' + (pool.label || pool.poolId) + ', ' + pool.items.length + ' recorded words across 8 skills) — zero network requests during the check.')
+        ? ('Audio pool loaded (' + (pool.label || pool.poolId) + ', ' + pool.items.length + ' words across 8 skills, spoken by a computer voice) — zero network requests during the check.')
         : 'Could not load that audio pool.');
     }
   }
@@ -269,7 +383,7 @@
 
   function loadPoolIndex() {
     if (typeof window.fetch !== 'function') {
-      setPoolReady(null, 'Use a local pool JSON to load recorded words offline.');
+      setPoolReady(null, 'Use a local pool JSON to load the words offline.');
       return;
     }
     window.fetch(POOL_INDEX_URL).then(function (resp) {
@@ -298,7 +412,9 @@
 
   function renderItem() {
     if (!engine) return;
+    disarmStop();
     syncBiUi();
+    endHook = null;
     var prompt = $('cat-prompt-text');
     var note = $('cat-run-note');
     var adultRow = $('cat-adult-controls');
@@ -367,21 +483,24 @@
         btn.setAttribute('data-cat-choice', String(idx + 1));
         btn.addEventListener('click', function () {
           var elapsed = Date.now() - itemStartedAt;
-          engine.record({
+          engine.record(withItemLog({
             correct: choice === cur.item.word,
-            automatic: choice === cur.item.word && elapsed <= api.AUTO_MS,
             response: choice,
             ms: elapsed,
             choicePositions: cur.choices,
             correctSlot: correctSlot,
-          });
+          }));
           renderItem();
+          // The answer buttons were rebuilt: put the focus on the screen heading ("Word 4 of up to 18").
+          if ($('cat-run') && !$('cat-run').hidden) focusNoScroll($('cat-run-head'));
         });
         studentBox.appendChild(btn);
       });
       playClip(cur.item.audio);
     }
     startTimer();
+    // The time on a word is counted from the end of its first playing, so hearing it does not count against "quick".
+    endHook = currentMode === 'student' ? function () { itemStartedAt = Date.now(); firstEndAt = itemStartedAt; } : null;
   }
 
   function statusLabel(st) {
@@ -394,12 +513,16 @@
   function renderSummary() {
     stopTimer();
     stopAudio();
+    soundNote(false);
     var sum = engine.summary();
     lastSummary = sum;
     var codeName = selectedCodeName() || 'Student';
+    resultsSaved = false;
+    disarmLeave();
     lastFiles = api.buildResultsFiles(sum, {
       codeName: codeName,
       durationMs: Math.max(1000, Date.now() - startedAt),
+      startedAtMs: startedAt,
       replays: replays,
       slowAudioUsed: slowAudioUsed,
       audioFailures: audioFailures,
@@ -411,7 +534,8 @@
     if ($('cat-done-title')) $('cat-done-title').textContent = currentMode === 'student' ? 'All done!' : 'Check summary';
     if ($('cat-student-done-msg')) $('cat-student-done-msg').hidden = currentMode !== 'student';
     if ($('cat-teacher-summary')) $('cat-teacher-summary').open = currentMode !== 'student';
-    $('cat-done-lead').textContent = codeName + ' · ' + sum.poolLabel + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick) · Estimated step: Tier ' + sum.estimatedTier + ' (' + sum.estimatedTierInfo.name + ').';
+    $('cat-done-lead').textContent = codeName + ' · ' + sum.poolLabel + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick) · ' + api.tierLine(sum) + '.';
+    if ($('cat-done-note')) $('cat-done-note').textContent = api.tierNote(sum);
 
     var list = $('cat-tiers-summary');
     list.textContent = '';
@@ -439,6 +563,13 @@
     }
     syncBiUi();
     renderSummaryQr();
+    // 2026-11-29: mention the QR code only when one is on screen.
+    if ($('cat-student-done-msg')) {
+      var qrShown = !!($('cat-qr-wrap') && !$('cat-qr-wrap').hidden);
+      $('cat-student-done-msg').textContent = qrShown
+        ? 'All done! Press Save my results, or show the QR code to your teacher.'
+        : 'All done! Press Save my results.';
+    }
     focusNoScroll($('cat-done-title'));
   }
 
@@ -719,6 +850,7 @@
         var extras = [];
         if (homeLang) extras.push('bilingual notes (' + homeLang + ')');
         if (qrPub && autoQr) extras.push('sealed QR key ' + autoQr.getFingerprint());
+        if (!qrPub && autoQr && typeof autoQr.isWaiting === 'function' && autoQr.isWaiting()) extras.push('no QR code, because the QR password is not set yet');
         $('cat-setup-said').textContent = 'Saved ' + built.filename + ' (' + Math.max(1, Math.round(built.bytes / 1024)) + ' KB' + (extras.length ? ', ' + extras.join(' + ') : '') + '). It runs offline in any browser with zero network requests.';
       });
     }
@@ -742,7 +874,7 @@
           if (!parsed || parsed.format !== 'alloflow-cat-pool/1' || !Array.isArray(parsed.items) || !parsed.items.length) {
             throw new Error('Not a valid CAT audio pool JSON');
           }
-          setPoolReady(parsed, 'Loaded local pool file: ' + f.name + ' (' + parsed.items.length + ' recorded words) — works offline.');
+          setPoolReady(parsed, 'Loaded local pool file: ' + f.name + ' (' + parsed.items.length + ' words) — works offline.');
         }).catch(function () {
           if ($('cat-setup-said')) $('cat-setup-said').textContent = 'That file is not an AlloFlow CAT audio pool (.json).';
         });
@@ -752,12 +884,12 @@
       replays++;
       if (inWarmup && warmupObj) { playClip(warmupObj.item.audio); return; }
       var cur = engine && engine.currentItem();
-      if (cur) playClip(cur.item.audio);
+      if (cur) { itemReplays++; playClip(cur.item.audio); }
     });
     if ($('cat-slow')) {
       $('cat-slow').addEventListener('click', function () {
         slowAudio = !slowAudio;
-        if (slowAudio) slowAudioUsed = true;
+        if (slowAudio) { slowAudioUsed = true; itemSlowAudio = true; }
         $('cat-slow').setAttribute('aria-pressed', slowAudio ? 'true' : 'false');
         applyAudioRate(activeAudio);
       });
@@ -788,17 +920,17 @@
     }
     $('cat-btn-quick').addEventListener('click', function () {
       if (!engine) return;
-      engine.record({ correct: true, automatic: true, ms: Date.now() - itemStartedAt });
+      engine.record(withItemLog({ correct: true, automatic: true, ms: Date.now() - itemStartedAt }));
       renderItem();
     });
     $('cat-btn-slow').addEventListener('click', function () {
       if (!engine) return;
-      engine.record({ correct: true, automatic: false, ms: Date.now() - itemStartedAt });
+      engine.record(withItemLog({ correct: true, automatic: false, ms: Date.now() - itemStartedAt }));
       renderItem();
     });
     $('cat-btn-missed').addEventListener('click', function () {
       if (!engine) return;
-      engine.record({ correct: false, automatic: false, ms: Date.now() - itemStartedAt });
+      engine.record(withItemLog({ correct: false, automatic: false, ms: Date.now() - itemStartedAt }));
       renderItem();
     });
     if ($('cat-undo')) {
@@ -812,8 +944,15 @@
         }
       });
     }
+    if ($('cat-stop')) stopLabel = $('cat-stop').textContent;
     $('cat-stop').addEventListener('click', function () {
       if (!engine) return;
+      if (currentMode === 'student') {
+        if (!stopArmed) { armStop(); return; }
+        // A quick double tap is not an adult's second press.
+        if (Date.now() - stopArmedAt < STOP_DOUBLE_TAP_MS) return;
+      }
+      disarmStop();
       inWarmup = false;
       engine.finishEarly();
       renderSummary();
@@ -821,14 +960,28 @@
     $('cat-save-csv').addEventListener('click', function () {
       if (!lastFiles) return;
       downloadFile(lastFiles.csvName, lastFiles.csvText, 'text/csv;charset=utf-8');
+      markSaved();
       $('cat-done-said').textContent = 'Saved ' + lastFiles.csvName + '. You can drop it into Add up results.';
     });
     $('cat-save-json').addEventListener('click', function () {
       if (!lastFiles) return;
       downloadFile(lastFiles.jsonName, lastFiles.jsonText, 'application/json;charset=utf-8');
-      $('cat-done-said').textContent = 'Saved ' + lastFiles.jsonName + '.';
+      markSaved();
+      $('cat-done-said').textContent = 'Saved ' + lastFiles.jsonName + '. You can drop it into Add up results.';
     });
+    if ($('cat-restart')) restartLabel = $('cat-restart').textContent;
     $('cat-restart').addEventListener('click', function () {
+      if (lastFiles && !resultsSaved && !leaveArmed) {
+        // First press: say the results are not saved. A second press moves on anyway
+        // (for example when the teacher already scanned the sealed QR code).
+        leaveArmed = true;
+        $('cat-restart').textContent = 'Next student anyway';
+        var who = selectedCodeName() || 'This student';
+        if ($('cat-done-said')) $('cat-done-said').textContent = who + '\u2019s results are not saved on this device yet. Save them first, or press Next student anyway if the QR code was already scanned.';
+        return;
+      }
+      disarmLeave();
+      resultsSaved = true;
       stopTimer();
       stopAudio();
       engine = null;
@@ -837,9 +990,21 @@
       lastFiles = null;
       lastSummary = null;
       if ($('cat-qr-wrap')) $('cat-qr-wrap').hidden = true;
+      clearCodeName();
       showScreen('cat-setup');
+      if ($('cat-setup-said')) $('cat-setup-said').textContent = 'Pick the next student’s code name.';
       syncBiUi();
+      focusNoScroll($('cat-adj'));
     });
+
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('beforeunload', function (ev) {
+        if (!hasUnsavedWork()) return;
+        ev.preventDefault();
+        ev.returnValue = '';
+        return '';
+      });
+    }
 
     document.addEventListener('keydown', function (ev) {
       if (!engine || ($('cat-run') && $('cat-run').hidden)) return;

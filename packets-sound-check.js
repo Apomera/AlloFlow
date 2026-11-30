@@ -12,8 +12,9 @@
     return n;
   };
 
-  var ADJ = ['Alpine', 'Amber', 'Bright', 'Calm', 'Cedar', 'Clear', 'Cobalt', 'Coral', 'Crisp', 'Dawn', 'Fern', 'Flint', 'Forest', 'Gentle', 'Golden', 'Harbor', 'Hazel', 'Indigo', 'Ivory', 'Jade', 'Lively', 'Maple', 'Meadow', 'Misty', 'Mossy', 'Nimbus', 'Noble', 'Ochre', 'Olive', 'Pebble', 'Pine', 'Prairie', 'Quartz', 'Quiet', 'River', 'Russet', 'Saffron', 'Silver', 'Solar', 'Spruce', 'Steady', 'Summit', 'Sunny', 'Swift', 'Timber', 'Willow'];
-  var ANI = ['Badger', 'Beaver', 'Bison', 'Bobcat', 'Caribou', 'Condor', 'Cougar', 'Crane', 'Cricket', 'Dolphin', 'Eagle', 'Egret', 'Elk', 'Falcon', 'Finch', 'Fox', 'Gazelle', 'Gecko', 'Giraffe', 'Hawk', 'Heron', 'Ibis', 'Iguana', 'Jaguar', 'Jay', 'Kestrel', 'Koala', 'Lemur', 'Leopard', 'Lizard', 'Loon', 'Lynx', 'Marmot', 'Marten', 'Moose', 'Newt', 'Ocelot', 'Osprey', 'Otter', 'Owl', 'Panda', 'Panther', 'Pelican', 'Penguin', 'Puffin', 'Puma', 'Quail', 'Rabbit', 'Raccoon', 'Raven', 'Robin', 'Salmon', 'Seal', 'Wolf'];
+  // Same code-name list as every other Packets maker (AlloPacketHandoff.CODENAME_ADJECTIVES / CODENAME_ANIMALS).
+  var ADJ = ['Alpine', 'Arctic', 'Bold', 'Brave', 'Bright', 'Calm', 'Clever', 'Cool', 'Cosmic', 'Daring', 'Eager', 'Epic', 'Fair', 'Fast', 'Fierce', 'Gentle', 'Grand', 'Happy', 'Heroic', 'Hyper', 'Jolly', 'Kind', 'Lively', 'Lucky', 'Magic', 'Mighty', 'Neon', 'Noble', 'Proud', 'Quick', 'Rapid', 'Royal', 'Silent', 'Smart', 'Solar', 'Sonic', 'Steady', 'Super', 'Swift', 'Tough', 'Turbo', 'Unique', 'Vivid', 'Wild', 'Wise', 'Zealous'];
+  var ANI = ['Badger', 'Bear', 'Beaver', 'Bison', 'Cat', 'Cobra', 'Cougar', 'Crane', 'Crow', 'Deer', 'Dingo', 'Dolphin', 'Dragon', 'Eagle', 'Elk', 'Falcon', 'Ferret', 'Fox', 'Gecko', 'Goat', 'Hawk', 'Heron', 'Horse', 'Husky', 'Ibex', 'Jaguar', 'Koala', 'Lemur', 'Leopard', 'Lion', 'Lizard', 'Lynx', 'Moose', 'Otter', 'Owl', 'Panda', 'Panther', 'Parrot', 'Penguin', 'Puma', 'Rabbit', 'Raven', 'Ray', 'Rhino', 'Seal', 'Shark', 'Sloth', 'Snake', 'Spider', 'Swan', 'Tiger', 'Turtle', 'Viper', 'Wolf'];
 
   var engine = null;
   var startedAt = 0;
@@ -25,6 +26,25 @@
   var biOn = true;
   var replays = 0;
   var audioFailures = 0;
+  // 2026-11-29 pilot logging, per item: times the prompt was said again, when the item was shown, and when the
+  // first saying of its prompt ended (student mode).
+  var itemReplays = 0;
+  var itemShownAt = 0;
+  var firstEndAt = 0;
+  var speechPlaying = false;
+  // 2026-11-29: results live only in this tab until they are saved, so warn before they are dropped.
+  var resultsSaved = true;
+  var leaveArmed = false;
+  var restartLabel = '';
+  // 2026-11-29: in student mode, ending a check early takes a second press by an adult.
+  var STOP_NOTE = 'Ending early keeps only the answers so far. An adult presses Stop again to end.';
+  var STOP_DISARM_MS = 6000;
+  var STOP_DOUBLE_TAP_MS = 700;
+  var stopArmed = false;
+  var noteBeforeStop = ''; // a note the Stop confirm covers (e.g. "An adult reads the prompt aloud"), put back after
+  var stopArmedAt = 0;
+  var stopArmTimer = null;
+  var stopLabel = '';
 
   function selectedHomeLang() {
     return ($('sc-lang') && $('sc-lang').value) || '';
@@ -53,11 +73,13 @@
     if (runNote) {
       runNote.hidden = !biOn;
       runNote.dir = pack.dir;
+      runNote.lang = pack.code;
       runNote.textContent = pack.runNote;
     }
     if (doneNote) {
       doneNote.hidden = !biOn;
       doneNote.dir = pack.dir;
+      doneNote.lang = pack.code;
       doneNote.textContent = pack.doneNote;
     }
   }
@@ -79,8 +101,8 @@
         host.textContent = '';
         host.appendChild(qrCrypto.qrImgEl(document, sealed.code, 'Sealed results QR code for teacher'));
       }
-      if ($('sc-qr-head')) $('sc-qr-head').textContent = 'Sealed QR for teacher (key ' + fp + ')';
-      if ($('sc-qr-note')) $('sc-qr-note').textContent = 'Scan this code on Collect by sealed QR in this browser — no file transfer needed.';
+      if ($('sc-qr-head')) $('sc-qr-head').textContent = 'Show this QR code to your teacher (key ' + fp + ')';
+      if ($('sc-qr-note')) $('sc-qr-note').textContent = 'Scan it on Collect by sealed QR and type your QR password. Any computer or iPad works, and nothing is sent over the internet.';
       wrap.hidden = false;
     } catch (_) {
       wrap.hidden = true;
@@ -104,6 +126,57 @@
     return (a && b) ? (a + ' ' + b) : '';
   }
 
+  // True while a check is running, or while finished results have not been saved yet.
+  function hasUnsavedWork() {
+    if (!engine) return false;
+    return !lastFiles || !resultsSaved;
+  }
+
+  function disarmLeave() {
+    leaveArmed = false;
+    var btn = $('sc-restart');
+    if (btn && restartLabel) btn.textContent = restartLabel;
+  }
+
+  function markSaved() {
+    resultsSaved = true;
+    disarmLeave();
+  }
+
+  function armStop() {
+    stopArmed = true;
+    stopArmedAt = Date.now();
+    var btn = $('sc-stop');
+    if (btn) btn.textContent = 'Adult: press again to end';
+    var note = $('sc-run-note');
+    if (note) {
+      if (!note.hidden && note.textContent && note.textContent !== STOP_NOTE) noteBeforeStop = note.textContent;
+      note.hidden = false;
+      note.textContent = STOP_NOTE;
+    }
+    if (stopArmTimer) window.clearTimeout(stopArmTimer);
+    stopArmTimer = window.setTimeout(disarmStop, STOP_DISARM_MS);
+  }
+
+  function disarmStop() {
+    stopArmed = false;
+    if (stopArmTimer) { window.clearTimeout(stopArmTimer); stopArmTimer = null; }
+    var btn = $('sc-stop');
+    if (btn && stopLabel) btn.textContent = stopLabel;
+    var note = $('sc-run-note');
+    if (note && note.textContent === STOP_NOTE) {
+      if (noteBeforeStop) { note.hidden = false; note.textContent = noteBeforeStop; } else { note.hidden = true; note.textContent = ''; }
+    }
+    noteBeforeStop = '';
+  }
+
+  // 2026-11-29: clear the code name between students, so the next student's results
+  // can never be saved under the last student's name.
+  function clearCodeName() {
+    if ($('sc-adj')) $('sc-adj').value = '';
+    if ($('sc-animal')) $('sc-animal').value = '';
+  }
+
   function stopTimer() {
     if (timerId) { window.clearInterval(timerId); timerId = null; }
   }
@@ -111,6 +184,10 @@
   function startTimer() {
     stopTimer();
     itemStartedAt = Date.now();
+    itemShownAt = itemStartedAt;
+    firstEndAt = 0;
+    itemReplays = 0;
+    speechPlaying = false;
     var out = $('sc-timer');
     if (currentMode === 'student') {
       if (out) out.hidden = true;
@@ -120,48 +197,107 @@
     timerId = window.setInterval(function () {
       if (!out) return;
       var s = (Date.now() - itemStartedAt) / 1000;
-      out.textContent = s.toFixed(1) + ' s' + (s >= 2 ? ' (2+ s)' : '');
+      out.textContent = s.toFixed(1) + ' s' + (s >= 2.5 ? ' (2.5+ s)' : '');
     }, 100);
   }
 
+  // 2026-11-29: a student who can read answered these listening items from the printed prompt ('Say "cowboy" without
+  // "boy"'). In student mode the device now says each prompt and the screen shows LISTEN_LINE in its place. Only a
+  // voice that runs on this device is used (a cloud voice would send the prompt off the device). The words are printed
+  // only when the device cannot say them: no on-device voice, an error, or no sound started within 4 seconds
+  // (showWords). They are then printed the way a child can read them ("m · a · p", the sound "s"; api.printedPrompt)
+  // with a note that an adult reads the prompt aloud. The clock of an item starts again when the first saying of its
+  // prompt ends, so "quick" still means quick after hearing it. spk numbers each prompt said, so a prompt that was cut
+  // off by the next one changes nothing. Adult-led mode prints the prompt with its sound notation, as before. The
+  // downloaded file does the same (buildOfflineHtml in packet_sound_check_builder.js).
+  var LISTEN_LINE = api && api.LISTEN_LINE ? api.LISTEN_LINE : 'Listen. Then pick your answer.';
+  var spk = 0;
+  var heardTimer = null;
+
+  function printed(prompt) {
+    return typeof api.printedPrompt === 'function' ? api.printedPrompt(prompt, currentMode) : prompt;
+  }
+
+  function showWords() {
+    var cur = engine && engine.currentItem();
+    if (cur && $('sc-prompt-text')) $('sc-prompt-text').textContent = printed(cur.item.prompt);
+  }
+
+  // The device could not say the prompt: count it, say why, and print the prompt.
+  function cannotSay(why) {
+    speechPlaying = false;
+    audioFailures++;
+    if ($('sc-run-note')) {
+      $('sc-run-note').hidden = false;
+      $('sc-run-note').textContent = why + ' An adult reads the prompt aloud.';
+    }
+    showWords();
+  }
+
+  function quiet() {
+    spk++;
+    if (heardTimer) { window.clearTimeout(heardTimer); heardTimer = null; }
+  }
+
   function speakPrompt(text) {
+    quiet();
+    var my = spk;
+    var student = currentMode === 'student';
     try {
       if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') {
-        audioFailures++;
-        if ($('sc-run-note')) {
-          $('sc-run-note').hidden = false;
-          $('sc-run-note').textContent = 'Device voice is not available in this browser — an adult should read the prompt aloud.';
-        }
+        cannotSay('This browser has no device voice.');
         return;
       }
       var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
       var enVoices = voices.filter(function (v) { return v && /^en/i.test(v.lang || ''); });
-      var localEn = enVoices.filter(function (v) { return v.localService; });
-      var picked = localEn[0] || enVoices[0] || voices[0] || null;
-      if (!localEn.length && $('sc-run-note')) {
-        $('sc-run-note').hidden = false;
-        $('sc-run-note').textContent = picked
-          ? 'No local voice detected — if audio does not play offline, an adult should read aloud.'
-          : 'No device voice detected — an adult should read the prompt aloud.';
-        if (!picked) { audioFailures++; return; }
+      // Only voices that run on this device. A cloud voice would send the prompt off the device.
+      var localEn = enVoices.filter(function (v) { return v.localService === true; });
+      var picked = localEn[0] || null;
+      if (!picked) {
+        cannotSay('This device has no built-in voice that works offline.');
+        return;
       }
       window.speechSynthesis.cancel();
       var spoken = typeof api.spokenPrompt === 'function' ? api.spokenPrompt(text) : String(text || '');
       var u = new SpeechSynthesisUtterance(spoken);
-      if (picked) u.voice = picked;
-      u.lang = 'en-US';
+      u.voice = picked;
+      u.lang = picked.lang || 'en-US';
       u.rate = 0.9;
-      u.onerror = function () {
-        audioFailures++;
-        if ($('sc-run-note')) {
-          $('sc-run-note').hidden = false;
-          $('sc-run-note').textContent = 'Audio could not play on this device — read the prompt aloud.';
-        }
+      u.onstart = function () {
+        if (my === spk && heardTimer) { window.clearTimeout(heardTimer); heardTimer = null; }
       };
+      u.onend = function () {
+        if (my !== spk) return;
+        if (heardTimer) { window.clearTimeout(heardTimer); heardTimer = null; }
+        speechPlaying = false;
+        if (student && !firstEndAt) { firstEndAt = Date.now(); itemStartedAt = firstEndAt; }
+      };
+      u.onerror = function (ev) {
+        // A prompt cut off by the next one (or by the end of the check) is not a failure.
+        if (my !== spk || (ev && /^(interrupted|canceled)$/.test(String(ev.error || '')))) return;
+        if (heardTimer) { window.clearTimeout(heardTimer); heardTimer = null; }
+        cannotSay('The device voice could not say the prompt.');
+      };
+      heardTimer = window.setTimeout(function () { heardTimer = null; if (my === spk) cannotSay('The device voice did not start.'); }, 4000);
+      speechPlaying = true;
       window.speechSynthesis.speak(u);
     } catch (_) {
-      audioFailures++;
+      cannotSay('The device voice could not say the prompt.');
     }
+  }
+
+  // Time from the end of the first saying of the prompt (student mode): 0 while it is still being said, null if no
+  // saying of it finished (adult-led, or the voice failed). The engine's quick rule (api.isQuick) reads it.
+  function msAfterAudio() {
+    if (firstEndAt) return Math.max(0, Date.now() - firstEndAt);
+    return speechPlaying ? 0 : null;
+  }
+
+  function withItemLog(entry) {
+    entry.replays = itemReplays;
+    entry.msAfterAudio = msAfterAudio();
+    entry.shownAt = itemShownAt;
+    return entry;
   }
 
   function showScreen(id) {
@@ -173,13 +309,15 @@
 
   function renderItem() {
     if (!engine) return;
+    disarmStop();
     if ($('sc-run-note')) { $('sc-run-note').hidden = true; $('sc-run-note').textContent = ''; }
     var cur = engine.currentItem();
     if (!cur) { renderSummary(); return; }
     if ($('sc-undo')) $('sc-undo').hidden = !(currentMode === 'adult' && cur.itemNumber > 1);
     $('sc-run-level').textContent = 'Level ' + cur.level + ' — ' + cur.levelInfo.name;
     $('sc-run-meta').textContent = 'Item ' + (cur.indexInLevel + 1) + ' of ' + cur.ofInLevel + ' at this level · Question ' + cur.itemNumber + ' overall';
-    $('sc-prompt-text').textContent = cur.item.prompt;
+    // In student mode the prompt is said, not printed (see speakPrompt). The adult's screen keeps the sound notation.
+    $('sc-prompt-text').textContent = currentMode === 'student' ? LISTEN_LINE : printed(cur.item.prompt);
 
     var hint = $('sc-answer-hint');
     var adultRow = $('sc-adult-controls');
@@ -204,20 +342,23 @@
         btn.setAttribute('data-sc-choice', String(idx + 1));
         btn.addEventListener('click', function () {
           var elapsed = Date.now() - itemStartedAt;
-          engine.record({
+          engine.record(withItemLog({
             correct: choice === cur.item.answer,
-            automatic: choice === cur.item.answer && elapsed <= 2500,
             response: choice,
             ms: elapsed,
             choicePositions: choices,
             correctSlot: correctSlot,
-          });
+          }));
           renderItem();
+          // The answer buttons were rebuilt: put the focus on the screen heading (the level being checked).
+          var head = $('sc-run-level');
+          if (head && $('sc-run') && !$('sc-run').hidden) { try { head.focus({ preventScroll: true }); } catch (_) { try { head.focus(); } catch (_2) {} } }
         });
         studentBox.appendChild(btn);
       });
     }
     startTimer();
+    if (currentMode === 'student') speakPrompt(cur.item.prompt);
   }
 
   function statusLabel(st) {
@@ -228,11 +369,16 @@
 
   function renderSummary() {
     stopTimer();
+    quiet();
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
     var sum = engine.summary();
     var codeName = selectedCodeName() || 'Student';
+    resultsSaved = false;
+    disarmLeave();
     lastFiles = api.buildResultsFiles(sum, {
       codeName: codeName,
       durationMs: Math.max(1000, Date.now() - startedAt),
+      startedAtMs: startedAt,
       replays: replays,
       audioFailures: audioFailures,
       homeLanguageOn: !!(currentBiPack() && biOn),
@@ -242,7 +388,7 @@
     if ($('sc-done-title')) $('sc-done-title').textContent = currentMode === 'student' ? 'All done!' : 'Check summary';
     if ($('sc-student-done-msg')) $('sc-student-done-msg').hidden = currentMode !== 'student';
     if ($('sc-teacher-summary')) $('sc-teacher-summary').open = currentMode !== 'student';
-    $('sc-done-lead').textContent = codeName + ' · Form ' + sum.form + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick, under 2 seconds).';
+    $('sc-done-lead').textContent = codeName + ' · Form ' + sum.form + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick, under 2.5 seconds).';
 
     var list = $('sc-levels-summary');
     list.textContent = '';
@@ -268,6 +414,13 @@
     }
     syncBiUi();
     renderSummaryQr();
+    // 2026-11-29: mention the QR code only when one is on screen.
+    if ($('sc-student-done-msg')) {
+      var qrShown = !!($('sc-qr-wrap') && !$('sc-qr-wrap').hidden);
+      $('sc-student-done-msg').textContent = qrShown
+        ? 'All done! Press Save my results, or show the QR code to your teacher.'
+        : 'All done! Press Save my results.';
+    }
     function focusNoScroll(node) {
       if (!node || typeof node.focus !== 'function') return;
       try { node.focus({ preventScroll: true }); } catch (_) { try { node.focus(); } catch (_) {} }
@@ -434,6 +587,8 @@
 
   function wire() {
     fillCodeNames();
+    // Asked for once here, so the list of voices is ready by the first question (Chrome fills it a moment after the first ask).
+    try { if (window.speechSynthesis && window.speechSynthesis.getVoices) window.speechSynthesis.getVoices(); } catch (_) {}
     var handoff = window.AlloPacketHandoff;
     if (handoff && typeof handoff.mountStep3AutoQrToggle === 'function' && $('sc-qr-anchor')) {
       autoQr = handoff.mountStep3AutoQrToggle($('sc-qr-anchor'));
@@ -507,26 +662,27 @@
         var extras = [];
         if (homeLang) extras.push('bilingual notes (' + homeLang + ')');
         if (qrPub && autoQr) extras.push('sealed QR key ' + autoQr.getFingerprint());
+        if (!qrPub && autoQr && typeof autoQr.isWaiting === 'function' && autoQr.isWaiting()) extras.push('no QR code, because the QR password is not set yet');
         $('sc-setup-said').textContent = 'Saved ' + built.filename + ' (' + Math.max(1, Math.round(built.bytes / 1024)) + ' KB' + (extras.length ? ', ' + extras.join(' + ') : '') + '). It runs offline in any browser.';
       });
     }
     $('sc-speak').addEventListener('click', function () {
       var cur = engine && engine.currentItem();
-      if (cur) { replays++; speakPrompt(cur.item.prompt); }
+      if (cur) { replays++; itemReplays++; speakPrompt(cur.item.prompt); }
     });
     $('sc-btn-quick').addEventListener('click', function () {
       if (!engine) return;
-      engine.record({ correct: true, automatic: true, ms: Date.now() - itemStartedAt });
+      engine.record(withItemLog({ correct: true, automatic: true, ms: Date.now() - itemStartedAt }));
       renderItem();
     });
     $('sc-btn-slow').addEventListener('click', function () {
       if (!engine) return;
-      engine.record({ correct: true, automatic: false, ms: Date.now() - itemStartedAt });
+      engine.record(withItemLog({ correct: true, automatic: false, ms: Date.now() - itemStartedAt }));
       renderItem();
     });
     $('sc-btn-missed').addEventListener('click', function () {
       if (!engine) return;
-      engine.record({ correct: false, automatic: false, ms: Date.now() - itemStartedAt });
+      engine.record(withItemLog({ correct: false, automatic: false, ms: Date.now() - itemStartedAt }));
       renderItem();
     });
     if ($('sc-undo')) {
@@ -540,34 +696,69 @@
         }
       });
     }
+    if ($('sc-stop')) stopLabel = $('sc-stop').textContent;
     $('sc-stop').addEventListener('click', function () {
       if (!engine) return;
+      if (currentMode === 'student') {
+        if (!stopArmed) { armStop(); return; }
+        // A quick double tap is not an adult's second press.
+        if (Date.now() - stopArmedAt < STOP_DOUBLE_TAP_MS) return;
+      }
+      disarmStop();
       engine.finishEarly();
       renderSummary();
     });
     $('sc-save-csv').addEventListener('click', function () {
       if (!lastFiles) return;
       downloadFile(lastFiles.csvName, lastFiles.csvText, 'text/csv;charset=utf-8');
+      markSaved();
       $('sc-done-said').textContent = 'Saved ' + lastFiles.csvName + '. You can drop it into Add up results.';
     });
     $('sc-save-json').addEventListener('click', function () {
       if (!lastFiles) return;
       downloadFile(lastFiles.jsonName, lastFiles.jsonText, 'application/json;charset=utf-8');
-      $('sc-done-said').textContent = 'Saved ' + lastFiles.jsonName + '.';
+      markSaved();
+      $('sc-done-said').textContent = 'Saved ' + lastFiles.jsonName + '. You can drop it into Add up results.';
     });
     if ($('sc-print-summary')) {
       $('sc-print-summary').addEventListener('click', function () {
         if (typeof window.print === 'function') window.print();
       });
     }
+    if ($('sc-restart')) restartLabel = $('sc-restart').textContent;
     $('sc-restart').addEventListener('click', function () {
+      if (lastFiles && !resultsSaved && !leaveArmed) {
+        // First press: say the results are not saved. A second press moves on anyway
+        // (for example when the teacher already scanned the sealed QR code).
+        leaveArmed = true;
+        $('sc-restart').textContent = 'Next student anyway';
+        var who = selectedCodeName() || 'This student';
+        if ($('sc-done-said')) $('sc-done-said').textContent = who + '\u2019s results are not saved on this device yet. Save them first, or press Next student anyway if the QR code was already scanned.';
+        return;
+      }
+      disarmLeave();
+      resultsSaved = true;
       stopTimer();
       engine = null;
       lastFiles = null;
       if ($('sc-qr-wrap')) $('sc-qr-wrap').hidden = true;
+      clearCodeName();
       showScreen('sc-setup');
+      if ($('sc-setup-said')) $('sc-setup-said').textContent = 'Pick the next student’s code name.';
       syncBiUi();
+      var firstName = $('sc-adj');
+      if (firstName && typeof firstName.focus === 'function') {
+        try { firstName.focus({ preventScroll: true }); } catch (_) { try { firstName.focus(); } catch (_) {} }
+      }
     });
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('beforeunload', function (ev) {
+        if (!hasUnsavedWork()) return;
+        ev.preventDefault();
+        ev.returnValue = '';
+        return '';
+      });
+    }
     document.addEventListener('keydown', function (ev) {
       if (!engine || ($('sc-run') && $('sc-run').hidden)) return;
       if (ev.altKey || ev.ctrlKey || ev.metaKey) return;

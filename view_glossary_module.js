@@ -1161,6 +1161,519 @@ function GlossaryImageControls({
     onClick: undoReplacement
   }, text('common.undo', 'Undo')))));
 }
+// Images for all words: runs the per-term host handlers (task, busy, credit band,
+// commit) in a paced queue. Fill missing is the default; chosen pictures are kept
+// unless the teacher includes them. One Undo restores every image the batch changed.
+const GLOSSARY_REMOVE_WORDS_INSTRUCTION = 'Remove all text, labels, letters, and words from the image. Keep the illustration clean.';
+function glossaryBatchKey(item, index) {
+  const id = item && (item.entryId || item.glossaryEntryId || item.id);
+  return id ? (item.entryId || item.glossaryEntryId ? 'entry:' : 'id:') + id : 'index:' + index;
+}
+function glossaryImageIsChosen(item) {
+  const source = String(item && item.imageSource || '').trim();
+  return !!source && source !== 'ai-generated';
+}
+// action: 'fill' (terms with no image), 'regenerate' or 'edit' (terms with an image).
+function selectGlossaryBatchTerms(items, action, includeChosen = false) {
+  const jobs = [],
+    skipped = [];
+  (Array.isArray(items) ? items : []).forEach((item, index) => {
+    if (!item || typeof item.term !== 'string' || !item.term.trim()) return;
+    const job = {
+      key: glossaryBatchKey(item, index),
+      index,
+      term: item.term
+    };
+    const take = action === 'fill' ? !item.image : !!item.image && (includeChosen || !glossaryImageIsChosen(item));
+    (take ? jobs : skipped).push(job);
+  });
+  return {
+    jobs,
+    skipped
+  };
+}
+// Waiting can fix a rate limit or quota; it cannot fix a rejected key (401), so that is not retried.
+function isGlossaryRateLimitError(error) {
+  if (isGlossaryAuthError(error)) return false;
+  return error && error.status === 429 || /\b429\b|rate.?limit|quota|too many requests|resource.?exhausted/i.test(String(error && error.message || error || ''));
+}
+function isGlossaryAuthError(error) {
+  return !!error && (error.status === 401 || /\b401\b|unauthori[sz]ed|invalid.{0,12}api.?key|api.?key.{0,20}(invalid|not valid|rejected)/i.test(String(error.message || error || '')));
+}
+function glossaryBatchWait(ms, signal) {
+  return new Promise(resolve => {
+    if (ms <= 0 || signal && signal.aborted) {
+      resolve();
+      return;
+    }
+    const done = () => {
+      clearTimeout(timer);
+      if (signal) signal.removeEventListener('abort', done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    if (signal) signal.addEventListener('abort', done, {
+      once: true
+    });
+  });
+}
+// At most `concurrency` jobs at once, `spacingMs` between starts, and up to
+// `maxAttempts` tries with exponential backoff for rate-limit errors only.
+// A rejected key fails that term and starts no more: every other term would fail the same way.
+async function runGlossaryImageBatch(jobs, {
+  run,
+  signal,
+  concurrency = 2,
+  spacingMs = 500,
+  maxAttempts = 3,
+  backoffMs = 1000,
+  onProgress,
+  wait = glossaryBatchWait
+} = {}) {
+  const list = Array.isArray(jobs) ? jobs.slice() : [];
+  const done = [],
+    failed = [],
+    unchanged = [];
+  let next = 0,
+    finished = 0,
+    started = 0,
+    gate = Promise.resolve(),
+    authRejected = false;
+  const halted = () => authRejected || !!(signal && signal.aborted);
+  const turn = () => {
+    gate = gate.then(() => started++ === 0 ? undefined : wait(spacingMs, signal));
+    return gate;
+  };
+  const worker = async () => {
+    while (next < list.length && !halted()) {
+      const job = list[next++];
+      await turn();
+      if (halted()) return;
+      for (let attempt = 1;; attempt++) {
+        try {
+          const value = await run(job, signal);
+          if (value) done.push({
+            ...job,
+            value
+          });else if (!(signal && signal.aborted)) unchanged.push(job);
+          break;
+        } catch (error) {
+          if (signal && signal.aborted) break;
+          if (attempt < maxAttempts && isGlossaryRateLimitError(error)) {
+            await wait(backoffMs * Math.pow(2, attempt), signal);
+            if (signal && signal.aborted) break;
+            continue;
+          }
+          failed.push({
+            ...job,
+            error
+          });
+          if (isGlossaryAuthError(error)) authRejected = true;
+          break;
+        }
+      }
+      finished++;
+      if (typeof onProgress === 'function') onProgress({
+        finished,
+        total: list.length
+      });
+    }
+  };
+  await Promise.all(Array.from({
+    length: Math.min(Math.max(1, concurrency), list.length)
+  }, () => worker()));
+  const settled = new Set([...done, ...failed, ...unchanged].map(job => job.key));
+  return {
+    done,
+    failed,
+    unchanged,
+    notStarted: list.filter(job => !settled.has(job.key)),
+    cancelled: !!(signal && signal.aborted),
+    authRejected
+  };
+}
+function glossaryBatchText(t, key, fallback, params) {
+  const value = typeof t === 'function' ? t(key) : '';
+  let result = value && value !== key ? String(value) : fallback;
+  Object.keys(params || {}).forEach(name => {
+    result = result.split('{' + name + '}').join(String(params[name]));
+  });
+  return result;
+}
+// Lives in the glossary view so a finished batch's Undo survives leaving edit mode.
+function useGlossaryImageBatch({
+  items,
+  resourceKey,
+  onGenerate,
+  onRefine,
+  beginTask,
+  addToast,
+  t
+}) {
+  const idle = {
+    running: false,
+    stopping: false,
+    finished: 0,
+    total: 0,
+    summary: '',
+    undo: null
+  };
+  const [state, setState] = React.useState(idle);
+  const controllerRef = React.useRef(null);
+  const itemsRef = React.useRef(items);
+  itemsRef.current = items;
+  const handlersRef = React.useRef({});
+  handlersRef.current = {
+    onGenerate,
+    onRefine,
+    beginTask,
+    addToast,
+    t
+  };
+  React.useEffect(() => () => {
+    if (controllerRef.current) controllerRef.current.abort();
+    controllerRef.current = null;
+  }, []);
+  React.useEffect(() => {
+    if (controllerRef.current) controllerRef.current.abort();
+    controllerRef.current = null;
+    setState(idle);
+  }, [resourceKey]);
+  const locate = job => {
+    const list = Array.isArray(itemsRef.current) ? itemsRef.current : [];
+    if (!job.key.startsWith('index:')) return list.findIndex((item, i) => glossaryBatchKey(item, i) === job.key);
+    return list[job.index] && list[job.index].term === job.term ? job.index : -1;
+  };
+  async function start(action, options = {}) {
+    if (controllerRef.current) return;
+    const h = handlersRef.current;
+    const handler = action === 'edit' ? h.onRefine : h.onGenerate;
+    if (typeof handler !== 'function') return;
+    const instruction = String(options.instruction || '').trim();
+    if (action === 'edit' && !instruction) return;
+    const {
+      jobs,
+      skipped
+    } = selectGlossaryBatchTerms(itemsRef.current, action, !!options.includeChosen);
+    if (!jobs.length) {
+      setState({
+        ...idle,
+        summary: glossaryBatchText(h.t, 'glossary.batch_images.nothing', 'No words need this change.')
+      });
+      return;
+    }
+    const snapshots = new Map(jobs.map(job => [job.key, glossaryImageSnapshot(itemsRef.current[job.index])]));
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    setState({
+      ...idle,
+      running: true,
+      total: jobs.length
+    });
+    const run = (job, signal) => {
+      const index = locate(job);
+      if (index < 0) return undefined;
+      return action === 'edit' ? handler(index, instruction, {
+        quiet: true,
+        signal
+      }) : handler(index, itemsRef.current[index].term, {
+        quiet: true,
+        signal
+      });
+    };
+    const result = await runGlossaryImageBatch(jobs, {
+      run,
+      signal: controller.signal,
+      onProgress: progress => {
+        if (controllerRef.current === controller) setState(previous => ({
+          ...previous,
+          finished: progress.finished
+        }));
+      }
+    });
+    if (controllerRef.current !== controller) return;
+    controllerRef.current = null;
+    const tt = handlersRef.current.t;
+    const names = result.failed.map(job => job.term).join(', ');
+    let summary = result.authRejected ? glossaryBatchText(tt, 'glossary.batch_images.summary_auth', 'Stopped: the image service rejected the AI key. Check AI Backend Settings, then try again. {done} done, {stopped} left unchanged.', {
+      done: result.done.length,
+      stopped: result.notStarted.length + result.unchanged.length
+    }) : result.cancelled ? glossaryBatchText(tt, 'glossary.batch_images.summary_stopped', 'Stopped. {done} done, {failed} failed, {stopped} left unchanged.', {
+      done: result.done.length,
+      failed: result.failed.length,
+      stopped: result.notStarted.length
+    }) : glossaryBatchText(tt, 'glossary.batch_images.summary', 'Images finished: {done} done, {failed} failed, {skipped} skipped.', {
+      done: result.done.length,
+      failed: result.failed.length,
+      skipped: skipped.length + result.unchanged.length
+    });
+    if (names && !result.authRejected) summary += ' ' + glossaryBatchText(tt, 'glossary.batch_images.failed_words', 'Could not finish: {words}.', {
+      words: names
+    });
+    const entries = result.done.map(job => ({
+      key: job.key,
+      index: job.index,
+      term: job.term,
+      before: snapshots.get(job.key),
+      after: job.value
+    }));
+    setState({
+      ...idle,
+      summary,
+      undo: entries.length ? entries : null
+    });
+    if (typeof handlersRef.current.addToast === 'function') handlersRef.current.addToast(summary, result.failed.length ? result.done.length ? 'info' : 'error' : 'success');
+  }
+  function cancel() {
+    if (!controllerRef.current) return;
+    controllerRef.current.abort();
+    setState(previous => ({
+      ...previous,
+      stopping: true
+    }));
+  }
+  // Same commit path as the per-term Undo; an image changed again since the batch is kept.
+  function undo() {
+    const entries = state.undo;
+    const begin = handlersRef.current.beginTask;
+    if (controllerRef.current || !entries || typeof begin !== 'function') return;
+    let restored = 0,
+      kept = 0;
+    entries.forEach(entry => {
+      const index = locate(entry);
+      const item = index >= 0 ? itemsRef.current[index] : null;
+      const task = item && item.image === entry.after ? begin(index) : null;
+      if (!task) {
+        kept++;
+        return;
+      }
+      if (task.commit(() => entry.before)) restored++;else kept++;
+      task.finish();
+    });
+    const tt = handlersRef.current.t;
+    setState({
+      ...idle,
+      summary: kept ? glossaryBatchText(tt, 'glossary.batch_images.undo_partial', 'Restored {count} images. {kept} changed since the batch and were kept.', {
+        count: restored,
+        kept
+      }) : glossaryBatchText(tt, 'glossary.batch_images.undo_done', 'Restored {count} images.', {
+        count: restored
+      })
+    });
+  }
+  return {
+    ...state,
+    start,
+    cancel,
+    undo
+  };
+}
+function useGlossaryImageGenerationEnabled() {
+  const read = () => !(typeof window !== 'undefined' && window.AlloImageGeneration && typeof window.AlloImageGeneration.isEnabled === 'function' && window.AlloImageGeneration.isEnabled() === false);
+  const [enabled, setEnabled] = React.useState(read);
+  React.useEffect(() => {
+    const policy = typeof window !== 'undefined' ? window.AlloImageGeneration : null;
+    setEnabled(read());
+    return policy && typeof policy.subscribe === 'function' ? policy.subscribe(value => setEnabled(value !== false)) : undefined;
+  }, []);
+  return enabled;
+}
+function GlossaryBatchImagesPanel({
+  batch,
+  items,
+  styleLabel,
+  t
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [includeChosen, setIncludeChosen] = React.useState(false);
+  const [instruction, setInstruction] = React.useState('');
+  const [confirm, setConfirm] = React.useState(null);
+  const confirmRef = React.useRef(null),
+    openerRef = React.useRef(null);
+  const panelId = React.useId(),
+    statusId = React.useId(),
+    noteId = React.useId();
+  const text = (key, fallback, params) => glossaryBatchText(t, key, fallback, params);
+  const imagesEnabled = useGlossaryImageGenerationEnabled();
+  const aiDoor = glossaryAiDoor('images', t),
+    editDoor = glossaryAiDoor('imageEdit', t);
+  const blocked = _isGlossaryAiBlocked() || !!(aiDoor && aiDoor.disabled);
+  const gated = !imagesEnabled || blocked;
+  const editBlocked = !!(editDoor && editDoor.disabled);
+  const fillCount = selectGlossaryBatchTerms(items, 'fill').jobs.length;
+  const imageCount = selectGlossaryBatchTerms(items, 'edit', includeChosen).jobs.length;
+  React.useEffect(() => {
+    if (confirm) confirmRef.current?.focus();
+  }, [confirm]);
+  React.useEffect(() => {
+    if (gated) setConfirm(null);
+  }, [gated]);
+  const ask = (action, value) => {
+    openerRef.current = document.activeElement;
+    setConfirm({
+      action,
+      instruction: value
+    });
+  };
+  const closeConfirm = () => {
+    setConfirm(null);
+    const opener = openerRef.current;
+    if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
+  };
+  const run = (action, value) => {
+    setConfirm(null);
+    batch.start(action, {
+      includeChosen,
+      instruction: value
+    });
+  };
+  const button = 'min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+  const status = batch.running ? batch.stopping ? text('glossary.batch_images.stopping', 'Stopping after the images in progress...') : text('glossary.batch_images.progress', 'Working on images: {done} of {total}', {
+    done: batch.finished,
+    total: batch.total
+  }) : batch.summary;
+  return /*#__PURE__*/React.createElement("section", {
+    "data-glossary-batch-images": true,
+    className: "mb-4 rounded-lg border border-indigo-200 bg-indigo-50/60 p-3 text-slate-800 print:hidden",
+    "aria-label": text('glossary.batch_images.toggle', 'Images for all words')
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-2"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-help-key": "glossary_batch_images",
+    "aria-expanded": open && !gated,
+    "aria-controls": panelId,
+    disabled: gated,
+    "aria-describedby": gated ? noteId : undefined,
+    onClick: () => setOpen(value => !value),
+    className: button + ' inline-flex items-center gap-2'
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, open && !gated ? '▾' : '▸'), text('glossary.batch_images.toggle', 'Images for all words')), batch.running && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-glossary-batch-cancel": true,
+    onClick: batch.cancel,
+    disabled: batch.stopping,
+    className: button
+  }, text('common.cancel', 'Cancel')), !batch.running && batch.undo && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-glossary-batch-undo": true,
+    onClick: batch.undo,
+    className: button
+  }, text('glossary.batch_images.undo', 'Undo images for all words'))), /*#__PURE__*/React.createElement("p", {
+    id: statusId,
+    role: "status",
+    "aria-live": "polite",
+    "data-glossary-batch-status": true,
+    className: status ? 'mt-2 text-sm text-slate-800' : 'sr-only'
+  }, status), gated && /*#__PURE__*/React.createElement("div", {
+    id: noteId,
+    className: "mt-2 text-sm text-slate-700"
+  }, !imagesEnabled ? text('glossary.batch_images.ai_off', 'AI image generation is off. You can still change each image one at a time.') : typeof window.AlloAiSetupNotice === 'function' ? /*#__PURE__*/React.createElement(window.AlloAiSetupNotice, {
+    t: t,
+    kind: "images"
+  }) : aiDoor && aiDoor.title || text('glossary.batch_images.ai_blocked', 'AI image generation is unavailable right now.')), open && !gated && /*#__PURE__*/React.createElement("div", {
+    id: panelId,
+    className: "mt-3 space-y-3"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-slate-700"
+  }, text('glossary.batch_images.style_note', 'New and edited images use the current image style: {style}', {
+    style: styleLabel || text('glossary.batch_images.default_style', 'app default')
+  })), /*#__PURE__*/React.createElement("label", {
+    className: "flex min-h-11 items-center gap-2 text-sm font-semibold"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    "data-glossary-batch-include-chosen": true,
+    checked: includeChosen,
+    disabled: batch.running,
+    onChange: event => {
+      setIncludeChosen(event.target.checked);
+      setConfirm(null);
+    },
+    className: "h-5 w-5 accent-indigo-700"
+  }), text('glossary.batch_images.include_chosen', 'Include images I uploaded or chose')), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap gap-2"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-glossary-batch-action": "fill",
+    disabled: batch.running || !fillCount,
+    onClick: () => run('fill'),
+    className: button
+  }, text('glossary.batch_images.fill', 'Fill missing images ({count})', {
+    count: fillCount
+  })), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-glossary-batch-action": "regenerate",
+    disabled: batch.running || !imageCount,
+    onClick: () => ask('regenerate'),
+    className: button
+  }, text('glossary.batch_images.regenerate', 'Regenerate AI images ({count})', {
+    count: imageCount
+  }))), /*#__PURE__*/React.createElement("fieldset", {
+    className: "min-w-0 rounded-lg border border-indigo-200 bg-white/70 p-2"
+  }, /*#__PURE__*/React.createElement("legend", {
+    className: "px-1 text-sm font-bold"
+  }, text('glossary.batch_images.edit_all', 'Edit all images ({count})', {
+    count: imageCount
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-end gap-2"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-glossary-batch-action": "remove-words",
+    disabled: batch.running || !imageCount || editBlocked,
+    onClick: () => ask('edit', GLOSSARY_REMOVE_WORDS_INSTRUCTION),
+    className: button
+  }, text('glossary.batch_images.remove_words', 'Remove words')), /*#__PURE__*/React.createElement("label", {
+    className: "min-w-0 flex-1 text-sm font-semibold"
+  }, text('glossary.batch_images.custom_label', 'Or describe one change for every image'), /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    "data-glossary-batch-instruction": true,
+    value: instruction,
+    disabled: batch.running || editBlocked,
+    onChange: event => setInstruction(event.target.value),
+    className: "mt-1 min-h-11 w-full min-w-0 rounded border border-slate-400 bg-white px-2 text-sm text-slate-800 focus-visible:ring-2 focus-visible:ring-indigo-600"
+  })), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-glossary-batch-action": "edit",
+    disabled: batch.running || !imageCount || editBlocked || !instruction.trim(),
+    onClick: () => ask('edit', instruction.trim()),
+    className: button
+  }, text('glossary.batch_images.apply_edit', 'Apply to all images')))), confirm && /*#__PURE__*/React.createElement("div", {
+    role: "group",
+    "data-glossary-batch-confirm": true,
+    "aria-label": text('glossary.batch_images.confirm_label', 'Confirm images for all words'),
+    className: "rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-sm"
+  }, confirm.action === 'regenerate' ? text('glossary.batch_images.confirm_regenerate', 'Replace {count} images with new AI images in the current style? You can undo this afterwards.', {
+    count: imageCount
+  }) : text('glossary.batch_images.confirm_edit', 'Apply “{instruction}” to {count} images? You can undo this afterwards.', {
+    instruction: confirm.instruction,
+    count: imageCount
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "mt-2 flex flex-wrap gap-2"
+  }, /*#__PURE__*/React.createElement("button", {
+    ref: confirmRef,
+    type: "button",
+    "data-glossary-batch-confirm-yes": true,
+    onClick: () => run(confirm.action, confirm.instruction),
+    className: button
+  }, confirm.action === 'regenerate' ? text('glossary.batch_images.confirm_regenerate_yes', 'Replace images') : text('glossary.batch_images.confirm_edit_yes', 'Apply edit')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: closeConfirm,
+    className: button
+  }, text('common.cancel', 'Cancel'))))));
+}
+if (typeof window !== 'undefined') {
+  window.AlloModules = window.AlloModules || {};
+  window.AlloModules.GlossaryImageBatch = Object.freeze({
+    select: selectGlossaryBatchTerms,
+    run: runGlossaryImageBatch,
+    isRateLimitError: isGlossaryRateLimitError,
+    isAuthError: isGlossaryAuthError,
+    removeWordsInstruction: GLOSSARY_REMOVE_WORDS_INSTRUCTION
+  });
+}
 
 // A model field the prompt declares as text is not guaranteed to BE text, and React throws
 // "Objects are not valid as a React child" on anything else — which costs the whole panel, not
@@ -2486,6 +2999,123 @@ function buildFallbackVocabWorksheetHtml(title, entries) {
   }).join('') + '</ol>' : '') + '</section>';
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src \'self\' data:; script-src \'none\'">' + '<meta name="viewport" content="width=device-width,initial-scale=1">' + '<title>' + glossaryWsEscapeHtml(safeTitle) + ' — Vocabulary Worksheet</title>' + '<style>' + '@page{margin:0.6in;}*{box-sizing:border-box;}body{margin:0;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;background:#fff;line-height:1.45;}' + 'main{max-width:8.2in;margin:0 auto;}header{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px;}' + 'h1{font-size:20px;margin:0 0 8px;}h2{font-size:15px;margin:16px 0 6px;border-bottom:1px solid #333;padding-bottom:3px;}' + '.meta{display:flex;gap:24px;font-size:13px;}.meta span{flex:1;border-bottom:1px solid #111;padding-bottom:2px;}' + '.bank{border:1.5px solid #111;padding:10px 12px;margin:12px 0;font-size:13px;}.chip{display:inline-block;border:1px solid #333;padding:2px 8px;margin:2px 4px 2px 0;font-weight:600;}' + '.dir{margin:0 0 10px;font-size:13px;font-style:italic;}.sec{margin-bottom:18px;}' + '.match-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;}.col{margin:0;padding-left:20px;}.defs{list-style:none;padding-left:0;}.def-letter{font-weight:700;margin-right:4px;}' + '.col li,.list li{margin-bottom:8px;font-size:13.5px;}.blank-letter{display:inline-block;width:28px;border-bottom:1.5px solid #111;margin-right:6px;}' + '.blank-word{display:inline-block;width:130px;border-bottom:1.5px solid #111;margin:0 4px;}.write-line{border-bottom:1.5px solid #111;height:24px;margin-top:4px;}' + '.pic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}.pic-card{margin:0;border:1px solid #333;padding:10px;text-align:center;break-inside:avoid;}' + '.pic-num{text-align:left;font-weight:700;font-size:12px;}.pic-card img{max-width:100%;max-height:110px;object-fit:contain;filter:grayscale(100%);}' + '.answer-key{page-break-before:always;break-before:page;border-top:2px dashed #111;padding-top:16px;margin-top:28px;}' + '@media print{body{padding:0;}.answer-key{border-top:none;margin-top:0;padding-top:0;}}' + '</style></head><body><main>' + '<header><h1>' + glossaryWsEscapeHtml(safeTitle) + '</h1>' + '<div class="meta"><span>Name:</span><span>Date:</span></div></header>' + wordBankHtml + part1Html + clozeHtml + picHtml + keySection + '</main></body></html>';
 }
+
+// Fill the Gap (no AI): each word goes back into a sentence from the glossary's
+// own source passage, or the source sentence saved on the entry.
+var GLOSSARY_FILL_GAP_MINIMUM = 3;
+var GLOSSARY_FILL_GAP_SKIP_LINE = /^\s*(?:#{1,6}(?:\s|$)|\||<\/?(?:h[1-6]|table|tr)\b|(?:[-*_]\s*){3,}$)/i;
+function glossaryFillGapSentences(text) {
+  var prose = (typeof text === 'string' ? text : '').split('--- ENGLISH TRANSLATION ---')[0].replace(/\[\[CHART:[\s\S]*?\]\]/g, '\n').replace(/```[\s\S]*?```/g, '\n').replace(/<[^>]*>/g, ' ');
+  var sentences = [];
+  prose.split(/\r?\n/).forEach(function (raw) {
+    if (!raw.trim() || GLOSSARY_FILL_GAP_SKIP_LINE.test(raw)) return;
+    var line = raw.replace(/^\s*(?:>\s?)*(?:(?:[-+*]|\d+[.)])\s+)?/, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`~]+/g, '').replace(/(^|\s)_+|_+(?=\s|[.,;:!?)]|$)/g, '$1');
+    var parts;
+    try {
+      parts = Array.from(new Intl.Segmenter(undefined, {
+        granularity: 'sentence'
+      }).segment(line), function (s) {
+        return s.segment;
+      });
+    } catch (_) {
+      parts = line.match(/[^.!?。！？؟।]+[.!?。！？؟।]*["'”’)]*/gu) || [line];
+    }
+    parts.forEach(function (part) {
+      var sentence = part.trim().replace(/\s+/g, ' ');
+      if (sentence.split(' ').length >= 4 && sentence.length <= 300 && !/https?:\/\/|www\./i.test(sentence) && sentences.indexOf(sentence) < 0) sentences.push(sentence);
+    });
+  });
+  return sentences;
+}
+function glossaryFillGapTerm(term) {
+  return String(term || '').normalize('NFC').replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{M}\p{N}\s'’-]/gu, ' ').trim().replace(/\s+/g, ' ');
+}
+// Whole words, any case, plus simple inflections of the last word (-s, -es, -ed, -ing).
+function glossaryFillGapPattern(term) {
+  var clean = glossaryFillGapTerm(term);
+  if (!clean) return null;
+  var escape = function (value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  };
+  var words = clean.split(' ');
+  var last = words.pop().toLowerCase();
+  var forms = [last, last + 's', last + 'es', last + 'ed', last + 'd', last + 'ing'];
+  if (/e$/.test(last)) forms.push(last.slice(0, -1) + 'ing');
+  if (/[^aeiou]y$/.test(last)) forms.push(last.slice(0, -1) + 'ies', last.slice(0, -1) + 'ied');
+  if (/[^aeiou][aeiou][bdgklmnprt]$/.test(last)) forms.push(last + last.slice(-1) + 'ed', last + last.slice(-1) + 'ing');
+  forms = forms.filter(function (form, i) {
+    return forms.indexOf(form) === i;
+  }).sort(function (a, b) {
+    return b.length - a.length;
+  });
+  var head = words.map(escape).join('[\\s\\u00a0-]+');
+  var body = (head ? head + '[\\s\\u00a0-]+' : '') + '(?:' + forms.map(escape).join('|') + ')';
+  return new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])(' + body + ')(?=$|[^\\p{L}\\p{M}\\p{N}])', 'giu');
+}
+function glossaryFillGapSplit(sentence, pattern) {
+  var parts = [],
+    forms = [],
+    cursor = 0,
+    match;
+  pattern.lastIndex = 0;
+  while (match = pattern.exec(sentence)) {
+    var start = match.index + match[1].length;
+    parts.push(sentence.slice(cursor, start));
+    forms.push(match[2]);
+    cursor = start + match[2].length;
+  }
+  if (!forms.length) return null;
+  parts.push(sentence.slice(cursor));
+  return {
+    parts: parts,
+    forms: forms
+  };
+}
+function buildGlossaryFillGapItems(words, passage) {
+  var sentences = glossaryFillGapSentences(passage);
+  var used = [],
+    seen = [],
+    items = [];
+  (Array.isArray(words) ? words : []).forEach(function (word) {
+    var term = word && typeof word.term === 'string' ? glossaryFillGapTerm(word.term) : '';
+    var pattern = term && glossaryFillGapPattern(term);
+    if (!pattern || seen.indexOf(term.toLowerCase()) >= 0) return;
+    var find = function (list) {
+      return list.map(function (sentence) {
+        return {
+          sentence: sentence,
+          split: glossaryFillGapSplit(sentence, pattern)
+        };
+      }).filter(function (c) {
+        return c.split;
+      });
+    };
+    var candidates = find(sentences);
+    if (!candidates.length && typeof word.contextSentence === 'string') candidates = find(glossaryFillGapSentences(word.contextSentence));
+    candidates.sort(function (a, b) {
+      return (used.indexOf(a.sentence) >= 0) - (used.indexOf(b.sentence) >= 0) || a.sentence.length - b.sentence.length;
+    });
+    var pick = candidates[0];
+    if (!pick) return;
+    used.push(pick.sentence);
+    seen.push(term.toLowerCase());
+    items.push({
+      term: term,
+      sentence: pick.sentence,
+      parts: pick.split.parts,
+      forms: pick.split.forms
+    });
+  });
+  return items;
+}
+if (typeof window !== 'undefined') {
+  window.AlloModules = window.AlloModules || {};
+  window.AlloModules.GlossaryFillGap = Object.freeze({
+    sentences: glossaryFillGapSentences,
+    buildItems: buildGlossaryFillGapItems,
+    minimum: GLOSSARY_FILL_GAP_MINIMUM
+  });
+}
 function GlossaryView(props) {
   React.useEffect(function () {
     ensureGlossaryHoverStyles();
@@ -2774,6 +3404,19 @@ function GlossaryView(props) {
   var [activityBoardSize, setActivityBoardSize] = React.useState('standard');
   var [activitySessions, setActivitySessions] = React.useState({});
   var activityResourceKey = String(generatedContent?.type || '') + ':' + String(generatedContent?.id || '');
+  var glossaryImageBatch = useGlossaryImageBatch({
+    items: generatedContent?.data,
+    resourceKey: activityResourceKey,
+    onGenerate: handleGenerateTermImage,
+    onRefine: handleRefineGlossaryImage,
+    beginTask: props.beginGlossaryImageTask,
+    addToast: addToast,
+    t: t
+  });
+  React.useEffect(function () {
+    if (!isEditingGlossary) glossaryImageBatch.cancel();
+  }, [isEditingGlossary]);
+  var glossaryActiveImageStyle = String(glossaryImageStyle || '').trim() || String(universalImageStyle || '').trim();
   var activityWords = (activityScope === 'filtered' ? filteredGlossaryData : generatedContent?.data) || [];
   activityWords = (Array.isArray(activityWords) ? activityWords : []).filter(item => item && typeof item.term === 'string' && item.term.trim());
   var activityMemoryCount = activityWords.filter(item => typeof item.def === 'string' && item.def.trim() || item.image).length;
@@ -3120,6 +3763,27 @@ function GlossaryView(props) {
   });
   var glossaryToolsOpen = glossaryToolsState[0];
   var setGlossaryToolsOpen = glossaryToolsState[1];
+  var [fillGapOpen, setFillGapOpen] = React.useState(false);
+  var [fillGapItems, setFillGapItems] = React.useState([]);
+  var FillTheGapGame = window.AlloModules && window.AlloModules.FillTheGapGame || props.FillTheGapGame;
+  React.useEffect(function () {
+    setFillGapOpen(false);
+  }, [generatedContent && generatedContent.id]);
+  var fillGapPassage = glossaryToolsOpen.games ? relatedGlossarySourceText() : '';
+  var fillGapPoolKey = glossaryToolsOpen.games ? JSON.stringify(activityWords.map(function (word) {
+    return [word.term, word.contextSentence || ''];
+  })) : '';
+  var fillGapAvailable = React.useMemo(function () {
+    return glossaryToolsOpen.games ? buildGlossaryFillGapItems(activityWords, fillGapPassage) : [];
+  }, [fillGapPoolKey, fillGapPassage]);
+  var fillGapReady = fillGapAvailable.length >= GLOSSARY_FILL_GAP_MINIMUM;
+  function startFillGap() {
+    if (!fillGapReady) return;
+    startGlossaryActivity('fillGap', function (data) {
+      setFillGapItems(buildGlossaryFillGapItems(data, relatedGlossarySourceText()));
+      setFillGapOpen(true);
+    });
+  }
   var [isGlossaryExportsOpen, setIsGlossaryExportsOpen] = React.useState(false);
   var [vocabPacketNotice, setVocabPacketNotice] = React.useState('');
   var [vocabWorksheetNotice, setVocabWorksheetNotice] = React.useState('');
@@ -6703,7 +7367,27 @@ function GlossaryView(props) {
     }, t('glossary.scramble')), /*#__PURE__*/React.createElement("span", {
       id: "glossary-activity-scramble-help",
       className: "block text-xs font-normal leading-5 text-slate-600"
-    }, activityText('glossary.activities.scramble_help', 'Unscramble letters to practice spelling')))))), isTeacherMode && glossaryToolsOpen.teacher && /*#__PURE__*/React.createElement("div", {
+    }, activityText('glossary.activities.scramble_help', 'Unscramble letters to practice spelling')))), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "aria-label": activityText('glossary.activities.fill_gap', 'Fill the Gap'),
+      "data-help-key": "glossary_fill_gap",
+      "data-glossary-fill-gap": true,
+      disabled: !fillGapReady,
+      onClick: startFillGap,
+      "aria-describedby": "glossary-activity-fillGap-help",
+      className: gameCard
+    }, /*#__PURE__*/React.createElement(Pencil, {
+      size: 20,
+      className: "shrink-0",
+      "aria-hidden": "true"
+    }), " ", /*#__PURE__*/React.createElement("span", {
+      className: "min-w-0 space-y-1"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "block"
+    }, activityText('glossary.activities.fill_gap', 'Fill the Gap')), /*#__PURE__*/React.createElement("span", {
+      id: "glossary-activity-fillGap-help",
+      className: "block text-xs font-normal leading-5 text-slate-600"
+    }, fillGapReady ? activityText('glossary.activities.fill_gap_help', 'Put each word back into a sentence from the passage') : activityText('glossary.activities.fill_gap_needs', 'Needs at least 3 glossary words that appear in the passage')))))), isTeacherMode && glossaryToolsOpen.teacher && /*#__PURE__*/React.createElement("div", {
       role: "group",
       id: "glossary-teacher-tools",
       className: "rounded-lg border border-slate-300 bg-white p-3",
@@ -7347,7 +8031,22 @@ function GlossaryView(props) {
     playSound: playSound,
     onScoreUpdate: handleGameScoreUpdate,
     onGameComplete: handleGameCompletion
-  })), gameMode === 'wordsearch' && gameData && /*#__PURE__*/React.createElement("div", {
+  })), fillGapOpen && (FillTheGapGame ? /*#__PURE__*/React.createElement(ErrorBoundary, {
+    fallbackMessage: glossaryText('glossary.game_error', 'This activity ran into a problem. Close it and try again.')
+  }, /*#__PURE__*/React.createElement(FillTheGapGame, {
+    data: fillGapItems,
+    onClose: () => setFillGapOpen(false),
+    playSound: playSound,
+    onScoreUpdate: handleGameScoreUpdate,
+    onGameComplete: handleGameCompletion
+  })) : /*#__PURE__*/React.createElement("div", {
+    role: "status",
+    className: "rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900"
+  }, /*#__PURE__*/React.createElement("p", null, glossaryText('common.loading', 'Loading...')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "min-h-11 p-3 font-bold",
+    onClick: () => setFillGapOpen(false)
+  }, glossaryText('common.close', 'Close')))), gameMode === 'wordsearch' && gameData && /*#__PURE__*/React.createElement("div", {
     className: "mb-6 bg-white p-4 sm:p-6 rounded-xl border-2 border-teal-200 shadow-md animate-in motion-reduce:animate-none fade-in slide-in-from-top-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap justify-between items-center gap-2 mb-4 border-b border-slate-100 pb-2"
@@ -7547,7 +8246,12 @@ function GlossaryView(props) {
     role: "status",
     "aria-live": "polite",
     className: "sr-only"
-  }, isAddingTerm ? glossaryText('glossary.add_term_pending', 'Preparing the new glossary word…') : '')), isTeacherMode && (glossaryHealthCheck || isRunningHealthCheck) && activeView === 'glossary' && /*#__PURE__*/React.createElement("div", {
+  }, isAddingTerm ? glossaryText('glossary.add_term_pending', 'Preparing the new glossary word…') : '')), isEditingGlossary && /*#__PURE__*/React.createElement(GlossaryBatchImagesPanel, {
+    batch: glossaryImageBatch,
+    items: generatedContent?.data,
+    styleLabel: glossaryActiveImageStyle,
+    t: t
+  }), isTeacherMode && (glossaryHealthCheck || isRunningHealthCheck) && activeView === 'glossary' && /*#__PURE__*/React.createElement("div", {
     className: "mb-4 rounded-lg border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 shadow-sm overflow-hidden",
     "data-help-key": "glossary_health_check"
   }, /*#__PURE__*/React.createElement("div", {
@@ -7910,6 +8614,66 @@ function GlossaryView(props) {
       "aria-hidden": "true",
       className: "mr-1"
     }, item.emoji) : null, item.term), !isEditingGlossary && renderGlossaryDetails(item, false), /*#__PURE__*/React.createElement("div", {
+      role: "toolbar",
+      "aria-label": glossaryText('glossary.row_actions_aria', 'Actions for {term}', {
+        term: item.term || ''
+      }),
+      "data-glossary-term-actions": true,
+      className: "flex flex-wrap items-center justify-center gap-1"
+    }, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "aria-label": glossaryAudioActionLabel(`term-${idx}`, 'term', item.term),
+      title: glossaryAudioActionLabel(`term-${idx}`, 'term', item.term),
+      onClick: () => handleGlossarySpeak(item, 'term', item.term, `term-${idx}`, glossaryFieldLanguage(generatedContent, item, 'term')),
+      disabled: isGeneratingAudio && playingContentId !== `term-${idx}`,
+      className: `min-h-11 min-w-11 inline-flex items-center justify-center rounded-full transition-colors flex-shrink-0 ${playingContentId === `term-${idx}` ? 'text-red-700 bg-red-50' : 'text-slate-600 hover:text-indigo-600 hover:bg-indigo-50'}`,
+      "data-help-key": "glossary_speak_term"
+    }, playingContentId === `term-${idx}` && isGeneratingAudio ? /*#__PURE__*/React.createElement(RefreshCw, {
+      size: 14,
+      className: "animate-spin motion-reduce:animate-none",
+      "aria-hidden": "true"
+    }) : playingContentId === `term-${idx}` ? /*#__PURE__*/React.createElement(StopCircle, {
+      size: 14,
+      "aria-hidden": "true"
+    }) : /*#__PURE__*/React.createElement(Volume2, {
+      size: 14,
+      "aria-hidden": "true"
+    })),
+    // Pronounce button — opens the same phonics popup the simplified view uses
+    // (phonetic spelling + IPA + syllables + audio playback). Only rendered if
+    // the host wired handlePhonicsClick into the props.
+    handlePhonicsClick && (glossaryEnglishBase(generatedContent, item) || glossaryHasCustomPronunciation(item)) && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: ev => {
+        phonicsEntryRef.current = entryKey;
+        handlePhonicsClick(item.term, ev);
+      },
+      className: "group min-h-11 min-w-11 inline-flex items-center justify-center rounded-full px-1 flex-shrink-0",
+      "aria-label": (t('glossary.pronounce_term') || 'Pronounce') + ': ' + item.term,
+      title: t('glossary.pronounce_term_title') || 'Show pronunciation, IPA, and syllables',
+      "data-help-key": "glossary_pronounce_term"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "rounded-full border border-emerald-300 bg-white px-2.5 py-1 text-xs font-semibold leading-none text-emerald-800 transition-colors group-hover:bg-emerald-50 group-hover:text-emerald-900"
+    }, t('glossary.pronounce_term') || 'Pronounce')), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "aria-label": glossaryText('glossary.download_term_audio_aria', 'Download audio for term: {term}', {
+        term: item.term
+      }),
+      title: glossaryText('glossary.download_term_audio_aria', 'Download audio for term: {term}', {
+        term: item.term
+      }),
+      onClick: () => downloadGlossaryFieldAudio(item, 'term', item.term, `term-${idx}-audio`, `dl-term-${idx}`),
+      disabled: downloadingContentId === `dl-term-${idx}`,
+      className: "min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-indigo-600 rounded-full transition-colors",
+      "data-help-key": "glossary_download_audio"
+    }, downloadingContentId === `dl-term-${idx}` ? /*#__PURE__*/React.createElement(RefreshCw, {
+      size: 14,
+      className: "animate-spin motion-reduce:animate-none",
+      "aria-hidden": "true"
+    }) : /*#__PURE__*/React.createElement(Download, {
+      size: 14,
+      "aria-hidden": "true"
+    })), canEditGlossary && typeof props.handleMoveGlossaryItem === 'function' && [renderGlossaryMoveButton(item, idx, -1), renderGlossaryMoveButton(item, idx, 1)]), /*#__PURE__*/React.createElement("div", {
       className: "mt-1 px-1"
     }, item.image ? /*#__PURE__*/React.createElement("div", {
       className: "flex flex-col gap-2"
@@ -8003,66 +8767,7 @@ function GlossaryView(props) {
       onGenerate: handleGenerateTermImage,
       generating: !!(isGeneratingTermImage[entryKey] || isGeneratingTermImage[idx]),
       t: t
-    }), /*#__PURE__*/React.createElement("div", {
-      role: "toolbar",
-      "aria-label": glossaryText('glossary.row_actions_aria', 'Actions for {term}', {
-        term: item.term || ''
-      }),
-      className: "flex flex-wrap items-center justify-center gap-1  mt-1"
-    }, /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      "aria-label": glossaryAudioActionLabel(`term-${idx}`, 'term', item.term),
-      title: glossaryAudioActionLabel(`term-${idx}`, 'term', item.term),
-      onClick: () => handleGlossarySpeak(item, 'term', item.term, `term-${idx}`, glossaryFieldLanguage(generatedContent, item, 'term')),
-      disabled: isGeneratingAudio && playingContentId !== `term-${idx}`,
-      className: `min-h-11 min-w-11 inline-flex items-center justify-center rounded-full transition-colors flex-shrink-0 ${playingContentId === `term-${idx}` ? 'text-red-700 bg-red-50' : 'text-slate-600 hover:text-indigo-600 hover:bg-indigo-50'}`,
-      "data-help-key": "glossary_speak_term"
-    }, playingContentId === `term-${idx}` && isGeneratingAudio ? /*#__PURE__*/React.createElement(RefreshCw, {
-      size: 14,
-      className: "animate-spin motion-reduce:animate-none",
-      "aria-hidden": "true"
-    }) : playingContentId === `term-${idx}` ? /*#__PURE__*/React.createElement(StopCircle, {
-      size: 14,
-      "aria-hidden": "true"
-    }) : /*#__PURE__*/React.createElement(Volume2, {
-      size: 14,
-      "aria-hidden": "true"
-    })),
-    // Pronounce button — opens the same phonics popup the simplified view uses
-    // (phonetic spelling + IPA + syllables + audio playback). Only rendered if
-    // the host wired handlePhonicsClick into the props.
-    handlePhonicsClick && (glossaryEnglishBase(generatedContent, item) || glossaryHasCustomPronunciation(item)) && /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      onClick: ev => {
-        phonicsEntryRef.current = entryKey;
-        handlePhonicsClick(item.term, ev);
-      },
-      className: "text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full transition-colors flex-shrink-0 font-bold text-xs tracking-tight",
-      "aria-label": (t('glossary.pronounce_term') || 'Pronounce') + ': ' + item.term,
-      title: t('glossary.pronounce_term_title') || 'Show pronunciation, IPA, and syllables',
-      "data-help-key": "glossary_pronounce_term"
-    }, /*#__PURE__*/React.createElement("span", {
-      "aria-hidden": "true"
-    }, "/əˈ/")), /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      "aria-label": glossaryText('glossary.download_term_audio_aria', 'Download audio for term: {term}', {
-        term: item.term
-      }),
-      title: glossaryText('glossary.download_term_audio_aria', 'Download audio for term: {term}', {
-        term: item.term
-      }),
-      onClick: () => downloadGlossaryFieldAudio(item, 'term', item.term, `term-${idx}-audio`, `dl-term-${idx}`),
-      disabled: downloadingContentId === `dl-term-${idx}`,
-      className: "min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-indigo-600 rounded-full transition-colors",
-      "data-help-key": "glossary_download_audio"
-    }, downloadingContentId === `dl-term-${idx}` ? /*#__PURE__*/React.createElement(RefreshCw, {
-      size: 14,
-      className: "animate-spin motion-reduce:animate-none",
-      "aria-hidden": "true"
-    }) : /*#__PURE__*/React.createElement(Download, {
-      size: 14,
-      "aria-hidden": "true"
-    })), canEditGlossary && typeof props.handleMoveGlossaryItem === 'function' && [renderGlossaryMoveButton(item, idx, -1), renderGlossaryMoveButton(item, idx, 1)]))), /*#__PURE__*/React.createElement("td", {
+    }))), /*#__PURE__*/React.createElement("td", {
       role: "cell",
       "data-glossary-definition": true,
       className: "p-4 text-slate-700 align-middle text-start"
@@ -8138,15 +8843,59 @@ function GlossaryView(props) {
       rows: getRows(item.contextSentence, 45),
       className: "w-full bg-white border border-slate-300 rounded px-2 py-1 focus:ring-2 focus:ring-indigo-200 resize-y text-xs text-start"
     })))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+      className: "flex w-full items-start gap-1"
+    }, /*#__PURE__*/React.createElement("div", {
       "data-glossary-prose": true,
-      className: "w-full px-2 py-1 text-base text-slate-700 whitespace-pre-wrap text-start leading-relaxed",
+      className: "min-w-0 flex-1 px-2 py-1 text-base text-slate-700 whitespace-pre-wrap text-start leading-relaxed",
       dir: "auto"
     }, currentUiLanguage !== 'English' && /*#__PURE__*/React.createElement("span", _extends({}, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, item, 'term')), {
       className: "block font-bold text-indigo-900 text-xs mb-1 uppercase tracking-wide"
     }), item.term), /*#__PURE__*/React.createElement("span", _extends({
       "data-glossary-definition-text": true,
       className: "block text-start"
-    }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, item, 'definition'))), bt(item.def))), renderGlossaryExampleSentence(item, idx, entryKey, 'w-full border-t border-slate-200 px-2 pt-3 text-sm text-slate-700 text-start leading-relaxed', 'font-semibold text-indigo-800', {
+    }, glossaryLanguageAttrs(glossaryFieldLanguage(generatedContent, item, 'definition'))), bt(item.def))), /*#__PURE__*/React.createElement("div", {
+      role: "toolbar",
+      "aria-label": glossaryText('glossary.definition_actions_aria', 'Definition actions for {term}', {
+        term: item.term || ''
+      }),
+      "data-glossary-definition-actions": true,
+      className: "flex shrink-0 items-start gap-0.5"
+    }, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "aria-label": glossaryAudioActionLabel(`def-${idx}`, 'definition', item.term),
+      title: glossaryAudioActionLabel(`def-${idx}`, 'definition', item.term),
+      onClick: () => handleGlossarySpeak(item, 'definition', item.def, `def-${idx}`, glossaryFieldLanguage(generatedContent, item, 'definition')),
+      disabled: isGeneratingAudio && playingContentId !== `def-${idx}`,
+      className: `min-h-11 min-w-11 inline-flex items-center justify-center rounded-full transition-colors flex-shrink-0 ${playingContentId === `def-${idx}` ? 'text-red-700 bg-red-50' : 'text-slate-600 hover:text-indigo-600 hover:bg-indigo-50'}`
+    }, playingContentId === `def-${idx}` && isGeneratingAudio ? /*#__PURE__*/React.createElement(RefreshCw, {
+      size: 14,
+      className: "animate-spin motion-reduce:animate-none",
+      "aria-hidden": "true"
+    }) : playingContentId === `def-${idx}` ? /*#__PURE__*/React.createElement(StopCircle, {
+      size: 14,
+      "aria-hidden": "true"
+    }) : /*#__PURE__*/React.createElement(Volume2, {
+      size: 14,
+      "aria-hidden": "true"
+    })), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "aria-label": glossaryText('glossary.download_definition_audio_aria', 'Download definition audio for {term}', {
+        term: item.term
+      }),
+      title: glossaryText('glossary.download_definition_audio_aria', 'Download definition audio for {term}', {
+        term: item.term
+      }),
+      onClick: () => downloadGlossaryFieldAudio(item, 'definition', glossarySpeechText(item, 'definition', item.def), `def-${idx}-audio`, `dl-def-${idx}`),
+      disabled: downloadingContentId === `dl-def-${idx}`,
+      className: "min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-indigo-600 rounded-full transition-colors"
+    }, downloadingContentId === `dl-def-${idx}` ? /*#__PURE__*/React.createElement(RefreshCw, {
+      size: 14,
+      className: "animate-spin motion-reduce:animate-none",
+      "aria-hidden": "true"
+    }) : /*#__PURE__*/React.createElement(Download, {
+      size: 14,
+      "aria-hidden": "true"
+    })))), renderGlossaryExampleSentence(item, idx, entryKey, 'w-full border-t border-slate-200 px-2 pt-3 text-sm text-slate-700 text-start leading-relaxed', 'font-semibold text-indigo-800', {
       showGenerateButton: true
     }), renderGlossaryContextSentence(item, 'w-full border-t border-slate-200 px-2 pt-3 text-sm text-slate-600 text-start leading-relaxed', 'font-semibold text-slate-700')), glossaryStudyActive && /*#__PURE__*/React.createElement("div", {
       className: "print:hidden flex flex-wrap items-center justify-center gap-2"
@@ -8165,7 +8914,7 @@ function GlossaryView(props) {
         onClick: () => markGlossaryStudy(entryKey, 'review'),
         className: 'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-amber-700 ' + (mark === 'review' ? 'border-amber-700 bg-amber-700 text-white' : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100')
       }, "↺ ", glossaryText('glossary.study_review', 'Review again')));
-    })()), /*#__PURE__*/React.createElement("div", {
+    })()), (isEditingGlossary || glossaryStudyActive && !glossaryRevealedKeys.has(entryKey)) && /*#__PURE__*/React.createElement("div", {
       role: "toolbar",
       "aria-label": glossaryText('glossary.definition_actions_aria', 'Definition actions for {term}', {
         term: item.term || ''
@@ -8337,7 +9086,7 @@ function GlossaryView(props) {
       "data-help-key": "glossary_etymology_info"
     }, /*#__PURE__*/React.createElement("summary", {
       className: "cursor-pointer text-indigo-700 font-medium hover:text-indigo-900 select-none"
-    }, "📜 ", t('glossary.etymology_label') || 'Word roots'), (() => {
+    }, t('glossary.etymology_label') || 'Word roots'), (() => {
       const etyMap = item.etymologyByLang && typeof item.etymologyByLang === 'object' ? item.etymologyByLang : null;
       const origin = glossaryWordOrigin(item, glossaryFieldLanguage(generatedContent, item, 'definition'));
       const displayLang = origin.language;

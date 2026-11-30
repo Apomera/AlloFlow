@@ -53,6 +53,18 @@
       '[data-baking-theme] .bk-bar-sheen { animation: bkBarSheen 3.2s ease-in-out infinite; }',
       '[data-baking-theme] .bk-gel-wave { transform-box: fill-box; transform-origin: center; animation: bkGelWave 3.8s ease-in-out infinite; }',
       '[data-baking-theme] .bk-skillet-sheen { position: relative; overflow: hidden; }',
+      // On one-column (phone) layouts a live picture goes above the sliders that drive it.
+      // High contrast paints every button black with the same amber border, so a pressed toggle
+      // also gets a thick inner ring and an underline (round 2): a cue that is not color.
+      '.theme-contrast [data-baking-theme] button[aria-pressed="true"], [data-baking-theme="contrast"] button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #00ff00 !important; text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 3px !important; }',
+      // Picture text stays 12 px or more however narrow the box gets (round 2). The pictures
+      // scale with their box, and the host's dark shell adds 40 px of padding on a phone.
+      '[data-baking-theme] .bk-cq { container-type: inline-size; }',
+      '@container (max-width: 277px) { [data-baking-theme] .bk-cq svg text[font-size="13"] { font-size: 14px; } [data-baking-theme] .bk-cq svg text[font-size="14"] { font-size: 15px; } [data-baking-theme] .bk-cq svg text[font-size="15"] { font-size: 16px; } }',
+      '@container (max-width: 258px) { [data-baking-theme] .bk-cq svg text[font-size="13"] { font-size: 15px; } [data-baking-theme] .bk-cq svg text[font-size="14"] { font-size: 16px; } [data-baking-theme] .bk-cq svg text[font-size="15"] { font-size: 17px; } }',
+      '@container (max-width: 240px) { [data-baking-theme] .bk-cq svg text[font-size="13"] { font-size: 16px; } [data-baking-theme] .bk-cq svg text[font-size="14"] { font-size: 17px; } [data-baking-theme] .bk-cq svg text[font-size="15"] { font-size: 18px; } }',
+      '[data-baking-theme] .bk-picture-first { order: -1; }',
+      '@media (min-width: 1024px) { [data-baking-theme] .bk-picture-first { order: 0; } }',
       '[data-baking-theme] .bk-skillet-sheen::after { content: ""; position: absolute; inset: -10%; background: linear-gradient(112deg, transparent 32%, rgba(254,243,199,0.52) 50%, transparent 68%); transform: translateX(-110%); animation: bkCrustSheenSweep 3.8s ease-in-out infinite; pointer-events: none; }',
       '@media (prefers-reduced-motion: reduce) { [data-baking-theme] .bk-co2-float, [data-baking-theme] .bk-micro-bubble, [data-baking-theme] .bk-convection, [data-baking-theme] .bk-steam-drift, [data-baking-theme] .bk-oven-glow, [data-baking-theme] .bk-crust-sheen, [data-baking-theme] .bk-gluten-tensile, [data-baking-theme] .bk-crosslink-pulse, [data-baking-theme] .bk-beacon, [data-baking-theme] .bk-droplet-float, [data-baking-theme] .bk-lecithin-dash, [data-baking-theme] .bk-kinetic-trace, [data-baking-theme] .bk-bar-sheen, [data-baking-theme] .bk-gel-wave, [data-baking-theme] .bk-skillet-sheen::after { animation: none !important; transition: none !important; } [data-baking-theme] .bk-crust-sheen, [data-baking-theme] .bk-skillet-sheen::after { opacity: 0 !important; } }',
       '[data-baking-reduced-motion="true"] .bk-co2-float, [data-baking-reduced-motion="true"] .bk-micro-bubble, [data-baking-reduced-motion="true"] .bk-convection, [data-baking-reduced-motion="true"] .bk-steam-drift, [data-baking-reduced-motion="true"] .bk-oven-glow, [data-baking-reduced-motion="true"] .bk-crust-sheen, [data-baking-reduced-motion="true"] .bk-gluten-tensile, [data-baking-reduced-motion="true"] .bk-crosslink-pulse, [data-baking-reduced-motion="true"] .bk-beacon, [data-baking-reduced-motion="true"] .bk-droplet-float, [data-baking-reduced-motion="true"] .bk-lecithin-dash, [data-baking-reduced-motion="true"] .bk-kinetic-trace, [data-baking-reduced-motion="true"] .bk-bar-sheen, [data-baking-reduced-motion="true"] .bk-gel-wave, [data-baking-reduced-motion="true"] .bk-skillet-sheen::after { animation: none !important; transition: none !important; }',
@@ -2276,6 +2288,1374 @@
 
   window.BakingSciencePure = BAKING_SCIENCE_ENGINE;
 
+  // <bk-visuals-block>
+
+  // ═══════════════════════════════════════════
+  // VISUAL SIMULATIONS (visuals pass 2026-11-29)
+  // Pure scene geometry + small stage components. Every scene is a pure function
+  // of (engine model output, progress 0..1). The frame at progress 1 IS the settled
+  // picture, so an animation can only replay an outcome the model already produced.
+  // No random numbers and no clock in here: frames must be repeatable.
+  // ═══════════════════════════════════════════
+  var BAKING_VISUALS = (function() {
+    var E = BAKING_SCIENCE_ENGINE;
+    function clamp01(v) { return !(v > 0) ? 0 : (v > 1 ? 1 : v); }
+    function ease(v) { v = clamp01(v); return v * v * (3 - 2 * v); }
+    function lerp(a, b, k) { return a + (b - a) * k; }
+    function rnd(i, salt) { var x = Math.sin((i + 1) * 12.9898 + (salt + 1) * 78.233) * 43758.5453; return x - Math.floor(x); }
+    function r1(v) { return Math.round(v * 10) / 10; }
+
+    // ── Leavening: mixing cup ──
+    // Lift scale: batter starts at startY (0% lift) and reaches fullY at 100% lift.
+    var CUP = { x0: 52, x1: 172, top: 26, bottom: 206, startY: 166, fullY: 46 };
+    var LEAVEN_MS = { fizz: 3400, noacid: 2200, double: 5200, yeast: 6400 };
+    function leavenKind(model) {
+      var base = model && model.base, acid = model && model.acid;
+      if (!base || base.id === 'baking_soda') return (acid && acid.strength > 0) ? 'fizz' : 'noacid';
+      if (base.id === 'baking_powder') return 'double';
+      return 'yeast';
+    }
+    // Share of the final gas made by progress p. Shapes only: fast fizz, two bursts, steady.
+    function leavenRise(kind, p) {
+      var q = clamp01(p);
+      if (kind === 'double') {
+        if (q < 0.3) return 0.5 * ease(q / 0.3);
+        if (q < 0.48) return 0.5;
+        return 0.5 + 0.5 * ease((q - 0.48) / 0.3);
+      }
+      if (kind === 'yeast') return clamp01(q / 0.78);
+      return 1 - Math.pow(1 - clamp01(q / 0.72), 2.4);
+    }
+    function leavenPhase(kind, p) {
+      if (p >= 1) return 'done';
+      if (kind === 'noacid') return 'noacid';
+      if (kind === 'double') return p < 0.3 ? 'burst1' : (p < 0.48 ? 'rest' : 'burst2');
+      if (kind === 'yeast') return 'slow';
+      return 'fizz';
+    }
+    function leavenBirth(kind, u) {
+      var lo = 0, hi = 1;
+      for (var i = 0; i < 14; i++) { var mid = (lo + hi) / 2; if (leavenRise(kind, mid) >= u) hi = mid; else lo = mid; }
+      return hi;
+    }
+    function leavenScene(model, p) {
+      var q = clamp01(p);
+      var kind = leavenKind(model);
+      var yieldPct = Math.max(0, Math.min(100, Math.round(Number(model && model.yieldPct) || 0)));
+      var over = !!(model && model.overLeavened);
+      var rise = leavenRise(kind, q);
+      var lift = yieldPct * rise;
+      var levelY = CUP.startY - (lift / 100) * (CUP.startY - CUP.fullY);
+      var floorY = CUP.bottom - 7;
+      var total = Math.round(yieldPct / 100 * 30);
+      var bubbles = [];
+      for (var i = 0; i < total; i++) {
+        var age = q - leavenBirth(kind, (i + 0.5) / total);
+        if (age < 0) continue;
+        var r = (2.6 + rnd(i, 5) * 3.2) * (over ? 1.5 : 1) * (0.35 + 0.65 * clamp01(age / 0.12));
+        var restY = floorY - (0.06 + rnd(i, 3) * 0.88) * (floorY - levelY);
+        var y = lerp(floorY, restY, ease(age / 0.2));
+        y = Math.min(CUP.bottom - r - 2, Math.max(levelY + r + 2, y));
+        bubbles.push({ x: r1(CUP.x0 + 11 + rnd(i, 1) * (CUP.x1 - CUP.x0 - 22)), y: r1(y), r: r1(r) });
+      }
+      var grains = [];
+      for (var g = 0; g < 9; g++) {
+        grains.push({ x: r1(CUP.x0 + 14 + rnd(g, 11) * (CUP.x1 - CUP.x0 - 28)), y: r1(CUP.bottom - 6 - rnd(g, 13) * (kind === 'yeast' ? 24 : 9)) });
+      }
+      var dome = over ? (q < 0.86 ? 10 * rise : lerp(10, -6, (q - 0.86) / 0.14)) : Math.min(10, lift * 0.12);
+      return {
+        kind: kind, phase: leavenPhase(kind, q), p: q, yieldPct: yieldPct, over: over, rise: rise,
+        liftPct: lift, co2Now: Math.round(lift), levelY: r1(levelY), dome: r1(dome),
+        bubbles: bubbles, bubbleTotal: total, grains: grains,
+        grainOpacity: (kind === 'noacid' || kind === 'yeast') ? 1 : r1(1 - rise),
+        heatOn: kind === 'double' && q >= 0.48, pops: over && rise >= 0.95
+      };
+    }
+    // Baked slice: its tier comes straight from the model's verdict key.
+    function crumbSpec(model) {
+      var yieldPct = Math.max(0, Math.min(100, Math.round(Number(model && model.yieldPct) || 0)));
+      var key = String((model && model.verdictKey) || '');
+      var at = key.indexOf('verdict_');
+      var tier = at !== -1 ? key.slice(at + 8) : 'flat';
+      var over = tier === 'over';
+      var count = over ? 9 : Math.round(yieldPct / 100 * 20);
+      var holes = [];
+      for (var i = 0; i < count; i++) {
+        holes.push({ fx: r1(0.1 + rnd(i, 21) * 0.8), fy: r1(0.1 + rnd(i, 23) * 0.8), r: r1(over ? 4 + rnd(i, 25) * 2.6 : 1.4 + (yieldPct / 100) * 1.6 + rnd(i, 25) * 1.4) });
+      }
+      return { tier: tier, over: over, height: Math.round(18 + yieldPct * 0.5), dome: over ? 0 : Math.round(Math.min(8, yieldPct * 0.09)), dip: over ? 14 : 0, holes: holes };
+    }
+
+    // ── Gluten: strand network + stretch test ──
+    var GLU = { W: 300, top: 8, bottom: 128, x0: 14, x1: 286, PTS: 40 };
+    var GLUTEN_MS = 5600;
+    function glutenRunState(p, knead) {
+      var q = clamp01(p);
+      if (q >= 1) return { kneadQ: 1, stretchQ: 1, phase: 'done' };
+      // No kneading to replay: the whole run is the stretch test.
+      if (!(Number(knead) > 0)) return { kneadQ: 1, stretchQ: q, phase: q >= 1 ? 'done' : 'stretch' };
+      return { kneadQ: clamp01(q / 0.6), stretchQ: clamp01((q - 0.68) / 0.32), phase: q >= 1 ? 'done' : (q < 0.6 ? 'knead' : (q < 0.68 ? 'rest' : 'stretch')) };
+    }
+    function glutenScene(model) {
+      var m = model || {};
+      var n = Math.max(1, Math.min(12, Math.round(Number(m.strandCount) || 3)));
+      var kf = clamp01(Number(m.kneadFactor));
+      var over = (Number(m.knead) || 0) > 15;
+      var align = over ? 1 : ease((kf - 0.1) / 0.9);
+      var tornCount = over ? Math.max(1, Math.round(n * clamp01(1 - kf))) : 0;
+      var amp = Math.max(0, Number(m.amplitude) || 0) * 0.3;
+      var rows = (GLU.bottom - GLU.top - 16) / n;
+      var order = [];
+      for (var oi = 0; oi < n; oi++) order.push(oi);
+      order.sort(function(a, b) { return rnd(a, 41) - rnd(b, 41); });
+      var strands = [];
+      for (var i = 0; i < n; i++) {
+        var rowY = GLU.top + 8 + (i + 0.5) * rows;
+        // Unkneaded proteins sit in loose coils, spread over the field (golden-ratio spacing, no clumps).
+        var fxs = (0.31 + i * 0.618) % 1, fys = (0.17 + i * 0.382) % 1;
+        var cx = 40 + fxs * (GLU.W - 80), cy = GLU.top + 34 + fys * (GLU.bottom - GLU.top - 68);
+        var phi = rnd(i, 35) * 6.283, turns = 1.3 + rnd(i, 37) * 0.7;
+        var pts = [];
+        for (var j = 0; j < GLU.PTS; j++) {
+          var s = j / (GLU.PTS - 1);
+          var ax = GLU.x0 + s * (GLU.x1 - GLU.x0);
+          var ay = rowY + Math.sin(s * 12.566 + i * 0.7) * amp;
+          var rad = 9 + 17 * s;
+          var tx = cx + Math.cos(phi + s * 6.283 * turns) * rad;
+          var ty = cy + Math.sin(phi + s * 6.283 * turns) * rad * 0.8;
+          pts.push([r1(lerp(tx, ax, align)), r1(lerp(ty, ay, align))]);
+        }
+        var torn = order.indexOf(i) < tornCount;
+        strands.push({ pts: pts, torn: torn, gap: torn ? Math.round((GLU.PTS - 1) * (0.25 + rnd(i, 43) * 0.5)) : -1 });
+      }
+      var linkCount = n > 1 ? Math.max(0, Math.round(Number(m.crosslinkCount) || 0)) : 0;
+      var inGap = function(st, j) { return st.torn && Math.abs(j - st.gap) <= 1; };
+      var links = [];
+      for (var k = 0; k < linkCount; k++) {
+        var a = (k * 3 + n) % (n - 1);
+        var ja = Math.round((0.06 + rnd(k, 51) * 0.88) * (GLU.PTS - 1));
+        for (var tries = 0; tries < GLU.PTS && inGap(strands[a], ja); tries++) ja = (ja + 3) % GLU.PTS;
+        var pa = strands[a].pts[ja], best = null, bestD = Infinity;
+        // Lined-up strands link to their neighbor, short and upright. Loose coils link to whichever
+        // other strand is closest, so a link is always a short bridge and never a long line.
+        for (var sb = 0; sb < n; sb++) {
+          if (sb === a || (align > 0.6 && sb !== a + 1)) continue;
+          for (var jb = 0; jb < GLU.PTS; jb++) {
+            if (inGap(strands[sb], jb)) continue;
+            if (align > 0.6 && Math.abs(jb - ja) > 4) continue;
+            var pb = strands[sb].pts[jb];
+            var dd = (pb[0] - pa[0]) * (pb[0] - pa[0]) + (pb[1] - pa[1]) * (pb[1] - pa[1]);
+            if (dd >= 9 && dd < bestD) { bestD = dd; best = pb; }
+          }
+        }
+        if (best) links.push({ x1: pa[0], y1: pa[1], x2: best[0], y2: best[1] });
+      }
+      var dropCount = Math.max(0, Math.round((Number(m.hydration) || 0) / 10));
+      var drops = [];
+      for (var d = 0; d < dropCount; d++) drops.push({ x: r1(22 + rnd(d, 71) * (GLU.W - 44)), y: r1(GLU.top + 10 + rnd(d, 73) * (GLU.bottom - GLU.top - 20)) });
+      return { strands: strands, links: links, drops: drops, strandCount: n, linkCount: links.length, tornCount: tornCount, align: align };
+    }
+    // Stretch test: the grip travels along a 0..100 ruler and the dough tears at the network score.
+    var STRETCH = { x0: 40, x1: 280, y: 176 };
+    function stretchScene(strength, q) {
+      var s = Math.max(0, Math.min(100, Math.round(Number(strength) || 0)));
+      var qq = clamp01(q);
+      var reach = (s / 100) * qq;
+      var span = STRETCH.x1 - STRETCH.x0;
+      return { score: s, reach: reach, gripX: r1(STRETCH.x0 + reach * span), tearX: r1(STRETCH.x0 + (s / 100) * span), torn: qq >= 1 && s < 100, thick: r1(Math.max(3, 18 / (1 + 2.4 * reach))) };
+    }
+
+    // ── Emulsion: jar that gets shaken ──
+    var JAR = { x0: 30, x1: 150, top: 46, bottom: 188, COLS: 5, ROWS: 6 };
+    var EMULSION_MS = 4200;
+    function emulsionScene(model, p) {
+      var m = model || {};
+      var q = clamp01(p);
+      var status = m.status === 'stable' ? 'stable' : (m.status === 'broken' ? 'broken' : 'mixing');
+      var total = Number(m.total) || 0;
+      var H = JAR.bottom - JAR.top, W = JAR.x1 - JAR.x0;
+      var oilH = total > 0 ? H * (Number(m.oilPct) || 0) / 100 : 0;
+      var yolkH = total > 0 ? H * (Number(m.yolkPct) || 0) / 100 : 0;
+      var waterH = total > 0 ? Math.max(0, H - oilH - yolkH) : 0;
+      var shaking = q < 0.42;
+      var shake = shaking ? q / 0.42 : 1;
+      var settle = shaking ? 0 : (q - 0.42) / 0.58;
+      var angle = shaking ? Math.sin(shake * 6.283 * 3) * 7 * Math.sin(shake * 3.1416) : 0;
+      var n = total > 0 ? Math.round((Number(m.oilPct) || 0) / 100 * 26) : 0;
+      var finalR = status === 'stable' ? 4.2 : 6.4;
+      var layerAlpha = (status === 'broken' && !shaking) ? ease((settle - 0.25) / 0.75) : (shaking ? 1 - ease(shake / 0.7) : 0);
+      var cw = W / JAR.COLS, ch = H / JAR.ROWS;
+      var drops = [];
+      for (var i = 0; i < n; i++) {
+        var cell = (i * 7) % (JAR.COLS * JAR.ROWS);
+        var gx = JAR.x0 + ((cell % JAR.COLS) + 0.5) * cw + (rnd(i, 61) - 0.5) * 8;
+        var gy = JAR.top + (Math.floor(cell / JAR.COLS) + 0.5) * ch + (rnd(i, 63) - 0.5) * 7;
+        var sy = JAR.top + 7 + rnd(i, 65) * Math.max(2, oilH - 14);
+        var x = gx, y = gy, r = finalR, alpha = 1, coat = 0;
+        if (shaking) {
+          y = lerp(sy, gy, ease(shake)); r = lerp(8, 6.4, shake); alpha = ease(shake / 0.5);
+          x = gx + Math.sin(shake * 18 + i) * 3 * (1 - shake);
+        } else if (status === 'broken') {
+          y = lerp(gy, sy, ease(settle / 0.8)); r = lerp(6.4, 9, settle); alpha = 1 - ease((settle - 0.4) / 0.6);
+        } else {
+          r = lerp(6.4, finalR, ease(settle)); coat = m.hasLecithin ? ease(settle / 0.6) : 0;
+        }
+        drops.push({ x: r1(x), y: r1(y), r: r1(r), alpha: r1(alpha), coat: r1(coat) });
+      }
+      return {
+        status: status, empty: total <= 0, phase: q >= 1 ? 'done' : (shaking ? 'shake' : 'settle'),
+        angle: r1(angle), layerAlpha: r1(layerAlpha), oilH: r1(oilH), yolkH: r1(yolkH), waterH: r1(waterH),
+        drops: drops, dropTotal: n, cream: status === 'stable' ? r1(ease(settle)) : 0, hasLecithin: !!m.hasLecithin
+      };
+    }
+
+    // ── Browning: the cook replayed minute by minute through the engine ──
+    var BROWNING_MS = 4600;
+    function browningFrame(foodId, tempF, minutes, dry, q) {
+      var mins = E.clampNumber(minutes, 0, 20, 5);
+      return E.computeBrowningBalance(foodId, tempF, mins * clamp01(q), dry);
+    }
+    function browningStrip(foodId, tempF, minutes, dry) {
+      var mins = E.clampNumber(minutes, 0, 20, 5);
+      var steps = mins > 0 ? 4 : 0;
+      var out = [];
+      for (var i = 0; i <= steps; i++) {
+        var mm = steps ? mins * i / steps : 0;
+        var f = E.computeBrowningBalance(foodId, tempF, mm, dry);
+        out.push({ minute: Math.round(mm * 10) / 10, q: steps ? i / steps : 1, color: f.foodColor, totalBrown: f.totalBrown, isBurnt: f.isBurnt, isPerfect: f.isPerfect });
+      }
+      return out;
+    }
+    // Rate against temperature, sampled from the engine so the curve cannot drift from the numbers.
+    function browningRateCurve(foodId, minutes, dry) {
+      var pts = [];
+      for (var tF = 150; tF <= 450; tF += 5) {
+        var f = E.computeBrowningBalance(foodId, tF, minutes, dry);
+        pts.push({ t: tF, m: f.maillardRate, c: f.caramelRate, b: f.burnRate });
+      }
+      return pts;
+    }
+
+    // ── Oven: what the cut loaf shows at this temperature (thresholds come from OVEN_EVENTS) ──
+    function ovenLoafSpec(model) {
+      var m = model || {};
+      var temps = (Array.isArray(m.reached) ? m.reached : []).map(function(e) { return e.temp; });
+      var has = function(tf) { return temps.indexOf(tf) !== -1; };
+      return {
+        butterMelted: has(90), yeastAlive: !has(140), proteinSet: has(160), crumbSet: has(180),
+        steam: !!m.hasSteam, smoke: !!m.hasSmoke,
+        crust: has(400) ? 'burnt' : (has(340) ? 'deep' : (has(310) ? 'golden' : (has(285) ? 'firm' : 'pale'))),
+        rise: Math.max(0, Math.min(18, Number(m.domeRise) || 0)), crustColor: m.foodColor || '#fef3c7'
+      };
+    }
+
+    // ── Caramel Discovery: a map of the student's OWN logged observations (never the model) ──
+    var CMAP = { x0: 44, x1: 286, y0: 150, y1: 22, STAGES: ['raw', 'light', 'perfect', 'burnt'] };
+    function caramelMapXY(tempF, minutes) {
+      return {
+        x: r1(CMAP.x0 + (Math.max(200, Math.min(400, tempF)) - 200) / 200 * (CMAP.x1 - CMAP.x0)),
+        y: r1(CMAP.y0 - Math.max(0, Math.min(15, minutes)) / 15 * (CMAP.y0 - CMAP.y1))
+      };
+    }
+    function caramelMapPoints(log) {
+      var out = [];
+      (Array.isArray(log) ? log : []).forEach(function(o) {
+        if (!o || typeof o !== 'object') return;
+        if (typeof o.t !== 'number' || !isFinite(o.t) || typeof o.m !== 'number' || !isFinite(o.m)) return;
+        if (CMAP.STAGES.indexOf(o.stage) === -1) return;
+        var xy = caramelMapXY(o.t, o.m);
+        var wet = o.w === 'wet';
+        // Dry sits a little left and wet a little right, so the same settings logged both ways stay visible.
+        out.push({ x: r1(xy.x + (wet ? 6 : -6)), y: xy.y, stage: o.stage, wet: wet });
+      });
+      return out;
+    }
+
+    // ── Bake Diagnosis: which picture each case gets (round 2). A picture shows only the symptom
+    // the case already states in words, never the cause. Every label is a phrase quoted from the
+    // symptom text ("on" says whether it marks the expected outline or the student's bake).
+    var SYMPTOM_SCENES = {
+      flat_cookies:      { kind: 'cookie_spread', marks: [{ text: 'spread', on: 'actual' }, { text: 'thin and flat', on: 'actual' }] },
+      bread_no_rise:     { kind: 'dough_rise',    marks: [{ text: 'barely rose', on: 'actual' }, { text: '2 hours', on: 'actual' }] },
+      dense_cake:        { kind: 'crumb', shape: 'cake',    expected: 'open',  actual: 'tight', marks: [{ text: 'dense, rubbery', on: 'actual' }] },
+      custard_curdled:   { kind: 'custard',       marks: [{ text: 'watery liquid', on: 'actual' }, { text: 'lumps', on: 'actual' }] },
+      mayo_broke:        { kind: 'split_jar',     marks: [{ text: 'oil', on: 'actual' }, { text: 'watery', on: 'actual' }] },
+      tough_pancakes:    { kind: 'crumb', shape: 'pancake', expected: 'open',  actual: 'tight', marks: [{ text: 'fluffy', on: 'expected' }, { text: 'tough', on: 'actual' }] },
+      huge_holes:        { kind: 'crumb', shape: 'loaf',    expected: 'even',  actual: 'giant', marks: [{ text: 'even crumb', on: 'expected' }, { text: 'gigantic holes', on: 'actual' }] },
+      cake_peak:         { kind: 'peak',          marks: [{ text: 'pointed peak', on: 'actual' }, { text: 'cracks', on: 'actual' }] },
+      caramel_burned:    { kind: 'caramel',       marks: [{ text: 'amber', on: 'expected' }, { text: 'black', on: 'actual' }, { text: 'burnt', on: 'actual' }] },
+      cakey_brownies:    { kind: 'crumb', shape: 'brownie', expected: 'tight', actual: 'open',  marks: [{ text: 'fudgy and dense', on: 'expected' }, { text: 'cakey and airy', on: 'actual' }] },
+      souffle_collapsed: { kind: 'souffle',       marks: [{ text: 'rose', on: 'expected' }, { text: 'collapsed', on: 'actual' }] },
+      cookies_puffy:     { kind: 'cookie_puffy',  marks: [{ text: 'puffy', on: 'actual' }, { text: 'pale', on: 'actual' }] }
+    };
+    function symptomScene(scenarioId) {
+      return (typeof scenarioId === 'string' && _hasOwn.call(SYMPTOM_SCENES, scenarioId)) ? SYMPTOM_SCENES[scenarioId] : null;
+    }
+    // Crumb holes for a slice box. 'open' / 'even' = many medium holes, 'tight' = few tiny ones,
+    // 'giant' = three huge holes in an otherwise tight crumb. Repeatable: no random numbers.
+    function crumbHoles(x0, y0, x1, y1, mode, salt) {
+      var out = [];
+      var w = x1 - x0, hgt = y1 - y0;
+      if (mode === 'giant') {
+        var big = [[0.28, 0.42, 15], [0.66, 0.36, 13], [0.5, 0.72, 11]];
+        big.forEach(function(b) { out.push({ x: r1(x0 + b[0] * w), y: r1(y0 + b[1] * hgt), rx: b[2] * 1.15, ry: b[2], big: true }); });
+      }
+      var tight = mode === 'tight' || mode === 'giant';
+      var cols = tight ? 6 : 5, rows = tight ? (hgt > 40 ? 4 : 2) : (hgt > 40 ? 3 : 1);
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var i = r * cols + c;
+          var hx = x0 + (c + 0.5) / cols * w + (rnd(i, salt) - 0.5) * (w / cols) * 0.5;
+          var hy = y0 + (r + 0.5) / rows * hgt + (rnd(i, salt + 1) - 0.5) * (hgt / rows) * 0.4;
+          var rr = tight ? 1.3 + rnd(i, salt + 2) * 0.7 : 3.6 + rnd(i, salt + 2) * 2.2;
+          if (mode === 'giant' && out.some(function(o) { return o.big && Math.abs(o.x - hx) < o.rx + 4 && Math.abs(o.y - hy) < o.ry + 4; })) continue;
+          rr = Math.min(rr, hgt / 2 - 1.5);
+          out.push({ x: r1(hx), y: r1(hy), rx: r1(rr * 1.2), ry: r1(rr), big: false });
+        }
+      }
+      return out;
+    }
+
+    // ── Recipe Scaler: to-scale ingredient bars (round 2). One shared gram axis for the
+    // whole recipe, so every scaled bar is exactly `factor` times its 1x outline, and each
+    // bar's length over the flour bar's length is its baker's percentage.
+    function scaleBars(model) {
+      var m = model || {};
+      var f = Number(m.factor) > 0 ? Number(m.factor) : 1;
+      var ings = Array.isArray(m.ingredients) ? m.ingredients : [];
+      var axis = 0;
+      ings.forEach(function(ing) { var g = Number(ing.baseGrams) || 0; axis = Math.max(axis, g, g * f); });
+      var pctOf = function(g) { return axis > 0 ? Math.round(g / axis * 10000) / 100 : 0; };
+      var flourBase = Number(m.baselineFlourGrams) || 0;
+      return {
+        factor: f, axisGrams: Math.round(axis * 10) / 10,
+        flourLinePct: flourBase > 0 ? pctOf(flourBase * f) : null,
+        rows: ings.map(function(ing) {
+          var g = Number(ing.baseGrams) || 0;
+          return { name: ing.name, role: ing.role, baseGrams: g, scaledGrams: ing.scaledGrams, bakersPct: ing.bakersPct, bakersPctLabel: ing.bakersPctLabel, basePct: pctOf(g), scaledPct: pctOf(g * f) };
+        })
+      };
+    }
+
+    // ── Thermal Kinetics: put each x-axis label on the first row where it does not overlap
+    // the label before it. Returns a row index (0 or 1, more only if needed) per label.
+    function tickRows(xs, widths, gap) {
+      var g = typeof gap === 'number' ? gap : 6;
+      var lastRight = [];
+      return xs.map(function(x, i) {
+        var half = (Number(widths[i]) || 0) / 2;
+        for (var row = 0; row < 4; row++) {
+          if (lastRight[row] == null || x - half >= lastRight[row] + g) { lastRight[row] = x + half; return row; }
+        }
+        return 3;
+      });
+    }
+
+    return _deepFreeze({
+      SYMPTOM_SCENES: SYMPTOM_SCENES, symptomScene: symptomScene, crumbHoles: crumbHoles,
+      scaleBars: scaleBars, tickRows: tickRows,
+      CUP: CUP, LEAVEN_MS: LEAVEN_MS, GLU: GLU, GLUTEN_MS: GLUTEN_MS, STRETCH: STRETCH, JAR: JAR,
+      EMULSION_MS: EMULSION_MS, BROWNING_MS: BROWNING_MS, CMAP: CMAP,
+      leavenKind: leavenKind, leavenRise: leavenRise, leavenPhase: leavenPhase, leavenScene: leavenScene, crumbSpec: crumbSpec,
+      glutenRunState: glutenRunState, glutenScene: glutenScene, stretchScene: stretchScene,
+      emulsionScene: emulsionScene,
+      browningFrame: browningFrame, browningStrip: browningStrip, browningRateCurve: browningRateCurve,
+      ovenLoafSpec: ovenLoafSpec, caramelMapXY: caramelMapXY, caramelMapPoints: caramelMapPoints
+    });
+  })();
+  window.BakingScienceVisuals = BAKING_VISUALS;
+
+  // Theme colors for the pictures (SVG fills cannot read CSS variables).
+  function bkPalette(theme) {
+    if (theme === 'contrast') return { hc: true, dark: false, bg: '#000000', ink: '#ffff00', muted: '#fde047', line: '#ffff00', accent: '#00ff00', soft: '#000000', water: '#000000', waterInk: '#00ff00' };
+    if (theme === 'dark') return { hc: false, dark: true, bg: '#0f172a', ink: '#f8fafc', muted: '#cbd5e1', line: '#cbd5e1', accent: '#fbbf24', soft: '#1e293b', water: '#0c4a6e', waterInk: '#e0f2fe' };
+    return { hc: false, dark: false, bg: '#ffffff', ink: '#1e1b18', muted: '#57534e', line: '#57534e', accent: '#b45309', soft: '#fffbeb', water: '#bae6fd', waterInk: '#0c4a6e' };
+  }
+  function bkPath(pts) {
+    var d = '';
+    for (var i = 0; i < pts.length; i++) d += (i ? ' L ' : 'M ') + pts[i][0] + ' ' + pts[i][1];
+    return d;
+  }
+  function bkPrefersReducedMotion() {
+    try { return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  // Live reduced-motion flag: the host flag OR the OS setting, re-read when the setting changes.
+  function useBkReducedMotion(React, hostFlag) {
+    var st = React.useState(bkPrefersReducedMotion);
+    var setOs = st[1];
+    React.useEffect(function() {
+      if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+      var mq;
+      try { mq = window.matchMedia('(prefers-reduced-motion: reduce)'); } catch (e) { return undefined; }
+      if (!mq) return undefined;
+      var on = function() { setOs(!!mq.matches); };
+      on();
+      if (typeof mq.addEventListener === 'function') { mq.addEventListener('change', on); return function() { mq.removeEventListener('change', on); }; }
+      if (typeof mq.addListener === 'function') { mq.addListener(on); return function() { mq.removeListener(on); }; }
+      return undefined;
+    }, []);
+    return !!hostFlag || !!st[0];
+  }
+  // One run of a simulation. `token` goes up by one each time the student starts a run; the
+  // matching record in ctrlRef.current[id] holds { token, done, skip }. Progress is local state,
+  // so nothing about a half-finished run is ever saved. Returns progress 0..1 (1 = settled).
+  function useBkRun(React, token, durationMs, reduced, ctrlRef, id, onDone) {
+    var st = React.useState(1);
+    var setP = st[1];
+    var doneRef = React.useRef(onDone);
+    doneRef.current = onDone;
+    var reducedRef = React.useRef(reduced);
+    reducedRef.current = reduced;
+    React.useEffect(function() {
+      var ctrl = ctrlRef && ctrlRef.current ? ctrlRef.current[id] : null;
+      if (!token || !ctrl || ctrl.token !== token || ctrl.done) return undefined;
+      var raf = 0, startAt = 0, lastPaint = 0, stopped = false;
+      var finish = function() {
+        if (stopped) return;
+        stopped = true;
+        ctrl.done = true;
+        setP(1);
+        if (typeof doneRef.current === 'function') doneRef.current(token);
+      };
+      if (reducedRef.current || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') { finish(); return undefined; }
+      setP(0);
+      var frame = function(now) {
+        if (stopped) return;
+        if (reducedRef.current || ctrl.skip) { finish(); return; }
+        if (!startAt) startAt = now;
+        var q = (now - startAt) / Math.max(1, durationMs);
+        if (q >= 1) { finish(); return; }
+        if (now - lastPaint >= 30) { lastPaint = now; setP(q); }
+        raf = window.requestAnimationFrame(frame);
+      };
+      raf = window.requestAnimationFrame(frame);
+      return function() {
+        stopped = true;
+        if (raf && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(raf);
+      };
+    }, [token]);
+    return st[0];
+  }
+
+  // ── Leavening stage: mixing cup + baked slice ──
+  function BkLeavenStage(props) {
+    var React = props.React, h = React.createElement, tr = props.tr;
+    var V = BAKING_VISUALS, C = V.CUP;
+    var pal = bkPalette(props.theme), hc = pal.hc;
+    var model = props.model;
+    var kind = V.leavenKind(model);
+    var reduced = useBkReducedMotion(React, props.reduceMotion);
+    var p = useBkRun(React, props.token, V.LEAVEN_MS[kind], reduced, props.ctrlRef, 'leavening', props.onDone);
+    var sc = V.leavenScene(model, p);
+    var slice = V.crumbSpec(model);
+    var settled = p >= 1;
+    var batter = hc ? '#00ff00' : (sc.over ? '#fdba74' : '#fcd34d');
+    var batterLine = hc ? '#ffff00' : (sc.over ? '#9a3412' : '#b45309');
+    var midX = (C.x0 + C.x1) / 2;
+    var cupPath = 'M ' + C.x0 + ' ' + C.top + ' L ' + C.x0 + ' ' + (C.bottom - 8) + ' Q ' + C.x0 + ' ' + C.bottom + ' ' + (C.x0 + 8) + ' ' + C.bottom + ' L ' + (C.x1 - 8) + ' ' + C.bottom + ' Q ' + C.x1 + ' ' + C.bottom + ' ' + C.x1 + ' ' + (C.bottom - 8) + ' L ' + C.x1 + ' ' + C.top;
+    var batterPath = 'M ' + C.x0 + ' ' + sc.levelY + ' Q ' + midX + ' ' + (sc.levelY - 2 * sc.dome) + ' ' + C.x1 + ' ' + sc.levelY + ' L ' + C.x1 + ' ' + C.bottom + ' L ' + C.x0 + ' ' + C.bottom + ' Z';
+    var phaseText = {
+      fizz: tr('stem.bakingscience.viz_leav_phase_fizz', 'Fast fizz'),
+      burst1: tr('stem.bakingscience.viz_leav_phase_burst1', 'Burst 1: wet'),
+      rest: tr('stem.bakingscience.viz_leav_phase_rest', 'Waiting for heat'),
+      burst2: tr('stem.bakingscience.viz_leav_phase_burst2', 'Burst 2: heat'),
+      slow: tr('stem.bakingscience.viz_leav_phase_slow', 'Slow and steady'),
+      noacid: tr('stem.bakingscience.viz_leav_phase_noacid', 'No acid, no fizz'),
+      done: ''
+    };
+    var captionText = {
+      fizz: tr('stem.bakingscience.viz_leav_cap_fizz', 'The acid meets the baking soda. CO₂ bubbles form fast.'),
+      burst1: tr('stem.bakingscience.viz_leav_cap_burst1', 'Burst 1: the powder gets wet and starts to bubble.'),
+      rest: tr('stem.bakingscience.viz_leav_cap_rest', 'The first burst is over. More gas comes with heat.'),
+      burst2: tr('stem.bakingscience.viz_leav_cap_burst2', 'Burst 2: heat sets off more bubbles.'),
+      slow: tr('stem.bakingscience.viz_leav_cap_slow', 'Yeast makes CO₂ slowly. Watch the steady rise.'),
+      noacid: tr('stem.bakingscience.viz_leav_cap_noacid', 'No acid, so the baking soda has nothing to react with.'),
+      done: reduced
+        ? tr('stem.bakingscience.viz_leav_cap_done_still', 'This is the result for this mix.')
+        : tr('stem.bakingscience.viz_leav_cap_done', 'This is the result for this mix. Press Mix & React to watch it happen.')
+    };
+    // Baked slice geometry
+    var SX0 = 196, SX1 = 290, SB = 206, sTop = SB - slice.height;
+    var sliceTopAt = function(fx) { var bell = 1 - (2 * fx - 1) * (2 * fx - 1); return sTop + bell * (slice.dip - slice.dome); };
+    var slicePath = 'M ' + SX0 + ' ' + SB + ' L ' + SX0 + ' ' + (sTop + 5) + ' Q ' + SX0 + ' ' + sTop + ' ' + (SX0 + 6) + ' ' + sTop +
+      ' Q ' + ((SX0 + SX1) / 2) + ' ' + (sTop + 2 * (slice.dip - slice.dome)) + ' ' + (SX1 - 6) + ' ' + sTop +
+      ' Q ' + SX1 + ' ' + sTop + ' ' + SX1 + ' ' + (sTop + 5) + ' L ' + SX1 + ' ' + SB + ' Z';
+    var tickInk = pal.muted;
+    return h('div', { className: 'space-y-2', 'data-bk-stage': 'leavening', 'data-bk-progress': settled ? 'settled' : 'running' },
+      h('div', { className: 'flex items-center justify-between gap-2' },
+        h('div', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: hc ? '#ffff00' : (pal.dark ? '#fde68a' : '#b45309') } }, props.title),
+        h('span', {
+          className: 'text-xs font-black tabular-nums px-2 py-0.5 rounded-full',
+          'data-bk-co2': String(sc.co2Now),
+          // High contrast: the host turns black ink yellow, so a pill is black with bright ink (round 2).
+          style: sc.over
+            ? (hc ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : { background: '#dc2626', color: '#ffffff' })
+            : (hc ? { background: '#000000', color: '#00ff00', border: '2px solid #00ff00' } : { background: '#b45309', color: '#ffffff' })
+        }, sc.co2Now + '% CO₂')
+      ),
+      h('div', { className: 'bk-cq rounded-xl border overflow-hidden p-1.5', style: { background: pal.bg, borderColor: props.borderColor } },
+        h('svg', {
+          viewBox: '0 0 300 236', width: '100%', role: 'img',
+          'aria-label': tr('stem.bakingscience.viz_leav_stage_aria', 'Mixing cup with {base} and {acid}. Carbon dioxide made: {p} percent. Baked slice: {verdict}', {
+            base: model.base.name, acid: model.acid.name, p: sc.co2Now, verdict: settled ? props.verdictText : tr('stem.bakingscience.viz_leav_baking', 'Baking…')
+          })
+        },
+          h('defs', null, h('clipPath', { id: 'bkLeavCupClip' }, h('path', { d: cupPath + ' Z' }))),
+          // lift scale
+          h('text', { x: C.x0 - 6, y: C.top + 4, textAnchor: 'end', fontSize: 13, fontWeight: 800, fill: tickInk }, tr('stem.bakingscience.viz_leav_lift', 'Lift')),
+          [0, 50, 100].map(function(pct) {
+            var ty = C.startY - (pct / 100) * (C.startY - C.fullY);
+            return h('g', { key: 'lt' + pct },
+              h('line', { x1: C.x0 - 4, y1: ty, x2: C.x0 + 8, y2: ty, stroke: pal.line, strokeWidth: 1.5 }),
+              h('text', { x: C.x0 - 7, y: ty + 4, textAnchor: 'end', fontSize: 13, fontWeight: 700, fill: tickInk }, pct + '%')
+            );
+          }),
+          // cup interior, batter, bubbles
+          h('path', { d: cupPath + ' Z', fill: pal.soft, stroke: 'none' }),
+          h('g', { clipPath: 'url(#bkLeavCupClip)' },
+            h('path', { d: batterPath, fill: batter, stroke: batterLine, strokeWidth: 2 }),
+            h('line', { x1: C.x0, y1: C.startY, x2: C.x1, y2: C.startY, stroke: batterLine, strokeWidth: 1, strokeDasharray: '4 4', opacity: 0.7 }),
+            sc.grainOpacity > 0.05 && h('g', { opacity: sc.grainOpacity },
+              sc.grains.map(function(g, gi) {
+                return sc.kind === 'yeast'
+                  ? h('ellipse', { key: 'gr' + gi, cx: g.x, cy: g.y, rx: 3.4, ry: 2.3, fill: hc ? '#000000' : '#f1e3c4', stroke: hc ? '#ffff00' : '#78350f', strokeWidth: 1 })
+                  : h('rect', { key: 'gr' + gi, x: g.x - 1.8, y: g.y - 1.8, width: 3.6, height: 3.6, fill: hc ? '#000000' : '#ffffff', stroke: hc ? '#ffff00' : '#78716c', strokeWidth: 0.9 });
+              })
+            ),
+            sc.bubbles.map(function(b, bi) {
+              return h('circle', { key: 'bb' + bi, cx: b.x, cy: b.y, r: b.r, fill: hc ? '#000000' : '#fffbeb', stroke: batterLine, strokeWidth: 1.2 });
+            })
+          ),
+          // gas escaping from an over-leavened mix
+          sc.pops && [0.25, 0.5, 0.75].map(function(fx, pi) {
+            var px = C.x0 + fx * (C.x1 - C.x0), py = sc.levelY - 6;
+            return h('g', { key: 'pop' + pi, stroke: batterLine, strokeWidth: 1.6, strokeLinecap: 'round' },
+              h('line', { x1: px, y1: py, x2: px, y2: py - 7 }),
+              h('line', { x1: px - 5, y1: py, x2: px - 9, y2: py - 5 }),
+              h('line', { x1: px + 5, y1: py, x2: px + 9, y2: py - 5 })
+            );
+          }),
+          h('path', { d: cupPath, fill: 'none', stroke: pal.line, strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+          // heat under the cup (baking powder's second burst)
+          sc.kind === 'double' && h('g', null,
+            h('path', {
+              d: 'M ' + (C.x0 + 8) + ' 222 l 8 -6 l 8 6 l 8 -6 l 8 6 l 8 -6 l 8 6 l 8 -6 l 8 6 l 8 -6 l 8 6 l 8 -6 l 8 6 l 8 -6',
+              fill: 'none', strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round',
+              stroke: sc.heatOn ? (hc ? '#00ff00' : '#ea580c') : pal.muted,
+              strokeDasharray: sc.heatOn ? undefined : '3 4'
+            }),
+            h('text', { x: C.x1 + 10, y: 226, fontSize: 13, fontWeight: 800, fill: sc.heatOn ? (hc ? '#00ff00' : (pal.dark ? '#fdba74' : '#c2410c')) : pal.muted },
+              sc.heatOn ? tr('stem.bakingscience.viz_leav_heat_on', 'heat on') : tr('stem.bakingscience.viz_leav_heat_off', 'heat off'))
+          ),
+          // readout
+          h('text', { x: 196, y: 40, fontSize: 13, fontWeight: 800, fill: pal.muted }, tr('stem.bakingscience.viz_leav_co2_made', 'CO₂ made')),
+          h('text', { x: 196, y: 68, fontSize: 26, fontWeight: 900, fill: pal.ink }, sc.co2Now + '%'),
+          !settled && h('text', { x: 196, y: 88, fontSize: 13, fontWeight: 800, fill: hc ? '#00ff00' : (pal.dark ? '#fde68a' : '#9a3412') }, phaseText[sc.phase] || ''),
+          // baked slice
+          h('text', { x: 196, y: 116, fontSize: 13, fontWeight: 800, fill: pal.muted }, tr('stem.bakingscience.viz_leav_slice', 'Baked slice')),
+          settled
+            ? h('g', { 'data-bk-slice': slice.tier },
+                h('path', { d: slicePath, fill: hc ? '#000000' : '#fbe8bb', stroke: hc ? '#ffff00' : '#92400e', strokeWidth: 3, strokeLinejoin: 'round' }),
+                slice.holes.map(function(ho, hi) {
+                  var hx = SX0 + 8 + ho.fx * (SX1 - SX0 - 16);
+                  var yLo = sliceTopAt((hx - SX0) / (SX1 - SX0)) + ho.r + 5, yHi = SB - ho.r - 4;
+                  if (yLo > yHi) return null;
+                  return h('ellipse', { key: 'sh' + hi, cx: hx, cy: yLo + ho.fy * (yHi - yLo), rx: ho.r * 1.2, ry: ho.r, fill: hc ? '#000000' : '#d9a45b', stroke: hc ? '#00ff00' : '#92400e', strokeWidth: 0.9 });
+                })
+              )
+            : h('g', null,
+                h('rect', { x: SX0, y: SB - 50, width: SX1 - SX0, height: 50, rx: 6, fill: 'none', stroke: pal.muted, strokeWidth: 1.5, strokeDasharray: '5 4' }),
+                h('text', { x: (SX0 + SX1) / 2, y: SB - 21, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: pal.muted }, tr('stem.bakingscience.viz_leav_baking', 'Baking…'))
+              ),
+          h('line', { x1: SX0 - 4, y1: SB + 1.5, x2: SX1 + 4, y2: SB + 1.5, stroke: pal.line, strokeWidth: 2, strokeLinecap: 'round' })
+        )
+      ),
+      h('p', { className: 'text-xs leading-snug', style: { color: pal.ink, minHeight: '2.2em' } }, captionText[sc.phase] || captionText.done)
+    );
+  }
+
+  // ── Emulsion stage: jar + zoom on one droplet ──
+  function BkEmulsionStage(props) {
+    var React = props.React, h = React.createElement, tr = props.tr;
+    var V = BAKING_VISUALS, J = V.JAR;
+    var pal = bkPalette(props.theme), hc = pal.hc;
+    var model = props.model;
+    var reduced = useBkReducedMotion(React, props.reduceMotion);
+    var p = useBkRun(React, props.token, V.EMULSION_MS, reduced, props.ctrlRef, 'emulsion', props.onDone);
+    var sc = V.emulsionScene(model, p);
+    var settled = p >= 1;
+    var oilFill = hc ? '#ffff00' : '#f59e0b', oilLine = hc ? '#ffff00' : '#92400e';
+    var waterFill = hc ? '#000000' : (pal.dark ? '#0c4a6e' : '#bae6fd');
+    var creamFill = hc ? '#000000' : (pal.dark ? '#57471a' : '#fef3c7');
+    var jarCx = (J.x0 + J.x1) / 2, H = J.bottom - J.top;
+    var showLayers = sc.layerAlpha > 0.02 && !sc.empty;
+    var statusLabel = !settled
+      ? tr('stem.bakingscience.viz_emul_shaking', 'Shaking…')
+      : (sc.status === 'stable' ? tr('baking.emulsion.stable', 'Stable') : (sc.status === 'broken' ? tr('baking.emulsion.broken', 'Broken') : tr('baking.emulsion.mixing', 'Mixing…')));
+    var caption = sc.empty
+      ? tr('stem.bakingscience.viz_emul_cap_empty', 'The jar is empty. Add oil, water, or yolk.')
+      : (!settled
+        ? (sc.phase === 'shake'
+          ? tr('stem.bakingscience.viz_emul_cap_shake', 'Shaking breaks the oil into small drops.')
+          : tr('stem.bakingscience.viz_emul_cap_settle', 'Now the jar rests. Watch what the drops do.'))
+        : (sc.status === 'stable'
+          ? tr('stem.bakingscience.viz_emul_cap_stable', 'The drops stay small and spread out. This mix holds together.')
+          : (sc.status === 'broken'
+            ? tr('stem.bakingscience.viz_emul_cap_broken', 'The oil drops join up again and the oil and water split into layers.')
+            : tr('stem.bakingscience.viz_emul_cap_mixing', 'The drops are spread out, but this is not the target mix yet.'))));
+    var ZX = 228, ZY = 112, ZR = 54;
+    var pins = [];
+    if (sc.hasLecithin && !sc.empty) {
+      for (var pi = 0; pi < 14; pi++) {
+        var ang = pi / 14 * 6.283;
+        pins.push({ hx: ZX + Math.cos(ang) * 34, hy: ZY + Math.sin(ang) * 34, tx: ZX + Math.cos(ang) * 22, ty: ZY + Math.sin(ang) * 22 });
+      }
+    }
+    return h('div', { className: 'space-y-2', 'data-bk-stage': 'emulsion', 'data-bk-progress': settled ? 'settled' : 'running' },
+      h('div', { className: 'flex items-center justify-between gap-2' },
+        h('div', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: hc ? '#ffff00' : (pal.dark ? '#fde047' : '#a16207') } }, props.title),
+        h('span', {
+          className: 'px-2.5 py-0.5 rounded-full text-xs font-black',
+          'data-bk-status': settled ? sc.status : 'shaking',
+          style: !settled
+            ? { background: props.cardColor, color: pal.ink, border: '1px solid ' + props.borderColor }
+            : (sc.status === 'stable'
+              ? { background: hc ? '#00ff00' : '#047857', color: hc ? '#000000' : '#ffffff' }
+              : (sc.status === 'broken'
+                ? { background: hc ? '#ffff00' : '#dc2626', color: hc ? '#000000' : '#ffffff' }
+                : { background: props.cardColor, color: pal.ink, border: '1px solid ' + props.borderColor }))
+        }, statusLabel)
+      ),
+      h('div', { className: 'bk-cq rounded-xl border overflow-hidden p-1.5', style: { background: pal.bg, borderColor: props.borderColor } },
+        h('svg', { viewBox: '0 0 300 206', width: '100%', role: 'img', 'aria-label': props.ariaLabel },
+          h('defs', null, h('clipPath', { id: 'bkEmulJarClip' }, h('rect', { x: J.x0, y: J.top, width: J.x1 - J.x0, height: H, rx: 10 }))),
+          h('g', { transform: 'rotate(' + sc.angle + ' ' + jarCx + ' ' + J.bottom + ')' },
+            h('rect', { x: J.x0 + 14, y: J.top - 22, width: J.x1 - J.x0 - 28, height: 14, rx: 3, fill: hc ? '#000000' : (pal.dark ? '#64748b' : '#a8a29e'), stroke: pal.line, strokeWidth: 2 }),
+            h('rect', { x: J.x0, y: J.top, width: J.x1 - J.x0, height: H, rx: 10, fill: sc.empty ? pal.soft : waterFill }),
+            h('g', { clipPath: 'url(#bkEmulJarClip)' },
+              sc.cream > 0 && h('rect', { x: J.x0, y: J.top, width: J.x1 - J.x0, height: H, fill: creamFill, opacity: sc.cream }),
+              showLayers && h('g', { opacity: sc.layerAlpha },
+                h('rect', { x: J.x0, y: J.top, width: J.x1 - J.x0, height: sc.oilH, fill: oilFill }),
+                sc.yolkH >= 1 && h('rect', { x: J.x0, y: J.top + sc.oilH, width: J.x1 - J.x0, height: sc.yolkH, fill: hc ? '#00ff00' : '#facc15' }),
+                h('line', { x1: J.x0, y1: J.top + sc.oilH, x2: J.x1, y2: J.top + sc.oilH, stroke: oilLine, strokeWidth: 2, strokeDasharray: '6 4' })
+              ),
+              sc.drops.map(function(dr, di) {
+                if (dr.alpha <= 0.02) return null;
+                return h('g', { key: 'ed' + di, opacity: dr.alpha },
+                  h('circle', { cx: dr.x, cy: dr.y, r: dr.r, fill: oilFill, stroke: hc ? '#000000' : oilLine, strokeWidth: 1 }),
+                  dr.coat > 0.05 && h('circle', { cx: dr.x, cy: dr.y, r: dr.r + 2.2, fill: 'none', stroke: hc ? '#00ff00' : (pal.dark ? '#6ee7b7' : '#047857'), strokeWidth: 1.6, strokeDasharray: '2.5 2', opacity: dr.coat })
+                );
+              })
+            ),
+            h('rect', { x: J.x0, y: J.top, width: J.x1 - J.x0, height: H, rx: 10, fill: 'none', stroke: pal.line, strokeWidth: 2.5 }),
+            showLayers && sc.layerAlpha > 0.6 && sc.oilH >= 18 && h('text', { x: jarCx, y: J.top + sc.oilH / 2 + 4, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: '#000000' }, tr('baking.emulsion.oil_layer', 'Oil layer') + ' (' + model.oilPct + '%)'),
+            showLayers && sc.layerAlpha > 0.6 && sc.waterH >= 18 && h('text', { x: jarCx, y: J.bottom - sc.waterH / 2 + 4, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: pal.waterInk }, tr('baking.emulsion.water_layer', 'Water layer') + ' (' + model.waterPct + '%)')
+          ),
+          // zoom on one oil drop: is it wearing a lecithin coat?
+          !sc.empty && h('g', null,
+            h('line', { x1: J.x1 + 4, y1: ZY, x2: ZX - ZR, y2: ZY, stroke: pal.muted, strokeWidth: 1.5, strokeDasharray: '3 3' }),
+            h('circle', { cx: ZX, cy: ZY, r: ZR, fill: waterFill, stroke: pal.line, strokeWidth: 2 }),
+            h('circle', { cx: ZX, cy: ZY, r: 28, fill: oilFill, stroke: hc ? '#000000' : oilLine, strokeWidth: 1.5 }),
+            h('text', { x: ZX, y: ZY + 4, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: '#000000' }, tr('baking.emulsion.oil', 'Oil')),
+            pins.map(function(pn, pk) {
+              return h('g', { key: 'pin' + pk },
+                h('line', { x1: pn.hx, y1: pn.hy, x2: pn.tx, y2: pn.ty, stroke: hc ? '#00ff00' : (pal.dark ? '#6ee7b7' : '#047857'), strokeWidth: 1.8, strokeLinecap: 'round' }),
+                h('circle', { cx: pn.hx, cy: pn.hy, r: 3.2, fill: hc ? '#00ff00' : (pal.dark ? '#6ee7b7' : '#047857'), stroke: hc ? '#000000' : '#ffffff', strokeWidth: 0.8 })
+              );
+            }),
+            h('text', { x: ZX, y: ZY - ZR - 8, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: pal.muted }, tr('stem.bakingscience.viz_emul_zoom', 'Zoom: one oil drop')),
+            h('text', { x: ZX, y: ZY + ZR + 18, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: pal.ink },
+              sc.hasLecithin ? tr('stem.bakingscience.viz_emul_coat', 'Lecithin coat') : tr('stem.bakingscience.viz_emul_no_coat', 'No lecithin coat'))
+          )
+        )
+      ),
+      h('div', { className: 'flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold', style: { color: pal.ink } },
+        h('span', null, tr('baking.emulsion.oil', 'Oil') + ' ' + model.oilPct + '%'),
+        h('span', null, tr('baking.emulsion.water', 'Water') + ' ' + model.waterPct + '%'),
+        h('span', null, tr('baking.emulsion.yolk', 'Egg yolk') + ' ' + model.yolkPct + '%')
+      ),
+      h('p', { className: 'text-xs leading-snug', style: { color: pal.ink, minHeight: '2.2em' } }, caption)
+    );
+  }
+
+  // ── Gluten stage: strand network + stretch test ──
+  function BkGlutenStage(props) {
+    var React = props.React, h = React.createElement, tr = props.tr;
+    var V = BAKING_VISUALS, G = V.GLU, S = V.STRETCH;
+    var pal = bkPalette(props.theme), hc = pal.hc;
+    var finalModel = props.model;
+    var reduced = useBkReducedMotion(React, props.reduceMotion);
+    var p = useBkRun(React, props.token, finalModel.knead > 0 ? V.GLUTEN_MS : 2200, reduced, props.ctrlRef, 'gluten', props.onDone);
+    var settled = p >= 1;
+    var run = V.glutenRunState(p, finalModel.knead);
+    var m = settled ? finalModel : BAKING_SCIENCE_ENGINE.computeGlutenNetwork(finalModel.protein, finalModel.hydration, finalModel.knead * run.kneadQ);
+    var sc = V.glutenScene(m);
+    var st = V.stretchScene(finalModel.strength, settled ? 1 : run.stretchQ);
+    var strandColor;
+    if (hc) strandColor = m.overworked ? '#ffff00' : '#00ff00';
+    else if (m.overworked) strandColor = pal.dark ? '#f87171' : '#dc2626';
+    else if (m.strength < 20) strandColor = pal.dark ? '#94a3b8' : '#64748b';
+    else if (m.strength < 55) strandColor = pal.dark ? '#2dd4bf' : '#0d9488';
+    else strandColor = pal.dark ? '#34d399' : '#047857';
+    var linkColor = hc ? (m.overworked ? '#00ff00' : '#ffff00') : (pal.dark ? '#f0fdfa' : '#134e4a');
+    var strandW = Math.max(1.6, Math.min(4.4, (Number(m.thickness) || 1) + 0.8));
+    var dough = hc ? '#000000' : '#ecd29c', doughLine = hc ? '#00ff00' : '#92400e';
+    var minuteNow = Math.round(finalModel.knead * run.kneadQ);
+    var ropeX0 = 18, gripCx = st.gripX;
+    var ropeLen = gripCx - ropeX0;
+    var caption;
+    if (!settled && run.phase === 'knead') caption = tr('stem.bakingscience.viz_glu_cap_knead', 'Kneading: minute {m} of {n}. Watch the strands line up and link.', { m: minuteNow, n: finalModel.knead });
+    else if (!settled && run.phase === 'rest') caption = tr('stem.bakingscience.viz_glu_cap_rest', 'Kneading is done. Now the stretch test.');
+    else if (!settled) caption = tr('stem.bakingscience.viz_glu_cap_stretch', 'Pulling the dough…');
+    else if (st.torn) caption = tr('stem.bakingscience.viz_glu_cap_torn', 'Stretch test: the dough tore at {n} out of 100. That is the network score.', { n: st.score });
+    else caption = tr('stem.bakingscience.viz_glu_cap_held', 'Stretch test: the dough reached 100 without tearing.');
+    return h('div', { className: 'space-y-2', 'data-bk-stage': 'gluten', 'data-bk-progress': settled ? 'settled' : 'running' },
+      h('div', { className: 'flex items-center justify-between' },
+        h('div', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: hc ? '#ffff00' : (pal.dark ? '#2dd4bf' : '#0f766e') } }, props.title),
+        h('div', { className: 'text-3xl font-black tabular-nums', 'data-bk-score': String(m.strength), style: { color: hc ? '#00ff00' : (pal.dark ? '#2dd4bf' : '#0f766e') } }, m.strength + '/100')
+      ),
+      h('div', { className: 'bk-cq rounded-xl border p-1.5', style: { background: pal.bg, borderColor: props.borderColor } },
+        h('svg', {
+          viewBox: '0 0 300 226', width: '100%', role: 'img',
+          'aria-label': tr('stem.bakingscience.viz_glu_stage_aria', 'Gluten network: {strands} protein strands, {links} links, {torn} torn, strength {strength} out of 100. Stretch test: tears at {tear} out of 100.', {
+            strands: sc.strandCount, links: sc.linkCount, torn: sc.tornCount, strength: m.strength, tear: st.score
+          })
+        },
+          h('rect', { x: 2, y: 2, width: 296, height: G.bottom + 4, rx: 8, fill: pal.soft, stroke: pal.muted, strokeWidth: 1 }),
+          sc.drops.map(function(dp, di) {
+            return h('circle', { key: 'gd' + di, cx: dp.x, cy: dp.y, r: 2.4, fill: hc ? 'none' : '#38bdf8', stroke: hc ? '#00ff00' : '#0369a1', strokeWidth: 0.8, opacity: hc ? 1 : 0.75 });
+          }),
+          sc.strands.map(function(sd, si) {
+            if (!sd.torn) return h('path', { key: 'gs' + si, d: bkPath(sd.pts), fill: 'none', stroke: strandColor, strokeWidth: strandW, strokeLinecap: 'round', strokeLinejoin: 'round' });
+            var left = sd.pts.slice(0, Math.max(2, sd.gap)), right = sd.pts.slice(Math.min(sd.pts.length - 2, sd.gap + 1));
+            var le = left[left.length - 1], re = right[0];
+            return h('g', { key: 'gs' + si, 'data-bk-torn': 'true', fill: 'none', stroke: strandColor, strokeWidth: strandW, strokeLinecap: 'round', strokeLinejoin: 'round' },
+              h('path', { d: bkPath(left) }),
+              h('path', { d: bkPath(right) }),
+              h('path', { d: 'M ' + (le[0] - 2) + ' ' + (le[1] - 5) + ' L ' + (le[0] + 2) + ' ' + (le[1] + 5), strokeWidth: 1.6 }),
+              h('path', { d: 'M ' + (re[0] - 2) + ' ' + (re[1] - 5) + ' L ' + (re[0] + 2) + ' ' + (re[1] + 5), strokeWidth: 1.6 })
+            );
+          }),
+          sc.links.map(function(lk, li) {
+            return h('g', { key: 'gl' + li },
+              h('line', { x1: lk.x1, y1: lk.y1, x2: lk.x2, y2: lk.y2, stroke: linkColor, strokeWidth: 2, strokeLinecap: 'round' }),
+              h('circle', { cx: lk.x1, cy: lk.y1, r: 2.8, fill: linkColor }),
+              h('circle', { cx: lk.x2, cy: lk.y2, r: 2.8, fill: linkColor })
+            );
+          }),
+          !settled && run.phase === 'knead' && h('g', null,
+            h('rect', { x: 8, y: 8, width: 104, height: 22, rx: 6, fill: pal.bg, stroke: pal.muted, strokeWidth: 1 }),
+            h('text', { x: 16, y: 23, fontSize: 13, fontWeight: 800, fill: pal.ink }, tr('stem.bakingscience.viz_glu_minute', 'minute {m} of {n}', { m: minuteNow, n: finalModel.knead }))
+          ),
+          // stretch test
+          h('text', { x: 8, y: 152, fontSize: 13, fontWeight: 800, fill: pal.muted }, tr('stem.bakingscience.viz_glu_stretch_title', 'Stretch test')),
+          h('rect', { x: 8, y: S.y - 16, width: 10, height: 32, rx: 2, fill: pal.muted }),
+          st.torn
+            ? h('g', { 'data-bk-tear': String(st.score), stroke: doughLine, strokeWidth: 1.5, fill: dough, strokeLinejoin: 'round' },
+                h('path', { d: 'M ' + ropeX0 + ' ' + (S.y - st.thick / 2) + ' L ' + (ropeX0 + ropeLen * 0.4) + ' ' + (S.y - st.thick / 2) + ' l 5 ' + (st.thick / 2) + ' l -5 ' + (st.thick / 2) + ' L ' + ropeX0 + ' ' + (S.y + st.thick / 2) + ' Z' }),
+                h('path', { d: 'M ' + gripCx + ' ' + (S.y - st.thick / 2) + ' L ' + (gripCx - ropeLen * 0.4) + ' ' + (S.y - st.thick / 2) + ' l -5 ' + (st.thick / 2) + ' l 5 ' + (st.thick / 2) + ' L ' + gripCx + ' ' + (S.y + st.thick / 2) + ' Z' })
+              )
+            : h('rect', { x: ropeX0, y: S.y - st.thick / 2, width: Math.max(4, ropeLen), height: st.thick, rx: st.thick / 2, fill: dough, stroke: doughLine, strokeWidth: 1.5 }),
+          h('circle', { cx: gripCx, cy: S.y, r: 8, fill: pal.bg, stroke: pal.line, strokeWidth: 2.5 }),
+          h('line', { x1: S.x0, y1: 200, x2: S.x1, y2: 200, stroke: pal.line, strokeWidth: 2 }),
+          [0, 25, 50, 75, 100].map(function(tk) {
+            var tx = S.x0 + tk / 100 * (S.x1 - S.x0);
+            return h('g', { key: 'rt' + tk },
+              h('line', { x1: tx, y1: 200, x2: tx, y2: 206, stroke: pal.line, strokeWidth: 1.5 }),
+              tk % 50 === 0 && h('text', { x: tx, y: 220, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: pal.muted }, String(tk))
+            );
+          }),
+          settled && h('polygon', { points: (st.tearX - 6) + ',189 ' + (st.tearX + 6) + ',189 ' + st.tearX + ',199', fill: hc ? '#00ff00' : (pal.dark ? '#fbbf24' : '#b45309') })
+        )
+      ),
+      h('div', { className: 'flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold', style: { color: pal.ink } },
+        h('span', null, tr('stem.bakingscience.viz_glu_legend_strands', '{n} protein strands', { n: sc.strandCount })),
+        h('span', null, tr('stem.bakingscience.viz_glu_legend_links', '{n} links between strands', { n: sc.linkCount })),
+        sc.tornCount > 0 && h('span', null, tr('stem.bakingscience.viz_glu_legend_torn', '{n} torn', { n: sc.tornCount })),
+        h('span', null, tr('stem.bakingscience.viz_glu_legend_water', 'blue dots = water'))
+      ),
+      h('p', { className: 'text-xs leading-snug', style: { color: pal.ink, minHeight: '2.2em' } }, caption)
+    );
+  }
+
+  // ── Browning stage: pan time-lapse + color-over-time strip ──
+  function BkBrowningStage(props) {
+    var React = props.React, h = React.createElement, tr = props.tr;
+    var V = BAKING_VISUALS;
+    var pal = bkPalette(props.theme), hc = pal.hc;
+    var model = props.model;
+    var reduced = useBkReducedMotion(React, props.reduceMotion);
+    var p = useBkRun(React, props.token, model.minutes > 0 ? V.BROWNING_MS : 600, reduced, props.ctrlRef, 'browning', props.onDone);
+    var settled = p >= 1;
+    var fr = settled ? model : V.browningFrame(model.food.id, model.temp, model.minutes, model.dry, p);
+    var strip = V.browningStrip(model.food.id, model.temp, model.minutes, model.dry);
+    var minuteNow = settled ? model.minutes : Math.round(model.minutes * p * 10) / 10;
+    var PX = 112, PY = 80;
+    var isSyrup = model.food.id === 'sugar';
+    var speckN = Math.round(fr.totalBrown * 14);
+    var specks = [];
+    for (var si = 0; si < speckN; si++) {
+      var ang = si * 2.399, rad = 8 + ((si * 37) % 30);
+      specks.push({ x: PX + Math.cos(ang) * rad * 1.25, y: PY + Math.sin(ang) * rad * 0.7 });
+    }
+    var panFill = hc ? '#000000' : (pal.dark ? '#475569' : '#374151');
+    var panLine = hc ? '#ffff00' : (pal.dark ? '#cbd5e1' : '#111827');
+    var caption = !settled
+      ? tr('stem.bakingscience.viz_brown_cap_run', 'Cooking: minute {m} of {n}. Watch the surface color.', { m: minuteNow, n: model.minutes })
+      : (reduced
+        ? tr('stem.bakingscience.viz_brown_cap_done_still', 'The strip shows the surface color through the cook.')
+        : tr('stem.bakingscience.viz_brown_cap_done', 'The strip shows the surface color through the cook. Press Cook it to watch it happen.'));
+    return h('div', { className: 'space-y-2', 'data-bk-stage': 'browning', 'data-bk-progress': settled ? 'settled' : 'running' },
+      h('div', { className: 'bk-cq rounded-xl border overflow-hidden p-1.5', style: { background: pal.bg, borderColor: props.borderColor } },
+        h('svg', {
+          viewBox: '0 0 300 204', width: '100%', role: 'img',
+          'aria-label': tr('stem.bakingscience.viz_brown_stage_aria', '{food} in a pan at {temp} degrees Fahrenheit after {min} minutes: {pct} percent browned.', {
+            food: model.food.label, temp: model.temp, min: minuteNow, pct: Math.round(fr.colorProgress * 100)
+          })
+        },
+          // pan, seen from above
+          h('rect', { x: 2, y: PY - 8, width: 36, height: 16, rx: 6, fill: panFill, stroke: panLine, strokeWidth: 2 }),
+          h('ellipse', { cx: PX, cy: PY, rx: 80, ry: 52, fill: panFill, stroke: panLine, strokeWidth: 3 }),
+          h('ellipse', { cx: PX, cy: PY, rx: 68, ry: 42, fill: 'none', stroke: hc ? '#ffff00' : '#9ca3af', strokeWidth: 1, opacity: 0.7 }),
+          // food
+          h('ellipse', { cx: PX, cy: PY, rx: isSyrup ? 56 : 48, ry: isSyrup ? 33 : 28, fill: fr.foodColor, stroke: hc ? '#ffff00' : '#78350f', strokeWidth: 2.5, 'data-bk-food-color': fr.foodColor }),
+          specks.map(function(sp, sk) { return h('circle', { key: 'bs' + sk, cx: sp.x, cy: sp.y, r: 1.8, fill: '#3a1a0a', opacity: 0.45 }); }),
+          fr.isBurnt && h('g', { stroke: '#000000', strokeWidth: 1.8, fill: 'none', strokeLinecap: 'round' },
+            h('path', { d: 'M ' + (PX - 26) + ' ' + (PY - 8) + ' l 8 5 l 7 -6 l 8 6' }),
+            h('path', { d: 'M ' + (PX + 2) + ' ' + (PY + 9) + ' l 8 -5 l 7 6 l 8 -5' })
+          ),
+          !model.dry && h('g', { fill: hc ? '#00ff00' : '#38bdf8', stroke: hc ? '#000000' : '#0369a1', strokeWidth: 0.9 },
+            [[-24, -6], [-4, 10], [18, -10], [30, 8], [-34, 10]].map(function(wd, wk) { return h('ellipse', { key: 'bw' + wk, cx: PX + wd[0], cy: PY + wd[1], rx: 3.2, ry: 4.2 }); })
+          ),
+          // readout
+          h('text', { x: 206, y: 38, fontSize: 13, fontWeight: 800, fill: pal.muted }, tr('baking.browning.time', 'Time')),
+          h('text', { x: 206, y: 64, fontSize: 22, fontWeight: 900, fill: pal.ink, 'data-bk-minute': String(minuteNow) }, minuteNow + ' min'),
+          h('text', { x: 206, y: 88, fontSize: 14, fontWeight: 800, fill: pal.ink }, model.temp + '°F'),
+          h('text', { x: 206, y: 108, fontSize: 13, fontWeight: 700, fill: pal.muted }, model.dry ? tr('stem.bakingscience.viz_brown_dry', 'Dry surface') : tr('stem.bakingscience.viz_brown_wet', 'Wet surface')),
+          // color over time
+          h('text', { x: 14, y: 150, fontSize: 13, fontWeight: 800, fill: pal.muted }, tr('stem.bakingscience.viz_brown_strip', 'Surface color over time')),
+          strip.map(function(sw, wi) {
+            var sx = 14 + wi * 56;
+            var shown = settled || p >= sw.q;
+            return h('g', { key: 'sw' + wi, 'data-bk-swatch': shown ? sw.color : 'pending' },
+              h('rect', { x: sx, y: 156, width: 44, height: 24, rx: 4, fill: shown ? sw.color : 'none', stroke: pal.line, strokeWidth: 1.5, strokeDasharray: shown ? undefined : '4 3' }),
+              // marks carry the meaning without color: a dark line inside a white halo reads on any swatch
+              shown && sw.isBurnt && h('path', { d: 'M ' + (sx + 16) + ' 162 l 12 12 M ' + (sx + 28) + ' 162 l -12 12', stroke: '#ffffff', strokeWidth: 5, strokeLinecap: 'round' }),
+              shown && sw.isBurnt && h('path', { d: 'M ' + (sx + 16) + ' 162 l 12 12 M ' + (sx + 28) + ' 162 l -12 12', stroke: '#1e1b18', strokeWidth: 2.2, strokeLinecap: 'round' }),
+              shown && sw.isPerfect && h('path', { d: 'M ' + (sx + 15) + ' 168 l 5 5 l 10 -10', fill: 'none', stroke: '#ffffff', strokeWidth: 5.5, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+              shown && sw.isPerfect && h('path', { d: 'M ' + (sx + 15) + ' 168 l 5 5 l 10 -10', fill: 'none', stroke: '#1e1b18', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+              h('text', { x: sx + 22, y: 197, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: pal.muted }, sw.minute + ' min')
+            );
+          })
+        )
+      ),
+      h('div', { className: 'flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold', style: { color: pal.ink } },
+        h('span', null, '✓ ' + tr('stem.bakingscience.viz_brown_legend_perfect', 'golden')),
+        h('span', null, '✕ ' + tr('stem.bakingscience.viz_brown_legend_burnt', 'burnt'))
+      ),
+      h('p', { className: 'text-xs leading-snug', style: { color: pal.ink, minHeight: '2.2em' } }, caption)
+    );
+  }
+
+  // Browning: rate-vs-temperature chart sampled from the engine (replaces hand-drawn curves).
+  function bkBrowningRateChart(h, model, theme, tr) {
+    var pal = bkPalette(theme), hc = pal.hc;
+    var pts = BAKING_VISUALS.browningRateCurve(model.food.id, model.minutes, model.dry);
+    var X0 = 40, X1 = 288, Y0 = 108, Y1 = 22;
+    var xAt = function(tF) { return X0 + (tF - 150) / 300 * (X1 - X0); };
+    var yAt = function(v) { return Y0 - Math.max(0, Math.min(1, v)) * (Y0 - Y1); };
+    var line = function(key) { return bkPath(pts.map(function(pt) { return [Math.round(xAt(pt.t) * 10) / 10, Math.round(yAt(pt[key]) * 10) / 10]; })); };
+    var mCol = hc ? '#00ff00' : (pal.dark ? '#f87171' : '#b91c1c');
+    var cCol = hc ? '#ffff00' : (pal.dark ? '#fbbf24' : '#b45309');
+    var bCol = hc ? '#ffffff' : (pal.dark ? '#e2e8f0' : '#1e1b18');
+    var curX = xAt(model.temp);
+    return h('svg', {
+      viewBox: '0 0 300 132', width: '100%', role: 'img',
+      'aria-label': tr('baking.browning.curve_aria', 'Reaction kinetics curve for {food} at {temp} degrees Fahrenheit', { food: model.food.label, temp: model.temp })
+    },
+      h('line', { x1: X0, y1: Y0, x2: X1, y2: Y0, stroke: pal.line, strokeWidth: 1.5 }),
+      h('line', { x1: X0, y1: Y1 - 6, x2: X0, y2: Y0, stroke: pal.line, strokeWidth: 1.5 }),
+      h('text', { x: X0 - 6, y: Y1 + 4, textAnchor: 'end', fontSize: 13, fontWeight: 700, fill: pal.muted }, tr('stem.bakingscience.viz_brown_rate_max', 'max')),
+      h('text', { x: X0 - 6, y: Y0 + 4, textAnchor: 'end', fontSize: 13, fontWeight: 700, fill: pal.muted }, '0'),
+      !model.dry && h('g', null,
+        h('line', { x1: xAt(212), y1: Y1 - 6, x2: xAt(212), y2: Y0, stroke: hc ? '#00ff00' : (pal.dark ? '#38bdf8' : '#0369a1'), strokeWidth: 1.5, strokeDasharray: '3 3' }),
+        h('text', { x: xAt(212) + 4, y: Y1 + 2, fontSize: 13, fontWeight: 700, fill: hc ? '#00ff00' : (pal.dark ? '#38bdf8' : '#0369a1') }, '212°F wet cap')
+      ),
+      h('path', { d: line('b'), fill: 'none', stroke: bCol, strokeWidth: 2, strokeDasharray: '2 4', strokeLinecap: 'round' }),
+      h('path', { d: line('c'), fill: 'none', stroke: cCol, strokeWidth: 2.5, strokeDasharray: '8 4', strokeLinejoin: 'round' }),
+      h('path', { d: line('m'), fill: 'none', stroke: mCol, strokeWidth: 2.5, strokeLinejoin: 'round' }),
+      h('line', { x1: curX, y1: Y1 - 6, x2: curX, y2: Y0, stroke: pal.ink, strokeWidth: 1.5, strokeDasharray: '2 3' }),
+      h('circle', { cx: curX, cy: yAt(model.burnRate), r: 3.5, fill: pal.bg, stroke: bCol, strokeWidth: 2 }),
+      h('circle', { cx: curX, cy: yAt(model.caramelRate), r: 4, fill: cCol, stroke: pal.bg, strokeWidth: 1.2, 'data-bk-rate-c': String(model.caramelRate) }),
+      h('circle', { cx: curX, cy: yAt(model.maillardRate), r: 4, fill: mCol, stroke: pal.bg, strokeWidth: 1.2, 'data-bk-rate-m': String(model.maillardRate) }),
+      [150, 250, 350, 450].map(function(tk) {
+        return h('g', { key: 'rx' + tk },
+          h('line', { x1: xAt(tk), y1: Y0, x2: xAt(tk), y2: Y0 + 5, stroke: pal.line, strokeWidth: 1.5 }),
+          h('text', { x: xAt(tk), y: Y0 + 19, textAnchor: tk === 450 ? 'end' : 'middle', fontSize: 13, fontWeight: 700, fill: pal.muted }, tk + '°F')
+        );
+      })
+    );
+  }
+
+  // Oven: cutaway of the loaf at the current temperature.
+  function bkOvenScene(h, model, theme, tr, formatTemp) {
+    var pal = bkPalette(theme), hc = pal.hc;
+    var spec = BAKING_VISUALS.ovenLoafSpec(model);
+    var temp = model.temp, glow = model.coilGlow;
+    var BASE = 160, CX = 160, HW = 78;
+    var Hl = 46 + spec.rise * 1.9;
+    var rim = spec.crust === 'pale' ? 4 : 7;
+    var dome = function(hw, base, ht) { var k = ht / 0.75; return 'M ' + (CX - hw) + ' ' + base + ' C ' + (CX - hw) + ' ' + (base - k) + ', ' + (CX + hw) + ' ' + (base - k) + ', ' + (CX + hw) + ' ' + base + ' Z'; };
+    var outer = dome(HW, BASE, Hl), inner = dome(HW - rim - 2, BASE - 1.5, Hl - rim);
+    var crumbFill = hc ? '#000000' : (spec.crumbSet ? '#fbf1d9' : '#f1dcae');
+    var cells = [[-44, -12], [-22, -24], [2, -14], [26, -26], [46, -11], [-34, -32], [12, -36], [-8, -44], [36, -40]];
+    var flecks = [[-52, -9], [-14, -10], [18, -8], [48, -24], [-30, -20]];
+    var yeast = [[-40, -22], [-6, -28], [30, -14], [8, -6], [-58, -4], [56, -6]];
+    var lift = (Hl - 46) / 34;
+    var cellR = spec.crumbSet ? (spec.steam ? 5.2 : 4.2) : 2.2;
+    var elementPath = 'M 36 24 Q 70 30, 104 24 T 172 24 T 240 24 T 284 24';
+    var steamInk = hc ? '#00ff00' : '#e0f2fe', smokeInk = hc ? '#ffff00' : '#fca5a5';
+    var topY = BASE - Hl;
+    var crustText = {
+      pale: tr('stem.bakingscience.viz_oven_crust_pale', 'crust pale'),
+      firm: tr('stem.bakingscience.viz_oven_crust_firm', 'crust firm'),
+      golden: tr('stem.bakingscience.viz_oven_crust_golden', 'crust golden'),
+      deep: tr('stem.bakingscience.viz_oven_crust_deep', 'crust dark'),
+      burnt: tr('stem.bakingscience.viz_oven_crust_burnt', 'crust burnt')
+    };
+    var states = [
+      spec.butterMelted ? tr('stem.bakingscience.viz_oven_butter_melted', 'butter melted') : tr('stem.bakingscience.viz_oven_butter_solid', 'butter solid'),
+      spec.yeastAlive ? tr('stem.bakingscience.viz_oven_yeast_alive', 'yeast alive') : tr('stem.bakingscience.viz_oven_yeast_dead', 'yeast dead'),
+      spec.crumbSet ? tr('stem.bakingscience.viz_oven_crumb_set', 'crumb set') : tr('stem.bakingscience.viz_oven_crumb_soft', 'crumb still soft dough'),
+      crustText[spec.crust]
+    ];
+    if (spec.steam) states.push(tr('stem.bakingscience.viz_oven_steam', 'steam'));
+    if (spec.smoke) states.push(tr('stem.bakingscience.viz_oven_smoke', 'smoke'));
+    var svg = h('svg', {
+      viewBox: '0 0 320 196', width: '100%', role: 'img', 'data-bk-oven-crust': spec.crust,
+      'aria-label': tr('stem.bakingscience.viz_oven_scene_aria', 'Oven cutaway at {temp}. The cut loaf shows: {state}.', { temp: formatTemp(temp), state: states.join(', ') })
+    },
+      !hc && h('defs', null,
+        h('radialGradient', { id: 'bkOvenRadGlow', cx: '50%', cy: '14%', r: '70%' },
+          h('stop', { offset: '0%', stopColor: temp >= 280 ? '#f97316' : '#fbbf24', stopOpacity: (glow * 0.45).toFixed(2) }),
+          h('stop', { offset: '60%', stopColor: '#ea580c', stopOpacity: (glow * 0.14).toFixed(2) }),
+          h('stop', { offset: '100%', stopColor: '#090d16', stopOpacity: 0 })
+        )
+      ),
+      h('defs', null, h('clipPath', { id: 'bkOvenCrumbClip' }, h('path', { d: inner }))),
+      h('rect', { x: 8, y: 6, width: 304, height: 184, rx: 12, fill: hc ? '#000000' : '#090d16', stroke: hc ? '#ffff00' : '#475569', strokeWidth: 3 }),
+      !hc && h('rect', { x: 10, y: 8, width: 300, height: 180, rx: 10, fill: 'url(#bkOvenRadGlow)', className: temp >= 140 ? 'bk-oven-glow bk-motion-deco' : undefined }),
+      !hc && temp >= 240 && h('path', { d: elementPath, fill: 'none', stroke: '#f97316', strokeWidth: 10, strokeLinecap: 'round', opacity: glow * 0.3, className: 'bk-oven-glow bk-motion-deco' }),
+      h('path', { d: elementPath, fill: 'none', stroke: hc ? (temp >= 280 ? '#00ff00' : '#ffff00') : (temp >= 280 ? '#f97316' : '#64748b'), strokeWidth: 4, strokeLinecap: 'round', opacity: hc ? 1 : glow }),
+      h('line', { x1: 24, y1: BASE + 9, x2: 296, y2: BASE + 9, stroke: hc ? '#ffff00' : '#94a3b8', strokeWidth: 3 }),
+      h('rect', { x: 66, y: BASE, width: 188, height: 8, rx: 2, fill: hc ? '#ffff00' : '#94a3b8' }),
+      // cut loaf: crust rim + crumb
+      h('path', { d: outer, fill: hc ? '#000000' : spec.crustColor, stroke: hc ? '#00ff00' : '#78350f', strokeWidth: 2 }),
+      h('path', { d: inner, fill: crumbFill, stroke: hc ? '#ffff00' : '#b98b4a', strokeWidth: 1 }),
+      h('g', { clipPath: 'url(#bkOvenCrumbClip)' },
+        spec.proteinSet && h('g', { fill: 'none', stroke: hc ? '#ffff00' : '#c9a465', strokeWidth: 1, opacity: 0.8 },
+          h('path', { d: 'M ' + (CX - 62) + ' ' + (BASE - 6) + ' Q ' + CX + ' ' + (BASE - 30 - lift * 10) + ' ' + (CX + 62) + ' ' + (BASE - 6) }),
+          h('path', { d: 'M ' + (CX - 50) + ' ' + (BASE - 2) + ' Q ' + CX + ' ' + (BASE - 56 - lift * 22) + ' ' + (CX + 50) + ' ' + (BASE - 2) })
+        ),
+        cells.map(function(c, ci) {
+          return h('ellipse', { key: 'oc' + ci, cx: CX + c[0], cy: BASE + c[1] * (1 + lift * 0.55), rx: cellR * 1.25, ry: cellR, fill: hc ? '#000000' : '#e3c48a', stroke: spec.crumbSet ? (hc ? '#00ff00' : '#a47636') : 'none', strokeWidth: 1.1 });
+        }),
+        flecks.map(function(f, fi) {
+          var fx = CX + f[0], fy = BASE + f[1] * (1 + lift * 0.4);
+          return spec.butterMelted
+            ? h('ellipse', { key: 'of' + fi, cx: fx, cy: fy, rx: 6.5, ry: 2.4, fill: hc ? 'none' : '#fde047', stroke: hc ? '#ffff00' : '#ca8a04', strokeWidth: 0.8, opacity: 0.75 })
+            : h('rect', { key: 'of' + fi, x: fx - 3, y: fy - 3, width: 6, height: 6, fill: hc ? '#ffff00' : '#facc15', stroke: hc ? '#ffff00' : '#a16207', strokeWidth: 1 });
+        }),
+        yeast.map(function(yc, yi) {
+          var yx = CX + yc[0], yy = BASE + yc[1] * (1 + lift * 0.4);
+          return spec.yeastAlive
+            ? h('g', { key: 'oy' + yi },
+                h('circle', { cx: yx, cy: yy, r: 2.8, fill: hc ? '#00ff00' : '#4d7c0f', stroke: hc ? '#000000' : '#365314', strokeWidth: 0.8 }),
+                h('circle', { cx: yx + 4.2, cy: yy - 3.4, r: 1.5, fill: 'none', stroke: hc ? '#00ff00' : '#4d7c0f', strokeWidth: 0.9 }))
+            : h('g', { key: 'oy' + yi, stroke: hc ? '#ffff00' : '#6b7280', strokeWidth: 1.3, strokeLinecap: 'round' },
+                h('line', { x1: yx - 2.4, y1: yy - 2.4, x2: yx + 2.4, y2: yy + 2.4 }),
+                h('line', { x1: yx + 2.4, y1: yy - 2.4, x2: yx - 2.4, y2: yy + 2.4 }));
+        })
+      ),
+      spec.steam && h('g', { stroke: steamInk, strokeWidth: 1.8, fill: 'none', strokeLinecap: 'round', opacity: 0.85 },
+        [-30, 0, 30].map(function(dx, wi) {
+          var wx = CX + dx, wy = topY - 6;
+          return h('path', { key: 'os' + wi, d: 'M ' + wx + ' ' + wy + ' q -6 -9, 2 -18', className: hc ? undefined : 'bk-steam-drift', style: hc ? undefined : { animationDelay: (wi * 0.6) + 's' } });
+        })
+      ),
+      spec.smoke && h('g', { stroke: smokeInk, strokeWidth: 2.2, fill: 'none', strokeLinecap: 'round' },
+        [-24, 6, 34].map(function(dx, wi) {
+          var wx = CX + dx, wy = topY - 6;
+          return h('path', { key: 'ok' + wi, d: 'M ' + wx + ' ' + wy + ' q -8 -11, 4 -22', className: hc ? undefined : 'bk-steam-drift', style: hc ? undefined : { animationDelay: (wi * 0.5) + 's' } });
+        })
+      ),
+      // labels
+      h('line', { x1: CX + HW - 3, y1: BASE - 10, x2: 262, y2: BASE - 22, stroke: hc ? '#ffff00' : '#e2e8f0', strokeWidth: 1 }),
+      h('text', { x: 264, y: BASE - 20, fontSize: 14, fontWeight: 700, fill: hc ? '#ffff00' : '#e2e8f0' }, tr('stem.bakingscience.viz_oven_label_crust', 'crust')),
+      h('line', { x1: CX - HW + 16, y1: BASE - 12, x2: 60, y2: BASE - 22, stroke: hc ? '#ffff00' : '#e2e8f0', strokeWidth: 1 }),
+      h('text', { x: 58, y: BASE - 20, textAnchor: 'end', fontSize: 14, fontWeight: 700, fill: hc ? '#ffff00' : '#e2e8f0' }, tr('stem.bakingscience.viz_oven_label_crumb', 'crumb')),
+      model.latest && h('text', { x: 22, y: 54, fontSize: 14, fontWeight: 800, fill: hc ? '#00ff00' : '#fde68a' }, tr('stem.bakingscience.viz_oven_now', 'Now: {label}', { label: model.latest.label })),
+      h('rect', { x: 236, y: 36, width: 68, height: 26, rx: 6, fill: hc ? '#000000' : 'rgba(15,23,42,0.88)', stroke: hc ? '#00ff00' : '#fb7185', strokeWidth: 1.2 }),
+      h('text', { x: 270, y: 54, textAnchor: 'middle', fontSize: 14, fontWeight: 900, fill: hc ? '#00ff00' : '#fda4af' }, formatTemp(temp))
+    );
+    return { svg: svg, states: states, spec: spec };
+  }
+
+  // Caramel Discovery: scatter of the student's own logged observations.
+  function bkCaramelMap(h, log, cur, theme, tr) {
+    var pal = bkPalette(theme), hc = pal.hc;
+    var M = BAKING_VISUALS.CMAP;
+    var pts = BAKING_VISUALS.caramelMapPoints(log);
+    var here = BAKING_VISUALS.caramelMapXY(cur.temp, cur.time);
+    var ink = pal.ink;
+    var marker = function(pt, key) {
+      var parts = [];
+      if (pt.stage === 'raw') parts.push(h('circle', { key: 'a', cx: pt.x, cy: pt.y, r: 5, fill: pal.bg, stroke: ink, strokeWidth: 2 }));
+      else if (pt.stage === 'light') parts.push(h('polygon', { key: 'a', points: pt.x + ',' + (pt.y - 6) + ' ' + (pt.x + 6) + ',' + (pt.y + 5) + ' ' + (pt.x - 6) + ',' + (pt.y + 5), fill: hc ? '#000000' : '#fcd34d', stroke: ink, strokeWidth: 2, strokeLinejoin: 'round' }));
+      else if (pt.stage === 'perfect') parts.push(h('polygon', { key: 'a', points: pt.x + ',' + (pt.y - 7) + ' ' + (pt.x + 7) + ',' + pt.y + ' ' + pt.x + ',' + (pt.y + 7) + ' ' + (pt.x - 7) + ',' + pt.y, fill: hc ? '#00ff00' : '#b45309', stroke: ink, strokeWidth: 2, strokeLinejoin: 'round' }));
+      else parts.push(h('path', { key: 'a', d: 'M ' + (pt.x - 5) + ' ' + (pt.y - 5) + ' L ' + (pt.x + 5) + ' ' + (pt.y + 5) + ' M ' + (pt.x + 5) + ' ' + (pt.y - 5) + ' L ' + (pt.x - 5) + ' ' + (pt.y + 5), stroke: ink, strokeWidth: 3, strokeLinecap: 'round' }));
+      if (pt.wet) parts.push(h('circle', { key: 'w', cx: pt.x, cy: pt.y, r: 10, fill: 'none', stroke: hc ? '#00ff00' : (pal.dark ? '#38bdf8' : '#0369a1'), strokeWidth: 1.6, strokeDasharray: '3 3' }));
+      return h('g', { key: key, 'data-bk-map-point': pt.stage }, parts);
+    };
+    return h('svg', {
+      viewBox: '0 0 300 190', width: '100%', role: 'img', 'data-bk-caramel-map': String(pts.length),
+      'aria-label': tr('stem.bakingscience.viz_caramel_map_aria', 'Your observation map: {n} logged observations plotted by temperature and time. The table below lists each one.', { n: pts.length })
+    },
+      [0, 5, 10, 15].map(function(mm) {
+        var yy = BAKING_VISUALS.caramelMapXY(200, mm).y;
+        return h('g', { key: 'cy' + mm },
+          h('line', { x1: M.x0, y1: yy, x2: M.x1, y2: yy, stroke: pal.muted, strokeWidth: mm === 0 ? 1.5 : 0.6, opacity: mm === 0 ? 1 : 0.5 }),
+          h('text', { x: M.x0 - 6, y: yy + 4, textAnchor: 'end', fontSize: 13, fontWeight: 700, fill: pal.muted }, String(mm))
+        );
+      }),
+      [200, 300, 400].map(function(tf) {
+        var xx = BAKING_VISUALS.caramelMapXY(tf, 0).x;
+        return h('g', { key: 'cx' + tf },
+          h('line', { x1: xx, y1: M.y0, x2: xx, y2: M.y1, stroke: pal.muted, strokeWidth: tf === 200 ? 1.5 : 0.6, opacity: tf === 200 ? 1 : 0.5 }),
+          h('text', { x: xx, y: M.y0 + 16, textAnchor: tf === 400 ? 'end' : (tf === 200 ? 'start' : 'middle'), fontSize: 13, fontWeight: 700, fill: pal.muted }, tf + '°F')
+        );
+      }),
+      h('text', { x: 8, y: 14, fontSize: 13, fontWeight: 800, fill: pal.muted }, tr('stem.bakingscience.viz_caramel_axis_time', 'minutes')),
+      h('text', { x: (M.x0 + M.x1) / 2, y: 184, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: pal.muted }, tr('stem.bakingscience.viz_caramel_axis_temp', 'temperature')),
+      // where the sliders are now (position only, no stage)
+      h('g', { stroke: pal.muted, strokeWidth: 1, strokeDasharray: '2 3' },
+        h('line', { x1: here.x, y1: M.y0, x2: here.x, y2: M.y1 }),
+        h('line', { x1: M.x0, y1: here.y, x2: M.x1, y2: here.y })
+      ),
+      h('rect', { x: here.x - 4, y: here.y - 4, width: 8, height: 8, fill: 'none', stroke: pal.ink, strokeWidth: 1.5 }),
+      pts.length === 0 && h('text', { x: (M.x0 + M.x1) / 2, y: 84, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: pal.muted }, tr('stem.bakingscience.viz_caramel_map_empty', 'Log an observation to plot it here.')),
+      pts.map(function(pt, pi) { return marker(pt, 'cp' + pi); })
+    );
+  }
+
+  // ── Round 2 (2026-11-29) ──
+  // A small marker shape, so a series is told apart by shape as well as color.
+  function bkMarker(h, shape, x, y, s, fill, stroke, key) {
+    var common = { key: key, fill: fill, stroke: stroke, strokeWidth: 1.4, strokeLinejoin: 'round' };
+    if (shape === 'square') return h('rect', Object.assign({ x: x - s, y: y - s, width: 2 * s, height: 2 * s }, common));
+    if (shape === 'triangle') return h('polygon', Object.assign({ points: x + ',' + (y - s * 1.2) + ' ' + (x + s * 1.15) + ',' + (y + s * 0.9) + ' ' + (x - s * 1.15) + ',' + (y + s * 0.9) }, common));
+    if (shape === 'diamond') return h('polygon', Object.assign({ points: x + ',' + (y - s * 1.3) + ' ' + (x + s * 1.3) + ',' + y + ' ' + x + ',' + (y + s * 1.3) + ' ' + (x - s * 1.3) + ',' + y }, common));
+    return h('circle', Object.assign({ cx: x, cy: y, r: s }, common));
+  }
+  // Width of the box a picture sits in, kept live with a ResizeObserver, so picture text can be
+  // drawn at a real pixel size on a phone and on a desktop. Falls back to `fallback` px.
+  function useBkBoxWidth(React, fallback) {
+    var ref = React.useRef(null);
+    var st = React.useState(fallback);
+    var setW = st[1];
+    React.useEffect(function() {
+      var el = ref.current;
+      if (!el || typeof el.getBoundingClientRect !== 'function') return undefined;
+      var read = function() {
+        var w = Math.round(el.getBoundingClientRect().width);
+        if (w > 0) setW(function(prev) { return Math.abs(prev - w) >= 2 ? w : prev; });
+      };
+      read();
+      if (typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') {
+        var ro = new window.ResizeObserver(read);
+        ro.observe(el);
+        return function() { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', read);
+        return function() { window.removeEventListener('resize', read); };
+      }
+      return undefined;
+    }, []);
+    return [ref, st[0]];
+  }
+
+  // Bake Diagnosis: a picture of the symptom the case states in words. The dashed outline is
+  // what the baker expected, the solid shape is the bake. No cause is drawn.
+  function bkSymptomPicture(h, scenario, theme, tr) {
+    var V = BAKING_VISUALS;
+    var scene = V.symptomScene(scenario && scenario.id);
+    if (!scene) return null;
+    var pal = bkPalette(theme), hc = pal.hc;
+    var foods = BAKING_SCIENCE_ENGINE.BROWN_FOODS;
+    var food = function(id) { return foods.filter(function(f) { return f.id === id; })[0] || foods[0]; };
+    var bread = food('bread'), sugar = food('sugar');
+    var outline = hc ? '#ffff00' : (pal.dark ? '#fde68a' : '#78350f');
+    var baked = hc ? '#000000' : bread.doneColor;
+    var pale = hc ? '#000000' : bread.rawColor;
+    var crumb = hc ? '#000000' : '#f6e7c1';
+    var holeFill = hc ? '#000000' : '#d4ad6a', holeLine = hc ? '#00ff00' : '#8a5a1f';
+    var ghost = { fill: 'none', stroke: pal.muted, strokeWidth: 2, strokeDasharray: '6 4', strokeLinejoin: 'round' };
+    var uid = 'bkSym_' + scenario.id;
+    var markText = function(on, n) { var list = scene.marks.filter(function(mk) { return mk.on === on; }); return list[n] ? list[n].text : ''; };
+    var label = function(x, y, text, anchor, key, fill) { return h('text', { key: key, x: x, y: y, textAnchor: anchor || 'middle', fontSize: 14, fontWeight: 800, fill: fill || pal.ink }, text); };
+    var lead = function(x1, y1, x2, y2, key) { return h('line', { key: key, x1: x1, y1: y1, x2: x2, y2: y2, stroke: pal.ink, strokeWidth: 1.5 }); };
+    var expectedWord = tr('stem.bakingscience.viz_diag_expected', 'expected');
+    var actualWord = tr('stem.bakingscience.viz_diag_actual', 'your bake');
+    var legend = h('g', { key: 'lg' },
+      h('line', { x1: 10, y1: 13, x2: 32, y2: 13, stroke: pal.muted, strokeWidth: 2, strokeDasharray: '6 4' }),
+      label(38, 18, expectedWord, 'start', 'lg1', pal.muted),
+      h('rect', { x: 128, y: 6, width: 20, height: 13, rx: 3, fill: hc ? '#000000' : (scene.kind === 'cookie_puffy' || scene.kind === 'dough_rise' ? pale : baked), stroke: outline, strokeWidth: 1.5 }),
+      label(154, 18, actualWord, 'start', 'lg2', pal.muted));
+    var headers = h('g', { key: 'hd' }, label(79, 20, expectedWord, 'middle', 'hd1', pal.muted), label(221, 20, actualWord, 'middle', 'hd2', pal.muted));
+    var parts = [];
+    var k = scene.kind;
+    if (k === 'cookie_spread' || k === 'cookie_puffy') {
+      parts.push(legend, h('line', { key: 'tray', x1: 20, y1: 132, x2: 280, y2: 132, stroke: outline, strokeWidth: 3, strokeLinecap: 'round' }));
+      if (k === 'cookie_spread') {
+        parts.push(
+          h('path', Object.assign({ key: 'gh', d: 'M 95 132 C 95 98, 205 98, 205 132' }, ghost)),
+          h('path', { key: 'ac', d: 'M 40 132 C 40 117, 260 117, 260 132 Z', fill: baked, stroke: outline, strokeWidth: 2 }),
+          h('g', { key: 'ar', stroke: pal.ink, strokeWidth: 2, fill: pal.ink },
+            h('line', { x1: 124, y1: 146, x2: 56, y2: 146 }), h('polygon', { points: '48,146 58,141 58,151', stroke: 'none' }),
+            h('line', { x1: 176, y1: 146, x2: 244, y2: 146 }), h('polygon', { points: '252,146 242,141 242,151', stroke: 'none' })),
+          label(150, 151, markText('actual', 0), 'middle', 'm1'),
+          lead(238, 74, 226, 120, 'l2'), label(290, 68, markText('actual', 1), 'end', 'm2'));
+      } else {
+        parts.push(
+          h('path', Object.assign({ key: 'gh', d: 'M 50 132 C 50 112, 250 112, 250 132' }, ghost)),
+          h('path', { key: 'ac', d: 'M 100 132 C 100 80, 200 80, 200 132 Z', fill: pale, stroke: outline, strokeWidth: 2 }),
+          lead(214, 72, 186, 96, 'l1'), label(218, 70, markText('actual', 0), 'start', 'm1'),
+          lead(86, 72, 122, 108, 'l2'), label(82, 70, markText('actual', 1), 'end', 'm2'));
+      }
+    } else if (k === 'dough_rise') {
+      var bowl = 'M 78 44 Q 82 146 150 146 Q 218 146 222 44';
+      parts.push(legend,
+        h('defs', { key: 'df' }, h('clipPath', { id: uid + '_bowl' }, h('path', { d: bowl + ' Z' }))),
+        h('path', { key: 'dough', d: 'M 70 110 Q 150 98 230 110 L 230 150 L 70 150 Z', fill: pale, stroke: outline, strokeWidth: 2, clipPath: 'url(#' + uid + '_bowl)' }),
+        h('path', { key: 'bowl', d: bowl, fill: 'none', stroke: outline, strokeWidth: 3, strokeLinecap: 'round' }),
+        h('line', Object.assign({ key: 'gh', x1: 84, y1: 58, x2: 216, y2: 58 }, ghost)),
+        h('line', { key: 'st', x1: 92, y1: 118, x2: 208, y2: 118, stroke: pal.muted, strokeWidth: 1.5, strokeDasharray: '2 3' }),
+        label(228, 122, tr('stem.bakingscience.viz_diag_start', 'start'), 'start', 'stl', pal.muted),
+        label(150, 88, markText('actual', 0), 'middle', 'm1'),
+        h('g', { key: 'clk', fill: 'none', stroke: pal.ink, strokeWidth: 2, strokeLinecap: 'round' },
+          h('circle', { cx: 38, cy: 84, r: 15 }), h('line', { x1: 38, y1: 84, x2: 38, y2: 74 }), h('line', { x1: 38, y1: 84, x2: 46, y2: 88 })),
+        label(38, 122, markText('actual', 1), 'middle', 'm2'));
+    } else if (k === 'crumb') {
+      // Brownies are drawn chocolate-dark with darker air pockets; other crumbs are pale with tan pockets.
+      var choc = scene.shape === 'brownie' && !hc;
+      if (choc) { holeFill = '#3a2212'; holeLine = '#e7c9a0'; }
+      var drawSlice = function(x0, x1, mode, isGhost, salt, key) {
+        var g = [];
+        var bodyStyle = isGhost ? ghost : { fill: choc ? '#6b3f22' : crumb, stroke: outline, strokeWidth: 2 };
+        var holesFor = function(bx0, by0, bx1, by1, sKey) {
+          return V.crumbHoles(bx0, by0, bx1, by1, mode, salt + sKey).map(function(ho, hi) {
+            return h('ellipse', isGhost
+              ? { key: 'h' + sKey + '_' + hi, cx: ho.x, cy: ho.y, rx: ho.rx, ry: ho.ry, fill: 'none', stroke: pal.muted, strokeWidth: 1.2, strokeDasharray: ho.big ? '4 3' : undefined }
+              : { key: 'h' + sKey + '_' + hi, cx: ho.x, cy: ho.y, rx: ho.rx, ry: ho.ry, fill: holeFill, stroke: holeLine, strokeWidth: ho.big ? 1.6 : 0.9 });
+          });
+        };
+        if (scene.shape === 'pancake') {
+          [62, 86, 110].forEach(function(py, pi) {
+            g.push(h('rect', Object.assign({ key: 'pc' + pi, x: x0, y: py, width: x1 - x0, height: 20, rx: 9 }, bodyStyle)));
+            g = g.concat(holesFor(x0 + 6, py + 4, x1 - 6, py + 16, pi * 7));
+          });
+        } else if (scene.shape === 'loaf') {
+          g.push(h('path', Object.assign({ key: 'lf', d: 'M ' + x0 + ' 130 L ' + x0 + ' 76 C ' + x0 + ' 38, ' + x1 + ' 38, ' + x1 + ' 76 L ' + x1 + ' 130 Z' }, bodyStyle)));
+          g = g.concat(holesFor(x0 + 8, 60, x1 - 8, 124, 0));
+        } else {
+          var top = scene.shape === 'brownie' ? 58 : 46;
+          g.push(h('rect', Object.assign({ key: 'bx', x: x0, y: top, width: x1 - x0, height: 130 - top, rx: scene.shape === 'brownie' ? 3 : 7 }, bodyStyle)));
+          g = g.concat(holesFor(x0 + 6, top + 6, x1 - 6, 124, 0));
+        }
+        return h('g', { key: key }, g);
+      };
+      parts.push(headers,
+        drawSlice(20, 138, scene.expected, true, 101, 'sl'),
+        drawSlice(162, 280, scene.actual, false, 101, 'sr'));
+      if (markText('expected', 0)) parts.push(label(79, 152, markText('expected', 0), 'middle', 'm1'));
+      if (markText('actual', 0)) parts.push(label(221, 152, markText('actual', 0), 'middle', 'm2'));
+    } else if (k === 'custard') {
+      var dish = function(dx) { return 'M ' + (30 + dx) + ' 52 L ' + (40 + dx) + ' 130 L ' + (118 + dx) + ' 130 L ' + (128 + dx) + ' 52'; };
+      parts.push(headers,
+        h('path', Object.assign({ key: 'gd', d: dish(0) }, ghost)),
+        h('line', Object.assign({ key: 'gl', x1: 32, y1: 66, x2: 126, y2: 66 }, ghost)),
+        h('path', { key: 'wl', d: 'M 173.8 70 L 182 130 L 260 130 L 268.2 70 Z', fill: hc ? '#000000' : pal.water, stroke: hc ? '#00ff00' : 'none', strokeWidth: 1.2 }),
+        [[188, 104, 9], [212, 118, 7], [236, 96, 10], [252, 120, 6], [200, 84, 6]].map(function(lp, li) {
+          var x = lp[0], y = lp[1], s = lp[2];
+          return h('path', { key: 'lp' + li, d: 'M ' + (x - s) + ' ' + y + ' Q ' + (x - s) + ' ' + (y - s) + ', ' + x + ' ' + (y - s * 0.8) + ' Q ' + (x + s * 1.1) + ' ' + (y - s) + ', ' + (x + s) + ' ' + y + ' Q ' + (x + s * 0.6) + ' ' + (y + s * 0.9) + ', ' + x + ' ' + (y + s * 0.7) + ' Q ' + (x - s * 0.9) + ' ' + (y + s) + ', ' + (x - s) + ' ' + y + ' Z', fill: hc ? '#000000' : '#fde68a', stroke: outline, strokeWidth: 1.6 });
+        }),
+        h('path', { key: 'ad', d: dish(142), fill: 'none', stroke: outline, strokeWidth: 3, strokeLinejoin: 'round' }),
+        lead(268, 48, 248, 90, 'l2'), label(292, 44, markText('actual', 1), 'end', 'm2'),
+        label(221, 152, markText('actual', 0), 'middle', 'm1'));
+    } else if (k === 'split_jar') {
+      parts.push(headers,
+        !hc && h('rect', { key: 'gm', x: 31, y: 54, width: 96, height: 77, rx: 8, fill: pal.dark ? '#422006' : '#fef3c7' }),
+        h('rect', Object.assign({ key: 'gj', x: 30, y: 40, width: 98, height: 92, rx: 10 }, ghost)),
+        h('line', Object.assign({ key: 'gl', x1: 34, y1: 54, x2: 124, y2: 54 }, ghost)),
+        h('rect', { key: 'oil', x: 173, y: 54, width: 96, height: 32, fill: hc ? '#000000' : '#fcd34d' }),
+        h('rect', { key: 'wat', x: 173, y: 86, width: 96, height: 45, rx: 8, fill: hc ? '#000000' : pal.water }),
+        h('line', { key: 'bd', x1: 173, y1: 86, x2: 269, y2: 86, stroke: hc ? '#00ff00' : outline, strokeWidth: 2 }),
+        h('rect', { key: 'jar', x: 172, y: 40, width: 98, height: 92, rx: 10, fill: 'none', stroke: outline, strokeWidth: 3 }),
+        label(221, 75, markText('actual', 0), 'middle', 'm1', hc ? '#ffff00' : '#1e1b18'),
+        label(221, 114, markText('actual', 1), 'middle', 'm2', hc ? '#00ff00' : pal.waterInk));
+    } else if (k === 'peak') {
+      parts.push(legend,
+        h('path', Object.assign({ key: 'gh', d: 'M 56 92 C 62 66, 238 66, 244 92' }, ghost)),
+        h('path', { key: 'ac', d: 'M 56 140 L 56 92 C 90 84, 128 62, 150 38 C 172 62, 210 84, 244 92 L 244 140 Z', fill: baked, stroke: outline, strokeWidth: 2 }),
+        h('g', { key: 'ck', fill: 'none', stroke: hc ? '#00ff00' : '#3b1d06', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
+          h('path', { d: 'M 150 42 L 144 54 L 152 62 L 145 74' }), h('path', { d: 'M 162 54 L 168 63 L 161 71' })),
+        h('path', { key: 'pan', d: 'M 52 88 L 52 142 L 248 142 L 248 88', fill: 'none', stroke: outline, strokeWidth: 3, strokeLinejoin: 'round' }),
+        lead(196, 42, 156, 40, 'l1'), label(292, 46, markText('actual', 0), 'end', 'm1'),
+        lead(62, 62, 143, 64, 'l2'), label(10, 66, markText('actual', 1), 'start', 'm2'));
+    } else if (k === 'souffle') {
+      parts.push(legend,
+        h('path', Object.assign({ key: 'gh', d: 'M 102 92 L 102 70 C 102 28, 198 28, 198 70 L 198 92' }, ghost)),
+        h('path', { key: 'ac', d: 'M 102 140 L 102 102 Q 150 124 198 102 L 198 140 Z', fill: baked, stroke: outline, strokeWidth: 2 }),
+        h('rect', { key: 'rm', x: 100, y: 92, width: 100, height: 50, rx: 4, fill: 'none', stroke: outline, strokeWidth: 3 }),
+        lead(212, 46, 190, 52, 'l1'), label(216, 48, markText('expected', 0), 'start', 'm1'),
+        lead(212, 118, 176, 112, 'l2'), label(216, 122, markText('actual', 0), 'start', 'm2'));
+    } else if (k === 'caramel') {
+      var pan = function(dx) { return 'M ' + (24 + dx) + ' 70 L ' + (32 + dx) + ' 128 L ' + (126 + dx) + ' 128 L ' + (134 + dx) + ' 70'; };
+      var syrup = function(dx) { return 'M ' + (27.6 + dx) + ' 96 L ' + (32 + dx) + ' 127 L ' + (126 + dx) + ' 127 L ' + (130.4 + dx) + ' 96 Z'; };
+      parts.push(headers,
+        hc && h('defs', { key: 'df' }, h('pattern', { id: uid + '_hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, h('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: '#ffff00', strokeWidth: 2 }))),
+        h('path', { key: 'sa', d: syrup(0), fill: hc ? 'url(#' + uid + '_hatch)' : sugar.doneColor }),
+        h('path', Object.assign({ key: 'gp', d: pan(0) }, ghost)),
+        h('path', { key: 'sb', d: syrup(142), fill: hc ? '#000000' : sugar.charColor, stroke: hc ? '#00ff00' : 'none', strokeWidth: 1.5 }),
+        h('path', { key: 'ap', d: pan(142), fill: 'none', stroke: outline, strokeWidth: 3, strokeLinejoin: 'round' }),
+        h('g', { key: 'sm', fill: 'none', stroke: pal.muted, strokeWidth: 2, strokeLinecap: 'round' },
+          [196, 218, 240].map(function(sx, si) { return h('path', { key: 'w' + si, d: 'M ' + sx + ' 88 q -8 -10, 2 -20 q 8 -10, -2 -22' }); })),
+        label(292, 44, markText('actual', 1), 'end', 'm3'),
+        label(79, 152, markText('expected', 0), 'middle', 'm1'),
+        label(221, 152, markText('actual', 0), 'middle', 'm2'));
+    }
+    return h('svg', {
+      viewBox: '0 0 300 170', width: '100%', role: 'img', 'data-bk-fig': 'diagnosis', 'data-bk-symptom': k,
+      style: { display: 'block', maxWidth: 320, background: pal.bg, borderRadius: 12, border: '1px solid ' + pal.line },
+      'aria-label': tr('stem.bakingscience.viz_diag_pic_aria', 'Picture of the problem: {symptom} The dashed outline shows what was expected. The solid shape shows this bake.', { symptom: scenario.symptom })
+    }, parts);
+  }
+
+  // Recipe Scaler: to-scale ingredient bars. HTML bars (not SVG) so names wrap and stay 12 px+.
+  function bkScaleBarsFigure(h, model, theme, tr, opts) {
+    var o = opts || {};
+    var pal = bkPalette(theme), hc = pal.hc;
+    var bars = BAKING_VISUALS.scaleBars(model);
+    var f = bars.factor;
+    var fTxt = (Math.round(f * 100) / 100).toFixed(2) + '×';
+    var colorOf = typeof o.colorOf === 'function' ? o.colorOf : function() { return pal.accent; };
+    var amountOf = typeof o.amountOf === 'function' ? o.amountOf : function(g) { return Math.round(g) + ' g'; };
+    var ghostLine = hc ? '#fde047' : (pal.dark ? '#cbd5e1' : '#57534e');
+    var trackBg = hc ? '#000000' : (pal.dark ? '#0f172a' : '#f8fafc');
+    var barEdge = hc ? '#000000' : (pal.dark ? '#fde68a' : '#78350f');
+    var summary = bars.rows.map(function(r) { return r.name + ' ' + amountOf(r.baseGrams) + ', ' + r.bakersPctLabel; }).join('; ');
+    var swatch = function(kind) {
+      if (kind === 'ghost') return h('span', { 'aria-hidden': true, style: { display: 'inline-block', width: 22, height: 12, border: '2px dashed ' + ghostLine, borderRadius: 3, verticalAlign: 'middle' } });
+      if (kind === 'line') return h('span', { 'aria-hidden': true, style: { display: 'inline-block', width: 0, height: 16, borderLeft: '2px dashed ' + pal.ink, margin: '0 6px', verticalAlign: 'middle' } });
+      return h('span', { 'aria-hidden': true, style: { display: 'inline-block', width: 22, height: 10, background: hc ? '#ffff00' : pal.accent, borderRadius: 2, verticalAlign: 'middle' } });
+    };
+    return h('div', { 'data-bk-fig': 'scale-bars', 'data-bk-factor': String(Math.round(f * 100) / 100), className: 'mb-4 rounded-2xl border-2 p-3 space-y-2', style: o.cardStyle || {} },
+      h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
+        h('span', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: o.titleColor || pal.accent } }, tr('stem.bakingscience.viz_scale_title', 'To-scale ingredients')),
+        h('span', { className: 'text-xs font-black tabular-nums', style: { color: pal.ink } }, tr('stem.bakingscience.viz_scale_batch', '{f} batch', { f: fTxt }))
+      ),
+      h('div', { className: 'flex items-center gap-x-3 gap-y-1 flex-wrap text-xs font-bold', style: { color: pal.ink } },
+        h('span', { className: 'inline-flex items-center gap-1' }, swatch('ghost'), tr('stem.bakingscience.viz_scale_legend_base', '1× recipe')),
+        h('span', { className: 'inline-flex items-center gap-1' }, swatch('solid'), tr('stem.bakingscience.viz_scale_legend_scaled', 'your {f} batch', { f: fTxt })),
+        bars.flourLinePct != null && h('span', { className: 'inline-flex items-center' }, swatch('line'), tr('stem.bakingscience.viz_scale_legend_flour', 'flour = 100%'))
+      ),
+      h('div', {
+        role: 'img',
+        'aria-label': tr('stem.bakingscience.viz_scale_aria', 'To-scale bars at {f}. Every bar is {f} its 1x outline, so each baker’s percentage stays the same. 1x amounts: {list}.', { f: fTxt, list: summary }),
+        style: { display: 'grid', gridTemplateColumns: 'minmax(5.5rem, 8.5rem) minmax(0, 1fr) 3.25rem', columnGap: 8, rowGap: 6, alignItems: 'center' }
+      },
+        bars.rows.reduce(function(acc, r, ri) {
+          var col = colorOf(r.role);
+          return acc.concat([
+            h('span', { key: 'n' + ri, className: 'text-xs font-semibold leading-tight', style: { color: pal.ink, minWidth: 0, overflowWrap: 'anywhere' } }, r.name),
+            h('div', { key: 't' + ri, 'data-bk-bar': r.name, 'data-bk-bar-base': String(r.basePct), 'data-bk-bar-scaled': String(r.scaledPct), style: { position: 'relative', height: 20, background: trackBg, borderRadius: 4, minWidth: 0 } },
+              h('div', { style: { position: 'absolute', left: 0, top: 4, height: 12, width: 'max(3px, ' + r.scaledPct + '%)', background: col, borderRadius: 2, border: '1.5px solid ' + barEdge, boxSizing: 'border-box' } }),
+              h('div', { style: { position: 'absolute', left: 0, top: 0, height: 20, width: 'max(2px, ' + r.basePct + '%)', border: '2px dashed ' + ghostLine, borderRadius: 4, boxSizing: 'border-box' } }),
+              bars.flourLinePct != null && h('div', { style: { position: 'absolute', left: bars.flourLinePct + '%', top: -3, bottom: -3, borderLeft: '2px dashed ' + pal.ink } })
+            ),
+            h('span', { key: 'p' + ri, className: 'text-xs font-black tabular-nums text-right', style: { color: pal.ink } }, r.bakersPctLabel)
+          ]);
+        }, [])
+      ),
+      h('p', { className: 'text-xs leading-snug', style: { color: pal.ink } },
+        tr('stem.bakingscience.viz_scale_note', 'Every solid bar is {f} its dashed 1× outline, so the baker’s % on the right stays the same. Full bar = {g} g.', { f: fTxt, g: Math.round(bars.axisGrams) }))
+    );
+  }
+
+  // Thermal Kinetics plot, drawn at the real width of its box so labels stay 12 px on a phone.
+  var BK_KIN_SHAPES = { proteinCoag: 'circle', starchGel: 'square', maillard: 'triangle', caramelization: 'diamond' };
+  function BkKineticsPlot(props) {
+    var React = props.React, h = React.createElement;
+    var pal = bkPalette(props.theme), hc = pal.hc;
+    var box = useBkBoxWidth(React, 340);
+    var W = Math.max(200, Math.min(1100, box[1]));
+    var fmtT = props.fmtT;
+    var ticks = [140, 180, 212, 285, 320, 400];
+    var padL = 44, padR = 16, padT = 26;
+    var plotW = W - padL - padR;
+    var xForT = function(tf) { return padL + ((Math.max(120, Math.min(440, tf)) - 120) / 320) * plotW; };
+    var tickXs = ticks.map(xForT);
+    var tickLabels = ticks.map(function(tk) { return fmtT(tk); });
+    var rows = BAKING_VISUALS.tickRows(tickXs, tickLabels.map(function(s) { return s.length * 7.6 + 2; }), 6);
+    var nRows = Math.max.apply(null, rows) + 1;
+    var plotH = Math.round(Math.max(110, Math.min(200, W * 0.3)));
+    var H = padT + plotH + 10 + nRows * 16;
+    var yForRate = function(rate) { return padT + plotH - (Math.max(0, Math.min(100, rate)) / 100) * plotH; };
+    var poly = function(prop) { return props.samples.map(function(pt) { return xForT(pt.tempF).toFixed(1) + ',' + yForRate(pt[prop]).toFixed(1); }).join(' '); };
+    var curX = xForT(props.tempF);
+    var curLabelX = Math.max(padL + 24, Math.min(W - padR - 24, curX));
+    var gridInk = hc ? '#fde047' : (pal.dark ? '#475569' : '#cbd5e1');
+    return h('div', { ref: box[0], style: { width: '100%' } },
+      h('svg', {
+        viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'data-bk-fig': 'kinetics', 'data-bk-kin-width': String(W),
+        style: { display: 'block' }, 'aria-label': props.ariaLabel
+      },
+        [0, 50, 100].map(function(pct) {
+          var gy = yForRate(pct);
+          return h('g', { key: 'kg' + pct },
+            h('line', { x1: padL, y1: gy, x2: W - padR, y2: gy, stroke: gridInk, strokeWidth: 1, strokeDasharray: pct === 0 ? undefined : '3 4', opacity: pct === 0 ? 1 : 0.7 }),
+            h('text', { x: padL - 6, y: gy + 4, textAnchor: 'end', fontSize: 12, fontWeight: 700, fill: pal.muted }, pct + '%'));
+        }),
+        h('rect', { x: xForT(400), y: padT, width: xForT(440) - xForT(400), height: plotH, fill: hc ? '#ffff00' : '#dc2626', opacity: hc ? 0.16 : 0.1 }),
+        props.series.map(function(sr) {
+          return h('polyline', { key: sr.id, points: poly(sr.id), fill: 'none', stroke: sr.color, strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round', strokeDasharray: sr.dash });
+        }),
+        h('line', { x1: curX, y1: padT - 4, x2: curX, y2: padT + plotH, stroke: pal.ink, strokeWidth: 1.8, strokeDasharray: '2 2' }),
+        h('text', { x: curLabelX, y: 16, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: pal.ink }, fmtT(props.tempF)),
+        props.series.map(function(sr) { return bkMarker(h, BK_KIN_SHAPES[sr.id], curX, yForRate(sr.val), 4.6, sr.color, pal.bg, 'dot-' + sr.id); }),
+        ticks.map(function(tk, ti) {
+          var ty = padT + plotH + 16 + rows[ti] * 16;
+          return h('g', { key: 'xt' + tk },
+            h('line', { x1: tickXs[ti], y1: padT + plotH, x2: tickXs[ti], y2: ty - 11, stroke: gridInk, strokeWidth: 1 }),
+            h('text', { x: tickXs[ti], y: ty, textAnchor: 'middle', fontSize: 12, fontWeight: 700, fill: pal.muted }, tickLabels[ti]));
+        })
+      ),
+      h('div', { className: 'mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs' },
+        props.series.map(function(sr) {
+          return h('div', { key: 'leg-' + sr.id, 'data-bk-kin-legend': sr.id, className: 'rounded-lg border px-2 py-1.5 flex items-center justify-between gap-2', style: { background: props.subtle, borderColor: props.border } },
+            h('span', { className: 'inline-flex items-center gap-1.5 font-bold', style: { color: pal.ink, minWidth: 0 } },
+              h('svg', { width: 34, height: 14, viewBox: '0 0 34 14', 'aria-hidden': true, style: { flexShrink: 0 } },
+                h('line', { x1: 1, y1: 7, x2: 33, y2: 7, stroke: sr.color, strokeWidth: 2.5, strokeDasharray: sr.dash, strokeLinecap: 'round' }),
+                bkMarker(h, BK_KIN_SHAPES[sr.id], 17, 7, 4.2, sr.color, pal.bg, 'm')),
+              sr.label),
+            h('span', { className: 'font-mono font-black tabular-nums shrink-0', style: { color: hc ? sr.color : pal.ink } }, sr.val + '%'));
+        })
+      )
+    );
+  }
+  // </bk-visuals-block>
+
   // ═══════════════════════════════════════════
   // REGISTER TOOL
   // ═══════════════════════════════════════════
@@ -2357,11 +3737,39 @@
       var spokeWithWebSpeechRef = React.useRef(false);
       var _bkMountedRef = React.useRef(true);
       var _bkAiReqSeqRef = React.useRef(0);
+      // Simulation runs (visuals pass 2026-11-29). Per mount only, never saved: a run that was
+      // interrupted must not leave a station locked the next time the tool opens.
+      var _bkRunsState = React.useState({});
+      var bkRuns = _bkRunsState[0], setBkRuns = _bkRunsState[1];
+      var bkCtrlRef = React.useRef({});
+      var bkTheme = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+      var bkRunOf = function(id) {
+        var r = _hasOwn.call(bkRuns, id) ? bkRuns[id] : null;
+        return (r && typeof r === 'object') ? r : { token: 0, running: false };
+      };
+      // replayOnly: the run only shows the picture again (used when a prediction is revealed);
+      // it must not count as the student's own run, so it earns nothing and logs nothing.
+      var bkStartRun = function(id, replayOnly) {
+        var nextToken = bkRunOf(id).token + 1;
+        bkCtrlRef.current[id] = { token: nextToken, done: false, skip: false, replay: !!replayOnly };
+        setBkRuns(function(prev) { var o = Object.assign({}, prev); o[id] = { token: nextToken, running: true }; return o; });
+      };
+      var bkEndRun = function(id) {
+        setBkRuns(function(prev) {
+          var cur = _hasOwn.call(prev, id) ? prev[id] : null;
+          if (!cur || !cur.running) return prev;
+          var o = Object.assign({}, prev); o[id] = { token: cur.token, running: false }; return o;
+        });
+      };
+      var bkSkipRun = function(id) { var c = bkCtrlRef.current[id]; if (c) c.skip = true; };
+      var bkIsReplay = function(id) { var c = bkCtrlRef.current[id]; return !!(c && c.replay); };
+      var BK_STAGE_IDS = ['leavening', 'emulsion', 'gluten', 'browning'];
       React.useEffect(function() {
         _bkMountedRef.current = true;
         return function() {
           _bkMountedRef.current = false;
           if (_leavTimer) { clearTimeout(_leavTimer); _leavTimer = null; }
+          if (bkCtrlRef.current && bkCtrlRef.current._scrollTimer) { clearTimeout(bkCtrlRef.current._scrollTimer); bkCtrlRef.current._scrollTimer = null; }
           if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
             try {
               if (spokeWithWebSpeechRef.current || window.speechSynthesis.speaking) {
@@ -2644,6 +4052,22 @@
               announceToSR && announceToSR(t('stem.bakingscience.predict_sr_incorrect', 'Not quite.') + ' ' + res.whyNot);
             }
             updMulti(patch);
+            // The test itself: replay this setup in the station's picture now that the prediction is locked in.
+            if (BK_STAGE_IDS.indexOf(subId) !== -1) {
+              bkStartRun(subId, true);
+              // The picture sits below the prediction card (far below on a phone): bring it into view.
+              if (typeof document !== 'undefined') {
+                if (bkCtrlRef.current._scrollTimer) clearTimeout(bkCtrlRef.current._scrollTimer);
+                bkCtrlRef.current._scrollTimer = setTimeout(function() {
+                  bkCtrlRef.current._scrollTimer = null;
+                  if (!_bkMountedRef.current) return;
+                  try {
+                    var stageEl = document.querySelector('[data-bk-stage="' + subId + '"]');
+                    if (stageEl && typeof stageEl.scrollIntoView === 'function') stageEl.scrollIntoView({ block: 'nearest', behavior: (reduceMotion || bkPrefersReducedMotion()) ? 'auto' : 'smooth' });
+                  } catch (eScroll) {}
+                }, 80);
+              }
+            }
           };
 
           var promptAudio = ch.title + '. ' + ch.prompt + ' ' + shuffledOpts.map(function(o, oi) { return 'Option ' + (oi + 1) + ': ' + o.text; }).join('. ');
@@ -2671,7 +4095,7 @@
                   style: !active
                     ? (isContrast ? { background: '#000000', color: '#00ff00', borderColor: '#ffff00' } : { background: '#b45309', color: '#ffffff', borderColor: '#b45309' })
                     : { background: themeCard, color: themeInk, borderColor: themeBorder }
-                }, '\uD83D\uDD2C ' + t('stem.bakingscience.mode_free_explore', 'Free Explore')),
+                }, !active && h('span', { 'aria-hidden': true }, '\u2713 '), '\uD83D\uDD2C ' + t('stem.bakingscience.mode_free_explore', 'Free Explore')),
                 h('button', {
                   type: 'button',
                   onClick: function() { loadPredictChallenge(subId, idx); },
@@ -2680,7 +4104,7 @@
                   style: active
                     ? (isContrast ? { background: '#000000', color: '#00ff00', borderColor: '#ffff00' } : { background: '#6d28d9', color: '#ffffff', borderColor: '#6d28d9' })
                     : { background: themeCard, color: themeInk, borderColor: themeBorder }
-                }, '\uD83C\uDFAF ' + t('stem.bakingscience.mode_predict_challenge', 'Predict-Before-Bake') + ' (' + solvedCount + '/' + list.length + ')')
+                }, active && h('span', { 'aria-hidden': true }, '\u2713 '), '\uD83C\uDFAF ' + t('stem.bakingscience.mode_predict_challenge', 'Predict-Before-Bake') + ' (' + solvedCount + '/' + list.length + ')')
               ),
               active && h('div', { className: 'flex items-center gap-1 flex-wrap' },
                 list.map(function(c, ci) {
@@ -2770,6 +4194,7 @@
                 !evalRes.isCorrect && evalRes.whyNot && h('p', { className: 'text-xs leading-relaxed font-semibold' }, evalRes.whyNot),
                 h('p', { className: 'text-xs leading-relaxed' }, evalRes.isCorrect ? evalRes.feedback : evalRes.correctExplain),
                 h('p', { className: 'text-[0.6875rem] italic opacity-90' }, evalRes.scienceTakeaway),
+                BK_STAGE_IDS.indexOf(subId) !== -1 && h('p', { className: 'text-xs font-bold' }, tr('stem.bakingscience.viz_predict_watch', 'Look at the picture below. It shows this test.')),
                 h('div', { className: 'flex items-center gap-2 pt-1 flex-wrap' },
                   !evalRes.isCorrect && h('button', {
                     type: 'button',
@@ -2955,9 +4380,11 @@
                       ? { background: '#000000', borderColor: '#ffff00' }
                       : { background: 'rgba(12,10,9,0.55)', borderColor: 'rgba(251,191,36,0.35)' }
                   },
+                    h('div', { className: 'flex items-stretch gap-2' },
                     h('svg', {
-                      viewBox: '0 0 280 116',
+                      viewBox: '0 0 184 116',
                       width: '100%',
+                      style: { flex: '1 1 0', minWidth: 0, maxWidth: 300 },
                       role: 'img',
                       'aria-label': tr('baking.hero_svg_aria', 'Culinary chemistry diagram showing rising dough crumb, CO2 bubbles, and thermal browning curve')
                     },
@@ -2992,8 +4419,8 @@
                         )
                       ),
                       // Oven chamber backdrop + warm radiative glow
-                      h('rect', { x: 8, y: 8, width: 264, height: 100, rx: 10, fill: isContrast ? '#000000' : '#1c1917', stroke: isContrast ? '#ffff00' : '#78350f', strokeWidth: 1.5 }),
-                      !isContrast && h('rect', { x: 9, y: 9, width: 262, height: 98, rx: 9, fill: 'url(#bkHeroOvenGlow)', className: 'bk-oven-glow bk-motion-deco' }),
+                      h('rect', { x: 8, y: 8, width: 168, height: 100, rx: 10, fill: isContrast ? '#000000' : '#1c1917', stroke: isContrast ? '#ffff00' : '#78350f', strokeWidth: 1.5 }),
+                      !isContrast && h('rect', { x: 9, y: 9, width: 166, height: 98, rx: 9, fill: 'url(#bkHeroOvenGlow)', className: 'bk-oven-glow bk-motion-deco' }),
                       // Subtle animated convection streamlines inside oven chamber
                       !isContrast && h('g', { fill: 'none', stroke: '#fbbf24', strokeWidth: 1, strokeDasharray: '4 4', opacity: 0.32, className: 'bk-convection bk-motion-deco' },
                         h('path', { d: 'M 22 48 Q 36 22, 92 20 Q 148 22, 162 48' }),
@@ -3020,20 +4447,21 @@
                       h('path', { d: 'M 64 40 Q 60 30, 66 22', fill: 'none', stroke: isContrast ? '#00ff00' : '#fde68a', strokeWidth: 1.6, strokeLinecap: 'round', className: isContrast ? undefined : 'bk-steam-drift', style: isContrast ? undefined : { animationDelay: '0s' } }),
                       h('path', { d: 'M 92 36 Q 88 26, 94 18', fill: 'none', stroke: isContrast ? '#00ff00' : '#fbbf24', strokeWidth: 1.8, strokeLinecap: 'round', className: isContrast ? undefined : 'bk-steam-drift', style: isContrast ? undefined : { animationDelay: '0.65s' } }),
                       h('path', { d: 'M 118 40 Q 114 30, 120 22', fill: 'none', stroke: isContrast ? '#00ff00' : '#fde68a', strokeWidth: 1.6, strokeLinecap: 'round', className: isContrast ? undefined : 'bk-steam-drift', style: isContrast ? undefined : { animationDelay: '1.25s' } }),
-                      // Right telemetry card inside SVG with calibrated pulsing reaction-zone beacons
-                      h('rect', { x: 174, y: 18, width: 88, height: 80, rx: 8, fill: isContrast ? '#000000' : '#292524', stroke: isContrast ? '#00ff00' : '#57534e', strokeWidth: 1 }),
-                      h('text', { x: 218, y: 34, textAnchor: 'middle', fontSize: 9, fontWeight: 800, fill: isContrast ? '#ffff00' : '#fde68a' }, 'LAB REACTIONS'),
-                      !isContrast && h('circle', { cx: 181, cy: 48, r: 4.5, fill: '#fbbf24', opacity: 0.3, className: 'bk-beacon bk-motion-deco', style: { animationDelay: '0s' } }),
-                      h('circle', { cx: 181, cy: 48, r: 2.3, fill: isContrast ? '#00ff00' : '#fbbf24' }),
-                      h('text', { x: 187, y: 51, fontSize: 8.5, fontWeight: 700, fill: isContrast ? '#00ff00' : '#fbbf24' }, 'CO\u2082  212\u00B0F'),
-                      !isContrast && h('circle', { cx: 181, cy: 63, r: 4.5, fill: '#fb923c', opacity: 0.3, className: 'bk-beacon bk-motion-deco', style: { animationDelay: '0.7s' } }),
-                      h('circle', { cx: 181, cy: 63, r: 2.3, fill: isContrast ? '#ffff00' : '#fb923c' }),
-                      h('text', { x: 187, y: 66, fontSize: 8.5, fontWeight: 700, fill: isContrast ? '#ffff00' : '#fb923c' }, 'Maillard 285\u00B0F'),
-                      !isContrast && h('circle', { cx: 181, cy: 78, r: 4.5, fill: '#f87171', opacity: 0.3, className: 'bk-beacon bk-motion-deco', style: { animationDelay: '1.4s' } }),
-                      h('circle', { cx: 181, cy: 78, r: 2.3, fill: isContrast ? '#00ff00' : '#f87171' }),
-                      h('text', { x: 187, y: 81, fontSize: 8.5, fontWeight: 700, fill: isContrast ? '#00ff00' : '#f87171' }, 'Caramel 320\u00B0F'),
-                      h('rect', { x: 182, y: 88, width: 72, height: 4, rx: 2, fill: isContrast ? '#333333' : '#44403c' }),
-                      h('rect', { x: 182, y: 88, width: Math.max(4, Math.round(72 * (masteryPct / 100))), height: 4, rx: 2, fill: isContrast ? '#00ff00' : '#34d399' })
+                      null
+                    ),
+                    // Round 2: the telemetry card is page text now (it was 8.5-unit SVG text, about 8 px on a phone).
+                    h('div', {
+                      className: 'shrink-0 rounded-lg border px-2 py-1.5 text-xs font-bold space-y-1',
+                      style: { background: isContrast ? '#000000' : '#292524', borderColor: isContrast ? '#00ff00' : '#57534e', minWidth: 0 }
+                    },
+                      h('div', { className: 'font-black uppercase tracking-wide', style: { color: isContrast ? '#ffff00' : '#fde68a' } }, 'LAB REACTIONS'),
+                      [{ c: isContrast ? '#00ff00' : '#fbbf24', s: 'CO\u2082  212\u00B0F' }, { c: isContrast ? '#ffff00' : '#fb923c', s: 'Maillard 285\u00B0F' }, { c: isContrast ? '#00ff00' : '#f87171', s: 'Caramel 320\u00B0F' }].map(function(row, ri) {
+                        return h('div', { key: 'hr' + ri, className: 'flex items-center gap-1.5 whitespace-nowrap', style: { color: row.c } },
+                          h('span', { 'aria-hidden': true, className: 'inline-block w-2 h-2 rounded-full shrink-0', style: { background: row.c } }), row.s);
+                      }),
+                      h('div', { 'aria-hidden': true, className: 'h-1 rounded-full overflow-hidden', style: { background: isContrast ? '#333333' : '#44403c' } },
+                        h('div', { className: 'h-full rounded-full', style: { width: Math.max(4, masteryPct) + '%', background: isContrast ? '#00ff00' : '#34d399' } }))
+                    )
                     )
                   ),
                   h('div', { className: 'grid grid-cols-2 gap-2' },
@@ -3174,20 +4602,28 @@
           var amount = leavModel.amount;
           var yieldPct = leavModel.yieldPct;
           var overLeavened = leavModel.overLeavened;
-          var running = !!d.leavRunning;
+          // "Running" is per mount (bkRuns). A saved leavRunning flag from an interrupted run used to
+          // leave this button disabled for good, so the saved flag is no longer read.
+          var leavRun = bkRunOf('leavening');
+          var running = leavRun.running;
           var predictLocked = isPredictLocked('leavening');
 
           var explain = tr(leavModel.explainKey, leavModel.explainText, { acid: acid.name.toLowerCase() });
           var verdictText = tr(leavModel.verdictKey, leavModel.verdictText);
 
           var runReaction = function() {
-            if (running) return;
-            var comboKey = acid.id + ':' + base.id;
-            upd('leavRunning', true);
+            if (predictLocked) return;
+            if (running) { bkSkipRun('leavening'); return; }
             playBeep('fizz');
             if (_leavTimer) { clearTimeout(_leavTimer); _leavTimer = null; }
-            _leavTimer = setTimeout(function() {
-              _leavTimer = null;
+            bkStartRun('leavening');
+          };
+          // Called by the mixing-cup stage when its last frame has been drawn.
+          var finishReaction = function() {
+            var comboKey = acid.id + ':' + base.id;
+            bkEndRun('leavening');
+            if (bkIsReplay('leavening')) return;
+            (function() {
               var isNewCombo = ext.leaveningComboIds.indexOf(comboKey) === -1;
               if (typeof setLabToolData === 'function') {
                 setLabToolData(function(prev) {
@@ -3208,35 +4644,8 @@
                 creditBakingXP('leav:' + comboKey, 10, 'Mixed a leavening reaction', !isNewCombo);
               }
               announceToSR && announceToSR('Reaction complete. ' + yieldPct + ' percent rise. ' + verdictText);
-            }, 1600);
+            })();
           };
-
-          // Build a richer bubble animation (only during running, skipped under reduceMotion / contrast)
-          var bubbles = [];
-          if (running && yieldPct > 5 && !reduceMotion && !isContrast) {
-            var bubbleCount = Math.min(14, Math.max(4, Math.round(yieldPct / 8)));
-            for (var bi = 0; bi < bubbleCount; bi++) {
-              var size = 8 + Math.random() * 22;
-              var leftPct = 10 + Math.random() * 80;
-              var delay = Math.random() * 0.8;
-              var duration = 0.9 + Math.random() * 0.8;
-              bubbles.push(h('span', {
-                key: 'b' + bi,
-                'aria-hidden': true,
-                style: {
-                  position: 'absolute',
-                  left: leftPct + '%',
-                  bottom: '0',
-                  width: size + 'px',
-                  height: size + 'px',
-                  borderRadius: '50%',
-                  background: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.35) 40%, rgba(253,224,71,0.45) 70%, rgba(245,158,11,0.2))',
-                  boxShadow: 'inset 0 -1px 2px rgba(0,0,0,0.1), 0 0 8px rgba(253,224,71,0.4)',
-                  animation: 'bakingBubbleRise ' + duration + 's ease-out ' + delay + 's forwards'
-                }
-              }));
-            }
-          }
 
           var LEAV_PRESETS = [
             { id: 'biscuit', label: tr('baking.leavening.preset_biscuit', 'Buttermilk Biscuit'), acid: 'buttermilk', base: 'baking_soda', amount: 55 },
@@ -3272,9 +4681,9 @@
                 }, p.label);
               })
             ),
-            h('div', { className: 'grid grid-cols-1 lg:grid-cols-3 gap-4' },
+            h('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-4' },
               // Controls
-              h('div', { className: 'lg:col-span-2 space-y-4', style: { minWidth: 0 } },
+              h('div', { className: 'space-y-4', style: { minWidth: 0 } },
                 // Acid selector
                 h('div', { className: 'rounded-2xl border-2 p-4', style: cardSurfaceStyle },
                   h('div', { className: 'text-xs font-bold uppercase tracking-wider mb-2', style: { color: isContrast ? '#ffff00' : (isDark ? '#fbbf24' : '#b45309') } }, tr('baking.leavening.step_acid', '1. Pick an acid')),
@@ -3317,7 +4726,7 @@
                       },
                         h('div', { className: 'text-2xl mb-1', 'aria-hidden': true }, b.emoji),
                         h('div', null, b.name),
-                        h('div', { className: 'text-[0.625rem] font-normal mt-0.5 opacity-85' }, b.complete ? tr('baking.leavening.complete_base', 'complete') : tr('baking.leavening.needs_acid', 'needs acid'))
+                        h('div', { className: 'text-xs font-normal mt-0.5' }, b.complete ? tr('baking.leavening.complete_base', 'complete') : tr('baking.leavening.needs_acid', 'needs acid'))
                       );
                     })
                   )
@@ -3341,12 +4750,14 @@
                   h('button', {
                     type: 'button',
                     onClick: runReaction,
-                    disabled: running,
+                    disabled: predictLocked,
+                    'aria-disabled': predictLocked ? 'true' : undefined,
+                    title: predictLocked ? tr('stem.bakingscience.viz_locked_hint', 'Lock in your prediction first.') : undefined,
                     className: 'flex-grow px-5 py-3 rounded-full font-black text-sm shadow-md disabled:opacity-50 transition-all active:scale-95 cursor-pointer',
                     style: isContrast
-                      ? { background: '#000000', color: '#00ff00', border: '2px solid #ffff00' }
-                      : { background: 'linear-gradient(90deg, #b45309, #e11d48)', color: '#ffffff' }
-                  }, running ? tr('baking.leavening.mix_running', 'Reacting\u2026') : (tr('baking.leavening.mix_btn', 'Mix & React') + ' \uD83E\uDDEA'))
+                      ? { background: '#000000', color: '#00ff00', border: '2px solid #ffff00', minHeight: '44px' }
+                      : { background: 'linear-gradient(90deg, #b45309, #e11d48)', color: '#ffffff', minHeight: '44px' }
+                  }, running ? tr('stem.bakingscience.viz_skip', 'Skip to the result') : (tr('baking.leavening.mix_btn', 'Mix & React') + ' \uD83E\uDDEA'))
                 )
               ),
               // Result panel with Graduated Reaction Beaker SVG
@@ -3358,132 +4769,13 @@
                     ? { background: '#172033', borderColor: '#b45309', color: '#f8fafc' }
                     : { background: 'linear-gradient(145deg, #fffbeb 0%, #fff1f2 100%)', borderColor: '#f59e0b', color: '#1e1b18' })
               },
-                h('div', { className: 'flex items-center justify-between gap-2' },
-                  h('div', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: isContrast ? '#ffff00' : (isDark ? '#fde68a' : '#b45309') } }, tr('baking.leavening.rise_label', 'Rise (CO\u2082 gas)')),
-                  h('span', {
-                    className: 'text-xs font-black tabular-nums px-2 py-0.5 rounded-full',
-                    style: overLeavened
-                      ? { background: isContrast ? '#ffff00' : '#dc2626', color: isContrast ? '#000000' : '#ffffff' }
-                      : { background: isContrast ? '#00ff00' : '#b45309', color: isContrast ? '#000000' : '#ffffff' }
-                  }, yieldPct + '% CO\u2082')
-                ),
-                // Graduated Beaker & Dough Rise SVG Stage
-                (function() {
-                  var fillH = Math.max(8, Math.round((yieldPct / 100) * 116));
-                  var topY = 140 - fillH;
-                  var bubbleSeeds = [
-                    { cx: 58, dy: 16, r: 4.5 }, { cx: 88, dy: 34, r: 6 }, { cx: 118, dy: 22, r: 5 },
-                    { cx: 146, dy: 42, r: 4 }, { cx: 74, dy: 56, r: 5.5 }, { cx: 106, dy: 64, r: 6.5 },
-                    { cx: 136, dy: 72, r: 4.5 }, { cx: 92, dy: 88, r: 5 }, { cx: 124, dy: 96, r: 4 }
-                  ];
-                  var visibleBubbles = Math.round((yieldPct / 100) * bubbleSeeds.length);
-                  return h('div', {
-                    className: 'relative rounded-xl border overflow-hidden p-1.5',
-                    style: { background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), borderColor: themeBorder }
-                  },
-                    h('svg', {
-                      viewBox: '0 0 210 156',
-                      width: '100%',
-                      role: 'img',
-                      'aria-label': tr('baking.leavening.beaker_aria', 'Graduated beaker showing {p} percent dough rise from carbon dioxide gas', { p: yieldPct })
-                    },
-                      h('defs', null,
-                        h('linearGradient', { id: 'bkDoughFill', x1: '0', y1: '0', x2: '0', y2: '1' },
-                          h('stop', { offset: '0%', stopColor: isContrast ? '#00ff00' : (overLeavened ? '#fdba74' : '#fef3c7') }),
-                          h('stop', { offset: '45%', stopColor: isContrast ? '#00ff00' : (overLeavened ? '#fb923c' : '#fcd34d') }),
-                          h('stop', { offset: '100%', stopColor: isContrast ? '#ffff00' : (overLeavened ? '#dc2626' : '#d97706') })
-                        ),
-                        h('radialGradient', { id: 'bkBubbleGloss', cx: '32%', cy: '28%', r: '70%' },
-                          h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: 0.95 }),
-                          h('stop', { offset: '62%', stopColor: '#fef3c7', stopOpacity: 0.65 }),
-                          h('stop', { offset: '100%', stopColor: '#d97706', stopOpacity: 0.35 })
-                        ),
-                        h('linearGradient', { id: 'bkGlassSheen', x1: '0', y1: '0', x2: '1', y2: '0' },
-                          h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: isDark ? 0.16 : 0.36 }),
-                          h('stop', { offset: '18%', stopColor: '#ffffff', stopOpacity: 0 }),
-                          h('stop', { offset: '86%', stopColor: '#0f172a', stopOpacity: 0 }),
-                          h('stop', { offset: '100%', stopColor: '#0f172a', stopOpacity: 0.12 })
-                        ),
-                        !isContrast && h('clipPath', { id: 'bkBeakerDoughClip' },
-                          h('rect', { x: 41, y: Math.max(12, topY - 12), width: 128, height: 146 - Math.max(12, topY - 12), rx: 4 })
-                        )
-                      ),
-                      !isContrast && h('ellipse', { cx: 105, cy: 151, rx: 66, ry: 3.5, fill: 'rgba(15,23,42,0.16)' }),
-                      // Borosilicate beaker cavity
-                      h('path', { d: 'M 38 16 L 38 140 Q 38 148 46 148 L 164 148 Q 172 148 172 140 L 172 16', fill: isContrast ? '#000000' : (isDark ? '#1e293b' : '#fffbeb'), stroke: 'none' }),
-                      // Translucent batter/dough fill
-                      h('rect', { x: 41, y: topY, width: 128, height: 146 - topY, rx: 4, fill: 'url(#bkDoughFill)' }),
-                      // Foamy dome crown + warm top breathing highlight
-                      yieldPct > 15 && h('path', {
-                        d: 'M 41 ' + topY + ' Q 105 ' + Math.max(12, topY - (overLeavened ? 4 : 14)) + ', 169 ' + topY,
-                        fill: isContrast ? '#00ff00' : (overLeavened ? '#fca5a5' : '#fef3c7'),
-                        stroke: isContrast ? '#ffff00' : '#d97706',
-                        strokeWidth: 1.5
-                      }),
-                      !isContrast && yieldPct > 15 && h('path', {
-                        d: 'M 54 ' + topY + ' Q 105 ' + Math.max(15, topY - (overLeavened ? 2 : 10)) + ', 156 ' + topY,
-                        fill: 'none',
-                        stroke: '#ffffff',
-                        strokeWidth: 1.6,
-                        strokeLinecap: 'round',
-                        className: 'bk-bar-sheen bk-motion-deco'
-                      }),
-                      // Rising CO2 leavening micro-bubbles ascending through the dough column
-                      !isContrast && yieldPct > 8 && h('g', { clipPath: 'url(#bkBeakerDoughClip)', className: 'bk-motion-deco' },
-                        [
-                          { cx: 56, cy: 138, r: 2.1, d: '0s', dur: '2.4s' },
-                          { cx: 78, cy: 132, r: 1.8, d: '0.55s', dur: '2.8s' },
-                          { cx: 102, cy: 136, r: 2.4, d: '1.1s', dur: '2.2s' },
-                          { cx: 126, cy: 134, r: 1.9, d: '0.3s', dur: '2.6s' },
-                          { cx: 148, cy: 139, r: 2.2, d: '0.9s', dur: '3.0s' },
-                          { cx: 90, cy: 120, r: 1.7, d: '1.5s', dur: '2.5s' }
-                        ].slice(0, Math.max(2, Math.round((yieldPct / 100) * 6))).map(function(mb, mbi) {
-                          return h('circle', {
-                            key: 'mb' + mbi,
-                            cx: mb.cx,
-                            cy: Math.max(topY + 12, mb.cy),
-                            r: mb.r,
-                            fill: '#ffffff',
-                            stroke: '#f59e0b',
-                            strokeWidth: 0.5,
-                            className: 'bk-micro-bubble',
-                            style: { animationDelay: mb.d, animationDuration: mb.dur }
-                          });
-                        })
-                      ),
-                      // Glossy rising CO2 bubbles trapped inside dough
-                      bubbleSeeds.slice(0, visibleBubbles).map(function(b, bi) {
-                        var by = 142 - Math.min(fillH - 8, b.dy);
-                        if (by < topY + 4) return null;
-                        return h('g', { key: 'sb' + bi, className: isContrast ? undefined : 'bk-co2-float', style: isContrast ? undefined : { animationDelay: (bi * 0.36) + 's' } },
-                          h('circle', {
-                            cx: b.cx, cy: by, r: b.r,
-                            fill: isContrast ? '#000000' : 'url(#bkBubbleGloss)',
-                            stroke: isContrast ? '#ffff00' : '#b45309',
-                            strokeWidth: 0.9
-                          }),
-                          !isContrast && h('circle', { cx: b.cx - b.r * 0.3, cy: by - b.r * 0.3, r: Math.max(1, b.r * 0.28), fill: '#ffffff', opacity: 0.9 })
-                        );
-                      }),
-                      // Cylindrical glass specular reflection + borosilicate flared lip
-                      !isContrast && h('rect', { x: 40, y: 16, width: 130, height: 131, rx: 6, fill: 'url(#bkGlassSheen)' }),
-                      !isContrast && h('line', { x1: 47, y1: 22, x2: 47, y2: 140, stroke: '#ffffff', strokeWidth: 2.5, strokeLinecap: 'round', opacity: 0.42 }),
-                      h('path', { d: 'M 33 14 L 38 17 L 38 140 Q 38 148 46 148 L 164 148 Q 172 148 172 140 L 172 17 L 177 14', fill: 'none', stroke: isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#78716c'), strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-                      // Graduated mL ticks
-                      [25, 50, 75, 100].map(function(pct) {
-                        var ty = 140 - Math.round((pct / 100) * 116);
-                        return h('g', { key: 'gt' + pct },
-                          h('line', { x1: 38, y1: ty, x2: 49, y2: ty, stroke: isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#57534e'), strokeWidth: 1.5 }),
-                          h('text', { x: 33, y: ty + 3, textAnchor: 'end', fontSize: 9, fontWeight: 700, fill: isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#57534e') }, pct + '%')
-                        );
-                      }),
-                      // Status readout top-right inside beaker frame
-                      h('text', { x: 180, y: 30, fontSize: 9, fontWeight: 800, fill: isContrast ? '#00ff00' : (overLeavened ? '#dc2626' : (isDark ? '#fde68a' : '#9a3412')) }, overLeavened ? 'COLLAPSE' : 'LIFT'),
-                      h('text', { x: 180, y: 44, fontSize: 12, fontWeight: 900, fill: isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#1e1b18') }, yieldPct + '%')
-                    ),
-                    bubbles.length > 0 && h('div', { className: 'absolute inset-0 pointer-events-none' }, bubbles)
-                  );
-                })(),
+                // Mixing cup + baked slice. The stage replays the model's own result from the start.
+                h(BkLeavenStage, {
+                  React: React, tr: tr, model: leavModel, token: leavRun.token, ctrlRef: bkCtrlRef,
+                  theme: bkTheme, reduceMotion: reduceMotion, onDone: finishReaction,
+                  title: tr('baking.leavening.rise_label', 'Rise (CO\u2082 gas)'),
+                  verdictText: verdictText, borderColor: themeBorder
+                }),
                 // Chemical equation pill
                 h('div', {
                   className: 'rounded-lg border px-2.5 py-1.5 text-center font-mono text-[0.6875rem] font-bold',
@@ -3495,7 +4787,7 @@
                   style: { background: themeCard, borderColor: overLeavened ? '#dc2626' : themeBorder }
                 },
                   h('div', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider mb-0.5', style: { color: overLeavened ? (isContrast ? '#ffff00' : '#dc2626') : (isContrast ? '#00ff00' : (isDark ? '#fbbf24' : '#b45309')) } }, tr('baking.leavening.verdict_title', 'Bake verdict')),
-                  h('div', { className: 'text-xs font-semibold', style: { color: themeInk } }, verdictText)
+                  h('div', { className: 'text-xs font-semibold', style: { color: themeInk } }, running ? tr('stem.bakingscience.viz_leav_verdict_wait', 'Watch the cup. The verdict comes when the reaction ends.') : verdictText)
                 ),
                 h('div', { className: 'text-xs leading-relaxed', style: { color: themeInk } }, explain),
                 h('div', { className: 'text-[0.6875rem] italic', style: { color: themeMuted } }, acid.notes)
@@ -3539,7 +4831,18 @@
             upd('emul' + key.charAt(0).toUpperCase() + key.slice(1), nv);
           };
 
+          var emulRun = bkRunOf('emulsion');
+          var emulRunning = emulRun.running;
+          var startShake = function() {
+            if (emulPredictLocked) return;
+            if (emulRunning) { bkSkipRun('emulsion'); return; }
+            playBeep('pour');
+            bkStartRun('emulsion');
+          };
+          // Called by the jar stage when the shaken jar has settled.
           var checkMix = function() {
+            bkEndRun('emulsion');
+            if (bkIsReplay('emulsion')) return;
             if (stable) {
               playBeep('success');
               var isNewGoal = ext.emulsionsSolvedIds.indexOf(goal.id) === -1;
@@ -3606,7 +4909,7 @@
                         h('span', {
                           className: 'px-1.5 py-0.5 rounded-full text-[0.6875rem] font-bold',
                           style: diff <= 8
-                            ? { background: isContrast ? '#00ff00' : (isDark ? '#065f46' : '#dcfce7'), color: isContrast ? '#000000' : (isDark ? '#a7f3d0' : '#166534') }
+                            ? { background: isContrast ? '#000000' : (isDark ? '#065f46' : '#dcfce7'), color: isContrast ? '#00ff00' : (isDark ? '#a7f3d0' : '#166534'), border: isContrast ? '1px solid #00ff00' : undefined }
                             : { background: themeSubtle, color: themeMuted }
                         }, tr('baking.emulsion.target', 'target') + ' ' + s.target + '%')
                       )
@@ -3623,12 +4926,15 @@
                 }),
                 h('button', {
                   type: 'button',
-                  onClick: checkMix,
-                  className: 'w-full px-5 py-3 rounded-full font-black text-sm shadow-md transition-all active:scale-95 cursor-pointer',
+                  onClick: startShake,
+                  disabled: emulPredictLocked,
+                  'aria-disabled': emulPredictLocked ? 'true' : undefined,
+                  title: emulPredictLocked ? tr('stem.bakingscience.viz_locked_hint', 'Lock in your prediction first.') : undefined,
+                  className: 'w-full px-5 py-3 rounded-full font-black text-sm shadow-md transition-all active:scale-95 cursor-pointer disabled:opacity-50',
                   style: isContrast
-                    ? { background: '#000000', color: '#00ff00', border: '2px solid #ffff00' }
-                    : { background: 'linear-gradient(90deg, #a16207, #b45309)', color: '#ffffff' }
-                }, tr('baking.emulsion.shake_btn', 'Shake & check') + ' \uD83E\uDD64')
+                    ? { background: '#000000', color: '#00ff00', border: '2px solid #ffff00', minHeight: '44px' }
+                    : { background: 'linear-gradient(90deg, #a16207, #b45309)', color: '#ffffff', minHeight: '44px' }
+                }, emulRunning ? tr('stem.bakingscience.viz_skip', 'Skip to the result') : (tr('baking.emulsion.shake_btn', 'Shake & check') + ' \uD83E\uDD64'))
               ),
               // Microscopic Emulsion SVG Visualization
               emulPredictLocked ? renderPredictLockedCard('emulsion') : h('div', {
@@ -3639,100 +4945,16 @@
                     ? { background: '#172033', borderColor: '#a16207', color: '#f8fafc' }
                     : { background: 'linear-gradient(145deg, #fefce8 0%, #fffbeb 100%)', borderColor: '#eab308', color: '#1e1b18' })
               },
-                h('div', { className: 'flex items-center justify-between gap-2' },
-                  h('div', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: isContrast ? '#ffff00' : (isDark ? '#fde047' : '#a16207') } }, tr('baking.emulsion.your_mix', 'Microscopic view')),
-                  h('span', {
-                    className: 'px-2.5 py-0.5 rounded-full text-xs font-black',
-                    style: stable
-                      ? { background: isContrast ? '#00ff00' : '#047857', color: isContrast ? '#000000' : '#ffffff' }
-                      : broken
-                        ? { background: isContrast ? '#ffff00' : '#dc2626', color: isContrast ? '#000000' : '#ffffff' }
-                        : { background: themeCard, color: themeInk, border: '1px solid ' + themeBorder }
-                  }, stable ? tr('baking.emulsion.stable', 'Stable') : broken ? tr('baking.emulsion.broken', 'Broken') : tr('baking.emulsion.mixing', 'Mixing\u2026'))
-                ),
-                (function() {
-                  var oilH = Math.max(20, Math.min(120, Math.round((oilPct / 100) * 140)));
-                  var droplets = [
-                    { cx: 60, cy: 48, r: 12 }, { cx: 118, cy: 42, r: 10 }, { cx: 180, cy: 52, r: 13 },
-                    { cx: 238, cy: 46, r: 9 }, { cx: 88, cy: 96, r: 14 }, { cx: 150, cy: 92, r: 11 },
-                    { cx: 214, cy: 98, r: 12 }, { cx: 52, cy: 122, r: 8 }, { cx: 186, cy: 124, r: 9 }
-                  ];
-                  var count = Math.max(2, Math.min(droplets.length, Math.round((oilPct / 100) * droplets.length) + 1));
-                  var hasLecithin = yolkPct >= 3;
-                  return h('div', {
-                    className: 'rounded-xl border overflow-hidden',
-                    style: { background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), borderColor: themeBorder }
-                  },
-                    h('svg', {
-                      viewBox: '0 0 290 156',
-                      width: '100%',
-                      role: 'img',
-                      'aria-label': broken
-                        ? tr('baking.emulsion.svg_broken_aria', 'Separated oil and water layers with no emulsifier')
-                        : tr('baking.emulsion.svg_mixed_aria', 'Emulsion view showing {oil} percent oil droplets suspended in water with {yolk} percent egg yolk lecithin', { oil: oilPct, yolk: yolkPct })
-                    },
-                      !isContrast && h('defs', null,
-                        h('radialGradient', { id: 'bkOilDrop', cx: '32%', cy: '28%', r: '72%' },
-                          h('stop', { offset: '0%', stopColor: '#fef08a' }),
-                          h('stop', { offset: '45%', stopColor: '#f59e0b' }),
-                          h('stop', { offset: '100%', stopColor: '#b45309' })
-                        ),
-                        h('linearGradient', { id: 'bkOilLayer', x1: '0', y1: '0', x2: '0', y2: '1' },
-                          h('stop', { offset: '0%', stopColor: '#fde047' }),
-                          h('stop', { offset: '100%', stopColor: '#f59e0b' })
-                        ),
-                        h('linearGradient', { id: 'bkWaterLayer', x1: '0', y1: '0', x2: '0', y2: '1' },
-                          h('stop', { offset: '0%', stopColor: '#bae6fd' }),
-                          h('stop', { offset: '100%', stopColor: '#38bdf8' })
-                        ),
-                        h('radialGradient', { id: 'bkEmulField', cx: '50%', cy: '45%', r: '62%' },
-                          h('stop', { offset: '0%', stopColor: stable ? '#fefce8' : '#f0f9ff' }),
-                          h('stop', { offset: '100%', stopColor: stable ? '#fde68a' : '#bae6fd' })
-                        )
-                      ),
-                      broken ? h('g', null,
-                        h('rect', { x: 8, y: 8, width: 274, height: oilH, rx: 6, fill: isContrast ? '#ffff00' : 'url(#bkOilLayer)' }),
-                        h('rect', { x: 8, y: 8 + oilH, width: 274, height: 140 - oilH, rx: 6, fill: isContrast ? '#000000' : 'url(#bkWaterLayer)', stroke: isContrast ? '#00ff00' : '#0284c7', strokeWidth: 1 }),
-                        !isContrast && h('line', { x1: 12, y1: 10 + oilH, x2: 278, y2: 10 + oilH, stroke: '#ffffff', strokeWidth: 2, opacity: 0.45, className: 'bk-bar-sheen bk-motion-deco' }),
-                        h('line', { x1: 8, y1: 8 + oilH, x2: 282, y2: 8 + oilH, stroke: isContrast ? '#00ff00' : '#b45309', strokeWidth: 2, strokeDasharray: '6 4', className: isContrast ? undefined : 'bk-convection' }),
-                        h('text', { x: 145, y: Math.max(24, 8 + oilH / 2 + 4), textAnchor: 'middle', fontSize: 11, fontWeight: 800, fill: '#000000' }, tr('baking.emulsion.oil_layer', 'Oil layer') + ' (' + oilPct + '%)'),
-                        h('text', { x: 145, y: Math.min(140, 8 + oilH + (140 - oilH) / 2 + 4), textAnchor: 'middle', fontSize: 11, fontWeight: 800, fill: isContrast ? '#00ff00' : '#0c4a6e' }, tr('baking.emulsion.water_layer', 'Water layer') + ' (' + waterPct + '%)')
-                      ) : h('g', null,
-                        // Continuous aqueous phase with microscopic field gradient
-                        h('rect', { x: 8, y: 8, width: 274, height: 140, rx: 8, fill: isContrast ? '#000000' : 'url(#bkEmulField)', stroke: isContrast ? '#ffff00' : '#ca8a04', strokeWidth: 1.5 }),
-                        // Glossy 3D oil droplets + lecithin amphiphilic coats
-                        droplets.slice(0, count).map(function(dr, di) {
-                          var rr = Math.max(6, Math.round(dr.r * (stable ? 0.85 : 1.1)));
-                          return h('g', { key: 'dr' + di, className: isContrast ? undefined : 'bk-droplet-float', style: isContrast ? undefined : { animationDelay: (di * 0.42) + 's' } },
-                            !isContrast && hasLecithin && h('circle', { cx: dr.cx, cy: dr.cy, r: rr + 6, fill: '#10b981', opacity: 0.16, className: 'bk-beacon bk-motion-deco', style: { animationDelay: (di * 0.35) + 's' } }),
-                            h('circle', {
-                              cx: dr.cx, cy: dr.cy, r: rr,
-                              fill: isContrast ? '#ffff00' : 'url(#bkOilDrop)',
-                              stroke: isContrast ? '#000000' : '#92400e',
-                              strokeWidth: 0.8
-                            }),
-                            !isContrast && h('ellipse', { cx: dr.cx - rr * 0.28, cy: dr.cy - rr * 0.3, rx: rr * 0.3, ry: rr * 0.17, fill: '#ffffff', opacity: 0.72, transform: 'rotate(-26 ' + (dr.cx - rr * 0.28) + ' ' + (dr.cy - rr * 0.3) + ')' }),
-                            hasLecithin && h('circle', {
-                              cx: dr.cx, cy: dr.cy, r: rr + 3.5,
-                              fill: 'none',
-                              stroke: isContrast ? '#00ff00' : '#047857',
-                              strokeWidth: 2,
-                              strokeDasharray: '3 2',
-                              className: isContrast ? undefined : 'bk-lecithin-dash'
-                            })
-                          );
-                        }),
-                        // Compact legend bar at bottom of viewport
-                        h('rect', { x: 14, y: 126, width: 262, height: 18, rx: 5, fill: isContrast ? '#000000' : 'rgba(15,23,42,0.82)', stroke: isContrast ? '#ffff00' : 'none' }),
-                        h('circle', { cx: 26, cy: 135, r: 4, fill: isContrast ? '#ffff00' : '#f59e0b' }),
-                        h('text', { x: 34, y: 138, fontSize: 8.5, fontWeight: 700, fill: isContrast ? '#ffff00' : '#ffffff' }, 'Oil ' + oilPct + '%'),
-                        h('circle', { cx: 108, cy: 135, r: 4, fill: isContrast ? '#00ff00' : '#34d399' }),
-                        h('text', { x: 116, y: 138, fontSize: 8.5, fontWeight: 700, fill: isContrast ? '#00ff00' : '#ffffff' }, 'Lecithin coat ' + yolkPct + '%'),
-                        h('text', { x: 268, y: 138, textAnchor: 'end', fontSize: 8.5, fontWeight: 700, fill: isContrast ? '#ffff00' : '#bae6fd' }, 'H\u2082O ' + waterPct + '%')
-                      )
-                    )
-                  );
-                })(),
+                // Jar + zoom. Shake & check replays the model's own verdict for this mix.
+                h(BkEmulsionStage, {
+                  React: React, tr: tr, model: emModel, token: emulRun.token, ctrlRef: bkCtrlRef,
+                  theme: bkTheme, reduceMotion: reduceMotion, onDone: checkMix,
+                  title: tr('stem.bakingscience.viz_emul_title', 'Your jar, with a close-up'),
+                  borderColor: themeBorder, cardColor: themeCard,
+                  ariaLabel: broken
+                    ? tr('baking.emulsion.svg_broken_aria', 'Separated oil and water layers with no emulsifier')
+                    : tr('baking.emulsion.svg_mixed_aria', 'Emulsion view showing {oil} percent oil droplets suspended in water with {yolk} percent egg yolk lecithin', { oil: oilPct, yolk: yolkPct })
+                }),
                 h('div', { className: 'text-xs leading-relaxed', style: { color: themeInk } }, goal.explain)
               )
             ),
@@ -3762,31 +4984,16 @@
           var cur = km.current;
           var samples = km.curveSamples;
 
-          var W = 340, H = 136, padL = 32, padR = 14, padT = 16, padB = 26;
-          var plotW = W - padL - padR;
-          var plotH = H - padT - padB;
-          var xForT = function(tf) {
-            return padL + ((Math.max(120, Math.min(440, tf)) - 120) / 320) * plotW;
-          };
-          var yForRate = function(rate) {
-            return padT + plotH - (Math.max(0, Math.min(100, rate)) / 100) * plotH;
-          };
-          var buildPolyline = function(prop) {
-            return samples.map(function(pt) {
-              return xForT(pt.tempF).toFixed(1) + ',' + yForRate(pt[prop]).toFixed(1);
-            }).join(' ');
-          };
-
+          // Plot geometry lives in BkKineticsPlot (round 2), which draws at the box's real width.
           var seriesMeta = [
-            { id: 'proteinCoag',    label: t('stem.bakingscience.kin_protein', 'Protein coagulation'), color: isContrast ? '#00ff00' : (isDark ? '#38bdf8' : '#0369a1'), dash: '6 3', val: cur.proteinCoag },
-            { id: 'starchGel',      label: t('stem.bakingscience.kin_starch',  'Starch gelatinization'), color: isContrast ? '#ffff00' : (isDark ? '#34d399' : '#047857'), dash: '2 2', val: cur.starchGel },
+            { id: 'proteinCoag',    label: t('stem.bakingscience.kin_protein', 'Protein coagulation'), color: isContrast ? '#00ffff' : (isDark ? '#38bdf8' : '#0369a1'), dash: '7 4', val: cur.proteinCoag },
+            { id: 'starchGel',      label: t('stem.bakingscience.kin_starch',  'Starch gelatinization'), color: isContrast ? '#ffff00' : (isDark ? '#34d399' : '#047857'), dash: '2 3', val: cur.starchGel },
             { id: 'maillard',       label: t('stem.bakingscience.kin_maillard','Maillard browning'),   color: isContrast ? '#00ff00' : (isDark ? '#fb7185' : '#b91c1c'), dash: undefined, val: cur.maillard },
-            { id: 'caramelization', label: t('stem.bakingscience.kin_caramel', 'Caramelization'),      color: isContrast ? '#ffff00' : (isDark ? '#fbbf24' : '#9a3412'), dash: '10 3 2 3', val: cur.caramelization }
+            { id: 'caramelization', label: t('stem.bakingscience.kin_caramel', 'Caramelization'),      color: isContrast ? '#ffffff' : (isDark ? '#fbbf24' : '#9a3412'), dash: '10 3 2 3', val: cur.caramelization }
           ];
 
           var phSliderId = 'kin-ph-' + stationId;
           var moistSliderId = 'kin-moist-' + stationId;
-          var curX = xForT(km.tempF);
           var benchTemps = [140, 180, 212, 285, 320, 360, 400];
           var tableRows = benchTemps.map(function(bt) {
             return BAKING_SCIENCE_ENGINE.computeThermalKinetics(bt, km.surfacePH, km.surfaceMoisturePct).current;
@@ -3891,85 +5098,17 @@
                 )
               )
             ),
-            // Live Multi-Curve SVG Plot
+            // Live Multi-Curve SVG Plot (round 2: drawn at the box's real width, 12 px labels,
+            // shape markers + dash patterns in the legend, legend never truncates)
             h('div', {
               className: 'rounded-xl border p-2',
               style: { background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), borderColor: themeBorder }
             },
-              h('svg', {
-                viewBox: '0 0 ' + W + ' ' + H,
-                width: '100%',
-                role: 'img',
-                'aria-label': t('stem.bakingscience.kinetics_svg_aria', 'Thermal kinetics rate curves at {temp}, pH {ph}, moisture {m} percent. Protein coagulation {p} percent, starch gelatinization {s} percent, Maillard {ma} percent, caramelization {c} percent.').replace('{temp}', fmtT(km.tempF)).replace('{ph}', km.surfacePH.toFixed(1)).replace('{m}', String(km.surfaceMoisturePct)).replace('{p}', String(cur.proteinCoag)).replace('{s}', String(cur.starchGel)).replace('{ma}', String(cur.maillard)).replace('{c}', String(cur.caramelization))
-              },
-                // Horizontal reference grid lines (0, 50, 100%)
-                [0, 50, 100].map(function(pct) {
-                  var gy = yForRate(pct);
-                  return h('g', { key: 'kg' + pct },
-                    h('line', { x1: padL, y1: gy, x2: W - padR, y2: gy, stroke: isContrast ? '#555555' : (isDark ? '#334155' : '#e2e8f0'), strokeWidth: 1, strokeDasharray: pct === 0 ? undefined : '3 3' }),
-                    h('text', { x: padL - 4, y: gy + 3, textAnchor: 'end', fontSize: 8, fontWeight: 700, fill: isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#64748b') }, pct + '%')
-                  );
-                }),
-                // Burn zone shading past 400F
-                h('rect', {
-                  x: xForT(400), y: padT, width: xForT(440) - xForT(400), height: plotH,
-                  fill: isContrast ? '#ffff00' : '#dc2626', opacity: isContrast ? 0.16 : 0.1
-                }),
-                // Four distinct reaction curves (color + dash pattern for WCAG 1.4.1)
-                seriesMeta.map(function(sr) {
-                  return h('polyline', {
-                    key: sr.id,
-                    points: buildPolyline(sr.id),
-                    fill: 'none',
-                    stroke: sr.color,
-                    strokeWidth: 2.3,
-                    strokeLinecap: 'round',
-                    strokeLinejoin: 'round',
-                    strokeDasharray: sr.dash
-                  });
-                }),
-                // Live temperature cursor + marker dots
-                h('line', { x1: curX, y1: padT - 4, x2: curX, y2: padT + plotH, stroke: isContrast ? '#00ff00' : (isDark ? '#f8fafc' : '#0f172a'), strokeWidth: 1.8, strokeDasharray: '2 2' }),
-                seriesMeta.map(function(sr) {
-                  return h('circle', {
-                    key: 'dot-' + sr.id,
-                    cx: curX,
-                    cy: yForRate(sr.val),
-                    r: 3.4,
-                    fill: sr.color,
-                    stroke: isContrast ? '#000000' : '#ffffff',
-                    strokeWidth: 1.1
-                  });
-                }),
-                // X-axis ticks
-                [140, 180, 212, 285, 320, 400].map(function(tk) {
-                  return h('text', {
-                    key: 'xt' + tk,
-                    x: xForT(tk),
-                    y: H - 6,
-                    textAnchor: 'middle',
-                    fontSize: 8,
-                    fontWeight: 700,
-                    fill: isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569')
-                  }, fmtT(tk));
-                })
-              ),
-              // Legend + live numeric rates
-              h('div', { className: 'mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[0.6875rem]' },
-                seriesMeta.map(function(sr) {
-                  return h('div', {
-                    key: 'leg-' + sr.id,
-                    className: 'rounded-lg border px-2 py-1.5 flex items-center justify-between gap-1.5',
-                    style: { background: themeSubtle, borderColor: themeBorder }
-                  },
-                    h('span', { className: 'inline-flex items-center gap-1 font-bold truncate', style: { color: themeInk } },
-                      h('span', { className: 'inline-block w-2.5 h-2.5 rounded-full shrink-0', style: { background: sr.color }, 'aria-hidden': true }),
-                      sr.label
-                    ),
-                    h('span', { className: 'font-mono font-black tabular-nums shrink-0', style: { color: sr.color } }, sr.val + '%')
-                  );
-                })
-              )
+              h(BkKineticsPlot, {
+                React: React, theme: bkTheme, samples: samples, series: seriesMeta, tempF: km.tempF, fmtT: fmtT,
+                subtle: themeSubtle, border: themeBorder,
+                ariaLabel: t('stem.bakingscience.kinetics_svg_aria', 'Thermal kinetics rate curves at {temp}, pH {ph}, moisture {m} percent. Protein coagulation {p} percent, starch gelatinization {s} percent, Maillard {ma} percent, caramelization {c} percent.').replace('{temp}', fmtT(km.tempF)).replace('{ph}', km.surfacePH.toFixed(1)).replace('{m}', String(km.surfaceMoisturePct)).replace('{p}', String(cur.proteinCoag)).replace('{s}', String(cur.starchGel)).replace('{ma}', String(cur.maillard)).replace('{c}', String(cur.caramelization))
+              })
             ),
             // Insight readout
             h('div', {
@@ -4061,7 +5200,7 @@
             liquid: isContrast ? '#00ff00' : '#0284c7',
             fat:    isContrast ? '#fde047' : '#f59e0b',
             sugar:  isContrast ? '#86efac' : '#e11d48',
-            other:  isContrast ? '#ffffff' : '#64748b'
+            other:  isContrast ? '#00ffff' : '#64748b'
           };
           var roleBuckets = [
             { id: 'flour',  label: tr('baking.scaler.role_flour', 'Flour'),   grams: scaleModel.bucketGrams.flour },
@@ -4099,6 +5238,13 @@
                 })
               )
             ),
+            // Round 2: to-scale picture of the scaled recipe, right above the scale controls.
+            bkScaleBarsFigure(h, scaleModel, bkTheme, tr, {
+              cardStyle: cardSurfaceStyle,
+              titleColor: isContrast ? '#ffff00' : (isDark ? '#fdba74' : '#9a3412'),
+              colorOf: function(role) { var b = role === 'egg' ? 'fat' : role; return (_isSafeKey(b) && _hasOwn.call(roleColors, b)) ? roleColors[b] : roleColors.other; },
+              amountOf: function(g) { return Math.round(g) + ' g'; }
+            }),
             h('div', { className: 'grid grid-cols-1 lg:grid-cols-3 gap-4' },
               // Scale controls
               h('div', { className: 'lg:col-span-1 space-y-4', style: { minWidth: 0 } },
@@ -4259,10 +5405,11 @@
                       !isContrast && hydrationPct > 0 && h('g', { className: 'bk-motion-deco' },
                         h('circle', { cx: 302, cy: 34, r: 5, fill: '#0284c7', opacity: 0.28, className: 'bk-beacon' }),
                         h('circle', { cx: 302, cy: 34, r: 2.3, fill: '#0284c7' })
-                      ),
-                      h('text', { x: 10, y: 37, fontSize: 9, fontWeight: 700, fill: isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#57534e') }, 'Flour 100% anchor \u00B7 ratios stay invariant at ' + factor.toFixed(2) + '\u00D7')
+                      )
                     ),
-                    h('div', { className: 'mt-1.5 flex items-center gap-3 flex-wrap text-[0.6875rem] font-bold' },
+                    // Round 2: this note was 9-unit SVG text (about 8 px on a phone); same words, now page text.
+                    h('div', { className: 'mt-1 text-xs font-bold', style: { color: isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#57534e') } }, 'Flour 100% anchor \u00B7 ratios stay invariant at ' + factor.toFixed(2) + '\u00D7'),
+                    h('div', { className: 'mt-1.5 flex items-center gap-3 flex-wrap text-xs font-bold' },
                       activeBuckets.map(function(b) {
                         var pctMass = Math.round((b.grams / totalGrams) * 100);
                         return h('span', { key: b.id, className: 'inline-flex items-center gap-1', style: { color: themeInk } },
@@ -4486,21 +5633,25 @@
                     ),
                     h('thead', null,
                       h('tr', { style: { background: themeCard, color: themeInk } },
-                        h('th', { scope: 'col', className: 'px-2.5 py-1.5 text-left border', style: { borderColor: themeBorder } }, t('stem.bakingscience.col_ingredient', 'Ingredient')),
-                        h('th', { scope: 'col', className: 'px-2.5 py-1.5 text-right border', style: { borderColor: themeBorder } }, t('stem.bakingscience.col_sea_grams', 'Sea Level')),
-                        h('th', { scope: 'col', className: 'px-2.5 py-1.5 text-right border', style: { borderColor: themeBorder } }, t('stem.bakingscience.col_alt_grams', 'Rebalanced')),
-                        h('th', { scope: 'col', className: 'px-2.5 py-1.5 text-right border', style: { borderColor: themeBorder } }, t('stem.bakingscience.col_delta', 'Delta')),
-                        h('th', { scope: 'col', className: 'px-2.5 py-1.5 text-left border', style: { borderColor: themeBorder } }, t('stem.bakingscience.col_why', 'Physics role'))
+                        h('th', { scope: 'col', className: 'px-1.5 py-1.5 text-left border', style: { borderColor: themeBorder } }, t('stem.bakingscience.col_ingredient', 'Ingredient')),
+                        h('th', { scope: 'col', className: 'px-1.5 py-1.5 text-right border', style: { borderColor: themeBorder } }, t('stem.bakingscience.col_sea_grams', 'Sea Level')),
+                        h('th', { scope: 'col', className: 'px-1.5 py-1.5 text-right border', style: { borderColor: themeBorder } }, t('stem.bakingscience.col_alt_grams', 'Rebalanced')),
+                        h('th', { scope: 'col', className: 'px-1.5 py-1.5 text-right border', style: { borderColor: themeBorder } }, t('stem.bakingscience.col_delta', 'Delta'))
                       )
                     ),
                     h('tbody', null,
                       altModel.rebalancedIngredients.map(function(row, ri) {
+                        // Round 2: the "Physics role" text sits under the ingredient name instead of in a
+                        // fifth column, which ran past the card on a 390 px phone.
                         return h('tr', { key: 'ar-' + ri, style: { background: ri % 2 ? themeCard : themeSubtle, color: themeInk } },
-                          h('td', { className: 'px-2.5 py-1.5 border font-semibold', style: { borderColor: themeBorder } }, row.name),
-                          h('td', { className: 'px-2.5 py-1.5 border text-right font-mono tabular-nums', style: { borderColor: themeBorder } }, row.seaLevelGrams + ' g (' + row.seaLevelPct + '%)'),
-                          h('td', { className: 'px-2.5 py-1.5 border text-right font-mono font-bold tabular-nums', style: { borderColor: themeBorder, color: isContrast ? '#00ff00' : (row.deltaPct !== 0 ? (isDark ? '#fdba74' : '#c2410c') : themeInk) } }, row.adjustedGrams + ' g (' + row.adjustedPct + '%)'),
-                          h('td', { className: 'px-2.5 py-1.5 border text-right font-mono font-bold tabular-nums', style: { borderColor: themeBorder } }, row.deltaPct === 0 ? '0%' : ((row.deltaPct > 0 ? '+' : '') + row.deltaPct + '%')),
-                          h('td', { className: 'px-2.5 py-1.5 border', style: { borderColor: themeBorder, color: themeMuted } }, row.reason)
+                          h('td', { className: 'px-1.5 py-1.5 border', style: { borderColor: themeBorder } },
+                            h('div', { className: 'font-semibold' }, row.name),
+                            row.reason && h('div', { 'data-bk-alt-reason': 'true', className: 'mt-0.5 leading-snug', style: { color: themeMuted } },
+                              h('span', { className: 'sr-only' }, t('stem.bakingscience.col_why', 'Physics role') + ': '), row.reason)
+                          ),
+                          h('td', { className: 'px-1.5 py-1.5 border text-right font-mono tabular-nums', style: { borderColor: themeBorder } }, row.seaLevelGrams + ' g (' + row.seaLevelPct + '%)'),
+                          h('td', { className: 'px-1.5 py-1.5 border text-right font-mono font-bold tabular-nums', style: { borderColor: themeBorder, color: isContrast ? '#00ff00' : (row.deltaPct !== 0 ? (isDark ? '#fdba74' : '#c2410c') : themeInk) } }, row.adjustedGrams + ' g (' + row.adjustedPct + '%)'),
+                          h('td', { className: 'px-1.5 py-1.5 border text-right font-mono font-bold tabular-nums', style: { borderColor: themeBorder } }, row.deltaPct === 0 ? '0%' : ((row.deltaPct > 0 ? '+' : '') + row.deltaPct + '%'))
                         );
                       })
                     )
@@ -4718,122 +5869,24 @@
                 ? { background: '#000000', borderColor: '#ffff00', color: '#ffff00' }
                 : { background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 100%)', borderColor: '#fb7185', color: '#ffffff' }
             },
-              h('div', { className: 'mb-4 max-w-md mx-auto' },
-                h('svg', {
-                  viewBox: '0 0 320 132',
-                  width: '100%',
-                  role: 'img',
-                  'aria-label': tr('baking.oven.svg_aria', 'Deck oven interior at {temp} showing heating elements and loaf browning state', { temp: formatTemp(temp) })
-                },
-                  !isContrast && h('defs', null,
-                    h('radialGradient', { id: 'bkOvenRadGlow', cx: '50%', cy: '18%', r: '68%' },
-                      h('stop', { offset: '0%', stopColor: temp >= 280 ? '#f97316' : '#fbbf24', stopOpacity: (coilGlow * 0.45).toFixed(2) }),
-                      h('stop', { offset: '60%', stopColor: '#ea580c', stopOpacity: (coilGlow * 0.14).toFixed(2) }),
-                      h('stop', { offset: '100%', stopColor: '#090d16', stopOpacity: 0 })
-                    ),
-                    h('linearGradient', { id: 'bkOvenTray', x1: '0', y1: '0', x2: '0', y2: '1' },
-                      h('stop', { offset: '0%', stopColor: '#f1f5f9' }),
-                      h('stop', { offset: '100%', stopColor: '#64748b' })
-                    ),
-                    h('radialGradient', { id: 'bkLoafHighlight', cx: '42%', cy: '28%', r: '66%' },
-                      h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: 0.34 }),
-                      h('stop', { offset: '55%', stopColor: '#ffffff', stopOpacity: 0 }),
-                      h('stop', { offset: '100%', stopColor: '#000000', stopOpacity: 0.28 })
-                    ),
-                    h('linearGradient', { id: 'bkOvenCrustSheen', x1: '0', y1: '0', x2: '1', y2: '0' },
-                      h('stop', { offset: '0%', stopColor: '#fef3c7', stopOpacity: 0 }),
-                      h('stop', { offset: '50%', stopColor: '#fde68a', stopOpacity: 0.52 }),
-                      h('stop', { offset: '100%', stopColor: '#fef3c7', stopOpacity: 0 })
-                    ),
-                    h('clipPath', { id: 'bkOvenLoafClip' },
-                      h('path', { d: 'M 102 95 C 102 ' + (68 - domeRise) + ', 218 ' + (68 - domeRise) + ', 218 95 Z' })
-                    )
-                  ),
-                  h('rect', { x: 10, y: 8, width: 300, height: 116, rx: 12, fill: isContrast ? '#000000' : '#090d16', stroke: isContrast ? '#ffff00' : '#475569', strokeWidth: 3 }),
-                  // Warm golden-orange oven cavity radiative glow
-                  !isContrast && h('rect', { x: 12, y: 10, width: 296, height: 112, rx: 10, fill: 'url(#bkOvenRadGlow)', className: temp >= 140 ? 'bk-oven-glow bk-motion-deco' : undefined }),
-                  // Subtle animated convection airflow streamlines at baking temperatures
-                  !isContrast && temp >= 200 && h('g', { fill: 'none', stroke: '#fb923c', strokeWidth: 1.1, strokeDasharray: '4 4', opacity: Math.min(0.45, coilGlow * 0.45), className: 'bk-convection bk-motion-deco' },
-                    h('path', { d: 'M 38 78 Q 48 38, 160 36 Q 268 38, 282 78' }),
-                    h('path', { d: 'M 54 90 Q 68 50, 160 46 Q 252 50, 266 90' })
-                  ),
-                  // Top radiant heating element + glowing thermal halo
-                  !isContrast && temp >= 240 && h('path', {
-                    d: 'M 36 22 Q 70 28, 104 22 T 172 22 T 240 22 T 284 22',
-                    fill: 'none',
-                    stroke: '#f97316',
-                    strokeWidth: 10,
-                    strokeLinecap: 'round',
-                    opacity: coilGlow * 0.3,
-                    className: 'bk-oven-glow bk-motion-deco'
-                  }),
-                  h('path', {
-                    d: 'M 36 22 Q 70 28, 104 22 T 172 22 T 240 22 T 284 22',
-                    fill: 'none',
-                    stroke: isContrast ? (temp >= 280 ? '#00ff00' : '#ffff00') : (temp >= 280 ? '#f97316' : '#64748b'),
-                    strokeWidth: 4,
-                    strokeLinecap: 'round',
-                    opacity: isContrast ? 1 : coilGlow
-                  }),
-                  !isContrast && temp >= 320 && h('path', {
-                    d: 'M 36 22 Q 70 28, 104 22 T 172 22 T 240 22 T 284 22',
-                    fill: 'none',
-                    stroke: '#fef08a',
-                    strokeWidth: 1.4,
-                    strokeLinecap: 'round',
-                    opacity: coilGlow * 0.75,
-                    className: 'bk-bar-sheen bk-motion-deco'
-                  }),
-                  // Oven rack
-                  h('line', { x1: 28, y1: 102, x2: 292, y2: 102, stroke: isContrast ? '#ffff00' : '#94a3b8', strokeWidth: 3 }),
-                  // Metallic baking tray + shadow
-                  h('rect', { x: 86, y: 95, width: 148, height: 7, rx: 2, fill: isContrast ? '#ffff00' : 'url(#bkOvenTray)' }),
-                  // Rising & browning dough dome with 3D crust shading + starch-gelatinization / Maillard sheen
-                  h('path', {
-                    d: 'M 102 95 C 102 ' + (68 - domeRise) + ', 218 ' + (68 - domeRise) + ', 218 95 Z',
-                    fill: isContrast ? '#000000' : foodColor,
-                    stroke: isContrast ? '#00ff00' : '#78350f',
-                    strokeWidth: 2
-                  }),
-                  !isContrast && h('path', {
-                    d: 'M 102 95 C 102 ' + (68 - domeRise) + ', 218 ' + (68 - domeRise) + ', 218 95 Z',
-                    fill: 'url(#bkLoafHighlight)'
-                  }),
-                  // Starch gelatinization internal hydration shimmer wave (180F - 309F)
-                  !isContrast && temp >= 180 && temp < 310 && h('g', { clipPath: 'url(#bkOvenLoafClip)', className: 'bk-motion-deco' },
-                    h('path', {
-                      d: 'M 108 ' + (88 - Math.round(domeRise * 0.2)) + ' Q 134 ' + (82 - Math.round(domeRise * 0.25)) + ', 160 ' + (88 - Math.round(domeRise * 0.2)) + ' T 212 ' + (88 - Math.round(domeRise * 0.2)),
-                      fill: 'none', stroke: '#fef9c3', strokeWidth: 2.2, strokeLinecap: 'round', className: 'bk-gel-wave'
+              // Cutaway loaf: what the model says has happened inside by this temperature.
+              (function() {
+                var scene = bkOvenScene(h, ovenModel, bkTheme, tr, formatTemp);
+                return h('div', { className: 'bk-cq mb-4 max-w-md mx-auto' },
+                  scene.svg,
+                  h('div', { className: 'mt-1.5 flex flex-wrap gap-1.5 justify-center', 'data-bk-oven-states': scene.states.join('|') },
+                    scene.states.map(function(sv, si) {
+                      return h('span', {
+                        key: 'os' + si,
+                        className: 'px-2 py-0.5 rounded-full text-xs font-bold border',
+                        style: isContrast
+                          ? { background: '#000000', color: '#ffff00', borderColor: '#ffff00' }
+                          : { background: 'rgba(255,255,255,0.1)', color: '#ffe4e6', borderColor: 'rgba(255,255,255,0.28)' }
+                      }, sv);
                     })
-                  ),
-                  // Golden Maillard / Caramelization specular crust sheen sweep (285F - 399F)
-                  !isContrast && temp >= 285 && temp < 400 && h('g', { clipPath: 'url(#bkOvenLoafClip)', className: 'bk-motion-deco' },
-                    h('rect', { x: 132, y: Math.max(40, 62 - domeRise), width: 34, height: 55, fill: 'url(#bkOvenCrustSheen)', className: 'bk-crust-sheen' })
-                  ),
-                  // Score mark on loaf
-                  h('path', {
-                    d: 'M 140 ' + (78 - Math.round(domeRise * 0.6)) + ' Q 160 ' + (70 - Math.round(domeRise * 0.6)) + ', 180 ' + (78 - Math.round(domeRise * 0.6)),
-                    fill: 'none',
-                    stroke: isContrast ? '#ffff00' : '#fef3c7',
-                    strokeWidth: 2,
-                    strokeLinecap: 'round'
-                  }),
-                  // Steam or smoke wisps (animated buoyant drift)
-                  hasSteam && h('g', { stroke: isContrast ? '#00ff00' : '#e0f2fe', strokeWidth: 1.8, fill: 'none', strokeLinecap: 'round', opacity: 0.85 },
-                    h('path', { d: 'M 130 56 Q 124 44, 132 34', className: isContrast ? undefined : 'bk-steam-drift', style: isContrast ? undefined : { animationDelay: '0s' } }),
-                    h('path', { d: 'M 160 52 Q 154 40, 162 30', className: isContrast ? undefined : 'bk-steam-drift', style: isContrast ? undefined : { animationDelay: '0.6s' } }),
-                    h('path', { d: 'M 190 56 Q 184 44, 192 34', className: isContrast ? undefined : 'bk-steam-drift', style: isContrast ? undefined : { animationDelay: '1.2s' } })
-                  ),
-                  hasSmoke && h('g', { stroke: isContrast ? '#ffff00' : '#fca5a5', strokeWidth: 2.2, fill: 'none', strokeLinecap: 'round' },
-                    h('path', { d: 'M 136 52 Q 128 38, 140 28', className: isContrast ? undefined : 'bk-steam-drift', style: isContrast ? undefined : { animationDelay: '0s' } }),
-                    h('path', { d: 'M 166 48 Q 158 34, 170 26', className: isContrast ? undefined : 'bk-steam-drift', style: isContrast ? undefined : { animationDelay: '0.5s' } }),
-                    h('path', { d: 'M 194 54 Q 186 40, 198 30', className: isContrast ? undefined : 'bk-steam-drift', style: isContrast ? undefined : { animationDelay: '1.0s' } })
-                  ),
-                  // Thermometer readout pill inside oven glass
-                  h('rect', { x: 228, y: 34, width: 68, height: 26, rx: 6, fill: isContrast ? '#000000' : 'rgba(15,23,42,0.88)', stroke: isContrast ? '#00ff00' : '#fb7185', strokeWidth: 1.2 }),
-                  h('text', { x: 262, y: 51, textAnchor: 'middle', fontSize: 12, fontWeight: 900, fill: isContrast ? '#00ff00' : '#fda4af' }, formatTemp(temp))
-                )
-              ),
+                  )
+                );
+              })(),
               h('div', { className: 'flex items-center justify-between mb-1' },
                 h('label', { htmlFor: 'oven-temp', className: 'text-xs font-bold uppercase tracking-wider', style: { color: isContrast ? '#ffff00' : '#fecdd3' } }, tr('baking.oven.temperature', 'Temperature')),
                 h('span', { className: 'text-2xl font-black tabular-nums', style: { color: isContrast ? '#00ff00' : '#fda4af' } }, formatTemp(temp))
@@ -4892,14 +5945,15 @@
               ),
               // Reaction-temperature scale inside dark oven instrument panel for crisp high-contrast visibility
               (function() {
-                var lo = 32, hi = 450, W = 320, H = 64, x0 = 14, x1 = 306, yBar = 30, hBar = 10;
+                // Labels sit on two rows: Maillard (310) and Caramel (340) are too close for one row.
+                var lo = 32, hi = 450, W = 320, H = 86, x0 = 14, x1 = 306, yBar = 46, hBar = 10;
                 var sx = function(f) { return x0 + (Math.max(lo, Math.min(hi, f)) - lo) / (hi - lo) * (x1 - x0); };
                 var marks = [{ f: 212, label: __alloT('stem.bakingscience.steam', 'Steam') }, { f: 310, label: __alloT('stem.bakingscience.maillard', 'Maillard') }, { f: 340, label: __alloT('stem.bakingscience.caramel', 'Caramel') }, { f: 400, label: __alloT('stem.bakingscience.burn_2', 'Burn') }];
                 return h('div', {
-                  className: 'mt-4 rounded-xl border p-2',
+                  className: 'bk-cq mt-4 rounded-xl border p-2',
                   style: { background: isContrast ? '#000000' : 'rgba(9,13,22,0.75)', borderColor: isContrast ? '#ffff00' : 'rgba(251,113,133,0.35)' }
                 },
-                  h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': t('stem.bakingscience.reaction_scale_aria', 'Reaction temperature scale. Current oven temperature {current}. Thresholds: steam at {steam}, Maillard browning at {maillard}, caramelization at {caramel}, burn at {burn}.').replace('{current}', formatTemp(temp)).replace('{steam}', formatTemp(212)).replace('{maillard}', formatTemp(310)).replace('{caramel}', formatTemp(340)).replace('{burn}', formatTemp(400)) },
+                  h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', style: { display: 'block', maxWidth: '448px', margin: '0 auto' }, role: 'img', 'aria-label': t('stem.bakingscience.reaction_scale_aria', 'Reaction temperature scale. Current oven temperature {current}. Thresholds: steam at {steam}, Maillard browning at {maillard}, caramelization at {caramel}, burn at {burn}.').replace('{current}', formatTemp(temp)).replace('{steam}', formatTemp(212)).replace('{maillard}', formatTemp(310)).replace('{caramel}', formatTemp(340)).replace('{burn}', formatTemp(400)) },
                     h('defs', null,
                       h('linearGradient', { id: 'bakeTempGrad', x1: '0', y1: '0', x2: '1', y2: '0' },
                         h('stop', { offset: '0%', stopColor: '#38bdf8' }),
@@ -4912,13 +5966,13 @@
                       var reachedM = temp >= m.f;
                       return h('g', { key: m.f },
                         !isContrast && reachedM && h('circle', { cx: sx(m.f), cy: yBar + hBar / 2, r: 6.5, fill: '#fbbf24', opacity: 0.28, className: 'bk-beacon bk-motion-deco', style: { animationDelay: (mi * 0.45) + 's' } }),
-                        h('line', { x1: sx(m.f), y1: yBar - 3, x2: sx(m.f), y2: yBar + hBar + 3, stroke: '#ffffff', strokeWidth: 1.5, opacity: 0.92 }),
+                        h('line', { x1: sx(m.f), y1: (m.f === 340 || m.f === 212) ? yBar - 19 : yBar - 3, x2: sx(m.f), y2: yBar + hBar + 3, stroke: '#ffffff', strokeWidth: 1.5, opacity: 0.92 }),
                         h('circle', { cx: sx(m.f), cy: yBar + hBar / 2, r: 2.3, fill: reachedM ? (isContrast ? '#00ff00' : '#fef08a') : '#ffffff', stroke: '#0f172a', strokeWidth: 0.7 }),
-                        h('text', { x: sx(m.f), y: yBar - 7, textAnchor: 'middle', fontSize: 8.5, fill: isContrast ? '#ffff00' : (reachedM ? '#fde047' : '#fef3c7'), fontWeight: 700 }, m.label));
+                        h('text', { x: m.f === 310 ? sx(m.f) + 12 : sx(m.f), y: (m.f === 340 || m.f === 212) ? yBar - 23 : yBar - 7, textAnchor: m.f === 310 ? 'end' : 'middle', fontSize: 15, fill: isContrast ? '#ffff00' : (reachedM ? '#fde047' : '#fef3c7'), fontWeight: 700, 'data-bk-scale-label': String(m.f) }, m.label));
                     }),
                     !isContrast && h('circle', { cx: sx(temp), cy: yBar + hBar + 6, r: 7, fill: '#fb7185', opacity: 0.28, className: 'bk-beacon bk-motion-deco' }),
                     h('polygon', { points: (sx(temp) - 4.5) + ',' + (yBar + hBar + 3) + ' ' + (sx(temp) + 4.5) + ',' + (yBar + hBar + 3) + ' ' + sx(temp) + ',' + (yBar + hBar + 10), fill: isContrast ? '#00ff00' : '#ffffff' }),
-                    h('text', { x: Math.max(x0 + 18, Math.min(x1 - 18, sx(temp))), y: H - 2, textAnchor: 'middle', fontSize: 9.5, fill: isContrast ? '#00ff00' : '#ffffff', fontWeight: 800 }, formatTemp(temp))
+                    h('text', { x: Math.max(x0 + 22, Math.min(x1 - 22, sx(temp))), y: H - 4, textAnchor: 'middle', fontSize: 15, fill: isContrast ? '#00ff00' : '#ffffff', fontWeight: 800 }, formatTemp(temp))
                   )
                 );
               })()
@@ -4976,7 +6030,7 @@
                         h('span', {
                           className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full',
                           style: passed
-                            ? { background: isContrast ? '#00ff00' : '#be123c', color: isContrast ? '#000000' : '#ffffff' }
+                            ? { background: isContrast ? '#000000' : '#be123c', color: isContrast ? '#00ff00' : '#ffffff', border: isContrast ? '2px solid #00ff00' : 'none' }
                             : { background: isContrast ? '#000000' : (isDark ? '#334155' : '#e2e8f0'), color: isContrast ? '#ffff00' : (isDark ? '#e2e8f0' : '#1e293b'), border: isContrast ? '1px solid #ffff00' : 'none' }
                         }, formatTemp(e.temp))
                       ),
@@ -5175,8 +6229,13 @@
                   ? { background: '#172033', borderColor: '#db2777', color: '#f8fafc' }
                   : { background: 'linear-gradient(135deg, #fdf2f8 0%, #fff1f2 100%)', borderColor: '#f472b6', color: '#1e1b18' })
             },
-              h('div', { className: 'flex items-start gap-4 flex-wrap sm:flex-nowrap' },
-                renderSymptomSvg(scenario.tag),
+              h('div', { className: 'flex flex-col sm:flex-row items-start gap-4' },
+                (function() {
+                  // Round 2: the symptom itself, drawn from the case's own words. It never shows
+                  // the cause, so it is safe before the student checks an answer.
+                  var pic = bkSymptomPicture(h, scenario, bkTheme, tr);
+                  return pic ? h('div', { className: 'bk-cq w-full sm:w-72 shrink-0' }, pic) : renderSymptomSvg(scenario.tag);
+                })(),
                 h('div', { className: 'flex-grow', style: { minWidth: 0 } },
                   h('div', { className: 'flex items-center justify-between gap-2 mb-1.5 flex-wrap' },
                     h('div', { className: 'flex items-center gap-2 flex-wrap' },
@@ -5297,41 +6356,18 @@
           var verdictTone = gluModel.verdictTone;
           var glutenPredictLocked = isPredictLocked('gluten');
 
-          // Build SVG strand network: count scales with protein; thickness with hydration; wave amplitude inverse to knead.
-          var strandCount = gluModel.strandCount;
-          var thickness = gluModel.thickness;
-          var amp = gluModel.amplitude;
-          var strokeColor;
-          if (overworked) strokeColor = '#dc2626';
-          else if (strength < 20) strokeColor = '#94a3b8';
-          else if (strength < 55) strokeColor = '#14b8a6';
-          else strokeColor = '#059669';
-
-          var svgW = 320, svgH = 150;
-          var strandPaths = [];
-          for (var si = 0; si < strandCount; si++) {
-            var y = 15 + (si + 0.5) * ((svgH - 30) / strandCount);
-            var phase = si * 0.7;
-            var seg = 'M 10 ' + y.toFixed(1);
-            for (var sx = 30; sx <= svgW - 10; sx += 20) {
-              var offY = Math.sin((sx * 0.08) + phase) * amp;
-              seg += ' Q ' + (sx - 10).toFixed(1) + ' ' + (y + Math.cos((sx * 0.08) + phase) * amp).toFixed(1) + ', ' + sx + ' ' + (y + offY).toFixed(1);
-            }
-            strandPaths.push(seg);
-          }
-
-          // Deterministic disulfide crosslinks so SVG doesn't jitter on unrelated re-renders
-          var crosslinks = [];
-          if (strength > 25 && strandCount > 2) {
-            var linkCount = gluModel.crosslinkCount;
-            for (var li = 0; li < linkCount; li++) {
-              var lsi = (li * 3 + strandCount) % (strandCount - 1);
-              var lx = 26 + ((li * 47 + Math.round(protein * 11)) % (svgW - 52));
-              var y1 = 15 + (lsi + 0.5) * ((svgH - 30) / strandCount);
-              var y2 = 15 + (lsi + 1.5) * ((svgH - 30) / strandCount);
-              crosslinks.push({ x: lx, y1: y1, y2: y2 });
-            }
-          }
+          var gluRun = bkRunOf('gluten');
+          var gluRunning = gluRun.running;
+          var startKnead = function() {
+            if (gluRunning) { bkSkipRun('gluten'); return; }
+            playBeep('click');
+            bkStartRun('gluten');
+          };
+          var finishKnead = function() {
+            bkEndRun('gluten');
+            if (bkIsReplay('gluten')) return;
+            announceToSR && announceToSR(tr('stem.bakingscience.viz_glu_sr_done', 'Kneading replay finished. Gluten network {s} out of 100. {verdict}', { s: strength, verdict: verdictLabel }));
+          };
 
           var distanceToTarget = gluModel.distanceToTarget;
 
@@ -5464,78 +6500,27 @@
               ),
               // Visualization column
               glutenPredictLocked ? renderPredictLockedCard('gluten') : h('div', {
-                className: 'rounded-2xl border-2 p-4 space-y-3',
+                className: 'rounded-2xl border-2 p-4 space-y-3 bk-picture-first',
                 style: isContrast
                   ? { background: '#000000', borderColor: '#ffff00', color: '#ffff00' }
                   : (isDark
                     ? { background: '#172033', borderColor: '#0f766e', color: '#f8fafc' }
                     : { background: 'linear-gradient(145deg, #f0fdfa 0%, #ecfdf5 100%)', borderColor: '#2dd4bf', color: '#1e1b18' })
               },
-                h('div', { className: 'flex items-center justify-between' },
-                  h('div', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: isContrast ? '#ffff00' : (isDark ? '#2dd4bf' : '#0f766e') } }, tr('baking.gluten.network', 'Gluten network')),
-                  h('div', { className: 'text-3xl font-black tabular-nums', style: { color: isContrast ? '#00ff00' : (isDark ? '#2dd4bf' : '#0f766e') } }, strength + '/100')
-                ),
-                // SVG strand visualization with microscopic frame & disulfide crosslink nodes
-                h('div', {
-                  className: 'rounded-xl border p-2',
-                  style: { background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), borderColor: themeBorder }
-                },
-                  h('svg', { viewBox: '0 0 ' + svgW + ' ' + svgH, width: '100%', height: '150', role: 'img', 'aria-label': t('stem.bakingscience.gluten_network_aria', 'Gluten strand network, strength {strength} out of 100').replace('{strength}', String(strength)) },
-                    !isContrast && h('defs', null,
-                      h('radialGradient', { id: 'bkGlutenField', cx: '50%', cy: '48%', r: '62%' },
-                        h('stop', { offset: '0%', stopColor: isDark ? '#134e4a' : '#f0fdfa', stopOpacity: isDark ? 0.25 : 0.75 }),
-                        h('stop', { offset: '100%', stopColor: isDark ? '#0f172a' : '#e2e8f0', stopOpacity: 0.2 })
-                      )
-                    ),
-                    !isContrast && h('rect', { x: 2, y: 2, width: svgW - 4, height: svgH - 4, rx: 8, fill: 'url(#bkGlutenField)' }),
-                    // Elastic gluten-network strands with layered 3D depth shadow & animated tensile filament sheen
-                    strandPaths.map(function(p, i) {
-                      var col = isContrast ? (overworked ? '#ffff00' : '#00ff00') : strokeColor;
-                      var op = isContrast ? 1 : (0.45 + hydrationFactor * 0.5);
-                      var tensileDur = Math.max(1.8, 4.4 - (strength / 42)).toFixed(2) + 's';
-                      return h('g', { key: 'sp' + i },
-                        !isContrast && h('path', { d: p, stroke: '#0f172a', strokeWidth: thickness + 2, fill: 'none', strokeLinecap: 'round', opacity: 0.1, transform: 'translate(0, 2.2)' }),
-                        h('path', { d: p, stroke: col, strokeWidth: thickness, fill: 'none', strokeLinecap: 'round', opacity: op }),
-                        !isContrast && thickness >= 2 && h('path', { d: p, stroke: '#ffffff', strokeWidth: Math.max(0.8, thickness * 0.28), fill: 'none', strokeLinecap: 'round', opacity: 0.42, transform: 'translate(0, -0.8)' }),
-                        !isContrast && strength >= 18 && h('path', {
-                          d: p,
-                          stroke: overworked ? '#fecaca' : '#ccfbf1',
-                          strokeWidth: Math.max(0.9, thickness * 0.36),
-                          fill: 'none',
-                          strokeLinecap: 'round',
-                          strokeDasharray: '10 38',
-                          opacity: Math.min(0.75, 0.28 + strength / 160),
-                          className: 'bk-gluten-tensile bk-motion-deco',
-                          style: { animationDuration: tensileDur, animationDelay: (i * 0.24) + 's' }
-                        })
-                      );
-                    }),
-                    // Glowing disulfide (S-S) crosslinks with pulsing specular junction nodes
-                    crosslinks.map(function(c, i) {
-                      var col = isContrast ? '#ffff00' : strokeColor;
-                      return h('g', { key: 'cl' + i },
-                        !isContrast && h('line', { x1: c.x, y1: c.y1, x2: c.x + 5, y2: c.y2, stroke: col, strokeWidth: Math.max(3.5, thickness * 1.4), opacity: 0.22, strokeLinecap: 'round', className: 'bk-crosslink-pulse bk-motion-deco', style: { animationDelay: (i * 0.28) + 's' } }),
-                        h('line', {
-                          x1: c.x, y1: c.y1, x2: c.x + 5, y2: c.y2,
-                          stroke: col,
-                          strokeWidth: Math.max(1.3, thickness * 0.58),
-                          strokeLinecap: 'round',
-                          opacity: isContrast ? 1 : 0.78
-                        }),
-                        !isContrast && h('circle', { cx: c.x, cy: c.y1, r: 4.8, fill: col, opacity: 0.22, className: 'bk-beacon bk-motion-deco', style: { animationDelay: (i * 0.32) + 's' } }),
-                        h('circle', { cx: c.x, cy: c.y1, r: 2.6, fill: col, stroke: '#ffffff', strokeWidth: 0.6 }),
-                        h('circle', { cx: c.x + 5, cy: c.y2, r: 2.6, fill: col, stroke: '#ffffff', strokeWidth: 0.6 })
-                      );
-                    }),
-                    !isContrast && h('g', { className: 'bk-motion-deco' },
-                      h('circle', { cx: svgW - 14, cy: 141, r: 4.5, fill: '#0ea5e9', opacity: 0.28, className: 'bk-beacon' }),
-                      h('circle', { cx: svgW - 14, cy: 141, r: 2.1, fill: '#0ea5e9' })
-                    ),
-                    h('text', { x: 10, y: 144, fontSize: 8.5, fontWeight: 700, fill: isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569') },
-                      strandCount + ' protein strands \u00B7 ' + crosslinks.length + ' disulfide crosslinks'
-                    )
-                  )
-                ),
+                // Strand network + stretch test, both drawn from the model's own outputs.
+                h(BkGlutenStage, {
+                  React: React, tr: tr, model: gluModel, token: gluRun.token, ctrlRef: bkCtrlRef,
+                  theme: bkTheme, reduceMotion: reduceMotion, onDone: finishKnead,
+                  title: tr('baking.gluten.network', 'Gluten network'), borderColor: themeBorder
+                }),
+                h('button', {
+                  type: 'button',
+                  onClick: startKnead,
+                  className: 'w-full px-4 py-2 rounded-full font-black text-sm border-2 transition-all active:scale-95 cursor-pointer',
+                  style: isContrast
+                    ? { background: '#000000', color: '#00ff00', borderColor: '#ffff00', minHeight: '44px' }
+                    : { background: themeCard, color: isDark ? '#5eead4' : '#0f766e', borderColor: isDark ? '#2dd4bf' : '#0f766e', minHeight: '44px' }
+                }, gluRunning ? tr('stem.bakingscience.viz_skip', 'Skip to the result') : ('\u25B6 ' + tr('stem.bakingscience.viz_glu_run_btn', 'Knead and stretch'))),
                 // Verdict banner
                 h('div', {
                   className: 'rounded-xl border-2 p-3',
@@ -5627,7 +6612,18 @@
           var flavors = brModel.flavors;
           var brownPredictLocked = isPredictLocked('browning');
 
+          var brRun = bkRunOf('browning');
+          var brRunning = brRun.running;
+          var startCook = function() {
+            if (brownPredictLocked) return;
+            if (brRunning) { bkSkipRun('browning'); return; }
+            playBeep('click');
+            bkStartRun('browning');
+          };
+          // Called by the pan stage when the last minute of the cook has been drawn.
           var cook = function() {
+            bkEndRun('browning');
+            if (bkIsReplay('browning')) return;
             var perfect = brModel.isPerfect;
             var attempts = (ext.browningAttempts || 0) + 1;
             if (perfect) {
@@ -5743,19 +6739,22 @@
                           ? { background: isContrast ? '#000000' : '#0369a1', color: isContrast ? '#00ff00' : '#ffffff', borderColor: isContrast ? '#ffff00' : '#0369a1' }
                           : { background: themeSubtle, color: themeInk, borderColor: themeBorder },
                         'aria-pressed': active
-                      }, opt.label);
+                      }, active && h('span', { 'aria-hidden': true }, '✓ '), opt.label);
                     })
                   ),
                   h('div', { className: 'mt-2 text-[0.6875rem] italic', style: { color: themeMuted } }, tr('baking.browning.moisture_hint', 'Wet surfaces can\u2019t exceed 212\u00B0F \u2014 water has to evaporate first.'))
                 ),
                 h('button', {
                   type: 'button',
-                  onClick: cook,
-                  className: 'w-full px-5 py-3 rounded-full font-black text-sm shadow-md transition-all active:scale-95 cursor-pointer',
+                  onClick: startCook,
+                  disabled: brownPredictLocked,
+                  'aria-disabled': brownPredictLocked ? 'true' : undefined,
+                  title: brownPredictLocked ? tr('stem.bakingscience.viz_locked_hint', 'Lock in your prediction first.') : undefined,
+                  className: 'w-full px-5 py-3 rounded-full font-black text-sm shadow-md transition-all active:scale-95 cursor-pointer disabled:opacity-50',
                   style: isContrast
-                    ? { background: '#000000', color: '#00ff00', border: '2px solid #ffff00' }
-                    : { background: 'linear-gradient(90deg, #c2410c, #b45309)', color: '#ffffff' }
-                }, tr('baking.browning.cook_btn', 'Cook it') + ' \uD83D\uDD25')
+                    ? { background: '#000000', color: '#00ff00', border: '2px solid #ffff00', minHeight: '44px' }
+                    : { background: 'linear-gradient(90deg, #c2410c, #b45309)', color: '#ffffff', minHeight: '44px' }
+                }, brRunning ? tr('stem.bakingscience.viz_skip', 'Skip to the result') : (tr('baking.browning.cook_btn', 'Cook it') + ' \uD83D\uDD25'))
               ),
               // Result + Thermal Reaction Curve SVG
               brownPredictLocked ? renderPredictLockedCard('browning') : h('div', {
@@ -5766,116 +6765,26 @@
                     ? { background: '#172033', borderColor: '#c2410c', color: '#f8fafc' }
                     : { background: 'linear-gradient(145deg, #fff7ed 0%, #fffbeb 100%)', borderColor: '#fb923c', color: '#1e1b18' })
               },
-                // Skillet Food Visual
+                // Pan time-lapse: each frame is the model at that minute of the cook.
+                h(BkBrowningStage, {
+                  React: React, tr: tr, model: brModel, token: brRun.token, ctrlRef: bkCtrlRef,
+                  theme: bkTheme, reduceMotion: reduceMotion, onDone: cook, borderColor: themeBorder
+                }),
+                // Rate against temperature, sampled from the model
                 h('div', {
-                  className: 'flex items-center justify-center h-28 rounded-xl border',
+                  className: 'bk-cq rounded-xl border p-1.5',
                   style: { background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), borderColor: themeBorder }
                 },
-                  h('div', {
-                    role: 'img',
-                    className: 'w-20 h-20 rounded-full shadow-inner flex items-center justify-center text-3xl transition-all border-2' + (!isContrast && totalBrown >= 0.35 && !isBurnt ? ' bk-skillet-sheen' : ''),
-                    style: {
-                      background: foodColor,
-                      borderColor: isContrast ? '#ffff00' : '#9a3412',
-                      boxShadow: isBurnt ? '0 0 20px rgba(60,20,8,0.5)' : (totalBrown > 0.5 ? '0 0 16px ' + foodColor.replace('rgb(', 'rgba(').replace(')', ',0.45)') : '')
-                    },
-                    'aria-label': t('stem.bakingscience.food_browned_aria', '{food}, {pct} percent browned').replace('{food}', food.label).replace('{pct}', String(Math.round(colorProgress * 100)))
-                  },
-                    h('span', { 'aria-hidden': true, style: { opacity: isBurnt ? 0.35 : 0.7 } }, food.emoji)
+                  h('div', { className: 'px-1 text-xs font-bold', style: { color: themeMuted } }, tr('stem.bakingscience.viz_brown_rate_title', 'How fast each reaction runs at each temperature')),
+                  bkBrowningRateChart(h, brModel, bkTheme, tr),
+                  h('div', { className: 'px-1 flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold', style: { color: themeInk } },
+                    h('span', null, '\u2501\u2501 ' + tr('baking.browning.maillard', 'Maillard')),
+                    h('span', null, '\u2505\u2505 ' + tr('baking.browning.caramel', 'Caramelization')),
+                    h('span', null, '\u00B7\u00B7\u00B7 ' + tr('baking.browning.burn', 'Burn / pyrolysis'))
                   )
                 ),
-                // Live Thermal Reaction Kinetics Curve SVG (Maillard vs Caramelization vs Burn)
-                (function() {
-                  var xAt = function(tF) { return 24 + ((Math.max(150, Math.min(450, tF)) - 150) / 300) * 260; };
-                  var yBase = 76;
-                  var yTop = 18;
-                  var mPeakY = yBase - Math.round(food.protein * (yBase - yTop));
-                  var cPeakY = yBase - Math.round(food.sugars * (yBase - yTop));
-                  var curX = xAt(temp);
-                  return h('div', {
-                    className: 'rounded-xl border p-1.5',
-                    style: { background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), borderColor: themeBorder }
-                  },
-                    h('svg', {
-                      viewBox: '0 0 300 96',
-                      width: '100%',
-                      role: 'img',
-                      'aria-label': tr('baking.browning.curve_aria', 'Reaction kinetics curve for {food} at {temp} degrees Fahrenheit', { food: food.label, temp: temp })
-                    },
-                      !isContrast && h('defs', null,
-                        h('linearGradient', { id: 'bkMaillardFill', x1: '0', y1: '0', x2: '0', y2: '1' },
-                          h('stop', { offset: '0%', stopColor: '#dc2626', stopOpacity: 0.24 }),
-                          h('stop', { offset: '100%', stopColor: '#dc2626', stopOpacity: 0.01 })
-                        ),
-                        h('linearGradient', { id: 'bkCaramelFill', x1: '0', y1: '0', x2: '0', y2: '1' },
-                          h('stop', { offset: '0%', stopColor: '#f59e0b', stopOpacity: 0.24 }),
-                          h('stop', { offset: '100%', stopColor: '#f59e0b', stopOpacity: 0.01 })
-                        )
-                      ),
-                      // Calibrated axis frame
-                      h('line', { x1: 24, y1: yBase, x2: 284, y2: yBase, stroke: isContrast ? '#ffff00' : (isDark ? '#64748b' : '#94a3b8'), strokeWidth: 1.2 }),
-                      h('line', { x1: 24, y1: 12, x2: 24, y2: yBase, stroke: isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1'), strokeWidth: 1 }),
-                      // Wet cap dashed line at 212F
-                      !dry && h('g', null,
-                        h('line', { x1: xAt(212), y1: 12, x2: xAt(212), y2: yBase, stroke: isContrast ? '#00ff00' : '#0284c7', strokeWidth: 1.4, strokeDasharray: '3 2' }),
-                        h('text', { x: xAt(212) + 3, y: 20, fontSize: 8, fontWeight: 700, fill: isContrast ? '#00ff00' : (isDark ? '#38bdf8' : '#0369a1') }, '212\u00B0F wet cap')
-                      ),
-                      // Maillard area & luminous curve (285F+)
-                      !isContrast && h('path', {
-                        d: 'M ' + xAt(285) + ' ' + yBase + ' Q ' + xAt(340) + ' ' + mPeakY + ', ' + xAt(420) + ' ' + mPeakY + ' L ' + xAt(450) + ' ' + (mPeakY + 8) + ' L ' + xAt(450) + ' ' + yBase + ' Z',
-                        fill: 'url(#bkMaillardFill)'
-                      }),
-                      !isContrast && h('path', {
-                        d: 'M ' + xAt(285) + ' ' + yBase + ' Q ' + xAt(340) + ' ' + mPeakY + ', ' + xAt(420) + ' ' + mPeakY + ' L ' + xAt(450) + ' ' + (mPeakY + 8),
-                        fill: 'none', stroke: '#ef4444', strokeWidth: 5, strokeLinecap: 'round', opacity: 0.16
-                      }),
-                      h('path', {
-                        d: 'M ' + xAt(285) + ' ' + yBase + ' Q ' + xAt(340) + ' ' + mPeakY + ', ' + xAt(420) + ' ' + mPeakY + ' L ' + xAt(450) + ' ' + (mPeakY + 8),
-                        fill: 'none',
-                        stroke: isContrast ? '#00ff00' : '#dc2626',
-                        strokeWidth: 2.3,
-                        strokeLinecap: 'round'
-                      }),
-                      !isContrast && temp >= 285 && food.protein > 0 && h('path', {
-                        d: 'M ' + xAt(285) + ' ' + yBase + ' Q ' + xAt(340) + ' ' + mPeakY + ', ' + xAt(420) + ' ' + mPeakY + ' L ' + xAt(450) + ' ' + (mPeakY + 8),
-                        fill: 'none', stroke: '#fecaca', strokeWidth: 1.5, strokeLinecap: 'round', strokeDasharray: '8 28', opacity: 0.78, className: 'bk-kinetic-trace bk-motion-deco'
-                      }),
-                      // Caramelization area & luminous curve (320F+)
-                      !isContrast && h('path', {
-                        d: 'M ' + xAt(320) + ' ' + yBase + ' Q ' + xAt(365) + ' ' + cPeakY + ', ' + xAt(430) + ' ' + cPeakY + ' L ' + xAt(450) + ' ' + (cPeakY + 6) + ' L ' + xAt(450) + ' ' + yBase + ' Z',
-                        fill: 'url(#bkCaramelFill)'
-                      }),
-                      !isContrast && h('path', {
-                        d: 'M ' + xAt(320) + ' ' + yBase + ' Q ' + xAt(365) + ' ' + cPeakY + ', ' + xAt(430) + ' ' + cPeakY + ' L ' + xAt(450) + ' ' + (cPeakY + 6),
-                        fill: 'none', stroke: '#f59e0b', strokeWidth: 5, strokeLinecap: 'round', opacity: 0.18
-                      }),
-                      h('path', {
-                        d: 'M ' + xAt(320) + ' ' + yBase + ' Q ' + xAt(365) + ' ' + cPeakY + ', ' + xAt(430) + ' ' + cPeakY + ' L ' + xAt(450) + ' ' + (cPeakY + 6),
-                        fill: 'none',
-                        stroke: isContrast ? '#ffff00' : '#d97706',
-                        strokeWidth: 2.3,
-                        strokeLinecap: 'round'
-                      }),
-                      !isContrast && temp >= 320 && food.sugars > 0 && h('path', {
-                        d: 'M ' + xAt(320) + ' ' + yBase + ' Q ' + xAt(365) + ' ' + cPeakY + ', ' + xAt(430) + ' ' + cPeakY + ' L ' + xAt(450) + ' ' + (cPeakY + 6),
-                        fill: 'none', stroke: '#fef08a', strokeWidth: 1.5, strokeLinecap: 'round', strokeDasharray: '8 28', opacity: 0.82, className: 'bk-kinetic-trace bk-motion-deco', style: { animationDelay: '0.6s' }
-                      }),
-                      // Burn / pyrolysis zone (400F+)
-                      h('rect', { x: xAt(400), y: 12, width: xAt(450) - xAt(400), height: yBase - 12, fill: isContrast ? '#ffff00' : '#dc2626', opacity: isContrast ? 0.18 : 0.1, className: (!isContrast && temp >= 400) ? 'bk-oven-glow bk-motion-deco' : undefined }),
-                      // Live temp cursor & concentric luminous pulsing beacon
-                      h('line', { x1: curX, y1: 10, x2: curX, y2: yBase, stroke: isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a'), strokeWidth: 1.8, strokeDasharray: '2 2' }),
-                      !isContrast && h('circle', { cx: curX, cy: yBase - Math.round(totalBrown * (yBase - yTop)), r: 7.5, fill: '#ea580c', opacity: 0.28, className: 'bk-beacon bk-motion-deco' }),
-                      h('circle', { cx: curX, cy: yBase - Math.round(totalBrown * (yBase - yTop)), r: 4.2, fill: isContrast ? '#00ff00' : '#ea580c', stroke: '#ffffff', strokeWidth: 1.3 }),
-                      !isContrast && h('circle', { cx: curX - 1.1, cy: yBase - Math.round(totalBrown * (yBase - yTop)) - 1.1, r: 1.1, fill: '#ffffff', opacity: 0.85 }),
-                      // X-axis ticks
-                      [150, 285, 320, 400, 450].map(function(tk) {
-                        return h('text', { key: tk, x: xAt(tk), y: 90, textAnchor: 'middle', fontSize: 8, fontWeight: 700, fill: isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569') }, tk + '\u00B0');
-                      })
-                    )
-                  );
-                })(),
-                // Reaction share
-                h('div', { className: 'space-y-1.5' },
+                // Reaction share (final values: hidden while the pan time-lapse is still running)
+                !brRunning && h('div', { className: 'space-y-1.5' },
                   h('div', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider', style: { color: themeMuted } }, tr('baking.browning.reactions', 'Active reactions')),
                   h('div', { className: 'flex items-center gap-2 text-[0.6875rem]' },
                     h('div', { className: 'w-24 font-bold shrink-0', style: { color: isContrast ? '#00ff00' : (isDark ? '#f87171' : '#b91c1c') } }, tr('baking.browning.maillard', 'Maillard')),
@@ -5900,7 +6809,7 @@
                   )
                 ),
                 // Flavor words
-                flavors.length > 0 && h('div', null,
+                !brRunning && flavors.length > 0 && h('div', null,
                   h('div', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider mb-1', style: { color: themeMuted } }, tr('baking.browning.flavors', 'Flavor notes')),
                   h('div', { className: 'flex flex-wrap gap-1' },
                     flavors.map(function(fv, i) {
@@ -5923,7 +6832,7 @@
                     color: themeInk
                   }
                 },
-                  h('div', { className: 'text-sm font-bold', style: { color: themeInk } }, verdict)
+                  h('div', { className: 'text-sm font-bold', style: { color: themeInk } }, brRunning ? tr('stem.bakingscience.viz_brown_verdict_wait', 'Cooking. The verdict comes when the time is up.') : verdict)
                 ),
                 // Per-food note
                 h('div', { className: 'text-[0.6875rem] italic', style: { color: themeMuted } }, food.note)
@@ -6323,7 +7232,7 @@
           var stageMeta = (_isSafeKey(stage) && _hasOwn.call(stageMap, stage)) ? stageMap[stage] : stageMap.raw;
           function logObs() {
             var obs = { t: iq.temp, m: iq.time, w: iq.moisture, stage: stage };
-            setIQ({ log: (iq.log || []).concat([obs]).slice(-8) });
+            setIQ({ log: (iq.log || []).concat([obs]).slice(-12) });
           }
           return h('div', { className: 'p-4 sm:p-6 max-w-4xl mx-auto', style: rootCardStyle },
             renderSubtoolNav('caramelHunt'),
@@ -6410,7 +7319,7 @@
                       className: 'px-3 py-1 rounded text-xs font-bold border transition-colors cursor-pointer',
                       style: active
                         ? { background: isContrast ? '#000000' : '#b45309', color: isContrast ? '#00ff00' : '#ffffff', borderColor: isContrast ? '#ffff00' : '#92400e' }
-                        : { background: themeSubtle, color: themeInk, borderColor: themeBorder } }, m);
+                        : { background: themeSubtle, color: themeInk, borderColor: themeBorder } }, active && h('span', { 'aria-hidden': true }, '✓ '), m);
                   })))
             ),
             // Log + reset
@@ -6442,6 +7351,19 @@
                     h('td', { className: 'px-2.5 py-1.5 border', style: { borderColor: themeBorder } }, o.w),
                     h('td', { className: 'px-2.5 py-1.5 border font-bold', style: { borderColor: themeBorder } }, o.stage));
                 })))
+            ),
+            // Observation map: plots ONLY what the student has logged (never the model's stage boundaries).
+            h('div', { className: 'mb-3 rounded-xl border p-2', style: { background: themeCard, borderColor: themeBorder }, 'data-bk-caramel-map-card': 'true' },
+              h('div', { className: 'px-1 text-xs font-bold', style: { color: themeInk } }, tr('stem.bakingscience.viz_caramel_map_title', 'Your observation map')),
+              h('div', { className: 'px-1 text-xs mb-1', style: { color: themeMuted } }, tr('stem.bakingscience.viz_caramel_map_note', 'Only the observations you log are plotted. The small square shows where the sliders are now.')),
+              h('div', { className: 'bk-cq max-w-md' }, bkCaramelMap(h, iq.log, { temp: iq.temp, time: iq.time }, bkTheme, tr)),
+              h('div', { className: 'px-1 mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold', style: { color: themeInk } },
+                h('span', null, '\u25CB ' + tr('stem.bakingscience.viz_caramel_key_raw', 'raw')),
+                h('span', null, '\u25B3 ' + tr('stem.bakingscience.viz_caramel_key_light', 'light')),
+                h('span', null, '\u25C6 ' + tr('stem.bakingscience.viz_caramel_key_perfect', 'perfect')),
+                h('span', null, '\u2715 ' + tr('stem.bakingscience.viz_caramel_key_burnt', 'burnt')),
+                h('span', null, tr('stem.bakingscience.viz_caramel_key_wet', 'dashed ring = wet (drawn a little to the right)'))
+              )
             ),
             // Free-text hypothesis
             h('div', { className: 'mb-3' },

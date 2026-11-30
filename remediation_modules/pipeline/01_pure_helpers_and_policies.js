@@ -5236,6 +5236,7 @@ function buildPaletteCss(palette, opts) {
 // design). Pure + deterministic → testable. Returns { ok, reason, droppedToken, beforeCount, afterCount }.
 function checkReadingOrderPreserved(beforeHtml, afterHtml) {
   if (typeof DOMParser === 'undefined') { var _skip = { ok: true, reason: 'no-domparser-skip', droppedToken: null, beforeCount: 0, afterCount: 0 }; return _skip; }
+  var _failed = false;
   var _tokens = function (html) {
     var out = [];
     try {
@@ -5262,10 +5263,12 @@ function checkReadingOrderPreserved(beforeHtml, afterHtml) {
         var parts = norm.split(/\s+/);
         for (var k = 0; k < parts.length; k++) if (parts[k]) out.push(parts[k]);
       }
-    } catch (_) {}
+    } catch (_) { _failed = true; }
     return out;
   };
   var before = _tokens(beforeHtml), after = _tokens(afterHtml);
+  // A tokenizer error leaves a partial list, and an empty "before" would pass vacuously: report not preserved.
+  if (_failed) { var _unc = { ok: false, reason: 'uncheckable', uncheckable: true, droppedToken: null, beforeCount: before.length, afterCount: after.length }; return _unc; }
   // before must be a SUBSEQUENCE of after (order preserved, nothing dropped; additions allowed).
   var i = 0, j = 0;
   while (i < before.length && j < after.length) {
@@ -10342,7 +10345,7 @@ function _alloTableCellDrift(beforeHtml, afterHtml) {
     }
     var _out = { checked: checked, moved: moved };
     return _out;
-  } catch (_) { return null; }
+  } catch (_) { var _unc = { checked: 0, moved: [], uncheckable: true }; return _unc; } // an error is not "no drift"
 }
 
 // ── Issue-resolution diff (shared, 2026-06-19) ───────────────────────────────

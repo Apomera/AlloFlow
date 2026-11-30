@@ -13,12 +13,19 @@ function helperSource(file) {
   assert.ok(start > 0 && end > start);
   return source.slice(start, end);
 }
+function handlerImplSource() {
+  const source = readFileSync(resolve(root, 'host_handlers_source.jsx'), 'utf8');
+  const start = source.indexOf('const handleCopyBlueprintActionDiagnostics = ');
+  const end = source.indexOf('const handleGenerate = ', start);
+  assert.ok(start > 0 && end > start, 'Missing handleCopyBlueprintActionDiagnostics in host_handlers_source.jsx');
+  return source.slice(start, end);
+}
 function harness(entries, copy = async () => true, stamp) {
   const reports = [];
   const window = { __alloModuleLoadTrace: entries, ...(stamp === undefined ? {} : { __alloBuildStamp: stamp }) };
-  const context = vm.createContext({ window,
-    _copySanitizedDiagnostic: async report => { reports.push(JSON.parse(JSON.stringify(report))); return copy(report); } });
-  vm.runInContext(helperSource(hosts[0]) + '\nthis.copy = handleCopyBlueprintActionDiagnostics;', context);
+  const _copySanitizedDiagnostic = async report => { reports.push(JSON.parse(JSON.stringify(report))); return copy(report); };
+  const context = vm.createContext({ window, __d: { _copySanitizedDiagnostic }, _copySanitizedDiagnostic });
+  vm.runInContext(handlerImplSource() + '\nthis.copy = handleCopyBlueprintActionDiagnostics;', context);
   return { run: id => context.copy(id), reports, window };
 }
 const entry = (extra = {}) => ({ schemaVersion: 1, at: 1000, attemptId: 'ml-test-2', correlationId: 'ml-test-1',

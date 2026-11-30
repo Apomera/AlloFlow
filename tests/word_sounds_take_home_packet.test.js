@@ -379,9 +379,11 @@ describe('older results files', () => {
 
 describe('the learner label', () => {
   // 2026-11-27 (Item 2.5): students pick a two-word code name from dropdowns instead of typing a real name.
-  it('is asked for as a two-word code name from dropdowns with no free-text name box', () => {
+  // 2026-11-29: the text box is there for "Type a name instead", and stays out of sight until the student asks for it
+  // (tests/packets_read_aloud_choices_2026_11_29.test.js).
+  it('is asked for as a two-word code name from dropdowns, with the free-text name box out of sight', () => {
     const t = open();
-    expect(t.d.getElementById('learner-name').type).toBe('hidden');
+    expect(t.d.getElementById('learner-name').hidden).toBe(true);
     const adj = t.d.getElementById('learner-adj');
     const animal = t.d.getElementById('learner-animal');
     expect(adj && adj.tagName).toBe('SELECT');

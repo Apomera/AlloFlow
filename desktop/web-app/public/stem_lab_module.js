@@ -8807,11 +8807,7 @@
               { id: '_cat_EarthSpaceScience', icon: '', label: t('stem.tools_menu.earth_space_science') || '\uD83C\uDF0E Earth & Space Science', desc: '', color: 'slate', chip: 'science', palette: ['amber', 'orange', 'cyan'], paletteBreaks: { astronomy: ['indigo', 'blue', 'violet'] }, category: true },
               // @tool rocks
               { id: 'rocks', icon: '🪨', label: t('stem.tools_menu.rocks_minerals') || 'Rocks & Minerals', desc: t('stem.tools_menu.interactive_rock_cycle_mineral_properties') || 'Interactive rock cycle, mineral properties & geology', color: 'amber', ready: true },
-              {
-                id: 'rockCycle', icon: '🔁', label: t('stem.tools_menu.rock_cycle') || 'Rock Cycle',
-                desc: t('stem.tools_menu.trace_the_transformation_of_igneous_sedimentary') || 'Trace the transformation of igneous, sedimentary, and metamorphic rocks.',
-                color: 'stone', ready: true
-              },
+              // rockCycle: no tile; it redirects to rocks (Rock's journey).
               {
                 id: 'waterCycle', icon: '💧', label: t('stem.tools_menu.water_cycle') || 'Water Cycle',
                 desc: t('stem.tools_menu.follow_water_through_evaporation_condensation_precipitation') || 'Follow water through evaporation, condensation, precipitation, and collection.',
@@ -9265,7 +9261,7 @@
               lawNavigator: 'law legal education law special education law idea part b section 504 cfr regulation regulations statute muser maine chapter 101 iep 504 plan rights procedural safeguards child find manifestation determination prior written notice iee due process federal state ecfr',
               parentingLab: 'parenting parents family science of parenting warmth structure responsiveness demandingness baumrind authoritative authoritarian permissive attachment discipline positive parenting evidence badges styles child development home behavior tantrum bedtime praise',
               molecule: 'periodic table elements element chemistry chemical 118 elements compound creator bond builder molecular geometry reaction simulator orbital clouds orbitals atoms atom valence covalent ionic bonds',
-              rockCycle: 'rock cycle earth science igneous sedimentary metamorphic shale slate limestone marble granite gneiss metamorphism weathering erosion melting cooling cross section specimen transformation',
+              rocks: 'rock cycle rocks journey earth science igneous sedimentary metamorphic shale slate limestone marble granite gneiss metamorphism weathering erosion melting cooling cross section specimen transformation',
               behaviorLab: 'operant conditioning skinner box skinner reinforcement schedules fixed ratio variable ratio fixed interval variable interval chaining chained sequences dro classical conditioning pavlov aba applied behavior analysis fba functional behavior assessment attention escape tangible sensory cumulative record',
               microbiology: 'microbiology bacteria virus viruses microscope virtual microscope microscopy phase contrast fluorescent electron microscope e coli streptococcus paramecium plasmodium phage antibiotic resistance petri dish microbiome immune system vaccines fermentation sourdough yogurt kimchi sauerkraut kombucha cheese cholera snow penicillin fleming mrsa covid mrna',
               moonMission: 'apollo moon landing lunar module kennedy splashdown eva orbital mechanics oxygen leak abort rock samples nasa space race',

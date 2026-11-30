@@ -1016,7 +1016,7 @@ window.StemLab = window.StemLab || {
     return Math.max(0, Math.min(n, Math.round(mean + normal * spread)));
   }
 
-  function solveSIRStochastic(params) {
+  function _epiStochasticRuns(params) {
     var r0 = Math.max(0, Number(params.r0) || 0);
     var infectPeriod = Math.max(1, Number(params.infectPeriod) || 10);
     var population = Math.max(1000, Math.round(Number(params.popSize) || 1000000));
@@ -1057,7 +1057,19 @@ window.StemLab = window.StemLab || {
       var upperIndex = Math.floor((values.length - 1) * 0.90);
       data.push({ day: d, lower: values[lowerIndex], mean: sum / values.length, upper: values[upperIndex] });
     }
-    return { data: data, runs: runs, seed: seed };
+    return { data: data, runs: runs, seed: seed, trajectories: trajectories };
+  }
+  function solveSIRStochastic(params) {
+    var result = _epiStochasticRuns(params);
+    return { data: result.data, runs: result.runs, seed: result.seed };
+  }
+  // The individual runs behind a stored ensemble summary. Seeded, so they can be rebuilt for drawing
+  // without saving 24 x 300 numbers in the student's state.
+  var _epiEnsembleCache = null;
+  function epiEnsembleTrajectories(params) {
+    var key = [params.r0, params.vaccRate, params.infectPeriod, params.popSize, params.simDays, params.initialInfectedPct, params.runs, params.seed].join('|');
+    if (!_epiEnsembleCache || _epiEnsembleCache.key !== key) _epiEnsembleCache = { key: key, trajectories: _epiStochasticRuns(params).trajectories };
+    return _epiEnsembleCache.trajectories;
   }
   function solveSEIR(params) {
     var r0 = params.r0, vaccRate = params.vaccRate || 0, infectPeriod = params.infectPeriod, latentPeriod = params.latentPeriod || 5, popSize = params.popSize;
@@ -1905,6 +1917,1301 @@ window.StemLab = window.StemLab || {
   });
   window.__EpidemicCore = __EpidemicCore;
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Town picture (visuals pass 2026-11-29)
+  // A SECOND, chance-driven model, drawn so a student can watch the SIR mechanism
+  // one person at a time. It is the tool's own chain-binomial (solveSIRStochastic)
+  // told contact by contact, with the SAME parameters as the curves:
+  //   beta  = R0 / infectious period  -> infectious contacts each sick person makes per day
+  //                                      (Poisson), each with a person picked at random
+  //                                      (homogeneous mixing, as the model boundary says)
+  //   gamma = 1 / infectious period   -> chance a sick person recovers each day
+  //   sigma = 1 / latent period       -> SEIR only: chance an exposed person turns infectious
+  // A contact that lands on a susceptible person infects them; one that lands on a
+  // vaccinated or recovered person is blocked. Its head counts are NOT the smooth
+  // curve's values and every label on screen says which model a number comes from.
+  // Everything below is pure and seeded: the picture only replays a finished run.
+  // ═══════════════════════════════════════════════════════════════════════════
+  var EPI_TOWN_N = 120;
+  var EPI_ST_S = 0, EPI_ST_E = 1, EPI_ST_I = 2, EPI_ST_R = 3, EPI_ST_V = 4;
+  var EPI_TOWN_MAX_BLOCK_LINES = 30;
+  var EPI_TOWN_SPEEDS = { 1: 420, 2: 210, 4: 105 };
+  var EPI_TOWN_SPREAD_RUNS = 24;
+  // First town a new student sees. Picked (see tests/epidemic_visuals_1129.test.js) because at the
+  // default settings its outbreak takes off, as most do; "New town" then walks 2, 3, 4...
+  var EPI_TOWN_FIRST_SEED = 3;
+
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('ep-town-css')) {
+    var _epTownCss = document.createElement('style');
+    _epTownCss.id = 'ep-town-css';
+    // The tool's own CSS makes every <summary> a flex row, which drops the native triangle.
+    _epTownCss.textContent = '[data-epi-disclosure]>summary::before{content:"▸";display:inline-block;width:1.1em;flex-shrink:0}[data-epi-disclosure][open]>summary::before{content:"▾"}' +
+      // High contrast: the cards are "bg-white/70", which the host's contrast contract (it remaps .bg-white) does not
+      // catch, so they stayed 70% white over black (#b3b3b3) under text the contract had turned white: 2.1:1.
+      '.theme-contrast [data-epidemic-tool] [class*="bg-white/"]{background-color:#000000!important;border:1px solid #ffffff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';
+    document.head.appendChild(_epTownCss);
+  }
+
+  function epiTownMixSeed(seed, salt) {
+    var s = ((Math.floor(Math.abs(Number(seed) || 0)) % 2147483647) + 1) >>> 0;
+    s = Math.imul(s ^ (salt >>> 0), 0x9e3779b1) >>> 0;
+    s = Math.imul(s ^ (s >>> 15), 0x85ebca6b) >>> 0;
+    s = (s ^ (s >>> 13)) >>> 0;
+    return s || 1;
+  }
+
+  function epiPoisson(lambda, rng) {
+    if (!(lambda > 0)) return 0;
+    if (lambda > 30) {
+      var u1 = Math.max(1e-12, rng()), u2 = rng();
+      return Math.max(0, Math.round(lambda + Math.sqrt(lambda) * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2)));
+    }
+    var limit = Math.exp(-lambda), k = 0, p = 1;
+    do { k++; p *= rng(); } while (p > limit);
+    return k - 1;
+  }
+
+  // params: r0, infectPeriod, vaccRate (%), initialInfectedPct (%), simDays, seed,
+  //         latentPeriod (SEIR, 0 = none), betaScale (0..1, the NPI cut), n, light (no snapshots)
+  function epiTownRun(params) {
+    params = params || {};
+    var n = Math.max(20, Math.min(400, Math.round(Number(params.n) || EPI_TOWN_N)));
+    var r0 = Math.max(0, Number(params.r0) || 0);
+    var period = Math.max(1, Number(params.infectPeriod) || 10);
+    var rawScale = Number(params.betaScale);
+    var scale = (params.betaScale == null || !isFinite(rawScale)) ? 1 : Math.max(0, Math.min(1, rawScale));
+    var beta = r0 / period * scale;
+    var recoverP = Math.min(1, 1 / period);
+    var latent = Number(params.latentPeriod) > 0 ? Math.max(1, Number(params.latentPeriod)) : 0;
+    var progressP = latent ? Math.min(1, 1 / latent) : 0;
+    var maxDays = Math.max(30, Math.min(730, Math.round(Number(params.simDays) || 300)));
+    var vaccPct = Math.max(0, Math.min(100, Number(params.vaccRate) || 0));
+    var vaccCount = Math.min(n - 1, Math.round(n * vaccPct / 100));
+    var seedPct = Math.max(0.01, Number(params.initialInfectedPct) || 0.1);
+    var seedCount = Math.max(1, Math.min(n - vaccCount, Math.round(n * seedPct / 100)));
+    var seedInfectious = latent ? Math.ceil(seedCount / 2) : seedCount;
+    var light = !!params.light;
+    var i, j, k;
+
+    // Who is vaccinated and who starts sick: one seeded shuffle, so raising the
+    // vaccination slider ADDS shields without moving anyone else.
+    var layoutRng = seededEpidemicRandom(epiTownMixSeed(params.seed, 0x51ed));
+    var order = [];
+    for (i = 0; i < n; i++) order.push(i);
+    for (i = n - 1; i > 0; i--) { j = Math.floor(layoutRng() * (i + 1)); k = order[i]; order[i] = order[j]; order[j] = k; }
+    var state = new Uint8Array(n);
+    var infector = new Int16Array(n), caughtDay = new Int16Array(n), passed = new Uint16Array(n), contactsBy = new Uint32Array(n);
+    for (i = 0; i < n; i++) { infector[i] = -1; caughtDay[i] = -1; }
+    for (i = 0; i < vaccCount; i++) state[order[i]] = EPI_ST_V;
+    var seeds = [];
+    for (i = 0; i < seedCount; i++) {
+      var sid = order[n - 1 - i];
+      state[sid] = i < seedInfectious ? EPI_ST_I : EPI_ST_E;
+      caughtDay[sid] = 0;
+      seeds.push(sid);
+    }
+
+    function count(day, events, newCases, blockedVax, blockedRec, already, contacts) {
+      var c = [0, 0, 0, 0, 0];
+      for (var ci = 0; ci < n; ci++) c[state[ci]]++;
+      return { day: day, S: c[0], E: c[1], I: c[2], R: c[3], V: c[4], states: light ? null : new Uint8Array(state), events: events,
+        newCases: newCases, blockedVax: blockedVax, blockedRec: blockedRec, already: already, contacts: contacts };
+    }
+
+    var rng = seededEpidemicRandom(epiTownMixSeed(params.seed, 0xd1ce));
+    for (i = 0; i < 4; i++) rng();
+    var frames = [count(0, [], 0, 0, 0, 0, 0)];
+    var totals = { contacts: 0, blockedVax: 0, blockedRec: 0, already: 0 };
+    for (var day = 1; day <= maxDays; day++) {
+      var sick = [], exposed = [];
+      for (i = 0; i < n; i++) { if (state[i] === EPI_ST_I) sick.push(i); else if (state[i] === EPI_ST_E) exposed.push(i); }
+      if (!sick.length && !exposed.length) break;
+      var events = [], newCases = 0, blockedVax = 0, blockedRec = 0, already = 0, contacts = 0, drawnBlocks = 0;
+      for (i = 0; i < sick.length; i++) {
+        var p = sick[i];
+        var made = epiPoisson(beta, rng);
+        for (k = 0; k < made; k++) {
+          var q = Math.floor(rng() * (n - 1));
+          if (q >= p) q++;
+          contacts++; contactsBy[p]++;
+          var sq = state[q];
+          if (sq === EPI_ST_S) {
+            state[q] = latent ? EPI_ST_E : EPI_ST_I;   // cannot pass it on before tomorrow: `sick` is fixed for today
+            infector[q] = p; caughtDay[q] = day; passed[p]++; newCases++;
+            if (!light) events.push([p, q, 0]);
+          } else if (sq === EPI_ST_V) {
+            blockedVax++;
+            if (!light && drawnBlocks < EPI_TOWN_MAX_BLOCK_LINES) { events.push([p, q, 1]); drawnBlocks++; }
+          } else if (sq === EPI_ST_R) {
+            blockedRec++;
+            if (!light && drawnBlocks < EPI_TOWN_MAX_BLOCK_LINES) { events.push([p, q, 2]); drawnBlocks++; }
+          } else {
+            already++;
+          }
+        }
+      }
+      for (i = 0; i < sick.length; i++) if (rng() < recoverP) state[sick[i]] = EPI_ST_R;
+      for (i = 0; i < exposed.length; i++) if (rng() < progressP) state[exposed[i]] = EPI_ST_I;
+      totals.contacts += contacts; totals.blockedVax += blockedVax; totals.blockedRec += blockedRec; totals.already += already;
+      frames.push(count(day, events, newCases, blockedVax, blockedRec, already, contacts));
+    }
+    var last = frames[frames.length - 1];
+    var series = [], peakI = 0, peakDay = 0;
+    for (i = 0; i < frames.length; i++) {
+      series.push(frames[i].I / n * 100);
+      if (frames[i].I > peakI) { peakI = frames[i].I; peakDay = i; }
+    }
+    var everInfected = n - vaccCount - last.S;
+    return {
+      n: n, r0: r0, period: period, scale: scale, beta: beta, recoverP: recoverP, latent: latent, progressP: progressP, maxDays: maxDays,
+      vaccCount: vaccCount, seedCount: seedCount, seedInfectious: seedInfectious, seeds: seeds, order: order,
+      frames: frames, series: series, endDay: frames.length - 1, cutOff: (last.I + last.E) > 0,
+      infector: infector, caughtDay: caughtDay, passed: passed, contactsBy: contactsBy,
+      everInfected: everInfected, attackPct: everInfected / n * 100, peakI: peakI, peakDay: peakDay, totals: totals,
+      startSusceptible: frames[0].S, rStart: r0 * scale * frames[0].S / n
+    };
+  }
+
+  // The picture for one day of a finished run. day = run.endDay is the settled picture.
+  function epiTownFrame(run, day) {
+    var d = Math.max(0, Math.min(run.endDay, Math.round(Number(day) || 0)));
+    var f = run.frames[d];
+    return { day: d, S: f.S, E: f.E, I: f.I, R: f.R, V: f.V, states: f.states, events: f.events, newCases: f.newCases,
+      blockedVax: f.blockedVax, blockedRec: f.blockedRec, already: f.already, contacts: f.contacts,
+      rNow: run.r0 * run.scale * f.S / run.n, ended: d >= run.endDay && !run.cutOff, last: d >= run.endDay };
+  }
+
+  // The deterministic curve for the SAME start as the town (same immune share, same first cases),
+  // from the tool's own solvers. This is what the town is compared with.
+  function epiTownModel(run) {
+    var p = { r0: run.r0 * run.scale, vaccRate: run.vaccCount / run.n * 100, infectPeriod: run.period, popSize: run.n,
+      simDays: run.maxDays, initialInfectedPct: run.seedCount / run.n * 100 };
+    if (run.latent) p.latentPeriod = run.latent;
+    var data = run.latent ? solveSEIR(p) : solveSIR(p);
+    var m = summarizeEpidemicRun(data, p.vaccRate, p.r0);
+    return { data: data, peakPct: m.peakInfected, peakDay: m.peakDay, attackPct: m.attackRate, rStart: m.initialEffectiveR, params: p };
+  }
+
+  // Many towns, same settings, different luck.
+  function epiTownSpread(params, runs) {
+    var total = Math.max(2, Math.min(60, Math.round(Number(runs) || EPI_TOWN_SPREAD_RUNS)));
+    var out = [], smallCount = 0, peakLo = Infinity, peakHi = 0, n = 0, cut = 0;
+    for (var s = 0; s < total; s++) {
+      var copy = {};
+      for (var key in params) if (Object.prototype.hasOwnProperty.call(params, key)) copy[key] = params[key];
+      copy.seed = 7000 + s; copy.light = true;
+      var run = epiTownRun(copy);
+      n = run.n;
+      cut = Math.max(run.seedCount + 1, Math.round(run.n * 0.1));
+      if (run.everInfected < cut) smallCount++;
+      if (run.peakI < peakLo) peakLo = run.peakI;
+      if (run.peakI > peakHi) peakHi = run.peakI;
+      out.push({ seed: copy.seed, series: run.series, peakI: run.peakI, everInfected: run.everInfected });
+    }
+    return { runs: out, total: total, n: n, smallCut: cut, smallCount: smallCount, peakLo: peakLo === Infinity ? 0 : peakLo, peakHi: peakHi };
+  }
+
+  function epiNiceCeil(value, steps) {
+    for (var i = 0; i < steps.length; i++) if (steps[i] >= value) return steps[i];
+    return steps[steps.length - 1];
+  }
+
+  // Geometry of the linked chart: the model curve, this town's line up to `day`, and the day marker.
+  function epiStageChart(o) {
+    o = o || {};
+    var w = Math.max(240, Math.round(Number(o.width) || 360)), ht = Math.max(150, Math.round(Number(o.height) || 190));
+    var padL = 44, padR = 14, padT = 16, padB = 30;
+    var plotW = w - padL - padR, plotH = ht - padT - padB;
+    var model = Array.isArray(o.model) ? o.model : [];
+    var series = Array.isArray(o.series) ? o.series : [];
+    var spread = Array.isArray(o.spread) ? o.spread : [];
+    var endDay = Math.max(0, series.length - 1);
+    var day = Math.max(0, Math.min(endDay, Math.round(Number(o.day) || 0)));
+    var i, peak = 0, modelPeak = 0, modelPeakDay = 0, modelEnd = 0, spreadEnd = 0;
+    for (i = 0; i < model.length; i++) { var mi = Number(model[i].I) || 0; if (mi > modelPeak) { modelPeak = mi; modelPeakDay = Number(model[i].day) || 0; } }
+    for (i = 0; i < model.length; i++) { if ((Number(model[i].I) || 0) >= Math.max(0.4, modelPeak * 0.02)) modelEnd = Number(model[i].day) || 0; }
+    peak = modelPeak;
+    for (i = 0; i < series.length; i++) if (series[i] > peak) peak = series[i];
+    spread.forEach(function(sr) { for (var k = 0; k < sr.length; k++) if (sr[k] > peak) peak = sr[k]; if (sr.length - 1 > spreadEnd) spreadEnd = sr.length - 1; });
+    var xMax = Math.max(20, Math.ceil(Math.max(endDay, modelEnd, spreadEnd) * 1.05 / 10) * 10);
+    var yMax = epiNiceCeil(Math.max(5, peak * 1.08), [5, 10, 15, 20, 30, 40, 50, 60, 80, 100]);
+    function x(dv) { return padL + Math.max(0, Math.min(1, dv / xMax)) * plotW; }
+    function y(pv) { return padT + (1 - Math.max(0, Math.min(1, pv / yMax))) * plotH; }
+    function r1(v) { return Math.round(v * 10) / 10; }
+    function linePath(values, upto) {
+      var dPath = '';
+      for (var k = 0; k <= upto && k < values.length; k++) dPath += (k ? ' L ' : 'M ') + r1(x(k)) + ' ' + r1(y(values[k]));
+      return dPath;
+    }
+    var modelPath = '';
+    for (i = 0; i < model.length; i++) {
+      if (model[i].day > xMax) break;
+      modelPath += (modelPath ? ' L ' : 'M ') + r1(x(model[i].day)) + ' ' + r1(y(Number(model[i].I) || 0));
+    }
+    return {
+      w: w, ht: ht, padL: padL, padR: padR, padT: padT, padB: padB, plotW: plotW, plotH: plotH, xMax: xMax, yMax: yMax,
+      modelPath: modelPath, townPath: linePath(series, day), townPoints: Math.min(day, endDay) + 1,
+      spreadPaths: spread.map(function(sr) { return linePath(sr, sr.length - 1); }),
+      marker: { day: day, x: r1(x(day)), y: r1(y(series[day] || 0)), pct: series[day] || 0 },
+      modelPeak: { day: modelPeakDay, pct: modelPeak, x: r1(x(modelPeakDay)), y: r1(y(modelPeak)) },
+      xTicks: [0, xMax / 2, xMax].map(function(dv) { return { day: dv, x: r1(x(dv)) }; }),
+      yTicks: [0, yMax / 2, yMax].map(function(pv) { return { pct: pv, y: r1(y(pv)) }; })
+    };
+  }
+
+  // Who infected whom, up to `uptoDay`, as rounds: round 0 = the first cases,
+  // round 1 = the people they infected, and so on.
+  function epiTownTree(run, uptoDay, maxRounds) {
+    var lim = uptoDay == null ? run.endDay : Math.max(0, Math.min(run.endDay, Math.round(Number(uptoDay) || 0)));
+    var rounds = Math.max(1, Math.min(6, Math.round(Number(maxRounds) || 3)));
+    var kids = {}, i;
+    for (i = 0; i < run.n; i++) {
+      if (run.infector[i] >= 0 && run.caughtDay[i] <= lim) {
+        var par = run.infector[i];
+        if (!kids[par]) kids[par] = [];
+        kids[par].push(i);
+      }
+    }
+    var states = run.frames[lim].states;
+    var rows = [], current = run.seeds.slice().sort(function(a, b) { return a - b; });
+    for (var g = 0; g <= rounds; g++) {
+      var next = [];
+      var row = current.map(function(id) {
+        var list = (kids[id] || []).slice().sort(function(a, b) { return (run.caughtDay[a] - run.caughtDay[b]) || (a - b); });
+        for (var c = 0; c < list.length; c++) next.push(list[c]);
+        return { id: id, parent: run.infector[id], passed: list.length, state: states ? states[id] : EPI_ST_I };
+      });
+      rows.push(row);
+      if (!next.length) break;
+      current = next;
+    }
+    var expected = [];
+    for (i = 0; i < rows.length; i++) expected.push(run.seedCount * Math.pow(run.rStart, i));
+    return { day: lim, rows: rows, sizes: rows.map(function(r) { return r.length; }), expected: expected, rStart: run.rStart };
+  }
+
+  function epiTreeLayout(tree, width) {
+    var w = Math.max(260, Math.round(Number(width) || 326));
+    var gutter = 76, right = 10, rowH = 60, top = 22, rad = 11, gap = 27;
+    var maxPer = Math.max(4, Math.floor((w - gutter - right) / gap));
+    var nodes = [], edges = [], labels = [], pos = {};
+    tree.rows.forEach(function(row, g) {
+      var can = row.filter(function(nd) { return g === 0 || pos[nd.parent]; });
+      var shown = can.length > maxPer ? can.slice(0, maxPer - 1) : can;
+      var hidden = row.length - shown.length;
+      var slots = shown.length + (hidden > 0 ? 1 : 0);
+      var startX = gutter + ((w - gutter - right) - slots * gap) / 2 + gap / 2;
+      var yy = top + g * rowH;
+      shown.forEach(function(nd, k) {
+        var xx = Math.round(startX + k * gap);
+        pos[nd.id] = { x: xx, y: yy };
+        nodes.push({ id: nd.id, x: xx, y: yy, passed: nd.passed, state: nd.state, round: g });
+        if (g > 0 && pos[nd.parent]) edges.push({ from: nd.parent, to: nd.id, x1: pos[nd.parent].x, y1: pos[nd.parent].y + rad, x2: xx, y2: yy - rad });
+      });
+      labels.push({ round: g, y: yy, total: row.length, hidden: hidden, moreX: hidden > 0 ? Math.round(startX + shown.length * gap) : null });
+    });
+    return { w: w, ht: top + (tree.rows.length - 1) * rowH + rad + 14, rad: rad, gutter: gutter, nodes: nodes, edges: edges, labels: labels };
+  }
+
+  function epiFill(text, vars) {
+    var out = String(text == null ? '' : text);
+    if (vars) Object.keys(vars).forEach(function(name) { out = out.split('{' + name + '}').join(String(vars[name])); });
+    return out;
+  }
+
+  function epiTownPalette(contrast) {
+    return contrast
+      ? { panel: '#000000', ink: '#ffffff', soft: '#ffffff', grid: '#8a8a8a', border: '#ffffff', S: '#ffffff', E: '#fbbf24', I: '#ff6b6b', R: '#00ff00', V: '#67e8f9', onI: '#000000', onR: '#000000',
+          pass: '#ff6b6b', block: '#ffffff', model: '#ffff00', town: '#ff6b6b', ghost: '#ff9a9a', marker: '#ffffff' }
+      : { panel: '#f8fafc', ink: '#0f172a', soft: '#475569', grid: '#cbd5e1', border: '#94a3b8', S: '#1d4ed8', E: '#b45309', I: '#dc2626', R: '#15803d', V: '#6d28d9', onI: '#ffffff', onR: '#ffffff',
+          pass: '#b91c1c', block: '#475569', model: '#0f172a', town: '#b91c1c', ghost: '#b91c1c', marker: '#334155' };
+  }
+
+  // One person. Shape carries the state as well as color:
+  // open circle = can catch it, half circle = caught it (not spreading yet), ringed disc = sick,
+  // square = recovered, shield = vaccinated.
+  function epiTownGlyph(h, kind, x, y, u, pal, key) {
+    if (kind === EPI_ST_V) {
+      return h('path', { key: key, d: 'M ' + (x - u) + ' ' + (y - u) + ' L ' + (x + u) + ' ' + (y - u) + ' L ' + (x + u) + ' ' + (y + 0.15 * u) +
+        ' Q ' + (x + u) + ' ' + (y + 0.95 * u) + ' ' + x + ' ' + (y + 1.3 * u) + ' Q ' + (x - u) + ' ' + (y + 0.95 * u) + ' ' + (x - u) + ' ' + (y + 0.15 * u) + ' Z', fill: pal.V });
+    }
+    if (kind === EPI_ST_R) return h('rect', { key: key, x: x - 0.9 * u, y: y - 0.9 * u, width: 1.8 * u, height: 1.8 * u, rx: 0.3 * u, fill: pal.R });
+    if (kind === EPI_ST_I) {
+      return h('g', { key: key },
+        h('circle', { cx: x, cy: y, r: 0.72 * u, fill: pal.I }),
+        h('circle', { cx: x, cy: y, r: 1.12 * u, fill: 'none', stroke: pal.I, strokeWidth: 0.2 * u }));
+    }
+    if (kind === EPI_ST_E) {
+      return h('g', { key: key },
+        h('circle', { cx: x, cy: y, r: 0.9 * u, fill: pal.panel, stroke: pal.E, strokeWidth: 0.24 * u }),
+        h('path', { d: 'M ' + x + ' ' + (y - 0.9 * u) + ' A ' + (0.9 * u) + ' ' + (0.9 * u) + ' 0 0 0 ' + x + ' ' + (y + 0.9 * u) + ' Z', fill: pal.E }));
+    }
+    return h('circle', { key: key, cx: x, cy: y, r: 0.86 * u, fill: pal.panel, stroke: pal.S, strokeWidth: 0.24 * u });
+  }
+
+  // The stage: town picture + linked chart + the controls that drive both.
+  // A real component (hooks) so its clock re-renders only itself, not the whole tool.
+  function EpiTownStage(props) {
+    var R = props.React || window.React;
+    var h = R.createElement;
+    var __alloT = typeof props.t === 'function' ? props.t : function(k, fb) { return fb; };
+    var contrast = !!props.contrast;
+    var pal = epiTownPalette(contrast);
+    var focus = props.focus || 'sir';
+    var dayState = R.useState(0), day = dayState[0], setDay = dayState[1];
+    var playState = R.useState(false), playing = playState[0], setPlaying = playState[1];
+    var speedState = R.useState(1), speed = speedState[0], setSpeed = speedState[1];
+    var spreadState = R.useState(false), showSpread = spreadState[0], setShowSpread = spreadState[1];
+    var widthState = R.useState(360), stageW = widthState[0], setStageW = widthState[1];
+    var rmState = R.useState(epidemicPrefersReducedMotion()), reduced = rmState[0], setReduced = rmState[1];
+    var rootRef = R.useRef(null);
+    var latentPeriod = Number(props.latentPeriod) > 0 ? Number(props.latentPeriod) : 0;
+    var betaScale = props.betaScale == null ? 1 : props.betaScale;
+    var settingsKey = [props.r0, props.infectPeriod, props.vaccRate, props.initialInfectedPct, props.simDays, latentPeriod, betaScale].join('|');
+    var runKey = settingsKey + '|' + props.seed;
+    function runParams() {
+      return { r0: props.r0, infectPeriod: props.infectPeriod, vaccRate: props.vaccRate, initialInfectedPct: props.initialInfectedPct,
+        simDays: props.simDays, latentPeriod: latentPeriod, betaScale: betaScale, seed: props.seed };
+    }
+    var run = R.useMemo(function() { return epiTownRun(runParams()); }, [runKey]);
+    var model = R.useMemo(function() { return epiTownModel(run); }, [run]);
+    var spread = R.useMemo(function() { return showSpread ? epiTownSpread(runParams(), EPI_TOWN_SPREAD_RUNS) : null; }, [settingsKey, showSpread]);
+    var modelName = latentPeriod ? 'SEIR' : 'SIR';
+
+    // Size: follow the real width of the stage so text in the pictures is drawn 1:1.
+    R.useEffect(function() {
+      var node = rootRef.current;
+      if (!node) return undefined;
+      function measure() { var wNow = Math.round(node.clientWidth || 0); if (wNow > 0) setStageW(wNow); }
+      measure();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(measure);
+        ro.observe(node);
+        return function() { ro.disconnect(); };
+      }
+      window.addEventListener('resize', measure);
+      return function() { window.removeEventListener('resize', measure); };
+    }, []);
+
+    // Reduced motion, read live.
+    R.useEffect(function() {
+      if (!window.matchMedia) return undefined;
+      var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      function onChange() { setReduced(!!mq.matches); }
+      onChange();
+      if (mq.addEventListener) { mq.addEventListener('change', onChange); return function() { mq.removeEventListener('change', onChange); }; }
+      if (mq.addListener) { mq.addListener(onChange); return function() { mq.removeListener(onChange); }; }
+      return undefined;
+    }, []);
+
+    // A changed setting or a new town is a new run: stop the clock, keep the day in range.
+    var keyRef = R.useRef(runKey);
+    R.useEffect(function() {
+      if (keyRef.current === runKey) return;
+      keyRef.current = runKey;
+      setPlaying(false);
+      setDay(function(prev) { return Math.min(prev, run.endDay); });
+    }, [runKey, run]);
+
+    var dDay = Math.max(0, Math.min(run.endDay, day));
+    var frame = epiTownFrame(run, dDay);
+
+    function summaryText() {
+      var base = run.cutOff
+        ? epiFill(__alloT('stem.epidemic.town_end_cutoff', 'Day {d} is the last day shown. This town still has sick people. So far {k} of {n} people caught it.'), { d: run.endDay, k: run.everInfected, n: run.n })
+        : epiFill(__alloT('stem.epidemic.town_end_summary', 'This town: the outbreak ended on day {d}. {k} of {n} people caught it ({p}%).'), { d: run.endDay, k: run.everInfected, n: run.n, p: run.attackPct.toFixed(0) });
+      var modelLine = epiFill(__alloT('stem.epidemic.town_end_model', '{m} model, same start: {p}% catch it.'), { m: modelName, p: model.attackPct.toFixed(0) });
+      var luck = '';
+      if (!run.cutOff && run.everInfected < Math.max(run.seedCount + 1, Math.round(run.n * 0.1))) {
+        luck = run.rStart > 1
+          ? __alloT('stem.epidemic.town_end_lucky', 'It fizzled by chance: the first cases got better before passing it on. Try a new town.')
+          : __alloT('stem.epidemic.town_end_below_one', 'At these settings a case passes it to fewer than 1 person on average, so outbreaks die out.');
+      }
+      return base + ' ' + modelLine + (luck ? ' ' + luck : '');
+    }
+
+    // The clock. It only reveals days of a run that is already finished.
+    R.useEffect(function() {
+      if (!playing) return undefined;
+      if (dDay >= run.endDay) {
+        setPlaying(false);
+        if (typeof props.announce === 'function') props.announce(summaryText());
+        return undefined;
+      }
+      var id = setTimeout(function() {
+        if (epidemicPrefersReducedMotion()) { setPlaying(false); setDay(run.endDay); return; }
+        setDay(function(prev) { return Math.min(run.endDay, prev + 1); });
+      }, EPI_TOWN_SPEEDS[speed] || EPI_TOWN_SPEEDS[1]);
+      return function() { clearTimeout(id); };
+    }, [playing, dDay, speed, run]);
+
+    function pressPlay() {
+      if (playing) { setPlaying(false); return; }
+      if (typeof props.onPlay === 'function') props.onPlay();
+      if (reduced || epidemicPrefersReducedMotion()) {
+        setDay(run.endDay);
+        if (typeof props.announce === 'function') props.announce(summaryText());
+        return;
+      }
+      if (dDay >= run.endDay) setDay(0);
+      setPlaying(true);
+    }
+    function pressStep() { setPlaying(false); setDay(Math.min(run.endDay, dDay + 1)); }
+    function pressRestart() { setPlaying(false); setDay(0); }
+    function pressNewTown() { setPlaying(false); setDay(0); if (typeof props.onNewTown === 'function') props.onNewTown(); }
+
+    // ── Layout numbers ──
+    var wide = stageW >= 760;
+    var cols = wide ? 15 : 12, rows = Math.ceil(run.n / cols), cell = 24, u = 7;
+    var townW = cols * cell, townH = rows * cell;
+    var chartW = wide ? Math.floor((stageW - 16) / 2.15) : stageW;
+    var chart = epiStageChart({ width: chartW, height: wide ? 210 : 190, model: model.data, series: run.series, day: dDay, spread: spread ? spread.runs.map(function(sr) { return sr.series; }) : null });
+    function px(i) { return (i % cols) * cell + cell / 2; }
+    function py(i) { return Math.floor(i / cols) * cell + cell / 2; }
+    var showLines = dDay > 0 && (!playing || speed === 1);
+
+    // ── Town picture ──
+    var people = [];
+    for (var pi = 0; pi < run.n; pi++) people.push(epiTownGlyph(h, frame.states[pi], px(pi), py(pi), u, pal, 'p' + pi));
+    var lines = [];
+    if (showLines) {
+      frame.events.forEach(function(ev, ei) {
+        var x1 = px(ev[0]), y1 = py(ev[0]), x2 = px(ev[1]), y2 = py(ev[1]);
+        var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var ux = dx / len, uy = dy / len, gapEnd = u + 3;
+        var ax = x1 + ux * gapEnd, ay = y1 + uy * gapEnd, bx = x2 - ux * gapEnd, by = y2 - uy * gapEnd;
+        if (ev[2] === 0) {
+          lines.push(h('line', { key: 'l' + ei, x1: ax, y1: ay, x2: bx, y2: by, stroke: pal.pass, strokeWidth: 1.5, strokeLinecap: 'round' }));
+          lines.push(h('polygon', { key: 'a' + ei, fill: pal.pass, points: [bx + ux * 2.5, by + uy * 2.5, bx - ux * 3 - uy * 3, by - uy * 3 + ux * 3, bx - ux * 3 + uy * 3, by - uy * 3 - ux * 3].map(function(v) { return Math.round(v * 10) / 10; }).join(' ') }));
+        } else {
+          lines.push(h('line', { key: 'l' + ei, x1: ax, y1: ay, x2: bx, y2: by, stroke: pal.block, strokeWidth: 1.1, strokeDasharray: '3 3', opacity: 0.85 }));
+          lines.push(h('line', { key: 'b' + ei, x1: bx - uy * 4, y1: by + ux * 4, x2: bx + uy * 4, y2: by - ux * 4, stroke: pal.block, strokeWidth: 1.8, strokeLinecap: 'round' }));
+        }
+      });
+    }
+    var countsText = epiFill(latentPeriod
+      ? __alloT('stem.epidemic.town_counts_seir', '{s} can catch it, {e} caught it but are not spreading yet, {i} sick, {r} recovered, {v} vaccinated')
+      : __alloT('stem.epidemic.town_counts', '{s} can catch it, {i} sick, {r} recovered, {v} vaccinated'),
+      { s: frame.S, e: frame.E, i: frame.I, r: frame.R, v: frame.V });
+    var townLabel = epiFill(__alloT('stem.epidemic.town_aria', 'Town of {n} people, day {d}: {counts}.'), { n: run.n, d: dDay, counts: countsText });
+    var blockedToday = frame.blockedVax + frame.blockedRec;
+    var todayText = dDay === 0
+      ? epiFill(__alloT('stem.epidemic.town_today_start', 'Day 0: {k} sick to start. Press Play to watch it spread.'), { k: run.seedCount })
+      : epiFill(__alloT('stem.epidemic.town_today_new', 'Day {d}: {a} caught it today.'), { d: dDay, a: frame.newCases }) + ' ' + (run.vaccCount > 0
+        ? epiFill(__alloT('stem.epidemic.town_today_blocked_vax', 'Blocked contacts today: {b} ({bv} by a vaccine, {br} by someone who already had it).'), { b: blockedToday, bv: frame.blockedVax, br: frame.blockedRec })
+        : epiFill(__alloT('stem.epidemic.town_today_blocked', 'Blocked contacts today: {br} (the other person already had it).'), { br: frame.blockedRec }));
+    var rNowText = epiFill(run.scale < 1
+      ? __alloT('stem.epidemic.town_r_now_npi', 'Right now each sick person passes it to about {x} people (R₀, cut by the interventions, × share who can still catch it).')
+      : __alloT('stem.epidemic.town_r_now', 'Right now each sick person passes it to about {x} people (R₀ × share who can still catch it).'), { x: frame.rNow.toFixed(1) });
+    var atEnd = dDay >= run.endDay && dDay > 0;
+
+    var legendItems = [
+      { kind: EPI_ST_S, label: __alloT('stem.epidemic.town_legend_s', 'Can catch it'), value: frame.S, letter: 'S' }
+    ];
+    if (latentPeriod) legendItems.push({ kind: EPI_ST_E, label: __alloT('stem.epidemic.town_legend_e', 'Caught it, not spreading yet'), value: frame.E, letter: 'E' });
+    legendItems.push({ kind: EPI_ST_I, label: __alloT('stem.epidemic.town_legend_i', 'Sick and spreading'), value: frame.I, letter: 'I' });
+    legendItems.push({ kind: EPI_ST_R, label: __alloT('stem.epidemic.town_legend_r', 'Recovered'), value: frame.R, letter: 'R' });
+    legendItems.push({ kind: EPI_ST_V, label: __alloT('stem.epidemic.town_legend_v', 'Vaccinated'), value: frame.V, letter: '' });
+
+    var btn = { minHeight: 44, padding: '6px 12px', borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: 'pointer', border: '1px solid ' + pal.border, background: contrast ? '#000000' : '#ffffff', color: pal.ink };
+    var btnOff = Object.assign({}, btn, { opacity: 0.55, cursor: 'default' });
+    var btnMain = { minHeight: 44, padding: '6px 16px', borderRadius: 10, fontSize: 14, fontWeight: 800, cursor: 'pointer', border: '1px solid ' + (contrast ? '#ffff00' : '#3730a3'), background: contrast ? '#ffff00' : '#4338ca', color: contrast ? '#000000' : '#ffffff' };
+    var small = { fontSize: 13, lineHeight: 1.5, color: pal.ink, margin: 0 };
+    var soft = { fontSize: 12.5, lineHeight: 1.5, color: pal.soft, margin: 0 };
+
+    var townBlock = h('div', { style: { minWidth: 0 } },
+      h('svg', { viewBox: '0 0 ' + townW + ' ' + townH, role: 'img', 'aria-label': townLabel, 'data-epi-town': 'true', 'data-epi-town-day': dDay,
+        style: { display: 'block', width: '100%', height: 'auto', background: pal.panel, border: '1px solid ' + pal.border, borderRadius: 12 } },
+        h('g', { 'aria-hidden': 'true' }, people),
+        h('g', { 'aria-hidden': 'true' }, lines)
+      ),
+      h('ul', { 'aria-hidden': 'true', style: { listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '6px 14px' } },
+        legendItems.map(function(item) {
+          return h('li', { key: 'lg' + item.kind, style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: pal.ink } },
+            h('svg', { viewBox: '0 0 20 20', width: 18, height: 18, style: { flexShrink: 0 } }, epiTownGlyph(h, item.kind, 10, 9.5, 7, pal, 'g')),
+            h('span', null, item.label + (item.letter ? ' (' + item.letter + ')' : '')),
+            h('strong', { style: { fontVariantNumeric: 'tabular-nums' } }, String(item.value)));
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', onClick: pressPlay, style: btnMain, 'data-epi-town-play': 'true' },
+          reduced ? __alloT('stem.epidemic.town_show_end', 'Show the end')
+            : playing ? __alloT('stem.epidemic.town_pause', 'Pause')
+              : (dDay > 0 && dDay < run.endDay ? __alloT('stem.epidemic.town_resume', 'Keep playing') : __alloT('stem.epidemic.town_play', 'Play'))),
+        h('button', { type: 'button', onClick: pressStep, disabled: dDay >= run.endDay, style: dDay >= run.endDay ? btnOff : btn }, __alloT('stem.epidemic.town_next_day', 'Next day')),
+        h('button', { type: 'button', onClick: pressRestart, disabled: dDay === 0, style: dDay === 0 ? btnOff : btn }, __alloT('stem.epidemic.town_start_over', 'Start over')),
+        h('button', { type: 'button', onClick: pressNewTown, style: btn }, __alloT('stem.epidemic.town_new', 'New town')),
+        !reduced && h('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: pal.ink } },
+          h('span', null, __alloT('stem.epidemic.town_speed', 'Speed')),
+          h('select', { value: speed, onChange: function(e) { setSpeed(Number(e.target.value) || 1); }, style: { minHeight: 44, padding: '4px 8px', borderRadius: 8, border: '1px solid ' + pal.border, background: contrast ? '#000000' : '#ffffff', color: pal.ink, fontSize: 13 } },
+            h('option', { value: 1 }, __alloT('stem.epidemic.town_speed_slow', 'Slow (shows contacts)')),
+            h('option', { value: 2 }, __alloT('stem.epidemic.town_speed_medium', 'Medium')),
+            h('option', { value: 4 }, __alloT('stem.epidemic.town_speed_fast', 'Fast'))))
+      ),
+      h('label', { style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, fontSize: 13, color: pal.ink } },
+        h('span', { style: { fontWeight: 700, whiteSpace: 'nowrap' } }, __alloT('stem.epidemic.town_day_label', 'Day')),
+        h('input', { type: 'range', min: 0, max: Math.max(1, run.endDay), step: 1, value: dDay,
+          onChange: function(e) { setPlaying(false); setDay(Math.max(0, Math.min(run.endDay, Number(e.target.value) || 0))); },
+          'aria-label': __alloT('stem.epidemic.town_day_aria', 'Day shown in the town'),
+          'aria-valuetext': epiFill(__alloT('stem.epidemic.town_day_of', 'Day {d} of {n}'), { d: dDay, n: run.endDay }),
+          style: { flex: 1, minWidth: 0, minHeight: 44, accentColor: contrast ? '#ffff00' : '#4338ca' } }),
+        h('span', { style: { fontVariantNumeric: 'tabular-nums', fontWeight: 700, whiteSpace: 'nowrap' } }, epiFill(__alloT('stem.epidemic.town_day_of', 'Day {d} of {n}'), { d: dDay, n: run.endDay }))
+      ),
+      h('div', { role: 'status', 'aria-live': playing ? 'off' : 'polite', 'data-epi-town-status': 'true', style: { marginTop: 6 } },
+        h('p', { style: small }, h('strong', null, __alloT('stem.epidemic.town_status_lead', 'This town (chance): ')), todayText),
+        dDay > 0 && !atEnd && frame.I > 0 && h('p', { style: soft }, rNowText),
+        atEnd && h('p', { style: small, 'data-epi-town-summary': 'true' }, summaryText())
+      )
+    );
+
+    // ── Linked chart ──
+    var chartLabel = epiFill(__alloT('stem.epidemic.town_chart_aria', 'Sick people over time. {m} model for the same start: peak {mp}% on day {md}. This town on day {d}: {tp}% sick; its highest so far is {tk} people.'),
+      { m: modelName, mp: model.peakPct.toFixed(0), md: model.peakDay, d: dDay, tp: chart.marker.pct.toFixed(0), tk: Math.max.apply(null, run.frames.slice(0, dDay + 1).map(function(f) { return f.I; })) });
+    var chartBlock = h('div', { style: { minWidth: 0 } },
+      h('p', { style: { fontSize: 13, fontWeight: 800, color: pal.ink, margin: '0 0 4px' } }, __alloT('stem.epidemic.town_chart_title', 'Sick people over time')),
+      h('svg', { viewBox: '0 0 ' + chart.w + ' ' + chart.ht, role: 'img', 'aria-label': chartLabel, 'data-epi-town-chart': 'true',
+        style: { display: 'block', width: '100%', height: 'auto', background: contrast ? '#000000' : '#ffffff', border: '1px solid ' + pal.border, borderRadius: 12 } },
+        h('g', { 'aria-hidden': 'true' },
+          chart.yTicks.map(function(tk) {
+            return h('g', { key: 'y' + tk.pct },
+              h('line', { x1: chart.padL, x2: chart.w - chart.padR, y1: tk.y, y2: tk.y, stroke: pal.grid, strokeWidth: 1 }),
+              h('text', { x: chart.padL - 6, y: tk.y + 4, textAnchor: 'end', fontSize: 12.5, fill: pal.soft }, tk.pct + '%'));
+          }),
+          chart.xTicks.map(function(tk, ti) {
+            return h('text', { key: 'x' + ti, x: tk.x, y: chart.ht - 9, textAnchor: ti === 0 ? 'start' : ti === 2 ? 'end' : 'middle', fontSize: 12.5, fill: pal.soft },
+              epiFill(__alloT('stem.epidemic.town_chart_day', 'day {d}'), { d: tk.day }));
+          }),
+          chart.spreadPaths.map(function(dPath, si) { return h('path', { key: 's' + si, d: dPath, fill: 'none', stroke: pal.ghost, strokeWidth: 1, opacity: 0.6, strokeLinejoin: 'round' }); }),
+          h('path', { d: chart.modelPath, fill: 'none', stroke: pal.model, strokeWidth: 2.5, strokeLinejoin: 'round', strokeLinecap: 'round', 'data-epi-town-model': 'true' }),
+          chart.townPoints > 1 && h('path', { d: chart.townPath, fill: 'none', stroke: pal.town, strokeWidth: 2.5, strokeLinejoin: 'round', strokeLinecap: 'round', 'data-epi-town-line': 'true' }),
+          h('line', { x1: chart.marker.x, x2: chart.marker.x, y1: chart.padT, y2: chart.ht - chart.padB, stroke: pal.marker, strokeWidth: 1.5, strokeDasharray: '4 3' }),
+          h('circle', { cx: chart.marker.x, cy: chart.marker.y, r: 5, fill: pal.town, stroke: contrast ? '#000000' : '#ffffff', strokeWidth: 2, 'data-epi-town-marker': 'true' })
+        )
+      ),
+      h('ul', { 'aria-hidden': 'true', style: { listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: 13, color: pal.ink } },
+        h('li', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+          h('svg', { viewBox: '0 0 26 10', width: 26, height: 10 }, h('line', { x1: 1, x2: 25, y1: 5, y2: 5, stroke: pal.model, strokeWidth: 2.5 })),
+          epiFill(__alloT('stem.epidemic.town_chart_legend_model', '{m} model (very big town)'), { m: modelName })),
+        h('li', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+          h('svg', { viewBox: '0 0 26 10', width: 26, height: 10 }, h('line', { x1: 1, x2: 19, y1: 5, y2: 5, stroke: pal.town, strokeWidth: 2.5 }), h('circle', { cx: 21, cy: 5, r: 3.5, fill: pal.town })),
+          __alloT('stem.epidemic.town_chart_legend_town', 'This town (chance)')),
+        spread && h('li', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+          h('svg', { viewBox: '0 0 26 10', width: 26, height: 10 }, h('line', { x1: 1, x2: 25, y1: 3, y2: 3, stroke: pal.ghost, strokeWidth: 1, opacity: 0.6 }), h('line', { x1: 1, x2: 25, y1: 7, y2: 7, stroke: pal.ghost, strokeWidth: 1, opacity: 0.6 })),
+          epiFill(__alloT('stem.epidemic.town_chart_legend_spread', '{k} other towns'), { k: spread.total }))
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 6 } },
+        h('button', { type: 'button', 'aria-pressed': showSpread ? 'true' : 'false', onClick: function() { setShowSpread(!showSpread); }, style: btn, 'data-epi-town-spread': 'true' },
+          showSpread ? epiFill(__alloT('stem.epidemic.town_spread_hide', 'Hide the {k} other towns'), { k: EPI_TOWN_SPREAD_RUNS }) : epiFill(__alloT('stem.epidemic.town_spread_show', 'Run {k} more towns'), { k: EPI_TOWN_SPREAD_RUNS }))
+      ),
+      spread && h('p', { role: 'status', 'aria-live': 'polite', style: Object.assign({}, small, { marginTop: 6 }), 'data-epi-town-spread-note': 'true' },
+        epiFill(__alloT('stem.epidemic.town_spread_note', '{k} towns, same settings, different luck. The most people sick at once ranged from {lo} to {hi}. In {z} of the {k} towns, fewer than {cut} people ever caught it. The smooth line is the {m} model.'),
+          { k: spread.total, lo: spread.peakLo, hi: spread.peakHi, z: spread.smallCount, cut: spread.smallCut, m: modelName })),
+      props.controls ? h('div', { style: { marginTop: 12 } }, props.controls) : null
+    );
+
+    // ── Who infected whom ──
+    var tree = epiTownTree(run, dDay, 3);
+    var treeLay = epiTreeLayout(tree, Math.max(260, stageW - 4));
+    var roundNames = [
+      __alloT('stem.epidemic.town_tree_round0', 'Start'),
+      __alloT('stem.epidemic.town_tree_round1', 'Round 1'),
+      __alloT('stem.epidemic.town_tree_round2', 'Round 2'),
+      __alloT('stem.epidemic.town_tree_round3', 'Round 3')
+    ];
+    var treeLabel = epiFill(__alloT('stem.epidemic.town_tree_aria', 'Who infected whom by day {d}. People in each round: {sizes}.'), { d: dDay, sizes: tree.sizes.join(', ') });
+    var treeBlock = h('details', { open: focus === 'r0', 'data-epi-disclosure': 'true', 'data-epi-town-tree': 'true', style: { marginTop: 12, borderTop: '1px solid ' + pal.grid, paddingTop: 6 } },
+      h('summary', { style: { fontSize: 14, fontWeight: 800, color: pal.ink, cursor: 'pointer' } }, __alloT('stem.epidemic.town_tree_title', 'Who infected whom? (the first rounds)')),
+      h('p', { style: Object.assign({}, soft, { marginTop: 4 }) }, __alloT('stem.epidemic.town_tree_help', 'Each line joins a person to someone they infected. The number is how many people that person has infected so far. It grows as the days play.')),
+      h('svg', { viewBox: '0 0 ' + treeLay.w + ' ' + treeLay.ht, role: 'img', 'aria-label': treeLabel, style: { display: 'block', width: '100%', height: 'auto', marginTop: 6 } },
+        h('g', { 'aria-hidden': 'true' },
+          treeLay.edges.map(function(ed) { return h('line', { key: 'e' + ed.to, x1: ed.x1, y1: ed.y1, x2: ed.x2, y2: ed.y2, stroke: pal.pass, strokeWidth: 1.5 }); }),
+          treeLay.labels.map(function(lb) {
+            return h('g', { key: 'r' + lb.round },
+              h('text', { x: 2, y: lb.y - 2, fontSize: 13, fontWeight: 700, fill: pal.ink }, roundNames[lb.round] || ''),
+              h('text', { x: 2, y: lb.y + 13, fontSize: 12.5, fill: pal.soft }, epiFill(lb.total === 1 ? __alloT('stem.epidemic.town_tree_person', '{k} person') : __alloT('stem.epidemic.town_tree_people', '{k} people'), { k: lb.total })),
+              lb.hidden > 0 && h('text', { x: lb.moreX - 9, y: lb.y + 4, fontSize: 12.5, fontWeight: 700, fill: pal.soft }, '+' + lb.hidden));
+          }),
+          treeLay.nodes.map(function(nd) {
+            var still = nd.state === EPI_ST_I || nd.state === EPI_ST_E;
+            return h('g', { key: 'n' + nd.id },
+              still ? h('circle', { cx: nd.x, cy: nd.y, r: treeLay.rad, fill: pal.I })
+                : h('rect', { x: nd.x - treeLay.rad, y: nd.y - treeLay.rad, width: treeLay.rad * 2, height: treeLay.rad * 2, rx: 3, fill: pal.R }),
+              h('text', { x: nd.x, y: nd.y + 4.5, textAnchor: 'middle', fontSize: 12.5, fontWeight: 800, fill: still ? pal.onI : pal.onR }, String(nd.passed)));
+          })
+        )
+      ),
+      h('p', { style: Object.assign({}, small, { marginTop: 4 }) },
+        epiFill(__alloT('stem.epidemic.town_tree_compare', 'This town so far: {sizes}. If every case passed it to exactly the starting average ({r} people): {avg}.'),
+          // The chain is built from the average AS SHOWN (2 decimals), so a student who multiplies it out gets these numbers.
+          { sizes: tree.sizes.join(' → '), r: tree.rStart.toFixed(2), avg: tree.expected.map(function(_v, k) { var v = Math.pow(Number(tree.rStart.toFixed(2)), k); return v >= 100 ? String(Math.round(v)) : v.toFixed(1); }).join(' → ') })),
+      h('p', { style: soft }, __alloT('stem.epidemic.town_tree_key', 'Red circle: still sick. Green square: recovered, so the number is final. Every town differs from the average by chance. In later rounds fewer people are left to catch it, so the numbers drop.'))
+    );
+
+    var contactsText = run.beta >= 1
+      ? epiFill(__alloT('stem.epidemic.town_note_contacts_many', 'about {b} times a day'), { b: run.beta >= 10 ? run.beta.toFixed(0) : run.beta.toFixed(1) })
+      : run.beta > 0
+        ? epiFill(__alloT('stem.epidemic.town_note_contacts_few', 'about once every {k} days'), { k: String(Math.round(1 / run.beta * 10) / 10) })
+        : __alloT('stem.epidemic.town_note_contacts_none', 'never');
+    var modelNote = h('p', { role: 'note', style: Object.assign({}, soft, { marginTop: wide ? 10 : 0 }), 'data-epi-town-note': 'true' },
+      h('strong', { style: { color: pal.ink } }, __alloT('stem.epidemic.town_note_lead', 'Two models, one idea. ')),
+      epiFill(__alloT('stem.epidemic.town_note', 'The shapes follow a chance model: {c}, a sick person has a contact close enough to pass it on, with someone picked at random. If that person can catch it, they do. The smooth line is the {m} model. It shows a very big town, where luck evens out. The two will not match exactly. Luck matters most when only a few people are sick.'),
+        { c: contactsText, m: modelName }),
+      latentPeriod ? ' ' + epiFill(__alloT('stem.epidemic.town_note_latent', 'After catching it, a person waits about {k} days before they can spread it (the half-filled circles).'), { k: latentPeriod }) : null);
+    return h('section', { 'data-epi-fig': 'town-stage', 'data-epi-town-focus': focus, 'aria-label': __alloT('stem.epidemic.town_region', 'Watch it spread'),
+      className: props.cardClass || '', style: contrast ? { background: '#000000', border: '2px solid #ffffff', color: '#ffffff' } : undefined },
+      h('div', { ref: rootRef, style: { width: '100%' } }),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '2px 12px', marginBottom: 8 } },
+        h('h4', { style: { fontSize: 16, fontWeight: 900, color: pal.ink, margin: 0 } }, __alloT('stem.epidemic.town_title', 'Watch it spread')),
+        h('p', { style: soft }, epiFill(__alloT('stem.epidemic.town_subtitle', 'A town of {n} people. Each shape is one person. Anyone can meet anyone. Town #{t}.'), { n: run.n, t: props.seed }))
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: wide ? 'minmax(0,1.15fr) minmax(0,1fr)' : 'minmax(0,1fr)', gap: 16, alignItems: 'start' } },
+        h('div', { style: { minWidth: 0 } }, townBlock, wide ? modelNote : null),
+        chartBlock,
+        wide ? null : modelNote
+      ),
+      treeBlock
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════════
+  // Round 2 (2026-11-29): pictures for the screens the first pass left as forms.
+  // Same rules as the town: each picture is a pure function of numbers the mode
+  // already computed, drawn 1:1 so 13 px text is 13 px on a phone.
+  // ════════════════════════════════════════════════════════════════════
+
+  function epiClampNum(v, lo, hi, fallback) {
+    var n = Number(v);
+    if (!isFinite(n)) return fallback;
+    return Math.max(lo, Math.min(hi, n));
+  }
+  function epiR1(v) { return Math.round(v * 10) / 10; }
+
+  // Draws its child at the real width of its box (the town stage does the same for itself).
+  function EpiFit(props) {
+    var R = props.React || window.React;
+    var st = R.useState(Math.round(Number(props.initial) || 340)), w = st[0], setW = st[1];
+    var ref = R.useRef(null);
+    R.useEffect(function() {
+      var node = ref.current;
+      if (!node) return undefined;
+      function measure() { var now = Math.round(node.clientWidth || 0); if (now > 0) setW(now); }
+      measure();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(measure);
+        ro.observe(node);
+        return function() { ro.disconnect(); };
+      }
+      window.addEventListener('resize', measure);
+      return function() { window.removeEventListener('resize', measure); };
+    }, []);
+    var lo = Number(props.min) || 260, hi = Number(props.max) || 1200;
+    return R.createElement('div', { ref: ref, 'data-epi-fit': props.name || 'true', style: { width: '100%', minWidth: 0 } },
+      props.draw(Math.max(lo, Math.min(hi, w))));
+  }
+
+  // Colors for the round-2 pictures. mode: 'light' (white card), 'dark' (the labs' dark card), 'contrast'.
+  function epiFigTheme(mode) {
+    if (mode === 'contrast') {
+      return { bg: '#000000', ink: '#ffffff', soft: '#ffffff', grid: '#8a8a8a', border: '#ffffff', good: '#00ff00', bad: '#ff6b6b', warn: '#ffff00',
+        accent: '#00ff00', accent2: '#67e8f9', blue: '#67e8f9', hatch: '#ffffff', onMark: '#000000',
+        bands: ['#000000', '#000000', '#000000', '#000000', '#000000'] };
+    }
+    if (mode === 'dark') {
+      return { bg: '#0b1220', ink: '#f1f5f9', soft: '#cbd5e1', grid: '#475569', border: '#64748b', good: '#4ade80', bad: '#f87171', warn: '#fbbf24',
+        accent: '#2dd4bf', accent2: '#c4b5fd', blue: '#93c5fd', hatch: '#cbd5e1', onMark: '#0b1220',
+        bands: ['#14532d', '#3f6212', '#78350f', '#7f1d1d', '#450a0a'] };
+    }
+    return { bg: '#f8fafc', ink: '#0f172a', soft: '#475569', grid: '#cbd5e1', border: '#94a3b8', good: '#15803d', bad: '#b91c1c', warn: '#b45309',
+      accent: '#0f766e', accent2: '#6d28d9', blue: '#1d4ed8', hatch: '#475569', onMark: '#ffffff',
+      bands: ['#bbf7d0', '#d9f99d', '#fde68a', '#fecaca', '#fca5a5'] };
+  }
+
+  // Diagonal stripes. `gap` is the distance between stripes, so a smaller gap reads as a denser band.
+  function epiHatch(h, id, color, gap, width) {
+    var g = gap || 6;
+    return h('pattern', { key: id, id: id, patternUnits: 'userSpaceOnUse', width: g, height: g, patternTransform: 'rotate(45)' },
+      h('line', { x1: 0, y1: 0, x2: 0, y2: g, stroke: color, strokeWidth: width || 1.4 }));
+  }
+
+  function epiMark(h, shape, x, y, r, fill, key, stroke) {
+    var common = { key: key, fill: fill, stroke: stroke || 'none', strokeWidth: stroke ? 1.5 : 0 };
+    if (shape === 'square') return h('rect', Object.assign({ x: x - r * 0.9, y: y - r * 0.9, width: r * 1.8, height: r * 1.8 }, common));
+    if (shape === 'triangle') return h('polygon', Object.assign({ points: [x, y - r * 1.15, x + r * 1.1, y + r * 0.85, x - r * 1.1, y + r * 0.85].map(epiR1).join(' ') }, common));
+    if (shape === 'diamond') return h('polygon', Object.assign({ points: [x, y - r * 1.25, x + r * 1.25, y, x, y + r * 1.25, x - r * 1.25, y].map(epiR1).join(' ') }, common));
+    return h('circle', Object.assign({ cx: x, cy: y, r: r }, common));
+  }
+
+  // ── Outbreak Response: the 26-week campaign as one picture ──
+  var EPI_CAMP_LOOK = {
+    schoolAge: { ink: '#7e22ce', hc: '#e9b3ff', dash: '', shape: 'circle' },
+    workingAge: { ink: '#0369a1', hc: '#67e8f9', dash: '7 4', shape: 'square' },
+    elderly: { ink: '#b91c1c', hc: '#ff6b6b', dash: '2 4', shape: 'triangle' },
+    healthcare: { ink: '#15803d', hc: '#00ff00', dash: '9 3 2 3', shape: 'diamond' }
+  };
+
+  // One group as 100 shapes. Sick and vaccinated match the rounded numbers on the group card;
+  // "open" is what is left, the people who can still catch it.
+  function epiCampaignShares(g) {
+    g = (g && typeof g === 'object') ? g : {};
+    var inf = epiClampNum(g.infected, 0, 100, 0), rec = epiClampNum(g.recovered, 0, 100, 0), vac = epiClampNum(g.vaccinated, 0, 100, 0);
+    var sick = Math.round(inf);
+    var vaccinated = Math.min(Math.round(vac), 100 - sick);
+    var recovered = Math.min(Math.round(rec), 100 - sick - vaccinated);
+    return { sick: sick, vaccinated: vaccinated, recovered: recovered, open: 100 - sick - vaccinated - recovered,
+      over: sick + Math.round(vac) + Math.round(rec) > 100, modelOpen: Math.max(0, Math.min(100, 100 - inf - rec - vac)) };
+  }
+
+  function epiCampaignGroups(list) {
+    var out = {};
+    (Array.isArray(list) ? list : []).forEach(function(g) {
+      if (!g || typeof g !== 'object' || typeof g.id !== 'string' || !getGroupDef(g.id)) return;
+      out[g.id] = { infected: epiClampNum(g.infected, 0, 100, 0), recovered: epiClampNum(g.recovered, 0, 100, 0),
+        vaccinated: epiClampNum(g.vaccinated, 0, 100, 0), trust: epiClampNum(g.trust, 0, 100, 0) };
+    });
+    return out;
+  }
+
+  function epiCampaignActions(list) {
+    return (Array.isArray(list) ? list : []).filter(function(a) { return a && typeof a === 'object'; }).slice(0, 60).map(function(a) {
+      return { name: String(a.intervention == null ? '' : a.intervention).slice(0, 60), target: String(a.target == null ? '' : a.target).slice(0, 40), hours: epiClampNum(a.hours, 0, 99, 0) };
+    });
+  }
+
+  // Everything the picture shows, read from the campaign's own saved state. Nothing here
+  // looks ahead: a week appears only after the student ended it (it is then in weekLog).
+  function epiCampaignModel(outbreak) {
+    var ob = (outbreak && typeof outbreak === 'object') ? outbreak : {};
+    var maxWeeks = Math.round(epiClampNum(ob.maxWeeks, 1, 52, 26));
+    var phase = ['setup', 'week', 'review', 'debrief'].indexOf(ob.phase) !== -1 ? ob.phase : 'setup';
+    var allIds = DEMOGRAPHIC_GROUPS.map(function(def) { return def.id; });
+    var now = epiCampaignGroups(ob.groups);
+    var ids = allIds.filter(function(id) { return Object.prototype.hasOwnProperty.call(now, id); });
+    if (!ids.length) {
+      now = epiCampaignGroups(DEMOGRAPHIC_GROUPS.map(function(def) {
+        return { id: def.id, infected: def.defaultState.infected, recovered: def.defaultState.recovered, vaccinated: def.defaultState.vaccinated, trust: def.defaultState.trust };
+      }));
+      ids = allIds.slice();
+    }
+    var log = (Array.isArray(ob.weekLog) ? ob.weekLog : []).filter(function(s) { return s && typeof s === 'object'; }).slice(0, maxWeeks);
+    var first = log.length ? epiCampaignGroups(log[0].pre) : now;
+    var start = {};
+    ids.forEach(function(id) { start[id] = Object.prototype.hasOwnProperty.call(first, id) ? first[id] : now[id]; });
+    var prev = start;
+    var weeks = log.map(function(s, i) {
+      var post = epiCampaignGroups(s.post), groups = {};
+      ids.forEach(function(id) { groups[id] = Object.prototype.hasOwnProperty.call(post, id) ? post[id] : prev[id]; });
+      prev = groups;
+      return { week: i + 1, groups: groups, actions: epiCampaignActions(s.actions), event: typeof s.event === 'string' ? s.event.slice(0, 80) : '',
+        load: Math.round(epiClampNum(s.hospitalLoad, 0, 99999, 0)) };
+    });
+    var played = weeks.length;
+    var week = Math.round(epiClampNum(ob.week, 1, maxWeeks, 1));
+    var open = phase === 'week' && played < maxWeeks;
+    var pending = open ? epiCampaignActions(ob.weekActions) : [];
+    var nowGroups = {};
+    ids.forEach(function(id) { nowGroups[id] = now[id]; });
+    var views = weeks.map(function(wk) { return { kind: 'end', week: wk.week, pos: wk.week, groups: wk.groups }; });
+    if (open) views.push({ kind: 'now', week: week, pos: played, groups: nowGroups });
+    else if (!played) views.push({ kind: 'start', week: 0, pos: 0, groups: nowGroups });
+    var series = {}, peak = 0, maxLoad = 0, maxLoadWeek = 0, actionWeeks = 0;
+    ids.forEach(function(id) {
+      series[id] = [start[id].infected].concat(weeks.map(function(wk) { return wk.groups[id].infected; }));
+      series[id].forEach(function(v) { if (v > peak) peak = v; });
+      if (now[id].infected > peak) peak = now[id].infected;
+    });
+    weeks.forEach(function(wk) {
+      if (wk.load > maxLoad) { maxLoad = wk.load; maxLoadWeek = wk.week; }
+      if (wk.actions.length) actionWeeks++;
+    });
+    return { maxWeeks: maxWeeks, phase: phase, week: week, played: played, open: open, ids: ids, start: start, weeks: weeks, now: nowGroups,
+      pending: pending, views: views, series: series, peak: peak, maxLoad: maxLoad, maxLoadWeek: maxLoadWeek, actionWeeks: actionWeeks };
+  }
+
+  // Geometry of the timeline. Everything about week k sits at x(k); the start is x(0).
+  function epiCampaignChart(model, o) {
+    o = o || {};
+    var w = Math.max(280, Math.round(Number(o.width) || 340));
+    var padL = 46, padR = 14;
+    var plotW = w - padL - padR, slot = plotW / model.maxWeeks;
+    var linesTop = 12, linesH = 118, linesBase = linesTop + linesH;
+    var tickY = linesBase + 17;
+    var actTitleY = tickY + 26, actBase = actTitleY + 44;
+    var hospTitleY = actBase + 26, hospTop = hospTitleY + 10, hospH = 54, hospBase = hospTop + hospH;
+    var ht = hospBase + 20;
+    var yMax = epiNiceCeil(Math.max(10, model.peak * 1.1), [10, 20, 30, 40, 50, 60, 80, 100]);
+    var hMax = epiNiceCeil(Math.max(150, model.maxLoad * 1.05), [150, 200, 300, 400, 600, 800, 1000, 2000, 5000, 10000, 100000]);
+    function x(week) { return epiR1(padL + Math.max(0, Math.min(model.maxWeeks, week)) * slot); }
+    function y(pct) { return epiR1(linesBase - Math.max(0, Math.min(1, pct / yMax)) * linesH); }
+    var lines = model.ids.map(function(id) {
+      var vals = model.series[id], d = '', pts = [];
+      for (var k = 0; k < vals.length; k++) {
+        pts.push({ week: k, x: x(k), y: y(vals[k]), v: vals[k] });
+        d += (k ? ' L ' : 'M ') + x(k) + ' ' + y(vals[k]);
+      }
+      return { id: id, path: d, points: pts, last: pts[pts.length - 1] };
+    });
+    var blockW = Math.max(5, Math.min(9, epiR1(slot - 2.5))), blockH = 6, blockStep = 7.5;
+    var actions = [];
+    model.weeks.forEach(function(wk) {
+      if (wk.actions.length) actions.push({ week: wk.week, x: x(wk.week), count: wk.actions.length, blocks: Math.min(5, wk.actions.length), pending: false });
+    });
+    if (model.pending.length) actions.push({ week: model.played + 1, x: x(model.played + 1), count: model.pending.length, blocks: Math.min(5, model.pending.length), pending: true });
+    var bars = model.weeks.map(function(wk) {
+      var hgt = epiR1(Math.min(1, wk.load / hMax) * hospH);
+      return { week: wk.week, x: x(wk.week), w: blockW, h: hgt, y: epiR1(hospBase - hgt), load: wk.load, over: wk.load > 100 };
+    });
+    var ticks = [];
+    for (var tk = 5; tk < model.maxWeeks - 2; tk += 5) ticks.push(tk);
+    ticks.push(model.maxWeeks);
+    var bandX = model.played < model.maxWeeks ? epiR1(padL + (model.played + 0.5) * slot) : null;
+    return {
+      w: w, ht: ht, padL: padL, padR: padR, plotW: plotW, slot: slot, linesTop: linesTop, linesH: linesH, linesBase: linesBase, tickY: tickY,
+      actTitleY: actTitleY, actBase: actBase, hospTitleY: hospTitleY, hospTop: hospTop, hospH: hospH, hospBase: hospBase,
+      yMax: yMax, hMax: hMax, lines: lines, actions: actions, blockW: blockW, blockH: blockH, blockStep: blockStep, bars: bars,
+      capY: epiR1(hospBase - 100 / hMax * hospH),
+      band: bandX == null ? null : { x: bandX, w: epiR1(padL + plotW + padR / 2 - bandX) },
+      xTicks: ticks.map(function(wk) { return { week: wk, x: x(wk) }; }),
+      yTicks: [0, yMax / 2, yMax].map(function(pv) { return { pct: pv, y: y(pv) }; }),
+      markerX: function(view) { return x(view ? view.pos : 0); }
+    };
+  }
+
+  // A group's 100 shapes in reading order (5 rows of 20, so each row is 20 people):
+  // sick, recovered, vaccinated, can still catch it.
+  function epiCampaignCells(shares) {
+    var kinds = [];
+    var i;
+    for (i = 0; i < shares.sick; i++) kinds.push(EPI_ST_I);
+    for (i = 0; i < shares.recovered; i++) kinds.push(EPI_ST_R);
+    for (i = 0; i < shares.vaccinated; i++) kinds.push(EPI_ST_V);
+    for (i = 0; i < shares.open; i++) kinds.push(EPI_ST_S);
+    return kinds;
+  }
+
+  function EpiCampaignPicture(props) {
+    var R = props.React || window.React;
+    var h = R.createElement;
+    var __alloT = typeof props.t === 'function' ? props.t : function(k, fb) { return fb; };
+    var contrast = !!props.contrast;
+    var pal = epiTownPalette(contrast);
+    var model = epiCampaignModel(props.outbreak);
+    var widthState = R.useState(340), stageW = widthState[0], setStageW = widthState[1];
+    var pickState = R.useState(null), pick = pickState[0], setPick = pickState[1];
+    var rootRef = R.useRef(null);
+    R.useEffect(function() {
+      var node = rootRef.current;
+      if (!node) return undefined;
+      function measure() { var wNow = Math.round(node.clientWidth || 0); if (wNow > 0) setStageW(wNow); }
+      measure();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(measure);
+        ro.observe(node);
+        return function() { ro.disconnect(); };
+      }
+      window.addEventListener('resize', measure);
+      return function() { window.removeEventListener('resize', measure); };
+    }, []);
+
+    // The week shown follows the campaign. A student who looked back is returned to the
+    // newest week as soon as the campaign moves on (a new week, a new phase or a new campaign).
+    var stamp = model.phase + '|' + model.played + '|' + String(props.outbreak && props.outbreak.seed);
+    var lastIndex = model.views.length - 1;
+    var viewIndex = (pick && pick.stamp === stamp) ? Math.max(0, Math.min(lastIndex, pick.index)) : lastIndex;
+    var view = model.views[viewIndex];
+    var wide = stageW >= 760;
+    var chart = epiCampaignChart(model, { width: wide ? Math.floor((stageW - 16) / 2) : stageW });
+
+    function groupName(id) { var def = getGroupDef(id); return def ? def.name : id; }
+    function look(id) { return _safeOwnGet(EPI_CAMP_LOOK, id, EPI_CAMP_LOOK.schoolAge); }
+    function lineInk(id) { var lk = look(id); return contrast ? lk.hc : lk.ink; }
+    function viewLabel(v) {
+      if (v.kind === 'start') return __alloT('stem.epidemic.camp_view_start', 'Start of the campaign');
+      if (v.kind === 'now') return epiFill(__alloT('stem.epidemic.camp_view_now', 'Week {w}, in progress'), { w: v.week });
+      return epiFill(__alloT('stem.epidemic.camp_view_end', 'End of week {w}'), { w: v.week });
+    }
+    function actionList(actions) {
+      return actions.map(function(a) { return a.name + (a.target && a.target !== 'All' ? ' (' + a.target + ')' : ''); }).join(', ');
+    }
+    function statusText(v) {
+      if (v.kind === 'start') return epiFill(__alloT('stem.epidemic.camp_status_start', 'No weeks played yet. The campaign has {n} weeks. The shapes show where each group starts.'), { n: model.maxWeeks });
+      if (v.kind === 'now') {
+        return model.pending.length
+          ? epiFill(__alloT('stem.epidemic.camp_status_now_actions', 'Week {w}, in progress. Your actions so far: {list}. Vaccine doses and trust change right away. New cases show after you end the week.'), { w: v.week, list: actionList(model.pending) })
+          : epiFill(__alloT('stem.epidemic.camp_status_now_none', 'Week {w}, in progress. No actions yet this week.'), { w: v.week });
+      }
+      var wk = model.weeks[v.week - 1];
+      var acts = wk.actions.length === 0
+        ? epiFill(__alloT('stem.epidemic.camp_status_end_none', 'Week {w}: you took no action.'), { w: wk.week })
+        : epiFill(wk.actions.length === 1
+          ? __alloT('stem.epidemic.camp_status_end_one', 'Week {w}: you took 1 action: {list}.')
+          : __alloT('stem.epidemic.camp_status_end_many', 'Week {w}: you took {k} actions: {list}.'), { w: wk.week, k: wk.actions.length, list: actionList(wk.actions) });
+      var ev = wk.event ? ' ' + epiFill(__alloT('stem.epidemic.camp_status_event', 'Event: {e}.'), { e: wk.event }) : '';
+      var load = ' ' + epiFill(wk.load > 100
+        ? __alloT('stem.epidemic.camp_status_load_over', 'Hospital load: {l}%, over capacity.')
+        : __alloT('stem.epidemic.camp_status_load', 'Hospital load: {l}%.'), { l: wk.load });
+      return acts + ev + load;
+    }
+
+    var small = { fontSize: 13, lineHeight: 1.5, color: pal.ink, margin: 0 };
+    var soft = { fontSize: 12.5, lineHeight: 1.5, color: pal.soft, margin: 0 };
+    var barInk = contrast ? '#ffffff' : '#475569';
+    var overInk = pal.I;
+    var right = chart.padL + chart.plotW;
+    var markX = chart.markerX(view);
+
+    var sickNow = model.ids.map(function(id) { return groupName(id) + ' ' + Math.round(model.now[id].infected) + '%'; }).join(', ');
+    var chartLabel = epiFill(__alloT('stem.epidemic.camp_chart_aria', 'Campaign timeline: {p} of {n} weeks played. Sick now: {sick}. Weeks with at least one action: {a}.'),
+      { p: model.played, n: model.maxWeeks, sick: sickNow, a: model.actionWeeks }) +
+      (model.played ? ' ' + epiFill(__alloT('stem.epidemic.camp_chart_aria_load', 'Highest hospital load so far: {l}% in week {w}.'), { l: model.maxLoad, w: model.maxLoadWeek }) : '');
+
+    var chartBlock = h('div', { style: { minWidth: 0 } },
+      h('p', { style: { fontSize: 13, fontWeight: 800, color: pal.ink, margin: '0 0 4px' } }, __alloT('stem.epidemic.camp_chart_title', 'Share of each group that is sick, week by week')),
+      h('svg', { viewBox: '0 0 ' + chart.w + ' ' + chart.ht, role: 'img', 'aria-label': chartLabel, 'data-epi-camp-chart': 'true', 'data-epi-camp-played': model.played,
+        style: { display: 'block', width: '100%', height: 'auto', background: contrast ? '#000000' : '#ffffff', border: '1px solid ' + pal.border, borderRadius: 12 } },
+        h('defs', null,
+          epiHatch(h, 'epi-camp-later', pal.grid, 7, 1.2),
+          epiHatch(h, 'epi-camp-over', contrast ? '#000000' : '#ffffff', 5, 1.6)),
+        h('g', { 'aria-hidden': 'true' },
+          chart.band && h('rect', { x: chart.band.x, y: chart.linesTop, width: chart.band.w, height: chart.hospBase - chart.linesTop, fill: 'url(#epi-camp-later)', opacity: 0.7, 'data-epi-camp-later': 'true' }),
+          chart.yTicks.map(function(tk) {
+            return h('g', { key: 'y' + tk.pct },
+              h('line', { x1: chart.padL, x2: right, y1: tk.y, y2: tk.y, stroke: pal.grid, strokeWidth: 1 }),
+              h('text', { x: chart.padL - 6, y: tk.y + 4, textAnchor: 'end', fontSize: 12.5, fill: pal.soft }, tk.pct + '%'));
+          }),
+          h('text', { x: 2, y: chart.tickY, fontSize: 12.5, fontWeight: 700, fill: pal.soft }, __alloT('stem.epidemic.camp_axis_week', 'Week')),
+          chart.xTicks.map(function(tk) {
+            return h('text', { key: 'x' + tk.week, x: tk.x, y: chart.tickY, textAnchor: tk.week === model.maxWeeks ? 'end' : 'middle', fontSize: 12.5, fill: pal.soft }, String(tk.week));
+          }),
+          chart.band && chart.band.w >= 118 && h('g', null,
+            h('rect', { x: chart.band.x + chart.band.w / 2 - 54, y: chart.linesTop + 30, width: 108, height: 22, rx: 6, fill: contrast ? '#000000' : '#ffffff', stroke: pal.grid }),
+            h('text', { x: chart.band.x + chart.band.w / 2, y: chart.linesTop + 45, textAnchor: 'middle', fontSize: 12.5, fill: pal.soft }, __alloT('stem.epidemic.camp_not_played', 'not played yet'))),
+          chart.lines.map(function(ln) {
+            var lk = look(ln.id);
+            return h('g', { key: 'ln' + ln.id },
+              ln.points.length > 1 && h('path', { d: ln.path, fill: 'none', stroke: lineInk(ln.id), strokeWidth: 2.2, strokeDasharray: lk.dash || undefined, strokeLinejoin: 'round', strokeLinecap: 'round', 'data-epi-camp-line': ln.id }),
+              epiMark(h, lk.shape, ln.last.x, ln.last.y, 4.5, lineInk(ln.id), 'm', contrast ? '#000000' : '#ffffff'));
+          }),
+          h('text', { x: chart.padL + 4, y: chart.actTitleY, fontSize: 13, fontWeight: 700, fill: pal.ink, stroke: contrast ? '#000000' : '#ffffff', strokeWidth: 4, paintOrder: 'stroke', strokeLinejoin: 'round' }, __alloT('stem.epidemic.camp_actions_title', 'Your actions each week')),
+          h('line', { x1: chart.padL, x2: right, y1: chart.actBase, y2: chart.actBase, stroke: pal.grid, strokeWidth: 1 }),
+          chart.actions.map(function(ac) {
+            var blocks = [];
+            for (var b = 0; b < ac.blocks; b++) {
+              blocks.push(h('rect', { key: 'b' + b, x: epiR1(ac.x - chart.blockW / 2), y: epiR1(chart.actBase - 2 - (b + 1) * chart.blockStep + 1.5), width: chart.blockW, height: chart.blockH, rx: 1.5,
+                fill: ac.pending ? (contrast ? '#000000' : '#ffffff') : pal.ink, stroke: pal.ink, strokeWidth: 1.2 }));
+            }
+            return h('g', { key: 'ac' + ac.week, 'data-epi-camp-actions': ac.week, 'data-epi-camp-pending': ac.pending ? 'true' : undefined }, blocks);
+          }),
+          h('text', { x: chart.padL + 4, y: chart.hospTitleY, fontSize: 13, fontWeight: 700, fill: pal.ink, stroke: contrast ? '#000000' : '#ffffff', strokeWidth: 4, paintOrder: 'stroke', strokeLinejoin: 'round' }, __alloT('stem.epidemic.camp_hospital_title', 'Hospital load each week')),
+          h('line', { x1: chart.padL, x2: right, y1: chart.hospBase, y2: chart.hospBase, stroke: pal.grid, strokeWidth: 1 }),
+          chart.bars.map(function(br) {
+            return h('g', { key: 'hb' + br.week, 'data-epi-camp-load': br.week },
+              h('rect', { x: epiR1(br.x - br.w / 2), y: br.y, width: br.w, height: Math.max(1, br.h), fill: br.over ? overInk : barInk }),
+              br.over && h('rect', { x: epiR1(br.x - br.w / 2), y: br.y, width: br.w, height: Math.max(1, br.h), fill: 'url(#epi-camp-over)' }));
+          }),
+          h('line', { x1: chart.padL, x2: right, y1: chart.capY, y2: chart.capY, stroke: overInk, strokeWidth: 1.5, strokeDasharray: '5 3' }),
+          h('text', { x: chart.padL - 6, y: chart.capY + 4, textAnchor: 'end', fontSize: 12.5, fill: pal.soft }, '100%'),
+          h('text', { x: right, y: chart.hospBase + 15, textAnchor: 'end', fontSize: 12.5, fill: pal.soft }, __alloT('stem.epidemic.camp_hospital_key', 'dashed line: hospitals full')),
+          h('line', { x1: markX, x2: markX, y1: chart.linesTop - 4, y2: chart.hospBase, stroke: pal.marker, strokeWidth: 1.5, strokeDasharray: '4 3', 'data-epi-camp-marker': view.pos }),
+          h('polygon', { points: [markX - 5, chart.linesTop - 10, markX + 5, chart.linesTop - 10, markX, chart.linesTop - 2].map(epiR1).join(' '), fill: pal.marker })
+        )
+      ),
+      h('ul', { 'aria-hidden': 'true', style: { listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: 13, color: pal.ink } },
+        model.ids.map(function(id) {
+          var lk = look(id);
+          return h('li', { key: 'lg' + id, style: { display: 'flex', alignItems: 'center', gap: 6 } },
+            h('svg', { viewBox: '0 0 34 12', width: 34, height: 12, style: { flexShrink: 0 } },
+              h('line', { x1: 1, x2: 24, y1: 6, y2: 6, stroke: lineInk(id), strokeWidth: 2.2, strokeDasharray: lk.dash || undefined }),
+              epiMark(h, lk.shape, 28, 6, 4, lineInk(id), 'm')),
+            groupName(id));
+        })
+      ),
+      model.views.length > 1 && h('label', { style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, fontSize: 13, color: pal.ink } },
+        h('span', { style: { fontWeight: 700, whiteSpace: 'nowrap' } }, __alloT('stem.epidemic.camp_week_shown', 'Week shown')),
+        h('input', { type: 'range', min: 0, max: lastIndex, step: 1, value: viewIndex,
+          onChange: function(e) { setPick({ stamp: stamp, index: Math.max(0, Math.min(lastIndex, Math.round(Number(e.target.value) || 0))) }); },
+          'aria-label': __alloT('stem.epidemic.camp_week_shown_aria', 'Week shown in the campaign picture'), 'aria-valuetext': viewLabel(view), 'data-epi-camp-week': 'true',
+          style: { flex: 1, minWidth: 0, minHeight: 44, accentColor: contrast ? '#ffff00' : '#4338ca' } }),
+        h('span', { style: { fontWeight: 700, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' } }, viewLabel(view))
+      ),
+      h('p', { role: 'status', 'aria-live': 'polite', 'data-epi-camp-status': 'true', style: Object.assign({}, small, { marginTop: 6 }) }, statusText(view))
+    );
+
+    // ── The four groups ──
+    var legendKinds = [
+      { kind: EPI_ST_I, label: __alloT('stem.epidemic.camp_legend_sick', 'Sick now') },
+      { kind: EPI_ST_R, label: __alloT('stem.epidemic.town_legend_r', 'Recovered') },
+      { kind: EPI_ST_V, label: __alloT('stem.epidemic.town_legend_v', 'Vaccinated') },
+      { kind: EPI_ST_S, label: __alloT('stem.epidemic.town_legend_s', 'Can catch it') }
+    ];
+    var cell = 16, perCol = 5, cols = 20;
+    var anyOver = false;
+    var groupBlocks = model.ids.map(function(id) {
+      var g = view.groups[id];
+      var shares = epiCampaignShares(g);
+      if (shares.over) anyOver = true;
+      var kinds = epiCampaignCells(shares);
+      var lk = look(id);
+      var label = epiFill(__alloT('stem.epidemic.camp_group_aria', '{name}, {when}. Out of 100 people: {i} sick now, {r} recovered, {v} vaccinated, {s} can still catch it. Trust {t} out of 100.'),
+        { name: groupName(id), when: viewLabel(view), i: shares.sick, r: shares.recovered, v: shares.vaccinated, s: shares.open, t: Math.round(g.trust) });
+      var counts = [shares.sick, shares.recovered, shares.vaccinated, shares.open];
+      return h('div', { key: 'grp' + id, 'data-epi-camp-group': id, style: { minWidth: 0 } },
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
+          h('svg', { viewBox: '0 0 34 12', width: 34, height: 12, 'aria-hidden': 'true', style: { flexShrink: 0 } },
+            h('line', { x1: 1, x2: 24, y1: 6, y2: 6, stroke: lineInk(id), strokeWidth: 2.2, strokeDasharray: lk.dash || undefined }),
+            epiMark(h, lk.shape, 28, 6, 4, lineInk(id), 'm')),
+          h('strong', { style: { fontSize: 13.5, color: pal.ink } }, groupName(id)),
+          h('span', { 'aria-hidden': 'true', style: { marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: pal.ink } },
+            epiFill(__alloT('stem.epidemic.camp_trust', 'Trust {t}'), { t: Math.round(g.trust) }),
+            h('svg', { viewBox: '0 0 54 10', width: 54, height: 10 },
+              h('rect', { x: 0.75, y: 0.75, width: 52.5, height: 8.5, rx: 4, fill: contrast ? '#000000' : '#ffffff', stroke: pal.border, strokeWidth: 1.5 }),
+              h('rect', { x: 2, y: 2, width: epiR1(50 * g.trust / 100), height: 6, rx: 3, fill: pal.ink })))
+        ),
+        h('svg', { viewBox: '0 0 ' + (cols * cell) + ' ' + (perCol * cell), role: 'img', 'aria-label': label, 'data-epi-camp-waffle': id,
+          style: { display: 'block', width: '100%', maxWidth: cols * cell * 1.5, height: 'auto', marginTop: 4, background: pal.panel, border: '1px solid ' + pal.border, borderRadius: 8 } },
+          h('g', { 'aria-hidden': 'true' }, kinds.map(function(kind, i) {
+            return epiTownGlyph(h, kind, (i % cols) * cell + cell / 2, Math.floor(i / cols) * cell + cell / 2 - (kind === EPI_ST_V ? 0.8 : 0), 5, pal, 'c' + i);
+          }))
+        ),
+        h('ul', { 'aria-hidden': 'true', style: { listStyle: 'none', margin: '3px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '2px 14px', fontSize: 13, color: pal.ink } },
+          legendKinds.map(function(item, k) {
+            return h('li', { key: 'ct' + k, style: { display: 'flex', alignItems: 'center', gap: 4 } },
+              h('svg', { viewBox: '0 0 20 20', width: 16, height: 16, style: { flexShrink: 0 } }, epiTownGlyph(h, item.kind, 10, 9.5, 7, pal, 'g')),
+              h('strong', { style: { fontVariantNumeric: 'tabular-nums' } }, String(counts[k])));
+          })
+        )
+      );
+    });
+    var groupsBlock = h('div', { style: { minWidth: 0 } },
+      h('p', { style: { fontSize: 13, fontWeight: 800, color: pal.ink, margin: '0 0 4px' }, 'data-epi-camp-view': view.kind + ':' + view.week },
+        epiFill(__alloT('stem.epidemic.camp_groups_title', 'The four groups: {when}'), { when: viewLabel(view) })),
+      h('ul', { 'aria-hidden': 'true', style: { listStyle: 'none', margin: '0 0 8px', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: 13, color: pal.ink } },
+        legendKinds.map(function(item, k) {
+          return h('li', { key: 'lk' + k, style: { display: 'flex', alignItems: 'center', gap: 5 } },
+            h('svg', { viewBox: '0 0 20 20', width: 18, height: 18, style: { flexShrink: 0 } }, epiTownGlyph(h, item.kind, 10, 9.5, 7, pal, 'g')),
+            item.label);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: stageW >= 1100 ? 'repeat(2, minmax(0,1fr))' : 'minmax(0,1fr)', gap: 12 } }, groupBlocks),
+      anyOver && h('p', { style: Object.assign({}, soft, { marginTop: 6 }), 'data-epi-camp-over-note': 'true' },
+        __alloT('stem.epidemic.camp_over_note', 'In one group, sick + recovered + vaccinated add up to more than 100%. The campaign model counts some people twice there, so the shapes stop at 100 and no one is left who can catch it.')),
+      h('p', { role: 'note', style: Object.assign({}, soft, { marginTop: 6 }) },
+        __alloT('stem.epidemic.camp_note', 'Each shape is 1 out of every 100 people in that group, so a small group and a big group both get 100 shapes. These numbers come from the campaign’s own week-by-week model. It is a different, simpler model than the SIR curve.'))
+    );
+
+    return h('section', { 'data-epi-fig': 'campaign', 'data-epi-camp-phase': model.phase, 'aria-label': __alloT('stem.epidemic.camp_region', 'Campaign picture'),
+      className: props.cardClass || '', style: contrast ? { background: '#000000', border: '2px solid #ffffff', color: '#ffffff' } : undefined },
+      h('div', { ref: rootRef, style: { width: '100%' } }),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '2px 12px', marginBottom: 8 } },
+        h('h4', { style: { fontSize: 16, fontWeight: 900, color: pal.ink, margin: 0 } },
+          model.played >= model.maxWeeks ? __alloT('stem.epidemic.camp_title_done', 'Your campaign, week by week')
+            : (model.played || model.phase === 'week' ? __alloT('stem.epidemic.camp_title', 'Your campaign so far') : __alloT('stem.epidemic.camp_title_start', 'The county at the start'))),
+        h('p', { style: soft }, epiFill(model.played >= model.maxWeeks
+          ? __alloT('stem.epidemic.camp_subtitle_done', 'All {n} weeks played. Use "Week shown" to look back.')
+          : __alloT('stem.epidemic.camp_subtitle', '{p} of {n} weeks played. Later weeks stay hidden until you play them.'), { p: model.played, n: model.maxWeeks }))
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: wide ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)', gap: 16, alignItems: 'start' } },
+        chartBlock,
+        groupsBlock
+      )
+    );
+  }
+
+  // ── R₀ scale: five named bands of equal width, so the marker always sits under its own band name ──
+  var EPI_R0_BANDS = [{ lo: 0, hi: 1 }, { lo: 1, hi: 2 }, { lo: 2, hi: 4 }, { lo: 4, hi: 8 }, { lo: 8, hi: 18 }];
+  function epiR0Scale(r0Raw, width) {
+    var w = Math.max(260, Math.round(Number(width) || 340));
+    var r0 = Math.max(0, Number(r0Raw) || 0);
+    var padL = 14, padR = 14, bandW = (w - padL - padR) / EPI_R0_BANDS.length;
+    // Same cut points as the tool's own r0Color(): <1, <2, <4, <8, 8 and up.
+    var index = r0 < 1 ? 0 : r0 < 2 ? 1 : r0 < 4 ? 2 : r0 < 8 ? 3 : 4;
+    var band = EPI_R0_BANDS[index];
+    var within = Math.max(0, Math.min(1, (r0 - band.lo) / (band.hi - band.lo)));
+    var x = epiR1(padL + (index + within) * bandW);
+    return { w: w, ht: 92, padL: padL, bandW: bandW, barY: 36, barH: 24, index: index, x: x, offScale: r0 > 18,
+      labelX: epiR1(Math.max(92, Math.min(w - 92, x))),
+      bands: EPI_R0_BANDS.map(function(b, i) { return { lo: b.lo, hi: b.hi, x: epiR1(padL + i * bandW), w: epiR1(bandW) }; }),
+      ticks: [0, 1, 2, 4, 8, 18].map(function(v, i) { return { value: v, x: epiR1(padL + i * bandW) }; }) };
+  }
+
+  // ── Herd immunity bar ──
+  function epiHerdBar(vaccRaw, threshRaw, applies, width) {
+    var w = Math.max(260, Math.round(Number(width) || 340));
+    var vacc = epiClampNum(vaccRaw, 0, 100, 0), thresh = epiClampNum(threshRaw, 0, 100, 0);
+    var padL = 14, padR = 14, trackW = w - padL - padR;
+    function x(pct) { return epiR1(padL + pct / 100 * trackW); }
+    var showThresh = !!applies && thresh > 0 && thresh < 100;
+    return { w: w, ht: 98, padL: padL, trackW: trackW, trackY: 36, trackH: 24, vacc: vacc, thresh: thresh,
+      fillW: epiR1(vacc / 100 * trackW), vaccX: x(vacc), threshX: x(thresh), showThresh: showThresh,
+      reached: !!applies && thresh > 0 && vacc >= thresh,
+      threshLabelX: epiR1(Math.max(padL + 78, Math.min(w - padR - 78, x(thresh)))),
+      vaccLabelX: epiR1(Math.max(padL + 62, Math.min(w - padR - 62, x(vacc)))) };
+  }
+
+  // ── Herd threshold in whole people: 10 sick people, their contacts, who is protected ──
+  // contacts = 10 x R0 (what 10 cases would pass on if everyone could catch it);
+  // newCases = 10 x the R effective the tab prints; blocked = the rest.
+  function epiHerdPeople(r0Raw, effRaw) {
+    var r0 = Math.max(0, Number(r0Raw) || 0);
+    var eff = Math.max(0, Math.min(r0, Number(effRaw) || 0));
+    var contacts = Math.round(10 * r0);
+    var shown = eff.toFixed(2);
+    // Count from the PRINTED value, so a student's own 10 x {shown} lands on the same whole number.
+    var tenths = Math.round(Number(shown) * 100) / 10;
+    var newCases = Math.min(contacts, Math.round(tenths));
+    return { sick: 10, contacts: contacts, newCases: newCases, blocked: contacts - newCases, perCase: Number(shown), tenTimes: tenths.toFixed(1), effShown: shown,
+      verdict: shown === '1.00' ? 'steady' : (eff > 1 ? 'grows' : 'shrinks'), drawable: contacts <= 160 };
+  }
+  function epiHerdPeopleLayout(people, width) {
+    var w = Math.max(260, Math.round(Number(width) || 340));
+    var cell = 18, pad = 10, perRow = Math.max(10, Math.floor((w - pad * 2) / cell));
+    var rowsB = Math.max(1, Math.ceil(people.contacts / perRow));
+    var topA = 22, topB = topA + cell + 34;
+    function at(i, top) { return { x: pad + (i % perRow) * cell + cell / 2, y: top + Math.floor(i / perRow) * cell + cell / 2 }; }
+    var sick = [], contacts = [];
+    for (var i = 0; i < people.sick; i++) sick.push(at(i, topA));
+    for (var k = 0; k < people.contacts; k++) { var p = at(k, topB); contacts.push({ x: p.x, y: p.y, caught: k < people.newCases }); }
+    return { w: w, ht: topB + rowsB * cell + 8, cell: cell, pad: pad, perRow: perRow, topA: topA, topB: topB, sick: sick, contacts: contacts };
+  }
+
+  // ── Inquiry tab: the same small SIR run the tab always drew, as data ──
+  function epiInquiryCurves(rEffRaw) {
+    var rEff = Number(rEffRaw) || 0;
+    var period = 10, beta = rEff / period, gamma = 1 / period, steps = 100, dt = 1.0;
+    var S = 0.99, I = 0.01, R = 0;
+    var sPts = [], iPts = [], rPts = [];
+    for (var stepIdx = 0; stepIdx <= steps; stepIdx++) {
+      sPts.push(S); iPts.push(I); rPts.push(R);
+      var dS = -beta * S * I * dt;
+      var dI = (beta * S * I - gamma * I) * dt;
+      var dR = gamma * I * dt;
+      S = Math.max(0, S + dS); I = Math.max(0, I + dI); R = Math.min(1, R + dR);
+    }
+    return { steps: steps, S: sPts, I: iPts, R: rPts };
+  }
+  function epiInquiryChart(curves, width) {
+    var w = Math.max(260, Math.round(Number(width) || 340));
+    var padL = 12, padR = 30, top = 12, base = 150, ht = 178;
+    var plotW = w - padL - padR, plotH = base - top;
+    function path(arr) { return 'M ' + arr.map(function(v, i) { return epiR1(padL + (i / curves.steps) * plotW) + ',' + epiR1(base - v * plotH); }).join(' L '); }
+    // End labels: keep each letter beside its own line end, pushed apart so they never overlap.
+    var ends = ['S', 'I', 'R'].map(function(key) { var arr = curves[key]; return { key: key, y: base - arr[arr.length - 1] * plotH }; });
+    ends.sort(function(a, b) { return a.y - b.y; });
+    for (var e = 1; e < ends.length; e++) if (ends[e].y - ends[e - 1].y < 15) ends[e].y = ends[e - 1].y + 15;
+    var overflow = ends[ends.length - 1].y - (base + 2);
+    if (overflow > 0) ends.forEach(function(en) { en.y -= overflow; });
+    var endY = {};
+    ends.forEach(function(en) { endY[en.key] = epiR1(en.y + 4.5); });
+    return { w: w, ht: ht, padL: padL, right: padL + plotW, top: top, base: base, plotH: plotH, paths: { S: path(curves.S), I: path(curves.I), R: path(curves.R) },
+      areaI: path(curves.I) + ' L ' + epiR1(padL + plotW) + ',' + base + ' L ' + padL + ',' + base + ' Z', endY: endY, labelX: padL + plotW + 7 };
+  }
+
+  // ── Imperfect-vaccine lab: coverage needed against vaccine efficacy ──
+  function epiVaxCurveChart(model, width) {
+    var w = Math.max(260, Math.round(Number(width) || 340));
+    var padL = 50, padR = 16, top = 30, ht = 238, base = ht - 48;
+    var plotW = w - padL - padR, plotH = base - top;
+    function x(ve) { return epiR1(padL + ((Math.max(20, Math.min(100, ve)) - 20) / 80) * plotW); }
+    function y(pc) { return epiR1(base - (Math.min(140, Math.max(0, pc)) / 140) * plotH); }
+    var pts = [];
+    for (var ve = 20; ve <= 100; ve += 2) {
+      var pc = model.r0 > 1 ? (model.hitPerfectPct / (ve / 100)) : 0;
+      if (pc <= 140) pts.push(x(ve) + ',' + y(pc));
+    }
+    return { w: w, ht: ht, padL: padL, right: padL + plotW, top: top, base: base, plotH: plotH,
+      curve: pts.length > 1 ? 'M ' + pts.join(' L ') : '',
+      noGoX: model.minVePct > 20 ? x(Math.min(100, model.minVePct)) : padL,
+      point: { x: x(model.vePct), y: y(model.covPct) },
+      yTicks: [0, 50, 100].map(function(v) { return { pct: v, y: y(v) }; }),
+      xTicks: [20, 40, 60, 80, 100].map(function(v) { return { pct: v, x: x(v) }; }) };
+  }
+  function epiVaxBars(model, width) {
+    var w = Math.max(260, Math.round(Number(width) || 340));
+    var padL = 12, barW = w - padL * 2;
+    return { w: w, ht: 128, padL: padL, barW: barW, barH: 24,
+      rows: [{ key: 'pop', labelY: 20, y: 28, pct: model.covPct, fill: epiR1(barW * model.covPct / 100) },
+        { key: 'cases', labelY: 82, y: 90, pct: model.pVGivenIPct, fill: epiR1(barW * model.pVGivenIPct / 100) }] };
+  }
+
+  // ── Final-size lab: final size and herd threshold against R ──
+  function epiFinalSizeChart(model, s0Pct, width) {
+    var w = Math.max(260, Math.round(Number(width) || 340));
+    var padL = 50, padR = 16, top = 26, ht = 240, base = ht - 48;
+    var plotW = w - padL - padR, plotH = base - top;
+    function x(rv) { return epiR1(padL + ((Math.min(6, Math.max(0.8, rv)) - 0.8) / 5.2) * plotW); }
+    function y(pct) { return epiR1(base - (Math.min(100, Math.max(0, pct)) / 100) * plotH); }
+    var samples = [];
+    for (var rs = 1.0; rs <= 6.01; rs += 0.2) {
+      var zS = solveKermackFinalSize(rs, s0Pct / 100);
+      samples.push({ r: rs, fin: ((1 - s0Pct / 100) + zS) * 100, hit: rs > 1 ? (1 - 1 / rs) * 100 : 0 });
+    }
+    var fin = 'M ' + samples.map(function(pt) { return x(pt.r) + ',' + y(pt.fin); }).join(' L ');
+    var hit = 'M ' + samples.map(function(pt) { return x(pt.r) + ',' + y(pt.hit); }).join(' L ');
+    var gap = fin + ' L ' + samples.slice().reverse().map(function(pt) { return x(pt.r) + ',' + y(Math.min(pt.fin, pt.hit)); }).join(' L ') + ' Z';
+    var onScale = model.rInt >= 0.8 && model.rInt <= 6;
+    return { w: w, ht: ht, padL: padL, right: padL + plotW, top: top, base: base, plotH: plotH, samples: samples, finPath: fin, hitPath: hit, gapPath: gap,
+      you: onScale ? { x: x(model.rInt), finY: y(model.finalImmunePct), hitY: y(model.hitPct) } : null,
+      yTicks: [0, 50, 100].map(function(v) { return { pct: v, y: y(v) }; }),
+      xTicks: [1, 2, 3, 4, 5, 6].map(function(v) { return { r: v, x: x(v) }; }) };
+  }
+
+  // ── SIR flow (S -> I -> R) for a narrow screen: same numbers as the wide drawing, 13 px text ──
+  function epiFlowNarrowLayout(width) {
+    var w = Math.max(260, Math.round(Number(width) || 340));
+    var gap = 26, boxW = epiR1((w - 4 - gap * 2) / 3), boxY = 4, boxH = 66;
+    var boxes = [0, 1, 2].map(function(i) { var x = epiR1(2 + i * (boxW + gap)); return { x: x, cx: epiR1(x + boxW / 2) }; });
+    return { w: w, ht: boxY + boxH + 26, gap: gap, boxW: boxW, boxY: boxY, boxH: boxH, boxes: boxes,
+      arrows: [0, 1].map(function(i) { var x1 = epiR1(boxes[i].x + boxW + 3), x2 = epiR1(boxes[i + 1].x - 3); return { x1: x1, x2: x2, mid: epiR1((x1 + x2) / 2), y: boxY + boxH / 2 }; }) };
+  }
+  function epiFlowNarrow(h, o) {
+    var lay = epiFlowNarrowLayout(o.width);
+    var hc = !!o.contrast;
+    var look = [
+      { stroke: '#2563eb', fill: '#eff6ff', name: hc ? '#ffffff' : '#1e3a8a', value: hc ? '#ffff00' : '#1d4ed8' },
+      { stroke: '#dc2626', fill: '#fef2f2', name: hc ? '#ffffff' : '#991b1b', value: hc ? '#ffff00' : '#b91c1c' },
+      { stroke: '#16a34a', fill: '#ecfdf5', name: hc ? '#ffffff' : '#14532d', value: hc ? '#ffff00' : '#15803d' }
+    ];
+    var arrowInk = [hc ? '#ff6b6b' : '#dc2626', hc ? '#00ff00' : '#15803d'];
+    return h('svg', { viewBox: '0 0 ' + lay.w + ' ' + lay.ht, 'aria-hidden': 'true', focusable: 'false', 'data-epi-flow-narrow': 'true', style: { display: 'block', width: '100%', height: 'auto' } },
+      o.boxes.map(function(box, i) {
+        var b = lay.boxes[i], lk = look[i];
+        return h('g', { key: 'fb' + i },
+          h('rect', { x: b.x, y: lay.boxY, width: lay.boxW, height: lay.boxH, rx: 9, fill: hc ? '#000000' : lk.fill, stroke: lk.stroke, strokeWidth: 2 }),
+          h('text', { x: b.cx, y: lay.boxY + 19, textAnchor: 'middle', fontSize: 13, fontWeight: 'bold', fill: lk.name }, box.name),
+          box.lines.map(function(line, k) { return h('text', { key: 'fl' + k, x: b.cx, y: lay.boxY + 38 + k * 17, textAnchor: 'middle', fontSize: 13, fontWeight: 'bold', fill: lk.value }, line); }));
+      }),
+      lay.arrows.map(function(ar, i) {
+        return h('g', { key: 'fa' + i },
+          h('line', { x1: ar.x1, y1: ar.y, x2: ar.x2 - 7, y2: ar.y, stroke: arrowInk[i], strokeWidth: 2.6, strokeLinecap: 'round' }),
+          h('polygon', { points: [ar.x2 - 8, ar.y - 5, ar.x2, ar.y, ar.x2 - 8, ar.y + 5].map(epiR1).join(' '), fill: arrowInk[i] }),
+          h('text', { x: ar.mid, y: lay.boxY + lay.boxH + 18, textAnchor: 'middle', fontSize: 13, fontWeight: 'bold', fill: hc ? '#ffff00' : arrowInk[i] }, o.rates[i]));
+      })
+    );
+  }
+
+  // ── Contact tracing: fit the network to the box it is drawn in ──
+  // Saved positions live in a 700 x 400 space (a ring around 350,200). On a phone that space was squeezed to
+  // half size. Below 600 px the same positions are spread over a tall box instead, with 44 px people.
+  function epiTraceLayout(width) {
+    var w = Math.max(260, Math.round(Number(width) || 340));
+    if (w >= 600) {
+      return { w: 700, ht: 400, tall: false, r: 20, sx: 1, sy: 1,
+        x: function(v) { return epiR1(epiClampNum(v, 30, 670, 350)); }, y: function(v) { return epiR1(epiClampNum(v, 30, 370, 200)); } };
+    }
+    var ht = Math.round(Math.min(480, w * 1.38)), r = 22;
+    var sx = (w / 2 - r - 10) / 200, sy = (ht / 2 - r - 10) / 200;
+    return { w: w, ht: ht, tall: true, r: r, sx: sx, sy: sy,
+      x: function(v) { return epiR1(epiClampNum(w / 2 + (epiClampNum(v, 0, 700, 350) - 350) * sx, r + 8, w - r - 8, w / 2)); },
+      y: function(v) { return epiR1(epiClampNum(ht / 2 + (epiClampNum(v, 0, 400, 200) - 200) * sy, r + 8, ht - r - 8, ht / 2)); } };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__EpidemicVisuals = { townRun: epiTownRun, townFrame: epiTownFrame, townModel: epiTownModel, townSpread: epiTownSpread,
+      stageChart: epiStageChart, townTree: epiTownTree, treeLayout: epiTreeLayout, ensembleRuns: epiEnsembleTrajectories, poisson: epiPoisson, TOWN_N: EPI_TOWN_N, TownStage: EpiTownStage,
+      campaignShares: epiCampaignShares, campaignModel: epiCampaignModel, campaignChart: epiCampaignChart, campaignCells: epiCampaignCells, CampaignPicture: EpiCampaignPicture,
+      r0Scale: epiR0Scale, herdBar: epiHerdBar, herdPeople: epiHerdPeople, herdPeopleLayout: epiHerdPeopleLayout, inquiryCurves: epiInquiryCurves, inquiryChart: epiInquiryChart,
+      vaxCurveChart: epiVaxCurveChart, vaxBars: epiVaxBars, finalSizeChart: epiFinalSizeChart, figTheme: epiFigTheme, Fit: EpiFit, traceLayout: epiTraceLayout, flowNarrowLayout: epiFlowNarrowLayout };
+  }
+
   // StrictMode-safe lifecycle & post-commit crisis observer (renders 0 DOM bytes)
   function EpiLifecycleGuard(props) {
     var R = props.React;
@@ -2068,7 +3375,7 @@ window.StemLab = window.StemLab || {
     gradeRange: 'K-12',
     _engine: __EpidemicCore,
     questHooks: [
-      { id: 'run_sim', label: 'Run an epidemic simulation', icon: '\uD83E\uDDA0', check: function(d) { return (d && d.particleRunning) || false; }, progress: function(d) { return (d && d.particleRunning) ? 'Running!' : 'Start sim'; } },
+      { id: 'run_sim', label: 'Run an epidemic simulation', icon: '\uD83E\uDDA0', check: function(d) { return !!(d && (d.particleRunning || d.townPlays > 0)); }, progress: function(d) { return (d && (d.particleRunning || d.townPlays > 0)) ? 'Running!' : 'Start sim'; } },
       { id: 'challenge_tier_2', label: 'Reach challenge tier 2', icon: '\uD83C\uDFC6', check: function(d) { return ((d && d.chalTier) || 1) >= 2; }, progress: function(d) { return 'Tier ' + ((d && d.chalTier) || 1) + '/2'; } },
       { id: 'view_3_tabs', label: 'Explore 3 epidemic model views', icon: '\uD83D\uDCCA', check: function(d) { var s = _safePlainCopy(d && d.tabsViewed); var curT = (d && typeof d.tab === 'string' && _isSafeKey(d.tab)) ? d.tab : 'sir'; s[curT] = true; return Object.keys(s).length >= 3; }, progress: function(d) { var s = _safePlainCopy(d && d.tabsViewed); var curT = (d && typeof d.tab === 'string' && _isSafeKey(d.tab)) ? d.tab : 'sir'; s[curT] = true; return Object.keys(s).length + '/3 views'; } }
     ],
@@ -3113,14 +4420,51 @@ window.StemLab = window.StemLab || {
         animate();
       }
 
+      // ── Town stage: the population picture, its linked chart and the controls that drive both ──
+      var townSeed = (Number.isInteger(d.townSeed) && d.townSeed >= 1 && d.townSeed <= 999999) ? d.townSeed : EPI_TOWN_FIRST_SEED;
+      function renderTownStage(focus, controls) {
+        var townScale = 1;
+        if (focus === 'npi' && npiResult && beta > 0) townScale = Math.max(0, Math.min(1, npiResult.betaEff / beta));
+        return h(EpiTownStage, {
+          React: React, t: __alloT, focus: focus, cardClass: glassCard, contrast: epidemicIsHighContrast(),
+          r0: r0, infectPeriod: infectPeriod, vaccRate: vaccRate, initialInfectedPct: initialInfectedPct, simDays: simDays,
+          latentPeriod: focus === 'seir' ? latentPeriod : 0, betaScale: townScale, seed: townSeed,
+          announce: announceToSR,
+          onNewTown: function() { upd('townSeed', townSeed >= 999999 ? 1 : townSeed + 1); },
+          onPlay: function() { upd('townPlays', function(cur) { return Math.min(9999, (Number(cur) || 0) + 1); }); },
+          controls: controls
+        });
+      }
+      function moreSettings(children) {
+        return h('details', { 'data-epi-disclosure': 'true', 'data-epi-more-settings': 'true' },
+          h('summary', { className: 'text-xs font-bold text-slate-700 cursor-pointer' }, __alloT('stem.epidemic.more_settings', 'More settings')),
+          h('div', { className: 'space-y-3 mt-2' }, children,
+            h('p', { className: 'text-xs text-slate-600 leading-relaxed' }, epiFill(__alloT('stem.epidemic.town_population_note', 'The town always has {n} people so you can see each one, and it starts with at least 1 sick person. The Population slider only changes the head counts under the curves.'), { n: EPI_TOWN_N }))
+          )
+        );
+      }
+
       // ── SVG Chart renderer ──
       function renderSVGChart(data, compartments, width, height, comparisonData, uncertaintyData) {
         var w = width || 700, ht = height || 280;
-        var padL = 48, padR = 16, padT = 22, padB = 34;
+        // On a phone the 700-unit chart was scaled to about half size, so its 10 px labels rendered near 5 px.
+        // Draw a narrower chart there instead, with labels that stay readable.
+        var chartNarrow = typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth < 640;
+        if (chartNarrow && w > 420) { w = 370; ht = Math.max(ht, 250); }
+        var chartFs = chartNarrow ? 13 : 10;
+        var ttW = chartNarrow ? 152 : 128;
+        var padL = chartNarrow ? 56 : 48, padR = 16, padT = 22, padB = 34;
         var plotW = w - padL - padR, plotH = ht - padT - padB;
         var maxDay = data.length > 0 ? data[data.length - 1].day : 300;
         var compColors = { S: 'var(--allo-stem-blue, #3b82f6)', E: 'var(--allo-stem-yellow, #f59e0b)', I: 'var(--allo-stem-red, #ef4444)', R: 'var(--allo-stem-green, #22c55e)' };
         var compLabels = { S: 'Susceptible', E: 'Exposed', I: 'Infected', R: 'Recovered' };
+        // High contrast: this chart sits on black, so its words and guide lines need light inks.
+        var chartHc = !!ctx.isContrast;
+        var chartInk = chartHc ? '#ffffff' : '#64748b';
+        var chartGrid = chartHc ? '#8a8a8a' : '#e2e8f0';
+        var chartHerdInk = chartHc ? '#ffff00' : '#b45309';
+        var chartCapInk = chartHc ? '#ff9a9a' : '#dc2626';
+        var chartPrevInk = chartHc ? '#ffffff' : '#475569';
 
         function xPos(day) { return padL + (day / maxDay) * plotW; }
         function yPos(pct) { return padT + (1 - pct / 100) * plotH; }
@@ -3134,15 +4478,17 @@ window.StemLab = window.StemLab || {
         // grid lines
         var gridChildren = [];
         for (var g = 0; g <= 100; g += 25) {
-          gridChildren.push(h('line', { key: 'g' + g, x1: padL, x2: w - padR, y1: yPos(g), y2: yPos(g), stroke: '#e2e8f0', strokeWidth: 0.75 }));
-          gridChildren.push(h('text', { key: 'gt' + g, x: padL - 6, y: yPos(g) + 3.5, textAnchor: 'end', fill: '#64748b', fontSize: 10 }, g + '%'));
+          gridChildren.push(h('line', { key: 'g' + g, x1: padL, x2: w - padR, y1: yPos(g), y2: yPos(g), stroke: chartGrid, strokeWidth: 0.75 }));
+          gridChildren.push(h('text', { key: 'gt' + g, x: padL - 6, y: yPos(g) + 3.5, textAnchor: 'end', fill: chartInk, fontSize: chartFs }, g + '%'));
         }
         // x-axis labels
-        for (var dd = 0; dd <= maxDay; dd += 50) {
-          gridChildren.push(h('text', { key: 'xt' + dd, x: xPos(dd), y: ht - 10, textAnchor: 'middle', fill: '#64748b', fontSize: 10 }, 'd' + dd));
+        var dayStep = 50;
+        if (chartNarrow) { while (maxDay / dayStep > 6) dayStep += 50; }
+        for (var dd = 0; dd <= maxDay; dd += dayStep) {
+          gridChildren.push(h('text', { key: 'xt' + dd, x: xPos(dd), y: ht - 10, textAnchor: 'middle', fill: chartInk, fontSize: chartFs }, 'd' + dd));
         }
         // y-axis title (rotated) — clarifies the axis is a share of the population
-        gridChildren.push(h('text', { key: 'ytitle', x: 12, y: padT + plotH / 2, textAnchor: 'middle', fill: '#64748b', fontSize: 10, fontWeight: 'bold', transform: 'rotate(-90 12 ' + (padT + plotH / 2) + ')' }, __alloT('stem.epidemic.of_population', '% of population')));
+        gridChildren.push(h('text', { key: 'ytitle', x: 12, y: padT + plotH / 2, textAnchor: 'middle', fill: chartInk, fontSize: chartFs, fontWeight: 'bold', transform: 'rotate(-90 12 ' + (padT + plotH / 2) + ')' }, __alloT('stem.epidemic.of_population', '% of population')));
         if (chartPeakInfected > 0.5 && chartPeakDay > 0) {
           var peakWindow = Math.max(5, Math.round(maxDay * 0.03));
           var growthEnd = Math.max(1, chartPeakDay - peakWindow);
@@ -3151,9 +4497,9 @@ window.StemLab = window.StemLab || {
           gridChildren.push(h('rect', { key: 'phaseGrowth', x: xPos(0), y: padT, width: Math.max(1, xPos(growthEnd) - xPos(0)), height: plotH, fill: 'var(--allo-stem-blue, #3b82f6)', opacity: 0.045 }));
           gridChildren.push(h('rect', { key: 'phasePeak', x: xPos(growthEnd), y: padT, width: Math.max(1, xPos(peakEnd) - xPos(growthEnd)), height: plotH, fill: 'var(--allo-stem-red, #ef4444)', opacity: 0.07 }));
           gridChildren.push(h('rect', { key: 'phaseRecovery', x: xPos(peakEnd), y: padT, width: Math.max(1, xPos(maxDay) - xPos(peakEnd)), height: plotH, fill: 'var(--allo-stem-green, #22c55e)', opacity: 0.045 }));
-          gridChildren.push(h('text', { key: 'phaseGrowthLabel', x: Math.max(padL + 26, xPos(growthEnd / 2)), y: phaseLabelY, textAnchor: 'middle', fill: 'var(--allo-stem-blue, #2563eb)', fontSize: 10, fontWeight: 'bold' }, 'Growth'));
-          gridChildren.push(h('text', { key: 'phasePeakLabel', x: Math.max(padL + 36, Math.min(w - padR - 36, xPos((growthEnd + peakEnd) / 2))), y: phaseLabelY, textAnchor: 'middle', fill: 'var(--allo-stem-red, #dc2626)', fontSize: 10, fontWeight: 'bold' }, 'Peak window'));
-          gridChildren.push(h('text', { key: 'phaseRecoveryLabel', x: Math.min(w - padR - 30, xPos((peakEnd + maxDay) / 2)), y: phaseLabelY, textAnchor: 'middle', fill: 'var(--allo-stem-green, #15803d)', fontSize: 10, fontWeight: 'bold' }, 'Recovery'));
+          if (!chartNarrow) gridChildren.push(h('text', { key: 'phaseGrowthLabel', x: Math.max(padL + 26, xPos(growthEnd / 2)), y: phaseLabelY, textAnchor: 'middle', fill: chartHc ? '#67e8f9' : 'var(--allo-stem-blue, #2563eb)', fontSize: chartFs, fontWeight: 'bold' }, 'Growth'));
+          if (!chartNarrow) gridChildren.push(h('text', { key: 'phasePeakLabel', x: Math.max(padL + 36, Math.min(w - padR - 36, xPos((growthEnd + peakEnd) / 2))), y: phaseLabelY, textAnchor: 'middle', fill: chartHc ? '#ff9a9a' : 'var(--allo-stem-red, #dc2626)', fontSize: chartFs, fontWeight: 'bold' }, 'Peak window'));
+          if (!chartNarrow) gridChildren.push(h('text', { key: 'phaseRecoveryLabel', x: Math.min(w - padR - 30, xPos((peakEnd + maxDay) / 2)), y: phaseLabelY, textAnchor: 'middle', fill: chartHc ? '#00ff00' : 'var(--allo-stem-green, #15803d)', fontSize: chartFs, fontWeight: 'bold' }, 'Recovery'));
         }
         // herd immunity line with luminous threshold glow
         if (herdThresh > 0 && herdThresh < 100) {
@@ -3161,8 +4507,8 @@ window.StemLab = window.StemLab || {
           if (!ctx.isContrast) {
             gridChildren.push(h('line', { key: 'herd-glow', x1: padL, x2: w - padR, y1: herdY, y2: herdY, stroke: '#f59e0b', strokeWidth: 6.5, opacity: 0.18 }));
           }
-          gridChildren.push(h('line', { key: 'herd', x1: padL, x2: w - padR, y1: herdY, y2: herdY, stroke: '#d97706', strokeWidth: 1.4, strokeDasharray: '5,3' }));
-          gridChildren.push(h('text', { key: 'herdt', x: w - padR - 2, y: Math.max(padT + 26, herdY - 4), textAnchor: 'end', fill: '#b45309', fontSize: 10, fontWeight: 'bold' }, 'Herd immunity: S < ' + (100 - herdThresh).toFixed(0) + '%'));
+          gridChildren.push(h('line', { key: 'herd', x1: padL, x2: w - padR, y1: herdY, y2: herdY, stroke: chartHc ? '#ffff00' : '#d97706', strokeWidth: chartHc ? 2 : 1.4, strokeDasharray: '5,3' }));
+          gridChildren.push(h('text', { key: 'herdt', x: w - padR - 2, y: Math.max(padT + 26, herdY - 4), textAnchor: 'end', fill: chartHerdInk, fontSize: chartFs, fontWeight: 'bold' }, 'Herd immunity: S < ' + (100 - herdThresh).toFixed(0) + '%'));
         }
 
         // ── Healthcare-capacity line ("flatten the curve") — an infected peak ABOVE
@@ -3175,8 +4521,8 @@ window.StemLab = window.StemLab || {
         if (!ctx.isContrast) {
           gridChildren.push(h('line', { key: 'capline-glow', x1: padL, x2: w - padR, y1: capY, y2: capY, stroke: '#ef4444', strokeWidth: 5.5, opacity: 0.14 }));
         }
-        gridChildren.push(h('line', { key: 'capline', x1: padL, x2: w - padR, y1: capY, y2: capY, stroke: '#ef4444', strokeWidth: 1.3, strokeDasharray: '2,2', opacity: 0.9 }));
-        gridChildren.push(h('text', { key: 'capt', x: padL + 4, y: capY - 4, textAnchor: 'start', fill: '#dc2626', fontSize: 10, fontWeight: 'bold' }, __alloT('stem.epidemic.healthcare_capacity', '🏥 Hospital capacity ({pct}% infected at once)').replace('{pct}', HOSP_CAPACITY_PCT)));
+        gridChildren.push(h('line', { key: 'capline', x1: padL, x2: w - padR, y1: capY, y2: capY, stroke: chartHc ? '#ff9a9a' : '#ef4444', strokeWidth: chartHc ? 2 : 1.3, strokeDasharray: '2,2', opacity: chartHc ? 1 : 0.9 }));
+        gridChildren.push(h('text', { key: 'capt', x: padL + 4, y: capY - 4, textAnchor: 'start', fill: chartCapInk, fontSize: chartFs, fontWeight: 'bold' }, __alloT('stem.epidemic.healthcare_capacity', '🏥 Hospital capacity ({pct}% infected at once)').replace('{pct}', HOSP_CAPACITY_PCT)));
 
         // Dual-pass gradient-shaded area fills + luminous epidemic curves
         var gradHex = { S: '#3b82f6', E: '#f59e0b', I: '#ef4444', R: '#22c55e' };
@@ -3212,7 +4558,7 @@ window.StemLab = window.StemLab || {
           for (var cp = 1; cp < comparisonData.length; cp++) {
             comparePath += ' L ' + xPos(comparisonData[cp].day) + ' ' + yPos(comparisonData[cp].I);
           }
-          curves.push(h('path', { key: 'comparisonI', d: comparePath, fill: 'none', stroke: '#475569', strokeWidth: 2, strokeDasharray: '6,4' }));
+          curves.push(h('path', { key: 'comparisonI', d: comparePath, fill: 'none', stroke: chartPrevInk, strokeWidth: 2, strokeDasharray: '6,4' }));
         }
 
         // The ensemble band is the central 80% of seeded stochastic runs; its dashed
@@ -3223,6 +4569,15 @@ window.StemLab = window.StemLab || {
           for (var lb = uncertaintyData.length - 1; lb >= 0; lb--) bandD += ' L ' + xPos(uncertaintyData[lb].day) + ' ' + yPos(uncertaintyData[lb].lower);
           bandD += ' Z';
           curves.unshift(h('path', { key: 'uncertaintyBand', d: bandD, fill: compColors.I, opacity: 0.16 }));
+          // Many faint runs: the spread of outcomes the band summarises.
+          if (stochasticSummary && stochasticSummary.data === uncertaintyData && isFinite(Number(stochasticSummary.seed))) {
+            var ensembleRuns = epiEnsembleTrajectories({ r0: r0, vaccRate: vaccRate, infectPeriod: infectPeriod, popSize: popSize, simDays: simDays, initialInfectedPct: initialInfectedPct, runs: stochasticSummary.runs, seed: stochasticSummary.seed });
+            ensembleRuns.forEach(function(series, runIndex) {
+              var stride = Math.max(1, Math.ceil(series.length / 180)), runD = '';
+              for (var rd = 0; rd < series.length; rd += stride) runD += (runD ? ' L ' : 'M ') + xPos(Math.min(rd, maxDay)).toFixed(1) + ' ' + yPos(series[rd]).toFixed(1);
+              curves.push(h('path', { key: 'ensembleRun' + runIndex, d: runD, fill: 'none', stroke: ctx.isContrast ? '#ff9a9a' : '#b91c1c', strokeWidth: 1, opacity: 0.55, 'data-epi-ensemble-run': 'true' }));
+            });
+          }
           var meanD = 'M ' + xPos(uncertaintyData[0].day) + ' ' + yPos(uncertaintyData[0].mean);
           for (var um = 1; um < uncertaintyData.length; um++) meanD += ' L ' + xPos(uncertaintyData[um].day) + ' ' + yPos(uncertaintyData[um].mean);
           curves.push(h('path', { key: 'uncertaintyMean', d: meanD, fill: 'none', stroke: compColors.I, strokeWidth: 1.5, strokeDasharray: '2,3', opacity: 0.9 }));
@@ -3239,7 +4594,7 @@ window.StemLab = window.StemLab || {
               curves.push(h('circle', { key: 'pkring', cx: pkx, cy: pky, r: 7, fill: 'none', stroke: '#ef4444', strokeWidth: 1.4, opacity: 0.65 }));
             }
             curves.push(h('circle', { key: 'pkdot', cx: pkx, cy: pky, r: 4.2, fill: '#ef4444', stroke: 'white', strokeWidth: 1.6 }));
-            curves.push(h('text', { key: 'pktxt', x: pkLabelX, y: Math.max(pky - 10, padT + 26), textAnchor: 'middle', fill: '#dc2626', fontSize: 10, fontWeight: 'bold' }, 'Peak ' + pkI.toFixed(1) + '% · day ' + pkDay));
+            curves.push(h('text', { key: 'pktxt', x: pkLabelX, y: Math.max(pky - 10, padT + 26), textAnchor: 'middle', fill: chartHc ? '#ffffff' : '#dc2626', fontSize: chartFs, fontWeight: 'bold', stroke: chartHc ? '#000000' : undefined, strokeWidth: chartHc ? 3 : undefined, paintOrder: chartHc ? 'stroke' : undefined }, 'Peak ' + pkI.toFixed(1) + '% · day ' + pkDay));
           }
         }
 
@@ -3265,32 +4620,37 @@ window.StemLab = window.StemLab || {
             hoverElements.push(h('circle', { key: 'hc' + comp, cx: hx, cy: hy, r: comp === 'I' ? 4.4 : 4, fill: compColors[comp], stroke: 'white', strokeWidth: 1.6 }));
           });
           // tooltip
-          hoverElements.push(h('rect', { key: 'ttbg', x: Math.min(hx + 8, w - 138), y: padT, width: 128, height: 18 + compartments.length * 15, rx: 5, fill: 'rgba(15,23,42,0.92)' }));
-          hoverElements.push(h('text', { key: 'ttd', x: Math.min(hx + 14, w - 132), y: padT + 13, fill: 'white', fontSize: 11, fontWeight: 'bold' }, 'Day ' + closest.day));
+          hoverElements.push(h('rect', { key: 'ttbg', x: Math.min(hx + 8, w - (ttW + 10)), y: padT, width: ttW, height: 18 + compartments.length * 15, rx: 5, fill: 'rgba(15,23,42,0.92)' }));
+          hoverElements.push(h('text', { key: 'ttd', x: Math.min(hx + 14, w - (ttW + 4)), y: padT + 13, fill: 'white', fontSize: chartFs + 1, fontWeight: 'bold' }, 'Day ' + closest.day));
           compartments.forEach(function(comp, ci) {
-            hoverElements.push(h('text', { key: 'tt' + comp, x: Math.min(hx + 14, w - 132), y: padT + 28 + ci * 15, fill: compColors[comp], fontSize: 10 },
+            hoverElements.push(h('text', { key: 'tt' + comp, x: Math.min(hx + 14, w - (ttW + 4)), y: padT + 28 + ci * 15, fill: compColors[comp], fontSize: chartFs },
               compLabels[comp] + ': ' + closest[comp].toFixed(1) + '%'));
           });
         }
 
         // legend
         var legendY = ht + 12;
+        var legendCount = compartments.length + (comparisonData ? 1 : 0) + (uncertaintyData ? 1 : 0);
+        var legendRows = chartNarrow ? Math.max(1, Math.ceil(legendCount / 3)) : 1;
+        function legendAt(i) {
+          return chartNarrow ? 'translate(' + (8 + (i % 3) * 118) + ',' + (legendY + Math.floor(i / 3) * 18) + ')' : 'translate(' + (padL + i * 102) + ',' + legendY + ')';
+        }
         var legendItems = compartments.map(function(comp, idx) {
-          return h('g', { key: 'leg' + comp, transform: 'translate(' + (padL + idx * 102) + ',' + legendY + ')' },
+          return h('g', { key: 'leg' + comp, transform: legendAt(idx) },
             h('rect', { x: 0, y: -9, width: 10, height: 10, rx: 2, fill: compColors[comp] }),
-            h('text', { x: 14, y: 0, fill: '#64748b', fontSize: 10, fontWeight: 'bold' }, compLabels[comp])
+            h('text', { x: 14, y: 0, fill: chartInk, fontSize: chartFs, fontWeight: 'bold' }, compLabels[comp])
           );
         });
         if (comparisonData) {
-          legendItems.push(h('g', { key: 'legPrevious', transform: 'translate(' + (padL + compartments.length * 102) + ',' + legendY + ')' },
-            h('line', { x1: 0, y1: -4, x2: 10, y2: -4, stroke: '#475569', strokeWidth: 2, strokeDasharray: '4,3' }),
-            h('text', { x: 14, y: 0, fill: '#475569', fontSize: 10, fontWeight: 'bold' }, 'Previous run')
+          legendItems.push(h('g', { key: 'legPrevious', transform: legendAt(compartments.length) },
+            h('line', { x1: 0, y1: -4, x2: 10, y2: -4, stroke: chartPrevInk, strokeWidth: 2, strokeDasharray: '4,3' }),
+            h('text', { x: 14, y: 0, fill: chartPrevInk, fontSize: chartFs, fontWeight: 'bold' }, 'Previous run')
           ));
         }
         if (uncertaintyData) {
-          legendItems.push(h('g', { key: 'legUncertainty', transform: 'translate(' + (padL + (compartments.length + (comparisonData ? 1 : 0)) * 102) + ',' + legendY + ')' },
+          legendItems.push(h('g', { key: 'legUncertainty', transform: legendAt(compartments.length + (comparisonData ? 1 : 0)) },
             h('rect', { x: 0, y: -9, width: 10, height: 10, rx: 2, fill: compColors.I, opacity: 0.25 }),
-            h('text', { x: 14, y: 0, fill: '#64748b', fontSize: 10, fontWeight: 'bold' }, 'Stochastic P10–P90')
+            h('text', { x: 14, y: 0, fill: chartInk, fontSize: chartFs, fontWeight: 'bold' }, 'Stochastic P10–P90')
           ));
         }
 
@@ -3311,9 +4671,9 @@ window.StemLab = window.StemLab || {
         }
         return h('div', { className: 'space-y-1' },
           h('svg', { role: 'img', 'aria-label': 'SIR epidemic projection chart showing susceptible, infected, and recovered populations over time' + (comparisonData ? ', with a dashed previous-run comparison' : '') + (uncertaintyData ? ', with a stochastic P10 to P90 uncertainty band' : ''),
-            viewBox: '0 0 ' + w + ' ' + (ht + 22),
+            viewBox: '0 0 ' + w + ' ' + (ht + 22 + (legendRows - 1) * 18),
             className: 'w-full',
-            style: { maxHeight: ht + 22 + 'px' },
+            style: { maxHeight: (ht + 22 + (legendRows - 1) * 18) + 'px' },
             onMouseMove: function(e) {
               var rect = e.currentTarget.getBoundingClientRect();
               var mx = (e.clientX - rect.left) / rect.width * w;
@@ -3334,7 +4694,7 @@ window.StemLab = window.StemLab || {
             h('span', { className: 'font-semibold whitespace-nowrap' }, 'Inspect day'),
             h('input', { type: 'range', min: 0, max: maxDay, step: 1, value: scrubValue,
               onChange: function(e) { upd('hoverDay', Number(e.target.value)); },
-              className: 'w-full h-1.5 rounded-full appearance-none cursor-pointer',
+              className: 'w-full cursor-pointer',
               style: { accentColor: 'var(--allo-stem-accent, #6366f1)' },
               'aria-label': __alloT('stem.epidemic.a11y_inspect_epidemic_day', 'Inspect epidemic day')
             }),
@@ -3391,7 +4751,7 @@ window.StemLab = window.StemLab || {
             h('input', {
               type: 'range', min: controlMin, max: controlMax, step: step, value: value,
               onChange: function(e) { updateValue(e.target.value); },
-              className: 'w-full h-1.5 rounded-full appearance-none cursor-pointer',
+              className: 'w-full cursor-pointer',
               style: { accentColor: key === 'r0' ? r0Color(value) : '#6366f1' },
               'aria-label': label,
               'aria-valuetext': fmt ? fmt(value) : String(value)
@@ -3400,6 +4760,7 @@ window.StemLab = window.StemLab || {
               type: 'number', min: controlMin, max: controlMax, step: step, value: value,
               onChange: function(e) { updateValue(e.target.value); },
               className: 'w-20 px-1.5 py-1 text-xs font-mono text-right border border-slate-300 rounded-lg',
+              style: { minHeight: 44 },
               'aria-label': label + ' exact value'
             })
           )
@@ -3949,6 +5310,8 @@ window.StemLab = window.StemLab || {
         : isDark
           ? { color: '#cbd5e1' }
           : { color: '#475569' };
+      // Picture colors for the two lab charts (the lab card is dark in the dark theme, black in high contrast).
+      var labFig = epiFigTheme(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'));
       var _labTileStyle = isContrast
         ? { background: '#000000', border: '1px solid #ffffff', color: '#ffffff', borderRadius: 10, padding: 10 }
         : isDark
@@ -3970,23 +5333,6 @@ window.StemLab = window.StemLab || {
 
         var model = computeImperfectVaccineModel(labR0, labVe, labCov);
         var scModel = computeImperfectVaccineModel(sc.r0, sc.vePct, sc.covPct);
-
-        // SVG geometry for p_c(VE) feasibility curve (left) + base-rate bar comparison (right)
-        var svgW = 640, svgH = 228;
-        var cL = 52, cR = 395, cT = 32, cB = 188;
-        var plotW = cR - cL, plotH = cB - cT;
-        var xVe = function(veVal) { return cL + ((veVal - 20) / 80) * plotW; };
-        var yPc = function(pcVal) { return cB - (Math.min(140, Math.max(0, pcVal)) / 140) * plotH; };
-        var curvePts = [];
-        for (var veStep = 20; veStep <= 100; veStep += 2) {
-          var pcAt = model.r0 > 1 ? (model.hitPerfectPct / (veStep / 100)) : 0;
-          if (pcAt <= 140) curvePts.push(xVe(veStep).toFixed(1) + ',' + yPc(pcAt).toFixed(1));
-        }
-        var curvePath = curvePts.length > 1 ? ('M ' + curvePts.join(' L ')) : '';
-        var infeasX = model.minVePct > 20 ? Math.min(cR, xVe(Math.min(100, model.minVePct))) : cL;
-        var svgBg = isContrast ? '#000000' : (isDark ? '#0b1220' : '#f8fafc');
-        var svgInk = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#1e293b');
-        var svgGrid = isContrast ? '#666666' : (isDark ? '#334155' : '#cbd5e1');
 
         return h('section', {
           'data-epidemic-vax-lab': 'true',
@@ -4069,53 +5415,79 @@ window.StemLab = window.StemLab || {
           ),
           // Accessible SVG chart + sr-only table
           h('div', null,
-            h('svg', {
-              role: 'img',
-              'aria-label': tr('stem.epidemic.vax_lab_svg_aria', 'Critical vaccination coverage curve p_c versus vaccine efficacy VE at R0 {r0} and breakthrough case share comparison P(V|I) = {pvi}%')
-                .replace('{r0}', model.r0.toFixed(1))
-                .replace('{pvi}', model.pVGivenIPct.toFixed(1)),
-              viewBox: '0 0 ' + svgW + ' ' + svgH,
-              className: 'w-full h-auto rounded-xl border',
-              style: { background: svgBg, borderColor: svgGrid }
-            },
-              h('title', null, tr('stem.epidemic.vax_lab_svg_title', 'Critical Coverage p_c(VE) and Base-Rate Case Share')),
-              // Infeasible region VE < 1 - 1/R0
-              infeasX > cL && h('rect', { x: cL, y: cT, width: infeasX - cL, height: plotH, fill: isContrast ? '#330000' : 'rgba(239,68,68,0.12)' }),
-              // Grid lines
-              [0, 50, 100].map(function(yv) {
-                return h('g', { key: 'yg' + yv },
-                  h('line', { x1: cL, x2: cR, y1: yPc(yv), y2: yPc(yv), stroke: yv === 100 ? (isContrast ? '#ffff00' : '#dc2626') : svgGrid, strokeWidth: yv === 100 ? 1.5 : 0.75, strokeDasharray: yv === 100 ? '5,3' : undefined }),
-                  h('text', { x: cL - 6, y: yPc(yv) + 3.5, textAnchor: 'end', fill: svgInk, fontSize: 10 }, yv + '%')
-                );
-              }),
-              [20, 40, 60, 80, 100].map(function(xv) {
-                return h('text', { key: 'xg' + xv, x: xVe(xv), y: cB + 15, textAnchor: 'middle', fill: svgInk, fontSize: 10 }, xv + '%');
-              }),
-              h('text', { x: (cL + cR) / 2, y: svgH - 6, textAnchor: 'middle', fill: svgInk, fontSize: 10, fontWeight: 'bold' }, 'Vaccine Efficacy VE (%)'),
-              h('text', { x: cL, y: 18, fill: isContrast ? '#ffff00' : (isDark ? '#f87171' : '#b91c1c'), fontSize: 9.5, fontWeight: 'bold' }, 'Dashed line: 100% ceiling (shaded zone: impossible alone)'),
-              // p_c(VE) curve
-              curvePath && h('path', { d: curvePath, fill: 'none', stroke: isContrast ? '#00ff00' : '#0f766e', strokeWidth: 2.5 }),
-              // Current operating point (VE, v) with clean backdrop pill so label never collides with curve
-              h('circle', { cx: xVe(model.vePct), cy: yPc(model.covPct), r: 5.5, fill: model.herdAchieved ? '#16a34a' : '#ef4444', stroke: '#ffffff', strokeWidth: 1.8 }),
-              (function() {
-                var lblX = Math.min(cR - 54, Math.max(cL + 54, xVe(model.vePct)));
-                var lblY = yPc(model.covPct) < cT + 26 ? (yPc(model.covPct) + 20) : (yPc(model.covPct) - 11);
-                return h('g', null,
-                  h('rect', { x: lblX - 52, y: lblY - 10, width: 104, height: 14, rx: 3, fill: svgBg, opacity: 0.92 }),
-                  h('text', { x: lblX, y: lblY, textAnchor: 'middle', fill: svgInk, fontSize: 9.5, fontWeight: 'bold' }, 'You (' + model.vePct + '% VE, ' + model.covPct + '% v)')
-                );
-              })(),
-              // Right side: Base-Rate Bar Comparison (Population vs Cases)
-              h('text', { x: 515, y: 20, textAnchor: 'middle', fill: svgInk, fontSize: 10.5, fontWeight: 'bold' }, 'Base-Rate Comparison'),
-              // Population bar
-              h('text', { x: 430, y: 50, fill: svgInk, fontSize: 9.5, fontWeight: 'bold' }, 'Population: ' + model.covPct.toFixed(0) + '% Vax'),
-              h('rect', { x: 430, y: 58, width: 170, height: 22, rx: 4, fill: isContrast ? '#333333' : '#cbd5e1' }),
-              h('rect', { x: 430, y: 58, width: (170 * model.covPct / 100), height: 22, rx: 4, fill: isContrast ? '#00ff00' : '#2563eb' }),
-              // Case share bar
-              h('text', { x: 430, y: 112, fill: svgInk, fontSize: 9.5, fontWeight: 'bold' }, 'Cases P(V|I): ' + model.pVGivenIPct.toFixed(1) + '% Vax'),
-              h('rect', { x: 430, y: 120, width: 170, height: 22, rx: 4, fill: isContrast ? '#ff5555' : '#ef4444' }),
-              h('rect', { x: 430, y: 120, width: (170 * model.pVGivenIPct / 100), height: 22, rx: 4, fill: isContrast ? '#ffff00' : '#0f766e' }),
-              h('text', { x: 430, y: 162, fill: svgInk, fontSize: 9 }, 'Blue/Teal = Vaccinated · Red = Unvaccinated')
+            // Two pictures drawn at their real width (the old single 640-unit chart put 9 px text at about 5 px on a phone).
+            h('div', { 'data-epi-fig': 'vax-lab', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 14, alignItems: 'start' } },
+              h('div', { style: { minWidth: 0 } },
+                h(EpiFit, { React: React, name: 'vax-curve', max: 560, draw: function(w) {
+                  var ch = epiVaxCurveChart(model, w);
+                  var labelBelow = ch.point.y < ch.top + 26;
+                  return h('svg', { role: 'img', 'data-epi-vax-curve': 'true',
+                    'aria-label': tr('stem.epidemic.vax_lab_curve_aria', 'Coverage needed (p_c) against vaccine efficacy at R0 {r0}. Your settings: efficacy {ve}%, coverage {cov}%. Coverage needed at this efficacy: {pc}.')
+                      .replace('{r0}', model.r0.toFixed(1)).replace('{ve}', model.vePct.toFixed(0)).replace('{cov}', model.covPct.toFixed(0))
+                      .replace('{pc}', (Number.isFinite(model.pcPct) && model.pcPct <= 100) ? model.pcPct.toFixed(1) + '%' : tr('stem.epidemic.vax_lab_curve_over', 'more than 100%')),
+                    viewBox: '0 0 ' + ch.w + ' ' + ch.ht, style: { display: 'block', width: '100%', maxWidth: 560, height: 'auto', background: labFig.bg, border: '1px solid ' + labFig.grid, borderRadius: 12 } },
+                    h('title', null, tr('stem.epidemic.vax_lab_svg_title', 'Critical Coverage p_c(VE) and Base-Rate Case Share')),
+                    h('defs', null, epiHatch(h, 'epi-vax-nogo', labFig.bad, 7, 1.3)),
+                    h('g', { 'aria-hidden': 'true' },
+                      ch.noGoX > ch.padL && h('rect', { x: ch.padL, y: ch.top, width: ch.noGoX - ch.padL, height: ch.plotH, fill: 'url(#epi-vax-nogo)', opacity: 0.55 }),
+                      ch.yTicks.map(function(tk) {
+                        return h('g', { key: 'yg' + tk.pct },
+                          h('line', { x1: ch.padL, x2: ch.right, y1: tk.y, y2: tk.y, stroke: tk.pct === 100 ? labFig.warn : labFig.grid, strokeWidth: tk.pct === 100 ? 2 : 1, strokeDasharray: tk.pct === 100 ? '6 4' : undefined }),
+                          h('text', { x: ch.padL - 6, y: tk.y + 4.5, textAnchor: 'end', fill: labFig.ink, fontSize: 13 }, tk.pct + '%'));
+                      }),
+                      ch.xTicks.map(function(tk) { return h('text', { key: 'xg' + tk.pct, x: tk.x, y: ch.base + 17, textAnchor: tk.pct === 100 ? 'end' : 'middle', fill: labFig.ink, fontSize: 13 }, tk.pct + '%'); }),
+                      h('text', { x: 6, y: 17, fill: labFig.ink, fontSize: 13, fontWeight: 'bold' }, tr('stem.epidemic.vax_lab_axis_y', 'Coverage (% of people vaccinated)')),
+                      h('text', { x: (ch.padL + ch.right) / 2, y: ch.ht - 9, textAnchor: 'middle', fill: labFig.ink, fontSize: 13, fontWeight: 'bold' }, tr('stem.epidemic.vax_lab_axis_x', 'Vaccine efficacy (VE)')),
+                      ch.curve && h('path', { d: ch.curve, fill: 'none', stroke: labFig.accent, strokeWidth: 3, strokeLinejoin: 'round' }),
+                      epiMark(h, model.herdAchieved ? 'circle' : 'diamond', ch.point.x, ch.point.y, 6, model.herdAchieved ? labFig.good : labFig.bad, 'you', labFig.bg),
+                      h('text', { x: Math.max(ch.padL + 16, Math.min(ch.right - 16, ch.point.x)), y: labelBelow ? ch.point.y + 22 : ch.point.y - 11, textAnchor: 'middle', fill: labFig.ink, fontSize: 13, fontWeight: 'bold', stroke: labFig.bg, strokeWidth: 4, paintOrder: 'stroke', strokeLinejoin: 'round' }, tr('stem.epidemic.vax_lab_you', 'You'))
+                    )
+                  );
+                } }),
+                h('ul', { 'aria-hidden': 'true', style: { listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: 13 } },
+                  h('li', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                    h('svg', { viewBox: '0 0 26 10', width: 26, height: 10 }, h('line', { x1: 1, x2: 25, y1: 5, y2: 5, stroke: labFig.accent, strokeWidth: 3 })),
+                    tr('stem.epidemic.vax_lab_key_curve', 'Coverage needed (p_c)')),
+                  h('li', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                    h('svg', { viewBox: '0 0 26 10', width: 26, height: 10 }, h('line', { x1: 1, x2: 25, y1: 5, y2: 5, stroke: labFig.warn, strokeWidth: 2, strokeDasharray: '6 4' })),
+                    tr('stem.epidemic.vax_lab_key_ceiling', '100%: everyone is vaccinated')),
+                  h('li', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                    h('svg', { viewBox: '0 0 18 12', width: 18, height: 12 }, h('defs', null, epiHatch(h, 'epi-vax-nogo-key', labFig.bad, 5, 1.3)), h('rect', { x: 0.5, y: 0.5, width: 17, height: 11, fill: 'url(#epi-vax-nogo-key)', stroke: labFig.bad })),
+                    tr('stem.epidemic.vax_lab_key_nogo', 'Not possible with this vaccine alone')),
+                  h('li', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                    h('svg', { viewBox: '0 0 16 16', width: 16, height: 16 }, epiMark(h, model.herdAchieved ? 'circle' : 'diamond', 8, 8, 5.5, model.herdAchieved ? labFig.good : labFig.bad, 'k')),
+                    model.herdAchieved ? tr('stem.epidemic.vax_lab_key_you_ok', 'You: R_eff below 1') : tr('stem.epidemic.vax_lab_key_you_no', 'You: R_eff above 1'))
+                )
+              ),
+              h('div', { style: { minWidth: 0 } },
+                h(EpiFit, { React: React, name: 'vax-bars', max: 560, draw: function(w) {
+                  var bb = epiVaxBars(model, w);
+                  return h('svg', { role: 'img', 'data-epi-vax-bars': 'true',
+                    'aria-label': tr('stem.epidemic.vax_lab_bars_aria', 'Vaccinated share: {cov}% of the population and {pvi}% of the cases.').replace('{cov}', model.covPct.toFixed(0)).replace('{pvi}', model.pVGivenIPct.toFixed(1)),
+                    viewBox: '0 0 ' + bb.w + ' ' + bb.ht, style: { display: 'block', width: '100%', maxWidth: 560, height: 'auto', background: labFig.bg, border: '1px solid ' + labFig.grid, borderRadius: 12 } },
+                    h('defs', null, epiHatch(h, 'epi-vax-share', labFig.bg, 7, 1.8)),
+                    h('g', { 'aria-hidden': 'true' },
+                      bb.rows.map(function(row) {
+                        return h('g', { key: row.key },
+                          h('text', { x: bb.padL, y: row.labelY, fill: labFig.ink, fontSize: 13, fontWeight: 'bold' }, row.key === 'pop'
+                            ? tr('stem.epidemic.vax_lab_bar_pop', 'Population: {v}% vaccinated').replace('{v}', model.covPct.toFixed(0))
+                            : tr('stem.epidemic.vax_lab_bar_cases', 'Cases: {v}% vaccinated').replace('{v}', model.pVGivenIPct.toFixed(1))),
+                          h('rect', { x: bb.padL, y: row.y, width: bb.barW, height: bb.barH, rx: 4, fill: labFig.grid, stroke: labFig.border }),
+                          row.fill > 0 && h('rect', { x: bb.padL, y: row.y, width: row.fill, height: bb.barH, rx: 4, fill: labFig.blue }),
+                          row.fill > 0 && h('rect', { x: bb.padL, y: row.y, width: row.fill, height: bb.barH, rx: 4, fill: 'url(#epi-vax-share)', opacity: 0.55 }));
+                      })
+                    )
+                  );
+                } }),
+                h('ul', { 'aria-hidden': 'true', style: { listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: 13 } },
+                  h('li', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                    h('svg', { viewBox: '0 0 18 12', width: 18, height: 12 }, h('defs', null, epiHatch(h, 'epi-vax-share-key', labFig.bg, 5, 1.6)), h('rect', { x: 0.5, y: 0.5, width: 17, height: 11, fill: labFig.blue }), h('rect', { x: 0.5, y: 0.5, width: 17, height: 11, fill: 'url(#epi-vax-share-key)', opacity: 0.55 })),
+                    tr('stem.epidemic.vax_lab_key_vax', 'Striped: vaccinated')),
+                  h('li', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                    h('svg', { viewBox: '0 0 18 12', width: 18, height: 12 }, h('rect', { x: 0.5, y: 0.5, width: 17, height: 11, fill: labFig.grid, stroke: labFig.border })),
+                    tr('stem.epidemic.vax_lab_key_unvax', 'Plain: unvaccinated'))
+                )
+              )
             ),
             _epiSrTable(
               h,
@@ -4217,27 +5589,6 @@ window.StemLab = window.StemLab || {
         var model = computeFinalSizeAndDoubling(labR0, labS0, labPer, labCut);
         var scModel = computeFinalSizeAndDoubling(sc.r0, sc.s0Pct, sc.infectPeriod, sc.npiCutPct);
 
-        // SVG geometry for R_inf(R0) vs HIT(R0) overshoot curve
-        var svgW = 640, svgH = 230;
-        var pL = 54, pR = 612, pT = 34, pB = 190;
-        var pW = pR - pL, pH = pB - pT;
-        var xR = function(rv) { return pL + ((Math.min(6, Math.max(0.8, rv)) - 0.8) / 5.2) * pW; };
-        var yPct = function(pct) { return pB - (Math.min(100, Math.max(0, pct)) / 100) * pH; };
-        var rSamples = [];
-        for (var rs = 1.0; rs <= 6.01; rs += 0.2) {
-          var zS = solveKermackFinalSize(rs, labS0 / 100);
-          var finS = ((1 - labS0 / 100) + zS) * 100;
-          var hitS = rs > 1 ? (1 - 1 / rs) * 100 : 0;
-          rSamples.push({ r: rs, fin: finS, hit: hitS });
-        }
-        var finPath = 'M ' + rSamples.map(function(pt) { return xR(pt.r).toFixed(1) + ',' + yPct(pt.fin).toFixed(1); }).join(' L ');
-        var hitPath = 'M ' + rSamples.map(function(pt) { return xR(pt.r).toFixed(1) + ',' + yPct(pt.hit).toFixed(1); }).join(' L ');
-        var overshootPoly = 'M ' + rSamples.map(function(pt) { return xR(pt.r).toFixed(1) + ',' + yPct(pt.fin).toFixed(1); }).join(' L ') +
-          ' L ' + rSamples.slice().reverse().map(function(pt) { return xR(pt.r).toFixed(1) + ',' + yPct(Math.min(pt.fin, pt.hit)).toFixed(1); }).join(' L ') + ' Z';
-        var svgBg = isContrast ? '#000000' : (isDark ? '#0b1220' : '#f8fafc');
-        var svgInk = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#1e293b');
-        var svgGrid = isContrast ? '#666666' : (isDark ? '#334155' : '#cbd5e1');
-
         return h('section', {
           'data-epidemic-finalsize-lab': 'true',
           'aria-labelledby': 'epi-finalsize-lab-title',
@@ -4320,40 +5671,48 @@ window.StemLab = window.StemLab || {
           ),
           // Accessible SVG overshoot chart + sr-only table
           h('div', null,
-            h('svg', {
-              role: 'img',
-              'aria-label': tr('stem.epidemic.fs_lab_svg_aria', 'Kermack-McKendrick final epidemic size R infinity {rinf}% versus herd immunity threshold {hit}% with {over}% overshoot at R_int {rint}')
-                .replace('{rinf}', model.finalImmunePct.toFixed(1))
-                .replace('{hit}', model.hitPct.toFixed(1))
-                .replace('{over}', model.overshootPct.toFixed(1))
-                .replace('{rint}', model.rInt.toFixed(2)),
-              viewBox: '0 0 ' + svgW + ' ' + svgH,
-              className: 'w-full h-auto rounded-xl border',
-              style: { background: svgBg, borderColor: svgGrid }
-            },
-              h('title', null, tr('stem.epidemic.fs_lab_svg_title', 'Final Epidemic Size R_∞ and Overshoot Above Herd Immunity Threshold')),
-              [0, 25, 50, 75, 100].map(function(yv) {
-                return h('g', { key: 'fy' + yv },
-                  h('line', { x1: pL, x2: pR, y1: yPct(yv), y2: yPct(yv), stroke: svgGrid, strokeWidth: 0.75 }),
-                  h('text', { x: pL - 6, y: yPct(yv) + 3.5, textAnchor: 'end', fill: svgInk, fontSize: 10 }, yv + '%')
+            h('div', { 'data-epi-fig': 'fs-lab' },
+              h(EpiFit, { React: React, name: 'fs-chart', max: 720, draw: function(w) {
+                var ch = epiFinalSizeChart(model, labS0, w);
+                return h('svg', { role: 'img', 'data-epi-fs-chart': 'true',
+                  'aria-label': tr('stem.epidemic.fs_lab_svg_aria', 'Kermack-McKendrick final epidemic size R infinity {rinf}% versus herd immunity threshold {hit}% with {over}% overshoot at R_int {rint}')
+                    .replace('{rinf}', model.finalImmunePct.toFixed(1))
+                    .replace('{hit}', model.hitPct.toFixed(1))
+                    .replace('{over}', model.overshootPct.toFixed(1))
+                    .replace('{rint}', model.rInt.toFixed(2)),
+                  viewBox: '0 0 ' + ch.w + ' ' + ch.ht, style: { display: 'block', width: '100%', maxWidth: 720, height: 'auto', background: labFig.bg, border: '1px solid ' + labFig.grid, borderRadius: 12 } },
+                  h('title', null, tr('stem.epidemic.fs_lab_svg_title', 'Final Epidemic Size R_∞ and Overshoot Above Herd Immunity Threshold')),
+                  h('defs', null, epiHatch(h, 'epi-fs-gap', labFig.bad, 7, 1.2)),
+                  h('g', { 'aria-hidden': 'true' },
+                    ch.yTicks.map(function(tk) {
+                      return h('g', { key: 'fy' + tk.pct },
+                        h('line', { x1: ch.padL, x2: ch.right, y1: tk.y, y2: tk.y, stroke: labFig.grid, strokeWidth: 1 }),
+                        h('text', { x: ch.padL - 6, y: tk.y + 4.5, textAnchor: 'end', fill: labFig.ink, fontSize: 13 }, tk.pct + '%'));
+                    }),
+                    ch.xTicks.map(function(tk) { return h('text', { key: 'fx' + tk.r, x: tk.x, y: ch.base + 17, textAnchor: tk.r === 6 ? 'end' : 'middle', fill: labFig.ink, fontSize: 13 }, String(tk.r)); }),
+                    h('text', { x: 6, y: 17, fill: labFig.ink, fontSize: 13, fontWeight: 'bold' }, tr('stem.epidemic.fs_lab_axis_y', 'Share of the population')),
+                    h('text', { x: (ch.padL + ch.right) / 2, y: ch.ht - 9, textAnchor: 'middle', fill: labFig.ink, fontSize: 13, fontWeight: 'bold' }, tr('stem.epidemic.fs_lab_axis_x', 'R after interventions (R_int)')),
+                    h('path', { d: ch.gapPath, fill: 'url(#epi-fs-gap)', opacity: 0.5 }),
+                    h('path', { d: ch.hitPath, fill: 'none', stroke: labFig.warn, strokeWidth: 2.4, strokeDasharray: '7 4' }),
+                    h('path', { d: ch.finPath, fill: 'none', stroke: labFig.bad, strokeWidth: 3 }),
+                    ch.you && h('line', { x1: ch.you.x, x2: ch.you.x, y1: ch.you.hitY, y2: ch.you.finY, stroke: labFig.accent2, strokeWidth: 3 }),
+                    ch.you && epiMark(h, 'circle', ch.you.x, ch.you.finY, 5.5, labFig.bad, 'fin', labFig.bg),
+                    ch.you && epiMark(h, 'diamond', ch.you.x, ch.you.hitY, 5, labFig.warn, 'hit', labFig.bg),
+                    ch.you && h('text', { x: Math.max(ch.padL + 16, Math.min(ch.right - 16, ch.you.x)), y: Math.max(ch.top + 2, Math.min(ch.you.finY, ch.you.hitY) - 11), textAnchor: 'middle', fill: labFig.ink, fontSize: 13, fontWeight: 'bold', stroke: labFig.bg, strokeWidth: 4, paintOrder: 'stroke', strokeLinejoin: 'round' }, tr('stem.epidemic.vax_lab_you', 'You'))
+                  )
                 );
-              }),
-              [1, 2, 3, 4, 5, 6].map(function(rv) {
-                return h('text', { key: 'fx' + rv, x: xR(rv), y: pB + 15, textAnchor: 'middle', fill: svgInk, fontSize: 10 }, 'R=' + rv);
-              }),
-              // Shaded overshoot gap between R_inf and HIT
-              h('path', { d: overshootPoly, fill: isContrast ? 'rgba(255,255,0,0.22)' : 'rgba(239,68,68,0.16)' }),
-              h('path', { d: hitPath, fill: 'none', stroke: isContrast ? '#ffff00' : '#d97706', strokeWidth: 2, strokeDasharray: '6,4' }),
-              h('path', { d: finPath, fill: 'none', stroke: isContrast ? '#00ff00' : '#dc2626', strokeWidth: 2.6 }),
-              // Vertical overshoot segment at current R_int
-              model.rInt >= 0.8 && model.rInt <= 6 && h('line', {
-                x1: xR(model.rInt), x2: xR(model.rInt), y1: yPct(model.hitPct), y2: yPct(model.finalImmunePct),
-                stroke: isContrast ? '#ffffff' : '#7c3aed', strokeWidth: 2.5
-              }),
-              model.rInt >= 0.8 && model.rInt <= 6 && h('circle', { cx: xR(model.rInt), cy: yPct(model.finalImmunePct), r: 5, fill: '#dc2626', stroke: '#ffffff', strokeWidth: 1.6 }),
-              model.rInt >= 0.8 && model.rInt <= 6 && h('circle', { cx: xR(model.rInt), cy: yPct(model.hitPct), r: 4.5, fill: '#d97706', stroke: '#ffffff', strokeWidth: 1.4 }),
-              h('text', { x: pL, y: 18, fill: isContrast ? '#00ff00' : (isDark ? '#f87171' : '#b91c1c'), fontSize: 10, fontWeight: 'bold' }, 'Solid: Final Size R_∞ · Dashed: HIT (1 - 1/R) · Shaded: Overshoot'),
-              h('text', { x: (pL + pR) / 2, y: svgH - 6, textAnchor: 'middle', fill: svgInk, fontSize: 10, fontWeight: 'bold' }, 'Intervention-Adjusted Reproduction Number R_int')
+              } }),
+              h('ul', { 'aria-hidden': 'true', style: { listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: 13 } },
+                h('li', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                  h('svg', { viewBox: '0 0 34 12', width: 34, height: 12 }, h('line', { x1: 1, x2: 24, y1: 6, y2: 6, stroke: labFig.bad, strokeWidth: 3 }), epiMark(h, 'circle', 28, 6, 4, labFig.bad, 'k')),
+                  tr('stem.epidemic.fs_lab_key_fin', 'Final size (R_∞)')),
+                h('li', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                  h('svg', { viewBox: '0 0 34 12', width: 34, height: 12 }, h('line', { x1: 1, x2: 24, y1: 6, y2: 6, stroke: labFig.warn, strokeWidth: 2.4, strokeDasharray: '7 4' }), epiMark(h, 'diamond', 28, 6, 3.6, labFig.warn, 'k')),
+                  tr('stem.epidemic.fs_lab_key_hit', 'Herd threshold (1 - 1/R)')),
+                h('li', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                  h('svg', { viewBox: '0 0 18 12', width: 18, height: 12 }, h('defs', null, epiHatch(h, 'epi-fs-gap-key', labFig.bad, 5, 1.2)), h('rect', { x: 0.5, y: 0.5, width: 17, height: 11, fill: 'url(#epi-fs-gap-key)', stroke: labFig.bad })),
+                  tr('stem.epidemic.fs_lab_key_gap', 'Overshoot (the gap between them)'))
+              )
             ),
             _epiSrTable(
               h,
@@ -4616,7 +5975,8 @@ window.StemLab = window.StemLab || {
               h('span', { className: 'epi-telemetry-pill' }, 'R\u2080 ' + r0.toFixed(1)),
               h('span', { className: 'epi-telemetry-pill' }, 'R_eff ' + effR0.toFixed(2) + (effR0 < 1 ? ' ↓' : ' ↑')),
               h('span', { className: 'epi-telemetry-pill' }, 'HIT ' + (herdApplies ? herdThresh.toFixed(0) + '%' : 'n/a')),
-              h('span', { className: 'epi-telemetry-pill' }, 'Peak ' + peakI.toFixed(1) + '%'),
+              // Only tabs that compute a curve have a peak. Elsewhere this pill read "Peak 0.0%", a made-up zero.
+              activeData.length > 0 && h('span', { className: 'epi-telemetry-pill', 'data-epi-peak-pill': 'true' }, 'Peak ' + peakI.toFixed(1) + '%'),
               h('span', { className: 'epi-telemetry-pill', style: { borderColor: 'rgba(251,191,36,0.55)', color: '#fde68a' } },
                 '\uD83C\uDFC6 ' + Object.keys((d.badges && typeof d.badges === 'object' && !Array.isArray(d.badges)) ? d.badges : {}).length + '/' + EPI_BADGES.length)
             )
@@ -4660,7 +6020,7 @@ window.StemLab = window.StemLab || {
                 [
                   { label: 'R0', value: r0.toFixed(1) },
                   { label: 'Vaccinated', value: Math.round(vaccRate) + '%' },
-                  { label: 'Peak day', value: String(peakDay || 0) },
+                  { label: 'Peak day', value: activeData.length > 0 ? String(peakDay || 0) : '—' },
                   { label: 'Library', value: showFullEpiNav ? 'Expanded' : 'Core' }
                 ].map(function(card) {
                   return h('div', { key: card.label, style: { padding: 9, borderRadius: 10, background: 'rgba(15,23,42,0.42)', border: '1px solid rgba(199,210,254,0.16)' } },
@@ -4787,10 +6147,23 @@ window.StemLab = window.StemLab || {
             h('strong', { style: { color: '#0369a1' } }, 'Goal: '),
             __alloT('stem.epidemic.find_vaccination_and_behavior_settings', 'find settings that keep the peak Infected curve below the hospital threshold, or drive the initial R-effective below 1. Disease presets load illustrative parameter estimates; real values vary across settings, variants, immunity, and time. Raise immunity until the Herd Threshold readout flips to Achieved.')
           ),
-          h('div', { role: 'note', style: { padding: '10px 12px', borderRadius: 10, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(217,119,6,0.35)', color: ctx.isContrast ? '#fde68a' : '#78350f', fontSize: 11.5, lineHeight: 1.5 } },
-            h('strong', null, 'Model boundary: '),
-            'This deterministic, closed-population SIR model assumes homogeneous mixing, lasting recovery, no births or deaths, and immediate complete immunity for the vaccinated percentage. Presets are teaching estimates, not forecasts or medical guidance.'
-          ),
+          // Town stage: the population picture, its linked chart and the sliders that drive both
+          renderTownStage('sir', h('div', { className: 'space-y-3' },
+            h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wide' }, __alloT('stem.epidemic.parameters', 'Parameters')),
+            slider('R\u2080 (Basic Reproduction Number)', r0, 0.5, 12, 0.1, 'r0', function(v) { return v.toFixed(1); }),
+            slider('Vaccination Rate (%)', vaccRate, 0, 95, 1, 'vaccRate', function(v) { return v + '%'; }),
+            slider('Infectious Period (days)', infectPeriod, 2, 30, 1, 'infectPeriod'),
+            moreSettings(h('div', { className: 'space-y-3' },
+              slider('Simulation horizon (days)', simDays, 30, 730, 30, 'simDays', function(v) { return v + 'd'; }),
+              slider('Population', popSize, 1000, 10000000, 1000, 'popSize', fmtNum),
+              slider('Initial infected (%)', initialInfectedPct, 0.01, 5, 0.01, 'initialInfectedPct', function(v) { return v.toFixed(2) + '%'; })
+            )),
+            h('p', { className: 'text-[0.6875rem] text-slate-600 leading-relaxed' }, 'The pictures and curves update live as settings change. Record stores this exact setup for comparison and learning evidence.'),
+            h('button', { type: 'button', 'aria-label': __alloT('stem.epidemic.a11y_record_current_live_sir_setup', 'Record current live SIR setup'), onClick: runSim, className: 'w-full py-2 text-sm font-bold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-all motion-reduce:transition-none shadow-md' }, '\uD83D\uDCCC Record current setup'),
+            sirRunNote && h('div', { role: 'status', 'aria-live': 'polite', style: { padding: 10, borderRadius: 9, background: sirRunNote.initialEffectiveR < 1 ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.10)', border: '1px solid ' + (sirRunNote.initialEffectiveR < 1 ? 'rgba(5,150,105,0.38)' : 'rgba(220,38,38,0.32)'), color: '#334155', fontSize: 11.5, lineHeight: 1.5 } },
+              h('strong', { style: { color: sirRunNote.initialEffectiveR < 1 ? '#047857' : '#b91c1c' } }, sirRunNote.initialEffectiveR < 1 ? 'Last run initially declined. ' : 'Last run initially grew. '),
+              'Initial R-effective is ' + sirRunNote.initialEffectiveR.toFixed(2) + '. Peak active infection is ' + sirRunNote.peak.toFixed(1) + '% on day ' + sirRunNote.day + '; the attack rate is ' + sirRunNote.attackRate.toFixed(1) + '%.')
+          )),
           // Live Compartmental Flow Diagram & Quick Investigative Scenarios
           h('div', { className: glassCard + ' space-y-3', 'data-epidemic-flow-stage': 'true' },
             h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
@@ -4798,7 +6171,15 @@ window.StemLab = window.StemLab || {
               h('span', { className: 'text-xs font-mono font-bold', style: { color: epInkOnWhite(effR0 < 1 ? '#16a34a' : '#dc2626') } },
                 'R_eff = ' + effR0.toFixed(2) + (effR0 < 1 ? ' (Contained < 1.0)' : ' (Spreading > 1.0)'))
             ),
-              h('svg', { viewBox: '0 0 620 76', className: 'w-full h-auto block', 'aria-hidden': 'true', focusable: 'false' },
+              h(EpiFit, { React: React, name: 'sir-flow', max: 900, draw: function(flowW) {
+              if (flowW < 520) {
+                return epiFlowNarrow(h, { width: flowW, contrast: ctx.isContrast, rates: ['\u03B2=' + beta.toFixed(2), '\u03B3=' + gamma.toFixed(2)], boxes: [
+                  { name: 'Susceptible', lines: ['(S)', Math.max(0, 100 - vaccRate - initialInfectedPct).toFixed(1) + '% start'] },
+                  { name: 'Infected (I)', lines: ['Peak ' + peakI.toFixed(1) + '%', 'day ' + peakDay] },
+                  { name: 'Recovered', lines: ['(R) ' + vaccRate + '% vax', '\u2192 ' + (sirData.length ? sirData[sirData.length - 1].R.toFixed(0) : vaccRate) + '%'] }
+                ] });
+              }
+              return h('svg', { viewBox: '0 0 620 76', className: 'w-full h-auto block', 'aria-hidden': 'true', focusable: 'false' },
                 !ctx.isContrast && h('defs', null,
                   h('linearGradient', { id: 'epi-flow-s', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
                     h('stop', { offset: '0%', stopColor: '#eff6ff' }), h('stop', { offset: '100%', stopColor: '#dbeafe' })
@@ -4834,7 +6215,8 @@ window.StemLab = window.StemLab || {
                 h('rect', { x: 464, y: 12, width: 148, height: 52, rx: 10, fill: ctx.isContrast ? '#000' : 'url(#epi-flow-r)', stroke: '#16a34a', strokeWidth: 2 }),
                 h('text', { x: 538, y: 32, textAnchor: 'middle', fill: ctx.isContrast ? '#ffffff' : '#14532d', fontSize: 12, fontWeight: 'bold' }, 'Recovered (R)'),
                 h('text', { x: 538, y: 50, textAnchor: 'middle', fill: ctx.isContrast ? '#ffff00' : '#15803d', fontSize: 11, fontWeight: 'bold' }, vaccRate + '% vax → ' + (sirData.length ? sirData[sirData.length - 1].R.toFixed(0) : vaccRate) + '%')
-              ),
+              );
+              } }),
             h('div', { className: 'flex flex-wrap items-center gap-1.5', 'data-epidemic-quick-scenarios': 'true' },
               h('span', { className: 'text-[0.6875rem] font-bold uppercase tracking-wide text-slate-600 mr-1' }, __alloT('stem.epidemic.try_scenario', 'Try regime:')),
               [
@@ -4851,29 +6233,20 @@ window.StemLab = window.StemLab || {
               })
             )
           ),
-          // Sliders
-          h('div', { className: glassCard + ' space-y-3' },
-            h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wide' }, __alloT('stem.epidemic.parameters', 'Parameters')),
-            slider('R\u2080 (Basic Reproduction Number)', r0, 0.5, 12, 0.1, 'r0', function(v) { return v.toFixed(1); }),
-            slider('Vaccination Rate (%)', vaccRate, 0, 95, 1, 'vaccRate', function(v) { return v + '%'; }),
-            slider('Infectious Period (days)', infectPeriod, 2, 30, 1, 'infectPeriod'),
-            slider('Simulation horizon (days)', simDays, 30, 730, 30, 'simDays', function(v) { return v + 'd'; }),
-            slider('Population', popSize, 1000, 10000000, 1000, 'popSize', fmtNum),
-            slider('Initial infected (%)', initialInfectedPct, 0.01, 5, 0.01, 'initialInfectedPct', function(v) { return v.toFixed(2) + '%'; }),
-            h('p', { className: 'text-[0.6875rem] text-slate-600 leading-relaxed' }, 'The curves and statistics above update live as settings change. Record stores this exact setup for comparison and learning evidence.'),
-            h('button', { type: 'button', 'aria-label': __alloT('stem.epidemic.a11y_record_current_live_sir_setup', 'Record current live SIR setup'), onClick: runSim, className: 'w-full py-2 text-sm font-bold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-all motion-reduce:transition-none shadow-md' }, '\uD83D\uDCCC Record current setup'),
-            h('div', { className: 'flex flex-wrap items-center gap-2' },
-              h('button', { type: 'button', onClick: runStochasticEnsemble, className: 'px-3 py-1.5 text-[0.6875rem] font-bold rounded-lg bg-rose-100 text-rose-800' }, stochasticSummary ? '↻ Re-run stochastic ensemble' : '🎲 Run 24 stochastic runs'),
-              stochasticSummary && h('span', { className: 'text-[0.6875rem] text-slate-600' }, 'Shaded band: middle 80% of ' + stochasticSummary.runs + ' seeded runs.')
-            ),
-            sirRunNote && h('div', { role: 'status', 'aria-live': 'polite', style: { padding: 10, borderRadius: 9, background: sirRunNote.initialEffectiveR < 1 ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.10)', border: '1px solid ' + (sirRunNote.initialEffectiveR < 1 ? 'rgba(5,150,105,0.38)' : 'rgba(220,38,38,0.32)'), color: '#334155', fontSize: 11.5, lineHeight: 1.5 } },
-              h('strong', { style: { color: sirRunNote.initialEffectiveR < 1 ? '#047857' : '#b91c1c' } }, sirRunNote.initialEffectiveR < 1 ? 'Last run initially declined. ' : 'Last run initially grew. '),
-              'Initial R-effective is ' + sirRunNote.initialEffectiveR.toFixed(2) + '. Peak active infection is ' + sirRunNote.peak.toFixed(1) + '% on day ' + sirRunNote.day + '; the attack rate is ' + sirRunNote.attackRate.toFixed(1) + '%.')
+          h('div', { role: 'note', style: { padding: '10px 12px', borderRadius: 10, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(217,119,6,0.35)', color: ctx.isContrast ? '#fde68a' : '#78350f', fontSize: 11.5, lineHeight: 1.5 } },
+            h('strong', null, 'Model boundary: '),
+            'This deterministic, closed-population SIR model assumes homogeneous mixing, lasting recovery, no births or deaths, and immediate complete immunity for the vaccinated percentage. Presets are teaching estimates, not forecasts or medical guidance.'
           ),
           historySimulationNote && h('div', { role: 'note', className: glassCard + ' text-xs text-slate-700' }, historySimulationNote),
           // Chart
           h('div', { className: glassCard },
-            h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wide mb-2' }, __alloT('stem.epidemic.sir_curves', 'SIR Curves')),
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
+              h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wide m-0' }, __alloT('stem.epidemic.sir_curves', 'SIR Curves')),
+              h('div', { className: 'flex flex-wrap items-center gap-2' },
+                h('button', { type: 'button', onClick: runStochasticEnsemble, className: 'px-3 py-1.5 text-[0.6875rem] font-bold rounded-lg bg-rose-100 text-rose-800' }, stochasticSummary ? '↻ Re-run stochastic ensemble' : '🎲 Run 24 stochastic runs'),
+                stochasticSummary && h('span', { className: 'text-xs text-slate-600' }, epiFill(__alloT('stem.epidemic.ensemble_note', 'Thin lines: {k} runs with chance. Shaded band: the middle 80% of them. In a big population they nearly overlap, because luck evens out. Try a Population of 1,000 (More settings).'), { k: stochasticSummary.runs }))
+              )
+            ),
             renderSVGChart(sirData, ['S', 'I', 'R'], 700, 280, lastRunData, stochasticSummary ? stochasticSummary.data : null)
           ),
           // Stats
@@ -4891,8 +6264,15 @@ window.StemLab = window.StemLab || {
               );
             })
           ),
-          // Particle sim
-          h('div', { className: glassCard },
+          // Particle sim (older picture; kept behind one disclosure)
+          h('details', { className: glassCard, 'data-epi-disclosure': 'true', 'data-epi-particle-view': 'true', open: !!d.showParticleView || particleRunning,
+            onToggle: function(e) {
+              var isOpen = !!(e && e.currentTarget && e.currentTarget.open);
+              if (isOpen === (!!d.showParticleView || particleRunning)) return;
+              if (isOpen) upd('showParticleView', true); else updMulti({ showParticleView: false, particleRunning: false });
+            } },
+            h('summary', { className: 'text-xs font-bold text-slate-700 cursor-pointer' }, __alloT('stem.epidemic.particle_view_summary', 'Moving dots view (older picture)')),
+            h('p', { role: 'note', className: 'text-xs text-slate-600 leading-relaxed mt-2 mb-2' }, __alloT('stem.epidemic.particle_view_note', 'This older picture is not matched to the sliders. Dots pass it on when they drift close together, so how far it spreads depends on how crowded the box is (screen width and the Population slider) more than on R\u2080. For a picture that follows the sliders, use the town at the top.')),
             h('div', { className: 'flex items-center justify-between mb-2' },
               h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wide' }, __alloT('stem.epidemic.particle_simulation', 'Particle Simulation')),
               h('button', {
@@ -4949,18 +6329,20 @@ window.StemLab = window.StemLab || {
         // SEIR TAB
         // ═══════════════════════════════════════════
         tab === 'seir' && h('div', { className: 'space-y-4' },
-          h('div', { className: glassCard + ' space-y-3' },
+          renderTownStage('seir', h('div', { className: 'space-y-3' },
             h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wide' }, __alloT('stem.epidemic.seir_parameters', 'SEIR Parameters')),
             slider('R\u2080', r0, 0.5, 12, 0.1, 'r0', function(v) { return v.toFixed(1); }),
             slider('Vaccination Rate (%)', vaccRate, 0, 95, 1, 'vaccRate', function(v) { return v + '%'; }),
             slider('Infectious Period (days)', infectPeriod, 2, 30, 1, 'infectPeriod'),
-            slider('Simulation horizon (days)', simDays, 30, 730, 30, 'simDays', function(v) { return v + 'd'; }),
             slider('Latent Period (days)', latentPeriod, 1, 21, 1, 'latentPeriod'),
-            slider('Population', popSize, 1000, 10000000, 1000, 'popSize', fmtNum),
-            slider('Initial infected (%)', initialInfectedPct, 0.01, 5, 0.01, 'initialInfectedPct', function(v) { return v.toFixed(2) + '%'; }),
+            moreSettings(h('div', { className: 'space-y-3' },
+              slider('Simulation horizon (days)', simDays, 30, 730, 30, 'simDays', function(v) { return v + 'd'; }),
+              slider('Population', popSize, 1000, 10000000, 1000, 'popSize', fmtNum),
+              slider('Initial infected (%)', initialInfectedPct, 0.01, 5, 0.01, 'initialInfectedPct', function(v) { return v.toFixed(2) + '%'; })
+            )),
             h('p', { className: 'text-[0.6875rem] text-slate-600 leading-relaxed' }, 'The SEIR curves update live. Record stores the current parameters as a comparison setup.'),
             h('button', { type: 'button', 'aria-label': __alloT('stem.epidemic.a11y_record_current_live_seir_setup', 'Record current live SEIR setup'), onClick: runSim, className: 'w-full py-2 text-sm font-bold bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-all motion-reduce:transition-none shadow-md' }, '\uD83D\uDCCC Record current SEIR setup')
-          ),
+          )),
           h('div', { className: glassCard },
             h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wide mb-2' }, __alloT('stem.epidemic.seir_curves', 'SEIR Curves')),
             renderSVGChart(seirData, ['S', 'E', 'I', 'R'], 700, 280, lastRunData)
@@ -5012,7 +6394,7 @@ window.StemLab = window.StemLab || {
               'Explore how R\u2080 affects epidemic dynamics. Add comparisons to the table below.',
               'Systematically vary R\u2080 and observe effects on peak prevalence, total attack rate, and herd immunity threshold.'))
           ),
-          h('div', { className: glassCard + ' space-y-3' },
+          renderTownStage('r0', h('div', { className: 'space-y-3' },
             slider('R\u2080', r0, 0.5, 18, 0.1, 'r0', function(v) { return v.toFixed(1); }),
             slider('Vaccination (%)', vaccRate, 0, 95, 1, 'vaccRate', function(v) { return v + '%'; }),
             slider('Infectious Period', infectPeriod, 2, 30, 1, 'infectPeriod'),
@@ -5021,36 +6403,46 @@ window.StemLab = window.StemLab || {
               h('button', { type: 'button', onClick: function() { runSim(); addR0Comparison(); }, className: 'flex-1 py-2 text-sm font-bold bg-teal-700 text-white rounded-xl hover:bg-teal-700 transition-all motion-reduce:transition-none' }, __alloT('stem.epidemic.add_to_comparison', '+ Add to Comparison')),
               h('button', { type: 'button', 'aria-label': __alloT('stem.epidemic.clear', 'Clear'), onClick: function() { upd('r0Compared', []); }, className: 'px-3 py-2 text-sm font-bold bg-slate-100 text-slate-600 rounded-xl' }, __alloT('stem.epidemic.clear_2', 'Clear'))
             )
-          ),
+          )),
           // R0 Visual Scale (unclipped inline SVG gauge)
           h('div', { className: glassCard },
             h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase mb-2' }, __alloT('stem.epidemic.r_danger_scale', 'R\u2080 Danger Scale')),
+            // Five named bands of equal width. The old bar was one straight 0-18 line with five evenly
+            // spaced names under it, so the marker for a "Moderate" disease sat under "Dies out".
             (function() {
-              var markerX = Math.max(16, Math.min(444, 16 + Math.min(1, r0 / 18) * 428));
-              var labelX = Math.max(44, Math.min(416, markerX));
-              return h('svg', { viewBox: '0 0 460 54', className: 'w-full h-auto block', 'aria-hidden': 'true', focusable: 'false' },
-                h('defs', null,
-                  h('linearGradient', { id: 'epi-r0-grad', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-                    h('stop', { offset: '0%', stopColor: '#22c55e' }),
-                    h('stop', { offset: '20%', stopColor: '#84cc16' }),
-                    h('stop', { offset: '45%', stopColor: '#f59e0b' }),
-                    h('stop', { offset: '75%', stopColor: '#ef4444' }),
-                    h('stop', { offset: '100%', stopColor: '#b91c1c' })
-                  )
-                ),
-                h('text', { x: labelX, y: 13, textAnchor: 'middle', fill: ctx.isContrast ? '#ffff00' : '#0f172a', fontSize: 11, fontWeight: 'bold' }, 'R\u2080 = ' + r0.toFixed(1)),
-                h('rect', { x: 16, y: 20, width: 428, height: 18, rx: 9, fill: 'url(#epi-r0-grad)', stroke: ctx.isContrast ? '#ffffff' : 'rgba(15,23,42,0.2)', strokeWidth: 1 }),
-                h('line', { x1: markerX, y1: 17, x2: markerX, y2: 41, stroke: ctx.isContrast ? '#00ff00' : '#0f172a', strokeWidth: 3, strokeLinecap: 'round' }),
-                h('circle', { cx: markerX, cy: 29, r: 5, fill: '#ffffff', stroke: '#0f172a', strokeWidth: 2 })
+              var figT = epiFigTheme(epidemicIsHighContrast() ? 'contrast' : 'light');
+              var bandNames = [__alloT('stem.epidemic.dies_out_1', 'Dies out (<1)'), __alloT('stem.epidemic.low_1_2', 'Low (1-2)'), __alloT('stem.epidemic.moderate_2_4', 'Moderate (2-4)'), __alloT('stem.epidemic.high_4_8', 'High (4-8)'), __alloT('stem.epidemic.extreme_8', 'Extreme (>8)')];
+              var bandNow = epiR0Scale(r0, 340).index;
+              return h('div', { 'data-epi-fig': 'r0-scale', 'data-epi-r0-band': bandNow },
+                h(EpiFit, { React: React, name: 'r0-scale', max: 720, draw: function(w) {
+                  var sc = epiR0Scale(r0, w);
+                  return h('svg', { viewBox: '0 0 ' + sc.w + ' ' + sc.ht, role: 'img',
+                    'aria-label': epiFill(__alloT('stem.epidemic.r0_scale_aria', 'R\u2080 scale from 0 to 18. R\u2080 is {r}. Band: {band}.'), { r: r0.toFixed(1), band: bandNames[sc.index] }),
+                    style: { display: 'block', width: '100%', maxWidth: 720, height: 'auto' } },
+                    h('defs', null, [1, 2, 3, 4].map(function(i) { return epiHatch(h, 'epi-r0-band-' + i, figT.hatch, 14 - i * 2.5, 1.2); })),
+                    h('g', { 'aria-hidden': 'true' },
+                      sc.bands.map(function(b, i) {
+                        return h('g', { key: 'b' + i },
+                          h('rect', { x: b.x, y: sc.barY, width: b.w, height: sc.barH, fill: figT.bands[i], stroke: figT.border, strokeWidth: 1 }),
+                          i > 0 && h('rect', { x: b.x, y: sc.barY, width: b.w, height: sc.barH, fill: 'url(#epi-r0-band-' + i + ')', opacity: 0.6 }),
+                          i === sc.index && h('rect', { x: b.x + 1.5, y: sc.barY + 1.5, width: b.w - 3, height: sc.barH - 3, fill: 'none', stroke: figT.ink, strokeWidth: 3 }));
+                      }),
+                      sc.ticks.map(function(tk, i) {
+                        return h('text', { key: 't' + i, x: tk.x, y: sc.barY + sc.barH + 18, textAnchor: i === 0 ? 'start' : (i === sc.ticks.length - 1 ? 'end' : 'middle'), fontSize: 13, fill: figT.soft }, String(tk.value) + (i === sc.ticks.length - 1 ? '+' : ''));
+                      }),
+                      h('text', { x: sc.labelX, y: 15, textAnchor: 'middle', fontSize: 13.5, fontWeight: 700, fill: figT.ink }, 'R\u2080 = ' + r0.toFixed(1) + ' \u00B7 ' + bandNames[sc.index]),
+                      h('line', { x1: sc.x, x2: sc.x, y1: 24, y2: sc.barY + sc.barH + 3, stroke: figT.ink, strokeWidth: 3, strokeLinecap: 'round' }),
+                      h('polygon', { points: [sc.x - 7, 20, sc.x + 7, 20, sc.x, 33].map(epiR1).join(' '), fill: figT.ink })
+                    )
+                  );
+                } }),
+                h('ul', { style: { listStyle: 'none', margin: '2px 0 0', padding: '0 14px', maxWidth: 720, display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', fontSize: 12, lineHeight: 1.25, textAlign: 'center', color: figT.soft } },
+                  bandNames.map(function(name, i) {
+                    return h('li', { key: 'bn' + i, style: i === bandNow ? { fontWeight: 800, color: figT.ink } : undefined }, name);
+                  })
+                )
               );
-            })(),
-            h('div', { className: 'flex justify-between text-[0.6875rem] text-slate-600 mt-1' },
-              h('span', null, __alloT('stem.epidemic.dies_out_1', 'Dies out (<1)')),
-              h('span', null, __alloT('stem.epidemic.low_1_2', 'Low (1-2)')),
-              h('span', null, __alloT('stem.epidemic.moderate_2_4', 'Moderate (2-4)')),
-              h('span', null, __alloT('stem.epidemic.high_4_8', 'High (4-8)')),
-              h('span', null, __alloT('stem.epidemic.extreme_8', 'Extreme (>8)'))
-            )
+            })()
           ),
           // Comparison table
           r0Compared.length > 0 && h('div', { className: glassCard },
@@ -5100,47 +6492,91 @@ window.StemLab = window.StemLab || {
               'Explore how vaccination rate affects herd immunity, R_effective, and peak infection.',
               'Analyze the relationship between vaccine coverage, effective reproduction number, and epidemic final size. Find the critical vaccination threshold p_c = 1 - 1/R\u2080.'))
           ),
-          h('div', { className: glassCard + ' space-y-3' },
+          renderTownStage('vacc', h('div', { className: 'space-y-3' },
             slider('R\u2080', r0, 0.5, 12, 0.1, 'r0', function(v) { return v.toFixed(1); }),
             slider('Vaccination Rate', vaccRate, 0, 95, 1, 'vaccRate', function(v) { return v + '%'; }),
             slider('Infectious Period', infectPeriod, 2, 30, 1, 'infectPeriod'),
             slider('Simulation horizon (days)', simDays, 30, 730, 30, 'simDays', function(v) { return v + 'd'; }),
             h('p', { className: 'text-[0.6875rem] text-slate-600 leading-relaxed' }, 'Vaccination results update live. Record stores this setup for comparison.'),
             h('button', { type: 'button', 'aria-label': __alloT('stem.epidemic.a11y_record_current_live_vaccination_setup', 'Record current live vaccination setup'), onClick: runSim, className: 'w-full py-2 text-sm font-bold bg-teal-700 text-white rounded-xl hover:bg-teal-700 transition-all motion-reduce:transition-none shadow-md' }, '\uD83D\uDCCC Record vaccination setup')
-          ),
+          )),
           // Herd immunity visual (unclipped inline SVG threshold bar)
           h('div', { className: glassCard },
             h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase mb-2' }, __alloT('stem.epidemic.herd_immunity_status', 'Herd Immunity Status')),
             (function() {
-              var fillW = Math.max(0, Math.min(428, (Math.min(100, vaccRate) / 100) * 428));
-              var threshX = Math.max(16, Math.min(444, 16 + (Math.min(100, herdThresh) / 100) * 428));
-              var threshLabelX = Math.max(58, Math.min(402, threshX));
-              var achieved = herdApplies && vaccRate >= herdThresh && herdThresh > 0;
-              return h('svg', { viewBox: '0 0 460 52', className: 'w-full h-auto block', 'aria-hidden': 'true', focusable: 'false' },
-                !ctx.isContrast && h('defs', null,
-                  h('linearGradient', { id: 'epi-herd-fill-ok', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-                    h('stop', { offset: '0%', stopColor: '#10b981' }), h('stop', { offset: '100%', stopColor: '#22c55e' })
-                  ),
-                  h('linearGradient', { id: 'epi-herd-fill-wait', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-                    h('stop', { offset: '0%', stopColor: '#3b82f6' }), h('stop', { offset: '100%', stopColor: '#2563eb' })
-                  )
+              var hc = epidemicIsHighContrast();
+              var figT = epiFigTheme(hc ? 'contrast' : 'light');
+              var palT = epiTownPalette(hc);
+              var people = epiHerdPeople(r0, effR0);
+              var reached = herdApplies && vaccRate >= herdThresh && herdThresh > 0;
+              var statusText = !herdApplies
+                ? 'Vector-borne \u2014 this threshold does not apply'
+                : (reached ? '\uD83D\uDEE1\uFE0F Herd Immunity Achieved!' : 'Need ' + Math.max(0, herdThresh - vaccRate).toFixed(0) + '% more');
+              var say = { fontSize: 13, lineHeight: 1.5, color: figT.ink, margin: '2px 0 0' };
+              // The threshold in whole people. Shown only where the formula applies (not for a mosquito-borne preset)
+              // and where the people can be drawn one by one.
+              var peopleBlock = (herdApplies && people.drawable && people.contacts > 0) ? h('div', { 'data-epi-fig': 'herd-people', 'data-epi-herd-new': people.newCases, 'data-epi-herd-blocked': people.blocked, style: { marginBottom: 12 } },
+                h('p', { style: { fontSize: 13, fontWeight: 800, color: figT.ink, margin: '0 0 4px' } }, __alloT('stem.epidemic.herd_people_title', 'The threshold in people: follow 10 sick people')),
+                h(EpiFit, { React: React, name: 'herd-people', max: 560, draw: function(w) {
+                  var lay = epiHerdPeopleLayout(people, w);
+                  return h('svg', { viewBox: '0 0 ' + lay.w + ' ' + lay.ht, role: 'img',
+                    'aria-label': epiFill(__alloT('stem.epidemic.herd_people_aria', '10 sick people reach {n} people. {m} of them are protected and do not catch it. {k} catch it.'), { n: people.contacts, m: people.blocked, k: people.newCases }),
+                    style: { display: 'block', width: '100%', maxWidth: 560, height: 'auto', background: palT.panel, border: '1px solid ' + palT.border, borderRadius: 10 } },
+                    h('g', { 'aria-hidden': 'true' },
+                      h('text', { x: lay.pad, y: 15, fontSize: 13, fontWeight: 700, fill: palT.ink }, __alloT('stem.epidemic.herd_people_row_sick', '10 sick people')),
+                      lay.sick.map(function(p, i) { return epiTownGlyph(h, EPI_ST_I, p.x, p.y, 6, palT, 's' + i); }),
+                      h('text', { x: lay.pad, y: lay.topB - 8, fontSize: 13, fontWeight: 700, fill: palT.ink }, epiFill(__alloT('stem.epidemic.herd_people_row_reach', 'The {n} people they reach'), { n: people.contacts })),
+                      lay.contacts.map(function(p, i) { return epiTownGlyph(h, p.caught ? EPI_ST_I : EPI_ST_V, p.x, p.y - (p.caught ? 0 : 1), 6, palT, 'c' + i); })
+                    )
+                  );
+                } }),
+                h('ul', { 'aria-hidden': 'true', style: { listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: 13, color: figT.ink } },
+                  h('li', { style: { display: 'flex', alignItems: 'center', gap: 5 } },
+                    h('svg', { viewBox: '0 0 20 20', width: 18, height: 18 }, epiTownGlyph(h, EPI_ST_I, 10, 9.5, 7, palT, 'g')),
+                    epiFill(__alloT('stem.epidemic.herd_people_key_caught', 'Catches it ({k})'), { k: people.newCases })),
+                  h('li', { style: { display: 'flex', alignItems: 'center', gap: 5 } },
+                    h('svg', { viewBox: '0 0 20 20', width: 18, height: 18 }, epiTownGlyph(h, EPI_ST_V, 10, 9.5, 7, palT, 'g')),
+                    epiFill(__alloT('stem.epidemic.herd_people_key_blocked', 'Protected, does not catch it ({m})'), { m: people.blocked }))
                 ),
-                herdThresh > 0 && herdThresh < 100 && h('text', { x: threshLabelX, y: 13, textAnchor: 'middle', fill: ctx.isContrast ? '#ffff00' : '#b91c1c', fontSize: 11, fontWeight: 'bold' }, 'Threshold: ' + herdThresh.toFixed(0) + '%'),
-                achieved && !ctx.isContrast && h('rect', { x: 13, y: 17, width: fillW + 6, height: 24, rx: 12, fill: '#22c55e', opacity: 0.22 }),
-                h('rect', { x: 16, y: 20, width: 428, height: 18, rx: 9, fill: ctx.isContrast ? '#1e293b' : '#e2e8f0', stroke: ctx.isContrast ? '#ffffff' : '#cbd5e1', strokeWidth: 1 }),
-                fillW > 0 && h('rect', { x: 16, y: 20, width: fillW, height: 18, rx: 9, fill: ctx.isContrast ? (achieved ? '#16a34a' : '#2563eb') : (achieved ? 'url(#epi-herd-fill-ok)' : 'url(#epi-herd-fill-wait)') }),
-                herdThresh > 0 && herdThresh < 100 && !ctx.isContrast && h('line', { x1: threshX, y1: 16, x2: threshX, y2: 42, stroke: '#ef4444', strokeWidth: 6, opacity: 0.2 }),
-                herdThresh > 0 && herdThresh < 100 && h('line', { x1: threshX, y1: 17, x2: threshX, y2: 41, stroke: '#dc2626', strokeWidth: 2.5, strokeDasharray: '3 2' })
+                h('p', { style: say }, epiFill(__alloT('stem.epidemic.herd_people_s1', 'If everyone could catch it, 10 sick people would pass it to {n} people. That is R\u2080 ({r}) \u00D7 10.'), { n: people.contacts, r: r0.toFixed(1) })),
+                h('p', { style: say }, people.blocked > 0
+                  ? epiFill(__alloT('stem.epidemic.herd_people_s2', 'Here {m} of those {n} people cannot catch it, so nothing happens to them.'), { m: people.blocked, n: people.contacts })
+                  : epiFill(__alloT('stem.epidemic.herd_people_s2_none', 'No one is protected, so all {n} catch it.'), { n: people.contacts })),
+                h('p', { style: say, 'data-epi-herd-sum': 'true' }, epiFill(__alloT('stem.epidemic.herd_people_s3_v2', '{k} people catch it. R effective on this tab is {e}, and 10 × {e} = {x}, rounded to whole people.'), { k: people.newCases, x: people.tenTimes, e: people.effShown }) + ' ' +
+                  (people.verdict === 'grows' ? __alloT('stem.epidemic.herd_people_grows', 'It is above 1, so the outbreak grows.')
+                    : people.verdict === 'shrinks' ? __alloT('stem.epidemic.herd_people_shrinks', 'It is below 1, so the outbreak shrinks.')
+                      : __alloT('stem.epidemic.herd_people_steady', 'It is right at 1, the tipping point.'))),
+                herdThresh > 0 && h('p', { style: say }, epiFill(__alloT('stem.epidemic.herd_people_thresh', 'It is 1 each when about {t} out of every 100 people are protected. That is the herd threshold.'), { t: herdThresh.toFixed(0) })),
+                h('p', { role: 'note', style: { fontSize: 12.5, lineHeight: 1.5, color: figT.soft, margin: '4px 0 0' } }, __alloT('stem.epidemic.herd_people_note', 'From the SIR formula on this tab: R effective = R\u2080 \u00D7 the share of people who can still catch it. People are rounded to whole numbers.'))
+              ) : null;
+              return h('div', { 'data-epi-fig': 'herd-card' },
+                peopleBlock,
+                h(EpiFit, { React: React, name: 'herd-bar', max: 720, draw: function(w) {
+                  var hb = epiHerdBar(vaccRate, herdThresh, herdApplies, w);
+                  var fillInk = hb.reached ? figT.good : figT.blue;
+                  return h('svg', { viewBox: '0 0 ' + hb.w + ' ' + hb.ht, role: 'img', 'data-epi-herd-bar': 'true',
+                    'aria-label': epiFill(hb.showThresh
+                      ? __alloT('stem.epidemic.herd_bar_aria', 'Herd immunity bar. {v}% vaccinated. Herd threshold {t}%. {s}')
+                      : __alloT('stem.epidemic.herd_bar_aria_plain', 'Vaccination bar. {v}% vaccinated. {s}'), { v: hb.vacc.toFixed(0), t: hb.thresh.toFixed(0), s: statusText.replace(/^\uD83D\uDEE1\uFE0F\s*/, '') }),
+                    style: { display: 'block', width: '100%', maxWidth: 720, height: 'auto' } },
+                    h('defs', null, epiHatch(h, 'epi-herd-vax', hc ? '#000000' : '#ffffff', 7, 1.6)),
+                    h('g', { 'aria-hidden': 'true' },
+                      h('rect', { x: hb.padL, y: hb.trackY, width: hb.trackW, height: hb.trackH, rx: 6, fill: figT.bg, stroke: figT.border, strokeWidth: 1.5 }),
+                      hb.fillW > 0 && h('rect', { x: hb.padL, y: hb.trackY, width: hb.fillW, height: hb.trackH, rx: 6, fill: fillInk }),
+                      hb.fillW > 0 && h('rect', { x: hb.padL, y: hb.trackY, width: hb.fillW, height: hb.trackH, rx: 6, fill: 'url(#epi-herd-vax)', opacity: 0.5 }),
+                      hb.showThresh && h('line', { x1: hb.threshX, x2: hb.threshX, y1: hb.trackY - 8, y2: hb.trackY + hb.trackH + 4, stroke: figT.bad, strokeWidth: 3, strokeDasharray: '4 3' }),
+                      hb.showThresh && h('polygon', { points: [hb.threshX - 6, hb.trackY - 14, hb.threshX + 6, hb.trackY - 14, hb.threshX, hb.trackY - 5].map(epiR1).join(' '), fill: figT.bad }),
+                      hb.showThresh && h('text', { x: hb.threshLabelX, y: 14, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: figT.bad }, epiFill(__alloT('stem.epidemic.herd_bar_thresh', 'Herd threshold {t}%'), { t: hb.thresh.toFixed(0) })),
+                      h('line', { x1: hb.vaccX, x2: hb.vaccX, y1: hb.trackY + hb.trackH, y2: hb.trackY + hb.trackH + 6, stroke: figT.ink, strokeWidth: 2 }),
+                      h('text', { x: hb.vaccLabelX, y: hb.trackY + hb.trackH + 20, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: figT.ink }, epiFill(__alloT('stem.epidemic.herd_bar_vacc', '{v}% vaccinated'), { v: hb.vacc.toFixed(0) })),
+                      h('text', { x: hb.padL, y: hb.ht - 4, fontSize: 12.5, fill: figT.soft }, '0%'),
+                      h('text', { x: hb.padL + hb.trackW, y: hb.ht - 4, textAnchor: 'end', fontSize: 12.5, fill: figT.soft }, '100%')
+                    )
+                  );
+                } }),
+                h('p', { className: 'font-bold', 'data-epi-herd-status': 'true', style: { fontSize: 13, margin: '2px 0 0', maxWidth: 720, textAlign: 'center', color: hc ? '#ffffff' : epInkOnWhite(!herdApplies ? '#a21caf' : (reached ? '#22c55e' : '#ef4444')) } }, statusText)
               );
-            })(),
-            h('div', { className: 'flex justify-between text-[0.6875rem] text-slate-600 mt-1' },
-              h('span', null, __alloT('stem.epidemic.0_vaccinated', '0% Vaccinated')),
-              h('span', { className: 'font-bold', style: { color: epInkOnWhite(!herdApplies ? '#a21caf' : (vaccRate >= herdThresh && herdThresh > 0 ? '#22c55e' : '#ef4444')) } },
-                !herdApplies
-                  ? 'Vector-borne \u2014 this threshold does not apply'
-                  : (vaccRate >= herdThresh && herdThresh > 0 ? '\uD83D\uDEE1\uFE0F Herd Immunity Achieved!' : 'Need ' + Math.max(0, herdThresh - vaccRate).toFixed(0) + '% more')),
-              h('span', null, '100%')
-            )
+            })()
           ),
           h('div', { className: glassCard },
             renderSVGChart(sirData, ['S', 'I', 'R'], 700, 280, lastRunData, stochasticSummary ? stochasticSummary.data : null)
@@ -5196,14 +6632,14 @@ window.StemLab = window.StemLab || {
               })
             )
           ),
-          // Parameter sliders
-          h('div', { className: glassCard + ' space-y-3' },
+          // Parameter sliders (inside the town stage)
+          renderTownStage('npi', h('div', { className: 'space-y-3' },
             slider('R\u2080', r0, 0.5, 12, 0.1, 'r0', function(v) { return v.toFixed(1); }),
             slider('Vaccination (%)', vaccRate, 0, 95, 1, 'vaccRate', function(v) { return v + '%'; }),
             slider('Infectious Period', infectPeriod, 2, 30, 1, 'infectPeriod'),
             slider('Simulation horizon (days)', simDays, 30, 730, 30, 'simDays', function(v) { return v + 'd'; }),
             h('button', { type: 'button', 'aria-label': __alloT('stem.epidemic.simulate_with_npis', 'Simulate with NPIs'), onClick: runNPISim, className: 'w-full py-2 text-sm font-bold bg-teal-700 text-white rounded-xl hover:bg-teal-700 transition-all motion-reduce:transition-none shadow-md' }, __alloT('stem.epidemic.simulate_with_npis_2', '\uD83D\uDE37 Simulate with NPIs'))
-          ),
+          )),
           // Reduction summary
           npiResult && h('div', { className: glassCard },
             h('div', { className: 'grid grid-cols-3 gap-3 text-center' },
@@ -5286,6 +6722,13 @@ window.StemLab = window.StemLab || {
             });
           }
           var T_GREEN = '#15803d', T_GREEN_HI = '#86efac';
+          // This mode was drawn for a dark page. Its pale inks fail on a light background, so pick a dark twin there.
+          // obOnSurface: text straight on the tool surface (white in the light AND dark themes, black in high contrast).
+          // obOnCard: text on a var(--allo-stem-canvas / -panel) card (light only in the light theme).
+          var OB_DARK_INK = { '#86efac': '#15803d', '#fbbf24': '#b45309', '#f59e0b': '#b45309', '#fca5a5': '#b91c1c', '#ef4444': '#b91c1c', '#e9d5ff': '#581c87', '#fde68a': '#92400e', '#a855f7': '#7e22ce', '#bae6fd': '#075985' };
+          function obOnSurface(hex) { return isContrast ? hex : _safeOwnGet(OB_DARK_INK, hex, hex); }
+          function obOnCard(hex) { return epDark ? hex : _safeOwnGet(OB_DARK_INK, hex, hex); }
+          var obSoftOnSurface = isContrast ? 'var(--allo-stem-text-soft, #94a3b8)' : '#475569';
 
           function startOutbreak(opts) {
             opts = opts || {};
@@ -5428,54 +6871,6 @@ window.StemLab = window.StemLab || {
               if (wa && wa.infected > 10 && el) el.infected = clamp(el.infected + 1.5, 0, 100);
             }
             return sim;
-          }
-
-          // Multi-line week-by-week chart
-          function renderOutbreakTrendChart(weekLog) {
-            if (!weekLog || weekLog.length === 0) return null;
-            var w = 600, hgt = 220, padL = 36, padR = 110, padT = 12, padB = 24;
-            var ix = w - padL - padR;
-            var iy = hgt - padT - padB;
-            var groups = DEMOGRAPHIC_GROUPS;
-            function ptsFor(gid) {
-              return weekLog.map(function(snap, i) {
-                var post = (snap.post || []).find(function(p) { return p.id === gid; });
-                var v = post ? post.infected : 0;
-                var x = padL + (weekLog.length === 1 ? ix / 2 : (i / (weekLog.length - 1)) * ix);
-                var y = padT + iy - (v / 100) * iy;
-                return { x: x, y: y, v: v };
-              });
-            }
-            function pathStr(pts) { return pts.map(function(p, i) { return (i === 0 ? 'M' : 'L') + p.x + ',' + p.y; }).join(' '); }
-            return h('div', { style: { background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 12, padding: 12, marginBottom: 14, border: '1px solid var(--allo-stem-border, #1e293b)' } },
-              h('div', { style: { fontSize: 12, fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)', marginBottom: 8 } }, __alloT('stem.epidemic.infection_by_demographic_across_all_we', '📈 Infection % by demographic across all weeks')),
-              h('svg', { viewBox: '0 0 ' + w + ' ' + hgt, style: { width: '100%', height: 'auto', display: 'block' }, 'aria-label': __alloT('stem.epidemic.week_by_week_infection_trend_chart_by_', 'Week-by-week infection trend chart by demographic group') },
-                [0, 25, 50, 75, 100].map(function(g, gi) {
-                  var y = padT + iy - (g / 100) * iy;
-                  return h('g', { key: 'g' + gi },
-                    h('line', { x1: padL, y1: y, x2: padL + ix, y2: y, stroke: '#1e293b', strokeWidth: 1 }),
-                    h('text', { x: padL - 4, y: y + 3, fontSize: 9, fill: '#64748b', textAnchor: 'end' }, g)
-                  );
-                }),
-                weekLog.map(function(snap, i) {
-                  if (i % 4 !== 0 && i !== weekLog.length - 1) return null;
-                  var x = padL + (weekLog.length === 1 ? ix / 2 : (i / (weekLog.length - 1)) * ix);
-                  return h('text', { key: 'xl' + i, x: x, y: hgt - 8, fontSize: 9, fill: '#64748b', textAnchor: 'middle' }, 'W' + snap.week);
-                }),
-                groups.map(function(gd) {
-                  var pts = ptsFor(gd.id);
-                  return h('g', { key: gd.id },
-                    h('path', { d: pathStr(pts), stroke: gd.color, strokeWidth: 2, fill: 'none', strokeLinejoin: 'round' })
-                  );
-                }),
-                groups.map(function(gd, gi) {
-                  return h('g', { key: 'leg' + gd.id },
-                    h('line', { x1: w - padR + 6, y1: padT + 8 + gi * 16, x2: w - padR + 20, y2: padT + 8 + gi * 16, stroke: gd.color, strokeWidth: 2.5 }),
-                    h('text', { x: w - padR + 24, y: padT + 12 + gi * 16, fontSize: 10, fill: '#cbd5e1' }, gd.icon + ' ' + gd.name.split(' ')[0])
-                  );
-                })
-              )
-            );
           }
 
           // AI Public Health Reading. Same safe framing as the other tools:
@@ -5787,6 +7182,9 @@ window.StemLab = window.StemLab || {
 
           // Deep-dive panel renders at the top of every phase when active
           var outbreakDeepDive = outbreak.deepDiveGroup ? renderOutbreakDeepDive(outbreak.deepDiveGroup) : null;
+          // The campaign as a picture: a 26-week timeline and the four groups as 100 shapes each.
+          // It reads only what the campaign has already saved, so it cannot show a week before it is played.
+          var campaignPicture = h(EpiCampaignPicture, { key: 'epi-campaign', React: React, t: __alloT, outbreak: outbreak, contrast: epidemicIsHighContrast(), cardClass: glassCard });
 
           // ── SETUP ──
           if (outbreak.phase === 'setup') {
@@ -5806,6 +7204,7 @@ window.StemLab = window.StemLab || {
                   __alloT('stem.epidemic.together_this_is_pandemic_response_as_', ' together. This is pandemic response as decision-making under uncertainty, not as a formula.')
                 )
               ),
+              campaignPicture,
 
               // Demographic group preview
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 10 } },
@@ -5886,8 +7285,8 @@ window.StemLab = window.StemLab || {
                   h('div', { style: { fontSize: 24, fontWeight: 800, color: outbreak.hospitalOverloadWeeks === 0 ? '#86efac' : '#fbbf24' } }, outbreak.hospitalOverloadWeeks)
                 )
               ),
-              // Week-by-week trend chart
-              renderOutbreakTrendChart(outbreak.weekLog),
+              // Week-by-week picture (replaces the older trend chart, whose labels were about 5 px on a phone)
+              campaignPicture,
 
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 8 } },
                 outbreak.groups.map(function(g) {
@@ -5961,6 +7360,7 @@ window.StemLab = window.StemLab || {
                 h('strong', { style: { color: '#fbbf24', fontSize: 16 } }, 'Week ' + outbreak.week + ' event: ' + (ev3.name || 'quiet week')),
                 h('p', { style: { margin: '6px 0 0', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: 13, lineHeight: 1.55 } }, ev3.desc || '')
               ),
+              campaignPicture,
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8 } },
                 h('div', { style: { background: 'var(--allo-stem-canvas, #0f172a)', padding: 10, borderRadius: 8 } },
                   h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.epidemic.hospital_load', 'Hospital load')),
@@ -6015,33 +7415,33 @@ window.StemLab = window.StemLab || {
           var coachingTip = (outbreak.week === 1 && !outbreak.firstTipDismissed && outbreak.weekActions.length === 0) ? outbreakCoachingTip() : null;
           return h('div', { className: 'space-y-3' },
             outbreakDeepDive,
-            coachingTip ? h('div', { role: 'note', style: { padding: '10px 14px', borderRadius: 12, background: 'linear-gradient(135deg, rgba(168,85,247,0.16) 0%, rgba(168,85,247,0.04) 100%)', borderTop: '1px solid rgba(168,85,247,0.6)', borderRight: '1px solid rgba(168,85,247,0.6)', borderBottom: '1px solid rgba(168,85,247,0.6)', borderLeft: '3px solid #a855f7', color: '#e9d5ff', fontSize: 13, lineHeight: 1.55, display: 'flex', alignItems: 'flex-start', gap: 10 } },
+            coachingTip ? h('div', { role: 'note', style: { padding: '10px 14px', borderRadius: 12, background: 'linear-gradient(135deg, rgba(168,85,247,0.16) 0%, rgba(168,85,247,0.04) 100%)', borderTop: '1px solid rgba(168,85,247,0.6)', borderRight: '1px solid rgba(168,85,247,0.6)', borderBottom: '1px solid rgba(168,85,247,0.6)', borderLeft: '3px solid #a855f7', color: obOnSurface('#e9d5ff'), fontSize: 13, lineHeight: 1.55, display: 'flex', alignItems: 'flex-start', gap: 10 } },
               h('span', { style: { fontSize: 20, flexShrink: 0 } }, '🪶'),
               h('div', { style: { flex: 1 } },
-                h('strong', { style: { color: '#a855f7' } }, __alloT('stem.epidemic.week_1_priority', 'Week 1 priority: ')),
-                h('span', { style: { color: '#fde68a' } }, coachingTip.priority),
-                h('div', { style: { marginTop: 4, color: '#e9d5ff' } }, coachingTip.text)
+                h('strong', { style: { color: obOnSurface('#a855f7') } }, __alloT('stem.epidemic.week_1_priority', 'Week 1 priority: ')),
+                h('span', { style: { color: obOnSurface('#fde68a'), fontWeight: 700 } }, coachingTip.priority),
+                h('div', { style: { marginTop: 4, color: obOnSurface('#e9d5ff') } }, coachingTip.text)
               ),
               h('button', { type: 'button', onClick: function() { setOutbreak({ firstTipDismissed: true }); }, 'aria-label': __alloT('stem.epidemic.dismiss_tip', 'Dismiss tip'),
-                style: { background: 'transparent', border: 'none', color: '#a855f7', cursor: 'pointer', fontSize: 16, padding: 0, marginLeft: 6 } }, '✕')
+                style: { background: 'transparent', border: 'none', color: obOnSurface('#a855f7'), cursor: 'pointer', fontSize: 16, padding: 0, marginLeft: 6, minWidth: 44 } }, '✕')
             ) : null,
             // HUD
             h('div', { style: { padding: '10px 14px', borderRadius: 12, background: 'linear-gradient(135deg, rgba(21,128,61,0.18) 0%, rgba(15,23,42,0) 100%)', border: '1px solid ' + T_GREEN + '66', borderLeft: '4px solid ' + T_GREEN, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' } },
               h('div', null,
-                h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.epidemic.week', 'Week')),
-                h('div', { style: { fontSize: 20, fontWeight: 800, color: T_GREEN_HI } }, outbreak.week + ' / ' + outbreak.maxWeeks)
+                h('div', { style: { fontSize: 11, color: obSoftOnSurface } }, __alloT('stem.epidemic.week', 'Week')),
+                h('div', { style: { fontSize: 20, fontWeight: 800, color: obOnSurface(T_GREEN_HI) } }, outbreak.week + ' / ' + outbreak.maxWeeks)
               ),
               h('div', null,
-                h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.epidemic.hours_left', 'Hours left')),
-                h('div', { style: { fontSize: 20, fontWeight: 800, color: '#fbbf24' } }, outbreak.hoursLeft + ' / ' + outbreak.hoursPerWeek)
+                h('div', { style: { fontSize: 11, color: obSoftOnSurface } }, __alloT('stem.epidemic.hours_left', 'Hours left')),
+                h('div', { style: { fontSize: 20, fontWeight: 800, color: obOnSurface('#fbbf24') } }, outbreak.hoursLeft + ' / ' + outbreak.hoursPerWeek)
               ),
               h('div', null,
-                h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.epidemic.avg_trust', 'Avg trust')),
-                h('div', { style: { fontSize: 20, fontWeight: 800, color: avgTrust > 60 ? '#86efac' : avgTrust > 40 ? '#fbbf24' : '#ef4444' } }, avgTrust)
+                h('div', { style: { fontSize: 11, color: obSoftOnSurface } }, __alloT('stem.epidemic.avg_trust', 'Avg trust')),
+                h('div', { style: { fontSize: 20, fontWeight: 800, color: obOnSurface(avgTrust > 60 ? '#86efac' : avgTrust > 40 ? '#fbbf24' : '#ef4444') } }, avgTrust)
               ),
               h('div', null,
-                h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.epidemic.total_infected_sum_across_groups', 'Total infected (sum across groups)')),
-                h('div', { style: { fontSize: 20, fontWeight: 800, color: totalInf > 40 ? '#ef4444' : totalInf > 20 ? '#fbbf24' : '#86efac' } }, Math.round(totalInf))
+                h('div', { style: { fontSize: 11, color: obSoftOnSurface } }, __alloT('stem.epidemic.total_infected_sum_across_groups', 'Total infected (sum across groups)')),
+                h('div', { style: { fontSize: 20, fontWeight: 800, color: obOnSurface(totalInf > 40 ? '#ef4444' : totalInf > 20 ? '#fbbf24' : '#86efac') } }, Math.round(totalInf))
               ),
               h('div', { style: { marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
                 callGemini ? h('button', { type: 'button', onClick: readOutbreak, disabled: outbreak.aiReadLoading,
@@ -6054,11 +7454,13 @@ window.StemLab = window.StemLab || {
               )
             ),
 
+            campaignPicture,
+
             // AI Public Health Reading panel
             renderOutbreakAIPanel(),
 
             // Active mods banner
-            (outbreak.activeMods && outbreak.activeMods.length > 0) ? h('div', { style: { padding: 8, borderRadius: 10, background: 'rgba(56,189,248,0.10)', borderLeft: '3px solid #38bdf8', fontSize: 12, color: '#bae6fd' } },
+            (outbreak.activeMods && outbreak.activeMods.length > 0) ? h('div', { style: { padding: 8, borderRadius: 10, background: 'rgba(56,189,248,0.10)', borderLeft: '3px solid #38bdf8', fontSize: 12, color: obOnSurface('#bae6fd') } },
               h('strong', null, __alloT('stem.epidemic.active_interventions_or_mods', '🛠 Active interventions or mods: ')),
               outbreak.activeMods.map(function(m) { return m.id + ' (' + m.weeks + 'w)'; }).join(', ')
             ) : null,
@@ -6084,7 +7486,7 @@ window.StemLab = window.StemLab || {
                     ].map(function(st, si) {
                       return h('div', { key: si, style: { background: 'var(--allo-stem-panel, #1e293b)', padding: 6, borderRadius: 6, textAlign: 'center' } },
                         h('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, st[0]),
-                        h('div', { style: { fontSize: 15, fontWeight: 800, color: st[2] } }, st[1])
+                        h('div', { style: { fontSize: 15, fontWeight: 800, color: obOnCard(st[2]) } }, st[1])
                       );
                     })
                   ),
@@ -6103,7 +7505,7 @@ window.StemLab = window.StemLab || {
 
             // Universal interventions row (not group-specific)
             h('div', { style: { background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 12, padding: 12, borderLeft: '3px solid #38bdf8' } },
-              h('div', { style: { fontSize: 12, fontWeight: 700, color: '#bae6fd', marginBottom: 8 } }, __alloT('stem.epidemic.county_wide_interventions', '🛠 County-wide interventions')),
+              h('div', { style: { fontSize: 12, fontWeight: 700, color: obOnCard('#bae6fd'), marginBottom: 8 } }, __alloT('stem.epidemic.county_wide_interventions', '🛠 County-wide interventions')),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
                 RESPONSE_INTERVENTIONS.filter(function(item) { return item.id !== 'targetedVacc'; }).map(function(item) {
                   var disabled = outbreak.hoursLeft < item.hours;
@@ -6239,7 +7641,7 @@ window.StemLab = window.StemLab || {
               h('span', { className: 'font-semibold whitespace-nowrap' }, 'Scrub map history'),
               h('input', { type: 'range', min: 0, max: mapSnapshots.length - 1, step: 1, value: mapViewStep, disabled: mapRunning && !reducedMotion,
                 onChange: function(e) { var nextStep = Number(e.target.value); updMulti({ mapViewStep: nextStep, mapPlacementMode: nextStep === mapStep ? mapPlacementMode : false }); },
-                className: 'w-full h-1.5 rounded-full appearance-none cursor-pointer', style: { accentColor: '#6366f1' },
+                className: 'w-full cursor-pointer', style: { accentColor: '#6366f1' },
                 'aria-label': __alloT('stem.epidemic.a11y_view_outbreak_map_day', 'View outbreak map day')
               }),
               h('span', { className: 'font-mono font-bold w-20 text-right' }, mapViewStep === mapStep ? 'Latest' : 'Day ' + mapViewStep)
@@ -6493,8 +7895,10 @@ window.StemLab = window.StemLab || {
             ),
             // Network graph (SVG)
             h('div', { className: glassCard },
-              h('svg', {
-                viewBox: '0 0 700 400', className: 'w-full', style: { maxHeight: '400px' },
+              h(EpiFit, { React: React, name: 'contact-trace', max: 760, draw: function(ctW) {
+              var ctLay = epiTraceLayout(ctW);
+              return h('svg', {
+                viewBox: '0 0 ' + ctLay.w + ' ' + ctLay.ht, 'data-epi-trace-layout': ctLay.tall ? 'tall' : 'wide', style: { display: 'block', width: '100%', maxWidth: 760, height: 'auto' },
                 role: 'group',
                 'aria-label': tr('stem.epidemic.a11y_contact_network', 'Contact network: {total} people, {found} of {infected} infections traced so far. Tab to a person who is in contact with a confirmed case, then press Enter to test them.')
                   .replace('{total}', String(ctNetwork.nodes.length))
@@ -6508,9 +7912,9 @@ window.StemLab = window.StemLab || {
                     h('stop', { offset: '100%', stopColor: '#eef2ff' })
                   )
                 ),
-                !ctx.isContrast && h('rect', { x: 2, y: 2, width: 696, height: 396, rx: 14, fill: 'url(#epi-ct-bg)', stroke: '#e2e8f0', strokeWidth: 1 }),
+                !ctx.isContrast && h('rect', { x: 2, y: 2, width: ctLay.w - 4, height: ctLay.ht - 4, rx: 14, fill: 'url(#epi-ct-bg)', stroke: '#e2e8f0', strokeWidth: 1 }),
                 !ctx.isContrast && [85, 165, 245].map(function(rr) {
-                  return h('circle', { key: 'ctr-' + rr, cx: 350, cy: 200, r: rr, fill: 'none', stroke: '#cbd5e1', strokeWidth: 0.8, strokeDasharray: '4 4', opacity: 0.55 });
+                  return h('ellipse', { key: 'ctr-' + rr, cx: ctLay.w / 2, cy: ctLay.ht / 2, rx: epiR1(rr * ctLay.sx), ry: epiR1(rr * ctLay.sy), fill: 'none', stroke: '#cbd5e1', strokeWidth: 0.8, strokeDasharray: '4 4', opacity: 0.55 });
                 }),
                 // edges with dual-pass glow on confirmed transmission chains
                 ctNetwork.edges.map(function(e, idx) {
@@ -6520,9 +7924,9 @@ window.StemLab = window.StemLab || {
                     return (ce.from === e.from && ce.to === e.to) || (ce.from === e.to && ce.to === e.from);
                   });
                   return h('g', { key: 'e' + idx },
-                    isChainEdge && !ctx.isContrast && h('line', { x1: n1.x, y1: n1.y, x2: n2.x, y2: n2.y, stroke: '#ef4444', strokeWidth: 8, opacity: 0.22, strokeLinecap: 'round' }),
+                    isChainEdge && !ctx.isContrast && h('line', { x1: ctLay.x(n1.x), y1: ctLay.y(n1.y), x2: ctLay.x(n2.x), y2: ctLay.y(n2.y), stroke: '#ef4444', strokeWidth: 8, opacity: 0.22, strokeLinecap: 'round' }),
                     h('line', {
-                      x1: n1.x, y1: n1.y, x2: n2.x, y2: n2.y,
+                      x1: ctLay.x(n1.x), y1: ctLay.y(n1.y), x2: ctLay.x(n2.x), y2: ctLay.y(n2.y),
                       stroke: isChainEdge ? '#ef4444' : bothRevealed ? '#94a3b8' : '#cbd5e1',
                       strokeWidth: isChainEdge ? 3.2 : 1.5,
                       strokeDasharray: bothRevealed ? 'none' : '4,3'
@@ -6534,7 +7938,8 @@ window.StemLab = window.StemLab || {
                   var revealed = ctRevealed.indexOf(node.id) >= 0;
                   var isInfected = revealed && ctNetwork.solution.indexOf(node.id) >= 0;
                   var isClear = revealed && ctNetwork.solution.indexOf(node.id) < 0;
-                  var fill = node.isPatientZero ? '#dc2626' : isInfected ? '#ef4444' : isClear ? '#22c55e' : '#e2e8f0';
+                  // Darker fills than before so the white letter passes 4.5:1 (it was 2.3:1 on the old green).
+                  var fill = node.isPatientZero ? '#b91c1c' : isInfected ? '#dc2626' : isClear ? '#15803d' : '#e2e8f0';
                   var canClick = !revealed && !ctComplete;
                   // only allow clicking nodes connected to revealed infected
                   var isConnected = !revealed && ctNetwork.edges.some(function(e) {
@@ -6565,17 +7970,20 @@ window.StemLab = window.StemLab || {
                     } : undefined,
                     style: { cursor: actionable ? 'pointer' : 'default' }
                   },
+                    // A second ring marks a confirmed case, so the state is not carried by color alone.
+                    (node.isPatientZero || isInfected) && h('circle', { cx: ctLay.x(node.x), cy: ctLay.y(node.y), r: ctLay.r + (node.isPatientZero ? 1 : 0) + 4.5, fill: 'none', stroke: fill, strokeWidth: 2.5 }),
                     h('circle', {
-                      cx: node.x, cy: node.y, r: node.isPatientZero ? 18 : 14,
-                      fill: fill, stroke: isConnected && !revealed ? '#6366f1' : '#94a3b8', filter: node.isPatientZero ? 'drop-shadow(0 0 5px ' + fill + ')' : undefined,
+                      cx: ctLay.x(node.x), cy: ctLay.y(node.y), r: node.isPatientZero ? ctLay.r + 1 : ctLay.r,
+                      fill: fill, stroke: isConnected && !revealed ? (ctx.isContrast ? '#ffff00' : '#6366f1') : '#94a3b8', filter: node.isPatientZero ? 'drop-shadow(0 0 5px ' + fill + ')' : undefined,
                       strokeWidth: isConnected && !revealed ? 3 : 1.5,
-                      opacity: canClick && isConnected ? 1 : (revealed ? 1 : 0.5)
+                      opacity: (ctx.isContrast || (canClick && isConnected) || revealed) ? 1 : 0.5
                     }),
-                    h('text', { x: node.x, y: node.y + 4, textAnchor: 'middle', fill: revealed ? 'white' : '#94a3b8', fontSize: 10, fontWeight: 'bold' },
+                    h('text', { x: ctLay.x(node.x), y: ctLay.y(node.y) + 4.5, textAnchor: 'middle', fill: (revealed || node.isPatientZero) ? 'white' : (ctx.isContrast ? '#000000' : '#334155'), fontSize: 13, fontWeight: 'bold' },
                       node.isPatientZero ? 'P0' : String.fromCharCode(65 + node.id))
                   );
                 })
-              )
+              );
+              } })
             ),
             // Feedback
             (typeof d.ctFeedback === 'string' && d.ctFeedback) && h('div', { className: glassCard, role: 'status', 'aria-live': 'polite' },
@@ -7059,52 +8467,46 @@ window.StemLab = window.StemLab || {
               // Live SIR-curve time-series (Cycle 19 — H8 test). Unannotated by design —
               // shows DYNAMICS that produce the regime, not a number to optimize.
               (function() {
-                // Simple deterministic SIR forward-simulation. beta = rEff/period, gamma = 1/period.
-                var period = 10;
-                var beta = rEff / period;
-                var gamma = 1 / period;
-                var steps = 100;
-                var dt = 1.0;
-                var S = 0.99, I = 0.01, R = 0;
-                var sPts = [], iPts = [], rPts = [];
-                for (var stepIdx = 0; stepIdx <= steps; stepIdx++) {
-                  sPts.push(S); iPts.push(I); rPts.push(R);
-                  var dS = -beta * S * I * dt;
-                  var dI = (beta * S * I - gamma * I) * dt;
-                  var dR = gamma * I * dt;
-                  S = Math.max(0, S + dS); I = Math.max(0, I + dI); R = Math.min(1, R + dR);
-                }
-                function toPath(arr) {
-                  return 'M ' + arr.map(function(v, i) { return (10 + (i / steps) * 300).toFixed(1) + ',' + (90 - v * 80).toFixed(1); }).join(' L ');
-                }
-                return h('div', { className: 'mb-3 rounded border border-slate-200 bg-slate-50 p-2' },
-                  h('svg', { role: 'img', 'aria-label': tr('stem.epidemic.a11y_inquiry_sir_prefix', 'Live SIR trajectories at R effective ') + rEff.toFixed(2) + tr('stem.epidemic.a11y_inquiry_sir_suffix', ': susceptible, infected, and recovered population fractions over model time'), viewBox: '0 0 320 105', className: 'w-full h-28 block' },
-                    !ctx.isContrast && h('defs', null,
-                      h('linearGradient', { id: 'epi-iq-i-area', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                        h('stop', { offset: '0%', stopColor: '#dc2626', stopOpacity: 0.28 }),
-                        h('stop', { offset: '100%', stopColor: '#dc2626', stopOpacity: 0.01 })
+                // Same small SIR run as before (beta = rEff/period, gamma = 1/period), now computed in
+                // epiInquiryCurves and drawn at the real width so the letters are 13 px on a phone.
+                var iqCurves = epiInquiryCurves(rEff);
+                var figT = epiFigTheme(epidemicIsHighContrast() ? 'contrast' : 'light');
+                var iqLines = [
+                  { key: 'S', ink: figT.blue, dash: '7 4', width: 2.2, name: __alloT('stem.epidemic.inquiry_key_s', 'Susceptible (S)') },
+                  { key: 'I', ink: figT.bad, dash: '', width: 3, name: __alloT('stem.epidemic.inquiry_key_i', 'Infected (I)') },
+                  { key: 'R', ink: figT.good, dash: '2 4', width: 2.2, name: __alloT('stem.epidemic.inquiry_key_r', 'Recovered (R)') }
+                ];
+                return h('div', { className: 'mb-3 rounded border border-slate-200 bg-slate-50 p-2', 'data-epi-fig': 'inquiry-curves' },
+                  h(EpiFit, { React: React, name: 'inquiry', max: 640, draw: function(w) {
+                    var ch = epiInquiryChart(iqCurves, w);
+                    return h('svg', { role: 'img', 'aria-label': tr('stem.epidemic.a11y_inquiry_sir_prefix', 'Live SIR trajectories at R effective ') + rEff.toFixed(2) + tr('stem.epidemic.a11y_inquiry_sir_suffix', ': susceptible, infected, and recovered population fractions over model time'),
+                      viewBox: '0 0 ' + ch.w + ' ' + ch.ht, style: { display: 'block', width: '100%', maxWidth: 640, height: 'auto', background: figT.bg, borderRadius: 6 } },
+                      h('g', { 'aria-hidden': 'true' },
+                        // Baseline + reference grid. No numbers on purpose: the curve shows the dynamics, not a value to optimize.
+                        [0.25, 0.5, 0.75].map(function(frac) {
+                          return h('line', { key: 'iqg-' + frac, x1: ch.padL, x2: ch.right, y1: ch.base - frac * ch.plotH, y2: ch.base - frac * ch.plotH, stroke: figT.grid, strokeWidth: 0.8 });
+                        }),
+                        h('line', { x1: ch.padL, y1: ch.base, x2: ch.right, y2: ch.base, stroke: figT.border, strokeWidth: 1.2 }),
+                        h('line', { x1: ch.padL, y1: ch.top, x2: ch.padL, y2: ch.base, stroke: figT.border, strokeWidth: 1.2 }),
+                        h('path', { d: ch.areaI, fill: figT.bad, opacity: 0.12 }),
+                        iqLines.map(function(ln) {
+                          return h('path', { key: 'iq-' + ln.key, d: ch.paths[ln.key], stroke: ln.ink, strokeWidth: ln.width, strokeDasharray: ln.dash || undefined, fill: 'none', strokeLinejoin: 'round', 'data-epi-inquiry-line': ln.key });
+                        }),
+                        iqLines.map(function(ln) {
+                          return h('text', { key: 'iqt-' + ln.key, x: ch.labelX, y: ch.endY[ln.key], fontSize: 13.5, fontWeight: 'bold', fill: ln.ink }, ln.key);
+                        }),
+                        h('text', { x: (ch.padL + ch.right) / 2, y: ch.ht - 8, textAnchor: 'middle', fontSize: 13, fill: figT.soft }, __alloT('stem.epidemic.time', 'time \u2192'))
                       )
-                    ),
-                    // Baseline + subtle horizontal reference grid
-                    !ctx.isContrast && [30, 50, 70].map(function(gy) {
-                      return h('line', { key: 'iqg-' + gy, x1: 10, y1: gy, x2: 310, y2: gy, stroke: '#e2e8f0', strokeWidth: 0.6 });
-                    }),
-                    h('line', { x1: 10, y1: 90, x2: 310, y2: 90, stroke: '#cbd5e1', strokeWidth: 0.8 }),
-                    h('line', { x1: 10, y1: 10, x2: 10, y2: 90, stroke: '#cbd5e1', strokeWidth: 0.8 }),
-                    // Shaded area under Infected curve + dual-pass glow
-                    !ctx.isContrast && h('path', { d: toPath(iPts) + ' L 310,90 L 10,90 Z', fill: 'url(#epi-iq-i-area)' }),
-                    !ctx.isContrast && h('path', { d: toPath(iPts), stroke: '#dc2626', strokeWidth: 5.5, fill: 'none', opacity: 0.2, strokeLinejoin: 'round' }),
-                    // S, I, R curves
-                    h('path', { d: toPath(sPts), stroke: '#0ea5e9', strokeWidth: 1.7, fill: 'none', strokeLinejoin: 'round' }),
-                    h('path', { d: toPath(iPts), stroke: '#dc2626', strokeWidth: 2.3, fill: 'none', strokeLinejoin: 'round' }),
-                    h('path', { d: toPath(rPts), stroke: '#10b981', strokeWidth: 1.7, fill: 'none', strokeLinejoin: 'round' }),
-                    // Axis labels — minimal, no numeric values
-                    h('text', { x: 14, y: 18, fontSize: 9, fill: '#0ea5e9', fontWeight: 'bold' }, 'S'),
-                    h('text', { x: 14, y: 30, fontSize: 9, fill: '#dc2626', fontWeight: 'bold' }, 'I'),
-                    h('text', { x: 14, y: 42, fontSize: 9, fill: '#10b981', fontWeight: 'bold' }, 'R'),
-                    h('text', { x: 160, y: 102, textAnchor: 'middle', fontSize: 9, fill: '#64748b' }, __alloT('stem.epidemic.time', 'time →'))
+                    );
+                  } }),
+                  h('ul', { 'aria-hidden': 'true', style: { listStyle: 'none', margin: '6px 0 2px', padding: 0, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 14px', fontSize: 13, color: '#0f172a' } },
+                    iqLines.map(function(ln) {
+                      return h('li', { key: 'iql-' + ln.key, style: { display: 'flex', alignItems: 'center', gap: 6 } },
+                        h('svg', { viewBox: '0 0 28 10', width: 28, height: 10 }, h('line', { x1: 1, x2: 27, y1: 5, y2: 5, stroke: ln.ink, strokeWidth: ln.width, strokeDasharray: ln.dash || undefined })),
+                        ln.name);
+                    })
                   ),
-                  h('div', { className: 'text-[0.625rem] italic text-slate-500 text-center' },
+                  h('div', { className: 'text-xs italic text-slate-600 text-center' },
                     'S, I, and R show modeled population fractions over time. This simplified curve updates as the sliders move.')
                 );
               })(),

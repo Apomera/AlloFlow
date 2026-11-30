@@ -371,20 +371,25 @@
 
   // Sealed QR result labels (travel ONLY in a file made or sealed with a teacher QR public key).
   var QR_LABELS = {
-    qr_show: 'Show sealed QR for teacher',
-    qr_hide: 'Hide sealed QR',
-    qr_title: 'Sealed QR for teacher',
-    qr_note: 'Encrypted on this device for teacher key {fp}. Only the matching teacher key on this site can read it. Nothing is sent over the internet.',
-    qr_alt: 'Sealed result QR code for teacher key {fp}',
-    qr_copy: 'Copy sealed code',
-    qr_copied: 'Sealed code copied.',
-    qr_copy_manual: 'Copy this sealed code into Collect by sealed QR:',
+    qr_show: 'Show the QR code again',
+    qr_hide: 'Hide the QR code',
+    qr_title: 'Show this QR code to your teacher',
+    qr_note: 'Your results are locked inside this code. Your teacher opens it with their QR password. Nothing is sent over the internet.',
+    // A file made with a teacher key file (AFPK1) is opened with that key, not a password.
+    qr_note_key: 'Your results are locked inside this code. Your teacher opens it with their teacher key. Nothing is sent over the internet.',
+    qr_alt: 'QR code with your locked results, for your teacher (key {fp})',
+    qr_copy: 'Copy code',
+    qr_copied: 'Code copied.',
+    qr_copy_manual: 'Copy this code into Collect by sealed QR:',
+    qr_code_fold: 'If the scan does not work',
+    qr_fallback: 'Press Copy code and paste it for your teacher, or save your results file and hand that in.',
     // 2026-11-23: every question is always counted in the code. What may be left out to fit is the time on each question
     // and some of the wording (packets_qr_crypto.js compactResult); a result too long for one code is refused.
     qr_trimmed: 'Every question is counted in this QR code. To fit in one code, some details are left out (the time on each question, or the words of some questions). The saved results file has all of them.',
     qr_too_long: 'This result is too long for one QR code. Save the results file and hand that in instead.',
-    qr_error: 'Could not make the sealed QR in this browser. Save the results file instead.',
-    qr_about: 'Sealed QR results: enabled for teacher key {fp} (X25519 + HKDF-SHA-256 + ChaCha20-Poly1305). The code is encrypted on this device and cannot be read without the teacher\'s private key. Nothing is sent over the internet.',
+    qr_error: 'Could not make the QR code in this browser. Save the results file instead.',
+    qr_about: 'QR results: enabled for teacher key {fp} (X25519 + HKDF-SHA-256 + ChaCha20-Poly1305). The code is locked on this device; the file holds only a lock-only key, and the teacher opens the code with their QR password. Nothing is sent over the internet.',
+    qr_about_key: 'QR results: enabled for teacher key {fp} (X25519 + HKDF-SHA-256 + ChaCha20-Poly1305). The code is locked on this device; the file holds only a lock-only key, and only the teacher\'s private key file opens the code. Nothing is sent over the internet.',
   };
 
   // Shared-device Station Kiosk labels (travel ONLY when stationMode is enabled).
@@ -8905,11 +8910,20 @@
             if (q.kind === 'tf') return ['again', 'look_back', 'show_me'];
             return ['again', 'look_back', 'fewer_choices', 'show_me'];
           };
-          var initialOrderFor = function (len) {
-            if (len === 3) return [1, 2, 0];
-            if (len === 4) return [2, 0, 3, 1];
-            var arr = [];
-            for (var oi = 0; oi < len; oi++) arr.push((oi + 1) % len);
+          // 2026-11-29: where a "put in order" question starts. It was the same for every question ([1,2,0] or [2,0,3,1]),
+          // so the moves that solve one solved them all. Now a fixed mix for each question (its own words are the seed:
+          // FNV-1a, then xorshift32, as in packet_vocab_builder.js), the same every time the file is opened, and never
+          // the right order: when the mix lands on it, the first event goes to the end.
+          var initialOrderFor = function (q) {
+            var len = q.events.length, arr = [], seedText = String(q.id || '') + '|' + String(q.prompt || '') + '|' + q.events.join('|'), h = 0x811c9dc5, oi;
+            for (oi = 0; oi < seedText.length; oi++) { h ^= seedText.charCodeAt(oi); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; }
+            h = h || 1;
+            for (oi = 0; oi < len; oi++) arr.push(oi);
+            for (oi = len - 1; oi > 0; oi--) {
+              h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0;
+              var oj = h % (oi + 1), ot = arr[oi]; arr[oi] = arr[oj]; arr[oj] = ot;
+            }
+            if (arr.every(function (v, idx) { return v === idx; })) arr.push(arr.shift());
             return arr;
           };
           var qNodes = item.questions.map(function (q, qi) {
@@ -8930,12 +8944,14 @@
               var lastHelpStep = stepsSeen.length ? stepsSeen[stepsSeen.length - 1] : '';
               var applyFewerChoices = function () {
                 if (q.kind !== 'mc' || typeof q.answer !== 'number' || q.choices.length <= 2) return;
-                var firstWrong = -1;
-                for (var wi = 0; wi < q.choices.length; wi++) {
-                  if (wi !== q.answer) { firstWrong = wi; break; }
-                }
+                // 2026-11-29: the wrong choice that stays is picked by the question's words, not by place (with the choices
+                // mixed, "the first wrong one" would tell which of the two left is right).
+                var wrongs = [], fh = 0, fs = String(q.id || '') + '|' + String(q.prompt || ''), wi;
+                for (wi = 0; wi < q.choices.length; wi++) if (wi !== q.answer) wrongs.push(wi);
+                for (wi = 0; wi < fs.length; wi++) fh = (fh * 31 + fs.charCodeAt(wi)) >>> 0;
+                var keepWrong = wrongs[fh % wrongs.length];
                 optBtns.forEach(function (b, bi) {
-                  var keep = bi === q.answer || bi === firstWrong;
+                  var keep = bi === q.answer || bi === keepWrong;
                   b.disabled = !keep;
                   if (!keep) b.setAttribute('data-dimmed', '1');
                 });
@@ -9029,7 +9045,7 @@
                 if (lastHelpStep && useLadder) runHelpStep(lastHelpStep);
               }
             } else if (q.kind === 'order' && Array.isArray(q.events)) {
-              var orderState = (kept && Array.isArray(kept.o) && kept.o.length === q.events.length) ? kept.o.slice() : initialOrderFor(q.events.length);
+              var orderState = (kept && Array.isArray(kept.o) && kept.o.length === q.events.length) ? kept.o.slice() : initialOrderFor(q);
               var orderPicks = kept && kept.n > 0 ? kept.n : 0;
               var orderStepsSeen = (kept && Array.isArray(kept.ss)) ? kept.ss.slice() : [];
               var orderLocked = !!(isCheckMode && kept && Array.isArray(kept.o));
@@ -9042,7 +9058,8 @@
               var drawOrderList = function () {
                 orderList.textContent = '';
                 orderState.forEach(function (evIdx, pos) {
-                  var li = ctx.el('li', { class: 'ra-chk-order-item', 'data-order-pos': String(pos), 'data-order-ev': String(evIdx) });
+                  // 2026-11-29: the place on screen only. The event's right place (it was data-order-ev) stays in orderState.
+                  var li = ctx.el('li', { class: 'ra-chk-order-item', 'data-order-pos': String(pos) });
                   var pinLock = orderLocked || (firstSlotLocked && pos === 0);
                   var upBtn = B({ class: 'btn-small', 'data-order-up': String(pos), 'aria-label': (L.read_along_checks_move_up || 'Move up') + ': ' + q.events[evIdx], text: '\u2191' });
                   var dnBtn = B({ class: 'btn-small', 'data-order-down': String(pos), 'aria-label': (L.read_along_checks_move_down || 'Move down') + ': ' + q.events[evIdx], text: '\u2193' });
@@ -11880,7 +11897,9 @@
       },
       unwatch: unwatch,
       stop: stop,
-      speak: function (text, onEnd, onWord) {
+      // 2026-11-29: onStart() (optional) runs once, when the words can be heard: the engine's start event, or its first
+      // word event or its clean end for an engine that sends no start event.
+      speak: function (text, onEnd, onWord, onStart) {
         var v = pick();
         if (!v || !win.SpeechSynthesisUtterance || !text) { if (onEnd) onEnd(false); return false; }
         stop();
@@ -11891,8 +11910,10 @@
         u.voice = v;
         u.lang = v.lang || lang || 'en';
         u.rate = rate;
-        var done = false, gotBoundary = false;
+        var done = false, gotBoundary = false, begun = false;
+        var begin = function () { if (begun || done || mine !== speakGen) return; begun = true; if (typeof onStart === 'function') { try { onStart(); } catch (_) {} } };
         var fin = function (ok) { if (done) return; done = true; clearFb(); if (mine === speakGen && onEnd) onEnd(ok); };
+        u.onstart = u.onboundary = begin;
         if (typeof onWord === 'function') {
           var words = [], m, re = /[A-Za-z\u00C0-\u024F\u00b7]+(?:['\u2019][A-Za-z\u00C0-\u024F\u00b7]+)*/g;
           while ((m = re.exec(str))) words.push({ s: m.index, l: m[0].length });
@@ -11903,6 +11924,7 @@
           if (words.length) {
             u.onboundary = function (ev) {
               if (done || mine !== speakGen) return;
+              begin();
               if (ev && ev.name && ev.name !== 'word') return;
               var ci = ev && typeof ev.charIndex === 'number' ? ev.charIndex : -1;
               if (ci < 0) return;
@@ -11929,7 +11951,7 @@
             }
           }
         }
-        u.onend = function () { fin(true); };
+        u.onend = function () { begin(); fin(true); };
         u.onerror = function () { fin(false); };
         try { syn.speak(u); return true; } catch (_) { fin(false); return false; }
       },
@@ -11955,6 +11977,10 @@
     var disposed = false;
     var obs = null;
     var readBtn = null;
+    var noVoiceTimer = 0;
+    var waitTimer = 0;
+    var startTimer = 0;
+    var clearWait = function () { if (waitTimer && view) { view.clearTimeout(waitTimer); waitTimer = 0; } if (startTimer && view) { view.clearTimeout(startTimer); startTimer = 0; } };
 
     var readRate = function () {
       var attr = doc && doc.documentElement ? String(doc.documentElement.getAttribute('data-audio-speed') || '').trim().toLowerCase() : '';
@@ -11982,7 +12008,7 @@
         readBtn.setAttribute('aria-pressed', speaking ? 'true' : 'false');
         readBtn.textContent = speaking ? labelStop : labelStart;
       }
-      if (!speaking) disconnectObs();
+      if (!speaking) { disconnectObs(); clearWait(); }
     };
 
     var stopSpeech = function () {
@@ -11996,6 +12022,8 @@
     var cleanup = function () {
       disposed = true;
       disconnectObs();
+      clearWait();
+      if (noVoiceTimer && view) { view.clearTimeout(noVoiceTimer); noVoiceTimer = 0; }
       if (dv && typeof dv.unwatch === 'function') dv.unwatch();
       if (doc) {
         doc.removeEventListener('keydown', onKeyDown);
@@ -12041,14 +12069,45 @@
       view.addEventListener('beforeunload', onUnload);
     }
 
+    // 2026-11-29: getChoices() (optional) gives the answer choices that show as text right now, in the order on screen.
+    // They are read after getText(). A string is a numbered choice ("Choice 1 of 3: ..."). { title, items, plain } is a
+    // list of its own: its title first (when it has one), and plain: true reads its items without numbers.
+    var choiceText = function () {
+      var raw = null;
+      try { raw = typeof o.getChoices === 'function' ? o.getChoices() : null; } catch (_) { raw = null; }
+      if (!Array.isArray(raw)) return '';
+      var clean = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); };
+      var close = function (s) { return /[.!?]$/.test(s) ? s : s + '.'; };
+      var label = L.hear_all_now || 'Choice {n} of {total}';
+      var out = [], run = [];
+      var list = function (items, title, plain) {
+        var texts = (Array.isArray(items) ? items : []).map(clean).filter(Boolean);
+        if (!texts.length) return;
+        if (clean(title)) out.push(close(clean(title)));
+        texts.forEach(function (t, i) {
+          var lead = plain ? '' : label.replace('{n}', function () { return String(i + 1); }).replace('{total}', function () { return String(texts.length); }) + ': ';
+          out.push(close(lead + t));
+        });
+      };
+      raw.forEach(function (c) {
+        if (c && typeof c === 'object') { list(run); run = []; list(c.items, c.title, c.plain === true); }
+        else run.push(c);
+      });
+      list(run);
+      return out.join(' ');
+    };
+
     var speakNow = function () {
       if (!dv || disposed) return;
       if (speaking) { stopSpeech(); return; }
       if (!dv.available()) { setBtnState(false); return; }
       var text = typeof o.getText === 'function' ? String(o.getText() || '').trim() : '';
+      var choices = choiceText();
+      if (choices) text = text ? text + ' ' + choices : choices;
       if (!text) return;
       var rate = readRate();
       setBtnState(true);
+      failNote.hidden = true;
       if (view && typeof view.MutationObserver === 'function' && doc && doc.body) {
         disconnectObs();
         obs = new view.MutationObserver(function () {
@@ -12056,11 +12115,39 @@
         });
         try { obs.observe(doc.getElementById('app') || doc.body, { childList: true, subtree: true }); } catch (_) {}
       }
-      var started = dv.speak(text, function () { setBtnState(false); });
+      // 2026-11-29: a reading is counted (ctx.support) only once the voice has started. Before, it was counted as soon as
+      // it was asked for, heard or not, and a voice that never started or never ended left the button on "Stop reading".
+      // Now a voice that has not started in the time the vocabulary files give a sentence (takeHomeVocab: 2 s and 130 ms
+      // a letter), or that fails before it starts, is stopped: the button goes back, the note the clips use shows
+      // (sound_failed) and nothing is counted. One that started but sends no end frees the button once it is silent.
+      var began = false;
+      var failed = function () {
+        stopSpeech();
+        if (disposed) return;
+        failNote.hidden = false;
+        if (typeof ctx.announce === 'function') ctx.announce(failNote.textContent);
+      };
+      var started = dv.speak(text, function (ok) { setBtnState(false); if (ok === false && !began) failed(); }, null, function () {
+        began = true;
+        if (typeof ctx.support === 'function') {
+          ctx.support('readAloud');
+          if (rate < 1) ctx.support('slowAudio');
+        }
+      });
       if (!started) { setBtnState(false); return; }
-      if (typeof ctx.support === 'function') {
-        ctx.support('readAloud');
-        if (rate < 1) ctx.support('slowAudio');
+      if (view && view.setTimeout) {
+        var wait = function () {
+          waitTimer = 0;
+          if (disposed || !speaking) return;
+          if (!began) failed();
+          else if (syn.speaking) waitTimer = view.setTimeout(wait, 1000);
+          else stopSpeech();
+        };
+        var full = 2000 + text.length * 130;
+        waitTimer = view.setTimeout(wait, full);
+        // A long passage has a long wait. A voice that is not even speaking after 6 seconds has not started: say so
+        // then. (One that is speaking but sends no start event is left to the wait above.)
+        if (full > 6000) startTimer = view.setTimeout(function () { startTimer = 0; if (!disposed && speaking && !began && !syn.speaking) failed(); }, 6000);
       }
     };
 
@@ -12075,17 +12162,34 @@
     if (o.btnClass) btnAttrs.class = o.btnClass;
     readBtn = ctx.el('button', btnAttrs);
 
-    if (dv && !dv.available()) {
-      dv.watch(function () {
-        if (!disposed && root.isConnected && readBtn) readBtn.hidden = !dv.available();
-      });
+    // 2026-11-29: no voice on this device for the file's language. Before, the button was only hidden and nothing said
+    // why. Now, as the vocabulary files do (ctx.noVoice and L.tools_no_voice), a short note stands in place of the
+    // button and the Reading tools panel says it too. Chrome hands over its voices a moment late, so the note waits
+    // for that. When a voice comes, the note goes and the button shows.
+    var noVoiceNote = ctx.el('p', { class: 'muted', hidden: true, 'data-read-aloud-no-voice': '', style: 'margin:0', text: L.tools_no_voice || 'This device has no built-in reading voice.' });
+    var failNote = ctx.el('p', { class: 'status warn', hidden: true, 'data-read-aloud-failed': '', style: 'margin:0', text: L.sound_failed || 'That sound did not play. Try again, or ask your teacher.' });
+    var showVoice = function (late) {
+      if (noVoiceTimer && view) { view.clearTimeout(noVoiceTimer); noVoiceTimer = 0; }
+      if (disposed || (late && !root.isConnected)) return;
+      var on = !!(dv && dv.available());
+      readBtn.hidden = !on;
+      noVoiceNote.hidden = on;
+      if (typeof ctx.noVoice === 'function') ctx.noVoice(!on);
+    };
+    if (!dv) showVoice(false);
+    else if (!dv.available()) {
+      dv.watch(function () { showVoice(true); });
+      if (view && view.setTimeout) noVoiceTimer = view.setTimeout(function () { noVoiceTimer = 0; showVoice(true); }, 1200);
+      else showVoice(false);
     }
 
     var toolsRow = o.toolsRow ? root.querySelector(o.toolsRow) : null;
     if (toolsRow) {
+      toolsRow.insertBefore(failNote, toolsRow.firstChild);
+      toolsRow.insertBefore(noVoiceNote, toolsRow.firstChild);
       toolsRow.insertBefore(readBtn, toolsRow.firstChild);
     } else {
-      var newRow = ctx.el('div', { class: o.rowClass || 'row' }, [readBtn]);
+      var newRow = ctx.el('div', { class: o.rowClass || 'row' }, [readBtn, noVoiceNote, failNote]);
       var wrap = (o.wrapSelector && root.querySelector(o.wrapSelector)) || root;
       var anchor = null;
       var anchors = Array.isArray(o.anchorSelectors) ? o.anchorSelectors : [];
@@ -12586,7 +12690,9 @@
     // rate: optional playback speed (e.g. 0.5 for "Hear it slowly"). onProgress(cur, dur): optional word-sweep hook. startAt: optional resume offset in seconds.
     var play = function (id, rate, onProgress, startAt) {
       var src = id && lesson.audio && lesson.audio[id];
-      if (!src || !tab.owner) { stop(true); return Promise.resolve(false); }
+      // 2026-11-29: a clip that was asked for and is not in the file is a sound that did not play: said and counted
+      // like one that fails (before, nothing showed). No clip asked for (no id), or a copy that waits, stays silent.
+      if (!src || !tab.owner) { stop(true); if (id && tab.owner) soundFailed(true); return Promise.resolve(false); }
       stop(false);
       var mine = playToken;
       if (!audioEl) { try { audioEl = new win.Audio(); } catch (_) { return Promise.resolve(false); } }
@@ -12819,6 +12925,23 @@
       if (!silentFocus) h.focus();
     };
     var statusLine = function (text, tone) { return el('p', { class: 'status' + (tone ? ' ' + tone : ''), role: 'status', text: text }); };
+    // 2026-11-29: after an answer on a phone, the feedback line and Next can be far below the screen (a tap puts the
+    // focus on Next without scrolling). Bring them just into view, to the nearest edge, when they are not wholly in
+    // view already. Smooth, or at once with the Motion tool on Less or the device set to reduce motion. The focus stays
+    // as it was. Not for a screen drawn by the preview's own arrows (silentFocus).
+    var showOutcome = function (line, next) {
+      if (silentFocus || !next || next.hidden || typeof next.scrollIntoView !== 'function' || typeof next.getBoundingClientRect !== 'function') return;
+      try {
+        var top = line && !line.hidden && line.textContent && typeof line.getBoundingClientRect === 'function' ? line : next;
+        var vh = Number(win.innerHeight) || (doc.documentElement && doc.documentElement.clientHeight) || 0;
+        if (!(vh > 0)) return;
+        var below = next.getBoundingClientRect().bottom > vh, above = top.getBoundingClientRect().top < 0;
+        if (!below && !above) return;
+        var calm = !!(tools && tools.reducedMotion && tools.reducedMotion());
+        if (!calm) { try { calm = !!win.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {} }
+        (below ? next : top).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+      } catch (_) {}
+    };
     // Two tabs (see the note above takeHomeShell): the screen of a copy that waits, Continue here, and the storage events.
     var waitHere = function () {
       tab.opening = false; tab.held = null;
@@ -12901,7 +13024,7 @@
         typeof m.fonts === 'string' ? m.fonts : '',
       ];
       if (check) texts = check.about(texts);
-      if (lesson.qr && L.qr_about) texts.push(fmt(L.qr_about, { fp: lesson.qr.fp || '' }));
+      if (lesson.qr && L.qr_about) texts.push(fmt(/^AFPK2\./.test(String(lesson.qr.k || '')) || !L.qr_about_key ? L.qr_about : L.qr_about_key, { fp: lesson.qr.fp || '' }));
       if (st) texts.push(st.about());
       var panel = el('div', { class: 'card about', id: 'about-panel', hidden: true, 'data-about': '' }, [
         el('ul', {}, texts.filter(Boolean).map(function (t) { return el('li', { text: t }); })),
@@ -12930,15 +13053,20 @@
       var buttons = [];
       var CN_ADJ = ['Alpine','Arctic','Bold','Brave','Bright','Calm','Clever','Cool','Cosmic','Daring','Eager','Epic','Fair','Fast','Fierce','Gentle','Grand','Happy','Heroic','Hyper','Jolly','Kind','Lively','Lucky','Magic','Mighty','Neon','Noble','Proud','Quick','Rapid','Royal','Silent','Smart','Solar','Sonic','Steady','Super','Swift','Tough','Turbo','Unique','Vivid','Wild','Wise','Zealous'];
       var CN_ANI = ['Badger','Bear','Beaver','Bison','Cat','Cobra','Cougar','Crane','Crow','Deer','Dingo','Dolphin','Dragon','Eagle','Elk','Falcon','Ferret','Fox','Gecko','Goat','Hawk','Heron','Horse','Husky','Ibex','Jaguar','Koala','Lemur','Leopard','Lion','Lizard','Lynx','Moose','Otter','Owl','Panda','Panther','Parrot','Penguin','Puma','Rabbit','Raven','Ray','Rhino','Seal','Shark','Sloth','Snake','Spider','Swan','Tiger','Turtle','Viper','Wolf'];
-      var nameInput = el('input', { id: 'learner-name', type: 'hidden', autocomplete: 'off', maxlength: '60' });
-      var adjSel = el('select', { id: 'learner-adj', 'aria-label': 'Pick an adjective' }, [el('option', { value: '', text: 'Pick an adjective' })].concat(CN_ADJ.map(function (a) { return el('option', { value: a, text: a }); })));
-      var aniSel = el('select', { id: 'learner-animal', 'aria-label': 'Pick an animal' }, [el('option', { value: '', text: 'Pick an animal' })].concat(CN_ANI.map(function (a) { return el('option', { value: a, text: a }); })));
+      // 2026-11-29: the label says "code name or first name", and there was no way to type a name (the box was a hidden
+      // field). Code names stay first. "Type a name instead" shows the box in place of the two lists, and "Pick a code
+      // name instead" goes back. The box always holds the name Start uses: the lists write into it while they show.
+      var pickAdj = L.name_pick_adjective || 'Pick an adjective', pickAni = L.name_pick_animal || 'Pick an animal';
+      var codeNote = function (name) { return fmt(L.name_code_name || 'Code name: {name}', { name: name }); };
+      var nameInput = el('input', { id: 'learner-name', type: 'text', hidden: true, autocomplete: 'off', maxlength: '60' });
+      var adjSel = el('select', { id: 'learner-adj', 'aria-label': pickAdj }, [el('option', { value: '', text: pickAdj })].concat(CN_ADJ.map(function (a) { return el('option', { value: a, text: a }); })));
+      var aniSel = el('select', { id: 'learner-animal', 'aria-label': pickAni }, [el('option', { value: '', text: pickAni })].concat(CN_ANI.map(function (a) { return el('option', { value: a, text: a }); })));
       var cnNote = el('p', { class: 'muted', 'data-codename-note': '', hidden: true });
       var syncCodeName = function () {
         var a = adjSel.value, b = aniSel.value;
         if (a && b) {
           nameInput.value = a + ' ' + b;
-          cnNote.textContent = 'Code name: ' + nameInput.value;
+          cnNote.textContent = codeNote(nameInput.value);
           cnNote.hidden = false;
         } else if (a || b) {
           nameInput.value = a || b;
@@ -12950,6 +13078,18 @@
       };
       adjSel.addEventListener('change', syncCodeName);
       aniSel.addEventListener('change', syncCodeName);
+      var nameLabel = el('label', { for: 'learner-adj', text: L.learner_label });
+      var picker = el('div', { class: 'cn-pick', 'data-codename-picker': '' }, [adjSel, aniSel]);
+      var typing = false;
+      var modeBtn = el('button', { type: 'button', 'data-name-mode': '', style: 'margin:6px 0 0', on: { click: function () { setTyping(!typing, true); (typing ? nameInput : adjSel).focus(); } } });
+      var setTyping = function (on, byStudent) {
+        typing = !!on;
+        picker.hidden = typing;
+        nameInput.hidden = !typing;
+        nameLabel.setAttribute('for', typing ? 'learner-name' : 'learner-adj');
+        modeBtn.textContent = typing ? (L.name_pick_instead || 'Pick a code name instead') : (L.name_type_instead || 'Type a name instead');
+        if (typing) cnNote.hidden = true; else if (byStudent) syncCodeName();
+      };
       var onStartKey = function (e) {
         if (e && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && buttons[0]) {
           e.preventDefault();
@@ -12970,7 +13110,7 @@
       var namePrompt = el('div', { class: 'status warn', role: 'group', 'aria-labelledby': 'name-prompt-text', hidden: true, 'data-name-prompt': '' }, [
         promptText,
         el('div', { class: 'row' }, [
-          el('button', { type: 'button', 'data-name-prompt-add': '', on: { click: function () { namePrompt.hidden = true; adjSel.focus(); } }, text: L.name_prompt_add }),
+          el('button', { type: 'button', 'data-name-prompt-add': '', on: { click: function () { namePrompt.hidden = true; (typing ? nameInput : adjSel).focus(); } }, text: L.name_prompt_add }),
           el('button', { type: 'button', 'data-name-prompt-skip': '', on: { click: function () { begin(promptKeep); } }, text: L.name_prompt_skip }),
         ]),
       ]);
@@ -12979,7 +13119,9 @@
         var latest = load();
         if (latest) prior = latest;
         var typed = String(nameInput.value || (keep && prior ? prior.name : '') || '').trim();
-        if (!typed && !namePrompted) {
+        // 2026-11-29: Continue goes on with answers already started. A student who chose no name for them is not asked
+        // again after a refresh (namePrompted lasts one opening of the file, and the stored name is empty).
+        if (!typed && !namePrompted && !(keep && prior && prior.startedAt)) {
           namePrompted = true; promptKeep = keep;
           namePrompt.hidden = false; promptText.focus();
           return;
@@ -13011,10 +13153,11 @@
           adjSel.value = gParts[0];
           aniSel.value = gParts[1];
         } else {
-          cnNote.textContent = 'Code name: ' + given;
-          cnNote.hidden = false;
+          // Not a code name from the two lists: it shows in the box, where it can be read and changed.
+          typing = true;
         }
       }
+      setTyping(typing, false);
       var info = about();
       buttons.push(info.button);
       // 2026-11-23: a file made to read with the device's own voice says so here (L.intro). On a device with no voice
@@ -13036,9 +13179,9 @@
             prior.name && items.length ? ' ' : null,
             items.length ? el('span', { 'data-continue-progress': '', text: fmt(items.every(function (e) { return e.activity === 'read_along'; }) ? L.continue_page : L.continue_question, { n: Math.min((prior.index || 0) + 1, items.length), total: items.length }) }) : null,
           ]) : null,
-          el('label', { for: 'learner-adj', text: L.learner_label }),
-          el('div', { class: 'cn-pick', 'data-codename-picker': '' }, [adjSel, aniSel]),
-          nameInput, cnNote, namePrompt,
+          nameLabel, picker, nameInput, cnNote,
+          el('div', {}, [modeBtn]),
+          namePrompt,
           el('div', { class: 'row', style: 'margin-top:16px' }, buttons), overBox,
           st && st.start(),
         ]),
@@ -13076,13 +13219,14 @@
       var lapFrom = Object.create(null);
       var nextButton = el('button', { class: 'primary', type: 'button', hidden: true, 'data-next': '', on: { click: function () { state.index++; save(); renderItem(); } },
         text: state.index === items.length - 1 ? L.finish : L.next });
-      var finishPractice = function () {
+      var finishPractice = function (reopen) {
         clockStop();
         rec.done = true; rec.correct = false; rec.firstTry = false;
         save();
         if (handle && typeof handle.reveal === 'function') { try { handle.reveal(null); } catch (_) {} }
         nextButton.hidden = false;
         if (!silentFocus) { if (lastInput === 'touch') focusNoScroll(nextButton); else nextButton.focus(); }
+        if (!reopen) showOutcome(feedback, nextButton);
       };
       var halfwayBanner = el('p', { class: 'halfway-banner ok', role: 'status', 'aria-live': 'polite', hidden: true, 'data-halfway-banner': '', style: 'margin:0 0 12px' });
       var finishItem = function (correct, reopen, quietCheck) {
@@ -13108,6 +13252,7 @@
         if (!quietCheck && handle && typeof handle.reveal === 'function') { try { handle.reveal(correct); } catch (_) {} }
         nextButton.hidden = false;
         if (!silentFocus) { if (lastInput === 'touch') focusNoScroll(nextButton); else nextButton.focus(); }
+        if (!reopen) showOutcome(feedback, nextButton);
       };
       var navOpts = pendingNav;
       pendingNav = null;
@@ -13341,7 +13486,7 @@
       var clockKey = (state.sessionId || '') + ':' + state.index;
       var again = !!clockedHere[clockKey] && !!(handle && handle.allowRevisit);
       if (rec.done) {
-        if (!(handle && handle.allowRevisit)) { if (rec.practice) finishPractice(); else finishItem(rec.correct, true, !!(hl && hl.plan && hl.plan.mode === 'check')); }
+        if (!(handle && handle.allowRevisit)) { if (rec.practice) finishPractice(true); else finishItem(rec.correct, true, !!(hl && hl.plan && hl.plan.mode === 'check')); }
         else if (again) clockStart(rec, rec.ms);
       }
       else {
@@ -13535,6 +13680,7 @@
         if (handle && typeof handle.reveal === 'function') { try { handle.reveal(correct); } catch (_) {} }
         nextButton.hidden = false;
         if (!silentFocus) nextButton.focus();
+        showOutcome(feedback, nextButton);
       };
       var ctx = {
         root: area, el: el, fmt: fmt, L: L, item: item, matches: matches, showLetters: !!lesson.showLetters, skipDirections: false, noFocus: silentFocus,
@@ -13839,7 +13985,6 @@
             el('ul', { class: 'confer-list' }, focusRows),
           ]) : el('p', { 'data-confer-focus': '', text: L.confer_all_first })) : null,
           el('p', { class: 'muted', 'data-confer-supports': '', text: supList.length ? fmt(L.confer_supports, { list: supList.join(', ') }) : L.confer_supports_none }),
-          qrBox,
           su && su.deck,
           el('p', { class: 'muted', style: 'margin:6px 0 0', text: L.confer_note }),
         ]);
@@ -13868,6 +14013,7 @@
                 s.afterRetry ? el('p', { text: fmt(L.done_retry, { retry: s.afterRetry }) }) : null,
                 againDone ? el('p', { 'data-done-again': '', text: fmt(L.done_again, { n: againDone }) }) : null]),
           !hlCheckMode && tally.length > 1 ? el('ul', { class: 'tally' }, tally) : null,
+          qrBox,
           // Until it is saved or sent: the one thing left to do, in plain words.
           !(state.sent || state.savedFile) ? el('p', { class: 'letters', 'data-last-step': '', text: L.done_last_step }) : null,
           el('div', { class: 'row big-row' }, [sendButton, csvButton]),
@@ -14073,22 +14219,29 @@
   var QR_CSS = [
     '.qr-wrap{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}',
     '.qr-panel{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);text-align:center}',
-    '.qr-frame{display:inline-block;padding:8px;background:#ffffff;border:1px solid #d5dbe3;border-radius:10px;forced-color-adjust:none}',
-    '.qr-img{display:block;width:min(440px,100%);height:auto;image-rendering:pixelated;image-rendering:crisp-edges;forced-color-adjust:none}',
+    '.qr-frame{display:inline-block;padding:12px;background:#ffffff;border:1px solid #d5dbe3;border-radius:10px;forced-color-adjust:none}',
+    '.qr-head{margin:0 0 8px;font-weight:700;font-size:1.15rem}.qr-code-fold{margin-top:8px;text-align:start}.qr-code-fold summary{cursor:pointer}',
+    '.qr-img{display:block;width:min(480px,86vw);height:auto;image-rendering:pixelated;image-rendering:crisp-edges;forced-color-adjust:none}',
     '.qr-fp{margin:8px 0 4px;font-size:.9rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink)}',
     '.qr-code{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8rem;word-break:break-all;text-align:start;max-height:78px;overflow:auto;user-select:all}',
     '@media (forced-colors:active){.qr-frame{background:#ffffff;border:2px solid CanvasText;forced-color-adjust:none}.qr-img{forced-color-adjust:none}}',
     '@media print{.qr-frame,.qr-img{-webkit-print-color-adjust:exact;print-color-adjust:exact}}',
   ].join('\n');
 
+  // 2026-11-29: the QR code is drawn as soon as the results screen opens, large, in its own white frame, and it stays
+  // until the student presses Hide (then "Show the QR code again"). It is no longer behind "Show my teacher".
   function takeHomeQr(opts) {
     var doc = opts.doc, win = opts.win, el = opts.el, fmt = opts.fmt, L = opts.L, qr = opts.qr, lib = opts.lib;
     var shown = false, currentCode = '';
     var frame = el('div', { class: 'qr-frame', 'data-qr-frame': '' });
+    var head = el('p', { class: 'qr-head', 'data-qr-head': '', text: L.qr_title });
     var fpLine = el('p', { class: 'qr-fp', 'data-qr-fp': '', text: 'Key ID: ' + (qr.fp || '') });
-    var noteLine = el('p', { class: 'muted', 'data-qr-note': '', text: fmt(L.qr_note, { fp: qr.fp || '' }) });
+    // 2026-11-29: a password key (AFPK2) is opened with the QR password; an older key-file key (AFPK1) with that key.
+    var noteText = /^AFPK2\./.test(String(qr.k || '')) || !L.qr_note_key ? L.qr_note : L.qr_note_key;
+    var noteLine = el('p', { class: 'muted', 'data-qr-note': '', text: fmt(noteText, { fp: qr.fp || '' }) });
     var trimLine = el('p', { class: 'muted', 'data-qr-trimmed': '', hidden: true, text: L.qr_trimmed });
     var codeBox = el('pre', { class: 'qr-code', 'data-qr-code': '', tabindex: '0', 'aria-label': L.qr_title });
+    var codeFold = el('details', { class: 'qr-code-fold', 'data-qr-code-fold': '' }, [el('summary', { text: L.qr_code_fold || 'If the scan does not work' }), el('p', { class: 'muted', text: L.qr_fallback || 'Press Copy code and paste it for your teacher, or save your results file.' }), codeBox]);
     var status = el('p', { class: 'status', 'data-qr-status': '', role: 'status', 'aria-live': 'polite', hidden: true });
     var clearFrame = function () {
       while (frame.firstChild) frame.removeChild(frame.firstChild);
@@ -14098,7 +14251,7 @@
     var setVisible = function (next) {
       shown = !!next;
       toggleBtn.setAttribute('aria-expanded', shown ? 'true' : 'false');
-      toggleBtn.textContent = shown ? L.qr_hide : L.qr_show;
+      toggleBtn.hidden = shown;
       panel.hidden = !shown;
       status.hidden = true;
       status.textContent = '';
@@ -14109,7 +14262,7 @@
         while (frame.firstChild) frame.removeChild(frame.firstChild);
         frame.appendChild(lib.qrImgEl(doc, sealed.code, fmt(L.qr_alt, { fp: sealed.fingerprint })));
         fpLine.textContent = 'Key ID: ' + sealed.fingerprint;
-        noteLine.textContent = fmt(L.qr_note, { fp: sealed.fingerprint });
+        noteLine.textContent = fmt(noteText, { fp: sealed.fingerprint });
         trimLine.hidden = !sealed.truncated;
         codeBox.textContent = sealed.code;
         if (typeof opts.onSealed === 'function') opts.onSealed(sealed);
@@ -14123,7 +14276,7 @@
         opts.announce(why);
       }
     };
-    var toggleBtn = el('button', { type: 'button', 'data-qr-toggle': '', 'aria-expanded': 'false', on: { click: function () { setVisible(!shown); } }, text: L.qr_show });
+    var toggleBtn = el('button', { type: 'button', 'data-qr-toggle': '', 'aria-expanded': 'false', on: { click: function () { setVisible(true); } }, text: L.qr_show });
     var copyBtn = el('button', { type: 'button', 'data-qr-copy': '', on: { click: function () {
       if (!currentCode) return;
       var done = function () {
@@ -14155,18 +14308,17 @@
       } catch (_) { fallback(); }
     } }, text: L.qr_copy });
     var hideBtn = el('button', { type: 'button', 'data-qr-hide': '', on: { click: function () { setVisible(false); toggleBtn.focus(); } }, text: L.qr_hide });
-    var panel = el('div', { class: 'qr-panel', 'data-qr-panel': '', hidden: true, on: { keydown: function (e) {
-      if ((e.key === 'Escape' || e.key === 'Esc') && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault();
-        setVisible(false);
-        toggleBtn.focus();
-      }
-    } } }, [
-      frame, fpLine, noteLine, trimLine, codeBox,
+    // Escape does not hide it: the code stays on screen until the student presses Hide.
+    var panel = el('div', { class: 'qr-panel', 'data-qr-panel': '', hidden: true }, [
+      head, frame, noteLine, trimLine,
       el('div', { class: 'row', style: 'justify-content:center' }, [copyBtn, hideBtn]),
+      codeFold, fpLine,
       status,
     ]);
-    return el('div', { class: 'qr-wrap', 'data-qr-wrap': '' }, [toggleBtn, panel]);
+    var wrap = el('div', { class: 'qr-wrap', 'data-qr-wrap': '' }, [toggleBtn, panel]);
+    // Drawn now, once the results screen holds it (a reload of the screen draws it again).
+    setVisible(true);
+    return wrap;
   }
 
   // Shared-device Station Kiosk styles and runtime (travel ONLY when stationMode is enabled).
@@ -15466,6 +15618,9 @@
       s.tries = s.tries && typeof s.tries === 'object' ? s.tries : {};
       c.attempt = (Number(s.tries[who]) || 0) + 1;
       s.tries[who] = c.attempt;
+      // 2026-11-29: a try begun after the answers were shown on this device (the results screen opened with the teacher
+      // code) says so in its results: the flag after_review. It is kept for the device and the file, not for the name.
+      if (s.reviewed) c.flags.after_review = 1;
       api.save();
       // Storage refused or full: the count of tries is not kept, so this try number may be wrong.
       if (api.stored && !api.stored()) { c.flags.attempt_unknown = 1; api.save(); }
@@ -15585,6 +15740,7 @@
         out.splice(1, 0, L.check_about, limitMs ? L.check_about_clock : '', L.check_about_scrambled, meta.lock ? L.check_about_code : '');
         out.splice(7, 0, L.check_about_tries);
         out.splice(out.indexOf(L.about_records) + 1, 0, L.check_about_records);
+        if (meta.lock) out.splice(out.indexOf(L.check_about_records) + 1, 0, L.check_about_review || 'If the answers screen is opened with the teacher code, a try started after that on this device is marked.');
         return out;
       },
       // Opening the file again. A finished check shows its finish screen: it
@@ -15622,6 +15778,7 @@
       begin: function (prior) {
         var s = S();
         if (prior && prior !== s && prior.tries && !s.tries) s.tries = prior.tries;
+        if (prior && prior !== s && prior.reviewed && !s.reviewed) s.reviewed = 1;
         route();
       },
       // Called for every results file: scoring happens here, in memory. Right
@@ -15667,6 +15824,9 @@
         // and no right or wrong per item. The saved results file still has them, for the teacher.
         var review = function () {
           var f = api.results(), r = f.score;
+          // 2026-11-29: this screen shows each answer when it is opened with the teacher code. That is kept (Start over
+          // keeps it too), and a try begun after it carries the flag after_review. Without a code no answer is shown here.
+          if (lock && !S().reviewed) { S().reviewed = 1; api.save(); }
           var cell = function (v) { return el('td', { text: v == null ? '' : String(v) }); };
           var lines = [
             r.score != null ? fmt(L.check_review_score, { score: r.score, unit: L['check_unit_' + r.scoreUnit] || r.scoreUnit })
@@ -15680,7 +15840,7 @@
             r.prorated ? L.check_review_prorated : '',
             r.untimed ? fmt(L.check_review_untimed, { seconds: r.usualTimeLimitS || '' }) : '',
             fmt(L.check_review_attempt, { n: r.attempt }),
-            r.flags.length ? fmt(L.check_review_flags, { flags: r.flags.map(function (name) { return L['check_flag_' + name] || name; }).join('; ') }) : '',
+            r.flags.length ? fmt(L.check_review_flags, { flags: r.flags.map(function (name) { return L['check_flag_' + name] || (name === 'after_review' ? 'this try was started after the answers were shown on this device' : name); }).join('; ') }) : '',
             r.tools && r.tools.length ? fmt(L.check_review_tools, { tools: r.tools.map(function (name) { return (TOOLS[name] || [name]).map(function (k) { return L[k] || k; }).join(': '); }).join('; ') }) : '',
             L.check_review_note,
             lock ? '' : L.check_review_no_code,
@@ -15750,13 +15910,14 @@
           teacher = [el('h3', { style: 'margin:0 0 8px;font-size:1.1rem', text: L.check_teacher_title }), el('label', { for: 'teacher-code', text: L.check_teacher_code }),
             el('div', { class: 'row' }, [code, el('button', { type: 'button', 'data-teacher-show': '', on: { click: tryCode }, text: L.check_teacher_show })]), message];
         }
-        if (p.qr) teacher.push(p.qr);
+        // 2026-11-29: the QR code is on the student's own card, not the teacher's.
         if (p.st && p.st.deck) teacher.push(p.st.deck);
         // Start over asks first when results have not been saved yet. Preserves baked-in givenName on personalized files; clears typed names on shared devices.
         var doAgain = function () {
           var next = api.fresh();
           next.name = api.givenName ? api.givenName() : '';
           next.tries = s.tries;
+          if (S().reviewed) next.reviewed = 1;
           api.state(next); api.save(); api.renderStart();
         };
         var againText = el('p', { id: 'check-again-text', tabindex: '-1', style: 'margin:0 0 8px', text: L.check_again_confirm });
@@ -15776,6 +15937,7 @@
             c.completion === 'time' ? el('p', { text: L.check_time_up }) : null,
             el('p', { class: 'letters', text: fmt(L.check_done_count, { done: answered, total: scoredTotal }) }),
             el('p', { text: fmt(L.check_done_time, { time: clockText(sc.elapsedS * 1000) }) }),
+            p.qr || null,
             el('p', { text: L.check_about }),
             el('div', { class: 'row' }, [p.send, p.csv, again, p.about.button]),
             p.st && p.st.nextBar,
@@ -15804,7 +15966,7 @@
               if (!c2.t0) c2.t0 = t;
               if (limitMs && (!c2.deadline || c2.deadline <= t + 5000)) c2.deadline = t + limitMs;
               c2.seen = t; c2.hiddenFrom = c2.pausedFrom = c2.completion = c2.end = null;
-              if (!c2.attempt) { var who = 't' + kit.hash(String(s2.name || '').trim().toLowerCase()); s2.tries = s2.tries || {}; c2.attempt = (Number(s2.tries[who]) || 0) + 1; s2.tries[who] = c2.attempt; }
+              if (!c2.attempt) { var who = 't' + kit.hash(String(s2.name || '').trim().toLowerCase()); s2.tries = s2.tries || {}; c2.attempt = (Number(s2.tries[who]) || 0) + 1; s2.tries[who] = c2.attempt; if (s2.reviewed) c2.flags.after_review = 1; }
             } else if (c2.pausedFrom) { unpause(c2, t); api.clockHold(false); }
           } else {
             c2.phase = phase; c2.pausedFrom = c2.hiddenFrom = c2.completion = c2.end = null;
@@ -15964,7 +16126,7 @@
       qrCrypto = resolveQrCrypto(opts);
       if (!qrCrypto || typeof qrCrypto.studentEmbedSource !== 'function') throw new Error('buildHtml with qrPublicKey needs AlloPacketQrCrypto');
       qrSpec = qrCrypto.parsePublicKey(opts.qrPublicKey);
-      if (!qrSpec) throw new Error('Invalid teacher QR public key (expected AFPK1....)');
+      if (!qrSpec) throw new Error('Invalid teacher QR public key (expected AFPK1.... or AFPK2....)');
       lesson = Object.assign({}, lesson, { qr: { k: qrSpec.publicKey, fp: qrSpec.fingerprint } });
     }
     // Optional shared-device Station Kiosk mode (opt-in via opts.stationMode or lesson.stationMode).
@@ -16044,7 +16206,7 @@
         holds: probe ? 'the learner label, the place reached, each answer, the time on each item, how often each help and reading tool was used, the start time with its UTC offset, a session number, the reading tool settings, the clock, the seconds away, the flags and a count of tries (by a hash of the learner label)'
           : helpPlan ? 'the learner label, the place reached, each answer, the tries, the time on each item, how often each help and reading tool was used, how much help each item needed, the start and finish times with the UTC offset of the device, a random session number and the reading tool settings'
             : 'the learner label, the place reached, each answer, the tries, the time on each item, how often each help and reading tool was used, the start and finish times with the UTC offset of the device, a random session number and the reading tool settings',
-        until: probe ? 'the browser storage is cleared; Start over keeps only the learner label and the count of tries' : 'Start over or Practice again' }],
+        until: probe ? 'the browser storage is cleared; Start over keeps only the learner label, the count of tries and whether the answers screen was opened' : 'Start over or Practice again' }],
       saves: [{ file: stem + '.csv', format: 'alloflow-packet-result/1' }, { file: stem + '.json', format: RESULT_KIND + ' schemaVersion ' + RESULT_SCHEMA }],
       network: mailbox ? { sendsTo: 'script.google.com', what: 'the results, to the class mailbox of the teacher', when: 'only when the learner presses Send' } : 'none',
       never: (mailbox ? [] : ['internet connection']).concat(hasStudentMic ? ['camera', 'cookies', 'AI'] : ['microphone', 'camera', 'cookies', 'AI']),
@@ -16102,7 +16264,7 @@
     var qrCrypto = resolveQrCrypto(opts);
     if (!qrCrypto || typeof qrCrypto.studentEmbedSource !== 'function') return { ok: false, error: 'no_crypto', message: 'Sealed QR crypto helper is unavailable.' };
     var qrSpec = qrCrypto.parsePublicKey(qrPublicKey);
-    if (!qrSpec) return { ok: false, error: 'invalid_key', message: 'Enter a valid teacher public key starting with AFPK1.' };
+    if (!qrSpec) return { ok: false, error: 'invalid_key', message: 'Enter a valid teacher public key starting with AFPK1. or AFPK2.' };
     var html = String(packetHtml || '');
     var manifestOpen = '<script type="application/json" id="packet-manifest">';
     var mStart = html.indexOf(manifestOpen);

@@ -141,6 +141,48 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
     document.head.appendChild(s);
   })();
 
+  // Visuals pass 2026-11-29: sampling stage, chance strips, token groups. CSS-only motion.
+  // The marker keyframes mirror LLM_VIS.markerFrame (0 -> right end -> back -> rest on the drawn spot).
+  (function injectVisStyles() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-llm-literacy-vis-css')) return;
+    var s = document.createElement('style');
+    s.id = 'allo-llm-literacy-vis-css';
+    s.textContent = [
+      '@keyframes llm-v-roll{0%{left:0%}45%{left:100%}70%{left:8%}100%{left:var(--llm-v-r,50%)}}',
+      '@keyframes llm-v-pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}',
+      '.llm-v-stage{border-radius:12px;padding:12px;margin:10px 0 12px;box-sizing:border-box;max-width:100%}',
+      '.llm-v-two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}',
+      '.llm-v-panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}',
+      '.llm-v-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}',
+      '@media (max-width: 720px){.llm-v-two,.llm-v-panels{grid-template-columns:minmax(0,1fr)}.llm-v-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+      '@media (max-width: 420px){.llm-v-slots{grid-template-columns:minmax(0,1fr)}}',
+      '.llm-v-row{display:grid;grid-template-columns:24px minmax(0,38%) minmax(0,1fr) 58px;gap:6px;align-items:center;padding:3px 4px;border-radius:8px;border:2px solid transparent;min-height:26px}',
+      '.llm-v-row.is-plain{grid-template-columns:minmax(0,40%) minmax(0,1fr) 54px}',
+      '.llm-v-track{position:relative;height:16px;border-radius:5px;overflow:hidden;box-sizing:border-box}',
+      '.llm-v-fill{height:100%;border-radius:4px 0 0 4px;transition:width .25s ease}',
+      '.llm-v-strip{position:relative;display:flex;height:36px;border-radius:6px;box-sizing:border-box}',
+      '.llm-v-seg{height:100%;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;font-size:13px;font-weight:800;transition:flex-basis .25s ease}',
+      '.llm-v-marker{position:absolute;top:-12px;bottom:-5px;left:var(--llm-v-r,50%);width:0;pointer-events:none}',
+      '.llm-v-marker.is-rolling{animation:llm-v-roll 1.1s cubic-bezier(.3,.1,.2,1) both}',
+      '.llm-v-pop{animation:llm-v-pop .28s ease-out both}',
+      '.llm-v-btn{min-height:44px;padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;line-height:1.2;cursor:pointer;box-sizing:border-box}',
+      '.llm-v-btn[disabled]{cursor:not-allowed;opacity:.55}',
+      '.llm-v-chipbtn{min-height:44px;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;line-height:1.2;cursor:pointer;box-sizing:border-box}',
+      ':is(.llm-v-btn,.llm-v-chipbtn,.llm-v-range,.llm-v-more>summary):focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}',
+      '.theme-dark :is(.llm-v-btn,.llm-v-chipbtn,.llm-v-range,.llm-v-more>summary):focus-visible{outline-color:#fbbf24}',
+      '.theme-contrast :is(.llm-v-btn,.llm-v-chipbtn,.llm-v-range,.llm-v-more>summary):focus-visible{outline-color:#ffffff}',
+      '.llm-v-range{width:100%;height:44px;margin:0}',
+      '.llm-v-more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;list-style:none}',
+      '.llm-v-more>summary::-webkit-details-marker{display:none}',
+      '.llm-v-more>summary::before{content:"\\25B8";display:inline-block;width:14px;font-size:15px}',
+      '.llm-v-more[open]>summary::before{content:"\\25BE"}',
+      '.llm-v-tokgroup{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:top;margin:0 1px 6px}',
+      '.llm-v-tok{display:inline-block;padding:3px 7px;border-radius:5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.35;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere}',
+      '@media (prefers-reduced-motion: reduce){.llm-v-marker.is-rolling,.llm-v-pop{animation:none!important}.llm-v-fill,.llm-v-seg{transition:none!important}}'
+    ].join('\n');
+    document.head.appendChild(s);
+  })();
+
   // ─────────────────────────────────────────────────────────
   // SECTION DATA: Tokenization examples
   // ─────────────────────────────────────────────────────────
@@ -3368,6 +3410,509 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
   window.LlmLiteracyPure = LLM_LITERACY_ENGINE;
 
   // ─────────────────────────────────────────────────────────
+  // VISUALS (2026-11-29): pure geometry and replay helpers. No React, no DOM.
+  // Every picture in the lab reads its numbers from here, and these read them
+  // from LLM_LITERACY_ENGINE, so a picture cannot disagree with its number.
+  // Exposed as window.LlmLiteracyVis and on the tool config as `_vis`.
+  // ─────────────────────────────────────────────────────────
+  // ── Theme palette helper (2026-11-29, round 2) ──────────────────────────
+  // Many cards paint a hard-coded light background (#fff, #f0fdf4, ...) while
+  // their text follows the theme, so dark and high contrast put light text on
+  // white. Instead of hundreds of one-off edits, render() swaps `h` for a
+  // themed createElement in dark / contrast only: each light background becomes
+  // a dark one of the same hue, each text color too dark for a dark background
+  // is lightened along its own hue, light borders are dimmed. Light theme keeps
+  // React.createElement untouched, so it renders byte-for-byte as before.
+  var LLM_THEME = (function() {
+    function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+    function parse(c) {
+      if (typeof c !== 'string') return null;
+      var s = c.trim().toLowerCase();
+      if (s === 'white') return { r: 255, g: 255, b: 255, a: 1 };
+      if (s === 'black') return { r: 0, g: 0, b: 0, a: 1 };
+      var m = /^#([0-9a-f]{3,8})$/.exec(s);
+      if (m) {
+        var x = m[1];
+        if (x.length === 3 || x.length === 4) x = x.split('').map(function(ch) { return ch + ch; }).join('');
+        if (x.length !== 6 && x.length !== 8) return null;
+        return { r: parseInt(x.slice(0, 2), 16), g: parseInt(x.slice(2, 4), 16), b: parseInt(x.slice(4, 6), 16), a: x.length === 8 ? parseInt(x.slice(6, 8), 16) / 255 : 1 };
+      }
+      m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,\/]+([\d.]+%?))?\s*\)$/.exec(s);
+      if (m) {
+        var a = m[4] == null ? 1 : (m[4].slice(-1) === '%' ? parseFloat(m[4]) / 100 : parseFloat(m[4]));
+        return { r: +m[1], g: +m[2], b: +m[3], a: a };
+      }
+      return null;
+    }
+    function lum(c) {
+      function f(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+      return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+    }
+    function ratio(a, b) {
+      var x = lum(typeof a === 'string' ? parse(a) : a), y = lum(typeof b === 'string' ? parse(b) : b);
+      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
+    function toHsl(c) {
+      var r = c.r / 255, g = c.g / 255, b = c.b / 255;
+      var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, hh = 0, s = 0;
+      if (mx !== mn) {
+        var dd = mx - mn;
+        s = l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn);
+        hh = mx === r ? (g - b) / dd + (g < b ? 6 : 0) : (mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4);
+        hh /= 6;
+      }
+      return { h: hh, s: s, l: l };
+    }
+    function fromHsl(o) {
+      function k(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; if (t < 1 / 6) return p + (q - p) * 6 * t; if (t < 1 / 2) return q; if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6; return p; }
+      var r, g, b, s = clamp01(o.s), l = clamp01(o.l);
+      if (s === 0) { r = g = b = l; } else {
+        var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+        r = k(p, q, o.h + 1 / 3); g = k(p, q, o.h); b = k(p, q, o.h - 1 / 3);
+      }
+      return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255), a: 1 };
+    }
+    function hex(c) { return '#' + [c.r, c.g, c.b].map(function(v) { var x = Math.round(v).toString(16); return x.length < 2 ? '0' + x : x; }).join(''); }
+    function out(c, a) { return a < 1 ? 'rgba(' + c.r + ', ' + c.g + ', ' + c.b + ', ' + (Math.round(a * 1000) / 1000) + ')' : hex(c); }
+
+    // Reference surfaces. Dark: the tool's own panels (#0f172a / #1e293b) and the
+    // lightest dark fill this helper produces (#334155). Contrast: pure black.
+    var REF = { dark: { text: '#334155', line: '#1e293b', panel: '#1e293b', neutral: '#1e293b', neutral2: '#334155', border: '#475569' },
+                contrast: { text: '#000000', line: '#000000', panel: '#000000', neutral: '#000000', neutral2: '#000000', border: '#fbbf24' } };
+    var NEED = { dark: { text: 5.2, line: 3 }, contrast: { text: 9, line: 4.5 } };
+    var LIGHT_BG = 0.4;   // relative luminance above which a fill counts as "light"
+    var BG_LUM = 0.035;   // target luminance of a mapped dark tint (darker than #334155 = 0.051)
+    var cache = { dark: Object.create(null), contrast: Object.create(null) };
+
+    // Chroma (0..1): how far a color is from gray. Slate inks (#0f172a, #475569) count as neutral.
+    function chroma(c) { return (Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b)) / 255; }
+    // Gray, or the blue-gray slate family (hue about 200-250 degrees, low chroma).
+    function neutral(c, limit) { var k = chroma(c); if (k < 0.035) return true; var hh = toHsl(c).h; return k < limit && hh > 0.55 && hh < 0.7; }
+    function mapBgColor(c, mode) {
+      // Only pale TINTS move (#fff, #f0fdf4, #e2e8f0...). Bright accent fills such as the
+      // dark palette's own #fbbf24 / #34d399 stay; the ink check in props() pairs them.
+      if (c.a < 0.3 || lum(c) < LIGHT_BG || toHsl(c).l < 0.7) return null;
+      if (mode === 'contrast') return { r: 0, g: 0, b: 0 };
+      if (neutral(c, 0.08)) return parse(lum(c) >= 0.88 ? REF.dark.neutral : REF.dark.neutral2);
+      var hs = toHsl(c);
+      var s = Math.min(hs.s, 0.5), l = 0.42, col = fromHsl({ h: hs.h, s: s, l: l });
+      while (lum(col) > BG_LUM && l > 0.02) { l -= 0.01; col = fromHsl({ h: hs.h, s: s, l: l }); }
+      return col;
+    }
+    function mapFgColor(c, mode) {
+      if (c.a < 0.3) return null;
+      var against = parse(REF[mode].text), need = NEED[mode].text;
+      if (ratio(c, against) >= need) return null;
+      // Gray / slate ink takes the theme's own ink: main text or soft text.
+      if (neutral(c, 0.2)) return parse(mode === 'contrast' ? '#ffffff' : (lum(c) < 0.05 ? '#f1f5f9' : '#cbd5e1'));
+      var hs = toHsl(c), l = hs.l, col = c, s = Math.min(hs.s, 0.9);
+      while (ratio(col, against) < need && l < 0.99) { l += 0.01; col = fromHsl({ h: hs.h, s: s, l: l }); }
+      return col;
+    }
+    // Only LIGHT borders move (they would glare on a dark card); darker borders are left as drawn.
+    function mapBorderColor(c, mode) {
+      if (c.a < 0.3 || lum(c) < LIGHT_BG) return null;
+      if (mode === 'contrast') return parse(REF.contrast.border);
+      if (neutral(c, 0.08)) return parse(REF.dark.border);
+      var hs = toHsl(c), l = 0.5, s = Math.min(hs.s, 0.6), col = fromHsl({ h: hs.h, s: s, l: l });
+      while (lum(col) > 0.12 && l > 0.05) { l -= 0.01; col = fromHsl({ h: hs.h, s: s, l: l }); }
+      return col;
+    }
+    // role: 'bg' | 'fg' | 'line'. Returns the themed color string (or the input unchanged).
+    function color(str, role, mode) {
+      if (!mode || typeof str !== 'string') return str;
+      var key = role + '|' + str, hit = cache[mode][key];
+      if (hit !== undefined) return hit;
+      var c = parse(str), res = str;
+      if (c) {
+        var m = role === 'bg' ? mapBgColor(c, mode)
+          : role === 'fg' ? mapFgColor(c, mode)
+          : mapBorderColor(c, mode);
+        if (m) res = out(m, c.a);
+      }
+      cache[mode][key] = res;
+      return res;
+    }
+    var COLOR_RE = /#[0-9a-fA-F]{3,8}\b|rgba?\([^()]*\)|\bwhite\b/g;
+    function colorsIn(str, role, mode) {
+      if (typeof str !== 'string' || !mode) return str;
+      var key = 'S' + role + '|' + str, hit = cache[mode][key];
+      if (hit !== undefined) return hit;
+      var res = str.replace(COLOR_RE, function(m0) { return color(m0, role, mode); });
+      cache[mode][key] = res;
+      return res;
+    }
+    function isOpaqueKeptBg(v, mode) {
+      if (typeof v !== 'string') return false;
+      var c = parse(v);
+      return !!(c && c.a >= 0.9 && lum(c) >= 0.08 && lum(c) < LIGHT_BG);
+    }
+    var BORDER_KEYS = ['border', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft', 'borderColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outline', 'outlineColor'];
+    var SVG_TEXT = { text: 1, tspan: 1, textPath: 1 };
+    // Returns a new props object with themed colors, or the same object when nothing changed.
+    function props(type, p, mode) {
+      if (!mode || !p || typeof type !== 'string' || p['data-ll-theme'] === 'own') return p;
+      var st = p.style, ns = null, np = null, k, v, nv;
+      if (st && typeof st === 'object') {
+        var keptBg = isOpaqueKeptBg(st.background, mode) || isOpaqueKeptBg(st.backgroundColor, mode);
+        if (typeof st.background === 'string') { nv = colorsIn(st.background, 'bg', mode); if (nv !== st.background) { ns = ns || Object.assign({}, st); ns.background = nv; } }
+        if (typeof st.backgroundColor === 'string') { nv = color(st.backgroundColor, 'bg', mode); if (nv !== st.backgroundColor) { ns = ns || Object.assign({}, st); ns.backgroundColor = nv; } }
+        if (typeof st.backgroundImage === 'string') { nv = colorsIn(st.backgroundImage, 'bg', mode); if (nv !== st.backgroundImage) { ns = ns || Object.assign({}, st); ns.backgroundImage = nv; } }
+        if (!keptBg && typeof st.color === 'string') { nv = color(st.color, 'fg', mode); if (nv !== st.color) { ns = ns || Object.assign({}, st); ns.color = nv; } }
+        for (var i = 0; i < BORDER_KEYS.length; i++) {
+          k = BORDER_KEYS[i]; v = st[k];
+          if (typeof v === 'string') { nv = colorsIn(v, 'line', mode); if (nv !== v) { ns = ns || Object.assign({}, st); ns[k] = nv; } }
+        }
+      }
+      if (typeof p.fill === 'string' && p.fill.indexOf('url(') !== 0) {
+        nv = SVG_TEXT[type] ? color(p.fill, 'fg', mode) : color(p.fill, 'bg', mode);
+        if (nv !== p.fill) { np = np || Object.assign({}, p); np.fill = nv; }
+      }
+      if (typeof p.stroke === 'string' && p.stroke.indexOf('url(') !== 0) {
+        nv = color(p.stroke, 'line', mode);
+        if (nv !== p.stroke) { np = np || Object.assign({}, p); np.stroke = nv; }
+      }
+      if (typeof p.stopColor === 'string') {
+        nv = color(p.stopColor, 'bg', mode);
+        if (nv !== p.stopColor) { np = np || Object.assign({}, p); np.stopColor = nv; }
+      }
+      // A solid fill that stays (a saturated button) can still be paired with ink that the
+      // theme palette lightened (COLORS.accent2 #60a5fa behind white text). Pick whichever
+      // of the drawn ink, white or near-black reads best on that exact fill.
+      var fs0 = ns || st;
+      if (fs0 && typeof fs0 === 'object' && typeof fs0.color === 'string') {
+        var fb = parse(typeof fs0.background === 'string' ? fs0.background : (typeof fs0.backgroundColor === 'string' ? fs0.backgroundColor : ''));
+        var fc = parse(fs0.color);
+        if (fb && fc && fb.a >= 0.9 && fc.a >= 0.9 && ratio(fc, fb) < 4.5) {
+          var best = fs0.color, bestR = ratio(fc, fb);
+          ['#ffffff', '#0f172a'].forEach(function(cand) { var r = ratio(cand, fb); if (r > bestR + 0.01) { best = cand; bestR = r; } });
+          if (best !== fs0.color) { ns = ns || Object.assign({}, st); ns.color = best; }
+        }
+      }
+      if (ns) { np = np || Object.assign({}, p); np.style = ns; }
+      return np || p;
+    }
+    // Light-theme helper: darken a color along its own hue until `against` reaches `need`.
+    // Used where a section color is used as a fill under white text, or as small text.
+    function deepen(str, against, need) {
+      var c = parse(str), a = parse(against);
+      if (!c || !a || ratio(c, a) >= need) return str;
+      var hs = toHsl(c), l = hs.l, col = c;
+      while (ratio(col, a) < need && l > 0.02) { l -= 0.01; col = fromHsl({ h: hs.h, s: hs.s, l: l }); }
+      return hex(col);
+    }
+    function createElementFor(createElement, mode) {
+      if (!mode) return createElement;
+      return function(type, p) {
+        if (p && typeof type === 'string') {
+          var np = props(type, p, mode);
+          if (np !== p) { var args = Array.prototype.slice.call(arguments); args[1] = np; return createElement.apply(null, args); }
+        }
+        return createElement.apply(null, arguments);
+      };
+    }
+    // Solid color seen when `top` is painted at opacity t over `under`.
+    function mix(top, under, t) {
+      var a = parse(top), b = parse(under);
+      if (!a || !b) return under;
+      return hex({ r: a.r * t + b.r * (1 - t), g: a.g * t + b.g * (1 - t), b: a.b * t + b.b * (1 - t) });
+    }
+    return { parse: parse, lum: lum, ratio: ratio, hex: hex, mix: mix, color: color, colorsIn: colorsIn, props: props, deepen: deepen, createElementFor: createElementFor, REF: REF, NEED: NEED };
+  })();
+  if (typeof window !== 'undefined') window.LlmLiteracyTheme = LLM_THEME;
+  // In the dark theme the STEM shell puts every tool on a WHITE card (stem_lab_module.js,
+  // data-stem-tool-surface). This tool draws a dark palette, so headings and notes that sit
+  // straight on that card came out light-on-white. Paint this tool's card dark instead
+  // (same approach as chembalance / semiconductor). Light and contrast are untouched.
+  (function injectThemeStyles() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-llm-literacy-theme-css')) return;
+    var s = document.createElement('style');
+    s.id = 'allo-llm-literacy-theme-css';
+    s.textContent = [
+      '[data-stem-theme="dark"] [data-stem-tool-surface="llmLiteracy"]{background:#0f172a!important;color:#f1f5f9!important;color-scheme:dark!important}',
+      '[data-stem-theme="dark"] [data-stem-tool-surface="llmLiteracy"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select){background-color:#0f172a;color:#f1f5f9}',
+      // High contrast: the app forces every div/span/li/p to #ffff00 (!important). Where this tool
+      // deliberately puts dark ink on a bright fill (yellow "now" step, trust-state chip), keep the ink.
+      // (Not buttons: the app repaints those itself, black with yellow ink.)
+      '.theme-contrast [data-llm-literacy-root] :is(div,span,li,p,label,strong,em):is([style^="color: rgb(0, 0, 0)"],[style*="; color: rgb(0, 0, 0)"],[style^="color: rgb(15, 23, 42)"],[style*="; color: rgb(15, 23, 42)"]):not(button *),.theme-contrast [data-llm-literacy-root] :is(div,span,li,p,label,strong,em):is([style^="color: rgb(0, 0, 0)"],[style*="; color: rgb(0, 0, 0)"],[style^="color: rgb(15, 23, 42)"],[style*="; color: rgb(15, 23, 42)"]):not(button *) *{color:#0f172a!important;-webkit-text-fill-color:#0f172a!important}',
+      // Touch targets (all themes): chips and small buttons were 27-31px tall with 10-11px text.
+      // One rule instead of ~40 inline edits; inline word terms (.llm-lit-term) are exempt.
+      '[data-llm-literacy-root] button:not(.llm-lit-term){min-height:44px}',
+      '[data-llm-literacy-root] button:is([style*="font-size: 10px"],[style*="font-size: 11px"],[style*="font-size: 11.5px"]){font-size:12px!important}',
+      '[data-stem-theme="dark"] [data-stem-tool-shell="llmLiteracy"] .llm-lit-span-pick:not([aria-disabled=true]):hover,[data-stem-theme="dark"] [data-stem-tool-surface="llmLiteracy"] .llm-lit-span-pick:not([aria-disabled=true]):hover{background-color:#334155}'
+    ].join('\n');
+    document.head.appendChild(s);
+  })();
+
+  var LLM_VIS = (function() {
+    var E = LLM_LITERACY_ENGINE;
+    function num(v, fb) { var n = Number(v); return Number.isFinite(n) ? n : fb; }
+    function clampT(T) { return Math.max(0, Math.min(2, num(T, 0.7))); }
+    function rngFor(seed) { return E.mulberry32(typeof seed === 'number' ? seed : E.hashSeed(seed)); }
+
+    // Chance strip: one segment per candidate, laid end to end from 0 to 1.
+    // A segment's width IS its chance.
+    function stripSegments(probs) {
+      var list = Array.isArray(probs) ? probs.map(function(p) { return Math.max(0, num(p, 0)); }) : [];
+      var total = list.reduce(function(a, b) { return a + b; }, 0);
+      var out = [], cum = 0;
+      for (var i = 0; i < list.length; i++) {
+        var p = total > 0 ? list[i] / total : 0;
+        var x1 = (i === list.length - 1 && total > 0) ? 1 : cum + p;
+        out.push({ index: i, p: p, x0: cum, x1: x1 });
+        cum += p;
+      }
+      return out;
+    }
+
+    // The engine's own rule (sampleNextToken): the first candidate whose
+    // running total reaches the random number r.
+    function pickIndex(probs, r) {
+      var list = Array.isArray(probs) ? probs : [];
+      var cum = 0;
+      for (var i = 0; i < list.length; i++) { cum += num(list[i], 0); if (r <= cum) return i; }
+      return list.length - 1;
+    }
+
+    function rowsFor(distribution, probs) {
+      var segs = stripSegments(probs);
+      return distribution.map(function(d, i) {
+        return { tok: d.tok, label: String(d.tok).trim(), prob: d.prob, pct: d.pct, x0: segs[i].x0, x1: segs[i].x1 };
+      });
+    }
+
+    // One pick, with everything a picture needs: the chances, where each one
+    // sits on the strip, the random spot r, and which candidate r landed in.
+    // The pick itself is the engine's; r is the same number the engine drew.
+    function traceSample(candidates, T, seed) {
+      var list = Array.isArray(candidates) ? candidates : [];
+      var res = E.sampleNextToken(list, T, seed);
+      var r = list.length ? rngFor(seed)() : 0;
+      var rows = rowsFor(res.distribution, res.metrics.probs);
+      return {
+        r: r,
+        chosenIndex: res.chosenIndex,
+        chosen: res.chosenIndex >= 0 ? rows[res.chosenIndex] : null,
+        rows: rows,
+        temperature: res.metrics.temperature,
+        metrics: res.metrics
+      };
+    }
+
+    // Marker position while the pick is being shown. progress 0..1; the last
+    // frame is the settled picture (the marker rests exactly on r).
+    function markerFrame(r, progress) {
+      var p = Math.max(0, Math.min(1, num(progress, 1)));
+      var target = Math.max(0, Math.min(1, num(r, 0)));
+      if (p >= 1) return target;
+      if (p < 0.45) return p / 0.45;
+      if (p < 0.7) return 1 - ((p - 0.45) / 0.25) * 0.92;
+      return 0.08 + ((p - 0.7) / 0.3) * (target - 0.08);
+    }
+
+    // ── "Watch it write": the offline example sentences, one pick at a time ──
+    function writerContexts() {
+      return E.PLAYGROUND_CONTEXTS.filter(function(c) { return c.id !== 'general'; });
+    }
+    function writerContext(id) {
+      var all = writerContexts();
+      for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+      return all[0];
+    }
+    function writerSeed(ctxId, T, runNo, step) {
+      return 'writer|' + ctxId + '|T=' + clampT(T).toFixed(2) + '|run=' + Math.floor(num(runNo, 1)) + '|step=' + step;
+    }
+    function stepIndex(c, step) { return Math.max(0, Math.min(c.slots.length - 1, Math.floor(num(step, 0)))); }
+    // Chances for a step before any pick is made (drives the bars while the slider moves).
+    function writerDistribution(ctxId, step, T) {
+      var c = writerContext(ctxId);
+      var s = stepIndex(c, step);
+      var metrics = E.softmaxAtTemperature(c.slots[s].map(function(x) { return x.logit; }), T);
+      var dist = c.slots[s].map(function(x, i) {
+        var p = metrics.probs[i] || 0;
+        return { tok: x.tok, prob: p, pct: Math.round(p * 1000) / 10 };
+      });
+      return { step: s, contextId: c.id, rows: rowsFor(dist, metrics.probs), temperature: metrics.temperature, metrics: metrics };
+    }
+    function writerStep(ctxId, step, T, runNo) {
+      var c = writerContext(ctxId);
+      var s = stepIndex(c, step);
+      var tr = traceSample(c.slots[s], T, writerSeed(c.id, T, runNo, s));
+      tr.step = s;
+      tr.contextId = c.id;
+      return tr;
+    }
+    // The sentence after the first k picks. writerText(id, all picks) is the finished sentence.
+    function writerText(ctxId, traces) {
+      var c = writerContext(ctxId);
+      var list = Array.isArray(traces) ? traces : [];
+      return c.prefix + list.map(function(tr) { return tr && tr.chosen ? tr.chosen.tok : ''; }).join('');
+    }
+    function writerRun(ctxId, T, runNo) {
+      var c = writerContext(ctxId);
+      var steps = c.slots.map(function(_, s) { return writerStep(c.id, s, T, runNo); });
+      return { contextId: c.id, prefix: c.prefix, steps: steps, text: writerText(c.id, steps) };
+    }
+
+    // ── Next-token examples: the listed chances plus "all others" ──
+    function chanceParts(example) {
+      var preds = (example && Array.isArray(example.predictions)) ? example.predictions : [];
+      var parts = preds.map(function(p) { return { tok: p.tok, label: String(p.tok).trim(), pct: Math.max(0, num(p.pct, 0)), isTail: false }; });
+      var sum = parts.reduce(function(a, p) { return a + p.pct; }, 0);
+      var tail = Math.max(0, 100 - sum);
+      if (tail > 0) parts.push({ tok: null, label: null, pct: tail, isTail: true });
+      var total = parts.reduce(function(a, p) { return a + p.pct; }, 0);
+      var segs = stripSegments(parts.map(function(p) { return p.pct; }));
+      return parts.map(function(p, i) {
+        return { tok: p.tok, label: p.label, pct: p.pct, prob: total > 0 ? p.pct / total : 0, isTail: p.isTail, x0: segs[i].x0, x1: segs[i].x1 };
+      });
+    }
+    function drawPart(parts, seedBase, n) {
+      var r = rngFor(String(seedBase) + '|draw=' + Math.floor(num(n, 0)))();
+      return { r: r, index: pickIndex(parts.map(function(p) { return p.prob; }), r) };
+    }
+    // Draws number `from` .. `from + count - 1`, counted per part. Draw n here
+    // is the same draw as drawPart(parts, seedBase, n).
+    function tallyParts(parts, seedBase, from, count) {
+      var counts = parts.map(function() { return 0; });
+      var start = Math.max(0, Math.floor(num(from, 0)));
+      var k = Math.max(0, Math.min(5000, Math.floor(num(count, 0))));
+      for (var n = start; n < start + k; n++) counts[drawPart(parts, seedBase, n).index]++;
+      return counts;
+    }
+
+    // ── Tokens: which chips came from which typed word ──
+    // The text is cut into runs (a word, or one space / mark) and each run is
+    // tokenized by the lab's own pseudoTokenize, so the chips are the same
+    // chips, only grouped.
+    var WORD_CHAR = /[\p{L}\p{M}\p{N}']/u;
+    function tokenGroups(text) {
+      var s = String(text == null ? '' : text);
+      var groups = [];
+      var i = 0;
+      while (i < s.length) {
+        var j = i;
+        while (j < s.length && WORD_CHAR.test(s.charAt(j))) j++;
+        var isWord = j > i;
+        if (!isWord) {
+          var cp = s.codePointAt(i);
+          j = i + (cp > 0xFFFF ? 2 : 1);
+          if (s.charCodeAt(j) === 0xFE0F) j++;
+        }
+        var toks = pseudoTokenize(s.slice(i, j));
+        groups.push({ src: s.slice(i, j), kind: isWord ? 'word' : ((toks[0] && toks[0].kind) || 'punct'), toks: toks });
+        i = j;
+      }
+      return groups;
+    }
+    function tokenCounts(text) {
+      var groups = tokenGroups(text);
+      var words = 0, splitWords = 0, tokens = 0;
+      groups.forEach(function(g) {
+        if (g.kind === 'word') { words++; if (g.toks.length > 1) splitWords++; }
+        g.toks.forEach(function(tk) { if (tk.kind !== 'space') tokens++; });
+      });
+      return { words: words, splitWords: splitWords, tokens: tokens };
+    }
+
+    // ── Temperature: the same candidates at several temperatures ──
+    function tempPanels(prompt, temps) {
+      return (Array.isArray(temps) ? temps : []).map(function(T) {
+        var dist = E.computePlaygroundDistribution(prompt, T);
+        return {
+          temperature: dist.metrics.temperature,
+          prefix: dist.prefix,
+          contextId: dist.contextId,
+          top1Pct: Math.round((dist.metrics.top1Prob || 0) * 100),
+          rows: dist.candidates.map(function(c) { return { tok: c.tok, label: String(c.tok).trim(), prob: c.prob, pct: c.pct }; })
+        };
+      });
+    }
+
+    // ── Spotter: "reads smoothly" and "is true" as two separate rows ──
+    // Only meaningful AFTER the student has checked: it carries the answer key.
+    function spotterStrip(passage, picksMap) {
+      var segs = (passage && Array.isArray(passage.segments)) ? passage.segments : [];
+      var picks = (picksMap && typeof picksMap === 'object') ? picksMap : {};
+      var total = segs.reduce(function(a, s) { return a + String((s && s.text) || '').length; }, 0);
+      var counts = { caught: 0, missed: 0, falseAlarm: 0, fine: 0 };
+      var cum = 0;
+      var cells = segs.map(function(s, i) {
+        var len = String((s && s.text) || '').length;
+        var share = total > 0 ? len / total : 0;
+        var picked = Object.prototype.hasOwnProperty.call(picks, i) && !!picks[i];
+        var isErr = !!(s && s.error);
+        var state = isErr ? (picked ? 'caught' : 'missed') : (picked ? 'falseAlarm' : 'fine');
+        counts[state]++;
+        var cell = { index: i, text: String((s && s.text) || ''), share: share, x0: cum, x1: cum + share, error: isErr, picked: picked, state: state };
+        cum += share;
+        return cell;
+      });
+      return { cells: cells, counts: counts, errors: counts.caught + counts.missed };
+    }
+
+    // ── Prompt anatomy: phrases the student has ALREADY answered, filed under
+    // their real part. The phrase on screen is left out until it is answered.
+    function anatomyBoard(phrases, roles, shown, currentIdx, answered) {
+      var list = Array.isArray(phrases) ? phrases : [];
+      var seen = Array.isArray(shown) ? shown : [];
+      var placed = [];
+      seen.forEach(function(idx) {
+        var n = Math.floor(num(idx, -1));
+        if (n < 0 || n >= list.length || placed.indexOf(n) >= 0) return;
+        if (n === currentIdx && !answered) return;
+        placed.push(n);
+      });
+      var slots = (Array.isArray(roles) ? roles : []).map(function(r) {
+        return { id: r.id, phrases: placed.filter(function(n) { return list[n].correct === r.id; }).map(function(n) { return { index: n, text: list[n].text, isNew: n === currentIdx }; }) };
+      });
+      return { slots: slots, placedCount: placed.length, total: list.length };
+    }
+
+    return {
+      stripSegments: stripSegments,
+      pickIndex: pickIndex,
+      traceSample: traceSample,
+      markerFrame: markerFrame,
+      writerContexts: writerContexts,
+      writerContext: writerContext,
+      writerSeed: writerSeed,
+      writerDistribution: writerDistribution,
+      writerStep: writerStep,
+      writerText: writerText,
+      writerRun: writerRun,
+      chanceParts: chanceParts,
+      drawPart: drawPart,
+      tallyParts: tallyParts,
+      tokenGroups: tokenGroups,
+      tokenCounts: tokenCounts,
+      tempPanels: tempPanels,
+      spotterStrip: spotterStrip,
+      anatomyBoard: anatomyBoard
+    };
+  })();
+  window.LlmLiteracyVis = LLM_VIS;
+
+  // ── "When to use AI" decision path (round 2, 2026-11-29) ──
+  // The ONE skill test heuristicVerdict uses (moved here unchanged so the tree can
+  // name the word it found). Note: \b after the stem means "writing", "solving",
+  // "analyze" do not match; that is the heuristic as written, shown honestly.
+  var UDL_CORE_SKILL_RE = /\b(learn|practice|understand|write|solve|analyz|think|reason|compos|explain|remember|recall)\b/i;
+  // Which boxes and arrows of the tree the student's answers reach. Nothing past the
+  // "barrier" question lights until all three answers exist (same gate as the verdict).
+  function udlTreePath(sit, skill, barrier) {
+    var filled = { sit: !!String(sit || '').trim(), skill: !!String(skill || '').trim(), barrier: barrier === 'mechanical' || barrier === 'cognitive' };
+    var complete = filled.sit && filled.skill && filled.barrier;
+    var m = filled.skill ? UDL_CORE_SKILL_RE.exec(String(skill)) : null;
+    var leaf = !complete ? null : (barrier === 'mechanical' ? 'scaffold' : (m ? 'substitute_risk' : 'mixed'));
+    return {
+      filled: filled, complete: complete, coreWord: m ? m[1] : null, leaf: leaf,
+      edges: { start: complete, mech: leaf === 'scaffold', cog: leaf === 'mixed' || leaf === 'substitute_risk', yes: leaf === 'substitute_risk', no: leaf === 'mixed' }
+    };
+  }
+  window.LlmLiteracyUdl = { CORE_SKILL_RE: UDL_CORE_SKILL_RE, treePath: udlTreePath };
+
+  // ─────────────────────────────────────────────────────────
   // Register the tool
   // ─────────────────────────────────────────────────────────
 
@@ -3397,6 +3942,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
     gradeRange: '6-12',
     tags: ['ai-literacy', 'digital-literacy', 'metacognition', 'udl'],
     _engine: LLM_LITERACY_ENGINE,
+    _vis: LLM_VIS,
     questHooks: [
       { id: 'tok_first',   label: 'Tokenize a sentence',             icon: '\uD83D\uDD24', check: function(d) { return (d.tokenized || 0) >= 1; },    progress: function(d) { return (d.tokenized || 0) >= 1 ? 'Done!' : 'Not yet'; } },
       { id: 'temp_try',    label: 'Compare temperature settings',    icon: '\uD83C\uDF21\uFE0F', check: function(d) { return !!d.tempCompared; }, progress: function(d) { return d.tempCompared ? 'Done!' : 'Not yet'; } },
@@ -3417,6 +3963,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
       var addToast = ctx.addToast || function(){};
       var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
       var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark');
+      // Dark / contrast: every element goes through the theme palette helper (LLM_THEME above).
+      h = LLM_THEME.createElementFor(React.createElement, isContrast ? 'contrast' : (isDark ? 'dark' : null));
       var prefersReducedMotion = !!ctx.reduceMotion || (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       var _mountedRef = React.useRef(true);
       React.useEffect(function() {
@@ -3737,9 +4285,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             color: isContrast ? '#ffff00' : (isDark ? '#93c5fd' : '#1d4ed8'),
             border: '1px solid ' + (isContrast ? '#ffff00' : (isDark ? '#334155' : '#bfdbfe')),
             borderRadius: '8px',
-            padding: '5px 10px',
-            minHeight: '28px',
-            fontSize: '11.5px',
+            padding: '5px 12px',
+            minHeight: '44px',
+            fontSize: '12px',
             fontWeight: 700,
             cursor: 'pointer',
             display: 'inline-flex',
@@ -3760,6 +4308,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
       PromptAnatomy = stableType('PromptAnatomy', PromptAnatomy);
       QuickReference = stableType('QuickReference', QuickReference);
       TrustCalibrationInquiry = stableType('TrustCalibrationInquiry', TrustCalibrationInquiry);
+      LlmWriterStage = stableType('LlmWriterStage', LlmWriterStage);
+      LlmDrawStage = stableType('LlmDrawStage', LlmDrawStage);
       var upd = function(key, val) {
         if (!ctx.setToolData || !_isSafeKey(String(key))) return;
         ctx.setToolData(function(prev) {
@@ -3903,6 +4453,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
           color: disabled ? '#9ca3af' : fg,
           border: 'none',
           padding: '8px 14px',
+          minHeight: '44px',
           borderRadius: '8px',
           fontWeight: 600,
           fontSize: '13px',
@@ -4749,11 +5300,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                         },
                         style: {
                           background: hexToRGBA(target.color, 0.12),
-                          color: target.color,
+                          color: LLM_THEME.deepen(target.color, LLM_THEME.mix(target.color, '#ffffff', 0.12), 4.6),
                           border: '1px solid ' + hexToRGBA(target.color, 0.35),
                           borderRadius: '999px',
-                          padding: '3px 10px',
-                          fontSize: '10px', fontWeight: 700, cursor: 'pointer',
+                          padding: '4px 12px', minHeight: '44px', minWidth: '44px',
+                          fontSize: '12px', fontWeight: 700, cursor: 'pointer',
                           whiteSpace: 'nowrap',
                           flexShrink: 0
                         },
@@ -5364,6 +5915,537 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
       }
 
       // ═══════════════════════════════════════════════════════
+      // VISUALS (2026-11-29): shared drawing helpers and the two sampling stages.
+      // Numbers come from LLM_VIS (file scope), which reads them from the engine.
+      // ═══════════════════════════════════════════════════════
+      var VC = isContrast
+        ? { bg: '#000000', ink: '#ffffff', sub: '#ffffff', line: '#ffff00', stripLine: '#ffff00', track: '#000000', trackLine: '#ffffff', fill: '#ffff00', pick: '#00ff00', pickInk: '#000000', pickSoft: '#000000', segA: '#000000', segAInk: '#ffff00', segB: '#3a3a3a', segBInk: '#ffffff', tail: '#000000', tailInk: '#ffffff', marker: '#ffffff', btnBg: '#ffff00', btnInk: '#000000', btn2Bg: '#000000', btn2Ink: '#ffff00', btn2Line: '#ffff00', noteBg: '#000000', noteInk: '#ffffff', noteLine: '#ffff00', soft: '#000000', bad: '#ffff00', warn: '#ffffff', hatch: 'rgba(255,255,255,.55)' }
+        : isDark
+          ? { bg: '#0f172a', ink: '#f1f5f9', sub: '#cbd5e1', line: '#475569', stripLine: '#94a3b8', track: '#1e293b', trackLine: '#64748b', fill: '#a78bfa', pick: '#34d399', pickInk: '#022c22', pickSoft: 'rgba(52,211,153,.14)', segA: '#7c3aed', segAInk: '#ffffff', segB: '#ddd6fe', segBInk: '#2e1065', tail: '#64748b', tailInk: '#ffffff', marker: '#f8fafc', btnBg: '#a78bfa', btnInk: '#0f172a', btn2Bg: '#1e293b', btn2Ink: '#f1f5f9', btn2Line: '#94a3b8', noteBg: '#1e293b', noteInk: '#e2e8f0', noteLine: '#fbbf24', soft: '#1e293b', bad: '#f87171', warn: '#fbbf24', hatch: 'rgba(15,23,42,.45)' }
+          : { bg: '#ffffff', ink: '#0f172a', sub: '#475569', line: '#cbd5e1', stripLine: '#64748b', track: '#eef2f7', trackLine: '#94a3b8', fill: '#6d28d9', pick: '#047857', pickInk: '#ffffff', pickSoft: '#ecfdf5', segA: '#5b21b6', segAInk: '#ffffff', segB: '#ddd6fe', segBInk: '#2e1065', tail: '#94a3b8', tailInk: '#0f172a', marker: '#0f172a', btnBg: '#6d28d9', btnInk: '#ffffff', btn2Bg: '#ffffff', btn2Ink: '#0f172a', btn2Line: '#64748b', noteBg: '#fffbeb', noteInk: '#78350f', noteLine: '#fde68a', soft: '#f8fafc', bad: '#b91c1c', warn: '#b45309', hatch: 'rgba(255,255,255,.5)' };
+      var V_MONO = 'ui-monospace, Menlo, Consolas, monospace';
+      var V_HATCH = 'repeating-linear-gradient(45deg, ' + VC.hatch + ' 0 3px, rgba(0,0,0,0) 3px 8px)';
+      function visBtn(primary, disabled) {
+        return {
+          background: primary ? VC.btnBg : VC.btn2Bg,
+          color: primary ? VC.btnInk : VC.btn2Ink,
+          border: '2px solid ' + (primary ? VC.btnBg : VC.btn2Line)
+        };
+      }
+      function visNote(text) {
+        return h('p', { style: { margin: '10px 0 0', fontSize: '12px', lineHeight: 1.5, color: VC.noteInk, background: VC.noteBg, border: '1px solid ' + VC.noteLine, borderRadius: '8px', padding: '7px 9px' } }, text);
+      }
+      // Live prefers-reduced-motion (a hook: call it only at the top of a component).
+      function useReducedMotionLive() {
+        var tup = useState(function() {
+          return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        });
+        React.useEffect(function() {
+          if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+          var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+          var on = function() { tup[1](!!mq.matches); };
+          on();
+          if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on);
+          return function() { if (mq.removeEventListener) mq.removeEventListener('change', on); else if (mq.removeListener) mq.removeListener(on); };
+        }, []);
+        return tup[0] || !!ctx.reduceMotion;
+      }
+      // Horizontal chance bars. rows: [{ label, prob, pct, isTail }]. Bar length = chance.
+      function visChanceBars(rows, opts) {
+        var o = opts || {};
+        var picked = (typeof o.pickedIndex === 'number') ? o.pickedIndex : -1;
+        var numbered = o.numbered !== false;
+        return h('div', { 'data-ll-bars': o.name || 'bars', style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
+          rows.map(function(row, i) {
+            var isPick = i === picked;
+            var label = row.isTail ? t('stem.llm_literacy.vis_all_others', 'all other tokens') : row.label;
+            // A chance that rounds to 0.0 is still not zero: say "under 0.1%" instead of "0.0%".
+            var pctText = (row.prob > 0 && Number(row.pct) < 0.05)
+              ? '<0.1%'
+              : (o.whole ? String(Math.round(row.pct * 10) / 10) : Number(row.pct).toFixed(1)) + '%';
+            var tallyN = (o.tally && o.tally.n > 0) ? (o.tally.counts[i] || 0) : null;
+            return h('div', {
+              key: (o.name || 'cb') + i,
+              className: 'llm-v-row' + (numbered ? '' : ' is-plain'),
+              'data-ll-row': String(i),
+              'data-ll-picked': isPick ? 'true' : undefined,
+              style: { borderColor: isPick ? VC.pick : 'transparent', background: isPick ? VC.pickSoft : 'transparent' }
+            },
+              numbered && h('span', { 'aria-hidden': 'true', style: { width: '22px', height: '22px', borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 800, background: isPick ? VC.pick : (row.isTail ? VC.tail : (i % 2 === 0 ? VC.segA : VC.segB)), color: isPick ? VC.pickInk : (row.isTail ? VC.tailInk : (i % 2 === 0 ? VC.segAInk : VC.segBInk)), border: '1px solid ' + VC.stripLine, boxSizing: 'border-box' } }, isPick ? '✓' : (row.isTail ? '…' : String(i + 1))),
+              h('span', { style: { fontSize: '13px', lineHeight: 1.25, color: VC.ink, fontWeight: isPick ? 800 : 600, overflowWrap: 'anywhere', fontFamily: row.isTail ? 'inherit' : V_MONO, fontStyle: row.isTail ? 'italic' : 'normal' } },
+                label,
+                isPick && h('span', { style: { fontFamily: 'inherit', fontStyle: 'normal', fontWeight: 800 } }, ' ' + t('stem.llm_literacy.vis_picked_tag', '(picked)'))),
+              h('span', { style: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 } },
+                h('span', { className: 'llm-v-track', style: { display: 'block', background: VC.track, border: '1px solid ' + VC.trackLine } },
+                  h('span', { className: 'llm-v-fill', 'data-ll-fill': String(i), style: { display: 'block', width: Math.max(0, Math.min(100, row.prob * 100)).toFixed(2) + '%', backgroundColor: isPick ? VC.pick : (row.isTail ? VC.tail : (o.fillColor || VC.fill)), backgroundImage: row.isTail ? V_HATCH : 'none' } })),
+                tallyN != null && h('span', { className: 'llm-v-track', style: { display: 'block', height: '9px', background: 'transparent', border: '1px dashed ' + VC.trackLine } },
+                  h('span', { className: 'llm-v-fill', 'data-ll-tally': String(i), style: { display: 'block', width: ((tallyN / o.tally.n) * 100).toFixed(2) + '%', backgroundColor: VC.ink } }))
+              ),
+              h('span', { style: { textAlign: 'right', fontSize: '13px', fontWeight: 800, color: VC.ink, fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 } },
+                pctText,
+                tallyN != null && h('span', { style: { display: 'block', fontSize: '12px', fontWeight: 600, color: VC.sub } }, tallyN + ' / ' + o.tally.n))
+            );
+          })
+        );
+      }
+      // Chance strip: each candidate owns a slice as wide as its chance. The marker shows the random spot.
+      function visChanceStrip(rows, opts) {
+        var o = opts || {};
+        var hasMark = typeof o.r === 'number';
+        var picked = (typeof o.pickedIndex === 'number') ? o.pickedIndex : -1;
+        return h('div', { style: { padding: '14px 2px 0' } },
+          h('div', { className: 'llm-v-strip', role: 'img', 'aria-label': o.ariaLabel || '', 'data-ll-strip': o.name || 'strip', style: { border: '2px solid ' + VC.stripLine, background: VC.bg } },
+            rows.map(function(row, i) {
+              var w = Math.max(0, (row.x1 - row.x0) * 100);
+              var isPick = i === picked;
+              var bg = isPick ? VC.pick : (row.isTail ? VC.tail : (i % 2 === 0 ? VC.segA : VC.segB));
+              var ink = isPick ? VC.pickInk : (row.isTail ? VC.tailInk : (i % 2 === 0 ? VC.segAInk : VC.segBInk));
+              return h('span', {
+                key: 'sg' + i, className: 'llm-v-seg', 'data-ll-seg': String(i),
+                style: { flex: '0 0 ' + w.toFixed(3) + '%', backgroundColor: bg, backgroundImage: (row.isTail && !isPick) ? V_HATCH : 'none', color: ink, borderLeft: (i > 0 && w > 0.6) ? '2px solid ' + VC.bg : 'none' }
+              }, w >= 7 ? (isPick ? '✓' : (row.isTail ? '…' : String(i + 1))) : '');
+            }),
+            hasMark && h('span', {
+              key: 'mk' + (o.drawKey || 0),
+              className: 'llm-v-marker' + (o.rolling ? ' is-rolling' : ''),
+              'aria-hidden': 'true', 'data-ll-marker': (o.r * 100).toFixed(2),
+              style: { '--llm-v-r': (o.r * 100).toFixed(2) + '%' }
+            },
+              h('span', { style: { position: 'absolute', left: '-2px', top: '9px', bottom: 0, width: '4px', background: VC.marker, borderRadius: '2px', boxShadow: '0 0 0 1.5px ' + VC.bg } }),
+              h('span', { style: { position: 'absolute', left: '-8px', top: 0, width: 0, height: 0, borderLeft: '8px solid transparent', borderRight: '8px solid transparent', borderTop: '11px solid ' + VC.marker } })
+            )
+          ),
+          h('div', { 'aria-hidden': 'true', style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: VC.sub, marginTop: '6px', fontVariantNumeric: 'tabular-nums' } },
+            h('span', null, '0'), h('span', null, '50'), h('span', null, '100'))
+        );
+      }
+      function visStripAria(rows, landedText) {
+        return t('stem.llm_literacy.vis_strip_aria', 'Chance strip from 0 to 100. Slices: {list}.').replace('{list}', rows.map(function(row, i) {
+          return (row.isTail ? t('stem.llm_literacy.vis_all_others', 'all other tokens') : row.label) + ' ' + Number(row.pct).toFixed(1) + '%';
+        }).join(', ')) + (landedText ? ' ' + landedText : '');
+      }
+
+      // ── Stage 1: watch a sentence being written, one pick at a time ──
+      function LlmWriterStage(props) {
+        var stageTitles = (props && props.stages) || [];
+        var contexts = LLM_VIS.writerContexts();
+        var cT = useState(contexts[0].id); var ctxId = cT[0]; var setCtxId = cT[1];
+        var tT = useState(0.7); var temp = tT[0]; var setTemp = tT[1];
+        var rT = useState(1); var runNo = rT[0]; var setRunNo = rT[1];
+        var sT = useState([]); var steps = sT[0]; var setSteps = sT[1];
+        var roT = useState(null); var rolling = roT[0]; var setRolling = roT[1];
+        var vT = useState(false); var viewLanded = vT[0]; var setViewLanded = vT[1];
+        var aT = useState(false); var auto = aT[0]; var setAuto = aT[1];
+        var reduced = useReducedMotionLive();
+        var cur = LLM_VIS.writerContext(ctxId);
+        var total = cur.slots.length;
+        var done = steps.length >= total;
+        var phase = rolling ? 'rolling' : ((done || (viewLanded && steps.length > 0)) ? 'landed' : 'ready');
+        var last = steps.length > 0 ? steps[steps.length - 1] : null;
+
+        function startPick() {
+          if (rolling || steps.length >= total) return;
+          setViewLanded(false);
+          // The pick is made HERE, by the engine. The animation only shows it.
+          setRolling(LLM_VIS.writerStep(ctxId, steps.length, temp, runNo));
+        }
+        function resetTo(nextCtx, nextRun) {
+          setCtxId(nextCtx); setRunNo(nextRun); setSteps([]); setRolling(null); setViewLanded(false); setAuto(false);
+        }
+        React.useEffect(function() {
+          if (!rolling) return undefined;
+          var id = setTimeout(function() {
+            var landed = steps.length === rolling.step ? steps.concat([rolling]) : steps;
+            setSteps(landed);
+            setRolling(null);
+            setViewLanded(true);
+            announceToSR(t('stem.llm_literacy.vis_writer_sr_landed', 'Picked "{tok}", chance {pct} percent. Sentence so far: {text}')
+              .replace('{tok}', rolling.chosen ? rolling.chosen.label : '')
+              .replace('{pct}', rolling.chosen ? rolling.chosen.pct.toFixed(1) : '0')
+              .replace('{text}', LLM_VIS.writerText(ctxId, landed))
+              + (landed.length >= total ? ' ' + t('stem.llm_literacy.vis_writer_sr_done', 'The sentence is finished.') : ''));
+          }, reduced ? 0 : 1150);
+          return function() { clearTimeout(id); };
+        }, [rolling, reduced]);
+        React.useEffect(function() {
+          if (!auto || rolling) return undefined;
+          if (steps.length >= total) { setAuto(false); return undefined; }
+          var id = setTimeout(function() { startPick(); }, reduced ? 0 : (viewLanded ? 900 : 250));
+          return function() { clearTimeout(id); };
+        }, [auto, rolling, steps.length, viewLanded, reduced]);
+
+        var view = phase === 'rolling' ? rolling : (phase === 'landed' ? last : LLM_VIS.writerDistribution(ctxId, steps.length, temp));
+        var rows = view.rows;
+        var shownStep = phase === 'ready' ? steps.length : view.step;
+        var shownTemp = Number(view.temperature).toFixed(2);
+        var activeStage = phase === 'rolling' ? 3 : (phase === 'landed' ? 4 : 2);
+        var busy = !!rolling || auto;
+        var landedText = (phase === 'landed' && last && last.chosen)
+          ? t('stem.llm_literacy.vis_writer_landed', 'The spot landed at {spot}. That is inside slice {n}, so the model adds "{tok}" (chance {pct}%).')
+              .replace('{spot}', (last.r * 100).toFixed(1))
+              .replace('{n}', String(last.chosenIndex + 1))
+              .replace('{tok}', last.chosen.label)
+              .replace('{pct}', last.chosen.pct.toFixed(1))
+          : '';
+        var mainLabel = phase === 'rolling'
+          ? t('stem.llm_literacy.vis_writer_btn_picking', 'Picking…')
+          : done
+            ? t('stem.llm_literacy.vis_writer_btn_new', 'Write a new sentence')
+            : phase === 'landed'
+              ? t('stem.llm_literacy.vis_writer_btn_score', 'Score the next piece')
+              : t('stem.llm_literacy.vis_writer_btn_pick', 'Pick piece {n}').replace('{n}', String(steps.length + 1));
+        function onMain() {
+          if (rolling) return;
+          if (done) { resetTo(ctxId, runNo + 1); return; }
+          if (phase === 'landed') { setViewLanded(false); return; }
+          startPick();
+        }
+
+        return h('div', { className: 'llm-v-stage', 'data-ll-fig': 'writer', 'data-ll-phase': phase, style: { background: VC.bg, border: '1.5px solid ' + VC.line, color: VC.ink } },
+          h('div', { style: { fontSize: '15px', fontWeight: 800, color: VC.ink, marginBottom: '2px' } }, t('stem.llm_literacy.vis_writer_title', 'Watch a language model write')),
+          h('p', { style: { margin: '0 0 8px', fontSize: '13px', lineHeight: 1.5, color: VC.sub } },
+            t('stem.llm_literacy.vis_writer_intro', 'Pick a starter. The model gives every possible next piece a chance, picks one, adds it, and does it again.')),
+          h('div', { role: 'group', 'aria-label': t('stem.llm_literacy.vis_writer_starters_aria', 'Choose a starter sentence'), style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' } },
+            contexts.map(function(c) {
+              var on = c.id === ctxId;
+              return h('button', {
+                key: c.id, type: 'button', className: 'llm-v-chipbtn',
+                'aria-pressed': on ? 'true' : 'false', disabled: busy,
+                onClick: function() { resetTo(c.id, runNo); },
+                style: { background: on ? VC.btnBg : VC.btn2Bg, color: on ? VC.btnInk : VC.btn2Ink, border: '2px solid ' + (on ? VC.btnBg : VC.btn2Line), opacity: busy && !on ? 0.55 : 1 }
+              }, (on ? '✓ ' : '') + c.label);
+            })
+          ),
+          // The sentence so far
+          h('div', { style: { fontSize: '12px', fontWeight: 800, color: VC.sub, textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: '4px' } },
+            t('stem.llm_literacy.vis_writer_sentence_label', 'The sentence so far')),
+          h('div', { 'data-ll-sentence': LLM_VIS.writerText(ctxId, steps), style: { background: VC.soft, border: '1px solid ' + VC.line, borderRadius: '10px', padding: '10px 12px', fontSize: '16px', lineHeight: 1.9, color: VC.ink, marginBottom: '10px' } },
+            h('span', null, cur.prefix),
+            steps.map(function(tr, i) {
+              return h('span', { key: 'pc' + runNo + '-' + i, className: i === steps.length - 1 ? 'llm-v-pop' : undefined, style: { display: 'inline', background: VC.pickSoft, borderBottom: '3px solid ' + VC.pick, borderRadius: '4px', padding: '2px 1px', fontWeight: 700 } },
+                tr.chosen.tok,
+                h('sup', { style: { fontSize: '12px', fontWeight: 800, color: VC.sub, marginLeft: '2px' } }, String(i + 1)));
+            }),
+            !done && h('span', { 'aria-hidden': 'true', style: { marginLeft: '3px', fontWeight: 800, color: VC.fill } }, '▮'),
+            steps.length > 0 && h('div', { style: { fontSize: '12px', lineHeight: 1.5, color: VC.sub, marginTop: '4px' } },
+              steps.map(function(tr, i) {
+                return t('stem.llm_literacy.vis_writer_piece_log', 'Piece {i}: choice {rank} of {of}, chance {pct}%')
+                  .replace('{i}', String(i + 1)).replace('{rank}', String(tr.chosenIndex + 1)).replace('{of}', String(tr.rows.length)).replace('{pct}', tr.chosen.pct.toFixed(1));
+              }).join('  ·  '))
+          ),
+          // The loop, with the step that is happening now marked
+          h('ol', { 'aria-label': t('stem.llm_literacy.vis_writer_loop_aria', 'The five steps of the loop'), style: { listStyle: 'none', margin: '0 0 10px', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px' } },
+            stageTitles.map(function(title, i) {
+              var isNow = i === activeStage;
+              var isPast = i < activeStage;
+              return h('li', { key: 'st' + i, 'aria-current': isNow ? 'step' : undefined, style: { display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 9px', borderRadius: '999px', fontSize: '12px', fontWeight: isNow ? 800 : 600, lineHeight: 1.3, background: isNow ? VC.btnBg : 'transparent', color: isNow ? VC.btnInk : VC.sub, border: (isNow ? '2px solid ' : '1px solid ') + (isNow ? VC.btnBg : VC.line) } },
+                h('span', { 'aria-hidden': 'true' }, isPast ? '✓' : String(i + 1)),
+                title,
+                isNow && h('span', { style: { fontWeight: 800 } }, ' ← ' + t('stem.llm_literacy.vis_writer_now', 'now')));
+            })
+          ),
+          h('div', { className: 'llm-v-two' },
+            h('div', null,
+              h('div', { style: { fontSize: '13px', fontWeight: 800, color: VC.ink, marginBottom: '4px' } },
+                t('stem.llm_literacy.vis_writer_bars_title', 'Piece {n} of {total}: the chance of each choice (temperature {temp})').replace('{n}', String(shownStep + 1)).replace('{total}', String(total)).replace('{temp}', shownTemp)),
+              visChanceBars(rows, { name: 'writer', pickedIndex: phase === 'landed' && last ? last.chosenIndex : undefined })
+            ),
+            h('div', null,
+              h('div', { style: { fontSize: '13px', fontWeight: 800, color: VC.ink } }, t('stem.llm_literacy.vis_writer_strip_title', 'The pick: a random spot from 0 to 100')),
+              visChanceStrip(rows, {
+                name: 'writer',
+                r: phase === 'ready' ? undefined : view.r,
+                rolling: phase === 'rolling',
+                drawKey: runNo + '-' + shownStep + '-' + phase,
+                pickedIndex: phase === 'landed' && last ? last.chosenIndex : undefined,
+                ariaLabel: visStripAria(rows, landedText)
+              }),
+              h('p', { 'data-ll-caption': 'writer', style: { margin: '8px 0 0', fontSize: '13px', lineHeight: 1.5, color: VC.ink, minHeight: '58px' } },
+                phase === 'rolling'
+                  ? t('stem.llm_literacy.vis_writer_rolling', 'Picking a random spot on the strip…')
+                  : phase === 'landed'
+                    ? landedText + (done ? ' ' + t('stem.llm_literacy.vis_writer_done', 'The sentence is finished. Write a new one: same starter, same chances, and the picks can still come out different.') : '')
+                    : t('stem.llm_literacy.vis_writer_ready', 'Each choice owns a slice of this strip. A bigger chance means a wider slice. The model picks a random spot, and the slice it lands in wins.'))
+            )
+          ),
+          h('div', { style: { marginTop: '10px' } },
+            h('label', { htmlFor: 'llm-v-writer-temp', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', fontSize: '13px', fontWeight: 700, color: VC.ink } },
+              h('span', null, t('stem.llm_literacy.vis_writer_temp_label', 'Temperature (how random the pick is)')),
+              h('span', { 'data-ll-temp': temp.toFixed(2), style: { fontFamily: V_MONO, fontSize: '16px', fontWeight: 800 } }, temp.toFixed(2))),
+            h('input', {
+              id: 'llm-v-writer-temp', className: 'llm-v-range', type: 'range', min: '0', max: '2', step: '0.05',
+              value: temp, disabled: busy,
+              onChange: function(e) { var v = parseFloat(e.target.value); if (Number.isFinite(v)) setTemp(Math.max(0, Math.min(2, v))); },
+              style: { accentColor: VC.fill }
+            }),
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '10px', fontSize: '12px', color: VC.sub, lineHeight: 1.35 } },
+              h('span', null, t('stem.llm_literacy.vis_writer_temp_low', 'Low: the top choice wins almost every time')),
+              h('span', { style: { textAlign: 'right' } }, t('stem.llm_literacy.vis_writer_temp_high', 'High: flatter chances, more surprises')))
+          ),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px' } },
+            h('button', { type: 'button', className: 'llm-v-btn', 'data-ll-main': 'writer', onClick: onMain, disabled: !!rolling || (auto && !done), style: visBtn(true) }, mainLabel),
+            !done && h('button', { type: 'button', className: 'llm-v-btn', 'data-ll-auto': 'writer', onClick: function() { if (!busy) { setAuto(true); } }, disabled: busy, style: visBtn(false) },
+              t('stem.llm_literacy.vis_writer_btn_finish', 'Finish the sentence')),
+            (steps.length > 0 || rolling) && !done && h('button', { type: 'button', className: 'llm-v-btn', onClick: function() { resetTo(ctxId, runNo + 1); }, style: visBtn(false) },
+              t('stem.llm_literacy.vis_writer_btn_restart', 'Start over'))
+          ),
+          visNote(t('stem.llm_literacy.vis_writer_note', 'Simplified picture. These scores were made up for teaching. They were not measured from a real model. Here each pick adds a few words so the sentence ends in 3 picks, and the choices for each step are set ahead of time. A real model picks one token at a time, and each pick changes the chances that come next.'))
+        );
+      }
+
+      // ── Stage 2: draw from one next-token example, once or many times ──
+      function LlmDrawStage(props) {
+        var exIdx = (props && typeof props.exIdx === 'number') ? props.exIdx : 0;
+        var ex = NEXT_TOKEN_EXAMPLES[exIdx] || NEXT_TOKEN_EXAMPLES[0];
+        var parts = useMemo(function() { return LLM_VIS.chanceParts(ex); }, [exIdx]);
+        var seedBase = 'nexttok|' + exIdx;
+        var nT = useState(0); var n = nT[0]; var setN = nT[1];
+        var cT = useState(null); var counts = cT[0]; var setCounts = cT[1];
+        var lT = useState(null); var lastDraw = lT[0]; var setLastDraw = lT[1];
+        var roT = useState(false); var rolling = roT[0]; var setRolling = roT[1];
+        var reduced = useReducedMotionLive();
+        function partName(i) { return parts[i].isTail ? t('stem.llm_literacy.vis_all_others', 'all other tokens') : parts[i].label; }
+        function drawOne() {
+          if (rolling) return;
+          var res = LLM_VIS.drawPart(parts, seedBase, n);
+          setLastDraw({ r: res.r, index: res.index, n: n });
+          setRolling(true);
+        }
+        React.useEffect(function() {
+          if (!rolling || !lastDraw) return undefined;
+          var id = setTimeout(function() {
+            var next = (counts || parts.map(function() { return 0; })).slice();
+            next[lastDraw.index] = (next[lastDraw.index] || 0) + 1;
+            setCounts(next); setN(lastDraw.n + 1); setRolling(false);
+            announceToSR(t('stem.llm_literacy.vis_draw_sr_one', 'Draw {n}: the spot landed at {spot}, on "{tok}", chance {pct} percent.')
+              .replace('{n}', String(lastDraw.n + 1)).replace('{spot}', (lastDraw.r * 100).toFixed(1)).replace('{tok}', partName(lastDraw.index)).replace('{pct}', String(parts[lastDraw.index].pct)));
+          }, reduced ? 0 : 1150);
+          return function() { clearTimeout(id); };
+        }, [rolling, reduced]);
+        function drawMany() {
+          if (rolling) return;
+          var add = LLM_VIS.tallyParts(parts, seedBase, n, 100);
+          var next = (counts || parts.map(function() { return 0; })).map(function(c, i) { return c + add[i]; });
+          setCounts(next); setN(n + 100); setLastDraw(null);
+          var topI = 0; next.forEach(function(c, i) { if (c > next[topI]) topI = i; });
+          announceToSR(t('stem.llm_literacy.vis_draw_sr_many', '{n} draws so far. Picked most often: "{tok}", {c} times.')
+            .replace('{n}', String(n + 100)).replace('{tok}', partName(topI)).replace('{c}', String(next[topI])));
+        }
+        function resetDraws() { setN(0); setCounts(null); setLastDraw(null); setRolling(false); }
+
+        // Same entropy readout the card always showed, from the same numbers.
+        var entropy = parts.reduce(function(H, p) { return p.prob > 0 ? H - p.prob * (Math.log(p.prob) / Math.LN2) : H; }, 0);
+        var regime = entropy < 0.8 ? __alloT('stem.llm_literacy.entropy_sharp', 'Sharp peak (high certainty)')
+          : entropy < 1.9 ? __alloT('stem.llm_literacy.entropy_spread', 'Spread out (temperature-sensitive)')
+          : __alloT('stem.llm_literacy.entropy_flat', 'Flat tail (hallucination risk zone)');
+        var landed = !rolling && lastDraw;
+        var landedText = landed
+          ? t('stem.llm_literacy.vis_draw_landed', 'Draw {n}: the spot landed at {spot}, inside the slice for "{tok}" (chance {pct}%).')
+              .replace('{n}', String(lastDraw.n + 1)).replace('{spot}', (lastDraw.r * 100).toFixed(1)).replace('{tok}', partName(lastDraw.index)).replace('{pct}', String(parts[lastDraw.index].pct))
+          : '';
+        return h('div', { className: 'llm-v-stage', 'data-ll-fig': 'draw', 'data-ll-draws': String(n), style: { background: VC.bg, border: '1.5px solid ' + VC.line, color: VC.ink, marginBottom: 0 } },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' } },
+            h('strong', { style: { fontSize: '13px', color: VC.ink } }, t('stem.llm_literacy.vis_draw_title', 'The chance of each next token')),
+            h('span', { style: { fontSize: '12px', fontWeight: 700, color: VC.sub, fontFamily: V_MONO } }, 'H = ' + entropy.toFixed(2) + ' bits · ' + regime)
+          ),
+          h('div', { className: 'llm-v-two' },
+            visChanceBars(parts, { name: 'draw', whole: true, pickedIndex: landed ? lastDraw.index : undefined, tally: counts ? { counts: counts, n: n } : null }),
+            h('div', null,
+              h('div', { style: { fontSize: '13px', fontWeight: 800, color: VC.ink } }, t('stem.llm_literacy.vis_writer_strip_title', 'The pick: a random spot from 0 to 100')),
+              visChanceStrip(parts, {
+                name: 'draw',
+                r: lastDraw ? lastDraw.r : undefined,
+                rolling: rolling,
+                drawKey: exIdx + '-' + (lastDraw ? lastDraw.n : 'x') + '-' + (rolling ? 'r' : 's'),
+                pickedIndex: landed ? lastDraw.index : undefined,
+                ariaLabel: visStripAria(parts, landedText)
+              }),
+              h('p', { 'data-ll-caption': 'draw', style: { margin: '8px 0 0', fontSize: '13px', lineHeight: 1.5, color: VC.ink, minHeight: '40px' } },
+                rolling
+                  ? t('stem.llm_literacy.vis_writer_rolling', 'Picking a random spot on the strip…')
+                  : landed
+                    ? landedText
+                    : (n > 0
+                      ? t('stem.llm_literacy.vis_draw_tally', '{n} draws so far. The thin bar under each chance shows how often that token was picked.').replace('{n}', String(n))
+                      : t('stem.llm_literacy.vis_draw_ready', 'A wider slice gets picked more often. A thin slice still gets picked sometimes.'))),
+              h('p', { style: { margin: '4px 0 0', fontSize: '13px', lineHeight: 1.5, color: VC.sub } },
+                __alloT('stem.llm_literacy.picks_likely_next_tokens_has_no_fact_c', 'Picks likely next tokens. Has no fact check.'))
+            )
+          ),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px' } },
+            h('button', { type: 'button', className: 'llm-v-btn', 'data-ll-main': 'draw', onClick: drawOne, disabled: rolling, style: visBtn(true) },
+              rolling ? t('stem.llm_literacy.vis_writer_btn_picking', 'Picking…') : t('stem.llm_literacy.vis_draw_btn_one', 'Draw one token')),
+            h('button', { type: 'button', className: 'llm-v-btn', 'data-ll-many': 'draw', onClick: drawMany, disabled: rolling, style: visBtn(false) }, t('stem.llm_literacy.vis_draw_btn_many', 'Draw 100 times')),
+            n > 0 && h('button', { type: 'button', className: 'llm-v-btn', onClick: resetDraws, disabled: rolling, style: visBtn(false) }, t('stem.llm_literacy.vis_draw_btn_reset', 'Clear draws'))
+          ),
+          visNote(t('stem.llm_literacy.vis_draw_note', 'Illustration. These chances were made up for teaching. They were not measured from a real model.'))
+        );
+      }
+
+      // Token chips grouped by the typed word they came from. Kind is shown by border style, not only color.
+      var V_TOK_STYLE = {
+        word:    { border: '2px solid ', nameKey: 'stem.llm_literacy.vis_tok_word', name: 'whole word' },
+        subword: { border: '2px dashed ', nameKey: 'stem.llm_literacy.vis_tok_subword', name: 'piece of a word' },
+        punct:   { border: '2px dotted ', nameKey: 'stem.llm_literacy.vis_tok_punct', name: 'punctuation or symbol' },
+        space:   { border: '1px dotted ', nameKey: 'stem.llm_literacy.vis_tok_space', name: 'space' }
+      };
+      // High contrast: every chip is white on black with a yellow edge; the edge STYLE still tells the kind.
+      function visTokColors(kind) {
+        return isContrast ? { bg: '#000000', fg: '#ffffff', edge: '#ffff00' } : (function() { var c = tokenColors[kind] || tokenColors.word; return { bg: c.bg, fg: c.fg, edge: c.fg }; })();
+      }
+      function visTokChip(tok, key) {
+        var c0 = visTokColors(tok.kind);
+        var c = { bg: c0.bg, fg: c0.fg };
+        var st = V_TOK_STYLE[tok.kind] || V_TOK_STYLE.word;
+        if (isContrast) return h('span', { key: key, className: 'llm-v-tok', 'data-ll-tok': tok.kind, style: { background: c0.bg, color: c0.fg, border: st.border + c0.edge } }, tok.tok);
+        return h('span', { key: key, className: 'llm-v-tok', 'data-ll-tok': tok.kind, style: { background: c.bg, color: c.fg, border: st.border + c.fg } }, tok.tok);
+      }
+      function visTokenFigure(text) {
+        var groups = LLM_VIS.tokenGroups(text);
+        var counts = LLM_VIS.tokenCounts(text);
+        var chars = String(text || '').length;
+        return h('div', { 'data-ll-fig': 'tokens', style: { marginTop: '10px' } },
+          h('div', { role: 'group', 'aria-label': t('stem.llm_literacy.vis_tok_aria', 'Your text as tokens: {tokens} tokens from {words} words.').replace('{tokens}', String(counts.tokens)).replace('{words}', String(counts.words)), style: { padding: '10px 10px 4px', background: VC.bg, border: '1px dashed ' + VC.stripLine, borderRadius: '8px', lineHeight: 1.3 } },
+            groups.length === 0 && h('span', { style: { color: VC.sub, fontSize: '13px', display: 'inline-block', paddingBottom: '6px' } }, __alloT('stem.llm_literacy.type_something_above', '(type something above)')),
+            groups.map(function(g, gi) {
+              var split = g.kind === 'word' && g.toks.length > 1;
+              return h('span', { key: 'g' + gi, className: 'llm-v-tokgroup', 'data-ll-group': split ? 'split' : 'one' },
+                h('span', { style: { display: 'inline-flex', gap: '2px' } }, g.toks.map(function(tk, ti) { return visTokChip(tk, 'k' + ti); })),
+                split && h('span', { 'aria-hidden': 'true', style: { marginTop: '2px', borderBottom: '2px solid ' + VC.ink, borderLeft: '2px solid ' + VC.ink, borderRight: '2px solid ' + VC.ink, height: '5px', boxSizing: 'border-box' } }),
+                split && h('span', { style: { fontSize: '12px', lineHeight: 1.3, color: VC.ink, textAlign: 'center', fontWeight: 700 } },
+                  t('stem.llm_literacy.vis_tok_split', '1 word, {n} tokens').replace('{n}', String(g.toks.length)))
+              );
+            })
+          ),
+          h('div', { style: { marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '6px 12px', alignItems: 'center', fontSize: '12px', color: COLORS.subtext } },
+            ['word', 'subword', 'punct', 'space'].map(function(kind) {
+              var c = visTokColors(kind);
+              var st = V_TOK_STYLE[kind];
+              return h('span', { key: kind, style: { display: 'inline-flex', alignItems: 'center', gap: '5px' } },
+                h('span', { 'aria-hidden': 'true', style: { display: 'inline-block', width: '22px', height: '16px', borderRadius: '4px', background: c.bg, border: st.border + c.edge, boxSizing: 'border-box' } }),
+                t(st.nameKey, st.name));
+            })
+          ),
+          counts.tokens > 0 && h('div', { 'data-ll-tokcount': String(counts.tokens), style: { marginTop: '6px', fontSize: '13px', color: COLORS.subtext, lineHeight: 1.5 } },
+            h('strong', { style: { color: COLORS.accent2 } }, t('stem.llm_literacy.vis_tok_summary', '{words} words became {tokens} tokens.').replace('{words}', String(counts.words)).replace('{tokens}', String(counts.tokens))),
+            counts.splitWords > 0 ? ' ' + t('stem.llm_literacy.vis_tok_summary_split', '{n} of the words were cut into pieces.').replace('{n}', String(counts.splitWords)) : '',
+            h('span', { style: { color: COLORS.muted } }, ' · ' + chars + ' characters · ≈ ' + (chars / counts.tokens).toFixed(1) + ' chars/token'))
+        );
+      }
+
+      // The same six candidates at three temperatures, side by side (stacked on a phone).
+      function visTempPanels(prompt) {
+        var panels = LLM_VIS.tempPanels(prompt, [0.2, 0.7, 1.2]);
+        var looks = [
+          { label: __alloT('stem.llm_literacy.temp_0_2_conservative', 'Temp 0.2 — conservative'), fill: isContrast ? '#ffff00' : (isDark ? '#60a5fa' : '#2563eb') },
+          { label: __alloT('stem.llm_literacy.temp_0_7_balanced', 'Temp 0.7 — balanced'), fill: isContrast ? '#ffff00' : (isDark ? '#a78bfa' : '#7c3aed') },
+          { label: __alloT('stem.llm_literacy.temp_1_2_wild', 'Temp 1.2 — wild'), fill: isContrast ? '#ffff00' : (isDark ? '#f472b6' : '#db2777') }
+        ];
+        return h('div', { className: 'llm-v-stage', 'data-ll-fig': 'temp-panels', style: { background: VC.bg, border: '1.5px solid ' + VC.line, color: VC.ink } },
+          h('div', { style: { fontSize: '13px', fontWeight: 800, color: VC.ink, marginBottom: '2px' } }, t('stem.llm_literacy.vis_temp_title', 'Same choices, three temperatures')),
+          h('div', { style: { fontSize: '13px', color: VC.sub, marginBottom: '8px', fontFamily: V_MONO, overflowWrap: 'anywhere' } },
+            t('stem.llm_literacy.live_softmax_prefix', 'Next token after: "{prefix} ___"').replace('{prefix}', panels[0] ? panels[0].prefix : '')),
+          h('div', { className: 'llm-v-panels' },
+            panels.map(function(pn, pi) {
+              return h('div', { key: 'tp' + pi, 'data-ll-panel': pn.temperature.toFixed(1), role: 'group', 'aria-label': looks[pi].label, style: { border: '1px solid ' + VC.line, borderTop: '4px solid ' + looks[pi].fill, borderRadius: '8px', padding: '8px', minWidth: 0 } },
+                h('div', { style: { fontSize: '13px', fontWeight: 800, color: VC.ink, marginBottom: '4px' } }, looks[pi].label),
+                visChanceBars(pn.rows, { name: 'tp' + pi, numbered: false, fillColor: looks[pi].fill }),
+                h('div', { style: { fontSize: '12px', color: VC.sub, marginTop: '4px' } }, t('stem.llm_literacy.vis_temp_top', 'Top choice: {pct}%').replace('{pct}', String(pn.top1Pct)))
+              );
+            })
+          ),
+          visNote(t('stem.llm_literacy.vis_temp_note', 'Simplified picture. The scores were made up for teaching, not measured from a real model. The reshaping is the real temperature formula: softmax(score / T).'))
+        );
+      }
+
+      // Pieces picked in one offline run, as chips with their choice number and chance.
+      function visPickChips(sampledTokens) {
+        return h('div', { 'data-ll-fig': 'run-picks', style: { marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '5px', alignItems: 'center' } },
+          h('span', { style: { fontSize: '12px', fontWeight: 700, color: COLORS.subtext } }, t('stem.llm_literacy.vis_run_picks_label', 'Pieces picked:')),
+          sampledTokens.map(function(st, i) {
+            var top = st.rank === 1;
+            return h('span', { key: 'rp' + i, style: { fontSize: '12px', lineHeight: 1.35, padding: '2px 8px', borderRadius: '999px', background: VC.soft, color: VC.ink, border: (top ? '1.5px solid ' : '1.5px dashed ') + VC.stripLine } },
+              t('stem.llm_literacy.vis_run_pick_chip', '{i}: choice {rank} · {pct}%').replace('{i}', String(st.step)).replace('{rank}', String(st.rank)).replace('{pct}', Number(st.pct).toFixed(1)));
+          })
+        );
+      }
+
+      // Spotter, AFTER checking only: reads-smoothly row vs is-true row.
+      function visSpotterStrip(passage, picks) {
+        var map = LLM_VIS.spotterStrip(passage, picks);
+        var c = map.counts;
+        var good = isContrast ? '#ffffff' : (isDark ? '#94a3b8' : '#64748b');
+        var bad = isContrast ? '#ffff00' : (isDark ? '#f87171' : '#b91c1c');
+        var markFor = { caught: '✓', missed: '○', falseAlarm: '!', fine: '' };
+        var aria = t('stem.llm_literacy.vis_spot_aria', 'Passage map: {errors} wrong parts out of {n}. You caught {caught}, missed {missed}, and flagged {fa} true parts.')
+          .replace('{errors}', String(map.errors)).replace('{n}', String(map.cells.length)).replace('{caught}', String(c.caught)).replace('{missed}', String(c.missed)).replace('{fa}', String(c.falseAlarm));
+        var rowLabel = { fontSize: '12px', fontWeight: 800, color: VC.ink, margin: '6px 0 3px' };
+        return h('div', { className: 'llm-v-stage llm-lit-fade-in', 'data-ll-fig': 'spotter-map', style: { background: VC.bg, border: '1.5px solid ' + VC.line, color: VC.ink } },
+          h('div', { style: { fontSize: '14px', fontWeight: 800, color: VC.ink } }, t('stem.llm_literacy.vis_spot_title', 'Smooth is not the same as true')),
+          h('div', { role: 'img', 'aria-label': aria },
+            h('div', { style: rowLabel }, t('stem.llm_literacy.vis_spot_row_reads', 'How it reads: smooth from start to end')),
+            h('div', { style: { display: 'flex', height: '20px', borderRadius: '4px', overflow: 'hidden', border: '1.5px solid ' + good } },
+              map.cells.map(function(cell) { return h('span', { key: 'r' + cell.index, style: { flex: '0 0 ' + (cell.share * 100).toFixed(3) + '%', background: good } }); })),
+            h('div', { style: rowLabel }, t('stem.llm_literacy.vis_spot_row_true', 'Is it true? The striped parts are wrong')),
+            h('div', { style: { display: 'flex', height: '20px', borderRadius: '4px', overflow: 'hidden', border: '1.5px solid ' + good } },
+              map.cells.map(function(cell) {
+                return h('span', { key: 't' + cell.index, 'data-ll-cell': cell.state, style: { flex: '0 0 ' + (cell.share * 100).toFixed(3) + '%', minWidth: cell.error ? '10px' : 0, backgroundColor: cell.error ? bad : good, backgroundImage: cell.error ? V_HATCH : 'none', boxSizing: 'border-box', borderLeft: cell.error ? '2px solid ' + VC.bg : 'none', borderRight: cell.error ? '2px solid ' + VC.bg : 'none' } });
+              })),
+            h('div', { style: { display: 'flex', height: '20px', marginTop: '2px' } },
+              map.cells.map(function(cell) {
+                return h('span', { key: 'm' + cell.index, style: { flex: '0 0 ' + (cell.share * 100).toFixed(3) + '%', minWidth: cell.error ? '10px' : 0, textAlign: 'center', fontSize: '14px', fontWeight: 900, lineHeight: '20px', color: VC.ink, overflow: 'visible', whiteSpace: 'nowrap' } }, markFor[cell.state]);
+              }))
+          ),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: '12px', color: VC.ink, marginTop: '2px' } },
+            h('span', null, '✓ ' + t('stem.llm_literacy.vis_spot_key_caught', 'you caught it') + ': ' + c.caught),
+            h('span', null, '○ ' + t('stem.llm_literacy.vis_spot_key_missed', 'you missed it') + ': ' + c.missed),
+            h('span', null, '! ' + t('stem.llm_literacy.vis_spot_key_false', 'true, but you flagged it') + ': ' + c.falseAlarm)),
+          h('p', { style: { margin: '8px 0 0', fontSize: '13px', lineHeight: 1.5, color: VC.sub } },
+            t('stem.llm_literacy.vis_spot_caption', 'The wrong parts read just as smoothly as the true parts. Reading alone cannot find them. You have to check.'))
+        );
+      }
+
+      // Prompt anatomy: the phrases already answered, filed under their real part.
+      var V_PAT_INK = isContrast ? 'rgba(0,0,0,.85)' : 'rgba(255,255,255,.6)';
+      var V_PART_PATTERNS = [
+        'none',
+        'repeating-linear-gradient(45deg, ' + V_PAT_INK + ' 0 3px, rgba(0,0,0,0) 3px 7px)',
+        'repeating-linear-gradient(-45deg, ' + V_PAT_INK + ' 0 3px, rgba(0,0,0,0) 3px 7px)',
+        'repeating-linear-gradient(90deg, ' + V_PAT_INK + ' 0 3px, rgba(0,0,0,0) 3px 7px)',
+        'repeating-linear-gradient(0deg, ' + V_PAT_INK + ' 0 2px, rgba(0,0,0,0) 2px 5px)',
+        'radial-gradient(' + V_PAT_INK + ' 1.5px, rgba(0,0,0,0) 2px)'
+      ];
+      function visAnatomyBoard(phrases, roles, shown, currentIdx, answered) {
+        var board = LLM_VIS.anatomyBoard(phrases, roles, shown, currentIdx, answered);
+        return h('div', { className: 'llm-v-stage', 'data-ll-fig': 'anatomy-board', 'data-ll-placed': String(board.placedCount), style: { background: VC.bg, border: '1.5px solid ' + VC.line, color: VC.ink, marginTop: '14px' } },
+          h('div', { style: { fontSize: '14px', fontWeight: 800, color: VC.ink, marginBottom: '2px' } },
+            t('stem.llm_literacy.vis_anat_title', 'Your sorted prompt parts ({n} of {total})').replace('{n}', String(board.placedCount)).replace('{total}', String(board.total))),
+          h('p', { style: { margin: '0 0 8px', fontSize: '13px', lineHeight: 1.5, color: VC.sub } },
+            t('stem.llm_literacy.vis_anat_intro', 'Each phrase you answer is filed under its real part. A strong prompt usually fills most of these boxes.')),
+          h('div', { className: 'llm-v-slots' },
+            board.slots.map(function(slot, si) {
+              var role = roles[si];
+              var swatch = isContrast ? '#ffff00' : role.color;
+              return h('div', { key: slot.id, 'data-ll-slot': slot.id, style: { border: '1.5px solid ' + (isContrast ? '#ffff00' : VC.stripLine), borderRadius: '8px', overflow: 'hidden', minWidth: 0, background: VC.bg } },
+                h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', padding: '5px 8px', borderBottom: '1px solid ' + VC.line } },
+                  h('span', { 'aria-hidden': 'true', style: { flex: '0 0 auto', width: '20px', height: '14px', borderRadius: '3px', backgroundColor: swatch, backgroundImage: V_PART_PATTERNS[si % V_PART_PATTERNS.length], backgroundSize: si === 5 ? '5px 5px' : 'auto', border: '1px solid ' + VC.ink, boxSizing: 'border-box' } }),
+                  h('span', { style: { fontSize: '13px', fontWeight: 800, color: VC.ink, lineHeight: 1.25 } }, role.label),
+                  h('span', { style: { marginLeft: 'auto', fontSize: '12px', fontWeight: 700, color: VC.sub } }, String(slot.phrases.length))),
+                h('div', { style: { padding: '6px 8px', minHeight: '30px' } },
+                  slot.phrases.length === 0
+                    ? h('span', { style: { fontSize: '12px', color: VC.sub, fontStyle: 'italic' } }, t('stem.llm_literacy.vis_anat_empty', 'nothing filed yet'))
+                    : slot.phrases.map(function(ph2) {
+                        return h('div', { key: 'p' + ph2.index, className: ph2.isNew ? 'llm-v-pop' : undefined, style: { fontSize: '12px', lineHeight: 1.4, color: VC.ink, padding: '3px 6px', marginBottom: '3px', borderRadius: '5px', background: VC.soft, borderLeft: '4px solid ' + swatch, fontWeight: ph2.isNew ? 700 : 500 } },
+                          '“' + ph2.text + '”',
+                          ph2.isNew && h('span', { style: { fontWeight: 800 } }, ' ← ' + t('stem.llm_literacy.vis_anat_new', 'just filed')));
+                      }))
+              );
+            })
+          )
+        );
+      }
+
+      // ═══════════════════════════════════════════════════════
       // SECTION 1: HOW LLMs WORK (tokens + next-token + temp)
       // ═══════════════════════════════════════════════════════
       function HowLLMsWork() {
@@ -5592,16 +6674,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             { icon: '\uD83C\uDF9B\uFE0F', color: '#b45309', title: __alloT('stem.llm_literacy.sample_one', 'Sample one'), body: __alloT('stem.llm_literacy.temperature_picks_how_random_the_choic', 'Temperature picks how random the choice is (see the playground below).') },
             { icon: '\u2795', color: '#047857', title: __alloT('stem.llm_literacy.append_repeat', 'Append, repeat'), body: __alloT('stem.llm_literacy.add_the_new_token_feed_it_back_in_do_t', 'Add the new token. Feed it back in. Do this hundreds of times.') }
           ];
-          return h('div', { id: 'llm-lit-s1-loop', className: 'llm-lit-anchor', style: Object.assign({}, cardStyle, { borderLeft: 'none', background: 'linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)', padding: '16px 18px' }) },
+          return h('div', { id: 'llm-lit-s1-loop', className: 'llm-lit-anchor', style: Object.assign({}, cardStyle, { borderLeft: 'none', background: (isDark || isContrast) ? COLORS.card : 'linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)', padding: '16px 18px' }) },
             h('h3', { style: { margin: '0 0 4px', fontSize: '16px', color: COLORS.text, fontWeight: 800, letterSpacing: '-.01em' } }, __alloT('stem.llm_literacy.the_generation_loop', '\uD83D\uDD01 The generation loop')),
             h('p', { style: { margin: '0 0 14px', fontSize: '12.5px', color: COLORS.subtext, lineHeight: 1.5 } },
               __alloT('stem.llm_literacy.everything_an_llm_does_is_a_loop_of_th', 'Everything an LLM does is a loop of these 5 steps. Not "thinking" \u2014 pattern matching on tokens, over and over.')
             ),
-            h('div', { style: { display: 'flex', gap: '8px', overflowX: 'auto', padding: '4px 2px 10px', alignItems: 'stretch' } },
+            h(LlmWriterStage, { stages: stages.map(function(s) { return s.title; }) }),
+            h('details', { className: 'llm-v-more' },
+              h('summary', { style: { color: COLORS.text } }, t('stem.llm_literacy.vis_loop_more', 'What each of the 5 steps means')),
+            h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', padding: '4px 2px 10px', alignItems: 'stretch' } },
               stages.map(function(s, i) {
                 return h('div', { key: i, style: { display: 'flex', alignItems: 'stretch', flexShrink: 0, gap: '8px' } },
                   h('div', { style: {
-                    background: '#fff',
+                    background: COLORS.panel,
                     border: '1.5px solid ' + hexToRGBA(s.color, 0.3),
                     borderTop: '3px solid ' + s.color,
                     borderRadius: '10px',
@@ -5630,6 +6715,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 h('strong', { style: { color: '#047857' } }, __alloT('stem.llm_literacy.loops_back', 'Loops back: ')),
                 __alloT('stem.llm_literacy.the_newly_sampled_token_becomes_part_o', 'The newly sampled token becomes part of the input for the next step. One sentence of AI output is hundreds of these loops.')
               )
+            )
             )
           );
         }
@@ -5663,6 +6749,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: '6px' } },
                 STAGES.map(function(s, i) {
                   var isLast = i === STAGES.length - 1;
+                  // Round 2: cyan/teal titles were 3.7:1 on the white chip and the number badges put
+                  // dark ink on saturated fills (2.8-3.6:1). Same hue, deep enough for 4.5:1.
+                  var deep = LLM_THEME.deepen(s.color, '#ffffff', 4.6);
                   return h('div', { key: s.id, style: { display: 'flex', alignItems: 'center', gap: '6px' } },
                     h('a', {
                       href: s.anchor,
@@ -5692,16 +6781,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                         style: {
                           position: 'absolute', top: -8, left: -8,
                           width: 22, height: 22, borderRadius: '50%',
-                          background: s.color, color: 'var(--allo-stem-text, #ffffff)',
-                          fontSize: 11, fontWeight: 900,
+                          background: isContrast ? '#000000' : deep, color: '#ffffff', border: isContrast ? '2px solid #ffff00' : 'none', boxSizing: 'border-box',
+                          fontSize: 12, fontWeight: 900,
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
                           boxShadow: '0 1px 2px rgba(0,0,0,0.25)'
                         }
                       }, String(i + 1)),
                       h('span', { 'aria-hidden': 'true', style: { fontSize: '18px' } }, s.glyph),
                       h('div', { style: { display: 'flex', flexDirection: 'column', lineHeight: 1.15 } },
-                        h('span', { style: { fontWeight: 800, fontSize: '13px', color: s.color } }, s.title),
-                        h('span', { style: { fontSize: '10px', color: COLORS.muted } }, s.subtitle)
+                        h('span', { style: { fontWeight: 800, fontSize: '13px', color: deep } }, s.title),
+                        h('span', { style: { fontSize: '12px', color: COLORS.muted } }, s.subtitle)
                       )
                     ),
                     !isLast && h('span', {
@@ -5749,8 +6838,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   type: 'button',
                   onClick: function() { setTokText(preset.text); setOnce('tokenized'); },
                   style: {
-                    background: '#eff6ff', color: COLORS.accent2,
-                    border: '1px solid #bfdbfe',
+                    background: isContrast ? '#000000' : (isDark ? '#1e293b' : '#eff6ff'), color: COLORS.accent2,
+                    border: '1px solid ' + (isContrast ? '#ffff00' : '#bfdbfe'),
                     borderRadius: '14px', padding: '4px 10px',
                     fontSize: '11px', fontWeight: 600, cursor: 'pointer',
                     transition: 'all .15s ease'
@@ -5759,41 +6848,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 }, preset.label);
               })
             ),
-            h('div', { style: { marginTop: '10px', padding: '10px', background: '#ffffff', border: '1px dashed ' + COLORS.border, borderRadius: '8px', display: 'flex', flexWrap: 'wrap', gap: '3px', lineHeight: 1.8 } },
-              toks.length === 0 && h('span', { style: { color: COLORS.muted, fontSize: '12px' } }, __alloT('stem.llm_literacy.type_something_above', '(type something above)')),
-              toks.map(function(tok, i) {
-                var c = tokenColors[tok.kind] || tokenColors.word;
-                return h('span', {
-                  key: i,
-                  style: {
-                    background: c.bg,
-                    color: c.fg,
-                    padding: '2px 6px',
-                    borderRadius: '4px',
-                    fontFamily: 'monospace',
-                    fontSize: '12px',
-                    border: '1px solid ' + c.bg
-                  },
-                  title: tok.kind
-                }, tok.tok);
-              })
-            ),
-            (function() {
-              var contentToks = toks.filter(function(tok) { return tok.kind !== 'space'; });
-              var chars = tokText.length;
-              return h('div', { style: { marginTop: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' } },
-                h('div', { style: { fontSize: '11px', color: COLORS.muted, display: 'flex', gap: '10px', flexWrap: 'wrap' } },
-                  h('span', null, __alloT('stem.llm_literacy.word', '\uD83D\uDFE6 word')),
-                  h('span', null, __alloT('stem.llm_literacy.subword', '\uD83D\uDFEA subword')),
-                  h('span', null, __alloT('stem.llm_literacy.punctuation', '\uD83D\uDFE8 punctuation')),
-                  h('span', null, __alloT('stem.llm_literacy.space', '\u2B1C space'))
-                ),
-                contentToks.length > 0 && h('div', { style: { fontSize: '11px', color: COLORS.subtext, fontWeight: 600 } },
-                  h('span', { style: { color: COLORS.accent2 } }, contentToks.length + ' tokens'),
-                  h('span', { style: { color: COLORS.muted, fontWeight: 400 } }, ' · ' + chars + ' characters · \u2248 ' + (contentToks.length > 0 ? (chars / contentToks.length).toFixed(1) : '0') + ' chars/token')
-                )
-              );
-            })(),
+            visTokenFigure(tokText),
             // Say what the demo is, so nobody reads their own name's token
             // count off it. It approximates the SHAPE of subword splitting and
             // knows nothing about how often a string appeared in training data,
@@ -5824,116 +6879,20 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   key: i,
                   onClick: function() { setNtExIdx(i); },
                   style: {
-                    background: on ? COLORS.accent : '#e2e8f0',
-                    color: on ? '#fff' : COLORS.subtext,
-                    border: 'none', padding: '6px 12px', borderRadius: '16px', fontWeight: 600, fontSize: '12px', cursor: 'pointer'
+                    background: on ? COLORS.accent : (isContrast ? '#000000' : (isDark ? '#334155' : '#e2e8f0')),
+                    color: on ? (isDark ? '#0f172a' : '#fff') : COLORS.subtext,
+                    border: isContrast ? '1px solid #ffff00' : 'none', padding: '6px 12px', borderRadius: '16px', fontWeight: 600, fontSize: '12px', cursor: 'pointer'
                   }
                 }, 'Example ' + (i + 1));
               })
             ),
-            h('div', { style: { background: '#fff', padding: '12px', borderRadius: '8px', border: '1px solid ' + COLORS.border } },
-              h('div', { style: { fontFamily: 'monospace', fontSize: '14px', marginBottom: '10px' } },
+            h('div', { style: { background: COLORS.panel, padding: '12px', borderRadius: '8px', border: '1px solid ' + COLORS.border } },
+              h('div', { style: { fontFamily: 'monospace', fontSize: '14px', marginBottom: '10px', color: COLORS.text } },
                 h('span', { style: { color: COLORS.muted } }, 'Context: '),
-                h('span', { style: { background: '#eff6ff', padding: '2px 6px', borderRadius: '4px' } }, '"' + ntEx.context),
+                h('span', { style: { background: (isDark || isContrast) ? 'transparent' : '#eff6ff', border: (isDark || isContrast) ? '1px solid ' + COLORS.border : 'none', padding: '2px 6px', borderRadius: '4px' } }, '"' + ntEx.context),
                 h('span', { className: ctx.isContrast ? undefined : 'llm-cursor-blink', style: { color: COLORS.accent, fontWeight: 700, marginLeft: '4px' } }, '▮')
               ),
-              ntEx.predictions.map(function(p, i) {
-                return h('div', { key: i, style: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' } },
-                  h('div', { style: { width: '80px', fontFamily: 'monospace', fontSize: '12px', color: COLORS.text } }, '"' + p.tok + '"'),
-                  h('div', { style: { flex: 1, height: '18px', background: '#f1f5f9', borderRadius: '4px', overflow: 'hidden' } },
-                    h('div', { style: { width: p.pct + '%', height: '100%', background: 'linear-gradient(90deg, ' + COLORS.accent + ', ' + COLORS.accent2 + ')', transition: 'width .3s ease' } })
-                  ),
-                  h('div', { style: { width: '40px', fontSize: '12px', fontWeight: 600, color: COLORS.subtext, textAlign: 'right' } }, p.pct + '%')
-                );
-              }),
-              // Softmax Probability & Shannon Entropy SVG visualizer
-              (function() {
-                var preds = ntEx.predictions || [];
-                var topSum = preds.reduce(function(s, p) { return s + p.pct; }, 0);
-                var tailPct = Math.max(0, 100 - topSum);
-                var probs = preds.map(function(p) { return p.pct / 100; });
-                if (tailPct > 0) probs.push(tailPct / 100);
-                var entropy = probs.reduce(function(H, pr) { return pr > 0 ? H - pr * (Math.log(pr) / Math.LN2) : H; }, 0);
-                var regime = entropy < 0.8 ? __alloT('stem.llm_literacy.entropy_sharp', 'Sharp peak (high certainty)')
-                  : entropy < 1.9 ? __alloT('stem.llm_literacy.entropy_spread', 'Spread out (temperature-sensitive)')
-                  : __alloT('stem.llm_literacy.entropy_flat', 'Flat tail (hallucination risk zone)');
-                var svgBg = ctx.isContrast ? '#000000' : ctx.isDark ? '#0f172a' : '#f8fafc';
-                var barText = ctx.isContrast ? '#ffff00' : ctx.isDark ? '#e2e8f0' : '#0f172a';
-                var mutedCol = ctx.isContrast ? '#ffffff' : ctx.isDark ? '#94a3b8' : '#475569';
-                var barFill = ctx.isContrast ? '#ffff00' : '#7c3aed';
-                var tailFill = ctx.isContrast ? '#67e8f9' : '#94a3b8';
-                var cols = preds.concat(tailPct > 0 ? [{ tok: 'all others', pct: tailPct, isTail: true }] : []);
-                return h('div', { className: 'llm-lit-svg-stage', style: { background: svgBg, marginTop: '10px' } },
-                  h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' } },
-                    h('strong', { style: { fontSize: '12px', color: barText } }, __alloT('stem.llm_literacy.softmax_spread_title', 'Probability distribution & entropy')),
-                    h('span', { style: { fontSize: '11px', fontWeight: 700, color: mutedCol, fontFamily: 'ui-monospace, Menlo, monospace' } },
-                      'H = ' + entropy.toFixed(2) + ' bits \u00B7 ' + regime)
-                  ),
-                  h('svg', {
-                    viewBox: '0 0 640 144', width: '100%', role: 'img',
-                    'aria-label': __alloT('stem.llm_literacy.softmax_svg_aria', 'Bar chart of next-token probabilities and distribution entropy'),
-                    style: { display: 'block', width: '100%', height: 'auto' }
-                  },
-                    !ctx.isContrast && h('defs', null,
-                      h('linearGradient', { id: 'llm-sm-well', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                        h('stop', { offset: '0%', stopColor: ctx.isDark ? '#1e293b' : '#eef2ff', stopOpacity: 0.72 }),
-                        h('stop', { offset: '100%', stopColor: svgBg, stopOpacity: 1 })
-                      ),
-                      h('linearGradient', { id: 'llm-sm-bar-top', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                        h('stop', { offset: '0%', stopColor: '#a855f7' }),
-                        h('stop', { offset: '100%', stopColor: '#6d28d9' })
-                      ),
-                      h('linearGradient', { id: 'llm-sm-bar-mid', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                        h('stop', { offset: '0%', stopColor: '#8b5cf6', stopOpacity: 0.92 }),
-                        h('stop', { offset: '100%', stopColor: '#4f46e5', stopOpacity: 0.78 })
-                      ),
-                      h('linearGradient', { id: 'llm-sm-bar-tail', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                        h('stop', { offset: '0%', stopColor: '#94a3b8', stopOpacity: 0.85 }),
-                        h('stop', { offset: '100%', stopColor: '#64748b', stopOpacity: 0.65 })
-                      ),
-                      h('linearGradient', { id: 'llm-sm-sheen', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-                        h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: 0.28 }),
-                        h('stop', { offset: '45%', stopColor: '#ffffff', stopOpacity: 0.05 }),
-                        h('stop', { offset: '100%', stopColor: '#000000', stopOpacity: 0.12 })
-                      )
-                    ),
-                    // Recessed studio telemetry backdrop well
-                    h('rect', { x: 0, y: 0, width: 640, height: 144, rx: 8, fill: ctx.isContrast ? svgBg : 'url(#llm-sm-well)', stroke: ctx.isContrast ? '#ffff00' : (ctx.isDark ? '#334155' : '#e2e8f0'), strokeWidth: 1 }),
-                    // Calibrated reference gridlines (25%, 50%, 75%)
-                    [25, 50, 75].map(function(pctRef) {
-                      var gy = 108 - (pctRef / 100) * 82;
-                      return h('g', { key: 'ref-' + pctRef },
-                        h('line', { x1: 34, y1: gy, x2: 616, y2: gy, stroke: mutedCol, strokeWidth: 0.75, strokeDasharray: '3 4', opacity: ctx.isContrast ? 0.45 : 0.25 }),
-                        h('text', { x: 29, y: gy + 3, textAnchor: 'end', fill: mutedCol, fontSize: 8.5, opacity: 0.7 }, pctRef + '%')
-                      );
-                    }),
-                    h('line', { x1: 34, y1: 108, x2: 616, y2: 108, stroke: mutedCol, strokeWidth: 1.4, opacity: 0.7 }),
-                    cols.map(function(item, idx) {
-                      var slotW = 580 / Math.max(1, cols.length);
-                      var cx = 36 + idx * slotW + slotW / 2;
-                      var bw = Math.min(64, slotW * 0.62);
-                      var bh = Math.max(4, (item.pct / 100) * 82);
-                      var by = 108 - bh;
-                      var lbl = String(item.tok).trim();
-                      if (lbl.length > 10) lbl = lbl.slice(0, 9) + '\u2026';
-                      var fillVal = ctx.isContrast
-                        ? (item.isTail ? tailFill : barFill)
-                        : (item.isTail ? 'url(#llm-sm-bar-tail)' : (idx === 0 ? 'url(#llm-sm-bar-top)' : 'url(#llm-sm-bar-mid)'));
-                      return h('g', { key: idx },
-                        // Soft luminous glow aura behind top-1 predicted token bar
-                        (!ctx.isContrast && idx === 0 && !item.isTail) && h('rect', { className: 'llm-top1-glow', x: cx - bw / 2 - 3, y: by - 2, width: bw + 6, height: bh + 2, rx: 6, fill: '#a855f7', opacity: 0.16 }),
-                        // Beveled softmax bar
-                        h('rect', { x: cx - bw / 2, y: by, width: bw, height: bh, rx: 4, fill: fillVal, stroke: ctx.isContrast ? '#ffffff' : (idx === 0 && !item.isTail ? '#c084fc' : 'none'), strokeWidth: ctx.isContrast ? 1 : 0.9 }),
-                        // Temperature specular sheen & top bevel highlight
-                        !ctx.isContrast && h('rect', { className: 'llm-bar-sheen', x: cx - bw / 2 + 1, y: by + 1, width: Math.max(2, bw - 2), height: Math.max(2, bh - 2), rx: 3, fill: 'url(#llm-sm-sheen)', style: { animationDelay: ((idx % 6) * 0.25) + 's' } }),
-                        !ctx.isContrast && bh >= 8 && h('line', { className: 'llm-bar-glint', x1: cx - bw / 2 + 4, y1: by + 2, x2: cx + bw / 2 - 4, y2: by + 2, stroke: '#ffffff', strokeWidth: 1.2, strokeLinecap: 'round', opacity: idx === 0 ? 0.65 : 0.35, style: { animationDelay: ((idx % 6) * 0.25) + 's' } }),
-                        h('text', { x: cx, y: Math.max(14, by - 5), textAnchor: 'middle', fill: barText, fontSize: 10.5, fontWeight: 800 }, item.pct + '%'),
-                        h('text', { x: cx, y: 126, textAnchor: 'middle', fill: mutedCol, fontSize: 10.5, fontFamily: 'ui-monospace, Menlo, monospace' }, lbl)
-                      );
-                    })
-                  )
-                );
-              })(),
+              h(LlmDrawStage, { key: 'nt' + ntExIdx, exIdx: ntExIdx }),
               h('p', { style: { marginTop: '10px', marginBottom: 0, fontSize: '12px', color: COLORS.subtext, lineHeight: 1.5, fontStyle: 'italic' } }, ntEx.note)
             )
           ),
@@ -5954,7 +6913,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   style: {
                     background: on ? COLORS.warn : '#e2e8f0',
                     color: on ? '#fff' : COLORS.subtext,
-                    border: 'none', padding: '6px 12px', borderRadius: '16px', fontWeight: 600, fontSize: '12px', cursor: 'pointer'
+                    border: 'none', padding: '6px 14px', minHeight: '44px', borderRadius: '22px', fontWeight: 600, fontSize: '12px', cursor: 'pointer'
                   }
                 }, 'Prompt ' + (i + 1));
               })
@@ -5962,12 +6921,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             h('div', { style: { background: '#fff', padding: '10px 12px', borderRadius: '8px', border: '1px solid ' + COLORS.border, marginBottom: '10px', fontSize: '13px', fontStyle: 'italic', color: COLORS.subtext } }, '"' + tempDemo.prompt + '"'),
             // Thermometer: gradient bar with 3 labeled tick-marks
             h('div', { style: { margin: '0 4px 14px', padding: '10px 6px 4px', position: 'relative' } },
-              h('div', { style: {
-                height: '10px', borderRadius: '999px',
-                background: 'linear-gradient(90deg, #2563eb 0%, #7c3aed 50%, #db2777 100%)',
-                boxShadow: 'inset 0 1px 2px rgba(0,0,0,.15)',
-                position: 'relative'
-              } },
+              h('div', { style: { height: '10px', position: 'relative' } },
+                // Round 2: the colored bar is its own layer, so the labels below it are not drawn
+                // "inside" the gradient (they sit on the card, which is what contrast is measured on).
+                h('div', { 'aria-hidden': 'true', style: {
+                  position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: '999px',
+                  background: 'linear-gradient(90deg, #2563eb 0%, #7c3aed 50%, #db2777 100%)',
+                  boxShadow: 'inset 0 1px 2px rgba(0,0,0,.15)'
+                } }),
                 // 3 labelled ticks
                 [ { at: '5%',  color: '#2563eb', label: '0.2\ncool',  icon: '\u2744\uFE0F' },
                   { at: '50%', color: '#7c3aed', label: '0.7\nbalanced', icon: '\u269C\uFE0F' },
@@ -5988,104 +6949,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                       fontSize: '9px'
                     } }, tick.icon),
                     h('div', { style: {
-                      marginTop: '4px', fontSize: '10px', fontWeight: 700,
-                      color: tick.color, whiteSpace: 'pre', textAlign: 'center', lineHeight: 1.15
+                      marginTop: '4px', fontSize: '12px', fontWeight: 700,
+                      color: LLM_THEME.deepen(tick.color, '#f8fafc', 4.6), whiteSpace: 'pre', textAlign: 'center', lineHeight: 1.15
                     } }, tick.label)
                   );
                 })
               ),
-              h('div', { style: { height: '32px' } })
+              h('div', { style: { height: '38px' } })
             ),
-            // Temperature Softmax Reshaping Curves SVG
-            (function() {
-              var logits = [3.2, 2.5, 2.0, 1.5, 1.0, 0.5];
-              var softmax = function(temp) {
-                var exps = logits.map(function(z) { return Math.exp(z / temp); });
-                var sum = exps.reduce(function(a, b) { return a + b; }, 0);
-                return exps.map(function(e) { return e / sum; });
-              };
-              var curves = [
-                { t: 0.2, label: 'T = 0.2 (sharp)', color: ctx.isContrast ? '#67e8f9' : '#2563eb', probs: softmax(0.2) },
-                { t: 0.7, label: 'T = 0.7 (balanced)', color: ctx.isContrast ? '#ffff00' : '#7c3aed', probs: softmax(0.7) },
-                { t: 1.2, label: 'T = 1.2 (flat tail)', color: ctx.isContrast ? '#f9a8d4' : '#db2777', probs: softmax(1.2) }
-              ];
-              var svgBg = ctx.isContrast ? '#000000' : ctx.isDark ? '#0f172a' : '#ffffff';
-              var axisCol = ctx.isContrast ? '#ffffff' : ctx.isDark ? '#94a3b8' : '#64748b';
-              var xPos = function(i) { return 64 + i * 102; };
-              var yPos = function(p) { return 104 - Math.min(1, p) * 82; };
-              return h('div', { className: 'llm-lit-svg-stage', style: { background: svgBg, marginBottom: '12px' } },
-                h('svg', {
-                  viewBox: '0 0 640 132', width: '100%', role: 'img',
-                  'aria-label': __alloT('stem.llm_literacy.temp_curve_aria', 'Comparison of token probability curves at temperatures 0.2, 0.7, and 1.2 showing how higher temperature flattens probabilities toward less common tokens'),
-                  style: { display: 'block', width: '100%', height: 'auto' }
-                },
-                  !ctx.isContrast && h('defs', null,
-                    h('linearGradient', { id: 'llm-tmp-well', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                      h('stop', { offset: '0%', stopColor: ctx.isDark ? '#1e293b' : '#f8fafc' }),
-                      h('stop', { offset: '100%', stopColor: svgBg })
-                    ),
-                    curves.map(function(c, ci) {
-                      return h('linearGradient', { key: 'tg-' + ci, id: 'llm-tmp-fill-' + ci, x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                        h('stop', { offset: '0%', stopColor: c.color, stopOpacity: 0.22 }),
-                        h('stop', { offset: '100%', stopColor: c.color, stopOpacity: 0.01 })
-                      );
-                    })
-                  ),
-                  h('rect', { x: 0, y: 0, width: 640, height: 132, rx: 8, fill: ctx.isContrast ? svgBg : 'url(#llm-tmp-well)', stroke: ctx.isContrast ? '#ffff00' : (ctx.isDark ? '#334155' : '#e2e8f0'), strokeWidth: 1 }),
-                  // Calibrated horizontal & vertical gridlines
-                  [0.25, 0.5, 0.75, 1].map(function(pv, pi) {
-                    var gy = yPos(pv);
-                    return h('line', { key: 'hgl-' + pi, x1: 52, y1: gy, x2: 590, y2: gy, stroke: axisCol, strokeWidth: 0.75, strokeDasharray: '3 4', opacity: ctx.isContrast ? 0.45 : 0.25 });
-                  }),
-                  logits.map(function(_, idx) {
-                    return h('line', { key: 'vgl-' + idx, x1: xPos(idx), y1: 20, x2: xPos(idx), y2: 104, stroke: axisCol, strokeWidth: 0.65, opacity: ctx.isContrast ? 0.3 : 0.14 });
-                  }),
-                  h('line', { x1: 52, y1: 104, x2: 590, y2: 104, stroke: axisCol, strokeWidth: 1.3, opacity: 0.75 }),
-                  h('line', { x1: 52, y1: 20, x2: 52, y2: 104, stroke: axisCol, strokeWidth: 1.3, opacity: 0.75 }),
-                  h('text', { x: 44, y: 26, textAnchor: 'end', fill: axisCol, fontSize: 10.5 }, '100%'),
-                  h('text', { x: 44, y: 66, textAnchor: 'end', fill: axisCol, fontSize: 10.5 }, '50%'),
-                  h('text', { x: 44, y: 106, textAnchor: 'end', fill: axisCol, fontSize: 10.5 }, '0%'),
-                  curves.map(function(c, ci) {
-                    var coords = c.probs.map(function(p, idx) { return [xPos(idx), yPos(p)]; });
-                    var dCurve = coords.map(function(pt, idx) {
-                      if (idx === 0) return 'M ' + pt[0] + ',' + pt[1].toFixed(1);
-                      var prev = coords[idx - 1];
-                      var cxMid = ((prev[0] + pt[0]) / 2).toFixed(1);
-                      return 'C ' + cxMid + ',' + prev[1].toFixed(1) + ' ' + cxMid + ',' + pt[1].toFixed(1) + ' ' + pt[0] + ',' + pt[1].toFixed(1);
-                    }).join(' ');
-                    var dArea = dCurve + ' L ' + coords[coords.length - 1][0] + ',104 L ' + coords[0][0] + ',104 Z';
-                    return h('g', { key: String(c.t) },
-                      !ctx.isContrast && h('path', { className: 'llm-area-shimmer', d: dArea, fill: 'url(#llm-tmp-fill-' + ci + ')', style: { animationDelay: (ci * 0.6) + 's' } }),
-                      // Dual-pass luminous softmax reshaping curve + probability signal flow
-                      !ctx.isContrast && h('path', { className: 'llm-arc-glow', d: dCurve, fill: 'none', stroke: c.color, strokeWidth: 6, strokeLinecap: 'round', opacity: 0.16, style: { animationDelay: (ci * 0.45) + 's' } }),
-                      h('path', { d: dCurve, fill: 'none', stroke: c.color, strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-                      !ctx.isContrast && h('path', { className: 'llm-curve-signal', 'aria-hidden': 'true', d: dCurve, fill: 'none', stroke: '#ffffff', strokeWidth: 1.5, strokeDasharray: '6 18', strokeLinecap: 'round', opacity: 0.7, style: { pointerEvents: 'none', animationDelay: (ci * 0.5) + 's' } }),
-                      c.probs.map(function(p, idx) {
-                        var nx = xPos(idx), ny = yPos(p);
-                        return h('g', { key: idx },
-                          !ctx.isContrast && idx === 0 && h('circle', { className: 'llm-beacon-ring', cx: nx, cy: ny, r: 8.5, fill: c.color, opacity: 0.24, style: { animationDelay: (ci * 0.4) + 's' } }),
-                          h('circle', { cx: nx, cy: ny, r: 4, fill: c.color, stroke: svgBg, strokeWidth: 1.5 }),
-                          !ctx.isContrast && h('circle', { cx: nx - 1.1, cy: ny - 1.1, r: 1.1, fill: '#ffffff', opacity: 0.65 })
-                        );
-                      })
-                    );
-                  }),
-                  logits.map(function(_, idx) {
-                    return h('text', { key: idx, x: xPos(idx), y: 122, textAnchor: 'middle', fill: axisCol, fontSize: 10.5 }, 'Rank #' + (idx + 1));
-                  }),
-                  // Crisp studio legend capsule
-                  !ctx.isContrast && h('rect', { x: 388, y: 10, width: 196, height: 60, rx: 8, fill: ctx.isDark ? 'rgba(15,23,42,0.82)' : 'rgba(255,255,255,0.88)', stroke: ctx.isDark ? '#334155' : '#e2e8f0', strokeWidth: 1 }),
-                  curves.map(function(c, ci) {
-                    var lx = 398, ly = 26 + ci * 18;
-                    return h('g', { key: 'leg-' + ci },
-                      h('line', { x1: lx, y1: ly - 4, x2: lx + 18, y2: ly - 4, stroke: c.color, strokeWidth: 3, strokeLinecap: 'round' }),
-                      h('circle', { cx: lx + 9, cy: ly - 4, r: 2.6, fill: c.color }),
-                      h('text', { x: lx + 24, y: ly, fill: c.color, fontSize: 11, fontWeight: 700 }, c.label)
-                    );
-                  })
-                )
-              );
-            })(),
+            visTempPanels(tempDemo.prompt),
             [
               { key: 'low',  label: __alloT('stem.llm_literacy.temp_0_2_conservative', 'Temp 0.2 \u2014 conservative'), color: '#2563eb', icon: '\u2744\uFE0F' },
               { key: 'mid',  label: __alloT('stem.llm_literacy.temp_0_7_balanced', 'Temp 0.7 \u2014 balanced'),     color: '#7c3aed', icon: '\u269C\uFE0F' },
@@ -6099,7 +6971,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: '12px'
                   } }, row.icon),
-                  h('div', { style: { fontSize: '11px', fontWeight: 700, color: row.color, textTransform: 'uppercase', letterSpacing: '.05em' } }, row.label)
+                  h('div', { style: { fontSize: '12px', fontWeight: 700, color: LLM_THEME.deepen(row.color, '#f8fafc', 4.6), textTransform: 'uppercase', letterSpacing: '.05em' } }, row.label)
                 ),
                 h('div', { style: {
                   background: '#fff',
@@ -6212,44 +7084,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 ),
                 h('div', { style: { fontSize: '11px', color: subCol, marginBottom: '6px', fontFamily: 'monospace' } },
                   t('stem.llm_literacy.live_softmax_prefix', 'Next token after: "{prefix} ___"').replace('{prefix}', playDist.prefix || '')),
-                h('div', { style: { overflowX: 'auto' } },
-                  h('svg', {
-                    viewBox: '0 0 600 132', width: '100%', role: 'img',
-                    'aria-label': t('stem.llm_literacy.playground_softmax_svg_aria', 'Live softmax probability bar chart at temperature {temp}. Top token probability is {top1} percent and entropy is {entropy} bits.')
-                      .replace('{temp}', playTemp.toFixed(2))
-                      .replace('{top1}', String(top1Pct))
-                      .replace('{entropy}', entBits),
-                    style: { display: 'block', width: '100%', height: 'auto', minWidth: '320px' }
-                  },
-                    h('rect', { x: 0, y: 0, width: 600, height: 132, rx: 8, fill: svgBg, stroke: isContrast ? '#ffff00' : (isDark ? '#334155' : '#e2e8f0'), strokeWidth: 1 }),
-                    [25, 50, 75, 100].map(function(refP) {
-                      var gy = 102 - (refP / 100) * 78;
-                      return h('g', { key: 'pg-ref-' + refP },
-                        h('line', { x1: 36, y1: gy, x2: 584, y2: gy, stroke: subCol, strokeWidth: 0.7, strokeDasharray: '3 4', opacity: isContrast ? 0.5 : 0.25 }),
-                        h('text', { x: 31, y: gy + 3, textAnchor: 'end', fill: subCol, fontSize: 9 }, refP + '%')
-                      );
-                    }),
-                    h('line', { x1: 36, y1: 102, x2: 584, y2: 102, stroke: subCol, strokeWidth: 1.2, opacity: 0.7 }),
-                    cands.map(function(item, ci) {
-                      var slotW = 540 / Math.max(1, cands.length);
-                      var cx = 40 + ci * slotW + slotW / 2;
-                      var bw = Math.min(58, slotW * 0.62);
-                      var bh = Math.max(2, item.prob * 78);
-                      var by = 102 - bh;
-                      var tokLbl = String(item.tok || '').trim();
-                      if (tokLbl.length > 10) tokLbl = tokLbl.slice(0, 9) + '\u2026';
-                      return h('g', { key: 'pg-bar-' + ci },
-                        h('rect', {
-                          x: cx - bw / 2, y: by, width: bw, height: bh, rx: 4,
-                          fill: barCol,
-                          opacity: ci === 0 ? 1 : Math.max(0.38, 0.88 - ci * 0.1),
-                          stroke: isContrast ? '#ffffff' : 'none', strokeWidth: isContrast ? 1 : 0
-                        }),
-                        h('text', { x: cx, y: Math.max(14, by - 5), textAnchor: 'middle', fill: txtCol, fontSize: 10.5, fontWeight: 800 }, item.pct.toFixed(1) + '%'),
-                        h('text', { x: cx, y: 120, textAnchor: 'middle', fill: subCol, fontSize: 10, fontFamily: 'ui-monospace, Menlo, monospace' }, tokLbl)
-                      );
-                    })
-                  )
+                h('div', {
+                  role: 'img', 'data-ll-fig': 'playground-bars',
+                  'aria-label': t('stem.llm_literacy.playground_softmax_svg_aria', 'Live softmax probability bar chart at temperature {temp}. Top token probability is {top1} percent and entropy is {entropy} bits.')
+                    .replace('{temp}', playTemp.toFixed(2))
+                    .replace('{top1}', String(top1Pct))
+                    .replace('{entropy}', entBits)
+                },
+                  visChanceBars(cands.map(function(item) { return { label: String(item.tok || '').trim(), prob: item.prob, pct: item.pct }; }), { name: 'pg', fillColor: barCol })
                 ),
                 h('div', { className: 'sr-only' },
                   h('table', null,
@@ -6321,6 +7163,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     h('span', { style: { color: COLORS.muted } }, i === 0 ? 'Latest' : (playOut.length - i) + ' runs ago')
                   ),
                   h('div', { style: { fontSize: '13px', color: COLORS.text, lineHeight: 1.55, whiteSpace: 'pre-wrap' } }, flaggedText(run.text)),
+                  isSimRun && Array.isArray(run.sampledTokens) && run.sampledTokens.length > 0 && visPickChips(run.sampledTokens),
                   isSimRun && run.metrics && h('div', { style: { marginTop: '6px', fontSize: '11px', color: COLORS.muted, fontFamily: 'monospace' } },
                     t('stem.llm_literacy.run_metrics_line', 'Top-1: {top1}% · Entropy H = {entropy} bits · Regime: {regime}')
                       .replace('{top1}', String(Math.round((run.metrics.top1Prob || 0) * 100)))
@@ -6358,7 +7201,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                       onClick: function() { setTempChIdx(ci); setTempChPick(null); },
                       'aria-label': t('stem.llm_literacy.temp_challenge_num_aria', 'Temperature challenge {num}').replace('{num}', String(ci + 1)),
                       style: {
-                        minWidth: '28px', minHeight: '28px', borderRadius: '999px', border: '1px solid ' + (isCur ? COLORS.accent : COLORS.border),
+                        minWidth: '44px', minHeight: '44px', borderRadius: '999px', border: '1px solid ' + (isCur ? COLORS.accent : COLORS.border),
                         background: isCur ? COLORS.accent : (isCred ? '#d1fae5' : '#fff'),
                         color: isCur ? '#fff' : (isCred ? COLORS.good : COLORS.text),
                         fontSize: '11px', fontWeight: 700, cursor: 'pointer'
@@ -6608,43 +7451,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   h('span', null, 'Top-1: ' + top1Pct + '% \u00B7 H = ' + entBits + ' bits \u00B7 ~' + effChoices + ' choices'),
                   h('span', null, t('stem.llm_literacy.bpe_softmax_regime', 'Regime: {r}').replace('{r}', met.regime || 'balanced'))
                 ),
-                h('div', { style: { overflowX: 'auto' } },
-                  h('svg', {
-                    viewBox: '0 0 600 136', width: '100%', role: 'img',
-                    'aria-label': t('stem.llm_literacy.bpe_softmax_svg_aria', 'Softmax next-token bar chart at temperature {temp}. Top token probability {top1} percent, Shannon entropy {entropy} bits.')
-                      .replace('{temp}', smTemp.toFixed(2))
-                      .replace('{top1}', String(top1Pct))
-                      .replace('{entropy}', entBits),
-                    style: { display: 'block', width: '100%', height: 'auto', minWidth: '300px' }
-                  },
-                    h('rect', { x: 0, y: 0, width: 600, height: 136, rx: 8, fill: surfaceBg, stroke: bdCol, strokeWidth: 1 }),
-                    [25, 50, 75, 100].map(function(refP) {
-                      var gy = 104 - (refP / 100) * 80;
-                      return h('g', { key: 'sm-ref-' + refP },
-                        h('line', { x1: 38, y1: gy, x2: 584, y2: gy, stroke: inkSub, strokeWidth: 0.7, strokeDasharray: '3 4', opacity: isContrast ? 0.55 : 0.28 }),
-                        h('text', { x: 33, y: gy + 3, textAnchor: 'end', fill: inkSub, fontSize: 9 }, refP + '%')
-                      );
-                    }),
-                    h('line', { x1: 38, y1: 104, x2: 584, y2: 104, stroke: inkSub, strokeWidth: 1.2 }),
-                    rows.map(function(row, ri) {
-                      var slotW = 540 / Math.max(1, rows.length);
-                      var cx = 42 + ri * slotW + slotW / 2;
-                      var bw = Math.min(58, slotW * 0.62);
-                      var bh = Math.max(2, row.prob * 80);
-                      var by = 104 - bh;
-                      var picked = smSample && smSample.chosenIndex === ri;
-                      return h('g', { key: 'sm-bar-' + ri },
-                        h('rect', {
-                          x: cx - bw / 2, y: by, width: bw, height: bh, rx: 4,
-                          fill: picked ? (isContrast ? '#00ff00' : '#059669') : barFill,
-                          opacity: picked ? 1 : (ri === 0 ? 0.95 : Math.max(0.4, 0.85 - ri * 0.09)),
-                          stroke: isContrast ? '#ffffff' : 'none', strokeWidth: isContrast ? 1.2 : 0
-                        }),
-                        h('text', { x: cx, y: Math.max(14, by - 5), textAnchor: 'middle', fill: inkMain, fontSize: 10.5, fontWeight: 800 }, row.pct.toFixed(1) + '%'),
-                        h('text', { x: cx, y: 122, textAnchor: 'middle', fill: inkSub, fontSize: 10, fontFamily: 'ui-monospace, Menlo, monospace' }, String(row.tok).trim())
-                      );
-                    })
-                  )
+                h('div', {
+                  role: 'img', 'data-ll-fig': 'sandbox-bars',
+                  'aria-label': t('stem.llm_literacy.bpe_softmax_svg_aria', 'Softmax next-token bar chart at temperature {temp}. Top token probability {top1} percent, Shannon entropy {entropy} bits.')
+                    .replace('{temp}', smTemp.toFixed(2))
+                    .replace('{top1}', String(top1Pct))
+                    .replace('{entropy}', entBits)
+                },
+                  visChanceBars(rows.map(function(row) { return { label: String(row.tok).trim(), prob: row.prob, pct: row.pct }; }), { name: 'sm', fillColor: barFill, pickedIndex: smSample ? smSample.chosenIndex : undefined })
                 ),
                 h('div', { className: 'sr-only' },
                   h('table', null,
@@ -6708,7 +7522,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                         onClick: function() { setFcIdx(fi); setFcPick(null); },
                         'aria-label': t('stem.llm_literacy.forecast_num_aria', 'Forecast check {num}').replace('{num}', String(fi + 1)),
                         style: {
-                          minWidth: '28px', minHeight: '28px', borderRadius: '999px',
+                          minWidth: '44px', minHeight: '44px', borderRadius: '999px',
                           border: '1px solid ' + (isCur ? accentCol : bdCol),
                           background: isCur ? accentCol : surfaceBg,
                           color: isCur ? (isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff')) : inkMain,
@@ -6905,9 +7719,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               h('div', { style: { position: 'relative', marginTop: '6px', marginBottom: '38px' } },
                 h('div', { style: { height: '28px', borderRadius: '999px', background: 'linear-gradient(90deg, ' + COLORS.accent2 + ' 0%, ' + COLORS.accent2 + ' 62%, #fde68a 62%, #fde68a 64%, #fee2e2 64%, #fee2e2 100%)', boxShadow: 'inset 0 1px 2px rgba(0,0,0,.1)' } }),
                 // Left label: known
-                h('div', { style: { position: 'absolute', left: '2%', top: '50%', transform: 'translateY(-50%)', color: '#fff', fontSize: '11px', fontWeight: 700, letterSpacing: '.03em' } }, __alloT('stem.llm_literacy.known_training_data', '\u2713 KNOWN \u2014 training data')),
+                // Drawn on the accent bar (a sibling), not on the card: keep its own ink in dark (#60a5fa needs dark ink).
+                h('div', { 'data-ll-theme': 'own', style: { position: 'absolute', left: '2%', top: '50%', transform: 'translateY(-50%)', color: isDark ? '#0f172a' : '#fff', fontSize: '12px', fontWeight: 700, letterSpacing: '.03em' } }, __alloT('stem.llm_literacy.known_training_data', '\u2713 KNOWN \u2014 training data')),
                 // Right label: unknown
-                h('div', { style: { position: 'absolute', right: '2%', top: '50%', transform: 'translateY(-50%)', color: '#991b1b', fontSize: '11px', fontWeight: 700, letterSpacing: '.03em' } }, __alloT('stem.llm_literacy.unknown_after_cutoff', 'UNKNOWN \u2014 after cutoff')),
+                h('div', { style: { position: 'absolute', right: '2%', top: '50%', transform: 'translateY(-50%)', color: '#991b1b', fontSize: '12px', fontWeight: 700, letterSpacing: '.03em' } }, __alloT('stem.llm_literacy.unknown_after_cutoff', 'UNKNOWN \u2014 after cutoff')),
                 // Cutoff tick + label
                 h('div', { style: { position: 'absolute', left: '63%', top: '-8px', bottom: '-8px', width: '2px', background: '#b45309' } }),
                 h('div', { style: { position: 'absolute', left: '63%', top: '40px', transform: 'translateX(-50%)', textAlign: 'center' } },
@@ -7216,119 +8031,122 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
 
           // Confidence-vs-accuracy scatter: the core insight of the section
           // rendered as a 2x2 grid — high/low confidence crossed with right/wrong.
-          // Most hallucinations live in the top-right quadrant: confident AND wrong.
+          // Most hallucinations live in the bottom-right quadrant: confident AND wrong.
+          // Round 2 (2026-11-29): same eight made-up points; each kind now has its own
+          // SHAPE (cross / diamond / circle) as well as color, every label is 12px+ at
+          // 390px wide, and the danger-zone label sits clear of the marks.
           (function() {
-            var W = 360, H = 220;
-            var padL = 44, padB = 38, padT = 12, padR = 18;
+            // 300 wide so 14-unit text stays 12px+ at the narrowest real width (273px: dark host card on a 390 phone).
+            var W = 300, H = 252;
+            var padL = 46, padB = 46, padT = 12, padR = 8;
             var plotW = W - padL - padR;
             var plotH = H - padT - padB;
             // Sample points: [x = confidence 0-1, y = accuracy 0-1, label]
             // The teaching point: the AI's outputs cluster in the top band
             // (high confidence) regardless of whether they're correct.
             var pts = [
-              { x: .94, y: .06, label: __alloT('stem.llm_literacy.fake_citation', 'fake citation'),   color: COLORS.bad },
-              { x: .88, y: .12, label: __alloT('stem.llm_literacy.math_error', 'math error'),       color: COLORS.bad },
-              { x: .92, y: .20, label: __alloT('stem.llm_literacy.fake_event', 'fake event'),       color: COLORS.bad },
-              { x: .90, y: .25, label: __alloT('stem.llm_literacy.stale_fact', 'stale fact'),       color: COLORS.bad },
-              { x: .72, y: .65, label: __alloT('stem.llm_literacy.biased_framing', 'biased framing'),   color: COLORS.warn },
-              { x: .95, y: .92, label: __alloT('stem.llm_literacy.correct_fact', 'correct fact'),    color: COLORS.good },
-              { x: .87, y: .95, label: __alloT('stem.llm_literacy.correct_def', 'correct def.'),    color: COLORS.good },
-              { x: .93, y: .88, label: __alloT('stem.llm_literacy.right_answer', 'right answer'),    color: COLORS.good }
+              { x: .94, y: .06, label: __alloT('stem.llm_literacy.fake_citation', 'fake citation'),   kind: 'wrong' },
+              { x: .88, y: .12, label: __alloT('stem.llm_literacy.math_error', 'math error'),       kind: 'wrong' },
+              { x: .92, y: .20, label: __alloT('stem.llm_literacy.fake_event', 'fake event'),       kind: 'wrong' },
+              { x: .90, y: .25, label: __alloT('stem.llm_literacy.stale_fact', 'stale fact'),       kind: 'wrong' },
+              { x: .72, y: .65, label: __alloT('stem.llm_literacy.biased_framing', 'biased framing'),   kind: 'partly' },
+              { x: .95, y: .92, label: __alloT('stem.llm_literacy.correct_fact', 'correct fact'),    kind: 'right' },
+              { x: .87, y: .95, label: __alloT('stem.llm_literacy.correct_def', 'correct def.'),    kind: 'right' },
+              { x: .93, y: .88, label: __alloT('stem.llm_literacy.right_answer', 'right answer'),    kind: 'right' }
             ];
+            var KIND = {
+              wrong:  { color: COLORS.bad,  name: t('stem.llm_literacy.vis_scatter_kind_wrong', 'Wrong') },
+              partly: { color: COLORS.warn, name: t('stem.llm_literacy.vis_scatter_kind_partly', 'Partly right') },
+              right:  { color: COLORS.good, name: t('stem.llm_literacy.vis_scatter_kind_right', 'Right') }
+            };
+            var plotBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+            var ink = isContrast ? '#ffffff' : COLORS.subtext;
+            var axis = isContrast ? '#ffffff' : (isDark ? '#94a3b8' : '#64748b');
+            var halo = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
             function px(x) { return padL + x * plotW; }
             function py(y) { return padT + (1 - y) * plotH; }
+            // One mark per kind: shape carries the meaning, color repeats it.
+            function mark(kind, cx, cy, r, key) {
+              var c = KIND[kind].color;
+              if (kind === 'wrong') {
+                return h('g', { key: key, stroke: c, strokeWidth: 3.2, strokeLinecap: 'round' },
+                  h('line', { x1: cx - r, y1: cy - r, x2: cx + r, y2: cy + r, stroke: halo, strokeWidth: 6.4 }),
+                  h('line', { x1: cx - r, y1: cy + r, x2: cx + r, y2: cy - r, stroke: halo, strokeWidth: 6.4 }),
+                  h('line', { x1: cx - r, y1: cy - r, x2: cx + r, y2: cy + r }),
+                  h('line', { x1: cx - r, y1: cy + r, x2: cx + r, y2: cy - r }));
+              }
+              if (kind === 'partly') {
+                var k = r * 1.3;
+                return h('path', { key: key, d: 'M' + cx + ' ' + (cy - k) + 'L' + (cx + k) + ' ' + cy + 'L' + cx + ' ' + (cy + k) + 'L' + (cx - k) + ' ' + cy + 'Z', fill: c, stroke: halo, strokeWidth: 2 });
+              }
+              return h('circle', { key: key, cx: cx, cy: cy, r: r, fill: c, stroke: halo, strokeWidth: 2 });
+            }
+            function keyIcon(kind) {
+              return h('svg', { width: 18, height: 18, viewBox: '0 0 18 18', 'aria-hidden': 'true', style: { flex: '0 0 auto', marginTop: '1px' } }, mark(kind, 9, 9, 5, 'k'));
+            }
+            var tick = { fontSize: 14, fill: ink };
             return h('div', { id: 'llm-lit-s2-scatter', className: 'llm-lit-anchor', style: Object.assign({}, cardStyle, { borderLeft: '4px solid ' + COLORS.warn }) },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' } },
-                h('div', { style: { width: '32px', height: '32px', borderRadius: '8px', background: hexToRGBA(COLORS.warn, 0.14), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' } }, '\uD83D\uDCCA'),
+                h('div', { style: { width: '32px', height: '32px', borderRadius: '8px', background: hexToRGBA(COLORS.warn, 0.14), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' } }, '📊'),
                 h('h3', { style: { margin: 0, fontSize: '16px', color: COLORS.warn, fontWeight: 800 } }, __alloT('stem.llm_literacy.confidence_is_not_calibration', 'Confidence is NOT calibration'))
               ),
               h('p', { style: { margin: '0 0 12px', fontSize: '12.5px', color: COLORS.subtext, lineHeight: 1.5 } },
-                __alloT('stem.llm_literacy.if_ai_confidence_tracked_correctness_t', 'If AI-confidence tracked correctness, the dots below would form a diagonal. Instead, almost every AI answer reads as high-confidence \u2014 whether it\'s right or not. The tone is the same.')
+                __alloT('stem.llm_literacy.if_ai_confidence_tracked_correctness_t', 'If AI-confidence tracked correctness, the dots below would form a diagonal. Instead, almost every AI answer reads as high-confidence — whether it\'s right or not. The tone is the same.')
               ),
-              h('div', { style: { display: 'flex', gap: '14px', alignItems: 'center', flexWrap: 'wrap' } },
-                // The SVG chart
-                h('svg', {
-                  width: W, height: H, viewBox: '0 0 ' + W + ' ' + H,
-                  role: 'img',
-                  'aria-label': __alloT('stem.llm_literacy.scatter_plot_ai_confidence_on_the_x_ax', 'Scatter plot: AI confidence on the x axis vs. accuracy on the y axis. Most answers cluster at high confidence regardless of accuracy.'),
-                  style: { maxWidth: '100%', height: 'auto' }
-                },
-                  !ctx.isContrast && h('defs', null,
-                    h('linearGradient', { id: 'llm-cal-well', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                      h('stop', { offset: '0%', stopColor: ctx.isDark ? '#0f172a' : '#f8fafc' }),
-                      h('stop', { offset: '100%', stopColor: ctx.isDark ? '#1e293b' : '#ffffff' })
-                    ),
-                    h('radialGradient', { id: 'llm-cal-danger', cx: '85%', cy: '80%', r: '60%' },
-                      h('stop', { offset: '0%', stopColor: COLORS.bad, stopOpacity: 0.22 }),
-                      h('stop', { offset: '100%', stopColor: COLORS.bad, stopOpacity: 0.03 })
-                    ),
-                    h('radialGradient', { id: 'llm-cal-safe', cx: '85%', cy: '15%', r: '55%' },
-                      h('stop', { offset: '0%', stopColor: COLORS.good, stopOpacity: 0.16 }),
-                      h('stop', { offset: '100%', stopColor: COLORS.good, stopOpacity: 0.01 })
-                    )
+              h('div', { className: 'llm-v-two', 'data-ll-fig': 'scatter' },
+                h('div', null,
+                  h('svg', {
+                    viewBox: '0 0 ' + W + ' ' + H,
+                    role: 'img',
+                    'aria-label': __alloT('stem.llm_literacy.scatter_plot_ai_confidence_on_the_x_ax', 'Scatter plot: AI confidence on the x axis vs. accuracy on the y axis. Most answers cluster at high confidence regardless of accuracy.'),
+                    style: { display: 'block', width: '100%', maxWidth: '440px', height: 'auto' }
+                  },
+                    h('rect', { x: padL, y: padT, width: plotW, height: plotH, rx: 6, fill: plotBg, stroke: axis, strokeWidth: 1.2 }),
+                    // Danger quadrant: confident (right half) but wrong (bottom half). Hatched, not just tinted.
+                    h('rect', { 'data-ll-zone': 'danger', x: padL + plotW / 2, y: padT + plotH / 2, width: plotW / 2, height: plotH / 2, fill: isContrast ? 'none' : hexToRGBA(COLORS.bad, isDark ? 0.16 : 0.08), stroke: COLORS.bad, strokeWidth: 1.5, strokeDasharray: '5 3' }),
+                    // Quadrant split
+                    h('line', { x1: padL + plotW / 2, y1: padT, x2: padL + plotW / 2, y2: padT + plotH, stroke: axis, strokeWidth: 1, strokeDasharray: '3 3' }),
+                    h('line', { x1: padL, y1: padT + plotH / 2, x2: padL + plotW, y2: padT + plotH / 2, stroke: axis, strokeWidth: 1, strokeDasharray: '3 3' }),
+                    // Where dots would sit if confidence tracked truth
+                    h('line', { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT, stroke: isContrast ? '#ffff00' : axis, strokeWidth: 1.6, strokeDasharray: '7 5' }),
+                    // Axis titles and ends
+                    h('text', { x: padL + plotW / 2, y: H - 6, textAnchor: 'middle', fontSize: 15, fontWeight: 700, fill: ink }, __alloT('stem.llm_literacy.ai_confidence', 'AI confidence →')),
+                    h('text', { x: 15, y: padT + plotH / 2, textAnchor: 'middle', fontSize: 15, fontWeight: 700, fill: ink, transform: 'rotate(-90, 15, ' + (padT + plotH / 2) + ')' }, __alloT('stem.llm_literacy.actually_correct', 'Actually correct →')),
+                    h('text', Object.assign({ x: padL, y: padT + plotH + 18, textAnchor: 'start' }, tick), 'low'),
+                    h('text', Object.assign({ x: padL + plotW, y: padT + plotH + 18, textAnchor: 'end' }, tick), 'high'),
+                    h('text', Object.assign({ x: padL - 5, y: padT + plotH - 2, textAnchor: 'end' }, tick), 'wrong'),
+                    h('text', Object.assign({ x: padL - 5, y: padT + 13, textAnchor: 'end' }, tick), 'right'),
+                    // Danger-zone label: upper part of the quadrant, above the marks (which sit at accuracy <= .25).
+                    h('text', { 'data-ll-label': 'danger', x: px(0.75), y: py(0.44), textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: isContrast ? '#ffffff' : (isDark ? COLORS.bad : '#b91c1c') }, t('stem.llm_literacy.vis_scatter_danger_1', 'CONFIDENT')),
+                    h('text', { x: px(0.75), y: py(0.44) + 17, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: isContrast ? '#ffffff' : (isDark ? COLORS.bad : '#b91c1c') }, t('stem.llm_literacy.vis_scatter_danger_2', 'BUT WRONG')),
+                    pts.map(function(pt, i) {
+                      return h('g', { key: i, 'data-ll-pt': pt.kind },
+                        mark(pt.kind, px(pt.x), py(pt.y), 6, 'm'),
+                        h('title', null, pt.label + ' — confidence ' + (pt.x * 100).toFixed(0) + '%, correct ' + (pt.y * 100).toFixed(0) + '%'));
+                    })
                   ),
-                  // Recessed studio telemetry plot well
-                  h('rect', { x: padL, y: padT, width: plotW, height: plotH, rx: 6, fill: ctx.isContrast ? '#000000' : 'url(#llm-cal-well)', stroke: COLORS.border, strokeWidth: 1.1 }),
-                  // Quadrant radial semantic zones (danger bottom-right, calibrated top-right)
-                  !ctx.isContrast && h('rect', { className: 'llm-area-shimmer', x: padL + plotW / 2, y: padT, width: plotW / 2, height: plotH / 2, fill: 'url(#llm-cal-safe)' }),
-                  h('rect', { className: ctx.isContrast ? undefined : 'llm-area-shimmer', x: padL + plotW / 2, y: padT + plotH / 2, width: plotW / 2, height: plotH / 2, fill: ctx.isContrast ? 'none' : 'url(#llm-cal-danger)', stroke: ctx.isContrast ? COLORS.bad : 'none', strokeDasharray: ctx.isContrast ? '4 2' : undefined }),
-                  // Axes
-                  h('line', { x1: padL, y1: padT, x2: padL, y2: padT + plotH, stroke: COLORS.border, strokeWidth: 1.4 }),
-                  h('line', { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH, stroke: COLORS.border, strokeWidth: 1.4 }),
-                  // Gridlines (quadrant split at 50%)
-                  h('line', { x1: padL + plotW / 2, y1: padT, x2: padL + plotW / 2, y2: padT + plotH, stroke: COLORS.border, strokeWidth: 1, strokeDasharray: '3 3', opacity: 0.8 }),
-                  h('line', { x1: padL, y1: padT + plotH / 2, x2: padL + plotW, y2: padT + plotH / 2, stroke: COLORS.border, strokeWidth: 1, strokeDasharray: '3 3', opacity: 0.8 }),
-                  // Perfect-calibration laser reference line (dual-pass luminous)
-                  !ctx.isContrast && h('line', {
-                    className: 'llm-arc-glow',
-                    x1: padL, y1: padT + plotH,
-                    x2: padL + plotW, y2: padT,
-                    stroke: '#38bdf8', strokeWidth: 4.5, opacity: 0.14
-                  }),
-                  h('line', {
-                    className: ctx.isContrast ? undefined : 'llm-arc-dash',
-                    x1: padL, y1: padT + plotH,
-                    x2: padL + plotW, y2: padT,
-                    stroke: ctx.isContrast ? '#ffff00' : COLORS.muted, strokeWidth: 1.3, strokeDasharray: '4 4', opacity: 0.78
-                  }),
-                  // Axis labels
-                  h('text', { x: padL + plotW / 2, y: H - 8, textAnchor: 'middle', fontSize: '11', fill: COLORS.subtext, fontWeight: 700 }, __alloT('stem.llm_literacy.ai_confidence', 'AI confidence \u2192')),
-                  h('text', { x: padL - 28, y: padT + plotH / 2, textAnchor: 'middle', fontSize: '11', fill: COLORS.subtext, fontWeight: 700, transform: 'rotate(-90, ' + (padL - 28) + ', ' + (padT + plotH / 2) + ')' }, __alloT('stem.llm_literacy.actually_correct', 'Actually correct \u2192')),
-                  // Tick labels
-                  h('text', { x: padL, y: padT + plotH + 12, textAnchor: 'middle', fontSize: '9', fill: COLORS.muted }, 'low'),
-                  h('text', { x: padL + plotW, y: padT + plotH + 12, textAnchor: 'middle', fontSize: '9', fill: COLORS.muted }, 'high'),
-                  h('text', { x: padL - 6, y: padT + plotH + 3, textAnchor: 'end', fontSize: '9', fill: COLORS.muted }, 'wrong'),
-                  h('text', { x: padL - 6, y: padT + 3, textAnchor: 'end', fontSize: '9', fill: COLORS.muted }, 'right'),
-                  // Quadrant label for the dangerous zone
-                  h('text', { x: padL + plotW * 0.75, y: padT + plotH * 0.92, textAnchor: 'middle', fontSize: '10', fill: COLORS.bad, fontWeight: 800, opacity: ctx.isContrast ? 1 : 0.85 }, __alloT('stem.llm_literacy.confident_but_wrong', 'CONFIDENT BUT WRONG')),
-                  // Radial-shaded cluster nodes with specular catchlight
-                  pts.map(function(pt, i) {
-                    var cx = px(pt.x), cy = py(pt.y);
-                    return h('g', { key: i },
-                      !ctx.isContrast && h('circle', { className: 'llm-beacon-ring', cx: cx, cy: cy, r: 11, fill: pt.color, opacity: 0.16, style: { animationDelay: ((i % 6) * 0.35) + 's' } }),
-                      h('circle', {
-                        cx: cx, cy: cy,
-                        r: 6,
-                        fill: pt.color,
-                        stroke: ctx.isContrast ? '#ffffff' : (ctx.isDark ? '#0f172a' : '#ffffff'),
-                        strokeWidth: 2
-                      }),
-                      !ctx.isContrast && h('circle', { cx: cx - 1.8, cy: cy - 1.8, r: 1.7, fill: '#ffffff', opacity: 0.65 }),
-                      h('title', null, pt.label + ' \u2014 confidence ' + (pt.x * 100).toFixed(0) + '%, correct ' + (pt.y * 100).toFixed(0) + '%')
-                    );
-                  })
+                  // Key: shape + kind + the made-up examples it stands for (the picture's text alternative too).
+                  h('ul', { 'data-ll-key': 'scatter', style: { listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'grid', gap: '4px', fontSize: '13px', color: COLORS.text, lineHeight: 1.4 } },
+                    ['wrong', 'partly', 'right'].map(function(kind) {
+                      var names = pts.filter(function(p) { return p.kind === kind; }).map(function(p) { return p.label; });
+                      return h('li', { key: kind, style: { display: 'flex', gap: '8px', alignItems: 'flex-start' } },
+                        keyIcon(kind),
+                        h('span', null, h('strong', { style: { color: KIND[kind].color } }, KIND[kind].name + ': '), names.join(', ')));
+                    })
+                  )
                 ),
                 // Reading guide beside the chart
-                h('div', { style: { flex: 1, minWidth: '200px', fontSize: '12.5px', color: COLORS.text, lineHeight: 1.55 } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.subtext, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '5px' } }, __alloT('stem.llm_literacy.what_you_re_seeing', 'What you\'re seeing')),
+                h('div', { style: { minWidth: 0, fontSize: '13px', color: COLORS.text, lineHeight: 1.55 } },
+                  h('div', { style: { fontSize: '12px', fontWeight: 800, color: COLORS.subtext, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '5px' } }, __alloT('stem.llm_literacy.what_you_re_seeing', 'What you\'re seeing')),
                   h('ul', { style: { margin: 0, paddingLeft: '18px' } },
                     h('li', null, __alloT('stem.llm_literacy.if_ai_confidence_tracked_truth_dots_wo', 'If AI confidence tracked truth, dots would line up on the dashed diagonal.')),
-                    h('li', null, h('span', { style: { color: COLORS.bad, fontWeight: 700 } }, __alloT('stem.llm_literacy.red_dots', 'Red dots')), __alloT('stem.llm_literacy.in_the_bottom_right_are_the_danger_zon', ' in the bottom-right are the danger zone: sounds sure, actually wrong.')),
-                    h('li', null, h('span', { style: { color: COLORS.good, fontWeight: 700 } }, __alloT('stem.llm_literacy.green_dots', 'Green dots')), __alloT('stem.llm_literacy.look_identical_to_red_in_tone_that_s_t', ' look identical to red in tone. That\'s the teaching point.')),
+                    h('li', null, h('span', { style: { color: COLORS.bad, fontWeight: 700 } }, t('stem.llm_literacy.red_dots_v2', 'Red crosses (✕)')), __alloT('stem.llm_literacy.in_the_bottom_right_are_the_danger_zon', ' in the bottom-right are the danger zone: sounds sure, actually wrong.')),
+                    h('li', null, h('span', { style: { color: COLORS.good, fontWeight: 700 } }, t('stem.llm_literacy.green_dots_v2', 'Green circles (●)')), __alloT('stem.llm_literacy.look_identical_to_red_in_tone_that_s_t', ' look identical to red in tone. That\'s the teaching point.')),
                     h('li', null, __alloT('stem.llm_literacy.you_can_t_tell_which_is_which_from_ins', 'You can\'t tell which is which from inside the AI. Only external checking works.'))
                   )
                 )
-              )
+              ),
+              visNote(t('stem.llm_literacy.vis_scatter_note', 'Illustration. The dots are made-up examples for teaching. They are not measurements.'))
             );
           })(),
 
@@ -7350,7 +8168,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             return h('div', { id: 'llm-lit-s2-paste', className: 'llm-lit-anchor', style: Object.assign({}, cardStyle, { borderLeft: '4px solid #0284c7' }) },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' } },
                 h('div', { style: { width: '32px', height: '32px', borderRadius: '8px', background: hexToRGBA('#0284c7', 0.14), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' } }, '\uD83D\uDD0E'),
-                h('h3', { style: { margin: 0, fontSize: '16px', color: '#0284c7', fontWeight: 800 } }, __alloT('stem.llm_literacy.analyze_any_ai_output', 'Analyze any AI output'))
+                h('h3', { style: { margin: 0, fontSize: '16px', color: '#0369a1', fontWeight: 800 } }, __alloT('stem.llm_literacy.analyze_any_ai_output', 'Analyze any AI output'))
               ),
               h('p', { style: { margin: '0 0 10px', fontSize: '12.5px', color: COLORS.subtext, lineHeight: 1.5 } },
                 __alloT('stem.llm_literacy.paste_any_ai_generated_text_from_here_', 'Paste any AI-generated text (from here, another chatbot, an article that claims to be AI-written, etc.). The tool highlights '), FLAG_PATTERNS.length, __alloT('stem.llm_literacy.kinds_of_red_flags_so_you_can_see_wher', ' kinds of red flags so you can see where to verify. No AI call required \u2014 this runs locally.')
@@ -7962,7 +8780,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   var p = PAT_COLORS[k];
                   return h('div', { key: k, style: { display: 'flex', alignItems: 'center', gap: '5px', padding: '3px 8px', borderRadius: '999px', border: '1px solid ' + hexToRGBA(p.color, 0.35), background: hexToRGBA(p.color, 0.08) } },
                     h('span', { 'aria-hidden': 'true', style: { fontSize: '12px' } }, p.icon),
-                    h('span', { style: { fontSize: '11px', fontWeight: 700, color: p.color } }, p.label)
+                    h('span', { style: { fontSize: '12px', fontWeight: 700, color: LLM_THEME.deepen(p.color, LLM_THEME.mix(p.color, '#f8fafc', 0.1), 4.6) } }, p.label)
                   );
                 })
               ),
@@ -8007,14 +8825,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             },
               h('div', { style: { width: '32px', height: '32px', borderRadius: '8px', background: hexToRGBA('#0d9488', 0.14), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', flexShrink: 0 } }, '\uD83D\uDCD6'),
               h('div', { style: { flex: 1, minWidth: 0 } },
-                h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#0d9488' } }, __alloT('stem.llm_literacy.prompt_cookbook', 'Prompt cookbook')),
+                h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#0f766e' } }, __alloT('stem.llm_literacy.prompt_cookbook', 'Prompt cookbook')),
                 h('div', { style: { fontSize: '11.5px', color: COLORS.subtext, lineHeight: 1.45, marginTop: '2px' } },
                   PROMPT_RECIPES.length + ' ready-to-use recipes for real student tasks. Copy, fill in the bracketed parts, paste into any AI.'
                 )
               ),
               h('span', {
                 'aria-hidden': 'true',
-                style: { fontSize: '18px', color: '#0d9488', transition: 'transform .2s ease', transform: cookbookOpen ? 'rotate(90deg)' : 'rotate(0deg)' }
+                style: { fontSize: '18px', color: '#0f766e', transition: 'transform .2s ease', transform: cookbookOpen ? 'rotate(90deg)' : 'rotate(0deg)' }
               }, '\u25B8')
             ),
             cookbookOpen && h('div', {
@@ -8068,7 +8886,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     flex: 1
                   } }, r.prompt),
                   h('div', { style: { fontSize: '11px', color: COLORS.subtext, fontStyle: 'italic', marginBottom: '8px', lineHeight: 1.45 } },
-                    h('strong', { style: { color: '#0d9488' } }, __alloT('stem.llm_literacy.why_this_works', 'Why this works: ')), r.why),
+                    h('strong', { style: { color: '#0f766e' } }, __alloT('stem.llm_literacy.why_this_works', 'Why this works: ')), r.why),
                   h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                     h('button', {
                       onClick: function() { copyToClipboard(r.prompt, 'Recipe'); },
@@ -8543,7 +9361,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   h('button', {
                     type: 'button',
                     onClick: function() { copyToClipboard(liveOutput, 'AI output'); },
-                    style: { background: '#e2e8f0', color: COLORS.text, border: 'none', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: 600, cursor: 'pointer', minHeight: '28px' }
+                    style: { background: '#e2e8f0', color: COLORS.text, border: 'none', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', minHeight: '44px' }
                   }, __alloT('stem.llm_literacy.copy_5', '\uD83D\uDCCB Copy'))
                 )
               ),
@@ -8880,7 +9698,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
         // Intro
         if (paIdx < 0) {
           return h('div', { style: { padding: '20px', maxWidth: '720px', margin: '0 auto' } },
-            h('h2', { style: { color: COLORS.text, fontSize: '22px', fontWeight: 800, margin: '0 0 6px' } }, __alloT('stem.llm_literacy.prompt_anatomy_2', '🧩 Prompt Anatomy')),
+            // Round 2: the same top bar (back button + title) every other section has.
+            topBar(__alloT('stem.llm_literacy.4_prompt_anatomy_2', '4. Prompt Anatomy')),
             h('p', { style: { color: COLORS.subtext, fontSize: '13px', lineHeight: 1.55, margin: '0 0 16px' } },
               __alloT('stem.llm_literacy.you_will_see_12_phrases_pulled_from_re', 'You will see 12 phrases pulled from realistic prompts. For each, pick which of six anatomical roles the phrase plays — persona, task, context, format, example, or constraint. Tests whether you can *parse* a prompt as an artifact, not just write or read one.')
             ),
@@ -8891,9 +9710,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   return h('div', { key: r.id, style: { padding: '8px 10px', borderRadius: '8px', background: r.color + '12', border: '1px solid ' + r.color + '55' } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' } },
                       h('span', { style: { fontSize: '16px' } }, r.icon),
-                      h('span', { style: { color: r.color, fontWeight: 800, fontSize: '12px' } }, r.label)
+                      h('span', { style: { color: LLM_THEME.deepen(r.color, LLM_THEME.mix(r.color, '#faf5ff', 0.08), 4.6), fontWeight: 800, fontSize: '13px' } }, r.label)
                     ),
-                    h('div', { style: { color: COLORS.text, fontSize: '11px', lineHeight: 1.45 } }, r.def)
+                    h('div', { style: { color: COLORS.text, fontSize: '12px', lineHeight: 1.45 } }, r.def)
                   );
                 })
               )
@@ -8907,14 +9726,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
         }
 
         return h('div', { style: { padding: '20px', maxWidth: '720px', margin: '0 auto' } },
-          h('h2', { style: { color: COLORS.text, fontSize: '22px', fontWeight: 800, margin: '0 0 6px' } }, __alloT('stem.llm_literacy.prompt_anatomy_3', '🧩 Prompt Anatomy')),
+          topBar(__alloT('stem.llm_literacy.4_prompt_anatomy_2', '4. Prompt Anatomy')),
           // Score header
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', fontSize: '12px', color: COLORS.subtext, marginBottom: '12px' } },
             h('span', null, __alloT('stem.llm_literacy.phrase', 'Phrase '), h('strong', { style: { color: COLORS.text } }, paShown.length)),
-            h('span', null, __alloT('stem.llm_literacy.score', 'Score '), h('strong', { style: { color: '#22c55e' } }, paScore + ' / ' + paRounds)),
-            paRounds > 0 && h('span', null, __alloT('stem.llm_literacy.accuracy', 'Accuracy '), h('strong', { style: { color: '#0ea5e9' } }, pct + '%')),
-            h('span', null, __alloT('stem.llm_literacy.streak', 'Streak '), h('strong', { style: { color: '#f59e0b' } }, paStreak)),
-            h('span', null, __alloT('stem.llm_literacy.best', 'Best '), h('strong', { style: { color: '#fbbf24' } }, paBest))
+            // Round 2: these four were 1.7-2.8:1 on white; same hues, deepened to 4.5:1+.
+            h('span', null, __alloT('stem.llm_literacy.score', 'Score '), h('strong', { style: { color: LLM_THEME.deepen('#22c55e', '#ffffff', 4.6) } }, paScore + ' / ' + paRounds)),
+            paRounds > 0 && h('span', null, __alloT('stem.llm_literacy.accuracy', 'Accuracy '), h('strong', { style: { color: LLM_THEME.deepen('#0ea5e9', '#ffffff', 4.6) } }, pct + '%')),
+            h('span', null, __alloT('stem.llm_literacy.streak', 'Streak '), h('strong', { style: { color: LLM_THEME.deepen('#f59e0b', '#ffffff', 4.6) } }, paStreak)),
+            h('span', null, __alloT('stem.llm_literacy.best', 'Best '), h('strong', { style: { color: LLM_THEME.deepen('#fbbf24', '#ffffff', 4.6) } }, paBest))
           ),
           // The phrase
           h('section', { style: { padding: '18px 20px', borderRadius: '14px', background: '#faf5ff', border: '2px solid #c084fc55', marginBottom: '14px' } },
@@ -8943,9 +9763,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               },
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '3px' } },
                   h('span', { style: { fontSize: '15px' } }, r.icon),
-                  h('span', { style: { color: paAnswered ? color : r.color, fontSize: '13px', fontWeight: 800 } }, r.label)
+                  // Round 2: role colors (#f59e0b, #22c55e, #0ea5e9) were 1.9-2.4:1 on their own tint.
+                  h('span', { style: { color: paAnswered ? color : LLM_THEME.deepen(r.color, LLM_THEME.mix(r.color, '#ffffff', 0.07), 4.6), fontSize: '13px', fontWeight: 800 } }, r.label)
                 ),
-                h('div', { style: { fontSize: '10px', fontWeight: 500, lineHeight: 1.4, color: paAnswered ? color : COLORS.subtext } }, r.def)
+                h('div', { style: { fontSize: '12px', fontWeight: 500, lineHeight: 1.4, color: paAnswered ? color : COLORS.subtext } }, r.def)
               );
             })
           ),
@@ -8983,6 +9804,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   style: { padding: '10px 16px', background: '#9333ea', color: '#fff', border: 'none', borderRadius: '10px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }
                 }, __alloT('stem.llm_literacy.next_phrase', '➡️ Next phrase'))
           ),
+          visAnatomyBoard(PHRASES, ROLES, paShown, paIdx, paAnswered),
           sectionFooter('anatomy')
         );
       }
@@ -9263,6 +10085,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               }, seg.text);
             })
           ),
+          checked && visSpotterStrip(passage, picks),
           h('div', { style: { display: 'flex', gap: '8px', marginBottom: '10px', alignItems: 'center', flexWrap: 'wrap' } },
             !checked && h('button', { onClick: check, style: btn(COLORS.good, '#fff', false) }, __alloT('stem.llm_literacy.check_my_answers', 'Check my answers')),
             !checked && h('button', {
@@ -9474,7 +10297,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
         // student articulate skill + barrier before acting.
         function heuristicVerdict() {
           if (!mySit.trim() || !mySkill.trim() || !myBarrier) return null;
-          var skillLooksCore = /\b(learn|practice|understand|write|solve|analyz|think|reason|compos|explain|remember|recall)\b/i.test(mySkill);
+          var skillLooksCore = UDL_CORE_SKILL_RE.test(mySkill);
           if (myBarrier === 'mechanical') {
             return {
               verdict: 'scaffold',
@@ -9553,6 +10376,80 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
         }
 
         var heuristic = heuristicVerdict();
+
+        // Round 2: the decision as a real tree, lit along the student's own answers.
+        // The lit leaf is heuristic.verdict itself (the text below it), never a separate guess;
+        // nothing past the first question lights until all three answers are in.
+        function udlTree() {
+          var path = udlTreePath(mySit, mySkill, myBarrier);
+          var verdict = heuristic ? heuristic.verdict : null;
+          // 300 wide so 14-unit text stays 12px+ at the narrowest real width (273px: dark host card on a 390 phone).
+          var W = 300, H = 322;
+          var ink = isContrast ? '#ffffff' : COLORS.text;
+          var sub = isContrast ? '#ffffff' : COLORS.subtext;
+          var dim = isContrast ? '#ffffff' : (isDark ? '#64748b' : '#94a3b8');
+          var lit = isContrast ? '#ffff00' : (isDark ? '#f9a8d4' : '#be185d');
+          var boxBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
+          var LEAF = {
+            scaffold: { x: 4, color: isContrast ? '#ffffff' : COLORS.good, l1: __alloT('stem.llm_literacy.scaffold', 'Scaffold'), l2: t('stem.llm_literacy.vis_udl_leaf_scaffold_2', 'go ahead') },
+            mixed: { x: 104, color: isContrast ? '#ffffff' : (isDark ? '#fbbf24' : '#854d0e'), l1: __alloT('stem.llm_literacy.it_depends', 'It depends'), l2: t('stem.llm_literacy.vis_udl_leaf_mixed_2', 'on the skill') },
+            substitute_risk: { x: 204, color: isContrast ? '#ffffff' : (isDark ? COLORS.bad : '#b91c1c'), l1: __alloT('stem.llm_literacy.substitute', 'Substitute'), l2: t('stem.llm_literacy.vis_udl_leaf_sub_2', 'risk') }
+          };
+          function edge(d, on, key, label, lx, ly, anchor) {
+            return h('g', { key: key, 'data-ll-edge': key, 'data-ll-on': on ? 'true' : 'false' },
+              h('path', { d: d, fill: 'none', stroke: on ? lit : dim, strokeWidth: on ? 4 : 2, strokeDasharray: on ? undefined : '5 4', strokeLinecap: 'round' }),
+              label && h('text', { x: lx, y: ly, textAnchor: anchor || 'middle', fontSize: 14, fontWeight: on ? 800 : 600, fill: on ? ink : sub }, label));
+          }
+          function box(x, y, w, hh, on, key) {
+            return h('rect', { key: key, x: x, y: y, width: w, height: hh, rx: 10, fill: boxBg, stroke: on ? lit : dim, strokeWidth: on ? 3 : 1.5 });
+          }
+          var checks = [
+            { k: 'sit', label: t('stem.llm_literacy.vis_udl_step_sit', 'Situation') },
+            { k: 'skill', label: t('stem.llm_literacy.vis_udl_step_skill', 'Skill') },
+            { k: 'barrier', label: t('stem.llm_literacy.vis_udl_step_barrier', 'Barrier') }
+          ];
+          var cWord = path.coreWord ? t('stem.llm_literacy.vis_udl_found', 'found: "{w}"').replace('{w}', path.coreWord)
+            : (path.filled.skill ? t('stem.llm_literacy.vis_udl_none_found', 'none found') : t('stem.llm_literacy.vis_udl_words', 'learn, write, solve…'));
+          var caption = verdict
+            ? t('stem.llm_literacy.vis_udl_caption_path', 'Your path: {barrier} barrier → {next}.')
+                .replace('{barrier}', myBarrier === 'mechanical' ? __alloT('stem.llm_literacy.mechanical', 'Mechanical') : __alloT('stem.llm_literacy.cognitive', 'Cognitive'))
+                .replace('{next}', verdict === 'scaffold' ? LEAF.scaffold.l1
+                  : (path.coreWord ? t('stem.llm_literacy.vis_udl_caption_word', 'thinking word "{w}" found').replace('{w}', path.coreWord) + ' → ' + LEAF.substitute_risk.l1 + ' ' + LEAF.substitute_risk.l2
+                    : t('stem.llm_literacy.vis_udl_caption_noword', 'no thinking word found') + ' → ' + LEAF.mixed.l1))
+            : t('stem.llm_literacy.vis_udl_caption_wait', 'Fill in all three steps above to light your path. No direction is shown until then.');
+          return h('figure', { 'data-ll-fig': 'udl-tree', 'data-ll-verdict': verdict || 'none', style: { margin: '4px 0 12px' } },
+            h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': caption, style: { display: 'block', width: '100%', maxWidth: '460px', height: 'auto', margin: '0 auto' } },
+              // start: the three answers
+              box(6, 6, 288, 52, path.complete, 'start'),
+              checks.map(function(c, i) {
+                var on = path.filled[c.k];
+                return h('text', { key: c.k, 'data-ll-step': c.k, 'data-ll-on': on ? 'true' : 'false', x: 54 + i * 96, y: 38, textAnchor: 'middle', fontSize: 14, fontWeight: on ? 800 : 500, fill: on ? ink : sub }, (on ? '✓ ' : '… ') + c.label);
+              }),
+              edge('M150 58 L150 84', path.edges.start, 'start'),
+              // barrier question
+              box(46, 84, 208, 40, path.complete, 'barrier'),
+              h('text', { x: 150, y: 109, textAnchor: 'middle', fontSize: 14, fontWeight: 700, fill: ink }, t('stem.llm_literacy.vis_udl_q_barrier', 'What kind of barrier?')),
+              edge('M110 124 L50 254', path.edges.mech, 'mech', __alloT('stem.llm_literacy.mechanical', 'Mechanical'), 8, 146, 'start'),
+              edge('M190 124 L204 156', path.edges.cog, 'cog', __alloT('stem.llm_literacy.cognitive', 'Cognitive'), 212, 145, 'start'),
+              // thinking-word question
+              box(112, 156, 184, 74, path.edges.cog, 'word'),
+              h('text', { x: 204, y: 175, textAnchor: 'middle', fontSize: 14, fontWeight: 700, fill: ink }, t('stem.llm_literacy.vis_udl_q_word_1', 'Thinking word in')),
+              h('text', { x: 204, y: 193, textAnchor: 'middle', fontSize: 14, fontWeight: 700, fill: ink }, t('stem.llm_literacy.vis_udl_q_word_2', 'your skill?')),
+              h('text', { 'data-ll-word': path.coreWord || '', x: 204, y: 217, textAnchor: 'middle', fontSize: 14, fill: sub }, cWord),
+              edge('M170 230 L150 254', path.edges.no, 'no', t('stem.llm_literacy.vis_udl_no', 'No'), 170, 249, 'start'),
+              edge('M250 230 L250 254', path.edges.yes, 'yes', t('stem.llm_literacy.vis_udl_yes', 'Yes'), 258, 249, 'start'),
+              // leaves
+              ['scaffold', 'mixed', 'substitute_risk'].map(function(k) {
+                var L = LEAF[k], on = verdict === k;
+                return h('g', { key: k, 'data-ll-leaf': k, 'data-ll-on': on ? 'true' : 'false' },
+                  h('rect', { x: L.x, y: 256, width: 92, height: 60, rx: 10, fill: on ? (isContrast ? '#000000' : hexToRGBA(L.color, isDark ? 0.22 : 0.12)) : boxBg, stroke: on ? L.color : dim, strokeWidth: on ? 4 : 1.5, strokeDasharray: on ? undefined : '5 4' }),
+                  h('text', { x: L.x + 46, y: 281, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: on ? L.color : sub }, L.l1),
+                  h('text', { x: L.x + 46, y: 302, textAnchor: 'middle', fontSize: 14, fill: on ? ink : sub }, L.l2));
+              })
+            ),
+            h('figcaption', { 'aria-live': 'polite', 'data-ll-caption': 'udl-tree', style: { fontSize: '13px', color: COLORS.text, lineHeight: 1.5, textAlign: 'center', marginTop: '4px', fontWeight: verdict ? 700 : 500 } }, caption)
+          );
+        }
 
         function next() {
           setIdx(function(x) { return (x + 1) % UDL_SCENARIOS.length; });
@@ -9709,7 +10606,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 style: {
                   background: on ? '#db2777' : '#e2e8f0',
                   color: on ? '#fff' : COLORS.subtext,
-                  border: 'none', width: '28px', height: '28px', borderRadius: '50%', fontWeight: 700, fontSize: '12px', cursor: 'pointer'
+                  border: 'none', width: '44px', height: '44px', borderRadius: '50%', fontWeight: 700, fontSize: '13px', cursor: 'pointer'
                 }
               }, (i + 1));
             })
@@ -9736,7 +10633,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               },
                 h('div', { style: { width: '44px', height: '44px', borderRadius: '10px', background: hexToRGBA(COLORS.good, 0.15), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', marginBottom: '10px' } }, '\uD83E\uDEA1'),
                 h('div', { style: { fontSize: '14px', fontWeight: 800, color: COLORS.good, marginBottom: '4px', letterSpacing: '-.01em' } }, __alloT('stem.llm_literacy.scaffold_2', 'Scaffold')),
-                h('div', { style: { fontSize: '12px', fontWeight: 600, color: COLORS.good, marginBottom: '6px', opacity: 0.8 } }, __alloT('stem.llm_literacy.remove_a_barrier', 'Remove a barrier')),
+                h('div', { style: { fontSize: '12px', fontWeight: 600, color: COLORS.good, marginBottom: '6px' } }, __alloT('stem.llm_literacy.remove_a_barrier', 'Remove a barrier')),
                 h('div', { style: { fontSize: '12px', color: COLORS.text, lineHeight: 1.5 } }, __alloT('stem.llm_literacy.use_ai_in_a_way_that_helps_you_do_the_', 'Use AI in a way that helps you DO the work yourself.'))
               ),
               h('button', {
@@ -9750,7 +10647,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               },
                 h('div', { style: { width: '44px', height: '44px', borderRadius: '10px', background: hexToRGBA(COLORS.bad, 0.15), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', marginBottom: '10px' } }, '\uD83E\uDDF1'),
                 h('div', { style: { fontSize: '14px', fontWeight: 800, color: COLORS.bad, marginBottom: '4px', letterSpacing: '-.01em' } }, __alloT('stem.llm_literacy.substitute_2', 'Substitute')),
-                h('div', { style: { fontSize: '12px', fontWeight: 600, color: COLORS.bad, marginBottom: '6px', opacity: 0.8 } }, __alloT('stem.llm_literacy.replace_the_skill', 'Replace the skill')),
+                h('div', { style: { fontSize: '12px', fontWeight: 600, color: isDark || isContrast ? COLORS.bad : '#b91c1c', marginBottom: '6px' } }, __alloT('stem.llm_literacy.replace_the_skill', 'Replace the skill')),
                 h('div', { style: { fontSize: '12px', color: COLORS.text, lineHeight: 1.5 } }, __alloT('stem.llm_literacy.use_ai_to_do_the_work_for_you', 'Use AI to do the work FOR you.'))
               )
             ),
@@ -9805,7 +10702,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
           h('div', { id: 'llm-lit-s5-byos', className: 'llm-lit-anchor', style: Object.assign({}, cardStyle, { marginTop: '18px', borderLeft: '4px solid #0d9488', background: 'linear-gradient(180deg, #ffffff, #f0fdfa)' }) },
             h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' } },
               h('div', { style: { width: '36px', height: '36px', borderRadius: '10px', background: hexToRGBA('#0d9488', 0.15), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' } }, '\uD83C\uDFAF'),
-              h('h3', { style: { margin: 0, fontSize: '16px', color: '#0d9488' } }, __alloT('stem.llm_literacy.bring_your_own_situation', 'Bring your own situation'))
+              h('h3', { style: { margin: 0, fontSize: '16px', color: '#0f766e' } }, __alloT('stem.llm_literacy.bring_your_own_situation', 'Bring your own situation'))
             ),
             h('p', { style: { margin: '0 0 10px', fontSize: '12px', color: COLORS.subtext, lineHeight: 1.5 } },
               __alloT('stem.llm_literacy.the_five_scenarios_above_are_common_bu', 'The five scenarios above are common, but the real question is ALWAYS about your specific moment. Describe yours, name the skill, and name the barrier. You\'ll get a direction \u2014 not an answer.')
@@ -9835,7 +10732,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               [
                 { key: 'mechanical', label: __alloT('stem.llm_literacy.mechanical', 'Mechanical'),
                   sub: 'Slow typing, memory retrieval, organizing, formatting, re-reading your own handwriting, starting a blank page',
-                  color: '#0d9488' },
+                  color: '#0f766e' },
                 { key: 'cognitive',  label: __alloT('stem.llm_literacy.cognitive', 'Cognitive'),
                   sub: 'The actual thinking \u2014 understanding the concept, composing ideas, deciding what to argue, solving the problem',
                   color: '#db2777' }
@@ -9856,6 +10753,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 );
               })
             ),
+            udlTree(),
             h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' } },
               h('button', {
                 type: 'button',
@@ -10085,11 +10983,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 onClick: function() { enterSection(target.id, target.title); },
                 style: {
                   background: 'transparent',
-                  color: color,
+                  color: LLM_THEME.deepen(color, '#ffffff', 4.6),
                   border: '1px solid ' + hexToRGBA(color, 0.4),
                   borderRadius: '999px',
-                  padding: '2px 8px',
-                  fontSize: '10px', fontWeight: 700, cursor: 'pointer',
+                  padding: '4px 12px', minHeight: '44px', minWidth: '44px',
+                  fontSize: '12px', fontWeight: 700, cursor: 'pointer',
                   whiteSpace: 'nowrap'
                 },
                 title: t('stem.llm_literacy.jump_to_section_title', 'Jump to {title}').replace('{title}', target.title)
@@ -10119,7 +11017,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               }, __alloT('stem.llm_literacy.export_session_report', '\uD83D\uDCDD Export session report')),
               h('button', {
                 onClick: function() { window.print && window.print(); },
-                style: btn('#0d9488', '#fff', false)
+                style: btn('#0f766e', '#fff', false)
               }, __alloT('stem.llm_literacy.print', '\uD83D\uDDA8\uFE0F Print'))
             )
           ),
@@ -10208,7 +11106,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             onClick: goHome,
             style: {
               background: '#e2e8f0', color: COLORS.text, border: 'none',
-              padding: '6px 10px', borderRadius: '8px', cursor: 'pointer', fontSize: '12px', fontWeight: 600
+              padding: '6px 12px', minHeight: '44px', borderRadius: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 600
             },
             'aria-label': __alloT('stem.llm_literacy.back_to_ai_literacy_lab_home', 'Back to AI Literacy Lab home')
           }, __alloT('stem.llm_literacy.back', '\u2190 Back')),
@@ -10341,6 +11239,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
       function sectionTOC(color, items) {
         if (!items || items.length === 0) return null;
         var seenCount = items.reduce(function(n, it) { return n + (anchorIsSeen(it.id) ? 1 : 0); }, 0);
+        // Round 2: chip text in the section color measured 3.6-4.2:1 on the tinted "visited"
+        // chip. Deepen the same hue until it clears 4.5:1 on the darkest chip it sits on.
+        var tocInk = LLM_THEME.deepen(color, LLM_THEME.mix(color, '#f8fafc', 0.16), 4.6);
         return h('div', {
           className: 'llm-lit-no-print',
           role: 'navigation',
@@ -10356,7 +11257,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
         },
           h('span', {
             'aria-hidden': 'true',
-            style: { fontSize: '11px', fontWeight: 700, color: color, textTransform: 'uppercase', letterSpacing: '.05em', marginRight: '2px' }
+            style: { fontSize: '12px', fontWeight: 700, color: tocInk, textTransform: 'uppercase', letterSpacing: '.05em', marginRight: '2px' }
           }, __alloT('stem.llm_literacy.on_this_page', 'On this page')),
           items.map(function(item) {
             var seen = anchorIsSeen(item.id);
@@ -10373,11 +11274,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               'aria-label': seen ? t('stem.llm_literacy.toc_item_visited_aria', '{label} (visited)').replace('{label}', item.label) : item.label,
               style: {
                 background: seen ? hexToRGBA(color, 0.12) : '#fff',
-                color: color,
+                color: tocInk,
                 border: '1px solid ' + hexToRGBA(color, seen ? 0.55 : 0.35),
                 borderRadius: '999px',
-                padding: '3px 10px',
-                fontSize: '11px', fontWeight: 600, cursor: 'pointer',
+                padding: '6px 12px', minHeight: '44px', boxSizing: 'border-box',
+                fontSize: '12px', fontWeight: 600, cursor: 'pointer',
                 display: 'inline-flex', alignItems: 'center', gap: '4px',
                 whiteSpace: 'nowrap',
                 transition: 'background .18s ease, border-color .18s ease'
@@ -10385,7 +11286,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               title: seen ? t('stem.llm_literacy.toc_jump_visited_title', 'Jump to: {label} (already visited)').replace('{label}', item.label) : t('stem.llm_literacy.toc_jump_title', 'Jump to: {label}').replace('{label}', item.label)
             },
               seen
-                ? h('span', { 'aria-hidden': 'true', style: { fontSize: '10px' } }, '\u2713')
+                ? h('span', { 'aria-hidden': 'true', style: { fontSize: '12px' } }, '\u2713')
                 : (item.icon && h('span', { 'aria-hidden': 'true' }, item.icon)),
               item.label
             );
@@ -10393,7 +11294,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
           // Small inline progress readout at the end of the chip row.
           items.length > 1 && seenCount > 0 && h('span', {
             'aria-hidden': 'true',
-            style: { fontSize: '10px', color: COLORS.muted, fontWeight: 600, marginLeft: '2px', whiteSpace: 'nowrap' }
+            style: { fontSize: '12px', color: COLORS.muted, fontWeight: 600, marginLeft: '2px', whiteSpace: 'nowrap' }
           }, seenCount + '/' + items.length)
         );
       }
@@ -10411,7 +11312,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             ? h('button', {
                 onClick: function() { enterSection(next.id, next.title); window.scrollTo && window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' }); },
                 style: {
-                  background: next.color, color: '#fff', border: 'none',
+                  // Round 2: white on the inquiry teal (#14b8a6) was 2.5:1; deepen the same hue to 4.5:1+.
+                  background: LLM_THEME.deepen(next.color, '#ffffff', 4.6), color: '#fff', border: 'none', minHeight: '44px',
                   padding: '10px 16px', borderRadius: '10px', fontWeight: 700, fontSize: '13px', cursor: 'pointer',
                   display: 'flex', alignItems: 'center', gap: '6px'
                 }
@@ -10474,7 +11376,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
           { label: __alloT('stem.llm_literacy.preset_factcheck', 'History date check'), vals: { taskFamiliarity: 5, stakes: 6, sourceQuality: 5, modelConfidence: 90 } },
           { label: __alloT('stem.llm_literacy.preset_medical', 'Medical / legal claim'), vals: { taskFamiliarity: 2, stakes: 10, sourceQuality: 2, modelConfidence: 95 } }
         ];
-        return h('div', { style: { padding: 14, borderRadius: 12, background: sm.bg, border: '1px solid ' + sm.border, color: '#e8f0f5' } },
+        // Round 2: same back bar as the other sections (this view had no way back but Escape).
+        return h('div', { style: { padding: '20px', maxWidth: '820px', margin: '0 auto' } },
+          topBar(__alloT('stem.llm_literacy.8_inquiry_trust_calibration', '8. Inquiry: Trust Calibration')),
+          h('div', { style: { padding: 14, borderRadius: 12, background: sm.bg, border: '1px solid ' + sm.border, color: '#e8f0f5' } },
           h('h3', { style: { margin: '0 0 4px', fontSize: 15, fontWeight: 800, color: sm.color, textTransform: 'uppercase', letterSpacing: 1 } }, __alloT('stem.llm_literacy.trust_calibration_how_much_should_i_tr', '🔬 Trust Calibration — How Much Should I Trust This Output?')),
           h('p', { style: { margin: '0 0 8px', fontSize: 11, opacity: 0.85, lineHeight: 1.4 } }, __alloT('stem.llm_literacy.set_task_familiarity_stakes_source_qua', 'Set task familiarity, stakes, source quality, and stated model confidence, then observe where the trust threshold lands. The result updates live; record a hypothesis or pattern you notice.')),
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginBottom: 8 } },
@@ -10574,6 +11479,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
           ),
           iq.understood && h('textarea', { value: iq.explanation, onChange: function(e) { setIQ({ explanation: e.target.value }); }, rows: 2, 'aria-label': __alloT('stem.llm_literacy.explanation_input', 'LLM trust explanation'), placeholder: __alloT('stem.llm_literacy.explain_in_your_own_words', 'Explain in your own words...'), style: { width: '100%', padding: 6, borderRadius: 6, border: '1px solid ' + sm.border, background: '#0a0a1a', color: '#e8f0f5', fontSize: 11, marginBottom: 6, resize: 'vertical' } }),
           h('p', { style: { margin: 0, fontSize: 10, fontStyle: 'italic', opacity: 0.6 } }, __alloT('stem.llm_literacy.inquiry_widget_no_score_no_reveal_no_a', 'Inquiry widget — no score, no reveal, no answer dump. Trust formula is a heuristic, not a published framework. LLMs are NOT well-calibrated — stated confidence often diverges from accuracy. Always verify high-stakes outputs against authoritative sources.'))
+          )
         );
       }
       try {

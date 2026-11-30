@@ -106,6 +106,9 @@
     '.lc-table tbody tr.is-hi-row{background:var(--accent);color:var(--accent-ink);font-weight:700}',
     '.lc-table tbody tr.is-hi-row th,.lc-table tbody tr.is-hi-row td{color:var(--accent-ink)}',
     '.lc-table tbody tr[data-lc-event]:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}',
+    /* 2026-11-29: the key help of a timetable or calendar shows only while a key has put the focus in it */
+    '.ls-keys{display:none;margin:0;font-size:.9rem;color:var(--muted)}',
+    '.lt-table-wrap:has(:focus-visible)+.ls-keys,.lc-card:has(:focus-visible)+.ls-keys{display:block}',
     '@media (max-width:480px){.lc-table{font-size:.84rem}.lc-table th,.lc-table td{padding:7px 6px}}',
     '@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}',
     '@media (forced-colors:active){.lm-denom,.lt-table-wrap,.lc-card,.lc-cal-bar,.lk-card,.lk-seq-row,.ll-garment,.lg-placard{border:2px solid CanvasText}.lm-chip,.ll-badge,.lm-budget-item,.ls-choice-btn,.ll-bin-btn{border:2px solid ButtonText}.lm-budget-item[aria-pressed=true],.ls-choice-btn[aria-pressed=true],.ll-bin-btn[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}.lt-table .is-hi-cell,.lc-table tbody tr.is-hi-row,[data-lm-running-total][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
@@ -371,6 +374,11 @@
     var counts = {};
     DENOMS.forEach(function (d) { counts[d.id] = 0; });
     var targetCents = Math.max(0, Math.round(Number(item.targetCents) || 0));
+    // 2026-11-29: the tray total IS the answer (the task is to count out an amount), so it is no longer live. A check
+    // never shows it. Practice shows it from the first press of Check amount on (also when the item is opened again
+    // after a try). Until then the line says how to go on, and each tap is announced as the count of that bill or coin.
+    var LM = ctx.L || {};
+    var showTotal = !ctx.check && typeof ctx.attempts === 'function' && ctx.attempts() > 0;
 
     if (task === 'make_change' || item.costCents != null) {
       var cells = [];
@@ -398,14 +406,14 @@
         type: 'button',
         'data-lm-dec': d.id,
         'aria-label': 'Remove one ' + d.name,
-        on: { click: function () { if (locked || counts[d.id] <= 0) return; counts[d.id]--; paintReg(true); } },
+        on: { click: function () { if (locked || counts[d.id] <= 0) return; counts[d.id]--; paintReg(true, d.name + ': ' + counts[d.id]); } },
         text: '\u2212',
       });
       var incBtn = ctx.el('button', {
         type: 'button',
         'data-lm-inc': d.id,
         'aria-label': 'Add one ' + d.name,
-        on: { click: function () { if (locked || counts[d.id] >= d.max) return; counts[d.id]++; paintReg(true); } },
+        on: { click: function () { if (locked || counts[d.id] >= d.max) return; counts[d.id]++; paintReg(true, d.name + ': ' + counts[d.id]); } },
         text: '+',
       });
       refs[d.id] = { countEl: countEl, decBtn: decBtn, incBtn: incBtn, spec: d };
@@ -429,7 +437,7 @@
       on: { click: function () {
         if (locked) return;
         DENOMS.forEach(function (d) { counts[d.id] = 0; });
-        paintReg(true);
+        paintReg(true, LM.life_money_tray_cleared || 'Tray cleared.');
       } },
       text: 'Clear tray',
     });
@@ -447,11 +455,13 @@
         var retryMsg = sum < targetCents
           ? ('Your tray shows ' + formatted + ', which is ' + fmtCents(targetCents - sum) + ' short. Add bills or coins and try again.')
           : ('Your tray shows ' + formatted + ', which is ' + fmtCents(sum - targetCents) + ' too much. Remove bills or coins and try again.');
+        showTotal = true;
         ctx.answer(formatted, ok, {
           correctText: 'Exact match. Your tray equals ' + formatted + '.',
           retryText: retryMsg,
           missedText: 'Target amount: ' + fmtCents(targetCents) + '.',
         });
+        paintReg(false);
       } },
       text: ctx.check ? 'Submit amount' : 'Check amount',
     });
@@ -460,7 +470,7 @@
     if (hintBox) wrap.appendChild(hintBox);
     ctx.root.appendChild(wrap);
 
-    var paintReg = function (say) {
+    var paintReg = function (say, note) {
       var sum = totalCentsOf();
       DENOMS.forEach(function (d) {
         var r = refs[d.id];
@@ -477,9 +487,13 @@
         var nextBtn = decId && refs[decId] ? refs[decId].incBtn : incId && refs[incId] ? refs[incId].decBtn : submitBtn2;
         try { if (nextBtn && !nextBtn.disabled) nextBtn.focus(); else submitBtn2.focus(); } catch (_) {}
       }
-      var line = 'Tray total: ' + fmtCents(sum) + ' (' + sum + ' cents)';
-      readout.textContent = line;
-      if (say) ctx.announce(line);
+      var line = showTotal
+        ? ('Tray total: ' + fmtCents(sum) + ' (' + sum + ' cents)')
+        : ctx.check
+          ? (LM.life_money_tray_count_check || 'Count the bills and coins on the tray yourself. The total is not shown in a check.')
+          : (LM.life_money_tray_count || 'Count the bills and coins on the tray yourself. The total shows after you press Check amount.');
+      if (readout.textContent !== line) readout.textContent = line;
+      if (say) ctx.announce(showTotal ? line : (note || line));
     };
     paintReg(false);
 
@@ -487,6 +501,7 @@
       reveal: function () {
         locked = true;
         if (!ctx.check) {
+          showTotal = true;
           var rem = targetCents;
           DENOMS.forEach(function (d) {
             counts[d.id] = Math.min(d.max, Math.floor(rem / d.cents));
@@ -520,25 +535,44 @@
       var colHeads = [];
       var rowHeads = [];
       var cellGrid = [];
+      // 2026-11-29: the timetable is ONE tab stop. Before, every stop, run and time was a tab stop with no role or
+      // state: dozens of stops before the answer buttons. Now it is a grid: Tab goes to one of them, the arrow keys
+      // move between them (keyMap, by row and column), Enter or Space highlights as before, and aria-selected says
+      // which one is highlighted. A tap or a click works as it did.
+      var keyMap = [[null]], tabStop = null;
+      var holdTab = function (node) {
+        if (tabStop && tabStop !== node) tabStop.setAttribute('tabindex', '-1');
+        tabStop = node;
+        node.setAttribute('tabindex', '0');
+      };
       var paintTableHi = function (note) {
         colHeads.forEach(function (th, ci) {
           th.classList.toggle('is-hi-col', ci === hiCol);
+          th.setAttribute('aria-selected', String(hiRow === -1 && ci === hiCol));
         });
         rowHeads.forEach(function (th, ri) {
           th.classList.toggle('is-hi-row', ri === hiRow);
+          th.setAttribute('aria-selected', String(ri === hiRow && hiCol === -1));
         });
         cellGrid.forEach(function (rCells, ri) {
           rCells.forEach(function (td, ci) {
             td.classList.toggle('is-hi-row', ri === hiRow);
             td.classList.toggle('is-hi-col', ci === hiCol);
             td.classList.toggle('is-hi-cell', ri === hiRow && ci === hiCol);
+            td.setAttribute('aria-selected', String(ri === hiRow && ci === hiCol));
           });
         });
         if (note) ctx.announce(note);
       };
-      var bindCellKey = function (fn) {
+      var bindCellKey = function (fn, r, c) {
         return function (e) {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); return; }
+          var step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+          if (!Array.isArray(step)) return;
+          // An arrow key is the table's own, at an edge too (the page's own arrow keys go to the answer buttons).
+          e.preventDefault();
+          var to = (keyMap[r + step[0]] || [])[c + step[1]];
+          if (to) to.focus();
         };
       };
       var headRow = ctx.el('tr', {}, [ctx.el('th', { scope: 'col', text: 'Run' })].concat(stops.map(function (st, ci) {
@@ -549,12 +583,14 @@
         };
         var th = ctx.el('th', {
           scope: 'col',
-          tabindex: '0',
+          tabindex: '-1',
+          'aria-selected': 'false',
           'data-lt-col': String(ci),
-          on: { click: toggleCol, keydown: bindCellKey(toggleCol) },
+          on: { click: toggleCol, keydown: bindCellKey(toggleCol, 0, ci + 1), focus: function () { holdTab(th); } },
           text: st,
         });
         colHeads.push(th);
+        keyMap[0].push(th);
         return th;
       })));
       var bodyRows = runs.map(function (run, ri) {
@@ -565,9 +601,10 @@
         };
         var rTh = ctx.el('th', {
           scope: 'row',
-          tabindex: '0',
+          tabindex: '-1',
+          'aria-selected': 'false',
           'data-lt-row': String(ri),
-          on: { click: toggleRow, keydown: bindCellKey(toggleRow) },
+          on: { click: toggleRow, keydown: bindCellKey(toggleRow, ri + 1, 0), focus: function () { holdTab(rTh); } },
           text: run.label || '',
         });
         rowHeads.push(rTh);
@@ -579,23 +616,28 @@
             paintTableHi('Highlighted ' + (run.label || ('Run ' + (ri + 1))) + ' at ' + (stops[ci] || ('Stop ' + (ci + 1))) + ': ' + tm + '.');
           };
           var td = ctx.el('td', {
-            tabindex: '0',
+            tabindex: '-1',
+            'aria-selected': 'false',
             'data-lt-cell': ri + '-' + ci,
-            on: { click: toggleCell, keydown: bindCellKey(toggleCell) },
+            on: { click: toggleCell, keydown: bindCellKey(toggleCell, ri + 1, ci + 1), focus: function () { holdTab(td); } },
             text: tm,
           });
           rCells.push(td);
           return td;
         });
         cellGrid.push(rCells);
+        keyMap.push([rTh].concat(tds));
         return ctx.el('tr', {}, [rTh].concat(tds));
       });
-      var tbl = ctx.el('table', { class: 'lt-table', 'data-lt-schedule': '' }, [
+      holdTab(colHeads[0]);
+      var tbl = ctx.el('table', { class: 'lt-table', role: 'grid', 'data-lt-schedule': '' }, [
         ctx.el('caption', { text: (item.route || 'Transit') + ' timetable (tap any time, stop, or run to highlight)' }),
         ctx.el('thead', {}, [headRow]),
         ctx.el('tbody', {}, bodyRows),
       ]);
-      wrap.appendChild(ctx.el('div', { class: 'lt-table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Transit schedule table' }, [tbl]));
+      // The box is no longer a tab stop of its own: the grid inside holds one, and moving in it scrolls the box.
+      wrap.appendChild(ctx.el('div', { class: 'lt-table-wrap', role: 'region', 'aria-label': 'Transit schedule table' }, [tbl]));
+      wrap.appendChild(ctx.el('p', { class: 'ls-keys', 'data-ls-keys': '', text: (ctx.L || {}).life_table_keys || 'Use the arrow keys to move in the table. Press Enter to highlight.' }));
     }
 
     var readout = ctx.el('p', { class: 'ls-readout', 'data-lt-readout': '', 'aria-live': 'polite', text: 'Select an option below.' });
@@ -729,7 +771,15 @@
     }
 
     if (task === 'sequence') {
-      var rawSteps = Array.isArray(item.steps) ? item.steps.slice() : [];
+      // 2026-11-29: a step written as "Step 1: ..." or "1. ..." gave its own place away, so that lead-in is not shown.
+      var plainStep = function (t) {
+        var whole = String(t == null ? '' : t);
+        var cut = whole.replace(/^\s*(?:(?:step|stage|phase|part)\s*\d{1,2}\s*(?:[:.)\u2013\u2014-]+\s*|$)|\(?#?\d{1,2}[.):]\s+)/i, '');
+        return cut.replace(/\s+/g, '') ? cut : whole;
+      };
+      var rawSteps = (Array.isArray(item.steps) ? item.steps : []).map(function (st) {
+        return st && typeof st === 'object' ? { id: st.id, text: plainStep(st.text || String(st)) } : plainStep(st);
+      });
       var order = rawSteps.map(function (st, idx) { return { id: String(st.id || ('s' + (idx + 1))), text: st.text || String(st) }; });
       // Deterministic shuffle if item did not already supply a pre-shuffled display order
       if (order.length >= 2 && !item.shuffled) {
@@ -1293,6 +1343,7 @@
         rowEls.forEach(function (tr, ri) {
           var on = ri === hiRow;
           tr.classList.toggle('is-hi-row', on);
+          tr.setAttribute('aria-selected', String(on));
           if (on) tr.setAttribute('data-lc-selected', '1');
           else tr.removeAttribute('data-lc-selected');
         });
@@ -1308,13 +1359,22 @@
           hiRow = ri;
           paintCalHi('Highlighted ' + (ev.day || 'event') + (ev.time ? ', ' + ev.time : '') + ': ' + (ev.title || '') + '.');
         };
+        // 2026-11-29: the calendar is ONE tab stop (before, every event row was one, with no role or state). It is a
+        // grid: Tab goes to one row, the up and down arrow keys move between the rows, Enter or Space highlights as
+        // before, and aria-selected says which row is highlighted.
         var tr = ctx.el('tr', {
-          tabindex: '0',
+          tabindex: ri ? '-1' : '0',
+          'aria-selected': 'false',
           'data-lc-event': String(ri),
           on: {
             click: toggleRow,
+            focus: function () { rowEls.forEach(function (r) { r.setAttribute('tabindex', r === tr ? '0' : '-1'); }); },
             keydown: function (e) {
-              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleRow(); }
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleRow(); return; }
+              if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+              e.preventDefault();
+              var to = rowEls[ri + (e.key === 'ArrowDown' ? 1 : -1)];
+              if (to) to.focus();
             },
           },
         }, [
@@ -1326,7 +1386,7 @@
         rowEls.push(tr);
         return tr;
       });
-      var tbl = ctx.el('table', { class: 'lc-table', 'data-lc-calendar': '' }, [
+      var tbl = ctx.el('table', { class: 'lc-table', role: 'grid', 'data-lc-calendar': '' }, [
         ctx.el('caption', { text: (item.periodLabel || 'Calendar') + ' (tap or press Enter on any event row to highlight)' }),
         ctx.el('thead', {}, [
           ctx.el('tr', {}, [
@@ -1338,7 +1398,8 @@
         ]),
         ctx.el('tbody', {}, bodyRows),
       ]);
-      wrap.appendChild(ctx.el('div', { class: 'lc-card', tabindex: '0', role: 'region', 'aria-label': 'Calendar and appointment schedule' }, [tbl]));
+      wrap.appendChild(ctx.el('div', { class: 'lc-card', role: 'region', 'aria-label': 'Calendar and appointment schedule' }, [tbl]));
+      wrap.appendChild(ctx.el('p', { class: 'ls-keys', 'data-ls-keys': '', text: (ctx.L || {}).life_calendar_keys || 'Use the up and down arrow keys to move in the table. Press Enter to highlight.' }));
     }
 
     var readout = ctx.el('p', { class: 'ls-readout', 'data-lc-readout': '', 'aria-live': 'polite', text: 'Select an option below.' });
@@ -1438,7 +1499,37 @@
   // Shared Read Aloud wrapper for all 6 Life Skills adapters (delegates to ctx.readAloud)
   // ---------------------------------------------------------------------------
   function lifeReadAloudWrapper(origRender, activityId) {
-    return function (item, ctx) {
+    // 2026-11-29: the answer buttons come out in a mixed order. Before, they showed as written, and in the starter
+    // sets the right answer was second in 11 of 16 questions and never third. The order comes from the item's own id
+    // and choices (FNV-1a, then xorshift32), so the same file shows the same order every time it is opened, and the
+    // answer is stored by the choice's id, which the order does not touch. A choice that points at the others by
+    // place ("all of the above", "both A and B") keeps the list as written. The seed prefix below was picked so that
+    // the starter sets spread evenly (right answer 1st/2nd/3rd in 5/6/5 of the 16 questions, never more than twice in
+    // one place within a set); tests/packets_no_giveaway_skills_2026_11_29.test.js fails if a content edit undoes that.
+    var mixChoices = function (it) {
+      var list = it && Array.isArray(it.choices) ? it.choices : null;
+      if (!list || list.length < 2) return it;
+      var key = function (c) { return String(c && c.id != null ? c.id : (c && c.label) || ''); };
+      for (var p = 0; p < list.length; p++) {
+        if (/\b(?:all|none|both|neither|either|any) of (?:the above|the below|these|those|the (?:choices|answers|options))\b|\b[a-e] (?:and|or) [a-e]\b/i.test(String((list[p] && list[p].label) || ''))) return it;
+      }
+      var text = 'life-choices-37|' + String(it.id || '') + '|' + list.map(key).join('|');
+      var h = 2166136261;
+      for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+      var s = (h >>> 0) || 1;
+      var out = list.slice();
+      for (var k = out.length - 1; k > 0; k--) {
+        s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0;
+        var j = s % (k + 1);
+        var tmp = out[k]; out[k] = out[j]; out[j] = tmp;
+      }
+      var copy = {};
+      Object.keys(it).forEach(function (name) { copy[name] = it[name]; });
+      copy.choices = out;
+      return copy;
+    };
+    return function (rawItem, ctx) {
+      var item = mixChoices(rawItem);
       var handle = origRender(item, ctx) || {};
       if (!ctx || typeof ctx.readAloud !== 'function') return handle;
       if (activityId === 'life_signs' && ctx.check && ctx.readAloudAccommodation !== true) return handle;
@@ -1484,6 +1575,28 @@
             add(L.life_money_directions);
           }
           return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+        },
+        // 2026-11-29: the choices that show as text right now, read after the question, in the order on screen: the
+        // answer buttons, the store items of a budget, the steps to put in order, or the clothes and loads of a laundry
+        // sort. Care tags and colors are not read: reading the tag is the skill. The bills and coins counters are not
+        // choices. A sign check with no read-aloud accommodation never gets here (see the top of this wrapper).
+        getChoices: function () {
+          var root = ctx.root;
+          if (!root) return [];
+          var txt = function (n) { return n ? String(n.textContent || '').replace(/\s+/g, ' ').trim() : ''; };
+          var all = function (sel, from) {
+            return Array.prototype.slice.call((from || root).querySelectorAll(sel)).filter(function (n) { return !(n.closest && n.closest('[hidden]')); });
+          };
+          var out = [];
+          var garments = all('[data-ll-garment]');
+          if (garments.length) {
+            out.push({ plain: true, items: garments.map(function (g) { return txt(g.querySelector('.ll-gname')); }) });
+            return out.concat(all('.ll-bin-btn', garments[0]).map(txt));
+          }
+          all('[data-ls-choice]').forEach(function (b) { out.push(txt(b)); });
+          all('[data-lm-item]').forEach(function (b) { out.push(all('span', b).map(txt).filter(Boolean).join(', ')); });
+          all('[data-lk-step] .lk-seq-text').forEach(function (s) { out.push(txt(s)); });
+          return out;
         },
       });
     };
@@ -1784,7 +1897,7 @@
         money: 'Count bills from largest to smallest first, then count quarters (25c), dimes (10c), nickels (5c), and pennies (1c).',
       },
       adaptiveExamples: {
-        money: 'Worked example: $10.00 paid - $6.35 cost = $3.65 change (three $1 bills, two quarters, one dime, one nickel).',
+        money: 'Worked example: $5.00 paid - $3.20 cost = $1.80 change (one $1 bill, three quarters, one nickel).',
       },
       items: [
         {
@@ -1838,7 +1951,7 @@
         transit: 'Find your destination stop column first, check which arrival time is BEFORE your deadline, then trace left to your boarding stop.',
       },
       adaptiveExamples: {
-        transit: 'Worked example: Need to arrive by 9:15 AM -> 9:05 AM arrives on time; 9:35 AM is too late.',
+        transit: 'Worked example: Need to arrive by 3:30 PM -> a bus that arrives at 3:20 PM is on time; one that arrives at 3:40 PM is too late.',
       },
       items: [
         {
@@ -1852,9 +1965,9 @@
             { label: 'Bus C', times: ['9:05 AM', '9:20 AM', '9:35 AM'] },
           ],
           choices: [
-            { id: 'a', label: 'Bus A (leaves Oak Station 8:10 AM)' },
-            { id: 'b', label: 'Bus B (leaves Oak Station 8:35 AM, arrives 9:05 AM)' },
-            { id: 'c', label: 'Bus C (leaves Oak Station 9:05 AM, arrives 9:35 AM)' },
+            { id: 'a', label: 'Bus A (leaves Oak Station at 8:10 AM)' },
+            { id: 'b', label: 'Bus B (leaves Oak Station at 8:35 AM)' },
+            { id: 'c', label: 'Bus C (leaves Oak Station at 9:05 AM)' },
           ],
           targetId: 'b', target: 'b',
           hint: 'Compare the City Library column to 9:15 AM. Bus B arrives 10 minutes early without waiting 35 minutes.',
@@ -1871,9 +1984,9 @@
             { label: 'Bus 3', times: ['3:05 PM', '3:20 PM', '3:32 PM'] },
           ],
           choices: [
-            { id: 'b1', label: 'Bus 1 at 2:25 PM (5 minutes to transfer)' },
-            { id: 'b2', label: 'Bus 2 at 2:35 PM (15 minutes to transfer)' },
-            { id: 'b3', label: 'Bus 3 at 3:05 PM (45 minutes to transfer)' },
+            { id: 'b1', label: 'Bus 1 at 2:25 PM' },
+            { id: 'b2', label: 'Bus 2 at 2:35 PM' },
+            { id: 'b3', label: 'Bus 3 at 3:05 PM' },
           ],
           targetId: 'b2', target: 'b2',
           hint: '2:20 PM + 10 minutes = 2:30 PM. Look for the first departure at or after 2:30 PM.',
@@ -1929,9 +2042,9 @@
             { label: 'Bus Z', times: ['5:45 PM', '6:00 PM', '6:15 PM'] },
           ],
           choices: [
-            { id: 'x', label: 'Bus X (leaves 5:05 PM)' },
-            { id: 'y', label: 'Bus Y (leaves 5:25 PM, arrives 5:55 PM)' },
-            { id: 'z', label: 'Bus Z (leaves 5:45 PM, arrives 6:15 PM)' },
+            { id: 'x', label: 'Bus X (leaves at 5:05 PM)' },
+            { id: 'y', label: 'Bus Y (leaves at 5:25 PM)' },
+            { id: 'z', label: 'Bus Z (leaves at 5:45 PM)' },
           ],
           targetId: 'y', target: 'y',
         },
@@ -1956,7 +2069,7 @@
           prompt: 'You want to reheat leftover pasta that is wrapped in aluminum foil. What should you do?',
           scenario: 'The pasta is sitting on the counter in a foil-wrapped takeout tray.',
           choices: [
-            { id: 'foil', label: 'Put the foil tray straight into the microwave for 2 minutes.' },
+            { id: 'foil', label: 'Leave the pasta in the foil tray and put it straight into the microwave for 2 minutes.' },
             { id: 'transfer', label: 'Move the pasta onto a microwave-ready ceramic or glass plate before heating.' },
             { id: 'metal', label: 'Put the pasta into a metal mixing bowl and microwave on low.' },
           ],
@@ -1970,8 +2083,8 @@
           scenario: 'You have raw chicken breasts, fresh lettuce, one knife, and a cutting board.',
           steps: [
             { id: 'wash_hands', text: 'Wash your hands with soap and warm water for 20 seconds.' },
-            { id: 'cut_salad', text: 'Chop the fresh lettuce first on a clean cutting board and set it aside.' },
-            { id: 'prep_chicken', text: 'Prepare the raw chicken last, then cook it thoroughly.' },
+            { id: 'cut_salad', text: 'Chop the fresh lettuce on a clean cutting board and set it aside.' },
+            { id: 'prep_chicken', text: 'Prepare the raw chicken, then cook it thoroughly.' },
             { id: 'sanitize', text: 'Wash the board, knife, counter, and your hands with hot soapy water.' },
           ],
           hint: 'Prepare ready-to-eat produce BEFORE raw meat so raw juices never touch the salad.',
@@ -1982,9 +2095,9 @@
           prompt: 'Oil in a frying pan on the stove suddenly catches a small flame. What is the right action?',
           scenario: 'A metal lid is sitting right beside the stove and the burner knob is reachable.',
           choices: [
-            { id: 'water', label: 'Pour a cup of cold tap water directly onto the burning oil.' },
+            { id: 'water', label: 'Pour a cup of cold tap water directly onto the burning oil to put out the flame.' },
             { id: 'lid', label: 'Turn off the burner and slide the metal lid over the pan to cut off air.' },
-            { id: 'carry', label: 'Pick up the flaming pan and carry it to the sink.' },
+            { id: 'carry', label: 'Pick up the flaming pan and carry it across the kitchen to the sink right away.' },
           ],
           targetId: 'lid', target: 'lid',
           hint: 'Water makes hot grease splatter and spread flames. Cutting off heat and oxygen smothers the flame.',
@@ -2029,7 +2142,7 @@
         laundry: 'Keep dark dyes separate from whites, and put delicate or cold/air-dry items on gentle cold cycles.',
       },
       adaptiveExamples: {
-        laundry: 'Worked example: Black jeans -> Darks; white cotton socks -> Whites & Lights; wool sweater -> Delicates (Cold).',
+        laundry: 'Worked example: Navy sweatpants -> Darks & Colors; pale yellow pillowcase -> Whites & Lights; lace scarf -> Delicates (Cold).',
       },
       items: [
         {
@@ -2042,10 +2155,10 @@
           ],
           garments: [
             { id: 'g1', name: 'White Cotton T-Shirt', color: 'White', badges: ['Warm Wash', 'Tumble Dry'], basket: 'lights' },
-            { id: 'g2', name: 'New Dark Blue Jeans', color: 'Dark Blue', badges: ['Cold Wash', 'Wash with Darks'], basket: 'darks' },
-            { id: 'g3', name: 'Knit Wool Cardigan', color: 'Cream', badges: ['Cold Delicate', 'Lay Flat to Dry', 'No Bleach'], basket: 'delicates' },
+            { id: 'g2', name: 'New Dark Blue Jeans', color: 'Dark Blue', badges: ['Cold Wash', 'Wash Inside Out'], basket: 'darks' },
+            { id: 'g3', name: 'Knit Wool Cardigan', color: 'Cream', badges: ['Gentle Cycle', 'Lay Flat to Dry', 'No Bleach'], basket: 'delicates' },
           ],
-          hint: 'Watch the knit cardigan care tags: even though it is light-colored, Cold Delicate + Lay Flat means Delicates.',
+          hint: 'Watch the knit cardigan care tags: even though it is light-colored, Gentle Cycle + Lay Flat to Dry means Delicates.',
           explain: 'White cotton goes with Whites & Lights, dark jeans go with Darks, and the wool cardigan belongs in Delicates (Cold).',
         },
         {
@@ -2053,7 +2166,7 @@
           prompt: 'Read the care label badges on this sweater and choose the matching washer and dryer setting.',
           garment: { name: 'Soft Wool Sweater', color: 'Navy', badges: ['Cold 30\u00b0C', 'Gentle Cycle', 'No Bleach', 'Lay Flat / Air Dry'] },
           choices: [
-            { id: 'hot', label: 'Hot wash with bleach, then high-heat dryer' },
+            { id: 'hot', label: 'Hot wash with bleach, then tumble dry in a high-heat dryer' },
             { id: 'cold_air', label: 'Cold gentle cycle (no bleach), then lay flat to air dry' },
             { id: 'warm_dry', label: 'Warm regular cycle, then regular tumble dry' },
           ],
@@ -2070,9 +2183,9 @@
             { id: 'delicates', label: 'Delicates (Cold)' },
           ],
           garments: [
-            { id: 'g4', name: 'Red Athletic Hoodie', color: 'Bright Red', badges: ['Cold Wash', 'Colors Only'], basket: 'darks' },
+            { id: 'g4', name: 'Red Athletic Hoodie', color: 'Bright Red', badges: ['Cold Wash', 'Tumble Dry Low'], basket: 'darks' },
             { id: 'g5', name: 'White Crew Socks', color: 'White', badges: ['Warm Wash', 'Tumble Dry'], basket: 'lights' },
-            { id: 'g6', name: 'Silk Dress Shirt', color: 'Pale Gray', badges: ['Delicate Cold', 'Hang to Dry'], basket: 'delicates' },
+            { id: 'g6', name: 'Silk Dress Shirt', color: 'Pale Gray', badges: ['Hand Wash', 'Hang to Dry'], basket: 'delicates' },
           ],
           hint: 'Bright red dyes can bleed onto white socks, so keep red with Darks & Colors.',
           explain: 'Red hoodie stays with Darks & Colors so dye does not bleed; white socks go in Whites & Lights; silk goes in Delicates.',
@@ -2083,8 +2196,8 @@
           garment: { name: 'White Cotton Bath Towels', color: 'White', badges: ['Warm 40\u00b0C', 'Normal Cycle', 'Tumble Dry Medium'] },
           choices: [
             { id: 'warm_med', label: 'Warm normal wash, tumble dry medium (clean lint trap first)' },
-            { id: 'dry_clean', label: 'Dry clean only, never place in water' },
-            { id: 'cold_no_dry', label: 'Cold delicate rinse only, leave wet in hamper' },
+            { id: 'dry_clean', label: 'Dry clean only, and never place these towels in water at home' },
+            { id: 'cold_no_dry', label: 'Cold delicate rinse only, then leave them wet in the hamper overnight' },
           ],
           targetId: 'warm_med', target: 'warm_med',
           hint: 'Cotton towels wash well in warm water and dry on medium heat with a clean lint trap.',
@@ -2141,7 +2254,7 @@
           choices: [
             { id: 'sniff', label: 'Open the cap and smell it closely to guess what it is.' },
             { id: 'leave_closed', label: 'Keep the cap closed, never taste it, and ask a supervisor before handling.' },
-            { id: 'drink', label: 'Pour a small sip into a cup to check if it is sports drink.' },
+            { id: 'drink', label: 'Pour a small sip into a cup and taste it to check whether it is a sports drink.' },
           ],
           targetId: 'leave_closed', target: 'leave_closed',
           hint: 'A red DANGER: POISON sign means the liquid can cause serious harm if swallowed or inhaled.',
@@ -2202,7 +2315,7 @@
         calendar: 'Scan each day and start/end time carefully. For leave-by times, subtract both travel time and your prep buffer from the appointment start time.',
       },
       adaptiveExamples: {
-        calendar: 'Worked example: 2:00 PM clinic visit - 25 min bus - 15 min prep = leave home by 1:20 PM.',
+        calendar: 'Worked example: 10:00 AM job interview - 20 min bus - 10 min prep = leave home by 9:30 AM.',
       },
       items: [
         {
@@ -2216,9 +2329,9 @@
           ],
           prompt: 'When is your Dental Cleaning appointment on this weekly schedule?',
           choices: [
-            { id: 'mon', label: 'Monday, Oct 12 at 9:30 AM' },
+            { id: 'mon', label: 'Monday, Oct 12 from 9:30 AM to 10:15 AM' },
             { id: 'tue', label: 'Tuesday, Oct 13 from 1:00 PM to 2:00 PM' },
-            { id: 'thu', label: 'Thursday, Oct 15 at 3:30 PM' },
+            { id: 'thu', label: 'Thursday, Oct 15 from 3:30 PM to 4:30 PM' },
           ],
           targetId: 'tue', target: 'tue',
           hint: 'Tap the Dental Cleaning row to highlight its day and time on the calendar.',
@@ -2230,15 +2343,15 @@
           scenario: 'You need to book a 1-hour haircut on Wednesday without overlapping another event.',
           events: [
             { day: 'Wed Oct 21', time: '9:00 AM - 10:30 AM', title: 'Work Shift', note: 'Green Grocer' },
-            { day: 'Wed Oct 21', time: '10:00 AM - 11:00 AM', title: 'Physical Therapy', note: 'Overlap Alert' },
+            { day: 'Wed Oct 21', time: '10:00 AM - 11:00 AM', title: 'Physical Therapy', note: 'Riverside Clinic' },
             { day: 'Wed Oct 21', time: '1:00 PM - 2:00 PM', title: 'Lunch with Mentor', note: 'Cafe 5th' },
             { day: 'Wed Oct 21', time: '4:00 PM - 5:00 PM', title: 'Evening Class', note: 'Adult Ed' },
           ],
           prompt: 'Which Wednesday time slot is completely open for a 1-hour haircut, and which events are double-booked?',
           choices: [
             { id: 'slot_230', label: '2:30 PM - 3:30 PM is open; Work Shift and Physical Therapy overlap at 10:00 AM' },
-            { id: 'slot_10', label: '10:00 AM - 11:00 AM is open; Lunch and Evening Class overlap' },
-            { id: 'slot_4', label: '4:00 PM - 5:00 PM is open; no events overlap on Wednesday' },
+            { id: 'slot_10', label: '10:00 AM - 11:00 AM is open; Lunch with Mentor and Evening Class overlap at 1:00 PM' },
+            { id: 'slot_4', label: '4:00 PM - 5:00 PM is open; no events overlap with each other on Wednesday' },
           ],
           targetId: 'slot_230', target: 'slot_230',
           hint: 'Compare end times and start times: Work Shift ends at 10:30 AM while Physical Therapy starts at 10:00 AM. Look for a 1-hour gap after 2:00 PM.',
@@ -2255,9 +2368,9 @@
           ],
           prompt: 'Your Clinic Checkup starts at 2:00 PM. With a 25-minute bus ride and a 15-minute prep buffer, what is the latest time you should leave home?',
           choices: [
-            { id: 't120', label: '1:20 PM (40 minutes before 2:00 PM)' },
-            { id: 't135', label: '1:35 PM (25 minutes before 2:00 PM)' },
-            { id: 't145', label: '1:45 PM (15 minutes before 2:00 PM)' },
+            { id: 't120', label: '1:20 PM' },
+            { id: 't135', label: '1:35 PM' },
+            { id: 't145', label: '1:45 PM' },
           ],
           targetId: 't120', target: 't120',
           hint: 'Add travel time (25 min) + prep buffer (15 min) = 40 minutes. Subtract 40 minutes from 2:00 PM.',
@@ -2273,11 +2386,11 @@
             { day: 'Wed Nov 18', time: 'By 6:00 PM', title: 'Medication Refill Pickup', note: 'Oak Pharmacy' },
             { day: 'Fri Nov 27', time: 'All Day', title: 'Rent Payment Due', note: 'Property Office' },
           ],
-          prompt: 'Today is Tuesday, November 10. Which due date arrives first, and how many days away is it?',
+          prompt: 'Today is Tuesday, November 10. Which due date arrives first?',
           choices: [
-            { id: 'lib', label: 'Library Books Due on Thursday, Nov 12 (2 days away)' },
-            { id: 'med', label: 'Medication Refill Pickup on Wednesday, Nov 18 (8 days away)' },
-            { id: 'bill', label: 'Electric Bill Due on Sunday, Nov 15 (5 days away)' },
+            { id: 'lib', label: 'Library Books Due' },
+            { id: 'med', label: 'Medication Refill Pickup' },
+            { id: 'bill', label: 'Electric Bill Due' },
           ],
           targetId: 'lib', target: 'lib',
           hint: 'Count forward from Nov 10: Nov 12 is 2 days away, Nov 15 is 5 days away, and Nov 18 is 8 days away.',
@@ -2296,9 +2409,9 @@
           ],
           prompt: 'Stretch Challenge: The pharmacy closes at 6:00 PM. Allowing 15 minutes to walk and a 10-minute buffer, by what time should you leave to pick up your medication refill?',
           choices: [
-            { id: 's535', label: '5:35 PM (25 minutes before closing)' },
-            { id: 's545', label: '5:45 PM (15 minutes before closing)' },
-            { id: 's550', label: '5:50 PM (10 minutes before closing)' },
+            { id: 's535', label: '5:35 PM' },
+            { id: 's545', label: '5:45 PM' },
+            { id: 's550', label: '5:50 PM' },
           ],
           targetId: 's535', target: 's535',
         },

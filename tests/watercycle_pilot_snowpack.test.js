@@ -9,7 +9,7 @@ const paths = [
 function loadKernel(path) {
   const source = readFileSync(path, 'utf8'), host = {};
   const start = source.indexOf('  var WC_PILOT_UNIT_M =');
-  const exportAt = source.indexOf('  window.WaterCyclePilotKernel = {');
+  const exportAt = source.indexOf('window.WaterCyclePilotKernel = {');
   const end = source.indexOf('\n  };', exportAt);
   new Function('window', source.slice(start, end + 5))(host);
   return host.WaterCyclePilotKernel;

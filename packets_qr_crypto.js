@@ -15,6 +15,8 @@
   // Serialized via Function.prototype.toString() ONLY into packets that opt into a teacher QR public key.
   function buildStudentQrRuntime(host) {
     var PK_PREFIX = 'AFPK1.';
+    var PK2_PREFIX = 'AFPK2.';
+    var HKDF_INFO2 = 'alloflow-packet-qr-v2';
     var QR_PREFIX = 'AFQR1:';
     var HKDF_INFO = 'alloflow-packet-qr-v1';
     var MAX_QR_PLAINTEXT = 1050;
@@ -278,8 +280,19 @@
     function fingerprintOf(pubBytes) {
       return toHex(sha256(concatBytes([utf8Encode('AFPK1|'), pubBytes]))).slice(0, 8);
     }
+    // 2026-11-29: a key made from the teacher's password (AFPK2.<kdf>.<public key>). The student file holds only this
+    // lock-only public key and the password settings (kdf: 1 byte for the method, then a 16-byte random salt); the
+    // private key is made again from the password on the teacher's device and is never stored. The QR carries the
+    // settings, so any device that scans it and is given the password can open it.
     function parsePublicKey(raw) {
       var clean = String(raw || '').trim();
+      if (clean.indexOf(PK2_PREFIX) === 0) {
+        var parts2 = clean.slice(PK2_PREFIX.length).split('.');
+        if (parts2.length !== 2) return null;
+        var kdf = fromBase64Url(parts2[0]), pub2 = fromBase64Url(parts2[1]);
+        if (!kdf || kdf.length !== 17 || kdf[0] !== 1 || !pub2 || pub2.length !== 32 || isAllZero(pub2)) return null;
+        return { publicKey: PK2_PREFIX + toBase64Url(kdf) + '.' + toBase64Url(pub2), bytes: pub2, fingerprint: fingerprintOf(pub2), kdf: kdf, password: true };
+      }
       if (clean.indexOf(PK_PREFIX) !== 0) return null;
       var bytes = fromBase64Url(clean.slice(PK_PREFIX.length));
       if (!bytes || bytes.length !== 32 || isAllZero(bytes)) return null;
@@ -521,7 +534,7 @@
 
     function sealResult(resultFile, publicKeyStr, opts) {
       var pk = parsePublicKey(publicKeyStr);
-      if (!pk) throw new Error('Invalid teacher QR public key (expected AFPK1....).');
+      if (!pk) throw new Error('Invalid teacher QR public key (expected AFPK1.... or AFPK2....).');
       var packed = compactResult(resultFile);
       var pt = utf8Encode(JSON.stringify(packed.payload));
       var ephSk = (opts && opts.ephemeralSecret) ? new Uint8Array(opts.ephemeralSecret) : randomBytes(32);
@@ -530,13 +543,22 @@
       var shared = x25519(ephSk, pk.bytes);
       if (isAllZero(shared)) throw new Error('Key agreement rejected low-order public key.');
       var nonce = (opts && opts.nonce) ? new Uint8Array(opts.nonce) : randomBytes(12);
-      var salt = concatBytes([ephPk, pk.bytes, nonce]);
-      var aeadKey = hkdfSha256(shared, salt, utf8Encode(HKDF_INFO), 32);
-      var aad = utf8Encode('AFQR1|' + pk.fingerprint);
-      var ctTag = aeadSeal(aeadKey, nonce, pt, aad);
       var fpBytes = new Uint8Array(4);
       for (var i = 0; i < 4; i++) fpBytes[i] = parseInt(pk.fingerprint.slice(i * 2, i * 2 + 2), 16);
-      var wire = concatBytes([new Uint8Array([1]), fpBytes, ephPk, nonce, ctTag]);
+      var wire;
+      if (pk.kdf) {
+        // Wire version 2: [2][key ID 4][password settings 17][one-time public key 32][nonce 12][sealed result + tag].
+        // The password settings are bound into the key schedule and the associated data, so they cannot be swapped.
+        var aeadKey2 = hkdfSha256(shared, concatBytes([ephPk, pk.bytes, nonce, pk.kdf]), utf8Encode(HKDF_INFO2), 32);
+        var ctTag2 = aeadSeal(aeadKey2, nonce, pt, utf8Encode('AFQR2|' + pk.fingerprint + '|' + toHex(pk.kdf)));
+        wire = concatBytes([new Uint8Array([2]), fpBytes, pk.kdf, ephPk, nonce, ctTag2]);
+      } else {
+        var salt = concatBytes([ephPk, pk.bytes, nonce]);
+        var aeadKey = hkdfSha256(shared, salt, utf8Encode(HKDF_INFO), 32);
+        var aad = utf8Encode('AFQR1|' + pk.fingerprint);
+        var ctTag = aeadSeal(aeadKey, nonce, pt, aad);
+        wire = concatBytes([new Uint8Array([1]), fpBytes, ephPk, nonce, ctTag]);
+      }
       return { code: QR_PREFIX + toBase32(wire), fingerprint: pk.fingerprint, bytes: wire.length, truncated: packed.truncated, level: packed.level };
     }
 
@@ -804,7 +826,7 @@
     }
 
     return {
-      PK_PREFIX: PK_PREFIX, QR_PREFIX: QR_PREFIX, HKDF_INFO: HKDF_INFO, MAX_QR_PLAINTEXT: MAX_QR_PLAINTEXT, QR_UNITS: QR_UNITS,
+      PK_PREFIX: PK_PREFIX, PK2_PREFIX: PK2_PREFIX, QR_PREFIX: QR_PREFIX, HKDF_INFO: HKDF_INFO, HKDF_INFO2: HKDF_INFO2, MAX_QR_PLAINTEXT: MAX_QR_PLAINTEXT, QR_UNITS: QR_UNITS,
       utf8Encode: utf8Encode, concatBytes: concatBytes, randomBytes: randomBytes, toHex: toHex,
       toBase64Url: toBase64Url, fromBase64Url: fromBase64Url, toBase32: toBase32,
       sha256: sha256, hmacSha256: hmacSha256, hkdfSha256: hkdfSha256,
@@ -1106,19 +1128,28 @@
     var body = clean.slice(st.QR_PREFIX.length);
     var wire = fromBase32(body);
     if (!wire) return { ok: false, reason: /^[A-Z2-7]{108,}$/.test(body.replace(/[=-]+/g, '')) ? 'tampered' : 'format' };
-    if (wire.length < 1 + 4 + 32 + 12 + 16 + 2) return { ok: false, reason: 'format' };
-    if (wire[0] !== 1) return { ok: false, reason: 'version' };
+    if (wire.length < 1 + 4 + 32 + 12 + 16 + 2) return { ok: false, reason: wire.length && (wire[0] === 1 || wire[0] === 2) ? 'damaged' : 'format' };
+    if (wire[0] !== 1 && wire[0] !== 2) return { ok: false, reason: 'version' };
+    var v2w = wire[0] === 2;
+    if (v2w && wire.length < 1 + 4 + 17 + 32 + 12 + 16 + 2) return { ok: false, reason: 'damaged' };
     var targetFp = st.toHex(wire.subarray(1, 5));
-    if (targetFp !== sk.fingerprint) return { ok: false, reason: 'wrong_key', expectedFingerprint: targetFp };
-    var ephPk = wire.subarray(5, 37);
-    var nonce = wire.subarray(37, 49);
-    var ctTag = wire.subarray(49);
+    if (targetFp !== sk.fingerprint) return { ok: false, reason: v2w ? 'wrong_password' : 'wrong_key', expectedFingerprint: targetFp };
+    var at = v2w ? 22 : 5;
+    var kdf = v2w ? wire.subarray(5, 22) : null;
+    var ephPk = wire.subarray(at, at + 32);
+    var nonce = wire.subarray(at + 32, at + 44);
+    var ctTag = wire.subarray(at + 44);
     if (st.isAllZero(ephPk)) return { ok: false, reason: 'tampered' };
     var shared = st.x25519(sk.bytes, ephPk);
     if (st.isAllZero(shared)) return { ok: false, reason: 'tampered' };
-    var salt = st.concatBytes([ephPk, sk.publicBytes, nonce]);
-    var aeadKey = st.hkdfSha256(shared, salt, st.utf8Encode(st.HKDF_INFO), 32);
-    var aad = st.utf8Encode('AFQR1|' + sk.fingerprint);
+    var aeadKey, aad;
+    if (v2w) {
+      aeadKey = st.hkdfSha256(shared, st.concatBytes([ephPk, sk.publicBytes, nonce, kdf]), st.utf8Encode(st.HKDF_INFO2), 32);
+      aad = st.utf8Encode('AFQR2|' + sk.fingerprint + '|' + st.toHex(kdf));
+    } else {
+      aeadKey = st.hkdfSha256(shared, st.concatBytes([ephPk, sk.publicBytes, nonce]), st.utf8Encode(st.HKDF_INFO), 32);
+      aad = st.utf8Encode('AFQR1|' + sk.fingerprint);
+    }
     var pt = aeadUnseal(aeadKey, nonce, ctTag, aad);
     if (!pt) return { ok: false, reason: 'tampered' };
     var parsed;
@@ -1132,6 +1163,160 @@
     if (!result) return { ok: false, reason: 'format' };
     return { ok: true, result: result, compact: parsed, fingerprint: sk.fingerprint, truncated: !!result.qrTruncated, leftOut: result.qrLeftOut };
   }
+  // ---- Password keys (2026-11-29) ----------------------------------------------------------------------------------
+  // The teacher turns on "Show a QR code at the end" and types a password. A random 16-byte salt is drawn, and
+  // PBKDF2-HMAC-SHA-256 (600,000 rounds) turns the password and salt into the X25519 private key. Only the public key and
+  // the salt go into the student file (AFPK2.<settings>.<public key>), and every QR carries the salt, so a teacher device
+  // that scans it and is given the same password makes the same private key again. Nothing that opens a result by itself
+  // is ever stored: not the password, not the private key. Anyone holding a file or a QR can still guess passwords
+  // offline (each guess costs the 600,000 rounds), which is why the page asks for a longer password.
+  var KDF_PBKDF2_600K = 1;
+  var PBKDF2_ROUNDS = 600000;
+  var PASSWORD_MIN = 8;
+  var KDF_SALT_LABEL = 'alloflow-qr-password-v1|';
+  // Case, extra spaces and look-alike Unicode forms do not matter, so a phone's automatic capital letter cannot lock a
+  // teacher out.
+  function normalizePassword(raw) {
+    var t = String(raw == null ? '' : raw);
+    if (typeof t.normalize === 'function') t = t.normalize('NFKC');
+    return t.replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  // Plain-words advice for the page. ok is false only when it is shorter than PASSWORD_MIN.
+  function checkPassword(raw) {
+    var t = normalizePassword(raw);
+    var len = Array.from ? Array.from(t).length : t.length;
+    var words = t ? t.split(' ').length : 0;
+    if (len < PASSWORD_MIN) return { ok: false, strong: false, length: len, words: words, reason: 'short' };
+    return { ok: true, strong: words >= 3 || len >= 16, length: len, words: words, reason: '' };
+  }
+  // SHA-256 compression on 32-bit words, for a fast pure-JavaScript PBKDF2 where WebCrypto is missing.
+  var SHA_K2 = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  var SHA_IV = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  var shaW = new Int32Array(64);
+  function shaCompress(state, block, out) {
+    var w = shaW, i;
+    for (i = 0; i < 16; i++) w[i] = block[i];
+    for (i = 16; i < 64; i++) {
+      var x = w[i - 15], y = w[i - 2];
+      w[i] = (w[i - 16] + ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3)) + w[i - 7] + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10))) | 0;
+    }
+    var a = state[0], b = state[1], c = state[2], d = state[3], e = state[4], f = state[5], g = state[6], h = state[7];
+    for (i = 0; i < 64; i++) {
+      var t1 = (h + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + ((e & f) ^ (~e & g)) + SHA_K2[i] + w[i]) | 0;
+      var t2 = (((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    out[0] = (state[0] + a) | 0; out[1] = (state[1] + b) | 0; out[2] = (state[2] + c) | 0; out[3] = (state[3] + d) | 0;
+    out[4] = (state[4] + e) | 0; out[5] = (state[5] + f) | 0; out[6] = (state[6] + g) | 0; out[7] = (state[7] + h) | 0;
+    return out;
+  }
+  function wordsOf(bytes) {
+    var out = new Int32Array(bytes.length >> 2);
+    for (var i = 0; i < out.length; i++) out[i] = (bytes[i * 4] << 24) | (bytes[i * 4 + 1] << 16) | (bytes[i * 4 + 2] << 8) | bytes[i * 4 + 3];
+    return out;
+  }
+  // PBKDF2-HMAC-SHA-256 (RFC 8018) in plain JavaScript: two compressions a round from the HMAC pad states.
+  function pbkdf2Sha256Js(password, salt, rounds, len) {
+    var key = password.length > 64 ? st.sha256(password) : password;
+    var kb = new Uint8Array(64), ip = new Uint8Array(64), op = new Uint8Array(64), i, j;
+    kb.set(key);
+    for (i = 0; i < 64; i++) { ip[i] = kb[i] ^ 0x36; op[i] = kb[i] ^ 0x5c; }
+    var iv = Int32Array.from(SHA_IV);
+    var ipState = shaCompress(iv, wordsOf(ip), new Int32Array(8));
+    var opState = shaCompress(iv, wordsOf(op), new Int32Array(8));
+    var block = new Int32Array(16), inner = new Int32Array(8), u = new Int32Array(8), acc = new Int32Array(8);
+    var out = new Uint8Array(len), blocks = Math.ceil(len / 32);
+    for (var bi = 1; bi <= blocks; bi++) {
+      var u1 = st.hmacSha256(password, st.concatBytes([salt, new Uint8Array([bi >>> 24, (bi >>> 16) & 255, (bi >>> 8) & 255, bi & 255])]));
+      u = wordsOf(u1); acc = Int32Array.from(u);
+      for (j = 1; j < rounds; j++) {
+        block.fill(0); block.set(u); block[8] = 0x80000000 | 0; block[15] = 768;
+        shaCompress(ipState, block, inner);
+        block.fill(0); block.set(inner); block[8] = 0x80000000 | 0; block[15] = 768;
+        shaCompress(opState, block, u);
+        for (i = 0; i < 8; i++) acc[i] ^= u[i];
+      }
+      for (i = 0; i < 8 && (bi - 1) * 32 + i * 4 < len; i++) {
+        var at = (bi - 1) * 32 + i * 4;
+        out[at] = (acc[i] >>> 24) & 255; if (at + 1 < len) out[at + 1] = (acc[i] >>> 16) & 255;
+        if (at + 2 < len) out[at + 2] = (acc[i] >>> 8) & 255; if (at + 3 < len) out[at + 3] = acc[i] & 255;
+      }
+    }
+    return out;
+  }
+  function subtleOf() {
+    var c = root && root.crypto ? root.crypto : (typeof crypto !== 'undefined' ? crypto : null);
+    return c && c.subtle && typeof c.subtle.deriveBits === 'function' ? c.subtle : null;
+  }
+  // The 32 key bytes from a password and the 17-byte settings. WebCrypto where the browser has it (well under a
+  // second); plain JavaScript otherwise (several seconds on a slow Chromebook). opts.noSubtle forces plain JavaScript.
+  function passwordBytes(password, kdf, opts) {
+    if (!kdf || kdf.length !== 17 || kdf[0] !== KDF_PBKDF2_600K) return Promise.reject(new Error('Unknown password settings.'));
+    var pw = st.utf8Encode(normalizePassword(password));
+    var salt = st.concatBytes([st.utf8Encode(KDF_SALT_LABEL), kdf.subarray(1)]);
+    var subtle = opts && opts.noSubtle ? null : subtleOf();
+    if (subtle) {
+      return Promise.resolve().then(function () {
+        return subtle.importKey('raw', pw, 'PBKDF2', false, ['deriveBits']);
+      }).then(function (k) {
+        return subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: PBKDF2_ROUNDS }, k, 256);
+      }).then(function (bits) { return new Uint8Array(bits); }, function () { return pbkdf2Sha256Js(pw, salt, PBKDF2_ROUNDS, 32); });
+    }
+    return new Promise(function (resolve, reject) {
+      var later = (root && typeof root.setTimeout === 'function') ? root.setTimeout.bind(root) : setTimeout;
+      later(function () { try { resolve(pbkdf2Sha256Js(pw, salt, PBKDF2_ROUNDS, 32)); } catch (e) { reject(e); } }, 0);
+    });
+  }
+  function keyFromPasswordBytes(bytes, kdf) {
+    var sk = new Uint8Array(bytes);
+    sk[0] &= 248; sk[31] &= 127; sk[31] |= 64;
+    var pk = st.x25519Public(sk);
+    var fp = st.fingerprintOf(pk);
+    return { fingerprint: fp, publicKey: st.PK2_PREFIX + st.toBase64Url(kdf) + '.' + st.toBase64Url(pk), secretKey: SK_PREFIX + st.toBase64Url(sk) };
+  }
+  // A lock-only key for a new file from the teacher's password. Resolves { publicKey, fingerprint, secretKey } (the
+  // secret is for this page's memory only, never to be saved). opts.salt (16 bytes) is for tests.
+  function keyFromPassword(password, opts) {
+    var check = checkPassword(password);
+    if (!check.ok) return Promise.reject(Object.assign(new Error('The password is too short.'), { code: 'short' }));
+    var kdf = new Uint8Array(17);
+    kdf[0] = KDF_PBKDF2_600K;
+    kdf.set(opts && opts.salt ? opts.salt : st.randomBytes(16), 1);
+    return passwordBytes(password, kdf, opts).then(function (bytes) { return keyFromPasswordBytes(bytes, kdf); });
+  }
+  // What a sealed code says about itself, without opening it.
+  function peekSealed(qrCodeStr) {
+    var clean = String(qrCodeStr || '').trim().toUpperCase().replace(/\s+/g, '');
+    if (clean.indexOf(st.QR_PREFIX) !== 0) return { ok: false, reason: 'format' };
+    var peekBody = clean.slice(st.QR_PREFIX.length);
+    var wire = fromBase32(peekBody);
+    if (!wire || !wire.length) return { ok: false, reason: /^[A-Z2-7]{16,}$/.test(peekBody.replace(/[=-]+/g, '')) ? 'damaged' : 'format' };
+    if (wire.length < 1 + 4 + 32 + 12 + 16 + 2) return { ok: false, reason: wire[0] === 1 || wire[0] === 2 ? 'damaged' : 'format' };
+    if (wire[0] === 1) return { ok: true, version: 1, fingerprint: st.toHex(wire.subarray(1, 5)), password: false };
+    if (wire[0] === 2 && wire.length >= 1 + 4 + 17 + 32 + 12 + 16 + 2) return { ok: true, version: 2, fingerprint: st.toHex(wire.subarray(1, 5)), password: true, kdf: new Uint8Array(wire.subarray(5, 22)), kdfHex: st.toHex(wire.subarray(5, 22)) };
+    if (wire[0] === 2) return { ok: false, reason: 'damaged' };
+    return { ok: false, reason: 'version' };
+  }
+  // Open a code made with a password key. cache (an object kept in the page's memory) saves the slow step for every
+  // later code from the same file. Resolves what unsealResult gives; reason 'wrong_password' when the password does
+  // not make that file's key, 'needs_key' for a code from an older file (opened with the teacher key instead).
+  function unsealWithPassword(qrCodeStr, password, cache, opts) {
+    var peek = peekSealed(qrCodeStr);
+    if (!peek.ok) return Promise.resolve({ ok: false, reason: peek.reason });
+    if (!peek.password) return Promise.resolve({ ok: false, reason: 'needs_key', expectedFingerprint: peek.fingerprint });
+    if (!checkPassword(password).ok) return Promise.resolve({ ok: false, reason: 'wrong_password', expectedFingerprint: peek.fingerprint });
+    var memo = cache && typeof cache === 'object' ? cache : {};
+    var slot = peek.kdfHex + '|' + normalizePassword(password);
+    var keyP = memo[slot] || (memo[slot] = passwordBytes(password, peek.kdf, opts).then(function (b) { return keyFromPasswordBytes(b, peek.kdf); }));
+    return keyP.then(function (key) {
+      if (key.fingerprint !== peek.fingerprint) return { ok: false, reason: 'wrong_password', expectedFingerprint: peek.fingerprint };
+      return unsealResult(qrCodeStr, key.secretKey);
+    }, function () { delete memo[slot]; return { ok: false, reason: 'error' }; });
+  }
+
   // The student-side code as text. It needs BigInt (Safari and iOS 14 or later). Where that is missing, the file must
   // still start: the stand-in below fails only when the QR is asked for, and the file then says to save the results file.
   function studentEmbedSource() {
@@ -1167,6 +1352,15 @@
     qrPngDataUrl: st.qrPngDataUrl,
     qrImgEl: st.qrImgEl,
     studentEmbedSource: studentEmbedSource,
+    PK2_PREFIX: st.PK2_PREFIX,
+    PASSWORD_MIN: PASSWORD_MIN,
+    PBKDF2_ROUNDS: PBKDF2_ROUNDS,
+    normalizePassword: normalizePassword,
+    checkPassword: checkPassword,
+    pbkdf2Sha256Js: pbkdf2Sha256Js,
+    keyFromPassword: keyFromPassword,
+    peekSealed: peekSealed,
+    unsealWithPassword: unsealWithPassword,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

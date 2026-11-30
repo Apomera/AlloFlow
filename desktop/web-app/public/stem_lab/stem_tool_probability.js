@@ -109,6 +109,8 @@ window.StemLab = window.StemLab || {
       '.theme-contrast .prob-starter-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
       '.theme-contrast .prob-starter-chip[aria-pressed="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
       '.theme-contrast [data-probability-root] :is(button,select,input,textarea,summary,[role="switch"],canvas):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
+      // Bayes tree: the stacked version under 600 px of card width (labels stay 12 px+).
+      '.prob-bayes-tall{display:none}@container (max-width:600px){.prob-bayes-wide{display:none!important}.prob-bayes-tall{display:block!important}}',
       '@media(forced-colors:active){[data-probability-root] :is(button,select,input,textarea,summary,[role="switch"],canvas):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-probability-root] :is(button,select,input,textarea,summary,[role="switch"],[role="progressbar"]){border-color:ButtonText!important}}'
     ].join('');
     document.head.appendChild(st);
@@ -1423,6 +1425,872 @@ window.StemLab = window.StemLab || {
     if (window.THREE) _v3Boot();
   }
 
+  // ══ Experiment stage (visuals pass 2026-11-29) ═══════════════════════════
+  // One picture per trial-based experiment. Left: the thing you flip, roll, spin
+  // or draw from. Right: the pile, where every trial becomes one token in its
+  // outcome's column, so the pile IS the tally. Under it, the running share of
+  // the tracked outcome, trial by trial.
+  //
+  // Truth rules for everything below:
+  //  - The stage never draws a random number. It only reveals results the tool
+  //    already drew and stored (props.results). Motion is a replay.
+  //  - At rest the pile is drawn from the parent's counts, not from the replay's
+  //    own bookkeeping, so the final picture equals the recorded tallies.
+  //  - Extreme saved values cap what is DRAWN (columns, marbles, chart points),
+  //    never what is counted.
+  var PROB_STAGE = {
+    W: 340, H: 214,
+    TALLY_X: 180, TALLY_W: 152, TALLY_TOP: 46, TALLY_BASE: 178,
+    MAX_COLS: 40, MAX_MARBLES: 60, MAX_SECTORS: 60, MAX_CHART_POINTS: 240,
+    FLIP_RATE: 3,  // most coin-face changes per second (flash limit)
+    FONT: 15       // picture lettering; 12.4 px when the picture is 280 px wide
+  };
+
+  function probStageHash01(n) {
+    var x = Math.sin((Number(n) || 0) * 12.9898 + 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function probStageSafeColor(color, fallback) {
+    return (typeof color === 'string' && (/^#[0-9a-fA-F]{3,8}$/.test(color) || /^hsl\(\d{1,3}, \d{1,3}%, \d{1,3}%\)$/.test(color))) ? color : (fallback || '#6366f1');
+  }
+
+  // Sector angles in degrees, clockwise from the top, sized by the model's own
+  // probabilities. A sector's share of the circle IS its chance.
+  function probStageWheelSectors(outcomes) {
+    var list = (Array.isArray(outcomes) ? outcomes : []).slice(0, PROB_STAGE.MAX_SECTORS).map(function (o) {
+      var p = Number(o && o.prob);
+      return { key: String(o && o.key), label: String((o && o.label) != null ? o.label : (o && o.key)), color: o && o.color, prob: (Number.isFinite(p) && p > 0) ? p : 0 };
+    });
+    var total = list.reduce(function (s, o) { return s + o.prob; }, 0);
+    var at = 0;
+    return list.map(function (o) {
+      var share = total > 0 ? o.prob / total : (list.length ? 1 / list.length : 0);
+      var a0 = at;
+      at += share * 360;
+      return { key: o.key, label: o.label, color: o.color, prob: o.prob, share: share, a0: a0, a1: at };
+    });
+  }
+
+  // Where the pointer rests for one recorded result. The model draws the sector;
+  // the spot inside the sector is only a drawing choice, fixed per trial number so
+  // a re-render never moves it. Kept away from the sector edges.
+  function probStageWheelAngle(sectors, key, trialNo) {
+    var k = String(key);
+    for (var i = 0; i < sectors.length; i++) {
+      if (sectors[i].key === k && sectors[i].a1 > sectors[i].a0) {
+        return sectors[i].a0 + (sectors[i].a1 - sectors[i].a0) * (0.15 + 0.7 * probStageHash01(trialNo));
+      }
+    }
+    return null;
+  }
+
+  // Half turns for a coin replay. A real coin that starts on one face and lands
+  // on the other made an odd number of half turns, so the parity comes from the
+  // recorded result. Never more than FLIP_RATE face changes a second.
+  function probStageHalfTurns(prevFace, face, durMs) {
+    var odd = prevFace != null && prevFace !== face;
+    var most = Math.floor(PROB_STAGE.FLIP_RATE * (Number(durMs) || 0) / 1000);
+    var turns = odd ? 1 : 2;
+    while (turns + 2 <= most) turns += 2;
+    return turns;
+  }
+
+  // How long a replay of trials (from, to] lasts. One trial plays in full; a batch
+  // is a fast-forward with a fixed ceiling, so +500 never blocks the page.
+  function probStageSchedule(from, to, reduced) {
+    var delta = to - from;
+    if (reduced || !(delta > 0)) return { dur: 0, flight: 0 };
+    if (delta === 1) return { dur: 1000, flight: 300 };
+    return { dur: Math.max(900, Math.min(1800, 500 + 40 * delta)), flight: 280 };
+  }
+
+  // Trials whose token has landed by time tau. The last one lands exactly at dur.
+  function probStageShownAt(from, to, dur, flight, tau) {
+    var delta = to - from;
+    if (!(delta > 0) || !(dur > 0) || tau >= dur) return to;
+    if (tau < flight) return from;
+    var landed = Math.floor((tau - flight) * delta / (dur - flight));
+    return from + Math.max(0, Math.min(delta - 1, landed));
+  }
+
+  // Trials whose token has left the apparatus by time tau (landed or in the air).
+  function probStageLaunchedAt(from, to, dur, flight, tau) {
+    var delta = to - from;
+    if (!(delta > 0) || !(dur > 0) || tau >= dur) return to;
+    return from + Math.max(0, Math.min(delta, Math.floor(tau * delta / (dur - flight))));
+  }
+
+  // Pile geometry. Small counts are drawn one token per trial; when a column no
+  // longer fits, the pile switches to bars on a shared scale.
+  function probStageTallyLayout(columnCount, maxCount) {
+    var G = PROB_STAGE;
+    var cols = Math.max(1, Math.min(G.MAX_COLS, Math.floor(columnCount) || 1));
+    var hgt = G.TALLY_BASE - G.TALLY_TOP;
+    var cw = Math.min(70, G.TALLY_W / cols);
+    var x0 = G.TALLY_X + (G.TALLY_W - cw * cols) / 2;
+    // Wide columns hold a few tokens side by side; narrow ones stack singly.
+    var perRow = cw >= 60 ? 4 : cw >= 36 ? 3 : cw >= 20 ? 2 : 1;
+    var size = Math.max(3, Math.min(16, Math.floor((cw - 2) / perRow)));
+    var rows = Math.floor(hgt / size);
+    var capacity = perRow * rows;
+    var peak = Math.max(0, Math.floor(Number(maxCount) || 0));
+    var mode = (size >= 6 && peak <= capacity) ? 'tokens' : 'bars';
+    var pow = Math.pow(10, Math.floor(Math.log(Math.max(peak, 1)) / Math.LN10));
+    var scaleMax = Math.max(1, Math.ceil(Math.max(peak, 1) / pow) * pow);
+    return { cols: cols, cw: cw, x0: x0, size: size, perRow: perRow, rows: rows, capacity: capacity, mode: mode, scaleMax: scaleMax, hgt: hgt, base: G.TALLY_BASE, top: G.TALLY_TOP };
+  }
+
+  // Centre of the j-th token (0-based) in a column.
+  function probStageTokenXY(layout, col, j) {
+    var row = Math.floor(j / layout.perRow), k = j % layout.perRow;
+    return {
+      x: layout.x0 + col * layout.cw + (layout.cw - layout.perRow * layout.size) / 2 + k * layout.size + layout.size / 2,
+      y: layout.base - row * layout.size - layout.size / 2
+    };
+  }
+
+  // Height above the baseline for a count (a pile's top, a bar's top, or the
+  // expected mark). The same function places all three, so they can be compared.
+  function probStageHeightFor(layout, count) {
+    var c = Math.max(0, Number(count) || 0);
+    var hgt = layout.mode === 'tokens' ? (c / layout.perRow) * layout.size : (c / layout.scaleMax) * layout.hgt;
+    return Math.max(0, Math.min(layout.hgt, hgt));
+  }
+
+  // What is in the bag right now. Every marble of the model gets a fixed slot;
+  // without replacement a drawn marble leaves an empty slot behind, so the
+  // picture always shows exactly the marbles that can still be drawn.
+  function probStageBag(outcomes, remaining, withoutReplacement) {
+    var list = (Array.isArray(outcomes) ? outcomes : []).map(function (o) {
+      var c = Math.floor(Number(o && o.count));
+      return { key: String(o && o.label), color: o && o.color, count: (Number.isFinite(c) && c > 0) ? c : 1 };
+    });
+    var total = list.reduce(function (s, o) { return s + o.count; }, 0);
+    var leftBy = Object.create(null);
+    var tracked = !!withoutReplacement && Array.isArray(remaining);
+    if (tracked) remaining.forEach(function (label) { var k = String(label); if (_isSafeKey(k)) leftBy[k] = (leftBy[k] || 0) + 1; });
+    var groups = list.map(function (o) {
+      var left = tracked ? Math.min(o.count, _safeOwnGet(leftBy, o.key, 0)) : o.count;
+      return { key: o.key, color: o.color, count: o.count, left: left };
+    });
+    var left = groups.reduce(function (s, g) { return s + g.left; }, 0);
+    var capped = total > PROB_STAGE.MAX_MARBLES;
+    var slots = [];
+    if (!capped) {
+      groups.forEach(function (g, gi) {
+        for (var i = 0; i < g.count; i++) slots.push({ key: g.key, color: g.color, present: i < g.left, order: probStageHash01(gi * 131 + i * 17 + 5) });
+      });
+      // A fixed mix, so the bag does not look sorted but never reshuffles.
+      slots.sort(function (a, b) { return a.order - b.order; });
+    }
+    return { total: total, left: left, groups: groups, slots: slots, capped: capped, empty: tracked && left === 0 };
+  }
+
+  function probStageBagSlotXY(total) {
+    var w = 100, hgt = 72, x0 = 34, base = 182;
+    var n = Math.max(1, total);
+    var r = Math.max(3, Math.min(9, Math.floor(Math.sqrt(w * hgt / n) / 2.1)));
+    var perRow = Math.max(1, Math.floor(w / (2 * r)));
+    var out = [];
+    for (var i = 0; i < total; i++) {
+      var row = Math.floor(i / perRow), k = i % perRow;
+      var inRow = Math.min(perRow, total - row * perRow);
+      out.push({ x: x0 + (w - inRow * 2 * r) / 2 + k * 2 * r + r, y: base - row * 2 * r - r, r: r });
+    }
+    return out;
+  }
+
+  // Running count of the tracked outcome after each trial: cum[i] = how many of
+  // the first i+1 results were the tracked one. The chart's line is cum[i]/(i+1).
+  function probStageCumulative(results, trackedKey) {
+    var list = Array.isArray(results) ? results : [];
+    var cum = new Array(list.length), c = 0;
+    for (var i = 0; i < list.length; i++) { if (list[i] === trackedKey) c++; cum[i] = c; }
+    return cum;
+  }
+
+  // Chart points for trials 1..shown. The stride depends only on the final trial
+  // count, so the line does not wobble while a batch is being revealed.
+  function probStageSeries(cum, shown, total) {
+    var n = Math.max(0, Math.min(cum.length, Math.floor(shown) || 0));
+    var stride = Math.max(1, Math.ceil(Math.max(total, n) / PROB_STAGE.MAX_CHART_POINTS));
+    var pts = [];
+    for (var i = 1; i <= n; i += stride) pts.push({ t: i, pct: cum[i - 1] / i * 100 });
+    if (n > 0 && (!pts.length || pts[pts.length - 1].t !== n)) pts.push({ t: n, pct: cum[n - 1] / n * 100 });
+    return pts;
+  }
+
+  function probStageCounts(results, upto) {
+    var out = Object.create(null);
+    var n = Math.min(Array.isArray(results) ? results.length : 0, upto);
+    for (var i = 0; i < n; i++) { var k = String(results[i]); if (_isSafeKey(k)) out[k] = (out[k] || 0) + 1; }
+    return out;
+  }
+
+  function probStageNow() {
+    return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  }
+
+  function probStageReducedQuery() {
+    try { return (typeof window !== 'undefined' && window.matchMedia) ? window.matchMedia('(prefers-reduced-motion: reduce)') : null; } catch (e) { return null; }
+  }
+
+  function probStageEase(u) { u = Math.max(0, Math.min(1, u)); return 1 - Math.pow(1 - u, 3); }
+
+  // ── One color per outcome (visuals pass 2, 2026-11-29) ──
+  // The stage, its pile, both result strips and every chart below the stage
+  // read an outcome's color from here. The frequency bars used to paint heads
+  // blue and tails red while the coin, the strip and the pile showed gold and
+  // silver, and a d8's faces 7 and 8 had no bar color at all.
+  //   coin: gold heads, silver tails (the coin itself)
+  //   dice: one color per face, shared with the die-type palette
+  //   dice2: the sample-space grid's hue ramp, so a sum has one color
+  //   spinner / pi: the wheel's and the dartboard's colors
+  //   sports / custom / marbleBag: the model's own colors (model.outcomes)
+  var PROB_FACE_COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#0891b2', '#84cc16', '#a855f7', '#f43f5e', '#0ea5e9', '#fbbf24', '#6366f1', '#10b981', '#dc2626', '#7c3aed', '#059669', '#9333ea', '#d97706'];
+  var PROB_SPINNER_COLORS = { Red: '#ef4444', Blue: '#3b82f6', Green: '#22c55e', Yellow: '#eab308' };
+  function probOutcomeColor(mode, key, model) {
+    var m = model || {};
+    var k = String(key);
+    if (mode === 'coin') return k === 'H' ? '#fbbf24' : k === 'T' ? '#94a3b8' : '#6366f1';
+    if (mode === 'dice') {
+      var face = Number(key);
+      return (Number.isInteger(face) && face >= 1) ? PROB_FACE_COLORS[(face - 1) % PROB_FACE_COLORS.length] : '#6366f1';
+    }
+    if (mode === 'dice2') {
+      var sides = Math.max(2, Math.floor(Number(m.sides)) || 6), sum = Number(key);
+      if (!Number.isFinite(sum)) return '#6366f1';
+      var dist = Math.min(sides - 1, Math.abs(sum - (sides + 1)));
+      return 'hsl(' + Math.round(220 - (dist / (sides - 1)) * 220) + ', 70%, 55%)';
+    }
+    if (mode === 'spinner') return _safeOwnGet(PROB_SPINNER_COLORS, k, '#94a3b8');
+    if (mode === 'pi') return k === 'inside' ? '#22c55e' : k === 'outside' ? '#ef4444' : '#94a3b8';
+    var list = Array.isArray(m.outcomes) ? m.outcomes : [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && String(list[i].label) === k) return probStageSafeColor(list[i].color, '#94a3b8');
+    }
+    return '#94a3b8';
+  }
+
+  // [r, g, b] for a #hex or hsl(h, s%, l%) color, or null.
+  function probColorRgb(color) {
+    var c = String(color || ''), m;
+    if ((m = /^#([0-9a-f]{3})$/i.exec(c))) return m[1].split('').map(function (x) { return parseInt(x + x, 16); });
+    if ((m = /^#([0-9a-f]{6})(?:[0-9a-f]{2})?$/i.exec(c))) return [0, 2, 4].map(function (o) { return parseInt(m[1].slice(o, o + 2), 16); });
+    if ((m = /^hsl\((\d{1,3}), (\d{1,3})%, (\d{1,3})%\)$/.exec(c))) {
+      var hh = (Number(m[1]) % 360) / 360, ss = Math.min(1, Number(m[2]) / 100), ll = Math.min(1, Number(m[3]) / 100);
+      var q = ll < 0.5 ? ll * (1 + ss) : ll + ss - ll * ss, p = 2 * ll - q;
+      return [hh + 1 / 3, hh, hh - 1 / 3].map(function (tc) {
+        if (tc < 0) tc += 1;
+        if (tc > 1) tc -= 1;
+        var v = tc < 1 / 6 ? p + (q - p) * 6 * tc : tc < 1 / 2 ? q : tc < 2 / 3 ? p + (q - p) * (2 / 3 - tc) * 6 : p;
+        return Math.round(v * 255);
+      });
+    }
+    return null;
+  }
+  function probLuminance(rgb) {
+    return rgb.reduce(function (s, v, i) { v /= 255; return s + [0.2126, 0.7152, 0.0722][i] * (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); }, 0);
+  }
+  function probContrast(a, b) {
+    var x = probColorRgb(a), y = probColorRgb(b);
+    if (!x || !y) return 0;
+    var la = probLuminance(x), lb = probLuminance(y);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  // Lettering drawn ON an outcome's color: black or white, whichever reads better
+  // (pure black, so mid purples like #8b5cf6 still reach 4.5:1).
+  function probInkOn(color) {
+    return probContrast(color, '#ffffff') >= probContrast(color, '#000000') ? '#ffffff' : '#000000';
+  }
+
+  // Chance that at least two of n people share a birthday (365 equally likely days):
+  // 1 - (365 x 364 x ... x (366 - n)) / 365^n. The Birthday mode's big number and its
+  // curve both come from here, so they cannot disagree.
+  function probBirthdayP(n) {
+    var k = Math.max(0, Math.floor(Number(n) || 0)), p = 1;
+    for (var i = 0; i < k && i < 365; i++) p *= (365 - i) / 365;
+    return 1 - p;
+  }
+  var PROB_BDAY = { W: 340, H: 178, X0: 52, X1: 326, Y0: 22, Y1: 128, N_MIN: 2, N_MAX: 70, FONT: 16 };
+  // Points of the curve for n = 2..70 and the first n whose chance reaches 50%.
+  function probBirthdayCurve() {
+    var G = PROB_BDAY, pts = [], first50 = null;
+    for (var n = G.N_MIN; n <= G.N_MAX; n++) {
+      var p = probBirthdayP(n);
+      if (first50 == null && p >= 0.5) first50 = n;
+      pts.push({ n: n, p: p, x: G.X0 + (n - G.N_MIN) / (G.N_MAX - G.N_MIN) * (G.X1 - G.X0), y: G.Y1 - p * (G.Y1 - G.Y0) });
+    }
+    return { pts: pts, first50: first50 };
+  }
+  // Birthday curve (visuals pass 2, 2026-11-29): the chance for every room size from
+  // 2 to 70, with the student's room marked on it. 16-unit lettering stays 12 px+
+  // when the picture is drawn 260 px wide.
+  function probBirthdayChart(React, nNow, th) {
+    var h = React.createElement, G = PROB_BDAY, C = !!th.isContrast, D = !C && !!th.isDark;
+    var curve = probBirthdayCurve();
+    var n = Math.max(G.N_MIN, Math.min(G.N_MAX, Math.floor(Number(nNow) || 23)));
+    var at = curve.pts[n - G.N_MIN];
+    var bg = C ? '#000000' : D ? '#0f172a' : '#ffffff';
+    var ink = C ? '#ffffff' : D ? '#f1f5f9' : '#1e293b';
+    var soft = C ? '#ffff00' : D ? '#cbd5e1' : '#475569';
+    var lineInk = C ? '#ffff00' : D ? '#fbbf24' : '#b45309';
+    var halfInk = C ? '#00ff00' : D ? '#86efac' : '#166534';
+    var font = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+    var tx = function (x, y, s, o) {
+      o = o || {};
+      return h('text', { key: o.key, x: x, y: y, textAnchor: o.anchor || 'middle', fill: o.fill || soft, style: { fontSize: G.FONT + 'px', fontWeight: o.weight || 700, fontFamily: font, paintOrder: 'stroke', stroke: bg, strokeWidth: 3, strokeLinejoin: 'round' } }, s);
+    };
+    var y50 = G.Y1 - 0.5 * (G.Y1 - G.Y0);
+    var x50 = curve.first50 != null ? curve.pts[curve.first50 - G.N_MIN].x : null;
+    var pctNow = (at.p * 100).toFixed(1);
+    var tagX = Math.max(G.X0 + 60, Math.min(G.X1 - 60, at.x));
+    var tagY = at.y - 12 < G.Y0 + 14 ? at.y + 26 : at.y - 12;
+    var aria = __alloFill(__alloT('stem.probability.bday_curve_aria', 'Curve of the chance of a shared birthday for 2 to 70 people. It passes 50 percent at {value1} people. With {value2} people the chance is {value3} percent.'), { value1: curve.first50, value2: n, value3: pctNow });
+    return h('svg', { 'data-probability-bday-curve': 'true', role: 'img', 'aria-label': aria, viewBox: '0 0 ' + G.W + ' ' + G.H, width: '100%', style: { display: 'block', maxWidth: 400, margin: '0 auto 12px', height: 'auto' } },
+      h('rect', { x: 0.75, y: 0.75, width: G.W - 1.5, height: G.H - 1.5, rx: 10, fill: bg, stroke: C ? '#ffff00' : D ? 'rgba(251,191,36,0.3)' : '#fde68a', strokeWidth: 1.5 }),
+      h('line', { x1: G.X0, y1: G.Y0, x2: G.X0, y2: G.Y1, stroke: soft, strokeWidth: 1.2 }),
+      h('line', { x1: G.X0, y1: G.Y1, x2: G.X1, y2: G.Y1, stroke: soft, strokeWidth: 1.2 }),
+      tx(G.X0 - 6, G.Y0 + 5, '100%', { anchor: 'end', key: 'y100' }),
+      tx(G.X0 - 6, y50 + 5, '50%', { anchor: 'end', key: 'y50', fill: halfInk }),
+      tx(G.X0 - 6, G.Y1 + 5, '0%', { anchor: 'end', key: 'y0' }),
+      h('line', { x1: G.X0, y1: y50, x2: G.X1, y2: y50, stroke: halfInk, strokeWidth: 1.5, strokeDasharray: '6 4' }),
+      x50 != null ? h('line', { x1: x50, y1: y50, x2: x50, y2: G.Y1, stroke: halfInk, strokeWidth: 1.5, strokeDasharray: '3 3' }) : null,
+      h('polyline', { fill: 'none', stroke: lineInk, strokeWidth: 2.6, strokeLinejoin: 'round', strokeLinecap: 'round', points: curve.pts.map(function (q) { return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' ') }),
+      h('line', { x1: at.x, y1: at.y, x2: at.x, y2: G.Y1, stroke: ink, strokeWidth: 1.5 }),
+      h('circle', { cx: at.x, cy: at.y, r: 6, fill: lineInk, stroke: ink, strokeWidth: 2 }),
+      tx(tagX, tagY, __alloFill(__alloT('stem.probability.bday_curve_now', '{value1} people: {value2}%'), { value1: n, value2: pctNow }), { fill: ink, weight: 900, key: 'now' }),
+      tx(G.X0, G.Y1 + 22, String(G.N_MIN), { key: 'x2' }),
+      x50 != null ? tx(x50, G.Y1 + 22, String(curve.first50), { key: 'x50', fill: halfInk, weight: 900 }) : null,
+      tx(G.X1, G.Y1 + 22, String(G.N_MAX), { key: 'x70', anchor: 'end' }),
+      tx((G.X0 + G.X1) / 2, G.H - 8, __alloT('stem.probability.bday_curve_axis', 'people in the room'), { key: 'xt', weight: 600 })
+    );
+  }
+
+  // Stacked natural-frequency tree for a narrow card (visuals pass 2, 2026-11-29).
+  // The wide tree is 460 units across, so on a phone its 9-unit labels drew at
+  // about 6 px. Same counts from computeBayesNaturalFrequency, stacked into 300
+  // units with every label 15 units or more. CSS shows one tree or the other by
+  // the card's width (see .prob-bayes-tall).
+  function probBayesTallTree(React, b, th, disp) {
+    var h = React.createElement, C = !!th.isContrast, D = !C && !!th.isDark;
+    var ink = C ? '#ffffff' : D ? '#f1f5f9' : '#1e293b';
+    var soft = C ? '#ffff00' : D ? '#cbd5e1' : '#475569';
+    var green = C ? '#00ff00' : '#059669', amber = C ? '#ffff00' : '#d97706';
+    var font = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+    var tx = function (x, y, s, o) {
+      o = o || {};
+      return h('text', { x: x, y: y, textAnchor: o.anchor || 'middle', fill: o.fill || ink, style: { fontSize: (o.size || 15) + 'px', fontWeight: o.weight || 700, fontFamily: font } }, s);
+    };
+    var box = function (x, y, w, hh, fill, stroke, dashed) {
+      return h('rect', { x: x, y: y, width: w, height: hh, rx: 8, fill: fill, stroke: stroke, strokeWidth: dashed ? 1.2 : 1.6, strokeDasharray: dashed ? '4 3' : null });
+    };
+    var n = function (v) { return (Number(v) || 0).toLocaleString(); };
+    var pool = Number(b.totalPositives) || 0;
+    var tpW = pool > 0 ? Math.round(Math.max(0, Math.min(1, (Number(b.truePos) || 0) / pool)) * 284) : 0;
+    var plain = C ? '#000000' : D ? '#1e293b' : '#ffffff';
+    var line = function (x1, y1, x2, y2, stroke, dashed) { return h('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: stroke, strokeWidth: dashed ? 1.5 : 2, strokeDasharray: dashed ? '3 2' : null }); };
+    return h('svg', { className: 'prob-bayes-tall', viewBox: '0 0 300 350', width: '100%', role: 'img', 'aria-label': disp.label, style: { width: '100%', height: 'auto' } },
+      h('rect', { x: 0.75, y: 0.75, width: 298.5, height: 348.5, rx: 10, fill: C ? '#000000' : D ? '#0f172a' : '#f8fafc', stroke: C ? '#00ff00' : D ? '#334155' : '#cbd5e1', strokeWidth: 1.5 }),
+      line(150, 60, 77, 88, green), line(150, 60, 223, 88, C ? '#ffff00' : '#64748b'),
+      line(77, 142, 77, 162, green), line(223, 142, 223, 162, amber),
+      box(80, 10, 140, 50, plain, C ? '#ffff00' : '#6366f1'),
+      tx(150, 32, n(b.population), { size: 17, weight: 900 }),
+      tx(150, 51, __alloT('stem.probability.bayes_tall_people_tested', 'People tested'), { fill: soft }),
+      box(8, 88, 138, 54, C ? '#000000' : D ? '#064e3b' : '#dcfce7', green),
+      tx(77, 110, __alloFill(__alloT('stem.probability.bayes_tall_have_it', '{value1} have it'), { value1: n(b.hasCondition) }), { weight: 900, fill: C ? '#00ff00' : D ? '#a7f3d0' : '#065f46' }),
+      tx(77, 131, __alloFill(__alloT('stem.probability.bayes_tall_prevalence', '{value1}% of people'), { value1: disp.prev }), { fill: C ? '#ffffff' : D ? '#d1fae5' : '#047857', weight: 600 }),
+      box(154, 88, 138, 54, C ? '#000000' : D ? '#1e293b' : '#f1f5f9', C ? '#ffff00' : '#64748b'),
+      tx(223, 110, __alloFill(__alloT('stem.probability.bayes_tall_clear', '{value1} clear'), { value1: n(b.noCondition) }), { weight: 900 }),
+      tx(223, 131, __alloFill(__alloT('stem.probability.bayes_tall_clear_pct', '{value1}% of people'), { value1: disp.clear }), { fill: soft, weight: 600 }),
+      box(8, 162, 138, 34, C ? '#000000' : D ? '#065f46' : '#bbf7d0', green),
+      tx(77, 184, __alloFill(__alloT('stem.probability.bayes_tall_true_pos', 'True +: {value1}'), { value1: n(b.truePos) }), { weight: 900, fill: C ? '#00ff00' : D ? '#ecfdf5' : '#064e3b' }),
+      box(8, 202, 138, 34, plain, C ? '#ffffff' : '#94a3b8', true),
+      tx(77, 224, __alloFill(__alloT('stem.probability.bayes_tall_false_neg', 'False −: {value1}'), { value1: n(b.falseNeg) }), { fill: soft }),
+      box(154, 162, 138, 34, C ? '#000000' : D ? '#78350f' : '#fef3c7', amber),
+      tx(223, 184, __alloFill(__alloT('stem.probability.bayes_tall_false_pos', 'False +: {value1}'), { value1: n(b.falsePos) }), { weight: 900, fill: C ? '#ffff00' : D ? '#fef3c7' : '#78350f' }),
+      box(154, 202, 138, 34, plain, C ? '#ffffff' : '#94a3b8', true),
+      tx(223, 224, __alloFill(__alloT('stem.probability.bayes_tall_true_neg', 'True −: {value1}'), { value1: n(b.trueNeg) }), { fill: soft }),
+      tx(8, 266, __alloFill(__alloT('stem.probability.bayes_tall_pool', 'All who test positive: {value1}'), { value1: n(pool) }), { anchor: 'start', weight: 800 }),
+      h('rect', { x: 8, y: 276, width: 284, height: 16, rx: 3, fill: 'none', stroke: soft, strokeWidth: 1 }),
+      tpW > 0 ? h('rect', { x: 8, y: 276, width: tpW, height: 16, rx: 3, fill: green }) : null,
+      tpW < 284 ? h('rect', { x: 8 + tpW, y: 276, width: 284 - tpW, height: 16, rx: 3, fill: amber }) : null,
+      tx(8, 316, __alloFill(__alloT('stem.probability.bayes_tall_post', '1st positive: P(D | +) = {value1}%'), { value1: disp.post }), { anchor: 'start', weight: 900, fill: C ? '#00ff00' : D ? '#6ee7b7' : '#047857' }),
+      tx(8, 338, __alloFill(__alloT('stem.probability.bayes_tall_retest', '2nd positive: {value1}%'), { value1: disp.retest }), { anchor: 'start', weight: 900, fill: C ? '#00ff00' : D ? '#6ee7b7' : '#047857' })
+    );
+  }
+
+  // The "Run 10 Trials" button in the top panel sits a screen or more above the
+  // stage. Bring the stage into view so the press has a visible result.
+  function probShowStage() {
+    try {
+      var el = document.querySelector('[data-probability-stage-card]');
+      if (!el || !el.getBoundingClientRect || !el.scrollIntoView) return;
+      var r = el.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      if (r.top >= 0 && r.top + Math.min(r.height, 260) <= vh) return;
+      var mq = probStageReducedQuery();
+      el.scrollIntoView({ block: 'start', behavior: (mq && mq.matches) ? 'auto' : 'smooth' });
+    } catch (e) {}
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__ProbabilityCore = Object.assign({}, window.__ProbabilityCore || {}, {
+      stage: {
+        geometry: PROB_STAGE,
+        hash01: probStageHash01,
+        safeColor: probStageSafeColor,
+        wheelSectors: probStageWheelSectors,
+        wheelAngle: probStageWheelAngle,
+        halfTurns: probStageHalfTurns,
+        schedule: probStageSchedule,
+        shownAt: probStageShownAt,
+        launchedAt: probStageLaunchedAt,
+        tallyLayout: probStageTallyLayout,
+        tokenXY: probStageTokenXY,
+        heightFor: probStageHeightFor,
+        bag: probStageBag,
+        bagSlotXY: probStageBagSlotXY,
+        cumulative: probStageCumulative,
+        series: probStageSeries,
+        counts: probStageCounts,
+        outcomeColor: probOutcomeColor,
+        inkOn: probInkOn,
+        contrast: probContrast,
+        birthdayP: probBirthdayP,
+        birthdayCurve: probBirthdayCurve,
+        birthdayGeometry: PROB_BDAY
+      }
+    });
+  }
+
+  // The stage component. Its only state is "how many of the recorded trials are
+  // revealed so far" plus the clock of the current replay.
+  function ProbStage(props) {
+    var React = props.React, h = React.createElement, G = PROB_STAGE;
+    var results = Array.isArray(props.results) ? props.results : [];
+    var n = results.length;
+    var kind = props.kind || 'none';
+    var outcomes = Array.isArray(props.outcomes) ? props.outcomes : [];
+    var th = props.theme || {};
+    var ref = React.useRef(null);
+    if (!ref.current) {
+      ref.current = { shown: n, from: n, to: n, t0: 0, dur: 0, flight: 0, tau: 0, raf: 0, playing: false, mounted: true, counts: null, countsN: -1, countsFor: null, cum: null, cumFor: null, cumKey: null, angleFrom: 0, mq: probStageReducedQuery() };
+    }
+    var S = ref.current;
+    var tickState = React.useState(0);
+    var bump = function () { tickState[1](function (v) { return (v + 1) % 1000000; }); };
+    var reducedState = React.useState(!!(S.mq && S.mq.matches));
+    var isReduced = function () { return !!(S.mq && S.mq.matches); };
+
+    React.useEffect(function () {
+      S.mounted = true;
+      var mq = S.mq;
+      var onChange = function () { reducedState[1](!!(mq && mq.matches)); };
+      if (mq) { if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange); }
+      return function () {
+        S.mounted = false;
+        if (S.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(S.raf);
+        S.raf = 0; S.playing = false;
+        if (mq) { if (mq.removeEventListener) mq.removeEventListener('change', onChange); else if (mq.removeListener) mq.removeListener(onChange); }
+      };
+    }, []);
+
+    var sectors = kind === 'wheel' ? probStageWheelSectors(outcomes) : null;
+    var restAngle = function (trialNo) {
+      if (!sectors || trialNo < 1) return 0;
+      var a = probStageWheelAngle(sectors, results[trialNo - 1], trialNo);
+      return a == null ? 0 : a;
+    };
+
+    React.useEffect(function () {
+      var stop = function () { if (S.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(S.raf); S.raf = 0; S.playing = false; S.gen = (S.gen || 0) + 1; };
+      S.latest = n;
+      // Fewer results than before: the run was reset. Show that at once.
+      if (n < S.to || n < S.shown) { stop(); S.shown = n; S.from = n; S.to = n; S.tau = 0; bump(); return; }
+      // Trials that arrive during a replay wait their turn (see step), so tokens
+      // already in the air are never thrown back to the start.
+      if (n === S.to || S.playing) return;
+      var step;
+      var begin = function (from, to) {
+        var plan = probStageSchedule(from, to, isReduced());
+        S.angleFrom = restAngle(from);
+        S.from = from; S.to = to; S.dur = plan.dur; S.flight = plan.flight; S.tau = 0;
+        if (!(plan.dur > 0) || typeof requestAnimationFrame !== 'function') { S.shown = to; S.from = to; S.playing = false; bump(); return; }
+        S.shown = from; S.t0 = probStageNow(); S.playing = true;
+        S.raf = requestAnimationFrame(step);
+      };
+      var gen = S.gen = (S.gen || 0) + 1;
+      step = function () {
+        // A reset or a newer replay owns the clock now: a stale frame does nothing.
+        if (S.gen !== gen) return;
+        S.raf = 0;
+        if (!S.mounted) return;
+        var tau = probStageNow() - S.t0;
+        // Checked every frame: turning reduced motion on mid-replay ends it at once.
+        if (isReduced() || tau >= S.dur) {
+          S.shown = S.to; S.from = S.to; S.tau = 0; S.playing = false;
+          if (S.latest > S.to) begin(S.to, S.latest);
+          bump();
+          return;
+        }
+        S.tau = tau;
+        S.shown = probStageShownAt(S.from, S.to, S.dur, S.flight, tau);
+        bump();
+        S.raf = requestAnimationFrame(step);
+      };
+      begin(S.shown, n);
+      bump();
+    }, [n, props.runKey]);
+
+    // The replay being drawn. S.playing is set by the effect; "pending" covers the
+    // one render between a click and that effect, so the finished result is never
+    // flashed before its own animation.
+    var R = null;
+    if (S.playing && S.to <= n && S.shown <= n) {
+      R = { from: S.from, to: S.to, dur: S.dur, flight: S.flight, tau: S.tau, shown: S.shown, angleFrom: S.angleFrom };
+    } else if (!S.playing && n > S.to && S.shown === S.to && !isReduced() && typeof requestAnimationFrame === 'function') {
+      var pendingPlan = probStageSchedule(S.to, n, false);
+      R = { from: S.to, to: n, dur: pendingPlan.dur, flight: pendingPlan.flight, tau: 0, shown: S.to, angleFrom: restAngle(S.to) };
+    }
+    var playing = !!R;
+    var shown = playing ? R.shown : n;
+    var tau = playing ? R.tau : 0;
+    var landN = playing ? R.to : n;   // the trial the apparatus lands on
+
+    // Tallies for the revealed prefix. At rest: the parent's own counts.
+    var counts;
+    if (!playing) counts = props.counts || probStageCounts(results, n);
+    else {
+      if (S.countsFor !== results || S.countsN > shown || S.countsN < 0 || !S.counts) { S.counts = probStageCounts(results, shown); S.countsFor = results; S.countsN = shown; }
+      else { for (var ci = S.countsN; ci < shown; ci++) { var ck = String(results[ci]); if (_isSafeKey(ck)) S.counts[ck] = (S.counts[ck] || 0) + 1; } S.countsN = shown; }
+      counts = S.counts;
+    }
+    var countOf = function (key) { return _safeOwnGet(counts, String(key), 0) || 0; };
+
+    // ── Inks, read in JS so every theme is explicit ──
+    var bg = th.isContrast ? '#000000' : th.isDark ? '#0f172a' : '#f8fafc';
+    var ink = th.isContrast ? '#ffffff' : th.isDark ? '#f1f5f9' : '#1e293b';
+    var soft = th.isContrast ? '#ffff00' : th.isDark ? '#cbd5e1' : '#475569';
+    var accent = th.isContrast ? '#ffff00' : th.isDark ? '#c4b5fd' : '#6d28d9';
+    var good = th.isContrast ? '#00ff00' : th.isDark ? '#6ee7b7' : '#047857';
+    var frame = th.isContrast ? '#00ff00' : th.isDark ? '#64748b' : '#94a3b8';
+    var shade = th.isContrast ? 'rgba(255,255,255,0.35)' : th.isDark ? 'rgba(0,0,0,0.6)' : 'rgba(15,23,42,0.22)';
+    var font = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+    var text = function (x, y, str, o) {
+      o = o || {};
+      return h('text', { key: o.key, x: x, y: y, textAnchor: o.anchor || 'start', fill: o.fill || ink, style: { fontSize: (o.size || G.FONT) + 'px', fontWeight: o.weight || 700, fontFamily: font } }, str);
+    };
+    var nameOf = function (key) {
+      if (key == null) return '?';
+      if (kind === 'coin') return key === 'H' ? __alloT('stem.probability.stage_heads', 'Heads') : key === 'T' ? __alloT('stem.probability.stage_tails', 'Tails') : String(key);
+      for (var oi = 0; oi < outcomes.length; oi++) if (String(outcomes[oi].key) === String(key)) return String(outcomes[oi].label);
+      return String(key);
+    };
+    var colorOf = function (key) {
+      for (var oi = 0; oi < outcomes.length; oi++) if (String(outcomes[oi].key) === String(key)) return probStageSafeColor(outcomes[oi].color);
+      return '#6366f1';
+    };
+
+    var stageEl = null;
+    if (kind !== 'none') {
+      var drawn = outcomes.slice(0, G.MAX_COLS);
+      var hiddenCols = outcomes.length - drawn.length;
+      var finalCounts = props.counts || counts;
+      var peak = 0;
+      // Sized for where the pile will end, so nothing jumps while a batch lands.
+      drawn.forEach(function (o) { peak = Math.max(peak, countOf(o.key), _safeOwnGet(finalCounts, String(o.key), 0) || 0, (Number(o.prob) || 0) * n); });
+      var L = probStageTallyLayout(drawn.length, Math.ceil(peak));
+      var colIndex = Object.create(null);
+      drawn.forEach(function (o, i) { if (_isSafeKey(String(o.key))) colIndex[String(o.key)] = i; });
+      var square = kind === 'dice' || kind === 'dice2';
+      var token = function (key, x, y, size, tokenKey) {
+        var fill = colorOf(key), r = Math.max(1.5, size / 2 - 0.6);
+        return square
+          ? h('rect', { key: tokenKey, x: x - r, y: y - r, width: 2 * r, height: 2 * r, rx: Math.min(2, r / 2), fill: fill, stroke: soft, strokeWidth: 0.8 })
+          : h('circle', { key: tokenKey, cx: x, cy: y, r: r, fill: fill, stroke: soft, strokeWidth: 0.8 });
+      };
+
+      // ── The pile ──
+      var pile = [];
+      pile.push(h('line', { key: 'base', x1: L.x0 - 4, y1: L.base + 0.5, x2: L.x0 + L.cw * L.cols + 4, y2: L.base + 0.5, stroke: soft, strokeWidth: 1.5 }));
+      var labelStride = Math.max(1, Math.ceil(20 / L.cw));
+      drawn.forEach(function (o, i) {
+        var c = countOf(o.key), cx = L.x0 + i * L.cw + L.cw / 2;
+        var expCount = (Number(o.prob) || 0) * shown;
+        var top;
+        if (L.mode === 'tokens') {
+          for (var j = 0; j < c; j++) { var p = probStageTokenXY(L, i, j); pile.push(token(o.key, p.x, p.y, L.size, 'tk' + i + '-' + j)); }
+          top = Math.ceil(c / L.perRow) * L.size;
+        } else {
+          top = c > 0 ? Math.max(1, probStageHeightFor(L, c)) : 0;
+          var inset = Math.min(2, L.cw * 0.12);
+          if (c > 0) pile.push(h('rect', { key: 'bar' + i, x: L.x0 + i * L.cw + inset, y: L.base - top, width: Math.max(1, L.cw - 2 * inset), height: top, fill: colorOf(o.key), stroke: soft, strokeWidth: L.cw >= 8 ? 0.8 : 0.3 }));
+        }
+        // Expected so far: the model's chance times the trials shown.
+        if (shown > 0 && expCount > 0) {
+          var ey = L.base - probStageHeightFor(L, expCount);
+          pile.push(h('line', { key: 'exp' + i, x1: L.x0 + i * L.cw, y1: ey, x2: L.x0 + (i + 1) * L.cw, y2: ey, stroke: accent, strokeWidth: 2, strokeDasharray: L.cw >= 10 ? '4 3' : '2 1.5' }));
+          top = Math.max(top, probStageHeightFor(L, expCount));
+        }
+        if (L.cw >= 26) pile.push(text(cx, L.base - top - 5, String(c), { key: 'cn' + i, anchor: 'middle', size: G.FONT, weight: 800 }));
+        if (i % labelStride === 0) {
+          var raw = kind === 'coin' ? String(o.key) : String(o.label);
+          var room = Math.max(1, Math.floor((L.cw * labelStride) / 8.8));
+          // Narrow columns keep the first letters; wider ones mark the cut with an ellipsis.
+          pile.push(text(cx, L.base + 16, raw.length > room ? (room <= 3 ? raw.slice(0, room) : raw.slice(0, room - 1) + '…') : raw, { key: 'lb' + i, anchor: 'middle', size: G.FONT, fill: soft }));
+        }
+      });
+      if (L.mode === 'bars' && L.cw < 26) {
+        pile.push(text(L.x0 - 6, L.top + 5, String(L.scaleMax), { key: 'smax', anchor: 'end', size: G.FONT, fill: soft }));
+        pile.push(h('line', { key: 'smaxl', x1: L.x0 - 4, y1: L.top, x2: L.x0 + L.cw * L.cols + 4, y2: L.top, stroke: soft, strokeWidth: 0.6, strokeDasharray: '2 3' }));
+      }
+      pile.push(h('line', { key: 'lgl', x1: G.TALLY_X, y1: 205, x2: G.TALLY_X + 22, y2: 205, stroke: accent, strokeWidth: 2, strokeDasharray: '4 3' }));
+      pile.push(text(G.TALLY_X + 28, 209, __alloT('stem.probability.stage_legend', 'expected so far'), { key: 'lgt', size: G.FONT, fill: soft }));
+      // Columns past the cap are named bottom-left: at 15 units the old one-line
+      // "expected (+N more)" ran off the right edge.
+      if (hiddenCols > 0) pile.push(text(12, 209, __alloFill(__alloT('stem.probability.stage_more_cols', '(+{value1} more)'), { value1: hiddenCols }), { key: 'more', size: G.FONT, fill: soft }));
+
+      // ── Replay clock for the apparatus ──
+      var appDur = playing ? Math.max(1, R.dur - R.flight) : 1;
+      var u = playing ? Math.min(1, tau / appDur) : 1;            // 0 = start of motion, 1 = landed
+      var landed = u >= 1;
+      var lastKey = landN > 0 ? results[landN - 1] : null;        // the result being landed on
+      var prevKey = playing && R.from > 0 ? results[R.from - 1] : null;   // what was showing before
+      var single = playing && (R.to - R.from) === 1;
+      var hops = playing ? Math.max(1, Math.round(appDur / 700)) : 1;
+      var lift = playing && !landed ? Math.abs(Math.sin(Math.PI * hops * u)) : 0;
+      var glyph = props.glyph || {};
+      var sides = Math.max(2, Math.floor(Number(props.sides)) || 6);
+      var faceOk = function (v, max) { return Number.isInteger(v) && v >= 1 && v <= max; };
+      var app = [];
+      var origin = { x: 84, y: 112 };
+
+      if (kind === 'coin') {
+        var coinFace = (lastKey === 'H' || lastKey === 'T') ? lastKey : null;
+        var rise = lift * (single ? 62 : 36);
+        // Faces are shown turning only in a single, full-length flip. In a
+        // fast-forward the coin spins blank, so no face flickers.
+        var turning = playing && !landed;
+        var showTurn = turning && single && coinFace != null;
+        var turns = showTurn ? probStageHalfTurns(prevKey, coinFace, appDur) : 0;
+        var theta = showTurn ? Math.PI * turns * u : (turning ? Math.PI * 2 * hops * u : 0);
+        var face = coinFace;
+        if (showTurn) face = ((turns - Math.floor(theta / Math.PI + 0.5)) % 2 === 0) ? coinFace : (coinFace === 'H' ? 'T' : 'H');
+        var blankCoin = coinFace == null || landN === 0 || (turning && !showTurn);
+        var sy = turning ? Math.max(0.06, Math.abs(Math.cos(theta))) : 1;
+        app.push(h('ellipse', { key: 'sh', cx: 84, cy: 171, rx: 30 - rise * 0.16, ry: 4.5 - rise * 0.03, fill: shade }));
+        app.push(h('g', { key: 'coin', transform: 'translate(84 ' + (128 - rise).toFixed(2) + ') scale(1 ' + sy.toFixed(3) + ') translate(-42 -42)' },
+          glyph.coin ? glyph.coin(blankCoin ? null : face, { blank: blankCoin, noShadow: true }) : null));
+        origin = { x: 84, y: 128 };
+      } else if (kind === 'dice') {
+        var dsz = 72, drise = lift * 44, rot = (playing && !landed) ? -360 * hops * Math.pow(1 - u, 2) : 0;
+        var showDie = landN > 0 && faceOk(lastKey, sides) && (!playing || u >= 0.86);
+        app.push(h('ellipse', { key: 'sh', cx: 84, cy: 171, rx: 30 - drise * 0.2, ry: 4.5 - drise * 0.04, fill: shade }));
+        app.push(h('g', { key: 'die', transform: 'translate(84 ' + (130 - drise).toFixed(2) + ') rotate(' + rot.toFixed(1) + ') translate(' + (-dsz / 2) + ' ' + (-dsz / 2) + ')' },
+          glyph.die ? glyph.die(showDie ? lastKey : null, dsz, { blank: !showDie, noShadow: true }) : null));
+        origin = { x: 84, y: 130 };
+      } else if (kind === 'dice2') {
+        var psz = 54;
+        var pair = (landN === n && props.lastPair && props.lastPair.length === 2 && faceOk(props.lastPair[0], sides) && faceOk(props.lastPair[1], sides) && (props.lastPair[0] + props.lastPair[1]) === lastKey) ? props.lastPair : null;
+        [0, 1].forEach(function (di) {
+          var ud = playing ? Math.max(0, Math.min(1, (tau - di * 70) / appDur)) : 1;
+          var dl = playing && ud < 1 ? Math.abs(Math.sin(Math.PI * hops * ud)) * 36 : 0;
+          var dr = ud >= 1 ? 0 : (di ? 300 : -360) * hops * Math.pow(1 - ud, 2);
+          var px = di ? 118 : 50;
+          var showFace = !!pair && (!playing || ud >= 0.86);
+          app.push(h('ellipse', { key: 'sh' + di, cx: px, cy: 167, rx: 22 - dl * 0.18, ry: 3.6, fill: shade }));
+          app.push(h('g', { key: 'die' + di, transform: 'translate(' + px + ' ' + (134 - dl).toFixed(2) + ') rotate(' + dr.toFixed(1) + ') translate(' + (-psz / 2) + ' ' + (-psz / 2) + ')' },
+            glyph.die ? glyph.die(showFace ? pair[di] : null, psz, { blank: !showFace, noShadow: true }) : null));
+        });
+        if (landN > 0 && (!playing || landed) && faceOk(lastKey, 2 * sides)) {
+          app.push(text(84, 196, pair ? (pair[0] + ' + ' + pair[1] + ' = ' + lastKey) : __alloFill(__alloT('stem.probability.stage_sum', 'Sum = {value1}'), { value1: lastKey }), { key: 'sum', anchor: 'middle', size: 16, weight: 900, fill: accent }));
+        }
+        origin = { x: 84, y: 120 };
+      } else if (kind === 'wheel') {
+        var target = restAngle(landN), angle = target;
+        if (playing && !landed) {
+          var fromA = ((R.angleFrom % 360) + 360) % 360;
+          angle = fromA + (360 * (hops + 1) + target - fromA) * probStageEase(u);
+        }
+        app.push(h('g', { key: 'wheel', transform: 'translate(9 30)' },
+          glyph.wheel ? glyph.wheel(landN > 0 && (!playing || landed) ? nameOf(lastKey) : null, landN > 0 ? angle : 0, { sectors: sectors, size: 150 }) : null));
+        origin = { x: 84, y: 105 };
+      } else if (kind === 'bag') {
+        var bagModel = props.bag || { total: 0, left: 0, slots: [], groups: [], capped: false, empty: false };
+        var bagFill = th.isContrast ? '#000000' : th.isDark ? '#2e1065' : '#ede9fe';
+        var shake = playing && !landed && !single ? Math.sin(u * hops * Math.PI * 2) * 3 : 0;
+        var bagKids = [
+          h('path', { key: 'body', d: 'M30 100 Q24 92 36 90 L132 90 Q144 92 138 100 L150 170 Q152 190 132 190 L36 190 Q16 190 18 170 Z', fill: bagFill, stroke: accent, strokeWidth: 2.5, strokeLinejoin: 'round' }),
+          h('path', { key: 'neck', d: 'M32 101 Q84 110 136 101', fill: 'none', stroke: accent, strokeWidth: 2, strokeDasharray: '5 4' })
+        ];
+        if (bagModel.capped) {
+          // Too many marbles to draw one by one: show the mix as one bar, to scale.
+          var bx = 34;
+          bagModel.groups.forEach(function (g, gi) {
+            var bw = bagModel.total > 0 ? 100 * g.left / bagModel.total : 0;
+            if (bw > 0) bagKids.push(h('rect', { key: 'mix' + gi, x: bx, y: 132, width: bw, height: 22, fill: probStageSafeColor(g.color), stroke: soft, strokeWidth: 0.8 }));
+            bx += bw;
+          });
+          bagKids.push(h('rect', { key: 'mixf', x: 34, y: 132, width: 100, height: 22, fill: 'none', stroke: soft, strokeWidth: 1.2 }));
+        } else {
+          var xy = probStageBagSlotXY(bagModel.slots.length);
+          bagModel.slots.forEach(function (sl, si) {
+            var q = xy[si];
+            bagKids.push(sl.present
+              ? h('circle', { key: 'mb' + si, cx: q.x, cy: q.y, r: q.r - 0.8, fill: probStageSafeColor(sl.color), stroke: soft, strokeWidth: 0.9 })
+              : h('circle', { key: 'mb' + si, cx: q.x, cy: q.y, r: Math.max(1.5, q.r - 1.6), fill: 'none', stroke: soft, strokeWidth: 1, strokeDasharray: '2 2' }));
+          });
+        }
+        app.push(h('g', { key: 'bag', transform: 'rotate(' + shake.toFixed(2) + ' 84 140)' }, bagKids));
+        if (playing && landN > 0) {
+          // The drawn marble: up out of the bag. With replacement it then goes back
+          // down; without, it is the token that flies to the pile.
+          var riseDur = Math.min(appDur, 520);
+          var mu = Math.max(0, Math.min(1, (tau - (appDur - riseDur)) / riseDur));
+          var back = landed ? Math.max(0, Math.min(1, (tau - appDur) / Math.max(1, R.flight))) : 0;
+          var my = landed ? 56 + 44 * back : 100 - 44 * probStageEase(mu);
+          if (mu > 0 && (!landed || !props.withoutReplacement)) app.push(h('circle', { key: 'drawn', cx: 84, cy: my, r: 11, fill: colorOf(lastKey), stroke: ink, strokeWidth: 1.6 }));
+        }
+        app.push(text(84, 207, bagModel.empty
+          ? __alloT('stem.probability.stage_bag_empty', 'Empty. It refills next.')
+          : props.withoutReplacement
+            ? __alloFill(__alloT('stem.probability.stage_bag_left', '{value1} of {value2} left in bag'), { value1: bagModel.left, value2: bagModel.total })
+            : __alloFill(__alloT('stem.probability.stage_bag_total', '{value1} in bag, put back'), { value1: bagModel.total }), { key: 'bagn', anchor: 'middle', size: G.FONT, fill: soft }));
+        origin = { x: 84, y: 56 };
+      }
+      if (kind === 'coin' || kind === 'dice' || kind === 'dice2') {
+        var gy = kind === 'dice2' ? 168.5 : 172.5;
+        app.unshift(h('line', { key: 'ground', x1: 14, y1: gy, x2: 154, y2: gy, stroke: soft, strokeWidth: 1.5, strokeLinecap: 'round' }));
+      }
+
+      // ── Tokens in the air: trials that have left the apparatus but not landed ──
+      var flying = [];
+      if (playing) {
+        var delta = R.to - R.from;
+        var launched = probStageLaunchedAt(R.from, R.to, R.dur, R.flight, tau);
+        var stride = Math.max(1, Math.ceil((launched - shown) / 16));
+        var temp = Object.create(null);
+        for (var fj = shown + 1; fj <= launched; fj++) {
+          var fk = String(results[fj - 1]);
+          if (!_isSafeKey(fk)) continue;
+          temp[fk] = (temp[fk] || 0) + 1;
+          if ((fj % stride) !== 0 && fj !== R.to) continue;
+          var col = _safeOwnGet(colIndex, fk, -1);
+          if (col < 0) continue;
+          var landAt = R.flight + (R.dur - R.flight) * (fj - R.from) / delta;
+          var e = Math.max(0, Math.min(1, 1 - (landAt - tau) / R.flight));
+          var slot = countOf(fk) + temp[fk] - 1;
+          var dest = L.mode === 'tokens' ? probStageTokenXY(L, col, slot) : { x: L.x0 + col * L.cw + L.cw / 2, y: L.base - probStageHeightFor(L, countOf(fk)) - 4 };
+          flying.push(token(fk, origin.x + (dest.x - origin.x) * e, origin.y + (dest.y - origin.y) * e - 34 * Math.sin(Math.PI * e), Math.max(7, L.size), 'fly' + fj));
+        }
+      }
+
+      // ── Caption: what just happened, in words ──
+      var caption;
+      if (landN === 0) {
+        caption = kind === 'coin' ? __alloT('stem.probability.stage_start_coin', 'Flip the coin to start.')
+          : kind === 'dice' ? __alloT('stem.probability.stage_start_dice', 'Roll the die to start.')
+          : kind === 'dice2' ? __alloT('stem.probability.stage_start_dice2', 'Roll both dice to start.')
+          : kind === 'wheel' ? __alloT('stem.probability.stage_start_wheel', 'Spin the wheel to start.')
+          : __alloT('stem.probability.stage_start_bag', 'Draw a marble to start.');
+      } else if (playing && !single) {
+        caption = __alloFill(__alloT('stem.probability.stage_fast_forward', 'Fast-forward: {value1} of {value2}'), { value1: shown, value2: n });
+      } else if (playing && !landed) {
+        caption = kind === 'coin' ? __alloFill(__alloT('stem.probability.stage_busy_coin', 'Flip {value1}…'), { value1: landN })
+          : kind === 'wheel' ? __alloFill(__alloT('stem.probability.stage_busy_wheel', 'Spin {value1}…'), { value1: landN })
+          : kind === 'bag' ? __alloFill(__alloT('stem.probability.stage_busy_bag', 'Draw {value1}…'), { value1: landN })
+          : __alloFill(__alloT('stem.probability.stage_busy_dice', 'Roll {value1}…'), { value1: landN });
+      } else {
+        var shownName = (props.emojiOf ? props.emojiOf(lastKey) : '') + nameOf(lastKey);
+        caption = kind === 'coin' ? __alloFill(__alloT('stem.probability.stage_last_coin', 'Flip {value1}: {value2}'), { value1: landN, value2: shownName })
+          : kind === 'wheel' ? __alloFill(__alloT('stem.probability.stage_last_wheel', 'Spin {value1}: {value2}'), { value1: landN, value2: shownName })
+          : kind === 'bag' ? __alloFill(__alloT('stem.probability.stage_last_bag', 'Draw {value1}: {value2}'), { value1: landN, value2: shownName })
+          : __alloFill(__alloT('stem.probability.stage_last_dice', 'Roll {value1}: {value2}'), { value1: landN, value2: shownName });
+      }
+      if (caption.length > 36) caption = caption.slice(0, 35) + '…';
+
+      // Text alternative: the same facts as the picture, with the true tallies.
+      var talliesText = outcomes.slice(0, 40).map(function (o) { return nameOf(o.key) + ' ' + (_safeOwnGet(finalCounts, String(o.key), 0) || 0); }).join(', ');
+      var aria = (props.label ? props.label + ' ' : '')
+        + (n === 0 ? __alloT('stem.probability.stage_aria_none', 'No trials yet.')
+          : __alloFill(__alloT('stem.probability.stage_aria', 'Last result: {value1}. {value2} trials so far: {value3}.'), { value1: nameOf(results[n - 1]), value2: n, value3: talliesText }));
+
+      stageEl = h('svg', {
+        key: 'stage', role: 'img', 'aria-label': aria, 'data-probability-stage': kind, 'data-stage-shown': shown, 'data-stage-total': n, 'data-stage-playing': playing ? 'true' : 'false',
+        viewBox: '0 0 ' + G.W + ' ' + G.H, width: '100%', style: { display: 'block', maxWidth: 560, margin: '0 auto', height: 'auto' }
+      },
+        h('rect', { x: 0.75, y: 0.75, width: G.W - 1.5, height: G.H - 1.5, rx: 12, fill: bg, stroke: frame, strokeWidth: 1.5 }),
+        text(12, 23, caption, { key: 'cap', size: 16, weight: 900 }),
+        h('g', { 'aria-hidden': 'true' }, pile),
+        h('g', { 'aria-hidden': 'true' }, app),
+        h('g', { 'aria-hidden': 'true' }, flying)
+      );
+    }
+
+    // ── Running share of the tracked outcome (law of large numbers) ──
+    var chartEl = null;
+    var chart = props.chart;
+    if (chart) {
+      var pts = [];
+      var xMax = 1;
+      if (n > 0) {
+        if (S.cumFor !== results || S.cumKey !== chart.trackedKey || !S.cum) { S.cum = probStageCumulative(results, chart.trackedKey); S.cumFor = results; S.cumKey = chart.trackedKey; }
+        pts = probStageSeries(S.cum, shown, n);
+        xMax = Math.max(n, 10);
+      } else if (Array.isArray(chart.legacy) && chart.legacy.length > 1) {
+        // A saved run that kept its convergence history but not its results.
+        pts = chart.legacy.slice(-G.MAX_CHART_POINTS).map(function (pt, i) { return { t: i + 1, pct: Number(pt && pt.pct) || 0 }; });
+        xMax = Math.max(pts.length, 2);
+      }
+      if (pts.length) {
+        var CW = 340, CH = 146, px0 = 48, px1 = 326, py0 = 34, py1 = 110;
+        var exp = Number(chart.expectedPct) || 0;
+        var pad = Math.max(exp * 1.2, 12);
+        var yLo = Math.max(0, exp - pad), yHi = Math.min(100, exp + pad), span = (yHi - yLo) || 1;
+        var ymap = function (pct) { var c = Math.max(yLo, Math.min(yHi, pct)); return py1 - ((c - yLo) / span) * (py1 - py0); };
+        var xmap = function (trialNo) { return px0 + (xMax > 1 ? (trialNo - 1) / (xMax - 1) : 0) * (px1 - px0); };
+        var line = pts.map(function (pt) { return xmap(pt.t).toFixed(1) + ',' + ymap(pt.pct).toFixed(1); }).join(' ');
+        var last = pts[pts.length - 1], lx = xmap(last.t), ly = ymap(last.pct), ey2 = ymap(exp);
+        var lineInk = th.isContrast ? '#ffff00' : th.isDark ? '#c4b5fd' : '#6d28d9';
+        // Both values are named in a legend row above the plot, so a label can
+        // never sit on top of the line it describes.
+        chartEl = h('svg', {
+          key: 'chart', role: 'img', 'data-probability-chart': 'true',
+          'aria-label': __alloFill(__alloT('stem.probability.a11y_convergence_chart_observed_percent_expected_per', 'Convergence chart: observed {value1} percent, expected {value2} percent after {value3} trials'), { value1: last.pct.toFixed(1), value2: exp.toFixed(1), value3: chart.trials }),
+          viewBox: '0 0 ' + CW + ' ' + CH, width: '100%', style: { display: 'block', maxWidth: 560, margin: '0 auto', height: 'auto' }
+        },
+          h('rect', { x: 0.75, y: 0.75, width: CW - 1.5, height: CH - 1.5, rx: 12, fill: bg, stroke: frame, strokeWidth: 1.5 }),
+          h('line', { x1: px0, y1: py0, x2: px0, y2: py1, stroke: soft, strokeWidth: 1.2 }),
+          h('line', { x1: px0, y1: py1, x2: px1, y2: py1, stroke: soft, strokeWidth: 1.2 }),
+          text(px0 - 5, py0 + 9, yHi.toFixed(0) + '%', { anchor: 'end', size: G.FONT, fill: soft }),
+          text(px0 - 5, py1 + 1, yLo.toFixed(0) + '%', { anchor: 'end', size: G.FONT, fill: soft }),
+          h('line', { x1: px0, y1: ey2, x2: px1, y2: ey2, stroke: good, strokeWidth: 2, strokeDasharray: '6 4' }),
+          h('line', { x1: 14, y1: 16, x2: 38, y2: 16, stroke: good, strokeWidth: 2, strokeDasharray: '6 4' }),
+          text(44, 20.5, exp.toFixed(1) + '% expected', { size: G.FONT, fill: good, weight: 800 }),
+          pts.length > 1 ? h('polyline', { fill: 'none', stroke: lineInk, strokeWidth: 2.2, strokeLinejoin: 'round', strokeLinecap: 'round', points: line }) : null,
+          h('circle', { cx: lx, cy: ly, r: 4.2, fill: lineInk, stroke: bg, strokeWidth: 1.5 }),
+          h('line', { x1: 196, y1: 16, x2: 216, y2: 16, stroke: lineInk, strokeWidth: 2.2, strokeLinecap: 'round' }),
+          h('circle', { cx: 220, cy: 16, r: 4.2, fill: lineInk, stroke: bg, strokeWidth: 1.5 }),
+          text(230, 20.5, __alloFill(__alloT('stem.probability.stage_chart_now', 'now {value1}%'), { value1: last.pct.toFixed(1) }), { size: G.FONT, fill: lineInk, weight: 800 }),
+          n > 0 ? text(px0, CH - 12, __alloT('stem.probability.stage_chart_first', 'trial 1'), { anchor: 'start', size: G.FONT, fill: soft }) : null,
+          text(px1, CH - 12, __alloFill(__alloT('stem.probability.stage_chart_trials', 'trial {value1}'), { value1: n > 0 ? xMax : chart.trials }), { anchor: 'end', size: G.FONT, fill: soft })
+        );
+      }
+    }
+
+    return h('div', { 'data-probability-stage-wrap': kind },
+      stageEl,
+      props.children,
+      chartEl ? h('div', { style: { marginTop: 10 } },
+        h('p', { className: 'text-xs font-bold uppercase tracking-wider mb-1', style: { color: accent } }, chart.title),
+        chartEl,
+        chart.note ? h('p', { style: { margin: '4px 0 0', fontSize: 12, lineHeight: 1.4, color: soft } }, chart.note) : null
+      ) : null
+    );
+  }
+
   window.StemLab.registerTool('probability', {
     icon: '\uD83C\uDFB2',
     label: 'Probability Lab',
@@ -1878,6 +2746,21 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
             upd('lastResult', results[results.length - 1]);
 
+            // Say the result for screen-reader users (the stage is a picture). The
+            // totals come from the results just stored, not from the animation.
+            if (trialsAdded > 0) {
+              var stageLive = document.getElementById('allo-live-probability');
+              if (stageLive) {
+                var liveTally = Object.create(null);
+                results.forEach(function (r) { var lk = String(r); if (_isSafeKey(lk)) liveTally[lk] = (liveTally[lk] || 0) + 1; });
+                var liveName = function (k) { return d.mode !== 'coin' ? String(k) : k === 'H' ? __alloT('stem.probability.stage_heads', 'Heads') : __alloT('stem.probability.stage_tails', 'Tails'); };
+                var liveTotals = Object.keys(expected).slice(0, 12).map(function (k) { return liveName(k) + ' ' + (liveTally[k] || 0); }).join(', ');
+                stageLive.textContent = trialsAdded === 1
+                  ? __alloFill(__alloT('stem.probability.sr_trial_one', 'Trial {value1}: {value2}. Totals: {value3}.'), { value1: results.length, value2: liveName(results[results.length - 1]), value3: liveTotals })
+                  : __alloFill(__alloT('stem.probability.sr_trials_many', 'Ran {value1} trials. Last result: {value2}. Totals: {value3}.'), { value1: trialsAdded, value2: liveName(results[results.length - 1]), value3: liveTotals });
+              }
+            }
+
             upd('animTick', (d.animTick || 0) + 1);
 
             if (d.mode === 'marbleBag') { upd('_mbShaking', true); setTimeout(function () { upd('_mbShaking', false); }, 600); }
@@ -2109,13 +2992,12 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
           const maxCount = Math.max(...Object.values(counts), 1);
 
-          var barColors = Object.assign(Object.create(null), { H: '#3b82f6', T: '#ef4444', 1: '#ef4444', 2: '#f97316', 3: '#eab308', 4: '#22c55e', 5: '#3b82f6', 6: '#8b5cf6', Red: '#ef4444', Blue: '#3b82f6', Green: '#22c55e', Yellow: '#eab308', inside: '#22c55e', outside: '#ef4444' });
-
-          if (d.mode === 'sports') { activeSport.outcomes.forEach(function (o, i) { if (_isSafeKey(o)) barColors[o] = activeSport.colors[i]; }); }
-
-          if (d.mode === 'custom') { customOutcomes.forEach(function (o) { if (_isSafeKey(o.label)) barColors[o.label] = o.color; }); }
-
-          if (d.mode === 'marbleBag') { customOutcomes.forEach(function (o) { if (_isSafeKey(o.label)) barColors[o.label] = o.color; }); }
+          // One color per outcome, from probOutcomeColor (file scope): the stage, the
+          // strips and every chart below read it, so an outcome looks the same everywhere.
+          var probPaletteModel = { sides: d.diceSides || 6, outcomes: d.mode === 'sports' ? activeSport.outcomes.map(function (o, i) { return { label: o, color: activeSport.colors[i] }; }) : customOutcomes };
+          var inkOf = function (key) { return probOutcomeColor(d.mode, key, probPaletteModel); };
+          // Outline for a colored bar: gold and silver are pale on a light track.
+          var _barEdge = isContrast ? '#ffffff' : isDark ? '#cbd5e1' : '#475569';
 
 
 
@@ -2266,11 +3148,16 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
             _:  { fill: '#475569', stroke: '#1e293b', textCY: 0.55,
                   points: function (s) { return polyPts(s, 6, 0.5, 0.52, 0.45, -90); } }
           };
-          var diceFace = function (val, size, sides) {
+          var diceFace = function (val, size, sides, opts) {
             var s = size || 60;
             var dSides = sides || 6;
+            // opts.blank: a die in the air, or not rolled yet. No pips and no number,
+            // so the picture never shows a face that was not rolled.
+            var blank = !!(opts && opts.blank);
+            var noShadow = !!(opts && opts.noShadow);
+            var rollingLabel = __alloT('stem.probability.a11y_die_rolling', 'Die rolling');
             // Classic d6 with beveled ceramic finish, grounded contact shadow & recessed pips
-            if (dSides === 6 && val >= 1 && val <= 6) {
+            if (dSides === 6 && (blank || (val >= 1 && val <= 6))) {
               var dotPositions = {
                 1: [[s/2, s/2]],
                 2: [[s*0.3, s*0.3], [s*0.7, s*0.7]],
@@ -2279,9 +3166,11 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                 5: [[s*0.3, s*0.3], [s*0.7, s*0.3], [s/2, s/2], [s*0.3, s*0.7], [s*0.7, s*0.7]],
                 6: [[s*0.3, s*0.25], [s*0.7, s*0.25], [s*0.3, s/2], [s*0.7, s/2], [s*0.3, s*0.75], [s*0.7, s*0.75]]
               };
-              var dots = dotPositions[val] || [];
-              var d6GradId = 'prob-d6-face-' + val + '-' + s;
-              return React.createElement("svg", { role: "img", 'aria-label': __alloFill(__alloT('stem.probability.a11y_d6_showing', 'd6 showing {value1}'), { value1: val }), viewBox: "0 0 " + s + " " + (s + 6), width: s, height: s + 4 },
+              var dots = blank ? [] : (dotPositions[val] || []);
+              var d6GradId = 'prob-d6-face-' + (blank ? 'blank' : val) + '-' + s;
+              var d6A11y = { role: "img", 'aria-label': __alloFill(__alloT('stem.probability.a11y_d6_showing', 'd6 showing {value1}'), { value1: val }), viewBox: "0 0 " + s + " " + (s + 6), width: s, height: s + 4 };
+              if (blank) d6A11y['aria-label'] = rollingLabel;
+              return React.createElement("svg", d6A11y,
                 !isContrast && React.createElement("defs", null,
                   React.createElement("linearGradient", { id: d6GradId, x1: "0%", y1: "0%", x2: "100%", y2: "100%" },
                     React.createElement("stop", { offset: "0%", stopColor: "#ffffff" }),
@@ -2289,7 +3178,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                     React.createElement("stop", { offset: "100%", stopColor: "#cbd5e1" })
                   )
                 ),
-                !isContrast && React.createElement("ellipse", { cx: s / 2, cy: s + 2.5, rx: s * 0.38, ry: 3.2, fill: isDark ? "rgba(0,0,0,0.55)" : "rgba(15,23,42,0.18)" }),
+                !isContrast && !noShadow && React.createElement("ellipse", { cx: s / 2, cy: s + 2.5, rx: s * 0.38, ry: 3.2, fill: isDark ? "rgba(0,0,0,0.55)" : "rgba(15,23,42,0.18)" }),
                 React.createElement("rect", { x: 2, y: 2, width: s - 4, height: s - 4, rx: 9, fill: isContrast ? "white" : "url(#" + d6GradId + ")", stroke: isContrast ? "#000000" : "#94a3b8", strokeWidth: 2 }),
                 !isContrast && React.createElement("rect", { x: 4, y: 4, width: s - 8, height: s - 8, rx: 7, fill: "none", stroke: "#ffffff", strokeWidth: 1.2, opacity: 0.85 }),
                 dots.map(function (pos, i) {
@@ -2309,8 +3198,8 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
             };
             var fontSize = s * (val >= 10 ? 0.32 : 0.42) * (shape.fontScale || 1);
             var textY = s * shape.textCY + fontSize * 0.36;
-            var polyGradId = 'prob-poly-' + dSides + '-' + val;
-            return React.createElement("svg", { role: "img", viewBox: "0 0 " + s + " " + (s + 6), width: s, height: s + 4, 'aria-label': __alloFill(__alloT('stem.probability.a11y_d_showing', 'd{value1} showing {value2}'), { value1: dSides, value2: val })},
+            var polyGradId = 'prob-poly-' + dSides + '-' + (blank ? 'blank' : val);
+            return React.createElement("svg", { role: "img", viewBox: "0 0 " + s + " " + (s + 6), width: s, height: s + 4, 'aria-label': blank ? rollingLabel : __alloFill(__alloT('stem.probability.a11y_d_showing', 'd{value1} showing {value2}'), { value1: dSides, value2: val })},
               !isContrast && React.createElement("defs", null,
                 React.createElement("radialGradient", { id: polyGradId, cx: "32%", cy: "26%", r: "78%" },
                   React.createElement("stop", { offset: "0%", stopColor: "#ffffff", stopOpacity: 0.45 }),
@@ -2318,11 +3207,11 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                   React.createElement("stop", { offset: "100%", stopColor: shape.stroke, stopOpacity: 1 })
                 )
               ),
-              !isContrast && React.createElement("ellipse", { cx: s / 2, cy: s + 2.5, rx: s * 0.34, ry: 3, fill: isDark ? "rgba(0,0,0,0.52)" : "rgba(15,23,42,0.18)" }),
+              !isContrast && !noShadow && React.createElement("ellipse", { cx: s / 2, cy: s + 2.5, rx: s * 0.34, ry: 3, fill: isDark ? "rgba(0,0,0,0.52)" : "rgba(15,23,42,0.18)" }),
               shape.ring && React.createElement("polygon", { points: ptsStr(shape.ring(s)), fill: shape.fill, fillOpacity: 0.38, stroke: shape.stroke, strokeWidth: 2, strokeLinejoin: 'round' }),
               React.createElement("polygon", { points: ptsStr(shape.points(s)), fill: isContrast ? shape.fill : "url(#" + polyGradId + ")", stroke: shape.stroke, strokeWidth: 2.5, strokeLinejoin: 'round' }),
               !isContrast && React.createElement("polygon", { points: ptsStr(shape.points(s)), fill: "none", stroke: "#ffffff", strokeWidth: 1, strokeOpacity: 0.35, strokeLinejoin: 'round' }),
-              React.createElement("text", { x: s/2, y: textY, textAnchor: 'middle', fontSize: fontSize, fontWeight: 900, fill: 'white', style: { paintOrder: 'stroke', stroke: shape.stroke, strokeWidth: 0.5 } }, val)
+              !blank && React.createElement("text", { x: s/2, y: textY, textAnchor: 'middle', fontSize: fontSize, fontWeight: 900, fill: 'white', style: { paintOrder: 'stroke', stroke: shape.stroke, strokeWidth: 0.5 } }, val)
             );
           };
           var DICE_TYPES = [4, 6, 8, 10, 12, 20];
@@ -2340,7 +3229,13 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
           // lesson entirely. Past d10 the grid now degrades instead of vanishing:
           // cells shrink, per-cell numerals drop, and edge labels thin out, which
           // leaves the diagonal banding — the actual point — perfectly legible.
-          var renderTwoDiceGrid = function(sides, lastSum) {
+          var renderTwoDiceGrid = function(sides, lastSum, lastPair) {
+            // The exact pair that was rolled (die 1 = row, die 2 = column) gets a ring, so
+            // the dice on the stage and the cell in the sample space are the same roll.
+            var ringPair = (Array.isArray(lastPair) && lastPair.length === 2
+              && Number.isInteger(lastPair[0]) && Number.isInteger(lastPair[1])
+              && lastPair[0] >= 1 && lastPair[0] <= sides && lastPair[1] >= 1 && lastPair[1] <= sides
+              && lastPair[0] + lastPair[1] === lastSum) ? lastPair : null;
             var cellSize = sides <= 6 ? 32 : sides <= 8 ? 26 : sides <= 10 ? 22 : sides <= 12 ? 18 : 9;
             var showSums = cellSize >= 18;          // numerals stop fitting below this
             var labelStride = sides <= 12 ? 1 : 5;  // every 5th index on a d20 grid
@@ -2409,11 +3304,14 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               ),
               React.createElement("div", { className: 'flex justify-center overflow-x-auto' },
                 React.createElement("svg", { width: svgW, height: svgH, viewBox: '0 0 ' + svgW + ' ' + svgH, role: 'img', 'aria-label': __alloFill(t('stem.probability.a11y_two_dice_grid', '{value1} by {value2} sample space grid for two-dice sums'), { value1: sides, value2: sides }) },
-                  topLabels, leftLabels, rows
+                  topLabels, leftLabels, rows,
+                  ringPair && React.createElement("circle", { key: 'rolled-ring-out', cx: pad + (ringPair[1] - 0.5) * cellSize - 0.5, cy: pad + (ringPair[0] - 0.5) * cellSize - 0.5, r: Math.max(5, cellSize * 0.62), fill: 'none', stroke: '#111827', strokeWidth: 4 }),
+                  ringPair && React.createElement("circle", { key: 'rolled-ring-in', cx: pad + (ringPair[1] - 0.5) * cellSize - 0.5, cy: pad + (ringPair[0] - 0.5) * cellSize - 0.5, r: Math.max(5, cellSize * 0.62), fill: 'none', stroke: '#ffffff', strokeWidth: 2 })
                 )
               ),
               lastSum != null && React.createElement("p", { className: 'text-[0.625rem] mt-1 text-center font-bold', style: { color: isContrast ? '#ffff00' : isDark ? '#fca5a5' : '#991b1b' } },
                 'Last roll = ' + lastSum + '. Highlighted cells: all the (d1, d2) pairs that produce that sum.'
+                + (ringPair ? ' ' + __alloFill(t('stem.probability.grid_ring_note', 'The ring marks the pair you rolled: {value1} and {value2}.'), { value1: ringPair[0], value2: ringPair[1] }) : '')
               )
             );
           };
@@ -2422,17 +3320,25 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
           // Spinner SVG — metallic bezel, specular radial sheen, grounded shadow & sculpted needle
 
-          var spinnerSvg = function (result, tick) {
+          // Chance wheel. The stage passes opts.sectors (built from the model by
+          // probStageWheelSectors), so each slice's angle IS its probability, for the
+          // 4-color spinner, the sports models and custom outcome sets alike. `tick` is
+          // then the pointer angle in degrees, clockwise from the top.
+          var spinnerSvg = function (result, tick, opts) {
 
             var colors = { Red: '#ef4444', Blue: '#3b82f6', Green: '#22c55e', Yellow: '#eab308' };
 
             var keys = ['Red', 'Blue', 'Green', 'Yellow'];
 
-            var size = 104; var r = 42;
+            var sectors = (opts && opts.sectors) || probStageWheelSectors(keys.map(function (k) { return { key: k, label: k, color: colors[k], prob: 0.25 }; }));
 
-            var arrowAngle = result ? (keys.indexOf(result) * 90 + 45) : 0;
+            var size = (opts && opts.size) || 104; var r = 42;
 
-            return React.createElement("svg", { role: "img", 'aria-label': result ? 'Spinner showing ' + result : 'Four-color spinner ready', viewBox: "0 0 104 108", width: size, height: 108 },
+            var arrowAngle = opts ? (Number(tick) || 0) : (result ? (keys.indexOf(result) * 90 + 45) : 0);
+
+            var readyLabel = opts ? __alloT('stem.probability.a11y_wheel_ready', 'Chance wheel ready') : 'Four-color spinner ready';
+
+            return React.createElement("svg", { role: "img", 'aria-label': result ? 'Spinner showing ' + result : readyLabel, viewBox: "0 0 104 108", width: size, height: Math.round(size * 108 / 104) },
               !isContrast && React.createElement("defs", null,
                 React.createElement("radialGradient", { id: "prob-spin-sheen", cx: "32%", cy: "26%", r: "70%" },
                   React.createElement("stop", { offset: "0%", stopColor: "#ffffff", stopOpacity: 0.42 }),
@@ -2448,20 +3354,29 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               !isContrast && React.createElement("ellipse", { cx: 52, cy: 102, rx: 36, ry: 4.2, fill: isDark ? "rgba(0,0,0,0.52)" : "rgba(15,23,42,0.18)" }),
               React.createElement("circle", { cx: 52, cy: 52, r: 46, fill: isContrast ? "#000000" : "url(#prob-spin-bezel)", stroke: isContrast ? "#ffff00" : "#475569", strokeWidth: 1.5 }),
 
-              keys.map(function (k, i) {
+              sectors.map(function (sec, i) {
 
-                var startA = (i * 90 - 90) * Math.PI / 180;
+                if (!(sec.a1 > sec.a0)) return null;
 
-                var endA = ((i + 1) * 90 - 90) * Math.PI / 180;
+                var startA = (sec.a0 - 90) * Math.PI / 180;
+
+                var endA = (sec.a1 - 90) * Math.PI / 180;
 
                 var x1 = 52 + r * Math.cos(startA), y1 = 52 + r * Math.sin(startA);
 
                 var x2 = 52 + r * Math.cos(endA), y2 = 52 + r * Math.sin(endA);
-                var activeWedge = result === k;
-
-                return React.createElement("g", { key: k },
-                  React.createElement("path", { d: "M 52 52 L " + x1 + " " + y1 + " A " + r + " " + r + " 0 0 1 " + x2 + " " + y2 + " Z", fill: colors[k], stroke: 'white', strokeWidth: 1.5, opacity: activeWedge ? 1 : 0.68 }),
-                  activeWedge && !isContrast && React.createElement("path", { d: "M " + x1 + " " + y1 + " A " + r + " " + r + " 0 0 1 " + x2 + " " + y2, fill: "none", stroke: "#ffffff", strokeWidth: 3, opacity: 0.72 })
+                var activeWedge = result === sec.label;
+                var sweep = sec.a1 - sec.a0;
+                var largeArc = sweep > 180 ? 1 : 0;
+                var fill = probStageSafeColor(sec.color, '#6366f1');
+                var dim = result ? (activeWedge ? 1 : 0.62) : 0.92;
+                // A slice that is the whole wheel has no edges to draw an arc between.
+                var body = sweep >= 359.99
+                  ? React.createElement("circle", { cx: 52, cy: 52, r: r, fill: fill, stroke: 'white', strokeWidth: 1.5, opacity: dim })
+                  : React.createElement("path", { d: "M 52 52 L " + x1.toFixed(2) + " " + y1.toFixed(2) + " A " + r + " " + r + " 0 " + largeArc + " 1 " + x2.toFixed(2) + " " + y2.toFixed(2) + " Z", fill: fill, stroke: 'white', strokeWidth: 1.5, opacity: dim });
+                return React.createElement("g", { key: 'sec-' + i },
+                  body,
+                  activeWedge && !isContrast && sweep < 359.99 && React.createElement("path", { d: "M " + x1.toFixed(2) + " " + y1.toFixed(2) + " A " + r + " " + r + " 0 " + largeArc + " 1 " + x2.toFixed(2) + " " + y2.toFixed(2), fill: "none", stroke: "#ffffff", strokeWidth: 3, opacity: 0.72 })
                 );
 
               }),
@@ -2474,7 +3389,19 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               ),
 
               React.createElement("circle", { cx: 52, cy: 52, r: 7, fill: "#1e293b", stroke: "white", strokeWidth: 1.6 }),
-              !isContrast && React.createElement("circle", { cx: 50.3, cy: 50.3, r: 2.3, fill: "#fbbf24" })
+              !isContrast && React.createElement("circle", { cx: 50.3, cy: 50.3, r: 2.3, fill: "#fbbf24" }),
+
+              // Slice names go on last, above the pointer, so the pointer never hides the
+              // name it is pointing at. A name is written only where its slice can hold it.
+              opts && sectors.map(function (sec, i) {
+                var sweep = sec.a1 - sec.a0;
+                var name = String(sec.label);
+                if (name.length > 6) name = name.slice(0, 5) + '…';
+                if (!(sweep >= 44 || (sweep >= 26 && name.length <= 3))) return null;
+                var midA = ((sec.a0 + sec.a1) / 2 - 90) * Math.PI / 180;
+                var labelR = sweep >= 359.99 ? 0 : 28;
+                return React.createElement("text", { key: 'name-' + i, x: (52 + labelR * Math.cos(midA)).toFixed(2), y: (52 + labelR * Math.sin(midA) + 3.2 + (labelR ? 0 : 20)).toFixed(2), textAnchor: 'middle', fill: '#ffffff', style: { fontSize: '9.5px', fontWeight: 900, paintOrder: 'stroke', stroke: '#0f172a', strokeWidth: 2.4, strokeLinejoin: 'round', fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif' } }, name);
+              })
 
             );
 
@@ -2484,12 +3411,18 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
           // Coin SVG — brushed metallic finish, milled edge ring, specular sheen & grounded contact shadow
 
-          var coinSvg = function (result) {
+          // opts.blank draws a coin with no face yet (before the first flip, or spinning in a
+          // fast-forward), so the picture never shows a face that was not flipped.
+          var coinSvg = function (result, opts) {
 
+            var blank = !!(opts && opts.blank);
+            var noShadow = !!(opts && opts.noShadow);
             var isH = result === 'H';
             var coinGrad = isH ? 'prob-coin-gold' : 'prob-coin-silver';
+            var coinA11y = { role: "img", 'aria-label': 'Coin showing ' + (isH ? 'heads' : 'tails'), viewBox: "0 0 84 88", width: 84, height: 88 };
+            if (blank) coinA11y['aria-label'] = __alloT('stem.probability.a11y_coin_ready', 'Coin ready to flip');
 
-            return React.createElement("svg", { role: "img", 'aria-label': 'Coin showing ' + (isH ? 'heads' : 'tails'), viewBox: "0 0 84 88", width: 84, height: 88 },
+            return React.createElement("svg", coinA11y,
               !isContrast && React.createElement("defs", null,
                 React.createElement("radialGradient", { id: "prob-coin-gold", cx: "32%", cy: "28%", r: "74%" },
                   React.createElement("stop", { offset: "0%", stopColor: "#fef3c7" }),
@@ -2504,42 +3437,23 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                   React.createElement("stop", { offset: "100%", stopColor: "#334155" })
                 )
               ),
-              !isContrast && React.createElement("ellipse", { cx: 42, cy: 82, rx: 28, ry: 4, fill: isDark ? "rgba(0,0,0,0.52)" : "rgba(15,23,42,0.20)" }),
-              React.createElement("circle", { cx: 42, cy: 42, r: 36, fill: isContrast ? (isH ? '#fbbf24' : '#94a3b8') : 'url(#' + coinGrad + ')', stroke: isH ? '#92400e' : '#475569', strokeWidth: 3 }),
-              React.createElement("circle", { cx: 42, cy: 42, r: 30.5, fill: "none", stroke: isH ? '#fef3c7' : '#f1f5f9', strokeWidth: 1.2, strokeDasharray: "2 2.5", opacity: isContrast ? 0.9 : 0.72 }),
+              !isContrast && !noShadow && React.createElement("ellipse", { cx: 42, cy: 82, rx: 28, ry: 4, fill: isDark ? "rgba(0,0,0,0.52)" : "rgba(15,23,42,0.20)" }),
+              React.createElement("circle", { cx: 42, cy: 42, r: 36, fill: blank ? (isContrast ? '#000000' : '#ddd6fe') : isContrast ? (isH ? '#fbbf24' : '#94a3b8') : 'url(#' + coinGrad + ')', stroke: blank ? (isContrast ? '#ffff00' : '#6d28d9') : isH ? '#92400e' : '#475569', strokeWidth: 3 }),
+              React.createElement("circle", { cx: 42, cy: 42, r: 30.5, fill: "none", stroke: blank ? (isContrast ? '#ffff00' : '#6d28d9') : isH ? '#fef3c7' : '#f1f5f9', strokeWidth: 1.2, strokeDasharray: "2 2.5", opacity: isContrast ? 0.9 : 0.72 }),
               !isContrast && React.createElement("path", { d: "M 20 26 A 30 30 0 0 1 56 16", fill: "none", stroke: "#ffffff", strokeWidth: 3, strokeLinecap: "round", opacity: 0.45 }),
 
-              React.createElement("text", { x: 42, y: 49, textAnchor: "middle", style: { fontSize: '23px', fontWeight: '900' }, fill: isH ? '#78350f' : '#1e293b' }, isH ? 'H' : 'T'),
+              !blank && React.createElement("text", { x: 42, y: 49, textAnchor: "middle", style: { fontSize: '23px', fontWeight: '900' }, fill: isH ? '#78350f' : '#1e293b' }, isH ? 'H' : 'T'),
 
-              isH && React.createElement("text", { x: 42, y: 27, textAnchor: "middle", style: { fontSize: '10px' }, fill: '#92400e' }, '\uD83E\uDE99')
-
-            );
-
-          };
-
-
-
-          // Sports result visual
-
-          var sportVisual = function (result) {
-
-            var idx = activeSport.outcomes.indexOf(result);
-
-            var emoji = idx >= 0 ? activeSport.emoji[idx] : '\u2753';
-
-            var color = idx >= 0 ? activeSport.colors[idx] : '#94a3b8';
-
-            return React.createElement("div", { className: "flex flex-col items-center gap-1" },
-
-              React.createElement("span", { style: { fontSize: '48px', filter: idx === 0 ? 'none' : 'grayscale(50%)' } }, emoji),
-
-              React.createElement("span", { className: "text-xs font-bold", style: { color: color } }, result || '?')
+              isH && !blank && React.createElement("text", { x: 42, y: 27, textAnchor: "middle", style: { fontSize: '10px' }, fill: '#92400e' }, '\uD83E\uDE99')
 
             );
 
           };
 
 
+
+          // (The sports result used to be one large emoji. The experiment stage now shows
+          // the sport's chance wheel, with slices sized by the sport's own percentages.)
 
           // ── Dark mode / high-contrast theme variables ──
 
@@ -2663,7 +3577,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                   );
                 })),
                 React.createElement("div", { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
-                  React.createElement("button", { type: 'button', disabled: quickTrialsSupported && !customCanRun, onClick: canRunQuickTrials ? function() { runTrial(10); } : function() { if (!quickTrialsSupported) selectMode('coin'); }, className: "px-4 py-2 rounded-lg text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed", style: { background: '#5b21b6', color: '#fff', border: '1px solid #4c1d95', boxShadow: '0 8px 18px rgba(91,33,182,0.22)' } }, canRunQuickTrials ? t('stem.probability.run_10_trials', 'Run 10 Trials') : quickTrialsSupported ? 'Fix Custom Model' : t('stem.probability.start_with_coin', 'Start With Coin')),
+                  React.createElement("button", { type: 'button', disabled: quickTrialsSupported && !customCanRun, onClick: canRunQuickTrials ? function() { runTrial(10); probShowStage(); } : function() { if (!quickTrialsSupported) selectMode('coin'); }, className: "px-4 py-2 rounded-lg text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed", style: { background: '#5b21b6', color: '#fff', border: '1px solid #4c1d95', boxShadow: '0 8px 18px rgba(91,33,182,0.22)' } }, canRunQuickTrials ? t('stem.probability.run_10_trials', 'Run 10 Trials') : quickTrialsSupported ? 'Fix Custom Model' : t('stem.probability.start_with_coin', 'Start With Coin')),
                   React.createElement("button", { type: 'button', onClick: function() { selectMode('monty'); }, className: "px-4 py-2 rounded-lg text-sm font-bold transition-all", style: { background: isContrast ? '#000000' : isDark ? 'rgba(15,23,42,0.62)' : 'rgba(255,255,255,0.82)', color: isContrast ? '#ffffff' : isDark ? '#e0e7ff' : '#4338ca', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(196,181,253,0.28)' : '#c7d2fe') } }, t('stem.probability.try_a_paradox', 'Try a Paradox'))
                 )
               ),
@@ -2684,9 +3598,15 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                       obsArr.forEach(function(item) { var keyStr = String(item); if (_isSafeKey(keyStr)) freqMap[keyStr] = (freqMap[keyStr] || 0) + 1; });
                       var keys = Object.keys(freqMap).slice(0, 6);
                       var maxFreq = Math.max.apply(null, keys.map(function(k) { return freqMap[k]; }).concat([1]));
-                      liveBuckets = keys.map(function(k) {
+                      // Each bar gets its own "expected" mark: the model's chance for that outcome
+                      // times the trials so far, on the same scale as the bar. (It used to be one
+                      // fixed dashed line that ignored the model, so a fair coin at 5 and 5 drew
+                      // both bars well above "expected".)
+                      var expCounts = keys.map(function(k) { return (Number(_safeOwnGet(expected, k, 0)) || 0) * obsArr.length; });
+                      var scaleTop = Math.max.apply(null, expCounts.concat([maxFreq, 1]));
+                      liveBuckets = keys.map(function(k, ki) {
                         var shortK = k.length > 6 ? k.slice(0, 5) + '…' : k;
-                        return { lbl: shortK, hgt: Math.max(12, Math.round((freqMap[k] / maxFreq) * 74)), pct: Math.round((freqMap[k] / obsArr.length) * 100) };
+                        return { lbl: shortK, hgt: Math.max(2, Math.round((freqMap[k] / scaleTop) * 74)), exp: expCounts[ki] > 0 ? (expCounts[ki] / scaleTop) * 74 : null, pct: Math.round((freqMap[k] / obsArr.length) * 100) };
                       });
                     } else {
                       liveBuckets = [
@@ -2698,7 +3618,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                     var barW = Math.min(28, Math.max(16, slotW - 10));
                     var startX = Math.round(160 - (slotCount * slotW) / 2);
                     var expY = 74;
-                    return React.createElement("svg", { viewBox: "0 0 320 156", width: "100%", height: "auto", role: "img", 'aria-label': t('stem.probability.command_visual_label', 'Probability bars showing observed results settling toward expected values'), style: { display: 'block', maxHeight: 176 } },
+                    return React.createElement("svg", { viewBox: "0 0 320 156", width: "100%", role: "img", 'aria-label': t('stem.probability.command_visual_label', 'Probability bars showing observed results settling toward expected values'), style: { display: 'block', maxHeight: 176 } },
                       !isContrast && React.createElement("defs", null,
                         React.createElement("linearGradient", { id: "prob-cmd-bg", x1: "0%", y1: "0%", x2: "100%", y2: "100%" },
                           React.createElement("stop", { offset: "0%", stopColor: isDark ? "#0f172a" : "#eef2ff" }),
@@ -2723,8 +3643,9 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                       React.createElement("line", { x1: 242, y1: 19, x2: 260, y2: 19, stroke: isContrast ? '#ffff00' : '#f59e0b', strokeWidth: 2.5, strokeDasharray: "4 3" }),
                       React.createElement("text", { x: 264, y: 23, fill: isContrast ? '#ffff00' : isDark ? '#fde68a' : '#92400e', fontSize: 10, fontWeight: 700 }, t('stem.probability.legend_exp', 'Exp')),
                       React.createElement("line", { x1: 24, y1: 122, x2: 296, y2: 122, stroke: isContrast ? '#ffffff' : isDark ? 'rgba(255,255,255,0.42)' : 'rgba(15,23,42,0.24)', strokeWidth: 2 }),
-                      !isContrast && React.createElement("line", { x1: 24, y1: expY, x2: 296, y2: expY, stroke: '#f59e0b', strokeWidth: 6, opacity: 0.16 }),
-                      React.createElement("line", { x1: 24, y1: expY, x2: 296, y2: expY, stroke: isContrast ? '#ffff00' : '#f59e0b', strokeWidth: 2, strokeDasharray: "6 5" }),
+                      // The one long line belongs to the example bars shown before any trial.
+                      !isContrast && obsArr.length === 0 && React.createElement("line", { x1: 24, y1: expY, x2: 296, y2: expY, stroke: '#f59e0b', strokeWidth: 6, opacity: 0.16 }),
+                      obsArr.length === 0 && React.createElement("line", { x1: 24, y1: expY, x2: 296, y2: expY, stroke: isContrast ? '#ffff00' : '#f59e0b', strokeWidth: 2, strokeDasharray: "6 5" }),
                       liveBuckets.map(function(bkt, idx) {
                         var bx = startX + idx * slotW + Math.round((slotW - barW) / 2);
                         var by = 122 - bkt.hgt;
@@ -2734,6 +3655,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                           !isContrast && React.createElement("rect", { x: bx + 2, y: by + 1.5, width: Math.max(4, barW - 4), height: 2.5, rx: 1.2, fill: "#ffffff", opacity: 0.45 }),
                           !isContrast && React.createElement("circle", { cx: bx + barW / 2, cy: by, r: 6.5, fill: '#fbbf24', opacity: 0.24 }),
                           React.createElement("circle", { cx: bx + barW / 2, cy: by, r: 3.5, fill: isContrast ? '#ffffff' : '#fbbf24', stroke: isContrast ? '#000000' : '#ffffff', strokeWidth: 1 }),
+                          bkt.exp != null && React.createElement("line", { x1: bx - 5, y1: 122 - bkt.exp, x2: bx + barW + 5, y2: 122 - bkt.exp, stroke: isContrast ? '#ffff00' : isDark ? '#fbbf24' : '#b45309', strokeWidth: 2.5, strokeDasharray: "5 3" }),
                           React.createElement("text", { x: bx + barW / 2, y: 138, textAnchor: "middle", fill: isContrast ? '#ffffff' : isDark ? '#cbd5e1' : '#334155', fontSize: 10, fontWeight: 800 }, bkt.lbl)
                         );
                       })
@@ -2947,8 +3869,10 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                   }
                 }, bEval.whyNot),
                 // Accessible 10,000-person Natural-Frequency Tree SVG
-                React.createElement("div", { className: 'rounded-lg p-3', style: { background: bSubBg, border: bSubBorder } },
+                // containerType lets the card pick the wide or the stacked tree by its own width.
+                React.createElement("div", { className: 'rounded-lg p-3', 'data-probability-bayes-tree': 'true', style: { background: bSubBg, border: bSubBorder, containerType: 'inline-size' } },
                   React.createElement("svg", {
+                    className: 'prob-bayes-wide',
                     viewBox: '0 0 460 190',
                     width: '100%',
                     role: 'img',
@@ -2959,7 +3883,8 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                       value4: postPctDisp,
                       value5: retestPctDisp
                     }),
-                    style: { display: 'block', width: '100%', height: 'auto', maxHeight: 210 }
+                    // No height cap: capped at 210 it drew 9-unit labels at 10 px on a desktop.
+                    style: { display: 'block', width: '100%', height: 'auto' }
                   },
                     React.createElement("rect", { x: 0, y: 0, width: 460, height: 190, rx: 10, fill: isContrast ? '#000000' : isDark ? '#0f172a' : '#f8fafc', stroke: isContrast ? '#00ff00' : isDark ? '#334155' : '#cbd5e1', strokeWidth: 1.5 }),
                     // Branches from root 10,000
@@ -2996,7 +3921,11 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                     React.createElement("rect", { x: 160, y: 147, width: Math.max(0, tpBarW), height: 14, rx: 3, fill: isContrast ? '#00ff00' : '#10b981' }),
                     React.createElement("rect", { x: 160 + Math.max(0, tpBarW), y: 147, width: Math.max(0, fpBarW), height: 14, rx: 3, fill: isContrast ? '#ffff00' : '#f59e0b' }),
                     React.createElement("text", { x: 16, y: 178, fill: isContrast ? '#00ff00' : isDark ? '#6ee7b7' : '#047857', fontSize: 10, fontWeight: 900 }, '1st Positive P(D|+) = ' + postPctDisp + '%  \u2192  2nd Independent Positive P(D|+,+) = ' + retestPctDisp + '%')
-                  )
+                  ),
+                  probBayesTallTree(React, bData, { isDark: isDark, isContrast: isContrast }, {
+                    prev: prevPctDisp, clear: (100 - bPrev * 100).toFixed(1), post: postPctDisp, retest: retestPctDisp,
+                    label: __alloFill(t('stem.probability.a11y_bayes_svg', 'Natural frequency tree for {value1} people: {value2} true positives, {value3} false positives, posterior probability {value4} percent, sequential re-test {value5} percent'), { value1: bData.population, value2: bData.truePos, value3: bData.falsePos, value4: postPctDisp, value5: retestPctDisp })
+                  })
                 ),
                 // Summary KPI cards
                 React.createElement("div", { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 8 } },
@@ -3377,6 +4306,378 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
             );
           };
 
+          // Hoisted (visuals pass 2026-11-29) so the stage card can put them beside the picture.
+          var probOutcomeStrip = (
+            // ── Outcome strip (last 20 results) ──
+            // Visible streaks and patterns are pedagogically important: students
+            // need to FEEL that "5 heads in a row" or "three Reds in a row" is
+            // normal random texture, not evidence of a biased system. The strip
+            // makes that pattern visible at a glance for coin/dice/spinner/sports/
+            // marble/custom modes. Skipped for pi (uses its own scatter plot),
+            // tree/birthday/monty/galton (have their own visuals).
+            d.mode !== 'tree' && d.mode !== 'birthday' && d.mode !== 'monty' && d.mode !== 'galton' && d.mode !== 'volume3d' && d.mode !== 'pi' && (d.results || []).length > 0 && (function() {
+              var last20 = (d.results || []).slice(-20);
+              // One palette for the whole mode (see probOutcomeColor).
+              function colorFor(label) { return inkOf(label); }
+              function labelText(label) {
+                if (d.mode === 'coin') return label;
+                if (d.mode === 'dice') return String(label);
+                // A saved result that is not a string (null, a number in a label mode)
+                // used to throw here and blank the whole tool.
+                var labelStr = String(label == null ? '?' : label);
+                return labelStr.length > 2 ? labelStr.charAt(0) : labelStr;
+              }
+              return React.createElement('div', {
+                className: 'rounded-xl p-2 mb-3',
+                style: { background: isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.72)' : '#faf5ff', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(139,92,246,0.18)' : '#e9d5ff') },
+                // role is required: on a bare div (role=generic) ARIA prohibits an
+                // accessible name, so this label never reached assistive tech and
+                // the strip — which is colour squares only — read as nothing.
+                role: 'img',
+                'aria-label': 'Last ' + last20.length + ' outcomes, oldest first: ' + last20.join(', ')
+              },
+                React.createElement('div', { className: 'flex items-center gap-2 flex-wrap' },
+                  React.createElement('span', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: isContrast ? '#ffff00' : isDark ? '#c4b5fd' : '#7c3aed' } }, 'Last ' + last20.length + ':'),
+                  React.createElement('div', { className: 'flex flex-wrap items-center gap-0.5' },
+                    last20.map(function(r, idx) {
+                      return React.createElement('span', {
+                        key: 'strip-' + idx,
+                        title: String(r),
+                        style: {
+                          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                          width: '22px', height: '22px',
+                          borderRadius: '4px',
+                          // High contrast forces all lettering yellow, so the square goes
+                          // black and the outcome's color moves to a thick edge.
+                          background: isContrast ? '#000000' : colorFor(r),
+                          color: isContrast ? '#ffff00' : probInkOn(colorFor(r)),
+                          fontSize: '12px',
+                          fontWeight: 800,
+                          boxSizing: 'border-box',
+                          border: isContrast ? '3px solid ' + colorFor(r) : '1px solid rgba(15,23,42,0.35)'
+                        }
+                      }, labelText(r));
+                    })
+                  ),
+                  React.createElement('span', { className: 'text-xs italic ml-auto', style: { color: isContrast ? '#ffff00' : isDark ? '#a78bfa' : '#9333ea' } }, t('stem.probability.streaks_are_normal_random_texture', 'streaks are normal random texture'))
+                )
+              );
+            })()
+          );
+          var probAutoControls = React.createElement(React.Fragment, null,
+            // ── Auto-Run Controls ──
+            d.mode !== 'tree' && d.mode !== 'birthday' && d.mode !== 'monty' && d.mode !== 'galton' && d.mode !== 'volume3d' && React.createElement("div", { role: "group", 'aria-label': __alloT('stem.probability.a11y_automatic_simulation_controls', 'Automatic simulation controls'), className: "flex flex-wrap gap-2 mb-3 justify-center items-center" },
+
+              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.probability.a11y_automatic_simulation', 'Automatic simulation'), "aria-pressed": d._autoRunning ? "true" : "false",
+
+                disabled: !customCanRun || !!d._piSlowRunning || (d.trials || 0) >= PROBABILITY_AUTO_TRIAL_LIMIT,
+                onClick: function() {
+
+                  if (!customCanRun || d._piSlowRunning || (d.trials || 0) >= PROBABILITY_AUTO_TRIAL_LIMIT) return;
+                  if (_autoRun.interval || d._autoRunning) {
+
+                    if (_autoRun.interval) clearInterval(_autoRun.interval);
+
+                    _autoRun.interval = null;
+
+                    upd('_autoRunning', false);
+                    if (typeof announceToSR === 'function') announceToSR(__alloT('stem.probability.sr_automatic_simulation_paused', 'Automatic simulation paused.'));
+
+                  } else {
+
+                    upd('_autoRunning', true);
+
+                    _autoRun.interval = setInterval(runTrialAuto, d._autoSpeed || 250);
+                    if (typeof announceToSR === 'function') announceToSR(__alloT('stem.probability.sr_automatic_simulation_started', 'Automatic simulation started.'));
+
+                  }
+
+                },
+
+                className: "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed",
+
+                style: { minHeight: 44, background: d._autoRunning ? '#ef4444' : _btnBg, color: '#fff', boxShadow: d._autoRunning ? '0 0 10px rgba(239,68,68,0.35)' : 'none' }
+
+              }, d._autoRunning ? '\u23F8 Pause' : '\u25B6 Auto-Run'),
+
+              React.createElement("div", { role: "group", 'aria-label': __alloT('stem.probability.a11y_automatic_simulation_speed', 'Automatic simulation speed'), className: "flex flex-wrap gap-1" }, [['Slow', 600], ['Normal', 250], ['Fast', 80], ['Turbo', 20]].map(function(pair) {
+
+                return React.createElement("button", { type: 'button', "aria-label": __alloFill(__alloT('stem.probability.a11y_set_simulation_speed_to', 'Set simulation speed to {value1}'), { value1: pair[0] }), "aria-pressed": (d._autoSpeed || 250) === pair[1] ? "true" : "false", key: pair[0], onClick: function() {
+
+                  upd('_autoSpeed', pair[1]);
+                  if (typeof announceToSR === 'function') announceToSR(__alloFill(__alloT('stem.probability.sr_automatic_simulation_speed_set_to', 'Automatic simulation speed set to {value1}.'), { value1: pair[0] }));
+
+                  if (_autoRun.interval) {
+
+                    clearInterval(_autoRun.interval);
+
+                    _autoRun.interval = setInterval(runTrialAuto, pair[1]);
+
+                  }
+
+                }, className: "px-2.5 py-1 rounded text-[0.6875rem] font-bold transition-all", style: { minHeight: 44, minWidth: 44, background: (d._autoSpeed||250) === pair[1] ? _btnBg : (isContrast ? '#000000' : isDark ? 'rgba(139,92,246,0.1)' :'#f1f5f9'), color: (d._autoSpeed||250) === pair[1] ? '#fff' : _muted } }, pair[0]);
+
+              })),
+
+              d._autoRunning && React.createElement("span", { className: "text-[0.6875rem] font-mono font-bold " + ((typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ? "" : "animate-pulse"), style:{color:'#22c55e'} }, '● Running — ' + d.trials + ' trials')
+
+            ),
+
+            (d.trials || 0) >= PROBABILITY_AUTO_TRIAL_LIMIT && d.mode !== 'tree' && d.mode !== 'birthday' && d.mode !== 'monty' && d.mode !== 'galton' && d.mode !== 'volume3d' && React.createElement("p", { role: "status", className: "text-center text-[0.6875rem] font-bold mb-3", style: { color: isContrast ? '#ffff00' : isDark ? '#fcd34d' : '#92400e' } }, "10,000-trial Auto limit reached. Reset the current run to start again.")
+          );
+          var probTrialButtons = (
+            // Trial buttons (hidden in tree mode)
+
+            d.mode !== 'tree' && d.mode !== 'birthday' && d.mode !== 'monty' && d.mode !== 'galton' && d.mode !== 'volume3d' && React.createElement("div", { className: "flex gap-2 mb-4 justify-center flex-wrap" },
+
+              [1, 10, 50, 100, 500].map(n => React.createElement("button", { type: 'button', "aria-label": __alloFill(__alloT('stem.probability.a11y_run_trials', 'Run {value1} trials'), { value1: n }), disabled: !customCanRun || !!d._autoRunning, key: n, onClick: () => runTrial(n), 'data-probability-run': n,
+                // Lavender only on the light theme; dark and high contrast get their own inks.
+                style: Object.assign({ minHeight: 44, minWidth: 44 }, isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #00ff00' } : isDark ? { background: 'rgba(139,92,246,0.22)', color: '#ede9fe', border: '1px solid rgba(196,181,253,0.45)' } : null),
+                className: "px-4 py-2 " + (isContrast || isDark ? '' : 'bg-violet-100 text-violet-700 hover:bg-violet-200 ') + "font-bold rounded-lg transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed" }, "+" + n)),
+
+              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.probability.a11y_reset_current_run', 'Reset current run'), onClick: resetTrials, style: Object.assign({ minHeight: 44 }, isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : isDark ? { background: 'rgba(239,68,68,0.16)', color: '#fecaca', border: '1px solid rgba(248,113,113,0.45)' } : null), className: "px-4 py-2 " + (isContrast || isDark ? '' : 'bg-red-50 text-red-700 hover:bg-red-100 ') + "font-bold rounded-lg text-sm" }, "\uD83D\uDD04 Reset current run")
+
+            )
+          );
+          var probPiBoard = (
+            // ── Monte Carlo Pi Scatter ──
+            d.mode === 'pi' && (function() {
+
+              var _piPtsV = d._piPoints || [];
+
+              function beginPiSlowDrop() {
+                if (_piAnim.interval) return;
+                sfxProbClick();
+                upd('_piSlowRunning', true);
+                var dropped = 0;
+                _piAnim.interval = setInterval(function() {
+                  setLabToolData(function(prev) {
+                    var _pp = prev.probability || {};
+                    var x = Math.random(), y = Math.random();
+                    var inside = (x * x + y * y) <= 1;
+                    var nextPts = (_pp._piPoints || []).concat([{ x: x, y: y, inside: inside }]);
+                    if (nextPts.length > 1000) nextPts = nextPts.slice(-1000);
+                    var nextRes = (_pp.results || []).concat([inside ? 'inside' : 'outside']);
+                    var nextTot = (_pp._piTotal != null ? _pp._piTotal : (_pp._piPoints || []).length) + 1;
+                    var nextIn = (_pp._piInside != null ? _pp._piInside : (_pp._piPoints || []).filter(function(p) { return p.inside; }).length) + (inside ? 1 : 0);
+                    // Slow-dropped darts are trials too: totalTrials and experimentsUsed feed the quests.
+                    var piUsed = Object.assign({}, _pp.experimentsUsed || {}); piUsed[_pp.mode || 'pi'] = true;
+                    return Object.assign({}, prev, { probability: Object.assign({}, _pp, { _piSlowRunning: true, _piPoints: nextPts, _piTotal: nextTot, _piInside: nextIn, results: nextRes, trials: nextRes.length, totalTrials: (_pp.totalTrials || 0) + 1, experimentsUsed: piUsed }) });
+                  });
+                  dropped++;
+                  if (dropped >= 100) {
+                    clearInterval(_piAnim.interval);
+                    _piAnim.interval = null;
+                    upd('_piSlowRunning', false);
+                    sfxProbSuccess();
+                  }
+                }, 100);
+              }
+
+              if (piTotal <= 0) {
+                return React.createElement("div", { className: "rounded-xl p-3 mb-3", style: { background: _cardBg, border: '1px solid ' + _border } },
+                  React.createElement("div", { role: "status", className: "p-3 text-center text-sm font-bold", style: { color: _accent } }, "No estimate yet \u2014 throw a dart."),
+                  React.createElement("button", { type: 'button',
+                    onClick: beginPiSlowDrop,
+                    className: "mt-2 w-full px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition",
+                    style: { background: '#7c3aed', color: '#fff' },
+                    'aria-label': __alloT('stem.probability.a11y_slow_drop_100_points_one_at_a_time', 'Slow-drop 100 points one at a time')
+                  }, '\uD83D\uDD2C Slow-drop 100 (watch them land)')
+                );
+              }
+
+              // From the running totals, NOT the capped point array — see the
+              // piTotal note in render scope.
+              var _piInV = piInside;
+
+              var _piTotV = piTotal;
+
+              var _piEstV = piEstimate;
+
+              var _piErrV = _piTotV > 0 ? piError : 0;
+
+              var _piErrCol = _piErrV < 0.02
+                ? (isContrast ? '#00ff00' : isDark ? '#86efac' :'#047857')
+                : _piErrV < 0.1
+                  ? (isContrast ? '#ffff00' : isDark ? '#fcd34d' :'#b45309')
+                  : (isContrast ? '#ffff00' : isDark ? '#fca5a5' :'#b91c1c');
+
+              return React.createElement("div", { className: "rounded-xl p-3 mb-3", style: { background: _cardBg, border: '1px solid ' + _border } },
+
+                React.createElement("p", { className: "text-[0.6875rem] font-bold uppercase tracking-wider mb-2", style:{color:_accent} }, t('stem.probability.monte_carlo_scatter_plot', '🥧 Monte Carlo π Scatter Plot')),
+
+                React.createElement("div", { className: "flex gap-3 items-start flex-wrap" },
+
+                  React.createElement("svg", { role: "img", 'aria-label': __alloFill(__alloT('stem.probability.a11y_monte_carlo_pi_scatter_plot_with_of_points_insi', 'Monte Carlo pi scatter plot with {value1} of {value2} points inside the quarter circle; pi estimate {value3}'), { value1: _piInV, value2: _piTotV, value3: _piEstV.toFixed(4) }), viewBox: "0 0 200 200", style: { width: 'min(260px, 100%)', height: 'auto', flex: '0 1 260px', border: '1px solid '+_border, borderRadius: 10, background: isContrast?'#000000':isDark?'#0f172a':'#f8fafc' } },
+                    !isContrast && React.createElement("defs", null,
+                      React.createElement("radialGradient", { id: "prob-pi-sector", cx: "0%", cy: "100%", r: "100%" },
+                        React.createElement("stop", { offset: "0%", stopColor: "#10b981", stopOpacity: isDark ? 0.24 : 0.16 }),
+                        React.createElement("stop", { offset: "85%", stopColor: "#06b6d4", stopOpacity: isDark ? 0.12 : 0.08 }),
+                        React.createElement("stop", { offset: "100%", stopColor: "#22c55e", stopOpacity: 0.03 })
+                      )
+                    ),
+                    !isContrast && [50, 100, 150].map(function(gpos) {
+                      return React.createElement("g", { key: 'pig-' + gpos },
+                        React.createElement("line", { x1: gpos, y1: 0, x2: gpos, y2: 200, stroke: isDark ? 'rgba(148,163,184,0.14)' : 'rgba(148,163,184,0.22)', strokeWidth: 0.8 }),
+                        React.createElement("line", { x1: 0, y1: gpos, x2: 200, y2: gpos, stroke: isDark ? 'rgba(148,163,184,0.14)' : 'rgba(148,163,184,0.22)', strokeWidth: 0.8 })
+                      );
+                    }),
+                    React.createElement("path", { d:"M 0 200 L 0 0 A 200 200 0 0 1 200 200 Z", fill: isContrast ? 'rgba(0,255,0,0.12)' : 'url(#prob-pi-sector)' }),
+                    !isContrast && React.createElement("path", { d:"M 0 0 A 200 200 0 0 1 200 200", fill: "none", stroke:'#22c55e', strokeWidth: 5, opacity: 0.22 }),
+                    React.createElement("path", { d:"M 0 0 A 200 200 0 0 1 200 200", fill: "none", stroke: isContrast ? '#00ff00' : '#22c55e', strokeWidth: 1.8, strokeDasharray:'5 3' }),
+
+                    _piPtsV.slice(-400).map(function(pt, pidx, arr) {
+                      var isLast = pidx === arr.length - 1;
+                      var cx = pt.x * 200, cy = (1 - pt.y) * 200;
+                      var col = pt.inside ? (isContrast ? '#00ff00' : '#22c55e') : (isContrast ? '#ffff00' : '#ef4444');
+                      return React.createElement("g", { key: pidx },
+                        isLast && React.createElement("circle", { cx: cx, cy: cy, r: 6.5, fill: "none", stroke: col, strokeWidth: 1.4, opacity: 0.85 }),
+                        React.createElement("circle", { cx: cx, cy: cy, r: isLast ? 3.2 : (_piTotV > 300 ? 1.6 : 2.5), fill: col, opacity: isLast ? 1 : 0.78 })
+                      );
+                    }),
+
+                    // Corner labels were 7px in grey: about 6px on screen and 2.6:1 on the board.
+                    React.createElement("text", { x:5, y:15, style:{fontSize:'12px', fontWeight:'bold', paintOrder:'stroke', stroke: isContrast?'#000000':isDark?'#0f172a':'#f8fafc', strokeWidth: 3}, fill:_muted }, '(0,1)'),
+
+                    React.createElement("text", { x:5, y:195, style:{fontSize:'12px', fontWeight:'bold', paintOrder:'stroke', stroke: isContrast?'#000000':isDark?'#0f172a':'#f8fafc', strokeWidth: 3}, fill:_muted }, '(0,0)'),
+
+                    React.createElement("text", { x:195, y:195, textAnchor:'end', style:{fontSize:'12px', fontWeight:'bold', paintOrder:'stroke', stroke: isContrast?'#000000':isDark?'#0f172a':'#f8fafc', strokeWidth: 3}, fill:_muted }, '(1,0)')
+
+                  ),
+
+                  React.createElement("div", { className: "flex flex-col gap-2 flex-1 min-w-28" },
+
+                    React.createElement("div", { className: "text-center p-2 rounded-lg", style:{background:isContrast ? '#000000' : isDark ? 'rgba(139,92,246,0.1)' :'rgba(139,92,246,0.06)',border:'1px solid '+_border} },
+
+                      React.createElement("p", { className:"text-[0.6875rem] font-bold", style:{color:_accent} }, t('stem.probability.estimate', 'π Estimate')),
+
+                      React.createElement("p", { className:"text-2xl font-black font-mono", style:{color:_piErrCol} }, _piEstV.toFixed(4)),
+
+                      React.createElement("p", { className:"text-[0.6875rem]", style:{color:_muted} }, t('stem.probability.true_3_14159', 'True π = 3.14159…'))
+
+                    ),
+
+                    React.createElement("div", { className:"grid grid-cols-2 gap-1 text-center text-[0.6875rem]" },
+
+                      React.createElement("div", { className:"p-1 rounded", style:{background:isContrast ? '#000000' : '#22c55e20', border: isContrast ? '1px solid #00ff00' : undefined} },
+
+                        React.createElement("p", { className:"font-bold", style:{color:isContrast ? '#00ff00' : isDark ? '#86efac' :'#047857'} }, t('stem.probability.inside', '🟢 Inside')),
+
+                        React.createElement("p", { className:"font-mono font-bold", style:{color:isContrast ? '#00ff00' : isDark ? '#86efac' : '#047857'} }, _piInV)
+
+                      ),
+
+                      React.createElement("div", { className:"p-1 rounded", style:{background:isContrast ? '#000000' : '#ef444420', border: isContrast ? '1px solid #ffff00' : undefined} },
+
+                        React.createElement("p", { className:"font-bold", style:{color:isContrast ? '#ffff00' : isDark ? '#fca5a5' :'#b91c1c'} }, t('stem.probability.outside', '🔴 Outside')),
+
+                        React.createElement("p", { className:"font-mono font-bold", style:{color:isContrast ? '#ffff00' : isDark ? '#fca5a5' : '#b91c1c'} }, _piTotV - _piInV)
+
+                      )
+
+                    ),
+
+                    React.createElement("div", { className:"p-1.5 rounded-lg text-center", style:{background:isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.72)' :'#faf5ff'} },
+
+                      React.createElement("p", { className:"text-[0.6875rem] font-bold", style:{color:_accent} }, t('stem.probability.error_from', 'Error from π')),
+
+                      React.createElement("p", { className:"text-base font-black font-mono", style:{color:_piErrCol} }, '±' + _piErrV.toFixed(5)),
+
+                      React.createElement("p", { className:"text-[0.6875rem] italic mt-0.5", style:{color:_muted} }, '4 × ' + _piInV + ' / ' + _piTotV)
+
+                    ),
+
+                    React.createElement("p", { className:"text-[0.6875rem] italic leading-relaxed text-center", style:{color:_muted} }, t('stem.probability.pi_100k_points_for_2_decimal_places', '~100,000 points for 2 decimal places of π (each extra digit costs ~100× more)')),
+
+                    // ── Slow Drop: animated dot deposition ──
+                    // Drops 100 points one at a time over ~10 seconds so students
+                    // can SEE the convergence happen. Standard +N buttons stay
+                    // fast for batch mode; this is the "show your work" mode.
+                    React.createElement("button", { type: 'button',
+                      onClick: function() {
+                        if (_piAnim.interval) {
+                          // Toggle off if already running
+                          clearInterval(_piAnim.interval); _piAnim.interval = null;
+                          upd('_piSlowRunning', false);
+                          return;
+                        }
+                        beginPiSlowDrop();
+                      },
+                      className: 'mt-2 w-full px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition',
+                      style: { background: (d._piSlowRunning || _piAnim.interval) ? '#dc2626' : '#7c3aed', color: '#fff' },
+                      'aria-label': (d._piSlowRunning || _piAnim.interval) ? t('stem.probability.a11y_stop_slow_drop', 'Stop slow-drop animation') : __alloT('stem.probability.a11y_slow_drop_100_points_one_at_a_time', 'Slow-drop 100 points one at a time')
+                    }, (d._piSlowRunning || _piAnim.interval) ? '⏹ Stop animation' : '🔬 Slow-drop 100 (watch them land)')
+
+                  )
+
+                )
+
+              );
+
+            })()
+          );
+
+          // ── Experiment stage wiring (visuals pass 2026-11-29) ──
+          // The stage, the run buttons and the running-share chart sit together at the
+          // top of every trial-based experiment. The stage only replays results that
+          // runTrial / runTrialAuto already stored.
+          var probHasRunControls = ['coin', 'dice', 'dice2', 'spinner', 'sports', 'custom', 'marbleBag', 'pi'].indexOf(d.mode) >= 0;
+          var probStageKind = ({ coin: 'coin', dice: 'dice', dice2: 'dice2', spinner: 'wheel', sports: 'wheel', custom: 'wheel', marbleBag: 'bag' })[d.mode] || 'none';
+          // Colors from the one palette (inkOf), so the pile, the strips and the bars agree.
+          var probStageOutcomes = Object.keys(expected).map(function (k) {
+            return { key: k, label: k, color: inkOf(k), prob: expected[k] };
+          });
+          var probStageBagModel = d.mode === 'marbleBag' ? probStageBag(customOutcomes, d._mbRemaining, !!d.mbWithoutReplacement) : null;
+          var probBagA11y = d.mode === 'marbleBag' ? { 'aria-label': __alloFill(__alloT('stem.probability.a11y_marble_bag_containing_marbles_across_colors', 'Marble bag containing {value1} marbles across {value2} colors'), { value1: customOutcomes.reduce(function (s, o) { return s + (o.count || 1); }, 0), value2: customOutcomes.length }) } : null;
+          var probStageLabel = d.mode === 'coin' ? t('stem.probability.stage_label_coin', 'Coin flip experiment.')
+            : d.mode === 'dice' ? __alloFill(t('stem.probability.stage_label_dice', 'Rolling one {value1}-sided die.'), { value1: diceSides })
+            : d.mode === 'dice2' ? __alloFill(t('stem.probability.stage_label_dice2', 'Rolling two {value1}-sided dice and adding them.'), { value1: diceSides })
+            : d.mode === 'marbleBag' ? probBagA11y['aria-label'] + '. ' + (d.mbWithoutReplacement
+                ? __alloFill(t('stem.probability.stage_label_bag_left', '{value1} left in the bag.'), { value1: probStageBagModel.left })
+                : t('stem.probability.stage_label_bag_back', 'Each marble goes back in.'))
+            : __alloFill(t('stem.probability.stage_label_wheel', 'Chance wheel. Each slice is as big as its chance: {value1}.'), { value1: probStageOutcomes.slice(0, 12).map(function (o) { return o.label + ' ' + ((Number(o.prob) || 0) * 100).toFixed(0) + '%'; }).join(', ') });
+          var probStageGlyphs = {
+            coin: function (face, opts) { return coinSvg(face, opts); },
+            die: function (val, size, opts) { return diceFace(val, size, diceSides, opts); },
+            wheel: function (resultName, angle, opts) { return spinnerSvg(resultName, angle, opts); }
+          };
+          var probChartTitle = "📈 Convergence to Expected (" + (d.mode === 'coin' ? 'P(H)=50%' : d.mode === 'dice' ? 'P(1)=' + (100 / (d.diceSides || 6)).toFixed(1) + '%' : d.mode === 'dice2' ? 'P(' + convTrackedSum + ')=' + (100 / (d.diceSides || 6)).toFixed(1) + '%' : d.mode === 'pi' ? 'P(inside)=78.5%' : d.mode === 'sports' ? 'P(' + activeSport.outcomes[0] + ')=' + (activeSport.probs[0] * 100).toFixed(0) + '%' : (d.mode === 'custom' || d.mode === 'marbleBag') && customOutcomes[0] ? 'P(' + customOutcomes[0].label + ')=' + (customOutcomes[0].prob * 100).toFixed(0) + '%' : 'P(Red)=25%') + ")";
+          var probStageCard = probHasRunControls && React.createElement("section", {
+            'data-probability-stage-card': 'true',
+            'aria-label': t('stem.probability.stage_card_label', 'Run the experiment'),
+            className: "rounded-xl p-3 mb-3",
+            style: { background: _cardBg, border: '1px solid ' + _border }
+          },
+            React.createElement(ProbStage, {
+              key: 'stage-' + d.mode,
+              React: React,
+              kind: probStageKind,
+              outcomes: probStageOutcomes,
+              results: Array.isArray(d.results) ? d.results : [],
+              counts: counts,
+              lastPair: Array.isArray(d._lastPair) ? d._lastPair : null,
+              sides: diceSides,
+              bag: probStageBagModel,
+              withoutReplacement: !!d.mbWithoutReplacement,
+              label: probStageLabel,
+              emojiOf: d.mode === 'sports' ? function (key) { var ei = activeSport.outcomes.indexOf(key); return ei >= 0 ? activeSport.emoji[ei] + ' ' : ''; } : null,
+              glyph: probStageGlyphs,
+              theme: { isDark: isDark, isContrast: isContrast },
+              runKey: d.mode,
+              chart: {
+                trackedKey: convTrackedKey,
+                expectedPct: convExpected,
+                trials: d.trials,
+                legacy: convHist,
+                title: probChartTitle,
+                note: t('stem.probability.stage_chart_note', 'Each point is the share so far, after that many trials. Early trials swing a lot. More trials pull the line toward the dashed expected line.')
+              }
+            },
+              d.mode === 'pi' ? probPiBoard : null,
+              React.createElement("div", { style: { marginTop: 10 } }, probTrialButtons, probAutoControls, probOutcomeStrip)
+            )
+          );
+
           return React.createElement("div", {
             'data-probability-root': 'true',
             className: "max-w-3xl mx-auto animate-in fade-in duration-200",
@@ -3548,6 +4849,9 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
 
 
+            // Experiment stage: picture, run buttons and running-share chart together
+            probStageCard,
+
             // ── Marble Bag mode config ──
 
             // ── Dice-type selector (d4 / d6 / d8 / d10 / d12 / d20) ──
@@ -3593,7 +4897,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
             ),
 
             // ── Sample-space grid for two-dice sum (only when small enough to read) ──
-            d.mode === 'dice2' && renderTwoDiceGrid(diceSides, d.lastResult),
+            d.mode === 'dice2' && renderTwoDiceGrid(diceSides, d.lastResult, d._lastPair),
 
             d.mode === 'marbleBag' && React.createElement("div", { className: "mb-4 rounded-xl p-4", style: { background: isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.78)' : 'linear-gradient(135deg, #fdf4ff, #faf5ff, #f5f3ff)', border: '2px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(168,85,247,0.3)' : '#c4b5fd') } },
 
@@ -3665,21 +4969,21 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                   var count = o.count || 1;
 
-                  return React.createElement("div", { key: i, className: "flex items-center gap-2 rounded-lg p-2", style: { background: isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.72)' : 'rgba(255,255,255,0.7)', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(139,92,246,0.15)' : '#e9d5ff') } },
+                  return React.createElement("div", { key: i, className: "flex flex-wrap items-center gap-2 rounded-lg p-2", style: { background: isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.72)' : 'rgba(255,255,255,0.7)', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(139,92,246,0.15)' : '#e9d5ff') } },
 
-                    React.createElement("input", { type: "color", value: o.color, 'aria-label': __alloFill(__alloT('stem.probability.a11y_color_for_outcome', 'Color for outcome {value1}'), { value1: (o.label || (i + 1)) }), onChange: function (e) { var co = (d.customOutcomes || customOutcomes).slice(); co[i] = Object.assign({}, co[i], { color: e.target.value }); setProbabilityOutcomes(co); }, className: "w-7 h-7 rounded-full border-0 cursor-pointer flex-shrink-0", style: { borderRadius: '50%' } }),
+                    React.createElement("input", { type: "color", value: o.color, 'aria-label': __alloFill(__alloT('stem.probability.a11y_color_for_outcome', 'Color for outcome {value1}'), { value1: (o.label || (i + 1)) }), onChange: function (e) { var co = (d.customOutcomes || customOutcomes).slice(); co[i] = Object.assign({}, co[i], { color: e.target.value }); setProbabilityOutcomes(co); }, className: "rounded-full border-0 cursor-pointer flex-shrink-0", style: { borderRadius: '50%', width: 44, height: 44 } }),
 
                     React.createElement("input", { type: "text", value: o.label, placeholder: "Color " + (i + 1), 'aria-label': __alloFill(__alloT('stem.probability.a11y_name_for_color', 'Name for color {value1}'), { value1: (i + 1) }), onChange: function (e) { screenOutcomeLabel(e.target.value); var co = (d.customOutcomes || customOutcomes).slice(); co[i] = Object.assign({}, co[i], { label: e.target.value }); setProbabilityOutcomes(co); }, className: "w-20 px-2 py-1 rounded-lg text-sm font-bold flex-shrink-0", style: { border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(139,92,246,0.2)' : '#ddd6fe'), background: isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.72)' : '#fff', color: _text } }),
 
-                    React.createElement("button", { type: 'button', "aria-label": __alloFill(t('stem.probability.a11y_decrease_marble_count', 'Decrease marble count for {value1}'), { value1: (o.label || (t('stem.probability.color_word', 'color') + ' ' + (i + 1))) }), onClick: function () { if (count <= 1) return; var co = (d.customOutcomes || customOutcomes).slice(); co[i] = Object.assign({}, co[i], { count: count - 1 }); setProbabilityOutcomes(co); }, className: "w-7 h-7 rounded-full font-bold text-sm flex-shrink-0 flex items-center justify-center transition-all hover:scale-110", style: { background: '#fecaca', color: '#991b1b' } }, "\u2212"),
+                    React.createElement("button", { type: 'button', "aria-label": __alloFill(t('stem.probability.a11y_decrease_marble_count', 'Decrease marble count for {value1}'), { value1: (o.label || (t('stem.probability.color_word', 'color') + ' ' + (i + 1))) }), onClick: function () { if (count <= 1) return; var co = (d.customOutcomes || customOutcomes).slice(); co[i] = Object.assign({}, co[i], { count: count - 1 }); setProbabilityOutcomes(co); }, className: "rounded-full font-bold text-lg flex-shrink-0 flex items-center justify-center transition-all hover:scale-110", style: { background: '#fecaca', color: '#991b1b', width: 44, height: 44 } }, "\u2212"),
 
                     React.createElement("span", { className: "w-8 text-center text-sm font-black", style: { color: _text } }, count),
 
-                    React.createElement("button", { type: 'button', "aria-label": __alloFill(t('stem.probability.a11y_increase_marble_count', 'Increase marble count for {value1}'), { value1: (o.label || (t('stem.probability.color_word', 'color') + ' ' + (i + 1))) }), onClick: function () { var co = (d.customOutcomes || customOutcomes).slice(); co[i] = Object.assign({}, co[i], { count: count + 1 }); setProbabilityOutcomes(co); }, className: "w-7 h-7 rounded-full font-bold text-sm flex-shrink-0 flex items-center justify-center transition-all hover:scale-110", style: { background: '#bbf7d0', color: '#14532d' } }, "+"),
+                    React.createElement("button", { type: 'button', "aria-label": __alloFill(t('stem.probability.a11y_increase_marble_count', 'Increase marble count for {value1}'), { value1: (o.label || (t('stem.probability.color_word', 'color') + ' ' + (i + 1))) }), onClick: function () { var co = (d.customOutcomes || customOutcomes).slice(); co[i] = Object.assign({}, co[i], { count: count + 1 }); setProbabilityOutcomes(co); }, className: "rounded-full font-bold text-lg flex-shrink-0 flex items-center justify-center transition-all hover:scale-110", style: { background: '#bbf7d0', color: '#14532d', width: 44, height: 44 } }, "+"),
 
                     React.createElement("span", { className: "ml-auto text-[0.6875rem] font-mono", style: { color: isContrast ? '#ffff00' : isDark ? '#a5b4fc' : '#7c3aed' } }, count + '/' + customOutcomes.reduce(function (s, c) { return s + (c.count || 1); }, 0) + ' = ' + ((o.prob || 0) * 100).toFixed(1) + '%'),
 
-                    customOutcomes.length > 2 && React.createElement("button", { type: 'button', "aria-label": __alloFill(__alloT('stem.probability.a11y_remove_marble_color', 'Remove marble color {value1}'), { value1: (o.label || (i + 1)) }), onClick: function () { var co = (d.customOutcomes || customOutcomes).filter(function (_, j) { return j !== i; }); setProbabilityOutcomes(co); }, className: "text-sm font-bold px-1 flex-shrink-0 transition-colors", style: { color: '#f87171' } }, "\u2715")
+                    customOutcomes.length > 2 && React.createElement("button", { type: 'button', "aria-label": __alloFill(__alloT('stem.probability.a11y_remove_marble_color', 'Remove marble color {value1}'), { value1: (o.label || (i + 1)) }), onClick: function () { var co = (d.customOutcomes || customOutcomes).filter(function (_, j) { return j !== i; }); setProbabilityOutcomes(co); }, className: "text-sm font-bold px-1 flex-shrink-0 transition-colors rounded-lg", style: { color: isContrast ? '#ffff00' : isDark ? '#fca5a5' : '#b91c1c', minWidth: 44, minHeight: 44 } }, "\u2715")
 
                   );
 
@@ -3691,87 +4995,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
               // ── SVG Bag Visualization ──
 
-              !customModel.valid && React.createElement("div", { role: "alert", className: "mt-3 px-3 py-2 rounded-lg text-xs font-bold", style: { background: isContrast ? '#000000' : isDark ? 'rgba(239,68,68,0.12)' : '#fef2f2', color: isContrast ? '#ffff00' : isDark ? '#fecaca' : '#b91c1c', border: '1px solid rgba(239,68,68,0.35)' } }, "Marble model not ready: " + customModel.reason),
-
-              React.createElement("div", { className: "mt-4 flex justify-center" },
-
-                React.createElement("div", { style: { position: 'relative', display: 'inline-block', animation: d._mbShaking ? 'mbShake 0.5s ease-in-out' : 'none' } },
-
-                  React.createElement("svg", { role: "img", 'aria-label': __alloFill(__alloT('stem.probability.a11y_marble_bag_containing_marbles_across_colors', 'Marble bag containing {value1} marbles across {value2} colors'), { value1: customOutcomes.reduce(function (s, o) { return s + (o.count || 1); }, 0), value2: customOutcomes.length }), viewBox: "0 0 180 206", width: 180, height: 206, style: { filter: 'drop-shadow(0 4px 12px rgba(139,92,246,0.2))' } },
-                    !isContrast && React.createElement("defs", null,
-                      React.createElement("linearGradient", { id: "prob-bag-fabric", x1: "0%", y1: "0%", x2: "100%", y2: "100%" },
-                        React.createElement("stop", { offset: "0%", stopColor: isDark ? "#4c1d95" : "#ede9fe" }),
-                        React.createElement("stop", { offset: "55%", stopColor: isDark ? "#2e1065" : "#ddd6fe" }),
-                        React.createElement("stop", { offset: "100%", stopColor: isDark ? "#1e1b4b" : "#c4b5fd" })
-                      ),
-                      React.createElement("radialGradient", { id: "prob-marble-gloss", cx: "32%", cy: "28%", r: "65%" },
-                        React.createElement("stop", { offset: "0%", stopColor: "#ffffff", stopOpacity: 0.72 }),
-                        React.createElement("stop", { offset: "42%", stopColor: "#ffffff", stopOpacity: 0.08 }),
-                        React.createElement("stop", { offset: "100%", stopColor: "#0f172a", stopOpacity: 0.42 })
-                      )
-                    ),
-                    // Grounded contact shadow beneath bag
-                    !isContrast && React.createElement("ellipse", { cx: 90, cy: 199, rx: 66, ry: 5, fill: isDark ? "rgba(0,0,0,0.48)" : "rgba(76,29,149,0.16)" }),
-
-                    // Bag body
-                    React.createElement("path", { d: "M30 60 Q20 60 15 80 L10 170 Q10 195 40 195 L140 195 Q170 195 170 170 L165 80 Q160 60 150 60 Z", fill: isContrast ? '#2d1b69' : 'url(#prob-bag-fabric)', stroke: isContrast ? '#00ff00' : isDark ? '#a78bfa' : '#8b5cf6', strokeWidth: 2.5 }),
-                    // Subtle bag stitch contour
-                    !isContrast && React.createElement("path", { d: "M34 68 L22 168 Q22 186 44 186 L136 186 Q158 186 158 168 L146 68", fill: "none", stroke: isDark ? "rgba(196,181,253,0.22)" : "rgba(109,40,217,0.18)", strokeWidth: 1.2, strokeDasharray: "4 4" }),
-
-                    // Bag opening / drawstring
-                    React.createElement("path", { d: "M30 60 Q55 45 90 45 Q125 45 150 60", fill: "none", stroke: isContrast ? '#ffff00' : isDark ? '#a78bfa' : '#7c3aed', strokeWidth: 2, strokeDasharray: "4 3" }),
-
-                    // Drawstring knot
-                    React.createElement("ellipse", { cx: 90, cy: 48, rx: 8, ry: 5, fill: isContrast ? '#ffff00' : isDark ? '#a78bfa' : '#7c3aed' }),
-
-                    // Bag label
-                    React.createElement("text", { x: 90, y: 32, textAnchor: "middle", style: { fontSize: '10px', fontWeight: 'bold', fill: isContrast ? '#ffff00' : isDark ? '#c4b5fd' : '#6d28d9' } }, customOutcomes.reduce(function (s, o) { return s + (o.count || 1); }, 0) + ' marbles'),
-
-                    // Glossy 3D-shaded glass marbles inside bag
-                    (function () {
-
-                      var allMarbles = []; customOutcomes.forEach(function (o) { for (var _mj = 0; _mj < Math.min(o.count || 1, 15); _mj++) allMarbles.push(o.color); });
-
-                      var positions = [];
-
-                      var cols = Math.ceil(Math.sqrt(allMarbles.length));
-
-                      for (var _mk = 0; _mk < Math.min(allMarbles.length, 50); _mk++) {
-
-                        var row = Math.floor(_mk / cols), col = _mk % cols;
-
-                        var px = 40 + col * 20 + (row % 2 ? 10 : 0) + (Math.sin(_mk * 7.3) * 4);
-
-                        var py = 90 + row * 20 + (Math.cos(_mk * 5.1) * 3);
-
-                        if (px > 150) px = 40 + (px % 110); if (py > 185) py = 90 + (py % 95);
-
-                        positions.push({ x: px, y: py, color: allMarbles[_mk] });
-
-                      }
-
-                      return positions.map(function (p, idx) {
-
-                        return React.createElement("g", { key: idx },
-                          !isContrast && React.createElement("ellipse", { cx: p.x + 1.2, cy: p.y + 6.5, rx: 6.5, ry: 2.6, fill: "rgba(15,23,42,0.28)" }),
-                          React.createElement("circle", { cx: p.x, cy: p.y, r: 8, fill: p.color, stroke: 'rgba(0,0,0,0.2)', strokeWidth: 0.6 }),
-                          !isContrast && React.createElement("circle", { cx: p.x, cy: p.y, r: 8, fill: "url(#prob-marble-gloss)" }),
-                          React.createElement("circle", { cx: p.x - 2.6, cy: p.y - 2.6, r: 2.4, fill: 'rgba(255,255,255,0.72)' })
-                        );
-
-                      });
-
-                    })()
-
-                  ),
-
-                  // CSS animation style
-
-                  React.createElement("style", null, t('stem.probability.keyframes_mbshake_0_100_transform_rota', '@keyframes mbShake { 0%,100% { transform: rotate(0deg); } 15% { transform: rotate(-8deg); } 30% { transform: rotate(8deg); } 45% { transform: rotate(-5deg); } 60% { transform: rotate(5deg); } 75% { transform: rotate(-2deg); } }'))
-
-                )
-
-              )
+              !customModel.valid && React.createElement("div", { role: "alert", className: "mt-3 px-3 py-2 rounded-lg text-xs font-bold", style: { background: isContrast ? '#000000' : isDark ? 'rgba(239,68,68,0.12)' : '#fef2f2', color: isContrast ? '#ffff00' : isDark ? '#fecaca' : '#b91c1c', border: '1px solid rgba(239,68,68,0.35)' } }, "Marble model not ready: " + customModel.reason)
 
             ),
 
@@ -4059,40 +5283,77 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                 var isFinal = m.stage === 'reveal' && m.finalChoice === idx;
                 var isWinDoor = m.stage === 'reveal' && m.prizeDoor === idx;
                 var showOpen = isRevealed || (m.stage === 'reveal');
-                // Door color/state
-                var bg, label, emoji;
-                if (showOpen) {
-                  if (idx === m.prizeDoor) { bg = 'linear-gradient(180deg, #fef3c7, #fbbf24)'; emoji = '🚗'; label = 'Prize!'; }
-                  else { bg = 'linear-gradient(180deg, #e5e7eb, #9ca3af)'; emoji = '🐐'; label = 'Goat'; }
-                } else {
-                  bg = isPicked ? 'linear-gradient(180deg, #c4b5fd, #8b5cf6)' : 'linear-gradient(180deg, #a5b4fc, #6366f1)';
-                  emoji = '🚪'; label = 'Door ' + (idx + 1);
-                }
+                // A drawn door (visuals pass 2026-11-29; it used to be an emoji on a colored
+                // card). What is behind a door is only put in the page once that door is
+                // open, so a closed door cannot be peeked at. The leaf swings by a CSS
+                // transition, which the tool's reduced-motion rule turns off.
+                var label = showOpen ? (idx === m.prizeDoor ? 'Prize!' : 'Goat') : 'Door ' + (idx + 1);
                 var clickable = m.stage === 'pick';
-                var borderColor = isFinal ? (m.won ? '#16a34a' : '#dc2626') : isPicked ? '#7c3aed' : '#475569';
+                var borderColor = isFinal ? (m.won ? '#16a34a' : '#dc2626') : isPicked ? (isContrast ? '#ffff00' : '#c4b5fd') : (isContrast ? '#ffffff' : '#1e1b4b');
+                var wood = isContrast ? '#000000' : isPicked ? '#c2410c' : '#b45309';
+                var woodDark = isContrast ? '#ffff00' : '#7c2d12';
+                var behind = null;
+                if (showOpen && idx === m.prizeDoor) {
+                  var starPts = [];
+                  for (var sp = 0; sp < 10; sp++) { var sr = sp % 2 ? 10 : 24, sa = (sp * 36 - 90) * Math.PI / 180; starPts.push((55 + sr * Math.cos(sa)).toFixed(1) + ',' + (66 + sr * Math.sin(sa)).toFixed(1)); }
+                  behind = React.createElement('g', { key: 'prize' },
+                    React.createElement('circle', { cx: 55, cy: 66, r: 32, fill: isContrast ? '#000000' : '#422006', stroke: '#fbbf24', strokeWidth: 2 }),
+                    React.createElement('polygon', { points: starPts.join(' '), fill: '#fbbf24', stroke: '#fef3c7', strokeWidth: 1.5, strokeLinejoin: 'round' })
+                  );
+                } else if (showOpen) {
+                  behind = React.createElement('g', { key: 'goat' },
+                    React.createElement('path', { d: 'M46 50 Q36 28 50 24', fill: 'none', stroke: '#e2e8f0', strokeWidth: 4.5, strokeLinecap: 'round' }),
+                    React.createElement('path', { d: 'M64 50 Q74 28 60 24', fill: 'none', stroke: '#e2e8f0', strokeWidth: 4.5, strokeLinecap: 'round' }),
+                    React.createElement('ellipse', { cx: 36, cy: 60, rx: 9, ry: 4.5, fill: '#cbd5e1', transform: 'rotate(-18 36 60)' }),
+                    React.createElement('ellipse', { cx: 74, cy: 60, rx: 9, ry: 4.5, fill: '#cbd5e1', transform: 'rotate(18 74 60)' }),
+                    React.createElement('polygon', { points: '49,92 61,92 55,108', fill: '#cbd5e1' }),
+                    React.createElement('ellipse', { cx: 55, cy: 70, rx: 16, ry: 21, fill: '#f8fafc', stroke: '#94a3b8', strokeWidth: 1.2 }),
+                    React.createElement('ellipse', { cx: 55, cy: 84, rx: 10, ry: 8, fill: '#e2e8f0' }),
+                    React.createElement('circle', { cx: 48, cy: 66, r: 2.6, fill: '#0f172a' }),
+                    React.createElement('circle', { cx: 62, cy: 66, r: 2.6, fill: '#0f172a' }),
+                    React.createElement('path', { d: 'M52 82 L58 82 L55 86 Z', fill: '#475569' })
+                  );
+                }
                 return React.createElement('button', { type: 'button',
                   key: 'door-' + idx,
                   onClick: clickable ? function() { pickDoor(idx); } : null,
                   disabled: !clickable && m.stage !== 'reveal',
                   'aria-label': 'Door ' + (idx + 1) + (isPicked ? ', your pick' : '') + (isRevealed ? ', revealed as a goat' : '') + (isFinal ? (m.won ? ', your final choice — you won!' : ', your final choice — you lost') : ''),
-                  className: 'relative flex flex-col items-center justify-center rounded-xl transition-transform ' + (clickable ? 'hover:scale-105 cursor-pointer' : 'cursor-default'),
+                  className: 'relative rounded-xl transition-transform ' + (clickable ? 'hover:scale-105 cursor-pointer' : 'cursor-default'),
                   style: {
-                    width: '110px', height: '170px', background: bg,
+                    width: '110px', maxWidth: '30%', padding: 0, lineHeight: 0, background: 'transparent',
                     border: '4px solid ' + borderColor,
-                    boxShadow: isFinal ? '0 0 24px ' + (m.won ? 'rgba(34,197,94,0.6)' : 'rgba(220,38,38,0.6)') : '0 6px 12px rgba(0,0,0,0.15)'
+                    boxShadow: isFinal ? '0 0 24px ' + (m.won ? 'rgba(34,197,94,0.6)' : 'rgba(220,38,38,0.6)') : '0 6px 12px rgba(0,0,0,0.25)'
                   }
                 },
-                  React.createElement('div', { style: { fontSize: '52px', lineHeight: 1 } }, emoji),
-                  React.createElement('div', { style: { marginTop: '8px', fontSize: '13px', fontWeight: 700, color: '#0f172a', textShadow: '0 1px 2px rgba(255,255,255,0.7)' } }, label),
-                  isPicked && !isFinal && React.createElement('div', { style: { position: 'absolute', top: '-12px', right: '-8px', background: '#7c3aed', color: '#fff', padding: '2px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: 800 } }, t('stem.probability.your_pick', 'YOUR PICK')),
-                  isFinal && React.createElement('div', { style: { position: 'absolute', top: '-12px', right: '-8px', background: m.won ? '#16a34a' : '#dc2626', color: '#fff', padding: '2px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: 800 } }, m.won ? 'WIN ✓' : 'LOSS ✗')
+                  React.createElement('svg', { viewBox: '0 0 110 166', width: '100%', 'aria-hidden': 'true', focusable: 'false', style: { display: 'block', borderRadius: 8 } },
+                    // doorway (what you see when the door is open)
+                    React.createElement('rect', { x: 0, y: 0, width: 110, height: 166, fill: isContrast ? '#000000' : '#0f172a' }),
+                    behind,
+                    // the door leaf: hinged on the left, swings nearly edge-on when open
+                    React.createElement('g', { style: { transformOrigin: '0px 83px', transform: showOpen ? 'scaleX(0.14)' : 'scaleX(1)', transition: 'transform 0.45s ease' } },
+                      React.createElement('rect', { x: 0, y: 0, width: 110, height: 166, fill: wood, stroke: woodDark, strokeWidth: 3 }),
+                      React.createElement('rect', { x: 14, y: 46, width: 82, height: 46, rx: 4, fill: 'none', stroke: woodDark, strokeWidth: 2.5 }),
+                      React.createElement('rect', { x: 14, y: 102, width: 82, height: 50, rx: 4, fill: 'none', stroke: woodDark, strokeWidth: 2.5 }),
+                      React.createElement('circle', { cx: 92, cy: 97, r: 5, fill: '#fbbf24', stroke: woodDark, strokeWidth: 1.5 }),
+                      React.createElement('circle', { cx: 55, cy: 24, r: 15, fill: isContrast ? '#000000' : '#fef3c7', stroke: woodDark, strokeWidth: 2 }),
+                      React.createElement('text', { x: 55, y: 31, textAnchor: 'middle', fill: isContrast ? '#ffffff' : '#7c2d12', style: { fontSize: '20px', fontWeight: 900 } }, String(idx + 1))
+                    ),
+                    // name plate along the bottom: readable on the wood and on the open doorway
+                    React.createElement('rect', { x: 22, y: 134, width: 82, height: 24, rx: 6, fill: isContrast ? '#000000' : 'rgba(15,23,42,0.86)', stroke: isContrast ? '#ffffff' : 'rgba(255,255,255,0.5)', strokeWidth: 1 }),
+                    React.createElement('text', { x: 63, y: 151, textAnchor: 'middle', fill: '#ffffff', style: { fontSize: '15px', fontWeight: 800 } }, label)
+                  ),
+                  isPicked && !isFinal && React.createElement('div', { style: { position: 'absolute', top: '-12px', right: '-8px', background: '#7c3aed', color: '#fff', padding: '2px 8px', borderRadius: '10px', fontSize: '12px', lineHeight: 1.4, fontWeight: 800, whiteSpace: 'nowrap' } }, t('stem.probability.your_pick', 'YOUR PICK')),
+                  isFinal && React.createElement('div', { style: { position: 'absolute', top: '-12px', right: '-8px', background: m.won ? '#16a34a' : '#dc2626', color: '#fff', padding: '2px 8px', borderRadius: '10px', fontSize: '12px', lineHeight: 1.4, fontWeight: 800, whiteSpace: 'nowrap' } }, m.won ? 'WIN ✓' : 'LOSS ✗')
                 );
               }
 
-              return React.createElement('div', { className: 'rounded-xl p-4 mb-4', style: { background: 'linear-gradient(135deg, #312e81 0%, #6366f1 100%)', color: 'white' } },
+              // Indigo stage on the light theme (its lighter end darkened so the pale
+              // captions read); the theme's own card in dark; black in high contrast.
+              return React.createElement('div', { 'data-probability-monty': 'true', className: 'rounded-xl p-4 mb-4', style: { background: isContrast ? '#000000' : isDark ? _cardBg : 'linear-gradient(135deg, #312e81 0%, #4338ca 100%)', color: '#ffffff', border: isContrast ? '2px solid #00ff00' : isDark ? '1px solid ' + _border : 'none' } },
                 React.createElement('div', { className: 'text-center mb-3' },
                   React.createElement('div', { className: 'text-lg font-bold' }, t('stem.probability.the_monty_hall_problem', '🚪 The Monty Hall Problem')),
-                  React.createElement('div', { className: 'text-[0.6875rem] text-indigo-100 mt-1 italic max-w-xl mx-auto' }, t('stem.probability.behind_one_door_a_prize_behind_two_goa', 'Behind one door: a prize. Behind two: goats. Pick a door, the host opens a goat-door, then you choose: stay or switch?'))
+                  React.createElement('div', { className: 'text-xs text-indigo-100 mt-1 italic max-w-xl mx-auto' }, t('stem.probability.behind_one_door_a_prize_behind_two_goa', 'Behind one door: a prize. Behind two: goats. Pick a door, the host opens a goat-door, then you choose: stay or switch?'))
                 ),
                 // Stage instruction
                 React.createElement('div', { className: 'text-center mb-3 text-sm font-bold' },
@@ -4150,14 +5411,15 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                     return slots;
                   }
                   return React.createElement('div', { className: 'rounded-lg p-3 bg-white/10 border border-white/20' },
-                    React.createElement('div', { className: 'text-[0.625rem] font-bold uppercase tracking-wider text-indigo-100 mb-2 text-center' }, t('stem.probability.strategy_win_rates', '📊 Strategy Win Rates')),
+                    React.createElement('div', { className: 'text-xs font-bold uppercase tracking-wider text-indigo-100 mb-2 text-center' }, t('stem.probability.strategy_win_rates', '📊 Strategy Win Rates')),
                     React.createElement('div', { className: 'grid grid-cols-2 gap-3 text-center' },
                       React.createElement('div', null,
                         React.createElement('div', { className: 'text-xs font-bold text-slate-200' }, t('stem.probability.stay_2', '🛡 Stay')),
                         React.createElement('div', { className: 'text-2xl font-bold mt-1', style: { color: stayPct >= 50 ? '#fde047' : '#fff' } }, stayPct + '%'),
-                        React.createElement('div', { className: 'text-[0.625rem] text-indigo-200' }, ms.stayWins + ' wins / ' + ms.stayN + ' trials'),
-                        React.createElement('div', { className: 'w-full h-2 rounded-full bg-black/30 overflow-hidden mt-1' },
-                          React.createElement('div', { className: 'h-full bg-slate-300', style: { width: stayPct + '%' } })
+                        React.createElement('div', { className: 'text-xs text-indigo-200' }, ms.stayWins + ' wins / ' + ms.stayN + ' trials'),
+                        React.createElement('div', { className: 'w-full h-2 rounded-full bg-black/30 overflow-hidden mt-1', style: isContrast ? { border: '1px solid #ffffff', height: 10 } : null },
+                          // Inline inks: the high-contrast host rule turns .bg-slate-300 near-black.
+                          React.createElement('div', { className: 'h-full', style: { width: stayPct + '%', background: isContrast ? '#ffffff' : '#cbd5e1' } })
                         ),
                         // Outcome strip — last 20 manual plays of this strategy
                         React.createElement('div', { className: 'mt-2', role: 'img', 'aria-label': stripLabel('Stay', strip.stay || []) },
@@ -4167,19 +5429,19 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                       React.createElement('div', null,
                         React.createElement('div', { className: 'text-xs font-bold text-amber-200' }, t('stem.probability.switch_2', '🔄 Switch')),
                         React.createElement('div', { className: 'text-2xl font-bold mt-1', style: { color: switchPct >= 50 ? '#fde047' : '#fff' } }, switchPct + '%'),
-                        React.createElement('div', { className: 'text-[0.625rem] text-amber-100' }, ms.switchWins + ' wins / ' + ms.switchN + ' trials'),
-                        React.createElement('div', { className: 'w-full h-2 rounded-full bg-black/30 overflow-hidden mt-1' },
-                          React.createElement('div', { className: 'h-full bg-amber-400', style: { width: switchPct + '%' } })
+                        React.createElement('div', { className: 'text-xs text-amber-100' }, ms.switchWins + ' wins / ' + ms.switchN + ' trials'),
+                        React.createElement('div', { className: 'w-full h-2 rounded-full bg-black/30 overflow-hidden mt-1', style: isContrast ? { border: '1px solid #ffffff', height: 10 } : null },
+                          React.createElement('div', { className: 'h-full', style: { width: switchPct + '%', background: isContrast ? '#ffff00' : '#fbbf24' } })
                         ),
                         React.createElement('div', { className: 'mt-2', role: 'img', 'aria-label': stripLabel('Switch', strip.switch || []) },
                           renderStrip(strip.switch || [], '#fbbf24')
                         )
                       )
                     ),
-                    ((strip.stay || []).length > 0 || (strip.switch || []).length > 0) && React.createElement('div', { className: 'text-[0.625rem] text-center mt-2 italic text-indigo-200' },
+                    ((strip.stay || []).length > 0 || (strip.switch || []).length > 0) && React.createElement('div', { className: 'text-xs text-center mt-2 italic text-indigo-200' },
                       t('stem.probability.outcome_strips_show_your_last_20_manua', 'Outcome strips show your last 20 manual plays — green = win, red = loss. Visible streaks tell you what randomness actually feels like.')
                     ),
-                    (ms.stayN + ms.switchN) >= 30 && React.createElement('div', { className: 'text-[0.625rem] text-center mt-2 italic text-indigo-100' },
+                    (ms.stayN + ms.switchN) >= 30 && React.createElement('div', { className: 'text-xs text-center mt-2 italic text-indigo-100' },
                       t('stem.probability.math_says_stay_wins_1_3_33_switch_wins', 'Math says: Stay wins ≈ 1/3 (33%). Switch wins ≈ 2/3 (67%). With enough trials, the math wins out.')
                     )
                   );
@@ -4190,12 +5452,12 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                     return React.createElement('button', { type: 'button',
                       key: 'auto-' + n,
                       onClick: function() { autoRun(n); },
-                      className: 'px-3 py-1.5 rounded-md text-[0.6875rem] font-bold bg-white/15 hover:bg-white/25 text-white focus:ring-2 focus:ring-white focus:outline-none',
+                      className: 'px-3 py-1.5 rounded-md text-xs font-bold bg-white/15 hover:bg-white/25 text-white focus:ring-2 focus:ring-white focus:outline-none', style: { minHeight: 44 },
                       'aria-label': __alloFill(__alloT('stem.probability.a11y_simulate_rounds_of_each_strategy', 'Simulate {value1} rounds of each strategy'), { value1: n })}, '⚡ +' + n + ' of each');
                   }),
                   (ms.stayN > 0 || ms.switchN > 0) && React.createElement('button', { type: 'button',
                     onClick: resetStats,
-                    className: 'px-3 py-1.5 rounded-md text-[0.6875rem] font-bold bg-rose-500/30 hover:bg-rose-500/50 text-rose-100 ml-auto'
+                    className: 'px-3 py-1.5 rounded-md text-xs font-bold bg-rose-500/30 hover:bg-rose-500/50 text-rose-100 ml-auto', style: { minHeight: 44 }
                   }, t('stem.probability.reset_stats', '↻ Reset stats'))
                 )
               );
@@ -4423,9 +5685,10 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                     x: barX + 1, y: barY, width: Math.max(2, colW - 6), height: 2,
                     fill: '#ffffff', opacity: 0.5, rx: 1
                   }),
-                  count > 0 && React.createElement('text', {
-                    x: barX + (colW - 4) / 2, y: barY - 2.5,
-                    fill: isContrast ? '#ffff00' : '#e2e8f0', fontSize: 9, textAnchor: 'middle', fontWeight: 'bold'
+                  // 14 units reads at 12 px on a phone; a count too wide for its bin is left to the label.
+                  count > 0 && String(count).length * 8.4 <= colW && React.createElement('text', {
+                    x: barX + (colW - 4) / 2, y: barY - 3,
+                    fill: isContrast ? '#ffff00' : '#e2e8f0', fontSize: 14, textAnchor: 'middle', fontWeight: 'bold'
                   }, count)
                 );
               });
@@ -4468,15 +5731,15 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               return React.createElement('div', { className: 'rounded-xl p-4 mb-4', style: { background: isContrast ? '#000000' : 'linear-gradient(135deg, #0c4a6e 0%, #155e75 100%)', color: 'white', border: isContrast ? '2px solid #00ff00' : 'none' } },
                 React.createElement('div', { className: 'text-center mb-3' },
                   React.createElement('div', { className: 'text-lg font-bold' }, t('stem.probability.the_galton_board', '⚙️ The Galton Board')),
-                  React.createElement('div', { className: 'text-[0.6875rem] text-cyan-100 mt-1 italic max-w-xl mx-auto' }, t('stem.probability.drop_balls_through_a_peg_grid_each_peg', 'Drop balls through a peg grid. Each peg deflects 50/50 left or right. After enough balls, the histogram becomes a bell curve — the Central Limit Theorem in action.'))
+                  React.createElement('div', { className: 'text-xs text-cyan-100 mt-1 italic max-w-xl mx-auto' }, t('stem.probability.drop_balls_through_a_peg_grid_each_peg', 'Drop balls through a peg grid. Each peg deflects 50/50 left or right. After enough balls, the histogram becomes a bell curve — the Central Limit Theorem in action.'))
                 ),
                 // SVG board
                 React.createElement('div', { className: 'flex justify-center mb-3' },
                   React.createElement('svg', {
                     viewBox: '0 0 ' + svgW + ' ' + svgH,
-                    width: svgW, height: svgH,
-                    style: { background: isContrast ? '#000000' : 'rgba(2,6,23,0.34)', borderRadius: 10, border: isContrast ? '1px solid #ffff00' : '1px solid rgba(103,232,249,0.22)' },
-                    'aria-label': __alloFill(__alloT('stem.probability.a11y_galton_board_with_peg_rows_and_histogram_bins_b', 'Galton board with {value1} peg rows and {value2} histogram bins below'), { value1: GB_ROWS, value2: GB_BINS })},
+                    width: '100%',
+                    style: { display: 'block', maxWidth: svgW, height: 'auto', background: isContrast ? '#000000' : 'rgba(2,6,23,0.34)', borderRadius: 10, border: isContrast ? '1px solid #ffff00' : '1px solid rgba(103,232,249,0.22)' },
+                    'aria-label': __alloFill(__alloT('stem.probability.a11y_galton_board_with_peg_rows_and_histogram_bins_b', 'Galton board with {value1} peg rows and {value2} histogram bins below'), { value1: GB_ROWS, value2: GB_BINS }) + (totalDropped > 0 ? ' ' + __alloFill(t('stem.probability.a11y_galton_bin_counts', 'Balls in each bin, left to right: {value1}.'), { value1: bins.join(', ') }) : ''), role: 'img' },
                     !isContrast && React.createElement('defs', null,
                       React.createElement('linearGradient', { id: 'gb-board-bg', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
                         React.createElement('stop', { offset: '0%', stopColor: '#082f49' }),
@@ -4555,28 +5818,31 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                       return React.createElement('text', {
                         key: 'lbl-' + idx,
                         x: idx * colW + colW / 2, y: svgH - 6,
-                        fill: isContrast ? '#ffffff' : 'rgba(226,232,240,0.68)', fontSize: 8, textAnchor: 'middle'
+                        fill: isContrast ? '#ffffff' : '#cbd5e1', fontSize: 14, fontWeight: 700, textAnchor: 'middle'
                       }, idx);
                     })
                   )
                 ),
+                // The bar colors carry a verdict, so say what they mean (thresholds as in `bars` above).
+                totalDropped >= 30 && React.createElement('p', { className: 'text-xs text-center mb-2 px-2', style: { color: isContrast ? '#ffff00' : '#e0f2fe' } },
+                  t('stem.probability.galton_bar_key', 'Bar colors: green = within 15% of the expected count, amber = within 40%, red = further off, gray = a bin that expects less than half a ball.')),
                 // Stats row — empirical vs theoretical
                 React.createElement('div', { className: 'grid grid-cols-2 gap-3 mb-3 px-2' },
                   React.createElement('div', { className: 'rounded-lg p-2 bg-white/10 text-center' },
-                    React.createElement('div', { className: 'text-[0.625rem] font-bold text-cyan-100 uppercase tracking-wider' }, t('stem.probability.empirical_your_drops', 'Empirical (your drops)')),
+                    React.createElement('div', { className: 'text-xs font-bold text-cyan-100 uppercase tracking-wider' }, t('stem.probability.empirical_your_drops', 'Empirical (your drops)')),
                     totalDropped === 0
                       ? React.createElement('div', { className: 'text-[0.75rem] text-cyan-200 italic mt-1' }, t('stem.probability.drop_balls_to_see', 'Drop balls to see…'))
                       : [
-                          React.createElement('div', { key: 'em-n', className: 'text-[0.6875rem] mt-1' }, totalDropped + ' ball' + (totalDropped !== 1 ? 's' : '') + ' dropped'),
-                          React.createElement('div', { key: 'em-m', className: 'text-[0.6875rem]' }, 'mean ≈ ' + mean.toFixed(2)),
-                          React.createElement('div', { key: 'em-sd', className: 'text-[0.6875rem]' }, 'std dev ≈ ' + stdDev.toFixed(2))
+                          React.createElement('div', { key: 'em-n', className: 'text-xs mt-1' }, totalDropped + ' ball' + (totalDropped !== 1 ? 's' : '') + ' dropped'),
+                          React.createElement('div', { key: 'em-m', className: 'text-xs' }, 'mean ≈ ' + mean.toFixed(2)),
+                          React.createElement('div', { key: 'em-sd', className: 'text-xs' }, 'std dev ≈ ' + stdDev.toFixed(2))
                         ]
                   ),
                   React.createElement('div', { className: 'rounded-lg p-2 bg-amber-400/15 border border-amber-400/30 text-center' },
-                    React.createElement('div', { className: 'text-[0.625rem] font-bold text-amber-200 uppercase tracking-wider' }, t('stem.probability.theoretical_math', 'Theoretical (math)')),
-                    React.createElement('div', { className: 'text-[0.6875rem] mt-1 text-amber-100' }, 'Binomial(' + GB_ROWS + ', 0.5)'),
-                    React.createElement('div', { className: 'text-[0.6875rem] text-amber-100' }, 'mean = ' + theoryMean.toFixed(2)),
-                    React.createElement('div', { className: 'text-[0.6875rem] text-amber-100' }, 'std dev = ' + theoryStdDev.toFixed(2))
+                    React.createElement('div', { className: 'text-xs font-bold text-amber-200 uppercase tracking-wider' }, t('stem.probability.theoretical_math', 'Theoretical (math)')),
+                    React.createElement('div', { className: 'text-xs mt-1 text-amber-100' }, 'Binomial(' + GB_ROWS + ', 0.5)'),
+                    React.createElement('div', { className: 'text-xs text-amber-100' }, 'mean = ' + theoryMean.toFixed(2)),
+                    React.createElement('div', { className: 'text-xs text-amber-100' }, 'std dev = ' + theoryStdDev.toFixed(2))
                   )
                 ),
                 // Drop controls
@@ -4594,7 +5860,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                     className: 'px-3 py-2 rounded-lg text-[0.75rem] font-bold bg-rose-500/30 hover:bg-rose-500/50 text-rose-100 focus:ring-2 focus:ring-white focus:outline-none'
                   }, t('stem.probability.reset', '↻ Reset'))
                 ),
-                totalDropped >= 50 && React.createElement('div', { className: 'text-[0.625rem] text-center mt-3 italic text-amber-100' },
+                totalDropped >= 50 && React.createElement('div', { className: 'text-xs text-center mt-3 italic text-amber-100' },
                   t('stem.probability.gold_dashed_line_theoretical_normal_cu', '⬆ Gold dashed line: theoretical normal curve. Your empirical bars should hug it more closely with more drops.')
                 )
               );
@@ -4687,9 +5953,9 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
               function stat(label, value, sub) {
                 return h('div', { style: statBox },
-                  h('div', { className: 'text-[0.625rem] font-bold uppercase tracking-wider', style: { color: head } }, label),
+                  h('div', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: head } }, label),
                   h('div', { className: 'text-lg font-black font-mono', style: { color: body } }, value),
-                  sub ? h('div', { className: 'text-[0.625rem]', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' : '#475569' } }, sub) : null
+                  sub ? h('div', { className: 'text-xs', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' : '#475569' } }, sub) : null
                 );
               }
 
@@ -4747,7 +6013,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                             'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown Plus Minus',
                             style: { outlineOffset: '2px' }
                           }),
-                          h('div', { className: 'text-[0.625rem] text-center py-1', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' : '#475569' } },
+                          h('div', { className: 'text-xs text-center py-1', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' : '#475569' } },
                             t('stem.probability.volume3d_drag', 'Drag to rotate · scroll to zoom · or focus the view and use arrow keys, + and −'))
                         )
                       : engine === 'webgl-lost'
@@ -4783,8 +6049,8 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                       ? stat(t('stem.probability.volume3d_exact', 'Exact volume'), sh.exact.toFixed(4),
                           total > 0 ? 'off by ' + Math.abs(vol - sh.exact).toFixed(4) + ' (' + (Math.abs(vol - sh.exact) / sh.exact * 100).toFixed(2) + '%)' : sh.formula)
                       : h('div', { style: Object.assign({}, statBox, { borderColor: isContrast ? '#00ff00' : isDark ? 'rgba(52,211,153,0.5)' : '#6ee7b7' }) },
-                          h('div', { className: 'text-[0.625rem] font-bold uppercase tracking-wider', style: { color: head } }, t('stem.probability.volume3d_no_formula', '* No volume formula')),
-                          h('div', { className: 'text-[0.6875rem] leading-snug', style: { color: body } },
+                          h('div', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: head } }, t('stem.probability.volume3d_no_formula', '* No volume formula')),
+                          h('div', { className: 'text-xs leading-snug', style: { color: body } },
                             t('stem.probability.volume3d_no_formula_body', 'This lumpy solid isn’t in any textbook, so there is nothing to check the darts against. The estimate above is not an approximation of a known answer — it IS the answer, and the 95% range is how precisely you know it. Throw more darts to narrow it.')))
                   )
                 ),
@@ -4800,22 +6066,22 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                   }),
                   h('button', { type: 'button', onClick: resetDarts, className: 'px-3 py-1.5 rounded-lg text-xs font-semibold border',
                     style: { color: body, borderColor: isContrast ? '#00ff00' : isDark ? 'rgba(100,116,139,0.5)' : '#cbd5e1' } }, t('stem.probability.volume3d_reset', '↺ Reset')),
-                  h('label', { className: 'flex items-center gap-1 text-[0.6875rem] font-bold cursor-pointer ml-auto', style: { color: body } },
+                  h('label', { className: 'flex items-center gap-1 text-xs font-bold cursor-pointer ml-auto', style: { color: body } },
                     h('input', { type: 'checkbox', checked: showMiss, onChange: function(e) { upd('v3ShowMiss', e.target.checked); }, className: 'w-3 h-3' }),
                     t('stem.probability.volume3d_show_misses', 'show misses')),
-                  cloud.length >= 2400 * 4 && h('span', { className: 'text-[0.625rem] italic w-full', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' : '#475569' } },
+                  cloud.length >= 2400 * 4 && h('span', { className: 'text-xs italic w-full', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' : '#475569' } },
                     t('stem.probability.volume3d_cloud_cap', 'The picture shows the most recent 2,400 darts so it stays readable — every dart still counts toward the numbers.'))
                 ),
 
                 // ── The dimension insight (sphere only) ──
-                shapeId === 'sphere' && h('div', { className: 'mt-3 p-2 rounded text-[0.6875rem] leading-relaxed',
+                shapeId === 'sphere' && h('div', { className: 'mt-3 p-2 rounded text-xs leading-relaxed',
                   style: { background: isContrast ? '#000000' : isDark ? 'rgba(56,189,248,0.08)' : '#ffffff', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(56,189,248,0.3)' : '#bae6fd'), color: body } },
                   h('span', { className: 'font-black' }, t('stem.probability.volume3d_dim_head', 'Why does the sphere catch so few? ')),
                   t('stem.probability.volume3d_dim_body', 'A circle fills 78.5% of its square (π⁄4). A sphere fills only 52.4% of its cube (π⁄6). Same shape, same snug fit — but a cube has 8 corners to a square’s 4, and corners are where the round thing isn’t. Keep adding dimensions and the ball all but vanishes: in 10D it catches about 1 dart in 400.'),
                   sh.piFactor && total > 0 ? h('div', { className: 'mt-1 font-mono' },
                     'π ≈ ' + sh.piFactor + ' × ' + ratio.toFixed(4) + ' = ' + (sh.piFactor * ratio).toFixed(4)) : null
                 ),
-                shapeId !== 'sphere' && sh.piFactor && total > 0 && h('div', { className: 'mt-3 p-2 rounded text-[0.6875rem] font-mono',
+                shapeId !== 'sphere' && sh.piFactor && total > 0 && h('div', { className: 'mt-3 p-2 rounded text-xs font-mono',
                   style: { background: isContrast ? '#000000' : isDark ? 'rgba(56,189,248,0.08)' : '#ffffff', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(56,189,248,0.3)' : '#bae6fd'), color: body } },
                   sh.formula + '  →  π ≈ ' + sh.piFactor + ' × ' + ratio.toFixed(4) + ' = ' + (sh.piFactor * ratio).toFixed(4))
               );
@@ -4825,15 +6091,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
               var _bn = d.birthdayN || 23;
 
-              var _bprob = (function(n) {
-
-                var p = 1;
-
-                for (var _bi = 0; _bi < n && _bi < 365; _bi++) p *= (365 - _bi) / 365;
-
-                return 1 - p;
-
-              })(_bn);
+              var _bprob = probBirthdayP(_bn);
 
               var _bpct = (_bprob * 100).toFixed(1);
 
@@ -4885,6 +6143,9 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                 ),
 
+                // The chance for every room size, from the same function as the number above.
+                probBirthdayChart(React, _bn, { isDark: isDark, isContrast: isContrast }),
+
                 React.createElement("div", { className: "flex flex-wrap gap-1.5 mb-3 justify-center" },
 
                   [10, 23, 30, 50, 57].map(function(mn) {
@@ -4893,7 +6154,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                     for (var _mk = 0; _mk < mn && _mk < 365; _mk++) mpb *= (365 - _mk) / 365;
 
-                    return React.createElement("button", { type: 'button', "aria-label": __alloFill(__alloT('stem.probability.a11y_set_group_size_to_people', 'Set group size to {value1} people'), { value1: mn }), key: mn, onClick: function() { upd('birthdayN', mn); }, className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all", style: { background: _bn === mn ? '#b45309' : (isContrast ? '#000000' : isDark ? 'rgba(251,191,36,0.1)' :'#fef9c3'), color: _bn === mn ? '#fff' : (isContrast ? '#ffff00' : isDark ? '#fbbf24' :'#92400e'), border: '1px solid '+(isContrast ? '#ffff00' : isDark ? 'rgba(251,191,36,0.2)' :'#fde68a'), boxShadow: _bn === mn ? '0 2px 8px rgba(180,83,9,0.3)' : 'none' } }, 'n=' + mn + ' → ' + ((1 - mpb) * 100).toFixed(0) + '%');
+                    return React.createElement("button", { type: 'button', "aria-label": __alloFill(__alloT('stem.probability.a11y_set_group_size_to_people', 'Set group size to {value1} people'), { value1: mn }), key: mn, onClick: function() { upd('birthdayN', mn); }, className: "px-2 py-1 rounded-lg text-xs font-bold transition-all", style: { background: _bn === mn ? '#b45309' : (isContrast ? '#000000' : isDark ? 'rgba(251,191,36,0.1)' :'#fef9c3'), color: _bn === mn ? '#fff' : (isContrast ? '#ffff00' : isDark ? '#fbbf24' :'#92400e'), border: '1px solid '+(isContrast ? '#ffff00' : isDark ? 'rgba(251,191,36,0.2)' :'#fde68a'), boxShadow: _bn === mn ? '0 2px 8px rgba(180,83,9,0.3)' : 'none' } }, 'n=' + mn + ' → ' + ((1 - mpb) * 100).toFixed(0) + '%');
 
                   })
 
@@ -4901,7 +6162,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                 React.createElement("div", { className: "rounded-lg overflow-hidden mb-3", style: { border: '1px solid '+(isContrast ? '#ffff00' : isDark ? 'rgba(251,191,36,0.2)' :'#fde68a') } },
 
-                  React.createElement("table", { className: "w-full text-[0.6875rem]" },
+                  React.createElement("table", { className: "w-full text-xs" },
 
                     React.createElement("caption", { className: "sr-only" }, t('stem.probability.probability_data_table', "probability data table")), React.createElement("thead", null, React.createElement("tr", { style: { background: isContrast ? '#000000' : isDark ? 'rgba(251,191,36,0.15)' :'#fef9c3' } },
 
@@ -4931,7 +6192,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                 ),
 
-                React.createElement("p", { className: "text-[0.6875rem] italic p-2 rounded-lg", style: { background: isContrast ? '#000000' : isDark ? 'rgba(251,191,36,0.05)' :'rgba(251,191,36,0.07)', color: isContrast ? '#ffff00' : isDark ? '#fde68a' :'#92400e' } },
+                React.createElement("p", { className: "text-xs italic p-2 rounded-lg", style: { background: isContrast ? '#000000' : isDark ? 'rgba(251,191,36,0.05)' :'rgba(251,191,36,0.07)', color: isContrast ? '#ffff00' : isDark ? '#fde68a' :'#92400e' } },
 
                   '📚 P = 1 − (365 × 364 × … × (366−n)) ÷ 365ⁿ — ' + _bn + ' people = ' + Math.round(_bn*(_bn-1)/2) + ' unique pairs. More pairs = more chances!'
 
@@ -5026,10 +6287,10 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                   return React.createElement('div', { className: 'mt-3 rounded-xl p-3', style: { background: isContrast ? '#000000' : isDark ? 'rgba(251,191,36,0.04)' :'#fffbeb', border: '1px solid ' + (isContrast ? '#ffff00' : isDark ? 'rgba(251,191,36,0.2)' :'#fde68a') } },
                     React.createElement('div', { className: 'flex items-center justify-between mb-2 flex-wrap gap-2' },
-                      React.createElement('span', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider', style: { color: isContrast ? '#ffff00' : isDark ? '#fbbf24' :'#b45309' } }, t('stem.probability.simulate_the_room', '🎂 Simulate the Room')),
+                      React.createElement('span', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: isContrast ? '#ffff00' : isDark ? '#fbbf24' :'#b45309' } }, t('stem.probability.simulate_the_room', '🎂 Simulate the Room')),
                       anyMatch
-                        ? React.createElement('span', { className: 'text-[0.6875rem] font-bold px-2 py-1 rounded-full', style: { background: '#15803d', color: '#fff' } }, '✨ ' + matchGroups.length + ' match' + (matchGroups.length > 1 ? 'es' : '') + ' found!')
-                        : React.createElement('span', { className: 'text-[0.6875rem] font-bold px-2 py-1 rounded-full', style: { background: '#fbbf24', color: '#000' } }, t('stem.probability.no_matches_this_time', 'No matches this time'))
+                        ? React.createElement('span', { className: 'text-xs font-bold px-2 py-1 rounded-full', style: { background: '#15803d', color: '#fff' } }, '✨ ' + matchGroups.length + ' match' + (matchGroups.length > 1 ? 'es' : '') + ' found!')
+                        : React.createElement('span', { className: 'text-xs font-bold px-2 py-1 rounded-full', style: { background: '#fbbf24', color: '#000' } }, t('stem.probability.no_matches_this_time', 'No matches this time'))
                     ),
                     // Avatar grid
                     React.createElement('div', { className: 'mb-2', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(42px, 1fr))', gap: '4px' } },
@@ -5038,7 +6299,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                         var matched = mColor !== null;
                         return React.createElement('div', {
                           key: 'p-' + idx,
-                          className: 'flex flex-col items-center p-1 rounded-md text-[0.625rem] font-mono transition',
+                          className: 'flex flex-col items-center p-1 rounded-md text-xs font-mono transition',
                           style: {
                             background: matched ? mColor + '33' : (isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.68)' :'#fff'),
                             border: matched ? '2px solid ' + mColor : '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(255,255,255,0.1)' :'#fde68a'),
@@ -5055,29 +6316,29 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                     React.createElement('div', { className: 'flex flex-wrap gap-2 items-center' },
                       React.createElement('button', { type: 'button',
                         onClick: resample,
-                        className: 'px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition',
+                        className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition',
                         style: { background: '#f59e0b', color: '#451a03' },
                         'aria-label': t('stem.probability.re_randomize_all_birthdays', 'Re-randomize all birthdays')
                       }, t('stem.probability.resample', '🎲 Resample')),
                       React.createElement('button', { type: 'button',
                         onClick: runMany,
-                        className: 'px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition',
+                        className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition',
                         style: { background: '#15803d', color: '#fff' },
                         'aria-label': t('stem.probability.run_100_simulations_of_this_room_size', 'Run 100 simulations of this room size')
                       }, t('stem.probability.run_100_rooms', '⚡ Run 100 rooms')),
-                      batch.runs > 0 && React.createElement('div', { className: 'flex-1 text-[0.6875rem]', style: { color: isContrast ? '#ffff00' : isDark ? '#fde68a' :'#92400e' } },
+                      batch.runs > 0 && React.createElement('div', { className: 'flex-1 text-xs', style: { color: isContrast ? '#ffff00' : isDark ? '#fde68a' :'#92400e' } },
                         React.createElement('span', { className: 'font-bold' }, '📊 ' + batch.matches + ' / ' + batch.runs + ' rooms had a match'),
                         React.createElement('span', { className: 'ml-2 font-mono font-bold', style: { color: isContrast ? '#00ff00' : isDark ? '#86efac' :'#166534' } }, '(' + batchPct + '%)'),
                         React.createElement('span', { className: 'ml-1 italic' }, '— theory says ' + _bpct + '%')
                       ),
                       batch.runs > 0 && React.createElement('button', { type: 'button',
                         onClick: resetBatch,
-                        className: 'px-2 py-1 rounded-md text-[0.625rem] font-bold transition',
+                        className: 'px-2 py-1 rounded-md text-xs font-bold transition',
                         style: { background: '#fee2e2', color: '#991b1b' },
                         'aria-label': t('stem.probability.reset_simulation_counts', 'Reset simulation counts')
                       }, '↻')
                     ),
-                    React.createElement('p', { className: 'text-[0.625rem] italic mt-2 text-center', style: { color: isContrast ? '#ffff00' : isDark ? '#fcd34d' :'#b45309' } },
+                    React.createElement('p', { className: 'text-xs italic mt-2 text-center', style: { color: isContrast ? '#ffff00' : isDark ? '#fcd34d' :'#b45309' } },
                       t('stem.probability.each_has_a_random_birthday_same_color_', 'Each 🧑 has a random birthday. Same color + glow = matching pair. Resample to see how often matches appear.')
                     )
                   );
@@ -5087,67 +6348,6 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
             })(),
 
-            // Visual result display (hidden in tree mode)
-
-            d.lastResult != null && d.mode !== 'tree' && d.mode !== 'birthday' && d.mode !== 'monty' && d.mode !== 'galton' && d.mode !== 'volume3d' && d.mode !== 'pi' && React.createElement("div", { key: 'result-' + (d.animTick || 0), className: "flex items-center justify-center gap-6 mb-4 py-4 rounded-xl", style: { background: isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.78)' : 'linear-gradient(to bottom, #f5f3ff, #fff)', border: '2px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(139,92,246,0.25)' : '#ddd6fe'), animation: (d.animTick || 0) > 0 ? 'resultPop 0.35s ease-out' : 'none' } },
-
-              d.mode === 'coin' && React.createElement("div", { style: { animation: (d.animTick||0)>0?'coinFlip 0.42s cubic-bezier(0.25,0.46,0.45,0.94)':'none', transformOrigin:'center' } }, coinSvg(d.lastResult || 'H')),
-
-              d.mode === 'dice' && React.createElement("div", { style: { animation: (d.animTick||0)>0?'diceRoll 0.38s cubic-bezier(0.34,1.3,0.64,1)':'none', transformOrigin:'center' } }, diceFace(d.lastResult || 1, 80, diceSides)),
-              d.mode === 'dice2' && React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 12 } },
-                React.createElement("div", { style: { animation: (d.animTick||0)>0?'diceRoll 0.38s cubic-bezier(0.34,1.3,0.64,1)':'none', transformOrigin:'center' } },
-                  diceFace((d._lastPair && d._lastPair[0]) || 1, 60, diceSides)
-                ),
-                React.createElement("span", { style: { fontSize: 28, fontWeight: 900, color: _accent } }, '+'),
-                React.createElement("div", { style: { animation: (d.animTick||0)>0?'diceRoll 0.38s cubic-bezier(0.34,1.3,0.64,1) 0.06s':'none', transformOrigin:'center' } },
-                  diceFace((d._lastPair && d._lastPair[1]) || 1, 60, diceSides)
-                ),
-                React.createElement("span", { style: { fontSize: 28, fontWeight: 900, color: _accent } }, '='),
-                React.createElement("span", { style: { fontSize: 36, fontWeight: 900, color: _accent, minWidth: 50, textAlign: 'center' } }, d.lastResult || (2))
-              ),
-
-              d.mode === 'spinner' && spinnerSvg(d.lastResult, d.animTick),
-
-              d.mode === 'sports' && React.createElement("div", { style: { animation: (d.animTick||0)>0?'sportBounce 0.4s ease-out':'none' } }, sportVisual(d.lastResult)),
-
-              d.mode === 'custom' && React.createElement("div", { className: "flex flex-col items-center gap-1" },
-
-                React.createElement("div", { style: { width: 48, height: 48, borderRadius: '50%', background: barColors[d.lastResult] || '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center' } },
-
-                  React.createElement("span", { style: { fontSize: '20px', fontWeight: 'bold', color: '#fff' } }, d.lastResult ? d.lastResult[0] : '?')
-
-                ),
-
-                React.createElement("span", { className: "text-xs font-bold text-slate-600" }, d.lastResult || '?')
-
-              ),
-
-              d.mode === 'marbleBag' && React.createElement("div", { className: "flex flex-col items-center gap-2" },
-
-                // Drawn marble with glow animation
-
-                React.createElement("div", { style: { width: 56, height: 56, borderRadius: '50%', background: barColors[d.lastResult] || '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 20px ' + (barColors[d.lastResult] || '#e2e8f0') + '80, inset 0 -4px 8px rgba(0,0,0,0.2), inset 0 2px 4px rgba(255,255,255,0.4)', transition: 'all 0.3s ease', transform: d._mbShaking ? 'scale(1.2)' : 'scale(1)' } },
-
-                  React.createElement("span", { style: { fontSize: '18px', fontWeight: 'bold', color: '#fff', textShadow: '0 1px 2px rgba(0,0,0,0.3)' } }, d.lastResult || '?')
-
-                ),
-
-                React.createElement("span", { className: "text-xs font-bold", style: { color: barColors[d.lastResult] || _muted } }, d.lastResult ? '\uD83C\uDFB1 Drew: ' + d.lastResult : 'Shake the bag!'),
-
-                d.mbWithoutReplacement && d._mbRemaining && React.createElement("span", { className: "text-[0.6875rem] font-bold", style: { color: _accent } }, d._mbRemaining.length + ' left in bag')
-
-              ),
-
-              React.createElement("div", { className: "text-center" },
-
-                React.createElement("p", { className: "text-3xl font-black text-violet-700 mb-1" + (isContrast ? " text-white" : "") }, d.lastResult != null ? String(d.lastResult) : '?'),
-
-                React.createElement("p", { className: isContrast ? "text-xs text-white" : isDark ? "text-xs text-slate-300" : "text-xs text-slate-600" }, d.lastResult != null ? 'Last result' : 'Click to start!')
-
-              )
-
-            ),
-
             // ── Two-Event Tree Diagram ──
             d.mode === 'tree' && (function() {
               var _treeMode = d.treeEventMode || 'coin';
@@ -5155,7 +6355,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               var _treeIsDependent = _treeMode === 'bagNoReplacement';
               var _dependentTree = _treeIsDependent ? probabilityWithoutReplacementTree(rawCustomOutcomes) : null;
               var _treeOutcomes;
-              if (_treeMode === 'coin') { _treeOutcomes = [{label:'H',prob:0.5,color:'#fbbf24'},{label:'T',prob:0.5,color: 'var(--allo-stem-text-soft, #94a3b8)'}]; }
+              if (_treeMode === 'coin') { _treeOutcomes = [{label:'H',prob:0.5,color:probOutcomeColor('coin', 'H')},{label:'T',prob:0.5,color:probOutcomeColor('coin', 'T')}]; }
               else if (_treeMode === 'dice') { _treeOutcomes = [1,2,3,4,5,6].map(function(n,i){ return {label:String(n),prob:1/6,color:['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6'][i]}; }); }
               else if (_treeMode === 'sports') { _treeOutcomes = activeSport.outcomes.map(function(o,i){ return {label:o,prob:activeSport.probs[i],color:activeSport.colors[i]}; }); }
               else if (_treeIsDependent) { _treeOutcomes = _dependentTree.outcomes; }
@@ -5214,13 +6414,13 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               }
               return React.createElement("section", { role: "region", "aria-labelledby": "prob-tree-heading", className: "min-w-0 mb-4 rounded-xl p-4", style: { background: isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.72)' : '#faf5ff', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(139,92,246,0.25)' : '#ddd6fe') } },
                 React.createElement("h3", { id: "prob-tree-heading", className: "text-xs font-bold uppercase tracking-wider mb-1", style: { color: isContrast ? '#ffff00' : isDark ? '#c4b5fd' : '#7c3aed' } }, t('stem.probability.two_event_compound_probability_tree', '\uD83C\uDF33 Two-Event Compound Probability Tree')),
-                React.createElement("p", { className: "text-[0.6875rem] mb-3", style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } }, 'Compare independent events with dependent draws from a finite bag. Every path records first outcome, second outcome, and its ordered joint probability.'),
-                React.createElement("p", { className: "text-[0.6875rem] font-bold mb-1", style: { color: isContrast ? '#ffff00' : isDark ? '#ddd6fe' :'#5b21b6' } }, 'Choose a probability tree model'),
+                React.createElement("p", { className: "text-xs mb-3", style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } }, 'Compare independent events with dependent draws from a finite bag. Every path records first outcome, second outcome, and its ordered joint probability.'),
+                React.createElement("p", { className: "text-xs font-bold mb-1", style: { color: isContrast ? '#ffff00' : isDark ? '#ddd6fe' :'#5b21b6' } }, 'Choose a probability tree model'),
                 React.createElement("div", { role: "group", "aria-label": __alloT('stem.probability.a11y_choose_a_probability_tree_model', 'Choose a probability tree model'), className: "flex flex-wrap gap-1 mb-3" },
                   _treeModes.map(function(pair){ return React.createElement("button", { type: "button", "aria-pressed": _treeMode===pair[0], key: pair[0], onClick: function(){ upd('treeEventMode', pair[0]); }, className: "px-3 py-1 rounded-lg text-xs font-bold transition-all", style: { background: _treeMode===pair[0] ? (isContrast?'#000000':isDark?'#7c3aed':'#6d28d9') : (isContrast?'#000000':isDark?'rgba(30,41,59,0.75)':'#ede9fe'), color: _treeMode===pair[0] ? (isContrast?'#ffff00':'#fff') : (isContrast?'#ffffff':isDark?'#c4b5fd':'#6d28d9'), border: isContrast ? ('2px solid ' + (_treeMode===pair[0] ? '#ffff00' : '#00ff00')) : undefined } }, pair[1]); })
                 ),
-                _treeMode === 'sports' && React.createElement("p", { className: "text-[0.6875rem] italic mb-2", style: { color: isContrast ? '#ffff00' : isDark ? '#a5b4fc' :'#6d28d9' } }, '\uD83C\uDFC6 Using: ' + activeSport.label + ' \u2014 ' + activeSport.desc),
-                _treeIsDependent && React.createElement("div", { role: "note", className: "mb-3 rounded-lg p-3 text-[0.6875rem] leading-relaxed break-words", style: { background: isContrast ? '#000000' : isDark ? 'rgba(14,165,233,0.08)' :'#f0f9ff', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(56,189,248,0.3)' :'#bae6fd'), color: isContrast ? '#ffff00' : isDark ? '#bae6fd' :'#075985', overflowWrap: 'anywhere' } },
+                _treeMode === 'sports' && React.createElement("p", { className: "text-xs italic mb-2", style: { color: isContrast ? '#ffff00' : isDark ? '#a5b4fc' :'#6d28d9' } }, '\uD83C\uDFC6 Using: ' + activeSport.label + ' \u2014 ' + activeSport.desc),
+                _treeIsDependent && React.createElement("div", { role: "note", className: "mb-3 rounded-lg p-3 text-xs leading-relaxed break-words", style: { background: isContrast ? '#000000' : isDark ? 'rgba(14,165,233,0.08)' :'#f0f9ff', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(56,189,248,0.3)' :'#bae6fd'), color: isContrast ? '#ffff00' : isDark ? '#bae6fd' :'#075985', overflowWrap: 'anywhere' } },
                   React.createElement("strong", null, 'Without Replacement \u2014 finite bag: '),
                   _treeOutcomes.map(function(outcome) { return outcome.count + ' ' + outcome.label; }).join(', '),
                   '. The bag starts full for this two-draw experiment. The first item stays out for draw 2, so the denominator changes from ' + _dependentTree.total + ' to ' + _dependentTree.secondDenominator + '.'
@@ -5233,7 +6433,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                     return React.createElement("div", { key: 'tree-first-' + branch.firstIndex, className: "min-w-0 rounded-xl p-3", style: { background: isContrast ? '#000000' : isDark ? 'rgba(15,23,42,0.52)' :'#ffffff', border: '1px solid ' + (first.color || '#7c3aed') } },
                       React.createElement("div", { className: "flex min-w-0 flex-wrap items-center justify-between gap-2 mb-2" },
                         React.createElement("span", { className: "min-w-0 max-w-full rounded-lg px-3 py-1.5 text-xs font-black break-words", style: { background: first.color || '#7c3aed', color: _treeTextOn(first.color || '#7c3aed'), overflowWrap: 'anywhere' } }, 'First: ' + first.label),
-                        React.createElement("span", { className: "min-w-0 max-w-full text-[0.6875rem] font-bold font-mono break-words", style: { color: isContrast ? '#ffffff' : isDark ? '#e2e8f0' :'#334155', overflowWrap: 'anywhere' } }, 'P(first ' + first.label + ') = ' + firstFormula)
+                        React.createElement("span", { className: "min-w-0 max-w-full text-xs font-bold font-mono break-words", style: { color: isContrast ? '#ffffff' : isDark ? '#e2e8f0' :'#334155', overflowWrap: 'anywhere' } }, 'P(first ' + first.label + ') = ' + firstFormula)
                       ),
                       React.createElement("div", { className: "grid min-w-0 gap-2", style: { gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 150px),1fr))' } },
                         branch.paths.map(function(path) {
@@ -5243,7 +6443,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                           var jointText = _treeIsDependent
                             ? path.firstNumerator + '/' + path.firstDenominator + ' \u00d7 ' + path.conditionalNumerator + '/' + path.conditionalDenominator + ' = ' + path.jointNumerator + '/' + path.jointDenominator + ' = ' + _treePercent(path.jointProbability)
                             : _treePercent(path.firstProbability) + ' \u00d7 ' + _treePercent(path.conditionalProbability) + ' = ' + _treePercent(path.jointProbability);
-                          return React.createElement("div", { key: 'tree-path-' + path.firstIndex + '-' + path.secondIndex, className: "min-w-0 rounded-lg p-2 text-[0.625rem]", style: { background: path.impossible ? (isContrast ? '#000000' : isDark ? 'rgba(239,68,68,0.08)' :'#fff7f7') : (isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.72)' :'#f8fafc'), border: '1px solid ' + (path.second.color || '#94a3b8'), color: isContrast ? '#ffffff' : isDark ? '#e2e8f0' :'#1e293b' } },
+                          return React.createElement("div", { key: 'tree-path-' + path.firstIndex + '-' + path.secondIndex, className: "min-w-0 rounded-lg p-2 text-xs", style: { background: path.impossible ? (isContrast ? '#000000' : isDark ? 'rgba(239,68,68,0.08)' :'#fff7f7') : (isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.72)' :'#f8fafc'), border: '1px solid ' + (path.second.color || '#94a3b8'), color: isContrast ? '#ffffff' : isDark ? '#e2e8f0' :'#1e293b' } },
                             React.createElement("div", { className: "font-black break-words", style: { overflowWrap: 'anywhere' } }, 'Second: ' + path.second.label),
                             React.createElement("div", { className: "mt-1 font-mono break-words" }, _treeIsDependent ? 'P(' + path.second.label + '|' + path.first.label + ') = ' + conditionalText : 'P(second ' + path.second.label + ') = ' + conditionalText),
                             React.createElement("div", { className: "mt-1 font-mono break-words" }, 'P(' + path.first.label + ' \u2192 ' + path.second.label + ') = ' + jointText),
@@ -5255,19 +6455,19 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                   })
                 ),
                 React.createElement("div", { className: "mt-3 p-3 rounded-lg", style: { background: isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.68)' :'rgba(139,92,246,0.04)', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(139,92,246,0.15)' :'#ddd6fe') } },
-                  React.createElement("p", { className: "text-[0.6875rem] font-bold mb-2", style: { color: isContrast ? '#ffff00' : isDark ? '#c4b5fd' :'#7c3aed' } }, '\uD83D\uDCCA ' + _pairs.length + ' ordered joint paths'),
-                  React.createElement("p", { className: "text-[0.6875rem] mt-2 italic", style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' :'#475569' } },
+                  React.createElement("p", { className: "text-xs font-bold mb-2", style: { color: isContrast ? '#ffff00' : isDark ? '#c4b5fd' :'#7c3aed' } }, '\uD83D\uDCCA ' + _pairs.length + ' ordered joint paths'),
+                  React.createElement("p", { className: "text-xs mt-2 italic", style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' :'#475569' } },
                     _treeIsDependent
                       ? '\uD83D\uDCA1 Dependent draws: P(A then B) = P(A) \u00d7 P(B|A). Removing the first item changes the probability on the second branch.'
                       : t('stem.probability.multiply_the_two_probabilities_to_get_', '\uD83D\uDCA1 Independent events: P(A then B) = P(A) \u00d7 P(B). The second branch does not change after the first outcome.')
                   ),
-                  _oneOfEach && React.createElement("div", { role: "note", className: "mt-3 rounded-lg p-2 text-[0.6875rem] font-bold break-words", style: { background: isContrast ? '#000000' : isDark ? 'rgba(16,185,129,0.08)' :'#ecfdf5', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(52,211,153,0.3)' :'#a7f3d0'), color: isContrast ? '#00ff00' : isDark ? '#a7f3d0' :'#065f46', overflowWrap: 'anywhere' } },
+                  _oneOfEach && React.createElement("div", { role: "note", className: "mt-3 rounded-lg p-2 text-xs font-bold break-words", style: { background: isContrast ? '#000000' : isDark ? 'rgba(16,185,129,0.08)' :'#ecfdf5', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(52,211,153,0.3)' :'#a7f3d0'), color: isContrast ? '#00ff00' : isDark ? '#a7f3d0' :'#065f46', overflowWrap: 'anywhere' } },
                     'One of each can happen in either order, so add both paths: P(' + _treeOutcomes[0].label + ' \u2192 ' + _treeOutcomes[1].label + ') + P(' + _treeOutcomes[1].label + ' \u2192 ' + _treeOutcomes[0].label + ') = ' + _treePercent(_oneOfEach.forward.jointProbability) + ' + ' + _treePercent(_oneOfEach.reverse.jointProbability) + ' = ' + _oneOfEach.numerator + '/' + _oneOfEach.denominator + ' = ' + _treePercent(_oneOfEach.probability) + '.'
                   ),
                   _treeReady && React.createElement("details", { className: "mt-3" },
-                    React.createElement("summary", { className: "cursor-pointer text-[0.6875rem] font-bold", style: { color: isContrast ? '#ffff00' : isDark ? '#ddd6fe' :'#5b21b6' } }, 'Ordered path data table (' + _pairs.length + ' paths)'),
+                    React.createElement("summary", { className: "cursor-pointer text-xs font-bold", style: { color: isContrast ? '#ffff00' : isDark ? '#ddd6fe' :'#5b21b6' } }, 'Ordered path data table (' + _pairs.length + ' paths)'),
                     React.createElement("div", { className: "mt-2 overflow-x-auto", tabIndex: 0, role: "region", "aria-label": __alloT('stem.probability.a11y_scrollable_ordered_probability_path_table', 'Scrollable ordered probability path table') },
-                      React.createElement("table", { className: "w-full border-collapse text-left text-[0.625rem]", style: { minWidth: '580px', color: isContrast ? '#ffffff' : isDark ? '#e2e8f0' :'#1e293b' } },
+                      React.createElement("table", { className: "w-full border-collapse text-left text-xs", style: { minWidth: '580px', color: isContrast ? '#ffffff' : isDark ? '#e2e8f0' :'#1e293b' } },
                         React.createElement("caption", { className: "sr-only" }, _treeIsDependent ? 'All ordered outcomes for two draws without replacement' : 'All ordered outcomes for two independent events'),
                         React.createElement("thead", null,
                           React.createElement("tr", null,
@@ -5299,154 +6499,11 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
             d.mode === 'tree' && renderBayesLab(),
 
-            // ── Outcome strip (last 20 results) ──
-            // Visible streaks and patterns are pedagogically important: students
-            // need to FEEL that "5 heads in a row" or "three Reds in a row" is
-            // normal random texture, not evidence of a biased system. The strip
-            // makes that pattern visible at a glance for coin/dice/spinner/sports/
-            // marble/custom modes. Skipped for pi (uses its own scatter plot),
-            // tree/birthday/monty/galton (have their own visuals).
-            d.mode !== 'tree' && d.mode !== 'birthday' && d.mode !== 'monty' && d.mode !== 'galton' && d.mode !== 'volume3d' && d.mode !== 'pi' && (d.results || []).length > 0 && (function() {
-              var last20 = (d.results || []).slice(-20);
-              // Color resolver — maps an outcome label to a display color per mode.
-              function colorFor(label) {
-                if (d.mode === 'coin') return label === 'H' ? '#fbbf24' : '#94a3b8'; // gold heads / silver tails
-                if (d.mode === 'dice') return ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#0891b2', '#84cc16', '#a855f7', '#f43f5e', '#0ea5e9', '#fbbf24', '#6366f1', '#10b981', '#dc2626', '#7c3aed', '#059669', '#9333ea', '#d97706'][(label - 1) % 20];
-                if (d.mode === 'dice2') {
-                  // Peak in the middle (most common sum) → red; tails (least common) → blue
-                  var mid = (diceSides || 6) + 1;
-                  var dist = Math.abs(label - mid);
-                  // Must match renderTwoDiceGrid's ramp or the same sum is one
-                  // colour in the strip and another in the sample-space grid.
-                  var maxDist = (diceSides || 6) - 1 || 1;
-                  var hue = 220 - (dist / maxDist) * 220;  // 220 (blue) at extremes, 0 (red) at center
-                  return 'hsl(' + Math.round(hue) + ', 70%, 55%)';
-                }
-                if (d.mode === 'spinner') return { 'Red': '#ef4444', 'Blue': '#3b82f6', 'Green': '#22c55e', 'Yellow': '#eab308' }[label] || '#94a3b8';
-                if (d.mode === 'sports') {
-                  // Sports outcomes get a gradient across hues
-                  var idx = (activeSport.outcomes || []).indexOf(label);
-                  return ['#3b82f6', '#22c55e', '#ef4444', '#f97316', '#a855f7'][idx % 5] || '#94a3b8';
-                }
-                // custom + marbleBag — read color from customOutcomes
-                var co = (customOutcomes || []).find(function(o) { return o.label === label; });
-                return co ? co.color: 'var(--allo-stem-text-soft, #94a3b8)';
-              }
-              function labelText(label) {
-                if (d.mode === 'coin') return label;
-                if (d.mode === 'dice') return String(label);
-                return label.length > 2 ? label.charAt(0) : label;
-              }
-              return React.createElement('div', {
-                className: 'rounded-xl p-2 mb-3',
-                style: { background: isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.72)' : '#faf5ff', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(139,92,246,0.18)' : '#e9d5ff') },
-                // role is required: on a bare div (role=generic) ARIA prohibits an
-                // accessible name, so this label never reached assistive tech and
-                // the strip — which is colour squares only — read as nothing.
-                role: 'img',
-                'aria-label': 'Last ' + last20.length + ' outcomes, oldest first: ' + last20.join(', ')
-              },
-                React.createElement('div', { className: 'flex items-center gap-2 flex-wrap' },
-                  React.createElement('span', { className: 'text-[0.625rem] font-bold uppercase tracking-wider', style: { color: isContrast ? '#ffff00' : isDark ? '#c4b5fd' : '#7c3aed' } }, 'Last ' + last20.length + ':'),
-                  React.createElement('div', { className: 'flex flex-wrap items-center gap-0.5' },
-                    last20.map(function(r, idx) {
-                      return React.createElement('span', {
-                        key: 'strip-' + idx,
-                        title: String(r),
-                        style: {
-                          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                          width: '20px', height: '20px',
-                          borderRadius: '4px',
-                          background: colorFor(r),
-                          color: '#fff',
-                          fontSize: '10px',
-                          fontWeight: 800,
-                          textShadow: '0 1px 1px rgba(0,0,0,0.4)',
-                          border: '1px solid rgba(0,0,0,0.15)'
-                        }
-                      }, labelText(r));
-                    })
-                  ),
-                  React.createElement('span', { className: 'text-[0.625rem] italic ml-auto', style: { color: isContrast ? '#ffff00' : isDark ? '#a78bfa' : '#9333ea' } }, t('stem.probability.streaks_are_normal_random_texture', 'streaks are normal random texture'))
-                )
-              );
-            })(),
-
-            // ── Auto-Run Controls ──
-            d.mode !== 'tree' && d.mode !== 'birthday' && d.mode !== 'monty' && d.mode !== 'galton' && d.mode !== 'volume3d' && React.createElement("div", { role: "group", 'aria-label': __alloT('stem.probability.a11y_automatic_simulation_controls', 'Automatic simulation controls'), className: "flex flex-wrap gap-2 mb-3 justify-center items-center" },
-
-              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.probability.a11y_automatic_simulation', 'Automatic simulation'), "aria-pressed": d._autoRunning ? "true" : "false",
-
-                disabled: !customCanRun || !!d._piSlowRunning || (d.trials || 0) >= PROBABILITY_AUTO_TRIAL_LIMIT,
-                onClick: function() {
-
-                  if (!customCanRun || d._piSlowRunning || (d.trials || 0) >= PROBABILITY_AUTO_TRIAL_LIMIT) return;
-                  if (_autoRun.interval || d._autoRunning) {
-
-                    if (_autoRun.interval) clearInterval(_autoRun.interval);
-
-                    _autoRun.interval = null;
-
-                    upd('_autoRunning', false);
-                    if (typeof announceToSR === 'function') announceToSR(__alloT('stem.probability.sr_automatic_simulation_paused', 'Automatic simulation paused.'));
-
-                  } else {
-
-                    upd('_autoRunning', true);
-
-                    _autoRun.interval = setInterval(runTrialAuto, d._autoSpeed || 250);
-                    if (typeof announceToSR === 'function') announceToSR(__alloT('stem.probability.sr_automatic_simulation_started', 'Automatic simulation started.'));
-
-                  }
-
-                },
-
-                className: "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed",
-
-                style: { background: d._autoRunning ? '#ef4444' : _btnBg, color: '#fff', boxShadow: d._autoRunning ? '0 0 10px rgba(239,68,68,0.35)' : 'none' }
-
-              }, d._autoRunning ? '\u23F8 Pause' : '\u25B6 Auto-Run'),
-
-              React.createElement("div", { role: "group", 'aria-label': __alloT('stem.probability.a11y_automatic_simulation_speed', 'Automatic simulation speed'), className: "flex flex-wrap gap-1" }, [['Slow', 600], ['Normal', 250], ['Fast', 80], ['Turbo', 20]].map(function(pair) {
-
-                return React.createElement("button", { type: 'button', "aria-label": __alloFill(__alloT('stem.probability.a11y_set_simulation_speed_to', 'Set simulation speed to {value1}'), { value1: pair[0] }), "aria-pressed": (d._autoSpeed || 250) === pair[1] ? "true" : "false", key: pair[0], onClick: function() {
-
-                  upd('_autoSpeed', pair[1]);
-                  if (typeof announceToSR === 'function') announceToSR(__alloFill(__alloT('stem.probability.sr_automatic_simulation_speed_set_to', 'Automatic simulation speed set to {value1}.'), { value1: pair[0] }));
-
-                  if (_autoRun.interval) {
-
-                    clearInterval(_autoRun.interval);
-
-                    _autoRun.interval = setInterval(runTrialAuto, pair[1]);
-
-                  }
-
-                }, className: "px-2.5 py-1 rounded text-[0.6875rem] font-bold transition-all", style: { background: (d._autoSpeed||250) === pair[1] ? _btnBg : (isContrast ? '#000000' : isDark ? 'rgba(139,92,246,0.1)' :'#f1f5f9'), color: (d._autoSpeed||250) === pair[1] ? '#fff' : _muted } }, pair[0]);
-
-              })),
-
-              d._autoRunning && React.createElement("span", { className: "text-[0.6875rem] font-mono font-bold " + ((typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ? "" : "animate-pulse"), style:{color:'#22c55e'} }, '● Running — ' + d.trials + ' trials')
-
-            ),
-
-            (d.trials || 0) >= PROBABILITY_AUTO_TRIAL_LIMIT && d.mode !== 'tree' && d.mode !== 'birthday' && d.mode !== 'monty' && d.mode !== 'galton' && d.mode !== 'volume3d' && React.createElement("p", { role: "status", className: "text-center text-[0.6875rem] font-bold mb-3", style: { color: isContrast ? '#ffff00' : isDark ? '#fcd34d' : '#92400e' } }, "10,000-trial Auto limit reached. Reset the current run to start again."),
-
-            // Trial buttons (hidden in tree mode)
-
-            d.mode !== 'tree' && d.mode !== 'birthday' && d.mode !== 'monty' && d.mode !== 'galton' && d.mode !== 'volume3d' && React.createElement("div", { className: "flex gap-2 mb-4 justify-center flex-wrap" },
-
-              [1, 10, 50, 100, 500].map(n => React.createElement("button", { type: 'button', "aria-label": __alloFill(__alloT('stem.probability.a11y_run_trials', 'Run {value1} trials'), { value1: n }), disabled: !customCanRun || !!d._autoRunning, key: n, onClick: () => runTrial(n), className: "px-4 py-2 bg-violet-100 text-violet-700 font-bold rounded-lg hover:bg-violet-200 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed" }, "+" + n)),
-
-              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.probability.a11y_reset_current_run', 'Reset current run'), onClick: resetTrials, className: "px-4 py-2 bg-red-50 text-red-700 font-bold rounded-lg hover:bg-red-100 text-sm" }, "\uD83D\uDD04 Reset current run")
-
-            ),
-
             // Frequency bars
 
             d.trials > 0 && React.createElement("div", { className: "rounded-xl p-4 mb-3", style: { background: _cardBg, border: '1px solid ' + _border } },
 
-              React.createElement("p", { className: "text-[0.6875rem] font-bold uppercase tracking-wider mb-2", style: { color: _accent } }, t('stem.probability.observed_vs_expected_frequencies', "\uD83D\uDCCA Observed vs Expected Frequencies")),
+              React.createElement("p", { className: "text-xs font-bold uppercase tracking-wider mb-2", style: { color: _accent } }, t('stem.probability.observed_vs_expected_frequencies', "\uD83D\uDCCA Observed vs Expected Frequencies")),
 
               React.createElement("div", { className: "space-y-2" },
 
@@ -5474,7 +6531,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                     React.createElement("div", { className: "flex-1 bg-slate-100 rounded-full h-7 overflow-hidden relative" },
 
-                      React.createElement("div", { style: { width: (count / maxCount * 100) + '%', backgroundColor: barColors[k] || '#6366f1', height: '100%', borderRadius: '9999px', transition: 'width 0.3s' } }),
+                      React.createElement("div", { style: { width: (count / maxCount * 100) + '%', backgroundColor: inkOf(k), boxShadow: 'inset 0 0 0 1px ' + _barEdge, height: '100%', borderRadius: '9999px', transition: 'width 0.3s' } }),
 
                       React.createElement("div", { style: { position: 'absolute', left: Math.min(expected[k] * d.trials / maxCount * 100, 100) + '%', top: 0, bottom: 0, width: '2px', backgroundColor: 'rgba(30,41,59,0.5)' }, title: __alloFill(t('stem.probability.a11y_expected_pct', 'Expected: {value1}%'), { value1: expPct.toFixed(1) }) })
 
@@ -5482,92 +6539,13 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                     React.createElement("span", { className: "w-24 text-xs font-mono text-right " + (isContrast ? "text-white" : isDark ? "text-slate-200" : "text-slate-600") }, count + " (" + pct.toFixed(1) + "%)"),
 
-                    React.createElement("span", { className: "w-16 text-[0.6875rem] font-bold", style: { color: Math.abs(pct - expPct) < 3 ? (isContrast ? '#00ff00' : isDark ? '#86efac' :'#047857') : Math.abs(pct - expPct) < 8 ? (isContrast ? '#ffff00' : isDark ? '#fcd34d' :'#b45309') : (isContrast ? '#ffff00' : isDark ? '#fca5a5' :'#b91c1c') } }, (pct > expPct ? '+' : '') + (pct - expPct).toFixed(1) + '%')
+                    React.createElement("span", { className: "w-16 text-xs font-bold", style: { color: Math.abs(pct - expPct) < 3 ? (isContrast ? '#00ff00' : isDark ? '#86efac' :'#047857') : Math.abs(pct - expPct) < 8 ? (isContrast ? '#ffff00' : isDark ? '#fcd34d' :'#b45309') : (isContrast ? '#ffff00' : isDark ? '#fca5a5' :'#b91c1c') } }, (pct > expPct ? '+' : '') + (pct - expPct).toFixed(1) + '%')
 
                   );
 
                 })
 
               )
-
-            ),
-
-            // Convergence chart
-
-            convHist.length > 1 && React.createElement("div", { className: "rounded-xl p-3 mb-3", style: { background: _cardBg, border: '1px solid ' + _border } },
-
-              React.createElement("p", { className: "text-[0.6875rem] font-bold uppercase tracking-wider mb-2", style: { color: _accent } },
-
-                "\uD83D\uDCC8 Convergence to Expected (" + (d.mode === 'coin' ? 'P(H)=50%' : d.mode === 'dice' ? 'P(1)=' + (100 / (d.diceSides || 6)).toFixed(1) + '%' : d.mode === 'dice2' ? 'P(' + convTrackedSum + ')=' + (100 / (d.diceSides || 6)).toFixed(1) + '%' : d.mode === 'pi' ? 'P(inside)=78.5%' : d.mode === 'sports' ? 'P(' + activeSport.outcomes[0] + ')=' + (activeSport.probs[0] * 100).toFixed(0) + '%' : (d.mode === 'custom' || d.mode === 'marbleBag') && customOutcomes[0] ? 'P(' + customOutcomes[0].label + ')=' + (customOutcomes[0].prob * 100).toFixed(0) + '%' : 'P(Red)=25%') + ")"
-
-              ),
-
-              (function () {
-                // Auto-scale the y-window around the expected value so the Law of Large Numbers is
-                // visible even for low-probability outcomes — a d20's 5% or a two-dice 2.8% line used
-                // to hug the bottom of the fixed 0–100 axis. Center a band on the expected value and
-                // map [yLo, yHi] onto the SVG's 0–100 height.
-                var _pad = Math.max(convExpected * 1.2, 12);
-                var yLo = Math.max(0, convExpected - _pad);
-                var yHi = Math.min(100, convExpected + _pad);
-                var _span = (yHi - yLo) || 1;
-                var ymap = function (pct) { var c = Math.max(yLo, Math.min(yHi, pct)); return 100 - ((c - yLo) / _span) * 100; };
-                var expLineY = ymap(convExpected);
-                var polyPts = convHist.map(function (pt, i) { var x = (i / Math.max(convHist.length - 1, 1)) * 400; return x.toFixed(1) + ',' + ymap(pt.pct).toFixed(1); }).join(' ');
-                var lastPt = convHist[convHist.length - 1];
-                var lastY = ymap(lastPt.pct);
-                var closeToExp = Math.abs(lastPt.pct - convExpected) <= 3;
-                var beaconColor = isContrast ? '#00ff00' : (closeToExp ? '#10b981' : '#8b5cf6');
-                return React.createElement("svg", { role: "img", 'aria-label': __alloFill(__alloT('stem.probability.a11y_convergence_chart_observed_percent_expected_per', 'Convergence chart: observed {value1} percent, expected {value2} percent after {value3} trials'), { value1: convHist[convHist.length - 1].pct.toFixed(1), value2: convExpected.toFixed(1), value3: d.trials }), viewBox: "0 0 400 100", className: "w-full", style: { maxHeight: '120px' } },
-                  !isContrast && React.createElement("defs", null,
-                    React.createElement("linearGradient", { id: "prob-conv-area", x1: "0%", y1: "0%", x2: "0%", y2: "100%" },
-                      React.createElement("stop", { offset: "0%", stopColor: "#8b5cf6", stopOpacity: isDark ? 0.30 : 0.20 }),
-                      React.createElement("stop", { offset: "100%", stopColor: "#8b5cf6", stopOpacity: 0.01 })
-                    )
-                  ),
-                  // Subtle studio reference gridlines
-                  !isContrast && [25, 50, 75].map(function(gy) {
-                    return React.createElement("line", { key: 'cg-' + gy, x1: 0, y1: gy, x2: 400, y2: gy, stroke: isDark ? 'rgba(148,163,184,0.14)' : 'rgba(148,163,184,0.22)', strokeWidth: 0.8 });
-                  }),
-                  // Subtle convergence area wash between empirical curve and expected horizon
-                  !isContrast && React.createElement("polygon", {
-                    points: polyPts + ' 400,' + expLineY.toFixed(1) + ' 0,' + expLineY.toFixed(1),
-                    fill: "url(#prob-conv-area)"
-                  }),
-                  // Glowing expected probability horizon line
-                  !isContrast && React.createElement("line", { x1: 0, y1: expLineY, x2: 400, y2: expLineY, stroke: "#22c55e", strokeWidth: 5, opacity: 0.16 }),
-                  React.createElement("line", { x1: 0, y1: expLineY, x2: 400, y2: expLineY, stroke: isContrast ? "#00ff00" : "#22c55e", strokeWidth: 1.4, strokeDasharray: "4 2" }),
-                  React.createElement("text", { x: 2, y: Math.max(8, expLineY - 3), fill: isContrast ? "#00ff00" : "#22c55e", style: { fontSize: '7px', fontWeight: 'bold' } }, convExpected.toFixed(1) + '% expected'),
-                  // Dual-pass glowing empirical convergence trace
-                  !isContrast && React.createElement("polyline", {
-                    fill: "none", stroke: "#8b5cf6", strokeWidth: 5.5, opacity: 0.2,
-                    strokeLinejoin: "round", strokeLinecap: "round",
-                    points: polyPts
-                  }),
-                  React.createElement("polyline", {
-                    fill: "none", stroke: isContrast ? "#ffff00" : "#8b5cf6", strokeWidth: 2,
-                    strokeLinejoin: "round", strokeLinecap: "round",
-                    points: polyPts
-                  }),
-                  // Vertical delta tether between empirical endpoint and theoretical expectation
-                  React.createElement("line", { x1: 396, y1: lastY, x2: 396, y2: expLineY, stroke: beaconColor, strokeWidth: 1.4, strokeDasharray: "2 1.5", opacity: 0.8 }),
-                  convHist.slice(-5).map(function (pt, i) {
-                    var idx = convHist.length - 5 + i;
-                    if (idx < 0) return null;
-                    var x = (idx / Math.max(convHist.length - 1, 1)) * 400;
-                    var isLatest = idx === convHist.length - 1;
-                    return React.createElement("g", { key: i },
-                      isLatest && !isContrast && React.createElement("circle", { cx: Math.min(396, x), cy: ymap(pt.pct), r: 7.5, fill: beaconColor, opacity: 0.24 }),
-                      isLatest && React.createElement("circle", { cx: Math.min(396, x), cy: ymap(pt.pct), r: 5, fill: "none", stroke: beaconColor, strokeWidth: 1.2, opacity: 0.75 }),
-                      React.createElement("circle", { cx: Math.min(396, x), cy: ymap(pt.pct), r: isLatest ? 3 : 2.2, fill: isLatest ? beaconColor : (isContrast ? "#ffff00" : "#8b5cf6"), stroke: isLatest ? "#ffffff" : "none", strokeWidth: isLatest ? 1 : 0 })
-                    );
-                  }),
-                  React.createElement("text", { x: 2, y: 8, fill: "#94a3b8", style: { fontSize: '6px' } }, yHi.toFixed(0) + '%'),
-                  React.createElement("text", { x: 2, y: 99, fill: "#94a3b8", style: { fontSize: '6px' } }, yLo.toFixed(0) + '%'),
-                  React.createElement("line", { x1: 0, y1: 100, x2: 400, y2: 100, stroke: "#e2e8f0", strokeWidth: 1 }),
-                  React.createElement("text", { x: 380, y: 97, fill: "#94a3b8", style: { fontSize: '7px' }, textAnchor: "end" }, d.trials + ' trials')
-                );
-              })()
 
             ),
 
@@ -5584,12 +6562,12 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
             },
               React.createElement("div", { className: "flex items-start justify-between gap-2 flex-wrap mb-2" },
                 React.createElement("div", null,
-                  React.createElement("p", { id: 'probability-sampling-uncertainty-title', className: "text-[0.6875rem] font-bold uppercase tracking-wider", style: { color: _accent } },
+                  React.createElement("p", { id: 'probability-sampling-uncertainty-title', className: "text-xs font-bold uppercase tracking-wider", style: { color: _accent } },
                     t('stem.probability.sampling_uncertainty', '\uD83C\uDFAF Sampling Uncertainty')),
-                  React.createElement("p", { className: "text-[0.6875rem] mt-0.5", style: { color: _muted } },
+                  React.createElement("p", { className: "text-xs mt-0.5", style: { color: _muted } },
                     t('stem.probability.sampling_uncertainty_copy', 'How much of the observed difference could be ordinary random variation?'))
                 ),
-                React.createElement("span", { className: "text-[0.625rem] font-bold px-2 py-1 rounded-full", style: { color: isContrast ? '#ffff00' : isDark ? '#ddd6fe' : '#5b21b6', background: isContrast ? '#000000' : isDark ? 'rgba(139,92,246,0.18)' : '#ede9fe', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(196,181,253,0.35)' : '#c4b5fd') } },
+                React.createElement("span", { className: "text-xs font-bold px-2 py-1 rounded-full", style: { color: isContrast ? '#ffff00' : isDark ? '#ddd6fe' : '#5b21b6', background: isContrast ? '#000000' : isDark ? 'rgba(139,92,246,0.18)' : '#ede9fe', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(196,181,253,0.35)' : '#c4b5fd') } },
                   t('stem.probability.wilson_95_interval', 'Wilson 95% interval'))
               ),
               !samplingIndependent
@@ -5616,9 +6594,9 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                           { label: t('stem.probability.plausible_range', '95% interval'), value: lowPct.toFixed(1) + '-' + highPct.toFixed(1) + '%', hint: t('stem.probability.wilson_method', 'Wilson method') }
                         ].map(function(stat) {
                           return React.createElement("div", { key: stat.label, className: "rounded-lg p-2", style: { background: isContrast ? '#000000' : isDark ? 'rgba(15,23,42,0.62)' : '#f8fafc', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(148,163,184,0.2)' : '#e2e8f0') } },
-                            React.createElement("div", { className: "text-[0.625rem] font-bold uppercase tracking-wide", style: { color: _muted } }, stat.label),
+                            React.createElement("div", { className: "text-xs font-bold uppercase tracking-wide", style: { color: _muted } }, stat.label),
                             React.createElement("div", { className: "text-sm font-black mt-0.5", style: { color: _text } }, stat.value),
-                            React.createElement("div", { className: "text-[0.625rem] mt-0.5", style: { color: _muted } }, stat.hint)
+                            React.createElement("div", { className: "text-xs mt-0.5", style: { color: _muted } }, stat.hint)
                           );
                         })
                       ),
@@ -5628,7 +6606,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                         React.createElement("div", { title: __alloFill(t('stem.probability.a11y_theoretical_pct', 'Theoretical {value1}%'), { value1: expectedPct.toFixed(1) }), style: { position: 'absolute', left: Math.max(0.5, Math.min(99.5, expectedPct)) + '%', top: 5, bottom: 5, width: 2, transform: 'translateX(-1px)', background: isContrast ? '#ffff00' : isDark ? '#fbbf24' : '#b45309' } }),
                         React.createElement("div", { title: __alloFill(t('stem.probability.a11y_observed_pct', 'Observed {value1}%'), { value1: observedPct.toFixed(1) }), style: { position: 'absolute', left: Math.max(3, Math.min(97, observedPct)) + '%', top: 9, width: 18, height: 18, transform: 'translateX(-9px)', borderRadius: '50%', background: '#7c3aed', border: '3px solid ' + (isContrast ? '#ffff00' : isDark ? '#ede9fe' : '#ffffff'), boxShadow: '0 1px 5px rgba(30,41,59,0.35)' } })
                       ),
-                      React.createElement("div", { className: "flex flex-wrap gap-x-4 gap-y-1 text-[0.625rem] mb-2", style: { color: _muted } },
+                      React.createElement("div", { className: "flex flex-wrap gap-x-4 gap-y-1 text-xs mb-2", style: { color: _muted } },
                         React.createElement("span", null, React.createElement("span", { 'aria-hidden': 'true', style: { display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: '#7c3aed', marginRight: 4, verticalAlign: '-1px' } }), t('stem.probability.observed_marker', 'Observed marker')),
                         React.createElement("span", null, React.createElement("span", { 'aria-hidden': 'true', style: { display: 'inline-block', width: 2, height: 11, background: isContrast ? '#ffff00' : isDark ? '#fbbf24' : '#b45309', marginRight: 5, verticalAlign: '-2px' } }), t('stem.probability.theoretical_marker', 'Theoretical marker')),
                         React.createElement("span", null, React.createElement("span", { 'aria-hidden': 'true', style: { display: 'inline-block', width: 14, height: 8, borderRadius: 4, background: samplingCompatible ? 'rgba(16,185,129,0.5)' : 'rgba(245,158,11,0.55)', marginRight: 4 } }), t('stem.probability.interval_band', '95% interval band'))
@@ -5639,7 +6617,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                           ? t('stem.probability.expected_inside_interval', 'The theoretical probability falls inside this run\'s 95% interval, so the difference is plausible sampling variation.')
                           : t('stem.probability.expected_outside_interval', 'The theoretical probability falls outside this run\'s 95% interval. One unusual sample can happen; collect more trials and use the fairness test before concluding the model is biased.')
                       ),
-                      React.createElement("p", { className: "text-[0.625rem] italic mt-2", style: { color: _muted } },
+                      React.createElement("p", { className: "text-xs italic mt-2", style: { color: _muted } },
                         t('stem.probability.interval_interpretation', 'Interpretation: across many repeated experiments, about 95% of Wilson intervals built this way would cover the true probability.'))
                     );
                   })()
@@ -5649,13 +6627,13 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
             d.trials >= 10 && d.mode !== 'birthday' && d.mode !== 'monty' && d.mode !== 'galton' && d.mode !== 'volume3d' && React.createElement("div", { className: "rounded-xl p-3 mb-3", style: { background: _statBg, border: '1px solid ' + _border } },
 
-              React.createElement("p", { className: "text-[0.6875rem] font-bold uppercase tracking-wider mb-2", style: { color: _accent } }, t('stem.probability.statistical_analysis', "\uD83D\uDCCA Statistical Analysis")),
+              React.createElement("p", { className: "text-xs font-bold uppercase tracking-wider mb-2", style: { color: _accent } }, t('stem.probability.statistical_analysis', "\uD83D\uDCCA Statistical Analysis")),
 
-              React.createElement("div", { className: "grid grid-cols-4 gap-2 text-center" },
+              React.createElement("div", { className: "grid gap-2 text-center", style: { gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))' } },
 
                 React.createElement("div", { className: "p-1.5 bg-white rounded-lg border" },
 
-                  React.createElement("p", { className: "text-[0.6875rem] font-bold text-violet-700" }, t('stem.probability.total_trials', "Total Trials")),
+                  React.createElement("p", { className: "text-xs font-bold text-violet-700" }, t('stem.probability.total_trials', "Total Trials")),
 
                   React.createElement("p", { className: "text-lg font-black text-violet-800" }, statN)
 
@@ -5663,7 +6641,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                 React.createElement("div", { className: "p-1.5 bg-white rounded-lg border" },
 
-                  React.createElement("p", { className: "text-[0.6875rem] font-bold text-violet-700" }, t('stem.probability.max_deviation', "Max Deviation")),
+                  React.createElement("p", { className: "text-xs font-bold text-violet-700" }, t('stem.probability.max_deviation', "Max Deviation")),
 
                   React.createElement("p", { className: "text-lg font-black text-violet-800" }, (function () {
 
@@ -5687,17 +6665,17 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                 React.createElement("div", { className: "p-1.5 bg-white rounded-lg border" },
 
-                  React.createElement("p", { className: "text-[0.6875rem] font-bold text-violet-700" }, t('stem.probability.statistic', "\u03C7\u00B2 Statistic")),
+                  React.createElement("p", { className: "text-xs font-bold text-violet-700" }, t('stem.probability.statistic', "\u03C7\u00B2 Statistic")),
 
                   React.createElement("p", { className: "text-lg font-black " + chiTone }, chiSq.toFixed(2)),
 
-                  React.createElement("p", { className: "text-[0.625rem] font-mono text-slate-500" }, 'df=' + df + ' \u00B7 crit ' + (chiApplicable ? chiCritical.toFixed(2) : '\u2014'))
+                  React.createElement("p", { className: "text-xs font-mono text-slate-500" }, 'df=' + df + ' \u00B7 crit ' + (chiApplicable ? chiCritical.toFixed(2) : '\u2014'))
 
                 ),
 
                 React.createElement("div", { className: "p-1.5 bg-white rounded-lg border" },
 
-                  React.createElement("p", { className: "text-[0.6875rem] font-bold text-violet-700" }, t('stem.probability.fairness_0_05', "Fairness (\u03B1=0.05)")),
+                  React.createElement("p", { className: "text-xs font-bold text-violet-700" }, t('stem.probability.fairness_0_05', "Fairness (\u03B1=0.05)")),
 
                   React.createElement("p", { className: "text-lg font-black " + chiTone },
                     (!chiIndependent || !chiApplicable) ? '\uD83D\uDEAB ' + t('stem.probability.chi_na', 'N/A here')
@@ -5705,12 +6683,12 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                       : chiPass ? '\u2705 Fair' : '\u274C Biased'),
 
                   !chiIndependent
-                    ? React.createElement("p", { className: "text-[0.625rem] text-slate-500 leading-snug" },
+                    ? React.createElement("p", { className: "text-xs text-slate-500 leading-snug" },
                         t('stem.probability.chi_not_independent', 'this test needs independent draws \u2014 switch replacement back on'))
                     : !chiApplicable
-                    ? React.createElement("p", { className: "text-[0.625rem] text-slate-500 leading-snug" },
+                    ? React.createElement("p", { className: "text-xs text-slate-500 leading-snug" },
                         t('stem.probability.chi_one_outcome', 'only one outcome can happen, so there is nothing to compare'))
-                    : !chiReady && React.createElement("p", { className: "text-[0.625rem] text-slate-500 leading-snug" },
+                    : !chiReady && React.createElement("p", { className: "text-xs text-slate-500 leading-snug" },
                         t('stem.probability.chi_needs_trials', 'needs ') + chiTrialsNeeded.toLocaleString() + t('stem.probability.chi_needs_trials_suffix', ' trials (5 expected per outcome)'))
 
                 )
@@ -5781,15 +6759,15 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
             ['coin', 'dice', 'dice2', 'spinner', 'sports', 'custom', 'marbleBag'].indexOf(d.mode) >= 0 && d.trials >= 5 && React.createElement("div", { className: "rounded-xl p-4 mb-3", style: { background: _cardBg, border: '1px solid ' + _border } },
 
-              React.createElement("p", { className: "text-[0.6875rem] font-bold uppercase tracking-wider mb-3", style: { color: _accent } }, t('stem.probability.theoretical_vs_observed_comparison', "\uD83D\uDCCA Theoretical vs Observed Comparison")),
+              React.createElement("p", { className: "text-xs font-bold uppercase tracking-wider mb-3", style: { color: _accent } }, t('stem.probability.theoretical_vs_observed_comparison', "\uD83D\uDCCA Theoretical vs Observed Comparison")),
 
-              React.createElement("div", { className: "flex gap-3" },
+              React.createElement("div", { className: "flex flex-wrap gap-3" },
 
                 // Theoretical column
 
-                React.createElement("div", { className: "flex-1" },
+                React.createElement("div", { className: "flex-1", style: { minWidth: 200 } },
 
-                  React.createElement("p", { className: "text-[0.6875rem] font-bold text-center mb-2", style: { color: isContrast ? '#ffff00' : isDark ? '#a5b4fc' : '#6d28d9' } }, t('stem.probability.theoretical', "\uD83C\uDFAF Theoretical")),
+                  React.createElement("p", { className: "text-xs font-bold text-center mb-2", style: { color: isContrast ? '#ffff00' : isDark ? '#a5b4fc' : '#6d28d9' } }, t('stem.probability.theoretical', "\uD83C\uDFAF Theoretical")),
 
                   React.createElement("div", { className: "space-y-1.5" },
 
@@ -5799,17 +6777,17 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                       return React.createElement("div", { key: 'theo-' + k, className: "flex items-center gap-1" },
 
-                        React.createElement("div", { style: { width: 10, height: 10, borderRadius: '50%', background: barColors[k] || '#8b5cf6', flexShrink: 0 } }),
+                        React.createElement("div", { style: { width: 10, height: 10, borderRadius: '50%', background: inkOf(k), flexShrink: 0 } }),
 
-                        React.createElement("span", { className: "text-[0.6875rem] font-bold w-12 truncate", style: { color: _text } }, k),
+                        React.createElement("span", { className: "text-xs font-bold w-12 truncate", style: { color: _text } }, k),
 
                         React.createElement("div", { className: "flex-1 rounded-full overflow-hidden", style: { height: '10px', background: isContrast ? '#000000' : isDark ? 'rgba(255,255,255,0.08)' : '#f1f5f9' } },
 
-                          React.createElement("div", { style: { width: expPct + '%', height: '100%', background: (barColors[k] || '#8b5cf6') + '60', borderRadius: '9999px' } })
+                          React.createElement("div", { style: { width: expPct + '%', height: '100%', background: inkOf(k), opacity: 0.45, boxShadow: 'inset 0 0 0 1px ' + _barEdge, borderRadius: '9999px' } })
 
                         ),
 
-                        React.createElement("span", { className: "text-[0.6875rem] font-mono w-10 text-right", style: { color: _muted } }, expPct.toFixed(1) + '%')
+                        React.createElement("span", { className: "text-xs font-mono w-12 text-right", style: { color: _muted } }, expPct.toFixed(1) + '%')
 
                       );
 
@@ -5821,13 +6799,13 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                 // Divider
 
-                React.createElement("div", { style: { width: '1px', background: isContrast ? '#00ff00' : isDark ? 'rgba(139,92,246,0.2)' : '#e2e8f0', margin: '0 4px' } }),
+                null,
 
                 // Observed column
 
-                React.createElement("div", { className: "flex-1" },
+                React.createElement("div", { className: "flex-1", style: { minWidth: 200 } },
 
-                  React.createElement("p", { className: "text-[0.6875rem] font-bold text-center mb-2", style: { color: isContrast ? '#00ff00' : isDark ? '#86efac' : '#047857' } }, "\uD83D\uDD2C Observed (" + d.trials + " trials)"),
+                  React.createElement("p", { className: "text-xs font-bold text-center mb-2", style: { color: isContrast ? '#00ff00' : isDark ? '#86efac' : '#047857' } }, "\uD83D\uDD2C Observed (" + d.trials + " trials)"),
 
                   React.createElement("div", { className: "space-y-1.5" },
 
@@ -5841,17 +6819,17 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                       return React.createElement("div", { key: 'obs-' + k, className: "flex items-center gap-1" },
 
-                        React.createElement("div", { style: { width: 10, height: 10, borderRadius: '50%', background: barColors[k] || '#8b5cf6', flexShrink: 0 } }),
+                        React.createElement("div", { style: { width: 10, height: 10, borderRadius: '50%', background: inkOf(k), flexShrink: 0 } }),
 
-                        React.createElement("span", { className: "text-[0.6875rem] font-bold w-12 truncate", style: { color: _text } }, k),
+                        React.createElement("span", { className: "text-xs font-bold w-12 truncate", style: { color: _text } }, k),
 
                         React.createElement("div", { className: "flex-1 rounded-full overflow-hidden", style: { height: '10px', background: isContrast ? '#000000' : isDark ? 'rgba(255,255,255,0.08)' : '#f1f5f9' } },
 
-                          React.createElement("div", { style: { width: Math.min(obsPct, 100) + '%', height: '100%', background: barColors[k] || '#8b5cf6', borderRadius: '9999px', transition: 'width 0.3s' } })
+                          React.createElement("div", { style: { width: Math.min(obsPct, 100) + '%', height: '100%', background: inkOf(k), boxShadow: 'inset 0 0 0 1px ' + _barEdge, borderRadius: '9999px', transition: 'width 0.3s' } })
 
                         ),
 
-                        React.createElement("span", { className: "text-[0.6875rem] font-mono w-10 text-right font-bold", style: { color: Math.abs(diff) < 3 ? (isContrast ? '#00ff00' : isDark ? '#86efac' : '#047857') : Math.abs(diff) < 8 ? (isContrast ? '#ffff00' : isDark ? '#fcd34d' :'#b45309') : (isContrast ? '#ffff00' : isDark ? '#fca5a5' :'#b91c1c') } }, obsPct.toFixed(1) + '%')
+                        React.createElement("span", { className: "text-xs font-mono w-12 text-right font-bold", style: { color: Math.abs(diff) < 3 ? (isContrast ? '#00ff00' : isDark ? '#86efac' : '#047857') : Math.abs(diff) < 8 ? (isContrast ? '#ffff00' : isDark ? '#fcd34d' :'#b45309') : (isContrast ? '#ffff00' : isDark ? '#fca5a5' :'#b91c1c') } }, obsPct.toFixed(1) + '%')
 
                       );
 
@@ -5863,7 +6841,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
               ),
 
-              d.trials >= 20 && React.createElement("p", { className: "text-[0.6875rem] mt-2 italic text-center", style: { color: _muted } },
+              d.trials >= 20 && React.createElement("p", { className: "text-xs mt-2 italic text-center", style: { color: _muted } },
 
                 t('stem.probability.as_you_run_more_trials_the_observed_ba', '\uD83D\uDCA1 As you run more trials, the observed bars should get closer to the theoretical bars \u2014 that\'s the Law of Large Numbers in action!')
 
@@ -5871,188 +6849,13 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
             ),
 
-            // ── Monte Carlo Pi Scatter ──
-            d.mode === 'pi' && (function() {
-
-              var _piPtsV = d._piPoints || [];
-
-              function beginPiSlowDrop() {
-                if (_piAnim.interval) return;
-                sfxProbClick();
-                upd('_piSlowRunning', true);
-                var dropped = 0;
-                _piAnim.interval = setInterval(function() {
-                  setLabToolData(function(prev) {
-                    var _pp = prev.probability || {};
-                    var x = Math.random(), y = Math.random();
-                    var inside = (x * x + y * y) <= 1;
-                    var nextPts = (_pp._piPoints || []).concat([{ x: x, y: y, inside: inside }]);
-                    if (nextPts.length > 1000) nextPts = nextPts.slice(-1000);
-                    var nextRes = (_pp.results || []).concat([inside ? 'inside' : 'outside']);
-                    var nextTot = (_pp._piTotal != null ? _pp._piTotal : (_pp._piPoints || []).length) + 1;
-                    var nextIn = (_pp._piInside != null ? _pp._piInside : (_pp._piPoints || []).filter(function(p) { return p.inside; }).length) + (inside ? 1 : 0);
-                    // Slow-dropped darts are trials too: totalTrials and experimentsUsed feed the quests.
-                    var piUsed = Object.assign({}, _pp.experimentsUsed || {}); piUsed[_pp.mode || 'pi'] = true;
-                    return Object.assign({}, prev, { probability: Object.assign({}, _pp, { _piSlowRunning: true, _piPoints: nextPts, _piTotal: nextTot, _piInside: nextIn, results: nextRes, trials: nextRes.length, totalTrials: (_pp.totalTrials || 0) + 1, experimentsUsed: piUsed }) });
-                  });
-                  dropped++;
-                  if (dropped >= 100) {
-                    clearInterval(_piAnim.interval);
-                    _piAnim.interval = null;
-                    upd('_piSlowRunning', false);
-                    sfxProbSuccess();
-                  }
-                }, 100);
-              }
-
-              if (piTotal <= 0) {
-                return React.createElement("div", { className: "rounded-xl p-3 mb-3", style: { background: _cardBg, border: '1px solid ' + _border } },
-                  React.createElement("div", { role: "status", className: "p-3 text-center text-sm font-bold", style: { color: _accent } }, "No estimate yet \u2014 throw a dart."),
-                  React.createElement("button", { type: 'button',
-                    onClick: beginPiSlowDrop,
-                    className: "mt-2 w-full px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition",
-                    style: { background: '#7c3aed', color: '#fff' },
-                    'aria-label': __alloT('stem.probability.a11y_slow_drop_100_points_one_at_a_time', 'Slow-drop 100 points one at a time')
-                  }, '\uD83D\uDD2C Slow-drop 100 (watch them land)')
-                );
-              }
-
-              // From the running totals, NOT the capped point array — see the
-              // piTotal note in render scope.
-              var _piInV = piInside;
-
-              var _piTotV = piTotal;
-
-              var _piEstV = piEstimate;
-
-              var _piErrV = _piTotV > 0 ? piError : 0;
-
-              var _piErrCol = _piErrV < 0.02
-                ? (isContrast ? '#00ff00' : isDark ? '#86efac' :'#047857')
-                : _piErrV < 0.1
-                  ? (isContrast ? '#ffff00' : isDark ? '#fcd34d' :'#b45309')
-                  : (isContrast ? '#ffff00' : isDark ? '#fca5a5' :'#b91c1c');
-
-              return React.createElement("div", { className: "rounded-xl p-3 mb-3", style: { background: _cardBg, border: '1px solid ' + _border } },
-
-                React.createElement("p", { className: "text-[0.6875rem] font-bold uppercase tracking-wider mb-2", style:{color:_accent} }, t('stem.probability.monte_carlo_scatter_plot', '🥧 Monte Carlo π Scatter Plot')),
-
-                React.createElement("div", { className: "flex gap-3 items-start flex-wrap" },
-
-                  React.createElement("svg", { role: "img", 'aria-label': __alloFill(__alloT('stem.probability.a11y_monte_carlo_pi_scatter_plot_with_of_points_insi', 'Monte Carlo pi scatter plot with {value1} of {value2} points inside the quarter circle; pi estimate {value3}'), { value1: _piInV, value2: _piTotV, value3: _piEstV.toFixed(4) }), viewBox: "0 0 200 200", width: 180, height: 180, style: { border: '1px solid '+_border, borderRadius: 10, flexShrink: 0, background: isContrast?'#000000':isDark?'#0f172a':'#f8fafc' } },
-                    !isContrast && React.createElement("defs", null,
-                      React.createElement("radialGradient", { id: "prob-pi-sector", cx: "0%", cy: "100%", r: "100%" },
-                        React.createElement("stop", { offset: "0%", stopColor: "#10b981", stopOpacity: isDark ? 0.24 : 0.16 }),
-                        React.createElement("stop", { offset: "85%", stopColor: "#06b6d4", stopOpacity: isDark ? 0.12 : 0.08 }),
-                        React.createElement("stop", { offset: "100%", stopColor: "#22c55e", stopOpacity: 0.03 })
-                      )
-                    ),
-                    !isContrast && [50, 100, 150].map(function(gpos) {
-                      return React.createElement("g", { key: 'pig-' + gpos },
-                        React.createElement("line", { x1: gpos, y1: 0, x2: gpos, y2: 200, stroke: isDark ? 'rgba(148,163,184,0.14)' : 'rgba(148,163,184,0.22)', strokeWidth: 0.8 }),
-                        React.createElement("line", { x1: 0, y1: gpos, x2: 200, y2: gpos, stroke: isDark ? 'rgba(148,163,184,0.14)' : 'rgba(148,163,184,0.22)', strokeWidth: 0.8 })
-                      );
-                    }),
-                    React.createElement("path", { d:"M 0 200 L 0 0 A 200 200 0 0 1 200 200 Z", fill: isContrast ? 'rgba(0,255,0,0.12)' : 'url(#prob-pi-sector)' }),
-                    !isContrast && React.createElement("path", { d:"M 0 0 A 200 200 0 0 1 200 200", fill: "none", stroke:'#22c55e', strokeWidth: 5, opacity: 0.22 }),
-                    React.createElement("path", { d:"M 0 0 A 200 200 0 0 1 200 200", fill: "none", stroke: isContrast ? '#00ff00' : '#22c55e', strokeWidth: 1.8, strokeDasharray:'5 3' }),
-
-                    _piPtsV.slice(-400).map(function(pt, pidx, arr) {
-                      var isLast = pidx === arr.length - 1;
-                      var cx = pt.x * 200, cy = (1 - pt.y) * 200;
-                      var col = pt.inside ? (isContrast ? '#00ff00' : '#22c55e') : (isContrast ? '#ffff00' : '#ef4444');
-                      return React.createElement("g", { key: pidx },
-                        isLast && React.createElement("circle", { cx: cx, cy: cy, r: 6.5, fill: "none", stroke: col, strokeWidth: 1.4, opacity: 0.85 }),
-                        React.createElement("circle", { cx: cx, cy: cy, r: isLast ? 3.2 : (_piTotV > 300 ? 1.6 : 2.5), fill: col, opacity: isLast ? 1 : 0.78 })
-                      );
-                    }),
-
-                    React.createElement("text", { x:4, y:12, style:{fontSize:'7px', fontWeight:'bold'}, fill:'#94a3b8' }, '(0,1)'),
-
-                    React.createElement("text", { x:4, y:197, style:{fontSize:'7px', fontWeight:'bold'}, fill:'#94a3b8' }, '(0,0)'),
-
-                    React.createElement("text", { x:176, y:197, style:{fontSize:'7px', fontWeight:'bold'}, fill:'#94a3b8' }, '(1,0)')
-
-                  ),
-
-                  React.createElement("div", { className: "flex flex-col gap-2 flex-1 min-w-28" },
-
-                    React.createElement("div", { className: "text-center p-2 rounded-lg", style:{background:isContrast ? '#000000' : isDark ? 'rgba(139,92,246,0.1)' :'rgba(139,92,246,0.06)',border:'1px solid '+_border} },
-
-                      React.createElement("p", { className:"text-[0.6875rem] font-bold", style:{color:_accent} }, t('stem.probability.estimate', 'π Estimate')),
-
-                      React.createElement("p", { className:"text-2xl font-black font-mono", style:{color:_piErrCol} }, _piEstV.toFixed(4)),
-
-                      React.createElement("p", { className:"text-[0.6875rem]", style:{color:_muted} }, t('stem.probability.true_3_14159', 'True π = 3.14159…'))
-
-                    ),
-
-                    React.createElement("div", { className:"grid grid-cols-2 gap-1 text-center text-[0.6875rem]" },
-
-                      React.createElement("div", { className:"p-1 rounded", style:{background:isContrast ? '#000000' : '#22c55e20', border: isContrast ? '1px solid #00ff00' : undefined} },
-
-                        React.createElement("p", { className:"font-bold", style:{color:isContrast ? '#00ff00' : isDark ? '#86efac' :'#047857'} }, t('stem.probability.inside', '🟢 Inside')),
-
-                        React.createElement("p", { className:"font-mono font-bold", style:{color:isContrast ? '#00ff00' : isDark ? '#86efac' : '#047857'} }, _piInV)
-
-                      ),
-
-                      React.createElement("div", { className:"p-1 rounded", style:{background:isContrast ? '#000000' : '#ef444420', border: isContrast ? '1px solid #ffff00' : undefined} },
-
-                        React.createElement("p", { className:"font-bold", style:{color:isContrast ? '#ffff00' : isDark ? '#fca5a5' :'#b91c1c'} }, t('stem.probability.outside', '🔴 Outside')),
-
-                        React.createElement("p", { className:"font-mono font-bold", style:{color:isContrast ? '#ffff00' : isDark ? '#fca5a5' : '#b91c1c'} }, _piTotV - _piInV)
-
-                      )
-
-                    ),
-
-                    React.createElement("div", { className:"p-1.5 rounded-lg text-center", style:{background:isContrast ? '#000000' : isDark ? 'rgba(30,41,59,0.72)' :'#faf5ff'} },
-
-                      React.createElement("p", { className:"text-[0.6875rem] font-bold", style:{color:_accent} }, t('stem.probability.error_from', 'Error from π')),
-
-                      React.createElement("p", { className:"text-base font-black font-mono", style:{color:_piErrCol} }, '±' + _piErrV.toFixed(5)),
-
-                      React.createElement("p", { className:"text-[0.6875rem] italic mt-0.5", style:{color:_muted} }, '4 × ' + _piInV + ' / ' + _piTotV)
-
-                    ),
-
-                    React.createElement("p", { className:"text-[0.6875rem] italic leading-relaxed text-center", style:{color:_muted} }, t('stem.probability.pi_100k_points_for_2_decimal_places', '~100,000 points for 2 decimal places of π (each extra digit costs ~100× more)')),
-
-                    // ── Slow Drop: animated dot deposition ──
-                    // Drops 100 points one at a time over ~10 seconds so students
-                    // can SEE the convergence happen. Standard +N buttons stay
-                    // fast for batch mode; this is the "show your work" mode.
-                    React.createElement("button", { type: 'button',
-                      onClick: function() {
-                        if (_piAnim.interval) {
-                          // Toggle off if already running
-                          clearInterval(_piAnim.interval); _piAnim.interval = null;
-                          upd('_piSlowRunning', false);
-                          return;
-                        }
-                        beginPiSlowDrop();
-                      },
-                      className: 'mt-2 w-full px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition',
-                      style: { background: (d._piSlowRunning || _piAnim.interval) ? '#dc2626' : '#7c3aed', color: '#fff' },
-                      'aria-label': (d._piSlowRunning || _piAnim.interval) ? t('stem.probability.a11y_stop_slow_drop', 'Stop slow-drop animation') : __alloT('stem.probability.a11y_slow_drop_100_points_one_at_a_time', 'Slow-drop 100 points one at a time')
-                    }, (d._piSlowRunning || _piAnim.interval) ? '⏹ Stop animation' : '🔬 Slow-drop 100 (watch them land)')
-
-                  )
-
-                )
-
-              );
-
-            })(),
-
             // Last 10 results
 
             d.trials > 0 && d.mode !== 'volume3d' && React.createElement("div", { className: "text-center" },
 
               d.mode === 'marbleBag' && React.createElement("div", { className: "mb-3 bg-white rounded-lg p-3 border shadow-sm mx-auto", style: { maxWidth: 500 } },
 
-                React.createElement("p", { className: "text-[0.6875rem] font-bold uppercase tracking-wider mb-2", style: { color: _accent } }, t('stem.probability.draw_history_breakdown', "\uD83C\uDFB1 Draw History Breakdown")),
+                React.createElement("p", { className: "text-xs font-bold uppercase tracking-wider mb-2", style: { color: _accent } }, t('stem.probability.draw_history_breakdown', "\uD83C\uDFB1 Draw History Breakdown")),
 
                 React.createElement("div", { className: "flex flex-wrap gap-2 justify-center" },
 
@@ -6064,13 +6867,13 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
                     return React.createElement("div", { key: k, className: "flex items-center gap-1.5 px-2 py-1 bg-slate-50 rounded-md border" },
 
-                      React.createElement("div", { style: { width: 8, height: 8, borderRadius: '50%', background: barColors[k] || '#8b5cf6' } }),
+                      React.createElement("div", { style: { width: 8, height: 8, borderRadius: '50%', background: inkOf(k) } }),
 
-                      React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-700" }, k + ":"),
+                      React.createElement("span", { className: "text-xs font-bold text-slate-700" }, k + ":"),
 
-                      React.createElement("span", { className: "text-[0.6875rem] font-mono text-slate-900" }, count),
+                      React.createElement("span", { className: "text-xs font-mono text-slate-900" }, count),
 
-                      React.createElement("span", { className: "text-[0.6875rem] text-slate-600" }, "(" + pct.toFixed(1) + "%)")
+                      React.createElement("span", { className: "text-xs text-slate-600" }, "(" + pct.toFixed(1) + "%)")
 
                     );
 
@@ -6082,9 +6885,9 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
               React.createElement("div", { className: "mt-2" },
 
-                React.createElement("p", { className: "text-[0.6875rem] font-bold uppercase tracking-wider mb-1.5 text-center", style:{color:_accent} }, t('stem.probability.last_30_results', 'Last 30 Results')),
+                React.createElement("p", { className: "text-xs font-bold uppercase tracking-wider mb-1.5 text-center", style:{color:_accent} }, t('stem.probability.last_30_results', 'Last 30 Results')),
 
-                React.createElement("div", { className: "flex flex-wrap gap-0.5 justify-center" },
+                React.createElement("div", { className: "flex flex-wrap gap-0.5 justify-center", role: 'img', 'aria-label': __alloFill(t('stem.probability.last_results_aria', 'Last {value1} results, oldest first: {value2}'), { value1: Math.min((d.results || []).length, 30), value2: (d.results || []).slice(-30).join(', ') }) },
 
                   // Guarded like every other read of results in this file. This
                   // block is gated on trials > 0, and a state restored from a
@@ -6092,19 +6895,22 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                   // took the whole tool down on render, not just this strip.
                   (d.results || []).slice(-30).map(function(r, ri) {
 
-                    var _rc = barColors[r] || '#94a3b8';
+                    var _rc = inkOf(r);
+
+                    var _rl = String(r == null ? '?' : r); if (_rl.length > 2) _rl = _rl.charAt(0);
 
                     var _shown = Math.min((d.results || []).length, 30);
 
                     var _isLast = ri === _shown - 1;
 
-                    return React.createElement("div", { key: ri, title: String(r), style: { width: 18, height: 18, borderRadius: 4, background: _rc, border: _isLast ? '2px solid rgba(255,255,255,0.7)' : '1px solid rgba(0,0,0,0.1)', boxShadow: _isLast ? '0 0 6px ' + _rc + '90' : 'none', opacity: 0.55 + 0.45 * (ri / Math.max(_shown, 1)) } });
+                    // Same color and letter as the strip in the stage card; the newest has a heavy edge.
+                    return React.createElement("span", { key: ri, title: String(r), style: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 22, height: 22, borderRadius: 4, background: isContrast ? '#000000' : _rc, color: isContrast ? '#ffff00' : probInkOn(_rc), fontSize: 12, fontWeight: 800, boxSizing: 'border-box', border: isContrast ? (_isLast ? '4px double ' : '3px solid ') + _rc : _isLast ? '3px solid ' + _barEdge : '1px solid rgba(15,23,42,0.35)' } }, _rl);
 
                   })
 
                 ),
 
-                (d.results || []).length > 30 && React.createElement("p", { className:"text-[0.6875rem] text-center mt-1", style:{color:_muted} }, '(showing last 30 of ' + (d.results || []).length + ')')
+                (d.results || []).length > 30 && React.createElement("p", { className:"text-xs text-center mt-1", style:{color:_muted} }, '(showing last 30 of ' + (d.results || []).length + ')')
 
               )
 
@@ -6388,21 +7194,21 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                   setIQ({ log: (iq.log || []).concat([{ l: iq.pLow, m: iq.pMid, hi: iq.pHigh, sh: shape, obs: sampleCounts.join('/') }]).slice(-8) });
                 }
                 return h('div', { className: 'rounded-xl border p-3 mt-3', style: { background: isContrast ? '#000000' : isDark ? 'rgba(8,145,178,0.06)' :'#f0fdfa', borderColor: isContrast ? '#00ff00' : isDark ? 'rgba(8,145,178,0.3)' :'#a5f3fc' } },
-                  h('p', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider mb-1', style: { color: isContrast ? '#ffff00' : isDark ? '#67e8f9' :'#0e7490' } }, t('stem.probability.distribution_shape_discovery', '\u2754 Distribution shape discovery')),
-                  h('p', { className: 'text-[0.6875rem] leading-relaxed mb-2', style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } },
+                  h('p', { className: 'text-xs font-bold uppercase tracking-wider mb-1', style: { color: isContrast ? '#ffff00' : isDark ? '#67e8f9' :'#0e7490' } }, t('stem.probability.distribution_shape_discovery', '\u2754 Distribution shape discovery')),
+                  h('p', { className: 'text-xs leading-relaxed mb-2', style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } },
                     t('stem.probability.three_sliders_set_the_relative_probabi', 'Three sliders set the relative probabilities of low / mid / high outcomes. The distribution shape is classified into one of four discrete shapes. No score, no reveal \u2014 sweep and notice.')),
                   h('div', { className: 'mb-2 p-2 rounded text-center', style: { background: shapeMeta.bg, border: '1px solid ' + shapeMeta.border } },
                     h('div', { className: 'text-sm font-black', style: { color: shapeMeta.color } }, shapeMeta.label),
-                    h('div', { className: 'text-[0.625rem] mt-1', style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } }, shapeMeta.desc),
-                    h('div', { className: 'text-[0.625rem] mt-1 font-mono', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' :'#475569' } }, 'P(low)=' + (normLow*100).toFixed(0) + '%  P(mid)=' + (normMid*100).toFixed(0) + '%  P(high)=' + (normHigh*100).toFixed(0) + '%')
+                    h('div', { className: 'text-xs mt-1', style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } }, shapeMeta.desc),
+                    h('div', { className: 'text-xs mt-1 font-mono', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' :'#475569' } }, 'P(low)=' + (normLow*100).toFixed(0) + '%  P(mid)=' + (normMid*100).toFixed(0) + '%  P(high)=' + (normHigh*100).toFixed(0) + '%')
                   ),
                   // Expected (dashed rule) vs observed (solid bar) + the raw 60 draws.
                   h('div', { className: 'mb-2 p-2 rounded', style: { background: isContrast ? '#000000' : isDark ? 'rgba(15,23,42,0.55)' :'#ffffff', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(100,116,139,0.4)' :'#cbd5e1') } },
                     h('div', { className: 'flex items-center justify-between gap-2 mb-1' },
-                      h('span', { className: 'text-[0.625rem] font-bold uppercase tracking-wider', style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } },
+                      h('span', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } },
                         t('stem.probability.sample_of_draws', 'Sample of ') + SAMPLE_N + t('stem.probability.sample_of_draws_suffix', ' draws')),
                       h('button', { type: 'button', onClick: function() { setIQ({ sampleNonce: ((iq.sampleNonce || 0) + 1) % 997 }); },
-                        className: 'px-2 py-0.5 rounded text-[0.625rem] font-bold',
+                        className: 'px-2 py-0.5 rounded text-xs font-bold',
                         style: { background: isContrast ? '#000000' : isDark ? 'rgba(8,145,178,0.2)' :'#cffafe', color: isContrast ? '#ffff00' : isDark ? '#67e8f9' :'#155e75' } },
                         t('stem.probability.new_sample', '🎲 New sample'))
                     ),
@@ -6415,8 +7221,8 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                             h('div', { style: { position: 'absolute', left: 0, right: 0, top: expTop, borderTop: '2px dashed ' + b.color } }),
                             h('div', { style: { position: 'absolute', left: '20%', right: '20%', bottom: 0, height: obsH, background: b.color, borderRadius: '3px 3px 0 0', transition: 'height 140ms ease-out' } })
                           ),
-                          h('div', { className: 'text-[0.625rem] font-mono mt-0.5', style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } }, sampleCounts[bi] + '/' + SAMPLE_N),
-                          h('div', { className: 'text-[0.625rem] font-bold', style: { color: isContrast ? '#ffffff' : isDark ? '#e2e8f0' :b.color } }, b.label)
+                          h('div', { className: 'text-xs font-mono mt-0.5', style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } }, sampleCounts[bi] + '/' + SAMPLE_N),
+                          h('div', { className: 'text-xs font-bold', style: { color: isContrast ? '#ffffff' : isDark ? '#e2e8f0' :b.color } }, b.label)
                         );
                       })
                     ),
@@ -6425,7 +7231,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                         return h('span', { key: 'dw' + di, style: { display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: BUCKETS[bk].color } });
                       })
                     ),
-                    h('p', { className: 'text-[0.625rem] leading-snug mt-1', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' :'#475569' } },
+                    h('p', { className: 'text-xs leading-snug mt-1', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' :'#475569' } },
                       t('stem.probability.dashed_expected_bar_observed', 'Dashed rule = expected. Bar = what these draws actually gave. Each square is one draw. Move a slider and both change together.'))
                   ),
                   h('div', { className: 'grid grid-cols-3 gap-2 mb-2' },
@@ -6435,7 +7241,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                       { key: 'pHigh', label: t('stem.probability.p_high_weight', 'P(high) weight'), val: iq.pHigh }
                     ].map(function(s) {
                       return h('div', { key: s.key },
-                        h('label', { htmlFor: 'dh-' + s.key, className: 'block text-[0.625rem] font-bold mb-0.5', style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } },
+                        h('label', { htmlFor: 'dh-' + s.key, className: 'block text-xs font-bold mb-0.5', style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } },
                           s.label + ': ', h('span', { className: 'font-mono', style: { color: isContrast ? '#ffff00' : isDark ? '#67e8f9' :'#0e7490' } }, s.val)),
                         h('input', { id: 'dh-' + s.key, type: 'range', min: 0, max: 100, step: 1, value: s.val,
                           onChange: function(e) { var p = {}; p[s.key] = parseInt(e.target.value, 10); setIQ(p); },
@@ -6443,12 +7249,12 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                     })
                   ),
                   h('div', { className: 'flex gap-2 items-center mb-2 flex-wrap' },
-                    h('button', { type: 'button', onClick: logObs, className: 'px-2 py-0.5 rounded text-[0.625rem] font-bold', style: { background: isContrast ? '#000000' : isDark ? 'rgba(8,145,178,0.2)' :'#cffafe', color: isContrast ? '#ffff00' : isDark ? '#67e8f9' :'#155e75' } }, t('stem.probability.log', '\uD83D\uDCCB Log')),
+                    h('button', { type: 'button', onClick: logObs, className: 'px-2 py-0.5 rounded text-xs font-bold', style: { background: isContrast ? '#000000' : isDark ? 'rgba(8,145,178,0.2)' :'#cffafe', color: isContrast ? '#ffff00' : isDark ? '#67e8f9' :'#155e75' } }, t('stem.probability.log', '\uD83D\uDCCB Log')),
                     h('button', { type: 'button', onClick: function() { setIQ({ pLow: 33, pMid: 34, pHigh: 33, sampleNonce: 0, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); },
-                      className: 'px-2 py-0.5 rounded text-[0.625rem] font-semibold border', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' :'#475569', borderColor: isContrast ? '#00ff00' : isDark ? 'rgba(100,116,139,0.4)' :'#cbd5e1' } }, t('stem.probability.reset_3', '\u21BA Reset')),
-                    (iq.log || []).length > 0 && h('span', { className: 'text-[0.625rem] italic', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' :'#475569' } }, (iq.log || []).length + ' logged')
+                      className: 'px-2 py-0.5 rounded text-xs font-semibold border', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' :'#475569', borderColor: isContrast ? '#00ff00' : isDark ? 'rgba(100,116,139,0.4)' :'#cbd5e1' } }, t('stem.probability.reset_3', '\u21BA Reset')),
+                    (iq.log || []).length > 0 && h('span', { className: 'text-xs italic', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' :'#475569' } }, (iq.log || []).length + ' logged')
                   ),
-                  (iq.log || []).length > 0 && h('table', { className: 'text-[0.625rem] w-full border-collapse mb-2', style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } },
+                  (iq.log || []).length > 0 && h('table', { className: 'text-xs w-full border-collapse mb-2', style: { color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569' } },
                     h('thead', null, h('tr', { style: { background: isContrast ? '#000000' : isDark ? 'rgba(8,145,178,0.15)' :'#cffafe' } },
                       ['low', 'mid', 'high', 'shape', 'sample'].map(function(c, i) { return h('th', { key: 'h' + i, scope: 'col', className: 'px-1 border text-left', style: { borderColor: isContrast ? '#00ff00' : isDark ? 'rgba(100,116,139,0.3)' :'#cbd5e1' } }, c); }))),
                     h('tbody', null, iq.log.map(function(o, idx) {
@@ -6462,23 +7268,23 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                   ),
                   h('textarea', { 'aria-label': t('stem.probability.hypothesis_label', 'Probability distribution hypothesis'), value: iq.hypothesis || '', onChange: function(e) { var nextVal = e.target.value; var sc = PROBABILITY_ENGINE.screenProbabilitySafety(nextVal, onSafetyFlag); setIQ(sc.blocked ? { hypothesis: nextVal, safetyNotice: sc.message } : { hypothesis: nextVal }); },
                     placeholder: t('stem.probability.hypothesis_free_text_what_combination_', 'Hypothesis (free text): What combination produces uniform? What about peaked?'),
-                    className: 'w-full text-[0.6875rem] rounded p-1 font-mono leading-snug mb-2', style: { background: isContrast ? '#000000' : isDark ? 'rgba(15,23,42,0.6)' :'#ffffff', color: isContrast ? '#ffffff' : isDark ? '#e2e8f0' :'#1e293b', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(100,116,139,0.4)' :'#cbd5e1') }, rows: 2 }),
+                    className: 'w-full text-xs rounded p-1 font-mono leading-snug mb-2', style: { background: isContrast ? '#000000' : isDark ? 'rgba(15,23,42,0.6)' :'#ffffff', color: isContrast ? '#ffffff' : isDark ? '#e2e8f0' :'#1e293b', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(100,116,139,0.4)' :'#cbd5e1') }, rows: 2 }),
                   iq.safetyNotice && h('div', { role: 'alert', className: 'p-2 rounded text-xs font-semibold leading-relaxed mb-2', style: { background: isContrast ? '#000000' : isDark ? '#450a0a' : '#fef2f2', color: isContrast ? '#ffff00' : isDark ? '#fecaca' : '#991b1b', border: '2px solid ' + (isContrast ? '#ffff00' : isDark ? '#f87171' : '#fca5a5') } }, iq.safetyNotice),
                   !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); },
-                    className: 'px-2 py-0.5 rounded text-[0.625rem] font-bold mb-2', style: { background: isContrast ? '#000000' : isDark ? 'rgba(251,191,36,0.15)' :'#fef3c7', color: isContrast ? '#ffff00' : isDark ? '#fbbf24' :'#92400e' } }, t('stem.probability.stuck_show_open_prompts', '\uD83E\uDD14 Stuck \u2014 show open prompts')),
-                  iq.stuckRevealed && h('div', { className: 'p-2 rounded text-[0.625rem] leading-relaxed mb-2', style: { background: isContrast ? '#000000' : isDark ? 'rgba(251,191,36,0.08)' :'#fffbeb', color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569', border: '1px solid ' + (isContrast ? '#ffff00' : isDark ? 'rgba(251,191,36,0.3)' :'#fcd34d') } },
+                    className: 'px-2 py-0.5 rounded text-xs font-bold mb-2', style: { background: isContrast ? '#000000' : isDark ? 'rgba(251,191,36,0.15)' :'#fef3c7', color: isContrast ? '#ffff00' : isDark ? '#fbbf24' :'#92400e' } }, t('stem.probability.stuck_show_open_prompts', '\uD83E\uDD14 Stuck \u2014 show open prompts')),
+                  iq.stuckRevealed && h('div', { className: 'p-2 rounded text-xs leading-relaxed mb-2', style: { background: isContrast ? '#000000' : isDark ? 'rgba(251,191,36,0.08)' :'#fffbeb', color: isContrast ? '#ffffff' : isDark ? '#cbd5e1' :'#475569', border: '1px solid ' + (isContrast ? '#ffff00' : isDark ? 'rgba(251,191,36,0.3)' :'#fcd34d') } },
                     h('ul', { className: 'list-disc pl-4 space-y-0.5' },
                       h('li', null, t('stem.probability.hold_two_sliders_steady_move_one_watch', 'Hold two sliders steady. Move one. Watch the shape.')),
                       h('li', null, t('stem.probability.find_two_settings_that_produce_the_sam', 'Find two settings that produce the same shape.')),
                       h('li', null, t('stem.probability.what_raw_weights_produce_a_peaked_shap', 'What raw weights produce a peaked shape?')))),
                   h('div', { className: 'p-2 rounded', style: { background: isContrast ? '#000000' : isDark ? 'rgba(16,185,129,0.08)' :'#ecfdf5', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(16,185,129,0.3)' :'#a7f3d0') } },
-                    h('label', { className: 'flex items-center gap-1 text-[0.6875rem] font-bold cursor-pointer', style: { color: isContrast ? '#00ff00' : isDark ? '#34d399' :'#047857' } },
+                    h('label', { className: 'flex items-center gap-1 text-xs font-bold cursor-pointer', style: { color: isContrast ? '#00ff00' : isDark ? '#34d399' :'#047857' } },
                       h('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); }, className: 'w-3 h-3' }),
                       t('stem.probability.i_understand_explain_in_my_own_words', 'I understand \u2014 explain in my own words')),
                     iq.understood && h('textarea', { 'aria-label': t('stem.probability.explanation_label', 'Explain how relative weights produce the distribution shape'), value: iq.explanation || '', onChange: function(e) { var nextVal = e.target.value; var sc = PROBABILITY_ENGINE.screenProbabilitySafety(nextVal, onSafetyFlag); setIQ(sc.blocked ? { explanation: nextVal, safetyNotice: sc.message } : { explanation: nextVal }); },
                       placeholder: t('stem.probability.explain_how_relative_weights_produce_s', 'Explain how relative weights produce shape.'),
-                      className: 'w-full text-[0.6875rem] rounded p-1 font-mono leading-snug mt-1', style: { background: isContrast ? '#000000' : isDark ? 'rgba(15,23,42,0.6)' :'#ffffff', color: isContrast ? '#ffffff' : isDark ? '#e2e8f0' :'#1e293b', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(16,185,129,0.3)' :'#a7f3d0') }, rows: 3 })),
-                  h('div', { className: 'mt-2 text-[0.625rem] italic', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' :'#475569' } },
+                      className: 'w-full text-xs rounded p-1 font-mono leading-snug mt-1', style: { background: isContrast ? '#000000' : isDark ? 'rgba(15,23,42,0.6)' :'#ffffff', color: isContrast ? '#ffffff' : isDark ? '#e2e8f0' :'#1e293b', border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(16,185,129,0.3)' :'#a7f3d0') }, rows: 3 })),
+                  h('div', { className: 'mt-2 text-xs italic', style: { color: isContrast ? '#ffff00' : isDark ? '#94a3b8' :'#475569' } },
                     t('stem.probability.design_note_discrete_4_shape_classific', 'Design note: discrete 4-shape classification; no goodness-of-fit score; no reveal \u2014 by design.'))
                 );
               })()

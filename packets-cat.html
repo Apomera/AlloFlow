@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Adaptive Word Reading Check</title>
-<meta name="description" content="A short adaptive word reading check across eight decoding steps, drawing from 960 recorded words across ten pre-loaded mixed-level audio pools. Runs without AI. No account.">
+<meta name="description" content="A short adaptive word reading check across eight decoding steps, drawing from 960 words, spoken by a computer voice, across ten pre-loaded mixed-level audio pools. Runs without AI. No account.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-make.css">
@@ -70,9 +70,9 @@
   </summary>
   <div class="wrap wrap-narrow proof-body">
     <ul>
-      <li>Before the student starts, this page fetches one mixed-level audio pool file (~900 KB, 96 recorded words across all eight decoding steps) from this site. Every student loads the same full-range pool regardless of reading level.</li>
+      <li>Before the student starts, this page fetches one mixed-level audio pool file (about 570 KB, 96 words as MP3, spoken by a computer voice, across all eight decoding steps) from this site. Every student loads the same full-range pool regardless of reading level.</li>
       <li>Once the pool is loaded, the adaptive branching engine runs strictly in browser memory with zero network requests during the check.</li>
-      <li>No student names, accounts, cookies, or trackers are used. Results stay on this device until you press Save results CSV or Save results JSON, or you can save the loaded pool as a standalone offline .html file.</li>
+      <li>No student names, accounts, cookies, or trackers are used. Results stay on this device until you press Save my results or Save as spreadsheet (CSV), or you can save the loaded pool as a standalone offline .html file.</li>
       <li>This page loads twelve core files from this site (the page, three stylesheets, seven scripts, and the tab icon) plus the pool index and one chosen pool JSON file before Start.</li>
     </ul>
     <p>The rule this page gives your browser: <code class="rule-text" data-show-rule>Content-Security-Policy near the top of this page.</code></p>
@@ -84,7 +84,7 @@
   <div class="wrap wrap-narrow">
     <p class="kicker">Informal adaptive decoding check (uncalibrated)</p>
     <h1>Adaptive Word Reading Check (uncalibrated)</h1>
-    <p class="lead">Find which decoding patterns are already quick and which pattern to teach next in 12 to 18 words, drawing from 960 recorded words across ten mixed-level audio pools.</p>
+    <p class="lead">Find which decoding patterns are already quick and which pattern to teach next in up to 18 words (the check stops sooner when the easiest words are missed), drawing from 960 words, spoken by a computer voice, across ten mixed-level audio pools.</p>
     <p class="standards-tag">8 developmental decoding steps · CCSS RF.K.3–RF.3.3 · Informal adaptive skill finder, no published scores · <a href="packets-sound-skills-guide.html">Read: How sound skills grow</a></p>
 
     <section id="cat-setup" class="sheet" aria-labelledby="cat-setup-title">
@@ -103,16 +103,16 @@
         <div class="field">
           <label for="cat-pool">Audio pool (10 disjoint mixed-level sets)</label>
           <select id="cat-pool">
-            <option value="pool-01">Pool 1 (96 recorded words)</option>
-            <option value="pool-02">Pool 2 (96 recorded words)</option>
-            <option value="pool-03">Pool 3 (96 recorded words)</option>
-            <option value="pool-04">Pool 4 (96 recorded words)</option>
-            <option value="pool-05">Pool 5 (96 recorded words)</option>
-            <option value="pool-06">Pool 6 (96 recorded words)</option>
-            <option value="pool-07">Pool 7 (96 recorded words)</option>
-            <option value="pool-08">Pool 8 (96 recorded words)</option>
-            <option value="pool-09">Pool 9 (96 recorded words)</option>
-            <option value="pool-10">Pool 10 (96 recorded words)</option>
+            <option value="pool-01">Pool 1 (96 words)</option>
+            <option value="pool-02">Pool 2 (96 words)</option>
+            <option value="pool-03">Pool 3 (96 words)</option>
+            <option value="pool-04">Pool 4 (96 words)</option>
+            <option value="pool-05">Pool 5 (96 words)</option>
+            <option value="pool-06">Pool 6 (96 words)</option>
+            <option value="pool-07">Pool 7 (96 words)</option>
+            <option value="pool-08">Pool 8 (96 words)</option>
+            <option value="pool-09">Pool 9 (96 words)</option>
+            <option value="pool-10">Pool 10 (96 words)</option>
           </select>
         </div>
         <div class="field">
@@ -133,7 +133,7 @@
         <legend>How will you run this check?</legend>
         <label class="sc-radio">
           <input type="radio" name="cat-mode" value="student" checked>
-          <span><strong>Student listen-and-pick mode</strong> — The student hears a real recorded word and picks the matching spelling from four choices (keys 1–4 also work).</span>
+          <span><strong>Student listen-and-pick mode</strong> — The student hears a word, spoken by a computer voice made ahead of time (not a person), and picks the matching spelling from four choices (keys 1–4 also work). A pick within 2.5 seconds of the end of the word counts as quick.</span>
         </label>
         <label class="sc-radio">
           <input type="radio" name="cat-mode" value="adult">
@@ -196,6 +196,7 @@
       <div class="sc-prompt-card">
         <p id="cat-prompt-text" class="sc-prompt"></p>
         <p id="cat-run-note" class="hint" role="status" hidden></p>
+        <p id="cat-sound-note" class="hint sc-sound-note" role="status" hidden></p>
         <p class="sc-prompt-tools">
           <button type="button" class="btn btn-small" id="cat-play">Hear word again (R)</button>
           <button type="button" class="btn btn-small" id="cat-slow" aria-pressed="false">0.75× Slower</button>
@@ -218,10 +219,11 @@
     <section id="cat-done" class="sheet" aria-labelledby="cat-done-title" hidden>
       <h2 id="cat-done-title" tabindex="-1">Check summary</h2>
       <p id="cat-bi-done" class="sc-bi-note" hidden></p>
-      <p id="cat-student-done-msg" class="lead" hidden>All done! Save your results file or show the QR code to your teacher.</p>
+      <p id="cat-student-done-msg" class="lead" hidden>All done! Press Save my results.</p>
       <details id="cat-teacher-summary" open>
         <summary>Teacher summary</summary>
         <p id="cat-done-lead" class="lead"></p>
+        <p id="cat-done-note" class="hint"></p>
         <div id="cat-tiers-summary" class="sc-summary-list"></div>
         <div id="cat-next-box" class="sc-next-card"></div>
       </details>
@@ -231,8 +233,8 @@
         <p id="cat-qr-note" class="hint"></p>
       </div>
       <div class="actions">
-        <button type="button" class="btn btn-primary" id="cat-save-csv">Save results CSV</button>
-        <button type="button" class="btn" id="cat-save-json">Save results JSON</button>
+        <button type="button" class="btn btn-primary" id="cat-save-json">Save my results</button>
+        <button type="button" class="btn" id="cat-save-csv">Save as spreadsheet (CSV)</button>
         <button type="button" class="btn" id="cat-print-summary">Print summary</button>
         <a class="btn" href="packets-make.html" id="cat-make-practice">Make Word Sounds practice</a>
         <button type="button" class="btn btn-text" id="cat-restart">Check another student</button>

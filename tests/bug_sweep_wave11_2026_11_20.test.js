@@ -134,8 +134,10 @@ describe('Wave 11 bug sweep (2026-11-20) — Pass 2: Word Sounds, Modals & Stude
     expect(src).toContain("handleAudio(resolvedTranslated, 'bridge-translated', 0, false, targetLang)");
     expect(src).toContain("handleAudio(text, 'bridge-translated', 0, false, speechLang)");
     expect(src).toContain('bridgeMessage.language || bridgeMessage.languageName');
-    expect(src).toContain('window.__bridgeAutoplay = false;');
-    expect(src).toContain('window.__bridgeAttachedImage = null;');
+    // Send settings are modal state now (no window.__bridge* globals); the open-reset still clears them.
+    expect(src).toContain('setBridgeAutoplay(false);');
+    expect(src).toContain('setBridgeAttached(null);');
+    expect(src).not.toMatch(/window\.__bridge(Mode|Lang|Target|Grade|Autoplay|AttachedImage)\b/);
     expect(src).toContain('const stopBridgePlayback = React.useCallback(');
     const okChecks = src.match(/const ok = await handleQuickAddGlossary\(word, true\);/g) || [];
     expect(okChecks.length).toBeGreaterThanOrEqual(3);

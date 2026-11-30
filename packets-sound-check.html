@@ -70,7 +70,7 @@
   <div class="wrap wrap-narrow proof-body">
     <ul>
       <li>This page runs completely in this browser tab with fixed branching rules and no network requests.</li>
-      <li>Nothing is kept on a server. Results are saved only when you press Save results CSV or Save results JSON.</li>
+      <li>Nothing is kept on a server. Results are saved only when you press Save my results or Save as spreadsheet (CSV).</li>
       <li>There are no cookies, no trackers, and no accounts.</li>
       <li>This page loads twelve files from this site: the page, three stylesheets, seven scripts, and the tab icon.</li>
     </ul>
@@ -124,11 +124,11 @@
         <legend>How will you run this check?</legend>
         <label class="sc-radio">
           <input type="radio" name="sc-mode" value="adult" checked>
-          <span><strong>Adult-led (2-second rule)</strong> — You read each prompt aloud and tap <em>Quick (&lt; 2 s)</em>, <em>Slow (2+ s)</em>, or <em>Missed</em>.</span>
+          <span><strong>Adult-led (2.5-second rule)</strong> — You read each prompt aloud and tap <em>Quick (&lt; 2.5 s)</em>, <em>Slow (2.5+ s)</em>, or <em>Missed</em>.</span>
         </label>
         <label class="sc-radio">
           <input type="radio" name="sc-mode" value="student">
-          <span><strong>Student 4-choice mode</strong> — The student hears or reads the prompt and taps one of four large choices.</span>
+          <span><strong>Student 4-choice mode</strong> — The student hears the prompt (said by a voice built into the device; with none, an adult reads it aloud) and taps one of four large choices. A tap within 2.5 seconds of the end of the spoken prompt counts as quick (2.5 seconds from when the question appears, if the device could not say it).</span>
         </label>
       </fieldset>
       <div class="field sc-lang-field">
@@ -190,8 +190,8 @@
         </p>
       </div>
       <div id="sc-adult-controls" class="sc-adult-row">
-        <button type="button" class="btn btn-primary" id="sc-btn-quick">Quick (&lt; 2 s) [1]</button>
-        <button type="button" class="btn" id="sc-btn-slow">Slow (2+ s) [2]</button>
+        <button type="button" class="btn btn-primary" id="sc-btn-quick">Quick (&lt; 2.5 s) [1]</button>
+        <button type="button" class="btn" id="sc-btn-slow">Slow (2.5+ s) [2]</button>
         <button type="button" class="btn" id="sc-btn-missed">Missed [3]</button>
       </div>
       <div id="sc-student-choices" class="sc-choices" role="group" aria-label="Answer choices" hidden></div>
@@ -204,7 +204,7 @@
     <section id="sc-done" class="sheet" aria-labelledby="sc-done-title" hidden>
       <h2 id="sc-done-title" tabindex="-1">Check summary</h2>
       <p id="sc-bi-done" class="sc-bi-note" hidden></p>
-      <p id="sc-student-done-msg" class="lead" hidden>All done! Save your results file or show the QR code to your teacher.</p>
+      <p id="sc-student-done-msg" class="lead" hidden>All done! Press Save my results.</p>
       <details id="sc-teacher-summary" open>
         <summary>Teacher summary</summary>
         <p id="sc-done-lead" class="lead"></p>
@@ -217,8 +217,8 @@
         <p id="sc-qr-note" class="hint"></p>
       </div>
       <div class="actions">
-        <button type="button" class="btn btn-primary" id="sc-save-csv">Save results CSV</button>
-        <button type="button" class="btn" id="sc-save-json">Save results JSON</button>
+        <button type="button" class="btn btn-primary" id="sc-save-json">Save my results</button>
+        <button type="button" class="btn" id="sc-save-csv">Save as spreadsheet (CSV)</button>
         <button type="button" class="btn" id="sc-print-summary">Print summary</button>
         <a class="btn" href="packets-make.html" id="sc-make-practice">Make Word Sounds practice</a>
         <button type="button" class="btn btn-text" id="sc-restart">Check another student</button>

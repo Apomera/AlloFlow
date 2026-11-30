@@ -184,6 +184,10 @@ function HeaderBar(props) {
   const WifiOff = win && win.WifiOff || noop;
   const Zap = win && win.Zap || noop;
   const ZapOff = win && win.ZapOff || noop;
+  const Volume2 = win && win.Volume2 || noop;
+  const Mic = win && win.Mic || noop;
+  const ImageIcon = win && win.ImageIcon || noop;
+  const Monitor = win && win.Monitor || noop;
   const _activeViewCtx = React.useContext(win && win.AlloActiveViewContext || _fallbackHeaderActiveViewCtx) || {};
   const _roleCtx = React.useContext(win && win.AlloRoleContext || _fallbackHeaderRoleCtx) || {};
   const _themeCtx = React.useContext(win && win.AlloThemeContext || _fallbackHeaderThemeCtx) || {};
@@ -1133,8 +1137,6 @@ function HeaderBar(props) {
     } catch (_) {
     }
   };
-  const overlayLabelMap = { none: t("header.overlay_none") || "None", blue: t("header.reading_theme_blue") || "Blue", peach: t("header.overlay_peach") || "Peach", yellow: t("header.overlay_yellow") || "Yellow" };
-  const selectedOverlayLabel = Object.prototype.hasOwnProperty.call(overlayLabelMap, colorOverlay) ? overlayLabelMap[colorOverlay] : colorOverlay;
   const notebookLabel = t("cmd.open_notebook") || "Open my notebook";
   const personalAIConnectLabel = t("header.personal_ai_connect") || "Connect personal AI";
   const personalAIConnectedLabel = t("header.personal_ai_connected") || "Personal AI connected";
@@ -1289,7 +1291,20 @@ function HeaderBar(props) {
     const bump = () => setEngineStatusRev((n) => n + 1);
     const events = ["alloflow:ai-config-changed", "alloflow:student-ai-config-changed", "alloflow:ai-key-lock-changed", "storage"];
     events.forEach((ev) => window.addEventListener(ev, bump));
-    return () => events.forEach((ev) => window.removeEventListener(ev, bump));
+    const imageGen = window.AlloImageGeneration;
+    const unsubscribeImages = imageGen && typeof imageGen.subscribe === "function" ? imageGen.subscribe(bump) : null;
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, bump));
+      if (typeof unsubscribeImages === "function") unsubscribeImages();
+    };
+  }, []);
+  const [micListening, setMicListening] = React.useState(() => !!(win && win.__alloMicActive));
+  React.useEffect(() => {
+    if (typeof window === "undefined" || typeof window.addEventListener !== "function") return void 0;
+    const onMic = (event) => setMicListening(!!(event && event.detail && typeof event.detail.active === "boolean" ? event.detail.active : window.__alloMicActive));
+    window.addEventListener("alloflow:mic-activity", onMic);
+    setMicListening(!!window.__alloMicActive);
+    return () => window.removeEventListener("alloflow:mic-activity", onMic);
   }, []);
   React.useEffect(() => {
     if (!showEngineStatus) return void 0;
@@ -1318,7 +1333,8 @@ function HeaderBar(props) {
       return "gemini";
     })();
     const aiDisabled = typeof window !== "undefined" && (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true) || rawBackend === "off" || rawBackend === "none";
-    const isLocalAi = !aiDisabled && (typeof window !== "undefined" && window.AIBackendLocal && typeof window.AIBackendLocal.isLocalTextBackend === "function" && window.AIBackendLocal.isLocalTextBackend(rawBackend) || ["ollama", "lmstudio", "webllm", "chrome", "chrome-ai", "local", "llamacpp", "vllm", "jan"].includes(rawBackend));
+    const isLocalBackendName = (name) => !!(typeof window !== "undefined" && window.AIBackendLocal && typeof window.AIBackendLocal.isLocalTextBackend === "function" && window.AIBackendLocal.isLocalTextBackend(name) || ["ollama", "lmstudio", "webllm", "chrome", "chrome-ai", "local", "llamacpp", "vllm", "jan"].includes(name));
+    const isLocalAi = !aiDisabled && isLocalBackendName(rawBackend);
     const aiReady = !aiDisabled && (isLocalAi || _aiUsable("text", win && win.callGemini));
     const aiNames = {
       gemini: "Gemini",
@@ -1350,17 +1366,151 @@ function HeaderBar(props) {
     const isGeminiVoice = !isKokoro && Array.isArray(GEMINI_VOICES) && GEMINI_VOICES.some((v) => v && (v.id === voiceId || v.name === voiceId));
     const isEdgeVoice = !isKokoro && !isGeminiVoice && Array.isArray(EDGE_TTS_VOICES) && EDGE_TTS_VOICES.some((v) => v && (v.id === voiceId || v.name === voiceId));
     const geminiTtsUsable = isGeminiVoice && !aiDisabled && (aiReady || _isCanvasEnv);
-    const ttsInfo = isKokoro ? { name: t("header.engine_kokoro_name") || "Kokoro", mode: "local", label: kokoroDownloading ? t("header.engine_kokoro_loading") || "Kokoro (local, loading\u2026)" : t("header.engine_kokoro_local") || "Kokoro (local)" } : geminiTtsUsable ? { name: t("header.engine_gemini_tts") || "Gemini TTS", mode: "cloud", label: t("header.engine_gemini_tts_cloud") || "Gemini TTS (cloud)" } : isEdgeVoice ? { name: t("header.engine_edge_tts") || "Edge TTS", mode: "cloud", label: t("header.engine_edge_tts_cloud") || "Edge TTS (cloud)" } : { name: t("header.engine_browser_speech") || "Browser Speech", mode: "local", label: t("header.engine_browser_speech_local") || "Browser Speech (local)" };
+    const browserVoiceOnline = (() => {
+      try {
+        const synth = win && win.speechSynthesis;
+        const voices = synth && typeof synth.getVoices === "function" ? synth.getVoices() || [] : [];
+        if (!voices.length) return false;
+        const want = String(typeof document !== "undefined" && document.documentElement && document.documentElement.lang || win.navigator && win.navigator.language || "en").toLowerCase();
+        const base = want.split("-")[0];
+        const pickFrom = (list) => list.find((v) => String(v && v.lang || "").toLowerCase() === want) || list.find((v) => String(v && v.lang || "").toLowerCase().split("-")[0] === base);
+        const match = pickFrom(voices.filter((v) => v && v.localService === true)) || pickFrom(voices);
+        return !!(match && match.localService === false);
+      } catch (_) {
+        return false;
+      }
+    })();
+    const ttsInfo = isKokoro ? { name: t("header.engine_kokoro_name") || "Kokoro", mode: "local", label: kokoroDownloading ? t("header.engine_kokoro_loading") || "Kokoro (local, loading\u2026)" : t("header.engine_kokoro_local") || "Kokoro (local)" } : geminiTtsUsable ? { name: t("header.engine_gemini_tts") || "Gemini TTS", mode: "cloud", label: t("header.engine_gemini_tts_cloud") || "Gemini TTS (cloud)" } : isEdgeVoice ? { name: t("header.engine_edge_tts") || "Edge TTS", mode: "cloud", label: t("header.engine_edge_tts_cloud") || "Edge TTS (cloud)" } : browserVoiceOnline ? { name: t("header.engine_browser_speech") || "Browser Speech", mode: "cloud", label: t("header.engine_browser_voice_online") || "Browser voice (online)" } : { name: t("header.engine_browser_speech") || "Browser Speech", mode: "local", label: t("header.engine_browser_speech_local") || "Browser Speech (local)" };
+    const sttLocalOnly = !!(win && (win.__alloLocalSpeechOnly === true || win.__alloLocalSRShim === true));
     const sttMap = {
       whisper: { name: t("header.engine_whisper_name") || "Whisper", mode: "local", label: t("header.engine_whisper_local") || "Whisper (local)" },
-      webspeech: { name: t("header.engine_browser_speech") || "Browser Speech", mode: "local", label: t("header.engine_browser_speech_local") || "Browser Speech (local)" },
+      webspeech: sttLocalOnly ? { name: t("header.engine_browser_speech") || "Browser Speech", mode: "local", label: t("header.engine_browser_speech_local") || "Browser Speech (local)" } : { name: t("header.engine_browser_speech") || "Browser Speech", mode: "cloud", label: t("header.engine_browser_speech_online") || "Browser speech (online service)" },
       gemini: { name: t("header.engine_gemini_audio") || "Gemini Audio", mode: "cloud", label: t("header.engine_gemini_audio_cloud") || "Gemini Audio (cloud)" },
       off: { name: t("header.engine_mic_off") || "Mic Off", mode: "local", label: t("header.engine_mic_off") || "Mic Off" },
-      auto: { name: t("header.engine_auto") || "Auto", mode: "local", label: t("header.engine_auto_stt") || "Auto (Whisper local / Browser)" }
+      auto: sttLocalOnly ? { name: t("header.engine_auto") || "Auto", mode: "local", label: t("header.engine_auto_stt") || "Auto (Whisper local / Browser)" } : { name: t("header.engine_auto") || "Auto", mode: "cloud", label: t("header.engine_auto_stt_online") || "Auto (on-device Whisper if downloaded, else browser speech)" }
     };
-    const sttInfo = sttMap[voiceInputEngine] || sttMap.auto;
-    return { ai: aiInfo, tts: ttsInfo, stt: sttInfo };
-  }, [ai, selectedVoice, voiceInputEngine, kokoroDownloading, kokoroSavedOnDevice, KOKORO_VOICES, GEMINI_VOICES, EDGE_TTS_VOICES, engineStatusRev]);
+    let sttInfo = sttMap[voiceInputEngine] || sttMap.auto;
+    try {
+      const voice = win && win.AlloFlowVoice;
+      if (voiceInputEngine !== "off" && voice && typeof voice.resolveHandsFreeEngine === "function") {
+        const resolved = voice.resolveHandsFreeEngine({ engine: voiceInputEngine || "auto", callGeminiAudio: win.callGeminiAudio });
+        const used = resolved && resolved.resolved;
+        if (used === "whisper" || used === "desktop-whisper") sttInfo = sttMap.whisper;
+        else if (used === "webspeech") sttInfo = sttMap.webspeech;
+        else if (used === "gemini") sttInfo = sttMap.gemini;
+      }
+    } catch (_) {
+    }
+    let imageRoute = null;
+    try {
+      imageRoute = win && typeof win.__alloImageRoute === "function" ? win.__alloImageRoute() : null;
+    } catch (_) {
+      imageRoute = null;
+    }
+    const imageEngineInfo = (engine) => {
+      if (engine === "sana") return { mode: "local", label: t("header.engine_image_sana_local") || "SANA-Sprint (local)" };
+      if (engine === "flux") return { mode: "local", label: t("header.engine_image_flux_local") || "FLUX (local)" };
+      if (engine === "sd-turbo") return { mode: "local", label: t("header.engine_image_sd_local") || "SD-Turbo (local)" };
+      if (engine === "gemini") return { mode: "cloud", label: t("header.engine_image_gemini_cloud") || "Gemini (cloud)" };
+      if (engine === "backend" && imageRoute && imageRoute.backend) {
+        const b = String(imageRoute.backend).toLowerCase();
+        const local = isLocalBackendName(b);
+        const name = aiNames[b] || b.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+        return { mode: local ? "local" : "cloud", label: `${name} (${local ? localWord : cloudWord})` };
+      }
+      return { mode: "local", label: t("header.engine_images_off") || "Images off" };
+    };
+    let imgInfo = null;
+    if (imageRoute && typeof imageRoute === "object") {
+      const create = imageEngineInfo(imageRoute.create);
+      const edit = imageEngineInfo(imageRoute.edit);
+      imgInfo = imageRoute.create === imageRoute.edit ? create : { mode: create.mode === "cloud" || edit.mode === "cloud" ? "cloud" : "local", label: create.label, editLabel: edit.label };
+    }
+    const anyCloud = [aiInfo, ttsInfo, sttInfo, imgInfo].some((info) => info && info.mode === "cloud");
+    return { ai: aiInfo, tts: ttsInfo, stt: sttInfo, img: imgInfo, anyCloud };
+  }, [ai, selectedVoice, voiceInputEngine, kokoroDownloading, kokoroSavedOnDevice, KOKORO_VOICES, GEMINI_VOICES, EDGE_TTS_VOICES, engineStatusRev, showEngineStatus]);
+  const renderEngineStatus = () => {
+    const s = engineSummary;
+    const contrast = theme === "contrast";
+    const overallLabel = s.anyCloud ? t("header.engine_overall_cloud") || "Uses cloud" : t("header.engine_overall_local") || "All on device";
+    const OverallIcon = s.anyCloud ? Cloud : Monitor;
+    const imagesText = s.img ? s.img.editLabel ? `${s.img.label}; ${t("header.engine_image_edits") || "edits"}: ${s.img.editLabel}` : s.img.label : "";
+    const summary = s.img ? t("header.engine_summary_title_images", { ai: s.ai.label, voice: s.tts.label, mic: s.stt.label, images: imagesText }) || `AI: ${s.ai.label} \xB7 Voice: ${s.tts.label} \xB7 Mic: ${s.stt.label} \xB7 Images: ${imagesText}` : t("header.engine_summary_title", { ai: s.ai.label, voice: s.tts.label, mic: s.stt.label }) || `AI: ${s.ai.label} \xB7 Voice: ${s.tts.label} \xB7 Mic: ${s.stt.label}`;
+    const micLiveText = t("header.engine_mic_listening") || "Microphone in use";
+    const ariaLabel = `${t("header.active_engines_heading") || "Active Engines"}: ${overallLabel}. ${summary}${micListening ? `. ${micLiveText}` : ""}`;
+    const actionClass = "shrink-0 min-h-6 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100";
+    const row = (key, Icon, heading, info, action, extra) => /* @__PURE__ */ React.createElement("div", { "data-engine-row": key, className: `flex items-center justify-between gap-2 ${key === "ai" ? "" : "border-t border-slate-100 pt-2"}` }, /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 items-start gap-2" }, /* @__PURE__ */ React.createElement(Icon, { size: 14, className: "mt-0.5 shrink-0 text-slate-500", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] font-semibold text-slate-600" }, heading), /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-800 truncate" }, info.label), extra)), action);
+    const openVoiceSettings = () => {
+      _voiceAnchorElRef.current = engineStatusRef.current;
+      setShowEngineStatus(false);
+      setShowVoiceSettings(true);
+    };
+    const canChangeAi = typeof setShowAIBackendModal === "function" && isTeacherMode;
+    return /* @__PURE__ */ React.createElement("div", { ref: engineStatusRef, className: "relative inline-flex" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-header-engine-status": true,
+        "data-engine-overall": s.anyCloud ? "cloud" : "local",
+        "aria-expanded": showEngineStatus,
+        "aria-haspopup": "dialog",
+        "aria-label": ariaLabel,
+        onClick: () => setShowEngineStatus((open) => !open),
+        title: summary,
+        className: `inline-flex min-h-6 items-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-semibold leading-none tracking-normal normal-case transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${contrast ? "border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300" : "border-white/25 bg-white/10 text-white hover:bg-white/20 focus-visible:ring-white/80"}`
+      },
+      /* @__PURE__ */ React.createElement("span", { "data-engine-overall-marker": true, className: "inline-flex items-center gap-1" }, /* @__PURE__ */ React.createElement(OverallIcon, { size: 13, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, overallLabel)),
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "h-3 w-px bg-current opacity-40" }),
+      /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Sparkles, { size: 13, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, s.ai.name)),
+      /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Volume2, { size: 13, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, s.tts.name)),
+      micListening && /* @__PURE__ */ React.createElement("span", { "data-engine-mic-live": true, className: `inline-flex items-center gap-1 rounded-md px-1 py-0.5 ${contrast ? "bg-yellow-300 text-black" : "bg-rose-600 text-white"}` }, /* @__PURE__ */ React.createElement(Mic, { size: 12, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, t("header.engine_mic_listening_short") || "Listening")),
+      /* @__PURE__ */ React.createElement(ChevronDown, { size: 12, "aria-hidden": "true", className: `opacity-75 transition-transform motion-reduce:transition-none ${showEngineStatus ? "rotate-180" : ""}` })
+    ), showEngineStatus && /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        role: "dialog",
+        "aria-label": t("header.active_engines_aria") || "Active AI and speech engines",
+        "data-header-engine-popover": true,
+        style: engineMenuShift ? { left: -engineMenuShift } : void 0,
+        className: "absolute left-0 top-full mt-1.5 z-[120] w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-3 text-left text-xs text-slate-800 shadow-xl normal-case tracking-normal"
+      },
+      /* @__PURE__ */ React.createElement("div", { className: "font-black text-[11px] uppercase tracking-wider text-slate-500 mb-1" }, t("header.active_engines_heading") || "Active Engines"),
+      /* @__PURE__ */ React.createElement("p", { "data-engine-overall-note": true, className: "mb-2 flex items-start gap-1.5 text-[11px] font-medium leading-snug text-slate-700" }, /* @__PURE__ */ React.createElement(OverallIcon, { size: 13, className: "mt-px shrink-0", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, s.anyCloud ? t("header.engine_overall_cloud_note") || "At least one engine sends work to an online service." : t("header.engine_overall_local_note") || "Every engine runs on this device.")),
+      /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, row(
+        "ai",
+        Sparkles,
+        t("header.engine_ai_model") || "AI Model",
+        s.ai,
+        canChangeAi ? /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+          setShowEngineStatus(false);
+          setShowAIBackendModal(true);
+        }, className: actionClass }, t("header.engine_change_btn") || "Change") : null
+      ), row(
+        "tts",
+        Volume2,
+        t("header.engine_read_aloud_tts") || "Read-aloud (TTS)",
+        s.tts,
+        typeof setShowVoiceSettings === "function" ? /* @__PURE__ */ React.createElement("button", { type: "button", onClick: openVoiceSettings, className: actionClass }, t("header.engine_voice_btn") || "Voice") : null
+      ), row(
+        "stt",
+        Mic,
+        t("header.engine_stt_mic") || "Speech-to-text (Mic)",
+        s.stt,
+        typeof setShowVoiceSettings === "function" ? /* @__PURE__ */ React.createElement("button", { type: "button", onClick: openVoiceSettings, className: actionClass }, t("header.engine_mic_btn") || "Mic") : null,
+        micListening ? /* @__PURE__ */ React.createElement("div", { "data-engine-mic-live-row": true, className: "text-[11px] font-bold text-rose-700" }, micLiveText) : null
+      ), s.img && row(
+        "img",
+        ImageIcon,
+        t("header.engine_images") || "Images",
+        s.img,
+        canChangeAi ? /* @__PURE__ */ React.createElement("button", { type: "button", "data-engine-images-change": true, onClick: () => {
+          setShowEngineStatus(false);
+          setShowAIBackendModal(true);
+        }, className: actionClass }, t("header.engine_change_btn") || "Change") : null,
+        s.img.editLabel ? /* @__PURE__ */ React.createElement("div", { className: "text-[11px] font-medium text-slate-600 truncate" }, t("header.engine_image_edits_label", { engine: s.img.editLabel }) || `Edits: ${s.img.editLabel}`) : null
+      ))
+    ));
+  };
   const helpMenuAvailable = !!isTeacherMode;
   const helpHasHistory = helpMenuAvailable && ((hintHistory || []).length > 0 || (toastHistoryCount || 0) > 0);
   const helpMenuTitle = homeToolsText("help_menu.title", "Help");
@@ -1453,7 +1603,17 @@ function HeaderBar(props) {
           .allo-premium-appbar { min-height: 56px; }
           .allo-premium-appbar-brand { display: flex; flex: 1 1 auto; align-items: center; gap: .75rem; min-width: 0; }
           .allo-premium-context-block { min-width: 0; max-width: 21rem; flex: 1 1 auto; }
-          @media (min-width: 1180px) { .allo-premium-context-block { max-width: 30rem; } }
+          /* One compact row from laptop width up: the brand block yields width first (down to a floor),
+             then the nav strip scrolls; Help and Settings never drop to a second row. The privacy
+             line sits beside the role/engine line when it fits and wraps under it when it does not. */
+          @media (min-width: 1024px) {
+            .allo-premium-compact-cluster { flex-wrap: nowrap; }
+            .allo-premium-header .allo-premium-appbar-brand { flex-shrink: 1000; min-width: auto; }
+            .allo-premium-header .allo-premium-context-block { min-width: 16rem; max-width: 48rem; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: .75rem; row-gap: .125rem; }
+            .allo-premium-header .allo-premium-context-block > .allo-premium-pii-row { margin-top: 0; }
+          }
+          /* Secondary compact destinations are icon-only (each keeps its aria-label and tooltip); the expanded header labels them. */
+          .allo-premium-compact-cluster .allo-compact-label { display: none; }
           .allo-premium-context-line, .allo-premium-pii-text { overflow-wrap: anywhere; }
           .allo-premium-compact-nav { scrollbar-width: none; }
           .allo-premium-compact-nav::-webkit-scrollbar { display: none; }
@@ -1573,46 +1733,7 @@ function HeaderBar(props) {
               scroll-behavior: auto !important;
             }
           }
-        `), /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-[1600px] mx-auto relative" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "allo-premium-appbar flex items-center gap-2 sm:gap-3 min-w-0" : "allo-expanded-shell" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "allo-premium-appbar-brand" : "allo-expanded-brand-bar" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "contents" : "allo-expanded-brand-copy" }, /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 shrink-0 items-center gap-3" }, /* @__PURE__ */ React.createElement("h1", { className: `${headerCollapsed ? "text-xl md:text-2xl" : "text-2xl md:text-3xl"} font-black tracking-tight flex min-w-0 shrink-0 items-center gap-3 ${theme === "contrast" ? "text-yellow-400" : "text-white drop-shadow-sm"}` }, /* @__PURE__ */ React.createElement("span", { className: `inline-flex items-center justify-center ${theme === "contrast" ? "" : `${headerCollapsed ? "p-1 rounded-xl" : "p-1.5 rounded-2xl"} bg-gradient-to-br from-amber-400/20 to-orange-500/20 border border-amber-200/30`}`, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Layers, { className: headerCollapsed ? "w-7 h-7" : "w-8 h-8", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: `allo-premium-brand-name ${theme === "contrast" ? "" : "bg-gradient-to-r from-amber-300 via-orange-300 to-orange-400 bg-clip-text text-transparent"}` }, t("header.app_name"))), !headerCollapsed && /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: `hidden 2xl:flex items-center gap-1 ml-1 p-1 rounded-full border backdrop-blur-md shadow-sm select-none pointer-events-none ${theme === "contrast" ? "border-yellow-400 bg-black" : "bg-white/10 border-white/20"}` }, /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-green-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.equitable"))), /* @__PURE__ */ React.createElement("div", { className: `w-px h-3 ${theme === "contrast" ? "bg-yellow-400" : "bg-white/10"}` }), /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-teal-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.accessible"))), /* @__PURE__ */ React.createElement("div", { className: `w-px h-3 ${theme === "contrast" ? "bg-yellow-400" : "bg-white/10"}` }), /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-purple-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.scaffolded"))))), !headerCollapsed && /* @__PURE__ */ React.createElement("p", { className: `allo-expanded-tagline font-medium italic opacity-90 ${theme === "contrast" ? "text-yellow-400" : "text-indigo-100"}` }, t("header.tagline")), headerCollapsed ? /* @__PURE__ */ React.createElement("div", { className: "allo-premium-context-block flex flex-col justify-center leading-tight" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: `allo-premium-context-line text-[11px] font-black uppercase tracking-[.14em] ${theme === "contrast" ? "text-yellow-400" : "text-indigo-100"}` }, compactRoleLabel, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " / ", compactContextLabel)), /* @__PURE__ */ React.createElement("div", { ref: engineStatusRef, className: "relative inline-flex" }, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "data-header-engine-status": true,
-      "aria-expanded": showEngineStatus,
-      "aria-haspopup": "dialog",
-      onClick: () => setShowEngineStatus((open) => !open),
-      title: t("header.engine_summary_title", { ai: engineSummary.ai.label, voice: engineSummary.tts.label, mic: engineSummary.stt.label }) || `AI: ${engineSummary.ai.label} \xB7 Voice: ${engineSummary.tts.label} \xB7 Mic: ${engineSummary.stt.label}`,
-      className: `inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-normal normal-case transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${theme === "contrast" ? "border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15" : "border-white/25 bg-white/10 text-white/95 hover:bg-white/20"}`
-    },
-    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50A}"),
-    /* @__PURE__ */ React.createElement("span", null, engineSummary.tts.label),
-    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "opacity-60" }, "\xB7"),
-    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2728"),
-    /* @__PURE__ */ React.createElement("span", null, engineSummary.ai.label),
-    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "opacity-75" }, showEngineStatus ? "\u25B4" : "\u25BE")
-  ), showEngineStatus && /* @__PURE__ */ React.createElement(
-    "div",
-    {
-      role: "dialog",
-      "aria-label": t("header.active_engines_aria") || "Active AI and speech engines",
-      "data-header-engine-popover": true,
-      style: engineMenuShift ? { left: -engineMenuShift } : void 0,
-      className: "absolute left-0 top-full mt-1.5 z-[120] w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-3 text-left text-xs text-slate-800 shadow-xl normal-case tracking-normal"
-    },
-    /* @__PURE__ */ React.createElement("div", { className: "font-black text-[11px] uppercase tracking-wider text-slate-500 mb-2" }, t("header.active_engines_heading") || "Active Engines"),
-    /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] font-semibold text-slate-500" }, t("header.engine_ai_model") || "AI Model"), /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-800 truncate" }, engineSummary.ai.label)), typeof setShowAIBackendModal === "function" && isTeacherMode && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
-      setShowEngineStatus(false);
-      setShowAIBackendModal(true);
-    }, className: "shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100" }, t("header.engine_change_btn") || "Change")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 border-t border-slate-100 pt-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] font-semibold text-slate-500" }, t("header.engine_read_aloud_tts") || "Read-aloud (TTS)"), /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-800 truncate" }, engineSummary.tts.label)), typeof setShowVoiceSettings === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
-      _voiceAnchorElRef.current = engineStatusRef.current;
-      setShowEngineStatus(false);
-      setShowVoiceSettings(true);
-    }, className: "shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100" }, t("header.engine_voice_btn") || "Voice")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 border-t border-slate-100 pt-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] font-semibold text-slate-500" }, t("header.engine_stt_mic") || "Speech-to-text (Mic)"), /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-800 truncate" }, engineSummary.stt.label)), typeof setShowVoiceSettings === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
-      _voiceAnchorElRef.current = engineStatusRef.current;
-      setShowEngineStatus(false);
-      setShowVoiceSettings(true);
-    }, className: "shrink-0 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100" }, t("header.engine_mic_btn") || "Mic")))
-  ))), /* @__PURE__ */ React.createElement("span", { className: `allo-premium-pii-row mt-1 flex min-w-0 items-start gap-1 text-xs font-medium ${theme === "contrast" ? "text-red-400" : "text-orange-100"}`, title: piiWarningText }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 11, className: "mt-px shrink-0", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "allo-premium-pii-text" }, piiWarningText))) : /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 mt-2" }, /* @__PURE__ */ React.createElement("span", { className: "allo-expanded-pii-chip" }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 11, "aria-hidden": "true" }), " ", piiWarningText), /* @__PURE__ */ React.createElement("span", { className: "allo-expanded-rights-chip" }, t("header.rights")))), !headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-brand-actions" }, /* @__PURE__ */ React.createElement(
+        `), /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-[1600px] mx-auto relative" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "allo-premium-appbar flex items-center gap-2 sm:gap-3 min-w-0" : "allo-expanded-shell" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "allo-premium-appbar-brand" : "allo-expanded-brand-bar" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "contents" : "allo-expanded-brand-copy" }, /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 shrink-0 items-center gap-3" }, /* @__PURE__ */ React.createElement("h1", { className: `${headerCollapsed ? "text-xl md:text-2xl" : "text-2xl md:text-3xl"} font-black tracking-tight flex min-w-0 shrink-0 items-center gap-3 ${theme === "contrast" ? "text-yellow-400" : "text-white drop-shadow-sm"}` }, /* @__PURE__ */ React.createElement("span", { className: `inline-flex items-center justify-center ${theme === "contrast" ? "" : `${headerCollapsed ? "p-1 rounded-xl" : "p-1.5 rounded-2xl"} bg-gradient-to-br from-amber-400/20 to-orange-500/20 border border-amber-200/30`}`, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Layers, { className: headerCollapsed ? "w-7 h-7" : "w-8 h-8", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: `allo-premium-brand-name ${theme === "contrast" ? "" : "bg-gradient-to-r from-amber-300 via-orange-300 to-orange-400 bg-clip-text text-transparent"}` }, t("header.app_name"))), !headerCollapsed && /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: `hidden 2xl:flex items-center gap-1 ml-1 p-1 rounded-full border backdrop-blur-md shadow-sm select-none pointer-events-none ${theme === "contrast" ? "border-yellow-400 bg-black" : "bg-white/10 border-white/20"}` }, /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-green-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.equitable"))), /* @__PURE__ */ React.createElement("div", { className: `w-px h-3 ${theme === "contrast" ? "bg-yellow-400" : "bg-white/10"}` }), /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-teal-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.accessible"))), /* @__PURE__ */ React.createElement("div", { className: `w-px h-3 ${theme === "contrast" ? "bg-yellow-400" : "bg-white/10"}` }), /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-purple-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.scaffolded"))))), !headerCollapsed && /* @__PURE__ */ React.createElement("p", { className: `allo-expanded-tagline font-medium italic opacity-90 ${theme === "contrast" ? "text-yellow-400" : "text-indigo-100"}` }, t("header.tagline")), headerCollapsed ? /* @__PURE__ */ React.createElement("div", { className: "allo-premium-context-block flex flex-col justify-center leading-tight" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: `allo-premium-context-line text-[11px] font-black uppercase tracking-[.14em] ${theme === "contrast" ? "text-yellow-400" : "text-indigo-100"}` }, compactRoleLabel, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " / ", compactContextLabel)), renderEngineStatus()), /* @__PURE__ */ React.createElement("span", { className: `allo-premium-pii-row mt-1 flex min-w-0 items-start gap-1 text-xs font-medium ${theme === "contrast" ? "text-red-400" : "text-orange-100"}`, title: piiWarningText }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 11, className: "mt-px shrink-0", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "allo-premium-pii-text" }, piiWarningText))) : /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 mt-2" }, renderEngineStatus(), /* @__PURE__ */ React.createElement("span", { className: "allo-expanded-pii-chip" }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 11, "aria-hidden": "true" }), " ", piiWarningText), /* @__PURE__ */ React.createElement("span", { className: "allo-expanded-rights-chip" }, t("header.rights")))), !headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-brand-actions" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -1732,7 +1853,7 @@ function HeaderBar(props) {
       " ",
       t("export_menu.ims")
     ))), /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "fixed inset-0 z-[10000]", onClick: handleSetShowExportMenuToFalse }))
-  ), headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "ml-auto min-w-0 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2" }, /* @__PURE__ */ React.createElement("nav", { "aria-label": t("common.content_tabs") || "Primary navigation", className: "allo-premium-compact-nav flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain" }, latestLessonPlan && /* @__PURE__ */ React.createElement(
+  ), headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "allo-premium-compact-cluster ml-auto min-w-0 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2" }, /* @__PURE__ */ React.createElement("nav", { "aria-label": t("common.content_tabs") || "Primary navigation", className: "allo-premium-compact-nav flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain" }, latestLessonPlan && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -1744,7 +1865,7 @@ function HeaderBar(props) {
       "aria-label": t("header.jump_to_lesson")
     },
     /* @__PURE__ */ React.createElement(ClipboardList, { size: 18, "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("span", { className: "hidden lg:inline text-xs font-bold" }, t("header.nav_lesson_plan") || "Lesson Plan")
+    /* @__PURE__ */ React.createElement("span", { className: "hidden xl:inline text-xs font-bold" }, t("header.nav_lesson_plan") || "Lesson Plan")
   ), /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -1757,7 +1878,7 @@ function HeaderBar(props) {
       "aria-label": dashboardNavLabel
     },
     /* @__PURE__ */ React.createElement(Layout, { size: 18, "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("span", { className: "hidden 2xl:inline text-xs font-bold" }, dashboardNavLabel)
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label text-xs font-bold" }, dashboardNavLabel)
   ), setShowLearningHub && /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -1769,7 +1890,7 @@ function HeaderBar(props) {
       "aria-label": t("header.learning_tools_aria") || "Learning Tools"
     },
     /* @__PURE__ */ React.createElement(BookOpen, { size: 18, "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("span", { className: "hidden 2xl:inline text-xs font-bold" }, t("header.nav_learn") || "Learn")
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label text-xs font-bold" }, t("header.nav_learn") || "Learn")
   ), homeBehaviorToolsAvailable && /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -1799,7 +1920,7 @@ function HeaderBar(props) {
       "aria-label": t("header.educator_tools_aria") || "Educator Tools"
     },
     /* @__PURE__ */ React.createElement(GraduationCap, { size: 18, "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold whitespace-nowrap" }, homeToolsText("header.nav_educator_tools", "Educator tools"))
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label text-xs font-bold whitespace-nowrap" }, homeToolsText("header.nav_educator_tools", "Educator tools"))
   ), !isTeacherMode && /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -1829,7 +1950,7 @@ function HeaderBar(props) {
     },
     /* @__PURE__ */ React.createElement("span", { "data-live-lamp": activeSessionCode ? "on" : "off", "aria-hidden": "true", className: `h-2.5 w-2.5 shrink-0 rounded-full ${activeSessionCode ? "bg-white animate-pulse motion-reduce:animate-none" : "border-2 border-white/80"}` }),
     /* @__PURE__ */ React.createElement(Wifi, { size: 16, "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("span", { className: "hidden lg:inline" }, activeSessionCode ? t("header.live_session_code", { code: activeSessionCode }) || `Live: ${activeSessionCode}` : t("session.start"))
+    /* @__PURE__ */ React.createElement("span", { className: "hidden xl:inline" }, activeSessionCode ? t("header.live_session_code", { code: activeSessionCode }) || `Live: ${activeSessionCode}` : t("session.start"))
   ), !isTeacherMode && !activeSessionCode && /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -1887,7 +2008,7 @@ function HeaderBar(props) {
       "aria-label": isTeacherMode ? t("header.view_student") : t("header.view_teacher")
     },
     isTeacherMode ? /* @__PURE__ */ React.createElement(School, { size: 16, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(GraduationCap, { size: 16, "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline whitespace-nowrap" }, isTeacherMode ? homeToolsText("header.nav_student_view", "Student view") : homeToolsText("header.nav_teacher_view", "Teacher view"))
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label whitespace-nowrap" }, isTeacherMode ? homeToolsText("header.nav_student_view", "Student view") : homeToolsText("header.nav_teacher_view", "Teacher view"))
   ), isTeacherMode && /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -1901,7 +2022,7 @@ function HeaderBar(props) {
       "aria-label": t("toolbar.start_setup") || "Start & setup"
     },
     /* @__PURE__ */ React.createElement(Sparkles, { size: 16, "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline max-w-[10rem] truncate" }, t("toolbar.start_setup") || "Start & setup")
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label max-w-[10rem] truncate" }, t("toolbar.start_setup") || "Start & setup")
   ), /* @__PURE__ */ React.createElement("div", { className: "flex max-w-full flex-wrap md:flex-nowrap items-center justify-end gap-1.5 sm:gap-2" }, headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "relative shrink-0" }, /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -2016,18 +2137,6 @@ function HeaderBar(props) {
     theme === "light" && /* @__PURE__ */ React.createElement(Sun, { size: 18, "aria-hidden": "true" }),
     theme === "dark" && /* @__PURE__ */ React.createElement(Moon, { size: 18, "aria-hidden": "true" }),
     theme === "contrast" && /* @__PURE__ */ React.createElement(Eye, { size: 18, "aria-hidden": "true" })
-  ), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: toggleOverlay,
-      "data-help-key": "header_settings_overlay",
-      "aria-pressed": colorOverlay !== "none",
-      className: `p-2 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${colorOverlay !== "none" ? "bg-white text-indigo-900 shadow-sm" : "allo-expanded-ghost-btn"}`,
-      title: `${t("settings.overlay")}: ${selectedOverlayLabel}`,
-      "aria-label": `${t("a11y.overlay_toggle")}: ${selectedOverlayLabel}`
-    },
-    /* @__PURE__ */ React.createElement(Palette, { size: 18, "aria-hidden": "true" })
   ), /* @__PURE__ */ React.createElement(
     "button",
     {

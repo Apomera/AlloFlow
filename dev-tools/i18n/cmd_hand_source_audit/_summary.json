@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22T15:35:54.513Z",
+  "generatedAt": "2026-11-29T20:41:34.163Z",
   "sourceCount": 7,
   "languageCount": 63,
   "expectedLanguageCount": 63,
@@ -108,6 +108,710 @@
       "value": "Learning Web: Explore திறக்கவும்",
       "english": "Open Learning Web: Explore",
       "current": "Learning Web: Explore ஐத் திற"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.use_gemini_canvas",
+      "value": "استخدم AlloFlow داخل Gemini Canvas",
+      "english": "Use AlloFlow inside Gemini Canvas",
+      "current": "استخدام AlloFlow داخل Gemini Canvas"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.use_gemini_canvas_hint",
+      "value": "افتح إعدادات الذكاء الاصطناعي، حيث يظهر خيار Canvas الذي لا يحتاج إلى إعداد",
+      "english": "Open AI setup, where the no-setup Canvas option leads",
+      "current": "فتح إعداد الذكاء الاصطناعي حيث يظهر خيار Canvas دون إعداد أولًا"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.use_gemini_canvas_done",
+      "value": "تم فتح إعدادات الذكاء الاصطناعي. تشرح البطاقة الأولى استخدام AlloFlow داخل Gemini Canvas بدون أي إعداد.",
+      "english": "AI setup opened. The first card explains using AlloFlow inside Gemini Canvas with no setup.",
+      "current": "تم فتح إعداد الذكاء الاصطناعي. تشرح البطاقة الأولى استخدام AlloFlow داخل Gemini Canvas دون إعداد."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.open_brainstorm_modes",
+      "value": "اختر نوع نشاط العصف الذهني",
+      "english": "Choose a brainstorm activity type",
+      "current": "اختيار نوع نشاط العصف الذهني"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.open_brainstorm_modes_hint",
+      "value": "شبكة أفكار، أو حزمة نقاش، أو أحجية جيغسو، أو محاكاة",
+      "english": "Ideas web, discussion kit, jigsaw, or simulation",
+      "current": "شبكة أفكار أو حقيبة نقاش أو جيجسو أو محاكاة"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.open_brainstorm_modes_done",
+      "value": "تم فتح أنواع أنشطة العصف الذهني. اختر الأفكار أو النقاش أو جيغسو أو المحاكاة.",
+      "english": "Brainstorm activity types opened. Pick ideas, discussion, jigsaw, or simulation.",
+      "current": "تم فتح أنواع أنشطة العصف الذهني. اختر شبكة أفكار أو نقاشًا أو نشاط جيجسو أو محاكاة."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.open_discussion_builder",
+      "value": "أنشئ نقاشًا صفّيًا",
+      "english": "Build a class discussion",
+      "current": "بناء نقاش صفي"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.open_discussion_builder_hint",
+      "value": "حزمة نقاش تتضمن أساليب مثل فكّر-زاوج-شارك",
+      "english": "A discussion kit with protocols like think-pair-share",
+      "current": "حقيبة نقاش تتضمن بروتوكولات مثل فكّر-زاوج-شارك"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.open_discussion_builder_done",
+      "value": "تم فتح منشئ النقاش في أداة العصف الذهني. اختر أسلوبًا ثم أنشئ.",
+      "english": "Discussion builder opened in the Brainstorm tool. Choose a protocol, then generate.",
+      "current": "تم فتح منشئ النقاش في أداة العصف الذهني. اختر بروتوكولًا ثم ولّد النشاط."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.open_jigsaw_builder",
+      "value": "أنشئ نشاط جيغسو",
+      "english": "Build a jigsaw activity",
+      "current": "بناء نشاط جيجسو"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.open_jigsaw_builder_hint",
+      "value": "نشاط مجموعات الخبراء بنمط جيغسو بحجم مجموعات تحدده أنت",
+      "english": "Jigsaw expert-group activity with a group size you set",
+      "current": "نشاط مجموعات خبراء جيجسو بحجم مجموعة تختاره"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.open_jigsaw_builder_done",
+      "value": "تم فتح منشئ جيغسو في أداة العصف الذهني. حدّد حجم المجموعة ثم أنشئ.",
+      "english": "Jigsaw builder opened in the Brainstorm tool. Set the group size, then generate.",
+      "current": "تم فتح منشئ جيجسو في أداة العصف الذهني. حدّد حجم المجموعة ثم ولّد النشاط."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.jump_to_lesson_plan",
+      "value": "انتقل إلى خطة درسي",
+      "english": "Jump to my lesson plan",
+      "current": "الانتقال إلى خطة درسي"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.jump_to_lesson_plan_hint",
+      "value": "أعد فتح أحدث خطة درس",
+      "english": "Reopen the most recent lesson plan",
+      "current": "إعادة فتح أحدث خطة درس"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.open_block_suggestions",
+      "value": "احصل على اقتراحات أقسام المستند",
+      "english": "Get document block suggestions",
+      "current": "الحصول على اقتراحات مقاطع المستند"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.open_block_suggestions_hint",
+      "value": "افتح منشئ المستندات، حيث تظهر الاقتراحات في الأعلى",
+      "english": "Open the Document Builder, where suggestions sit at the top",
+      "current": "فتح منشئ المستندات حيث توجد الاقتراحات في الأعلى"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "arabic",
+      "key": "cmd.open_block_suggestions_done",
+      "value": "تم فتح منشئ المستندات. اقتراحات الأقسام في اللوحة المميزة في الأعلى.",
+      "english": "Document Builder opened. Block suggestions are in the highlighted panel near the top.",
+      "current": "تم فتح منشئ المستندات. اقتراحات المقاطع موجودة في اللوحة المميَّزة قرب الأعلى."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "chinese_simplified",
+      "key": "cmd.use_gemini_canvas_hint",
+      "value": "打开 AI 设置，无需配置的 Canvas 选项就在最前面",
+      "english": "Open AI setup, where the no-setup Canvas option leads",
+      "current": "打开 AI 设置，首项即为免配置的 Canvas 选项"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "chinese_simplified",
+      "key": "cmd.use_gemini_canvas_done",
+      "value": "AI 设置已打开。第一张卡片说明如何在 Gemini Canvas 中免配置使用 AlloFlow。",
+      "english": "AI setup opened. The first card explains using AlloFlow inside Gemini Canvas with no setup.",
+      "current": "已打开 AI 设置。第一张卡片介绍了如何在 Gemini Canvas 中免配置使用 AlloFlow。"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "chinese_simplified",
+      "key": "cmd.open_brainstorm_modes_hint",
+      "value": "想法网络、讨论套件、拼图协作或情境模拟",
+      "english": "Ideas web, discussion kit, jigsaw, or simulation",
+      "current": "思维网、讨论包、拼图分组或情景模拟"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "chinese_simplified",
+      "key": "cmd.open_brainstorm_modes_done",
+      "value": "头脑风暴活动类型已打开。请选择想法、讨论、拼图协作或情境模拟。",
+      "english": "Brainstorm activity types opened. Pick ideas, discussion, jigsaw, or simulation.",
+      "current": "已打开头脑风暴活动类型。可选择思维网、讨论、拼图分组或情景模拟。"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "chinese_simplified",
+      "key": "cmd.open_discussion_builder_hint",
+      "value": "包含\"思考-配对-分享\"等流程的讨论套件",
+      "english": "A discussion kit with protocols like think-pair-share",
+      "current": "包含“思考-配对-分享”等流程的讨论包"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "chinese_simplified",
+      "key": "cmd.open_discussion_builder_done",
+      "value": "讨论构建器已在头脑风暴工具中打开。选择一个流程，然后生成。",
+      "english": "Discussion builder opened in the Brainstorm tool. Choose a protocol, then generate.",
+      "current": "已在头脑风暴工具中打开讨论构建器。请选择一种讨论流程后生成。"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "chinese_simplified",
+      "key": "cmd.open_jigsaw_builder",
+      "value": "创建拼图协作活动",
+      "english": "Build a jigsaw activity",
+      "current": "创建拼图分组活动"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "chinese_simplified",
+      "key": "cmd.open_jigsaw_builder_hint",
+      "value": "按你设定的小组人数进行的拼图式专家小组活动",
+      "english": "Jigsaw expert-group activity with a group size you set",
+      "current": "按你设定的小组人数创建的拼图专家组活动"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "chinese_simplified",
+      "key": "cmd.open_jigsaw_builder_done",
+      "value": "拼图构建器已在头脑风暴工具中打开。设置小组人数，然后生成。",
+      "english": "Jigsaw builder opened in the Brainstorm tool. Set the group size, then generate.",
+      "current": "已在头脑风暴工具中打开拼图分组构建器。请设置小组人数后生成。"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "chinese_simplified",
+      "key": "cmd.jump_to_lesson_plan_done",
+      "value": "最近的教案已打开。",
+      "english": "Latest lesson plan opened.",
+      "current": "已打开最新教案。"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "chinese_simplified",
+      "key": "cmd.open_block_suggestions",
+      "value": "获取文档板块建议",
+      "english": "Get document block suggestions",
+      "current": "获取文档模块建议"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "chinese_simplified",
+      "key": "cmd.open_block_suggestions_hint",
+      "value": "打开文档构建器，建议就在顶部",
+      "english": "Open the Document Builder, where suggestions sit at the top",
+      "current": "打开文档构建器，建议位于顶部"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "chinese_simplified",
+      "key": "cmd.open_block_suggestions_done",
+      "value": "文档构建器已打开。板块建议在顶部高亮面板中。",
+      "english": "Document Builder opened. Block suggestions are in the highlighted panel near the top.",
+      "current": "已打开文档构建器。模块建议位于顶部附近的高亮面板中。"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.use_gemini_canvas_hint",
+      "value": "Открывает настройки ИИ, где вариант Canvas без настройки стоит первым",
+      "english": "Open AI setup, where the no-setup Canvas option leads",
+      "current": "Открыть настройку ИИ, где первым идёт вариант Canvas без настройки"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.use_gemini_canvas_done",
+      "value": "Настройки ИИ открыты. Первая карточка объясняет, как использовать AlloFlow в Gemini Canvas без какой-либо настройки.",
+      "english": "AI setup opened. The first card explains using AlloFlow inside Gemini Canvas with no setup.",
+      "current": "Открыта настройка ИИ. Первая карточка объясняет, как использовать AlloFlow внутри Gemini Canvas без настройки."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.open_brainstorm_modes",
+      "value": "Выберите тип мозгового штурма",
+      "english": "Choose a brainstorm activity type",
+      "current": "Выбрать тип задания для мозгового штурма"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.open_brainstorm_modes_hint",
+      "value": "Сеть идей, набор для дискуссии, джигсо или симуляция",
+      "english": "Ideas web, discussion kit, jigsaw, or simulation",
+      "current": "Карта идей, набор для обсуждения, «мозаика» или симуляция"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.open_brainstorm_modes_done",
+      "value": "Типы мозгового штурма открыты. Выберите идеи, дискуссию, джигсо или симуляцию.",
+      "english": "Brainstorm activity types opened. Pick ideas, discussion, jigsaw, or simulation.",
+      "current": "Типы заданий для мозгового штурма открыты. Выберите карту идей, обсуждение, «мозаику» или симуляцию."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.open_discussion_builder",
+      "value": "Создать классную дискуссию",
+      "english": "Build a class discussion",
+      "current": "Создать обсуждение в классе"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.open_discussion_builder_hint",
+      "value": "Набор для дискуссии с приёмами вроде подумай-в паре-поделись",
+      "english": "A discussion kit with protocols like think-pair-share",
+      "current": "Набор для обсуждения с приёмами вроде «Подумай — обсуди в паре — поделись»"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.open_discussion_builder_done",
+      "value": "Конструктор дискуссий открыт в инструменте мозгового штурма. Выберите приём, затем создайте.",
+      "english": "Discussion builder opened in the Brainstorm tool. Choose a protocol, then generate.",
+      "current": "Конструктор обсуждений открыт в инструменте «Мозговой штурм». Выберите формат и нажмите «Создать»."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.open_jigsaw_builder",
+      "value": "Создать активность джигсо",
+      "english": "Build a jigsaw activity",
+      "current": "Создать задание «Мозаика»"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.open_jigsaw_builder_hint",
+      "value": "Активность экспертных групп джигсо с размером группы, который задаёте вы",
+      "english": "Jigsaw expert-group activity with a group size you set",
+      "current": "Работа в экспертных группах «Мозаика» с заданным размером группы"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.open_jigsaw_builder_done",
+      "value": "Конструктор джигсо открыт в инструменте мозгового штурма. Задайте размер группы, затем создайте.",
+      "english": "Jigsaw builder opened in the Brainstorm tool. Set the group size, then generate.",
+      "current": "Конструктор «Мозаики» открыт в инструменте «Мозговой штурм». Задайте размер группы и нажмите «Создать»."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.jump_to_lesson_plan_hint",
+      "value": "Снова открыть самый свежий план урока",
+      "english": "Reopen the most recent lesson plan",
+      "current": "Повторно открыть самый последний план урока"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.jump_to_lesson_plan_done",
+      "value": "Самый свежий план урока открыт.",
+      "english": "Latest lesson plan opened.",
+      "current": "Открыт последний план урока."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.open_block_suggestions",
+      "value": "Получить предложения блоков документа",
+      "english": "Get document block suggestions",
+      "current": "Получить подсказки по блокам документа"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.open_block_suggestions_hint",
+      "value": "Открывает Конструктор документов, предложения находятся сверху",
+      "english": "Open the Document Builder, where suggestions sit at the top",
+      "current": "Открыть Конструктор документов, где подсказки расположены сверху"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "russian",
+      "key": "cmd.open_block_suggestions_done",
+      "value": "Конструктор документов открыт. Предложения блоков находятся в выделенной панели сверху.",
+      "english": "Document Builder opened. Block suggestions are in the highlighted panel near the top.",
+      "current": "Конструктор документов открыт. Подсказки по блокам находятся на выделенной панели вверху."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.use_gemini_canvas",
+      "value": "Isticmaal AlloFlow gudaha Gemini Canvas",
+      "english": "Use AlloFlow inside Gemini Canvas",
+      "current": "U adeegso AlloFlow gudaha Gemini Canvas"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.use_gemini_canvas_hint",
+      "value": "Fur dejinta AI, halkaas oo doorashada Canvas ee aan dejin u baahnayn ay hor timaado",
+      "english": "Open AI setup, where the no-setup Canvas option leads",
+      "current": "Fur dejinta AI, halka doorashada Canvas ee dejin-la'aanta ahi horreyso"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.use_gemini_canvas_done",
+      "value": "Dejinta AI waa la furay. Kaadhka koowaad wuxuu sharxayaa isticmaalka AlloFlow gudaha Gemini Canvas iyada oo aan wax dejin ah la samayn.",
+      "english": "AI setup opened. The first card explains using AlloFlow inside Gemini Canvas with no setup.",
+      "current": "Dejinta AI waa la furay. Kaarka koowaad wuxuu sharaxaa isticmaalka AlloFlow gudaha Gemini Canvas iyadoon dejin loo baahnayn."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.open_brainstorm_modes",
+      "value": "Dooro nooca hawsha fikir-abuurka",
+      "english": "Choose a brainstorm activity type",
+      "current": "Dooro nooc hawl maskax-tuujin ah"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.open_brainstorm_modes_hint",
+      "value": "Shabakada fikradaha, xirmada doodda, jigsaw, ama jilitaan",
+      "english": "Ideas web, discussion kit, jigsaw, or simulation",
+      "current": "Shabakadda fikradaha, xirmada doodda, jigsaw, ama jilid"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.open_brainstorm_modes_done",
+      "value": "Noocyada hawlaha fikir-abuurka waa la furay. Dooro fikrado, dood, jigsaw, ama jilitaan.",
+      "english": "Brainstorm activity types opened. Pick ideas, discussion, jigsaw, or simulation.",
+      "current": "Noocyada hawlaha maskax-tuujinta waa la furay. Dooro fikrado, dood, jigsaw, ama jilid."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.open_discussion_builder_hint",
+      "value": "Xirmo dood leh habab sida ka-fikir-labo noqda-wadaag",
+      "english": "A discussion kit with protocols like think-pair-share",
+      "current": "Xirmo dood oo leh hab-raacyo sida fikir-lammaane-wadaag"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.open_discussion_builder_done",
+      "value": "Dhisaha doodda ayaa laga furay qalabka fikir-abuurka. Dooro hab, kadibna abuur.",
+      "english": "Discussion builder opened in the Brainstorm tool. Choose a protocol, then generate.",
+      "current": "Dhisaha doodda waxaa laga furay qalabka Maskax-tuujinta. Dooro hab-raac, ka dibna abuur."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.open_jigsaw_builder_hint",
+      "value": "Hawl kooxo khubaro jigsaw ah oo cabbirka kooxda aad adigu dejiso",
+      "english": "Jigsaw expert-group activity with a group size you set",
+      "current": "Hawl koox-khabiir jigsaw ah oo leh tiro kooxeed aad dejiso"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.open_jigsaw_builder_done",
+      "value": "Dhisaha jigsaw ayaa laga furay qalabka fikir-abuurka. Deji cabbirka kooxda, kadibna abuur.",
+      "english": "Jigsaw builder opened in the Brainstorm tool. Set the group size, then generate.",
+      "current": "Dhisaha jigsaw waxaa laga furay qalabka Maskax-tuujinta. Deji tirada kooxda, ka dibna abuur."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.jump_to_lesson_plan",
+      "value": "U bood qorshaha casharkayga",
+      "english": "Jump to my lesson plan",
+      "current": "U bood qorshahayga casharka"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.open_block_suggestions",
+      "value": "Hel soo-jeedinno qaybaha dokumentiga",
+      "english": "Get document block suggestions",
+      "current": "Hel soo jeedimaha qaybaha dukumentiga"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.open_block_suggestions_hint",
+      "value": "Fur Dhisaha Dokumentiga, soo-jeedinnadu waxay yaalliin xagga sare",
+      "english": "Open the Document Builder, where suggestions sit at the top",
+      "current": "Fur Dhisaha Dukumentiga, halka soo jeedimuhu kor ku yaallaan"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "somali",
+      "key": "cmd.open_block_suggestions_done",
+      "value": "Dhisaha Dokumentiga waa la furay. Soo-jeedinnada qaybuhu waxay ku jiraan guddiga la iftiimiyay ee sare.",
+      "english": "Document Builder opened. Block suggestions are in the highlighted panel near the top.",
+      "current": "Dhisaha Dukumentiga waa la furay. Soo jeedimaha qaybuhu waxay ku yaallaan looxa la iftiimiyay ee kore."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.use_gemini_canvas",
+      "value": "Dùng AlloFlow bên trong Gemini Canvas",
+      "english": "Use AlloFlow inside Gemini Canvas",
+      "current": "Dùng AlloFlow trong Gemini Canvas"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.use_gemini_canvas_hint",
+      "value": "Mở phần thiết lập AI, nơi tùy chọn Canvas không cần thiết lập đứng đầu",
+      "english": "Open AI setup, where the no-setup Canvas option leads",
+      "current": "Mở Thiết lập AI, nơi tùy chọn Canvas không cần thiết lập đứng đầu"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.use_gemini_canvas_done",
+      "value": "Đã mở thiết lập AI. Thẻ đầu tiên giải thích cách dùng AlloFlow trong Gemini Canvas mà không cần thiết lập gì.",
+      "english": "AI setup opened. The first card explains using AlloFlow inside Gemini Canvas with no setup.",
+      "current": "Đã mở Thiết lập AI. Thẻ đầu tiên giải thích cách dùng AlloFlow trong Gemini Canvas mà không cần cài đặt."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.open_brainstorm_modes_hint",
+      "value": "Mạng ý tưởng, bộ thảo luận, jigsaw, hoặc mô phỏng",
+      "english": "Ideas web, discussion kit, jigsaw, or simulation",
+      "current": "Mạng ý tưởng, bộ thảo luận, jigsaw hoặc mô phỏng"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.open_brainstorm_modes_done",
+      "value": "Đã mở các loại hoạt động động não. Chọn ý tưởng, thảo luận, jigsaw, hoặc mô phỏng.",
+      "english": "Brainstorm activity types opened. Pick ideas, discussion, jigsaw, or simulation.",
+      "current": "Đã mở các loại hoạt động động não. Chọn mạng ý tưởng, thảo luận, mảnh ghép jigsaw hoặc mô phỏng."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.open_discussion_builder",
+      "value": "Xây dựng một cuộc thảo luận lớp học",
+      "english": "Build a class discussion",
+      "current": "Tạo thảo luận lớp học"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.open_discussion_builder_hint",
+      "value": "Bộ thảo luận với các quy trình như nghĩ-ghép đôi-chia sẻ",
+      "english": "A discussion kit with protocols like think-pair-share",
+      "current": "Bộ thảo luận với các quy trình như Suy nghĩ – Bắt cặp – Chia sẻ"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.open_discussion_builder_done",
+      "value": "Đã mở trình tạo thảo luận trong công cụ động não. Chọn quy trình, rồi tạo.",
+      "english": "Discussion builder opened in the Brainstorm tool. Choose a protocol, then generate.",
+      "current": "Đã mở trình tạo thảo luận trong công cụ Động não. Chọn quy trình rồi tạo."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.open_jigsaw_builder",
+      "value": "Xây dựng hoạt động jigsaw",
+      "english": "Build a jigsaw activity",
+      "current": "Tạo hoạt động jigsaw"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.open_jigsaw_builder_hint",
+      "value": "Hoạt động nhóm chuyên gia jigsaw với quy mô nhóm do bạn đặt",
+      "english": "Jigsaw expert-group activity with a group size you set",
+      "current": "Hoạt động nhóm chuyên gia jigsaw theo quy mô nhóm bạn đặt"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.open_jigsaw_builder_done",
+      "value": "Đã mở trình tạo jigsaw trong công cụ động não. Đặt quy mô nhóm, rồi tạo.",
+      "english": "Jigsaw builder opened in the Brainstorm tool. Set the group size, then generate.",
+      "current": "Đã mở trình tạo jigsaw trong công cụ Động não. Đặt quy mô nhóm rồi tạo."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.jump_to_lesson_plan",
+      "value": "Chuyển đến giáo án của tôi",
+      "english": "Jump to my lesson plan",
+      "current": "Đi tới giáo án của tôi"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.jump_to_lesson_plan_hint",
+      "value": "Mở lại giáo án gần đây nhất",
+      "english": "Reopen the most recent lesson plan",
+      "current": "Mở lại giáo án gần nhất"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.jump_to_lesson_plan_done",
+      "value": "Đã mở giáo án gần đây nhất.",
+      "english": "Latest lesson plan opened.",
+      "current": "Đã mở giáo án mới nhất."
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.open_block_suggestions",
+      "value": "Nhận gợi ý khối tài liệu",
+      "english": "Get document block suggestions",
+      "current": "Xem gợi ý khối tài liệu"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.open_block_suggestions_hint",
+      "value": "Mở Trình tạo Tài liệu, các gợi ý nằm ở trên cùng",
+      "english": "Open the Document Builder, where suggestions sit at the top",
+      "current": "Mở Trình tạo Tài liệu, nơi đặt các gợi ý ở phía trên"
+    },
+    {
+      "source": "cmd-delta-20260817",
+      "slug": "vietnamese",
+      "key": "cmd.open_block_suggestions_done",
+      "value": "Đã mở Trình tạo Tài liệu. Gợi ý khối nằm trong bảng được đánh dấu ở trên cùng.",
+      "english": "Document Builder opened. Block suggestions are in the highlighted panel near the top.",
+      "current": "Đã mở Trình tạo Tài liệu. Gợi ý khối nằm trong khung nổi bật gần phía trên."
+    },
+    {
+      "source": "cmd-delta-20260817b",
+      "slug": "arabic",
+      "key": "cmd.open_leadership_hub_hint",
+      "value": "الجولات الصفية، وفرز MTSS، وتحليلات الإنصاف، والجداول الزمنية، ووثائق الاجتماعات، وإعلانات العائلات",
+      "english": "Walkthroughs, MTSS triage, equity analytics, timelines, meeting docs, and family announcements",
+      "current": "جولات الصف، وفرز MTSS، وتحليلات العدالة، والجداول الزمنية، ومستندات الاجتماعات، وإعلانات الأسر"
+    },
+    {
+      "source": "cmd-delta-20260817b",
+      "slug": "arabic",
+      "key": "cmd.open_leadership_hub_done",
+      "value": "تم فتح مركز القيادة. تسع أدوات للمديرين والموجهين وقادة خدمات الطلاب.",
+      "english": "Leadership Hub opened. Nine tools for principals, coaches, and student-services leaders.",
+      "current": "تم فتح مركز القيادة. تسع أدوات للمديرين والمدربين وقادة خدمات الطلاب."
+    },
+    {
+      "source": "cmd-delta-20260817b",
+      "slug": "chinese_simplified",
+      "key": "cmd.open_leadership_hub_hint",
+      "value": "课堂巡视、MTSS 分层筛查、公平性分析、时间线、会议记录和家庭通知",
+      "english": "Walkthroughs, MTSS triage, equity analytics, timelines, meeting docs, and family announcements",
+      "current": "巡课观察、MTSS 分级、公平分析、时间线、会议文档与家校通知"
+    },
+    {
+      "source": "cmd-delta-20260817b",
+      "slug": "chinese_simplified",
+      "key": "cmd.open_leadership_hub_done",
+      "value": "领导力中心已打开。为校长、教练和学生服务负责人准备的九个工具。",
+      "english": "Leadership Hub opened. Nine tools for principals, coaches, and student-services leaders.",
+      "current": "已打开领导力中心。内含九款面向校长、教研教练和学生服务负责人的工具。"
+    },
+    {
+      "source": "cmd-delta-20260817b",
+      "slug": "russian",
+      "key": "cmd.open_leadership_hub_hint",
+      "value": "Посещения уроков, триаж MTSS, анализ равенства, сроки, протоколы совещаний и объявления для семей",
+      "english": "Walkthroughs, MTSS triage, equity analytics, timelines, meeting docs, and family announcements",
+      "current": "Наблюдения уроков, распределение MTSS, аналитика равенства, графики сроков, документы собраний и объявления семьям"
+    },
+    {
+      "source": "cmd-delta-20260817b",
+      "slug": "russian",
+      "key": "cmd.open_leadership_hub_done",
+      "value": "Центр руководства открыт. Девять инструментов для директоров, наставников и руководителей служб поддержки учащихся.",
+      "english": "Leadership Hub opened. Nine tools for principals, coaches, and student-services leaders.",
+      "current": "Центр руководства открыт. Девять инструментов для директоров, методистов и руководителей служб поддержки учеников."
+    },
+    {
+      "source": "cmd-delta-20260817b",
+      "slug": "somali",
+      "key": "cmd.open_leadership_hub",
+      "value": "Fur Xarunta Hoggaaminta",
+      "english": "Open the Leadership Hub",
+      "current": "Fur Xarunta Hoggaanka"
+    },
+    {
+      "source": "cmd-delta-20260817b",
+      "slug": "somali",
+      "key": "cmd.open_leadership_hub_hint",
+      "value": "Booqashooyinka fasallada, kala-soocidda MTSS, falanqaynta sinnaanta, jadwallada, dukumentiyada shirarka, iyo ogeysiisyada qoysaska",
+      "english": "Walkthroughs, MTSS triage, equity analytics, timelines, meeting docs, and family announcements",
+      "current": "Kormeerrada, kala-soocidda MTSS, falanqaynta sinnaanta, jadwallada waqtiga, dukumentiyada kulanka, iyo ogeysiisyada qoyska"
+    },
+    {
+      "source": "cmd-delta-20260817b",
+      "slug": "somali",
+      "key": "cmd.open_leadership_hub_done",
+      "value": "Xarunta Hoggaaminta waa la furay. Sagaal qalab oo loogu talagalay maamulayaasha, tababarayaasha, iyo hoggaamiyayaasha adeegyada ardayda.",
+      "english": "Leadership Hub opened. Nine tools for principals, coaches, and student-services leaders.",
+      "current": "Xarunta Hoggaanka waa la furay. Sagaal qalab oo loogu talagalay maamuleyaasha, tababarayaasha, iyo hoggaamiyeyaasha adeegyada ardayda."
+    },
+    {
+      "source": "cmd-delta-20260817b",
+      "slug": "vietnamese",
+      "key": "cmd.open_leadership_hub_hint",
+      "value": "Dự giờ lớp học, phân loại MTSS, phân tích công bằng, mốc thời gian, tài liệu cuộc họp, và thông báo cho gia đình",
+      "english": "Walkthroughs, MTSS triage, equity analytics, timelines, meeting docs, and family announcements",
+      "current": "Dự giờ, phân loại MTSS, phân tích công bằng, mốc thời gian, tài liệu họp và thông báo gia đình"
+    },
+    {
+      "source": "cmd-delta-20260817b",
+      "slug": "vietnamese",
+      "key": "cmd.open_leadership_hub_done",
+      "value": "Đã mở Trung tâm Lãnh đạo. Chín công cụ cho hiệu trưởng, huấn luyện viên, và lãnh đạo dịch vụ học sinh.",
+      "english": "Leadership Hub opened. Nine tools for principals, coaches, and student-services leaders.",
+      "current": "Đã mở Trung tâm Lãnh đạo. Chín công cụ dành cho hiệu trưởng, cố vấn và lãnh đạo hỗ trợ học sinh."
     }
   ],
   "summary": {
@@ -118,6 +822,6 @@
     "placeholderMismatch": 0,
     "duplicateConflicts": 0,
     "recoverable": 0,
-    "superseded": 5
+    "superseded": 93
   }
 }

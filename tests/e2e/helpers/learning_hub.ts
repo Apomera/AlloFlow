@@ -28,6 +28,11 @@ export async function openLearningToolsFromStart(page: Page): Promise<void> {
   await page.goto('./');
   await page.locator('[data-pathway="student"]').click();
   await page.locator('#launch-pad-student-panel button[type="button"]').click();
-  await page.getByRole('button', { name: /^Start new adventure$/i }).click();
+  // By hook, not by label: the label is a ui_strings value ("Start" since 2026-11-10).
+  const start = page.locator('[data-help-key="entry_start_new"]');
+  // A raw key on this button means ui_strings holds a key name as a value (live 11-26 to 11-29).
+  const label = (await start.innerText()).trim();
+  if (/^[a-z_0-9]+(\.[a-z_0-9]+)+$/.test(label)) throw new Error('Codename dialog shows a raw string key: ' + label);
+  await start.click();
   await page.locator('[data-hub-id="stem-lab"] [data-hub-launch]').first().waitFor({ state: 'visible' });
 }

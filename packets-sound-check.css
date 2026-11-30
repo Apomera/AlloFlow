@@ -10,6 +10,8 @@
 .sc-expected { font-size: 1rem; font-weight: 600; color: var(--accent); margin: 0 0 0.75rem; }
 .sc-prompt-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0; }
 .sc-prompt-tools .btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+/* 2026-11-29: shown when a recorded word did not play (Adaptive Word Reading Check). */
+.sc-sound-note { margin: 0.5rem 0 0; padding: 0.55rem 0.8rem; border-inline-start: 4px solid var(--accent); background: var(--note); border-radius: var(--radius); font-weight: 700; color: var(--ink); }
 .sc-bi-note { margin: 0 0 1rem; padding: 0.7rem 0.9rem; border-inline-start: 4px solid var(--accent); background: var(--note); border-radius: var(--radius); font-size: 0.95rem; color: var(--ink); }
 .sc-bi-note[dir="rtl"] { text-align: right; }
 .sc-qr-box { margin: 1rem 0; padding: 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); text-align: center; background: var(--surface); }

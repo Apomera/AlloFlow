@@ -184,25 +184,64 @@ function scanRegistry(reg) {
       tools.push({ id: '<file>', file, line: 1, keys: new Set(), error: 'acorn parse failed: ' + e.message });
       continue;
     }
+    // 2026-11-29: the match used to require the exact shape
+    //     window.<Registry>.registerTool('id', { ...literal... })
+    // so three other shapes the app loads perfectly well were invisible: a config held in a
+    // variable (fractions: registerTool('fractions', fracPlugin), two IDs), a registry reached
+    // through an alias of window (microbiology: _mbWin.StemLab.registerTool), and a config
+    // passed through a wrapper (roadReady: registerTool('roadReady', rrWithDir({...}))). The
+    // tool count read 150 while the app registered 154, and those four tools were skipped by
+    // the contract check without a word. Every registerTool('<literal id>', ...) on this
+    // registry is now counted; `via` records how the config was reached.
+    const objectVars = new Map();   // variable name -> its object-literal initialiser (null when ambiguous)
+    function collectVars(node) {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) { node.forEach(collectVars); return; }
+      if (node.type === 'VariableDeclarator' && node.id && node.id.type === 'Identifier' && node.init && node.init.type === 'ObjectExpression') {
+        objectVars.set(node.id.name, objectVars.has(node.id.name) ? null : node.init);
+      }
+      for (const k of Object.keys(node)) {
+        if (k === 'loc' || k === 'start' || k === 'end' || k === 'range') continue;
+        if (node[k] && typeof node[k] === 'object') collectVars(node[k]);
+      }
+    }
+    collectVars(ast);
+    const keysOf = (objectNode) => new Set(
+      objectNode.properties
+        .filter(p => p.type === 'Property' && p.key && (p.key.type === 'Identifier' || p.key.type === 'Literal'))
+        .map(p => p.key.type === 'Identifier' ? p.key.name : p.key.value)
+    );
+    const isRegistry = (node) => !!node && (
+      (node.type === 'Identifier' && node.name === reg.name)
+      || (node.type === 'MemberExpression' && !node.computed && node.property && node.property.name === reg.name)
+    );
     function walk(node) {
       if (!node || typeof node !== 'object') return;
       if (Array.isArray(node)) { node.forEach(walk); return; }
       if (node.type === 'CallExpression'
-          && node.callee && node.callee.type === 'MemberExpression'
+          && node.callee && node.callee.type === 'MemberExpression' && !node.callee.computed
           && node.callee.property && node.callee.property.name === 'registerTool'
-          && node.callee.object && node.callee.object.type === 'MemberExpression'
-          && node.callee.object.object && node.callee.object.object.name === 'window'
-          && node.callee.object.property && node.callee.object.property.name === reg.name
+          && isRegistry(node.callee.object)
           && node.arguments && node.arguments.length >= 2
-          && node.arguments[0].type === 'Literal' && typeof node.arguments[0].value === 'string'
-          && node.arguments[1].type === 'ObjectExpression') {
+          && node.arguments[0].type === 'Literal' && typeof node.arguments[0].value === 'string') {
         const id = node.arguments[0].value;
-        const keys = new Set(
-          node.arguments[1].properties
-            .filter(p => p.type === 'Property' && p.key && (p.key.type === 'Identifier' || p.key.type === 'Literal'))
-            .map(p => p.key.type === 'Identifier' ? p.key.name : p.key.value)
-        );
-        tools.push({ id, file, line: node.loc.start.line, keys, error: null });
+        const config = node.arguments[1];
+        let keys = new Set();
+        let via = null;          // null = a literal config, fully checkable
+        let unchecked = false;   // true = no object literal could be found at all
+        if (config.type === 'ObjectExpression') {
+          keys = keysOf(config);
+        } else if (config.type === 'Identifier' && objectVars.get(config.name)) {
+          keys = keysOf(objectVars.get(config.name));
+          via = 'variable ' + config.name;
+        } else if (config.type === 'CallExpression' && config.arguments[0] && config.arguments[0].type === 'ObjectExpression') {
+          keys = keysOf(config.arguments[0]);
+          via = 'wrapper ' + (config.callee && config.callee.name ? config.callee.name + '(...)' : 'call');
+        } else {
+          via = 'expression';
+          unchecked = true;
+        }
+        tools.push({ id, file, line: node.loc.start.line, keys, error: null, via, unchecked });
       }
       for (const k of Object.keys(node)) {
         if (k === 'loc' || k === 'start' || k === 'end' || k === 'range') continue;
@@ -219,6 +258,7 @@ function scanRegistry(reg) {
 // ──────────────────────────────────────────────────────────────────────────
 const allViolations = [];   // blocking — missing strict-required fields
 const allWarnings = [];     // informational — missing defaulted fields
+const allIndirect = [];     // informational — counted, but the config is not a literal at the call
 const allTools = [];
 
 for (const reg of REGISTRIES) {
@@ -231,6 +271,9 @@ for (const reg of REGISTRIES) {
     }
     const strictMissing = [];
     const defaultedMissing = [];
+    if (t.via) allIndirect.push({ ...t, registry: reg.name });
+    // Nothing to read statically: counted, reported below, not judged.
+    if (t.unchecked) continue;
     // Display name: any of label/title/name satisfies the contract
     if (!NAME_ALIASES.some(a => t.keys.has(a))) strictMissing.push('label/title/name');
     // Description: any of desc/description satisfies
@@ -240,7 +283,11 @@ for (const reg of REGISTRIES) {
     // Defaulted fields (warning only)
     for (const f of DEFAULTED_FIELDS) if (!t.keys.has(f)) defaultedMissing.push(f);
 
-    if (strictMissing.length > 0) {
+    // A variable can gain fields after it is declared and a wrapper can add them, so a field
+    // missing from an indirect config is not proof of a broken tile. Say so instead of failing.
+    if (strictMissing.length > 0 && t.via) {
+      allIndirect[allIndirect.length - 1].unproven = strictMissing;
+    } else if (strictMissing.length > 0) {
       allViolations.push({ ...t, registry: reg.name, missing: strictMissing });
     } else if (defaultedMissing.length > 0) {
       allWarnings.push({ ...t, registry: reg.name, missing: defaultedMissing });
@@ -280,6 +327,17 @@ if (allWarnings.length > 0 && (VERBOSE || allViolations.length === 0)) {
     console.log('      Defaulted: ' + v.missing.join(', '));
   }
   if (allWarnings.length > 30) console.log('  (... ' + (allWarnings.length - 30) + ' more, run --verbose)');
+  console.log('');
+}
+
+if (allIndirect.length > 0 && !QUIET) {
+  console.log('═══ ℹ REGISTERED INDIRECTLY (' + allIndirect.length + ') — counted; config is a variable, a wrapper call or an expression ═══');
+  console.log('');
+  for (const v of allIndirect) {
+    console.log('  ℹ ' + v.registry + '.' + v.id + '  (' + v.file + ':' + v.line + ') — via ' + v.via
+      + (v.unchecked ? '; contract not statically checkable' : '')
+      + (v.unproven ? '; not found in the literal: ' + v.unproven.join(', ') : ''));
+  }
   console.log('');
 }
 

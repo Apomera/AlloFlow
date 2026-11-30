@@ -408,23 +408,20 @@ describe('Offline Sealed QR — student packet JSDOM E2E (Practice and Check)', 
     t.tick(500);
     (t.button('Next') || t.button('See my results')).click();
 
-    // Verify Show my teacher fold has sealed QR toggle, hidden by default
-    const confer = doc.querySelector('[data-teacher-confer]');
-    expect(confer).toBeTruthy();
-    const toggle = confer.querySelector('[data-qr-toggle]');
-    const panel = confer.querySelector('[data-qr-panel]');
-    expect(toggle).toBeTruthy();
-    expect(panel.hidden).toBe(true);
-
-    // Click Show sealed QR for teacher
-    toggle.click();
+    // 2026-11-29: the sealed QR is drawn at once on the done card, outside the Show my teacher fold.
+    expect(doc.querySelector('[data-teacher-confer]')).toBeTruthy();
+    const panel = doc.querySelector('[data-qr-panel]');
+    const toggle = doc.querySelector('[data-qr-toggle]');
+    expect(panel).toBeTruthy();
     expect(panel.hidden).toBe(false);
-    const img = confer.querySelector('.qr-img');
+    expect(panel.closest('[data-teacher-confer]')).toBeNull();
+    expect(toggle.hidden).toBe(true);
+    const img = panel.querySelector('.qr-img');
     expect(img).toBeTruthy();
     expect(img.src.startsWith('data:image/png;base64,')).toBe(true);
-    const code1 = confer.querySelector('[data-qr-code]').textContent.trim();
+    const code1 = panel.querySelector('[data-qr-code]').textContent.trim();
     expect(code1).toMatch(/^AFQR1:[A-Z2-7]+$/);
-    expect(confer.querySelector('[data-qr-fp]').textContent).toContain(kp.fingerprint);
+    expect(panel.querySelector('[data-qr-fp]').textContent).toContain(kp.fingerprint);
 
     // Decrypt with teacher secret key
     const unsealed = Q.unsealResult(code1, kp.secretKey);
@@ -435,21 +432,22 @@ describe('Offline Sealed QR — student packet JSDOM E2E (Practice and Check)', 
     expect(unsealed.result.items[1].responses).toContain(wrongAns);
     expect(unsealed.result.items[1].responses).toContain(ans[1]);
 
-    // Hide sealed QR clears image and code from DOM; showing again generates fresh ciphertext
-    confer.querySelector('[data-qr-hide]').click();
+    // Hide clears image and code from DOM; showing again generates fresh ciphertext
+    panel.querySelector('[data-qr-hide]').click();
     expect(panel.hidden).toBe(true);
-    expect(confer.querySelector('.qr-img')).toBeNull();
-    expect(confer.querySelector('[data-qr-code]').textContent).toBe('');
+    expect(toggle.hidden).toBe(false);
+    expect(panel.querySelector('.qr-img')).toBeNull();
+    expect(panel.querySelector('[data-qr-code]').textContent).toBe('');
 
     toggle.click();
-    const code2 = confer.querySelector('[data-qr-code]').textContent.trim();
+    const code2 = panel.querySelector('[data-qr-code]').textContent.trim();
     expect(code2).toMatch(/^AFQR1:[A-Z2-7]+$/);
     expect(code2).not.toBe(code1);
 
-    // Pressing Escape inside the open sealed QR panel closes it cleanly and clears the DOM
+    // Escape no longer hides it: the code stays up until the student presses Hide.
     panel.dispatchEvent(new t.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect(panel.hidden).toBe(true);
-    expect(confer.querySelector('.qr-img')).toBeNull();
+    expect(panel.hidden).toBe(false);
+    expect(panel.querySelector('.qr-img')).toBeTruthy();
     t.dom.window.close();
   });
 
@@ -471,14 +469,14 @@ describe('Offline Sealed QR — student packet JSDOM E2E (Practice and Check)', 
     t.tick(1200);
     t.type('12');
 
-    // Inside [data-teacher], QR toggle works WITHOUT unlocking teacher code
+    // 2026-11-29: the QR shows at once on the main done card, outside For the teacher, with no teacher code typed.
     const teacherCard = doc.querySelector('[data-teacher]');
     expect(teacherCard).toBeTruthy();
-    const toggle = teacherCard.querySelector('[data-qr-toggle]');
-    expect(toggle).toBeTruthy();
-    toggle.click();
+    const panel = doc.querySelector('[data-qr-panel]');
+    expect(panel.hidden).toBe(false);
+    expect(teacherCard.contains(panel)).toBe(false);
 
-    const code = teacherCard.querySelector('[data-qr-code]').textContent.trim();
+    const code = panel.querySelector('[data-qr-code]').textContent.trim();
     expect(code).toMatch(/^AFQR1:[A-Z2-7]+$/);
     const unsealed = Q.unsealResult(code, kp.secretKey);
     expect(unsealed.ok).toBe(true);
@@ -874,8 +872,14 @@ describe('Offline Sealed QR — teacher collector page (packets-qr.html) static 
     expect(toggleBtn.getAttribute('role')).toBe('switch');
     expect(toggleBtn.getAttribute('aria-checked')).toBe('false');
     toggleBtn.click();
-    await new Promise((r) => setTimeout(r, 40));
+    // 2026-11-29: the switch now asks for a QR password; the lock-only key comes from it.
+    expect(ctrl.isOn()).toBe(false);
+    const pwBox = md.querySelector('[data-qr-password]');
+    pwBox.value = 'purple tiger reads maps';
+    pwBox.dispatchEvent(new mw.Event('change'));
+    for (let i = 0; i < 200 && !ctrl.isOn(); i++) await new Promise((r) => setTimeout(r, 20));
     expect(ctrl.isOn()).toBe(true);
+    expect(ctrl.getPublicKey()).toMatch(/^AFPK2\./);
     expect(toggledCount).toBe(1);
     expect(toggleBtn.getAttribute('aria-checked')).toBe('true');
     const wrappedHtml = ctrl.wrapLoader(TH).buildHtml(makePracticeLesson(), { core: { soundAnswerMatches: () => false } });

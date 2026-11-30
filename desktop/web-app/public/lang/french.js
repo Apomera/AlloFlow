@@ -28039,7 +28039,7 @@
       "confirm": "Démarrer la transcription par morceaux",
       "select_audio_label": "Sélectionner un fichier audio"
     },
-    "student_entry_pick": "modals.student_entry_sub",
+    "student_entry_pick": "Saisis ton nom de code de classe ou ton surnom pour commencer.",
     "submit_change_codename": "Changer",
     "submit_error": "Impossible d'envoyer votre travail pour le moment. Veuillez réessayer.",
     "submit_pick_codename": "Choisir un nom de code",
@@ -31794,7 +31794,7 @@
     "warning": "N'utilise pas ton vrai nom.",
     "start": "Démarrer une nouvelle aventure",
     "load": "Charger un fichier enregistré",
-    "start_plain": "entry.start"
+    "start_plain": "Démarrer une nouvelle aventure"
   },
   "welcome": {
     "load": "Charger un fichier de cours",

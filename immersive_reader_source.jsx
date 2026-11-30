@@ -1806,6 +1806,39 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
         setAudioLoadPhase(null);
     }, []);
     const [playbackFallbackNotice, setPlaybackFallbackNotice] = useState('');
+    const [mutedPlayNotice, setMutedPlayNotice] = useState(false);
+    const isGloballyMutedNow = useCallback(() => {
+        if (typeof window === 'undefined') return false;
+        return typeof window.__alloIsGlobalMuted === 'function'
+            ? !!window.__alloIsGlobalMuted()
+            : (!!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted);
+    }, []);
+    const notifyGlobalMuted = useCallback(() => {
+        setMutedPlayNotice(true);
+        setPlaybackFallbackNotice(safeT(t, 'immersive.global_muted_play_notice', 'App sound is muted. Unmute to hear read-aloud.'));
+    }, [t]);
+    useEffect(() => {
+        if (typeof window === 'undefined') return undefined;
+        const onMuteChange = (e) => {
+            if (e && e.detail && e.detail.muted === false) {
+                setMutedPlayNotice(false);
+                const msg = safeT(t, 'immersive.global_muted_play_notice', 'App sound is muted. Unmute to hear read-aloud.');
+                setPlaybackFallbackNotice((prev) => (prev === msg ? '' : prev));
+            }
+        };
+        window.addEventListener('alloflow-mute-changed', onMuteChange);
+        return () => window.removeEventListener('alloflow-mute-changed', onMuteChange);
+    }, [t]);
+    const handleUnmuteAndPlay = useCallback(() => {
+        try {
+            if (typeof window !== 'undefined' && typeof window.__alloSetGlobalMute === 'function') {
+                window.__alloSetGlobalMute(false);
+            }
+        } catch (_) {}
+        setMutedPlayNotice(false);
+        setPlaybackFallbackNotice('');
+        if (sentences.length) setIsPlaying(true);
+    }, [sentences.length]);
     const isGeneratingAudio = audioLoadPhase === 'generating';
     const isAudioLoading = audioLoadPhase != null;
     const audioLoadingText = audioLoadPhase === 'preparing'
@@ -2414,6 +2447,12 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
     // Play the current sentence (Gemini audio if getAudioUrl provided, else browser TTS fallback)
     const playSentence = useCallback(async (idx) => {
         if (idx < 0 || idx >= sentences.length) return;
+        if (isGloballyMutedNow()) {
+            hardStop();
+            notifyGlobalMuted();
+            setIsPlaying(false);
+            return;
+        }
         onListeningPosition?.(idx);
         const held = transportRef.current;
         if (canResumeAt(idx)) {
@@ -2429,6 +2468,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
         if (rafRef.current) { cancelAnimationFrame(rafRef.current); rafRef.current = null; }
         setSweepPct(0);
         clearAudioLoad();
+        setMutedPlayNotice(false);
         setPlaybackFallbackNotice('');
         setCurrentAudioReadyIdx(-1);
         const sentenceText = sentences[idx];
@@ -2542,8 +2582,8 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                     }).catch(() => {});
                 }
             } catch (e) {}
-            const _irMuted = typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : (!!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted));
-            if (_irMuted) { hardStop(); setIsPlaying(false); return; }
+            const _irMuted = isGloballyMutedNow();
+            if (_irMuted) { hardStop(); notifyGlobalMuted(); setIsPlaying(false); return; }
             const audio = new Audio(url);
             audio.playbackRate = playbackSpeedRef.current || 1;
             audioRef.current = audio;
@@ -2784,11 +2824,12 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                 // 1.425 both land comfortably in range.
                 u.rate = 0.95 * (playbackSpeedRef.current || 1);
                 u.pitch = 1.0;
-                const deviceMuted = typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : !!window._alloGlobalMute;
+                const deviceMuted = isGloballyMutedNow();
                 const voiceVol = Number(typeof window !== 'undefined' ? window.__alloVoiceVolume : NaN);
                 u.volume = deviceMuted ? 0 : (Number.isFinite(voiceVol) ? Math.max(0, Math.min(1, voiceVol)) : 0.95);
                 if (deviceMuted) {
                     finishAudioLoad(audioLoadOwner);
+                    notifyGlobalMuted();
                     setIsPlaying(false);
                     return;
                 }
@@ -2817,7 +2858,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
         finishAudioLoad(audioLoadOwner);
         setPlaybackFallbackNotice('Audio is unavailable on this device. Try again when a generated voice or browser voice is available.');
         setIsPlaying(false);
-    }, [sentences, requestedVoice, language, sentenceLanguages, reducedMotion, scheduleCaptureForStorage, beginAudioLoad, transitionAudioLoad, finishAudioLoad, clearAudioLoad, occurrenceForIndex, playbackTimeouts, releasePlayback, devicePauseUnavailable, canResumeAt, onListeningPosition]);
+    }, [sentences, requestedVoice, language, sentenceLanguages, reducedMotion, scheduleCaptureForStorage, beginAudioLoad, transitionAudioLoad, finishAudioLoad, clearAudioLoad, occurrenceForIndex, playbackTimeouts, releasePlayback, devicePauseUnavailable, canResumeAt, onListeningPosition, isGloballyMutedNow, notifyGlobalMuted, hardStop]);
 
     // ── Teacher vetting handlers ────────────────────────────────────────
     // Regenerate the CURRENT sentence's audio, then replay so the teacher hears
@@ -2883,8 +2924,8 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
             try { if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; } } catch (e) {}
             if (rafRef.current) { cancelAnimationFrame(rafRef.current); rafRef.current = null; }
             hardStop(); setIsPlaying(false);
-            const _irWordMuted = typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : (!!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted));
-            if (_irWordMuted) return;
+            const _irWordMuted = isGloballyMutedNow();
+            if (_irWordMuted) { notifyGlobalMuted(); return; }
             const a = new Audio(url);
             a.playbackRate = playbackSpeedRef.current || 1;
             audioRef.current = a;
@@ -2895,7 +2936,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
             };
             a.play().catch((error) => { if (error?.name !== 'NotAllowedError') a.onerror?.(); });
         } catch (e) {}
-    }, [sentences, sentenceIdx, occurrenceForIndex, hardStop, inspectSentenceAudio]);
+    }, [sentences, sentenceIdx, occurrenceForIndex, hardStop, inspectSentenceAudio, isGloballyMutedNow, notifyGlobalMuted]);
     const cancelRecordingPermission = useCallback(() => {
         recordingPendingRef.current = null;
         setRecordingPermissionPending(false);
@@ -3347,8 +3388,19 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
                         <h2 id="karaoke-reader-dialog-title" className="font-bold text-base">{safeT(t, 'immersive.focus_reader', 'Focus Reader')}</h2>
                         <span className="text-xs" style={{ color: c.dim }}>{_alloW2T("immersive_reader.ui.sentence", "Sentence")} {sentences.length > 0 ? sentenceIdx + 1 : 0} / {sentences.length}{karaokeTimeLeft ? <span data-karaoke-time-left=""> · {karaokeTimeLeft}</span> : null} {_alloW2T("immersive_reader.ui.read_along_sweep", "· read-along sweep")}{teacherTake?.url && teacherTake.source === 'human-teacher' ? ' · 🎤 ' + safeT(t, 'immersive.teacher_recording', 'Teacher recording') : ''}</span>
                         {playbackNotice ? (
-                            <span className="text-xs font-semibold max-w-xl" role="status" aria-live="polite" style={{ color: c.sweep }}>
-                                {playbackNotice}
+                            <span className="inline-flex flex-wrap items-center gap-2 text-xs font-semibold max-w-xl" role="status" aria-live="polite" style={{ color: c.sweep }}>
+                                <span>{playbackNotice}</span>
+                                {mutedPlayNotice && typeof window !== 'undefined' && typeof window.__alloSetGlobalMute === 'function' ? (
+                                    <button
+                                        type="button"
+                                        data-karaoke-unmute="true"
+                                        onClick={handleUnmuteAndPlay}
+                                        className="min-h-11 px-3 py-1 rounded-full font-bold transition-colors motion-reduce:transition-none"
+                                        style={{ background: c.accent, color: c.ink, border: `1px solid ${c.sweep}66` }}
+                                    >
+                                        {safeT(t, 'immersive.unmute_and_play', 'Unmute & play')}
+                                    </button>
+                                ) : null}
                             </span>
                         ) : null}
                     </div>

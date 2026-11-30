@@ -54,7 +54,7 @@ test('npm, blocking CI, and full verification retain the native runner entry poi
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/verify.yml'), 'utf8');
   const nativeJob = workflow.slice(workflow.indexOf('\n  native-unit:'), workflow.indexOf('\n  unit:'));
   assert.match(nativeJob, /run: npm run test:native/);
-  assert.match(nativeJob, /run: npm ci --no-audit --no-fund/);
+  assert.match(nativeJob, /run: npm ci(?: --ignore-scripts)? --no-audit --no-fund/);
   assert.doesNotMatch(nativeJob, /continue-on-error:\s*true/);
   const verify = fs.readFileSync(path.join(root, 'dev-tools/verify_all.cjs'), 'utf8');
   assert.match(verify, /cmd: \['node', 'dev-tools\/run_native_tests.cjs', '--quiet'\]/);

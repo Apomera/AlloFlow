@@ -1,0 +1,43 @@
+{
+  "verdict": "review",
+  "verdictReasons": [],
+  "scores": {
+    "beforeScore": 0,
+    "afterScore": 50,
+    "aiVerificationIncomplete": false,
+    "scoreSource": "min"
+  },
+  "delivery": {
+    "deliveryStatus": "review-required",
+    "reviewRequired": true,
+    "taggedPdfError": "content_coverage_requires_review"
+  },
+  "remaining": {
+    "remainingAxeViolations": 0,
+    "remainingEqualAccessFailures": 0,
+    "candidateRejectionCount": 2
+  },
+  "coverage": {
+    "status": "review_required",
+    "reviewRequired": true,
+    "method": "normalized-token-occurrence-check",
+    "sourceTokens": 2727,
+    "outputTokens": 2976,
+    "matchedTokens": 2718,
+    "missingTokens": 9,
+    "tokenRecall": 0.9967,
+    "missingPassagesTruncated": 0,
+    "note": "Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank."
+  },
+  "htmlSha256": "758323d7e476a20d3b8162db3a8c9d6a537aaaa08e3ce1c5a85d08c571f0fcbb",
+  "outputs": [
+    "accessibleHtml",
+    "completionManifest",
+    "report",
+    "scanReading"
+  ],
+  "pdfUa": {
+    "status": "not-applicable"
+  },
+  "modelCalls": 41
+}

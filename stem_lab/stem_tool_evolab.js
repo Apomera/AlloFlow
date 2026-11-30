@@ -130,12 +130,15 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   // MediaQueryList.
   var _prefersReducedMotion = false;
   var _motionQuery = null;
+  // Canvas loops that went idle under reduced motion wake through this list.
+  var _evoMotionSubs = [];
   try {
     _motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     _prefersReducedMotion = !!(_motionQuery && _motionQuery.matches);
   } catch (e) { _motionQuery = null; }
   function _onMotionPreferenceChange(event) {
     _prefersReducedMotion = !!(event && event.matches);
+    _evoMotionSubs.slice().forEach(function(fn) { try { fn(); } catch (e) {} });
   }
   if (_motionQuery) {
     try {
@@ -159,6 +162,420 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     } catch (e) {}
     return false;
   }
+
+  // ── Visuals pass 2026-11-29: pure model + geometry helpers for the drift,
+  // beak, Hardy-Weinberg and tree pictures. Exposed on window.__evoVisualsPure
+  // for tests. Every picture is drawn from these, from the same numbers the
+  // module shows in its cards and tables.
+  function _evoRng(seed) {
+    var a = (Number(seed) >>> 0) || 1;
+    return function() { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function _evoNum(v, lo, hi, dflt) { var n = Number(v); if (!isFinite(n)) return dflt; return Math.min(hi, Math.max(lo, n)); }
+  function _evoMalesOf(n, share) { return Math.min(Math.max(1, Math.round(share * n)), Math.max(1, n - 1)); }
+  function _evoNeOf(n, share) { var nm = _evoMalesOf(n, share), nf = Math.max(1, n - nm); return (4 * nm * nf) / (nm + nf); }
+  // Normalized drift settings (hostile values clamp to the lab's own ranges).
+  function _evoDriftOpts(o) {
+    o = o && typeof o === 'object' ? o : {};
+    var bn = o.bottleneck && typeof o.bottleneck === 'object' ? { at: Math.round(_evoNum(o.bottleneck.at, 0, 5000, 0)), size: Math.round(_evoNum(o.bottleneck.size, 2, 100000, 10)), duration: Math.round(_evoNum(o.bottleneck.duration, 0, 5000, 5)) } : null;
+    return { popSize: Math.round(_evoNum(o.popSize, 2, 100000, 50)), generations: Math.round(_evoNum(o.generations, 1, 2000, 100)), bottleneck: bn, sel: _evoNum(o.sel, 0, 1, 0), migrants: _evoNum(o.migrants, 0, 100, 0), maleShare: _evoNum(o.maleShare, 0, 0.5, 0.5) };
+  }
+  // Gene copies drawn in the sampling step of each generation: 2·Ne at that
+  // generation's census (the bottleneck size inside the bottleneck).
+  function _evoDriftSizes(o) {
+    o = _evoDriftOpts(o);
+    var out = [], bn = o.bottleneck;
+    var neOf = function(n) { return _evoNeOf(n, o.maleShare); };
+    for (var g = 0; g < o.generations; g++) {
+      var nNow = (bn && g >= bn.at && g < bn.at + bn.duration) ? bn.size : o.popSize;
+      var alleles2N = Math.max(2, Math.round(2 * neOf(nNow)));
+      out.push(alleles2N);
+    }
+    return out;
+  }
+  // The Genetic Drift lab's model (moved here unchanged except for the seeded
+  // random source): five lineages from p = 0.5, Wright-Fisher sampling of 2·Ne
+  // copies a generation, optional genic selection for A, optional island-model
+  // migration among the five (then they run in lockstep with no early stop).
+  function _evoDriftRun(o, seed) {
+    o = _evoDriftOpts(o);
+    var rnd = _evoRng(seed), sizes = _evoDriftSizes(o), gens = o.generations, sel = o.sel, traces = [], li, g, i;
+    if (o.migrants > 0) {
+      var ps = [0.5, 0.5, 0.5, 0.5, 0.5];
+      traces = ps.map(function(p) { return [p]; });
+      for (g = 0; g < gens; g++) {
+        var nNowM = (o.bottleneck && g >= o.bottleneck.at && g < o.bottleneck.at + o.bottleneck.duration) ? o.bottleneck.size : o.popSize;
+        var m = Math.min(1, o.migrants / nNowM);
+        var mean = ps.reduce(function(a, b) { return a + b; }, 0) / ps.length;
+        for (li = 0; li < ps.length; li++) {
+          var pm = (1 - m) * ps[li] + m * mean;
+          if (sel > 0) pm = (pm * (1 + sel)) / (1 + sel * pm);
+          var cm = 0;
+          for (i = 0; i < sizes[g]; i++) { if (rnd() < pm) cm++; }
+          ps[li] = cm / sizes[g];
+          traces[li].push(ps[li]);
+        }
+      }
+    } else {
+      for (li = 0; li < 5; li++) {
+        var p = 0.5, trace = [p];
+        for (g = 0; g < gens; g++) {
+          if (sel > 0) p = (p * (1 + sel)) / (1 + sel * p);
+          var c = 0;
+          for (i = 0; i < sizes[g]; i++) { if (rnd() < p) c++; }
+          p = c / sizes[g];
+          trace.push(p);
+          if (p === 0 || p === 1) { for (var k = g + 1; k < gens; k++) trace.push(p); break; }
+        }
+        traces.push(trace);
+      }
+    }
+    return { traces: traces, sizes: sizes, seed: (Number(seed) >>> 0) || 1, opts: o };
+  }
+  // A-copies in the sample that made generation g (g >= 1) of one lineage.
+  function _evoDriftCount(trace, sizes, g) {
+    if (!Array.isArray(trace) || !Array.isArray(sizes) || g < 1 || g >= trace.length) return null;
+    var n = sizes[Math.min(g - 1, sizes.length - 1)];
+    return { a: Math.round(trace[g] * n), n: n };
+  }
+  // Animation frame for a run: how many generations are revealed at progress
+  // f (0..1). Reduced motion and f >= 1 give every generation.
+  function _evoDriftReveal(total, f, reduced) { if (reduced || !(f < 1)) return total; return Math.max(0, Math.min(total, Math.floor(_evoNum(f, 0, 1, 1) * total))); }
+  // End labels for the five lineages, pushed apart so no two overlap.
+  function _evoSpreadLabels(ys, gap, lo, hi) {
+    var idx = ys.map(function(y, i) { return { i: i, y: y }; }).sort(function(a, b) { return a.y - b.y || a.i - b.i; });
+    for (var k = 1; k < idx.length; k++) if (idx[k].y - idx[k - 1].y < gap) idx[k].y = idx[k - 1].y + gap;
+    var over = idx.length ? idx[idx.length - 1].y - hi : 0;
+    if (over > 0) for (var j = idx.length - 1; j >= 0; j--) { idx[j].y -= over; if (j > 0 && idx[j].y - idx[j - 1].y >= gap) break; }
+    if (idx.length && idx[0].y < lo) { var d0 = lo - idx[0].y; idx.forEach(function(r) { r.y += d0; }); }
+    var out = new Array(ys.length); idx.forEach(function(r) { out[r.i] = r.y; }); return out;
+  }
+  // Beak flock dot plot: one dot per bird at its exact depth, stacked in bins.
+  function _evoBeakDots(depths, scale, base, r, maxH) {
+    var list = (Array.isArray(depths) ? depths : []).map(function(d, i) { return { i: i, d: Number(d) }; }).filter(function(o) { return isFinite(o.d); });
+    list.sort(function(a, b) { return a.d - b.d || a.i - b.i; });
+    var step = 2 * r + 1, bins = {}, tallest = 0;
+    list.forEach(function(o) { o.x = scale(o.d); var b = Math.floor(o.x / step); o.bin = b; o.k = bins[b] = (bins[b] || 0) + 1; if (o.k > tallest) tallest = o.k; });
+    var dy = tallest > 0 ? Math.min(step, Math.max(1, (maxH - r) / tallest)) : step;
+    list.forEach(function(o) { o.cx = o.x; o.cy = base - r - (o.k - 1) * dy; });
+    return { dots: list, tallest: tallest };
+  }
+  function _evoMean(arr) { var s = 0, n = 0; (Array.isArray(arr) ? arr : []).forEach(function(v) { v = Number(v); if (isFinite(v)) { s += v; n++; } }); return n ? s / n : null; }
+  // Hardy-Weinberg history columns: AA (bottom), Aa, aa (top) per generation, p as a line.
+  function _evoHwColumns(history, x0, x1, y0, y1) {
+    var rows = (Array.isArray(history) ? history : []).filter(function(r) { return r && isFinite(Number(r.p)); });
+    var n = Math.max(1, rows.length), slot = (x1 - x0) / n, H = y1 - y0;
+    return rows.map(function(r, i) {
+      var AA = _evoNum(r.AA, 0, 1, 0), Aa = _evoNum(r.Aa, 0, 1, 0), aa = _evoNum(r.aa, 0, 1, 0);
+      var hAA = AA * H, hAa = Aa * H, haa = aa * H;
+      return { gen: r.gen, p: _evoNum(r.p, 0, 1, 0), x: x0 + i * slot, w: Math.max(1, slot - (slot > 6 ? 1.5 : 0.5)), cx: x0 + (i + 0.5) * slot, AA: { y: y1 - hAA, h: hAA }, Aa: { y: y1 - hAA - hAa, h: hAa }, aa: { y: y1 - hAA - hAa - haa, h: haa }, py: y1 - _evoNum(r.p, 0, 1, 0) * H };
+    });
+  }
+  // Tree as an indented outline: pre-order rows, synapomorphies numbered in order.
+  function _evoPhyloOutline(tree) {
+    var rows = [], num = 0;
+    (function walk(node, depth) {
+      if (!node || typeof node !== 'object') return;
+      var row = { id: node.id, depth: depth, label: node.label || null, tip: node.tip || null, syn: node.syn || null, num: node.syn ? ++num : null };
+      rows.push(row);
+      if (!node.tip && Array.isArray(node.children)) node.children.forEach(function(c) { walk(c, depth + 1); });
+    })(tree, 0);
+    return rows;
+  }
+  // Width of a picture's box, kept live with ResizeObserver (window resize as
+  // a fallback); the first guess comes from the viewport so a phone draws its
+  // phone layout on the first paint.
+  function _evoUseBoxWidth(R, ref, fallback) {
+    var guess = fallback;
+    try { if (typeof window !== 'undefined' && window.innerWidth && window.innerWidth < fallback + 64) guess = Math.max(260, window.innerWidth - 64); } catch (e) {}
+    var st = R.useState(guess), w = st[0], setW = st[1];
+    R.useEffect(function() {
+      var el = ref.current; if (!el) return;
+      var read = function() { var bw = Math.round(el.getBoundingClientRect().width); if (bw > 0) setW(function(prev) { return Math.abs(prev - bw) > 1 ? bw : prev; }); };
+      read();
+      if (typeof ResizeObserver === 'function') { var ro = new ResizeObserver(read); ro.observe(el); return function() { ro.disconnect(); }; }
+      window.addEventListener('resize', read);
+      return function() { window.removeEventListener('resize', read); };
+    }, []);
+    return w;
+  }
+  var _EVO_LINE_COLORS = ['#047857', '#0e7490', '#be123c', '#7e22ce', '#b45309'];
+  var _EVO_LINE_DASH = ['', '7 3', '2 3', '9 3 2 3', '4 2'];
+  // Genetic Drift picture: the five lineages drawn generation by generation
+  // (an animation that only reveals the run the model already produced), and
+  // the gene copies behind any one generation.
+  function EvoDriftPicture(props) {
+    var R = props.R, h = R.createElement, trials = Array.isArray(props.trials) ? props.trials : [], meta = props.meta || null;
+    var boxRef = R.useRef(null);
+    var W = Math.max(260, _evoUseBoxWidth(R, boxRef, 900));
+    var total = trials.reduce(function(m, tr) { return Math.max(m, tr.length - 1); }, 0);
+    var revealState = R.useState(total), reveal = revealState[0], setReveal = revealState[1];
+    var pickState = R.useState(null), pick = pickState[0], setPick = pickState[1];
+    var rafRef = R.useRef(0);
+    R.useEffect(function() {
+      setPick(null);
+      if (!trials.length) { setReveal(0); return; }
+      if (_prefersReducedMotion) { setReveal(total); return; }
+      var start = 0, dur = Math.min(2600, 900 + total * 12);
+      var frame = function(now) {
+        if (!start) start = now;
+        var f = (now - start) / dur;
+        var n = _evoDriftReveal(total, f, _prefersReducedMotion);
+        setReveal(n);
+        if (n < total && !(typeof document !== 'undefined' && document.hidden)) rafRef.current = requestAnimationFrame(frame); else { rafRef.current = 0; setReveal(total); }
+      };
+      setReveal(0);
+      rafRef.current = requestAnimationFrame(frame);
+      return function() { if (rafRef.current) cancelAnimationFrame(rafRef.current); rafRef.current = 0; };
+    }, [props.runId]); // eslint-disable-line
+    var shown = Math.min(reveal, total);
+    var gSel = pick == null ? shown : Math.min(pick, shown);
+    var narrow = W < 520;
+    var H = narrow ? 230 : 280, padL = narrow ? 34 : 44, padR = 34, padT = 14, padB = 30, fs = 12;
+    var xMax = meta ? meta.generations : props.generations || 100;
+    var toX = function(g) { return padL + (g / Math.max(1, xMax)) * (W - padL - padR); };
+    var toY = function(p) { return padT + (1 - p) * (H - padT - padB); };
+    var bn = meta && meta.bottleneck;
+    var ends = trials.map(function(tr) { return tr[Math.min(shown, tr.length - 1)]; });
+    var labelYs = _evoSpreadLabels(ends.map(function(p) { return toY(p); }), 15, padT + 6, H - padB - 2);
+    var fixedNow = ends.filter(function(p) { return p === 0 || p === 1; }).length;
+    var aria = trials.length === 0 ? __alloT('stem.evolab.a11y_drift_chart_empty', 'Empty chart. Press Run to populate.') : __alloFill(__alloT('stem.evolab.a11y_drift_chart', 'Five colored lines showing allele-frequency trajectories. {value1} of 5 fixed at 0 or 1.'), { value1: fixedNow }) + ' ' + ends.map(function(p, i) { return __alloFill(__alloT('stem.evolab.a11y_drift_lineage_end', 'Lineage {value1}: p = {value2}.'), { value1: i + 1, value2: p.toFixed(2) }); }).join(' ');
+    var chart = h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H, role: 'img', 'aria-label': aria, 'data-evo-fig': 'drift-chart', 'data-drift-shown': shown, style: { display: 'block' } },
+      h('rect', { x: 0, y: 0, width: W, height: H, fill: '#f8fafc' }),
+      bn && shown > bn.at && h('g', null,
+        h('rect', { x: toX(bn.at), y: padT, width: Math.max(2, toX(Math.min(shown, bn.at + bn.duration)) - toX(bn.at)), height: H - padT - padB, fill: 'rgba(244,63,94,0.15)' }),
+        h('text', { x: toX(bn.at) + 3, y: padT + 12, fontSize: fs, fill: '#9f1239', fontWeight: 'bold' }, 'N = ' + bn.size)),
+      h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#64748b' }),
+      h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#64748b' }),
+      h('line', { x1: padL, y1: toY(0.5), x2: W - padR, y2: toY(0.5), stroke: '#cbd5e1', strokeDasharray: '4,4' }),
+      h('line', { x1: padL, y1: toY(1), x2: W - padR, y2: toY(1), stroke: '#b45309', strokeOpacity: 0.55 }),
+      h('text', { x: padL - 5, y: toY(1) + 4, fontSize: fs, fill: '#334155', textAnchor: 'end' }, '1'),
+      h('text', { x: padL - 5, y: toY(0.5) + 4, fontSize: fs, fill: '#334155', textAnchor: 'end' }, '0.5'),
+      h('text', { x: padL - 5, y: toY(0) + 4, fontSize: fs, fill: '#334155', textAnchor: 'end' }, '0'),
+      h('text', { x: padL, y: H - 9, fontSize: fs, fill: '#334155' }, __alloT('stem.evolab.gen_0', 'gen 0')),
+      h('text', { x: W - padR, y: H - 9, fontSize: fs, fill: '#334155', textAnchor: 'end' }, 'gen ' + xMax),
+      trials.length === 0
+        ? h('text', { x: (padL + W - padR) / 2, y: H / 2 - 8, textAnchor: 'middle', fontSize: 13, fill: '#475569', fontStyle: 'italic' }, __alloT('stem.evolab.press_run_to_watch_5_lineages_drift_by', 'Press Run to watch 5 lineages drift by chance'))
+        : trials.map(function(tr, i) {
+          var pts = tr.slice(0, shown + 1).map(function(p, g) { return (g === 0 ? 'M ' : 'L ') + toX(g).toFixed(1) + ' ' + toY(p).toFixed(1); }).join(' ');
+          var endG = Math.min(shown, tr.length - 1), p = tr[endG];
+          return h('g', { key: i, 'data-drift-lineage': i + 1, 'data-drift-end': p },
+            h('path', { d: pts, stroke: _EVO_LINE_COLORS[i % 5], strokeWidth: 2, strokeDasharray: _EVO_LINE_DASH[i % 5] || undefined, fill: 'none' }),
+            h('line', { x1: toX(endG), y1: toY(p), x2: W - padR + 4, y2: labelYs[i], stroke: _EVO_LINE_COLORS[i % 5], strokeWidth: 1, strokeOpacity: 0.6 }),
+            h('circle', { cx: W - padR + 13, cy: labelYs[i], r: 8, fill: '#ffffff', stroke: _EVO_LINE_COLORS[i % 5], strokeWidth: 2 }),
+            h('text', { x: W - padR + 13, y: labelYs[i] + 4, fontSize: fs, fontWeight: 'bold', fill: '#0f172a', textAnchor: 'middle' }, String(i + 1)));
+        }),
+      trials.length > 0 && h('line', { x1: toX(gSel), y1: padT, x2: toX(gSel), y2: H - padB, stroke: '#0f172a', strokeWidth: 1.5, strokeDasharray: '3,3', 'data-drift-cursor': gSel }),
+      h('text', { x: padL + 4, y: toY(1) + 14, fontSize: fs, fill: '#78350f', stroke: '#f8fafc', strokeWidth: 4, paintOrder: 'stroke' }, __alloT('stem.evolab.drift_axis_a_fixed', 'p = 1: only A left')),
+      h('text', { x: padL + 4, y: toY(0) - 5, fontSize: fs, fill: '#78350f', stroke: '#f8fafc', strokeWidth: 4, paintOrder: 'stroke' }, __alloT('stem.evolab.drift_axis_a_lost', 'p = 0: A lost'))
+    );
+    // Gene copies behind generation gSel, one row per lineage.
+    var sizes = meta && Array.isArray(meta.sizes) ? meta.sizes : [];
+    var beadW = W;
+    var copies = trials.length && gSel >= 1 ? trials.map(function(tr, i) {
+      var c = _evoDriftCount(tr, sizes, Math.min(gSel, tr.length - 1));
+      if (!c) return null;
+      var row;
+      if (c.n <= 120) {
+        var step = 11, per = Math.max(10, Math.floor((beadW - 8) / step)), rowsN = Math.ceil(c.n / per);
+        row = h('svg', { viewBox: '0 0 ' + beadW + ' ' + (rowsN * step + 2), width: '100%', height: rowsN * step + 2, 'aria-hidden': 'true', style: { display: 'block' } },
+          Array.from({ length: c.n }, function(_, k) {
+            var cx = 4 + (k % per) * step + 5, cy = Math.floor(k / per) * step + 6, isA = k < c.a;
+            return h('circle', { key: k, cx: cx, cy: cy, r: 4, fill: isA ? _EVO_LINE_COLORS[i % 5] : '#ffffff', stroke: isA ? _EVO_LINE_COLORS[i % 5] : '#475569', strokeWidth: 1.4, 'data-copy': isA ? 'A' : 'a' });
+          }));
+      } else {
+        row = h('div', { 'aria-hidden': 'true', style: { display: 'flex', height: 14, borderRadius: 4, overflow: 'hidden', border: '1px solid #475569' } },
+          h('span', { style: { width: (100 * c.a / c.n) + '%', background: _EVO_LINE_COLORS[i % 5] } }),
+          h('span', { style: { flex: 1, background: '#ffffff' } }));
+      }
+      return h('div', { key: i, 'data-drift-copies': i + 1, 'data-copies-a': c.a, 'data-copies-n': c.n, style: { marginTop: 6 } },
+        h('div', { style: { fontSize: 12, color: '#1e293b', fontWeight: 700 } }, __alloFill(__alloT('stem.evolab.drift_copies_row', 'Lineage {value1}: {value2} A of {value3} copies (p = {value4})'), { value1: i + 1, value2: c.a, value3: c.n, value4: (c.a / c.n).toFixed(2) })),
+        row);
+    }) : null;
+    // The picture keeps its own white paper in every theme, so its fixed ink stays readable.
+    return h('div', { ref: boxRef, 'data-evo-fig': 'drift', style: { background: '#ffffff', color: '#1e293b', borderRadius: 8 } },
+      chart,
+      trials.length > 0 && h('div', { style: { marginTop: 8, padding: '0 4px 6px' } },
+        h('label', { htmlFor: 'evo-drift-gen', style: { display: 'block', fontSize: 12, fontWeight: 700, color: '#334155' } }, __alloFill(__alloT('stem.evolab.drift_pick_gen', 'Look inside generation {value1}'), { value1: gSel })),
+        h('input', { id: 'evo-drift-gen', type: 'range', min: 0, max: shown, step: 1, value: gSel, disabled: shown < total, onChange: function(e) { setPick(Math.round(Number(e.target.value) || 0)); }, 'aria-valuetext': __alloFill(__alloT('stem.evolab.drift_gen_valuetext', 'Generation {value1} of {value2}'), { value1: gSel, value2: total }), className: 'w-full accent-rose-600', style: { minHeight: 44 } }),
+        h('div', { style: { fontSize: 12, color: '#334155' } }, gSel === 0
+          ? __alloT('stem.evolab.drift_gen0_note', 'Generation 0: every lineage starts at p = 0.5, half of its gene copies A.')
+          : __alloT('stem.evolab.drift_copies_note', 'Each bead is one gene copy drawn at random to make this generation: filled = A, open = a. A chance model: nothing chose which copies were drawn.')),
+        copies),
+      trials.length > 0 && shown < total && h('p', { style: { fontSize: 12, color: '#334155', marginTop: 4 } }, __alloT('stem.evolab.drift_drawing', 'Drawing the run the model already made, one generation at a time…')));
+  }
+  if (typeof window !== 'undefined') window.__evoVisualsPure = { rng: _evoRng, neOf: _evoNeOf, malesOf: _evoMalesOf, driftOpts: _evoDriftOpts, driftSizes: _evoDriftSizes, driftRun: _evoDriftRun, driftCount: _evoDriftCount, driftReveal: _evoDriftReveal, spreadLabels: _evoSpreadLabels, beakDots: _evoBeakDots, mean: _evoMean, hwColumns: _evoHwColumns, phyloOutline: _evoPhyloOutline };
+
+  // ── Visuals pass 2 (2026-11-29): one sizing + loop helper for the five 2D
+  // simulators (Selection Sandbox, Antibiotic, Trait Divergence, Coevolution,
+  // Climate Pressure). Each model keeps its fixed world (800 wide); only the
+  // drawing is scaled. Buffer = measured CSS width x devicePixelRatio; text is
+  // sized in CSS pixels with a 12 px floor; on a narrow box the status lines sit
+  // in a strip under the world instead of covering it.
+  var _EVO_MIN_TEXT = 12, _EVO_HUD_LINE = 18, _EVO_HUD_PAD = 10, _EVO_NARROW = 560;
+  var _EVO_HUD_FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+  function _evoCanvasLayout(cssW, LW, LH, hudLines, dpr) {
+    var w = Number(cssW) > 0 ? Math.max(160, Math.min(8000, Math.round(Number(cssW)))) : LW;
+    var d = _evoNum(dpr, 1, 3, 1), s = w / LW, narrow = w < _EVO_NARROW;
+    var lines = narrow ? Math.round(_evoNum(hudLines, 0, 12, 0)) : 0;
+    var worldH = Math.round(LH * s), hudH = lines ? lines * _EVO_HUD_LINE + _EVO_HUD_PAD : 0;
+    return { LW: LW, LH: LH, cssW: w, cssH: worldH + hudH, worldH: worldH, hudH: hudH, lines: lines, narrow: narrow, s: s, dpr: d, bw: Math.round(w * d), bh: Math.round((worldH + hudH) * d) };
+  }
+  // World units for text that must render at 12 CSS px or more (a wide box keeps the drawn size).
+  function _evoFontL(L, worldPx) { var s = L && L.s > 0 ? L.s : 1; return Math.max(Number(worldPx) || 0, _EVO_MIN_TEXT / s); }
+  // World units for a dot or line that must stay at least cssMin CSS px.
+  function _evoMinL(L, worldPx, cssMin) { var s = L && L.s > 0 ? L.s : 1; return Math.max(Number(worldPx) || 0, (Number(cssMin) || 0) / s); }
+  // Status lines wrapped to maxW CSS px, greedy by words, never starting or ending on "·".
+  function _evoWrapHud(lines, measure, maxW) {
+    var out = [];
+    (Array.isArray(lines) ? lines : []).forEach(function(ln) {
+      if (!ln || ln.text == null || ln.text === '') return;
+      var words = String(ln.text).split(/\s+/).filter(Boolean), cur = '';
+      var push = function() { var tx = cur.replace(/^·\s*/, '').replace(/\s*·$/, ''); if (tx) out.push({ text: tx, ink: ln.ink, at: ln.at }); cur = ''; };
+      words.forEach(function(wd) { var next = cur ? cur + ' ' + wd : wd; if (cur && measure(next) > maxW) { push(); cur = wd === '·' ? '' : wd; } else cur = next; });
+      push();
+    });
+    return out;
+  }
+  // Status text: a strip under the world when narrow, light plates on the world when wide.
+  function _evoDrawHud(ctx, L, lines) {
+    if (!lines || !lines.length) return;
+    var k = 1 / L.s;
+    ctx.save();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    if (L.narrow) {
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, L.LH, L.LW, (L.hudH + 2) * k);
+      ctx.fillStyle = '#64748b'; ctx.fillRect(0, L.LH, L.LW, k);
+      ctx.font = 'bold ' + (_EVO_MIN_TEXT * k) + 'px ' + _EVO_HUD_FONT;
+      lines.forEach(function(ln, i) { ctx.fillStyle = ln.ink || '#0f172a'; ctx.fillText(ln.text, 8 * k, L.LH + (_EVO_HUD_PAD / 2 + 13 + i * _EVO_HUD_LINE) * k); });
+    } else {
+      ctx.font = 'bold ' + (14 * k) + 'px ' + _EVO_HUD_FONT;
+      var top = 0, bottom = 0;
+      lines.forEach(function(ln) {
+        var w = ctx.measureText(ln.text).width, y;
+        if (ln.at === 'top') { y = (8 + top * 24) * k; top++; } else { y = L.LH - (8 + 20 + bottom * 24) * k; bottom++; }
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.fillRect(8 * k, y, w + 12 * k, 20 * k);
+        ctx.fillStyle = ln.ink || '#0f172a';
+        ctx.fillText(ln.text, 14 * k, y + 15 * k);
+      });
+    }
+    ctx.restore();
+  }
+  // The loop: o.step(now, dt, reduced) moves dots and runs auto-run ticks; o.draw(ctx, L,
+  // tSec, dt) paints the world in world units; o.hud() gives the status lines; o.busy()
+  // says auto-run is on. Reduced motion (read every frame) paints one complete frame and
+  // stops; a re-render, a resize, a motion change or auto-run wakes it. dispose() cancels
+  // the frame and drops the observer, the resize listener and the motion subscription.
+  function _evoCanvasStage(canvas, o) {
+    var ctx = null;
+    try { ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null; } catch (e) { ctx = null; }
+    if (!ctx || typeof ctx.fillRect !== 'function' || typeof ctx.setTransform !== 'function') return null;
+    var raf = 0, disposed = false, lastT = 0, ro = null, frames = 0;
+    var stage = { layout: null };
+    function kick() { if (!disposed && !raf) raf = requestAnimationFrame(frame); }
+    function widthNow() {
+      var r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, w = r && r.width > 0 ? r.width : 0;
+      if (!w && canvas.parentNode && canvas.parentNode.clientWidth > 0) w = canvas.parentNode.clientWidth;
+      return w || o.LW;
+    }
+    function paint(now, dt) {
+      var dpr = 1;
+      try { dpr = window.devicePixelRatio || 1; } catch (e) {}
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.font = 'bold ' + _EVO_MIN_TEXT + 'px ' + _EVO_HUD_FONT;
+      var w = widthNow(), pre = _evoCanvasLayout(w, o.LW, o.LH, 0, dpr);
+      var raw = (o.hud && o.hud()) || [];
+      var lines = pre.narrow ? _evoWrapHud(raw, function(s) { var m = ctx.measureText ? ctx.measureText(s) : null; return (m && m.width) || 0; }, pre.cssW - 16) : raw;
+      var L = _evoCanvasLayout(w, o.LW, o.LH, lines.length, dpr);
+      if (canvas.width !== L.bw) canvas.width = L.bw;
+      if (canvas.height !== L.bh) canvas.height = L.bh;
+      if (canvas.style && canvas.style.height !== L.cssH + 'px') canvas.style.height = L.cssH + 'px';
+      ctx.setTransform(L.s * L.dpr, 0, 0, L.s * L.dpr, 0, 0);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, o.LW, o.LH); ctx.clip();
+      o.draw(ctx, L, now * 0.001, dt);
+      ctx.restore();
+      _evoDrawHud(ctx, L, lines);
+      frames++;
+      stage.layout = L;
+    }
+    function frame(now) {
+      raf = 0;
+      if (disposed) return;
+      if (typeof document !== 'undefined' && document.hidden) { lastT = now; raf = requestAnimationFrame(frame); return; }
+      var dt = lastT ? Math.min(0.05, Math.max(0, (now - lastT) / 1000)) : 0.016;
+      lastT = now;
+      if (o.step) o.step(now, dt, _prefersReducedMotion);
+      if (disposed) return;
+      paint(now, dt);
+      if (!_prefersReducedMotion || (o.busy && o.busy())) raf = requestAnimationFrame(frame);
+    }
+    if (typeof ResizeObserver === 'function') { try { ro = new ResizeObserver(kick); ro.observe(canvas); } catch (e) { ro = null; } }
+    try { window.addEventListener('resize', kick); } catch (e) {}
+    _evoMotionSubs.push(kick);
+    stage.kick = kick;
+    stage.frames = function() { return frames; };
+    stage.running = function() { return !!raf; };
+    stage.dispose = function() {
+      disposed = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      if (ro) { try { ro.disconnect(); } catch (e) {} ro = null; }
+      try { window.removeEventListener('resize', kick); } catch (e) {}
+      var i = _evoMotionSubs.indexOf(kick);
+      if (i >= 0) _evoMotionSubs.splice(i, 1);
+      if (canvas.__evoStage === stage) canvas.__evoStage = null;
+    };
+    canvas.__evoStage = stage;
+    kick();
+    return stage;
+  }
+  // Trait class: the sandbox's own low (< 0.35) / middle / high (> 0.65) split.
+  function _evoTraitClass(v) { return v < 0.35 ? 0 : v > 0.65 ? 2 : 1; }
+  // Marker path centred on (x, y): 0 circle, 1 diamond, 2 triangle (pointing along
+  // heading, upward by default), 3 square. The caller fills and strokes it.
+  function _evoShapePath(ctx, kind, x, y, r, heading) {
+    ctx.beginPath();
+    if (kind === 1) { ctx.moveTo(x, y - r * 1.25); ctx.lineTo(x + r * 1.25, y); ctx.lineTo(x, y + r * 1.25); ctx.lineTo(x - r * 1.25, y); ctx.closePath(); }
+    else if (kind === 2) {
+      var a = typeof heading === 'number' && isFinite(heading) ? heading : -Math.PI / 2;
+      ctx.moveTo(x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5);
+      ctx.lineTo(x + Math.cos(a + 2.4) * r * 1.15, y + Math.sin(a + 2.4) * r * 1.15);
+      ctx.lineTo(x + Math.cos(a - 2.4) * r * 1.15, y + Math.sin(a - 2.4) * r * 1.15);
+      ctx.closePath();
+    } else if (kind === 3) ctx.rect(x - r * 0.9, y - r * 0.9, r * 1.8, r * 1.8);
+    else ctx.arc(x, y, r, 0, 2 * Math.PI);
+  }
+  // Climate Pressure colour for temperature v (0 cool blue, 1 hot red). The sky uses it for
+  // the current temperature and each creature for the temperature its tolerance is built
+  // for, so a creature in its comfort zone wears the sky's colour.
+  function _evoClimateInk(v) { var t = 1 - _evoNum(v, 0, 1, 0.5); return 'rgb(' + Math.round(220 + (56 - 220) * t) + ',' + Math.round(60 + (122 - 60) * t) + ',' + Math.round(35 + (220 - 35) * t) + ')'; }
+  // Key under a simulator canvas: the shapes the picture uses, then a live count line.
+  function EvoCanvasKey(props) {
+    var h = props.R.createElement;
+    var glyph = function(it) {
+      var f = it.fill || '#ffffff', s = it.stroke || '#475569';
+      if (it.kind === 'diamond') return h('polygon', { points: '0,-6.5 6.5,0 0,6.5 -6.5,0', fill: f, stroke: s, strokeWidth: 1.5 });
+      if (it.kind === 'triangle') return h('polygon', { points: '0,-7 6,5 -6,5', fill: f, stroke: s, strokeWidth: 1.5 });
+      if (it.kind === 'square') return h('rect', { x: -5, y: -5, width: 10, height: 10, fill: f, stroke: s, strokeWidth: 1.5 });
+      if (it.kind === 'ring') return h('circle', { r: 5.5, fill: 'none', stroke: s, strokeWidth: 2.5 });
+      if (it.kind === 'bang') return h('g', null, h('circle', { r: 6, fill: f, stroke: s, strokeWidth: 2 }), h('text', { x: 0, y: 4.5, textAnchor: 'middle', fontSize: 12, fontWeight: 'bold', fill: '#0f172a' }, '!'));
+      return h('circle', { r: 5.5, fill: f, stroke: s, strokeWidth: 1.5 });
+    };
+    return h('div', { className: 'flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-xs text-slate-700 border-t border-slate-200', 'data-evo-key': props.id },
+      (props.items || []).map(function(it, i) {
+        return h('span', { key: i, className: 'inline-flex items-center gap-1' },
+          it.kind === 'none' ? null : h('svg', { width: 16, height: 16, viewBox: '-8 -8 16 16', 'aria-hidden': 'true', focusable: 'false', style: { flex: 'none' } }, glyph(it)),
+          h('span', null, it.label));
+      }),
+      props.summary ? h('span', { className: 'w-full font-semibold text-slate-800', 'data-evo-summary': props.id }, props.summary) : null);
+  }
+  // Legend swatch for a chart line, with the same dash the line uses.
+  function _evoLineSwatch(h, color, dash) {
+    return h('svg', { width: 22, height: 8, viewBox: '0 0 22 8', 'aria-hidden': 'true', focusable: 'false', style: { flex: 'none' } },
+      h('line', { x1: 1, y1: 4, x2: 21, y2: 4, stroke: color, strokeWidth: 2.5, strokeDasharray: dash || undefined }));
+  }
+  if (typeof window !== 'undefined') window.__evoCanvasPure = { layout: _evoCanvasLayout, fontL: _evoFontL, minL: _evoMinL, wrapHud: _evoWrapHud, stage: _evoCanvasStage, traitClass: _evoTraitClass, climateInk: _evoClimateInk };
 
   // Zero-GC pre-allocated radial aura ripple pool for mutation, reproduction,
   // migration, and adaptation visual feedback on 2D canvases.
@@ -7058,7 +7475,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       // Stat card — small reusable display block for numeric readouts.
       function StatCard(props) {
         return h('div', { className: 'bg-white rounded-xl shadow border border-slate-300 p-3 text-center' },
-          h('div', { className: 'text-[0.625rem] uppercase font-bold tracking-wider text-slate-600' }, props.label),
+          // keepCase: allele labels like "q (a)" must not be uppercased into "Q (A)" (that names the other allele).
+          h('div', { className: 'text-[0.625rem] ' + (props.keepCase ? '' : 'uppercase ') + 'font-bold tracking-wider text-slate-600' }, props.label),
           h('div', { className: 'text-2xl font-black ' + (props.color || 'text-emerald-700') }, props.value),
           props.unit && h('div', { className: 'text-[0.625rem] text-slate-600' }, props.unit)
         );
@@ -9476,6 +9894,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         };
         var hwGensUntil = function(pp, sc, mu, m, F, pred) { var cur = pp; for (var tt = 1; tt <= 500; tt++) { cur = hwStepP(cur, sc, mu, m, F); if (pred(cur)) return tt; } return null; };
         var genState = useState(0), gen = genState[0], setGen = genState[1];
+        var hwChartRef = useRef(null);
+        var hwChartW = _evoUseBoxWidth(React, hwChartRef, 900);
         var historyState = useState([{ gen: 0, p: 0.5, AA: 0.25, Aa: 0.5, aa: 0.25 }]);
         var history = historyState[0], setHistory = historyState[1];
         // A "run" starts at the first step after a reset (p may be set freely before that).
@@ -9754,6 +10174,41 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           );
         };
 
+        // Generation history picture: each column is one generation's genotype
+        // proportions (AA bottom, Aa, aa top) from the same rows as the table,
+        // with p drawn across them (p = AA + half of Aa, so the line runs
+        // through the Aa band). Only past generations: nothing is projected.
+        var renderHwHistory = function() {
+          var W = Math.max(260, hwChartW), H = 210, padL = 36, padR = 40, padT = 12, padB = 30, fs = 12;
+          var cols = _evoHwColumns(history, padL, W - padR, padT, H - padB);
+          var last = cols[cols.length - 1];
+          var pPath = cols.map(function(c, i) { return (i === 0 ? 'M ' : 'L ') + c.cx.toFixed(1) + ' ' + c.py.toFixed(1); }).join(' ');
+          var colors = { AA: '#047857', Aa: '#0e7490', aa: '#be123c' };
+          var aria = __alloFill(t('stem.evolab.hw_hist_alt', 'Genotype proportions and p for generations {value1} to {value2}. Latest: p = {value3}; AA {value4}, Aa {value5}, aa {value6}.'), { value1: cols.length ? cols[0].gen : 0, value2: last ? last.gen : 0, value3: last ? last.p.toFixed(3) : '—', value4: last ? (history[history.length - 1].AA * 100).toFixed(1) + '%' : '—', value5: last ? (history[history.length - 1].Aa * 100).toFixed(1) + '%' : '—', value6: last ? (history[history.length - 1].aa * 100).toFixed(1) + '%' : '—' });
+          return h('div', { className: 'bg-white rounded-xl shadow border border-slate-300 p-3' },
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-1' },
+              h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, t('stem.evolab.hw_hist_title', 'Generation by generation')),
+              h('div', { className: 'flex flex-wrap gap-3 text-xs text-slate-800' },
+                ['AA', 'Aa', 'aa'].map(function(g) { return h('span', { key: g, className: 'flex items-center gap-1' }, h('span', { 'aria-hidden': 'true', style: { width: 12, height: 12, background: colors[g], display: 'inline-block', borderRadius: 2 } }), g); }),
+                h('span', { className: 'flex items-center gap-1' }, h('span', { 'aria-hidden': 'true', style: { width: 14, height: 0, borderTop: '3px solid #0f172a', display: 'inline-block' } }), t('stem.evolab.hw_hist_p', 'p (share of A)')))),
+            h('div', { ref: hwChartRef },
+              h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H, role: 'img', 'aria-label': aria, 'data-evo-fig': 'hw-history', style: { display: 'block' } },
+                h('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }),
+                cols.map(function(c, i) {
+                  return h('g', { key: i, 'data-hw-gen': c.gen, 'data-hw-p': c.p.toFixed(4) },
+                    ['AA', 'Aa', 'aa'].map(function(g) { return h('rect', { key: g, x: c.x, y: c[g].y, width: c.w, height: Math.max(0, c[g].h), fill: colors[g], 'data-geno': g, 'data-h': c[g].h.toFixed(3) }); }));
+                }),
+                [0, 0.5, 1].map(function(v) { var y = H - padB - v * (H - padT - padB); return h('g', { key: v }, h('line', { x1: padL - 4, y1: y, x2: padL, y2: y, stroke: '#334155' }), h('text', { x: padL - 6, y: y + 4, fontSize: fs, fill: '#334155', textAnchor: 'end' }, String(v))); }),
+                h('path', { d: pPath, fill: 'none', stroke: '#0f172a', strokeWidth: 3, strokeLinejoin: 'round' }),
+                h('path', { d: pPath, fill: 'none', stroke: '#ffffff', strokeWidth: 1, strokeLinejoin: 'round' }),
+                last && h('text', { x: W - padR + 4, y: last.py + 4, fontSize: fs, fontWeight: 'bold', fill: '#0f172a' }, 'p'),
+                h('text', { x: padL, y: H - 9, fontSize: fs, fill: '#334155' }, 'gen ' + (cols.length ? cols[0].gen : 0)),
+                h('text', { x: W - padR, y: H - 9, fontSize: fs, fill: '#334155', textAnchor: 'end' }, 'gen ' + (last ? last.gen : 0)))),
+            h('p', { className: 'text-xs text-slate-700 mt-1' }, gen === 0
+              ? t('stem.evolab.hw_hist_empty', 'Step generations to draw them here, one column each. This calculator has no chance in it: the same settings always give the same columns.')
+              : t('stem.evolab.hw_hist_note', 'One column per generation (the last 50), from the table below. With no force on, every column is the same; a force makes p move and the colors follow.')));
+        };
+
         return h('div', { className: 'flex flex-col h-full bg-slate-50' },
           h(BackBar, { icon: '🧮', title: t('stem.evolab.hardy_weinberg_calculator', 'Hardy-Weinberg Calculator') }),
           h('div', { className: 'p-4 max-w-5xl mx-auto w-full space-y-3' },
@@ -9810,14 +10265,15 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             // Stats row
             h('div', { className: 'grid grid-cols-4 gap-3' },
-              h(StatCard, { label: t('stem.evolab.p_a', 'p (A)'), value: p.toFixed(3), color: 'text-emerald-600' }),
-              h(StatCard, { label: t('stem.evolab.q_a', 'q (a)'), value: q.toFixed(3), color: 'text-rose-600' }),
+              h(StatCard, { label: t('stem.evolab.p_a', 'p (A)'), value: p.toFixed(3), color: 'text-emerald-600', keepCase: true }),
+              h(StatCard, { label: t('stem.evolab.q_a', 'q (a)'), value: q.toFixed(3), color: 'text-rose-600', keepCase: true }),
               h(StatCard, { label: t('stem.evolab.generation', 'Generation'), value: gen, color: 'text-cyan-600' }),
               h(StatCard, { label: t('stem.evolab.status', 'Status'), value: gen === 0 ? 'Ready' : alleleChanged ? 'p changed' : 'p unchanged', color: alleleChanged ? 'text-amber-600' : 'text-emerald-600' })
             ),
             // Expected genotype proportions for the current p and q
             h('p', { className: 'text-xs text-slate-600' }, inbreed > 0 ? __alloFill(t('stem.evolab.bars_inbred', 'Bars show expected genotype proportions with inbreeding F = {value1}: AA = p² + Fpq, Aa = 2pq(1 − F), aa = q² + Fpq; they are not sampled observed counts.'), { value1: inbreed.toFixed(2) }) : 'Bars show Hardy-Weinberg expectations after random mating; they are not sampled observed counts.'),
             renderBars(),
+            renderHwHistory(),
             // Status banner
             h('div', { role: 'status', 'aria-live': 'polite', className: 'p-3 rounded-lg text-center font-bold ' + (alleleChanged ? 'bg-amber-50 border-2 border-amber-400 text-amber-800' : 'bg-emerald-50 border-2 border-emerald-400 text-emerald-800') },
               equilibriumStatus
@@ -10055,6 +10511,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var popSizeState = useState(50), popSize = popSizeState[0], setPopSize = popSizeState[1];
         var generationsState = useState(100), generations = generationsState[0], setGenerations = generationsState[1];
         var trialsState = useState([]), trials = trialsState[0], setTrials = trialsState[1];
+        var hetRef = useRef(null);
+        var hetW = _evoUseBoxWidth(React, hetRef, 900) - 26;
         var runIdState = useState(0), runId = runIdState[0], setRunId = runIdState[1];
         var lastRunMetaState = useState(null), lastRunMeta = lastRunMetaState[0], setLastRunMeta = lastRunMetaState[1];
         var driftRunsRef = useRef({ small: 0, big: 0 });
@@ -10088,62 +10546,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         // Tally of decided lineages per (N, s) setting across runs this visit.
         var fixTallyRef = useRef({ key: '', fixedA: 0, lostA: 0, undecided: 0, runs: 0 });
 
-        // Run ONE lineage of N generations starting at p=0.5. Returns array of p values.
-        var runOneLineage = function(n, gens, bn, sel) {
-          var p = 0.5;
-          var trace = [p];
-          for (var g = 0; g < gens; g++) {
-            if (sel > 0) p = (p * (1 + sel)) / (1 + sel * p);
-            // Binomial sampling: each of the 2N alleles is drawn from current p.
-            // During a bottleneck the census is the bottleneck size instead.
-            var nNow = (bn && g >= bn.at && g < bn.at + bn.duration) ? bn.size : n;
-            var alleles2N = Math.max(2, Math.round(2 * neOf(nNow)));
-            var aCount = 0;
-            for (var i = 0; i < alleles2N; i++) {
-              if (Math.random() < p) aCount++;
-            }
-            p = aCount / alleles2N;
-            trace.push(p);
-            if (p === 0 || p === 1) {
-              // Fixation — fill remaining generations with the fixed value.
-              for (var k = g + 1; k < gens; k++) trace.push(p);
-              break;
-            }
-          }
-          return trace;
-        };
-
-        // Five lineages in lockstep when they exchange migrants: no early stop on
-        // fixation, because an immigrant can bring a lost allele back.
-        var runLineagesTogether = function(n, gens, bn, sel, nm) {
-          var ps = [0.5, 0.5, 0.5, 0.5, 0.5];
-          var traces = ps.map(function(p) { return [p]; });
-          for (var g = 0; g < gens; g++) {
-            var nNow = (bn && g >= bn.at && g < bn.at + bn.duration) ? bn.size : n;
-            var m = Math.min(1, nm / nNow);
-            var mean = ps.reduce(function(a, b) { return a + b; }, 0) / ps.length;
-            var alleles2N = Math.max(2, Math.round(2 * neOf(nNow)));
-            for (var li = 0; li < ps.length; li++) {
-              var p = (1 - m) * ps[li] + m * mean;
-              if (sel > 0) p = (p * (1 + sel)) / (1 + sel * p);
-              var aCount = 0;
-              for (var i = 0; i < alleles2N; i++) { if (Math.random() < p) aCount++; }
-              ps[li] = aCount / alleles2N;
-              traces[li].push(ps[li]);
-            }
-          }
-          return traces;
-        };
+        // The lineages come from _evoDriftRun (file scope): one lineage of N
+        // generations from p = 0.5 with binomial sampling of 2·Ne copies (the
+        // bottleneck size inside the bottleneck), filled with the fixed value
+        // after fixation; with migrants the five run in lockstep with no early
+        // stop, because an immigrant can bring a lost allele back. Each run gets
+        // its own seed, so a run is exactly reproducible from its settings + seed.
         var runMany = function() {
-          var traces = [];
-          if (migrants > 0) traces = runLineagesTogether(popSize, generations, bottleneckFor(generations), selForA, migrants);
-          else for (var i = 0; i < 5; i++) {
-            traces.push(runOneLineage(popSize, generations, bottleneckFor(generations), selForA));
-          }
+          var seed = Math.floor(Math.random() * 2147483646) + 1;
+          var drift = _evoDriftRun({ popSize: popSize, generations: generations, bottleneck: bottleneckFor(generations), sel: selForA, migrants: migrants, maleShare: maleShare }, seed);
+          var traces = drift.traces;
           setTrials(traces);
           var nextRunId = runId + 1;
           setRunId(nextRunId);
-          setLastRunMeta({ popSize: popSize, generations: generations, runId: nextRunId, bottleneck: bottleneckFor(generations), selection: selForA, maleShare: maleShare, ne: neOf(popSize), migrants: migrants, sourceRunKey: newCapstoneSourceRunKey('geneticDrift') });
+          setLastRunMeta({ popSize: popSize, generations: generations, runId: nextRunId, bottleneck: bottleneckFor(generations), selection: selForA, maleShare: maleShare, ne: neOf(popSize), migrants: migrants, seed: drift.seed, sizes: drift.sizes, sourceRunKey: newCapstoneSourceRunKey('geneticDrift') });
           var tallyKey = Math.round(neOf(popSize)) + '|' + selForA.toFixed(2) + '|' + migrants;
           var tally = fixTallyRef.current.key === tallyKey ? fixTallyRef.current : { key: tallyKey, fixedA: 0, lostA: 0, undecided: 0, runs: 0 };
           // Decided = A essentially won (p ≥ 0.95) or lost (p ≤ 0.05): exact fixation at large N can take longer than the run.
@@ -10229,7 +10645,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var renderHeterozygosity = function() {
           var hs = hetStats(trials, lastRunMeta);
           if (!hs) return null;
-          var W = 600, H = 150, padL = 40, padR = 12, padT = 12, padB = 26;
+          var W = Math.max(260, hetW), H = 160, padL = 40, padR = 12, padT = 12, padB = 26;
           var toX = function(g) { return padL + (g / Math.max(1, hs.G - 1)) * (W - padL - padR); };
           var toY = function(v) { return padT + (1 - v / 0.5) * (H - padT - padB); };
           var path = function(arr) { return arr.map(function(v, i) { return (i === 0 ? 'M ' : 'L ') + toX(i).toFixed(1) + ' ' + toY(v).toFixed(1); }).join(' '); };
@@ -10240,14 +10656,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { className: 'flex gap-3 text-[0.625rem]' },
                 h('span', { className: 'flex items-center gap-1' }, h('span', { style: { width: 12, height: 2, backgroundColor: '#e11d48', display: 'inline-block' } }), h('span', { className: 'text-slate-700' }, t('stem.evolab.het_observed', 'observed average of 5 lineages'))),
                 h('span', { className: 'flex items-center gap-1' }, h('span', { style: { width: 12, height: 0, borderTop: '2px dashed #334155', display: 'inline-block' } }), h('span', { className: 'text-slate-700' }, t('stem.evolab.het_theory', 'theory (1 − 1/2N) per generation'))))),
-            h('svg', { viewBox: '0 0 ' + W + ' ' + H, className: 'w-full', role: 'img', 'aria-label': __alloFill(__alloT('stem.evolab.a11y_het_chart', 'Heterozygosity over {value1} generations: observed average of five lineages against the theoretical decay curve. {value2}'), { value1: hs.G - 1, value2: caption }) },
-              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#94a3b8' }),
-              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#94a3b8' }),
-              h('text', { x: 4, y: padT + 4, fontSize: '9', fill: '#475569' }, '0.5'),
-              h('text', { x: 4, y: toY(0.25) + 3, fontSize: '9', fill: '#475569' }, '0.25'),
-              h('text', { x: 4, y: H - padB + 3, fontSize: '9', fill: '#475569' }, '0'),
-              h('text', { x: padL, y: H - 8, fontSize: '9', fill: '#475569' }, t('stem.evolab.gen_0', 'gen 0')),
-              h('text', { x: W - padR - 40, y: H - 8, fontSize: '9', fill: '#475569' }, 'gen ' + (hs.G - 1)),
+            h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H, style: { display: 'block' }, role: 'img', 'aria-label': __alloFill(__alloT('stem.evolab.a11y_het_chart', 'Heterozygosity over {value1} generations: observed average of five lineages against the theoretical decay curve. {value2}'), { value1: hs.G - 1, value2: caption }) },
+              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#64748b' }),
+              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#64748b' }),
+              h('text', { x: padL - 5, y: padT + 4, fontSize: 12, fill: '#334155', textAnchor: 'end' }, '0.5'),
+              h('text', { x: padL - 5, y: toY(0.25) + 4, fontSize: 12, fill: '#334155', textAnchor: 'end' }, '0.25'),
+              h('text', { x: padL - 5, y: H - padB + 4, fontSize: 12, fill: '#334155', textAnchor: 'end' }, '0'),
+              h('text', { x: padL, y: H - 7, fontSize: 12, fill: '#334155' }, t('stem.evolab.gen_0', 'gen 0')),
+              h('text', { x: W - padR, y: H - 7, fontSize: 12, fill: '#334155', textAnchor: 'end' }, 'gen ' + (hs.G - 1)),
               h('line', { x1: padL, y1: toY(0.25), x2: W - padR, y2: toY(0.25), stroke: '#cbd5e1', strokeDasharray: '3,3' }),
               h('path', { d: path(hs.theory), fill: 'none', stroke: '#334155', strokeWidth: 2, strokeDasharray: '6,4' }),
               h('path', { d: path(hs.obs), fill: 'none', stroke: '#e11d48', strokeWidth: 2 })
@@ -10426,37 +10842,21 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'bg-white rounded-xl shadow border border-slate-300 p-3' },
               h('div', { className: 'flex items-center justify-between mb-2' },
                 h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, t('stem.evolab.allele_frequency_over_time', 'Allele Frequency Over Time')),
-                trials.length > 0 && h('div', { className: 'text-[0.625rem] text-slate-600' }, 'Run #' + runId + ' · 5 parallel lineages')
+                trials.length > 0 && h('div', { className: 'text-xs text-slate-700' }, 'Run #' + runId + ' · 5 parallel lineages')
               ),
-              h('svg', {
-                viewBox: '0 0 ' + W + ' ' + H,
-                className: 'w-full h-72',
-                role: 'img',
-                'aria-label': trials.length === 0 ? __alloT('stem.evolab.a11y_drift_chart_empty', 'Empty chart. Press Run to populate.') : __alloFill(__alloT('stem.evolab.a11y_drift_chart', 'Five colored lines showing allele-frequency trajectories. {value1} of 5 fixed at 0 or 1.'), { value1: fixedCount })
-              },
-                // Background
-                h('rect', { x: 0, y: 0, width: W, height: H, fill: '#f8fafc' }),
-                // Y axis (p = 0 to 1)
-                h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#94a3b8', strokeWidth: 1 }),
-                // X axis (generation 0 to N)
-                h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#94a3b8', strokeWidth: 1 }),
-                // Mid-line at p = 0.5
-                h('line', { x1: padL, y1: toY(0.5), x2: W - padR, y2: toY(0.5), stroke: '#cbd5e1', strokeWidth: 1, strokeDasharray: '4,4' }),
-                // Fixation lines at p=1 and p=0 — the key drift outcome (a lineage touching either is "fixed")
-                h('line', { x1: padL, y1: toY(1), x2: W - padR, y2: toY(1), stroke: '#f59e0b', strokeWidth: 1, opacity: 0.55 }),
-                h('line', { x1: padL, y1: toY(0), x2: W - padR, y2: toY(0), stroke: '#f59e0b', strokeWidth: 1, opacity: 0.55 }),
-                // Y labels
-                h('text', { x: 8, y: toY(1) + 4, fontSize: '10', fill: '#475569' }, t('stem.evolab.p_1_a_fixed', 'p=1 (A fixed)')),
-                h('text', { x: 8, y: toY(0.5) + 4, fontSize: '10', fill: '#475569' }, '0.5'),
-                h('text', { x: 8, y: toY(0) + 4, fontSize: '10', fill: '#475569' }, t('stem.evolab.p_0_a_fixed', 'p=0 (a fixed)')),
-                // X labels
-                h('text', { x: padL, y: H - 8, fontSize: '10', fill: '#475569' }, t('stem.evolab.gen_0', 'gen 0')),
-                h('text', { x: W - padR - 32, y: H - 8, fontSize: '10', fill: '#475569' }, 'gen ' + xMax),
-                // Lineage traces (or an empty-state hint before the first run)
-                trials.length === 0
-                  ? h('text', { x: W / 2, y: H / 2, textAnchor: 'middle', fontSize: '13', fill: '#94a3b8', fontStyle: 'italic' }, t('stem.evolab.press_run_to_watch_5_lineages_drift_by', 'Press Run to watch 5 lineages drift by chance'))
-                  : [renderBottleneckBand()].concat(trials.map(function(t, i) { return renderTrace(t, i); }))
-              )
+              h(EvoDriftPicture, { R: React, trials: trials, meta: lastRunMeta, runId: runId, generations: generations }),
+              // Run / clear sit with the picture they drive.
+              h('div', { className: 'flex flex-wrap gap-3 justify-center mt-3' },
+                h('button', { type: 'button',
+                  onClick: runMany,
+                  className: 'px-6 py-3 rounded-xl font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-lg transition-colors motion-reduce:transition-none'
+                }, t('stem.evolab.run_5_lineages', '🎲 Run 5 Lineages')),
+                h('button', { type: 'button',
+                  onClick: function() { setTrials([]); setRunId(0); setLastRunMeta(null); },
+                  className: 'px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors motion-reduce:transition-none'
+                }, t('stem.evolab.clear', '↺ Clear'))
+              ),
+              h('p', { className: 'mt-2 text-xs text-slate-700 text-center' }, t('stem.evolab.drift_model_label', 'A chance model: each generation draws its gene copies at random from the one before. The settings below change N, time, selection and migration.'))
             ),
             // Controls
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
@@ -10557,19 +10957,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 { id: 'half', label: t('stem.evolab.check_ne_half', '100: half the census, since only one sex breeds at a time.'), feedback: t('stem.evolab.check_ne_half_fb', 'Both sexes breed every generation. The loss comes from the skew: 4·10·190/200 = 38. With 100 bulls and 100 cows it would be the full 200.') }
               ]
             }),
-            // Run / reset
-            h('div', { className: 'flex gap-3 justify-center' },
-              h('button', { type: 'button',
-                onClick: runMany,
-                className: 'px-6 py-3 rounded-xl font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-lg transition-colors motion-reduce:transition-none'
-              }, t('stem.evolab.run_5_lineages', '🎲 Run 5 Lineages')),
-              h('button', { type: 'button',
-                onClick: function() { setTrials([]); setRunId(0); setLastRunMeta(null); },
-                className: 'px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors motion-reduce:transition-none'
-              }, t('stem.evolab.clear', '↺ Clear'))
-            ),
             h(DataTable, { title: t('stem.evolab.dt_drift_title', 'Allele frequency of each lineage by generation'), heading: 'text-rose-800', rows: (function() { var n = trials.reduce(function(m, tr) { return Math.max(m, tr.length); }, 0); var out = []; for (var g = 0; g < n; g++) { var row = { gen: g }; trials.forEach(function(tr, i) { row['l' + (i + 1)] = tr[g]; }); out.push(row); } return out; })(), columns: [{ key: 'gen', label: t('stem.evolab.col_generation', 'Generation') }].concat([1, 2, 3, 4, 5].map(function(i) { return { key: 'l' + i, label: t('stem.evolab.col_lineage', 'Lineage') + ' ' + i, digits: 3 }; })) }),
-            renderHeterozygosity(),
+            h('div', { ref: hetRef }, renderHeterozygosity()),
             h(CapstoneCapture, {
               moduleId: 'geneticDrift',
               moduleLabel: 'Genetic Drift Simulator',
@@ -11008,48 +11397,44 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         // Long-lived animation loop. Reads dynamic values from refs, so the
         // loop's deps are stable — it doesn't cancel/restart on every state
         // change. Only re-mounts on canvas remount (component re-mount).
+        // The world stays 800 x 280; _evoCanvasStage scales the drawing to the
+        // box (and devicePixelRatio) and stops the loop under reduced motion.
+        var drawRef = useRef(null), hudRef = useRef(null), stageRef = useRef(null);
         useEffect(function() {
-          var canvas = canvasRef.current;
-          if (!canvas) return;
-          var ctx = canvas.getContext('2d');
-          if (!ctx) return; // no 2D context (headless/jsdom): skip the draw loop
-          var lastT = performance.now();
-          var loop = function(now) {
-            if (typeof document !== 'undefined' && document.hidden) {
-              lastT = now;
-              rafRef.current = requestAnimationFrame(loop);
-              return;
-            }
-            var dt = Math.min(0.05, (now - lastT) / 1000);
-            lastT = now;
-            // Update creature positions (skip if reduced motion preferred).
-            if (!_prefersReducedMotion) {
-              var pop = creaturesRef.current;
-              for (var i = 0; i < pop.length; i++) {
-                var c = pop[i];
-                c.x += c.vx * dt;
-                c.y += c.vy * dt;
-                if (c.x < 16) { c.x = 16; c.vx = -c.vx; }
-                if (c.x > canvas.width - 16) { c.x = canvas.width - 16; c.vx = -c.vx; }
-                if (c.y < 16) { c.y = 16; c.vy = -c.vy; }
-                if (c.y > canvas.height - 16) { c.y = canvas.height - 16; c.vy = -c.vy; }
+          var stage = _evoCanvasStage(canvasRef.current, {
+            LW: 800, LH: 280,
+            step: function(now, dt, reduced) {
+              // Update creature positions (skip if reduced motion preferred).
+              if (!reduced) {
+                var pop = creaturesRef.current;
+                for (var i = 0; i < pop.length; i++) {
+                  var c = pop[i];
+                  c.x += c.vx * dt;
+                  c.y += c.vy * dt;
+                  if (c.x < 16) { c.x = 16; c.vx = -c.vx; }
+                  if (c.x > 800 - 16) { c.x = 800 - 16; c.vx = -c.vx; }
+                  if (c.y < 16) { c.y = 16; c.vy = -c.vy; }
+                  if (c.y > 280 - 16) { c.y = 280 - 16; c.vy = -c.vy; }
+                }
               }
-            }
-            // Auto-run generation tick (silent — don't spam the live region).
-            if (autoRunRef.current && now - lastGenTickRef.current > 1500) {
-              lastGenTickRef.current = now;
-              stepGeneration(true);
-            }
-            // Draw — direct ctx calls, no React re-render needed every frame.
-            drawCanvas(ctx, canvas.width, canvas.height, now * 0.001, dt);
-            rafRef.current = requestAnimationFrame(loop);
-          };
+              // Auto-run generation tick (silent — don't spam the live region).
+              if (autoRunRef.current && now - lastGenTickRef.current > 1500) {
+                lastGenTickRef.current = now;
+                stepGeneration(true);
+              }
+            },
+            draw: function(ctx, L, tSec, dt) { if (drawRef.current) drawRef.current(ctx, L, tSec, dt); },
+            hud: function() { return hudRef.current ? hudRef.current() : []; },
+            busy: function() { return !!autoRunRef.current; }
+          });
+          stageRef.current = stage;
           lastGenTickRef.current = performance.now();
-          rafRef.current = requestAnimationFrame(loop);
-          return function() { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
-        }, []); // eslint-disable-line — RAF reads from refs, so deps stay empty
+          return function() { stageRef.current = null; if (stage) stage.dispose(); };
+        }, []); // eslint-disable-line — the loop reads from refs, so deps stay empty
+        useEffect(function() { if (stageRef.current) stageRef.current.kick(); });
 
-        var drawCanvas = function(ctx, W, H, timeSec, dt) {
+        var drawCanvas = function(ctx, L, timeSec, dt) {
+          var W = L.LW, H = L.LH;
           // Read live values from refs — drawCanvas is called from the long-
           // lived RAF closure, so closure-captured `preset` / `generation`
           // would freeze at mount-time values.
@@ -11075,39 +11460,46 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           }
           // Radial mutation/reproduction/adaptation aura ripples
           if (ripplePoolRef.current) ripplePoolRef.current.stepAndDraw(ctx, stepDt);
-          // Creatures: trait drives color. Map trait 0 → light cream, 1 → dark.
+          // Creatures: trait drives color (0 → light cream, 1 → dark) and shape
+          // (circle below 0.35, diamond 0.35 to 0.65, triangle above 0.65), so the
+          // trait still reads without color.
           var pop = creaturesRef.current;
+          var cr = _evoMinL(L, 8, 4.5), cw = _evoMinL(L, 1, 1);
+          // Outline that stands off the habitat: light on the dark bark, dark elsewhere.
+          var envHex = /^#([0-9a-f]{6})$/i.exec(String(livePreset.envColor || '')), envLum = 255;
+          if (envHex) { var ev = parseInt(envHex[1], 16); envLum = 0.299 * (ev >> 16) + 0.587 * ((ev >> 8) & 255) + 0.114 * (ev & 255); }
+          var edge = envLum < 140 ? '#e2e8f0' : '#1e293b';
           for (var i = 0; i < pop.length; i++) {
             var c = pop[i];
             // Smooth foraging wake trail behind moving organisms
             _evoDrawWakeTrail(ctx, c.x, c.y, c.vx, c.vy, c.trait > 0.5 ? '51,65,85' : '217,119,6', 18, 3.2);
             var tColor = traitToColor(c.trait);
             ctx.fillStyle = tColor;
-            ctx.strokeStyle = '#1e293b';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.arc(c.x, c.y, 8, 0, 2 * Math.PI);
+            ctx.strokeStyle = edge;
+            ctx.lineWidth = cw;
+            _evoShapePath(ctx, _evoTraitClass(c.trait), c.x, c.y, cr);
             ctx.fill();
             ctx.stroke();
             // Faint specular sheen for a rounded body — kept subtle so the camouflage colour still reads
             if (!hc && typeof ctx.createRadialGradient === 'function') {
-              var evShine = ctx.createRadialGradient(c.x - 2.6, c.y - 2.6, 0.5, c.x - 2.6, c.y - 2.6, 6);
+              var evShine = ctx.createRadialGradient(c.x - cr * 0.33, c.y - cr * 0.33, 0.5, c.x - cr * 0.33, c.y - cr * 0.33, cr * 0.75);
               evShine.addColorStop(0, 'rgba(255,255,255,0.22)');
               evShine.addColorStop(1, 'rgba(255,255,255,0)');
               ctx.fillStyle = evShine;
-              ctx.beginPath(); ctx.arc(c.x, c.y, 8, 0, 2 * Math.PI); ctx.fill();
+              _evoShapePath(ctx, _evoTraitClass(c.trait), c.x, c.y, cr); ctx.fill();
             }
             // Directional eye dot oriented toward foraging heading
             var spd = Math.sqrt(c.vx * c.vx + c.vy * c.vy) || 1;
-            var ex = c.x + (c.vx / spd) * 2.8;
-            var ey = c.y + (c.vy / spd) * 2.8;
+            var ex = c.x + (c.vx / spd) * cr * 0.35;
+            var ey = c.y + (c.vy / spd) * cr * 0.35;
             ctx.fillStyle = '#1e293b';
-            ctx.beginPath(); ctx.arc(ex, ey, 1.3, 0, 2 * Math.PI); ctx.fill();
+            ctx.beginPath(); ctx.arc(ex, ey, cr * 0.16, 0, 2 * Math.PI); ctx.fill();
           }
-          // Watermark generation count
-          ctx.font = 'bold 14px monospace';
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
-          ctx.fillText('Generation ' + liveGen + '  ·  Pop ' + pop.length, 12, H - 10);
+        };
+        drawRef.current = drawCanvas;
+        // Generation count, drawn by the stage (under the world on a phone).
+        hudRef.current = function() {
+          return [{ text: __alloFill(__alloT('stem.evolab.canvas_hud_sandbox', 'Generation {value1} · Pop {value2}'), { value1: generationRef.current, value2: creaturesRef.current.length }), at: 'bottom' }];
         };
 
         // Trait-to-color: blends between two colors based on the preset's
@@ -11144,19 +11536,21 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 );
               })
             ),
-            h('div', { className: 'flex justify-between text-[0.5625rem] text-slate-600 mt-1' },
+            h('div', { className: 'flex justify-between text-xs text-slate-600 mt-1' },
               h('span', null, '0.0'),
               h('span', null, '0.5'),
               h('span', null, '1.0')
             ),
-            h('div', { className: 'text-[0.625rem] text-slate-600 mt-1 text-center' }, preset.traitLabel)
+            h('div', { className: 'text-xs text-slate-600 mt-1 text-center' }, preset.traitLabel)
           );
         };
 
-        // Mean-trait line chart over generations.
+        // Mean-trait line chart over generations. Its viewBox is the measured box
+        // (128 px tall, the h-32 it is drawn in), so 12 in the drawing is 12 px.
+        var genChartRef = useRef(null), genChartW = Math.max(220, _evoUseBoxWidth(React, genChartRef, 280));
         var renderGenerationChart = function() {
           var hist = historyRef.current;
-          var W = 280, H = 130, padL = 30, padR = 8, padT = 10, padB = 22;
+          var W = genChartW, H = 128, padL = 32, padR = 8, padT = 10, padB = 10;
           var xMax = Math.max(20, hist.length);
           var toX = function(i) { return padL + (i / xMax) * (W - padL - padR); };
           var toY = function(p) { return padT + (1 - p) * (H - padT - padB); };
@@ -11175,6 +11569,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           return h('div', { className: 'bg-white rounded-xl shadow border border-slate-300 p-3' },
             h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700 mb-2' }, t('stem.evolab.mean_trait_over_generations', 'Mean Trait Over Generations')),
             h('svg', {
+              ref: genChartRef,
               viewBox: '0 0 ' + W + ' ' + H,
               className: 'w-full h-32',
               role: 'img',
@@ -11183,13 +11578,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               // Background
               h('rect', { x: 0, y: 0, width: W, height: H, fill: '#f8fafc' }),
               // Y axis
-              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#94a3b8', strokeWidth: 1 }),
+              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#64748b', strokeWidth: 1 }),
               // X axis
-              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#94a3b8', strokeWidth: 1 }),
+              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#64748b', strokeWidth: 1 }),
               // Y labels
-              h('text', { x: 4, y: toY(1) + 4, fontSize: '9', fill: '#475569' }, '1.0'),
-              h('text', { x: 4, y: toY(0.5) + 4, fontSize: '9', fill: '#475569' }, '0.5'),
-              h('text', { x: 4, y: toY(0) + 4, fontSize: '9', fill: '#475569' }, '0.0'),
+              h('text', { x: 4, y: toY(1) + 4, fontSize: '12', fill: '#475569' }, '1.0'),
+              h('text', { x: 4, y: toY(0.5) + 4, fontSize: '12', fill: '#475569' }, '0.5'),
+              h('text', { x: 4, y: toY(0) + 4, fontSize: '12', fill: '#475569' }, '0.0'),
               // Mid line
               h('line', { x1: padL, y1: toY(0.5), x2: W - padR, y2: toY(0.5), stroke: '#cbd5e1', strokeWidth: 1, strokeDasharray: '3,3' }),
               // Variance band
@@ -11204,6 +11599,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
         var latest = historyRef.current[historyRef.current.length - 1] || { mean: 0.5, std: 0.29, alive: popSize };
         var census = selectionBaselineRef.current.population || popSize;
+        var selClasses = [0, 0, 0];
+        creaturesRef.current.forEach(function(c) { selClasses[_evoTraitClass(c.trait)]++; });
+        var selShapeLine = __alloFill(__alloT('stem.evolab.key_trait_counts', 'Now: circles {value1}, diamonds {value2}, triangles {value3}.'), { value1: selClasses[0], value2: selClasses[1], value3: selClasses[2] });
         // Breeder's equation card: R = h² × S, read off the live run. S is the
         // survivors' mean minus the pre-selection mean; R is the next
         // generation's mean minus the same. The prediction uses the REALIZED
@@ -11370,7 +11768,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 className: 'w-full block',
                 tabIndex: 0,
                 role: 'img',
-                'aria-label': __alloFill(__alloT('stem.evolab.a11y_selection_sandbox_population_creatures_mean_tra', 'Selection sandbox population: {value1} creatures, mean trait {value2}, generation {value3}'), { value1: creaturesRef.current.length, value2: latest.mean.toFixed(2), value3: generation })})
+                'aria-label': __alloFill(__alloT('stem.evolab.a11y_selection_sandbox_population_creatures_mean_tra', 'Selection sandbox population: {value1} creatures, mean trait {value2}, generation {value3}'), { value1: creaturesRef.current.length, value2: latest.mean.toFixed(2), value3: generation }) + '. ' + selShapeLine }),
+              h(EvoCanvasKey, { R: React, id: 'sandbox', summary: selShapeLine, items: [
+                { kind: 'circle', fill: traitToColor(0.15), label: __alloT('stem.evolab.key_trait_low', 'Trait below 0.35') },
+                { kind: 'diamond', fill: traitToColor(0.5), label: __alloT('stem.evolab.key_trait_mid', 'Trait 0.35 to 0.65') },
+                { kind: 'triangle', fill: traitToColor(0.85), label: __alloT('stem.evolab.key_trait_high', 'Trait above 0.65') },
+                { kind: 'none', label: __alloT('stem.evolab.key_trait_color', 'Color runs from light (0) to dark (1).') }
+              ] })
             ),
             // Histogram + chart side by side
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
@@ -11642,6 +12046,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var beakSessionRef = useRef('');
         var grantShownRef = useRef(false);
         if (showGrant) grantShownRef.current = true;
+        // The last year's flock as the model ran it: every bird's depth at the
+        // start of the year, whether it survived, and the next flock (survivors
+        // then chicks). Recorded only; it does not change the model.
+        var lastFlockRef = useRef(null);
+        var flockBoxRef = useRef(null);
+        var flockW = _evoUseBoxWidth(React, flockBoxRef, 1000);
 
         var initPopulation = function() {
           var pop = [];
@@ -11652,6 +12062,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           birdsRef.current = pop;
           var sum = 0; for (var k = 0; k < pop.length; k++) sum += pop[k].depth;
           historyRef.current = [{ year: 0, mean: sum / pop.length, alive: pop.length }];
+          lastFlockRef.current = null;
           beakSessionRef.current = newCapstoneSourceRunKey('beakLab');
           grantShownRef.current = showGrant;
           yearRef.current = 0;
@@ -11713,6 +12124,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             chickSum += childDepth; chickCount++;
           }
           birdsRef.current = next;
+          lastFlockRef.current = {
+            year: yearRef.current + 1, drought: drought, elNino: elNino,
+            before: birds.map(function(bd) { return bd.depth; }),
+            survived: birds.map(function(bd) { return survivors.indexOf(bd) !== -1; }),
+            next: next.map(function(bd) { return bd.depth; }),
+            chick: next.map(function(bd, ni) { return ni >= survivors.length; })
+          };
           var sum = 0;
           for (var m = 0; m < next.length; m++) sum += next[m].depth;
           var nextYear = yearRef.current + 1;
@@ -11859,23 +12277,78 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var latest = historyRef.current[historyRef.current.length - 1] || { mean: 9.2, alive: POP_SIZE };
 
         // SVG: bird population grid (4 columns by class)
+        // The flock, one dot per bird at its exact beak depth (replaces the
+        // four emoji class boxes; the class counts stay as the band labels).
+        // After a year: who survived it, then the next flock of survivors + chicks.
         var renderBirds = function() {
+          var W = Math.max(240, flockW), narrow = W < 520, padX = 12; // 240 floor: the dark shell leaves the box ~268 px at 390
+          var snap = lastFlockRef.current;
+          var rows = snap ? [
+            { id: 'before', depths: snap.before, kinds: snap.survived.map(function(s) { return s ? 'survived' : 'died'; }) },
+            { id: 'next', depths: snap.next, kinds: snap.chick.map(function(c) { return c ? 'chick' : 'survived'; }) }
+          ] : [{ id: 'now', depths: pop.map(function(b) { return b.depth; }), kinds: pop.map(function() { return 'bird'; }) }];
+          var all = rows.reduce(function(a, r) { return a.concat(r.depths); }, []);
+          var lo = Math.min(7.5, Math.floor(Math.min.apply(null, all.concat([9])) * 2) / 2), hi = Math.max(12, Math.ceil(Math.max.apply(null, all.concat([9])) * 2) / 2);
+          var scale = function(d) { return padX + (d - lo) / (hi - lo) * (W - 2 * padX); };
+          var rowH = narrow ? 74 : 84, r = narrow ? 3.6 : 4.2;
+          var bandSvg = h('svg', { viewBox: '0 0 ' + W + ' 40', width: '100%', height: 40, 'aria-hidden': 'true', style: { display: 'block' } },
+            BEAK_CLASSES.map(function(cls, i) {
+              var a = scale(Math.max(lo, cls.min)), b = scale(Math.min(hi, cls.max));
+              if (b - a < 2) return null;
+              var name = [t('stem.evolab.flock_small', 'Small'), t('stem.evolab.flock_medium', 'Medium'), t('stem.evolab.flock_large', 'Large'), t('stem.evolab.flock_xl', 'Extra-large')][i];
+              return h('g', { key: i, 'data-beak-band': i, 'data-band-count': classCounts[i] },
+                h('rect', { x: a, y: 0, width: b - a, height: 40, fill: i % 2 ? '#fef3c7' : '#fffbeb' }),
+                h('text', { x: (a + b) / 2, y: 15, fontSize: 12, fontWeight: 'bold', fill: '#451a03', textAnchor: 'middle' }, b - a < 70 && i === 3 ? 'XL' : name),
+                h('text', { x: (a + b) / 2, y: 32, fontSize: 12, fill: '#451a03', textAnchor: 'middle' }, __alloFill(t('stem.evolab.flock_band_count', '{value1} now'), { value1: classCounts[i] })));
+            }));
+          var bandLines = function(H) { return [9, 10, 11].filter(function(v) { return v > lo && v < hi; }).map(function(v) { return h('line', { key: 'b' + v, x1: scale(v), y1: 0, x2: scale(v), y2: H, stroke: '#d6d3d1', strokeDasharray: '3,3' }); }); };
+          var rowSvg = function(row) {
+            var lay = _evoBeakDots(row.depths, scale, rowH - 4, r, rowH - 12);
+            var meanAll = _evoMean(row.depths);
+            var survivorsD = row.depths.filter(function(_, i) { return row.kinds[i] === 'survived'; });
+            var meanSurv = row.id === 'before' ? _evoMean(survivorsD) : null;
+            return h('svg', { viewBox: '0 0 ' + W + ' ' + rowH, width: '100%', height: rowH, 'aria-hidden': 'true', 'data-beak-row': row.id, 'data-row-n': lay.dots.length, style: { display: 'block' } },
+              h('rect', { x: 0, y: 0, width: W, height: rowH, fill: '#ffffff' }),
+              bandLines(rowH),
+              h('line', { x1: padX, y1: rowH - 3, x2: W - padX, y2: rowH - 3, stroke: '#78716c' }),
+              lay.dots.map(function(o) {
+                var kind = row.kinds[o.i];
+                var common = { key: o.i, 'data-depth': o.d.toFixed(3), 'data-kind': kind };
+                if (kind === 'chick') return h('rect', Object.assign(common, { x: o.cx - r * 0.8, y: o.cy - r * 0.8, width: r * 1.6, height: r * 1.6, transform: 'rotate(45 ' + o.cx + ' ' + o.cy + ')', fill: '#0e7490' }));
+                if (kind === 'died') return h('circle', Object.assign(common, { cx: o.cx, cy: o.cy, r: r - 0.6, fill: '#ffffff', stroke: '#57534e', strokeWidth: 1.3 }));
+                return h('circle', Object.assign(common, { cx: o.cx, cy: o.cy, r: r, fill: '#b45309', stroke: '#78350f', strokeWidth: 0.8 }));
+              }),
+              meanAll != null && h('line', { x1: scale(meanAll), y1: 2, x2: scale(meanAll), y2: rowH - 3, stroke: '#0f172a', strokeWidth: 2, strokeDasharray: '5,3', 'data-beak-mean': meanAll.toFixed(3) }),
+              meanSurv != null && h('line', { x1: scale(meanSurv), y1: 2, x2: scale(meanSurv), y2: rowH - 3, stroke: '#b45309', strokeWidth: 2.5, 'data-beak-survivor-mean': meanSurv.toFixed(3) }));
+          };
+          var ticks = [];
+          for (var v = Math.ceil(lo); v <= hi; v++) ticks.push(v);
+          var axisSvg = h('svg', { viewBox: '0 0 ' + W + ' 26', width: '100%', height: 26, 'aria-hidden': 'true', style: { display: 'block' } },
+            h('rect', { x: 0, y: 0, width: W, height: 26, fill: '#ffffff' }),
+            ticks.map(function(v) { return h('g', { key: v }, h('line', { x1: scale(v), y1: 0, x2: scale(v), y2: 5, stroke: '#57534e' }), h('text', { x: scale(v), y: 19, fontSize: 12, fill: '#292524', textAnchor: 'middle' }, v + (v === ticks[0] ? ' mm' : ''))); }));
+          var fmt2 = function(x) { return x == null ? '—' : x.toFixed(2); };
+          var cap = function(row) {
+            var n = row.depths.length, s = row.kinds.filter(function(k) { return k === 'survived'; }).length, c = row.kinds.filter(function(k) { return k === 'chick'; }).length;
+            var survD = row.depths.filter(function(_, i) { return row.kinds[i] === 'survived'; });
+            if (row.id === 'now') return __alloFill(t('stem.evolab.flock_now', 'The flock now: {value1} birds, mean beak {value2} mm (dashed line).'), { value1: n, value2: fmt2(_evoMean(row.depths)) });
+            if (row.id === 'before') return __alloFill(t('stem.evolab.flock_before', 'Year {value1} began with {value2} birds, mean {value3} mm (dashed). {value4} survived the year (filled dots), mean {value5} mm (solid line); {value6} did not (open dots).'), { value1: snap.year + (snap.drought ? ' (' + t('stem.evolab.drought_word', 'drought') + ')' : snap.elNino ? ' (El Niño)' : ''), value2: n, value3: fmt2(_evoMean(row.depths)), value4: s, value5: fmt2(_evoMean(survD)), value6: n - s });
+            return __alloFill(t('stem.evolab.flock_next', 'The next flock: the {value1} survivors plus {value2} chicks (diamonds), {value3} birds, mean {value4} mm (dashed).'), { value1: s, value2: c, value3: n, value4: fmt2(_evoMean(row.depths)) });
+          };
+          var summary = rows.map(cap).join(' ');
           return h('div', { className: 'bg-white rounded-xl shadow border border-slate-300 p-3' },
-            h('div', { className: 'flex items-center justify-between mb-2' },
-              h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, t('stem.evolab.population_by_beak_class', 'Population by Beak Class')),
-              h('div', { className: 'text-[0.625rem] text-slate-600' }, pop.length + ' birds total')
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
+              h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, t('stem.evolab.flock_title', 'Every bird in the flock, by beak depth')),
+              h('div', { className: 'text-xs text-slate-700' }, pop.length + ' birds total')
             ),
-            h('div', { className: 'grid grid-cols-4 gap-2' },
-              BEAK_CLASSES.map(function(cls, i) {
-                var count = classCounts[i];
-                return h('div', { key: i, className: 'p-2 rounded-lg', style: { backgroundColor: cls.color + '33', borderColor: cls.color } },
-                  h('div', { className: 'text-3xl text-center mb-1' }, cls.icon),
-                  h('div', { className: 'text-xs font-bold text-center text-slate-800' }, cls.label),
-                  h('div', { className: 'text-2xl font-black text-center text-slate-900 mt-1' }, count),
-                  h('div', { className: 'text-[0.5625rem] text-slate-600 text-center' }, count === 1 ? 'bird' : 'birds')
-                );
-              })
-            )
+            h('div', { ref: flockBoxRef, role: 'group', 'aria-label': summary, 'data-evo-fig': 'beak-flock' },
+              bandSvg,
+              rows.map(function(row) {
+                return h('div', { key: row.id },
+                  h('p', { className: 'text-xs font-semibold text-slate-800 mt-2 mb-1', 'data-beak-caption': row.id }, cap(row)),
+                  rowSvg(row));
+              }),
+              axisSvg),
+            h('p', { className: 'text-xs text-slate-700 mt-1' }, t('stem.evolab.flock_key', 'Each dot is one bird of the model, placed at its beak depth. A model, not field data: the drought rule and the numbers are teaching choices.'))
           );
         };
 
@@ -11905,10 +12378,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           );
         };
 
-        // Generation-over-time chart with optional Grant overlay.
+        // Generation-over-time chart with optional Grant overlay. viewBox = measured
+        // box, so its text is drawn at its real 12 px on a phone.
+        var beakChartRef = useRef(null), beakChartW = Math.max(220, _evoUseBoxWidth(React, beakChartRef, 500));
         var renderHistory = function() {
           var hist = historyRef.current;
-          var W = 500, H = 180, padL = 40, padR = 12, padT = 12, padB = 28;
+          var W = beakChartW, H = Math.max(180, Math.round(W * 180 / 500)), padL = 52, padR = 12, padT = 12, padB = 28;
           var allYears = hist.map(function(h) { return h.year; }).concat(showGrant ? GRANT_DATA.map(function(g) { return g.year - 1976; }) : []);
           var xMax = Math.max(8, Math.max.apply(null, allYears.length > 0 ? allYears : [8]));
           var allMeans = hist.map(function(h) { return h.mean; }).concat(showGrant ? GRANT_DATA.map(function(g) { return g.mean; }) : []);
@@ -11925,18 +12400,19 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           return h('div', { className: 'bg-white rounded-xl shadow border border-slate-300 p-3' },
             h('div', { className: 'flex items-center justify-between mb-2' },
               h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, t('stem.evolab.mean_beak_depth_over_years', 'Mean Beak Depth Over Years')),
-              h('div', { className: 'flex gap-3 text-[0.625rem]' },
+              h('div', { className: 'flex flex-wrap gap-3 text-xs' },
                 h('span', { className: 'flex items-center gap-1' },
-                  h('span', { style: { width: 12, height: 2, backgroundColor: '#f59e0b', display: 'inline-block' } }),
+                  _evoLineSwatch(h, '#b45309'),
                   h('span', { className: 'text-slate-700' }, t('stem.evolab.your_sim', 'Your sim'))
                 ),
                 showGrant && h('span', { className: 'flex items-center gap-1' },
-                  h('span', { style: { width: 12, height: 2, backgroundColor: 'var(--allo-stem-panel, #1e293b)', display: 'inline-block' } }),
+                  _evoLineSwatch(h, '#1e293b', '6 3'),
                   h('span', { className: 'text-slate-700' }, t('stem.evolab.real_grant_data', 'Real Grant data'))
                 )
               )
             ),
             h('svg', {
+              ref: beakChartRef,
               viewBox: '0 0 ' + W + ' ' + H,
               className: 'w-full',
               role: 'img',
@@ -11944,21 +12420,21 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             },
               h('rect', { x: 0, y: 0, width: W, height: H, fill: '#f8fafc' }),
               // axes
-              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#94a3b8' }),
-              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#94a3b8' }),
+              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#64748b' }),
+              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#64748b' }),
               // y labels
-              h('text', { x: 4, y: toY(yMax) + 4, fontSize: '10', fill: '#475569' }, yMax.toFixed(1) + 'mm'),
-              h('text', { x: 4, y: toY((yMin + yMax) / 2) + 4, fontSize: '10', fill: '#475569' }, ((yMin + yMax) / 2).toFixed(1) + 'mm'),
-              h('text', { x: 4, y: toY(yMin) + 4, fontSize: '10', fill: '#475569' }, yMin.toFixed(1) + 'mm'),
+              h('text', { x: padL - 4, y: toY(yMax) + 4, fontSize: '12', fill: '#475569', textAnchor: 'end' }, yMax.toFixed(1) + 'mm'),
+              h('text', { x: padL - 4, y: toY((yMin + yMax) / 2) + 4, fontSize: '12', fill: '#475569', textAnchor: 'end' }, ((yMin + yMax) / 2).toFixed(1) + 'mm'),
+              h('text', { x: padL - 4, y: toY(yMin) + 4, fontSize: '12', fill: '#475569', textAnchor: 'end' }, yMin.toFixed(1) + 'mm'),
               // grid line at 9.2 (real baseline)
               h('line', { x1: padL, y1: toY(9.2), x2: W - padR, y2: toY(9.2), stroke: '#cbd5e1', strokeDasharray: '3,3' }),
-              h('text', { x: W - padR - 60, y: toY(9.2) - 4, fontSize: '9', fill: '#94a3b8' }, t('stem.evolab.baseline_9_2mm', 'baseline 9.2mm')),
+              h('text', { x: W - padR, y: toY(9.2) - 4, fontSize: '12', fill: '#475569', textAnchor: 'end' }, t('stem.evolab.baseline_9_2mm', 'baseline 9.2mm')),
               // x labels
-              h('text', { x: padL, y: H - 8, fontSize: '10', fill: '#475569' }, t('stem.evolab.year_0', 'Year 0')),
-              h('text', { x: W - padR - 38, y: H - 8, fontSize: '10', fill: '#475569' }, 'Year ' + xMax),
+              h('text', { x: padL, y: H - 8, fontSize: '12', fill: '#475569' }, t('stem.evolab.year_0', 'Year 0')),
+              h('text', { x: W - padR, y: H - 8, fontSize: '12', fill: '#475569', textAnchor: 'end' }, 'Year ' + xMax),
               // user line
-              hist.length > 1 && h('path', { d: pathD, stroke: '#f59e0b', strokeWidth: 2, fill: 'none' }),
-              hist.length > 0 && h('circle', { cx: toX(hist[hist.length - 1].year), cy: toY(hist[hist.length - 1].mean), r: 4, fill: '#f59e0b' }),
+              hist.length > 1 && h('path', { d: pathD, stroke: '#b45309', strokeWidth: 2, fill: 'none' }),
+              hist.length > 0 && h('circle', { cx: toX(hist[hist.length - 1].year), cy: toY(hist[hist.length - 1].mean), r: 4, fill: '#b45309' }),
               // grant overlay
               showGrant && h('path', { d: grantPath, stroke: '#1e293b', strokeWidth: 2, strokeDasharray: '6,3', fill: 'none' }),
               showGrant && GRANT_DATA.map(function(g, i) {
@@ -12003,18 +12479,15 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               }
             }),
             // Stats
-            h('div', { className: 'grid grid-cols-4 gap-3' },
+            // Two columns on a phone: "Drought" at text-2xl cannot fit a quarter of 390 px.
+            h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-3' },
               h(StatCard, { label: t('stem.evolab.year', 'Year'), value: year, color: 'text-amber-700' }),
               h(StatCard, { label: t('stem.evolab.mean_beak', 'Mean Beak'), value: meanDepth.toFixed(2), unit: 'mm', color: 'text-orange-700' }),
               h(StatCard, { label: t('stem.evolab.last_year', 'Last Year'), value: latest.alive + ' / ' + POP_SIZE, color: latest.alive < POP_SIZE * 0.6 ? 'text-rose-700' : 'text-emerald-700', unit: 'survived' }),
               h(StatCard, { label: t('stem.evolab.mode', 'Mode'), value: drought ? 'Drought' : elNino ? 'El Niño' : 'Normal', color: drought ? 'text-rose-700' : elNino ? 'text-sky-800' : 'text-emerald-700' })
             ),
             renderBirds(),
-            renderSeeds(),
-            renderHistory(),
-            h(DataTable, { title: t('stem.evolab.dt_beak_title', 'Beak depth and survivors by year'), heading: 'text-amber-800', rows: historyRef.current, columns: [{ key: 'year', label: t('stem.evolab.col_year', 'Year') }, { key: 'mean', label: t('stem.evolab.col_mean_beak', 'Mean beak depth (mm)'), digits: 2 }, { key: 'alive', label: t('stem.evolab.col_survivors', 'Survivors') }, { key: 'drought', label: t('stem.evolab.col_drought', 'Drought year'), bool: true }, { key: 'elNino', label: t('stem.evolab.col_el_nino', 'El Niño year'), bool: true }, { key: 'sel', label: t('stem.evolab.col_survivors_mean', 'Survivors\' mean'), digits: 2 }, { key: 'S', label: t('stem.evolab.col_sel_diff', 'S'), digits: 2 }, { key: 'h2', label: t('stem.evolab.col_h2', 'h²'), digits: 1 }, { key: 'chicks', label: t('stem.evolab.col_chicks_mean', 'Chicks\' mean'), digits: 2 }], note: t('stem.evolab.dt_beak_note', 'S = survivors\' mean − the flock mean before the year; the chicks are predicted at before + h² × S.') }),
-            renderChickPrediction(),
-            // Controls
+            // Controls (with the flock picture they drive)
             h('div', { className: 'flex flex-wrap gap-3 justify-center' },
               h('button', { type: 'button',
                 onClick: function() { stepYear(false); },
@@ -12044,7 +12517,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
               }, t('stem.evolab.reset_2', '↺ Reset'))
             ),
+            renderSeeds(),
+            renderHistory(),
             showGrant && h('div', { className: 'text-xs text-slate-700 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2' }, '📚 ' + GRANT_SOURCE),
+            h(DataTable, { title: t('stem.evolab.dt_beak_title', 'Beak depth and survivors by year'), heading: 'text-amber-800', rows: historyRef.current, columns: [{ key: 'year', label: t('stem.evolab.col_year', 'Year') }, { key: 'mean', label: t('stem.evolab.col_mean_beak', 'Mean beak depth (mm)'), digits: 2 }, { key: 'alive', label: t('stem.evolab.col_survivors', 'Survivors') }, { key: 'drought', label: t('stem.evolab.col_drought', 'Drought year'), bool: true }, { key: 'elNino', label: t('stem.evolab.col_el_nino', 'El Niño year'), bool: true }, { key: 'sel', label: t('stem.evolab.col_survivors_mean', 'Survivors\' mean'), digits: 2 }, { key: 'S', label: t('stem.evolab.col_sel_diff', 'S'), digits: 2 }, { key: 'h2', label: t('stem.evolab.col_h2', 'h²'), digits: 1 }, { key: 'chicks', label: t('stem.evolab.col_chicks_mean', 'Chicks\' mean'), digits: 2 }], note: t('stem.evolab.dt_beak_note', 'S = survivors\' mean − the flock mean before the year; the chicks are predicted at before + h² × S.') }),
+            renderChickPrediction(),
             h(CapstoneCapture, {
               moduleId: 'beakLab',
               moduleLabel: 'Galápagos Beak Lab',
@@ -12292,6 +12769,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var modeState = useState('morphological'), mode = modeState[0], setMode = modeState[1];
         var selectedState = useState(null), selectedOrg = selectedState[0], setSelectedOrg = selectedState[1];
         var gradesRef = useRef(0);
+        var treeBoxRef = useRef(null);
+        var treeW = _evoUseBoxWidth(React, treeBoxRef, 1000);
         var hintsUsedRef = useRef(false);
         if (showHints) hintsUsedRef.current = true;
         var tree = buildTree(mode === 'molecular' ? sauropsidsMol : sauropsidsMorph, mode === 'molecular' ? mammalsMol : mammalsMorph);
@@ -12497,7 +12976,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
         // The cladogram, tips as clickable targets, placed organisms as icons.
         var renderTree = function() {
-          var elems = [];
+          var elems = [], synKey = [], synNum = {}, needsKey = {}, keyN = 0;
+          var synFits = function(L, k) { return k.node.syn.length <= Math.floor((k.x - L.x - 8) / 4.3); };
+          Object.keys(layout).forEach(function(id) { var L = layout[id]; if (L.kids) L.kids.forEach(function(k) { if (k.node.syn && !synFits(L, k)) needsKey[k.node.id] = true; }); });
+          _evoPhyloOutline(tree).forEach(function(r) { if (needsKey[r.id]) synNum[r.id] = ++keyN; });
           Object.keys(layout).forEach(function(id) {
             var L = layout[id];
             if (!L.kids) return;
@@ -12508,10 +12990,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               if (k.node.syn) {
                 var mx = (L.x + k.x) / 2;
                 elems.push(h('line', { key: 't-' + k.node.id, x1: mx, y1: k.y - 6, x2: mx, y2: k.y + 6, stroke: '#0f766e', strokeWidth: 2 }));
-                elems.push(h('text', { key: 's-' + k.node.id, x: mx + 3, y: k.y - 8, fontSize: '8', fill: '#0f766e', fontStyle: 'italic' }, k.node.syn.length > 34 ? k.node.syn.slice(0, 33) + '…' : k.node.syn));
+                // The label runs along the whole branch (parent to child). A
+                // trait too long for its branch becomes a numbered marker,
+                // spelled out in the key under the tree.
+                if (synFits(L, k)) elems.push(h('text', { key: 's-' + k.node.id, x: L.x + 4, y: k.y - 8, fontSize: '8', fill: '#0f766e', fontStyle: 'italic', stroke: '#ffffff', strokeWidth: 3, paintOrder: 'stroke' }, k.node.syn));
+                else {
+                  var num = synNum[k.node.id];
+                  synKey.push({ num: num, syn: k.node.syn, id: k.node.id });
+                  elems.push(h('g', { key: 's-' + k.node.id, 'data-syn-marker': num },
+                    h('circle', { cx: mx, cy: k.y - 14, r: 7, fill: '#ffffff', stroke: '#0f766e', strokeWidth: 1.5 }),
+                    h('text', { x: mx, y: k.y - 11, fontSize: '9', fontWeight: 'bold', fill: '#0f766e', textAnchor: 'middle' }, String(num))));
+                }
               }
             });
-            if (L.node.label && L.node.id !== 'life') elems.push(h('text', { key: 'n-' + id, x: L.x + 3, y: L.y - 5, fontSize: '9', fill: '#334155', fontWeight: 'bold' }, L.node.label));
+            if (L.node.label && L.node.id !== 'life') elems.push(h('text', { key: 'n-' + id, x: L.x - 4, y: L.y + 13, fontSize: '9', fill: '#334155', fontWeight: 'bold', textAnchor: 'end', stroke: '#ffffff', strokeWidth: 3, paintOrder: 'stroke' }, L.node.label));
           });
           var tipElems = TIP_ORDER.map(function(tipId) {
             var L = layout[tipId];
@@ -12536,7 +13028,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             );
           });
           var summary = TIP_ORDER.map(function(tipId) { var p = placedOn(tipId); return TIPS[tipId].label + ': ' + (p.length ? p.map(function(o) { return o.name; }).join(', ') : 'empty'); }).join('. ');
-          return h('svg', {
+          synKey.sort(function(a, b) { return a.num - b.num; });
+          return h(React.Fragment, null, h('svg', {
             viewBox: '0 0 ' + W + ' ' + H,
             className: 'w-full',
             role: 'img',
@@ -12546,9 +13039,49 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('line', { x1: X0 - 12, y1: layout.life.y, x2: X0, y2: layout.life.y, stroke: '#475569', strokeWidth: 2 }),
             elems,
             tipElems
-          );
+          ),
+          synKey.length > 0 && h('div', { 'data-syn-key': synKey.length, className: 'mt-2 border-t border-slate-200 pt-2' },
+            h('div', { className: 'text-xs font-bold text-slate-700 mb-1' }, t('stem.evolab.syn_key_title', 'Numbered branches: the shared derived trait on each')),
+            h('ol', { className: 'grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 text-xs text-teal-900', style: { listStyle: 'none', margin: 0, padding: 0 } },
+              synKey.map(function(s) { return h('li', { key: s.id, className: 'flex items-start gap-1' }, h('span', { className: 'font-bold', style: { minWidth: 20 } }, s.num + '.'), h('span', null, s.syn)); }))));
         };
 
+        // Narrow screens: the same tree as an indented outline. Each branch
+        // keeps its shared derived trait in readable text; tips are buttons.
+        var renderOutline = function() {
+          var order = _evoPhyloOutline(tree);
+          var synLine = function(node) {
+            return node.syn ? h('div', { className: 'flex items-start gap-1 text-xs text-teal-900', 'data-outline-syn': node.id },
+              h('span', { 'aria-hidden': 'true', style: { display: 'inline-block', width: 10, height: 10, marginTop: 3, background: isContrast ? '#ffff00' : '#0f766e', transform: 'rotate(45deg)', flex: 'none' } }),
+              h('span', null, h('span', { className: 'sr-only' }, t('stem.evolab.outline_syn_sr', 'Shared derived trait: ')), node.syn)) : null;
+          };
+          var walk = function(node) {
+            if (node.tip) {
+              var tipId = node.tip, tip = TIPS[tipId], placed = placedOn(tipId);
+              var anyWrong = checked && placed.some(function(o) { return o.tip !== tipId; });
+              var allRight = checked && placed.length > 0 && !anyWrong;
+              var missing = checked && ORGANISMS.some(function(o) { return o.tip === tipId && assignments[o.id] !== tipId; });
+              return h('li', { key: node.id, 'data-outline-id': node.id, style: { marginTop: 6 } },
+                synLine(node),
+                h('button', { type: 'button',
+                  onClick: function() { if (selectedOrg) assign(selectedOrg, tipId); },
+                  'aria-disabled': selectedOrg ? undefined : 'true',
+                  'aria-label': selected ? __alloFill(__alloT('stem.evolab.a11y_place_on', 'Place {value1} on {value2}'), { value1: selected.name, value2: tip.label }) : tip.label + ': ' + (placed.length ? placed.map(function(o) { return o.name; }).join(', ') : __alloT('stem.evolab.outline_empty_tip', 'nothing placed yet')),
+                  className: 'mt-1 w-full text-left rounded-lg border-2 px-2 py-1 focus:outline-none focus:ring-2 focus:ring-violet-400 ' + (anyWrong ? 'bg-rose-50 border-rose-500' : allRight ? 'bg-emerald-50 border-emerald-600' : selectedOrg ? 'bg-violet-50 border-violet-500 border-dashed' : 'bg-slate-50'),
+                  style: { minHeight: 44, borderColor: anyWrong || allRight || selectedOrg ? undefined : tip.color }
+                },
+                  h('span', { className: 'text-sm font-bold text-slate-900' }, tip.icon + ' ' + tip.label),
+                  placed.length > 0 && h('span', { className: 'ml-2 text-base' }, placed.map(function(o) { return (checked && o.tip !== tipId ? '✗' : '') + o.icon; }).join(' ')),
+                  allRight && h('span', { className: 'ml-2 text-xs font-bold text-emerald-800' }, '✓'),
+                  missing && h('span', { className: 'ml-2 text-xs font-bold text-rose-800' }, t('stem.evolab.missing_here_v2', 'missing one'))));
+            }
+            return h('li', { key: node.id, 'data-outline-id': node.id, style: { marginTop: 6 } },
+              synLine(node),
+              node.label && h('div', { className: 'text-sm font-black text-slate-800' }, node.label),
+              h('ul', { style: { listStyle: 'none', margin: '2px 0 0 5px', padding: '0 0 0 10px', borderLeft: '2px solid ' + (isContrast ? '#ffff00' : '#475569') } }, node.children.map(walk)));
+          };
+          return h('ul', { 'data-evo-fig': 'phylo-outline', 'data-outline-rows': order.length, 'aria-label': __alloT('stem.evolab.outline_label', 'The tree as an outline: each branch lists the shared derived trait that defines it.'), style: { listStyle: 'none', margin: 0, padding: 0 } }, walk(tree));
+        };
         var selected = selectedOrg ? ORGANISMS.filter(function(o) { return o.id === selectedOrg; })[0] : null;
 
         return h('div', { className: 'flex flex-col h-full bg-slate-50' },
@@ -12574,7 +13107,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 { id: 'lobsterBee', label: t('stem.evolab.predict_phylo_lobster_bee', 'Lobster and honeybee.') },
                 { id: 'salmonFrog', label: t('stem.evolab.predict_phylo_salmon_frog', 'Salmon and bullfrog (both slimy and aquatic).') }
               ],
-              pendingHint: t('stem.evolab.predict_phylo_hint', 'Place all twelve and grade the tree to see the answer.'),
+              pendingHint: t('stem.evolab.predict_phylo_hint_v2', 'Place all thirteen and grade the tree to see the answer.'),
               locked: Object.keys(assignments).length > 0,
               outcomeId: checked ? 'lobsterBee' : null,
               explain: function(choice, outcome) {
@@ -12614,7 +13147,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, t('stem.evolab.the_tree', '🌳 The tree: tips are clades, labels on branches are synapomorphies')),
                 h('div', { className: 'text-xs text-slate-600' }, selected ? __alloFill(t('stem.evolab.click_a_tip_to_place', 'Click a tip to place {value1}, or use the buttons below.'), { value1: selected.icon + ' ' + selected.name }) : t('stem.evolab.pick_an_organism_first', 'Pick an organism below, then a tip.'))
               ),
-              h('div', { style: { minWidth: '640px' } }, renderTree())
+              h('div', { ref: treeBoxRef }, treeW < 600 ? renderOutline() : h('div', { style: { minWidth: '640px' } }, renderTree()))
             ),
             // Placement buttons for the selected organism (keyboard route)
             selected && h('div', { className: 'bg-violet-50 border-2 border-violet-400 rounded-xl p-3' },
@@ -12712,7 +13245,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h(ChallengeList, {
               moduleId: 'phyloBuilder',
               items: [
-                { id: 'perfectFirst', title: t('stem.evolab.ch_perfectfirst', 'First time right: '), body: t('stem.evolab.ch_perfectfirst_body', 'Place all twelve correctly before your first grading. Start Over resets the attempt.') },
+                { id: 'perfectFirst', title: t('stem.evolab.ch_perfectfirst', 'First time right: '), body: t('stem.evolab.ch_perfectfirst_body_v2', 'Place all thirteen correctly before your first grading. Start Over resets the attempt.') },
                 { id: 'flipWithTwo', title: t('stem.evolab.ch_fliptwo', 'Flip the tree with two sites: '), body: t('stem.evolab.ch_fliptwo_body', 'In the step-counter, keep every skeletal character and no snake + bird sites. Find the smallest number of turtle + bird DNA sites that makes Tree B win outright (one site only ties it).') },
                 { id: 'noHints', title: t('stem.evolab.ch_nohints', 'From observation alone: '), body: t('stem.evolab.ch_nohints_body', 'A perfect tree with the trait checklist switched off the whole way. Read each organism\'s note and reason down the tree yourself.') }
               ]
@@ -13963,53 +14496,49 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         if (!abInitRef.current) { abInitRef.current = true; initPopulation(); }
 
         // Long-lived RAF loop — bouncing motion + auto-run tick.
+        // World 800 x 240; see _evoCanvasStage for sizing and reduced motion.
+        var drawRef = useRef(null), hudRef = useRef(null), stageRef = useRef(null);
         useEffect(function() {
-          var canvas = canvasRef.current;
-          if (!canvas) return;
-          var ctx = canvas.getContext('2d');
-          if (!ctx) return; // no 2D context (headless/jsdom): skip the draw loop
-          var lastT = performance.now();
-          var loop = function(now) {
-            if (typeof document !== 'undefined' && document.hidden) {
-              lastT = now;
-              rafRef.current = requestAnimationFrame(loop);
-              return;
-            }
-            var dt = Math.min(0.05, (now - lastT) / 1000);
-            lastT = now;
-            if (!_prefersReducedMotion) {
-              var pop = bacteriaRef.current;
-              for (var i = 0; i < pop.length; i++) {
-                var b = pop[i];
-                b.x += b.vx * dt;
-                b.y += b.vy * dt;
-                if (b.x < 12) { b.x = 12; b.vx = -b.vx; }
-                if (b.x > canvas.width - 12) { b.x = canvas.width - 12; b.vx = -b.vx; }
-                if (b.y < 12) { b.y = 12; b.vy = -b.vy; }
-                if (b.y > canvas.height - 12) { b.y = canvas.height - 12; b.vy = -b.vy; }
+          var stage = _evoCanvasStage(canvasRef.current, {
+            LW: 800, LH: 240,
+            step: function(now, dt, reduced) {
+              if (!reduced) {
+                var pop = bacteriaRef.current;
+                for (var i = 0; i < pop.length; i++) {
+                  var b = pop[i];
+                  b.x += b.vx * dt;
+                  b.y += b.vy * dt;
+                  if (b.x < 12) { b.x = 12; b.vx = -b.vx; }
+                  if (b.x > 800 - 12) { b.x = 800 - 12; b.vx = -b.vx; }
+                  if (b.y < 12) { b.y = 12; b.vy = -b.vy; }
+                  if (b.y > 240 - 12) { b.y = 240 - 12; b.vy = -b.vy; }
+                }
               }
-            }
-            // Auto-run tick every 800ms when running.
-            if (autoRunRef2.current && now - lastTickRef.current > 800) {
-              lastTickRef.current = now;
-              // Follow the dosing schedule, if one is set, before stepping.
-              if (scheduleRef.current !== 'manual') {
-                var wantOn = scheduledOn(scheduleRef.current, tickRef.current - scheduleStartRef.current);
-                if (wantOn !== null && wantOn !== antibioticRef.current) { antibioticRef.current = wantOn; setAntibiotic(wantOn); }
-                var wantB = scheduledOnB(scheduleRef.current, tickRef.current - scheduleStartRef.current);
-                if (wantB !== null && wantB !== drugBRef.current) { drugBRef.current = wantB; setDrugB(wantB); }
+              // Auto-run tick every 800ms when running.
+              if (autoRunRef2.current && now - lastTickRef.current > 800) {
+                lastTickRef.current = now;
+                // Follow the dosing schedule, if one is set, before stepping.
+                if (scheduleRef.current !== 'manual') {
+                  var wantOn = scheduledOn(scheduleRef.current, tickRef.current - scheduleStartRef.current);
+                  if (wantOn !== null && wantOn !== antibioticRef.current) { antibioticRef.current = wantOn; setAntibiotic(wantOn); }
+                  var wantB = scheduledOnB(scheduleRef.current, tickRef.current - scheduleStartRef.current);
+                  if (wantB !== null && wantB !== drugBRef.current) { drugBRef.current = wantB; setDrugB(wantB); }
+                }
+                stepOne();
               }
-              stepOne();
-            }
-            drawCanvas(ctx, canvas.width, canvas.height, now * 0.001, dt);
-            rafRef.current = requestAnimationFrame(loop);
-          };
+            },
+            draw: function(ctx, L, tSec, dt) { if (drawRef.current) drawRef.current(ctx, L, tSec, dt); },
+            hud: function() { return hudRef.current ? hudRef.current() : []; },
+            busy: function() { return !!autoRunRef2.current; }
+          });
+          stageRef.current = stage;
           lastTickRef.current = performance.now();
-          rafRef.current = requestAnimationFrame(loop);
-          return function() { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
-        }, []); // eslint-disable-line — RAF reads from refs, deps stay empty
+          return function() { stageRef.current = null; if (stage) stage.dispose(); };
+        }, []); // eslint-disable-line — the loop reads from refs, deps stay empty
+        useEffect(function() { if (stageRef.current) stageRef.current.kick(); });
 
-        var drawCanvas = function(ctx, W, H, timeSec, dt) {
+        var drawCanvas = function(ctx, L, timeSec, dt) {
+          var W = L.LW, H = L.LH;
           var tSec = timeSec || 0;
           var stepDt = dt || 0.016;
           var hc = _isHighContrast();
@@ -14036,8 +14565,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           ctx.strokeRect(8, 8, W - 16, H - 16);
           // Radial resistance/reproduction aura ripples
           if (abRipplesRef.current) abRipplesRef.current.stepAndDraw(ctx, stepDt);
-          // Bacteria — color encodes resistance: green (susceptible) → red (resistant).
+          // Bacteria — color encodes resistance: green (susceptible) → red (resistant);
+          // shape repeats the model's r > 0.5 line: square = resists drug A, circle = does not.
           var pop = bacteriaRef.current;
+          var br0 = _evoMinL(L, 5, 3.5), ringW = _evoMinL(L, 2, 1.5);
           for (var i = 0; i < pop.length; i++) {
             var b = pop[i];
             // Green-to-red gradient via r value
@@ -14046,28 +14577,30 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             var bb = Math.round(lerp(94, 38, b.r));
             _evoDrawWakeTrail(ctx, b.x, b.y, b.vx, b.vy, rr + ',' + gg + ',' + bb, 10, 2.0);
             ctx.fillStyle = 'rgb(' + rr + ',' + gg + ',' + bb + ')';
-            ctx.beginPath();
-            ctx.arc(b.x, b.y, 5, 0, 2 * Math.PI);
+            _evoShapePath(ctx, b.r > 0.5 ? 3 : 0, b.x, b.y, br0);
             ctx.fill();
             // Blue ring: resistant to drug B (fill still shows resistance to A).
-            if ((b.rB || 0) > 0.5) { ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, 2 * Math.PI); ctx.stroke(); }
+            if ((b.rB || 0) > 0.5) { ctx.strokeStyle = '#2563eb'; ctx.lineWidth = ringW; ctx.beginPath(); ctx.arc(b.x, b.y, br0 * 1.4 + ringW, 0, 2 * Math.PI); ctx.stroke(); }
           }
-          // Antibiotic indicator
-          if (antibioticRef.current || drugBRef.current) {
-            ctx.fillStyle = 'rgba(236, 72, 153, 0.8)';
-            ctx.font = 'bold 12px monospace';
-            ctx.fillText((antibioticRef.current && drugBRef.current ? '💊 DRUG A + 🧪 DRUG B ACTIVE' : antibioticRef.current ? '💊 ANTIBIOTIC ACTIVE' : '🧪 DRUG B ACTIVE') + ' — dose ' + Math.round(doseRef.current * 100) + '%', 16, 28);
-          }
-          // Population watermark
-          ctx.font = 'bold 11px monospace';
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-          var bCount = pop.filter(function(b) { return (b.rB || 0) > 0.5; }).length;
-          ctx.fillText('Pop ' + pop.length + ' · ' + pop.filter(function(b) { return b.r > 0.5; }).length + ' resistant' + (drugBEverRef.current || bCount ? ' to A · ' + bCount + ' to B · ' + pop.filter(function(b) { return b.r > 0.5 && (b.rB || 0) > 0.5; }).length + ' both' : ''), 16, H - 10);
+        };
+        drawRef.current = drawCanvas;
+        // Drug status and counts, drawn by the stage (under the dish on a phone).
+        hudRef.current = function() {
+          var pop = bacteriaRef.current, a = antibioticRef.current, b = drugBRef.current;
+          var bCount = pop.filter(function(x) { return (x.rB || 0) > 0.5; }).length;
+          var aCount = pop.filter(function(x) { return x.r > 0.5; }).length;
+          var drug = a && b ? __alloT('stem.evolab.canvas_hud_drug_ab', 'Drug A + drug B on') : a ? __alloT('stem.evolab.canvas_hud_drug_a', 'Antibiotic on') : b ? __alloT('stem.evolab.canvas_hud_drug_b', 'Drug B on') : __alloT('stem.evolab.canvas_hud_drug_off', 'No drug in the dish');
+          var lines = [{ text: (a || b) ? __alloFill(__alloT('stem.evolab.canvas_hud_dose', '{value1} · dose {value2}%'), { value1: drug, value2: Math.round(doseRef.current * 100) }) : drug, ink: (a || b) ? '#9d174d' : '#334155', at: 'top' }];
+          lines.push({ text: (drugBEverRef.current || bCount)
+            ? __alloFill(__alloT('stem.evolab.canvas_hud_counts_ab', 'Pop {value1} · {value2} resist A · {value3} resist B · {value4} both'), { value1: pop.length, value2: aCount, value3: bCount, value4: pop.filter(function(x) { return x.r > 0.5 && (x.rB || 0) > 0.5; }).length })
+            : __alloFill(__alloT('stem.evolab.canvas_hud_counts_a', 'Pop {value1} · {value2} resistant'), { value1: pop.length, value2: aCount }), at: 'bottom' });
+          return lines;
         };
 
         var pop = bacteriaRef.current;
         var resistantCount = pop.filter(function(b) { return b.r > 0.5; }).length;
         var resistantPct = pop.length > 0 ? Math.round((resistantCount / pop.length) * 100) : 0;
+        var abShapeLine = __alloFill(__alloT('stem.evolab.key_ab_counts', 'Now: circles {value1}, squares {value2}, blue rings {value3}.'), { value1: pop.length - resistantCount, value2: resistantCount, value3: pop.filter(function(b) { return (b.rB || 0) > 0.5; }).length });
         // Combination therapy card: live counts for the dish plus the arithmetic
         // that decides whether a regimen can be beaten before the first dose:
         // cells already resistant to all k drugs ≈ N·f^k. The dish is 150 cells,
@@ -14168,8 +14701,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         };
 
         // History line chart of resistance % over time.
+        // viewBox = measured box, so chart text is drawn at its real 12 px.
+        var abChartRef = useRef(null), abChartW = Math.max(220, _evoUseBoxWidth(React, abChartRef, 600));
         var renderHistoryChart = function() {
-          var W = 600, H = 160, padL = 36, padR = 12, padT = 12, padB = 22;
+          var W = abChartW, H = Math.max(150, Math.round(W * 160 / 600)), padL = 40, padR = 12, padT = 12, padB = 24;
           var xMax = Math.max(20, history.length);
           var toX = function(i) { return padL + (i / xMax) * (W - padL - padR); };
           var toY = function(p) { return padT + (1 - p) * (H - padT - padB); };
@@ -14204,6 +14739,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               )
             ),
             h('svg', {
+              ref: abChartRef,
               viewBox: '0 0 ' + W + ' ' + H,
               className: 'w-full',
               role: 'img',
@@ -14213,14 +14749,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               // Antibiotic active band(s)
               bandPath && h('path', { d: bandPath, fill: 'rgba(236,72,153,0.18)', stroke: 'none' }),
               // Axes
-              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#94a3b8' }),
-              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#94a3b8' }),
-              h('text', { x: 4, y: toY(1) + 4, fontSize: '10', fill: '#475569' }, '100%'),
-              h('text', { x: 4, y: toY(0.5) + 4, fontSize: '10', fill: '#475569' }, '50%'),
-              h('text', { x: 4, y: toY(0) + 4, fontSize: '10', fill: '#475569' }, '0%'),
+              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#64748b' }),
+              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#64748b' }),
+              h('text', { x: padL - 4, y: toY(1) + 4, fontSize: '12', fill: '#475569', textAnchor: 'end' }, '100%'),
+              h('text', { x: padL - 4, y: toY(0.5) + 4, fontSize: '12', fill: '#475569', textAnchor: 'end' }, '50%'),
+              h('text', { x: padL - 4, y: toY(0) + 4, fontSize: '12', fill: '#475569', textAnchor: 'end' }, '0%'),
               h('line', { x1: padL, y1: toY(0.5), x2: W - padR, y2: toY(0.5), stroke: '#cbd5e1', strokeDasharray: '3,3' }),
-              h('text', { x: padL, y: H - 8, fontSize: '10', fill: '#475569' }, t('stem.evolab.tick_0', 'tick 0')),
-              h('text', { x: W - padR - 38, y: H - 8, fontSize: '10', fill: '#475569' }, 'tick ' + xMax),
+              h('text', { x: padL, y: H - 6, fontSize: '12', fill: '#475569' }, t('stem.evolab.tick_0', 'tick 0')),
+              h('text', { x: W - padR, y: H - 6, fontSize: '12', fill: '#475569', textAnchor: 'end' }, 'tick ' + xMax),
               history.length > 1 && h('path', { d: resPath, stroke: '#dc2626', strokeWidth: 2, fill: 'none' }),
               history.length > 0 && h('circle', { cx: toX(history.length - 1), cy: toY(history[history.length - 1].pop > 0 ? history[history.length - 1].resistant / history[history.length - 1].pop : 0), r: 3, fill: '#dc2626' })
             )
@@ -14276,8 +14812,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 className: 'w-full block',
                 tabIndex: 0,
                 role: 'img',
-                'aria-label': __alloFill(__alloT('stem.evolab.a11y_petri_dish', 'Petri dish with {value1} bacteria. {value2} percent resistant. Antibiotic {value3}.'), { value1: pop.length, value2: resistantPct, value3: antibiotic ? __alloT('stem.evolab.a11y_drug_active', 'active') : __alloT('stem.evolab.a11y_drug_off', 'off') }) + (drugB ? ' ' + __alloT('stem.evolab.a11y_drug_b_active', 'Drug B active.') : '')
-              })
+                'aria-label': __alloFill(__alloT('stem.evolab.a11y_petri_dish', 'Petri dish with {value1} bacteria. {value2} percent resistant. Antibiotic {value3}.'), { value1: pop.length, value2: resistantPct, value3: antibiotic ? __alloT('stem.evolab.a11y_drug_active', 'active') : __alloT('stem.evolab.a11y_drug_off', 'off') }) + (drugB ? ' ' + __alloT('stem.evolab.a11y_drug_b_active', 'Drug B active.') : '') + ' ' + abShapeLine
+              }),
+              h(EvoCanvasKey, { R: React, id: 'antibiotic', summary: abShapeLine, items: [
+                { kind: 'circle', fill: 'rgb(34,197,94)', label: __alloT('stem.evolab.key_ab_susceptible', 'Susceptible to drug A') },
+                { kind: 'square', fill: 'rgb(220,38,38)', label: __alloT('stem.evolab.key_ab_resistant', 'Resists drug A') },
+                { kind: 'ring', stroke: '#2563eb', label: __alloT('stem.evolab.key_ab_ring_b', 'Blue ring: resists drug B') }
+              ] })
             ),
             // History chart
             renderHistoryChart(),
@@ -14730,46 +15271,41 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         if (leftPopRef.current.length === 0) initPopulations();
 
         // RAF loop: bouncing motion + auto-run.
+        // World 800 x 280; see _evoCanvasStage for sizing and reduced motion.
+        var drawRef = useRef(null), hudRef = useRef(null), stageRef = useRef(null);
         useEffect(function() {
-          var canvas = canvasRef.current;
-          if (!canvas) return;
-          var ctx = canvas.getContext('2d');
-          if (!ctx) return; // no 2D context (headless/jsdom): skip the draw loop
-          var lastT = performance.now();
-          var loop = function(now) {
-            if (typeof document !== 'undefined' && document.hidden) {
-              lastT = now;
-              rafRef.current = requestAnimationFrame(loop);
-              return;
-            }
-            var dt = Math.min(0.05, (now - lastT) / 1000);
-            lastT = now;
-            if (!_prefersReducedMotion) {
-              var moveAside = function(pop, minX, maxX) {
-                for (var i = 0; i < pop.length; i++) {
-                  var c = pop[i];
-                  c.x += c.vx * dt;
-                  c.y += c.vy * dt;
-                  if (c.x < minX) { c.x = minX; c.vx = -c.vx; }
-                  if (c.x > maxX) { c.x = maxX; c.vx = -c.vx; }
-                  if (c.y < 16) { c.y = 16; c.vy = -c.vy; }
-                  if (c.y > canvas.height - 16) { c.y = canvas.height - 16; c.vy = -c.vy; }
-                }
-              };
-              moveAside(leftPopRef.current, 14, 360);
-              moveAside(rightPopRef.current, 412, canvas.width - 14);
-            }
-            if (autoRunRef3.current && now - lastTickRef.current > 1100) {
-              lastTickRef.current = now;
-              stepGeneration(true);
-            }
-            drawCanvas(ctx, canvas.width, canvas.height, now * 0.001, dt);
-            rafRef.current = requestAnimationFrame(loop);
-          };
+          var stage = _evoCanvasStage(canvasRef.current, {
+            LW: 800, LH: 280,
+            step: function(now, dt, reduced) {
+              if (!reduced) {
+                var moveAside = function(pop, minX, maxX) {
+                  for (var i = 0; i < pop.length; i++) {
+                    var c = pop[i];
+                    c.x += c.vx * dt;
+                    c.y += c.vy * dt;
+                    if (c.x < minX) { c.x = minX; c.vx = -c.vx; }
+                    if (c.x > maxX) { c.x = maxX; c.vx = -c.vx; }
+                    if (c.y < 16) { c.y = 16; c.vy = -c.vy; }
+                    if (c.y > 280 - 16) { c.y = 280 - 16; c.vy = -c.vy; }
+                  }
+                };
+                moveAside(leftPopRef.current, 14, 360);
+                moveAside(rightPopRef.current, 412, 800 - 14);
+              }
+              if (autoRunRef3.current && now - lastTickRef.current > 1100) {
+                lastTickRef.current = now;
+                stepGeneration(true);
+              }
+            },
+            draw: function(ctx, L, tSec, dt) { if (drawRef.current) drawRef.current(ctx, L, tSec, dt); },
+            hud: function() { return hudRef.current ? hudRef.current() : []; },
+            busy: function() { return !!autoRunRef3.current; }
+          });
+          stageRef.current = stage;
           lastTickRef.current = performance.now();
-          rafRef.current = requestAnimationFrame(loop);
-          return function() { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
-        }, []); // eslint-disable-line — RAF reads from refs
+          return function() { stageRef.current = null; if (stage) stage.dispose(); };
+        }, []); // eslint-disable-line — the loop reads from refs
+        useEffect(function() { if (stageRef.current) stageRef.current.kick(); });
 
         // Trait → color: same blue→orange gradient on both sides so divergence is visible.
         function traitColor(t) {
@@ -14779,7 +15315,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           return 'rgb(' + rr + ',' + gg + ',' + bb + ')';
         }
 
-        var drawCanvas = function(ctx, W, H, timeSec, dt) {
+        var drawCanvas = function(ctx, L, timeSec, dt) {
+          var W = L.LW, H = L.LH;
           var tSec = timeSec || 0;
           var stepDt = dt || 0.016;
           var hc = _isHighContrast();
@@ -14820,37 +15357,42 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ctx.lineTo(382, m);
             ctx.fill();
           }
-          // Labels
-          ctx.font = 'bold 11px monospace';
-          ctx.fillStyle = '#1e3a8a';
-          ctx.fillText('🏞️  COOL · WET', 16, 22);
-          ctx.fillStyle = '#92400e';
-          ctx.fillText('☀️  HOT · DRY', 396, 22);
           // Speciation & migration radial aura ripples
           if (specRipplesRef.current) specRipplesRef.current.stepAndDraw(ctx, stepDt);
-          // Bacteria/creatures on each side
+          // Creatures on each side: color and shape both carry the trait
+          // (circle below 0.35, diamond 0.35 to 0.65, triangle above 0.65).
+          var sr = _evoMinL(L, 7, 4.5), sw = _evoMinL(L, 1, 1);
           var renderSide = function(pop, wakeRgb) {
             for (var i = 0; i < pop.length; i++) {
               var c = pop[i];
               _evoDrawWakeTrail(ctx, c.x, c.y, c.vx, c.vy, wakeRgb, 14, 2.6);
               ctx.fillStyle = traitColor(c.trait);
               ctx.strokeStyle = '#1e293b';
-              ctx.lineWidth = 1;
-              ctx.beginPath();
-              ctx.arc(c.x, c.y, 7, 0, 2 * Math.PI);
+              ctx.lineWidth = sw;
+              _evoShapePath(ctx, _evoTraitClass(c.trait), c.x, c.y, sr);
               ctx.fill();
               ctx.stroke();
               var spd = Math.sqrt(c.vx * c.vx + c.vy * c.vy) || 1;
               ctx.fillStyle = '#1e293b';
-              ctx.beginPath(); ctx.arc(c.x + (c.vx / spd) * 2.2, c.y + (c.vy / spd) * 2.2, 1.0, 0, 2 * Math.PI); ctx.fill();
+              ctx.beginPath(); ctx.arc(c.x + (c.vx / spd) * sr * 0.32, c.y + (c.vy / spd) * sr * 0.32, sr * 0.15, 0, 2 * Math.PI); ctx.fill();
             }
           };
           renderSide(leftPopRef.current, '37,99,235');
           renderSide(rightPopRef.current, '217,119,6');
-          // Generation counter
-          ctx.font = 'bold 12px monospace';
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
-          ctx.fillText('Generation ' + generationRef.current, 14, H - 10);
+          // Side labels on top of the creatures, on a light plate, 12 CSS px or more.
+          var lf = _evoFontL(L, 11), pad = _evoMinL(L, 4, 3);
+          ctx.font = 'bold ' + lf + 'px monospace';
+          [['🏞️  COOL · WET', 10, '#1e3a8a'], ['☀️  HOT · DRY', 390, '#92400e']].forEach(function(lb) {
+            var tw = ctx.measureText(lb[0]).width;
+            ctx.fillStyle = 'rgba(255,255,255,0.82)';
+            ctx.fillRect(lb[1], 6, tw + pad * 2, lf * 1.35);
+            ctx.fillStyle = lb[2];
+            ctx.fillText(lb[0], lb[1] + pad, 6 + lf * 1.03);
+          });
+        };
+        drawRef.current = drawCanvas;
+        hudRef.current = function() {
+          return [{ text: __alloFill(__alloT('stem.evolab.canvas_hud_generation', 'Generation {value1}'), { value1: generationRef.current }), at: 'bottom' }];
         };
 
         // Compute live stats for the panel.
@@ -14858,11 +15400,17 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var rStats = meanStd(rightPopRef.current);
         var compat = computeCompatibility(lStats.mean, rStats.mean, lStats.std, rStats.std);
         var compatPct = Math.round(compat * 100);
+        var specCount = function(pop) { var n = [0, 0, 0]; pop.forEach(function(c) { n[_evoTraitClass(c.trait)]++; }); return n; };
+        var specL = specCount(leftPopRef.current), specR = specCount(rightPopRef.current);
+        var specShapeLine = __alloFill(__alloT('stem.evolab.key_spec_counts', 'Left: circles {value1}, diamonds {value2}, triangles {value3}. Right: circles {value4}, diamonds {value5}, triangles {value6}.'), { value1: specL[0], value2: specL[1], value3: specL[2], value4: specR[0], value5: specR[1], value6: specR[2] });
 
         // SVG history chart — both means plus the trait-overlap proxy.
+        // viewBox = measured box, so chart text is drawn at its real 12 px; each
+        // line has its own dash as well as its color.
+        var specChartRef = useRef(null), specChartW = Math.max(220, _evoUseBoxWidth(React, specChartRef, 600));
         var renderHistoryChart = function() {
           var hist = historyRef.current;
-          var W = 600, H = 160, padL = 36, padR = 12, padT = 12, padB = 24;
+          var W = specChartW, H = Math.max(160, Math.round(W * 160 / 600)), padL = 36, padR = 12, padT = 12, padB = 24;
           var xMax = Math.max(20, hist.length);
           var toX = function(i) { return padL + (i / xMax) * (W - padL - padR); };
           var toY = function(p) { return padT + (1 - p) * (H - padT - padB); };
@@ -14870,43 +15418,35 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var rPath = hist.map(function(pt, i) { return (i === 0 ? 'M ' : 'L ') + toX(i) + ' ' + toY(pt.rMean); }).join(' ');
           var cPath = hist.map(function(pt, i) { return (i === 0 ? 'M ' : 'L ') + toX(i) + ' ' + toY(pt.compat); }).join(' ');
           return h('div', { className: 'bg-white rounded-xl shadow border border-slate-300 p-3' },
-            h('div', { className: 'flex items-center justify-between mb-2' },
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
               h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, t('stem.evolab.trait_means_overlap_proxy_over_time', 'Trait Means + Overlap Proxy Over Time')),
-              h('div', { className: 'flex gap-3 text-[0.625rem]' },
-                h('span', { className: 'flex items-center gap-1' },
-                  h('span', { style: { width: 12, height: 2, backgroundColor: '#3b82f6', display: 'inline-block' } }),
-                  h('span', null, t('stem.evolab.left_mean', 'Left mean'))
-                ),
-                h('span', { className: 'flex items-center gap-1' },
-                  h('span', { style: { width: 12, height: 2, backgroundColor: '#f59e0b', display: 'inline-block' } }),
-                  h('span', null, t('stem.evolab.right_mean', 'Right mean'))
-                ),
-                h('span', { className: 'flex items-center gap-1' },
-                  h('span', { style: { width: 12, height: 2, backgroundColor: '#10b981', display: 'inline-block' } }),
-                  h('span', null, t('stem.evolab.trait_overlap_proxy', 'Overlap proxy'))
-                )
+              h('div', { className: 'flex flex-wrap gap-3 text-xs text-slate-700' },
+                h('span', { className: 'flex items-center gap-1' }, _evoLineSwatch(h, '#1d4ed8'), h('span', null, t('stem.evolab.left_mean', 'Left mean'))),
+                h('span', { className: 'flex items-center gap-1' }, _evoLineSwatch(h, '#b45309', '6 3'), h('span', null, t('stem.evolab.right_mean', 'Right mean'))),
+                h('span', { className: 'flex items-center gap-1' }, _evoLineSwatch(h, '#047857', '2 3'), h('span', null, t('stem.evolab.trait_overlap_proxy', 'Overlap proxy')))
               )
             ),
             h('svg', {
+              ref: specChartRef,
               viewBox: '0 0 ' + W + ' ' + H,
               className: 'w-full',
               role: 'img',
               'aria-label': __alloFill(__alloT('stem.evolab.a11y_two_trait_means_and_a_trait_overlap_proxy_over', 'Two trait means and a trait-overlap proxy over generations. The proxy is currently {value1} percent.'), { value1: compatPct })},
               h('rect', { x: 0, y: 0, width: W, height: H, fill: '#f8fafc' }),
-              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#94a3b8' }),
-              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#94a3b8' }),
+              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#64748b' }),
+              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#64748b' }),
               // Arbitrary teaching milestone at 0.3 overlap; not a species boundary
               h('line', { x1: padL, y1: toY(0.3), x2: W - padR, y2: toY(0.3), stroke: '#dc2626', strokeDasharray: '4,2', strokeWidth: 1 }),
-              h('text', { x: W - padR - 110, y: toY(0.3) - 4, fontSize: '9', fill: '#dc2626' }, t('stem.evolab.trait_divergence_milestone_30', 'teaching milestone (30%)')),
-              h('text', { x: 4, y: toY(1) + 4, fontSize: '10', fill: '#475569' }, '1.0'),
-              h('text', { x: 4, y: toY(0.5) + 4, fontSize: '10', fill: '#475569' }, '0.5'),
-              h('text', { x: 4, y: toY(0) + 4, fontSize: '10', fill: '#475569' }, '0.0'),
-              hist.length > 1 && h('path', { d: lPath, stroke: '#3b82f6', strokeWidth: 2, fill: 'none' }),
-              hist.length > 1 && h('path', { d: rPath, stroke: '#f59e0b', strokeWidth: 2, fill: 'none' }),
-              hist.length > 1 && h('path', { d: cPath, stroke: '#10b981', strokeWidth: 2.4, fill: 'none' }),
-              hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].lMean), '#3b82f6', 'spec-l'),
-              hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].rMean), '#f59e0b', 'spec-r'),
-              hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].compat), '#10b981', 'spec-c')
+              h('text', { x: W - padR, y: toY(0.3) - 4, fontSize: '12', fill: '#b91c1c', textAnchor: 'end' }, t('stem.evolab.trait_divergence_milestone_30', 'teaching milestone (30%)')),
+              h('text', { x: 4, y: toY(1) + 4, fontSize: '12', fill: '#475569' }, '1.0'),
+              h('text', { x: 4, y: toY(0.5) + 4, fontSize: '12', fill: '#475569' }, '0.5'),
+              h('text', { x: 4, y: toY(0) + 4, fontSize: '12', fill: '#475569' }, '0.0'),
+              hist.length > 1 && h('path', { d: lPath, stroke: '#1d4ed8', strokeWidth: 2, fill: 'none' }),
+              hist.length > 1 && h('path', { d: rPath, stroke: '#b45309', strokeWidth: 2, strokeDasharray: '6 3', fill: 'none' }),
+              hist.length > 1 && h('path', { d: cPath, stroke: '#047857', strokeWidth: 2.4, strokeDasharray: '2 3', fill: 'none' }),
+              hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].lMean), '#1d4ed8', 'spec-l'),
+              hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].rMean), '#b45309', 'spec-r'),
+              hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].compat), '#047857', 'spec-c')
             )
           );
         };
@@ -15013,7 +15553,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 className: 'w-full block',
                 tabIndex: 0,
                 role: 'img',
-                'aria-label': __alloFill(__alloT('stem.evolab.a11y_two_populations_separated_by_a_barrier_left_mea', 'Two populations separated by a barrier. Left mean {value1}, right mean {value2}. Trait-overlap proxy {value3} percent.'), { value1: lStats.mean.toFixed(2), value2: rStats.mean.toFixed(2), value3: compatPct })})
+                'aria-label': __alloFill(__alloT('stem.evolab.a11y_two_populations_separated_by_a_barrier_left_mea', 'Two populations separated by a barrier. Left mean {value1}, right mean {value2}. Trait-overlap proxy {value3} percent.'), { value1: lStats.mean.toFixed(2), value2: rStats.mean.toFixed(2), value3: compatPct }) + ' ' + specShapeLine }),
+              h(EvoCanvasKey, { R: React, id: 'speciation', summary: specShapeLine, items: [
+                { kind: 'circle', fill: traitColor(0.15), label: __alloT('stem.evolab.key_trait_low', 'Trait below 0.35') },
+                { kind: 'diamond', fill: traitColor(0.5), label: __alloT('stem.evolab.key_trait_mid', 'Trait 0.35 to 0.65') },
+                { kind: 'triangle', fill: traitColor(0.85), label: __alloT('stem.evolab.key_trait_high', 'Trait above 0.65') },
+                { kind: 'none', label: __alloT('stem.evolab.key_spec_color', 'Color runs from blue (0) to orange (1).') }
+              ] })
             ),
             // History chart
             renderHistoryChart(),
@@ -15400,50 +15946,46 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           return 'both';
         };
 
+        // World 800 x 280; see _evoCanvasStage for sizing and reduced motion.
+        var drawRef = useRef(null), hudRef = useRef(null), stageRef = useRef(null);
         useEffect(function() {
-          var canvas = canvasRef.current;
-          if (!canvas) return;
-          var ctx = canvas.getContext('2d');
-          if (!ctx) return; // no 2D context (headless/jsdom): skip the draw loop
-          var lastT = performance.now();
-          var loop = function(now) {
-            if (typeof document !== 'undefined' && document.hidden) {
-              lastT = now;
-              rafRef.current = requestAnimationFrame(loop);
-              return;
-            }
-            var dt = Math.min(0.05, (now - lastT) / 1000);
-            lastT = now;
-            if (!_prefersReducedMotion) {
-              var move = function(pop) {
-                for (var i = 0; i < pop.length; i++) {
-                  var c = pop[i];
-                  // Faster individuals move more — visualizes the trait.
-                  var spdMul = 0.6 + c.speed * 1.4;
-                  c.x += c.vx * dt * spdMul;
-                  c.y += c.vy * dt * spdMul;
-                  if (c.x < 12) { c.x = 12; c.vx = -c.vx; }
-                  if (c.x > canvas.width - 12) { c.x = canvas.width - 12; c.vx = -c.vx; }
-                  if (c.y < 12) { c.y = 12; c.vy = -c.vy; }
-                  if (c.y > canvas.height - 12) { c.y = canvas.height - 12; c.vy = -c.vy; }
-                }
-              };
-              move(predRef.current);
-              move(preyRef.current);
-            }
-            if (autoRunRef4.current && now - lastTickRef.current > 1300) {
-              lastTickRef.current = now;
-              stepGeneration(true);
-            }
-            drawCanvas(ctx, canvas.width, canvas.height, now * 0.001, dt);
-            rafRef.current = requestAnimationFrame(loop);
-          };
+          var stage = _evoCanvasStage(canvasRef.current, {
+            LW: 800, LH: 280,
+            step: function(now, dt, reduced) {
+              if (!reduced) {
+                var move = function(pop) {
+                  for (var i = 0; i < pop.length; i++) {
+                    var c = pop[i];
+                    // Faster individuals move more — visualizes the trait.
+                    var spdMul = 0.6 + c.speed * 1.4;
+                    c.x += c.vx * dt * spdMul;
+                    c.y += c.vy * dt * spdMul;
+                    if (c.x < 12) { c.x = 12; c.vx = -c.vx; }
+                    if (c.x > 800 - 12) { c.x = 800 - 12; c.vx = -c.vx; }
+                    if (c.y < 12) { c.y = 12; c.vy = -c.vy; }
+                    if (c.y > 280 - 12) { c.y = 280 - 12; c.vy = -c.vy; }
+                  }
+                };
+                move(predRef.current);
+                move(preyRef.current);
+              }
+              if (autoRunRef4.current && now - lastTickRef.current > 1300) {
+                lastTickRef.current = now;
+                stepGeneration(true);
+              }
+            },
+            draw: function(ctx, L, tSec, dt) { if (drawRef.current) drawRef.current(ctx, L, tSec, dt); },
+            hud: function() { return hudRef.current ? hudRef.current() : []; },
+            busy: function() { return !!autoRunRef4.current; }
+          });
+          stageRef.current = stage;
           lastTickRef.current = performance.now();
-          rafRef.current = requestAnimationFrame(loop);
-          return function() { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
-        }, []); // eslint-disable-line — RAF reads from refs
+          return function() { stageRef.current = null; if (stage) stage.dispose(); };
+        }, []); // eslint-disable-line — the loop reads from refs
+        useEffect(function() { if (stageRef.current) stageRef.current.kick(); });
 
-        var drawCanvas = function(ctx, W, H, timeSec, dt) {
+        var drawCanvas = function(ctx, L, timeSec, dt) {
+          var W = L.LW, H = L.LH;
           var tSec = timeSec || 0;
           var stepDt = dt || 0.016;
           var hc = _isHighContrast();
@@ -15467,6 +16009,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           // Adaptation & reproduction aura ripples
           if (coevoRipplesRef.current) coevoRipplesRef.current.stepAndDraw(ctx, stepDt);
           // Render prey first (under), then predators (over) with speed-scaled sprint wakes
+          // Prey are circles, predators triangles pointing where they run, so the
+          // two populations differ by shape as well as by color.
+          var zoom = _evoMinL(L, 1, 0.6);
           var prey = preyRef.current;
           for (var i = 0; i < prey.length; i++) {
             var py = prey[i];
@@ -15476,9 +16021,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             var bs = Math.round(lerp(180, 30, py.speed));
             ctx.fillStyle = 'rgb(' + bs + ',' + (bs + 30) + ',220)';
             ctx.strokeStyle = '#1e3a8a';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.arc(py.x, py.y, 5 + py.speed * 3, 0, 2 * Math.PI);
+            ctx.lineWidth = _evoMinL(L, 1, 1);
+            _evoShapePath(ctx, 0, py.x, py.y, (5 + py.speed * 3) * zoom);
             ctx.fill();
             ctx.stroke();
           }
@@ -15488,26 +16032,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             var predSpdMul = 0.6 + pd.speed * 1.4;
             _evoDrawWakeTrail(ctx, pd.x, pd.y, pd.vx * predSpdMul, pd.vy * predSpdMul, '220,38,38', 14 + pd.speed * 18, 2.6 + pd.speed * 1.8);
             var ps = Math.round(lerp(220, 80, pd.speed));
-            var pr = 6 + pd.speed * 4;
+            var pr = (6 + pd.speed * 4) * zoom;
             ctx.fillStyle = 'rgb(' + ps + ',60,60)';
             ctx.strokeStyle = '#7f1d1d';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.arc(pd.x, pd.y, pr, 0, 2 * Math.PI);
+            ctx.lineWidth = _evoMinL(L, 1.5, 1.2);
+            _evoShapePath(ctx, 2, pd.x, pd.y, pr, Math.atan2(pd.vy, pd.vx));
             ctx.fill();
             ctx.stroke();
-            if (!hc && typeof ctx.createRadialGradient === 'function') {
-              var pSheen = ctx.createRadialGradient(pd.x - pr * 0.3, pd.y - pr * 0.3, 0.5, pd.x - pr * 0.3, pd.y - pr * 0.3, pr * 0.75);
-              pSheen.addColorStop(0, 'rgba(255,255,255,0.26)');
-              pSheen.addColorStop(1, 'rgba(255,255,255,0)');
-              ctx.fillStyle = pSheen;
-              ctx.beginPath(); ctx.arc(pd.x, pd.y, pr, 0, 2 * Math.PI); ctx.fill();
-            }
           }
-          // Watermark
-          ctx.font = 'bold 12px monospace';
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
-          ctx.fillText('Generation ' + generationRef.current + '  ·  🟥 ' + preds.length + ' pred  ·  🟦 ' + prey.length + ' prey', 12, H - 10);
+        };
+        drawRef.current = drawCanvas;
+        hudRef.current = function() {
+          return [{ text: __alloFill(__alloT('stem.evolab.canvas_hud_coevo', 'Generation {value1} · ▲ {value2} predators · ● {value3} prey'), { value1: generationRef.current, value2: predRef.current.length, value3: preyRef.current.length }), at: 'bottom' }];
         };
 
         // Live stats
@@ -15558,44 +16094,41 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         };
 
         // SVG history chart of both means + capture rate.
+        // viewBox = measured box (text at its real 12 px); prey line dashed.
+        var coChartRef = useRef(null), coChartW = Math.max(220, _evoUseBoxWidth(React, coChartRef, 600));
         var renderHistoryChart = function() {
           var hist = historyRef.current;
-          var W = 600, H = 180, padL = 36, padR = 12, padT = 12, padB = 24;
+          var W = coChartW, H = Math.max(170, Math.round(W * 180 / 600)), padL = 36, padR = 12, padT = 12, padB = 24;
           var xMax = Math.max(20, hist.length);
           var toX = function(i) { return padL + (i / xMax) * (W - padL - padR); };
           var toY = function(p) { return padT + (1 - p) * (H - padT - padB); };
           var predPath = hist.map(function(pt, i) { return (i === 0 ? 'M ' : 'L ') + toX(i) + ' ' + toY(pt.predMean); }).join(' ');
           var preyPath = hist.map(function(pt, i) { return (i === 0 ? 'M ' : 'L ') + toX(i) + ' ' + toY(pt.preyMean); }).join(' ');
           return h('div', { className: 'bg-white rounded-xl shadow border border-slate-300 p-3' },
-            h('div', { className: 'flex items-center justify-between mb-2' },
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
               h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, t('stem.evolab.speed_coevolution_over_time', '📊 Speed Coevolution Over Time')),
-              h('div', { className: 'flex gap-3 text-[0.625rem]' },
-                h('span', { className: 'flex items-center gap-1' },
-                  h('span', { style: { width: 12, height: 2, backgroundColor: '#dc2626', display: 'inline-block' } }),
-                  h('span', null, t('stem.evolab.predator_speed', 'Predator speed'))
-                ),
-                h('span', { className: 'flex items-center gap-1' },
-                  h('span', { style: { width: 12, height: 2, backgroundColor: '#3b82f6', display: 'inline-block' } }),
-                  h('span', null, t('stem.evolab.prey_speed', 'Prey speed'))
-                )
+              h('div', { className: 'flex flex-wrap gap-3 text-xs text-slate-700' },
+                h('span', { className: 'flex items-center gap-1' }, _evoLineSwatch(h, '#dc2626'), h('span', null, t('stem.evolab.predator_speed', 'Predator speed'))),
+                h('span', { className: 'flex items-center gap-1' }, _evoLineSwatch(h, '#1d4ed8', '6 3'), h('span', null, t('stem.evolab.prey_speed', 'Prey speed')))
               )
             ),
             h('svg', {
+              ref: coChartRef,
               viewBox: '0 0 ' + W + ' ' + H,
               className: 'w-full',
               role: 'img',
               'aria-label': __alloFill(__alloT('stem.evolab.a11y_predator_and_prey_mean_speeds_over_generations', 'Predator and prey mean speeds over generations. Currently predator {value1}, prey {value2}.'), { value1: predMean.toFixed(2), value2: preyMean.toFixed(2) })},
               h('rect', { x: 0, y: 0, width: W, height: H, fill: '#f8fafc' }),
-              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#94a3b8' }),
-              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#94a3b8' }),
-              h('text', { x: 4, y: toY(1) + 4, fontSize: '10', fill: '#475569' }, '1.0'),
-              h('text', { x: 4, y: toY(0.5) + 4, fontSize: '10', fill: '#475569' }, '0.5'),
-              h('text', { x: 4, y: toY(0) + 4, fontSize: '10', fill: '#475569' }, '0.0'),
+              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#64748b' }),
+              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#64748b' }),
+              h('text', { x: 4, y: toY(1) + 4, fontSize: '12', fill: '#475569' }, '1.0'),
+              h('text', { x: 4, y: toY(0.5) + 4, fontSize: '12', fill: '#475569' }, '0.5'),
+              h('text', { x: 4, y: toY(0) + 4, fontSize: '12', fill: '#475569' }, '0.0'),
               hist.map(function(pt, i) { return pt.crash ? h('rect', { key: 'c' + i, x: toX(i) - (toX(1) - toX(0)) / 2, y: padT, width: Math.max(1, toX(1) - toX(0)), height: H - padT - padB, fill: 'rgba(14,165,233,0.14)' }) : null; }),
               hist.length > 1 && h('path', { d: predPath, stroke: '#dc2626', strokeWidth: 2, fill: 'none' }),
-              hist.length > 1 && h('path', { d: preyPath, stroke: '#3b82f6', strokeWidth: 2, fill: 'none' }),
+              hist.length > 1 && h('path', { d: preyPath, stroke: '#1d4ed8', strokeWidth: 2, strokeDasharray: '6 3', fill: 'none' }),
               hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].predMean), '#dc2626', 'coevo-pred'),
-              hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].preyMean), '#3b82f6', 'coevo-prey')
+              hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].preyMean), '#1d4ed8', 'coevo-prey')
             )
           );
         };
@@ -15651,7 +16184,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 className: 'w-full block',
                 tabIndex: 0,
                 role: 'img',
-                'aria-label': __alloFill(__alloT('stem.evolab.a11y_predator_prey_simulation_red_predators_chasing', 'Predator-prey simulation. {value1} red predators chasing {value2} blue prey. Mean predator speed {value3}, prey {value4}.'), { value1: predRef.current.length, value2: preyRef.current.length, value3: predMean.toFixed(2), value4: preyMean.toFixed(2) })})
+                'aria-label': __alloFill(__alloT('stem.evolab.a11y_predator_prey_simulation_red_predators_chasing', 'Predator-prey simulation. {value1} red predators chasing {value2} blue prey. Mean predator speed {value3}, prey {value4}.'), { value1: predRef.current.length, value2: preyRef.current.length, value3: predMean.toFixed(2), value4: preyMean.toFixed(2) }) + ' ' + __alloT('stem.evolab.a11y_coevo_shapes', 'Predators are drawn as triangles, prey as circles.') }),
+              h(EvoCanvasKey, { R: React, id: 'coevolution', items: [
+                { kind: 'triangle', fill: 'rgb(150,60,60)', stroke: '#7f1d1d', label: __alloFill(__alloT('stem.evolab.key_coevo_pred', 'Predator ({value1})'), { value1: predRef.current.length }) },
+                { kind: 'circle', fill: 'rgb(105,135,220)', stroke: '#1e3a8a', label: __alloFill(__alloT('stem.evolab.key_coevo_prey', 'Prey ({value1})'), { value1: preyRef.current.length }) },
+                { kind: 'none', label: __alloT('stem.evolab.key_coevo_speed', 'Bigger and darker = faster.') }
+              ] })
             ),
             renderHistoryChart(),
             h(DataTable, { title: t('stem.evolab.dt_coevo_title', 'Speeds, gap and capture rate by generation'), heading: 'text-red-800', rows: historyRef.current, columns: [{ key: 'gen', label: t('stem.evolab.col_generation', 'Generation') }, { key: 'predMean', label: t('stem.evolab.col_predator_speed', 'Predator speed'), digits: 3 }, { key: 'preyMean', label: t('stem.evolab.col_prey_speed', 'Prey speed'), digits: 3 }, { key: 'gap', label: t('stem.evolab.col_gap', 'Gap'), digits: 3 }, { key: 'capture', label: t('stem.evolab.col_capture_rate', 'Capture rate'), digits: 2 }, { key: 'crash', label: t('stem.evolab.col_predator_crash', 'Predator crash'), bool: true }] }),
@@ -16397,65 +16935,54 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           announce(__alloFill(__alloT('stem.evolab.sr_trial_started', 'Warming trial started: temperature rises {value1} per generation from 0.50 to 0.90.'), { value1: tr.rate.toFixed(3) }));
         };
 
-        if (popRef.current.length === 0) initPopulation();
+        // Init once, like the antibiotic dish: a population wiped out to the last
+        // creature must STAY extinct (banner, stats, trial result) until Reset or a
+        // new trial. Re-initialising whenever the list was empty silently refilled it.
+        var climInitRef = useRef(false);
+        if (!climInitRef.current) { climInitRef.current = true; if (popRef.current.length === 0) initPopulation(); }
 
         // RAF loop: bouncing motion + auto-run tick (~1 generation per second).
+        // World 800 x 280; see _evoCanvasStage for sizing and reduced motion.
+        var drawRef = useRef(null), hudRef = useRef(null), stageRef = useRef(null);
         useEffect(function() {
-          var canvas = canvasRef.current;
-          if (!canvas) return;
-          var ctx = canvas.getContext('2d');
-          if (!ctx) return; // no 2D context (headless/jsdom): skip the draw loop
-          var lastT = performance.now();
-          var loop = function(now) {
-            if (typeof document !== 'undefined' && document.hidden) {
-              lastT = now;
-              rafRef.current = requestAnimationFrame(loop);
-              return;
-            }
-            var dt = Math.min(0.05, (now - lastT) / 1000);
-            lastT = now;
-            if (!_prefersReducedMotion && !extinctRef.current) {
-              var pop = popRef.current;
-              for (var i = 0; i < pop.length; i++) {
-                var c = pop[i];
-                c.x += c.vx * dt;
-                c.y += c.vy * dt;
-                if (c.x < 12) { c.x = 12; c.vx = -c.vx; }
-                if (c.x > canvas.width - 12) { c.x = canvas.width - 12; c.vx = -c.vx; }
-                if (c.y < 12) { c.y = 12; c.vy = -c.vy; }
-                if (c.y > canvas.height - 12) { c.y = canvas.height - 12; c.vy = -c.vy; }
+          var stage = _evoCanvasStage(canvasRef.current, {
+            LW: 800, LH: 280,
+            step: function(now, dt, reduced) {
+              if (!reduced && !extinctRef.current) {
+                var pop = popRef.current;
+                for (var i = 0; i < pop.length; i++) {
+                  var c = pop[i];
+                  c.x += c.vx * dt;
+                  c.y += c.vy * dt;
+                  if (c.x < 12) { c.x = 12; c.vx = -c.vx; }
+                  if (c.x > 800 - 12) { c.x = 800 - 12; c.vx = -c.vx; }
+                  if (c.y < 12) { c.y = 12; c.vy = -c.vy; }
+                  if (c.y > 280 - 12) { c.y = 280 - 12; c.vy = -c.vy; }
+                }
               }
-            }
-            if (autoRunRef.current && now - lastTickRef.current > 900) {
-              lastTickRef.current = now;
-              stepGeneration();
-            }
-            drawCanvas(ctx, canvas.width, canvas.height, now * 0.001, dt);
-            rafRef.current = requestAnimationFrame(loop);
-          };
+              if (autoRunRef.current && now - lastTickRef.current > 900) {
+                lastTickRef.current = now;
+                stepGeneration();
+              }
+            },
+            draw: function(ctx, L, tSec, dt) { if (drawRef.current) drawRef.current(ctx, L, tSec, dt); },
+            hud: function() { return hudRef.current ? hudRef.current() : []; },
+            busy: function() { return !!autoRunRef.current; }
+          });
+          stageRef.current = stage;
           lastTickRef.current = performance.now();
-          rafRef.current = requestAnimationFrame(loop);
-          return function() { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
-        }, []); // eslint-disable-line — RAF reads from refs
+          return function() { stageRef.current = null; if (stage) stage.dispose(); };
+        }, []); // eslint-disable-line — the loop reads from refs
+        useEffect(function() { if (stageRef.current) stageRef.current.kick(); });
 
-        // Tolerance → color: same scheme as the temperature scale itself.
-        // Cold-tolerant (high tolerance, ~1.0) = blue; warm-tolerant (~0.0) = red.
-        // So creatures whose color matches the background are "in their zone."
-        function tempColor(t) {
-          // t=0 (warm) → red, t=1 (cold) → blue
-          var rr = Math.round(lerp(220, 56, t));
-          var gg = Math.round(lerp(60, 122, t));
-          var bb = Math.round(lerp(35, 220, t));
-          return 'rgb(' + rr + ',' + gg + ',' + bb + ')';
-        }
-
-        var drawCanvas = function(ctx, W, H, timeSec, dt) {
+        var drawCanvas = function(ctx, L, timeSec, dt) {
+          var W = L.LW, H = L.LH;
           var tSec = timeSec || 0;
           var stepDt = dt || 0.016;
           var hc = _isHighContrast();
           var temp = temperatureRef.current;
           // Background gradient — top is "sky" tinted by current temp, bottom is "ground"
-          var bgColor = tempColor(1 - temp); // invert: hot bg = red, cold bg = blue
+          var bgColor = _evoClimateInk(temp); // hot sky = red, cool sky = blue
           if (typeof ctx.createLinearGradient === 'function') {
             var grad = ctx.createLinearGradient(0, 0, 0, H);
             // Lighten the bg color for the top
@@ -16480,56 +17007,73 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           ctx.lineTo(W, H * 0.7);
           ctx.stroke();
           if (climRipplesRef.current) climRipplesRef.current.stepAndDraw(ctx, stepDt);
-          // Render creatures — color them by their tolerance trait
+          // Render creatures — color = the temperature each one's tolerance is built
+          // for (same scale as the sky), so a creature in its comfort zone matches the
+          // sky. Stressed ones (more than 0.20 off) get a yellow outline and a "!".
           var pop = popRef.current;
+          var kr = _evoMinL(L, 7, 4.5), bang = _evoFontL(L, 12);
           for (var i = 0; i < pop.length; i++) {
             var c = pop[i];
             var d = Math.abs(c.tolerance - temp);
             var stressed = d > 0.2;
             _evoDrawWakeTrail(ctx, c.x, c.y, c.vx, c.vy, stressed ? '254,240,138' : '226,232,240', 13, 2.4);
             if (stressed && !hc && !_prefersReducedMotion) {
-              var pulseR = 10 + 3.2 * Math.sin(tSec * 4.5 + i);
+              var pulseR = kr * 1.45 + 3.2 * Math.sin(tSec * 4.5 + i);
               ctx.strokeStyle = 'rgba(254, 240, 138, 0.42)';
               ctx.lineWidth = 1.4;
               ctx.beginPath();
               ctx.arc(c.x, c.y, pulseR, 0, 2 * Math.PI);
               ctx.stroke();
             }
-            ctx.fillStyle = tempColor(c.tolerance);
+            ctx.fillStyle = _evoClimateInk(c.tolerance);
             ctx.strokeStyle = stressed ? '#fef08a' : '#0f172a';
-            ctx.lineWidth = stressed ? 2 : 1;
+            ctx.lineWidth = _evoMinL(L, stressed ? 2 : 1, stressed ? 1.5 : 1);
             ctx.beginPath();
-            ctx.arc(c.x, c.y, 7, 0, 2 * Math.PI);
+            ctx.arc(c.x, c.y, kr, 0, 2 * Math.PI);
             ctx.fill();
             ctx.stroke();
-            // Stressed indicator: small "!" above
+            // Stressed indicator: "!" above, dark-edged so it reads on any sky
             if (stressed) {
+              ctx.font = 'bold ' + bang + 'px monospace';
+              ctx.textAlign = 'center';
+              ctx.lineWidth = _evoMinL(L, 3, 2.5);
+              ctx.strokeStyle = '#0f172a';
+              var by = c.y - kr - 3 - bang * 0.8 < 0 ? c.y + kr + 3 + bang * 0.8 : c.y - kr - 3; // below when the top edge would cut it
+              ctx.strokeText('!', c.x, by);
               ctx.fillStyle = '#fef08a';
-              ctx.font = 'bold 10px monospace';
-              ctx.fillText('!', c.x - 2, c.y - 12);
+              ctx.fillText('!', c.x, by);
+              ctx.textAlign = 'left';
             }
           }
-          // Watermark — gen + temp
-          ctx.font = 'bold 12px monospace';
-          ctx.fillStyle = 'rgba(255,255,255,0.85)';
-          ctx.fillText('Gen ' + generation + '  ·  Temp ' + temp.toFixed(2) + '  ·  Pop ' + pop.length, 14, H - 12);
           if (extinctRef.current) {
-            ctx.fillStyle = 'rgba(220, 38, 38, 0.9)';
-            ctx.fillRect(W / 2 - 130, H / 2 - 36, 260, 72);
+            var f1 = _evoFontL(L, 18), f2 = _evoFontL(L, 11), t1 = '💀  EXTINCTION  💀', t2 = 'Climate changed too fast';
+            ctx.font = 'bold ' + f1 + 'px sans-serif'; var w1 = ctx.measureText(t1).width;
+            ctx.font = 'bold ' + f2 + 'px sans-serif'; var w2 = ctx.measureText(t2).width;
+            var bw = Math.min(W - 16, Math.max(260, w1, w2) + _evoMinL(L, 24, 16)), bh = Math.max(72, f1 + f2 + _evoMinL(L, 30, 18));
+            ctx.fillStyle = '#b91c1c';
+            ctx.fillRect(W / 2 - bw / 2, H / 2 - bh / 2, bw, bh);
             ctx.fillStyle = 'white';
-            ctx.font = 'bold 18px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('💀  EXTINCTION  💀', W / 2, H / 2 - 6);
-            ctx.font = 'bold 11px sans-serif';
-            ctx.fillText('Climate changed too fast', W / 2, H / 2 + 14);
+            ctx.font = 'bold ' + f1 + 'px sans-serif';
+            ctx.fillText(t1, W / 2, H / 2 - bh / 2 + (bh - f1 - f2) / 3 + f1 * 0.85);
+            ctx.font = 'bold ' + f2 + 'px sans-serif';
+            ctx.fillText(t2, W / 2, H / 2 + bh / 2 - (bh - f1 - f2) / 3 - f2 * 0.15);
             ctx.textAlign = 'left';
           }
         };
+        drawRef.current = drawCanvas;
+        // Generation, temperature and head count, drawn by the stage. Reads the refs, so
+        // the count no longer freezes at the mount-time generation.
+        hudRef.current = function() {
+          return [{ text: __alloFill(__alloT('stem.evolab.canvas_hud_climate', 'Gen {value1} · Temp {value2} · Pop {value3}'), { value1: generationRef.current, value2: temperatureRef.current.toFixed(2), value3: popRef.current.length }), at: 'bottom' }];
+        };
 
-        // History line chart: temperature track + population mean tolerance
+        // History line chart: temperature track + population mean tolerance.
+        // viewBox = measured box (text at its real 12 px); lines differ by dash too.
+        var climChartRef = useRef(null), climChartW = Math.max(220, _evoUseBoxWidth(React, climChartRef, 600));
         var renderChart = function() {
           var hist = historyRef.current;
-          var W = 600, H = 180, padL = 36, padR = 12, padT = 12, padB = 24;
+          var W = climChartW, H = Math.max(170, Math.round(W * 180 / 600)), padL = 36, padR = 12, padT = 12, padB = 24;
           var xMax = Math.max(40, hist.length);
           var toX = function(i) { return padL + (i / xMax) * (W - padL - padR); };
           var toY = function(p) { return padT + (1 - p) * (H - padT - padB); };
@@ -16538,39 +17082,30 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           // Population size: separate scaling
           var popPath = hist.map(function(pt, i) { return (i === 0 ? 'M ' : 'L ') + toX(i) + ' ' + toY(pt.popSize / POP_CAP); }).join(' ');
           return h('div', { className: 'bg-white rounded-xl shadow border border-slate-300 p-3' },
-            h('div', { className: 'flex items-center justify-between mb-2' },
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
               h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, t('stem.evolab.temperature_tolerance_population', 'Temperature, Tolerance, & Population')),
-              h('div', { className: 'flex gap-3 text-[0.625rem]' },
-                h('span', { className: 'flex items-center gap-1' },
-                  h('span', { style: { width: 12, height: 2, backgroundColor: '#dc2626', display: 'inline-block' } }),
-                  h('span', null, t('stem.evolab.temp', 'Temp'))
-                ),
-                h('span', { className: 'flex items-center gap-1' },
-                  h('span', { style: { width: 12, height: 2, backgroundColor: '#3b82f6', display: 'inline-block' } }),
-                  h('span', null, t('stem.evolab.tolerance_mean', 'Tolerance mean'))
-                ),
-                h('span', { className: 'flex items-center gap-1' },
-                  h('span', { style: { width: 12, height: 2, backgroundColor: '#10b981', display: 'inline-block' } }),
-                  h('span', null, t('stem.evolab.pop_size', 'Pop size'))
-                )
+              h('div', { className: 'flex flex-wrap gap-3 text-xs text-slate-700' },
+                h('span', { className: 'flex items-center gap-1' }, _evoLineSwatch(h, '#dc2626'), h('span', null, t('stem.evolab.temp', 'Temp'))),
+                h('span', { className: 'flex items-center gap-1' }, _evoLineSwatch(h, '#1d4ed8', '6 3'), h('span', null, t('stem.evolab.tolerance_mean', 'Tolerance mean'))),
+                h('span', { className: 'flex items-center gap-1' }, _evoLineSwatch(h, '#047857', '2 3'), h('span', null, t('stem.evolab.pop_size', 'Pop size')))
               )
             ),
-            h('svg', { viewBox: '0 0 ' + W + ' ' + H, className: 'w-full', role: 'img', 'aria-label': t('stem.evolab.temperature_mean_tolerance_and_populat', 'Temperature, mean tolerance, and population size over generations.') },
+            h('svg', { ref: climChartRef, viewBox: '0 0 ' + W + ' ' + H, className: 'w-full', role: 'img', 'aria-label': t('stem.evolab.temperature_mean_tolerance_and_populat', 'Temperature, mean tolerance, and population size over generations.') },
               h('rect', { x: 0, y: 0, width: W, height: H, fill: '#f8fafc' }),
-              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#94a3b8' }),
-              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#94a3b8' }),
+              h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#64748b' }),
+              h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#64748b' }),
               h('line', { x1: padL, y1: toY(0.5), x2: W - padR, y2: toY(0.5), stroke: '#cbd5e1', strokeDasharray: '3,3' }),
-              h('text', { x: 4, y: toY(1) + 4, fontSize: '10', fill: '#475569' }, '1.0'),
-              h('text', { x: 4, y: toY(0.5) + 4, fontSize: '10', fill: '#475569' }, '0.5'),
-              h('text', { x: 4, y: toY(0) + 4, fontSize: '10', fill: '#475569' }, '0.0'),
+              h('text', { x: 4, y: toY(1) + 4, fontSize: '12', fill: '#475569' }, '1.0'),
+              h('text', { x: 4, y: toY(0.5) + 4, fontSize: '12', fill: '#475569' }, '0.5'),
+              h('text', { x: 4, y: toY(0) + 4, fontSize: '12', fill: '#475569' }, '0.0'),
               hist.length > 1 && h('path', { d: tempPath, stroke: '#dc2626', strokeWidth: 2.4, fill: 'none' }),
-              hist.length > 1 && h('path', { d: meanPath, stroke: '#3b82f6', strokeWidth: 2, fill: 'none' }),
-              hist.length > 1 && h('path', { d: popPath, stroke: '#10b981', strokeWidth: 1.5, strokeDasharray: '3,2', fill: 'none' }),
+              hist.length > 1 && h('path', { d: meanPath, stroke: '#1d4ed8', strokeWidth: 2, strokeDasharray: '6 3', fill: 'none' }),
+              hist.length > 1 && h('path', { d: popPath, stroke: '#047857', strokeWidth: 2, strokeDasharray: '2 3', fill: 'none' }),
               hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].temp), '#dc2626', 'clim-temp'),
-              hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].mean), '#3b82f6', 'clim-mean'),
-              hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].popSize / POP_CAP), '#10b981', 'clim-pop')
+              hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].mean), '#1d4ed8', 'clim-mean'),
+              hist.length > 0 && _evoSvgBeacon(h, toX(hist.length - 1), toY(hist[hist.length - 1].popSize / POP_CAP), '#047857', 'clim-pop')
             ),
-            h('div', { className: 'text-[0.625rem] text-slate-600 mt-1' }, t('stem.evolab.when_temperature_red_and_tolerance_mea', 'When temperature (red) and tolerance mean (blue) move together, the population is adapting. When they DIVERGE, the population is in trouble.'))
+            h('div', { className: 'text-xs text-slate-600 mt-1' }, t('stem.evolab.when_temperature_red_and_tolerance_mea', 'When temperature (red) and tolerance mean (blue) move together, the population is adapting. When they DIVERGE, the population is in trouble.'))
           );
         };
 
@@ -16605,6 +17140,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           );
         };
         var stressed = pop.filter(function(c) { return Math.abs(c.tolerance - temperature) > 0.2; }).length;
+        var climStressLine = __alloFill(__alloT('stem.evolab.key_clim_counts', 'Now: {value1} of {value2} stressed.'), { value1: stressed, value2: pop.length });
 
         var climateOutcome = function() {
           if (!trial || trial.status === 'running' || !historyRef.current.length) return null;
@@ -16704,8 +17240,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 className: 'w-full block',
                 tabIndex: 0,
                 role: 'img',
-                'aria-label': __alloFill(__alloT('stem.evolab.a11y_climate_landscape', 'Climate landscape with {value1} creatures. Temperature {value2}. Mean tolerance {value3}.'), { value1: pop.length, value2: temperature.toFixed(2), value3: mean.toFixed(2) }) + (extinct ? ' ' + __alloT('stem.evolab.a11y_extinction_occurred', 'EXTINCTION OCCURRED.') : '')
-              })
+                'aria-label': __alloFill(__alloT('stem.evolab.a11y_climate_landscape', 'Climate landscape with {value1} creatures. Temperature {value2}. Mean tolerance {value3}.'), { value1: pop.length, value2: temperature.toFixed(2), value3: mean.toFixed(2) }) + (extinct ? ' ' + __alloT('stem.evolab.a11y_extinction_occurred', 'EXTINCTION OCCURRED.') : '') + ' ' + climStressLine
+              }),
+              h(EvoCanvasKey, { R: React, id: 'climate', summary: climStressLine, items: [
+                { kind: 'circle', fill: _evoClimateInk(0.9), stroke: '#0f172a', label: __alloT('stem.evolab.key_clim_hot', 'Built for heat') },
+                { kind: 'circle', fill: _evoClimateInk(0.1), stroke: '#0f172a', label: __alloT('stem.evolab.key_clim_cool', 'Built for cool') },
+                { kind: 'bang', fill: '#fef08a', stroke: '#a16207', label: __alloT('stem.evolab.key_clim_stressed', 'Yellow outline and "!": more than 0.20 from the temperature') },
+                { kind: 'none', label: __alloT('stem.evolab.key_clim_color', 'A creature that matches the sky color is in its comfort zone.') }
+              ] })
             ),
             // Big temperature slider — the main interaction
             h('div', { className: 'bg-white rounded-xl shadow border border-slate-300 p-4' },

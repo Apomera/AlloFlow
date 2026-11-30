@@ -188,7 +188,7 @@ describe('sidebar shell CDN boundaries', () => {
   // the same names as the Find a tool filters, and every tool sits under its own group.
   it('groups the full tool list under the filter names, and only the full list', () => {
     const groups = {
-      essentials: ['glossary', 'simplified', 'image', 'quiz', 'lesson-plan', 'directions', 'package-deliver'],
+      essentials: ['glossary', 'simplified', 'image', 'outline', 'quiz', 'lesson-plan', 'directions', 'package-deliver'],
       access: ['glossary', 'simplified', 'ui-tool-wordsounds', 'outline', 'note-taking', 'anchor-chart', 'memory-aid', 'image', 'faq', 'sentence-frames'],
       engage: ['brainstorm', 'applied-challenge', 'persona', 'timeline', 'concept-sort', 'math', 'adventure'],
       assess: ['dbq', 'quiz', 'alignment', 'lesson-plan', 'directions', 'package-deliver'],

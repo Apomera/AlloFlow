@@ -95,7 +95,12 @@ function extractTools(file, src) {
   // recommendation and no /fraction-lab deep link. A named config is resolved
   // to its declaration; the same object registered twice yields one record,
   // under the first id, because the index is one record per TOOL.
-  const re = /window\.StemLab\.registerTool\s*\(\s*['"]([A-Za-z0-9_$]+)['"]\s*,\s*(\{|[A-Za-z_$][A-Za-z0-9_$]*)/g;
+  // 2026-11-29: two more shapes went unmatched, so a rebuild would have dropped both tools from
+  // the index: microbiology reaches the registry through an alias of window
+  // (`_mbWin.StemLab.registerTool`), and roadReady passes its config through a wrapper
+  // (`registerTool('roadReady', rrWithDir({ ... }))`). Any object may now hold StemLab, and one
+  // wrapper call around the config is looked through.
+  const re = /\b[A-Za-z_$][\w$]*\.StemLab\.registerTool\s*\(\s*['"]([A-Za-z0-9_$]+)['"]\s*,\s*(?:[A-Za-z_$][\w$]*\s*\(\s*)?(\{|[A-Za-z_$][A-Za-z0-9_$]*)/g;
   const seenConfig = new Set();
   let m;
   while ((m = re.exec(src)) !== null) {

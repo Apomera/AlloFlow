@@ -67,10 +67,16 @@ describe('header settings resolved state and coverage',()=>{
     }
     expect(attributeValue(element('data-help-key','header_settings_anim'),'aria-describedby',{})).toBe('header-motion-scope');
   });
-  it('includes selected app theme and overlay in their accessible names',()=>{
+  it('includes the selected app theme in its accessible name',()=>{
     const t=key=>key==='a11y.theme_toggle'?'Theme':'Overlay';
     expect(attributeValue(element('data-help-key','header_settings_theme'),'aria-label',{t,selectedAppThemeLabel:'High Contrast'})).toContain('High Contrast');
-    expect(attributeValue(element('data-help-key','header_settings_overlay'),'aria-label',{t,selectedOverlayLabel:'Peach'})).toContain('Peach');
+  });
+  // 2026-11-29: the expanded header's Palette button cycled the same overlay the Text
+  // settings radios set. One control remains: the radios (pick a tint, both layouts).
+  it('has ONE colour overlay control: the Text settings radios, not a cycling header button',()=>{
+    expect(header).not.toContain('data-help-key="header_settings_overlay"');
+    expect(header).not.toContain('onClick={toggleOverlay}');
+    expect(header).toContain('header-color-overlay-desc');
   });
   it('describes the existing reset scope and preserves font family/Bionic choices',()=>{
     const writes=[];const reset=block(app,'  const resetFontSize = () => {','  const getRows =');
@@ -83,7 +89,7 @@ describe('header settings resolved state and coverage',()=>{
 describe('header on-device voice setup recovery',()=>{
   // The picker and "Get the voice" share startKokoroVoiceDownload; run the real one in the same scope.
   const download=block(header,'const startKokoroVoiceDownload = () => {','  // With no engine loaded');
-  function setup(loader){const selected=[],toasts=[];const fakeWindow={__loadKokoroTTS:loader};const scope={window:fakeWindow,setSelectedVoice:v=>selected.push(v),setKokoroSavedOnDevice:()=>{},canUseKokoroVoicePicker:true,KOKORO_VOICES:[{id:'af_heart'}],kokoroCapability:{isIOS:false},addToast:(text,type)=>toasts.push({text,type}),t:()=>null};scope.startKokoroVoiceDownload=vm.runInNewContext(download+';startKokoroVoiceDownload',scope);const callback=attributeValue(element('id','header-spoken-output-voice'),'onChange',scope);return {fakeWindow,selected,toasts,choose:()=>callback({target:{value:'af_heart'}})};}
+  function setup(loader){const selected=[],toasts=[];const fakeWindow={__loadKokoroTTS:loader};const scope={window:fakeWindow,setSelectedVoice:v=>selected.push(v),setKokoroDownloading:()=>{},setKokoroSavedOnDevice:()=>{},canUseKokoroVoicePicker:true,KOKORO_VOICES:[{id:'af_heart'}],kokoroCapability:{isIOS:false},addToast:(text,type)=>toasts.push({text,type}),t:()=>null};scope.startKokoroVoiceDownload=vm.runInNewContext(download+';startKokoroVoiceDownload',scope);const callback=attributeValue(element('id','header-spoken-output-voice'),'onChange',scope);return {fakeWindow,selected,toasts,choose:()=>callback({target:{value:'af_heart'}})};}
   it.each(['reject','throw','false'])('clears setup flags and permits retry after %s',async(mode)=>{
     let count=0;const s=setup(()=>{count++;if(mode==='throw')throw Error('unavailable');return mode==='reject'?Promise.reject(Error('unavailable')):Promise.resolve(false);});
     s.choose();await settle();expect(s.fakeWindow.__kokoroTTSDownloading).toBe(false);expect(s.fakeWindow.__kokoroLoadUserInitiated).toBe(false);expect(s.toasts.at(-1).type).toBe('error');
@@ -97,7 +103,7 @@ describe('header on-device voice setup recovery',()=>{
 
 
 describe('header browser fallback persistence',()=>{
-  function setup(config,fail=false){const toasts=[];let saved=config;const callback=attributeValue(element('id','header-browser-voice-fallback'),'onChange',{localStorage:{getItem:()=>JSON.stringify(saved),setItem:(key,value)=>{if(fail)throw Error('storage unavailable');expect(key).toBe('alloflow_ai_config');saved=JSON.parse(value);}},addToast:(text,type)=>toasts.push({text,type}),t:()=>null});return {callback,toasts,read:()=>saved};}
+  function setup(config,fail=false){const toasts=[];let saved=config;const _hdrSafeJsonObject=raw=>{try{const parsed=JSON.parse(raw||'{}');return parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:{};}catch{return {};}};const callback=attributeValue(element('id','header-browser-voice-fallback'),'onChange',{_hdrSafeJsonObject,localStorage:{getItem:()=>JSON.stringify(saved),setItem:(key,value)=>{if(fail)throw Error('storage unavailable');expect(key).toBe('alloflow_ai_config');saved=JSON.parse(value);}},addToast:(text,type)=>toasts.push({text,type}),t:()=>null});return {callback,toasts,read:()=>saved};}
   it.each([true,false])('saves fallback=%s without dropping the selected provider',requested=>{const state=setup({ttsProvider:'kokoro',browserTtsFallback:!requested});const input={checked:requested};state.callback({currentTarget:input});expect(state.read()).toEqual({ttsProvider:'kokoro',browserTtsFallback:requested});expect(input.checked).toBe(requested);expect(state.toasts).toHaveLength(0);});
   it.each([true,false])('restores the visible choice if fallback=%s cannot be saved',requested=>{const state=setup({ttsProvider:'gemini',browserTtsFallback:!requested},true);const input={checked:requested};state.callback({currentTarget:input});expect(input.checked).toBe(!requested);expect(state.read().browserTtsFallback).toBe(!requested);expect(state.toasts.at(-1).type).toBe('error');});
 });
@@ -107,7 +113,7 @@ describe('header browser fallback persistence',()=>{
 // and offers the download (10-29).
 describe('header Kokoro model status when no engine is loaded', () => {
   const withAttr = (name) => { const node = elements.find(n => n.openingElement.attributes.some(a => a.name?.name === name)); if (!node) throw Error('Missing header control ' + name); return node; };
-  const status = (fakeWindow, kokoroSavedOnDevice) => attributeValue(withAttr('data-kokoro-model-status'), 'data-kokoro-model-status', { window: fakeWindow, kokoroSavedOnDevice });
+  const status = (fakeWindow, kokoroSavedOnDevice, kokoroDownloading = false) => attributeValue(withAttr('data-kokoro-model-status'), 'data-kokoro-model-status', { window: fakeWindow, kokoroSavedOnDevice, kokoroDownloading });
   it('names each state', () => {
     expect(status({ _kokoroTTS: { ready: true } }, null)).toBe('ready');
     expect(status({ _kokoroTTS: { ready: false } }, null), 'an idle loader still allows a retry').toBe('missing');

@@ -1,7 +1,7 @@
 // AlloFlow Adaptive Sound Skills Check (packet_sound_check_builder.js)
 // Browser-local, deterministic, zero AI, zero network. Exposes window.AlloSoundCheck / module.exports.
 // Seven developmental sound-skill levels in order, three parallel Forms (A, B, C), two delivery modes:
-//   - 'adult': adult reads each spoken prompt aloud and taps Quick (< 2 s), Slow (2+ s), or Missed.
+//   - 'adult': adult reads each spoken prompt aloud and taps Quick (< 2.5 s), Slow (2.5+ s), or Missed.
 //   - 'student': student hears/reads the prompt and chooses from 4 large buttons; tracks speed + accuracy.
 // Saves standard alloflow-packet-result/1 CSV and schemaVersion 3 JSON that load in packets-results.html.
 (function (root) {
@@ -10,7 +10,16 @@
   var VERSION = 'alloflow-sound-check/1.0.0';
   var MEASURE = 'sound_skills_check';
   var SCORE_UNIT = 'items_correct';
-  var AUTO_MS = 2000;
+  // 2026-11-29: one quick rule for both checks (the Word Reading Check has the same), decided here by isQuick and not
+  // by the pages. Quick = answered within AUTO_MS of the END of the first saying of the prompt (in student mode the
+  // page restarts the item's clock then). When no saying finished (adult-led, or the device voice failed), within
+  // NO_AUDIO_MS of the item appearing. Before, 2 s with an adult and 2.5 s in student mode.
+  var AUTO_MS = 2500;
+  var NO_AUDIO_MS = 2500;
+  // 2026-11-29: names the routing rules in force, so pilot results can be grouped by engine.
+  var ENGINE_VERSION = 'sound-check-engine/2026-11-29';
+  // What a student sees in place of a prompt the device is saying (the words are printed only when it cannot say them).
+  var LISTEN_LINE = 'Listen. Then pick your answer.';
 
   // Seven developmental sound-skill levels in order, with prerequisites and Word Sounds activity matches.
   var LEVELS = Object.freeze([
@@ -30,7 +39,7 @@
       id: 'rhyme_onset',
       name: 'Rhyme and word families',
       shortName: 'Rhyme',
-      description: 'Hear rhyming endings and swap the first sound to make a new rhyming word.',
+      description: 'Hear rhyming endings and pick the word that belongs to the same word family.',
       prereq: 1,
       example: 'Which word rhymes with "cat"? -> "hat".',
       activities: ['rhyming', 'word_families'],
@@ -95,6 +104,24 @@
 
   // Three parallel matched forms (A, B, C), 4 items per level (28 items per form, 84 total).
   // Every prompt is concrete, age-neutral, and uses familiar everyday English words.
+  // 2026-11-29: in six "say it without" items of Level 6 the right answer was the only choice that is not a word
+  // (rog, fass, lat, lam, rin, han), so it could be picked without the skill. Those items now use words whose answer
+  // is a real word, and every choice is a real word. The six "how many sounds" items all had the answer 3; they now
+  // have 2 and 3 in every form (A, B and C stay parallel), and no word has as many letters as sounds (shoe, bee, key;
+  // ship, chin, fish).
+  // B6-3 was "drum" without /d/ = "rum" (a drink); it is now "bring" without /b/ = "ring".
+  // Sound counts were checked against the CMU dictionary (data/vendor/cmudict).
+  // 2026-11-29, slot plan: a level passes with 3 of 4 right, so forms A, B and C ask the same kind of item in the same
+  // slot (task, position of the sound, blend type), and a level is about equally hard on every form. Keep it when a
+  // word is swapped (tests/packets_sound_check_forms_balance_2026_11_29.test.js checks it):
+  //   L2: all four items are rhyme recognition (the first-sound swap is tested at L7).
+  //   L5: 1-2 blend three sounds; 3 counts the sounds of a two-sound word spelled with three letters (shoe, bee,
+  //       key); 4 counts the sounds of a three-sound word with a digraph (ship, chin, fish).
+  //   L6 (every answer and every choice a real word): 1 = drop /s/ from a first s-blend (stop, spin, sled);
+  //       2 = drop the stop from a first l-blend (clap, plot, block); 3 = drop the stop from a first r-blend (trap,
+  //       bring, trip); 4 = drop the last sound of an end blend that starts with /l/ (felt, belt, shelf).
+  //   L7: 1 = change the middle vowel; 2 = change the last sound; 3 = change the inner consonant of a first blend
+  //       (slip, snap, spin); 4 = change the first sound of a word that ends in a nasal blend (band, pink, jump).
   var FORMS = Object.freeze({
     A: Object.freeze({
       1: [
@@ -107,7 +134,7 @@
         { id: 'A2-1', word: 'cat', prompt: 'Which word rhymes with "cat"?', answer: 'hat', choices: ['hat', 'dog', 'sun', 'bed'] },
         { id: 'A2-2', word: 'bug', prompt: 'Which word rhymes with "bug"?', answer: 'rug', choices: ['rug', 'bat', 'pig', 'fan'] },
         { id: 'A2-3', word: 'pin', prompt: 'Which word rhymes with "pin"?', answer: 'fin', choices: ['fin', 'pan', 'pot', 'cup'] },
-        { id: 'A2-4', word: 'hop', prompt: 'Change the first sound in "hop" to /m/.', answer: 'mop', choices: ['mop', 'map', 'top', 'hot'] },
+        { id: 'A2-4', word: 'hop', prompt: 'Which word rhymes with "hop"?', answer: 'mop', choices: ['mop', 'hat', 'bed', 'fan'] },
       ],
       3: [
         { id: 'A3-1', word: 'sun', prompt: 'What is the first sound in "sun"?', answer: '/s/', choices: ['/s/', '/m/', '/t/', '/n/'] },
@@ -124,14 +151,14 @@
       5: [
         { id: 'A5-1', word: 'map', prompt: 'Put these sounds together: /m/ - /a/ - /p/.', answer: 'map', choices: ['map', 'mop', 'mat', 'nap'] },
         { id: 'A5-2', word: 'red', prompt: 'Put these sounds together: /r/ - /e/ - /d/.', answer: 'red', choices: ['red', 'bed', 'rod', 'fed'] },
-        { id: 'A5-3', word: 'bus', prompt: 'How many sounds are in "bus"?', answer: '3', choices: ['3', '2', '4', '1'] },
+        { id: 'A5-3', word: 'shoe', prompt: 'How many sounds are in "shoe"?', answer: '2', choices: ['2', '3', '1', '4'] },
         { id: 'A5-4', word: 'ship', prompt: 'How many sounds are in "ship"?', answer: '3', choices: ['3', '4', '2', '5'] },
       ],
       6: [
         { id: 'A6-1', word: 'stop', prompt: 'Say "stop" without /s/.', answer: 'top', choices: ['top', 'sop', 'pot', 'hop'] },
         { id: 'A6-2', word: 'clap', prompt: 'Say "clap" without /k/.', answer: 'lap', choices: ['lap', 'cap', 'map', 'nap'] },
-        { id: 'A6-3', word: 'frog', prompt: 'Say "frog" without /f/.', answer: 'rog', choices: ['rog', 'fog', 'log', 'dog'] },
-        { id: 'A6-4', word: 'fast', prompt: 'Say "fast" without /t/.', answer: 'fass', choices: ['fass', 'fat', 'sat', 'past'] },
+        { id: 'A6-3', word: 'trap', prompt: 'Say "trap" without /t/.', answer: 'rap', choices: ['rap', 'tap', 'rip', 'cap'] },
+        { id: 'A6-4', word: 'felt', prompt: 'Say "felt" without /t/.', answer: 'fell', choices: ['fell', 'fed', 'fill', 'left'] },
       ],
       7: [
         { id: 'A7-1', word: 'cat', prompt: 'Say "cat". Change /a/ to /o/.', answer: 'cot', choices: ['cot', 'cut', 'kit', 'dot'] },
@@ -151,7 +178,7 @@
         { id: 'B2-1', word: 'dog', prompt: 'Which word rhymes with "dog"?', answer: 'log', choices: ['log', 'cat', 'cup', 'pen'] },
         { id: 'B2-2', word: 'bed', prompt: 'Which word rhymes with "bed"?', answer: 'red', choices: ['red', 'bat', 'box', 'sun'] },
         { id: 'B2-3', word: 'man', prompt: 'Which word rhymes with "man"?', answer: 'fan', choices: ['fan', 'map', 'mat', 'mud'] },
-        { id: 'B2-4', word: 'top', prompt: 'Change the first sound in "top" to /p/.', answer: 'pop', choices: ['pop', 'pot', 'mop', 'tap'] },
+        { id: 'B2-4', word: 'top', prompt: 'Which word rhymes with "top"?', answer: 'pop', choices: ['pop', 'tan', 'leg', 'bus'] },
       ],
       3: [
         { id: 'B3-1', word: 'bus', prompt: 'What is the first sound in "bus"?', answer: '/b/', choices: ['/b/', '/d/', '/p/', '/s/'] },
@@ -168,20 +195,20 @@
       5: [
         { id: 'B5-1', word: 'sit', prompt: 'Put these sounds together: /s/ - /i/ - /t/.', answer: 'sit', choices: ['sit', 'sat', 'set', 'fit'] },
         { id: 'B5-2', word: 'mug', prompt: 'Put these sounds together: /m/ - /u/ - /g/.', answer: 'mug', choices: ['mug', 'bug', 'rug', 'mud'] },
-        { id: 'B5-3', word: 'cat', prompt: 'How many sounds are in "cat"?', answer: '3', choices: ['3', '2', '4', '1'] },
+        { id: 'B5-3', word: 'bee', prompt: 'How many sounds are in "bee"?', answer: '2', choices: ['2', '3', '1', '4'] },
         { id: 'B5-4', word: 'chin', prompt: 'How many sounds are in "chin"?', answer: '3', choices: ['3', '4', '2', '5'] },
       ],
       6: [
         { id: 'B6-1', word: 'spin', prompt: 'Say "spin" without /s/.', answer: 'pin', choices: ['pin', 'sin', 'pan', 'fin'] },
-        { id: 'B6-2', word: 'flat', prompt: 'Say "flat" without /f/.', answer: 'lat', choices: ['lat', 'fat', 'cat', 'bat'] },
-        { id: 'B6-3', word: 'drum', prompt: 'Say "drum" without /d/.', answer: 'rum', choices: ['rum', 'dum', 'gum', 'hum'] },
-        { id: 'B6-4', word: 'lamp', prompt: 'Say "lamp" without /p/.', answer: 'lam', choices: ['lam', 'lap', 'map', 'camp'] },
+        { id: 'B6-2', word: 'plot', prompt: 'Say "plot" without /p/.', answer: 'lot', choices: ['lot', 'pot', 'hot', 'dot'] },
+        { id: 'B6-3', word: 'bring', prompt: 'Say "bring" without /b/.', answer: 'ring', choices: ['ring', 'wing', 'rang', 'king'] },
+        { id: 'B6-4', word: 'belt', prompt: 'Say "belt" without /t/.', answer: 'bell', choices: ['bell', 'bet', 'ball', 'melt'] },
       ],
       7: [
         { id: 'B7-1', word: 'pin', prompt: 'Say "pin". Change /i/ to /a/.', answer: 'pan', choices: ['pan', 'pen', 'pun', 'pat'] },
         { id: 'B7-2', word: 'bed', prompt: 'Say "bed". Change /d/ to /t/.', answer: 'bet', choices: ['bet', 'bad', 'bit', 'pet'] },
         { id: 'B7-3', word: 'snap', prompt: 'Say "snap". Change /n/ to /l/.', answer: 'slap', choices: ['slap', 'clap', 'snip', 'trap'] },
-        { id: 'B7-4', word: 'nest', prompt: 'Say "nest". Change /n/ to /b/.', answer: 'best', choices: ['best', 'rest', 'next', 'west'] },
+        { id: 'B7-4', word: 'pink', prompt: 'Say "pink". Change /p/ to /s/.', answer: 'sink', choices: ['sink', 'wink', 'link', 'rink'] },
       ],
     }),
     C: Object.freeze({
@@ -195,7 +222,7 @@
         { id: 'C2-1', word: 'cup', prompt: 'Which word rhymes with "cup"?', answer: 'pup', choices: ['pup', 'cap', 'cut', 'sun'] },
         { id: 'C2-2', word: 'hen', prompt: 'Which word rhymes with "hen"?', answer: 'pen', choices: ['pen', 'hat', 'pig', 'dog'] },
         { id: 'C2-3', word: 'pot', prompt: 'Which word rhymes with "pot"?', answer: 'hot', choices: ['hot', 'pat', 'pit', 'pan'] },
-        { id: 'C2-4', word: 'bat', prompt: 'Change the first sound in "bat" to /s/.', answer: 'sat', choices: ['sat', 'sit', 'cat', 'mat'] },
+        { id: 'C2-4', word: 'bat', prompt: 'Which word rhymes with "bat"?', answer: 'sat', choices: ['sat', 'bed', 'pig', 'sun'] },
       ],
       3: [
         { id: 'C3-1', word: 'pig', prompt: 'What is the first sound in "pig"?', answer: '/p/', choices: ['/p/', '/b/', '/g/', '/d/'] },
@@ -212,19 +239,19 @@
       5: [
         { id: 'C5-1', word: 'hop', prompt: 'Put these sounds together: /h/ - /o/ - /p/.', answer: 'hop', choices: ['hop', 'hat', 'hip', 'top'] },
         { id: 'C5-2', word: 'fin', prompt: 'Put these sounds together: /f/ - /i/ - /n/.', answer: 'fin', choices: ['fin', 'fan', 'fun', 'pin'] },
-        { id: 'C5-3', word: 'dog', prompt: 'How many sounds are in "dog"?', answer: '3', choices: ['3', '2', '4', '1'] },
+        { id: 'C5-3', word: 'key', prompt: 'How many sounds are in "key"?', answer: '2', choices: ['2', '3', '1', '4'] },
         { id: 'C5-4', word: 'fish', prompt: 'How many sounds are in "fish"?', answer: '3', choices: ['3', '4', '2', '5'] },
       ],
       6: [
         { id: 'C6-1', word: 'sled', prompt: 'Say "sled" without /s/.', answer: 'led', choices: ['led', 'red', 'bed', 'fed'] },
-        { id: 'C6-2', word: 'grin', prompt: 'Say "grin" without /g/.', answer: 'rin', choices: ['rin', 'pin', 'fin', 'bin'] },
+        { id: 'C6-2', word: 'block', prompt: 'Say "block" without /b/.', answer: 'lock', choices: ['lock', 'rock', 'sock', 'luck'] },
         { id: 'C6-3', word: 'trip', prompt: 'Say "trip" without /t/.', answer: 'rip', choices: ['rip', 'tip', 'lip', 'dip'] },
-        { id: 'C6-4', word: 'hand', prompt: 'Say "hand" without /d/.', answer: 'han', choices: ['han', 'hat', 'had', 'sand'] },
+        { id: 'C6-4', word: 'shelf', prompt: 'Say "shelf" without /f/.', answer: 'shell', choices: ['shell', 'sell', 'shed', 'elf'] },
       ],
       7: [
         { id: 'C7-1', word: 'bug', prompt: 'Say "bug". Change /u/ to /a/.', answer: 'bag', choices: ['bag', 'big', 'beg', 'rug'] },
         { id: 'C7-2', word: 'mat', prompt: 'Say "mat". Change /t/ to /p/.', answer: 'map', choices: ['map', 'mop', 'cap', 'tap'] },
-        { id: 'C7-3', word: 'plug', prompt: 'Say "plug". Change /p/ to /s/.', answer: 'slug', choices: ['slug', 'plum', 'bug', 'rug'] },
+        { id: 'C7-3', word: 'spin', prompt: 'Say "spin". Change /p/ to /k/.', answer: 'skin', choices: ['skin', 'spit', 'shin', 'spun'] },
         { id: 'C7-4', word: 'jump', prompt: 'Say "jump". Change /j/ to /b/.', answer: 'bump', choices: ['bump', 'lump', 'pump', 'dump'] },
       ],
     }),
@@ -271,6 +298,17 @@
     return String(prompt || '')
       .replace(/\/([^\/]+)\/\s*-\s*\/([^\/]+)\/\s*-\s*\/([^\/]+)\//g, '$1, $2, $3')
       .replace(/\/([^\/]+)\//g, 'the sound "$1"');
+  }
+
+  // 2026-11-29: the prompt as printed on the student's screen, with no slash notation a child cannot read. A run of
+  // sounds "/m/ - /a/ - /p/" is printed "m · a · p", and a single sound "/s/" as: the sound "s" (as it is spoken).
+  // The adult's screen keeps the notation. What is spoken and what is scored do not change.
+  function printedPrompt(prompt, mode) {
+    var s = String(prompt == null ? '' : prompt);
+    if (mode !== 'student') return s;
+    return s.replace(/\/[^\/\s]+\/(?:\s*-\s*\/[^\/\s]+\/)+/g, function (run) {
+      return run.match(/\/[^\/\s]+\//g).map(function (one) { return one.slice(1, -1); }).join(' \u00b7 ');
+    }).replace(/\/([^\/\s]+)\//g, 'the sound "$1"');
   }
 
   // In student mode, display clean letters/digraphs instead of raw slash notation.
@@ -346,7 +384,8 @@
       var bucket = ensureBucket(curLevel);
       var correct = !!entry.correct;
       var ms = Math.max(0, Number(entry.ms) || 0);
-      var automatic = correct && (entry.automatic !== undefined ? !!entry.automatic : ms <= AUTO_MS);
+      var msAfter = (entry.msAfterAudio == null || !isFinite(Number(entry.msAfterAudio))) ? null : Math.max(0, Math.round(Number(entry.msAfterAudio)));
+      var automatic = correct && (entry.automatic !== undefined ? !!entry.automatic : isQuick(ms, msAfter));
       var slow = correct && !automatic;
       var response = String(entry.response != null ? entry.response : (correct ? cur.item.answer : 'missed'));
 
@@ -365,6 +404,11 @@
         ms: ms,
         choicePositions: Array.isArray(entry.choicePositions) ? entry.choicePositions.slice() : null,
         correctSlot: Number(entry.correctSlot) || 0,
+        // 2026-11-29 pilot logging: times the prompt was said again, time from the end of its first saying (0 while
+        // it was still being said, null if none ended), and when it was shown.
+        replays: Math.max(0, Math.round(Number(entry.replays) || 0)),
+        msAfterAudio: msAfter,
+        shownAt: Number(entry.shownAt) > 0 ? Number(entry.shownAt) : null,
       };
       bucket.items.push(rec);
       history.push(rec);
@@ -449,6 +493,7 @@
         startLevel: startLevel,
         done: done,
         stopReason: stopReason,
+        engineVersion: ENGINE_VERSION,
         current: currentItem(),
         itemsGiven: history.length,
         totalRight: totalRight,
@@ -464,7 +509,7 @@
     function undo() {
       if (!history.length) return summary();
       var keep = history.slice(0, -1).map(function (h) {
-        return { correct: h.correct, automatic: h.automatic, response: h.response, ms: h.ms, choicePositions: h.choicePositions, correctSlot: h.correctSlot };
+        return { correct: h.correct, automatic: h.automatic, response: h.response, ms: h.ms, choicePositions: h.choicePositions, correctSlot: h.correctSlot, replays: h.replays, msAfterAudio: h.msAfterAudio, shownAt: h.shownAt };
       });
       curLevel = startLevel;
       curIdx = 0;
@@ -492,15 +537,37 @@
     return '"' + s.replace(/"/g, '""') + '"';
   }
 
+  // The one quick rule: within AUTO_MS of the end of the first saying of the prompt; with none finished, within
+  // NO_AUDIO_MS of the item appearing.
+  function isQuick(ms, msAfterAudio) {
+    if (msAfterAudio != null && isFinite(Number(msAfterAudio))) return Number(msAfterAudio) <= AUTO_MS;
+    return Math.max(0, Number(ms) || 0) <= NO_AUDIO_MS;
+  }
+
+  function localIsoWithOffset(d) {
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var off = -d.getTimezoneOffset();
+    var sign = off >= 0 ? '+' : '-';
+    var abs = Math.abs(off);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+      + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds())
+      + sign + pad(Math.floor(abs / 60)) + ':' + pad(abs % 60);
+  }
+
   function buildResultsFiles(sum, meta) {
     var m = meta || {};
     var student = String(m.codeName || m.learner || '').trim();
     var now = m.now instanceof Date ? m.now : new Date();
+    // 2026-11-29: the start time was the finish time, and local times used a fixed -05:00. Both now come from the device.
+    var realStart = Number(m.startedAtMs) > 0 && Number(m.startedAtMs) <= now.getTime() ? Number(m.startedAtMs) : 0;
+    var durationMs = realStart ? Math.max(1000, now.getTime() - realStart) : Math.max(1000, Number(m.durationMs) || 60000);
+    var start = realStart ? new Date(realStart) : new Date(now.getTime() - durationMs);
     var iso = now.toISOString();
-    var localIso = String(m.finishedLocal || iso.slice(0, 19) + '-05:00');
-    var startedLocal = String(m.startedLocal || localIso);
+    var isoStart = start.toISOString();
+    var localIso = String(m.finishedLocal || localIsoWithOffset(now));
+    var startedLocal = String(m.startedLocal || localIsoWithOffset(start));
     var sid = String(m.sessionId || ('sc-' + Math.abs(now.getTime()).toString(36)));
-    var durationS = Math.max(1, Math.round((Number(m.durationMs) || 60000) / 1000));
+    var durationS = Math.max(1, Math.round(durationMs / 1000));
     var form = sum.form || 'A';
     var packetId = 'sound-skills-check-' + form.toLowerCase();
     var title = 'Sound Skills Check (Form ' + form + ')';
@@ -519,8 +586,11 @@
         correct: !!h.correct,
         done: true,
         ms: h.ms || 0,
-        supports: { level: h.level, automatic: h.automatic ? 1 : 0, slow: h.slow ? 1 : 0, correctSlot: h.correctSlot || 0 },
+        supports: { level: h.level, automatic: h.automatic ? 1 : 0, slow: h.slow ? 1 : 0, correctSlot: h.correctSlot || 0, replays: h.replays || 0 },
         choicePositions: h.choicePositions || null,
+        replays: h.replays || 0,
+        msAfterAudio: h.msAfterAudio == null ? null : h.msAfterAudio,
+        shownAt: h.shownAt ? new Date(h.shownAt).toISOString() : null,
         practice: null,
         flag: h.slow ? 'slow' : '',
       };
@@ -530,6 +600,7 @@
       kind: 'alloflow-take-home-result',
       schemaVersion: 3,
       player: VERSION,
+      engineVersion: sum.engineVersion || ENGINE_VERSION,
       sessionId: sid,
       packet: { id: packetId, version: 'v1', engine: 'alloflow-packet/1', form: form, mode: 'check' },
       lessonId: packetId,
@@ -538,7 +609,7 @@
       activityTitles: { sound_check: 'Sound Skills Check' },
       learner: student,
       learnerName: student,
-      startedAt: iso,
+      startedAt: isoStart,
       finishedAt: iso,
       startedLocal: startedLocal,
       finishedLocal: localIso,
@@ -561,6 +632,7 @@
         deliveryMode: sum.mode || 'adult',
         startLevel: sum.startLevel || 3,
         appVersion: VERSION,
+        engineVersion: sum.engineVersion || ENGINE_VERSION,
         replays: Number(m.replays) || 0,
         audioFailures: Number(m.audioFailures) || 0,
         homeLanguageOn: !!m.homeLanguageOn,
@@ -573,15 +645,25 @@
       'digits_correct', 'digits_possible'];
     var rows = [header.map(csvCell).join(',')];
     items.forEach(function (it) {
-      var sup = 'level=' + it.supports.level + (it.supports.automatic ? ';automatic=1' : (it.supports.slow ? ';slow=1' : '')) + (it.supports.correctSlot ? ';slot=' + it.supports.correctSlot : '');
+      var sup = 'level=' + it.supports.level + (it.supports.automatic ? ';automatic=1' : (it.supports.slow ? ';slow=1' : '')) + (it.supports.correctSlot ? ';slot=' + it.supports.correctSlot : '') +
+        (it.replays ? ';replays=' + it.replays : '') + (it.msAfterAudio != null ? ';ms_after_audio=' + it.msAfterAudio : '');
       rows.push([
         'alloflow-packet-result/1', sid, packetId, 'v1', form, 'check', student, startedLocal, localIso, durationS,
         it.n, it.itemId, 'sound_check', it.activityTitle, '1', it.word, it.target, it.responses.join(' | '),
         it.correct ? '1' : '0', it.firstTry ? '1' : '0', '1', it.ms, sup, it.flag, '', '',
       ].map(csvCell).join(','));
     });
-    rows.push(['summary', 'title', title].map(csvCell).join(','));
-    rows.push(['summary', 'score', JSON.stringify(jsonObj.score)].map(csvCell).join(','));
+    // The two closing lines Add up results reads (packets_results_reader.js): name=value cells after the session id.
+    // 2026-11-29: before this the score went out as one JSON cell in a row the reader skips, so a CSV read "No score".
+    // The file made by buildOfflineHtml writes the same two lines (its own short copy, further down).
+    var sc = jsonObj.score;
+    var kv = function (k, v) { return k + '=' + (v == null ? '' : v); };
+    rows.push(['#summary', sid, kv('title', title)].map(csvCell).join(','));
+    rows.push(['#score', sid, kv('measure', sc.measure), kv('score', sc.score), kv('score_unit', sc.scoreUnit),
+      kv('items_correct', sc.itemsCorrect), kv('items_attempted', sc.itemsAttempted), kv('elapsed_s', sc.elapsedS),
+      kv('completion', sc.completion), kv('teach_next_level', sc.teachNextLevel), kv('automatic', sc.automatic),
+      kv('delivery_mode', sc.deliveryMode), kv('start_level', sc.startLevel), kv('replays', sc.replays),
+      kv('audio_failures', sc.audioFailures), kv('home_language_on', sc.homeLanguageOn ? 1 : 0), kv('engine_version', sc.engineVersion)].map(csvCell).join(','));
 
     var safeSlug = (student || 'student').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'student';
     var dateSlug = localIso.slice(0, 10);
@@ -739,6 +821,8 @@
       measure: MEASURE,
       scoreUnit: SCORE_UNIT,
       autoMs: AUTO_MS,
+      noAudioMs: NO_AUDIO_MS,
+      engineVersion: ENGINE_VERSION,
       form: form,
       startLevel: startLevel,
       mode: mode,
@@ -758,39 +842,52 @@
       'var CFG=' + safeJsonEmbed(cfg) + ';',
       qrPubKey ? ('var qrLib=' + qrCrypto.studentEmbedSource() + ';') : 'var qrLib=null;',
       'var win=window;',
-      'var ADJ=["Alpine","Amber","Bright","Calm","Cedar","Clear","Cobalt","Coral","Crisp","Dawn","Fern","Flint","Forest","Gentle","Golden","Harbor","Hazel","Indigo","Ivory","Jade","Lively","Maple","Meadow","Misty","Mossy","Nimbus","Noble","Ochre","Olive","Pebble","Pine","Prairie","Quartz","Quiet","River","Russet","Saffron","Silver","Solar","Spruce","Steady","Summit","Sunny","Swift","Timber","Willow"];',
-      'var ANI=["Badger","Beaver","Bison","Bobcat","Caribou","Condor","Cougar","Crane","Cricket","Dolphin","Eagle","Egret","Elk","Falcon","Finch","Fox","Gazelle","Gecko","Giraffe","Hawk","Heron","Ibis","Iguana","Jaguar","Jay","Kestrel","Koala","Lemur","Leopard","Lizard","Loon","Lynx","Marmot","Marten","Moose","Newt","Ocelot","Osprey","Otter","Owl","Panda","Panther","Pelican","Penguin","Puffin","Puma","Quail","Rabbit","Raccoon","Raven","Robin","Salmon","Seal","Wolf"];',
+      'var ADJ=["Alpine","Arctic","Bold","Brave","Bright","Calm","Clever","Cool","Cosmic","Daring","Eager","Epic","Fair","Fast","Fierce","Gentle","Grand","Happy","Heroic","Hyper","Jolly","Kind","Lively","Lucky","Magic","Mighty","Neon","Noble","Proud","Quick","Rapid","Royal","Silent","Smart","Solar","Sonic","Steady","Super","Swift","Tough","Turbo","Unique","Vivid","Wild","Wise","Zealous"];',
+      'var ANI=["Badger","Bear","Beaver","Bison","Cat","Cobra","Cougar","Crane","Crow","Deer","Dingo","Dolphin","Dragon","Eagle","Elk","Falcon","Ferret","Fox","Gecko","Goat","Hawk","Heron","Horse","Husky","Ibex","Jaguar","Koala","Lemur","Leopard","Lion","Lizard","Lynx","Moose","Otter","Owl","Panda","Panther","Parrot","Penguin","Puma","Rabbit","Raven","Ray","Rhino","Seal","Shark","Sloth","Snake","Spider","Swan","Tiger","Turtle","Viper","Wolf"];',
       'var $=function(id){return document.getElementById(id);};',
       'function locIso(d){var p=function(n){return(n<10?"0":"")+n;},o=-d.getTimezoneOffset(),sg=o>=0?"+":"-",a=Math.abs(o);return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())+sg+p(Math.floor(a/60))+":"+p(a%60);}',
       'function mk(tag,attrs,kids){var n=document.createElement(tag);if(attrs)Object.keys(attrs).forEach(function(k){if(k==="text")n.textContent=attrs[k];else if(k==="hidden")n.hidden=!!attrs[k];else n.setAttribute(k,attrs[k]);});if(kids)kids.forEach(function(c){if(c)n.appendChild(typeof c==="string"?document.createTextNode(c):c);});return n;}',
       'var app=$("app"),biOn=!!CFG.bi;',
       'var biBar=CFG.bi?mk("div",{"class":"bi-bar"},[mk("button",{id:"b-bi",type:"button","aria-pressed":"true",text:CFG.bi.nativeName})]):null;',
       'if(biBar)app.appendChild(biBar);',
-      'var sBi=CFG.bi?mk("p",{id:"s-bi","class":"bi-note",dir:CFG.bi.dir,text:CFG.bi.setupNote}):null;',
-      'var rBi=CFG.bi?mk("p",{id:"r-bi","class":"bi-note",dir:CFG.bi.dir,text:CFG.bi.runNote}):null;',
-      'var dBi=CFG.bi?mk("p",{id:"d-bi","class":"bi-note",dir:CFG.bi.dir,text:CFG.bi.doneNote}):null;',
+      'var sBi=CFG.bi?mk("p",{id:"s-bi","class":"bi-note",dir:CFG.bi.dir,lang:CFG.bi.code,text:CFG.bi.setupNote}):null;',
+      'var rBi=CFG.bi?mk("p",{id:"r-bi","class":"bi-note",dir:CFG.bi.dir,lang:CFG.bi.code,text:CFG.bi.runNote}):null;',
+      'var dBi=CFG.bi?mk("p",{id:"d-bi","class":"bi-note",dir:CFG.bi.dir,lang:CFG.bi.code,text:CFG.bi.doneNote}):null;',
       'var cAdj=mk("select",{id:"c-adj"}),cAni=mk("select",{id:"c-ani"});',
       'var whoFixed=CFG.studentCode?mk("p",{id:"c-fixed","class":"hint",text:"Student code name: "+CFG.studentCode}):null;',
       'var nameGrid=mk("div",{"class":"grid",hidden:!!CFG.studentCode},[mk("div",{},[mk("label",{"for":"c-adj",text:"Student code name (first word)"}),cAdj]),mk("div",{},[mk("label",{"for":"c-ani",text:"Student code name (second word)"}),cAni])]);',
-      'var sSetup=mk("section",{id:"s-setup","class":"card"},[mk("h2",{text:"Get ready"}),sBi,whoFixed,nameGrid,mk("p",{"class":"hint",text:"Form "+CFG.form+" · Starts at Level "+CFG.startLevel+" · "+(CFG.mode==="student"?"Student 4-choice mode":"Adult-led 2-second mode")}),mk("p",{id:"s-note","class":"hint",role:"alert",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-start",type:"button","class":"primary",text:"Start check"})])]);',
-      'var sRun=mk("section",{id:"s-run","class":"card",hidden:true},[mk("h2",{id:"r-level",tabindex:"-1"}),mk("p",{id:"r-meta","class":"hint"}),rBi,mk("div",{"class":"prompt-box"},[mk("p",{id:"r-prompt","class":"prompt"}),mk("p",{id:"r-exp","class":"expected",hidden:true}),mk("p",{id:"r-note","class":"hint",role:"status",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-speak",type:"button",text:"Read prompt aloud (R)"}),mk("span",{id:"r-timer","class":"hint",text:"0.0 s"})])]),mk("div",{id:"r-adult","class":"row"},[mk("button",{id:"b-quick",type:"button","class":"primary",text:"Quick (< 2 s) [1]"}),mk("button",{id:"b-slow",type:"button",text:"Slow (2+ s) [2]"}),mk("button",{id:"b-miss",type:"button",text:"Missed [3]"})]),mk("div",{id:"r-choices","class":"choices",role:"group","aria-label":"Answer choices",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-undo",type:"button",text:"Undo last item (Z)",hidden:true}),mk("button",{id:"b-stop",type:"button",text:"Stop check now"})])]);',
-      'var qrWrap=mk("div",{id:"d-qr-wrap","class":"qr-box",hidden:true},[mk("p",{id:"d-qr-head","class":"hint",text:"Sealed QR for teacher (key "+CFG.qrFp+")"}),mk("div",{id:"d-qr-img"}),mk("p",{id:"d-qr-note","class":"hint"})]);',
+      'var sSetup=mk("section",{id:"s-setup","class":"card"},[mk("h2",{text:"Get ready"}),sBi,whoFixed,nameGrid,mk("p",{"class":"hint",text:"Form "+CFG.form+" · Starts at Level "+CFG.startLevel+" · "+(CFG.mode==="student"?"Student 4-choice mode":"Adult-led 2.5-second mode")}),mk("p",{id:"s-note","class":"hint",role:"alert",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-start",type:"button","class":"primary",text:"Start check"})])]);',
+      'var sRun=mk("section",{id:"s-run","class":"card",hidden:true},[mk("h2",{id:"r-level",tabindex:"-1"}),mk("p",{id:"r-meta","class":"hint"}),rBi,mk("div",{"class":"prompt-box"},[mk("p",{id:"r-prompt","class":"prompt"}),mk("p",{id:"r-exp","class":"expected",hidden:true}),mk("p",{id:"r-note","class":"hint",role:"status",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-speak",type:"button",text:"Read prompt aloud (R)"}),mk("span",{id:"r-timer","class":"hint",text:"0.0 s"})])]),mk("div",{id:"r-adult","class":"row"},[mk("button",{id:"b-quick",type:"button","class":"primary",text:"Quick (< 2.5 s) [1]"}),mk("button",{id:"b-slow",type:"button",text:"Slow (2.5+ s) [2]"}),mk("button",{id:"b-miss",type:"button",text:"Missed [3]"})]),mk("div",{id:"r-choices","class":"choices",role:"group","aria-label":"Answer choices",hidden:true}),mk("div",{"class":"row"},[mk("button",{id:"b-undo",type:"button",text:"Undo last item (Z)",hidden:true}),mk("button",{id:"b-stop",type:"button",text:"Stop check now"})])]);',
+      'var qrWrap=mk("div",{id:"d-qr-wrap","class":"qr-box",hidden:true},[mk("p",{id:"d-qr-head","class":"hint",text:"Show this QR code to your teacher"}),mk("div",{id:"d-qr-img"}),mk("p",{id:"d-qr-note","class":"hint"})]);',
       'var bQr=CFG.qrPublicKey?mk("button",{id:"b-qr",type:"button","class":"primary",text:"Show sealed QR for teacher"}):null;',
-      'var tDetails=mk("details",{id:"d-teacher-wrap",open:CFG.mode!=="student"},[mk("summary",{text:"Teacher summary"}),mk("p",{id:"d-lead"}),mk("div",{id:"d-levels"}),mk("p",{id:"d-next"})]);',
-      'var sDone=mk("section",{id:"s-done","class":"card",hidden:true},[mk("h2",{id:"d-title",tabindex:"-1",text:CFG.mode==="student"?"All done!":"Check summary"}),dBi,mk("p",{id:"d-student-msg","class":"hint",hidden:CFG.mode!=="student",text:"Great work! Save your results file or show the QR code to your teacher."}),qrWrap,mk("div",{"class":"row"},[bQr,mk("button",{id:"b-csv",type:"button","class":bQr?"":"primary",text:"Save results CSV"}),mk("button",{id:"b-json",type:"button",text:"Save results JSON"}),mk("button",{id:"b-print",type:"button",text:"Print summary"}),mk("button",{id:"b-again",type:"button",text:"Check another student"})]),tDetails,mk("p",{id:"d-said","class":"hint",role:"status"})]);',
+      'var tDetails=mk("details",CFG.mode==="student"?{id:"d-teacher-wrap",hidden:true}:{id:"d-teacher-wrap",open:"open"},[mk("summary",{text:"Teacher summary"}),mk("p",{id:"d-lead"}),mk("div",{id:"d-levels"}),mk("p",{id:"d-next"})]);',
+      'var sDone=mk("section",{id:"s-done","class":"card",hidden:true},[mk("h2",{id:"d-title",tabindex:"-1",text:CFG.mode==="student"?"All done!":"Check summary"}),dBi,mk("p",{id:"d-student-msg","class":"hint",hidden:CFG.mode!=="student",text:bQr?"Great work! Show your teacher the QR code below. Press Save my results if it does not scan.":"Great work! Press Save my results."}),qrWrap,mk("div",{"class":"row"},[mk("button",{id:"b-json",type:"button","class":"primary",text:"Save my results"}),mk("button",{id:"b-csv",type:"button",text:"Save as spreadsheet (CSV)"}),mk("button",{id:"b-print",type:"button",text:"Print summary"}),mk("button",{id:"b-again",type:"button",text:"Check another student"})]),tDetails,mk("p",{id:"d-said","class":"hint",role:"status"})]);',
       'app.appendChild(sSetup);app.appendChild(sRun);app.appendChild(sDone);',
       'function syncBi(){if(!CFG.bi)return;if(sBi)sBi.hidden=!biOn;if(rBi)rBi.hidden=!biOn;if(dBi)dBi.hidden=!biOn;var bt=$("b-bi");if(bt){bt.setAttribute("aria-pressed",biOn?"true":"false");bt.textContent=biOn?(CFG.bi.nativeName+" ("+CFG.bi.engOnly+")"):CFG.bi.nativeName;}}',
       'if($("b-bi"))$("b-bi").onclick=function(){biOn=!biOn;syncBi();};',
       'function lvlInfo(n){for(var i=0;i<CFG.levels.length;i++)if(CFG.levels[i].level===Number(n))return CFG.levels[i];return CFG.levels[0];}',
       'function fill(sel,arr,ph){sel.textContent="";var o0=document.createElement("option");o0.value="";o0.textContent=ph;sel.appendChild(o0);arr.forEach(function(w){var o=document.createElement("option");o.value=w;o.textContent=w;sel.appendChild(o);});}',
       'fill(cAdj,ADJ,"Pick first word");fill(cAni,ANI,"Pick second word");',
-      'var state=null,timerId=0,startedAt=0,itemAt=0,lastFiles=null,replays=0,audioFailures=0;',
+      'var state=null,timerId=0,startedAt=0,itemAt=0,lastFiles=null,replays=0,audioFailures=0,spk=0,heardT=0,itRep=0,shownAt=0,firstEnd=0,spOn=false;',
+      // 2026-11-29: a student who can read answered these listening items from the printed prompt ('Say "cowboy" without
+      // "boy"'). In student mode the device now says each prompt and the screen shows LISTEN in its place. Only a voice
+      // that runs on this device is used. The words are printed only when the device cannot say them: no on-device voice,
+      // an error, or no sound started within 4 seconds (cannot, showWords), in the form a child can read (prPrompt:
+      // "m · a · p", the sound "s"), with a note that an adult reads the prompt aloud. The clock of an item starts again
+      // when the first saying of its prompt ends, so "quick" still means quick after hearing it. spk numbers each prompt
+      // said, so a prompt that was cut off by the next one changes nothing.
+      'var LISTEN=labels.sc_listen||' + JSON.stringify(LISTEN_LINE) + ';',
+      'function showWords(){var c=state&&state.cur();if(c)$("r-prompt").textContent=prPrompt(c.item.prompt);}',
+      'function cannot(why){spOn=false;audioFailures++;$("r-note").hidden=false;$("r-note").textContent=why+" An adult reads the prompt aloud.";showWords();}',
+      'function itLog(e){e.replays=itRep;e.msAfterAudio=firstEnd?Math.max(0,Date.now()-firstEnd):(spOn?0:null);e.shownAt=shownAt;return e;}',
+      'function quiet(){spk++;if(heardT){clearTimeout(heardT);heardT=0;}}',
       'function shuf(a){var r=a.slice();for(var i=r.length-1;i>0;i--){var x;try{var u=new Uint32Array(1);win.crypto.getRandomValues(u);x=u[0]/4294967296;}catch(_){x=Math.random();}var j=Math.floor(x*(i+1)),t=r[i];r[i]=r[j];r[j]=t;}return r;}',
       'function spkPrompt(p){return String(p||"").replace(/\\/([^\\/]+)\\/\\s*-\\s*\\/([^\\/]+)\\/\\s*-\\s*\\/([^\\/]+)\\//g,"$1, $2, $3").replace(/\\/([^\\/]+)\\//g,"the sound $1");}',
-      'function fmtChoice(c){var s=String(c==null?"":c);return CFG.mode==="student"&&/^\/[^\/]+\/$/.test(s)?s.slice(1,-1):s;}',
+      'function fmtChoice(c){var s=String(c==null?"":c);return CFG.mode==="student"&&/^\\/[^\\/]+\\/$/.test(s)?s.slice(1,-1):s;}',
+      'function prPrompt(p){var s=String(p==null?"":p);if(CFG.mode!=="student")return s;return s.replace(/\\/[^\\/\\s]+\\/(?:\\s*-\\s*\\/[^\\/\\s]+\\/)+/g,function(run){return run.match(/\\/[^\\/\\s]+\\//g).map(function(one){return one.slice(1,-1);}).join(" \\u00b7 ");}).replace(/\\/([^\\/\\s]+)\\//g,"the sound \\"$1\\"");}',
       'function stopT(){if(timerId){clearInterval(timerId);timerId=0;}}',
-      'function startT(){stopT();itemAt=Date.now();if(CFG.mode==="student"){$("r-timer").hidden=true;return;}$("r-timer").hidden=false;$("r-timer").textContent="0.0 s";timerId=setInterval(function(){var s=(Date.now()-itemAt)/1000;$("r-timer").textContent=s.toFixed(1)+" s"+(s>=2?" (2+ s)":"");},100);}',
-      'function speakText(txt){try{if(!win.speechSynthesis||typeof SpeechSynthesisUtterance!=="function"){audioFailures++;$("r-note").hidden=false;$("r-note").textContent="Device voice is not available in this browser — an adult should read the prompt aloud.";return;}var vs=win.speechSynthesis.getVoices?win.speechSynthesis.getVoices():[];var en=vs.filter(function(v){return v&&/^en/i.test(v.lang||"");});var loc=en.filter(function(v){return v.localService;});var pick=loc[0]||en[0]||vs[0]||null;if(!loc.length){$("r-note").hidden=false;$("r-note").textContent=pick?"No local voice detected — if audio does not play offline, an adult should read aloud.":"No device voice detected — an adult should read the prompt aloud.";if(!pick){audioFailures++;return;}}win.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(spkPrompt(txt));if(pick)u.voice=pick;u.lang="en-US";u.rate=0.9;u.onerror=function(){audioFailures++;$("r-note").hidden=false;$("r-note").textContent="Audio could not play on this device — read the prompt aloud.";};win.speechSynthesis.speak(u);}catch(_){audioFailures++;}}',
+      'function startT(){stopT();itemAt=Date.now();shownAt=itemAt;firstEnd=0;itRep=0;spOn=false;if(CFG.mode==="student"){$("r-timer").hidden=true;return;}$("r-timer").hidden=false;$("r-timer").textContent="0.0 s";timerId=setInterval(function(){var s=(Date.now()-itemAt)/1000;$("r-timer").textContent=s.toFixed(1)+" s"+(s>=2.5?" (2.5+ s)":"");},100);}',
+      'function speakText(txt){quiet();var my=spk,stu=CFG.mode==="student";try{if(!win.speechSynthesis||typeof SpeechSynthesisUtterance!=="function"){cannot("This browser has no device voice.");return;}var vs=win.speechSynthesis.getVoices?win.speechSynthesis.getVoices():[];var en=vs.filter(function(v){return v&&/^en/i.test(v.lang||"");});var loc=en.filter(function(v){return v.localService===true;});var pick=loc[0]||null;if(!pick){cannot("This device has no built-in voice that works offline.");return;}win.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(spkPrompt(txt));u.voice=pick;u.lang=pick.lang||"en-US";u.rate=0.9;u.onstart=function(){if(my===spk&&heardT){clearTimeout(heardT);heardT=0;}};u.onend=function(){if(my!==spk)return;if(heardT){clearTimeout(heardT);heardT=0;}spOn=false;if(stu&&!firstEnd){firstEnd=Date.now();itemAt=firstEnd;}};u.onerror=function(ev){if(my!==spk||(ev&&/^(interrupted|canceled)$/.test(String(ev.error||""))))return;if(heardT){clearTimeout(heardT);heardT=0;}cannot("The device voice could not say the prompt.");};heardT=setTimeout(function(){heardT=0;if(my===spk)cannot("The device voice did not start.");},4000);spOn=true;win.speechSynthesis.speak(u);}catch(_){cannot("The device voice could not say the prompt.");}}',
       'function show(id){["s-setup","s-run","s-done"].forEach(function(k){$(k).hidden=k!==id;});}',
       'function mkEngine(){var curLevel=CFG.startLevel,curIdx=0,visited={},history=[],done=false,stopReason="",low=0;',
       'function buck(l){if(!visited[l])visited[l]={level:l,items:[],right:0,automatic:0,slow:0,missed:0,status:"in_progress"};return visited[l];}',
@@ -801,41 +898,52 @@
       'function sum(){var lvls=Object.keys(visited).map(Number).sort(function(a,b){return a-b;}).map(function(l){var b=visited[l];return{level:l,info:lvlInfo(l),right:b.right,automatic:b.automatic,slow:b.slow,missed:b.missed,given:b.items.length,status:b.status};});',
       'var teach=lvls.filter(function(x){return x.status==="teach_next";});var slowL=lvls.filter(function(x){return x.status==="accurate_slow";});',
       'return{form:CFG.form,mode:CFG.mode,done:done,stopReason:stopReason,itemsGiven:history.length,totalRight:history.filter(function(h){return h.correct;}).length,totalAutomatic:history.filter(function(h){return h.automatic;}).length,levelsChecked:lvls,teachNext:teach[0]||slowL[0]||null,history:history.slice()};}',
-      'function rec(e){if(done)return sum();var c=cur();if(!c){done=true;return sum();}var b=buck(curLevel);var ok=!!e.correct;var ms=Math.max(0,Number(e.ms)||0);var auto=ok&&(e.automatic!==undefined?!!e.automatic:ms<=CFG.autoMs);var sl=ok&&!auto;',
-      'var r={n:history.length+1,level:curLevel,itemId:c.item.id,word:c.item.word,target:c.item.answer,response:String(e.response!=null?e.response:(ok?c.item.answer:"missed")),correct:ok,automatic:auto,slow:sl,ms:ms,choicePositions:Array.isArray(e.choicePositions)?e.choicePositions.slice():null,correctSlot:Number(e.correctSlot)||0};',
+      'function rec(e){if(done)return sum();var c=cur();if(!c){done=true;return sum();}var b=buck(curLevel);var ok=!!e.correct;var ms=Math.max(0,Number(e.ms)||0);var ma=(e.msAfterAudio==null||!isFinite(Number(e.msAfterAudio)))?null:Math.max(0,Math.round(Number(e.msAfterAudio)));var auto=ok&&(e.automatic!==undefined?!!e.automatic:(ma!=null?ma<=CFG.autoMs:ms<=CFG.noAudioMs));var sl=ok&&!auto;',
+      'var r={n:history.length+1,level:curLevel,itemId:c.item.id,word:c.item.word,target:c.item.answer,response:String(e.response!=null?e.response:(ok?c.item.answer:"missed")),correct:ok,automatic:auto,slow:sl,ms:ms,choicePositions:Array.isArray(e.choicePositions)?e.choicePositions.slice():null,correctSlot:Number(e.correctSlot)||0,replays:Math.max(0,Math.round(Number(e.replays)||0)),msAfterAudio:ma,shownAt:Number(e.shownAt)>0?Number(e.shownAt):null};',
       'b.items.push(r);history.push(r);if(ok){b.right++;if(auto)b.automatic++;else b.slow++;}else b.missed++;curIdx++;var tot=(CFG.itemsByLevel[curLevel]||[]).length;',
       'if(curIdx===3&&b.right<2&&!hasFloor()&&below(curLevel)){b.status="teach_next";low++;curLevel=below(curLevel);curIdx=0;return sum();}',
       'if(curIdx>=tot){if(b.right>=3){b.status=b.automatic>=3?"solid":"accurate_slow";low=0;var up=above(curLevel);var hf=Object.keys(visited).some(function(k){return Number(k)>curLevel&&visited[k].status==="teach_next";});if(up&&!hf){curLevel=up;curIdx=0;}else{done=true;stopReason=hf?"floor_and_target_found":"top_level_complete";}}else{b.status="teach_next";low=b.right<=1?low+1:0;if(!hasFloor()&&below(curLevel)){curLevel=below(curLevel);curIdx=0;}else if(hasFloor()&&low>=2){done=true;stopReason="two_low_levels";}else{done=true;stopReason=hasFloor()?"target_found":"level_1_target";}}}return sum();}',
-      'function undo(){if(!history.length)return sum();var kp=history.slice(0,-1).map(function(h){return{correct:h.correct,automatic:h.automatic,response:h.response,ms:h.ms,choicePositions:h.choicePositions,correctSlot:h.correctSlot};});curLevel=CFG.startLevel;curIdx=0;visited={};history=[];done=false;stopReason="";low=0;kp.forEach(function(e){rec(e);});return sum();}',
+      'function undo(){if(!history.length)return sum();var kp=history.slice(0,-1).map(function(h){return{correct:h.correct,automatic:h.automatic,response:h.response,ms:h.ms,choicePositions:h.choicePositions,correctSlot:h.correctSlot,replays:h.replays,msAfterAudio:h.msAfterAudio,shownAt:h.shownAt};});curLevel=CFG.startLevel;curIdx=0;visited={};history=[];done=false;stopReason="";low=0;kp.forEach(function(e){rec(e);});return sum();}',
       'return{cur:cur,rec:rec,undo:undo,sum:sum,stop:function(){done=true;stopReason="stopped_early";return sum();}};}',
       'function cell(v){var s=String(v==null?"":v);if(/^[=+\\-@\\t\\r]/.test(s))s="\'"+s;return \'"\'+s.replace(/"/g,\'""\')+\'"\';}',
-      'function buildFiles(s,who){var now=new Date(),dur=Math.max(1,Math.round((Date.now()-startedAt)/1000)),st=new Date(now.getTime()-dur*1000),iso=now.toISOString(),isoS=st.toISOString(),loc=locIso(now),locS=locIso(st),sid="sc-"+Math.abs(now.getTime()).toString(36),pid="sound-skills-check-"+CFG.form.toLowerCase(),ttl="Sound Skills Check (Form "+CFG.form+")";',
-      'var items=s.history.map(function(h,i){return{n:i+1,itemId:h.itemId,activity:"sound_check",activityTitle:"Sound Skills Check (L"+h.level+" "+lvlInfo(h.level).shortName+")",word:h.word,target:h.target,responses:[h.response],attempts:1,firstTry:!!h.correct,correct:!!h.correct,done:true,ms:h.ms||0,supports:{level:h.level,automatic:h.automatic?1:0,slow:h.slow?1:0,correctSlot:h.correctSlot||0},choicePositions:h.choicePositions||null,practice:null,flag:h.slow?"slow":""};});',
-      'var j={kind:"alloflow-take-home-result",schemaVersion:3,player:CFG.version,sessionId:sid,packet:{id:pid,version:"v1",engine:"alloflow-packet/1",form:CFG.form,mode:"check"},lessonId:pid,revision:"v1",lessonTitle:ttl,activityTitles:{sound_check:"Sound Skills Check"},learner:who,learnerName:who,startedAt:isoS,finishedAt:iso,startedLocal:locS,finishedLocal:loc,durationMs:dur*1000,timesAreFromTheLearnerDevice:true,score:{measure:CFG.measure,score:s.totalRight,scoreUnit:CFG.scoreUnit,unit:CFG.scoreUnit,value:s.totalRight,itemsCorrect:s.totalRight,itemsAttempted:s.itemsGiven,correct:s.totalRight,attempted:s.itemsGiven,automatic:s.totalAutomatic,elapsedS:dur,completion:s.stopReason==="stopped_early"?"ended_early":"complete",teachNextLevel:s.teachNext?s.teachNext.level:null,deliveryMode:CFG.mode,startLevel:CFG.startLevel,appVersion:CFG.version,replays:replays,audioFailures:audioFailures,homeLanguageOn:!!(CFG.bi&&biOn)},items:items};',
+      'function buildFiles(s,who){var now=new Date(),st=new Date(Math.min(startedAt||now.getTime(),now.getTime())),dur=Math.max(1,Math.round((now.getTime()-st.getTime())/1000)),iso=now.toISOString(),isoS=st.toISOString(),loc=locIso(now),locS=locIso(st),sid="sc-"+Math.abs(now.getTime()).toString(36),pid="sound-skills-check-"+CFG.form.toLowerCase(),ttl="Sound Skills Check (Form "+CFG.form+")";',
+      'var items=s.history.map(function(h,i){return{n:i+1,itemId:h.itemId,activity:"sound_check",activityTitle:"Sound Skills Check (L"+h.level+" "+lvlInfo(h.level).shortName+")",word:h.word,target:h.target,responses:[h.response],attempts:1,firstTry:!!h.correct,correct:!!h.correct,done:true,ms:h.ms||0,supports:{level:h.level,automatic:h.automatic?1:0,slow:h.slow?1:0,correctSlot:h.correctSlot||0,replays:h.replays||0},choicePositions:h.choicePositions||null,replays:h.replays||0,msAfterAudio:h.msAfterAudio==null?null:h.msAfterAudio,shownAt:h.shownAt?new Date(h.shownAt).toISOString():null,practice:null,flag:h.slow?"slow":""};});',
+      'var j={kind:"alloflow-take-home-result",schemaVersion:3,player:CFG.version,engineVersion:CFG.engineVersion,sessionId:sid,packet:{id:pid,version:"v1",engine:"alloflow-packet/1",form:CFG.form,mode:"check"},lessonId:pid,revision:"v1",lessonTitle:ttl,activityTitles:{sound_check:"Sound Skills Check"},learner:who,learnerName:who,startedAt:isoS,finishedAt:iso,startedLocal:locS,finishedLocal:loc,durationMs:dur*1000,timesAreFromTheLearnerDevice:true,score:{measure:CFG.measure,score:s.totalRight,scoreUnit:CFG.scoreUnit,unit:CFG.scoreUnit,value:s.totalRight,itemsCorrect:s.totalRight,itemsAttempted:s.itemsGiven,correct:s.totalRight,attempted:s.itemsGiven,automatic:s.totalAutomatic,elapsedS:dur,completion:s.stopReason==="stopped_early"?"ended_early":"complete",teachNextLevel:s.teachNext?s.teachNext.level:null,deliveryMode:CFG.mode,startLevel:CFG.startLevel,appVersion:CFG.version,engineVersion:CFG.engineVersion,replays:replays,audioFailures:audioFailures,homeLanguageOn:!!(CFG.bi&&biOn)},items:items};',
       'var hdr=["format","session_id","packet_id","packet_version","form","mode","learner","started_local","finished_local","duration_s","item_n","item_id","activity","activity_title","scored","word","target","responses","correct","first_try","tries","time_ms","supports","flag","digits_correct","digits_possible"];',
-      'var rows=[hdr.map(cell).join(",")];items.forEach(function(it){var sup="level="+it.supports.level+(it.supports.automatic?";automatic=1":(it.supports.slow?";slow=1":""))+(it.supports.correctSlot?";slot="+it.supports.correctSlot:"");rows.push(["alloflow-packet-result/1",sid,pid,"v1",CFG.form,"check",who,locS,loc,dur,it.n,it.itemId,"sound_check",it.activityTitle,"1",it.word,it.target,it.responses.join(" | "),it.correct?"1":"0",it.firstTry?"1":"0","1",it.ms,sup,it.flag,"",""].map(cell).join(","));});',
-      'rows.push(["summary","title",ttl].map(cell).join(","));rows.push(["summary","score",JSON.stringify(j.score)].map(cell).join(","));',
+      'var rows=[hdr.map(cell).join(",")];items.forEach(function(it){var sup="level="+it.supports.level+(it.supports.automatic?";automatic=1":(it.supports.slow?";slow=1":""))+(it.supports.correctSlot?";slot="+it.supports.correctSlot:"")+(it.replays?";replays="+it.replays:"")+(it.msAfterAudio!=null?";ms_after_audio="+it.msAfterAudio:"");rows.push(["alloflow-packet-result/1",sid,pid,"v1",CFG.form,"check",who,locS,loc,dur,it.n,it.itemId,"sound_check",it.activityTitle,"1",it.word,it.target,it.responses.join(" | "),it.correct?"1":"0",it.firstTry?"1":"0","1",it.ms,sup,it.flag,"",""].map(cell).join(","));});',
+      'var kvS=function(k,v){return k+"="+(v==null?"":v);},scS=j.score;rows.push(["#summary",sid,kvS("title",ttl)].map(cell).join(","));rows.push(["#score",sid,kvS("measure",scS.measure),kvS("score",scS.score),kvS("score_unit",scS.scoreUnit),kvS("items_correct",scS.itemsCorrect),kvS("items_attempted",scS.itemsAttempted),kvS("elapsed_s",scS.elapsedS),kvS("completion",scS.completion),kvS("teach_next_level",scS.teachNextLevel),kvS("automatic",scS.automatic),kvS("delivery_mode",scS.deliveryMode),kvS("start_level",scS.startLevel),kvS("replays",scS.replays),kvS("audio_failures",scS.audioFailures),kvS("home_language_on",scS.homeLanguageOn?1:0),kvS("engine_version",scS.engineVersion)].map(cell).join(","));',
       'var slug=(who||"student").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"")||"student",d=loc.slice(0,10);',
       'return{csvName:"Sound-Skills-Check-"+CFG.form+"__"+slug+"__"+d+".csv",csvText:"\\uFEFF"+rows.join("\\r\\n")+"\\r\\n",jsonName:"Sound-Skills-Check-"+CFG.form+"__"+slug+"__"+d+".json",jsonText:JSON.stringify(j,null,2),jsonObj:j};}',
       'function dl(name,txt,type){var snap=document.getElementById(\'packet-store-snapshot\');if(snap&&win.parent!==win){try{var message={kind:"alloflow-packet-save",name:name,text:txt,type:type};win.parent.postMessage(message,\'*\');return;}catch(_){}}var b=new Blob([txt],{type:type}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){try{URL.revokeObjectURL(u);}catch(_){}},5000);}',
-      'function renderQr(){if(!CFG.qrPublicKey||!qrLib||!lastFiles||!lastFiles.jsonObj)return;try{var sealed=qrLib.sealResult(lastFiles.jsonObj,CFG.qrPublicKey);var host=$("d-qr-img");host.textContent="";host.appendChild(qrLib.qrImgEl(document,sealed.code,"Sealed results QR code for teacher"));$("d-qr-note").textContent="Teacher scans this code on Collect by sealed QR (key "+CFG.qrFp+").";qrWrap.hidden=false;}catch(_){$("d-qr-note").textContent="Could not create a QR code on this browser — save the CSV or JSON file instead.";qrWrap.hidden=false;}}',
-      'function render(){syncBi();$("r-note").hidden=true;var c=state&&state.cur();if(!c){finish();return;}$("b-undo").hidden=!(CFG.mode==="adult"&&c.itemNumber>1);$("r-level").textContent="Level "+c.level+" — "+c.levelInfo.name;$("r-meta").textContent="Item "+(c.indexInLevel+1)+" of "+c.ofInLevel+" at this level · Question "+c.itemNumber+" overall";$("r-prompt").textContent=c.item.prompt;',
-      'if(CFG.mode==="adult"){$("r-exp").hidden=false;$("r-exp").textContent="Expected answer: "+c.item.answer;$("r-adult").hidden=false;$("r-choices").hidden=true;}else{$("r-exp").hidden=true;$("r-adult").hidden=true;$("r-choices").hidden=false;$("r-choices").textContent="";var ch=shuf(c.item.choices);var cSlot=ch.indexOf(c.item.answer)+1;ch.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=fmtChoice(opt);b.setAttribute("data-key",String(idx+1));b.onclick=function(){var ms=Date.now()-itemAt;state.rec({correct:opt===c.item.answer,automatic:opt===c.item.answer&&ms<=2500,response:opt,ms:ms,choicePositions:ch,correctSlot:cSlot});render();};$("r-choices").appendChild(b);});}startT();}',
+      'function noQrMsg(){var m=$("d-student-msg");if(m)m.textContent="Great work! Press Save my results.";}function renderQr(){if(!CFG.qrPublicKey)return;if(!qrLib||!lastFiles||!lastFiles.jsonObj){noQrMsg();return;}try{var sealed=qrLib.sealResult(lastFiles.jsonObj,CFG.qrPublicKey);var host=$("d-qr-img");host.textContent="";host.appendChild(qrLib.qrImgEl(document,sealed.code,"Sealed results QR code for teacher"));$("d-qr-note").textContent="Your results are locked inside this code. "+(String(CFG.qrPublicKey).indexOf("AFPK2.")===0?"Your teacher opens it with their QR password.":"Your teacher opens it with their teacher key.")+" Nothing is sent over the internet. (Key "+CFG.qrFp+")";qrWrap.hidden=false;}catch(_){$("d-qr-note").textContent="Could not create a QR code on this browser — press Save my results instead.";qrWrap.hidden=false;noQrMsg();}}',
+      'function render(){syncBi();disarmStop();$("r-note").hidden=true;var c=state&&state.cur();if(!c){finish();return;}$("b-undo").hidden=!(CFG.mode==="adult"&&c.itemNumber>1);$("r-level").textContent="Level "+c.level+" — "+c.levelInfo.name;$("r-meta").textContent="Item "+(c.indexInLevel+1)+" of "+c.ofInLevel+" at this level · Question "+c.itemNumber+" overall";$("r-prompt").textContent=CFG.mode==="student"?LISTEN:prPrompt(c.item.prompt);',
+      'if(CFG.mode==="adult"){$("r-exp").hidden=false;$("r-exp").textContent="Expected answer: "+c.item.answer;$("r-adult").hidden=false;$("r-choices").hidden=true;}else{$("r-exp").hidden=true;$("r-adult").hidden=true;$("r-choices").hidden=false;$("r-choices").textContent="";var ch=shuf(c.item.choices);var cSlot=ch.indexOf(c.item.answer)+1;ch.forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.textContent=fmtChoice(opt);b.setAttribute("data-key",String(idx+1));b.onclick=function(){var ms=Date.now()-itemAt;state.rec(itLog({correct:opt===c.item.answer,response:opt,ms:ms,choicePositions:ch,correctSlot:cSlot}));render();fNoScroll($("r-level"));};$("r-choices").appendChild(b);});}startT();if(CFG.mode==="student")speakText(c.item.prompt);}',
+      'var STOPNOTE="Ending early keeps only the answers so far. An adult presses Stop again to end.",stopArmed=false,noteBefore="",stopAt=0,stopTm=0,stopLabel="";',
+      'function disarmStop(){stopArmed=false;if(stopTm){clearTimeout(stopTm);stopTm=0;}var b=$("b-stop");if(b&&stopLabel)b.textContent=stopLabel;var n=$("r-note");if(n&&n.textContent===STOPNOTE){if(noteBefore){n.hidden=false;n.textContent=noteBefore;}else{n.hidden=true;n.textContent="";}}noteBefore="";}',
+      'function armStop(){stopArmed=true;stopAt=Date.now();$("b-stop").textContent="Adult: press again to end";var n=$("r-note");if(!n.hidden&&n.textContent&&n.textContent!==STOPNOTE)noteBefore=n.textContent;n.hidden=false;n.textContent=STOPNOTE;if(stopTm)clearTimeout(stopTm);stopTm=setTimeout(disarmStop,6000);}',
+      'var saved=true,leaveArmed=false,againLabel="";',
+      'function disarmLeave(){leaveArmed=false;var b=$("b-again");if(b&&againLabel)b.textContent=againLabel;}',
+      'function markSaved(){saved=true;disarmLeave();}',
+      'win.addEventListener("beforeunload",function(ev){if(!state||(lastFiles&&saved))return;ev.preventDefault();ev.returnValue="";return "";});',
       'function fNoScroll(n){if(!n||typeof n.focus!=="function")return;try{n.focus({preventScroll:true});}catch(_){try{n.focus();}catch(_){}}}',
-      'function finish(){stopT();var s=state.sum(),who=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"Student";lastFiles=buildFiles(s,who);qrWrap.hidden=true;show("s-done");syncBi();$("d-lead").textContent=who+" · Form "+s.form+" · "+s.totalRight+" of "+s.itemsGiven+" right ("+s.totalAutomatic+" quick).";var box=$("d-levels");box.textContent="";s.levelsChecked.forEach(function(r){var d=document.createElement("div");d.className="lvl";var st=r.status==="solid"?"Solid and quick":r.status==="accurate_slow"?"Accurate, building speed":"Teach next";var s1=document.createElement("strong");s1.textContent="Level "+r.level+": "+r.info.name;var s2=document.createElement("span");s2.className="badge";s2.textContent=st;var s3=document.createElement("span");s3.className="hint";s3.textContent=r.right+"/"+r.given+" right · "+r.automatic+" quick";d.append(s1,s2,s3);box.appendChild(d);});$("d-next").textContent=s.teachNext?("Suggested next step: Level "+s.teachNext.info.level+" — "+s.teachNext.info.name+". Recommended Word Sounds activities: "+s.teachNext.info.activityNames.join(", ")+"."):"All checked levels were solid and quick.";if(CFG.qrPublicKey)renderQr();fNoScroll($("d-title"));}',
+      'function finish(){stopT();quiet();try{if(win.speechSynthesis)win.speechSynthesis.cancel();}catch(_){}var s=state.sum(),who=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"Student";lastFiles=buildFiles(s,who);saved=false;disarmLeave();qrWrap.hidden=true;show("s-done");syncBi();$("d-lead").textContent=who+" · Form "+s.form+" · "+s.totalRight+" of "+s.itemsGiven+" right ("+s.totalAutomatic+" quick).";var box=$("d-levels");box.textContent="";s.levelsChecked.forEach(function(r){var d=document.createElement("div");d.className="lvl";var st=r.status==="solid"?"Solid and quick":r.status==="accurate_slow"?"Accurate, building speed":"Teach next";var s1=document.createElement("strong");s1.textContent="Level "+r.level+": "+r.info.name;var s2=document.createElement("span");s2.className="badge";s2.textContent=st;var s3=document.createElement("span");s3.className="hint";s3.textContent=r.right+"/"+r.given+" right · "+r.automatic+" quick";d.append(s1,s2,s3);box.appendChild(d);});$("d-next").textContent=s.teachNext?("Suggested next step: Level "+s.teachNext.info.level+" — "+s.teachNext.info.name+". Recommended Word Sounds activities: "+s.teachNext.info.activityNames.join(", ")+"."):"All checked levels were solid and quick.";if(CFG.qrPublicKey)renderQr();fNoScroll($("d-title"));}',
       '$("b-start").onclick=function(){var who=CFG.studentCode||((cAdj.value&&cAni.value)?(cAdj.value+" "+cAni.value):"");if(!who){$("s-note").hidden=false;$("s-note").textContent="Pick both words of the student code name before starting.";fNoScroll(cAdj.value?cAni:cAdj);return;}$("s-note").hidden=true;replays=0;audioFailures=0;state=mkEngine();startedAt=Date.now();show("s-run");render();fNoScroll($("r-level"));};',
-      '$("b-quick").onclick=function(){state.rec({correct:true,automatic:true,ms:Date.now()-itemAt});render();};',
-      '$("b-slow").onclick=function(){state.rec({correct:true,automatic:false,ms:Date.now()-itemAt});render();};',
-      '$("b-miss").onclick=function(){state.rec({correct:false,automatic:false,ms:Date.now()-itemAt});render();};',
-      '$("b-speak").onclick=function(){var c=state&&state.cur();if(c){replays++;speakText(c.item.prompt);}};',
+      '$("b-quick").onclick=function(){state.rec(itLog({correct:true,automatic:true,ms:Date.now()-itemAt}));render();};',
+      '$("b-slow").onclick=function(){state.rec(itLog({correct:true,automatic:false,ms:Date.now()-itemAt}));render();};',
+      '$("b-miss").onclick=function(){state.rec(itLog({correct:false,automatic:false,ms:Date.now()-itemAt}));render();};',
+      '$("b-speak").onclick=function(){var c=state&&state.cur();if(c){replays++;itRep++;speakText(c.item.prompt);}};',
       '$("b-undo").onclick=function(){if(!state||CFG.mode!=="adult")return;state.undo();render();$("r-note").hidden=false;$("r-note").textContent="Undid last item — re-score this prompt.";};',
-      '$("b-stop").onclick=function(){state.stop();finish();};',
+      'stopLabel=$("b-stop").textContent;',
+      '$("b-stop").onclick=function(){if(CFG.mode==="student"){if(!stopArmed){armStop();return;}if(Date.now()-stopAt<700)return;}disarmStop();state.stop();finish();};',
       'if($("b-qr"))$("b-qr").onclick=function(){renderQr();};',
-      '$("b-csv").onclick=function(){if(!lastFiles)return;dl(lastFiles.csvName,lastFiles.csvText,"text/csv;charset=utf-8");$("d-said").textContent="Saved "+lastFiles.csvName+".";};',
-      '$("b-json").onclick=function(){if(!lastFiles)return;dl(lastFiles.jsonName,lastFiles.jsonText,"application/json;charset=utf-8");$("d-said").textContent="Saved "+lastFiles.jsonName+".";};',
+      '$("b-csv").onclick=function(){if(!lastFiles)return;dl(lastFiles.csvName,lastFiles.csvText,"text/csv;charset=utf-8");markSaved();$("d-said").textContent="Saved "+lastFiles.csvName+".";};',
+      '$("b-json").onclick=function(){if(!lastFiles)return;dl(lastFiles.jsonName,lastFiles.jsonText,"application/json;charset=utf-8");markSaved();$("d-said").textContent="Saved "+lastFiles.jsonName+".";};',
       '$("b-print").onclick=function(){if(typeof win.print==="function")win.print();};',
-      '$("b-again").onclick=function(){stopT();state=null;lastFiles=null;qrWrap.hidden=true;show("s-setup");syncBi();};',
+      'againLabel=$("b-again").textContent;',
+      '$("b-again").onclick=function(){if(lastFiles&&!saved&&!leaveArmed){leaveArmed=true;$("b-again").textContent="Next student anyway";var w=CFG.studentCode||[cAdj.value,cAni.value].filter(Boolean).join(" ")||"This student";$("d-said").textContent=w+"\u2019s results are not saved on this device yet. Save them first, or press Next student anyway if the QR code was already scanned.";return;}disarmLeave();saved=true;stopT();quiet();try{if(win.speechSynthesis)win.speechSynthesis.cancel();}catch(_){}state=null;lastFiles=null;qrWrap.hidden=true;if(!CFG.studentCode){cAdj.value="";cAni.value="";}show("s-setup");syncBi();fNoScroll(CFG.studentCode?$("b-start"):cAdj);};',
       'document.addEventListener("keydown",function(ev){if(!state||$("s-run").hidden||ev.altKey||ev.ctrlKey||ev.metaKey)return;var tg=ev.target&&ev.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;if(ev.key==="r"||ev.key==="R"){ev.preventDefault();$("b-speak").click();return;}if(CFG.mode==="adult"){var k=ev.key;if(k==="1"||k==="q"||k==="Q"){ev.preventDefault();$("b-quick").click();return;}if(k==="2"||k==="s"||k==="S"){ev.preventDefault();$("b-slow").click();return;}if(k==="3"||k==="m"||k==="M"){ev.preventDefault();$("b-miss").click();return;}if((k==="z"||k==="Z"||k==="Backspace")&&!$("b-undo").hidden){ev.preventDefault();$("b-undo").click();return;}}if(CFG.mode==="student"&&/^[1-4]$/.test(ev.key)){var b=document.querySelector("#r-choices button[data-key=\'"+ev.key+"\']");if(b){ev.preventDefault();b.click();}}});',
+      // Asked for once here, so the list of voices is ready by the first question (Chrome fills it a moment after the first ask).
+      'try{if(win.speechSynthesis&&win.speechSynthesis.getVoices)win.speechSynthesis.getVoices();}catch(_){}',
       'syncBi();',
       '})();',
     ].join('\n');
@@ -878,7 +986,7 @@
       'button.primary,button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}',
       'button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}',
       '.bi-bar{display:flex;justify-content:flex-end;margin:0.5rem 0;}.bi-note{margin:0 0 0.75rem;padding:0.65rem 0.85rem;border-inline-start:4px solid var(--accent);background:var(--bg);border-radius:8px;font-size:0.95rem;}.bi-note[dir="rtl"]{text-align:right;}',
-      '.qr-box{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);text-align:center;}.qr-box img{max-width:100%;height:auto;background:#fff;padding:8px;border-radius:8px;}',
+      '.qr-box{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);text-align:center;}.qr-box img{width:min(480px,86vw);max-width:100%;height:auto;background:#fff;padding:24px;border-radius:8px;image-rendering:pixelated;}#d-qr-head{font-size:1.15em;font-weight:700;}',
       '@media print{.row,#d-said,.bi-bar{display:none!important;}.card{border:0;padding:0;}}',
       '.prompt-box{padding:1.1rem;border:2px solid var(--line);border-radius:var(--radius);margin:0.85rem 0;}',
       '.prompt{font-size:1.3rem;font-weight:700;margin:0 0 0.4rem;}.expected{color:var(--accent);font-weight:700;margin:0 0 0.5rem;}',
@@ -906,6 +1014,11 @@
     VERSION: VERSION,
     MEASURE: MEASURE,
     AUTO_MS: AUTO_MS,
+    NO_AUDIO_MS: NO_AUDIO_MS,
+    ENGINE_VERSION: ENGINE_VERSION,
+    isQuick: isQuick,
+    printedPrompt: printedPrompt,
+    LISTEN_LINE: LISTEN_LINE,
     LEVELS: LEVELS,
     FORMS: FORMS,
     HOME_LANGUAGES: HOME_LANGUAGES,

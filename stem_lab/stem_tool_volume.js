@@ -104,6 +104,9 @@ window.StemLab = window.StemLab || {
       '[data-volume-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #059669;outline-offset:2px}',
       '.theme-contrast [data-volume-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
       '@media (prefers-reduced-motion: reduce) { .allo-vol-cube { animation: none !important; } }',
+      '@keyframes allo-vol-fade { from { opacity: 0; } to { opacity: 1; } }',
+      '.allo-vol-fade { animation: allo-vol-fade 0.4s ease-out 1.3s both; }',
+      '@media (prefers-reduced-motion: reduce) { .allo-vol-anim, [data-vol-fig] rect { transition: none !important; } .allo-vol-fade { animation: none !important; opacity: 1 !important; } }',
       '@media (forced-colors: active) { [data-volume-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } [data-volume-root] :is(button,input,select,textarea,summary,[role="progressbar"]) { border-color: ButtonText !important; } }'
     ].join('\n');
     document.head.appendChild(st);
@@ -976,8 +979,91 @@ window.StemLab = window.StemLab || {
     return false;
   }
 
+  // ── Picture models (pure). The diagrams draw these; the tests run them. ──
+  // Exact volume of each solid (one source for the readouts and the pictures).
+  function volumeAnalyticVolume(s, l, w, h) {
+    if (s === 'cylinder') return Math.PI * (l / 2) * (w / 2) * h;          // π·rx·ry·h
+    if (s === 'cone')     return (1 / 3) * Math.PI * (l / 2) * (w / 2) * h;
+    if (s === 'pyramid')  return (1 / 3) * l * w * h;
+    return l * w * h;
+  }
+  // Layer-by-layer count of a whole-number box: `shown` layers of l x w cubes.
+  function volumeLayerStack(l, w, h, shown) {
+    var d = [Number(l), Number(w), Number(h)];
+    var whole = d.every(function(n) { return Number.isInteger(n) && n >= 1 && n <= VOLUME_DIM_MAX; });
+    if (!whole) return { whole: false };
+    var per = d[0] * d[1];
+    var n = shown == null ? d[2] : Math.max(0, Math.min(d[2], Math.floor(Number(shown)) || 0));
+    return { whole: true, l: d[0], w: d[1], layers: d[2], perLayer: per, shown: n, running: n * per, total: per * d[2], complete: n === d[2] };
+  }
+  // Layers the "Stack the layers" run shows, one per step. Reduced motion: the last only.
+  function volumeStackSequence(h, reduced) {
+    var n = Math.max(0, Math.min(VOLUME_DIM_MAX, Math.floor(Number(h)) || 0));
+    if (!n) return [];
+    if (reduced) return [n];
+    var out = [];
+    for (var i = 1; i <= n; i++) out.push(i);
+    return out;
+  }
+  // Pour test: full pointed solids (cone / pyramid) poured into the solid with the
+  // same base and height (cylinder / prism). Levels come from volumeAnalyticVolume.
+  function volumeThirdPour(shape, l, w, h, pours) {
+    var round = shape === 'cone' || shape === 'cylinder';
+    var pointed = round ? 'cone' : 'pyramid', container = round ? 'cylinder' : 'prism';
+    var vp = volumeAnalyticVolume(pointed, Number(l), Number(w), Number(h));
+    var vc = volumeAnalyticVolume(container, Number(l), Number(w), Number(h));
+    if (!(vp > 0) || !(vc > 0) || !isFinite(vp) || !isFinite(vc)) return { valid: false, pointed: pointed, container: container };
+    var n = Math.max(0, Math.min(6, Math.floor(Number(pours)) || 0));
+    var tol = vc * 1e-9;
+    var levels = [];
+    for (var k = 1; k <= n; k++) levels.push(Math.min(1, (k * vp) / vc));
+    return {
+      valid: true, pointed: pointed, container: container, pointedVolume: vp, containerVolume: vc,
+      pours: n, filled: Math.min(vc, n * vp), fraction: Math.min(1, (n * vp) / vc), levels: levels,
+      full: n * vp >= vc - tol, poursToFill: Math.ceil(vc / vp - 1e-9)
+    };
+  }
+  // Smooth cross-section at the middle of a 0-based layer: the outline drawn over the cut cubes.
+  function volumeSliceOutline(shape, l, w, h, layer) {
+    var H = Math.max(0.5, Number(h) || 0.5);
+    var top = Math.max(0, Math.ceil(H) - 1);
+    var z = Math.max(0, Math.min(top, Math.floor(Number(layer)) || 0));
+    var k = (shape === 'cone' || shape === 'pyramid') ? Math.max(0, 1 - Math.min(H, z + 0.5) / H) : 1;
+    var round = shape === 'cylinder' || shape === 'cone';
+    return { layer: z, top: top, round: round, scale: k, rx: (Number(l) || 0) / 2 * k, ry: (Number(w) || 0) / 2 * k };
+  }
+  // Graduated-cylinder drawing: SVG y of the water surface for a reading (2.5 px per mL).
+  function volumeCylinderLevelY(reading) {
+    var r = Math.max(0, Math.min(100, Number(reading) || 0));
+    return 310 - r * 2.5;
+  }
+  // 1 cm cubes for a measured volume, 10 to a row (capped so saved junk cannot flood the page).
+  function volumeUnitCubeRows(n) {
+    var count = Math.max(0, Math.min(100, Math.round(Number(n)) || 0));
+    var out = [];
+    for (var i = 0; i < count; i++) out.push({ col: i % 10, row: Math.floor(i / 10) });
+    return out;
+  }
+
+  // Reduced motion read live (at each step of a run), not once at load.
+  function volReducedNow() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+  // Isometric point for the layer picture: x right-down, y left-down, z up.
+  function volIso(ox, oy, u, x, y, z) {
+    return [ox + (x - y) * 0.866 * u, oy + (x + y) * 0.5 * u - z * u];
+  }
+  function volPts(list) { return list.map(function(p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+
   // Deterministic seams for focused science tests.
   window.__alloVolumePure = {
+    volumeAnalyticVolume: volumeAnalyticVolume,
+    volumeLayerStack: volumeLayerStack,
+    volumeStackSequence: volumeStackSequence,
+    volumeThirdPour: volumeThirdPour,
+    volumeSliceOutline: volumeSliceOutline,
+    volumeCylinderLevelY: volumeCylinderLevelY,
+    volumeUnitCubeRows: volumeUnitCubeRows,
     volumeShapeMatches: volumeShapeMatches,
     displacementOffset: displacementOffset,
     calculateDisplacementTrial: calculateDisplacementTrial,
@@ -1059,9 +1145,10 @@ window.StemLab = window.StemLab || {
         var lo = _v.allowFractional ? 0.5 : 1, out = d;
         ['l', 'w', 'h'].forEach(function(k) {
           var n = Number(d[k]);
-          if (!isFinite(n) || (n <= VOLUME_DIM_MAX && n >= lo)) return;
+          if (typeof d[k] === 'number' && isFinite(n) && n <= VOLUME_DIM_MAX && n >= lo) return;
           if (out === d) out = Object.assign({}, d);
-          out[k] = n > VOLUME_DIM_MAX ? VOLUME_DIM_MAX : lo;
+          // Saved junk ("abc", NaN, "3") reads as a number in range instead of drawing nothing.
+          out[k] = isFinite(n) ? Math.max(lo, Math.min(VOLUME_DIM_MAX, n)) : lo;
         });
         return out;
       };
@@ -1314,7 +1401,8 @@ window.StemLab = window.StemLab || {
       // diameter dims; h as height for cylinder/cone).
       var shape = _v.shape || 'prism'; // 'prism' | 'cylinder' | 'cone' | 'pyramid'
       var showCrossSection = _v.showCrossSection || false;
-      var crossSectionLayer = _v.crossSectionLayer != null ? _v.crossSectionLayer : Math.floor(dims.h / 2);
+      var crossSectionLayer = Math.max(0, Math.floor(Number(_v.crossSectionLayer)));
+      if (_v.crossSectionLayer == null || !isFinite(crossSectionLayer)) crossSectionLayer = Math.floor(dims.h / 2);
       var showShapeMenu = _v.showShapeMenu || false;
 
       // WebGL layer. Defaults ON — it is the better view wherever it can run —
@@ -1355,13 +1443,7 @@ window.StemLab = window.StemLab || {
         return out;
       }
 
-      function analyticVolume(s, l, w, h) {
-        if (s === 'prism')    return l * w * h;
-        if (s === 'cylinder') return Math.PI * (l / 2) * (w / 2) * h;          // π·rx·ry·h
-        if (s === 'cone')     return (1 / 3) * Math.PI * (l / 2) * (w / 2) * h;
-        if (s === 'pyramid')  return (1 / 3) * l * w * h;
-        return l * w * h;
-      }
+      function analyticVolume(s, l, w, h) { return volumeAnalyticVolume(s, l, w, h); }
       function analyticSurfaceArea(s, l, w, h) {
         if (s === 'prism')    return 2 * (l * w + l * h + w * h);
         if (s === 'cylinder') {
@@ -1626,8 +1708,9 @@ window.StemLab = window.StemLab || {
           });
           // Cross-section: when showCrossSection is on, dim/cut cubes at the
           // chosen layer so the interior is visible.
-          var isCutLayer = showCrossSection && vox.z === Math.min(crossSectionLayer, dims.h - 1);
-          var isAboveCut = showCrossSection && vox.z > Math.min(crossSectionLayer, dims.h - 1);
+          // ceil: with half-unit heights the top layer index is ceil(h) - 1, as on the cut slider.
+          var isCutLayer = showCrossSection && vox.z === Math.min(crossSectionLayer, Math.ceil(dims.h) - 1);
+          var isAboveCut = showCrossSection && vox.z > Math.min(crossSectionLayer, Math.ceil(dims.h) - 1);
           if (isAboveCut) return; // hide cubes above cut plane
           var hue = isCutLayer ? 20 : 140 + vox.z * 12;
           var lt = isCutLayer ? 65 : 55 + vox.z * 4;
@@ -1720,7 +1803,7 @@ window.StemLab = window.StemLab || {
         : Math.max(1, glVoxels.reduce(function(m, v) { return Math.max(m, v.z + 1); }, 0),
             openGhosts.reduce(function(m, g) { return Math.max(m, g[2] + 1); }, 0));
       var glCrossSection = (isSlider && showCrossSection)
-        ? Math.min(crossSectionLayer, dims.h - 1)
+        ? Math.min(crossSectionLayer, Math.ceil(dims.h) - 1)
         : null;
       var glModel = {
         voxels: glVoxels,
@@ -2186,39 +2269,48 @@ window.StemLab = window.StemLab || {
       var netFold = _v.netFold != null ? _v.netFold : 0;
       var renderInteractiveNet = function() {
         var l = dims.l, w = dims.w, hh = dims.h;
-        var maxDim = Math.max(l, w, hh);
-        var u = Math.min(50, 280 / maxDim);
-        // Container size
-        var contW = (2 * (l + w)) * u + 60;
-        var contH = (2 * (w + hh)) * u + 60; // flat net spans Top(w)+Front(h)+Bottom(w)+Back(h) — Back face was overflowing the panel
-        var t = netFold; // 0 (flat) to 1 (folded)
-        // Each face has an unfolded position and a rotation that morphs toward folded
-        // We render six faces as positioned divs and rotate each by t * 90deg around
-        // an appropriate hinge. "front" face stays fixed; others swing into place.
-        function face(label, fillHsl, dims2D, posFlat, hinge) {
-          // hinge: { axis: 'x' or 'y', deg: target degrees at t=1, originX, originY }
+        // Fits a 300 px phone frame: the flat cross is (w + l + w) wide and (w + h + w + h) tall.
+        var u = Math.min(44, 300 / (2 * w + l), 340 / (2 * w + 2 * hh));
+        var contW = (2 * w + l) * u;
+        var contH = (2 * (w + hh)) * u;
+        var t = Math.max(0, Math.min(1, Number(netFold) || 0)); // 0 (flat) to 1 (folded)
+        // A real hinge chain: Front stays put; Top, Left, Right and Bottom hang on Front's
+        // edges and Back hangs on Bottom's far edge, so each face carries the faces
+        // attached to it as it turns (the old version turned every face on its own, so
+        // the folded net never closed into the box). Each fold turns away from the viewer.
+        function face(label, fillHsl, dims2D, pos, origin, rotate, children) {
           var pw = dims2D[0] * u, ph = dims2D[1] * u;
-          var translateFlat = 'translate(' + posFlat[0] * u + 'px, ' + posFlat[1] * u + 'px)';
-          var rotateInterp = hinge ? (' rotate' + hinge.axis.toUpperCase() + '(' + (t * hinge.deg).toFixed(1) + 'deg)') : '';
-          var transformOrigin = hinge ? (hinge.originX + ' ' + hinge.originY) : 'center center';
+          var big = pw >= 54 && ph >= 30;
           return h('div', {
             key: 'face-' + label,
+            'data-volume-net-face': label,
             style: {
-              position: 'absolute',
+              position: 'absolute', left: pos[0] + 'px', top: pos[1] + 'px',
               width: pw + 'px', height: ph + 'px',
-              transform: translateFlat + rotateInterp,
-              transformOrigin: transformOrigin,
+              transform: rotate ? rotate + '(' + (t * (rotate === 'rotateX' ? origin.dx : origin.dy)).toFixed(1) + 'deg)' : 'none',
+              transformOrigin: origin.css,
               transformStyle: 'preserve-3d',
               background: fillHsl,
               border: '2px solid #064e3b',
               boxSizing: 'border-box',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#fff', fontWeight: 'bold', fontSize: '11px',
-              transition: 'transform 0.05s linear',
-              textAlign: 'center'
+              color: '#fff', fontWeight: 'bold', fontSize: '12px', lineHeight: 1.15,
+              textAlign: 'center', backfaceVisibility: 'visible'
             }
-          }, label + ' · ' + dims2D[0] + '×' + dims2D[1]);
+          }, big ? h('span', { style: { pointerEvents: 'none' } }, label, h('br'), dims2D[0] + '×' + dims2D[1]) : null, children || null);
         }
+        var noTurn = { css: '50% 50%' };
+        // Dark enough for 12 px white labels (4.5:1 or better).
+        var netFaces = face('Front', 'hsl(160,64%,28%)', [l, hh], [w * u, w * u], noTurn, null, [
+          face('Top', 'hsl(172,64%,26%)', [l, w], [0, -w * u], { css: '50% 100%', dx: 90 }, 'rotateX'),
+          face('Bottom', 'hsl(150,60%,24%)', [l, w], [0, hh * u], { css: '50% 0%', dx: -90 }, 'rotateX', [
+            face('Back', 'hsl(185,64%,26%)', [l, hh], [0, w * u], { css: '50% 0%', dx: -90 }, 'rotateX')
+          ]),
+          face('Left', 'hsl(140,55%,26%)', [w, hh], [-w * u, 0], { css: '100% 50%', dy: -90 }, 'rotateY'),
+          face('Right', 'hsl(196,64%,28%)', [w, hh], [l * u, 0], { css: '0% 50%', dy: 90 }, 'rotateY')
+        ]);
+        // As it folds, the whole net tips so the closed box is seen from above and to the side.
+        var stageTurn = 'rotateX(' + (-24 * t).toFixed(1) + 'deg) rotateY(' + (32 * t).toFixed(1) + 'deg)';
         // Compute analytic surface area (only for prism)
         var sa = 2 * (l * w + l * hh + w * hh);
         return h('div', { className: 'bg-white rounded-xl border-2 border-emerald-200 p-3 space-y-2' },
@@ -2252,6 +2344,8 @@ window.StemLab = window.StemLab || {
             h('button', { type: 'button',
               onClick: function() {
                 if (window._volumeNetRaf) { cancelAnimationFrame(window._volumeNetRaf); window._volumeNetRaf = 0; }
+                // Reduced motion: show the folded box at once.
+                if (volReducedNow()) { upd({ netFold: 1 }); announceToSR(__alloT('stem.volume.net_folded_sr', 'Net folded into the prism.')); return; }
                 // Animate from 0 to 1 over ~1.5s
                 var start = Date.now();
                 var dur = 1500;
@@ -2260,6 +2354,7 @@ window.StemLab = window.StemLab || {
                     window._volumeNetRaf = 0;
                     return;
                   }
+                  if (volReducedNow()) { window._volumeNetRaf = 0; upd({ netFold: 1 }); return; }
                   var elapsed = (Date.now() - start) / dur;
                   if (elapsed >= 1) { window._volumeNetRaf = 0; upd({ netFold: 1 }); return; }
                   // Ease out cubic
@@ -2275,14 +2370,10 @@ window.StemLab = window.StemLab || {
               className: 'px-2 py-1 text-[0.6875rem] font-bold bg-emerald-700 text-white rounded hover:bg-emerald-800'
             }, __alloT('stem.volume.animate', '▶ Animate'))
           ),
-          h('div', { style: { perspective: '1200px', minHeight: contH + 'px', display: 'flex', justifyContent: 'center' } },
-            h('div', { style: { position: 'relative', width: contW + 'px', height: contH + 'px', transformStyle: 'preserve-3d' } },
-              face('Bottom', 'hsl(160,60%,40%)', [l, w], [w, w + hh], null),
-              face('Front',  'hsl(160,60%,50%)', [l, hh], [w, w], { axis: 'x', deg: -90, originX: '0%', originY: '0%' }),
-              face('Back',   'hsl(160,60%,55%)', [l, hh], [w, w + hh + w], { axis: 'x', deg: 90, originX: '0%', originY: '0%' }),
-              face('Left',   'hsl(170,60%,45%)', [w, hh], [0, w], { axis: 'y', deg: 90, originX: '100%', originY: '0%' }),
-              face('Right',  'hsl(150,60%,50%)', [w, hh], [w + l, w], { axis: 'y', deg: -90, originX: '0%', originY: '0%' }),
-              face('Top',    'hsl(165,70%,60%)', [l, w], [w, 0], { axis: 'x', deg: 90, originX: '0%', originY: '100%' })
+          h('div', { 'data-vol-fig': 'net-fold', role: 'img', 'aria-label': 'Net of a ' + l + ' by ' + w + ' by ' + hh + ' prism, ' + Math.round(t * 100) + ' percent folded. Front ' + l + ' by ' + hh + ', top and bottom ' + l + ' by ' + w + ', left and right ' + w + ' by ' + hh + ', back ' + l + ' by ' + hh + '.',
+            style: { perspective: '1100px', minHeight: (contH + 16) + 'px', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', paddingTop: 8, overflow: 'hidden' } },
+            h('div', { 'aria-hidden': 'true', style: { position: 'relative', width: contW + 'px', height: contH + 'px', transformStyle: 'preserve-3d', transform: stageTurn, transformOrigin: ((w + l / 2) * u) + 'px ' + ((w + hh / 2) * u) + 'px' } },
+              netFaces
             )
           ),
           h('p', { className: 'text-[0.6875rem] text-emerald-800 text-center font-mono' },
@@ -2399,6 +2490,12 @@ window.StemLab = window.StemLab || {
       };
       var renderCompare = function() {
         var V = volume;
+        // Every row multiplies out to V (and "1 x 3 x 8" is easy to read), so the
+        // panel waits while a volume question is open.
+        if (answerMasked) {
+          return h('div', { className: 'bg-white rounded-xl border-2 border-emerald-200 p-3 text-center text-xs text-slate-700', 'data-volume-compare-waiting': 'true' },
+            __alloT('stem.volume.compare_waits', 'Answer the volume question first. Then this panel shows other boxes with the same volume.'));
+        }
         // Offer only boxes the sliders can make: tapping "1 x 1 x 24" set a
         // 24 the slider (max 10) could neither show nor reach. Factor triples
         // are sorted, so f[2] is the longest side.
@@ -2488,9 +2585,9 @@ window.StemLab = window.StemLab || {
         );
       };
 
-      function renderDisplacementCylinder(label, reading, objectMode, waiting, overflowing) {
+      function renderDisplacementCylinder(label, reading, objectMode, waiting, overflowing, rise) {
         var safeReading = Math.max(0, Math.min(100, Number(reading) || 0));
-        var waterY = 310 - safeReading * 2.5;
+        var waterY = volumeCylinderLevelY(safeReading);
         var uid = 'vol-cyl-' + String(label || 'x').toLowerCase().replace(/[^a-z0-9]+/g, '-');
         var ticks = [];
         for (var mark = 0; mark <= 100; mark += 2.5) {
@@ -2505,14 +2602,16 @@ window.StemLab = window.StemLab || {
           }));
           if (major) ticks.push(h('text', {
             key: 'label-' + mark,
-            x: 42, y: tickY + 4, textAnchor: 'end',
-            fontSize: 10, fontFamily: 'monospace', fontWeight: 700, fill: '#334155'
+            x: 43, y: tickY + 4, textAnchor: 'end',
+            fontSize: 12, fontFamily: 'monospace', fontWeight: 700, fill: '#334155'
           }, String(mark)));
         }
         var showObject = objectMode === true || objectMode === 'object' || objectMode === 'combined';
         var showSinker = objectMode === 'sinker' || objectMode === 'combined';
         var partialImmersion = showObject && !showSinker && dispCondition === 'partial';
-        var objectY = partialImmersion ? waterY + 3 : (showSinker ? 260 : 286);
+        // Before the trial the object hangs above the water; it is lowered, then the water rises.
+        var objectY = waiting ? Math.max(66, waterY - 36) : (partialImmersion ? waterY + 3 : (showSinker ? 260 : 286));
+        var riseFromY = rise && !waiting && !overflowing && rise.from != null ? volumeCylinderLevelY(rise.from) : null;
         var immersionText = partialImmersion ? ' only partly submerged.' : ' fully submerged.';
         var specimenDescription = dispObject.id === 'clay' ? dispObject.label + ' shaped as ' + dispClayShapeMeta.description : dispObject.label;
         var contentsText = '.';
@@ -2548,7 +2647,8 @@ window.StemLab = window.StemLab || {
               h('linearGradient', { id: uid + '-clay', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
                 h('stop', { offset: '0%', stopColor: '#ca8a04' }),
                 h('stop', { offset: '100%', stopColor: '#854d0e' })
-              )
+              ),
+              h('clipPath', { id: uid + '-in' }, h('rect', { x: 46, y: 40, width: 128, height: 276 }))
             ),
             h('rect', { x: 1, y: 1, width: 218, height: 348, rx: 16, fill: '#ffffff', stroke: '#bae6fd', strokeWidth: 2 }),
             h('text', { x: 110, y: 25, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: '#0c4a6e' }, label),
@@ -2556,21 +2656,33 @@ window.StemLab = window.StemLab || {
             h('ellipse', { cx: 110, cy: 329, rx: 74, ry: 5.5, fill: '#0f172a', opacity: 0.12 }),
             h('path', { d: 'M46 45 L46 315 Q46 325 56 325 L164 325 Q174 325 174 315 L174 45', fill: '#f8fafc', stroke: '#334155', strokeWidth: 4, strokeLinecap: 'round' }),
             h('ellipse', { cx: 110, cy: 45, rx: 64, ry: 10, fill: '#f1f5f9', stroke: '#334155', strokeWidth: 3 }),
-            // Translucent shimmering liquid column
-            h('rect', { x: 48, y: waterY, width: 124, height: Math.max(0, 315 - waterY), fill: 'url(#' + uid + '-liq)' }),
-            // Optical meniscus upper band + luminous highlight + sharp eye-level bottom meniscus curve
-            h('path', {
-              d: 'M48 ' + (waterY - 6) + ' Q79 ' + (waterY - 1) + ' 110 ' + (waterY - 1) + ' Q141 ' + (waterY - 1) + ' 172 ' + (waterY - 6) + ' L172 ' + (waterY + 1) + ' Q141 ' + (waterY + 3) + ' 110 ' + (waterY + 3) + ' Q79 ' + (waterY + 3) + ' 48 ' + (waterY + 1) + ' Z',
-              fill: waiting ? '#e0f2fe' : '#e0f2fe', opacity: 0.52
-            }),
-            h('path', {
-              d: 'M48 ' + (waterY - 5) + ' Q79 ' + waterY + ' 110 ' + waterY + ' Q141 ' + waterY + ' 172 ' + (waterY - 5),
-              fill: 'none', stroke: waiting ? '#93c5fd' : '#0284c7', strokeWidth: 3.2, strokeLinecap: 'round'
-            }),
-            h('path', {
-              d: 'M54 ' + (waterY - 2.5) + ' Q82 ' + (waterY + 1.5) + ' 110 ' + (waterY + 1.5) + ' Q138 ' + (waterY + 1.5) + ' 166 ' + (waterY - 2.5),
-              fill: 'none', stroke: '#ffffff', strokeWidth: 1.2, opacity: 0.72
-            }),
+            // Translucent liquid column + meniscus, drawn at level 0 and moved to the reading,
+            // so a new reading RISES (CSS transition; none under reduced motion).
+            h('g', { clipPath: 'url(#' + uid + '-in)' },
+              h('g', { className: 'allo-vol-anim', 'data-vol-water-y': String(waterY), style: { transform: 'translateY(' + waterY + 'px)', transition: 'transform 1s ease-out 0.35s' } },
+                h('rect', { x: 48, y: 0, width: 124, height: 280, fill: 'url(#' + uid + '-liq)' }),
+                // Optical meniscus upper band + luminous highlight + sharp eye-level bottom meniscus curve
+                h('path', {
+                  d: 'M48 -6 Q79 -1 110 -1 Q141 -1 172 -6 L172 1 Q141 3 110 3 Q79 3 48 1 Z',
+                  fill: '#e0f2fe', opacity: 0.52
+                }),
+                h('path', {
+                  d: 'M48 -5 Q79 0 110 0 Q141 0 172 -5',
+                  fill: 'none', stroke: waiting ? '#93c5fd' : '#0284c7', strokeWidth: 3.2, strokeLinecap: 'round'
+                }),
+                h('path', {
+                  d: 'M54 -2.5 Q82 1.5 110 1.5 Q138 1.5 166 -2.5',
+                  fill: 'none', stroke: '#ffffff', strokeWidth: 1.2, opacity: 0.72
+                })
+              )
+            ),
+            // The rise: the band between the starting level and the new level.
+            riseFromY != null && riseFromY - waterY > 0.5 && h('g', { className: 'allo-vol-fade', 'data-vol-rise': String(Math.round((riseFromY - waterY) / 2.5 * 100) / 100), 'aria-hidden': 'true' },
+              h('rect', { x: 48, y: waterY, width: 124, height: riseFromY - waterY, fill: '#fde047', fillOpacity: 0.5 }),
+              h('line', { x1: 48, y1: riseFromY, x2: 172, y2: riseFromY, stroke: '#0f172a', strokeWidth: 1.5, strokeDasharray: '5 3' }),
+              h('rect', { x: 66, y: (waterY + riseFromY) / 2 - 9, width: 88, height: 18, rx: 9, fill: '#ffffff', stroke: '#0f172a', strokeWidth: 1 }),
+              h('text', { x: 110, y: (waterY + riseFromY) / 2 + 4.5, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: '#0f172a' }, rise.text)
+            ),
             // Borosilicate glass vertical specular reflection sheen overlay
             h('rect', { x: 48, y: 48, width: 124, height: 274, rx: 6, fill: 'url(#' + uid + '-glass)', style: { pointerEvents: 'none' } }),
             h('rect', { x: 56, y: 54, width: 7, height: 262, rx: 3.5, fill: '#ffffff', opacity: 0.34, style: { pointerEvents: 'none' } }),
@@ -2582,29 +2694,56 @@ window.StemLab = window.StemLab || {
               h('text', { x: 138, y: 299, textAnchor: 'middle', fontSize: 10, fontWeight: 900, fill: '#ffffff' }, 'S')
             ),
 
-            showObject && h('g', { 'aria-hidden': 'true', 'data-immersion': partialImmersion ? 'partial' : 'full', 'data-clay-shape': dispObject.id === 'clay' ? dispClayShapeMeta.id : undefined },
-              dispObject.id === 'clay' && dispClayShapeMeta.id === 'lump' && h('ellipse', { cx: 110, cy: objectY, rx: 27, ry: 16, fill: 'url(#' + uid + '-clay)', stroke: '#713f12', strokeWidth: 2 }),
-              dispObject.id === 'clay' && dispClayShapeMeta.id === 'patty' && h('rect', { x: 70, y: objectY - 9, width: 80, height: 18, rx: 9, fill: 'url(#' + uid + '-clay)', stroke: '#713f12', strokeWidth: 2 }),
-              dispObject.id === 'clay' && dispClayShapeMeta.id === 'column' && h('rect', { x: 98, y: objectY - 30, width: 24, height: 60, rx: 10, fill: 'url(#' + uid + '-clay)', stroke: '#713f12', strokeWidth: 2 }),
-              dispObject.id !== 'clay' && h('ellipse', { cx: 110, cy: objectY, rx: 24, ry: 16, fill: '#475569', stroke: '#0f172a', strokeWidth: 2 }),
-              dispObject.id !== 'clay' && h('text', { x: 110, y: objectY + 5, textAnchor: 'middle', fontSize: 20 }, dispObject.icon)
+            // Drawn around y = 0 and moved to objectY, so "Lower" shows the object going down.
+            showObject && h('g', { clipPath: 'url(#' + uid + '-in)', 'aria-hidden': 'true' },
+              h('g', { className: 'allo-vol-anim', 'data-immersion': partialImmersion ? 'partial' : 'full', 'data-object-y': String(objectY), 'data-clay-shape': dispObject.id === 'clay' ? dispClayShapeMeta.id : undefined,
+                style: { transform: 'translateY(' + objectY + 'px)', transition: 'transform 0.6s ease-in-out' } },
+                !showSinker && h('line', { x1: 110, y1: -400, x2: 110, y2: dispObject.id === 'clay' && dispClayShapeMeta.id === 'column' ? -30 : -14, stroke: '#64748b', strokeWidth: 1.5 }),
+                dispObject.id === 'clay' && dispClayShapeMeta.id === 'lump' && h('ellipse', { cx: 110, cy: 0, rx: 27, ry: 16, fill: 'url(#' + uid + '-clay)', stroke: '#713f12', strokeWidth: 2 }),
+                dispObject.id === 'clay' && dispClayShapeMeta.id === 'patty' && h('rect', { x: 70, y: -9, width: 80, height: 18, rx: 9, fill: 'url(#' + uid + '-clay)', stroke: '#713f12', strokeWidth: 2 }),
+                dispObject.id === 'clay' && dispClayShapeMeta.id === 'column' && h('rect', { x: 98, y: -30, width: 24, height: 60, rx: 10, fill: 'url(#' + uid + '-clay)', stroke: '#713f12', strokeWidth: 2 }),
+                dispObject.id !== 'clay' && h('ellipse', { cx: 110, cy: 0, rx: 24, ry: 16, fill: '#475569', stroke: '#0f172a', strokeWidth: 2 }),
+                dispObject.id !== 'clay' && h('text', { x: 110, y: 5, textAnchor: 'middle', fontSize: 20 }, dispObject.icon)
+              )
             ),
             !waiting && !overflowing && h('line', { x1: 174, y1: waterY, x2: 180, y2: waterY, stroke: '#0369a1', strokeWidth: 2 }),
             !waiting && !overflowing && h('circle', { cx: 174, cy: waterY, r: 2.8, fill: '#0284c7' }),
-            !waiting && !overflowing && h('text', { x: 182, y: waterY + 3.5, textAnchor: 'start', fontSize: 10.5, fontWeight: 900, fill: '#075985' }, safeReading + ' mL'),
+            !waiting && !overflowing && h('text', { x: 181, y: waterY + 4, textAnchor: 'start', fontSize: 12, fontWeight: 900, fill: '#075985' }, safeReading + ' mL'),
             overflowing && h('g', { 'aria-hidden': 'true', 'data-cylinder-overflow': 'true' },
               h('path', { d: 'M38 48 Q54 34 70 48 T102 48 T134 48 T182 48', fill: 'none', stroke: '#dc2626', strokeWidth: 5, strokeLinecap: 'round' }),
               h('text', { x: 110, y: 82, textAnchor: 'middle', fontSize: 16, fontWeight: 900, fill: '#991b1b' }, 'OVERFLOW')
             ),
 
-            waiting && h('text', { x: 110, y: 175, textAnchor: 'middle', fontSize: 52, fontWeight: 900, fill: '#94a3b8' }, '?'),
-            h('text', { x: 110, y: 342, textAnchor: 'middle', fontSize: 10, fill: '#475569' }, 'Read the bottom of the meniscus')
+            // Beside the scale, where the new reading will be read (the middle holds the hanging object).
+            waiting && h('text', { x: 197, y: Math.max(72, waterY - 14), textAnchor: 'middle', fontSize: 30, fontWeight: 900, fill: '#64748b' }, '?'),
+            h('text', { x: 110, y: 343, textAnchor: 'middle', fontSize: 12, fill: '#475569' }, 'Read the bottom of the meniscus')
           ),
           h('figcaption', { className: 'mt-1 text-xs font-bold text-sky-900' },
             waiting
               ? 'Reading hidden until measurement'
               : (overflowing ? 'Overflow - final reading unavailable' : safeReading + ' mL')
           )
+        );
+      }
+
+      // After a correct Check: the measured milliliters drawn as 1 cm cubes (1 mL = 1 cm³).
+      function renderUnitCubes(measured) {
+        var cells = volumeUnitCubeRows(measured);
+        if (!cells.length) return null;
+        var n = cells.length, rows = cells[cells.length - 1].row + 1, s = 12;
+        var cubesEls = cells.map(function(c, i) {
+          var ox = 22 + c.col * 24 + 0.866 * s, oy = 8 + c.row * 30 + s * 1.5;
+          var P = function(x, y, z) { return volIso(ox, oy, s, x, y, z); };
+          return h('g', { key: 'u' + i },
+            h('polygon', { points: volPts([P(0, 1, 0), P(1, 1, 0), P(1, 1, 1), P(0, 1, 1)]), fill: '#38bdf8', stroke: '#075985', strokeWidth: 1 }),
+            h('polygon', { points: volPts([P(1, 0, 0), P(1, 1, 0), P(1, 1, 1), P(1, 0, 1)]), fill: '#0284c7', stroke: '#075985', strokeWidth: 1 }),
+            h('polygon', { points: volPts([P(0, 0, 1), P(1, 0, 1), P(1, 1, 1), P(0, 1, 1)]), fill: '#bae6fd', stroke: '#075985', strokeWidth: 1 }));
+        });
+        return h('figure', { className: 'mt-3 rounded-xl border border-sky-200 bg-white p-2', 'data-vol-fig': 'unit-cubes' },
+          h('svg', { viewBox: '0 0 264 ' + (rows * 30 + 12), width: '100%', role: 'img', style: { display: 'block', maxWidth: 420, margin: '0 auto' },
+            'aria-label': n + ' ' + __alloT('stem.volume.unit_cubes_alt', 'one-centimeter cubes, in rows of 10.') }, cubesEls),
+          h('figcaption', { className: 'mt-1 text-center text-xs font-bold text-sky-950' },
+            n + ' mL ' + __alloT('stem.volume.unit_cubes_cap_a', 'of water moved. That is the space of') + ' ' + n + ' ' + __alloT('stem.volume.unit_cubes_cap_b', 'one-centimeter cubes:') + ' ' + n + ' cm³.')
         );
       }
 
@@ -2958,11 +3097,15 @@ window.StemLab = window.StemLab || {
                 h('button', { type: 'button', onClick: reshapeClay, 'aria-label': 'Reshape clay; current shape ' + dispClayShapeMeta.label, className: 'min-h-[2.5rem] rounded-lg border border-amber-400 bg-white px-3 py-2 text-xs font-black text-amber-950 hover:bg-amber-100' }, 'Reshape clay')
               ),
 
-              h('div', { className: 'grid gap-2 ' + (dispUsesSinker ? 'grid-cols-3' : 'grid-cols-2') },
+              // One cylinder per row on phones so the scale labels stay readable; side by side from sm up.
+              h('div', { 'data-vol-fig': 'cylinders', className: 'grid gap-2 grid-cols-1 ' + (dispUsesSinker ? 'sm:grid-cols-3' : 'sm:grid-cols-2') },
                 renderDisplacementCylinder('Initial reading', dispTrial.initial, false, false, false),
                 dispUsesSinker && renderDisplacementCylinder('Sinker only', dispTrial.sinkerOnly, 'sinker', false, false),
-                renderDisplacementCylinder(dispUsesSinker ? 'Sinker + object' : 'Final reading', dispSubmerged ? dispTrial.final : dispBaselineReading, dispUsesSinker ? 'combined' : 'object', !dispSubmerged, dispSubmerged && dispOverflow)
+                renderDisplacementCylinder(dispUsesSinker ? 'Sinker + object' : 'Final reading', dispSubmerged ? dispTrial.final : dispBaselineReading, dispUsesSinker ? 'combined' : 'object', !dispSubmerged, dispSubmerged && dispOverflow,
+                  // The rise is the subtraction the student is asked for: its number waits for a correct Check.
+                  { from: dispBaselineReading, text: (dispFeedback && dispFeedback.correct) ? __alloT('stem.volume.rise_eq', 'rise =') + ' ' + dispTrial.measuredVolume + ' mL' : __alloT('stem.volume.rise_q', 'rise = ?') })
               ),
+              dispSubmerged && dispFeedback && dispFeedback.correct && !dispOverflow && renderUnitCubes(dispTrial.measuredVolume),
               dispSubmerged && h('div', {
                 className: 'mt-3 rounded-xl border p-3 text-center ' + (dispOverflow ? 'border-rose-300 bg-rose-50' : 'border-sky-300 bg-sky-50'),
                 role: 'status',
@@ -3188,6 +3331,266 @@ window.StemLab = window.StemLab || {
         { n: '2', title: 'Count', detail: 'Find cubes per layer and layers.' },
         { n: '3', title: 'Generalize', detail: 'Connect the model to a formula.' }
       ];
+
+      // ── Layer picture: one l x w layer, stacked h high, counted as it grows ──
+      // Drives the same showLayers state as the 3D view, so both fill together.
+      var layersShownNow = showLayers != null ? Math.min(showLayers, dims.h) : dims.h;
+      var stackKey = dims.l + 'x' + dims.w + 'x' + dims.h;
+      var runLayerStack = function() {
+        if (window._volStackTimer) { clearTimeout(window._volStackTimer); window._volStackTimer = 0; }
+        var seq = volumeStackSequence(dims.h, volReducedNow());
+        if (!seq.length) return;
+        var model = volumeLayerStack(dims.l, dims.w, dims.h, dims.h);
+        var masked = answerMasked;
+        var i = 0;
+        var finish = function() {
+          announceToSR(masked
+            ? model.layers + ' ' + __alloT('stem.volume.layers_sr_of', 'layers of') + ' ' + model.perLayer + ' ' + __alloT('stem.volume.layers_sr_masked', 'cubes each. Work out the total, then check.')
+            : model.layers + ' ' + __alloT('stem.volume.layers_sr_of', 'layers of') + ' ' + model.perLayer + ' ' + __alloT('stem.volume.layers_sr_cubes_each', 'cubes each:') + ' ' + model.layers + ' × ' + model.perLayer + ' = ' + model.total + ' ' + __alloT('stem.volume.layers_sr_cubes', 'cubes.'));
+        };
+        var step = function() {
+          window._volStackTimer = 0;
+          // Stop if the picture left the page, or the box changed under the run.
+          var fig = typeof document !== 'undefined' && document.querySelector('[data-vol-fig="layers"]');
+          if (!fig || fig.getAttribute('data-vol-stack-key') !== stackKey) return;
+          if (volReducedNow()) { upd({ showLayers: seq[seq.length - 1] }); finish(); return; }
+          upd({ showLayers: seq[i] });
+          i++;
+          if (i < seq.length) window._volStackTimer = setTimeout(step, 700); else finish();
+        };
+        step();
+      };
+      var renderLayerStack = function() {
+        var model = solid === 'prism' ? volumeLayerStack(dims.l, dims.w, dims.h, layersShownNow) : { whole: false };
+        var layerRow = h('div', { className: 'flex items-center gap-2 bg-emerald-50 rounded-lg p-2 border border-emerald-100' },
+          h('label', { htmlFor: 'volume-visible-layers', className: 'text-xs font-bold text-emerald-700' }, 'Layers:'),
+          h('input', { id: 'volume-visible-layers',
+            type: 'range', min: '1', max: dims.h,
+            value: showLayers != null ? showLayers : dims.h,
+            onChange: function(e) {
+              if (window._volStackTimer) { clearTimeout(window._volStackTimer); window._volStackTimer = 0; }
+              var lv = parseInt(e.target.value);
+              upd({ showLayers: lv, layerUsed: true });
+              if (!badges.layerMaster) checkBadges({ layerMaster: true });
+            },
+            'aria-label': __alloT('stem.volume.visible_layers', 'Visible layers'),
+            'aria-valuetext': (showLayers != null ? showLayers : dims.h) + ' of ' + dims.h + ' layers',
+            className: 'flex-1 h-1.5 bg-emerald-200 rounded-lg appearance-none cursor-pointer accent-emerald-600'
+          }),
+          h('span', { className: 'text-xs font-mono text-emerald-700' },
+            (showLayers != null ? showLayers : dims.h) + ' / ' + dims.h)
+        );
+        if (!model.whole) {
+          return h('div', { className: 'space-y-1' }, layerRow,
+            solid === 'prism' && h('p', { className: 'text-xs text-emerald-800' },
+              __alloT('stem.volume.layers_whole_only', 'The layer picture counts whole cubes. Turn off ½ fractional dims to use it.')));
+        }
+        var L = model.l, Wd = model.w, Hh = model.layers, n = model.shown;
+        // Top view of one layer.
+        var g = Math.min(118 / L, 110 / Wd, 24);
+        var gx0 = 12 + (128 - L * g) / 2, gy0 = 44;
+        var baseCells = [];
+        for (var by = 0; by < Wd; by++) for (var bx = 0; bx < L; bx++) {
+          baseCells.push(h('rect', { key: 'b' + bx + '-' + by, x: gx0 + bx * g, y: gy0 + by * g, width: g, height: g, fill: 'hsl(140,70%,62%)', stroke: '#065f46', strokeWidth: 1 }));
+        }
+        // Isometric stack, drawn to fit 190 x 186.
+        var u = Math.min(190 / ((L + Wd) * 0.866), 186 / ((L + Wd) * 0.5 + Hh));
+        var ox = 160 + (190 - (L + Wd) * 0.866 * u) / 2 + Wd * 0.866 * u;
+        var oy = 22 + (186 - ((L + Wd) * 0.5 * u + Hh * u)) / 2 + Hh * u;
+        var P = function(x, y, z) { return volIso(ox, oy, u, x, y, z); };
+        var faces = function(z0, z1, key, fills, dashed) {
+          var stroke = dashed ? '#64748b' : '#065f46';
+          var common = { stroke: stroke, strokeWidth: dashed ? 1.2 : 1, strokeDasharray: dashed ? '4 3' : undefined, strokeLinejoin: 'round' };
+          return [
+            h('polygon', Object.assign({ key: key + 'l', points: volPts([P(0, Wd, z0), P(L, Wd, z0), P(L, Wd, z1), P(0, Wd, z1)]), fill: fills[0] }, common)),
+            h('polygon', Object.assign({ key: key + 'r', points: volPts([P(L, 0, z0), P(L, Wd, z0), P(L, Wd, z1), P(L, 0, z1)]), fill: fills[1] }, common)),
+            h('polygon', Object.assign({ key: key + 't', points: volPts([P(0, 0, z1), P(L, 0, z1), P(L, Wd, z1), P(0, Wd, z1)]), fill: fills[2] }, common))
+          ];
+        };
+        var stackEls = faces(0, Hh, 'ghost', ['none', 'none', 'none'], true);
+        for (var z = 0; z < n; z++) {
+          var hue = 140 + z * 12, lt = Math.min(80, 55 + z * 4);
+          stackEls = stackEls.concat(faces(z, z + 1, 'L' + z, ['hsl(' + hue + ',62%,' + (lt - 8) + '%)', 'hsl(' + (hue + 10) + ',55%,' + (lt - 16) + '%)', 'hsl(' + hue + ',70%,' + Math.min(86, lt + 8) + '%)']));
+          var lines = [];
+          for (var cx = 1; cx < L; cx++) { var a1 = P(cx, Wd, z), a2 = P(cx, Wd, z + 1); lines.push(a1[0].toFixed(1) + ',' + a1[1].toFixed(1) + ' ' + a2[0].toFixed(1) + ',' + a2[1].toFixed(1)); }
+          for (var cy = 1; cy < Wd; cy++) { var b1 = P(L, cy, z), b2 = P(L, cy, z + 1); lines.push(b1[0].toFixed(1) + ',' + b1[1].toFixed(1) + ' ' + b2[0].toFixed(1) + ',' + b2[1].toFixed(1)); }
+          if (z === n - 1) {
+            for (var tx = 1; tx < L; tx++) { var c1 = P(tx, 0, z + 1), c2 = P(tx, Wd, z + 1); lines.push(c1[0].toFixed(1) + ',' + c1[1].toFixed(1) + ' ' + c2[0].toFixed(1) + ',' + c2[1].toFixed(1)); }
+            for (var ty = 1; ty < Wd; ty++) { var d1 = P(0, ty, z + 1), d2 = P(L, ty, z + 1); lines.push(d1[0].toFixed(1) + ',' + d1[1].toFixed(1) + ' ' + d2[0].toFixed(1) + ',' + d2[1].toFixed(1)); }
+          }
+          lines.forEach(function(seg, si) { stackEls.push(h('polyline', { key: 'g' + z + '-' + si, points: seg, fill: 'none', stroke: '#065f46', strokeWidth: 0.8, strokeOpacity: 0.75 })); });
+          if (u >= 14 || z === n - 1) {
+            var lp = P(0, Wd, z + 0.5);
+            stackEls.push(h('text', { key: 'n' + z, x: lp[0] - 5, y: lp[1] + 4.5, textAnchor: 'end', fontSize: 14, fontWeight: 800, fill: '#334155' }, String(z + 1)));
+          }
+        }
+        var running = answerMasked ? '?' : String(model.running);
+        var figLabel = __alloT('stem.volume.layers_fig_a', 'Layer picture. One layer is') + ' ' + L + ' ' + __alloT('stem.volume.by', 'by') + ' ' + Wd + ', ' + model.perLayer + ' ' + __alloT('stem.volume.layers_fig_b', 'cubes.') + ' ' + n + ' ' + __alloT('stem.volume.layers_of', 'of') + ' ' + Hh + ' ' + __alloT('stem.volume.layers_fig_c', 'layers stacked.') +
+          (answerMasked ? '' : ' ' + model.running + ' ' + __alloT('stem.volume.layers_fig_d', 'cubes so far.'));
+        return h('section', { 'data-vol-fig': 'layers', 'data-vol-stack-key': stackKey, className: 'space-y-2 rounded-xl border border-emerald-200 bg-white p-3', 'aria-labelledby': 'volume-layers-heading' },
+          h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+            h('h4', { id: 'volume-layers-heading', className: 'text-sm font-black text-emerald-900' }, __alloT('stem.volume.layers_heading', 'Count by layers')),
+            h('button', { type: 'button', onClick: runLayerStack, 'data-volume-stack-run': 'true',
+              className: 'min-h-[2.75rem] rounded-lg bg-emerald-700 px-3 py-2 text-xs font-black text-white hover:bg-emerald-800'
+            }, __alloT('stem.volume.layers_run', '▶ Stack the layers'))
+          ),
+          h('svg', { viewBox: '0 0 360 230', width: '100%', role: 'img', 'aria-label': figLabel, style: { display: 'block', maxWidth: 520, margin: '0 auto' } },
+            // Own white ground: the picture's colors are traced against white in every theme.
+            h('rect', { x: 0, y: 0, width: 360, height: 230, rx: 8, fill: '#ffffff' }),
+            h('text', { x: 76, y: 24, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: '#065f46' }, __alloT('stem.volume.layers_one', 'One layer (top view)')),
+            baseCells,
+            h('text', { x: gx0 + L * g / 2, y: gy0 + Wd * g + 20, textAnchor: 'middle', fontSize: 14, fontWeight: 700, fill: '#0f172a' }, L + ' × ' + Wd + ' = ' + model.perLayer + ' ' + __alloT('stem.volume.cubes_word', 'cubes')),
+            stackEls
+          ),
+          h('p', { className: 'text-center font-mono text-sm font-bold text-emerald-950', 'data-vol-stack-count': 'true' },
+            n + ' ' + __alloT('stem.volume.layers_of', 'of') + ' ' + Hh + ' ' + __alloT('stem.volume.layers_word', 'layers') + ' × ' + model.perLayer + ' ' + __alloT('stem.volume.layers_each', 'cubes each') + ' = ' + running),
+          model.complete && !answerMasked && h('p', { className: 'text-center text-xs font-bold text-emerald-800' },
+            __alloT('stem.volume.layers_formula', 'Layer × layers is length × width × height:') + ' ' + L + ' × ' + Wd + ' × ' + Hh + ' = ' + model.total),
+          layerRow
+        );
+      };
+
+      // ── Pour test: a cone (or pyramid) fills the cylinder (or prism) with the same base and height ──
+      var renderThirdPour = function() {
+        var pairKey = ((shape === 'cone' || shape === 'cylinder') ? 'round' : 'square') + ':' + dims.l + 'x' + dims.w + 'x' + dims.h;
+        var sameRun = _v.pourKey === pairKey;
+        var pours = sameRun ? (_v.pourN || 0) : 0;
+        var pred = sameRun && [2, 3, 4].indexOf(_v.pourPred) >= 0 ? _v.pourPred : null;
+        var m = volumeThirdPour(shape, dims.l, dims.w, dims.h, pours);
+        if (!m.valid) return null;
+        var round = m.container === 'cylinder';
+        var pName = round ? __alloT('stem.volume.pour_cone', 'cone') : __alloT('stem.volume.pour_pyramid', 'pyramid');
+        var cName = round ? __alloT('stem.volume.pour_cylinder', 'cylinder') : __alloT('stem.volume.pour_prism', 'box');
+        var fracText = function(f) {
+          if (f >= 1 - 1e-9) return __alloT('stem.volume.pour_full', 'full');
+          var thirds = f * 3;
+          if (Math.abs(thirds - Math.round(thirds)) < 1e-9) return Math.round(thirds) + '/3 ' + __alloT('stem.volume.pour_full', 'full');
+          return Math.round(f * 100) + '% ' + __alloT('stem.volume.pour_full', 'full');
+        };
+        // Same scale for both solids: same base width, same height on screen.
+        var Lw = Math.max(0.5, dims.l), Hh = Math.max(0.5, dims.h);
+        var u = Math.min(110 / Lw, 140 / Hh);
+        var bw = Lw * u, hp = Hh * u, base = 186, top = base - hp;
+        var ry = Math.min(10, bw * 0.16);
+        var depth = Math.min(16, Math.max(6, dims.w * u * 0.25));
+        var pcx = 85, ccx = 262;
+        var sand = '#f59e0b', sandEdge = '#b45309', ink = '#334155';
+        var pointedShape = round
+          ? [h('path', { key: 'pc', d: 'M' + (pcx - bw / 2) + ' ' + base + ' L' + pcx + ' ' + top + ' L' + (pcx + bw / 2) + ' ' + base + ' Z', fill: sand, stroke: sandEdge, strokeWidth: 1.5 }),
+             h('ellipse', { key: 'pe', cx: pcx, cy: base, rx: bw / 2, ry: ry, fill: '#fbbf24', stroke: ink, strokeWidth: 2 }),
+             h('path', { key: 'po', d: 'M' + (pcx - bw / 2) + ' ' + base + ' L' + pcx + ' ' + top + ' L' + (pcx + bw / 2) + ' ' + base, fill: 'none', stroke: ink, strokeWidth: 2, strokeLinejoin: 'round' })]
+          : [h('path', { key: 'pp', d: 'M' + (pcx - bw / 2) + ' ' + base + ' L' + (pcx + depth / 2) + ' ' + top + ' L' + (pcx + bw / 2) + ' ' + base + ' Z', fill: sand, stroke: ink, strokeWidth: 2, strokeLinejoin: 'round' }),
+             h('path', { key: 'ps', d: 'M' + (pcx + bw / 2) + ' ' + base + ' L' + (pcx + bw / 2 + depth) + ' ' + (base - depth * 0.6) + ' L' + (pcx + depth / 2) + ' ' + top + ' Z', fill: '#d97706', stroke: ink, strokeWidth: 2, strokeLinejoin: 'round' })];
+        var cx0 = ccx - bw / 2;
+        var containerBack = round
+          ? [h('rect', { key: 'cb', x: cx0, y: top, width: bw, height: hp, fill: '#f1f5f9' })]
+          : [h('path', { key: 'cbd', d: 'M' + (cx0 + bw) + ' ' + base + ' L' + (cx0 + bw + depth) + ' ' + (base - depth * 0.6) + ' L' + (cx0 + bw + depth) + ' ' + (top - depth * 0.6) + ' L' + (cx0 + bw) + ' ' + top + ' Z', fill: '#e2e8f0', stroke: ink, strokeWidth: 2, strokeLinejoin: 'round' }),
+             h('rect', { key: 'cb', x: cx0, y: top, width: bw, height: hp, fill: '#f1f5f9' })];
+        var levelLines = m.levels.map(function(f, k) {
+          var y = base - f * hp;
+          return h('g', { key: 'lv' + k },
+            h('line', { x1: cx0, y1: y, x2: cx0 + bw, y2: y, stroke: '#7c2d12', strokeWidth: 1.5, strokeDasharray: '5 3' }),
+            h('text', { x: cx0 - 6, y: y + 5, textAnchor: 'end', fontSize: 15, fontWeight: 800, fill: '#7c2d12' }, String(k + 1)));
+        });
+        var containerFront = round
+          ? [h('ellipse', { key: 'ct', cx: ccx, cy: top, rx: bw / 2, ry: ry, fill: 'none', stroke: ink, strokeWidth: 2 }),
+             h('path', { key: 'co', d: 'M' + cx0 + ' ' + top + ' L' + cx0 + ' ' + base + ' A' + (bw / 2) + ' ' + ry + ' 0 0 0 ' + (cx0 + bw) + ' ' + base + ' L' + (cx0 + bw) + ' ' + top, fill: 'none', stroke: ink, strokeWidth: 2 })]
+          : [h('rect', { key: 'co', x: cx0, y: top, width: bw, height: hp, fill: 'none', stroke: ink, strokeWidth: 2 }),
+             h('path', { key: 'ctp', d: 'M' + cx0 + ' ' + top + ' L' + (cx0 + depth) + ' ' + (top - depth * 0.6) + ' L' + (cx0 + bw + depth) + ' ' + (top - depth * 0.6) + ' L' + (cx0 + bw) + ' ' + top, fill: 'none', stroke: ink, strokeWidth: 2, strokeLinejoin: 'round' })];
+        var choose = function(v) { upd({ pourKey: pairKey, pourPred: v, pourN: 0 }); announceToSR(__alloT('stem.volume.pour_sr_pred', 'Prediction:') + ' ' + v + ' ' + pName + 's.'); };
+        var pourOne = function() {
+          if (!pred || m.full) return;
+          var next = volumeThirdPour(shape, dims.l, dims.w, dims.h, pours + 1);
+          upd({ pourKey: pairKey, pourPred: pred, pourN: pours + 1 });
+          announceToSR(__alloT('stem.volume.pour_sr_poured', 'Poured') + ' ' + pName + ' ' + (pours + 1) + '. ' + __alloT('stem.volume.pour_sr_the', 'The') + ' ' + cName + ' ' + __alloT('stem.volume.pour_sr_is', 'is') + ' ' + fracText(next.fraction) + '.');
+        };
+        var figLabel = __alloT('stem.volume.pour_fig_a', 'Pour test model:') + ' ' + pours + ' ' + pName + (pours === 1 ? '' : 's') + ' ' + __alloT('stem.volume.pour_fig_b', 'poured into a') + ' ' + cName + ' ' + __alloT('stem.volume.pour_fig_c', 'with the same base and height. It is') + ' ' + (pours ? fracText(m.fraction) : __alloT('stem.volume.pour_empty', 'empty')) + '.';
+        return h('section', { 'data-vol-fig': 'pour', className: 'mt-2 space-y-2 rounded-xl border border-amber-300 bg-white p-3', 'aria-labelledby': 'volume-pour-heading' },
+          h('h4', { id: 'volume-pour-heading', className: 'text-sm font-black text-amber-900' },
+            __alloT('stem.volume.pour_heading_a', 'Pour test: how many full') + ' ' + pName + 's ' + __alloT('stem.volume.pour_heading_b', 'fill the') + ' ' + cName + '?'),
+          h('p', { className: 'text-xs text-slate-700' },
+            __alloT('stem.volume.pour_intro', 'Same base, same height. This is a model: the sand levels come from the two volume formulas.')),
+          h('div', { className: 'flex flex-wrap items-center gap-2' },
+            h('span', { className: 'text-xs font-bold text-slate-800', id: 'volume-pour-pred-label' }, __alloT('stem.volume.pour_predict', 'Predict first:')),
+            h('div', { role: 'radiogroup', 'aria-labelledby': 'volume-pour-pred-label', className: 'flex gap-1' },
+              [2, 3, 4].map(function(v) {
+                return h('button', { key: 'pp' + v, type: 'button', role: 'radio', 'aria-checked': pred === v, onClick: function() { choose(v); },
+                  className: 'min-h-[2.75rem] min-w-[2.75rem] rounded-lg border-2 px-3 text-sm font-black ' + (pred === v ? 'border-amber-800 bg-amber-700 text-white' : 'border-amber-400 bg-white text-amber-900 hover:bg-amber-50')
+                }, String(v));
+              })),
+            h('button', { type: 'button', onClick: pourOne, disabled: !pred || m.full, 'data-volume-pour': 'true',
+              className: 'min-h-[2.75rem] rounded-lg bg-amber-700 px-3 py-2 text-xs font-black text-white hover:bg-amber-800 disabled:opacity-40'
+            }, __alloT('stem.volume.pour_one', 'Pour one') + ' ' + pName),
+            pours > 0 && h('button', { type: 'button', onClick: function() { upd({ pourKey: pairKey, pourN: 0, pourPred: null }); announceToSR(__alloT('stem.volume.pour_sr_emptied', 'Emptied. Make a new prediction.')); },
+              className: 'min-h-[2.75rem] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100'
+            }, __alloT('stem.volume.pour_reset', '↺ Empty it'))
+          ),
+          !pred && h('p', { className: 'text-xs text-slate-600' }, __alloT('stem.volume.pour_pick_first', 'Pick a number to unlock pouring.')),
+          h('svg', { viewBox: '0 0 360 226', width: '100%', role: 'img', 'aria-label': figLabel, style: { display: 'block', maxWidth: 520, margin: '0 auto' } },
+            h('rect', { x: 0, y: 0, width: 360, height: 226, rx: 8, fill: '#ffffff' }),
+            h('line', { x1: 20, y1: top, x2: 340, y2: top, stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 4' }),
+            h('text', { x: 20, y: Math.max(14, top - 6), textAnchor: 'start', fontSize: 15, fontWeight: 700, fill: '#475569' }, __alloT('stem.volume.pour_same_height', 'same height')),
+            pointedShape,
+            containerBack,
+            round && pours > 0 && h('ellipse', { cx: ccx, cy: base, rx: bw / 2, ry: ry, fill: sand }),
+            h('rect', { x: cx0, y: top, width: bw, height: hp, fill: sand, 'data-vol-pour-fraction': String(Math.round(m.fraction * 1e6) / 1e6),
+              style: { transformBox: 'fill-box', transformOrigin: 'center bottom', transform: 'scaleY(' + m.fraction + ')', transition: 'transform 0.8s ease-out' } }),
+            levelLines,
+            containerFront,
+            h('path', { d: 'M' + (pcx + bw / 2 + 12) + ' ' + (base - hp * 0.75) + ' Q174 ' + (top - 10) + ' ' + (cx0 - 22) + ' ' + (base - hp * 0.75), fill: 'none', stroke: '#b45309', strokeWidth: 2, markerEnd: 'url(#vol-pour-arrow)' }),
+            h('defs', null, h('marker', { id: 'vol-pour-arrow', markerWidth: 8, markerHeight: 8, refX: 6, refY: 4, orient: 'auto' }, h('path', { d: 'M0 0 L8 4 L0 8 Z', fill: '#b45309' }))),
+            h('text', { x: pcx, y: 212, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: '#0f172a' }, pName),
+            h('text', { x: ccx, y: 212, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: '#0f172a' }, cName + (pours ? ': ' + fracText(m.fraction) : ''))
+          ),
+          // The two volumes give the ratio away, so they wait until the pour test is done.
+          m.full && !answerMasked && h('p', { className: 'text-center font-mono text-xs text-slate-700' },
+            pName + ' = ' + (Math.round(m.pointedVolume * 100) / 100) + ' · ' + cName + ' = ' + (Math.round(m.containerVolume * 100) / 100) + ' ' + __alloT('stem.volume.cubic_units_word', 'cubic units')),
+          m.full && h('p', { role: 'status', className: 'rounded-lg border border-amber-300 bg-amber-50 p-2 text-sm font-bold text-amber-950' },
+            __alloT('stem.volume.pour_done_a', 'Full after') + ' ' + m.poursToFill + ' ' + __alloT('stem.volume.pour_done_b', 'pours. One') + ' ' + pName + ' ' + __alloT('stem.volume.pour_done_c', 'holds 1/3 of the') + ' ' + cName + '. ' +
+            (pred === m.poursToFill ? __alloT('stem.volume.pour_pred_yes', 'Your prediction matched.') : __alloT('stem.volume.pour_pred_no', 'You predicted') + ' ' + pred + '.'))
+        );
+      };
+
+      // ── Cross-section picture: where the cut is (side view) and what it cuts (top view) ──
+      var renderSliceFigure = function() {
+        var o = volumeSliceOutline(solid, dims.l, dims.w, dims.h, crossSectionLayer);
+        var cols = Math.max(1, Math.ceil(dims.l)), rows = Math.max(1, Math.ceil(dims.w)), Hc = o.top + 1;
+        var cut = voxelizeShape(solid, dims.l, dims.w, dims.h).filter(function(v) { return v.z === o.layer; });
+        var cutSet = new Set(cut.map(function(v) { return v.x + '-' + v.y; }));
+        // Side view
+        var su = Math.min(120 / Math.max(0.5, dims.l), 130 / Hc);
+        var sw = dims.l * su, sh = Hc * su, sx0 = 20 + (130 - sw) / 2, sBase = 160;
+        var pointed = solid === 'cone' || solid === 'pyramid';
+        var bandY = sBase - (o.layer + 1) * su;
+        // Top view
+        var g = Math.min(150 / cols, 128 / rows, 26);
+        var tx0 = 190 + (160 - cols * g) / 2, ty0 = 26 + (128 - rows * g) / 2;
+        var cells = [];
+        for (var yy = 0; yy < rows; yy++) for (var xx = 0; xx < cols; xx++) {
+          var on = cutSet.has(xx + '-' + yy);
+          cells.push(h('rect', { key: 'c' + xx + '-' + yy, x: tx0 + xx * g, y: ty0 + yy * g, width: g, height: g, fill: on ? '#fb7185' : '#ffffff', stroke: on ? '#9f1239' : '#cbd5e1', strokeWidth: 1 }));
+        }
+        var ccx = tx0 + (dims.l / 2) * g, ccy = ty0 + (dims.w / 2) * g;
+        var outline = o.round
+          ? h('ellipse', { cx: ccx, cy: ccy, rx: Math.max(0.5, o.rx * g), ry: Math.max(0.5, o.ry * g), fill: 'none', stroke: '#0f172a', strokeWidth: 2, strokeDasharray: '6 4' })
+          : h('rect', { x: ccx - o.rx * g, y: ccy - o.ry * g, width: Math.max(0.5, o.rx * 2 * g), height: Math.max(0.5, o.ry * 2 * g), fill: 'none', stroke: '#0f172a', strokeWidth: 2, strokeDasharray: '6 4' });
+        var figLabel = __alloT('stem.volume.slice_fig_a', 'Cross-section picture. The cut is at layer') + ' ' + (o.layer + 1) + ' ' + __alloT('stem.volume.layers_of', 'of') + ' ' + Hc + '. ' + cut.length + ' ' + __alloT('stem.volume.slice_fig_b', 'cubes are in the cut. The dashed line is the smooth shape at that height.');
+        return h('svg', { 'data-vol-fig': 'slice', viewBox: '0 0 360 196', width: '100%', role: 'img', 'aria-label': figLabel, style: { display: 'block', maxWidth: 520, margin: '6px auto 0', background: '#ffffff', borderRadius: 8 } },
+          h('rect', { x: 0, y: 0, width: 360, height: 196, rx: 8, fill: '#ffffff' }),
+          h('text', { x: 85, y: 18, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: '#881337' }, __alloT('stem.volume.slice_side', 'Side view')),
+          pointed
+            ? h('path', { d: 'M' + sx0 + ' ' + sBase + ' L' + (sx0 + sw / 2) + ' ' + (sBase - dims.h * su) + ' L' + (sx0 + sw) + ' ' + sBase + ' Z', fill: '#d1fae5', stroke: '#065f46', strokeWidth: 2, strokeLinejoin: 'round' })
+            : h('rect', { x: sx0, y: sBase - dims.h * su, width: sw, height: dims.h * su, fill: '#d1fae5', stroke: '#065f46', strokeWidth: 2 }),
+          h('rect', { x: sx0 - 8, y: bandY, width: sw + 16, height: su, fill: '#e11d48', fillOpacity: 0.3, stroke: '#9f1239', strokeWidth: 2 }),
+          h('text', { x: 85, y: sBase + 20, textAnchor: 'middle', fontSize: 14, fontWeight: 700, fill: '#0f172a' }, __alloT('stem.volume.slice_layer', 'layer') + ' ' + (o.layer + 1) + ' ' + __alloT('stem.volume.layers_of', 'of') + ' ' + Hc),
+          h('text', { x: 270, y: 18, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: '#881337' }, __alloT('stem.volume.slice_top', 'The cut, from above')),
+          cells,
+          outline,
+          h('text', { x: 270, y: ty0 + rows * g + 20, textAnchor: 'middle', fontSize: 14, fontWeight: 700, fill: '#0f172a' }, cut.length + ' ' + __alloT('stem.volume.slice_cubes', 'cubes in the cut')),
+          h('line', { x1: 196, y1: 188, x2: 214, y2: 188, stroke: '#0f172a', strokeWidth: 2, strokeDasharray: '6 4' }),
+          h('text', { x: 220, y: 192, fontSize: 14, fill: '#334155' }, __alloT('stem.volume.slice_smooth', 'smooth shape'))
+        );
+      };
 
       var renderDimensionSliders = function() {
         if (!isSlider) return null;
@@ -3454,7 +3857,7 @@ window.StemLab = window.StemLab || {
           var MODE_META = {
             slider:   { accent: '#065f46', soft: 'rgba(5,150,105,0.10)',  icon: '\uD83C\uDF9A', title: __alloT('stem.volume.slider_v_l_w_h_watch_it_grow', 'Slider \u2014 V = l \u00d7 w \u00d7 h, watch it grow'),     hint: __alloT('stem.volume.sliders_snap_to_integer_dimensions_gre', 'Sliders snap to integer dimensions \u2014 great for the early visual: doubling each side multiplies volume by 8 (2\u00b3). Surface area scales as 2\u00b2; volume as 2\u00b3. The square-cube law explains why elephants have thick legs and shrews can fall safely.') },
             freeform: { accent: '#4f46e5', soft: 'rgba(79,70,229,0.10)',  icon: '\uD83E\uDDF1', title: __alloT('stem.volume.freeform_build_any_shape_count_cubes', 'Freeform \u2014 build any shape, count cubes'),         hint: __alloT('stem.volume.l_blocks_hollow_shapes_irregular_prism', 'L-blocks, hollow shapes, irregular prisms. Volume = total cubes regardless of arrangement. CCSS 5.MD.5: relate volume of a right rectangular prism to multiplication and addition (V = b\u00d7h or as the sum of partial volumes).') },
-            word:     { accent: '#92400e', soft: 'rgba(217,119,6,0.10)',  icon: '\uD83D\uDCDD', title: __alloT('stem.volume.word_problems_volume_in_the_real_world', 'Word Problems \u2014 volume in the real world'),        hint: __alloT('stem.volume.a_fish_tank_with_5_3_4_60_cubes_of_wat', 'A fish tank with 5\u00d73\u00d74 = 60 cubes of water. A lunchbox of 4\u00d73\u00d72 = 24 sandwich cubes. Every multiplication of three dimensions is a real container with a real capacity. CCSS 5.MD.5b: solve real-world problems involving volume.') },
+            word:     { accent: '#92400e', soft: 'rgba(217,119,6,0.10)',  icon: '\uD83D\uDCDD', title: __alloT('stem.volume.word_problems_volume_in_the_real_world', 'Word Problems \u2014 volume in the real world'),        hint: __alloT('stem.volume.a_fish_tank_with_5_3_4_60_cubes_of_wat_v2', 'A fish tank, a lunchbox, a sandbox: each is a box with a length, a width and a height. Every multiplication of three dimensions is a real container with a real capacity. CCSS 5.MD.5b: solve real-world problems involving volume.') },
             displacement: { accent: '#075985', soft: 'rgba(2,132,199,0.12)', icon: '\uD83E\uDDEA', title: 'Displacement Lab - measure volume with water', hint: dispUsesSinker ? 'Predict, record the sinker-only reading, fully submerge the cork with the sinker, and use combined minus sinker-only. The change in milliliters equals the cork volume in cubic centimeters.' : 'Predict, read the bottom of the meniscus, fully submerge the specimen, and use final minus initial. The change in milliliters equals the object volume in cubic centimeters.' }
           };
           var modeKey = isDisplacement ? 'displacement' : (isWord ? 'word' : (isFreeform ? 'freeform' : 'slider'));
@@ -3842,14 +4245,20 @@ window.StemLab = window.StemLab || {
             'aria-describedby': 'volume-gl-description',
             'aria-label': (function() {
               if (isFreeform) {
+                // The L-block question asks for this count.
+                if (builderChallenge && builderChallenge.shape === 'L-Block' && !(builderFeedback && builderFeedback.correct)) {
+                  return __alloT('stem.volume.gl_alt_freeform_lblock', 'Solid 3D view of the L-shaped block. Count its cubes layer by layer.');
+                }
                 return __alloT('stem.volume.gl_alt_freeform', 'Solid 3D view of your construction: ')
                   + glVoxels.length + ' ' + (glVoxels.length === 1 ? 'block' : 'blocks') + '.';
               }
               var sm = SHAPES_META.find(function(m) { return m.id === shape; });
+              // The cube count IS the answer while a question is open: a sighted student
+              // has to count, so the label must not count for them.
               return __alloT('stem.volume.gl_alt_shape', 'Solid 3D view: ')
                 + (sm ? sm.label : shape) + ', '
-                + dims.l + ' by ' + dims.w + ' by ' + dims.h + ', '
-                + glVoxels.length + ' unit cubes shown'
+                + dims.l + ' by ' + dims.w + ' by ' + dims.h
+                + (answerMasked ? '' : ', ' + glVoxels.length + ' unit cubes shown')
                 + (showAnalytic && shape !== 'prism'
                     ? ', with the smooth formula shape drawn over them.' : '.');
             })(),
@@ -3878,24 +4287,8 @@ window.StemLab = window.StemLab || {
           renderDimensionSliders()
         ),
 
-        // Layer slider (slider mode)
-        isSlider && h('div', { className: 'flex items-center gap-2 bg-emerald-50 rounded-lg p-2 border border-emerald-100' },
-          h('label', { htmlFor: 'volume-visible-layers', className: 'text-xs font-bold text-emerald-700' }, 'Layers:'),
-          h('input', { id: 'volume-visible-layers',
-            type: 'range', min: '1', max: dims.h,
-            value: showLayers != null ? showLayers : dims.h,
-            onChange: function(e) {
-              var lv = parseInt(e.target.value);
-              upd({ showLayers: lv, layerUsed: true });
-              if (!badges.layerMaster) checkBadges({ layerMaster: true });
-            },
-            'aria-label': __alloT('stem.volume.visible_layers', 'Visible layers'),
-            'aria-valuetext': (showLayers != null ? showLayers : dims.h) + ' of ' + dims.h + ' layers',
-            className: 'flex-1 h-1.5 bg-emerald-200 rounded-lg appearance-none cursor-pointer accent-emerald-600'
-          }),
-          h('span', { className: 'text-xs font-mono text-emerald-700' },
-            (showLayers != null ? showLayers : dims.h) + ' / ' + dims.h)
-        ),
+        // Layer slider (slider mode) with the count-by-layers picture.
+        isSlider && renderLayerStack(),
 
         // Shape selector (slider mode only) — prism / cylinder / cone / pyramid with isometric SVG solid cards
         isSlider && h('div', { className: 'bg-white rounded-xl p-3 border border-emerald-200 shadow-sm space-y-2.5' },
@@ -3947,14 +4340,16 @@ window.StemLab = window.StemLab || {
               );
             })
           ),
-          shape !== 'prism' && !volPredArmed && h('p', { className: 'mt-1.5 text-[0.6875rem] text-emerald-800 italic' },
+          // `solid`, not `shape`: word problems are boxes even when a cone was picked earlier.
+          solid !== 'prism' && !answerMasked && h('p', { className: 'mt-1.5 text-[0.6875rem] text-emerald-800 italic' },
             __alloT('stem.volume.visual_is_a_voxel_approximation_built_', '⚠ Visual is a voxel approximation (built from unit cubes). The formula '),
-            h('span', { className: 'font-mono font-bold text-emerald-900' }, (SHAPES_META.find(function(m) { return m.id === shape; }) || {}).formula),
+            h('span', { className: 'font-mono font-bold text-emerald-900' }, (SHAPES_META.find(function(m) { return m.id === solid; }) || {}).formula),
             __alloT('stem.volume.gives_the_exact_analytic_volume', ' gives the exact analytic volume = '),
-            h('span', { className: 'font-bold text-emerald-900' }, formatVolumeWithUnit(analyticVolume(shape, dims.l, dims.w, dims.h)))
+            h('span', { className: 'font-bold text-emerald-900' }, formatVolumeWithUnit(analyticVolume(solid, dims.l, dims.w, dims.h)))
           ),
           // ── Formula breakdown + live Base-Layer Stack SVG visual ──
           (function() {
+            var shape = solid;
             var sf = SHAPES_META.find(function(m) { return m.id === shape; });
             if (!sf) return null;
             var L = dims.l, W = dims.w, H = dims.h;
@@ -4004,11 +4399,12 @@ window.StemLab = window.StemLab || {
                   var y = 30 - li * (24 / layerSlices);
                   return h('rect', { key: 'ls-' + li, x: 6, y: y, width: 52, height: Math.max(2.5, (20 / layerSlices)), rx: 1.5, fill: li === layerSlices - 1 ? '#059669' : '#34d399', stroke: '#065f46', strokeWidth: 0.7 });
                 }),
-                h('text', { x: 66, y: 16, fontSize: 10, fontWeight: 700, fill: '#065f46', fontFamily: 'monospace' }, 'Base ' + baseAreaVal + ' × ' + H + ' layers'),
-                h('text', { x: 66, y: 30, fontSize: 10, fontWeight: 800, fill: '#047857', fontFamily: 'monospace' }, answerMasked ? 'V = ?' : ('V = ' + resultStr))
+                h('text', { x: 64, y: 16, fontSize: 12, fontWeight: 700, fill: '#065f46', fontFamily: 'monospace' }, 'Base ' + baseAreaVal + ' × ' + H + ' layers'),
+                h('text', { x: 64, y: 32, fontSize: 12, fontWeight: 800, fill: '#047857', fontFamily: 'monospace' }, answerMasked ? 'V = ?' : ('V = ' + resultStr))
               )
             );
-          })()
+          })(),
+          !isWord && renderThirdPour()
         ),
 
         // Net visualization + same-volume comparison + cross-section toggles
@@ -4058,19 +4454,21 @@ window.StemLab = window.StemLab || {
               onChange: function(e) {
                 var v = parseInt(e.target.value);
                 upd({ crossSectionLayer: v });
-                announceToSR('Cross-section at layer ' + v);
+                // Layers are counted from 1 at the bottom, as on the Layers slider.
+                announceToSR('Cross-section at layer ' + (v + 1) + ' of ' + Math.ceil(dims.h));
               },
               'aria-label': __alloT('stem.volume.cross_section_layer_position', 'Cross-section layer position'),
-              'aria-valuetext': 'Layer ' + Math.min(crossSectionLayer, Math.ceil(dims.h) - 1) + ' of ' + Math.max(0, Math.ceil(dims.h) - 1),
+              'aria-valuetext': 'Layer ' + (Math.min(crossSectionLayer, Math.ceil(dims.h) - 1) + 1) + ' of ' + Math.ceil(dims.h),
               className: 'flex-1 h-1.5 bg-rose-200 rounded-lg appearance-none cursor-pointer accent-rose-600'
             }),
-            h('span', { className: 'text-xs font-mono text-rose-700 w-12 text-right' }, Math.min(crossSectionLayer, Math.ceil(dims.h) - 1) + ' / ' + (Math.ceil(dims.h) - 1))
+            h('span', { className: 'text-xs font-mono text-rose-700 w-12 text-right' }, (Math.min(crossSectionLayer, Math.ceil(dims.h) - 1) + 1) + ' / ' + Math.ceil(dims.h))
           ),
           h('p', { className: 'mt-1 text-[0.625rem] text-rose-700 italic' },
-            '💡 The cut face at layer ' + Math.min(crossSectionLayer, Math.ceil(dims.h) - 1) + ' has area = ',
-            h('span', { className: 'font-mono font-bold' }, (shape === 'prism' ? (dims.l * dims.w) : '~' + voxelizeShape(shape, dims.l, dims.w, dims.h).filter(function(v) { return v.z === Math.min(crossSectionLayer, Math.ceil(dims.h) - 1); }).length)),
+            '💡 The cut face at layer ' + (Math.min(crossSectionLayer, Math.ceil(dims.h) - 1) + 1) + ' has area = ',
+            h('span', { className: 'font-mono font-bold' }, (solid === 'prism' ? (dims.l * dims.w) : '~' + voxelizeShape(solid, dims.l, dims.w, dims.h).filter(function(v) { return v.z === Math.min(crossSectionLayer, Math.ceil(dims.h) - 1); }).length)),
             __alloT('stem.volume.square_units_volume_cross_section_area', ' square units. Volume = (cross-section area) × (depth) is the foundation of integral calculus.')
-          )
+          ),
+          renderSliceFigure()
         ),
         // When showNet is on AND the user has clicked "interactive", we render
         // the fold-animating version. Otherwise we render the static SVG net.
@@ -4514,8 +4912,8 @@ window.StemLab = window.StemLab || {
           ),
           // Real-world unit display strip
           unitId !== 'unit' && h('div', { className: 'bg-emerald-50 rounded-md p-2 border border-emerald-200 text-[0.6875rem] text-emerald-800' },
-            __alloT('stem.volume.in_real_world_units_volume', '🌍 In real-world units: Volume = '), h('b', null, formatVolumeWithUnit(volume)),
-            __alloT('stem.volume.surface_area_2', ' · Surface area = '), h('b', null, surfaceShown + ' ' + unit.short.replace('³', '²'))
+            __alloT('stem.volume.in_real_world_units_volume', '🌍 In real-world units: Volume = '), h('b', null, answerMasked ? '?' : formatVolumeWithUnit(volume)),
+            __alloT('stem.volume.surface_area_2', ' · Surface area = '), h('b', null, ((isSlider && challenge && !feedback) || (isFreeform && builderChallenge && builderChallenge.type === 'volume')) ? '?' : surfaceShown + ' ' + unit.short.replace('³', '²'))
           ),
           // Saved constructions list
           showSaved && h('div', { className: 'border-t border-emerald-100 pt-2' },
@@ -4586,26 +4984,37 @@ window.StemLab = window.StemLab || {
           ),
           h('p', { id: 'volume-formulas-description', className: 'sr-only' },
             'Cube: V equals s cubed. Sphere: V equals four thirds pi r cubed. Cylinder: V equals pi r squared h. Cone: V equals one third pi r squared h. Pyramid: V equals one third base area times height. Prism: V equals base area times height.'),
-          h('div', { className: 'rounded-xl overflow-hidden border border-cyan-200', style: { background: '#020210', aspectRatio: '16/6' } },
+          // Three across on wide screens, two across (and taller) on phones, so the 12 px labels fit.
+          h('style', null, '.allo-vol-formula-frame{aspect-ratio:16/6}@media (max-width:640px){.allo-vol-formula-frame{aspect-ratio:4/5}}'),
+          h('div', { className: 'allo-vol-formula-frame rounded-xl overflow-hidden border border-cyan-200', style: { background: '#020210' } },
             h('canvas', {
               role: 'img', tabIndex: 0, 'aria-label': __alloT('stem.volume.a11y_volume_and_3d_shape_visualization', 'Volume and 3D shape visualization.'), 'aria-describedby': 'volume-formulas-description',
               ref: function(cvEl) {
                 if (!cvEl) return;
                 cvEl._volPaused = formulasPaused || reducedMotion;
+                cvEl._volUserPaused = formulasPaused;
                 if (cvEl._volAnim) return;
                 var c2 = cvEl.getContext('2d');
                 if (!c2) return;
+                // Reduced motion is read live in every frame, not only when the loop starts.
+                try { cvEl._volMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null; } catch (e) { cvEl._volMq = null; }
                 var W = cvEl.offsetWidth || 600;
                 var H = cvEl.offsetHeight || 220;
-                cvEl.width = W * 2; cvEl.height = H * 2;
-                c2.scale(2, 2);
+                var dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+                cvEl.width = W * dpr; cvEl.height = H * dpr;
+                c2.scale(dpr, dpr);
                 cvEl._volTime = 0;
                 cvEl._volLastFrame = performance.now();
+                cvEl._volDirty = true;
                 function drawVol() {
                   if (!cvEl.isConnected) { cancelAnimationFrame(cvEl._volAnim); if (cvEl._volRO) cvEl._volRO.disconnect(); return; }
                   var frameNow = performance.now();
                   var frameDelta = Math.max(0, (frameNow - cvEl._volLastFrame) / 1000);
                   cvEl._volLastFrame = frameNow;
+                  if (cvEl._volMq) cvEl._volPaused = !!(cvEl._volUserPaused || cvEl._volMq.matches);
+                  // Paused and nothing resized: keep the last picture instead of redrawing it.
+                  if (cvEl._volPaused && !cvEl._volDirty) { cvEl._volAnim = requestAnimationFrame(drawVol); return; }
+                  cvEl._volDirty = false;
                   if (!cvEl._volPaused) cvEl._volTime += frameDelta;
                   var t = cvEl._volTime;
                   // Deep studio backdrop with subtle radial focus & geometric grid
@@ -4633,15 +5042,17 @@ window.StemLab = window.StemLab || {
                     { key: 'pyramid', name: __alloT('stem.volume.pyramid', 'Pyramid'), formula: 'V = ⅓·b·h', vol: '32', s: 3, color: '#fb923c' },
                     { key: 'prism', name: __alloT('stem.volume.prism', 'Prism'), formula: 'V = b·h', vol: '60', s: 3, color: '#10b981' }
                   ];
-                  var cols = 3, rows = 2;
+                  var cols = W < 520 ? 2 : 3, rows = Math.ceil(solids.length / cols);
                   var cellW = W / cols, cellH = H / rows;
+                  // Solid, then a 12 px name and a 12 px formula under it, centered as one block in the cell.
+                  var sz = Math.max(10, Math.min(25, (cellH - 44) / 2.6, cellW * 0.2));
                   solids.forEach(function(s, si) {
                     var col = si % cols;
                     var row = Math.floor(si / cols);
                     var cx = col * cellW + cellW / 2;
-                    var cy = row * cellH + cellH / 2;
+                    var blockTop = row * cellH + (cellH - (2 * sz + 44)) / 2;
+                    var cy = blockTop + sz + 10;
                     var rot = t * 0.5;
-                    var sz = 25;
                     c2.save();
                     c2.translate(cx, cy - 10);
                     // Subtle grounded elliptical contact shadow + ambient halo
@@ -4672,26 +5083,24 @@ window.StemLab = window.StemLab || {
                     c2.shadowBlur = 7;
 
                     if (s.key === 'cube') {
-                      var cos30 = Math.cos(Math.PI / 6 + rot);
-                      var pts = [
-                        { x: 0, y: -sz }, { x: sz * cos30, y: -sz / 2 }, { x: sz * cos30, y: sz / 2 }, { x: 0, y: sz },
-                        { x: -sz * cos30, y: sz / 2 }, { x: -sz * cos30, y: -sz / 2 }
-                      ];
-                      // Top, left, right specular shaded faces
-                      c2.beginPath(); c2.moveTo(0, 0); c2.lineTo(pts[5].x, pts[5].y); c2.lineTo(pts[0].x, pts[0].y); c2.lineTo(pts[1].x, pts[1].y); c2.closePath();
-                      c2.fillStyle = s.color + '88'; c2.fill();
-                      c2.beginPath(); c2.moveTo(0, 0); c2.lineTo(pts[1].x, pts[1].y); c2.lineTo(pts[2].x, pts[2].y); c2.lineTo(pts[3].x, pts[3].y); c2.closePath();
-                      c2.fillStyle = s.color + '48'; c2.fill();
-                      c2.beginPath(); c2.moveTo(0, 0); c2.lineTo(pts[3].x, pts[3].y); c2.lineTo(pts[4].x, pts[4].y); c2.lineTo(pts[5].x, pts[5].y); c2.closePath();
-                      c2.fillStyle = s.color + '2c'; c2.fill();
-                      c2.beginPath();
-                      pts.forEach(function(p, pi) { if (pi === 0) c2.moveTo(p.x, p.y); else c2.lineTo(p.x, p.y); });
-                      c2.closePath(); c2.stroke();
-                      c2.beginPath(); c2.moveTo(0, 0); c2.lineTo(pts[0].x, pts[0].y); c2.stroke();
-                      c2.beginPath(); c2.moveTo(0, 0); c2.lineTo(pts[2].x, pts[2].y); c2.stroke();
-                      c2.beginPath(); c2.moveTo(0, 0); c2.lineTo(pts[4].x, pts[4].y); c2.stroke();
-                      // Specular corner rim glint
-                      c2.fillStyle = '#ffffff'; c2.beginPath(); c2.arc(0, 0, 2, 0, Math.PI * 2); c2.fill();
+                      // A real cube turning about its vertical axis (the old hexagon squashed
+                      // to a sliver twice a turn). Faces drawn far to near.
+                      var cs = sz * 0.62, cr = Math.cos(rot), sr = Math.sin(rot), CV = [];
+                      [-1, 1].forEach(function(xx) { [-1, 1].forEach(function(yy) { [-1, 1].forEach(function(zz) {
+                        var xr = xx * cs * cr - zz * cs * sr, zr = xx * cs * sr + zz * cs * cr;
+                        CV.push({ x: xr, y: -yy * cs * 0.95 + zr * 0.42, d: zr });
+                      }); }); });
+                      [[0, 1, 3, 2, 0.30], [4, 5, 7, 6, 0.30], [0, 1, 5, 4, 0.22], [2, 3, 7, 6, 0.55], [0, 2, 6, 4, 0.30], [1, 3, 7, 5, 0.30]]
+                        .map(function(f) { return { f: f, d: (CV[f[0]].d + CV[f[1]].d + CV[f[2]].d + CV[f[3]].d) / 4 }; })
+                        .sort(function(a, b) { return a.d - b.d; })
+                        .forEach(function(face) {
+                          var f = face.f;
+                          c2.beginPath(); c2.moveTo(CV[f[0]].x, CV[f[0]].y);
+                          for (var fi = 1; fi < 4; fi++) c2.lineTo(CV[f[fi]].x, CV[f[fi]].y);
+                          c2.closePath();
+                          c2.globalAlpha = f[4]; c2.fillStyle = s.color; c2.fill();
+                          c2.globalAlpha = 1; c2.stroke();
+                        });
                     } else if (s.key === 'sphere') {
                       c2.beginPath(); c2.arc(0, 0, sz, 0, Math.PI * 2); c2.fill(); c2.stroke();
                       c2.shadowBlur = 0;
@@ -4746,18 +5155,20 @@ window.StemLab = window.StemLab || {
                       c2.closePath(); c2.stroke();
                     }
                     c2.restore();
-                    c2.font = 'bold 10px sans-serif'; c2.fillStyle = s.color; c2.textAlign = 'center';
-                    c2.fillText(s.name, cx, cy + 24);
-                    c2.font = '8px monospace'; c2.fillStyle = '#fde047';
-                    c2.fillText(s.formula, cx, cy + 36);
+                    c2.font = 'bold 12px sans-serif'; c2.fillStyle = s.color; c2.textAlign = 'center';
+                    c2.fillText(s.name, cx, blockTop + 2 * sz + 24);
+                    c2.font = 'bold 12px monospace'; c2.fillStyle = '#fde047';
+                    c2.fillText(s.formula, cx, blockTop + 2 * sz + 40);
                   });
                   cvEl._volAnim = requestAnimationFrame(drawVol);
                 }
                 drawVol();
                 var ro = new ResizeObserver(function() {
                   W = cvEl.offsetWidth; H = cvEl.offsetHeight;
-                  cvEl.width = W * 2; cvEl.height = H * 2;
-                  c2.setTransform(1, 0, 0, 1, 0, 0); c2.scale(2, 2); // reset first — scale() is cumulative
+                  dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+                  cvEl.width = W * dpr; cvEl.height = H * dpr;
+                  c2.setTransform(1, 0, 0, 1, 0, 0); c2.scale(dpr, dpr); // reset first — scale() is cumulative
+                  cvEl._volDirty = true;
                 });
                 cvEl._volRO = ro; // stored so the rAF teardown can disconnect it (was leaking on unmount)
                 ro.observe(cvEl);

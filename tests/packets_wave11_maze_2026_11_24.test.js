@@ -95,7 +95,8 @@ describe('Wave 11 CBM-Maze static invariants, CSP, a11y, US spelling, and site b
     expect(csp).toContain("default-src 'none'");
     expect(csp).toContain("script-src 'self'");
     expect(csp).toContain("style-src 'self'");
-    expect(csp).toContain("connect-src 'none'");
+    // 2026-11-29: 'self', for the read-aloud recordings of this site (packets_maze_read_aloud_2026_11_29.test.js).
+    expect(csp).toContain("connect-src 'self'");
     expect(csp).toContain("form-action 'none'");
     expect(csp).toContain("base-uri 'none'");
     const beforeCsp = html.slice(0, cspMatch.index).replace(/^[\s\S]*?<head>/i, '');

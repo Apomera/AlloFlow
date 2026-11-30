@@ -976,6 +976,8 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
       ,'.wc-pilot-root .wc-pilot-notebook-reflection{gap:7px;margin-top:14px}.wc-pilot-root .wc-pilot-notebook-reflection label{font-size:15px;line-height:1.4;color:var(--wc-pilot-ink)}.wc-pilot-root .wc-pilot-notebook-reflection textarea{min-height:112px;padding:12px;border-color:var(--wc-pilot-line);background:var(--wc-pilot-paper);color:var(--wc-pilot-ink);font-size:14px;line-height:1.6;box-shadow:none}.wc-pilot-root .wc-pilot-notebook-help{font-size:12px;line-height:1.5;color:var(--wc-pilot-muted)}.wc-pilot-root .wc-pilot-notebook-trail{margin-top:16px;padding:14px;border-color:var(--wc-pilot-line);background:var(--wc-pilot-tint)}.wc-pilot-root .wc-pilot-notebook-trail-head h5{font-size:14px;line-height:1.4;color:var(--wc-pilot-ink)}.wc-pilot-root .wc-pilot-notebook-trail-head span{font-size:11px;line-height:1.4;color:var(--wc-pilot-muted)}.wc-pilot-root .wc-pilot-notebook-trail li{font-size:13px;line-height:1.55;padding-bottom:10px;color:var(--wc-pilot-ink)}.wc-pilot-root .wc-pilot-notebook-trail li strong{color:var(--wc-pilot-accent)}.wc-pilot-root .wc-pilot-notebook-trail li span{color:var(--wc-pilot-muted)}.wc-pilot-root .wc-pilot-notebook-empty{font-size:13px;line-height:1.55;color:var(--wc-pilot-muted)}.wc-pilot-root .wc-pilot-notebook-actions{margin-top:16px;gap:8px}.wc-pilot-root .wc-pilot-notebook-btn{min-height:44px;padding:10px 13px;border-color:var(--wc-pilot-line);background:var(--wc-pilot-card);color:var(--wc-pilot-accent);font-size:13px;line-height:1.35;box-shadow:none;transition:background 120ms ease}.wc-pilot-root .wc-pilot-notebook-btn.is-primary{border-color:var(--wc-pilot-accent);background:var(--wc-pilot-accent);color:var(--wc-pilot-active)}.wc-pilot-root .wc-pilot-notebook-btn:hover{transform:none;filter:none}.wc-pilot-root .wc-pilot-notebook-privacy{font-size:12px;line-height:1.55;color:var(--wc-pilot-muted);border-left-color:var(--wc-pilot-line)}.wc-pilot-root .wc-pilot-notebook-status{background:var(--wc-pilot-tint);color:var(--wc-pilot-accent);font-size:13px;line-height:1.5}.wc-pilot-root :is(.wc-pilot-back,.wc-pilot-navigation-controls button,.wc-pilot-navigation-controls select,.wc-pilot-scenario,.wc-pilot-missions button,.wc-pilot-notebook-btn,.wc-pilot-notebook-reflection textarea,.wc-pilot-rc-choice select,.wc-pilot-rc-note textarea):focus-visible{outline:3px solid var(--wc-pilot-accent);outline-offset:3px}'
       ,'.wc-pilot-root .wc-pilot-notebook-compare{border-color:var(--wc-pilot-line);background:var(--wc-pilot-tint);color:var(--wc-pilot-ink);padding:14px;box-shadow:none}.wc-pilot-root .wc-pilot-notebook-compare-head{gap:8px;flex-wrap:wrap}.wc-pilot-root .wc-pilot-notebook-compare-head strong{font-size:14px;line-height:1.4;color:var(--wc-pilot-ink)}.wc-pilot-root .wc-pilot-notebook-compare-head>span{font-size:11px;line-height:1.4;border-color:var(--wc-pilot-line);background:var(--wc-pilot-card);color:var(--wc-pilot-accent)}.wc-pilot-root :is(.wc-pilot-notebook-compare-empty,.wc-pilot-notebook-compare-hint,.wc-pilot-notebook-compare-cer){font-size:13px;line-height:1.55;background:var(--wc-pilot-card);color:var(--wc-pilot-muted)}.wc-pilot-root .wc-pilot-notebook-climate-copy strong{font-size:14px;line-height:1.4;color:var(--wc-pilot-ink);white-space:normal}.wc-pilot-root .wc-pilot-notebook-climate-copy small{font-size:12px;line-height:1.5;color:var(--wc-pilot-muted)}.wc-pilot-root .wc-pilot-notebook-climates li{border-color:var(--wc-pilot-line);background:var(--wc-pilot-card);box-shadow:none;padding:12px}.wc-pilot-root .wc-pilot-notebook-climates dl>div{background:var(--wc-pilot-tint);padding:7px}.wc-pilot-root .wc-pilot-notebook-climates dt{font-size:11px;line-height:1.4;color:var(--wc-pilot-muted)}.wc-pilot-root .wc-pilot-notebook-climates dd{font-size:13px;line-height:1.4;color:var(--wc-pilot-ink)}.wc-pilot-root .wc-pilot-notebook-compare-cer p{padding:11px 12px;background:var(--wc-pilot-card);box-shadow:none}.wc-pilot-root .wc-pilot-notebook-compare-cer strong{font-size:11px;line-height:1.4;color:var(--wc-pilot-accent)}.wc-pilot-root .wc-pilot-notebook-compare-cer span{font-size:13px;line-height:1.55;color:var(--wc-pilot-ink)}'
       ,'@media(max-width:700px){.wc-pilot-root{padding:12px;border-radius:18px}.wc-pilot-root .wc-pilot-notebook-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.wc-pilot-root .wc-pilot-notebook-head{flex-wrap:wrap;gap:12px}.wc-pilot-root .wc-pilot-notebook-save-state{max-width:none}.wc-pilot-root .wc-pilot-notebook-trail-head{flex-wrap:wrap}.wc-pilot-root .wc-pilot-scenario{grid-template-rows:48px minmax(82px,auto)}.wc-pilot-root .wc-pilot-notebook-help{flex-wrap:wrap}.wc-pilot-root .wc-pilot-notebook{padding:16px 14px 16px 26px}.wc-pilot-root .wc-pilot-rc-column{padding:13px}}@media(max-width:430px){.wc-pilot-root{padding:10px}.wc-pilot-root .wc-pilot-title strong{font-size:22px}.wc-pilot-root .wc-pilot-loops{margin-left:0}.wc-pilot-root .wc-pilot-navigation{grid-template-columns:1fr;padding:11px}.wc-pilot-root .wc-pilot-nav-primary{gap:6px}.wc-pilot-root .wc-pilot-navigation .wc-pilot-nav-primary>button{font-size:12px;min-height:44px;padding:8px}.wc-pilot-root .wc-pilot-flight-options>summary{padding:8px 0;min-height:44px}.wc-pilot-root .wc-pilot-setup-row{grid-template-columns:1fr}.wc-pilot-root .wc-pilot-setup-row>details>summary{min-height:44px;padding:12px}.wc-pilot-root .wc-pilot-notebook-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.wc-pilot-root .wc-pilot-notebook-summary>div{padding:10px}.wc-pilot-root .wc-pilot-notebook h4{font-size:21px}.wc-pilot-root .wc-pilot-notebook-actions>button{flex:1 1 140px}.wc-pilot-root .wc-pilot-notebook-trail{padding:11px}.wc-pilot-root .wc-pilot-scenario-copy{padding:10px}.wc-pilot-root .wc-pilot-scenario-copy strong{font-size:13px}.wc-pilot-root .wc-pilot-scenario-copy small{font-size:11px}}'
+      // Be the Water mission board, win card and Investigate disclosure.
+      ,'.wc-pilot-root .wc-pilot-board{padding:14px 16px;border:1px solid var(--wc-pilot-line);border-radius:16px;background:var(--wc-pilot-card);color:var(--wc-pilot-ink)}.wc-pilot-board-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.wc-pilot-board-head h3{margin:0;font-size:20px;font-weight:850;color:var(--wc-pilot-ink)}.wc-pilot-board-score{font-size:13px;font-weight:750;color:var(--wc-pilot-muted)}.wc-pilot-board-kicker{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--wc-pilot-accent)}.wc-pilot-board-now{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:2px solid var(--wc-pilot-accent);border-radius:12px;background:var(--wc-pilot-tint)}.wc-pilot-board-now strong{display:block;font-size:16px}.wc-pilot-board-now span{display:block;font-size:13px;line-height:1.45}.wc-pilot-board-now.is-stopped{border-style:dashed}.wc-pilot-root .wc-pilot-board button{min-height:44px;padding:8px 14px;border:1px solid var(--wc-pilot-accent);border-radius:10px;background:var(--wc-pilot-card);color:var(--wc-pilot-accent);font:inherit;font-size:13px;font-weight:800;cursor:pointer}.wc-pilot-root .wc-pilot-board button:focus-visible{outline:3px solid var(--wc-pilot-accent);outline-offset:2px}.wc-pilot-root .wc-pilot-board button:disabled{opacity:.55;cursor:not-allowed}.wc-pilot-root .wc-pilot-board :is(.wc-pilot-board-go,.is-primary){background:var(--wc-pilot-accent);color:var(--wc-pilot-active)}.wc-pilot-board-grid{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}.wc-pilot-board-card{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--wc-pilot-line);border-radius:12px;background:var(--wc-pilot-paper)}.wc-pilot-board-card[data-active=true]{border:2px solid var(--wc-pilot-accent)}.wc-pilot-board-card h4{margin:0;font-size:16px;font-weight:800;color:var(--wc-pilot-ink)}.wc-pilot-board-card p{margin:0;font-size:13px;line-height:1.5;color:var(--wc-pilot-ink)}.wc-pilot-board-card p.wc-pilot-board-route{flex:1;font-size:12px;color:var(--wc-pilot-muted)}.wc-pilot-board-card-top{display:flex;align-items:center;gap:8px}.wc-pilot-board-badge{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--wc-pilot-accent);color:var(--wc-pilot-accent);font-size:13px;font-weight:900}.wc-pilot-board-card[data-done=true] .wc-pilot-board-badge{background:var(--wc-pilot-accent);color:var(--wc-pilot-active)}.wc-pilot-board-state{font-size:12px;font-weight:750;color:var(--wc-pilot-muted)}.wc-pilot-root .wc-pilot-board-card button{align-self:flex-start}.wc-pilot-win{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;margin-top:12px;padding:14px;border:2px solid var(--wc-pilot-accent);border-radius:14px;background:var(--wc-pilot-tint)}.wc-pilot-win-badge{width:64px;height:64px}.wc-pilot-win-badge circle{fill:var(--wc-pilot-accent)}.wc-pilot-win-badge .is-drop{fill:var(--wc-pilot-active)}.wc-pilot-win-badge .is-check{fill:none;stroke:var(--wc-pilot-accent);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.wc-pilot-win h4{margin:2px 0 6px;font-size:20px;font-weight:850;color:var(--wc-pilot-ink)}.wc-pilot-win h5{margin:10px 0 4px;font-size:14px;font-weight:800;color:var(--wc-pilot-ink)}.wc-pilot-win p{margin:4px 0;font-size:13px;line-height:1.55;color:var(--wc-pilot-ink)}.wc-pilot-win-changes{margin:0;padding-left:20px;display:grid;gap:4px;font-size:13px}.wc-pilot-win-changes span{display:block;font-size:12px;color:var(--wc-pilot-muted)}.wc-pilot-win p.wc-pilot-win-energy{font-weight:750}.wc-pilot-win-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}@media(max-width:430px){.wc-pilot-win{grid-template-columns:minmax(0,1fr)}.wc-pilot-win-badge{width:48px;height:48px}}@media(prefers-reduced-motion:no-preference){.wc-pilot-win{animation:wcPilotWinIn .45s ease-out both}}@keyframes wcPilotWinIn{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}.wc-pilot-root .wc-pilot-investigate{padding:0 14px;border:1px solid var(--wc-pilot-line);border-radius:16px;background:var(--wc-pilot-card);color:var(--wc-pilot-ink)}.wc-pilot-investigate>summary{min-height:44px;padding:12px 2px;cursor:pointer}.wc-pilot-investigate>summary strong{font-size:17px;font-weight:850}.wc-pilot-investigate>summary span{display:block;margin-left:1.1em;font-size:13px;line-height:1.45;color:var(--wc-pilot-muted)}.wc-pilot-investigate>summary:focus-visible{outline:3px solid var(--wc-pilot-accent);outline-offset:2px;border-radius:8px}.wc-pilot-investigate[open]{padding-bottom:14px}.wc-pilot-investigate[open]>section{margin-top:12px}.wc-pilot-root .wc-pilot-about{padding:0 14px;border:1px solid var(--wc-pilot-line);border-radius:16px;background:var(--wc-pilot-card);color:var(--wc-pilot-ink)}.wc-pilot-about>summary{min-height:44px;padding:12px 2px;cursor:pointer;font-weight:800}.wc-pilot-about>summary:focus-visible{outline:3px solid var(--wc-pilot-accent);outline-offset:2px;border-radius:8px}.wc-pilot-about p{font-size:13px;line-height:1.55;margin:6px 0;color:var(--wc-pilot-ink)}.wc-pilot-about[open]{padding-bottom:10px}@media(min-width:701px){.wc-pilot-root .wc-pilot-stage:not([data-large-scene=true]):not([data-recorded-review=true]) .wc-pilot-canvas{height:clamp(520px,62vh,640px)}}@media(forced-colors:active){.wc-pilot-root .wc-pilot-board :is(.wc-pilot-board-go,.is-primary),.wc-pilot-board-card[data-done=true] .wc-pilot-board-badge{background:Highlight;color:HighlightText;forced-color-adjust:none}.wc-pilot-win-badge circle{fill:CanvasText}.wc-pilot-win-badge .is-drop{fill:Canvas}.wc-pilot-win-badge .is-check{stroke:CanvasText}}'
       ,'@media(forced-colors:active){.wc-pilot-root{--wc-pilot-paper:Canvas;--wc-pilot-card:Canvas;--wc-pilot-tint:Canvas;--wc-pilot-ink:CanvasText;--wc-pilot-muted:CanvasText;--wc-pilot-line:CanvasText;--wc-pilot-accent:Highlight;--wc-pilot-active:HighlightText}.wc-pilot-root .wc-pilot-scenario[aria-pressed=true],.wc-pilot-root .wc-pilot-navigation-controls button[aria-pressed=true],.wc-pilot-root .wc-pilot-notebook-btn.is-primary{background:Highlight!important;color:HighlightText!important;border-color:Highlight!important}.wc-pilot-root .wc-pilot-scenario[aria-pressed=true] .wc-pilot-scenario-copy small{color:HighlightText!important}.wc-pilot-root .wc-pilot-notebook::before,.wc-pilot-root .wc-pilot-notebook::after{display:none}.wc-pilot-root .wc-pilot-notebook{box-shadow:none}}@media(prefers-reduced-motion:reduce){.wc-pilot-root .wc-pilot-notebook-btn{transition:none}}@media print{.wc-pilot-root .wc-pilot-notebook{--wc-pilot-paper:#fff;--wc-pilot-card:#fff;--wc-pilot-tint:#fff;--wc-pilot-ink:#000;--wc-pilot-muted:#000;--wc-pilot-line:#000;--wc-pilot-accent:#000;padding:14px;background:#fff;box-shadow:none}.wc-pilot-root .wc-pilot-notebook::before,.wc-pilot-root .wc-pilot-notebook::after{display:none}}'
     ].join('');
     if (document.head) document.head.appendChild(st);
@@ -1558,6 +1560,191 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
 
   var WC_STEWARD_CONNECTION_STYLE = ".wc-steward-connections{--sc-paper:#fff;--sc-tint:#eff7f3;--sc-ink:#183e38;--sc-muted:#45635b;--sc-line:#a6c4b7;--sc-accent:#176451;--sc-river:#087486;--sc-mark:#945008;container-type:inline-size;container-name:steward-connections;min-width:0;margin:16px 0;border:1px solid var(--sc-line);border-radius:18px;background:var(--sc-paper);color:var(--sc-ink);font-size:14px;line-height:1.6;box-shadow:0 6px 20px #183e3808;overflow-wrap:normal;word-break:normal}\n.wc-steward-connections[data-wc-connections-theme=dark]{--sc-paper:#102c2a;--sc-tint:#193c35;--sc-ink:#edfff7;--sc-muted:#bbd8cc;--sc-line:#547c6c;--sc-accent:#8be6bd;--sc-river:#78dce8;--sc-mark:#f5c46d}\n.wc-steward-connections[data-wc-connections-theme=contrast]{--sc-paper:#000;--sc-tint:#000;--sc-ink:#ff0;--sc-muted:#ff0;--sc-line:#ff0;--sc-accent:#ff0;--sc-river:#ff0;--sc-mark:#ff0;box-shadow:none}\n.wc-steward-connections>summary{display:flex;align-items:center;gap:14px;list-style:none;min-height:70px;padding:16px 18px;cursor:pointer;border-radius:18px;background:var(--sc-tint);color:var(--sc-ink)}\n.wc-steward-connections>summary::-webkit-details-marker{display:none}\n.wc-steward-connections>summary>span{flex:1;min-width:0}\n.wc-steward-connections>summary strong{display:block;font-size:18px;line-height:1.35}\n.wc-steward-connections>summary span span{display:block;margin-top:3px;font-size:13px;color:var(--sc-muted)}\n.wc-steward-connections>summary:after{content:\"+\";font-size:24px;line-height:1;flex:0 0 20px;text-align:center;font-weight:700}\n.wc-steward-connections[open]>summary:after{content:\"−\"}\n.wc-steward-connections[open]>summary{border-bottom:1px solid var(--sc-line);border-radius:18px 18px 0 0}\n.wc-connection-icon{width:34px;height:38px;flex:0 0 34px;color:var(--sc-accent)}\n.wc-connection-body{padding:18px;min-width:0}\n.wc-steward-connections p{margin:10px 0;font-size:14px;line-height:1.6;color:var(--sc-muted)}\n.wc-steward-connections .wc-connection-intro{margin:0 0 16px}\n.wc-connection-options{display:grid;gap:9px;margin-bottom:18px}\n.wc-connection-options button{display:grid;grid-template-columns:26px minmax(0,1fr);gap:3px 10px;align-items:start;min-width:0;min-height:72px;padding:12px;text-align:left;background:var(--sc-paper);border:1px solid var(--sc-line);border-radius:12px;color:var(--sc-ink);font:inherit;cursor:pointer}\n.wc-connection-options button strong{font-size:14px;line-height:1.45}\n.wc-connection-options button[aria-pressed=true]{background:var(--sc-tint);border:2px solid var(--sc-accent);padding:11px;box-shadow:inset 4px 0 0 var(--sc-accent)}\n.wc-connection-number{display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--sc-line);border-radius:50%;font-size:13px;font-weight:800}\n.wc-connection-option-status{grid-column:2;font-size:13px;line-height:1.5;color:var(--sc-muted)}\n.wc-connection-detail{padding:16px;border:1px solid var(--sc-line);border-radius:15px;background:var(--sc-paper);min-width:0}\n.wc-connection-kicker{display:block;font-size:13px;font-weight:750;color:var(--sc-muted)}\n.wc-steward-experience .wc-connection-detail h4{margin:4px 0 18px;font-size:22px;line-height:1.3;color:var(--sc-ink)}\n.wc-steward-connections h5{margin:18px 0 10px;font-size:15px;font-weight:800;color:var(--sc-ink);line-height:1.4}\n.wc-connection-route{display:grid;gap:12px;margin-bottom:14px}\n.wc-connection-endpoint{padding:14px;background:var(--sc-tint);border:1px solid var(--sc-line);border-radius:12px;min-width:0}\n.wc-connection-place{display:flex;gap:10px;align-items:center;margin-top:8px;min-width:0}\n.wc-connection-place strong{font-size:15px;line-height:1.45}\n.wc-connection-endpoint.is-receiving .wc-connection-icon{color:var(--sc-river)}\n.wc-connection-link{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--sc-river);font-size:13px;font-weight:750}\n.wc-connection-link svg{width:48px;height:24px;transform:rotate(90deg);flex:0 0 48px}\n.wc-connection-status{padding:10px 12px;border-left:3px solid var(--sc-accent);border-radius:0 8px 8px 0;background:var(--sc-tint);color:var(--sc-ink);font-weight:750;font-size:14px}\n.wc-connection-conditions{display:grid;gap:12px}\n.wc-connection-condition{padding:14px;border:1px solid var(--sc-line);border-radius:12px;background:var(--sc-tint);min-width:0}\n.wc-connection-condition>strong{display:block;font-size:14px;line-height:1.45}\n.wc-connection-reading{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:12px 0;color:var(--sc-muted);font-size:13px}\n.wc-connection-reading strong{font-size:24px;font-weight:800;color:var(--sc-ink);line-height:1.3}\n.wc-connection-scale{position:relative;height:12px;margin:0 6px;background:var(--sc-paper);border:1px solid var(--sc-line);border-radius:6px}\n.wc-connection-threshold{position:absolute;height:22px;top:-6px;border-left:2px dashed var(--sc-mark);transform:translateX(-1px)}\n.wc-connection-score-mark{position:absolute;width:12px;height:12px;top:-1px;background:var(--sc-accent);border:2px solid var(--sc-paper);border-radius:50%;outline:1px solid var(--sc-accent);transform:translateX(-50%)}\n.wc-connection-scale-labels{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--sc-muted)}\n.wc-steward-connections .wc-connection-requirement{font-size:13px;margin:10px 0 6px}\n.wc-connection-condition-state{font-size:13px;font-weight:750;color:var(--sc-ink)}\n.wc-steward-connections .wc-connection-condition-preview{border-top:1px solid var(--sc-line);padding-top:10px;font-size:13px;margin-bottom:0}\n.wc-connection-effects{padding:14px 16px;border:1px solid var(--sc-line);border-radius:12px;margin-top:16px;background:var(--sc-tint)}\n.wc-connection-effects h5{margin-top:0}\n.wc-connection-effects ul{list-style:disc;padding-left:18px;margin:0;font-size:14px}\n.wc-connection-effects li+li{margin-top:6px}\n.wc-connection-effects li strong{color:var(--sc-accent)}\n.wc-steward-connections .wc-connection-effects p{font-size:13px;margin-bottom:0}\n.wc-connection-preview{margin-top:16px;padding:14px;border:2px dashed var(--sc-mark);border-radius:12px;background:var(--sc-tint);font-size:14px}\n.wc-connection-preview p:last-child{font-size:13px;margin-bottom:0}\n.wc-connection-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}\n.wc-connection-actions h5{flex-basis:100%;margin:0 0 2px}\n.wc-connection-actions button{min-height:44px;padding:10px 14px;border:1px solid var(--sc-accent);border-radius:10px;background:var(--sc-paper);color:var(--sc-accent);font:inherit;font-size:14px;font-weight:750;white-space:normal;text-align:left;cursor:pointer;min-width:0}\n.wc-connection-actions button:disabled{opacity:.6;cursor:not-allowed}\n.wc-connection-timing{margin-top:18px;padding-top:16px;border-top:1px solid var(--sc-line)}\n.wc-connection-timing h5{margin-top:0}\n.wc-steward-connections .wc-connection-timing p{font-size:13px}\n.wc-steward-connections .wc-connection-timing p:last-child{margin-bottom:0}\n.wc-steward-experience .wc-steward-connections :is(button,summary):focus-visible{outline:3px solid var(--sc-river);outline-offset:3px}\n@container steward-connections (min-width:520px){.wc-connection-options{grid-template-columns:repeat(2,minmax(0,1fr))}.wc-connection-route{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);align-items:center}.wc-connection-link{flex-direction:column;gap:4px;text-align:center}.wc-connection-link svg{transform:none;flex:auto}.wc-connection-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.wc-connection-condition:only-child{grid-column:1/-1}}\n@container steward-connections (max-width:300px){.wc-connection-body{padding:12px}.wc-connection-detail{padding:12px}.wc-connection-endpoint,.wc-connection-condition{padding:12px}.wc-steward-connections>summary{padding:14px 12px;gap:10px}.wc-steward-experience .wc-connection-detail h4{font-size:20px}.wc-connection-actions button{width:100%}}\n@media(forced-colors:active){.wc-steward-connections{--sc-paper:Canvas!important;--sc-tint:Canvas!important;--sc-ink:CanvasText!important;--sc-muted:CanvasText!important;--sc-line:CanvasText!important;--sc-accent:Highlight!important;--sc-river:CanvasText!important;--sc-mark:CanvasText!important;forced-color-adjust:none;box-shadow:none}.wc-connection-options button,.wc-connection-actions button{color:ButtonText;background:ButtonFace;border-color:ButtonText}.wc-connection-options button[aria-pressed=true]{border-color:Highlight;box-shadow:none}.wc-connection-score-mark{background:Highlight}.wc-connection-threshold{border-color:CanvasText}}\n";
 
+  var WC_STEWARD_MAP_STYLE = ".wc-swmap{--swm-paper:#fff;--swm-ink:#173a35;--swm-muted:#41584f;--swm-line:#9fbfb0;--swm-mark:#b45309;margin:0 0 14px;padding:12px;border:1px solid var(--swm-line);border-radius:18px;background:var(--swm-paper);color:var(--swm-ink);min-width:0}\n" +
+    ".wc-swmap[data-wc-swmap-theme=dark]{--swm-paper:#0d211d;--swm-ink:#ecfdf5;--swm-muted:#c2dcd1;--swm-line:#4f7a69;--swm-mark:#fbbf24}\n" +
+    ".wc-swmap[data-wc-swmap-theme=contrast]{--swm-paper:#000;--swm-ink:#ff0;--swm-muted:#fff;--swm-line:#ff0;--swm-mark:#ff0}\n" +
+    ".wc-swmap-svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;border-radius:12px;border:1px solid var(--swm-line);touch-action:manipulation}\n" +
+    ".wc-swmap-hit{cursor:pointer;outline:none}.wc-swmap-hit:hover{stroke:var(--swm-mark);stroke-opacity:.35}.wc-swmap-hit:focus-visible{stroke:var(--swm-mark);stroke-opacity:.6}path.wc-swmap-hit:not([fill=none]):focus-visible{stroke-width:5;stroke-opacity:1;stroke-dasharray:8 5}\n" +
+    ".wc-swmap figcaption{margin-top:8px}.wc-swmap-caption{margin:0 0 6px;font-size:14px;line-height:1.5;font-weight:700;color:var(--swm-ink)}\n" +
+    ".wc-swmap-key{margin-top:6px;border-top:1px solid var(--swm-line)}.wc-swmap-key>summary{min-height:44px;padding:10px 2px;cursor:pointer;font-weight:800;font-size:14px;color:var(--swm-ink)}.wc-swmap-key>summary:focus-visible{outline:3px solid var(--swm-mark);outline-offset:2px;border-radius:6px}\n" +
+    ".wc-swmap-key ul{list-style:none;margin:0;padding:0;display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.wc-swmap-key li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--swm-muted)}.wc-swmap-key-glyph{flex:0 0 30px;margin-top:1px}\n" +
+    ".wc-swmap-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.wc-swmap-toolbar button{flex:1 1 140px}.wc-swmap-toolbar button[aria-pressed=true]{border:2px solid var(--swm-mark);box-shadow:inset 0 -3px 0 var(--swm-mark)}\n" +
+    ".wc-swmap-hint{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--sw-muted,#475e59)}\n" +
+    ".wc-swmap-place{margin:0 0 14px;padding:14px;border:1px solid var(--sw-line,#bfd5ca);border-left:5px solid #418264;border-radius:14px;background:var(--sw-paper,#fff);color:var(--sw-ink,#173a35)}.wc-steward-experience .wc-swmap-place h4{margin:0 0 6px;font-size:18px}\n" +
+    ".wc-swmap-place-scores{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px;font-size:14px;color:var(--sw-muted,#475e59)}.wc-swmap-place-scores strong{font-size:18px;color:var(--sw-ink,#173a35)}.wc-swmap-place-actions{display:flex;flex-wrap:wrap;gap:8px}.wc-swmap-place-actions button{flex:1 1 180px;text-align:left}\n" +
+    ".wc-swmap-changes{margin:0 0 14px;padding:12px 14px;border:1px solid var(--sw-line,#bfd5ca);border-radius:12px;background:var(--sw-paper,#fff);color:var(--sw-ink,#173a35);font-size:14px;line-height:1.5}.wc-swmap-changes ul{margin:6px 0 0;padding-left:18px}.wc-swmap-changes li+li{margin-top:4px}.wc-swmap-changes p{margin:6px 0 0;color:var(--sw-muted,#475e59)}\n" +
+    ".wc-swmap-flow{animation:wcSwFlow 3s linear infinite}@keyframes wcSwFlow{to{stroke-dashoffset:-36}}.wc-swmap-event{animation:wcSwEvent .9s ease-out both}@keyframes wcSwEvent{from{opacity:0}to{opacity:1}}.wc-swmap-ring{animation:wcSwRing 1.4s ease-in-out 2}@keyframes wcSwRing{50%{stroke-opacity:.35}}\n" +
+    "@media(prefers-reduced-motion:reduce){.wc-swmap *{animation:none!important}}\n" +
+    "@media(max-width:480px){.wc-swmap{padding:8px;border-radius:14px}.wc-swmap-place{padding:12px}}\n" +
+    "@media(forced-colors:active){.wc-swmap{background:Canvas;color:CanvasText;border-color:CanvasText}.wc-swmap-hit:focus-visible{stroke:Highlight}}\n";
+
+  // Steward watershed map (2026-11-29, round 3). A drawing of the campaign's own state: every
+  // colour, symbol count and badge below is read from the 0-100 game scores, the action log or
+  // the saved year stages. It adds no science numbers. Exposed as window.WaterCycleStewardMap.
+  var WCStewardMap = (function() {
+    var IDS = ['headwaterStreams', 'riverMainstem', 'floodplainWetlands', 'forestBuffer', 'agriculturalWatershed', 'suburbanEdges'];
+    var FIELDS = ['quality', 'connectivity', 'support'];
+    // Symbol scales: one symbol per this many score points (a drawing scale, shown in the legend).
+    var SCALE = { fish: 20, tree: 10, pond: 25, runoff: 20 };
+    var LIMIT = { fish: 5, tree: 10, pond: 4, runoff: 5, rainGarden: 4, bda: 3 };
+    // Water colour runs from muddy (quality 0) to clear (quality 100). Each stop keeps 3:1 against its land colour.
+    var WATER = {
+      light: { low: [139, 94, 43], high: [31, 111, 209], none: '#64748b' },
+      dark: { low: [214, 160, 96], high: [96, 172, 245], none: '#94a3b8' },
+      contrast: { low: [255, 179, 102], high: [102, 179, 255], none: '#ffffff' }
+    };
+    var PALETTE = {
+      light: { land: '#eef4e4', landLine: '#7f9a74', ink: '#173a35', paper: '#ffffff', tagLine: '#5f7f70', mountain: '#d5dccf', mountainLine: '#5f6f62', tree: '#2f6b3a', trunk: '#6b4f2a', marsh: '#d7ead0', reed: '#3f7a4a', field: '#f1e3b5', fieldLine: '#9a7b2c', house: '#ece6f7', houseLine: '#4c3d73', runoff: '#8b5e2b', fish: '#0b2f52', fishLine: '#ffffff', dam: '#3f3f46', sea: '#dbe9f4', seaLine: '#5d7f99', flood: '#2563eb', crack: '#7c4a12', bloom: '#3f9b1f', mark: '#b45309', gain: '#166534', loss: '#991b1b', people: '#7c2d12' },
+      dark: { land: '#14302a', landLine: '#5b8a75', ink: '#ecfdf5', paper: '#0d211d', tagLine: '#7fb29b', mountain: '#2a3f39', mountainLine: '#9fb8ad', tree: '#6cc884', trunk: '#c9a46a', marsh: '#1c3d33', reed: '#8fd19e', field: '#3d3520', fieldLine: '#d6b465', house: '#2e2747', houseLine: '#c4b5fd', runoff: '#e0a96a', fish: '#e0f2fe', fishLine: '#0d211d', dam: '#e2e8f0', sea: '#12324a', seaLine: '#7aa9cc', flood: '#60a5fa', crack: '#f0b874', bloom: '#86e05a', mark: '#fbbf24', gain: '#86efac', loss: '#fca5a5', people: '#fdba74' },
+      contrast: { land: '#000000', landLine: '#ffffff', ink: '#ffff00', paper: '#000000', tagLine: '#ffff00', mountain: '#000000', mountainLine: '#ffffff', tree: '#00ff00', trunk: '#ffffff', marsh: '#000000', reed: '#00ff00', field: '#000000', fieldLine: '#ffff00', house: '#000000', houseLine: '#ffffff', runoff: '#ffb366', fish: '#ffffff', fishLine: '#000000', dam: '#ffffff', sea: '#000000', seaLine: '#66b3ff', flood: '#66b3ff', crack: '#ffb366', bloom: '#00ff00', mark: '#ffff00', gain: '#00ff00', loss: '#ff6b6b', people: '#ffffff' }
+    };
+    // Drawing geometry in a 480 x 400 view box.
+    var MAIN = 'M150 128C200 165 160 215 215 240S300 285 345 318S410 362 448 392';
+    var GEOMETRY = {
+      mainstem: MAIN,
+      bufferBand: 'M150 128C200 165 160 215 215 240S300 285 345 318',
+      tributaries: ['M18 76C60 92 100 104 150 128', 'M120 50C126 80 138 104 150 128', 'M238 60C206 88 176 106 150 128'],
+      mountains: [[10, 74, 46, 42, 82], [70, 68, 112, 38, 152], [150, 72, 190, 42, 230], [212, 76, 246, 50, 280]],
+      sea: 'M360 400C396 378 440 352 480 330V400Z',
+      wetland: { cx: 92, cy: 300, rx: 88, ry: 58 },
+      ponds: [[62, 278], [118, 300], [70, 326], [140, 334]],
+      bdaSlots: [[92, 284], [146, 316], [96, 342]],
+      fields: [[272, 78, 86, 52], [366, 78, 98, 52], [300, 140, 126, 46]],
+      barn: [432, 146],
+      houses: [[384, 244], [414, 244], [444, 244], [384, 276], [414, 276], [444, 276]],
+      rainGardens: [[372, 304], [400, 308], [428, 304], [456, 306]],
+      farmRunoff: [[284, 192, 238, 228], [316, 194, 266, 248], [348, 194, 296, 268], [270, 134, 216, 190], [268, 86, 196, 150]],
+      townRunoff: [[380, 300, 356, 322], [404, 314, 376, 336], [430, 320, 398, 350], [456, 324, 420, 366], [372, 262, 340, 300]],
+      treeSlots: [[176, 140], [146, 168], [206, 182], [166, 210], [226, 214], [204, 262], [262, 242], [258, 292], [306, 270], [306, 318]],
+      fishHead: [[58, 88], [102, 104], [128, 76], [206, 86], [138, 112]],
+      fishBelowDam: [[262, 263], [296, 286], [326, 304], [368, 333], [402, 357]],
+      fishAboveDam: [[176, 158], [186, 196], [204, 230]],
+      dam: [[240, 232], [222, 262]],
+      ladder: 'M246 240l7 0l0 6l7 0l0 6l7 0l0 6l7 0',
+      tags: {
+        headwaterStreams: [6, 4], agriculturalWatershed: [300, 40], forestBuffer: [8, 230],
+        riverMainstem: [196, 344], floodplainWetlands: [8, 366], suburbanEdges: [356, 196]
+      },
+      rings: {
+        headwaterStreams: { rect: [4, 34, 254, 104] }, agriculturalWatershed: { rect: [264, 70, 210, 124] },
+        suburbanEdges: { rect: [362, 226, 114, 92] }, floodplainWetlands: { ellipse: [92, 300, 94, 64] }
+      },
+      hits: {
+        headwaterStreams: 'M0 0H262L238 96L166 146L0 158Z',
+        agriculturalWatershed: 'M262 0H480V212H318L238 96Z',
+        suburbanEdges: 'M318 212H480V330C446 348 410 372 384 400H360L330 300Z',
+        floodplainWetlands: 'M0 158L166 146L196 262L300 300L360 400H0Z'
+      },
+      events: {
+        floodBand: 'M150 128C200 165 160 215 215 240S300 285 345 318S410 362 448 392',
+        floodPlain: { cx: 104, cy: 296, rx: 98, ry: 62 },
+        cracks: [[40, 74], [98, 100], [170, 116], [176, 182], [196, 226]],
+        pipe: 'M402 292L388 316L370 334', plume: { cx: 362, cy: 336, rx: 20, ry: 9 },
+        bloom: [[244, 246, 14, 7], [282, 270, 16, 8], [318, 296, 14, 7]],
+        people: [[108, 150], [196, 300], [334, 122], [446, 222]],
+        sold: [[318, 150], [348, 150]], soldSign: [380, 172],
+        salmon: [[392, 352], [372, 338]], salmonArrow: 'M428 380L352 326',
+        beaver: [[54, 300], [128, 280], [160, 352]],
+        erosion: 'M196 214l6 6l-4 6l7 5l-5 6l6 6', road: 'M150 236C170 230 184 226 198 222',
+        grant: [404, 214]
+      }
+    };
+    function own(value, key) { return value && typeof value === 'object' && !Array.isArray(value) && Object.prototype.hasOwnProperty.call(value, key) ? value[key] : undefined; }
+    function score(value) { return typeof value === 'number' && isFinite(value) && value >= 0 && value <= 100 ? value : null; }
+    function count(value, per, max) { return value === null ? 0 : Math.max(0, Math.min(max, Math.round(value / per))); }
+    function read(list) {
+      var out = {}; var ok = Array.isArray(list);
+      IDS.forEach(function(id) {
+        var matches = ok ? list.filter(function(item) { return own(item, 'id') === id; }) : [];
+        var item = matches.length === 1 ? matches[0] : null;
+        if (!item) ok = false;
+        out[id] = { quality: item ? score(own(item, 'quality')) : null, connectivity: item ? score(own(item, 'connectivity')) : null, support: item ? score(own(item, 'support')) : null };
+      });
+      return { ok: ok, places: out };
+    }
+    function theme(name) { return name === 'dark' || name === 'contrast' ? name : 'light'; }
+    function hex(rgb) { return '#' + rgb.map(function(v) { var s = Math.round(v).toString(16); return s.length < 2 ? '0' + s : s; }).join(''); }
+    function waterColor(quality, themeName) {
+      var w = WATER[theme(themeName)]; var q = score(quality);
+      if (q === null) return w.none;
+      var f = q / 100;
+      return hex([0, 1, 2].map(function(i) { return w.low[i] + (w.high[i] - w.low[i]) * f; }));
+    }
+    // Which techniques the campaign has used: from the saved action records (techId, or the
+    // untranslated technique name that older saves carry).
+    function techCounts(actions) {
+      var out = {};
+      (Array.isArray(actions) ? actions : []).forEach(function(action) {
+        var id = own(action, 'techId');
+        if (typeof id !== 'string') {
+          var name = own(action, 'tech');
+          var match = STEWARD_TECHNIQUES.filter(function(tech) { return tech.name === name; })[0];
+          id = match ? match.id : null;
+        }
+        if (id && STEWARD_TECHNIQUES.some(function(tech) { return tech.id === id; })) out[id] = (out[id] || 0) + 1;
+      });
+      return out;
+    }
+    function describe(components, opts) {
+      opts = opts || {};
+      var r = read(components);
+      var p = r.places; var used = techCounts(opts.actions);
+      var damRemoved = (used.damRemoval || 0) > 0;
+      var passage = (used.fishPassage || 0) > 0;
+      var fishMain = count(p.riverMainstem.connectivity, SCALE.fish, LIMIT.fish);
+      var open = damRemoved || passage;
+      var places = {};
+      IDS.forEach(function(id) { places[id] = Object.assign({ water: waterColor(p[id].quality, opts.theme) }, p[id]); });
+      return {
+        ok: r.ok, places: places,
+        fish: { headwaters: count(p.headwaterStreams.connectivity, SCALE.fish, LIMIT.fish), mainstem: fishMain,
+          // Fish reach the reach above the dam only once it is gone or has a fish passage.
+          aboveDam: open ? Math.min(GEOMETRY.fishAboveDam.length, Math.floor(fishMain / 2)) : 0 },
+        trees: count(p.forestBuffer.quality, SCALE.tree, LIMIT.tree),
+        ponds: count(p.floodplainWetlands.quality, SCALE.pond, LIMIT.pond),
+        farmRunoff: count(p.agriculturalWatershed.quality === null ? null : 100 - p.agriculturalWatershed.quality, SCALE.runoff, LIMIT.runoff),
+        townRunoff: count(p.suburbanEdges.quality === null ? null : 100 - p.suburbanEdges.quality, SCALE.runoff, LIMIT.runoff),
+        dam: { present: !damRemoved, passage: !damRemoved && passage },
+        rainGardens: Math.min(LIMIT.rainGarden, used.stormwater || 0),
+        beaverDamAnalogs: Math.min(LIMIT.bda, used.beaverDamAnalog || 0),
+        used: used
+      };
+    }
+    function round1(value) { var r = Math.round(value * 10) / 10; return r === 0 ? 0 : r; }
+    // The map draws quality and connection, so only those changes earn a ring (support moves every year).
+    function drawnChange(row) { return !!row && ['quality', 'connectivity'].some(function(field) { return row[field] && Math.abs(row[field].delta) >= 1; }); }
+    // Per-place differences between two saved snapshots (start of year vs end of year).
+    function changes(before, after) {
+      var a = read(before).places, b = read(after).places; var out = {};
+      IDS.forEach(function(id) {
+        var row = {}; var any = false;
+        FIELDS.forEach(function(field) {
+          var x = a[id][field], y = b[id][field];
+          if (x === null || y === null) { row[field] = null; return; }
+          row[field] = { before: x, after: y, delta: round1(y - x) };
+          if (row[field].delta !== 0) any = true;
+        });
+        row.changed = any; out[id] = row;
+      });
+      return out;
+    }
+    // Where a year's event landed: places whose scores changed between the saved "drift" and
+    // "event" stages. Older saves have no stages, so the answer is unknown (null).
+    function eventLanding(snap, drawnOnly) {
+      var stages = own(snap, 'stages');
+      if (!Array.isArray(stages)) return null;
+      function stage(id) { var m = stages.filter(function(s) { return own(s, 'id') === id; }); return m.length === 1 ? own(m[0], 'components') : null; }
+      var drift = stage('drift'), event = stage('event');
+      if (!read(drift).ok || !read(event).ok) return null;
+      var diff = changes(drift, event);
+      return IDS.filter(function(id) { return drawnOnly ? drawnChange(diff[id]) : diff[id].changed; });
+    }
+    return { ids: IDS.slice(), scale: Object.assign({}, SCALE), limit: Object.assign({}, LIMIT), geometry: GEOMETRY,
+      palette: function(name) { return Object.assign({}, PALETTE[theme(name)]); },
+      waterColor: waterColor, techCounts: techCounts, describe: describe, changes: changes, drawnChange: drawnChange, eventLanding: eventLanding };
+  })();
+  if (typeof window !== 'undefined') window.WaterCycleStewardMap = WCStewardMap;
+
   function getWatershedComponent(id) {
     var list = watershedComponents();
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
@@ -1996,7 +2183,35 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
 
   var WC_THUNDER_MEASURE_STYLE = ".wc-precip-lab .wc-thunder-lesson {\n  --tl-ink:#173d49; --tl-muted:#47636c;\n  display:block; margin:16px 0; padding:0; border:0; border-radius:0;\n  background:transparent; color:var(--tl-ink); box-shadow:none;\n}\n.wc-precip-lab [data-wc-storm-readout-theme=dark] .wc-thunder-lesson {--tl-ink:#f0faff;--tl-muted:#c7dce5}\n.wc-precip-lab [data-wc-storm-readout-theme=contrast] .wc-thunder-lesson {--tl-ink:#111;--tl-muted:#222}\n.wc-precip-lab .wc-thunder-lesson>strong {display:block; margin:0 0 7px; font-size:14px; line-height:1.4; color:var(--tl-ink)}\n.wc-precip-lab .wc-thunder-lesson>span {display:block; margin:4px 0; font-size:13px; line-height:1.55; color:var(--tl-muted)}\n@media(forced-colors:active) {\n  .wc-precip-lab .wc-thunder-lesson {--tl-ink:CanvasText;--tl-muted:CanvasText}\n}\n.wc-precip-lab .wc-thunder-measure.wc-tm {\n  --tm-paper:#f5fafb; --tm-card:#fff; --tm-ink:#173d49; --tm-muted:#47636c;\n  --tm-line:#8ba6af; --tm-rail:#deeaef; --tm-model:#815616; --tm-guess:#086981;\n  --tm-soft:#fff0d3; --tm-focus:#075d75;\n  margin:14px 0 0; padding:clamp(14px,3vw,22px); border:1px solid var(--tm-line);\n  border-radius:18px; background:var(--tm-paper); color:var(--tm-ink); min-width:0;\n  font-size:13px; line-height:1.55; box-shadow:0 8px 22px #173d4908;\n}\n.wc-precip-lab .wc-tm.is-dark {\n  --tm-paper:#112e3a; --tm-card:#193b48; --tm-ink:#f0faff; --tm-muted:#c7dce5;\n  --tm-line:#7596a6; --tm-rail:#365562; --tm-model:#efc77b; --tm-guess:#7bd7ec;\n  --tm-soft:#3e3728; --tm-focus:#87e7ec;\n}\n.wc-precip-lab .wc-tm.is-contrast {\n  --tm-paper:#fff; --tm-card:#fff; --tm-ink:#111; --tm-muted:#222; --tm-line:#111;\n  --tm-rail:#fff; --tm-model:#694400; --tm-guess:#005269; --tm-soft:#fff; --tm-focus:#005269;\n}\n.wc-precip-lab .wc-tm * {box-sizing:border-box}\n.wc-precip-lab .wc-tm p {margin:0; color:var(--tm-muted); font-size:13px; line-height:1.55}\n.wc-precip-lab .wc-tm span {display:inline; color:inherit; font-size:inherit; line-height:inherit}\n.wc-precip-lab .wc-tm .wc-tm-head {display:flex; align-items:center; gap:12px; margin-bottom:12px}\n.wc-precip-lab .wc-tm .wc-tm-icon {width:48px; height:48px; flex:0 0 48px; padding:7px; border:1px solid var(--tm-line); border-radius:14px; background:var(--tm-soft); color:var(--tm-model)}\n.wc-precip-lab .wc-tm .wc-tm-kicker {font-size:10px; font-weight:800; letter-spacing:.11em; text-transform:uppercase; color:var(--tm-muted); margin-bottom:3px}\n.wc-precip-lab .wc-tm h4 {font-size:clamp(18px,2vw,21px); line-height:1.2; letter-spacing:-.025em; margin:0; color:var(--tm-ink)}\n.wc-precip-lab .wc-tm .wc-tm-intro {margin-bottom:15px}\n.wc-precip-lab .wc-tm .wc-tm-chart {margin:0; padding:15px; background:var(--tm-card); border:1px solid var(--tm-line); border-radius:12px}\n.wc-precip-lab .wc-tm figcaption {color:var(--tm-ink); font-size:13px; font-weight:800; margin:0 0 15px}\n.wc-precip-lab .wc-tm .wc-tm-lanes {display:grid; gap:18px; margin:0; padding:0}\n.wc-precip-lab .wc-tm .wc-tm-lane-label {display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:3px 10px; margin:0 0 7px; padding:0}\n.wc-precip-lab .wc-tm .wc-tm-lane dt {font-size:12px; font-weight:750; color:var(--tm-ink)}\n.wc-precip-lab .wc-tm .wc-tm-lane dd {margin:0; font-size:17px; line-height:1.2; font-weight:800; font-variant-numeric:tabular-nums; color:var(--tm-model)}\n.wc-precip-lab .wc-tm .wc-tm-lane[data-tm-lane=estimate] dd {color:var(--tm-guess)}\n.wc-precip-lab .wc-tm .wc-tm-rail {height:18px; border:1px solid var(--tm-line); border-radius:4px; position:relative; background-color:var(--tm-rail); background-image:linear-gradient(90deg,transparent calc(100% - 1px),var(--tm-line) 0); background-size:25% 100%}\n.wc-precip-lab .wc-tm .wc-tm-fill {display:block; height:100%; position:relative; background:var(--tm-model); border-radius:3px 0 0 3px}\n.wc-precip-lab .wc-tm .wc-tm-fill b {position:absolute; right:-4px; top:-3px; bottom:-3px; width:8px; border:2px solid var(--tm-card); border-radius:3px; background:var(--tm-model); box-shadow:0 0 0 1px var(--tm-model)}\n.wc-precip-lab .wc-tm [data-tm-lane=estimate] .wc-tm-fill {background:repeating-linear-gradient(135deg,var(--tm-guess) 0 5px,var(--tm-card) 5px 7px)}\n.wc-precip-lab .wc-tm [data-tm-lane=estimate] .wc-tm-fill b {background:var(--tm-guess); box-shadow:0 0 0 1px var(--tm-guess)}\n.wc-precip-lab .wc-tm .wc-tm-axis {display:flex; justify-content:space-between; margin-top:8px; font-size:11px; font-variant-numeric:tabular-nums; color:var(--tm-muted)}\n.wc-precip-lab .wc-tm .wc-tm-axis span {width:0; text-align:center; overflow:visible}\n.wc-precip-lab .wc-tm .wc-tm-axis span:first-child {text-align:left}\n.wc-precip-lab .wc-tm .wc-tm-axis span:last-child {text-align:right}\n.wc-precip-lab .wc-tm .wc-tm-axis-caption {font-size:11px; margin-top:5px}\n.wc-precip-lab .wc-tm .wc-tm-caption {font-size:12px; margin-top:10px; padding-top:10px; border-top:1px solid var(--tm-line)}\n.wc-precip-lab .wc-tm .wc-tm-estimate {margin-top:18px}\n.wc-precip-lab .wc-tm label.wc-tm-input-label {display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:5px 12px; font-size:13px; font-weight:750; margin:0; color:var(--tm-ink)}\n.wc-precip-lab .wc-tm output {font-size:24px; font-weight:800; line-height:1.2; font-variant-numeric:tabular-nums; color:var(--tm-guess)}\n.wc-precip-lab .wc-tm output small {font-size:13px; font-weight:600}\n.wc-precip-lab .wc-tm input[type=range] {display:block; width:100%; min-width:0; height:44px; margin:2px 0 0; padding:0; accent-color:var(--tm-guess); cursor:pointer}\n.wc-precip-lab .wc-tm .wc-tm-range-ends {display:flex; justify-content:space-between; color:var(--tm-muted); font-size:11px; margin:-3px 0 9px}\n.wc-precip-lab .wc-tm #wcThunderEstimateHelp {font-size:12px}\n.wc-precip-lab .wc-tm .wc-tm-check {display:block; width:100%; min-height:44px; margin-top:12px; border-color:var(--tm-guess); background:var(--tm-guess); color:var(--tm-card); font-size:13px}\n.wc-precip-lab .wc-tm .wc-tm-result:not(:empty) {margin-top:14px; padding:13px; border:1px solid var(--tm-line); border-left:4px solid var(--tm-guess); border-radius:10px; background:var(--tm-card)}\n.wc-precip-lab .wc-tm .wc-tm-result h5 {margin:0 0 5px; font-size:15px; color:var(--tm-ink)}\n.wc-precip-lab .wc-tm .wc-tm-answer {display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0; padding:0}\n.wc-precip-lab .wc-tm .wc-tm-answer dt {font-size:11px; color:var(--tm-muted)}\n.wc-precip-lab .wc-tm .wc-tm-answer dd {margin:2px 0 0; font-size:19px; font-weight:800; color:var(--tm-ink)}\n.wc-precip-lab .wc-tm .wc-tm-tolerance {font-size:11px}\n.wc-precip-lab .wc-tm .wc-tm-working {margin-top:16px; border-top:1px solid var(--tm-line)}\n.wc-precip-lab .wc-tm .wc-tm-working summary {font-size:13px; min-height:44px; padding:12px 0; color:var(--tm-ink); font-weight:750; cursor:pointer}\n.wc-precip-lab .wc-tm .wc-tm-working>div {padding:0 0 2px}\n.wc-precip-lab .wc-tm .wc-tm-working p+p {margin-top:8px}\n.wc-precip-lab .wc-tm .wc-tm-equation {padding:10px; border:1px solid var(--tm-line); border-radius:8px; background:var(--tm-card); color:var(--tm-ink); font-size:15px; font-weight:750; font-variant-numeric:tabular-nums}\n.wc-precip-lab .wc-tm .wc-tm-empty p+p {margin-top:9px}\n.wc-precip-lab .wc-tm :is(input,button,summary):focus-visible {outline:3px solid var(--tm-focus); outline-offset:4px}\n@media(forced-colors:active) {\n  .wc-precip-lab .wc-thunder-measure.wc-tm {--tm-paper:Canvas;--tm-card:Canvas;--tm-ink:CanvasText;--tm-muted:CanvasText;--tm-line:CanvasText;--tm-rail:Canvas;--tm-model:CanvasText;--tm-guess:LinkText;--tm-soft:Canvas;--tm-focus:Highlight;box-shadow:none}\n  .wc-precip-lab .wc-tm .wc-tm-rail,.wc-precip-lab .wc-tm .wc-tm-fill,.wc-precip-lab .wc-tm .wc-tm-fill b {forced-color-adjust:none}\n  .wc-precip-lab .wc-tm .wc-tm-check {background:ButtonFace;color:ButtonText;border:1px solid ButtonText}\n}\n";
 
-  var WC_STORM_GROUND_STYLE = ".wc-precip-lab .wc-storm-ground {\n  --sg-paper:#f5f8f4;--sg-card:#fff;--sg-tint:#edf4f2;--sg-ink:#173f49;--sg-muted:#49666a;--sg-line:#83a09f;\n  --sg-accent:#176f72;--sg-frozen:#216b86;--sg-water:#1c7060;--sg-sky-top:#e2f0f4;--sg-sky-bottom:#f4f9f7;\n  --sg-earth:#dddfc9;--sg-earth-line:#718571;--sg-ice:#f9ffff;--sg-ice-line:#3d758c;--sg-pool:#72c8d4;--sg-shine:#faffff;\n  padding:16px 0 4px;margin-top:14px;border-top:1px solid var(--sg-line);color:var(--sg-ink);min-width:0;\n}\n.wc-precip-lab [data-wc-storm-readout-theme=dark] .wc-storm-ground {\n  --sg-paper:#132f35;--sg-card:#173942;--sg-tint:#21464e;--sg-ink:#effbfc;--sg-muted:#c8dedf;--sg-line:#789b9e;\n  --sg-accent:#8ee4dc;--sg-frozen:#91d8ed;--sg-water:#83dcc2;--sg-sky-top:#204957;--sg-sky-bottom:#19363d;\n  --sg-earth:#495d4d;--sg-earth-line:#a4bfa3;--sg-ice:#d6f1f5;--sg-ice-line:#94cedf;--sg-pool:#4aafbd;--sg-shine:#e5ffff;\n}\n.wc-precip-lab [data-wc-storm-readout-theme=contrast] .wc-storm-ground {\n  --sg-paper:#fff;--sg-card:#fff;--sg-tint:#f1f4f4;--sg-ink:#111;--sg-muted:#222;--sg-line:#111;\n  --sg-accent:#005461;--sg-frozen:#00506e;--sg-water:#005540;--sg-sky-top:#edf2f3;--sg-sky-bottom:#fff;\n  --sg-earth:#d7ddce;--sg-earth-line:#273e25;--sg-ice:#fff;--sg-ice-line:#00506e;--sg-pool:#69b9c8;--sg-shine:#fff;\n}\n.wc-precip-lab .wc-storm-ground .wc-sg-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}\n.wc-precip-lab .wc-storm-ground h4 {margin:0;color:var(--sg-ink);font-size:19px;line-height:1.3;letter-spacing:-.02em}\n.wc-precip-lab .wc-storm-ground .wc-sg-position {font-size:11px;line-height:1.5;padding:3px 8px;border:1px solid var(--sg-line);border-radius:20px;color:var(--sg-muted);background:var(--sg-card);font-variant-numeric:tabular-nums}\n.wc-precip-lab .wc-storm-ground .wc-sg-intro {font-size:12px;line-height:1.6;color:var(--sg-muted);margin:9px 0 16px}\n.wc-precip-lab .wc-storm-ground .wc-sg-group {--sg-track:var(--sg-frozen);margin:14px 0}\n.wc-precip-lab .wc-storm-ground .wc-sg-group[data-sg-group=water] {--sg-track:var(--sg-water)}\n.wc-precip-lab .wc-storm-ground .wc-sg-group h5 {margin:0 0 8px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.03em;line-height:1.5;color:var(--sg-ink)}\n.wc-precip-lab .wc-storm-ground .wc-sg-group h5::before {content:'';width:18px;height:3px;background:var(--sg-track);border-radius:3px}\n.wc-precip-lab .wc-storm-ground .wc-sg-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}\n.wc-precip-lab .wc-storm-ground [data-sg-group=water] .wc-sg-grid {grid-template-columns:repeat(2,minmax(0,1fr))}\n.wc-precip-lab .wc-storm-ground .wc-sg-card {min-width:0;border:1px solid var(--sg-line);border-radius:12px;background:var(--sg-card);color:var(--sg-ink);box-shadow:0 3px 8px #173f4906;overflow:visible}\n.wc-precip-lab .wc-storm-ground .wc-sg-card>summary {position:relative;list-style:none;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:center;gap:8px 9px;min-height:100px;padding:11px;border-radius:11px;cursor:pointer}\n.wc-precip-lab .wc-storm-ground .wc-sg-card>summary::-webkit-details-marker {display:none}\n.wc-precip-lab .wc-storm-ground .wc-sg-card>summary:hover {background:var(--sg-tint)}\n.wc-precip-lab .wc-storm-ground .wc-sg-card-title {grid-column:1/-1;font-size:13px;font-weight:800;line-height:1.4;padding-right:15px;color:var(--sg-ink)}\n.wc-precip-lab .wc-storm-ground .wc-sg-chevron {position:absolute;right:11px;top:15px;width:12px;height:12px;color:var(--sg-track)}\n.wc-precip-lab .wc-storm-ground .wc-sg-card[open] {border-color:var(--sg-track);box-shadow:0 0 0 1px var(--sg-track)}\n.wc-precip-lab .wc-storm-ground .wc-sg-card[open] .wc-sg-chevron {transform:rotate(180deg)}\n.wc-precip-lab .wc-storm-ground .wc-sg-symbol {display:block;width:100%;height:65px;overflow:visible}\n.wc-precip-lab .wc-storm-ground .wc-sg-sky-top {stop-color:var(--sg-sky-top)}\n.wc-precip-lab .wc-storm-ground .wc-sg-sky-bottom {stop-color:var(--sg-sky-bottom)}\n.wc-precip-lab .wc-storm-ground .wc-sg-earth {fill:var(--sg-earth)}\n.wc-precip-lab .wc-storm-ground .wc-sg-soil-line {fill:none;stroke:var(--sg-earth-line);stroke-width:1;opacity:.75}\n.wc-precip-lab .wc-storm-ground .wc-sg-surface {stroke:var(--sg-earth-line);stroke-width:2}\n.wc-precip-lab .wc-storm-ground .wc-sg-ice {fill:var(--sg-ice);stroke:var(--sg-ice-line);stroke-width:1.7;stroke-linejoin:round}\n.wc-precip-lab .wc-storm-ground .wc-sg-crystal {fill:none;stroke:var(--sg-ice-line);stroke-width:2;stroke-linecap:round}\n.wc-precip-lab .wc-storm-ground .wc-sg-shine {stroke:var(--sg-ice-line);stroke-width:1.7;stroke-linecap:round}\n.wc-precip-lab .wc-storm-ground .wc-sg-water {fill:var(--sg-pool);stroke:var(--sg-track);stroke-width:1.7}\n.wc-precip-lab .wc-storm-ground .wc-sg-ripple {stroke:var(--sg-track);stroke-width:1.5;stroke-linecap:round}\n.wc-precip-lab .wc-storm-ground .wc-sg-flow {stroke:var(--sg-track);stroke-width:5;stroke-linecap:round}\n.wc-precip-lab .wc-storm-ground .wc-sg-flow-tip,.wc-precip-lab .wc-storm-ground .wc-sg-pebble {fill:var(--sg-track)}\n.wc-precip-lab .wc-storm-ground .wc-sg-reading {display:flex;flex-direction:column;gap:7px;min-width:0}\n.wc-precip-lab .wc-storm-ground .wc-sg-value {color:var(--sg-ink);font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}\n.wc-precip-lab .wc-storm-ground .wc-sg-value strong {font-size:25px;font-weight:800;letter-spacing:-.03em}\n.wc-precip-lab .wc-storm-ground .wc-sg-value small {font-size:11px;font-weight:500;color:var(--sg-muted)}\n.wc-precip-lab .wc-storm-ground .wc-sg-value strong.wc-sg-missing {font-size:12px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}\n.wc-precip-lab .wc-storm-ground .wc-sg-rail {position:relative;display:block;height:8px;border:1px solid var(--sg-line);border-radius:3px;background:var(--sg-tint);overflow:hidden}\n.wc-precip-lab .wc-storm-ground .wc-sg-fill {display:block;height:100%;background:repeating-linear-gradient(120deg,transparent 0 5px,#ffffff40 5px 7px),var(--sg-track)}\n.wc-precip-lab .wc-storm-ground .wc-sg-zero {position:absolute;left:0;top:0;width:3px;height:100%;background:var(--sg-ink)}\n.wc-precip-lab .wc-storm-ground [data-sg-state=unavailable] .wc-sg-rail {border-style:dashed;background:none}\n.wc-precip-lab .wc-storm-ground .wc-sg-state {font-size:10.5px;line-height:1.4;color:var(--sg-muted)}\n.wc-precip-lab .wc-storm-ground .wc-sg-explanation {padding:0 11px 11px;border-top:1px solid var(--sg-line)}\n.wc-precip-lab .wc-storm-ground .wc-sg-explanation p,.wc-precip-lab .wc-storm-ground .wc-sg-method p {font-size:12px;line-height:1.6;margin:9px 0 0;color:var(--sg-muted)}\n.wc-precip-lab .wc-storm-ground .wc-sg-method {margin-top:14px;padding:0 11px;border:1px solid var(--sg-line);border-radius:10px;background:var(--sg-card)}\n.wc-precip-lab .wc-storm-ground .wc-sg-method>summary {min-height:44px;display:list-item;align-content:center;padding:10px 0;font-size:12px;font-weight:750;color:var(--sg-ink);cursor:pointer}\n.wc-precip-lab .wc-storm-ground .wc-sg-method>div {padding-bottom:12px}\n.wc-precip-lab .wc-storm-ground summary:focus-visible {outline:3px solid var(--sg-accent);outline-offset:3px}\n@container storm-lifecycle (max-width:500px) {\n  .wc-precip-lab .wc-storm-ground .wc-sg-grid,.wc-precip-lab .wc-storm-ground [data-sg-group=water] .wc-sg-grid {grid-template-columns:1fr}\n  .wc-precip-lab .wc-storm-ground .wc-sg-card>summary {grid-template-columns:76px minmax(0,1fr);gap:5px 14px;min-height:94px}\n  .wc-precip-lab .wc-storm-ground .wc-sg-card-title {grid-column:2;grid-row:1}\n  .wc-precip-lab .wc-storm-ground .wc-sg-symbol {grid-column:1;grid-row:1/3;height:72px}\n  .wc-precip-lab .wc-storm-ground .wc-sg-reading {grid-column:2;grid-row:2;gap:5px}\n}\n@media(max-width:560px) {\n  .wc-precip-lab .wc-storm-ground .wc-sg-grid,.wc-precip-lab .wc-storm-ground [data-sg-group=water] .wc-sg-grid {grid-template-columns:1fr}\n  .wc-precip-lab .wc-storm-ground .wc-sg-card>summary {grid-template-columns:68px minmax(0,1fr);gap:5px 10px;min-height:92px;padding:10px}\n  .wc-precip-lab .wc-storm-ground .wc-sg-card-title {grid-column:2;grid-row:1;font-size:12px}\n  .wc-precip-lab .wc-storm-ground .wc-sg-symbol {grid-column:1;grid-row:1/3;height:68px}\n  .wc-precip-lab .wc-storm-ground .wc-sg-reading {grid-column:2;grid-row:2;gap:5px}\n  .wc-precip-lab .wc-storm-ground .wc-sg-value strong {font-size:23px}\n}\n@media(forced-colors:active) {\n  .wc-precip-lab [data-wc-storm-readout-theme] .wc-storm-ground {--sg-paper:Canvas;--sg-card:Canvas;--sg-tint:Canvas;--sg-ink:CanvasText;--sg-muted:CanvasText;--sg-line:ButtonText;--sg-accent:Highlight;--sg-frozen:CanvasText;--sg-water:CanvasText;--sg-sky-top:Canvas;--sg-sky-bottom:Canvas;--sg-earth:Canvas;--sg-earth-line:CanvasText;--sg-ice:Canvas;--sg-ice-line:CanvasText;--sg-pool:Canvas;--sg-shine:CanvasText}\n  .wc-precip-lab .wc-storm-ground .wc-sg-fill {background:CanvasText;forced-color-adjust:none}\n  .wc-precip-lab .wc-storm-ground .wc-sg-card[open] {outline:2px solid Highlight;outline-offset:1px;box-shadow:none}\n  .wc-precip-lab .wc-storm-ground .wc-sg-soil-line {opacity:1}\n}\n";
+  var WC_STORM_GROUND_STYLE = ":is(.theme-contrast,[data-stem-theme=contrast]) .wc-precip-lab.wc-precip-lab :is(.wc-storm-ground.wc-storm-ground.wc-storm-ground.wc-storm-ground,.wc-storm-moments.wc-storm-moments.wc-storm-moments.wc-storm-moments){background:#fff!important;color:#111!important;border-radius:12px;padding-left:12px!important;padding-right:12px!important}:is(.theme-contrast,[data-stem-theme=contrast]) .wc-precip-lab.wc-precip-lab :is(.wc-storm-ground.wc-storm-ground.wc-storm-ground.wc-storm-ground,.wc-storm-moments.wc-storm-moments.wc-storm-moments.wc-storm-moments) a{color:#0b3d91!important}:is(.theme-contrast,[data-stem-theme=contrast]) .wc-precip-lab.wc-precip-lab .wc-storm-anatomy.wc-storm-anatomy.wc-storm-anatomy.wc-storm-anatomy{--ls-paper:#000;--ls-card:#000;--ls-tint:#000;--ls-ink:#fff;--ls-muted:#ffff00;--ls-line:#ffff00}:is(.theme-contrast,[data-stem-theme=contrast]) .wc-precip-lab.wc-precip-lab .wc-thunder-lesson.wc-thunder-lesson.wc-thunder-lesson.wc-thunder-lesson{--tl-ink:#fff;--tl-muted:#ffff00}:is(.theme-contrast,[data-stem-theme=contrast]) .wc-precip-lab.wc-precip-lab .wc-thunder-measure.wc-thunder-measure.wc-thunder-measure.wc-thunder-measure{--tm-paper:#000;--tm-card:#000;--tm-ink:#fff;--tm-muted:#ffff00;--tm-line:#ffff00}:is(.theme-contrast,[data-stem-theme=contrast]) .wc-precip-lab.wc-precip-lab .wc-storm-anatomy.wc-storm-anatomy.wc-storm-anatomy.wc-storm-anatomy .wc-ls-auto{color:#fff!important}:is(.theme-contrast,[data-stem-theme=contrast]) .wc-precip-lab.wc-precip-lab .wc-storm-navigator.wc-storm-navigator.wc-storm-navigator.wc-storm-navigator .wc-sn-context{background:#000!important;border-color:#ff0!important;color:#ff0!important}:is(.theme-contrast,[data-stem-theme=contrast]) .wc-precip-lab.wc-precip-lab .wc-storm-navigator.wc-storm-navigator.wc-storm-navigator.wc-storm-navigator>p{color:#fff!important}\n.wc-precip-lab .wc-storm-ground {\n  --sg-paper:#f5f8f4;--sg-card:#fff;--sg-tint:#edf4f2;--sg-ink:#173f49;--sg-muted:#49666a;--sg-line:#83a09f;\n  --sg-accent:#176f72;--sg-frozen:#216b86;--sg-water:#1c7060;--sg-sky-top:#e2f0f4;--sg-sky-bottom:#f4f9f7;\n  --sg-earth:#dddfc9;--sg-earth-line:#718571;--sg-ice:#f9ffff;--sg-ice-line:#3d758c;--sg-pool:#72c8d4;--sg-shine:#faffff;\n  padding:16px 0 4px;margin-top:14px;border-top:1px solid var(--sg-line);color:var(--sg-ink);min-width:0;\n}\n.wc-precip-lab [data-wc-storm-readout-theme=dark] .wc-storm-ground {\n  --sg-paper:#132f35;--sg-card:#173942;--sg-tint:#21464e;--sg-ink:#effbfc;--sg-muted:#c8dedf;--sg-line:#789b9e;\n  --sg-accent:#8ee4dc;--sg-frozen:#91d8ed;--sg-water:#83dcc2;--sg-sky-top:#204957;--sg-sky-bottom:#19363d;\n  --sg-earth:#495d4d;--sg-earth-line:#a4bfa3;--sg-ice:#d6f1f5;--sg-ice-line:#94cedf;--sg-pool:#4aafbd;--sg-shine:#e5ffff;\n}\n.wc-precip-lab [data-wc-storm-readout-theme=contrast] .wc-storm-ground {\n  --sg-paper:#fff;--sg-card:#fff;--sg-tint:#f1f4f4;--sg-ink:#111;--sg-muted:#222;--sg-line:#111;\n  --sg-accent:#005461;--sg-frozen:#00506e;--sg-water:#005540;--sg-sky-top:#edf2f3;--sg-sky-bottom:#fff;\n  --sg-earth:#d7ddce;--sg-earth-line:#273e25;--sg-ice:#fff;--sg-ice-line:#00506e;--sg-pool:#69b9c8;--sg-shine:#fff;\n}\n.wc-precip-lab .wc-storm-ground .wc-sg-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}\n.wc-precip-lab .wc-storm-ground h4 {margin:0;color:var(--sg-ink);font-size:19px;line-height:1.3;letter-spacing:-.02em}\n.wc-precip-lab .wc-storm-ground .wc-sg-position {font-size:11px;line-height:1.5;padding:3px 8px;border:1px solid var(--sg-line);border-radius:20px;color:var(--sg-muted);background:var(--sg-card);font-variant-numeric:tabular-nums}\n.wc-precip-lab .wc-storm-ground .wc-sg-intro {font-size:12px;line-height:1.6;color:var(--sg-muted);margin:9px 0 16px}\n.wc-precip-lab .wc-storm-ground .wc-sg-group {--sg-track:var(--sg-frozen);margin:14px 0}\n.wc-precip-lab .wc-storm-ground .wc-sg-group[data-sg-group=water] {--sg-track:var(--sg-water)}\n.wc-precip-lab .wc-storm-ground .wc-sg-group h5 {margin:0 0 8px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.03em;line-height:1.5;color:var(--sg-ink)}\n.wc-precip-lab .wc-storm-ground .wc-sg-group h5::before {content:'';width:18px;height:3px;background:var(--sg-track);border-radius:3px}\n.wc-precip-lab .wc-storm-ground .wc-sg-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}\n.wc-precip-lab .wc-storm-ground [data-sg-group=water] .wc-sg-grid {grid-template-columns:repeat(2,minmax(0,1fr))}\n.wc-precip-lab .wc-storm-ground .wc-sg-card {min-width:0;border:1px solid var(--sg-line);border-radius:12px;background:var(--sg-card);color:var(--sg-ink);box-shadow:0 3px 8px #173f4906;overflow:visible}\n.wc-precip-lab .wc-storm-ground .wc-sg-card>summary {position:relative;list-style:none;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:center;gap:8px 9px;min-height:100px;padding:11px;border-radius:11px;cursor:pointer}\n.wc-precip-lab .wc-storm-ground .wc-sg-card>summary::-webkit-details-marker {display:none}\n.wc-precip-lab .wc-storm-ground .wc-sg-card>summary:hover {background:var(--sg-tint)}\n.wc-precip-lab .wc-storm-ground .wc-sg-card-title {grid-column:1/-1;font-size:13px;font-weight:800;line-height:1.4;padding-right:15px;color:var(--sg-ink)}\n.wc-precip-lab .wc-storm-ground .wc-sg-chevron {position:absolute;right:11px;top:15px;width:12px;height:12px;color:var(--sg-track)}\n.wc-precip-lab .wc-storm-ground .wc-sg-card[open] {border-color:var(--sg-track);box-shadow:0 0 0 1px var(--sg-track)}\n.wc-precip-lab .wc-storm-ground .wc-sg-card[open] .wc-sg-chevron {transform:rotate(180deg)}\n.wc-precip-lab .wc-storm-ground .wc-sg-symbol {display:block;width:100%;height:65px;overflow:visible}\n.wc-precip-lab .wc-storm-ground .wc-sg-sky-top {stop-color:var(--sg-sky-top)}\n.wc-precip-lab .wc-storm-ground .wc-sg-sky-bottom {stop-color:var(--sg-sky-bottom)}\n.wc-precip-lab .wc-storm-ground .wc-sg-earth {fill:var(--sg-earth)}\n.wc-precip-lab .wc-storm-ground .wc-sg-soil-line {fill:none;stroke:var(--sg-earth-line);stroke-width:1;opacity:.75}\n.wc-precip-lab .wc-storm-ground .wc-sg-surface {stroke:var(--sg-earth-line);stroke-width:2}\n.wc-precip-lab .wc-storm-ground .wc-sg-ice {fill:var(--sg-ice);stroke:var(--sg-ice-line);stroke-width:1.7;stroke-linejoin:round}\n.wc-precip-lab .wc-storm-ground .wc-sg-crystal {fill:none;stroke:var(--sg-ice-line);stroke-width:2;stroke-linecap:round}\n.wc-precip-lab .wc-storm-ground .wc-sg-shine {stroke:var(--sg-ice-line);stroke-width:1.7;stroke-linecap:round}\n.wc-precip-lab .wc-storm-ground .wc-sg-water {fill:var(--sg-pool);stroke:var(--sg-track);stroke-width:1.7}\n.wc-precip-lab .wc-storm-ground .wc-sg-ripple {stroke:var(--sg-track);stroke-width:1.5;stroke-linecap:round}\n.wc-precip-lab .wc-storm-ground .wc-sg-flow {stroke:var(--sg-track);stroke-width:5;stroke-linecap:round}\n.wc-precip-lab .wc-storm-ground .wc-sg-flow-tip,.wc-precip-lab .wc-storm-ground .wc-sg-pebble {fill:var(--sg-track)}\n.wc-precip-lab .wc-storm-ground .wc-sg-reading {display:flex;flex-direction:column;gap:7px;min-width:0}\n.wc-precip-lab .wc-storm-ground .wc-sg-value {color:var(--sg-ink);font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}\n.wc-precip-lab .wc-storm-ground .wc-sg-value strong {font-size:25px;font-weight:800;letter-spacing:-.03em}\n.wc-precip-lab .wc-storm-ground .wc-sg-value small {font-size:11px;font-weight:500;color:var(--sg-muted)}\n.wc-precip-lab .wc-storm-ground .wc-sg-value strong.wc-sg-missing {font-size:12px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}\n.wc-precip-lab .wc-storm-ground .wc-sg-rail {position:relative;display:block;height:8px;border:1px solid var(--sg-line);border-radius:3px;background:var(--sg-tint);overflow:hidden}\n.wc-precip-lab .wc-storm-ground .wc-sg-fill {display:block;height:100%;background:repeating-linear-gradient(120deg,transparent 0 5px,#ffffff40 5px 7px),var(--sg-track)}\n.wc-precip-lab .wc-storm-ground .wc-sg-zero {position:absolute;left:0;top:0;width:3px;height:100%;background:var(--sg-ink)}\n.wc-precip-lab .wc-storm-ground [data-sg-state=unavailable] .wc-sg-rail {border-style:dashed;background:none}\n.wc-precip-lab .wc-storm-ground .wc-sg-state {font-size:10.5px;line-height:1.4;color:var(--sg-muted)}\n.wc-precip-lab .wc-storm-ground .wc-sg-explanation {padding:0 11px 11px;border-top:1px solid var(--sg-line)}\n.wc-precip-lab .wc-storm-ground .wc-sg-explanation p,.wc-precip-lab .wc-storm-ground .wc-sg-method p {font-size:12px;line-height:1.6;margin:9px 0 0;color:var(--sg-muted)}\n.wc-precip-lab .wc-storm-ground .wc-sg-method {margin-top:14px;padding:0 11px;border:1px solid var(--sg-line);border-radius:10px;background:var(--sg-card)}\n.wc-precip-lab .wc-storm-ground .wc-sg-method>summary {min-height:44px;display:list-item;align-content:center;padding:10px 0;font-size:12px;font-weight:750;color:var(--sg-ink);cursor:pointer}\n.wc-precip-lab .wc-storm-ground .wc-sg-method>div {padding-bottom:12px}\n.wc-precip-lab .wc-storm-ground summary:focus-visible {outline:3px solid var(--sg-accent);outline-offset:3px}\n@container storm-lifecycle (max-width:500px) {\n  .wc-precip-lab .wc-storm-ground .wc-sg-grid,.wc-precip-lab .wc-storm-ground [data-sg-group=water] .wc-sg-grid {grid-template-columns:1fr}\n  .wc-precip-lab .wc-storm-ground .wc-sg-card>summary {grid-template-columns:76px minmax(0,1fr);gap:5px 14px;min-height:94px}\n  .wc-precip-lab .wc-storm-ground .wc-sg-card-title {grid-column:2;grid-row:1}\n  .wc-precip-lab .wc-storm-ground .wc-sg-symbol {grid-column:1;grid-row:1/3;height:72px}\n  .wc-precip-lab .wc-storm-ground .wc-sg-reading {grid-column:2;grid-row:2;gap:5px}\n}\n@media(max-width:560px) {\n  .wc-precip-lab .wc-storm-ground .wc-sg-grid,.wc-precip-lab .wc-storm-ground [data-sg-group=water] .wc-sg-grid {grid-template-columns:1fr}\n  .wc-precip-lab .wc-storm-ground .wc-sg-card>summary {grid-template-columns:68px minmax(0,1fr);gap:5px 10px;min-height:92px;padding:10px}\n  .wc-precip-lab .wc-storm-ground .wc-sg-card-title {grid-column:2;grid-row:1;font-size:12px}\n  .wc-precip-lab .wc-storm-ground .wc-sg-symbol {grid-column:1;grid-row:1/3;height:68px}\n  .wc-precip-lab .wc-storm-ground .wc-sg-reading {grid-column:2;grid-row:2;gap:5px}\n  .wc-precip-lab .wc-storm-ground .wc-sg-value strong {font-size:23px}\n}\n@media(forced-colors:active) {\n  .wc-precip-lab [data-wc-storm-readout-theme] .wc-storm-ground {--sg-paper:Canvas;--sg-card:Canvas;--sg-tint:Canvas;--sg-ink:CanvasText;--sg-muted:CanvasText;--sg-line:ButtonText;--sg-accent:Highlight;--sg-frozen:CanvasText;--sg-water:CanvasText;--sg-sky-top:Canvas;--sg-sky-bottom:Canvas;--sg-earth:Canvas;--sg-earth-line:CanvasText;--sg-ice:Canvas;--sg-ice-line:CanvasText;--sg-pool:Canvas;--sg-shine:CanvasText}\n  .wc-precip-lab .wc-storm-ground .wc-sg-fill {background:CanvasText;forced-color-adjust:none}\n  .wc-precip-lab .wc-storm-ground .wc-sg-card[open] {outline:2px solid Highlight;outline-offset:1px;box-shadow:none}\n  .wc-precip-lab .wc-storm-ground .wc-sg-soil-line {opacity:1}\n}\n";
+  var WC_PRECIP_ORDER_STYLE = '.wc-precip-lab .wc-precip-layout{grid-template-rows:auto 1fr}.wc-precip-lab .wc-precip-layout>.wc-precip-visual-top{grid-column:1;grid-row:1}.wc-precip-lab .wc-precip-layout>.wc-precip-controls{grid-column:2;grid-row:1/span 2}.wc-precip-lab .wc-precip-layout>.wc-precip-visual-rest{grid-column:1;grid-row:2}'
+    + '@media(max-width:820px){.wc-precip-lab .wc-precip-layout{grid-template-rows:none}.wc-precip-lab .wc-precip-layout>:is(.wc-precip-visual-top,.wc-precip-controls,.wc-precip-visual-rest){grid-column:auto;grid-row:auto}}'
+    + '@container storm-lab (max-width:820px){.wc-precip-lab .wc-precip-layout{grid-template-rows:none}.wc-precip-lab .wc-precip-layout>:is(.wc-precip-visual-top,.wc-precip-controls,.wc-precip-visual-rest){grid-column:auto;grid-row:auto}}';
+  // Round 4 Explore: deck disclosure, readable cycle-strip labels, no canvas badges over the touch targets, contrast fixes.
+  var WC_EXPLORE_R4_STYLE = '.wc-deck-more{min-width:0;align-self:stretch;width:100%;text-align:left}.wc-deck-more>summary{display:list-item;min-height:44px;padding:11px 4px 6px;cursor:pointer;font-size:13px;font-weight:800;border-top:1px solid rgba(14,116,144,.18)}.wc-deck-more>:not(summary){margin-top:10px}.wc-deck-more>summary:focus-visible{outline:3px solid #0369a1;outline-offset:2px;border-radius:6px}.wc-explorer-root.dark .wc-deck-more>summary:focus-visible{outline-color:#fde68a}'
+    + '.wc-cycle-strip-labels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:2px;font-size:12px;line-height:1.3;font-weight:700;text-align:center;color:#334155}.wc-cycle-strip-labels .is-current{font-weight:900;color:#075985;text-decoration:underline;text-underline-offset:2px}.wc-explorer-root.dark .wc-cycle-strip-labels{color:#cbd5e1}.wc-explorer-root.dark .wc-cycle-strip-labels .is-current{color:#7dd3fc}.wc-explorer-root[data-visual-contrast=true] .wc-cycle-strip-labels,.wc-explorer-root[data-visual-contrast=true] .wc-cycle-strip-labels .is-current{color:#ffff00}'
+    + '.wc-canvas-shell[data-watercycle-view="2d"] .wc-canvas-topbar{flex-direction:column;align-items:flex-start;right:auto;gap:6px}.wc-canvas-shell[data-watercycle-view="2d"] .wc-canvas-topbar .wc-chip-row{max-width:none;justify-content:flex-start}@media(max-width:560px){.wc-canvas-shell[data-watercycle-view="2d"] .wc-canvas-topbar{display:none}}'
+    + '.wc-explorer-root[data-visual-contrast=true] .wc-view-segments button[aria-pressed=true]{background:#000!important;box-shadow:inset 0 0 0 3px #ffff00!important;text-decoration:underline;text-underline-offset:3px}.wc-explorer-root[data-visual-contrast=true] details[open]>.wc-lab-summary::after{color:#000}.wc-explorer-root[data-visual-contrast=true] .wc-reset-control{border-color:#ffff00!important}.wc-explorer-root[data-visual-contrast=true] .wc-land-cutaway-key i{margin:0 5px;background:#fff;box-shadow:0 0 0 5px #fff}@media(forced-colors:active){.wc-cycle-strip-labels,.wc-cycle-strip-labels .is-current{color:CanvasText}}';
+  // Round 5: Storm Lab's second disclosure (experiment + notebook) and compact readout rows on a phone.
+  var WC_STORM_INVESTIGATE_STYLE = '.wc-precip-lab .wc-storm-investigate{margin-top:16px;padding:0 14px;border:1px solid var(--storm-line);border-radius:14px;background:var(--storm-card);color:var(--storm-ink)}'
+    + '.wc-precip-lab .wc-storm-investigate>summary{display:list-item;min-height:44px;padding:12px 2px;cursor:pointer;font-size:15px;font-weight:800;line-height:1.4}'
+    + '.wc-precip-lab .wc-storm-investigate>summary:focus-visible{outline:3px solid var(--storm-accent);outline-offset:2px;border-radius:6px}'
+    + '.wc-precip-lab .wc-storm-investigate[open]{padding-bottom:14px}.wc-precip-lab .wc-storm-investigate>.wc-storm-experiment{margin-top:4px}'
+    + '@media(max-width:560px){.wc-precip-lab .wc-storm-investigate{padding:0 8px}.wc-precip-lab .wc-storm-investigate>.wc-storm-experiment{padding:16px 12px}}'
+    + '.theme-contrast .wc-precip-lab .wc-storm-investigate{background:#000;color:#ffff00;border-color:#ffff00}'
+    + '@media(forced-colors:active){.wc-precip-lab .wc-storm-investigate{border-color:CanvasText}}'
+    + '@container wc-storm-readouts (max-width:399px){.wc-precip-lab .wc-precip-layout .wc-precip-visual .wc-precip-metrics{gap:6px}'
+    + '.wc-precip-lab .wc-precip-layout .wc-precip-visual .wc-precip-metrics>.wc-precip-metric{grid-template-columns:minmax(0,8.5em) minmax(0,1fr);align-items:baseline;column-gap:12px;padding:9px 12px}'
+    + '.wc-precip-lab .wc-precip-layout .wc-precip-visual .wc-precip-metrics>.wc-precip-metric>strong{font-size:15px;line-height:1.4}}';
+  // Round 5: forced-colors fixes for every mode, injected once (the host contract forces Canvas on
+  // every element and keeps unpressed buttons on forced-color-adjust:auto, so a Highlight primary button
+  // got a Canvas backplate behind its label; pressed states are the host's rule, not repeated here).
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('wc-forced-colors-r5')) {
+    var wcFcStyle = document.createElement('style'); wcFcStyle.id = 'wc-forced-colors-r5';
+    wcFcStyle.textContent = "@media(forced-colors:active){[data-stem-tool-shell=\"waterCycle\"] :is(button,[role=tab],[role=button]):not([aria-pressed=true],[aria-selected=true],[aria-current=step]):not(#wcFcR5){forced-color-adjust:none!important;-webkit-text-fill-color:currentColor!important}[data-stem-tool-shell=\"waterCycle\"] :is(.wc-touch-layer,.wc-touch-ring,.wc-pilot-launch):not(#wcFcR5){background:transparent!important;backdrop-filter:none!important}[data-stem-tool-shell=\"waterCycle\"] :is(div,span,i,b):empty[style*=\"width:\"][style*=\"%\"]:not(#wcFcR5){forced-color-adjust:none!important;background:Highlight!important;background-image:none!important}[data-stem-tool-shell=\"waterCycle\"] :has(> :is(div,span,i,b):empty[style*=\"width:\"][style*=\"%\"]):not(#wcFcR5){border:1px solid CanvasText!important}[data-stem-tool-shell=\"waterCycle\"] .wc-swmap-svg:not(#wcFcR5){forced-color-adjust:none!important}[data-stem-tool-shell=\"waterCycle\"] .wc-steward-difficulty button[aria-pressed=true]>div:last-child:not(#wcFcR5){color:inherit!important}}";
+    document.head.appendChild(wcFcStyle);
+  }
+  var WC_PRECIP_MORE_STYLE = '.wc-precip-lab .wc-precip-more{margin-top:16px;padding:0 14px;border:1px solid var(--storm-line);border-radius:14px;background:var(--storm-card);color:var(--storm-ink)}.wc-precip-lab .wc-precip-more>summary{display:list-item;min-height:44px;padding:12px 2px;cursor:pointer;font-size:15px;font-weight:800;line-height:1.4}.wc-precip-lab .wc-precip-more>summary:focus-visible{outline:3px solid var(--storm-accent);outline-offset:2px;border-radius:6px}.wc-precip-lab .wc-precip-more[open]{padding-bottom:14px}.theme-contrast .wc-precip-lab .wc-precip-more{background:#000;color:#ffff00;border-color:#ffff00}@media(forced-colors:active){.wc-precip-lab .wc-precip-more{border-color:CanvasText}}';
   var WC_STORM_NAVIGATOR_STYLE = ".wc-precip-lab .wc-storm-navigator {\n  --sn-card:#fff;--sn-tint:#e9f4f6;--sn-ink:#163f4d;--sn-muted:#416674;\n  --sn-line:#7597a3;--sn-accent:#086b80;--sn-cloud:#c9e5ec;--sn-sky:#f0f8fa;\n  color:var(--sn-ink);min-width:0;\n}\n.wc-precip-lab [data-wc-storm-readout-theme=dark] .wc-storm-navigator {\n  --sn-card:#173743;--sn-tint:#254c59;--sn-ink:#effbff;--sn-muted:#c5dfe7;\n  --sn-line:#759eac;--sn-accent:#8ae3ed;--sn-cloud:#3a697b;--sn-sky:#102f3c;\n}\n.wc-precip-lab [data-wc-storm-readout-theme=contrast] .wc-storm-navigator {\n  --sn-card:#fff;--sn-tint:#f1f4f4;--sn-ink:#111;--sn-muted:#222;\n  --sn-line:#111;--sn-accent:#005369;--sn-cloud:#e3e8ea;--sn-sky:#fff;\n}\n.wc-precip-lab .wc-storm-navigator .wc-sn-head {display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}\n.wc-precip-lab .wc-storm-navigator h4 {margin:0;font-size:20px;line-height:1.25;letter-spacing:-.02em;color:var(--sn-ink)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-current {display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid var(--sn-line);border-radius:20px;background:var(--sn-card);font-size:12px;font-weight:750}\n.wc-precip-lab .wc-storm-navigator .wc-sn-current::before {content:'';width:7px;height:7px;border:2px solid currentColor;border-radius:50%;background:var(--sn-accent)}\n.wc-precip-lab .wc-storm-navigator p {margin:8px 0;font-size:13px;line-height:1.6;color:var(--sn-muted)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stages {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stage {position:relative;display:grid;grid-template-rows:auto 76px 1fr;gap:8px;min-width:0;padding:11px;border:1px solid var(--sn-line);border-radius:12px;background:var(--sn-card);color:var(--sn-ink);text-align:left;font-family:inherit;cursor:pointer}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stage[aria-pressed=true] {border:2px solid var(--sn-accent);padding:10px;background:var(--sn-tint);box-shadow:0 3px 0 var(--sn-accent)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stage:hover {border-color:var(--sn-accent);background:var(--sn-tint)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stage-top {display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;line-height:1.3}\n.wc-precip-lab .wc-storm-navigator .wc-sn-number {display:grid;place-items:center;flex:none;width:22px;height:22px;border:1px solid var(--sn-line);border-radius:50%;font-size:11px;font-weight:750}\n.wc-precip-lab .wc-storm-navigator .wc-sn-picture {display:block;width:100%;height:76px;background:var(--sn-sky);border-radius:8px}\n.wc-precip-lab .wc-storm-navigator .wc-sn-cloud {fill:var(--sn-cloud);stroke:var(--sn-ink);stroke-width:1.5;stroke-linejoin:round}\n.wc-precip-lab .wc-storm-navigator .wc-sn-lift {fill:none;stroke:var(--sn-accent);stroke-linecap:round;stroke-linejoin:round}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stage-copy {display:flex;flex-direction:column;gap:6px;min-width:0}\n.wc-precip-lab .wc-storm-navigator .wc-sn-cue {font-size:12px;line-height:1.5;color:var(--sn-muted)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-jump {margin-top:auto;font-size:11px;line-height:1.4;font-weight:650;color:var(--sn-muted)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-selection {font-size:11px;line-height:1.3;font-weight:800;color:var(--sn-accent);min-height:15px}\n.wc-precip-lab .wc-storm-navigator .wc-sn-position {padding:13px;background:var(--sn-card);border:1px solid var(--sn-line);border-radius:12px}\n.wc-precip-lab .wc-storm-navigator .wc-sn-position label {display:block;font-size:14px;font-weight:750;color:var(--sn-ink)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-position-head {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}\n.wc-precip-lab .wc-storm-navigator .wc-sn-position output {font-size:18px;font-variant-numeric:tabular-nums;font-weight:800;line-height:1.2;color:var(--sn-accent)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-position output small {font-size:12px;font-weight:500;color:var(--sn-muted)}\n.wc-precip-lab .wc-storm-navigator input[type=range] {display:block;width:100%;height:40px;margin:2px 0;accent-color:var(--sn-accent);cursor:pointer}\n.wc-precip-lab .wc-storm-navigator .wc-sn-scale {display:flex;justify-content:space-between;gap:12px;font-size:11px;line-height:1.4;color:var(--sn-muted)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-playback {display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px;margin-top:12px}\n.wc-precip-lab .wc-storm-navigator .wc-sn-playback button {min-width:0;min-height:44px;padding:8px;border:1px solid var(--sn-line);border-radius:8px;background:var(--sn-card);color:var(--sn-ink);font-family:inherit;font-size:12px;font-weight:750;line-height:1.4;cursor:pointer}\n.wc-precip-lab .wc-storm-navigator .wc-sn-playback button[data-storm-playback=play] {border-width:2px;border-color:var(--sn-accent);background:var(--sn-tint)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-playback button:disabled,.wc-precip-lab .wc-storm-navigator .wc-sn-playback button[aria-disabled=true] {color:var(--sn-muted);border-style:dashed;cursor:default}\n.wc-precip-lab .wc-storm-navigator .wc-sn-playback button:disabled {opacity:.65}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stage:focus-visible,.wc-precip-lab .wc-storm-navigator .wc-sn-playback button:focus-visible,.wc-precip-lab .wc-storm-navigator input:focus-visible {outline:3px solid var(--sn-accent);outline-offset:3px}\n.wc-precip-lab .wc-storm-navigator .wc-sn-context {margin:14px 0 10px;padding:10px 12px;border-left:3px solid var(--sn-accent);background:var(--sn-tint);border-radius:0 8px 8px 0;color:var(--sn-ink)}\n@container storm-lifecycle (max-width:500px) {\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stages {grid-template-columns:1fr}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage {grid-template-columns:86px minmax(0,1fr);grid-template-rows:auto auto;gap:5px 12px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage-top {grid-column:2}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-picture {grid-column:1;grid-row:1/3;align-self:center}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage-copy {grid-column:2;gap:4px}\n}\n@media(max-width:560px) {\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stages {grid-template-columns:1fr}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage {grid-template-columns:68px minmax(0,1fr);grid-template-rows:auto auto;gap:5px 9px;padding:9px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage[aria-pressed=true] {padding:8px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage-top {grid-column:2;font-size:13px;gap:5px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-picture {grid-column:1;grid-row:1/3;align-self:center;height:70px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage-copy {grid-column:2;gap:4px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-position {padding:10px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-playback {gap:5px;grid-template-columns:1fr 1.2fr 1fr}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-playback button {padding:7px 4px}\n}\n@media(forced-colors:active) {\n  .wc-precip-lab [data-wc-storm-readout-theme] .wc-storm-navigator {--sn-card:Canvas;--sn-tint:Canvas;--sn-ink:CanvasText;--sn-muted:CanvasText;--sn-line:ButtonText;--sn-accent:Highlight;--sn-cloud:Canvas;--sn-sky:Canvas}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage[aria-pressed=true] {outline:2px solid Highlight;outline-offset:1px;box-shadow:none}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-lift {stroke:CanvasText}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-cloud {stroke:CanvasText;fill:Canvas}\n}\n";
   var WC_STORM_MOMENTS_STYLE = ".wc-precip-lab {container:storm-lab / inline-size}\n.wc-storm-lifecycle {\n  --sm-paper:#f4fbfd; --sm-card:#fff; --sm-tint:#e8f2f5; --sm-ink:#173f4c;\n  --sm-muted:#3b626f; --sm-line:#6f939f; --sm-focus:#0b6579;\n  --sm-activity:#126680; --sm-ground:#276849; --sm-cloud:#d5e6ee; --sm-cloud-line:#153f4c;\n  container:storm-lifecycle / inline-size;\n}\n.dark .wc-storm-lifecycle,.wc-storm-moments.is-dark {\n  --sm-paper:#112c37; --sm-card:#173743; --sm-tint:#1d424e; --sm-ink:#f0fbff;\n  --sm-muted:#c7dfe8; --sm-line:#668a96; --sm-focus:#7ae4e8;\n  --sm-activity:#73cde7; --sm-ground:#a7d5ac; --sm-cloud:#345a6b; --sm-cloud-line:#edfafe;\n}\n.wc-storm-moments.is-contrast {\n  --sm-paper:#fff; --sm-card:#fff; --sm-tint:#fff; --sm-ink:#111;\n  --sm-muted:#222; --sm-line:#111; --sm-focus:#005369;\n  --sm-activity:#005d79; --sm-ground:#205638; --sm-cloud:#e4e4e4; --sm-cloud-line:#111;\n}\n.wc-precip-lab .wc-storm-lifecycle {\n  padding:16px; border:1px solid var(--sm-line); border-radius:16px;\n  background:var(--sm-paper); color:var(--sm-ink); min-width:0;\n}\n.wc-precip-lab .wc-storm-lifecycle-head {font-size:14px;gap:8px;flex-wrap:wrap;color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-lifecycle-head>strong {font-size:16px;line-height:1.4}\n.wc-precip-lab #wcStormLifecycleTitle {color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-lifecycle-head>span {font-size:13px;color:var(--sm-muted)}\n.wc-precip-lab .wc-storm-lifecycle .wc-precip-btn {\n  min-height:44px;font-size:14px;line-height:1.4;white-space:normal;\n  background:var(--sm-card);color:var(--sm-ink);border-color:var(--sm-line);\n}\n.wc-precip-lab .wc-storm-lifecycle .wc-precip-btn.is-primary {background:var(--sm-focus);color:var(--sm-paper);border-color:var(--sm-focus)}\n.wc-precip-lab .wc-storm-lifecycle .wc-storm-stage-segments button[aria-pressed=true] {background:var(--sm-tint);color:var(--sm-ink);border:2px solid var(--sm-focus)}\n.wc-precip-lab .wc-storm-stage-segments {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}\n.wc-precip-lab .wc-storm-time-row {display:grid;grid-template-columns:1fr;gap:10px}\n.wc-precip-lab .wc-storm-time-row label {min-width:0}\n.wc-precip-lab .wc-storm-time-head {font-size:14px;line-height:1.5;color:var(--sm-ink);display:block}\n.wc-precip-lab .wc-storm-time-row input[type=range] {width:100%;min-height:44px;accent-color:var(--sm-focus)}\n.wc-precip-lab .wc-storm-playback {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}\n.wc-precip-lab .wc-storm-stage-copy {font-size:14px;line-height:1.6;color:var(--sm-ink);margin:12px 0}\n.wc-precip-lab .wc-storm-accumulation {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:8px}\n.wc-precip-lab .wc-storm-accumulation-item {min-width:0;padding:9px;background:var(--sm-card);border-radius:8px}\n.wc-precip-lab .wc-storm-accumulation-item>span {font-size:13px;line-height:1.4;color:var(--sm-muted)}\n.wc-precip-lab .wc-storm-accumulation-item>strong {font-size:14px;color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-accumulation-track {height:8px;background:var(--sm-tint);border:1px solid var(--sm-line)}\n.wc-precip-lab .wc-storm-accumulation-track i {background:var(--sm-ground)}\n.wc-storm-moments {margin-top:16px;border-top:1px solid var(--sm-line);color:var(--sm-ink);font-size:14px;line-height:1.6;min-width:0}\n.wc-storm-moments>summary {display:list-item;list-style:revert;min-height:44px;padding:12px 0;cursor:pointer;font-size:16px;font-weight:800;color:var(--sm-ink)}\n.wc-sm-body {min-width:0;padding-top:2px}\n.wc-precip-lab .wc-storm-moments p {font-size:14px;line-height:1.6;color:var(--sm-ink);margin:10px 0}\n.wc-sm-controls {margin:16px 0;display:grid;gap:6px}\n.wc-sm-controls label {font-size:14px;font-weight:750;color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-moments select {width:100%;min-height:44px;font:inherit;padding:8px 10px;border:1px solid var(--sm-line);border-radius:9px;background:var(--sm-card);color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-moments .wc-sm-scale-note {font-size:13px;color:var(--sm-muted);margin:5px 0}\n.wc-sm-cards {display:grid;grid-template-columns:1fr;gap:12px}\n.wc-sm-card {min-width:0;padding:12px;border:1px solid var(--sm-line);border-radius:14px;background:var(--sm-card);box-shadow:0 8px 20px #18394a0a}\n.wc-sm-card[data-selected=true] {border:2px solid var(--sm-focus);padding:11px;background:var(--sm-tint)}\n.wc-precip-lab .wc-storm-moments button {min-height:44px;width:100%;font:inherit;font-weight:750;line-height:1.45;white-space:normal;border:1px solid var(--sm-line);border-radius:9px;padding:8px 10px;background:var(--sm-card);color:var(--sm-ink);cursor:pointer}\n.wc-precip-lab .wc-storm-moments button[aria-pressed=true] {border:2px solid var(--sm-focus);background:var(--sm-tint)}\n.wc-precip-lab .wc-storm-moments .wc-sm-stage-button {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:72px;text-align:left}\n.wc-sm-stage-button>span:first-child {font-size:15px}\n.wc-sm-stage-button>span:last-child {font-size:13px;font-weight:600;white-space:nowrap}\n.wc-sm-stage-choices {display:grid;grid-template-columns:1fr;gap:7px;margin:14px 0}\n.wc-precip-lab .wc-storm-moments .wc-sm-stage-choices .wc-sm-stage-button {min-height:56px;padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px}\n.wc-sm-stage-choices .wc-sm-stage-button>span:first-child {font-size:14px}\n.wc-sm-stage-choices .wc-sm-stage-button>span:nth-child(2) {grid-row:2;font-size:12px;font-weight:500;white-space:normal}\n.wc-sm-stage-choices .wc-sm-stage-button>.wc-sm-selected-label {grid-column:2;grid-row:1/3;align-self:center;font-size:12px}\n.wc-sm-comparison {display:grid;gap:12px;margin-top:14px}\n.wc-sm-lane {min-width:0;padding:12px 10px;border:1px solid var(--sm-line);border-radius:12px;background:var(--sm-card)}\n.wc-sm-lane-head {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 10px;margin-bottom:10px}\n.wc-precip-lab .wc-sm-lane-head h5 {font-size:15px;line-height:1.4}\n.wc-sm-lane-head>span {font-size:12px;color:var(--sm-muted)}\n.wc-sm-plot {position:relative;min-width:0}\n.wc-sm-scale {position:absolute;left:0;top:28px;height:100px;width:24px;color:var(--sm-muted);font-size:11px;line-height:1}\n.wc-sm-scale>span {position:absolute;right:4px;transform:translateY(-50%)}\n.wc-sm-scale>span:first-child {top:0}.wc-sm-scale>span:nth-child(2) {top:50%}.wc-sm-scale>span:last-child {top:100%}\n.wc-sm-series {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 0 26px;padding:0}\n.wc-sm-series>div {display:grid;grid-template-rows:22px 100px 20px;row-gap:6px;min-width:0;border-radius:6px;padding:0 3px}\n.wc-sm-series>div[data-selected=true] {background:var(--sm-tint);outline:1px solid var(--sm-focus)}\n.wc-sm-series dt {grid-row:3;margin:0;text-align:center;font-size:12px;line-height:20px;color:var(--sm-muted)}\n.wc-sm-series dd {grid-row:1;margin:0;text-align:center;font-size:15px;line-height:22px;color:var(--sm-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}\n.wc-sm-series dd>span:not(.sr-only) {font-size:10px;line-height:11px;display:block}\n.wc-sm-bar-space {grid-row:2;position:relative;height:100px;min-width:0;background:linear-gradient(to top,var(--sm-line) 1px,transparent 1px),linear-gradient(to bottom,var(--sm-line) 1px,transparent 1px),linear-gradient(to bottom,transparent 49px,var(--sm-line) 49px,var(--sm-line) 50px,transparent 50px)}\n.wc-sm-bar {position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:24px;max-width:75%;background:var(--sm-activity);border-radius:3px 3px 0 0}\n.wc-sm-lane[data-sm-lane=ground] .wc-sm-bar {background:repeating-linear-gradient(135deg,var(--sm-ground),var(--sm-ground) 4px,var(--sm-card) 4px,var(--sm-card) 6px)}\n.wc-sm-zero-dot {position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);width:6px;height:6px;box-sizing:border-box;border:1.5px solid var(--sm-ink);border-radius:50%;background:var(--sm-card)}\n.wc-sm-missing {position:absolute;top:40%;width:100%;text-align:center;color:var(--sm-muted)}\n.wc-precip-lab .wc-storm-moments .wc-sm-position-label {margin:4px 0 0 26px;text-align:center;font-size:11px;color:var(--sm-muted)}\n.wc-precip-lab .wc-storm-moments .wc-sm-zero-note {margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--sm-muted)}\n@container storm-lifecycle (min-width:480px) {.wc-sm-stage-choices {grid-template-columns:repeat(3,minmax(0,1fr))}.wc-precip-lab .wc-storm-moments .wc-sm-stage-choices .wc-sm-stage-button {grid-template-columns:1fr}.wc-sm-stage-choices .wc-sm-stage-button>.wc-sm-selected-label {grid-column:1;grid-row:3}.wc-sm-comparison {grid-template-columns:repeat(2,minmax(0,1fr))}}\n.wc-sm-scene {display:block;width:100%;height:104px;margin:8px 0;background:radial-gradient(ellipse at 50% 30%,var(--sm-tint),var(--sm-card) 75%);border-radius:9px}\n.wc-sm-cloud {fill:var(--sm-cloud);stroke:var(--sm-cloud-line);stroke-width:2;vector-effect:non-scaling-stroke}\n.wc-sm-particle {fill:var(--sm-activity);stroke:var(--sm-activity);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}\n.wc-sm-ground-line {stroke:var(--sm-ground);stroke-width:3;vector-effect:non-scaling-stroke}\n.wc-sm-lightning {fill:none;stroke:var(--sm-cloud-line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}\n.wc-sm-readouts {margin:0;display:grid;gap:10px}\n.wc-sm-readouts>div {min-width:0}\n.wc-sm-readouts dt {font-size:13px;color:var(--sm-muted);line-height:1.4;margin:0 0 3px}\n.wc-sm-readouts dd {display:flex;justify-content:space-between;gap:5px;font-size:14px;font-weight:750;color:var(--sm-ink);margin:0 0 4px}\n.wc-sm-track {height:10px;border:1px solid var(--sm-line);border-radius:4px;background:var(--sm-card);overflow:hidden}\n.wc-sm-track>span {display:block;height:100%;background:var(--sm-activity)}\n.wc-sm-track[data-track=ground]>span {background:repeating-linear-gradient(135deg,var(--sm-ground),var(--sm-ground) 4px,var(--sm-card) 4px,var(--sm-card) 6px)}\n.wc-precip-lab .wc-storm-moments .wc-sm-phase {font-size:13px;line-height:1.5;margin:10px 0 0;color:var(--sm-muted)}\n.wc-sm-phase strong,.wc-sm-phase span {display:block}\n.wc-sm-reading {margin-top:16px;border:1px solid var(--sm-line);border-radius:12px;padding:14px;background:var(--sm-tint)}\n.wc-precip-lab .wc-storm-moments h4 {font-size:18px;line-height:1.4;margin:0;color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-moments h5 {font-size:16px;line-height:1.4;margin:0;color:var(--sm-ink)}\n.wc-sm-reading dl {margin:10px 0;display:grid;gap:8px}\n.wc-sm-reading dl>div {display:grid;gap:2px}\n.wc-sm-reading dt {font-size:13px;color:var(--sm-muted)}\n.wc-sm-reading dd {margin:0;font-size:14px;color:var(--sm-ink);font-weight:650}\n.wc-sm-question {margin-top:16px;padding-top:4px;border-top:1px solid var(--sm-line)}\n.wc-sm-question>summary {display:list-item;list-style:revert;min-height:44px;padding:12px 0;cursor:pointer;font-size:14px;font-weight:750}\n.wc-sm-answers {display:grid;gap:8px;margin:12px 0}\n.wc-sm-answers button {text-align:left}\n.wc-precip-lab .wc-storm-moments button:disabled {opacity:1;cursor:default;color:var(--sm-muted)}\n.wc-sm-feedback {padding:12px;border-left:3px solid var(--sm-focus);border-radius:0 10px 10px 0;background:var(--sm-tint)}\n.wc-precip-lab .wc-storm-moments .wc-sm-limit {font-size:13px;line-height:1.6;color:var(--sm-muted);margin-top:14px}\n.wc-precip-lab .wc-storm-moments a {display:inline-flex;align-items:center;min-height:44px;color:var(--sm-focus);text-decoration:underline;text-underline-offset:3px}\n.wc-precip-lab .wc-storm-lifecycle :is(button,input,select,summary,a):focus-visible,\n.wc-precip-lab .wc-storm-moments [tabindex='-1']:focus {outline:3px solid var(--sm-focus);outline-offset:3px;border-radius:5px}\n@container storm-lab (max-width:820px) {\n  .wc-precip-lab .wc-precip-layout {grid-template-columns:minmax(0,1fr)}\n  .wc-precip-lab .wc-precip-controls {grid-template-columns:repeat(2,minmax(0,1fr))}\n  .wc-precip-lab .wc-precip-control-group:last-child {grid-column:1/-1}\n  .wc-precip-lab .wc-precip-head-actions {width:100%}\n}\n@container storm-lab (max-width:560px) {\n  .wc-precip-lab .wc-precip-controls,.wc-precip-lab .wc-precip-metrics,\n  .wc-precip-lab .wc-precip-notebook-body,.wc-precip-lab .wc-precip-select-grid {grid-template-columns:minmax(0,1fr)}\n  .wc-precip-lab .wc-precip-control-group:last-child {grid-column:auto}\n  .wc-precip-lab .wc-precip-canvas {height:290px}\n}\n@container storm-lifecycle (min-width:620px) {.wc-sm-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@container storm-lifecycle (max-width:330px) {\n  .wc-precip-lab .wc-storm-stage-segments {grid-template-columns:1fr}\n  .wc-precip-lab .wc-storm-playback {grid-template-columns:1fr}\n  .wc-sm-stage-button {flex-wrap:wrap}\n}\n@media(forced-colors:active) {\n  .wc-storm-lifecycle,.wc-storm-moments {\n    --sm-paper:Canvas!important;--sm-card:Canvas!important;--sm-tint:Canvas!important;\n    --sm-ink:CanvasText!important;--sm-muted:CanvasText!important;--sm-line:CanvasText!important;\n    --sm-focus:Highlight!important;--sm-activity:Highlight!important;--sm-ground:CanvasText!important;\n    --sm-cloud:Canvas!important;--sm-cloud-line:CanvasText!important;forced-color-adjust:none;\n  }\n  .wc-precip-lab .wc-storm-lifecycle .wc-precip-btn,.wc-precip-lab .wc-storm-moments button,.wc-precip-lab .wc-storm-moments select {background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important}\n  .wc-precip-lab .wc-storm-lifecycle .wc-precip-btn.is-primary {background:Highlight!important;color:HighlightText!important}\n  .wc-sm-scene {background:Canvas;box-shadow:none}\n  .wc-sm-card {box-shadow:none}\n}\n";
   var WCThermalLayerInspector = (function() {
@@ -4260,7 +4475,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
   var WC_PILOT_FORMS = {
     liquid: { id: 'liquid', label: 'Liquid water', stage: 'collection', tint: 0x38bdf8,
       science: 'You are liquid water at the surface, held together by hydrogen bonds. Molecules at the top are always escaping and returning; evaporation happens when more leave than come back.' },
-    vapor: { id: 'vapor', label: 'Water vapour', stage: 'evaporation', tint: 0xbae6fd,
+    vapor: { id: 'vapor', label: 'Water vapor', stage: 'evaporation', tint: 0xbae6fd,
       science: 'You are a gas, and gaseous water is invisible - the white you can see above a kettle or in a cloud is already condensed liquid. You rise because warm, moist air is less dense than dry air.' },
     droplet: { id: 'droplet', label: 'Cloud droplet', stage: 'condensation', tint: 0xe0f2fe,
       science: 'You condensed onto a speck of dust, salt, or smoke - a cloud condensation nucleus. You are about 20 micrometres across, roughly a fifth the width of a human hair, and light enough to stay aloft.' },
@@ -4893,6 +5108,90 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     snowmelt: { surface: 'permeable', steps: [['snow>snowpack'], ['snowpack>soil'], ['soil>groundwater']] },
     sublimation: { surface: 'permeable', steps: [['snow>snowpack'], ['snowpack>vapor']] }
   };
+  // Mission board (game layer). A mission starts from an existing practice
+  // checkpoint, so playing one never credits earlier stages. Its WIN is still
+  // wcPilotAdvanceMission reaching 'complete' from live transitions only.
+  var WC_PILOT_MISSION_STARTS = { condensation: 'surface', runoff: 'surface', infiltration: 'surface',
+    plant: 'rain', snowmelt: 'snow', sublimation: 'snow' };
+  var WC_PILOT_MISSION_ORDER = ['condensation', 'runoff', 'infiltration', 'plant', 'snowmelt', 'sublimation'];
+  // The forms the mission's required steps pass through (canonical option of
+  // each step). The start form is reported separately: the free flight from
+  // the start to the first step is the student's own, not a scripted route.
+  function wcPilotMissionRoute(id) {
+    var definition = WC_PILOT_MISSIONS[id];
+    if (!definition) return [];
+    var route = [];
+    definition.steps.forEach(function(options) {
+      var pair = options[0].split('>');
+      if (route[route.length - 1] !== pair[0]) route.push(pair[0]);
+      route.push(pair[1]);
+    });
+    return route;
+  }
+  function wcPilotMissionStartForm(id) {
+    if (!WC_PILOT_MISSIONS[id]) return '';
+    return (WC_PILOT_PRACTICES[WC_PILOT_MISSION_STARTS[id]] || WC_PILOT_PRACTICES.surface).form;
+  }
+  function wcPilotMissionBoard(results, mission) {
+    var saved = results && typeof results === 'object' ? results : {};
+    return WC_PILOT_MISSION_ORDER.map(function(id) {
+      var record = saved[id];
+      return { id: id, start: WC_PILOT_MISSION_STARTS[id], startForm: wcPilotMissionStartForm(id), route: wcPilotMissionRoute(id),
+        steps: WC_PILOT_MISSIONS[id].steps.length,
+        done: !!(record && record.id === id && record.status === 'complete'),
+        active: !!(mission && mission.id === id && mission.status === 'active') };
+    });
+  }
+  // Every live form change during one mission attempt, so the win card can tell
+  // the whole energy story (e.g. evaporation and condensation before the steps).
+  var WC_PILOT_MISSION_JOURNEY_MAX = 40;
+  function wcPilotMissionJourneyStart(mission) {
+    return mission && WC_PILOT_MISSIONS[mission.id]
+      ? { id: mission.id, startedAt: mission.startedAt || 0, scenario: mission.scenario, changes: [] } : null;
+  }
+  function wcPilotMissionJourneyAdd(journey, mission, from, to, elapsed) {
+    if (!journey || !mission || journey.id !== mission.id || journey.startedAt !== mission.startedAt
+      || !WC_PILOT_FORMS[from] || !WC_PILOT_FORMS[to] || from === to) return journey;
+    var changes = Array.isArray(journey.changes) ? journey.changes : [];
+    return Object.assign({}, journey, { changes: changes.concat([{ from: from, to: to,
+      elapsed: Number(elapsed) || 0 }]).slice(-WC_PILOT_MISSION_JOURNEY_MAX) });
+  }
+  // The celebration reads only recorded live data. With a matching journey it
+  // lists every change of the attempt and marks the required steps; otherwise
+  // it falls back to the mission's own recorded steps.
+  function wcPilotMissionDebrief(mission, journey) {
+    if (!mission || mission.status !== 'complete' || !WC_PILOT_MISSIONS[mission.id]) return null;
+    var events = Array.isArray(mission.events) ? mission.events : [];
+    var stepKeys = events.map(function(event) { return event.from + '>' + event.to + '@' + event.elapsed; });
+    var source = events;
+    if (journey && journey.id === mission.id && journey.startedAt === mission.startedAt && Array.isArray(journey.changes)) {
+      var valid = journey.changes.filter(function(change) {
+        return change && WC_PILOT_FORMS[change.from] && WC_PILOT_FORMS[change.to] && change.from !== change.to;
+      });
+      // Use the journey only if it really contains every recorded step.
+      var keys = valid.map(function(change) { return change.from + '>' + change.to + '@' + change.elapsed; });
+      if (stepKeys.every(function(key) { return keys.indexOf(key) >= 0; })) {
+        var lastStep = events.length ? Number(events[events.length - 1].elapsed) : Infinity;
+        source = valid.filter(function(change) { return Number(change.elapsed) <= lastStep; });
+      }
+    }
+    var changes = source.map(function(event) {
+      return { from: event.from, to: event.to, energy: wcPilotEnergyTransfer(event.from, event.to),
+        step: stepKeys.indexOf(event.from + '>' + event.to + '@' + event.elapsed) >= 0 };
+    });
+    var count = function(kind) { return changes.filter(function(change) { return change.energy === kind; }).length; };
+    return { id: mission.id, changes: changes, absorbed: count('absorbed'), released: count('released'),
+      full: source !== events };
+  }
+  function wcPilotMissionNext(results, currentId) {
+    var board = wcPilotMissionBoard(results, null);
+    var at = WC_PILOT_MISSION_ORDER.indexOf(currentId);
+    for (var i = 1; i <= board.length; i++) {
+      var row = board[(Math.max(at, 0) + i) % board.length];
+      if (!row.done && row.id !== currentId) return row.id;
+    }
+    return '';
+  }
   function wcPilotStartMission(id, snapshot) {
     if (!WC_PILOT_MISSIONS[id] || !snapshot) return null;
     return { version: 1, id: id, scenario: snapshot.scenario, startedAt: snapshot.elapsed || 0,
@@ -4955,7 +5254,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     Object.keys(WC_PILOT_FORMS).forEach(function (id) {
       var f = WC_PILOT_FORMS[id];
       if (f._enLabel == null) { f._enLabel = f.label; f._enScience = f.science; }
-      f.label = t('stem.watercycle.pilot_form_' + id + (id === 'cloud' ? '_label_v2' : '_label'), f._enLabel);
+      f.label = t('stem.watercycle.pilot_form_' + id + (id === 'cloud' || id === 'vapor' ? '_label_v2' : '_label'), f._enLabel);
       f.science = t('stem.watercycle.pilot_form_' + id + (id === 'ice' || id === 'snow' ? '_science_v2' : '_science'), f._enScience);
     });
   }
@@ -5536,6 +5835,10 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     verticalAccel: wcPilotVerticalAccel,
     missions: WC_PILOT_MISSIONS, startMission: wcPilotStartMission,
     missionHint: wcPilotMissionHint, advanceMission: wcPilotAdvanceMission,
+    missionStarts: WC_PILOT_MISSION_STARTS, missionOrder: WC_PILOT_MISSION_ORDER,
+    missionRoute: wcPilotMissionRoute, missionBoard: wcPilotMissionBoard,
+    missionDebrief: wcPilotMissionDebrief, missionNext: wcPilotMissionNext, missionStartForm: wcPilotMissionStartForm,
+    missionJourneyStart: wcPilotMissionJourneyStart, missionJourneyAdd: wcPilotMissionJourneyAdd,
     mapPoint: wcPilotMapPoint, navigationCue: wcPilotNavigationCue,
     assistControls: wcPilotAssistControls,
     nearestAssistParticle: wcPilotNearestAssistParticle,
@@ -5703,6 +6006,87 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     temperatureAt: wcPrecipTemperatureAt
   };
 
+  // ── Storm challenges: inverse puzzles on the SAME precipitation model ──
+  // A verdict is computeWcPrecipitationModel's own output; a hint is found by
+  // searching that model (one reading, then two), never by a hand rule.
+  var WC_STORM_CHALLENGES = [
+    { id: 'freezingRain', test: function(m) { return m.visualType === 'freezing-rain'; }, preset: 'freezingRain' },
+    // Sleet has no preset; this worked example is checked against the model in tests.
+    { id: 'sleet', test: function(m) { return m.visualType === 'sleet'; }, preset: '',
+      example: { moisture: 88, tempC: -16, midLevelTempC: 2, lowLevelHumidity: 76, surfaceTempC: -8,
+        wind: 20, windDirection: 'east', updraft: 58, cloudDepth: 8, terrain: 'mountains' } },
+    { id: 'hail', test: function(m) { return m.visualType === 'hail'; }, preset: 'hailstorm' },
+    { id: 'virga', test: function(m) { return m.visualType === 'virga'; }, preset: 'virga' },
+    { id: 'lightning', test: function(m) { return m.lightningEligible === true; }, preset: 'summerStorm' }
+  ];
+  var WC_STORM_CHALLENGE_INPUTS = WC_PRECIP_SWEEP_INPUTS.concat([{ key: 'stormTime', label: 'Storm time', min: 0, max: 100 }]);
+  // Every challenge starts from the same ordinary rain so no answer is preloaded.
+  var WC_STORM_CHALLENGE_START = 'gentleRain';
+  function wcStormChallengeById(id) {
+    return WC_STORM_CHALLENGES.filter(function(c) { return c.id === id; })[0] || null;
+  }
+  function wcStormChallengeCheck(config, id) {
+    var challenge = wcStormChallengeById(id);
+    if (!challenge) return null;
+    var model = computeWcPrecipitationModel(config);
+    return { id: id, solved: challenge.test(model) === true, visualType: model.visualType,
+      displayLabel: model.displayLabel, lightningEligible: model.lightningEligible, model: model };
+  }
+  function wcStormChallengeHint(config, id) {
+    var challenge = wcStormChallengeById(id);
+    if (!challenge) return null;
+    var base = Object.assign({}, wcPrecipSetupSnapshot(config));
+    if (challenge.test(computeWcPrecipitationModel(base))) return { kind: 'solved', keys: [] };
+    function values(input, n) {
+      var out = [];
+      for (var i = 0; i < n; i++) out.push(input.min + (input.max - input.min) * i / (n - 1));
+      return out;
+    }
+    function outcome(changes) { return computeWcPrecipitationModel(Object.assign({}, base, changes)); }
+    function hits(changes) { return challenge.test(outcome(changes)) === true; }
+    var baseModel = computeWcPrecipitationModel(base), single = [], sensitive = [];
+    WC_STORM_CHALLENGE_INPUTS.forEach(function(input) {
+      var hit = false, moves = false;
+      values(input, 21).forEach(function(v) {
+        var c = {}; c[input.key] = v; var m = outcome(c);
+        if (challenge.test(m)) hit = true;
+        if (m.visualType !== baseModel.visualType || m.lightningEligible !== baseModel.lightningEligible
+          || m.reachesGround !== baseModel.reachesGround || m.profileLabel !== baseModel.profileLabel
+          || m.thermalLayers.transitionKind !== baseModel.thermalLayers.transitionKind) moves = true;
+      });
+      if (hit) single.push(input.key);
+      if (moves) sensitive.push(input);
+    });
+    if (single.length) return { kind: 'one', keys: single };
+    // Pairs: only readings that change the outcome on their own can matter here.
+    var inputs = sensitive;
+    for (var a = 0; a < inputs.length; a++) {
+      for (var b = a + 1; b < inputs.length; b++) {
+        var va = values(inputs[a], 17), vb = values(inputs[b], 17);
+        for (var i = 0; i < va.length; i++) for (var j = 0; j < vb.length; j++) {
+          var c2 = {}; c2[inputs[a].key] = va[i]; c2[inputs[b].key] = vb[j];
+          if (hits(c2)) return { kind: 'two', keys: [inputs[a].key, inputs[b].key] };
+        }
+      }
+    }
+    // Needs 3+ changes: point at the reading farthest (as a share of its range)
+    // from the model's own working example for this outcome.
+    var example = challenge.example || (challenge.preset && WC_PRECIP_PRESETS[challenge.preset]);
+    if (example && hits(wcPrecipSetupSnapshot(example))) {
+      var far = null, farGap = 0;
+      WC_PRECIP_SWEEP_INPUTS.forEach(function(input) {
+        var gap = Math.abs(Number(example[input.key]) - Number(base[input.key])) / (input.max - input.min);
+        if (isFinite(gap) && gap > farGap + 1e-9) { far = input.key; farGap = gap; }
+      });
+      if (far) return { kind: 'many', keys: [far] };
+    }
+    return { kind: 'many', keys: [] };
+  }
+  if (typeof window !== 'undefined') window.WaterCycleStormChallenges = {
+    challenges: WC_STORM_CHALLENGES, inputs: WC_STORM_CHALLENGE_INPUTS, start: WC_STORM_CHALLENGE_START,
+    check: wcStormChallengeCheck, hint: wcStormChallengeHint
+  };
+
   // Shared qualitative model: evidence and scene must use identical inputs and equations.
   function wcLandResponse(input) {
     input = input || {};
@@ -5754,6 +6138,48 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     changed: wcInvestigationChanged, fair: wcInvestigationFair
   };
 
+  // ── Mystery cases (Explore > Check yourself). Each test runs an EXISTING
+  // Explore model on two settings; no number here is authored. The evaporation
+  // index repeats the Explore meter's own statement (a test pins them equal).
+  function wcExploreEvaporationIndex(solar, tempC) { return Math.max(0.2, Math.min(2, solar * (tempC / 15))); }
+  var WC_MYSTERY_CASES = [
+    { id: 'brownRiver', model: 'land', answer: 'runoff', options: ['runoff', 'evaporation', 'groundwater'],
+      a: { landRainIntensity: 25, landSaturation: 20, landPermeability: 'medium', landSlope: 'steep', landCover: 'grass' },
+      b: { landRainIntensity: 90, landSaturation: 85, landPermeability: 'medium', landSlope: 'steep', landCover: 'grass' } },
+    { id: 'parkingLot', model: 'land', answer: 'infiltration', options: ['infiltration', 'evaporation', 'condensation'],
+      a: { landRainIntensity: 60, landSaturation: 40, landPermeability: 'high', landSlope: 'gentle', landCover: 'forest' },
+      b: { landRainIntensity: 60, landSaturation: 40, landPermeability: 'low', landSlope: 'gentle', landCover: 'urban' } },
+    { id: 'puddle', model: 'evaporation', answer: 'evaporation', options: ['evaporation', 'infiltration', 'runoff'],
+      a: { climSolar: 0.5, climTemp: 12 }, b: { climSolar: 1.2, climTemp: 26 } }
+  ];
+  function wcMysteryCase(id) { return WC_MYSTERY_CASES.filter(function(c) { return c.id === id; })[0] || null; }
+  function wcMysteryRun(id) {
+    var c = wcMysteryCase(id);
+    if (!c) return null;
+    if (c.model === 'land') return { id: id, model: 'land', a: wcLandResponse(c.a), b: wcLandResponse(c.b) };
+    return { id: id, model: 'evaporation',
+      a: { evaporation: wcExploreEvaporationIndex(c.a.climSolar, c.a.climTemp) },
+      b: { evaporation: wcExploreEvaporationIndex(c.b.climSolar, c.b.climTemp) } };
+  }
+  // Display order: a fixed shuffle seeded by the case id (same every visit, so
+  // the answer is not always first and position cannot be learned per case).
+  function wcMysteryOrder(id) {
+    var c = wcMysteryCase(id);
+    if (!c) return [];
+    var seed = 0;
+    for (var i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) >>> 0;
+    var out = c.options.slice();
+    for (var j = out.length - 1; j > 0; j--) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      var k = seed % (j + 1), tmp = out[j]; out[j] = out[k]; out[k] = tmp;
+    }
+    return out;
+  }
+  if (typeof window !== 'undefined') window.WaterCycleMysteryCases = {
+    cases: WC_MYSTERY_CASES, run: wcMysteryRun, evaporationIndex: wcExploreEvaporationIndex, order: wcMysteryOrder,
+    verdict: function(id, pick) { var c = wcMysteryCase(id); return c && c.options.indexOf(pick) >= 0 ? { matched: pick === c.answer, answer: c.answer } : null; }
+  };
+
 
   // Sibling modules follow the actual CDN/local tool URL, including nested hosts.
   var wcWorldsScriptSource = typeof document !== 'undefined' && document.currentScript && document.currentScript.src;
@@ -5774,7 +6200,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
       '.wc-mode-bar.wc-five-mode-bar .wc-mode-tab{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;padding:10px 8px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--wc-nav-ink);box-shadow:none;transition:background-color 160ms ease,border-color 160ms ease;overflow-wrap:anywhere}',
       '.wc-mode-bar.wc-five-mode-bar .wc-mode-tab strong{display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;font-weight:750;letter-spacing:0;color:inherit;line-height:1.25}.wc-mode-tab .wc-mode-icon{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,currentColor 8%,transparent)}.wc-mode-icon svg{display:block;width:23px;height:23px}',
       '.wc-mode-bar.wc-five-mode-bar .wc-mode-tab:hover{background:var(--wc-nav-hover);border-color:var(--wc-nav-line)}.wc-mode-bar.wc-five-mode-bar .wc-mode-tab[aria-pressed=true]{background:var(--wc-nav-active);border-color:var(--wc-nav-active);color:#fff;box-shadow:0 3px 8px #193e3920}.wc-mode-bar.wc-five-mode-bar .wc-mode-tab[aria-pressed=true]::after{content:"";position:absolute;bottom:4px;left:calc(50% - 10px);width:20px;height:2px;border-radius:2px;background:currentColor;opacity:.85}.wc-mode-bar.wc-five-mode-bar .wc-mode-tab:focus-visible{outline:3px solid #b56b15;outline-offset:3px}.wc-mode-bar.wc-five-mode-bar[data-dark=true] .wc-mode-tab:focus-visible{outline-color:#f4cf79}',
-      '.wc-mode-bar.wc-five-mode-bar[data-contrast=true]{--wc-nav-paper:#000;--wc-nav-ink:#fff;--wc-nav-line:#fff;--wc-nav-hover:#202020;--wc-nav-active:#fff}.wc-mode-bar.wc-five-mode-bar[data-contrast=true] .wc-mode-tab[aria-pressed=true]{color:#000}.wc-mode-bar.wc-five-mode-bar[data-contrast=true] .wc-mode-tab:focus-visible{outline-color:#ffed70}',
+      '.wc-mode-bar.wc-five-mode-bar[data-contrast=true]{--wc-nav-paper:#000;--wc-nav-ink:#fff;--wc-nav-line:#fff;--wc-nav-hover:#202020;--wc-nav-active:#fff}.wc-mode-bar.wc-five-mode-bar[data-contrast=true] .wc-mode-tab[aria-pressed=true],.wc-mode-bar.wc-five-mode-bar[data-contrast=true] .wc-mode-tab[aria-pressed=true] :is(strong,small,span){color:#000!important}.wc-mode-bar.wc-five-mode-bar[data-contrast=true] .wc-mode-tab:focus-visible{outline-color:#ffed70}',
       '@media(max-width:700px){.wc-mode-bar.wc-five-mode-bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;border-radius:15px}.wc-mode-bar.wc-five-mode-bar .wc-mode-tab{grid-column:auto;min-height:48px;padding:7px 6px}.wc-mode-bar.wc-five-mode-bar .wc-mode-tab:last-child{grid-column:1/-1}.wc-mode-bar.wc-five-mode-bar .wc-mode-tab strong{font-size:12px;gap:7px}.wc-mode-tab .wc-mode-icon{flex-basis:25px;width:25px;height:25px}.wc-mode-icon svg{width:21px;height:21px}}',
       '.wc-explorer-root{--wc-viz-paper:#f8faf6;--wc-viz-card:#fff;--wc-viz-tint:#edf4ef;--wc-viz-ink:#193f47;--wc-viz-muted:#3f5d63;--wc-viz-line:#c4d6cd;--wc-viz-accent:#206c62;--wc-viz-focus:#ac6514;box-sizing:border-box;padding:16px;border:1px solid var(--wc-viz-line);border-radius:24px;background:var(--wc-viz-paper);box-shadow:0 16px 45px #193e3610;color:var(--wc-viz-ink)}',
       '.wc-explorer-root.dark{--wc-viz-paper:#102830;--wc-viz-card:#183740;--wc-viz-tint:#1d3e46;--wc-viz-ink:#e5f3ef;--wc-viz-muted:#b5d0d0;--wc-viz-line:#44666d;--wc-viz-accent:#287c73;--wc-viz-focus:#f4cf79}.wc-explorer-root[data-visual-contrast=true]{--wc-viz-paper:#000;--wc-viz-card:#000;--wc-viz-tint:#000;--wc-viz-ink:#fff;--wc-viz-muted:#fff;--wc-viz-line:#fff;--wc-viz-accent:#fff;--wc-viz-focus:#ffed70}',
@@ -5908,6 +6334,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
       h('p', null, status === 'loading' ? 'Loading Water Worlds…' : status),
       status !== 'loading' && h('button', { type: 'button', onClick: function() { setStatus('loading'); retry[1](function(n) { return n + 1; }); }, style: { minHeight: 44, padding: 12 } }, 'Retry Water Worlds'));
     return h(window.WaterWorldsView, { React: React, saved: props.saved, t: props.ctx.t, isDark: props.ctx.isDark || props.ctx.isContrast, gradeLevel: props.ctx.gradeLevel,
+      onGoal: function(id, title) { if (typeof props.ctx.awardXP === 'function') props.ctx.awardXP('ww_goal_' + id, 5, title); },
       onSave: function(value) { props.ctx.setToolData(function(prev) { return Object.assign({}, prev, {
         waterCycle: Object.assign({}, prev.waterCycle, { waterWorlds: value }) }); }); } });
   }
@@ -5956,6 +6383,552 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     delete attributes.children;
     return React.createElement('div', attributes, props.children);
   }
+  // ── "Where will your drop be?" (Explore > Follow one droplet) ─────────────
+  // A reservoir model of where water molecules go over long times. Each drop
+  // stays in a place for an exponential waiting time with mean tau, so the
+  // model is event-driven and exact at every time scale (no fixed dt).
+  // tau: UC Berkeley Understanding Global Change, "The Water Cycle", residence
+  // time table (https://ugc.berkeley.edu/background-content/water-cycle/);
+  // the model uses each range's midpoint, and 9 days for air (the page text).
+  // Rain split and land return-to-air share: Trenberth et al. 2007, J.
+  // Hydrometeorology 8:758-769, Fig. 1 (10^3 km3/yr: ocean evap 413, ocean
+  // precip 373, land precip 113, land evapotranspiration 73, runoff 40).
+  // Every other split below is a labeled simplification (see About this model).
+  var WC_DT_YEAR = 365.25;
+  var WC_DT_PLACES = [
+    { id: 'ocean', tau: 3250 * WC_DT_YEAR, range: ['droptime_range_ocean', '3,000 to 3,500 years'], name: ['droptime_place_ocean', 'Ocean'] },
+    { id: 'air', tau: 9, range: ['droptime_range_air', '5 to 15 days (about 9)'], name: ['droptime_place_air', 'Air'] },
+    { id: 'river', tau: 4 * WC_DT_YEAR / 12, range: ['droptime_range_river', '2 to 6 months'], name: ['droptime_place_river', 'River'] },
+    { id: 'lake', tau: 75 * WC_DT_YEAR, range: ['droptime_range_lake', '50 to 100 years'], name: ['droptime_place_lake', 'Lake'] },
+    { id: 'snow', tau: 4 * WC_DT_YEAR / 12, range: ['droptime_range_snow', '2 to 6 months'], name: ['droptime_place_snow', 'Snow'] },
+    { id: 'plants', tau: 1, range: ['droptime_range_plants', 'hours to days'], name: ['droptime_place_plants', 'Plants'] },
+    { id: 'soil', tau: 1.5 * WC_DT_YEAR / 12, range: ['droptime_range_soil', '1 to 2 months'], name: ['droptime_place_soil', 'Soil'] },
+    { id: 'shallow', tau: 150 * WC_DT_YEAR, range: ['droptime_range_shallow', '100 to 200 years'], name: ['droptime_place_shallow', 'Groundwater'] },
+    { id: 'deep', tau: 6500 * WC_DT_YEAR, range: ['droptime_range_deep', '3,000 to 10,000 years'], name: ['droptime_place_deep', 'Deep groundwater'] }
+  ];
+  var WC_DT_BY_ID = {};
+  WC_DT_PLACES.forEach(function(p, i) { WC_DT_BY_ID[p.id] = i; });
+  // Where a drop goes when it leaves. Sourced: air->ocean 373/486 and air->land
+  // 113/486; soil->back to air 73/113 (Trenberth 2007). Simplifications: land
+  // rain starts in soil; the air share splits evenly between direct evaporation
+  // and plants; the runoff share splits evenly between river and groundwater;
+  // groundwater 9 in 10 to river, 1 in 10 deep; snow melts half to soil, half to
+  // river; lakes drain by river; rivers and deep groundwater end in the ocean.
+  var WC_DT_ROUTES = {
+    ocean: [['air', 1]],
+    air: [['ocean', 373 / 486], ['soil', 113 / 486]],
+    soil: [['air', 73 / 113 / 2], ['plants', 73 / 113 / 2], ['river', 40 / 113 / 2], ['shallow', 40 / 113 / 2]],
+    plants: [['air', 1]],
+    river: [['ocean', 1]],
+    lake: [['river', 1]],
+    snow: [['soil', 0.5], ['river', 0.5]],
+    shallow: [['river', 0.9], ['deep', 0.1]],
+    deep: [['ocean', 1]]
+  };
+  var WC_DT_STARTS = [
+    { id: 'gulf', place: 'ocean', label: ['droptime_start_gulf', 'Gulf of Maine'] },
+    { id: 'cloud', place: 'air', label: ['droptime_start_cloud', 'A summer cloud'] },
+    { id: 'snow', place: 'snow', label: ['droptime_start_snow', 'Mountain snowfield'] },
+    { id: 'well', place: 'shallow', label: ['droptime_start_well', 'Backyard well'] },
+    { id: 'lake', place: 'lake', label: ['droptime_start_lake', 'Moosehead Lake'] }
+  ];
+  var WC_DT_JUMPS = [
+    { days: 1, label: ['droptime_jump_day', '1 day'] },
+    { days: WC_DT_YEAR / 12, label: ['droptime_jump_month', '1 month'] },
+    { days: WC_DT_YEAR, label: ['droptime_jump_year', '1 year'] },
+    { days: 10 * WC_DT_YEAR, label: ['droptime_jump_10y', '10 years'] },
+    { days: 100 * WC_DT_YEAR, label: ['droptime_jump_100y', '100 years'] },
+    { days: 1000 * WC_DT_YEAR, label: ['droptime_jump_1000y', '1,000 years'] },
+    { days: 10000 * WC_DT_YEAR, label: ['droptime_jump_10000y', '10,000 years'] }
+  ];
+  var WC_DT_HORIZON = 10000 * WC_DT_YEAR;
+  var WC_DT_GROUPS = [
+    { id: 'ocean', places: ['ocean'], label: ['droptime_group_ocean', 'Ocean'] },
+    { id: 'air', places: ['air'], label: ['droptime_group_air', 'Air'] },
+    { id: 'surface', places: ['lake', 'river', 'snow'], label: ['droptime_group_surface', 'Lakes, rivers and snow'] },
+    { id: 'soil', places: ['soil', 'plants'], label: ['droptime_group_soil', 'Soil and plants'] },
+    { id: 'ground', places: ['shallow', 'deep'], label: ['droptime_group_ground', 'Groundwater'] }
+  ];
+  // The question asked depends on drop count. Index into WC_DT_JUMPS.
+  var WC_DT_CHECK = { many: 4, one: 3 };
+  var WC_DT_EVENT_CAP = 50000;
+
+  function wcDtRng(seed) {
+    var a = (seed >>> 0) || 1;
+    return function() {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var x = a;
+      x = Math.imul(x ^ (x >>> 15), x | 1);
+      x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function wcDtWait(tau, rng) { return -tau * Math.log(1 - rng()); }
+  function wcDtNext(place, rng) {
+    var routes = WC_DT_ROUTES[place];
+    var u = rng(), acc = 0;
+    for (var i = 0; i < routes.length; i++) { acc += routes[i][1]; if (u < acc) return routes[i][0]; }
+    return routes[routes.length - 1][0];
+  }
+  // One drop's event log: [{ place, enter, leave }] in days, until a stay
+  // reaches past the horizon. The last stay's leave time may exceed it.
+  function wcDtSimulateDrop(place, horizon, rng) {
+    var log = [], tNow = 0, guard = 0;
+    while (guard++ < WC_DT_EVENT_CAP) {
+      var stay = wcDtWait(WC_DT_PLACES[WC_DT_BY_ID[place]].tau, rng);
+      log.push({ place: place, enter: tNow, leave: tNow + stay });
+      tNow += stay;
+      if (tNow > horizon) break;
+      place = wcDtNext(place, rng);
+    }
+    return log;
+  }
+  function wcDtStartPlace(startId) {
+    for (var i = 0; i < WC_DT_STARTS.length; i++) if (WC_DT_STARTS[i].id === startId) return WC_DT_STARTS[i].place;
+    return 'ocean';
+  }
+  var wcDtRunCache = [];
+  function wcDtRun(startId, n, seed) {
+    var key = startId + '|' + n + '|' + seed;
+    for (var c = 0; c < wcDtRunCache.length; c++) if (wcDtRunCache[c].key === key) return wcDtRunCache[c].run;
+    var rng = wcDtRng(seed), place = wcDtStartPlace(startId), paths = [];
+    for (var i = 0; i < n; i++) paths.push(wcDtSimulateDrop(place, WC_DT_HORIZON, rng));
+    var run = { start: startId, n: n, seed: seed, place: place, paths: paths };
+    wcDtRunCache.unshift({ key: key, run: run });
+    if (wcDtRunCache.length > 3) wcDtRunCache.length = 3;
+    return run;
+  }
+  function wcDtPlaceAt(path, tDays) {
+    var lo = 0, hi = path.length - 1;
+    if (!(tDays > 0)) return path[0].place;
+    while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (path[mid].enter <= tDays) lo = mid; else hi = mid - 1; }
+    return path[lo].place;
+  }
+  function wcDtCounts(run, tDays) {
+    var counts = {};
+    WC_DT_PLACES.forEach(function(p) { counts[p.id] = 0; });
+    for (var i = 0; i < run.paths.length; i++) counts[wcDtPlaceAt(run.paths[i], tDays)]++;
+    return counts;
+  }
+  function wcDtGroupCounts(counts) {
+    return WC_DT_GROUPS.map(function(g) {
+      return { id: g.id, count: g.places.reduce(function(s, p) { return s + (counts[p] || 0); }, 0) };
+    });
+  }
+  // Your drop's diary: the stays that began by time tDays, from the event log.
+  function wcDtDiary(path, tDays) {
+    var rows = [];
+    for (var i = 0; i < path.length; i++) {
+      var ev = path[i];
+      if (i > 0 && ev.enter > tDays) break;
+      var now = !(ev.leave <= tDays);
+      rows.push({ place: ev.place, enter: ev.enter, days: now ? Math.max(0, tDays - ev.enter) : ev.leave - ev.enter, now: now });
+    }
+    return rows;
+  }
+  function wcDtQuestion(n) { return n === 1 ? 'one' : 'many'; }
+  function wcDtOptions(n) { return n === 1 ? ['yes', 'no'] : WC_DT_GROUPS.map(function(g) { return g.id; }); }
+  // The model's answer to the locked question, and whether the guess matched.
+  function wcDtVerdict(run, pick) {
+    var kind = wcDtQuestion(run.n);
+    var tCheck = WC_DT_JUMPS[WC_DT_CHECK[kind]].days;
+    if (kind === 'one') {
+      var where = wcDtPlaceAt(run.paths[0], tCheck);
+      var answer = where === 'ocean' ? 'yes' : 'no';
+      return { kind: kind, tCheck: tCheck, answer: answer, where: where, matched: pick === answer };
+    }
+    var groups = wcDtGroupCounts(wcDtCounts(run, tCheck));
+    var best = Math.max.apply(null, groups.map(function(g) { return g.count; }));
+    var winners = groups.filter(function(g) { return g.count === best; }).map(function(g) { return g.id; });
+    return { kind: kind, tCheck: tCheck, answer: winners[0], winners: winners, groups: groups, matched: winners.indexOf(pick) !== -1 };
+  }
+  function wcDtNextSeed(seed) { var r = wcDtRng((seed >>> 0) ^ 0x9E3779B9); return 1 + Math.floor(r() * 2147483000); }
+  function wcDtNormalize(raw) {
+    var s = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    var start = WC_DT_STARTS.some(function(x) { return x.id === s.start; }) ? s.start : 'gulf';
+    var n = s.n === 1 ? 1 : 1000;
+    var seed = typeof s.seed === 'number' && isFinite(s.seed) && Math.floor(s.seed) === s.seed && s.seed > 0 && s.seed < 2147483647 ? s.seed : 1129;
+    var pick = wcDtOptions(n).indexOf(s.pick) !== -1 ? s.pick : null;
+    var locked = s.locked === true && pick !== null;
+    var tIdx = locked && typeof s.tIdx === 'number' && Math.floor(s.tIdx) === s.tIdx && s.tIdx >= -1 && s.tIdx < WC_DT_JUMPS.length ? s.tIdx : -1;
+    var xpRuns = typeof s.xpRuns === 'number' && isFinite(s.xpRuns) ? Math.max(0, Math.min(99, Math.floor(s.xpRuns))) : 0;
+    var awardedSeed = typeof s.awardedSeed === 'number' && isFinite(s.awardedSeed) ? s.awardedSeed : null;
+    return { v: 1, start: start, n: n, seed: seed, pick: pick, locked: locked, tIdx: tIdx, xpRuns: xpRuns, awardedSeed: awardedSeed };
+  }
+  // The time the picture shows. Nothing past the release moment is visible
+  // until the guess is locked.
+  function wcDtShownDays(state, animDays) {
+    if (!state.locked) return 0;
+    if (typeof animDays === 'number' && isFinite(animDays)) return Math.max(0, Math.min(WC_DT_HORIZON, animDays));
+    return state.tIdx < 0 ? 0 : WC_DT_JUMPS[state.tIdx].days;
+  }
+  // Cross-section geometry (viewBox 0 0 360 320). Each place has a dot field.
+  var WC_DT_FIELDS = {
+    ocean: { x: 8, y: 168, w: 100, h: 144 },
+    air: { x: 140, y: 34, w: 104, h: 40 },
+    snow: { x: 290, y: 50, w: 44, h: 50, tri: true },
+    plants: { x: 241, y: 98, w: 22, h: 20 },
+    lake: { x: 150, y: 166, w: 56, h: 13 },
+    river: { x: 118, y: 160, w: 24, h: 8 },
+    soil: { x: 250, y: 174, w: 104, h: 26 },
+    shallow: { x: 250, y: 212, w: 104, h: 36 },
+    deep: { x: 250, y: 262, w: 104, h: 50 }
+  };
+  function wcDtHash(i, k) { var x = Math.imul(i + 1, 2654435761) ^ Math.imul(k + 7, 40503); x ^= x >>> 13; x = Math.imul(x, 1274126177); return ((x ^ (x >>> 16)) >>> 0) / 4294967296; }
+  // One dot per drop, laid out on a jittered grid inside its place's field.
+  function wcDtDots(counts) {
+    var dots = [];
+    WC_DT_PLACES.forEach(function(p) {
+      var c = counts[p.id] || 0, f = WC_DT_FIELDS[p.id];
+      if (!c) return;
+      if (c === 1) { dots.push({ place: p.id, x: f.x + f.w / 2, y: f.y + f.h / 2, r: 4.5 }); return; }
+      var cols = Math.max(1, Math.ceil(Math.sqrt(c * f.w / f.h))), rows = Math.ceil(c / cols);
+      var cw = f.w / cols, ch = f.h / rows;
+      var r = Math.max(0.6, Math.min(3, Math.min(cw, ch) * 0.36));
+      for (var i = 0; i < c; i++) {
+        var col = i % cols, row = Math.floor(i / cols);
+        var dx = f.x + (col + 0.2 + 0.6 * wcDtHash(i, 1)) * cw, dy = f.y + (row + 0.2 + 0.6 * wcDtHash(i, 2)) * ch;
+        // A triangular field (the snow cap) narrows toward its peak.
+        if (f.tri) dx = f.x + f.w / 2 + (dx - f.x - f.w / 2) * ((dy - f.y) / f.h);
+        dots.push({ place: p.id, x: dx, y: dy, r: r });
+      }
+    });
+    return dots;
+  }
+  function wcDtFmt(n) { try { return Number(n).toLocaleString('en-US'); } catch (e) { return String(n); } }
+  function wcDtTwoSig(n) { if (n < 100) return Math.round(n); var m = Math.pow(10, Math.floor(Math.log10(n)) - 1); return Math.round(n / m) * m; }
+  function wcDtDuration(days, t) {
+    if (days < 1) return t('stem.watercycle.droptime_dur_lt_day', 'less than a day');
+    if (days < 1.5) return t('stem.watercycle.droptime_dur_day', 'about 1 day');
+    if (days < 14) return t('stem.watercycle.droptime_dur_days', 'about {n} days').replace('{n}', String(Math.round(days)));
+    if (days < 60) return t('stem.watercycle.droptime_dur_weeks', 'about {n} weeks').replace('{n}', String(Math.round(days / 7)));
+    if (days < 2 * WC_DT_YEAR) return t('stem.watercycle.droptime_dur_months', 'about {n} months').replace('{n}', String(Math.round(days / (WC_DT_YEAR / 12))));
+    return t('stem.watercycle.droptime_dur_years', 'about {n} years').replace('{n}', wcDtFmt(wcDtTwoSig(days / WC_DT_YEAR)));
+  }
+  function wcDtClock(days, t) {
+    if (!(days > 0)) return t('stem.watercycle.droptime_clock_release', 'Release');
+    for (var i = 0; i < WC_DT_JUMPS.length; i++) if (Math.abs(WC_DT_JUMPS[i].days - days) < 1e-6) return t('stem.watercycle.' + WC_DT_JUMPS[i].label[0], WC_DT_JUMPS[i].label[1]);
+    return wcDtDuration(days, t);
+  }
+  function wcDtPalette(isDark, isContrast) {
+    if (isContrast) return { sky: '#000000', land: '#000000', line: '#ffff00', ocean: '#000000', cloud: '#000000', snow: '#000000', crown: '#000000', trunk: '#000000', lake: '#000000', soil: '#000000', shallow: '#000000', deep: '#000000',
+      dot: { ocean: '#ffffff', air: '#ffffff', river: '#ffffff', lake: '#ffffff', snow: '#ffffff', plants: '#ffffff', soil: '#ffffff', shallow: '#ffffff', deep: '#ffffff' }, pill: '#000000', pillLine: '#ffff00', ink: '#ffff00', you: '#00ffff', youHalo: '#000000' };
+    if (isDark) return { sky: '#0c1a2e', land: '#1f3b2a', line: '#94a3b8', ocean: '#1e3a8a', cloud: '#334155', snow: '#e2e8f0', crown: '#166534', trunk: '#78350f', lake: '#1d4ed8', soil: '#5b4630', shallow: '#1e4a6b', deep: '#1f2937',
+      dot: { ocean: '#ffffff', air: '#e0f2fe', river: '#ffffff', lake: '#ffffff', snow: '#1e3a8a', plants: '#ffffff', soil: '#fde68a', shallow: '#e0f2fe', deep: '#e5e7eb' }, pill: '#0f172a', pillLine: '#64748b', ink: '#f8fafc', you: '#fbbf24', youHalo: '#000000' };
+    return { sky: '#e0f2fe', land: '#86c98f', line: '#475569', ocean: '#1e40af', cloud: '#ffffff', snow: '#ffffff', crown: '#15803d', trunk: '#78350f', lake: '#2563eb', soil: '#e7c9a0', shallow: '#a9cce3', deep: '#64748b',
+      dot: { ocean: '#ffffff', air: '#1e3a8a', river: '#ffffff', lake: '#ffffff', snow: '#1e3a8a', plants: '#ffffff', soil: '#1e3a8a', shallow: '#0c2d6b', deep: '#ffffff' }, pill: '#ffffff', pillLine: '#94a3b8', ink: '#0f172a', you: '#fbbf24', youHalo: '#0f172a' };
+  }
+  var WC_DT_LABELS = {
+    air: { x: 192, y: 14 }, snow: { x: 312, y: 26 }, plants: { x: 302, y: 134 }, lake: { x: 178, y: 146 },
+    river: { x: 122, y: 128 }, ocean: { x: 54, y: 140 }, soil: { x: 186, y: 187 }, shallow: { x: 186, y: 230 }, deep: { x: 186, y: 287 }
+  };
+  function wcDtCss() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-wc-droptime-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-wc-droptime-css';
+    st.textContent = [
+      '.wc-dt{--wcdt-bg:#ffffff;--wcdt-ink:#0f172a;--wcdt-muted:#334155;--wcdt-line:#7dd3fc;--wcdt-card:#f0f9ff;--wcdt-btn-bg:#ffffff;--wcdt-btn-line:#0369a1;--wcdt-btn-ink:#0c4a6e;--wcdt-on-bg:#0369a1;--wcdt-on-ink:#ffffff;--wcdt-accent:#0369a1;--wcdt-accent-ink:#ffffff;--wcdt-focus:#b45309;--wcdt-good:#15803d;--wcdt-warn:#b45309;background:var(--wcdt-bg);color:var(--wcdt-ink);border:2px solid var(--wcdt-line);border-radius:16px;padding:14px;margin:0 0 12px;}',
+      '.wc-dt[data-wcdt-theme="dark"]{--wcdt-bg:#0b1724;--wcdt-ink:#f1f5f9;--wcdt-muted:#cbd5e1;--wcdt-line:#1e5a7a;--wcdt-card:#0f2236;--wcdt-btn-bg:#0f2236;--wcdt-btn-line:#38bdf8;--wcdt-btn-ink:#e0f2fe;--wcdt-on-bg:#38bdf8;--wcdt-on-ink:#04121f;--wcdt-accent:#0369a1;--wcdt-accent-ink:#ffffff;--wcdt-focus:#fbbf24;--wcdt-good:#4ade80;--wcdt-warn:#fbbf24;}',
+      '.wc-dt[data-wcdt-theme="contrast"]{--wcdt-bg:#000000;--wcdt-ink:#ffffff;--wcdt-muted:#ffffff;--wcdt-line:#ffff00;--wcdt-card:#000000;--wcdt-btn-bg:#000000;--wcdt-btn-line:#ffff00;--wcdt-btn-ink:#ffff00;--wcdt-on-bg:#ffff00;--wcdt-on-ink:#000000;--wcdt-accent:#ffff00;--wcdt-accent-ink:#000000;--wcdt-focus:#00ffff;--wcdt-good:#00ff00;--wcdt-warn:#ffff00;}',
+      '.wc-dt h3{margin:0;font-size:1.1rem;font-weight:800;color:var(--wcdt-ink);}',
+      '.wc-dt p{margin:0;color:var(--wcdt-ink);}',
+      '.wc-dt .wc-dt-lede{margin:4px 0 10px;font-size:0.92rem;color:var(--wcdt-muted);}',
+      '.wc-dt-pic svg{display:block;width:100%;height:auto;border-radius:12px;}',
+      '.wc-dt-pic{max-width:560px;margin:0 auto;}',
+      '@media (min-width:900px){.wc-dt-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start;}.wc-dt-pic{max-width:none;margin:0;}.wc-dt-steps > .wc-dt-step:first-child{margin-top:0;}}',
+      '.wc-dt-step{margin-top:12px;padding:12px;border-radius:12px;background:var(--wcdt-card);border:1px solid var(--wcdt-line);}',
+      '.wc-dt-step h4{margin:0 0 8px;font-size:0.95rem;font-weight:800;color:var(--wcdt-ink);}',
+      '.wc-dt-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}',
+      '.wc-dt-row + .wc-dt-row,.wc-dt-row + fieldset,.wc-dt fieldset + .wc-dt-row{margin-top:10px;}',
+      '.wc-dt-btn{min-height:44px;min-width:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--wcdt-btn-line);background:var(--wcdt-btn-bg);color:var(--wcdt-btn-ink);font-weight:700;font-size:0.9rem;line-height:1.2;cursor:pointer;}',
+      '.wc-dt-btn[aria-pressed="true"]{background:var(--wcdt-on-bg);color:var(--wcdt-on-ink);}',
+      '.wc-dt-btn.is-primary{background:var(--wcdt-accent);color:var(--wcdt-accent-ink);border-color:var(--wcdt-accent);}',
+      '.wc-dt-btn:disabled{opacity:0.55;cursor:not-allowed;}',
+      '.wc-dt-btn:focus-visible,.wc-dt summary:focus-visible,.wc-dt input:focus-visible,.wc-dt h3:focus-visible{outline:3px solid var(--wcdt-focus);outline-offset:2px;}',
+      '.wc-dt fieldset{border:0;margin:0;padding:0;min-width:0;}',
+      '.wc-dt legend{font-weight:800;margin-bottom:8px;color:var(--wcdt-ink);padding:0;}',
+      '.wc-dt-choice{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border-radius:10px;border:2px solid var(--wcdt-btn-line);background:var(--wcdt-btn-bg);color:var(--wcdt-btn-ink);font-weight:700;cursor:pointer;}',
+      '.wc-dt-choice input{width:20px;height:20px;margin:0;accent-color:var(--wcdt-accent);}',
+      '.wc-dt-times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}',
+      '.wc-dt-times .wc-dt-btn{padding:6px 4px;font-size:0.85rem;}',
+      '.wc-dt-note{font-size:0.85rem;color:var(--wcdt-muted);margin-top:6px;}',
+      '.wc-dt-result{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--wcdt-bg);border:2px solid var(--wcdt-line);border-left-width:8px;}',
+      '.wc-dt-result.is-match{border-left-color:var(--wcdt-good);}',
+      '.wc-dt-result.is-miss{border-left-color:var(--wcdt-warn);}',
+      '.wc-dt-result strong{display:block;font-size:1rem;margin-bottom:2px;}',
+      '.wc-dt-diary ol{margin:0;padding-left:1.4rem;max-height:260px;overflow:auto;}',
+      '.wc-dt-diary li{margin:2px 0;font-size:0.9rem;color:var(--wcdt-ink);}',
+      '.wc-dt details{margin-top:12px;}',
+      '.wc-dt summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer;color:var(--wcdt-ink);}',
+      '.wc-dt-about p,.wc-dt-about li{font-size:0.88rem;margin:6px 0;color:var(--wcdt-ink);}',
+      '.wc-dt-about table{border-collapse:collapse;font-size:0.88rem;width:100%;}',
+      '.wc-dt-about th,.wc-dt-about td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--wcdt-line);color:var(--wcdt-ink);}',
+      '.wc-dt-summary{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;}',
+      '.wc-dt-entry{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:8px 12px;border-radius:12px;border:2px solid #7dd3fc;background:#f0f9ff;color:#0c4a6e;font-weight:700;}',
+      '.wc-explorer-root.dark .wc-dt-entry{background:#0b1724;border-color:#1e5a7a;color:#e0f2fe;}',
+      '[data-visual-contrast="true"] .wc-dt-entry{background:#000000;border-color:#ffff00;color:#ffffff;}',
+      '.wc-dt-entry .wc-dt-btn{background:#0369a1;color:#ffffff;border-color:#0369a1;}',
+      '[data-visual-contrast="true"] .wc-dt-entry .wc-dt-btn{background:#ffff00;color:#000000;border-color:#ffff00;}',
+      '.wc-dt-entry .wc-dt-btn:focus-visible{outline:3px solid #b45309;outline-offset:2px;}',
+      '.wc-explorer-root.dark .wc-dt-entry .wc-dt-btn:focus-visible{outline-color:#fbbf24;}',
+      '@media (forced-colors: active){.wc-dt-btn,.wc-dt-choice{border:2px solid ButtonText;background:ButtonFace;color:ButtonText;}.wc-dt-btn[aria-pressed="true"]{background:Highlight;color:HighlightText;}}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  function wcDtReducedMotion() {
+    try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+
+  function WcDropTimeLab(props) {
+    var React = props.React, h = React.createElement;
+    var t = props.t;
+    var tr = function(pair) { return t('stem.watercycle.' + pair[0], pair[1]); };
+    var state = wcDtNormalize(props.saved);
+    var animState = React.useState(null), animDays = animState[0], setAnimDays = animState[1];
+    var rafRef = React.useRef(0);
+    var awardRef = React.useRef(null);
+    React.useEffect(function() { wcDtCss(); }, []);
+    React.useEffect(function() { return function() { if (rafRef.current && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafRef.current); rafRef.current = 0; }; }, []);
+    var run = wcDtRun(state.start, state.n, state.seed);
+    var shown = wcDtShownDays(state, animDays);
+    var counts = shown > 0 ? wcDtCounts(run, shown) : (function() { var c = {}; WC_DT_PLACES.forEach(function(p) { c[p.id] = 0; }); c[run.place] = run.n; return c; })();
+    var kind = wcDtQuestion(state.n);
+    var checkIdx = WC_DT_CHECK[kind];
+    var verdict = state.locked && shown >= WC_DT_JUMPS[checkIdx].days - 1e-6 ? wcDtVerdict(run, state.pick) : null;
+    var theme = props.isContrast ? 'contrast' : props.isDark ? 'dark' : 'light';
+    var pal = wcDtPalette(props.isDark, props.isContrast);
+    var startObj = WC_DT_STARTS.filter(function(s) { return s.id === state.start; })[0];
+    var placeName = function(id) { return tr(WC_DT_PLACES[WC_DT_BY_ID[id]].name); };
+    var announce = function(msg) { if (typeof props.announce === 'function') props.announce(msg); };
+    var countsText = function(c) {
+      return WC_DT_PLACES.filter(function(p) { return c[p.id] > 0; }).map(function(p) { return placeName(p.id) + ' ' + wcDtFmt(c[p.id]); }).join(', ');
+    };
+    // Merge into the LATEST saved state: an animation frame scheduled several
+    // renders ago must not undo the XP record written in between.
+    var stateRef = React.useRef(state);
+    stateRef.current = state;
+    var save = function(patch) { props.onSave(Object.assign({}, stateRef.current, patch)); };
+    var stopAnim = function() { if (rafRef.current && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafRef.current); rafRef.current = 0; setAnimDays(null); };
+    var resetRun = function(patch) { stopAnim(); save(Object.assign({ pick: null, locked: false, tIdx: -1 }, patch)); };
+    var jumpTo = function(idx) {
+      stopAnim();
+      save({ tIdx: idx });
+      var days = idx < 0 ? 0 : WC_DT_JUMPS[idx].days;
+      var c = days > 0 ? wcDtCounts(run, days) : null;
+      announce(t('stem.watercycle.droptime_sr_time', 'Time: {time}. {counts}.').replace('{time}', wcDtClock(days, t)).replace('{counts}', c ? countsText(c) : placeName(run.place) + ' ' + wcDtFmt(run.n)));
+    };
+    var play = function() {
+      if (!state.locked) return;
+      if (wcDtReducedMotion() || typeof requestAnimationFrame !== 'function') { jumpTo(WC_DT_JUMPS.length - 1); return; }
+      stopAnim();
+      // From the end, a replay starts again at the release moment.
+      var from = Math.log(shown >= WC_DT_HORIZON - 1 ? 0.5 : Math.max(0.5, shown)), to = Math.log(WC_DT_HORIZON), began = null, lastPaint = 0, dur = 6000;
+      var step = function(ts) {
+        if (began === null) began = ts;
+        var k = Math.min(1, (ts - began) / dur);
+        // Reduced motion is read live: switching it on mid-run jumps to the end.
+        if (k >= 1 || wcDtReducedMotion()) { rafRef.current = 0; setAnimDays(null); jumpTo(WC_DT_JUMPS.length - 1); return; }
+        if (ts - lastPaint > 90) { lastPaint = ts; setAnimDays(Math.exp(from + (to - from) * k)); }
+        rafRef.current = requestAnimationFrame(step);
+      };
+      rafRef.current = requestAnimationFrame(step);
+      announce(t('stem.watercycle.droptime_sr_playing', 'Time is speeding up to 10,000 years.'));
+    };
+    // XP: only for a finished predict-then-run, once per run, at most 5 runs.
+    React.useEffect(function() {
+      if (!verdict || state.awardedSeed === state.seed || awardRef.current === state.seed) return;
+      awardRef.current = state.seed;
+      var xpRuns = state.xpRuns;
+      if (xpRuns < 5 && typeof props.awardXP === 'function') props.awardXP('waterCycle', 5, 'Where will your drop be? prediction checked');
+      save({ awardedSeed: state.seed, xpRuns: xpRuns + 1 });
+      announce(verdictText(verdict).head + ' ' + verdictText(verdict).body);
+    }, [!!verdict, state.seed]);
+
+    function optionLabel(id) {
+      if (id === 'yes') return t('stem.watercycle.droptime_opt_yes', 'Yes');
+      if (id === 'no') return t('stem.watercycle.droptime_opt_no', 'No');
+      var g = WC_DT_GROUPS.filter(function(x) { return x.id === id; })[0];
+      return g ? tr(g.label) : id;
+    }
+    function questionText() {
+      if (kind === 'many') return t('stem.watercycle.droptime_q_many', 'After 100 years, where will most of the 1,000 drops be?');
+      return run.place === 'ocean'
+        ? t('stem.watercycle.droptime_q_one_ocean', 'In 10 years, will your drop still be in the ocean?')
+        : t('stem.watercycle.droptime_q_one', 'In 10 years, will your drop be in the ocean?');
+    }
+    function verdictText(v) {
+      var head = v.matched ? t('stem.watercycle.droptime_match', 'Your guess matched the model.') : t('stem.watercycle.droptime_miss', 'Not this time. Look at the evidence.');
+      var body;
+      if (v.kind === 'one') {
+        body = t('stem.watercycle.droptime_evidence_one', 'You said {pick}. At 10 years your drop was in: {place}.')
+          .replace('{pick}', optionLabel(state.pick)).replace('{place}', placeName(v.where));
+      } else {
+        body = t('stem.watercycle.droptime_evidence_many', 'You said {pick}. At 100 years: {groups}.')
+          .replace('{pick}', optionLabel(state.pick))
+          .replace('{groups}', v.groups.map(function(g) { return optionLabel(g.id) + ' ' + wcDtFmt(g.count); }).join(' · '));
+      }
+      return { head: head, body: body };
+    }
+
+    // ── Picture ──
+    var dots = wcDtDots(counts);
+    var yourPlace = shown > 0 ? wcDtPlaceAt(run.paths[0], shown) : run.place;
+    var yourDot = null;
+    // Ring the dot nearest the middle of your drop's place, so it is never at a field edge.
+    var yf = WC_DT_FIELDS[yourPlace], best = Infinity;
+    dots.forEach(function(dt) {
+      if (dt.place !== yourPlace) return;
+      var dd = Math.pow(dt.x - yf.x - yf.w / 2, 2) + Math.pow(dt.y - yf.y - yf.h / 2, 2);
+      if (dd < best) { best = dd; yourDot = dt; }
+    });
+    var clock = wcDtClock(shown, t);
+    var picLabel = t('stem.watercycle.droptime_pic_label', 'Cross-section of sea, sky, land and ground. Time: {time}. Drops: {counts}.')
+      .replace('{time}', clock).replace('{counts}', countsText(counts)) +
+      (state.n > 1 ? ' ' + t('stem.watercycle.droptime_pic_you', 'Your drop is in: {place}.').replace('{place}', placeName(yourPlace)) : '');
+    var sw = 2;
+    var pill = function(id) {
+      var pos = WC_DT_LABELS[id], name = placeName(id), num = wcDtFmt(counts[id] || 0);
+      var w = Math.max(name.length, num.length) * 7.6 + 14;
+      return h('g', { key: 'lbl-' + id, 'data-wcdt-label': id },
+        h('rect', { x: pos.x - w / 2, y: pos.y - 12, width: w, height: 30, rx: 8, fill: pal.pill, stroke: pal.pillLine, strokeWidth: 1.2 }),
+        h('text', { x: pos.x, y: pos.y + 1, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: pal.ink }, name),
+        h('text', { x: pos.x, y: pos.y + 14, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: pal.ink }, num));
+    };
+    var picture = h('svg', { viewBox: '0 0 360 320', role: 'img', 'aria-label': picLabel, 'data-wcdt-picture': 'true', 'data-wcdt-days': String(Math.round(shown)) },
+      h('rect', { x: 0, y: 0, width: 360, height: 320, fill: pal.sky }),
+      // land, ground layers, ocean
+      h('path', { d: 'M108 160 L360 160 L360 320 L108 320 Z', fill: pal.land }),
+      h('rect', { x: 116, y: 168, width: 244, height: 36, fill: pal.soil, stroke: pal.line, strokeWidth: 1 }),
+      h('rect', { x: 116, y: 204, width: 244, height: 50, fill: pal.shallow, stroke: pal.line, strokeWidth: 1 }),
+      h('rect', { x: 116, y: 254, width: 244, height: 66, fill: pal.deep, stroke: pal.line, strokeWidth: 1 }),
+      h('path', { d: 'M0 152 L112 152 L124 168 L116 320 L0 320 Z', fill: pal.ocean, stroke: pal.line, strokeWidth: sw }),
+      h('path', { d: 'M0 152 Q14 146 28 152 T56 152 T84 152 T112 152', fill: 'none', stroke: props.isContrast ? pal.line : '#ffffff', strokeWidth: 1.5, opacity: props.isContrast ? 1 : 0.7 }),
+      // mountain + snow
+      h('path', { d: 'M232 162 L312 40 L360 112 L360 162 Z', fill: props.isContrast ? '#000000' : props.isDark ? '#44403c' : '#a8a29e', stroke: pal.line, strokeWidth: sw, strokeLinejoin: 'round' }),
+      h('path', { d: 'M286 80 L312 40 L340 82 L330 102 L318 94 L306 104 L294 96 Z', fill: pal.snow, stroke: pal.line, strokeWidth: sw, strokeLinejoin: 'round' }),
+      // lake and river
+      h('ellipse', { cx: 178, cy: 172, rx: 34, ry: 10, fill: pal.lake, stroke: pal.line, strokeWidth: sw }),
+      h('path', { d: 'M146 170 C138 168 132 160 116 162', fill: 'none', stroke: pal.lake, strokeWidth: 12, strokeLinecap: 'round' }),
+      h('path', { d: 'M146 170 C138 168 132 160 116 162', fill: 'none', stroke: pal.line, strokeWidth: 1, strokeDasharray: props.isContrast ? '0' : '3 3', opacity: 0.8 }),
+      // tree
+      h('rect', { x: 248, y: 116, width: 8, height: 26, fill: pal.trunk, stroke: pal.line, strokeWidth: 1 }),
+      h('circle', { cx: 252, cy: 108, r: 18, fill: pal.crown, stroke: pal.line, strokeWidth: sw }),
+      // cloud
+      h('path', { d: 'M138 76 C122 76 122 56 138 56 C138 38 160 30 172 40 C180 24 210 24 216 40 C232 32 252 44 246 58 C262 60 260 78 244 78 Z', fill: pal.cloud, stroke: pal.line, strokeWidth: sw, strokeLinejoin: 'round' }),
+      // drops
+      h('g', { 'data-wcdt-dots': 'true' }, dots.map(function(dt, i) {
+        return h('circle', { key: i, cx: dt.x.toFixed(1), cy: dt.y.toFixed(1), r: dt.r.toFixed(2), fill: pal.dot[dt.place], 'data-wcdt-dot': dt.place });
+      })),
+      // Two-tone ring: one of the two strokes reaches 3:1 on every ground it can sit on.
+      yourDot && h('g', { 'data-wcdt-you': yourPlace },
+        h('circle', { cx: yourDot.x.toFixed(1), cy: yourDot.y.toFixed(1), r: 7, fill: 'none', stroke: pal.youHalo, strokeWidth: 4.5 }),
+        h('circle', { cx: yourDot.x.toFixed(1), cy: yourDot.y.toFixed(1), r: 7, fill: 'none', stroke: pal.you, strokeWidth: 2 })),
+      WC_DT_PLACES.map(function(p) { return pill(p.id); }),
+      // clock
+      h('g', { 'data-wcdt-clock': 'true' },
+        h('rect', { x: 6, y: 6, width: 104, height: 40, rx: 10, fill: pal.pill, stroke: pal.pillLine, strokeWidth: 1.2 }),
+        h('text', { x: 58, y: 21, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: pal.ink }, t('stem.watercycle.droptime_clock_title', 'Time passed')),
+        h('text', { x: 58, y: 39, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: pal.ink }, clock))
+    );
+
+    // ── Step area ──
+    var setup = h('div', { className: 'wc-dt-step', 'data-wcdt-step': 'setup' },
+      h('h4', null, t('stem.watercycle.droptime_step_start', '1. Where do the drops start?')),
+      h('div', { className: 'wc-dt-row', role: 'group', 'aria-label': t('stem.watercycle.droptime_step_start', '1. Where do the drops start?') },
+        WC_DT_STARTS.map(function(s) {
+          return h('button', { key: s.id, type: 'button', className: 'wc-dt-btn', 'aria-pressed': state.start === s.id, onClick: function() { if (state.start !== s.id) resetRun({ start: s.id }); } }, tr(s.label));
+        })),
+      h('div', { className: 'wc-dt-row', role: 'group', 'aria-label': t('stem.watercycle.droptime_how_many', 'How many drops?') },
+        h('span', null, t('stem.watercycle.droptime_how_many', 'How many drops?')),
+        [1, 1000].map(function(n) {
+          return h('button', { key: n, type: 'button', className: 'wc-dt-btn', 'aria-pressed': state.n === n, onClick: function() { if (state.n !== n) resetRun({ n: n }); } },
+            n === 1 ? t('stem.watercycle.droptime_one_drop', '1 drop (yours)') : t('stem.watercycle.droptime_many_drops', '1,000 drops'));
+        })));
+    var predict = h('div', { className: 'wc-dt-step', 'data-wcdt-step': 'predict' },
+      h('fieldset', null,
+        h('legend', null, t('stem.watercycle.droptime_step_guess', '2. Make your guess: ') + questionText()),
+        h('div', { className: 'wc-dt-row' }, wcDtOptions(state.n).map(function(id) {
+          return h('label', { key: id, className: 'wc-dt-choice' },
+            h('input', { type: 'radio', name: 'wcDtPick', value: id, checked: state.pick === id, onChange: function() { save({ pick: id }); } }), optionLabel(id));
+        }))),
+      h('div', { className: 'wc-dt-row' },
+        h('button', { type: 'button', className: 'wc-dt-btn is-primary', disabled: !state.pick, 'data-wcdt-lock': 'true', onClick: function() {
+          if (!state.pick) return;
+          save({ locked: true, tIdx: -1 });
+          announce(t('stem.watercycle.droptime_sr_locked', 'Guess locked. Now jump ahead in time.'));
+        } }, t('stem.watercycle.droptime_lock', 'Lock my guess')),
+        !state.pick && h('span', { className: 'wc-dt-note' }, t('stem.watercycle.droptime_pick_first', 'Pick an answer first.'))));
+    var summary = h('div', { className: 'wc-dt-step wc-dt-summary', 'data-wcdt-step': 'summary' },
+      h('p', null, h('strong', null, tr(startObj.label)), ' · ', state.n === 1 ? t('stem.watercycle.droptime_one_drop', '1 drop (yours)') : t('stem.watercycle.droptime_many_drops', '1,000 drops'),
+        ' · ', t('stem.watercycle.droptime_your_guess', 'Your guess: {pick}').replace('{pick}', optionLabel(state.pick))),
+      h('button', { type: 'button', className: 'wc-dt-btn', onClick: function() {
+        resetRun({ seed: wcDtNextSeed(state.seed) });
+        announce(t('stem.watercycle.droptime_sr_new_run', 'New run. Make a new guess.'));
+      } }, t('stem.watercycle.droptime_new_run', 'New run')));
+    var times = h('div', { className: 'wc-dt-step', 'data-wcdt-step': 'time' },
+      h('h4', null, t('stem.watercycle.droptime_step_time', '3. Jump ahead in time')),
+      h('div', { className: 'wc-dt-times', role: 'group', 'aria-label': t('stem.watercycle.droptime_step_time', '3. Jump ahead in time') },
+        [-1].concat(WC_DT_JUMPS.map(function(_, i) { return i; })).map(function(idx) {
+          var on = animDays === null && state.tIdx === idx;
+          return h('button', { key: idx, type: 'button', className: 'wc-dt-btn', 'aria-pressed': on, 'data-wcdt-jump': String(idx), onClick: function() { jumpTo(idx); } },
+            idx < 0 ? t('stem.watercycle.droptime_clock_release', 'Release') : tr(WC_DT_JUMPS[idx].label));
+        })),
+      h('div', { className: 'wc-dt-row' },
+        animDays === null
+          ? h('button', { type: 'button', className: 'wc-dt-btn is-primary', 'data-wcdt-play': 'true', onClick: play }, t('stem.watercycle.droptime_play', 'Play to 10,000 years'))
+          : h('button', { type: 'button', className: 'wc-dt-btn', 'data-wcdt-stop': 'true', onClick: function() { stopAnim(); } }, t('stem.watercycle.droptime_stop', 'Stop'))),
+      !verdict && h('p', { className: 'wc-dt-note' }, (kind === 'many'
+        ? t('stem.watercycle.droptime_check_at_100', 'Your guess is checked at 100 years.')
+        : t('stem.watercycle.droptime_check_at_10', 'Your guess is checked at 10 years.'))),
+      verdict && (function() {
+        var vt = verdictText(verdict);
+        return h('div', { className: 'wc-dt-result ' + (verdict.matched ? 'is-match' : 'is-miss'), 'data-wcdt-result': verdict.matched ? 'match' : 'miss' },
+          h('strong', null, (verdict.matched ? '✓ ' : '→ ') + vt.head), h('p', null, vt.body));
+      })());
+    var diaryRows = state.locked ? wcDtDiary(run.paths[0], shown) : [];
+    var diary = state.locked && h('div', { className: 'wc-dt-step wc-dt-diary', 'data-wcdt-step': 'diary' },
+      h('h4', null, state.n === 1 ? t('stem.watercycle.droptime_diary', "Your drop's diary") : t('stem.watercycle.droptime_diary_ringed', "Your drop's diary (the ringed dot)")),
+      shown > 0
+        ? h('ol', { 'data-wcdt-diary': 'true' }, diaryRows.map(function(row, i) {
+            return h('li', { key: i, 'data-wcdt-diary-place': row.place },
+              h('strong', null, placeName(row.place)), ': ',
+              row.now
+                ? t('stem.watercycle.droptime_diary_now', 'here now, {time} so far').replace('{time}', wcDtDuration(row.days, t))
+                : t('stem.watercycle.droptime_diary_stayed', 'stayed {time}').replace('{time}', wcDtDuration(row.days, t)));
+          }))
+        : h('p', { className: 'wc-dt-note' }, t('stem.watercycle.droptime_diary_empty', 'Jump ahead to see where your drop goes.')));
+    var about = h('details', { className: 'wc-dt-about' },
+      h('summary', null, t('stem.watercycle.droptime_about', 'About this model')),
+      h('p', null, t('stem.watercycle.droptime_about_wait', 'Each drop stays in a place for a random time. On average, it stays as long as the table says. The model uses the middle of each range.')),
+      h('table', null,
+        h('thead', null, h('tr', null, h('th', { scope: 'col' }, t('stem.watercycle.droptime_about_place', 'Place')), h('th', { scope: 'col' }, t('stem.watercycle.droptime_about_stay', 'Typical stay')))),
+        h('tbody', null, WC_DT_PLACES.map(function(p) { return h('tr', { key: p.id }, h('th', { scope: 'row' }, tr(p.name)), h('td', null, tr(p.range))); }))),
+      h('p', null, t('stem.watercycle.droptime_about_split', 'Where a drop goes next: about 3 of every 4 raindrops fall on the ocean, and 1 in 4 on land. About 2 of every 3 drops that land on the ground go back to the air. The rest flow to the sea.')),
+      h('p', null, t('stem.watercycle.droptime_about_simple', 'Simple rules we made up (not measured): rain on land starts in the soil. Water going back to the air goes half straight up, half through plants. Water flowing away goes half to rivers, half underground. Groundwater: 9 in 10 drops seep into rivers, 1 in 10 sink deep. Snow melts half into soil, half into rivers. Lakes drain by rivers. Rivers and deep groundwater end in the ocean.')),
+      h('p', null, t('stem.watercycle.droptime_about_left_out', 'Left out: glaciers and ice sheets, sea ice, new snow, lakes drying in the sun, and differences between places and seasons. All the world’s water is treated as one big mixed system.')),
+      h('p', null, t('stem.watercycle.droptime_about_sources', 'Sources: UC Berkeley Understanding Global Change, "The Water Cycle" (stay times). Trenberth and others, 2007, Journal of Hydrometeorology, "Estimates of the global water budget" (rain and return shares).')));
+
+    return h('section', { id: 'wcDropTimeLab', className: 'wc-dt', 'data-wcdt-theme': theme, 'data-wcdt-locked': String(state.locked), 'aria-labelledby': 'wcDropTimeTitle' },
+      h('h3', { id: 'wcDropTimeTitle', tabIndex: -1 }, t('stem.watercycle.droptime_title', 'Where will your drop be?')),
+      h('p', { className: 'wc-dt-lede' }, t('stem.watercycle.droptime_lede', 'Water does not go round a neat circle. Pick a start, make a guess, then jump through time.')),
+      h('div', { className: 'wc-dt-body' },
+        h('div', { className: 'wc-dt-pic' }, picture),
+        h('div', { className: 'wc-dt-steps' },
+          state.locked ? summary : setup,
+          state.locked ? times : predict)),
+      diary,
+      about);
+  }
+  wcDtCss();
+  try {
+    window.WaterCycleDropTime = {
+      PLACES: WC_DT_PLACES, ROUTES: WC_DT_ROUTES, STARTS: WC_DT_STARTS, JUMPS: WC_DT_JUMPS, GROUPS: WC_DT_GROUPS, CHECK: WC_DT_CHECK, HORIZON: WC_DT_HORIZON, FIELDS: WC_DT_FIELDS,
+      rng: wcDtRng, simulateDrop: wcDtSimulateDrop, run: wcDtRun, placeAt: wcDtPlaceAt, counts: wcDtCounts, groupCounts: wcDtGroupCounts,
+      diary: wcDtDiary, verdict: wcDtVerdict, normalize: wcDtNormalize, shownDays: wcDtShownDays, dots: wcDtDots, nextSeed: wcDtNextSeed,
+      duration: wcDtDuration, Component: WcDropTimeLab
+    };
+  } catch (_e) {}
+
   if(typeof window==='undefined'||!window.StemLab||!window.StemLab.registerTool) return;
   try { window.__waterCyclePure = { WATER_CYCLE_QUIZZES: waterCycleQuizzes(), wcShuffleOpts: wcShuffleOpts }; } catch (_e) {}
 
@@ -6436,6 +7409,8 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
           // ═══ WATERSHED STEWARD CAMPAIGN ═══
           var wcMode = d.wcMode || 'explorer';   // 'explorer' | 'pilot' | 'precipHunt' | 'steward'
+          // display:contents keeps layout unchanged; the class only lets the mode's .dark rules match.
+          var wcDarkScope = function(node) { return isDark ? h('div', { className: 'dark wc-dark-scope', style: { display: 'contents' } }, node) : node; };
           var steward = d.steward || defaultStewardState();
           var T_BLUE = '#0ea5e9', T_BLUE_HI = '#7dd3fc';
 
@@ -6468,7 +7443,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             { id: 'conditions', label: t('stem.watercycle.sect_change_the_conditions', 'Change the conditions'), blurb: t('stem.watercycle.sect_climate_and_land_controls', 'Climate and land controls') },
             { id: 'journey', label: t('stem.watercycle.sect_follow_one_droplet', 'Follow one droplet'), blurb: t('stem.watercycle.sect_journey_mode_and_the_tutor', 'Journey mode and the tutor') },
             { id: 'data', label: t('stem.watercycle.sect_what_the_data_shows', 'What the data shows'), blurb: t('stem.watercycle.sect_readouts_comparison_next_test', 'Readouts, comparison, next test') },
-            { id: 'check', label: t('stem.watercycle.sect_check_yourself', 'Check yourself'), blurb: t('stem.watercycle.sect_quiz_and_water_myths', 'Quiz and water myths') }
+            { id: 'check', label: t('stem.watercycle.sect_check_yourself', 'Check yourself'), blurb: t('stem.watercycle.sect_quiz_and_water_myths_v2', 'Quiz, myths, and process puzzles') }
           ];
           var wcSection = WC_SECTIONS.some(function(s) { return s.id === d.wcSection; })
             ? d.wcSection : 'conditions';
@@ -6566,6 +7541,8 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             function button(label, action, disabled, secondary) {
               return h('button', { type: 'button', className: 'wc-investigation-button' + (secondary ? ' is-secondary' : ''), onClick: action, disabled: !!disabled }, label);
             }
+            // Be the Water keeps its 3D scene first: no invite there (an investigation already under way still shows).
+            if (!inv && wcMode === 'pilot') return null;
             if (!inv) return h('section', { className: 'wc-investigation wc-investigation-invite' + (isDark ? ' is-dark' : ''), 'aria-label': invText('invitation', 'Connected water investigation') },
               h('div', null, h('span', { className: 'wc-investigation-kicker' }, invText('kicker', 'Storm to stream · guided investigation')),
                 h('strong', null, invText('title', 'Where will the stormwater go?')),
@@ -6683,7 +7660,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 inv.step === 'complete' && button(invText('new', 'Start a new investigation'), beginInvestigation, false, true)));
           }
 
-          function renderWcModeBar() {
+          function renderWcModeBar(deferInvite) {
             var modeIconPaths = {
               explorer: ['M3 16c3-4 5 4 8 0s5 4 10 0', 'M3 20c3-4 5 4 8 0s5 4 10 0', 'M4 11l5-7 5 7h-4'],
               pilot: ['M12 3C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-12Z', 'M8 15c0 2 1 3 3 3'],
@@ -6717,7 +7694,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   tab.experienceType === 'piloted3d' && h('span', { className: 'wc-mode-kind' }, t('stem.watercycle.mode_3d_simulation', '3D SIMULATION'))
                 );
               })
-            ), wcMode === 'worlds' ? null : renderInvestigation());
+            ), wcMode === 'worlds' || (deferInvite && !investigation) ? null : renderInvestigation());
           }
 
           function startStewardCampaign(opts) {
@@ -7396,7 +8373,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     var def = getWatershedComponent(action.id);
                     return h('button', { key: action.tech.id + action.id, type: 'button', 'data-wc-connection-action': action.tech.id + ':' + action.id, disabled: steward.hoursLeft < action.tech.hours, 'aria-label': t('stem.watercycle.steward_connections_action_aria', 'Inspect {action} for {place} from the connection guide').replace('{action}', action.tech.name).replace('{place}', def.name), onClick: function() { openStewardDecision(action.tech.id, action.id); } }, action.tech.name + ' · ' + action.tech.hours + 'h' + (steward.hoursLeft < action.tech.hours ? ' · ' + t('stem.watercycle.steward_connections_hours_needed', 'More hours needed') : ''));
                   })),
-                  h('div', { className: 'wc-connection-timing' }, h('h5', null, t('stem.watercycle.steward_connections_timing', 'When does this happen?')), h('p', null, t('stem.watercycle.steward_connections_sequence', 'Actions → routine change and event → difficulty adjustment → connected effects.')), h('p', null, t('stem.watercycle.steward_connections_order', 'Conditions are checked again at year end, in the connection order shown above. Earlier effects can change later conditions. Current and preview scores do not guarantee the year-end outcome.')), h('p', null, t('stem.watercycle.steward_connections_model', 'These are rules of the teaching campaign and use 0–100 game scores. They do not predict changes in a real watershed.'))))));
+                  h('div', { className: 'wc-connection-timing' }, h('h5', null, t('stem.watercycle.steward_connections_timing', 'When does this happen?')), h('p', null, t('stem.watercycle.steward_connections_sequence', 'Actions → routine change and event → difficulty adjustment → connected effects.')), h('p', null, t('stem.watercycle.steward_connections_order', 'Conditions are checked again at year end, in the connection order shown above. Earlier effects can change later conditions. Current and preview scores do not guarantee the year-end outcome.'))))));
           }
 
           function stewardScore(value) { return String(Math.round(value * 10) / 10); }
@@ -7433,7 +8410,6 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 var def = getWatershedComponent(after.id);
                 return h('div', { key: after.id, className: 'wc-steward-preview-component' }, h('strong', null, def.icon + ' ' + def.name), renderStewardMetricChange(before, after));
               })),
-              h('p', { className: 'wc-steward-model-note' }, t('stem.watercycle.steward_decision_model_note', 'These are immediate changes to 0–100 game scores, capped at 100. They illustrate tradeoffs; they are not measured water quality or a forecast. Yearly events and connected effects happen when you end the year.')),
               h('div', { className: 'wc-steward-decision-footer' },
                 h('strong', null, decision.canApply ? t('stem.watercycle.steward_decision_remaining', '{hours} hours remain after this action').replace('{hours}', decision.hoursAfter) : decision.reason),
                 h('div', { className: 'wc-steward-decision-buttons' },
@@ -7471,9 +8447,296 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     return h('span', { key: metric[0] }, metric[1] + ' ', h('strong', null, stewardScore(current[metric[0]])), delta === null ? '' : ' (' + (delta > 0 ? '+' : '') + stewardScore(delta) + ')');
                   }))
                 );
-              })),
-              h('p', { className: 'wc-steward-model-note' }, t('stem.watercycle.steward_decision_ledger_note', 'Difficulty scales routine change and event effects together. Connected effects follow afterward. Scores are rounded to one decimal place. They describe this simplified strategy game; they do not measure real rivers.'))
+              }))
             );
+          }
+
+          // ── Watershed map: the six places drawn from the campaign's own scores ──
+          function stewardMapActions(throughCurrentYear) {
+            var list = [];
+            var log = Array.isArray(steward.yearLog) ? steward.yearLog : [];
+            log.forEach(function(snap, index) {
+              if (!throughCurrentYear && steward.phase === 'review' && index === log.length - 1) return;
+              if (snap && Array.isArray(snap.actions)) list = list.concat(snap.actions);
+            });
+            if (steward.phase === 'year' && Array.isArray(steward.yearActions)) list = list.concat(steward.yearActions);
+            return list;
+          }
+          function stewardMapShort(id) {
+            return {
+              headwaterStreams: t('stem.watercycle.swmap_short_headwaters', 'Headwaters'),
+              riverMainstem: t('stem.watercycle.swmap_short_river', 'River'),
+              floodplainWetlands: t('stem.watercycle.swmap_short_wetlands', 'Wetlands'),
+              forestBuffer: t('stem.watercycle.swmap_short_buffer', 'Forest buffer'),
+              agriculturalWatershed: t('stem.watercycle.swmap_short_farms', 'Farms'),
+              suburbanEdges: t('stem.watercycle.swmap_short_town', 'Town edge')
+            }[id] || id;
+          }
+          function stewardMapValue(value) { return value === null || value === undefined ? t('stem.watercycle.swmap_not_recorded', 'not recorded') : String(Math.round(value)); }
+          // cfg: { components, actions, selected, onPick, pickHint, eventId, landing, changes, view, fundingBonus, caption }
+          function renderStewardMap(cfg) {
+            var M = WCStewardMap; var G = M.geometry;
+            var themeName = isContrast ? 'contrast' : isDark ? 'dark' : 'light';
+            var P = M.palette(themeName);
+            var map = M.describe(cfg.components, { actions: cfg.actions, theme: themeName });
+            if (!map.ok) return null;
+            var places = map.places;
+            var selected = M.ids.indexOf(cfg.selected) >= 0 ? cfg.selected : null;
+            var landing = Array.isArray(cfg.landing) ? cfg.landing : [];
+            var changes = cfg.changes || null;
+            var key = 0; function k() { key += 1; return 'm' + key; }
+            function fish(x, y, sym) {
+              return h('path', { key: k(), 'data-swmap-sym': sym || 'fish', d: 'M' + (x - 8) + ' ' + y + 'C' + (x - 4) + ' ' + (y - 6) + ' ' + (x + 4) + ' ' + (y - 6) + ' ' + (x + 9) + ' ' + y + 'C' + (x + 4) + ' ' + (y + 6) + ' ' + (x - 4) + ' ' + (y + 6) + ' ' + (x - 8) + ' ' + y + 'L' + (x - 14) + ' ' + (y - 5) + 'L' + (x - 14) + ' ' + (y + 5) + 'Z', fill: P.fish, stroke: P.fishLine, strokeWidth: 1.5, strokeLinejoin: 'round' });
+            }
+            function tree(x, y) {
+              return h('g', { key: k(), 'data-swmap-sym': 'tree' }, h('line', { x1: x, y1: y + 4, x2: x, y2: y + 13, stroke: P.trunk, strokeWidth: 3, strokeLinecap: 'round' }), h('circle', { cx: x, cy: y, r: 9, fill: P.tree, stroke: P.ink, strokeWidth: 1.5 }));
+            }
+            function emptySpot(x, y) { return h('circle', { key: k(), 'data-swmap-sym': 'bare', cx: x, cy: y + 4, r: 7, fill: 'none', stroke: P.landLine, strokeWidth: 2, strokeDasharray: '3 3' }); }
+            function arrow(a, color, sym) {
+              var dx = a[2] - a[0], dy = a[3] - a[1], len = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / len, uy = dy / len;
+              var bx = a[2] - ux * 9, by = a[3] - uy * 9;
+              return h('g', { key: k(), 'data-swmap-sym': sym }, h('line', { x1: a[0], y1: a[1], x2: bx, y2: by, stroke: color, strokeWidth: 3.5, strokeLinecap: 'round' }),
+                h('path', { d: 'M' + a[2] + ' ' + a[3] + 'L' + (bx - uy * 6) + ' ' + (by + ux * 6) + 'L' + (bx + uy * 6) + ' ' + (by - ux * 6) + 'Z', fill: color }));
+            }
+            function house(x, y) {
+              return h('g', { key: k() }, h('rect', { x: x - 10, y: y - 2, width: 20, height: 14, fill: P.house, stroke: P.houseLine, strokeWidth: 1.5 }), h('path', { d: 'M' + (x - 13) + ' ' + y + 'L' + x + ' ' + (y - 11) + 'L' + (x + 13) + ' ' + y + 'Z', fill: P.house, stroke: P.houseLine, strokeWidth: 1.5, strokeLinejoin: 'round' }));
+            }
+            function person(x, y) {
+              return h('g', { key: k(), stroke: P.people, strokeWidth: 2.5, strokeLinecap: 'round', fill: 'none' }, h('circle', { cx: x, cy: y - 9, r: 4, fill: P.people }), h('path', { d: 'M' + x + ' ' + (y - 4) + 'v10M' + (x - 6) + ' ' + y + 'h12M' + x + ' ' + (y + 6) + 'l-5 7M' + x + ' ' + (y + 6) + 'l5 7' }));
+            }
+            function sticks(x, y, sym) {
+              return h('path', { key: k(), 'data-swmap-sym': sym, d: 'M' + (x - 12) + ' ' + (y + 3) + 'Q' + x + ' ' + (y - 8) + ' ' + (x + 12) + ' ' + (y + 3) + 'M' + (x - 8) + ' ' + (y - 2) + 'l3 6M' + x + ' ' + (y - 4) + 'v7M' + (x + 8) + ' ' + (y - 2) + 'l-3 6', stroke: P.trunk, strokeWidth: 3, strokeLinecap: 'round', fill: 'none' });
+            }
+            // A place's outline, used for the selected place, the year's event and changed places. River and
+            // buffer outlines are two strokes (colour, then land) drawn under everything, so only an edge shows.
+            var underRings = [];
+            function outline(id, cls, color, dash) {
+              var common = { key: k(), className: cls, fill: 'none', stroke: color, strokeWidth: 3, strokeDasharray: dash || undefined, pointerEvents: 'none' };
+              if (id === 'riverMainstem' || id === 'forestBuffer') {
+                var d = id === 'riverMainstem' ? G.mainstem : G.bufferBand, wide = id === 'riverMainstem' ? 30 : 78;
+                underRings.push(h('path', Object.assign({}, common, { d: d, strokeWidth: wide, strokeLinecap: 'round' })), h('path', { key: k(), d: d, fill: 'none', stroke: P.land, strokeWidth: wide - 7, strokeLinecap: 'round', pointerEvents: 'none' }));
+                return null;
+              }
+              var r = G.rings[id];
+              if (r.rect) return h('rect', Object.assign({}, common, { x: r.rect[0], y: r.rect[1], width: r.rect[2], height: r.rect[3], rx: 14 }));
+              return h('ellipse', Object.assign({}, common, { cx: r.ellipse[0], cy: r.ellipse[1], rx: r.ellipse[2], ry: r.ellipse[3] }));
+            }
+            var mainWater = places.riverMainstem.water, headWater = places.headwaterStreams.water, pondWater = places.floodplainWetlands.water;
+            var ev = cfg.eventId || null;
+            var drought = ev === 'drought';
+            var layers = [];
+            // Land, sea and mountains (backdrop, not a score).
+            layers.push(h('rect', { key: k(), x: 0, y: 0, width: 480, height: 400, fill: P.land }));
+            layers.push(h('path', { key: k(), d: G.sea, fill: P.sea, stroke: P.seaLine, strokeWidth: 2 }));
+            G.mountains.forEach(function(m) { layers.push(h('path', { key: k(), d: 'M' + m[0] + ' ' + m[1] + 'L' + m[2] + ' ' + m[3] + 'L' + m[4] + ' ' + m[1] + 'Z', fill: P.mountain, stroke: P.mountainLine, strokeWidth: 2, strokeLinejoin: 'round' })); });
+            // Wetland meadow, ponds (1 per 25 quality points) and reeds.
+            layers.push(h('ellipse', { key: k(), cx: G.wetland.cx, cy: G.wetland.cy, rx: G.wetland.rx, ry: G.wetland.ry, fill: P.marsh, stroke: P.landLine, strokeWidth: 1.5 }));
+            G.ponds.forEach(function(pt, i) {
+              if (i < map.ponds) layers.push(h('ellipse', { key: k(), 'data-swmap-sym': 'pond', cx: pt[0], cy: pt[1], rx: 16, ry: 8, fill: pondWater, stroke: P.ink, strokeWidth: 1.2 }));
+              else layers.push(h('ellipse', { key: k(), 'data-swmap-sym': 'pond-empty', cx: pt[0], cy: pt[1], rx: 14, ry: 7, fill: 'none', stroke: P.landLine, strokeWidth: 2, strokeDasharray: '3 3' }));
+            });
+            [[30, 300], [170, 290], [44, 340], [120, 360]].forEach(function(pt) { layers.push(h('path', { key: k(), d: 'M' + pt[0] + ' ' + pt[1] + 'v-12M' + (pt[0] + 5) + ' ' + pt[1] + 'v-9M' + (pt[0] - 5) + ' ' + pt[1] + 'v-8', stroke: P.reed, strokeWidth: 2, strokeLinecap: 'round' })); });
+            G.bdaSlots.slice(0, map.beaverDamAnalogs).forEach(function(pt) { layers.push(sticks(pt[0], pt[1], 'bda')); });
+            // Farm fields and town.
+            G.fields.forEach(function(f) {
+              layers.push(h('rect', { key: k(), x: f[0], y: f[1], width: f[2], height: f[3], rx: 3, fill: P.field, stroke: P.fieldLine, strokeWidth: 1.5 }));
+              for (var sx = f[0] + 10; sx < f[0] + f[2] - 4; sx += 12) layers.push(h('line', { key: k(), x1: sx, y1: f[1] + 6, x2: sx, y2: f[1] + f[3] - 6, stroke: P.fieldLine, strokeWidth: 1.2 }));
+            });
+            layers.push(h('path', { key: k(), d: 'M' + (G.barn[0] - 12) + ' ' + (G.barn[1] + 18) + 'v-14l12-10l12 10v14Z', fill: P.house, stroke: P.houseLine, strokeWidth: 1.5, strokeLinejoin: 'round' }));
+            G.houses.forEach(function(pt) { layers.push(house(pt[0], pt[1])); });
+            G.rainGardens.slice(0, map.rainGardens).forEach(function(pt) { layers.push(h('g', { key: k(), 'data-swmap-sym': 'garden', fill: P.tree }, h('circle', { cx: pt[0] - 5, cy: pt[1], r: 4 }), h('circle', { cx: pt[0] + 5, cy: pt[1], r: 4 }), h('circle', { cx: pt[0], cy: pt[1] - 6, r: 4 }))); });
+            // Runoff arrows: one per 20 quality points below 100.
+            G.farmRunoff.slice(0, map.farmRunoff).forEach(function(a) { layers.push(arrow(a, P.runoff, 'farm-runoff')); });
+            G.townRunoff.slice(0, map.townRunoff).forEach(function(a) { layers.push(arrow(a, P.runoff, 'town-runoff')); });
+            // Streams: colour from water quality; a drought year draws them thin.
+            G.tributaries.forEach(function(d) { layers.push(h('path', { key: k(), d: d, fill: 'none', stroke: headWater, strokeWidth: drought ? 3 : 5, strokeLinecap: 'round' })); });
+            layers.push(h('path', { key: k(), d: G.mainstem, fill: 'none', stroke: mainWater, strokeWidth: drought ? 6 : 10, strokeLinecap: 'round' }));
+            layers.push(h('path', { key: k(), className: 'wc-swmap-flow', d: G.mainstem, fill: 'none', stroke: P.paper, strokeOpacity: 0.7, strokeWidth: 2, strokeLinecap: 'round', strokeDasharray: '2 16' }));
+            // Buffer trees: one per 10 quality points; an empty circle is a bare spot.
+            G.treeSlots.forEach(function(pt, i) { layers.push(i < map.trees ? tree(pt[0], pt[1]) : emptySpot(pt[0], pt[1])); });
+            // Dam and fish passage.
+            if (map.dam.present) {
+              layers.push(h('line', { key: k(), 'data-swmap-sym': 'dam', x1: G.dam[0][0], y1: G.dam[0][1], x2: G.dam[1][0], y2: G.dam[1][1], stroke: P.dam, strokeWidth: 8, strokeLinecap: 'square' }));
+              if (map.dam.passage) layers.push(h('path', { key: k(), 'data-swmap-sym': 'ladder', d: G.ladder, fill: 'none', stroke: P.dam, strokeWidth: 3, strokeLinejoin: 'round' }));
+            }
+            // Fish: one per 20 habitat-connection points on that stream.
+            G.fishHead.slice(0, map.fish.headwaters).forEach(function(pt) { layers.push(fish(pt[0], pt[1], 'head-fish')); });
+            G.fishAboveDam.slice(0, map.fish.aboveDam).forEach(function(pt) { layers.push(fish(pt[0], pt[1], 'river-fish')); });
+            G.fishBelowDam.slice(0, map.fish.mainstem - map.fish.aboveDam).forEach(function(pt) { layers.push(fish(pt[0], pt[1], 'river-fish')); });
+            // The year's event, drawn where it happened.
+            var E = G.events; var evLayer = [];
+            if (ev === 'majorFlood') { evLayer.push(h('path', { key: k(), d: E.floodBand, fill: 'none', stroke: P.flood, strokeOpacity: 0.32, strokeWidth: 52, strokeLinecap: 'round' })); evLayer.push(h('ellipse', { key: k(), cx: E.floodPlain.cx, cy: E.floodPlain.cy, rx: E.floodPlain.rx, ry: E.floodPlain.ry, fill: P.flood, fillOpacity: 0.22, stroke: P.flood, strokeWidth: 2, strokeDasharray: '8 5' })); }
+            if (drought) E.cracks.forEach(function(pt) { evLayer.push(h('path', { key: k(), d: 'M' + (pt[0] - 10) + ' ' + pt[1] + 'l5 -5l5 5l5 -5l5 5', fill: 'none', stroke: P.crack, strokeWidth: 2.5, strokeLinejoin: 'round' })); });
+            if (ev === 'sewageRelease') { evLayer.push(h('path', { key: k(), d: E.pipe, fill: 'none', stroke: P.dam, strokeWidth: 6, strokeLinecap: 'round' })); evLayer.push(h('ellipse', { key: k(), cx: E.plume.cx, cy: E.plume.cy, rx: E.plume.rx, ry: E.plume.ry, fill: P.runoff, fillOpacity: 0.7, stroke: P.ink, strokeWidth: 1.2, strokeDasharray: '3 3' })); }
+            if (ev === 'algalBloom') E.bloom.forEach(function(b) { evLayer.push(h('ellipse', { key: k(), cx: b[0], cy: b[1], rx: b[2], ry: b[3], fill: P.bloom, stroke: P.ink, strokeWidth: 1.2 })); });
+            if (ev === 'volunteerSurge') E.people.forEach(function(pt) { evLayer.push(person(pt[0], pt[1])); });
+            if (ev === 'farmSold') { E.sold.forEach(function(pt) { evLayer.push(house(pt[0], pt[1])); }); evLayer.push(h('g', { key: k() }, h('line', { x1: E.soldSign[0], y1: E.soldSign[1], x2: E.soldSign[0], y2: E.soldSign[1] + 20, stroke: P.ink, strokeWidth: 2 }), h('rect', { x: E.soldSign[0] - 4, y: E.soldSign[1] - 18, width: 52, height: 22, rx: 3, fill: P.paper, stroke: P.ink, strokeWidth: 1.5 }), h('text', { x: E.soldSign[0] + 22, y: E.soldSign[1] - 2, textAnchor: 'middle', fontSize: 17, fontWeight: 800, fill: P.ink }, t('stem.watercycle.swmap_sold', 'Sold')))); }
+            if (ev === 'salmonReturn') { evLayer.push(h('path', { key: k(), d: E.salmonArrow, fill: 'none', stroke: P.ink, strokeWidth: 2.5, strokeDasharray: '6 5' })); E.salmon.forEach(function(pt) { evLayer.push(fish(pt[0], pt[1], 'event-fish')); }); }
+            if (ev === 'beaverExpand') E.beaver.forEach(function(pt) { evLayer.push(h('ellipse', { key: k(), cx: pt[0], cy: pt[1] + 8, rx: 15, ry: 7, fill: pondWater, stroke: P.ink, strokeWidth: 1.2 })); evLayer.push(sticks(pt[0], pt[1], 'event-beaver')); });
+            if (ev === 'erosionEvent') { evLayer.push(h('path', { key: k(), d: E.road, fill: 'none', stroke: P.dam, strokeWidth: 5, strokeLinecap: 'round' })); evLayer.push(h('path', { key: k(), d: E.erosion, fill: 'none', stroke: P.crack, strokeWidth: 3, strokeLinejoin: 'round' })); }
+            if (ev === 'fundingBump' && cfg.fundingBonus > 0) evLayer.push(h('g', { key: k() }, h('rect', { x: E.grant[0] - 34, y: E.grant[1] - 16, width: 68, height: 24, rx: 12, fill: P.paper, stroke: P.mark, strokeWidth: 2 }), h('text', { x: E.grant[0], y: E.grant[1] + 1, textAnchor: 'middle', fontSize: 17, fontWeight: 800, fill: P.ink }, '+' + cfg.fundingBonus + ' h')));
+            if (evLayer.length) layers.push(h('g', { key: k(), className: 'wc-swmap-event', 'data-swmap-event': ev }, evLayer));
+            // Rings: where the event landed (solid) and places whose drawn scores (quality or connection) changed (dashed).
+            landing.forEach(function(id) { layers.push(outline(id, 'wc-swmap-ring', P.mark)); });
+            if (changes) M.ids.forEach(function(id) { if (M.drawnChange(changes[id]) && landing.indexOf(id) < 0) layers.push(outline(id, 'wc-swmap-ring', P.ink, '6 5')); });
+            if (selected && landing.indexOf(selected) < 0) layers.push(outline(selected, 'wc-swmap-selected', P.mark, '10 6'));
+            layers.splice.apply(layers, [1, 0].concat(underRings));
+            // Name tags: the number is the place's water quality score.
+            M.ids.forEach(function(id) {
+              var pos = G.tags[id]; var label = stewardMapShort(id) + ' ' + stewardMapValue(places[id].quality);
+              var dq = changes && changes[id] && changes[id].quality ? changes[id].quality.delta : 0;
+              var badge = dq ? (dq > 0 ? '▲' : '▼') + Math.abs(Math.round(dq)) : '';
+              if (badge === '▲0' || badge === '▼0') badge = '';
+              var width = Math.round(label.length * 9.8 + 18), bw = badge ? Math.round(badge.length * 10 + 12) : 0;
+              var x = Math.min(pos[0], 480 - width - bw - 4);
+              layers.push(h('g', { key: k(), className: 'wc-swmap-tag', pointerEvents: 'none' },
+                h('rect', { x: x, y: pos[1], width: width, height: 28, rx: 8, fill: P.paper, stroke: id === selected ? P.mark : P.tagLine, strokeWidth: id === selected ? 3 : 1.5 }),
+                h('text', { x: x + 9, y: pos[1] + 20, fontSize: 17, fontWeight: 800, fill: P.ink }, label),
+                badge ? h('g', null, h('rect', { x: x + width + 3, y: pos[1], width: bw, height: 28, rx: 8, fill: P.paper, stroke: dq > 0 ? P.gain : P.loss, strokeWidth: 2 }), h('text', { x: x + width + 3 + bw / 2, y: pos[1] + 20, textAnchor: 'middle', fontSize: 17, fontWeight: 800, fill: dq > 0 ? P.gain : P.loss }, badge)) : null));
+            });
+            // Hit areas: one button per place, keyboard reachable, in document order.
+            var hits = [];
+            ['headwaterStreams', 'floodplainWetlands', 'agriculturalWatershed', 'suburbanEdges', 'forestBuffer', 'riverMainstem'].forEach(function(id) {
+              var def = getWatershedComponent(id); var pl = places[id];
+              var label = t('stem.watercycle.swmap_place_label', '{place}: water quality {q}, habitat connection {c}, community support {s}.')
+                .replace('{place}', def ? def.name : id).replace('{q}', stewardMapValue(pl.quality)).replace('{c}', stewardMapValue(pl.connectivity)).replace('{s}', stewardMapValue(pl.support)) + (cfg.pickHint ? ' ' + cfg.pickHint : '');
+              var common = { key: id, className: 'wc-swmap-hit', role: 'button', tabIndex: 0, 'aria-label': label, 'aria-pressed': cfg.pressable ? String(selected === id) : undefined, 'data-wc-swmap-place': id,
+                onClick: function() { if (cfg.onPick) cfg.onPick(id); },
+                onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (cfg.onPick) cfg.onPick(id); } } };
+              if (id === 'riverMainstem') hits.push(h('path', Object.assign(common, { d: G.mainstem, fill: 'none', stroke: 'transparent', strokeWidth: 28, strokeLinecap: 'round', pointerEvents: 'stroke' })));
+              else if (id === 'forestBuffer') hits.push(h('path', Object.assign(common, { d: G.bufferBand, fill: 'none', stroke: 'transparent', strokeWidth: 72, strokeLinecap: 'round', pointerEvents: 'stroke' })));
+              else hits.push(h('path', Object.assign(common, { d: G.hits[id], fill: 'transparent', stroke: 'transparent', strokeWidth: 3, pointerEvents: 'all' })));
+            });
+            // Text alternative: every symbol count stated as a reading of the scores.
+            var alt = [t('stem.watercycle.swmap_alt_intro', 'Map of the watershed.')];
+            M.ids.forEach(function(id) {
+              var def = getWatershedComponent(id); var pl = places[id];
+              alt.push((def ? def.name : id) + ': ' + t('stem.watercycle.swmap_alt_scores', 'water quality {q}, habitat connection {c}, community support {s}.').replace('{q}', stewardMapValue(pl.quality)).replace('{c}', stewardMapValue(pl.connectivity)).replace('{s}', stewardMapValue(pl.support)));
+            });
+            alt.push(t('stem.watercycle.swmap_alt_symbols', 'Drawn: {hf} fish in the headwaters, {mf} fish in the river, {tr} of 10 buffer trees, {po} of 4 wetland ponds, {fa} farm runoff arrows, {to} town runoff arrows.')
+              .replace('{hf}', map.fish.headwaters).replace('{mf}', map.fish.mainstem).replace('{tr}', map.trees).replace('{po}', map.ponds).replace('{fa}', map.farmRunoff).replace('{to}', map.townRunoff));
+            alt.push(map.dam.present ? (map.dam.passage ? t('stem.watercycle.swmap_alt_ladder', 'The dam is still standing, with a fish passage beside it.') : t('stem.watercycle.swmap_alt_dam', 'The dam is still standing.')) : t('stem.watercycle.swmap_alt_nodam', 'The dam has been removed.'));
+            if (map.rainGardens) alt.push(t('stem.watercycle.swmap_alt_gardens', 'Rain gardens built: {n}.').replace('{n}', map.rainGardens));
+            if (map.beaverDamAnalogs) alt.push(t('stem.watercycle.swmap_alt_bda', 'Beaver Dam Analogs built: {n}.').replace('{n}', map.beaverDamAnalogs));
+            var legendItems = [
+              ['water', t('stem.watercycle.swmap_key_water', 'Water color: brown is muddy, blue is clean. The number on each place is its water quality (0 to 100).')],
+              ['fish', t('stem.watercycle.swmap_key_fish', '1 fish = 20 points of habitat connection on that stream.')],
+              ['tree', t('stem.watercycle.swmap_key_tree', '1 tree = 10 points of forest-buffer quality. A dashed circle is a bare spot.')],
+              ['pond', t('stem.watercycle.swmap_key_pond', '1 pond = 25 points of wetland quality.')],
+              ['arrow', t('stem.watercycle.swmap_key_runoff', '1 brown arrow = runoff: 1 for every 20 points that farm or town quality is below 100.')],
+              ['dam', t('stem.watercycle.swmap_key_dam', 'Dam: stays until you use Dam removal. Steps beside it mean Fish passage was built.')],
+              ['ring', t('stem.watercycle.swmap_key_ring', 'Solid ring: where this year’s event changed water quality or habitat connection. Dashed ring: a place whose water quality or habitat connection changed. ▲/▼: change in water quality.')]
+            ];
+            function legendGlyph(kind) {
+              var g = { water: [h('rect', { key: 'a', x: 1, y: 5, width: 14, height: 10, fill: M.waterColor(10, themeName) }), h('rect', { key: 'b', x: 15, y: 5, width: 14, height: 10, fill: M.waterColor(90, themeName) })],
+                fish: [h('path', { key: 'a', d: 'M8 10C12 4 20 4 25 10C20 16 12 16 8 10L2 5L2 15Z', fill: P.fish, stroke: P.fishLine, strokeWidth: 1.2 })],
+                tree: [h('line', { key: 'a', x1: 15, y1: 12, x2: 15, y2: 19, stroke: P.trunk, strokeWidth: 3 }), h('circle', { key: 'b', cx: 15, cy: 8, r: 7, fill: P.tree, stroke: P.ink, strokeWidth: 1.2 })],
+                pond: [h('ellipse', { key: 'a', cx: 15, cy: 10, rx: 13, ry: 6, fill: pondWater, stroke: P.ink, strokeWidth: 1.2 })],
+                arrow: [h('line', { key: 'a', x1: 2, y1: 10, x2: 21, y2: 10, stroke: P.runoff, strokeWidth: 3.5 }), h('path', { key: 'b', d: 'M29 10L20 4L20 16Z', fill: P.runoff })],
+                dam: [h('line', { key: 'a', x1: 15, y1: 1, x2: 15, y2: 19, stroke: P.dam, strokeWidth: 7 })],
+                ring: [h('rect', { key: 'a', x: 2, y: 2, width: 26, height: 16, rx: 5, fill: 'none', stroke: P.mark, strokeWidth: 2.5 })] }[kind];
+              return h('svg', { className: 'wc-swmap-key-glyph', viewBox: '0 0 30 20', width: 30, height: 20, 'aria-hidden': true, focusable: false, style: { background: P.land, borderRadius: 4 } }, g);
+            }
+            var titleId = 'wc-swmap-title-' + (cfg.idSuffix || 'main');
+            return h('figure', { className: 'wc-swmap', 'data-wc-swmap-theme': themeName, 'data-wc-swmap-phase': steward.phase },
+              h('style', null, WC_STEWARD_MAP_STYLE),
+              cfg.toolbar || null,
+              h('svg', { viewBox: '0 0 480 400', className: 'wc-swmap-svg', role: 'group', 'aria-labelledby': titleId, focusable: false },
+                h('title', { id: titleId }, cfg.title || t('stem.watercycle.swmap_title', 'Watershed map')),
+                layers, hits),
+              h('figcaption', null,
+                cfg.caption ? h('p', { className: 'wc-swmap-caption' }, cfg.caption) : null,
+                h('p', { className: 'sr-only wc-swmap-alt' }, alt.join(' ')),
+                h('details', { className: 'wc-swmap-key', open: d.wcStewardMapKeyOpen === true, onToggle: function(e) { var open = !!(e && e.currentTarget && e.currentTarget.open); if (open !== (d.wcStewardMapKeyOpen === true)) upd('wcStewardMapKeyOpen', open); } },
+                  h('summary', null, t('stem.watercycle.swmap_key_title', 'Map key')),
+                  h('ul', null, legendItems.map(function(item) { return h('li', { key: item[0] }, legendGlyph(item[0]), h('span', null, item[1])); })))));
+          }
+          // Year phase: the chosen place's scores and its own actions, next to the map.
+          function renderStewardMapPlace() {
+            var id = steward.mapPlace;
+            var c = (steward.components || []).filter(function(item) { return item && item.id === id; })[0];
+            var def = c ? getWatershedComponent(id) : null;
+            if (!c || !def) return h('p', { className: 'wc-swmap-hint' }, t('stem.watercycle.swmap_pick_hint', 'Tap a place on the map to see its scores and what you can do there.'));
+            var techs = STEWARD_TECHNIQUES.filter(function(tech) { return tech.appliesTo !== 'any' && tech.appliesTo.indexOf(id) >= 0; });
+            return h('section', { className: 'wc-swmap-place', 'aria-labelledby': 'wc-swmap-place-title' },
+              h('h4', { id: 'wc-swmap-place-title', tabIndex: -1 }, def.name),
+              h('p', { className: 'wc-swmap-place-scores' }, [['quality', t('stem.watercycle.steward_decision_quality_short', 'Quality')], ['connectivity', t('stem.watercycle.steward_decision_connection_short', 'Connection')], ['support', t('stem.watercycle.steward_decision_support_short', 'Support')]].map(function(m) {
+                return h('span', { key: m[0] }, m[1] + ' ', h('strong', null, stewardMapValue(c[m[0]])), ' / ' + t('stem.watercycle.swmap_goal', 'goal {n}').replace('{n}', def.targets[m[0]]));
+              })),
+              h('div', { className: 'wc-swmap-place-actions' },
+                techs.map(function(tech) {
+                  var disabled = steward.hoursLeft < tech.hours;
+                  return h('button', { key: tech.id, type: 'button', className: 'wc-steward-button is-primary', id: 'wc-steward-map-action-' + tech.id + '-' + id, disabled: disabled,
+                    'aria-label': __alloT('stem.watercycle.steward_decision_preview_place', 'Preview {action} for {place}, {hours} hours').replace('{action}', tech.name).replace('{place}', def.name).replace('{hours}', tech.hours),
+                    onClick: function() { openStewardDecision(tech.id, id); } }, tech.name + ' (' + tech.hours + 'h)');
+                }),
+                def.deepDive ? h('button', { type: 'button', className: 'wc-steward-button', onClick: function() { openStewardDeepDive(id); } }, t('stem.watercycle.swmap_read_more', 'Read about this place')) : null));
+          }
+          function pickStewardMapPlace(id) {
+            setSteward({ mapPlace: id });
+            var def = getWatershedComponent(id);
+            if (typeof announceToSR === 'function' && def) announceToSR(t('stem.watercycle.swmap_picked', '{place} selected. Its actions are below the map.').replace('{place}', def.name));
+            focusStewardElement('wc-swmap-place-title');
+          }
+          // Setup and debrief: a place on the map opens its existing deep-dive, which renders at the top.
+          function openStewardDeepDiveFromMap(id) {
+            openStewardDeepDive(id);
+            setTimeout(function() {
+              var region = document.querySelector('[aria-labelledby="watercycle-deep-dive-title-' + id + '"]');
+              if (region) { region.focus(); region.scrollIntoView({ block: 'start', behavior: 'auto' }); }
+            }, 0);
+          }
+          // Review phase: the year's before/after on the map, plus a short list of what changed.
+          function renderStewardReviewMap(lastSnap) {
+            var start = lastSnap.yearStart || lastSnap.pre;
+            var end = lastSnap.post;
+            if (!Array.isArray(start) || !Array.isArray(end)) return null;
+            var view = steward.mapView === 'start' ? 'start' : 'end';
+            var diff = WCStewardMap.changes(start, end);
+            var landing = WCStewardMap.eventLanding(lastSnap);
+            var ev = steward.lastEvent || {};
+            var evId = lastSnap.eventId || ev.id || null;
+            var startLabel = lastSnap.yearStart ? t('stem.watercycle.steward_decision_year_start', 'Start of year') : t('stem.watercycle.steward_decision_after_actions', 'After your actions');
+            var toolbar = h('div', { className: 'wc-swmap-toolbar', role: 'group', 'aria-label': t('stem.watercycle.swmap_view_group', 'Show the map at') },
+              [['start', startLabel], ['end', t('stem.watercycle.swmap_view_end', 'End of year')]].map(function(opt) {
+                return h('button', { key: opt[0], type: 'button', className: 'wc-steward-button', 'aria-pressed': view === opt[0], onClick: function() {
+                  setSteward({ mapView: opt[0] });
+                  if (typeof announceToSR === 'function') announceToSR(t('stem.watercycle.swmap_view_announce', 'Map shows: {view}.').replace('{view}', opt[1]));
+                } }, opt[1]);
+              }));
+            var names = (landing || []).map(function(id) { var def = getWatershedComponent(id); return def ? def.name : id; });
+            var caption = view === 'end'
+              ? (t('stem.watercycle.swmap_event_caption', 'Year {year} event: {event}.').replace('{year}', steward.year).replace('{event}', lastSnap.event || ev.name || t('stem.watercycle.swmap_quiet', 'a quiet year')) + ' ' +
+                (landing === null ? '' : names.length ? t('stem.watercycle.swmap_event_landed', 'It changed: {places}.').replace('{places}', names.join(', ')) : t('stem.watercycle.swmap_event_none', 'It did not change any scores.')))
+              : t('stem.watercycle.swmap_start_caption', 'This is how the watershed looked before the year ended. Switch to End of year to see what changed.');
+            var changedRows = WCStewardMap.ids.filter(function(id) { return diff[id].changed; }).map(function(id) {
+              var def = getWatershedComponent(id);
+              var parts = [['quality', t('stem.watercycle.steward_decision_quality', 'Water quality')], ['connectivity', t('stem.watercycle.steward_decision_connection', 'Habitat connection')], ['support', t('stem.watercycle.steward_decision_support', 'Community support')]]
+                .filter(function(m) { return diff[id][m[0]] && diff[id][m[0]].delta !== 0; })
+                .map(function(m) { var x = diff[id][m[0]]; return m[1] + ' ' + stewardScore(x.before) + ' → ' + stewardScore(x.after) + ' (' + (x.delta > 0 ? '+' : '') + stewardScore(x.delta) + ')'; });
+              return h('li', { key: id }, h('strong', null, (def ? def.name : id) + ': '), parts.join(' · '));
+            });
+            return h('div', { className: 'wc-swmap-review' },
+              renderStewardMap({ components: view === 'start' ? start : end, actions: stewardMapActions(view === 'end'), eventId: view === 'end' ? evId : null, landing: view === 'end' ? (WCStewardMap.eventLanding(lastSnap, true) || []) : [], changes: view === 'end' ? diff : null,
+                fundingBonus: steward.fundingBonusNextYear || 0, toolbar: toolbar, caption: caption, selected: steward.ledgerComponent || 'riverMainstem', pressable: true, idSuffix: 'review',
+                title: t('stem.watercycle.swmap_review_title', 'Watershed map, year {year}').replace('{year}', steward.year),
+                pickHint: t('stem.watercycle.swmap_review_pick', 'Follow this place in the year record below.'),
+                onPick: function(id) { setSteward({ ledgerComponent: id }); var def = getWatershedComponent(id); if (typeof announceToSR === 'function' && def) announceToSR(t('stem.watercycle.swmap_ledger_picked', 'Year record now follows {place}.').replace('{place}', def.name)); } }),
+              h('div', { className: 'wc-swmap-changes' },
+                h('strong', null, t('stem.watercycle.swmap_changes_title', 'What changed this year')),
+                changedRows.length ? h('ul', null, changedRows) : h('p', null, t('stem.watercycle.swmap_changes_none', 'No scores changed this year.'))));
+          }
+          // One "About this model" note for the whole Steward mode. The caveats that used to sit under
+          // the decision preview, the connections panel, the year record and the intro are kept here verbatim.
+          function renderStewardAbout() {
+            return h('details', { className: 'wc-about-model wc-steward-about', id: 'wcStewardAboutModel' },
+              h('summary', null, __alloT('stem.watercycle.about_this_model', 'About this model')),
+              h('style', null, '.wc-steward-about{margin-top:16px;padding:0 14px;border:1px solid var(--sw-line);border-radius:12px;background:var(--sw-paper);color:var(--sw-ink)}.wc-steward-about>summary{min-height:44px;padding:12px 2px;cursor:pointer;font-weight:800}.wc-steward-about>summary:focus-visible{outline:3px solid #d69e23;outline-offset:2px;border-radius:6px}.wc-steward-about[open]{padding-bottom:10px}.wc-steward-about p{font-size:13px;line-height:1.55;margin:6px 0;color:var(--sw-muted)}'),
+              h('p', null, t('stem.watercycle.steward_about_outcomes', 'Outcomes are hand-authored teaching indices, not field measurements, forecasts, or project guarantees.')),
+              h('p', null, t('stem.watercycle.steward_decision_model_note', 'These are immediate changes to 0–100 game scores, capped at 100. They illustrate tradeoffs; they are not measured water quality or a forecast. Yearly events and connected effects happen when you end the year.')),
+              h('p', null, t('stem.watercycle.steward_connections_model', 'These are rules of the teaching campaign and use 0–100 game scores. They do not predict changes in a real watershed.')),
+              h('p', null, t('stem.watercycle.steward_decision_ledger_note', 'Difficulty scales routine change and event effects together. Connected effects follow afterward. Scores are rounded to one decimal place. They describe this simplified strategy game; they do not measure real rivers.')),
+              h('p', null, t('stem.watercycle.swmap_about', 'The map is a drawing of these game scores, not a survey of a real river. Fish, trees, ponds and runoff arrows are counted from the scores, as the map key says.')));
           }
 
           function renderStewardCampaign() {
@@ -7489,8 +8752,12 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     onClick: function() { switchMode('explorer'); },
                     className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-slate-800 text-sky-400 border border-slate-700 hover:bg-slate-700 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-300 active:scale-[0.97]")
                   }, t('stem.watercycle.water_cycle_explorer', '← Water Cycle Explorer')),
-                  h('h3', { className: 'text-lg font-bold  tracking-tight' + (isDark ? 'text-slate-100' : 'text-slate-800') }, t('stem.watercycle.watershed_steward_maine_campaign', '💧 Watershed Steward: Maine campaign'))
+                  h('h3', { className: 'text-lg font-bold  tracking-tight' + (isDark ? 'text-slate-100' : 'text-slate-800') }, '💧 ' + t('stem.watercycle.watershed_steward_10_year_maine_campai', 'Watershed Steward: 10-year Maine campaign'))
                 ),
+                renderStewardMap({ components: steward.components, actions: [], idSuffix: 'setup', onPick: openStewardDeepDiveFromMap,
+                  title: t('stem.watercycle.swmap_setup_title', 'Your watershed at the start'),
+                  caption: t('stem.watercycle.swmap_setup_caption', 'This is your river system today. Tap a place to read about it.'),
+                  pickHint: t('stem.watercycle.swmap_setup_pick', 'Read about this place.') }),
                 h('div', {
                   className: 'wc-steward-intro',
                   style: {
@@ -7506,18 +8773,19 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 } },
                     h('span', { style: { fontSize: 36 } }, '💧'),
                     h('div', null,
-                      h('h3', { style: { margin: 0, color: isDark ? T_BLUE_HI : '#0284c7', fontSize: 22 } }, t('stem.watercycle.watershed_steward_10_year_maine_campai', 'Watershed Steward: 10-year Maine campaign')),
-                      h('div', { style: { fontSize: 13, color: isDark ? '#94a3b8' : '#475569', marginTop: 2 } }, 'You are the Watershed Coordinator for a central Maine river system.')
+                      h('p', { style: { margin: 0, fontSize: 15, fontWeight: 700, color: isDark ? '#e2e8f0' : '#334155' } }, 'You are the Watershed Coordinator for a central Maine river system.')
                     )
                   ),
                   h('p', { style: { margin: '8px 0 0', color: isDark ? '#cbd5e1' : '#334155', fontSize: 14, lineHeight: 1.6 } },
                     t('stem.watercycle.six_watershed_components_ten_years_rea', 'Six watershed components, ten years, real Maine pressures: dam barriers, agricultural runoff, suburban stormwater, climate-driven floods and droughts. '),
                     h('strong', null, t('stem.watercycle.hydrological_feedback_rules_tie_them_t', 'Hydrological feedback rules tie them together.')),
-                    t('stem.watercycle.healthy_buffers_cool_headwater_streams', ' Healthy buffers cool headwater streams. Beaver wetlands attenuate floods and clean the mainstem. Low ag runoff lets the river breathe. Connected, shaded rivers bring back salmon and alewife runs. Outcomes are hand-authored teaching indices, not field measurements, forecasts, or project guarantees.')
+                    t('stem.watercycle.healthy_buffers_cool_headwater_streams_v2', ' Healthy buffers cool headwater streams. Beaver wetlands slow floods and clean the mainstem. Low farm runoff lets the river breathe. Connected, shaded rivers bring back salmon and alewife runs.')
                   )
                 ),
 
                 // Component preview cards
+                h('details', { className: 'wc-steward-places-more', open: !!d.wcStewardPlacesOpen, onToggle: function(e) { var open = !!(e && e.currentTarget && e.currentTarget.open); if (open !== !!d.wcStewardPlacesOpen) upd('wcStewardPlacesOpen', open); } },
+                h('summary', null, t('stem.watercycle.swmap_places_more', 'Read about the six places')),
                 h('div', { className: 'wc-steward-places', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 10 } },
                   watershedComponents().map(function(c) {
                     return h('div', {
@@ -7557,7 +8825,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       }, t('stem.watercycle.watershed_deep_dive_2', '📚 Watershed deep-dive →')) : null
                     );
                   })
-                ),
+                )),
 
                 // Difficulty
                 h('div', {
@@ -7647,6 +8915,10 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   }, t('stem.watercycle.water_cycle_explorer_2', '← Water Cycle Explorer')),
                   h('h3', { className: 'text-lg font-bold  tracking-tight' + (isDark ? 'text-slate-100' : 'text-slate-800') }, t('stem.watercycle.watershed_steward_debrief', '💧 Watershed Steward: Debrief'))
                 ),
+                renderStewardMap({ components: steward.components, actions: stewardMapActions(true), idSuffix: 'debrief', onPick: openStewardDeepDiveFromMap,
+                  title: t('stem.watercycle.swmap_debrief_title', 'Your watershed after {years} years').replace('{years}', steward.maxYears),
+                  caption: t('stem.watercycle.swmap_debrief_caption', 'Your watershed after {years} years. Tap a place to read about it.').replace('{years}', steward.maxYears),
+                  pickHint: t('stem.watercycle.swmap_setup_pick', 'Read about this place.') }),
                 h('div', {
                   style: {
                     padding: 18,
@@ -7774,6 +9046,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   }, t('stem.watercycle.water_cycle_explorer_3', '← Water Cycle Explorer')),
                   h('h3', { className: 'text-lg font-bold  tracking-tight' + (isDark ? 'text-slate-100' : 'text-slate-800') }, '💧 Year ' + steward.year + ' review')
                 ),
+                renderStewardReviewMap(lastSnap),
                 h('div', {
                   style: {
                     padding: 14,
@@ -7862,7 +9135,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       var dlt = Math.round(after - before);
                       var color = isDark ? '#94a3b8' : '#475569'; var arrow = '·';
                       if (Math.abs(dlt) >= 1) {
-                        color = dlt > 0 ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#ef4444' : '#b91c1c');
+                        color = dlt > 0 ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#f87171' : '#b91c1c');
                         arrow = dlt > 0 ? '▲' : '▼';
                       }
                       return h('span', { style: { color: color, fontSize: 11, fontWeight: 700, marginRight: 8 } }, label + ' ' + Math.round(after) + ' ' + arrow + ' ' + (dlt > 0 ? '+' : '') + dlt);
@@ -7878,7 +9151,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
                 h('button', { type: 'button',
                   onClick: advanceFromStewardReview,
-                  className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
+                  className: "wc-steward-cta focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                   style: { width: '100%', padding: '12px 20px', borderRadius: 10, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, ' + T_BLUE + ' 0%, #0369a1 100%)', color: '#fff', fontWeight: 700, fontSize: 14 }
                 },
                   steward.year >= steward.maxYears ? 'See final outcome →' : 'Begin Year ' + (steward.year + 1) + ' →')
@@ -7896,6 +9169,11 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 }, t('stem.watercycle.water_cycle_explorer_4', '← Water Cycle Explorer')),
                 h('h3', { className: 'text-lg font-bold  tracking-tight' + (isDark ? 'text-slate-100' : 'text-slate-800') }, '💧 Watershed Steward · Year ' + steward.year)
               ),
+              renderStewardMap({ components: steward.components, actions: stewardMapActions(true), selected: steward.mapPlace, pressable: true, onPick: pickStewardMapPlace, idSuffix: 'year',
+                title: t('stem.watercycle.swmap_year_title', 'Watershed map, year {year}').replace('{year}', steward.year),
+                caption: t('stem.watercycle.swmap_year_caption', 'Year {year}. Tap a place on the map to plan a move there.').replace('{year}', steward.year),
+                pickHint: t('stem.watercycle.swmap_year_pick', 'Show its actions.') }),
+              renderStewardMapPlace(),
               steward.yearLog && steward.yearLog.length > 0 && h('details', { className: 'wc-history-review' }, h('summary', null, 'Compare completed years'), renderStewardTrendChart(steward.yearLog)),
               coachingTip ? h('div', {
                 role: 'note',
@@ -8157,23 +9435,25 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             // Wrapped rather than threaded through renderStewardCampaign: that
             // function returns a different tree per campaign phase, and the bar
             // has to appear above all of them.
-            return h('div', { className: 'wc-mode-shell wc-steward-experience', 'data-contrast': String(!!isContrast) },
+            return h('div', { className: 'wc-mode-shell wc-steward-experience', 'data-contrast': String(!!isContrast), 'data-dark': String(!!isDark) },
               h('style', null, '.wc-steward-experience[data-contrast=true] .wc-steward-card>div:first-child strong,.wc-steward-experience[data-contrast=true] .wc-steward-difficulty>div:first-child{color:var(--sw-ink)!important}'),
               h('style', null,
-                '.wc-steward-experience{padding:clamp(12px,2vw,22px);border:1px solid #c5d7ca;border-radius:24px;background:linear-gradient(145deg,#fafbf5,#edf5ee);box-shadow:0 18px 45px #163c2b0a}.dark .wc-steward-experience{border-color:#36584b;background:linear-gradient(145deg,#102b29,#122c31)}.wc-steward-experience .wc-steward-campaign{max-width:none}.wc-steward-campaign-heading{flex-wrap:wrap!important;gap:10px!important}.wc-steward-campaign-heading h3{font-size:23px;line-height:1.25;letter-spacing:-.025em;color:var(--sw-ink)}.wc-steward-campaign-heading>button{min-height:40px;background:var(--sw-paper);color:var(--sw-ink);border:1px solid var(--sw-line);border-radius:10px}.wc-steward-intro{background:linear-gradient(120deg,var(--sw-paper),var(--sw-tint))!important;border-color:var(--sw-line)!important;border-left-color:#418264!important;border-radius:18px!important;padding:22px!important}.wc-steward-intro h3{color:var(--sw-ink)!important;font-size:25px!important;line-height:1.25}.wc-steward-intro p{color:var(--sw-muted)!important}.wc-steward-places{gap:14px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.wc-steward-experience .wc-steward-card,.wc-steward-place{border-top-color:var(--sw-line)!important;border-right-color:var(--sw-line)!important;border-bottom-color:var(--sw-line)!important;border-radius:16px!important;padding:17px!important;background:var(--sw-paper)!important;box-shadow:0 4px 12px #183b2b06}.wc-steward-card>div:nth-child(2),.wc-steward-place>div:first-child>div>div:last-child{font-size:12px!important;line-height:1.45!important;color:var(--sw-muted)!important}.wc-steward-card>div:nth-child(3){font-size:13px!important;line-height:1.6!important;color:var(--sw-muted)!important}.wc-steward-card button,.wc-steward-place button{min-height:44px;border-radius:9px!important;font-size:12px!important;line-height:1.45!important}.wc-steward-place>div:first-child{margin-bottom:15px!important}.wc-steward-place>div:first-child>div>div:first-child{font-size:16px!important}.wc-steward-place-scores{gap:7px!important;margin-bottom:14px!important}.wc-steward-place-scores>div{padding:10px 5px!important;border-color:var(--sw-line)!important;border-radius:10px!important;background:var(--sw-tint)!important}.wc-steward-place-scores>div>div:first-child{font-size:11px!important;color:var(--sw-muted)!important}.wc-steward-place-scores>div>div:nth-child(2){font-size:23px!important;line-height:1.4}.wc-steward-place-scores>div>div:last-child{font-size:11px!important;color:var(--sw-muted)!important}.wc-steward-place>div:last-child{gap:7px!important}.wc-steward-difficulty{padding:16px!important;background:var(--sw-paper)!important;border-color:var(--sw-line)!important;border-radius:16px!important}.wc-steward-difficulty button{min-height:75px;border-radius:11px!important}.wc-steward-difficulty button[aria-pressed=true]{background:var(--sw-tint)!important;border-color:#418264!important;color:var(--sw-ink)!important;box-shadow:inset 0 0 0 1px #418264}.wc-steward-difficulty button[aria-pressed=true]>div:last-child{color:var(--sw-muted)!important}.wc-steward-experience .wc-steward-cta{background:linear-gradient(110deg,#1b624d,#125260)!important;border-radius:14px!important;box-shadow:0 8px 20px #1b624d25!important;min-height:54px}.wc-steward-season{background:var(--sw-paper)!important;border-color:var(--sw-line)!important;border-left-color:#418264!important;border-radius:17px!important;padding:16px 18px!important;gap:22px!important}.wc-steward-season>div:not(:last-child){min-width:90px}.wc-steward-season>div:not(:last-child)>div:first-child{color:var(--sw-muted)!important;font-size:12px!important}.wc-steward-season>div:not(:last-child)>div:last-child{font-size:26px!important;color:var(--sw-ink)!important;letter-spacing:-.03em}.wc-steward-season button{min-height:44px;border-radius:10px!important}.wc-steward-season .wc-steward-end-year{background:#195d46!important}.wc-steward-planning-note{border:1px solid var(--sw-line);padding:15px 18px!important}.wc-steward-place button:disabled{opacity:.58}.wc-steward-experience button:focus-visible{outline-offset:3px!important}@media(max-width:640px){.wc-steward-places{grid-template-columns:1fr!important}.wc-steward-experience{border-radius:18px;padding:12px}.wc-steward-campaign-heading h3{font-size:20px}.wc-steward-intro{padding:16px!important}.wc-steward-intro>div:first-child{align-items:flex-start!important}.wc-steward-intro h3{font-size:22px!important}.wc-steward-season{gap:14px!important}.wc-steward-season>div:last-child{width:100%;margin-left:0!important}.wc-steward-season>div:last-child>button{flex:1}.wc-steward-experience .wc-steward-card,.wc-steward-place{padding:14px!important}.wc-steward-place-scores>div>div:nth-child(2){font-size:22px!important}}@media(prefers-reduced-motion:reduce){.wc-steward-card,.wc-steward-cta{transition:none!important;transform:none!important}}@media(forced-colors:active){.wc-steward-experience{background:Canvas;border-color:CanvasText}.wc-steward-experience .wc-steward-cta,.wc-steward-season .wc-steward-end-year{background:Highlight!important;color:HighlightText!important}.wc-steward-difficulty button[aria-pressed=true]{border-color:Highlight!important;box-shadow:none}}.wc-steward-experience button[id^="wc-steward-action-"]{background:#195d46!important;color:#fff!important;border:1px solid #195d46!important}.wc-steward-card>button{color:var(--sw-ink)!important;background:var(--sw-tint)!important;border-color:var(--sw-line)!important}@media(forced-colors:active){.wc-steward-experience button[id^="wc-steward-action-"]{background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important}}'
+                '.wc-steward-experience{padding:clamp(12px,2vw,22px);border:1px solid #c5d7ca;border-radius:24px;background:linear-gradient(145deg,#fafbf5,#edf5ee);box-shadow:0 18px 45px #163c2b0a}.dark .wc-steward-experience,.wc-steward-experience[data-dark=true]{border-color:#36584b;background:linear-gradient(145deg,#102b29,#122c31)}.wc-steward-experience .wc-steward-campaign{max-width:none}.wc-steward-campaign-heading{flex-wrap:wrap!important;gap:10px!important}.wc-steward-campaign-heading h3{font-size:23px;line-height:1.25;letter-spacing:-.025em;color:var(--sw-ink)}.wc-steward-campaign-heading>button{min-height:40px;background:var(--sw-paper);color:var(--sw-ink);border:1px solid var(--sw-line);border-radius:10px}.wc-steward-intro{background:linear-gradient(120deg,var(--sw-paper),var(--sw-tint))!important;border-color:var(--sw-line)!important;border-left-color:#418264!important;border-radius:18px!important;padding:22px!important}.wc-steward-intro h3{color:var(--sw-ink)!important;font-size:25px!important;line-height:1.25}.wc-steward-intro p{color:var(--sw-muted)!important}.wc-steward-places{gap:14px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.wc-steward-experience .wc-steward-card,.wc-steward-place{border-top-color:var(--sw-line)!important;border-right-color:var(--sw-line)!important;border-bottom-color:var(--sw-line)!important;border-radius:16px!important;padding:17px!important;background:var(--sw-paper)!important;box-shadow:0 4px 12px #183b2b06}.wc-steward-card>div:nth-child(2),.wc-steward-place>div:first-child>div>div:last-child{font-size:12px!important;line-height:1.45!important;color:var(--sw-muted)!important}.wc-steward-card>div:nth-child(3){font-size:13px!important;line-height:1.6!important;color:var(--sw-muted)!important}.wc-steward-card button,.wc-steward-place button{min-height:44px;border-radius:9px!important;font-size:12px!important;line-height:1.45!important}.wc-steward-place>div:first-child{margin-bottom:15px!important}.wc-steward-place>div:first-child>div>div:first-child{font-size:16px!important}.wc-steward-place-scores{gap:7px!important;margin-bottom:14px!important}.wc-steward-place-scores>div{padding:10px 5px!important;border-color:var(--sw-line)!important;border-radius:10px!important;background:var(--sw-tint)!important}.wc-steward-place-scores>div>div:first-child{font-size:11px!important;color:var(--sw-muted)!important}.wc-steward-place-scores>div>div:nth-child(2){font-size:23px!important;line-height:1.4}.wc-steward-place-scores>div>div:last-child{font-size:11px!important;color:var(--sw-muted)!important}.wc-steward-place>div:last-child{gap:7px!important}.wc-steward-difficulty{padding:16px!important;background:var(--sw-paper)!important;border-color:var(--sw-line)!important;border-radius:16px!important}.wc-steward-difficulty button{min-height:75px;border-radius:11px!important}.wc-steward-difficulty button[aria-pressed=true]{background:var(--sw-tint)!important;border-color:#418264!important;color:var(--sw-ink)!important;box-shadow:inset 0 0 0 1px #418264}.wc-steward-difficulty button[aria-pressed=true]>div:last-child{color:var(--sw-muted)!important}.wc-steward-experience .wc-steward-cta{background:linear-gradient(110deg,#1b624d,#125260)!important;border-radius:14px!important;box-shadow:0 8px 20px #1b624d25!important;min-height:54px}.wc-steward-season{background:var(--sw-paper)!important;border-color:var(--sw-line)!important;border-left-color:#418264!important;border-radius:17px!important;padding:16px 18px!important;gap:22px!important}.wc-steward-season>div:not(:last-child){min-width:90px}.wc-steward-season>div:not(:last-child)>div:first-child{color:var(--sw-muted)!important;font-size:12px!important}.wc-steward-season>div:not(:last-child)>div:last-child{font-size:26px!important;color:var(--sw-ink)!important;letter-spacing:-.03em}.wc-steward-season button{min-height:44px;border-radius:10px!important}.wc-steward-season .wc-steward-end-year{background:#195d46!important}.wc-steward-planning-note{border:1px solid var(--sw-line);padding:15px 18px!important}.wc-steward-place button:disabled{opacity:.58}.wc-steward-experience button:focus-visible{outline-offset:3px!important}@media(max-width:640px){.wc-steward-places{grid-template-columns:1fr!important}.wc-steward-experience{border-radius:18px;padding:12px}.wc-steward-campaign-heading h3{font-size:20px}.wc-steward-intro{padding:16px!important}.wc-steward-intro>div:first-child{align-items:flex-start!important}.wc-steward-intro h3{font-size:22px!important}.wc-steward-season{gap:14px!important}.wc-steward-season>div:last-child{width:100%;margin-left:0!important}.wc-steward-season>div:last-child>button{flex:1}.wc-steward-experience .wc-steward-card,.wc-steward-place{padding:14px!important}.wc-steward-place-scores>div>div:nth-child(2){font-size:22px!important}}@media(prefers-reduced-motion:reduce){.wc-steward-card,.wc-steward-cta{transition:none!important;transform:none!important}}@media(forced-colors:active){.wc-steward-experience{background:Canvas;border-color:CanvasText}.wc-steward-experience .wc-steward-cta,.wc-steward-season .wc-steward-end-year{background:Highlight!important;color:HighlightText!important}.wc-steward-difficulty button[aria-pressed=true]{border-color:Highlight!important;box-shadow:none}}.wc-steward-experience button[id^="wc-steward-action-"]{background:#195d46!important;color:#fff!important;border:1px solid #195d46!important}.wc-steward-card>button{color:var(--sw-ink)!important;background:var(--sw-tint)!important;border-color:var(--sw-line)!important}@media(forced-colors:active){.wc-steward-experience button[id^="wc-steward-action-"]{background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important}}'
               ),
               h('style', null,
-                '.wc-steward-experience{--sw-paper:#fff;--sw-ink:#173a35;--sw-muted:#475e59;--sw-line:#bfd5ca;--sw-tint:#f0f7ef;--sw-gain:#166534;--sw-loss:#991b1b}.dark .wc-steward-experience{--sw-paper:#112a29;--sw-ink:#ecfdf5;--sw-muted:#b8d2c9;--sw-line:#41645b;--sw-tint:#163932;--sw-gain:#86efac;--sw-loss:#fca5a5}' +
+                '.wc-steward-experience{--sw-paper:#fff;--sw-ink:#173a35;--sw-muted:#475e59;--sw-line:#bfd5ca;--sw-tint:#f0f7ef;--sw-gain:#166534;--sw-loss:#991b1b}.dark .wc-steward-experience,.wc-steward-experience[data-dark=true]{--sw-paper:#112a29;--sw-ink:#ecfdf5;--sw-muted:#b8d2c9;--sw-line:#41645b;--sw-tint:#163932;--sw-gain:#86efac;--sw-loss:#fca5a5}' +
                 '.wc-steward-decision,.wc-steward-ledger{padding:clamp(14px,3vw,24px);border:1px solid var(--sw-line);border-radius:20px;background:linear-gradient(135deg,var(--sw-paper),var(--sw-tint));color:var(--sw-ink);box-shadow:0 12px 32px #143d2910;overflow-wrap:anywhere}.wc-steward-decision{border-top:5px solid #418264}.wc-steward-eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--sw-muted)}.wc-steward-experience h4{font-size:22px;line-height:1.25;margin:6px 0 8px;color:var(--sw-ink)}.wc-steward-decision p,.wc-steward-ledger p,.wc-steward-planning-note p{font-size:13px;line-height:1.6;margin:8px 0;color:var(--sw-muted)}.wc-steward-decision-target{font-weight:700}.wc-steward-preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px;margin:16px 0}.wc-steward-preview-component{border:1px solid var(--sw-line);border-radius:12px;padding:12px;background:var(--sw-paper);font-size:14px}' +
                 '.wc-steward-score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}.wc-steward-score{padding:9px 7px;border-radius:9px;background:var(--sw-tint);min-width:0}.wc-steward-score span,.wc-steward-score strong,.wc-steward-score small{display:block}.wc-steward-score span{font-size:11px;line-height:1.4;color:var(--sw-muted)}.wc-steward-score strong{font-size:18px;margin:5px 0;color:var(--sw-ink);white-space:nowrap}.wc-steward-score small{font-size:11px;color:var(--sw-muted)}.wc-steward-score .is-gain{color:var(--sw-gain)}.wc-steward-score .is-loss{color:var(--sw-loss)}.wc-steward-model-note{font-size:12px!important;padding:10px 12px;border-left:3px solid var(--sw-line);background:var(--sw-paper);border-radius:0 8px 8px 0}' +
                 '.wc-steward-decision-footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;margin-top:16px}.wc-steward-decision-buttons{display:flex;gap:8px;flex-wrap:wrap}.wc-steward-button{min-height:44px;padding:9px 15px;border:1px solid var(--sw-line);border-radius:10px;color:var(--sw-ink);background:var(--sw-paper);font-size:13px;font-weight:750}.wc-steward-button.is-primary{background:#195d46;color:#fff;border-color:#195d46}.wc-steward-button:disabled{opacity:.55;cursor:not-allowed}.wc-steward-experience button:focus-visible,.wc-steward-experience select:focus-visible,.wc-steward-experience [tabindex="-1"]:focus{outline:3px solid #d69e23;outline-offset:4px}.wc-steward-planning-note{padding:12px 16px;border-radius:12px;background:var(--sw-tint);color:var(--sw-ink)}.wc-steward-planning-note strong{font-size:14px}.wc-steward-ledger label{display:block;font-size:12px;font-weight:800;margin-top:12px}.wc-steward-ledger select{width:100%;min-height:44px;border:1px solid var(--sw-line);border-radius:9px;background:var(--sw-paper);color:var(--sw-ink);padding:8px 12px;font-size:14px;margin:5px 0 8px}' +
                 '.wc-steward-stage-list{list-style:none;margin:16px 0;padding:0}.wc-steward-stage-list li{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1.5fr);align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--sw-line)}.wc-steward-stage-name{display:flex;align-items:center;gap:9px;font-size:13px}.wc-steward-stage-name>span{display:grid;place-items:center;flex:0 0 25px;height:25px;border:1px solid var(--sw-line);border-radius:50%;font-size:11px;color:var(--sw-muted)}.wc-steward-stage-values{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--sw-muted)}.wc-steward-stage-values strong{color:var(--sw-ink)}@media(max-width:480px){.wc-steward-stage-list li{grid-template-columns:1fr;gap:8px}.wc-steward-stage-values{padding-left:34px}.wc-steward-score{padding:8px 5px}.wc-steward-score strong{font-size:15px}.wc-steward-score span{font-size:10px}.wc-steward-decision-buttons{width:100%}.wc-steward-decision-buttons button{flex:1}}@media(forced-colors:active){.wc-steward-experience{--sw-paper:Canvas;--sw-ink:CanvasText;--sw-muted:CanvasText;--sw-line:CanvasText;--sw-tint:Canvas;--sw-gain:CanvasText;--sw-loss:CanvasText}.wc-steward-decision,.wc-steward-ledger{background:Canvas}.wc-steward-button.is-primary{background:Highlight;color:HighlightText;border-color:ButtonText}}'
-              ), renderWcModeBar(), renderStewardCampaign());
+              ), renderWcModeBar(), renderStewardCampaign(), renderStewardAbout());
           }
           // === Inquiry widget: precipitation discovery ===
           if (wcMode === 'precipHunt') {
             var iqStored = d.precipHunt || {};
             var iq = Object.assign({}, WC_PRECIP_DEFAULTS, iqStored);
+            // Old or hand-edited saves: the notebook log must be a list of objects, or the notebook crashes.
+            iq.log = Array.isArray(iq.log) ? iq.log.filter(function(entry) { return entry && typeof entry === 'object'; }) : [];
             var precipModel = computeWcPrecipitationModel(iq);
             var precipConfig = precipModel.config;
             var precipViewMode = precipConfig.viewMode === '3d' ? '3d' : '2d';
@@ -8397,8 +9677,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   h('details',null,h('summary',null,__alloT('stem.watercycle.range_fixed_inputs','Conditions held fixed')),h('ul',null,stormVariables.filter(function(spec){return spec.key!==rangeResult.input.key;}).map(function(spec){return h('li',{key:spec.key},spec.label+': '+rangeResult.baseline[spec.key]+(spec.unit||''));}))),
                   h('label',{className:'wc-range-writing',htmlFor:'wcStormRangeExplanation'},__alloT('stem.watercycle.range_explanation','Range explanation'),
                     h('textarea',{id:'wcStormRangeExplanation','aria-label':__alloT('stem.watercycle.range_explanation','Range explanation'),rows:3,maxLength:1200,value:String(rangeRecord.explanation||'').slice(0,1200),onChange:function(event){setStormExperiment({range:Object.assign({},rangeRecord,{explanation:event.target.value})});},placeholder:__alloT('stem.watercycle.range_explanation_hint','Use two sampled values as evidence. What did the model hold fixed? What can this model leave out?')})),
-                  h('div',{className:'wc-storm-actions'},h('button',{type:'button',onClick:downloadStormRange},__alloT('stem.watercycle.range_download','Download range experiment')))),
-                h('p',{className:'wc-storm-experiment-note'},__alloT('stem.watercycle.range_limits','The three-level air column is a qualitative teaching model. Intensity is a relative index, not a measured rainfall rate. Every sample holds storm time fixed.')));
+                  h('div',{className:'wc-storm-actions'},h('button',{type:'button',onClick:downloadStormRange},__alloT('stem.watercycle.range_download','Download range experiment')))));
             }
             function renderStormExperiment() {
               var pair = stormExperiment.a ? window.WaterCyclePrecipitationKernel.experiment(stormExperiment.a, precipConfig) : null;
@@ -8471,8 +9750,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                         h('button', { type: 'button', onClick: function() { downloadStormComparison(saved); } }, __alloT("stem.watercycle.storm_experiment_download", "Download comparison {number}").replace('{number}', saved.id)),
                         h('button', { type: 'button', onClick: function() { setStormExperiment({ saved: stormSavedPairs.filter(function(item) { return item.id !== saved.id; }) }); stormExperimentFocus(); } }, __alloT("stem.watercycle.storm_experiment_remove", "Remove comparison {number}").replace('{number}', saved.id))));
                   })),
-                renderStormRange(),
-                h('p', { className: 'wc-storm-experiment-note' }, __alloT("stem.watercycle.storm_experiment_model_note", "Read these as model experiments. Intensity is a relative 0–100 index, not a measured rainfall rate. The air column uses three temperature levels; real storms vary continuously with height and time.")));
+                renderStormRange());
             }
 
             function setCloudEvidence(pair, field, text) {
@@ -8541,6 +9819,103 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 h('p',{className:'wc-cloud-guide-footnote'},'Height bands vary with latitude and season. Rain type alone does not identify a cloud. ',
                   h('a',{href:'https://cloudatlas.wmo.int/en/clouds-genera.html',target:'_blank',rel:'noopener noreferrer'},'WMO cloud genera'), ' · ',
                   h('a',{href:'https://www.weather.gov/lmk/cloud_classification',target:'_blank',rel:'noopener noreferrer'},'NWS identification guide')));
+            }
+
+            // ── Storm challenges: the student sets the chamber; the verdict and
+            // the hint both come from window.WaterCycleStormChallenges (the model).
+            var stormChallengeCopy = {
+              freezingRain: { title: __alloT('stem.watercycle.storm_ch_frz_title', 'Ice storm'), goal: __alloT('stem.watercycle.storm_ch_frz_goal', 'Make rain that freezes the moment it touches the ground (freezing rain).') },
+              sleet: { title: __alloT('stem.watercycle.storm_ch_sleet_title', 'Ice pellets'), goal: __alloT('stem.watercycle.storm_ch_sleet_goal', 'Make sleet: drops that freeze into ice pellets before they land.') },
+              hail: { title: __alloT('stem.watercycle.storm_ch_hail_title', 'Hail'), goal: __alloT('stem.watercycle.storm_ch_hail_goal', 'Make hail: ice that grows in layers inside a tall storm.') },
+              virga: { title: __alloT('stem.watercycle.storm_ch_virga_title', 'Rain that vanishes'), goal: __alloT('stem.watercycle.storm_ch_virga_goal', 'Make rain that never reaches the ground (virga).') },
+              lightning: { title: __alloT('stem.watercycle.storm_ch_bolt_title', 'Lightning'), goal: __alloT('stem.watercycle.storm_ch_bolt_goal', 'Make a storm that makes lightning.') }
+            };
+            function stormChallengeLabel(key) {
+              if (key === 'stormTime') return __alloT('stem.watercycle.storm_experiment_lifecycle', 'Storm time');
+              var spec = stormVariables.filter(function(item) { return item.key === key; })[0];
+              return spec ? spec.label : key;
+            }
+            function renderStormChallenges() {
+              var SC = window.WaterCycleStormChallenges;
+              if (!SC) return null;
+              var state = iq.stormChallenge && typeof iq.stormChallenge === 'object' ? iq.stormChallenge : {};
+              var solvedMap = state.solved && typeof state.solved === 'object' ? state.solved : {};
+              var picked = SC.challenges.filter(function(c) { return c.id === state.id; })[0] || SC.challenges[0];
+              var copy = stormChallengeCopy[picked.id];
+              var last = state.last && typeof state.last === 'object' && state.last.id === picked.id
+                ? Object.assign({}, state.last, { label: String(state.last.label || ''), solved: state.last.solved === true, usedPreset: state.last.usedPreset === true }) : null;
+              var setupNow = JSON.stringify(window.WaterCyclePrecipitationKernel.setupSnapshot(precipConfig));
+              var solvedCount = SC.challenges.filter(function(c) { return solvedMap[c.id] === true; }).length;
+              function setChallenge(patch) { setIQ({ stormChallenge: Object.assign({}, state, patch) }); }
+              function loadStart() {
+                var start = WC_PRECIP_PRESETS[SC.start];
+                var patch = { preset: 'custom', stormChallenge: Object.assign({}, state, { last: null }) };
+                ['moisture', 'tempC', 'midLevelTempC', 'lowLevelHumidity', 'surfaceTempC', 'wind', 'windDirection', 'updraft', 'cloudDepth', 'terrain']
+                  .forEach(function(key) { patch[key] = start[key]; });
+                patch.stormTime = 52;
+                setIQ(patch);
+                if (typeof announceToSR === 'function') announceToSR(__alloT('stem.watercycle.storm_ch_loaded', 'Starting storm loaded: gentle rain. Change the readings, then check your storm.'));
+              }
+              function check() {
+                var verdict = SC.check(precipConfig, picked.id);
+                var usedPreset = verdict.solved && activePrecipPreset !== 'custom';
+                var hint = verdict.solved ? null : SC.hint(precipConfig, picked.id);
+                var nextSolved = Object.assign({}, solvedMap);
+                var xpMap = Object.assign({}, state.xp || {});
+                var firstSolve = verdict.solved && !usedPreset && xpMap[picked.id] !== true;
+                if (verdict.solved && !usedPreset) nextSolved[picked.id] = true;
+                if (firstSolve) xpMap[picked.id] = true;
+                setChallenge({ id: picked.id, solved: nextSolved, xp: xpMap, last: { id: picked.id, solved: verdict.solved, usedPreset: usedPreset,
+                  visualType: verdict.visualType, label: verdict.displayLabel, description: verdict.model.description,
+                  hintKind: hint ? hint.kind : '', hintKeys: hint ? hint.keys.slice(0, 2) : [], setup: setupNow } });
+                if (firstSolve && typeof awardStemXP === 'function') awardStemXP('waterCycle', 5, 'Storm challenge solved: ' + picked.id);
+                if (typeof announceToSR === 'function') announceToSR(verdict.solved && !usedPreset
+                  ? __alloT('stem.watercycle.storm_ch_solved_sr', 'Solved. The model says: {label}.').replace('{label}', verdict.displayLabel)
+                  : usedPreset ? __alloT('stem.watercycle.storm_ch_model_says', 'The model says: {label}.').replace('{label}', verdict.displayLabel) + ' '
+                    + __alloT('stem.watercycle.storm_ch_preset', 'You loaded a ready-made example. Build this storm with the sliders yourself to solve it.')
+                  : __alloT('stem.watercycle.storm_ch_notyet_sr', 'Not yet. The model says: {label}.').replace('{label}', verdict.displayLabel));
+              }
+              function hintText(item) {
+                var labels = (Array.isArray(item.hintKeys) ? item.hintKeys : []).map(stormChallengeLabel);
+                if (item.hintKind === 'one') return labels.length > 1
+                  ? __alloT('stem.watercycle.storm_ch_hint_one_or', 'Hint: one reading is enough. Try changing the {a} or the {b}.').replace('{a}', labels[0]).replace('{b}', labels[1])
+                  : __alloT('stem.watercycle.storm_ch_hint_one', 'Hint: one reading is enough. Try changing the {a}.').replace('{a}', labels[0]);
+                if (item.hintKind === 'two') return __alloT('stem.watercycle.storm_ch_hint_two', 'Hint: change two readings together: the {a} and the {b}.').replace('{a}', labels[0]).replace('{b}', labels[1]);
+                if (labels.length) return __alloT('stem.watercycle.storm_ch_hint_far', 'Hint: this takes several changes. Start with the {a}: it is the farthest from a storm that works.').replace('{a}', labels[0]);
+                return __alloT('stem.watercycle.storm_ch_hint_many', 'Hint: this takes several changes. Read what the chamber says is happening now, and change one reading at a time.');
+              }
+              return h('section', { id: 'wcStormChallenges', className: 'wc-storm-ch', 'data-challenge': picked.id, 'aria-labelledby': 'wcStormChallengesTitle' },
+                h('style', null, '.wc-storm-ch{margin:0 0 12px;padding:12px 14px;border:2px solid var(--storm-accent,#176b6e);border-radius:14px;background:var(--storm-card,#fff);color:var(--storm-ink,#173c45);font-size:13px;line-height:1.5}.wc-storm-ch-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.wc-storm-ch h4{margin:0;font-size:16px;font-weight:850;color:var(--storm-ink,#173c45)}.wc-storm-ch-head span{font-size:12px;font-weight:750;color:var(--storm-muted,#48656c)}.wc-storm-ch-picks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.wc-storm-ch-picks button,.wc-storm-ch .wc-precip-btn{min-height:44px;padding:8px 12px;border:1px solid var(--storm-line,#bfd3cf);border-radius:999px;background:var(--storm-paper,#f8faf5);color:var(--storm-ink,#173c45);font:inherit;font-size:12px;font-weight:750;cursor:pointer}.wc-storm-ch .wc-precip-btn{border-radius:10px}.wc-storm-ch-picks button[aria-pressed=true]{border:2px solid var(--storm-accent,#176b6e);background:var(--storm-tint,#edf5f3)}.wc-storm-ch .wc-precip-btn.is-primary{background:var(--storm-accent,#176b6e);border-color:var(--storm-accent,#176b6e);color:#fff}.wc-storm-ch :is(button,a):focus-visible{outline:3px solid var(--storm-accent,#176b6e);outline-offset:2px}.wc-storm-ch p{margin:6px 0}.wc-storm-ch-goal{font-weight:750}.wc-storm-ch-hook{color:var(--storm-muted,#48656c);font-size:12px}.wc-storm-ch-hook a{color:inherit;text-decoration:underline}.wc-storm-ch-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wc-storm-ch-verdict:not(:empty){display:grid;gap:4px;margin-top:10px;padding:10px;border-left:4px solid var(--storm-accent,#176b6e);border-radius:8px;background:var(--storm-tint,#edf5f3)}.wc-storm-ch-verdict[data-result=not-yet]{border-left-style:dashed}.wc-storm-ch-verdict small{color:var(--storm-muted,#48656c)}.wc-storm-ch-hint{font-weight:700}.theme-contrast .wc-storm-ch,.theme-contrast .wc-storm-ch :is(button,.wc-precip-btn,.wc-storm-ch-verdict){background:#000;color:#ffff00;border-color:#ffff00}.theme-contrast .wc-storm-ch :is(h4,span,small,p,a){color:#ffff00}.theme-contrast .wc-storm-ch .wc-precip-btn.is-primary,.theme-contrast .wc-storm-ch-picks button[aria-pressed=true]{background:#ffff00;color:#000}.theme-contrast .wc-storm-ch-picks button[aria-pressed=true] span{color:#000}@media(forced-colors:active){.wc-storm-ch .wc-precip-btn.is-primary,.wc-storm-ch-picks button[aria-pressed=true]{background:Highlight;color:HighlightText}}'),
+                h('div', { className: 'wc-storm-ch-head' },
+                  h('h4', { id: 'wcStormChallengesTitle' }, __alloT('stem.watercycle.storm_ch_title', 'Storm challenges')),
+                  h('span', null, __alloT('stem.watercycle.storm_ch_score', '{n} of {total} solved').replace('{n}', solvedCount).replace('{total}', SC.challenges.length))),
+                h('div', { className: 'wc-storm-ch-picks', role: 'group', 'aria-label': __alloT('stem.watercycle.storm_ch_pick', 'Pick a challenge') },
+                  SC.challenges.map(function(c) {
+                    return h('button', { key: c.id, type: 'button', 'aria-pressed': c.id === picked.id, 'data-solved': String(solvedMap[c.id] === true),
+                      onClick: function() { setChallenge({ id: c.id }); } },
+                      solvedMap[c.id] === true && h('span', { 'aria-hidden': 'true' }, '✓ '),
+                      stormChallengeCopy[c.id].title,
+                      solvedMap[c.id] === true && h('span', { className: 'sr-only' }, ' ' + __alloT('stem.watercycle.storm_ch_done', '(solved)')));
+                  })),
+                h('p', { className: 'wc-storm-ch-goal' }, copy.goal),
+                // Source: NWS Service Assessment "The Ice Storm and Flood of January 1998" (June 1998),
+                // https://www.weather.gov/media/publications/assessments/iceflood.pdf (GYX office section, App. A).
+                picked.id === 'freezingRain' && h('p', { className: 'wc-storm-ch-hook' },
+                  __alloT('stem.watercycle.storm_ch_frz_hook', 'Real storm: on January 7-9, 1998, warm, wet air rode up over cold air near the ground. About two inches of ice coated everything outdoors across central and southern Maine, and 80% of people in Maine lost power.') + ' ',
+                  h('a', { href: 'https://www.weather.gov/media/publications/assessments/iceflood.pdf', target: '_blank', rel: 'noopener noreferrer' },
+                    __alloT('stem.watercycle.storm_ch_frz_source', 'National Weather Service report'))),
+                h('div', { className: 'wc-storm-ch-actions' },
+                  h('button', { type: 'button', className: 'wc-precip-btn', onClick: loadStart }, __alloT('stem.watercycle.storm_ch_start', 'Load starting storm')),
+                  h('button', { type: 'button', className: 'wc-precip-btn is-primary', onClick: check }, __alloT('stem.watercycle.storm_ch_check', 'Check my storm'))),
+                h('div', { className: 'wc-storm-ch-verdict', role: 'status', 'aria-live': 'polite', 'data-result': last ? (last.solved && !last.usedPreset ? 'solved' : 'not-yet') : 'none' },
+                  last && h('strong', null, last.solved && !last.usedPreset
+                    ? __alloT('stem.watercycle.storm_ch_solved', 'Solved! The model says: {label}.').replace('{label}', last.label)
+                    : last.solved ? __alloT('stem.watercycle.storm_ch_model_says', 'The model says: {label}.').replace('{label}', last.label)
+                    : __alloT('stem.watercycle.storm_ch_notyet', 'Not yet. The model says: {label}.').replace('{label}', last.label)),
+                  last && h('span', null, String(last.description || '')),
+                  last && last.usedPreset && h('span', null, __alloT('stem.watercycle.storm_ch_preset', 'You loaded a ready-made example. Build this storm with the sliders yourself to solve it.')),
+                  last && !last.solved && h('span', { className: 'wc-storm-ch-hint' }, hintText(last)),
+                  last && last.setup !== setupNow && h('small', null, __alloT('stem.watercycle.storm_ch_changed', 'You changed the chamber since this check.'))));
             }
 
             function setPrecipControl(key, value) {
@@ -14311,7 +15686,6 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 airProfile.touches.length > 0 && h('p', { className: 'wc-air-zero-note' },
                   'At 0\u00B0C: ' + airProfile.touches.map(function(touch) { return touch.label; }).join(', ') + '. The plotted air does not pass from one side of 0\u00B0C to the other there.'),
                 airProfile.zeroBands.length > 0 && h('p', { className: 'wc-air-zero-note' }, 'The highlighted part of the line stays at 0\u00B0C between the sampled levels.'),
-                h('p', { className: 'wc-precip-profile-hint' }, 'These markers describe air temperature. A particle does not necessarily melt or freeze as soon as it crosses 0\u00B0C. The chamber uses schematic transition bands. Positions do not measure altitude or fall time.'),
                 (precipModel.visualType === 'sleet' || precipModel.visualType === 'freezing-rain') && h('p', { className: 'wc-precip-profile-verdict', 'data-cold-layer-outcome': precipModel.visualType },
                   h('strong', null, precipModel.visualType === 'sleet' ? 'Modeled arrival: ice pellets. ' : 'Modeled arrival: supercooled liquid. '),
                   precipModel.visualType === 'sleet' ? 'The illustrated drop freezes in the air before reaching the surface.' : 'The drop reaches a cold surface as liquid, where it can form an ice coating.'),
@@ -14966,7 +16340,69 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     h('p', null, 'Explore a thunderstorm setup at its mature stage to create electrical activity. The timing comparison will appear when the model supports lightning.')));
             }
             var thunderMeasure = renderThunderMeasurement();
-            return h('section', { className: 'wc-precip-lab', role: 'region', 'aria-labelledby': 'wcPrecipLabTitle',
+            // DOM order is chamber, controls, readings, so a phone shows the sliders right under the storm;
+            // wide screens place the controls in the right column with grid placement (WC_PRECIP_ORDER_STYLE).
+            function openStormInvestigate() {
+              var panel = document.getElementById('wcStormInvestigate');
+              if (panel && !panel.open) panel.open = true;
+              if (iq.investigateOpen !== true) setIQ({ investigateOpen: true });
+            }
+            var wcPrecipControlsNode = h('div', { className: 'wc-precip-controls', 'aria-label': __alloT('stem.watercycle.a11y_precipitation_controls', 'Precipitation controls') },
+                  renderStormChallenges(),
+                  h('div', { className: 'wc-precip-control-group' },
+                    h('span', { className: 'wc-precip-control-title' }, 'Cloud engine'), cloudSliders.map(precipSlider)),
+                  h('div', { className: 'wc-precip-control-group' },
+                    h('span', { className: 'wc-precip-control-title' }, 'Vertical temperature profile'),
+                    renderPrecipTemperatureProfile(),
+                    renderThermalLayerInspector(),
+                    temperatureProfileSliders.map(precipSlider),
+                    h('span', { className: 'wc-precip-control-title', style: { marginTop: 10 } }, 'Fall survival'),
+                    survivalSliders.map(precipSlider)),
+                  h('div', { className: 'wc-precip-control-group' },
+                    h('label', { className: 'wc-precip-control-title', htmlFor: 'wcPrecipPreset' }, 'Scenario preset'),
+                    h('select', { id: 'wcPrecipPreset', className: 'wc-precip-preset', value: activePrecipPreset,
+                      onChange: function(event) { applyPrecipPreset(event.target.value); }, 'aria-describedby': 'wcPrecipPresetFocus' },
+                      h('option', { value: 'custom' }, 'Custom setup'),
+                      Object.keys(WC_PRECIP_PRESETS).map(function(presetId) {
+                        return h('option', { key: presetId, value: presetId }, WC_PRECIP_PRESETS[presetId].label);
+                      })
+                    ),
+                    h('p', { id: 'wcPrecipPresetFocus', className: 'wc-precip-model-note' },
+                      activePrecipPreset === 'custom' ? 'Tune one control at a time and compare what changes.' : WC_PRECIP_PRESETS[activePrecipPreset].focus),
+                    precipSlider({ key: 'wind', label: 'Horizontal wind / drift', min: 0, max: 40, step: 1,
+                      format: function(value) { return value.toFixed(0) + ' m/s'; },
+                      aria: function(value) { return value.toFixed(0) + ' meters per second horizontal wind'; } }),
+                    h('div', { className: 'wc-precip-select-grid' },
+                      h('label', { htmlFor: 'wcPrecipTerrain' }, 'Terrain',
+                        h('select', { id: 'wcPrecipTerrain', value: precipConfig.terrain,
+                          onChange: function(event) { setPrecipControl('terrain', event.target.value); } },
+                          h('option', { value: 'plains' }, 'Open plains'),
+                          h('option', { value: 'mountains' }, 'Mountain ridge'),
+                          h('option', { value: 'coast' }, 'Coastline'))),
+                      h('label', { htmlFor: 'wcPrecipWindDirection' }, 'Wind direction',
+                        h('select', { id: 'wcPrecipWindDirection', value: precipConfig.windDirection,
+                          onChange: function(event) { setPrecipControl('windDirection', event.target.value); } },
+                          h('option', { value: 'east' }, 'West to east'),
+                          h('option', { value: 'west' }, 'East to west')))
+                    ),
+                    precipSlider({ key: 'stormDistanceKm', label: 'Lightning distance', min: 0.5, max: 20, step: 0.5,
+                      format: function(value) { return value.toFixed(1) + ' km'; },
+                      aria: function(value) { return value.toFixed(1) + ' kilometres from the storm'; }}),
+                    h('label', { className: 'wc-precip-switch', htmlFor: 'wcPrecipSound' },
+                      h('input', { id: 'wcPrecipSound', type: 'checkbox', checked: precipConfig.soundEnabled,
+                        onChange: function(event) { setIQ({ soundEnabled: event.target.checked }); } }),
+                      h('span', null, 'Play optional thunder after each eligible flash')),
+                    h('label', { className: 'wc-precip-switch', htmlFor: 'wcPrecipAirflow' },
+                      h('input', { id: 'wcPrecipAirflow', type: 'checkbox', checked: precipConfig.showAirflow,
+                        onChange: function(event) { setIQ({ showAirflow: event.target.checked }); } }),
+                      h('span', null, 'Show wind and updraft pathways')),                    h('label', { className: 'wc-precip-switch', htmlFor: 'wcPrecipStormAnatomy' },
+                      h('input', { id: 'wcPrecipStormAnatomy', type: 'checkbox', checked: precipConfig.showStormAnatomy,
+                        onChange: function(event) { setIQ({ showStormAnatomy: event.target.checked }); } }),
+                      h('span', null, 'Show charge, lightning pathway, and thunder wavefront')),
+                    h('button', { type: 'button', className: 'wc-precip-btn', onClick: resetPrecipLab }, '\u21BA Reset lab')
+                  )
+                );
+            return wcDarkScope(h('section', { className: 'wc-precip-lab', role: 'region', 'aria-labelledby': 'wcPrecipLabTitle',
               'data-precipitation-kind': precipModel.visualType,
               'data-precipitation-reach': precipModel.reachesGround ? 'ground' : 'aloft',
               'data-precipitation-view': precipViewMode,
@@ -14984,8 +16420,8 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   h('p', null, t('stem.watercycle.build_a_cloud_shape_the_temperature', 'Build a cloud, shape the temperature profile, and watch water reach the surface as rain, snow, wintry mix, freezing rain, hail, or virga.'))
                 ),
                 h('div', { className: 'wc-precip-head-actions' },
-                  h('button', { type: 'button', className: 'wc-precip-btn', onClick: function() { stormExperimentFocus(); } }, __alloT('stem.watercycle.storm_experiment_open', 'Compare two setups')),
-                  h('button',{type:'button',className:'wc-precip-btn',onClick:function(){var panel=document.getElementById('wcStormSweep');if(panel)panel.open=true;stormExperimentFocus('wcStormSweepTitle');}},__alloT('stem.watercycle.range_jump','Test a range')),
+                  h('button', { type: 'button', className: 'wc-precip-btn', 'aria-controls': 'wcStormInvestigate', onClick: function() { openStormInvestigate(); stormExperimentFocus(); } }, __alloT('stem.watercycle.storm_experiment_open', 'Compare two setups')),
+                  h('button',{type:'button',className:'wc-precip-btn','aria-controls':'wcStormInvestigate',onClick:function(){openStormInvestigate();var panel=document.getElementById('wcStormSweep');if(panel)panel.open=true;stormExperimentFocus('wcStormSweepTitle');}},__alloT('stem.watercycle.range_jump','Test a range')),
                   h('div', { className: 'wc-precip-view-toggle', role: 'group', 'aria-label': t('stem.watercycle.precipitation_lab_visual_mode', 'Precipitation lab visual mode') },
                     h('button', { type: 'button', className: 'wc-precip-view-choice', 'aria-pressed': precipViewMode === '2d',
                       onClick: function() { setPrecipViewMode('2d'); } }, t('stem.watercycle.two_d_chamber', '2D chamber')),
@@ -14997,7 +16433,8 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 )
               ),
               h('div', { className: 'wc-precip-layout' },
-                h('div', { className: 'wc-precip-visual', 'data-wc-storm-readout-theme': isContrast ? 'contrast' : isDark ? 'dark' : 'light' },
+                h('style', null, WC_PRECIP_ORDER_STYLE),
+                h('div', { className: 'wc-precip-visual wc-precip-visual-top', 'data-wc-storm-readout-theme': isContrast ? 'contrast' : isDark ? 'dark' : 'light' },
                   h('div', { className: 'wc-precip-chamber',
                     'data-immersive': precipViewMode === '3d' && precipConfig.cameraFocus === 'immersive',
                     'data-precipitation-kind': precipModel.visualType,
@@ -15048,7 +16485,6 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                           }},action[1]);
                         })),
                       h('p',null,precipConfig.cameraFocus === 'immersive' ? 'Drag to look around. Focus the scene, then use W A S D to move, arrows to look, and Q / E to change height. Touch users can use the buttons.' : 'Drag to orbit, scroll to zoom, or select Inside the storm to move through the environment.'),
-                      h('p',null,'The track control steers an illustrative weather column; it is not a forecast track. Wetness, tree movement, and waves are qualitative effects.'),
                       h('button',{type:'button',onClick:function(event){
                         var chamber=event.currentTarget.closest('.wc-precip-chamber');
                         if(chamber && typeof window.__alloStemFS==='function'){window.__alloStemFS(chamber);return;}
@@ -15137,8 +16573,34 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                         onClick: function() { if (!precipMotionReduced) setIQ({ paused: !precipConfig.paused }); } },
                         precipMotionReduced ? 'Static' : (precipConfig.paused ? 'Resume' : 'Pause'))
                     )
-                  ),
+                  )),
+                wcPrecipControlsNode,
+                h('div', { className: 'wc-precip-visual wc-precip-visual-rest', 'data-wc-storm-readout-theme': isContrast ? 'contrast' : isDark ? 'dark' : 'light' },
                   h('style', null, WC_CLOUD_GROWTH_READING_STYLE),
+                  h('div', { className: 'wc-precip-result', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
+                    h('div', { className: 'wc-precip-result-top' },
+                      h('strong', { className: 'wc-precip-result-label' }, precipModel.displayLabel),
+                      h('span', { className: 'wc-precip-result-badge' }, precipModel.formationLabel)),
+                    h('p', null, precipModel.description),
+                    h('p', { className: 'wc-precip-causal' }, precipModel.causalExplanation)
+                  ),
+                  h('div', { className: 'wc-precip-metrics', 'aria-label': __alloT('stem.watercycle.a11y_precipitation_model_readouts', 'Precipitation model readouts') },
+                    h('div', { className: 'wc-precip-metric' }, h('span', null, 'Particle growth'), h('strong', null, precipModel.growthIndex + '/100')),
+                    h('div', { className: 'wc-precip-metric' }, h('span', null, 'Cloud phase'), h('strong', null, precipModel.cloudPhase)),
+                    h('div', { className: 'wc-precip-metric' }, h('span', null, 'Air-temperature path'), h('strong', null, precipAirProfile.summary)),
+                    h('div', { className: 'wc-precip-metric' }, h('span', null, 'Fall path'), h('strong', null, precipModel.phasePathLabel)),
+                    h('div', { className: 'wc-precip-metric' }, h('span', null, 'Electrical activity'), h('strong', null,
+                      precipModel.lightningEligible ? 'Lightning favored \u00B7 ' + precipModel.electrificationIndex + '/100' : precipModel.electrificationIndex + '/100')),
+                    h('div', { className: 'wc-precip-metric' }, h('span', null, 'Terrain effect'), h('strong', null,
+                      precipConfig.terrain === 'mountains'
+                        ? (precipConfig.windDirection !== 'calm' && precipConfig.wind >= 2 ? 'Windward lift ' + precipModel.terrainLift + '/100 - rain shadow' : 'Mountain terrain - calm air')
+                        : precipConfig.terrain === 'coast' ? 'Coastal moisture feed' : 'Flat terrain'))
+                  ),
+                  // Round 4b: the long reading panels sit behind one disclosure (remembered; opens itself for a lightning study).
+                  h('details', { className: 'wc-precip-more', 'data-wc-precip-more': 'true', open: iq.readingsOpen === true || !!lightningStudyActive,
+                    onToggle: function(e) { var o = !!e.currentTarget.open; if (o !== (iq.readingsOpen === true)) setIQ({ readingsOpen: o }); } },
+                  h('summary', null, __alloT('stem.watercycle.storm_more', 'Look closer: drop growth, storm life cycle, ground effects, and lightning')),
+                  h('style', null, WC_PRECIP_MORE_STYLE),
                   (precipViewMode === '2d' || precipConfig.cameraFocus === 'cloud') && wcCloudGrowthSequence(h, precipConfig.tempC),
                   h('details', { className: 'wc-precip-science-details' },
                     h('summary', null, 'How to read this chamber'),
@@ -15204,82 +16666,14 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       : precipModel.thunder.soundEnabled
                         ? h('span', null, 'Sound is enabled; the rumble is scheduled after the modeled delay.')
                         : h('span', null, 'Sound is muted; follow the captioned delay to observe the same idea.'),
-                    thunderMeasure),
-                  h('div', { className: 'wc-precip-result', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
-                    h('div', { className: 'wc-precip-result-top' },
-                      h('strong', { className: 'wc-precip-result-label' }, precipModel.displayLabel),
-                      h('span', { className: 'wc-precip-result-badge' }, precipModel.formationLabel)),
-                    h('p', null, precipModel.description),
-                    h('p', { className: 'wc-precip-causal' }, precipModel.causalExplanation)
-                  ),
-                  h('div', { className: 'wc-precip-metrics', 'aria-label': __alloT('stem.watercycle.a11y_precipitation_model_readouts', 'Precipitation model readouts') },
-                    h('div', { className: 'wc-precip-metric' }, h('span', null, 'Particle growth'), h('strong', null, precipModel.growthIndex + '/100')),
-                    h('div', { className: 'wc-precip-metric' }, h('span', null, 'Cloud phase'), h('strong', null, precipModel.cloudPhase)),
-                    h('div', { className: 'wc-precip-metric' }, h('span', null, 'Air-temperature path'), h('strong', null, precipAirProfile.summary)),
-                    h('div', { className: 'wc-precip-metric' }, h('span', null, 'Fall path'), h('strong', null, precipModel.phasePathLabel)),
-                    h('div', { className: 'wc-precip-metric' }, h('span', null, 'Electrical activity'), h('strong', null,
-                      precipModel.lightningEligible ? 'Lightning favored \u00B7 ' + precipModel.electrificationIndex + '/100' : precipModel.electrificationIndex + '/100')),
-                    h('div', { className: 'wc-precip-metric' }, h('span', null, 'Terrain effect'), h('strong', null,
-                      precipConfig.terrain === 'mountains'
-                        ? (precipConfig.windDirection !== 'calm' && precipConfig.wind >= 2 ? 'Windward lift ' + precipModel.terrainLift + '/100 - rain shadow' : 'Mountain terrain - calm air')
-                        : precipConfig.terrain === 'coast' ? 'Coastal moisture feed' : 'Flat terrain'))
-                  )
-                ),
-                h('div', { className: 'wc-precip-controls', 'aria-label': __alloT('stem.watercycle.a11y_precipitation_controls', 'Precipitation controls') },
-                  h('div', { className: 'wc-precip-control-group' },
-                    h('span', { className: 'wc-precip-control-title' }, 'Cloud engine'), cloudSliders.map(precipSlider)),
-                  h('div', { className: 'wc-precip-control-group' },
-                    h('span', { className: 'wc-precip-control-title' }, 'Vertical temperature profile'),
-                    renderPrecipTemperatureProfile(),
-                    renderThermalLayerInspector(),
-                    temperatureProfileSliders.map(precipSlider),
-                    h('span', { className: 'wc-precip-control-title', style: { marginTop: 10 } }, 'Fall survival'),
-                    survivalSliders.map(precipSlider)),
-                  h('div', { className: 'wc-precip-control-group' },
-                    h('label', { className: 'wc-precip-control-title', htmlFor: 'wcPrecipPreset' }, 'Scenario preset'),
-                    h('select', { id: 'wcPrecipPreset', className: 'wc-precip-preset', value: activePrecipPreset,
-                      onChange: function(event) { applyPrecipPreset(event.target.value); }, 'aria-describedby': 'wcPrecipPresetFocus' },
-                      h('option', { value: 'custom' }, 'Custom setup'),
-                      Object.keys(WC_PRECIP_PRESETS).map(function(presetId) {
-                        return h('option', { key: presetId, value: presetId }, WC_PRECIP_PRESETS[presetId].label);
-                      })
-                    ),
-                    h('p', { id: 'wcPrecipPresetFocus', className: 'wc-precip-model-note' },
-                      activePrecipPreset === 'custom' ? 'Tune one control at a time and compare what changes.' : WC_PRECIP_PRESETS[activePrecipPreset].focus),
-                    precipSlider({ key: 'wind', label: 'Horizontal wind / drift', min: 0, max: 40, step: 1,
-                      format: function(value) { return value.toFixed(0) + ' m/s'; },
-                      aria: function(value) { return value.toFixed(0) + ' meters per second horizontal wind'; } }),
-                    h('div', { className: 'wc-precip-select-grid' },
-                      h('label', { htmlFor: 'wcPrecipTerrain' }, 'Terrain',
-                        h('select', { id: 'wcPrecipTerrain', value: precipConfig.terrain,
-                          onChange: function(event) { setPrecipControl('terrain', event.target.value); } },
-                          h('option', { value: 'plains' }, 'Open plains'),
-                          h('option', { value: 'mountains' }, 'Mountain ridge'),
-                          h('option', { value: 'coast' }, 'Coastline'))),
-                      h('label', { htmlFor: 'wcPrecipWindDirection' }, 'Wind direction',
-                        h('select', { id: 'wcPrecipWindDirection', value: precipConfig.windDirection,
-                          onChange: function(event) { setPrecipControl('windDirection', event.target.value); } },
-                          h('option', { value: 'east' }, 'West to east'),
-                          h('option', { value: 'west' }, 'East to west')))
-                    ),
-                    precipSlider({ key: 'stormDistanceKm', label: 'Lightning distance', min: 0.5, max: 20, step: 0.5,
-                      format: function(value) { return value.toFixed(1) + ' km'; },
-                      aria: function(value) { return value.toFixed(1) + ' kilometres from the storm'; }}),
-                    h('label', { className: 'wc-precip-switch', htmlFor: 'wcPrecipSound' },
-                      h('input', { id: 'wcPrecipSound', type: 'checkbox', checked: precipConfig.soundEnabled,
-                        onChange: function(event) { setIQ({ soundEnabled: event.target.checked }); } }),
-                      h('span', null, 'Play optional thunder after each eligible flash')),
-                    h('label', { className: 'wc-precip-switch', htmlFor: 'wcPrecipAirflow' },
-                      h('input', { id: 'wcPrecipAirflow', type: 'checkbox', checked: precipConfig.showAirflow,
-                        onChange: function(event) { setIQ({ showAirflow: event.target.checked }); } }),
-                      h('span', null, 'Show wind and updraft pathways')),                    h('label', { className: 'wc-precip-switch', htmlFor: 'wcPrecipStormAnatomy' },
-                      h('input', { id: 'wcPrecipStormAnatomy', type: 'checkbox', checked: precipConfig.showStormAnatomy,
-                        onChange: function(event) { setIQ({ showStormAnatomy: event.target.checked }); } }),
-                      h('span', null, 'Show charge, lightning pathway, and thunder wavefront')),
-                    h('button', { type: 'button', className: 'wc-precip-btn', onClick: resetPrecipLab }, '\u21BA Reset lab')
-                  )
+                    thunderMeasure))
                 )
               ),
+              // Round 5: the experiment bench and the notebook sit behind one remembered disclosure.
+              h('details', { id: 'wcStormInvestigate', className: 'wc-storm-investigate', 'data-wc-storm-investigate': 'true', open: iq.investigateOpen === true,
+                onToggle: function(e) { var o = !!e.currentTarget.open; if (o !== (iq.investigateOpen === true)) setIQ({ investigateOpen: o }); } },
+              h('summary', null, __alloT('stem.watercycle.storm_investigate', 'Investigate: compare two storms, test a range, keep a notebook')),
+              h('style', null, WC_STORM_INVESTIGATE_STYLE),
               renderStormExperiment(),
               h('details', { className: 'wc-precip-notebook' },
                 h('summary', null, 'Investigation notebook \u00B7 ' + (iq.log || []).length + ' observations'),
@@ -15330,10 +16724,19 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       placeholder: __alloT('stem.watercycle.use_moisture_lift_lower_air_humidity_and_tem','Use moisture, lift, lower-air humidity, and temperature in your explanation.') })
                   )
                 )
-              ),
-              h('p', { className: 'wc-precip-model-note', role: 'note' },
-                'Qualitative teaching model, not a weather measurement or forecast. Real precipitation depends on the full vertical temperature and humidity profile, cloud nuclei, and storm dynamics. The 3D view uses illustrative scale.')
-            );
+              )),
+              // One "About this model" note for Storm Lab: the caveats that used
+              // to repeat on several panels, kept verbatim, in one place.
+              h('details', { className: 'wc-about-model', id: 'wcPrecipAboutModel' },
+                h('summary', null, __alloT('stem.watercycle.about_this_model', 'About this model')),
+                h('style', null, '.wc-about-model{margin-top:12px;padding:0 14px;border:1px solid var(--storm-line,#bfd3cf);border-radius:12px;background:var(--storm-card,#fff);color:var(--storm-ink,#173c45)}.wc-about-model>summary{min-height:44px;padding:12px 2px;cursor:pointer;font-weight:800}.wc-about-model>summary:focus-visible{outline:3px solid var(--storm-accent,#176b6e);outline-offset:2px;border-radius:6px}.wc-about-model[open]{padding-bottom:10px}.wc-about-model p{font-size:13px;line-height:1.55;margin:6px 0}.theme-contrast .wc-about-model{background:#000;color:#ffff00;border-color:#ffff00}'),
+                h('p', { className: 'wc-precip-model-note', role: 'note' },
+                  'Qualitative teaching model, not a weather measurement or forecast. Real precipitation depends on the full vertical temperature and humidity profile, cloud nuclei, and storm dynamics. The 3D view uses illustrative scale.'),
+                h('p', { className: 'wc-precip-model-note wc-precip-profile-hint' }, 'These markers describe air temperature. A particle does not necessarily melt or freeze as soon as it crosses 0\u00B0C. The chamber uses schematic transition bands. Positions do not measure altitude or fall time.'),
+                h('p', { className: 'wc-storm-experiment-note' }, __alloT("stem.watercycle.storm_experiment_model_note", "Read these as model experiments. Intensity is a relative 0–100 index, not a measured rainfall rate. The air column uses three temperature levels; real storms vary continuously with height and time.")),
+                h('p', { className: 'wc-storm-experiment-note' }, __alloT('stem.watercycle.range_limits', 'The three-level air column is a qualitative teaching model. Intensity is a relative index, not a measured rainfall rate. Every sample holds storm time fixed.')),
+                h('p', null, 'The track control steers an illustrative weather column; it is not a forecast track. Wetness, tree movement, and waves are qualitative effects.'))
+            ));
           }
           // ═══ GRADE BAND HELPER ═══
           var GRADE_BANDS = ['K-2', '3-5', '6-8', '9-12'];
@@ -15413,6 +16816,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
           // six stage names rather than a second list that can drift.
           var _lastWcPilotCanvas = null;
           var _wcPilotNotebookLastAutosaveAt = 0;
+          var _wcPilotMissionXp = {};
           // ══════════════════════════════════════════════════════════════════
           //  BE THE WATER - the piloted 3D world
           //  ----------------------------------------------------------------
@@ -17575,7 +18979,10 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             var evapWispMat = typeof THREE.ShaderMaterial === 'function' ? new THREE.ShaderMaterial({
               uniforms: evapWispUniforms,
               transparent: true, depthWrite: false, side: THREE.DoubleSide,
-              blending: THREE.AdditiveBlending, fog: true,
+              // No `fog: true`: this shader has no fog chunks, and three r128
+              // then reads fogColor.value from uniforms that do not exist and
+              // throws inside renderer.render on every frame.
+              blending: THREE.AdditiveBlending,
               vertexShader: [
                 'uniform float uTime; varying vec2 vWispUv; varying float vWispPhase;',
                 'void main(){',
@@ -24269,7 +25676,11 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 var wc = prev.waterCycle || {};
                 var cur = wc.pilot || {};
                 var prevSnap = cur.snapshot;
-                var missionUpdate = WCPK.advanceMission(cur.mission, prevSnap, next);
+                // A mission picked on the board starts at ITS checkpoint's
+                // restore frame, so no earlier change can count toward it.
+                var pendingMissionStart = !!(cur.pendingMission && WCPK.missions[cur.pendingMission] && next.reason === 'restore');
+                var missionUpdate = pendingMissionStart ? WCPK.startMission(cur.pendingMission, next)
+                  : WCPK.advanceMission(cur.mission, prevSnap, next);
                 autosavePilotNotebook(wc, cur, next, next.reason || 'checkpoint', next.reason === 'pagehide');
                 // A checkpoint, reset, or scenario selection must publish its
                 // exact reading even when it falls within the live HUD throttle.
@@ -24311,13 +25722,32 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 };
                 if (['reset', 'restore', 'scenario'].indexOf(next.reason) >= 0) {
                   patch.pilot.reviewChange = null; patch.pilot.reviewReturnId = ''; patch.pilot.noticeChangeId = '';
-                  patch.pilot.lastCycle = null;
+                  patch.pilot.lastCycle = null; patch.pilot.pendingMission = ''; patch.pilot.missionCelebrate = '';
+                }
+                if (pendingMissionStart) {
+                  patch.pilot.landingGoal = WCPK.missions[missionUpdate.id].surface || cur.landingGoal;
+                  patch.pilot.missionJourney = WCPK.missionJourneyStart(missionUpdate);
+                }
+                // Log every live change of an attempt (bounded) for the win card's energy story.
+                if (WCPK.isLiveTransition(prevSnap, next) && cur.mission && cur.mission.status === 'active'
+                  && missionUpdate && missionUpdate.id === cur.mission.id && missionUpdate.status !== 'interrupted') {
+                  patch.pilot.missionJourney = WCPK.missionJourneyAdd(cur.missionJourney, missionUpdate, prevSnap.form, next.form, next.elapsed);
                 }
                 if (missionUpdate && missionUpdate.status === 'complete' && missionUpdate !== cur.mission) {
                   patch.pilot.missionResults = Object.assign({}, cur.missionResults || {});
                   patch.pilot.missionResults[missionUpdate.id] = missionUpdate;
+                  patch.pilot.missionCelebrate = missionUpdate.id;
+                  // XP once per mission (saved per student), for a completed live sequence only.
+                  var wonMission = missionUpdate;
+                  var firstWin = !(cur.missionXp && cur.missionXp[wonMission.id] === true);
+                  if (firstWin) { patch.pilot.missionXp = Object.assign({}, cur.missionXp || {}); patch.pilot.missionXp[wonMission.id] = true; }
                   setTimeout(function() {
-                    if (typeof announceToSR === 'function') announceToSR(t('stem.watercycle.pilot_quest_observed', 'Challenge observed. Open Journey challenges to explain your evidence.'));
+                    if (typeof announceToSR === 'function') announceToSR(t('stem.watercycle.pilot_mission_won_announce', 'Mission complete: {title}. The mission card below the scene shows what happened.').replace('{title}', missionGameCopy(wonMission.id).title));
+                    var xpKey = wonMission.id + ':' + wonMission.startedAt;
+                    if (firstWin && !_wcPilotMissionXp[xpKey] && typeof awardStemXP === 'function') {
+                      _wcPilotMissionXp[xpKey] = true;
+                      awardStemXP('waterCycle', 10, 'Be the Water mission complete: ' + wonMission.id);
+                    }
                   }, 0);
                 }
                 var currentRainbowEvidence = cur.rainbowEvidence && typeof cur.rainbowEvidence === 'object'
@@ -24637,19 +26067,40 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               };
             }
 
-            function startPilotPractice(){
-              var choice=WCPK.practices[pilotStored.practiceChoice]?pilotStored.practiceChoice:'surface';
+            // missionId (board only): the mission starts on this checkpoint's restore frame.
+            function startPilotPractice(_event,missionId){
+              var missionStart=missionId&&WCPK.missions[missionId]?WCPK.missionStarts[missionId]:'';
+              var choice=WCPK.practices[missionStart]?missionStart:WCPK.practices[pilotStored.practiceChoice]?pilotStored.practiceChoice:'surface';
               var seed=WCPK.practiceState(choice,scenarioId);
               var checkpoint=WCPN.normalizeSnapshot(Object.assign({},seed,{yaw:-1.05,pitch:.22,cameraMode:cameraMode,surface:choice==='snow'||choice==='soil'?'permeable':choice==='plant'?'plant':'water'}));
               var mission=pilotStored.mission&&pilotStored.mission.status==='active'?Object.assign({},pilotStored.mission,{status:'interrupted'}):pilotStored.mission;
               var token='practice-'+Date.now().toString(36);
               setPilot({scenario:checkpoint.scenario,snapshot:checkpoint,resumeCheckpoint:checkpoint,resumeToken:token,practiceOrigin:choice,
                 snowTempC:checkpoint.snowTempC,snowHumidity:checkpoint.snowHumidity,paused:true,onboardingComplete:true,mission:mission,notebookSessionId:pilotStored.notebookSessionId||('wc-'+Date.now().toString(36)),
-                lastChange:null,lastCycle:null,reviewChange:null,reviewReturnId:'',noticeChangeId:''});
+                lastChange:null,lastCycle:null,reviewChange:null,reviewReturnId:'',noticeChangeId:'',
+                pendingMission:missionStart?missionId:'',missionCelebrate:''});
               var input=pilotInput();if(input){input.restoreCheckpoint=checkpoint;input.resumeToken=token;input.scenario=checkpoint.scenario;input.paused=true;input.snowTempC=checkpoint.snowTempC;input.snowHumidity=checkpoint.snowHumidity;}
               var drawer=document.getElementById('wcPilotJourneyLab');if(drawer)drawer.open=false;
               requestAnimationFrame(function(){var canvas=document.getElementById('wcPilotCanvas');if(canvas)canvas.focus();});
-              if(typeof announceToSR==='function')announceToSR(t('stem.watercycle.pilot_lab_started','Practice journey loaded and paused. Earlier stages are not credited. Resume to observe new changes.'));
+              if(typeof announceToSR==='function')announceToSR(missionStart
+                ?t('stem.watercycle.pilot_mission_loaded','Mission ready: {title}. {brief} Press Start flying when you are ready.').replace('{title}',missionGameCopy(missionId).title).replace('{brief}',missionGameCopy(missionId).brief)
+                :t('stem.watercycle.pilot_lab_started','Practice journey loaded and paused. Earlier stages are not credited. Resume to observe new changes.'));
+            }
+            // Board copy: a plain title and one-line brief per WC_PILOT_MISSIONS goal.
+            function missionGameCopy(id){
+              var copies={
+                condensation:{title:t('stem.watercycle.pilot_mission_cloud_title','Make a cloud'),brief:t('stem.watercycle.pilot_mission_cloud_brief','Start in the sea. Rise as invisible vapor and catch a speck of dust to become a cloud droplet.')},
+                runoff:{title:t('stem.watercycle.pilot_mission_runoff_title','Rain to river'),brief:t('stem.watercycle.pilot_mission_runoff_brief','Start in the sea. Fall as rain on hard ground, then flow over it into open water.')},
+                infiltration:{title:t('stem.watercycle.pilot_mission_aquifer_title','From sea to aquifer'),brief:t('stem.watercycle.pilot_mission_aquifer_brief','Start in the ocean and end up underground.')},
+                plant:{title:t('stem.watercycle.pilot_mission_plant_title','Up through a plant'),brief:t('stem.watercycle.pilot_mission_plant_brief','Fall as rain on a plant, ride up to a leaf, and escape into the air as vapor.')},
+                snowmelt:{title:t('stem.watercycle.pilot_mission_melt_title','Spring melt'),brief:t('stem.watercycle.pilot_mission_melt_brief','Land as snow on the hills, melt, and soak down into groundwater.')},
+                sublimation:{title:t('stem.watercycle.pilot_mission_sublime_title','Snow to sky'),brief:t('stem.watercycle.pilot_mission_sublime_brief','Land as snow, then turn straight into vapor without melting first.')}
+              };
+              return copies[id]||copies.condensation;
+            }
+            function openPilotInvestigate(){
+              var panel=document.getElementById('wcPilotInvestigate');if(panel&&!panel.open)panel.open=true;
+              if(pilotStored.investigateOpen!==true)setPilot({investigateOpen:true});
             }
             function openPilotSnowLab(){var panel=document.getElementById('wcPilotJourneyLab');if(panel)panel.open=true;requestAnimationFrame(function(){var field=document.getElementById('wcPilotSnowTemp');if(field){field.focus();field.scrollIntoView({block:'center',behavior:'auto'});}});}
             function pilotSnowReadings(){return WCPK.snowConditions(Object.assign({},snap,{form:'snowpack'}),{snowTempC:pilotStored.snowTempC,snowHumidity:pilotStored.snowHumidity},env);}
@@ -24678,8 +26129,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     conditionField('wcPilotSnowHumidity',t('stem.watercycle.pilot_snow_air_humidity','Humidity above snow'),'snowHumidity',0,100,conditions.humidity,'%'),
                     h('div',{className:'wc-pilot-lab-actions'},h('button',{type:'button',onClick:function(){setPilot({snowTempC:6,snowHumidity:80});}},t('stem.watercycle.pilot_snow_try_thaw','Try a mild spell')),h('button',{type:'button',onClick:function(){setPilot({snowTempC:-8,snowHumidity:10});}},t('stem.watercycle.pilot_snow_try_dry','Try cold, dry air')),h('button',{type:'button',onClick:function(){setPilot({snowTempC:env.surfaceTempC,snowHumidity:env.surfaceRH});}},t('stem.watercycle.pilot_snow_climate_values','Use climate conditions'))),
                     h('div',{className:'wc-pilot-snow-rates'},h('div',null,h('small',null,t('stem.watercycle.pilot_snow_melt_index','Melt exposure')),h('strong',null,'+'+(rates.melt*100).toFixed(2)),h('small',null,t('stem.watercycle.pilot_snow_rate_unit','index points / model second'))),h('div',null,h('small',null,t('stem.watercycle.pilot_snow_sublimation_index','Sublimation exposure')),h('strong',null,'+'+(rates.sublimation*100).toFixed(2)),h('small',null,t('stem.watercycle.pilot_snow_rate_unit','index points / model second')))),
-                    h('p',{className:'wc-pilot-lab-note'},t('stem.watercycle.pilot_snow_progress_note','Preview rates assume snow is present. Pause freezes accumulated exposure; changing conditions updates these rates. Existing exposure remains until a process completes. Restart the snow practice for a fresh comparison.')),
-                    h('p',{className:'wc-pilot-lab-note'},t('stem.watercycle.pilot_snow_model_note','Exposure is a compressed teaching index, not a measured melt rate or a water volume. Sublimation can occur in dry air while melting is also possible.')))));
+                    h('p',{className:'wc-pilot-lab-note'},t('stem.watercycle.pilot_snow_progress_note','Preview rates assume snow is present. Pause freezes accumulated exposure; changing conditions updates these rates. Existing exposure remains until a process completes. Restart the snow practice for a fresh comparison.')))));
             }
             function renderPilotSnowStorage(){
               if(snap.form!=='snowpack')return null;
@@ -24770,6 +26220,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               }
             }
             function focusPilotRainbowNotebook() {
+              openPilotInvestigate();
               var reflection = document.getElementById('wcPilotNotebookReflection');
               if (!reflection) return;
               if (reflection.scrollIntoView) reflection.scrollIntoView({ block: 'center' });
@@ -24854,6 +26305,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   dirty: true
                 });
               }
+              openPilotInvestigate();
               setTimeout(function() {
                 var reflection = document.getElementById('wcPilotNotebookReflection');
                 if (!reflection) return;
@@ -25221,7 +26673,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             }
             function beginPilotMission(id) {
               var mission = WCPK.startMission(id, snap);
-              var patch = { mission: mission };
+              var patch = { mission: mission, missionJourney: WCPK.missionJourneyStart(mission), missionCelebrate: '' };
               if (WCPK.missions[id].surface) patch.landingGoal = WCPK.missions[id].surface;
               setPilot(patch);
               var drawer = document.getElementById('wcPilotMissions'); if (drawer) drawer.open = false;
@@ -25378,6 +26830,100 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     h('button', { type: 'button', onClick: exportPilotMission }, t('stem.watercycle.pilot_quest_export', 'Download challenge evidence')),
                     h('button', { type: 'button', onClick: function() { beginPilotMission(mission.id); } }, t('stem.watercycle.pilot_quest_replay', 'Replay challenge')))),
                 renderRouteComparison());
+            }
+
+            // Mission board: the game face of WC_PILOT_MISSIONS. Wins, steps and
+            // energy all come from the recorded live mission events.
+            function renderPilotMissionBoard() {
+              var results = WCPN.normalizeMissionResults(pilotStored.missionResults);
+              var mission = pilotStored.mission && WCPK.missions[pilotStored.mission.id] ? pilotStored.mission : null;
+              var board = WCPK.missionBoard(results, mission);
+              var doneCount = board.filter(function(row) { return row.done; }).length;
+              var debrief = mission && pilotStored.missionCelebrate === mission.id ? WCPK.missionDebrief(mission, pilotStored.missionJourney) : null;
+              var stepCount = mission && Array.isArray(mission.events) ? mission.events.length : 0;
+              var nextId = debrief ? WCPK.missionNext(results, mission.id) : '';
+              var blocked = !!pilotErrorMessage;
+              function formName(id) { return (WCPK.forms[id] || {}).label || id; }
+              function energyText(kind) {
+                return kind === 'released' ? t('stem.watercycle.pilot_energy_to_air', 'Energy released to surrounding air')
+                  : kind === 'absorbed' ? t('stem.watercycle.pilot_energy_into_water', 'Energy absorbed by water')
+                  : t('stem.watercycle.pilot_no_latent_energy', 'No phase change - no latent heat transfer in this step');
+              }
+              function play(id) { if (!blocked) startPilotPractice(null, id); }
+              function explain() {
+                var drawer = document.getElementById('wcPilotMissions'); if (drawer) drawer.open = true;
+                setTimeout(function() { var box = document.getElementById('wcPilotMissionReflection'); if (box) { box.scrollIntoView({ block: 'center' }); box.focus(); } }, 0);
+              }
+              var activeCopy = mission ? missionGameCopy(mission.id) : null;
+              var activeSteps = mission ? missionCopy(mission.id).steps : [];
+              return h('section', { id: 'wcPilotMissionBoard', className: 'wc-pilot-board', 'data-done': String(doneCount),
+                'data-contrast': String(!!isContrast), 'aria-labelledby': 'wcPilotBoardTitle' },
+                h('div', { className: 'wc-pilot-board-head' },
+                  h('h3', { id: 'wcPilotBoardTitle' }, t('stem.watercycle.pilot_board_title', 'Missions')),
+                  h('span', { className: 'wc-pilot-board-score' }, t('stem.watercycle.pilot_board_score', '{done} of {total} complete')
+                    .replace('{done}', doneCount).replace('{total}', board.length))),
+                mission && mission.status === 'active' && h('div', { className: 'wc-pilot-board-now', 'data-mission': mission.id },
+                  h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
+                    h('span', { className: 'wc-pilot-board-kicker' }, t('stem.watercycle.pilot_board_now', 'Now playing')),
+                    h('strong', null, activeCopy.title),
+                    h('span', null, t('stem.watercycle.pilot_board_step', 'Step {n} of {total}: {step}')
+                      .replace('{n}', Math.min(stepCount + 1, activeSteps.length)).replace('{total}', activeSteps.length)
+                      .replace('{step}', activeSteps[Math.min(stepCount, activeSteps.length - 1)] || ''))),
+                  paused && onboardingComplete && h('button', { type: 'button', className: 'wc-pilot-board-go', onClick: togglePause },
+                    t('stem.watercycle.pilot_board_go', 'Start flying'))),
+                mission && mission.status === 'interrupted' && h('div', { className: 'wc-pilot-board-now is-stopped', 'data-mission': mission.id },
+                  h('div', null,
+                    h('span', { className: 'wc-pilot-board-kicker' }, t('stem.watercycle.pilot_board_stopped', 'Mission stopped')),
+                    h('strong', null, activeCopy.title),
+                    h('span', null, t('stem.watercycle.pilot_board_stopped_why', 'A reset, a new climate, or a saved journey ended this try.'))),
+                  h('button', { type: 'button', className: 'wc-pilot-board-go', disabled: blocked, onClick: function() { play(mission.id); } },
+                    t('stem.watercycle.pilot_board_retry', 'Try again'))),
+                debrief && h('article', { className: 'wc-pilot-win', 'data-mission': mission.id, 'aria-labelledby': 'wcPilotWinTitle' },
+                  h('svg', { className: 'wc-pilot-win-badge', viewBox: '0 0 64 64', 'aria-hidden': 'true', focusable: 'false' },
+                    h('circle', { cx: 32, cy: 32, r: 29 }),
+                    h('path', { className: 'is-drop', d: 'M32 12 C39 23 45 30 45 38 A13 13 0 0 1 19 38 C19 30 25 23 32 12 Z' }),
+                    h('path', { className: 'is-check', d: 'M25 38 L30 43 L40 32' })),
+                  h('div', { className: 'wc-pilot-win-copy' },
+                    h('span', { className: 'wc-pilot-board-kicker' }, t('stem.watercycle.pilot_win_kicker', 'Mission complete!')),
+                    h('h4', { id: 'wcPilotWinTitle' }, missionGameCopy(mission.id).title),
+                    h('p', null, missionCopy(mission.id).insight),
+                    h('h5', null, debrief.full ? t('stem.watercycle.pilot_win_journey', 'Every change on your trip') : t('stem.watercycle.pilot_win_changes', 'Your mission steps')),
+                    h('ol', { className: 'wc-pilot-win-changes' }, debrief.changes.map(function(change, index) {
+                      return h('li', { key: index, 'data-energy': change.energy, 'data-goal-step': String(!!change.step) },
+                        h('strong', null, formName(change.from) + ' → ' + formName(change.to),
+                          debrief.full && change.step && h('span', { 'aria-hidden': 'true' }, ' ★')),
+                        debrief.full && change.step && h('span', { className: 'sr-only' }, t('stem.watercycle.pilot_win_goal_step', '(goal step)')),
+                        h('span', null, energyText(change.energy)));
+                    })),
+                    debrief.full && h('p', { 'aria-hidden': 'true' }, t('stem.watercycle.pilot_win_star_key', '★ = a goal step of this mission.')),
+                    h('p', { className: 'wc-pilot-win-energy' }, debrief.absorbed + debrief.released === 0
+                      ? t('stem.watercycle.pilot_win_energy_none', 'None of these changes was a change of state, so none absorbed or released latent heat.')
+                      : t('stem.watercycle.pilot_win_energy', 'Changes that absorbed energy: {a}. Changes that released energy: {r}.')
+                        .replace('{a}', debrief.absorbed).replace('{r}', debrief.released)),
+                    h('div', { className: 'wc-pilot-win-actions' },
+                      nextId && h('button', { type: 'button', className: 'is-primary', disabled: blocked, onClick: function() { play(nextId); } },
+                        t('stem.watercycle.pilot_win_next', 'Next mission: {title}').replace('{title}', missionGameCopy(nextId).title)),
+                      h('button', { type: 'button', onClick: explain }, t('stem.watercycle.pilot_win_explain', 'Explain your evidence')),
+                      h('button', { type: 'button', onClick: function() { setPilot({ missionCelebrate: '' }); } }, t('stem.watercycle.pilot_win_close', 'Close'))))),
+                h('ul', { className: 'wc-pilot-board-grid' }, board.map(function(row, index) {
+                  var copy = missionGameCopy(row.id);
+                  var state = row.active ? t('stem.watercycle.pilot_board_state_active', 'Playing')
+                    : row.done ? t('stem.watercycle.pilot_board_state_done', 'Complete') : t('stem.watercycle.pilot_board_state_new', 'Not done yet');
+                  return h('li', { key: row.id, className: 'wc-pilot-board-card', 'data-mission': row.id,
+                    'data-done': String(row.done), 'data-active': String(row.active) },
+                    h('div', { className: 'wc-pilot-board-card-top' },
+                      h('span', { className: 'wc-pilot-board-badge', 'aria-hidden': 'true' }, row.done ? '✓' : String(index + 1)),
+                      h('span', { className: 'wc-pilot-board-state' }, state)),
+                    h('h4', null, copy.title),
+                    h('p', null, copy.brief),
+                    h('p', { className: 'wc-pilot-board-route' },
+                      t('stem.watercycle.pilot_board_start', 'You start as: {form}').replace('{form}', formName(row.startForm))),
+                    h('p', { className: 'wc-pilot-board-route' },
+                      t('stem.watercycle.pilot_board_route', 'Goal steps: {route}').replace('{route}', row.route.map(formName).join(' → '))),
+                    h('button', { type: 'button', disabled: blocked, onClick: function() { play(row.id); },
+                      'aria-label': (row.active ? t('stem.watercycle.pilot_board_restart', 'Restart mission') : row.done ? t('stem.watercycle.pilot_board_again', 'Play again') : t('stem.watercycle.pilot_board_play', 'Play mission')) + ': ' + copy.title },
+                      row.active ? t('stem.watercycle.pilot_board_restart', 'Restart mission') : row.done ? t('stem.watercycle.pilot_board_again', 'Play again') : t('stem.watercycle.pilot_board_play', 'Play mission')));
+                })));
             }
 
             function navigationCueText() {
@@ -26031,87 +27577,6 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 '}'
               ].join('')),
 
-              h('div', { className: 'wc-pilot-topbar' },
-                h('div', { className: 'wc-pilot-title' },
-                  h('strong', null, t('stem.watercycle.pilot_be_the_water', '💧 Be the Water')),
-                  h('span', null, t('stem.watercycle.pilot_fly_one_parcel_through_every_form_wate', 'Pilot one parcel through changing states and pathways'))
-                ),
-                h('span', { className: 'wc-pilot-loops' },
-                  t(totalPilotLoops === 1 ? 'stem.watercycle.pilot_loops_one' : 'stem.watercycle.pilot_loops_many',
-                    totalPilotLoops === 1 ? '{n} full cycle' : '{n} full cycles').replace('{n}', totalPilotLoops))
-              ),
-
-              // ── Scenario picker ─────────────────────────────────────────
-
-              savedPilotNotebook && !savedPilotNotebookIsCurrent && h('aside', {
-                className: 'wc-pilot-recovery',
-                'data-wc-pilot-recovery': 'true',
-                'aria-labelledby': 'wcPilotRecoveryTitle'
-              },
-                h('div', { className: 'wc-pilot-recovery-copy' },
-                  h('strong', { id: 'wcPilotRecoveryTitle' },
-                    t('stem.watercycle.pilot_saved_journey_ready', 'Saved journey ready')),
-                  h('span', null,
-                    t('stem.watercycle.pilot_saved_journey_summary',
-                      '{scenario} - {form} - {stages}/{total} stages - {loops} cycles')
-                      .replace('{scenario}', (WCPK.scenarios[savedPilotNotebookSummary.scenario] || WCPK.scenarios.tropicalOcean).label)
-                      .replace('{form}', (WCPK.forms[savedPilotNotebookSummary.form] || WCPK.forms.liquid).label)
-                      .replace('{stages}', savedPilotNotebookSummary.stages)
-                      .replace('{total}', savedPilotNotebookSummary.totalStages)
-                      .replace('{loops}', savedPilotNotebookSummary.loops)),
-                  savedPilotNotebookLabel && h('small', null,
-                    t('stem.watercycle.pilot_saved_journey_when',
-                      'Saved {date}. Restores paused with movement controls released.')
-                      .replace('{date}', savedPilotNotebookLabel))
-                ),
-                h('div', { className: 'wc-pilot-recovery-actions', role: 'group',
-                  'aria-label': t('stem.watercycle.pilot_saved_journey_actions', 'Saved journey actions') },
-                  h('button', { type: 'button', className: 'wc-pilot-notebook-btn is-primary',
-                    onClick: resumeSavedPilotNotebook },
-                    t('stem.watercycle.pilot_resume_saved', 'Resume saved journey')),
-                  h('button', { type: 'button', className: 'wc-pilot-notebook-btn',
-                    onClick: startFreshPilotNotebook },
-                    t('stem.watercycle.pilot_start_fresh', 'Start fresh'))
-                )
-              ),
-
-              renderPilotJourneyLab(),
-              h('div', { className: 'wc-pilot-setup-row' },
-              h('details', { className: 'wc-pilot-climate-drawer' },
-                h('summary', null, t('stem.watercycle.pilot_climate_drawer', 'Starting climate') + ': ' + WCPK.scenarios[scenarioId].label),
-              h('div', { className: 'wc-pilot-scenarios', role: 'group', 'aria-label': t('stem.watercycle.pilot_starting_conditions', 'Starting conditions') },
-                Object.keys(WCPK.scenarios).map(function(id) {
-                  var s = WCPK.scenarios[id];
-                  var e2 = WCPK.environment(id);
-                  return h('button', {
-                    key: id, type: 'button', className: 'wc-pilot-scenario',
-                    'aria-pressed': id === scenarioId,
-                    'data-scenario': id,
-                    'data-selected': String(id === scenarioId),
-                    onClick: function() { chooseScenario(id); },
-                    'aria-label': t('stem.watercycle.pilot_scenario_aria', '{label}. {blurb} Cloud base {m} metres.')
-                      .replace('{label}', s.label).replace('{blurb}', s.blurb).replace('{m}', Math.round(e2.lclM))
-                  },
-                    h('span', { className: 'wc-pilot-scenario-scene', 'aria-hidden': 'true' },
-                      h('i', { className: 'wc-pilot-scenario-sun' }),
-                      h('i', { className: 'wc-pilot-scenario-cloud' }),
-                      h('i', { className: 'wc-pilot-scenario-land' })),
-                    h('span', { className: 'wc-pilot-scenario-copy' },
-                      h('strong', null, s.label),
-                      h('small', null, t('stem.watercycle.pilot_scenario_stats', '{temp}°C · {rh}% RH · base {m} m')
-                        .replace('{temp}', Math.round(e2.surfaceTempC)).replace('{rh}', Math.round(e2.surfaceRH)).replace('{m}', Math.round(e2.lclM)))),
-                    h('span', { className: 'wc-pilot-scenario-selected', 'aria-hidden': 'true' }, '✓')
-                  );
-                })
-              ),
-              h('p', { className: 'wc-pilot-scenario-note' }, env.blurb),
-
-              ),
-              renderPilotMissions()),
-              renderPilotNavigation(),
-              renderPilotSnowStorage(),
-              snap.practiceOrigin&&WCPK.practices[snap.practiceOrigin]&&h('p',{className:'wc-pilot-lab-note'},t('stem.watercycle.pilot_lab_origin','Practice start: {start}. Earlier stages were not observed in this attempt.').replace('{start}',WCPK.practices[snap.practiceOrigin].label)),
-
               // ── The world ────────────────────────────────────────────────
               h(WaterCyclePilotStage, {
                 React: React, className: 'wc-pilot-stage',
@@ -26586,13 +28051,16 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     h('h3', { id: 'wcPilotLaunchTitle' }, t('stem.watercycle.pilot_become_one_parcel', 'Become one parcel of water')),
                     h('p', { className: 'wc-pilot-launch-intro' },
                       t('stem.watercycle.pilot_launch_intro', 'Explore freely, but follow real science: heat, humidity, altitude, particles, gravity, and the surface below you determine what happens next.')),
+                    h('details', { className: 'wc-pilot-launch-how' },
+                    h('summary', null, t('stem.watercycle.pilot_how_to_play', 'How to play')),
                     h('div', { className: 'wc-pilot-launch-grid' },
                       h('div', { className: 'wc-pilot-launch-step' }, h('span', null, t('stem.watercycle.pilot_launch_step_1', '1 - Look')), h('strong', null, t('stem.watercycle.pilot_launch_look', 'Drag the world to look around. Scroll or pinch to zoom in Follow view.'))),
                       h('div', { className: 'wc-pilot-launch-step' }, h('span', null, t('stem.watercycle.pilot_launch_step_2', '2 - Move')), h('strong', null, t('stem.watercycle.pilot_launch_move', 'Use Rise, Sink, arrows, Forward, and Back - or the matching keyboard controls.'))),
                       h('div', { className: 'wc-pilot-launch-step' }, h('span', null, t('stem.watercycle.pilot_launch_step_3', '3 - Notice')), h('strong', null, t('stem.watercycle.pilot_launch_notice', 'Watch Next goal, the phase badge, and the meters explain every transformation.')))
                     ),
                     h('p', { className: 'wc-pilot-launch-science' },
-                      t('stem.watercycle.pilot_launch_science', 'Your goal is not to win quickly. Compare pathways, notice cause and effect, and complete all six water-cycle stages across repeated journeys.')),
+                      t('stem.watercycle.pilot_launch_science', 'Your goal is not to win quickly. Compare pathways, notice cause and effect, and complete all six water-cycle stages across repeated journeys.'))),
+                    h('style', null, '.wc-pilot-launch-how>summary{display:list-item;min-height:44px;padding:11px 2px;cursor:pointer;font-weight:800;font-size:14px}.wc-pilot-launch-how>summary:focus-visible{outline:3px solid #fde68a;outline-offset:2px;border-radius:6px}.wc-pilot-launch-how[open]>summary{margin-bottom:6px}'),
                     h('div', { className: 'wc-pilot-launch-actions' },
                       h('button', { type: 'button', className: 'wc-pilot-launch-btn', onClick: function() { beginPilot('follow'); } }, t('stem.watercycle.pilot_begin_follow', 'Begin - see your parcel')),
                       h('button', { type: 'button', className: 'wc-pilot-launch-btn is-water', onClick: function() { beginPilot('water'); } }, t('stem.watercycle.pilot_begin_water', 'Begin - look through water'))
@@ -26600,6 +28068,87 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   )
                 )
               ),
+
+              renderPilotNavigation(),
+              renderPilotSnowStorage(),
+              snap.practiceOrigin&&WCPK.practices[snap.practiceOrigin]&&h('p',{className:'wc-pilot-lab-note'},t('stem.watercycle.pilot_lab_origin','Practice start: {start}. Earlier stages were not observed in this attempt.').replace('{start}',WCPK.practices[snap.practiceOrigin].label)),
+              renderPilotMissionBoard(),
+              h('div', { className: 'wc-pilot-topbar' },
+                h('div', { className: 'wc-pilot-title' },
+                  h('strong', null, t('stem.watercycle.pilot_be_the_water', '💧 Be the Water')),
+                  h('span', null, t('stem.watercycle.pilot_fly_one_parcel_through_every_form_wate', 'Pilot one parcel through changing states and pathways'))
+                ),
+                h('span', { className: 'wc-pilot-loops' },
+                  t(totalPilotLoops === 1 ? 'stem.watercycle.pilot_loops_one' : 'stem.watercycle.pilot_loops_many',
+                    totalPilotLoops === 1 ? '{n} full cycle' : '{n} full cycles').replace('{n}', totalPilotLoops))
+              ),
+
+              // ── Scenario picker ─────────────────────────────────────────
+
+              savedPilotNotebook && !savedPilotNotebookIsCurrent && h('aside', {
+                className: 'wc-pilot-recovery',
+                'data-wc-pilot-recovery': 'true',
+                'aria-labelledby': 'wcPilotRecoveryTitle'
+              },
+                h('div', { className: 'wc-pilot-recovery-copy' },
+                  h('strong', { id: 'wcPilotRecoveryTitle' },
+                    t('stem.watercycle.pilot_saved_journey_ready', 'Saved journey ready')),
+                  h('span', null,
+                    t('stem.watercycle.pilot_saved_journey_summary',
+                      '{scenario} - {form} - {stages}/{total} stages - {loops} cycles')
+                      .replace('{scenario}', (WCPK.scenarios[savedPilotNotebookSummary.scenario] || WCPK.scenarios.tropicalOcean).label)
+                      .replace('{form}', (WCPK.forms[savedPilotNotebookSummary.form] || WCPK.forms.liquid).label)
+                      .replace('{stages}', savedPilotNotebookSummary.stages)
+                      .replace('{total}', savedPilotNotebookSummary.totalStages)
+                      .replace('{loops}', savedPilotNotebookSummary.loops)),
+                  savedPilotNotebookLabel && h('small', null,
+                    t('stem.watercycle.pilot_saved_journey_when',
+                      'Saved {date}. Restores paused with movement controls released.')
+                      .replace('{date}', savedPilotNotebookLabel))
+                ),
+                h('div', { className: 'wc-pilot-recovery-actions', role: 'group',
+                  'aria-label': t('stem.watercycle.pilot_saved_journey_actions', 'Saved journey actions') },
+                  h('button', { type: 'button', className: 'wc-pilot-notebook-btn is-primary',
+                    onClick: resumeSavedPilotNotebook },
+                    t('stem.watercycle.pilot_resume_saved', 'Resume saved journey')),
+                  h('button', { type: 'button', className: 'wc-pilot-notebook-btn',
+                    onClick: startFreshPilotNotebook },
+                    t('stem.watercycle.pilot_start_fresh', 'Start fresh'))
+                )
+              ),
+              h('div', { className: 'wc-pilot-setup-row' },
+              h('details', { className: 'wc-pilot-climate-drawer' },
+                h('summary', null, t('stem.watercycle.pilot_climate_drawer', 'Starting climate') + ': ' + WCPK.scenarios[scenarioId].label),
+              h('div', { className: 'wc-pilot-scenarios', role: 'group', 'aria-label': t('stem.watercycle.pilot_starting_conditions', 'Starting conditions') },
+                Object.keys(WCPK.scenarios).map(function(id) {
+                  var s = WCPK.scenarios[id];
+                  var e2 = WCPK.environment(id);
+                  return h('button', {
+                    key: id, type: 'button', className: 'wc-pilot-scenario',
+                    'aria-pressed': id === scenarioId,
+                    'data-scenario': id,
+                    'data-selected': String(id === scenarioId),
+                    onClick: function() { chooseScenario(id); },
+                    'aria-label': t('stem.watercycle.pilot_scenario_aria', '{label}. {blurb} Cloud base {m} metres.')
+                      .replace('{label}', s.label).replace('{blurb}', s.blurb).replace('{m}', Math.round(e2.lclM))
+                  },
+                    h('span', { className: 'wc-pilot-scenario-scene', 'aria-hidden': 'true' },
+                      h('i', { className: 'wc-pilot-scenario-sun' }),
+                      h('i', { className: 'wc-pilot-scenario-cloud' }),
+                      h('i', { className: 'wc-pilot-scenario-land' })),
+                    h('span', { className: 'wc-pilot-scenario-copy' },
+                      h('strong', null, s.label),
+                      h('small', null, t('stem.watercycle.pilot_scenario_stats', '{temp}°C · {rh}% RH · base {m} m')
+                        .replace('{temp}', Math.round(e2.surfaceTempC)).replace('{rh}', Math.round(e2.surfaceRH)).replace('{m}', Math.round(e2.lclM)))),
+                    h('span', { className: 'wc-pilot-scenario-selected', 'aria-hidden': 'true' }, '✓')
+                  );
+                })
+              ),
+              h('p', { className: 'wc-pilot-scenario-note' }, env.blurb),
+
+              ),
+              renderPilotMissions()),
+              renderPilotJourneyLab(),
 
               onboardingComplete && h('section', {
                 className: 'wc-pilot-rainbow-challenge',
@@ -26790,9 +28339,6 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       h('span', null, t('stem.watercycle.pilot_rainbow_dark_band_detail', 'Fewer rainbow rays reach your eye in the region between the two bows.'))
                     )
                   ),
-                  h('p', { className: 'wc-pilot-rainbow-science-note' },
-                    t('stem.watercycle.pilot_rainbow_raylab_note',
-                      'Ray paths are schematic, not to scale. Both bows include refraction as light enters and leaves the drop.')),
                   h('div', { className: 'wc-pilot-rainbow-science-grid' },
                     h('div', null,
                       h('strong', null, t('stem.watercycle.pilot_rainbow_raylab_compare', 'Compare the exits')),
@@ -26871,6 +28417,13 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   t('stem.watercycle.pilot_review_latest', 'Review latest change in scene'))
               ),
 
+              // Round 5: the science card and the stage ledger sit behind one remembered disclosure;
+              // its summary keeps the live form and the stage count in view.
+              h('details', { id: 'wcPilotProgress', className: 'wc-pilot-investigate wc-pilot-progress', 'data-wc-pilot-progress': 'true', open: pilotStored.progressOpen === true,
+                onToggle: function(e) { var isOpen = !!e.currentTarget.open; if (isOpen !== (pilotStored.progressOpen === true)) setPilot({ progressOpen: isOpen }); } },
+                h('summary', null, h('strong', null, t('stem.watercycle.pilot_progress_title', 'Your parcel and your stages')),
+                  h('span', null, t('stem.watercycle.pilot_progress_hint', 'Now: {form}. Stages: {done} of {total}. Open for the science numbers and the landings you tried.')
+                    .replace('{form}', form.label).replace('{done}', coverage.done).replace('{total}', coverage.total))),
               // ── Science card ─────────────────────────────────────────────
               h('div', { className: 'wc-pilot-learning-dashboard' },
                 h('section', {
@@ -26954,8 +28507,14 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   : h('p', { className: 'wc-pilot-ledger-hint' },
                       t('stem.watercycle.pilot_one_flight_cannot_reach_every_stage_wh', 'One flight cannot reach every stage: where you land decides which pathway you take. Fly it again and land somewhere else.'))
               )
-              ),
+              )),
 
+              // One closed-by-default disclosure for the deeper investigation
+              // tools (remembered per student); nothing inside is removed.
+              h('details', { id: 'wcPilotInvestigate', className: 'wc-pilot-investigate', open: pilotStored.investigateOpen === true,
+                onToggle: function(e) { var isOpen = !!e.currentTarget.open; if (isOpen !== (pilotStored.investigateOpen === true)) setPilot({ investigateOpen: isOpen }); } },
+                h('summary', null, h('strong', null, t('stem.watercycle.pilot_investigate', 'Investigate')),
+                  h('span', null, t('stem.watercycle.pilot_investigate_hint', 'Compare climates, read the sky profile, and keep a journey notebook.'))),
               // ── Scenario comparison lab ──────────────────────────────────
               h('section', {
                 className: 'wc-pilot-compare-lab',
@@ -28094,7 +29653,14 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   className: 'wc-pilot-notebook-status',
                   role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true'
                 }, pilotNotebookStatusMessage(notebookUi.status))
-              ),
+              )),
+
+              // One "About this model" note for Be the Water (caveats kept verbatim).
+              h('details', { className: 'wc-pilot-about', id: 'wcPilotAboutModel' },
+                h('summary', null, t('stem.watercycle.about_this_model', 'About this model')),
+                h('p', null, t('stem.watercycle.pilot_rainbow_raylab_note',
+                  'Ray paths are schematic, not to scale. Both bows include refraction as light enters and leaves the drop.')),
+                h('p', null, t('stem.watercycle.pilot_snow_model_note','Exposure is a compressed teaching index, not a measured melt rate or a water volume. Sublimation can occur in dry air while melting is also possible.'))),
 
               h('details', { className: 'wc-pilot-alt' },
                 h('summary', null, t('stem.watercycle.pilot_text_description_of_the_3d_scene', 'Text description of the 3D scene')),
@@ -28103,7 +29669,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             );
           }
           if (wcMode === 'pilot') {
-            return renderWcPilot();
+            return wcDarkScope(renderWcPilot());
           }
 
           const sel = STAGES.find(s => s.id === (d.activeStage || 'evaporation'));
@@ -29360,9 +30926,17 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               var dayPhase = (Math.sin(tick * 0.003) + 1) / 2;
               var cSolar = parseFloat(canvasEl.dataset.climSolar || '1.0');
               var skyBright = Math.max(0, Math.min(1, cSolar));
+              // Night is set by the sunlight setting alone, so the Sun/Moon always agrees with the
+              // "Sunlight" number; the dark theme only dims the daytime sky (round 4b).
+              var nightScene2d = skyBright < WC_SUN_ELEV_FLOOR;
 
               var g = ctx.createLinearGradient(0, 0, 0, cH * 0.6);
-              if (isDark) {
+              if (isDark && !nightScene2d) {
+                // Dimmed daytime sky for the dark theme
+                g.addColorStop(0, '#16324f');
+                g.addColorStop(0.5, '#1f4a6e');
+                g.addColorStop(1, '#2d6585');
+              } else if (isDark) {
                 // Deep space dark mode gradient: slate-950 to deep navy/indigo-950
                 g.addColorStop(0, '#020617');
                 g.addColorStop(0.4, '#090d1f');
@@ -29394,7 +30968,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               ctx.fillRect(0, 0, cW, cH * 0.65);
 
               // ── Aurora curtains (dark mode) — slow green/violet ribbons above the peaks ──
-              if (isDark) {
+              if (isDark && nightScene2d) {
                 for (var au = 0; au < 3; au++) {
                   var auX = cW * (0.12 + au * 0.3) + Math.sin(tick * 0.004 + au * 2.1) * cW * 0.05;
                   var auW = cW * (0.09 + 0.03 * Math.sin(tick * 0.006 + au));
@@ -29426,7 +31000,6 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               // low the light-theme sky already renders stars and deep indigo, so
               // the moon must take over there too or a bright sun hangs in a
               // night sky beside the NIGHT badge.
-              var nightScene2d = isDark || skyBright < 0.32;
               if (nightScene2d) {
                 // Crescent Moon
                 var moonX = cW * 0.82;
@@ -29675,7 +31248,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
               // ── Birds — a small flock gliding on the wind (daylight only) ──
               // Crossing speed follows the wind slider, wings flap as shallow Vs.
-              if (!isDark && skyBright > 0.4) {
+              if (!nightScene2d && skyBright > 0.4) {
                 var birdWind = parseFloat(canvasEl.dataset.climWind || '1.0');
                 for (var bd = 0; bd < 5; bd++) {
                   var bT = ((tick * 0.0016 * (0.6 + birdWind * 0.6) + bd * 0.21) % 1.2) - 0.1;
@@ -29860,7 +31433,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               }
 
               // ── Fireflies — warm pulsing glints over the meadow at night ──
-              if (isDark || skyBright < 0.3) {
+              if (nightScene2d) {
                 for (var ff = 0; ff < 8; ff++) {
                   var fseed = Math.sin(ff * 91.7) * 24634.63; fseed -= Math.floor(fseed);
                   var ffx = cW * (0.58 + fseed * 0.38) + Math.sin(tick * 0.01 + ff * 2.3) * 12 * dpr;
@@ -36989,8 +38562,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   React.createElement('p', null, chapter.question)),
                 React.createElement('p', { className: 'wc-chapter-note', 'data-chapter-note': 'true' }, chapter.note + (chapter.state === 'infiltrating' ? ' ' + wcSoilPoreScope() : '')),
                 chapter.id === 'land' && renderWcGroundwaterLens('explorer')
-              ),
-              React.createElement('p', { className: 'wc-chapters-help wc-chapters-scope' }, 'One illustrated route through a branching cycle. Diagrams are not to scale, and animation time is compressed.')
+              )
             );
           }
           function wcSoilPoreScope() {
@@ -37426,7 +38998,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 React.createElement('span', null, React.createElement('strong', null, __alloT('stem.watercycle.phase_map_title', 'Explore water state changes')), React.createElement('small', null, __alloT('stem.watercycle.phase_map_hint', 'Ice, liquid, invisible vapor, and heat')))),
               React.createElement('style', { 'data-wc-phase-map-style': '1' }, WC_PHASE_CHANGE_MAP_STYLE),
               React.createElement('div', { className: 'wc-pm-body' },
-                React.createElement('p', { className: 'wc-pm-scope' }, 'Choose a route between water states, then predict its heat direction. This concept diagram is independent of the current scene.'),
+                React.createElement('p', { className: 'wc-pm-scope' }, 'Choose a route between water states, then predict its heat direction.'),
                 React.createElement('div', { className: 'wc-pm-states', role: 'group', 'aria-label': __alloT("stem.watercycle.a11y_three_physical_states_of_water", "Three physical states of water") },
                   [['solid','Ice and snow'],['liquid','Droplets and flowing water'],['gas','An invisible gas']].map(function(item) {
                     return React.createElement('div', { key: item[0], className: 'wc-pm-state' }, pmGlyph(item[0]), React.createElement('strong', null, pmLabels[item[0]]), React.createElement('small', null, item[1]));
@@ -37460,7 +39032,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                         React.createElement('p', null, pmChange.description),
                         React.createElement('p', null, 'This practice is unscored. Try the reverse route and compare the heat direction.'))
                         : React.createElement('p', null, pmState.answer ? 'Your prediction is selected. Check it to reveal the heat path.' : 'Choose a heat direction, then check the explanation.')))),
-                React.createElement('p', { className: 'wc-pm-note' }, 'Water vapor is invisible; spaced marks are a schematic gas symbol. The substance remains H\u2082O in every state. Latent heat is energy transferred during a change of state; water can also warm or cool without changing state. This diagram shows possibilities, not amounts, rates, or temperature thresholds.')));
+                React.createElement('p', { className: 'wc-pm-note' }, 'Water vapor is invisible; spaced marks are a schematic gas symbol. The substance remains H\u2082O in every state. Latent heat is energy transferred during a change of state; water can also warm or cool without changing state.')));
           }
 
           function renderWcProcessComparison() {
@@ -38687,6 +40259,11 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 }, "ANIMATED")
               ),
 
+              // Round 4: readings, the cycle strip and the scenario presets sit behind one disclosure
+              // (closed by default, remembered), so the first screen leads with the picture.
+              React.createElement("details", { className: "wc-deck-more", "data-wc-deck-more": "true", open: d.wcDeckMoreOpen === true,
+                onToggle: function(e) { var isOpen = !!e.currentTarget.open; if (isOpen !== (d.wcDeckMoreOpen === true)) upd('wcDeckMoreOpen', isOpen); } },
+              React.createElement("summary", null, t('stem.watercycle.deck_more', 'Quick scenarios and live readings')),
               // Live non-spoiler hydrologic telemetry strip
               React.createElement("div", { className: "wc-studio-telemetry" },
                 React.createElement("span", { className: "wc-studio-pill" }, "\uD83C\uDF21\uFE0F " + t('stem.watercycle.telemetry_temp', 'Temp: ') + currentTemp + "\u00B0C"),
@@ -38699,7 +40276,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               // Live 6-stage Hydrologic Cycle Overview Diagram (inline SVG, >=10.5px labels, theme-safe)
               !wcFocusMode && React.createElement("div", { className: "wc-studio-cycle-strip" },
                 React.createElement("svg", {
-                  viewBox: "0 0 560 52", role: "img",
+                  viewBox: "0 0 560 30", role: "img",
                   "aria-label": t('stem.watercycle.a11y_cycle_overview_bar', 'Six connected hydrologic water-cycle processes highlighting the active stage'),
                   style: { width: '100%', maxHeight: 56, height: 'auto', display: 'block' }
                 },
@@ -38719,11 +40296,14 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     var txtFill = isContrast ? "#ffff00" : isCur ? (isDark ? "#7dd3fc" : "#075985") : (isDark ? "#cbd5e1" : "#334155");
                     return React.createElement("g", { key: "wc-node-" + stNode.id },
                       isCur && !isContrast && React.createElement("circle", { cx: cx, cy: 18, r: 10, fill: isDark ? "#38bdf8" : "#0284c7", opacity: 0.22 }),
-                      React.createElement("circle", { cx: cx, cy: 18, r: isCur ? 6 : 4.5, fill: nodeFill, stroke: nodeStroke, strokeWidth: 1.6 }),
-                      React.createElement("text", { x: cx, y: 42, textAnchor: "middle", fill: txtFill, fontSize: 10.5, fontWeight: isCur ? 800 : 700 }, stNode.short)
+                      React.createElement("circle", { cx: cx, cy: 18, r: isCur ? 6 : 4.5, fill: nodeFill, stroke: nodeStroke, strokeWidth: 1.6 })
                     );
                   })
-                )
+                ),
+                React.createElement("div", { className: "wc-cycle-strip-labels", "aria-hidden": "true" },
+                  [['evaporation', 'Evap.'], ['condensation', 'Cond.'], ['precipitation', 'Precip.'], ['infiltration', 'Infil.'], ['transpiration', 'Transp.'], ['collection', 'Collect.']].map(function(lb) {
+                    return React.createElement("span", { key: lb[0], className: resolvedStageId === lb[0] ? "is-current" : undefined }, lb[1]);
+                  }))
               ),
 
               // One-click Hydrologic Scenario Starters (44px touch targets, hidden in Focus Mode or under quiz/teacher lock)
@@ -38741,11 +40321,25 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     onClick: function() { updMulti(pr.patch); }
                   }, pr.label);
                 })
-              )
+              )),
+              React.createElement("style", null, WC_EXPLORE_R4_STYLE)
             ),
 
             // The four destinations, in one place, in every mode.
-            renderWcModeBar(),
+            renderWcModeBar(true),
+            // One way in to "Where will your drop be?" (lives in Follow one droplet).
+            !wcFocusMode && React.createElement("div", { className: "wc-dt-entry", "data-wcdt-entry": "true" },
+              React.createElement("span", null, t('stem.watercycle.droptime_entry_line', 'Guess where 1,000 drops of water will be in 100 years.')),
+              React.createElement("button", { type: "button", className: "wc-dt-btn", onClick: function() {
+                upd('wcSection', 'journey');
+                setTimeout(function() {
+                  var lab = document.getElementById('wcDropTimeLab');
+                  if (!lab) return;
+                  lab.scrollIntoView({ block: 'start', behavior: wcDtReducedMotion() ? 'auto' : 'smooth' });
+                  var title = document.getElementById('wcDropTimeTitle');
+                  if (title) title.focus({ preventScroll: true });
+                }, 80);
+              } }, t('stem.watercycle.droptime_entry_button', 'Where will your drop be?'))),
 
             React.createElement("div", { className: "wc-view-switch", "data-watercycle-view-switch": "true" },
               React.createElement("div", { className: "wc-view-switch-copy" },
@@ -38919,6 +40513,56 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   transition: "opacity 240ms ease"
                 }
               }),
+              // Touch the scene: the Sun, a cloud and the ground strip are buttons over
+              // the 2D picture. Each drives an EXISTING control (sunlight, rainfall
+              // intensity, land cover) and is a real, focusable button.
+              journeyView === '2d' && (function() {
+                var solarNow = (typeof d.climSolar === 'number' && isFinite(d.climSolar)) ? d.climSolar : 1.0;
+                var rainNow = (typeof d.landRainIntensity === 'number' && isFinite(d.landRainIntensity)) ? d.landRainIntensity : 55;
+                var coverNow = ['forest', 'grass', 'urban'].indexOf(d.landCover) >= 0 ? d.landCover : 'grass';
+                var skyNow = Math.max(0, Math.min(1, solarNow));
+                // Same geometry the 2D painter uses for the Sun (or the Moon at night).
+                var sunTopPct = (skyNow < WC_SUN_ELEV_FLOOR ? 0.08 : wcSunYFrac(skyNow)) * 100;
+                var sunSteps = [0.25, 0.5, 1, 1.5, 2], rainSteps = [20, 55, 90], coverOrder = ['grass', 'urban', 'forest'];
+                var coverName = { grass: __alloT('stem.watercycle.touch_cover_grass', 'Grass'), urban: __alloT('stem.watercycle.touch_cover_urban', 'Paved'), forest: __alloT('stem.watercycle.touch_cover_forest', 'Forest') };
+                function nextStep(steps, now) { for (var i = 0; i < steps.length; i++) if (steps[i] > now + 1e-9) return steps[i]; return steps[0]; }
+                function setSun(v) {
+                  var val = Math.round(Math.max(0, Math.min(2, v)) * 100) / 100;
+                  adjustClimate('climSolar', val);
+                  if (typeof announceToSR === 'function') announceToSR(__alloT('stem.watercycle.touch_sun_sr', 'Sunlight set to {pct}%.').replace('{pct}', Math.round(val * 100)));
+                }
+                function setRain(v) {
+                  var val = Math.max(0, Math.min(100, Math.round(v)));
+                  adjustLand('landRainIntensity', val);
+                  if (typeof announceToSR === 'function') announceToSR(__alloT('stem.watercycle.touch_rain_sr', 'Rain from the cloud set to {n} out of 100.').replace('{n}', val));
+                }
+                function setCover(v) {
+                  adjustLand('landCover', v);
+                  if (typeof announceToSR === 'function') announceToSR(__alloT('stem.watercycle.touch_cover_sr', 'Ground changed to {cover}.').replace('{cover}', coverName[v]));
+                }
+                function arrows(e, step, now, set) {
+                  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); set(now + step); }
+                  else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); set(now - step); }
+                }
+                return React.createElement("div", { className: "wc-touch-layer", role: "group", "aria-label": __alloT('stem.watercycle.touch_group', 'Touch the scene') },
+                  React.createElement("style", null, '.wc-touch-layer{position:absolute;inset:0;z-index:5;pointer-events:none}.wc-touch-hot{position:absolute;pointer-events:auto;cursor:pointer;font:700 12px/1.25 system-ui,sans-serif}.wc-touch-ring{transform:translate(-50%,-50%);border-radius:50%;border:2px dashed #fff;background:transparent;box-shadow:0 0 0 2px rgba(15,23,42,.8),inset 0 0 0 2px rgba(15,23,42,.8)}.wc-touch-sun{width:56px;height:56px}.wc-touch-cloud{left:45%;top:10%;width:112px;height:60px}@media(max-width:560px){.wc-touch-cloud{width:88px;height:48px}.wc-touch-ring .wc-touch-tag{display:none}}.wc-touch-tag{position:absolute;top:100%;left:50%;transform:translate(-50%,4px);white-space:nowrap;padding:3px 8px;border-radius:999px;background:rgba(8,30,48,.9);color:#fff;font-size:12px}.wc-touch-pill{min-height:44px;padding:6px 12px;border-radius:999px;border:2px solid #fff;background:rgba(8,30,48,.9);color:#fff;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.3)}.wc-touch-ground{left:63%;top:59%;transform:translate(-50%,-50%)}.wc-touch-hot:focus-visible{outline:3px solid #fde68a;outline-offset:3px}.wc-touch-hot:hover{border-style:solid}.theme-contrast .wc-touch-pill,.theme-contrast .wc-touch-tag{background:#000;color:#ffff00;border-color:#ffff00}.theme-contrast .wc-touch-ring{border-color:#ffff00}@media(forced-colors:active){.wc-touch-pill,.wc-touch-tag{background:Canvas;color:CanvasText;border-color:CanvasText}.wc-touch-ring{border-color:CanvasText}}'),
+                  React.createElement("button", { type: "button", className: "wc-touch-hot wc-touch-ring wc-touch-sun", "data-wc-touch": "sun",
+                    style: { left: (WC_SUN_X_FRAC * 100) + '%', top: sunTopPct + '%' },
+                    "aria-label": __alloT('stem.watercycle.touch_sun_aria', 'Sun: sunlight {pct}%. Press for more sunlight, or use the arrow keys.').replace('{pct}', Math.round(solarNow * 100)),
+                    onClick: function() { setSun(nextStep(sunSteps, solarNow)); },
+                    onKeyDown: function(e) { arrows(e, 0.25, solarNow, setSun); } },
+                    React.createElement("span", { className: "wc-touch-tag" }, __alloT('stem.watercycle.touch_sun_tag', 'Sunlight {pct}%').replace('{pct}', Math.round(solarNow * 100)))),
+                  // Ring on the largest painted cloud (cW * 0.45, cH * 0.1 in the 2D painter).
+                  React.createElement("button", { type: "button", className: "wc-touch-hot wc-touch-ring wc-touch-cloud", "data-wc-touch": "cloud",
+                    "aria-label": __alloT('stem.watercycle.touch_cloud_aria', 'Cloud: rain {n} out of 100. Press for a different rain amount, or use the arrow keys.').replace('{n}', rainNow),
+                    onClick: function() { setRain(nextStep(rainSteps, rainNow)); },
+                    onKeyDown: function(e) { arrows(e, 10, rainNow, setRain); } },
+                    React.createElement("span", { className: "wc-touch-tag" }, __alloT('stem.watercycle.touch_cloud_tag', 'Cloud rain {n}').replace('{n}', rainNow))),
+                  React.createElement("button", { type: "button", className: "wc-touch-hot wc-touch-pill wc-touch-ground", "data-wc-touch": "ground",
+                    "aria-label": __alloT('stem.watercycle.touch_ground_aria', 'Ground: {cover}. Press to change it to {next}.').replace('{cover}', coverName[coverNow]).replace('{next}', coverName[coverOrder[(coverOrder.indexOf(coverNow) + 1) % 3]]),
+                    onClick: function() { setCover(coverOrder[(coverOrder.indexOf(coverNow) + 1) % 3]); } },
+                    __alloT('stem.watercycle.touch_ground_tag', 'Ground: {cover}').replace('{cover}', coverName[coverNow])));
+              })(),
               journeyView === '3d' && React.createElement("p", { id: "wcJourney3dInstructions", className: "sr-only" },
                 "Use left and right arrows to rotate, up and down arrows to zoom, and F to resume the guided droplet camera. At the land decision, select a highlighted route in the scene or use the route buttons. During river runoff, move across the estuary plume to compare river water, brackish mixing, and ocean water. With forest cover, water beads show rain stored on leaves, falling drops show delayed throughfall, and rising particles show intercepted water evaporating back to the air. The wind control changes ocean wave speed and breaking intensity. Wind streamlines and arrowheads show layered atmospheric transport, while stronger wind pushes rain farther downwind. During precipitation, airflow arcs upward over the mountains and produces windward rain or snow through orographic lift. Descending leeward air reveals a warmer, drier rain shadow with cracked ground and rising haze. During condensation, bright nuclei seed growing cloud droplets; connecting lines show coalescence, while crystal glints indicate freezing. During evaporation, solar energy, temperature, and wind change how many surface molecules escape and how quickly they rise. Cold conditions store water as snow; warming and sunlight release meltwater down the mountains into the river. The mountain gauge reports stored snow percentage and whether it is accumulating, stored, or melting."
               ),
@@ -39299,8 +40943,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 )
               ),
               React.createElement("span", { className: "wc-canvas-guide-depiction", "data-vapor-guidance": wcCanvasGuideHasVapor ? "visible" : "not-applicable" },
-                wcCanvasGuideHasVapor && React.createElement("span", null, __alloT('stem.watercycle.diagram_guide_vapor_note', 'Water vapor is invisible; drawn marks trace its path.')),
-                React.createElement("span", null, __alloT('stem.watercycle.diagram_guide_scale_note', 'Markers are enlarged; the scene is not to scale.'))
+                wcCanvasGuideHasVapor && React.createElement("span", null, __alloT('stem.watercycle.diagram_guide_vapor_note', 'Water vapor is invisible; drawn marks trace its path.'))
               ),
               journeyView === '2d' && React.createElement("button", {
                 type: "button",
@@ -39312,6 +40955,8 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               React.createElement("span", { className: "wc-canvas-guide-badge" }, (resolvedStage ? resolvedStage.emoji + " " : "") + wcCanvasGuideProcessLabel)
             ),
 
+            // Explore leads with one invite (Where will your drop be?); the storm-to-stream invite waits under the picture.
+            !investigation && renderInvestigation(),
             h('details', { className: 'wc-learning-drawer' },
               h('summary', null, t('stem.watercycle.investigation_learning_tools', 'Learning guide, grade level, and achievements')),
             // ═══ GRADE LEVEL SELECTOR ═══
@@ -39695,7 +41340,6 @@ React.createElement("div", {
                 React.createElement("p", { className: "wc-stage-focus-summary", "data-lt-cue": "summary" }, d.journeyActive ? wcLiveTransfer.cue : (journeyView === '3d'
                   ? t('stem.watercycle.track_the_droplet_in_the_scene_below', "Track the droplet in the scene below; use the controls to pause, move, or refocus the camera.")
                   : (selDesc || t('stem.watercycle.choose_a_stage_to_spotlight', "Choose a stage to spotlight its movement in the live model.")))),
-                renderWcLiveWaterTransfer(),
                 currentSubsurfacePhase !== 'hidden' && React.createElement("p", {
                   className: "wc-subsurface-note",
                   "data-subsurface-summary": currentSubsurfacePhase
@@ -39703,6 +41347,13 @@ React.createElement("div", {
                   React.createElement("strong", null, currentSubsurfacePhaseLabel + ": "),
                   currentSubsurfacePhaseDetail
                 ),
+                // Long per-process reading tucked into one disclosure (remembered per student);
+                // the picture and the stage buttons stay in view.
+                React.createElement("details", { className: "wc-read-more", id: "wcReadMore", open: d.wcReadMoreOpen === true,
+                  onToggle: function(e) { var isOpen = !!e.currentTarget.open; if (isOpen !== (d.wcReadMoreOpen === true)) upd('wcReadMoreOpen', isOpen); } },
+                  React.createElement("summary", { className: "wc-read-more-summary" }, __alloT('stem.watercycle.read_more_about', 'Read more about {process}').replace('{process}', wcLiveTransfer.label)),
+                  renderWcLiveWaterTransfer(),
+                  React.createElement("style", null, '.wc-read-more>summary{display:list-item;min-height:44px;padding:10px 4px;cursor:pointer;font-weight:800;font-size:14px}.wc-read-more>summary:focus-visible{outline:3px solid #0369a1;outline-offset:2px;border-radius:6px}.dark .wc-read-more>summary:focus-visible{outline-color:#fde68a}'),
                 React.createElement("section", {
                   className: "wc-matter-energy",
                   "aria-labelledby": "wcMatterEnergyTitle"
@@ -39757,7 +41408,7 @@ React.createElement("div", {
                       )
                     )
                   )
-                )
+                ))
               ),
               React.createElement("div", { className: "wc-stage-focus-meta" },
                 React.createElement("span", { className: "sr-only" }, "Stage " + resolvedStageIndex + " of " + STAGES.length),
@@ -39765,8 +41416,6 @@ React.createElement("div", {
               )
             ),
 
-            renderWcProcessComparison(),
-            renderWcPhaseChangeMap(),
 
             // ═══ CLIMATE LAB  -  Interactive Controls ═══
             React.createElement("details", {
@@ -39887,6 +41536,19 @@ React.createElement("div", {
                   )
                 )
               )
+            ),
+
+            // One "About this model" note for Explore: caveats that used to sit on
+            // separate panels, kept verbatim. The Data view keeps its time caveat.
+            React.createElement("details", { className: "wc-about-model wc-explore-about", id: "wcExploreAboutModel" },
+              React.createElement("summary", null, __alloT('stem.watercycle.about_this_model', 'About this model')),
+              React.createElement("style", null, '.wc-explore-about{margin:0 0 12px;padding:0 14px;border:1px solid rgba(100,116,139,.45);border-radius:12px}.wc-explore-about>summary{min-height:44px;padding:12px 2px;cursor:pointer;font-weight:800}.wc-explore-about>summary:focus-visible{outline:3px solid #0369a1;outline-offset:2px;border-radius:6px}.dark .wc-explore-about>summary:focus-visible{outline-color:#fde68a}.wc-explore-about p{font-size:13px;line-height:1.55;margin:6px 0}.wc-explore-about[open]{padding-bottom:10px}'),
+              React.createElement("p", { className: "wc-evap-index-scope" }, "Teaching index, not a measured evaporation rate."),
+              React.createElement('p', { className: 'wc-chapters-help wc-chapters-scope' }, 'One illustrated route through a branching cycle. Diagrams are not to scale, and animation time is compressed.'),
+              React.createElement('p', null, React.createElement('strong', null, t('stem.watercycle.live_cycle_model', 'Live cycle model') + ': '), __alloT('stem.watercycle.diagram_guide_scale_note', 'Markers are enlarged; the scene is not to scale.')),
+              React.createElement('p', null, React.createElement('strong', null, __alloT('stem.watercycle.phase_map_title', 'Explore water state changes') + ': '),
+                __alloT('stem.watercycle.about_phase_map_scope', 'This concept diagram is independent of the current scene.') + ' ' +
+                __alloT('stem.watercycle.about_phase_map_amounts', 'This diagram shows possibilities, not amounts, rates, or temperature thresholds.'))
             ),
 
             renderWcSectionTabs(),
@@ -40035,8 +41697,7 @@ React.createElement("div", {
                   ),
                   React.createElement("div", { className: "wc-evap-meter-track", "aria-hidden": "true" },
                     React.createElement("span", { style: { width: Math.max(0, Math.min(100, evaporationIndex / 2 * 100)) + "%" } })
-                  ),
-                  React.createElement("p", { className: "wc-evap-index-scope" }, "Teaching index, not a measured evaporation rate.")
+                  )
                 )
               ),
               React.createElement("p", { className: "wc-climate-model-note", role: "note" },
@@ -40598,6 +42259,8 @@ React.createElement("div", {
             ),
 
             wcSection === 'journey' && React.createElement("div", { className: "wc-section-body", role: "region", "aria-label": __alloT('stem.watercycle.a11y_follow_one_droplet', 'Follow one droplet') },
+            React.createElement(WcDropTimeLab, { React: React, t: t, saved: d.wcDrop, onSave: function(next) { upd('wcDrop', next); },
+              isDark: isDark, isContrast: isContrast, announce: announceToSR, awardXP: awardStemXP }),
             React.createElement("div", {
               className: "wc-journey-panel wc-control-panel rounded-xl p-4 mb-3 shadow-md border-2 " + (isDark ? "bg-slate-950/60 border-cyan-900/40 backdrop-blur-md" : "bg-gradient-to-r from-cyan-50 to-sky-50 border-cyan-300"),
               "data-watercycle-journey": "true",
@@ -41167,6 +42830,112 @@ React.createElement("div", {
                 React.createElement('h3', { id: 'wcCheckTitle', tabIndex: -1 }, 'Check yourself'),
                 React.createElement('p', null, 'Make a choice, review the explanation, then use a model to build or question your reasoning.')
               ),
+              // Mystery cases: pick an explanation, lock it, then test it with an
+              // existing Explore model (window.WaterCycleMysteryCases).
+              (function() {
+                var MC = window.WaterCycleMysteryCases;
+                if (!MC) return null;
+                var h2 = React.createElement;
+                var ms = d.wcMystery && typeof d.wcMystery === 'object' ? d.wcMystery : {};
+                var picks = ms.picks && typeof ms.picks === 'object' ? ms.picks : {};
+                var locked = ms.locked && typeof ms.locked === 'object' ? ms.locked : {};
+                var tested = ms.tested && typeof ms.tested === 'object' ? ms.tested : {};
+                var c = MC.cases.filter(function(x) { return x.id === ms.caseId; })[0] || MC.cases[0];
+                var pick = c.options.indexOf(picks[c.id]) >= 0 ? picks[c.id] : '';
+                var isLocked = locked[c.id] === true && !!pick;
+                var isTested = isLocked && tested[c.id] === true;
+                function setMs(patch) { upd('wcMystery', Object.assign({}, ms, patch)); }
+                function setIn(map, key, value) { var next = Object.assign({}, map); next[key] = value; return next; }
+                var processName = {
+                  runoff: __alloT('stem.watercycle.mystery_proc_runoff', 'Runoff'), evaporation: __alloT('stem.watercycle.mystery_proc_evaporation', 'Evaporation'),
+                  groundwater: __alloT('stem.watercycle.mystery_proc_groundwater', 'Groundwater flow'), infiltration: __alloT('stem.watercycle.mystery_proc_infiltration', 'Infiltration'),
+                  condensation: __alloT('stem.watercycle.mystery_proc_condensation', 'Condensation')
+                };
+                var copy = {
+                  brownRiver: { title: __alloT('stem.watercycle.mystery_brown_title', 'Why is the river brown after rain?'),
+                    clues: [__alloT('stem.watercycle.mystery_brown_clue1', 'Yesterday the river was clear.'), __alloT('stem.watercycle.mystery_brown_clue2', 'Last night it rained hard for hours on steep, grassy hills.'), __alloT('stem.watercycle.mystery_brown_clue3', 'This morning the river is brown and fast.')],
+                    options: { runoff: __alloT('stem.watercycle.mystery_brown_opt_runoff', 'Hard rain ran over the ground and carried soil into the river.'),
+                      evaporation: __alloT('stem.watercycle.mystery_brown_opt_evap', 'Bright sunshine dried up the clean river water and left only mud.'),
+                      groundwater: __alloT('stem.watercycle.mystery_brown_opt_ground', 'Muddy water pushed up into the river from deep underground.') },
+                    a: __alloT('stem.watercycle.mystery_brown_a', 'Light rain, dry ground'), b: __alloT('stem.watercycle.mystery_brown_b', 'Hard rain, soaked ground') },
+                  parkingLot: { title: __alloT('stem.watercycle.mystery_lot_title', 'Why did the parking lot flood but the park did not?'),
+                    clues: [__alloT('stem.watercycle.mystery_lot_clue1', 'The same rain fell on both places.'), __alloT('stem.watercycle.mystery_lot_clue2', 'The park has trees and soft soil.'), __alloT('stem.watercycle.mystery_lot_clue3', 'The parking lot is paved.')],
+                    options: { infiltration: __alloT('stem.watercycle.mystery_lot_opt_infil', 'Rain soaked into the park soil but not through the pavement.'),
+                      evaporation: __alloT('stem.watercycle.mystery_lot_opt_evap', 'The sun dried the park faster than it dried the parking lot.'),
+                      condensation: __alloT('stem.watercycle.mystery_lot_opt_cond', 'More water vapor turned into liquid water above the parking lot.') },
+                    a: __alloT('stem.watercycle.mystery_lot_a', 'Park: trees, soft soil'), b: __alloT('stem.watercycle.mystery_lot_b', 'Parking lot: pavement') },
+                  puddle: { title: __alloT('stem.watercycle.mystery_puddle_title', 'Where did the puddle go?'),
+                    clues: [__alloT('stem.watercycle.mystery_puddle_clue1', 'At 8 a.m. there was a big puddle on the blacktop.'), __alloT('stem.watercycle.mystery_puddle_clue2', 'By 3 p.m. it was gone, on a sunny, warm day.'), __alloT('stem.watercycle.mystery_puddle_clue3', 'The blacktop is flat, and water cannot soak through it.')],
+                    options: { evaporation: __alloT('stem.watercycle.mystery_puddle_opt_evap', 'The water warmed up and turned into invisible water vapor.'),
+                      infiltration: __alloT('stem.watercycle.mystery_puddle_opt_infil', 'The water slowly soaked down through tiny cracks in the blacktop.'),
+                      runoff: __alloT('stem.watercycle.mystery_puddle_opt_runoff', 'The water flowed away downhill into a drain at the edge.') },
+                    a: __alloT('stem.watercycle.mystery_puddle_a', 'Morning: weak sun, 12 °C'), b: __alloT('stem.watercycle.mystery_puddle_b', 'Afternoon: strong sun, 26 °C') }
+                }[c.id];
+                var run = isTested ? MC.run(c.id) : null;
+                var verdict = isTested ? MC.verdict(c.id, pick) : null;
+                var rows = !run ? [] : run.model === 'land'
+                  ? [{ key: 'runoff', label: __alloT('stem.watercycle.mystery_bar_runoff', 'Runoff (model index, 0-100)'), max: 100, a: run.a.runoff, b: run.b.runoff, fmt: String },
+                     { key: 'infiltration', label: __alloT('stem.watercycle.mystery_bar_infil', 'Soaking in (model index, 0-100)'), max: 100, a: run.a.infiltration, b: run.b.infiltration, fmt: String }]
+                  : [{ key: 'evaporation', label: __alloT('stem.watercycle.mystery_bar_evap', 'Evaporation (model index, 0.2-2×)'), max: 2, a: run.a.evaporation, b: run.b.evaporation, fmt: function(v) { return v.toFixed(2) + '×'; } }];
+                var explain = !run ? '' : c.id === 'brownRiver'
+                  ? __alloT('stem.watercycle.mystery_brown_explain', 'In the model, hard rain on soaked ground raises runoff from {a} to {b} out of 100. Fast runoff picks up loose soil, which is why rivers look muddy after storms.').replace('{a}', run.a.runoff).replace('{b}', run.b.runoff)
+                  : c.id === 'parkingLot'
+                    ? __alloT('stem.watercycle.mystery_lot_explain', 'Same rain in the model, but soaking in drops from {a} in the park to {b} on pavement, so runoff rises from {c} to {d}.').replace('{a}', run.a.infiltration).replace('{b}', run.b.infiltration).replace('{c}', run.a.runoff).replace('{d}', run.b.runoff)
+                    : __alloT('stem.watercycle.mystery_puddle_explain', 'In the model, afternoon sun and warmth raise the evaporation index from {a}× to {b}×. The water left as invisible vapor.').replace('{a}', run.a.evaporation.toFixed(2)).replace('{b}', run.b.evaporation.toFixed(2));
+                var barH = 16, rowH = 22 + 2 * 42 + 10, chartH = rows.length * rowH;
+                return h2('section', { className: 'wc-check-card wc-mystery', id: 'wcMysteryCases', 'data-case': c.id, 'aria-labelledby': 'wcMysteryTitle' },
+                  h2('style', null, '.wc-mystery-picks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.wc-mystery-picks button,.wc-mystery-actions button{min-height:44px;padding:8px 12px;border:1px solid #6b8f8a;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.wc-mystery-picks button[aria-pressed=true]{border:2px solid currentColor;font-weight:850}.wc-mystery-actions button.is-primary{background:#176450;border-color:#176450;color:#fff}.wc-mystery-actions button.is-primary:disabled,.wc-mystery-actions button:disabled{background:transparent;color:inherit;border-style:dashed;border-color:currentColor;opacity:.8;cursor:not-allowed}.wc-mystery :is(button,a,input):focus-visible{outline:3px solid #0369a1;outline-offset:2px}.wc-mystery-clues{margin:6px 0;padding-left:20px}.wc-mystery fieldset{border:0;padding:0;margin:8px 0}.wc-mystery legend{font-weight:800;margin-bottom:4px}.wc-mystery-option{display:flex;gap:8px;align-items:flex-start;min-height:44px;padding:6px 8px;border-radius:8px;cursor:pointer}.wc-mystery-option input{width:20px;height:20px;margin-top:2px;flex:0 0 auto}.wc-mystery-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wc-mystery-chart{display:block;width:100%;max-width:400px;height:auto;margin-top:10px}.theme-contrast .wc-mystery-feedback{border-left-color:#ffff00}.wc-mystery-chart text{font:600 13px system-ui,sans-serif;fill:currentColor}.wc-mystery-chart text.is-title{font-weight:850}.wc-mystery-chart .is-a{fill:#5f807a}.wc-mystery-chart .is-b{fill:#176450}.wc-mystery-chart .is-track{fill:none;stroke:currentColor;stroke-opacity:.45}.wc-mystery-feedback{margin-top:8px;padding:10px;border-left:4px solid #176450;border-radius:8px}.wc-mystery-feedback[data-matched=false]{border-left-style:dashed}.dark .wc-mystery-chart .is-a{fill:#93b8b1}.dark .wc-mystery-chart .is-b{fill:#5fd0b4}.dark .wc-mystery-actions button.is-primary{background:#5fd0b4;border-color:#5fd0b4;color:#062b24}.dark .wc-mystery-feedback{border-left-color:#5fd0b4}.theme-contrast .wc-mystery-chart .is-a{fill:#ffff00;fill-opacity:.55}.theme-contrast .wc-mystery-chart .is-b{fill:#ffff00}.theme-contrast .wc-mystery-actions button.is-primary{background:#ffff00;color:#000;border-color:#ffff00}@media(forced-colors:active){.wc-mystery-chart .is-a,.wc-mystery-chart .is-b{fill:CanvasText}.wc-mystery-actions button.is-primary{background:Highlight;color:HighlightText}}'),
+                  h2('header', { className: 'wc-check-task-header' },
+                    h2('div', null, h2('p', { className: 'wc-check-eyebrow' }, __alloT('stem.watercycle.mystery_eyebrow', 'Mystery cases')),
+                      h2('h4', { id: 'wcMysteryTitle' }, copy.title))),
+                  h2('div', { className: 'wc-mystery-picks', role: 'group', 'aria-label': __alloT('stem.watercycle.mystery_pick_case', 'Pick a mystery') },
+                    MC.cases.map(function(x, i) {
+                      return h2('button', { key: x.id, type: 'button', 'aria-pressed': x.id === c.id, onClick: function() { setMs({ caseId: x.id }); } },
+                        __alloT('stem.watercycle.mystery_case_n', 'Case {n}').replace('{n}', i + 1) + (tested[x.id] === true && locked[x.id] === true ? ' ✓' : ''));
+                    })),
+                  h2('p', { className: 'wc-check-eyebrow' }, __alloT('stem.watercycle.mystery_clues', 'Clues')),
+                  h2('ul', { className: 'wc-mystery-clues' }, copy.clues.map(function(clue, i) { return h2('li', { key: i }, clue); })),
+                  h2('fieldset', null,
+                    h2('legend', null, __alloT('stem.watercycle.mystery_which', 'Which explanation fits the clues?')),
+                    MC.order(c.id).map(function(opt) {
+                      return h2('label', { key: opt, className: 'wc-mystery-option' },
+                        h2('input', { type: 'radio', name: 'wcMysteryPick-' + c.id, value: opt, checked: pick === opt, disabled: isLocked,
+                          onChange: function() { setMs({ picks: setIn(picks, c.id, opt) }); } }),
+                        h2('span', null, copy.options[opt]));
+                    })),
+                  h2('div', { className: 'wc-mystery-actions' },
+                    !isLocked && h2('button', { type: 'button', className: 'is-primary', disabled: !pick,
+                      onClick: function() { setMs({ locked: setIn(locked, c.id, true) }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.watercycle.mystery_locked', 'Explanation locked. Now test it with the model.')); } },
+                      __alloT('stem.watercycle.mystery_lock', 'Lock my explanation')),
+                    isLocked && !isTested && h2('button', { type: 'button', className: 'is-primary',
+                      onClick: function() {
+                        setMs({ tested: setIn(tested, c.id, true) });
+                        var v = MC.verdict(c.id, pick);
+                        if (typeof announceToSR === 'function' && v) announceToSR((v.matched ? __alloT('stem.watercycle.mystery_yes', 'Yes: {process}.') : __alloT('stem.watercycle.mystery_no', 'The evidence points to {process}.')).replace('{process}', processName[v.answer]));
+                      } }, __alloT('stem.watercycle.mystery_test', 'Test it with the model')),
+                    isLocked && h2('button', { type: 'button', onClick: function() { setMs({ locked: setIn(locked, c.id, false), tested: setIn(tested, c.id, false) }); } },
+                      __alloT('stem.watercycle.mystery_again', 'Try this case again'))),
+                  run && h2('svg', { className: 'wc-mystery-chart', viewBox: '0 0 320 ' + chartH, role: 'img',
+                    'aria-label': rows.map(function(r) { return r.label + ': ' + copy.a + ' ' + r.fmt(r.a) + ', ' + copy.b + ' ' + r.fmt(r.b); }).join('. ') },
+                    rows.map(function(r, ri) {
+                      var y0 = ri * rowH;
+                      return h2('g', { key: r.key },
+                        h2('text', { x: 0, y: y0 + 14, className: 'is-title' }, r.label),
+                        [['a', copy.a, r.a], ['b', copy.b, r.b]].map(function(bar, bi) {
+                          var y = y0 + 22 + bi * 42, w = Math.max(2, Math.round(318 * Math.min(1, bar[2] / r.max)));
+                          return h2('g', { key: bar[0] },
+                            h2('text', { x: 0, y: y + 13 }, bar[1] + ': ' + r.fmt(bar[2])),
+                            h2('rect', { className: 'is-track', x: 0.5, y: y + 19.5, width: 318, height: barH - 1, rx: 4 }),
+                            h2('rect', { className: 'is-' + bar[0], x: 0, y: y + 19, width: w, height: barH, rx: 4 }));
+                        }));
+                    })),
+                  verdict && h2('div', { className: 'wc-mystery-feedback', role: 'status', 'data-matched': String(verdict.matched) },
+                    h2('strong', null, (verdict.matched ? __alloT('stem.watercycle.mystery_yes', 'Yes: {process}.') : __alloT('stem.watercycle.mystery_no', 'The evidence points to {process}.')).replace('{process}', processName[verdict.answer])),
+                    h2('p', null, explain),
+                    // Source: USGS Water Science School, "Sediment and Suspended Sediment" (storms bring eroded soil; rivers look muddy).
+                    c.id === 'brownRiver' && h2('p', null, h2('a', { href: 'https://www.usgs.gov/special-topics/water-science-school/science/sediment-and-suspended-sediment', target: '_blank', rel: 'noopener noreferrer' },
+                      __alloT('stem.watercycle.mystery_brown_source', 'USGS: sediment in rivers')))));
+              })(),
               React.createElement('section', { className: 'wc-check-card', 'data-wc-check-quiz': 'true', 'aria-labelledby': 'wcQuizTitle', 'aria-busy': !!d.aiQuizLoading },
                 React.createElement('header', { className: 'wc-check-task-header' },
                   React.createElement('div', null, React.createElement('p', { className: 'wc-check-eyebrow' }, '1 · Choose an answer'), React.createElement('h4', { id: 'wcQuizTitle', tabIndex: -1 }, 'Water cycle quiz')),
@@ -41391,7 +43160,10 @@ React.createElement("div", {
                   )
                 );
               })(),
-              renderWcCheckHistory()
+              renderWcCheckHistory(),
+              // Moved here in round 4 from the default Explore stack.
+              renderWcProcessComparison(),
+              renderWcPhaseChangeMap()
             ),
 
             React.createElement("button", { type: 'button', "aria-label": t('stem.watercycle.snapshot', "Snapshot"), onClick: () => { setToolSnapshots(prev => [...prev, { id: 'wc-' + Date.now(), tool: 'waterCycle', label: sel ? sel.label : t('stem.tools_menu.water_cycle', 'Water Cycle'), data: { ...d }, timestamp: Date.now() }]); addToast('\uD83D\uDCF8 Snapshot saved!', 'success'); }, className: "wc-focus-secondary mt-3 ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none" }, t('stem.watercycle.snapshot_2', "\uD83D\uDCF8 Snapshot"))

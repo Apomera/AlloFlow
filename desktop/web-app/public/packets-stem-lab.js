@@ -404,7 +404,8 @@
       adaptiveScaffold: false,
       form: 'Form A',
       timeMin: '',
-      allowReadAloudInCheck: false,
+      // 2026-11-29: on unless the teacher turns it off, so a check measures the skill and not reading.
+      allowReadAloudInCheck: true,
       title: cir.title,
       homeLanguages: [],
       glossaryText: '',
@@ -473,8 +474,18 @@
     remember();
   }
 
+  // Saved choices carry READ_ALOUD_RULE. Choices saved before 2026-11-29 do not, and their Read aloud value was
+  // only the old default (off), so it is not taken as the teacher's choice: those teachers get the new default once.
+  var READ_ALOUD_RULE = 2;
+  var READ_ALOUD_ON_SAID = 'On. Students can press Read aloud. Results show when it was used.';
+  // What the builder is given: false = no Read aloud in the check; undefined = Read aloud is there. It is never
+  // true, because true labels the file as a read-aloud accommodation, and a button every student has is not one.
+  function readAloudForBuild() {
+    return state.allowReadAloudInCheck === false ? false : undefined;
+  }
+
   function remember() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(Object.assign({}, state, { readAloudRule: READ_ALOUD_RULE }))); } catch (_) {}
   }
 
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
@@ -521,7 +532,7 @@
       var parsed = JSON.parse(raw, function (k, v) { return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v; });
       if (!parsed || typeof parsed !== 'object') return base;
       return Object.assign(base, parsed, {
-        allowReadAloudInCheck: !!parsed.allowReadAloudInCheck,
+        allowReadAloudInCheck: parsed.readAloudRule === READ_ALOUD_RULE ? parsed.allowReadAloudInCheck !== false : true,
         wsForm: wsNormalizeForm(parsed.wsForm),
         wsEasier: !!parsed.wsEasier,
         wsFont: wsNormalizeFontFamily(parsed.wsFont),
@@ -566,7 +577,7 @@
       form: state.form || 'Form A',
       timeLimitS: state.mode === 'probe' && mins > 0 ? Math.round(mins * 60) : null,
       teacherCode: state.mode === 'probe' && teacherCode ? teacherCode : undefined,
-      allowReadAloudInCheck: Boolean(state.allowReadAloudInCheck),
+      allowReadAloudInCheck: readAloudForBuild(),
       items: items,
       homeLanguages: state.homeLanguages.length ? state.homeLanguages.slice() : undefined,
       bilingualGlossary: Object.keys(gloss).length ? gloss : undefined,
@@ -639,7 +650,7 @@
     if (!cfg.items.length) return 'Enter at least 1 valid lab question or task.';
     var qrKey = String(state.qrPublicKey || '').trim();
     if (qrKey && window.AlloPacketQrCrypto && !window.AlloPacketQrCrypto.parsePublicKey(qrKey)) {
-      return 'The Sealed QR public key must start with AFPK1.';
+      return 'That Sealed QR key is not valid. Leave it blank, or turn on Show QR code at end in the last step and pick a QR password.';
     }
     return '';
   }
@@ -1852,7 +1863,7 @@
   }
 
   function downloadStemClassroomBundle() {
-    if (!built || !builtCfg || builtCfg.allowReadAloudInCheck !== Boolean(state.allowReadAloudInCheck)) buildNow();
+    if (!built || !builtCfg || builtCfg.allowReadAloudInCheck !== readAloudForBuild()) buildNow();
     if (!built || !built.html || !builtCfg) {
       announce('Build a STEM lab first to download a classroom bundle.');
       return Promise.resolve(false);
@@ -2267,6 +2278,7 @@
       var actTitle = stem.ADAPTERS[res.activity] ? stem.ADAPTERS[res.activity].title : res.activity;
       var modeLabel = res.mode === 'probe' ? 'Check mode (one try)' : 'Practice mode (feedback and retry)';
       setText('summary-facts', res.name + ' (' + fileSize(res.bytes) + ') — ' + actTitle + ', ' + res.itemCount + ' items, ' + modeLabel + '.');
+      sizeWarning(res.bytes);
       setText('making-said', 'The file is ready: ' + res.name);
 
       var rows = $('summary-rows');
@@ -2277,7 +2289,7 @@
       };
       addRow('Lab workbench', actTitle);
       addRow('Mode', modeLabel);
-      if (res.mode === 'probe') addRow('Read aloud (Check)', cfg.allowReadAloudInCheck ? 'Allowed (accommodation recorded in results)' : 'Off');
+      if (res.mode === 'probe') addRow('Read aloud (Check)', cfg.allowReadAloudInCheck === false ? 'Off' : READ_ALOUD_ON_SAID);
       addRow('Items', String(res.itemCount));
       addRow('File size', fileSize(res.bytes));
       addRow('Home languages', cfg.homeLanguages && cfg.homeLanguages.length ? cfg.homeLanguages.join(', ') : 'English only');
@@ -2308,12 +2320,41 @@
       drawBatch();
     } catch (err) {
       $('making').hidden = true;
-      $('build-problem').hidden = false;
-      setText('build-problem-text', (err && err.message) || 'Could not build the STEM lab file.');
+      buildProblem(err);
     }
   }
 
+  // Step 3 helpers shared with the other newer makers (packets_handoff.js): a plain message when the file cannot be
+  // made or saved, the same large-file warning the older makers show, and the "Show QR code at end" switch. The
+  // switch fills the Sealed QR box in step 2 and the box is what goes into the file, so the two cannot disagree.
+  var CANNOT_SAVE_SAID = 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.';
+  function buildProblem(err, said) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.showBuildProblem === 'function') { ho.showBuildProblem(document, err, said); return; }
+    if ($('build-problem')) $('build-problem').hidden = false;
+    if ($('build-problem-text')) $('build-problem-text').textContent = said || 'The file could not be made. Press Try again.';
+  }
+  function sizeWarning(bytes) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.showSizeWarning === 'function') ho.showSizeWarning(document, bytes);
+  }
+  function syncQrSwitch() {
+    var ho = window.AlloPacketHandoff;
+    if (!ho || ho.QR_SWITCH_LINKS_BOX !== true || typeof ho.mountStep3AutoQrToggle !== 'function' || !$('batch') || !$('f-qr-key')) return;
+    var sw = ho.mountStep3AutoQrToggle($('batch'), {
+      qrCrypto: window.AlloPacketQrCrypto,
+      input: $('f-qr-key'),
+      onChange: function () { if (step === 3) buildNow(); },
+    });
+    if (sw && typeof sw.sync === 'function') sw.sync(String((state && state.qrPublicKey) || ''));
+  }
+
   function downloadBlob(blob, filename) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.startDownload === 'function') {
+      if (!ho.startDownload(document, blob, filename)) throw new Error(CANNOT_SAVE_SAID);
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -2326,7 +2367,14 @@
 
   function saveFile() {
     if (!built) return;
-    downloadBlob(new Blob([built.html], { type: 'text/html;charset=utf-8' }), built.name);
+    try {
+      downloadBlob(new Blob([built.html], { type: 'text/html;charset=utf-8' }), built.name);
+    } catch (_) {
+      $('after-save').hidden = true;
+      buildProblem(null, CANNOT_SAVE_SAID);
+      announce(CANNOT_SAVE_SAID);
+      return;
+    }
     $('after-save').hidden = false;
     $('after-save').focus();
     announce('Saved ' + built.name + '.');
@@ -2370,6 +2418,7 @@
       if (p2) return;
     }
     step = next;
+    syncQrSwitch();
     [1, 2, 3].forEach(function (n) {
       var sec = $('step-' + n);
       if (sec) sec.hidden = n !== step;
@@ -2441,15 +2490,17 @@
     state.form = res.form || 'Form A';
     state.timeMin = res.timeLimitS ? Math.round(res.timeLimitS / 60) : '';
     state.adaptiveScaffold = !!res.adaptiveScaffold;
+    // The file wins over the default: a check that was made with Read aloud off opens with it off.
     if (res.allowReadAloudInCheck !== undefined) {
-      state.allowReadAloudInCheck = !!res.allowReadAloudInCheck;
+      state.allowReadAloudInCheck = res.allowReadAloudInCheck !== false;
     } else if (verifyCore && typeof verifyCore.readParts === 'function') {
       try {
         var rParts = verifyCore.readParts(u8);
-        state.allowReadAloudInCheck = !!(rParts && rParts.lesson && rParts.lesson.check && rParts.lesson.check.readAloudAccommodation === true);
-      } catch (_) { state.allowReadAloudInCheck = false; }
+        var rLesson = rParts && rParts.lesson;
+        state.allowReadAloudInCheck = !(rLesson && rLesson.mode === 'probe' && rLesson.readAloud === false);
+      } catch (_) { state.allowReadAloudInCheck = true; }
     } else {
-      state.allowReadAloudInCheck = false;
+      state.allowReadAloudInCheck = true;
     }
     state.homeLanguages = Array.isArray(res.homeLanguages) ? res.homeLanguages.slice() : [];
     state.glossaryText = formatGlossaryText(res.bilingualGlossary || {});

@@ -105,7 +105,8 @@ window.StemLab = window.StemLab || {
       '.theme-dark .manip-starter-chip{background:#1e293b;border-color:rgba(251,146,60,.55);color:#ffedd5}',
       '.theme-dark .manip-starter-chip:hover{background:#334155;border-color:#fb923c;color:#ffffff}',
       '.theme-dark .manip-starter-chip[aria-pressed="true"]{background:#ea580c;border-color:#fed7aa;color:#ffffff}',
-      '.theme-dark .manip-pv-stage{background:rgba(15,23,42,.86);border-color:rgba(251,146,60,.45)}',
+      // (2026-11-29) No dark .manip-pv-stage: in the dark theme the tool sits on the host's white card,
+      // and a dark stage there put the grey "×10" and purple "10→1 ready" labels on navy (about 2:1).
       '[data-manipulatives-command] button:focus-visible,.manip-starter-bar button:focus-visible{outline:3px solid #ea580c;outline-offset:2px}',
       '.theme-contrast [data-manipulatives-command]{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffffff!important}',
       '.theme-contrast .manip-telemetry-pill{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}',
@@ -114,7 +115,16 @@ window.StemLab = window.StemLab || {
       '.theme-contrast .manip-starter-label{color:#ffff00!important}',
       '.theme-contrast .manip-starter-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
       '.theme-contrast .manip-starter-chip[aria-pressed="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
-      '.theme-contrast [data-manipulatives-command] button:focus-visible,.theme-contrast .manip-starter-bar button:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}'
+      '.theme-contrast [data-manipulatives-command] button:focus-visible,.theme-contrast .manip-starter-bar button:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
+      // Visuals pass 2026-11-29: one-time trade motion; reduced motion shows the settled picture at once.
+      '@keyframes mp-b10-fly{0%{opacity:1;transform:translate(0,0)}80%{opacity:1;transform:translate(var(--bx),var(--by))}100%{opacity:0;transform:translate(var(--bx),var(--by))}}',
+      '@keyframes mp-b10-land{0%,78%{opacity:0}100%{opacity:1}}',
+      '@keyframes mp-b10-shift{0%,45%{transform:translate(var(--sx),var(--sy))}100%{transform:translate(0,0)}}',
+      '@keyframes mp-fade-out{0%{opacity:1;transform:translate(0,0)}70%{opacity:1;transform:translate(var(--gx,0),var(--gy,0))}100%{opacity:0;transform:translate(var(--gx,0),var(--gy,0))}}',
+      '.mp-b10-fly{animation:mp-b10-fly 1.1s ease-in-out both}.mp-b10-land{animation:mp-b10-land 1.1s linear both}.mp-b10-shift{animation:mp-b10-shift 1.1s ease-in-out both}.mp-fade-out{animation:mp-fade-out .9s ease-in-out both}',
+      '@media (prefers-reduced-motion: reduce){.mp-b10-fly,.mp-fade-out{animation:none!important;display:none}.mp-b10-land,.mp-b10-shift{animation:none!important}}',
+      '.mp-tf-frame{display:grid;grid-template-columns:repeat(5,minmax(44px,60px));gap:4px;padding:6px;border:4px solid #9a3412;border-radius:10px;background:#fff7ed}',
+      '.theme-contrast .mp-tf-frame{border-color:#ffffff!important;background:#000000!important}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -395,7 +405,9 @@ window.StemLab = window.StemLab || {
     standard: {
       name: 'Standard',
       counter1: '#dc2626', counter2: '#facc15', // red / yellow (two-color counters)
-      rods: ['#fef3c7', '#fca5a5', '#fdba74', '#fcd34d', '#bef264', '#86efac', '#67e8f9', '#a5b4fc', '#c4b5fd', '#f9a8d4'],
+      // The Cuisenaire colors the tool names (white 1, red 2, light green 3, purple 4, yellow 5, dark green 6,
+      // black 7, brown 8, blue 9, orange 10); the old pastels put orange on 3 and pink on 10 (fixed 2026-11-29).
+      rods: ['#f8fafc', '#dc2626', '#86efac', '#a855f7', '#facc15', '#15803d', '#1f2937', '#92400e', '#2563eb', '#f97316'],
       blocks: { ones: '#10b981', tens: '#3b82f6', hundreds: '#a855f7', thousands: '#dc2626' },
       geoboard: '#0ea5e9',
       tenFrame: '#f97316'
@@ -695,6 +707,128 @@ window.StemLab = window.StemLab || {
   var b10GlLost = false, b10GlFocusRestart = false;
   try { window.__alloB10GL = B10GL; } catch (e) {}
 
+  // ── Visuals pass 2026-11-29: pure geometry for the pictures (tests hold the pictures to the counts) ──
+  // Base-ten mat: a unit is MB_U square, a rod is ten units long, a flat is ten rods wide and a
+  // thousand cube is a flat with ten slabs of depth. Same slots as the Arithmetic block mat:
+  // units in ten-frames (5 + 5), rods in fives, flats fanned downward so each keeps a visible strip.
+  var MB_U = 10, MB_DEPTH = 30, MB_CAP = [100, 30, 20, 20], MB_TRADE_MS = 1600;
+  var MB_INNER_W = [58, 133, 100, 100 + MB_DEPTH];
+  function mbCount(v) { v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? v : 0; }
+  function mbSlot(place, i) {
+    if (place === 0) { var k = i % 10; return { x: (k % 5) * 12, y: Math.floor(i / 10) * 32 + Math.floor(k / 5) * 12, w: MB_U, h: MB_U }; }
+    if (place === 1) { var c = i % 10; return { x: c * 13 + (c >= 5 ? 6 : 0), y: Math.floor(i / 10) * 110, w: MB_U, h: 10 * MB_U }; }
+    var j = i % 10, fan = Math.floor(i / 10);
+    if (place === 2) return { x: 0, y: fan * 270 + j * 16 + (j >= 5 ? 6 : 0), w: 10 * MB_U, h: 10 * MB_U };
+    return { x: 0, y: MB_DEPTH + fan * 300 + j * 18 + (j >= 5 ? 6 : 0), w: 10 * MB_U, h: 10 * MB_U };
+  }
+  // The ten smaller pieces one bigger piece is made of: ten units in a rod, ten rods in a flat, ten flats in a cube.
+  function mbSlices(place, s) {
+    var out = [];
+    for (var i = 0; i < 10; i++) {
+      if (place === 1) out.push({ x: s.x, y: s.y + i * MB_U, w: MB_U, h: MB_U });
+      else if (place === 2) out.push({ x: s.x + i * MB_U, y: s.y, w: MB_U, h: 10 * MB_U });
+      else out.push({ x: s.x + i * MB_DEPTH / 10, y: s.y - i * MB_DEPTH / 10, w: 10 * MB_U, h: 10 * MB_U });
+    }
+    return out;
+  }
+  var MB_PLACES = ['ones', 'tens', 'hundreds', 'thousands'];
+  // counts: { ones, tens, hundreds, thousands }. trade: the saved b10Trade (or null); now: Date.now().
+  // A trade animates only while it is fresh and still matches the counts. Grouping takes the FIRST
+  // ten pieces (a full ten-frame, row or fan) and the rest slide up; ungrouping adds ten at the end.
+  function mbLayout(counts, trade, now) {
+    counts = counts || {};
+    var n = MB_PLACES.map(function (pl) { return mbCount(counts[pl]); });
+    var PAD = 8, GAP = 8, M = 4, fs = 24, head = fs + 14, top = M + head + PAD;
+    var cols = [], x = M, innerH = 100, p, i;
+    for (p = 3; p >= 0; p--) {
+      var drawn = Math.min(n[p], MB_CAP[p]);
+      var w = Math.max(MB_INNER_W[p] + 2 * PAD, 84);
+      if (drawn) { var last = mbSlot(p, drawn - 1); innerH = Math.max(innerH, last.y + last.h); }
+      cols.push({ place: p, count: n[p], drawn: drawn, hidden: n[p] - drawn, x: x, w: w, innerX: x + Math.round((w - MB_INNER_W[p]) / 2) });
+      x += w + GAP;
+    }
+    var W = x - GAP + M, H = top + innerH + PAD + M;
+    cols.forEach(function (c) { c.y = M; c.h = H - 2 * M; c.cx = c.x + c.w / 2; });
+    function colOf(place) { return cols[3 - place]; }
+    function at(place, idx) { var s = mbSlot(place, idx), c = colOf(place); return { x: c.innerX + s.x, y: top + s.y, w: s.w, h: s.h }; }
+    var fresh = null;
+    if (trade && typeof trade === 'object' && trade.before && trade.after && typeof trade.at === 'number' && now - trade.at >= 0 && now - trade.at < MB_TRADE_MS) {
+      var from = MB_PLACES.indexOf(trade.from), to = MB_PLACES.indexOf(trade.to);
+      var matches = MB_PLACES.every(function (pl, k) { return mbCount(trade.after[pl]) === n[k]; });
+      if (matches && from >= 0 && to >= 0 && Math.abs(from - to) === 1) fresh = { group: to > from, small: Math.min(from, to), big: Math.max(from, to), at: trade.at };
+    }
+    var pieces = [], ghosts = [];
+    for (p = 3; p >= 0; p--) {
+      var cnt = colOf(p).drawn;
+      for (i = 0; i < cnt; i++) {
+        var box = at(p, i), pc = { place: p, index: i, x: box.x, y: box.y, w: box.w, h: box.h, marked: p < 3 && n[p] >= 10 && i < 10, arrived: false, sx: 0, sy: 0 };
+        if (fresh && fresh.group && p === fresh.big && i === n[p] - 1) pc.arrived = true;
+        if (fresh && !fresh.group && p === fresh.small && i >= n[p] - 10) pc.arrived = true;
+        if (fresh && fresh.group && p === fresh.small && i + 10 < MB_CAP[p]) { var old = at(p, i + 10); pc.sx = old.x - box.x; pc.sy = old.y - box.y; }
+        pieces.push(pc);
+      }
+    }
+    if (fresh) {
+      var sm = fresh.small, bg = fresh.big;
+      if (fresh.group && n[bg] - 1 < MB_CAP[bg]) {
+        var made = mbSlices(bg, at(bg, n[bg] - 1));
+        for (i = 0; i < 10; i++) { var a = at(sm, i); ghosts.push({ place: sm, x: a.x, y: a.y, w: a.w, h: a.h, dx: made[i].x - a.x, dy: made[i].y - a.y }); }
+      } else if (!fresh.group && n[bg] < MB_CAP[bg]) {
+        var broken = mbSlices(bg, at(bg, n[bg]));
+        for (i = 0; i < 10; i++) {
+          var dst = n[sm] - 10 + i;
+          if (dst < 0 || dst >= MB_CAP[sm]) continue;
+          var b2 = at(sm, dst);
+          ghosts.push({ place: sm, x: broken[i].x, y: broken[i].y, w: b2.w, h: b2.h, dx: b2.x - broken[i].x, dy: b2.y - broken[i].y });
+        }
+      }
+    }
+    // Ten-frame outlines around the units (empty slots of the last frame shown faintly), and one
+    // dashed box around the first full group of ten in any place that can trade up.
+    var frames = [], empty = [], groups = [];
+    var onesDrawn = colOf(0).drawn;
+    for (var f = 0; f * 10 < onesDrawn; f++) {
+      var a0 = at(0, f * 10);
+      frames.push({ x: a0.x - 3, y: a0.y - 3, w: 4 * 12 + MB_U + 6, h: 12 + MB_U + 6 });
+      if (f * 10 + 10 > onesDrawn) for (i = onesDrawn; i < f * 10 + 10; i++) empty.push(at(0, i));
+    }
+    for (p = 0; p < 3; p++) {
+      if (n[p] < 10 || colOf(p).drawn < 10) continue;
+      var bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+      for (i = 0; i < 10; i++) { var g0 = at(p, i); bx0 = Math.min(bx0, g0.x); by0 = Math.min(by0, g0.y); bx1 = Math.max(bx1, g0.x + g0.w); by1 = Math.max(by1, g0.y + g0.h); }
+      var padG = p === 0 ? 5 : 4;
+      groups.push({ place: p, x: bx0 - padG, y: by0 - padG, w: bx1 - bx0 + 2 * padG, h: by1 - by0 + 2 * padG });
+    }
+    var total = n[0] + n[1] * 10 + n[2] * 100 + n[3] * 1000;
+    return { W: W, H: H, fs: fs, head: head, top: top, unit: MB_U, depth: MB_DEPTH, counts: n, total: total, cols: cols, pieces: pieces, ghosts: ghosts, trade: fresh, frames: frames, empty: empty, groups: groups };
+  }
+  // Two-color counters lined up: one yellow (+1) over one red (-1) per zero pair, leftovers after.
+  var CT_CAP = 40;
+  function ctLayout(yellow, red) {
+    var y = mbCount(yellow), r = mbCount(red), pairs = Math.min(y, r), left = Math.abs(y - r);
+    var kind = y > r ? 'yellow' : r > y ? 'red' : null, total = pairs + left, drawn = Math.min(total, CT_CAP), cols = [];
+    for (var c = 0; c < drawn; c++) {
+      var band = Math.floor(c / 10), k = c % 10, isPair = c < pairs;
+      // A wider gap separates the left-over counters from the pairs in the same row.
+      var split = !isPair && pairs > 0 && Math.floor(pairs / 10) === band && pairs % 10 !== 0;
+      cols.push({ index: c, pair: isPair, x: 22 + k * 34 + (split ? 14 : 0), y: 10 + band * 92, top: isPair || kind === 'yellow', bottom: isPair || kind === 'red' });
+    }
+    var bands = Math.max(1, Math.ceil(drawn / 10));
+    return { yellow: y, red: r, pairs: pairs, leftover: left, kind: kind, net: y - r, cols: cols, hidden: total - drawn, W: 384, H: 10 + bands * 92 - 12, r: 14 };
+  }
+  // Place-value disks in an upright ten-frame (two columns of five), one frame per ten.
+  var PVD_CAP = 30;
+  function pvdLayout(count) {
+    var n = mbCount(count), drawn = Math.min(n, PVD_CAP), out = [];
+    for (var i = 0; i < drawn; i++) {
+      var f = Math.floor(i / 10), k = i % 10;
+      out.push({ index: i, frame: f, cx: 21 + (k < 5 ? 0 : 38), cy: 21 + f * 204 + (k % 5) * 38 });
+    }
+    var frames = Math.max(1, Math.ceil(drawn / 10));
+    return { count: n, drawn: drawn, hidden: n - drawn, disks: out, frames: frames, full: Math.floor(drawn / 10), W: 80, H: frames * 204 - 14, r: 17 };
+  }
+  try { window.ManipulativesPure = { mbSlot: mbSlot, mbSlices: mbSlices, mbLayout: mbLayout, ctLayout: ctLayout, pvdLayout: pvdLayout, MB_CAP: MB_CAP, CT_CAP: CT_CAP, PVD_CAP: PVD_CAP, MB_TRADE_MS: MB_TRADE_MS }; } catch (e) {}
+
   window.StemLab.registerTool('base10', {
     icon: '\uD83E\uDDEE', label: 'Math Manipulatives',
     desc: 'Base-10 blocks, abacus, slide rule & place value quiz.',
@@ -861,10 +995,10 @@ window.StemLab = window.StemLab || {
       var tenFrameDouble = _m.tenFrameDouble || false;
 
       // Two-color counters: { red, yellow } counts. Net value = yellow - red.
-      var counters = _m.counters || { red: 0, yellow: 0 };
+      var counters = (_m.counters && typeof _m.counters === 'object') ? { red: mbCount(_m.counters.red), yellow: mbCount(_m.counters.yellow) } : { red: 0, yellow: 0 };
 
       // Place-value disks: { ones, tens, hundreds, thousands } counts of disks
-      var pvDisks = _m.pvDisks || { ones: 0, tens: 0, hundreds: 0, thousands: 0 };
+      var pvDisks = (_m.pvDisks && typeof _m.pvDisks === 'object') ? { ones: mbCount(_m.pvDisks.ones), tens: mbCount(_m.pvDisks.tens), hundreds: mbCount(_m.pvDisks.hundreds), thousands: mbCount(_m.pvDisks.thousands) } : { ones: 0, tens: 0, hundreds: 0, thousands: 0 };
 
       // Hundreds chart: highlighted cells + skip-count overlay
       var hundredsHighlight = _m.hundredsHighlight || {};
@@ -880,7 +1014,7 @@ window.StemLab = window.StemLab || {
       var geoboardSize = _m.geoboardSize || 5;
 
       // Cuisenaire rods: array of placed rods {length, x, y}
-      var cRods = _m.cRods || [];
+      var cRods = Array.isArray(_m.cRods) ? _m.cRods.filter(function(r) { return r && typeof r === 'object' && Number.isInteger(r.length) && r.length >= 1 && r.length <= 10; }) : [];
 
       // Number bonds: whole + parts (one with the missing part hidden)
       var nbWhole = _m.nbWhole != null ? _m.nbWhole : 10;
@@ -1023,7 +1157,7 @@ window.StemLab = window.StemLab || {
         newB10[fromPlace] = b10[fromPlace] - 10;
         newB10[toPlace] = b10[toPlace] + 1;
         var newRC = regroupCount + 1;
-        upd({ b10: newB10, b10Trade: { before: Object.assign({}, b10), after: Object.assign({}, newB10), from: fromPlace, to: toPlace, removed: 10, added: 1 }, regroupFlash: toPlace, regroupCount: newRC });
+        upd({ b10: newB10, b10Trade: { before: Object.assign({}, b10), after: Object.assign({}, newB10), from: fromPlace, to: toPlace, removed: 10, added: 1, at: Date.now() }, regroupFlash: toPlace, regroupCount: newRC });
         setTimeout(function() { upd({ regroupFlash: null }); }, 700);
         if (soundEnabled) sfxRegroup();
         checkBadges({ regroupCount: newRC });
@@ -1035,7 +1169,7 @@ window.StemLab = window.StemLab || {
         newB10[fromPlace] = b10[fromPlace] - 1;
         newB10[toPlace] = b10[toPlace] + 10;
         var newRC = regroupCount + 1;
-        upd({ b10: newB10, b10Trade: { before: Object.assign({}, b10), after: Object.assign({}, newB10), from: fromPlace, to: toPlace, removed: 1, added: 10 }, regroupFlash: toPlace, regroupCount: newRC });
+        upd({ b10: newB10, b10Trade: { before: Object.assign({}, b10), after: Object.assign({}, newB10), from: fromPlace, to: toPlace, removed: 1, added: 10, at: Date.now() }, regroupFlash: toPlace, regroupCount: newRC });
         setTimeout(function() { upd({ regroupFlash: null }); }, 700);
         if (soundEnabled) sfxRegroup();
         checkBadges({ regroupCount: newRC });
@@ -1228,105 +1362,6 @@ window.StemLab = window.StemLab || {
         checkBadges({ aiUsed: true });
       };
 
-      // ══════════════════════════════════════════════════════════════
-      // ── Base-10 Block Renderer ──
-      // ──────────────────────────────────────────────────────────────
-      // FIX (v3.1): previously the grid backgroundImage *replaced* the
-      // colored gradient, so all blocks rendered as faint grid-on-transparent
-      // ══════════════════════════════════════════════════════════════
-      // Crisp 3-face isometric Base-10 blocks (sunlit top, mid front,
-      // deep side) with etched unit-cube grooves & soft grounded shadows.
-      // ══════════════════════════════════════════════════════════════
-      var shadeIsoHex = function(hex, factor) {
-        if (typeof hex !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(hex)) return hex;
-        var r = Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(1, 3), 16) * factor)));
-        var g = Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(3, 5), 16) * factor)));
-        var b = Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(5, 7), 16) * factor)));
-        return '#' + [r, g, b].map(function(v) { return ('0' + v.toString(16)).slice(-2); }).join('');
-      };
-      var renderBlock3D = function(color, lightColor, w, ht, count, gridCols, gridRows) {
-        var isCube = w >= 54 && ht >= 54;
-        var isFlat = !isCube && w >= 40 && ht >= 40;
-        var isRod = !isCube && !isFlat && ht >= 36;
-        var dx = isCube ? 12 : (isFlat ? 5.5 : (isRod ? 5 : 4.5));
-        var dy = isCube ? 10 : (isFlat ? 4.5 : (isRod ? 4 : 3.5));
-        var pad = 2;
-        var svgW = Math.ceil(w + dx + pad * 2 + 2);
-        var svgH = Math.ceil(ht + dy + pad * 2 + 3);
-        var x0 = pad;
-        var y0 = pad + dy;
-        var topFill = isContrast ? '#ffff00' : (lightColor || shadeIsoHex(color, 1.28));
-        var frontFill = isContrast ? '#000000' : color;
-        var sideFill = isContrast ? '#ffffff' : shadeIsoHex(color, 0.66);
-        var edgeInk = isContrast ? '#ffff00' : '#0f172a';
-        var grooveInk = isContrast ? 'rgba(255,255,0,0.75)' : 'rgba(255,255,255,0.52)';
-        var deepGroove = isContrast ? 'rgba(0,0,0,0.65)' : 'rgba(15,23,42,0.34)';
-        var depthSlices = isCube ? 10 : 1;
-
-        var grooves = [];
-        // Front face etched unit-cube grooves
-        if (gridCols > 1) {
-          for (var gc = 1; gc < gridCols; gc++) {
-            var gx = x0 + (w * gc) / gridCols;
-            grooves.push(h('line', { key: 'fv' + gc, x1: gx, y1: y0, x2: gx, y2: y0 + ht, stroke: grooveInk, strokeWidth: 0.75 }));
-          }
-        }
-        if (gridRows > 1) {
-          for (var gr = 1; gr < gridRows; gr++) {
-            var gy = y0 + (ht * gr) / gridRows;
-            grooves.push(h('line', { key: 'fh' + gr, x1: x0, y1: gy, x2: x0 + w, y2: gy, stroke: grooveInk, strokeWidth: 0.75 }));
-            // Matching side-face horizontal unit notches
-            grooves.push(h('line', { key: 'sh' + gr, x1: x0 + w, y1: gy, x2: x0 + w + dx, y2: gy - dy, stroke: deepGroove, strokeWidth: 0.7 }));
-          }
-        }
-        // Top-face etched grooves (column notches + depth layers on 1000-cube)
-        if (gridCols > 1) {
-          for (var tc = 1; tc < gridCols; tc++) {
-            var tx = x0 + (w * tc) / gridCols;
-            grooves.push(h('line', { key: 'tc' + tc, x1: tx, y1: y0, x2: tx + dx, y2: y0 - dy, stroke: deepGroove, strokeWidth: 0.65 }));
-          }
-        }
-        if (depthSlices > 1) {
-          for (var ds = 1; ds < depthSlices; ds++) {
-            var frac = ds / depthSlices;
-            var ddx = dx * frac, ddy = dy * frac;
-            // Top face depth slice line
-            grooves.push(h('line', { key: 'td' + ds, x1: x0 + ddx, y1: y0 - ddy, x2: x0 + w + ddx, y2: y0 - ddy, stroke: deepGroove, strokeWidth: 0.65 }));
-            // Side face vertical depth slice line (10 flats thick!)
-            grooves.push(h('line', { key: 'sd' + ds, x1: x0 + w + ddx, y1: y0 - ddy, x2: x0 + w + ddx, y2: y0 + ht - ddy, stroke: deepGroove, strokeWidth: 0.65 }));
-          }
-        }
-
-        var topPts = x0 + ',' + y0 + ' ' + (x0 + dx) + ',' + (y0 - dy) + ' ' + (x0 + w + dx) + ',' + (y0 - dy) + ' ' + (x0 + w) + ',' + y0;
-        var sidePts = (x0 + w) + ',' + y0 + ' ' + (x0 + w + dx) + ',' + (y0 - dy) + ' ' + (x0 + w + dx) + ',' + (y0 + ht - dy) + ' ' + (x0 + w) + ',' + (y0 + ht);
-        var shadowPts = (x0 + 2) + ',' + (y0 + ht + 2.5) + ' ' + (x0 + w + 2) + ',' + (y0 + ht + 2.5) + ' ' + (x0 + w + dx + 2) + ',' + (y0 + ht - dy + 3) + ' ' + (x0 + dx + 2) + ',' + (y0 + ht - dy + 3);
-
-        return Array.from({ length: count }).map(function(_, i) {
-          return h('svg', {
-            key: i,
-            width: svgW,
-            height: svgH,
-            viewBox: '0 0 ' + svgW + ' ' + svgH,
-            'aria-hidden': 'true',
-            focusable: 'false',
-            style: { flexShrink: 0, display: 'block', overflow: 'visible', transition: 'transform 0.15s ease' }
-          },
-            // Grounded soft drop shadow on the place-value mat
-            !isContrast && h('polygon', { points: shadowPts, fill: 'rgba(15,23,42,0.22)' }),
-            // Sunlit top face
-            h('polygon', { points: topPts, fill: topFill, stroke: edgeInk, strokeWidth: 1.1, strokeLinejoin: 'round' }),
-            // Deep shaded right side face
-            h('polygon', { points: sidePts, fill: sideFill, stroke: edgeInk, strokeWidth: 1.1, strokeLinejoin: 'round' }),
-            // Mid front face
-            h('rect', { x: x0, y: y0, width: w, height: ht, fill: frontFill, stroke: edgeInk, strokeWidth: 1.2, strokeLinejoin: 'round' }),
-            // Etched unit-cube grooves across all 3 visible isometric faces
-            grooves,
-            // Crisp specular top-front ridge catchlight
-            !isContrast && h('line', { x1: x0 + 1, y1: y0 + 0.8, x2: x0 + w - 1, y2: y0 + 0.8, stroke: 'rgba(255,255,255,0.68)', strokeWidth: 1.1 })
-          );
-        });
-      };
-
       // ── Abacus Rod Setter ──
       var setRod = function(idx, val) {
         var nr = rods.slice();
@@ -1369,6 +1404,73 @@ window.StemLab = window.StemLab || {
           }}, __alloT('stem.manipulatives.undo_trade', 'Undo this trade')));
       }
 
+      // ── Base-ten mat drawn to scale (visuals pass 2026-11-29) ──
+      // Every position comes from mbLayout(b10); a fresh trade plays once (CSS only, so reduced
+      // motion shows the settled mat at once): ten pieces slide together into the bigger piece,
+      // or one piece breaks into ten that slide to their places.
+      var MB_INK = isContrast
+        ? { fill: ['#000000', '#000000', '#000000', '#000000'], line: ['#ffff00', '#ffff00', '#ffff00', '#ffff00'], grid: '#ffffff', paper: '#000000', border: '#ffffff', text: '#ffff00', mark: '#00ff00', top: '#000000', side: '#000000' }
+        : { fill: ['#fdba74', '#6ee7b7', '#93c5fd', '#f9a8d4'], line: ['#9a3412', '#065f46', '#1e40af', '#9d174d'], grid: '#0f172a', paper: '#ffffff', border: '#fdba74', text: '#7c2d12', mark: '#6b21a8', top: '#fbcfe8', side: '#f472b6' };
+      var MB_HEAD = ['1s', '10s', '100s', '1,000s'];
+      var mbPieceName = [['unit', 'units'], ['rod', 'rods'], ['flat', 'flats'], ['thousand cube', 'thousand cubes']];
+      function mbShape(pc, key, opts) {
+        var u = MB_U, p = pc.place, ink = MB_INK.line[p], lines = '', i;
+        if (p >= 1) for (i = 1; i < 10; i++) lines += 'M' + pc.x + ' ' + (pc.y + i * u) + 'h' + pc.w;
+        if (p >= 2) for (i = 1; i < 10; i++) lines += 'M' + (pc.x + i * u) + ' ' + pc.y + 'v' + pc.h;
+        var cube = null;
+        if (p === 3) {
+          var d = MB_DEPTH, x0 = pc.x, y0 = pc.y, w = pc.w, slabs = '';
+          for (i = 1; i < 10; i++) { var f = d * i / 10; slabs += 'M' + (x0 + f) + ' ' + (y0 - f) + 'h' + w + 'M' + (x0 + w + f) + ' ' + (y0 - f) + 'v' + pc.h; }
+          cube = [
+            h('polygon', { key: 't', points: x0 + ',' + y0 + ' ' + (x0 + d) + ',' + (y0 - d) + ' ' + (x0 + w + d) + ',' + (y0 - d) + ' ' + (x0 + w) + ',' + y0, fill: MB_INK.top, stroke: ink, strokeWidth: 1.4, strokeLinejoin: 'round' }),
+            h('polygon', { key: 's', points: (x0 + w) + ',' + y0 + ' ' + (x0 + w + d) + ',' + (y0 - d) + ' ' + (x0 + w + d) + ',' + (y0 + pc.h - d) + ' ' + (x0 + w) + ',' + (y0 + pc.h), fill: MB_INK.side, stroke: ink, strokeWidth: 1.4, strokeLinejoin: 'round' }),
+            h('path', { key: 'sl', d: slabs, fill: 'none', stroke: MB_INK.grid, strokeWidth: 0.7, opacity: isContrast ? 0.8 : 0.4 })
+          ];
+        }
+        return h('g', { key: key, className: opts.className, style: opts.style, 'data-mb-piece': opts.ghost ? undefined : p, 'data-mb-ghost': opts.ghost ? p : undefined, 'data-mb-marked': pc.marked ? 'true' : undefined },
+          cube,
+          h('rect', { x: pc.x, y: pc.y, width: pc.w, height: pc.h, rx: p === 0 ? 1.5 : 1, fill: MB_INK.fill[p] }),
+          lines && h('path', { d: lines, fill: 'none', stroke: MB_INK.grid, strokeWidth: 0.6, opacity: isContrast ? 0.8 : 0.4 }),
+          h('rect', { x: pc.x, y: pc.y, width: pc.w, height: pc.h, rx: p === 0 ? 1.5 : 1, fill: 'none', stroke: ink, strokeWidth: p === 0 ? 1.1 : 1.4 }));
+      }
+      function renderBlockMat() {
+        var mat = mbLayout(b10, _m.b10Trade, Date.now());
+        var tag = mat.trade ? '-t' + mat.trade.at : '';
+        var parts = [3, 2, 1, 0].filter(function (p) { return mat.counts[p] > 0; }).map(function (p) { return mat.counts[p].toLocaleString() + ' ' + mbPieceName[p][mat.counts[p] === 1 ? 0 : 1]; });
+        var label = __alloT('stem.manipulatives.mat_label', 'Base-ten blocks on a place-value mat: ') + (parts.length ? parts.join(', ') : __alloT('stem.manipulatives.mat_empty', 'no blocks yet')) + '. ' + __alloT('stem.manipulatives.mat_total', 'Total: ') + mat.total.toLocaleString() + '.';
+        var notDrawn = mat.cols.filter(function (c) { return c.hidden > 0; });
+        return h('figure', { 'data-mp-fig': 'b10-mat', 'data-mb-total': mat.total, style: { margin: '0 0 8px' } },
+          h('svg', { viewBox: '0 0 ' + mat.W + ' ' + mat.H, role: 'img', 'aria-label': label, style: { width: '100%', maxWidth: Math.min(720, Math.round(mat.W * 1.35)), display: 'block', margin: '0 auto' } },
+            mat.cols.map(function (c) {
+              return h('g', { key: 'c' + c.place, 'data-mb-col': c.place, 'data-mb-count': c.count },
+                h('rect', { x: c.x, y: c.y, width: c.w, height: c.h, rx: 8, fill: MB_INK.paper, stroke: MB_INK.border, strokeWidth: 1.2 }),
+                h('text', { x: c.cx, y: c.y + mat.head - 10, textAnchor: 'middle', fill: MB_INK.text, fontSize: mat.fs, fontWeight: 800 }, MB_HEAD[c.place]),
+                c.count === 0 && h('text', { x: c.cx, y: mat.top + 40, textAnchor: 'middle', fill: isContrast ? '#ffffff' : '#64748b', fontSize: 22, fontWeight: 700 }, '0'));
+            }),
+            mat.frames.map(function (fr, i) {
+              return h('rect', { key: 'fr' + i, 'data-mb-frame': i, x: fr.x, y: fr.y, width: fr.w, height: fr.h, rx: 3, fill: isContrast ? '#000000' : '#fff7ed', stroke: isContrast ? '#ffffff' : '#9a3412', strokeWidth: 1 });
+            }),
+            mat.empty.map(function (e, i) {
+              return h('rect', { key: 'em' + i, 'data-mb-empty': i, x: e.x + 0.5, y: e.y + 0.5, width: e.w - 1, height: e.h - 1, rx: 1.5, fill: 'none', stroke: isContrast ? '#ffffff' : '#9a3412', strokeWidth: 0.8, strokeDasharray: '2 1.5', opacity: 0.55 });
+            }),
+            mat.pieces.map(function (pc) {
+              var anim = pc.arrived ? 'mp-b10-land' : (pc.sx || pc.sy) ? 'mp-b10-shift' : undefined;
+              return mbShape(pc, 'p' + pc.place + '-' + pc.index + (anim ? tag : ''), { className: anim, style: anim === 'mp-b10-shift' ? { '--sx': pc.sx + 'px', '--sy': pc.sy + 'px' } : undefined });
+            }),
+            mat.groups.map(function (g) {
+              return h('rect', { key: 'grp' + g.place, 'data-mb-group': g.place, x: g.x, y: g.y, width: g.w, height: g.h, rx: 4, fill: 'none', stroke: MB_INK.mark, strokeWidth: 2.2, strokeDasharray: '6 4' });
+            }),
+            mat.ghosts.map(function (g, i) {
+              return mbShape(g, 'g' + i + tag, { ghost: true, className: 'mp-b10-fly', style: { '--bx': g.dx + 'px', '--by': g.dy + 'px' } });
+            })),
+          h('figcaption', { className: 'mt-2 text-sm font-mono font-bold text-orange-900', 'data-mb-equation': 'true', style: isContrast ? { color: '#ffffff' } : undefined },
+            __alloT('stem.manipulatives.mat_your_blocks', 'Your blocks: ') + blockExpression(b10).replace(/× 1000/g, '× 1,000') + ' = ' + mat.total.toLocaleString()),
+          notDrawn.length > 0 && h('p', { className: 'mt-1 text-xs text-slate-700', 'data-mb-not-drawn': 'true', style: isContrast ? { color: '#ffffff' } : undefined },
+            notDrawn.map(function (c) { return __alloT('stem.manipulatives.mat_not_drawn', 'Showing {shown} of {count} {name}; the rest are counted but not drawn.').replace('{shown}', c.drawn).replace('{count}', c.count.toLocaleString()).replace('{name}', mbPieceName[c.place][1]); }).join(' ')),
+          mat.counts[0] >= 10 || mat.counts[1] >= 10 || mat.counts[2] >= 10 ? h('p', { className: 'mt-1 text-xs text-violet-900', 'data-mb-mark-hint': 'true', style: isContrast ? { color: '#00ff00' } : undefined },
+            __alloT('stem.manipulatives.mat_mark_hint', 'Dashed outline: a full group of ten, ready to trade for one bigger block.')) : null);
+      }
+
       // ── Place Value Column ──
       var placeCol = function(label, symbol, place, color, lightColor, bw, bh, gridC, gridR) {
         return h('div', { 
@@ -1376,11 +1478,10 @@ window.StemLab = window.StemLab || {
           style: Object.assign({ borderColor: lightColor }, regroupFlash === place ? { animation: 'b10regroup 0.7s ease' } : {})
         },
           h('div', { className: 'text-xs font-bold uppercase mb-1', style: { color: color } }, symbol + ' ' + label),
-          h('div', { className: 'flex justify-center gap-1 mb-2 min-h-[58px] flex-wrap items-center' }, renderBlock3D(color, lightColor, bw, bh, b10[place], gridC, gridR)),
           h('div', { className: 'flex items-center justify-center gap-1 sm:gap-2' },
             h('button', { type: 'button', disabled:b10[place] === 0, 'aria-label': __alloT('stem.manipulatives.remove_block_from', 'Remove one block from ') + label,
               onClick: function() { var n = Object.assign({}, b10); n[place] = Math.max(0, n[place] - 1); upd({ b10: n }); if (soundEnabled) sfxClick(); },
-              className: 'w-8 h-8 shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
+              className: 'w-11 h-11 shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
               style: { background: lightColor + '33', color: color }
             }, '\u2212'),
             h('span', { className: 'text-2xl font-bold w-8 shrink-0 text-center', style: { color: color } }, b10[place]),
@@ -1390,7 +1491,7 @@ window.StemLab = window.StemLab || {
                 var n = Object.assign({}, b10); n[place] = Math.min(20, n[place] + 1); upd({ b10: n }); if (soundEnabled) sfxClick();
                 if (n[place] + n.tens * 10 + n.hundreds * 100 + n.thousands * 1000 + (place === 'ones' ? n[place] : b10.ones) >= 0) checkBadges({ totalValue: n.ones + n.tens * 10 + n.hundreds * 100 + n.thousands * 1000 });
               },
-              className: 'w-8 h-8 shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
+              className: 'w-11 h-11 shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
               style: { background: lightColor + '33', color: color }
             }, '+')
           ),
@@ -1687,7 +1788,7 @@ window.StemLab = window.StemLab || {
           ),
           h('style', null, __alloT('stem.manipulatives.keyframes_b10regroup_0_transform_scale', '@keyframes b10regroup { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(168,85,247,0.55), 0 0 0 0 rgba(251,191,36,0.45); } 45% { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(168,85,247,0.26), 0 0 24px 6px rgba(251,191,36,0.32); } 100% { transform: scale(1); box-shadow: 0 0 0 14px rgba(168,85,247,0), 0 0 0 0 rgba(251,191,36,0); } }')),
 
-          h('div', { className: 'bg-gradient-to-b from-orange-50 to-amber-50 rounded-xl border-2 border-orange-200 p-6' },
+          h('div', { className: 'bg-gradient-to-b from-orange-50 to-amber-50 rounded-xl border-2 border-orange-200 p-3 sm:p-6' },
             // Total display with expanded form + number words
             h('div', { className: 'text-center mb-4' },
               h('span', { className: 'text-4xl font-bold text-orange-800 font-mono' + onHostInk }, totalValue.toLocaleString()),
@@ -1762,30 +1863,26 @@ window.StemLab = window.StemLab || {
               ),
               h('p', { id: 'b10-gl-description', className: 'sr-only' },
                 'Solid base-ten blocks built from individual unit cubes. Use the turn and tilt buttons to rotate them. A thousand block is ten flats thick, which is why it is worth a thousand; a flat is one cube thick and worth a hundred.'),
-              h('div', { className: 'flex items-end gap-2 flex-wrap justify-center', style: { minHeight: '60px', visibility: b10GlLive ? 'hidden' : 'visible', height: b10GlLive ? 0 : undefined } },
-                renderBlock3D('#db2777', '#f472b6', 56, 56, b10.thousands, 10, 10),
-                b10.thousands > 0 && b10.hundreds > 0 && h('span', { className: 'w-px h-8 bg-slate-200 mx-0.5' }),
-                renderBlock3D('#2563eb', '#60a5fa', 48, 48, b10.hundreds, 10, 10),
-                (b10.thousands > 0 || b10.hundreds > 0) && b10.tens > 0 && h('span', { className: 'w-px h-8 bg-slate-200 mx-0.5' }),
-                renderBlock3D('#059669', '#34d399', 10, 48, b10.tens, 1, 10),
-                (b10.thousands > 0 || b10.hundreds > 0 || b10.tens > 0) && b10.ones > 0 && h('span', { className: 'w-px h-8 bg-slate-200 mx-0.5' }),
-                renderBlock3D('#ea580c', '#fb923c', 10, 10, b10.ones, 1, 1),
-                totalValue === 0 && h('span', { className: 'text-sm text-slate-600 italic' }, __alloT('stem.manipulatives.no_blocks', 'no blocks'))
+              // Visuals pass 2026-11-29: one mat drawn to scale replaces the two copies of small blocks
+              // (this strip and a second set inside each column card), which were not to scale.
+              h('div', { className: 'text-left', style: { visibility: b10GlLive ? 'hidden' : 'visible', height: b10GlLive ? 0 : undefined, overflow: b10GlLive ? 'hidden' : undefined } },
+                renderBlockMat()
               ),
               // Bespoke Place-Value ×10 Relationship Diagram SVG with luminous regrouping/carry pulse rings
               (function() {
                 var pvCols = [
-                  { k: 'thousands', lbl: __alloT('stem.manipulatives.pv_th', '1,000s'), val: b10.thousands, mult: 1000, fill: '#db2777', cx: 52 },
-                  { k: 'hundreds',  lbl: __alloT('stem.manipulatives.pv_h', '100s'),   val: b10.hundreds,  mult: 100,  fill: '#2563eb', cx: 158 },
-                  { k: 'tens',      lbl: __alloT('stem.manipulatives.pv_t', '10s'),    val: b10.tens,      mult: 10,   fill: '#059669', cx: 264 },
-                  { k: 'ones',      lbl: __alloT('stem.manipulatives.pv_o', '1s'),     val: b10.ones,      mult: 1,    fill: '#ea580c', cx: 368 }
+                  { k: 'thousands', lbl: __alloT('stem.manipulatives.pv_th', '1,000s'), val: b10.thousands, mult: 1000, fill: '#be185d', cx: 52 },
+                  { k: 'hundreds',  lbl: __alloT('stem.manipulatives.pv_h', '100s'),   val: b10.hundreds,  mult: 100,  fill: '#1d4ed8', cx: 158 },
+                  { k: 'tens',      lbl: __alloT('stem.manipulatives.pv_t', '10s'),    val: b10.tens,      mult: 10,   fill: '#047857', cx: 264 },
+                  { k: 'ones',      lbl: __alloT('stem.manipulatives.pv_o', '1s'),     val: b10.ones,      mult: 1,    fill: '#c2410c', cx: 368 }
                 ];
                 var pvCarryReady = [b10.hundreds >= 10, b10.tens >= 10, b10.ones >= 10];
                 return h('div', { className: 'manip-pv-stage' },
                   h('svg', {
-                    viewBox: '0 0 420 78', width: '100%', height: 'auto', role: 'img',
+                    // Taller boxes and larger text (2026-11-29): labels were 6.9 px at 390 px wide.
+                    viewBox: '0 0 420 104', width: '100%', role: 'img',
                     'aria-label': __alloT('stem.manipulatives.pv_diagram_aria', 'Place-value chart showing thousands, hundreds, tens, and ones counts with times-ten regrouping arrows'),
-                    style: { display: 'block', maxHeight: 86 }
+                    style: { display: 'block', maxWidth: 480, margin: '0 auto' }
                   },
                     !isContrast && h('defs', null,
                       h('linearGradient', { id: 'b10-pv-gloss', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
@@ -1797,10 +1894,10 @@ window.StemLab = window.StemLab || {
                     [105, 211, 316].map(function(ax, idx) {
                       var carryHot = pvCarryReady[idx];
                       return h('g', { key: 'pv-arr-' + idx },
-                        !isContrast && carryHot && h('line', { x1: ax + 16, y1: 31, x2: ax - 14, y2: 31, stroke: '#a855f7', strokeWidth: 7, strokeOpacity: 0.24, strokeLinecap: 'round' }),
-                        h('line', { x1: ax + 14, y1: 31, x2: ax - 12, y2: 31, stroke: isContrast ? '#ffff00' : (carryHot ? '#9333ea' : '#94a3b8'), strokeWidth: carryHot ? 2.4 : 1.8, strokeLinecap: 'round' }),
-                        h('path', { d: 'M' + (ax - 8) + ' 27 L' + (ax - 14) + ' 31 L' + (ax - 8) + ' 35', fill: 'none', stroke: isContrast ? '#ffff00' : (carryHot ? '#9333ea' : '#94a3b8'), strokeWidth: carryHot ? 2.4 : 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-                        h('text', { x: ax + 1, y: 21, textAnchor: 'middle', fill: isContrast ? '#00ff00' : (carryHot ? '#7e22ce' : '#64748b'), fontSize: 10, fontWeight: 800 }, '×10')
+                        !isContrast && carryHot && h('line', { x1: ax + 15, y1: 56, x2: ax - 13, y2: 56, stroke: '#a855f7', strokeWidth: 7, strokeOpacity: 0.24, strokeLinecap: 'round' }),
+                        h('line', { x1: ax + 13, y1: 56, x2: ax - 11, y2: 56, stroke: isContrast ? '#ffff00' : (carryHot ? '#9333ea' : '#64748b'), strokeWidth: carryHot ? 2.4 : 1.8, strokeLinecap: 'round' }),
+                        h('path', { d: 'M' + (ax - 7) + ' 52 L' + (ax - 13) + ' 56 L' + (ax - 7) + ' 60', fill: 'none', stroke: isContrast ? '#ffff00' : (carryHot ? '#9333ea' : '#64748b'), strokeWidth: carryHot ? 2.4 : 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+                        h('text', { x: ax + 1, y: 42, textAnchor: 'middle', fill: isContrast ? '#00ff00' : (carryHot ? '#7e22ce' : '#475569'), fontSize: 18.5, fontWeight: 800 }, '×10')
                       );
                     }),
                     pvCols.map(function(col) {
@@ -1808,17 +1905,17 @@ window.StemLab = window.StemLab || {
                       var isFlashing = regroupFlash === col.k;
                       return h('g', { key: 'pv-' + col.k },
                         // Grounded soft shadow on place-value mat
-                        !isContrast && h('rect', { x: col.cx - 36, y: 14, width: 76, height: 42, rx: 10, fill: 'rgba(15,23,42,0.14)' }),
+                        !isContrast && h('rect', { x: col.cx - 32, y: 17, width: 68, height: 62, rx: 10, fill: 'rgba(15,23,42,0.14)' }),
                         // Luminous regrouping/carry energy pulse rings when 10→1 trade is ready or active
                         !isContrast && (tradeReady || isFlashing) && h('g', { pointerEvents: 'none' },
-                          h('rect', { x: col.cx - 43, y: 6, width: 86, height: 50, rx: 14, fill: 'none', stroke: isFlashing ? '#f59e0b' : '#a855f7', strokeWidth: 2, strokeOpacity: 0.32, strokeDasharray: '5 3' }),
-                          h('rect', { x: col.cx - 40, y: 9, width: 80, height: 44, rx: 12, fill: 'none', stroke: isFlashing ? '#fbbf24' : '#c084fc', strokeWidth: 4.5, strokeOpacity: 0.24 })
+                          h('rect', { x: col.cx - 39, y: 7, width: 78, height: 76, rx: 14, fill: 'none', stroke: isFlashing ? '#f59e0b' : '#a855f7', strokeWidth: 2, strokeOpacity: 0.32, strokeDasharray: '5 3' }),
+                          h('rect', { x: col.cx - 36, y: 10, width: 72, height: 70, rx: 12, fill: 'none', stroke: isFlashing ? '#fbbf24' : '#c084fc', strokeWidth: 4.5, strokeOpacity: 0.24 })
                         ),
-                        h('rect', { x: col.cx - 38, y: 11, width: 76, height: 42, rx: 10, fill: isContrast ? '#000000' : (col.val > 0 ? col.fill : '#f1f5f9'), stroke: isContrast ? (tradeReady ? '#ffff00' : '#00ff00') : (tradeReady ? '#a855f7' : col.fill), strokeWidth: tradeReady ? 2.5 : 1.5, opacity: isContrast ? 1 : (col.val > 0 ? 0.96 : 0.78) }),
-                        !isContrast && col.val > 0 && h('rect', { x: col.cx - 37, y: 12, width: 74, height: 40, rx: 9, fill: 'url(#b10-pv-gloss)', pointerEvents: 'none' }),
-                        h('text', { x: col.cx, y: 30, textAnchor: 'middle', fill: isContrast ? '#ffffff' : (col.val > 0 ? '#ffffff' : '#334155'), fontSize: 14, fontWeight: 900 }, String(col.val)),
-                        h('text', { x: col.cx, y: 46, textAnchor: 'middle', fill: isContrast ? '#ffff00' : (col.val > 0 ? '#f8fafc' : '#475569'), fontSize: 10, fontWeight: 700 }, col.lbl),
-                        tradeReady && h('text', { x: col.cx, y: 69, textAnchor: 'middle', fill: isContrast ? '#00ff00' : '#7e22ce', fontSize: 10, fontWeight: 900 }, __alloT('stem.manipulatives.pv_trade_ready', '10→1 ready'))
+                        h('rect', { x: col.cx - 34, y: 14, width: 68, height: 62, rx: 10, fill: isContrast ? '#000000' : (col.val > 0 ? col.fill : '#f1f5f9'), stroke: isContrast ? (tradeReady ? '#ffff00' : '#00ff00') : (tradeReady ? '#a855f7' : col.fill), strokeWidth: tradeReady ? 2.5 : 1.5 }),
+                        !isContrast && col.val > 0 && h('rect', { x: col.cx - 33, y: 15, width: 66, height: 60, rx: 9, fill: 'url(#b10-pv-gloss)', pointerEvents: 'none' }),
+                        h('text', { x: col.cx, y: 44, textAnchor: 'middle', fill: isContrast ? '#ffffff' : (col.val > 0 ? '#ffffff' : '#334155'), fontSize: 26, fontWeight: 900 }, String(col.val)),
+                        h('text', { x: col.cx, y: 67, textAnchor: 'middle', fill: isContrast ? '#ffff00' : (col.val > 0 ? '#ffffff' : '#475569'), fontSize: 18.5, fontWeight: 800 }, col.lbl),
+                        tradeReady && h('text', { x: col.cx, y: 99, textAnchor: 'middle', fill: isContrast ? '#00ff00' : '#6b21a8', fontSize: 18.5, fontWeight: 900 }, __alloT('stem.manipulatives.pv_trade_ready', '10→1 ready'))
                       );
                     })
                   )
@@ -2227,65 +2324,87 @@ window.StemLab = window.StemLab || {
       // a second frame for numbers up to 20.
       if (manipMode === 'tenFrame') {
         var tfMax = tenFrameDouble ? 20 : 10;
-        var tfRows = tenFrameDouble ? 4 : 2;
-        var tfCells = [];
-        for (var tfi = 0; tfi < tfMax; tfi++) {
-          var filled = tfi < tenFrameFilled;
-          tfCells.push(h('button', { type: 'button',
+        // Visuals pass 2026-11-29: a saved count is read as a whole number inside the frames.
+        var tfCount = Math.max(0, Math.min(tfMax, Math.floor(Number(tenFrameFilled)) || 0));
+        // "What makes 10?" is the make-ten question itself: keep the counts of empty cells out of
+        // the text until the student checks (the frame still shows the empty cells to count).
+        var tfHideRest = !!(tfChallenge && tfChallenge.type === 'makeTen' && !tfFeedback);
+        var tfCellBtn = function(tfi) {
+          var filled = tfi < tfCount;
+          return h('button', { type: 'button',
             key: 'tf-' + tfi,
-            onClick: function(idx) { return function() {
+            'data-tf-cell': tfi, 'data-tf-filled': filled ? 'true' : 'false',
+            onClick: function() {
               // Click empty cell: fill up to that point. Click filled: reduce to before.
-              var newCount = idx < tenFrameFilled ? idx : idx + 1;
+              var newCount = tfi < tfCount ? tfi : tfi + 1;
               upd({ tenFrameFilled: newCount });
               sfxClick();
               announceToSR && announceToSR('Ten frame now shows ' + newCount);
-            }; }(tfi),
+            },
             'aria-label': 'Cell ' + (tfi + 1) + (filled ? ', filled' : ', empty') + '. Click to ' + (filled ? 'remove' : 'fill') + '.',
-            className: 'aspect-square border-2 rounded-lg transition-all motion-reduce:transition-none hover:shadow-md ' +
-              (filled ? 'border-orange-600' : 'border-orange-300 bg-white hover:bg-orange-50'),
-            style: filled ? { background: palette.tenFrame } : {}
+            className: 'aspect-square border-2 rounded-md bg-white flex items-center justify-center transition-colors motion-reduce:transition-none hover:bg-orange-50 ' + (filled ? 'border-orange-700' : 'border-orange-300'),
+            style: { minWidth: 44, minHeight: 44, padding: 0 }
           },
-            filled && h('span', { className: 'text-2xl', style: { color: '#fff', textShadow: '0 2px 3px rgba(0,0,0,0.4)' } }, '●')
-          ));
+            filled && h('svg', { viewBox: '0 0 40 40', width: '80%', height: '80%', 'aria-hidden': 'true', focusable: 'false', style: { display: 'block' } },
+              h('circle', { cx: 20, cy: 20, r: 17, fill: isContrast ? '#ffff00' : palette.tenFrame, stroke: isContrast ? '#ffffff' : '#7c2d12', strokeWidth: 2.5 }),
+              !isContrast && h('circle', { cx: 15, cy: 14, r: 5, fill: '#ffffff', opacity: 0.35 }))
+          );
+        };
+        // One real frame per ten (5 + 5), with a gap between the two frames of a double frame.
+        var tfFrames = [];
+        for (var tff = 0; tff < tfMax / 10; tff++) {
+          var tfIn = Math.max(0, Math.min(10, tfCount - tff * 10)), tfCellsF = [];
+          for (var tfi = tff * 10; tfi < tff * 10 + 10; tfi++) tfCellsF.push(tfCellBtn(tfi));
+          tfFrames.push(h('div', { key: 'tff' + tff, role: 'group', 'data-tf-frame': tff,
+            'aria-label': (tff === 0 ? __alloT('stem.manipulatives.tf_first_frame', 'First ten frame') : __alloT('stem.manipulatives.tf_second_frame', 'Second ten frame')) + ': ' + tfIn + ' ' + __alloT('stem.manipulatives.tf_of_ten', 'of 10 filled'),
+            className: 'mp-tf-frame' }, tfCellsF));
         }
+        var tfSplit = tfCount > 10
+          ? tfCount + ' = 10 + ' + (tfCount - 10)
+          : tfCount + ' = 5 + ' + (tfCount - 5);
+        var tfCaption = tfCount === 0 ? __alloT('stem.manipulatives.tf_cap_empty', 'The frame is empty.')
+          : tfCount > 10 ?__alloT('stem.manipulatives.tf_cap_teen', 'One full ten and some more: ') + tfSplit
+          : tfCount > 5 && tfCount <= 10 ? __alloT('stem.manipulatives.tf_cap_five', 'A full row of 5 and some more: ') + tfSplit
+          : tfCount + ' ' + (tfCount === 1 ? __alloT('stem.manipulatives.tf_counter', 'counter') : __alloT('stem.manipulatives.tf_counters', 'counters'));
+        var tfBtn = { minHeight: 44 };
         return h('div', { className: 'space-y-4 max-w-3xl mx-auto animate-in fade-in duration-200' },
           headerEl,
-          h('div', { className: 'flex items-center gap-3 justify-center mb-3' },
-            h('p', { className: 'text-3xl font-black text-orange-800' + onHostInk }, tenFrameFilled),
-            h('span', { className: 'text-xl text-slate-500' }, ' of ' + tfMax + ' = '),
-            h('p', { className: 'text-xl font-bold text-orange-700' }, tenFrameFilled === tfMax ? 'full!' : (tfMax - tenFrameFilled) + ' more to fill'),
-            h('label', { className: 'ml-auto flex items-center gap-1 text-xs font-bold text-orange-700' },
+          h('div', { className: 'flex flex-wrap items-center gap-3 justify-center mb-3' },
+            h('p', { className: 'text-3xl font-black text-orange-800' + onHostInk, 'data-tf-count': tfCount }, tfCount),
+            h('span', { className: 'text-xl text-slate-700' + onHostInk }, ' of ' + tfMax),
+            !tfHideRest && h('p', { className: 'text-xl font-bold text-orange-700' + onHostInk }, tfCount === tfMax ? 'full!' : (tfMax - tfCount) + ' more to fill'),
+            h('label', { className: 'ml-auto flex items-center gap-1 text-xs font-bold text-orange-700' + onHostInk, style: { minHeight: 44 } },
               h('input', { type: 'checkbox', checked: tenFrameDouble,
-                onChange: function(e) { upd({ tenFrameDouble: e.target.checked, tenFrameFilled: Math.min(tenFrameFilled, e.target.checked ? 20 : 10) }); },
+                onChange: function(e) { upd({ tenFrameDouble: e.target.checked, tenFrameFilled: Math.min(tfCount, e.target.checked ? 20 : 10) }); },
                 'aria-label': __alloT('stem.manipulatives.toggle_double_ten_frame', 'Toggle double ten frame'),
                 className: 'accent-orange-600'
               }),
               __alloT('stem.manipulatives.double_frame_to_20', 'Double frame (to 20)')
             )
           ),
-          h('div', { className: 'bg-white rounded-xl border-2 border-orange-200 p-4 flex justify-center' },
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(5, 60px)', gridTemplateRows: 'repeat(' + tfRows + ', 60px)', gap: 4 } },
-              tfCells
-            )
+          h('figure', { 'data-mp-fig': 'tenframe', className: 'bg-white rounded-xl border-2 border-orange-200 p-3 sm:p-4', style: { margin: 0 } },
+            h('div', { className: 'flex flex-wrap justify-center gap-4' }, tfFrames),
+            h('figcaption', { className: 'mt-3 text-center text-base font-bold text-orange-900', 'data-tf-caption': 'true', 'aria-live': 'polite', style: isContrast ? { color: '#ffffff' } : undefined }, tfCaption)
           ),
           h('div', { className: 'flex flex-wrap gap-2 justify-center' },
-            h('button', { type: 'button', onClick: function() { upd({ tenFrameFilled: 0 }); },
+            h('button', { type: 'button', onClick: function() { upd({ tenFrameFilled: 0 }); }, style: tfBtn,
               className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear', '↺ Clear')),
-            h('button', { type: 'button', onClick: function() { upd({ tenFrameFilled: Math.min(tfMax, tenFrameFilled + 1) }); sfxClick(); },
+            h('button', { type: 'button', onClick: function() { upd({ tenFrameFilled: Math.min(tfMax, tfCount + 1) }); sfxClick(); }, style: tfBtn,
               className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-orange-700 text-white hover:bg-orange-800' }, __alloT('stem.manipulatives.add_one', '+ Add one')),
-            h('button', { type: 'button', onClick: function() { upd({ tenFrameFilled: Math.max(0, tenFrameFilled - 1) }); sfxClick(); },
+            h('button', { type: 'button', onClick: function() { upd({ tenFrameFilled: Math.max(0, tfCount - 1) }); sfxClick(); }, style: tfBtn,
               className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-orange-200 text-orange-900 hover:bg-orange-300' }, __alloT('stem.manipulatives.remove_one', '− Remove one')),
-            h('button', { type: 'button', onClick: function() { upd({ tenFrameFilled: Math.floor(Math.random() * (tfMax + 1)) }); sfxClick(); },
+            h('button', { type: 'button', onClick: function() { upd({ tenFrameFilled: Math.floor(Math.random() * (tfMax + 1)) }); sfxClick(); }, style: tfBtn,
               className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200' }, __alloT('stem.manipulatives.random', '🎲 Random'))
           ),
           h('div', { className: 'bg-orange-50 rounded-lg p-3 border border-orange-100 text-xs text-orange-800' },
             '💡 ',
-            tenFrameFilled === 0 ? 'Empty. Click cells to fill them.' :
-            tenFrameFilled === 5 ? 'Half full (the top row is complete). ' + (10 - tenFrameFilled) + ' more to make 10.' :
-            tenFrameFilled === 10 ? '✓ Full! That\'s 10.' :
-            tenFrameFilled < 5 ? tenFrameFilled + ' in the top row, ' + (5 - tenFrameFilled) + ' empty. ' + (10 - tenFrameFilled) + ' more to make 10.' :
-            tenFrameFilled < 10 ? 'Top row full + ' + (tenFrameFilled - 5) + ' in bottom row. ' + (10 - tenFrameFilled) + ' more to make 10.' :
-            'Above 10. First frame full + ' + (tenFrameFilled - 10) + ' in second frame.'
+            tfHideRest ? __alloT('stem.manipulatives.tf_hint_make_ten', 'Count the empty cells. Fill them until the frame is full, then check.') :
+            tfCount === 0 ? 'Empty. Click cells to fill them.' :
+            tfCount === 5 ? 'Half full (the top row is complete). ' + (10 - tfCount) + ' more to make 10.' :
+            tfCount === 10 ? '✓ Full! That\'s 10.' :
+            tfCount < 5 ? tfCount + ' in the top row, ' + (5 - tfCount) + ' empty. ' + (10 - tfCount) + ' more to make 10.' :
+            tfCount < 10 ? 'Top row full + ' + (tfCount - 5) + ' in bottom row. ' + (10 - tfCount) + ' more to make 10.' :
+            'Above 10. First frame full + ' + (tfCount - 10) + ' in second frame.'
           ),
           // ── Challenge sub-panel ──
           (function() {
@@ -2365,13 +2484,23 @@ window.StemLab = window.StemLab || {
           var nc = Object.assign({}, counters);
           nc[src] = Math.max(0, nc[src] - 1);
           nc[targetKind] = Math.max(0, nc[targetKind] - 1);
-          upd({ counters: nc, ctDrag: null });
+          upd({ counters: nc, ctDrag: null, ctRemoved: { at: Date.now(), k: 1, before: { yellow: counters.yellow, red: counters.red } } });
           if (soundEnabled) sfxRegroup();
           announceToSR && announceToSR(__alloT('stem.manipulatives.sr_zero_pair_removed_by_drag', 'Zero pair removed by drag.'));
         };
+        // Visuals pass 2026-11-29: take away k zero pairs; the line-up shows the pairs joining and fading.
+        var removePairs = function(k) {
+          k = Math.min(k, zeroPairs);
+          if (k < 1) return;
+          upd({ counters: { red: counters.red - k, yellow: counters.yellow - k }, ctRemoved: { at: Date.now(), k: k, before: { yellow: counters.yellow, red: counters.red } } });
+          if (soundEnabled) sfxRegroup();
+          var left = counters.yellow - counters.red;
+          announceToSR && announceToSR('Removed ' + k + ' zero pair' + (k === 1 ? '' : 's') + '. Net is still ' + (left > 0 ? '+' : '') + left + '.');
+        };
+        var CT_PILE_CAP = 60;
         var renderCounter = function(color, count, kind) {
           var arr = [];
-          for (var ci = 0; ci < count; ci++) {
+          for (var ci = 0; ci < Math.min(count, CT_PILE_CAP); ci++) {
             arr.push(h('button', { type: 'button',
               key: kind + '-' + ci,
               draggable: true,
@@ -2384,7 +2513,7 @@ window.StemLab = window.StemLab || {
               'aria-label': __alloT('stem.manipulatives.counter_drag_to_opposite_color_zone_to', 'Counter — drag to opposite-color zone to remove zero pair, or click to remove just this one'),
               title: __alloT('stem.manipulatives.drag_onto_opposite_color_to_cancel_cli', 'Drag onto opposite color to cancel; click to remove'),
               style: {
-                width: 36, height: 36, borderRadius: '50%',
+                width: 44, height: 44, borderRadius: '50%',
                 background: color, border: '2px solid #0f172a', cursor: 'grab',
                 boxShadow: 'inset 0 4px 5px rgba(255,255,255,0.35), inset 0 -4px 5px rgba(0,0,0,0.25), 0 1px 2px rgba(0,0,0,0.3)',
                 transition: 'transform 0.1s ease',
@@ -2392,7 +2521,49 @@ window.StemLab = window.StemLab || {
               }
             }));
           }
+          if (count > CT_PILE_CAP) arr.push(h('span', { key: kind + '-more', className: 'text-xs font-bold text-slate-700 self-center' }, '+ ' + (count - CT_PILE_CAP).toLocaleString() + ' ' + __alloT('stem.manipulatives.ct_more_not_drawn', 'more (counted, not drawn)')));
           return arr;
+        };
+        // Line-up picture: each yellow (+1) over a red (−1) is a zero pair; what is left over is the net.
+        var renderCounterLineup = function() {
+          var L = ctLayout(counters.yellow, counters.red), R = L.r;
+          var rem = _m.ctRemoved, ghosts = [], shift = 0, tag = '', Bcols = null;
+          if (rem && typeof rem.at === 'number' && Date.now() - rem.at >= 0 && Date.now() - rem.at < MB_TRADE_MS && rem.before && mbCount(rem.before.yellow) - counters.yellow === mbCount(rem.k) && mbCount(rem.before.red) - counters.red === mbCount(rem.k)) {
+            var B = ctLayout(rem.before.yellow, rem.before.red);
+            for (var gi = B.pairs - rem.k; gi < B.pairs; gi++) if (B.cols[gi]) ghosts.push(B.cols[gi]);
+            shift = mbCount(rem.k); tag = '-r' + rem.at; Bcols = B.cols;
+          }
+          var yFill = isContrast ? '#ffff00' : palette.counter2, rFill = isContrast ? '#ffffff' : palette.counter1;
+          var disc = function(cx, cy, kind, key, cls, style) {
+            var fill = kind === 'yellow' ? yFill : rFill;
+            return h('g', { key: key, className: cls, style: style, 'data-ct-disc': kind },
+              h('circle', { cx: cx, cy: cy, r: R, fill: fill, stroke: isContrast ? '#000000' : '#0f172a', strokeWidth: 2 }),
+              h('text', { x: cx, y: cy + 6.5, textAnchor: 'middle', fontSize: 19, fontWeight: 900, fill: labelInk(isContrast ? (kind === 'yellow' ? '#ffff00' : '#ffffff') : fill) }, kind === 'yellow' ? '+' : '−'));
+          };
+          var aria = __alloT('stem.manipulatives.ct_lineup_label', 'Counters lined up: ') + L.pairs + ' ' + (L.pairs === 1 ? __alloT('stem.manipulatives.ct_zero_pair', 'zero pair') : __alloT('stem.manipulatives.ct_zero_pairs', 'zero pairs'))
+            + (L.leftover ? ', ' + L.leftover + ' ' + (L.kind === 'yellow' ? __alloT('stem.manipulatives.ct_yellow_left', 'yellow left over') : __alloT('stem.manipulatives.ct_red_left', 'red left over')) : '')
+            + '. ' + __alloT('stem.manipulatives.ct_net', 'Net value ') + (L.net > 0 ? '+' : '') + L.net + '.';
+          return h('figure', { 'data-mp-fig': 'counters', 'data-ct-net': L.net, 'data-ct-pairs': L.pairs, style: { margin: '10px 0 0' } },
+            h('svg', { viewBox: '0 0 ' + L.W + ' ' + Math.max(L.H, 80), role: 'img', 'aria-label': aria, style: { width: '100%', maxWidth: 520, display: 'block', margin: '0 auto' } },
+              L.cols.map(function(c) {
+                var cyT = c.y + 16, cyB = c.y + 16 + 2 * R + 6;
+                var old = shift && !c.pair && Bcols ? Bcols[c.index + shift] : null;
+                var style = old ? { '--sx': (old.x - c.x) + 'px', '--sy': (old.y - c.y) + 'px' } : undefined;
+                return h('g', { key: 'col' + c.index + (style ? tag : ''), className: style ? 'mp-b10-shift' : undefined, style: style, 'data-ct-col': c.pair ? 'pair' : 'left' },
+                  c.pair && h('rect', { x: c.x - R - 3, y: c.y - 1, width: 2 * R + 6, height: 4 * R + 12, rx: R + 2, fill: 'none', stroke: isContrast ? '#00ff00' : '#64748b', strokeWidth: 1.5, strokeDasharray: '4 3' }),
+                  c.top && disc(c.x, cyT, 'yellow', 't'),
+                  c.bottom && disc(c.x, cyB, 'red', 'b'));
+              }),
+              ghosts.map(function(c, gi) {
+                return h('g', { key: 'gh' + gi + tag, 'data-ct-ghost': 'true' },
+                  disc(c.x, c.y + 16, 'yellow', 'gt', 'mp-fade-out', { '--gx': '0px', '--gy': (R + 3) + 'px' }),
+                  disc(c.x, c.y + 16 + 2 * R + 6, 'red', 'gb', 'mp-fade-out', { '--gx': '0px', '--gy': (-R - 3) + 'px' }));
+              })),
+            h('figcaption', { className: 'mt-2 text-sm text-slate-800', 'data-ct-caption': 'true', style: isContrast ? { color: '#ffffff' } : undefined },
+              L.pairs + ' ' + (L.pairs === 1 ? __alloT('stem.manipulatives.ct_zero_pair', 'zero pair') : __alloT('stem.manipulatives.ct_zero_pairs', 'zero pairs')) + ' (' + __alloT('stem.manipulatives.ct_each_makes_zero', 'each +1 and −1 makes 0') + ')'
+              + (L.leftover ? ' + ' + L.leftover + ' ' + (L.kind === 'yellow' ? __alloT('stem.manipulatives.ct_yellow_left', 'yellow left over') : __alloT('stem.manipulatives.ct_red_left', 'red left over')) : '')
+              + ' → ' + __alloT('stem.manipulatives.ct_net', 'Net value ') + (L.net > 0 ? '+' : '') + L.net),
+            L.hidden > 0 && h('p', { className: 'text-xs text-slate-700' }, __alloT('stem.manipulatives.ct_lineup_cap', 'The picture shows the first 40 columns; the rest are counted, not drawn.')));
         };
         var dropZoneStyle = function(activeFor) {
           var isDragging = !!_m.ctDrag;
@@ -2410,9 +2581,8 @@ window.StemLab = window.StemLab || {
             h('p', { className: 'text-5xl font-black ' + (net > 0 ? 'text-emerald-700' : net < 0 ? 'text-rose-700' : 'text-slate-600') },
               (net > 0 ? '+' : '') + net
             ),
-            zeroPairs > 0 && h('p', { className: 'text-[0.6875rem] text-slate-600 mt-1' },
-              zeroPairs + ' zero pair' + (zeroPairs === 1 ? '' : 's') + ' (cancel each other out)'
-            )
+            // Visuals pass 2026-11-29: the line-up replaces the one-line "N zero pairs" note.
+            (counters.red + counters.yellow) > 0 && renderCounterLineup()
           ),
           // Counter pile display (drop targets for zero-pair drag)
           h('div', { className: 'grid grid-cols-2 gap-3' },
@@ -2463,8 +2633,13 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'flex flex-wrap gap-2 justify-center' },
             h('button', { type: 'button', onClick: function() { upd({ counters: { red: 0, yellow: 0 } }); sfxClick(); announceToSR && announceToSR(__alloT('stem.manipulatives.sr_counters_cleared', 'Counters cleared')); },
               className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300' }, __alloT('stem.manipulatives.clear_all', '↺ Clear all')),
-            zeroPairs > 0 && h('button', { type: 'button',
-              onClick: function() { upd({ counters: { red: counters.red - zeroPairs, yellow: counters.yellow - zeroPairs } }); sfxRegroup(); announceToSR && announceToSR('Removed ' + zeroPairs + ' zero pairs'); },
+            zeroPairs > 1 && h('button', { type: 'button', 'data-ct-remove-one': 'true', style: { minHeight: 44 },
+              onClick: function() { removePairs(1); },
+              className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-white border-2 border-emerald-700 text-emerald-800 hover:bg-emerald-50' },
+              __alloT('stem.manipulatives.ct_remove_one_pair', '✂ Remove one zero pair')
+            ),
+            zeroPairs > 0 && h('button', { type: 'button', style: { minHeight: 44 },
+              onClick: function() { removePairs(zeroPairs); },
               className: 'transition-colors motion-reduce:transition-none px-3 py-1.5 rounded text-xs font-bold bg-emerald-700 text-white hover:bg-emerald-800' },
               '✂ Remove ' + zeroPairs + ' zero pair' + (zeroPairs === 1 ? '' : 's')
             )
@@ -2558,26 +2733,31 @@ window.StemLab = window.StemLab || {
           announceToSR && announceToSR('Regrouped. Now ' + (nd.ones + nd.tens * 10 + nd.hundreds * 100 + nd.thousands * 1000));
           checkBadges({ pvdRegroupDone: true });
         };
+        // Visuals pass 2026-11-29: every disk is drawn (up to 30 a column) in upright ten-frames of
+        // 5 + 5, so ten disks of a kind read as one full frame. The old stack showed 12 and "+ N more".
         var renderDiskColumn = function(place, value, label, color) {
-          var disks = [];
-          for (var di = 0; di < value; di++) {
-            disks.push(h('div', { key: 'd-' + place + '-' + di, style: {
-              width: 38, height: 38, borderRadius: '50%',
-              background: color, border: '2px solid #0f172a',
-              boxShadow: 'inset 0 2px 3px rgba(255,255,255,0.4), inset 0 -3px 4px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.35)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: labelInk(color), fontWeight: 'bold', fontSize: 12,
-              marginTop: -8
-            } }, label));
-          }
+          var L = pvdLayout(value), ink = isContrast ? '#ffff00' : '#0f172a';
+          var diskFill = isContrast ? '#000000' : color, txt = isContrast ? '#ffffff' : labelInk(color);
+          var fsz = label.length >= 4 ? 11.5 : label.length === 3 ? 13 : 15;
           return h('div', { className: 'bg-white rounded-xl border-2 border-cyan-200 p-3' },
             h('p', { className: 'text-xs font-bold text-cyan-800 text-center mb-1' }, place + ' (' + label + ')'),
             h('p', { className: 'text-2xl font-black text-cyan-900 text-center mb-2' }, value),
-            h('div', { className: 'min-h-[150px] flex flex-col items-center justify-end px-2' },
+            h('div', { className: 'min-h-[150px] flex flex-col items-center justify-end px-1', 'data-mp-fig': 'pvd-' + place },
               value === 0
                 ? h('span', { className: 'text-sm italic text-slate-600' }, __alloT('stem.manipulatives.empty', 'empty'))
-                : disks.slice(0, Math.min(value, 12)),
-              value > 12 && h('span', { className: 'text-[0.625rem] text-cyan-600 mt-2' }, '+ ' + (value - 12) + ' more')
+                : h('svg', { viewBox: '0 0 ' + L.W + ' ' + L.H, role: 'img', 'data-pvd-drawn': L.drawn,
+                    'aria-label': value.toLocaleString() + ' ' + (value === 1 ? __alloT('stem.manipulatives.pvd_disk_of', 'disk of') : __alloT('stem.manipulatives.pvd_disks_of', 'disks of')) + ' ' + label + (L.full ? '; ' + L.full + ' ' + (L.full === 1 ? __alloT('stem.manipulatives.pvd_full_ten', 'full group of ten') : __alloT('stem.manipulatives.pvd_full_tens', 'full groups of ten')) : ''),
+                    style: { width: Math.round(L.W * 1.25), maxWidth: '100%', display: 'block' } },
+                    Array.from({ length: L.frames }).map(function(_, f) {
+                      var full = (f + 1) * 10 <= L.drawn;
+                      return h('rect', { key: 'fr' + f, 'data-pvd-frame': full ? 'full' : 'part', x: 1.5, y: f * 204 - 0, width: L.W - 3, height: 190, rx: 10, fill: 'none', stroke: full ? (isContrast ? '#00ff00' : '#6b21a8') : (isContrast ? '#ffffff' : '#94a3b8'), strokeWidth: full ? 2.4 : 1.2, strokeDasharray: full ? '6 4' : '3 3' });
+                    }),
+                    L.disks.map(function(d) {
+                      return h('g', { key: 'd' + d.index },
+                        h('circle', { cx: d.cx, cy: d.cy, r: L.r, fill: diskFill, stroke: ink, strokeWidth: 2 }),
+                        h('text', { x: d.cx, y: d.cy + fsz * 0.36, textAnchor: 'middle', fontSize: fsz, fontWeight: 800, fill: txt }, label));
+                    })),
+              L.hidden > 0 && h('span', { className: 'text-xs text-cyan-900 mt-2' }, '+ ' + L.hidden.toLocaleString() + ' ' + __alloT('stem.manipulatives.pvd_more_not_drawn', 'more (counted, not drawn)'))
             ),
             h('div', { className: 'flex gap-1 mt-2' },
               h('button', { type: 'button',
@@ -3393,7 +3573,7 @@ window.StemLab = window.StemLab || {
             h('p', { className: 'text-xs font-bold text-amber-700 mb-2' }, __alloT('stem.manipulatives.rod_palette_click_to_add', 'Rod palette (click to add):')),
             h('div', { className: 'grid grid-cols-5 sm:grid-cols-10 gap-1' },
               [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function(len) {
-                return h('button', { type: 'button', key: 'cr-' + len,
+                return h('button', { type: 'button', key: 'cr-' + len, 'aria-label': __alloT('stem.manipulatives.cr_add_rod', 'Add a rod of length') + ' ' + len,
                   onClick: function() { addRod(len); },
                   style: { background: palette.rods[len - 1], height: 44, border: '1px solid #0f172a', borderRadius: 4 },
                   title: len + (len === 1 ? ' unit' : ' units')
@@ -3407,6 +3587,36 @@ window.StemLab = window.StemLab || {
               h('button', { type: 'button', onClick: function() { upd({ cRods: [] }); },
                 className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.625rem] font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' }, __alloT('stem.manipulatives.clear_5', '↺ Clear'))
             ),
+            // Visuals pass 2026-11-29: the rods end to end as one train on a unit ruler, drawn to scale,
+            // with the challenge's stated length marked as a goal line.
+            cRods.length > 0 && (function() {
+              var shown = cRods.slice(0, 40), shownLen = shown.reduce(function(a, r) { return a + r.length; }, 0);
+              var goal = cRodChallenge && Number.isInteger(cRodChallenge.target) && cRodChallenge.target > 0 ? Math.min(cRodChallenge.target, 400) : 0;
+              var span = Math.max(10, shownLen, goal), U = 520 / span, X0 = 20;
+              var every = span <= 12 ? 1 : span <= 60 ? 5 : 10, cx = X0;
+              return h('figure', { 'data-mp-fig': 'crod-train', style: { margin: '0 0 8px' } },
+                h('svg', { viewBox: '0 0 560 112', role: 'img', 'data-cr-total': rodLengthsTotal,
+                    'aria-label': __alloT('stem.manipulatives.cr_train_label', 'Rod train: ') + shown.map(function(r) { return r.length; }).join(' + ') + ' = ' + shownLen + (goal ? '. ' + __alloT('stem.manipulatives.cr_goal', 'Goal: ') + goal : '') + '.',
+                    style: { width: '100%', display: 'block' } },
+                  shown.map(function(r, i) {
+                    var x = cx, w = r.length * U; cx += w;
+                    var fill = palette.rods[r.length - 1];
+                    return h('g', { key: 'tr' + i },
+                      h('rect', { x: x, y: 26, width: w, height: 40, rx: 3, fill: fill, stroke: '#0f172a', strokeWidth: 1.6 }),
+                      w >= 24 && h('text', { x: x + w / 2, y: 55, textAnchor: 'middle', fontSize: 24, fontWeight: 800, fill: labelInk(fill) }, r.length));
+                  }),
+                  h('line', { x1: X0, y1: 76, x2: X0 + span * U, y2: 76, stroke: '#0f172a', strokeWidth: 1.6 }),
+                  Array.from({ length: span + 1 }).map(function(_, n) {
+                    var lab = n % every === 0;
+                    return h('g', { key: 'rt' + n },
+                      h('line', { x1: X0 + n * U, y1: 76, x2: X0 + n * U, y2: lab ? 86 : 81, stroke: '#0f172a', strokeWidth: lab ? 1.6 : 1 }),
+                      lab && h('text', { x: X0 + n * U, y: 106, textAnchor: 'middle', fontSize: 24, fill: '#0f172a' }, n));
+                  }),
+                  goal > 0 && h('g', { 'data-cr-goal': goal },
+                    h('line', { x1: X0 + goal * U, y1: 6, x2: X0 + goal * U, y2: 86, stroke: '#6b21a8', strokeWidth: 2.4, strokeDasharray: '6 4' }),
+                    h('text', { x: X0 + goal * U - 5, y: 21, textAnchor: 'end', fontSize: 23, fontWeight: 800, fill: '#6b21a8' }, __alloT('stem.manipulatives.cr_goal_short', 'goal ') + goal))),
+                cRods.length > 40 && h('p', { className: 'text-xs text-slate-700' }, __alloT('stem.manipulatives.cr_train_cap', 'The train shows the first 40 rods.')));
+            })(),
             cRods.length === 0
               ? h('p', { className: 'text-[0.6875rem] italic text-slate-500 text-center py-4' }, __alloT('stem.manipulatives.no_rods_yet_click_a_colored_rod_above_', 'No rods yet. Click a colored rod above to add it.'))
               : h('div', { className: 'space-y-1' },
@@ -3415,9 +3625,10 @@ window.StemLab = window.StemLab || {
                       key: 'crw-' + i,
                       onClick: function() { upd({ cRods: cRods.filter(function(_, j) { return j !== i; }) }); },
                       title: __alloT('stem.manipulatives.click_to_remove', 'Click to remove'),
+                      'aria-label': __alloT('stem.manipulatives.cr_remove_rod', 'Remove the rod of length') + ' ' + r.length,
                       style: {
-                        width: (r.length * 30) + 'px',
-                        height: 24, background: palette.rods[r.length - 1],
+                        width: (r.length * 30) + 'px', minWidth: 44, maxWidth: '100%',
+                        height: 44, background: palette.rods[r.length - 1],
                         border: '2px solid #0f172a', borderRadius: 4,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         color: labelInk(palette.rods[r.length - 1]), fontWeight: 'bold', fontSize: 12,
@@ -3736,78 +3947,69 @@ window.StemLab = window.StemLab || {
           );
         };
 
+        // Visuals pass 2026-11-29: one jump-line picture for + and −. The landing number stays "?"
+        // until the student has answered in step 3 (it gave the answer away before). Tick labels are
+        // spaced so they stay 12 px or larger at 390 px wide (55 labels at 5 px before).
+        var craJumpLine = function(t, back) {
+          var revealed = !!t.answered;
+          var max = back ? t.a + 1 : t.ans + 2;
+          var step = 540 / max, X = function(v) { return 10 + v * step; };
+          var every = max <= 12 ? 1 : max <= 30 ? 5 : 10;
+          var startV = t.a, endV = t.ans;
+          var labelOn = function(n) { return n % every === 0 && Math.abs(X(n) - X(startV)) > 30 && (!revealed || Math.abs(X(n) - X(endV)) > 30); };
+          // Keep a 24 px label inside the 560-wide picture: flip its side when it would run off an edge.
+          var tag = function(x, text, toRight, fill, key) {
+            var w = String(text).length * 16, right = toRight;
+            if (right && x + 8 + w > 556) right = false;
+            if (!right && x - 8 - w < 4) right = true;
+            return h('text', { key: key, x: right ? x + 8 : x - 8, y: 30, textAnchor: right ? 'start' : 'end', fontSize: 27, fontWeight: 800, fill: fill }, text);
+          };
+          return h('svg', { role: 'img', 'data-mp-fig': 'cra-line', 'data-cra-revealed': revealed ? 'true' : 'false',
+              'aria-label': (back ? 'Number line: ' + t.b + ' jumps back from ' + t.a : 'Number line: ' + t.b + ' jumps forward from ' + t.a) + (revealed ? ', landing on ' + t.ans + '.' : '. Count the jumps to find where you land.'),
+              width: '100%', viewBox: '0 0 560 134', style: { maxWidth: 560, display: 'block' } },
+            h('line', { x1: 10, y1: 94, x2: 550, y2: 94, stroke: '#1e3a8a', strokeWidth: 2.5 }),
+            Array.from({ length: max + 1 }).map(function(_, n) {
+              var lab = labelOn(n);
+              return h('g', { key: 'tk' + n },
+                h('line', { x1: X(n), y1: lab ? 84 : 88, x2: X(n), y2: lab ? 104 : 100, stroke: '#1e3a8a', strokeWidth: lab ? 2 : 1.2 }),
+                lab && h('text', { x: X(n), y: 128, textAnchor: 'middle', fontSize: 27, fill: '#1e3a8a' }, n));
+            }),
+            Array.from({ length: t.b }).map(function(_, j) {
+              var x1 = X(back ? t.a - j : t.a + j), x2 = X(back ? t.a - j - 1 : t.a + j + 1), mx = (x1 + x2) / 2;
+              return h('path', { key: 'arc' + j, d: 'M ' + x1 + ' 94 Q ' + mx + ' ' + (94 - Math.max(18, Math.min(48, step * 1.2))) + ' ' + x2 + ' 94', stroke: '#6d28d9', strokeWidth: 2, fill: 'none', strokeDasharray: '4,3' });
+            }),
+            h('circle', { cx: X(startV), cy: 94, r: 7, fill: back ? '#dc2626' : '#047857', stroke: '#0f172a', strokeWidth: 1.5 }),
+            h('text', { x: X(startV), y: 128, textAnchor: 'middle', fontSize: 27, fontWeight: 800, fill: '#0f172a' }, startV),
+            tag(X(startV), 'start ' + startV, back, back ? '#b91c1c' : '#047857', 'ls'),
+            revealed && h('circle', { cx: X(endV), cy: 94, r: 7, fill: back ? '#047857' : '#dc2626', stroke: '#0f172a', strokeWidth: 1.5 }),
+            revealed && h('text', { x: X(endV), y: 128, textAnchor: 'middle', fontSize: 27, fontWeight: 800, fill: '#0f172a' }, endV),
+            // No "end" marker before the answer: even a "?" placed at the landing point would give it away.
+            revealed && tag(X(endV), 'end ' + endV, !back, back ? '#047857' : '#b91c1c', 'le'));
+        };
         var renderRepresentationalAddition = function(t) {
-          // Number-line picture
-          var max = t.ans + 2;
-          var step = 540 / max;
           return h('div', { className: 'space-y-3' },
             h('div', { className: 'bg-blue-50 rounded-xl p-4 border-2 border-blue-200' },
               h('p', { className: 'text-xs font-bold text-blue-700 mb-2' }, 'NUMBER LINE — jump forward from ' + t.a + ' by ' + t.b),
-              h('svg', { 'aria-hidden': 'true', width: 560, height: 96, viewBox: '0 0 560 96', style: { maxWidth: '100%' } },
-                // Line
-                h('line', { x1: 10, y1: 70, x2: 550, y2: 70, stroke: '#1e3a8a', strokeWidth: 2 }),
-                // Tick marks
-                Array.from({ length: max + 1 }).map(function(_, n) {
-                  return h('g', { key: 'tk' + n },
-                    h('line', { x1: 10 + n * step, y1: 64, x2: 10 + n * step, y2: 76, stroke: '#1e3a8a', strokeWidth: 1 }),
-                    h('text', { x: 10 + n * step, y: 90, textAnchor: 'middle', fontSize: 10, fill: '#1e3a8a' }, n)
-                  );
-                }),
-                // Marker for a
-                h('circle', { cx: 10 + t.a * step, cy: 70, r: 5, fill: '#10b981', stroke: '#064e3b', strokeWidth: 1.5 }),
-                h('text', { x: 10 + t.a * step, y: 55, textAnchor: 'middle', fontSize: 11, fontWeight: 'bold', fill: '#10b981' }, 'start ' + t.a),
-                // Marker for ans
-                h('circle', { cx: 10 + t.ans * step, cy: 70, r: 5, fill: '#dc2626', stroke: '#7f1d1d', strokeWidth: 1.5 }),
-                h('text', { x: 10 + t.ans * step, y: 55, textAnchor: 'middle', fontSize: 11, fontWeight: 'bold', fill: '#dc2626' }, 'end ' + t.ans),
-                // Jump arcs
-                Array.from({ length: t.b }).map(function(_, j) {
-                  var x1 = 10 + (t.a + j) * step;
-                  var x2 = 10 + (t.a + j + 1) * step;
-                  var mx = (x1 + x2) / 2;
-                  return h('path', { key: 'arc' + j,
-                    d: 'M ' + x1 + ' 70 Q ' + mx + ' 30 ' + x2 + ' 70',
-                    stroke: '#7c3aed', strokeWidth: 1.5, fill: 'none', strokeDasharray: '3,2'
-                  });
-                })
-              )
+              craJumpLine(t, false)
             ),
             h('p', { className: 'text-center text-sm text-teal-700 italic' },
-              'Each purple arc is a "jump" of 1. ' + t.b + ' jumps from ' + t.a + ' lands on ' + t.ans + '.'
+              t.answered
+                ? 'Each purple arc is a "jump" of 1. ' + t.b + ' jumps from ' + t.a + ' lands on ' + t.ans + '.'
+                : __alloT('stem.manipulatives.cra_count_jumps_fwd', 'Each purple arc is a "jump" of 1. Count the jumps from the start. Where do you land?')
             )
           );
         };
 
         var renderRepresentationalSubtraction = function(t) {
-          var max = t.a + 1;
-          var step = 540 / max;
           return h('div', { className: 'space-y-3' },
             h('div', { className: 'bg-blue-50 rounded-xl p-4 border-2 border-blue-200' },
               h('p', { className: 'text-xs font-bold text-blue-700 mb-2' }, 'NUMBER LINE — jump BACKWARD from ' + t.a + ' by ' + t.b),
-              h('svg', { 'aria-hidden': 'true', width: 560, height: 96, viewBox: '0 0 560 96', style: { maxWidth: '100%' } },
-                h('line', { x1: 10, y1: 70, x2: 550, y2: 70, stroke: '#1e3a8a', strokeWidth: 2 }),
-                Array.from({ length: max + 1 }).map(function(_, n) {
-                  return h('g', { key: 'tk' + n },
-                    h('line', { x1: 10 + n * step, y1: 64, x2: 10 + n * step, y2: 76, stroke: '#1e3a8a', strokeWidth: 1 }),
-                    h('text', { x: 10 + n * step, y: 90, textAnchor: 'middle', fontSize: 10, fill: '#1e3a8a' }, n)
-                  );
-                }),
-                h('circle', { cx: 10 + t.a * step, cy: 70, r: 5, fill: '#dc2626', stroke: '#7f1d1d', strokeWidth: 1.5 }),
-                h('text', { x: 10 + t.a * step, y: 55, textAnchor: 'middle', fontSize: 11, fontWeight: 'bold', fill: '#dc2626' }, 'start ' + t.a),
-                h('circle', { cx: 10 + t.ans * step, cy: 70, r: 5, fill: '#10b981', stroke: '#064e3b', strokeWidth: 1.5 }),
-                h('text', { x: 10 + t.ans * step, y: 55, textAnchor: 'middle', fontSize: 11, fontWeight: 'bold', fill: '#10b981' }, 'end ' + t.ans),
-                Array.from({ length: t.b }).map(function(_, j) {
-                  var x1 = 10 + (t.a - j) * step;
-                  var x2 = 10 + (t.a - j - 1) * step;
-                  var mx = (x1 + x2) / 2;
-                  return h('path', { key: 'arc' + j,
-                    d: 'M ' + x1 + ' 70 Q ' + mx + ' 30 ' + x2 + ' 70',
-                    stroke: '#7c3aed', strokeWidth: 1.5, fill: 'none', strokeDasharray: '3,2'
-                  });
-                })
-              )
+              craJumpLine(t, true)
             ),
             h('p', { className: 'text-center text-sm text-teal-700 italic' },
-              'Each purple arc is a backward jump of 1. ' + t.b + ' jumps back from ' + t.a + ' lands on ' + t.ans + '.'
+              t.answered
+                ? 'Each purple arc is a backward jump of 1. ' + t.b + ' jumps back from ' + t.a + ' lands on ' + t.ans + '.'
+                : __alloT('stem.manipulatives.cra_count_jumps_back', 'Each purple arc is a backward jump of 1. Count the jumps back from the start. Where do you land?')
             )
           );
         };
@@ -3853,7 +4055,7 @@ window.StemLab = window.StemLab || {
                     if (e.key === 'Enter') {
                       var u = String(_m.craUserAns == null ? '' : _m.craUserAns).trim() === '' ? NaN : Number(_m.craUserAns); // parseInt took "12.9" as 12
                       var ok = Number.isInteger(u) && u === t.ans;
-                      upd({ craFeedback: { ok: ok, msg: ok ? '✅ Correct! ' + t.a + ' ' + t.op + ' ' + t.b + ' = ' + t.ans : '❌ Answer is ' + t.ans } });
+                      upd({ craFeedback: { ok: ok, msg: ok ? '✅ Correct! ' + t.a + ' ' + t.op + ' ' + t.b + ' = ' + t.ans : '❌ Answer is ' + t.ans }, craTarget: Object.assign({}, t, { answered: true }) });
                       if (ok) { sfxCorrect(); checkBadges({ craCompleted: true }); } else sfxWrong();
                     }
                   },

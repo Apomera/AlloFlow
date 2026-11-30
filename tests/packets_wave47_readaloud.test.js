@@ -40,6 +40,9 @@ function createSpeechMock() {
       speaking = true;
       current = u;
       spoken.push({ text: u.text, rate: u.rate, lang: u.lang, voice: u.voice, utterance: u });
+      // 2026-11-29: this voice starts at once. A reading is counted only once the voice has started
+      // (tests/packets_round2_player_a11y_2026_11_29.test.js), so a stand-in that never says so counts none.
+      if (typeof u.onstart === 'function') u.onstart();
     },
     cancel() {
       cancelCount += 1;
@@ -131,7 +134,12 @@ describe('Wave 47 Read Aloud — Choice / Sort / Sequence / Writing (packet_choi
     expect(t.speech.spoken[0].rate).toBe(1.0);
     expect(t.speech.spoken[0].text).toContain('Sort each example into Solid, Liquid, or Gas.');
     expect(t.speech.spoken[0].text).not.toContain(tpl.item.hint);
-    expect(t.speech.spoken[0].text).not.toContain('Ice cube');
+    // 2026-11-29: the cards to sort and the groups show as text, so Read aloud reads them after the prompt
+    // (tests/packets_read_aloud_choices_2026_11_29.test.js). The hint above is still never read.
+    // The cards come out in a mixed order (2026-11-29), so the first card on screen is read first.
+    const firstCard = t.doc.querySelector('[data-cs-tray] [data-cs-card] .cs-card-text').textContent;
+    expect(t.speech.spoken[0].text).toContain('Cards to sort. ' + firstCard + '.');
+    expect(t.speech.spoken[0].text).toContain('Ice cube.');
     expect(btn.textContent).toBe('Stop reading');
     expect(btn.getAttribute('aria-pressed')).toBe('true');
 
@@ -225,7 +233,11 @@ describe('Wave 47 Read Aloud — Choice / Sort / Sequence / Writing (packet_choi
         expect(btn.getAttribute('aria-pressed')).toBe('false');
         btn.click();
         expect(t.speech.spoken[1].text).toContain('Place each organism into its ecosystem role.');
-        expect(t.speech.spoken[1].text).not.toContain('Oak tree');
+        // 2026-11-29: the path's cards and groups are read too; the paths of the picker are not read any more.
+        const firstCard = t.doc.querySelector('[data-cs-tray] [data-cs-card] .cs-card-text').textContent;
+        expect(t.speech.spoken[1].text).toContain('Cards to sort. ' + firstCard + '.');
+        expect(t.speech.spoken[1].text).toContain('Oak tree.');
+        expect(t.speech.spoken[1].text).not.toContain('Order the Food Chain');
       }
       t.dom.window.close();
     }
@@ -234,7 +246,8 @@ describe('Wave 47 Read Aloud — Choice / Sort / Sequence / Writing (packet_choi
 
 describe('Wave 47 Read Aloud — STEM Lab (packet_stem_lab_builder.js)', () => {
   const stemCases = [
-    { starterId: 'circuit_series_basics', forbidden: ['No, the circuit stays open', 'only one loop'] },
+    // 2026-11-29: the answer choices of this question are read now (all three, in order), so only the hint is forbidden.
+    { starterId: 'circuit_series_basics', forbidden: ['only one loop'] },
     { starterId: 'data_plant_growth', forbidden: ['Mean box in the summary stats', '16 cm'] },
     { starterId: 'geom_area_perimeter', forbidden: ['3 by 4 rectangle', 'Click or press tiles until'] },
   ];

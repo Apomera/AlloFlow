@@ -630,7 +630,7 @@
       'Structured Outline': 'outlineSort'
   };
   var PACK_GOAL_CAPABILITIES = {
-      'glossary':        { games: ['crossword', 'memory', 'matching', 'bingo', 'wordScramble', 'definitionDetective'] },
+      'glossary':        { games: ['crossword', 'memory', 'matching', 'bingo', 'wordScramble', 'definitionDetective', 'fillTheGap'] },
       'concept-sort':    { games: ['conceptSort'] },
       'timeline':        { games: ['timeline'] },
       'sentence-frames': { games: ['syntaxScramble'], responded: true },

@@ -185,8 +185,9 @@ describe('compact activity navigation', () => {
     expect(choices.id).toBeTruthy();
     expect(trigger.getAttribute('aria-controls')).toBe(choices.id);
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
-    expect(host.querySelectorAll('[data-rocks-mode]')).toHaveLength(11);
-    expect(choices.querySelectorAll('button[data-rocks-mode]')).toHaveLength(11);
+    // Twelve since Rock's journey joined (2026-11-29).
+    expect(host.querySelectorAll('[data-rocks-mode]')).toHaveLength(12);
+    expect(choices.querySelectorAll('button[data-rocks-mode]')).toHaveLength(12);
     expect(choices.querySelector('[aria-pressed="true"]').getAttribute('data-rocks-mode')).toBe('quiz');
 
     const option = choices.querySelector('[data-rocks-mode="compare"]');

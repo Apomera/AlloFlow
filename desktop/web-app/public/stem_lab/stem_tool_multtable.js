@@ -54,6 +54,14 @@ window.StemLab = window.StemLab || {
       '@keyframes allo-mt-ripple { 0% { transform: scale(0.86); opacity: 0.72; } 75% { transform: scale(1.38); opacity: 0; } 100% { transform: scale(1.38); opacity: 0; } }',
       '@keyframes allo-mt-arc-flow { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }',
       '@keyframes allo-mt-beacon-pulse { 0%,100% { transform: scale(0.92); opacity: 0.78; } 50% { transform: scale(1.16); opacity: 1; } }',
+      // Turning an array on its side: the new array starts a quarter turn back (where the old one was) and settles. One run, no loop.
+      // It shrinks a little on the way round so its corners stay inside the picture.
+      '@keyframes allo-mt-turn { 0% { transform: rotate(-90deg) scale(1); animation-timing-function: ease-in; } 25% { transform: rotate(-67.5deg) scale(0.77); animation-timing-function: linear; } 50% { transform: rotate(-45deg) scale(0.71); animation-timing-function: linear; } 75% { transform: rotate(-22.5deg) scale(0.77); animation-timing-function: ease-out; } 100% { transform: rotate(0deg) scale(1); } }',
+      '.allo-mt-turn-svg { transform-box: fill-box; transform-origin: center; animation: allo-mt-turn 0.9s linear 1 both; }',
+      '@media (prefers-reduced-motion: reduce) { .allo-mt-turn-svg { animation: none !important; } }',
+      // Share it: each dot of the round just dealt pops into its row once, row by row. Reduced motion: it is simply there.
+      '.allo-mt-deal-svg { transform-box: fill-box; transform-origin: center; animation: allo-mt-dot-in 0.3s ease-out backwards; }',
+      '@media (prefers-reduced-motion: reduce) { .allo-mt-deal-svg { animation: none !important; } }',
       '.allo-mt-dot { animation: allo-mt-dot-in 0.22s ease-out backwards; box-shadow: inset 0 -2px 0 rgba(15,23,42,0.22), 0 1px 2px rgba(15,23,42,0.12); }',
       '.allo-mt-pattern-cell { animation: allo-mt-cell-pulse 1.6s ease-in-out 2; }',
       '.allo-mt-beam-cell { animation: allo-mt-cross-beam 2.6s ease-in-out infinite; }',
@@ -1429,8 +1437,152 @@ window.StemLab = window.StemLab || {
   // Speed badges and the arrays badge (10 facts the learner picked and built, right or not) carry no XP.
   var NO_XP_BADGES = { speedRunner: true, speedDemon: true, perfectRun: true, visualLearner: true };
 
+  // ── Fact pictures (2026-11-29): pure geometry for every picture of one fact ──
+  // The numbers that place the beads are the numbers in the sentence beside them. Beads sit in
+  // fives (a wider gap after every 5th row and column), so 12 × 12 can still be counted on a phone.
+  function picInt(v, lo, hi) { var n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo; }
+  function picOffset(i, cell, gap5) { return i * cell + Math.floor(i / 5) * gap5; }
+  // The y (or x) of the line between row k - 1 and row k: in the middle of a fives gap when there is one.
+  function picEdge(k, cell, gap5) { return picOffset(k, cell, gap5) - (k > 0 && k % 5 === 0 ? gap5 / 2 : 0); }
+  function picArray(rows, cols, o) {
+    o = o || {};
+    rows = picInt(rows, 1, 12); cols = picInt(cols, 1, 12);
+    var cell = o.cell > 0 ? o.cell : 20, gap5 = o.gap5 >= 0 ? o.gap5 : 6;
+    var beads = [];
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) beads.push({ r: r, c: c, x: picOffset(c, cell, gap5) + cell / 2, y: picOffset(r, cell, gap5) + cell / 2 });
+    return { rows: rows, cols: cols, cell: cell, gap5: gap5, w: picOffset(cols - 1, cell, gap5) + cell, h: picOffset(rows - 1, cell, gap5) + cell, beads: beads, total: beads.length };
+  }
+  // Equal groups: each group is its own box. Up to 5 in a line inside a box, else two lines, so a group reads at a glance.
+  function picGroups(groups, size, o) {
+    o = o || {};
+    groups = picInt(groups, 1, 12); size = picInt(size, 1, 12);
+    var pitch = o.pitch > 0 ? o.pitch : 14, pad = o.pad >= 0 ? o.pad : 6, gap = o.gap >= 0 ? o.gap : 8, maxW = o.maxW > 0 ? o.maxW : 300;
+    var perRow = size <= 5 ? size : Math.ceil(size / 2);
+    var inRows = Math.ceil(size / perRow);
+    var gw = perRow * pitch + pad * 2, gh = inRows * pitch + pad * 2;
+    var fit = Math.max(1, Math.floor((maxW + gap) / (gw + gap)));
+    var lines = Math.ceil(groups / fit);
+    var perLine = Math.ceil(groups / lines);
+    var list = [];
+    for (var g = 0; g < groups; g++) {
+      var gx = (g % perLine) * (gw + gap), gy = Math.floor(g / perLine) * (gh + gap);
+      var dots = [];
+      for (var i = 0; i < size; i++) dots.push({ x: gx + pad + (i % perRow) * pitch + pitch / 2, y: gy + pad + Math.floor(i / perRow) * pitch + pitch / 2 });
+      list.push({ i: g, x: gx, y: gy, w: gw, h: gh, dots: dots });
+    }
+    return { groups: groups, size: size, perRow: perRow, perLine: perLine, lines: lines, gw: gw, gh: gh, w: perLine * (gw + gap) - gap, h: lines * (gh + gap) - gap, list: list, total: groups * size };
+  }
+  // Skip-count line: `jumps` equal jumps of `step`, from 0. Stop k sits at k × step.
+  function picLine(jumps, step, o) {
+    o = o || {};
+    jumps = picInt(jumps, 1, 12); step = picInt(step, 1, 12);
+    var w = o.w > 0 ? o.w : 300, padX = o.padX >= 0 ? o.padX : 16, span = (w - padX * 2) / jumps;
+    var stops = [];
+    // More than 9 jumps: every stop keeps its tick and value, but only every other jump is numbered, counting back from the last.
+    for (var k = 0; k <= jumps; k++) stops.push({ k: k, value: k * step, x: padX + k * span, low: jumps > 6 && k % 2 === 1, jumpLabel: k > 0 && (jumps <= 9 || k % 2 === jumps % 2) });
+    return { jumps: jumps, step: step, total: jumps * step, w: w, padX: padX, span: span, stops: stops };
+  }
+  // Which line and which array fit a question. The step is a number the question shows; `asJumps` says the
+  // answer is the number of jumps (division, missing factor) and not the place where the jumps end.
+  function picLineForChallenge(ch) {
+    if (!ch) return null;
+    var a = Number(ch.a), b = Number(ch.b), p = a * b, out;
+    if (ch.mode === 'div' || ch.mode === 'missing') { var d = Number(ch.mode === 'div' ? ch.divisor : ch.known); out = { step: d, jumps: p / d, asJumps: true }; }
+    else if (ch.mode === 'divmiss') out = { step: divmissQuotient(ch), jumps: Number(ch.divisor), asJumps: ch.form === 'divisor' };
+    else out = { step: b, jumps: a, asJumps: false };
+    if (!(Number.isInteger(out.step) && Number.isInteger(out.jumps) && out.step >= 1 && out.jumps >= 1 && out.step <= 12 && out.jumps <= 12)) return null;
+    out.total = out.step * out.jumps;
+    return out;
+  }
+  // Rows are the groups the question names; `asked` is the part the learner was asked for.
+  function picArrayForChallenge(ch) {
+    if (!ch) return null;
+    var a = Number(ch.a), b = Number(ch.b), p = a * b;
+    var rows = (ch.mode === 'div' || ch.mode === 'divmiss') ? Number(ch.divisor) : (ch.mode === 'missing' ? Number(ch.known) : a);
+    var cols = p / rows;
+    if (!(Number.isInteger(rows) && Number.isInteger(cols) && rows >= 1 && cols >= 1 && rows <= 12 && cols <= 12)) return null;
+    var asked = (ch.mode === 'div' || ch.mode === 'missing') ? 'cols' : ch.mode === 'divmiss' ? (ch.form === 'divisor' ? 'rows' : 'total') : 'total';
+    return { rows: rows, cols: cols, total: p, asked: asked };
+  }
+  // Where an answer sits on the fact's skip-count line. It names a place; it does not judge.
+  function picAnswerOnLine(step, jumps, given, asJumps) {
+    step = picInt(step, 1, 12); jumps = picInt(jumps, 1, 12);
+    var g = Number(given), total = step * jumps;
+    if (!Number.isFinite(g) || g < 0 || Math.floor(g) !== g) return null;
+    var at = asJumps ? g * step : g;
+    var kind = at === total ? 'exact' : at === 0 ? 'start' : at > total ? 'past' : at % step === 0 ? 'landing' : 'between';
+    var lo = Math.floor(at / step) * step;
+    return { kind: kind, at: at, given: g, asJumps: !!asJumps, k: at % step === 0 ? at / step : null, lo: lo, hi: lo + step, total: total, step: step, jumps: jumps, frac: Math.max(0, Math.min(1, at / total)) };
+  }
+  // The Strategy coach's own strategy for a × b (strategyFor), as rows to draw: `f` groups of `n`.
+  //   add: two parts.  double: two equal parts.  takeaway: 10 groups, one taken away (the 9s).
+  //   half: half of 10 groups (the 5s).  whole: one rule, nothing to split (1s, 10s, 11 × a digit).
+  function strategyParts(a, b) {
+    a = picInt(a, 1, 12); b = picInt(b, 1, 12);
+    var s = strategyFor(a, b), f = s.f, n = s.n, parts = [f], ghost = 0, kind = 'whole';
+    if (s.id === 'x9') { kind = 'takeaway'; parts = [9]; ghost = 1; }
+    else if (s.id === 'x5') { kind = 'half'; parts = [5]; ghost = 5; }
+    else if (s.id === 'x2' || s.id === 'x4' || s.id === 'x8') { kind = 'double'; parts = [f / 2, f / 2]; }
+    else if (s.id === 'x3') { kind = 'add'; parts = [2, 1]; }
+    else if (s.id === 'x6') { kind = 'add'; parts = [5, 1]; }
+    else if (s.id === 'x7' && f === 7) { kind = 'add'; parts = [5, 2]; }
+    else if (s.id === 'x12') { kind = 'add'; parts = [10, 2]; }
+    else if (s.id === 'x11split') { kind = 'add'; parts = [10, 1]; }
+    return { id: s.id, kind: kind, rows: f, cols: n, parts: parts, ghost: ghost, drawn: f + ghost,
+      products: parts.map(function(p) { return p * n; }), whole: (f + ghost) * n, total: a * b };
+  }
+  // Sharing: `total` dealt into `rows` equal rows, one round at a time; a round puts 1 in every row.
+  // Round k fills column k, so the last frame is picArray(rows, total / rows). The pile keeps the rest, 10 to a line.
+  function picShare(total, rows, dealt, o) {
+    o = o || {};
+    rows = picInt(rows, 1, 12);
+    var t0 = Number(total), each = t0 / rows;
+    if (!(Number.isInteger(each) && each >= 1 && each <= 12)) return null;
+    var k = picInt(dealt, 0, each), m = picArray(rows, each, o);
+    var placed = m.beads.filter(function(bd) { return bd.c < k; }).map(function(bd) { return { r: bd.r, c: bd.c, x: bd.x, y: bd.y, round: bd.c + 1 }; });
+    var left = t0 - k * rows, pc = 10, pp = o.pilePitch > 0 ? o.pilePitch : 12, pile = [];
+    for (var i = 0; i < left; i++) pile.push({ x: (i % pc) * pp + pp / 2, y: Math.floor(i / pc) * pp + pp / 2 });
+    return { total: t0, rows: rows, each: each, rounds: each, dealt: k, left: left, done: k === each, cell: m.cell, gap5: m.gap5, w: m.w, h: m.h,
+      placed: placed, pile: pile, pilePitch: pp, pileW: Math.min(t0, pc) * pp, pileH: Math.ceil(t0 / pc) * pp };
+  }
+  // The "Build this fact from smaller facts" array: 22-unit beads in fives across, the split as a line between rows.
+  // At most 310 units wide: on a 320 px phone in the dark shell it draws about 174 px wide, so its 22-unit labels stay at 12 px.
+  function picStrategyArray(rows, cols, split, o) {
+    o = o || {};
+    rows = picInt(rows, 1, 12); cols = picInt(cols, 1, 12); split = picInt(split, 1, rows);
+    var cell = 20, gap5 = 6, top = 12, r = 7, font = 22;
+    var arrayW = picOffset(cols - 1, cell, gap5) + cell, arrayH = rows * cell;
+    // Array, a gap, then the part numbers; the "in each row" label below may be wider, and the array centers under it.
+    var cw = arrayW + 10 + Math.ceil(font * 1.3) + 4;
+    var labelW = Math.ceil((o.labelChars > 0 ? o.labelChars : 14) * font * 0.6);
+    var w = Math.max(cw + 10, labelW + 16), left = Math.max(10, Math.round((w - cw) / 2));
+    var beads = [];
+    for (var i = 0; i < rows; i++) for (var c = 0; c < cols; c++) beads.push({ r: i, c: c, x: left + picOffset(c, cell, gap5) + cell / 2, y: top + i * cell + cell / 2, part: i < split ? 'first' : 'second' });
+    var sideX = left + arrayW + 10;
+    return { rows: rows, cols: cols, split: split, rest: rows - split, cell: cell, gap5: gap5, left: left, top: top, r: r, font: font,
+      arrayW: arrayW, arrayH: arrayH, beads: beads, cutY: split < rows ? top + split * cell : null, sideX: sideX,
+      labelW: labelW, labelY: top + arrayH + 12 + font, w: w, h: top + arrayH + 12 + font + 8 };
+  }
+  // Factor rainbow: the factors in order, and an arc joining the two factors of each pair (outer pair first).
+  function factorRainbow(n) {
+    var fl = factorsOf(n), last = fl.length - 1;
+    return { n: n, factors: fl, arcs: factorPairs(n).map(function(pr) { var i = fl.indexOf(pr[0]); return { a: pr[0], b: pr[1], from: i, to: last - i, self: pr[0] === pr[1] }; }) };
+  }
+
   // ── Frozen pure engine export (window.MultTablePure + tool._engine) ──
   var MULT_TABLE_PURE = Object.freeze({
+    picArray: picArray,
+    picGroups: picGroups,
+    picLine: picLine,
+    picOffset: picOffset,
+    picEdge: picEdge,
+    picLineForChallenge: picLineForChallenge,
+    picArrayForChallenge: picArrayForChallenge,
+    picAnswerOnLine: picAnswerOnLine,
+    strategyParts: strategyParts,
+    picShare: picShare,
+    picStrategyArray: picStrategyArray,
+    factorRainbow: factorRainbow,
     DIFFICULTY: DIFFICULTY,
     TRICKY_15: TRICKY_15,
     MEMORY_TRICKS: MEMORY_TRICKS,
@@ -1631,6 +1783,413 @@ window.StemLab = window.StemLab || {
             h('feDropShadow', { dx: 0, dy: 1.5, stdDeviation: 1.6, floodColor: '#0f172a', floodOpacity: 0.22 })
           )
         );
+      }
+
+      // ── Fact pictures (2026-11-29): one bead style and one palette for every tab ──
+      // Each picture draws its own mat, so its contrast does not depend on the card behind it (the dark theme keeps a light card).
+      // Part "a" is a solid bead and part "b" is a ring, so the two parts of a split differ by shape as well as by color.
+      var PIC = mtTheme === 'hc'
+        ? { mat: '#000000', edge: '#ffffff', a: '#ffff00', b: '#ffffff', ring: '#000000', text: '#ffffff', line: '#ffffff', soft: '#ffffff', you: '#00ffff', ghost: '#ffffff', tile: '#000000', tileEdge: '#ffff00', box: '#000000', boxEdge: '#ffffff', arc: '#ffff00' }
+        : { mat: '#f8fafc', edge: '#cbd5e1', a: '#1d4ed8', b: '#b45309', ring: '#ffffff', text: '#0f172a', line: '#0f172a', soft: '#475569', you: '#7e22ce', ghost: '#64748b', tile: '#dbeafe', tileEdge: '#1e3a8a', box: '#ffffff', boxEdge: '#64748b', arc: '#b45309' };
+      function picBead(key, x, y, r, part, id, extra) {
+        if (part === 'b') return h('circle', Object.assign({ key: key, cx: x, cy: y, r: r - 1.6, fill: PIC.ring, stroke: PIC.b, strokeWidth: 3.2, 'data-pic-part': 'b' }, extra));
+        if (part === 'ghost') return h('circle', Object.assign({ key: key, cx: x, cy: y, r: r - 1, fill: 'none', stroke: PIC.ghost, strokeWidth: 1.6, strokeDasharray: '3 2.5', 'data-pic-part': 'ghost' }, extra));
+        return h('circle', Object.assign({ key: key, cx: x, cy: y, r: r, fill: mtRich ? 'url(#mt-bead-blue-' + id + ')' : PIC.a, 'data-pic-part': 'a' }, extra));
+      }
+      function picRowsWord(n) { return n === 1 ? t('stem.multtable.frame_one_row', '1 row') : fmt(t('stem.multtable.frame_rows', '{a} rows'), { a: n }); }
+      // The picture with its counts in words around it: columns above, rows at the side, the total below.
+      // The label the question asked for (o.asked) gets a box. The wrapper carries one sentence for screen readers.
+      function picLabeled(o, W, svgKids, viewH) {
+        function lab(part, text, extra) {
+          return h('p', Object.assign({ 'data-mt-fig-label': part, className: 'text-sm font-bold text-slate-900 text-center' + (o.asked === part ? ' rounded-md border-2 border-pink-700 px-2' : '') }, extra || {}), text);
+        }
+        return h('div', { className: 'flex flex-col items-center gap-1', 'data-mt-fig': o.name, 'data-mt-fig-size': o.rows + 'x' + o.cols },
+          o.top != null && lab('cols', o.top),
+          h('div', { className: 'flex items-center justify-center gap-1', style: { width: '100%' } },
+            o.side != null && lab('rows', o.side, { style: { writingMode: 'vertical-rl', transform: 'rotate(180deg)', flexShrink: 0, whiteSpace: 'nowrap' } }),
+            h('div', { role: 'img', 'aria-label': o.label, style: { width: Math.round(W * (o.scale || 1.3)), minWidth: 0, flexShrink: 1 } },
+              h('svg', { viewBox: '0 0 ' + W + ' ' + viewH, 'aria-hidden': 'true', focusable: 'false', style: { width: '100%', height: 'auto', display: 'block' } }, svgKids))),
+          o.bottom != null && lab('total', o.bottom));
+      }
+      // Array of beads. o: { name, id, rows, cols, label, top, side, bottom, asked, partOf(r) -> 'a' | 'b' | 'ghost', cuts: [row], partLabels: [{ from, to, text }], turn, square }
+      function picArrayFigure(o) {
+        var m = picArray(o.rows, o.cols), pad = 7;
+        var side = o.square ? Math.max(m.w, m.h) : 0;
+        var ox = pad + (o.square ? (side - m.w) / 2 : 0), oy = pad + (o.square ? (side - m.h) / 2 : 0);
+        var matW = (o.square ? side : m.w) + pad * 2, H = (o.square ? side : m.h) + pad * 2;
+        var W = matW + (o.partLabels ? 26 : 0);
+        var partOf = o.partOf || function() { return 'a'; };
+        var beads = m.beads.map(function(bd) { return picBead(bd.r + '-' + bd.c, ox + bd.x, oy + bd.y, 7.2, partOf(bd.r, bd.c), o.id); });
+        var kids = [mtDefs(o.id),
+          h('rect', { key: 'mat', x: 0.75, y: 0.75, width: matW - 1.5, height: H - 1.5, rx: 8, fill: PIC.mat, stroke: PIC.edge, strokeWidth: 1.5 }),
+          o.turn ? h('g', { key: 'turn-' + o.turn, className: 'allo-mt-turn-svg', 'data-pic-turn': o.turn }, beads) : h('g', { key: 'beads' }, beads)];
+        (o.cuts || []).forEach(function(k) {
+          var y = oy + picEdge(k, m.cell, m.gap5);
+          kids.push(h('line', { key: 'cut' + k, x1: 3, x2: matW - 3, y1: y, y2: y, stroke: PIC.line, strokeWidth: 2, strokeDasharray: '5 3', 'data-pic-cut': k }));
+        });
+        (o.partLabels || []).forEach(function(pl, i) {
+          kids.push(h('text', { key: 'pl' + i, x: matW + 13, y: oy + (picOffset(pl.from, m.cell, m.gap5) + picOffset(pl.to - 1, m.cell, m.gap5) + m.cell) / 2 + 5, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: PIC.text, 'data-pic-part-label': pl.text }, pl.text));
+        });
+        return picLabeled(Object.assign({}, o, { rows: m.rows, cols: m.cols }), W, kids, H);
+      }
+      // Unit squares edge to edge (area), with a heavier line every 5.
+      function picAreaFigure(o) {
+        var rows = Math.max(1, Math.min(12, o.rows)), cols = Math.max(1, Math.min(12, o.cols)), u = 20, pad = 2;
+        var W = cols * u + pad * 2, H = rows * u + pad * 2, kids = [];
+        for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) kids.push(h('rect', { key: r + '-' + c, x: pad + c * u, y: pad + r * u, width: u, height: u, fill: PIC.tile, stroke: PIC.tileEdge, strokeWidth: 0.8, 'data-pic-tile': 'true' }));
+        for (var r5 = 5; r5 < rows; r5 += 5) kids.push(h('line', { key: 'r5-' + r5, x1: pad, x2: pad + cols * u, y1: pad + r5 * u, y2: pad + r5 * u, stroke: PIC.tileEdge, strokeWidth: 2.4 }));
+        for (var c5 = 5; c5 < cols; c5 += 5) kids.push(h('line', { key: 'c5-' + c5, y1: pad, y2: pad + rows * u, x1: pad + c5 * u, x2: pad + c5 * u, stroke: PIC.tileEdge, strokeWidth: 2.4 }));
+        kids.push(h('rect', { key: 'rim', x: pad, y: pad, width: cols * u, height: rows * u, fill: 'none', stroke: PIC.tileEdge, strokeWidth: 3 }));
+        return picLabeled(Object.assign({}, o, { rows: rows, cols: cols }), W, kids, H);
+      }
+      // Equal groups: one box for each group.
+      function picGroupsFigure(o) {
+        var g = picGroups(o.groups, o.size, { maxW: 304 }), pad = 3;
+        var W = g.w + pad * 2, H = g.h + pad * 2, kids = [mtDefs(o.id)];
+        g.list.forEach(function(gr) {
+          kids.push(h('rect', { key: 'g' + gr.i, x: pad + gr.x, y: pad + gr.y, width: gr.w, height: gr.h, rx: 8, fill: PIC.box, stroke: PIC.boxEdge, strokeWidth: 1.8, 'data-pic-group': gr.i + 1 }));
+          gr.dots.forEach(function(d, di) { kids.push(picBead('d' + gr.i + '-' + di, pad + d.x, pad + d.y, 5.2, 'a', o.id)); });
+        });
+        return h('div', { 'data-mt-fig': o.name, 'data-mt-fig-size': g.groups + 'x' + g.size, className: 'flex justify-center' },
+          h('div', { role: 'img', 'aria-label': o.label, style: { width: Math.round(W * 1.3), maxWidth: '100%' } },
+            h('svg', { viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', focusable: 'false', style: { width: '100%', height: 'auto', display: 'block' } }, kids)));
+      }
+      // Skip-count line. o: { name, id, jumps, step, label, hide(k) -> true to print "?", mark: picAnswerOnLine(...), markText }
+      function picLineFigure(o) {
+        var m = picLine(o.jumps, o.step, { w: 240, padX: o.jumps > 8 ? 25 : 22 });
+        // 240 units wide with 15+ unit text: on a 320 px phone in the dark shell the line draws about 200 px wide, still 12 px text.
+        var top = o.mark ? 29 : 6, arcH = Math.min(24, Math.max(13, m.span * 0.55));
+        var baseY = top + arcH + 16, H = baseY + (m.jumps > 6 ? 40 : 25);
+        var kids = [h('rect', { key: 'mat', x: 0.75, y: 0.75, width: m.w - 1.5, height: H - 1.5, rx: 8, fill: PIC.mat, stroke: PIC.edge, strokeWidth: 1.5 }),
+          h('line', { key: 'base', x1: m.padX, x2: m.w - m.padX, y1: baseY, y2: baseY, stroke: PIC.line, strokeWidth: 2, strokeLinecap: 'round' })];
+        m.stops.forEach(function(s) {
+          if (s.k > 0) {
+            var x0 = m.stops[s.k - 1].x;
+            kids.push(h('path', { key: 'arc' + s.k, d: 'M ' + x0.toFixed(1) + ' ' + baseY + ' Q ' + ((x0 + s.x) / 2).toFixed(1) + ' ' + (baseY - arcH * 2).toFixed(1) + ' ' + s.x.toFixed(1) + ' ' + baseY, fill: 'none', stroke: PIC.arc, strokeWidth: 2, 'data-pic-jump': s.k }));
+            if (s.jumpLabel) kids.push(h('text', { key: 'n' + s.k, x: ((x0 + s.x) / 2).toFixed(1), y: baseY - arcH - 4, textAnchor: 'middle', fontSize: 15, fontWeight: 700, fill: PIC.soft, 'data-pic-jump-n': s.k }, s.k));
+          }
+          var last = s.k === m.jumps, shown = o.hide && o.hide(s.k) ? '?' : String(s.value);
+          kids.push(h('line', { key: 'tick' + s.k, x1: s.x, x2: s.x, y1: baseY - 4, y2: baseY + (s.low ? 19 : 4), stroke: PIC.line, strokeWidth: s.low ? 1 : 2 }));
+          kids.push(h('text', { key: 'v' + s.k, x: s.x, y: baseY + (s.low ? 33 : 18), textAnchor: 'middle', fontSize: last && m.jumps <= 8 ? 16 : 15, fontWeight: last ? 900 : 700, fill: PIC.text, 'data-pic-stop': s.k, 'data-pic-value': shown }, shown));
+        });
+        if (o.mark) {
+          var mk = o.mark, past = mk.kind === 'past';
+          var mx = past ? m.w - 8 : m.padX + mk.frac * (m.w - m.padX * 2);
+          kids.push(h('line', { key: 'you-l', x1: mx, x2: mx, y1: 20, y2: baseY, stroke: PIC.you, strokeWidth: 2, strokeDasharray: '4 3' }));
+          kids.push(h('polygon', { key: 'you-d', points: mx + ',' + (baseY - 6) + ' ' + (mx + 5) + ',' + baseY + ' ' + mx + ',' + (baseY + 6) + ' ' + (mx - 5) + ',' + baseY, fill: PIC.you, stroke: PIC.mat, strokeWidth: 1, 'data-pic-you': mk.at }));
+          kids.push(h('text', { key: 'you-t', x: Math.max(6, Math.min(m.w - 6, mx)), y: 17, textAnchor: mx < 90 ? 'start' : mx > m.w - 90 ? 'end' : 'middle', fontSize: 15, fontWeight: 800, fill: PIC.you }, (o.markText || '') + (past ? ' →' : '')));
+        }
+        return h('div', { 'data-mt-fig': o.name, 'data-mt-fig-size': m.jumps + 'x' + m.step, className: 'flex justify-center' },
+          h('div', { role: 'img', 'aria-label': o.label, style: { width: Math.round(m.w * 1.6), maxWidth: '100%' } },
+            h('svg', { viewBox: '0 0 ' + m.w + ' ' + H, 'aria-hidden': 'true', focusable: 'false', style: { width: '100%', height: 'auto', display: 'block' } }, kids)));
+      }
+      // A split array from strategyParts (or any { rows, cols, parts, ghost, kind }) and the sums that go with it.
+      function picSplitFigure(sp, o) {
+        var first = sp.parts[0], second = sp.parts.length > 1 ? sp.parts[1] : sp.ghost;
+        var drawn = sp.rows + (sp.ghost || 0);
+        return picArrayFigure(Object.assign({ rows: drawn, cols: sp.cols,
+          partOf: function(r) { return r < first ? 'a' : (sp.ghost ? 'ghost' : 'b'); },
+          cuts: second ? [first] : null,
+          partLabels: second ? [{ from: 0, to: first, text: String(first) }, { from: first, to: drawn, text: String(second) }] : null,
+          top: fmt(t('stem.multtable.frame_in_each_row', '{b} in each row'), { b: sp.cols }), side: picRowsWord(drawn) }, o));
+      }
+      function picSplitLines(sp) {
+        var v = { f: sp.rows, n: sp.cols, p1: sp.parts[0], p2: sp.parts[1], k1: sp.products[0], k2: sp.products[1], whole: sp.whole, total: sp.total };
+        if (sp.kind === 'add') return [fmt(t('stem.multtable.pic_split_add_1', '{f} × {n} = {p1} × {n} + {p2} × {n}'), v), fmt(t('stem.multtable.pic_split_add_2', '{k1} + {k2} = {total}'), v)];
+        if (sp.kind === 'double') return [fmt(t('stem.multtable.pic_split_double_1', '{f} × {n} is double {p1} × {n}'), v), fmt(t('stem.multtable.pic_split_add_2', '{k1} + {k2} = {total}'), v)];
+        if (sp.kind === 'takeaway') return [fmt(t('stem.multtable.pic_split_take_1', '9 × {n} = 10 × {n} − 1 × {n}'), v), fmt(t('stem.multtable.pic_split_take_2', '{whole} − {n} = {total}'), v)];
+        if (sp.kind === 'half') return [fmt(t('stem.multtable.pic_split_half_1', '5 × {n} is half of 10 × {n}'), v), fmt(t('stem.multtable.pic_split_half_2', 'Half of {whole} is {total}'), v)];
+        return [fmt(t('stem.multtable.pic_split_whole', '{f} × {n} = {total}'), v)];
+      }
+      function picSplitLabel(sp) {
+        var v = { n: sp.cols, p1: sp.parts[0], p2: sp.parts[1], drawn: sp.rows + (sp.ghost || 0), g: sp.ghost };
+        if (sp.kind === 'add' || sp.kind === 'double') return fmt(t('stem.multtable.pic_split_label', 'An array of {drawn} rows with {n} in each row, split into {p1} rows of solid dots and {p2} rows of ring dots.'), v);
+        if (sp.kind === 'takeaway' || sp.kind === 'half') return fmt(t('stem.multtable.pic_split_label_ghost', 'An array of {drawn} rows with {n} in each row: {p1} rows of solid dots, and {g} rows of dashed outlines that are taken away.'), v);
+        return fmt(t('stem.multtable.pic_array_label', 'An array of {a} rows with {b} dots in each row.'), { a: sp.rows, b: sp.cols });
+      }
+      // The frame (approved 2026-11-05): rows and row size as one mark each, nothing to count. Shared by the Arrays tab and the Practice card.
+      // o.firstRow draws the first row as beads, so "in each row" has something to look at; the other rows stay empty.
+      function mtFrameBlock(a, b, cut, id, o) {
+        o = o || {};
+        var cell = 22, edge = 9, fw = b * cell + edge + 2, fh = a * cell + edge + 2;
+        var fInk = mtTheme === 'hc'
+          ? { edge: '#ffff00', tick: '#ffff00', whole: '#000000', first: '#000000', second: '#000000', line: '#ffffff', text: '#ffff00' }
+          : { edge: '#92400e', tick: '#92400e', whole: '#fffbeb', first: '#dbeafe', second: '#fef3c7', line: '#0f172a', text: '#0f172a' };
+        var marks = [];
+        for (var mr = 0; mr < a; mr++) marks.push(h('line', { key: 'r' + mr, 'data-mt-tick': 'row', x1: 1, x2: edge - 2, y1: edge + mr * cell + cell / 2, y2: edge + mr * cell + cell / 2, stroke: fInk.tick, strokeWidth: 2 }));
+        for (var mc = 0; mc < b; mc++) marks.push(h('line', { key: 'c' + mc, 'data-mt-tick': 'col', y1: 1, y2: edge - 2, x1: edge + mc * cell + cell / 2, x2: edge + mc * cell + cell / 2, stroke: fInk.tick, strokeWidth: 2 }));
+        var attrs = { role: 'img', 'aria-label': o.label, style: { width: fw, minWidth: 0, flexShrink: 1 } };
+        attrs[o.attr || 'data-mt-frame'] = a + 'x' + b;
+        if (!o.attr) attrs['data-mt-frame-parts'] = cut ? cut + ',' + (a - cut) : '';
+        return [
+          h('p', { key: 'top', className: 'text-sm font-bold text-amber-900 text-center' }, fmt(t('stem.multtable.frame_in_each_row', '{b} in each row'), { b: b })),
+          h('div', { key: 'mid', className: 'flex items-center justify-center gap-2', style: { width: '100%' } },
+            h('p', { className: 'text-sm font-bold text-amber-900', style: { writingMode: 'vertical-rl', transform: 'rotate(180deg)', flexShrink: 0, whiteSpace: 'nowrap' } }, picRowsWord(a)),
+            h('div', attrs,
+              h('svg', { viewBox: '0 0 ' + fw + ' ' + fh, 'aria-hidden': 'true', focusable: 'false', style: { width: '100%', height: 'auto', display: 'block' } },
+                mtDefs(id),
+                marks,
+                !cut && h('rect', { x: edge, y: edge, width: b * cell, height: a * cell, rx: mtRich ? 3 : 0, fill: mtRich ? 'url(#mt-whole-' + id + ')' : fInk.whole, filter: mtRich ? 'url(#mt-sh-' + id + ')' : undefined }),
+                cut > 0 && h('rect', { x: edge, y: edge, width: b * cell, height: cut * cell, fill: mtRich ? 'url(#mt-part1-' + id + ')' : fInk.first }),
+                cut > 0 && h('rect', { x: edge, y: edge + cut * cell, width: b * cell, height: (a - cut) * cell, fill: mtRich ? 'url(#mt-part2-' + id + ')' : fInk.second }),
+                h('rect', { x: edge, y: edge, width: b * cell, height: a * cell, rx: mtRich ? 3 : 0, fill: 'none', stroke: fInk.edge, strokeWidth: 3, filter: mtRich ? 'url(#mt-sh-' + id + ')' : undefined }),
+                o.firstRow && Array.from({ length: b }, function(_, c) { return picBead('fr' + c, edge + c * cell + cell / 2, edge + cell / 2 + 1.5, 6.4, 'a', id); }),
+                cut > 0 && h('line', { x1: edge, x2: edge + b * cell, y1: edge + cut * cell, y2: edge + cut * cell, stroke: fInk.line, strokeWidth: 3, strokeDasharray: '6 4', className: mtRich ? 'allo-mt-flow-svg' : undefined }),
+                mtRich && cut > 0 && h('polygon', { points: (edge - 3.5) + ',' + (edge + cut * cell) + ' ' + edge + ',' + (edge + cut * cell - 3.5) + ' ' + (edge + 3.5) + ',' + (edge + cut * cell) + ' ' + edge + ',' + (edge + cut * cell + 3.5), fill: '#f59e0b', stroke: '#ffffff', strokeWidth: 1, className: 'allo-mt-beacon-svg' }),
+                mtRich && cut > 0 && h('polygon', { points: (edge + b * cell - 3.5) + ',' + (edge + cut * cell) + ' ' + (edge + b * cell) + ',' + (edge + cut * cell - 3.5) + ' ' + (edge + b * cell + 3.5) + ',' + (edge + cut * cell) + ' ' + (edge + b * cell) + ',' + (edge + cut * cell + 3.5), fill: '#f59e0b', stroke: '#ffffff', strokeWidth: 1, className: 'allo-mt-beacon-svg' }),
+                cut > 0 && h('text', { x: edge + b * cell / 2, y: edge + cut * cell / 2 + 5, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: fInk.text }, cut),
+                cut > 0 && h('text', { x: edge + b * cell / 2, y: edge + cut * cell + (a - cut) * cell / 2 + 5, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: fInk.text }, a - cut))))
+        ];
+      }
+
+      // ── One fact, five pictures (only once the learner has built it): groups, area, number line, turned, split ──
+      var FACT_VIEWS = ['groups', 'area', 'line', 'turn', 'split', 'share'];
+      function factViewName(id) {
+        switch (id) {
+          case 'groups': return t('stem.multtable.view_groups', 'Equal groups');
+          case 'area': return t('stem.multtable.view_area', 'Area');
+          case 'line': return t('stem.multtable.view_line', 'Number line');
+          case 'turn': return t('stem.multtable.view_turn', 'Turn it');
+          case 'share': return t('stem.multtable.view_share', 'Share it');
+          default: return t('stem.multtable.view_split', 'Split it');
+        }
+      }
+      function factViewSaid(id, a, b) {
+        var v = { a: a, b: b, p: a * b };
+        switch (id) {
+          case 'share': return a === 1 ? fmt(t('stem.multtable.view_share_said_one', 'Share {p} dots into 1 row, one at a time.'), v)
+            : fmt(t('stem.multtable.view_share_said', 'Share {p} dots into {a} equal rows. Each round puts 1 dot in every row.'), v);
+          case 'groups': return fmt(t('stem.multtable.view_groups_said', '{a} groups of {b} make {p}.'), v);
+          case 'area': return fmt(t('stem.multtable.view_area_said', 'A rectangle {a} squares tall and {b} squares wide holds {p} squares.'), v);
+          case 'line': return fmt(t('stem.multtable.view_line_said', 'Start at 0 and make {a} jumps of {b}. You land on {p}.'), v);
+          case 'turn': return fmt(t('stem.multtable.view_turn_said', '{a} rows of {b} and {b} rows of {a} are the same {p} dots, turned on their side.'), v);
+          default: return picSplitLines(strategyParts(a, b)).join('. ') + '.';
+        }
+      }
+      // Share it: a built fact's dots dealt from a pile into its rows, one round (1 dot to every row) per tap.
+      // The rows and the pile come from picShare; the round just dealt is rings, the earlier rounds solid.
+      function shareStatus(s) {
+        var v = { p: s.total, a: s.rows, b: s.each, k: s.dealt, left: s.left };
+        if (s.done) return s.rows === 1 ? fmt(t('stem.multtable.share_done_one', 'All {p} dots are in the row, so {p} ÷ 1 = {p}.'), v)
+          : fmt(t('stem.multtable.share_done', 'All {p} dots are shared. Each of the {a} rows has {b}, so {p} ÷ {a} = {b}.'), v);
+        if (!s.dealt) return s.rows === 1 ? fmt(t('stem.multtable.share_start_one', '{p} dots are in the pile. Each round gives 1 dot to the row.'), v)
+          : fmt(t('stem.multtable.share_start', '{p} dots are in the pile. Each round gives 1 dot to each of the {a} rows.'), v);
+        return s.rows === 1 ? fmt(t('stem.multtable.share_round_one', 'Round {k}: the row has {k}. {left} left in the pile.'), v)
+          : fmt(t('stem.multtable.share_round', 'Round {k}: 1 more dot in each row (the rings). Each row has {k}. {left} left in the pile.'), v);
+      }
+      function picShareFigure(s, id) {
+        var pad = 7, gapY = 18, pileR = 4.4;
+        var W = Math.max(s.w + 6, s.pileW + 8) + pad * 2;
+        var ox = (W - s.w) / 2, oy = pad + 1;
+        var pileX = (W - s.pileW) / 2, pileY = oy + s.h + gapY;
+        var H = pileY + s.pileH + 4 + pad;
+        var kids = [mtDefs(id), h('rect', { key: 'mat', x: 0.75, y: 0.75, width: W - 1.5, height: H - 1.5, rx: 8, fill: PIC.mat, stroke: PIC.edge, strokeWidth: 1.5 })];
+        for (var r = 0; r < s.rows; r++) kids.push(h('rect', { key: 'tray' + r, x: ox - 3, y: oy + picOffset(r, s.cell, s.gap5) + 0.5, width: s.w + 6, height: s.cell - 1, rx: 6, fill: PIC.box, stroke: PIC.boxEdge, strokeWidth: 1.2, 'data-pic-tray': r + 1 }));
+        s.placed.forEach(function(d) {
+          var fresh = d.round === s.dealt;
+          kids.push(picBead('d' + d.r + '-' + d.c, ox + d.x, oy + d.y, 7.2, fresh ? 'b' : 'a', id,
+            fresh ? { 'data-pic-dealt': d.round, className: 'allo-mt-deal-svg', style: { animationDelay: (d.r * 0.07).toFixed(2) + 's' } } : { 'data-pic-dealt': d.round }));
+        });
+        kids.push(h('rect', { key: 'pile', x: pileX - 4, y: pileY - 4, width: s.pileW + 8, height: s.pileH + 8, rx: 8, fill: 'none', stroke: PIC.boxEdge, strokeWidth: 1.5, strokeDasharray: '5 4', 'data-pic-pile-box': s.left }));
+        s.pile.forEach(function(d, i) { kids.push(picBead('p' + i, pileX + d.x, pileY + d.y, pileR, 'a', id, { 'data-pic-pile': i + 1 })); });
+        return h('div', { 'data-mt-fig': 'share', 'data-mt-share': s.dealt + '/' + s.each, className: 'flex justify-center' },
+          h('div', { role: 'img', 'aria-label': shareStatus(s), style: { width: Math.round(W * 1.25), maxWidth: '100%' } },
+            h('svg', { viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', focusable: 'false', style: { width: '100%', height: 'auto', display: 'block' } }, kids)));
+      }
+      function picInEach(n) { return fmt(t('stem.multtable.frame_in_each_row', '{b} in each row'), { b: n }); }
+      function picInAll(p) { return fmt(t('stem.multtable.pic_in_all', '{p} in all'), { p: p }); }
+      function renderFactViews(a, b, idp, onTurn) {
+        var p = a * b;
+        var view = FACT_VIEWS.indexOf(local.factView) !== -1 ? local.factView : 'groups';
+        var said = factViewSaid(view, a, b);
+        var sp = view === 'split' ? strategyParts(a, b) : null;
+        var turned = local.turned && local.turned.key === a + 'x' + b ? local.turned.n : 0;
+        var shareK = local.share && local.share.key === a + 'x' + b ? local.share.k : 0;
+        var sh = view === 'share' ? picShare(p, a, shareK) : null;
+        function shareTo(n) {
+          var next = picShare(p, a, n);
+          if (!next) return;
+          setL({ share: { key: a + 'x' + b, k: next.dealt } });
+          announceToSR(shareStatus(next));
+          if (next.done) focusSoon('[data-mt-share-reset]');
+          else if (!next.dealt) focusSoon('[data-mt-share-deal]');
+        }
+        var pic;
+        if (view === 'groups') pic = picGroupsFigure({ name: 'groups', id: idp + 'g', groups: a, size: b, label: said });
+        else if (view === 'area') pic = picAreaFigure({ name: 'area', rows: a, cols: b, label: said,
+          top: fmt(t('stem.multtable.pic_wide', '{b} wide'), { b: b }), side: fmt(t('stem.multtable.pic_tall', '{a} tall'), { a: a }), bottom: fmt(t('stem.multtable.pic_squares_in_all', '{p} squares in all'), { p: p }) });
+        else if (view === 'line') pic = picLineFigure({ name: 'line', id: idp + 'l', jumps: a, step: b, label: said });
+        else if (view === 'turn') pic = picArrayFigure({ name: 'turn', id: idp + 't', rows: a, cols: b, square: true, turn: turned ? a + 'x' + b + ':' + turned : null, label: said, top: picInEach(b), side: picRowsWord(a), bottom: picInAll(p) });
+        else if (view === 'share') pic = sh && picShareFigure(sh, idp + 'h');
+        else pic = picSplitFigure(sp, { name: 'split', id: idp + 's', label: picSplitLabel(sp) });
+        return h('section', { className: 'bg-white rounded-xl border-2 border-amber-200 p-3 space-y-3', 'aria-labelledby': idp + '-views-h', 'data-mt-fact-views': view },
+          h('h3', { id: idp + '-views-h', className: 'text-sm font-black text-amber-900' }, fmt(t('stem.multtable.views_title', 'See {a} × {b} another way'), { a: a, b: b })),
+          h('div', { role: 'group', 'aria-labelledby': idp + '-views-h', className: 'flex flex-wrap gap-2' }, FACT_VIEWS.map(function(id) {
+            var on = id === view;
+            return h('button', { key: id, type: 'button', 'aria-pressed': on, 'data-mt-view': id,
+              onClick: function() { setL({ factView: id }); announceToSR(factViewName(id) + ': ' + factViewSaid(id, a, b)); },
+              className: 'px-3 rounded-lg text-sm font-bold border ' + (on ? 'bg-amber-700 text-white border-amber-800' : 'bg-white text-amber-900 border-amber-700'), style: BTN }, factViewName(id));
+          })),
+          pic,
+          view === 'split'
+            ? h('div', { className: 'text-center space-y-1', 'data-mt-view-said': 'split' },
+                picSplitLines(sp).map(function(line, i) { return h('p', { key: i, className: 'text-base font-bold font-mono text-slate-900' }, line); }),
+                h('p', { className: 'text-sm text-slate-800' }, strategyText({ a: a, b: b, mode: 'mult' })))
+            : (view === 'share' && sh) ? h('div', { className: 'flex flex-col items-center gap-2' },
+                h('p', { className: 'text-sm font-bold text-slate-900 text-center', 'data-mt-view-said': 'share' }, shareStatus(sh)),
+                h('div', { className: 'flex flex-wrap justify-center gap-2' },
+                  h('button', { type: 'button', 'data-mt-share-deal': 'true', disabled: sh.done, onClick: function() { shareTo(sh.dealt + 1); },
+                    className: 'px-4 rounded-lg text-sm font-bold border bg-amber-700 text-white border-amber-800 disabled:opacity-50', style: BTN }, t('stem.multtable.share_deal', 'Deal one round')),
+                  h('button', { type: 'button', 'data-mt-share-all': 'true', disabled: sh.done, onClick: function() { shareTo(sh.each); },
+                    className: 'px-3 rounded-lg text-sm font-bold border bg-white text-amber-900 border-amber-700 disabled:opacity-50', style: BTN }, t('stem.multtable.share_deal_all', 'Deal the rest')),
+                  h('button', { type: 'button', 'data-mt-share-reset': 'true', disabled: !sh.dealt, onClick: function() { shareTo(0); },
+                    className: 'px-3 rounded-lg text-sm font-bold border bg-white text-amber-900 border-amber-700 disabled:opacity-50', style: BTN }, t('stem.multtable.share_reset', 'Start again'))))
+            : h('p', { className: 'text-sm font-bold text-slate-900 text-center', 'data-mt-view-said': view }, said),
+          view === 'groups' && a > 1 && h('p', { className: 'text-sm font-mono font-bold text-amber-900 text-center', 'data-mt-view-sum': 'true' }, Array.from({ length: a }, function() { return b; }).join(' + ') + ' = ' + p),
+          view === 'turn' && h('div', { className: 'flex flex-col items-center gap-1' },
+            h('button', { type: 'button', onClick: onTurn, 'data-mt-turn': 'true', className: 'px-4 rounded-lg bg-violet-100 text-violet-900 border border-violet-700 font-bold text-sm', style: BTN }, '↻ ' + t('stem.multtable.turn_button', 'Turn it on its side')),
+            h('p', { className: 'text-sm font-mono font-bold text-violet-900' }, a + TIMES + b + ' = ' + b + TIMES + a + ' = ' + p),
+            h('p', { className: 'text-xs text-violet-800' }, t('stem.multtable.same_dots_just_turned_sideways_learn_o', 'Same dots, just turned sideways. Learn one fact, know two.'))));
+      }
+
+      // Practice > Explore one fact: the picture follows the two factors at once, under the Arrays tab's own rules.
+      // An open question shows no picture. K-2 see the dots. Grades 3+ see the frame, with one row of dots, until they build it.
+      function renderExplorePicture() {
+        var a = visualA, b = visualB, k = tkey(a, b), p = a * b;
+        var open = !!openFactKeys()[k];
+        var vp0 = _ext.visualPred;
+        // Totals stay off this tab while any question is open or a Speed Run is on, the same as the full table's answers.
+        var isBuilt = !!(vp0 && vp0.key === a + 'x' + b && vp0.built) && !open && !challengeOpen && !_mt.active;
+        if (open) return h('p', { className: 'text-sm text-slate-800', 'data-mt-explore-pic': 'open' }, t('stem.multtable.explore_pic_open', 'This fact is your open question. Answer it first. Its picture comes after.'));
+        if (isBuilt) return h('div', { 'data-mt-explore-pic': 'built' },
+          picArrayFigure({ name: 'explore', id: 'mtx', rows: a, cols: b, top: picInEach(b), side: picRowsWord(a), bottom: picInAll(p),
+            label: fmt(t('stem.multtable.pic_array_total_label', 'An array of {a} rows with {b} dots in each row, {p} dots in all.'), { a: a, b: b, p: p }) }));
+        var asking = fmt(t('stem.multtable.live_array_label_v2', 'Rows: {a}. Dots in each row: {b}. How many dots in all?'), { a: a, b: b });
+        var unknown = t('stem.multtable.pic_in_all_unknown', '? in all');
+        if (liveDots) return h('div', { 'data-mt-explore-pic': 'dots' },
+          picArrayFigure({ name: 'explore', id: 'mtx', rows: a, cols: b, top: picInEach(b), side: picRowsWord(a), bottom: unknown, label: asking }));
+        return h('div', { className: 'flex flex-col items-center gap-1', 'data-mt-explore-pic': 'frame' },
+          mtFrameBlock(a, b, 0, 'mtxf', { attr: 'data-mt-frame-preview', firstRow: true,
+            label: a === 1 ? asking : fmt(t('stem.multtable.explore_frame_label', 'A frame for {a} rows. The first row shows {b} dots, and the other rows are empty. How many dots in all?'), { a: a, b: b }) }),
+          h('p', { className: 'text-sm font-bold text-amber-900 text-center' }, unknown));
+      }
+
+      // First hint (after one wrong try): the question as a picture, holding only what the question itself gives.
+      // The unknown part is a "?" and is never drawn to size, so nothing can be counted or measured off it.
+      function renderQuestionPicture(ch) {
+        var am = picArrayForChallenge(ch);
+        if (!am) return null;
+        var lab = function(text) { return h('p', { className: 'text-sm font-bold text-amber-900 text-center' }, text); };
+        if (am.asked === 'total') {
+          return h('div', { className: 'flex flex-col items-center gap-1 mt-2', 'data-mt-question-pic': 'total' },
+            mtFrameBlock(am.rows, am.cols, 0, 'mtq', { attr: 'data-mt-frame-hint', firstRow: true,
+              label: am.rows === 1 ? fmt(t('stem.multtable.live_array_label_v2', 'Rows: {a}. Dots in each row: {b}. How many dots in all?'), { a: am.rows, b: am.cols })
+                : fmt(t('stem.multtable.explore_frame_label', 'A frame for {a} rows. The first row shows {b} dots, and the other rows are empty. How many dots in all?'), { a: am.rows, b: am.cols }) }),
+            lab(t('stem.multtable.pic_in_all_unknown', '? in all')));
+        }
+        var known = am.asked === 'cols', W = 200, trayH = 22, gap = 5, kids = [mtDefs('mtq')];
+        // Rows are known (division, missing factor): that many empty trays. Rows are unknown: one full row, then open trays.
+        var n = known ? am.rows : 3;
+        for (var i = 0; i < n; i++) {
+          var y = 2 + i * (trayH + gap), open = !known && i > 0;
+          kids.push(h('rect', { key: 'tray' + i, x: 2, y: y, width: W - 4, height: trayH, rx: 7, fill: PIC.box, stroke: PIC.boxEdge, strokeWidth: 1.8, strokeDasharray: open ? '5 4' : undefined, 'data-pic-tray': i + 1 }));
+          if (!known && i === 0) for (var c = 0; c < am.cols; c++) kids.push(picBead('qb' + c, 13 + c * 15.4, y + trayH / 2, 5.6, 'a', 'mtq'));
+          else kids.push(h('text', { key: 'q' + i, x: W / 2, y: y + trayH / 2 + 5, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: PIC.text }, '?'));
+        }
+        var H = 2 + n * (trayH + gap) - gap + 2;
+        var said = known
+          ? (am.rows === 1 ? fmt(t('stem.multtable.hint_picture_div_one', '{p} dots shared into 1 row. How many dots are in that row?'), { p: am.total })
+            : fmt(t('stem.multtable.hint_picture_div', '{p} dots shared into {d} equal rows. How many dots are in each row?'), { p: am.total, d: am.rows }))
+          : fmt(t('stem.multtable.hint_picture_divisor', '{p} dots in rows of {q}. How many rows are there?'), { p: am.total, q: am.cols });
+        return h('div', { className: 'flex flex-col items-center gap-1 mt-2', 'data-mt-question-pic': am.asked },
+          lab(known ? fmt(t('stem.multtable.qpic_to_share', '{p} dots to share'), { p: am.total }) : picInEach(am.cols)),
+          h('div', { className: 'flex items-center justify-center gap-2', style: { width: '100%' } },
+            h('p', { className: 'text-sm font-bold text-amber-900', style: { writingMode: 'vertical-rl', transform: 'rotate(180deg)', flexShrink: 0, whiteSpace: 'nowrap' } }, known ? picRowsWord(am.rows) : t('stem.multtable.qpic_rows_unknown', '? rows')),
+            h('div', { role: 'img', 'aria-label': said, style: { width: Math.round(W * 1.2), minWidth: 0, flexShrink: 1 } },
+              h('svg', { viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', focusable: 'false', style: { width: '100%', height: 'auto', display: 'block' } }, kids))),
+          lab(known ? t('stem.multtable.qpic_each_unknown', '? in each row') : picInAll(am.total)));
+      }
+
+      // After an answer (never in a Speed Run): the fact as an array, read the way the question asked it.
+      // A wrong last answer is also placed on the fact's skip-count line. The line names where it sits; it does not judge.
+      function renderAnswerPicture(ch, fb) {
+        if (!ch || !fb || !fb.resolved || _mt.active) return null;
+        var am = picArrayForChallenge(ch);
+        if (!am) return null;
+        var v = { r: am.rows, c: am.cols, p: am.total };
+        var said = ch.mode === 'div' ? fmt(t('stem.multtable.ans_pic_div', 'Share {p} dots into {r} equal rows. Each row gets {c}.'), v)
+          : ch.mode === 'missing' ? fmt(t('stem.multtable.ans_pic_missing', 'To make {p} dots with {r} rows, each row needs {c}.'), v)
+          : (ch.mode === 'divmiss' && ch.form === 'divisor') ? fmt(t('stem.multtable.ans_pic_divisor', 'Put {p} dots in rows of {c}. You get {r} rows.'), v)
+          : fmt(t('stem.multtable.ans_pic_mult', '{r} rows of {c} make {p} dots.'), v);
+        var lm = (fb.lastWrong != null && !fb.correct) ? picLineForChallenge(ch) : null;
+        var mark = lm ? picAnswerOnLine(lm.step, lm.jumps, fb.lastWrong, lm.asJumps) : null;
+        if (mark && mark.kind === 'exact') mark = null;
+        var markSaid = '';
+        if (mark) {
+          markSaid = mark.asJumps
+            ? (mark.kind === 'start'
+              ? fmt(t('stem.multtable.ans_line_jumps_zero', 'With 0 jumps you are still at 0. Reaching {total} takes {jumps} jumps of {step}.'), mark)
+              : fmt(t('stem.multtable.ans_line_jumps', 'Counting {given} jumps of {step} gets to {at}. Reaching {total} takes {jumps} jumps.'), mark))
+            : mark.kind === 'start' ? fmt(t('stem.multtable.ans_line_zero', '0 is the start of the line, before the first jump of {step}.'), mark)
+            : mark.kind === 'past' ? fmt(t('stem.multtable.ans_line_past', '{at} is past {total}. The line stops at {total} after {jumps} jumps of {step}.'), mark)
+            : mark.kind === 'landing' ? fmt(t('stem.multtable.ans_line_landing', '{at} is {k} jumps of {step}. This fact has {jumps} jumps.'), mark)
+            : fmt(t('stem.multtable.ans_line_between', '{at} is between {lo} and {hi}. Counting by {step}s does not stop there.'), mark);
+        }
+        return h('div', { className: 'mt-3 mx-auto max-w-xl border-t border-pink-200 pt-3 space-y-2', 'data-mt-answer-picture': ch.mode },
+          h('p', { className: 'text-xs font-bold text-pink-900 uppercase tracking-wider', style: cardInk('head') }, t('stem.multtable.ans_pic_title', 'See it')),
+          picArrayFigure({ name: 'answer', id: 'mta', rows: am.rows, cols: am.cols, label: said, top: picInEach(am.cols), side: picRowsWord(am.rows), bottom: picInAll(am.total), asked: am.asked }),
+          h('p', { className: 'text-sm text-slate-900 text-center', style: cardInk('text'), 'data-mt-answer-said': 'true' }, said),
+          mark && h('div', { className: 'pt-2 space-y-1 border-t border-pink-200', 'data-mt-answer-line': mark.kind },
+            h('p', { className: 'text-xs font-bold text-pink-900 uppercase tracking-wider', style: cardInk('head') }, t('stem.multtable.ans_line_title', 'Your answer on the number line')),
+            picLineFigure({ name: 'answer-line', id: 'mtal', jumps: lm.jumps, step: lm.step, mark: mark, label: markSaid,
+              markText: mark.asJumps ? fmt(t('stem.multtable.ans_line_flag_jumps', 'Your {g} jumps'), { g: mark.given }) : fmt(t('stem.multtable.ans_line_flag', 'You said {g}'), { g: mark.given }) }),
+            h('p', { className: 'text-sm text-slate-900 text-center', style: cardInk('text'), 'data-mt-answer-line-said': 'true' }, markSaid)));
+      }
+
+      // Patterns tab: the chosen pattern as a picture. A fact that is open as a question prints "?" and is not drawn.
+      var PATTERN_FACTOR = { fives: 5, nines: 9, doubles: 2, tens: 10, elevens: 11 };
+      function renderPatternPicture(pat, splitB, openNow) {
+        if (!pat) return null;
+        if (pat.id === 'distributive') {
+          var sp = { rows: 7, cols: splitB, parts: [5, 2], ghost: 0, kind: 'add', products: [5 * splitB, 2 * splitB], whole: 7 * splitB, total: 7 * splitB };
+          return h('div', { className: 'space-y-1', 'data-mt-pattern-pic': 'split' },
+            picSplitFigure(sp, { name: 'pattern-split', id: 'mtps', label: picSplitLabel(sp) }),
+            picSplitLines(sp).map(function(line, i) { return h('p', { key: i, className: 'text-sm font-bold font-mono text-slate-900 text-center' }, line); }));
+        }
+        if (pat.id === 'squares') {
+          // Two lines (1 to 4, then 5 and 6), so the picture stays narrow and its labels stay at 12 px or more on a 320 px phone.
+          var u = 10, gap = 22, pad = 14, kids = [], said = [], SQ_LINES = [[1, 2, 3, 4], [5, 6]];
+          var lineW = SQ_LINES.map(function(l) { return l.reduce(function(s, n2) { return s + n2 * u; }, 0) + gap * (l.length - 1); });
+          var W = Math.max.apply(null, lineW) + pad * 2, yTop = 8;
+          SQ_LINES.forEach(function(line, li) {
+            var maxN = line[line.length - 1], x = (W - lineW[li]) / 2;
+            line.forEach(function(n) {
+              var hid = !!openNow[tkey(n, n)], y0 = yTop + (maxN - n) * u;
+              if (!hid) for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) kids.push(h('rect', { key: n + '-' + r + '-' + c, x: x + c * u, y: y0 + r * u, width: u, height: u, fill: PIC.tile, stroke: PIC.tileEdge, strokeWidth: 0.8 }));
+              kids.push(h('rect', { key: 'rim' + n, x: x, y: y0, width: n * u, height: n * u, fill: 'none', stroke: PIC.tileEdge, strokeWidth: 2, strokeDasharray: hid ? '4 3' : undefined, 'data-pic-square': n }));
+              kids.push(h('text', { key: 'f' + n, x: x + n * u / 2, y: yTop + maxN * u + 15, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: PIC.soft }, n + '×' + n));
+              kids.push(h('text', { key: 'v' + n, x: x + n * u / 2, y: yTop + maxN * u + 31, textAnchor: 'middle', fontSize: 15, fontWeight: 900, fill: PIC.text, 'data-pic-value': hid ? '?' : n * n }, hid ? '?' : n * n));
+              said.push(n + ' × ' + n + ' = ' + (hid ? '?' : n * n));
+              x += n * u + gap;
+            });
+            yTop += maxN * u + 44;
+          });
+          var H = yTop - 4;
+          return h('div', { className: 'space-y-1', 'data-mt-pattern-pic': 'squares' },
+            h('div', { className: 'flex justify-center', 'data-mt-fig': 'pattern-squares' },
+              h('div', { role: 'img', 'aria-label': fmt(t('stem.multtable.pattern_squares_label', 'Squares built from tiles: {list}.'), { list: said.join(', ') }), style: { width: Math.round(W * 1.5), maxWidth: '100%' } },
+                h('svg', { viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', focusable: 'false', style: { width: '100%', height: 'auto', display: 'block' } },
+                  h('rect', { x: 0.75, y: 0.75, width: W - 1.5, height: H - 1.5, rx: 8, fill: PIC.mat, stroke: PIC.edge, strokeWidth: 1.5 }), kids))),
+            h('p', { className: 'text-sm text-slate-900 text-center' }, t('stem.multtable.pattern_squares_said', 'A square number makes a real square: as many rows as columns.')));
+        }
+        var f = PATTERN_FACTOR[pat.id];
+        if (!f) return null;
+        var stops = [];
+        for (var k = 1; k <= 12; k++) stops.push(openNow[tkey(f, k)] ? '?' : f * k);
+        return h('div', { className: 'space-y-1', 'data-mt-pattern-pic': 'line' },
+          picLineFigure({ name: 'pattern-line', id: 'mtpl', jumps: 12, step: f, hide: function(k2) { return k2 > 0 && !!openNow[tkey(f, k2)]; },
+            label: fmt(t('stem.multtable.pattern_line_label', 'A number line with 12 jumps of {f}. The stops are {list}.'), { f: f, list: stops.join(', ') }) }),
+          h('p', { className: 'text-sm text-slate-900 text-center' }, fmt(t('stem.multtable.pattern_line_said', 'Count by {f}s: every jump adds {f}. These are the numbers in the {f}s row.'), { f: f })));
       }
 
       var maxNum = 12;
@@ -2576,6 +3135,12 @@ window.StemLab = window.StemLab || {
           setL({ skipCount: null });
           focusSoon('[data-mt-skiprow="1"]');
         }
+        // Swap the factors. The "Turn it" picture then shows the same dots making a quarter turn (the count tells CSS to run it again).
+        function swapFactors() {
+          extUpd({ visualA: b, visualB: a, visualPred: built ? { key: b + 'x' + a, guess: '', built: true, committed: null, swapped: true } : null });
+          setL({ turned: { key: b + 'x' + a, n: ((local.turned && local.turned.n) || 0) + 1 } });
+          announceToSR(b === 1 ? fmt(t('stem.multtable.swapped_to_one', 'Swapped to 1 row of {b}.'), { b: a }) : fmt(t('stem.multtable.swapped_to', 'Swapped to {a} rows of {b}.'), { a: b, b: a }));
+        }
         var rowColors = ['#dc2626', '#c2410c', '#b45309', '#15803d', '#0e7490', '#2563eb', '#7c3aed', '#db2777', '#4d7c0f', '#0f766e', '#9333ea', '#be185d'];
         var dotSize = b <= 5 ? 22 : (b <= 8 ? 18 : (b <= 10 ? 15 : 13));
         var dotGap = b <= 8 ? 6 : 4;
@@ -2638,39 +3203,16 @@ window.StemLab = window.StemLab || {
         var liveLabel = fmt(t('stem.multtable.live_array_label_v2', 'Rows: {a}. Dots in each row: {b}. How many dots in all?'), { a: a, b: b });
         // Grades 3+: the rows and the row size, one mark each, and nothing to count. The job is to split it into facts they know.
         function renderEmptyFrame() {
-          var cell = 22, edge = 9, fw = b * cell + edge + 2, fh = a * cell + edge + 2;
           var cut = local.frameSplit && local.frameSplit.key === vKey && local.frameSplit.n > 0 && local.frameSplit.n < a ? local.frameSplit.n : 0;
           var options = [a > 10 ? 10 : 0, a > 5 ? 5 : 0, Math.floor(a / 2), 1].filter(function(v, i, all) { return v >= 1 && v < a && all.indexOf(v) === i; });
-          var ink = mtTheme === 'hc'
-            ? { edge: '#ffff00', tick: '#ffff00', whole: '#000000', first: '#000000', second: '#000000', line: '#ffffff', text: '#ffff00' }
-            : { edge: '#92400e', tick: '#92400e', whole: '#fffbeb', first: '#dbeafe', second: '#fef3c7', line: '#0f172a', text: '#0f172a' };
           function saidFor(n) { return fmt(t('stem.multtable.frame_split_said', 'Split into {r1} + {r2} rows, with {b} in each row. Find each part, then add.'), { r1: n, r2: a - n, b: b }); }
           function pick(n) {
             playSound('default');
             setL({ frameSplit: n === cut ? null : { key: vKey, n: n } });
             announceToSR(n === cut ? t('stem.multtable.frame_split_removed', 'Split removed.') : saidFor(n));
           }
-          var marks = [];
-          for (var mr = 0; mr < a; mr++) marks.push(h('line', { key: 'r' + mr, 'data-mt-tick': 'row', x1: 1, x2: edge - 2, y1: edge + mr * cell + cell / 2, y2: edge + mr * cell + cell / 2, stroke: ink.tick, strokeWidth: 2 }));
-          for (var mc = 0; mc < b; mc++) marks.push(h('line', { key: 'c' + mc, 'data-mt-tick': 'col', y1: 1, y2: edge - 2, x1: edge + mc * cell + cell / 2, x2: edge + mc * cell + cell / 2, stroke: ink.tick, strokeWidth: 2 }));
           return h('div', { className: 'flex flex-col items-center gap-1' },
-            h('p', { className: 'text-sm font-bold text-amber-900 text-center' }, fmt(t('stem.multtable.frame_in_each_row', '{b} in each row'), { b: b })),
-            h('div', { className: 'flex items-center justify-center gap-2', style: { width: '100%' } },
-              h('p', { className: 'text-sm font-bold text-amber-900', style: { writingMode: 'vertical-rl', transform: 'rotate(180deg)', flexShrink: 0, whiteSpace: 'nowrap' } },
-                a === 1 ? t('stem.multtable.frame_one_row', '1 row') : fmt(t('stem.multtable.frame_rows', '{a} rows'), { a: a })),
-              h('div', { role: 'img', 'data-mt-frame': vKey, 'data-mt-frame-parts': cut ? cut + ',' + (a - cut) : '', 'aria-label': cut ? liveLabel + ' ' + saidFor(cut) : liveLabel, style: { width: fw, minWidth: 0, flexShrink: 1 } },
-                h('svg', { viewBox: '0 0 ' + fw + ' ' + fh, 'aria-hidden': 'true', focusable: 'false', style: { width: '100%', height: 'auto', display: 'block' } },
-                  mtDefs('ef'),
-                  marks,
-                  !cut && h('rect', { x: edge, y: edge, width: b * cell, height: a * cell, rx: mtRich ? 3 : 0, fill: mtRich ? 'url(#mt-whole-ef)' : ink.whole, filter: mtRich ? 'url(#mt-sh-ef)' : undefined }),
-                  cut > 0 && h('rect', { x: edge, y: edge, width: b * cell, height: cut * cell, fill: mtRich ? 'url(#mt-part1-ef)' : ink.first }),
-                  cut > 0 && h('rect', { x: edge, y: edge + cut * cell, width: b * cell, height: (a - cut) * cell, fill: mtRich ? 'url(#mt-part2-ef)' : ink.second }),
-                  h('rect', { x: edge, y: edge, width: b * cell, height: a * cell, rx: mtRich ? 3 : 0, fill: 'none', stroke: ink.edge, strokeWidth: 3, filter: mtRich ? 'url(#mt-sh-ef)' : undefined }),
-                  cut > 0 && h('line', { x1: edge, x2: edge + b * cell, y1: edge + cut * cell, y2: edge + cut * cell, stroke: ink.line, strokeWidth: 3, strokeDasharray: '6 4', className: mtRich ? 'allo-mt-flow-svg' : undefined }),
-                  mtRich && cut > 0 && h('polygon', { points: (edge - 3.5) + ',' + (edge + cut * cell) + ' ' + edge + ',' + (edge + cut * cell - 3.5) + ' ' + (edge + 3.5) + ',' + (edge + cut * cell) + ' ' + edge + ',' + (edge + cut * cell + 3.5), fill: '#f59e0b', stroke: '#ffffff', strokeWidth: 1, className: 'allo-mt-beacon-svg' }),
-                  mtRich && cut > 0 && h('polygon', { points: (edge + b * cell - 3.5) + ',' + (edge + cut * cell) + ' ' + (edge + b * cell) + ',' + (edge + cut * cell - 3.5) + ' ' + (edge + b * cell + 3.5) + ',' + (edge + cut * cell) + ' ' + (edge + b * cell) + ',' + (edge + cut * cell + 3.5), fill: '#f59e0b', stroke: '#ffffff', strokeWidth: 1, className: 'allo-mt-beacon-svg' }),
-                  cut > 0 && h('text', { x: edge + b * cell / 2, y: edge + cut * cell / 2 + 5, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: ink.text }, cut),
-                  cut > 0 && h('text', { x: edge + b * cell / 2, y: edge + cut * cell + (a - cut) * cell / 2 + 5, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: ink.text }, a - cut)))),
+            mtFrameBlock(a, b, cut, 'ef', { label: cut ? liveLabel + ' ' + saidFor(cut) : liveLabel }),
             h('p', { className: 'text-xs text-slate-800 text-center' }, t('stem.multtable.frame_empty_note', 'The dots appear when you build it.')),
             options.length > 0 && h('p', { className: 'text-sm font-bold text-amber-900 text-center' }, t('stem.multtable.frame_split_prompt', 'Split the rows into facts you know, then add the parts.')),
             options.length > 0 && h('div', { role: 'group', 'data-mt-frame-split': 'true', 'aria-label': t('stem.multtable.choose_row_split', 'Choose a row split'), className: 'flex flex-wrap items-center justify-center gap-2' },
@@ -2712,10 +3254,7 @@ window.StemLab = window.StemLab || {
                 t('stem.multtable.skip_count_overlay_column_of_running_t', 'Skip-count overlay (column of running totals)')
               ),
               h('button', { type: 'button',
-                onClick: function() {
-                  extUpd({ visualA: b, visualB: a, visualPred: built ? { key: b + 'x' + a, guess: '', built: true, committed: null, swapped: true } : null });
-                  announceToSR(b === 1 ? fmt(t('stem.multtable.swapped_to_one', 'Swapped to 1 row of {b}.'), { b: a }) : fmt(t('stem.multtable.swapped_to', 'Swapped to {a} rows of {b}.'), { a: b, b: a }));
-                },
+                onClick: swapFactors,
                 'aria-label': t('stem.multtable.swap_factors_commutativity', 'Swap factors (commutativity)'),
                 className: 'ml-auto px-3 rounded bg-violet-100 text-violet-800 border border-violet-300 font-bold hover:bg-violet-200', style: CHIP
               }, t('stem.multtable.swap_commutativity', '⇄ Swap (commutativity)'))
@@ -2756,70 +3295,11 @@ window.StemLab = window.StemLab || {
               'aria-label': a === 1 ? fmt(t('stem.multtable.array_label_one', 'Array of 1 row with {b} in that row, {p} in all. Skip-count: {list}.'), { b: b, p: product, list: skipList.join(', ') }) : fmt(t('stem.multtable.array_label', 'Array of {a} rows with {b} dots in each row, {p} dots in all. Skip-count: {list}.'), { a: a, b: b, p: product, list: skipList.join(', ') }) }, rows),
             counted > 0 && h('p', { className: 'mt-2 text-sm font-bold text-amber-900 text-center font-mono', 'data-mt-skip-said': counted },
               fmt(t('stem.multtable.skip_so_far', 'Skip-count so far: {list}'), { list: countedList.join(', ') })),
-            mtRich && (counted > 0 || visualSkipOn) && (function() {
-              var hops = visualSkipOn ? a : counted;
-              if (!(hops > 0)) return null;
-              var spanW = 280, padX = 16, usableW = spanW - padX * 2, stepX = usableW / Math.max(a, 1), baseY = 26;
-              var arcs = [], nodes = [];
-              for (var hi = 0; hi < hops; hi++) {
-                var x1 = padX + hi * stepX, x2 = padX + (hi + 1) * stepX, mx = (x1 + x2) / 2, archY = Math.max(5, baseY - Math.min(18, stepX * 0.45));
-                arcs.push(h('path', { key: 'sa-' + hi, d: 'M ' + x1.toFixed(1) + ' ' + baseY + ' Q ' + mx.toFixed(1) + ' ' + archY.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + baseY, fill: 'none', stroke: '#d97706', strokeWidth: 1.8, strokeDasharray: '4 3', strokeLinecap: 'round', className: 'allo-mt-flow-svg', style: { animationDelay: (hi * 0.08) + 's' } }));
-                nodes.push(h('circle', { key: 'sn-' + hi, cx: x2.toFixed(1), cy: baseY, r: hi === hops - 1 ? 3.2 : 2.3, fill: hi === hops - 1 ? '#b45309' : '#f59e0b', stroke: '#ffffff', strokeWidth: 0.9, className: hi === hops - 1 ? 'allo-mt-beacon-svg' : undefined }));
-              }
-              return h('svg', { viewBox: '0 0 ' + spanW + ' 38', 'aria-hidden': 'true', focusable: 'false', className: 'mx-auto mt-1.5', style: { width: '100%', maxWidth: 320, height: 'auto', display: 'block' } },
-                h('line', { x1: padX, y1: baseY, x2: spanW - padX, y2: baseY, stroke: '#fcd34d', strokeWidth: 1.5, strokeLinecap: 'round' }),
-                h('circle', { cx: padX, cy: baseY, r: 2.2, fill: '#92400e' }),
-                arcs,
-                nodes,
-                h('text', { x: padX + hops * stepX, y: 36, textAnchor: 'middle', fontSize: 10, fontWeight: 800, fill: '#92400e' }, String(hops * b))
-              );
-            })(),
             h('button', { type: 'button', onClick: function() { vpSet({ built: false, guess: '', committed: null, swapped: false }); focusSoon('[data-mt-predict-input]'); },
               className: 'mt-3 px-3 rounded-lg bg-white text-amber-900 border border-amber-700 text-xs font-bold', style: CHIP }, t('stem.multtable.predict_again_v2', 'Hide the total and predict again'))
           ),
 
-          built && h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
-            h('div', { className: 'bg-amber-50 rounded-lg p-3 border border-amber-200' },
-              h('p', { className: 'text-[0.625rem] font-bold text-amber-800 uppercase tracking-wider mb-1' }, t('stem.multtable.repeated_addition', '➕ Repeated addition')),
-              h('p', { className: 'text-sm font-mono font-bold text-amber-900' }, Array.from({ length: a }, function() { return b; }).join(' + ') + ' = ' + product)
-            ),
-            h('div', { className: 'bg-violet-50 rounded-lg p-3 border border-violet-200' },
-              h('p', { className: 'text-[0.625rem] font-bold text-violet-800 uppercase tracking-wider mb-1' }, t('stem.multtable.commutativity_twin', '⇄ Commutativity twin')),
-              h('p', { className: 'text-sm font-mono font-bold text-violet-900' }, a + TIMES + b + ' = ' + b + TIMES + a + ' = ' + product),
-              (function() {
-                var u = 5, w1 = Math.max(12, b * u), h1 = Math.max(12, a * u), w2 = Math.max(12, a * u), h2 = Math.max(12, b * u);
-                var maxH = Math.max(h1, h2, 30), svgW = w1 + w2 + 56, svgH = maxH + 24;
-                var hcV = mtTheme === 'hc';
-                var cFill1 = hcV ? '#000000' : '#ede9fe', cStr1 = hcV ? '#ffff00' : '#6d28d9';
-                var cFill2 = hcV ? '#000000' : '#fce7f3', cStr2 = hcV ? '#ffffff' : '#be185d';
-                var cTxt = hcV ? '#ffff00' : '#4c1d95';
-                var y1 = Math.round((maxH - h1) / 2) + 4, y2 = Math.round((maxH - h2) / 2) + 4;
-                var grid1 = [], grid2 = [];
-                if (!hcV) {
-                  for (var gr1 = 1; gr1 < a; gr1++) grid1.push(h('line', { key: 'g1r' + gr1, x1: 8, y1: y1 + gr1 * (h1 / a), x2: 8 + w1, y2: y1 + gr1 * (h1 / a), stroke: '#6d28d9', strokeOpacity: 0.22, strokeWidth: 0.7 }));
-                  for (var gc1 = 1; gc1 < b; gc1++) grid1.push(h('line', { key: 'g1c' + gc1, x1: 8 + gc1 * (w1 / b), y1: y1, x2: 8 + gc1 * (w1 / b), y2: y1 + h1, stroke: '#6d28d9', strokeOpacity: 0.22, strokeWidth: 0.7 }));
-                  for (var gr2 = 1; gr2 < b; gr2++) grid2.push(h('line', { key: 'g2r' + gr2, x1: w1 + 44, y1: y2 + gr2 * (h2 / b), x2: w1 + 44 + w2, y2: y2 + gr2 * (h2 / b), stroke: '#be185d', strokeOpacity: 0.22, strokeWidth: 0.7 }));
-                  for (var gc2 = 1; gc2 < a; gc2++) grid2.push(h('line', { key: 'g2c' + gc2, x1: w1 + 44 + gc2 * (w2 / a), y1: y2, x2: w1 + 44 + gc2 * (w2 / a), y2: y2 + h2, stroke: '#be185d', strokeOpacity: 0.22, strokeWidth: 0.7 }));
-                }
-                return h('svg', { viewBox: '0 0 ' + svgW + ' ' + svgH, 'aria-hidden': 'true', focusable: 'false', className: 'mt-1.5', style: { width: '100%', maxWidth: Math.min(svgW * 1.3, 240), height: 'auto', display: 'block' } },
-                  mtDefs('ct'),
-                  !hcV && h('rect', { x: 6, y: y1 - 2, width: w1 + 4, height: h1 + 4, rx: 4, fill: 'none', stroke: '#7c3aed', strokeWidth: 1.5, strokeOpacity: 0.45, className: 'allo-mt-ripple-svg' }),
-                  h('rect', { x: 8, y: y1, width: w1, height: h1, rx: 3, fill: hcV ? cFill1 : 'url(#mt-twin1-ct)', stroke: cStr1, strokeWidth: 2, filter: hcV ? undefined : 'url(#mt-sh-ct)' }),
-                  grid1,
-                  !hcV && h('rect', { x: 8, y: y1, width: w1, height: h1, rx: 3, fill: 'url(#mt-sheen-ct)', className: 'allo-mt-diag-svg' }),
-                  !hcV && h('path', { d: 'M ' + (8 + w1 * 0.72).toFixed(1) + ' ' + Math.max(3, y1 - 1) + ' Q ' + (w1 + 28) + ' ' + Math.max(1, Math.min(y1, y2) - 8) + ' ' + (w1 + 44 + w2 * 0.28).toFixed(1) + ' ' + Math.max(3, y2 - 1), fill: 'none', stroke: '#7c3aed', strokeWidth: 1.3, strokeDasharray: '4 3', strokeOpacity: 0.72, className: 'allo-mt-flow-svg' }),
-                  h('text', { x: 8 + w1 / 2, y: svgH - 4, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: cTxt }, a + '×' + b),
-                  h('text', { x: w1 + 28, y: Math.round(maxH / 2) + 8, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: cTxt }, '='),
-                  !hcV && h('rect', { x: w1 + 42, y: y2 - 2, width: w2 + 4, height: h2 + 4, rx: 4, fill: 'none', stroke: '#be185d', strokeWidth: 1.5, strokeOpacity: 0.45, className: 'allo-mt-ripple-svg', style: { animationDelay: '0.45s' } }),
-                  h('rect', { x: w1 + 44, y: y2, width: w2, height: h2, rx: 3, fill: hcV ? cFill2 : 'url(#mt-twin2-ct)', stroke: cStr2, strokeWidth: 2, filter: hcV ? undefined : 'url(#mt-sh-ct)' }),
-                  grid2,
-                  !hcV && h('rect', { x: w1 + 44, y: y2, width: w2, height: h2, rx: 3, fill: 'url(#mt-sheen-ct)', className: 'allo-mt-diag-svg', style: { animationDelay: '0.45s' } }),
-                  h('text', { x: w1 + 44 + w2 / 2, y: svgH - 4, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: cTxt }, b + '×' + a)
-                );
-              })(),
-              h('p', { className: 'text-[0.625rem] text-violet-800 italic mt-0.5' }, t('stem.multtable.same_dots_just_turned_sideways_learn_o', 'Same dots, just turned sideways. Learn one fact, know two.'))
-            )
-          ),
+          built && renderFactViews(a, b, 'mtv', swapFactors),
           built && renderDerivedFacts(a, b),
           built && trickHere && h('div', { className: 'bg-fuchsia-50 rounded-xl p-3 border-2 border-fuchsia-300' },
             h('p', { className: 'text-[0.6875rem] font-bold text-fuchsia-900 uppercase tracking-wider mb-1' }, MEMORY_TRICKS[tkey(a, b)].icon + ' ' + fmt(t('stem.multtable.memory_trick_for', 'Memory trick for {a} × {b}'), { a: a, b: b })),
@@ -2977,16 +3457,17 @@ window.StemLab = window.StemLab || {
               })
             )
           ),
+          selectedPattern && h('div', { className: 'bg-white rounded-xl border-2 p-3 space-y-2', 'data-mt-pattern-card': selectedPattern.id, style: { borderColor: selectedPattern.accent } },
+            h('p', { className: 'text-sm font-bold', style: { color: mtTheme === 'hc' ? '#ffff00' : selectedPattern.accent } }, selectedPattern.icon + ' ' + selectedPattern.label),
+            renderPatternPicture(selectedPattern, splitB, openNow),
+            h('p', { className: 'text-xs text-slate-800 leading-relaxed', 'data-mt-pattern-explain': 'true' }, patternExplain(selectedPattern))
+          ),
           h('div', { className: 'bg-white rounded-xl border-2 border-indigo-200 p-3 overflow-x-auto', role: 'region', tabIndex: 0, 'aria-label': t('stem.multtable.multiplication_table_with_pattern_high', 'Multiplication table with pattern highlighting') },
             h('table', { className: 'border-collapse w-full text-center', 'aria-label': t('stem.multtable.multiplication_table_with_pattern_high', 'Multiplication table with pattern highlighting') },
               h('caption', { className: 'sr-only' }, selectedPattern ? fmt(t('stem.multtable.showing_pattern', 'Showing pattern: {name}'), { name: selectedPattern.label }) : t('stem.multtable.multiplication_table_caption', 'Multiplication table')),
               h('thead', null, h('tr', null, headerRow)),
               h('tbody', null, bodyRows)
             )
-          ),
-          selectedPattern && h('div', { className: 'bg-white rounded-xl border-2 p-3', style: { borderColor: selectedPattern.accent } },
-            h('p', { className: 'text-sm font-bold mb-1', style: { color: mtTheme === 'hc' ? '#ffff00' : selectedPattern.accent } }, selectedPattern.icon + ' ' + selectedPattern.label),
-            h('p', { className: 'text-xs text-slate-800 leading-relaxed', 'data-mt-pattern-explain': 'true' }, patternExplain(selectedPattern))
           ),
           !selectedPattern && h('p', { className: 'text-xs text-indigo-800 italic text-center' },
             t('stem.multtable.click_any_pattern_above_to_light_up_th', '👆 Click any pattern above to light up the cells and read the rule. Multiple patterns may overlap (e.g., 5×5 is both a "5s multiple" and a "perfect square").')
@@ -3124,6 +3605,7 @@ window.StemLab = window.StemLab || {
           o.said != null && h('p', { className: 'text-sm font-bold text-red-800', style: cardInk('head') }, o.said),
           o.mistake ? h('p', Object.assign({ className: 'text-sm text-slate-900', style: cardInk('text') }, o.mistakeAttrs || {}), o.mistake) : null,
           o.hint ? h('p', { className: 'text-sm text-slate-900', style: cardInk('text') }, h('strong', null, t('stem.multtable.hint_label', 'Hint: ')), o.hint) : null,
+          tries < 2 ? (o.pic || null) : null,
           tries >= 2 ? (o.rung2 || null) : null,
           o.showTries && h('p', { className: 'text-xs text-slate-800', 'data-mt-tries': 'true', style: cardInk('text') }, fmt(t('stem.multtable.tries_left', 'Try {n} of {max}.'), { n: tries + 1, max: o.max || maxTries })),
           o.onReveal && tries >= 2 && showAnswerButton && h('button', { type: 'button', onClick: o.onReveal, 'data-mt-reveal': 'true',
@@ -3192,7 +3674,7 @@ window.StemLab = window.StemLab || {
               mtRich && rest > 0 && h('rect', { x: 4, y: 6 + split * 22, width: cols * 22 + 22, height: rest * 22 - 2, rx: 5, fill: 'rgba(217,119,6,0.09)' }),
               Array.from({ length: rows * cols }, function(_, i) { var r = Math.floor(i / cols), c = i % cols; return h('circle', { key: i, cx: 15 + c * 22, cy: 15 + r * 22, r: 6.5, fill: mtRich ? (r < split ? 'url(#mt-bead-blue-hp)' : 'url(#mt-bead-amber-hp)') : (r < split ? '#1d4ed8' : '#b45309'), stroke: mtRich ? '#ffffff' : undefined, strokeWidth: mtRich ? 0.8 : undefined, filter: mtRich ? 'url(#mt-sh-hp)' : undefined, 'data-hint-part': r < split ? 'first' : 'second' }); }),
               mtRich && rest > 0 && h('line', { x1: 4, y1: 4 + split * 22, x2: cols * 22 + 8, y2: 4 + split * 22, stroke: '#0f172a', strokeWidth: 5.5, strokeOpacity: 0.14 }),
-              rest > 0 && h('line', { x1: 4, y1: 4 + split * 22, x2: cols * 22 + 8, y2: 4 + split * 22, stroke: '#0f172a', strokeWidth: 2, strokeDasharray: '5 3', className: mtRich ? 'allo-mt-flow-svg' : undefined }))),
+              rest > 0 && h('line', { x1: 4, y1: 4 + split * 22, x2: cols * 22 + 8, y2: 4 + split * 22, stroke: mtDark ? '#e2e8f0' : '#0f172a', strokeWidth: 2, strokeDasharray: '5 3', 'data-hint-split-line': 'true', className: mtRich ? 'allo-mt-flow-svg' : undefined }))),
           h('figcaption', { className: 'text-xs text-slate-800 mt-1' }, label));
       }
 
@@ -3208,7 +3690,10 @@ window.StemLab = window.StemLab || {
         var split = _ext.factSplitKey === key ? Math.max(1, Math.min(rows, _ext.factSplit || 1)) : Math.min(5, rows);
         var rest = rows - split;
         var options = Array.from(new Set([Math.min(5, rows), Math.max(1, Math.floor(rows / 2)), 1]));
-        var w = cols * 26 + 90, height = rows * 26 + 55;
+        var eachRow = cols + ' ' + t('stem.multtable.dots_each_row', 'in each row');
+        var sg = picStrategyArray(rows, cols, split, { labelChars: eachRow.length });
+        var w = sg.w, height = sg.h, aL = sg.left, aR = sg.left + sg.arrayW, aT = sg.top, sx = sg.sideX;
+        var firstMid = aT + split * sg.cell / 2, restMid = aT + split * sg.cell + rest * sg.cell / 2;
         // Fading worked example: after a few, the learner finishes the last steps.
         var seen = (visit.worked || {})[isDiv ? 'div' : 'split'] || 0;
         var fadeLevel = seen >= 5 ? 2 : seen >= 3 ? 1 : 0;
@@ -3219,7 +3704,10 @@ window.StemLab = window.StemLab || {
         ];
         if (isDiv) steps.push(product + DIV + rows + ' = ' + cols);
         var visibleSteps = fadeLevel === 0 ? steps.length : Math.max(fadeLevel === 1 ? 1 : 0, shownSteps);
-        var svgInk = mtTheme === 'hc' ? { first: '#ffff00', second: '#ffffff', line: '#ffffff', num2: '#ffffff', text: '#ffff00' } : { first: '#1d4ed8', second: '#b45309', line: '#0f172a', num2: '#92400e', text: '#0f172a' };
+        // Dark theme: this picture's mat is dark (mtDefs), so its labels, brackets and split line take light ink.
+        var svgInk = mtTheme === 'hc' ? { first: '#ffff00', second: '#ffffff', line: '#ffffff', num2: '#ffffff', text: '#ffff00' }
+          : mtDark ? { first: '#93c5fd', second: '#fcd34d', line: '#e2e8f0', num2: '#fcd34d', text: '#e2e8f0' }
+          : { first: '#1d4ed8', second: '#b45309', line: '#0f172a', num2: '#92400e', text: '#0f172a' };
         return h('details', { className: 'bg-white border border-pink-200 rounded-xl p-3 mt-3', key: key, 'data-fact-strategy': true },
           h('summary', { style: { color: mtTheme === 'hc' ? '#ffffff' : undefined, minHeight: 32 }, className: 'text-sm font-bold text-pink-800 cursor-pointer' }, t('stem.multtable.build_fact_strategy', 'Build this fact from smaller facts')),
           h('p', { className: 'text-sm text-slate-700 mt-2' }, isDiv ? t('stem.multtable.division_strategy_reason', 'Use the related multiplication fact to check the division. Each row is one equal group.') : t('stem.multtable.split_strategy_reason', 'Split the rows into two groups. Multiply each group, then add the parts. The total number of dots stays the same.')),
@@ -3227,21 +3715,22 @@ window.StemLab = window.StemLab || {
             return h('button', { key: value, type: 'button', 'aria-pressed': split === value, onClick: function() { extUpd({ factSplitKey: key, factSplit: value }); },
               style: { minHeight: 44, padding: '6px 12px', border: '2px solid #9d174d', borderRadius: 8, background: split === value ? '#9d174d' : '#fff', color: split === value ? '#fff' : '#831843', fontWeight: 800 } }, value + ' + ' + (rows - value) + ' ' + t('stem.multtable.rows_label', 'rows'));
           })),
-          h('div', { role: 'region', tabIndex: 0, 'aria-label': t('stem.multtable.strategy_array_scroll', 'Scrollable strategy dot array'), style: { overflowX: 'auto', marginTop: 12 } },
-            h('svg', { viewBox: '0 0 ' + w + ' ' + height, role: 'img', 'aria-label': rows + TIMES + cols + ' = ' + split + TIMES + cols + ' + ' + rest + TIMES + cols, style: { minWidth: w, width: '100%', maxHeight: 380, display: 'block', background: '#fff', borderRadius: mtRich ? 10 : 0 }, 'data-fact-strategy-array': true },
+          // Fits a 320 px phone (no sideways scroll): 20-unit beads in fives across, labels 22 units (picStrategyArray).
+          h('div', { style: { marginTop: 12 } },
+            h('svg', { viewBox: '0 0 ' + w + ' ' + height, role: 'img', 'aria-label': rows + TIMES + cols + ' = ' + split + TIMES + cols + ' + ' + rest + TIMES + cols, style: { width: '100%', maxWidth: Math.round(w * 1.2), maxHeight: 380, display: 'block', margin: '0 auto', background: '#fff', borderRadius: mtRich ? 10 : 0 }, 'data-fact-strategy-array': true },
               mtDefs('fs'),
               mtRich && h('rect', { x: 2, y: 2, width: w - 4, height: height - 4, rx: 9, fill: 'url(#mt-mat-fs)', stroke: '#cbd5e1', strokeWidth: 1 }),
-              mtRich && h('rect', { x: 14, y: 16, width: cols * 26 - 2, height: split * 26 - 1, rx: 6, fill: 'rgba(37,99,235,0.08)', stroke: 'rgba(37,99,235,0.22)', strokeWidth: 1 }),
-              mtRich && rest > 0 && h('rect', { x: 14, y: 19 + split * 26, width: cols * 26 - 2, height: rest * 26 - 1, rx: 6, fill: 'rgba(217,119,6,0.09)', stroke: 'rgba(217,119,6,0.24)', strokeWidth: 1 }),
-              Array.from({ length: rows * cols }, function(_, i) { var row = Math.floor(i / cols), col = i % cols; return h('circle', { key: i, cx: 26 + col * 26, cy: 30 + row * 26, r: 7, fill: mtRich ? (row < split ? 'url(#mt-bead-blue-fs)' : 'url(#mt-bead-amber-fs)') : (row < split ? svgInk.first : svgInk.second), stroke: mtRich ? '#ffffff' : undefined, strokeWidth: mtRich ? 0.9 : undefined, filter: mtRich ? 'url(#mt-sh-fs)' : undefined, 'data-strategy-part': row < split ? 'first' : 'second' }); }),
-              mtRich && rest > 0 && h('line', { x1: 12, y1: 17 + split * 26, x2: cols * 26 + 12, y2: 17 + split * 26, stroke: svgInk.line, strokeWidth: 6, strokeOpacity: 0.14 }),
-              rest > 0 && h('line', { x1: 12, y1: 17 + split * 26, x2: cols * 26 + 12, y2: 17 + split * 26, stroke: svgInk.line, strokeWidth: 2, strokeDasharray: '5 3', className: mtRich ? 'allo-mt-flow-svg' : undefined }),
-              mtRich && h('path', { d: 'M ' + (cols * 26 + 15) + ' 18 H ' + (cols * 26 + 19) + ' V ' + (15 + split * 26) + ' H ' + (cols * 26 + 15), fill: 'none', stroke: svgInk.first, strokeWidth: 1.5, strokeOpacity: 0.6, className: 'allo-mt-beam-svg' }),
-              mtRich && rest > 0 && h('path', { d: 'M ' + (cols * 26 + 15) + ' ' + (20 + split * 26) + ' H ' + (cols * 26 + 19) + ' V ' + (16 + rows * 26) + ' H ' + (cols * 26 + 15), fill: 'none', stroke: svgInk.num2, strokeWidth: 1.5, strokeOpacity: 0.6, className: 'allo-mt-beam-svg' }),
-              mtRich && h('path', { d: 'M 16 ' + (height - 25) + ' V ' + (height - 21) + ' H ' + (cols * 26 + 10) + ' V ' + (height - 25), fill: 'none', stroke: svgInk.text, strokeWidth: 1.4, strokeOpacity: 0.5 }),
-              h('text', { x: cols * 26 + 24, y: 24 + split * 13, fill: svgInk.first, fontSize: 16, fontWeight: 800 }, split),
-              rest > 0 && h('text', { x: cols * 26 + 24, y: 24 + split * 26 + rest * 13, fill: svgInk.num2, fontSize: 16, fontWeight: 800 }, rest),
-              h('text', { x: cols * 13 + 13, y: height - 5, textAnchor: 'middle', fill: svgInk.text, fontSize: 16, fontWeight: 800 }, cols + ' ' + t('stem.multtable.dots_each_row', 'in each row')))),
+              mtRich && h('rect', { x: aL - 3, y: aT - 2, width: sg.arrayW + 6, height: split * sg.cell + 1, rx: 6, fill: 'rgba(37,99,235,0.08)', stroke: 'rgba(37,99,235,0.22)', strokeWidth: 1 }),
+              mtRich && rest > 0 && h('rect', { x: aL - 3, y: sg.cutY + 1, width: sg.arrayW + 6, height: rest * sg.cell + 1, rx: 6, fill: 'rgba(217,119,6,0.09)', stroke: 'rgba(217,119,6,0.24)', strokeWidth: 1 }),
+              sg.beads.map(function(bd, i) { var one = bd.part === 'first'; return h('circle', { key: i, cx: bd.x, cy: bd.y, r: sg.r, fill: mtRich ? (one ? 'url(#mt-bead-blue-fs)' : 'url(#mt-bead-amber-fs)') : (one ? svgInk.first : svgInk.second), stroke: mtRich ? '#ffffff' : undefined, strokeWidth: mtRich ? 0.9 : undefined, filter: mtRich ? 'url(#mt-sh-fs)' : undefined, 'data-strategy-part': bd.part }); }),
+              mtRich && rest > 0 && h('line', { x1: aL - 4, y1: sg.cutY, x2: aR + 4, y2: sg.cutY, stroke: svgInk.line, strokeWidth: 6, strokeOpacity: 0.14 }),
+              rest > 0 && h('line', { x1: aL - 4, y1: sg.cutY, x2: aR + 4, y2: sg.cutY, stroke: svgInk.line, strokeWidth: 2, strokeDasharray: '5 3', className: mtRich ? 'allo-mt-flow-svg' : undefined }),
+              mtRich && h('path', { d: 'M ' + (aR + 3) + ' ' + (aT + 2) + ' H ' + (aR + 7) + ' V ' + (aT + split * sg.cell - 2) + ' H ' + (aR + 3), fill: 'none', stroke: svgInk.first, strokeWidth: 1.5, strokeOpacity: 0.6, className: 'allo-mt-beam-svg' }),
+              mtRich && rest > 0 && h('path', { d: 'M ' + (aR + 3) + ' ' + (sg.cutY + 2) + ' H ' + (aR + 7) + ' V ' + (aT + sg.arrayH - 2) + ' H ' + (aR + 3), fill: 'none', stroke: svgInk.num2, strokeWidth: 1.5, strokeOpacity: 0.6, className: 'allo-mt-beam-svg' }),
+              mtRich && h('path', { d: 'M ' + aL + ' ' + (aT + sg.arrayH + 4) + ' V ' + (aT + sg.arrayH + 8) + ' H ' + aR + ' V ' + (aT + sg.arrayH + 4), fill: 'none', stroke: svgInk.text, strokeWidth: 1.4, strokeOpacity: 0.5 }),
+              h('text', { x: sx, y: firstMid + 7, fill: svgInk.first, fontSize: sg.font, fontWeight: 800 }, split),
+              rest > 0 && h('text', { x: sx, y: restMid + 7, fill: svgInk.num2, fontSize: sg.font, fontWeight: 800 }, rest),
+              h('text', { x: Math.min(Math.max((aL + aR) / 2, sg.labelW / 2 + 8), w - sg.labelW / 2 - 8), y: sg.labelY, textAnchor: 'middle', fill: svgInk.text, fontSize: sg.font, fontWeight: 800 }, eachRow))),
           h('div', { role: 'status', className: 'text-sm font-bold text-slate-800 mt-3', 'data-fact-strategy-equation': true },
             steps.slice(0, visibleSteps).map(function(s, i) { return h('p', { key: i }, s); }),
             visibleSteps < steps.length && h('div', { className: 'mt-1' },
@@ -3322,7 +3811,7 @@ window.StemLab = window.StemLab || {
             fb && fb.note === 'wholeNumber' && !resolved && h('p', { className: 'text-sm font-bold text-slate-800 text-center' }, t('stem.multtable.whole_number_needed', 'Type a whole number, then check.')),
             retry && hintLadder({ attrs: { 'data-mt-retry': 'true' }, tries: fb.tries || 1, said: saidText(fb.lastWrong),
               mistake: fb.mistake && fb.mistake.kind !== 'other' ? mistakeText(fb.mistake, ch) : null, mistakeAttrs: fb.mistake ? { 'data-mt-mistake': fb.mistake.kind } : null,
-              hint: strategyText(ch), rung2: factRung2(ch), showTries: true, onReveal: revealNow,
+              hint: strategyText(ch), pic: renderQuestionPicture(ch), rung2: factRung2(ch), showTries: true, onReveal: revealNow,
               extra: retryExtras }),
             resolved && h('p', { className: 'text-sm font-bold text-center ' + (fb.correct ? 'text-green-800' : 'text-red-800') },
               fb.correct
@@ -3331,6 +3820,7 @@ window.StemLab = window.StemLab || {
             resolved && fb.correct && fb.firstTry && (fb.streak || 0) >= 3 && h('p', { className: 'text-xs font-bold text-orange-800 text-center' }, '🔥 ' + fmt(t('stem.multtable.streak_n', '{n} in a row!'), { n: fb.streak })),
             resolved && !fb.correct && fb.mistake && fb.mistake.kind !== 'other' && h('p', { className: 'text-sm text-slate-900 text-center mt-1' }, mistakeText(fb.mistake, ch))
           ),
+          renderAnswerPicture(ch, fb),
           renderFactStrategy(),
           resolved && h('div', { className: 'mt-2 mx-auto bg-pink-50 rounded-lg px-3 py-2 border border-pink-200 max-w-md text-center' },
             h('p', { className: 'text-[0.625rem] font-bold text-pink-800 uppercase tracking-wider mb-1' }, t('stem.multtable.fact_family_same_numbers_four_faces', '👨‍👩‍👧 Fact family — same numbers, four faces')),
@@ -3936,6 +4426,38 @@ window.StemLab = window.StemLab || {
         }
         return h('svg', { key: key, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': labelText, style: { width: Math.min(W, 280), maxWidth: '100%', height: 'auto', display: 'block', background: '#fff' } }, cells);
       }
+      // Factor rainbow (only once every pair is found or shown): the factors in order, an arc over each factor pair.
+      // Outer arcs are the outer pairs, so the arcs nest and never cross; a square root gets a small loop of its own.
+      function renderFactorRainbow(n) {
+        // 250 units wide with 15-unit numbers: at 208 px (a 320 px phone, dark shell) the numbers read at 12 px.
+        // More than 8 factors: every other number sits one line lower, so neighbors never touch.
+        var rb = factorRainbow(n), L = rb.factors.length, W = 250, padX = 16, base = 0, stag = L > 8;
+        var xs = rb.factors.map(function(f, i) { return L === 1 ? W / 2 : padX + i * (W - padX * 2) / (L - 1); });
+        var rxMax = L > 1 ? (xs[L - 1] - xs[0]) / 2 : 0, maxH = 60;
+        base = maxH + 18;
+        var H = base + 14 + (stag ? 16 : 0);
+        var kids = [h('rect', { key: 'mat', x: 0.75, y: 0.75, width: W - 1.5, height: H - 1.5, rx: 8, fill: PIC.mat, stroke: PIC.edge, strokeWidth: 1.5 })];
+        rb.arcs.forEach(function(ar, i) {
+          var ink = i % 2 ? PIC.b : PIC.a;
+          if (ar.self) {
+            kids.push(h('ellipse', { key: 'arc' + i, cx: xs[ar.from], cy: base - 21, rx: 8, ry: 10, fill: 'none', stroke: ink, strokeWidth: 2.5, 'data-pic-arc': ar.a + 'x' + ar.b }));
+            return;
+          }
+          var x1 = xs[ar.from], x2 = xs[ar.to], rx = (x2 - x1) / 2, ry = Math.max(14, maxH * rx / rxMax);
+          kids.push(h('path', { key: 'arc' + i, d: 'M ' + x1.toFixed(1) + ' ' + (base - 12) + ' A ' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 1 ' + x2.toFixed(1) + ' ' + (base - 12), fill: 'none', stroke: ink, strokeWidth: 2.5, strokeLinecap: 'round', 'data-pic-arc': ar.a + 'x' + ar.b }));
+        });
+        rb.factors.forEach(function(f, i) {
+          var low = stag && i % 2 === 1;
+          if (low) kids.push(h('line', { key: 'lead' + f, x1: xs[i], x2: xs[i], y1: base - 11, y2: base + 9, stroke: PIC.soft, strokeWidth: 1 }));
+          kids.push(h('text', { key: 'f' + f, x: xs[i].toFixed(1), y: base + 7 + (low ? 16 : 0), textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: PIC.text }, f));
+        });
+        var list = rb.arcs.map(function(ar) { return ar.a + ' ' + t('stem.multtable.fx_and', 'and') + ' ' + ar.b; }).join(', ');
+        return h('div', { className: 'space-y-1', 'data-mt-rainbow': n },
+          h('div', { className: 'flex justify-center' },
+            h('div', { role: 'img', 'aria-label': fmt(t('stem.multtable.fx_rainbow_label', 'Factor rainbow for {n}. Each arc joins a factor pair: {list}.'), { n: n, list: list }), style: { width: Math.round(W * 1.3), maxWidth: '100%' } },
+              h('svg', { viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', focusable: 'false', style: { width: '100%', height: 'auto', display: 'block' } }, kids))),
+          h('p', { className: 'text-xs text-slate-800 text-center' }, fmt(t('stem.multtable.fx_rainbow_said', 'Factor rainbow: each arc joins two factors that multiply to {n}.'), { n: n })));
+      }
       function renderFactorRects() {
         var n = fx.n, s = widthLimit(n);
         var predicted = fx.pred;
@@ -3978,6 +4500,7 @@ window.StemLab = window.StemLab || {
               ? t('stem.multtable.fx_pred_right', 'Your prediction was right, and the rectangles are the evidence.')
               : fmt(t('stem.multtable.fx_pred_wrong', 'You predicted {p}. The rectangles show otherwise: that is what testing is for.'), { p: predicted === 'prime' ? t('stem.multtable.choice_prime', 'Prime') : t('stem.multtable.choice_composite', 'Composite') })),
           fx.complete && h('p', { className: 'text-xs text-slate-800' }, fmt(t('stem.multtable.fx_why_stop', 'Why stop at {s} rows? Any rectangle with more rows than {s} is one you already found, turned on its side.'), { s: s })),
+          fx.complete && renderFactorRainbow(n),
           fx.found.length > 0 && h('ul', { className: 'flex flex-wrap gap-3 items-start', 'aria-label': t('stem.multtable.fx_found', 'Rectangles found') },
             fx.found.map(function(pr) {
               var lbl = pr[0] === 1 ? fmt(t('stem.multtable.fx_rect_label_one', '1 row of {q} squares, {n} squares in all.'), { q: pr[1], n: n }) : fmt(t('stem.multtable.fx_rect_label', '{w} rows of {q} squares, {n} squares in all.'), { w: pr[0], q: pr[1], n: n });
@@ -5333,10 +5856,12 @@ window.StemLab = window.StemLab || {
         h('section', { className: 'rounded-xl border border-pink-200 bg-white p-4 space-y-3' },
           h('h3', { className: 'text-base font-bold text-pink-900' }, t('stem.multtable.focus_one_fact', 'Explore one fact')),
           h('p', { className: 'text-sm text-slate-700' }, t('stem.multtable.focus_fact_prompt', 'Choose two factors, then build an array and connect the related facts.')),
+          h('div', { className: 'flex flex-wrap items-center', style: { columnGap: 40, rowGap: 12 } },
           h('div', { className: 'flex flex-wrap gap-3 items-end' },
             [['visualA', visualA, t('stem.multtable.factor_one', 'First factor')], ['visualB', visualB, t('stem.multtable.factor_two', 'Second factor')]].map(function(item) {
               return h('label', { key: item[0], className: 'text-sm font-bold text-slate-700' }, item[2], h('select', { value: item[1], className: 'block rounded-lg border border-pink-700 bg-white p-2 text-lg text-pink-900', style: { minHeight: 44 }, onChange: function(e) { var patch = {}; patch[item[0]] = Number(e.target.value); extUpd(patch); } }, Array.from({ length: 12 }, function(_, i) { return h('option', { key: i, value: i + 1 }, i + 1); }))); }),
-            h('button', { type: 'button', className: 'rounded-lg bg-pink-700 text-white px-4 py-3 font-bold', style: BTN, onClick: function() { openArrays({}); } }, t('stem.multtable.build_fact', 'Build this fact')))),
+            h('button', { type: 'button', className: 'rounded-lg bg-pink-700 text-white px-4 py-3 font-bold', style: BTN, onClick: function() { openArrays({}); } }, t('stem.multtable.build_fact', 'Build this fact'))),
+          h('div', { className: 'mx-auto sm:mx-0', style: { minWidth: 0, maxWidth: '100%' } }, renderExplorePicture()))),
         renderFullTable(),
         renderHeatmap(),
 

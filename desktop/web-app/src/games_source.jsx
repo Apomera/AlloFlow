@@ -7610,6 +7610,159 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
   );
 });
 
+// Fill the Gap: put each glossary word back into a sentence from the passage.
+// Items arrive prepared by the glossary view: { term, sentence, parts, forms },
+// where parts.length === forms.length + 1 and each blank sits between parts.
+// The blank is a fixed width, so it never gives away the word's length or letters.
+const FILL_GAP_ROUND_SIZE = 10;
+const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete }) => {
+  const { t } = useContext(LanguageContext);
+  const message = (key, fallback, params) => {
+    let text = String(gameMessage(t, 'games.fill_gap.' + key, fallback));
+    Object.keys(params || {}).forEach(name => { text = text.split('{' + name + '}').join(String(params[name])); });
+    return text;
+  };
+  const dialogRef = useRef(null), closeRef = useRef(null), promptRef = useRef(null), nextRef = useRef(null), summaryRef = useRef(null);
+  const callbacksRef = useRef({});
+  callbacksRef.current = { onScoreUpdate, onGameComplete, playSound };
+  const reportedRef = useRef(false);
+  const dataKey = JSON.stringify((Array.isArray(data) ? data : [])
+    .filter(item => item && typeof item.term === 'string' && item.term.trim() && Array.isArray(item.parts) && Array.isArray(item.forms) && item.forms.length > 0 && item.parts.length === item.forms.length + 1)
+    .map(item => ({ term: item.term.trim(), sentence: String(item.sentence || ''), parts: item.parts.map(String), forms: item.forms.map(String) })));
+  const items = useMemo(() => JSON.parse(dataKey), [dataKey]);
+  const mix = values => {
+    const shuffled = values.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  };
+  const [rounds, setRounds] = useState([]), [bank, setBank] = useState([]);
+  const [index, setIndex] = useState(0), [results, setResults] = useState([]);
+  const [misses, setMisses] = useState([]), [phase, setPhase] = useState('question');
+  const [feedback, setFeedback] = useState(''), [version, setVersion] = useState(0);
+  const start = () => {
+    const picked = mix(items).slice(0, FILL_GAP_ROUND_SIZE);
+    reportedRef.current = false;
+    setRounds(picked); setBank(mix([...new Set(picked.map(item => item.term))]));
+    setIndex(0); setResults([]); setMisses([]); setPhase('question'); setFeedback(''); setVersion(value => value + 1);
+  };
+  useEffect(() => { start(); }, [dataKey]);
+  useGameDialogFocus(dialogRef, closeRef, onClose);
+  useEffect(() => {
+    if (!version) return;
+    if (phase === 'complete') summaryRef.current?.focus();
+    else if (phase === 'answered') nextRef.current?.focus();
+    else promptRef.current?.focus();
+  }, [phase, index, version]);
+  const current = rounds[index];
+  const correctCount = results.filter(result => result.correct).length;
+  const score = results.reduce((total, result) => total + (result.correct ? (result.misses ? 5 : 10) : 0), 0);
+  useEffect(() => {
+    if (phase !== 'complete' || reportedRef.current || !rounds.length) return;
+    reportedRef.current = true;
+    callbacksRef.current.onScoreUpdate?.(score, 'Fill the Gap Complete');
+    callbacksRef.current.onGameComplete?.('fillTheGap', {
+      score, correctCount, correctPlacements: correctCount,
+      totalItems: rounds.length, isPerfect: correctCount === rounds.length && results.every(result => !result.misses),
+    });
+  }, [phase, rounds.length, score, correctCount, results]);
+  const fullSentence = item => item.parts.reduce((text, part, i) => text + part + (i < item.forms.length ? item.forms[i] : ''), '');
+  const spokenSentence = item => item.parts.reduce((text, part, i) => text + part + (i < item.forms.length ? ' ' + message('blank', 'blank') + ' ' : ''), '');
+  const choose = term => {
+    if (phase !== 'question' || !current || misses.includes(term)) return;
+    if (term.toLowerCase() === current.term.toLowerCase()) {
+      callbacksRef.current.playSound?.('correct');
+      setResults(previous => [...previous, { term: current.term, sentence: fullSentence(current), correct: true, misses: misses.length }]);
+      setPhase('answered');
+      setFeedback(message('correct', 'Correct! {sentence}', { sentence: fullSentence(current) }));
+    } else {
+      callbacksRef.current.playSound?.('incorrect');
+      const nextMisses = [...misses, term];
+      setMisses(nextMisses);
+      setFeedback(nextMisses.length >= 2
+        ? message('try_again_show', 'Not quite. Try again, or choose Show answer.')
+        : message('try_again', 'Not quite. Try again.'));
+    }
+  };
+  const showAnswer = () => {
+    if (phase !== 'question' || !current || misses.length < 2) return;
+    setResults(previous => [...previous, { term: current.term, sentence: fullSentence(current), correct: false, misses: misses.length, revealed: true }]);
+    setPhase('answered');
+    setFeedback(message('answer_was', 'The answer is {term}. {sentence}', { term: current.term, sentence: fullSentence(current) }));
+  };
+  const next = () => {
+    if (phase !== 'answered') return;
+    setMisses([]); setFeedback('');
+    if (index + 1 >= rounds.length) { setPhase('complete'); return; }
+    setIndex(value => value + 1); setPhase('question');
+  };
+  const title = message('title', 'Fill the Gap');
+  const revealed = results.filter(result => !result.correct);
+  return (
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="fill-gap-title" aria-describedby="fill-gap-instructions" data-fill-gap-game
+      className="fixed inset-0 z-[260] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+      <div className="bg-white w-full max-w-3xl max-h-[94vh] overflow-y-auto overscroll-contain rounded-2xl shadow-2xl border border-indigo-200">
+        <header className="flex flex-wrap items-start justify-between gap-3 bg-indigo-700 text-white p-4 sm:p-6 rounded-t-2xl">
+          <div className="min-w-0 flex-1">
+            <h2 id="fill-gap-title" className="text-2xl sm:text-3xl font-black break-words">{title}</h2>
+            <p id="fill-gap-instructions" className="mt-2 text-sm text-indigo-100 break-words">{message('instructions', 'Read the sentence from the passage. Choose the word that fills the gap.')}</p>
+          </div>
+          <div className="flex flex-wrap shrink-0 gap-1"><GameThemeToggle /><GameReadingSettingsButton className="text-white hover:bg-indigo-600 focus-visible:ring-white focus-visible:ring-offset-indigo-700" /><button ref={closeRef} type="button" onClick={onClose} aria-label={gameMessage(t, 'common.close', 'Close')}
+            className="min-w-11 min-h-11 rounded-full hover:bg-indigo-600 focus-visible:ring-2 focus-visible:ring-white"><X size={22} aria-hidden="true" className="mx-auto" /></button></div>
+        </header>
+        <div className="p-4 sm:p-7">
+          <p role="status" aria-live="polite" aria-atomic="true" data-fill-gap-feedback className="min-h-6 mb-3 text-base font-bold text-slate-800">{feedback}</p>
+          {!rounds.length ? <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900">
+            {message('empty', 'Fill the Gap needs at least 3 glossary words that appear in the passage.')}
+          </p> : phase === 'complete' ? <section aria-labelledby="fill-gap-summary-title" data-fill-gap-summary>
+            {!useReducedMotion() && correctCount === rounds.length && <ConfettiExplosion />}
+            <h3 ref={summaryRef} tabIndex={-1} id="fill-gap-summary-title" className="text-2xl font-black text-slate-900">{message('complete', 'All gaps filled!')}</h3>
+            <p className="mt-3 text-lg text-slate-700" data-fill-gap-score>{message('score_line', '{correct} of {total} correct', { correct: correctCount, total: rounds.length })}</p>
+            <p className="mt-1 text-sm text-slate-600">{message('points', 'Points')}: {score}</p>
+            {!!revealed.length && <><p className="mt-4 text-slate-700">{message('review_prompt', 'These sentences are worth another look:')}</p>
+              <ul className="mt-3 space-y-3">{revealed.map(result => <li key={result.term + result.sentence} className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-slate-800 break-words" dir="auto"><strong>{result.term}</strong> — {result.sentence}</li>)}</ul></>}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button type="button" data-help-key="fill_gap_play_again" onClick={start} className="min-h-11 rounded-lg bg-indigo-700 text-white px-4 py-3 font-bold hover:bg-indigo-800 focus-visible:ring-4 focus-visible:ring-indigo-400">{message('play_again', 'Play again')}</button>
+              <button type="button" onClick={onClose} className="min-h-11 rounded-lg border border-slate-400 bg-white text-slate-800 px-4 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-400">{gameMessage(t, 'common.close', 'Close')}</button>
+            </div>
+          </section> : current && <section aria-labelledby="fill-gap-sentence">
+            <div className="flex flex-wrap justify-between gap-3 text-sm font-bold text-indigo-800 mb-3">
+              <span id="fill-gap-position" data-fill-gap-progress>{message('progress', '{current} of {total}', { current: index + 1, total: rounds.length })}</span>
+              <span>{message('points', 'Points')}: {score}</span>
+            </div>
+            <progress aria-label={message('progress_label', 'Sentences completed')} max={rounds.length} value={results.length} className="w-full h-2 accent-indigo-600 mb-5" />
+            <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-5 sm:p-6">
+              <p ref={promptRef} tabIndex={-1} id="fill-gap-sentence" data-fill-gap-sentence aria-describedby="fill-gap-position" dir="auto" className="text-lg sm:text-2xl leading-loose font-semibold text-slate-900 break-words focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">
+                {current.parts.map((part, i) => <React.Fragment key={i}>{part}{i < current.forms.length && (phase === 'answered'
+                  ? <strong className="rounded bg-emerald-100 px-1 text-emerald-900" data-fill-gap-filled>{current.forms[i]}</strong>
+                  : <span data-fill-gap-blank className="inline-block w-28 align-baseline border-b-4 border-slate-700" aria-hidden="true">{' '}</span>)}{i < current.forms.length && phase !== 'answered' && <span className="sr-only">{message('blank', 'blank')}</span>}</React.Fragment>)}
+              </p>
+              <div className="mt-3"><SpeakButton text={phase === 'answered' ? fullSentence(current) : spokenSentence(current)} /></div>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-3" role="group" aria-label={message('word_bank', 'Word bank')} data-fill-gap-bank>
+              {bank.map(term => {
+                const tried = misses.includes(term);
+                const answered = phase === 'answered' && term.toLowerCase() === current.term.toLowerCase();
+                return <button key={term} type="button" data-fill-gap-word={term} disabled={phase !== 'question'} aria-disabled={tried || undefined} onClick={() => choose(term)}
+                  className={'min-h-12 min-w-24 rounded-xl border-2 px-4 py-2 text-base sm:text-lg font-bold break-words focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 '
+                    + (answered ? 'bg-emerald-50 border-emerald-600 text-emerald-900' : tried ? 'bg-rose-50 border-rose-400 text-rose-900 border-dashed' : 'bg-white border-slate-400 text-slate-800 enabled:hover:border-indigo-600 enabled:hover:bg-indigo-50')}>
+                  <span dir="auto">{term}</span>{tried && <span className="sr-only"> {message('not_this_one', '(not this one)')}</span>}
+                </button>;
+              })}
+            </div>
+            <div className="mt-5 flex flex-wrap gap-3">
+              {phase === 'question' && misses.length >= 2 && <button type="button" data-fill-gap-show-answer onClick={showAnswer} className="min-h-11 rounded-lg border border-slate-400 bg-white text-slate-800 px-4 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-500">{message('show_answer', 'Show answer')}</button>}
+              {phase === 'answered' && <button ref={nextRef} type="button" data-fill-gap-next onClick={next} className="min-h-11 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white px-6 py-3 font-bold focus-visible:ring-4 focus-visible:ring-indigo-400">{index + 1 >= rounds.length ? message('see_results', 'See results') : message('next', 'Next sentence')} <span aria-hidden="true">→</span></button>}
+            </div>
+          </section>}
+        </div>
+      </div>
+    </div>
+  );
+});
+
 // ── Vocabulary Distractor Quality Checks (ported from Packets packet_vocab_builder.js) ──
 const VOCAB_STOP_WORDS = new Set((
   'a an the of to and or in on at for with by from that which who whom is are was were be been being it its as this these those your you ' +
@@ -8471,6 +8624,7 @@ const StoryMapSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
 ensureGameHoverStyles();
 
 window.AlloModules = window.AlloModules || {};
+window.AlloModules.FillTheGapGame = FillTheGapGame;
 window.AlloModules.GameTextUtils = {
   stripGameEmoji,
   firstGameEmoji,

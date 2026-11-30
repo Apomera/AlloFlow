@@ -2259,7 +2259,12 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         minor: _mMinor,
         issueFrequency,
         passes: [...new Set(parsedAudits.flatMap(a => a.passes || []))],
-        pageCount: _imageInputMime ? 1 : parsedAudits.find(a => a.pageCount)?.pageCount,
+        // (2026-11-29) The PDF's own page count (pdf.js, read with the structure tree) wins over the auditors'.
+        // A model shown only a page range's images reports that many pages; fixAndVerifyPdf then took pages
+        // 1-6 of a 32-page file for "the whole document", dropped the range, and checked 6 pages of output
+        // against 32 pages of source (replay recording nist-cyber-framework-quickstart).
+        pageCount: _imageInputMime ? 1 : ((Number.isInteger(_structTree && _structTree.pageCount) && _structTree.pageCount > 0)
+          ? _structTree.pageCount : parsedAudits.find(a => a.pageCount)?.pageCount),
         // hasSearchableText is a mechanical fact the AI passes merely OPINE on; the old
         // any-true-wins merge let a single hallucinated "true" (out of N passes) disarm the
         // entire no-text honesty layer (n/a guards + AI-governs headline) on an image-only

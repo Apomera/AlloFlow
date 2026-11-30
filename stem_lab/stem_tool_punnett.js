@@ -63,8 +63,19 @@ window.StemLab = window.StemLab || {
       '[data-punnett-activity] { min-width:0; }',
       '[data-punnett-activity] button { min-height:44px; overflow-wrap:anywhere; }',
       '[data-punnett-activity] input[type="range"] { min-height:44px; height:44px; accent-color:#7c3aed; }',
+      // Drawn slider: a thin track (filled up to the value) and a round thumb, inside the same 44px touch area.
+      '[data-punnett-activity] input.pun-range { -webkit-appearance:none; appearance:none; display:block; width:100%; margin:0; padding:0; background:transparent; cursor:pointer; --pun-on:#047857; --pun-off:#e2e8f0; --pun-edge:#475569; --pun-knob:#ffffff; }',
+      '[data-punnett-activity] input.pun-range.pun-range-amber { --pun-on:#b45309; }',
+      '[data-punnett-activity] input.pun-range.pun-range-red { --pun-on:#b91c1c; }',
+      '[data-punnett-activity] input.pun-range::-webkit-slider-runnable-track { height:10px; border-radius:999px; border:1px solid var(--pun-edge); background:linear-gradient(to right, var(--pun-on) 0, var(--pun-on) var(--pun-fill,50%), var(--pun-off) var(--pun-fill,50%), var(--pun-off) 100%); }',
+      '[data-punnett-activity] input.pun-range::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; box-sizing:border-box; width:28px; height:28px; margin-top:-9px; border-radius:50%; background:var(--pun-knob); border:3px solid var(--pun-on); box-shadow:0 1px 3px rgba(15,23,42,.35); }',
+      '[data-punnett-activity] input.pun-range::-moz-range-track { height:10px; border-radius:999px; border:1px solid var(--pun-edge); background:var(--pun-off); }',
+      '[data-punnett-activity] input.pun-range::-moz-range-progress { height:10px; border-radius:999px; background:var(--pun-on); }',
+      '[data-punnett-activity] input.pun-range::-moz-range-thumb { width:22px; height:22px; border-radius:50%; background:var(--pun-knob); border:3px solid var(--pun-on); }',
+      '.theme-contrast [data-punnett-activity] input.pun-range { --pun-on:#ffff00; --pun-off:#000000; --pun-edge:#ffffff; --pun-knob:#000000; }',
       '[data-punnett-activity] textarea { min-width:0; width:100%; box-sizing:border-box; border-color:#64748b; }',
       '@media (forced-colors:active) { [data-punnett-activity] input[type="range"] { background:Canvas; } [data-punnett-activity] input[type="range"]::-webkit-slider-runnable-track { height:4px; border:1px solid CanvasText; background:CanvasText; forced-color-adjust:none; } [data-punnett-activity] input[type="range"]::-webkit-slider-thumb { margin-top:-7px; } [data-punnett-activity] input[type="range"]::-moz-range-track { height:4px; border:1px solid CanvasText; background:CanvasText; forced-color-adjust:none; } }',
+      '@media (forced-colors:active) { [data-punnett-activity] input.pun-range::-webkit-slider-runnable-track { height:6px; background:CanvasText; border-color:CanvasText; } [data-punnett-activity] input.pun-range::-webkit-slider-thumb { margin-top:-11px; background:Canvas; border-color:CanvasText; forced-color-adjust:none; } }',
       '[data-punnett-activity] p,[data-punnett-activity] h3,[data-punnett-activity] label { overflow-wrap:anywhere; }',
       '[data-punnett-activity] .punnett-remaining-actions { flex-wrap:wrap; }',
       '[data-punnett-activity] .punnett-data-scroll { max-width:100%; overflow-x:auto; }',
@@ -135,6 +146,28 @@ window.StemLab = window.StemLab || {
       '@media (prefers-reduced-motion: reduce) { [data-punnett-root] .pun-gamete-flow, [data-punnett-root] .pun-pedigree-flow, [data-punnett-root] .pun-bar-shimmer, [data-punnett-root] .pun-bevel-glint, [data-punnett-root] .pun-beacon, [data-punnett-root] .pun-locus-pulse, [data-punnett-root] .pun-carrier-orbit, [data-punnett-root] .pun-orb-breathe, [data-punnett-root] .pun-ratio-bar::after, [data-punnett-root] .punnett-grid-shell td.punnett-cell::after { animation: none !important; transition: none !important; } [data-punnett-root] .pun-bevel-glint, [data-punnett-root] .pun-ratio-bar::after { opacity: 0 !important; } }',
       '.theme-contrast [data-punnett-root] .pun-gamete-flow, .theme-contrast [data-punnett-root] .pun-pedigree-flow, .theme-contrast [data-punnett-root] .pun-bar-shimmer, .theme-contrast [data-punnett-root] .pun-bevel-glint, .theme-contrast [data-punnett-root] .pun-beacon, .theme-contrast [data-punnett-root] .pun-locus-pulse, .theme-contrast [data-punnett-root] .pun-carrier-orbit, .theme-contrast [data-punnett-root] .pun-orb-breathe, .theme-contrast [data-punnett-root] .pun-ratio-bar::after, .theme-contrast [data-punnett-root] .punnett-grid-shell td.punnett-cell::after { animation: none !important; }',
       '.theme-contrast [data-punnett-root] .pun-motion-deco, .theme-contrast [data-punnett-root] .pun-ratio-bar::after, .theme-contrast [data-punnett-root] .punnett-grid-shell td.punnett-cell::after { opacity: 0 !important; display: none !important; }'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
+  // ── Pictures added 2026-11-29: cross stage, chance garden, translation stepper ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-punnett-visuals-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-punnett-visuals-css';
+    st.textContent = [
+      '@keyframes punStageIn { from { opacity:0; transform:translate(var(--pdx,0px),var(--pdy,0px)) scale(.6); } to { opacity:1; transform:translate(0px,0px) scale(1); } }',
+      '@keyframes punPopIn { from { opacity:0; transform:scale(.2); } to { opacity:1; transform:scale(1); } }',
+      '[data-punnett-root] .pun-stage-anim { transform-box:fill-box; transform-origin:center; animation:punStageIn .7s cubic-bezier(.2,.8,.3,1) both; animation-delay:var(--pd,0s); }',
+      '[data-punnett-root] .pun-pop-anim { transform-box:fill-box; transform-origin:center; animation:punPopIn .35s ease-out both; animation-delay:var(--pd,0s); }',
+      '@media (prefers-reduced-motion: reduce) { [data-punnett-root] .pun-stage-anim,[data-punnett-root] .pun-pop-anim { animation:none !important; } }',
+      '[data-punnett-root] .pun-fig-btn { min-height:44px; min-width:44px; padding:8px 12px; border-radius:10px; font-size:13px; font-weight:800; border:2px solid #6d28d9; background:#ffffff; color:#4c1d95; cursor:pointer; }',
+      '[data-punnett-root] .pun-fig-btn-primary { background:#6d28d9; color:#ffffff; }',
+      '[data-punnett-root] .pun-fig-btn[disabled] { opacity:.45; cursor:not-allowed; }',
+      '.theme-contrast [data-punnett-root] .pun-fig-btn { background:#000000; color:#ffff00; border-color:#ffff00; }',
+      '[data-punnett-root] .pun-ped-legend { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:12px; font-weight:700; color:#334155; margin:0 0 6px; padding:0; list-style:none; }',
+      '[data-punnett-root] .pun-ped-legend li { display:inline-flex; align-items:center; gap:5px; }',
+      '.theme-contrast [data-punnett-root] .pun-ped-legend { color:#ffffff; }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -357,7 +390,7 @@ window.StemLab = window.StemLab || {
       members: [
         { id: 1, sex: 'M', x: 140, y: 35, affected: false, carrier: false, genotype: 'Normal', label: 'I-1' },
         { id: 2, sex: 'F', x: 220, y: 35, affected: true, carrier: false, genotype: 'mt-mut', label: 'I-2' },
-        { id: 3, sex: 'M', x: 60, y: 130, affected: true, carrier: false, genotype: 'mt-mut', label: 'II-1' },
+        { id: 3, sex: 'M', x: 60, y: 130, affected: false, carrier: false, genotype: 'Normal', label: 'II-1' },
         { id: 4, sex: 'F', x: 160, y: 130, affected: true, carrier: false, genotype: 'mt-mut', label: 'II-2' },
         { id: 5, sex: 'M', x: 260, y: 130, affected: true, carrier: false, genotype: 'mt-mut', label: 'II-3' },
         { id: 6, sex: 'F', x: 340, y: 130, affected: false, carrier: false, genotype: 'Normal', label: 'II-4' },
@@ -367,7 +400,7 @@ window.StemLab = window.StemLab || {
       ],
       couples: [[1,2],[4,3],[5,6]],
       sibGroups: [
-        { parents: [1,2], children: [3,4,5] },
+        { parents: [1,2], children: [4,5] },
         { parents: [4,3], children: [7,8] },
         { parents: [5,6], children: [9] }
       ]
@@ -389,7 +422,7 @@ window.StemLab = window.StemLab || {
       ],
       couples: [[1,2],[3,4]],
       sibGroups: [
-        { parents: [1,2], children: [3,4,5] },
+        { parents: [1,2], children: [3,5] },
         { parents: [3,4], children: [6,7,8] }
       ]
     }
@@ -530,6 +563,7 @@ window.StemLab = window.StemLab || {
         a: ['1:1', '1:2:1', '3:1', '4:0'],
         correct: 2,
         concept: 'phenotype',
+        cross: { mode: 'complete', p1: ['B', 'b'], p2: ['B', 'b'] },
         wrongFeedback: [
           'Incorrect. A 1-1 ratio is produced by Bb x bb.',
           'Incorrect. 1-2-1 is the genotype ratio, not the phenotype ratio.',
@@ -688,6 +722,7 @@ window.StemLab = window.StemLab || {
         a: ['3:1', '1:1', '1:2:1', '4:0'],
         correct: 1,
         concept: 'allele',
+        cross: { mode: 'complete', p1: ['B', 'b'], p2: ['b', 'b'] },
         wrongFeedback: [
           'Incorrect. 3-1 is produced by Bb x Bb.',
           '',
@@ -834,6 +869,7 @@ window.StemLab = window.StemLab || {
         a: ['3:1', '1:2:1', '9:3:3:1', '1:1:1:1'],
         correct: 2,
         concept: 'allele',
+        cross: { di: true, p1: ['A', 'a', 'B', 'b'], p2: ['A', 'a', 'B', 'b'] },
         wrongFeedback: [
           'Incorrect. 3-1 is a monohybrid phenotype ratio.',
           'Incorrect. 1-2-1 is a monohybrid genotype ratio.',
@@ -870,6 +906,7 @@ window.StemLab = window.StemLab || {
         a: ['50%', '75%', '25%', '0%'],
         correct: 2,
         concept: 'heterozygous',
+        cross: { mode: 'complete', p1: ['C', 'c'], p2: ['C', 'c'], domLabel: 'No CF', recLabel: 'Has CF' },
         wrongFeedback: [
           'Incorrect. 50% will be carriers (Cc), not affected (cc).',
           'Incorrect. 75% will be unaffected (CC or Cc).',
@@ -963,6 +1000,7 @@ window.StemLab = window.StemLab || {
       correct: 1,
       dmg: 20,
       concept: 'heterozygous',
+      cross: { mode: 'complete', p1: ['B', 'b'], p2: ['B', 'b'] },
       wrongFeedback: [
         'Incorrect. 25% is the probability of homozygous BB or homozygous bb.',
         '',
@@ -1237,6 +1275,845 @@ window.StemLab = window.StemLab || {
 
   try { window.__punnettPure = { CHALLENGE_QS: CHALLENGE_QS, BATTLE_QS: BATTLE_QS, punnettRotateQuestion: punnettRotateQuestion }; } catch (_e) {}
 
+  // ══════════════════════════════════════════════════════════════
+  // VISUALS (2026-11-29). Pure helpers + drawing functions at FILE scope.
+  // Every picture is drawn from the same grid / phenotype() the numbers use.
+  // ══════════════════════════════════════════════════════════════
+  var PUN_SIM_MAX = 400;
+  function punR2(v) { return Math.round(v * 100) / 100; }
+  // Seeded generator, so a saved run redraws the same offspring.
+  function punRng(seed) {
+    var s = (Math.floor(Number(seed)) || 1) >>> 0;
+    return function() {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // One offspring = one square picked at random. Squares are equally likely: that is the
+  // square's own assumption. The first k draws never change when n grows.
+  function punDrawCells(seed, n, cellCount) {
+    var out = [], rnd = punRng(seed);
+    var total = Math.max(0, Math.min(PUN_SIM_MAX, Math.floor(Number(n)) || 0));
+    var cc = Math.max(1, Math.floor(Number(cellCount)) || 1);
+    for (var i = 0; i < total; i++) out.push(Math.min(cc - 1, Math.floor(rnd() * cc)));
+    return out;
+  }
+  // cellClassIds[i] = the class of square i. Returns one row per class that has a square.
+  function punSimRows(cellClassIds, classOrder, draws) {
+    var per = {}, seen = {}, cellCount = cellClassIds.length, n = draws.length;
+    cellClassIds.forEach(function(id) { per[id] = (per[id] || 0) + 1; });
+    draws.forEach(function(ci) { var id = cellClassIds[ci]; seen[id] = (seen[id] || 0) + 1; });
+    var order = classOrder.slice();
+    cellClassIds.forEach(function(id) { if (order.indexOf(id) === -1) order.push(id); });
+    return order.filter(function(id) { return per[id] > 0; }).map(function(id) {
+      return { id: id, cells: per[id], chance: per[id] / cellCount, expected: n * per[id] / cellCount, seen: seen[id] || 0 };
+    });
+  }
+  // Saved state can be old or hand-edited: clamp every field. A run made for another cross is dropped.
+  function punSimNormalize(raw, key, batch) {
+    var r = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    var same = r.key === key;
+    var whole = function(v, lo, hi, fallback) { var x = Math.floor(Number(v)); return (typeof v === 'number' && isFinite(x)) ? Math.max(lo, Math.min(hi, x)) : fallback; };
+    var locked = same && r.locked === true;
+    var n = locked ? whole(r.n, 0, PUN_SIM_MAX, 0) : 0;
+    return {
+      key: key,
+      seed: same ? whole(r.seed, 1, 2147483646, 1) : 1,
+      n: n,
+      prev: Math.min(n, locked ? whole(r.prev, 0, PUN_SIM_MAX, 0) : 0),
+      guess: same ? whole(r.guess, 0, batch, Math.round(batch / 2)) : Math.round(batch / 2),
+      locked: locked
+    };
+  }
+  // The class a student guesses about: the least likely one (ties: the later one).
+  function punSimTarget(rows) {
+    var best = null;
+    rows.forEach(function(row) { if (!best || row.chance <= best.chance) best = row; });
+    return best;
+  }
+  var PUN_LABEL_COLORS = {
+    red: '#dc2626', white: '#ffffff', pink: '#f472b6', black: '#1f2937', blue: '#6b8fb5',
+    chestnut: '#9a4f20', cremello: '#f3e3c3', palomino: '#e2b356', purple: '#7c3aed',
+    yellow: '#facc15', green: '#16a34a', brown: '#7c4a21', 'more pigment': '#6b3f1d', 'less pigment': '#d9b98f'
+  };
+  function punLabelColor(label) {
+    if (typeof label !== 'string') return null;
+    var word = label.toLowerCase().replace(/\(.*?\)/g, '').trim();
+    return Object.prototype.hasOwnProperty.call(PUN_LABEL_COLORS, word) ? PUN_LABEL_COLORS[word] : null;
+  }
+  function punMix(a, b) {
+    var pa = parseInt(String(a).slice(1), 16), pb = parseInt(String(b).slice(1), 16);
+    if (!isFinite(pa) || !isFinite(pb)) return a;
+    var ch = function(shift) { return Math.round((((pa >> shift) & 255) + ((pb >> shift) & 255)) / 2); };
+    return '#' + ((1 << 24) + (ch(16) << 16) + (ch(8) << 8) + ch(0)).toString(16).slice(1);
+  }
+  // Which picture fits this cross. Decided from the cross itself, so old saved presets work too.
+  function punTraitKind(mode, preset, isABO) {
+    if (mode === 'sexLinked') return 'sex';
+    if (isABO) return 'blood';
+    if (preset && typeof preset === 'object') {
+      var words = (String(preset.domLabel || '') + ' ' + String(preset.recLabel || '')).toLowerCase();
+      if (/\btall\b/.test(words) && /\bshort\b/.test(words)) return 'plant';
+      if (/flower/i.test(String(preset.trait || ''))) return 'flower';
+    }
+    return 'token';
+  }
+  function punTraitLook(mode, preset, isABO) {
+    var kind = punTraitKind(mode, preset, isABO);
+    var c1 = null, c2 = null, cb = null;
+    if (preset && typeof preset === 'object') { c1 = punLabelColor(preset.domLabel); c2 = punLabelColor(preset.recLabel); cb = punLabelColor(preset.blendLabel); }
+    var named = !!(c1 && c2);
+    return { kind: kind, named: named, c1: named ? c1 : '#047857', c2: named ? c2 : '#b45309', cb: named ? cb : null };
+  }
+  function punSplitLabel(label, maxChars) {
+    var text = String(label == null ? '' : label);
+    if (text.length <= maxChars) return [text];
+    var cut = text.lastIndexOf(' ', maxChars);
+    if (cut < 1) cut = text.indexOf(' ');
+    if (cut < 1) return [text];
+    return [text.slice(0, cut), text.slice(cut + 1)];
+  }
+  // One offspring picture. look = { kind, cls, c1, c2, cb, named, sex, carrier, t1dom, t2dom }.
+  // cls is the tool's own phenotype() answer: Dominant | Recessive | Blended | Codominant | Null.
+  function punGlyph(h, key, look, cx, cy, s, hc, extra) {
+    var ink = hc ? '#ffffff' : '#1e293b';
+    var paper = hc ? '#000000' : '#ffffff';
+    var kids = [], cls = look.cls, kind = look.kind;
+    var c1 = look.c1 || '#047857', c2 = look.c2 || '#b45309';
+    var thin = Math.max(0.8, punR2(s * 0.08));
+    if (kind === 'plant') {
+      var tall = cls !== 'Recessive';
+      var base = cy + s, top = tall ? cy - s * 0.85 : cy + s * 0.15;
+      var stem = hc ? '#00ff00' : '#15803d', leaf = hc ? '#00ff00' : '#22c55e';
+      kids.push(h('line', { key: 'g', x1: punR2(cx - s * 0.75), y1: punR2(base), x2: punR2(cx + s * 0.75), y2: punR2(base), stroke: hc ? '#ffffff' : '#92400e', strokeWidth: Math.max(1, punR2(s * 0.14)), strokeLinecap: 'round' }));
+      kids.push(h('line', { key: 's', x1: cx, y1: punR2(base), x2: cx, y2: punR2(top), stroke: stem, strokeWidth: Math.max(1.2, punR2(s * 0.15)), strokeLinecap: 'round' }));
+      var pairs = tall ? 3 : 1;
+      for (var li = 0; li < pairs; li++) {
+        var ly = punR2(base - (base - top) * ((li + 0.55) / (pairs + 0.3)));
+        var lx1 = punR2(cx - s * 0.3), lx2 = punR2(cx + s * 0.3);
+        kids.push(h('ellipse', { key: 'l' + li, cx: lx1, cy: ly, rx: punR2(s * 0.3), ry: punR2(s * 0.13), fill: leaf, transform: 'rotate(25 ' + lx1 + ' ' + ly + ')' }));
+        kids.push(h('ellipse', { key: 'r' + li, cx: lx2, cy: ly, rx: punR2(s * 0.3), ry: punR2(s * 0.13), fill: leaf, transform: 'rotate(-25 ' + lx2 + ' ' + ly + ')' }));
+      }
+      kids.push(h('circle', { key: 't', cx: cx, cy: punR2(top), r: punR2(s * 0.2), fill: leaf, stroke: stem, strokeWidth: thin }));
+    } else if (kind === 'flower') {
+      for (var pi = 0; pi < 6; pi++) {
+        var petal = cls === 'Recessive' ? c2 : c1;
+        if (cls === 'Blended') petal = look.cb || punMix(c1, c2);
+        if (cls === 'Codominant') petal = (pi % 2 === 0) ? c1 : c2;
+        if (cls === 'Null') petal = paper;
+        var ang = (Math.PI / 3) * pi - Math.PI / 2;
+        kids.push(h('circle', { key: 'p' + pi, cx: punR2(cx + Math.cos(ang) * s * 0.56), cy: punR2(cy + Math.sin(ang) * s * 0.56), r: punR2(s * 0.4), fill: petal, stroke: ink, strokeWidth: thin }));
+      }
+      kids.push(h('circle', { key: 'c', cx: cx, cy: cy, r: punR2(s * 0.28), fill: '#facc15', stroke: ink, strokeWidth: thin }));
+    } else if (kind === 'blood') {
+      var hasA = cls === 'Dominant' || cls === 'Codominant';
+      var hasB = cls === 'Recessive' || cls === 'Codominant';
+      kids.push(h('circle', { key: 'c', cx: cx, cy: cy, r: punR2(s * 0.7), fill: hc ? '#000000' : '#ef4444', stroke: hc ? '#ffffff' : '#991b1b', strokeWidth: Math.max(1, punR2(s * 0.1)) }));
+      kids.push(h('ellipse', { key: 'd', cx: cx, cy: cy, rx: punR2(s * 0.32), ry: punR2(s * 0.24), fill: hc ? '#000000' : '#dc2626', stroke: hc ? '#ffffff' : '#b91c1c', strokeWidth: thin }));
+      if (hasA) [-90, -35, -145].forEach(function(deg, i) {
+        var a = deg * Math.PI / 180, px = cx + Math.cos(a) * s * 0.92, py = cy + Math.sin(a) * s * 0.92, q = s * 0.2;
+        kids.push(h('polygon', { key: 'a' + i, points: punR2(px) + ',' + punR2(py - q) + ' ' + punR2(px + q) + ',' + punR2(py + q * 0.8) + ' ' + punR2(px - q) + ',' + punR2(py + q * 0.8), fill: hc ? '#00ff00' : '#1d4ed8', stroke: ink, strokeWidth: thin }));
+      });
+      if (hasB) [90, 35, 145].forEach(function(deg, i) {
+        var a = deg * Math.PI / 180, px = cx + Math.cos(a) * s * 0.92, py = cy + Math.sin(a) * s * 0.92, q = s * 0.17;
+        kids.push(h('rect', { key: 'b' + i, x: punR2(px - q), y: punR2(py - q), width: punR2(q * 2), height: punR2(q * 2), fill: hc ? '#ffff00' : '#f59e0b', stroke: ink, strokeWidth: thin }));
+      });
+    } else if (kind === 'sex') {
+      var affected = cls === 'Recessive';
+      var body = affected ? (hc ? '#ffffff' : '#6d28d9') : paper;
+      var half = hc ? '#ffffff' : '#9c80e0';
+      var r = punR2(s * 0.82), sw = Math.max(1.2, punR2(s * 0.13));
+      if (look.sex === 'M') {
+        kids.push(h('rect', { key: 'b', x: punR2(cx - r), y: punR2(cy - r), width: punR2(r * 2), height: punR2(r * 2), rx: 1.5, fill: body }));
+        if (look.carrier) kids.push(h('rect', { key: 'h', x: punR2(cx - r), y: punR2(cy - r), width: r, height: punR2(r * 2), fill: half }));
+        kids.push(h('rect', { key: 'o', x: punR2(cx - r), y: punR2(cy - r), width: punR2(r * 2), height: punR2(r * 2), rx: 1.5, fill: 'none', stroke: ink, strokeWidth: sw }));
+      } else {
+        kids.push(h('circle', { key: 'b', cx: cx, cy: cy, r: r, fill: body }));
+        if (look.carrier) kids.push(h('path', { key: 'h', d: 'M ' + cx + ' ' + punR2(cy - r) + ' A ' + r + ' ' + r + ' 0 0 0 ' + cx + ' ' + punR2(cy + r) + ' Z', fill: half }));
+        kids.push(h('circle', { key: 'o', cx: cx, cy: cy, r: r, fill: 'none', stroke: ink, strokeWidth: sw }));
+      }
+    } else if (kind === 'duo') {
+      // Two traits in one picture: SHAPE = trait 1 (circle = dominant), FILL = trait 2 (solid = dominant).
+      var col = hc ? '#ffff00' : '#6d28d9';
+      var inner = look.t2dom ? col : paper;
+      var dsw = Math.max(1.2, punR2(s * 0.24));
+      if (look.t1dom) kids.push(h('circle', { key: 'c', cx: cx, cy: cy, r: punR2(s * 0.74), fill: inner, stroke: col, strokeWidth: dsw }));
+      else kids.push(h('polygon', { key: 'd', points: cx + ',' + punR2(cy - s * 0.9) + ' ' + punR2(cx + s * 0.9) + ',' + cy + ' ' + cx + ',' + punR2(cy + s * 0.9) + ' ' + punR2(cx - s * 0.9) + ',' + cy, fill: inner, stroke: col, strokeWidth: dsw, strokeLinejoin: 'round' }));
+    } else {
+      var tr = punR2(s * 0.8), tsw = Math.max(1, punR2(s * 0.1));
+      if (cls === 'Dominant') {
+        kids.push(h('circle', { key: 'c', cx: cx, cy: cy, r: tr, fill: c1, stroke: ink, strokeWidth: tsw }));
+      } else if (cls === 'Recessive') {
+        if (look.named) kids.push(h('circle', { key: 'c', cx: cx, cy: cy, r: tr, fill: c2, stroke: ink, strokeWidth: tsw }));
+        else kids.push(h('circle', { key: 'c', cx: cx, cy: cy, r: punR2(s * 0.68), fill: paper, stroke: hc ? '#ffff00' : c2, strokeWidth: Math.max(1.6, punR2(s * 0.3)) }));
+      } else if (cls === 'Blended') {
+        kids.push(h('circle', { key: 'c', cx: cx, cy: cy, r: tr, fill: look.cb || punMix(c1, look.named ? c2 : '#ffffff'), stroke: ink, strokeWidth: tsw }));
+        if (!look.cb) [-0.35, 0.05, 0.45].forEach(function(off, i) {
+          kids.push(h('line', { key: 'h' + i, x1: punR2(cx - s * 0.45 + off * s * 0.5), y1: punR2(cy + s * 0.45 + off * s * 0.5), x2: punR2(cx + s * 0.15 + off * s * 0.5), y2: punR2(cy - s * 0.15 + off * s * 0.5), stroke: ink, strokeWidth: thin, strokeLinecap: 'round' }));
+        });
+      } else if (cls === 'Codominant') {
+        kids.push(h('circle', { key: 'c', cx: cx, cy: cy, r: tr, fill: c1, stroke: ink, strokeWidth: tsw }));
+        [[-0.3, -0.25], [0.3, -0.3], [0, 0.1], [-0.35, 0.35], [0.35, 0.3]].forEach(function(pt, i) {
+          kids.push(h('circle', { key: 'f' + i, cx: punR2(cx + pt[0] * s), cy: punR2(cy + pt[1] * s), r: punR2(s * 0.16), fill: look.named ? c2 : '#fde68a', stroke: ink, strokeWidth: Math.max(0.5, punR2(s * 0.04)) }));
+        });
+      } else {
+        kids.push(h('circle', { key: 'c', cx: cx, cy: cy, r: tr, fill: paper, stroke: ink, strokeWidth: tsw, strokeDasharray: punR2(s * 0.3) + ' ' + punR2(s * 0.22) }));
+      }
+    }
+    return h('g', Object.assign({ key: key }, extra || {}), kids);
+  }
+  // A chromosome carrying one allele. vertical = standing up.
+  function punChrom(h, key, x, y, w, len, vertical, label, color, tint, hc) {
+    var rw = vertical ? w : len, rh = vertical ? len : w;
+    var cx = x + rw / 2, cy = y + rh / 2;
+    return h('g', { key: key },
+      h('rect', { x: x, y: y, width: rw, height: rh, rx: w / 2, fill: hc ? '#000000' : tint, stroke: color, strokeWidth: 2 }),
+      h('circle', { cx: cx, cy: cy, r: 10.5, fill: hc ? '#000000' : '#ffffff', stroke: color, strokeWidth: 2 }),
+      h('text', { x: cx, y: cy + 4.6, textAnchor: 'middle', fontSize: label.length > 1 ? 12.5 : 14, fontWeight: 900, fill: color }, label)
+    );
+  }
+  function punArrow(h, key, x1, y1, x2, y2, color) {
+    var ang = Math.atan2(y2 - y1, x2 - x1), q = 5;
+    var bx = x2 - Math.cos(ang) * q, by = y2 - Math.sin(ang) * q;
+    var px = Math.cos(ang + Math.PI / 2) * q * 0.6, py = Math.sin(ang + Math.PI / 2) * q * 0.6;
+    return h('g', { key: key },
+      h('line', { x1: punR2(x1), y1: punR2(y1), x2: punR2(bx), y2: punR2(by), stroke: color, strokeWidth: 1.8, strokeLinecap: 'round' }),
+      h('polygon', { points: punR2(x2) + ',' + punR2(y2) + ' ' + punR2(bx + px) + ',' + punR2(by + py) + ' ' + punR2(bx - px) + ',' + punR2(by - py), fill: color })
+    );
+  }
+  var PUN_STAGE = { colX: [199, 303], rowY: [158, 260], cellW: 102, cellH: 100, gridX: 148, gridY: 108, gamR: 14 };
+  // Where each piece of the cross picture sits. Tested: a gamete sits on its own row / column.
+  function punStageGeometry() {
+    var g = PUN_STAGE;
+    return {
+      p1Gametes: [{ x: 124, y: g.rowY[0] }, { x: 124, y: g.rowY[1] }],
+      p2Gametes: [{ x: g.colX[0], y: 86 }, { x: g.colX[1], y: 86 }],
+      cells: [0, 1, 2, 3].map(function(i) {
+        var r = Math.floor(i / 2), c = i % 2;
+        return { r: r, c: c, x: g.gridX + c * (g.cellW + 2), y: g.gridY + r * (g.cellH + 2), cx: g.colX[c], cy: g.rowY[r], w: g.cellW, h: g.cellH };
+      })
+    };
+  }
+  // The cross picture: parents -> gametes -> the four squares, each with its offspring picture.
+  function punCrossStage(h, m) {
+    var hc = m.hc, geo = punStageGeometry();
+    var col1 = hc ? '#00ff00' : '#6d28d9', col2 = hc ? '#ffff00' : '#1d4ed8';
+    var tint1 = '#ede9fe', tint2 = '#dbeafe';
+    var ink = hc ? '#ffffff' : '#1e293b', soft = hc ? '#ffff00' : '#475569';
+    var anim = m.replay > 0;
+    var animProps = function(delay, dx, dy) {
+      return anim ? { className: 'pun-stage-anim', style: { '--pd': delay + 's', '--pdx': dx + 'px', '--pdy': dy + 'px' } } : {};
+    };
+    var kids = [];
+    // Parent 2 across the top
+    kids.push(h('text', { key: 'p2t', x: 104, y: 16, fontSize: 13, fontWeight: 900, fill: col2 }, m.p2.title));
+    kids.push(h('text', { key: 'p2g2', x: 104, y: 32, fontSize: 13, fontWeight: 900, fill: col2 }, m.p2.geno));
+    kids.push(h('text', { key: 'p2l', x: 104, y: 48, fontSize: 13, fill: ink }, m.p2.label));
+    kids.push(punChrom(h, 'p2c0', 226, 6, 22, 52, true, m.p2.chroms[0], col2, tint2, hc));
+    // The Y chromosome is drawn shorter than the X, as in the tool's XX / XY model.
+    kids.push(m.p2.chroms[1] === 'Y'
+      ? punChrom(h, 'p2c1', 254, 22, 22, 36, true, 'Y', col2, tint2, hc)
+      : punChrom(h, 'p2c1', 254, 6, 22, 52, true, m.p2.chroms[1], col2, tint2, hc));
+    kids.push(punGlyph(h, 'p2g', m.p2.look, 318, 30, 15, hc));
+    kids.push(punArrow(h, 'p2a0', 232, 60, geo.p2Gametes[0].x + 9, geo.p2Gametes[0].y - 13, col2));
+    kids.push(punArrow(h, 'p2a1', 270, 60, geo.p2Gametes[1].x - 9, geo.p2Gametes[1].y - 13, col2));
+    // Parent 1 down the left
+    kids.push(h('text', { key: 'p1t', x: 4, y: 122, fontSize: 13, fontWeight: 900, fill: col1 }, m.p1.title));
+    kids.push(h('text', { key: 'p1g2', x: 4, y: 138, fontSize: 13, fontWeight: 900, fill: col1 }, m.p1.geno));
+    punSplitLabel(m.p1.label, 14).forEach(function(line, i) {
+      kids.push(h('text', { key: 'p1l' + i, x: 4, y: 154 + i * 15, fontSize: 13, fill: ink }, line));
+    });
+    kids.push(punGlyph(h, 'p1g', m.p1.look, 30, 272, 15, hc));
+    kids.push(punChrom(h, 'p1c0', 44, 188, 22, 52, false, m.p1.chroms[0], col1, tint1, hc));
+    kids.push(punChrom(h, 'p1c1', 44, 216, 22, 52, false, m.p1.chroms[1], col1, tint1, hc));
+    kids.push(punArrow(h, 'p1a0', 98, 194, geo.p1Gametes[0].x - 8, geo.p1Gametes[0].y + 13, col1));
+    kids.push(punArrow(h, 'p1a1', 98, 232, geo.p1Gametes[1].x - 8, geo.p1Gametes[1].y - 13, col1));
+    // Gametes: one allele each
+    var gamete = function(key, pt, label, color, delay, dx, dy) {
+      return h('g', Object.assign({ key: key }, animProps(delay, dx, dy)),
+        h('circle', { cx: pt.x, cy: pt.y, r: PUN_STAGE.gamR, fill: hc ? '#000000' : '#ffffff', stroke: color, strokeWidth: 2.5 }),
+        h('text', { x: pt.x, y: pt.y + 4.8, textAnchor: 'middle', fontSize: label.length > 1 ? 13 : 15, fontWeight: 900, fill: color }, label));
+    };
+    kids.push(gamete('g10', geo.p1Gametes[0], m.p1.chroms[0], col1, 0.15, -54, 41));
+    kids.push(gamete('g11', geo.p1Gametes[1], m.p1.chroms[1], col1, 0.3, -54, -33));
+    kids.push(gamete('g20', geo.p2Gametes[0], m.p2.chroms[0], col2, 0.45, 38, -54));
+    kids.push(gamete('g21', geo.p2Gametes[1], m.p2.chroms[1], col2, 0.6, -38, -54));
+    // The four squares
+    geo.cells.forEach(function(cell, i) {
+      var data = m.cells[i];
+      kids.push(h('rect', { key: 'cb' + i, x: cell.x, y: cell.y, width: cell.w, height: cell.h, rx: 6, fill: hc ? '#000000' : data.tint, stroke: hc ? '#ffff00' : '#94a3b8', strokeWidth: 1.4 }));
+      var wide = data.a1.length > 1 || data.a2.length > 1;
+      var chipR = wide ? 12 : 10.5, chipDx = wide ? 13 : 12;
+      var lines = data.lines;
+      var inner = [
+        h('circle', { key: 'k1', cx: cell.cx - chipDx, cy: cell.y + 16, r: chipR, fill: hc ? '#000000' : '#ffffff', stroke: col1, strokeWidth: 2 }),
+        h('text', { key: 't1', x: cell.cx - chipDx, y: cell.y + 20.6, textAnchor: 'middle', fontSize: wide ? 12.5 : 14, fontWeight: 900, fill: col1 }, data.a1),
+        h('circle', { key: 'k2', cx: cell.cx + chipDx, cy: cell.y + 16, r: chipR, fill: hc ? '#000000' : '#ffffff', stroke: col2, strokeWidth: 2 }),
+        h('text', { key: 't2', x: cell.cx + chipDx, y: cell.y + 20.6, textAnchor: 'middle', fontSize: wide ? 12.5 : 14, fontWeight: 900, fill: col2 }, data.a2),
+        punGlyph(h, 'gl', data.look, cell.cx, cell.y + 50, 15, hc)
+      ];
+      lines.forEach(function(line, li) {
+        inner.push(h('text', { key: 'l' + li, x: cell.cx, y: cell.y + (lines.length > 1 ? 80 : 86) + li * 14.5, textAnchor: 'middle', fontSize: 13, fontWeight: li === 0 ? 800 : 500, fill: ink }, line));
+      });
+      kids.push(h('g', Object.assign({ key: 'cc' + i, 'data-pn-cell': i, 'data-pn-geno': data.geno, 'data-pn-class': data.look.cls, 'data-pn-who': data.look.sex ? data.look.sex + (data.look.carrier ? '-carrier' : '') : undefined }, animProps(1.2 + i * 0.45, 0, 0)), inner));
+    });
+    // Step numbers
+    [[13, 100, '1'], [124, 112, '2'], [geo.cells[0].x + 10, geo.cells[0].y + 10, '3']].forEach(function(b) {
+      kids.push(h('g', { key: 'sn' + b[2] },
+        h('circle', { cx: b[0], cy: b[1], r: 8.5, fill: hc ? '#ffff00' : '#0f172a' }),
+        h('text', { x: b[0], y: b[1] + 4.4, textAnchor: 'middle', fontSize: 12.5, fontWeight: 900, fill: hc ? '#000000' : '#ffffff' }, b[2])));
+    });
+    var spoken = m.p1.title + ' ' + m.p1.geno + ', ' + m.p1.label + ', makes gametes ' + m.p1.chroms.join(' and ') + '. ' +
+      m.p2.title + ' ' + m.p2.geno + ', ' + m.p2.label + ', makes gametes ' + m.p2.chroms.join(' and ') + '. ' +
+      m.cells.map(function(c) { return c.a1 + ' with ' + c.a2 + ' gives ' + c.geno + ': ' + c.lines.join(' '); }).join('. ') + '.';
+    var titleId = m.titleId || 'punnett-stage-title';
+    return h('section', {
+      'data-pn-fig': m.fig || 'cross-stage', 'aria-labelledby': titleId,
+      className: 'mb-3 rounded-xl border p-3 shadow-sm',
+      style: { background: hc ? '#000000' : '#ffffff', borderColor: hc ? '#ffff00' : '#ddd6fe' }
+    },
+      h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 6 } },
+        h('h4', { id: titleId, style: { margin: 0, fontSize: 14, fontWeight: 900, color: hc ? '#ffff00' : '#4c1d95' } }, m.title || m.t('stem.punnett.viz_stage_title', 'From parents to offspring')),
+        m.onReplay ? h('button', { type: 'button', className: 'pun-fig-btn', onClick: m.onReplay }, m.t('stem.punnett.viz_stage_replay', '▶ Watch the square form')) : null
+      ),
+      h('svg', { key: 'stage-' + m.replay, viewBox: '0 0 360 316', width: '100%', role: 'img', 'aria-label': spoken, style: { display: 'block', maxWidth: 520, margin: '0 auto' } }, kids),
+      m.note ? h('p', { 'data-pn-stage-note': 'true', style: { margin: '6px 0 0', fontSize: 13, lineHeight: 1.4, fontWeight: 700, color: ink } }, m.note) : null,
+      m.steps && m.steps.length > 0 && h('ol', { style: { margin: '8px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 4, fontSize: 13, lineHeight: 1.4, color: ink } },
+        m.steps.map(function(text, i) {
+          return h('li', { key: i, style: { display: 'flex', gap: 8, alignItems: 'flex-start' } },
+            h('span', { 'aria-hidden': 'true', style: { flex: '0 0 20px', width: 20, height: 20, borderRadius: 999, background: hc ? '#ffff00' : '#0f172a', color: hc ? '#000000' : '#ffffff', fontSize: 12, fontWeight: 900, display: 'inline-grid', placeItems: 'center' } }, String(i + 1)),
+            h('span', null, text));
+        })
+      )
+    );
+  }
+  // "Grow offspring by chance": guess first, then draw offspring from the square and tally them.
+  function punSimPanel(h, m) {
+    var hc = m.hc, st = m.state;
+    var ink = hc ? '#ffffff' : '#1e293b', soft = hc ? '#ffff00' : '#475569';
+    var atMax = st.n >= PUN_SIM_MAX;
+    var pct = function(v) { return Math.round(v * 100); };
+    var body;
+    if (!st.locked) {
+      body = h('div', { style: { display: 'grid', gap: 8 } },
+        h('p', { id: m.id + '-guess-label', style: { margin: 0, fontSize: 13, fontWeight: 800, color: ink } },
+          m.fill(m.t('stem.punnett.viz_sim_guess_q', 'Guess first: out of {batch} offspring, how many will be {label}?'), { batch: m.batch, label: m.target.label })),
+        h('div', { role: 'group', 'aria-labelledby': m.id + '-guess-label', style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
+          h('button', { type: 'button', className: 'pun-fig-btn', disabled: st.guess <= 0, onClick: function() { m.onGuess(st.guess - 1); }, 'aria-label': m.t('stem.punnett.viz_sim_less', 'One fewer') }, '−'),
+          h('output', { 'aria-live': 'polite', style: { minWidth: 96, textAlign: 'center', fontSize: 18, fontWeight: 900, color: ink } }, m.fill(m.t('stem.punnett.viz_sim_guess_value', '{guess} of {batch}'), { guess: st.guess, batch: m.batch })),
+          h('button', { type: 'button', className: 'pun-fig-btn', disabled: st.guess >= m.batch, onClick: function() { m.onGuess(st.guess + 1); }, 'aria-label': m.t('stem.punnett.viz_sim_more', 'One more') }, '+'),
+          h('button', { type: 'button', className: 'pun-fig-btn pun-fig-btn-primary', onClick: m.onLock }, m.fill(m.t('stem.punnett.viz_sim_lock', 'Lock my guess and grow {batch}'), { batch: m.batch }))
+        )
+      );
+    } else {
+      body = h('div', { style: { display: 'grid', gap: 10 } },
+        m.rows.map(function(row) {
+          var share = st.n ? row.seen / st.n : 0;
+          var perRow = 24, rowsOfIcons = Math.max(1, Math.ceil(row.seen / perRow));
+          var icons = [];
+          for (var i = 0; i < row.seen; i++) {
+            var fresh = i >= row.prevSeen;
+            icons.push(punGlyph(h, 'i' + i, row.look, 9 + (i % perRow) * 14.8, 9 + Math.floor(i / perRow) * 16, 6, hc,
+              fresh ? { className: 'pun-pop-anim', style: { '--pd': punR2(Math.min(1.2, (i - row.prevSeen) * 0.03)) + 's' } } : null));
+          }
+          return h('div', { key: row.id, 'data-pn-sim-row': row.id },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', fontSize: 13, color: ink } },
+              h('span', { style: { fontWeight: 900 } }, row.label),
+              h('span', null, m.fill(m.t('stem.punnett.viz_sim_row', 'Grown: {seen} of {n} ({pct}%). Square says {chance}%, about {expected}.'), { seen: row.seen, n: st.n, pct: pct(share), chance: pct(row.chance), expected: Math.round(row.expected) }))
+            ),
+            h('div', { 'aria-hidden': 'true', style: { position: 'relative', height: 16, margin: '4px 0', borderRadius: 4, background: hc ? '#000000' : '#e2e8f0', border: '1px solid ' + (hc ? '#ffffff' : '#94a3b8') } },
+              h('div', { 'data-pn-sim-bar': row.id, style: { width: punR2(share * 100) + '%', height: '100%', borderRadius: 3, background: hc ? '#00ff00' : '#6d28d9' } }),
+              h('div', { 'data-pn-sim-mark': row.id, style: { position: 'absolute', top: -3, bottom: -3, left: 'calc(' + punR2(row.chance * 100) + '% - 2px)', width: 4, background: hc ? '#ffff00' : '#0f172a', borderRadius: 2 } })
+            ),
+            h('svg', { viewBox: '0 0 360 ' + (rowsOfIcons * 16 + 2), width: '100%', 'aria-hidden': 'true', style: { display: 'block' } }, icons)
+          );
+        }),
+        h('p', { style: { margin: 0, fontSize: 12, color: soft } }, m.t('stem.punnett.viz_sim_key', 'Bar = what grew. Line across the bar = what the square says.')),
+        h('p', { style: { margin: 0, fontSize: 13, fontWeight: 800, color: ink } },
+          m.fill(m.t('stem.punnett.viz_sim_guess_result', 'Your guess for {label}: {guess} of {batch}. The first {batch} grew {first}.'), { label: m.target.label, guess: st.guess, batch: m.batch, first: m.firstBatchSeen })),
+        h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+          h('button', { type: 'button', className: 'pun-fig-btn pun-fig-btn-primary', disabled: atMax, onClick: function() { m.onGrow(m.batch); } }, m.fill(m.t('stem.punnett.viz_sim_grow', 'Grow {k} more'), { k: m.batch })),
+          h('button', { type: 'button', className: 'pun-fig-btn', disabled: atMax, onClick: function() { m.onGrow(m.batch * 5); } }, m.fill(m.t('stem.punnett.viz_sim_grow', 'Grow {k} more'), { k: m.batch * 5 })),
+          h('button', { type: 'button', className: 'pun-fig-btn', onClick: m.onReset }, m.t('stem.punnett.viz_sim_reset', 'Start over'))
+        ),
+        atMax && h('p', { style: { margin: 0, fontSize: 12, color: soft } }, m.fill(m.t('stem.punnett.viz_sim_full', 'That is {max} offspring, the most this picture holds.'), { max: PUN_SIM_MAX }))
+      );
+    }
+    return h('section', {
+      'data-pn-fig': m.id, 'aria-labelledby': m.id + '-title',
+      className: 'mb-3 rounded-xl border p-3 shadow-sm',
+      style: { background: hc ? '#000000' : '#ffffff', borderColor: hc ? '#ffff00' : '#c7d2fe' }
+    },
+      h('h4', { id: m.id + '-title', style: { margin: '0 0 4px', fontSize: 14, fontWeight: 900, color: hc ? '#ffff00' : '#4c1d95' } }, m.title),
+      h('p', { style: { margin: '0 0 8px', fontSize: 13, lineHeight: 1.4, color: soft } }, m.intro),
+      body,
+      h('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' } }, st.locked ? m.summary : '')
+    );
+  }
+  // Dihybrid: each parent's two chromosome pairs and the four kinds of gametes they make.
+  function punDiGametes(h, m) {
+    var hc = m.hc, ink = hc ? '#ffffff' : '#1e293b';
+    var g1 = hc ? '#00ff00' : '#0f766e', g2 = hc ? '#ffff00' : '#b45309';
+    var kids = [];
+    [m.p1, m.p2].forEach(function(par, pi) {
+      var y = 4 + pi * 84;
+      var frame = hc ? '#ffffff' : (pi === 0 ? '#6d28d9' : '#1d4ed8');
+      kids.push(h('text', { key: 't' + pi, x: 4, y: y + 14, fontSize: 13, fontWeight: 900, fill: frame }, par.title + ' · ' + par.geno));
+      kids.push(punChrom(h, 'a' + pi, 6, y + 22, 22, 50, true, par.g1[0], g1, '#ccfbf1', hc));
+      kids.push(punChrom(h, 'b' + pi, 30, y + 22, 22, 50, true, par.g1[1], g1, '#ccfbf1', hc));
+      kids.push(punChrom(h, 'c' + pi, 60, y + 30, 22, 34, true, par.g2[0], g2, '#fef3c7', hc));
+      kids.push(punChrom(h, 'd' + pi, 84, y + 30, 22, 34, true, par.g2[1], g2, '#fef3c7', hc));
+      kids.push(punArrow(h, 'ar' + pi, 110, y + 47, 126, y + 47, ink));
+      par.gametes.forEach(function(gam, gi) {
+        var cx = 152 + gi * 54, cy = y + 47;
+        kids.push(h('g', { key: 'g' + pi + gi },
+          h('circle', { cx: cx, cy: cy, r: 19, fill: hc ? '#000000' : '#ffffff', stroke: frame, strokeWidth: 2.5 }),
+          h('text', { x: cx - 6.5, y: cy + 5, textAnchor: 'middle', fontSize: 15, fontWeight: 900, fill: g1 }, gam[0]),
+          h('text', { x: cx + 6.5, y: cy + 5, textAnchor: 'middle', fontSize: 15, fontWeight: 900, fill: g2 }, gam[1])));
+      });
+    });
+    var spoken = [m.p1, m.p2].map(function(par) { return par.title + ' ' + par.geno + ' makes four kinds of gametes: ' + par.gametes.join(', '); }).join('. ') + '.';
+    return h('div', { 'data-pn-fig': 'di-gametes', className: 'mb-3 rounded-xl border p-3', style: { background: hc ? '#000000' : '#ffffff', borderColor: hc ? '#ffff00' : '#c7d2fe' } },
+      h('h4', { style: { margin: '0 0 4px', fontSize: 14, fontWeight: 900, color: hc ? '#ffff00' : '#4c1d95' } }, m.t('stem.punnett.viz_di_title', 'Four kinds of gametes from each parent')),
+      h('svg', { viewBox: '0 0 360 172', width: '100%', role: 'img', 'aria-label': spoken, style: { display: 'block', maxWidth: 520, margin: '0 auto' } }, kids),
+      h('p', { style: { margin: '6px 0 0', fontSize: 13, lineHeight: 1.4, color: ink } }, m.t('stem.punnett.viz_di_note', 'Each gamete gets one allele of gene 1 (long pair) and one allele of gene 2 (short pair). In this model the two pairs sort on their own, so all four mixes are equally likely.'))
+    );
+  }
+  // Whole individuals for a Hardy-Weinberg sample of n at allele frequency p (largest remainder).
+  function punWaffleCounts(p, n) {
+    var pp = Math.max(0, Math.min(1, Number(p) || 0));
+    var total = Math.max(0, Math.floor(Number(n)) || 0);
+    var exact = [pp * pp * total, 2 * pp * (1 - pp) * total, (1 - pp) * (1 - pp) * total];
+    var whole = exact.map(Math.floor);
+    var left = total - whole[0] - whole[1] - whole[2];
+    var order = [0, 1, 2].sort(function(a, b) { return (exact[b] - whole[b]) - (exact[a] - whole[a]) || a - b; });
+    for (var i = 0; i < left; i++) whole[order[i % 3]]++;
+    return { AA: whole[0], Aa: whole[1], aa: whole[2], n: total, alleleA: 2 * whole[0] + whole[1], alleles: 2 * total };
+  }
+  // Sorted population picture: every individual shows its two alleles (dark = A, light = a).
+  function punPopWaffle(h, m) {
+    var hc = m.hc, k = punWaffleCounts(m.p, m.n);
+    var dark = hc ? '#00ff00' : '#15803d', light = hc ? '#000000' : '#fde68a', edge = hc ? '#ffffff' : '#78350f';
+    var cols = 20, r = 5.6, dots = [];
+    for (var i = 0; i < k.n; i++) {
+      var kind = i < k.AA ? 'AA' : i < k.AA + k.Aa ? 'Aa' : 'aa';
+      var cx = punR2(10 + (i % cols) * 14.7), cy = punR2(9 + Math.floor(i / cols) * 14);
+      dots.push(h('g', { key: i },
+        h('circle', { cx: cx, cy: cy, r: r, fill: kind === 'AA' ? dark : light }),
+        kind === 'Aa' ? h('path', { d: 'M ' + cx + ' ' + punR2(cy - r) + ' A ' + r + ' ' + r + ' 0 0 0 ' + cx + ' ' + punR2(cy + r) + ' Z', fill: dark }) : null,
+        h('circle', { cx: cx, cy: cy, r: r, fill: 'none', stroke: edge, strokeWidth: 1 })));
+    }
+    var rows = Math.max(1, Math.ceil(k.n / cols));
+    return { counts: k, svgKids: dots, viewBox: '0 0 300 ' + (rows * 14 + 4) };
+  }
+  // Translation, one codon at a time. step = how many codons have been read.
+  function punTranslationWindow(count, step, size) {
+    var n = Math.max(0, count), s = Math.max(0, Math.min(n, step));
+    var start = Math.max(0, Math.min(n - size, s - Math.floor(size / 2)));
+    return { start: start, end: Math.min(n, start + size), step: s };
+  }
+  function punTranslationStage(h, m) {
+    var hc = m.hc, ink = hc ? '#ffffff' : '#1e293b', soft = hc ? '#ffff00' : '#475569';
+    var win = punTranslationWindow(m.codons.length, m.step, 6);
+    var kids = [], pitch = 51, x0 = 52, lw = 15;
+    kids.push(h('text', { key: 'la', x: 2, y: 36, fontSize: 13, fontWeight: 900, fill: hc ? '#ffff00' : '#1d4ed8' }, 'DNA'));
+    kids.push(h('text', { key: 'lb', x: 2, y: 92, fontSize: 13, fontWeight: 900, fill: hc ? '#00ff00' : '#047857' }, 'mRNA'));
+    kids.push(h('text', { key: 'lc', x: 2, y: 158, fontSize: 13, fontWeight: 900, fill: ink }, m.t('stem.punnett.viz_tr_chain', 'Protein')));
+    for (var ci = win.start; ci < win.end; ci++) {
+      var x = x0 + (ci - win.start) * pitch;
+      var codon = m.codons[ci], dna = m.dna.substring(ci * 3, ci * 3 + 3);
+      var read = ci < win.step, current = ci === win.step - 1;
+      for (var li = 0; li < 3; li++) {
+        var lx = x + li * lw;
+        kids.push(h('rect', { key: 'd' + ci + li, x: lx, y: 20, width: lw - 1.5, height: 22, rx: 3, fill: hc ? '#000000' : '#dbeafe', stroke: hc ? '#ffff00' : '#1d4ed8', strokeWidth: 1 }));
+        kids.push(h('text', { key: 'dt' + ci + li, x: lx + (lw - 1.5) / 2, y: 36, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fontFamily: 'monospace', fill: hc ? '#ffff00' : '#1e3a8a' }, dna[li] || ''));
+        var isU = codon[li] === 'U';
+        kids.push(h('rect', { key: 'm' + ci + li, x: lx, y: 76, width: lw - 1.5, height: 22, rx: 3, fill: hc ? '#000000' : (isU ? '#fef08a' : '#d1fae5'), stroke: hc ? '#00ff00' : '#047857', strokeWidth: isU ? 2 : 1 }));
+        kids.push(h('text', { key: 'mt' + ci + li, x: lx + (lw - 1.5) / 2, y: 92, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fontFamily: 'monospace', fill: hc ? '#00ff00' : '#064e3b' }, codon[li]));
+      }
+      kids.push(punArrow(h, 'ar' + ci, x + 22, 45, x + 22, 73, soft));
+      if (current) kids.push(h('rect', { key: 'rb', x: x - 3, y: 71, width: 3 * lw + 4.5, height: 32, rx: 9, fill: 'none', stroke: hc ? '#ffffff' : '#b45309', strokeWidth: 3 }));
+      var aa = m.aminos[ci], cat = m.cats[aa] || 'nonpolar';
+      if (read) {
+        if (ci > win.start) kids.push(h('line', { key: 'ln' + ci, x1: x - 7, y1: 153, x2: x, y2: 153, stroke: soft, strokeWidth: 2 }));
+        kids.push(h('rect', { key: 'a' + ci, x: x, y: 139, width: 44, height: 28, rx: aa === 'Stop' ? 3 : 14, fill: hc ? '#000000' : '#ffffff', stroke: hc ? '#ffffff' : (m.inks[cat] || '#475569'), strokeWidth: 2.5 }));
+        kids.push(h('text', { key: 'at' + ci, x: x + 22, y: 158, textAnchor: 'middle', fontSize: 13.5, fontWeight: 900, fill: hc ? '#ffffff' : (m.inks[cat] || '#475569') }, aa));
+        if (current) kids.push(punArrow(h, 'dn', x + 22, 105, x + 22, 136, hc ? '#ffffff' : '#b45309'));
+      } else {
+        kids.push(h('rect', { key: 'e' + ci, x: x, y: 139, width: 44, height: 28, rx: 14, fill: 'none', stroke: soft, strokeWidth: 1.2, strokeDasharray: '4 4' }));
+      }
+    }
+    if (win.start > 0) kids.push(h('text', { key: 'more0', x: 40, y: 124, fontSize: 14, fontWeight: 900, fill: soft }, '…'));
+    if (win.end < m.codons.length) kids.push(h('text', { key: 'more1', x: 346, y: 124, fontSize: 14, fontWeight: 900, fill: soft }, '…'));
+    var done = win.step >= m.codons.length;
+    var caption;
+    if (win.step === 0) caption = m.t('stem.punnett.viz_tr_start', 'The mRNA is a copy of the DNA with U in place of T. Press Next codon to read it three letters at a time.');
+    else {
+      var idx = win.step - 1, name = m.aminos[idx];
+      caption = m.fill(m.t('stem.punnett.viz_tr_step', 'Codon {i} of {n}: {codon} → {amino}.'), { i: win.step, n: m.codons.length, codon: m.codons[idx], amino: (m.full[name] || name) });
+      if (name === 'Stop') caption += ' ' + m.t('stem.punnett.viz_tr_stop', 'Stop: the chain is finished.');
+      else if (done) caption += ' ' + m.t('stem.punnett.viz_tr_end', 'That is the last full codon.');
+    }
+    var spoken = 'DNA ' + m.dna.substring(0, m.codons.length * 3) + '. mRNA codons ' + m.codons.join(' ') + '. Read so far: ' + (win.step ? m.aminos.slice(0, win.step).join(', ') : 'none') + '.';
+    return h('section', { 'data-pn-fig': 'translation', 'aria-labelledby': 'punnett-tr-title', className: 'rounded-xl border p-3 mb-3', style: { background: hc ? '#000000' : '#ffffff', borderColor: hc ? '#ffff00' : '#f0abfc' } },
+      h('h4', { id: 'punnett-tr-title', style: { margin: '0 0 6px', fontSize: 14, fontWeight: 900, color: hc ? '#ffff00' : '#86198f' } }, m.t('stem.punnett.viz_tr_title', 'Read the code, one codon at a time')),
+      h('svg', { viewBox: '0 0 360 174', width: '100%', role: 'img', 'aria-label': spoken, style: { display: 'block', maxWidth: 560, margin: '0 auto' } }, kids),
+      h('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { margin: '6px 0 8px', fontSize: 13, fontWeight: 700, lineHeight: 1.4, color: ink, minHeight: 36 } }, caption),
+      h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+        h('button', { type: 'button', className: 'pun-fig-btn', disabled: win.step <= 0 || m.playing, onClick: function() { m.onStep(win.step - 1); } }, m.t('stem.punnett.viz_tr_back', '◀ Back')),
+        h('button', { type: 'button', className: 'pun-fig-btn pun-fig-btn-primary', disabled: done || m.playing, onClick: function() { m.onStep(win.step + 1); } }, m.t('stem.punnett.viz_tr_next', 'Next codon ▶')),
+        h('button', { type: 'button', className: 'pun-fig-btn', 'aria-pressed': m.playing, onClick: m.onPlay }, m.playing ? m.t('stem.punnett.viz_tr_pause', 'Pause') : m.t('stem.punnett.viz_tr_play', 'Play from the start')),
+        h('button', { type: 'button', className: 'pun-fig-btn', disabled: done && !m.playing, onClick: function() { m.onStep(m.codons.length); } }, m.t('stem.punnett.viz_tr_all', 'Show all'))
+      )
+    );
+  }
+  // ══════════════════════════════════════════════════════════════
+  // VISUALS round 2 (2026-11-29). The square and the phenotype rule live here so the
+  // Cross screen, the quiz pictures and the trait cards all use the SAME functions.
+  // ══════════════════════════════════════════════════════════════
+  // Sex-linked: mother's X alleles down the rows, father's X allele and Y across.
+  // Autosomal: heterozygotes read dominant-allele-first, so tT and Tt are one genotype.
+  function punMonoGrid(mode, parent1, parent2) {
+    if (mode === 'sexLinked') {
+      return [
+        ['X' + parent1[0] + 'X' + parent2[0], 'X' + parent1[0] + 'Y'],
+        ['X' + parent1[1] + 'X' + parent2[0], 'X' + parent1[1] + 'Y']
+      ];
+    }
+    var normGeno = function(g) { return (g.length === 2 && g[0] > g[1]) ? g[1] + g[0] : g; };
+    return [
+      [normGeno(parent1[0] + parent2[0]), normGeno(parent1[0] + parent2[1])],
+      [normGeno(parent1[1] + parent2[0]), normGeno(parent1[1] + parent2[1])]
+    ];
+  }
+  // Mode-aware phenotype rule. Returns Dominant | Recessive | Blended | Codominant | Null.
+  function punPhenotypeRule(mode, parent1, parent2) {
+    var isSexLinked = mode === 'sexLinked', _isABO = false, phenotype;
+    if (mode === 'incomplete') {
+      phenotype = function(g) {
+        if (isSexLinked) return 'Dominant';
+        var upper = g[0].toUpperCase();
+        if (g[0] === g[1] && g[0] === upper) return 'Dominant';
+        if (g[0] === g[1]) return 'Recessive';
+        return 'Blended';
+      };
+    } else if (mode === 'codominant') {
+      var _coAll = [parent1[0], parent1[1], parent2[0], parent2[1]];
+      _isABO = !isSexLinked && _coAll.every(function(a) { return a === 'A' || a === 'B' || a === 'i'; });
+      var _coUp = _coAll.filter(function(a) { return a === a.toUpperCase() && a !== 'Y'; });
+      var _coDistinct = _coUp.filter(function(a, i) { return _coUp.indexOf(a) === i; }).sort();
+      var coDomAllele = _coDistinct[0], coRecAllele = _coDistinct[1];
+      phenotype = function(g) {
+        if (isSexLinked) return 'Dominant';
+        if (_isABO) {
+          var hasA = g[0] === 'A' || g[1] === 'A';
+          var hasB = g[0] === 'B' || g[1] === 'B';
+          if (hasA && hasB) return 'Codominant';
+          if (hasA) return 'Dominant';
+          if (hasB) return 'Recessive';
+          return 'Null';
+        }
+        if (_coDistinct.length >= 2) {
+          // true codominance between two expressed alleles (e.g. M/N); lowercase is null
+          var up0 = g[0] === g[0].toUpperCase(), up1 = g[1] === g[1].toUpperCase();
+          var hasD = (up0 && g[0] === coDomAllele) || (up1 && g[1] === coDomAllele);
+          var hasR = (up0 && g[0] === coRecAllele) || (up1 && g[1] === coRecAllele);
+          if (hasD && hasR) return 'Codominant';
+          if (hasD) return 'Dominant';
+          if (hasR) return 'Recessive';
+          return 'Null';
+        }
+        // single codominant allele over a recessive one (Roan): heterozygote = the blend
+        var upper = g[0].toUpperCase();
+        if (g[0] === g[1] && g[0] === upper) return 'Dominant';
+        if (g[0] === g[1]) return 'Recessive';
+        return 'Codominant';
+      };
+    } else if (isSexLinked) {
+      phenotype = function(g) {
+        if (g.indexOf('Y') !== -1) {
+          var xA = g.replace('Y', '').replace('X', '');
+          return xA === xA.toUpperCase() ? 'Dominant' : 'Recessive';
+        }
+        var alleles = g.split('X').filter(Boolean);
+        for (var i = 0; i < alleles.length; i++) {
+          if (alleles[i] === alleles[i].toUpperCase()) return 'Dominant';
+        }
+        return 'Recessive';
+      };
+    } else {
+      phenotype = function(g) { return g.indexOf(g[0].toUpperCase()) !== -1 ? 'Dominant' : 'Recessive'; };
+    }
+    return { phenotype: phenotype, isABO: _isABO };
+  }
+  // Dihybrid: four gametes per parent (one allele of each gene) and the 4x4 square.
+  function punDiCross(p1g1, p1g2, p2g1, p2g2) {
+    var gam = function(a, b) { return [a[0] + b[0], a[0] + b[1], a[1] + b[0], a[1] + b[1]]; };
+    var gametes1 = gam(p1g1, p1g2), gametes2 = gam(p2g1, p2g2), grid = [], flat = [];
+    for (var r = 0; r < 4; r++) {
+      grid[r] = [];
+      for (var c = 0; c < 4; c++) {
+        var g1a = gametes1[r][0], g1b = gametes2[c][0], g2a = gametes1[r][1], g2b = gametes2[c][1];
+        var geno = (g1a <= g1b ? g1a + g1b : g1b + g1a) + (g2a <= g2b ? g2a + g2b : g2b + g2a);
+        grid[r][c] = geno;
+        flat.push(geno);
+      }
+    }
+    return { gametes1: gametes1, gametes2: gametes2, grid: grid, flat: flat };
+  }
+  function punDiPhenotype(geno) {
+    var hasG1Dom = geno[0] !== geno[0].toLowerCase() || geno[1] !== geno[1].toLowerCase();
+    var hasG2Dom = geno[2] !== geno[2].toLowerCase() || geno[3] !== geno[3].toLowerCase();
+    if (hasG1Dom && hasG2Dom) return 'DomDom';
+    if (hasG1Dom && !hasG2Dom) return 'DomRec';
+    if (!hasG1Dom && hasG2Dom) return 'RecDom';
+    return 'RecRec';
+  }
+  // Pedigree layout. Genotypes sit in a label UNDER each symbol (they did not fit inside).
+  var PUN_PED = { top: 34, row: 128, half: 15, genoDy: 35, labelDy: 55, labelDyBare: 34, sibDy: 80, sepDy: 100, width: 380, genoFont: 15, supFont: 14, labelFont: 14 };
+  function punPedTextWidth(text, font) { return String(text == null ? '' : text).length * font * 0.62; }
+  // X-linked genotypes use tiny modifier letters (Xᴴ, Xʰ). Draw the allele as a real raised letter instead.
+  var PUN_PED_SUP = { 'ᴴ': 'H', 'ʰ': 'h' };
+  function punPedGenoParts(geno) {
+    var parts = [];
+    String(geno == null ? '' : geno).split('').forEach(function(ch) {
+      var sup = Object.prototype.hasOwnProperty.call(PUN_PED_SUP, ch);
+      var text = sup ? PUN_PED_SUP[ch] : ch, last = parts[parts.length - 1];
+      if (last && last.sup === sup) last.text += text; else parts.push({ text: text, sup: sup });
+    });
+    return parts;
+  }
+  function punPedLayout(ped, showGeno) {
+    var L = PUN_PED, ys = [], byId = {};
+    ped.members.forEach(function(m) { if (ys.indexOf(m.y) === -1) ys.push(m.y); });
+    ys.sort(function(a, b) { return a - b; });
+    var members = ped.members.map(function(m) {
+      var row = ys.indexOf(m.y), y = L.top + row * L.row;
+      var out = Object.assign({}, m, { y: y, row: row, genoY: y + L.genoDy, labelY: y + (showGeno ? L.labelDy : L.labelDyBare), genoW: punR2(punPedTextWidth(m.genotype, L.genoFont) + 12) });
+      byId[m.id] = out;
+      return out;
+    });
+    var couples = ped.couples.map(function(pair) {
+      var a = byId[pair[0]], b = byId[pair[1]];
+      if (!a || !b) return null;
+      var left = a.x <= b.x ? a : b, right = left === a ? b : a;
+      return { x1: left.x + L.half + 1, x2: right.x - L.half - 1, y: left.y };
+    }).filter(Boolean);
+    var groups = ped.sibGroups.map(function(sg) {
+      var a = byId[sg.parents[0]], b = byId[sg.parents[1]];
+      var kids = sg.children.map(function(id) { return byId[id]; }).filter(Boolean);
+      if (!a || !b || !kids.length) return null;
+      var midX = (a.x + b.x) / 2, xs = kids.map(function(k) { return k.x; }).concat([midX]);
+      // The sibling bar always reaches the line that drops from the couple.
+      return { midX: midX, topY: a.y, sibY: a.y + L.sibDy, x1: Math.min.apply(null, xs), x2: Math.max.apply(null, xs), kids: kids.map(function(k) { return { x: k.x, y: k.y - L.half - 1 }; }) };
+    }).filter(Boolean);
+    return {
+      members: members, couples: couples, groups: groups,
+      gens: ys.map(function(_, r) { return { label: ['I', 'II', 'III', 'IV', 'V'][r] || String(r + 1), y: L.top + r * L.row + 5 }; }),
+      seps: ys.slice(1).map(function(_, r) { return L.top + r * L.row + L.sepDy; }),
+      height: L.top + (ys.length - 1) * L.row + (showGeno ? L.labelDy : L.labelDyBare) + 12
+    };
+  }
+  // Allele Discovery bar: widths follow p^2, 2pq, q^2 exactly (rounded, each at least 2 units).
+  var PUN_HW = { x0: 16, w: 308 };
+  function punHwGeometry(p, nextP) {
+    var clamp = function(v) { v = Number(v); return isFinite(v) ? Math.max(0, Math.min(1, v)) : 0; };
+    var pp = clamp(p), np = clamp(nextP), q = 1 - pp, W = PUN_HW.w;
+    var shares = [pp * pp, 2 * pp * q, q * q];
+    var widths = shares.map(function(s) { return Math.max(2, Math.round(s * W)); });
+    var extra = widths[0] + widths[1] + widths[2] - W;
+    while (extra !== 0) {
+      var big = widths.indexOf(Math.max.apply(null, widths));
+      widths[big] -= extra;
+      extra = widths[0] + widths[1] + widths[2] - W;
+    }
+    var x = PUN_HW.x0, ids = ['AA', 'Aa', 'aa'];
+    var segs = widths.map(function(w, i) { var s = { id: ids[i], share: shares[i], pct: Math.round(shares[i] * 100), x: x, w: w }; x += w; return s; });
+    return { segs: segs, nowX: punR2(PUN_HW.x0 + pp * W), nextX: punR2(PUN_HW.x0 + np * W), p: pp, nextP: np };
+  }
+  function punHwFigure(h, m) {
+    var hc = m.hc, geo = punHwGeometry(m.p, m.nextP), x0 = PUN_HW.x0, W = PUN_HW.w;
+    var ink = hc ? '#ffffff' : '#334155';
+    var look = {
+      AA: { fill: hc ? '#00ff00' : '#6d28d9', text: hc ? '#00ff00' : '#5b21b6', paint: 'solid' },
+      Aa: { fill: 'url(#pun-hw-stripes)', text: hc ? '#ffff00' : '#075985', paint: 'stripes' },
+      aa: { fill: 'url(#pun-hw-dots)', text: hc ? '#ffffff' : '#92400e', paint: 'dots' }
+    };
+    var kids = [
+      h('defs', { key: 'defs' },
+        h('pattern', { id: 'pun-hw-stripes', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+          h('rect', { width: 8, height: 8, fill: hc ? '#000000' : '#e0f2fe' }),
+          h('rect', { width: 3.5, height: 8, fill: hc ? '#ffff00' : '#0369a1' })),
+        h('pattern', { id: 'pun-hw-dots', width: 8, height: 8, patternUnits: 'userSpaceOnUse' },
+          h('rect', { width: 8, height: 8, fill: hc ? '#000000' : '#fef3c7' }),
+          h('circle', { cx: 4, cy: 4, r: 2, fill: hc ? '#ffffff' : '#b45309' }))),
+      h('text', { key: 'title', x: x0, y: 17, fontSize: 13, fontWeight: 800, fill: ink }, m.t('stem.punnett.viz_hw_title', 'Genotypes now: p² + 2pq + q² = 1'))
+    ];
+    geo.segs.forEach(function(s) {
+      kids.push(h('rect', { key: 'seg' + s.id, 'data-pn-hw-seg': s.id, x: s.x, y: 26, width: s.w, height: 28, fill: look[s.id].fill, stroke: hc ? '#ffffff' : '#1e293b', strokeWidth: 1 }));
+    });
+    // Key: swatch (solid / stripes / dots) + name + share, at fixed places so they never collide.
+    geo.segs.forEach(function(s, i) {
+      var kx = x0 + i * 106;
+      kids.push(h('rect', { key: 'sw' + s.id, x: kx, y: 63, width: 14, height: 14, fill: look[s.id].fill, stroke: hc ? '#ffffff' : '#1e293b', strokeWidth: 1 }));
+      kids.push(h('text', { key: 'kt' + s.id, x: kx + 19, y: 75, fontSize: 13, fontWeight: 800, fill: look[s.id].text }, s.id + ' ' + s.pct + '%'));
+    });
+    // Allele frequency track: circle = now, diamond = next generation.
+    var ty = 104, now = hc ? '#ffff00' : '#6d28d9', next = hc ? '#00ff00' : '#b91c1c';
+    kids.push(h('line', { key: 'track', x1: x0, y1: ty, x2: x0 + W, y2: ty, stroke: hc ? '#ffffff' : '#64748b', strokeWidth: 3, strokeLinecap: 'round' }));
+    [0, 0.25, 0.5, 0.75, 1].forEach(function(tk) { var tx = punR2(x0 + tk * W); kids.push(h('line', { key: 'tk' + tk, x1: tx, y1: ty - 6, x2: tx, y2: ty + 6, stroke: hc ? '#ffffff' : '#64748b', strokeWidth: 1.5 })); });
+    kids.push(h('text', { key: 'p0', x: x0, y: ty + 22, fontSize: 13, fill: ink }, 'p = 0'));
+    kids.push(h('text', { key: 'p1', x: x0 + W, y: ty + 22, fontSize: 13, textAnchor: 'end', fill: ink }, 'p = 1'));
+    if (Math.abs(geo.nextX - geo.nowX) >= 2) kids.push(h('line', { key: 'shift', x1: geo.nowX, y1: ty, x2: geo.nextX, y2: ty, stroke: next, strokeWidth: 4, strokeLinecap: 'round' }));
+    var dia = function(cx, cy, r) { return cx + ',' + punR2(cy - r) + ' ' + punR2(cx + r) + ',' + cy + ' ' + cx + ',' + punR2(cy + r) + ' ' + punR2(cx - r) + ',' + cy; };
+    kids.push(h('polygon', { key: 'nextMark', 'data-pn-hw-next': geo.nextX, points: dia(geo.nextX, ty, 9), fill: next, stroke: hc ? '#000000' : '#ffffff', strokeWidth: 1.5 }));
+    kids.push(h('circle', { key: 'nowMark', 'data-pn-hw-now': geo.nowX, cx: geo.nowX, cy: ty, r: 6.5, fill: now, stroke: hc ? '#000000' : '#ffffff', strokeWidth: 1.5 }));
+    var nowPct = Math.round(geo.p * 100), nextPct = (geo.nextP * 100).toFixed(1);
+    kids.push(h('circle', { key: 'kNow', cx: x0 + 6, cy: 143, r: 6, fill: now }));
+    kids.push(h('text', { key: 'tNow', x: x0 + 17, y: 148, fontSize: 13, fontWeight: 800, fill: ink }, m.fill(m.t('stem.punnett.viz_hw_now', 'now p = {p}%'), { p: nowPct })));
+    kids.push(h('polygon', { key: 'kNext', points: dia(x0 + 150, 143, 7), fill: next }));
+    kids.push(h('text', { key: 'tNext', x: x0 + 162, y: 148, fontSize: 13, fontWeight: 800, fill: ink }, m.fill(m.t('stem.punnett.viz_hw_next', 'next p′ = {p}%'), { p: nextPct })));
+    var label = 'Hardy-Weinberg genotype proportions: AA ' + geo.segs[0].pct + ' percent, Aa ' + geo.segs[1].pct + ' percent, aa ' + geo.segs[2].pct + ' percent. Allele A is ' + nowPct + ' percent now and ' + nextPct + ' percent in the next generation.';
+    return h('svg', { 'data-pn-fig': 'hw-bar', viewBox: '0 0 340 156', width: '100%', role: 'img', 'aria-label': label, style: { display: 'block', maxWidth: 520, margin: '0 auto' } }, kids);
+  }
+  // Quiz pictures: only for a question whose data names both parents (q.cross).
+  function punQuizCross(q) {
+    var c = q && q.cross;
+    if (!c || typeof c !== 'object') return null;
+    var letters = function(a, n) { return Array.isArray(a) && a.length === n && a.every(function(x) { return typeof x === 'string' && /^[A-Za-z]$/.test(x); }); };
+    if (c.di === true) return (letters(c.p1, 4) && letters(c.p2, 4)) ? { di: true, p1: c.p1.slice(), p2: c.p2.slice() } : null;
+    if (['complete', 'incomplete', 'codominant'].indexOf(c.mode) === -1 || !letters(c.p1, 2) || !letters(c.p2, 2)) return null;
+    return { di: false, mode: c.mode, p1: c.p1.slice(), p2: c.p2.slice(), domLabel: typeof c.domLabel === 'string' ? c.domLabel : null, recLabel: typeof c.recLabel === 'string' ? c.recLabel : null };
+  }
+  var PUN_TINT = { Dominant: '#ecfdf5', Recessive: '#fffbeb', Blended: '#fdf2f8', Null: '#f0f9ff', Codominant: '#f5f3ff' };
+  // Everything the quiz picture draws, from punMonoGrid / punPhenotypeRule / punDiCross.
+  function punQuizCrossModel(cross) {
+    if (!cross) return null;
+    if (cross.di) {
+      var dc = punDiCross([cross.p1[0], cross.p1[1]], [cross.p1[2], cross.p1[3]], [cross.p2[0], cross.p2[1]], [cross.p2[2], cross.p2[3]]);
+      var classes = dc.flat.map(punDiPhenotype), dCounts = { DomDom: 0, DomRec: 0, RecDom: 0, RecRec: 0 };
+      classes.forEach(function(k) { dCounts[k]++; });
+      return { di: true, cross: dc, classes: classes, counts: dCounts, total: 16 };
+    }
+    var grid = punMonoGrid(cross.mode, cross.p1, cross.p2), flat = grid[0].concat(grid[1]);
+    var rule = punPhenotypeRule(cross.mode, cross.p1, cross.p2);
+    var names = { Dominant: cross.domLabel || 'Dominant', Recessive: cross.recLabel || 'Recessive', Blended: 'Intermediate', Codominant: cross.mode === 'incomplete' ? 'Intermediate' : 'Codominant', Null: rule.isABO ? 'Type O' : 'Null (recessive)' };
+    var genoCounts = [], phenoCounts = [];
+    var bump = function(list, id) { var row = list.filter(function(r) { return r.id === id; })[0]; if (row) row.n++; else list.push({ id: id, n: 1 }); };
+    flat.forEach(function(g) { bump(genoCounts, g); bump(phenoCounts, names[rule.phenotype(g)]); });
+    return { di: false, grid: grid, flat: flat, phenotype: rule.phenotype, isABO: rule.isABO, names: names, genoCounts: genoCounts, phenoCounts: phenoCounts, total: 4 };
+  }
+  // 4x4 dihybrid square as a picture: shape = gene 1, fill = gene 2 (the same duo picture as the Cross screen).
+  function punDiSquare(h, m) {
+    var hc = m.hc, ink = hc ? '#ffffff' : '#1e293b', dc = m.cross, cw = 78, ch = 62, x0 = 44, y0 = 30;
+    var kids = [];
+    dc.gametes2.forEach(function(g, c) { kids.push(h('text', { key: 'c' + c, x: x0 + c * cw + cw / 2, y: 20, textAnchor: 'middle', fontSize: 15, fontWeight: 900, fill: hc ? '#ffff00' : '#1d4ed8' }, g)); });
+    dc.gametes1.forEach(function(g, r) { kids.push(h('text', { key: 'r' + r, x: 20, y: y0 + r * ch + ch / 2 + 5, textAnchor: 'middle', fontSize: 15, fontWeight: 900, fill: hc ? '#00ff00' : '#6d28d9' }, g)); });
+    dc.grid.forEach(function(row, r) {
+      row.forEach(function(geno, c) {
+        var cls = punDiPhenotype(geno), x = x0 + c * cw, y = y0 + r * ch;
+        kids.push(h('g', { key: 'cell' + r + c, 'data-pn-di-cell': geno, 'data-pn-class': cls },
+          h('rect', { x: x + 1, y: y + 1, width: cw - 2, height: ch - 2, rx: 5, fill: hc ? '#000000' : '#f8fafc', stroke: hc ? '#ffff00' : '#94a3b8', strokeWidth: 1.2 }),
+          punGlyph(h, 'g', { kind: 'duo', cls: cls, t1dom: cls.indexOf('Dom') === 0, t2dom: cls.slice(3) === 'Dom' }, x + cw / 2, y + 21, 12, hc),
+          h('text', { x: x + cw / 2, y: y + 53, textAnchor: 'middle', fontSize: 15, fontWeight: 800, fill: ink }, geno)));
+      });
+    });
+    return h('svg', { viewBox: '0 0 360 ' + (y0 + 4 * ch + 4), width: '100%', role: 'img', 'aria-label': m.label, style: { display: 'block', maxWidth: 520, margin: '0 auto' } }, kids);
+  }
+  // The picture shown AFTER a quiz answer is committed. Returns null when the question names no cross.
+  function punQuizFigure(h, q, opts) {
+    var cross = punQuizCross(q), model = punQuizCrossModel(cross);
+    if (!model) return null;
+    var hc = opts.hc, t = opts.t, fill = opts.fill, ink = hc ? '#ffffff' : '#1e293b';
+    var title = fill(t('stem.punnett.viz_quiz_title', 'See why: the square for {p1} × {p2}'), { p1: cross.p1.join(''), p2: cross.p2.join('') });
+    var summary, body;
+    if (model.di) {
+      var names = { DomDom: 'Dominant + dominant', DomRec: 'Dominant + recessive', RecDom: 'Recessive + dominant', RecRec: 'Recessive + recessive' };
+      summary = ['DomDom', 'DomRec', 'RecDom', 'RecRec'].map(function(k) { return names[k] + ': ' + model.counts[k] + ' of 16'; }).join('. ') + '.';
+      var gamModel = { hc: hc, t: t,
+        p1: { title: 'Parent 1', geno: cross.p1.join(''), g1: [cross.p1[0], cross.p1[1]], g2: [cross.p1[2], cross.p1[3]], gametes: model.cross.gametes1 },
+        p2: { title: 'Parent 2', geno: cross.p2.join(''), g1: [cross.p2[0], cross.p2[1]], g2: [cross.p2[2], cross.p2[3]], gametes: model.cross.gametes2 } };
+      body = [
+        punDiGametes(h, gamModel),
+        punDiSquare(h, { hc: hc, cross: model.cross, label: 'Sixteen squares. ' + summary }),
+        h('p', { key: 'key', style: { margin: '6px 0 0', padding: '0 12px', fontSize: 13, lineHeight: 1.4, color: ink } },
+          fill(t('stem.punnett.viz_di_legend', 'Picture key. {t1}: circle = {d1}, diamond = {r1}. {t2}: solid = {d2}, empty = {r2}.'), { t1: 'Gene 1', d1: 'dominant', r1: 'recessive', t2: 'Gene 2', d2: 'dominant', r2: 'recessive' }))
+      ];
+    } else {
+      var traitLook = punTraitLook(cross.mode, { domLabel: model.names.Dominant, recLabel: model.names.Recessive }, model.isABO);
+      var lookFor = function(g) { return Object.assign({}, traitLook, { cls: model.phenotype(g) }); };
+      var parent = function(title, alleles) { var g = alleles.join(''); return { title: title, geno: g, chroms: alleles.slice(), look: lookFor(g), label: model.names[model.phenotype(g)] }; };
+      summary = fill(t('stem.punnett.viz_quiz_mono', 'Squares: {genos} (out of 4). Looks: {phenos}.'), {
+        genos: model.genoCounts.map(function(r) { return r.id + ' ' + r.n; }).join(', '),
+        phenos: model.phenoCounts.map(function(r) { return r.id + ' ' + r.n + ' of 4'; }).join(', ')
+      });
+      body = [punCrossStage(h, {
+        hc: hc, t: t, replay: 0, onReplay: null, fig: 'quiz-cross', titleId: opts.id + '-title', title: title, note: null, steps: [],
+        p1: parent('Parent 1', cross.p1), p2: parent('Parent 2', cross.p2),
+        cells: model.flat.map(function(g, i) {
+          var cls = model.phenotype(g);
+          return { a1: cross.p1[Math.floor(i / 2)], a2: cross.p2[i % 2], geno: g, look: lookFor(g), lines: punSplitLabel(model.names[cls], 14), tint: PUN_TINT[cls] || '#f5f3ff' };
+        })
+      })];
+    }
+    // Reaches into the card's padding so picture text stays 12 px or more on a phone.
+    return h('div', { 'data-pn-fig': 'quiz-figure', 'data-pn-quiz': opts.id, style: { margin: '12px -12px 0' } },
+      model.di ? h('h4', { style: { margin: '0 0 6px', padding: '0 12px', fontSize: 14, fontWeight: 900, color: hc ? '#ffff00' : '#4c1d95' } }, title) : null,
+      body,
+      h('p', { 'data-pn-quiz-summary': 'true', style: { margin: '6px 0 0', padding: '0 12px', fontSize: 13, lineHeight: 1.4, fontWeight: 700, color: ink } }, summary));
+  }
+  // Trait cards: the simplified one-gene model the card names, sorted by the tool's own rule.
+  // Only for single-gene modes whose labels are on the card; polygenic and codominant cards get none.
+  function punTraitModel(trait) {
+    if (!trait || typeof trait !== 'object') return null;
+    var mode = trait.mode === 'complete' || trait.mode === 'recessive' ? 'complete' : trait.mode === 'incomplete' ? 'incomplete' : trait.mode === 'x_linked' ? 'sexLinked' : null;
+    if (!mode || typeof trait.dom !== 'string' || typeof trait.rec !== 'string' || trait.dom === '-' || trait.rec === '-') return null;
+    var genos = mode === 'sexLinked' ? ['XAXA', 'XAXa', 'XaXa', 'XAY', 'XaY'] : ['AA', 'Aa', 'aa'];
+    var rule = punPhenotypeRule(mode, ['A', 'a'], ['A', 'a']);
+    return genos.map(function(g) {
+      var cls = rule.phenotype(g), xs = g.indexOf('Y') === -1 ? g.split('X').filter(Boolean) : [];
+      var carrier = mode === 'sexLinked' && xs.length === 2 && xs[0] !== xs[1] && cls !== 'Recessive';
+      var label = cls === 'Dominant' ? trait.dom : cls === 'Recessive' ? trait.rec : 'Intermediate';
+      if (carrier) label += ' (carrier)';
+      return { geno: g, cls: cls, label: label, sex: mode === 'sexLinked' ? (g.indexOf('Y') !== -1 ? 'M' : 'F') : null, carrier: carrier };
+    });
+  }
+  function punTraitFigure(h, trait, opts) {
+    var rows = punTraitModel(trait);
+    if (!rows) return null;
+    var hc = opts.hc, ink = hc ? '#ffffff' : '#1e293b', rh = 34;
+    var base = punTraitLook(trait.mode === 'recessive' ? 'complete' : trait.mode, { domLabel: trait.dom, recLabel: trait.rec, trait: trait.name }, false);
+    var kids = [];
+    rows.forEach(function(row, i) {
+      var y = 4 + i * rh, look = row.sex ? { kind: 'sex', cls: row.cls, sex: row.sex, carrier: row.carrier } : Object.assign({}, base, { cls: row.cls });
+      kids.push(h('g', { key: row.geno, 'data-pn-trait-row': row.geno, 'data-pn-class': row.cls },
+        h('rect', { x: 0, y: y, width: 64, height: 26, rx: 13, fill: hc ? '#000000' : '#f1f5f9', stroke: hc ? '#ffffff' : '#94a3b8', strokeWidth: 1 }),
+        h('text', { x: 32, y: y + 18, textAnchor: 'middle', fontSize: 14, fontWeight: 900, fill: ink }, row.geno),
+        punGlyph(h, 'gl', look, 88, y + 13, 11, hc),
+        h('text', { x: 108, y: y + 18, fontSize: 14, fontWeight: 700, fill: ink }, row.label)));
+    });
+    var spoken = rows.map(function(r) { return r.geno + ': ' + r.label; }).join('. ') + '.';
+    return h('div', { 'data-pn-fig': 'trait-model', style: { margin: '8px 0', padding: 8, borderRadius: 10, border: '1px solid ' + (hc ? '#ffff00' : '#cbd5e1'), background: hc ? '#000000' : '#ffffff' } },
+      h('p', { style: { margin: '0 0 6px', fontSize: 13, fontWeight: 800, color: ink } }, opts.t('stem.punnett.viz_trait_title', 'Simplified one-gene model: each genotype and its label')),
+      h('svg', { viewBox: '0 0 330 ' + (rows.length * rh + 4), width: '100%', role: 'img', 'aria-label': spoken, style: { display: 'block', maxWidth: 400 } }, kids),
+      h('p', { style: { margin: '6px 0 0', fontSize: 12, lineHeight: 1.4, color: hc ? '#ffff00' : '#475569' } }, opts.t('stem.punnett.viz_trait_note', 'A and a stand for the two versions of the gene. Real traits can be more complex than this model.')));
+  }
+  try {
+    Object.assign(window.__punnettPure, {
+      punDrawCells: punDrawCells, punSimRows: punSimRows, punSimNormalize: punSimNormalize, punSimTarget: punSimTarget,
+      punTraitKind: punTraitKind, punTraitLook: punTraitLook, punLabelColor: punLabelColor, punMix: punMix, punSplitLabel: punSplitLabel,
+      punStageGeometry: punStageGeometry, punWaffleCounts: punWaffleCounts, punTranslationWindow: punTranslationWindow,
+      punGlyph: punGlyph, PUN_SIM_MAX: PUN_SIM_MAX, PEDIGREE_PRESETS: PEDIGREE_PRESETS,
+      punMonoGrid: punMonoGrid, punPhenotypeRule: punPhenotypeRule, punDiCross: punDiCross, punDiPhenotype: punDiPhenotype,
+      punPedLayout: punPedLayout, punPedTextWidth: punPedTextWidth, punPedGenoParts: punPedGenoParts, PUN_PED: PUN_PED, punHwGeometry: punHwGeometry, PUN_HW: PUN_HW,
+      punQuizCross: punQuizCross, punQuizCrossModel: punQuizCrossModel, punQuizFigure: punQuizFigure, punTraitModel: punTraitModel,
+      punTraitFigure: punTraitFigure, punHwFigure: punHwFigure, TRAIT_CATALOG: TRAIT_CATALOG
+    });
+  } catch (_e2) {}
+
   window.StemLab.registerTool('punnett', {
     icon: '\uD83D\uDC30', label: 'Punnett Square Lab',
     desc: 'Genetics lab: crosses, pedigrees, population genetics, DNA translation',
@@ -1307,6 +2184,8 @@ window.StemLab = window.StemLab || {
           var dialogRef = React.useRef(null);
           var vocabOpener = React.useRef(null);
           var vocabClose = React.useRef(null);
+          var stageReplayState = React.useState(0);
+          var trViewState = React.useState({ key: null, step: 0, playing: false });
           var activeConcept = typeof d._studyConcept === 'string' && Object.prototype.hasOwnProperty.call(PUNNETT_VOCAB, d._studyConcept) ? d._studyConcept : null;
           vocabClose.current = function() { upd('_studyConcept', null); };
           var openVocabulary = function(event, term) {
@@ -1657,85 +2536,11 @@ window.StemLab = window.StemLab || {
             return genotypeChoices.indexOf(current) === -1 ? [current].concat(genotypeChoices) : genotypeChoices;
           };
 
-          if (isSexLinked) {
-            var momAlleles = [parent1[0], parent1[1]];
-            var dadXAllele = parent2[0];
-            grid = [
-              ['X' + momAlleles[0] + 'X' + dadXAllele, 'X' + momAlleles[0] + 'Y'],
-              ['X' + momAlleles[1] + 'X' + dadXAllele, 'X' + momAlleles[1] + 'Y']
-            ];
-          } else {
-            // Normalize each heterozygote to dominant-allele-first (uppercase-first) so
-            // 'tT' and 'Tt' count as ONE genotype. Without this, Tt × Tt renders a wrong
-            // 1:1:1:1 genotype ratio instead of the correct 1:2:1 (the dihybrid grid below
-            // already normalizes). Sex-linked genotypes are multi-char (XCXC / XCY) and are
-            // handled in the branch above, so this only touches 2-char autosomal genotypes.
-            var normGeno = function(g) { return (g.length === 2 && g[0] > g[1]) ? g[1] + g[0] : g; };
-            grid = [
-              [normGeno(parent1[0] + parent2[0]), normGeno(parent1[0] + parent2[1])],
-              [normGeno(parent1[1] + parent2[0]), normGeno(parent1[1] + parent2[1])]
-            ];
-          }
-
-          // Mode-aware phenotype function
-          var phenotype;
-          var _isABO = false;
-          if (inheritMode === 'incomplete') {
-            phenotype = function(g) {
-              if (isSexLinked) return 'Dominant';
-              var upper = g[0].toUpperCase();
-              if (g[0] === g[1] && g[0] === upper) return 'Dominant';
-              if (g[0] === g[1]) return 'Recessive';
-              return 'Blended';
-            };
-          } else if (inheritMode === 'codominant') {
-            var _coAll = [parent1[0], parent1[1], parent2[0], parent2[1]];
-            _isABO = !isSexLinked && _coAll.every(function(a) { return a === 'A' || a === 'B' || a === 'i'; });
-            var _coUp = _coAll.filter(function(a) { return a === a.toUpperCase() && a !== 'Y'; });
-            var _coDistinct = _coUp.filter(function(a, i) { return _coUp.indexOf(a) === i; }).sort();
-            var coDomAllele = _coDistinct[0], coRecAllele = _coDistinct[1];
-            phenotype = function(g) {
-              if (isSexLinked) return 'Dominant';
-              if (_isABO) {
-                var hasA = g[0] === 'A' || g[1] === 'A';
-                var hasB = g[0] === 'B' || g[1] === 'B';
-                if (hasA && hasB) return 'Codominant';
-                if (hasA) return 'Dominant';
-                if (hasB) return 'Recessive';
-                return 'Null';
-              }
-              if (_coDistinct.length >= 2) {
-                // true codominance between two expressed alleles (e.g. M/N); lowercase is null
-                var up0 = g[0] === g[0].toUpperCase(), up1 = g[1] === g[1].toUpperCase();
-                var hasD = (up0 && g[0] === coDomAllele) || (up1 && g[1] === coDomAllele);
-                var hasR = (up0 && g[0] === coRecAllele) || (up1 && g[1] === coRecAllele);
-                if (hasD && hasR) return 'Codominant';
-                if (hasD) return 'Dominant';
-                if (hasR) return 'Recessive';
-                return 'Null';
-              }
-              // single codominant allele over a recessive one (Roan): heterozygote = the blend
-              var upper = g[0].toUpperCase();
-              if (g[0] === g[1] && g[0] === upper) return 'Dominant';
-              if (g[0] === g[1]) return 'Recessive';
-              return 'Codominant';
-            };
-          } else if (isSexLinked) {
-            phenotype = function(g) {
-              if (g.indexOf('Y') !== -1) {
-                var xA = g.replace('Y', '').replace('X', '');
-                return xA === xA.toUpperCase() ? 'Dominant' : 'Recessive';
-              }
-              var alleles = g.split('X').filter(Boolean);
-              var hasDom = false;
-              for (var i = 0; i < alleles.length; i++) {
-                if (alleles[i] === alleles[i].toUpperCase()) { hasDom = true; break; }
-              }
-              return hasDom ? 'Dominant' : 'Recessive';
-            };
-          } else {
-            phenotype = function(g) { return g.indexOf(g[0].toUpperCase()) !== -1 ? 'Dominant' : 'Recessive'; };
-          }
+          // The square and the phenotype rule are shared with the quiz and trait pictures (file scope).
+          grid = punMonoGrid(inheritMode, parent1, parent2);
+          var _rule = punPhenotypeRule(inheritMode, parent1, parent2);
+          var phenotype = _rule.phenotype;
+          var _isABO = _rule.isABO;
 
           var flatGrid = grid[0].concat(grid[1]);
           var counts = {};
@@ -1816,6 +2621,103 @@ window.StemLab = window.StemLab || {
             return 'Assuming equal gamete frequencies, each square is equally likely. The color mix turns the four squares into phenotype probabilities.';
           })();
 
+          // ── Cross picture + chance model (2026-11-29). Built only from grid + phenotype() above. ──
+          var classLabel = function(p) { return p === 'Dominant' ? displayDomLabel : p === 'Recessive' ? displayRecLabel : p === 'Null' ? displayNullLabel : displayBlendLabel; };
+          var traitLook = punTraitLook(inheritMode, activePreset, _isABO);
+          var sexInfo = function(g) {
+            var isSon = g.indexOf('Y') !== -1;
+            var xs = isSon ? [] : g.split('X').filter(Boolean);
+            var p = phenotype(g);
+            var carrier = xs.length === 2 && xs[0] !== xs[1] && p !== 'Recessive';
+            return { son: isSon, carrier: carrier, status: p === 'Recessive' ? 'affected' : carrier ? 'carrier' : 'unaffected' };
+          };
+          var lookFor = function(g) {
+            var p = phenotype(g);
+            if (!isSexLinked) return Object.assign({}, traitLook, { cls: p });
+            var info = sexInfo(g);
+            return Object.assign({}, traitLook, { cls: p, sex: info.son ? 'M' : 'F', carrier: info.carrier });
+          };
+          var cellLines = function(g) {
+            if (isSexLinked) { var info = sexInfo(g); return [info.son ? 'Son' : 'Daughter', info.status]; }
+            return punSplitLabel(classLabel(phenotype(g)), 14);
+          };
+          var cellTint = function(g) { var p = phenotype(g); return p === 'Dominant' ? '#ecfdf5' : p === 'Recessive' ? '#fffbeb' : p === 'Blended' ? '#fdf2f8' : p === 'Null' ? '#f0f9ff' : '#f5f3ff'; };
+          var stageParent = function(title, alleles, chroms, father) {
+            var g = !isSexLinked ? String(alleles[0]) + String(alleles[1]) : (father ? 'X' + alleles[0] + 'Y' : 'X' + alleles[0] + 'X' + alleles[1]);
+            return { title: title, geno: g, chroms: chroms.map(String), look: lookFor(g), label: isSexLinked ? sexInfo(g).status : classLabel(phenotype(g)) };
+          };
+          var stageModel = {
+            hc: isContrastNow, t: __alloT, replay: stageReplayState[0],
+            note: traitLook.kind === 'sex' ? __alloT('stem.punnett.viz_stage_key_sex', 'Key: square = son (XY), circle = daughter (XX). Filled = affected. Half filled = carrier.')
+              : traitLook.kind === 'blood' ? __alloT('stem.punnett.viz_stage_key_blood', 'Key: each picture is a red blood cell. Triangles = A markers. Squares = B markers. No markers = type O.')
+              : null,
+            onReplay: function() {
+              stageReplayState[1](stageReplayState[0] + 1);
+              if (announceToSR) announceToSR(__alloT('stem.punnett.viz_stage_replay_said', 'Each parent makes gametes. One gamete from each parent joins to fill each square.'));
+            },
+            p1: stageParent(isSexLinked ? 'Mother (XX)' : 'Parent 1', parent1, parent1Gametes, false),
+            p2: stageParent(isSexLinked ? 'Father (XY)' : 'Parent 2', parent2, parent2Gametes, true),
+            cells: flatGrid.map(function(g, i) {
+              return { a1: String(parent1Gametes[Math.floor(i / 2)]), a2: String(parent2Gametes[i % 2]), geno: g, look: lookFor(g), lines: cellLines(g), tint: cellTint(g) };
+            }),
+            steps: isSexLinked ? [
+              __alloT('stem.punnett.viz_stage_x1', 'The mother has two X chromosomes. The father has one X and one Y.'),
+              __alloT('stem.punnett.viz_stage_x2', 'Each egg gets one of the mother\'s X chromosomes. Each sperm gets the father\'s X or his Y.'),
+              __alloT('stem.punnett.viz_stage_x3', 'An egg and a sperm join. X with X makes a daughter. X with Y makes a son.')
+            ] : [
+              __alloT('stem.punnett.viz_stage_s1', 'Each parent carries two alleles of this gene, one on each chromosome of a pair.'),
+              __alloT('stem.punnett.viz_stage_s2', 'The pair separates. Each gamete (egg or sperm) gets just one allele.'),
+              __alloT('stem.punnett.viz_stage_s3', 'One gamete from each parent joins. Each square is one way that can happen, with the offspring it makes.')
+            ]
+          };
+          // One chance panel builder for the 2x2 and the 4x4 square. cfg.cellIds[i] names the class of square i.
+          var buildSim = function(cfg) {
+            var st = punSimNormalize(d[cfg.stateKey], cfg.crossKey, cfg.batch);
+            var cellCount = cfg.cellIds.length;
+            var draws = st.locked ? punDrawCells(st.seed, st.n, cellCount) : [];
+            var rows = punSimRows(cfg.cellIds, cfg.order, draws);
+            var prevRows = punSimRows(cfg.cellIds, cfg.order, draws.slice(0, st.prev));
+            var firstRows = punSimRows(cfg.cellIds, cfg.order, draws.slice(0, cfg.batch));
+            var target = punSimTarget(rows);
+            rows.forEach(function(row, i) { row.label = row.id; row.look = cfg.lookOf(row.id); row.prevSeen = prevRows[i].seen; });
+            var save = function(next) { upd(cfg.stateKey, Object.assign({}, st, next)); };
+            var summaryOf = function(list, n) { return n + ' offspring: ' + list.map(function(row) { return row.seen + ' ' + row.id; }).join(', ') + '.'; };
+            var grow = function(seed, total, prev) {
+              save({ seed: seed, n: total, prev: prev, locked: true });
+              if (announceToSR) announceToSR(summaryOf(punSimRows(cfg.cellIds, cfg.order, punDrawCells(seed, total, cellCount)), total));
+            };
+            return {
+              id: cfg.id, hc: isContrastNow, t: __alloT, fill: __alloAriaFill, title: cfg.title, intro: cfg.intro, batch: cfg.batch,
+              state: st, rows: rows, target: { id: target.id, label: target.id },
+              firstBatchSeen: (firstRows.filter(function(row) { return row.id === target.id; })[0] || { seen: 0 }).seen,
+              summary: summaryOf(rows, st.n),
+              onGuess: function(v) { save({ guess: Math.max(0, Math.min(cfg.batch, v)) }); },
+              onLock: function() { grow(1 + Math.floor(Math.random() * 2147483645), cfg.batch, 0); },
+              onGrow: function(k) { grow(st.seed, Math.min(PUN_SIM_MAX, st.n + k), st.n); },
+              onReset: function() {
+                save({ seed: 1, n: 0, prev: 0, locked: false });
+                if (announceToSR) announceToSR(__alloT('stem.punnett.viz_sim_cleared', 'Cleared. Make a new guess.'));
+              }
+            };
+          };
+          var simClassOf = function(g) {
+            if (isSexLinked) { var info = sexInfo(g); return (info.son ? 'Son' : 'Daughter') + ' - ' + info.status; }
+            return classLabel(phenotype(g));
+          };
+          var simLooks = {};
+          flatGrid.forEach(function(g) { var id = simClassOf(g); if (!simLooks[id]) simLooks[id] = lookFor(g); });
+          var crossSim = buildSim({
+            id: 'sim-cross', stateKey: '_simCross', batch: 20,
+            crossKey: inheritMode + '|' + parent1.join(',') + '|' + parent2.join(','),
+            cellIds: flatGrid.map(simClassOf),
+            order: isSexLinked
+              ? ['Daughter - unaffected', 'Daughter - carrier', 'Daughter - affected', 'Son - unaffected', 'Son - affected']
+              : [displayDomLabel, displayBlendLabel, displayRecLabel, displayNullLabel],
+            lookOf: function(id) { return simLooks[id]; },
+            title: __alloT('stem.punnett.viz_sim_title', 'Grow offspring by chance'),
+            intro: __alloT('stem.punnett.viz_sim_intro', 'The square shows what is likely. Each real offspring is one square, picked by chance. Will 20 offspring match the square exactly?')
+          });
+
           // ═══════════════════════════════════════
           // DIHYBRID CROSS LOGIC
           // ═══════════════════════════════════════
@@ -1831,49 +2733,13 @@ window.StemLab = window.StemLab || {
           var diParent2Gene2 = Array.isArray(d._diP2G2) ? d._diP2G2 : ['B', 'b'];
           var diPreset = (d._diPreset && typeof d._diPreset === 'object') ? d._diPreset : null;
 
-          // Generate gametes for dihybrid: each parent produces 4 gamete types
-          var diGametes1 = [
-            diParent1Gene1[0] + diParent1Gene2[0],
-            diParent1Gene1[0] + diParent1Gene2[1],
-            diParent1Gene1[1] + diParent1Gene2[0],
-            diParent1Gene1[1] + diParent1Gene2[1]
-          ];
-          var diGametes2 = [
-            diParent2Gene1[0] + diParent2Gene2[0],
-            diParent2Gene1[0] + diParent2Gene2[1],
-            diParent2Gene1[1] + diParent2Gene2[0],
-            diParent2Gene1[1] + diParent2Gene2[1]
-          ];
-
-          // Build 4x4 dihybrid grid
-          var diGrid = [];
-          var diFlatGrid = [];
-          for (var dr = 0; dr < 4; dr++) {
-            diGrid[dr] = [];
-            for (var dc = 0; dc < 4; dc++) {
-              var g1a = diGametes1[dr][0]; // gene1 allele from parent1
-              var g1b = diGametes2[dc][0]; // gene1 allele from parent2
-              var g2a = diGametes1[dr][1]; // gene2 allele from parent1
-              var g2b = diGametes2[dc][1]; // gene2 allele from parent2
-              // Sort each gene pair: uppercase first
-              var pair1 = g1a <= g1b ? g1a + g1b : g1b + g1a;
-              var pair2 = g2a <= g2b ? g2a + g2b : g2b + g2a;
-              var cellGeno = pair1 + pair2;
-              diGrid[dr][dc] = cellGeno;
-              diFlatGrid.push(cellGeno);
-            }
-          }
-
-          // Dihybrid phenotype: check each gene pair for dominance
-          var diPhenotype = function(geno) {
-            // geno is 4 chars: gene1allele1 + gene1allele2 + gene2allele1 + gene2allele2
-            var hasG1Dom = geno[0] !== geno[0].toLowerCase() || geno[1] !== geno[1].toLowerCase();
-            var hasG2Dom = geno[2] !== geno[2].toLowerCase() || geno[3] !== geno[3].toLowerCase();
-            if (hasG1Dom && hasG2Dom) return 'DomDom';
-            if (hasG1Dom && !hasG2Dom) return 'DomRec';
-            if (!hasG1Dom && hasG2Dom) return 'RecDom';
-            return 'RecRec';
-          };
+          // Gametes, the 4x4 square and its phenotype rule come from the shared helpers (file scope).
+          var _diCross = punDiCross(diParent1Gene1, diParent1Gene2, diParent2Gene1, diParent2Gene2);
+          var diGametes1 = _diCross.gametes1;
+          var diGametes2 = _diCross.gametes2;
+          var diGrid = _diCross.grid;
+          var diFlatGrid = _diCross.flat;
+          var diPhenotype = punDiPhenotype;
 
           // Count dihybrid phenotype classes
           var diPhenoCounts = { DomDom: 0, DomRec: 0, RecDom: 0, RecRec: 0 };
@@ -1899,6 +2765,30 @@ window.StemLab = window.StemLab || {
             if (p === 'RecDom') return dp.recLabel1 + ' + ' + dp.domLabel2;
             return dp.recLabel1 + ' + ' + dp.recLabel2;
           };
+
+          // ── Dihybrid pictures (2026-11-29): shape = gene 1, fill = gene 2, from diPhenotype(). ──
+          var diLook = function(p) { return { kind: 'duo', cls: p, t1dom: p.indexOf('Dom') === 0, t2dom: p.slice(3) === 'Dom' }; };
+          var diClassKeys = ['DomDom', 'DomRec', 'RecDom', 'RecRec'];
+          var diLooksByLabel = {};
+          diClassKeys.forEach(function(key) { diLooksByLabel[diPhenoLabel(key)] = diLook(key); });
+          var diGamModel = {
+            hc: isContrastNow, t: __alloT,
+            p1: { title: 'Parent 1', geno: diParent1Gene1.join('') + diParent1Gene2.join(''), g1: diParent1Gene1.map(String), g2: diParent1Gene2.map(String), gametes: diGametes1 },
+            p2: { title: 'Parent 2', geno: diParent2Gene1.join('') + diParent2Gene2.join(''), g1: diParent2Gene1.map(String), g2: diParent2Gene2.map(String), gametes: diGametes2 }
+          };
+          var diSim = buildSim({
+            id: 'sim-di', stateKey: '_simDi', batch: 16,
+            crossKey: 'di|' + [diParent1Gene1, diParent1Gene2, diParent2Gene1, diParent2Gene2].map(function(pair) { return pair.join(','); }).join('|') + '|' + (diPreset && diPreset.label ? diPreset.label : ''),
+            cellIds: diFlatGrid.map(function(g) { return diPhenoLabel(diPhenotype(g)); }),
+            order: diClassKeys.map(diPhenoLabel),
+            lookOf: function(id) { return diLooksByLabel[id]; },
+            title: __alloT('stem.punnett.viz_sim_di_title', 'Grow 16 offspring by chance'),
+            intro: __alloT('stem.punnett.viz_sim_di_intro', 'The 16 squares are equally likely in this model. Real offspring are picked by chance, so 16 of them will not always land 9, 3, 3 and 1.')
+          });
+          // Sorted population picture (2026-11-29): whole individuals at the frequency the cards show.
+          var popSampleN = Math.max(0, Math.min(100, Math.floor(Number(d.popSize) || 200)));
+          var popSampleP = (function() { var hist = d.popHistory; var v = (Array.isArray(hist) && hist.length) ? hist[hist.length - 1] : ((typeof d.popFreqA === 'number' && isFinite(d.popFreqA)) ? d.popFreqA : 0.5); return (typeof v === 'number' && isFinite(v)) ? v : 0.5; })();
+          var popWaffle = punPopWaffle(h, { hc: isContrastNow, p: popSampleP, n: popSampleN });
 
           // ═══════════════════════════════════════
           // POPULATION GENETICS (Hardy-Weinberg)
@@ -2080,6 +2970,28 @@ window.StemLab = window.StemLab || {
               if (aa === 'Stop') break;
             }
             return { codons: codons, aminos: aminos };
+          };
+
+          // ── Translation stepper (2026-11-29). Reads the SAME translate() result the chain below shows. ──
+          var trClean = dnaSeq.toUpperCase().replace(/[^ATCG]/g, '');
+          var trResult = translate(transcribe(dnaSeq));
+          var trCount = trResult.codons.length;
+          var trView = trViewState[0].key === trClean ? trViewState[0] : { key: trClean, step: trCount, playing: false };
+          var setTrView = function(patch) { trViewState[1](Object.assign({}, trView, patch, { key: trClean })); };
+          React.useEffect(function() {
+            if (!trView.playing) return undefined;
+            var reduce = false;
+            try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+            if (subtool !== 'dna2protein') { setTrView({ playing: false }); return undefined; }
+            if (reduce || trView.step >= trCount) { setTrView({ step: trCount, playing: false }); return undefined; }
+            var timer = setTimeout(function() { setTrView({ step: trView.step + 1 }); }, 1100);
+            return function() { clearTimeout(timer); };
+          }, [trView.playing, trView.step, trView.key, subtool]);
+          var trModel = {
+            hc: isContrastNow, t: __alloT, fill: __alloAriaFill, dna: trClean, codons: trResult.codons, aminos: trResult.aminos,
+            cats: AMINO_CAT, inks: AMINO_INK, full: AMINO_FULL, step: Math.max(0, Math.min(trCount, trView.step)), playing: !!trView.playing,
+            onStep: function(next) { setTrView({ step: Math.max(0, Math.min(trCount, next)), playing: false }); },
+            onPlay: function() { if (trView.playing) setTrView({ playing: false }); else setTrView({ step: 0, playing: true }); }
           };
 
           // ═══════════════════════════════════════
@@ -2592,6 +3504,8 @@ window.StemLab = window.StemLab || {
                 )
               ),
 
+              punCrossStage(h, stageModel),
+
               h('section', {
                 'data-punnett-cross-focus': 'true',
                 'aria-labelledby': 'punnett-cross-focus-title',
@@ -2639,178 +3553,11 @@ window.StemLab = window.StemLab || {
                 )
               ),
 
-              // Live Chromosome Segregation & Genotype Ratio Visual Stage SVG
-              (function() {
-                var p1a = parent1Gametes[0] || parent1[0] || 'A', p1b = parent1Gametes[1] || parent1[1] || 'a';
-                var p2a = parent2Gametes[0] || parent2[0] || 'A', p2b = parent2Gametes[1] || parent2[1] || 'a';
-                var gKeys = countKeys.slice(0, 4);
-                var segColors = isContrastNow
-                  ? ['#00ff00', '#ffff00', '#00ff00', '#ffff00']
-                  : ['#7c3aed', '#2563eb', '#059669', '#d97706'];
-                var barX = 186;
-                var totalBarW = 160;
-                return h('div', {
-                  className: 'mb-3 rounded-xl border p-3 shadow-sm',
-                  style: {
-                    background: isContrastNow ? '#000000' : '#ffffff',
-                    borderColor: isContrastNow ? '#ffff00' : '#ddd6fe'
-                  }
-                },
-                  h('div', { className: 'flex items-center justify-between gap-2 flex-wrap mb-1.5' },
-                    h('span', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: isContrastNow ? '#ffff00' : '#6d28d9' } }, __alloT('stem.punnett.segregation_diagram', 'Meiosis Allele Segregation & Offspring Proportions')),
-                    h('span', { className: 'text-[0.6875rem] font-mono font-bold', style: { color: isContrastNow ? '#00ff00' : '#475569' } }, (isSexLinked ? parent1Gametes.join('/') : parent1.join('')) + ' \u00D7 ' + (isSexLinked ? parent2Gametes.join('/') : parent2.join('')))
-                  ),
-                  h('svg', {
-                    viewBox: '0 0 360 98',
-                    width: '100%',
-                    role: 'img',
-                    'aria-label': __alloT('stem.punnett.segregation_svg_aria', 'Chromatid allele segregation and proportional offspring genotype diagram')
-                  },
-                    !isContrastNow && h('defs', null,
-                      h('linearGradient', { id: 'pun-seg-well', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                        h('stop', { offset: '0%', stopColor: isDarkNow ? '#0f172a' : '#f8fafc' }),
-                        h('stop', { offset: '100%', stopColor: isDarkNow ? '#1e293b' : '#f1f5f9' })
-                      ),
-                      h('linearGradient', { id: 'pun-chr-p1', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-                        h('stop', { offset: '0%', stopColor: '#c4b5fd' }),
-                        h('stop', { offset: '38%', stopColor: '#f5f3ff' }),
-                        h('stop', { offset: '100%', stopColor: '#a78bfa' })
-                      ),
-                      h('linearGradient', { id: 'pun-chr-p2', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-                        h('stop', { offset: '0%', stopColor: '#93c5fd' }),
-                        h('stop', { offset: '38%', stopColor: '#eff6ff' }),
-                        h('stop', { offset: '100%', stopColor: '#60a5fa' })
-                      ),
-                      h('linearGradient', { id: 'pun-bar-gloss', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                        h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: 0.36 }),
-                        h('stop', { offset: '52%', stopColor: '#ffffff', stopOpacity: 0.04 }),
-                        h('stop', { offset: '100%', stopColor: '#000000', stopOpacity: 0.14 })
-                      ),
-                      h('linearGradient', { id: 'pun-bevel-sweep', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-                        h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: 0 }),
-                        h('stop', { offset: '50%', stopColor: '#ffffff', stopOpacity: 0.56 }),
-                        h('stop', { offset: '100%', stopColor: '#ffffff', stopOpacity: 0 })
-                      ),
-                      h('clipPath', { id: 'pun-bar-clip' },
-                        h('rect', { x: 186, y: 32, width: totalBarW, height: 26, rx: 5 })
-                      )
-                    ),
-                    // Left: Recessed laboratory genetics well for Parent 1 & Parent 2 Chromatid Pairs
-                    h('rect', { x: 8, y: 8, width: 162, height: 82, rx: 10, fill: isContrastNow ? '#000000' : 'url(#pun-seg-well)', stroke: isContrastNow ? '#ffff00' : (isDarkNow ? '#334155' : '#cbd5e1'), strokeWidth: 1.4 }),
-                    h('text', { x: 89, y: 22, textAnchor: 'middle', fontSize: 9, fontWeight: 800, fill: isContrastNow ? '#ffff00' : (isDarkNow ? '#cbd5e1' : '#475569') }, 'GAMETE SEGREGATION'),
-                    // Parent 1 specular 3D-shaded paired chromosomes with pulsing gene-locus bands
-                    [
-                      { x: 24, lbl: p1a }, { x: 52, lbl: p1b }
-                    ].map(function(ch, ci) {
-                      return h('g', { key: 'p1c-' + ci },
-                        !isContrastNow && h('rect', { x: ch.x + 1, y: 32, width: 22, height: 48, rx: 11, fill: '#7c3aed', opacity: 0.16 }),
-                        h('rect', { x: ch.x, y: 30, width: 22, height: 48, rx: 11, fill: isContrastNow ? '#000000' : 'url(#pun-chr-p1)', stroke: isContrastNow ? '#00ff00' : '#7c3aed', strokeWidth: 2 }),
-                        // Pulsing gene-locus band & centromere waist
-                        !isContrastNow && h('rect', { x: ch.x + 2, y: 51, width: 18, height: 6, rx: 3, fill: '#7c3aed', opacity: 0.25, className: 'pun-locus-pulse pun-motion-deco', style: { animationDelay: (ci * 0.5) + 's' } }),
-                        h('line', { x1: ch.x + 2, y1: 54, x2: ch.x + 20, y2: 54, stroke: isContrastNow ? '#00ff00' : '#7c3aed', strokeWidth: 3, strokeLinecap: 'round' }),
-                        !isContrastNow && h('line', { x1: ch.x + 5, y1: 35, x2: ch.x + 5, y2: 73, stroke: '#ffffff', strokeWidth: 1.4, strokeLinecap: 'round', opacity: 0.55 }),
-                        h('text', { x: ch.x + 11, y: 47, textAnchor: 'middle', fontSize: 10, fontWeight: 900, fill: isContrastNow ? '#00ff00' : '#4c1d95' }, ch.lbl)
-                      );
-                    }),
-                    // Cross multiplier symbol
-                    h('text', { x: 89, y: 58, textAnchor: 'middle', fontSize: 14, fontWeight: 900, fill: isContrastNow ? '#ffff00' : '#64748b' }, '\u00D7'),
-                    // Parent 2 specular 3D-shaded paired chromosomes with pulsing gene-locus bands
-                    [
-                      { x: 104, lbl: p2a }, { x: 132, lbl: p2b }
-                    ].map(function(ch, ci) {
-                      return h('g', { key: 'p2c-' + ci },
-                        !isContrastNow && h('rect', { x: ch.x + 1, y: 32, width: 22, height: 48, rx: 11, fill: '#2563eb', opacity: 0.16 }),
-                        h('rect', { x: ch.x, y: 30, width: 22, height: 48, rx: 11, fill: isContrastNow ? '#000000' : 'url(#pun-chr-p2)', stroke: isContrastNow ? '#ffff00' : '#2563eb', strokeWidth: 2 }),
-                        !isContrastNow && h('rect', { x: ch.x + 2, y: 51, width: 18, height: 6, rx: 3, fill: '#2563eb', opacity: 0.25, className: 'pun-locus-pulse pun-motion-deco', style: { animationDelay: (0.25 + ci * 0.5) + 's' } }),
-                        h('line', { x1: ch.x + 2, y1: 54, x2: ch.x + 20, y2: 54, stroke: isContrastNow ? '#ffff00' : '#2563eb', strokeWidth: 3, strokeLinecap: 'round' }),
-                        !isContrastNow && h('line', { x1: ch.x + 5, y1: 35, x2: ch.x + 5, y2: 73, stroke: '#ffffff', strokeWidth: 1.4, strokeLinecap: 'round', opacity: 0.55 }),
-                        h('text', { x: ch.x + 11, y: 47, textAnchor: 'middle', fontSize: 10, fontWeight: 900, fill: isContrastNow ? '#ffff00' : '#1e3a8a' }, ch.lbl)
-                      );
-                    }),
-                    // Flowing parental gamete-to-offspring connector dashes bridging meiosis -> offspring ratios
-                    !isContrastNow && h('g', { fill: 'none', strokeWidth: 1.4, strokeDasharray: '4 3', strokeLinecap: 'round', className: 'pun-gamete-flow pun-motion-deco' },
-                      h('path', { d: 'M 74 54 C 118 24, 154 28, 185 39', stroke: '#7c3aed', opacity: 0.55 }),
-                      h('path', { d: 'M 154 54 C 166 54, 174 50, 185 48', stroke: '#2563eb', opacity: 0.65 })
-                    ),
-                    // Right: Recessed stage + Glossy Beveled Proportional Offspring Genotype Bar
-                    h('rect', { x: 178, y: 8, width: 174, height: 82, rx: 10, fill: isContrastNow ? '#000000' : 'url(#pun-seg-well)', stroke: isContrastNow ? '#ffff00' : (isDarkNow ? '#334155' : '#cbd5e1'), strokeWidth: 1.4 }),
-                    h('text', { x: 265, y: 22, textAnchor: 'middle', fontSize: 9, fontWeight: 800, fill: isContrastNow ? '#ffff00' : (isDarkNow ? '#cbd5e1' : '#475569') }, 'OFFSPRING GENOTYPE MIX'),
-                    gKeys.map(function(gk, gi) {
-                      var w = Math.round((counts[gk] / 4) * totalBarW);
-                      var segW = Math.max(8, w - 2);
-                      var seg = h('g', { key: 'gs' + gk },
-                        !isContrastNow && h('rect', { x: barX, y: 34, width: segW, height: 26, rx: 5, fill: segColors[gi % segColors.length], opacity: 0.2 }),
-                        h('rect', { x: barX, y: 32, width: segW, height: 26, rx: 5, fill: segColors[gi % segColors.length], stroke: isContrastNow ? '#000000' : '#ffffff', strokeWidth: 1.5 }),
-                        !isContrastNow && h('rect', { x: barX + 1, y: 33, width: Math.max(4, segW - 2), height: 24, rx: 4, fill: 'url(#pun-bar-gloss)' }),
-                        !isContrastNow && segW >= 14 && h('line', { x1: barX + 4, y1: 34.5, x2: barX + segW - 4, y2: 34.5, stroke: '#ffffff', strokeWidth: 1.1, strokeLinecap: 'round', opacity: 0.6, className: 'pun-bar-shimmer pun-motion-deco' }),
-                        h('text', { x: barX + w / 2 - 1, y: 49, textAnchor: 'middle', fontSize: 10, fontWeight: 900, fill: isContrastNow ? '#000000' : '#ffffff' }, gk)
-                      );
-                      barX += w;
-                      return seg;
-                    }),
-                    // Clipped diagonal bevel glint sweep across offspring genotype ratio bar
-                    !isContrastNow && h('g', { clipPath: 'url(#pun-bar-clip)', className: 'pun-motion-deco' },
-                      h('rect', { x: 186, y: 30, width: 28, height: 30, fill: 'url(#pun-bevel-sweep)', className: 'pun-bevel-glint' })
-                    ),
-                    // Compact genotype ratio labels + pulsing highlight beacons beneath bar
-                    gKeys.map(function(gk, gi) {
-                      var lx = 192 + gi * Math.floor(156 / Math.max(1, gKeys.length));
-                      var col = segColors[gi % segColors.length];
-                      return h('g', { key: 'gl' + gk },
-                        !isContrastNow && h('circle', { cx: lx - 5, cy: 73, r: 3.6, fill: col, opacity: 0.24, className: 'pun-beacon pun-motion-deco', style: { animationDelay: (gi * 0.55) + 's' } }),
-                        !isContrastNow && h('circle', { cx: lx - 5, cy: 73, r: 1.8, fill: col }),
-                        h('text', { x: lx, y: 76, fontSize: 8.5, fontWeight: 800, fill: isContrastNow ? '#ffff00' : col }, gk + ':' + (counts[gk] * 25) + '%')
-                      );
-                    })
-                  )
-                );
-              })(),
-
-              // Punnett Grid
-              h('div', { className: 'punnett-grid-shell', role: 'region', tabIndex: 0, 'aria-label': __alloT('stem.punnett.a11y_punnett_square_results_scroll_horizontally_on_s', 'Punnett square results; scroll horizontally on small screens') },
-                h('table', { className: 'border-collapse' },
-                  h('caption', { className: 'sr-only' },
-                    (isSexLinked ? 'X-linked' : modeInfo.label) + ' Punnett square for ' +
-                    (isSexLinked ? 'mother X' + parent1.join(' X') + ' and father X' + parent2[0] + 'Y' : parent1.join('') + ' by ' + parent2.join('')) +
-                    '. Parent 1 gametes label rows and Parent 2 gametes label columns.'
-                  ), h('thead', null, h('tr', null,
-                    h('th', { scope: 'col', className: 'w-16 h-16' }, h('span', { className: 'sr-only' }, 'Parent 1 gametes down rows; Parent 2 gametes across columns')),
-                    isSexLinked
-                      ? [h('th', { scope: 'col', key: 0, className: 'w-16 h-16 text-center text-lg font-bold text-blue-600 bg-blue-50 border border-blue-200' }, 'X' + parent2[0]), h('th', { scope: 'col', key: 1, className: 'w-16 h-16 text-center text-lg font-bold text-slate-600 bg-slate-100 border border-slate-400' }, 'Y')]
-                      : parent2.map(function(a, i) { return h('th', { scope: 'col', key: i, className: 'w-16 h-16 text-center text-lg font-bold text-blue-600 bg-blue-50 border border-blue-200' }, a); })
-                  )),
-                  h('tbody', null, parent1.map(function(a, r) {
-                    var rowLabel = isSexLinked ? 'X' + a : a;
-                    return h('tr', { key: r },
-                      h('th', { scope: 'row', className: 'w-16 h-16 text-center text-lg font-bold text-violet-600 bg-violet-50 border border-violet-200' }, rowLabel),
-                      grid[r].map(function(g, c) {
-                        var p = phenotype(g);
-                        var pc = phenoColor(p);
-                        var femaleAlleles = isSexLinked && g.indexOf('Y') === -1 ? g.split('X').filter(Boolean) : [];
-                        var isCarrierDaughter = femaleAlleles.length === 2 && femaleAlleles[0] !== femaleAlleles[1] && p !== 'Recessive';
-                        var cellLabel = isSexLinked
-                          ? (g.indexOf('Y') !== -1 ? 'Son' : 'Daughter') + ' - ' + (p === 'Recessive' ? 'affected' : isCarrierDaughter ? 'carrier' : 'unaffected')
-                          : p === 'Blended' ? 'Intermediate phenotype'
-                            : p === 'Codominant' ? 'Codominant phenotype'
-                              : g[0] === g[1] ? (p === 'Dominant' ? 'Homozygous dominant' : 'Homozygous recessive') : 'Heterozygous';
-                        var cellEmoji = activePreset ? (p === 'Blended' || p === 'Codominant' ? (activePreset.blendEmoji || activePreset.domEmoji) : (p === 'Dominant' ? activePreset.domEmoji : activePreset.recEmoji)) : null;
-                        return h('td', {
-                          key: c,
-                          className: 'punnett-cell w-16 h-16 text-center border border-slate-400 relative transition-colors motion-reduce:transition-none duration-300 ' + pc.bg,
-                          'aria-label': __alloAriaFill(__alloT('stem.punnett.a11y_with_genotype', '{value1} with {value2}: genotype {g}, {cellLabel}'), { value1: parent1Gametes[r], value2: parent2Gametes[c], g: g, cellLabel: cellLabel })
-                        },
-                          h('span', { className: 'text-lg font-bold ' + pc.text }, g),
-                          h('span', { className: 'block text-[0.625rem] leading-tight mt-1 ' + pc.sub }, cellLabel),
-                          cellEmoji && h('span', { className: 'text-[0.6875rem] absolute top-0.5 right-0.5', 'aria-hidden': 'true' }, cellEmoji)
-                        );
-                      })
-                    );
-                  }))
-                )
-              ),
+              // Chance: offspring drawn from the square above (replaces the old static segregation strip)
+              punSimPanel(h, crossSim),
 
               // Genotype ratios
-              h('div', { className: 'mt-4 bg-slate-50 rounded-lg p-3 text-center' },
+              h('div', { className: 'mt-1 bg-slate-50 rounded-lg p-3 text-center' },
                 h('p', { className: 'text-sm font-bold text-slate-600' }, genotypeRatioStr),
                 h('p', { className: 'text-xs text-slate-600 mt-1' },
                   (function() {
@@ -2826,6 +3573,49 @@ window.StemLab = window.StemLab || {
               // Secondary genotype analysis stays available without competing with the matrix.
               h('details', { className: 'punnett-disclosure mt-3 rounded-xl border border-violet-200 bg-violet-50 px-3' },
                 h('summary', null, '🔎 Analyze genotype detail'),
+                h('h4', { className: 'text-xs font-black text-slate-800 mb-2' }, __alloT('stem.punnett.viz_table_heading', 'The square as a table')),
+                h('div', { className: 'punnett-grid-shell', role: 'region', tabIndex: 0, 'aria-label': __alloT('stem.punnett.a11y_punnett_square_results_scroll_horizontally_on_s', 'Punnett square results; scroll horizontally on small screens') },
+                  h('table', { className: 'border-collapse' },
+                    h('caption', { className: 'sr-only' },
+                      (isSexLinked ? 'X-linked' : modeInfo.label) + ' Punnett square for ' +
+                      (isSexLinked ? 'mother X' + parent1.join(' X') + ' and father X' + parent2[0] + 'Y' : parent1.join('') + ' by ' + parent2.join('')) +
+                      '. Parent 1 gametes label rows and Parent 2 gametes label columns.'
+                    ), h('thead', null, h('tr', null,
+                      h('th', { scope: 'col', className: 'w-16 h-16' }, h('span', { className: 'sr-only' }, 'Parent 1 gametes down rows; Parent 2 gametes across columns')),
+                      isSexLinked
+                        ? [h('th', { scope: 'col', key: 0, className: 'w-16 h-16 text-center text-lg font-bold text-blue-600 bg-blue-50 border border-blue-200' }, 'X' + parent2[0]), h('th', { scope: 'col', key: 1, className: 'w-16 h-16 text-center text-lg font-bold text-slate-600 bg-slate-100 border border-slate-400' }, 'Y')]
+                        : parent2.map(function(a, i) { return h('th', { scope: 'col', key: i, className: 'w-16 h-16 text-center text-lg font-bold text-blue-600 bg-blue-50 border border-blue-200' }, a); })
+                    )),
+                    h('tbody', null, parent1.map(function(a, r) {
+                      var rowLabel = isSexLinked ? 'X' + a : a;
+                      return h('tr', { key: r },
+                        h('th', { scope: 'row', className: 'w-16 h-16 text-center text-lg font-bold text-violet-600 bg-violet-50 border border-violet-200' }, rowLabel),
+                        grid[r].map(function(g, c) {
+                          var p = phenotype(g);
+                          var pc = phenoColor(p);
+                          var femaleAlleles = isSexLinked && g.indexOf('Y') === -1 ? g.split('X').filter(Boolean) : [];
+                          var isCarrierDaughter = femaleAlleles.length === 2 && femaleAlleles[0] !== femaleAlleles[1] && p !== 'Recessive';
+                          var cellLabel = isSexLinked
+                            ? (g.indexOf('Y') !== -1 ? 'Son' : 'Daughter') + ' - ' + (p === 'Recessive' ? 'affected' : isCarrierDaughter ? 'carrier' : 'unaffected')
+                            : p === 'Blended' ? 'Intermediate phenotype'
+                              : p === 'Codominant' ? 'Codominant phenotype'
+                                : g[0] === g[1] ? (p === 'Dominant' ? 'Homozygous dominant' : 'Homozygous recessive') : 'Heterozygous';
+                          var cellEmoji = activePreset ? (p === 'Blended' || p === 'Codominant' ? (activePreset.blendEmoji || activePreset.domEmoji) : (p === 'Dominant' ? activePreset.domEmoji : activePreset.recEmoji)) : null;
+                          return h('td', {
+                            key: c,
+                            className: 'punnett-cell w-16 h-16 text-center border border-slate-400 relative transition-colors motion-reduce:transition-none duration-300 ' + pc.bg,
+                            'aria-label': __alloAriaFill(__alloT('stem.punnett.a11y_with_genotype', '{value1} with {value2}: genotype {g}, {cellLabel}'), { value1: parent1Gametes[r], value2: parent2Gametes[c], g: g, cellLabel: cellLabel })
+                          },
+                            h('span', { className: 'text-lg font-bold ' + pc.text }, g),
+                            h('span', { className: 'block text-[0.625rem] leading-tight mt-1 ' + pc.sub }, cellLabel),
+                            cellEmoji && h('span', { className: 'text-[0.6875rem] absolute top-0.5 right-0.5', 'aria-hidden': 'true' }, cellEmoji)
+                          );
+                        })
+                      );
+                    }))
+                  )
+                ),
+                h('div', { style: { height: 12 } }),
                 h('div', { className: 'punnett-result-cards pb-3' },
                   h('div', { className: 'rounded-xl border border-slate-200 bg-white p-3' },
                     h('h4', { className: 'text-xs font-black text-slate-800 mb-2' }, 'Genotype combinations'),
@@ -2887,24 +3677,6 @@ window.StemLab = window.StemLab || {
                       )
                 )
               ),
-              // Phenotype Visual
-              activePreset && h('div', { className: 'mt-3 bg-gradient-to-r from-violet-50 to-blue-50 rounded-xl border border-violet-200 p-3' },
-                h('p', { className: 'text-[0.6875rem] font-bold text-violet-600 uppercase tracking-wider mb-2' }, '\uD83D\uDC40 Offspring Phenotypes - ' + activePreset.trait),
-                h('div', { className: 'flex flex-wrap justify-center gap-2' },
-                  flatGrid.map(function(g, i) {
-                    var p = phenotype(g);
-                    var pc = phenoColor(p);
-                    var emoji = (p === 'Blended' || p === 'Codominant') ? (activePreset.blendEmoji || activePreset.domEmoji) : (p === 'Dominant' ? activePreset.domEmoji : activePreset.recEmoji);
-                    var label = (p === 'Blended' || p === 'Codominant') ? (activePreset.blendLabel || (inheritMode === 'incomplete' ? 'Intermediate' : 'Both expressed')) : (p === 'Dominant' ? activePreset.domLabel : activePreset.recLabel);
-                    return h('div', { key: i, className: 'text-center p-2 rounded-lg border-2 transition-all motion-reduce:transition-none ' + pc.bg + ' ' + pc.border, style: { minWidth: '60px' } },
-                      h('span', { className: 'text-2xl block mb-1' }, emoji),
-                      h('span', { className: 'text-[0.6875rem] font-bold block ' + pc.text }, g),
-                      h('span', { className: 'text-[0.6875rem] block ' + pc.sub }, label)
-                    );
-                  })
-                )
-              ),
-
               // Educational Callout
               !isDihybrid && h('p', { className: 'mt-3 text-xs text-slate-600 italic' + onHostInk },
                 (function() {
@@ -3061,6 +3833,8 @@ window.StemLab = window.StemLab || {
                     )
                   ),
 
+                  punDiGametes(h, diGamModel),
+
                   // 4x4 Punnett Grid
                   h('div', { className: 'punnett-grid-shell', role: 'region', tabIndex: 0, 'aria-label': __alloT('stem.punnett.a11y_four_by_four_dihybrid_punnett_square_scroll_hor', 'Four by four dihybrid Punnett square; scroll horizontally on small screens') },
                     h('table', { className: 'border-collapse' },
@@ -3086,7 +3860,7 @@ window.StemLab = window.StemLab || {
                             },
                               h('span', { className: 'text-[0.6875rem] font-bold block ' + dpc.text }, geno.substring(0, 2)),
                               h('span', { className: 'text-[0.6875rem] font-bold block ' + dpc.text }, geno.substring(2)),
-                              h('span', { className: 'text-[0.6875rem] block ' + dpc.sub }, diPhenoLabel(dp).split(' + ')[0])
+                              h('svg', { width: 18, height: 18, viewBox: '0 0 18 18', 'aria-hidden': 'true', style: { display: 'block', margin: '1px auto 0' } }, isContrastNow ? h('rect', { x: 0, y: 0, width: 18, height: 18, rx: 4, fill: '#000000' }) : null, punGlyph(h, 'g', diLook(dp), 9, 9, 7, isContrastNow))
                             );
                           })
                         );
@@ -3105,6 +3879,9 @@ window.StemLab = window.StemLab || {
                         { key: 'RecRec', color: 'red', icon: '\uD83D\uDD34' }
                       ].map(function(cat) {
                         return h('div', { key: cat.key, className: 'bg-' + cat.color + '-50 rounded-lg p-2 text-center border border-' + cat.color + '-200' },
+                          h('svg', { 'data-pn-di-group': cat.key, viewBox: '0 0 120 ' + (Math.max(1, Math.ceil(diPhenoCounts[cat.key] / 9)) * 15 + 2), width: '100%', 'aria-hidden': 'true', style: { display: 'block', maxWidth: 150, margin: '0 auto 2px' } },
+                            isContrastNow ? h('rect', { x: 0, y: 0, width: 120, height: Math.max(1, Math.ceil(diPhenoCounts[cat.key] / 9)) * 15 + 2, rx: 4, fill: '#000000' }) : null,
+                            (function() { var marks = []; for (var gi = 0; gi < diPhenoCounts[cat.key]; gi++) marks.push(punGlyph(h, 'g' + gi, diLook(cat.key), 7 + (gi % 9) * 13.25, 8 + Math.floor(gi / 9) * 15, 5.5, isContrastNow)); return marks; })()),
                           h('p', { className: 'text-lg font-bold text-' + cat.color + '-700' }, diPhenoCounts[cat.key] + '/16'),
                           h('p', { className: 'text-[0.6875rem] font-bold text-' + cat.color + '-700' }, diPhenoLabel(cat.key)),
                           h('p', { className: 'text-[0.6875rem] text-slate-600' }, (diPhenoCounts[cat.key] / 16 * 100).toFixed(1) + '%')
@@ -3118,6 +3895,14 @@ window.StemLab = window.StemLab || {
                         ? h('p', { className: 'mt-2 text-xs text-sky-700 font-bold text-center' }, '\uD83D\uDCA1 1:1:1:1 ratio! This is a dihybrid test cross (double heterozygote \u00D7 double recessive).')
                         : h('p', { className: 'mt-2 text-xs text-slate-600 italic text-center' }, '\uD83D\uDCA1 Try AaBb \u00D7 AaBb for the classic 9:3:3:1 ratio, or AaBb \u00D7 aabb for a 1:1:1:1 test cross.')
                   ),
+
+                  h('p', { 'data-pn-fig': 'di-legend', className: 'mt-2 text-xs text-slate-700' + onHostInk },
+                    __alloAriaFill(__alloT('stem.punnett.viz_di_legend', 'Picture key. {t1}: circle = {d1}, diamond = {r1}. {t2}: solid = {d2}, empty = {r2}.'), {
+                      t1: diPreset ? diPreset.t1name : 'Gene 1', d1: diPreset ? diPreset.domLabel1 : 'dominant', r1: diPreset ? diPreset.recLabel1 : 'recessive',
+                      t2: diPreset ? diPreset.t2name : 'Gene 2', d2: diPreset ? diPreset.domLabel2 : 'dominant', r2: diPreset ? diPreset.recLabel2 : 'recessive'
+                    })
+                  ),
+                  h('div', { className: 'mt-3' }, punSimPanel(h, diSim)),
 
                   // Dihybrid Quick Crosses
                   h('div', { className: 'mt-3 border-t border-slate-200 pt-3' },
@@ -3181,7 +3966,7 @@ window.StemLab = window.StemLab || {
                     className: 'punnett-touch-choice px-3 py-2 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none border ' +
                       (isActive ? 'bg-violet-700 text-white border-violet-700' : 'bg-white text-slate-700 border-slate-200 hover:border-violet-600'),
                     'aria-pressed': isActive
-                  }, ped.label);
+                  }, pedSolveMode ? __alloAriaFill(__alloT('stem.punnett.viz_ped_family', 'Family {n}'), { n: idx + 1 }) : ped.label);
                 })
               ),
 
@@ -3205,15 +3990,35 @@ window.StemLab = window.StemLab || {
                 h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wider mb-2' },
                   pedSolveMode ? '\uD83E\uDDE9 What inheritance pattern is this?' : currentPed.label + ' (' + currentPed.example + ')'
                 ),
-                h('svg', {
-                  viewBox: '0 0 380 280',
+                h('ul', { className: 'pun-ped-legend', 'data-pn-fig': 'ped-legend', 'aria-label': __alloT('stem.punnett.viz_ped_legend', 'Pedigree key') },
+                  [
+                    { key: 'sq', label: __alloT('stem.punnett.viz_ped_male', 'Square = male'), look: { kind: 'sex', sex: 'M', cls: 'Dominant' } },
+                    { key: 'ci', label: __alloT('stem.punnett.viz_ped_female', 'Circle = female'), look: { kind: 'sex', sex: 'F', cls: 'Dominant' } },
+                    { key: 'af', label: __alloT('stem.punnett.viz_ped_affected', 'Filled = affected'), look: { kind: 'sex', sex: 'F', cls: 'Recessive' } },
+                    { key: 'ca', label: __alloT('stem.punnett.viz_ped_carrier', 'Half filled = carrier'), look: { kind: 'sex', sex: 'F', cls: 'Dominant', carrier: true } }
+                  ].map(function(item) {
+                    return h('li', { key: item.key },
+                      h('svg', { width: 18, height: 18, viewBox: '0 0 18 18', 'aria-hidden': 'true' }, punGlyph(h, 'g', item.look, 9, 9, 8.5, isContrastNow)),
+                      h('span', null, item.label));
+                  })
+                ),
+                (function() {
+                  // Layout from punPedLayout (file scope): genotype labels sit UNDER each symbol, generation numerals on the left.
+                  var showGenoNow = pedShowGeno && !pedSolveMode;
+                  var lay = punPedLayout(currentPed, showGenoNow);
+                  var pedH = lay.height;
+                  var affFill = isContrastNow ? '#7c3aed' : 'url(#pun-ped-aff)';
+                  var unaffFill = isContrastNow ? 'white' : 'url(#pun-ped-unaff)';
+                  var carFill = isContrastNow ? '#9c80e0' : 'url(#pun-ped-car)';
+                  return h('svg', {
+                  viewBox: '0 0 380 ' + pedH,
                   className: 'w-full max-w-md mx-auto',
-                  id: 'punnett-pedigree-chart', style: { background: '#fafafa', borderRadius: '8px', forcedColorAdjust: 'none' },
+                  id: 'punnett-pedigree-chart', 'data-pn-fig': 'pedigree', style: { background: '#fafafa', borderRadius: '8px', forcedColorAdjust: 'none' },
                   role: 'img',
                   'aria-labelledby': 'punnett-pedigree-title punnett-pedigree-desc'
                 },
                   h('title', { id: 'punnett-pedigree-title' }, pedSolveMode ? 'Pedigree pattern to identify' : currentPed.label + ' pedigree'),
-                  h('desc', { id: 'punnett-pedigree-desc' }, 'Family pedigree with ' + currentPed.members.length + ' people across generations. Squares are males, circles are females, filled shapes are affected, and half-filled shapes are carriers. A text description follows the chart.'),
+                  h('desc', { id: 'punnett-pedigree-desc' }, 'Family pedigree with ' + currentPed.members.length + ' people across ' + lay.gens.length + ' generations. Squares are males, circles are females, filled shapes are affected, and half-filled shapes are carriers.' + (showGenoNow ? ' Each genotype is written under its symbol.' : '') + ' A text description follows the chart.'),
                   !isContrastNow && h('defs', null,
                     h('linearGradient', { id: 'pun-ped-well', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
                       h('stop', { offset: '0%', stopColor: '#f8fafc' }),
@@ -3232,73 +4037,35 @@ window.StemLab = window.StemLab || {
                       h('stop', { offset: '100%', stopColor: '#e2e8f0' })
                     )
                   ),
-                  // Recessed clinical laboratory stage & legend header strip
-                  !isContrastNow && h('rect', { x: 1, y: 1, width: 378, height: 278, rx: 8, fill: 'url(#pun-ped-well)', stroke: '#e2e8f0', strokeWidth: 1 }),
-                  !isContrastNow && h('rect', { x: 2, y: 2, width: 376, height: 22, rx: 6, fill: '#ffffff', opacity: 0.88 }),
-                  // Subtle generation reference lines
-                  !isContrastNow && [100, 188].map(function(gy, gi) {
-                    return h('line', { key: 'gen-' + gi, x1: 12, y1: gy, x2: 368, y2: gy, stroke: '#cbd5e1', strokeWidth: 0.75, strokeDasharray: '3 5', opacity: 0.65 });
+                  !isContrastNow && h('rect', { x: 1, y: 1, width: 378, height: pedH - 2, rx: 8, fill: 'url(#pun-ped-well)', stroke: '#e2e8f0', strokeWidth: 1 }),
+                  // Generation lines and numerals (I, II, III)
+                  lay.seps.map(function(gy, gi) {
+                    return h('line', { key: 'gen-' + gi, x1: 30, y1: gy, x2: 368, y2: gy, stroke: '#64748b', strokeWidth: 1, strokeDasharray: '3 5' });
                   }),
-                  // Legend
-                  h('rect', { x: 5, y: 5, width: 12, height: 12, rx: 2, fill: 'white', stroke: '#1e293b', strokeWidth: 1.5 }),
-                  h('text', { x: 22, y: 14, style: { fontSize: '8px', fill: '#475569' } }, 'Unaffected'),
-                  h('rect', { x: 85, y: 5, width: 12, height: 12, rx: 2, fill: isContrastNow ? '#7c3aed' : 'url(#pun-ped-aff)', stroke: '#1e293b', strokeWidth: 1.5 }),
-                  h('text', { x: 102, y: 14, style: { fontSize: '8px', fill: '#475569' } }, 'Affected'),
-                  h('circle', { cx: 175, cy: 11, r: 6, fill: 'white', stroke: '#1e293b', strokeWidth: 1.5 }),
-                  h('path', { d: 'M 175 5 A 6 6 0 0 0 175 17 Z', fill: '#9c80e0' }),
-                  h('circle', { cx: 175, cy: 11, r: 6, fill: 'none', stroke: '#1e293b', strokeWidth: 1.5 }),
-                  h('text', { x: 186, y: 14, style: { fontSize: '8px', fill: '#475569' } }, 'Carrier'),
-                  h('text', { x: 240, y: 14, style: { fontSize: '8px', fill: '#475569' } }, '\u25A1 = Male  \u25CB = Female'),
-
-                  // Connection lines
-                  (function() {
-                    var lines = [];
-                    // Couple lines
-                    currentPed.couples.forEach(function(pair, ci) {
-                      var m1 = findMem(pair[0]);
-                      var m2 = findMem(pair[1]);
-                      if (m1 && m2) {
-                        lines.push(h('line', { key: 'c' + ci, x1: m1.x + 16, y1: m1.y, x2: m2.x - 16, y2: m2.y, stroke: '#64748b', strokeWidth: 2, strokeLinecap: 'round' }));
-                      }
+                  lay.gens.map(function(gen, gi) {
+                    return h('text', { key: 'gn-' + gi, 'data-pn-ped-gen': gen.label, x: 6, y: gen.y, style: { fontSize: '14px', fontWeight: 800, fill: '#334155' } }, gen.label);
+                  }),
+                  // Couple lines, descent lines, sibling bars
+                  lay.couples.map(function(c, ci) {
+                    return h('line', { key: 'c' + ci, x1: c.x1, y1: c.y, x2: c.x2, y2: c.y, stroke: '#64748b', strokeWidth: 2, strokeLinecap: 'round' });
+                  }),
+                  lay.groups.map(function(g, gi) {
+                    var parts = [
+                      h('line', { key: 'v', x1: g.midX, y1: g.topY, x2: g.midX, y2: g.sibY, stroke: '#64748b', strokeWidth: 2 }),
+                      !isContrastNow && h('line', { key: 'vf', x1: g.midX, y1: g.topY, x2: g.midX, y2: g.sibY, stroke: '#a78bfa', strokeWidth: 1.4, strokeDasharray: '3 5', opacity: 0.52, className: 'pun-pedigree-flow pun-motion-deco' }),
+                      !isContrastNow && h('circle', { key: 'jb', cx: g.midX, cy: g.topY, r: 2.5, fill: '#64748b' }),
+                      h('line', { key: 's', x1: g.x1, y1: g.sibY, x2: g.x2, y2: g.sibY, stroke: '#64748b', strokeWidth: 2, strokeLinecap: 'round' })
+                    ];
+                    g.kids.forEach(function(k, ki) {
+                      parts.push(h('line', { key: 'k' + ki, x1: k.x, y1: g.sibY, x2: k.x, y2: k.y, stroke: '#64748b', strokeWidth: 2 }));
+                      !isContrastNow && parts.push(h('line', { key: 'kf' + ki, x1: k.x, y1: g.sibY, x2: k.x, y2: k.y, stroke: '#94a3b8', strokeWidth: 1.3, strokeDasharray: '3 5', opacity: 0.55, className: 'pun-pedigree-flow pun-motion-deco', style: { animationDelay: (ki * 0.28) + 's' } }));
                     });
-                    // Descent lines
-                    currentPed.sibGroups.forEach(function(sg, gi) {
-                      var p1 = findMem(sg.parents[0]);
-                      var p2 = findMem(sg.parents[1]);
-                      if (!p1 || !p2) return;
-                      var midX = (p1.x + p2.x) / 2;
-                      var midY = p1.y;
-                      var firstChild = findMem(sg.children[0]);
-                      var lastChild = findMem(sg.children[sg.children.length - 1]);
-                      if (!firstChild) return;
-                      var sibY = midY + 45;
-                      // Vertical from couple + junction bead + neutral generational flow dash overlay
-                      lines.push(h('line', { key: 'v' + gi, x1: midX, y1: midY, x2: midX, y2: sibY, stroke: '#64748b', strokeWidth: 2 }));
-                      !isContrastNow && lines.push(h('line', { key: 'vf' + gi, x1: midX, y1: midY, x2: midX, y2: sibY, stroke: '#a78bfa', strokeWidth: 1.4, strokeDasharray: '3 5', opacity: 0.52, className: 'pun-pedigree-flow pun-motion-deco' }));
-                      !isContrastNow && lines.push(h('circle', { key: 'jb' + gi, cx: midX, cy: midY, r: 2.5, fill: '#64748b' }));
-                      // Horizontal sibling bar
-                      lines.push(h('line', { key: 's' + gi, x1: firstChild.x, y1: sibY, x2: lastChild.x, y2: sibY, stroke: '#64748b', strokeWidth: 2, strokeLinecap: 'round' }));
-                      // Vertical to each child + neutral uniform descent dash overlay (zero inheritance spoilers)
-                      sg.children.forEach(function(cid, ci) {
-                        var child = findMem(cid);
-                        if (child) {
-                          lines.push(h('line', { key: 'k' + gi + '_' + ci, x1: child.x, y1: sibY, x2: child.x, y2: child.y - 16, stroke: '#64748b', strokeWidth: 2 }));
-                          !isContrastNow && lines.push(h('line', { key: 'kf' + gi + '_' + ci, x1: child.x, y1: sibY, x2: child.x, y2: child.y - 16, stroke: '#94a3b8', strokeWidth: 1.3, strokeDasharray: '3 5', opacity: 0.55, className: 'pun-pedigree-flow pun-motion-deco', style: { animationDelay: (ci * 0.28) + 's' } }));
-                        }
-                      });
-                    });
-                    return lines;
-                  })(),
-
-                  // Members (luminous shaded inheritance nodes & pulsing highlight beacons)
-                  currentPed.members.map(function(m, mi) {
+                    return h('g', { key: 'grp' + gi }, parts);
+                  }),
+                  // Members: square = male, circle = female, filled = affected, half filled = carrier
+                  lay.members.map(function(m, mi) {
                     var els = [];
-                    var showGeno = pedShowGeno && !pedSolveMode;
-                    var affFill = isContrastNow ? '#7c3aed' : 'url(#pun-ped-aff)';
-                    var unaffFill = isContrastNow ? 'white' : 'url(#pun-ped-unaff)';
-                    var carFill = isContrastNow ? '#9c80e0' : 'url(#pun-ped-car)';
                     if (m.sex === 'M') {
-                      // Square with pulsing affected/carrier beacon halo
                       if (!isContrastNow && (m.affected || m.carrier)) {
                         els.push(h('rect', { key: m.id + 'hl', x: m.x - 19, y: m.y - 19, width: 38, height: 38, rx: 6, fill: m.affected ? '#7c3aed' : '#a78bfa', opacity: m.affected ? 0.18 : 0.15, className: 'pun-beacon pun-motion-deco', style: { animationDelay: (mi * 0.35) + 's' } }));
                       }
@@ -3313,7 +4080,6 @@ window.StemLab = window.StemLab || {
                         els.push(h('line', { key: m.id + 'sp', x1: m.x - 11, y1: m.y - 12, x2: m.x + 11, y2: m.y - 12, stroke: '#ffffff', strokeWidth: 1.4, strokeLinecap: 'round', opacity: m.affected ? 0.45 : 0.85 }));
                       }
                     } else {
-                      // Circle with pulsing affected/carrier beacon halo ring
                       if (!isContrastNow && (m.affected || m.carrier)) {
                         els.push(h('circle', { key: m.id + 'hl', cx: m.x, cy: m.y, r: 19, fill: m.affected ? '#7c3aed' : '#a78bfa', opacity: m.affected ? 0.18 : 0.15, className: 'pun-beacon pun-motion-deco', style: { animationDelay: (mi * 0.35) + 's' } }));
                       }
@@ -3329,15 +4095,18 @@ window.StemLab = window.StemLab || {
                         els.push(h('circle', { key: m.id + 'sp', cx: m.x - 4.5, cy: m.y - 5, r: 2.6, fill: '#ffffff', opacity: m.affected ? 0.35 : 0.75 }));
                       }
                     }
-                    // Label below
-                    els.push(h('text', { key: m.id + 'l', x: m.x, y: m.y + 30, textAnchor: 'middle', style: { fontSize: '11px', fill: '#475569' } }, m.label));
-                    // Genotype inside
-                    if (showGeno) {
-                      els.push(h('text', { key: m.id + 'g', x: m.x, y: m.y + 4, textAnchor: 'middle', style: { fontSize: '11px', fontWeight: 'bold', fill: m.affected ? 'white' : '#1e293b' } }, m.genotype));
+                    // Genotype in a label under the symbol (it did not fit inside at phone size)
+                    if (showGenoNow) {
+                      els.push(h('rect', { key: m.id + 'gb', x: punR2(m.x - m.genoW / 2), y: m.genoY - 15, width: m.genoW, height: 20, rx: 9.5, fill: '#ffffff', stroke: '#94a3b8', strokeWidth: 1 }));
+                      els.push(h('text', { key: m.id + 'g', 'data-pn-ped-geno': m.label, x: m.x, y: m.genoY, textAnchor: 'middle', style: { fontSize: PUN_PED.genoFont + 'px', fontWeight: 800, fill: '#1e293b' } }, punPedGenoParts(m.genotype).map(function(part, pi) {
+                        return part.sup ? h('tspan', { key: pi, dy: -4, style: { fontSize: PUN_PED.supFont + 'px' } }, part.text) : h('tspan', { key: pi, dy: pi > 0 && punPedGenoParts(m.genotype)[pi - 1].sup ? 4 : 0 }, part.text);
+                      })));
                     }
-                    return els;
+                    els.push(h('text', { key: m.id + 'l', x: m.x, y: m.labelY, textAnchor: 'middle', style: { fontSize: PUN_PED.labelFont + 'px', fill: '#475569' } }, m.label));
+                    return h('g', { key: 'm' + m.id }, els);
                   })
-                )
+                );
+                })()
               ),
 
               h('details', { className: 'punnett-disclosure mt-2 rounded-xl border border-cyan-200 bg-cyan-50 px-3' },
@@ -3431,7 +4200,7 @@ window.StemLab = window.StemLab || {
                   h('input', {
                     id: 'punnett-pop-frequency', type: 'range', min: '0.01', max: '0.99', step: '0.01', value: popFreqA,
                     onChange: function(e) { upd('popFreqA', parseFloat(e.target.value)); },
-                    className: 'w-full h-2 bg-emerald-200 rounded-lg appearance-none cursor-pointer'
+                    className: 'pun-range', style: { '--pun-fill': punR2(Math.max(0, Math.min(1, (popFreqA - 0.01) / 0.98))) * 100 + '%' }
                   })
                 ),
 
@@ -3441,7 +4210,7 @@ window.StemLab = window.StemLab || {
                   h('input', {
                     id: 'punnett-pop-size', type: 'range', min: '10', max: '1000', step: '10', value: popSize,
                     onChange: function(e) { upd('popSize', parseInt(e.target.value, 10)); },
-                    className: 'w-full h-2 bg-emerald-200 rounded-lg appearance-none cursor-pointer'
+                    className: 'pun-range', style: { '--pun-fill': punR2(Math.max(0, Math.min(1, (popSize - 10) / 990))) * 100 + '%' }
                   })
                 ),
 
@@ -3451,7 +4220,7 @@ window.StemLab = window.StemLab || {
                   h('input', {
                     id: 'punnett-pop-generations', type: 'range', min: '10', max: '100', step: '5', value: popGens,
                     onChange: function(e) { upd('popGens', parseInt(e.target.value, 10)); },
-                    className: 'w-full h-2 bg-emerald-200 rounded-lg appearance-none cursor-pointer'
+                    className: 'pun-range', style: { '--pun-fill': punR2(Math.max(0, Math.min(1, (popGens - 10) / 90))) * 100 + '%' }
                   })
                 ),
 
@@ -3461,7 +4230,7 @@ window.StemLab = window.StemLab || {
                   h('input', {
                     id: 'punnett-pop-selection', type: 'range', min: '0', max: '1', step: '0.05', value: popSelection,
                     onChange: function(e) { upd('popSelection', parseFloat(e.target.value)); },
-                    className: 'w-full h-2 bg-amber-200 rounded-lg appearance-none cursor-pointer'
+                    className: 'pun-range pun-range-amber', style: { '--pun-fill': punR2(Math.max(0, Math.min(1, (popSelection - 0) / 1))) * 100 + '%' }
                   })
                 ),
 
@@ -3471,7 +4240,7 @@ window.StemLab = window.StemLab || {
                   h('input', {
                     id: 'punnett-pop-mutation', type: 'range', min: '0', max: '0.01', step: '0.0005', value: popMutation,
                     onChange: function(e) { upd('popMutation', parseFloat(e.target.value)); },
-                    className: 'w-full h-2 bg-red-200 rounded-lg appearance-none cursor-pointer'
+                    className: 'pun-range pun-range-red', style: { '--pun-fill': punR2(Math.max(0, Math.min(1, (popMutation - 0) / 0.01))) * 100 + '%' }
                   })
                 ),
 
@@ -3531,7 +4300,7 @@ window.StemLab = window.StemLab || {
               // Population visualization (dot field)
               h('div', { className: 'bg-white rounded-xl border p-3 mb-3' },
                 h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wider mb-2' + onHostInk }, '\uD83D\uDC65 Population Sample (n=' + Math.min(popSize, 100) + ')'),
-                h('svg', { viewBox: '0 0 300 60', className: 'w-full', role: 'img', 'aria-label': __alloAriaFill(__alloT('stem.punnett.a11y_illustrative_sample_of_individuals_at_allele_frequency_p', 'Illustrative sample of {popSize} individuals at allele frequency p {displayedPopFreqA}'), { popSize: Math.min(popSize, 100), displayedPopFreqA: displayedPopFreqA.toFixed(2) }) },
+                h('svg', { 'data-pn-fig': 'pop-waffle', viewBox: popWaffle.viewBox, className: 'w-full', role: 'img', 'aria-label': __alloAriaFill(__alloT('stem.punnett.a11y_illustrative_sample_of_individuals_at_allele_frequency_p', 'Illustrative sample of {popSize} individuals at allele frequency p {displayedPopFreqA}'), { popSize: Math.min(popSize, 100), displayedPopFreqA: displayedPopFreqA.toFixed(2) }) },
                   !isContrastNow && h('defs', null,
                     h('radialGradient', { id: 'pun-orb-aa1', cx: '34%', cy: '30%', r: '70%' },
                       h('stop', { offset: '0%', stopColor: '#86efac' }),
@@ -3549,29 +4318,11 @@ window.StemLab = window.StemLab || {
                       h('stop', { offset: '100%', stopColor: '#b45309' })
                     )
                   ),
-                  !isContrastNow && h('rect', { x: 1, y: 1, width: 298, height: 58, rx: 6, fill: isDarkNow ? '#0f172a' : '#f8fafc', stroke: isDarkNow ? '#334155' : '#e2e8f0', strokeWidth: 0.9 }),
-                  (function() {
-                    var dots = [];
-                    var p = popHistory && popHistory.length > 0 ? popHistory[popHistory.length - 1] : popFreqA;
-                    var q = 1 - p;
-                    var n = Math.min(popSize, 100);
-                    var cols = 20;
-                    for (var i = 0; i < n; i++) {
-                      var rand = (0.5 + i * 0.61803398875) % 1;
-                      var color = isContrastNow
-                        ? (rand < p * p ? '#22c55e' : rand < p * p + 2 * p * q ? '#38bdf8' : '#f59e0b')
-                        : (rand < p * p ? 'url(#pun-orb-aa1)' : rand < p * p + 2 * p * q ? 'url(#pun-orb-aa2)' : 'url(#pun-orb-aa3)');
-                      var cx = 10 + (i % cols) * 14.5;
-                      var cy = 8 + Math.floor(i / cols) * 12;
-                      dots.push(h('circle', { key: i, cx: cx, cy: cy, r: 4.5, fill: color, opacity: isContrastNow ? 0.95 : 0.92 }));
-                    }
-                    return dots;
-                  })()
+                  
+                  popWaffle.svgKids
                 ),
-                h('div', { className: 'flex justify-center gap-4 mt-1 text-[0.6875rem] font-bold' },
-                  h('span', { className: 'text-emerald-700' }, '\u25CF AA'),
-                  h('span', { className: 'text-sky-700' }, '\u25CF Aa'),
-                  h('span', { className: 'text-amber-800' }, '\u25CF aa')
+                h('p', { 'data-pn-fig': 'pop-counts', className: 'mt-1 text-xs font-bold text-slate-700 text-center' + onHostInk },
+                  __alloAriaFill(__alloT('stem.punnett.viz_pop_counts', 'Sorted sample: {AA} AA, {Aa} Aa, {aa} aa. Dark half = A allele, light half = a allele. A alleles: {a} of {all} ({pct}%).'), { AA: popWaffle.counts.AA, Aa: popWaffle.counts.Aa, aa: popWaffle.counts.aa, a: popWaffle.counts.alleleA, all: popWaffle.counts.alleles, pct: popWaffle.counts.alleles ? Math.round(popWaffle.counts.alleleA / popWaffle.counts.alleles * 100) : 0 })
                 )
               ),
 
@@ -3613,10 +4364,10 @@ window.StemLab = window.StemLab || {
                     h('line', { x1: 30, y1: 75, x2: 330, y2: 75, stroke: '#cbd5e1', strokeWidth: 0.75, strokeDasharray: '4 3' }),
                     h('line', { x1: 30, y1: 10, x2: 330, y2: 10, stroke: '#cbd5e1', strokeWidth: 0.75, strokeDasharray: '4 3' }),
                     // Y-axis labels
-                    h('text', { x: 2, y: 14, style: { fontSize: '8px', fill: '#475569' } }, '1.0'),
-                    h('text', { x: 2, y: 79, style: { fontSize: '8px', fill: '#475569' } }, '0.5'),
-                    h('text', { x: 2, y: 144, style: { fontSize: '8px', fill: '#475569' } }, '0.0'),
-                    h('text', { x: 165, y: 156, textAnchor: 'middle', style: { fontSize: '8px', fill: '#475569' } }, 'Generation'),
+                    h('text', { x: 2, y: 16, style: { fontSize: '12px', fill: '#475569' } }, '1.0'),
+                    h('text', { x: 2, y: 81, style: { fontSize: '12px', fill: '#475569' } }, '0.5'),
+                    h('text', { x: 2, y: 146, style: { fontSize: '12px', fill: '#475569' } }, '0.0'),
+                    h('text', { x: 180, y: 157, textAnchor: 'middle', style: { fontSize: '12px', fill: '#475569' } }, 'Generation'),
                     // Gradient area envelope under p
                     !isContrastNow && h('path', { d: pAreaD, fill: 'url(#pun-frq-p-area)' }),
                     // Dual-pass luminous p & q curves
@@ -3728,6 +4479,7 @@ window.StemLab = window.StemLab || {
                       t.pattern
                         ? h('p', { className: 'text-[0.6875rem] font-semibold text-slate-700 mb-1' }, 'Inheritance evidence: ' + t.pattern)
                         : h('p', { className: 'text-[0.6875rem] text-slate-600' }, 'Simplified model labels: ' + t.dom + ' / ' + t.rec),
+                      isSelected && punTraitFigure(h, t, { hc: isContrastNow, t: __alloT }),
                       h('p', { className: 'text-[0.6875rem] text-slate-600' }, 'Frequency: ' + t.freq)
                     )
                   );
@@ -3774,12 +4526,15 @@ window.StemLab = window.StemLab || {
                   h('button', { type: 'button', 'aria-label': __alloT('stem.punnett.a11y_translate', 'Translate'),
                     onClick: function() {
                       if (!d._dnaDone) { upd('_dnaDone', true); awardXP('dnaTranslate', 15, 'DNA Translation'); }
+                      if (trCount > 0) setTrView({ step: 0, playing: true });
                       punnettSound('translate');
                     },
                     className: 'ml-auto px-3 py-1 text-[0.6875rem] font-bold text-white bg-fuchsia-700 rounded-lg hover:bg-fuchsia-600'
                   }, '\u25B6 Translate')
                 )
               ),
+
+              trCount > 0 && punTranslationStage(h, trModel),
 
               h('div', { id: 'punnett-dna-steps', hidden: !dnaShowSteps, role: 'region', 'aria-label': __alloT('stem.punnett.a11y_translation_steps', 'DNA translation steps') },
                 dnaSeq.length < 3 ? h('p', { className: 'text-xs text-slate-700 bg-white rounded-xl border p-3 mb-3' }, 'Enter at least three DNA bases to see the steps.') : (function() {
@@ -4049,9 +4804,11 @@ window.StemLab = window.StemLab || {
                       );
                     }
                     return null;
-                  })(),
-                  chalFeedback && h('button', { type: 'button', 'data-punnett-challenge-continue': 'true', onClick: advanceChallenge, className: 'mt-3 px-3 py-2 bg-slate-700 text-white rounded-lg font-bold text-xs hover:bg-slate-800' }, 'Continue \u2192')
-                )
+                  })()
+                ),
+                // The cross that explains the answer, shown only after the answer is committed.
+                chalFeedback && punQuizFigure(h, chalQuestions[chalIdx], { id: 'punnett-challenge-figure', hc: isContrastNow, t: __alloT, fill: __alloAriaFill }),
+                chalFeedback && h('button', { type: 'button', 'data-punnett-challenge-continue': 'true', onClick: advanceChallenge, className: 'mt-3 px-3 py-2 bg-slate-700 text-white rounded-lg font-bold text-xs hover:bg-slate-800' }, 'Continue \u2192')
               ) : h('div', { className: 'bg-gradient-to-r from-violet-50 to-fuchsia-50 rounded-xl border border-violet-200 p-4 text-center' },
                 h('p', { className: 'text-2xl mb-2' }, '\uD83C\uDFC6'),
                 h('h3', { 'data-punnett-challenge-result': 'true', ref: challengeResultRef, tabIndex: -1, className: 'text-sm font-bold text-violet-700' }, 'Challenge Complete!'),
@@ -4165,9 +4922,11 @@ window.StemLab = window.StemLab || {
                         );
                       }
                       return null;
-                    })(),
-                    battleFeedback && h('button', { type: 'button', 'data-punnett-battle-continue': 'true', onClick: advanceBattle, className: 'mt-3 px-3 py-2 bg-slate-700 text-white rounded-lg font-bold text-xs hover:bg-slate-800' }, 'Continue \u2192')
-                  )
+                    })()
+                  ),
+                  // The cross that explains the answer, shown only after the answer is committed.
+                  battleFeedback && punQuizFigure(h, BATTLE_QS[battleRound], { id: 'punnett-battle-figure', hc: isContrastNow, t: __alloT, fill: __alloAriaFill }),
+                  battleFeedback && h('button', { type: 'button', 'data-punnett-battle-continue': 'true', onClick: advanceBattle, className: 'mt-3 px-3 py-2 bg-slate-700 text-white rounded-lg font-bold text-xs hover:bg-slate-800' }, 'Continue \u2192')
                 )
               ),
 
@@ -4298,72 +5057,11 @@ window.StemLab = window.StemLab || {
                   h('div', { id: 'punnett-discovery-state', role: 'status', 'aria-live': 'polite', 'aria-atomic': true, className: 'text-base font-black', style: { color: stateMeta.color } }, stateMeta.label),
                   h('div', { className: 'text-[0.6875rem] text-slate-700 mt-1 font-mono' }, 'p = ' + iq.p + '%, q = ' + (100 - iq.p) + '%, Δp ≈ ' + (deltaP * 100).toFixed(2) + '%')
                 ),
-                // Live Hardy-Weinberg Genotype & Next-Gen Shift SVG
-                (function() {
-                  var pp = pFrac * pFrac, pq2 = 2 * pFrac * q, qq = q * q;
-                  var barTotal = 280;
-                  var wAA = Math.max(2, Math.round(pp * barTotal));
-                  var wAa = Math.max(2, Math.round(pq2 * barTotal));
-                  var waa = Math.max(2, barTotal - wAA - wAa);
-                  var xCur = 30 + Math.round(pFrac * barTotal);
-                  var xNext = 30 + Math.round(newP * barTotal);
-                  return h('div', {
-                    className: 'mb-3 p-2.5 rounded-xl border',
-                    style: { background: isContrastNow ? '#000000' : '#f8fafc', borderColor: isContrastNow ? '#ffff00' : '#e2e8f0' }
-                  },
-                    h('svg', {
-                      viewBox: '0 0 340 84',
-                      width: '100%',
-                      role: 'img',
-                      'aria-label': 'Hardy-Weinberg genotype proportions: AA ' + Math.round(pp * 100) + ' percent, Aa ' + Math.round(pq2 * 100) + ' percent, aa ' + Math.round(qq * 100) + ' percent'
-                    },
-                      !isContrastNow && h('defs', null,
-                        h('linearGradient', { id: 'pun-hw-gloss', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                          h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: 0.36 }),
-                          h('stop', { offset: '55%', stopColor: '#ffffff', stopOpacity: 0.04 }),
-                          h('stop', { offset: '100%', stopColor: '#000000', stopOpacity: 0.14 })
-                        ),
-                        h('linearGradient', { id: 'pun-hw-sweep', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-                          h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: 0 }),
-                          h('stop', { offset: '50%', stopColor: '#ffffff', stopOpacity: 0.52 }),
-                          h('stop', { offset: '100%', stopColor: '#ffffff', stopOpacity: 0 })
-                        ),
-                        h('clipPath', { id: 'pun-hw-clip' },
-                          h('rect', { x: 30, y: 20, width: barTotal, height: 18, rx: 3 })
-                        )
-                      ),
-                      h('text', { x: 30, y: 14, fontSize: 9, fontWeight: 800, fill: isContrastNow ? '#ffff00' : '#475569' }, 'HARDY-WEINBERG GENOTYPES (p\u00B2 + 2pq + q\u00B2 = 1)'),
-                      // Recessed bar well + beveled genotype segments with glossy sheen & bevel glint
-                      !isContrastNow && h('rect', { x: 29, y: 19, width: barTotal + 2, height: 20, rx: 4, fill: '#e2e8f0' }),
-                      h('rect', { x: 30, y: 20, width: wAA, height: 18, rx: 3, fill: isContrastNow ? '#00ff00' : '#7c3aed' }),
-                      h('rect', { x: 30 + wAA, y: 20, width: wAa, height: 18, rx: 3, fill: isContrastNow ? '#ffff00' : '#0ea5e9' }),
-                      h('rect', { x: 30 + wAA + wAa, y: 20, width: waa, height: 18, rx: 3, fill: isContrastNow ? '#ffffff' : '#f59e0b' }),
-                      !isContrastNow && h('rect', { x: 30, y: 20, width: barTotal, height: 18, rx: 3, fill: 'url(#pun-hw-gloss)' }),
-                      !isContrastNow && h('g', { clipPath: 'url(#pun-hw-clip)', className: 'pun-motion-deco' },
-                        h('rect', { x: 30, y: 18, width: 42, height: 22, fill: 'url(#pun-hw-sweep)', className: 'pun-bevel-glint' })
-                      ),
-                      !isContrastNow && h('line', { x1: 33, y1: 22, x2: 307, y2: 22, stroke: '#ffffff', strokeWidth: 1, strokeLinecap: 'round', opacity: 0.5, className: 'pun-bar-shimmer pun-motion-deco' }),
-                      h('text', { x: 30, y: 50, fontSize: 8.5, fontWeight: 800, fill: isContrastNow ? '#00ff00' : '#6d28d9' }, 'AA ' + Math.round(pp * 100) + '%'),
-                      h('text', { x: 170, y: 50, textAnchor: 'middle', fontSize: 8.5, fontWeight: 800, fill: isContrastNow ? '#ffff00' : '#0369a1' }, 'Aa ' + Math.round(pq2 * 100) + '%'),
-                      h('text', { x: 310, y: 50, textAnchor: 'end', fontSize: 8.5, fontWeight: 800, fill: isContrastNow ? '#ffffff' : '#b45309' }, 'aa ' + Math.round(qq * 100) + '%'),
-                      // Calibrated allele frequency shift track & dual-pass luminous shift vector p -> p'
-                      h('line', { x1: 30, y1: 68, x2: 310, y2: 68, stroke: isContrastNow ? '#ffff00' : '#cbd5e1', strokeWidth: 3.5, strokeLinecap: 'round' }),
-                      !isContrastNow && [0.25, 0.5, 0.75].map(function(tk) {
-                        var tx = 30 + tk * barTotal;
-                        return h('line', { key: 'htk-' + tk, x1: tx, y1: 63, x2: tx, y2: 73, stroke: '#94a3b8', strokeWidth: 1, opacity: 0.55 });
-                      }),
-                      !isContrastNow && Math.abs(xNext - xCur) >= 2 && h('line', { x1: xCur, y1: 68, x2: xNext, y2: 68, stroke: '#dc2626', strokeWidth: 7, strokeLinecap: 'round', opacity: 0.2 }),
-                      Math.abs(xNext - xCur) >= 2 && h('line', { x1: xCur, y1: 68, x2: xNext, y2: 68, stroke: isContrastNow ? '#00ff00' : '#dc2626', strokeWidth: 3.5, strokeLinecap: 'round' }),
-                      !isContrastNow && Math.abs(xNext - xCur) >= 4 && h('line', { x1: xCur, y1: 68, x2: xNext, y2: 68, stroke: '#fecaca', strokeWidth: 1.5, strokeDasharray: '4 4', strokeLinecap: 'round', className: 'pun-gamete-flow pun-motion-deco' }),
-                      !isContrastNow && h('circle', { cx: xCur, cy: 68, r: 8, fill: '#6d28d9', opacity: 0.2, className: 'pun-beacon pun-motion-deco' }),
-                      h('circle', { cx: xCur, cy: 68, r: 5, fill: isContrastNow ? '#ffff00' : '#6d28d9', stroke: '#ffffff', strokeWidth: 1.2 }),
-                      !isContrastNow && h('circle', { cx: xNext, cy: 68, r: 7.5, fill: '#dc2626', opacity: 0.24, className: 'pun-beacon pun-motion-deco', style: { animationDelay: '0.8s' } }),
-                      h('circle', { cx: xNext, cy: 68, r: 4.2, fill: isContrastNow ? '#00ff00' : '#dc2626', stroke: '#ffffff', strokeWidth: 1.4 }),
-                      !isContrastNow && h('circle', { cx: xNext - 1.2, cy: 66.8, r: 1.1, fill: '#ffffff', opacity: 0.7 }),
-                      h('text', { x: 170, y: 81, textAnchor: 'middle', fontSize: 8.5, fontWeight: 700, fill: isContrastNow ? '#ffff00' : '#475569' }, 'Next-generation shift: p = ' + iq.p + '% \u2192 p\u2032 = ' + (newP * 100).toFixed(1) + '%')
-                    )
-                  );
-                })(),
+                // Genotype bar + allele-frequency track, drawn from p and next p (punHwFigure, file scope)
+                h('div', {
+                  className: 'mb-3 p-2.5 rounded-xl border',
+                  style: { background: isContrastNow ? '#000000' : '#f8fafc', borderColor: isContrastNow ? '#ffff00' : '#e2e8f0' }
+                }, punHwFigure(h, { hc: isContrastNow, p: pFrac, nextP: newP, t: __alloT, fill: __alloAriaFill })),
                 h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3' },
                   [
                     { key: 'p',         label: 'allele freq p (%)',  val: iq.p,         min: 1,  max: 99, step: 1 },

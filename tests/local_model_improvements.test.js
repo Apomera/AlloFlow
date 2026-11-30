@@ -361,8 +361,11 @@ describe('AlloFlowANTI local vision/image bridging and capability resolution', (
   });
 
   it('delegates callImagen to ai.generateImage for Desktop SANA and explicit SANA/FLUX preferences', () => {
-    expect(anti).toContain("(_desktopSanaEnabled || _imgPref === 'sana' || _imgPref === 'flux') && ai && typeof ai.generateImage === 'function'");
-    expect(anti).toContain('return await ai.generateImage(prompt, { width, quality: qual, signal: _signal });');
+    // The header's Images row reads the same choice (_alloImageRoute), so it cannot drift from callImagen.
+    expect(anti).toContain("(desktopSana || pref === 'sana' || pref === 'flux') && ai && typeof ai.generateImage === 'function'");
+    expect(anti).toContain('const _imgChoice = _alloImageLocalChoice();');
+    expect(anti).toContain('if (_imgChoice.desktop) {\n        return await ai.generateImage(prompt, { width, quality: qual, signal: _signal });');
+    expect(anti).toContain('const choice = _alloImageLocalChoice();');
   });
 });
 

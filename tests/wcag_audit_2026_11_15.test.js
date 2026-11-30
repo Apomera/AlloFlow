@@ -137,7 +137,12 @@ describe('WCAG 2.2 AA Nov 15, 2026 audit remediations (Phase 1 + Batch 2)', () =
     expect(sidebar).not.toContain('truncate" aria-live="polite">');
 
     const glossary = readFileSync('view_glossary_source.jsx', 'utf8');
-    expect(glossary).toContain('<span aria-hidden="true">/əˈ/</span>');
+    // 2026-11-29: the glyph was replaced by a visible "Pronounce" label; the accessible
+    // name "Pronounce: {term}" starts with that visible text (WCAG 2.5.3), so no glyph
+    // leaks into the name.
+    expect(glossary).not.toContain('/əˈ/');
+    expect(glossary).toContain("aria-label={(t('glossary.pronounce_term') || 'Pronounce') + ': ' + item.term}");
+    expect(glossary).toContain("{t('glossary.pronounce_term') || 'Pronounce'}</span>");
   });
 
   it('runtime renders ErrorReporter #allo-err-badge with leading visible label and aria-hidden warning icon (WCAG 2.5.3)', () => {

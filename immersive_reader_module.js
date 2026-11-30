@@ -1908,6 +1908,38 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
     setAudioLoadPhase(null);
   }, []);
   const [playbackFallbackNotice, setPlaybackFallbackNotice] = useState("");
+  const [mutedPlayNotice, setMutedPlayNotice] = useState(false);
+  const isGloballyMutedNow = useCallback(() => {
+    if (typeof window === "undefined") return false;
+    return typeof window.__alloIsGlobalMuted === "function" ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted;
+  }, []);
+  const notifyGlobalMuted = useCallback(() => {
+    setMutedPlayNotice(true);
+    setPlaybackFallbackNotice(safeT(t, "immersive.global_muted_play_notice", "App sound is muted. Unmute to hear read-aloud."));
+  }, [t]);
+  useEffect(() => {
+    if (typeof window === "undefined") return void 0;
+    const onMuteChange = (e) => {
+      if (e && e.detail && e.detail.muted === false) {
+        setMutedPlayNotice(false);
+        const msg = safeT(t, "immersive.global_muted_play_notice", "App sound is muted. Unmute to hear read-aloud.");
+        setPlaybackFallbackNotice((prev) => prev === msg ? "" : prev);
+      }
+    };
+    window.addEventListener("alloflow-mute-changed", onMuteChange);
+    return () => window.removeEventListener("alloflow-mute-changed", onMuteChange);
+  }, [t]);
+  const handleUnmuteAndPlay = useCallback(() => {
+    try {
+      if (typeof window !== "undefined" && typeof window.__alloSetGlobalMute === "function") {
+        window.__alloSetGlobalMute(false);
+      }
+    } catch (_) {
+    }
+    setMutedPlayNotice(false);
+    setPlaybackFallbackNotice("");
+    if (sentences.length) setIsPlaying(true);
+  }, [sentences.length]);
   const isGeneratingAudio = audioLoadPhase === "generating";
   const isAudioLoading = audioLoadPhase != null;
   const audioLoadingText = audioLoadPhase === "preparing" ? "Preparing first sentence..." : audioLoadPhase === "starting" ? "Starting audio..." : audioLoadPhase === "starting-device" ? "Starting this device voice..." : "Generating audio...";
@@ -2482,6 +2514,12 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
   }, [sentenceIdx, reducedMotion]);
   const playSentence = useCallback(async (idx) => {
     if (idx < 0 || idx >= sentences.length) return;
+    if (isGloballyMutedNow()) {
+      hardStop();
+      notifyGlobalMuted();
+      setIsPlaying(false);
+      return;
+    }
     onListeningPosition?.(idx);
     const held = transportRef.current;
     if (canResumeAt(idx)) {
@@ -2502,6 +2540,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
     }
     setSweepPct(0);
     clearAudioLoad();
+    setMutedPlayNotice(false);
     setPlaybackFallbackNotice("");
     setCurrentAudioReadyIdx(-1);
     const sentenceText = sentences[idx];
@@ -2596,9 +2635,10 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
         }
       } catch (e) {
       }
-      const _irMuted = typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted);
+      const _irMuted = isGloballyMutedNow();
       if (_irMuted) {
         hardStop();
+        notifyGlobalMuted();
         setIsPlaying(false);
         return;
       }
@@ -2846,11 +2886,12 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
         };
         u.rate = 0.95 * (playbackSpeedRef.current || 1);
         u.pitch = 1;
-        const deviceMuted = typeof window.__alloIsGlobalMuted === "function" ? !!window.__alloIsGlobalMuted() : !!window._alloGlobalMute;
+        const deviceMuted = isGloballyMutedNow();
         const voiceVol = Number(typeof window !== "undefined" ? window.__alloVoiceVolume : NaN);
         u.volume = deviceMuted ? 0 : Number.isFinite(voiceVol) ? Math.max(0, Math.min(1, voiceVol)) : 0.95;
         if (deviceMuted) {
           finishAudioLoad(audioLoadOwner);
+          notifyGlobalMuted();
           setIsPlaying(false);
           return;
         }
@@ -2901,7 +2942,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
     finishAudioLoad(audioLoadOwner);
     setPlaybackFallbackNotice("Audio is unavailable on this device. Try again when a generated voice or browser voice is available.");
     setIsPlaying(false);
-  }, [sentences, requestedVoice, language, sentenceLanguages, reducedMotion, scheduleCaptureForStorage, beginAudioLoad, transitionAudioLoad, finishAudioLoad, clearAudioLoad, occurrenceForIndex, playbackTimeouts, releasePlayback, devicePauseUnavailable, canResumeAt, onListeningPosition]);
+  }, [sentences, requestedVoice, language, sentenceLanguages, reducedMotion, scheduleCaptureForStorage, beginAudioLoad, transitionAudioLoad, finishAudioLoad, clearAudioLoad, occurrenceForIndex, playbackTimeouts, releasePlayback, devicePauseUnavailable, canResumeAt, onListeningPosition, isGloballyMutedNow, notifyGlobalMuted, hardStop]);
   const regenerateCurrent = useCallback(async () => {
     const sentence = sentences[sentenceIdx];
     if (regenBusy || !sentence || typeof window.__alloRegenerateSentenceAudio !== "function") return;
@@ -2977,8 +3018,11 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
       }
       hardStop();
       setIsPlaying(false);
-      const _irWordMuted = typeof window !== "undefined" && (typeof window.__alloIsGlobalMuted === "function" ? !!window.__alloIsGlobalMuted() : !!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted);
-      if (_irWordMuted) return;
+      const _irWordMuted = isGloballyMutedNow();
+      if (_irWordMuted) {
+        notifyGlobalMuted();
+        return;
+      }
       const a = new Audio(url);
       a.playbackRate = playbackSpeedRef.current || 1;
       audioRef.current = a;
@@ -2997,7 +3041,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
       });
     } catch (e) {
     }
-  }, [sentences, sentenceIdx, occurrenceForIndex, hardStop, inspectSentenceAudio]);
+  }, [sentences, sentenceIdx, occurrenceForIndex, hardStop, inspectSentenceAudio, isGloballyMutedNow, notifyGlobalMuted]);
   const cancelRecordingPermission = useCallback(() => {
     recordingPendingRef.current = null;
     setRecordingPermissionPending(false);
@@ -3564,7 +3608,17 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, requestedVoice,
       sText
     );
   };
-  return /* @__PURE__ */ React.createElement("div", { ref: dialogRef, role: "dialog", "aria-modal": "true", "aria-labelledby": "karaoke-reader-dialog-title", tabIndex: -1, "data-immersive-reader": "true", "data-immersive-theme-tone": theme === "dark" ? "dark" : "light", className: "fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none", style: { backgroundColor: c.bg, color: c.ink, overflowWrap: "anywhere" } }, /* @__PURE__ */ React.createElement("style", null, `@media (forced-colors: active) { .allo-karaoke-active-word { background: Highlight !important; background-image: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: HighlightText !important; color: HighlightText !important; forced-color-adjust: none; text-decoration: underline; } }`), /* @__PURE__ */ React.createElement("a", { href: "#karaoke-reading-content", className: "sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[310] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:outline-2 focus:outline-offset-2 focus:outline-white" }, safeT(t, "immersive.skip_to_reading", "Skip to reading")), /* @__PURE__ */ React.createElement("div", { className: "shrink-0 p-4 flex justify-between items-center gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", ref: recordingCloseButtonRef, onClick: requestRecordingClose, "aria-label": safeT(t, "common.close", "Close"), className: "min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none", style: { color: c.ink } }, /* @__PURE__ */ React.createElement(ArrowLeft, { size: 22, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 flex-col" }, /* @__PURE__ */ React.createElement("h2", { id: "karaoke-reader-dialog-title", className: "font-bold text-base" }, safeT(t, "immersive.focus_reader", "Focus Reader")), /* @__PURE__ */ React.createElement("span", { className: "text-xs", style: { color: c.dim } }, _alloW2T("immersive_reader.ui.sentence", "Sentence"), " ", sentences.length > 0 ? sentenceIdx + 1 : 0, " / ", sentences.length, karaokeTimeLeft ? /* @__PURE__ */ React.createElement("span", { "data-karaoke-time-left": "" }, " \xB7 ", karaokeTimeLeft) : null, " ", _alloW2T("immersive_reader.ui.read_along_sweep", "\xB7 read-along sweep"), teacherTake?.url && teacherTake.source === "human-teacher" ? " \xB7 \u{1F3A4} " + safeT(t, "immersive.teacher_recording", "Teacher recording") : ""), playbackNotice ? /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold max-w-xl", role: "status", "aria-live": "polite", style: { color: c.sweep } }, playbackNotice) : null)), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-4 flex-wrap text-xs font-bold" }, isTeacher && !playbackOnly && /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 max-w-full flex-wrap items-center gap-2", role: "group", "aria-label": safeT(t, "immersive.teacher_audio_tools", "Read-aloud tools") }, /* @__PURE__ */ React.createElement("label", { className: "min-h-11 flex items-center gap-1.5 cursor-pointer", title: safeT(t, "immersive.save_readaloud_tip", "Save each sentence shortly after it starts playing into this resource, so students hear your vetted audio instantly on any device.") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: captureOn, onChange: (e) => setCaptureOn(e.target.checked), "aria-label": safeT(t, "immersive.save_readaloud", "Save read-aloud as I listen") }), /* @__PURE__ */ React.createElement("span", null, "\u{1F4BE}", " ", safeT(t, "immersive.save_readaloud", "Save read-aloud"))), captureSaveState.pending > 0 && /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", style: { color: c.sweep } }, safeT(t, "immersive.saving_readaloud", "Saving"), " ", captureSaveState.pending), captureSaveState.failed > 0 && captureSaveState.limit && /* @__PURE__ */ React.createElement("span", { role: "alert", title: captureSaveState.message, style: { color: "#b45309" } }, safeT(t, "immersive.readaloud_limit", "Storage limit reached"), " \xB7 ", captureSaveState.failed), captureSaveState.failed > 0 && !captureSaveState.limit && /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ref: dialogRef, role: "dialog", "aria-modal": "true", "aria-labelledby": "karaoke-reader-dialog-title", tabIndex: -1, "data-immersive-reader": "true", "data-immersive-theme-tone": theme === "dark" ? "dark" : "light", className: "fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none", style: { backgroundColor: c.bg, color: c.ink, overflowWrap: "anywhere" } }, /* @__PURE__ */ React.createElement("style", null, `@media (forced-colors: active) { .allo-karaoke-active-word { background: Highlight !important; background-image: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: HighlightText !important; color: HighlightText !important; forced-color-adjust: none; text-decoration: underline; } }`), /* @__PURE__ */ React.createElement("a", { href: "#karaoke-reading-content", className: "sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[310] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:outline-2 focus:outline-offset-2 focus:outline-white" }, safeT(t, "immersive.skip_to_reading", "Skip to reading")), /* @__PURE__ */ React.createElement("div", { className: "shrink-0 p-4 flex justify-between items-center gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", ref: recordingCloseButtonRef, onClick: requestRecordingClose, "aria-label": safeT(t, "common.close", "Close"), className: "min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none", style: { color: c.ink } }, /* @__PURE__ */ React.createElement(ArrowLeft, { size: 22, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 flex-col" }, /* @__PURE__ */ React.createElement("h2", { id: "karaoke-reader-dialog-title", className: "font-bold text-base" }, safeT(t, "immersive.focus_reader", "Focus Reader")), /* @__PURE__ */ React.createElement("span", { className: "text-xs", style: { color: c.dim } }, _alloW2T("immersive_reader.ui.sentence", "Sentence"), " ", sentences.length > 0 ? sentenceIdx + 1 : 0, " / ", sentences.length, karaokeTimeLeft ? /* @__PURE__ */ React.createElement("span", { "data-karaoke-time-left": "" }, " \xB7 ", karaokeTimeLeft) : null, " ", _alloW2T("immersive_reader.ui.read_along_sweep", "\xB7 read-along sweep"), teacherTake?.url && teacherTake.source === "human-teacher" ? " \xB7 \u{1F3A4} " + safeT(t, "immersive.teacher_recording", "Teacher recording") : ""), playbackNotice ? /* @__PURE__ */ React.createElement("span", { className: "inline-flex flex-wrap items-center gap-2 text-xs font-semibold max-w-xl", role: "status", "aria-live": "polite", style: { color: c.sweep } }, /* @__PURE__ */ React.createElement("span", null, playbackNotice), mutedPlayNotice && typeof window !== "undefined" && typeof window.__alloSetGlobalMute === "function" ? /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-karaoke-unmute": "true",
+      onClick: handleUnmuteAndPlay,
+      className: "min-h-11 px-3 py-1 rounded-full font-bold transition-colors motion-reduce:transition-none",
+      style: { background: c.accent, color: c.ink, border: `1px solid ${c.sweep}66` }
+    },
+    safeT(t, "immersive.unmute_and_play", "Unmute & play")
+  ) : null) : null)), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-4 flex-wrap text-xs font-bold" }, isTeacher && !playbackOnly && /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 max-w-full flex-wrap items-center gap-2", role: "group", "aria-label": safeT(t, "immersive.teacher_audio_tools", "Read-aloud tools") }, /* @__PURE__ */ React.createElement("label", { className: "min-h-11 flex items-center gap-1.5 cursor-pointer", title: safeT(t, "immersive.save_readaloud_tip", "Save each sentence shortly after it starts playing into this resource, so students hear your vetted audio instantly on any device.") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: captureOn, onChange: (e) => setCaptureOn(e.target.checked), "aria-label": safeT(t, "immersive.save_readaloud", "Save read-aloud as I listen") }), /* @__PURE__ */ React.createElement("span", null, "\u{1F4BE}", " ", safeT(t, "immersive.save_readaloud", "Save read-aloud"))), captureSaveState.pending > 0 && /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", style: { color: c.sweep } }, safeT(t, "immersive.saving_readaloud", "Saving"), " ", captureSaveState.pending), captureSaveState.failed > 0 && captureSaveState.limit && /* @__PURE__ */ React.createElement("span", { role: "alert", title: captureSaveState.message, style: { color: "#b45309" } }, safeT(t, "immersive.readaloud_limit", "Storage limit reached"), " \xB7 ", captureSaveState.failed), captureSaveState.failed > 0 && !captureSaveState.limit && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",

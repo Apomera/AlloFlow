@@ -371,7 +371,16 @@ const UiLanguageSelector = (props = {}) => {
       "data-help-key": "ui_lang_manual_submit"
     },
     /* @__PURE__ */ React.createElement(ArrowRight, { size: 10, "aria-hidden": "true" })
-  ))), currentUiLanguage && currentUiLanguage !== "English" && /* @__PURE__ */ React.createElement("p", { "data-ui-lang-ai-note": "", className: "text-[11px] font-medium text-slate-700 bg-white/90 border border-indigo-100 rounded-md px-2 py-0.5 text-right max-w-[18rem] leading-tight" }, languageCopy("language_selector.ai_translation_note", "Interface translated by AI; some screens are still in English.")));
+  ))), currentUiLanguage && currentUiLanguage !== "English" && statusMessage && /* @__PURE__ */ React.createElement("div", { "data-ui-lang-status-notice": "", role: "status", "aria-live": "polite", className: "flex items-center justify-end gap-2 text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-2.5 py-1.5 text-right max-w-[20rem] leading-snug shadow-sm" }, /* @__PURE__ */ React.createElement("span", null, statusMessage), typeof regenerateLanguage === "function" && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-ui-lang-retry": "",
+      onClick: () => regenerateLanguage(),
+      className: "shrink-0 min-h-8 px-2 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-[11px] focus-visible:ring-2 focus-visible:ring-amber-600"
+    },
+    languageCopy("common.retry", "Retry")
+  )), currentUiLanguage && currentUiLanguage !== "English" && /* @__PURE__ */ React.createElement("p", { "data-ui-lang-ai-note": "", className: "text-[11px] font-medium text-slate-700 bg-white/90 border border-indigo-100 rounded-md px-2 py-0.5 text-right max-w-[18rem] leading-tight" }, languageCopy("language_selector.ai_translation_note", "Interface translated by AI; some screens are still in English.")));
 };
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.UILanguageSelector = (typeof UiLanguageSelector !== 'undefined') ? UiLanguageSelector : null;

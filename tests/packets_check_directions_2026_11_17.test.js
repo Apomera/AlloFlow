@@ -26,8 +26,12 @@ const D = require('../packets_check_directions.js');
 const reader = require('../packets_results_reader.js');
 const lessonOf = (html) => JSON.parse(/var lesson=(.*);\nvar labels=/.exec(html)[1]);
 const form = (measure, grade, extra = {}) => PC.lessonFromMathForm({ bank, measure, grade, form: 'A', ...extra });
+// 2026-11-29: + Math Fluency, the Maze check and its 3 minutes. These three need recording on a machine with the voice
+// (node dev-tools/build_packets_check_directions.cjs): until then the tests that read the recordings fail.
 const LINES = { qd: 'Tap the bigger number.', mn: 'Type the missing number.', one: 'You have 1 minute. Do as many as you can.', two: 'You have 2 minutes. Do as many as you can.',
-  none: 'There is no clock. Take your time.', tries: 'You get one try for each one. You cannot go back.' };
+  none: 'There is no clock. Take your time.', tries: 'You get one try for each one. You cannot go back.',
+  mc: 'Type the answer to each one.', maze: 'Read the passage. At each blank, choose the one word out of three that makes the best sense in the sentence.',
+  three: 'You have 3 minutes. Do as many as you can.' };
 const LAST_CHANGED = Date.parse('2026-11-17T15:00:00Z');
 
 const opened = [];
@@ -42,7 +46,7 @@ describe('the recordings (packets_check_directions.js)', () => {
       // An MP3 frame (or an ID3 tag) at the start, and a length that fits its words: about 8 KB for each second.
       expect(bytes[0] === 0xFF && (bytes[1] & 0xE0) === 0xE0 || bytes.slice(0, 3).toString() === 'ID3', line).toBe(true);
       expect(D.ms[line], line).toBeGreaterThan(Math.max(1000, line.length * 30));
-      expect(D.ms[line], line).toBeLessThan(6000);
+      expect(D.ms[line], line).toBeLessThan(line === LINES.maze ? 9000 : 6000);
       expect(bytes.length / (D.ms[line] / 1000) / 1024, line).toBeGreaterThan(6);
       expect(bytes.length / (D.ms[line] / 1000) / 1024, line).toBeLessThan(10);
     }
@@ -71,7 +75,8 @@ describe('the builder', () => {
     for (const [measure, grade, extra, lines] of [
       ['quantity_discrimination', 'K', {}, [LINES.qd, LINES.one, LINES.tries]],
       ['missing_number', '1', {}, [LINES.mn, LINES.two, LINES.tries]],
-      ['quantity_discrimination', 'K', { untimed: true }, [LINES.qd, LINES.none, LINES.tries]]]) {
+      ['quantity_discrimination', 'K', { untimed: true }, [LINES.qd, LINES.none, LINES.tries]],
+      ['math_computation', '2', {}, [LINES.mc, LINES.two, LINES.tries]]]) {
       const made = PC.buildCheckPacket({ lesson: form(measure, grade, extra), loader: TH, directions: D });
       expect(made.spoken, measure).toEqual(lines);
       const lesson = lessonOf(made.html);
@@ -88,7 +93,9 @@ describe('the builder', () => {
       expect(script).not.toMatch(/https?:\/\/|fetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|speechSynthesis|getUserMedia/);
       // Re-pinned 2026-11-26 (Wave K) from 326000 (337,358 B): Waves A–J added Switch auto-scan, Audio speed (0.75x),
       // Keyboard shortcuts legend, and on-device Read Aloud controls to the shared packet shell.
-      expect(Buffer.byteLength(made.html, 'utf8')).toBeLessThan(345000);
+      // 2026-11-29: a Math Fluency check is larger (more items, the keypad): about 357 KB with its recordings.
+      // 2026-11-29: every check file is 358-368 KB now (the packets-check page says About 360 KB); the youngest-student checks were already 359 KB.
+      expect(Buffer.byteLength(made.html, 'utf8')).toBeLessThan(380000);
     }
   });
 
@@ -109,8 +116,8 @@ describe('the builder', () => {
 
   it('gives none to the other checks, and none when a line has no recording of exactly its words', () => {
     const none = (input) => { const made = PC.buildCheckPacket({ loader: TH, directions: D, ...input }); expect(made.spoken).toBe(null); expect(lessonOf(made.html).directions).toBeUndefined(); expect(lessonOf(made.html).audio).toEqual({}); };
-    none({ lesson: form('math_computation', '2') });
-    none({ lesson: PC.lessonFromMathProblems({ problems: PC.parseProblems('7+8, 6x4'), timeLimitS: 60 }) });
+    // 2026-11-29: Math Fluency now has its recordings (above); a reading check still has none.
+    expect(PC.directionsFor({ blocks: [{ activity: 'orf', items: [] }], timeLimitS: 60 }, TH, D)).toBe(null);
     // Other words on the screen (a translation): the English recording would not say what the screen says.
     none({ lesson: form('quantity_discrimination', 'K'), labels: { check_ready_one_try: 'Tienes un intento para cada una. No puedes volver.' } });
     // A bank with a line missing, with a line that is not a sound held in the file, or with none: never half a screen.
@@ -130,7 +137,7 @@ describe('the builder', () => {
   it('falls back to duration-agnostic spoken directions for non-preset custom timers while keeping translation and bank guards', async () => {
     for (const [measure, grade, seconds, taskLine] of [
       ['quantity_discrimination', 'K', 90, LINES.qd],
-      ['missing_number', '1', 180, LINES.mn],
+      ['missing_number', '1', 150, LINES.mn],
     ]) {
       const lesson = { ...form(measure, grade), timeLimitS: seconds };
       const made = PC.buildCheckPacket({ lesson, loader: TH, directions: D });
@@ -300,7 +307,7 @@ describe('the pages', () => {
     const page = read('packets-check.html');
     expect(page).toContain('<script src="packets_check_directions.js" defer></script>');
     expect(read('packets-check.js')).toContain('directions: window.AlloPacketCheckDirections || null');
-    expect(page).toContain('About 200 KB. Quantity Discrimination and Missing Number, the two for the youngest students, are about 295 KB: each carries a recording of its directions in a computer voice, which plays only when the student presses Hear the directions.');
+    expect(page).toContain('About 360 KB: each file carries a recording of its directions in a computer voice, which plays only when the student presses Hear the directions.');
     expect(page).not.toContain('A check file has no sound');
     expect(read('packets-it.html')).toContain('holds a recording of its directions, made ahead of time with the same computer voice and stored on this site with the page; it plays only when the student presses Hear the directions, and the results say how often that was.');
     const doc = read('docs/packets-file-formats.md');

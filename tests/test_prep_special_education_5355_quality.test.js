@@ -26,14 +26,22 @@ describe('Special Education 5355 diagnostic & library item quality', () => {
     const items = readPack().items.slice(0, 200);
     expect(items).toHaveLength(200);
     let strictLongest = 0;
+    let strictShortest = 0;
     items.forEach((item) => {
       const lengths = item.choices.map((choice) => String(choice || '').length);
       const keyLength = lengths[item.answerIndex];
-      const longestDistractor = Math.max(...lengths.filter((_, index) => index !== item.answerIndex));
+      const others = lengths.filter((_, index) => index !== item.answerIndex);
+      const longestDistractor = Math.max(...others);
       expect(keyLength, item.id + ' exceeds 1.25x longest distractor').toBeLessThan(longestDistractor * 1.25);
       if (keyLength > longestDistractor) strictLongest += 1;
+      if (keyLength < Math.min(...others)) strictShortest += 1;
     });
-    expect(strictLongest).toBeLessThanOrEqual(50);
+    // Both directions (2026-11-29). The old check capped only "key is strictly longest" at 50 of
+    // 200, which is chance itself, so a balanced bank fails it on noise and the only way to pass
+    // reliably was to make keys short: by then "pick the shortest" scored 65% on these items.
+    // The 2026-11-29 rewrite put both near chance (51 and 46). 30% leaves room for noise only.
+    expect(strictLongest).toBeLessThanOrEqual(60);
+    expect(strictShortest).toBeLessThanOrEqual(60);
 
     const checks = (readLibrary().chapters || []).flatMap((chapter) => chapter.knowledgeChecks || []);
     expect(checks).toHaveLength(60);

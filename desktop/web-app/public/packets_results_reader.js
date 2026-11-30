@@ -598,7 +598,30 @@
     if (th !== null && th >= -6 && th <= 6) out.theta = th;
     var se = number(sc.se);
     if (se !== null && se >= 0 && se <= 5) out.se = se;
+    // 2026-11-29: the adaptive word reading check. Its likely range (one standard error either side, as tiers):
+    // from the file when it says, else worked out here from the estimate, so an older file shows a range too.
+    var lowTier = whole(sc.tierLow, 8), highTier = whole(sc.tierHigh, 8);
+    if (estTier && lowTier && highTier && lowTier <= estTier && estTier <= highTier) { out.tierLow = lowTier; out.tierHigh = highTier; }
+    else if (estTier && out.theta !== undefined && out.se !== undefined) {
+      out.tierLow = Math.min(estTier, catTierNear(out.theta - out.se));
+      out.tierHigh = Math.max(estTier, catTierNear(out.theta + out.se));
+    }
+    // How it was given (the student hears a word and picks its spelling, or reads words aloud to an adult), and
+    // what happened with sound: these change how a tier should be read.
+    if (sc.deliveryMode === 'student' || sc.deliveryMode === 'adult') out.deliveryMode = sc.deliveryMode;
+    var soundFails = whole(sc.audioFailures, 999);
+    if (soundFails) out.audioFailures = soundFails;
+    if (sc.slowAudioUsed === true) out.slowAudioUsed = true;
+    if (sc.stopReason === 'floor_reached') out.floorReached = true;
     return out;
+  }
+  // The tier whose difficulty is nearest an estimate. The eight values are packet_cat_builder.js TIERS[].b
+  // (tests/packets_cat_honest_results_2026_11_29 keeps the two in step).
+  var CAT_TIER_B = [-2.2, -1.5, -0.9, -0.3, 0.3, 0.9, 1.5, 2.2];
+  function catTierNear(theta) {
+    var best = 1, bestD = Infinity;
+    for (var i = 0; i < CAT_TIER_B.length; i++) { var d = Math.abs(theta - CAT_TIER_B[i]); if (d < bestD) { bestD = d; best = i + 1; } }
+    return best;
   }
   // "key=value" cells of a trailer row.
   function pairs(cells) {
@@ -616,7 +639,13 @@
       itemsCorrect: kv.items_correct, itemsAttempted: kv.items_attempted, timeLimitS: kv.time_limit_s, elapsedS: kv.elapsed_s, hiddenS: kv.hidden_s,
       completion: kv.completion, prorated: kv.prorated, scoringVersion: kv.scoring_version, formVersion: kv.form_version, attempt: kv.attempt,
       flags: String(kv.flags || '').split(';'), tools: kv.tools_used ? String(kv.tools_used).split(';') : [], timing: kv.timing, usualTimeLimitS: kv.usual_time_limit_s,
-      pausedS: kv.paused_s, pauses: kv.pauses, directionsHeard: kv.directions_heard });
+      pausedS: kv.paused_s, pauses: kv.pauses, directionsHeard: kv.directions_heard,
+      // 2026-11-29: the adaptive word reading check's score cells.
+      estimatedTier: kv.estimated_tier, teachNextTier: kv.teach_next_tier, theta: kv.theta, se: kv.se, tierLow: kv.tier_low, tierHigh: kv.tier_high,
+      deliveryMode: kv.delivery_mode, audioFailures: kv.audio_failures, slowAudioUsed: kv.slow_audio_used === '1' || kv.slow_audio_used === 'true',
+      stopReason: kv.stop_reason,
+      // The Sound Skills check's next level to teach.
+      teachNextLevel: kv.teach_next_level });
   }
 
   // ---------------------------------------------------------------------------
@@ -655,8 +684,27 @@
     var summaries = [];
     var questions = [];
     var quote = function (cell) { return '"' + cell.replace(/"/g, '""') + '"'; };
+    // 2026-11-29: the adaptive checks (Word Reading Check, Sound Skills Check) end their CSV with two rows of their own:
+    // "summary","title",<the check's title> and "summary","score",<the JSON file's score object>. They belong to the
+    // result whose rows come just before them, and are read as the JSON file's title and score are.
+    var adaptive = Object.create(null);
+    var lastKey = '';
     rows.slice(headerAt + 1).forEach(function (row) {
       var first = text(unguard(row[0]), 60);
+      if (first.toLowerCase() === 'summary' && row.length <= 4) {
+        var what = text(unguard(row[1]), 20).toLowerCase();
+        if (lastKey && (what === 'title' || what === 'score')) {
+          var into = adaptive[lastKey] || (adaptive[lastKey] = {});
+          if (what === 'title') into.title = text(unguard(row[2]), 80);
+          else {
+            var raw = String(row[2] == null ? '' : row[2]);
+            var parsed = null;
+            if (raw.length <= 8000) { try { parsed = JSON.parse(raw); } catch (_) { parsed = null; } }
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) into.score = parsed;
+          }
+        }
+        return;
+      }
       if (first.charAt(0) === '#') {
         var tag = first.toLowerCase();
         if (tag === '#integrity') integrity = { method: text(row[1], 12).toLowerCase(), value: text(row[2], 80).toLowerCase() };
@@ -671,6 +719,7 @@
       if (!/^alloflow-packet-result\//.test(format)) return;
       if (format !== FORMAT) { newer = true; return; }
       var key = 'k' + text(get('session_id'), 80);
+      lastKey = key;
       if (!own(groups, key)) {
         if (order.length >= 40) return;
         groups[key] = { source: 'csv', sid: text(get('session_id'), 80), learner: text(get('learner'), 60), packetId: text(get('packet_id'), 80),
@@ -705,9 +754,10 @@
         return hit.length ? hit[hit.length - 1].pairs : order.length === 1 && list.length ? list[list.length - 1].pairs : null;
       };
       var stated = mine(scores), counted = mine(summaries);
+      var checkRows = own(adaptive, key) ? adaptive[key] : null;
       // A file saved from 2026-11-11 carries its lesson or check title in the summary row ("title=Short vowels").
       // An older file has none, and the packet id is shown. The row is outside the check value.
-      group.title = counted && typeof counted.title === 'string' ? text(counted.title, 80) : '';
+      group.title = counted && typeof counted.title === 'string' ? text(counted.title, 80) : checkRows && checkRows.title ? checkRows.title : '';
       // From 2026-11-13 the row also says the time on the items ("active_s=252"); older files have none.
       group.activeS = counted && typeof counted.active_s === 'string' ? whole(counted.active_s, 864000) : null;
       // From 2026-11-17 a math fact practice file also says its typical recall time ("recall_items=8", "recall_median_ms=2100").
@@ -736,7 +786,7 @@
         });
       }
       if (group.mode !== 'probe') return;
-      group.score = stated ? scoreFromPairs(stated) : null;
+      group.score = stated ? scoreFromPairs(stated) : checkRows && checkRows.score ? cleanScore(checkRows.score) : null;
       group.attempt = group.score ? group.score.attempt : counted && whole(counted.attempt, 9999) ? whole(counted.attempt, 9999) : null;
     });
     return { ok: true, sessions: order.map(function (key) { return groups[key]; }) };
@@ -953,6 +1003,11 @@
       if (st && st.teachNextLevel) s.score.teachNextLevel = st.teachNextLevel;
       if (st && st.theta !== undefined) s.score.theta = st.theta;
       if (st && st.se !== undefined) s.score.se = st.se;
+      if (st && st.tierLow && st.tierHigh) { s.score.tierLow = st.tierLow; s.score.tierHigh = st.tierHigh; }
+      if (st && st.deliveryMode) s.score.deliveryMode = st.deliveryMode;
+      if (st && st.audioFailures) { s.score.audioFailures = st.audioFailures; pushFlag('cat_sound_failed'); }
+      if (st && st.slowAudioUsed) { s.score.slowAudioUsed = true; pushFlag('cat_slow_audio'); }
+      if (st && st.floorReached) { s.score.floorReached = true; pushFlag('cat_floor'); }
       s.score.flags.forEach(pushFlag);
       // Untimed (an accommodation): a fixed form with no time limit, said by the file or not. It is never put with
       // timed results: it has its own series (seriesKey), so its own middle and goal.

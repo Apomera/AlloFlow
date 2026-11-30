@@ -54,6 +54,9 @@ function createSpeechMock(initialVoices) {
       speaking = true;
       current = u;
       spoken.push({ text: u.text, rate: u.rate, lang: u.lang, voice: u.voice, utterance: u });
+      // 2026-11-29: this voice starts at once. A reading is counted only once the voice has started
+      // (tests/packets_round2_player_a11y_2026_11_29.test.js), so a stand-in that never says so counts none.
+      if (typeof u.onstart === 'function') u.onstart();
     },
     cancel() {
       cancelCount += 1;

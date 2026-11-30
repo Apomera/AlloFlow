@@ -67,6 +67,13 @@ var BRIDGE_LANG_CODES = {
   'Georgian':'ka-GE','Armenian':'hy-AM','Mongolian':'mn-MN','Kazakh':'kk-KZ',
   'Uzbek':'uz-UZ'
 };
+// Send-panel language choices (value + flag).
+var BRIDGE_SEND_LANGS = [
+  {v:'English',f:'🇺🇸'},{v:'Spanish',f:'🇪🇸'},{v:'French',f:'🇫🇷'},{v:'Arabic',f:'🇸🇦'},
+  {v:'Somali',f:'🇸🇴'},{v:'Vietnamese',f:'🇻🇳'},{v:'Portuguese',f:'🇧🇷'},{v:'Mandarin',f:'🇨🇳'},
+  {v:'Korean',f:'🇰🇷'},{v:'Tagalog',f:'🇵🇭'},{v:'Russian',f:'🇷🇺'},{v:'Japanese',f:'🇯🇵'}
+];
+var BRIDGE_SEND_GRADES = ['PreK','Kindergarten','1st Grade','2nd Grade','3rd Grade','4th Grade','5th Grade','6th Grade','7th Grade','8th Grade','9th Grade','10th Grade','11th Grade','12th Grade'];
 var _bridgeHasOwn = Object.prototype.hasOwnProperty;
 function _bridgeOwnGet(map, key, fallback) {
   if (!map || typeof map !== 'object') return fallback;
@@ -104,6 +111,67 @@ function _bridgeSafeImageUrl(u) {
     } catch (e) {}
   }
   return '';
+}
+// An attached image travels inside the live-session document (Firestore caps a
+// document at ~1 MiB and the session budget is 900 KB), so it is capped well below.
+var BRIDGE_IMAGE_MAX_CHARS = 250 * 1024;
+function _bridgeWithTimeout(promise, ms) {
+  return new Promise(function (resolve) {
+    var t = setTimeout(function () { resolve(''); }, ms);
+    Promise.resolve(promise).then(function (v) { clearTimeout(t); resolve(v); }, function () { clearTimeout(t); resolve(''); });
+  });
+}
+function _bridgeCanvasShrink(src, maxPx, quality) {
+  return new Promise(function (resolve) {
+    try {
+      if (typeof document === 'undefined' || typeof Image === 'undefined') { resolve(''); return; }
+      var canvas = document.createElement('canvas');
+      var ctx = canvas.getContext ? canvas.getContext('2d') : null;
+      if (!ctx) { resolve(''); return; }
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!(w > 0 && h > 0)) { resolve(''); return; }
+          var scale = Math.min(1, maxPx / Math.max(w, h));
+          canvas.width = Math.max(1, Math.round(w * scale));
+          canvas.height = Math.max(1, Math.round(h * scale));
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        } catch (e) { resolve(''); }
+      };
+      img.onerror = function () { resolve(''); };
+      img.src = src;
+    } catch (e) { resolve(''); }
+  });
+}
+// Returns { url, dropped }: a URL safe and small enough to send to student devices,
+// or url null + dropped true when it could not be made small enough.
+async function _bridgePrepareImageForDelivery(raw) {
+  var safe = _bridgeSafeImageUrl(raw);
+  if (!safe) return { url: null, dropped: !!raw };
+  if (/^https:\/\//i.test(safe)) return safe.length <= 4096 ? { url: safe, dropped: false } : { url: null, dropped: true };
+  if (/^data:/i.test(safe) && safe.length <= BRIDGE_IMAGE_MAX_CHARS) return { url: safe, dropped: false };
+  var fits = function (u) { var s = _bridgeSafeImageUrl(u); return (s && /^data:/i.test(s) && s.length <= BRIDGE_IMAGE_MAX_CHARS) ? s : ''; };
+  var out = '';
+  try {
+    var opt = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UtilsPure && window.AlloModules.UtilsPure.optimizeImage;
+    if (typeof opt === 'function') out = fits(await _bridgeWithTimeout(opt(safe, 800, 0.8), 8000));
+  } catch (_) { out = ''; }
+  if (!out) out = fits(await _bridgeWithTimeout(_bridgeCanvasShrink(safe, 800, 0.8), 8000));
+  if (!out) out = fits(await _bridgeWithTimeout(_bridgeCanvasShrink(safe, 512, 0.6), 8000));
+  return out ? { url: out, dropped: false } : { url: null, dropped: true };
+}
+// Best-effort check that this page may start audio without a fresh tap.
+function _bridgeAutoplayAllowed() {
+  try {
+    if (typeof navigator === 'undefined') return true;
+    if (typeof navigator.getAutoplayPolicy === 'function') return navigator.getAutoplayPolicy('mediaelement') === 'allowed';
+    if (navigator.userActivation && typeof navigator.userActivation.hasBeenActive === 'boolean') return navigator.userActivation.hasBeenActive;
+  } catch (_) {}
+  return true;
 }
 function _bridgeCleanToken(val, fallback, maxLen) {
   var cleaned = String(val == null ? '' : val).replace(/[\u0000-\u001F\u007F<>`"{}\[\]\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLen || 60);
@@ -457,6 +525,25 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
   // so the expanded panel stays compact. null = no topic open yet.
   const [bridgePhraseCat, setBridgePhraseCat] = React.useState(null);
   const [bridgeMode, setBridgeMode] = React.useState('explain');
+  // Every send setting is controlled state owned by this modal, so what the
+  // controls show is exactly what Send and the Language Blast Preview use.
+  const [bridgeText, setBridgeText] = React.useState('');
+  const [bridgeTarget, setBridgeTarget] = React.useState('all');
+  const [bridgeLangChoice, setBridgeLangChoice] = React.useState(leveledTextLanguage || 'English');
+  const [bridgeCustomLang, setBridgeCustomLang] = React.useState('');
+  const [bridgeGradeChoice, setBridgeGradeChoice] = React.useState(gradeLevel || '5th Grade');
+  const [bridgeAutoplay, setBridgeAutoplay] = React.useState(false);
+  // { url, name } for a file, { url, generated: true } for the AI image, or null.
+  const [bridgeAttached, setBridgeAttached] = React.useState(null);
+  // Delivery result of the last send: { status: 'failed'|'sent'|'local', reason, detail }.
+  const [bridgeDelivery, setBridgeDelivery] = React.useState(null);
+  const [bridgeRetrying, setBridgeRetrying] = React.useState(false);
+  // Generated payload + message held after a failed delivery so Retry re-sends it without regenerating.
+  const bridgePendingRef = React.useRef(null);
+  const [bridgeClearArmed, setBridgeClearArmed] = React.useState(false);
+  const [bridgeClearedHistory, setBridgeClearedHistory] = React.useState(null);
+  const bridgeCustomLangRef = React.useRef(null);
+  const bridgeF2FHeadingRef = React.useRef(null);
   const safeBridgeHistory = Array.isArray(bridgeHistory) ? bridgeHistory : [];
   const safeBridgeChatMessages = Array.isArray(bridgeChatMessages) ? bridgeChatMessages : [];
   const bridgeSendTimersRef = React.useRef([]);
@@ -486,20 +573,23 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
     }
   };
   const bridgeSendDialogRef = _useBridgeDialogFocus(bridgeSendOpen && isTeacherMode, closeBridgeSendModal);
-  // Reset the per-send selection globals each time the modal opens. The mode /
-  // language / grade / target selects are uncontrolled, so on a 2nd open they
-  // show their defaults again while these globals still hold the previous
-  // open's values — which is what the send path reads (mode has no DOM
-  // fallback). Clearing on open keeps "what you see" and "what you send" in sync.
+  // Each open starts from the defaults (same as before: no choice is remembered
+  // between opens). The controls are controlled state, so the reset is visible.
   React.useEffect(() => {
     if (bridgeSendOpen) {
       setBridgeMode('explain');
-      window.__bridgeMode = undefined;
-      window.__bridgeLang = undefined;
-      window.__bridgeTarget = undefined;
-      window.__bridgeGrade = undefined;
-      window.__bridgeAutoplay = false;
-      window.__bridgeAttachedImage = null;
+      setBridgeText('');
+      setBridgeTarget('all');
+      setBridgeLangChoice(leveledTextLanguage || 'English');
+      setBridgeCustomLang('');
+      setBridgeGradeChoice(gradeLevel || '5th Grade');
+      setBridgeAutoplay(false);
+      setBridgeAttached(null);
+      setBridgeDelivery(null);
+      setBridgeRetrying(false);
+      bridgePendingRef.current = null;
+      setBridgeClearArmed(false);
+      setBridgeClearedHistory(null);
     } else {
       _bridgeStopListening();
       if (typeof setBridgeF2FListening === 'function') setBridgeF2FListening(null);
@@ -548,6 +638,76 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
           aiBubbleBg: _isContrast ? '#1a1a00' : (_isDark ? 'linear-gradient(135deg, rgba(251,191,36,0.12), rgba(245,158,11,0.08))' : 'linear-gradient(135deg, rgba(251,191,36,0.10), rgba(245,158,11,0.06))'),
           aiBorder: _isContrast ? '2px solid #FFFF00' : (_isDark ? '1px solid rgba(251,191,36,0.3)' : '1px solid rgba(217,119,6,0.35)'),
         };
+        // What each student device actually uses: with group settings (and at least one
+        // group) every device regenerates from its own group profile, so this device's
+        // preview is generated from the target group's profile (the first group for
+        // "All Groups"). Otherwise the chosen language/level is sent as an override.
+        const _bridgeGroups = (rosterKey && rosterKey.groups && typeof rosterKey.groups === 'object') ? rosterKey.groups : {};
+        const _bridgeGroupEntries = Object.entries(_bridgeGroups);
+        const _bridgeHasGroups = _bridgeGroupEntries.length > 0;
+        const _useGroupSettings = _bridgeHasGroups && !bridgeOverrideGroups;
+        const _previewGroupId = bridgeTarget === 'all' ? (_bridgeGroupEntries[0] ? _bridgeGroupEntries[0][0] : null) : bridgeTarget;
+        const _previewGroup = _previewGroupId ? _bridgeOwnGet(_bridgeGroups, _previewGroupId, null) : null;
+        const _chosenLang = bridgeLangChoice === '__custom__' ? _bridgeCleanToken(bridgeCustomLang, 'English', 60) : _bridgeCleanToken(bridgeLangChoice, 'English', 60);
+        const _chosenGrade = _bridgeCleanToken(bridgeGradeChoice, '5th Grade', 60);
+        const _effLang = _useGroupSettings ? _bridgeCleanToken(_previewGroup && _previewGroup.profile && _previewGroup.profile.leveledTextLanguage, 'English', 60) : _chosenLang;
+        const _effGrade = _useGroupSettings ? _bridgeCleanToken(_previewGroup && _previewGroup.profile && _previewGroup.profile.gradeLevel, '5th Grade', 60) : _chosenGrade;
+        const _baseLangOpts = BRIDGE_SEND_LANGS.map(l => l.v);
+        const _langSelectValue = _useGroupSettings ? _effLang : bridgeLangChoice;
+        const _gradeSelectValue = _useGroupSettings ? _effGrade : bridgeGradeChoice;
+        const _bridgeSettingsNoteId = 'bridge-settings-source-note';
+        const _deliveryReasonText = (d) => {
+          if (!d) return '';
+          if (d.reason === 'gate') return _alloW2T('bridge.send_panel.reason_gate', 'The privacy safeguard for live sessions did not load, so nothing was sent to students. Reload the page, then try again.');
+          if (d.reason === 'refused') return _alloW2T('bridge.send_panel.reason_refused', 'The privacy safeguard blocked this message, so nothing was sent to students.');
+          return _alloW2T('bridge.send_panel.reason_write', 'The live session could not be updated. Check your internet connection, then try again.');
+        };
+        // Writes one class broadcast through the FERPA Tier-2 gate (writeToSession)
+        // instead of a raw updateDoc. bridgePayload/bridgeReactions are allowlisted in
+        // SESSION_TIER1_LEAVES. Fails CLOSED if the gate is unavailable (never bypasses)
+        // and reports that as a failed delivery. Each attempt gets a fresh timestamp so
+        // students' "newer + recent" check accepts a retry.
+        const _bridgeDeliver = async (core) => {
+          if (!activeSessionCode) return { status: 'local' };
+          const _gate = (typeof window !== 'undefined') && window.__alloWriteToSession;
+          if (typeof _gate !== 'function') {
+            warnLog('Bridge: privacy gate unavailable; class broadcast skipped (not bypassing)');
+            return { status: 'failed', reason: 'gate' };
+          }
+          try {
+            const sessionRef = doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode);
+            await _gate(sessionRef, { bridgePayload: Object.assign({}, core, { timestamp: Date.now() }), bridgeReactions: deleteField() });
+            return { status: 'sent' };
+          } catch (fbErr) {
+            warnLog('Bridge Firebase write failed:', fbErr);
+            const _m = String((fbErr && fbErr.message) || fbErr || '');
+            return { status: 'failed', reason: /Tier-2 sync refused/i.test(_m) ? 'refused' : 'write' };
+          }
+        };
+        const _retryBridgeDelivery = async () => {
+          const pending = bridgePendingRef.current;
+          if (!pending || !pending.core || bridgeRetrying) return;
+          setBridgeRetrying(true);
+          try {
+            const result = Object.assign(await _bridgeDeliver(pending.core), { imageDropped: !!pending.imageDropped });
+            setBridgeDelivery(result);
+            if (result.status !== 'failed') pending.core = null;
+          } finally {
+            setBridgeRetrying(false);
+          }
+        };
+        const _viewPendingBridgeMessage = () => {
+          const pending = bridgePendingRef.current;
+          if (!pending || !pending.message) return;
+          setBridgeMessage(pending.message);
+          setBridgeSendOpen(false);
+          setBridgeTermsSaved([]);
+        };
+        const _attachLabel = !bridgeAttached
+          ? _bridgeCopy(t, 'resource_builder.attach_image', 'Attach image')
+          : (bridgeAttached.generated
+            ? _alloW2T('bridge.send_panel.ai_image_attached', 'AI image attached')
+            : (bridgeAttached.name || '').substring(0, 20) + ((bridgeAttached.name || '').length > 20 ? '…' : ''));
         return (
         <div
           ref={bridgeSendDialogRef} tabIndex={-1}
@@ -618,10 +778,11 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                     <button type="button"
                       key={ti}
                       onClick={() => {
-                        const ta = document.getElementById('bridge-send-textarea');
-                        if (ta) { ta.value = tmpl.prompt; ta.focus(); ta.setSelectionRange(tmpl.prompt.length, tmpl.prompt.length); }
-                        const counter = document.getElementById('bridge-char-count');
-                        if (counter) counter.textContent = tmpl.prompt.length + ' chars';
+                        setBridgeText(tmpl.prompt);
+                        scheduleBridgeTimer(() => {
+                          const ta = document.getElementById('bridge-send-textarea');
+                          if (ta) { ta.focus(); ta.setSelectionRange(tmpl.prompt.length, tmpl.prompt.length); }
+                        }, 0);
                       }}
                       style={{background:_bt.cardBg,border:_bt.cardBorder,borderRadius:'10px',minHeight:'44px',padding:'8px 12px',color:_bt.textSecondary,fontSize:'12px',fontWeight:600,cursor:'pointer',display:'flex',alignItems:'center',gap:'5px',transition:'all 0.2s',whiteSpace:'nowrap'}}
                       aria-label={tmpl.label + (" " + _alloW2T("bridge.ui.template", "template"))}
@@ -642,13 +803,10 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                   data-help-key="bridge_send_compose_area"
                   id="bridge-send-textarea"
                   aria-label={t('roster.bridge_send_placeholder') || 'Type content to send to students'}
-                  defaultValue=""
+                  value={bridgeText}
                   placeholder={t('roster.bridge_send_placeholder') || 'Type a concept, sentence, or instructions to send to students...'}
                   rows={6}
-                  onInput={(e) => {
-                    const counter = document.getElementById('bridge-char-count');
-                    if (counter) counter.textContent = e.target.value.length + ' chars';
-                  }}
+                  onChange={(e) => setBridgeText(e.target.value)}
                   style={{
                     width:'100%',boxSizing:'border-box',
                     background:_bt.inputBg,border:_bt.inputBorder,
@@ -661,13 +819,11 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                   onFocus={(e) => { e.target.style.borderColor = 'rgba(20,184,166,0.4)'; e.target.style.boxShadow = '0 0 0 3px rgba(20,184,166,0.1)'; }}
                   onBlur={(e) => { e.target.style.borderColor = ''; e.target.style.boxShadow = 'none'; }}
                 />
-                <span id="bridge-char-count" style={{position:'absolute',bottom:'10px',right:'16px',fontSize:'11px',color:_bt.textMuted,pointerEvents:'none'}}>{_alloW2T("bridge.ui.0_chars", "0 chars")}</span>
+                <span id="bridge-char-count" style={{position:'absolute',bottom:'10px',right:'16px',fontSize:'11px',color:_bt.textMuted,pointerEvents:'none'}}>{_alloW2T("bridge.send_panel.char_count", "{count} chars", { count: bridgeText.length })}</span>
               </div>
               <div style={{display:'flex',gap:'8px',marginBottom:'20px',flexWrap:'wrap'}}>
                 <button type="button"
                   onClick={() => {
-                    const ta = document.getElementById('bridge-send-textarea');
-                    if (!ta) return;
                     const src = generatedContent?.data;
                     if (!src) { addToast(_bridgeCopy(t, 'bridge.no_generated_content', 'No generated content available. Create content first in Text Adaptation.'), 'warning'); return; }
                     let text = '';
@@ -676,7 +832,7 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                     else if (src.main) text = src.main;
                     else if (src.text) text = src.text;
                     else text = JSON.stringify(src).substring(0, 500);
-                    if (text) { ta.value = text; const counter = document.getElementById('bridge-char-count'); if (counter) counter.textContent = text.length + ' chars'; addToast(_bridgeCopy(t, 'bridge.loaded_generated_content', 'Loaded current generated content'), 'info'); }
+                    if (text) { setBridgeText(String(text)); addToast(_bridgeCopy(t, 'bridge.loaded_generated_content', 'Loaded current generated content'), 'info'); }
                   }}
                   style={{background:'rgba(99,102,241,0.1)',border:'1px solid rgba(99,102,241,0.25)',borderRadius:'10px',minHeight:'44px',padding:'8px 14px',color:_bt.secondaryAccent,fontSize:'12px',fontWeight:700,cursor:'pointer',display:'flex',alignItems:'center',gap:'6px',transition:'all 0.2s'}}
                 ><span aria-hidden="true">📎</span> {_bridgeCopy(t, 'resource_builder.use_current_text', 'Use current text')}</button>
@@ -695,12 +851,8 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                     reader.onload = (ev) => {
                       const safeDataUrl = _bridgeSafeImageUrl(ev?.target?.result);
                       if (!safeDataUrl) { addToast(_bridgeCopy(t, 'bridge.select_image_file', 'Please select an image file.'), 'warning'); return; }
-                      window.__bridgeAttachedImage = safeDataUrl;
-                      const btn = document.getElementById('bridge-attach-image-btn');
-                      // File names are untrusted text, including HTML-like names from other platforms.
-                      if (btn) btn.textContent = '✅ ' + file.name.substring(0, 20) + (file.name.length > 20 ? '…' : '');
-                      const removeBtn = document.getElementById('bridge-remove-image-btn');
-                      if (removeBtn) removeBtn.style.display = 'flex';
+                      // File names are untrusted text; React renders them as text, never HTML.
+                      setBridgeAttached({ url: safeDataUrl, name: String(file.name || '') });
                       addToast(_bridgeCopy(t, 'bridge.image_attached', 'Image attached:') + ' ' + file.name, 'success');
                     };
                     reader.readAsDataURL(file);
@@ -710,32 +862,25 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                 <button type="button"
                   data-help-key="bridge_send_attach_image_btn"
                   id="bridge-attach-image-btn"
+                  aria-label={bridgeAttached ? _bridgeCopy(t, 'bridge.image_attached', 'Image attached:') + ' ' + _attachLabel : undefined}
                   onClick={() => document.getElementById('bridge-image-file-input')?.click()}
                   style={{background:'rgba(168,85,247,0.1)',border:'1px solid rgba(168,85,247,0.25)',borderRadius:'10px',minHeight:'44px',padding:'8px 14px',color:_bt.purpleAccent,fontSize:'12px',fontWeight:700,cursor:'pointer',display:'flex',alignItems:'center',gap:'6px',transition:'all 0.2s'}}
-                ><span aria-hidden="true">🖼️</span> {_bridgeCopy(t, 'resource_builder.attach_image', 'Attach image')}</button>
+                ><span aria-hidden="true">{bridgeAttached ? '✅' : '🖼️'}</span> <span data-bridge-attach-label="">{_attachLabel}</span></button>
                 <button type="button"
                   id="bridge-remove-image-btn"
                   onClick={() => {
-                    window.__bridgeAttachedImage = null;
-                    const btn = document.getElementById('bridge-attach-image-btn');
-                    if (btn) btn.textContent = '🖼️ Attach Image';
-                    const removeBtn = document.getElementById('bridge-remove-image-btn');
-                    if (removeBtn) removeBtn.style.display = 'none';
+                    setBridgeAttached(null);
                     addToast(_bridgeCopy(t, 'bridge.image_removed', 'Image removed'), 'info');
                   }}
                   aria-label={_bridgeCopy(t, 'common.remove_attached_image', 'Remove attached image')}
-                  style={{display:'none',minWidth:'44px',minHeight:'44px',background:'rgba(239,68,68,0.1)',border:'1px solid rgba(239,68,68,0.25)',borderRadius:'10px',padding:'8px 10px',color:_bt.dangerText,fontSize:'12px',fontWeight:700,cursor:'pointer',alignItems:'center',justifyContent:'center',gap:'4px',transition:'all 0.2s'}}
+                  style={{display: bridgeAttached ? 'flex' : 'none',minWidth:'44px',minHeight:'44px',background:'rgba(239,68,68,0.1)',border:'1px solid rgba(239,68,68,0.25)',borderRadius:'10px',padding:'8px 10px',color:_bt.dangerText,fontSize:'12px',fontWeight:700,cursor:'pointer',alignItems:'center',justifyContent:'center',gap:'4px',transition:'all 0.2s'}}
                 ><span aria-hidden="true">✕</span></button>
                 {generatedContent?.data?.imageUrl && (
                   <button type="button"
                     onClick={() => {
                       const safeGenUrl = _bridgeSafeImageUrl(generatedContent?.data?.imageUrl);
                       if (!safeGenUrl) { addToast(_bridgeCopy(t, 'bridge.select_image_file', 'Please select an image file.'), 'warning'); return; }
-                      window.__bridgeAttachedImage = safeGenUrl;
-                      const btn = document.getElementById('bridge-attach-image-btn');
-                      if (btn) btn.textContent = '✅ AI Image Attached';
-                      const removeBtn = document.getElementById('bridge-remove-image-btn');
-                      if (removeBtn) removeBtn.style.display = 'flex';
+                      setBridgeAttached({ url: safeGenUrl, generated: true });
                       addToast(_bridgeCopy(t, 'bridge.generated_image_attached', 'Generated image attached'), 'success');
                     }}
                     style={{background:'rgba(20,184,166,0.1)',border:'1px solid rgba(20,184,166,0.25)',borderRadius:'10px',minHeight:'44px',padding:'8px 14px',color:_bt.textAccent,fontSize:'12px',fontWeight:700,cursor:'pointer',display:'flex',alignItems:'center',gap:'6px',transition:'all 0.2s'}}
@@ -744,41 +889,19 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
               </div>
               <div style={{marginBottom:'20px'}}>
                 <div style={{fontSize:'12px',fontWeight:700,color:_bt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'10px'}}>{_bridgeCopy(t, 'resource_builder.generation_mode', 'Generation mode')}</div>
-                <div role="group" aria-label={_bridgeCopy(t, 'resource_builder.generation_mode', 'Generation mode')} data-help-key="bridge_send_mode_selector" id="bridge-mode-selector" data-card-bg={_bt.cardBg} data-card-border={_bt.cardBorder} data-card-active-bg={_bt.cardActiveBg} data-card-active-border={_bt.cardActiveBorder} data-text-secondary={_bt.textSecondary} data-text-accent={_bt.textAccent} data-dot-active={_bt.dotActive} data-dot-inactive={_bt.dotInactive} style={{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(120px, 1fr))',gap:'8px'}}>
+                <div role="group" aria-label={_bridgeCopy(t, 'resource_builder.generation_mode', 'Generation mode')} data-help-key="bridge_send_mode_selector" id="bridge-mode-selector" style={{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(120px, 1fr))',gap:'8px'}}>
                   {[
                     {id:'explain', icon:'📝', title:_alloW2T("bridge.ui.explain", "Explain"), desc:_alloW2T("bridge.ui.ai_explains_the_concept_bilingually", "AI explains the concept bilingually")},
                     {id:'translate', icon:'🌐', title:_alloW2T("bridge.ui.translate", "Translate"), desc:_alloW2T("bridge.ui.direct_translation_to_target_language", "Direct translation to target language")},
                     {id:'visual', icon:'🖼️', title:_alloW2T("bridge.ui.visual_explain", "Visual + Explain"), desc:_alloW2T("bridge.ui.explanation_with_ai_generated_visual", "Explanation with AI-generated visual")},
-                    {id:'simplify', icon:'✨', title:_alloW2T("bridge.ui.simplify", "Simplify"), desc:_alloW2T("bridge.ui.rewrite_at_selected_grade_reading_level", "Rewrite at selected grade reading level")},
-                    {id:'livechat', icon:'💬', title:_alloW2T("bridge.ui.live_chat", "Live Chat"), desc:_alloW2T("bridge.ui.face_to_face_translation_with_tts", "Face-to-face translation with TTS")}
+                    {id:'simplify', icon:'✨', title:_alloW2T("bridge.ui.simplify", "Simplify"), desc:_alloW2T("bridge.ui.rewrite_at_selected_grade_reading_level", "Rewrite at selected grade reading level")}
                   ].map((m, mi) => (
                     <button type="button"
                       key={m.id}
                       aria-label={m.title + ': ' + m.desc}
                       aria-pressed={bridgeMode === m.id}
                       data-bridge-mode={m.id}
-                      onClick={(e) => {
-                        const _mC = document.getElementById('bridge-mode-selector');
-                        const _cBg = _mC?.dataset.cardBg || 'rgba(255,255,255,0.04)';
-                        const _cBr = _mC?.dataset.cardBorder || 'rgba(255,255,255,0.08)';
-                        const _cTs = _mC?.dataset.textSecondary || '#94a3b8';
-                        const _cDi = _mC?.dataset.dotInactive || 'rgba(255,255,255,0.1)';
-                        document.querySelectorAll('[data-bridge-mode]').forEach(b => {
-                          b.style.background = _cBg;
-                          b.style.borderColor = _cBr;
-                          b.style.color = _cTs;
-                          const dot = b.querySelector('[data-mode-dot]');
-                          if (dot) dot.style.background = _cDi;
-                        });
-                        e.currentTarget.style.background = _mC?.dataset.cardActiveBg || 'rgba(20,184,166,0.12)';
-                        e.currentTarget.style.borderColor = _mC?.dataset.cardActiveBorder || 'rgba(20,184,166,0.35)';
-                        e.currentTarget.style.color = _mC?.dataset.textAccent || '#5eead4';
-                        const activeDot = e.currentTarget.querySelector('[data-mode-dot]');
-                        if (activeDot) activeDot.style.background = _mC?.dataset.dotActive || '#14b8a6';
-                        setBridgeMode(m.id);
-                        window.__bridgeMode = m.id;
-                        if (m.id === 'livechat') { setBridgeChatOpen(true); setBridgeChatMessages([]); } else { setBridgeChatOpen(false); }
-                      }}
+                      onClick={() => setBridgeMode(m.id)}
                       style={{
                         background: bridgeMode === m.id ? _bt.cardActiveBg : _bt.cardBg,
                         border: bridgeMode === m.id ? _bt.cardActiveBorder : _bt.cardBorder,
@@ -799,24 +922,66 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                   ))}
                 </div>
               </div>
-               <div style={{display:'flex',alignItems:'center',gap:'10px',marginBottom:'12px',background: bridgeOverrideGroups ? 'rgba(245,158,11,0.08)' : _bt.cardBg,border: bridgeOverrideGroups ? '1px solid rgba(245,158,11,0.25)' : _bt.cardBorder,borderRadius:'12px',padding:'10px 16px',transition:'all 0.3s'}}>
-                 <label style={{display:'flex',alignItems:'center',gap:'8px',cursor:'pointer',flex:1}}>
-                   <input
-                     type="checkbox"
-                     checked={bridgeOverrideGroups}
-                     onChange={(e) => setBridgeOverrideGroups(e.target.checked)}
-                     style={{width:'16px',height:'16px',accentColor:'#f59e0b',cursor:'pointer'}}
-                   />
-                   <span style={{fontSize:'13px',fontWeight:700,color: bridgeOverrideGroups ? _bt.warningText : _bt.textSecondary}}>
-                     {bridgeOverrideGroups ? _alloW2T("bridge.ui.override_group_settings", "🔒 Override group settings") : _alloW2T("bridge.ui.use_group_settings_default", "🔓 Use group settings (default)")}
-                   </span>
-                 </label>
-                 <span style={{fontSize:'11px',color:_bt.textMuted,maxWidth:'280px'}}>
-                   {bridgeOverrideGroups
-                     ? _alloW2T("bridge.ui.all_students_will_receive_this_exact", "All students will receive this exact language & reading level")
-                     : _alloW2T("bridge.ui.each_group_auto_translates_to_its", "Each group auto-translates to its own language & level")}
-                 </span>
-               </div>
+              <div style={{marginBottom:'20px'}}>
+                <button type="button"
+                  id="bridge-f2f-open-button"
+                  data-bridge-f2f-open=""
+                  aria-expanded={!!bridgeChatOpen}
+                  onClick={() => {
+                    if (!bridgeChatOpen) { setBridgeChatOpen(true); setBridgeChatMessages([]); }
+                    scheduleBridgeTimer(() => {
+                      const h = bridgeF2FHeadingRef.current;
+                      if (!h) return;
+                      try { h.scrollIntoView({ block: 'start', behavior: bridgeReducedMotion ? 'auto' : 'smooth' }); } catch (_) {}
+                      try { h.focus(); } catch (_) {}
+                    }, 50);
+                  }}
+                  style={{width:'100%',minHeight:'44px',background: bridgeChatOpen ? _bt.cardActiveBg : _bt.cardBg,border: bridgeChatOpen ? _bt.cardActiveBorder : _bt.cardBorder,borderRadius:'14px',padding:'12px 14px',color:_bt.textSecondary,cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:'10px',transition:'all 0.2s'}}
+                >
+                  <span aria-hidden="true" style={{fontSize:'18px'}}>💬</span>
+                  <span style={{display:'flex',flexDirection:'column',gap:'2px'}}>
+                    <span style={{fontSize:'13px',fontWeight:700,color:_bt.textPrimary}}>{_alloW2T('bridge.send_panel.f2f_button', 'Face-to-face conversation')}</span>
+                    <span style={{fontSize:'11px',color:_bt.textSecondary,lineHeight:1.4}}>{_alloW2T('bridge.send_panel.f2f_button_desc', 'Talk with someone in two languages, with live translation and read-aloud. Opens below.')}</span>
+                  </span>
+                </button>
+              </div>
+              <fieldset data-bridge-settings-source="" style={{margin:'0 0 12px',minWidth:0,background: _useGroupSettings ? _bt.cardBg : 'rgba(245,158,11,0.08)',border: _useGroupSettings ? _bt.cardBorder : '1px solid rgba(245,158,11,0.25)',borderRadius:'12px',padding:'10px 16px',transition:'all 0.3s'}}>
+                <legend style={{fontSize:'12px',fontWeight:700,color:_bt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',padding:'0 4px'}}>{_alloW2T('bridge.send_panel.settings_source_legend', 'Language and reading level')}</legend>
+                <div style={{display:'flex',flexWrap:'wrap',gap:'0 16px'}}>
+                  <label style={{display:'flex',alignItems:'center',gap:'8px',minHeight:'44px',cursor: _bridgeHasGroups ? 'pointer' : 'not-allowed'}}>
+                    <input
+                      type="radio"
+                      name="bridge-settings-source"
+                      value="group"
+                      checked={_useGroupSettings}
+                      disabled={!_bridgeHasGroups}
+                      aria-describedby={_bridgeSettingsNoteId}
+                      onChange={() => setBridgeOverrideGroups(false)}
+                      style={{width:'16px',height:'16px',accentColor:'#14b8a6',cursor:'inherit'}}
+                    />
+                    <span style={{fontSize:'13px',fontWeight:700,color: _bridgeHasGroups ? _bt.textPrimary : _bt.textMuted}}>{_alloW2T('bridge.send_panel.use_group_settings', "Use each group's settings")}</span>
+                  </label>
+                  <label style={{display:'flex',alignItems:'center',gap:'8px',minHeight:'44px',cursor:'pointer'}}>
+                    <input
+                      type="radio"
+                      name="bridge-settings-source"
+                      value="choose"
+                      checked={!_useGroupSettings}
+                      aria-describedby={_bridgeSettingsNoteId}
+                      onChange={() => setBridgeOverrideGroups(true)}
+                      style={{width:'16px',height:'16px',accentColor:'#f59e0b',cursor:'pointer'}}
+                    />
+                    <span style={{fontSize:'13px',fontWeight:700,color: _useGroupSettings ? _bt.textPrimary : _bt.warningText}}>{_alloW2T('bridge.send_panel.choose_settings', 'Choose language and level for this message')}</span>
+                  </label>
+                </div>
+                <div id={_bridgeSettingsNoteId} data-bridge-settings-note="" style={{fontSize:'11px',color:_bt.textMuted,lineHeight:1.5,marginTop:'2px'}}>
+                  {!_bridgeHasGroups
+                    ? _alloW2T('bridge.send_panel.no_groups_note', 'No groups are set up, so every student receives the language and reading level you choose below.')
+                    : (_useGroupSettings
+                      ? _alloW2T('bridge.send_panel.group_settings_note', 'Each group uses its own language and reading level.') + ' ' + _alloW2T('bridge.send_panel.preview_uses_group', "Your preview here uses {group}'s settings ({lang}, {grade}).", { group: (_previewGroup && _previewGroup.name) || _alloW2T('bridge.send_panel.selected_group', 'the selected group'), lang: _effLang, grade: _effGrade })
+                      : _alloW2T('bridge.ui.all_students_will_receive_this_exact', 'All students will receive this exact language & reading level'))}
+                </div>
+              </fieldset>
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))',gap:'12px',marginBottom:'20px'}}>
                 <div style={{minWidth:0}}>
                   <div style={{fontSize:'12px',fontWeight:700,color:_bt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'8px'}}>{_bridgeCopy(t, 'resource_builder.target_group', 'Target Group')}</div>
@@ -824,8 +989,8 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                     data-help-key="bridge_send_target_select"
                     id="bridge-target-selector"
                     aria-label={_bridgeCopy(t, 'common.target_group_selector', 'Target group')}
-                    defaultValue="all"
-                    onChange={(e) => { window.__bridgeTarget = e.target.value; }}
+                    value={bridgeTarget}
+                    onChange={(e) => setBridgeTarget(e.target.value)}
                     style={{width:'100%',minWidth:0,maxWidth:'100%',minHeight:'44px',background:_bt.inputBg,border:_bt.inputBorder,borderRadius:'12px',padding:'12px 14px',color:_bt.inputText,fontSize:'13px',fontWeight:600,cursor:'pointer',appearance:'auto'}}
                   >
                     <option value="all" style={{background:_bt.selectBg,color:_bt.selectText}}>{_alloW2T("bridge.ui.all_groups", "🎯 All Groups")}</option>
@@ -835,61 +1000,57 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                   </select>
                 </div>
                 <div style={{minWidth:0}}>
-                  <div style={{fontSize:'12px',fontWeight:700,color:_bt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'8px'}}>{t('bridge.target_language_label') || 'Target Language'} <span style={{fontSize:'9px',fontWeight:400,color: bridgeOverrideGroups ? _bt.warningText : _bt.textMuted,textTransform:'none'}}>{bridgeOverrideGroups ? _alloW2T("bridge.ui.all_students", "(all students)") : _alloW2T("bridge.ui.your_preview", "(your preview)")}</span></div>
+                  <div style={{fontSize:'12px',fontWeight:700,color:_bt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'8px'}}>{t('bridge.target_language_label') || 'Target Language'} <span style={{fontSize:'9px',fontWeight:400,color: _useGroupSettings ? _bt.textMuted : _bt.warningText,textTransform:'none'}}>{_useGroupSettings ? _alloW2T("bridge.send_panel.set_by_group", "(set by each group)") : _alloW2T("bridge.ui.all_students", "(all students)")}</span></div>
                   <select
                     data-help-key="bridge_send_language_select"
                     id="bridge-language-selector"
                     aria-label={_bridgeCopy(t, 'common.target_language_selector', 'Target language')}
-                    defaultValue={leveledTextLanguage || 'English'}
+                    aria-describedby={_bridgeSettingsNoteId}
+                    value={_langSelectValue}
+                    disabled={_useGroupSettings}
                     onChange={(e) => {
-                      const customInput = document.getElementById('bridge-custom-lang-input');
-                      const prev = document.getElementById('bridge-settings-preview-lang');
-                      if (e.target.value === '__custom__') {
-                        if (customInput) { customInput.style.display = 'block'; customInput.focus(); }
-                        window.__bridgeLang = customInput?.value || 'English';
-                      } else {
-                        if (customInput) customInput.style.display = 'none';
-                        window.__bridgeLang = e.target.value;
-                        if (prev) prev.textContent = e.target.value;
-                      }
+                      setBridgeLangChoice(e.target.value);
+                      if (e.target.value === '__custom__') scheduleBridgeTimer(() => { try { bridgeCustomLangRef.current && bridgeCustomLangRef.current.focus(); } catch (_) {} }, 0);
                     }}
-                    style={{width:'100%',minWidth:0,maxWidth:'100%',minHeight:'44px',background:_bt.inputBg,border:_bt.inputBorder,borderRadius:'12px',padding:'12px 14px',color:_bt.inputText,fontSize:'13px',fontWeight:600,cursor:'pointer',appearance:'auto'}}
+                    style={{width:'100%',minWidth:0,maxWidth:'100%',minHeight:'44px',background:_bt.inputBg,border:_bt.inputBorder,borderRadius:'12px',padding:'12px 14px',color:_bt.inputText,fontSize:'13px',fontWeight:600,cursor: _useGroupSettings ? 'not-allowed' : 'pointer',opacity: _useGroupSettings ? 0.75 : 1,appearance:'auto'}}
                   >
-                    {[
-                      {v:'English',f:'🇺🇸'},{v:'Spanish',f:'🇪🇸'},{v:'French',f:'🇫🇷'},{v:'Arabic',f:'🇸🇦'},
-                      {v:'Somali',f:'🇸🇴'},{v:'Vietnamese',f:'🇻🇳'},{v:'Portuguese',f:'🇧🇷'},{v:'Mandarin',f:'🇨🇳'},
-                      {v:'Korean',f:'🇰🇷'},{v:'Tagalog',f:'🇵🇭'},{v:'Russian',f:'🇷🇺'},{v:'Japanese',f:'🇯🇵'}
-                    ].map(l => (
+                    {BRIDGE_SEND_LANGS.map(l => (
                       <option key={l.v} value={l.v} style={{background:_bt.selectBg,color:_bt.selectText}}>{l.f} {l.v}</option>
                     ))}
+                    {_langSelectValue !== '__custom__' && _baseLangOpts.indexOf(_langSelectValue) === -1 ? (
+                      <option value={_langSelectValue} style={{background:_bt.selectBg,color:_bt.selectText}}>🌐 {_langSelectValue}</option>
+                    ) : null}
                     <option value="__custom__" style={{background:_bt.selectBg,color:_bt.selectText}}>{_alloW2T("bridge.ui.custom_language", "✏️ Custom language...")}</option>
                   </select>
                   <input
+                    ref={bridgeCustomLangRef}
                     id="bridge-custom-lang-input"
                     type="text"
                     aria-label={t('common.custom_language_input') || 'Custom language name'}
                     placeholder={_bridgeCopy(t, 'common.placeholder_type_a_language_name_e_g_hindi_swahili_haitian_cre', 'Type a language name (e.g., Hindi, Swahili)...')}
-                    onInput={(e) => {
-                      window.__bridgeLang = e.target.value || 'English';
-                      const prev = document.getElementById('bridge-settings-preview-lang');
-                      if (prev) prev.textContent = e.target.value || 'Custom';
-                    }}
-                    style={{display:'none',width:'100%',minHeight:'44px',boxSizing:'border-box',marginTop:'8px',background:_bt.inputBg,border:_bt.inputBorder,borderRadius:'10px',padding:'10px 14px',color:_bt.inputText,fontSize:'13px',fontWeight:600,}}
+                    value={bridgeCustomLang}
+                    onChange={(e) => setBridgeCustomLang(e.target.value)}
+                    style={{display: (!_useGroupSettings && bridgeLangChoice === '__custom__') ? 'block' : 'none',width:'100%',minHeight:'44px',boxSizing:'border-box',marginTop:'8px',background:_bt.inputBg,border:_bt.inputBorder,borderRadius:'10px',padding:'10px 14px',color:_bt.inputText,fontSize:'13px',fontWeight:600,}}
                   />
                 </div>
                 <div style={{minWidth:0}}>
-                  <div style={{fontSize:'12px',fontWeight:700,color:_bt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'8px'}}>{t('bridge.reading_level_label') || 'Reading Level'} <span style={{fontSize:'9px',fontWeight:400,color: bridgeOverrideGroups ? _bt.warningText : _bt.textMuted,textTransform:'none'}}>{bridgeOverrideGroups ? _alloW2T("bridge.ui.all_students", "(all students)") : _alloW2T("bridge.ui.your_preview", "(your preview)")}</span></div>
+                  <div style={{fontSize:'12px',fontWeight:700,color:_bt.textSecondary,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:'8px'}}>{t('bridge.reading_level_label') || 'Reading Level'} <span style={{fontSize:'9px',fontWeight:400,color: _useGroupSettings ? _bt.textMuted : _bt.warningText,textTransform:'none'}}>{_useGroupSettings ? _alloW2T("bridge.send_panel.set_by_group", "(set by each group)") : _alloW2T("bridge.ui.all_students", "(all students)")}</span></div>
                   <select
                     data-help-key="bridge_send_grade_select"
                     id="bridge-grade-selector"
                     aria-label={_bridgeCopy(t, 'common.grade_level_selector', 'Reading level')}
-                    defaultValue={gradeLevel || '5th Grade'}
-                    onChange={(e) => { window.__bridgeGrade = e.target.value; const prev = document.getElementById('bridge-settings-preview-grade'); if (prev) prev.textContent = e.target.value; }}
-                    style={{width:'100%',minWidth:0,maxWidth:'100%',minHeight:'44px',background:_bt.inputBg,border:_bt.inputBorder,borderRadius:'12px',padding:'12px 14px',color:_bt.inputText,fontSize:'13px',fontWeight:600,cursor:'pointer',appearance:'auto'}}
+                    aria-describedby={_bridgeSettingsNoteId}
+                    value={_gradeSelectValue}
+                    disabled={_useGroupSettings}
+                    onChange={(e) => setBridgeGradeChoice(e.target.value)}
+                    style={{width:'100%',minWidth:0,maxWidth:'100%',minHeight:'44px',background:_bt.inputBg,border:_bt.inputBorder,borderRadius:'12px',padding:'12px 14px',color:_bt.inputText,fontSize:'13px',fontWeight:600,cursor: _useGroupSettings ? 'not-allowed' : 'pointer',opacity: _useGroupSettings ? 0.75 : 1,appearance:'auto'}}
                   >
-                    {['PreK','Kindergarten','1st Grade','2nd Grade','3rd Grade','4th Grade','5th Grade','6th Grade','7th Grade','8th Grade','9th Grade','10th Grade','11th Grade','12th Grade'].map(g => (
+                    {BRIDGE_SEND_GRADES.map(g => (
                       <option key={g} value={g} style={{background:_bt.selectBg,color:_bt.selectText}}>{g}</option>
                     ))}
+                    {BRIDGE_SEND_GRADES.indexOf(_gradeSelectValue) === -1 ? (
+                      <option value={_gradeSelectValue} style={{background:_bt.selectBg,color:_bt.selectText}}>{_gradeSelectValue}</option>
+                    ) : null}
                   </select>
                 </div>
               </div>
@@ -897,12 +1058,12 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                 <div style={{minWidth:0,display:'flex',alignItems:'center',gap:'8px',fontSize:'13px',flexWrap:'wrap'}}>
                   <span style={{fontSize:'16px'}}>🗣️</span>
                   <span style={{color:_bt.textMuted}}>{_alloW2T("bridge.ui.language", "Language:")}</span>
-                  <span id="bridge-settings-preview-lang" style={{color:_bt.textAccent,fontWeight:700}}>{leveledTextLanguage || _alloW2T("bridge.ui.english", "English")}</span>
+                  <span id="bridge-settings-preview-lang" style={{color:_bt.textAccent,fontWeight:700}}>{_effLang}</span>
                 </div>
                 <div style={{minWidth:0,display:'flex',alignItems:'center',gap:'8px',fontSize:'13px',flexWrap:'wrap'}}>
                   <span style={{fontSize:'16px'}}>📚</span>
                   <span style={{color:_bt.textMuted}}>{_alloW2T("bridge.ui.grade", "Grade:")}</span>
-                  <span id="bridge-settings-preview-grade" style={{color:_bt.textAccent,fontWeight:700}}>{gradeLevel || _alloW2T("bridge.ui.5th_grade", "5th Grade")}</span>
+                  <span id="bridge-settings-preview-grade" style={{color:_bt.textAccent,fontWeight:700}}>{_effGrade}</span>
                 </div>
                 <div style={{minWidth:0,display:'flex',alignItems:'center',gap:'8px',fontSize:'13px',flexWrap:'wrap'}}>
                   <span style={{fontSize:'16px'}}>📡</span>
@@ -915,9 +1076,11 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'10px'}}>
                     <div style={{fontSize:'12px',fontWeight:700,color:_bt.textAccent,textTransform:'uppercase',letterSpacing:'0.08em',display:'flex',alignItems:'center',gap:'6px'}}>
                       <span>🌐</span> {_alloW2T("bridge.ui.language_blast_preview", "Language Blast Preview")}</div>
-                    <span style={{fontSize:'11px',color:_bt.textMuted}}>{t('bridge.autotranslate_hint') || "Each student device auto-translates to its group's language & reading level"}</span>
+                    <span style={{fontSize:'11px',color:_bt.textMuted}}>{_useGroupSettings
+                      ? (t('bridge.autotranslate_hint') || "Each student device auto-translates to its group's language & reading level")
+                      : _alloW2T('bridge.send_panel.override_hint', 'Every targeted group receives {lang}, {grade}', { lang: _effLang, grade: _effGrade })}</span>
                      <div style={{fontSize:'10px',color:_bt.textAccent,background:'rgba(20,184,166,0.08)',border:'1px solid rgba(20,184,166,0.15)',borderRadius:'8px',padding:'6px 10px',marginTop:'8px',lineHeight:1.5}}>
-                       💡 <strong>{t('bridge.how_it_works_label') || 'How it works:'}</strong> {t('bridge.how_it_works_desc') || "In a live session, each student device automatically generates the translation using its group's configured language and reading level. The language/grade selectors above only affect your teacher preview unless you enable 'Override group settings'."}
+                       💡 <strong>{t('bridge.how_it_works_label') || 'How it works:'}</strong> {_alloW2T('bridge.send_panel.how_it_works_desc', "In a live session, each student device makes its own version of your message. With \"Use each group's settings\", each device uses its group's language and reading level. With \"Choose language and level\", every device uses your choice.")}
                      </div>
                   </div>
                   <div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
@@ -927,13 +1090,12 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                         'Somali':'🇸🇴','Vietnamese':'🇻🇳','Portuguese':'🇧🇷','Mandarin':'🇨🇳',
                         'Korean':'🇰🇷','Tagalog':'🇵🇭','Russian':'🇷🇺','Japanese':'🇯🇵'
                       };
-                      const lang = g.profile?.leveledTextLanguage || 'English';
+                      // Show what this group's devices will actually use: its own profile, or the override.
+                      const lang = _useGroupSettings ? (g.profile?.leveledTextLanguage || 'English') : _effLang;
                       const flag = _bridgeOwnGet(langMap, lang, '🌐');
-                      const targetSel = typeof document !== 'undefined' ? document.getElementById('bridge-target-selector') : null;
-                      const currentTarget = targetSel?.value || 'all';
-                      const isActive = currentTarget === 'all' || currentTarget === gId;
+                      const isActive = bridgeTarget === 'all' || bridgeTarget === gId;
                       return (
-                        <div key={gId} style={{
+                        <div key={gId} data-bridge-blast-group={gId} data-active={isActive ? 'true' : 'false'} style={{
                           background: isActive ? _bt.cardActiveBg : _bt.cardBg,
                           border: isActive ? _bt.cardActiveBorder : _bt.cardBorder,
                           borderRadius:'10px',padding:'8px 12px',minWidth:'110px',
@@ -941,7 +1103,7 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                         }}>
                           <div style={{fontSize:'12px',fontWeight:700,color: isActive ? _bt.textPrimary : _bt.textMuted,marginBottom:'2px'}}>{g.name}</div>
                           <div style={{fontSize:'11px',color: isActive ? _bt.textAccent : _bt.textMuted}}>{flag} {lang}</div>
-                          <div style={{fontSize:'10px',color:_bt.textMuted,marginTop:'2px'}}>{g.profile?.gradeLevel || '—'}</div>
+                          <div style={{fontSize:'10px',color:_bt.textMuted,marginTop:'2px'}}>{_useGroupSettings ? (g.profile?.gradeLevel || '—') : _effGrade}</div>
                         </div>
                       );
                     })}
@@ -954,12 +1116,13 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                     data-help-key="bridge_send_autoplay_toggle"
                     type="checkbox"
                     id="bridge-autoplay-toggle" aria-label={t('bridge.autoplay_toggle_aria') || 'Auto-play bridge narration'}
-                    onChange={(e) => { window.__bridgeAutoplay = e.target.checked; }}
+                    checked={bridgeAutoplay}
+                    onChange={(e) => setBridgeAutoplay(e.target.checked)}
                     style={{accentColor:'#14b8a6',width:'16px',height:'16px',cursor:'pointer'}}
                   />
                   <div>
                     <div style={{fontSize:'13px',fontWeight:700,color:_bt.textPrimary}}>{_alloW2T("bridge.ui.audio_first_delivery", "🔊 Audio-First Delivery")}</div>
-                    <div style={{fontSize:'11px',color:_bt.textMuted}}>{t('bridge.autoplay_toggle_desc') || 'Auto-play TTS when students receive'}</div>
+                    <div style={{fontSize:'11px',color:_bt.textMuted}}>{_alloW2T('bridge.send_panel.autoplay_desc', 'Reads the message aloud on student devices as it arrives, and on this device. If a browser blocks sound, students get a Play message button.')}</div>
                   </div>
                 </label>
               </div>
@@ -977,7 +1140,7 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                     }}
                   >
                     <span style={{display:'flex',alignItems:'center',gap:'8px'}}>
-                      <span style={{fontSize:'16px'}}>📋</span> {_alloW2T("bridge.ui.message_history", "Message History (")}{safeBridgeHistory.length})
+                      <span style={{fontSize:'16px'}} aria-hidden="true">📋</span> {_alloW2T("bridge.send_panel.message_history", "Message History ({count})", { count: safeBridgeHistory.length })}
                     </span>
                     <span style={{transform: bridgeHistoryOpen ? 'rotate(180deg)' : 'none',transition:'transform 0.2s',fontSize:'12px'}}>▼</span>
                   </button>
@@ -988,15 +1151,10 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                       background:_bt.cardBg
                     }}>
                       {safeBridgeHistory.map((msg, hi) => (
-                        <div key={hi} style={{
+                        <div key={hi} data-bridge-history-row="" style={{
                           padding:'14px 16px',
-                          borderBottom: hi < safeBridgeHistory.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none',
-                          transition:'background 0.15s',
-                          cursor:'pointer'
-                        }}
-                          onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}
-                          onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                        >
+                          borderBottom: hi < safeBridgeHistory.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none'
+                        }}>
                           <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:'12px'}}>
                             <div style={{flex:1,minWidth:0}}>
                               <div style={{fontSize:'13px',fontWeight:600,color:_bt.textPrimary,marginBottom:'4px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
@@ -1010,7 +1168,7 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                                   {msg.languageName || msg.language}
                                 </span>
                                 <span style={{fontSize:'11px',padding:'2px 8px',borderRadius:'6px',background:'rgba(99,102,241,0.12)',color:_bt.secondaryAccent,fontWeight:600}}>
-                                  {msg.mode === 'explain' ? _alloW2T("bridge.ui.explain_2", "💡 Explain") : msg.mode === 'translate' ? _alloW2T("bridge.ui.translate_2", "🌐 Translate") : _alloW2T("bridge.ui.visual", "🎨 Visual")}
+                                  {msg.mode === 'explain' ? _alloW2T("bridge.ui.explain_2", "💡 Explain") : msg.mode === 'translate' ? _alloW2T("bridge.ui.translate_2", "🌐 Translate") : msg.mode === 'simplify' ? '✨ ' + _alloW2T("bridge.ui.simplify", "Simplify") : _alloW2T("bridge.ui.visual", "🎨 Visual")}
                                 </span>
                                 {msg.terms && msg.terms.length > 0 && (
                                   <span style={{fontSize:'11px',color:_bt.textMuted}}>{msg.terms.length} {_alloW2T("bridge.ui.terms", "terms")}</span>
@@ -1039,8 +1197,7 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                               <button type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  const ta = document.getElementById('bridge-send-textarea');
-                                  if (ta) ta.value = msg.originalPrompt || msg.english || '';
+                                  setBridgeText(String(msg.originalPrompt || msg.english || ''));
                                   setBridgeHistoryOpen(false);
                                   addToast(_bridgeCopy(t, 'bridge.loaded_prompt_history', 'Loaded prompt from history'), 'info');
                                 }}
@@ -1051,18 +1208,53 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                           </div>
                         </div>
                       ))}
-                      {bridgeHistory.length > 0 && (
-                        <div style={{padding:'10px 16px',borderTop:'1px solid rgba(255,255,255,0.04)',textAlign:'center'}}>
-                          <button type="button"
-                            onClick={() => { setBridgeHistory([]); setBridgeHistoryOpen(false); addToast(_bridgeCopy(t, 'bridge.history_cleared', 'History cleared'), 'info'); }}
-                            style={{background:'none',border:'none',color:'#475569',fontSize:'11px',cursor:'pointer',padding:'4px 8px',transition:'color 0.2s'}}
-                            onMouseEnter={(e) => e.target.style.color = '#ef4444'}
-                            onMouseLeave={(e) => e.target.style.color = '#475569'}
-                          >{_alloW2T("bridge.ui.clear_history", "🗑️ Clear History")}</button>
+                      {safeBridgeHistory.length > 0 && (
+                        <div style={{padding:'10px 16px',borderTop:'1px solid rgba(255,255,255,0.04)',display:'flex',justifyContent:'center',alignItems:'center',gap:'8px',flexWrap:'wrap'}}>
+                          {!bridgeClearArmed ? (
+                            <button type="button"
+                              id="bridge-clear-history-button"
+                              onClick={() => setBridgeClearArmed(true)}
+                              style={{background:'none',border:'none',color:_bt.textMuted,fontSize:'11px',cursor:'pointer',padding:'4px 8px',minHeight:'44px',transition:'color 0.2s'}}
+                            >{_alloW2T("bridge.ui.clear_history", "🗑️ Clear History")}</button>
+                          ) : (
+                            <>
+                              <span style={{fontSize:'11px',color:_bt.textSecondary}}>{_alloW2T('bridge.send_panel.clear_confirm_question', 'Clear all {count} messages?', { count: safeBridgeHistory.length })}</span>
+                              <button type="button"
+                                id="bridge-clear-history-confirm"
+                                onClick={() => {
+                                  setBridgeClearedHistory(safeBridgeHistory.slice());
+                                  setBridgeHistory([]);
+                                  setBridgeClearArmed(false);
+                                  setBridgeHistoryOpen(false);
+                                  addToast(_bridgeCopy(t, 'bridge.history_cleared', 'History cleared'), 'info');
+                                }}
+                                style={{background:'rgba(239,68,68,0.12)',border:'1px solid rgba(239,68,68,0.3)',color:_bt.dangerText,fontSize:'11px',fontWeight:700,cursor:'pointer',padding:'4px 10px',minHeight:'44px',borderRadius:'8px'}}
+                              >{_alloW2T('bridge.send_panel.clear_confirm', 'Yes, clear history')}</button>
+                              <button type="button"
+                                onClick={() => setBridgeClearArmed(false)}
+                                style={{background:_bt.btnCloseBg,border:_bt.btnCloseBorder,color:_bt.textSecondary,fontSize:'11px',fontWeight:700,cursor:'pointer',padding:'4px 10px',minHeight:'44px',borderRadius:'8px'}}
+                              >{_bridgeCopy(t, 'common.cancel', 'Cancel')}</button>
+                            </>
+                          )}
                         </div>
                       )}
                     </div>
                   )}
+                </div>
+              )}
+              {bridgeClearedHistory && bridgeClearedHistory.length > 0 && (
+                <div role="status" aria-live="polite" data-bridge-history-undo="" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'10px',flexWrap:'wrap',marginBottom:'20px',background:_bt.cardBg,border:_bt.cardBorder,borderRadius:'12px',padding:'8px 16px'}}>
+                  <span style={{fontSize:'12px',color:_bt.textSecondary}}>{_alloW2T('bridge.send_panel.history_cleared_count', 'Cleared {count} messages from history.', { count: bridgeClearedHistory.length })}</span>
+                  <button type="button"
+                    id="bridge-history-undo-button"
+                    onClick={() => {
+                      const restored = bridgeClearedHistory;
+                      setBridgeHistory(prev => [...(Array.isArray(prev) ? prev : []), ...restored].slice(0, 20));
+                      setBridgeClearedHistory(null);
+                      addToast(_alloW2T('bridge.send_panel.history_restored', 'History restored'), 'info');
+                    }}
+                    style={{background:'rgba(20,184,166,0.15)',border:'1px solid rgba(20,184,166,0.25)',color:_bt.textAccent,fontSize:'12px',fontWeight:700,cursor:'pointer',padding:'6px 12px',minHeight:'44px',borderRadius:'8px'}}
+                  >{_alloW2T('bridge.send_panel.undo', 'Undo')}</button>
                 </div>
               )}
               {bridgeSending && (
@@ -1098,7 +1290,7 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                 disabled={bridgeSending || _sendAiBlocked}
                 title={_sendAiBlocked ? (_bridgeDoor.title || (t('ai.setup_required') || 'Needs AI setup')) : undefined}
                 onClick={async () => {
-                  const bridgeSendText = (document.getElementById('bridge-send-textarea') || {}).value || '';
+                  const bridgeSendText = String(bridgeText || '');
                   if (!bridgeSendText.trim()) {
                     addToast(_bridgeCopy(t, 'bridge.enter_text_to_send', 'Please enter some text to send'), 'warning');
                     return;
@@ -1108,22 +1300,22 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                     addToast(sendCrisis.message, 'warning');
                     return;
                   }
-                  const selectedMode = window.__bridgeMode || bridgeMode || 'explain';
+                  const selectedMode = bridgeMode || 'explain';
                   const _door = _bridgeAiDoor(t);
                   const _useLocalTranslate = selectedMode === 'translate' && _door && _door.disabled && typeof window !== 'undefined' && window.AlloTranslate && typeof window.AlloTranslate.translate === 'function';
                   if (_door && _door.disabled && !_useLocalTranslate) {
                     addToast(_door.title || _bridgeCopy(t, 'bridge.ai_setup_needed', 'Needs AI setup'), 'warning');
                     return;
                   }
-                  const selectedTarget = window.__bridgeTarget || (document.getElementById('bridge-target-selector') || {}).value || 'all';
+                  const selectedTarget = bridgeTarget || 'all';
                   setBridgeSending(true);
+                  setBridgeDelivery(null);
+                  bridgePendingRef.current = null;
                   try {
-                    const targetGroups = selectedTarget === 'all'
-                      ? Object.keys(rosterKey?.groups || {})
-                      : [selectedTarget];
-                    const firstGroup = _bridgeOwnGet(rosterKey?.groups, targetGroups[0], null);
-                    const targetLang = _bridgeCleanToken(window.__bridgeLang || (document.getElementById('bridge-language-selector') || {}).value || firstGroup?.profile?.leveledTextLanguage, 'English', 60);
-                    const gradeLevel = _bridgeCleanToken(window.__bridgeGrade || (document.getElementById('bridge-grade-selector') || {}).value || firstGroup?.profile?.gradeLevel, '5th Grade', 60);
+                    // Same language/level the student devices will use (see _effLang/_effGrade).
+                    const targetLang = _effLang;
+                    const gradeLevel = _effGrade;
+                    const sendOverride = !_useGroupSettings;
                     let parsed = null;
                     let response = '';
                     if (_useLocalTranslate) {
@@ -1177,12 +1369,13 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                       }
                     }
                     const langNames = { 'English':'🇺🇸 English','Spanish':'🇪🇸 Español','French':'🇫🇷 Français','Arabic':'🇸🇦 العربية','Somali':'🇸🇴 Soomaali','Vietnamese':'🇻🇳 Tiếng Việt','Portuguese':'🇧🇷 Português','Mandarin':'🇨🇳 中文','Korean':'🇰🇷 한국어','Tagalog':'🇵🇭 Tagalog','Russian':'🇷🇺 Русский','Japanese':'🇯🇵 日本語' };
-                    const attachedImg = _bridgeSafeImageUrl(imageUrl) || _bridgeSafeImageUrl(window.__bridgeAttachedImage) || null;
+                    const attachedImg = _bridgeSafeImageUrl(imageUrl) || _bridgeSafeImageUrl(bridgeAttached && bridgeAttached.url) || null;
                     const resolvedEnglish = (typeof parsed.english === 'string' && parsed.english) ? parsed.english : bridgeSendText;
                     const resolvedTranslated = typeof parsed.translated === 'string' ? parsed.translated : '';
                     const resolvedLangName = _bridgeOwnGet(langNames, targetLang, '🌐 ' + targetLang);
                     const resolvedTerms = Array.isArray(parsed.terms) ? parsed.terms.filter(Boolean) : [];
-                    setBridgeMessage({
+                    const sendAutoplay = !!bridgeAutoplay;
+                    const generatedMessage = {
                       // Coerce to string at the boundary: a model can occasionally return a
                       // non-string (object/array) for these fields, which would crash the
                       // receive modal's .split() word-rendering.
@@ -1193,12 +1386,10 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                       imageUrl: attachedImg,
                       terms: resolvedTerms,
                       timestamp: Date.now(),
-                      autoplay: !!window.__bridgeAutoplay,
+                      autoplay: sendAutoplay,
                       mode: selectedMode
-                    });
-                    window.__bridgeAttachedImage = null;
-                    const attachBtn = document.getElementById('bridge-attach-image-btn');
-                    if (attachBtn) attachBtn.textContent = '🖼️ Attach Image';
+                    };
+                    setBridgeAttached(null);
                     setBridgeHistory(prev => [{
                       english: resolvedEnglish,
                       translated: resolvedTranslated,
@@ -1209,55 +1400,58 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                       mode: selectedMode,
                       originalPrompt: bridgeSendText,
                       timestamp: Date.now()
-                    }, ...prev].slice(0, 20));
-                    setBridgeSendOpen(false);
-                    const _ta = document.getElementById('bridge-send-textarea');
-                    if (_ta) _ta.value = '';
-                    addToast(t('roster.bridge_send_success') || '✅ Bridge message generated!', 'success');
-                    if (window.__bridgeAutoplay && !_bridgeIsGlobalMuted()) {
-                      scheduleBridgeTimer(async () => {
-                        if (_bridgeIsGlobalMuted()) return;
-                        try {
-                          if (resolvedEnglish) await handleAudio(resolvedEnglish, 'bridge-en', 0, false, 'English');
-                          if (resolvedTranslated && !_bridgeIsGlobalMuted()) {
-                            await new Promise(r => scheduleBridgeTimer(r, 500));
-                            if (!_bridgeIsGlobalMuted()) await handleAudio(resolvedTranslated, 'bridge-translated', 0, false, targetLang);
-                          }
-                        } catch(e) { warnLog('Bridge autoplay TTS error', e); }
-                      }, 800);
-                    }
-                    if (activeSessionCode) {
-                      try {
-                        const sessionRef = doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode);
-                        // Route the class broadcast through the FERPA Tier-2 gate (writeToSession)
-                        // instead of a raw updateDoc, so it is enforced + auditable like every other
-                        // session write. bridgePayload/bridgeReactions are allowlisted in
-                        // SESSION_TIER1_LEAVES with an explicit justification (see that list). The
-                        // sender is de-identified to 'Teacher' (no account display name). Fail CLOSED
-                        // if the gate is unavailable rather than silently bypassing it.
-                        const _gate = (typeof window !== 'undefined') && window.__alloWriteToSession;
-                        const _bridgeBroadcast = {
-                          bridgePayload: {
-                            text: bridgeSendText,
-                            mode: selectedMode,
-                            targetGroup: selectedTarget,
-                            timestamp: Date.now(),
-                            senderName: 'Teacher',
-                            isBlast: selectedTarget === 'all',
-                            // When the teacher enables "Override group settings", the UI promises
-                            // every student gets THIS exact language & reading level. Carry it so
-                            // the consumer can honor that instead of each student's group profile.
-                            overrideLang: bridgeOverrideGroups ? targetLang : null,
-                            overrideGrade: bridgeOverrideGroups ? gradeLevel : null,
-                            languageMap: selectedTarget === 'all' && rosterKey?.groups
-                              ? Object.fromEntries(Object.entries(rosterKey.groups).map(([gId, g]) => [gId, g.profile?.leveledTextLanguage || 'English']))
-                              : null
-                          },
-                          bridgeReactions: deleteField()
-                        };
-                        if (typeof _gate === 'function') { await _gate(sessionRef, _bridgeBroadcast); }
-                        else { warnLog('Bridge: privacy gate unavailable; class broadcast skipped (not bypassing)'); }
-                      } catch(fbErr) { warnLog('Bridge Firebase write failed:', fbErr); }
+                    }, ...(Array.isArray(prev) ? prev : [])].slice(0, 20));
+                    // Only a live session needs the image; it is URL-checked and shrunk to fit the session document.
+                    const deliveryImage = (activeSessionCode && bridgeAttached && bridgeAttached.url)
+                      ? await _bridgePrepareImageForDelivery(bridgeAttached.url)
+                      : { url: null, dropped: false };
+                    // The sender is de-identified to 'Teacher' (no account display name).
+                    const bridgeCore = {
+                      text: bridgeSendText,
+                      autoplay: sendAutoplay,
+                      imageUrl: deliveryImage.url || null,
+                      mode: selectedMode,
+                      targetGroup: selectedTarget,
+                      senderName: 'Teacher',
+                      isBlast: selectedTarget === 'all',
+                      // With "Choose language and level" (or no groups set up) every student
+                      // gets THIS exact language & reading level; otherwise null and each
+                      // device uses its own group profile.
+                      overrideLang: sendOverride ? targetLang : null,
+                      overrideGrade: sendOverride ? gradeLevel : null,
+                      languageMap: selectedTarget === 'all' && rosterKey?.groups
+                        ? Object.fromEntries(Object.entries(rosterKey.groups).map(([gId, g]) => [gId, g.profile?.leveledTextLanguage || 'English']))
+                        : null
+                    };
+                    const delivery = Object.assign(await _bridgeDeliver(bridgeCore), { imageDropped: !!deliveryImage.dropped });
+                    // Not roster.bridge_send_success: its registered text says "sent" whatever the delivery result.
+                    const generatedText = _alloW2T('bridge.send_panel.generated', '✅ Bridge message generated.');
+                    if (delivery.status === 'failed') {
+                      // Keep the dialog open with the reason and a Retry that re-sends this
+                      // same payload; the generated message waits behind "View message".
+                      bridgePendingRef.current = { core: bridgeCore, message: generatedMessage, imageDropped: !!deliveryImage.dropped };
+                      setBridgeDelivery(delivery);
+                      addToast(_alloW2T('bridge.send_panel.delivery_failed_toast', 'Bridge message generated, but NOT sent to students.'), 'error');
+                    } else {
+                      setBridgeMessage(generatedMessage);
+                      setBridgeSendOpen(false);
+                      setBridgeText('');
+                      addToast(generatedText + ' ' + (delivery.status === 'sent'
+                        ? _alloW2T('bridge.send_panel.delivery_sent', 'Sent to the live session.')
+                        : _alloW2T('bridge.send_panel.delivery_local', 'No live session is running, so it is shown here only.'))
+                        + (delivery.imageDropped ? ' ' + _alloW2T('bridge.send_panel.image_dropped', 'Your image was too large to send, so students get the message without it.') : ''), delivery.imageDropped ? 'warning' : 'success');
+                      if (sendAutoplay && !_bridgeIsGlobalMuted()) {
+                        scheduleBridgeTimer(async () => {
+                          if (_bridgeIsGlobalMuted()) return;
+                          try {
+                            if (resolvedEnglish) await handleAudio(resolvedEnglish, 'bridge-en', 0, false, 'English');
+                            if (resolvedTranslated && !_bridgeIsGlobalMuted()) {
+                              await new Promise(r => scheduleBridgeTimer(r, 500));
+                              if (!_bridgeIsGlobalMuted()) await handleAudio(resolvedTranslated, 'bridge-translated', 0, false, targetLang);
+                            }
+                          } catch(e) { warnLog('Bridge autoplay TTS error', e); }
+                        }, 800);
+                      }
                     }
                   } catch(err) {
                     console.error('[BRIDGE] Send failed:', err && err.message ? err.message : 'send-failed'); warnLog('Bridge send failed:', err && err.message ? err.message : 'send-failed');
@@ -1285,6 +1479,40 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                   <><span style={{fontSize:'18px'}}>📡</span> {t('bridge.generate_and_send_button') || 'Generate & Send to Class'}</>
                 )}
               </button>
+              <div id="bridge-delivery-status" role="status" aria-live="polite" aria-atomic="true" data-bridge-delivery={bridgeDelivery ? bridgeDelivery.status : ''}>
+                {bridgeDelivery ? (
+                  <div style={{marginTop:'12px',padding:'12px 16px',borderRadius:'14px',background: bridgeDelivery.status === 'failed' ? 'rgba(239,68,68,0.08)' : _bt.cardBg,border: bridgeDelivery.status === 'failed' ? '1px solid rgba(239,68,68,0.3)' : _bt.cardBorder}}>
+                    <div style={{fontSize:'13px',fontWeight:700,color: bridgeDelivery.status === 'failed' ? _bt.dangerText : _bt.successText}}>
+                      {bridgeDelivery.status === 'failed'
+                        ? _alloW2T('bridge.send_panel.delivery_failed_title', 'Message generated, but NOT sent to students.')
+                        : (bridgeDelivery.status === 'sent'
+                          ? _alloW2T('bridge.send_panel.delivery_sent', 'Sent to the live session.')
+                          : _alloW2T('bridge.send_panel.delivery_local', 'No live session is running, so it is shown here only.'))}
+                    </div>
+                    {bridgeDelivery.status === 'failed' ? (
+                      <div style={{fontSize:'12px',color:_bt.textSecondary,marginTop:'4px',lineHeight:1.5}}>{_deliveryReasonText(bridgeDelivery)}</div>
+                    ) : null}
+                    {bridgeDelivery.imageDropped ? (
+                      <div data-bridge-image-dropped="" style={{fontSize:'12px',color:_bt.warningText,marginTop:'4px',lineHeight:1.5}}>{_alloW2T('bridge.send_panel.image_dropped', 'Your image was too large to send, so students get the message without it.')}</div>
+                    ) : null}
+                    <div style={{display:'flex',gap:'8px',flexWrap:'wrap',marginTop:'10px'}}>
+                      {bridgeDelivery.status === 'failed' ? (
+                        <button type="button"
+                          id="bridge-retry-send-button"
+                          onClick={_retryBridgeDelivery}
+                          disabled={bridgeRetrying}
+                          style={{background:'rgba(20,184,166,0.15)',border:'1px solid rgba(20,184,166,0.3)',color:_bt.textAccent,fontSize:'12px',fontWeight:700,cursor: bridgeRetrying ? 'not-allowed' : 'pointer',padding:'6px 14px',minHeight:'44px',borderRadius:'10px'}}
+                        >{bridgeRetrying ? _alloW2T('bridge.send_panel.retrying', 'Sending again...') : _alloW2T('bridge.send_panel.retry_send', 'Retry send')}</button>
+                      ) : null}
+                      <button type="button"
+                        id="bridge-view-generated-button"
+                        onClick={_viewPendingBridgeMessage}
+                        style={{background:'rgba(99,102,241,0.12)',border:'1px solid rgba(99,102,241,0.25)',color:_bt.secondaryAccent,fontSize:'12px',fontWeight:700,cursor:'pointer',padding:'6px 14px',minHeight:'44px',borderRadius:'10px'}}
+                      >{_alloW2T('bridge.send_panel.view_message', 'View message')}</button>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
               </>
                 );
               })()}
@@ -1445,7 +1673,7 @@ function BridgeSendModal(props) { if (props && typeof props.t === 'function') _a
                 return (
                 <div style={{marginTop:'20px',borderTop:'1px solid rgba(20,184,166,0.15)',paddingTop:'20px'}}>
                   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'12px'}}>
-                    <h3 style={{margin:0,fontSize:'16px',fontWeight:800,color:typeof _bt!=='undefined'?_bt.textAccent:'#5eead4',display:'flex',alignItems:'center',gap:'8px'}}>
+                    <h3 ref={bridgeF2FHeadingRef} tabIndex={-1} id="bridge-f2f-heading" style={{margin:0,fontSize:'16px',fontWeight:800,color:typeof _bt!=='undefined'?_bt.textAccent:'#5eead4',display:'flex',alignItems:'center',gap:'8px'}}>
                       <span>🌐</span> {t('roster.bridge_f2f_title') || 'Face-to-Face Translation'}
                     </h3>
                     <button type="button"
@@ -1895,7 +2123,95 @@ function BridgeMessageModal(props) { if (props && typeof props.t === 'function')
     setBridgeTermsSaved([]);
   };
   const bridgeMessageDialogRef = _useBridgeDialogFocus(!!bridgeMessage, closeBridgeMessageModal);
+  // Audio-First Delivery: a flagged message reads itself aloud once on arrival on
+  // student devices (the teacher's device already autoplays from the send panel).
+  // If the browser will not start sound without a tap, show a focused Play button.
+  const [bridgeAutoplayBlocked, setBridgeAutoplayBlocked] = React.useState(false);
+  const bridgeAutoplayKeyRef = React.useRef(null);
+  const bridgePlayAllRef = React.useRef(null);
+  const bridgeAutoplayBtnRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!bridgeMessage || bridgeMessage.autoplay !== true || isTeacherMode) { setBridgeAutoplayBlocked(false); return undefined; }
+    const key = bridgeMessage.timestamp || bridgeMessage;
+    if (bridgeAutoplayKeyRef.current === key) return undefined;
+    bridgeAutoplayKeyRef.current = key;
+    setBridgeAutoplayBlocked(false);
+    if (_bridgeIsGlobalMuted()) return undefined;
+    if (!_bridgeAutoplayAllowed()) { setBridgeAutoplayBlocked(true); return undefined; }
+    const tid = setTimeout(() => {
+      const play = bridgePlayAllRef.current;
+      if (typeof play !== 'function') return;
+      Promise.resolve().then(() => play()).then((res) => {
+        if (res && res.blocked) setBridgeAutoplayBlocked(true);
+      }).catch((e) => { warnLog('Bridge autoplay failed:', e && e.message); setBridgeAutoplayBlocked(true); });
+    }, 300);
+    return () => clearTimeout(tid);
+  }, [bridgeMessage, isTeacherMode]);
+  React.useEffect(() => {
+    if (!bridgeAutoplayBlocked) return undefined;
+    const tid = setTimeout(() => { try { if (bridgeAutoplayBtnRef.current) bridgeAutoplayBtnRef.current.focus(); } catch (_) {} }, 60);
+    return () => clearTimeout(tid);
+  }, [bridgeAutoplayBlocked]);
   if (!(bridgeMessage)) return null;
+  // Plays English then the translation (shared by Read Again, autoplay and the
+  // blocked-autoplay Play button). Resolves { blocked } and never throws.
+  const playBridgeMessageAudio = async () => {
+                    if (bridgeTtsPlaying || _bridgeIsGlobalMuted()) return { blocked: false };
+                    let blocked = false;
+                    stopBridgePlayback();
+                    const myGen = ++playGenRef.current;
+                    setBridgeTtsPlaying(true);
+                    const msPerWord = Math.max(200, 350 / safeTtsSpeed);
+                    const playWithKaraoke = async (rawText, langKey, speechLang) => {
+                      const text = String(rawText || '').trim();
+                      if (!text || playGenRef.current !== myGen || _bridgeIsGlobalMuted()) return;
+                      setBridgeActiveLanguage(langKey);
+                      const words = text.split(/\s+/).filter(Boolean);
+                      let done = false;
+                      const karaoke = (async () => {
+                        for (let wi = 0; wi < words.length && !done && playGenRef.current === myGen; wi++) {
+                          setBridgeKaraokeIndex(wi);
+                          await new Promise(r => {
+                            karaokeResolveRef.current = r;
+                            karaokeTimerRef.current = setTimeout(() => { karaokeResolveRef.current = null; r(); }, msPerWord);
+                          });
+                        }
+                      })();
+                      try {
+                        await (speechLang
+                          ? handleAudio(text, 'bridge-translated', 0, false, speechLang)
+                          : handleAudio(text, 'bridge-en', 0, false, 'English'));
+                      } catch(e) {
+                        if (e && e.name === 'NotAllowedError') blocked = true;
+                        warnLog('Bridge Read Again audio error:', e && e.message);
+                      } finally {
+                        done = true;
+                        if (karaokeTimerRef.current) { clearTimeout(karaokeTimerRef.current); karaokeTimerRef.current = null; }
+                        if (typeof karaokeResolveRef.current === 'function') {
+                          const resolveKaraoke = karaokeResolveRef.current;
+                          karaokeResolveRef.current = null;
+                          resolveKaraoke();
+                        }
+                        await karaoke;
+                        if (playGenRef.current === myGen) setBridgeKaraokeIndex(-1);
+                      }
+                    };
+                    try {
+                      await playWithKaraoke(bridgeMessage.english, 'en', null);
+                      if (!blocked && bridgeMessage.translated && playGenRef.current === myGen && !_bridgeIsGlobalMuted()) {
+                        await playWithKaraoke(bridgeMessage.translated, 'translated', bridgeMessage.language || bridgeMessage.languageName);
+                      }
+                    } catch (e) {
+                      warnLog('Bridge playback error:', e && e.message);
+                    } finally {
+                      if (playGenRef.current === myGen) {
+                        setBridgeKaraokeIndex(-1);
+                        setBridgeTtsPlaying(false);
+                      }
+                    }
+                    return { blocked };
+  };
+  bridgePlayAllRef.current = playBridgeMessageAudio;
         const _dDark = theme === 'dark';
         const _dContrast = theme === 'contrast';
         const _dt = {
@@ -1989,6 +2305,27 @@ function BridgeMessageModal(props) { if (props && typeof props.t === 'function')
               </div>
             </div>
             <div style={{padding:'24px 28px'}}>
+              <div role="status" aria-live="polite" data-bridge-autoplay-status="">
+                {bridgeAutoplayBlocked ? (
+                  <div style={{marginBottom:'16px',display:'flex',alignItems:'center',gap:'12px',flexWrap:'wrap',background:'rgba(99,102,241,0.08)',border:'1px solid rgba(99,102,241,0.25)',borderRadius:'14px',padding:'12px 16px'}}>
+                    <span style={{fontSize:'13px',color:_dt.textPrimary,flex:1,minWidth:'180px'}}>{_alloW2T('bridge.message_panel.autoplay_blocked', 'Your teacher sent this to be read aloud. Your browser needs a tap to play sound.')}</span>
+                    <button type="button"
+                      ref={bridgeAutoplayBtnRef}
+                      id="bridge-autoplay-play-button"
+                      onClick={() => { setBridgeAutoplayBlocked(false); playBridgeMessageAudio(); }}
+                      style={{background:'rgba(99,102,241,0.2)',border:'1px solid rgba(99,102,241,0.4)',color:_dt.textAccent,minHeight:'44px',padding:'8px 18px',borderRadius:'10px',fontSize:'14px',fontWeight:800,cursor:'pointer'}}
+                    ><span aria-hidden="true">▶ </span>{_alloW2T('bridge.message_panel.play_message', 'Play message')}</button>
+                  </div>
+                ) : null}
+              </div>
+              {(() => {
+                const _safeTeacherImg = _bridgeSafeImageUrl(bridgeMessage.teacherImageUrl);
+                return _safeTeacherImg ? (
+                  <div data-bridge-teacher-image="" style={{marginBottom:'20px',borderRadius:'16px',overflow:'hidden',border:'1px solid rgba(255,255,255,0.08)'}}>
+                    <img src={_safeTeacherImg} alt={_alloW2T('bridge.message_panel.teacher_image_alt', 'Image from your teacher')} style={{width:'100%',display:'block',maxHeight:'300px',objectFit:'contain',background:'rgba(0,0,0,0.3)'}} />
+                  </div>
+                ) : null;
+              })()}
               {(() => {
                 const _safeMainImg = _bridgeSafeImageUrl(bridgeMessage.imageUrl);
                 return _safeMainImg ? (
@@ -2293,57 +2630,7 @@ function BridgeMessageModal(props) { if (props && typeof props.t === 'function')
                   data-help-key="bridge_message_read_again_btn"
                   disabled={bridgeTtsPlaying}
                   aria-busy={bridgeTtsPlaying}
-                  onClick={async () => {
-                    if (bridgeTtsPlaying || _bridgeIsGlobalMuted()) return;
-                    stopBridgePlayback();
-                    const myGen = ++playGenRef.current;
-                    setBridgeTtsPlaying(true);
-                    const msPerWord = Math.max(200, 350 / safeTtsSpeed);
-                    const playWithKaraoke = async (rawText, langKey, speechLang) => {
-                      const text = String(rawText || '').trim();
-                      if (!text || playGenRef.current !== myGen || _bridgeIsGlobalMuted()) return;
-                      setBridgeActiveLanguage(langKey);
-                      const words = text.split(/\s+/).filter(Boolean);
-                      let done = false;
-                      const karaoke = (async () => {
-                        for (let wi = 0; wi < words.length && !done && playGenRef.current === myGen; wi++) {
-                          setBridgeKaraokeIndex(wi);
-                          await new Promise(r => {
-                            karaokeResolveRef.current = r;
-                            karaokeTimerRef.current = setTimeout(() => { karaokeResolveRef.current = null; r(); }, msPerWord);
-                          });
-                        }
-                      })();
-                      try {
-                        await (speechLang
-                          ? handleAudio(text, 'bridge-translated', 0, false, speechLang)
-                          : handleAudio(text, 'bridge-en', 0, false, 'English'));
-                      } catch(e) {
-                        warnLog('Bridge Read Again audio error:', e && e.message);
-                      } finally {
-                        done = true;
-                        if (karaokeTimerRef.current) { clearTimeout(karaokeTimerRef.current); karaokeTimerRef.current = null; }
-                        if (typeof karaokeResolveRef.current === 'function') {
-                          const resolveKaraoke = karaokeResolveRef.current;
-                          karaokeResolveRef.current = null;
-                          resolveKaraoke();
-                        }
-                        await karaoke;
-                        if (playGenRef.current === myGen) setBridgeKaraokeIndex(-1);
-                      }
-                    };
-                    try {
-                      await playWithKaraoke(bridgeMessage.english, 'en', null);
-                      if (bridgeMessage.translated && playGenRef.current === myGen && !_bridgeIsGlobalMuted()) {
-                        await playWithKaraoke(bridgeMessage.translated, 'translated', bridgeMessage.language || bridgeMessage.languageName);
-                      }
-                    } finally {
-                      if (playGenRef.current === myGen) {
-                        setBridgeKaraokeIndex(-1);
-                        setBridgeTtsPlaying(false);
-                      }
-                    }
-                  }}
+                  onClick={() => { playBridgeMessageAudio(); }}
                   style={{background:'rgba(20,184,166,0.15)',border:'1px solid rgba(20,184,166,0.25)',color:_dt.translatedAccent,minHeight:'44px',padding:'10px 18px',borderRadius:'12px',fontSize:'13px',fontWeight:700,cursor:bridgeTtsPlaying ? 'not-allowed' : 'pointer',opacity:bridgeTtsPlaying ? 0.55 : 1,transition:'all 0.2s',flex:1}}
                 ><span aria-hidden="true">🔄 </span>{_alloW2T("bridge.ui.read_again", "Read Again")}</button>
                 <button type="button"

@@ -363,7 +363,7 @@
       {
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
-        "signature": "'<style>[data-allo-read-aloud-modal] button:focus-visible,[data-allo-read-aloud-modal] input:focus-visible{outline:3px s",
+        "signature": "'<style>[data-allo-read-aloud-modal] button,[data-allo-read-aloud-modal] input,[data-allo-read-aloud-modal] label,[data-",
         "count": 1
       }
     ],
@@ -705,7 +705,7 @@
       {
         "sink": "dom:innerHTML",
         "kind": "interpolated-template",
-        "signature": "`<b class='no'>✗</b>${val == null ? ' Time!' : ''}${shown} ${q.explain}`",
+        "signature": "`<b class='no'>✗</b>${val == null ? ' Time!' : ''}${whyWrong}${shown} ${q.explain}`",
         "count": 1
       },
       {
@@ -759,7 +759,7 @@
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
-        "signature": "lapMilestones().map(([label, s]) => `<b style='left:${Math.max(0, Math.min(100, s / track.L * 100))}%' data-label='${lab",
+        "signature": "lapMilestones() .map(([label, s]) => [label, Math.max(0, Math.min(100, s / track.L * 100))]) .sort((p, q) => p[1] - q[1]",
         "count": 1
       },
       {
@@ -801,7 +801,7 @@
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
-        "signature": "ride.current.choices .map(([v, label], i) => `<button data-v='${v}' data-key='${String.fromCharCode(65 + i)}'>${label}</",
+        "signature": "ride.current.choices .map(([v, label], i) => `<button type='button' data-v='${v}' data-key='${String.fromCharCode(65 + i",
         "count": 1
       },
       {
@@ -1453,6 +1453,12 @@
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
+        "signature": "mathHtml",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
         "signature": "nextHtml",
         "count": 1
       },
@@ -1499,6 +1505,12 @@
         "kind": "unsanitized-expr",
         "signature": "html",
         "count": 3
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "mathHtml",
+        "count": 1
       },
       {
         "sink": "dom:innerHTML",
@@ -1622,8 +1634,8 @@
       },
       {
         "sink": "dom:document.write",
-        "kind": "interpolated-template",
-        "signature": "`<!DOCTYPE html><html${_langAttr} dir='${dir}'><head><meta charset='UTF-8'><title>Plain Language Summary: ${_safeLang}</",
+        "kind": "unsanitized-expr",
+        "signature": "_summaryDocHtml",
         "count": 1
       },
       {
@@ -1631,6 +1643,12 @@
         "kind": "unsanitized-expr",
         "signature": "html",
         "count": 3
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-b",
+        "count": 1
       },
       {
         "sink": "dom:innerHTML",
@@ -1654,18 +1672,6 @@
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
         "signature": "(removeBtn ? removeBtn.outerHTML : '') + tpl + (picker ? picker.outerHTML : '')",
-        "count": 1
-      },
-      {
-        "sink": "dom:innerHTML",
-        "kind": "dynamic-concat",
-        "signature": "`<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-b",
-        "count": 1
-      },
-      {
-        "sink": "dom:innerHTML",
-        "kind": "dynamic-concat",
-        "signature": "cap.innerHTML + ' <em style='color:#0d9488'>' + (t('pdf_audit.genimg.label') || '(AI-generated illustration \\u2014 verif",
         "count": 1
       },
       {
@@ -1726,8 +1732,8 @@
       },
       {
         "sink": "dom:document.write",
-        "kind": "interpolated-template",
-        "signature": "`<!DOCTYPE html><html${_langAttr} dir='${dir}'><head><meta charset='UTF-8'><title>Plain Language Summary: ${_safeLang}</",
+        "kind": "unsanitized-expr",
+        "signature": "_summaryDocHtml",
         "count": 1
       },
       {
@@ -1770,12 +1776,6 @@
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
         "signature": "`<div style='font-weight:800;font-size:14px;color:#1e293b;margin-bottom:8px;display:flex;justify-content:space-between;a",
-        "count": 1
-      },
-      {
-        "sink": "dom:innerHTML",
-        "kind": "dynamic-concat",
-        "signature": "cap.innerHTML + ' <em style='color:#0d9488'>' + (t('pdf_audit.genimg.label') || '(AI-generated illustration — verify it ",
         "count": 1
       },
       {

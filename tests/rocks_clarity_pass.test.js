@@ -245,10 +245,14 @@ describe('landscape label size', () => {
   }
   const px = (font) => Number(/([\d.]+)px/.exec(font || '')[1]);
 
-  it('draws the process labels at 9px on a phone and 12px on a wide scene', () => {
+  // Re-pinned 2026-11-29 (round 4b, approved): the phone size rose from 9px to
+  // 12px, the readability floor for text in pictures. A real-browser shot at
+  // 390px showed no pill overlap at 12px, and the label-geometry test in
+  // rocks_landscape_scene still proves no overlap or clipping at 374x280.
+  it('draws the process labels at 12px on a phone and on a wide scene', () => {
     const narrow = fonts(374, 280), wide = fonts(1148, 656);
     ['Cooling', 'Weathering & erosion', 'Melting'].forEach((t) => {
-      expect(px(narrow[t]), t + ' narrow').toBeCloseTo(9, 1);
+      expect(px(narrow[t]), t + ' narrow').toBeCloseTo(12, 1);
       expect(px(wide[t]), t + ' wide').toBeCloseTo(12, 1);
     });
     expect(px(wide.Igneous)).toBeGreaterThan(px(narrow.Igneous));
@@ -277,10 +281,11 @@ describe('quiz round', () => {
 
   it('maps the round, one dot per question', () => {
     const m = render({ mode: 'quiz', quizIdx: 2, quizLog: { 0: 1, 1: 0 } });
-    expect(count(m, /data-rk-quiz-dot="/g)).toBe(36);
+    // 42 since the Rock Cycle quiz joined the bank (2026-11-29).
+    expect(count(m, /data-rk-quiz-dot="/g)).toBe(42);
     expect(count(m, /data-rk-quiz-dot="right"/g)).toBe(1);
     expect(count(m, /data-rk-quiz-dot="wrong"/g)).toBe(1);
-    expect(m).toContain('Answered 2 of 36, 1 right on the first try.');
+    expect(m).toContain('Answered 2 of 42, 1 right on the first try.');
   });
 
   it('ends the round at the last question instead of wrapping round to the first', () => {
@@ -288,16 +293,16 @@ describe('quiz round', () => {
     const mid = tree({ mode: 'quiz', quizIdx: 10, quizFeedback: fb });
     buttonByText(mid, 'Next Question').props.onClick();
     expect(mid.store.rocks).toMatchObject({ quizIdx: 11, quizFeedback: null });
-    const last = tree({ mode: 'quiz', quizIdx: 35, quizFeedback: fb });
+    const last = tree({ mode: 'quiz', quizIdx: 41, quizFeedback: fb });
     buttonByText(last, 'See your results').props.onClick();
-    expect(last.store.rocks).toMatchObject({ quizIdx: 35, quizDone: true, quizFeedback: null });
+    expect(last.store.rocks).toMatchObject({ quizIdx: 41, quizDone: true, quizFeedback: null });
   });
 
   it('reports the round by topic, weakest first, with the answers to revisit', () => {
-    const log = {}; for (let i = 0; i < 36; i++) log[i] = [2, 5, 9, 14].includes(i) ? 0 : 1;
-    const t = tree({ mode: 'quiz', quizIdx: 35, quizDone: true, quizLog: log });
-    const m = render({ mode: 'quiz', quizIdx: 35, quizDone: true, quizLog: log });
-    expect(m).toContain('data-rk-quiz-done="32/36"');
+    const log = {}; for (let i = 0; i < 42; i++) log[i] = [2, 5, 9, 14].includes(i) ? 0 : 1;
+    const t = tree({ mode: 'quiz', quizIdx: 41, quizDone: true, quizLog: log });
+    const m = render({ mode: 'quiz', quizIdx: 41, quizDone: true, quizLog: log });
+    expect(m).toContain('data-rk-quiz-done="38/42"');
     expect(m).not.toContain('aria-label="Rock identification quiz');
     const rows = findAll(t.node, (n) => n.props && n.props['data-rk-quiz-topic'] !== undefined);
     const ratios = rows.map((r) => { const [a, b] = /(\d+) \/ (\d+)/.exec(textOf(r)).slice(1).map(Number); return a / b; });
@@ -311,7 +316,7 @@ describe('quiz round', () => {
   });
 
   it('starts a clean round only when requested and resumes it when switching activities', () => {
-    const t = tree({ mode: 'quiz', quizIdx: 35, quizDone: true, quizLog: { 0: 1 }, quizScore: 1 });
+    const t = tree({ mode: 'quiz', quizIdx: 41, quizDone: true, quizLog: { 0: 1 }, quizScore: 1 });
     findAll(t.node, (n) => n.props && n.props['data-rk-quiz-again'])[0].props.onClick();
     expect(t.store.rocks).toMatchObject({ quizIdx: 0, quizScore: 0, quizLog: null, quizDone: null });
     const sw = tree({ mode: 'rocks', quizLog: { 0: 1 }, quizDone: true, quizIdx: 7 });
@@ -722,7 +727,7 @@ describe('badge progress and where to earn it', () => {
     // Junk in a save counts as nothing (a string used to count its letters).
     const junk = { typesViewed: 'abc', rocksViewed: ['a', 'b', 'c', 'd', 'e'], quizScore: '9', vocabLookedUp: 'abcd', wb: 'x', cycleInteractions: NaN };
     TABLE.forEach((c) => { expect(c.count(junk), c.id).toBe(0); expect(c.check(junk)).toBe(false); });
-    expect(TABLE.map((c) => c.go)).toEqual(['rocks', 'rocks', 'quiz', 'quiz', 'workbench', 'rockCycle']);
+    expect(TABLE.map((c) => c.go)).toEqual(['rocks', 'rocks', 'quiz', 'quiz', 'workbench', 'journey']);
   });
 
   it('shows n/target on every badge not yet earned', () => {
@@ -744,7 +749,7 @@ describe('badge progress and where to earn it', () => {
     TABLE.forEach((c) => expect(m, c.id).toContain(c.where));
     // Already on the Rocks tab: those two say so instead of offering to go.
     const gos = [...m.matchAll(/data-rk-challenge-go="(\w+)"/g)].map((x) => x[1]);
-    expect(gos).toEqual(['quiz', 'quiz', 'rockCycle']);
+    expect(gos).toEqual(['quiz', 'quiz', 'journey']);
     expect(count(m, /data-rk-challenge-here/g)).toBe(2);
     // Past the target but not yet recorded as earned: never "7 of 3".
     const over = render({ mode: 'rocks', chHelp: true, quizScore: 7 });
@@ -770,8 +775,9 @@ describe('badge progress and where to earn it', () => {
     expect(q.store.rocks).toMatchObject({ mode: 'quiz', quizScore: 2, quizIdx: 7 });
     expect(go('wb_identify').store.rocks.mode).toBe('workbench');
     const c = go('cycle_interact');
-    expect(c.setStemLabTool).toHaveBeenCalledWith('rockCycle');
-    expect(c.store.rocks.mode).toBe('rocks');
+    // Cycle Creator is earned in Rock's journey, a mode of this tool now.
+    expect(c.setStemLabTool).not.toHaveBeenCalled();
+    expect(c.store.rocks.mode).toBe('journey');
     expect(go('types_explored', { mode: 'minerals' }).store.rocks.mode).toBe('rocks');
   });
 

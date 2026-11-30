@@ -58,9 +58,56 @@ describe('codename dialog', () => {
     expect(src).toContain("entryFresh('entry.start_plain', 'entry.start', 'Start New Adventure', 'Start')");
     expect(src).toContain("'Your codename'");
   });
-  it('keeps an existing translation of the old wording', () => {
-    expect(src).toContain('return old && old !== oldEnglish ? old : english;');
+  // 2026-11-29: ui_strings held the OLD KEY NAMES as the values of the two new keys, so
+  // every student saw "modals.student_entry_sub" and a button labelled "entry.start".
+  const body = src.slice(src.indexOf('const entryFresh = ('), src.indexOf('if (!isOpen) return null;', src.indexOf('const entryFresh = (')));
+  const makeFresh = (table) => new Function('t', body + '\nreturn entryFresh;')((k) => (k in table ? table[k] : undefined));
+  const ARGS = ['entry.start_plain', 'entry.start', 'Start New Adventure', 'Start'];
+  it('English shows the new wording', () => {
+    expect(makeFresh({ 'entry.start_plain': 'Start', 'entry.start': 'Start New Adventure' })(...ARGS)).toBe('Start');
+    expect(makeFresh({})(...ARGS)).toBe('Start');
   });
+  it('a pack without the new key keeps its translation of the old wording', () => {
+    // t() falls back to the English ui_strings value when the pack lacks the key.
+    expect(makeFresh({ 'entry.start_plain': 'Start', 'entry.start': 'Comenzar Aventura Nueva' })(...ARGS)).toBe('Comenzar Aventura Nueva');
+  });
+  it('a pack that translated the new key shows that', () => {
+    expect(makeFresh({ 'entry.start_plain': 'Empezar', 'entry.start': 'Comenzar Aventura Nueva' })(...ARGS)).toBe('Empezar');
+  });
+  it('never shows a key name', () => {
+    expect(makeFresh({ 'entry.start_plain': 'entry.start', 'entry.start': 'Start New Adventure' })(...ARGS)).toBe('Start');
+    expect(makeFresh({ 'entry.start_plain': 'entry.start', 'entry.start': 'Bilow Halgan Cusub' })(...ARGS)).toBe('Bilow Halgan Cusub');
+  });
+  it('registers real English for both new keys, the same in the file the app boots from', () => {
+    for (const f of ['ui_strings.js', 'ui_strings_core.js']) {
+      const strings = JSON.parse(read(f));
+      expect(strings.modals.student_entry_pick, f).toBe('Choose two words to make your codename.');
+      expect(strings.entry.start_plain, f).toBe('Start');
+    }
+  }, 60000);
+  it('no ui_strings value is the name of another key', () => {
+    const strings = JSON.parse(read('ui_strings.js'));
+    const at = (p) => p.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), strings);
+    const bad = [];
+    const walk = (o, prefix) => {
+      for (const [k, v] of Object.entries(o)) {
+        const full = prefix ? prefix + '.' + k : k;
+        if (v && typeof v === 'object') walk(v, full);
+        else if (typeof v === 'string' && /^[a-z_0-9]+(\.[a-z_0-9]+)+$/.test(v) && at(v) !== undefined) bad.push(full + ' = ' + v);
+      }
+    };
+    walk(strings, '');
+    expect(bad).toEqual([]);
+  }, 60000);
+  it('no language pack holds a key name for either key', () => {
+    const { readdirSync } = require('node:fs');
+    const bad = [];
+    for (const f of readdirSync(resolve(ROOT, 'lang')).filter((n) => n.endsWith('.js'))) {
+      const text = read('lang/' + f);
+      if (/"student_entry_pick":\s*"modals\.|"start_plain":\s*"entry\./.test(text)) bad.push(f);
+    }
+    expect(bad).toEqual([]);
+  }, 120000);
 });
 
 describe('header', () => {

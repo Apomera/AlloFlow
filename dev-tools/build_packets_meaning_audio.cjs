@@ -16,6 +16,10 @@
 //   --out <dir>      the store (default: <home>/AlloFlow-media/packets_meaning_audio)
 //   --work <dir>     browser profile, saved model, log, listen.html (default: <home>/AlloFlow-media/meaning-audio-work)
 //   --limit N        at most N meanings this run      --only-words <file>  only the meanings of these words
+//   --texts <file>   2026-11-29: record these texts instead of the bank's meanings: a JSON list of strings (the
+//                    reading maze's sentences, from packet_maze_builder.js readAloudTexts). Same voice, same store,
+//                    same key, so the makers' meaningClips() finds them. With --pilot N: the first N, spread over the
+//                    list, and a listening page of exactly those (listen-texts.html in --work).
 //   --dtype, --device, --browser, --port: as build_word_sounds_word_audio.cjs (default fp32, webgpu, chrome, 17393)
 //   --bitrate <kbps> MP3 bit rate (default 32)        --recycle N  a fresh browser every N meanings (default 400)
 //
@@ -259,6 +263,39 @@ async function recordOne(m, engine, opts) {
   return { ok: true, entry: { text: m.text, spoken, seconds: Number(seconds.toFixed(2)), audio: URI_PREFIX + mp3.toString('base64') } };
 }
 
+// A list of texts to record (--texts): strings, or { text } objects. Empty and repeated texts are left out.
+function textsFrom(file) {
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.texts) ? raw.texts : (raw && Array.isArray(raw.sentences) ? raw.sentences : null));
+  if (!list) throw new Error('--texts wants a JSON list of strings');
+  const seen = new Set(), out = [];
+  for (const item of list) {
+    const text = shownText(typeof item === 'string' ? item : item && item.text);
+    if (!text || seen.has(text)) continue;
+    seen.add(text);
+    out.push({ key: keyOf(text), text, senses: [{ word: '', part: 'text', checked: true }] });
+  }
+  return out;
+}
+// n texts spread evenly over the list, so a sample hears every part of it.
+function spread(list, n) {
+  if (!(n > 0) || n >= list.length) return list.slice();
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(list[Math.floor(i * list.length / n)]);
+  return out;
+}
+function listenTextsPage(texts, clipsByText, meta) {
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sentence recordings: listening sample</title>' +
+    '<style>body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem}table{border-collapse:collapse;width:100%}' +
+    'td{border-top:1px solid #ccc;padding:.4rem;vertical-align:top}td:first-child{width:2.5rem;color:#444}</style></head><body>' +
+    '<h1>Sentence recordings: listening sample</h1><p>' + esc(meta) + '</p><p>Each sentence as a student hears it, with each blank said "blank". ' +
+    'Listen for words said wrong, a sentence cut short, odd pauses, and how "blank" sounds.</p><table>' +
+    texts.map((t, i) => { const c = clipsByText.get(t.text); return '<tr><td>' + (i + 1) + '</td><td>' + esc(t.text) + (c && c.spoken !== t.text ? '<br><small>said: ' + esc(c.spoken) + '</small>' : '') + '</td><td>' +
+      (c ? '<audio controls preload="none" src="' + c.audio + '"></audio> <small>' + c.seconds + ' s</small>' : '<em>not recorded</em>') + '</td></tr>'; }).join('') +
+    '</table></body></html>';
+}
+
 function listenPage(questions, clipsByText, meta) {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const row = (label, text) => {
@@ -276,7 +313,7 @@ function listenPage(questions, clipsByText, meta) {
 }
 
 function parseArgs(argv) {
-  const o = { out: DEFAULT_OUT, work: DEFAULT_WORK, dtype: 'fp32', device: 'webgpu', browser: 'chrome', port: DEFAULT_PORT, bitrate: 32, recycle: 400, limit: 0, pilot: 0, plan: false, onlyWords: '' };
+  const o = { out: DEFAULT_OUT, work: DEFAULT_WORK, dtype: 'fp32', device: 'webgpu', browser: 'chrome', port: DEFAULT_PORT, bitrate: 32, recycle: 400, limit: 0, pilot: 0, plan: false, onlyWords: '', texts: '' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => { if (i + 1 >= argv.length) throw new Error(a + ' needs a value'); return argv[++i]; };
     const [flag, inline] = a.includes('=') ? [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)] : [a, null];
@@ -288,6 +325,7 @@ function parseArgs(argv) {
       case '--out': o.out = path.resolve(val()); break;
       case '--work': o.work = path.resolve(val()); break;
       case '--only-words': o.onlyWords = path.resolve(val()); break;
+      case '--texts': o.texts = path.resolve(val()); break;
       case '--dtype': o.dtype = val(); break;
       case '--device': o.device = val(); break;
       case '--browser': o.browser = val(); break;
@@ -306,8 +344,8 @@ function parseArgs(argv) {
 
 async function main(argv) {
   const o = parseArgs(argv);
-  const collected = collectMeanings(ROOT, { includeStarterBlanks: true });
-  const all = collected.meanings;
+  const collected = o.texts ? null : collectMeanings(ROOT, { includeStarterBlanks: true });
+  const all = o.texts ? textsFrom(o.texts) : collected.meanings;
   if (o.plan) {
     const chars = all.reduce((n, m) => n + spokenText(m.text).length, 0), secs = chars / CHARS_PER_SECOND + all.length * 0.3;
     const parts = { core: 0, ext: 0, phrase: 0, starter: 0 };
@@ -320,8 +358,9 @@ async function main(argv) {
     if (fs.existsSync(path.join(o.out, 'index.json'))) { const st = openStore(o.out); console.log('in the store now: ' + st.done.size + '; still to make: ' + all.filter((m) => !st.done.has(m.key)).length); }
     return 0;
   }
-  let todo = all, questions = null;
-  if (o.pilot) { const p = pilotOf(collected, o.pilot); todo = p.meanings; questions = p.questions; }
+  let todo = all, questions = null, textSample = null;
+  if (o.texts) { if (o.pilot) { todo = spread(all, o.pilot); textSample = todo; } }
+  else if (o.pilot) { const p = pilotOf(collected, o.pilot); todo = p.meanings; questions = p.questions; }
   if (o.onlyWords) { const want = new Set(fs.readFileSync(o.onlyWords, 'utf8').split(/[\s,]+/).filter(Boolean).map((w) => w.toLowerCase())); todo = todo.filter((m) => m.senses.some((s) => want.has(s.word))); }
   fs.mkdirSync(o.work, { recursive: true });
   const lockFile = path.join(o.out, '.lock');
@@ -387,14 +426,15 @@ async function main(argv) {
       log('Made ' + made + ' in ' + (total / 60).toFixed(1) + ' min (' + (total / Math.max(1, made)).toFixed(1) + ' s a meaning); held back ' + failures.length + '.');
     } else store.flush(meta);
     if (failures.length) fs.writeFileSync(path.join(o.work, 'held_back.json'), JSON.stringify(failures, null, 1));
-    if (questions) {
+    if (questions || textSample) {
       // The page reads the store for meanings made in an earlier run.
       for (const m of todo) if (!clipsByText.has(m.text)) {
         const file = path.join(o.out, bucketOf(m.key) + '.json');
         if (fs.existsSync(file)) { const c = JSON.parse(fs.readFileSync(file, 'utf8')).clips[m.key]; if (c) clipsByText.set(m.text, c); }
       }
-      const page = path.join(o.work, 'listen.html');
-      fs.writeFileSync(page, listenPage(questions, clipsByText, meta.engine + ', voice ' + meta.voice + ', ' + meta.post + '. ' + questions.length + ' words, ' + todo.length + ' meanings.'));
+      const page = path.join(o.work, textSample ? 'listen-texts.html' : 'listen.html');
+      const about = meta.engine + ', voice ' + meta.voice + ', ' + meta.post + '. ';
+      fs.writeFileSync(page, textSample ? listenTextsPage(textSample, clipsByText, about + textSample.length + ' sentences.') : listenPage(questions, clipsByText, about + questions.length + ' words, ' + todo.length + ' meanings.'));
       log('Listening page: ' + page);
     }
     return failures.length && !clipsByText.size ? 1 : 0;
@@ -404,7 +444,7 @@ async function main(argv) {
   }
 }
 
-module.exports = { STORE_FORMAT, SHARD_FORMAT, BUCKETS, URI_PREFIX, DEFAULT_OUT, shownText, spokenText, keyOf, bucketOf, collectStarterBlankSentences, collectMeanings, pilotOf, openStore, listenPage, parseArgs };
+module.exports = { STORE_FORMAT, SHARD_FORMAT, BUCKETS, URI_PREFIX, DEFAULT_OUT, shownText, spokenText, keyOf, bucketOf, collectStarterBlankSentences, collectMeanings, pilotOf, openStore, listenPage, parseArgs, textsFrom, spread, listenTextsPage };
 if (require.main === module) {
   main(process.argv.slice(2)).then((code) => process.exit(code || 0), (error) => { console.error(error.message); process.exit(1); });
 }

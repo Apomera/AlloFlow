@@ -795,7 +795,12 @@ const handleLoadProject = (e, deps) => {
         try {
             const rawProjectText = String(event.target.result || '');
             if (rawProjectText.length > MAX_PROJECT_FILE_BYTES) throw new Error('Project file exceeds 50 MB safety limit');
-            let rawData = JSON.parse(rawProjectText, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+            let rawData = JSON.parse(rawProjectText, (k, v) => {
+                if (k === '__proto__' || k === 'constructor' || k === 'prototype') {
+                    throw new Error('The project file contains an unsafe key.');
+                }
+                return v;
+            });
             // Encrypted educator project: ask for the password and decrypt before anything else.
             // Without it the file is just ciphertext; a wrong password or tampering fails the
             // authenticated GCM check and we stop rather than load garbage.

@@ -41,6 +41,8 @@ function loaderBootstrapSource() {
     `var __alloBrowserDelivery = _alloCreateBrowserDeliveryPolicy(${JSON.stringify(deliveryManifest)}, { baseUrl: 'https://plugins.test/' });`,
     `var pluginCdnBase = 'https://plugins.test/';`,
     `var pluginCdnVersion = 'recovery-test';`,
+    // The loader reads per-file content pins from the shell scope; neither fixture file is pinned.
+    `var pluginContentPins = {};`,
     `window.StemLab = { _registry: {}, registerTool: function(id, value) { this._registry[id] = value || true; }, isRegistered: function(id) { return !!this._registry[id]; } };`,
     loaderFactorySource(),
     `window.__alloEnsureStemPluginsLoaded = makeEnsureLoader('Stem', ${JSON.stringify(tools.map((x) => x.file))}, function() { return true; });`,

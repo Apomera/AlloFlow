@@ -1253,7 +1253,7 @@ Return ONLY valid JSON:
                 aria-pressed={active}
                 aria-label={placeT('visuals.label_move_aria', 'Move label {text}: select it, then click the picture where it should go', { text })}
                 title={placeT('visuals.label_move_title', 'Move: click here, then click the picture')}
-                style={{ cursor: 'pointer', fontSize: '14px', lineHeight: 1, color: '#5b21b6', padding: 0, marginLeft: '4px', minWidth: '32px', minHeight: '32px', border: '1px solid #c4b5fd', borderRadius: '6px', background: active ? '#ede9fe' : '#ffffff' }}
+                style={{ cursor: 'pointer', fontSize: '14px', lineHeight: 1, color: 'var(--allo-rt-link, #5b21b6)', padding: 0, marginLeft: '4px', minWidth: '32px', minHeight: '32px', border: '1px solid var(--allo-rt-border, #c4b5fd)', borderRadius: '6px', background: active ? 'var(--allo-rt-surface-hover, #ede9fe)' : 'var(--allo-rt-surface, #ffffff)' }}
             ><span aria-hidden="true">✥</span></button>
         );
     };
@@ -1926,14 +1926,14 @@ Return ONLY valid JSON:
             <p id="visual-label-move-instructions" className="sr-only">{_alloW2T("visual_panel.ui.use_arrow_keys_to_move_labels", "Use arrow keys to move labels and leader-line anchors. Hold Shift for a larger step.")}</p>
             <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{labelMoveStatus}</div>
             <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{exportStatus}</div>
-            <div className="visual-grid-controls" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '8px 12px', background: 'linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%)', borderRadius: '10px', border: '1px solid #e2e8f0', marginBottom: '8px', alignItems: 'center' }}>
+            <div className="visual-grid-controls" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '8px 12px', background: 'var(--allo-rt-surface, linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%))', borderRadius: '10px', border: '1px solid var(--allo-rt-border, #e2e8f0)', marginBottom: '8px', alignItems: 'center' }}>
                 {!isStudentChallenge && (
                 <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
                     <button type="button"
                         onClick={() => setLabelsHidden(!labelsHidden)}
                         className={labelsHidden ? 'active' : ''}
                         title={labelsHidden ? _alloW2T("visual_panel.ui.show_labels", "Show Labels") : _alloW2T("visual_panel.ui.hide_labels_self_test", "Hide Labels (Self-Test)")}
-                        style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: labelsHidden ? '#4f46e5' : 'white', color: labelsHidden ? 'white' : '#475569', fontSize: '12px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 12px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #cbd5e1)', background: labelsHidden ? '#4f46e5' : 'var(--allo-rt-surface, white)', color: labelsHidden ? 'white' : 'var(--allo-rt-muted, #475569)', fontSize: '12px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
                     >
                         {labelsHidden ? _alloW2T("visual_panel.ui.show", "👁️ Show") : _alloW2T("visual_panel.ui.labels", "🏷️ Labels")}
                     </button>
@@ -1942,21 +1942,21 @@ Return ONLY valid JSON:
                         onClick={() => setAddingLabelPanel(addingLabelPanel !== null ? null : -1)}
                         className={addingLabelPanel !== null ? 'active' : ''}
                         title={t('common.click_then_click_on_a_panel_to_place_a_label')}
-                        style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', background: addingLabelPanel !== null ? '#4f46e5' : 'white', color: addingLabelPanel !== null ? 'white' : '#475569', fontSize: '12px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 12px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #cbd5e1)', background: addingLabelPanel !== null ? '#4f46e5' : 'var(--allo-rt-surface, white)', color: addingLabelPanel !== null ? 'white' : 'var(--allo-rt-muted, #475569)', fontSize: '12px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
                     >{_alloW2T("visual_panel.ui.add_label", "➕ Add Label")}</button>
                 </div>
                 )}
-                <div style={{ width: '1px', height: '20px', background: '#e2e8f0' }} />
+                <div style={{ width: '1px', height: '20px', background: 'var(--allo-rt-border, #e2e8f0)' }} />
                 <div style={{ display: 'flex', gap: '2px', alignItems: 'center' }}>
-                    <button type="button" onClick={handleUndo} disabled={labelHistoryIndex <= 0} title={t('common.undo')} aria-label={t('common.undo')} style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #e2e8f0', background: 'white', cursor: 'pointer', fontSize: '14px', opacity: labelHistoryIndex <= 0 ? 0.4 : 1 }}>↩️</button>
-                    <button type="button" onClick={handleRedo} disabled={labelHistoryIndex >= labelHistory.length - 1} title={t('common.redo')} aria-label={t('common.redo')} style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #e2e8f0', background: 'white', cursor: 'pointer', fontSize: '14px', opacity: labelHistoryIndex >= labelHistory.length - 1 ? 0.4 : 1 }}>↪️</button>
+                    <button type="button" onClick={handleUndo} disabled={labelHistoryIndex <= 0} title={t('common.undo')} aria-label={t('common.undo')} style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #e2e8f0)', background: 'var(--allo-rt-surface, white)', cursor: 'pointer', fontSize: '14px', opacity: labelHistoryIndex <= 0 ? 0.4 : 1 }}>↩️</button>
+                    <button type="button" onClick={handleRedo} disabled={labelHistoryIndex >= labelHistory.length - 1} title={t('common.redo')} aria-label={t('common.redo')} style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #e2e8f0)', background: 'var(--allo-rt-surface, white)', cursor: 'pointer', fontSize: '14px', opacity: labelHistoryIndex >= labelHistory.length - 1 ? 0.4 : 1 }}>↪️</button>
                 </div>
-                <div style={{ width: '1px', height: '20px', background: '#e2e8f0' }} />
+                <div style={{ width: '1px', height: '20px', background: 'var(--allo-rt-border, #e2e8f0)' }} />
                 <div style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
-                    <button type="button" aria-pressed={drawingMode === 'freehand'} onClick={() => setDrawingMode(drawingMode === 'freehand' ? null : 'freehand')} className={drawingMode === 'freehand' ? 'active' : ''} title={t('common.freehand_draw')} aria-label={t('common.freehand_draw')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'freehand' ? '1px solid #4f46e5' : '1px solid #e2e8f0', background: drawingMode === 'freehand' ? '#eef2ff' : 'white', cursor: 'pointer', fontSize: '14px' }}>✏️</button>
-                    <button type="button" aria-pressed={drawingMode === 'arrow'} onClick={() => setDrawingMode(drawingMode === 'arrow' ? null : 'arrow')} className={drawingMode === 'arrow' ? 'active' : ''} title={t('common.draw_arrow')} aria-label={t('common.draw_arrow')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'arrow' ? '1px solid #4f46e5' : '1px solid #e2e8f0', background: drawingMode === 'arrow' ? '#eef2ff' : 'white', cursor: 'pointer', fontSize: '14px' }}>➡️</button>
-                    <button type="button" aria-pressed={drawingMode === 'circle'} onClick={() => setDrawingMode(drawingMode === 'circle' ? null : 'circle')} className={drawingMode === 'circle' ? 'active' : ''} title={t('common.draw_circle')} aria-label={t('common.draw_circle')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'circle' ? '1px solid #4f46e5' : '1px solid #e2e8f0', background: drawingMode === 'circle' ? '#eef2ff' : 'white', cursor: 'pointer', fontSize: '14px' }}>⭕</button>
-                    <button type="button" aria-pressed={drawingMode === 'highlight'} onClick={() => setDrawingMode(drawingMode === 'highlight' ? null : 'highlight')} className={drawingMode === 'highlight' ? 'active' : ''} title={t('common.highlighter')} aria-label={t('common.highlighter')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'highlight' ? '1px solid #4f46e5' : '1px solid #e2e8f0', background: drawingMode === 'highlight' ? '#eef2ff' : 'white', cursor: 'pointer', fontSize: '14px' }}>🖍️</button>
+                    <button type="button" aria-pressed={drawingMode === 'freehand'} onClick={() => setDrawingMode(drawingMode === 'freehand' ? null : 'freehand')} className={drawingMode === 'freehand' ? 'active' : ''} title={t('common.freehand_draw')} aria-label={t('common.freehand_draw')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'freehand' ? '1px solid #4f46e5' : '1px solid var(--allo-rt-border, #e2e8f0)', background: drawingMode === 'freehand' ? 'var(--allo-rt-surface-hover, #eef2ff)' : 'var(--allo-rt-surface, white)', cursor: 'pointer', fontSize: '14px' }}>✏️</button>
+                    <button type="button" aria-pressed={drawingMode === 'arrow'} onClick={() => setDrawingMode(drawingMode === 'arrow' ? null : 'arrow')} className={drawingMode === 'arrow' ? 'active' : ''} title={t('common.draw_arrow')} aria-label={t('common.draw_arrow')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'arrow' ? '1px solid #4f46e5' : '1px solid var(--allo-rt-border, #e2e8f0)', background: drawingMode === 'arrow' ? 'var(--allo-rt-surface-hover, #eef2ff)' : 'var(--allo-rt-surface, white)', cursor: 'pointer', fontSize: '14px' }}>➡️</button>
+                    <button type="button" aria-pressed={drawingMode === 'circle'} onClick={() => setDrawingMode(drawingMode === 'circle' ? null : 'circle')} className={drawingMode === 'circle' ? 'active' : ''} title={t('common.draw_circle')} aria-label={t('common.draw_circle')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'circle' ? '1px solid #4f46e5' : '1px solid var(--allo-rt-border, #e2e8f0)', background: drawingMode === 'circle' ? 'var(--allo-rt-surface-hover, #eef2ff)' : 'var(--allo-rt-surface, white)', cursor: 'pointer', fontSize: '14px' }}>⭕</button>
+                    <button type="button" aria-pressed={drawingMode === 'highlight'} onClick={() => setDrawingMode(drawingMode === 'highlight' ? null : 'highlight')} className={drawingMode === 'highlight' ? 'active' : ''} title={t('common.highlighter')} aria-label={t('common.highlighter')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'highlight' ? '1px solid #4f46e5' : '1px solid var(--allo-rt-border, #e2e8f0)', background: drawingMode === 'highlight' ? 'var(--allo-rt-surface-hover, #eef2ff)' : 'var(--allo-rt-surface, white)', cursor: 'pointer', fontSize: '14px' }}>🖍️</button>
                 </div>
                 <div role="radiogroup" aria-label={t?.('common.drawing_color') || 'Drawing color'} style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
                     {['#ef4444','#f59e0b','#22c55e','#3b82f6','#8b5cf6','#1e293b'].map(c => {
@@ -1979,9 +1979,9 @@ Return ONLY valid JSON:
                     onBlur={() => { if (confirmClearDrawings) setConfirmClearDrawings(false); }}
                     title={confirmClearDrawings ? _alloW2T("visual_panel.ui.click_again_to_clear_drawings_undo", "Click again to clear drawings (Undo available)") : t('common.clear_drawings')}
                     aria-label={confirmClearDrawings ? _alloW2T("visual_panel.ui.confirm_clear_all_drawings", "Confirm clear all drawings") : t('common.clear_all_drawings')}
-                    style={{ padding: '4px 8px', borderRadius: '6px', border: confirmClearDrawings ? '1px solid #dc2626' : '1px solid #fecaca', background: confirmClearDrawings ? '#dc2626' : '#fff1f2', color: confirmClearDrawings ? 'white' : '#b91c1c', cursor: 'pointer', fontSize: '12px', fontWeight: 600, marginLeft: 'auto' }}
+                    style={{ padding: '4px 8px', borderRadius: '6px', border: confirmClearDrawings ? '1px solid #dc2626' : '1px solid #fecaca', background: confirmClearDrawings ? '#dc2626' : 'var(--allo-rt-surface-raised, #fff1f2)', color: confirmClearDrawings ? 'white' : 'var(--allo-rt-err, #b91c1c)', cursor: 'pointer', fontSize: '12px', fontWeight: 600, marginLeft: 'auto' }}
                 >{confirmClearDrawings ? _alloW2T("visual_panel.ui.confirm_clear", "Confirm clear?") : _alloW2T("visual_panel.ui.clear", "🗑️ Clear")}</button>
-                <div style={{ width: "1px", height: "20px", background: "#e2e8f0" }} />
+                <div style={{ width: "1px", height: "20px", background: "var(--allo-rt-border, #e2e8f0)" }} />
                 {!isStudentChallenge && (
                     <button type="button"
                         onClick={() => {
@@ -1992,7 +1992,7 @@ Return ONLY valid JSON:
                         }}
                         title={t('common.download_all_panels_as_png_images')}
                         aria-label={t('common.export_all_panels_as_png_images')}
-                        style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", background: "white", color: "#475569", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
+                        style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid var(--allo-rt-border, #cbd5e1)", background: "var(--allo-rt-surface, white)", color: "var(--allo-rt-muted, #475569)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
                     >{_alloW2T("visual_panel.ui.export_all", "📸 Export All")}</button>
                 )}
                 {isTeacherMode && !isStudentChallenge && (
@@ -2008,7 +2008,7 @@ Return ONLY valid JSON:
                             <button type="button"
                                 onClick={() => setChallengeType(challengeType === 'fill-blank' ? 'scratch' : 'fill-blank')}
                                 title={t('common.switch_challenge_mode')}
-                                style={{ display: "flex", alignItems: "center", gap: "3px", padding: "5px 10px", borderRadius: "6px", border: "1px solid #d1d5db", background: "white", color: "#475569", fontSize: "11px", fontWeight: 600, cursor: "pointer" }}
+                                style={{ display: "flex", alignItems: "center", gap: "3px", padding: "5px 10px", borderRadius: "6px", border: "1px solid var(--allo-rt-border, #d1d5db)", background: "var(--allo-rt-surface, white)", color: "var(--allo-rt-muted, #475569)", fontSize: "11px", fontWeight: 600, cursor: "pointer" }}
                             >{_alloW2T("visual_panel.ui.switch", "🔄 Switch")}</button>
                         </div>
                     ) : (
@@ -2016,13 +2016,13 @@ Return ONLY valid JSON:
                             <button type="button"
                                 onClick={() => handleToggleChallenge('fill-blank')}
                                 title={t('common.students_fill_in_blank_labels_at_existing_position')}
-                                style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #86efac", background: "#f0fdf4", color: "#15803d", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}
+                                style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #86efac", background: "var(--allo-rt-surface-raised, #f0fdf4)", color: "var(--allo-rt-ok, #15803d)", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}
                             >{_alloW2T("visual_panel.ui.fill_in_blank_2", "🔤 Fill-in-Blank")}</button>
                             <button type="button"
                                 onClick={() => handleToggleChallenge('scratch')}
                                 title={t('common.students_place_labels_from_scratch')}
                                 aria-label={t('common.set_label_challenge_mode_from_scratch')}
-                                style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #93c5fd", background: "#eff6ff", color: "#1d4ed8", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}
+                                style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #93c5fd", background: "var(--allo-rt-surface-hover, #eff6ff)", color: "var(--allo-rt-link, #1d4ed8)", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}
                             >{_alloW2T("visual_panel.ui.from_scratch_2", "🎯 From Scratch")}</button>
                         </div>
                     )
@@ -2034,7 +2034,7 @@ Return ONLY valid JSON:
                                 onClick={() => setAddingLabelPanel(addingLabelPanel !== null ? null : -1)}
                                 aria-label={addingLabelPanel !== null ? _alloW2T("visual_panel.ui.cancel_adding_label", "Cancel adding label") : _alloW2T("visual_panel.ui.add_a_label_to_the_diagram", "Add a label to the diagram")}
                                 aria-pressed={addingLabelPanel !== null}
-                                style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: addingLabelPanel !== null ? "1px solid #4f46e5" : "1px solid #cbd5e1", background: addingLabelPanel !== null ? "#4f46e5" : "white", color: addingLabelPanel !== null ? "white" : "#475569", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
+                                style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: addingLabelPanel !== null ? "1px solid #4f46e5" : "1px solid var(--allo-rt-border, #cbd5e1)", background: addingLabelPanel !== null ? "#4f46e5" : "var(--allo-rt-surface, white)", color: addingLabelPanel !== null ? "white" : "var(--allo-rt-muted, #475569)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
                             >{_alloW2T("visual_panel.ui.add_label", "➕ Add Label")}</button>
                         )}
                         <button type="button"
@@ -2053,23 +2053,23 @@ Return ONLY valid JSON:
                 )}
                 {challengeSubmitted && (
                     <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
-                        <button type="button" onClick={() => setShowComparison(!showComparison)} aria-label={showComparison ? _alloW2T("visual_panel.ui.hide_label_comparison_results", "Hide label comparison results") : _alloW2T("visual_panel.ui.show_label_comparison_results", "Show label comparison results")} aria-expanded={showComparison} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #6366f1", background: showComparison ? "#4f46e5" : "#eef2ff", color: showComparison ? "white" : "#4f46e5", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+                        <button type="button" onClick={() => setShowComparison(!showComparison)} aria-label={showComparison ? _alloW2T("visual_panel.ui.hide_label_comparison_results", "Hide label comparison results") : _alloW2T("visual_panel.ui.show_label_comparison_results", "Show label comparison results")} aria-expanded={showComparison} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #6366f1", background: showComparison ? "#4f46e5" : "var(--allo-rt-surface-hover, #eef2ff)", color: showComparison ? "white" : "var(--allo-rt-link, #4f46e5)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
                             {showComparison ? _alloW2T("visual_panel.ui.hide_comparison", "📋 Hide Comparison") : _alloW2T("visual_panel.ui.show_comparison", "📋 Show Comparison")}
                         </button>
-                        <button type="button" onClick={handleResetChallenge} aria-label={t('common.reset_the_challenge_and_try_again')} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #f59e0b", background: "#fffbeb", color: "#b45309", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>{_alloW2T("visual_panel.ui.try_again", "🔄 Try Again")}</button>
-                        <span role="status" aria-live="polite" aria-atomic="true" aria-label={_alloW2T("visual_panel.ui.your_score_is_percent", "Your score is {v1} percent", { v1: challengeResult?.score || 0 })} style={{ fontSize: "13px", fontWeight: 800, color: challengeResult?.score >= 80 ? "#16a34a" : challengeResult?.score >= 50 ? "#f59e0b" : "#ef4444" }}>{_alloW2T("visual_panel.ui.score", "Score:")} {challengeResult?.score || 0}%
+                        <button type="button" onClick={handleResetChallenge} aria-label={t('common.reset_the_challenge_and_try_again')} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #f59e0b", background: "var(--allo-rt-surface-raised, #fffbeb)", color: "var(--allo-rt-fg, #b45309)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>{_alloW2T("visual_panel.ui.try_again", "🔄 Try Again")}</button>
+                        <span role="status" aria-live="polite" aria-atomic="true" aria-label={_alloW2T("visual_panel.ui.your_score_is_percent", "Your score is {v1} percent", { v1: challengeResult?.score || 0 })} style={{ fontSize: "13px", fontWeight: 800, color: challengeResult?.score >= 80 ? "var(--allo-rt-ok, #16a34a)" : challengeResult?.score >= 50 ? "#f59e0b" : "#ef4444" }}>{_alloW2T("visual_panel.ui.score", "Score:")} {challengeResult?.score || 0}%
                         </span>
                     </div>
                 )}
             </div>
-            {visualPlan.title && <div style={{ textAlign: 'center', margin: '0 0 10px 0', padding: '8px 16px', background: 'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #c7d2fe 100%)', borderRadius: '10px', border: '1px solid rgba(99,102,241,0.2)' }}>
-                <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#312e81', margin: 0, letterSpacing: '0.02em', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}>{visualPlan.title}</h3>
+            {visualPlan.title && <div style={{ textAlign: 'center', margin: '0 0 10px 0', padding: '8px 16px', background: 'var(--allo-rt-surface, linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #c7d2fe 100%))', borderRadius: '10px', border: '1px solid rgba(99,102,241,0.2)' }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 800, color: 'var(--allo-rt-fg, #312e81)', margin: 0, letterSpacing: '0.02em', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}>{visualPlan.title}</h3>
                 {visualPlan.layout && <span style={{ fontSize: '11px', color: '#6366f1', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{visualPlan.layout.replace('-', ' ')} {_alloW2T("visual_panel.ui.view", "view")}</span>}
             </div>}
             {isStudentChallenge && !challengeSubmitted && (
-                <div style={{ textAlign: "center", padding: "10px 16px", background: isFillBlank ? "linear-gradient(135deg, #dcfce7 0%, #d1fae5 100%)" : "linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%)", borderRadius: "10px", border: isFillBlank ? "1px solid #86efac" : "1px solid #93c5fd", marginBottom: "8px" }}>
-                    <div role="status" aria-live="polite" aria-atomic="true" style={{ fontSize: "14px", fontWeight: 700, color: isFillBlank ? "#166534" : "#1e40af" }}>{_alloW2T("visual_panel.ui.label_challenge", "🏆 Label Challenge:")} {isFillBlank ? _alloW2T("visual_panel.ui.fill_in_the_blanks", "Fill in the Blanks") : _alloW2T("visual_panel.ui.label_from_scratch", "Label from Scratch")}</div>
-                    <div style={{ fontSize: "12px", color: isFillBlank ? "#16a34a" : "#3b82f6", marginTop: "2px" }}>
+                <div style={{ textAlign: "center", padding: "10px 16px", background: isFillBlank ? "var(--allo-rt-surface, linear-gradient(135deg, #dcfce7 0%, #d1fae5 100%))" : "var(--allo-rt-surface, linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%))", borderRadius: "10px", border: isFillBlank ? "1px solid #86efac" : "1px solid #93c5fd", marginBottom: "8px" }}>
+                    <div role="status" aria-live="polite" aria-atomic="true" style={{ fontSize: "14px", fontWeight: 700, color: isFillBlank ? "var(--allo-rt-ok, #166534)" : "#1e40af" }}>{_alloW2T("visual_panel.ui.label_challenge", "🏆 Label Challenge:")} {isFillBlank ? _alloW2T("visual_panel.ui.fill_in_the_blanks", "Fill in the Blanks") : _alloW2T("visual_panel.ui.label_from_scratch", "Label from Scratch")}</div>
+                    <div style={{ fontSize: "12px", color: isFillBlank ? "var(--allo-rt-ok, #16a34a)" : "#3b82f6", marginTop: "2px" }}>
                         {isFillBlank
                             ? (_vpAiUsable('text', callGemini)
                                 ? _alloW2T("visual_panel.ui.type_the_correct_label_in_each", "Type the correct label in each blank field. Use your own words — synonyms and paraphrases are accepted!")
@@ -2079,7 +2079,7 @@ Return ONLY valid JSON:
                 </div>
             )}
             {crisisAlert && (
-                <div role="alert" style={{ marginBottom: '8px', padding: '10px 14px', borderRadius: '10px', border: '1px solid #f59e0b', background: '#fffbeb', color: '#92400e', fontSize: '13px', fontWeight: 600 }}>
+                <div role="alert" style={{ marginBottom: '8px', padding: '10px 14px', borderRadius: '10px', border: '1px solid #f59e0b', background: 'var(--allo-rt-surface-raised, #fffbeb)', color: 'var(--allo-rt-fg, #92400e)', fontSize: '13px', fontWeight: 600 }}>
                     {crisisAlert}
                 </div>
             )}
@@ -2097,7 +2097,7 @@ Return ONLY valid JSON:
                                      panel.role}
                                 </span>
                             )}
-                            <div style={{ position: 'relative', overflow: 'hidden', background: '#f1f5f9' }} className={addingLabelPanel !== null ? 'adding-label' : ''}>
+                            <div style={{ position: 'relative', overflow: 'hidden', background: 'var(--allo-rt-surface-muted, #f1f5f9)' }} className={addingLabelPanel !== null ? 'adding-label' : ''}>
                             {addingLabelPanel !== null && (
                                 <button
                                     type="button"
@@ -2123,14 +2123,14 @@ Return ONLY valid JSON:
                                     >
                                         <span className="sr-only">{placeT('visuals.label_place_sr', 'Place label')}</span>
                                     </button>
-                                    <div role="group" aria-label={placeT('visuals.label_placement_group', 'Label placement')} style={{ position: 'absolute', top: 6, right: 6, zIndex: 9, display: 'flex', gap: 4, background: 'rgba(255,255,255,0.95)', border: '1px solid #c4b5fd', borderRadius: 8, padding: 3 }}>
+                                    <div role="group" aria-label={placeT('visuals.label_placement_group', 'Label placement')} style={{ position: 'absolute', top: 6, right: 6, zIndex: 9, display: 'flex', gap: 4, background: 'rgba(255,255,255,0.95)', border: '1px solid var(--allo-rt-border, #c4b5fd)', borderRadius: 8, padding: 3 }}>
                                         {[['label', placeT('visuals.label_target_label', 'Label')], ['anchor', placeT('visuals.label_target_anchor', 'Leader-line anchor')]].map(([target, name]) => (
                                             <button key={target} type="button" aria-pressed={placingLabel.target === target}
                                                 onClick={(e) => { e.stopPropagation(); setPlacingLabel(prev => prev ? { ...prev, target } : prev); }}
-                                                style={{ minHeight: 28, padding: '2px 8px', borderRadius: 6, border: '1px solid #7c3aed', background: placingLabel.target === target ? '#6d28d9' : 'white', color: placingLabel.target === target ? 'white' : '#5b21b6', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{name}</button>
+                                                style={{ minHeight: 28, padding: '2px 8px', borderRadius: 6, border: '1px solid #7c3aed', background: placingLabel.target === target ? '#6d28d9' : 'var(--allo-rt-surface, white)', color: placingLabel.target === target ? 'white' : 'var(--allo-rt-link, #5b21b6)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{name}</button>
                                         ))}
                                         <button type="button" onClick={(e) => { e.stopPropagation(); setPlacingLabel(null); setLabelMoveStatus(''); }}
-                                            style={{ minHeight: 28, padding: '2px 8px', borderRadius: 6, border: '1px solid #cbd5e1', background: 'white', color: '#334155', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{t('common.cancel') || 'Cancel'}</button>
+                                            style={{ minHeight: 28, padding: '2px 8px', borderRadius: 6, border: '1px solid var(--allo-rt-border, #cbd5e1)', background: 'var(--allo-rt-surface, white)', color: 'var(--allo-rt-fg, #334155)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{t('common.cancel') || 'Cancel'}</button>
                                     </div>
                                 </>
                             )}
@@ -2159,7 +2159,7 @@ Return ONLY valid JSON:
                                         const altText = `${t('common.animated_panel_alt') || 'Animated panel'}: ${motionDesc}, ${panel.frames.length} ${t('common.frames_label') || 'frames'}${paused ? ` — ${t('common.paused_at_frame') || 'paused at frame'} ${frameIdx + 1}${pausedStep ? ', ' + pausedStep : ''}` : ''}`;
                                         return (
                                             <>
-                                                {displayUrl && <img src={displayUrl} alt={altText} loading="lazy" style={{ width: '100%', display: 'block', maxHeight: '320px', objectFit: 'contain', background: '#f8fafc' }} />}
+                                                {displayUrl && <img src={displayUrl} alt={altText} loading="lazy" style={{ width: '100%', display: 'block', maxHeight: '320px', objectFit: 'contain', background: 'var(--allo-rt-surface, #f8fafc)' }} />}
                                                 {/* Player overlay: ▶/⏸ in the centre when paused (so it doesn't
                                                     cover the animation when playing), plus a small frame strip
                                                     of ◀ N/M ▶ controls at bottom-left for stepping. */}
@@ -2190,21 +2190,21 @@ Return ONLY valid JSON:
                                     const altTextMod = typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.AltText : null;
                                     return (
                                         <>
-                                            {safeImgSrc && <img src={safeImgSrc} alt={panel.decorative ? '' : (((!overrideUrl || !panelDescriptionStale(panel, overrideUrl, altTextMod)) && panel.alt) || panel.caption || _alloW2T("visual_panel.ui.panel", "Panel {v1}", { v1: panelIdx + 1 }))} role={panel.decorative ? 'presentation' : undefined} loading="lazy" style={{ width: '100%', display: 'block', maxHeight: '320px', objectFit: 'contain', background: '#f8fafc' }} />}
+                                            {safeImgSrc && <img src={safeImgSrc} alt={panel.decorative ? '' : (((!overrideUrl || !panelDescriptionStale(panel, overrideUrl, altTextMod)) && panel.alt) || panel.caption || _alloW2T("visual_panel.ui.panel", "Panel {v1}", { v1: panelIdx + 1 }))} role={panel.decorative ? 'presentation' : undefined} loading="lazy" style={{ width: '100%', display: 'block', maxHeight: '320px', objectFit: 'contain', background: 'var(--allo-rt-surface, #f8fafc)' }} />}
                                             {renderAltField(panel, panelIdx)}
                                         </>
                                     );
                                 })()
                             ) : panel.failed ? (
-                                <div data-panel-failed="true" style={{ minHeight: 120, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12, background: '#fef2f2', color: '#7f1d1d', textAlign: 'center' }}>
+                                <div data-panel-failed="true" style={{ minHeight: 120, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12, background: 'var(--allo-rt-surface-raised, #fef2f2)', color: 'var(--allo-rt-err, #7f1d1d)', textAlign: 'center' }}>
                                     <p role="status" style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>{ts('visuals.panel_failed') || _alloW2T("visual_panel.ui.this_picture_could_not_be_made", "This picture could not be made.")}</p>
                                     {isTeacherMode && typeof onRetryFailed === 'function' && (
-                                        <button type="button" onClick={(e) => { e.stopPropagation(); onRetryFailed(); }} style={{ minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1px solid #b91c1c', background: 'white', color: '#7f1d1d', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{ts('visuals.panel_failed_retry') || _alloW2T("visual_panel.ui.make_the_pictures_again", "Make the pictures again")}</button>
+                                        <button type="button" onClick={(e) => { e.stopPropagation(); onRetryFailed(); }} style={{ minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1px solid #b91c1c', background: 'var(--allo-rt-surface, white)', color: 'var(--allo-rt-err, #7f1d1d)', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{ts('visuals.panel_failed_retry') || _alloW2T("visual_panel.ui.make_the_pictures_again", "Make the pictures again")}</button>
                                     )}
                                 </div>
                             ) : (
-                                <div style={{ height: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f1f5f9', color: '#475569' }}>
-                                    <div className="animate-spin motion-reduce:animate-none" style={{ width: 24, height: 24, border: '3px solid #cbd5e1', borderTopColor: '#6366f1', borderRadius: '50%' }} />
+                                <div style={{ height: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--allo-rt-surface-muted, #f1f5f9)', color: 'var(--allo-rt-muted, #475569)' }}>
+                                    <div className="animate-spin motion-reduce:animate-none" style={{ width: 24, height: 24, border: '3px solid var(--allo-rt-border, #cbd5e1)', borderTopColor: '#6366f1', borderRadius: '50%' }} />
                                 </div>
                             )}
                             {!labelsHidden && (!isStudentChallenge || isFillBlank) && renderLeaderLines(panel, panelIdx)}
@@ -2222,7 +2222,7 @@ Return ONLY valid JSON:
                                     <div
                                         key={labelIdx}
                                         className="visual-label"
-                                        style={{...pos, display: 'flex', alignItems: 'center', gap: '4px', background: showFillInput ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.92)', backdropFilter: 'blur(8px)', padding: '6px 14px', borderRadius: '8px', border: showFillInput ? '2px solid #86efac' : '2px solid rgba(99,102,241,0.5)', boxShadow: showFillInput ? '0 2px 12px rgba(22,163,74,0.2)' : '0 2px 12px rgba(99,102,241,0.2)', fontWeight: 800, fontSize: '13px', color: '#1e1b4b', cursor: showFillInput ? 'text' : 'grab', userSelect: 'none', touchAction: 'none', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif"}}
+                                        style={{...pos, display: 'flex', alignItems: 'center', gap: '4px', background: showFillInput ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.92)', backdropFilter: 'blur(8px)', padding: '6px 14px', borderRadius: '8px', border: showFillInput ? '2px solid #86efac' : '2px solid rgba(99,102,241,0.5)', boxShadow: showFillInput ? '0 2px 12px rgba(22,163,74,0.2)' : '0 2px 12px rgba(99,102,241,0.2)', fontWeight: 800, fontSize: '13px', color: 'var(--allo-rt-fg, #1e1b4b)', cursor: showFillInput ? 'text' : 'grab', userSelect: 'none', touchAction: 'none', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif"}}
                                         title={showFillInput ? _alloW2T("visual_panel.ui.type_the_correct_label", "Type the correct label") : _alloW2T("visual_panel.ui.label_controls", "Label controls")}
                                         role="group"
                                         aria-label={showFillInput ? _alloW2T("visual_panel.ui.blank_label_type_your_answer", "Blank label {v1} — type your answer", { v1: labelIdx + 1 }) : _alloW2T("visual_panel.ui.label_controls_2", "Label {v1} controls", { v1: labelText })}
@@ -2235,7 +2235,7 @@ Return ONLY valid JSON:
                                                 onChange={(e) => { if (crisisAlert) setCrisisAlert(''); setFillBlankAnswers(prev => ({...prev, [panelIdx + '-' + labelIdx]: e.target.value})); }}
                                                 onMouseDown={(e) => e.stopPropagation()}
                                                 aria-label={_alloW2T("visual_panel.ui.label_on_panel_type_your_answer", "Label {v1} on panel {v2} — type your answer", { v1: labelIdx + 1, v2: panelIdx + 1 })}
-                                                style={{ border: 'none', background: 'transparent', fontWeight: 700, fontSize: '13px', color: '#166534', width: Math.max(80, (fillBlankAnswers[panelIdx + '-' + labelIdx] || '').length * 9) + 'px', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}
+                                                style={{ border: 'none', background: 'transparent', fontWeight: 700, fontSize: '13px', color: 'var(--allo-rt-ok, #166534)', width: Math.max(80, (fillBlankAnswers[panelIdx + '-' + labelIdx] || '').length * 9) + 'px', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}
                                                 disabled={challengeSubmitted}
                                             />
                                         ) : isEditing ? (
@@ -2270,7 +2270,7 @@ Return ONLY valid JSON:
                                             onMouseDown={(e) => e.stopPropagation()}
                                             onClick={(e) => { e.stopPropagation(); onUpdateLabel(panelIdx, labelIdx, null); }}
                                             aria-label={_alloW2T("visual_panel.ui.remove_label_from_panel", "Remove label {v1} from panel {v2}", { v1: label.text || label, v2: panelIdx + 1 })}
-                                            style={{ cursor: 'pointer', fontSize: '14px', lineHeight: 1, color: '#b91c1c', marginLeft: '6px', padding: 0, minWidth: '32px', minHeight: '32px', border: '1px solid #fecaca', borderRadius: '6px', background: '#fff1f2' }}
+                                            style={{ cursor: 'pointer', fontSize: '14px', lineHeight: 1, color: 'var(--allo-rt-err, #b91c1c)', marginLeft: '6px', padding: 0, minWidth: '32px', minHeight: '32px', border: '1px solid #fecaca', borderRadius: '6px', background: 'var(--allo-rt-surface-raised, #fff1f2)' }}
                                             title={t('common.remove_label')}
                                         >✕</button>}
                                     </div>
@@ -2283,7 +2283,7 @@ Return ONLY valid JSON:
                                 <div
                                     key={`user-${uLabel.id}`}
                                     className="visual-label"
-                                    style={{ position: 'absolute', display: 'flex', alignItems: 'center', gap: '4px', left: `${uLabel.x}%`, top: `${uLabel.y}%`, borderColor: isUserFillBlank ? '#86efac' : '#8b5cf6', background: isUserFillBlank ? 'rgba(255,255,255,0.95)' : 'rgba(245,243,255,0.95)', zIndex: 4, padding: '4px 10px', borderRadius: '8px', border: isUserFillBlank ? '2px solid #86efac' : '2px solid rgba(139,92,246,0.5)', boxShadow: isUserFillBlank ? '0 2px 12px rgba(22,163,74,0.2)' : '0 2px 8px rgba(139,92,246,0.15)', fontSize: '13px', fontWeight: 700, color: '#1e1b4b', cursor: isUserFillBlank ? 'text' : 'grab', userSelect: 'none', touchAction: 'none' }}
+                                    style={{ position: 'absolute', display: 'flex', alignItems: 'center', gap: '4px', left: `${uLabel.x}%`, top: `${uLabel.y}%`, borderColor: isUserFillBlank ? '#86efac' : '#8b5cf6', background: isUserFillBlank ? 'rgba(255,255,255,0.95)' : 'rgba(245,243,255,0.95)', zIndex: 4, padding: '4px 10px', borderRadius: '8px', border: isUserFillBlank ? '2px solid #86efac' : '2px solid rgba(139,92,246,0.5)', boxShadow: isUserFillBlank ? '0 2px 12px rgba(22,163,74,0.2)' : '0 2px 8px rgba(139,92,246,0.15)', fontSize: '13px', fontWeight: 700, color: 'var(--allo-rt-fg, #1e1b4b)', cursor: isUserFillBlank ? 'text' : 'grab', userSelect: 'none', touchAction: 'none' }}
                                     role="group" aria-label={isUserFillBlank ? _alloW2T("visual_panel.ui.fill_in_this_label", "Fill in this label") : uLabel.text + (" " + _alloW2T("visual_panel.ui.label_controls_3", "label controls"))}
                                     title={isUserFillBlank ? _alloW2T("visual_panel.ui.type_the_correct_label", "Type the correct label") : _alloW2T("visual_panel.ui.label_controls", "Label controls")}
                                 >
@@ -2295,7 +2295,7 @@ Return ONLY valid JSON:
                                             onChange={(e) => setFillBlankAnswers(prev => ({...prev, [fillKey]: e.target.value}))}
                                             onMouseDown={(e) => e.stopPropagation()}
                                             aria-label={_alloW2T("visual_panel.ui.teacher_label_on_panel_type_your", "Teacher label {v1} on panel {v2} — type your answer", { v1: uIdx + 1, v2: panelIdx + 1 })}
-                                            style={{ border: 'none', background: 'transparent', fontWeight: 700, fontSize: '13px', color: '#166534', width: Math.max(80, (fillBlankAnswers[fillKey] || '').length * 9) + 'px', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}
+                                            style={{ border: 'none', background: 'transparent', fontWeight: 700, fontSize: '13px', color: 'var(--allo-rt-ok, #166534)', width: Math.max(80, (fillBlankAnswers[fillKey] || '').length * 9) + 'px', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}
                                             disabled={challengeSubmitted}
                                         />
                                     ) : editingLabel?.panelIdx === panelIdx && editingLabel?.labelIdx === `user-${uLabel.id}` ? (
@@ -2306,7 +2306,7 @@ Return ONLY valid JSON:
                                             onBlur={(e) => { handleUserLabelTextChange(panelIdx, uLabel.id, e.target.value); setEditingLabel(null); }}
                                             onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') e.target.blur(); }}
                                             aria-label={_alloW2T("visual_panel.ui.edit_user_label_on_panel", "Edit user label on panel {v1}", { v1: panelIdx + 1 })}
-                                            style={{ cursor: 'text', border: 'none', background: 'transparent', fontWeight: 700, fontSize: '13px', color: '#1e1b4b', width: Math.max(50, uLabel.text.length * 9) + 'px', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}
+                                            style={{ cursor: 'text', border: 'none', background: 'transparent', fontWeight: 700, fontSize: '13px', color: 'var(--allo-rt-fg, #1e1b4b)', width: Math.max(50, uLabel.text.length * 9) + 'px', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}
                                         />
                                     ) : (
                                         <button
@@ -2331,7 +2331,7 @@ Return ONLY valid JSON:
                                         onMouseDown={(e) => e.stopPropagation()}
                                         onClick={(e) => { e.stopPropagation(); handleDeleteUserLabel(panelIdx, uLabel.id); }}
                                         aria-label={_alloW2T("visual_panel.ui.remove_label_from_panel", "Remove label {v1} from panel {v2}", { v1: uLabel.text, v2: panelIdx + 1 })}
-                                        style={{ cursor: 'pointer', fontSize: '14px', lineHeight: 1, color: '#b91c1c', padding: 0, marginLeft: '4px', minWidth: '32px', minHeight: '32px', border: '1px solid #fecaca', borderRadius: '6px', background: '#fff1f2' }}
+                                        style={{ cursor: 'pointer', fontSize: '14px', lineHeight: 1, color: 'var(--allo-rt-err, #b91c1c)', padding: 0, marginLeft: '4px', minWidth: '32px', minHeight: '32px', border: '1px solid #fecaca', borderRadius: '6px', background: 'var(--allo-rt-surface-raised, #fff1f2)' }}
                                         title={t('common.delete_label')}
                                     >✕</button>}
                                 </div>
@@ -2350,16 +2350,16 @@ Return ONLY valid JSON:
                                                 : challengeResult?.labelResults?.find(r => r.studentLabel === sLabel.text)?.verdict === "close" ? "2px solid #f59e0b"
                                                 : "2px solid #ef4444")
                                             : "2px solid #3b82f6",
-                                        padding: "4px 10px", borderRadius: "8px", fontSize: "13px", fontWeight: 700, color: "#1e1b4b" }}
+                                        padding: "4px 10px", borderRadius: "8px", fontSize: "13px", fontWeight: 700, color: "var(--allo-rt-fg, #1e1b4b)" }}
                                 >
                                     {!challengeSubmitted && (
-                                        <button type="button" className="label-delete-btn" onClick={() => handleDeleteStudentLabel(panelIdx, sLabel.id)} aria-label={_alloW2T("visual_panel.ui.remove_student_label_from_panel", "Remove student label from panel {v1}", { v1: panelIdx + 1 })} style={{ background: "#fff1f2", border: "1px solid #fecaca", borderRadius: "6px", cursor: "pointer", fontSize: "14px", padding: 0, color: "#b91c1c", minWidth: "32px", minHeight: "32px" }}>✕</button>
+                                        <button type="button" className="label-delete-btn" onClick={() => handleDeleteStudentLabel(panelIdx, sLabel.id)} aria-label={_alloW2T("visual_panel.ui.remove_student_label_from_panel", "Remove student label from panel {v1}", { v1: panelIdx + 1 })} style={{ background: "var(--allo-rt-surface-raised, #fff1f2)", border: "1px solid #fecaca", borderRadius: "6px", cursor: "pointer", fontSize: "14px", padding: 0, color: "var(--allo-rt-err, #b91c1c)", minWidth: "32px", minHeight: "32px" }}>✕</button>
                                     )}
                                     {!challengeSubmitted ? (
                                         <input type="text" value={sLabel.text}
                                             onChange={(e) => handleStudentLabelTextChange(panelIdx, sLabel.id, e.target.value)}
                                             aria-label={_alloW2T("visual_panel.ui.student_label_on_panel", "Student label on panel {v1}", { v1: panelIdx + 1 })}
-                                            style={{ background: "transparent", border: "none", fontWeight: 700, fontSize: "13px", color: "#1e1b4b", width: Math.max(60, sLabel.text.length * 9) + "px", textAlign: "center" }} />
+                                            style={{ background: "transparent", border: "none", fontWeight: 700, fontSize: "13px", color: "var(--allo-rt-fg, #1e1b4b)", width: Math.max(60, sLabel.text.length * 9) + "px", textAlign: "center" }} />
                                     ) : (
                                         <span>{sLabel.text}</span>
                                     )}
@@ -2457,20 +2457,20 @@ Return ONLY valid JSON:
                             </div>
                             {(captionOverrides[panelIdx] || panel.caption) && (
                             editingCaptionIdx === panelIdx ? (
-                                <div style={{ padding: '4px 8px', background: '#f8fafc', borderTop: '1px solid #e0e7ff' }}>
+                                <div style={{ padding: '4px 8px', background: 'var(--allo-rt-surface, #f8fafc)', borderTop: '1px solid var(--allo-rt-border, #e0e7ff)' }}>
                                     <textarea
                                         autoFocus
                                         defaultValue={captionOverrides[panelIdx] || panel.caption || ''}
                                         onBlur={(e) => { pushVisualSnapshot(); setCaptionOverrides(prev => ({...prev, [panelIdx]: e.target.value})); setEditingCaptionIdx(null); }}
                                         onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.blur(); }}}
                                         aria-label={_alloW2T("visual_panel.ui.edit_caption_for_panel", "Edit caption for panel {v1}", { v1: panelIdx + 1 })}
-                                        style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #c7d2fe', fontSize: '12px', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", resize: 'vertical', minHeight: '40px', textAlign: 'center', color: '#334155', lineHeight: 1.4 }}
+                                        style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #c7d2fe)', fontSize: '12px', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", resize: 'vertical', minHeight: '40px', textAlign: 'center', color: 'var(--allo-rt-fg, #334155)', lineHeight: 1.4 }}
                                     />
                                 </div>
                             ) : (
                                 <figcaption
                                     className="visual-caption"
-                                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', textAlign: 'center', cursor: 'pointer', transition: 'background 0.2s', background: speakingCaptionIdx === panelIdx ? 'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%)' : '#f8fafc', color: '#1e293b' }}
+                                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', textAlign: 'center', cursor: 'pointer', transition: 'background 0.2s', background: speakingCaptionIdx === panelIdx ? 'var(--allo-rt-surface, linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%))' : 'var(--allo-rt-surface, #f8fafc)', color: 'var(--allo-rt-fg, #1e293b)' }}
                                     onClick={() => handleCaptionTTS(panelIdx)}
                                     onDoubleClick={(e) => { e.stopPropagation(); if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); setSpeakingCaptionIdx(null); setEditingCaptionIdx(panelIdx); }}
                                     title={t('common.click_to_hear_u2022_double_click_to_edit')}
@@ -2487,7 +2487,7 @@ Return ONLY valid JSON:
                                             onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); setSpeakingCaptionIdx(null); setEditingCaptionIdx(panelIdx); } }}
                                             aria-label={_alloW2T("visual_panel.ui.edit_caption_for_panel", "Edit caption for panel {v1}", { v1: panelIdx + 1 })}
                                             title={t('common.edit') || 'Edit caption'}
-                                            style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: '32px', minWidth: '44px', padding: '2px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#334155', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}
+                                            style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: '32px', minWidth: '44px', padding: '2px 8px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #cbd5e1)', background: 'var(--allo-rt-surface, #ffffff)', color: 'var(--allo-rt-fg, #334155)', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}
                                         >
                                             {t('common.edit') || 'Edit'}
                                         </span>
@@ -2497,7 +2497,7 @@ Return ONLY valid JSON:
                         )}
                         </figure>
                         {refiningPanelIdx === panelIdx && (
-                            <div style={{ display: 'flex', gap: 6, marginTop: 6, padding: '6px 8px', background: '#fafafe', borderRadius: '8px', border: '1px solid #e0e7ff' }}>
+                            <div style={{ display: 'flex', gap: 6, marginTop: 6, padding: '6px 8px', background: 'var(--allo-rt-surface, #fafafe)', borderRadius: '8px', border: '1px solid var(--allo-rt-border, #e0e7ff)' }}>
                                 <input
                                     value={refineInput}
                                     onChange={(e) => setRefineInput(e.target.value)}
@@ -2505,7 +2505,7 @@ Return ONLY valid JSON:
                                     onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !e.shiftKey) handleRefineSubmit(panelIdx); else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setRefiningPanelIdx(null); } }}
                                     autoFocus
                                     aria-label={_alloW2T("visual_panel.ui.describe_changes_for_panel_2", "Describe changes for Panel {v1}", { v1: panelIdx + 1 })}
-                                    style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: '1px solid #c7d2fe', fontSize: 12, fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", }}
+                                    style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: '1px solid var(--allo-rt-border, #c7d2fe)', fontSize: 12, fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", }}
                                 />
                                 <button type="button"
                                     aria-label={t('common.apply_panel_edit')}
@@ -2515,7 +2515,7 @@ Return ONLY valid JSON:
                                 <button type="button"
                                     aria-label={t('common.cancel')}
                                     onClick={() => setRefiningPanelIdx(null)}
-                                    style={{ minWidth: 44, minHeight: 44, padding: '6px 10px', borderRadius: 6, background: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0', cursor: 'pointer', fontSize: 12 }}
+                                    style={{ minWidth: 44, minHeight: 44, padding: '6px 10px', borderRadius: 6, background: 'var(--allo-rt-surface-muted, #f1f5f9)', color: 'var(--allo-rt-muted, #475569)', border: '1px solid var(--allo-rt-border, #e2e8f0)', cursor: 'pointer', fontSize: 12 }}
                                 >✕</button>
                             </div>
                         )}
@@ -2525,7 +2525,7 @@ Return ONLY valid JSON:
                             (Mayer/Sweller transient-information effect — same guidance the art-director
                             prompt has internally.) */}
                         {animatingPanelIdx === panelIdx && (
-                            <div style={{ marginTop: 6, padding: '6px 8px', background: '#fafafe', borderRadius: '8px', border: '1px solid #e0e7ff' }}>
+                            <div style={{ marginTop: 6, padding: '6px 8px', background: 'var(--allo-rt-surface, #fafafe)', borderRadius: '8px', border: '1px solid var(--allo-rt-border, #e0e7ff)' }}>
                                 <div style={{ display: 'flex', gap: 6 }}>
                                     <input
                                         value={animateInput}
@@ -2534,7 +2534,7 @@ Return ONLY valid JSON:
                                         onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !e.shiftKey) handleAnimateSubmit(panelIdx); }}
                                         autoFocus
                                         aria-label={(() => { const _v = t('common.animate_input_aria'); return (_v && !/\$\{/.test(_v)) ? _v : `Motion description for Panel ${panelIdx + 1}`; })()}
-                                        style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: '1px solid #c7d2fe', fontSize: 12, fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", }}
+                                        style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: '1px solid var(--allo-rt-border, #c7d2fe)', fontSize: 12, fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", }}
                                     />
                                     <button type="button"
                                         aria-label={t('common.animate_panel') || 'Animate panel'}
@@ -2544,10 +2544,10 @@ Return ONLY valid JSON:
                                     <button type="button"
                                         aria-label={t('common.cancel')}
                                         onClick={() => { setAnimatingPanelIdx(null); setAnimateInput(''); }}
-                                        style={{ minWidth: 44, minHeight: 44, padding: '6px 10px', borderRadius: 6, background: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0', cursor: 'pointer', fontSize: 12 }}
+                                        style={{ minWidth: 44, minHeight: 44, padding: '6px 10px', borderRadius: 6, background: 'var(--allo-rt-surface-muted, #f1f5f9)', color: 'var(--allo-rt-muted, #475569)', border: '1px solid var(--allo-rt-border, #e2e8f0)', cursor: 'pointer', fontSize: 12 }}
                                     >✕</button>
                                 </div>
-                                <p style={{ fontSize: 10, color: '#64748b', margin: '4px 2px 0', lineHeight: 1.4 }}>
+                                <p style={{ fontSize: 10, color: 'var(--allo-rt-muted, #64748b)', margin: '4px 2px 0', lineHeight: 1.4 }}>
                                     {t('common.animate_hint') || 'Best for processes — mitosis, water cycle, motion. Static images stay clearer for anatomy or vocabulary.'}
                                 </p>
                             </div>
@@ -2561,8 +2561,8 @@ Return ONLY valid JSON:
                             in place (would break identity for everything after) — clicking it shows
                             an info toast in the parent handler. */}
                         {isTeacherMode && panel.frames && panel.frames.length > 1 && (onRegenerateFrame || onDeleteFrame) && (
-                            <div style={{ marginTop: 6, padding: '6px 8px', background: '#fafafe', borderRadius: '8px', border: '1px solid #e0e7ff' }}>
-                                <div style={{ fontSize: 10, fontWeight: 600, color: '#475569', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                            <div style={{ marginTop: 6, padding: '6px 8px', background: 'var(--allo-rt-surface, #fafafe)', borderRadius: '8px', border: '1px solid var(--allo-rt-border, #e0e7ff)' }}>
+                                <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--allo-rt-muted, #475569)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                                     {t('common.frames_label') || 'Frames'} ({panel.frames.length})
                                 </div>
                                 <div style={{ display: 'flex', gap: 4, overflowX: 'auto', paddingBottom: 4 }}>
@@ -2591,9 +2591,9 @@ Return ONLY valid JSON:
                                                         : (t('common.frame_regen_title') || 'Click to regenerate this frame')}
                                                     style={{
                                                         padding: 0,
-                                                        border: isRegenOpen ? '2px solid #7c3aed' : (isAnchor ? '2px solid #fbbf24' : '1px solid #cbd5e1'),
+                                                        border: isRegenOpen ? '2px solid #7c3aed' : (isAnchor ? '2px solid #fbbf24' : '1px solid var(--allo-rt-border, #cbd5e1)'),
                                                         borderRadius: 6, overflow: 'hidden', cursor: 'pointer',
-                                                        background: 'white', position: 'relative'
+                                                        background: 'var(--allo-rt-surface, white)', position: 'relative'
                                                     }}
                                                 >
                                                     {src && <img src={src} alt={_alloW2T("visual_panel.ui.frame", "Frame {v1}", { v1: fIdx + 1 })} style={{ display: 'block', width: 56, height: 56, objectFit: 'cover' }} />}
@@ -2618,7 +2618,7 @@ Return ONLY valid JSON:
                                                             onClick={() => onReorderFrame(panelIdx, fIdx, fIdx - 1)}
                                                             aria-label={(() => { const _v = t('common.frame_move_left_aria'); return (_v && !/\$\{/.test(_v)) ? _v : `Move frame ${fIdx + 1} earlier`; })()}
                                                             title={t('common.frame_move_left_title') || 'Move earlier'}
-                                                            style={{ background: '#e2e8f0', color: '#475569', border: 'none', cursor: 'pointer', fontSize: 11, lineHeight: 1, minWidth: 24, minHeight: 24, padding: '2px 4px', borderRadius: 3 }}
+                                                            style={{ background: 'var(--allo-rt-border, #e2e8f0)', color: 'var(--allo-rt-muted, #475569)', border: 'none', cursor: 'pointer', fontSize: 11, lineHeight: 1, minWidth: 24, minHeight: 24, padding: '2px 4px', borderRadius: 3 }}
                                                         >◀</button>
                                                     )}
                                                     {onDuplicateFrame && (
@@ -2626,7 +2626,7 @@ Return ONLY valid JSON:
                                                             onClick={() => onDuplicateFrame(panelIdx, fIdx)}
                                                             aria-label={(() => { const _v = t('common.frame_duplicate_aria'); return (_v && !/\$\{/.test(_v)) ? _v : `Duplicate frame ${fIdx + 1}`; })()}
                                                             title={t('common.frame_duplicate_title') || 'Duplicate this frame'}
-                                                            style={{ background: '#e2e8f0', color: '#475569', border: 'none', cursor: 'pointer', fontSize: 11, lineHeight: 1, minWidth: 24, minHeight: 24, padding: '2px 4px', borderRadius: 3 }}
+                                                            style={{ background: 'var(--allo-rt-border, #e2e8f0)', color: 'var(--allo-rt-muted, #475569)', border: 'none', cursor: 'pointer', fontSize: 11, lineHeight: 1, minWidth: 24, minHeight: 24, padding: '2px 4px', borderRadius: 3 }}
                                                         >+</button>
                                                     )}
                                                     {onReorderFrame && fIdx < panel.frames.length - 1 && (
@@ -2634,7 +2634,7 @@ Return ONLY valid JSON:
                                                             onClick={() => onReorderFrame(panelIdx, fIdx, fIdx + 1)}
                                                             aria-label={(() => { const _v = t('common.frame_move_right_aria'); return (_v && !/\$\{/.test(_v)) ? _v : `Move frame ${fIdx + 1} later`; })()}
                                                             title={t('common.frame_move_right_title') || 'Move later'}
-                                                            style={{ background: '#e2e8f0', color: '#475569', border: 'none', cursor: 'pointer', fontSize: 11, lineHeight: 1, minWidth: 24, minHeight: 24, padding: '2px 4px', borderRadius: 3 }}
+                                                            style={{ background: 'var(--allo-rt-border, #e2e8f0)', color: 'var(--allo-rt-muted, #475569)', border: 'none', cursor: 'pointer', fontSize: 11, lineHeight: 1, minWidth: 24, minHeight: 24, padding: '2px 4px', borderRadius: 3 }}
                                                         >▶</button>
                                                     )}
                                                 </div>
@@ -2649,7 +2649,7 @@ Return ONLY valid JSON:
                                     smoother. onSetPanelFps re-encodes the GIF without re-fetching
                                     frames so the round-trip is fast. */}
                                 {onSetPanelFps && (
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: 11, color: '#475569' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: 11, color: 'var(--allo-rt-muted, #475569)' }}>
                                         <label htmlFor={`fps-slider-${panelIdx}`} style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{t('common.speed_label') || 'Speed'}</label>
                                         <input
                                             id={`fps-slider-${panelIdx}`}
@@ -2667,7 +2667,7 @@ Return ONLY valid JSON:
                                 {regenFrame && regenFrame.panelIdx === panelIdx && (
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 6 }}>
                                         {regenFrame.frameIdx === 0 && (
-                                            <p style={{ fontSize: 10, color: '#92400e', margin: '0 2px', lineHeight: 1.4, background: '#fef3c7', padding: '4px 8px', borderRadius: 4 }}>
+                                            <p style={{ fontSize: 10, color: 'var(--allo-rt-fg, #92400e)', margin: '0 2px', lineHeight: 1.4, background: 'var(--allo-rt-surface-raised, #fef3c7)', padding: '4px 8px', borderRadius: 4 }}>
                                                 {t('common.anchor_cascade_warning') || '⚓ Editing the anchor cascades through every frame — the whole animation will rebuild.'}
                                             </p>
                                         )}
@@ -2681,7 +2681,7 @@ Return ONLY valid JSON:
                                             onKeyDown={(e) => { if (_vpIsImeComposing(e) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !e.shiftKey) handleRegenFrameSubmit(); }}
                                             autoFocus
                                             aria-label={(() => { const _v = t('common.regen_frame_aria'); return (_v && !/\$\{/.test(_v)) ? _v : `Describe motion for frame ${regenFrame.frameIdx + 1}`; })()}
-                                            style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: '1px solid #c7d2fe', fontSize: 12, fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", }}
+                                            style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: '1px solid var(--allo-rt-border, #c7d2fe)', fontSize: 12, fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", }}
                                         />
                                         <button type="button"
                                             onClick={handleRegenFrameSubmit}
@@ -2691,7 +2691,7 @@ Return ONLY valid JSON:
                                         <button type="button"
                                             onClick={() => { setRegenFrame(null); setRegenInput(''); }}
                                             aria-label={t('common.cancel')}
-                                            style={{ minWidth: 44, minHeight: 44, padding: '6px 10px', borderRadius: 6, background: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0', cursor: 'pointer', fontSize: 12 }}
+                                            style={{ minWidth: 44, minHeight: 44, padding: '6px 10px', borderRadius: 6, background: 'var(--allo-rt-surface-muted, #f1f5f9)', color: 'var(--allo-rt-muted, #475569)', border: '1px solid var(--allo-rt-border, #e2e8f0)', cursor: 'pointer', fontSize: 12 }}
                                         >✕</button>
                                         </div>
                                     </div>
@@ -2708,39 +2708,39 @@ Return ONLY valid JSON:
         <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', animation: prefersReducedMotion ? 'none' : 'fadeIn 0.2s ease-out' }}
         onMouseDown={(e) => { if (e.target === e.currentTarget) setShowComparison(false); }}
         role="dialog" aria-modal="true" aria-label={t('common.label_challenge_results')}>
-        <div ref={comparisonDialogRef} tabIndex={-1} style={{ background: 'white', borderRadius: '16px', boxShadow: '0 20px 60px rgba(0,0,0,0.25)', maxWidth: '520px', width: '90%', maxHeight: '80vh', display: 'flex', flexDirection: 'column', animation: prefersReducedMotion ? 'none' : 'slideUp 0.25s ease-out', overflow: 'hidden' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid #e2e8f0', background: 'linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%)' }}>
-        <h4 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#166534' }}>🏆 {placeT('visual_panel.challenge_results_title', 'Label Challenge Results')}</h4>
-        <button type="button" onClick={() => setShowComparison(false)} style={{ minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#374151', padding: '4px 8px', borderRadius: '6px', lineHeight: 1 }} aria-label={t('common.close_results')}>✕</button>
+        <div ref={comparisonDialogRef} tabIndex={-1} style={{ background: 'var(--allo-rt-surface, white)', borderRadius: '16px', boxShadow: '0 20px 60px rgba(0,0,0,0.25)', maxWidth: '520px', width: '90%', maxHeight: '80vh', display: 'flex', flexDirection: 'column', animation: prefersReducedMotion ? 'none' : 'slideUp 0.25s ease-out', overflow: 'hidden' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid var(--allo-rt-border, #e2e8f0)', background: 'var(--allo-rt-surface, linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%))' }}>
+        <h4 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--allo-rt-ok, #166534)' }}>🏆 {placeT('visual_panel.challenge_results_title', 'Label Challenge Results')}</h4>
+        <button type="button" onClick={() => setShowComparison(false)} style={{ minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--allo-rt-fg, #374151)', padding: '4px 8px', borderRadius: '6px', lineHeight: 1 }} aria-label={t('common.close_results')}>✕</button>
         </div>
         <div style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
         {!challengeResult.error && typeof challengeResult.score === 'number' && (
         <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', marginBottom: '16px', flexWrap: 'wrap' }}>
-        <div style={{ textAlign: 'center', padding: '12px 24px', background: challengeResult.score >= 80 ? '#f0fdf4' : challengeResult.score >= 50 ? '#fffbeb' : '#fef2f2', borderRadius: '12px', border: `2px solid ${challengeResult.score >= 80 ? '#86efac' : challengeResult.score >= 50 ? '#fde68a' : '#fecaca'}`, minWidth: '90px' }}>
-        <div style={{ fontSize: '32px', fontWeight: 900, color: challengeResult.score >= 80 ? '#15803d' : challengeResult.score >= 50 ? '#b45309' : '#b91c1c' }}>{challengeResult.score}%</div>
+        <div style={{ textAlign: 'center', padding: '12px 24px', background: challengeResult.score >= 80 ? 'var(--allo-rt-surface-raised, #f0fdf4)' : challengeResult.score >= 50 ? 'var(--allo-rt-surface-raised, #fffbeb)' : 'var(--allo-rt-surface-raised, #fef2f2)', borderRadius: '12px', border: `2px solid ${challengeResult.score >= 80 ? '#86efac' : challengeResult.score >= 50 ? '#fde68a' : '#fecaca'}`, minWidth: '90px' }}>
+        <div style={{ fontSize: '32px', fontWeight: 900, color: challengeResult.score >= 80 ? 'var(--allo-rt-ok, #15803d)' : challengeResult.score >= 50 ? 'var(--allo-rt-fg, #b45309)' : 'var(--allo-rt-err, #b91c1c)' }}>{challengeResult.score}%</div>
         <div style={{ fontSize: '11px', color: '#4b5563', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>{placeT('common.score', 'Score')}</div>
         </div>
-        <div style={{ textAlign: 'center', padding: '12px 24px', background: '#eef2ff', borderRadius: '12px', border: '2px solid #c7d2fe', minWidth: '90px' }}>
-        <div style={{ fontSize: '32px', fontWeight: 900, color: '#4338ca' }}>{challengeResult.totalCorrect || 0}/{challengeResult.totalExpected || 0}</div>
+        <div style={{ textAlign: 'center', padding: '12px 24px', background: 'var(--allo-rt-surface-hover, #eef2ff)', borderRadius: '12px', border: '2px solid var(--allo-rt-border, #c7d2fe)', minWidth: '90px' }}>
+        <div style={{ fontSize: '32px', fontWeight: 900, color: 'var(--allo-rt-link, #4338ca)' }}>{challengeResult.totalCorrect || 0}/{challengeResult.totalExpected || 0}</div>
         <div style={{ fontSize: '11px', color: '#4b5563', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>{placeT('common.correct', 'Correct')}</div>
         </div>
         {(challengeResult.totalClose || 0) > 0 && (
-        <div style={{ textAlign: 'center', padding: '12px 24px', background: '#fffbeb', borderRadius: '12px', border: '2px solid #fde68a', minWidth: '90px' }}>
-        <div style={{ fontSize: '32px', fontWeight: 900, color: '#b45309' }}>{challengeResult.totalClose}</div>
+        <div style={{ textAlign: 'center', padding: '12px 24px', background: 'var(--allo-rt-surface-raised, #fffbeb)', borderRadius: '12px', border: '2px solid #fde68a', minWidth: '90px' }}>
+        <div style={{ fontSize: '32px', fontWeight: 900, color: 'var(--allo-rt-fg, #b45309)' }}>{challengeResult.totalClose}</div>
         <div style={{ fontSize: '11px', color: '#4b5563', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>{placeT('visual_panel.verdict_close', 'Close')}</div>
         </div>
         )}
         </div>
         )}
-        <p style={{ textAlign: 'center', fontSize: '15px', color: '#374151', fontWeight: 500, margin: '0 0 16px 0', fontStyle: 'italic', lineHeight: 1.5 }}>{challengeResult.feedback}</p>
+        <p style={{ textAlign: 'center', fontSize: '15px', color: 'var(--allo-rt-fg, #374151)', fontWeight: 500, margin: '0 0 16px 0', fontStyle: 'italic', lineHeight: 1.5 }}>{challengeResult.feedback}</p>
         {challengeResult.labelResults && challengeResult.labelResults.length > 0 && (
         <div style={{ display: 'grid', gap: '8px' }}>
-        <div style={{ fontSize: '13px', fontWeight: 700, color: '#374151', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('word_sounds.label_details')}</div>
+        <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--allo-rt-fg, #374151)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('word_sounds.label_details')}</div>
         {challengeResult.labelResults.map((r, ri) => (
-        <div key={ri} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '10px 14px', background: r.verdict === 'correct' ? '#f0fdf4' : r.verdict === 'close' ? '#fffbeb' : '#fef2f2', borderRadius: '10px', border: `1px solid ${r.verdict === 'correct' ? '#bbf7d0' : r.verdict === 'close' ? '#fde68a' : '#fecaca'}`, fontSize: '13px', lineHeight: 1.5 }}>
+        <div key={ri} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '10px 14px', background: r.verdict === 'correct' ? 'var(--allo-rt-surface-raised, #f0fdf4)' : r.verdict === 'close' ? 'var(--allo-rt-surface-raised, #fffbeb)' : 'var(--allo-rt-surface-raised, #fef2f2)', borderRadius: '10px', border: `1px solid ${r.verdict === 'correct' ? '#bbf7d0' : r.verdict === 'close' ? '#fde68a' : '#fecaca'}`, fontSize: '13px', lineHeight: 1.5 }}>
         <span style={{ fontSize: '18px', flexShrink: 0, marginTop: '1px' }}>{r.verdict === 'correct' ? '✅' : r.verdict === 'close' ? '🟡' : '❌'}</span>
         <div>
-        <strong style={{ color: '#1e293b' }}>{r.studentLabel}</strong>
+        <strong style={{ color: 'var(--allo-rt-fg, #1e293b)' }}>{r.studentLabel}</strong>
         <div style={{ color: '#4b5563', marginTop: '2px' }}>{r.note}</div>
         </div>
         </div>
@@ -2748,9 +2748,9 @@ Return ONLY valid JSON:
         </div>
         )}
         </div>
-        <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', padding: '16px 20px', borderTop: '1px solid #e2e8f0', background: '#f8fafc' }}>
+        <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', padding: '16px 20px', borderTop: '1px solid var(--allo-rt-border, #e2e8f0)', background: 'var(--allo-rt-surface, #f8fafc)' }}>
         <button type="button" onClick={() => { setAnswerKeyRevealed(true); setLabelsHidden(false); setShowComparison(false); }} style={{ minHeight: 44, padding: '10px 24px', borderRadius: '10px', border: '1px solid #6366f1', background: '#4f46e5', color: 'white', fontSize: '14px', fontWeight: 700, cursor: 'pointer', transition: 'all 0.2s' }}>👁️ {placeT('visual_panel.show_answer_key', 'Show Answer Key')}</button>
-        <button type="button" onClick={() => setShowComparison(false)} style={{ minHeight: 44, padding: '10px 24px', borderRadius: '10px', border: '1px solid #d1d5db', background: 'white', color: '#374151', fontSize: '14px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}>{t("ui_common.close")}</button>
+        <button type="button" onClick={() => setShowComparison(false)} style={{ minHeight: 44, padding: '10px 24px', borderRadius: '10px', border: '1px solid var(--allo-rt-border, #d1d5db)', background: 'var(--allo-rt-surface, white)', color: 'var(--allo-rt-fg, #374151)', fontSize: '14px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}>{t("ui_common.close")}</button>
         </div>
         </div>
         </div>

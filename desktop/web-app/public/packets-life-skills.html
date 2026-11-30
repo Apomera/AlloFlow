@@ -201,7 +201,7 @@
       </fieldset>
 
       <fieldset class="block" id="mode-block">
-        <legend>Practice or Check mode</legend>
+        <legend>Practice or check</legend>
         <p class="hint">Practice mode gives calm feedback, hints, and a second try. Check mode allows one try with answers scrambled until finished.</p>
         <div class="radios">
           <label class="radio"><input type="radio" name="mode" value="practice"> <span>Practice (respectful feedback, hints, and retry)</span></label>
@@ -224,8 +224,12 @@
             <input type="password" id="f-check-code" maxlength="64" autocomplete="off">
           </div>
           <div class="field">
-            <label class="radio"><input type="checkbox" id="f-check-read-aloud" aria-describedby="check-read-aloud-hint"> <span>Allow Read Aloud accommodation in Check mode</span></label>
-            <span class="hint" id="check-read-aloud-hint">Off by default for Community &amp; Emergency Signs so sign reading is measured; turn on only as an IEP read-aloud accommodation (recorded in Check results).</span>
+            <label class="radio"><input type="checkbox" id="f-check-read-aloud" aria-describedby="check-read-aloud-hint" checked> <span>Students can press Read aloud in the check</span></label>
+            <span class="hint" id="check-read-aloud-hint">On unless you turn it off, so the check measures the life skill and not reading. Results show when a student used it.</span>
+          </div>
+          <div class="field" id="check-read-signs-field" hidden>
+            <label class="radio"><input type="checkbox" id="f-check-read-signs" aria-describedby="check-read-signs-hint"> <span>Read the sign question aloud too</span></label>
+            <span class="hint" id="check-read-signs-hint">Off unless you turn it on, because reading the sign is the skill. Turn it on only for a student who needs signs read aloud.</span>
           </div>
         </div>
       </fieldset>
@@ -273,7 +277,7 @@
 
       <details class="more" id="more-supports">
         <summary>
-          <span class="more-name">Bilingual family directions, Station Mode &amp; Sealed QR</span>
+          <span class="more-name">Home language, shared devices and QR results</span>
           <span class="more-now" id="supports-now">English only</span>
         </summary>
         <div class="more-body">
@@ -290,7 +294,7 @@
             <label class="radio"><input type="checkbox" id="f-station-mode"> <span>Enable Station Mode (shared-device reset and multi-student encrypted QR deck)</span></label>
           </div>
           <div class="field">
-            <label for="f-qr-key">Optional Sealed QR public key (<code>AFPK1...</code>)</label>
+            <label for="f-qr-key">Optional Sealed QR public key (<code>AFPK1...</code> or <code>AFPK2...</code>)</label>
             <span class="hint" id="qr-key-hint">Paste your public key from <a href="packets-qr.html">Sealed QR setup</a> so students can show an encrypted results QR code offline.</span>
             <input type="text" id="f-qr-key" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="qr-key-hint">
           </div>

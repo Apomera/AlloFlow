@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 function loadPilot() {
   const source = readFileSync('stem_lab/stem_tool_watercycle.js', 'utf8');
   const start = source.indexOf('  var WC_PILOT_UNIT_M =');
-  const exportAt = source.indexOf('  window.WaterCyclePilotKernel = {');
+  const exportAt = source.indexOf('window.WaterCyclePilotKernel = {');
   const end = source.indexOf('\n  };', exportAt);
   expect(start).toBeGreaterThan(-1);
   expect(exportAt).toBeGreaterThan(start);

@@ -208,54 +208,5 @@ describe('specimen detail art matches the grid tile', () => {
     expect(src).not.toContain('textureRef');
   });
 });
-
-describe('rock cycle canvas persistence', () => {
-  it('keeps the SAME canvas node across re-renders', () => {
-    const { host, root, rerender } = mountTool('rockCycle', {}, 'rockCycle');
-
-    const canvas = host.querySelector('canvas');
-    expect(canvas, 'rock cycle canvas should mount').toBeTruthy();
-    expect(canvas._rcInit, 'canvas should have initialised').toBe(true);
-
-    const cleanupSpy = vi.fn(canvas._rcCleanup);
-    canvas._rcCleanup = cleanupSpy;
-
-    for (let i = 0; i < 5; i++) rerender();
-
-    expect(host.querySelector('canvas'), 'canvas node identity').toBe(canvas);
-    expect(canvas._rcInit, 'still initialised').toBe(true);
-    expect(cleanupSpy, 'teardown must not run on a re-render').not.toHaveBeenCalled();
-
-    act(() => { root.unmount(); });
-  });
-
-  it('survives the transformation machine progress timer', () => {
-    // The timer writes progress ~10x/second. Under the old inline ref that was
-    // ten full canvas rebuilds per second, which is what made the animation look
-    // frozen while the machine ran.
-    vi.useFakeTimers();
-    const { host, root, store, rerender } = mountTool(
-      'rockCycle', { startingRock: 'shale', geologicalAgent: 'heat_pressure' }, 'rockCycle'
-    );
-
-    const canvas = host.querySelector('canvas');
-    const cleanupSpy = vi.fn(canvas._rcCleanup);
-    canvas._rcCleanup = cleanupSpy;
-
-    const btn = [...host.querySelectorAll('button')]
-      .find((b) => (b.textContent || '').includes('Transform!'));
-    expect(btn).toBeTruthy();
-
-    act(() => { btn.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
-    act(() => { vi.advanceTimersByTime(3000); });
-    rerender();
-
-    expect(cleanupSpy, 'progress ticks must not rebuild the canvas').not.toHaveBeenCalled();
-    expect(host.querySelector('canvas')).toBe(canvas);
-    expect(store.rockCycle.transformationResult, 'run should have completed').toBeTruthy();
-    expect(store.rockCycle.transformationAnimActive).toBe(false);
-
-    act(() => { root.unmount(); });
-    vi.useRealTimers();
-  });
-});
+// 'rock cycle canvas persistence' was retired on 2026-11-29: the Rock Cycle
+// canvas and its transformation machine became Rocks & Minerals' Rock's journey.

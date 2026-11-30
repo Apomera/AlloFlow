@@ -76,8 +76,10 @@ describe('Wave 4A — Making Change & Budgeting (life_money)', () => {
     t.q('[data-lm-inc="b1"]').click();
     t.q('[data-lm-inc="b1"]').click();
     for (let i = 0; i < 3; i++) t.q('[data-lm-inc="c25"]').click();
-    expect(t.q('[data-lm-readout]').textContent).toContain('$2.75 (275 cents)');
+    // 2026-11-29: the tray total is the answer, so practice shows it from the first press of Check amount on.
+    expect(t.q('[data-lm-readout]').textContent).not.toMatch(/[$\d]/);
     t.q('[data-ls-submit]').click();
+    expect(t.q('[data-lm-readout]').textContent).toContain('$2.75 (275 cents)');
     expect(t.q('[data-feedback]').textContent).toContain('Exact match');
     t.button('Next').click();
 
@@ -87,8 +89,9 @@ describe('Wave 4A — Making Change & Budgeting (life_money)', () => {
     t.q('[data-lm-inc="c25"]').click();
     t.q('[data-lm-inc="c10"]').click();
     t.q('[data-lm-inc="c5"]').click();
-    expect(t.q('[data-lm-readout]').textContent).toContain('$3.65 (365 cents)');
+    expect(t.q('[data-lm-readout]').textContent).not.toMatch(/[$\d]/);
     t.q('[data-ls-submit]').click();
+    expect(t.q('[data-lm-readout]').textContent).toContain('$3.65 (365 cents)');
     expect(t.q('[data-feedback]').textContent).toContain('Exact match');
     t.button('Next').click();
 
@@ -327,8 +330,8 @@ describe('Wave 4A — Mixed Transition Pack, Check mode, Bilingual RTL, Station 
     t.q('[data-ls-submit]').click();
 
     // Unseal QR & verify score + CSV reader
-    t.q('[data-teacher] [data-qr-toggle]').click();
-    const code = t.q('[data-teacher] [data-qr-code]').textContent.trim();
+    // 2026-11-29: the QR code is drawn at once on the student's done card, outside the teacher's fold.
+    const code = t.q('[data-qr-code]').textContent.trim();
     const dec = Q.unsealResult(code, kp.secretKey);
     expect(dec.ok).toBe(true);
     expect(dec.result.learnerName).toBe('Nadia');
@@ -541,7 +544,8 @@ describe('Wave 4A — Maker page (packets-life-skills.html), Reopen, Batch .zip 
     const laundryReparsed = L.parseItemsText('life_laundry', laundryText);
     expect(laundryReparsed).toHaveLength(4);
     expect(laundryReparsed[0].garments[2].color).toBe('Cream');
-    expect(laundryReparsed[0].garments[2].badges).toEqual(['Cold Delicate', 'Lay Flat to Dry', 'No Bleach']);
+    // 2026-11-29: the care tag no longer names the load ("Cold Delicate" was the basket's own word).
+    expect(laundryReparsed[0].garments[2].badges).toEqual(['Gentle Cycle', 'Lay Flat to Dry', 'No Bleach']);
     expect(laundryReparsed[1].garment.color).toBe('Navy');
     expect(L.parseItemsText('life_laundry', 'sort | Sort garments | White Shirt (White: Warm Wash)=?')).toEqual([]);
     expect(L.EXTRA_CSS).toContain('.lm-budget-item[aria-pressed=true],.ls-choice-btn[aria-pressed=true],.ll-bin-btn[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}');

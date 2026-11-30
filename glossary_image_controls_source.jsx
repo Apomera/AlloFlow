@@ -616,3 +616,247 @@ function GlossaryImageControls({ item, index, canEdit, beginTask, onGenerate, ge
     </dialog>}
   </div>;
 }
+// Images for all words: runs the per-term host handlers (task, busy, credit band,
+// commit) in a paced queue. Fill missing is the default; chosen pictures are kept
+// unless the teacher includes them. One Undo restores every image the batch changed.
+const GLOSSARY_REMOVE_WORDS_INSTRUCTION = 'Remove all text, labels, letters, and words from the image. Keep the illustration clean.';
+function glossaryBatchKey(item, index) {
+  const id = item && (item.entryId || item.glossaryEntryId || item.id);
+  return id ? (item.entryId || item.glossaryEntryId ? 'entry:' : 'id:') + id : 'index:' + index;
+}
+function glossaryImageIsChosen(item) {
+  const source = String((item && item.imageSource) || '').trim();
+  return !!source && source !== 'ai-generated';
+}
+// action: 'fill' (terms with no image), 'regenerate' or 'edit' (terms with an image).
+function selectGlossaryBatchTerms(items, action, includeChosen = false) {
+  const jobs = [], skipped = [];
+  (Array.isArray(items) ? items : []).forEach((item, index) => {
+    if (!item || typeof item.term !== 'string' || !item.term.trim()) return;
+    const job = { key: glossaryBatchKey(item, index), index, term: item.term };
+    const take = action === 'fill' ? !item.image : !!item.image && (includeChosen || !glossaryImageIsChosen(item));
+    (take ? jobs : skipped).push(job);
+  });
+  return { jobs, skipped };
+}
+// Waiting can fix a rate limit or quota; it cannot fix a rejected key (401), so that is not retried.
+function isGlossaryRateLimitError(error) {
+  if (isGlossaryAuthError(error)) return false;
+  return (error && error.status === 429) || /\b429\b|rate.?limit|quota|too many requests|resource.?exhausted/i.test(String((error && error.message) || error || ''));
+}
+function isGlossaryAuthError(error) {
+  return !!error && (error.status === 401 || /\b401\b|unauthori[sz]ed|invalid.{0,12}api.?key|api.?key.{0,20}(invalid|not valid|rejected)/i.test(String(error.message || error || '')));
+}
+function glossaryBatchWait(ms, signal) {
+  return new Promise(resolve => {
+    if (ms <= 0 || (signal && signal.aborted)) { resolve(); return; }
+    const done = () => { clearTimeout(timer); if (signal) signal.removeEventListener('abort', done); resolve(); };
+    const timer = setTimeout(done, ms);
+    if (signal) signal.addEventListener('abort', done, { once: true });
+  });
+}
+// At most `concurrency` jobs at once, `spacingMs` between starts, and up to
+// `maxAttempts` tries with exponential backoff for rate-limit errors only.
+// A rejected key fails that term and starts no more: every other term would fail the same way.
+async function runGlossaryImageBatch(jobs, { run, signal, concurrency = 2, spacingMs = 500, maxAttempts = 3, backoffMs = 1000, onProgress, wait = glossaryBatchWait } = {}) {
+  const list = Array.isArray(jobs) ? jobs.slice() : [];
+  const done = [], failed = [], unchanged = [];
+  let next = 0, finished = 0, started = 0, gate = Promise.resolve(), authRejected = false;
+  const halted = () => authRejected || !!(signal && signal.aborted);
+  const turn = () => { gate = gate.then(() => (started++ === 0 ? undefined : wait(spacingMs, signal))); return gate; };
+  const worker = async () => {
+    while (next < list.length && !halted()) {
+      const job = list[next++];
+      await turn();
+      if (halted()) return;
+      for (let attempt = 1; ; attempt++) {
+        try {
+          const value = await run(job, signal);
+          if (value) done.push({ ...job, value });
+          else if (!(signal && signal.aborted)) unchanged.push(job);
+          break;
+        } catch (error) {
+          if (signal && signal.aborted) break;
+          if (attempt < maxAttempts && isGlossaryRateLimitError(error)) {
+            await wait(backoffMs * Math.pow(2, attempt), signal);
+            if (signal && signal.aborted) break;
+            continue;
+          }
+          failed.push({ ...job, error });
+          if (isGlossaryAuthError(error)) authRejected = true;
+          break;
+        }
+      }
+      finished++;
+      if (typeof onProgress === 'function') onProgress({ finished, total: list.length });
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(Math.max(1, concurrency), list.length) }, () => worker()));
+  const settled = new Set([...done, ...failed, ...unchanged].map(job => job.key));
+  return { done, failed, unchanged, notStarted: list.filter(job => !settled.has(job.key)), cancelled: !!(signal && signal.aborted), authRejected };
+}
+function glossaryBatchText(t, key, fallback, params) {
+  const value = typeof t === 'function' ? t(key) : '';
+  let result = value && value !== key ? String(value) : fallback;
+  Object.keys(params || {}).forEach(name => { result = result.split('{' + name + '}').join(String(params[name])); });
+  return result;
+}
+// Lives in the glossary view so a finished batch's Undo survives leaving edit mode.
+function useGlossaryImageBatch({ items, resourceKey, onGenerate, onRefine, beginTask, addToast, t }) {
+  const idle = { running: false, stopping: false, finished: 0, total: 0, summary: '', undo: null };
+  const [state, setState] = React.useState(idle);
+  const controllerRef = React.useRef(null);
+  const itemsRef = React.useRef(items);
+  itemsRef.current = items;
+  const handlersRef = React.useRef({});
+  handlersRef.current = { onGenerate, onRefine, beginTask, addToast, t };
+  React.useEffect(() => () => { if (controllerRef.current) controllerRef.current.abort(); controllerRef.current = null; }, []);
+  React.useEffect(() => {
+    if (controllerRef.current) controllerRef.current.abort();
+    controllerRef.current = null;
+    setState(idle);
+  }, [resourceKey]);
+  const locate = job => {
+    const list = Array.isArray(itemsRef.current) ? itemsRef.current : [];
+    if (!job.key.startsWith('index:')) return list.findIndex((item, i) => glossaryBatchKey(item, i) === job.key);
+    return list[job.index] && list[job.index].term === job.term ? job.index : -1;
+  };
+  async function start(action, options = {}) {
+    if (controllerRef.current) return;
+    const h = handlersRef.current;
+    const handler = action === 'edit' ? h.onRefine : h.onGenerate;
+    if (typeof handler !== 'function') return;
+    const instruction = String(options.instruction || '').trim();
+    if (action === 'edit' && !instruction) return;
+    const { jobs, skipped } = selectGlossaryBatchTerms(itemsRef.current, action, !!options.includeChosen);
+    if (!jobs.length) { setState({ ...idle, summary: glossaryBatchText(h.t, 'glossary.batch_images.nothing', 'No words need this change.') }); return; }
+    const snapshots = new Map(jobs.map(job => [job.key, glossaryImageSnapshot(itemsRef.current[job.index])]));
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    setState({ ...idle, running: true, total: jobs.length });
+    const run = (job, signal) => {
+      const index = locate(job);
+      if (index < 0) return undefined;
+      return action === 'edit'
+        ? handler(index, instruction, { quiet: true, signal })
+        : handler(index, itemsRef.current[index].term, { quiet: true, signal });
+    };
+    const result = await runGlossaryImageBatch(jobs, { run, signal: controller.signal,
+      onProgress: progress => { if (controllerRef.current === controller) setState(previous => ({ ...previous, finished: progress.finished })); } });
+    if (controllerRef.current !== controller) return;
+    controllerRef.current = null;
+    const tt = handlersRef.current.t;
+    const names = result.failed.map(job => job.term).join(', ');
+    let summary = result.authRejected
+      ? glossaryBatchText(tt, 'glossary.batch_images.summary_auth', 'Stopped: the image service rejected the AI key. Check AI Backend Settings, then try again. {done} done, {stopped} left unchanged.', { done: result.done.length, stopped: result.notStarted.length + result.unchanged.length })
+      : result.cancelled
+      ? glossaryBatchText(tt, 'glossary.batch_images.summary_stopped', 'Stopped. {done} done, {failed} failed, {stopped} left unchanged.', { done: result.done.length, failed: result.failed.length, stopped: result.notStarted.length })
+      : glossaryBatchText(tt, 'glossary.batch_images.summary', 'Images finished: {done} done, {failed} failed, {skipped} skipped.', { done: result.done.length, failed: result.failed.length, skipped: skipped.length + result.unchanged.length });
+    if (names && !result.authRejected) summary += ' ' + glossaryBatchText(tt, 'glossary.batch_images.failed_words', 'Could not finish: {words}.', { words: names });
+    const entries = result.done.map(job => ({ key: job.key, index: job.index, term: job.term, before: snapshots.get(job.key), after: job.value }));
+    setState({ ...idle, summary, undo: entries.length ? entries : null });
+    if (typeof handlersRef.current.addToast === 'function') handlersRef.current.addToast(summary, result.failed.length ? (result.done.length ? 'info' : 'error') : 'success');
+  }
+  function cancel() {
+    if (!controllerRef.current) return;
+    controllerRef.current.abort();
+    setState(previous => ({ ...previous, stopping: true }));
+  }
+  // Same commit path as the per-term Undo; an image changed again since the batch is kept.
+  function undo() {
+    const entries = state.undo;
+    const begin = handlersRef.current.beginTask;
+    if (controllerRef.current || !entries || typeof begin !== 'function') return;
+    let restored = 0, kept = 0;
+    entries.forEach(entry => {
+      const index = locate(entry);
+      const item = index >= 0 ? itemsRef.current[index] : null;
+      const task = item && item.image === entry.after ? begin(index) : null;
+      if (!task) { kept++; return; }
+      if (task.commit(() => entry.before)) restored++; else kept++;
+      task.finish();
+    });
+    const tt = handlersRef.current.t;
+    setState({ ...idle, summary: kept
+      ? glossaryBatchText(tt, 'glossary.batch_images.undo_partial', 'Restored {count} images. {kept} changed since the batch and were kept.', { count: restored, kept })
+      : glossaryBatchText(tt, 'glossary.batch_images.undo_done', 'Restored {count} images.', { count: restored }) });
+  }
+  return { ...state, start, cancel, undo };
+}
+function useGlossaryImageGenerationEnabled() {
+  const read = () => !(typeof window !== 'undefined' && window.AlloImageGeneration && typeof window.AlloImageGeneration.isEnabled === 'function' && window.AlloImageGeneration.isEnabled() === false);
+  const [enabled, setEnabled] = React.useState(read);
+  React.useEffect(() => {
+    const policy = typeof window !== 'undefined' ? window.AlloImageGeneration : null;
+    setEnabled(read());
+    return policy && typeof policy.subscribe === 'function' ? policy.subscribe(value => setEnabled(value !== false)) : undefined;
+  }, []);
+  return enabled;
+}
+function GlossaryBatchImagesPanel({ batch, items, styleLabel, t }) {
+  const [open, setOpen] = React.useState(false);
+  const [includeChosen, setIncludeChosen] = React.useState(false);
+  const [instruction, setInstruction] = React.useState('');
+  const [confirm, setConfirm] = React.useState(null);
+  const confirmRef = React.useRef(null), openerRef = React.useRef(null);
+  const panelId = React.useId(), statusId = React.useId(), noteId = React.useId();
+  const text = (key, fallback, params) => glossaryBatchText(t, key, fallback, params);
+  const imagesEnabled = useGlossaryImageGenerationEnabled();
+  const aiDoor = glossaryAiDoor('images', t), editDoor = glossaryAiDoor('imageEdit', t);
+  const blocked = _isGlossaryAiBlocked() || !!(aiDoor && aiDoor.disabled);
+  const gated = !imagesEnabled || blocked;
+  const editBlocked = !!(editDoor && editDoor.disabled);
+  const fillCount = selectGlossaryBatchTerms(items, 'fill').jobs.length;
+  const imageCount = selectGlossaryBatchTerms(items, 'edit', includeChosen).jobs.length;
+  React.useEffect(() => { if (confirm) confirmRef.current?.focus(); }, [confirm]);
+  React.useEffect(() => { if (gated) setConfirm(null); }, [gated]);
+  const ask = (action, value) => { openerRef.current = document.activeElement; setConfirm({ action, instruction: value }); };
+  const closeConfirm = () => { setConfirm(null); const opener = openerRef.current; if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus(); };
+  const run = (action, value) => { setConfirm(null); batch.start(action, { includeChosen, instruction: value }); };
+  const button = 'min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+  const status = batch.running
+    ? (batch.stopping ? text('glossary.batch_images.stopping', 'Stopping after the images in progress...') : text('glossary.batch_images.progress', 'Working on images: {done} of {total}', { done: batch.finished, total: batch.total }))
+    : batch.summary;
+  return <section data-glossary-batch-images className="mb-4 rounded-lg border border-indigo-200 bg-indigo-50/60 p-3 text-slate-800 print:hidden" aria-label={text('glossary.batch_images.toggle', 'Images for all words')}>
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" data-help-key="glossary_batch_images" aria-expanded={open && !gated} aria-controls={panelId} disabled={gated} aria-describedby={gated ? noteId : undefined} onClick={() => setOpen(value => !value)} className={button + ' inline-flex items-center gap-2'}>
+        <span aria-hidden="true">{open && !gated ? '▾' : '▸'}</span>{text('glossary.batch_images.toggle', 'Images for all words')}
+      </button>
+      {batch.running && <button type="button" data-glossary-batch-cancel onClick={batch.cancel} disabled={batch.stopping} className={button}>{text('common.cancel', 'Cancel')}</button>}
+      {!batch.running && batch.undo && <button type="button" data-glossary-batch-undo onClick={batch.undo} className={button}>{text('glossary.batch_images.undo', 'Undo images for all words')}</button>}
+    </div>
+    <p id={statusId} role="status" aria-live="polite" data-glossary-batch-status className={status ? 'mt-2 text-sm text-slate-800' : 'sr-only'}>{status}</p>
+    {gated && <div id={noteId} className="mt-2 text-sm text-slate-700">{!imagesEnabled
+      ? text('glossary.batch_images.ai_off', 'AI image generation is off. You can still change each image one at a time.')
+      : (typeof window.AlloAiSetupNotice === 'function' ? <window.AlloAiSetupNotice t={t} kind="images" /> : ((aiDoor && aiDoor.title) || text('glossary.batch_images.ai_blocked', 'AI image generation is unavailable right now.')))}</div>}
+    {open && !gated && <div id={panelId} className="mt-3 space-y-3">
+      <p className="text-xs text-slate-700">{text('glossary.batch_images.style_note', 'New and edited images use the current image style: {style}', { style: styleLabel || text('glossary.batch_images.default_style', 'app default') })}</p>
+      <label className="flex min-h-11 items-center gap-2 text-sm font-semibold"><input type="checkbox" data-glossary-batch-include-chosen checked={includeChosen} disabled={batch.running} onChange={event => { setIncludeChosen(event.target.checked); setConfirm(null); }} className="h-5 w-5 accent-indigo-700" />{text('glossary.batch_images.include_chosen', 'Include images I uploaded or chose')}</label>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" data-glossary-batch-action="fill" disabled={batch.running || !fillCount} onClick={() => run('fill')} className={button}>{text('glossary.batch_images.fill', 'Fill missing images ({count})', { count: fillCount })}</button>
+        <button type="button" data-glossary-batch-action="regenerate" disabled={batch.running || !imageCount} onClick={() => ask('regenerate')} className={button}>{text('glossary.batch_images.regenerate', 'Regenerate AI images ({count})', { count: imageCount })}</button>
+      </div>
+      <fieldset className="min-w-0 rounded-lg border border-indigo-200 bg-white/70 p-2">
+        <legend className="px-1 text-sm font-bold">{text('glossary.batch_images.edit_all', 'Edit all images ({count})', { count: imageCount })}</legend>
+        <div className="flex flex-wrap items-end gap-2">
+          <button type="button" data-glossary-batch-action="remove-words" disabled={batch.running || !imageCount || editBlocked} onClick={() => ask('edit', GLOSSARY_REMOVE_WORDS_INSTRUCTION)} className={button}>{text('glossary.batch_images.remove_words', 'Remove words')}</button>
+          <label className="min-w-0 flex-1 text-sm font-semibold">{text('glossary.batch_images.custom_label', 'Or describe one change for every image')}<input type="text" data-glossary-batch-instruction value={instruction} disabled={batch.running || editBlocked} onChange={event => setInstruction(event.target.value)} className="mt-1 min-h-11 w-full min-w-0 rounded border border-slate-400 bg-white px-2 text-sm text-slate-800 focus-visible:ring-2 focus-visible:ring-indigo-600" /></label>
+          <button type="button" data-glossary-batch-action="edit" disabled={batch.running || !imageCount || editBlocked || !instruction.trim()} onClick={() => ask('edit', instruction.trim())} className={button}>{text('glossary.batch_images.apply_edit', 'Apply to all images')}</button>
+        </div>
+      </fieldset>
+      {confirm && <div role="group" data-glossary-batch-confirm aria-label={text('glossary.batch_images.confirm_label', 'Confirm images for all words')} className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900">
+        <p className="text-sm">{confirm.action === 'regenerate'
+          ? text('glossary.batch_images.confirm_regenerate', 'Replace {count} images with new AI images in the current style? You can undo this afterwards.', { count: imageCount })
+          : text('glossary.batch_images.confirm_edit', 'Apply “{instruction}” to {count} images? You can undo this afterwards.', { instruction: confirm.instruction, count: imageCount })}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button ref={confirmRef} type="button" data-glossary-batch-confirm-yes onClick={() => run(confirm.action, confirm.instruction)} className={button}>{confirm.action === 'regenerate' ? text('glossary.batch_images.confirm_regenerate_yes', 'Replace images') : text('glossary.batch_images.confirm_edit_yes', 'Apply edit')}</button>
+          <button type="button" onClick={closeConfirm} className={button}>{text('common.cancel', 'Cancel')}</button>
+        </div>
+      </div>}
+    </div>}
+  </section>;
+}
+if (typeof window !== 'undefined') {
+  window.AlloModules = window.AlloModules || {};
+  window.AlloModules.GlossaryImageBatch = Object.freeze({ select: selectGlossaryBatchTerms, run: runGlossaryImageBatch, isRateLimitError: isGlossaryRateLimitError, isAuthError: isGlossaryAuthError, removeWordsInstruction: GLOSSARY_REMOVE_WORDS_INSTRUCTION });
+}

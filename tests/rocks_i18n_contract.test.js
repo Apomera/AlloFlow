@@ -148,16 +148,16 @@ describe('the transformation machine speaks through the translator', () => {
     return new Function('return (' + s.slice(open, end + 1) + ')')();
   }
 
+  // The machine became Rocks & Minerals' "Rock's journey" (2026-11-29). Its
+  // field-note chips and stage captions read the same tx_ keys.
   it('localizes through the one lookup every consumer already used', () => {
     const s = src();
-    expect(s).toContain("var base = 'stem.rock_cycle.tx_' + specimenId + '_' + agentId + '_';");
-    expect(s).toContain("out.stages = rec.stages.map(function (stage, i) { return __alloT(base + 'stage' + i, stage); });");
-    // family and texture are ids the renderer switches on; translating them
-    // would break the drawing, so they must stay out of the text list.
-    const list = /const RC_TX_TEXT = \[([^\]]+)\]/.exec(s);
-    expect(list, 'RC_TX_TEXT').toBeTruthy();
-    expect(list[1]).not.toContain('family');
-    expect(list[1]).not.toContain('texture');
+    expect(s).toContain("return T('stem.rock_cycle.tx_' + pair[0] + '_' + pair[1] + '_' + key + (rec.rekey && rec.rekey.indexOf(key) !== -1 ? '_v2' : ''), rec[key]);");
+    expect(s).toContain("return rec.stages.map(function (s, i) { return T('stem.rock_cycle.tx_' + res.tx[0] + '_' + res.tx[1] + '_stage' + i, s); });");
+    // family and texture are ids, never read as text.
+    const reads = [...s.matchAll(/txText\((?:res\.tx|txShow|\['limestone', 'melting_cooling'\]), '(\w+)'\)/g)].map((m) => m[1]);
+    expect(reads.length).toBeGreaterThan(4);
+    reads.forEach((k) => expect(['product', 'process', 'conditions', 'time', 'change', 'evidence', 'caveat']).toContain(k));
   });
 
   it('has a catalogue key for every string the table ships', () => {
@@ -171,7 +171,9 @@ describe('the transformation machine speaks through the translator', () => {
         const base = 'tx_' + specId + '_' + agentId + '_';
         TEXT.forEach((k) => {
           if (typeof rec[k] !== 'string') return;
-          expect(strings[base + k], base + k).toBe(rec[k]);
+          // A reworded entry names the field in `rekey` and reads key + '_v2'.
+          const key = base + k + (rec.rekey && rec.rekey.indexOf(k) !== -1 ? '_v2' : '');
+          expect(strings[key], key).toBe(rec[k]);
           checked++;
         });
         (rec.stages || []).forEach((st, i) => {
@@ -182,12 +184,6 @@ describe('the transformation machine speaks through the translator', () => {
     });
     // Non-vacuous: the table really does carry this much prose.
     expect(checked).toBeGreaterThan(200);
-  });
-
-  it('paints no bare label on the rock-cycle canvas either', () => {
-    const s = src();
-    expect(s).toContain("__alloT('stem.rock_cycle.canvas_badge', 'Rock Cycle')");
-    expect(s).not.toContain("ctx.fillText('\u{1FAA8} Rock Cycle'");
   });
 });
 
@@ -233,7 +229,9 @@ describe('the badge and vocabulary tables speak through the translator', () => {
     const S = strings();
     rows.forEach((ch) => {
       ['name', 'desc', 'where'].forEach((k) => {
-        expect(S['challenge_' + ch.id + '_' + k], ch.id + '.' + k).toBe(ch[k]);
+        // A reworded field names itself in `rekey` and reads key + '_v2'.
+        const key = 'challenge_' + ch.id + '_' + k + (ch.rekey && ch.rekey.indexOf(k) !== -1 ? '_v2' : '');
+        expect(S[key], ch.id + '.' + k).toBe(ch[k]);
       });
     });
   });
@@ -254,14 +252,12 @@ describe('the badge and vocabulary tables speak through the translator', () => {
     // "already studied" is keyed on the English term, so the guards and the
     // vocabLookedUp state must keep using ROCKS_VOCAB[concept] directly.
     expect(s).toContain('quizQ.concept && ROCKS_VOCAB[quizQ.concept] &&');
-    // The rock-cycle quiz reads a type-guarded copy of d.rcQuiz (a3a2b8473);
-    // the invariant is the same: the guard looks the English term up raw.
-    expect(s).toContain('_rcQuizSafe.concept && ROCKS_VOCAB[_rcQuizSafe.concept] &&');
     // Original quizzes and targeted practice render through the helpers.
     // Results and the weakest-topic action translate their visible topic
     // names while continuing to group by the raw English concept.
-    expect((s.match(/rkVocabDef\(__alloT,/g) || []).length).toBeGreaterThanOrEqual(3);
-    expect((s.match(/rkVocabTerm\(__alloT,/g) || []).length).toBeGreaterThanOrEqual(5);
+    // Two sites since the Rock Cycle quiz (the third) joined QUIZ_BANK.
+    expect((s.match(/rkVocabDef\(__alloT,/g) || []).length).toBeGreaterThanOrEqual(2);
+    expect((s.match(/rkVocabTerm\(__alloT,/g) || []).length).toBeGreaterThanOrEqual(4);
     expect(s).toContain('feedback && q.concept && ROCKS_VOCAB[q.concept]');
     expect(s).toContain('rkVocabDef(__alloT, q.concept)');
     expect(s).toContain('rkVocabTerm(__alloT, weakest)');
@@ -358,10 +354,13 @@ describe('quiz answer / option identity', () => {
   // The rock-cycle bank is the same shape under a different field name (`opts`)
   // and it does NOT put the answer first — the correct choice sits at index 1
   // or 2 — so this checks membership rather than position.
+  // The Rock Cycle quiz joined QUIZ_BANK on 2026-11-29, answer first as
+  // the bank authors it; the six moved questions are checked here.
   it('rock-cycle quiz: every answer is one of its own options, localized', () => {
-    const s = src();
-    const rows = [...s.matchAll(/\n\s+a:\s*(.+?),\s*\n\s+opts:\s*\[([^\]]*)\]/g)];
-    expect(rows.length, 'rock-cycle questions found').toBeGreaterThan(5);
+    const all = src();
+    const s = all.slice(all.indexOf("// ── From the Rock Cycle tool's quiz"), all.indexOf('// The authored bank put every correct answer FIRST'));
+    const rows = [...s.matchAll(/\n\s+a:\s*(.+?),\s*\n\s+options:\s*\[([^\]]*)\]/g)];
+    expect(rows.length, 'rock-cycle questions found').toBe(6);
     const problems = [];
     rows.forEach(([, aRaw, body]) => {
       const a = aRaw.trim();

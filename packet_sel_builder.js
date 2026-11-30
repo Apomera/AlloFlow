@@ -493,7 +493,9 @@
     var timerLbl = ctx.el('p', { class: 'ck-timer-lbl', 'data-ck-timer-label': '' });
     var clockEl = ctx.el('p', { class: 'ck-clock', 'data-ck-clock': '' });
     var timerFill = ctx.el('span', { class: 'ck-timer-fill' });
-    var timerStatus = ctx.el('p', { class: 'sel-sub', 'data-ck-timer-status': '', 'aria-live': 'polite' });
+    // 2026-11-29: not a live region. It was written every second while the timer ran, and every note was also sent to
+    // ctx.announce, so a screen reader spoke it twice (and, in some browsers, every second). ctx.announce says it once.
+    var timerStatus = ctx.el('p', { class: 'sel-sub', 'data-ck-timer-status': '' });
     var timerToggleBtn = ctx.el('button', {
       type: 'button',
       class: 'primary',
@@ -537,6 +539,9 @@
                 return;
               }
               paintTimer(false);
+              // 2026-11-29: also said (the screen stays as it was): each whole minute left, and 10 seconds left.
+              if (timerLeftSec > 60 && timerLeftSec % 60 === 0) ctx.announce(((ctx.L || {}).sel_minutes_left || '{n} minutes left.').replace('{n}', String(timerLeftSec / 60)));
+              else if (timerLeftSec === 10) ctx.announce((ctx.L || {}).check_time_10 || '10 seconds left.');
             }, 1000);
           }
           paintTimer(true);
@@ -827,7 +832,10 @@
     var clockEl = ctx.el('p', { class: 'tm-clock', 'data-tm-clock': '' });
     var fillEl = ctx.el('span', { class: 'tm-bar-fill' });
     var barWrap = ctx.el('div', { class: 'tm-bar', 'aria-hidden': 'true' }, [fillEl]);
-    var readout = ctx.el('p', { class: 'sel-readout', 'data-tm-readout': '', 'aria-live': 'polite' });
+    // 2026-11-29: not a live region. It shows the time left and changed every second while the timer ran, so a screen
+    // reader spoke every second (and every note twice, with ctx.announce). Said now through ctx.announce only: the
+    // start, each whole minute left, the 1 minute and 30 second heads-ups, 10 seconds left, and the end.
+    var readout = ctx.el('p', { class: 'sel-readout', 'data-tm-readout': '' });
 
     var presets = Array.isArray(item.presets) && item.presets.length ? item.presets : [1, 3, 5, 10, 15];
     var presetBtns = [];
@@ -925,6 +933,8 @@
               return;
             }
             paint(false);
+            if (leftSec > 60 && leftSec % 60 === 0) ctx.announce(((ctx.L || {}).sel_minutes_left || '{n} minutes left.').replace('{n}', String(leftSec / 60)));
+            else if (leftSec === 10) ctx.announce((ctx.L || {}).check_time_10 || '10 seconds left.');
           }, 1000);
         }
         paint(true, (phase === 'focus' ? 'Focus' : 'Break') + ' timer started for ' + fmtClock(leftSec) + '.');
@@ -1655,6 +1665,24 @@
             add((item && item.nextQuestion) || 'My next step');
           }
           return parts.map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+        },
+        // 2026-11-29: the choices that show as text right now, read after the directions, in the order on screen.
+        // First/Then and Task steps: the steps of the checklist (they show their own numbers). Calm tools: the
+        // strategy cards, and the steps of the card that is open. The private energy check-in is never read aloud.
+        // Reflection: the supports to pick from. The focus timer has only timer buttons, so nothing is added there.
+        getChoices: function () {
+          if (!root) return [];
+          var texts = function (sel) {
+            return Array.prototype.slice.call(root.querySelectorAll(sel)).filter(function (n) { return !(n.closest && n.closest('[hidden]')); })
+              .map(function (n) { return String(n.textContent || '').replace(/\s+/g, ' ').trim(); });
+          };
+          if (activityId === 'sel_first_then') return [{ plain: true, items: texts('[data-ft-step] .ft-step-txt') }];
+          if (activityId === 'sel_task_chunks') return [{ plain: true, items: texts('[data-ck-step] .ft-step-txt') }];
+          if (activityId === 'sel_calm_toolkit') {
+            return [{ items: texts('[data-cm-tab]') }, { plain: true, items: texts('[data-cm-panel] .ft-step-txt') }];
+          }
+          if (activityId === 'sel_udl_reflect') return texts('[data-ur-support]');
+          return [];
         },
       });
     };

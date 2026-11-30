@@ -368,7 +368,7 @@ describe('the page as files', () => {
     // Re-pinned 2026-11-13 (release b) from about 0.6 MB: the engine carries two-tab, time-up-away and failed-sound handling.
     // Re-pinned 2026-11-14 (T1/makers2) from about 0.7 MB: packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added (~0.86 MB total).
     // Re-pinned 2026-11-16: every file carries the two reading fonts of Reading tools > Letters (Lexend, Atkinson Hyperlegible; +42.5 KB). The scripts are about 0.96 MB ("about 1 MB").
-    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 2 MB.');
+    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 2.5 MB.');
     expect(megabytes).toBeGreaterThan(0.9);
     // Re-pinned 2026-11-17 from 1.05: the six recorded lines of directions (packets_check_directions.js, 0.17 MB).
     // Re-pinned 2026-11-19 (Waves 5-7): take-home loader parity/a11y + worksheet/roster paste (~1.20 MB, still "about 1 MB").
@@ -378,7 +378,8 @@ describe('the page as files', () => {
     // Re-pinned 2026-11-26 (Wave 52): +psychometric_literacy_probes.js (12 KB), psychometric_probes.js (59 KB), and Wave A/B loader/docx growth (~1.94 MB across 13 scripts).
     // Re-pinned 2026-11-26 (Wave 53/54): +CBM Live Examiner Scorer and Literacy CBM 2-page / RTI MTSS DOCX builders (~2.05 MB across 13 scripts, still "about 2 MB").
     // Re-pinned 2026-11-27 (Help Ladder Sections 1-4 + Read-Along comprehension ladder + timed-check ceiling notice): ~2.31 MB across 14 scripts.
-    expect(megabytes).toBeLessThan(2.45);
+    // Re-pinned 2026-11-29: the three new recorded directions lines (packets_check_directions.js 0.17 -> 0.30 MB) and the password-QR scripts: ~2.52 MB, "about 2.5 MB".
+    expect(megabytes).toBeLessThan(2.65);
     // "About 110 KB": every ready check, and a list of the teacher's own, with and without a teacher code.
     // Re-pinned 2026-11-12 from about 90 KB: every file now carries the reading tools (about 17 KB in a check).
     // Re-pinned 2026-11-12 from about 110 KB: every file carries Hear all and the reading tool "Read the choices" (hearAllIn),
@@ -387,10 +388,10 @@ describe('the page as files', () => {
     // Word Sounds helper's), and the math and vocabulary fixes (one line and grouped numbers, the minus sign, remainders;
     // tests/packets_math_vocab_fixes_2026_11_13b.test.js). About 130.3 KB at most now.
     // 2026-11-17: the two checks for the youngest students carry a recording of their directions (about 295 KB); the others are as they were.
-    expect(doc.getElementById('size-note').textContent).toBe('There is nothing to download. About 200 KB. Quantity Discrimination and Missing Number, the two for the youngest students, are about 295 KB: each carries a recording of its directions in a computer voice, which plays only when the student presses Hear the directions.');
+    expect(doc.getElementById('size-note').textContent).toBe('There is nothing to download. About 360 KB: each file carries a recording of its directions in a computer voice, which plays only when the student presses Hear the directions.');
     const sizes = READY.flatMap((id) => formsOf(id).map(({ grade, form }) => Buffer.byteLength(direct(id, grade, form).html, 'utf8')));
     sizes.push(Buffer.byteLength(direct('math_computation', '5', 'A', { teacherCode: 'tulip-47' }).html, 'utf8'));
-    sizes.push(Buffer.byteLength(PC.buildCheckPacket({ lesson: PC.lessonFromMathProblems({ problems: PC.parseProblems('7+8') }), loader: TH }).html, 'utf8'));
+    sizes.push(Buffer.byteLength(PC.buildCheckPacket({ lesson: PC.lessonFromMathProblems({ problems: PC.parseProblems('7+8') }), loader: TH, directions: DIRECTIONS }).html, 'utf8'));
     expect(sizes).toHaveLength(6 + 9 + 18 + 2);
     // Re-centered 2026-11-13 (release b) on 140,000 with the page note: the engine grew about 7 KB.
     // Re-pinned 2026-11-16 from 140000: every file carries the two reading fonts (+42.5 KB); the page says "About 190 KB".
@@ -401,7 +402,8 @@ describe('the page as files', () => {
     // 2026-11-22 (Show my teacher): ~229 KB / ~319 KB after deskside conferencing fold + coded check focus box.
     // 2026-11-26 (Wave A/52): ~247 KB / ~334 KB after shared local-only readAloud & check accommodation logging in loader.
     // 2026-11-27 (Help Ladder Sections 2-4): ~267 KB / ~357 KB after help-ladder runtime and theme-aware CSS in loader.
-    sizes.forEach((bytes, i) => expect(Math.abs(bytes - (i < 15 ? 295000 : 200000)), i + ': ' + bytes + ' bytes').toBeLessThan(75000));
+    // 2026-11-29: Math Fluency's directions are recorded too, so every file carries them: 358-368 KB; the page says "About 360 KB".
+    sizes.forEach((bytes, i) => expect(Math.abs(bytes - 360000), i + ': ' + bytes + ' bytes').toBeLessThan(40000));
   });
 });
 
@@ -668,7 +670,8 @@ describe('a ready check, from the choice to a file that runs', () => {
       const lesson = PC.lessonFromMathForm({ bank: BANK, measure: id, grade, form: version });
       // 2026-11-17: with the recordings of the directions the page hands over (only the two checks for the youngest students take any).
       expect(html).toBe(PC.buildCheckPacket({ lesson, loader: TH, directions: DIRECTIONS }).html);
-      expect(Array.isArray(lessonOf(html).directions)).toBe(id === 'quantity_discrimination' || id === 'missing_number');
+      // 2026-11-29: Math Fluency's line is recorded now, so every ready check carries its directions.
+      expect(Array.isArray(lessonOf(html).directions)).toBe(true);
       expectNoWayOut(html);
       const data = setsOf(id)[grade][version], manifest = manifestOf(html);
       expect(manifest.packet).toMatchObject({ id: PC.MEASURES[id].slug + '-g' + grade.toLowerCase(), form: version, mode: 'check' });
@@ -687,7 +690,8 @@ describe('a ready check, from the choice to a file that runs', () => {
       // 2026-11-22 (Show my teacher): ~229 KB / ~319 KB after deskside conferencing fold + coded check focus box.
       // 2026-11-26 (Wave A/52): ~247 KB / ~334 KB after shared local-only readAloud & check accommodation logging in loader.
       // 2026-11-27 (Help Ladder Sections 2-4): ~267 KB / ~357 KB after help-ladder runtime and theme-aware CSS in loader.
-      expect(Math.abs(bytes - (id === 'quantity_discrimination' || id === 'missing_number' ? 295000 : 200000))).toBeLessThan(75000);
+      // 2026-11-29: every ready check carries its recorded directions (358-368 KB).
+      expect(Math.abs(bytes - 360000)).toBeLessThan(40000);
       const size = Math.round(bytes / 1000) + ' KB';
       const time = minutes(data.timeLimit).replace(/^./, (c) => c.toUpperCase());
       // What there is to answer has the check's own word: "questions" for Quantity Discrimination, "problems" for the others.
@@ -798,7 +802,7 @@ describe('my own problems', () => {
     // The same bytes the builder gives for the same typed text.
     const lesson = PC.lessonFromMathProblems({ title: 'Facts to 20', problems: PC.parseProblems(text), timeLimitS: 120, allowSkip: true });
     const html = page.built();
-    expect(html).toBe(PC.buildCheckPacket({ lesson, loader: TH }).html);
+    expect(html).toBe(PC.buildCheckPacket({ lesson, loader: TH, directions: DIRECTIONS }).html); // 2026-11-29: a typed list is Math Fluency too, with its recorded directions
     expectNoWayOut(html);
     expect(manifestOf(html)).toMatchObject({ title: 'Facts to 20', packet: { form: 'custom' }, check: { measure: 'math_dcpm', scoreUnit: 'digits_correct_per_minute', items: 6, practiceItems: 0, timeLimitS: 120 } });
     const size = Math.round(page.files[page.files.length - 1].size / 1000) + ' KB';
@@ -819,7 +823,7 @@ describe('my own problems', () => {
     page.$('next-2').click();
     await page.made();
     const calm = page.built();
-    expect(calm).toBe(PC.buildCheckPacket({ lesson: PC.lessonFromMathProblems({ title: '', problems: PC.parseProblems(text), timeLimitS: null, allowSkip: false }), loader: TH }).html);
+    expect(calm).toBe(PC.buildCheckPacket({ lesson: PC.lessonFromMathProblems({ title: '', problems: PC.parseProblems(text), timeLimitS: null, allowSkip: false }), loader: TH, directions: DIRECTIONS }).html);
     expect(manifestOf(calm)).toMatchObject({ title: 'Math check', check: { measure: 'math_items', scoreUnit: 'items_correct', timeLimitS: null, clock: 'no time limit' } });
     expect(lessonOf(calm).check.allowSkip).toBe(false);
     expect(page.$('summary-facts').textContent).toMatch(/^6 problems\. No clock\. \d+ KB\.$/);
@@ -1008,7 +1012,7 @@ describe('the teacher code', () => {
     expect(page.seen('summary')).toBe(true);
     const html = page.built();
     const lesson = PC.lessonFromMathProblems({ title: '', problems: PC.parseProblems('2+2, 3+3'), timeLimitS: 120, allowSkip: true });
-    expect(html).toBe(PC.buildCheckPacket({ lesson, teacherCode: CODE, loader: TH }).html);
+    expect(html).toBe(PC.buildCheckPacket({ lesson, teacherCode: CODE, loader: TH, directions: DIRECTIONS }).html);
     expect(html).not.toBe(PC.buildCheckPacket({ lesson, loader: TH }).html);
     expectNoWayOut(html);
     // The file holds the code only as a salted hash, repeated many times: the code itself is not in it.

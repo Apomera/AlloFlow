@@ -1029,6 +1029,76 @@ window.StemLab = window.StemLab || {
     };
   }
 
+  // ── STEAM visuals 11-29: pure geometry for fraction strips, number lines and operation pictures ──
+  // Every drawn length is value × unit width and every piece is unitW / d wide, so a picture cannot disagree
+  // with its fraction. Hostile saved values (0, NaN, huge) return null or ok:false and draw nothing.
+  function frvInt(v, lo, hi) {
+    var n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+    return Number.isInteger(n) && n >= lo && n <= hi ? n : null;
+  }
+  function frvFraction(n, d, maxN, maxD) {
+    var nn = frvInt(n, 0, maxN == null ? 20 : maxN), dd = frvInt(d, 1, maxD == null ? 20 : maxD);
+    return nn === null || dd === null ? null : { n: nn, d: dd, value: nn / dd };
+  }
+  function frvGcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % t; a = t; } return a || 1; }
+  function frvLcm(a, b) { return a / frvGcd(a, b) * b; }
+  var FRV_MAX_PIECES = 96;
+  // A strip starting at x0: `wholes` whole units, each cut into d equal pieces; the first n pieces are shaded.
+  function frvStrip(n, d, x0, unitW, wholes) {
+    var w = Math.max(1, Math.round(wholes) || Math.ceil(n / d) || 1), count = w * d, pieceW = unitW / d, pieces = [];
+    var drawable = count <= FRV_MAX_PIECES;
+    if (drawable) for (var i = 0; i < count; i++) pieces.push({ x: x0 + i * pieceW, w: pieceW, filled: i < n, whole: Math.floor(i / d) });
+    return { n: n, d: d, x0: x0, wholes: w, pieceW: pieceW, drawable: drawable, pieces: pieces,
+      shadedLength: n / d * unitW, shadedEnd: x0 + n / d * unitW, endX: x0 + w * unitW };
+  }
+  function frvLineX(value, lo, hi, x0, x1) { return x0 + (value - lo) / (hi - lo) * (x1 - x0); }
+  function frvRange(values) {
+    var lo = 0, hi = 1;
+    values.forEach(function(v) { if (Number.isFinite(v)) { lo = Math.min(lo, Math.floor(v)); hi = Math.max(hi, Math.ceil(v)); } });
+    return { lo: lo, hi: hi };
+  }
+  // The same fraction re-cut: every piece split into k equal pieces. Value never changes.
+  function frvRecutRows(n, d, factors) {
+    var f = frvFraction(n, d, 60, 60);
+    if (!f) return [];
+    return (factors || [1, 2, 3]).filter(function(k) { return Number.isInteger(k) && k >= 1 && k <= 12; })
+      .map(function(k) { return { k: k, n: f.n * k, d: f.d * k, value: (f.n * k) / (f.d * k) }; });
+  }
+  // Adding joins B to the end of A; subtracting takes B's length off the end of A. Both use same-size pieces 1/lcd.
+  function frvJoinModel(op, n1, d1, n2, d2) {
+    if (op !== 'add' && op !== 'sub') return { ok: false, reason: 'op' };
+    var a = frvFraction(n1, d1), b = frvFraction(n2, d2);
+    if (!a || !b) return { ok: false, reason: 'range' };
+    var lcd = frvLcm(a.d, b.d), aN = a.n * (lcd / a.d), bN = b.n * (lcd / b.d), rN = op === 'add' ? aN + bN : aN - bN;
+    var range = frvRange([aN / lcd, bN / lcd, rN / lcd]);
+    return { ok: true, op: op, a: a, b: b, lcd: lcd, aPieces: aN, bPieces: bN, resultPieces: rN,
+      result: normalizeFractionPair(rN, lcd), aLength: aN / lcd, bLength: bN / lcd, resultValue: rN / lcd,
+      bStart: op === 'add' ? aN / lcd : (aN - bN) / lcd, lo: range.lo, hi: range.hi,
+      piecesDrawn: lcd * (range.hi - range.lo) <= FRV_MAX_PIECES };
+  }
+  // Division as measuring: lay B-sized groups end to end along A, as far as the walkthrough step has reached.
+  function frvDivisionStrip(model, step) {
+    if (!model || !model.ok || model.operation !== 'div' || !(model.piecesPerGroup > 0)) return null;
+    var cd = model.commonDenominator, per = model.piecesPerGroup, avail = model.availablePieces;
+    var s = Math.max(0, Math.min(model.groupSteps, Number.isInteger(step) ? step : model.groupSteps));
+    var full = Math.min(s, model.fullGroups), partial = s > model.fullGroups && model.remainderPieces > 0, groups = [];
+    for (var k = 0; k < full; k++) groups.push({ index: k + 1, start: k * per / cd, end: (k + 1) * per / cd, full: true });
+    if (partial) groups.push({ index: full + 1, start: full * per / cd, end: avail / cd, full: false, fraction: model.partialGroup });
+    // Room for the whole outline of a partial group, so "1/3 of a group" can be seen against a full group.
+    var range = frvRange([avail / cd, per / cd, model.remainderPieces > 0 ? (model.fullGroups + 1) * per / cd : 0]);
+    return { aLength: avail / cd, groupLength: per / cd, lo: 0, hi: range.hi, groups: groups, step: s,
+      covered: (full * per + (partial ? model.remainderPieces : 0)) / cd, lcd: cd,
+      piecesDrawn: cd * range.hi <= FRV_MAX_PIECES };
+  }
+  // Area model bands: A is a full-width band of height A, B a full-height band of width B; the overlap is A × B.
+  function frvProductBand(row, column, n1, d1, n2, d2) {
+    var inA = row < n1 && column < d2, inB = column < n2 && row < d1;
+    return row < n1 && column < n2 ? 'both' : inA ? 'a' : inB ? 'b' : 'none';
+  }
+  var frvGeometry = { frvInt: frvInt, frvFraction: frvFraction, frvStrip: frvStrip, frvLineX: frvLineX, frvRange: frvRange,
+    frvRecutRows: frvRecutRows, frvJoinModel: frvJoinModel, frvDivisionStrip: frvDivisionStrip, frvProductBand: frvProductBand,
+    FRV_MAX_PIECES: FRV_MAX_PIECES };
+
   _deepFreeze(SIGNED_OPERATION_CHALLENGES);
 
   var __FractionsCore = _deepFreeze(_safeMerge(_safePlainCopy(window.__FractionsCore), {
@@ -1047,7 +1117,8 @@ window.StemLab = window.StemLab || {
     computeDecimalPeriod: computeDecimalPeriod,
     DECIMAL_PERIOD_PRESETS: DECIMAL_PERIOD_PRESETS,
     DECIMAL_PERIOD_FORECASTS: DECIMAL_PERIOD_FORECASTS,
-    buildOfflineFractionsCoach: buildOfflineFractionsCoach
+    buildOfflineFractionsCoach: buildOfflineFractionsCoach,
+    frvGeometry: frvGeometry
   }));
   window.__FractionsCore = __FractionsCore;
 
@@ -1262,6 +1333,14 @@ window.StemLab = window.StemLab || {
       '.theme-contrast [data-fractions-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
       '@media(forced-colors:active){[data-fractions-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-fractions-root] :is(button,input,select,textarea,summary,[role="progressbar"]){border-color:ButtonText!important}}'
     ].join('');
+    document.head.appendChild(st);
+  })();
+  // STEAM visuals 11-29: the join slide and the take-away fade. The media query keeps reduced motion live.
+  (function() {
+    if (document.getElementById('allo-fractions-frv-1129-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-fractions-frv-1129-css';
+    st.textContent = '.frv-slide{transition:transform .7s ease}.frv-late{animation:frvLate .9s ease both}@keyframes frvLate{0%,70%{opacity:0}100%{opacity:1}}@media (prefers-reduced-motion:reduce){.frv-slide{transition:none!important}.frv-late{animation:none!important}}';
     document.head.appendChild(st);
   })();
   function _fracIgnoreKey(e) {
@@ -3326,7 +3405,13 @@ window.StemLab = window.StemLab || {
     var signBestStreak = Math.max(0, Number(_f.signBestStreak) || 0);
 
     // Practice state
-    var pieces = _f.pieces || { numerator: 3, denominator: 8 };
+    // Saved pieces come from old sessions and presets: keep an integer denominator 1-20 and numerator 0-20, else the default.
+    var pieces = (function(p) {
+      var d = p && typeof p === 'object' ? frvInt(p.denominator, 1, 20) : null;
+      if (d === null) return { numerator: 3, denominator: 8 };
+      var n = frvInt(p.numerator, 0, 20);
+      return { numerator: n === null ? 0 : n, denominator: d };
+    })(_f.pieces);
 
     // Compare state
     var num1 = _f.num1 != null ? _f.num1 : 1;
@@ -3675,6 +3760,340 @@ window.StemLab = window.StemLab || {
         bars,
         h('span', { className: 'sr-only' }, label)
       );
+    };
+
+    // ═══════════════════════════════════════════════════════════════
+    // ── STEAM visuals 11-29: one strip + number-line family for Build, Compare, Equivalents, Operations,
+    // Converter and Compare strips. Each figure paints its own background, so its contrast does not depend on the card. ──
+    var frvDark = !!ctx.isDark && !isContrast;
+    var frvTLight = { bg: '#ffffff', ink: '#0f172a', muted: '#334155', empty: '#f1f5f9', edge: '#64748b', a: '#1d4ed8', b: '#b91c1c', r: '#047857', cut: '#ffffff', guide: '#7c3aed', border: '#cbd5e1', build: '#be123c' };
+    var frvTHc = { bg: '#000000', ink: '#ffffff', muted: '#ffff00', empty: '#000000', edge: '#ffffff', a: '#ffff00', b: '#00ffff', r: '#00ff00', cut: '#000000', guide: '#ff80ff', border: '#ffffff', build: '#ffff00' };
+    var frvTDarkPal = { bg: '#0f172a', ink: '#f1f5f9', muted: '#cbd5e1', empty: '#1e293b', edge: '#94a3b8', a: '#60a5fa', b: '#f87171', r: '#34d399', cut: '#0f172a', guide: '#fbbf24', border: '#475569', build: '#fb7185' };
+    // Most Fraction Lab cards stay light in the dark theme (the host's light card); the Operations cards turn dark (opCard).
+    var frvT = isContrast ? frvTHc : frvTLight;
+    var frvTOps = isContrast ? frvTHc : frvDark ? frvTDarkPal : frvTLight;
+    var frvThemed = function(pal, fn) { return function() { var keep = frvT; frvT = pal; try { return fn.apply(null, arguments); } finally { frvT = keep; } }; };
+    var FRV_W = 340, FRV_X0 = 18, FRV_X1 = 322;
+    var frvText = function(pair) { return pair[1] === 1 ? String(pair[0]) : pair[0] + '/' + pair[1]; };
+    var frvFrame = function(fig, label, height, children) {
+      return h('svg', { viewBox: '0 0 ' + FRV_W + ' ' + height, role: 'img', 'aria-label': label, 'data-frv-fig': fig, focusable: 'false',
+        style: { display: 'block', width: '100%', maxWidth: 560, height: 'auto', margin: '0 auto', background: frvT.bg, borderRadius: 10, border: '1px solid ' + frvT.border } }, children);
+    };
+    var frvCard = function(fig, title, body) {
+      return h('section', { 'data-frv-card': fig, style: { background: frvT.bg, color: frvT.ink, border: '1px solid ' + frvT.border, borderRadius: 12, padding: 12 } },
+        title && h('h4', { style: { fontSize: 15, fontWeight: 800, margin: '0 0 8px', color: frvT.ink } }, title), body);
+    };
+    var frvBtn = function(key, label, pressed, onClick) {
+      return h('button', { key: key, type: 'button', 'aria-pressed': pressed, onClick: onClick, 'data-frv-btn': key,
+        style: { minHeight: 44, padding: '8px 12px', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer',
+          border: '2px solid ' + (pressed ? frvT.ink : frvT.border), background: pressed ? frvT.ink : frvT.bg, color: pressed ? frvT.bg : frvT.ink } }, label);
+    };
+    // Strip pieces as rects. Shaded pieces take `color`; every whole gets a heavy outline.
+    var frvStripEls = function(key, strip, y, hgt, color, unitW) {
+      var els = [];
+      if (strip.drawable) {
+        strip.pieces.forEach(function(p, i) {
+          els.push(h('rect', { key: key + '-p' + i, x: p.x, y: y, width: p.w, height: hgt, fill: p.filled ? color : frvT.empty,
+            stroke: p.filled ? frvT.cut : frvT.edge, strokeWidth: 1, 'data-frv-piece': p.filled ? 'filled' : 'empty' }));
+        });
+      } else {
+        els.push(h('rect', { key: key + '-bg', x: strip.x0, y: y, width: strip.wholes * unitW, height: hgt, fill: frvT.empty }));
+        els.push(h('rect', { key: key + '-fill', x: strip.x0, y: y, width: Math.max(0, strip.shadedLength), height: hgt, fill: color, 'data-frv-shaded': 'true' }));
+      }
+      for (var w = 0; w < strip.wholes; w++) {
+        els.push(h('rect', { key: key + '-w' + w, x: strip.x0 + w * unitW, y: y, width: unitW, height: hgt, fill: 'none', stroke: frvT.ink, strokeWidth: 2, 'data-frv-whole': 'true' }));
+      }
+      return els;
+    };
+    // Only the shaded part of a strip (the amount that moves when two fractions are joined).
+    var frvShadedEls = function(key, strip, y, hgt, color) {
+      if (!strip.drawable) return [h('rect', { key: key + '-s', x: strip.x0, y: y, width: Math.max(0, strip.shadedLength), height: hgt, fill: color, stroke: frvT.cut, strokeWidth: 1 })];
+      return strip.pieces.filter(function(p) { return p.filled; }).map(function(p, i) {
+        return h('rect', { key: key + '-s' + i, x: p.x, y: y, width: p.w, height: hgt, fill: color, stroke: frvT.cut, strokeWidth: 1, 'data-frv-moved': 'true' });
+      });
+    };
+    // A number line from lo to hi. perWhole adds small ticks at each 1/perWhole; half marks the 1/2 benchmarks.
+    var frvAxisEls = function(key, lo, hi, y, opts) {
+      opts = opts || {};
+      var els = [], span = hi - lo, every = span <= 6 ? 1 : Math.ceil(span / 6), per = opts.perWhole || 0;
+      els.push(h('line', { key: key + '-axis', x1: FRV_X0, y1: y, x2: FRV_X1, y2: y, stroke: frvT.ink, strokeWidth: 2 }));
+      if (per > 0 && per * span <= FRV_MAX_PIECES) {
+        for (var m = 1; m < per * span; m++) {
+          if (m % per === 0) continue;
+          var mx = frvLineX(lo + m / per, lo, hi, FRV_X0, FRV_X1);
+          els.push(h('line', { key: key + '-m' + m, x1: mx, y1: y - 5, x2: mx, y2: y + 5, stroke: frvT.edge, strokeWidth: 1.3, 'data-frv-minor': 'true' }));
+        }
+      }
+      if (opts.half && span <= 4) {
+        for (var hv = lo; hv < hi; hv++) {
+          var hx = frvLineX(hv + 0.5, lo, hi, FRV_X0, FRV_X1);
+          els.push(h('line', { key: key + '-h' + hv, x1: hx, y1: y - 8, x2: hx, y2: y + 8, stroke: frvT.muted, strokeWidth: 1.8, 'data-frv-half': 'true' }));
+          els.push(h('text', { key: key + '-hl' + hv, x: hx, y: y + 23, textAnchor: 'middle', fontSize: 13, fill: frvT.muted },
+            opts.decimal ? String(hv + 0.5) : (hv === 0 ? '1/2' : (2 * hv + 1) + '/2')));
+        }
+      }
+      for (var wv = lo; wv <= hi; wv++) {
+        var wx = frvLineX(wv, lo, hi, FRV_X0, FRV_X1);
+        els.push(h('line', { key: key + '-t' + wv, x1: wx, y1: y - 9, x2: wx, y2: y + 9, stroke: frvT.ink, strokeWidth: 2 }));
+        if ((wv - lo) % every === 0 || wv === hi) els.push(h('text', { key: key + '-l' + wv, x: wx, y: y + 23, textAnchor: 'middle', fontSize: 14, fontWeight: 700, fill: frvT.ink }, String(wv)));
+      }
+      return els;
+    };
+    var frvAnchor = function(x) { return x < FRV_X0 + 22 ? 'start' : x > FRV_X1 - 22 ? 'end' : 'middle'; };
+    var frvMarkerEls = function(key, x, axisY, color, label, labelY) {
+      return [
+        h('circle', { key: key + '-dot', cx: x, cy: axisY, r: 6.5, fill: color, stroke: frvT.bg, strokeWidth: 2, 'data-frv-marker': label }),
+        label != null && h('text', { key: key + '-lbl', x: x, y: labelY, textAnchor: frvAnchor(x), fontSize: 14, fontWeight: 800, fill: color }, label)
+      ];
+    };
+    var frvNote = function(text) { return h('p', { style: { fontSize: 13, margin: '6px 0 0', color: frvT.muted } }, text); };
+    var frvTooMany = function() { return frvNote(__alloT('stem.fractions.frv_too_many_pieces', 'There are too many tiny pieces to draw. The lengths are still exact.')); };
+
+    // Build: the same fraction as a distance from 0 on a number line.
+    var renderFrvBuildLine = function(n, d, hideLabel) {
+      var f = frvFraction(n, d);
+      if (!f) return null;
+      var r = frvRange([f.value]), x = frvLineX(f.value, 0, r.hi, FRV_X0, FRV_X1), x0 = frvLineX(0, 0, r.hi, FRV_X0, FRV_X1), axisY = 40;
+      var label = hideLabel ? __alloAriaFill(__alloT('stem.fractions.frv_build_line_aria_hidden', 'Number line from 0 to {hi}, cut into {d} equal steps per whole, with a point on it.'), { hi: r.hi, d: f.d }) : __alloAriaFill(__alloT('stem.fractions.frv_build_line_aria', 'Number line from 0 to {hi}, cut into {d} equal steps per whole. {n}/{d} is {n} steps from 0.'), { hi: r.hi, d: f.d, n: f.n });
+      return h('div', { style: { marginTop: 12 } },
+        h('div', { className: 'fraction-lab-kicker' }, __alloT('stem.fractions.frv_build_line_title', 'On a number line')),
+        frvFrame('build-line', label, 74, [
+          f.value > 0 && h('line', { key: 'rail', x1: x0, y1: axisY, x2: x, y2: axisY, stroke: frvT.build, strokeWidth: 7, strokeLinecap: 'butt', 'data-frv-rail': (f.value).toFixed(6) }),
+          frvAxisEls('bl', 0, r.hi, axisY, { perWhole: f.d }),
+          frvMarkerEls('bl-pt', x, axisY, frvT.build, hideLabel ? null : f.n + '/' + f.d, 22)
+        ]));
+    };
+
+    // Compare: both fractions on ONE whole, stacked, with the 1/2 benchmark. Hidden while a quiz waits for an answer.
+    var renderFrvSameWhole = function(pending) {
+      if (pending) return frvCard('compare-same', null, frvNote(__alloT('stem.fractions.frv_compare_wait', 'Choose your answer first. Then both fractions line up on one whole here.')));
+      var fa = frvFraction(num1, den1), fb = frvFraction(num2, den2);
+      if (!fa || !fb) return null;
+      var r = frvRange([fa.value, fb.value]), unitW = (FRV_X1 - FRV_X0) / r.hi, lcd = frvLcm(fa.d, fb.d);
+      var recut = !!_f.compareRecut && lcd * r.hi <= FRV_MAX_PIECES;
+      var sa = recut ? frvStrip(fa.n * (lcd / fa.d), lcd, FRV_X0, unitW, r.hi) : frvStrip(fa.n, fa.d, FRV_X0, unitW, r.hi);
+      var sb = recut ? frvStrip(fb.n * (lcd / fb.d), lcd, FRV_X0, unitW, r.hi) : frvStrip(fb.n, fb.d, FRV_X0, unitW, r.hi);
+      var axisY = 128, guides = [];
+      for (var hv = 0; hv < r.hi && r.hi <= 4; hv++) {
+        var gx = frvLineX(hv + 0.5, 0, r.hi, FRV_X0, FRV_X1);
+        guides.push(h('line', { key: 'g' + hv, x1: gx, y1: 18, x2: gx, y2: axisY, stroke: frvT.muted, strokeWidth: 1.5, strokeDasharray: '4 4', 'data-frv-benchmark': 'half' }));
+      }
+      var aLbl = 'A = ' + fa.n + '/' + fa.d + (recut ? ' = ' + sa.n + '/' + lcd : '');
+      var bLbl = 'B = ' + fb.n + '/' + fb.d + (recut ? ' = ' + sb.n + '/' + lcd : '');
+      var aria = __alloAriaFill(__alloT('stem.fractions.frv_compare_aria', 'Two bars of the same whole. A, {a}, is shaded {al} of the way. B, {b}, is shaded {bl} of the way. A dashed line marks one half.'),
+        { a: fa.n + '/' + fa.d, b: fb.n + '/' + fb.d, al: fractionMeasure(fa.value, 3), bl: fractionMeasure(fb.value, 3) });
+      return frvCard('compare-same', __alloT('stem.fractions.frv_compare_title', 'Same whole, side by side'), h(React.Fragment, null,
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 } },
+          frvBtn('recut', __alloT('stem.fractions.frv_compare_recut', 'Cut both into same-size pieces'), recut, function() { sfxClick(); upd({ compareRecut: !_f.compareRecut }); })),
+        frvFrame('compare-same', aria, 160, [
+          h('text', { key: 'al', x: FRV_X0, y: 15, fontSize: 14, fontWeight: 800, fill: frvT.a }, aLbl),
+          frvStripEls('sa', sa, 21, 28, frvT.a, unitW),
+          h('text', { key: 'bl', x: FRV_X0, y: 69, fontSize: 14, fontWeight: 800, fill: frvT.b }, bLbl),
+          frvStripEls('sb', sb, 75, 28, frvT.b, unitW),
+          guides,
+          frvAxisEls('ca', 0, r.hi, axisY, { half: true })
+        ]),
+        _f.compareRecut && !recut && frvTooMany(),
+        frvNote(recut
+          ? __alloAriaFill(__alloT('stem.fractions.frv_compare_recut_note', 'Both wholes are cut into {lcd} equal pieces. Now count: A has {an} pieces and B has {bn}.'), { lcd: lcd, an: sa.n, bn: sb.n })
+          : __alloT('stem.fractions.frv_compare_note', 'Both bars are the same whole. Compare how far the color reaches. The dashed line is one half.'))
+      ));
+    };
+
+    // Equivalents: the same bar re-cut into more, smaller pieces. The shaded length never moves.
+    var renderFrvRecut = function() {
+      var fa = frvFraction(num1, den1, 60, 60), fb = frvFraction(num2, den2, 60, 60);
+      if (!fa || !fb) return frvCard('equiv-recut', null, frvNote(__alloT('stem.fractions.frv_equiv_range', 'Use whole numbers up to 60 to see the picture.')));
+      var simplest = normalizeFractionPair(fa.n, fa.d), rows = [];
+      if (simplest[0] !== fa.n || simplest[1] !== fa.d) rows.push({ key: 'simp', n: simplest[0], d: simplest[1], label: __alloAriaFill(__alloT('stem.fractions.frv_equiv_simplest', 'Simplest form: {f}'), { f: simplest[0] + '/' + simplest[1] }), color: frvT.a });
+      frvRecutRows(fa.n, fa.d, [1, 2, 3]).forEach(function(row) {
+        rows.push({ key: 'k' + row.k, n: row.n, d: row.d, color: frvT.a,
+          label: row.k === 1 ? 'A = ' + row.n + '/' + row.d : __alloAriaFill(__alloT('stem.fractions.frv_equiv_cut', 'Cut each piece into {k}: {f}'), { k: row.k, f: row.n + '/' + row.d }) });
+      });
+      rows.push({ key: 'b', n: fb.n, d: fb.d, color: frvT.b, label: 'B = ' + fb.n + '/' + fb.d });
+      var r = frvRange([fa.value, fb.value]), unitW = (FRV_X1 - FRV_X0) / r.hi, rowH = 46, els = [], anyHidden = false;
+      rows.forEach(function(row, i) {
+        var strip = frvStrip(row.n, row.d, FRV_X0, unitW, r.hi);
+        if (!strip.drawable) anyHidden = true;
+        els.push(h('g', { key: row.key, 'data-frv-row': row.key, 'data-frv-shaded-length': strip.shadedLength.toFixed(6) },
+          h('text', { x: FRV_X0, y: 15 + i * rowH, fontSize: 14, fontWeight: 800, fill: row.color }, row.label),
+          frvStripEls(row.key, strip, 21 + i * rowH, 22, row.color, unitW)));
+      });
+      var axisY = 21 + rows.length * rowH + 4, gx = FRV_X0 + fa.value * unitW, same = fa.n * fb.d === fb.n * fa.d;
+      els.push(h('line', { key: 'guide', x1: gx, y1: 6, x2: gx, y2: axisY, stroke: frvT.guide, strokeWidth: 2.5, strokeDasharray: '6 4', 'data-frv-guide': fa.value.toFixed(6) }));
+      els.push(frvAxisEls('ea', 0, r.hi, axisY, {}));
+      var aria = __alloAriaFill(__alloT('stem.fractions.frv_equiv_aria', 'Bars of the same whole showing {a}, then the same bar cut into 2 and 3 times as many pieces, then B, {b}. A dashed line marks where A ends.'), { a: fa.n + '/' + fa.d, b: fb.n + '/' + fb.d });
+      return frvCard('equiv-recut', __alloT('stem.fractions.frv_equiv_title', 'Same amount, more pieces'), h(React.Fragment, null,
+        frvFrame('equiv-recut', aria, axisY + 32, els),
+        anyHidden && frvTooMany(),
+        frvNote(__alloT('stem.fractions.frv_equiv_note', 'Each row is the same whole. Cutting every piece into 2 or 3 equal pieces makes more pieces, but the shaded length stays the same. The dashed line marks where A ends.')),
+        frvNote(same ? __alloT('stem.fractions.frv_equiv_b_same', 'B ends on the dashed line, so B is the same amount as A.') : __alloT('stem.fractions.frv_equiv_b_diff', 'B does not end on the dashed line, so B is a different amount.'))
+      ));
+    };
+
+    // Operations (add / subtract): re-cut both to same-size pieces, then join B to A (or take B off the end of A).
+    var renderFrvJoin = frvThemed(frvTOps, function(op, n1, d1, n2, d2) {
+      var jm = frvJoinModel(op, n1, d1, n2, d2);
+      if (!jm.ok) return null;
+      var step = frvInt(_f.opJoinStep, 1, 3) || 1, sub = op === 'sub';
+      var unitW = (FRV_X1 - FRV_X0) / (jm.hi - jm.lo), zeroX = frvLineX(0, jm.lo, jm.hi, FRV_X0, FRV_X1);
+      var wholes = Math.max(1, jm.hi);
+      var recut = step >= 2;
+      var sa = recut ? frvStrip(jm.aPieces, jm.lcd, zeroX, unitW, Math.max(1, Math.ceil(jm.aLength))) : frvStrip(jm.a.n, jm.a.d, zeroX, unitW, Math.max(1, Math.ceil(jm.aLength)));
+      var sb = recut ? frvStrip(jm.bPieces, jm.lcd, zeroX, unitW, Math.max(1, Math.ceil(jm.bLength))) : frvStrip(jm.b.n, jm.b.d, zeroX, unitW, Math.max(1, Math.ceil(jm.bLength)));
+      var rowA = 22, rowB = 76, rowJ = 130, barH = 26, axisY = 186;
+      var resultText = frvText(jm.result);
+      var dx = frvLineX(jm.bStart, jm.lo, jm.hi, FRV_X0, FRV_X1) - zeroX, dy = rowJ - rowB;
+      var els = [
+        h('text', { key: 'al', x: FRV_X0, y: rowA - 7, fontSize: 14, fontWeight: 800, fill: frvT.a }, 'A = ' + jm.a.n + '/' + jm.a.d + (recut && jm.lcd !== jm.a.d ? ' = ' + jm.aPieces + '/' + jm.lcd : '')),
+        frvStripEls('ja', sa, rowA, barH, frvT.a, unitW),
+        h('text', { key: 'bl', x: FRV_X0, y: rowB - 7, fontSize: 14, fontWeight: 800, fill: frvT.b }, 'B = ' + jm.b.n + '/' + jm.b.d + (recut && jm.lcd !== jm.b.d ? ' = ' + jm.bPieces + '/' + jm.lcd : '')),
+        frvStripEls('jb', sb, rowB, barH, frvT.b, unitW)
+      ];
+      if (step === 3) {
+        var base = frvStrip(jm.aPieces, jm.lcd, zeroX, unitW, wholes);
+        els.push(h('text', { key: 'jl', className: 'frv-late', x: FRV_X0, y: rowJ - 7, fontSize: 14, fontWeight: 800, fill: frvT.ink },
+          (sub ? 'A − B = ' : 'A + B = ') + jm.aPieces + '/' + jm.lcd + (sub ? ' − ' : ' + ') + jm.bPieces + '/' + jm.lcd + ' = ' + jm.resultPieces + '/' + jm.lcd));
+        if (jm.lo < 0) els.push(h('rect', { key: 'neg', x: FRV_X0, y: rowJ, width: zeroX - FRV_X0, height: barH, fill: 'none', stroke: frvT.edge, strokeWidth: 1.5, strokeDasharray: '4 3', 'data-frv-below-zero': 'true' }));
+        els.push(h('g', { key: 'jbase' }, frvStripEls('jj', base, rowJ, barH, frvT.a, unitW)));
+      }
+      // B's shaded pieces: they sit on B's row, then slide to the end of A (add) or onto the end of A (subtract).
+      els.push(h('g', { key: 'mover', className: 'frv-slide', 'data-frv-mover': step === 3 ? 'moved' : 'home', 'data-frv-dx': step === 3 ? dx.toFixed(4) : '0',
+        style: { transform: step === 3 ? 'translate(' + dx + 'px,' + dy + 'px)' : 'translate(0px,0px)' } },
+        frvShadedEls('mv', sb, rowB, barH, frvT.b)));
+      if (step === 3 && sub && jm.bPieces > 0) {
+        var takeX = zeroX + dx, takeW = jm.bLength * unitW;
+        els.push(h('g', { key: 'take', className: 'frv-late', 'data-frv-taken': jm.bLength.toFixed(6) },
+          h('rect', { x: takeX, y: rowJ, width: takeW, height: barH, fill: 'url(#frv-take-hatch)', stroke: frvT.b, strokeWidth: 2.5 })));
+      }
+      els.push(h('defs', { key: 'defs' }, h('pattern', { id: 'frv-take-hatch', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+        h('rect', { width: 8, height: 8, fill: frvT.bg }), h('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: frvT.b, strokeWidth: 3 }))));
+      els.push(frvAxisEls('ja', jm.lo, jm.hi, axisY, { perWhole: recut ? jm.lcd : 0 }));
+      if (step === 3) {
+        var rx = frvLineX(jm.resultValue, jm.lo, jm.hi, FRV_X0, FRV_X1);
+        els.push(h('line', { key: 'rguide', className: 'frv-late', x1: rx, y1: rowJ - 2, x2: rx, y2: axisY, stroke: frvT.r, strokeWidth: 2.5, strokeDasharray: '5 3' }));
+        // The label sits beside its dashed guide, never across it.
+        var rightSide = rx < FRV_X1 - 80;
+        els.push(h('circle', { key: 'res-dot', className: 'frv-late', cx: rx, cy: axisY, r: 6.5, fill: frvT.r, stroke: frvT.bg, strokeWidth: 2, 'data-frv-marker': '= ' + resultText }));
+        els.push(h('text', { key: 'res-lbl', className: 'frv-late', x: rightSide ? rx + 8 : rx - 8, y: axisY - 12, textAnchor: rightSide ? 'start' : 'end', fontSize: 14, fontWeight: 800, fill: frvT.r, 'data-frv-result-label': resultText }, '= ' + resultText));
+      }
+      var caption = step === 1
+        ? (jm.a.d === jm.b.d
+          ? __alloAriaFill(__alloT('stem.fractions.frv_join_cap1_same', 'A and B are both cut into {d} equal parts per whole. The pieces are already the same size.'), { d: jm.a.d })
+          : __alloAriaFill(__alloT('stem.fractions.frv_join_cap1', 'A is cut into {d1} equal parts per whole. B is cut into {d2}. The pieces are different sizes, so we cannot count them together yet.'), { d1: jm.a.d, d2: jm.b.d }))
+        : step === 2
+          ? __alloAriaFill(__alloT('stem.fractions.frv_join_cap2', 'Cut every whole into {lcd} equal parts. Now A = {an}/{lcd} and B = {bn}/{lcd}, and every piece is the same size.'), { lcd: jm.lcd, an: jm.aPieces, bn: jm.bPieces })
+          : !sub
+            ? __alloAriaFill(__alloT('stem.fractions.frv_join_cap3_add', 'Put B right after A. Count the pieces (each is 1/{lcd}): {an} + {bn} = {rn}. That is {result}.'), { an: jm.aPieces, bn: jm.bPieces, rn: jm.resultPieces, lcd: jm.lcd, result: resultText })
+            : jm.resultPieces < 0
+              ? __alloAriaFill(__alloT('stem.fractions.frv_join_cap3_neg', 'B is longer than A, so taking it away goes past zero. Count the pieces (each is 1/{lcd}): {an} − {bn} = {rn}. That is {result}.'), { an: jm.aPieces, bn: jm.bPieces, rn: jm.resultPieces, lcd: jm.lcd, result: resultText })
+              : __alloAriaFill(__alloT('stem.fractions.frv_join_cap3_sub', 'Take B off the end of A. Count the pieces (each is 1/{lcd}): {an} − {bn} = {rn}. That is {result}.'), { an: jm.aPieces, bn: jm.bPieces, rn: jm.resultPieces, lcd: jm.lcd, result: resultText });
+      var steps = [[1, __alloT('stem.fractions.frv_step_own', '1. Own pieces')], [2, __alloT('stem.fractions.frv_step_same', '2. Same-size pieces')],
+        [3, sub ? __alloT('stem.fractions.frv_step_take', '3. Take away') : __alloT('stem.fractions.frv_step_join', '3. Join')]];
+      return frvCard('op-join', sub ? __alloT('stem.fractions.frv_take_title', 'See it: take B away from A') : __alloT('stem.fractions.frv_join_title', 'See it: join A and B'), h(React.Fragment, null,
+        h('div', { role: 'group', 'aria-label': __alloT('stem.fractions.frv_steps_label', 'Picture steps'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+          steps.map(function(s) { return frvBtn('step' + s[0], s[1], step === s[0], function() { sfxClick(); upd({ opJoinStep: s[0] }); }); })),
+        frvFrame('op-join', caption, 216, els),
+        !jm.piecesDrawn && frvTooMany(),
+        step === 3 && sub && jm.bPieces > 0 && frvNote(__alloT('stem.fractions.frv_taken_legend', 'The striped part is taken away.')),
+        h('p', { role: 'status', 'aria-live': 'polite', 'data-frv-caption': step, style: { fontSize: 14, fontWeight: 700, margin: '8px 0 0', color: frvT.ink } }, caption)
+      ));
+    });
+
+    // Multiplication area model: A is a band of height A, B a band of width B, the overlap is A × B.
+    var frvMulDefs = function(surface) {
+      return h('defs', { key: 'frv-mul-defs' },
+        h('pattern', { id: 'frv-mul-a', width: 6, height: 6, patternUnits: 'userSpaceOnUse' }, h('rect', { width: 6, height: 6, fill: surface }), h('line', { x1: 0, y1: 3, x2: 6, y2: 3, stroke: frvTOps.a, strokeWidth: 2 })),
+        h('pattern', { id: 'frv-mul-b', width: 6, height: 6, patternUnits: 'userSpaceOnUse' }, h('rect', { width: 6, height: 6, fill: surface }), h('line', { x1: 3, y1: 0, x2: 3, y2: 6, stroke: frvTOps.b, strokeWidth: 2 })));
+    };
+    var frvMulBrackets = function(margin, unit, n1, d1, n2, d2) {
+      return h('g', { key: 'frv-mul-brackets' },
+        n1 > 0 && h('line', { x1: margin - 6, y1: margin, x2: margin - 6, y2: margin + n1 / d1 * unit, stroke: frvTOps.a, strokeWidth: 4, 'data-frv-side': 'a' }),
+        n2 > 0 && h('line', { x1: margin, y1: margin - 6, x2: margin + n2 / d2 * unit, y2: margin - 6, stroke: frvTOps.b, strokeWidth: 4, 'data-frv-side': 'b' }));
+    };
+    var frvMulLegend = function(n1, d1, n2, d2, accent, surface, ink) {
+      var item = function(key, fill, text) {
+        return h('span', { key: key, style: { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 14, color: ink } },
+          h('svg', { width: 22, height: 22, viewBox: '0 0 22 22', 'aria-hidden': 'true', focusable: 'false' }, h('rect', { x: 1, y: 1, width: 20, height: 20, fill: fill, stroke: ink, strokeWidth: 1.5 })), text);
+      };
+      return h('div', { 'data-frv-mul-legend': true, style: { display: 'flex', flexWrap: 'wrap', gap: '6px 14px', margin: '4px 0 8px' } },
+        item('a', 'url(#frv-mul-a)', __alloAriaFill(__alloT('stem.fractions.frv_mul_a', 'A band: {a} of the height'), { a: n1 + '/' + d1 })),
+        item('b', 'url(#frv-mul-b)', __alloAriaFill(__alloT('stem.fractions.frv_mul_b', 'B band: {b} of the width'), { b: n2 + '/' + d2 })),
+        item('both', accent, __alloT('stem.fractions.frv_mul_both', 'Overlap: A × B')));
+    };
+
+    // Division as measuring: B-sized groups laid end to end along A, as far as the walkthrough has reached.
+    var renderFrvDivision = frvThemed(frvTOps, function(model, step, aLabel, groupLabel) {
+      var ds = frvDivisionStrip(model, step);
+      if (!ds) return null;
+      var unitW = (FRV_X1 - FRV_X0) / ds.hi, rowA = 22, rowG = 76, barH = 26, axisY = 140, els = [];
+      els.push(h('text', { key: 'al', x: FRV_X0, y: rowA - 7, fontSize: 14, fontWeight: 800, fill: frvT.a }, 'A = ' + aLabel));
+      els.push(frvStripEls('da', frvStrip(model.availablePieces, ds.lcd, FRV_X0, unitW, ds.hi), rowA, barH, frvT.a, unitW));
+      els.push(h('text', { key: 'gl', x: FRV_X0, y: rowG - 7, fontSize: 14, fontWeight: 800, fill: frvT.b }, __alloAriaFill(__alloT('stem.fractions.frv_div_groups', 'Groups of B = {b}'), { b: groupLabel })));
+      els.push(h('defs', { key: 'defs' }, h('pattern', { id: 'frv-div-part', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+        h('rect', { width: 8, height: 8, fill: frvT.bg }), h('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: frvT.b, strokeWidth: 3 }))));
+      ds.groups.forEach(function(g) {
+        var gx = FRV_X0 + g.start * unitW, gw = (g.end - g.start) * unitW;
+        els.push(h('g', { key: 'grp' + g.index, 'data-frv-group': g.full ? 'full' : 'partial', 'data-frv-group-start': g.start.toFixed(6), 'data-frv-group-end': g.end.toFixed(6) },
+          !g.full && h('rect', { x: gx, y: rowG, width: ds.groupLength * unitW, height: barH, fill: 'none', stroke: frvT.b, strokeWidth: 2, strokeDasharray: '5 4', 'data-frv-group-outline': 'true' }),
+          h('rect', { x: gx, y: rowG, width: gw, height: barH, fill: g.full ? frvT.b : 'url(#frv-div-part)', stroke: frvT.ink, strokeWidth: 1.5 }),
+          g.full && gw >= 18 && h('text', { x: gx + gw / 2, y: rowG + 18, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: frvT.bg }, String(g.index)),
+          !g.full && gw >= 34 && h('text', { x: gx + gw / 2, y: rowG + barH + 16, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: frvT.b }, frvText(g.fraction))));
+      });
+      if (ds.step < model.groupSteps && ds.covered < ds.hi) {
+        els.push(h('rect', { key: 'next', x: FRV_X0 + ds.covered * unitW, y: rowG, width: Math.min(ds.groupLength, ds.hi - ds.covered) * unitW, height: barH,
+          fill: 'none', stroke: frvT.b, strokeWidth: 2, strokeDasharray: '5 4', 'data-frv-next-group': 'true' }));
+      }
+      els.push(frvAxisEls('dv', 0, ds.hi, axisY, { perWhole: ds.piecesDrawn ? ds.lcd : 0 }));
+      var aria = __alloAriaFill(__alloT('stem.fractions.frv_div_aria', 'Number line from 0 to {hi}. A is {a} long. Each group of B is {b} long. Groups laid along A so far: {k}.'), { hi: ds.hi, a: aLabel, b: groupLabel, k: ds.groups.length });
+      return h('div', { 'data-frv-div-covered': ds.covered.toFixed(6), style: { margin: '4px 0 10px' } },
+        frvFrame('op-divide', aria, 172, els),
+        frvNote(__alloT('stem.fractions.frv_div_note_v2', 'Each colored block is one group of B. A dashed box is the size of one whole group.')));
+    });
+
+    // Compare strips: every strip's value as a point on one number line.
+    var renderFrvStripsLine = function(list, colors) {
+      var pts = [];
+      (list || []).forEach(function(s, i) { var f = frvFraction(s && s.n, s && s.d); if (f) pts.push({ f: f, color: colors[i % colors.length], i: i }); });
+      if (!pts.length) return null;
+      var r = frvRange(pts.map(function(p) { return p.f.value; })), lastX = {}, els = [], placed = [], maxLevel = 0;
+      // Labels that would overlap climb one row; the picture is only as tall as the rows it uses.
+      pts.slice().sort(function(p, q) { return p.f.value - q.f.value; }).forEach(function(p) {
+        var x = frvLineX(p.f.value, 0, r.hi, FRV_X0, FRV_X1), level = 0;
+        while (level < 3 && lastX[level] != null && x - lastX[level] < 38) level++;
+        lastX[level] = x; maxLevel = Math.max(maxLevel, level);
+        placed.push({ p: p, x: x, level: level });
+      });
+      var axisY = 42 + maxLevel * 20;
+      placed.forEach(function(q) {
+        var p = q.p, x = q.x, ly = axisY - 16 - q.level * 20;
+        els.push(h('line', { key: 'pin' + p.i, x1: x, y1: ly + 4, x2: x, y2: axisY, stroke: frvT.edge, strokeWidth: 1.2 }));
+        els.push(h('circle', { key: 'pt' + p.i, cx: x, cy: axisY, r: 6.5, fill: p.color, stroke: frvT.ink, strokeWidth: 1.5, 'data-frv-marker': p.f.n + '/' + p.f.d }));
+        els.push(h('text', { key: 'pl' + p.i, x: x, y: ly, textAnchor: frvAnchor(x), fontSize: 14, fontWeight: 800, fill: frvT.ink }, p.f.n + '/' + p.f.d));
+      });
+      var aria = __alloAriaFill(__alloT('stem.fractions.frv_strips_line_aria', 'Number line from 0 to {hi} with each strip as a point: {list}.'), { hi: r.hi, list: pts.map(function(p) { return p.f.n + '/' + p.f.d; }).join(', ') });
+      return frvCard('strips-line', __alloT('stem.fractions.frv_strips_line_title', 'The same fractions on one number line'), h(React.Fragment, null,
+        frvFrame('strips-line', aria, axisY + 32, [frvAxisEls('sl', 0, r.hi, axisY, { half: true })].concat(els)),
+        frvNote(__alloT('stem.fractions.frv_strips_line_note', 'A point farther right is a bigger fraction. Points in the same place are equal.'))));
+    };
+
+    // Converter: the fraction as a bar over a decimal number line with tenths.
+    var renderFrvConverter = function(n, d, decLabel) {
+      var f = frvFraction(n, d, 99, 99);
+      if (!f) return null;
+      var r = frvRange([f.value]);
+      if (r.hi > 10) return null;
+      var unitW = (FRV_X1 - FRV_X0) / r.hi, strip = frvStrip(f.n, f.d, FRV_X0, unitW, r.hi), axisY = 84, x = FRV_X0 + f.value * unitW;
+      var aria = __alloAriaFill(__alloT('stem.fractions.frv_conv_aria', 'A bar cut into {d} equal parts per whole with {n} shaded, above a number line marked in tenths. The bar ends at {dec}.'), { d: f.d, n: f.n, dec: decLabel });
+      return h(React.Fragment, null,
+        frvFrame('converter', aria, 118, [
+          frvStripEls('cv', strip, 30, 26, frvT.r, unitW),
+          h('line', { key: 'drop', x1: x, y1: 56, x2: x, y2: axisY, stroke: frvT.r, strokeWidth: 2.5, strokeDasharray: '5 3' }),
+          frvAxisEls('cx', 0, r.hi, axisY, { perWhole: 10, half: true, decimal: true }),
+          frvMarkerEls('cv-pt', x, axisY, frvT.r, null),
+          h('text', { key: 'dl', x: x, y: 20, textAnchor: frvAnchor(x), fontSize: 14, fontWeight: 800, fill: frvT.ink }, f.n + '/' + f.d + ' ' + decLabel)
+        ]),
+        !strip.drawable && frvTooMany());
     };
 
     // ═══════════════════════════════════════════════════════════════
@@ -4692,6 +5111,9 @@ window.StemLab = window.StemLab || {
               : dec > 0.5 ? 'More than one half' : 'Less than one half';
       var denId = 'fraction-practice-denominator';
       var numId = 'fraction-practice-numerator';
+      // An open "how many pieces are filled?" challenge asks for pn: keep the numerals off the screen until it is checked.
+      var idOpen = !!(challenge && !challenge.answered && challenge.type === 'identify');
+      var idHide = function(v) { return idOpen ? '?' : v; };
       return h('section', {
         className: 'fraction-lab-practice-grid',
         'aria-labelledby': 'fraction-practice-title',
@@ -4705,7 +5127,7 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'fraction-lab-toolbar' },
               h('div', null,
                 h('div', { className: 'fraction-lab-kicker' }, 'Live fraction model'),
-                h('h4', { id: 'fraction-practice-title', className: 'text-lg font-black text-rose-900 leading-tight m-0' }, pn + '/' + pd + ' of the whole')
+                h('h4', { id: 'fraction-practice-title', className: 'text-lg font-black text-rose-900 leading-tight m-0' }, idOpen ? __alloT('stem.fractions.frv_identify_title', 'Count the shaded parts') : pn + '/' + pd + ' of the whole')
               ),
               h('div', { className: 'fraction-lab-mode-toggle', role: 'group', 'aria-label': __alloT('stem.fractions.a11y_visual_model', 'Visual model') },
                 ['pie', 'bar'].map(function(m) {
@@ -4724,7 +5146,7 @@ window.StemLab = window.StemLab || {
               'aria-label': 'Visual model showing ' + pn + ' of ' + pd + ' equal parts selected'
             },
               mode === 'pie'
-                ? drawPie(pn, pd, 260, null)
+                ? drawPie(pn, pd, 260, null, idOpen ? { unlabeled: true } : undefined)
                 : h('div', { style: { width: '100%', maxWidth: 460 } }, drawBar(pn, pd, null))
             ),
             h('div', {
@@ -4745,6 +5167,7 @@ window.StemLab = window.StemLab || {
                 }, h('span', { className: 'sr-only' }, (i + 1) + ' of ' + pd));
               })
             ),
+            renderFrvBuildLine(pn, pd, idOpen),
             h('p', { className: 'text-sm text-slate-600 mt-2 mb-0' },
               __alloT('stem.fractions.strip_instructions', 'Select a strip section to fill that many parts. You can also use the sliders or number fields. With a keyboard, Tab to a section and press Enter or Space.')
             )
@@ -4778,7 +5201,7 @@ window.StemLab = window.StemLab || {
                   'aria-valuetext': pn + ' of ' + pd + ' parts filled',
                   onChange: function(e) { sfxClick(); upd({ pieces: { denominator: pd, numerator: parseInt(e.target.value, 10) } }); }
                 }),
-                h('output', { htmlFor: numId, className: 'fraction-lab-value-chip' }, pn)
+                h('output', { htmlFor: numId, className: 'fraction-lab-value-chip' }, idHide(pn))
               )
             )
           ),
@@ -4786,18 +5209,18 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'fraction-lab-kicker' }, 'What it means'),
             h('div', { className: 'flex items-center justify-center gap-3 mt-2' },
               h('div', { className: 'inline-flex flex-col items-center' },
-                h('span', { className: 'text-4xl font-black text-rose-700 border-b-4 border-rose-400 px-5 pb-1 leading-none' }, pn),
+                h('span', { className: 'text-4xl font-black text-rose-700 border-b-4 border-rose-400 px-5 pb-1 leading-none' }, idHide(pn)),
                 h('span', { className: 'text-4xl font-black text-rose-700 px-5 pt-1 leading-none' }, pd)
               )
             ),
             h('div', { className: 'fraction-lab-summary-grid' },
-              h('div', { className: 'fraction-lab-summary-tile' }, h('span', null, 'Percent'), h('b', null, fractionMeasure(pct, 3) + '%')),
-              h('div', { className: 'fraction-lab-summary-tile' }, h('span', null, 'Decimal'), h('b', null, fractionMeasure(dec, 3))),
-              h('div', { className: 'fraction-lab-summary-tile' }, h('span', null, 'Simplify'), h('b', null, isSimplified ? 'Ready' : pSimp[0] + '/' + pSimp[1]))
+              h('div', { className: 'fraction-lab-summary-tile' }, h('span', null, 'Percent'), h('b', null, idHide(fractionMeasure(pct, 3) + '%'))),
+              h('div', { className: 'fraction-lab-summary-tile' }, h('span', null, 'Decimal'), h('b', null, idHide(fractionMeasure(dec, 3)))),
+              h('div', { className: 'fraction-lab-summary-tile' }, h('span', null, 'Simplify'), h('b', null, idHide(isSimplified ? 'Ready' : pSimp[0] + '/' + pSimp[1])))
             ),
-            h('p', { className: 'text-sm font-bold text-slate-700 text-center mt-3 mb-0' }, relation),
-            pn > pd && h('p', { className: 'text-xs font-bold text-orange-700 text-center mt-1 mb-0' }, 'Mixed number: ' + toMixed(pn, pd)),
-            pn === pd && h('p', { className: 'text-xs font-bold text-emerald-700 text-center mt-1 mb-0' }, __alloT('stem.fractions.1_whole', '= 1 whole! \uD83C\uDF89'))
+            h('p', { className: 'text-sm font-bold text-slate-700 text-center mt-3 mb-0' }, idOpen ? __alloT('stem.fractions.frv_identify_wait', 'Check your answer to see the numbers.') : relation),
+            !idOpen && pn > pd && h('p', { className: 'text-xs font-bold text-orange-700 text-center mt-1 mb-0' }, 'Mixed number: ' + toMixed(pn, pd)),
+            !idOpen && pn === pd && h('p', { className: 'text-xs font-bold text-emerald-700 text-center mt-1 mb-0' }, __alloT('stem.fractions.1_whole', '= 1 whole! \uD83C\uDF89'))
           ),
           h('div', { className: 'fraction-lab-control-card' },
             h('div', { className: 'fraction-lab-kicker' }, 'Quick fractions'),
@@ -4876,17 +5299,19 @@ window.StemLab = window.StemLab || {
                     style: { backgroundColor: '#ffffff', color: '#0f172a' }, className: 'w-14 text-center text-xl font-bold outline-none focus:ring-2 focus:ring-blue-400'
                   })
                 ),
-                h('div', { className: 'text-left ml-2' },
+                h('div', { className: 'text-left ml-2', 'data-frv-readouts': pending ? 'hidden' : 'shown' },
+                  pending ? h('p', { className: 'text-xs text-slate-600' }, __alloT('stem.fractions.frv_compare_readouts_wait', 'Decimal and percent show after you answer.')) : h(React.Fragment, null,
                   h('p', { className: 'text-lg font-bold text-slate-600' }, fractionMeasure(frac.val * 100, 3, true) + '%'),
                   h('p', { className: 'text-xs text-slate-600' }, fractionMeasure(frac.val, 3, true)),
                   (frac.sn !== frac.n || frac.sd !== frac.d) && h('p', { className: 'text-xs text-slate-600' }, '\u2192 ' + frac.sn + '/' + frac.sd),
-                  frac.n > frac.d && h('p', { className: 'text-xs font-bold text-orange-700' }, '\uD83D\uDCE6 ' + toMixed(frac.n, frac.d))
+                  frac.n > frac.d && h('p', { className: 'text-xs font-bold text-orange-700' }, '\uD83D\uDCE6 ' + toMixed(frac.n, frac.d)))
                 )
               ),
               compareWholes(frac)
             );
           })
         ),
+        renderFrvSameWhole(pending),
         // View mode toggle
         h('div', { className: 'flex justify-end gap-1' },
           ['bar', 'pie'].map(function(m) {
@@ -4912,8 +5337,9 @@ window.StemLab = window.StemLab || {
               })(),
               h('line', { x1: 50, y1: 65, x2: 590, y2: 65, stroke: '#475569', strokeWidth: 2.4, strokeLinecap: 'round' }),
               (function() { var step = Math.max(1, Math.ceil((nlMax - nlMin) / 12)), ticks = []; for(var i = nlMin; i <= nlMax; i += step) ticks.push(i); if(ticks[ticks.length-1] !== nlMax) ticks.push(nlMax);
-                return ticks.map(function(value) { var x = 50 + (value - nlMin) * 540 / (nlMax - nlMin); return h('g', { key: value }, h('line', { x1:x, y1:59, x2:x, y2:73, stroke:'#475569', strokeWidth:2 }), h('text', { x:x, y:90, textAnchor:'middle', fill:'#334155', fontSize:22 }, value)); }); })(),
-              [{ value:val1, label:'A: '+num1+'/'+den1, color:'#1d4ed8', y:30 }, { value:val2, label:'B: '+num2+'/'+den2, color:'#b91c1c', y:126 }].map(function(point, index) { var x = 50 + (point.value - nlMin) * 540 / (nlMax - nlMin); return h('g', { key:index },
+                return ticks.map(function(value) { var x = 50 + (value - nlMin) * 540 / (nlMax - nlMin); return h('g', { key: value }, h('line', { x1:x, y1:59, x2:x, y2:73, stroke:'#475569', strokeWidth:2 }), h('text', { x:x, y:92, textAnchor:'middle', fill:'#334155', fontSize:24 }, value)); }); })(),
+              (nlMax - nlMin) <= 4 && (function() { var halves = []; for (var hv = nlMin; hv < nlMax; hv++) { var hx = 50 + (hv + 0.5 - nlMin) * 540 / (nlMax - nlMin); var crowded = !pending && [val1, val2].some(function(v) { return Math.abs(50 + (v - nlMin) * 540 / (nlMax - nlMin) - hx) < 34; }); halves.push(h('g', { key: 'half' + hv, 'data-compare-half': true }, h('line', { x1: hx, y1: 59, x2: hx, y2: 71, stroke: '#475569', strokeWidth: 2 }), !crowded && h('text', { x: hx, y: 92, textAnchor: 'middle', fill: '#334155', fontSize: 24 }, (2 * hv + 1) + '/2'))); } return halves; })(),
+              !pending && [{ value:val1, label:'A: '+num1+'/'+den1, color:'#1d4ed8', y:30 }, { value:val2, label:'B: '+num2+'/'+den2, color:'#b91c1c', y:126 }].map(function(point, index) { var x = 50 + (point.value - nlMin) * 540 / (nlMax - nlMin); return h('g', { key:index },
                 !isContrast && h('line', { x1:x, y1:65, x2:x, y2:index ? 108 : 35, stroke:point.color, strokeWidth:6, strokeOpacity:0.14, strokeLinecap:'round' }),
                 h('line', { x1:x, y1:65, x2:x, y2:index ? 108 : 35, stroke:point.color, strokeWidth:2.2, strokeDasharray:index ? '3 2' : undefined }),
                 !isContrast && h('circle', { className:'frac-beacon-pulse', cx:x, cy:65, r:13, fill:point.color, fillOpacity:0.18 }),
@@ -5154,16 +5580,17 @@ window.StemLab = window.StemLab || {
         var model=quantityModel;
         if(opMode==='mul') {
           var unit=100, margin=12, width=model.columns/den2*unit, height=model.rows/den1*unit, cells=[];
-          for(var row=0;row<model.rows;row++)for(var column=0;column<model.columns;column++)cells.push(h('rect',{key:row+'-'+column,'data-product-piece':row<num1&&column<num2?'selected':'unselected',x:margin+column/den2*unit,y:margin+row/den1*unit,width:unit/den2,height:unit/den1,fill:row<num1&&column<num2?opAccent:opSurface,stroke:row<num1&&column<num2?opSurface:opBorder,strokeWidth:.8}));
+          for(var row=0;row<model.rows;row++)for(var column=0;column<model.columns;column++)cells.push(h('rect',{key:row+'-'+column,'data-product-piece':row<num1&&column<num2?'selected':'unselected','data-product-band':frvProductBand(row,column,num1,den1,num2,den2),x:margin+column/den2*unit,y:margin+row/den1*unit,width:unit/den2,height:unit/den1,fill:{both:opAccent,a:'url(#frv-mul-a)',b:'url(#frv-mul-b)',none:opSurface}[frvProductBand(row,column,num1,den1,num2,den2)],stroke:row<num1&&column<num2?opSurface:opBorder,strokeWidth:.8}));
           return h('section',{'data-fraction-product-model':true,style:opCard},
             h('h3',{style:{fontSize:16,fontWeight:800,margin:'0 0 8px'}},__alloT('stem.fractions.quantity_product_title','Multiplication: an area made from fractional pieces')),
             h('p',{style:{fontSize:14}},__alloT('stem.fractions.quantity_product_dimensions','Rectangle height A and width B: ')+num1+'/'+den1+' × '+num2+'/'+den2),
             h('figure',{style:{margin:'12px 0'}},
-              h('svg',{viewBox:'0 0 '+(width+margin*2)+' '+(height+margin*2),'aria-hidden':'true',focusable:'false',style:{display:'block',width:'100%',maxWidth:520,height:'auto',maxHeight:320,margin:'0 auto'}},cells,
+              h('svg',{viewBox:'0 0 '+(width+margin*2)+' '+(height+margin*2),'aria-hidden':'true',focusable:'false',style:{display:'block',width:'100%',maxWidth:520,height:'auto',maxHeight:320,margin:'0 auto'}},frvMulDefs(opSurface),cells,frvMulBrackets(margin,unit,num1,den1,num2,den2),
                 h('rect',{'data-product-unit':true,x:margin,y:margin,width:unit,height:unit,fill:'none',stroke:opInk,strokeWidth:3,strokeDasharray:'8 5',vectorEffect:'non-scaling-stroke'})
               ),
               h('figcaption',{style:{fontSize:13,marginTop:10}},__alloT('stem.fractions.quantity_product_unit','The dashed square is 1 square unit. Each small rectangle is '),'1/'+model.cellDenominator,__alloT('stem.fractions.quantity_square_unit_suffix',' of a square unit. The shaded rectangle can extend beyond one whole.'))
             ),
+            frvMulLegend(num1,den1,num2,den2,opAccent,opSurface,opInk),
             h('p',{'data-product-piece-count':model.selectedCells,style:{fontSize:15,fontWeight:700}},model.selectedCells+' × 1/'+model.cellDenominator+' = '+fractionText(model.result)),
             h('p',{style:{fontSize:13,marginTop:8}},model.selectedCells===0?__alloT('stem.fractions.quantity_zero_product','One side length is zero, so no area is shaded.'):__alloT('stem.fractions.quantity_count_product','Count the selected rows times the selected columns. Multiplying the denominators tells you the size of each small piece.')),
             h('p',{style:{fontSize:13,marginTop:8}},magnitudeReason())
@@ -5190,6 +5617,7 @@ window.StemLab = window.StemLab || {
           h('div',{style:{display:'flex',flexWrap:'wrap',gap:8,margin:'12px 0'}},
             [[__alloT('stem.fractions.quantity_start_grouping','Start grouping'),0,step===0],[__alloT('stem.fractions.quantity_previous_group','Previous group'),step-1,step===0],[__alloT('stem.fractions.quantity_next_group','Next group'),step+1,step===model.groupSteps],[__alloT('stem.fractions.quantity_show_groups','Show all groups'),model.groupSteps,step===model.groupSteps]].map(function(button){return h('button',{key:button[0],type:'button',disabled:button[2],onClick:function(){setStep(button[1]);},style:Object.assign({},opButton,{opacity:button[2]?.55:1})},button[0]);})
           ),
+          renderFrvDivision(model,step,num1+'/'+den1,groupSize),
           h('div',{'data-division-progress':step,role:'status','aria-live':'polite','aria-atomic':true,style:{fontSize:14,fontWeight:700,margin:'10px 0'}},
             __alloT('stem.fractions.quantity_full_groups','Full groups counted: ')+fullShown+'. '+(partialShown?__alloT('stem.fractions.quantity_partial_added','The partial group is included. '):'')+__alloT('stem.fractions.quantity_amount_remaining','Amount still ungrouped: ')+fractionText(unused)+'.'),
           h('div',{style:{display:'flex',flexWrap:'wrap',gap:12}},
@@ -5278,6 +5706,7 @@ window.StemLab = window.StemLab || {
             }, op[1]);
           })
         ),
+        !signedFractions && operationReady && (opMode === 'add' || opMode === 'sub') && renderFrvJoin(opMode, num1, den1, num2, den2),
         signedFractions && operationReady && h('fieldset', { className: 'bg-violet-50 border border-violet-200 rounded-xl p-3' },
           h('legend', { className: 'px-1 text-xs font-black text-violet-800' }, 'Sign Detective: predict the result'),
           opUndefined ? h('p', { role: 'status', className: 'text-xs text-red-700' }, 'The second fraction is zero, so division is undefined and has no sign.') : h(React.Fragment, null,
@@ -5341,7 +5770,7 @@ window.StemLab = window.StemLab || {
           ),
           // Result bar
           h('div', { className: 'mt-3 flex justify-center' },
-            opUndefined || !operationReveal ? null : drawResultBars(opSimplified[0], opSimplified[1], '#22c55e')
+            opUndefined || !operationReveal || (!signedFractions && (opMode === 'add' || opMode === 'sub') && frvJoinModel(opMode, num1, den1, num2, den2).ok) ? null : drawResultBars(opSimplified[0], opSimplified[1], '#22c55e')
           )
         ),
         renderSignedOperationNumberLine()
@@ -5376,6 +5805,7 @@ window.StemLab = window.StemLab || {
             );
           })
         ),
+        renderFrvRecut(),
         // Equiv chains
         h('div', { className: 'bg-white rounded-xl border-2 border-orange-200 p-4' },
           h('p', { className: 'text-[0.6875rem] font-bold text-orange-700 uppercase tracking-wider mb-2' }, '\uD83D\uDD17 Equivalent Fractions for ' + s1[0] + '/' + s1[1]),
@@ -5497,7 +5927,7 @@ window.StemLab = window.StemLab || {
             // Visual bar
             h('div', { className: 'p-2 bg-white rounded-lg' },
               h('span', { className: 'text-xs font-bold text-slate-600 block mb-1' }, __alloT('stem.fractions.visual', 'Visual')),
-              h('div', { className: 'h-6 bg-slate-200 rounded-full overflow-hidden' },
+              renderFrvConverter(convNum, convDen, fractionMeasure(cDec, 3, true)) || h('div', { className: 'h-6 bg-slate-200 rounded-full overflow-hidden' },
                 h('div', { 
                   style: { width: Math.min(cPct, 100) + '%', backgroundColor: '#0f766e', transition: 'width 0.3s' },
                   className: 'h-full rounded-full flex items-center justify-center'
@@ -13921,7 +14351,7 @@ window.StemLab = window.StemLab || {
           + ((sp[0] !== s.n || sp[1] !== s.d) ? ' = ' + sp[0] + '/' + sp[1] : '')
           + (scaled ? ' = ' + scaled.n + '/' + scaled.d : '')
           + ' (' + dec.toFixed(2) + ')';
-        return h('div', { key: s.id, className: 'flex items-center gap-2 p-1 rounded-lg ' + (isEq ? 'ring-2 ring-emerald-400 bg-emerald-50/40' : '') },
+        return h('div', { key: s.id, className: 'flex flex-wrap items-center gap-2 p-1 rounded-lg ' + (isEq ? 'ring-2 ring-emerald-400 bg-emerald-50/40' : '') },
           h('div', { className: 'flex items-center gap-1', style: { flex: '0 0 auto' } },
             h('input', { type: 'number', min: 0, max: MAX_NUM, value: s.n, 'aria-label': __alloAriaFill(tr('stem.fractions.a11y_strip_num', 'Strip {idx} numerator'), { idx: i + 1 }),
               onChange: function(e) { setStrip(s.id, { n: clampN(e.target.value) }); },
@@ -13933,11 +14363,11 @@ window.StemLab = window.StemLab || {
             h('button', { type: 'button', onClick: function() { removeStrip(s.id); }, 'aria-label': __alloAriaFill(tr('stem.fractions.a11y_remove_strip', 'Remove {n} over {d} strip'), { n: s.n, d: s.d }), title: __alloT('stem.fractions.remove_4', 'Remove'),
               className: 'transition-colors motion-reduce:transition-none ml-0.5 px-1.5 py-0.5 rounded text-rose-700 hover:bg-rose-100 text-sm font-bold' }, '×')
           ),
-          h('div', { style: { position: 'relative', flex: '0 0 auto', width: BAR_W } },
+          h('div', { style: { position: 'relative', flex: '0 1 auto', width: BAR_W, maxWidth: '100%' } },
             drawBar(Math.min(s.n, s.d), s.d, color),
             gridOverlay()
           ),
-          stripLabels && h('div', { className: 'text-xs font-mono whitespace-nowrap ' + (isEq ? 'text-emerald-700 font-bold' : 'text-slate-700'), style: { flex: '1 1 auto', minWidth: 80 } },
+          stripLabels && h('div', { className: 'text-xs font-mono break-words ' + (isEq ? 'text-emerald-700 font-bold' : 'text-slate-700'), style: { flex: '1 1 auto', minWidth: 80 } },
             labelText,
             improper ? h('span', { className: 'ml-1 px-1 rounded bg-amber-100 text-amber-800 text-[0.625rem] font-bold' }, __alloT('stem.fractions.1_whole_2', '> 1 whole')) : null,
             isEq ? h('span', { className: 'ml-1 px-1 rounded bg-emerald-100 text-emerald-800 text-[0.625rem] font-bold' }, __alloT('stem.fractions.equivalent', '= equivalent')) : null
@@ -13970,6 +14400,7 @@ window.StemLab = window.StemLab || {
         strips.length === 0
           ? h('div', { className: 'bg-white rounded-xl border-2 border-dashed border-slate-200 p-6 text-center text-slate-500 text-sm' }, __alloT('stem.fractions.no_strips_yet_add_one_above_or_tap_exa', 'No strips yet. Add one above, or tap Example to watch equivalent fractions line up.'))
           : h('div', { role: 'group', 'aria-label': __alloT('stem.fractions.fraction_comparison_strips', 'Fraction comparison strips'), className: 'bg-white rounded-xl border-2 border-indigo-100 p-3 space-y-2 overflow-x-auto' }, rows),
+        strips.length > 0 && renderFrvStripsLine(strips, STRIP_COLORS),
         (stripGrid && lcd > MAX_GRID_LCD) && h('div', { className: 'bg-amber-50 border border-amber-200 rounded-lg p-2 text-[0.6875rem] text-amber-800' },
           'The common denominator (' + lcd + ') is too large to draw a clean grid. Try denominators that share factors, or compare fewer strips.'),
         hasDiffDenomEquiv && h('div', { className: 'bg-violet-50 border border-violet-200 rounded-lg p-2 text-[0.6875rem] text-violet-800' },

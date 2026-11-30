@@ -938,8 +938,8 @@ describe('Wave 1B — Pluggable extraAdapters & extraCss hook (combined Wave 1B 
     t.button('See my results').click();
 
     // Sealed QR unlocks cleanly and preserves extra adapter activity title
-    t.q('[data-teacher-confer] [data-qr-toggle]').click();
-    const code = t.q('[data-teacher-confer] [data-qr-code]').textContent.trim();
+    // 2026-11-29: the QR code is drawn at once on the student's done card, outside the teacher's fold.
+    const code = t.q('[data-qr-code]').textContent.trim();
     const dec = Q.unsealResult(code, kp.secretKey);
     expect(dec.ok).toBe(true);
     expect(dec.result.learnerName).toBe('Aria Lin');

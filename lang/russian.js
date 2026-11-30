@@ -22189,7 +22189,7 @@
       "confirm": "Начать поэтапную транскрипцию",
       "select_audio_label": "Выбрать аудиофайл"
     },
-    "student_entry_pick": "modals.student_entry_sub",
+    "student_entry_pick": "Введите кодовое имя класса или псевдоним, чтобы начать.",
     "submit_change_codename": "Изменить",
     "submit_error": "Сейчас не удалось отправить вашу работу. Пожалуйста, попробуйте ещё раз.",
     "submit_pick_codename": "Выбери кодовое имя",
@@ -22331,7 +22331,7 @@
     "warning": "Не используйте ваше настоящее имя.",
     "start": "Начать новое приключение",
     "load": "Загрузить сохранённый файл",
-    "start_plain": "entry.start"
+    "start_plain": "Начать новое приключение"
   },
   "codenames": {
     "adjectives": [

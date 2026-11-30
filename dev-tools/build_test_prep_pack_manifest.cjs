@@ -111,6 +111,27 @@ const allowedVisibility = new Set(['public', 'preview', 'internal']);
 const allowedPipelineFamilies = new Set(['eppp-native-preview', 'praxis-legacy', 'ap-native']);
 const manifestOnly = process.argv.includes('--manifest-only');
 
+// USAGE
+//   node dev-tools/build_test_prep_pack_manifest.cjs --manifest-only
+//       Recompute pack_manifest.json (and its deploy copy) from the bank files as they are.
+//       Writes nothing else. Use this after editing a bank.
+//   node dev-tools/build_test_prep_pack_manifest.cjs
+//       FULL REBUILD, IN PLACE: re-runs every bank builder and polish step over test_prep/.
+//       A release step, not a check. It overwrites uncommitted bank edits.
+// There is no check mode. Until 2026-11-29 an unrecognised flag such as --check was ignored
+// and the full rebuild ran, so asking "is the manifest current?" rewrote 14 bank files.
+const knownFlags = new Set(['--manifest-only']);
+const unknownFlags = process.argv.slice(2).filter((argument) => !knownFlags.has(argument));
+if (unknownFlags.length) {
+  process.stderr.write(
+    '[test-prep manifest] Unknown argument: ' + unknownFlags.join(' ') + '\n'
+    + '  --manifest-only   recompute pack_manifest.json from the current bank files (safe)\n'
+    + '  (no argument)     FULL in-place rebuild of every bank; there is no check mode\n'
+    + 'Nothing was run.\n',
+  );
+  process.exit(2);
+}
+
 function fail(message) {
   throw new Error('[test-prep manifest] ' + message);
 }
@@ -402,11 +423,28 @@ function buildManifest(options) {
 }
 
 let manifest;
+let rebuildFinished = false;
 if (manifestOnly) {
   // Release recovery path: rebuild descriptors and deploy mirrors from the
   // already-reviewed pack bytes without invoking any content generator.
   manifest = buildManifest();
 } else {
+  // The builders below write bare output into test_prep/ and the polish steps after them put
+  // the reviewed detail back. If anything between throws, put every changed file back from its
+  // mirror copy instead of leaving half-built banks on disk (see test_prep_rebuild_rollback.cjs).
+  const rebuildRollback = require('./test_prep_rebuild_rollback.cjs');
+  const rebuildSnapshot = rebuildRollback.snapshotBankFiles([
+    { label: 'test_prep', dir: path.dirname(manifestPath) },
+    { label: 'desktop/web-app/public/test_prep', dir: path.dirname(deployManifestPath) },
+  ]);
+  process.on('exit', () => {
+    if (rebuildFinished) return;
+    try {
+      process.stderr.write(rebuildRollback.describeRestore(rebuildRollback.restoreAfterFailedRebuild(rebuildSnapshot)) + '\n');
+    } catch (restoreError) {
+      process.stderr.write('[test-prep rebuild] stopped before finishing AND the automatic restore failed: ' + restoreError.message + '\n');
+    }
+  });
   if (!fs.existsSync(epppPartOnePackBuildPath) || !fs.existsSync(epppNativeQaScriptPath)) fail('EPPP Part 1 pack/QA builder is missing.');
   if (!fs.existsSync(apBiologyBuildPath) || !fs.existsSync(apBiologyQaScriptPath)) fail('AP Biology foundation pilot builder/QA generator is missing.');
   if (!fs.existsSync(apChemistryBuildPath) || !fs.existsSync(apChemistryQaScriptPath)) fail('AP Chemistry foundation pilot builder/QA generator is missing.');
@@ -684,6 +722,7 @@ if (manifestOnly) {
     execFileSync(process.execPath, [lsatQaScriptPath], { cwd: root, stdio: 'inherit' });
   }
   manifest = buildManifest();
+  rebuildFinished = true;
 }
 process.stdout.write(
   'Built test_prep/pack_manifest.json with ' + manifest.entries.length +

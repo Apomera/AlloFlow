@@ -98,7 +98,11 @@
       form: 'Form A',
       timeLimitMin: '',
       teacherCode: '',
-      allowReadAloudInCheck: false,
+      // 2026-11-29: on unless the teacher turns it off, so a check measures the life skill and not reading.
+      allowReadAloudInCheck: true,
+      // Community & Emergency Signs: reading the sign is the skill, so sign questions are read aloud only when the
+      // teacher turned the box on by hand while signs were in the file. The default never sets this.
+      readSignsAloudInCheck: false,
       itemsByActivity: texts,
       mixedDomains: builder.mixedDefaultBlocks().map(function (b) { return b.activity; }),
       homeLanguages: [],
@@ -113,9 +117,38 @@
     };
   }
 
+  // Saved choices carry READ_ALOUD_RULE. Choices saved before 2026-11-29 do not, and their Read aloud "off" was
+  // only the old default, so it is not taken as the teacher's choice: those teachers get the new default once.
+  var READ_ALOUD_RULE = 2;
+  var READ_ALOUD_HINT = 'On unless you turn it off, so the check measures the life skill and not reading. Results show when a student used it.';
+  var READ_ALOUD_SIGNS_HINT = 'Off for Community & Emergency Signs unless you turn it on, because reading the sign is the skill. Turn it on only for a student who needs signs read aloud.';
+  function signsOnly() { return state.activity === 'life_signs'; }
+  function signsInMix() { return state.activity === 'mixed' && state.mixedDomains.indexOf('life_signs') >= 0; }
+  // What the builder is given. false = no Read aloud in the check. undefined = Read aloud is there, but a sign
+  // question stays silent (the builder never reads a sign aloud without true). true = every question can be read
+  // aloud, signs too, and the file is labeled as a read-aloud accommodation. In a signs check the box is the choice
+  // to read signs aloud; in a mix that choice is the second box, which shows only then.
+  function readAloudForBuild() {
+    if (signsOnly()) return state.readSignsAloudInCheck ? true : false;
+    if (!state.allowReadAloudInCheck) return false;
+    return signsInMix() && state.readSignsAloudInCheck ? true : undefined;
+  }
+  function readAloudSummary(cfg) {
+    var signsIn = cfg.activity === 'life_signs' || (Array.isArray(cfg.blocks) && cfg.blocks.some(function (b) { return b && b.activity === 'life_signs'; }));
+    if (cfg.allowReadAloudInCheck === true) return 'On, and signs are read aloud too. Results show when it was used.';
+    if (cfg.allowReadAloudInCheck === false) return cfg.activity === 'life_signs' ? 'Off. Reading the sign is the skill.' : 'Off';
+    return signsIn ? 'On, but not for the sign question. Results show when it was used.' : 'On. Students can press Read aloud. Results show when it was used.';
+  }
+  function drawReadAloudOption() {
+    if ($('f-check-read-aloud')) $('f-check-read-aloud').checked = signsOnly() ? !!state.readSignsAloudInCheck : !!state.allowReadAloudInCheck;
+    setText('check-read-aloud-hint', signsOnly() ? READ_ALOUD_SIGNS_HINT : READ_ALOUD_HINT);
+    if ($('check-read-signs-field')) $('check-read-signs-field').hidden = !(signsInMix() && state.allowReadAloudInCheck);
+    if ($('f-check-read-signs')) $('f-check-read-signs').checked = !!state.readSignsAloudInCheck;
+  }
+
   function remember() {
     try {
-      var toSave = Object.assign({}, state, { teacherCode: '' });
+      var toSave = Object.assign({}, state, { teacherCode: '', readAloudRule: READ_ALOUD_RULE });
       localStorage.setItem(STORE_KEY, JSON.stringify(toSave));
     } catch (_) {}
   }
@@ -172,7 +205,14 @@
       base.adaptiveScaffold = !!parsed.adaptiveScaffold;
       if (typeof parsed.form === 'string') base.form = parsed.form;
       if (parsed.timeLimitMin != null) base.timeLimitMin = String(parsed.timeLimitMin);
-      base.allowReadAloudInCheck = !!parsed.allowReadAloudInCheck;
+      if (parsed.readAloudRule === READ_ALOUD_RULE) {
+        base.allowReadAloudInCheck = parsed.allowReadAloudInCheck !== false;
+        base.readSignsAloudInCheck = parsed.readSignsAloudInCheck === true;
+      } else {
+        // Before 2026-11-29 a stored true was a box the teacher turned on by hand (it read signs aloud too): kept.
+        base.allowReadAloudInCheck = true;
+        base.readSignsAloudInCheck = parsed.allowReadAloudInCheck === true;
+      }
       if (parsed.itemsByActivity && typeof parsed.itemsByActivity === 'object') {
         builder.ACTIVITIES.forEach(function (act) {
           if (typeof parsed.itemsByActivity[act] === 'string' && parsed.itemsByActivity[act].trim()) {
@@ -254,7 +294,7 @@
     $('f-check-form').value = state.form || 'Form A';
     $('f-check-time').value = state.timeLimitMin || '';
     $('f-check-code').value = state.teacherCode || '';
-    if ($('f-check-read-aloud')) $('f-check-read-aloud').checked = !!state.allowReadAloudInCheck;
+    drawReadAloudOption();
     setText('step-1-problem', '');
   }
 
@@ -352,7 +392,7 @@
     }
     var qrKey = String(state.qrPublicKey || '').trim();
     if (qrKey && window.AlloPacketQrCrypto && !window.AlloPacketQrCrypto.parsePublicKey(qrKey)) {
-      return 'The Sealed QR public key should start with AFPK1. Leave it blank or paste the key from Sealed QR setup.';
+      return 'That Sealed QR key is not valid. Leave it blank, or turn on Show QR code at end in the last step and pick a QR password.';
     }
     var code = String(state.teacherCode || '').trim();
     if (state.mode === 'probe' && code && (code.length < 4 || code.length > 64)) {
@@ -373,7 +413,7 @@
       form: state.form || 'Form A',
       timeLimitS: state.mode === 'probe' && isFinite(timeMin) && timeMin > 0 ? Math.round(timeMin * 60) : null,
       teacherCode: state.mode === 'probe' ? String(state.teacherCode || '').trim() : '',
-      allowReadAloudInCheck: Boolean(state.allowReadAloudInCheck),
+      allowReadAloudInCheck: readAloudForBuild(),
       homeLanguages: state.homeLanguages.slice(),
       bilingualGlossary: parseGlossaryText(state.glossaryText),
       stationMode: !!state.stationMode,
@@ -1516,7 +1556,7 @@
   }
 
   function downloadLifeSkillsClassroomBundle() {
-    if (!built || !builtCfg || builtCfg.allowReadAloudInCheck !== Boolean(state.allowReadAloudInCheck)) buildNow();
+    if (!built || !builtCfg || builtCfg.allowReadAloudInCheck !== readAloudForBuild()) buildNow();
     if (!built || !built.html || !builtCfg) {
       announce('Build a life skills packet first to download a classroom bundle.');
       return Promise.resolve(false);
@@ -1612,6 +1652,7 @@
         : (builder.ADAPTERS[result.activity] ? builder.ADAPTERS[result.activity].title : result.activity);
       var modeLabel = result.mode === 'probe' ? 'Check mode (one try)' : 'Practice mode (feedback and retry)';
       setText('summary-facts', result.name + ' (' + fileSize(result.bytes) + ') \u2014 ' + actTitle + ', ' + result.itemCount + ' items, ' + modeLabel + '.');
+      sizeWarning(result.bytes);
       setText('making-said', 'The file is ready: ' + result.name);
 
       var rows = $('summary-rows');
@@ -1623,7 +1664,7 @@
       addRow('Domain', actTitle);
       addRow('Scenarios', String(result.itemCount));
       addRow('Mode', modeLabel);
-      if (result.mode === 'probe') addRow('Read aloud (Check)', cfg.allowReadAloudInCheck ? 'Allowed (IEP accommodation recorded in results)' : 'Off');
+      if (result.mode === 'probe') addRow('Read aloud (Check)', readAloudSummary(cfg));
       if (result.mode !== 'probe') addRow('Adaptive scaffolding', cfg.adaptiveScaffold ? 'On (hint card, reinforcement, Stretch Challenge)' : 'Off');
       addRow('File size', fileSize(result.bytes));
       addRow('Home languages', cfg.homeLanguages.length ? cfg.homeLanguages.join(', ') : 'English only');
@@ -1644,12 +1685,41 @@
       drawBatch();
     } catch (err) {
       $('making').hidden = true;
-      $('build-problem').hidden = false;
-      setText('build-problem-text', (err && err.message) || 'Could not build the packet.');
+      buildProblem(err);
     }
   }
 
+  // Step 3 helpers shared with the other newer makers (packets_handoff.js): a plain message when the file cannot be
+  // made or saved, the same large-file warning the older makers show, and the "Show QR code at end" switch. The
+  // switch fills the Sealed QR box in step 2 and the box is what goes into the file, so the two cannot disagree.
+  var CANNOT_SAVE_SAID = 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.';
+  function buildProblem(err, said) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.showBuildProblem === 'function') { ho.showBuildProblem(document, err, said); return; }
+    if ($('build-problem')) $('build-problem').hidden = false;
+    if ($('build-problem-text')) $('build-problem-text').textContent = said || 'The file could not be made. Press Try again.';
+  }
+  function sizeWarning(bytes) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.showSizeWarning === 'function') ho.showSizeWarning(document, bytes);
+  }
+  function syncQrSwitch() {
+    var ho = window.AlloPacketHandoff;
+    if (!ho || ho.QR_SWITCH_LINKS_BOX !== true || typeof ho.mountStep3AutoQrToggle !== 'function' || !$('batch') || !$('f-qr-key')) return;
+    var sw = ho.mountStep3AutoQrToggle($('batch'), {
+      qrCrypto: window.AlloPacketQrCrypto,
+      input: $('f-qr-key'),
+      onChange: function () { if (step === 3) buildNow(); },
+    });
+    if (sw && typeof sw.sync === 'function') sw.sync(String((state && state.qrPublicKey) || ''));
+  }
+
   function downloadBlob(blob, filename) {
+    var ho = window.AlloPacketHandoff;
+    if (ho && typeof ho.startDownload === 'function') {
+      if (!ho.startDownload(document, blob, filename)) throw new Error(CANNOT_SAVE_SAID);
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -1662,7 +1732,14 @@
 
   function saveFile() {
     if (!built) return;
-    downloadBlob(new Blob([built.html], { type: 'text/html;charset=utf-8' }), built.name);
+    try {
+      downloadBlob(new Blob([built.html], { type: 'text/html;charset=utf-8' }), built.name);
+    } catch (_) {
+      $('after-save').hidden = true;
+      buildProblem(null, CANNOT_SAVE_SAID);
+      announce(CANNOT_SAVE_SAID);
+      return;
+    }
     $('after-save').hidden = false;
     $('after-save').focus();
     announce('Saved ' + built.name + '.');
@@ -1701,6 +1778,7 @@
       if (problem) return;
     }
     step = next;
+    syncQrSwitch();
     [1, 2, 3].forEach(function (n) {
       var sec = $('step-' + n);
       if (sec) sec.hidden = n !== step;
@@ -1752,7 +1830,8 @@
     state.adaptiveScaffold = !!res.adaptiveScaffold;
     state.form = res.form || 'Form A';
     state.timeLimitMin = res.timeLimitS ? String(Math.round(res.timeLimitS / 60)) : '';
-    state.allowReadAloudInCheck = !!res.allowReadAloudInCheck;
+    state.allowReadAloudInCheck = res.allowReadAloudInCheck !== false;
+    state.readSignsAloudInCheck = res.readSignsAloudInCheck === true;
     state.homeLanguages = Array.isArray(res.homeLanguages) ? res.homeLanguages.slice() : [];
     state.glossaryText = formatGlossaryText(res.bilingualGlossary || {});
     state.stationMode = !!res.stationMode;
@@ -1792,8 +1871,18 @@
     reopenPending = null;
     if (res.allowReadAloudInCheck === undefined && verifyCore && typeof verifyCore.readParts === 'function') {
       try {
+        // The file wins over the default. A check made with Read aloud off opens with it off (a signs check is
+        // off by default anyway, so that one tells nothing about the other activities). Signs are read aloud
+        // again only if the file was labeled as a read-aloud accommodation and has signs in it.
         var rParts = verifyCore.readParts(u8);
-        res.allowReadAloudInCheck = !!(rParts && rParts.lesson && rParts.lesson.check && rParts.lesson.check.readAloudAccommodation === true);
+        var rLesson = rParts && rParts.lesson;
+        var rProbe = !!(rLesson && rLesson.mode === 'probe');
+        var rBlocks = rLesson && Array.isArray(rLesson.blocks) ? rLesson.blocks : [];
+        var rSigns = rBlocks.some(function (b) { return b && b.activity === 'life_signs'; });
+        var rSignsOnly = rSigns && rBlocks.every(function (b) { return b && b.activity === 'life_signs'; });
+        var rMarked = !!(rProbe && rLesson.check && rLesson.check.readAloudAccommodation === true);
+        res.readSignsAloudInCheck = rMarked && rSigns;
+        res.allowReadAloudInCheck = rMarked || rSignsOnly || !(rProbe && rLesson.readAloud === false);
       } catch (_) {}
     }
     applyReopened(res);
@@ -1870,7 +1959,15 @@
     $('f-check-code').addEventListener('input', function (e) { state.teacherCode = e.target.value; });
     if ($('f-check-read-aloud')) {
       $('f-check-read-aloud').addEventListener('change', function (e) {
-        state.allowReadAloudInCheck = !!e.target.checked;
+        if (signsOnly()) state.readSignsAloudInCheck = !!e.target.checked;
+        else state.allowReadAloudInCheck = !!e.target.checked;
+        remember();
+        drawReadAloudOption();
+      });
+    }
+    if ($('f-check-read-signs')) {
+      $('f-check-read-signs').addEventListener('change', function (e) {
+        state.readSignsAloudInCheck = !!e.target.checked;
         remember();
       });
     }

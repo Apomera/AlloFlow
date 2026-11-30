@@ -1751,6 +1751,362 @@ window.StemLab = window.StemLab || {
 
   if (typeof window !== 'undefined') window.LogicLabPure = LOGICLAB_ENGINE;
 
+  // ── Logic Lab pictures: pure layout + simulation (no React). Every value drawn comes from
+  // LOGICLAB_ENGINE.evalNode / evalGate. Tests: tests/logiclab_visuals_1129.test.js ──
+  var LL_VIS = (function(E) {
+    var HAS = Object.prototype.hasOwnProperty;
+    var MAX_TREE_NODES = 64, MAX_LEAVES = 16;
+    var GATE_NAME = { '∧': 'AND', '∨': 'OR', '⊕': 'XOR', '¬': 'NOT', '→': 'IF', '↔': 'IFF' };
+    function isNode(n) {
+      if (!n || typeof n !== 'object') return false;
+      if (n.type === 'var') return typeof n.name === 'string';
+      if (n.type === 'not') return !!n.child;
+      return n.type === 'bin' && HAS.call(GATE_NAME, n.op) && !!n.left && !!n.right;
+    }
+    function parse(expr) {
+      var p = E.parseFormula(typeof expr === 'string' ? expr : '');
+      return p && p.vars.length <= 8 ? p : null;
+    }
+    function rowEnv(vars, i) {
+      var env = Object.create(null);
+      for (var v = 0; v < vars.length; v++) env[vars[v]] = !!(i & (1 << (vars.length - 1 - v)));
+      return env;
+    }
+    function clampRow(row, n) {
+      var r = Math.floor(Number(row));
+      return isFinite(r) && r >= 0 && r < n ? r : 0;
+    }
+    // Parse tree with each node's value for one row. A node's value is the evaluator run on
+    // that node's own subtree; post = bottom-up order (children before parents) for stepping.
+    function evalTree(root, env, opts) {
+      var o = opts || {};
+      var colW = o.colW || 44, rowH = o.rowH || 62, pad = o.pad || 26, minW = o.minW || 360;
+      var nodes = [], leaves = 0, post = 0, maxDepth = 0, tooBig = false;
+      function walk(n, depth) {
+        if (tooBig || !isNode(n)) { tooBig = true; return -1; }
+        if (nodes.length >= MAX_TREE_NODES) { tooBig = true; return -1; }
+        var rec = { id: nodes.length, kind: n.type, label: n.type === 'var' ? n.name : (n.type === 'not' ? '¬' : n.op), depth: depth, children: [], node: n };
+        nodes.push(rec);
+        if (depth > maxDepth) maxDepth = depth;
+        if (n.type === 'not') rec.children.push(walk(n.child, depth + 1));
+        else if (n.type === 'bin') { rec.children.push(walk(n.left, depth + 1)); rec.children.push(walk(n.right, depth + 1)); }
+        else rec.slot = leaves++;
+        rec.post = post++;
+        rec.value = env ? !!E.evalNode(n, env) : null;
+        return rec.id;
+      }
+      walk(root, 0);
+      if (tooBig || !nodes.length || leaves > MAX_LEAVES) return { tooBig: true, nodes: [], edges: [], width: minW, height: 80 };
+      var inner = leaves * colW;
+      var width = Math.max(minW, inner + 2 * pad);
+      var x0 = (width - inner) / 2;
+      function place(id) {
+        var r = nodes[id];
+        if (r.kind === 'var') r.x = x0 + (r.slot + 0.5) * colW;
+        else {
+          var sx = 0;
+          for (var c = 0; c < r.children.length; c++) { place(r.children[c]); sx += nodes[r.children[c]].x; }
+          r.x = sx / r.children.length;
+        }
+        r.y = pad + r.depth * rowH;
+      }
+      place(0);
+      var edges = [];
+      nodes.forEach(function(r) { r.children.forEach(function(c) { edges.push({ from: c, to: r.id }); }); });
+      return { tooBig: false, nodes: nodes, edges: edges, width: width, height: 2 * pad + maxDepth * rowH, leaves: leaves, total: nodes.length, rootValue: nodes[0].value };
+    }
+    function treeForRow(expr, row) {
+      var p = parse(expr);
+      if (!p) return null;
+      var n = Math.pow(2, p.vars.length);
+      var r = clampRow(row, n);
+      var env = rowEnv(p.vars, r);
+      var tr = evalTree(p.node, env);
+      tr.vars = p.vars; tr.row = r; tr.rowCount = n; tr.env = env;
+      return tr;
+    }
+    // Circuit: one input rail per letter, one gate per connective, wires carry 1 / 0.
+    var CW = { pad: 24, top: 50, railGap: 30, colW: 82, slotH: 54, gateW: 46, gateH: 40, lampR: 20 };
+    function buildCircuit(root, vars) {
+      if (!isNode(root) || !Array.isArray(vars)) return null;
+      var gates = [], taps = [], slot = 0, tooBig = false;
+      function walk(n) {
+        if (tooBig || !isNode(n) || gates.length + taps.length > MAX_TREE_NODES) { tooBig = true; return { kind: 'none', h: 0, y: 0 }; }
+        if (n.type === 'var') {
+          var t = { kind: 'tap', name: n.name, slot: slot++, h: 0 };
+          t.y = CW.top + CW.pad + (t.slot + 0.5) * CW.slotH;
+          taps.push(t);
+          return t;
+        }
+        var kids = n.type === 'not' ? [walk(n.child)] : [walk(n.left), walk(n.right)];
+        var op = n.type === 'not' ? '¬' : n.op;
+        var g = { kind: 'gate', id: gates.length, op: op, name: GATE_NAME[op], inputs: kids, node: n };
+        g.h = 1 + Math.max.apply(null, kids.map(function(k) { return k.h; }));
+        g.y = kids.reduce(function(s, k) { return s + k.y; }, 0) / kids.length;
+        gates.push(g);
+        return g;
+      }
+      var out = walk(root);
+      if (tooBig || slot > MAX_LEAVES) return { tooBig: true };
+      var railX = {};
+      vars.forEach(function(v, i) { railX[v] = CW.pad + 6 + i * CW.railGap; });
+      var railsRight = CW.pad + 6 + Math.max(0, vars.length - 1) * CW.railGap;
+      var inverting = function(op) { return op === '¬' || op === '↔'; };
+      gates.forEach(function(g) {
+        g.x = railsRight + 40 + (g.h - 1) * CW.colW;
+        g.outX = g.x + CW.gateW + (inverting(g.op) ? 8 : 0);
+        g.pins = g.inputs.length === 1 ? [g.y] : [g.y - 11, g.y + 11];
+      });
+      var srcPoint = function(s) { return s.kind === 'tap' ? { x: railX[s.name], y: s.y } : { x: s.outX, y: s.y }; };
+      var wires = [];
+      gates.forEach(function(g) {
+        g.inputs.forEach(function(s, k) {
+          var a = srcPoint(s), endX = g.x + (g.op === '→' && k === 0 ? -6 : 4);
+          var midX = g.x - 14;
+          wires.push({ src: s, gate: g.id, pin: k, d: 'M ' + a.x + ' ' + a.y + ' H ' + midX + ' V ' + g.pins[k] + ' H ' + endX, tap: s.kind === 'tap' ? { x: a.x, y: a.y } : null });
+        });
+      });
+      var o = srcPoint(out);
+      var lampX = (out.kind === 'gate' ? out.outX : railsRight) + 56;
+      wires.push({ src: out, gate: -1, pin: 0, d: 'M ' + o.x + ' ' + o.y + ' H ' + (lampX - CW.lampR), tap: out.kind === 'tap' ? { x: o.x, y: o.y } : null });
+      var height = Math.max(CW.top + CW.pad * 2 + slot * CW.slotH, o.y + 64);
+      return { tooBig: false, vars: vars.slice(), railX: railX, gates: gates, taps: taps, wires: wires, out: out, lamp: { x: lampX, y: o.y, r: CW.lampR }, width: lampX + CW.lampR + 22, height: height, top: CW.top, gateW: CW.gateW, gateH: CW.gateH };
+    }
+    // Gate-level simulation with the Logic Gates mode's own gate model (evalGate).
+    // IF (P → Q) is wired as OR with a NOT on its first input; IFF is XNOR.
+    function gateValue(op, a, b) {
+      if (op === '∧') return E.evalGate('AND', a, b);
+      if (op === '∨') return E.evalGate('OR', a, b);
+      if (op === '⊕') return E.evalGate('XOR', a, b);
+      if (op === '¬') return E.evalGate('NOT', a, false);
+      if (op === '→') return E.evalGate('OR', E.evalGate('NOT', a, false), b);
+      if (op === '↔') return E.evalGate('XNOR', a, b);
+      return false;
+    }
+    function simulateCircuit(c, env) {
+      if (!c || c.tooBig) return null;
+      var vals = [];
+      var srcVal = function(s) { return s.kind === 'tap' ? !!(env && HAS.call(env, s.name) && env[s.name]) : !!vals[s.id]; };
+      c.gates.forEach(function(g) {
+        vals[g.id] = !!gateValue(g.op, srcVal(g.inputs[0]), g.inputs[1] ? srcVal(g.inputs[1]) : false);
+      });
+      return { gateVals: vals, output: srcVal(c.out), srcVal: srcVal };
+    }
+    function circuitFor(expr) {
+      var p = parse(expr);
+      if (!p) return null;
+      var c = buildCircuit(p.node, p.vars);
+      if (c) c.expr = expr;
+      return c;
+    }
+    // Two formulas side by side on every row.
+    function matchRows(exprA, exprB) {
+      var pa = parse(exprA), pb = parse(exprB);
+      if (!pa || !pb) return { valid: false, rows: [], vars: [] };
+      var vars = E.uniqueVars(pa.vars.concat(pb.vars));
+      if (vars.length > 8) return { valid: false, rows: [], vars: vars };
+      var rows = [], firstMismatch = -1;
+      for (var i = 0; i < Math.pow(2, vars.length); i++) {
+        var env = rowEnv(vars, i);
+        var a = !!E.evalNode(pa.node, env), b = !!E.evalNode(pb.node, env);
+        if (a !== b && firstMismatch < 0) firstMismatch = i;
+        rows.push({ env: env, a: a, b: b, same: a === b });
+      }
+      return { valid: true, vars: vars, rows: rows, equivalent: firstMismatch < 0, firstMismatch: firstMismatch, nodeA: pa.node, nodeB: pb.node };
+    }
+    // Names such as R4 (a capital letter and digits) each borrow a capital letter that does not
+    // appear in the form, so the unchanged engine parses them; show maps the letter back.
+    function aliasNames(s) {
+      var names = [], m, re = /[A-Z][0-9]+/g;
+      while ((m = re.exec(s))) if (names.indexOf(m[0]) < 0) names.push(m[0]);
+      if (!names.length) return { text: s, show: null };
+      names.sort();
+      var free = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(function(L) { return s.indexOf(L) < 0; });
+      if (free.length < names.length) return null;
+      var to = Object.create(null), show = Object.create(null);
+      names.forEach(function(nm, i) { to[nm] = free[i]; show[free[i]] = nm; });
+      return { text: s.replace(/[A-Z][0-9]+/g, function(nm) { return to[nm]; }), show: show };
+    }
+    // "A, B ∴ C ✓/✗": every row of the premises and conclusion. Valid means no row has all
+    // premises true and the conclusion false. "A, B ⊬ C" (C does not follow) is read the same way.
+    // Returns null when the form is not plain two-valued logic with at most 4 letters.
+    function argumentCheck(formal) {
+      if (typeof formal !== 'string' || formal.length > 200) return null;
+      var al = aliasNames(formal.replace(/[✓✗]/g, '').trim());
+      if (!al) return null;
+      var s = al.text, entails = '∴';
+      var parts = s.split('∴');
+      if (parts.length === 1 && s.indexOf('⊬') >= 0) { parts = s.split('⊬'); entails = '⊬'; }
+      if (parts.length !== 2) return null;
+      var prem = [], depth = 0, cur = '';
+      for (var i = 0; i < parts[0].length; i++) {
+        var ch = parts[0][i];
+        if (ch === '(') depth++;
+        if (ch === ')') depth--;
+        if (ch === ',' && depth === 0) { prem.push(cur.trim()); cur = ''; } else cur += ch;
+      }
+      if (cur.trim()) prem.push(cur.trim());
+      if (!prem.length || prem.length > 4) return null;
+      var pp = prem.map(function(x) { return parse(x); });
+      var pc = parse(parts[1].trim());
+      if (!pc || pp.some(function(x) { return !x; })) return null;
+      var vars = E.uniqueVars(pp.reduce(function(acc, x) { return acc.concat(x.vars); }, pc.vars.slice()));
+      if (vars.length > 4) return null;
+      var rows = [], counter = [];
+      var back = function(str) { return al.show ? str.replace(/[A-Z]/g, function(L) { return al.show[L] || L; }) : str; };
+      for (var r = 0; r < Math.pow(2, vars.length); r++) {
+        var env = rowEnv(vars, r);
+        var pv = pp.map(function(x) { return !!E.evalNode(x.node, env); });
+        var all = pv.every(Boolean);
+        var cv = !!E.evalNode(pc.node, env);
+        var shown = env;
+        if (al.show) { shown = Object.create(null); vars.forEach(function(v) { shown[back(v)] = env[v]; }); }
+        rows.push({ env: shown, premises: pv, allPremises: all, conclusion: cv, counter: all && !cv });
+        if (all && !cv) counter.push(r);
+      }
+      return { premises: prem.map(back), conclusion: back(parts[1].trim()), vars: vars.map(back), rows: rows, counterRows: counter, valid: counter.length === 0, entails: entails };
+    }
+    // Detective view of a form: only the cases that fit every clue, and what the claim is in them.
+    // always = the clues prove the claim; mixed = they cannot tell. consistent = the form's own
+    // ∴ / ⊬ agrees with the cases (a form that disagrees is never drawn).
+    function clueCases(formal) {
+      var ac = argumentCheck(formal);
+      if (!ac) return null;
+      var fit = ac.rows.filter(function(r) { return r.allPremises; });
+      var tCount = fit.filter(function(r) { return r.conclusion; }).length;
+      var verdict = !fit.length ? 'none' : (tCount === fit.length ? 'always' : (tCount === 0 ? 'never' : 'mixed'));
+      return { ac: ac, fit: fit, total: ac.rows.length, verdict: verdict, consistent: ac.entails === '∴' ? verdict === 'always' : verdict === 'mixed' };
+    }
+    // Logic Gates simulator: one gate, its inputs, output wire and lamp. Values from evalGate.
+    var GATE_BASE = { AND: '∧', NAND: '∧', OR: '∨', NOR: '∨', XOR: '⊕', XNOR: '⊕', NOT: '¬' };
+    function gateFigure(type, a, b) {
+      if (typeof type !== 'string' || !HAS.call(GATE_BASE, type)) return null;
+      var unary = type === 'NOT';
+      var inv = type === 'NOT' || type === 'NAND' || type === 'NOR' || type === 'XNOR';
+      var A = !!a, B = unary ? false : !!b;
+      var base = GATE_BASE[type];
+      var G = { x: 150, y: 80, w: 64, h: 72 };
+      var pinY = unary ? [G.y] : [G.y - 18, G.y + 18];
+      var inset = base === '∨' ? 6 : (base === '⊕' ? 4 : 0);
+      var inputs = (unary ? ['A'] : ['A', 'B']).map(function(n, k) {
+        return { name: n, value: k === 0 ? A : B, y: pinY[k], x1: 70, x2: G.x + inset };
+      });
+      var lamp = { x: 300, y: G.y, r: 22 };
+      var outX = G.x + G.w + (inv ? 9 : 0);
+      return { type: type, base: base, unary: unary, inverting: inv, inputs: inputs, out: !!E.evalGate(type, A, B), gate: G,
+        outWire: { x1: outX, x2: lamp.x - lamp.r, y: G.y }, lamp: lamp, width: 340, height: 152 };
+    }
+    // Timing diagram: every input row left to right; each trace steps up for 1 and down for 0.
+    function gateWave(type) {
+      if (typeof type !== 'string' || !HAS.call(GATE_BASE, type)) return null;
+      var unary = type === 'NOT';
+      var states = unary ? [[false, false], [true, false]] : [[false, false], [false, true], [true, false], [true, true]];
+      var cols = states.map(function(s) {
+        return { a: s[0], b: s[1], out: !!E.evalGate(type, s[0], s[1]), label: unary ? (s[0] ? '1' : '0') : (s[0] ? '1' : '0') + (s[1] ? '1' : '0') };
+      });
+      var traces = [{ key: 'A', vals: cols.map(function(c) { return c.a; }) }];
+      if (!unary) traces.push({ key: 'B', vals: cols.map(function(c) { return c.b; }) });
+      traces.push({ key: 'OUT', vals: cols.map(function(c) { return c.out; }) });
+      var x0 = 72, x1 = 352, colW = (x1 - x0) / cols.length, laneH = 46, top = 14, amp = 24;
+      traces.forEach(function(tr, i) {
+        tr.hi = top + i * laneH; tr.lo = tr.hi + amp;
+        tr.segs = tr.vals.map(function(v, k) { return { x1: x0 + k * colW, x2: x0 + (k + 1) * colW, y: v ? tr.hi : tr.lo, v: v }; });
+        tr.edges = [];
+        for (var k = 1; k < tr.vals.length; k++) if (tr.vals[k] !== tr.vals[k - 1]) tr.edges.push({ x: x0 + k * colW, y1: tr.hi, y2: tr.lo });
+      });
+      var labelY = traces[traces.length - 1].lo + 28;
+      return { cols: cols, traces: traces, x0: x0, x1: x1, colW: colW, labelY: labelY, width: 360, height: labelY + 10 };
+    }
+    // Guided Proof Stepper: which earlier lines a step's rule uses. The rule card's own check()
+    // must turn those lines into the step's formula, or there is no picture (null).
+    var STEPPER_RULE_IDS = { "De Morgan's Law": ['demorgan'], 'Simplification': ['simp'], 'Modus Ponens': ['mp'], 'Modus Tollens': ['mt'], 'Disjunctive Syllogism': ['ds'], 'Contrapositive': ['contra'], 'Double Negation + DS': ['dn', 'ds'] };
+    function stepRuleTrace(known, derived, ruleName, rules, canon) {
+      if (!Array.isArray(known) || typeof derived !== 'string' || typeof ruleName !== 'string' || !HAS.call(STEPPER_RULE_IDS, ruleName) || !Array.isArray(rules) || typeof canon !== 'function') return null;
+      var ids = STEPPER_RULE_IDS[ruleName];
+      var byId = function(id) { for (var i = 0; i < rules.length; i++) if (rules[i] && rules[i].id === id) return rules[i]; return null; };
+      var want = canon(derived);
+      if (!want) return null;
+      var lines = known.filter(function(k) { return typeof k === 'string'; }).slice(0, 12);
+      var sels = function(list, rule, mustUse) {
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          if (rule.needs === 1) { if (!mustUse || list[i] === mustUse) out.push([list[i]]); continue; }
+          for (var j = i + 1; j < list.length; j++) if (!mustUse || list[i] === mustUse || list[j] === mustUse) out.push([list[i], list[j]]);
+        }
+        return out;
+      };
+      var apply = function(rule, list, sel) { var r = null; try { r = rule.check(list, sel); } catch (e) { r = null; } return typeof r === 'string' ? r : null; };
+      var r1 = byId(ids[0]);
+      if (!r1) return null;
+      if (ids.length === 1) {
+        var c1 = sels(lines, r1, null);
+        for (var a = 0; a < c1.length; a++) { var o1 = apply(r1, lines, c1[a]); if (o1 && canon(o1) === want) return { stages: [{ id: r1.id, from: c1[a], to: derived }] }; }
+        return null;
+      }
+      var r2 = byId(ids[1]);
+      if (!r2 || ids.length !== 2) return null;
+      var c2 = sels(lines, r1, null);
+      for (var b = 0; b < c2.length; b++) {
+        var mid = apply(r1, lines, c2[b]);
+        if (!mid || lines.indexOf(mid) >= 0) continue;
+        var lines2 = lines.concat([mid]);
+        var c3 = sels(lines2, r2, mid);
+        for (var q = 0; q < c3.length; q++) {
+          var o2 = apply(r2, lines2, c3[q]);
+          if (o2 && canon(o2) === want) return { stages: [{ id: r1.id, from: c2[b], to: mid }, { id: r2.id, from: c3[q], to: derived }] };
+        }
+      }
+      return null;
+    }
+    // Proof map: premises on top, each derived step one level below its deepest source.
+    function proofMap(premises, steps, goalStepIdx) {
+      var prem = Array.isArray(premises) ? premises.filter(function(p) { return typeof p === 'string'; }).slice(0, 8) : [];
+      var st = Array.isArray(steps) ? steps.filter(function(x) { return x && typeof x.result === 'string'; }).slice(0, 40) : [];
+      var nodes = [], byKey = Object.create(null), edges = [];
+      prem.forEach(function(p, i) { var nd = { key: 'P' + i, text: p, level: 0, kind: 'premise', label: 'P' + (i + 1) }; nodes.push(nd); byKey[nd.key] = nd; });
+      st.forEach(function(s, i) {
+        var from = Array.isArray(s.from) ? s.from.filter(function(k) { return typeof k === 'string' && HAS.call(byKey, k); }) : [];
+        var lvl = 1 + from.reduce(function(m, k) { return Math.max(m, byKey[k].level); }, 0);
+        var rule = typeof s.rule === 'string' ? s.rule : '';
+        var nd = { key: 'S' + i, text: s.result, level: lvl, kind: 'step', label: String(i + 1), rule: rule, sub: (String(i + 1) + '. ' + rule).slice(0, 26), from: from, isGoal: i === goalStepIdx };
+        nodes.push(nd); byKey[nd.key] = nd;
+        from.forEach(function(k) { edges.push({ from: k, to: nd.key }); });
+      });
+      // Pack each level into rows no wider than maxW (boxes sized to their text).
+      var maxW = 340, boxH = 48, gapX = 12, gapY = 38, y = 16, rowsOut = [];
+      var maxLevel = nodes.reduce(function(m, n) { return Math.max(m, n.level); }, 0);
+      for (var L = 0; L <= maxLevel; L++) {
+        var lv = nodes.filter(function(n) { return n.level === L; });
+        var row = [], rowW = 0;
+        var flush = function() {
+          if (!row.length) return;
+          var x = (maxW - rowW) / 2;
+          row.forEach(function(n) { n.x = x; n.y = y; x += n.w + gapX; });
+          rowsOut.push(row); y += boxH + gapY; row = []; rowW = 0;
+        };
+        lv.forEach(function(n) {
+          n.w = Math.min(maxW, Math.max(n.kind === 'premise' ? 92 : 64, String(n.text).length * 10 + 28, n.sub ? n.sub.length * 8 + 18 : 0));
+          var add = (row.length ? gapX : 0) + n.w;
+          if (rowW + add > maxW) flush();
+          rowW += (row.length ? gapX : 0) + n.w;
+          row.push(n);
+        });
+        flush();
+      }
+      var goalY = y;
+      return { nodes: nodes, edges: edges, byKey: byKey, width: maxW, boxH: boxH, goalY: goalY, height: goalY + boxH + 16 };
+    }
+    return E.deepFreeze({
+      evalTree: evalTree, treeForRow: treeForRow, rowEnv: rowEnv, clampRow: clampRow,
+      buildCircuit: buildCircuit, simulateCircuit: simulateCircuit, gateValue: gateValue, circuitFor: circuitFor,
+      matchRows: matchRows, argumentCheck: argumentCheck, proofMap: proofMap, GATE_NAME: GATE_NAME,
+      MAX_TREE_NODES: MAX_TREE_NODES, MAX_LEAVES: MAX_LEAVES,
+      aliasNames: aliasNames, clueCases: clueCases, gateFigure: gateFigure, gateWave: gateWave,
+      GATE_BASE: GATE_BASE, STEPPER_RULE_IDS: STEPPER_RULE_IDS, stepRuleTrace: stepRuleTrace
+    });
+  })(LOGICLAB_ENGINE);
+  if (typeof window !== 'undefined') window.LogicLabVisuals = LL_VIS;
+
   // WCAG 4.1.3: Status live region for dynamic content announcements
   (function() {
     if (document.getElementById('allo-live-logiclab')) return;
@@ -1780,6 +2136,7 @@ window.StemLab = window.StemLab || {
     color: 'violet',
     category: 'math',
     _engine: LOGICLAB_ENGINE,
+    _visuals: LL_VIS,
     questHooks: [
       { id: 'build_truth_table', label: 'Build a truth table for a logical expression', icon: '\uD83D\uDCCB', check: function(d) { return d.expression && d.expression !== 'P \u2192 Q'; }, progress: function(d) { return d.expression && d.expression !== 'P \u2192 Q' ? 'Built!' : 'Modify the expression'; } },
       { id: 'complete_challenge', label: 'Complete a logic challenge', icon: '\uD83C\uDFAF', check: function(d) { return _solvedProofCount(d) >= 1; }, progress: function(d) { return _solvedProofCount(d) >= 1 ? 'Done!' : 'Not yet'; } },
@@ -1862,6 +2219,7 @@ window.StemLab = window.StemLab || {
             try {
               if (_llCanvasRef.current._ttAnim) cancelAnimationFrame(_llCanvasRef.current._ttAnim);
               if (_llCanvasRef.current._ttRO) _llCanvasRef.current._ttRO.disconnect();
+              if (_llCanvasRef.current._ttMqOff) _llCanvasRef.current._ttMqOff();
             } catch (e) {}
             _llCanvasRef.current._ttAnim = null;
             _llCanvasRef.current._ttRO = null;
@@ -1878,6 +2236,18 @@ window.StemLab = window.StemLab || {
       if (!xpCreditedRef.current || xpCreditedRef.current.profile !== _llActiveProfile) {
         xpCreditedRef.current = { profile: _llActiveProfile, keys: Object.create(null) };
       }
+      // Picture playback (evaluation tree steps, circuit "run every input"). Local, never saved.
+      var _llAnimState = React.useState(null);
+      var llAnim = _llAnimState[0], setLlAnim = _llAnimState[1];
+      var _llAnimTimerRef = React.useRef(null);
+      var _llTopD = (labToolData && labToolData.logicLab && typeof labToolData.logicLab === 'object') ? labToolData.logicLab : {};
+      var _llAnimScope = String(_llTopD.mode || '') + '|' + String(_llTopD.gatesSubMode || '') + '|' + String(_llTopD.expression || '');
+      React.useEffect(function() {
+        return function() {
+          if (_llAnimTimerRef.current) { clearInterval(_llAnimTimerRef.current); _llAnimTimerRef.current = null; }
+          setLlAnim(null);
+        };
+      }, [_llAnimScope]);
       return (function() {
 // ── state (type-guarded against hostile toolData) ──
 
@@ -2786,6 +3156,244 @@ window.StemLab = window.StemLab || {
             '(': '#475569', ')': '#475569'
           };
 
+          // ── Pictures: evaluation tree, circuit, equivalence strip, proof map, argument check ──
+          // Locked = the student has not checked a truth-table prediction for this formula yet.
+          var _llPredictLocked = predictMode && !predictRevealed;
+          var llReduceNow = function() {
+            if (ctx && ctx.reduceMotion) return true;
+            try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+          };
+          var _llVPDark = { bg: '#0f172a', ink: '#f8fafc', muted: '#cbd5e1', tFill: '#6ee7b7', tInk: '#022c22', tLine: '#6ee7b7', fFill: '#0f172a', fLine: '#fca5a5', fInk: '#fecaca', idle: '#334155', idleLine: '#94a3b8', idleInk: '#f8fafc', gateFill: '#1e1b4b', gateLine: '#c4b5fd', gateInk: '#ede9fe', lampOn: '#facc15', lampOnInk: '#1c1917', lampOff: '#1e293b', lampOffLine: '#94a3b8', ray: '#fde047', hi: '#c4b5fd', wire0: '#94a3b8', box: '#1e293b', boxLine: '#a78bfa' };
+          var llVP = isContrast
+            ? { bg: '#000000', ink: '#ffff00', muted: '#ffff00', tFill: '#00ff00', tInk: '#000000', tLine: '#00ff00', fFill: '#000000', fLine: '#ffff00', fInk: '#ffff00', idle: '#000000', idleLine: '#ffff00', idleInk: '#ffff00', gateFill: '#000000', gateLine: '#ffff00', gateInk: '#ffff00', lampOn: '#00ff00', lampOnInk: '#000000', lampOff: '#000000', lampOffLine: '#ffff00', ray: '#00ff00', hi: '#00ff00', wire0: '#ffff00', box: '#000000', boxLine: '#ffff00' }
+            : isDark
+              ? _llVPDark
+              :{ bg: '#f8fafc', ink: '#0f172a', muted: '#475569', tFill: '#047857', tInk: '#ffffff', tLine: '#047857', fFill: '#ffffff', fLine: '#b91c1c', fInk: '#991b1b', idle: '#e2e8f0', idleLine: '#64748b', idleInk: '#334155', gateFill: '#ede9fe', gateLine: '#5b21b6', gateInk: '#3b0764', lampOn: '#facc15', lampOnInk: '#1c1917', lampOff: '#e2e8f0', lampOffLine: '#475569', ray: '#a16207', hi: '#6d28d9', wire0: '#475569', box: '#ffffff', boxLine: '#6d28d9' };
+          var llTF = function(v) { return v ? 'T' : 'F'; };
+          // HTML T/F chip. High contrast forces td/span text to yellow, so no green fills there.
+          var llCellStyle = function(v, picked) {
+            if (isContrast) return v
+              ? { background: picked ? '#ffff00' : '#000000', color: picked ? '#000000' : '#ffff00', border: '3px solid ' + (picked ? '#000000' : '#00ff00') }
+              : { background: picked ? '#ffff00' : '#000000', color: picked ? '#000000' : '#ffff00', border: '2px dashed ' + (picked ? '#000000' : '#ffff00') };
+            return v
+              ? { background: llVP.tFill, color: llVP.tInk, border: '2px solid ' + llVP.tLine }
+              : { background: llVP.fFill, color: llVP.fInk, border: '2px dashed ' + llVP.fLine };
+          };
+          var llNodeText = function(n, top) {
+            if (!n) return '';
+            if (n.type === 'var') return n.name;
+            if (n.type === 'not') return '¬' + llNodeText(n.child, false);
+            var s = llNodeText(n.left, false) + ' ' + n.op + ' ' + llNodeText(n.right, false);
+            return top ? s : '(' + s + ')';
+          };
+          var llEnvText = function(env, vars) { return (vars || []).map(function(v) { return v + ' = ' + llTF(env && env[v]); }).join(', '); };
+          var llStopAnim = function() { if (_llAnimTimerRef.current) { clearInterval(_llAnimTimerRef.current); _llAnimTimerRef.current = null; } };
+          // Reveal 1..total one tick at a time. Reduced motion (read live, every tick) jumps to the end.
+          var llPlay = function(kind, key, total, stepMs, doneMsg) {
+            llStopAnim();
+            if (!(total > 0)) return;
+            var say = function() { if (doneMsg && typeof announceToSR === 'function') announceToSR(doneMsg); };
+            if (llReduceNow()) { setLlAnim({ kind: kind, key: key, idx: total, total: total }); say(); return; }
+            var i = 1;
+            setLlAnim({ kind: kind, key: key, idx: 1, total: total });
+            if (total === 1) { say(); return; }
+            _llAnimTimerRef.current = setInterval(function() {
+              i = llReduceNow() ? total : Math.min(total, i + 1);
+              var at = i;
+              setLlAnim(function(prev) { return prev && prev.kind === kind && prev.key === key ? { kind: kind, key: key, idx: at, total: total } : prev; });
+              if (at >= total) { llStopAnim(); say(); }
+            }, stepMs);
+          };
+          var llMark = function(x, y, v, col) {
+            return v
+              ? h('path', { d: 'M ' + (x - 4.5) + ' ' + y + ' L ' + (x - 1) + ' ' + (y + 3.5) + ' L ' + (x + 5) + ' ' + (y - 4), fill: 'none', stroke: col, strokeWidth: 2.6, strokeLinecap: 'round', strokeLinejoin: 'round' })
+              : h('path', { d: 'M ' + (x - 3.8) + ' ' + (y - 3.8) + ' L ' + (x + 3.8) + ' ' + (y + 3.8) + ' M ' + (x + 3.8) + ' ' + (y - 3.8) + ' L ' + (x - 3.8) + ' ' + (y + 3.8), fill: 'none', stroke: col, strokeWidth: 2.6, strokeLinecap: 'round' });
+          };
+          // Evaluation tree. revealed = how many nodes (bottom-up) show a value; null hides all values.
+          var llTreeSvg = function(tr, revealed, aria, figId) {
+            var showVals = revealed != null;
+            var nodes = tr.nodes;
+            var on = function(nd) { return showVals && nd.post < revealed; };
+            var current = showVals && revealed > 0 && revealed < tr.total ? revealed - 1 : -1;
+            return h('svg', { viewBox: '0 0 ' + tr.width + ' ' + tr.height, width: '100%', role: 'img', 'aria-label': aria, 'data-ll-fig': figId || 'tree', style: { display: 'block', maxWidth: Math.round(tr.width * 1.2), margin: '0 auto', borderRadius: 10 } },
+              h('rect', { x: 0, y: 0, width: tr.width, height: tr.height, rx: 12, fill: llVP.bg }),
+              tr.edges.map(function(e, ei) {
+                var c = nodes[e.from], p = nodes[e.to], lit = on(c), v = c.value;
+                var midY = (c.y + p.y) / 2;
+                return h('path', { key: 'te' + ei, d: 'M ' + p.x + ' ' + p.y + ' C ' + p.x + ' ' + midY + ', ' + c.x + ' ' + midY + ', ' + c.x + ' ' + c.y, fill: 'none',
+                  stroke: lit ? (v ? llVP.tLine : llVP.fLine) : (showVals ? llVP.idleLine : (isContrast ? '#ffff00' : (isDark ? '#818cf8' : '#7c3aed'))),
+                  strokeWidth: lit ? (v ? 4.5 : 2.6) : 2.2, strokeDasharray: lit && !v ? '7 5' : undefined });
+              }),
+              nodes.map(function(nd) {
+                var lit = on(nd), v = nd.value;
+                var neutralFill = isContrast ? (nd.kind === 'var' ? '#000000' : '#00ff00') : (Object.prototype.hasOwnProperty.call(_symColor, nd.label) ? _symColor[nd.label] : '#6366f1');
+                var fill = lit ? (v ? llVP.tFill : llVP.fFill) : (showVals ? llVP.idle : neutralFill);
+                var stroke = lit ? (v ? llVP.tLine : llVP.fLine) : (showVals ? llVP.idleLine : (isContrast ? '#ffff00' : '#ffffff'));
+                var ink = lit ? (v ? llVP.tInk : llVP.fInk) : (showVals ? llVP.idleInk : (isContrast ? (nd.kind === 'var' ? '#ffff00' : '#000000') : '#ffffff'));
+                return h('g', { key: 'tn' + nd.id },
+                  nd.post === current && h('circle', { cx: nd.x, cy: nd.y, r: 25, fill: 'none', stroke: llVP.hi, strokeWidth: 3 }),
+                  h('circle', { cx: nd.x, cy: nd.y, r: 18, fill: fill, stroke: stroke, strokeWidth: lit && !v ? 2.6 : 2, strokeDasharray: lit && !v ? '5 4' : undefined }),
+                  h('text', { x: nd.x, y: nd.y + 6, textAnchor: 'middle', fontSize: 18, fontWeight: 900, fill: ink }, nd.label),
+                  lit && h('g', null,
+                    h('circle', { cx: nd.x + 15, cy: nd.y - 15, r: 9, fill: llVP.bg, stroke: v ? llVP.tLine : llVP.fLine, strokeWidth: 2 }),
+                    llMark(nd.x + 15, nd.y - 15, v, v ? llVP.tLine : llVP.fLine))
+                );
+              })
+            );
+          };
+          var llGatePath = function(op, x, y, w, gh) {
+            var t = y - gh / 2, b = y + gh / 2;
+            if (op === '∧') return 'M ' + x + ' ' + t + ' H ' + (x + w / 2) + ' A ' + (w / 2) + ' ' + (gh / 2) + ' 0 0 1 ' + (x + w / 2) + ' ' + b + ' H ' + x + ' Z';
+            if (op === '¬') return 'M ' + x + ' ' + (t + 4) + ' L ' + (x + w) + ' ' + y + ' L ' + x + ' ' + (b - 4) + ' Z';
+            var xo = (op === '⊕' || op === '↔') ? x + 6 : x;
+            return 'M ' + xo + ' ' + t + ' Q ' + (xo + w * 0.55) + ' ' + t + ' ' + (x + w) + ' ' + y + ' Q ' + (xo + w * 0.55) + ' ' + b + ' ' + xo + ' ' + b + ' Q ' + (xo + w * 0.25) + ' ' + y + ' ' + xo + ' ' + t + ' Z';
+          };
+          var llWireStyleP = function(v, P) { return v ? { stroke: P.tLine, strokeWidth: 4.5 } : { stroke: P.wire0, strokeWidth: 2.4, strokeDasharray: '7 6' }; };
+          var llWireStyle = function(v) { return llWireStyleP(v, llVP); };
+          // The gate simulator stage is dark in every theme (black in high contrast).
+          var llVPStage = isContrast ? llVP : _llVPDark;
+          // 1 / 0 tag: solid filled chip for 1, dashed outline chip for 0 (same as the wires).
+          var llBitTag = function(key, x, y, v, P) {
+            return h('g', { key: key },
+              h('rect', { x: x - 14, y: y - 13, width: 28, height: 26, rx: 7, fill: v ? P.tFill : P.bg, stroke: v ? P.tLine : P.wire0, strokeWidth: 2.4, strokeDasharray: v ? undefined : '5 4' }),
+              h('text', { x: x, y: y + 6, textAnchor: 'middle', fontSize: 18, fontWeight: 900, fill: v ? P.tInk : P.ink }, v ? '1' : '0'));
+          };
+          // Logic Gates simulator picture (LL_VIS.gateFigure): wires solid for 1, dashed for 0.
+          var llGateSimSvg = function(fig, aria) {
+            var P = llVPStage, G = fig.gate;
+            var shapes = [h('path', { key: 'b', d: llGatePath(fig.base, G.x, G.y, G.w, G.h), fill: P.gateFill, stroke: P.gateLine, strokeWidth: 3, strokeLinejoin: 'round' })];
+            if (fig.base === '⊕') shapes.push(h('path', { key: 'x', d: 'M ' + G.x + ' ' + (G.y - G.h / 2) + ' Q ' + (G.x + G.w * 0.25) + ' ' + G.y + ' ' + G.x + ' ' + (G.y + G.h / 2), fill: 'none', stroke: P.gateLine, strokeWidth: 3 }));
+            if (fig.inverting) shapes.push(h('circle', { key: 'ob', cx: G.x + G.w + 4.5, cy: G.y, r: 4.5, fill: P.bg, stroke: P.gateLine, strokeWidth: 2.6 }));
+            var lampOn = fig.out, L = fig.lamp, ow = fig.outWire;
+            return h('svg', { viewBox: '0 0 ' + fig.width + ' ' + fig.height, width: '100%', role: 'img', 'aria-label': aria, 'data-ll-fig': 'gatesim', 'data-ll-gate-out': lampOn ? '1' : '0', style: { display: 'block', maxWidth: 440, flex: '1 1 260px', minWidth: 0 } },
+              h('rect', { x: 0, y: 0, width: fig.width, height: fig.height, rx: 12, fill: P.bg }),
+              fig.inputs.map(function(inp) {
+                return h('g', { key: 'in' + inp.name },
+                  h('text', { x: 14, y: inp.y + 6, textAnchor: 'middle', fontSize: 18, fontWeight: 900, fill: P.ink }, inp.name),
+                  h('line', Object.assign({ x1: inp.x1 - 18, y1: inp.y, x2: inp.x2, y2: inp.y, strokeLinecap: 'round' }, llWireStyleP(inp.value, P))),
+                  llBitTag('t' + inp.name, 46, inp.y, inp.value, P));
+              }),
+              shapes,
+              h('text', { x: G.x + G.w / 2, y: G.y - G.h / 2 - 10, textAnchor: 'middle', fontSize: 17, fontWeight: 900, fill: P.gateInk }, fig.type),
+              h('line', Object.assign({ x1: ow.x1, y1: ow.y, x2: ow.x2, y2: ow.y, strokeLinecap: 'round' }, llWireStyleP(lampOn, P))),
+              llBitTag('tout', (ow.x1 + ow.x2) / 2, ow.y - 24, lampOn, P),
+              lampOn && [0, 1, 2, 3, 4, 5, 6, 7].map(function(k) {
+                var a = k * Math.PI / 4, r1 = L.r + 5, r2 = L.r + 12;
+                return h('line', { key: 'ray' + k, x1: L.x + Math.cos(a) * r1, y1: L.y + Math.sin(a) * r1, x2: L.x + Math.cos(a) * r2, y2: L.y + Math.sin(a) * r2, stroke: P.ray, strokeWidth: 3, strokeLinecap: 'round' });
+              }),
+              h('circle', { cx: L.x, cy: L.y, r: L.r, fill: lampOn ? P.lampOn : P.lampOff, stroke: lampOn ? P.ray : P.lampOffLine, strokeWidth: 3, strokeDasharray: lampOn ? undefined : '5 4' }),
+              h('text', { x: L.x, y: L.y + 7, textAnchor: 'middle', fontSize: 20, fontWeight: 900, fill: lampOn ? P.lampOnInk : P.ink }, lampOn ? '1' : '0'),
+              h('text', { x: L.x - 4, y: L.y + L.r + 30, textAnchor: 'middle', fontSize: 16, fontWeight: 900, fill: lampOn ? P.tLine : P.ink }, lampOn ? 'TRUE' : 'FALSE')
+            );
+          };
+          var llCircuitSvg = function(c, sim, env, aria) {
+            var gw = c.gateW, gh = c.gateH;
+            var railBottom = c.height - 14;
+            var lampOn = !!sim.output;
+            return h('svg', { viewBox: '0 0 ' + c.width + ' ' + c.height, width: '100%', role: 'img', 'aria-label': aria, 'data-ll-fig': 'circuit', style: { display: 'block', maxWidth: Math.round(c.width * 1.2), margin: '0 auto', borderRadius: 12 } },
+              h('rect', { x: 0, y: 0, width: c.width, height: c.height, rx: 12, fill: llVP.bg }),
+              c.vars.map(function(v) {
+                var x = c.railX[v], val = !!(env && env[v]);
+                return h('g', { key: 'rail-' + v },
+                  h('text', { x: x, y: 18, textAnchor: 'middle', fontSize: 17, fontWeight: 900, fill: llVP.ink }, v),
+                  h('text', { x: x, y: 37, textAnchor: 'middle', fontSize: 16, fontWeight: 900, fill: val ? llVP.tLine : llVP.wire0 }, val ? '1' : '0'),
+                  h('line', Object.assign({ x1: x, y1: 44, x2: x, y2: railBottom, strokeLinecap: 'round' }, llWireStyle(val)))
+                );
+              }),
+              c.wires.map(function(w, wi) {
+                var val = sim.srcVal(w.src);
+                return h('g', { key: 'w' + wi },
+                  h('path', Object.assign({ d: w.d, fill: 'none', strokeLinejoin: 'round' }, llWireStyle(val))),
+                  w.tap && h('circle', { cx: w.tap.x, cy: w.tap.y, r: 4.5, fill: val ? llVP.tLine : llVP.wire0 })
+                );
+              }),
+              c.gates.map(function(g) {
+                var val = !!sim.gateVals[g.id];
+                var shapes = [h('path', { key: 'b', d: llGatePath(g.op, g.x, g.y, gw, gh), fill: llVP.gateFill, stroke: llVP.gateLine, strokeWidth: 2.6, strokeLinejoin: 'round' })];
+                if (g.op === '⊕' || g.op === '↔') shapes.push(h('path', { key: 'x', d: 'M ' + g.x + ' ' + (g.y - gh / 2) + ' Q ' + (g.x + gw * 0.25) + ' ' + g.y + ' ' + g.x + ' ' + (g.y + gh / 2), fill: 'none', stroke: llVP.gateLine, strokeWidth: 2.6 }));
+                if (g.op === '¬' || g.op === '↔') shapes.push(h('circle', { key: 'ob', cx: g.x + gw + 4, cy: g.y, r: 4, fill: llVP.bg, stroke: llVP.gateLine, strokeWidth: 2.4 }));
+                if (g.op === '→') shapes.push(h('circle', { key: 'ib', cx: g.x - 2, cy: g.pins[0], r: 4, fill: llVP.bg, stroke: llVP.gateLine, strokeWidth: 2.4 }));
+                shapes.push(h('text', { key: 'n', x: g.x + gw / 2, y: g.y - gh / 2 - 6, textAnchor: 'middle', fontSize: 16, fontWeight: 900, fill: llVP.gateInk }, g.name));
+                shapes.push(h('text', { key: 'v', x: g.outX + 7, y: g.y - 8, fontSize: 16, fontWeight: 900, fill: val ? llVP.tLine : llVP.wire0 }, val ? '1' : '0'));
+                return h('g', { key: 'g' + g.id }, shapes);
+              }),
+              lampOn && [0, 1, 2, 3, 4, 5, 6, 7].map(function(k) {
+                var a = k * Math.PI / 4, r1 = c.lamp.r + 5, r2 = c.lamp.r + 13;
+                return h('line', { key: 'ray' + k, x1: c.lamp.x + Math.cos(a) * r1, y1: c.lamp.y + Math.sin(a) * r1, x2: c.lamp.x + Math.cos(a) * r2, y2: c.lamp.y + Math.sin(a) * r2, stroke: llVP.ray, strokeWidth: 3, strokeLinecap: 'round' });
+              }),
+              h('circle', { cx: c.lamp.x, cy: c.lamp.y, r: c.lamp.r, fill: lampOn ? llVP.lampOn : llVP.lampOff, stroke: lampOn ? llVP.ray : llVP.lampOffLine, strokeWidth: 3, strokeDasharray: lampOn ? undefined : '5 4' }),
+              h('text', { x: c.lamp.x, y: c.lamp.y + 6, textAnchor: 'middle', fontSize: 18, fontWeight: 900, fill: lampOn ? llVP.lampOnInk : llVP.ink }, lampOn ? '1' : '0'),
+              h('text', { x: c.lamp.x, y: c.lamp.y + c.lamp.r + 34, textAnchor: 'middle', fontSize: 16, fontWeight: 900, fill: lampOn ? llVP.tLine : llVP.ink }, lampOn ? 'TRUE' : 'FALSE')
+            );
+          };
+          // "Check every case" for a two-valued argument form, shown only after the student answers.
+          var llArgCheck = function(formal, claimedValid) {
+            var ac = LL_VIS.argumentCheck(formal);
+            if (!ac || ac.valid !== !!claimedValid) return null;
+            var cellT = function(v, k) {
+              return h('td', { key: k, className: 'px-2 py-1 text-center font-black', style: llCellStyle(v, false) }, llTF(v));
+            };
+            return h('div', { 'data-ll-fig': 'argcheck', className: 'mt-3 p-3 rounded-xl border-2', style: { background: llVP.bg, borderColor: llVP.boxLine, color: llVP.ink } },
+              h('div', { className: 'text-sm font-black mb-1' }, t('stem.logiclab.argcheck_title', 'Check every case')),
+              h('p', { className: 'text-sm mb-2', style: { color: llVP.muted } }, t('stem.logiclab.argcheck_how', 'Look only at the rows where every premise is T. If the conclusion is F in one of them, the argument is invalid.')),
+              h('div', { style: { overflowX: 'auto' } },
+                h('table', { className: 'text-sm', style: { borderCollapse: 'separate', borderSpacing: '3px', margin: '0 auto' } },
+                  h('caption', { className: 'sr-only' }, t('stem.logiclab.argcheck_caption', 'Every true and false case for the argument')),
+                  h('thead', null, h('tr', null,
+                    ac.vars.map(function(v) { return h('th', { key: 'v' + v, scope: 'col', className: 'px-2 py-1 font-black' }, v); }),
+                    ac.premises.map(function(p, i) { return h('th', { key: 'p' + i, scope: 'col', className: 'px-2 py-1 font-mono font-black' }, p); }),
+                    h('th', { scope: 'col', className: 'px-2 py-1 font-mono font-black' }, '∴ ' + ac.conclusion),
+                    h('th', { scope: 'col', className: 'px-2 py-1 font-black' }, t('stem.logiclab.argcheck_col_case', 'This case'))
+                  )),
+                  h('tbody', null, ac.rows.map(function(r, ri) {
+                    return h('tr', { key: ri, style: r.allPremises ? { outline: '3px ' + (r.counter ? 'dashed ' + llVP.fLine : 'solid ' + llVP.tLine), outlineOffset: '-1px' } : undefined },
+                      ac.vars.map(function(v) { return h('td', { key: 'v' + v, className: 'px-2 py-1 text-center font-bold' }, llTF(r.env[v])); }),
+                      r.premises.map(function(pv, pi) { return cellT(pv, 'p' + pi); }),
+                      cellT(r.conclusion, 'c'),
+                      h('td', { className: 'px-2 py-1 text-xs font-black', style: { color: r.counter ? llVP.fInk : (r.allPremises ? llVP.tLine : llVP.muted) } },
+                        r.counter ? t('stem.logiclab.argcheck_breaks', '✗ breaks it') : (r.allPremises ? t('stem.logiclab.argcheck_holds', '✓ holds') : t('stem.logiclab.argcheck_skip', 'a premise is F')))
+                    );
+                  }))
+                )
+              ),
+              h('p', { className: 'mt-2 text-sm font-bold' }, ac.valid
+                ? t('stem.logiclab.argcheck_valid', 'In every row where all the premises are T, the conclusion is T too. So the argument is valid.')
+                : t('stem.logiclab.argcheck_invalid', 'Row {row}: every premise is T but the conclusion is F. One row like that makes the argument invalid.').replace('{row}', String(ac.counterRows[0] + 1)))
+            );
+          };
+
+          // Detective "Check every case": only the cases that fit every clue, and the claim in each.
+          // Drawn only after an answer, and only when the form agrees with the card's own answer.
+          var llClueCheck = function(formal, answer, keyText) {
+            var cc = LL_VIS.clueCases(formal);
+            if (!cc || !cc.consistent || (answer === 'unknown') !== (cc.verdict === 'mixed')) return null;
+            var ac = cc.ac;
+            var claim = ac.conclusion;
+            return h('div', { 'data-ll-fig': 'cluecheck', 'data-ll-clue-verdict': cc.verdict, className: 'mt-3 p-3 rounded-xl border-2', style: { background: llVP.bg, borderColor: llVP.boxLine, color: llVP.ink } },
+              h('div', { className: 'text-sm font-black mb-1' }, t('stem.logiclab.argcheck_title', 'Check every case')),
+              h('p', { className: 'text-sm mb-1 font-mono font-bold' }, t('stem.logiclab.clue_forms', 'Clues: {clues}').replace('{clues}', ac.premises.join(', '))),
+              keyText && h('p', { className: 'text-sm mb-1', style: { color: llVP.muted } }, keyText),
+              h('p', { className: 'text-sm mb-2', style: { color: llVP.muted } }, t('stem.logiclab.clue_fit_count', 'Cases that fit every clue: {fit} of {total}. Here they are:').replace('{fit}', String(cc.fit.length)).replace('{total}', String(cc.total))),
+              h('div', { style: { overflowX: 'auto' } },
+                h('table', { className: 'text-sm', style: { borderCollapse: 'separate', borderSpacing: '3px', margin: '0 auto' } },
+                  h('caption', { className: 'sr-only' }, t('stem.logiclab.clue_caption', 'The cases that fit every clue')),
+                  h('thead', null, h('tr', null,
+                    ac.vars.map(function(v) { return h('th', { key: 'v' + v, scope: 'col', className: 'px-2 py-1 font-black' }, v); }),
+                    h('th', { scope: 'col', className: 'px-2 py-1 font-mono font-black' }, claim + ' ?')
+                  )),
+                  h('tbody', null, cc.fit.map(function(r, ri) {
+                    return h('tr', { key: ri },
+                      ac.vars.map(function(v) { return h('td', { key: 'v' + v, className: 'px-2 py-1 text-center font-bold' }, llTF(r.env[v])); }),
+                      h('td', { className: 'px-2 py-1 text-center font-black', style: llCellStyle(r.conclusion, false) }, llTF(r.conclusion)));
+                  }))
+                )
+              ),
+              h('p', { className: 'mt-2 text-sm font-bold' }, cc.verdict === 'always'
+                ? t('stem.logiclab.clue_always', '{claim} is T in every case that fits the clues. So the clues prove {claim}.').split('{claim}').join(claim)
+                : t('stem.logiclab.clue_mixed', '{claim} is T in some of these cases and F in others. So the clues cannot tell.').split('{claim}').join(claim))
+            );
+          };
+
           var solvedCount = _solvedProofCount(d);
 
           var renderLogicStudioFocus = function() {
@@ -2844,8 +3452,8 @@ window.StemLab = window.StemLab || {
                   ),
                   React.createElement("div", { className: "mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2" },
                     [
-                      ['Expression', expr || 'P \u2192 Q', rowCount ? table.type : 'ready'],
-                      ['Rows', rowCount || 'Build', trueCount + ' true'],
+                      ['Expression', expr || 'P \u2192 Q', _llPredictLocked ? t('stem.logiclab.hero_predict_first', 'predict first') : (rowCount ? table.type : 'ready')],
+                      ['Rows', rowCount || 'Build', _llPredictLocked ? t('stem.logiclab.hero_hidden', 'hidden') : trueCount + ' true'],
                       ['Proofs', solvedCount + ' / ' + PROOF_CHALLENGES.length, 'target ' + proofTarget],
                       ['Best', bestStreak + ' streak', score + ' pts']
                     ].map(function(stat) {
@@ -2865,17 +3473,17 @@ window.StemLab = window.StemLab || {
                       );
                     })
                   ),
-                  React.createElement("div", { className: "mt-4 rounded-xl border p-3", style: { background: llCardBg, borderColor: llBorder } },
+                  React.createElement("div", { className: "mt-4 rounded-xl border p-3", "data-ll-density": _llPredictLocked ? 'hidden' : (trueCount + '/' + rowCount), style: { background: llCardBg, borderColor: llBorder } },
                     React.createElement("div", { className: "flex items-center justify-between text-xs font-black", style: { color: llMuted } },
                       React.createElement("span", null, t('stem.logiclab.truth_mix', 'Truth density')),
-                      React.createElement("span", { style: { color: llInk } }, trueCount + ' true / ' + falseCount + ' false (' + truePct + '%)')
+                      React.createElement("span", { style: { color: llInk } }, _llPredictLocked ? t('stem.logiclab.hero_density_hidden', 'hidden until you check your prediction') : trueCount + ' true / ' + falseCount + ' false (' + truePct + '%)')
                     ),
-                    React.createElement("div", { className: "mt-2 h-3 overflow-hidden rounded-full", style: { background: isContrast ? '#333333' : (isDark ? '#450a0a' : '#fee2e2') } },
+                    !_llPredictLocked && React.createElement("div", { className: "mt-2 h-3 overflow-hidden rounded-full", style: { background: isContrast ? '#333333' : (isDark ? '#450a0a' : '#fee2e2') } },
                       React.createElement("div", {
                         className: "h-full rounded-full",
                         style: {
-                          width: truePct + '%',
-                          minWidth: rowCount && truePct === 0 ? 0 : 10,
+                          width: (rowCount ? (trueCount / rowCount) * 100 : 0) + '%',
+                          minWidth: trueCount > 0 ? 10 : 0,
                           background: isContrast ? '#00ff00' : 'linear-gradient(90deg, #10b981, #06b6d4)'
                         }
                       })
@@ -2889,7 +3497,7 @@ window.StemLab = window.StemLab || {
                   React.createElement("svg", {
                     viewBox: "0 0 520 220",
                     role: "img",
-                    "aria-label": t('stem.logiclab.logic_flow_visual', 'Logic flow schematic showing inputs, IEEE logic gate, truth rows, and output signal.'),
+                    "aria-label": t('stem.logiclab.hero_gate_aria', 'Logic Gates mode gate: {gate} with A = {a}' + (isUnaryGate ? '' : ' and B = {b}') + ' gives {out}.').replace('{gate}', gateType).replace('{a}', gateInputs.A ? '1' : '0').replace('{b}', gateInputs.B ? '1' : '0').replace('{out}', gateOutput ? '1 (true)' : '0 (false)'),
                     className: "w-full",
                     style: { display: 'block', minHeight: 190 }
                   },
@@ -2996,13 +3604,13 @@ window.StemLab = window.StemLab || {
                     gateInputs.A && !isContrast && React.createElement("circle", { cx: "66", cy: "72", r: "38", fill: "url(#ll-led-halo-on)", style: { animation: "llLedBreath 2.4s ease-in-out infinite" } }),
                     React.createElement("circle", { cx: "66", cy: "72", r: "28", fill: gateInputs.A ? (isContrast ? "#00ff00" : "url(#ll-led-on)") : "#1e293b", stroke: isContrast ? "#ffff00" : (gateInputs.A ? "#86efac" : "#a78bfa"), strokeWidth: "3.2" }),
                     !isContrast && React.createElement("path", { d: "M 48 58 A 22 22 0 0 1 78 50", fill: "none", stroke: "#ffffff", strokeWidth: "2", strokeLinecap: "round", opacity: "0.35" }),
-                    React.createElement("text", { x: "66", y: "72", textAnchor: "middle", fontSize: "19", fontWeight: "900", fill: gateInputs.A && isContrast ? "#000000" : "#f8fafc" }, "P"),
-                    React.createElement("text", { x: "66", y: "91", textAnchor: "middle", fontSize: "11", fontWeight: "800", fill: gateInputs.A && isContrast ? "#000000" : "#bbf7d0" }, gateInputs.A ? "1" : "0"),
+                    React.createElement("text", { x: "66", y: "70", textAnchor: "middle", fontSize: "22", fontWeight: "900", fill: gateInputs.A && isContrast ? "#000000" : "#f8fafc" }, "A"),
+                    React.createElement("text", { x: "66", y: "95", textAnchor: "middle", fontSize: "20", fontWeight: "800", fill: gateInputs.A && isContrast ? "#000000" : "#bbf7d0" }, gateInputs.A ? "1" : "0"),
                     !isUnaryGate && gateInputs.B && !isContrast && React.createElement("circle", { cx: "66", cy: "148", r: "38", fill: "url(#ll-led-halo-on)", style: { animation: "llLedBreath 2.4s ease-in-out 0.6s infinite" } }),
                     React.createElement("circle", { cx: "66", cy: "148", r: "28", fill: (!isUnaryGate && gateInputs.B) ? (isContrast ? "#00ff00" : "url(#ll-led-on)") : "#1e293b", stroke: isContrast ? "#ffff00" : ((!isUnaryGate && gateInputs.B) ? "#86efac" : "#a78bfa"), strokeWidth: "3.2", opacity: isUnaryGate ? "0.35" : "1" }),
                     !isContrast && !isUnaryGate && React.createElement("path", { d: "M 48 134 A 22 22 0 0 1 78 126", fill: "none", stroke: "#ffffff", strokeWidth: "2", strokeLinecap: "round", opacity: "0.35" }),
-                    React.createElement("text", { x: "66", y: "148", textAnchor: "middle", fontSize: "19", fontWeight: "900", fill: (!isUnaryGate && gateInputs.B && isContrast) ? "#000000" : "#f8fafc", opacity: isUnaryGate ? "0.4" : "1" }, "Q"),
-                    React.createElement("text", { x: "66", y: "167", textAnchor: "middle", fontSize: "11", fontWeight: "800", fill: (!isUnaryGate && gateInputs.B && isContrast) ? "#000000" : "#bbf7d0", opacity: isUnaryGate ? "0.4" : "1" }, gateInputs.B ? "1" : "0"),
+                    React.createElement("text", { x: "66", y: "146", textAnchor: "middle", fontSize: "22", fontWeight: "900", fill: (!isUnaryGate && gateInputs.B && isContrast) ? "#000000" : "#f8fafc", opacity: isUnaryGate ? "0.4" : "1" }, "B"),
+                    React.createElement("text", { x: "66", y: "171", textAnchor: "middle", fontSize: "20", fontWeight: "800", fill: (!isUnaryGate && gateInputs.B && isContrast) ? "#000000" : "#bbf7d0", opacity: isUnaryGate ? "0.4" : "1" }, gateInputs.B ? "1" : "0"),
                     // Gate energized aura + state-transition flash halo
                     !isContrast && gateOutput && React.createElement("ellipse", { cx: "256", cy: "110", rx: "86", ry: "68", fill: "url(#ll-gate-aura)", style: { animation: "llLedBreath 2.6s ease-in-out infinite" } }),
                     !isContrast && React.createElement("circle", {
@@ -3033,17 +3641,15 @@ window.StemLab = window.StemLab || {
                       React.createElement("path", { d: "M190 50 L318 110 L190 170 Z", fill: isContrast ? "#000000" : "url(#ll-gate-bevel)", stroke: isContrast ? "#ffff00" : (gateOutput ? "#86efac" : "#c4b5fd"), strokeWidth: "3.8" })
                     ),
                     invertingGate && React.createElement("circle", { cx: "328", cy: "110", r: "10", fill: isContrast ? "#000000" : "#0f172a", stroke: isContrast ? "#00ff00" : (gateOutput ? "#4ade80" : "#c4b5fd"), strokeWidth: "3.8" }),
-                    React.createElement("text", { x: "248", y: "108", textAnchor: "middle", fontSize: "24", fontWeight: "900", fill: isContrast ? "#ffff00" : "#ffffff" }, gateType),
-                    React.createElement("text", { x: "248", y: "132", textAnchor: "middle", fontSize: "13", fontWeight: "800", fill: isContrast ? "#00ff00" : "#ddd6fe" }, rowCount + " rows"),
+                    React.createElement("text", { x: "248", y: "118", textAnchor: "middle", fontSize: "24", fontWeight: "900", fill: isContrast ? "#ffff00" : "#ffffff" }, gateType),
                     // Glowing LED Output Indicator dome + layered ambient halo bloom
                     gateOutput && !isContrast && React.createElement("circle", { cx: "454", cy: "110", r: "56", fill: "url(#ll-led-halo-on)", opacity: "0.52", style: { animation: "llLedBreath 2.2s ease-in-out infinite" } }),
                     gateOutput && !isContrast && React.createElement("circle", { cx: "454", cy: "110", r: "44", fill: "url(#ll-led-halo-on)" }),
                     React.createElement("circle", { cx: "454", cy: "110", r: "34", fill: gateOutput ? (isContrast ? "#00ff00" : "url(#ll-led-on)") : (isContrast ? "#000000" : "url(#ll-led-off)"), stroke: isContrast ? "#ffff00" : (gateOutput ? "#bbf7d0" : "#fca5a5"), strokeWidth: "3.6" }),
                     !isContrast && React.createElement("path", { d: "M 432 94 A 26 26 0 0 1 468 84", fill: "none", stroke: "#ffffff", strokeWidth: "2.6", strokeLinecap: "round", opacity: "0.48" }),
                     !isContrast && React.createElement("circle", { cx: "442", cy: "92", r: "3.2", fill: "#ffffff", opacity: gateOutput ? "0.75" : "0.35" }),
-                    React.createElement("text", { x: "454", y: "117", textAnchor: "middle", fontSize: "19", fontWeight: "900", fill: gateOutput && isContrast ? "#000000" : "#ffffff" }, gateOutput ? "TRUE" : "FALSE"),
-                    React.createElement("text", { x: "24", y: "203", fontSize: "13", fontWeight: "800", fill: isContrast ? "#ffff00" : "#c4b5fd" }, "Formula: " + (expr || "P \u2192 Q")),
-                    React.createElement("text", { x: "496", y: "203", textAnchor: "end", fontSize: "13", fontWeight: "800", fill: isContrast ? "#00ff00" : "#67e8f9" }, truePct + "% true")
+                    React.createElement("text", { x: "454", y: "116", textAnchor: "middle", fontSize: "18", fontWeight: "900", fill: gateOutput && isContrast ? "#000000" : "#ffffff" }, gateOutput ? "TRUE" : "FALSE"),
+                    React.createElement("text", { x: "24", y: "207", fontSize: "20", fontWeight: "800", fill: isContrast ? "#ffff00" : "#c4b5fd" }, t('stem.logiclab.hero_gate_caption', 'Logic Gates mode: your {gate} gate').replace('{gate}', gateType))
                   )
                 )
               ),
@@ -3428,108 +4034,89 @@ window.StemLab = window.StemLab || {
                 );
               })(),
 
-              // Live Expression Syntax Tree (AST) SVG — makes operator precedence visually immediate
+              // Evaluation tree: the parse tree, worked out bottom-up for one table row (shape + color + check/cross).
               (function() {
                 try {
-                  var toksAst = tokenize(expr);
-                  if (!toksAst || toksAst.length === 0 || tableLetterCount(expr) > 8) return null;
-                  var parsedAst = parseExpr(toksAst, 0);
-                  if (!parsedAst || !parsedAst.node || parsedAst.pos !== toksAst.length) return null;
-                  var nodes = [];
-                  var edges = [];
-                  var maxDepth = 0;
-                  var walkAst = function(nd, depth, xMin, xMax) {
-                    if (!nd || depth > 5) return null;
-                    if (depth > maxDepth) maxDepth = depth;
-                    var cx = Math.round((xMin + xMax) / 2);
-                    var cy = 24 + depth * 36;
-                    var id = nodes.length;
-                    var label = nd.type === 'var' ? nd.name : (nd.type === 'not' ? '\u00AC' : nd.op);
-                    var kind = nd.type === 'var' ? 'var' : (nd.type === 'not' ? 'not' : 'bin');
-                    nodes.push({ id: id, x: cx, y: cy, label: label, kind: kind });
-                    if (nd.type === 'not' && nd.child) {
-                      var cid = walkAst(nd.child, depth + 1, xMin, xMax);
-                      if (cid !== null) edges.push({ x1: cx, y1: cy, x2: nodes[cid].x, y2: nodes[cid].y });
-                    } else if (nd.type === 'bin') {
-                      var mid = (xMin + xMax) / 2;
-                      var lid = walkAst(nd.left, depth + 1, xMin, mid);
-                      var rid = walkAst(nd.right, depth + 1, mid, xMax);
-                      if (lid !== null) edges.push({ x1: cx, y1: cy, x2: nodes[lid].x, y2: nodes[lid].y });
-                      if (rid !== null) edges.push({ x1: cx, y1: cy, x2: nodes[rid].x, y2: nodes[rid].y });
-                    }
-                    return id;
+                  var tTab = genTable(expr);
+                  if (!tTab) return null;
+                  var nRows = tTab.rows.length;
+                  var evRow = LL_VIS.clampRow(d.evalRow, nRows);
+                  var tr = LL_VIS.treeForRow(expr, evRow);
+                  if (!tr) return null;
+                  var headRow = React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-2" },
+                    React.createElement("span", { className: "text-xs font-black uppercase tracking-wider", style: { color: isContrast ? '#ffff00' : (isDark ? '#c4b5fd' : '#5b21b6') } }, t('stem.logiclab.ast_heading', '🌳 Parse Tree (Operator Precedence)')),
+                    React.createElement("span", { className: "text-xs font-mono", style: { color: llMuted } }, '¬ > ∧ > ∨/⊕ > → > ↔')
+                  );
+                  var boxStyle = { background: llCardBg, borderColor: llBorder };
+                  if (tr.tooBig) {
+                    return React.createElement("div", { className: "rounded-2xl border-2 p-3", style: boxStyle, "data-ll-eval-tree": "too-big" }, headRow,
+                      React.createElement("p", { className: "text-sm", style: { color: llMuted } }, t('stem.logiclab.tree_too_big', 'This formula is too long to draw as a tree. The truth table below still shows every row.')));
+                  }
+                  var evKey = expr + '|' + evRow;
+                  var animOn = !!(llAnim && llAnim.kind === 'tree' && llAnim.key === evKey);
+                  var revealed = _llPredictLocked ? null : (animOn ? llAnim.idx : tr.total);
+                  var done = revealed === tr.total;
+                  var envTxt = llEnvText(tr.env, tr.vars);
+                  var byPost = tr.nodes.slice().sort(function(a, b) { return a.post - b.post; });
+                  var lastShown = revealed && revealed > 0 ? byPost[revealed - 1] : null;
+                  var rootTxt = llNodeText(tr.nodes[0].node, true);
+                  var aria = _llPredictLocked
+                    ? t('stem.logiclab.ast_aria', 'Syntax parse tree for expression ') + expr
+                    : t('stem.logiclab.tree_aria_row', 'Evaluation tree for {expr}, row {row}: {env}. Filled nodes are true, hollow dashed nodes are false. Result: {val}.')
+                        .replace('{expr}', expr).replace('{row}', String(evRow + 1)).replace('{env}', envTxt).replace('{val}', done ? llTF(tr.rootValue) : '?');
+                  var btn = function(label, ariaLabel, onClick, disabled, pressed) {
+                    return React.createElement("button", {
+                      type: "button", "aria-label": ariaLabel, onClick: onClick, disabled: !!disabled,
+                      "aria-pressed": pressed == null ? undefined : !!pressed,
+                      className: "px-3 rounded-xl text-sm font-black border cursor-pointer",
+                      style: { minHeight: 44, minWidth: 44, background: llSubtleBg, color: isContrast ? '#ffff00' : (isDark ? '#ddd6fe' : '#5b21b6'), borderColor: llBorder, opacity: disabled ? 0.5 : 1 }
+                    }, label);
                   };
-                  walkAst(parsedAst.node, 0, 24, 396);
-                  var svgH = Math.max(66, 48 + maxDepth * 36);
-                  return React.createElement("div", {
-                    className: "rounded-2xl border-2 p-3",
-                    style: { background: llCardBg, borderColor: llBorder }
-                  },
-                    React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-2" },
-                      React.createElement("span", { className: "text-xs font-black uppercase tracking-wider", style: { color: isContrast ? '#ffff00' : (isDark ? '#c4b5fd' : '#5b21b6') } }, t('stem.logiclab.ast_heading', '\uD83C\uDF33 Parse Tree (Operator Precedence)')),
-                      React.createElement("span", { className: "text-[0.6875rem] font-mono", style: { color: llMuted } }, '\u00AC > \u2227 > \u2228 > \u2192 > \u2194')
+                  var goRow = function(r) { llStopAnim(); setLlAnim(null); upd({ evalRow: r }); };
+                  return React.createElement("div", { className: "rounded-2xl border-2 p-3", style: boxStyle, "data-ll-eval-tree": "true" },
+                    headRow,
+                    !_llPredictLocked && React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-2" },
+                      btn('◀', t('stem.logiclab.tree_prev_row', 'Previous row'), function() { goRow((evRow - 1 + nRows) % nRows); }),
+                      React.createElement("span", { className: "text-sm font-black", style: { color: llInk, minWidth: 0 } },
+                        t('stem.logiclab.tree_row_label', 'Row {row} of {n}:').replace('{row}', String(evRow + 1)).replace('{n}', String(nRows)) + ' ' + envTxt),
+                      btn('▶', t('stem.logiclab.tree_next_row', 'Next row'), function() { goRow((evRow + 1) % nRows); })
                     ),
-                    React.createElement("svg", {
-                      viewBox: "0 0 420 " + svgH,
-                      width: "100%",
-                      style: { maxHeight: 190, display: 'block', borderRadius: 10 },
-                      role: "img",
-                      "aria-label": t('stem.logiclab.ast_aria', 'Syntax parse tree for expression ') + expr
-                    },
-                      !isContrast && React.createElement("defs", null,
-                        React.createElement("pattern", { id: "ll-ast-grid", width: 20, height: 20, patternUnits: "userSpaceOnUse" },
-                          React.createElement("circle", { cx: 10, cy: 10, r: 0.85, fill: isDark ? "#334155" : "#cbd5e1", opacity: isDark ? 0.45 : 0.6 })
-                        ),
-                        React.createElement("radialGradient", { id: "ll-ast-gloss", cx: "32%", cy: "26%", r: "70%" },
-                          React.createElement("stop", { offset: "0%", stopColor: "#ffffff", stopOpacity: 0.52 }),
-                          React.createElement("stop", { offset: "55%", stopColor: "#ffffff", stopOpacity: 0 }),
-                          React.createElement("stop", { offset: "100%", stopColor: "#020617", stopOpacity: 0.28 })
-                        )
-                      ),
-                      !isContrast && React.createElement("rect", { x: 0, y: 0, width: 420, height: svgH, rx: 10, fill: isDark ? "#0f172a" : "#f8fafc" }),
-                      !isContrast && React.createElement("rect", { x: 0, y: 0, width: 420, height: svgH, rx: 10, fill: "url(#ll-ast-grid)" }),
-                      edges.map(function(e, ei) {
-                        var midY = (e.y1 + e.y2) * 0.5;
-                        var pathD = "M " + e.x1 + " " + e.y1 + " C " + e.x1 + " " + midY + ", " + e.x2 + " " + midY + ", " + e.x2 + " " + e.y2;
-                        return React.createElement("g", { key: "ae" + ei },
-                          !isContrast && React.createElement("path", { d: pathD, fill: "none", stroke: isDark ? "#818cf8" : "#a78bfa", strokeWidth: 5, opacity: 0.18 }),
-                          React.createElement("path", {
-                            d: pathD, fill: "none",
-                            stroke: isContrast ? '#ffff00' : (isDark ? '#818cf8' : '#7c3aed'),
-                            strokeWidth: 2.2
-                          })
-                        );
+                    !_llPredictLocked && React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-2" },
+                      btn(t('stem.logiclab.tree_play', '▶ Work it out'), t('stem.logiclab.tree_play_aria', 'Work out this row step by step, from the letters up to the answer'), function() {
+                        llPlay('tree', evKey, tr.total, 800, t('stem.logiclab.tree_done_say', '{expr} is {val} on this row.').replace('{expr}', rootTxt).replace('{val}', tr.rootValue ? 'true' : 'false'));
                       }),
-                      nodes.map(function(n) {
-                        var fill = isContrast
-                          ? (n.kind === 'var' ? '#000000' : '#00ff00')
-                          : (Object.prototype.hasOwnProperty.call(_symColor, n.label) ? _symColor[n.label] : '#6366f1');
-                        var textFill = isContrast ? (n.kind === 'var' ? '#ffff00' : '#000000') : '#ffffff';
-                        var isRoot = n.id === 0;
-                        return React.createElement("g", { key: "an" + n.id },
-                          isRoot && !isContrast && React.createElement("circle", { cx: n.x, cy: n.y, r: 20, fill: fill, opacity: 0.22 }),
-                          !isContrast && React.createElement("circle", { cx: n.x + 1, cy: n.y + 2, r: 14, fill: "rgba(15,23,42,0.28)" }),
-                          React.createElement("circle", {
-                            cx: n.x, cy: n.y, r: 14,
-                            fill: fill,
-                            stroke: isContrast ? '#ffff00' : '#ffffff',
-                            strokeWidth: isRoot ? 2.4 : 1.8
-                          }),
-                          !isContrast && React.createElement("circle", { cx: n.x, cy: n.y, r: 14, fill: "url(#ll-ast-gloss)" }),
-                          React.createElement("text", {
-                            x: n.x, y: n.y + 4.5,
-                            textAnchor: "middle",
-                            fontSize: 12,
-                            fontWeight: 900,
-                            fill: textFill
-                          }, n.label)
-                        );
-                      })
+                      btn(t('stem.logiclab.tree_step', 'One step'), t('stem.logiclab.tree_step_aria', 'Show the next step'), function() {
+                        llStopAnim();
+                        var next = animOn && llAnim.idx < tr.total ? llAnim.idx + 1 : 1;
+                        setLlAnim({ kind: 'tree', key: evKey, idx: next, total: tr.total });
+                        var nd = byPost[next - 1];
+                        if (nd && typeof announceToSR === 'function') announceToSR(t('stem.logiclab.tree_step_say', 'Step {k} of {n}: {part} is {val}.').replace('{k}', String(next)).replace('{n}', String(tr.total)).replace('{part}', llNodeText(nd.node, true)).replace('{val}', nd.value ? 'true' : 'false'));
+                      }),
+                      animOn && !done && btn(t('stem.logiclab.tree_show_all', 'Show all'), t('stem.logiclab.tree_show_all_aria', 'Show every value now'), function() { llStopAnim(); setLlAnim(null); })
+                    ),
+                    llTreeSvg(tr, revealed, aria, 'tree'),
+                    React.createElement("div", { role: "status", className: "mt-2 text-sm font-bold", style: { color: llInk } },
+                      _llPredictLocked
+                        ? t('stem.logiclab.tree_locked', 'Values stay hidden until you check your prediction.')
+                        : (done
+                          ? t('stem.logiclab.tree_result', 'Result for row {row}: {expr} is {val}.').replace('{row}', String(evRow + 1)).replace('{expr}', rootTxt).replace('{val}', tr.rootValue ? 'T (true)' : 'F (false)')
+                          : (lastShown
+                            ? t('stem.logiclab.tree_step_line', 'Step {k} of {n}: {part} is {val}.').replace('{k}', String(revealed)).replace('{n}', String(tr.total)).replace('{part}', llNodeText(lastShown.node, true)).replace('{val}', lastShown.value ? 'T' : 'F')
+                            : ''))
+                    ),
+                    !_llPredictLocked && React.createElement("div", { className: "mt-1 flex flex-wrap items-center justify-between gap-2 text-xs font-bold", style: { color: llMuted } },
+                      React.createElement("span", null, t('stem.logiclab.tree_legend', 'Filled node with a check = T (true). Hollow dashed node with an X = F (false). Each node uses the values just below it.')),
+                      React.createElement("button", {
+                        type: "button",
+                        "aria-label": t('stem.logiclab.tree_to_circuit_aria', 'Open this formula as a circuit in Logic Gates'),
+                        onClick: function() { sfxLogiclClick(); upd({ mode: 'gates', gatesSubMode: 'circuit' }); },
+                        className: "px-3 rounded-xl text-sm font-black border cursor-pointer",
+                        style: { minHeight: 44, background: llSubtleBg, color: isContrast ? '#ffff00' : (isDark ? '#ddd6fe' : '#5b21b6'), borderColor: llBorder }
+                      }, t('stem.logiclab.tree_to_circuit', 'See it as a circuit →'))
                     )
                   );
                 } catch (e) { return null; }
               })(),
-
               // Truth table output
 
               (function() {
@@ -3720,7 +4307,62 @@ window.StemLab = window.StemLab || {
                         cmp.valid && cmp.counterexample && React.createElement("div", { className: "font-mono text-[0.6875rem] p-2 rounded-lg border", style: { background: llCardBg, borderColor: llBorder, color: llInk } },
                           t('stem.logiclab.tutor_cx_prefix', "Counterexample row: ") + cmp.counterexample.envText + " \u2192 A=" + (cmp.counterexample.valA ? "T" : "F") + ", B=" + (cmp.counterexample.valB ? "T" : "F")
                         )
-                      )
+                      ),
+                      // Row-by-row match strip + both trees on one row: equivalence you can see.
+                      (function() {
+                        var mr = LL_VIS.matchRows(expr, compareExpr);
+                        if (!mr.valid || !mr.rows.length) return null;
+                        if (_llPredictLocked) return React.createElement("p", { "data-ll-fig": "match-strip-locked", className: "text-sm font-bold", style: { color: llMuted } }, t('stem.logiclab.match_locked', 'The row-by-row picture stays hidden until you check your prediction.'));
+                        var pairKey = expr + '||' + compareExpr;
+                        var savedPick = (d.cmpPick && typeof d.cmpPick === 'object' && !Array.isArray(d.cmpPick) && d.cmpPick.key === pairKey) ? d.cmpPick.row : null;
+                        var selRow = LL_VIS.clampRow(savedPick == null ? (mr.firstMismatch >= 0 ? mr.firstMismatch : 0) : savedPick, mr.rows.length);
+                        var shown = mr.rows.slice(0, 32);
+                        var sr = mr.rows[selRow];
+                        var trA = LL_VIS.evalTree(mr.nodeA, sr.env, { minW: 300 });
+                        var trB = LL_VIS.evalTree(mr.nodeB, sr.env, { minW: 300 });
+                        var envTxt = llEnvText(sr.env, mr.vars);
+                        var cell = function(v, picked) {
+                          return React.createElement("span", {
+                            className: "block rounded-md text-sm font-black text-center",
+                            style: Object.assign({ lineHeight: '22px' }, llCellStyle(v, picked))
+                          }, llTF(v));
+                        };
+                        return React.createElement("div", { "data-ll-fig": "match-strip", "data-ll-match": mr.equivalent ? 'all' : String(mr.firstMismatch), className: "p-3 rounded-xl border-2 space-y-2", style: { background: llVP.bg, borderColor: llVP.boxLine, color: llVP.ink } },
+                          React.createElement("div", { className: "text-sm font-black" }, t('stem.logiclab.match_title', 'A and B, row by row')),
+                          React.createElement("div", { className: "flex flex-wrap gap-1.5", role: "group", "aria-label": t('stem.logiclab.match_group_aria', 'Rows of the comparison. Pick a row to see both trees for it.') },
+                            shown.map(function(r, ri) {
+                              var pick = ri === selRow;
+                              return React.createElement("button", {
+                                key: ri, type: "button", "aria-pressed": pick,
+                                "aria-label": t('stem.logiclab.match_row_aria', 'Row {row}: {env}. A is {a}, B is {b}. {same}').replace('{row}', String(ri + 1)).replace('{env}', llEnvText(r.env, mr.vars)).replace('{a}', llTF(r.a)).replace('{b}', llTF(r.b)).replace('{same}', r.same ? 'Same.' : 'Different.'),
+                                onClick: function() { upd({ cmpPick: { key: pairKey, row: ri } }); },
+                                className: "p-1 rounded-lg cursor-pointer",
+                                style: { width: 48, minHeight: 44, background: 'transparent', border: pick ? '3px solid ' + llVP.hi : (r.same ? '1px solid ' + llVP.idleLine : '2px dashed ' + llVP.fLine) }
+                              },
+                                React.createElement("span", { className: "block text-xs font-bold", style: { color: llVP.muted } }, String(ri + 1)),
+                                cell(r.a, pick),
+                                React.createElement("span", { className: "block text-sm font-black", style: { color: r.same ? llVP.tLine : llVP.fInk } }, r.same ? '=' : '≠'),
+                                cell(r.b, pick)
+                              );
+                            })
+                          ),
+                          mr.rows.length > shown.length && React.createElement("p", { className: "text-xs font-bold", style: { color: llVP.muted } }, t('stem.logiclab.match_more', 'Showing the first {k} of {n} rows.').replace('{k}', String(shown.length)).replace('{n}', String(mr.rows.length))),
+                          React.createElement("p", { className: "text-sm font-bold" },
+                            mr.equivalent
+                              ? t('stem.logiclab.match_all_same', 'Same answer on all {n} rows. The trees have different shapes, but they always agree.').replace('{n}', String(mr.rows.length))
+                              : t('stem.logiclab.match_differs', 'Row {row} breaks the match: A is {a} but B is {b}. One row like that is enough to show they are not the same.').replace('{row}', String(mr.firstMismatch + 1)).replace('{a}', llTF(mr.rows[mr.firstMismatch].a)).replace('{b}', llTF(mr.rows[mr.firstMismatch].b))),
+                          !trA.tooBig && !trB.tooBig && React.createElement("div", null,
+                            React.createElement("div", { className: "text-xs font-black mb-1", style: { color: llVP.muted } }, t('stem.logiclab.match_trees_row', 'Both trees on row {row}: {env}').replace('{row}', String(selRow + 1)).replace('{env}', envTxt)),
+                            React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2" },
+                              [['A', trA, mr.nodeA], ['B', trB, mr.nodeB]].map(function(pr) {
+                                return React.createElement("div", { key: pr[0] },
+                                  React.createElement("div", { className: "text-sm font-black mb-1" }, pr[0] + ': ' + llNodeText(pr[2], true) + ' = ' + llTF(pr[1].rootValue)),
+                                  llTreeSvg(pr[1], pr[1].total, t('stem.logiclab.match_tree_aria', 'Tree for formula {which} on row {row}: result {val}.').replace('{which}', pr[0]).replace('{row}', String(selRow + 1)).replace('{val}', llTF(pr[1].rootValue)), 'match-tree-' + pr[0]));
+                              })
+                            )
+                          )
+                        );
+                      })()
                     );
                   })(),
 
@@ -3877,8 +4519,9 @@ window.StemLab = window.StemLab || {
                         table.rows.map(function(row, ri) {
 
                           var isPredHighlight = !!(predictMode && predictRevealed && _predTarget && _predTarget.rowIndex === ri);
+                          var isEvalRow = !isPredHighlight && LL_VIS.clampRow(d.evalRow, table.rows.length) === ri;
 
-                          return React.createElement("tr", { key: ri, className: isPredHighlight ? "group ring-2 ring-indigo-500" : "group" },
+                          return React.createElement("tr", { key: ri, "data-ll-eval-row": isEvalRow ? "true" : undefined, onClick: function() { llStopAnim(); setLlAnim(null); upd({ evalRow: ri }); }, title: t('stem.logiclab.tree_row_click', 'Show this row in the tree'), className: isPredHighlight ? "group ring-2 ring-indigo-500 cursor-pointer" : "group cursor-pointer", style: isEvalRow ? { outline: '3px solid ' + llVP.hi, outlineOffset: '-2px' } : undefined },
 
                             table.vars.map(function(v) {
 
@@ -4065,6 +4708,49 @@ window.StemLab = window.StemLab || {
                       );
                     })
                   ),
+
+                  // Rule picture: the lines a step uses above the bar, its new line below. The sources
+                  // are found by the rule card's own check() (LL_VIS.stepRuleTrace); the new line stays
+                  // "?" until the student picks it.
+                  (function() {
+                    var okOf = function(s) { return s ? s.options.find(function(o) { return o.id === s.correctId; }) : null; };
+                    var knownAt = function(k) { return activeMission.premises.concat(activeMission.steps.slice(0, k).map(function(s) { var o = okOf(s); return o ? o.derived : ''; })); };
+                    var traceAt = function(k) { var o = okOf(activeMission.steps[k]); return o ? LL_VIS.stepRuleTrace(knownAt(k), o.derived, o.ruleName, RULES, propCanon) : null; };
+                    var panels = [];
+                    var tl = stepperStep > 0 ? traceAt(stepperStep - 1) : null;
+                    if (tl) panels.push({ key: 'last', n: stepperStep, tr: tl, done: true });
+                    var tc = !isMissionDone ? traceAt(stepperStep) : null;
+                    if (tc) panels.push({ key: 'now', n: stepperStep + 1, tr: tc, done: false });
+                    if (!panels.length) return null;
+                    var ruleName = function(id) { var r = RULES.find(function(x) { return x.id === id; }); return r ? r.name : id; };
+                    var chip = function(txt, k, open) {
+                      return h('code', { key: k, className: 'px-2.5 py-1 rounded-lg font-mono text-sm font-black border-2', style: open
+                        ? { background: llCardBg, borderColor: isContrast ? '#ffff00' : llMuted, borderStyle: 'dashed', color: llInk, minWidth: 40, textAlign: 'center' }
+                        : { background: llSubtleBg, borderColor: isContrast ? '#ffff00' : (isDark ? '#a78bfa' : '#6d28d9'), color: llInk } }, txt);
+                    };
+                    return h('div', { 'data-ll-fig': 'rulestep', 'data-ll-rulestep': panels.map(function(p) { return p.key; }).join(','), className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
+                      panels.map(function(p) {
+                        var stages = p.tr.stages;
+                        var said = stages.map(function(sg, si) {
+                          var to = (p.done || si < stages.length - 1) ? sg.to : '?';
+                          return t('stem.logiclab.rulestep_aria_part', 'from {from}, {rule} gives {to}').replace('{from}', sg.from.join(' and ')).replace('{rule}', ruleName(sg.id)).replace('{to}', to);
+                        }).join('; ');
+                        return h('div', { key: p.key, role: 'group', 'aria-label': t('stem.logiclab.rulestep_aria', 'Rule picture for step {n}: {parts}.').replace('{n}', p.n).replace('{parts}', said),
+                          className: 'p-3 rounded-xl border-2 space-y-2', style: { background: llCardBg, borderColor: llBorder, borderStyle: p.done ? 'solid' : 'dashed' } },
+                          h('div', { className: 'text-xs font-black', style: { color: llMuted } }, (p.done
+                            ? t('stem.logiclab.rulestep_done', 'Step {n}, the move you made')
+                            : t('stem.logiclab.rulestep_now', 'Step {n}: which line goes under the bar?')).replace('{n}', p.n)),
+                          stages.map(function(sg, si) {
+                            var showTo = p.done || si < stages.length - 1;
+                            return h('div', { key: 'sg' + si, className: 'flex flex-col items-center gap-1.5' },
+                              h('div', { className: 'flex flex-wrap justify-center gap-2' }, sg.from.map(function(f, fi) { return chip(f, 'f' + fi, false); })),
+                              h('div', { className: 'flex items-center gap-2 w-full', style: { maxWidth: 340 } },
+                                h('div', { 'aria-hidden': 'true', style: { flex: 1, borderTop: '3px solid ' + llInk } }),
+                                h('span', { className: 'text-xs font-black', style: { color: llInk } }, ruleName(sg.id))),
+                              chip(showTo ? sg.to : '?', 'to', !showTo));
+                          }));
+                      }));
+                  })(),
 
                   // Current Step Choices OR Completion Card
                   !isMissionDone && (function() {
@@ -4318,6 +5004,65 @@ window.StemLab = window.StemLab || {
                   ),
 
 
+
+                  // Proof map: only what the student has already derived (never a next step).
+                  (function() {
+                    var goalCanon = propCanon(activeCh.conclusion);
+                    var goalIdx = -1;
+                    proofSteps.forEach(function(s, i) { if (goalIdx < 0 && goalCanon !== null && propCanon(s.result) === goalCanon) goalIdx = i; });
+                    var pm = LL_VIS.proofMap(activeCh.premises, proofSteps, goalIdx);
+                    var bh = pm.boxH;
+                    var goalW = Math.max(150, String(activeCh.conclusion).length * 10 + 70);
+                    var goalX = (pm.width - goalW) / 2;
+                    var reached = goalIdx >= 0 ? pm.byKey['S' + goalIdx] : null;
+                    var arrowPath = function(a, b) {
+                      var x1 = a.x + a.w / 2, y1 = a.y + bh, x2 = b.x + b.w / 2, y2 = b.y;
+                      // Skipping a level: go around the boxes in between instead of behind them.
+                      var between = pm.nodes.filter(function(n) { return n.y > a.y && n.y < b.y; });
+                      if (between.length) {
+                        var right = x1 >= pm.width / 2;
+                        var lane = right
+                          ? Math.min(pm.width - 4, Math.max.apply(null, between.map(function(n) { return n.x + n.w; })) + 8)
+                          : Math.max(4, Math.min.apply(null, between.map(function(n) { return n.x; })) - 8);
+                        var yA = y1 + 12, yB = y2 - 16;
+                        return 'M ' + x1 + ' ' + y1 + ' L ' + x1 + ' ' + yA + ' L ' + lane + ' ' + yA + ' L ' + lane + ' ' + yB + ' L ' + x2 + ' ' + yB + ' L ' + x2 + ' ' + (y2 - 6);
+                      }
+                      var my = (y1 + y2) / 2;
+                      return 'M ' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + my + ', ' + x2 + ' ' + my + ', ' + x2 + ' ' + (y2 - 6);
+                    };
+                    var arrowHead = function(x, y) { return 'M ' + (x - 6) + ' ' + (y - 9) + ' L ' + x + ' ' + y + ' L ' + (x + 6) + ' ' + (y - 9); };
+                    var aria = t('stem.logiclab.proofmap_aria', 'Proof map: {p} premises and {s} steps you derived. Goal {goal}: {state}.')
+                      .replace('{p}', String(activeCh.premises.length)).replace('{s}', String(proofSteps.length)).replace('{goal}', activeCh.conclusion)
+                      .replace('{state}', reached ? t('stem.logiclab.proofmap_reached', 'reached at step {n}').replace('{n}', String(goalIdx + 1)) : t('stem.logiclab.proofmap_not_yet', 'not reached yet'));
+                    return React.createElement("div", { "data-ll-fig": "proofmap", "data-ll-proofmap": reached ? 'reached' : String(proofSteps.length), className: "p-3 rounded-2xl border-2", style: { background: llCardBg, borderColor: llBorder } },
+                      React.createElement("h4", { className: "text-xs font-black uppercase tracking-wider mb-2", style: { color: isContrast ? '#ffff00' : (isDark ? '#c4b5fd' : '#5b21b6') } }, t('stem.logiclab.proofmap_title', 'Proof map: where each step comes from')),
+                      React.createElement("svg", { viewBox: '0 0 ' + pm.width + ' ' + pm.height, width: '100%', role: 'img', 'aria-label': aria, style: { display: 'block', maxWidth: 460, margin: '0 auto' } },
+                        React.createElement("rect", { x: 0, y: 0, width: pm.width, height: pm.height, rx: 12, fill: llVP.bg }),
+                        pm.edges.map(function(e, ei) {
+                          var a = pm.byKey[e.from], b = pm.byKey[e.to];
+                          return React.createElement("g", { key: 'pe' + ei },
+                            React.createElement("path", { d: arrowPath(a, b), fill: 'none', stroke: llVP.boxLine, strokeWidth: 2.4 }),
+                            React.createElement("path", { d: arrowHead(b.x + b.w / 2, b.y - 1), fill: 'none', stroke: llVP.boxLine, strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+                        }),
+                        reached && React.createElement("g", null,
+                          React.createElement("path", { d: arrowPath(reached, { x: goalX, y: pm.goalY, w: goalW }), fill: 'none', stroke: llVP.tLine, strokeWidth: 3 }),
+                          React.createElement("path", { d: arrowHead(goalX + goalW / 2, pm.goalY - 1), fill: 'none', stroke: llVP.tLine, strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' })),
+                        pm.nodes.map(function(n) {
+                          var isPrem = n.kind === 'premise';
+                          var hit = reached && reached.key === n.key;
+                          return React.createElement("g", { key: n.key },
+                            React.createElement("rect", { x: n.x, y: n.y, width: n.w, height: bh, rx: 10, fill: isPrem ? llSubtleBg : llVP.box, stroke: hit ? llVP.tLine : llVP.boxLine, strokeWidth: hit ? 4 : 2 }),
+                            React.createElement("text", { x: n.x + n.w / 2, y: n.y + 20, textAnchor: 'middle', fontSize: 16, fontWeight: 900, fontFamily: 'ui-monospace, monospace', fill: llVP.ink }, n.text),
+                            React.createElement("text", { x: n.x + n.w / 2, y: n.y + 39, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: llVP.muted }, isPrem ? t('stem.logiclab.proofmap_premise', 'Premise {n}').replace('{n}', n.label.slice(1)) : n.sub)
+                          );
+                        }),
+                        React.createElement("rect", { x: goalX, y: pm.goalY, width: goalW, height: bh, rx: 10, fill: reached ? llVP.tFill : llVP.bg, stroke: reached ? llVP.tLine : llVP.boxLine, strokeWidth: 2.6, strokeDasharray: reached ? undefined : '7 5' }),
+                        React.createElement("text", { x: goalX + goalW / 2, y: pm.goalY + 20, textAnchor: 'middle', fontSize: 16, fontWeight: 900, fill: reached ? llVP.tInk : llVP.ink }, t('stem.logiclab.proofmap_goal', 'Goal: {goal}').replace('{goal}', activeCh.conclusion)),
+                        React.createElement("text", { x: goalX + goalW / 2, y: pm.goalY + 39, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: reached ? llVP.tInk : llVP.muted }, reached ? t('stem.logiclab.proofmap_reached', 'reached at step {n}').replace('{n}', String(goalIdx + 1)) : t('stem.logiclab.proofmap_not_yet', 'not reached yet'))
+                      ),
+                      React.createElement("p", { className: "mt-1 text-xs font-bold", style: { color: llMuted } }, t('stem.logiclab.proofmap_legend', 'Arrows show which statements each step used. The map only shows steps you have made.'))
+                    );
+                  })(),
 
                   // Proof Steps
 
@@ -4732,6 +5477,8 @@ window.StemLab = window.StemLab || {
 
                     _fDiag && _fDiag.whyNot && React.createElement("div", { className: "mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs font-semibold text-amber-950" }, _fDiag.whyNot),
 
+                    llArgCheck(f.formal, f.valid),
+
                     React.createElement("div", { className: "flex gap-2 mt-3 flex-wrap" },
 
                       React.createElement("button", { "aria-label": t('stem.logiclab.next', "Next"),
@@ -4845,6 +5592,8 @@ window.StemLab = window.StemLab || {
                     React.createElement("div", { className: "text-xs text-slate-600" }, af.explain || ''),
 
                     _afDiag && _afDiag.whyNot && React.createElement("div", { className: "mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs font-semibold text-amber-950" }, _afDiag.whyNot),
+
+                    typeof af.valid === 'boolean' && llArgCheck(af.formal, af.valid),
 
                     React.createElement("button", { type: "button", "aria-label": t('stem.logiclab.generate_another', "Generate Another"),
 
@@ -4989,10 +5738,30 @@ window.StemLab = window.StemLab || {
 
                     ),
 
+                    // After the whole column is answered: the evaluation tree for a missed row, worked bottom-up.
+                    !allCorrect && (function() {
+                      var missed = table.rows.map(function(r, ri) { return userAnswers[ri] === r.result ? -1 : ri; }).filter(function(ri) { return ri >= 0; });
+                      if (!missed.length) return null;
+                      var pick = missed.indexOf(d.qfWhyRow) >= 0 ? d.qfWhyRow : missed[0];
+                      var tr = LL_VIS.treeForRow(ch.expr, pick);
+                      if (!tr || tr.tooBig) return null;
+                      var envTxt = llEnvText(tr.env, tr.vars);
+                      return h('div', { 'data-ll-qf-why': String(pick), className: 'mt-2 mb-3 p-3 rounded-xl border-2 text-left', style: { background: llVP.bg, borderColor: llVP.boxLine, color: llVP.ink } },
+                        h('div', { className: 'text-sm font-black mb-1' }, t('stem.logiclab.qf_why_title', 'Why row {row} is {tf}').replace('{row}', String(pick + 1)).replace('{tf}', llTF(tr.rootValue))),
+                        missed.length > 1 && h('div', { className: 'flex flex-wrap gap-2 mb-2', role: 'group', 'aria-label': t('stem.logiclab.qf_why_pick', 'Pick a row you missed') },
+                          missed.map(function(ri) {
+                            return h('button', { key: ri, type: 'button', 'aria-pressed': ri === pick, onClick: function() { upd({ qfWhyRow: ri }); },
+                              className: 'px-3 rounded-lg text-sm font-black border-2 cursor-pointer', style: { minHeight: 44, background: ri === pick ? (isContrast ? '#00ff00' : llVP.hi) : llVP.box, color: ri === pick ? (isContrast ? '#000000' : (isDark ? '#1e1b4b' : '#ffffff')) : llVP.ink, borderColor: llVP.boxLine } },
+                              t('stem.logiclab.qf_row_btn', 'Row {row}').replace('{row}', String(ri + 1)));
+                          })),
+                        h('p', { className: 'text-sm mb-2', style: { color: llVP.muted } }, t('stem.logiclab.qf_why_how', 'With {env}, work from the letters at the bottom up to the top.').replace('{env}', envTxt)),
+                        llTreeSvg(tr, tr.total, t('stem.logiclab.qf_tree_aria', 'Evaluation tree for {expr} with {env}: the top is {tf}.').replace('{expr}', ch.expr).replace('{env}', envTxt).replace('{tf}', llTF(tr.rootValue)), 'qftree'));
+                    })(),
+
 
                     React.createElement("button", { "aria-label": t('stem.logiclab.next_challenge', "Next Challenge"),
 
-                      onClick: function() { upd({ challengeIdx: challengeIdx + 1, qfAnswers: {} }); },
+                      onClick: function() { upd({ challengeIdx: challengeIdx + 1, qfAnswers: {}, qfWhyRow: null }); },
 
                       className: "px-4 py-2 bg-violet-600 text-white text-xs font-bold rounded-lg hover:bg-violet-700 transition-all"
 
@@ -5012,14 +5781,14 @@ window.StemLab = window.StemLab || {
 
                 var DETECTIVE = [
 
-                  { scenario: 'Detective Jones has three clues:\n1. If the butler did it, the window is broken.\n2. If the maid did it, there are footprints in the garden.\n3. The window is NOT broken.', question: t('stem.logiclab.detective_did_the_butler_do_it', 'Did the butler do it?'), answer: false, rule: 'Modus Tollens', explain: 'Clue 1: Butler \u2192 Broken window. Clue 3: \u00ACBroken window. By Modus Tollens: \u00ACButler.' },
+                  { scenario: 'Detective Jones has three clues:\n1. If the butler did it, the window is broken.\n2. If the maid did it, there are footprints in the garden.\n3. The window is NOT broken.', question: t('stem.logiclab.detective_did_the_butler_do_it', 'Did the butler do it?'), answer: false, rule: 'Modus Tollens', explain: 'Clue 1: Butler \u2192 Broken window. Clue 3: \u00ACBroken window. By Modus Tollens: \u00ACButler.', formal: 'B→W, M→F, ¬W ∴ ¬B', key: t('stem.logiclab.det_key_butler', 'B = the butler did it, W = the window is broken, M = the maid did it, F = footprints in the garden.') },
 
-                  { scenario: t('stem.logiclab.detective_science_fair_scenario', 'At the science fair:\n1. If the volcano project wins, it gets a trophy.\n2. If it gets a trophy, it goes in the display case.\n3. The volcano project IS in the display case.'), question: t('stem.logiclab.detective_did_the_volcano_project_win', 'Did the volcano project win?'), answer: 'unknown', rule: t('stem.logiclab.detective_science_fair_rule', 'No rule applies. Concluding a win would be Affirming the Consequent (a fallacy).'), explain: t('stem.logiclab.detective_science_fair_explain', 'Wins \u2192 Trophy \u2192 Display case, and the project is in the display case. The clues never say that only winners go in the case, so both answers fit the clues.') },
+                  { scenario: t('stem.logiclab.detective_science_fair_scenario', 'At the science fair:\n1. If the volcano project wins, it gets a trophy.\n2. If it gets a trophy, it goes in the display case.\n3. The volcano project IS in the display case.'), question: t('stem.logiclab.detective_did_the_volcano_project_win', 'Did the volcano project win?'), answer: 'unknown', rule: t('stem.logiclab.detective_science_fair_rule', 'No rule applies. Concluding a win would be Affirming the Consequent (a fallacy).'), explain: t('stem.logiclab.detective_science_fair_explain', 'Wins \u2192 Trophy \u2192 Display case, and the project is in the display case. The clues never say that only winners go in the case, so both answers fit the clues.'), formal: 'V→T, T→D, D ⊬ V', key: t('stem.logiclab.det_key_volcano', 'V = the volcano project wins, T = it gets a trophy, D = it is in the display case.') },
 
-                  { scenario: 'Lunch options:\n1. We are having pizza OR pasta.\n2. The pizza oven is broken (no pizza).', question: t('stem.logiclab.are_we_having_pasta', 'Are we having pasta?'), answer: true, rule: 'Disjunctive Syllogism', explain: 'Pizza\u2228Pasta, \u00ACPizza. By DS: Pasta. \u2714' },
-                  { scenario: 'Animal mystery:\n1. If the creature has wings, it can fly.\n2. If it can fly, we would see it in the sky.\n3. We did NOT see anything in the sky.', question: t('stem.logiclab.detective_does_the_creature_have_wings', 'Does the creature have wings?'), answer: false, rule: 'HS + Modus Tollens', explain: 'Wings\u2192Fly\u2192Sky. HS: Wings\u2192Sky. MT with \u00ACSky: \u00ACWings. \u2714' },
-                  { scenario: 'Treasure hunt:\n1. Gold is in Cave A or Cave B.\n2. Explorers searched Cave A \u2014 no gold there.', question: t('stem.logiclab.is_the_gold_in_cave_b', 'Is the gold in Cave B?'), answer: true, rule: 'Disjunctive Syllogism', explain: 'A\u2228B, \u00ACA. By DS: B. \u2714' },
-                  { scenario: t('stem.logiclab.detective_weather_scenario', 'Weather:\n1. If there are dark clouds, it will rain.\n2. If it rains, the picnic is cancelled.\n3. There were NO dark clouds.'), question: t('stem.logiclab.detective_was_the_picnic_cancelled', 'Was the picnic cancelled?'), answer: 'unknown', rule: t('stem.logiclab.detective_weather_rule', 'No rule applies. Concluding the picnic went ahead would be Denying the Antecedent (a fallacy).'), explain: t('stem.logiclab.detective_weather_explain', 'Clouds \u2192 Rain \u2192 Cancel, and there were no dark clouds. The clues never say that rain needs dark clouds, and the picnic could be cancelled for another reason, so both answers fit the clues.') }
+                  { scenario: 'Lunch options:\n1. We are having pizza OR pasta.\n2. The pizza oven is broken (no pizza).', question: t('stem.logiclab.are_we_having_pasta', 'Are we having pasta?'), answer: true, rule: 'Disjunctive Syllogism', explain: 'Pizza\u2228Pasta, \u00ACPizza. By DS: Pasta. \u2714', formal: 'Z∨A, ¬Z ∴ A', key: t('stem.logiclab.det_key_lunch', 'Z = we have pizza, A = we have pasta.') },
+                  { scenario: 'Animal mystery:\n1. If the creature has wings, it can fly.\n2. If it can fly, we would see it in the sky.\n3. We did NOT see anything in the sky.', question: t('stem.logiclab.detective_does_the_creature_have_wings', 'Does the creature have wings?'), answer: false, rule: 'HS + Modus Tollens', explain: 'Wings\u2192Fly\u2192Sky. HS: Wings\u2192Sky. MT with \u00ACSky: \u00ACWings. \u2714', formal: 'W→F, F→S, ¬S ∴ ¬W', key: t('stem.logiclab.det_key_creature', 'W = it has wings, F = it can fly, S = we see it in the sky.') },
+                  { scenario: 'Treasure hunt:\n1. Gold is in Cave A or Cave B.\n2. Explorers searched Cave A \u2014 no gold there.', question: t('stem.logiclab.is_the_gold_in_cave_b', 'Is the gold in Cave B?'), answer: true, rule: 'Disjunctive Syllogism', explain: 'A\u2228B, \u00ACA. By DS: B. \u2714', formal: 'A∨B, ¬A ∴ B', key: t('stem.logiclab.det_key_gold', 'A = the gold is in Cave A, B = the gold is in Cave B.') },
+                  { scenario: t('stem.logiclab.detective_weather_scenario', 'Weather:\n1. If there are dark clouds, it will rain.\n2. If it rains, the picnic is cancelled.\n3. There were NO dark clouds.'), question: t('stem.logiclab.detective_was_the_picnic_cancelled', 'Was the picnic cancelled?'), answer: 'unknown', rule: t('stem.logiclab.detective_weather_rule', 'No rule applies. Concluding the picnic went ahead would be Denying the Antecedent (a fallacy).'), explain: t('stem.logiclab.detective_weather_explain', 'Clouds \u2192 Rain \u2192 Cancel, and there were no dark clouds. The clues never say that rain needs dark clouds, and the picnic could be cancelled for another reason, so both answers fit the clues.'), formal: 'C→R, R→X, ¬C ⊬ X', key: t('stem.logiclab.det_key_weather', 'C = there are dark clouds, R = it rains, X = the picnic is cancelled.') }
                 ];
 
                 var det = DETECTIVE[challengeIdx % DETECTIVE.length];
@@ -5065,6 +5834,8 @@ window.StemLab = window.StemLab || {
                     React.createElement("div", { className: "text-xs text-slate-600" }, det.explain),
 
                     _detDiag && _detDiag.whyNot && React.createElement("div", { className: "mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs font-semibold text-amber-950" }, _detDiag.whyNot),
+
+                    llClueCheck(det.formal, det.answer, det.key),
 
                     React.createElement("div", { className: "flex gap-2 mt-3 flex-wrap" },
 
@@ -5147,6 +5918,8 @@ window.StemLab = window.StemLab || {
 
                     _adDiag && _adDiag.whyNot && React.createElement("div", { className: "mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs font-semibold text-amber-950" }, _adDiag.whyNot),
 
+                    typeof ad.formal === 'string' && llClueCheck(ad.formal, ad.answer, null),
+
                     React.createElement("button", { type: "button", "aria-label": t('stem.logiclab.generate_another_3', "Generate Another"),
 
                       onClick: function() {
@@ -5177,7 +5950,7 @@ window.StemLab = window.StemLab || {
 
             // ═══ MODE 4: LOGIC GATES & KARNAUGH MAP SIMPLIFIER ═══
             mode === 'gates' && (function() {
-              var gatesSubMode = d.gatesSubMode === 'kmap' ? 'kmap' : 'sim';
+              var gatesSubMode = d.gatesSubMode === 'kmap' ? 'kmap' : (d.gatesSubMode === 'circuit' ? 'circuit' : 'sim');
               var kmapVars = (Array.isArray(d.kmapVars) && (d.kmapVars.length === 2 || d.kmapVars.length === 3)) ? d.kmapVars : ['P', 'Q'];
               var kmapTotal = kmapVars.length === 3 ? 8 : 4;
               var kmapMinterms = (Array.isArray(d.kmapMinterms) && d.kmapMinterms.length === kmapTotal)
@@ -5214,14 +5987,128 @@ window.StemLab = window.StemLab || {
                       onClick: function() { sfxLogiclClick(); upd({ gatesSubMode: 'kmap' }); },
                       className: "px-3.5 py-2 rounded-xl text-xs font-black border cursor-pointer transition-all " + (gatesSubMode === 'kmap' ? "bg-emerald-700 text-white border-emerald-800" : "bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100"),
                       style: isContrast ? (gatesSubMode === 'kmap' ? { background: '#00ff00', color: '#000000', borderColor: '#00ff00' } : { background: '#000000', color: '#ffff00', borderColor: '#ffff00' }) : undefined
-                    }, t('stem.logiclab.kmap_lab_subtab', "\uD83D\uDDFA\uFE0F K-Map Simplifier & Verifier"))
+                    }, t('stem.logiclab.kmap_lab_subtab', "\uD83D\uDDFA\uFE0F K-Map Simplifier & Verifier")),
+                    React.createElement("button", {
+                      type: "button",
+                      "aria-pressed": gatesSubMode === 'circuit',
+                      "aria-label": t('stem.logiclab.open_circuit_aria', "Open your formula as a circuit"),
+                      onClick: function() { sfxLogiclClick(); upd({ gatesSubMode: 'circuit' }); },
+                      className: "px-3.5 py-2 rounded-xl text-xs font-black border cursor-pointer transition-all " + (gatesSubMode === 'circuit' ? "bg-sky-800 text-white border-sky-900" : "bg-sky-50 text-sky-900 border-sky-300 hover:bg-sky-100"),
+                      style: isContrast ? (gatesSubMode === 'circuit' ? { background: '#00ff00', color: '#000000', borderColor: '#00ff00' } : { background: '#000000', color: '#ffff00', borderColor: '#ffff00' }) : undefined
+                    }, t('stem.logiclab.circuit_subtab', "\uD83D\uDD0C Formula Circuit"))
                   ),
                   React.createElement("span", { className: "text-xs font-bold", style: { color: llMuted } },
                     gatesSubMode === 'kmap'
                       ? t('stem.logiclab.kmap_mode_summary', "{n}-Variable Gray-Code K-Map").replace('{n}', kmapVars.length)
-                      : t('stem.logiclab.gate_mode_summary', "Active Gate: {gate}").replace('{gate}', gateType)
+                      : (gatesSubMode === 'circuit'
+                        ? t('stem.logiclab.circuit_mode_summary', "Circuit for: {expr}").replace('{expr}', expr || '')
+                        : t('stem.logiclab.gate_mode_summary', "Active Gate: {gate}").replace('{gate}', gateType))
                   )
                 ),
+
+                // \u2500\u2500 FORMULA CIRCUIT: the current formula wired as gates, driven by input switches \u2500\u2500
+                gatesSubMode === 'circuit' && (function() {
+                  var cTab = genTable(expr);
+                  var cc = cTab ? LL_VIS.circuitFor(expr) : null;
+                  var panelStyle = { background: _gCard, borderColor: llBorder };
+                  var goTruth = React.createElement("button", {
+                    type: "button",
+                    "aria-label": t('stem.logiclab.circuit_edit_aria', 'Change the formula in Truth Tables'),
+                    onClick: function() { sfxLogiclClick(); upd({ mode: 'truth' }); },
+                    className: "px-3 rounded-xl text-sm font-black border cursor-pointer",
+                    style: { minHeight: 44, background: llCardBg, color: isContrast ? '#ffff00' : (isDark ? '#ddd6fe' : '#5b21b6'), borderColor: llBorder }
+                  }, t('stem.logiclab.circuit_edit', 'Change formula'));
+                  var head = React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-3" },
+                    React.createElement("div", { style: { minWidth: 0 } },
+                      React.createElement("h3", { className: "font-black text-sm", style: { color: llInk } }, t('stem.logiclab.circuit_heading', '\uD83D\uDD0C Your formula as a circuit')),
+                      React.createElement("code", { className: "text-sm font-mono font-black", style: { color: llInk } }, expr || '')
+                    ),
+                    goTruth
+                  );
+                  if (!cTab || !cc) {
+                    return React.createElement("div", { "data-ll-circuit": "none", className: "p-5 rounded-2xl border-2", style: panelStyle }, head,
+                      React.createElement("p", { className: "text-sm", style: { color: llMuted } }, t('stem.logiclab.circuit_need_formula', 'Build a formula in Truth Tables first. Then come back to see it as a circuit.')));
+                  }
+                  if (_llPredictLocked) {
+                    return React.createElement("div", { "data-ll-circuit": "locked", className: "p-5 rounded-2xl border-2", style: panelStyle }, head,
+                      React.createElement("p", { className: "text-sm", style: { color: llMuted } }, t('stem.logiclab.circuit_locked', 'You are predicting this formula in Truth Tables. Check your prediction first, then the circuit will light up.')));
+                  }
+                  if (cc.tooBig) {
+                    return React.createElement("div", { "data-ll-circuit": "too-big", className: "p-5 rounded-2xl border-2", style: panelStyle }, head,
+                      React.createElement("p", { className: "text-sm", style: { color: llMuted } }, t('stem.logiclab.circuit_too_big', 'This formula is too long to draw as a circuit. Try a shorter one.')));
+                  }
+                  var rawIn = (d.circuitIn && typeof d.circuitIn === 'object' && !Array.isArray(d.circuitIn)) ? d.circuitIn : {};
+                  var swEnv = Object.create(null);
+                  cTab.vars.forEach(function(v) { swEnv[v] = Object.prototype.hasOwnProperty.call(rawIn, v) && rawIn[v] === true; });
+                  var runKey = 'run|' + expr;
+                  var running = !!(llAnim && llAnim.kind === 'run' && llAnim.key === runKey);
+                  var nRows = cTab.rows.length;
+                  var runIdx = running ? llAnim.idx : 0;
+                  var runDone = running && runIdx >= nRows;
+                  var env = running ? cTab.rows[Math.max(0, Math.min(nRows, runIdx) - 1)].env : swEnv;
+                  var sim = LL_VIS.simulateCircuit(cc, env);
+                  var rowIdx = 0;
+                  cTab.vars.forEach(function(v, vi) { if (env[v]) rowIdx += 1 << (cTab.vars.length - 1 - vi); });
+                  var tableSays = cTab.rows[rowIdx].result;
+                  var envTxt = cTab.vars.map(function(v) { return v + ' = ' + (env[v] ? '1' : '0'); }).join(', ');
+                  var outTxt = sim.output ? t('stem.logiclab.circuit_lamp_on', 'ON (1, true)') : t('stem.logiclab.circuit_lamp_off', 'OFF (0, false)');
+                  var aria = t('stem.logiclab.circuit_aria', 'Circuit for {expr}. Inputs {env}. Lamp {out}. Thick solid wires carry 1, thin dashed wires carry 0.').replace('{expr}', expr).replace('{env}', envTxt).replace('{out}', outTxt);
+                  var onCount = cTab.rows.filter(function(r) { return r.result; }).length;
+                  var lampCount = cTab.rows.filter(function(r) { return LL_VIS.simulateCircuit(cc, r.env).output; }).length;
+                  var stepMs = nRows <= 8 ? 700 : 360;
+                  return React.createElement("div", { "data-ll-circuit": "true", className: "p-5 rounded-2xl border-2", style: panelStyle },
+                    head,
+                    React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-3", role: "group", "aria-label": t('stem.logiclab.circuit_switches', 'Input switches') },
+                      cTab.vars.map(function(v) {
+                        var val = !!env[v];
+                        return React.createElement("button", {
+                          key: v, type: "button", "aria-pressed": val, disabled: running && !runDone,
+                          "aria-label": t('stem.logiclab.circuit_switch_aria', 'Input {v} is {val}. Press to flip it.').replace('{v}', v).replace('{val}', val ? '1' : '0'),
+                          onClick: function() {
+                            llStopAnim(); setLlAnim(null);
+                            var nx = {}; cTab.vars.forEach(function(k) { nx[k] = !!env[k]; }); nx[v] = !val;
+                            upd({ circuitIn: nx });
+                          },
+                          className: "px-3 rounded-xl text-sm font-black border-2 cursor-pointer",
+                          style: { minHeight: 44, minWidth: 72, background: val ? llVP.tFill : llVP.fFill, color: val ? llVP.tInk : llVP.fInk, borderColor: val ? llVP.tLine : llVP.fLine, borderStyle: val ? 'solid' : 'dashed' }
+                        }, v + ' = ' + (val ? '1' : '0'));
+                      }),
+                      React.createElement("button", {
+                        type: "button",
+                        "aria-label": running && !runDone ? t('stem.logiclab.circuit_skip_aria', 'Skip to the end of the run') : t('stem.logiclab.circuit_run_aria', 'Run every input through the circuit, one row at a time'),
+                        onClick: function() {
+                          if (running && !runDone) { llStopAnim(); setLlAnim({ kind: 'run', key: runKey, idx: nRows, total: nRows }); return; }
+                          llPlay('run', runKey, nRows, stepMs, t('stem.logiclab.circuit_run_done', 'The lamp was on for {k} of {n} input rows. The truth table has {m} T rows.').replace('{k}', String(lampCount)).replace('{n}', String(nRows)).replace('{m}', String(onCount)));
+                        },
+                        className: "px-3 rounded-xl text-sm font-black border cursor-pointer",
+                        style: { minHeight: 44, background: isContrast ? '#000000' : (isDark ? '#1e1b4b' : '#5b21b6'), color: isContrast ? '#ffff00' : '#ffffff', borderColor: isContrast ? '#ffff00' : '#5b21b6' }
+                      }, running && !runDone ? t('stem.logiclab.circuit_skip', 'Skip to end') : (runDone ? t('stem.logiclab.circuit_run_again', '\u25B6 Run again') : t('stem.logiclab.circuit_run', '\u25B6 Run every input')))
+                    ),
+                    llCircuitSvg(cc, sim, env, aria),
+                    React.createElement("div", { role: "status", className: "mt-2 text-sm font-bold", style: { color: llInk } },
+                      t('stem.logiclab.circuit_status', 'Inputs {env}. Lamp {out}. Truth table row {row} says {tt}.').replace('{env}', envTxt).replace('{out}', outTxt).replace('{row}', String(rowIdx + 1)).replace('{tt}', llTF(tableSays))
+                    ),
+                    running && React.createElement("div", { "data-ll-run-strip": String(Math.min(runIdx, nRows)), className: "mt-3" },
+                      React.createElement("div", { className: "text-xs font-black uppercase tracking-wider mb-1", style: { color: llMuted } }, t('stem.logiclab.circuit_strip_title', 'Lamp for each input row') + ' (' + cTab.vars.join(' ') + ')'),
+                      React.createElement("div", { className: "flex flex-wrap gap-1.5" },
+                        cTab.rows.slice(0, Math.min(runIdx, nRows)).map(function(r, ri) {
+                          var o = !!LL_VIS.simulateCircuit(cc, r.env).output;
+                          return React.createElement("div", {
+                            key: ri,
+                            className: "px-2 py-1 rounded-lg text-xs font-black font-mono text-center",
+                            style: Object.assign({ minWidth: 44 }, llCellStyle(o, false))
+                          }, cTab.vars.map(function(v) { return r.env[v] ? '1' : '0'; }).join('') + ' \u2192 ' + (o ? '1' : '0'));
+                        })
+                      ),
+                      runDone && React.createElement("p", { className: "mt-2 text-sm font-bold", style: { color: llInk } },
+                        t('stem.logiclab.circuit_run_done', 'The lamp was on for {k} of {n} input rows. The truth table has {m} T rows.').replace('{k}', String(lampCount)).replace('{n}', String(nRows)).replace('{m}', String(onCount)))
+                    ),
+                    React.createElement("p", { className: "mt-3 text-xs font-bold", style: { color: llMuted } },
+                      t('stem.logiclab.circuit_legend_wires', 'Thick solid wire = 1 (true). Thin dashed wire = 0 (false).'),
+                      cc.gates.some(function(g) { return g.op === '\u2192'; }) ? ' ' + t('stem.logiclab.circuit_legend_if', 'The IF gate is an OR gate with a NOT bubble on its first input, because P \u2192 Q gives the same answers as \u00ACP \u2228 Q.') : '',
+                      cc.gates.some(function(g) { return g.op === '\u2194'; }) ? ' ' + t('stem.logiclab.circuit_legend_iff', 'The IFF gate is XNOR: it gives 1 when its two inputs match.') : '')
+                  );
+                })(),
 
                 // ── INTERACTIVE KARNAUGH MAP (K-MAP) SIMPLIFIER & EQUIVALENCE VERIFIER ──
                 gatesSubMode === 'kmap' && React.createElement("div", {
@@ -5580,10 +6467,10 @@ window.StemLab = window.StemLab || {
                   React.createElement("h3", { className: "font-black text-violet-900" }, t('stem.logiclab.logic_gate_simulator', "Logic Gate Simulator")),
                   React.createElement("span", { className: "text-xs text-violet-700 font-bold" }, t('stem.logiclab.toggle_inputs_to_see_the_output_live', "Toggle inputs to see the output live"))
                 ),
-                // Binary-state legend — clarifies what the 1s and 0s on the wires mean
-                React.createElement("div", { className: "flex items-center gap-3 mb-4 text-[0.6875rem] font-bold flex-wrap" },
-                  React.createElement("span", { className: "inline-flex items-center gap-1" }, React.createElement("span", { className: "inline-block w-4 h-4 rounded bg-emerald-700 text-white text-center leading-4" }, "1"), React.createElement("span", { className: "text-emerald-700" }, t('stem.logiclab.high_true_on', "HIGH · true · on"))),
-                  React.createElement("span", { className: "inline-flex items-center gap-1" }, React.createElement("span", { className: "inline-block w-4 h-4 rounded bg-slate-300 text-slate-700 text-center leading-4" }, "0"), React.createElement("span", { className: "text-slate-600" }, t('stem.logiclab.low_false_off', "LOW · false · off")))
+                // Binary-state legend: the same wire styles the picture uses (solid = 1, dashed = 0)
+                React.createElement("div", { className: "flex items-center gap-4 mb-4 text-xs font-bold flex-wrap", style: { color: llInk } },
+                  React.createElement("span", { className: "inline-flex items-center gap-1.5" }, h('svg', { width: 30, height: 12, 'aria-hidden': 'true' }, h('line', Object.assign({ x1: 2, y1: 6, x2: 28, y2: 6 }, llWireStyle(true)))), "1 \u00B7 " + t('stem.logiclab.high_true_on', "HIGH \u00B7 true \u00B7 on")),
+                  React.createElement("span", { className: "inline-flex items-center gap-1.5" }, h('svg', { width: 30, height: 12, 'aria-hidden': 'true' }, h('line', Object.assign({ x1: 2, y1: 6, x2: 28, y2: 6 }, llWireStyle(false)))), "0 \u00B7 " + t('stem.logiclab.low_false_off', "LOW \u00B7 false \u00B7 off"))
                 ),
                 // Gate selector
                 React.createElement("div", { className: "flex flex-wrap gap-2 mb-4" },
@@ -5630,123 +6517,14 @@ window.StemLab = window.StemLab || {
                       );
                     })
                   ),
-                  // Gate SVG — PCB blueprint, dual-pass HIGH-signal copper/neon glow, bevel gate & glowing LED
-                  React.createElement("svg", { role: 'img', 'aria-label': t('stem.logiclab.gate_img', 'Logic gate diagram showing the current input states'), width: "176", height: "104", viewBox: "0 0 132 82" },
-                    !isContrast && React.createElement("defs", null,
-                      React.createElement("pattern", { id: "ll-mini-pcb", width: "14", height: "14", patternUnits: "userSpaceOnUse" },
-                        React.createElement("circle", { cx: "7", cy: "7", r: "0.75", fill: "#38bdf8", opacity: "0.26" })
-                      ),
-                      React.createElement("linearGradient", { id: "ll-mini-gate", x1: "0%", y1: "0%", x2: "0%", y2: "100%" },
-                        React.createElement("stop", { offset: "0%", stopColor: "#7c3aed" }),
-                        React.createElement("stop", { offset: "100%", stopColor: "#3b0764" })
-                      ),
-                      React.createElement("radialGradient", { id: "ll-mini-led-on", cx: "35%", cy: "30%", r: "70%" },
-                        React.createElement("stop", { offset: "0%", stopColor: "#dcfce7" }),
-                        React.createElement("stop", { offset: "45%", stopColor: "#22c55e" }),
-                        React.createElement("stop", { offset: "100%", stopColor: "#14532d" })
-                      ),
-                      React.createElement("radialGradient", { id: "ll-mini-led-off", cx: "35%", cy: "30%", r: "70%" },
-                        React.createElement("stop", { offset: "0%", stopColor: "#fecaca" }),
-                        React.createElement("stop", { offset: "45%", stopColor: "#ef4444" }),
-                        React.createElement("stop", { offset: "100%", stopColor: "#7f1d1d" })
-                      ),
-                      React.createElement("radialGradient", { id: "ll-mini-halo-on", cx: "50%", cy: "50%", r: "50%" },
-                        React.createElement("stop", { offset: "0%", stopColor: "#4ade80", stopOpacity: "0.68" }),
-                        React.createElement("stop", { offset: "55%", stopColor: "#22c55e", stopOpacity: "0.22" }),
-                        React.createElement("stop", { offset: "100%", stopColor: "#22c55e", stopOpacity: "0" })
-                      ),
-                      React.createElement("radialGradient", { id: "ll-mini-packet", cx: "50%", cy: "50%", r: "50%" },
-                        React.createElement("stop", { offset: "0%", stopColor: "#ffffff", stopOpacity: "1" }),
-                        React.createElement("stop", { offset: "50%", stopColor: "#86efac", stopOpacity: "0.85" }),
-                        React.createElement("stop", { offset: "100%", stopColor: "#22c55e", stopOpacity: "0" })
-                      )
-                    ),
-                    !isContrast && React.createElement("rect", { x: "1", y: "1", width: "130", height: "80", rx: "10", fill: "#0b1326", stroke: "#1e293b", strokeWidth: "1" }),
-                    !isContrast && React.createElement("rect", { x: "2", y: "2", width: "128", height: "78", rx: "9", fill: "url(#ll-mini-pcb)" }),
-                    // Input A wire (dual-pass glow + staggered energy pulse packets when HIGH)
-                    gateInputs.A && !isContrast && React.createElement("line", { x1:"4",y1:isUnaryGate?"41":"26",x2:"38",y2:isUnaryGate?"41":"26",stroke:"#4ade80",strokeWidth:"8",strokeLinecap:"round",opacity:"0.26" }),
-                    React.createElement("line", { x1:"4",y1:isUnaryGate?"41":"26",x2:"38",y2:isUnaryGate?"41":"26",stroke:gateInputs.A?(isContrast?"#00ff00":"#22c55e"):(isContrast?"#ffff00":"#ef4444"),strokeWidth:"3.5",strokeLinecap:"round" }),
-                    gateInputs.A && !isContrast && React.createElement("g", { style:{animation:"llGatePulseIn 1.05s linear infinite"} },
-                      React.createElement("ellipse", { cx:"7",cy:isUnaryGate?"41":"26",rx:"5.2",ry:"2.8",fill:"url(#ll-mini-packet)",opacity:"0.86" }),
-                      React.createElement("circle", { cx:"8",cy:isUnaryGate?"41":"26",r:"2.2",fill:"#ffffff" })
-                    ),
-                    gateInputs.A && !isContrast && React.createElement("g", { style:{animation:"llGatePulseIn 1.05s linear 0.525s infinite"} },
-                      React.createElement("ellipse", { cx:"7",cy:isUnaryGate?"41":"26",rx:"4.6",ry:"2.4",fill:"url(#ll-mini-packet)",opacity:"0.76" }),
-                      React.createElement("circle", { cx:"8",cy:isUnaryGate?"41":"26",r:"1.8",fill:"#dcfce7" })
-                    ),
-                    // Input B wire
-                    !isUnaryGate && gateInputs.B && !isContrast && React.createElement("line", { x1:"4",y1:"56",x2:"38",y2:"56",stroke:"#4ade80",strokeWidth:"8",strokeLinecap:"round",opacity:"0.26" }),
-                    !isUnaryGate && React.createElement("line", { x1:"4",y1:"56",x2:"38",y2:"56",stroke:gateInputs.B?(isContrast?"#00ff00":"#22c55e"):(isContrast?"#ffff00":"#ef4444"),strokeWidth:"3.5",strokeLinecap:"round" }),
-                    !isUnaryGate && gateInputs.B && !isContrast && React.createElement("g", { style:{animation:"llGatePulseIn 1.05s linear 0.25s infinite"} },
-                      React.createElement("ellipse", { cx:"7",cy:"56",rx:"5.2",ry:"2.8",fill:"url(#ll-mini-packet)",opacity:"0.86" }),
-                      React.createElement("circle", { cx:"8",cy:"56",r:"2.2",fill:"#ffffff" })
-                    ),
-                    !isUnaryGate && gateInputs.B && !isContrast && React.createElement("g", { style:{animation:"llGatePulseIn 1.05s linear 0.775s infinite"} },
-                      React.createElement("ellipse", { cx:"7",cy:"56",rx:"4.6",ry:"2.4",fill:"url(#ll-mini-packet)",opacity:"0.76" }),
-                      React.createElement("circle", { cx:"8",cy:"56",r:"1.8",fill:"#dcfce7" })
-                    ),
-                    // Copper input & gate terminal solder pads with active resonance glints
-                    !isContrast && React.createElement("g", null,
-                      gateInputs.A && React.createElement("circle", { cx:"38",cy:isUnaryGate?"41":"26",r:"5.2",fill:"none",stroke:"#86efac",strokeWidth:"1.2",style:{animation:"llPinGlint 1.7s ease-in-out infinite"} }),
-                      React.createElement("circle", { cx:"5",cy:isUnaryGate?"41":"26",r:"2.5",fill:"#0f172a",stroke:gateInputs.A?"#4ade80":"#f59e0b",strokeWidth:"1.2" }),
-                      React.createElement("circle", { cx:"38",cy:isUnaryGate?"41":"26",r:"2.3",fill:gateInputs.A?"#dcfce7":"#0f172a",stroke:gateInputs.A?"#4ade80":"#f59e0b",strokeWidth:"1.2" }),
-                      !isUnaryGate && gateInputs.B && React.createElement("circle", { cx:"38",cy:"56",r:"5.2",fill:"none",stroke:"#86efac",strokeWidth:"1.2",style:{animation:"llPinGlint 1.7s ease-in-out 0.3s infinite"} }),
-                      !isUnaryGate && React.createElement("circle", { cx:"5",cy:"56",r:"2.5",fill:"#0f172a",stroke:gateInputs.B?"#4ade80":"#f59e0b",strokeWidth:"1.2" }),
-                      !isUnaryGate && React.createElement("circle", { cx:"38",cy:"56",r:"2.3",fill:gateInputs.B?"#dcfce7":"#0f172a",stroke:gateInputs.B?"#4ade80":"#f59e0b",strokeWidth:"1.2" })
-                    ),
-                    // Gate state-transition flash halo & energized aura
-                    !isContrast && gateOutput && React.createElement("circle", { cx:"64",cy:"41",r:"32",fill:"url(#ll-mini-halo-on)",opacity:"0.35",style:{animation:"llLedBreath 2.4s ease-in-out infinite"} }),
-                    !isContrast && React.createElement("circle", {
-                      key: "mini-flash-" + gateType + "-" + (gateOutput ? "1" : "0"),
-                      cx:"64",cy:"41",r:"25",fill:"none",stroke:gateOutput?"#4ade80":"#a78bfa",strokeWidth:"2",
-                      style:{transformOrigin:"64px 41px",animation:"llGateFlash 0.5s ease-out forwards"}
-                    }),
-                    (function() {
-                      var inverting = gateType === 'NOT' || gateType === 'NAND' || gateType === 'NOR' || gateType === 'XNOR';
-                      var base = (gateType === 'AND' || gateType === 'NAND') ? 'and'
-                               : (gateType === 'OR' || gateType === 'NOR') ? 'or'
-                               : (gateType === 'XOR' || gateType === 'XNOR') ? 'xor' : 'not';
-                      var fill = isContrast ? '#000000' : 'url(#ll-mini-gate)';
-                      var stroke = isContrast ? '#ffff00' : (gateOutput ? '#86efac' : '#c4b5fd');
-                      var bx = inverting ? 85 : 91;
-                      var shapes = [];
-                      if (base === 'and') {
-                        var midx = bx - 25;
-                        if (!isContrast) shapes.push(React.createElement('path', { key: 'sh', d: 'M39,18 L' + (midx + 1) + ',18 A25,25 0 0 1 ' + (midx + 1) + ',68 L39,68 Z', fill: 'rgba(2,6,23,0.55)' }));
-                        shapes.push(React.createElement('path', { key: 'b', d: 'M38,16 L' + midx + ',16 A25,25 0 0 1 ' + midx + ',66 L38,66 Z', fill: fill, stroke: stroke, strokeWidth: 2.2 }));
-                      } else if (base === 'or') {
-                        if (!isContrast) shapes.push(React.createElement('path', { key: 'sh', d: 'M39,18 Q56,43 39,68 Q64,66 ' + (bx + 1) + ',43 Q64,20 39,18 Z', fill: 'rgba(2,6,23,0.55)' }));
-                        shapes.push(React.createElement('path', { key: 'b', d: 'M38,16 Q55,41 38,66 Q63,64 ' + bx + ',41 Q63,18 38,16 Z', fill: fill, stroke: stroke, strokeWidth: 2.2 }));
-                      } else if (base === 'xor') {
-                        if (!isContrast) shapes.push(React.createElement('path', { key: 'sh', d: 'M43,18 Q60,43 43,68 Q68,66 ' + (bx + 1) + ',43 Q68,20 43,18 Z', fill: 'rgba(2,6,23,0.55)' }));
-                        shapes.push(React.createElement('path', { key: 'b', d: 'M42,16 Q59,41 42,66 Q67,64 ' + bx + ',41 Q67,18 42,16 Z', fill: fill, stroke: stroke, strokeWidth: 2.2 }));
-                        shapes.push(React.createElement('path', { key: 'x', d: 'M35,16 Q52,41 35,66', fill: 'none', stroke: stroke, strokeWidth: 2.2 }));
-                      } else {
-                        if (!isContrast) shapes.push(React.createElement('path', { key: 'sh', d: 'M42,19 L' + (bx + 1) + ',43 L42,67 Z', fill: 'rgba(2,6,23,0.55)' }));
-                        shapes.push(React.createElement('path', { key: 'b', d: 'M41,17 L' + bx + ',41 L41,65 Z', fill: fill, stroke: stroke, strokeWidth: 2.2 }));
-                      }
-                      if (inverting) shapes.push(React.createElement('circle', { key: 'bub', cx: bx + 5, cy: 41, r: 4.2, fill: isContrast ? '#000000' : '#0f172a', stroke: isContrast ? '#00ff00' : (gateOutput ? '#4ade80' : '#c4b5fd'), strokeWidth: 2.2 }));
-                      shapes.push(React.createElement('text', { key: 't', x: base === 'not' ? 55 : 61, y: 45, textAnchor: 'middle', fill: isContrast ? '#ffff00' : '#ffffff', fontWeight: '900', fontSize: '9' }, gateType));
-                      return shapes;
-                    })(),
-                    // Output trace + terminal resonance pin + glowing LED dome with ambient halo bloom
-                    gateOutput && !isContrast && React.createElement("line", { x1:"93",y1:"41",x2:"118",y2:"41",stroke:"#4ade80",strokeWidth:"8",strokeLinecap:"round",opacity:"0.28" }),
-                    React.createElement("line", { x1:"93",y1:"41",x2:"118",y2:"41",stroke:gateOutput?(isContrast?"#00ff00":"#22c55e"):(isContrast?"#ffff00":"#ef4444"),strokeWidth:"3.5",strokeLinecap:"round" }),
-                    gateOutput && !isContrast && React.createElement("circle", { cx:"93",cy:"41",r:"4.8",fill:"none",stroke:"#86efac",strokeWidth:"1.2",style:{animation:"llPinGlint 1.5s ease-in-out infinite"} }),
-                    !isContrast && React.createElement("circle", { cx:"93",cy:"41",r:"2.2",fill:gateOutput?"#dcfce7":"#0f172a",stroke:gateOutput?"#4ade80":"#f59e0b",strokeWidth:"1.1" }),
-                    gateOutput && !isContrast && React.createElement("g", { style:{animation:"llGatePulseOut 0.95s linear infinite"} },
-                      React.createElement("ellipse", { cx:"95",cy:"41",rx:"5",ry:"2.8",fill:"url(#ll-mini-packet)",opacity:"0.88" }),
-                      React.createElement("circle", { cx:"96",cy:"41",r:"2.3",fill:"#ffffff" })
-                    ),
-                    gateOutput && !isContrast && React.createElement("g", { style:{animation:"llGatePulseOut 0.95s linear 0.475s infinite"} },
-                      React.createElement("ellipse", { cx:"95",cy:"41",rx:"4.4",ry:"2.3",fill:"url(#ll-mini-packet)",opacity:"0.75" }),
-                      React.createElement("circle", { cx:"96",cy:"41",r:"1.8",fill:"#dcfce7" })
-                    ),
-                    gateOutput && !isContrast && React.createElement("circle", { cx:"120",cy:"41",r:"14",fill:"url(#ll-mini-halo-on)",opacity:"0.65",style:{animation:"llLedBreath 2.1s ease-in-out infinite"} }),
-                    gateOutput && !isContrast && React.createElement("circle", { cx:"120",cy:"41",r:"9.5",fill:"url(#ll-mini-halo-on)" }),
-                    React.createElement("circle", { cx:"120",cy:"41",r:"6",fill:gateOutput?(isContrast?"#00ff00":"url(#ll-mini-led-on)"):(isContrast?"#ffff00":"url(#ll-mini-led-off)"),stroke:isContrast?"#000000":(gateOutput?"#bbf7d0":"#fca5a5"),strokeWidth:"1.2" }),
-                    !isContrast && React.createElement("circle", { cx:"118.2",cy:"39",r:"1.6",fill:"#ffffff",opacity:"0.75" })
-                  ),
+                  // Gate picture (LL_VIS.gateFigure): wires solid for 1, dashed for 0, each with a 1 / 0 tag
+                  (function() {
+                    var gf = LL_VIS.gateFigure(gateType, gateInputs.A, gateInputs.B);
+                    if (!gf) return null;
+                    var gAria = (isUnaryGate ? t('stem.logiclab.gate_img_unary', '{gate} gate: A = {a}, so the output is {out} ({tf}).') : t('stem.logiclab.gate_img_v2', '{gate} gate: A = {a} and B = {b}, so the output is {out} ({tf}).'))
+                      .replace('{gate}', gateType).replace('{a}', gateInputs.A ? '1' : '0').replace('{b}', gateInputs.B ? '1' : '0').replace('{out}', gf.out ? '1' : '0').replace('{tf}', gf.out ? 'true' : 'false');
+                    return llGateSimSvg(gf, gAria);
+                  })(),
                   // Output
                   React.createElement("div", { className: "flex flex-col items-center gap-1" },
                     React.createElement("div", {
@@ -5760,91 +6538,38 @@ window.StemLab = window.StemLab || {
                     React.createElement("span", { className: "text-sm font-black", style: { color: gateOutput ? (isContrast ? '#00ff00' : '#6ee7b7') : (isContrast ? '#ffff00' : '#fca5a5') } }, gateOutput ? "TRUE" : "FALSE")
                   )
                 ),
-                // Live 4-Row Digital Timing Waveform SVG
+                // Timing diagram (LL_VIS.gateWave): a trace steps up for 1 (solid) and down for 0 (dashed)
                 (function() {
-                  var states = isUnaryGate
-                    ? [{ a: false, b: false, label: '0' }, { a: true, b: false, label: '1' }]
-                    : [{ a: false, b: false, label: '00' }, { a: false, b: true, label: '01' }, { a: true, b: false, label: '10' }, { a: true, b: true, label: '11' }];
-                  var stepW = Math.round(280 / states.length);
-                  var buildWave = function(vals, yHi, yLo) {
-                    var pts = [];
-                    vals.forEach(function(v, i) {
-                      var x0 = 56 + i * stepW;
-                      var x1 = x0 + stepW;
-                      var y = v ? yHi : yLo;
-                      pts.push((i === 0 ? 'M ' : 'L ') + x0 + ' ' + y + ' L ' + x1 + ' ' + y);
-                    });
-                    return pts.join(' ');
-                  };
-                  var aVals = states.map(function(s) { return s.a; });
-                  var bVals = states.map(function(s) { return s.b; });
-                  var oVals = states.map(function(s) { return evalGate(gateType, s.a, s.b); });
-                  var activeIdx = states.findIndex(function(s) { return s.a === gateInputs.A && (isUnaryGate || s.b === gateInputs.B); });
-                  return React.createElement("div", {
-                    className: "mb-4 rounded-xl border p-2.5",
-                    style: { background: isContrast ? '#000000' : '#0f172a', borderColor: isContrast ? '#ffff00' : '#334155' }
-                  },
-                    React.createElement("div", { className: "flex items-center justify-between text-[0.6875rem] font-bold mb-1", style: { color: isContrast ? '#ffff00' : '#cbd5e1' } },
-                      React.createElement("span", null, t('stem.logiclab.timing_waveform', 'Oscilloscope Timing Diagram (' + gateType + ')')),
-                      React.createElement("span", { className: "font-mono", style: { color: isContrast ? '#00ff00' : '#67e8f9' } }, 'Active state highlighted')
+                  var wv = LL_VIS.gateWave(gateType);
+                  if (!wv) return null;
+                  var hc = isContrast;
+                  var wCol = { A: hc ? '#ffff00' : '#c4b5fd', B: hc ? '#ffff00' : '#7dd3fc', OUT: hc ? '#00ff00' : '#6ee7b7' };
+                  var wTxt = hc ? '#ffff00' : '#cbd5e1', wBg = hc ? '#000000' : '#0f172a';
+                  var activeIdx = -1;
+                  wv.cols.forEach(function(c, ci) { if (activeIdx < 0 && c.a === gateInputs.A && (isUnaryGate || c.b === gateInputs.B)) activeIdx = ci; });
+                  var wList = wv.cols.map(function(c) { return (isUnaryGate ? 'A ' + c.label : 'A B ' + c.label.split('').join(' ')) + ' gives ' + (c.out ? '1' : '0'); }).join(', ');
+                  return h('div', { className: 'mb-4 rounded-xl border p-2.5', 'data-ll-wave': wv.cols.map(function(c) { return c.out ? '1' : '0'; }).join(''), style: { background: wBg, borderColor: hc ? '#ffff00' : '#334155' } },
+                    h('div', { className: 'flex items-center justify-between gap-2 flex-wrap text-xs font-bold mb-1', style: { color: wTxt } },
+                      h('span', null, t('stem.logiclab.timing_waveform', 'Oscilloscope Timing Diagram (' + gateType + ')')),
+                      h('span', null, t('stem.logiclab.wave_legend', 'Up = 1, down = 0. The box shows your inputs now.'))
                     ),
-                    React.createElement("svg", {
-                      viewBox: "0 0 360 112",
-                      width: "100%",
-                      role: "img",
-                      "aria-label": t('stem.logiclab.timing_waveform_aria', '{gate} digital timing waveform across all input combinations').replace('{gate}', gateType)
-                    },
-                      !isContrast && React.createElement("defs", null,
-                        React.createElement("linearGradient", { id: "ll-osc-active", x1: "0%", y1: "0%", x2: "0%", y2: "100%" },
-                          React.createElement("stop", { offset: "0%", stopColor: "#8b5cf6", stopOpacity: 0.34 }),
-                          React.createElement("stop", { offset: "100%", stopColor: "#22d3ee", stopOpacity: 0.16 })
-                        )
-                      ),
-                      // Horizontal oscilloscope voltage reference rails (HIGH / LOW)
-                      !isContrast && [14, 30, 44, 60, 74, 90].map(function(ry) {
-                        return React.createElement("line", { key: "or-" + ry, x1: 56, y1: ry, x2: 336, y2: ry, stroke: "#1e293b", strokeWidth: 0.8 });
-                      }),
-                      activeIdx >= 0 && React.createElement("rect", {
-                        x: 56 + activeIdx * stepW, y: 6, width: stepW, height: 92, rx: 4,
-                        fill: isContrast ? '#00ff00' : 'url(#ll-osc-active)',
-                        opacity: isContrast ? 0.22 : 1,
-                        stroke: isContrast ? '#00ff00' : '#a78bfa', strokeWidth: 0.8, strokeOpacity: 0.45
-                      }),
-                      // Grid verticals
-                      states.map(function(s, si) {
-                        var gx = 56 + si * stepW;
-                        return React.createElement("g", { key: "wg" + si },
-                          React.createElement("line", { x1: gx, y1: 8, x2: gx, y2: 96, stroke: isContrast ? '#444444' : '#334155', strokeDasharray: '2 2' }),
-                          React.createElement("text", { x: gx + stepW / 2, y: 108, textAnchor: "middle", fontSize: 9, fontWeight: 800, fill: si === activeIdx ? (isContrast ? '#00ff00' : '#fde047') : (isContrast ? '#ffff00' : '#94a3b8') }, s.label)
+                    h('svg', { viewBox: '0 0 ' + wv.width + ' ' + wv.height, width: '100%', role: 'img', 'data-ll-fig': 'wave', style: { display: 'block', maxWidth: 460, margin: '0 auto' },
+                      'aria-label': t('stem.logiclab.wave_aria', '{gate} timing diagram, every input row: {list}.').replace('{gate}', gateType).replace('{list}', wList) },
+                      wv.cols.map(function(c, ci) { var gx = wv.x0 + ci * wv.colW; return ci > 0 && h('line', { key: 'g' + ci, x1: gx, y1: 6, x2: gx, y2: wv.labelY - 14, stroke: hc ? '#808080' : '#475569', strokeDasharray: '2 3' }); }),
+                      activeIdx >= 0 && h('rect', { x: wv.x0 + activeIdx * wv.colW + 2, y: 3, width: wv.colW - 4, height: wv.labelY + 4, rx: 6, fill: hc ? 'none' : 'rgba(139,92,246,0.22)', stroke: hc ? '#00ff00' : '#a78bfa', strokeWidth: 2.2 }),
+                      wv.traces.map(function(tr) {
+                        var col = wCol[tr.key];
+                        return h('g', { key: 'tr' + tr.key },
+                          h('text', { x: 6, y: (tr.hi + tr.lo) / 2 + 6, fontSize: 16, fontWeight: 900, fill: col }, tr.key),
+                          h('text', { x: 66, y: tr.hi + 6, textAnchor: 'end', fontSize: 16, fontWeight: 800, fill: wTxt }, '1'),
+                          h('text', { x: 66, y: tr.lo + 6, textAnchor: 'end', fontSize: 16, fontWeight: 800, fill: wTxt }, '0'),
+                          tr.edges.map(function(e, ei) { return h('line', { key: 'e' + ei, x1: e.x, y1: e.y1, x2: e.x, y2: e.y2, stroke: col, strokeWidth: 2 }); }),
+                          tr.segs.map(function(sg, si) { return h('line', { key: 's' + si, x1: sg.x1, y1: sg.y, x2: sg.x2, y2: sg.y, stroke: col, strokeWidth: sg.v ? 4 : 2.4, strokeDasharray: sg.v ? undefined : '6 5', strokeLinecap: 'butt' }); }),
+                          activeIdx >= 0 && h('circle', { cx: wv.x0 + (activeIdx + 0.5) * wv.colW, cy: tr.vals[activeIdx] ? tr.hi : tr.lo, r: 5, fill: col, stroke: wBg, strokeWidth: 2 })
                         );
                       }),
-                      // Wave A (dual-pass phosphor glow + active probe resonance glint)
-                      React.createElement("text", { x: 14, y: 26, fontSize: 10, fontWeight: 900, fill: isContrast ? '#ffff00' : '#a78bfa' }, "A"),
-                      !isContrast && React.createElement("path", { d: buildWave(aVals, 14, 30), fill: "none", stroke: '#a78bfa', strokeWidth: 6.5, opacity: 0.22, strokeLinejoin: "round" }),
-                      React.createElement("path", { d: buildWave(aVals, 14, 30), fill: "none", stroke: isContrast ? '#ffff00' : '#a78bfa', strokeWidth: 2.5, strokeLinejoin: "round" }),
-                      activeIdx >= 0 && React.createElement("g", null,
-                        !isContrast && React.createElement("circle", { cx: 56 + activeIdx * stepW + stepW / 2, cy: aVals[activeIdx] ? 14 : 30, r: 6.4, fill: 'none', stroke: '#c4b5fd', strokeWidth: 1.2, style: { animation: 'llPinGlint 1.8s ease-in-out infinite' } }),
-                        React.createElement("circle", { cx: 56 + activeIdx * stepW + stepW / 2, cy: aVals[activeIdx] ? 14 : 30, r: 3.4, fill: isContrast ? '#ffff00' : '#ddd6fe', stroke: '#0f172a', strokeWidth: 1 })
-                      ),
-                      // Wave B (for binary gates)
-                      !isUnaryGate && React.createElement("g", null,
-                        React.createElement("text", { x: 14, y: 56, fontSize: 10, fontWeight: 900, fill: isContrast ? '#ffff00' : '#38bdf8' }, "B"),
-                        !isContrast && React.createElement("path", { d: buildWave(bVals, 44, 60), fill: "none", stroke: '#38bdf8', strokeWidth: 6.5, opacity: 0.22, strokeLinejoin: "round" }),
-                        React.createElement("path", { d: buildWave(bVals, 44, 60), fill: "none", stroke: isContrast ? '#ffff00' : '#38bdf8', strokeWidth: 2.5, strokeLinejoin: "round" }),
-                        activeIdx >= 0 && React.createElement("g", null,
-                          !isContrast && React.createElement("circle", { cx: 56 + activeIdx * stepW + stepW / 2, cy: bVals[activeIdx] ? 44 : 60, r: 6.4, fill: 'none', stroke: '#7dd3fc', strokeWidth: 1.2, style: { animation: 'llPinGlint 1.8s ease-in-out 0.25s infinite' } }),
-                          React.createElement("circle", { cx: 56 + activeIdx * stepW + stepW / 2, cy: bVals[activeIdx] ? 44 : 60, r: 3.4, fill: isContrast ? '#ffff00' : '#bae6fd', stroke: '#0f172a', strokeWidth: 1 })
-                        )
-                      ),
-                      // Wave OUT (dual-pass emerald phosphor glow + ambient probe bloom)
-                      React.createElement("text", { x: 14, y: 86, fontSize: 10, fontWeight: 900, fill: isContrast ? '#00ff00' : '#34d399' }, "OUT"),
-                      !isContrast && React.createElement("path", { d: buildWave(oVals, 74, 90), fill: "none", stroke: '#34d399', strokeWidth: 7.5, opacity: 0.26, strokeLinejoin: "round" }),
-                      React.createElement("path", { d: buildWave(oVals, 74, 90), fill: "none", stroke: isContrast ? '#00ff00' : '#34d399', strokeWidth: 3, strokeLinejoin: "round" }),
-                      activeIdx >= 0 && React.createElement("g", null,
-                        !isContrast && React.createElement("circle", { cx: 56 + activeIdx * stepW + stepW / 2, cy: oVals[activeIdx] ? 74 : 90, r: 9.5, fill: '#34d399', opacity: 0.22, style: { animation: 'llLedBreath 2s ease-in-out infinite' } }),
-                        !isContrast && React.createElement("circle", { cx: 56 + activeIdx * stepW + stepW / 2, cy: oVals[activeIdx] ? 74 : 90, r: 6.8, fill: 'none', stroke: '#6ee7b7', strokeWidth: 1.3, style: { animation: 'llPinGlint 1.6s ease-in-out infinite' } }),
-                        React.createElement("circle", { cx: 56 + activeIdx * stepW + stepW / 2, cy: oVals[activeIdx] ? 74 : 90, r: 3.8, fill: isContrast ? '#00ff00' : '#a7f3d0', stroke: '#0f172a', strokeWidth: 1.2 })
-                      )
+                      h('text', { x: 6, y: wv.labelY, fontSize: 15, fontWeight: 800, fill: wTxt }, isUnaryGate ? 'A' : 'A B'),
+                      wv.cols.map(function(c, ci) { var on = ci === activeIdx; return h('text', { key: 'l' + ci, x: wv.x0 + (ci + 0.5) * wv.colW, y: wv.labelY, textAnchor: 'middle', fontSize: 16, fontWeight: 900, fill: on ? (hc ? '#00ff00' : '#fde047') : wTxt }, isUnaryGate ? c.label : c.label.split('').join(' ')); })
                     )
                   );
                 })(),
@@ -5883,7 +6608,8 @@ window.StemLab = window.StemLab || {
                           upd({ mode:'truth', expression: fml, aiExplain: '', predictRevealed: false });
                           if (addToast) addToast(t('stem.logiclab.toast_opened_truth_table', 'Opened in Truth Table builder!'), 'info');
                         },
-                        className: "ml-auto px-3 py-1 bg-violet-200 hover:bg-violet-300 text-violet-800 font-bold rounded-full text-[0.6875rem] cursor-pointer"
+                        className: "ml-auto px-3 py-1 bg-violet-200 hover:bg-violet-300 text-violet-800 font-bold rounded-full text-[0.6875rem] cursor-pointer",
+                        style: isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : undefined
                       }, t('stem.logiclab.open_in_truth_tables_2', "\uD83D\uDCCA Open in Truth Tables \u2192"))
                     )
                   );
@@ -5919,7 +6645,7 @@ window.StemLab = window.StemLab || {
                 contradiction: { label: t('stem.logiclab.apparent_contradiction', '⚠️ Apparent contradiction'), color: isContrast ? '#ffff00' : (isDark ? '#fecaca' : '#991b1b'), bg: isContrast ? '#000000' : (isDark ? '#450a0a' : '#fef2f2'), border: isContrast ? '#ffff00' : '#f87171' },
                 inconclusive:  { label: t('stem.logiclab.inconclusive', '🤔 Inconclusive'), color: isContrast ? '#00ff00' : (isDark ? '#67e8f9' : '#0e7490'), bg: isContrast ? '#000000' : (isDark ? '#083344' : '#ecfeff'), border: isContrast ? '#00ff00' : '#22d3ee' }
               }[state];
-              var xThresh = 74 + Math.round((iq.threshold / 100) * 230);
+              var xThresh = 80 + Math.round((iq.threshold / 100) * 200);
               return React.createElement('div', { className: 'p-4 rounded-xl bg-white border border-violet-300 space-y-3' },
                 React.createElement('h3', { className: 'text-sm font-black text-violet-700' }, t('stem.logiclab.probability_logic_discovery', '🎲 Probability logic discovery')),
                 React.createElement('p', { className: 'text-xs text-slate-700' }, t('stem.logiclab.sliders_for_p_q_truth_probabilities_co', 'Sliders for P, Q truth probabilities, confidence threshold. Discrete 4-state inference outcome. No score, no reveal.')),
@@ -5933,7 +6659,7 @@ window.StemLab = window.StemLab || {
                   style: { background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc'), borderColor: llBorder }
                 },
                   React.createElement('svg', {
-                    viewBox: '0 0 340 106',
+                    viewBox: '0 0 340 112',
                     width: '100%',
                     role: 'img',
                     'aria-label': t('stem.logiclab.prob_bars_aria', 'Probability bars comparing P(P), P(Q), P(P and Q), and P(P or Q) against confidence threshold {threshold} percent').replace('{threshold}', iq.threshold)
@@ -5946,7 +6672,7 @@ window.StemLab = window.StemLab || {
                       )
                     ),
                     !isContrast && [0, 25, 50, 75, 100].map(function(tk) {
-                      var gx = 74 + Math.round((tk / 100) * 230);
+                      var gx = 80 + Math.round((tk / 100) * 200);
                       return React.createElement('line', { key: 'ptk-' + tk, x1: gx, y1: 8, x2: gx, y2: 94, stroke: isDark ? 'rgba(148,163,184,0.16)' : 'rgba(148,163,184,0.28)', strokeWidth: 0.8 });
                     }),
                     [
@@ -5955,21 +6681,59 @@ window.StemLab = window.StemLab || {
                       { label: 'P(P\u2227Q)', val: pAnd, y: 56, color: isContrast ? '#00ff00' : '#059669' },
                       { label: 'P(P\u2228Q)', val: pOr, y: 78, color: isContrast ? '#00ff00' : '#db2777' }
                     ].map(function(row) {
-                      var w = Math.max(2, Math.round((row.val / 100) * 230));
+                      var w = Math.max(2, Math.round((row.val / 100) * 200));
                       return React.createElement('g', { key: row.label },
-                        React.createElement('text', { x: 68, y: row.y + 11, textAnchor: 'end', fontSize: 10, fontWeight: 800, fill: llInk }, row.label),
-                        React.createElement('rect', { x: 74, y: row.y, width: 230, height: 14, rx: 4, fill: isContrast ? '#222222' : (isDark ? '#1e293b' : '#e2e8f0') }),
-                        React.createElement('rect', { x: 74, y: row.y, width: w, height: 14, rx: 4, fill: row.color }),
-                        !isContrast && React.createElement('rect', { x: 74, y: row.y, width: w, height: 14, rx: 4, fill: 'url(#ll-pbar-gloss)' }),
-                        React.createElement('text', { x: 310, y: row.y + 11, fontSize: 9.5, fontWeight: 800, fill: llInk }, Math.round(row.val) + '%')
+                        React.createElement('text', { x: 74, y: row.y + 12, textAnchor: 'end', fontSize: 13, fontWeight: 800, fill: llInk }, row.label),
+                        React.createElement('rect', { x: 80, y: row.y, width: 200, height: 14, rx: 4, fill: isContrast ? '#222222' : (isDark ? '#1e293b' : '#e2e8f0') }),
+                        React.createElement('rect', { x: 80, y: row.y, width: w, height: 14, rx: 4, fill: row.color }),
+                        !isContrast && React.createElement('rect', { x: 80, y: row.y, width: w, height: 14, rx: 4, fill: 'url(#ll-pbar-gloss)' }),
+                        React.createElement('text', { x: 288, y: row.y + 12, fontSize: 13, fontWeight: 800, fill: llInk }, Math.round(row.val) + '%')
                       );
                     }),
                     !isContrast && React.createElement('line', { x1: xThresh, y1: 6, x2: xThresh, y2: 96, stroke: '#ef4444', strokeWidth: 5.5, opacity: 0.2 }),
                     React.createElement('line', { x1: xThresh, y1: 6, x2: xThresh, y2: 96, stroke: isContrast ? '#00ff00' : '#dc2626', strokeWidth: 2, strokeDasharray: '4 2' }),
                     React.createElement('polygon', { points: xThresh + ',3 ' + (xThresh + 4) + ',8 ' + xThresh + ',13 ' + (xThresh - 4) + ',8', fill: isContrast ? '#00ff00' : '#ef4444' }),
-                    React.createElement('text', { x: Math.min(295, Math.max(82, xThresh)), y: 104, textAnchor: 'middle', fontSize: 8.5, fontWeight: 900, fill: isContrast ? '#00ff00' : (isDark ? '#fca5a5' : '#b91c1c') }, 'Threshold ' + iq.threshold + '%')
+                    React.createElement('text', { x: Math.min(288, Math.max(56, xThresh)), y: 109, textAnchor: 'middle', fontSize: 13, fontWeight: 900, fill: isContrast ? '#00ff00' : (isDark ? '#fca5a5' : '#b91c1c') }, 'Threshold ' + iq.threshold + '%')
                   )
                 ),
+                // Area model: the same numbers as the bars. P takes a slice of the width, Q a slice of the
+                // height (independent events), so the overlap's area is P(P) x P(Q) = P(P∧Q).
+                (function() {
+                  var S = 180, X0 = 44, Y0 = 16;
+                  var pw = S * iq.pTrue / 100, qh = S * iq.qTrue / 100;
+                  var cP = isContrast ? '#ffff00' : (isDark ? '#c4b5fd' : '#6d28d9');
+                  var cQ = isContrast ? '#00ff00' : (isDark ? '#93c5fd' : '#1d4ed8');
+                  var both = isContrast ? '#000000' : (isDark ? '#064e3b' : '#d1fae5');
+                  var lines = [];
+                  for (var gx = X0 + 6; gx < X0 + pw; gx += 9) lines.push(React.createElement('line', { key: 'hp' + gx, x1: gx, y1: Y0, x2: gx, y2: Y0 + S, stroke: cP, strokeWidth: 1.6, opacity: 0.75 }));
+                  for (var gy = Y0 + 6; gy < Y0 + qh; gy += 9) lines.push(React.createElement('line', { key: 'hq' + gy, x1: X0, y1: gy, x2: X0 + S, y2: gy, stroke: cQ, strokeWidth: 1.6, opacity: 0.75 }));
+                  var bigOverlap = pw >= 70 && qh >= 40;
+                  return React.createElement('div', {
+                    'data-ll-fig': 'prob-area', 'data-ll-area': iq.pTrue + 'x' + iq.qTrue,
+                    className: 'rounded-xl border p-2',
+                    style: { background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc'), borderColor: llBorder }
+                  },
+                    React.createElement('svg', {
+                      viewBox: '0 0 260 236', width: '100%', role: 'img', style: { display: 'block', maxWidth: 340, margin: '0 auto' },
+                      'aria-label': t('stem.logiclab.prob_area_aria', 'Square of all outcomes. P covers {p} percent of the width, Q covers {q} percent of the height. The crosshatched overlap is P and Q: {and} percent of the square.').replace('{p}', String(iq.pTrue)).replace('{q}', String(iq.qTrue)).replace('{and}', pAnd.toFixed(0))
+                    },
+                      React.createElement('rect', { x: X0, y: Y0, width: S, height: S, fill: isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff'), stroke: llInk, strokeWidth: 2 }),
+                      pw > 0 && qh > 0 && React.createElement('rect', { x: X0, y: Y0, width: pw, height: qh, fill: both }),
+                      lines,
+                      pw > 0 && React.createElement('line', { x1: X0 + pw, y1: Y0, x2: X0 + pw, y2: Y0 + S, stroke: cP, strokeWidth: 3 }),
+                      qh > 0 && React.createElement('line', { x1: X0, y1: Y0 + qh, x2: X0 + S, y2: Y0 + qh, stroke: cQ, strokeWidth: 3 }),
+                      React.createElement('rect', { x: X0, y: Y0, width: S, height: S, fill: 'none', stroke: llInk, strokeWidth: 2 }),
+                      bigOverlap && React.createElement('g', null,
+                        React.createElement('rect', { x: X0 + pw / 2 - 34, y: Y0 + qh / 2 - 13, width: 68, height: 24, rx: 6, fill: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'), stroke: llInk, strokeWidth: 1.5 }),
+                        React.createElement('text', { x: X0 + pw / 2, y: Y0 + qh / 2 + 4, textAnchor: 'middle', fontSize: 13, fontWeight: 900, fill: llInk }, 'P∧Q ' + pAnd.toFixed(0) + '%')),
+                      React.createElement('text', { x: X0 + Math.max(pw, 30) / 2, y: Y0 + S + 18, textAnchor: 'middle', fontSize: 13, fontWeight: 900, fill: cP }, 'P ' + iq.pTrue + '%'),
+                      React.createElement('text', { x: X0 - 6, y: Y0 + Math.max(qh, 20) / 2 + 4, textAnchor: 'end', fontSize: 13, fontWeight: 900, fill: cQ }, 'Q'),
+                      React.createElement('text', { x: X0 - 6, y: Y0 + Math.max(qh, 20) / 2 + 20, textAnchor: 'end', fontSize: 13, fontWeight: 900, fill: cQ }, iq.qTrue + '%')
+                    ),
+                    React.createElement('p', { className: 'text-xs font-bold mt-1', style: { color: llMuted } },
+                      t('stem.logiclab.prob_area_legend', 'Vertical lines = P is true. Across lines = Q is true. Where both cross is P∧Q ({and}%). Anywhere with lines is P∨Q ({or}%).').replace('{and}', pAnd.toFixed(0)).replace('{or}', pOr.toFixed(0)))
+                  );
+                })(),
                 React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-3' },
                   [{ k: 'pTrue', l: 'P truth %' }, { k: 'qTrue', l: 'Q truth %' }, { k: 'threshold', l: 'Confidence %' }].map(function(s) {
                     return React.createElement('div', { key: s.k },
@@ -6129,7 +6893,7 @@ window.StemLab = window.StemLab || {
                   className: 'rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-xs font-black text-violet-700 transition-all hover:bg-violet-100'
                 }, showTruthLab ? t('stem.logiclab.hide_visual', 'Hide visual') : t('stem.logiclab.open_visual', 'Open visual'))
               ),
-              showTruthLab && React.createElement('div', { 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); }, className: 'mt-3 rounded-xl overflow-hidden border border-violet-200', style: { position: 'relative', background: '#1e1b4b', aspectRatio: '16/5' } },
+              showTruthLab && React.createElement('div', { 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); }, className: 'mt-3 rounded-xl overflow-hidden border border-violet-200', style: { position: 'relative', background: '#1e1b4b', width: '100%', aspectRatio: '16/5', minHeight: 250 } },
                 React.createElement('button', {
                   type: 'button',
                   'data-allo-fs-btn': 'true',
@@ -6149,6 +6913,7 @@ window.StemLab = window.StemLab || {
                       if (prevCv) {
                         if (prevCv._ttAnim) cancelAnimationFrame(prevCv._ttAnim);
                         if (prevCv._ttRO) prevCv._ttRO.disconnect();
+                        if (prevCv._ttMqOff) { prevCv._ttMqOff(); prevCv._ttMqOff = null; }
                         prevCv._ttAnim = null;
                         prevCv._ttRO = null;
                         prevCv._ttInit = false;
@@ -6166,12 +6931,25 @@ window.StemLab = window.StemLab || {
                     cvEl.width = W * 2; cvEl.height = H * 2;
                     c2.scale(2, 2);
                     var start = performance.now();
-                    var reducedMotion = !!(ctx && ctx.reduceMotion);
-                    if (!reducedMotion) {
-                      try {
-                        reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-                      } catch (e) {}
-                    }
+                    // Reduced motion is read live: a change of the OS setting stops or restarts the loop.
+                    var _ttMq = null;
+                    try { _ttMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null; } catch (e) { _ttMq = null; }
+                    var readReduced = function() { return !!(ctx && ctx.reduceMotion) || !!(_ttMq && _ttMq.matches); };
+                    var reducedMotion = readReduced();
+                    var onTtMotion = function() {
+                      var nv = readReduced();
+                      if (nv === reducedMotion) return;
+                      reducedMotion = nv;
+                      lastFrameKey = '';
+                      if (cvEl._ttAnim) { cancelAnimationFrame(cvEl._ttAnim); cvEl._ttAnim = null; }
+                      if (cvEl.isConnected) drawTt();
+                    };
+                    if (_ttMq) { if (typeof _ttMq.addEventListener === 'function') _ttMq.addEventListener('change', onTtMotion); else if (typeof _ttMq.addListener === 'function') _ttMq.addListener(onTtMotion); }
+                    cvEl._ttMqOff = function() {
+                      if (!_ttMq) return;
+                      try { if (typeof _ttMq.removeEventListener === 'function') _ttMq.removeEventListener('change', onTtMotion); else if (typeof _ttMq.removeListener === 'function') _ttMq.removeListener(onTtMotion); } catch (e) {}
+                      _ttMq = null;
+                    };
                     var lastFrameKey = '';
                     var ops = [
                       { name: 'AND', sym: '\u2227', fn: function(a,b){return a&&b;}, color: '#38bdf8' },
@@ -6203,7 +6981,8 @@ window.StemLab = window.StemLab || {
                     function drawWire(x1, y1, x2, y2, high, accent, pulsePos, pinPhase, hc) {
                       c2.save();
                       c2.lineCap = 'round';
-                      var wireCol = hc ? (high ? '#00ff00' : '#ffff00') : (high ? accent : '#475569');
+                      // 1 = solid bright wire, 0 = dashed grey wire (3:1 on the dark board), as in the circuit pictures.
+                      var wireCol = hc ? (high ? '#00ff00' : '#ffff00') : (high ? accent : '#94a3b8');
                       if (high && !hc) {
                         c2.strokeStyle = accent;
                         c2.globalAlpha = 0.26;
@@ -6213,7 +6992,9 @@ window.StemLab = window.StemLab || {
                       }
                       c2.strokeStyle = wireCol;
                       c2.lineWidth = high ? 3.2 : 2;
+                      if (!high && typeof c2.setLineDash === 'function') c2.setLineDash([6, 5]);
                       c2.beginPath(); c2.moveTo(x1, y1); c2.lineTo(x2, y2); c2.stroke();
+                      if (!high && typeof c2.setLineDash === 'function') c2.setLineDash([]);
                       if (high && !hc) {
                         c2.strokeStyle = '#ffffff';
                         c2.globalAlpha = 0.72;
@@ -6270,7 +7051,7 @@ window.StemLab = window.StemLab || {
                       c2.restore();
                     }
                     function drawTt() {
-                      if (!cvEl.isConnected) { cancelAnimationFrame(cvEl._ttAnim); if (cvEl._ttRO) cvEl._ttRO.disconnect(); return; }
+                      if (!cvEl.isConnected) { cancelAnimationFrame(cvEl._ttAnim); if (cvEl._ttRO) cvEl._ttRO.disconnect(); if (cvEl._ttMqOff) cvEl._ttMqOff(); return; }
                       var nowMs = performance.now();
                       var dt = Math.min(0.1, Math.max(0, (nowMs - prevFrameMs) / 1000));
                       prevFrameMs = nowMs;
@@ -6311,13 +7092,15 @@ window.StemLab = window.StemLab || {
                       var opAccent = hc ? '#ffff00' : op.color;
                       // Title
                       c2.fillStyle = opAccent;
-                      c2.font = 'bold 14px serif';
+                      // Phones: table on the left, a compact gate on the right, all text 12 px or more.
+                      var narrow = W < 520;
+                      c2.font = 'bold 15px serif';
                       c2.textAlign = 'left';
-                      c2.fillText('A ' + op.sym + ' B  (' + op.name + ')', W * 0.06, 22);
+                      c2.fillText('A ' + op.sym + ' B  (' + op.name + ')', narrow ? 12 : W * 0.06, 22);
                       // Zero-GC Truth Table rendering from pre-allocated TT_BUF
-                      var tx = W * 0.06, ty = 32;
-                      var rowH = 23;
-                      var colW = Math.max(38, W * 0.095);
+                      var tx = narrow ? 12 : W * 0.06, ty = 32;
+                      var rowH = narrow ? 24 : 23;
+                      var colW = narrow ? 42 : Math.max(38, W * 0.095);
                       var activeOff = (blink * 4 + (activeRow - 1)) * 3;
                       var curA = TT_BUF[activeOff] === 1;
                       var curB = TT_BUF[activeOff + 1] === 1;
@@ -6343,18 +7126,19 @@ window.StemLab = window.StemLab || {
                           c2.strokeRect(tx + ci * colW, ty + ri * rowH, colW, rowH);
                           var cellVal = ri === 0 ? (ci === 0 ? 'A' : (ci === 1 ? 'B' : op.name)) : TT_BUF[rowBase + ci];
                           c2.fillStyle = ri === 0 ? opAccent : (cellVal === 1 ? (hc ? '#00ff00' : '#86efac') : (hc ? '#ffff00' : '#cbd5e1'));
-                          c2.font = ri === 0 ? 'bold 11px sans-serif' : 'bold 13px monospace';
+                          c2.font = ri === 0 ? 'bold 12px sans-serif' : 'bold 14px monospace';
                           c2.textAlign = 'center';
                           c2.fillText(cellVal, tx + ci * colW + colW / 2, ty + ri * rowH + 15.5);
                         }
                       }
 
                       // Gate symbol with zero-GC pulse-packet wires, transition flash halo & ambient LED bloom
-                      var gx = W * 0.60, gy = H * 0.48;
+                      var inL = narrow ? 52 : 72, outR = narrow ? 48 : 76, ledOff = narrow ? 56 : 82, lblOff = narrow ? 58 : 78;
+                      var gx = narrow ? W - 72 : W * 0.60, gy = narrow ? ty + rowH * 2.6 : H * 0.48;
                       var pinPhase = elapsed * 4.2;
-                      drawWire(gx - 72, gy - 13, gx - 22, gy - 13, curA, '#4ade80', pulsePos, pinPhase, hc);
-                      drawWire(gx - 72, gy + 13, gx - 22, gy + 13, curB, '#4ade80', (pulsePos + 0.35) % 1, pinPhase + 1.1, hc);
-                      drawWire(gx + (op.name === 'NAND' ? 28 : 22), gy, gx + 76, gy, curOut, op.color, (pulsePos + 0.15) % 1, pinPhase + 2.2, hc);
+                      drawWire(gx - inL, gy - 13, gx - 22, gy - 13, curA, '#4ade80', pulsePos, pinPhase, hc);
+                      drawWire(gx - inL, gy + 13, gx - 22, gy + 13, curB, '#4ade80', (pulsePos + 0.35) % 1, pinPhase + 1.1, hc);
+                      drawWire(gx + (op.name === 'NAND' ? 28 : 22), gy, gx + outR, gy, curOut, op.color, (pulsePos + 0.15) % 1, pinPhase + 2.2, hc);
 
                       // Gate-output state-transition flash halo
                       if (!hc && !reducedMotion && gateFlash > 0.01) {
@@ -6425,7 +7209,7 @@ window.StemLab = window.StemLab || {
                       c2.restore();
 
                       // Glowing Output LED dome with crisp ambient halo bloom
-                      var ledX = gx + 82, ledY = gy;
+                      var ledX = gx + ledOff, ledY = gy;
                       var breath = reducedMotion ? 1.0 : (0.86 + 0.14 * Math.sin(elapsed * 3.4));
                       if (curOut && !hc && typeof c2.createRadialGradient === 'function') {
                         var outerBloomR = 23 * breath;
@@ -6463,19 +7247,29 @@ window.StemLab = window.StemLab || {
 
                       // Labels
                       c2.fillStyle = curA ? (hc ? '#00ff00' : '#86efac') : (hc ? '#ffff00' : '#cbd5e1');
-                      c2.font = 'bold 11px monospace';
+                      c2.font = 'bold 13px monospace';
                       c2.textAlign = 'right';
-                      c2.fillText('A=' + (curA ? '1' : '0'), gx - 78, gy - 9);
+                      c2.fillText('A=' + (curA ? '1' : '0'), gx - lblOff, gy - 9);
                       c2.fillStyle = curB ? (hc ? '#00ff00' : '#86efac') : (hc ? '#ffff00' : '#cbd5e1');
-                      c2.fillText('B=' + (curB ? '1' : '0'), gx - 78, gy + 17);
-                      c2.textAlign = 'left';
+                      c2.fillText('B=' + (curB ? '1' : '0'), gx - lblOff, gy + 17);
+                      c2.textAlign = narrow ? 'center' : 'left';
                       c2.fillStyle = curOut ? (hc ? '#00ff00' : '#86efac') : (hc ? '#ffff00' : '#fca5a5');
-                      c2.fillText('OUT=' + (curOut ? '1' : '0'), ledX + 12, gy + 4);
+                      c2.fillText('OUT=' + (curOut ? '1' : '0'), narrow ? ledX - 14 : ledX + 12, narrow ? gy + 32 : gy + 4);
 
+                      // Footer note, 12 px, wrapped to the frame width (same words as before).
+                      c2.font = 'bold 12px sans-serif';
+                      var noteWords = 'Boole 1854. Every CPU uses these gates. NAND is universal \u2014 you can build anything from just NAND.'.split(' ');
+                      var noteLines = [], noteCur = '';
+                      for (var nw = 0; nw < noteWords.length; nw++) {
+                        var tryLine = noteCur ? noteCur + ' ' + noteWords[nw] : noteWords[nw];
+                        if (noteCur && c2.measureText && c2.measureText(tryLine).width > W - 28) { noteLines.push(noteCur); noteCur = noteWords[nw]; } else noteCur = tryLine;
+                      }
+                      if (noteCur) noteLines.push(noteCur);
+                      var noteTop = H - 8 - noteLines.length * 16;
                       c2.fillStyle = hc ? '#000000' : 'rgba(2,6,23,0.86)';
-                      c2.fillRect(8, H - 15, W - 16, 13);
-                      c2.font = 'bold 8px sans-serif'; c2.fillStyle = hc ? '#ffff00' : '#c4b5fd'; c2.textAlign = 'center';
-                      c2.fillText('Boole 1854. Every CPU uses these gates. NAND is universal \u2014 you can build anything from just NAND.', W / 2, H - 5.5);
+                      c2.fillRect(8, noteTop, W - 16, noteLines.length * 16 + 4);
+                      c2.fillStyle = hc ? '#ffff00' : '#c4b5fd'; c2.textAlign = 'center';
+                      for (var nl = 0; nl < noteLines.length; nl++) c2.fillText(noteLines[nl], W / 2, noteTop + 13 + nl * 16);
                       if (!reducedMotion) cvEl._ttAnim = requestAnimationFrame(drawTt);
                     }
                     drawTt();

@@ -1575,6 +1575,287 @@ window.StemLab = window.StemLab || {
     };
   }
 
+  // ═══ STEAM visuals 11-29: model-driven SVG figures (pairing, replication, transcription, ribosome) ═══
+  // Each figure is a pure function of the tool's own model (pureComplementDNA, DNA_TO_RNA, CODON_TABLE).
+  // Shapes: A and T/U meet with a point and a notch; G and C meet with a tab and a slot. Purines are
+  // longer bars than pyrimidines, so every pair spans the same width. Pale + dashed = newly made strand.
+  var DNA_VIZ_PURINE = { A: true, G: true };
+  var DNA_VIZ_FILL = { A: '#f87171', T: '#60a5fa', G: '#4ade80', C: '#fbbf24', U: '#c084fc', N: '#cbd5e1' };
+  var DNA_VIZ_PALE = { A: '#fecaca', T: '#bfdbfe', G: '#bbf7d0', C: '#fde68a', U: '#e9d5ff', N: '#e2e8f0' };
+  var DNA_VIZ_MAX = 60;
+  var DNA_VIZ_COL = 34;
+  function dnaVizT(k, fb) { return __alloT('stem.dna.viz_' + k + '_1129', fb); }
+  function dnaVizClean(raw, rna) {
+    var s = typeof raw === 'string' ? raw.toUpperCase() : '';
+    var cut = s.slice(0, DNA_VIZ_MAX);
+    var ok = rna ? /[AUGC]/ : /[ATGC]/;
+    var out = '';
+    for (var i = 0; i < cut.length; i++) out += ok.test(cut[i]) ? cut[i] : 'N';
+    return { seq: out, total: s.length, truncated: s.length > DNA_VIZ_MAX };
+  }
+  function dnaVizStep(raw, n) {
+    var v = Math.floor(Number(raw));
+    return Number.isFinite(v) ? Math.max(0, Math.min(n, v)) : 0;
+  }
+  function dnaVizBonds(a, b) {
+    var p = String(a) + String(b);
+    return (p === 'AT' || p === 'TA' || p === 'AU' || p === 'UA') ? 2 : (p === 'GC' || p === 'CG') ? 3 : 0;
+  }
+  function dnaVizBarLen(base) { return base === 'N' ? 32 : _safeOwnGet(DNA_VIZ_PURINE, base, false) ? 36 : 28; }
+  function dnaVizPairs(raw) {
+    var c = dnaVizClean(raw);
+    var bottom = pureComplementDNA(c.seq);
+    var pairs = [];
+    for (var i = 0; i < c.seq.length; i++) pairs.push({ i: i, top: c.seq[i], bottom: bottom[i], bonds: dnaVizBonds(c.seq[i], bottom[i]) });
+    return { n: c.seq.length, pairs: pairs, top: c.seq, bottom: bottom, total: c.total, truncated: c.truncated };
+  }
+  function dnaVizReplication(raw, rawStep) {
+    var c = dnaVizClean(raw);
+    var top = c.seq, n = top.length, step = dnaVizStep(rawStep, n);
+    var lower = pureComplementDNA(top);
+    var oldTop = top.slice(0, step), oldLower = lower.slice(0, step);
+    // Each new strand is built by pairing against its own template, never copied from the other strand.
+    var copy1 = { parent: oldTop, fresh: pureComplementDNA(oldTop) };
+    var copy2 = { fresh: pureComplementDNA(oldLower), parent: oldLower };
+    var complete = n > 0 && step === n;
+    return {
+      n: n, step: step, total: c.total, truncated: c.truncated, top: top, lower: lower,
+      copy1: copy1, copy2: copy2, unopened: { top: top.slice(step), lower: lower.slice(step) },
+      complete: complete,
+      copiesMatch: complete && top.indexOf('N') < 0 && copy1.parent === top && copy1.fresh === lower && copy2.fresh === top && copy2.parent === lower
+    };
+  }
+  function dnaVizTranscription(raw, rawStep) {
+    var c = dnaVizClean(raw);
+    var coding = c.seq, n = coding.length, step = dnaVizStep(rawStep, n);
+    var template = pureComplementDNA(coding);
+    var rna = '';
+    // RNA bases pair with the TEMPLATE strand (A-U, T-A, G-C, C-G).
+    for (var i = 0; i < step; i++) rna += _safeOwnGet(DNA_TO_RNA, template[i], 'N');
+    return { n: n, step: step, total: c.total, truncated: c.truncated, coding: coding, template: template, rna: rna, complete: n > 0 && step === n };
+  }
+  function dnaVizRibosome(codons, rawStep) {
+    var list = [];
+    (Array.isArray(codons) ? codons : []).slice(0, 400).forEach(function(e) {
+      var cd = e && typeof e.codon === 'string' ? e.codon.toUpperCase() : '';
+      if (/^[AUGCN]{3}$/.test(cd)) list.push({ codon: cd, aa: _safeOwnGet(CODON_TABLE, cd, '?') });
+    });
+    var n = list.length, stopAt = -1;
+    for (var si = 0; si < n; si++) if (list[si].aa === 'Stop') { stopAt = si; break; }
+    // The ribosome never moves past the first stop codon.
+    var step = dnaVizStep(rawStep, stopAt >= 0 ? stopAt : n);
+    var chain = [];
+    for (var i = 0; i < step; i++) if (list[i].aa !== 'Stop') chain.push(list[i].aa);
+    var current = step < n ? list[step] : null;
+    var atStop = !!(current && current.aa === 'Stop');
+    return { n: n, step: step, list: list, chain: chain, current: current, atStop: atStop, finished: n > 0 && (atStop || step >= n), ranOff: n > 0 && step >= n };
+  }
+  function dnaVizTheme(c) {
+    var hc = !!(c && (c.isContrast || c.theme === 'contrast'));
+    try { if (!hc && typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('theme-contrast')) hc = true; } catch (e) {}
+    var dark = !hc && !!(c && (c.isDark || c.theme === 'dark'));
+    if (hc) return { hc: true, bg: '#000000', ink: '#ffff00', soft: '#ffffff', line: '#ffffff', oldEdge: '#ffffff', newEdge: '#ffff00', ribo: '#000000', riboEdge: '#ffffff', bead: '#ffffff', beadEdge: '#ffff00', past: '#000000', pastInk: '#ffffff', stopEdge: '#ffff00' };
+    if (dark) return { bg: '#0f172a', ink: '#f1f5f9', soft: '#cbd5e1', line: '#cbd5e1', oldEdge: '#e2e8f0', newEdge: '#5eead4', ribo: '#134e4a', riboEdge: '#5eead4', bead: '#ccfbf1', beadEdge: '#5eead4', past: '#1e293b', pastInk: '#cbd5e1', stopEdge: '#fca5a5' };
+    return { bg: '#ffffff', ink: '#0f172a', soft: '#334155', line: '#334155', oldEdge: '#1e293b', newEdge: '#0f766e', ribo: '#ccfbf1', riboEdge: '#0f766e', bead: '#ccfbf1', beadEdge: '#0f766e', past: '#f1f5f9', pastInk: '#334155', stopEdge: '#b91c1c' };
+  }
+  function dnaVizBarPath(base, cx, y0, ySeam) {
+    var s = ySeam > y0 ? 1 : -1, w = 13, k = 6;
+    var p = 'M' + (cx - w) + ' ' + y0 + ' L' + (cx - w) + ' ' + ySeam;
+    if (base === 'A') p += ' L' + cx + ' ' + (ySeam + s * k);
+    else if (base === 'T' || base === 'U') p += ' L' + cx + ' ' + (ySeam - s * k);
+    else if (base === 'G' || base === 'C') {
+      var e = base === 'G' ? s * k : -s * k;
+      p += ' L' + (cx - 6) + ' ' + ySeam + ' L' + (cx - 6) + ' ' + (ySeam + e) + ' L' + (cx + 6) + ' ' + (ySeam + e) + ' L' + (cx + 6) + ' ' + ySeam;
+    }
+    return p + ' L' + (cx + w) + ' ' + ySeam + ' L' + (cx + w) + ' ' + y0 + ' Z';
+  }
+  // One base: shaped bar + letter. fresh = newly made (pale fill, dashed edge).
+  function dnaVizBase(h, key, base, cx, y0, ySeam, pal, fresh, cls) {
+    var fill = fresh ? _safeOwnGet(DNA_VIZ_PALE, base, DNA_VIZ_PALE.N) : _safeOwnGet(DNA_VIZ_FILL, base, DNA_VIZ_FILL.N);
+    return h('g', { key: key, className: cls || null, 'data-viz-base': base, 'data-viz-new': fresh ? 'true' : 'false' },
+      h('path', { d: dnaVizBarPath(base, cx, y0, ySeam), fill: fill, stroke: fresh ? pal.newEdge : pal.oldEdge, strokeWidth: fresh ? 2 : 1.5, strokeDasharray: fresh ? '4 3' : null, strokeLinejoin: 'round' }),
+      h('text', { x: cx, y: y0 + (ySeam > y0 ? 14 : -14) + 5, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fill: '#0f172a' }, base === 'N' ? '?' : base)
+    );
+  }
+  function dnaVizLine(h, key, pts, color, width, dashed) {
+    if (pts.length < 2) return null;
+    return h('polyline', { key: key, points: pts.map(function(p) { return p[0] + ',' + p[1]; }).join(' '), fill: 'none', stroke: color, strokeWidth: width, strokeLinecap: 'round', strokeLinejoin: 'round', strokeDasharray: dashed ? '6 4' : null });
+  }
+  function dnaVizLabel(h, key, x, y, text, pal, anchor, weight) {
+    return h('text', { key: key, x: x, y: y, textAnchor: anchor || 'start', fontSize: 14, fontWeight: weight || 700, fill: pal.soft, fontFamily: 'system-ui, sans-serif' }, text);
+  }
+  function dnaVizSvg(h, w, hgt, label, maxW, kids, pal) {
+    return h('svg', { viewBox: '0 0 ' + w + ' ' + hgt, width: '100%', role: 'img', 'aria-label': label, focusable: 'false', style: { display: 'block', height: 'auto', maxWidth: maxW + 'px', margin: '0 auto' } },
+      h('rect', { x: 0, y: 0, width: w, height: hgt, rx: 10, fill: pal.bg }), kids);
+  }
+  function dnaVizPairingSvg(h, m, chunk, pal, label) {
+    var n = Math.max(1, m.n), rows = Math.ceil(n / Math.max(1, chunk)), C = Math.ceil(n / rows);
+    var left = 40, rowH = 106, W = left + C * DNA_VIZ_COL + 28, H = rows * rowH + 4;
+    var kids = [];
+    for (var r = 0; r < rows; r++) {
+      var yTop = r * rowH + 20, yBot = yTop + 70, a = r * C, b = Math.min(m.n, a + C);
+      var xs = left, xe = left + (b - a) * DNA_VIZ_COL;
+      kids.push(dnaVizLine(h, 'bt' + r, [[xs + 4, yTop], [xe - 4, yTop]], pal.line, 5));
+      kids.push(dnaVizLine(h, 'bb' + r, [[xs + 4, yBot], [xe - 4, yBot]], pal.line, 5));
+      kids.push(dnaVizLabel(h, 'n' + r, 4, yTop + 40, String(a + 1), pal));
+      if (r === 0) { kids.push(dnaVizLabel(h, 'p5', left - 4, yTop + 4, '5′', pal, 'end')); kids.push(dnaVizLabel(h, 'p3', left - 4, yBot + 4, '3′', pal, 'end')); }
+      if (r === rows - 1) { kids.push(dnaVizLabel(h, 'q3', xe + 2, yTop + 4, '3′', pal)); kids.push(dnaVizLabel(h, 'q5', xe + 2, yBot + 4, '5′', pal)); }
+      for (var i = a; i < b; i++) {
+        var p = m.pairs[i], cx = left + (i - a) * DNA_VIZ_COL + DNA_VIZ_COL / 2;
+        var seam = yTop + 3 + dnaVizBarLen(p.top);
+        kids.push(dnaVizBase(h, 't' + i, p.top, cx, yTop + 3, seam, pal, false));
+        kids.push(dnaVizBase(h, 'b' + i, p.bottom, cx, yBot - 3, seam, pal, false));
+        var xsB = p.bonds === 3 ? [cx - 8, cx, cx + 8] : p.bonds === 2 ? [cx - 5, cx + 5] : [];
+        for (var k = 0; k < xsB.length; k++) kids.push(h('line', { key: 'hb' + i + '_' + k, x1: xsB[k], y1: seam - 4, x2: xsB[k], y2: seam + 4, stroke: '#0f172a', strokeWidth: 2, strokeLinecap: 'round', 'data-viz-bond': '1' }));
+      }
+    }
+    return dnaVizSvg(h, W, H, label, Math.round(W * 1.25), kids, pal);
+  }
+  function dnaVizReplicationSvg(h, m, chunk, pal, label) {
+    var n = Math.max(1, m.n), rows = Math.ceil(n / Math.max(1, chunk)), C = Math.ceil(n / rows);
+    // Rows that hold copied pairs need room for two copies; rows still waiting need room for one duplex.
+    var left = 64, W = left + C * DNA_VIZ_COL + 12, rowTop = [], H = 0;
+    for (var rr = 0; rr < rows; rr++) { rowTop.push(H); H += rr * C < m.step ? 168 : 92; }
+    var kids = [], half = DNA_VIZ_COL / 2;
+    for (var r = 0; r < rows; r++) {
+      var mid = rowTop[r] + (r * C < m.step ? 84 : 46), a = r * C, b = Math.min(m.n, a + C);
+      var ptTop = [], ptLow = [], ptNew1 = [], ptNew2 = [], anyOpen = false, anyClosed = false;
+      for (var i = a; i < b; i++) {
+        var cx = left + (i - a) * DNA_VIZ_COL + half, open = i < m.step, t = m.top[i], lo = m.lower[i];
+        if (open) {
+          anyOpen = true;
+          var c1 = mid - 42, c2 = mid + 42, s1 = c1 - 32 + dnaVizBarLen(t), s2 = c2 - 32 + dnaVizBarLen(m.copy2.fresh[i]);
+          var pop = i === m.step - 1 ? 'dna-viz-pop' : '';
+          kids.push(dnaVizBase(h, 'o1' + i, t, cx, c1 - 32, s1, pal, false));
+          kids.push(dnaVizBase(h, 'f1' + i, m.copy1.fresh[i], cx, c1 + 32, s1, pal, true, pop));
+          kids.push(dnaVizBase(h, 'f2' + i, m.copy2.fresh[i], cx, c2 - 32, s2, pal, true, pop));
+          kids.push(dnaVizBase(h, 'o2' + i, lo, cx, c2 + 32, s2, pal, false));
+          ptTop.push([cx - half, c1 - 35], [cx + half, c1 - 35]);
+          ptLow.push([cx - half, c2 + 35], [cx + half, c2 + 35]);
+          ptNew1.push([cx - half + 3, c1 + 35], [cx + half - 3, c1 + 35]);
+          ptNew2.push([cx - half + 3, c2 - 35], [cx + half - 3, c2 - 35]);
+        } else {
+          anyClosed = true;
+          var sm = mid - 32 + dnaVizBarLen(t);
+          kids.push(dnaVizBase(h, 'ut' + i, t, cx, mid - 32, sm, pal, false));
+          kids.push(dnaVizBase(h, 'ul' + i, lo, cx, mid + 32, sm, pal, false));
+          ptTop.push([cx - half, mid - 35], [cx + half, mid - 35]);
+          ptLow.push([cx - half, mid + 35], [cx + half, mid + 35]);
+        }
+      }
+      kids.push(dnaVizLine(h, 'rt' + r, ptTop, pal.line, 5));
+      kids.push(dnaVizLine(h, 'rl' + r, ptLow, pal.line, 5));
+      kids.push(dnaVizLine(h, 'n1' + r, ptNew1, pal.newEdge, 4, true));
+      kids.push(dnaVizLine(h, 'n2' + r, ptNew2, pal.newEdge, 4, true));
+      if (anyOpen) { kids.push(dnaVizLabel(h, 'l1' + r, 4, mid - 37, dnaVizT('copy1', 'Copy 1'), pal, 'start', 800)); kids.push(dnaVizLabel(h, 'l2' + r, 4, mid + 47, dnaVizT('copy2', 'Copy 2'), pal, 'start', 800)); }
+      else kids.push(dnaVizLabel(h, 'l0' + r, 4, mid + 5, dnaVizT('parent', 'Parent'), pal, 'start', 800));
+      if (anyOpen && anyClosed) {
+        var fx = left + (m.step - a) * DNA_VIZ_COL, rightRoom = W - fx > 150;
+        kids.push(h('path', { key: 'fk' + r, d: 'M' + (fx + 2) + ' ' + (mid - 37) + ' L' + (fx + 12) + ' ' + (mid - 52) + ' L' + (fx - 8) + ' ' + (mid - 52) + ' Z', fill: pal.newEdge }));
+        if (W - fx > 74) kids.push(dnaVizLabel(h, 'fl' + r, fx + 16, mid - 54, rightRoom ? dnaVizT('helicase_here', 'Helicase opens here') : dnaVizT('helicase', 'Helicase'), pal, 'start', 800));
+      }
+    }
+    return dnaVizSvg(h, W, H, label, Math.round(W * 1.25), kids, pal);
+  }
+  function dnaVizTranscriptionSvg(h, m, chunk, pal, label) {
+    var n = Math.max(1, m.n), rows = Math.ceil(n / Math.max(1, chunk)), C = Math.ceil(n / rows);
+    // A row with opened DNA needs room for the lifted coding strand; the row holding RNA polymerase needs its label.
+    var left = 78, W = left + C * DNA_VIZ_COL + 12, rowTop = [], H = 0;
+    for (var rr = 0; rr < rows; rr++) {
+      rowTop.push(H);
+      H += (rr * C < m.step ? 136 : 86) + (m.step >= rr * C && m.step < Math.min(m.n, rr * C + C) ? 30 : 10);
+    }
+    var kids = [], half = DNA_VIZ_COL / 2;
+    for (var r = 0; r < rows; r++) {
+      var a = r * C, b = Math.min(m.n, a + C), yLift = rowTop[r] + 16, yR = a < m.step ? yLift + 50 : rowTop[r] + 16, yT = yR + 70;
+      var ptCode = [], ptTemp = [], ptRna = [];
+      for (var i = a; i < b; i++) {
+        var cx = left + (i - a) * DNA_VIZ_COL + half, open = i < m.step, tb = m.template[i];
+        var upper = open ? m.rna[i] : m.coding[i];
+        var seam = yT - 3 - dnaVizBarLen(tb);
+        kids.push(dnaVizBase(h, 'tp' + i, tb, cx, yT - 3, seam, pal, false));
+        if (open) {
+          kids.push(dnaVizBase(h, 'rn' + i, upper, cx, yR + 3, seam, pal, true, i === m.step - 1 ? 'dna-viz-pop' : ''));
+          kids.push(dnaVizBase(h, 'cd' + i, m.coding[i], cx, yLift + 3, yLift + 3 + dnaVizBarLen(m.coding[i]), pal, false));
+          ptCode.push([cx - half, yLift], [cx + half, yLift]);
+          ptRna.push([cx - half + 3, yR], [cx + half - 3, yR]);
+        } else {
+          kids.push(dnaVizBase(h, 'cd' + i, upper, cx, yR + 3, seam, pal, false));
+          ptCode.push([cx - half, yR], [cx + half, yR]);
+        }
+        ptTemp.push([cx - half, yT], [cx + half, yT]);
+      }
+      kids.push(dnaVizLine(h, 'lc' + r, ptCode, pal.line, 5));
+      kids.push(dnaVizLine(h, 'lt' + r, ptTemp, pal.line, 5));
+      kids.push(dnaVizLine(h, 'lr' + r, ptRna, pal.newEdge, 4, true));
+      var firstOpen = a < m.step;
+      kids.push(dnaVizLabel(h, 'xc' + r, 4, (firstOpen ? yLift : yR) + 4, dnaVizT('coding', 'Coding'), pal, 'start', 800));
+      if (firstOpen) kids.push(dnaVizLabel(h, 'xr' + r, 4, yR + 22, dnaVizT('mrna', 'mRNA'), pal, 'start', 800));
+      kids.push(dnaVizLabel(h, 'xt' + r, 4, yT + 4, dnaVizT('template', 'Template'), pal, 'start', 800));
+      if (m.step >= a && m.step < b) {
+        var px = left + (m.step - a) * DNA_VIZ_COL + half;
+        kids.push(h('rect', { key: 'pol' + r, x: px - half - 4, y: yR - 8, width: DNA_VIZ_COL + 8, height: yT - yR + 16, rx: 10, fill: 'none', stroke: pal.riboEdge, strokeWidth: 3 }));
+        var room = W - px > 130, lx = room ? px - half - 4 : px + half + 4;
+        kids.push(dnaVizLabel(h, 'poll' + r, Math.max(4, lx), yT + 24, dnaVizT('rnap', 'RNA polymerase'), pal, room ? 'start' : 'end', 800));
+      }
+    }
+    return dnaVizSvg(h, W, H, label, Math.round(W * 1.25), kids, pal);
+  }
+  function dnaVizRibosomeSvg(h, m, pal, label) {
+    var W = 350, H = 190, kids = [], center = 2, boxW = 58, gap = 6, x0 = 18, yBox = 120;
+    var cxOf = function(slot) { return x0 + slot * (boxW + gap) + boxW / 2; };
+    var rc = cxOf(center), released = m.finished;
+    // mRNA strand line under the codons
+    kids.push(h('line', { key: 'mr', x1: 6, y1: yBox + 32, x2: W - 6, y2: yBox + 32, stroke: pal.line, strokeWidth: 4, strokeLinecap: 'round' }));
+    kids.push(dnaVizLabel(h, 'm5', 6, yBox + 52, '5′ ' + dnaVizT('mrna', 'mRNA'), pal));
+    kids.push(dnaVizLabel(h, 'm3', W - 6, yBox + 52, '3′', pal, 'end'));
+    for (var slot = 0; slot < 5; slot++) {
+      var idx = m.step - center + slot;
+      if (idx < 0 || idx >= m.n) continue;
+      var e = m.list[idx], bx = x0 + slot * (boxW + gap), isNow = idx === m.step, isPast = idx < m.step, isStop = e.aa === 'Stop';
+      kids.push(h('g', { key: 'cd' + idx, 'data-viz-codon': e.codon, 'data-viz-codon-state': isNow ? 'reading' : isPast ? 'read' : 'waiting' },
+        h('rect', { x: bx, y: yBox, width: boxW, height: 28, rx: 6, fill: isPast ? pal.past : pal.bg, stroke: isStop ? pal.stopEdge : pal.line, strokeWidth: isNow ? 3 : 1.5, strokeDasharray: isStop ? '5 3' : null }),
+        h('text', { x: bx + boxW / 2, y: yBox + 19, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fill: isPast ? pal.pastInk : pal.ink }, e.codon),
+        isStop && !isNow ? h('text', { x: bx + boxW / 2, y: yBox + 52, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: pal.soft, fontFamily: 'system-ui, sans-serif' }, dnaVizT('stop', 'STOP')) : null
+      ));
+    }
+    if (m.step - center > 0) kids.push(dnaVizLabel(h, 'mlx', 6, yBox + 19, '…', pal));
+    // Ribosome: two subunits around the codon being read (schematic). Released = the subunits separate.
+    var drop = released ? 12 : 0;
+    kids.push(h('path', { key: 'lg', d: 'M' + (rc - 52) + ' ' + (yBox - 4 - drop) + ' C' + (rc - 52) + ' ' + (yBox - 62 - drop) + ' ' + (rc + 52) + ' ' + (yBox - 62 - drop) + ' ' + (rc + 52) + ' ' + (yBox - 4 - drop) + ' Z', fill: pal.ribo, fillOpacity: pal.hc ? 1 : 0.85, stroke: pal.riboEdge, strokeWidth: 2.5 }));
+    kids.push(h('rect', { key: 'sm', x: rc - 42, y: yBox + 34 + drop, width: 84, height: 20, rx: 9, fill: pal.ribo, fillOpacity: pal.hc ? 1 : 0.85, stroke: pal.riboEdge, strokeWidth: 2.5 }));
+    kids.push(h('text', { key: 'rl', x: rc, y: yBox - 20 - drop, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: pal.hc ? '#ffffff' : '#0f172a', fontFamily: 'system-ui, sans-serif' }, released ? dnaVizT('released', 'Released') : dnaVizT('ribosome', 'Ribosome')));
+    // Amino-acid chain: newest bead sits on top of the ribosome, older beads trail to the left.
+    var show = m.chain.slice(-5), more = m.chain.length - show.length, beadY = 30;
+    for (var bi = 0; bi < show.length; bi++) {
+      var fromEnd = show.length - 1 - bi, bxx = rc - fromEnd * 42;
+      if (bi > 0) kids.push(h('line', { key: 'pb' + bi, x1: bxx - 42 + 18, y1: beadY, x2: bxx - 18, y2: beadY, stroke: pal.line, strokeWidth: 3 }));
+      kids.push(h('g', { key: 'bd' + (more + bi), 'data-viz-aa': show[bi], className: fromEnd === 0 && !released ? 'dna-viz-pop' : null },
+        h('circle', { cx: bxx, cy: beadY, r: 18, fill: pal.bead, stroke: pal.beadEdge, strokeWidth: 2 }),
+        h('text', { x: bxx, y: beadY + 5, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: '#0f172a', fontFamily: 'system-ui, sans-serif' }, show[bi])));
+    }
+    if (show.length && !released) kids.push(h('line', { key: 'tether', x1: rc, y1: beadY + 18, x2: rc, y2: yBox - 46, stroke: pal.line, strokeWidth: 3 }));
+    if (more > 0) kids.push(dnaVizLabel(h, 'more', Math.max(4, rc - (show.length - 1) * 42 - 26), beadY + 5, '+' + more, pal, 'end', 800));
+    if (!show.length) kids.push(dnaVizLabel(h, 'empty', rc, beadY + 5, m.n ? dnaVizT('chain_empty', 'Chain starts with the first codon') : dnaVizT('no_aug', 'Pick a frame with AUG'), pal, 'middle'));
+    return dnaVizSvg(h, W, H, label, 540, kids, pal);
+  }
+  var DNA_VIZ_CSS = '@keyframes dnaVizPop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}[data-dna-fig] .dna-viz-pop{animation:dnaVizPop .45s ease-out both;transform-box:fill-box}@media (prefers-reduced-motion: reduce){[data-dna-fig] .dna-viz-pop{animation:none}}';
+  // Phone (<640 px) gets short rows so letters stay >= 12 px; wider screens get one long row.
+  function dnaVizFigure(h, kind, phoneSvg, wideSvg, caption, extra) {
+    return h('figure', { 'data-dna-fig': kind, className: 'm-0 space-y-2' },
+      h('style', null, DNA_VIZ_CSS),
+      wideSvg ? h('div', { className: 'sm:hidden' }, phoneSvg) : phoneSvg,
+      wideSvg ? h('div', { className: 'hidden sm:block' }, wideSvg) : null,
+      extra || null,
+      caption ? h('figcaption', { className: 'text-xs leading-relaxed text-slate-700' }, caption) : null
+    );
+  }
+  var DnaVisuals1129 = _deepFreeze({
+    clean: dnaVizClean, pairs: dnaVizPairs, replication: dnaVizReplication, transcription: dnaVizTranscription,
+    ribosome: dnaVizRibosome, barPath: dnaVizBarPath, barLen: dnaVizBarLen, bonds: dnaVizBonds, theme: dnaVizTheme, MAX: DNA_VIZ_MAX
+  });
+  try { window.__DnaVisuals1129 = DnaVisuals1129; } catch (e) {}
+
   var DnaLabPure = _deepFreeze({
     CODON_TABLE: CODON_TABLE,
     AA_PROPS: AA_PROPS,
@@ -1613,6 +1894,7 @@ window.StemLab = window.StemLab || {
     color: 'fuchsia',
     category: 'biology',
     _engine: DnaLabPure,
+    _visuals: DnaVisuals1129,
     questHooks: [
       { id: 'transcribe', label: 'Transcribe DNA to mRNA', icon: '\uD83E\uDDEC', check: function(d) { return !!(d.mRNA && d.mRNA.length > 0); }, progress: function(d) { return d.mRNA ? 'Done!' : 'Not yet'; } },
       { id: 'translate', label: 'Translate mRNA to protein', icon: '\uD83E\uDDAA', check: function(d) { return (d.protein || []).length >= 1; }, progress: function(d) { return (d.protein || []).length >= 1 ? 'Translated!' : 'Not yet'; } },
@@ -1719,6 +2001,14 @@ window.StemLab = window.StemLab || {
       var dnaForensicRef = React.useRef({ alive: true, serial: 0, attempt: 0, request: null, submitted: false, focus: null });
       var prefersReducedMotion = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var reducedMotion = prefersReducedMotion;
+      var _dnaRmTick = React.useState(0);
+      React.useEffect(function() {
+        if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var onRm = function() { _dnaRmTick[1](function(n) { return n + 1; }); };
+        if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onRm); else if (typeof mq.addListener === 'function') mq.addListener(onRm);
+        return function() { if (typeof mq.removeEventListener === 'function') mq.removeEventListener('change', onRm); else if (typeof mq.removeListener === 'function') mq.removeListener(onRm); };
+      }, []);
 
       React.useEffect(function() {
         _dnaMountedRef.current = true;
@@ -2012,7 +2302,7 @@ window.StemLab = window.StemLab || {
       var protein = d.protein || [];
       var animStep = d.animStep || 0;
       var animPlaying = !!d.animPlaying;
-      var speed = d.speed || 1;
+      var speed = [0.5, 1, 2, 4].indexOf(Number(d.speed)) >= 0 ? Number(d.speed) : 1;
       var challengeQ = d.challengeQ || null;
       var challengeAnswer = d.challengeAnswer || '';
       var challengeFeedback = typeof d.challengeFeedback === 'string' ? d.challengeFeedback : '';
@@ -2148,6 +2438,7 @@ window.StemLab = window.StemLab || {
       }, [activeProfileId, _dnaCrisisKeyList]);
 
       // ═══ DERIVED VALUES ═══
+      var dnaVizPal = dnaVizTheme(ctx);
       var complementStrand = dnaSeq.split('').map(function(b) { return BASE_COMPLEMENT[b] || 'N'; }).join('');
       var dnaStrandView = d.dnaStrandView === 'template' ? 'template' : 'coding';
       var strandSequence = dnaStrandView === 'template' ? complementStrand : dnaSeq;
@@ -3690,6 +3981,17 @@ window.StemLab = window.StemLab || {
       var transStep = d.transStep || 0;
       var transPlaying = !!d.transPlaying;
       var builtProtein = Array.isArray(d.builtProtein) ? d.builtProtein : [];
+      // One codon per press. Landing on the stop codon hands off to the playback effect, which ends the
+      // chain, announces it and records completion exactly as Play does.
+      var transStepN = Math.max(0, Math.min(dnaTranslationCodons.length, Math.floor(Number(transStep)) || 0));
+      var transNextEntry = dnaTranslationCodons[transStepN] || null;
+      var transCanStep = !transPlaying && dnaSelectedReadingFrame.startIndex >= 0 && !!transNextEntry && transNextEntry.aa !== 'Stop';
+      function stepDnaTranslation() {
+        if (!transCanStep) return;
+        var after = dnaTranslationCodons[transStepN + 1] || null;
+        updMulti({ transStep: transStepN + 1, builtProtein: builtProtein.concat([{ codon: transNextEntry.codon, aa: transNextEntry.aa, pos: transNextEntry.pos }]), transPlaying: !!(after && after.aa === 'Stop') });
+        announceToSR('Codon ' + transNextEntry.codon + ' = ' + (AA_PROPS[transNextEntry.aa] ? AA_PROPS[transNextEntry.aa].full : transNextEntry.aa));
+      }
 
       React.useEffect(function() {
       if (tab === 'translate' && transPlaying) {
@@ -6760,6 +7062,14 @@ window.StemLab = window.StemLab || {
                 )
               )
             ),
+            (function() {
+              var pm = dnaVizPairs(dnaSeq);
+              if (!pm.n) return null;
+              var lab = __alloAriaFill(__alloT('stem.dna.viz_pair_aria_1129', 'Base-pairing model with {n} pairs. Top coding strand: {top}. Bottom template strand: {bottom}. Each A meets a T and each G meets a C.'), { n: pm.n, top: pm.top, bottom: pm.bottom });
+              return dnaVizFigure(h, 'pairing', dnaVizPairingSvg(h, pm, 8, dnaVizPal, lab), pm.n > 8 ? dnaVizPairingSvg(h, pm, 20, dnaVizPal, lab) : null,
+                __alloT('stem.dna.viz_pair_caption_1129', 'Model, not to scale. Top: coding strand, 5\u2032 to 3\u2032. Bottom: template strand, 3\u2032 to 5\u2032. A and T fit with a point and a notch. G and C fit with a tab and a slot. The short lines are hydrogen bonds: 2 for A-T, 3 for G-C.')
+                  + (pm.truncated ? ' ' + __alloAriaFill(__alloT('stem.dna.viz_first_n_1129', 'Showing the first {shown} of {total} bases.'), { shown: pm.n, total: pm.total }) : ''));
+            })(),
             h("div", { className: "flex flex-wrap gap-1", role: "group", "data-dna-sequence": true, 'aria-label': __alloAriaFill(__alloT('stem.dna.a11y_editable', 'Editable {strandLabel}'), { strandLabel: strandLabel }) },
               strandSequence.split('').map(function(base, idx) {
                 return h("button", { type: "button", key: idx, onClick: function() { cycleDisplayedBase(idx); },
@@ -6810,6 +7120,16 @@ window.StemLab = window.StemLab || {
           ),
           h("p", { id: "dna-repl-controls-help", className: "text-xs text-slate-700" }, "Copy one base pair advances once and stays paused. Replicate or Resume starts automatic copying; Pause lets you inspect the fork. Reopening this activity keeps it paused. Reset starts with the current DNA. " + (prefersReducedMotion ? "Reduced motion is enabled; use single steps at your own pace." : "There is no time limit for predictions or reflection.")),
           h("p", { id: "dna-repl-status", role: "status", "aria-live": "polite", "aria-atomic": "true", className: "rounded-xl border border-teal-600 bg-white p-3 text-xs font-bold text-slate-800" }, replStatus),
+          replValid && (function() {
+            var rm = dnaVizReplication(replSequence, replStep);
+            var lab = __alloAriaFill(__alloT('stem.dna.viz_repl_aria_1129', 'Replication model: {step} of {n} base pairs copied. Copy 1: old strand {c1p} with new strand {c1f}. Copy 2: new strand {c2f} with old strand {c2p}.'), { step: rm.step, n: rm.n, c1p: rm.copy1.parent || '-', c1f: rm.copy1.fresh || '-', c2f: rm.copy2.fresh || '-', c2p: rm.copy2.parent || '-' });
+            var result = rm.complete ? h('p', { className: 'm-0 rounded-lg border border-teal-700 bg-teal-50 p-2 text-xs font-bold text-teal-900', 'data-dna-repl-copies': rm.copiesMatch ? 'match' : 'differ' },
+              rm.copiesMatch ? __alloT('stem.dna.viz_repl_match_1129', 'Check: Copy 1 and Copy 2 both match the starting DNA, pair for pair. Each copy has one old strand and one new strand.')
+                : __alloT('stem.dna.viz_repl_differ_1129', 'The copies do not match the starting DNA. Reset and copy again.')) : null;
+            return dnaVizFigure(h, 'replication', dnaVizReplicationSvg(h, rm, 8, dnaVizPal, lab), rm.n > 8 ? dnaVizReplicationSvg(h, rm, 20, dnaVizPal, lab) : null,
+              __alloT('stem.dna.viz_repl_caption_1129', 'Model, not to scale. Solid bars are the old parent strands. Pale bars with dashed edges are new strands. Each new base fits the old base across from it.')
+                + (rm.truncated ? ' ' + __alloAriaFill(__alloT('stem.dna.viz_first_n_1129', 'Showing the first {shown} of {total} bases.'), { shown: rm.n, total: rm.total }) : ''), result);
+          })(),
           h("div", { className: "bg-white rounded-xl border border-slate-400 p-4 space-y-3" },
             h("div", { className: "flex justify-between flex-wrap gap-2 text-xs text-slate-700 mb-1" }, h("span", null, replStep + '/' + replSequence.length + ' base-pair positions copied'), h("span", null, replPercent + '%')),
             h("div", { id: "dna-repl-progress", role: "progressbar", "aria-label": __alloT('stem.dna.replicationProgress', 'DNA replication progress'), "aria-valuemin": 0, "aria-valuemax": Math.max(1, replSequence.length), "aria-valuenow": replStep, "aria-valuetext": __alloAriaFill(__alloT('stem.dna.a11y_of_base_pair_positions_copied', '{replStep} of {value1} base-pair positions copied'), { replStep: replStep, value1: replSequence.length }), className: "w-full bg-slate-100 rounded-full h-2" }, h("div", { className: "bg-teal-700 rounded-full h-2", style: { width: replPercent + '%' } })),
@@ -6886,6 +7206,13 @@ window.StemLab = window.StemLab || {
           ),
           h("p", { id: "dna-tx-controls-help", className: "text-xs text-slate-700" }, "Add one RNA base advances once and stays paused. Transcribe or Resume starts automatic copying; Pause lets you inspect the template. Reopening this activity keeps it paused. Reset starts with the current DNA and clears this RNA output. " + (prefersReducedMotion ? "Reduced motion is enabled; use single steps at your own pace." : "There is no time limit for predictions or reflection.")),
           h("p", { id: "dna-tx-status", role: "status", "aria-live": "polite", "aria-atomic": "true", className: "rounded-xl border border-violet-600 bg-white p-3 text-xs font-bold text-slate-800" }, txStatus),
+          txValid && (function() {
+            var tm = dnaVizTranscription(txSequence, txStep);
+            var lab = __alloAriaFill(__alloT('stem.dna.viz_tx_aria_1129', 'Transcription model: {step} of {n} RNA bases made. Template strand: {template}. mRNA so far: {rna}.'), { step: tm.step, n: tm.n, template: tm.template, rna: tm.rna || 'none' });
+            return dnaVizFigure(h, 'transcription', dnaVizTranscriptionSvg(h, tm, 8, dnaVizPal, lab), tm.n > 8 ? dnaVizTranscriptionSvg(h, tm, 20, dnaVizPal, lab) : null,
+              __alloT('stem.dna.viz_tx_caption_1129', 'Model, not to scale. RNA polymerase reads the template strand. Each new RNA base fits the template base: A with U, T with A, G with C, C with G. The new mRNA (pale, dashed) matches the coding strand, with U in place of T.')
+                + (tm.truncated ? ' ' + __alloAriaFill(__alloT('stem.dna.viz_first_n_1129', 'Showing the first {shown} of {total} bases.'), { shown: tm.n, total: tm.total }) : ''));
+          })(),
           h("div", { className: "rounded-xl border border-slate-400 bg-white p-4" },
             h("div", { className: "mb-2 flex flex-wrap justify-between gap-2 text-xs text-slate-700" }, h("span", null, txStep + '/' + txSequence.length + ' RNA bases added'), h("span", null, txPercent + '%')),
             h("div", { id: "dna-tx-progress", role: "progressbar", "aria-label": __alloT('stem.dna.transcriptionProgress', 'Transcription progress'), "aria-valuemin": 0, "aria-valuemax": Math.max(1, txSequence.length), "aria-valuenow": txStep, "aria-valuetext": __alloAriaFill(__alloT('stem.dna.a11y_of_rna_bases_added', '{txStep} of {value1} RNA bases added'), { txStep: txStep, value1: txSequence.length }), className: "h-2 w-full rounded-full bg-slate-100" }, h("div", { className: "h-2 rounded-full bg-violet-700", style: { width: txPercent + '%' } }))
@@ -7029,6 +7356,24 @@ window.StemLab = window.StemLab || {
               ),
               h("span", { className: "rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[0.5625rem] font-black text-emerald-800" }, "Frame +" + dnaSelectedReadingFrame.frame + " · " + dnaSelectedReadingFrame.statusLabel)
             ),
+            (function() {
+              var rb = dnaVizRibosome(dnaTranslationCodons, transStep);
+              var chainText = rb.chain.join('-') || __alloT('stem.dna.viz_none_1129', 'none');
+              var lab = __alloAriaFill(__alloT('stem.dna.viz_ribo_aria_1129', 'Ribosome model, frame plus {frame}. Codon {k} of {n}. Amino-acid chain: {chain}.'), { frame: dnaSelectedReadingFrame.frame, k: Math.min(rb.step + 1, Math.max(1, rb.n)), n: rb.n, chain: chainText });
+              var status = !rb.n ? __alloT('stem.dna.viz_ribo_none_1129', 'This frame has no AUG start codon, so the ribosome has nothing to read.')
+                : rb.atStop ? __alloAriaFill(__alloT('stem.dna.viz_ribo_stop_1129', 'Stop codon {codon}: the ribosome lets go. Protein: {chain}.'), { codon: rb.current.codon, chain: chainText })
+                : rb.ranOff ? __alloAriaFill(__alloT('stem.dna.viz_ribo_end_1129', 'The fragment ended before a stop codon. Chain so far: {chain}.'), { chain: chainText })
+                : rb.step === 0 ? __alloAriaFill(__alloT('stem.dna.viz_ribo_start_1129', 'The ribosome sits on the start codon {codon}. Press Translate or Read one codon.'), { codon: rb.current.codon })
+                : __alloAriaFill(__alloT('stem.dna.viz_ribo_now_1129', 'Next codon {k} of {n}: {codon}. Chain so far: {chain}.'), { k: rb.step + 1, n: rb.n, codon: rb.current.codon, chain: chainText });
+              return dnaVizFigure(h, 'ribosome', dnaVizRibosomeSvg(h, rb, dnaVizPal, lab), null,
+                __alloT('stem.dna.viz_ribo_caption_1129', 'Model, not to scale. The ribosome reads one codon (3 bases) at a time. Each codon adds one amino acid to the chain until a stop codon.'),
+                h('p', { className: 'm-0 text-sm font-bold text-slate-800', 'data-dna-ribo-status': rb.atStop ? 'stop' : rb.ranOff ? 'end' : 'reading' }, status));
+            })(),
+            h("div", { className: "flex flex-wrap items-center gap-3 mb-3" },
+              h("button", { type: "button", onClick: function() { if (transPlaying) updMulti({ transPlaying: false }); else if (dnaSelectedReadingFrame.startIndex >= 0) { updMulti({ transStep: 0, builtProtein: [], transPlaying: true, protein: [] }); } }, disabled: dnaSelectedReadingFrame.startIndex < 0, className: "px-4 py-2 text-sm font-bold rounded-xl disabled:cursor-not-allowed disabled:opacity-45 " + (transPlaying ? "bg-amber-700 text-white" : "transition-colors motion-reduce:transition-none bg-emerald-700 text-white hover:bg-emerald-700 active:scale-[0.97]") }, transPlaying ? "\u23F8 Pause" : dnaSelectedReadingFrame.startIndex >= 0 ? "\u25B6 Translate frame +" + dnaSelectedReadingFrame.frame : "No AUG in frame +" + dnaSelectedReadingFrame.frame),
+              h("button", { type: "button", id: "dna-trans-step", onClick: stepDnaTranslation, disabled: !transCanStep, className: "px-3 py-2 text-sm font-bold rounded-xl bg-indigo-700 text-white disabled:cursor-not-allowed disabled:opacity-45" }, __alloT('stem.dna.viz_read_one_codon_1129', 'Read one codon')),
+              h("button", { type: "button", onClick: function() { updMulti({ transStep: 0, builtProtein: [], transPlaying: false }); }, className: "px-3 py-2 text-sm font-bold bg-slate-200 text-slate-700 rounded-xl" }, t('stem.dna.reset_3', "\u21BA Reset"))
+            ),
             h("div", { className: "font-mono text-xs break-all mb-3 p-3 bg-slate-50 rounded-lg" },
               h("span", { className: "text-[0.6875rem] font-bold text-violet-600 block mb-1" }, "mRNA:"),
               dnaSelectedReadingFrame.codons.map(function(entry, idx) {
@@ -7045,6 +7390,8 @@ window.StemLab = window.StemLab || {
               builtProtein.map(function(p, idx) { var pr = AA_PROPS[p.aa] || { color: '#888', full: p.aa }; return h("span", { key: idx, role: "listitem", className: "px-1.5 py-0.5 rounded-md text-[0.6875rem] font-bold text-white", style: { background: pr.color }, title: pr.full }, p.aa); })),
               builtProtein.length === 0 && h("span", { className: "text-[0.6875rem] text-slate-600 italic" }, t('stem.dna.press_start_to_begin', "Press Start to begin..."))
             ),
+            h('details', { className: 'mt-3 rounded-xl border border-slate-300 bg-white p-2', 'data-dna-ribosome-animation': true },
+              h('summary', { className: 'cursor-pointer min-h-[44px] flex items-center text-xs font-bold text-slate-800' }, __alloT('stem.dna.viz_ribo_anim_1129', 'Show the animated ribosome view')),
             dnaInstrumentFrame(
               "Ribosome Runway",
               "Watch codons slide through E/P/A sites as the amino acid chain grows.",
@@ -7056,10 +7403,7 @@ window.StemLab = window.StemLab || {
               ],
               h("canvas", { ref: _translationCanvasRef, className: "block w-full", style: { width: '100%', height: 260 }, tabIndex: 0, role: "img", 'aria-label': t('stem.dna.ribosome_translation_simulator', 'Ribosome Translation Simulator') }),
               t('stem.dna.ribosome_translation_simulator', 'Ribosome Translation Simulator')
-            ),
-            h("div", { className: "flex items-center gap-3 mt-4" },
-              h("button", { type: "button", onClick: function() { if (transPlaying) updMulti({ transPlaying: false }); else if (dnaSelectedReadingFrame.startIndex >= 0) { updMulti({ transStep: 0, builtProtein: [], transPlaying: true, protein: [] }); } }, disabled: dnaSelectedReadingFrame.startIndex < 0, className: "px-4 py-2 text-sm font-bold rounded-xl disabled:cursor-not-allowed disabled:opacity-45 " + (transPlaying ? "bg-amber-700 text-white" : "transition-colors motion-reduce:transition-none bg-emerald-700 text-white hover:bg-emerald-700 active:scale-[0.97]") }, transPlaying ? "\u23F8 Pause" : dnaSelectedReadingFrame.startIndex >= 0 ? "\u25B6 Translate frame +" + dnaSelectedReadingFrame.frame : "No AUG in frame +" + dnaSelectedReadingFrame.frame),
-              h("button", { type: "button", onClick: function() { updMulti({ transStep: 0, builtProtein: [], transPlaying: false }); }, className: "px-3 py-2 text-sm font-bold bg-slate-200 text-slate-700 rounded-xl" }, t('stem.dna.reset_3', "\u21BA Reset"))
+            )
             )
           )
         ),
@@ -7411,6 +7755,7 @@ window.StemLab = window.StemLab || {
             var activeDegRec = _safeOwnGet(degForecastMap, activeDegForecast.id, null) || { pick: '', revealed: false };
             var degPickedChoice = activeDegForecast.choices.filter(function(ch) { return ch.id === activeDegRec.pick; })[0] || null;
             var degCorrect = !!activeDegRec.revealed && activeDegRec.pick === activeDegForecast.correct;
+            var degHideAnswer = !activeDegRec.revealed && activeDegForecast.codon === degAnalysis.codon;
             var degPresets = [
               { codon: 'CUU', label: 'CUU (Leu · 6-fold)' },
               { codon: 'UUU', label: 'UUU (Phe · 2-fold)' },
@@ -7511,7 +7856,7 @@ window.StemLab = window.StemLab || {
                     max: DNA_ALL_CODONS.length - 1,
                     step: 1,
                     value: degIndex,
-                    'aria-valuetext': __alloAriaFill(
+                    'aria-valuetext': degHideAnswer ? __alloAriaFill(tr('stem.dna.deg_range_vt_hidden_1129', 'Codon {codon} ({aa}). Its counts stay covered until you commit your forecast.'), { codon: degAnalysis.codon, aa: degAnalysis.aa }) : __alloAriaFill(
                       tr('stem.dna.deg_range_vt', 'Codon {codon} ({aa}), {silent} of 9 substitutions silent, position 3 wobble tolerance {wobble} percent'),
                       { codon: degAnalysis.codon, aa: degAnalysis.aa, silent: degAnalysis.silentCount, wobble: degAnalysis.wobbleTolerancePct }
                     ),
@@ -7523,7 +7868,10 @@ window.StemLab = window.StemLab || {
                   })
                 )
               ),
-              h('dl', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs' },
+              degHideAnswer ? h('div', { 'data-dna-deg-covered': 'true', role: 'note', className: 'rounded-xl border-2 border-dashed border-violet-500 bg-violet-50 p-4 text-xs leading-relaxed text-violet-950' },
+                h('strong', null, tr('stem.dna.deg_cover_title_1129', 'Forecast first. ')),
+                __alloAriaFill(tr('stem.dna.deg_cover_body_1129', 'The counts and the mutation matrix for {codon} stay covered until you commit your forecast below. Choose any other codon to explore its matrix now.'), { codon: degAnalysis.codon })
+              ) : h('dl', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs' },
                 [
                   { label: tr('stem.dna.deg_metric_silent', 'Synonymous (Silent)'), val: degAnalysis.silentCount + '/9 (' + degAnalysis.silentPct + '%)', sub: tr('stem.dna.deg_code_avg', 'Code avg: ') + codeSummary.silentPct + '%', tone: 'border-emerald-300 bg-emerald-50 text-emerald-900' },
                   { label: tr('stem.dna.deg_metric_missense', 'Missense'), val: degAnalysis.missenseCount + '/9 (' + degAnalysis.missensePct + '%)', sub: degAnalysis.conservativeMissense + ' conservative · ' + degAnalysis.radicalMissense + ' radical', tone: 'border-amber-300 bg-amber-50 text-amber-900' },
@@ -7537,7 +7885,7 @@ window.StemLab = window.StemLab || {
                   );
                 })
               ),
-              h('div', { className: 'rounded-xl border border-slate-800 bg-slate-950 p-3' },
+              degHideAnswer ? null : h('div', { className: 'rounded-xl border border-slate-800 bg-slate-950 p-3' },
                 h('svg', {
                   viewBox: '0 0 380 185',
                   width: '100%',

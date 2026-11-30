@@ -371,19 +371,22 @@ describe('Wave 12 STEM Lab end-to-end JSDOM gameplay (Practice, Check, CSV/JSON/
     app.start('Cedar2');
 
     // Filter to Full Sun -> Mean = 16 cm; switch to Dot / Range plot
+    // 2026-11-29: the statistic a typed question asks for waits for the first Check (it is the answer).
     app.doc.querySelector('[data-dat-filter="Full Sun"]').click();
-    expect(app.doc.querySelector('[data-dat-stat="mean"]').textContent).toBe('16 cm');
+    expect(app.doc.querySelector('[data-dat-stat="mean"]').textContent).toBe('After you check');
     app.doc.querySelector('[data-dat-chart="dot"]').click();
     expect(app.doc.querySelector('[data-dat-dots]')).toBeTruthy();
     app.doc.querySelector('[data-dat-input]').value = '16';
     app.doc.querySelector('[data-dat-submit]').click();
+    expect(app.doc.querySelector('[data-dat-stat="mean"]').textContent).toBe('16 cm');
     app.doc.querySelector('[data-next]').click();
 
     // Item 2: Partial Shade -> Range = 5 cm
     app.doc.querySelector('[data-dat-filter="Partial Shade"]').click();
-    expect(app.doc.querySelector('[data-dat-stat="range"]').textContent).toBe('5 cm');
+    expect(app.doc.querySelector('[data-dat-stat="range"]').textContent).toBe('After you check');
     app.doc.querySelector('[data-dat-input]').value = '5';
     app.doc.querySelector('[data-dat-submit]').click();
+    expect(app.doc.querySelector('[data-dat-stat="range"]').textContent).toBe('5 cm');
     app.doc.querySelector('[data-next]').click();
 
     // Item 3: Evidence claim MC
@@ -516,8 +519,11 @@ describe('Wave 12 STEM Lab end-to-end JSDOM gameplay (Practice, Check, CSV/JSON/
     expect(aApp.doc.querySelector('[data-geo-readout]').textContent).not.toMatch(/acute|right|obtuse/i);
     for (let k = 0; k < 3; k++) aApp.doc.querySelector('[data-geo-angle-inc]').click();
     for (let k = 0; k < 3; k++) aApp.doc.querySelector('[data-geo-angle-inc-fine]').click();
-    expect(aApp.doc.querySelector('[data-geo-deg]').textContent).toBe('90 deg');
-    expect(aApp.doc.querySelector('[data-geo-readout]').textContent).not.toMatch(/acute|right|obtuse/i);
+    // 2026-11-29: the measured angle is the answer, so a check never shows it; the ray itself has turned to 90.
+    expect(aApp.doc.querySelector('[data-geo-deg]').hidden).toBe(true);
+    expect(aApp.doc.querySelector('[data-geo-deg]').textContent).toBe('');
+    expect(aApp.doc.querySelector('.geo-ray-top').style.transform).toBe('rotate(-90deg)');
+    expect(aApp.doc.querySelector('[data-geo-readout]').textContent).not.toMatch(/acute|right|obtuse|\d/i);
     aApp.doc.querySelector('[data-geo-submit]').click();
 
     aApp.doc.querySelector('[data-save-json]').click();
@@ -539,8 +545,11 @@ describe('Wave 12 STEM Lab end-to-end JSDOM gameplay (Practice, Check, CSV/JSON/
     expect(bApp.doc.querySelector('[data-geo-angle-dec]').disabled).toBe(true);
     expect(bApp.doc.querySelector('[data-geo-angle-dec-fine]').disabled).toBe(true);
     for (let k = 0; k < 3; k++) bApp.doc.querySelector('[data-geo-angle-inc]').click();
-    expect(bApp.doc.querySelector('[data-geo-deg]').textContent).toBe('50 deg');
+    // Practice shows the measure from the first press of Check work on.
+    expect(bApp.doc.querySelector('[data-geo-deg]').hidden).toBe(true);
+    expect(bApp.doc.querySelector('.geo-ray-top').style.transform).toBe('rotate(-50deg)');
     bApp.doc.querySelector('[data-geo-submit]').click();
+    expect(bApp.doc.querySelector('[data-geo-deg]').textContent).toBe('50 deg');
     expect(bApp.doc.querySelector('[data-next]').hidden).toBe(false);
 
     // Verify dims mode supports perimeter target in Practice mode (not just area)

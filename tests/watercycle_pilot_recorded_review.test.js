@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 for(const file of ['stem_lab/stem_tool_watercycle.js','desktop/web-app/public/stem_lab/stem_tool_watercycle.js']) {
  const source=readFileSync(file,'utf8'),host={};
- const start=source.indexOf('  var WC_PILOT_UNIT_M ='),end=source.indexOf('\n  };',source.indexOf('  window.WaterCyclePilotKernel = {'));
+ const start=source.indexOf('  var WC_PILOT_UNIT_M ='),end=source.indexOf('\n  };',source.indexOf('window.WaterCyclePilotKernel = {'));
  new Function('window',source.slice(start,end+5))(host);
  const N=host.WaterCyclePilotNotebook,K=host.WaterCyclePilotKernel;
  const change=(id='old',sequence=1)=>({id,sequence,scenario:'mountainWinter',from:'vapor',to:'ice',elapsed:20,altitudeM:1500,tempC:-8,rh:100,nucleus:true,energy:0,surface:'water'});

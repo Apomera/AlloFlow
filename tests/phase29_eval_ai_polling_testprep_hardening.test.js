@@ -117,7 +117,8 @@ describe('Phase 29: Export, Evaluation, AI Backend, Bridge, Personas, Live Polli
     expect(src).toContain("replace(/<\\/?UNTRUSTED_[A-Z0-9_]*[^>]*>/gi, '')");
     expect(src).toContain("Content-Security-Policy");
     expect(src).not.toContain("btn.innerHTML = '<span>");
-    expect(src).toContain('const attachedImg = _bridgeSafeImageUrl(imageUrl) || _bridgeSafeImageUrl(window.__bridgeAttachedImage)');
+    // Attached image is modal state now (no window.__bridgeAttachedImage global); still URL-checked at send.
+    expect(src).toContain('const attachedImg = _bridgeSafeImageUrl(imageUrl) || _bridgeSafeImageUrl(bridgeAttached && bridgeAttached.url)');
   });
 
   it('Track 2C: personas_source.jsx sanitizes grounding metadata even under size cap, blocks private avatar URLs, and gates Topic Spark', () => {
