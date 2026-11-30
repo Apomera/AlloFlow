@@ -6032,9 +6032,18 @@
         opt.textContent = lang.name + ' (' + lang.nativeName + ')';
         sel.appendChild(opt);
       });
+      var mpWrap = doc.createElement('p');
+      mpWrap.className = 'row';
+      mpWrap.hidden = true;
+      if (statusEl && statusEl.parentNode) statusEl.parentNode.insertBefore(mpWrap, statusEl.nextSibling);
+      function clearMp() {
+        while (mpWrap.firstChild) mpWrap.removeChild(mpWrap.firstChild);
+        mpWrap.hidden = true;
+      }
       function drawL1Panel() {
         var profile = l1.getLanguage(sel.value);
         while (chipsEl.firstChild) chipsEl.removeChild(chipsEl.firstChild);
+        clearMp();
         if (statusEl) statusEl.textContent = '';
         if (!profile) {
           panel.hidden = true;
@@ -6058,6 +6067,32 @@
             else setShapes([]);
             pickChanged(false);
             if (statusEl) statusEl.textContent = 'Applied focus: ' + pat.label + '. ' + pat.note;
+            clearMp();
+            if (typeof l1.findMinimalPairs === 'function' && wordlist && typeof wordlist.rows === 'function' && dictionary && typeof dictionary.lookup === 'function') {
+              var voicedRows = wordlist.rows().filter(function (r) { return r && (r.kokoro || r.shards); });
+              var pairs = l1.findMinimalPairs(profile.code, pat.id, voicedRows, function (w) { return dictionary.lookup(w); }, 6);
+              if (pairs.length) {
+                var mpBtn = doc.createElement('button');
+                mpBtn.type = 'button';
+                mpBtn.className = 'btn btn-small';
+                mpBtn.setAttribute('data-l1-minimal-pairs', pat.id);
+                var preview = pairs.slice(0, 3).map(function (p) { return p[0] + '/' + p[1]; }).join(', ');
+                mpBtn.textContent = 'Load ' + pairs.length + ' minimal ' + (pairs.length === 1 ? 'pair' : 'pairs') + ' (' + preview + ')';
+                mpBtn.addEventListener('click', function () {
+                  var flat = [];
+                  pairs.forEach(function (p) { flat.push(p[0], p[1]); });
+                  state.mode = 'own';
+                  state.own = flat.join(', ');
+                  if ($('f-own')) $('f-own').value = state.own;
+                  syncMode();
+                  drawOwn();
+                  remember();
+                  if (statusEl) statusEl.textContent = 'Loaded ' + pairs.length + ' minimal ' + (pairs.length === 1 ? 'pair' : 'pairs') + ' (' + flat.length + ' voiced words) into Your words for ' + pat.label + '.';
+                });
+                mpWrap.appendChild(mpBtn);
+                mpWrap.hidden = false;
+              }
+            }
           });
           chipsEl.appendChild(btn);
         });

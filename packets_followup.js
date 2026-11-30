@@ -3096,6 +3096,62 @@
         { id: 'pt-final-stops', label: 'Final stops (/p, b, t, d, k, g/)', examplePair: 'cat / map / dog', targetTokens: ['p', 'b', 't', 'd', 'k', 'g'], wordRegex: /[pbtdkg]$/i, confusionPairs: [], note: 'Brazilian Portuguese syllables rarely end in stop consonants, so students may hear or add a short /ee/ vowel after final stops.' },
       ],
     },
+    {
+      code: 'fr',
+      name: 'French',
+      nativeName: 'Fran\u00e7ais',
+      summary: 'French does not have interdental /th/ or /dh/, has silent initial "h", and lacks English lax short /i/ and native /ch/ vs. /sh/ spelling-sound mappings.',
+      sources: ['ASHA Phonemic Inventories: French', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'fr-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / sin', targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 's'], ['th', 't'], ['dh', 'z'], ['dh', 'd']], note: 'French has no interdental /th/ or /dh/, so students often substitute /s/, /z/, /t/, or /d/.' },
+        { id: 'fr-h', label: 'Initial /h/ sound', examplePair: 'hat / at', targetTokens: ['h'], wordRegex: /^h[aeiou]/i, confusionPairs: [['h', '']], note: 'Letter "h" is silent in French, so discriminating English word-initial /h/ often takes explicit practice.' },
+        { id: 'fr-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', targetTokens: ['i', 'ee'], wordRegex: /\b[a-z]*(?:i[bcdfghjklmnpqrstvwxz]|ee|ea)[a-z]*\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'French has tense /i/ without a separate lax short /i/, so minimal pairs like "ship/sheep" often overlap.' },
+        { id: 'fr-ch-sh', label: '/ch/ and /sh/ contrast', examplePair: 'chip / ship', targetTokens: ['ch', 'sh'], wordRegex: /(?:ch|sh)/i, confusionPairs: [['ch', 'sh']], note: 'In French, "ch" spells /sh/ rather than /ch/, so English /ch/ vs. /sh/ is a frequent transfer point.' },
+        { id: 'fr-r-controlled', label: 'English /r/ and r-controlled vowels', examplePair: 'red / car', targetTokens: ['r', 'ar', 'er', 'ir', 'ur', 'or'], wordRegex: /(?:^r|[aeiou]r)/i, confusionPairs: [['r', 'h']], note: 'French uvular /r/ differs sharply from English retroflex /r/ and r-controlled vowels.' },
+      ],
+    },
+    {
+      code: 'sw',
+      name: 'Swahili',
+      nativeName: 'Kiswahili',
+      summary: 'Swahili uses a five-vowel system without English tense/lax contrasts, has open CV syllables without final consonant clusters, and some regional varieties merge /r/ and /l/.',
+      sources: ['ASHA Phonemic Inventories: Swahili', 'Swan & Smith (2001), Learner English (East African English)'],
+      patterns: [
+        { id: 'sw-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', targetTokens: ['i', 'ee'], wordRegex: /\b[a-z]*(?:i[bcdfghjklmnpqrstvwxz]|ee|ea)[a-z]*\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Swahili has five pure vowels without English tense/lax pairs like /ee/ vs. /i/.' },
+        { id: 'sw-r-l', label: '/r/ and /l/ contrast', examplePair: 'rip / lip', targetTokens: ['r', 'l'], wordRegex: /^[rl]/i, confusionPairs: [['r', 'l'], ['l', 'r']], note: 'Many East African Bantu languages spoken alongside Swahili do not contrast /r/ and /l/.' },
+        { id: 'sw-short-a-u', label: 'Short /a/ vs. short /u/', examplePair: 'cat / cut', targetTokens: ['a', 'u'], wordRegex: /^[bcdfghjklmnpqrstvwxz]+[au][bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['a', 'u'], ['u', 'a']], note: 'English short /a/ ("cat") and short /u/ ("cut") both sit near Swahili /a/, so they frequently overlap.' },
+        { id: 'sw-final-clusters', label: 'Final consonant clusters (CVCC)', examplePair: 'fast / hand', targetTokens: [], wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i, confusionPairs: [], note: 'Swahili syllables are almost always open, so English closed syllables and final clusters often need explicit segmentation.' },
+        { id: 'sw-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 's'], ['th', 't'], ['dh', 'z'], ['dh', 'd']], note: 'Many interior Swahili varieties realize /th/ and /dh/ as /s/, /z/, /t/, or /d/.' },
+      ],
+    },
+    {
+      code: 'zh',
+      name: 'Mandarin',
+      nativeName: '\u666e\u901a\u8bdd',
+      summary: 'Mandarin has no interdental /th/ or /dh/, no contrastive /v/, no consonant clusters, and allows only /n/ and /ng/ at the end of syllables.',
+      sources: ['ASHA Phonemic Inventories: Mandarin', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'zh-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / sin', targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 's'], ['th', 't'], ['dh', 'z'], ['dh', 'd']], note: 'Mandarin does not have interdental /th/ or /dh/, so students often map them to /s/, /z/, /t/, or /d/.' },
+        { id: 'zh-v-w', label: '/v/ vs. /w/ or /f/', examplePair: 'vet / wet', targetTokens: ['v'], wordRegex: /v/i, confusionPairs: [['v', 'w'], ['v', 'f']], note: 'Mandarin has /f/ and /w/ without a contrastive /v/ phoneme, so English /v/ is often mapped to /w/ or /f/.' },
+        { id: 'zh-r-l', label: '/r/ and /l/ contrast', examplePair: 'rip / lip', targetTokens: ['r', 'l'], wordRegex: /^[rl]/i, confusionPairs: [['r', 'l'], ['l', 'r']], note: 'English /r/ and /l/ differ in articulation from Mandarin liquids, and final /l/ does not occur in Mandarin syllables.' },
+        { id: 'zh-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', targetTokens: ['i', 'ee'], wordRegex: /\b[a-z]*(?:i[bcdfghjklmnpqrstvwxz]|ee|ea)[a-z]*\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Mandarin has tense /i/ without a separate lax short /i/, so minimal pairs like "ship/sheep" frequently overlap.' },
+        { id: 'zh-final-clusters', label: 'Final consonants and clusters (CVCC)', examplePair: 'fast / lamp', targetTokens: [], wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i, confusionPairs: [], note: 'Mandarin syllables end only in a vowel, /n/, or /ng/, so English final stops, fricatives, and consonant clusters need explicit practice.' },
+      ],
+    },
+    {
+      code: 'fa',
+      name: 'Dari / Farsi',
+      nativeName: '\u062f\u0631\u06cc / \u0641\u0627\u0631\u0633\u06cc',
+      summary: 'Dari and Farsi do not have interdental /th/ or /dh/, merge /w/ and /v/, lack English tense/lax vowel contrasts like /i/ vs. /ee/, and do not allow word-initial consonant clusters.',
+      sources: ['ASHA Phonemic Inventories: Farsi / Dari', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'fa-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / sin', targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 's'], ['th', 't'], ['dh', 'z'], ['dh', 'd']], note: 'Dari and Farsi do not have interdental /th/ or /dh/, so they are often realized as /s/, /z/, /t/, or /d/.' },
+        { id: 'fa-v-w', label: '/v/ and /w/ contrast', examplePair: 'vet / wet', targetTokens: ['v', 'w'], wordRegex: /^[vw]/i, confusionPairs: [['v', 'w'], ['w', 'v']], note: 'Dari and Farsi do not contrast /v/ and /w/ as two separate phonemes, so minimal pairs like "vet/wet" are especially useful.' },
+        { id: 'fa-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', targetTokens: ['i', 'ee'], wordRegex: /\b[a-z]*(?:i[bcdfghjklmnpqrstvwxz]|ee|ea)[a-z]*\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Dari/Farsi has /ee/ without a separate lax short /i/, so "ship" and "sheep" frequently overlap.' },
+        { id: 'fa-initial-blends', label: 'Initial consonant blends (CCVC)', examplePair: 'stop / spin', targetTokens: [], wordRegex: /^[bcdfghjklmnpqrstvwxz]{2,}[aeiou]/i, confusionPairs: [], note: 'Dari and Farsi syllables do not start with consonant clusters, so students may insert a short vowel before or inside English initial blends.' },
+        { id: 'fa-ng', label: 'Final /ng/ sound', examplePair: 'ring / ran', targetTokens: ['ng'], wordRegex: /ng\b/i, confusionPairs: [['ng', 'n'], ['ng', 'ngg']], note: 'Final /ng/ is often followed by a released /g/ or mapped to /n/.' },
+      ],
+    },
   ];
 
   function l1Source() {
@@ -3135,30 +3191,46 @@
     return out;
   }
 
+  function cleanL1Orthography(word) {
+    var w = String(word || '').trim().toLowerCase().replace(/^\/|\/$/g, '');
+    if (!w) return '';
+    if (w === 'of') return 'ov';
+    w = w.replace(/ph/g, 'f');
+    w = w.replace(/^(?:kn|gn)/, 'n');
+    w = w.replace(/^wr/, 'r');
+    w = w.replace(/mb$/, 'm');
+    w = w.replace(/gh$/, '');
+    return w;
+  }
+
   function analyzeL1Transfer(langCode, sessions) {
     var items = collectWordSoundsItems(sessions);
     var ext = l1Source();
     if (ext) return ext.analyzeItems(langCode, items);
     var lang = getL1Language(langCode);
     if (!lang) return null;
-    var norm = function (s) { return String(s || '').trim().toLowerCase().replace(/^\/|\/$/g, ''); };
+    var cleanTok = function (s) { return String(s || '').trim().toLowerCase().replace(/^\/|\/$/g, ''); };
+    var allScored = 0;
+    var sharedTotal = 0, sharedFirstTry = 0, sharedMissed = 0;
+    var transferTotal = 0, transferFirstTry = 0, transferResolvedOnRetry = 0, transferMissed = 0;
+    var transferHelpSum = 0, transferHelpCount = 0;
     var checked = [];
     var matchedItems = [];
     var byPatternMap = Object.create(null);
     var directCount = 0;
     items.forEach(function (it) {
-      if (it.correct && it.firstTry) return;
-      checked.push(it);
-      var word = norm(it.word);
-      var target = norm(it.target);
-      var resps = Array.isArray(it.responses) ? it.responses.map(norm).filter(Boolean) : [];
+      allScored++;
+      var word = cleanL1Orthography(it.word);
+      var target = cleanTok(it.target);
+      var cleanTarget = target.length > 1 ? cleanL1Orthography(target) : target;
+      var resps = Array.isArray(it.responses) ? it.responses.map(cleanTok).filter(Boolean) : [];
       var hits = [];
       var itemDirect = false;
       lang.patterns.forEach(function (pat) {
         var matched = false;
         var directSub = false;
         if (target && pat.targetTokens && pat.targetTokens.indexOf(target) >= 0) matched = true;
-        if (!matched && pat.wordRegex && ((word && pat.wordRegex.test(word)) || (target && target.length > 1 && pat.wordRegex.test(target)))) matched = true;
+        if (!matched && pat.wordRegex && ((word && pat.wordRegex.test(word)) || (cleanTarget && cleanTarget.length > 1 && pat.wordRegex.test(cleanTarget)))) matched = true;
         if (pat.confusionPairs && pat.confusionPairs.length && resps.length) {
           for (var c = 0; c < pat.confusionPairs.length; c++) {
             var exp = pat.confusionPairs[c][0], sub = pat.confusionPairs[c][1];
@@ -3174,18 +3246,47 @@
         if (!matched) return;
         hits.push({ id: pat.id, label: pat.label, directSub: directSub });
         if (directSub) itemDirect = true;
-        if (!byPatternMap[pat.id]) {
-          byPatternMap[pat.id] = { id: pat.id, label: pat.label, examplePair: pat.examplePair, note: pat.note, count: 0, directCount: 0, words: [] };
-        }
-        byPatternMap[pat.id].count++;
-        if (directSub) byPatternMap[pat.id].directCount++;
-        var wLabel = String(it.word || it.target || '').trim();
-        if (wLabel && byPatternMap[pat.id].words.indexOf(wLabel) < 0 && byPatternMap[pat.id].words.length < 8) {
-          byPatternMap[pat.id].words.push(wLabel);
-        }
       });
-      if (hits.length) {
+
+      var isTransferItem = hits.length > 0;
+      var isFirstTry = !!(it.correct && it.firstTry);
+      var isRetryResolved = !!(it.correct && !it.firstTry);
+      var isMissed = !it.correct;
+      if (isTransferItem) {
+        transferTotal++;
+        if (isFirstTry) transferFirstTry++;
+        else if (isRetryResolved) transferResolvedOnRetry++;
+        else transferMissed++;
+        if (it.helpLevel != null && isFinite(Number(it.helpLevel)) && Number(it.helpLevel) > 0) {
+          transferHelpSum += Number(it.helpLevel);
+          transferHelpCount++;
+        }
+      } else {
+        sharedTotal++;
+        if (isFirstTry) sharedFirstTry++;
+        else if (isMissed) sharedMissed++;
+      }
+
+      if (isFirstTry) return;
+      checked.push(it);
+      if (isTransferItem) {
         if (itemDirect) directCount++;
+        hits.forEach(function (h) {
+          var pat = null;
+          for (var p = 0; p < lang.patterns.length; p++) {
+            if (lang.patterns[p].id === h.id) { pat = lang.patterns[p]; break; }
+          }
+          if (!pat) return;
+          if (!byPatternMap[pat.id]) {
+            byPatternMap[pat.id] = { id: pat.id, label: pat.label, examplePair: pat.examplePair, note: pat.note, count: 0, directCount: 0, words: [] };
+          }
+          byPatternMap[pat.id].count++;
+          if (h.directSub) byPatternMap[pat.id].directCount++;
+          var wLabel = String(it.word || it.target || '').trim();
+          if (wLabel && byPatternMap[pat.id].words.indexOf(wLabel) < 0 && byPatternMap[pat.id].words.length < 8) {
+            byPatternMap[pat.id].words.push(wLabel);
+          }
+        });
         matchedItems.push({ word: String(it.word || ''), target: String(it.target || ''), responses: Array.isArray(it.responses) ? it.responses.slice(0, 6) : [], activity: String(it.activity || ''), patterns: hits, directSubstitution: itemDirect });
       }
     });
@@ -3194,6 +3295,19 @@
     });
     return {
       language: { code: lang.code, name: lang.name, nativeName: lang.nativeName, summary: lang.summary },
+      allScoredCount: allScored,
+      split: {
+        sharedTotal: sharedTotal,
+        sharedFirstTry: sharedFirstTry,
+        sharedPct: sharedTotal > 0 ? Math.round((sharedFirstTry / sharedTotal) * 100) : null,
+        sharedMissed: sharedMissed,
+        transferTotal: transferTotal,
+        transferFirstTry: transferFirstTry,
+        transferPct: transferTotal > 0 ? Math.round((transferFirstTry / transferTotal) * 100) : null,
+        transferResolvedOnRetry: transferResolvedOnRetry,
+        transferMissed: transferMissed,
+        transferAvgHelpLevel: transferHelpCount > 0 ? Math.round((transferHelpSum / transferHelpCount) * 10) / 10 : null,
+      },
       totalChecked: checked.length,
       matchedCount: matchedItems.length,
       directSubstitutionCount: directCount,
@@ -3204,7 +3318,7 @@
     };
   }
 
-  function renderL1TransferCard(doc, sessions) {
+  function renderL1TransferCard(doc, sessions, opts) {
     if (!doc) return null;
     var items = collectWordSoundsItems(sessions);
     var missedOrRetry = items.filter(function (it) { return !it.correct || !it.firstTry; });
@@ -3221,7 +3335,7 @@
     wrap.className = 'l1-lens-body';
     var intro = doc.createElement('p');
     intro.className = 'hint';
-    intro.textContent = 'Optional instructional lens for Word Sounds items (stays in this tab only, never saved or exported). Select a home language to check whether missed or retried items involve English sound contrasts that are less common in that language.';
+    intro.textContent = 'Optional instructional lens for Word Sounds items (stays in this tab only, never saved or exported). Select a home language to compare shared-sound accuracy against English contrasts that are less common in that language.';
     wrap.appendChild(intro);
 
     var field = doc.createElement('div');
@@ -3257,6 +3371,27 @@
       if (!sel.value) return;
       var rep = analyzeL1Transfer(sel.value, sessions);
       if (!rep) return;
+
+      // 1. Shared-sound vs. L1-contrast accuracy + modifiability split.
+      if (rep.split && (rep.split.sharedTotal > 0 || rep.split.transferTotal > 0)) {
+        var sp = rep.split;
+        var parts = [];
+        if (sp.sharedTotal > 0) {
+          parts.push('Shared sounds: ' + sp.sharedFirstTry + ' of ' + sp.sharedTotal + ' (' + sp.sharedPct + '%) first-try');
+        }
+        if (sp.transferTotal > 0) {
+          var modBits = [];
+          if (sp.transferResolvedOnRetry > 0) modBits.push(sp.transferResolvedOnRetry + ' resolved on retry');
+          if (sp.transferAvgHelpLevel != null) modBits.push('avg help step ' + sp.transferAvgHelpLevel);
+          var modStr = modBits.length ? ' (' + modBits.join(', ') + ')' : '';
+          parts.push(rep.language.name + ' contrast sounds: ' + sp.transferFirstTry + ' of ' + sp.transferTotal + ' (' + sp.transferPct + '%) first-try' + modStr);
+        }
+        var splitP = doc.createElement('p');
+        splitP.setAttribute('data-l1-split', '1');
+        splitP.textContent = parts.join(' \u00b7 ') + '.';
+        out.appendChild(splitP);
+      }
+
       var lead = doc.createElement('p');
       if (rep.matchedCount > 0) {
         var subNote = rep.directSubstitutionCount > 0
@@ -3274,10 +3409,47 @@
           var li = doc.createElement('li');
           var wordsTxt = pat.words.length ? ' (items: ' + pat.words.join(', ') + ')' : '';
           var dirTxt = pat.directCount > 0 ? ' [direct substitution seen on ' + pat.directCount + ']' : '';
-          li.textContent = pat.label + ' — ' + pat.count + (pat.count === 1 ? ' item' : ' items') + wordsTxt + dirTxt + '. ' + pat.note;
+          li.textContent = pat.label + ' \u2014 ' + pat.count + (pat.count === 1 ? ' item' : ' items') + wordsTxt + dirTxt + '. ' + pat.note;
           ul.appendChild(li);
         });
         out.appendChild(ul);
+
+        // 2. Closed-loop 1-click follow-up packet button for these contrast words.
+        if (opts && typeof opts.onLaunchFollowup === 'function') {
+          var focusWords = [];
+          rep.byPattern.forEach(function (pat) {
+            (pat.words || []).forEach(function (w) {
+              if (/^[a-z]{2,16}$/i.test(w) && focusWords.indexOf(w.toLowerCase()) < 0 && focusWords.length < 16) {
+                focusWords.push(w.toLowerCase());
+              }
+            });
+          });
+          if (focusWords.length) {
+            var actRow = doc.createElement('p');
+            actRow.className = 'row';
+            var fBtn = doc.createElement('button');
+            fBtn.type = 'button';
+            fBtn.className = 'btn btn-small';
+            fBtn.setAttribute('data-l1-followup', '1');
+            fBtn.textContent = 'Make contrast practice packet (' + focusWords.length + (focusWords.length === 1 ? ' word' : ' words') + ')';
+            fBtn.addEventListener('click', function () {
+              var spec = {
+                target: 'word_sounds',
+                href: 'packets-make.html',
+                name: rep.language.name + ' sound contrast practice',
+                draft: {
+                  target: 'word_sounds',
+                  title: rep.language.name + ' Sound Contrast Practice',
+                  words: focusWords,
+                  activities: ['isolation', 'sound_sort', 'blending'],
+                },
+              };
+              opts.onLaunchFollowup(spec);
+            });
+            actRow.appendChild(fBtn);
+            out.appendChild(actRow);
+          }
+        }
       }
 
       var guard = doc.createElement('p');
