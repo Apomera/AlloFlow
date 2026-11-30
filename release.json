@@ -1,6 +1,6 @@
 {
-  "version": "1.22",
-  "canvas_url": "https://share.gemini.google/NdkaTQOqf3VK",
-  "released": "2026-11-30T06:40:20.907Z",
-  "notes": "Canvas build v1.22 (11-30): Packets merge (password QR results, adaptive-check fixes, recorded Math Fluency and Maze directions, Word Reading routing and reporting fixes), glossary card cleanup, Test Prep question wording, STEM tool passes, and PDF remediation fixes."
+  "version": "1.23",
+  "canvas_url": "https://share.gemini.google/qsDjrITTTG9Z",
+  "released": "2026-11-30T20:37:20.450Z",
+  "notes": "Canvas build v1.23 (11-30): Packets Kokoro/Sound Check read-aloud audio and QR end-screen save, 20 STEM visual upgrades, Test Prep PLT/5205/5372 quality, glossary/header/matrix updates, and rockCycle/AAC/GeoSandbox fixes."
 }
