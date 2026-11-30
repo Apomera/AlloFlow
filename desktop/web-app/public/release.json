@@ -1,6 +1,6 @@
 {
-  "version": "1.21",
-  "canvas_url": "https://share.gemini.google/widgm3REuMCO",
-  "released": "2026-11-29T15:55:01.988Z",
-  "notes": "Canvas build v1.21 (11-29): pilot-blocker fixes across Word Reading Check, Branching Sound Skills Check, Maze Reading, Vocab meanings, Adventure/Brainstorm/Header fixes, Praxis filler cleanup, SEL crisis safety sync, and Reading Library Level 5+ cap."
+  "version": "1.22",
+  "canvas_url": "https://share.gemini.google/NdkaTQOqf3VK",
+  "released": "2026-11-30T06:40:20.907Z",
+  "notes": "Canvas build v1.22 (11-30): Packets merge (password QR results, adaptive-check fixes, recorded Math Fluency and Maze directions, Word Reading routing and reporting fixes), glossary card cleanup, Test Prep question wording, STEM tool passes, and PDF remediation fixes."
 }
