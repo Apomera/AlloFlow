@@ -374,9 +374,9 @@
     qr_show: 'Show the QR code again',
     qr_hide: 'Hide the QR code',
     qr_title: 'Show this QR code to your teacher',
-    qr_note: 'Your results are locked inside this code. Your teacher opens it with their QR password. Nothing is sent over the internet.',
+    qr_note: 'Your results are locked inside this code. Your teacher scans it inside AlloFlow (Collect by sealed QR) with their QR password — not with a phone\'s Camera app. Nothing is sent over the internet.',
     // A file made with a teacher key file (AFPK1) is opened with that key, not a password.
-    qr_note_key: 'Your results are locked inside this code. Your teacher opens it with their teacher key. Nothing is sent over the internet.',
+    qr_note_key: 'Your results are locked inside this code. Your teacher scans it inside AlloFlow (Collect by sealed QR) with their teacher key — not with a phone\'s Camera app. Nothing is sent over the internet.',
     qr_alt: 'QR code with your locked results, for your teacher (key {fp})',
     qr_copy: 'Copy code',
     qr_copied: 'Code copied.',

@@ -94,7 +94,41 @@
     var sealedBatch = []; // [{ name, html, title, fingerprint }]
     var pendingSealHandoff = null; // { name, bytes } kept in tab memory only from #seal-batch
     var collected = [];   // [{ id, result, truncated, csvName, csvText }]
+    var COLLECTED_SESSION_KEY = 'alloflow-packets-qr-collected/1';
+    var isScanMoreMode = !!(root.location && /^#scan-more(?:=|$)/i.test(root.location.hash));
     var camStream = null;
+
+    function tabSessionStorage() {
+      try { return root.sessionStorage || null; } catch (_) { return null; }
+    }
+    function saveCollectedSession() {
+      var st = tabSessionStorage();
+      if (!st) return;
+      try {
+        if (!collected.length) st.removeItem(COLLECTED_SESSION_KEY);
+        else st.setItem(COLLECTED_SESSION_KEY, JSON.stringify(collected));
+      } catch (_) { /* tab storage full or disabled; in-memory list still works */ }
+    }
+    function loadCollectedSession() {
+      var st = tabSessionStorage();
+      if (!st) return false;
+      try {
+        var raw = st.getItem(COLLECTED_SESSION_KEY);
+        if (!raw) return false;
+        var parsed = JSON.parse(raw, function (k, v) {
+          return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+        });
+        if (!Array.isArray(parsed) || !parsed.length) return false;
+        var restored = parsed.filter(function (row) {
+          return row && typeof row === 'object' && typeof row.id === 'string' && row.result && typeof row.result === 'object' && typeof row.csvName === 'string' && typeof row.csvText === 'string';
+        });
+        if (!restored.length) return false;
+        collected = restored;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
     var camTimer = null;
     var camDetector = null;
     var camToastTimer = null;
@@ -958,6 +992,7 @@
     }
 
     function renderCollected() {
+      saveCollectedSession();
       clearNode(collectedBody);
       if (!collected.length) {
         collectedWrap.hidden = true;
@@ -1489,18 +1524,33 @@
       setStatus(collectStatus, 'Downloaded ' + name + ' (' + collected.length + ' CSV file' + (collected.length === 1 ? '' : 's') + ').', 'ok');
     });
 
-    openResultsBtn.addEventListener('click', function () {
-      if (!collected.length) return;
+    function redirectToResults(bytes) {
       if (!HANDOFF || typeof HANDOFF.redirect !== 'function') {
         setStatus(collectStatus, 'Direct handoff is unavailable here. Press Download results (.zip) and drop it on Add up results.', 'warn');
         return;
       }
-      var bytes = concatUint8(buildResultsZipParts());
       resultsExported = true;
       HANDOFF.redirect({ name: 'sealed-qr-results.zip', bytes: bytes.buffer }, 'packets-results.html', '#import-results').catch(function () {
         resultsExported = false;
         setStatus(collectStatus, 'This browser blocked temporary tab handoff. Press Download results (.zip) and drop it on Add up results.', 'warn');
       });
+    }
+
+    openResultsBtn.addEventListener('click', function () {
+      if (!collected.length) return;
+      var bytes = concatUint8(buildResultsZipParts());
+      if (typeof root.BroadcastChannel === 'function' && HANDOFF && typeof HANDOFF.sendLiveResults === 'function') {
+        HANDOFF.sendLiveResults({ name: 'sealed-qr-results.zip', bytes: bytes.buffer }).then(function (sentLive) {
+          if (sentLive) {
+            resultsExported = true;
+            setStatus(collectStatus, 'Sent ' + collected.length + ' student result' + (collected.length === 1 ? '' : 's') + ' straight to your open Add up results tab — switch back to that tab to view them, or keep scanning.', 'ok');
+            return;
+          }
+          redirectToResults(bytes);
+        });
+        return;
+      }
+      redirectToResults(bytes);
     });
 
     clearCollectedBtn.addEventListener('click', function () {
@@ -1509,6 +1559,13 @@
       renderCollected();
       setStatus(collectStatus, 'Cleared collected results from this tab.', '');
     });
+
+    if (loadCollectedSession()) {
+      renderCollected();
+      setStatus(collectStatus, 'Restored ' + collected.length + ' scanned student result' + (collected.length === 1 ? '' : 's') + ' from this tab. Scan more students or press Open in Add up results.', 'ok');
+    } else if (isScanMoreMode) {
+      setStatus(collectStatus, 'Scan the missed student\'s QR code, then press Open in Add up results to send it straight into your open Add up results tab.', '');
+    }
 
     if (HANDOFF && typeof HANDOFF.getAutoQrKey === 'function') {
       HANDOFF.getAutoQrKey(Q).then(function (savedKey) {
@@ -1520,14 +1577,14 @@
         publicKeyCopied = false;
         renderKey();
         setStatus(keyStatus, 'Class key ready in this browser (Key ID ' + activeKey.fingerprint + '). You can scan student QR codes right away.', 'ok');
-        if (root.location && /^#scan(?:=|$)/i.test(root.location.hash) && camToggleBtn) {
+        if (root.location && /^#scan(?:-more)?(?:=|$)/i.test(root.location.hash) && camToggleBtn) {
           try { camToggleBtn.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); } catch (_) {}
           try { camToggleBtn.focus(); } catch (_) {}
         }
       }, function () {});
     }
 
-    if (root.location && /^#scan(?:=|$)/i.test(root.location.hash) && unlockPwInput) {
+    if (root.location && /^#scan(?:-more)?(?:=|$)/i.test(root.location.hash) && unlockPwInput) {
       try { unlockPwInput.focus(); } catch (_) {}
     }
 

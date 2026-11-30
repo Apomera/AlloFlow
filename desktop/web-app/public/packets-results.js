@@ -4772,6 +4772,16 @@
         say('This browser could not hand the results file over. Choose or drop it here.');
       });
     }
+    // 2026-11-30: live cross-tab bridge from Collect by sealed QR ("Scan more QR codes") via AlloPacketHandoff
+    // so newly scanned students append directly into this open tab without losing loaded students, goals, or paper scores.
+    if (handoff && typeof handoff.listenLiveResults === 'function') {
+      handoff.listenLiveResults(function (handed) {
+        if (!handed || !handed.bytes) return;
+        takeFiles([{ name: handed.name || 'sealed-qr-results.zip', size: handed.bytes.byteLength, lastModified: Date.now(), _bytes: handed.bytes }]);
+        markEdited();
+        say('Added newly scanned QR results to this page.');
+      });
+    }
   }
 
   // BEGIN SAMPLE FILES

@@ -22,6 +22,7 @@
   var RESULTS_HASH = '#import-results';
   var DRAFT_HASH = '#import-draft';
   var PREVIEW_CHANNEL = 'alloflow-packets-preview';
+  var LIVE_RESULTS_CHANNEL = 'alloflow-packets-results-live';
 
   function prevent(event) {
     if (event && typeof event.preventDefault === 'function') event.preventDefault();
@@ -1114,7 +1115,11 @@
       short: 'The QR password is too short, so this file would have no QR code. Use at least 8 characters, or turn Show QR code at end off.',
       error: 'The QR lock could not be set up in this browser, so this file would have no QR code. Reload the page and try again, or turn Show QR code at end off.',
     };
-    function clearHeld() { if (heldNote && heldNote.parentNode) heldNote.parentNode.removeChild(heldNote); heldNote = null; }
+    function clearHeld() {
+      if (heldNote && heldNote.parentNode) heldNote.parentNode.removeChild(heldNote);
+      heldNote = null;
+      input.removeAttribute('aria-invalid');
+    }
     function report(kp, st) { pending = st === 'pending'; if (st === 'ready') clearHeld(); onKey(kp, st); }
     doc.addEventListener('click', function (e) {
       if (box.hidden) return;
@@ -1136,7 +1141,11 @@
         heldNote.textContent = said;
         row.parentNode.insertBefore(heldNote, row.nextSibling);
       }
-      if (why !== 'pending') { try { input.focus(); } catch (_) {} }
+      if (why !== 'pending') {
+        input.setAttribute('aria-invalid', 'true');
+        try { input.scrollIntoView({ block: 'center' }); } catch (_) {}
+        try { input.focus(); } catch (_) {}
+      }
     }, true);
     // The value the last key step was started for. A blur fires 'change' for a value that is already done (or still
     // being made): running the step again would drop the key for a moment, so the page made the file again and the
@@ -1726,7 +1735,79 @@
     return ctrl;
   }
 
-  var api = { put: put, take: take, clear: clear, redirect: redirect, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
+  function toArrayBufferLike(v) {
+    if (!v || typeof v !== 'object') return null;
+    if (typeof v.byteLength === 'number' && !v.buffer) return v.byteLength > 0 ? v : null;
+    if (v.buffer && typeof v.buffer.byteLength === 'number') return v.buffer.byteLength > 0 ? v.buffer : null;
+    return null;
+  }
+
+  // 2026-11-30: live cross-tab bridge between Collect by sealed QR and an already-open Add up results tab.
+  // Uses same-origin BroadcastChannel only (in memory, no network, no disk persistence).
+  function listenLiveResults(onZip) {
+    if (typeof root.BroadcastChannel !== 'function' || typeof onZip !== 'function') return function () {};
+    var ch = null;
+    try { ch = new root.BroadcastChannel(LIVE_RESULTS_CHANNEL); } catch (_) { return function () {}; }
+    ch.onmessage = function (ev) {
+      var msg = ev && ev.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'ping') {
+        try { ch.postMessage({ type: 'pong', reqId: msg.reqId }); } catch (_) {}
+      } else if (msg.type === 'append-zip' && msg.bytes) {
+        var buf = toArrayBufferLike(msg.bytes);
+        if (!buf) return;
+        try { onZip({ name: String(msg.name || 'sealed-qr-results.zip').slice(0, 160), bytes: buf }); } catch (_) {}
+        try { ch.postMessage({ type: 'ack', reqId: msg.reqId }); } catch (_) {}
+      }
+    };
+    var close = function () { if (ch) { try { ch.close(); } catch (_) {} ch = null; } };
+    if (typeof root.addEventListener === 'function') {
+      root.addEventListener('pagehide', close);
+      root.addEventListener('unload', close);
+    }
+    return close;
+  }
+
+  function sendLiveResults(file) {
+    if (typeof root.BroadcastChannel !== 'function' || !file || !file.bytes) return Promise.resolve(false);
+    var buf = toArrayBufferLike(file.bytes);
+    if (!buf) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      var ch = null;
+      var done = false;
+      var reqId = 'qr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      var pingTimer = 0;
+      var ackTimer = 0;
+      var finish = function (ok) {
+        if (done) return;
+        done = true;
+        if (pingTimer) root.clearTimeout(pingTimer);
+        if (ackTimer) root.clearTimeout(ackTimer);
+        if (ch) { try { ch.close(); } catch (_) {} ch = null; }
+        resolve(!!ok);
+      };
+      try { ch = new root.BroadcastChannel(LIVE_RESULTS_CHANNEL); } catch (_) { finish(false); return; }
+      ch.onmessage = function (ev) {
+        var msg = ev && ev.data;
+        if (!msg || typeof msg !== 'object' || msg.reqId !== reqId) return;
+        if (msg.type === 'pong') {
+          if (pingTimer) { root.clearTimeout(pingTimer); pingTimer = 0; }
+          try {
+            ch.postMessage({ type: 'append-zip', reqId: reqId, name: String(file.name || 'sealed-qr-results.zip').slice(0, 160), bytes: buf });
+            ackTimer = root.setTimeout(function () { finish(false); }, 500);
+          } catch (_) { finish(false); }
+        } else if (msg.type === 'ack') {
+          finish(true);
+        }
+      };
+      try {
+        ch.postMessage({ type: 'ping', reqId: reqId });
+        pingTimer = root.setTimeout(function () { finish(false); }, 150);
+      } catch (_) { finish(false); }
+    });
+  }
+
+  var api = { put: put, take: take, clear: clear, redirect: redirect, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
     showBuildProblem: showBuildProblem, showSizeWarning: showSizeWarning, startDownload: startDownload, QR_SWITCH_LINKS_BOX: true,
     LARGE_FILE_BYTES: LARGE_FILE_BYTES, LARGE_FILE_SAID: LARGE_FILE_SAID, CANNOT_SAVE_SAID: CANNOT_SAVE_SAID, BUILD_FAILED_SAID: BUILD_FAILED_SAID };
   root.AlloPacketHandoff = api;
