@@ -3324,6 +3324,10 @@
       add(body, followupKit.renderFollowupCard(doc, learnerFollowup, { onLaunch: launchFollowupSpec, say: say }));
     }
     add(body, buildProgressSummaryNode(learner));
+    if (followupKit && typeof followupKit.renderL1TransferCard === 'function') {
+      var l1Card = followupKit.renderL1TransferCard(doc, learner.sessions);
+      if (l1Card) add(body, l1Card);
+    }
     var showSessionControls = learner.sessions.length >= 6;
     if (!showSessionControls) {
       state.sessionNewest = false;

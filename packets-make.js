@@ -6013,6 +6013,58 @@
     if ($('f-show-letters')) $('f-show-letters').addEventListener('change', function () { state.showLetters = this.checked; syncActivities(); remember(); });
     $('f-sound').addEventListener('change', function () { state.sound = this.value; if (!state.sound) state.position = 'any'; pickChanged(false); });
     $('f-position').addEventListener('change', function () { state.position = this.value; pickChanged(false); });
+    // 2026-11-30: optional deterministic L1-to-English phonological transfer focus helper (teacher-only, zero AI).
+    (function initL1SoundLens() {
+      var l1 = window.AlloPacketL1Phonology;
+      var sel = $('f-l1-lang');
+      var panel = $('l1-sound-panel');
+      var summaryEl = $('l1-sound-summary');
+      var chipsEl = $('l1-sound-chips');
+      var statusEl = $('l1-sound-status');
+      var guardEl = $('l1-sound-guardrail');
+      if (!l1 || !sel || !panel || !chipsEl) {
+        if ($('l1-sound-lens')) $('l1-sound-lens').hidden = true;
+        return;
+      }
+      l1.listLanguages().forEach(function (lang) {
+        var opt = doc.createElement('option');
+        opt.value = lang.code;
+        opt.textContent = lang.name + ' (' + lang.nativeName + ')';
+        sel.appendChild(opt);
+      });
+      function drawL1Panel() {
+        var profile = l1.getLanguage(sel.value);
+        while (chipsEl.firstChild) chipsEl.removeChild(chipsEl.firstChild);
+        if (statusEl) statusEl.textContent = '';
+        if (!profile) {
+          panel.hidden = true;
+          return;
+        }
+        panel.hidden = false;
+        if (summaryEl) summaryEl.textContent = profile.summary;
+        if (guardEl) guardEl.textContent = l1.GUARDRAIL + ' Sources: ' + profile.sources.join('; ') + '.';
+        profile.patterns.forEach(function (pat) {
+          var btn = doc.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-small';
+          btn.setAttribute('data-l1-pattern', pat.id);
+          btn.textContent = pat.label + (pat.examplePair ? ' (' + pat.examplePair + ')' : '');
+          btn.addEventListener('click', function () {
+            var soundVal = pat.makerSound || '';
+            var validSound = !soundVal || Array.prototype.some.call($('f-sound').options, function (o) { return o.value === soundVal; });
+            state.sound = validSound ? soundVal : '';
+            state.position = pat.makerPosition || 'any';
+            if (pat.makerShape) setShapes([pat.makerShape]);
+            else setShapes([]);
+            pickChanged(false);
+            if (statusEl) statusEl.textContent = 'Applied focus: ' + pat.label + '. ' + pat.note;
+          });
+          chipsEl.appendChild(btn);
+        });
+      }
+      sel.addEventListener('change', drawL1Panel);
+      drawL1Panel();
+    })();
     if ($('f-shapes')) $('f-shapes').addEventListener('change', function () {
       var checked = Array.prototype.map.call($('f-shapes').querySelectorAll('input[data-shape]:checked'), function (b) { return b.value; });
       setShapes(checked);

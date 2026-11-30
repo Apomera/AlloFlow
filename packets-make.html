@@ -32,6 +32,7 @@
 <script src="packets_zip.js" defer></script>
 <script src="packets-print-cards.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
+<script src="packets_l1_phonology.js" defer></script>
 <script src="packets-make.js" defer></script>
 </head>
 <body>
@@ -338,6 +339,20 @@
                 </select>
               </div>
             </div>
+            <details class="why" id="l1-sound-lens">
+              <summary>Home language sound focus (optional)</summary>
+              <p class="hint" id="l1-sound-hint">Teacher planning helper only (never shown to students). Pick a home language to view documented English sound contrasts that are less common in that language and jump straight to matching words.</p>
+              <div class="field">
+                <label for="f-l1-lang">Home language</label>
+                <select id="f-l1-lang"><option value="">None selected</option></select>
+              </div>
+              <div id="l1-sound-panel" hidden>
+                <p class="hint" id="l1-sound-summary"></p>
+                <div class="row" id="l1-sound-chips" role="group" aria-label="English sound contrasts to practice"></div>
+                <p class="hint" id="l1-sound-status" role="status"></p>
+                <p class="hint" id="l1-sound-guardrail"></p>
+              </div>
+            </details>
             <!-- 2026-11-23: the sound patterns are here, not above the words. The box's top line says which are chosen (drawMore2). -->
             <fieldset class="block pill-group" id="shape-field">
               <legend>Sound patterns</legend>
