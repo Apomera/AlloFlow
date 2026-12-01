@@ -312,6 +312,20 @@ function _offlineClassifyWord(raw, prev, next, isFirst) {
   if (S.adj[w]) return "a";
   return "";
 }
+function _offlineSplitEnglishSyllables(core, fallbackSplit) {
+  try {
+    const tbl = typeof window !== "undefined" && (window.AlloSyllableTable || window.SyllableTable);
+    if (tbl) {
+      const fn = typeof tbl.split === "function" ? tbl.split : typeof tbl.syllables === "function" ? tbl.syllables : null;
+      if (fn) {
+        const hit = fn(core);
+        if (Array.isArray(hit) && hit.length > 0) return hit;
+      }
+    }
+  } catch (_) {
+  }
+  return typeof fallbackSplit === "function" ? fallbackSplit(core) : null;
+}
 function _offlineTagEnglishPos(text) {
   const splitSyl = typeof window !== "undefined" && typeof window.__alloSplitSyllables === "function" ? window.__alloSplitSyllables : null;
   return String(text || "").split("\n").map((line) => {
@@ -327,7 +341,7 @@ function _offlineTagEnglishPos(text) {
       const m = /^([^A-Za-z]*)([A-Za-z]+)(.*)$/.exec(cur.raw);
       if (!m) continue;
       const lead = m[1], core = m[2], trail = m[3];
-      const sylParts = splitSyl ? splitSyl(core) : null;
+      const sylParts = _offlineSplitEnglishSyllables(core, splitSyl);
       const shown = sylParts ? sylParts.join("\xB7") : core;
       const tag = _offlineClassifyWord(core, prev, next, wi === 0);
       tokens[cur.idx] = tag ? lead + "<" + tag + ">" + shown + "</" + tag + ">" + trail : lead + shown + trail;
@@ -427,16 +441,16 @@ const handleGeneratePOSData = async (deps) => {
     }
     const isEnglish = !leveledTextLanguage || /^(?:en\b|en-|english)/i.test(String(leveledTextLanguage).trim());
     const isSpanish = !!leveledTextLanguage && /^(?:es\b|es-|spanish|espa)/i.test(String(leveledTextLanguage).trim());
+    if ((isEnglish || isSpanish) && !safeDeps.forceAiPos) {
+      const localTagged = isSpanish ? _offlineTagSpanishPos(textToAnalyze) : _offlineTagEnglishPos(textToAnalyze);
+      const parsedLocal = parseTaggedContent(localTagged);
+      const updatedLocal = { ...generatedContent, immersiveData: parsedLocal, immersiveSource: String(generatedContent.data || ""), posEnriched: true, posSource: "on-device" };
+      commitUpdated(updatedLocal);
+      notify(tr("process.grammar_complete", "Parts of speech ready (on-device)."), "success");
+      return;
+    }
     const aiUsable = _phaseNAiUsable("text", callGemini);
     if (!aiUsable) {
-      if (isEnglish || isSpanish) {
-        const localTagged = isSpanish ? _offlineTagSpanishPos(textToAnalyze) : _offlineTagEnglishPos(textToAnalyze);
-        const parsedLocal = parseTaggedContent(localTagged);
-        const updatedLocal = { ...generatedContent, immersiveData: parsedLocal, immersiveSource: String(generatedContent.data || ""), posEnriched: true, posSource: "on-device" };
-        commitUpdated(updatedLocal);
-        notify(tr("process.grammar_complete", "Parts of speech ready (on-device)."), "success");
-        return;
-      }
       notify(tr("process.grammar_failed", "Could not classify parts of speech right now. Reader still works for reading and audio."), "info");
       return;
     }

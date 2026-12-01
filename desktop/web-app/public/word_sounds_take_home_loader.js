@@ -11283,7 +11283,7 @@
     '.grown-ups{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}.grown-ups summary{cursor:pointer;padding:10px 0;color:var(--muted);font-weight:600}',
     '.confer{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}.confer summary{cursor:pointer;padding:10px 0;color:var(--ink);font-weight:700}',
     '.confer-meta{margin:6px 0 10px;font-weight:600}.confer-list{list-style:none;padding:0;margin:8px 0 12px;display:grid;gap:8px}',
-    '.confer-list li{padding:10px 12px;border-radius:10px;background:var(--soft);border-inline-start:4px solid var(--warn);overflow-wrap:anywhere}',
+    '.confer-list li{padding:10px 12px;border-start-start-radius:2px;border-end-start-radius:2px;border-start-end-radius:10px;border-end-end-radius:10px;background:var(--soft);border-inline-start:4px solid var(--warn);overflow-wrap:anywhere}',
     '.confer-list li[data-confer-item="retry"]{border-inline-start-color:var(--accent)}',
     '.confer-tag{display:inline-block;padding:2px 8px;margin-inline-end:8px;border-radius:999px;font-size:.82rem;font-weight:700;border:1px solid currentColor}',
     '.confer-box{margin:12px 0;padding:10px 14px;border-radius:12px;background:var(--soft);border-inline-start:4px solid var(--warn);overflow-wrap:anywhere}.confer-box p{margin:4px 0}',
@@ -14189,7 +14189,8 @@
           Object.keys(sp).forEach(function (k) {
             var n = Number(sp[k]) || 0;
             if (!(n > 0) || skipTool.test(k)) return;
-            var label = /^(wordReplays|questionReplays|replays)$/.test(k) ? 'Replayed audio' : k === 'hearAll' ? (L.hear_all || 'Hear all') : k === 'copied' ? 'Copied fact' : k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ');
+            var rawLbl = k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase();
+            var label = /^(wordReplays|questionReplays|replays)$/.test(k) ? 'Replayed audio' : k === 'hearAll' ? (L.hear_all || 'Hear all') : k === 'copied' ? 'Copied fact' : (rawLbl.charAt(0).toUpperCase() + rawLbl.slice(1));
             counts[label] = (counts[label] || 0) + n;
           });
         });

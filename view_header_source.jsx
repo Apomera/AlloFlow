@@ -2221,7 +2221,7 @@ function HeaderBar(props) {
                 control moves in response to scrolling. */}
             {!headerCollapsed && (
             <div className="flex flex-col items-stretch allo-expanded-deck w-full min-w-0">
-                <div className="allo-expanded-utility-strip w-full flex items-center gap-2 flex-wrap justify-start sm:justify-end relative min-w-0">
+                <div className="allo-expanded-utility-strip w-full flex items-center gap-2 flex-wrap justify-start sm:justify-end relative z-20 min-w-0">
                     <div id="tour-header-settings" className={`relative z-[60] w-full sm:w-auto flex flex-wrap items-center justify-start gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`}>
                         <GlobalMuteButton
                             className={`px-2.5 py-1.5 rounded-xl transition-colors motion-reduce:transition-none ${theme === 'contrast' ? 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold' : 'allo-expanded-soft-btn'}`}
