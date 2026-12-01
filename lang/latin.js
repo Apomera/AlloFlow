@@ -5733,7 +5733,22 @@
     "take_home_player_tools_directions": "Praecepta recitata",
     "take_home_player_tools_directions_0": "In omni quaestione",
     "take_home_player_tools_directions_1": "In prima quaestione tantum",
-    "take_home_player_tools_directions_hint": "In prima quaestione cuiusque exercitationis dicit quid faciendum sit, deinde statim ad quodque verbum aut sonum pergit. Quaestionem audi omnia adhuc recitat."
+    "take_home_player_tools_directions_hint": "In prima quaestione cuiusque exercitationis dicit quid faciendum sit, deinde statim ad quodque verbum aut sonum pergit. Quaestionem audi omnia adhuc recitat.",
+    "image_error_badge": "⚠️ Error",
+    "difficulty_easy": "🟢 Facile",
+    "difficulty_medium": "🟡 Medium",
+    "difficulty_hard": "🔴 Difficile",
+    "sounds_count": "{count} soni",
+    "move_earlier": "Prius move",
+    "move_later": "Posterius move",
+    "move_phoneme_earlier_aria": "{phoneme} prius move",
+    "move_phoneme_later_aria": "{phoneme} posterius move",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Litterae Aa",
+    "end_probe_title": "Explorationem maturius finire?",
+    "end_probe_message": "Progressus explorationis praesentis perdetur.",
+    "continue_probe": "Explorationem continua",
+    "end_probe": "Explorationem fini"
   },
   "common": {
     "audio_device_voice_no_file": "Vox instrumenti clare legit, sed ut fasciculus servari non potest. Ut sonum depromas, in constitutionibus narratoris elige vocem nubis aut vocem localem.",
@@ -7625,7 +7640,10 @@
     "workspace_erased_other_tab": "Hoc spatium operis servātum in aliā tabulā dēlētum est. Scrīnium tuum praesēns apertum manet sed nōn iam servātur.",
     "workspace_saved_without_large_media": "Spatium operis ut historia et ōrdinātiōnēs servātum est; media magna vel adumbrātiō Aedificātōris in hōc īnstrūmentō capī nōn potuērunt.",
     "writing_block_gone": "Ille locus nōn iam in praevisiōne est — iterum probātiōnem age.",
-    "mailbox_script_copied_with_key": "Exscriptum! Signum tuum privatum administratoris in scripto inclusum est et infra praeimpletum."
+    "mailbox_script_copied_with_key": "Exscriptum! Signum tuum privatum administratoris in scripto inclusum est et infra praeimpletum.",
+    "auto_captured_snapshots": "📸 {count} imagines instrumentorum didacticarum sponte captae sunt",
+    "create_adapted_copy_first": "Exemplar accommodatum primum crea ut verba textus originalis mutes.",
+    "citation_safe_retained": "Accommodatio citationem fontis mutavit, quare versio originalis citationi tuta retenta est."
   },
   "large_file": {
     "modal_title": "Importā Large sonus tabula",
@@ -11886,7 +11904,17 @@
     "policy_adapted_prohibited": "Adaptation prohibited by sourced standard",
     "policy_include_adapted": "Include supplemental Adapted Text (recommended)",
     "policy_omit_adapted": "Omit Adapted Text",
-    "primary_required": "The source text is the required primary text for standards alignment and assessment evidence."
+    "primary_required": "The source text is the required primary text for standards alignment and assessment evidence.",
+    "already_running": "Fasciculus Plenus iam currit.",
+    "added_original_reading": "Textus originalis cum subsidiis verborum ut lectio principalis additus est.",
+    "planning_step": "Subsidia Fasciculi Pleni ordinans…",
+    "planning_toast": "Consilium Fasciculi Pleni ad recensendum parans…",
+    "plan_ready_step": "Consilium Fasciculi Pleni ad recensendum paratum est.",
+    "plan_ready_toast": "Consilium Fasciculi Pleni paratum est. Subsidia et optiones recense antequam generes.",
+    "stopped_toast": "Generatio Fasciculi Pleni intermissa est. Subsidia perfecta servata sunt.",
+    "plan_create_or_refresh": "Consilium Fasciculi Pleni crea vel renova antequam generes.",
+    "plan_keep_one": "Saltem unum subsidium in quoque consilio Fasciculi Pleni serva antequam generes.",
+    "plan_older_generator": "Hoc consilium Fasciculi Pleni a generatore vetustiore creatum est. Consilium renova antequam generes."
   },
   "faq": {
     "title": "Generator FAQ",
@@ -17887,7 +17915,24 @@
     "hint_ready": "Indicium rationis paratum est.",
     "hint_started": "Indicium rationis aedificatur...",
     "hint_use_starter": "Hoc initium sententiae utere",
-    "hint_used": "Indicium in hac scaena adhibitum"
+    "hint_used": "Indicium in hac scaena adhibitum",
+    "storybook_include_narration": "Sonum narrationis TTS includere",
+    "storybook_narration_on": "Narratio ACTIVA",
+    "storybook_narration_desc": "Fasciculos HTML et JSON deponendos cum sono incluso creat. Exemplar separatum epilogi et narrationis recuperandae in hoc instrumento servatur cum spatium sufficit, ut exportationes interruptae continuari possint. Itinera immutata epilogum servatum denuo adhibent.",
+    "storybook_included_label": "Inclusa:",
+    "storybook_badge_html_json": "HTML + JSON sine rete",
+    "storybook_badge_tts": "Sonus TTS inclusus",
+    "storybook_badge_backup": "Exemplar resumibile",
+    "storybook_badge_print": "Liber Fabularum ad imprimendum paratus",
+    "storybook_badge_instant": "Statim aperitur",
+    "storybook_preparing": "Librum tuum Fabularum parans…",
+    "storybook_stopping": "Exportationem sistens… Narratio perfecta servabitur.",
+    "storybook_stop_export": "Exportationem siste",
+    "storybook_stopped": "Exportatio intermissa est. Narratio perfecta pro proximo conatu tuo servata est.",
+    "storybook_failed": "Exportatio Libri Fabularum perfici non potuit.",
+    "storybook_segments": "{completed} ex {total} segmentis",
+    "storybook_progress_aria": "Progressus exportationis narrationis",
+    "storybook_progress_valuetext": "{completed} ex {total} segmentis ({percent}%)"
   },
   "grades": {
     "k": "Schola Infantium",
@@ -22551,7 +22596,15 @@
   },
   "docbuilder": {
     "search_aria": "Quaere cubus",
-    "search_placeholder": "Quaere cubus…"
+    "search_placeholder": "Quaere cubus…",
+    "figure_legend_aria": "Descriptio figurae",
+    "remove_image_placeholder": "Hoc spatium imaginis remove",
+    "image_placeholder": "Spatium imaginis",
+    "drag_extracted_hint": "Imaginem extractam huc trahe, vel:",
+    "upload_image": "Imaginem impone",
+    "pick_extracted_aria": "Imaginem extractam ex hoc documento elige",
+    "pick_extracted": "Extractam elige",
+    "note_aria": "Nota"
   },
   "note_taking": {
     "template_label": "Genus exempli",
@@ -32239,5 +32292,18 @@
     "sub_teacher": "Sequere capsas ordinatas gradatim, cape unum instrumentum, vel sine AlloBot tabulam tibi parare.",
     "switch_full": "Transi ad Spatium Laboris Plenum",
     "title": "Tabula Lectionis"
+  },
+  "submission_inbox": {
+    "student_drawing": "Delineatio discipuli",
+    "grading_error": "Error aestimationis",
+    "self_check_ungraded": "Auto-examinatio (sine nota)",
+    "not_scored": "Non aestimatum",
+    "no_answer_submitted": "Nullum responsum missum",
+    "feedback_prefix": "Commentarium:",
+    "found_in_source": "In fonte inventum",
+    "role_swap": "Permutatio Partium",
+    "highlights_and_notes": "Notationes et Adnotationes ({count})",
+    "drawing_attached": "[Delineatio discipuli adiuncta]",
+    "voice_note_attached": "[Nota vocalis adiuncta]"
   }
 }

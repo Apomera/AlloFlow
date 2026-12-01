@@ -9011,7 +9011,22 @@
     "trace_tip_start_dot": "Magsimula sa berdeng tuldok!",
     "trace_tip_start_dot_1": "Magsimula sa berdeng tuldok 1!",
     "trace_tip_stay_on_lines": "Subukang manatili sa mga linya!",
-    "trace_tip_whole_letter": "Bakasin ang buong titik!"
+    "trace_tip_whole_letter": "Bakasin ang buong titik!",
+    "image_error_badge": "⚠️ Mali",
+    "difficulty_easy": "🟢 Madali",
+    "difficulty_medium": "🟡 Katamtaman",
+    "difficulty_hard": "🔴 Mahirap",
+    "sounds_count": "{count} tunog",
+    "move_earlier": "Ilipat nang mas maaga",
+    "move_later": "Ilipat nang mas huli",
+    "move_phoneme_earlier_aria": "Ilipat ang {phoneme} nang mas maaga",
+    "move_phoneme_later_aria": "Ilipat ang {phoneme} nang mas huli",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Mga letrang Aa",
+    "end_probe_title": "Tapusin nang maaga ang pagsusuri?",
+    "end_probe_message": "Mawawala ang kasalukuyang progreso ng pagsusuri.",
+    "continue_probe": "Ipagpatuloy ang pagsusuri",
+    "end_probe": "Tapusin ang pagsusuri"
   },
   "common": {
     "audio_device_voice_no_file": "Nagbabasa nang malakas ang boses ng device, pero hindi ito mase-save bilang file. Para ma-download ang audio, pumili ng cloud na boses o lokal na boses sa mga setting ng tagapagsalaysay.",
@@ -10919,7 +10934,10 @@
     "workspace_erased_other_tab": "Nabura ang naka-save na workspace na ito sa ibang tab. Nananatiling bukas ang kasalukuyan mong screen ngunit hindi na ito naka-save.",
     "workspace_saved_without_large_media": "Nai-save ang workspace bilang kasaysayan at mga setting; hindi kasya sa device na ito ang malalaking media o burador ng Tagabuo.",
     "writing_block_gone": "Wala na ang blokeng iyon sa preview — patakbuhin muli ang pagsusuri.",
-    "mailbox_script_copied_with_key": "Nakopya na! Nakapaloob na ang iyong pribadong admin token sa script at nakalagay na sa ibaba."
+    "mailbox_script_copied_with_key": "Nakopya na! Nakapaloob na ang iyong pribadong admin token sa script at nakalagay na sa ibaba.",
+    "auto_captured_snapshots": "📸 Awtomatikong nakunan ang {count} snapshot ng gamit-panturo",
+    "create_adapted_copy_first": "Gumawa muna ng inangkop na kopya bago baguhin ang mga salita sa orihinal.",
+    "citation_safe_retained": "Binago ng pagsasaayos ang sipi ng pinagmulan, kaya pinanatili ang orihinal na bersyong ligtas ang sipi."
   },
   "large_file": {
     "modal_title": "I-import Large audio file",
@@ -16437,7 +16455,17 @@
     "time_and_usage": "Oras at paggamit ng AI",
     "troubleshooting": "Paglutas ng problema",
     "troubleshooting_help": "Mga teknikal na detalye para sa pagsisiyasat ng problema. Inilalarawan ng mga ulat na ito ang proseso ng paglikha, hindi ang iyong mga kagamitan sa pagtuturo.",
-    "usage_help": "Mga pagtataya lamang. Ang mga kahilingan sa AI ay ang gawaing kailangan para lumikha ng mga mapagkukunan; hindi ito singil o presyo."
+    "usage_help": "Mga pagtataya lamang. Ang mga kahilingan sa AI ay ang gawaing kailangan para lumikha ng mga mapagkukunan; hindi ito singil o presyo.",
+    "already_running": "May tumatakbo nang Kumpletong Pack.",
+    "added_original_reading": "Idinagdag ang orihinal na may tulong sa salita bilang pangunahing babasahin.",
+    "planning_step": "Pinaplano ang mga materyales ng Kumpletong Pack…",
+    "planning_toast": "Bumubuo ng plano ng Kumpletong Pack para sa pagsusuri…",
+    "plan_ready_step": "Handa nang suriin ang plano ng Kumpletong Pack.",
+    "plan_ready_toast": "Handa na ang plano ng Kumpletong Pack. Suriin ang mga materyales at setting bago bumuo.",
+    "stopped_toast": "Nahinto ang pagbuo ng Kumpletong Pack. Pinanatili ang mga natapos na materyales.",
+    "plan_create_or_refresh": "Gumawa o i-refresh muna ang plano ng Kumpletong Pack bago bumuo.",
+    "plan_keep_one": "Magpanatili ng kahit isang materyal sa bawat plano ng Kumpletong Pack bago bumuo.",
+    "plan_older_generator": "Ginawa ang planong ito ng Kumpletong Pack gamit ang mas lumang generator. I-refresh ang plano bago bumuo."
   },
   "faq": {
     "title": "Tagabuo ng FAQ",
@@ -23071,7 +23099,24 @@
     "protagonist_age_older_adult": "Nakatatanda",
     "protagonist_age_teen": "Tinedyer",
     "protagonist_age_young_adult": "Kabataan",
-    "wait_for_class_vote": "Kapag binuksan ng iyong guro ang botohan ng klase, maaari ka nang pumili rito."
+    "wait_for_class_vote": "Kapag binuksan ng iyong guro ang botohan ng klase, maaari ka nang pumili rito.",
+    "storybook_include_narration": "Isama ang binabasang TTS audio",
+    "storybook_narration_on": "NAKA-ON ang Narasyon",
+    "storybook_narration_desc": "Gumagawa ng mga download na HTML at JSON na may nakapaloob na audio. May hiwalay na kopyang pang-rekober ng epilogo at narasyon na sini-save sa device na ito kapag may sapat na espasyo, upang maipagpatuloy ang naputol na pag-export. Gagamitin muli ng mga hindi nagbagong paglalakbay ang naka-save na epilogo.",
+    "storybook_included_label": "Kasama:",
+    "storybook_badge_html_json": "Offline na HTML + JSON",
+    "storybook_badge_tts": "Nakapaloob na TTS audio",
+    "storybook_badge_backup": "Backup na maipagpapatuloy",
+    "storybook_badge_print": "Storybook na handang i-print",
+    "storybook_badge_instant": "Bubukas kaagad",
+    "storybook_preparing": "Inihahanda ang iyong Storybook…",
+    "storybook_stopping": "Pinahihinto ang pag-export… Mananatili ang natapos nang narasyon.",
+    "storybook_stop_export": "Ihinto ang pag-export",
+    "storybook_stopped": "Nahinto ang pag-export. Nakatabi ang natapos nang narasyon para sa susunod mong subok.",
+    "storybook_failed": "Hindi makumpleto ang pag-export ng Storybook.",
+    "storybook_segments": "{completed} sa {total} bahagi",
+    "storybook_progress_aria": "Progreso ng pag-export ng narasyon",
+    "storybook_progress_valuetext": "{completed} sa {total} bahagi ({percent}%)"
   },
   "grades": {
     "k": "Kinder",
@@ -28463,7 +28508,15 @@
   },
   "docbuilder": {
     "search_aria": "Maghanap bloke",
-    "search_placeholder": "Maghanap bloke…"
+    "search_placeholder": "Maghanap bloke…",
+    "figure_legend_aria": "Paliwanag ng larawan",
+    "remove_image_placeholder": "Alisin ang puwang para sa larawang ito",
+    "image_placeholder": "Puwang para sa larawan",
+    "drag_extracted_hint": "I-drag dito ang hinangong larawan, o:",
+    "upload_image": "Mag-upload ng larawan",
+    "pick_extracted_aria": "Pumili ng hinangong larawan mula sa dokumentong ito",
+    "pick_extracted": "Pumili ng hinango",
+    "note_aria": "Tala"
   },
   "note_taking": {
     "template_label": "Template uri",
@@ -44096,5 +44149,18 @@
     "sub_teacher": "Sundan ang maayos na mga kahon nang hakbang-hakbang, kumuha ng isang kagamitan, o hayaang ihanda ng AlloBot ang mapa para sa iyo.",
     "switch_full": "Lumipat sa Buong Workspace",
     "title": "Mapa ng Aralin"
+  },
+  "submission_inbox": {
+    "student_drawing": "Guhit ng mag-aaral",
+    "grading_error": "Error sa pagmamarka",
+    "self_check_ungraded": "Sariling pagsusuri (walang marka)",
+    "not_scored": "Hindi minarkahan",
+    "no_answer_submitted": "Walang isinumiteng sagot",
+    "feedback_prefix": "Puna:",
+    "found_in_source": "Natagpuan sa pinagmulan",
+    "role_swap": "Palitan ng Papel",
+    "highlights_and_notes": "Mga Highlight at Tala ({count})",
+    "drawing_attached": "[Nakalakip ang guhit ng mag-aaral]",
+    "voice_note_attached": "[Nakalakip ang talang boses]"
   }
 }

@@ -9011,7 +9011,22 @@
     "trace_tip_start_dot": "Fara daga ɗigon kore!",
     "trace_tip_start_dot_1": "Fara daga ɗigon kore 1!",
     "trace_tip_stay_on_lines": "Yi ƙoƙarin zama a kan layuka!",
-    "trace_tip_whole_letter": "Bi harafin duka!"
+    "trace_tip_whole_letter": "Bi harafin duka!",
+    "image_error_badge": "⚠️ Kuskure",
+    "difficulty_easy": "🟢 Mai sauƙi",
+    "difficulty_medium": "🟡 Matsakaici",
+    "difficulty_hard": "🔴 Mai wahala",
+    "sounds_count": "Sautuna {count}",
+    "move_earlier": "Matsa gaba",
+    "move_later": "Matsa baya",
+    "move_phoneme_earlier_aria": "Matsa {phoneme} gaba",
+    "move_phoneme_later_aria": "Matsa {phoneme} baya",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Haruffan Aa",
+    "end_probe_title": "A ƙare gwajin da wuri?",
+    "end_probe_message": "Ci gaban gwajin na yanzu zai ɓace.",
+    "continue_probe": "Ci gaba da gwaji",
+    "end_probe": "Ƙare gwaji"
   },
   "common": {
     "audio_device_voice_no_file": "Muryar naʼurar tana karatu da ƙarfi amma ba za a iya adana ta a matsayin fayil ba. Zaɓi muryar girgije ko ta kan naʼura a saitunan mai karatu don zazzage sauti.",
@@ -10919,7 +10934,10 @@
     "workspace_erased_other_tab": "An share wannan wurin aiki da aka ajiye a wani shafi. Allonka na yanzu ya ci gaba da buɗewa amma ba a ajiye shi kuma.",
     "workspace_saved_without_large_media": "An ajiye wurin aiki a matsayin tarihi da saituna; manyan kafofin watsa labarai ko daftarin Mai Gina ba su shiga wannan na'ura ba.",
     "writing_block_gone": "Wannan ɓangaren ba ya cikin dubawa kuma — sake gudanar da binciken.",
-    "mailbox_script_copied_with_key": "An kwafa! An saka alamar admin ta sirrinka a cikin rubutun kuma an riga an cika ta a ƙasa."
+    "mailbox_script_copied_with_key": "An kwafa! An saka alamar admin ta sirrinka a cikin rubutun kuma an riga an cika ta a ƙasa.",
+    "auto_captured_snapshots": "📸 An ɗauki hotunan kayan koyarwa {count} ta atomatik",
+    "create_adapted_copy_first": "Ƙirƙiri kwafin da aka daidaita tukuna don canza kalmomin rubutun asali.",
+    "citation_safe_retained": "Gyaran ya canza ambaton tushe, saboda haka an riƙe ainihin sigar da ta kiyaye ambaton."
   },
   "large_file": {
     "modal_title": "Shigo Large sauti fayil",
@@ -16438,7 +16456,17 @@
     "time_and_usage": "Lokaci da amfanin AI",
     "troubleshooting": "Magance matsaloli",
     "troubleshooting_help": "Cikakkun bayanan fasaha don binciken matsala. Waɗannan rahotannin suna bayyana tsarin samarwa ne, ba kayan koyarwarka ba.",
-    "usage_help": "Ƙiyasi ne kaɗai. Buƙatun AI su ne aikin da ake buƙata don ƙirƙirar albarkatu; ba farashi ba ne."
+    "usage_help": "Ƙiyasi ne kaɗai. Buƙatun AI su ne aikin da ake buƙata don ƙirƙirar albarkatu; ba farashi ba ne.",
+    "already_running": "Cikakken Kunshi yana gudana tuni.",
+    "added_original_reading": "An ƙara rubutun asali tare da tallafin kalmomi a matsayin babban karatu.",
+    "planning_step": "Ana tsara kayan Cikakken Kunshi…",
+    "planning_toast": "Ana gina tsarin Cikakken Kunshi don dubawa…",
+    "plan_ready_step": "Tsarin Cikakken Kunshi ya shirya don dubawa.",
+    "plan_ready_toast": "Tsarin Cikakken Kunshi ya shirya. Duba kayayyaki da saituna kafin ƙirƙira.",
+    "stopped_toast": "An dakatar da ƙirƙirar Cikakken Kunshi. An adana kayayyakin da aka kammala.",
+    "plan_create_or_refresh": "Ƙirƙiri ko sabunta tsarin Cikakken Kunshi kafin ƙirƙira.",
+    "plan_keep_one": "Ajiye aƙalla abu ɗaya a kowane tsarin Cikakken Kunshi kafin ƙirƙira.",
+    "plan_older_generator": "Tsohon na'urar ƙirƙira ne ya yi wannan tsarin Cikakken Kunshi. Sabunta tsarin kafin ƙirƙira."
   },
   "faq": {
     "title": "Mai Samar da Tambayoyin da Ake Yawan Yi",
@@ -23085,7 +23113,24 @@
     "protagonist_age_older_adult": "Dattijo",
     "protagonist_age_teen": "Matashi",
     "protagonist_age_young_adult": "Matashi babba",
-    "wait_for_class_vote": "Lokacin da malaminka ya buɗe zaɓen aji, za ka iya zaɓa a nan."
+    "wait_for_class_vote": "Lokacin da malaminka ya buɗe zaɓen aji, za ka iya zaɓa a nan.",
+    "storybook_include_narration": "Haɗa sautin karatu na TTS",
+    "storybook_narration_on": "Sautin karatu yana KUNNE",
+    "storybook_narration_desc": "Yana ƙirƙirar fayilolin saukewa na HTML da JSON masu ƙunshe da sauti. Ana adana kwafin dawowa na daban don ƙarshen labari da sautin karatu a wannan na'urar idan akwai sarari, domin a ci gaba da fitarwa idan ta katse. Tafiye-tafiyen da ba su canza ba suna sake amfani da ƙarshen labarin da aka adana.",
+    "storybook_included_label": "Abubuwan da ke ciki:",
+    "storybook_badge_html_json": "HTML + JSON ba tare da intanet ba",
+    "storybook_badge_tts": "Sautin TTS da aka haɗa",
+    "storybook_badge_backup": "Ajiyar baya da za a iya ci gaba",
+    "storybook_badge_print": "Littafin Labari shirye don bugawa",
+    "storybook_badge_instant": "Yana buɗewa nan take",
+    "storybook_preparing": "Ana shirya Littafin Labarinka…",
+    "storybook_stopping": "Ana dakatar da fitarwa… Za a ajiye sautin karatun da aka kammala.",
+    "storybook_stop_export": "Dakatar da fitarwa",
+    "storybook_stopped": "An dakatar da fitarwa. An ajiye sautin karatun da aka kammala don gwajinka na gaba.",
+    "storybook_failed": "Ba a iya kammala fitar da Littafin Labari ba.",
+    "storybook_segments": "Sashe {completed} cikin {total}",
+    "storybook_progress_aria": "Ci gaban fitar da sautin karatu",
+    "storybook_progress_valuetext": "Sashe {completed} cikin {total} ({percent}%)"
   },
   "grades": {
     "k": "Makarantar Yara Ƙanana",
@@ -28479,7 +28524,15 @@
   },
   "docbuilder": {
     "search_aria": "Bincika blocks",
-    "search_placeholder": "Bincika blocks…"
+    "search_placeholder": "Bincika blocks…",
+    "figure_legend_aria": "Bayanin hoto",
+    "remove_image_placeholder": "Cire wannan wurin ajiyar hoto",
+    "image_placeholder": "Wurin ajiyar hoto",
+    "drag_extracted_hint": "Ja hoton da aka ciro nan, ko:",
+    "upload_image": "Loda hoto",
+    "pick_extracted_aria": "Zaɓi hoton da aka ciro daga wannan takardar",
+    "pick_extracted": "Zaɓi wanda aka ciro",
+    "note_aria": "Bayanin kula"
   },
   "note_taking": {
     "template_label": "Nau'in samfuri",
@@ -44116,5 +44169,18 @@
     "sub_teacher": "Bi tsararrun akwatuna mataki-mataki, ɗauki kayan aiki guda, ko bar AlloBot ta shirya maka taswirar.",
     "switch_full": "Koma Cikakken Wurin Aiki",
     "title": "Taswirar Darasi"
+  },
+  "submission_inbox": {
+    "student_drawing": "Zanen ɗalibi",
+    "grading_error": "Kuskuren ba da maki",
+    "self_check_ungraded": "Binciken kai (ba a ba da maki ba)",
+    "not_scored": "Ba a ba da maki ba",
+    "no_answer_submitted": "Ba a gabatar da amsa ba",
+    "feedback_prefix": "Sharhi:",
+    "found_in_source": "An samo shi a tushe",
+    "role_swap": "Musayar Matsayi",
+    "highlights_and_notes": "Alamu da Bayanan Kula ({count})",
+    "drawing_attached": "[An haɗa zanen ɗalibi]",
+    "voice_note_attached": "[An haɗa bayanin murya]"
   }
 }

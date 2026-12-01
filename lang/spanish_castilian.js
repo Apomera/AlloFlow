@@ -10350,7 +10350,17 @@
     "grade_level_main_reading_help": "Este estándar pide a los estudiantes leer texto del nivel del curso, por lo que el original sigue siendo la lectura principal. Los apoyos de palabras explican términos difíciles junto a las palabras originales sin cambiarlas.",
     "include_companion_for_preview": "Incluir una lectura adaptada de apoyo para contexto y vista previa",
     "no_companion_for_grade_level": "No hay ningún texto adaptado planificado. Puedes añadir una lectura de apoyo para activar conocimientos previos, construir contexto y adelantar conceptos clave antes de que los estudiantes lean el original.",
-    "open_supported_original": "Abrir el original con apoyos"
+    "open_supported_original": "Abrir el original con apoyos",
+    "already_running": "Ya hay un Paquete completo en curso.",
+    "added_original_reading": "Se ha añadido el texto original con apoyos léxicos como lectura principal.",
+    "planning_step": "Planificando recursos del Paquete completo…",
+    "planning_toast": "Elaborando un plan del Paquete completo para revisar…",
+    "plan_ready_step": "Plan del Paquete completo listo para revisar.",
+    "plan_ready_toast": "Plan del Paquete completo listo. Revisa los recursos y los ajustes antes de generar.",
+    "stopped_toast": "Generación del Paquete completo detenida. Se han conservado los recursos finalizados.",
+    "plan_create_or_refresh": "Crea o actualiza el plan del Paquete completo antes de generar.",
+    "plan_keep_one": "Conserva al menos un recurso en cada plan del Paquete completo antes de generar.",
+    "plan_older_generator": "Este plan del Paquete completo se creó con un generador anterior. Actualiza el plan antes de generar."
   },
   "toasts": {
     "copied": "¡Texto copiado al portapapeles!",
@@ -11516,7 +11526,10 @@
     "workspace_erased_other_tab": "Este espacio de trabajo guardado se ha borrado en otra pestaña. Tu pantalla actual sigue abierta, pero ya no está guardada.",
     "workspace_saved_without_large_media": "Espacio de trabajo guardado con historial y ajustes; los archivos multimedia grandes o el borrador del Diseñador no cabían en este dispositivo.",
     "writing_block_gone": "Ese bloque ya no está en la vista previa; vuelve a ejecutar la comprobación.",
-    "mailbox_script_copied_with_key": "¡Copiado! Tu token privado de administrador se ha integrado en el script y aparece prerrellenado abajo."
+    "mailbox_script_copied_with_key": "¡Copiado! Tu token privado de administrador se ha integrado en el script y aparece prerrellenado abajo.",
+    "auto_captured_snapshots": "📸 Se han capturado automáticamente {count} captura(s) de manipulativos",
+    "create_adapted_copy_first": "Crea una copia adaptada para modificar la redacción de un texto original.",
+    "citation_safe_retained": "El ajuste modificó una cita de fuente, así que se ha conservado la versión original con citas protegidas."
   },
   "analysis": {
     "passage_versions_not_needed": "No es necesario",
@@ -19810,7 +19823,22 @@
     "take_home_player_sentence_match_cleared": "Todas las casillas están vacías de nuevo.",
     "take_home_player_sentence_match_placed": "{word} está en la casilla {n}.",
     "take_home_player_sentence_match_removed": "Se quitó {word} de la casilla {n}.",
-    "take_home_player_spelling_bee_clear": "Limpiar"
+    "take_home_player_spelling_bee_clear": "Limpiar",
+    "image_error_badge": "⚠️ Error",
+    "difficulty_easy": "🟢 Fácil",
+    "difficulty_medium": "🟡 Medio",
+    "difficulty_hard": "🔴 Difícil",
+    "sounds_count": "{count} sonidos",
+    "move_earlier": "Mover hacia delante",
+    "move_later": "Mover hacia atrás",
+    "move_phoneme_earlier_aria": "Mover {phoneme} hacia delante",
+    "move_phoneme_later_aria": "Mover {phoneme} hacia atrás",
+    "bank_ipa_btn": "/ʃ/ AFI",
+    "bank_letters_btn": "Aa letras",
+    "end_probe_title": "¿Terminar la prueba antes de tiempo?",
+    "end_probe_message": "Se perderá el progreso actual de la prueba.",
+    "continue_probe": "Continuar prueba",
+    "end_probe": "Terminar prueba"
   },
   "escape_room": {
     "save_config": "Guardar Configuración",
@@ -24138,7 +24166,15 @@
   },
   "docbuilder": {
     "search_aria": "Buscar bloques",
-    "search_placeholder": "Buscar bloques…"
+    "search_placeholder": "Buscar bloques…",
+    "figure_legend_aria": "Pie de figura",
+    "remove_image_placeholder": "Quitar este marcador de imagen",
+    "image_placeholder": "Marcador de imagen",
+    "drag_extracted_hint": "Arrastra aquí una imagen extraída o:",
+    "upload_image": "Subir imagen",
+    "pick_extracted_aria": "Seleccionar imagen extraída de este documento",
+    "pick_extracted": "Elegir extraída",
+    "note_aria": "Nota"
   },
   "note_taking": {
     "template_label": "Tipo de plantilla",
@@ -28801,7 +28837,24 @@
     "protagonist_age_older_adult": "Adulto mayor",
     "protagonist_age_teen": "Adolescente",
     "protagonist_age_young_adult": "Adulto joven",
-    "wait_for_class_vote": "Cuando tu docente abra la votación de la clase, podrás elegir aquí."
+    "wait_for_class_vote": "Cuando tu docente abra la votación de la clase, podrás elegir aquí.",
+    "storybook_include_narration": "Incluir audio narrado TTS",
+    "storybook_narration_on": "Narración ACTIVADA",
+    "storybook_narration_desc": "Crea descargas en HTML y JSON con audio incrustado. Cuando hay espacio disponible, se guarda en este dispositivo una copia de recuperación independiente del epílogo y la narración para reanudar exportaciones interrumpidas. Los recorridos sin cambios reutilizan su epílogo guardado.",
+    "storybook_included_label": "Incluido:",
+    "storybook_badge_html_json": "HTML + JSON sin conexión",
+    "storybook_badge_tts": "Audio TTS incrustado",
+    "storybook_badge_backup": "Copia reanudable",
+    "storybook_badge_print": "Libro de cuentos listo para imprimir",
+    "storybook_badge_instant": "Se abre al instante",
+    "storybook_preparing": "Preparando tu libro de cuentos…",
+    "storybook_stopping": "Deteniendo la exportación… Se conservará la narración completada.",
+    "storybook_stop_export": "Detener exportación",
+    "storybook_stopped": "Exportación detenida. La narración completada se conserva para tu próximo intento.",
+    "storybook_failed": "No se ha podido completar la exportación del libro de cuentos.",
+    "storybook_segments": "{completed} de {total} segmentos",
+    "storybook_progress_aria": "Progreso de exportación de la narración",
+    "storybook_progress_valuetext": "{completed} de {total} segmentos ({percent}%)"
   },
   "blueprint": {
     "run_summary": "Resumen de ejecución",
@@ -43869,5 +43922,18 @@
     "sub_teacher": "Sigue bloques ordenados paso a paso, coge una sola herramienta o deja que AlloBot prepare el mapa por ti.",
     "switch_full": "Cambiar al espacio de trabajo completo",
     "title": "Mapa de lección"
+  },
+  "submission_inbox": {
+    "student_drawing": "Dibujo del alumnado",
+    "grading_error": "Error de corrección",
+    "self_check_ungraded": "Autocomprobación (sin calificar)",
+    "not_scored": "Sin puntuación",
+    "no_answer_submitted": "Sin respuesta entregada",
+    "feedback_prefix": "Comentarios:",
+    "found_in_source": "Encontrado en la fuente",
+    "role_swap": "Intercambio de roles",
+    "highlights_and_notes": "Subrayados y notas ({count})",
+    "drawing_attached": "[Dibujo del estudiante adjunto]",
+    "voice_note_attached": "[Nota de voz adjunta]"
   }
 }

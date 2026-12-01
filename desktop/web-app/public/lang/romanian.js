@@ -8981,7 +8981,22 @@
     "take_home_player_sentence_match_cleared": "Toate spațiile sunt goale din nou.",
     "take_home_player_sentence_match_placed": "{word} este în spațiul {n}.",
     "take_home_player_sentence_match_removed": "{word} a fost scos din spațiul {n}.",
-    "take_home_player_spelling_bee_clear": "Golește"
+    "take_home_player_spelling_bee_clear": "Golește",
+    "image_error_badge": "⚠️ Eroare",
+    "difficulty_easy": "🟢 Ușor",
+    "difficulty_medium": "🟡 Mediu",
+    "difficulty_hard": "🔴 Greu",
+    "sounds_count": "{count} sunete",
+    "move_earlier": "Mută mai devreme",
+    "move_later": "Mută mai târziu",
+    "move_phoneme_earlier_aria": "Mută {phoneme} mai devreme",
+    "move_phoneme_later_aria": "Mută {phoneme} mai târziu",
+    "bank_ipa_btn": "/ʃ/ AFI",
+    "bank_letters_btn": "Aa litere",
+    "end_probe_title": "Închei proba mai devreme?",
+    "end_probe_message": "Progresul curent al probei va fi pierdut.",
+    "continue_probe": "Continuă proba",
+    "end_probe": "Încheie proba"
   },
   "common": {
     "audio_device_voice_no_file": "Vocea dispozitivului citește cu voce tare, dar nu poate fi salvată ca fișier. Pentru a descărca audio, alegeți o voce cloud sau o voce locală în setările naratorului.",
@@ -10889,7 +10904,10 @@
     "workspace_erased_other_tab": "Acest spațiu de lucru salvat a fost șters în altă filă. Ecranul actual rămâne deschis, dar nu mai este salvat.",
     "workspace_saved_without_large_media": "Spațiu de lucru salvat cu istoric și setări; fișierele media mari sau ciorna Constructorului nu au încăput pe acest dispozitiv.",
     "writing_block_gone": "Acel bloc nu mai este în previzualizare — rulează verificarea din nou.",
-    "mailbox_script_copied_with_key": "Copiat! Tokenul tău privat de administrator este inclus în script și precompletat mai jos."
+    "mailbox_script_copied_with_key": "Copiat! Tokenul tău privat de administrator este inclus în script și precompletat mai jos.",
+    "auto_captured_snapshots": "📸 S-au capturat automat {count} instantanee ale materialelor manipulative",
+    "create_adapted_copy_first": "Creează o copie adaptată pentru a modifica formularea unui text original.",
+    "citation_safe_retained": "Ajustarea a modificat o citare de sursă, așa că a fost păstrată versiunea originală cu citarea protejată."
   },
   "large_file": {
     "modal_title": "Importă Large audio fișier",
@@ -16408,7 +16426,17 @@
     "time_and_usage": "Timp și utilizare IA",
     "troubleshooting": "Depanare",
     "troubleshooting_help": "Detalii tehnice pentru investigarea unei probleme. Aceste rapoarte descriu procesul de generare, nu materialele tale didactice.",
-    "usage_help": "Doar estimări. Solicitările IA reprezintă munca necesară pentru crearea resurselor; nu sunt o ofertă de preț."
+    "usage_help": "Doar estimări. Solicitările IA reprezintă munca necesară pentru crearea resurselor; nu sunt o ofertă de preț.",
+    "already_running": "Un Pachet complet rulează deja.",
+    "added_original_reading": "S-a adăugat originalul cu sprijin lexical ca lectură principală.",
+    "planning_step": "Se planifică resursele pentru Pachetul complet…",
+    "planning_toast": "Se construiește un plan al Pachetului complet pentru verificare…",
+    "plan_ready_step": "Planul Pachetului complet este gata de verificare.",
+    "plan_ready_toast": "Planul Pachetului complet este gata. Verifică resursele și setările înainte de generare.",
+    "stopped_toast": "Generarea Pachetului complet a fost oprită. Resursele finalizate au fost păstrate.",
+    "plan_create_or_refresh": "Creează sau reîmprospătează planul Pachetului complet înainte de generare.",
+    "plan_keep_one": "Păstrează cel puțin o resursă în fiecare plan al Pachetului complet înainte de generare.",
+    "plan_older_generator": "Acest plan al Pachetului complet a fost creat de un generator mai vechi. Reîmprospătează planul înainte de generare."
   },
   "faq": {
     "title": "Generator de întrebări frecvente",
@@ -23041,7 +23069,24 @@
     "protagonist_age_older_adult": "Senior",
     "protagonist_age_teen": "Adolescent",
     "protagonist_age_young_adult": "Tânăr adult",
-    "wait_for_class_vote": "Când profesorul deschide votul clasei, vei putea alege aici."
+    "wait_for_class_vote": "Când profesorul deschide votul clasei, vei putea alege aici.",
+    "storybook_include_narration": "Include audio narat TTS",
+    "storybook_narration_on": "Narațiune ACTIVATĂ",
+    "storybook_narration_desc": "Creează descărcări HTML și JSON cu audio încorporat. Când spațiul permite, pe acest dispozitiv se salvează o copie separată de recuperare pentru epilog și narațiune, astfel încât exporturile întrerupte să poată fi reluate. Parcursurile neschimbate reutilizează epilogul salvat.",
+    "storybook_included_label": "Inclus:",
+    "storybook_badge_html_json": "HTML + JSON offline",
+    "storybook_badge_tts": "Audio TTS încorporat",
+    "storybook_badge_backup": "Copie de rezervă reluabilă",
+    "storybook_badge_print": "Carte de povești gata de tipar",
+    "storybook_badge_instant": "Se deschide imediat",
+    "storybook_preparing": "Se pregătește Cartea de povești…",
+    "storybook_stopping": "Se oprește exportul… Narațiunea finalizată va fi păstrată.",
+    "storybook_stop_export": "Oprește exportul",
+    "storybook_stopped": "Export oprit. Narațiunea finalizată este păstrată pentru următoarea încercare.",
+    "storybook_failed": "Exportul Cărții de povești nu a putut fi finalizat.",
+    "storybook_segments": "{completed} din {total} segmente",
+    "storybook_progress_aria": "Progresul exportului narațiunii",
+    "storybook_progress_valuetext": "{completed} din {total} segmente ({percent}%)"
   },
   "grades": {
     "k": "Grădiniță",
@@ -28435,7 +28480,15 @@
   },
   "docbuilder": {
     "search_aria": "Caută blocks",
-    "search_placeholder": "Caută blocks…"
+    "search_placeholder": "Caută blocks…",
+    "figure_legend_aria": "Legenda figurii",
+    "remove_image_placeholder": "Elimină acest substituent de imagine",
+    "image_placeholder": "Substituent de imagine",
+    "drag_extracted_hint": "Trage o imagine extrasă aici sau:",
+    "upload_image": "Încarcă imagine",
+    "pick_extracted_aria": "Alege o imagine extrasă din acest document",
+    "pick_extracted": "Alege extrasă",
+    "note_aria": "Notă"
   },
   "note_taking": {
     "template_label": "Tip de șablon",
@@ -44065,5 +44118,18 @@
     "sub_teacher": "Urmează casete ordonate pas cu pas, ia un singur instrument sau lasă-l pe AlloBot să îți pregătească harta.",
     "switch_full": "Comută la spațiul de lucru complet",
     "title": "Harta lecției"
+  },
+  "submission_inbox": {
+    "student_drawing": "Desenul elevului",
+    "grading_error": "Eroare de notare",
+    "self_check_ungraded": "Autoverificare (nenotată)",
+    "not_scored": "Fără punctaj",
+    "no_answer_submitted": "Niciun răspuns trimis",
+    "feedback_prefix": "Feedback:",
+    "found_in_source": "Găsit în sursă",
+    "role_swap": "Schimb de roluri",
+    "highlights_and_notes": "Evidențieri și note ({count})",
+    "drawing_attached": "[Desenul elevului atașat]",
+    "voice_note_attached": "[Notă vocală atașată]"
   }
 }

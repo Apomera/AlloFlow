@@ -10926,7 +10926,10 @@
     "workspace_erased_other_tab": "یہ محفوظ ورک اسپیس کسی دوسرے ٹیب میں مٹا دیا گیا۔ آپ کی موجودہ اسکرین کھلی رہتی ہے لیکن اب محفوظ نہیں ہو رہی۔",
     "workspace_saved_without_large_media": "ورک اسپیس ہسٹری اور سیٹنگز کے طور پر محفوظ ہو گیا؛ بڑا میڈیا یا بلڈر مسودہ اس ڈیوائس میں نہیں سما سکا۔",
     "writing_block_gone": "وہ حصہ اب پیش نظارے میں موجود نہیں — جانچ دوبارہ چلائیں۔",
-    "mailbox_script_copied_with_key": "کاپی ہو گیا! آپ کا نجی ایڈمن ٹوکن اسکرپٹ میں شامل کر دیا گیا ہے اور نیچے پہلے سے بھرا ہوا ہے۔"
+    "mailbox_script_copied_with_key": "کاپی ہو گیا! آپ کا نجی ایڈمن ٹوکن اسکرپٹ میں شامل کر دیا گیا ہے اور نیچے پہلے سے بھرا ہوا ہے۔",
+    "auto_captured_snapshots": "📸 تعلیمی آلات کی {count} تصویر(یں) خودکار طور پر محفوظ ہو گئیں",
+    "create_adapted_copy_first": "اصل متن کی عبارت بدلنے کے لیے پہلے موافق نقل بنائیں۔",
+    "citation_safe_retained": "تبدیلی سے ماخذ کا حوالہ متاثر ہوا، اس لیے محفوظ حوالہ والا اصل نسخہ برقرار رکھا گیا۔"
   },
   "process": {
     "source_missing": "براہ کرم تپرانا متن منبع یالًا.",
@@ -11262,7 +11265,17 @@
     "time_and_usage": "وقت اور AI استعمال",
     "troubleshooting": "خرابی کا ازالہ",
     "troubleshooting_help": "مسئلے کی جانچ کے لیے تکنیکی تفصیلات۔ یہ رپورٹس تخلیق کے عمل کو بیان کرتی ہیں، آپ کے تدریسی مواد کو نہیں۔",
-    "usage_help": "صرف اندازے۔ AI درخواستیں وسائل تیار کرنے کا درکار کام ہیں؛ یہ قیمت کا تخمینہ نہیں۔"
+    "usage_help": "صرف اندازے۔ AI درخواستیں وسائل تیار کرنے کا درکار کام ہیں؛ یہ قیمت کا تخمینہ نہیں۔",
+    "already_running": "ایک مکمل پیک پہلے سے چل رہا ہے۔",
+    "added_original_reading": "الفاظ کی مدد کے ساتھ اصل متن کو مرکزی مطالعہ کے طور پر شامل کیا گیا۔",
+    "planning_step": "مکمل پیک کے وسائل کی منصوبہ بندی ہو رہی ہے…",
+    "planning_toast": "جائزے کے لیے مکمل پیک کا منصوبہ تیار کیا جا رہا ہے…",
+    "plan_ready_step": "مکمل پیک کا منصوبہ جائزے کے لیے تیار ہے۔",
+    "plan_ready_toast": "مکمل پیک کا منصوبہ تیار ہے۔ تیار کرنے سے پہلے وسائل اور ترتیبات کا جائزہ لیں۔",
+    "stopped_toast": "مکمل پیک کی تیاری روک دی گئی۔ مکمل شدہ وسائل محفوظ رکھے گئے۔",
+    "plan_create_or_refresh": "تیار کرنے سے پہلے مکمل پیک کا منصوبہ بنائیں یا تازہ کریں۔",
+    "plan_keep_one": "تیار کرنے سے پہلے ہر مکمل پیک منصوبے میں کم از کم ایک وسیلہ رکھیں۔",
+    "plan_older_generator": "یہ مکمل پیک منصوبہ ایک پرانے جنریٹر سے بنایا گیا تھا۔ تیار کرنے سے پہلے منصوبہ تازہ کریں۔"
   },
   "wizard": {
     "title": "فوری آغاز",
@@ -21087,7 +21100,22 @@
     "take_home_player_sentence_match_cleared": "تمام خانے دوبارہ خالی ہوگئے۔",
     "take_home_player_sentence_match_placed": "{word} خانہ {n} میں ہے۔",
     "take_home_player_sentence_match_removed": "{word} خانہ {n} سے نکال لیا گیا۔",
-    "take_home_player_spelling_bee_clear": "صاف کریں"
+    "take_home_player_spelling_bee_clear": "صاف کریں",
+    "image_error_badge": "⚠️ خرابی",
+    "difficulty_easy": "🟢 آسان",
+    "difficulty_medium": "🟡 درمیانہ",
+    "difficulty_hard": "🔴 مشکل",
+    "sounds_count": "{count} آوازیں",
+    "move_earlier": "پہلے منتقل کریں",
+    "move_later": "بعد میں منتقل کریں",
+    "move_phoneme_earlier_aria": "{phoneme} کو پہلے منتقل کریں",
+    "move_phoneme_later_aria": "{phoneme} کو بعد میں منتقل کریں",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa حروف",
+    "end_probe_title": "جائزہ وقت سے پہلے ختم کریں؟",
+    "end_probe_message": "موجودہ جائزے کی پیشرفت ضائع ہو جائے گی۔",
+    "continue_probe": "جائزہ جاری رکھیں",
+    "end_probe": "جائزہ ختم کریں"
   },
   "escape_room": {
     "save_config": "محفوظ کریں ترتیبات",
@@ -22159,7 +22187,24 @@
     "protagonist_age_older_adult": "بزرگ",
     "protagonist_age_teen": "نوعمر",
     "protagonist_age_young_adult": "نوجوان",
-    "wait_for_class_vote": "جب آپ کے استاد جماعت کی ووٹنگ کھولیں گے تو آپ یہاں انتخاب کر سکیں گے۔"
+    "wait_for_class_vote": "جب آپ کے استاد جماعت کی ووٹنگ کھولیں گے تو آپ یہاں انتخاب کر سکیں گے۔",
+    "storybook_include_narration": "TTS بیانیہ آڈیو شامل کریں",
+    "storybook_narration_on": "بیانیہ فعال",
+    "storybook_narration_desc": "شامل شدہ آڈیو کے ساتھ HTML اور JSON ڈاؤن لوڈز بناتا ہے۔ جگہ میسر ہونے پر اس ڈیوائس پر اختتامیہ اور بیانیہ کی ایک الگ بحالی نقل محفوظ کی جاتی ہے تاکہ رکی ہوئی برآمدات کو دوبارہ جاری رکھا جا سکے۔ غیر تبدیل شدہ سفر اپنا محفوظ شدہ اختتامیہ دوبارہ استعمال کرتے ہیں۔",
+    "storybook_included_label": "شامل:",
+    "storybook_badge_html_json": "آف لائن HTML + JSON",
+    "storybook_badge_tts": "شامل شدہ TTS آڈیو",
+    "storybook_badge_backup": "دوبارہ شروع ہونے والا بیک اپ",
+    "storybook_badge_print": "پرنٹ کے لیے تیار کہانی کتابچہ",
+    "storybook_badge_instant": "فوراً کھل جاتا ہے",
+    "storybook_preparing": "آپ کا کہانی کتابچہ تیار کیا جا رہا ہے…",
+    "storybook_stopping": "برآمد روکی جا رہی ہے… مکمل شدہ بیانیہ محفوظ رکھا جائے گا۔",
+    "storybook_stop_export": "برآمد روکیں",
+    "storybook_stopped": "برآمد روک دی گئی۔ مکمل شدہ بیانیہ آپ کی اگلی کوشش کے لیے محفوظ ہے۔",
+    "storybook_failed": "کہانی کتابچے کی برآمد مکمل نہیں ہو سکی۔",
+    "storybook_segments": "{total} میں سے {completed} حصے",
+    "storybook_progress_aria": "بیانیہ برآمد کی پیشرفت",
+    "storybook_progress_valuetext": "{total} میں سے {completed} حصے ({percent}%)"
   },
   "tour": {
     "skipped_unavailable": "چھوڑ دیا گیا، اس منظر میں دستیاب نہیں: {steps}",
@@ -27163,7 +27208,15 @@
   },
   "docbuilder": {
     "search_aria": "تلاش میں کتل",
-    "search_placeholder": "تلاش میں کتل…"
+    "search_placeholder": "تلاش میں کتل…",
+    "figure_legend_aria": "شکل کی وضاحت",
+    "remove_image_placeholder": "اس تصویر کی مقررہ جگہ کو ہٹائیں",
+    "image_placeholder": "تصویر کی مقررہ جگہ",
+    "drag_extracted_hint": "نکالی گئی تصویر یہاں گھسیٹیں، یا:",
+    "upload_image": "تصویر اپ لوڈ کریں",
+    "pick_extracted_aria": "اس دستاویز سے نکالی گئی تصویر منتخب کریں",
+    "pick_extracted": "نکالی گئی منتخب کریں",
+    "note_aria": "نوٹ"
   },
   "note_taking": {
     "template_label": "ناورع قالب",
@@ -44075,5 +44128,18 @@
     "sub_teacher": "مرتب باکسز پر مرحلہ وار عمل کریں، کوئی ایک ٹول لیں یا AlloBot کو اپنے لیے نقشہ تیار کرنے دیں۔",
     "switch_full": "مکمل ورک اسپیس پر جائیں",
     "title": "سبق کا نقشہ"
+  },
+  "submission_inbox": {
+    "student_drawing": "طالب علم کی ڈرائنگ",
+    "grading_error": "نمبر دینے میں خرابی",
+    "self_check_ungraded": "خود جانچ (بغیر نمبر)",
+    "not_scored": "نمبر نہیں دیے گئے",
+    "no_answer_submitted": "کوئی جواب جمع نہیں کروایا گیا",
+    "feedback_prefix": "تبصرہ:",
+    "found_in_source": "ماخذ میں ملا",
+    "role_swap": "کرداروں کا تبادلہ",
+    "highlights_and_notes": "نمایاں حصے اور نوٹس ({count})",
+    "drawing_attached": "[طالب علم کی ڈرائنگ منسلک]",
+    "voice_note_attached": "[صوتی نوٹ منسلک]"
   }
 }

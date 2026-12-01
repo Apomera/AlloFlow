@@ -11302,7 +11302,10 @@
     "workspace_erased_other_tab": "Cet espace de travail enregistré a été effacé dans un autre onglet. Votre écran actuel reste ouvert mais n'est plus enregistré.",
     "workspace_saved_without_large_media": "Espace de travail enregistré avec l'historique et les réglages ; les médias volumineux ou le brouillon du Créateur n'ont pas pu être stockés sur cet appareil.",
     "writing_block_gone": "Ce bloc ne figure plus dans l'aperçu — relancez la vérification.",
-    "mailbox_script_copied_with_key": "Copié ! Votre jeton d'administration privé est intégré dans le script et prérempli ci-dessous."
+    "mailbox_script_copied_with_key": "Copié ! Votre jeton d'administration privé est intégré dans le script et prérempli ci-dessous.",
+    "auto_captured_snapshots": "📸 Capture automatique de {count} aperçu(s) de matériel de manipulation",
+    "create_adapted_copy_first": "Créez une copie adaptée pour modifier la formulation d'un texte original.",
+    "citation_safe_retained": "L'ajustement a modifié une citation source ; la version originale préservant la citation a donc été conservée."
   },
   "word_sounds": {
     "voice_pack_ai_make": "Créer {label} avec une voix IA",
@@ -13612,7 +13615,22 @@
     "words_shown": "mots",
     "worksheet_building": "Préparation de la fiche d'activité…",
     "worksheet_downloaded": "{file} téléchargé. Ouvrez-le dans n'importe quel navigateur pour l'imprimer.",
-    "worksheet_failed": "La fiche d'activité n'a pas pu être préparée. Veuillez réessayer."
+    "worksheet_failed": "La fiche d'activité n'a pas pu être préparée. Veuillez réessayer.",
+    "image_error_badge": "⚠️ Erreur",
+    "difficulty_easy": "🟢 Facile",
+    "difficulty_medium": "🟡 Moyen",
+    "difficulty_hard": "🔴 Difficile",
+    "sounds_count": "{count} sons",
+    "move_earlier": "Déplacer plus tôt",
+    "move_later": "Déplacer plus tard",
+    "move_phoneme_earlier_aria": "Déplacer {phoneme} plus tôt",
+    "move_phoneme_later_aria": "Déplacer {phoneme} plus tard",
+    "bank_ipa_btn": "/ʃ/ API",
+    "bank_letters_btn": "Aa lettres",
+    "end_probe_title": "Terminer l'évaluation plus tôt ?",
+    "end_probe_message": "La progression actuelle de l'évaluation sera perdue.",
+    "continue_probe": "Continuer l'évaluation",
+    "end_probe": "Terminer l'évaluation"
   },
   "adventure": {
     "offline": {
@@ -14628,7 +14646,24 @@
       "your_cast_is_ready": "Votre distribution est prête."
     },
     "xp_boost_active": "Bonus XP {activeXpMultiplier}x",
-    "xp_to_go": "Encore {remaining} XP ({percent}%)"
+    "xp_to_go": "Encore {remaining} XP ({percent}%)",
+    "storybook_include_narration": "Inclure l'audio narré TTS",
+    "storybook_narration_on": "Narration ACTIVÉE",
+    "storybook_narration_desc": "Crée des téléchargements HTML et JSON avec audio intégré. Une copie de récupération distincte de l'épilogue et de la narration est enregistrée sur cet appareil lorsque l'espace le permet, afin de pouvoir reprendre les exportations interrompues. Les parcours inchangés réutilisent leur épilogue enregistré.",
+    "storybook_included_label": "Inclus :",
+    "storybook_badge_html_json": "HTML + JSON hors ligne",
+    "storybook_badge_tts": "Audio TTS intégré",
+    "storybook_badge_backup": "Sauvegarde reprenable",
+    "storybook_badge_print": "Livre d'histoires prêt à imprimer",
+    "storybook_badge_instant": "S'ouvre immédiatement",
+    "storybook_preparing": "Préparation de votre livre d'histoires…",
+    "storybook_stopping": "Arrêt de l'exportation… La narration terminée sera conservée.",
+    "storybook_stop_export": "Arrêter l'exportation",
+    "storybook_stopped": "Exportation arrêtée. La narration terminée est conservée pour votre prochain essai.",
+    "storybook_failed": "Impossible de terminer l'exportation du livre d'histoires.",
+    "storybook_segments": "{completed} sur {total} segments",
+    "storybook_progress_aria": "Progression de l'exportation de la narration",
+    "storybook_progress_valuetext": "{completed} sur {total} segments ({percent}%)"
   },
   "behavior_lens": {
     "title": "BehaviorLens",
@@ -31865,7 +31900,17 @@
     "delivery_interactive_html": "Exporter en HTML interactif",
     "delivery_printable_worksheet": "Exporter en fiche imprimable",
     "in_progress_short": "en cours",
-    "reused_short": "réutilisé"
+    "reused_short": "réutilisé",
+    "already_running": "Un Pack complet est déjà en cours d'exécution.",
+    "added_original_reading": "Texte original avec aides lexicales ajouté comme lecture principale.",
+    "planning_step": "Planification des ressources du Pack complet…",
+    "planning_toast": "Création d'un plan de Pack complet à examiner…",
+    "plan_ready_step": "Plan du Pack complet prêt à être examiné.",
+    "plan_ready_toast": "Plan du Pack complet prêt. Vérifiez les ressources et les paramètres avant de générer.",
+    "stopped_toast": "Génération du Pack complet arrêtée. Les ressources terminées ont été conservées.",
+    "plan_create_or_refresh": "Créez ou actualisez le plan du Pack complet avant de générer.",
+    "plan_keep_one": "Conservez au moins une ressource dans chaque plan de Pack complet avant de générer.",
+    "plan_older_generator": "Ce plan de Pack complet a été créé par un ancien générateur. Actualisez le plan avant de générer."
   },
   "udl_advice": {
     "title": "Stratégie CUA",
@@ -32940,7 +32985,15 @@
     "search_placeholder": "Rechercher des blocs…",
     "cat": {
       "recent": "Récents"
-    }
+    },
+    "figure_legend_aria": "Légende de la figure",
+    "remove_image_placeholder": "Supprimer cet emplacement d'image",
+    "image_placeholder": "Emplacement d'image",
+    "drag_extracted_hint": "Glissez une image extraite ici, ou :",
+    "upload_image": "Importer une image",
+    "pick_extracted_aria": "Choisir une image extraite de ce document",
+    "pick_extracted": "Choisir extraite",
+    "note_aria": "Remarque"
   },
   "note_taking": {
     "template_label": "Type de modèle",
@@ -52615,7 +52668,18 @@
       "value_matches_numeric_key_but_expected": "La valeur correspond au corrigé numérique, mais l'unité attendue est",
       "value_matches_numeric_key_but_the": "La valeur correspond au corrigé numérique, mais l'unité requise (",
       "view": "Voir"
-    }
+    },
+    "student_drawing": "Dessin de l'élève",
+    "grading_error": "Erreur de correction",
+    "self_check_ungraded": "Auto-vérification (non notée)",
+    "not_scored": "Non noté",
+    "no_answer_submitted": "Aucune réponse soumise",
+    "feedback_prefix": "Commentaires :",
+    "found_in_source": "Trouvé dans la source",
+    "role_swap": "Échange de rôles",
+    "highlights_and_notes": "Surlignements et notes ({count})",
+    "drawing_attached": "[Dessin de l'élève joint]",
+    "voice_note_attached": "[Note vocale jointe]"
   },
   "submit": {
     "panel_title": "Panneau de remise"

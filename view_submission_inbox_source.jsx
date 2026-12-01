@@ -1500,7 +1500,7 @@ function siAnnotationDrawSvgHtml(anno) {
     return (idx === 0 ? 'M' : 'L') + (Math.round((pt.x - bx) * 10) / 10) + ' ' + (Math.round((pt.y - by) * 10) / 10);
   }).join(' ');
   var stroke = /^#[0-9a-f]{3,8}$/i.test(String(anno.strokeHex || '')) ? anno.strokeHex : '#dc2626';
-  return '<svg role="img" aria-label="Student drawing" viewBox="0 0 ' + bw + ' ' + bh + '" style="display:block;max-width:100%;max-height:160px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;margin-top:4px;"><path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return '<svg role="img" aria-label="' + String(_alloS2T('submission_inbox.student_drawing', 'Student drawing')).replace(/"/g, '&quot;') + '" viewBox="0 0 ' + bw + ' ' + bh + '" style="display:block;max-width:100%;max-height:160px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;margin-top:4px;"><path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
 function siResolveFeedbackLocale(row, payload) {
@@ -1553,7 +1553,7 @@ function siBuildStudentFeedbackBody(row, rowGrades, summary, escHtml, wrapMain, 
   var avgText = avgVal !== null ? (avgVal + '/100') : '—';
   var renderScoreBadge = function (g, isSelfCheck) {
     if (g && g.status === 'error') {
-      return '<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:#fee2e2;color:#991b1b;font-weight:700;font-size:12px;">Grading error</span>';
+      return '<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:#fee2e2;color:#991b1b;font-weight:700;font-size:12px;">' + escHtml(_alloS2T('submission_inbox.grading_error', 'Grading error')) + '</span>';
     }
     if (g && typeof g.score === 'number' && Number.isFinite(g.score)) {
       var badgeBg = g.score >= 85 ? '#dcfce7' : (g.score >= 60 ? '#fef3c7' : '#ffe4e6');
@@ -1561,9 +1561,9 @@ function siBuildStudentFeedbackBody(row, rowGrades, summary, escHtml, wrapMain, 
       return '<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:' + badgeBg + ';color:' + badgeFg + ';font-weight:700;font-size:12px;">' + escHtml(g.score + '/100') + (g.status ? ' · ' + escHtml(g.status) : '') + '</span>';
     }
     if (isSelfCheck) {
-      return '<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:#e0f2fe;color:#075985;font-weight:600;font-size:12px;">Self-check (ungraded)</span>';
+      return '<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:#e0f2fe;color:#075985;font-weight:600;font-size:12px;">' + escHtml(_alloS2T('submission_inbox.self_check_ungraded', 'Self-check (ungraded)')) + '</span>';
     }
-    return '<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-weight:600;font-size:12px;">Not scored</span>';
+    return '<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-weight:600;font-size:12px;">' + escHtml(_alloS2T('submission_inbox.not_scored', 'Not scored')) + '</span>';
   };
   var responseCards = entries.map(function (entry) {
     var g = gradesMap[entry.key];
@@ -1574,9 +1574,9 @@ function siBuildStudentFeedbackBody(row, rowGrades, summary, escHtml, wrapMain, 
       + scoreBadge
       + '</div>'
       + '<div style="background:#f8fafc;border-left:3px solid #94a3b8;padding:8px 10px;border-radius:4px;color:#1e293b;white-space:pre-wrap;overflow-wrap:anywhere;">'
-      + (entry.answered ? escHtml(entry.displayValue) : '<em>No answer submitted</em>')
+      + (entry.answered ? escHtml(entry.displayValue) : '<em>' + escHtml(_alloS2T('submission_inbox.no_answer_submitted', 'No answer submitted')) + '</em>')
       + '</div>'
-      + (g && g.feedback ? '<p style="margin:8px 0 0;color:#334155;font-size:0.92em;"><strong>Feedback:</strong> ' + escHtml(g.feedback) + '</p>' : '')
+      + (g && g.feedback ? '<p style="margin:8px 0 0;color:#334155;font-size:0.92em;"><strong>' + escHtml(_alloS2T('submission_inbox.feedback_prefix', 'Feedback:')) + '</strong> ' + escHtml(g.feedback) + '</p>' : '')
       + '</article>';
   }).join('');
   var extraCards = roleSwaps.map(function (rs) {
@@ -1586,16 +1586,16 @@ function siBuildStudentFeedbackBody(row, rowGrades, summary, escHtml, wrapMain, 
         + '<strong>' + escHtml(e.question) + '</strong>'
         + (e.speaker ? ' <span style="color:#475569;font-size:0.88em;">(' + escHtml(e.speaker) + ')</span>' : '')
         + '<div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px;">' + escHtml(e.answer) + '</div>'
-        + (e.evidence ? '<blockquote style="margin:4px 0 0;padding:2px 8px;border-left:3px solid #a5b4fc;color:#334155;font-style:italic;">' + escHtml(e.evidence) + (e.evidenceInSource ? ' &#10003; Found in source' : '') + '</blockquote>' : '')
+        + (e.evidence ? '<blockquote style="margin:4px 0 0;padding:2px 8px;border-left:3px solid #a5b4fc;color:#334155;font-style:italic;">' + escHtml(e.evidence) + (e.evidenceInSource ? ' &#10003; ' + escHtml(_alloS2T('submission_inbox.found_in_source', 'Found in source')) : '') + '</blockquote>' : '')
         + '</div>';
     }).join('');
     return '<article class="card" style="border:1px solid #c7d2fe;border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#ffffff;break-inside:avoid;">'
       + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;">'
-      + '<div style="font-weight:700;color:#312e81;">' + escHtml(rs.title) + ' <span style="color:#475569;font-weight:600;font-size:0.9em;">(Role Swap)</span></div>'
+      + '<div style="font-weight:700;color:#312e81;">' + escHtml(rs.title) + ' <span style="color:#475569;font-weight:600;font-size:0.9em;">(' + escHtml(_alloS2T('submission_inbox.role_swap', 'Role Swap')) + ')</span></div>'
       + renderScoreBadge(g, false)
       + '</div>'
       + bodyHtml
-      + (g && g.feedback ? '<p style="margin:8px 0 0;color:#334155;font-size:0.92em;"><strong>Feedback:</strong> ' + escHtml(g.feedback) + '</p>' : '')
+      + (g && g.feedback ? '<p style="margin:8px 0 0;color:#334155;font-size:0.92em;"><strong>' + escHtml(_alloS2T('submission_inbox.feedback_prefix', 'Feedback:')) + '</strong> ' + escHtml(g.feedback) + '</p>' : '')
       + '</article>';
   }).concat(stories.map(function (st) {
     var g = gradesMap[st.key];
@@ -1607,22 +1607,22 @@ function siBuildStudentFeedbackBody(row, rowGrades, summary, escHtml, wrapMain, 
       + '<div style="background:#f8fafc;border-left:3px solid #94a3b8;padding:8px 10px;border-radius:4px;color:#1e293b;white-space:pre-wrap;overflow-wrap:anywhere;">'
       + escHtml(st.text)
       + '</div>'
-      + (g && g.feedback ? '<p style="margin:8px 0 0;color:#334155;font-size:0.92em;"><strong>Feedback:</strong> ' + escHtml(g.feedback) + '</p>' : '')
+      + (g && g.feedback ? '<p style="margin:8px 0 0;color:#334155;font-size:0.92em;"><strong>' + escHtml(_alloS2T('submission_inbox.feedback_prefix', 'Feedback:')) + '</strong> ' + escHtml(g.feedback) + '</p>' : '')
       + '</article>';
   })).join('');
   var annoSection = annos.length ? (
     '<section style="margin-top:20px;">'
-    + '<h2 style="font-size:1.05rem;color:#0f172a;margin:0 0 10px;">Highlights &amp; Notes (' + escHtml(annos.length) + ')</h2>'
+    + '<h2 style="font-size:1.05rem;color:#0f172a;margin:0 0 10px;">' + escHtml(_alloS2T('submission_inbox.highlights_and_notes', 'Highlights & Notes ({count})', { count: annos.length })) + '</h2>'
     + annos.map(function (a) {
         var drawSvg = a.type === 'draw' ? siAnnotationDrawSvgHtml(a) : '';
         var safeDrawUrl = (a.type === 'draw' && !drawSvg && typeof a.dataUrl === 'string' && /^data:image\/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(a.dataUrl.trim())) ? a.dataUrl.trim() : '';
         var safeAudioUrl = (a.type === 'voice' && typeof a.audioSrc === 'string' && /^data:audio\/[a-z0-9.+-]+(?:;[a-z0-9.+-]+=[^;,]+)*;base64,[A-Za-z0-9+/=\s]+$/i.test(a.audioSrc.trim())) ? a.audioSrc.trim().replace(/\s+/g, '') : '';
         var extra = a.type === 'draw'
-          ? (drawSvg || (safeDrawUrl ? '<img src="' + escHtml(safeDrawUrl) + '" alt="Student drawing" style="display:block;max-width:100%;max-height:160px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;margin-top:4px;"/>' : '<div style="font-size:0.85em;color:#475569;">[Student drawing attached]</div>'))
+          ? (drawSvg || (safeDrawUrl ? '<img src="' + escHtml(safeDrawUrl) + '" alt="' + escHtml(_alloS2T('submission_inbox.student_drawing', 'Student drawing')) + '" style="display:block;max-width:100%;max-height:160px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;margin-top:4px;"/>' : '<div style="font-size:0.85em;color:#475569;">' + escHtml(_alloS2T('submission_inbox.drawing_attached', '[Student drawing attached]')) + '</div>'))
           : (a.type === 'voice'
             ? (safeAudioUrl
-              ? '<div style="font-size:0.85em;color:#475569;">[Voice note attached]<audio controls preload="metadata" src="' + escHtml(safeAudioUrl) + '" style="display:block;width:100%;max-width:320px;height:32px;margin-top:4px;"></audio></div>'
-              : '<div style="font-size:0.85em;color:#475569;">[Voice note attached]</div>')
+              ? '<div style="font-size:0.85em;color:#475569;">' + escHtml(_alloS2T('submission_inbox.voice_note_attached', '[Voice note attached]')) + '<audio controls preload="metadata" src="' + escHtml(safeAudioUrl) + '" style="display:block;width:100%;max-width:320px;height:32px;margin-top:4px;"></audio></div>'
+              : '<div style="font-size:0.85em;color:#475569;">' + escHtml(_alloS2T('submission_inbox.voice_note_attached', '[Voice note attached]')) + '</div>')
             : '');
         return '<div class="card" style="border:1px solid #e2e8f0;border-left:4px solid #f59e0b;border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fffbeb;break-inside:avoid;">'
           + (a.quote ? '<div style="font-size:0.9em;color:#475569;margin-bottom:4px;">&ldquo;' + escHtml(a.quote) + '&rdquo;</div>' : '')

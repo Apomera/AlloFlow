@@ -9549,7 +9549,22 @@
     "trace_tip_start_dot": "Bắt đầu từ chấm xanh lá!",
     "trace_tip_start_dot_1": "Bắt đầu từ chấm xanh số 1!",
     "trace_tip_stay_on_lines": "Cố gắng tô theo đúng đường nét nhé!",
-    "trace_tip_whole_letter": "Hãy tô trọn vẹn cả chữ cái nhé!"
+    "trace_tip_whole_letter": "Hãy tô trọn vẹn cả chữ cái nhé!",
+    "image_error_badge": "⚠️ Lỗi",
+    "difficulty_easy": "🟢 Dễ",
+    "difficulty_medium": "🟡 Trung bình",
+    "difficulty_hard": "🔴 Khó",
+    "sounds_count": "{count} âm",
+    "move_earlier": "Chuyển lên trước",
+    "move_later": "Chuyển ra sau",
+    "move_phoneme_earlier_aria": "Chuyển âm {phoneme} lên trước",
+    "move_phoneme_later_aria": "Chuyển âm {phoneme} ra sau",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Chữ cái Aa",
+    "end_probe_title": "Kết thúc bài kiểm tra sớm?",
+    "end_probe_message": "Tiến độ của bài kiểm tra hiện tại sẽ bị mất.",
+    "continue_probe": "Tiếp tục kiểm tra",
+    "end_probe": "Kết thúc kiểm tra"
   },
   "common": {
     "audio_device_voice_no_file": "Giọng của thiết bị đọc to được nhưng không thể lưu thành tệp. Để tải âm thanh xuống, hãy chọn giọng đám mây hoặc giọng cục bộ trong phần cài đặt người dẫn truyện.",
@@ -11535,7 +11550,10 @@
     "workspace_erased_other_tab": "Không gian làm việc đã lưu này đã bị xóa ở thẻ khác. Màn hình hiện tại của bạn vẫn mở nhưng không còn được lưu nữa.",
     "workspace_saved_without_large_media": "Đã lưu không gian làm việc gồm lịch sử và cài đặt; tệp phương tiện lớn hoặc bản nháp Trình tạo không đủ chỗ trên thiết bị này.",
     "writing_block_gone": "Khối đó không còn trong bản xem trước — hãy chạy lại kiểm tra.",
-    "mailbox_script_copied_with_key": "Đã sao chép! Mã thông báo quản trị riêng tư của bạn đã được nhúng vào tập lệnh và điền sẵn bên dưới."
+    "mailbox_script_copied_with_key": "Đã sao chép! Mã thông báo quản trị riêng tư của bạn đã được nhúng vào tập lệnh và điền sẵn bên dưới.",
+    "auto_captured_snapshots": "📸 Đã tự động chụp {count} ảnh học cụ trực quan",
+    "create_adapted_copy_first": "Hãy tạo bản sao điều chỉnh trước khi thay đổi câu chữ của bản gốc.",
+    "citation_safe_retained": "Thao tác điều chỉnh đã làm thay đổi trích dẫn nguồn, nên bản gốc an toàn về trích dẫn đã được giữ lại."
   },
   "large_file": {
     "modal_title": "Nhập tệp âm thanh lớn",
@@ -18138,7 +18156,17 @@
     "delivery_interactive_html": "Xuất HTML Tương tác",
     "delivery_printable_worksheet": "Xuất Phiếu bài tập In được",
     "in_progress_short": "đang thực hiện",
-    "reused_short": "dùng lại"
+    "reused_short": "dùng lại",
+    "already_running": "Một Gói Đầy Đủ đang chạy rồi.",
+    "added_original_reading": "Đã thêm văn bản gốc có hỗ trợ từ vựng làm bài đọc chính.",
+    "planning_step": "Đang lập kế hoạch tài nguyên cho Gói Đầy Đủ…",
+    "planning_toast": "Đang xây dựng kế hoạch Gói Đầy Đủ để xem lại…",
+    "plan_ready_step": "Kế hoạch Gói Đầy Đủ đã sẵn sàng để xem lại.",
+    "plan_ready_toast": "Kế hoạch Gói Đầy Đủ đã sẵn sàng. Hãy xem lại tài nguyên và cài đặt trước khi tạo.",
+    "stopped_toast": "Đã dừng tạo Gói Đầy Đủ. Các tài nguyên hoàn thành đã được giữ lại.",
+    "plan_create_or_refresh": "Hãy tạo hoặc làm mới kế hoạch Gói Đầy Đủ trước khi tạo.",
+    "plan_keep_one": "Hãy giữ ít nhất một tài nguyên trong mỗi kế hoạch Gói Đầy Đủ trước khi tạo.",
+    "plan_older_generator": "Kế hoạch Gói Đầy Đủ này được tạo bằng trình tạo cũ hơn. Hãy làm mới kế hoạch trước khi tạo."
   },
   "faq": {
     "title": "Trình tạo FAQ",
@@ -24240,7 +24268,24 @@
       "your_cast_is_ready": "Dàn nhân vật của bạn đã sẵn sàng."
     },
     "xp_boost_active": "Tăng XP {activeXpMultiplier}x",
-    "xp_to_go": "Còn {remaining} XP ({percent}%)"
+    "xp_to_go": "Còn {remaining} XP ({percent}%)",
+    "storybook_include_narration": "Bao gồm âm thanh đọc TTS",
+    "storybook_narration_on": "Đang BẬT giọng đọc",
+    "storybook_narration_desc": "Tạo tệp tải xuống HTML và JSON có nhúng âm thanh. Một bản sao dự phòng riêng cho phần kết và giọng đọc sẽ được lưu trên thiết bị này khi còn dung lượng, giúp tiếp tục quá trình xuất nếu bị gián đoạn. Các hành trình không thay đổi sẽ dùng lại phần kết đã lưu.",
+    "storybook_included_label": "Bao gồm:",
+    "storybook_badge_html_json": "HTML + JSON ngoại tuyến",
+    "storybook_badge_tts": "Âm thanh TTS nhúng sẵn",
+    "storybook_badge_backup": "Bản sao lưu có thể tiếp tục",
+    "storybook_badge_print": "Sách truyện sẵn sàng in",
+    "storybook_badge_instant": "Mở ngay lập tức",
+    "storybook_preparing": "Đang chuẩn bị Sách truyện của bạn…",
+    "storybook_stopping": "Đang dừng xuất… Phần giọng đọc đã hoàn thành sẽ được giữ lại.",
+    "storybook_stop_export": "Dừng xuất",
+    "storybook_stopped": "Đã dừng xuất. Phần giọng đọc đã hoàn thành được giữ lại cho lần thử tiếp theo.",
+    "storybook_failed": "Không thể hoàn tất việc xuất Sách truyện.",
+    "storybook_segments": "{completed} / {total} đoạn",
+    "storybook_progress_aria": "Tiến độ xuất giọng đọc",
+    "storybook_progress_valuetext": "{completed} / {total} đoạn ({percent}%)"
   },
   "grades": {
     "k": "Mẫu giáo",
@@ -29941,7 +29986,15 @@
     "search_placeholder": "Tìm kiếm khối…",
     "cat": {
       "recent": "Gần đây"
-    }
+    },
+    "figure_legend_aria": "Chú thích hình",
+    "remove_image_placeholder": "Xóa khung giữ chỗ hình ảnh này",
+    "image_placeholder": "Khung giữ chỗ hình ảnh",
+    "drag_extracted_hint": "Kéo hình ảnh đã trích xuất vào đây, hoặc:",
+    "upload_image": "Tải ảnh lên",
+    "pick_extracted_aria": "Chọn hình ảnh đã trích xuất từ tài liệu này",
+    "pick_extracted": "Chọn ảnh đã trích xuất",
+    "note_aria": "Ghi chú"
   },
   "note_taking": {
     "template_label": "Loại mẫu",
@@ -48108,7 +48161,18 @@
       "value_matches_numeric_key_but_expected": "Giá trị khớp đáp án số, nhưng đơn vị dự kiến",
       "value_matches_numeric_key_but_the": "Giá trị khớp đáp án số, nhưng đơn vị bắt buộc (",
       "view": "Xem"
-    }
+    },
+    "student_drawing": "Hình vẽ của học sinh",
+    "grading_error": "Lỗi chấm điểm",
+    "self_check_ungraded": "Tự kiểm tra (chưa chấm điểm)",
+    "not_scored": "Chưa tính điểm",
+    "no_answer_submitted": "Chưa nộp câu trả lời",
+    "feedback_prefix": "Nhận xét:",
+    "found_in_source": "Tìm thấy trong văn bản nguồn",
+    "role_swap": "Đổi vai",
+    "highlights_and_notes": "Đánh dấu & Ghi chú ({count})",
+    "drawing_attached": "[Đã đính kèm hình vẽ của học sinh]",
+    "voice_note_attached": "[Đã đính kèm ghi chú giọng nói]"
   },
   "submit": {
     "panel_title": "Bảng Nộp bài"

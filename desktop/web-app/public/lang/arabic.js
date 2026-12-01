@@ -11886,7 +11886,10 @@
     "workspace_erased_other_tab": "تم مسح مساحة العمل المحفوظة هذه في تبويب آخر. تبقى شاشتك الحالية مفتوحة لكنها لم تعد محفوظة.",
     "workspace_saved_without_large_media": "تم حفظ مساحة العمل كسجل وإعدادات؛ تعذّر استيعاب الوسائط الكبيرة أو مسودة المنشئ على هذا الجهاز.",
     "writing_block_gone": "لم تعد تلك الفقرة موجودة في المعاينة — أعد تشغيل الفحص.",
-    "mailbox_script_copied_with_key": "تم النسخ! رمز المشرف الخاص بك مضمّن في النص البرمجي ومُعبّأ مسبقًا أدناه."
+    "mailbox_script_copied_with_key": "تم النسخ! رمز المشرف الخاص بك مضمّن في النص البرمجي ومُعبّأ مسبقًا أدناه.",
+    "auto_captured_snapshots": "📸 تم التقاط {count} لقطة/لقطات للوسائل التعليمية تلقائيًا",
+    "create_adapted_copy_first": "أنشئ نسخة مكيّفة لتغيير صياغة نص أصلي.",
+    "citation_safe_retained": "غيّر التعديل اقتباسًا من المصدر، لذا تم الاحتفاظ بالنسخة الأصلية التي تحافظ على الاقتباس."
   },
   "process": {
     "source_missing": "يُرجى تقديم نص المصدر أولًا.",
@@ -12228,7 +12231,17 @@
     "delivery_interactive_html": "تصدير HTML تفاعلي",
     "delivery_printable_worksheet": "تصدير ورقة عمل للطباعة",
     "in_progress_short": "قيد التنفيذ",
-    "reused_short": "مُعاد استخدامه"
+    "reused_short": "مُعاد استخدامه",
+    "already_running": "هناك حزمة كاملة قيد التشغيل بالفعل.",
+    "added_original_reading": "تمت إضافة النص الأصلي مع دعم المفردات بوصفه القراءة الرئيسية.",
+    "planning_step": "جارٍ تخطيط موارد الحزمة الكاملة…",
+    "planning_toast": "جارٍ إعداد خطة الحزمة الكاملة للمراجعة…",
+    "plan_ready_step": "خطة الحزمة الكاملة جاهزة للمراجعة.",
+    "plan_ready_toast": "خطة الحزمة الكاملة جاهزة. راجع الموارد والإعدادات قبل الإنشاء.",
+    "stopped_toast": "تم إيقاف إنشاء الحزمة الكاملة. جرى الاحتفاظ بالموارد المكتملة.",
+    "plan_create_or_refresh": "أنشئ خطة الحزمة الكاملة أو حدّثها قبل الإنشاء.",
+    "plan_keep_one": "أبقِ موردًا واحدًا على الأقل في كل خطة حزمة كاملة قبل الإنشاء.",
+    "plan_older_generator": "أُنشئت خطة الحزمة الكاملة هذه بمولّد أقدم. حدّث الخطة قبل الإنشاء."
   },
   "wizard": {
     "title": "البداية السريعة",
@@ -23506,7 +23519,22 @@
     "trace_tip_start_dot": "ابدأ من النقطة الخضراء!",
     "trace_tip_start_dot_1": "ابدأ من النقطة الخضراء 1!",
     "trace_tip_stay_on_lines": "حاول البقاء على الخطوط!",
-    "trace_tip_whole_letter": "تتبّع الحرف بالكامل!"
+    "trace_tip_whole_letter": "تتبّع الحرف بالكامل!",
+    "image_error_badge": "⚠️ خطأ",
+    "difficulty_easy": "🟢 سهل",
+    "difficulty_medium": "🟡 متوسط",
+    "difficulty_hard": "🔴 صعب",
+    "sounds_count": "{count} أصوات",
+    "move_earlier": "نقل للأمام",
+    "move_later": "نقل للخلف",
+    "move_phoneme_earlier_aria": "نقل {phoneme} للأمام",
+    "move_phoneme_later_aria": "نقل {phoneme} للخلف",
+    "bank_ipa_btn": "/ʃ/ أصد",
+    "bank_letters_btn": "Aa حروف",
+    "end_probe_title": "إنهاء الاختبار السريع مبكرًا؟",
+    "end_probe_message": "سيُفقد التقدّم الحالي في الاختبار.",
+    "continue_probe": "متابعة الاختبار",
+    "end_probe": "إنهاء الاختبار"
   },
   "escape_room": {
     "save_config": "حفظ الإعدادات",
@@ -24771,7 +24799,24 @@
       "your_cast_is_ready": "شخصياتك جاهزة."
     },
     "xp_boost_active": "تعزيز XP بمقدار {activeXpMultiplier}x",
-    "xp_to_go": "يتبقى {remaining} XP ({percent}%)"
+    "xp_to_go": "يتبقى {remaining} XP ({percent}%)",
+    "storybook_include_narration": "تضمين السرد الصوتي TTS",
+    "storybook_narration_on": "السرد مفعّل",
+    "storybook_narration_desc": "ينشئ ملفات تنزيل HTML وJSON مع صوت مدمج. تُحفظ نسخة استرداد منفصلة للخاتمة والسرد على هذا الجهاز عند توفر المساحة، حتى يمكن استئناف عمليات التصدير المتوقفة. وتعيد المسارات غير المعدّلة استخدام خاتمتها المحفوظة.",
+    "storybook_included_label": "المشمول:",
+    "storybook_badge_html_json": "HTML + JSON دون اتصال",
+    "storybook_badge_tts": "صوت TTS مدمج",
+    "storybook_badge_backup": "نسخة احتياطية قابلة للاستئناف",
+    "storybook_badge_print": "كتاب قصص جاهز للطباعة",
+    "storybook_badge_instant": "يُفتح فورًا",
+    "storybook_preparing": "جارٍ تجهيز كتاب القصص…",
+    "storybook_stopping": "جارٍ إيقاف التصدير… سيتم الاحتفاظ بالسرد المكتمل.",
+    "storybook_stop_export": "إيقاف التصدير",
+    "storybook_stopped": "توقّف التصدير. تم الاحتفاظ بالسرد المكتمل لمحاولتك التالية.",
+    "storybook_failed": "تعذّر إكمال تصدير كتاب القصص.",
+    "storybook_segments": "{completed} من {total} مقاطع",
+    "storybook_progress_aria": "تقدّم تصدير السرد الصوتي",
+    "storybook_progress_valuetext": "{completed} من {total} مقاطع ({percent}%)"
   },
   "tour": {
     "skipped_unavailable": "تم التخطي، غير متاح في هذا العرض: {steps}",
@@ -29980,7 +30025,15 @@
     "search_placeholder": "بحث في الكتل…",
     "cat": {
       "recent": "الأخيرة"
-    }
+    },
+    "figure_legend_aria": "تسمية الشكل",
+    "remove_image_placeholder": "إزالة عنصر نائب الصورة هذا",
+    "image_placeholder": "عنصر نائب للصورة",
+    "drag_extracted_hint": "اسحب صورة مستخرجة إلى هنا، أو:",
+    "upload_image": "رفع صورة",
+    "pick_extracted_aria": "اختيار صورة مستخرجة من هذا المستند",
+    "pick_extracted": "اختر مستخرجة",
+    "note_aria": "ملاحظة"
   },
   "note_taking": {
     "template_label": "نوع القالب",
@@ -48105,7 +48158,18 @@
       "value_matches_numeric_key_but_expected": "القيمة تطابق المفتاح العددي، لكن الوحدة المتوقعة",
       "value_matches_numeric_key_but_the": "القيمة تطابق المفتاح العددي، لكن الوحدة المطلوبة (",
       "view": "عرض"
-    }
+    },
+    "student_drawing": "رسم الطالب",
+    "grading_error": "خطأ في التصحيح",
+    "self_check_ungraded": "تحقق ذاتي (دون درجة)",
+    "not_scored": "غير مقيّم",
+    "no_answer_submitted": "لم تُرسل إجابة",
+    "feedback_prefix": "ملاحظات التغذية الراجعة:",
+    "found_in_source": "وُجد في المصدر",
+    "role_swap": "تبادل الأدوار",
+    "highlights_and_notes": "التمييزات والملاحظات ({count})",
+    "drawing_attached": "[تم إرفاق رسم الطالب]",
+    "voice_note_attached": "[تم إرفاق ملاحظة صوتية]"
   },
   "submit": {
     "panel_title": "لوحة التسليم"

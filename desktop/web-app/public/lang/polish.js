@@ -8980,7 +8980,22 @@
     "take_home_player_sentence_match_cleared": "Wszystkie pola są znów puste.",
     "take_home_player_sentence_match_placed": "Słowo {word} znajduje się w polu {n}.",
     "take_home_player_sentence_match_removed": "Usunięto słowo {word} z pola {n}.",
-    "take_home_player_spelling_bee_clear": "Wyczyść"
+    "take_home_player_spelling_bee_clear": "Wyczyść",
+    "image_error_badge": "⚠️ Błąd",
+    "difficulty_easy": "🟢 Łatwy",
+    "difficulty_medium": "🟡 Średni",
+    "difficulty_hard": "🔴 Trudny",
+    "sounds_count": "Dźwięki: {count}",
+    "move_earlier": "Przesuń wcześniej",
+    "move_later": "Przesuń później",
+    "move_phoneme_earlier_aria": "Przesuń {phoneme} wcześniej",
+    "move_phoneme_later_aria": "Przesuń {phoneme} później",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa litery",
+    "end_probe_title": "Zakończyć sprawdzian wcześniej?",
+    "end_probe_message": "Bieżący postęp sprawdzianu zostanie utracony.",
+    "continue_probe": "Kontynuuj sprawdzian",
+    "end_probe": "Zakończ sprawdzian"
   },
   "common": {
     "audio_device_voice_no_file": "Głos urządzenia czyta na głos, ale nie da się go zapisać jako pliku. Aby pobrać dźwięk, wybierz głos w chmurze lub głos lokalny w ustawieniach narratora.",
@@ -10888,7 +10903,10 @@
     "workspace_erased_other_tab": "Ten zapisany obszar roboczy został usunięty w innej karcie. Bieżący ekran pozostaje otwarty, ale nie jest już zapisywany.",
     "workspace_saved_without_large_media": "Obszar roboczy zapisano z historią i ustawieniami; duże multimedia lub szkic Kreatora nie zmieściły się na tym urządzeniu.",
     "writing_block_gone": "Ten blok nie znajduje się już w podglądzie — uruchom sprawdzanie ponownie.",
-    "mailbox_script_copied_with_key": "Skopiowano! Twój prywatny token administratora został umieszczony w skrypcie i wstępnie wpisany poniżej."
+    "mailbox_script_copied_with_key": "Skopiowano! Twój prywatny token administratora został umieszczony w skrypcie i wstępnie wpisany poniżej.",
+    "auto_captured_snapshots": "📸 Automatycznie zapisano {count} zrzut(ów) pomocy dydaktycznych",
+    "create_adapted_copy_first": "Utwórz kopię dostosowaną, aby zmienić treść oryginału.",
+    "citation_safe_retained": "Dostosowanie zmieniło cytat ze źródła, więc zachowano oryginalną wersję z nienaruszonym cytatem."
   },
   "large_file": {
     "modal_title": "Importuj duży plik audio",
@@ -16407,7 +16425,17 @@
     "time_and_usage": "Czas i wykorzystanie AI",
     "troubleshooting": "Rozwiązywanie problemów",
     "troubleshooting_help": "Szczegóły techniczne do analizy problemu. Te raporty opisują proces generowania, a nie Twoje materiały dydaktyczne.",
-    "usage_help": "Wyłącznie szacunki. Żądania AI oznaczają nakład pracy potrzebny do utworzenia materiałów; nie stanowią wyceny."
+    "usage_help": "Wyłącznie szacunki. Żądania AI oznaczają nakład pracy potrzebny do utworzenia materiałów; nie stanowią wyceny.",
+    "already_running": "Pełny pakiet jest już uruchamiany.",
+    "added_original_reading": "Dodano oryginał ze wsparciem słownictwa jako główną lekturę.",
+    "planning_step": "Planowanie zasobów Pełnego pakietu…",
+    "planning_toast": "Tworzenie planu Pełnego pakietu do sprawdzenia…",
+    "plan_ready_step": "Plan Pełnego pakietu gotowy do sprawdzenia.",
+    "plan_ready_toast": "Plan Pełnego pakietu gotowy. Sprawdź zasoby i ustawienia przed wygenerowaniem.",
+    "stopped_toast": "Generowanie Pełnego pakietu zatrzymane. Ukończone zasoby zostały zachowane.",
+    "plan_create_or_refresh": "Utwórz lub odśwież plan Pełnego pakietu przed wygenerowaniem.",
+    "plan_keep_one": "Zachowaj co najmniej jeden zasób w każdym planie Pełnego pakietu przed wygenerowaniem.",
+    "plan_older_generator": "Ten plan Pełnego pakietu został utworzony przez starszy generator. Odśwież plan przed wygenerowaniem."
   },
   "faq": {
     "title": "Generator FAQ",
@@ -23062,7 +23090,24 @@
     "protagonist_age_older_adult": "Starszy dorosły",
     "protagonist_age_teen": "Nastolatek",
     "protagonist_age_young_adult": "Młody dorosły",
-    "wait_for_class_vote": "Gdy nauczyciel otworzy głosowanie klasy, możesz tutaj dokonać wyboru."
+    "wait_for_class_vote": "Gdy nauczyciel otworzy głosowanie klasy, możesz tutaj dokonać wyboru.",
+    "storybook_include_narration": "Dołącz dźwięk narracji TTS",
+    "storybook_narration_on": "Narracja WŁĄCZONA",
+    "storybook_narration_desc": "Tworzy pliki HTML i JSON do pobrania z wbudowanym dźwiękiem. Gdy pozwala na to miejsce, na tym urządzeniu zapisywana jest osobna kopia odzyskiwania epilogu i narracji, aby można było wznowić przerwane eksporty. Niezmienione ścieżki ponownie wykorzystują zapisany epilog.",
+    "storybook_included_label": "W zestawie:",
+    "storybook_badge_html_json": "HTML + JSON offline",
+    "storybook_badge_tts": "Wbudowany dźwięk TTS",
+    "storybook_badge_backup": "Kopia z możliwością wznowienia",
+    "storybook_badge_print": "Książeczka gotowa do druku",
+    "storybook_badge_instant": "Otwiera się od razu",
+    "storybook_preparing": "Przygotowywanie książeczki…",
+    "storybook_stopping": "Zatrzymywanie eksportu… Ukończona narracja zostanie zachowana.",
+    "storybook_stop_export": "Zatrzymaj eksport",
+    "storybook_stopped": "Eksport zatrzymany. Ukończona narracja została zachowana do następnej próby.",
+    "storybook_failed": "Nie udało się ukończyć eksportu książeczki.",
+    "storybook_segments": "{completed} z {total} segmentów",
+    "storybook_progress_aria": "Postęp eksportu narracji",
+    "storybook_progress_valuetext": "{completed} z {total} segmentów ({percent}%)"
   },
   "grades": {
     "k": "Zerówka",
@@ -28457,7 +28502,15 @@
   },
   "docbuilder": {
     "search_aria": "Wyszukaj bloki",
-    "search_placeholder": "Wyszukaj bloki…"
+    "search_placeholder": "Wyszukaj bloki…",
+    "figure_legend_aria": "Podpis rysunku",
+    "remove_image_placeholder": "Usuń to miejsce na obraz",
+    "image_placeholder": "Miejsce na obraz",
+    "drag_extracted_hint": "Przeciągnij tutaj wyodrębniony obraz lub:",
+    "upload_image": "Prześlij obraz",
+    "pick_extracted_aria": "Wybierz wyodrębniony obraz z tego dokumentu",
+    "pick_extracted": "Wybierz wyodrębniony",
+    "note_aria": "Notatka"
   },
   "note_taking": {
     "template_label": "Typ szablonu",
@@ -44087,5 +44140,18 @@
     "sub_teacher": "Idź krok po kroku przez uporządkowane pola, wybierz jedno narzędzie lub pozwól AlloBotowi przygotować mapę za Ciebie.",
     "switch_full": "Przełącz na pełny obszar roboczy",
     "title": "Mapa lekcji"
+  },
+  "submission_inbox": {
+    "student_drawing": "Rysunek ucznia",
+    "grading_error": "Błąd oceniania",
+    "self_check_ungraded": "Samosprawdzenie (bez oceny)",
+    "not_scored": "Nieocenione",
+    "no_answer_submitted": "Brak przesłanej odpowiedzi",
+    "feedback_prefix": "Informacja zwrotna:",
+    "found_in_source": "Znaleziono w źródle",
+    "role_swap": "Zamiana ról",
+    "highlights_and_notes": "Zaznaczenia i notatki ({count})",
+    "drawing_attached": "[Załączono rysunek ucznia]",
+    "voice_note_attached": "[Załączono notatkę głosową]"
   }
 }

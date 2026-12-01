@@ -11237,7 +11237,17 @@
     "delivery_interactive_html": "Dhoofi HTML Isdhexgal ah",
     "delivery_printable_worksheet": "Dhoofi Warqad Shaqo oo La Daabaco",
     "in_progress_short": "socda",
-    "reused_short": "dib loo adeegsaday"
+    "reused_short": "dib loo adeegsaday",
+    "already_running": "Xirmo Dhammaystiran ayaa durba socota.",
+    "added_original_reading": "Waxaa lagu daray qoraalkii asalka ahaa ee leh taageerada erayada isagoo ah akhrinta ugu muhiimsan.",
+    "planning_step": "Waxaa la qorsheynayaa agabka Xirmada Dhammaystiran…",
+    "planning_toast": "Waxaa la dhisayaa qorshaha Xirmada Dhammaystiran si loo dib-u-eego…",
+    "plan_ready_step": "Qorshaha Xirmada Dhammaystiran waa diyaar in la dib-u-eego.",
+    "plan_ready_toast": "Qorshaha Xirmada Dhammaystiran waa diyaar. Dib u eeg agabka iyo dejimaha ka hor intaadan abuurin.",
+    "stopped_toast": "Abuurista Xirmada Dhammaystiran waa la joojiyay. Agabkii dhammaaday waa la kaydiyay.",
+    "plan_create_or_refresh": "Abuur ama cusboonaysii qorshaha Xirmada Dhammaystiran ka hor intaadan abuurin.",
+    "plan_keep_one": "Ku hay ugu yaraan hal agab qorshe kasta oo Xirmo Dhammaystiran ah ka hor intaadan abuurin.",
+    "plan_older_generator": "Qorshahan Xirmada Dhammaystiran waxaa sameeyay soosaare hore. Cusboonaysii qorshaha ka hor intaadan abuurin."
   },
   "toasts": {
     "copied": "Qoraalka waxaa lagu koobiyay clipboard-ka!",
@@ -12403,7 +12413,10 @@
     "workspace_erased_other_tab": "Goobtan shaqo ee kaydsan waxaa laga tirtiray tab kale. Shaashaddaada hadda way furan tahay laakiin mar dambe lama keydinayo.",
     "workspace_saved_without_large_media": "Goobta shaqada waxaa loo keydiyey taariikh iyo dejin ahaan; warbaahin weyn ama qabyo-qoraalka Dhisuhu kuma qaadin qalabkan.",
     "writing_block_gone": "Qaybtaasi mar dambe kuma jirto hor-u-eegista — mar kale orod hubinta.",
-    "mailbox_script_copied_with_key": "La koobiyeeyay! Calaamadaada maamul ee gaarka ah waxaa lagu daray qoraalka waxaana horay loogu buuxiyay hoose."
+    "mailbox_script_copied_with_key": "La koobiyeeyay! Calaamadaada maamul ee gaarka ah waxaa lagu daray qoraalka waxaana horay loogu buuxiyay hoose.",
+    "auto_captured_snapshots": "📸 Waxaa si toos ah loo qaaday {count} sawir oo qalabka waxbarashada ah",
+    "create_adapted_copy_first": "Abuur nuqul la habeeyay marka hore si aad u beddesho erayada qoraalka asalka ah.",
+    "citation_safe_retained": "Hagaajintu waxay beddeshay tixraaca isha, sidaas darteed waxaa la haystay noocii asalka ahaa ee tixraaciisu ammaan yahay."
   },
   "analysis": {
     "passage_versions_not_needed": "Looma baahna",
@@ -21631,7 +21644,22 @@
     "trace_tip_start_dot": "Ka bilow dhibicda cagaaran!",
     "trace_tip_start_dot_1": "Ka bilow dhibicda cagaaran 1!",
     "trace_tip_stay_on_lines": "Isku day inaad xariiqaha ku ekaato!",
-    "trace_tip_whole_letter": "Raac xarafka oo dhan!"
+    "trace_tip_whole_letter": "Raac xarafka oo dhan!",
+    "image_error_badge": "⚠️ Khalad",
+    "difficulty_easy": "🟢 Fudud",
+    "difficulty_medium": "🟡 Dhexdhexaad",
+    "difficulty_hard": "🔴 Adag",
+    "sounds_count": "{count} codad",
+    "move_earlier": "U wareeji horay",
+    "move_later": "U wareeji dambe",
+    "move_phoneme_earlier_aria": "U wareeji {phoneme} horay",
+    "move_phoneme_later_aria": "U wareeji {phoneme} dambe",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Xarfaha Aa",
+    "end_probe_title": "Ma in baaritaanka goor hore la joojiyaa?",
+    "end_probe_message": "Horumarka baaritaanka hadda socda wuu lumi doonaa.",
+    "continue_probe": "Sii wad baaritaanka",
+    "end_probe": "Jooji baaritaanka"
   },
   "escape_room": {
     "save_config": "Kaydi Habaynta",
@@ -23607,7 +23635,15 @@
     "search_placeholder": "Raadi blocks…",
     "cat": {
       "recent": "Dhowaan"
-    }
+    },
+    "figure_legend_aria": "Sharaxaadda sawirka",
+    "remove_image_placeholder": "Ka saar boos-hayaha sawirkan",
+    "image_placeholder": "Boos-hayaha sawirka",
+    "drag_extracted_hint": "Halkan u soo jiid sawir la soo saaray, ama:",
+    "upload_image": "Soo geli sawir",
+    "pick_extracted_aria": "Ka dooro sawir la soo saaray dukumentigan",
+    "pick_extracted": "Dooro kii la soo saaray",
+    "note_aria": "Qoraal gaaban"
   },
   "report_writer": {
     "loading": "Report Writer waa la soo dejinayaa...",
@@ -28691,7 +28727,24 @@
       "your_cast_is_ready": "Jilayaashaadu way diyaar yihiin."
     },
     "xp_boost_active": "Xoojin XP {activeXpMultiplier}x",
-    "xp_to_go": "{remaining} XP ayaa haray ({percent}%)"
+    "xp_to_go": "{remaining} XP ayaa haray ({percent}%)",
+    "storybook_include_narration": "Ku dar codka akhrinta TTS",
+    "storybook_narration_on": "Codka akhrinta waa SHIDAN yahay",
+    "storybook_narration_desc": "Waxay abuurtaa faylal HTML iyo JSON ah oo la soo dejin karo oo cod ku dhex jiro. Nuqul gaar ah oo soo kabasho ah oo loogu talagalay gabagabada iyo codka akhrinta ayaa lagu kaydiyaa qalabkan marka meel bannaan jirto, si dhoofinta kala go'day loo sii wado. Sheekooyinka aan isbeddelin waxay dib u isticmaalaan gabagabadoodii la kaydiyay.",
+    "storybook_included_label": "Waxaa ku jira:",
+    "storybook_badge_html_json": "HTML + JSON bilaa internet ah",
+    "storybook_badge_tts": "Cod TTS oo ku dhex jira",
+    "storybook_badge_backup": "Kayd la sii wadi karo",
+    "storybook_badge_print": "Buug-sheeko diyaar u ah daabacaad",
+    "storybook_badge_instant": "Isla markiiba wuu furmaa",
+    "storybook_preparing": "Waxaa la diyaarinayaa Buug-sheekadaada…",
+    "storybook_stopping": "Waxaa la joojinayaa dhoofinta… Codka akhrinta ee dhammaaday waa la kaydin doonaa.",
+    "storybook_stop_export": "Jooji dhoofinta",
+    "storybook_stopped": "Dhoofinta waa la joojiyay. Codka akhrinta ee dhammaaday waxaa loo hayaa isku daygaaga xiga.",
+    "storybook_failed": "Dhoofinta Buug-sheekada lama dhammaystiri karin.",
+    "storybook_segments": "{completed} ka mid ah {total} qaybood",
+    "storybook_progress_aria": "Horumarka dhoofinta codka akhrinta",
+    "storybook_progress_valuetext": "{completed} ka mid ah {total} qaybood ({percent}%)"
   },
   "stem": {
     "narration": {
@@ -48282,7 +48335,18 @@
       "value_matches_numeric_key_but_expected": "Qiimuhu wuxuu la mid yahay furaha tirooyinka, laakiin halbeegga la filayey",
       "value_matches_numeric_key_but_the": "Qiimuhu wuxuu la mid yahay furaha tirooyinka, laakiin halbeegga loo baahan yahay (",
       "view": "Eeg"
-    }
+    },
+    "student_drawing": "Sawirka ardayga",
+    "grading_error": "Khalad qiimeyn",
+    "self_check_ungraded": "Is-hubin (aan darajo lahayn)",
+    "not_scored": "Lama dhibcayn",
+    "no_answer_submitted": "Jawaab lama soo gudbin",
+    "feedback_prefix": "Faallo:",
+    "found_in_source": "Waxaa laga helay isha qoraalka",
+    "role_swap": "Is-weydaarsi Doorar",
+    "highlights_and_notes": "Calaamadaha & Qoraallada ({count})",
+    "drawing_attached": "[Sawirka ardayga waa la soo lifaaqay]",
+    "voice_note_attached": "[Fariin cod ah waa la soo lifaaqay]"
   },
   "submit": {
     "panel_title": "Guddiga Gudbinta"

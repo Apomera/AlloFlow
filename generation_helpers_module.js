@@ -2345,7 +2345,7 @@ const handleGenerateMath = async (inputOverride = null, switchView = true, modeO
             });
             if (newSnaps.length > 0 && typeof setToolSnapshots === 'function') {
               setToolSnapshots(prev => [...(Array.isArray(prev) ? prev : []), ...newSnaps]);
-              addToast('📸 Auto-captured ' + newSnaps.length + ' manipulative snapshot(s)', 'info');
+              addToast((typeof t === 'function' && t('toasts.auto_captured_snapshots', { count: newSnaps.length })) || ('📸 Auto-captured ' + newSnaps.length + ' manipulative snapshot(s)'), 'info');
             }
           }
           console.debug('[MATH] Success! Problems generated:', normalizedContent.problems?.length);
@@ -2455,7 +2455,7 @@ const handleGenerateFullPack = async (chatContextOverride = null, deps) => {
     };
     const _ownsFullPackAbort = !generationSignal;
     if (isProcessing || (_ownsFullPackAbort && _fullPackRunInFlight)) {
-        try { if (typeof addToast === 'function') addToast('A Full Pack is already running.', 'info'); } catch (_) {}
+        try { if (typeof addToast === 'function') addToast((typeof t === 'function' && t('fullpack.already_running')) || 'A Full Pack is already running.', 'info'); } catch (_) {}
         return false;
     }
     if (_ownsFullPackAbort) _fullPackRunInFlight = true;
@@ -2517,7 +2517,7 @@ const handleGenerateFullPack = async (chatContextOverride = null, deps) => {
             sourceTopic, gradeLevel, language: leveledTextLanguage,
         });
         if (added && !fullPackGroupId) {
-            try { addToast('Added the original with word supports as the main reading.', 'info'); } catch (_) {}
+            try { addToast((typeof t === 'function' && t('fullpack.added_original_reading')) || 'Added the original with word supports as the main reading.', 'info'); } catch (_) {}
         }
     };
     _fullPackRunAbortCtl = _ownsFullPackAbort && typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -2981,8 +2981,8 @@ const handleGenerateFullPack = async (chatContextOverride = null, deps) => {
     }
     setIsProcessing(true);
     if (typeof setGenerationStage === 'function') setGenerationStage(_preflightOnly ? 'analyze' : 'build');
-    setGenerationStep(_preflightOnly ? 'Planning Full Pack resources…' : t('fullpack.status_init'));
-    addToast(_preflightOnly ? 'Building a Full Pack plan for review…' : t('fullpack.status_start'), "info");
+    setGenerationStep(_preflightOnly ? ((typeof t === 'function' && t('fullpack.planning_step')) || 'Planning Full Pack resources…') : t('fullpack.status_init'));
+    addToast(_preflightOnly ? ((typeof t === 'function' && t('fullpack.planning_toast')) || 'Building a Full Pack plan for review…') : t('fullpack.status_start'), "info");
     try {
         const activeStandardsContext = _runStandardsContext
             && Array.isArray(_runStandardsContext.standards)
@@ -3369,8 +3369,8 @@ const handleGenerateFullPack = async (chatContextOverride = null, deps) => {
                 elapsedMs: Math.max(0, Date.now() - _fullPackStartedAt),
             }));
             if (typeof setGenerationStage === 'function') setGenerationStage('finalize');
-            setGenerationStep('Full Pack plan ready for review.');
-            addToast('Full Pack plan ready. Review the resources and settings before generating.', 'info');
+            setGenerationStep((typeof t === 'function' && t('fullpack.plan_ready_step')) || 'Full Pack plan ready for review.');
+            addToast((typeof t === 'function' && t('fullpack.plan_ready_toast')) || 'Full Pack plan ready. Review the resources and settings before generating.', 'info');
             return true;
         }
         let currentSessionHistory = [...safeHistoryList];
@@ -3973,7 +3973,7 @@ const handleGenerateFullPack = async (chatContextOverride = null, deps) => {
                 elapsedMs: Math.max(0, Date.now() - _fullPackStartedAt),
             }));
             if (_recordTopLevelMetrics) _recordFullPackMetric('run-finish', { status: 'stopped' });
-            addToast('Full Pack generation stopped. Finished resources were kept.', 'info');
+            addToast((typeof t === 'function' && t('fullpack.stopped_toast')) || 'Full Pack generation stopped. Finished resources were kept.', 'info');
         } else if (fullPackFailures.length > 0) {
             const failedTypes = fullPackFailures.map(f => f.type).join(', ');
             const partialMessage = `Full Pack finished with ${fullPackFailures.length} failed resource${fullPackFailures.length === 1 ? '' : 's'}: ${failedTypes}. See Diagnostics & Logs for details.`;
@@ -4017,7 +4017,7 @@ const handleGenerateFullPack = async (chatContextOverride = null, deps) => {
                 elapsedMs: Math.max(0, Date.now() - _fullPackStartedAt),
             }));
             if (_recordTopLevelMetrics) _recordFullPackMetric('run-finish', { status: 'stopped' });
-            addToast('Full Pack generation stopped. Finished resources were kept.', 'info');
+            addToast((typeof t === 'function' && t('fullpack.stopped_toast')) || 'Full Pack generation stopped. Finished resources were kept.', 'info');
         } else {
             const redactedReason = redactFullPackDiagnosticText((e && (e.message || e.name)) || String(e), 2000);
             updateFullPackRun(prev => Object.assign({}, prev, { status: 'failed', finishedAt: new Date().toISOString(), elapsedMs: Math.max(0, Date.now() - _fullPackStartedAt), reason: redactedReason }));
@@ -4133,7 +4133,7 @@ const handleComplexityAdjustment = async (deps) => {
     if ((complexityLevel === 5 && !hasPlanOptions && !prepared) || !generatedContent || !supportedTypes.includes(generatedContent.type)) return;
     const originalForm = generatedContent.instructionalText?.form || generatedContent.config?.instructionalText?.form;
     if (generatedContent.type === 'simplified' && ['original', 'same-text-supported'].includes(originalForm)) {
-        addToast('Create an adapted copy to change the wording of an original.', 'info');
+        addToast((typeof t === 'function' && t('toasts.create_adapted_copy_first')) || 'Create an adapted copy to change the wording of an original.', 'info');
         return;
     }
     const requestResourceId = generatedContent.id;
@@ -4587,7 +4587,7 @@ const handleComplexityAdjustment = async (deps) => {
             reason: 'empty-required-pane', pane: err.pane || 'primary' });
         if (err?.code === 'citation-conservation-failed') {
             warnLog('[CitationConservation] Complexity adjustment rejected; original resource retained.', err.details || err);
-            addToast('The adjustment changed a source citation, so the original citation-safe version was retained.', 'warning');
+            addToast((typeof t === 'function' && t('toasts.citation_safe_retained')) || 'The adjustment changed a source citation, so the original citation-safe version was retained.', 'warning');
             return;
         }
         if (typeof warnLog === 'function') warnLog("Unhandled error:", _redactGhDiagnostic((err && (err.message || err.name)) || String(err), 1000));
@@ -5468,21 +5468,26 @@ const buildSanitizedFullPackDiagnostic = (fullPackRun, deps = {}) => {
 };
 
 const handleApproveFullPack = async (priorRun, deps) => {
+  const _tr = (k, fb) => {
+    const fn = (deps && typeof deps.t === 'function') ? deps.t : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+    const v = fn ? fn(k) : null;
+    return (typeof v === 'string' && v.trim() && v !== k) ? v : fb;
+  };
   let run = priorRun && typeof priorRun === 'object' ? priorRun : null;
   if (!run || run.status !== 'ready') {
-    try { if (deps && typeof deps.addToast === 'function') deps.addToast('Create or refresh the Full Pack plan before generating.', 'info'); } catch (_) {}
+    try { if (deps && typeof deps.addToast === 'function') deps.addToast(_tr('fullpack.plan_create_or_refresh', 'Create or refresh the Full Pack plan before generating.'), 'info'); } catch (_) {}
     return false;
   }
   const planSummaries = run.targetMode === 'all-groups'
     ? Object.values(run.groups || {}).map(group => group && group.preflight).filter(Boolean)
     : [run.preflight].filter(Boolean);
   if (planSummaries.length === 0 || planSummaries.some(plan => !Array.isArray(plan.selected) || plan.selected.length === 0)) {
-    try { if (deps && typeof deps.addToast === 'function') deps.addToast('Keep at least one resource in each Full Pack plan before generating.', 'warning'); } catch (_) {}
+    try { if (deps && typeof deps.addToast === 'function') deps.addToast(_tr('fullpack.plan_keep_one', 'Keep at least one resource in each Full Pack plan before generating.'), 'warning'); } catch (_) {}
     return false;
   }
   const incompatiblePlan = planSummaries.some(plan => plan.planSchemaVersion !== FULL_PACK_PLAN_SCHEMA_VERSION || plan.capabilityFingerprint !== FULL_PACK_CAPABILITY_FINGERPRINT);
   if (incompatiblePlan) {
-    try { if (deps && typeof deps.addToast === 'function') deps.addToast('This Full Pack plan was created by an older generator. Refresh the plan before generating.', 'warning'); } catch (_) {}
+    try { if (deps && typeof deps.addToast === 'function') deps.addToast(_tr('fullpack.plan_older_generator', 'This Full Pack plan was created by an older generator. Refresh the plan before generating.'), 'warning'); } catch (_) {}
     return false;
   }
   if (_fullPackRunNeedsMatrixUpgrade(run) && !_getGenerationMatrixModule()) {

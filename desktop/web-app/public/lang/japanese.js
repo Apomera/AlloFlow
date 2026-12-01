@@ -10072,7 +10072,10 @@
     "workspace_erased_other_tab": "この保存済みワークスペースは別のタブで消去されました。現在の画面は開いたままですが、もう保存されません。",
     "workspace_saved_without_large_media": "ワークスペースは履歴と設定として保存されました。大容量メディアまたはビルダー下書きはこの端末に収まりませんでした。",
     "writing_block_gone": "そのブロックはプレビューにもう存在しません。チェックを再実行してください。",
-    "mailbox_script_copied_with_key": "コピーしました！専用の管理者トークンがスクリプトに組み込まれ、下欄にも事前入力されています。"
+    "mailbox_script_copied_with_key": "コピーしました！専用の管理者トークンがスクリプトに組み込まれ、下欄にも事前入力されています。",
+    "auto_captured_snapshots": "📸 教具スナップショットを {count} 件自動キャプチャしました",
+    "create_adapted_copy_first": "原文の表現を変更するには、先に調整版コピーを作成してください。",
+    "citation_safe_retained": "調整により出典引用が変更されたため、引用が安全な元のバージョンを保持しました。"
   },
   "settings": {
     "immersive_options": "イマーシブオプション",
@@ -10927,7 +10930,17 @@
     "time_and_usage": "所要時間とAI使用量",
     "troubleshooting": "トラブルシューティング",
     "troubleshooting_help": "問題を調査するための技術情報です。これらのレポートは生成プロセスのみを記録し、教材の内容は含まれません。",
-    "usage_help": "目安のみです。AIリクエスト数はリソース作成に必要な処理量であり、料金の見積もりではありません。"
+    "usage_help": "目安のみです。AIリクエスト数はリソース作成に必要な処理量であり、料金の見積もりではありません。",
+    "already_running": "フルパックはすでに実行中です。",
+    "added_original_reading": "語彙サポート付きの原文をメイン教材として追加しました。",
+    "planning_step": "フルパックの教材を計画しています…",
+    "planning_toast": "確認用のフルパック計画を作成しています…",
+    "plan_ready_step": "フルパック計画の確認準備ができました。",
+    "plan_ready_toast": "フルパック計画の準備ができました。生成前に教材と設定を確認してください。",
+    "stopped_toast": "フルパックの生成を停止しました。完成した教材は保持されています。",
+    "plan_create_or_refresh": "生成する前にフルパック計画を作成または更新してください。",
+    "plan_keep_one": "生成する前に、各フルパック計画に少なくとも1つの教材を残してください。",
+    "plan_older_generator": "このフルパック計画は古いジェネレーターで作成されました。生成前に計画を更新してください。"
   },
   "analysis": {
     "passage_versions_not_needed": "不要",
@@ -19024,7 +19037,22 @@
     "trace_tip_start_dot": "緑の点から始めよう！",
     "trace_tip_start_dot_1": "緑の点 1 から始めよう！",
     "trace_tip_stay_on_lines": "線からはみ出さないようにしてみよう！",
-    "trace_tip_whole_letter": "文字全体をなぞろう！"
+    "trace_tip_whole_letter": "文字全体をなぞろう！",
+    "image_error_badge": "⚠️ エラー",
+    "difficulty_easy": "🟢 かんたん",
+    "difficulty_medium": "🟡 ふつう",
+    "difficulty_hard": "🔴 むずかしい",
+    "sounds_count": "{count} 個の音",
+    "move_earlier": "前へ移動",
+    "move_later": "後ろへ移動",
+    "move_phoneme_earlier_aria": "{phoneme} を前へ移動",
+    "move_phoneme_later_aria": "{phoneme} を後ろへ移動",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa 文字",
+    "end_probe_title": "確認テストを途中で終了しますか？",
+    "end_probe_message": "現在の確認テストの進捗は失われます。",
+    "continue_probe": "確認テストを続ける",
+    "end_probe": "確認テストを終了"
   },
   "games": {
     "syntax": {
@@ -23817,7 +23845,15 @@
   "move_up": "上に移動",
   "docbuilder": {
     "search_aria": "ブロックを検索",
-    "search_placeholder": "ブロックを検索…"
+    "search_placeholder": "ブロックを検索…",
+    "figure_legend_aria": "図の説明",
+    "remove_image_placeholder": "この画像プレースホルダーを削除",
+    "image_placeholder": "画像プレースホルダー",
+    "drag_extracted_hint": "抽出した画像をここにドラッグするか、次を選択：",
+    "upload_image": "画像をアップロード",
+    "pick_extracted_aria": "この文書から抽出された画像を選択",
+    "pick_extracted": "抽出画像を選択",
+    "note_aria": "メモ"
   },
   "lms": {
     "dismiss_banner_aria": "LMSバナーを閉じる",
@@ -28851,7 +28887,24 @@
     "protagonist_age_older_adult": "シニア",
     "protagonist_age_teen": "ティーン",
     "protagonist_age_young_adult": "若者",
-    "wait_for_class_vote": "先生がクラス投票を始めると、ここで選べます。"
+    "wait_for_class_vote": "先生がクラス投票を始めると、ここで選べます。",
+    "storybook_include_narration": "読み上げTTS音声を含める",
+    "storybook_narration_on": "ナレーション オン",
+    "storybook_narration_desc": "音声が埋め込まれたHTMLとJSONのダウンロードファイルを作成します。空き容量があれば、エピローグとナレーションの復元用コピーがこの端末に別途保存されるため、中断された書き出しを再開できます。変更のないストーリーでは保存済みのエピローグを再利用します。",
+    "storybook_included_label": "含まれる内容：",
+    "storybook_badge_html_json": "オフライン HTML + JSON",
+    "storybook_badge_tts": "埋め込みTTS音声",
+    "storybook_badge_backup": "再開可能なバックアップ",
+    "storybook_badge_print": "印刷対応ストーリーブック",
+    "storybook_badge_instant": "すぐに開ける",
+    "storybook_preparing": "ストーリーブックを準備しています…",
+    "storybook_stopping": "書き出しを停止しています…完了したナレーションは保持されます。",
+    "storybook_stop_export": "書き出しを停止",
+    "storybook_stopped": "書き出しを停止しました。完了したナレーションは次回のために保持されています。",
+    "storybook_failed": "ストーリーブックの書き出しを完了できませんでした。",
+    "storybook_segments": "{completed} / {total} セグメント",
+    "storybook_progress_aria": "ナレーション書き出しの進捗",
+    "storybook_progress_valuetext": "{completed} / {total} セグメント（{percent}%）"
   },
   "stem": {
     "common": {
@@ -43960,5 +44013,18 @@
     "sub_teacher": "整理されたボックスに沿って進めるか、単体ツールを素早く使うか、AlloBot にマップ設定を任せられます。",
     "switch_full": "フルワークスペースに切り替え",
     "title": "レッスンマップ"
+  },
+  "submission_inbox": {
+    "student_drawing": "児童・生徒の描画",
+    "grading_error": "採点エラー",
+    "self_check_ungraded": "自己チェック（未採点）",
+    "not_scored": "採点なし",
+    "no_answer_submitted": "回答が提出されていません",
+    "feedback_prefix": "フィードバック：",
+    "found_in_source": "出典テキストで一致",
+    "role_swap": "役割交代",
+    "highlights_and_notes": "ハイライトとメモ（{count}）",
+    "drawing_attached": "[児童・生徒の描画を添付]",
+    "voice_note_attached": "[音声メモを添付]"
   }
 }

@@ -182,6 +182,14 @@ function StorybookExportModal({
   t: _rawT,
 } = {}) {
   const t = typeof _rawT === 'function' ? _rawT : (k => k);
+  const tx = (k, fb, vars) => {
+    const res = vars !== undefined ? t(k, vars) : t(k);
+    let out = (typeof res === 'string' && res.trim() && res !== k) ? res : fb;
+    if (vars && typeof vars === 'object') {
+      Object.keys(vars).forEach((name) => { out = out.split('{' + name + '}').join(String(vars[name])); });
+    }
+    return out;
+  };
   const closeModal = typeof handleSetShowStorybookExportModalToFalse === 'function' ? handleSetShowStorybookExportModalToFalse : (() => {});
   const setModalOpen = typeof setShowStorybookExportModal === 'function' ? setShowStorybookExportModal : (() => {});
   const BookOpen = (typeof window !== 'undefined' && ((window.AlloIcons && window.AlloIcons.BookOpen) || window.BookOpen)) || (() => null);
@@ -207,7 +215,7 @@ function StorybookExportModal({
     const controller = new AbortController();
     requestRef.current = controller;
     setLocalProcessing(true);
-    setProgress({ phase: 'story', completed: 0, total: 0, message: 'Preparing your Storybook…' });
+    setProgress({ phase: 'story', completed: 0, total: 0, message: tx('adventure.storybook_preparing', 'Preparing your Storybook…') });
     try {
       const result = await handleExportStorybook({
         includeImages,
@@ -218,14 +226,14 @@ function StorybookExportModal({
       });
       if (requestRef.current !== controller) return;
       if (controller.signal.aborted) {
-        setProgress({ phase: 'cancelled', message: 'Export stopped. Completed narration is kept for your next attempt.' });
+        setProgress({ phase: 'cancelled', message: tx('adventure.storybook_stopped', 'Export stopped. Completed narration is kept for your next attempt.') });
       } else if (result !== false) {
         setModalOpen(false);
       } else {
-        setProgress({ phase: 'error', completed: 0, total: 0, message: 'Storybook export could not be completed.' });
+        setProgress({ phase: 'error', completed: 0, total: 0, message: tx('adventure.storybook_failed', 'Storybook export could not be completed.') });
       }
     } catch (_) {
-      if (requestRef.current === controller) setProgress({ phase: controller.signal.aborted ? 'cancelled' : 'error', completed: 0, total: 0, message: controller.signal.aborted ? 'Export stopped. Completed narration is kept for your next attempt.' : 'Storybook export could not be completed.' });
+      if (requestRef.current === controller) setProgress({ phase: controller.signal.aborted ? 'cancelled' : 'error', completed: 0, total: 0, message: controller.signal.aborted ? tx('adventure.storybook_stopped', 'Export stopped. Completed narration is kept for your next attempt.') : tx('adventure.storybook_failed', 'Storybook export could not be completed.') });
     } finally {
       if (requestRef.current === controller) { requestRef.current = null; setLocalProcessing(false); }
     }
@@ -238,7 +246,7 @@ function StorybookExportModal({
   const progressPercent = progressTotal > 0 ? Math.round((progressCompleted / progressTotal) * 100) : 0;
   const progressMessage = progress && progress.message
     ? progress.message
-    : (busy ? 'Preparing your Storybook…' : '');
+    : (busy ? tx('adventure.storybook_preparing', 'Preparing your Storybook…') : '');
   const progressPhase = progress && progress.phase ? progress.phase : (busy ? 'story' : '');
   const progressToneClass = !progressMessage
     ? 'text-slate-700'
@@ -300,30 +308,30 @@ function StorybookExportModal({
             />
             <label htmlFor="storybook-include-narration" className="cursor-pointer text-sm text-slate-800 flex-1">
               <span className="flex flex-wrap items-center gap-2 font-bold">
-                <span>Include narrated TTS audio</span>
+                <span>{tx('adventure.storybook_include_narration', 'Include narrated TTS audio')}</span>
                 {includeNarration && (
                   <span data-storybook-narration-badge="true" className="inline-flex items-center rounded-full border border-indigo-300 bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-800">
-                    Narration ON
+                    {tx('adventure.storybook_narration_on', 'Narration ON')}
                   </span>
                 )}
               </span>
               <span className="mt-1 block text-xs leading-relaxed text-slate-600">
-                Creates HTML and JSON downloads with embedded audio. A separate epilogue and narration recovery copy is saved on this device when space allows, so interrupted exports can resume. Unchanged journeys reuse their saved epilogue.
+                {tx('adventure.storybook_narration_desc', 'Creates HTML and JSON downloads with embedded audio. A separate epilogue and narration recovery copy is saved on this device when space allows, so interrupted exports can resume. Unchanged journeys reuse their saved epilogue.')}
               </span>
             </label>
           </div>
           <div data-storybook-export-summary="true" className="mt-3 pt-2.5 border-t border-indigo-200/80 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-700">
-            <span className="text-slate-600 font-bold">Included:</span>
+            <span className="text-slate-600 font-bold">{tx('adventure.storybook_included_label', 'Included:')}</span>
             {includeNarration ? (
               <>
-                <span className="rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-indigo-900">Offline HTML + JSON</span>
-                <span className="rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-indigo-900">Embedded TTS audio</span>
-                <span className="rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-indigo-900">Resumable backup</span>
+                <span className="rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-indigo-900">{tx('adventure.storybook_badge_html_json', 'Offline HTML + JSON')}</span>
+                <span className="rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-indigo-900">{tx('adventure.storybook_badge_tts', 'Embedded TTS audio')}</span>
+                <span className="rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-indigo-900">{tx('adventure.storybook_badge_backup', 'Resumable backup')}</span>
               </>
             ) : (
               <>
-                <span className="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-slate-700">Print-ready Storybook</span>
-                <span className="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-slate-700">Opens right away</span>
+                <span className="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-slate-700">{tx('adventure.storybook_badge_print', 'Print-ready Storybook')}</span>
+                <span className="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-slate-700">{tx('adventure.storybook_badge_instant', 'Opens right away')}</span>
               </>
             )}
           </div>
@@ -358,13 +366,13 @@ function StorybookExportModal({
             type="button"
             data-alloflow-close-on-escape="true"
             onClick={() => {
-              if (requestRef.current) { requestRef.current.abort(); setProgress({ phase: 'stopping', message: 'Stopping export… Completed narration will be kept.' }); }
+              if (requestRef.current) { requestRef.current.abort(); setProgress({ phase: 'stopping', message: tx('adventure.storybook_stopping', 'Stopping export… Completed narration will be kept.') }); }
               else if (!busy) closeModal();
             }}
             disabled={busy && !localProcessing}
             className="min-h-11 w-full px-4 py-2 text-slate-600 hover:text-slate-700 text-sm transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 rounded-lg"
           >
-            {localProcessing ? 'Stop export' : t('common.cancel')}
+            {localProcessing ? tx('adventure.storybook_stop_export', 'Stop export') : t('common.cancel')}
           </button>
         </div>
 
@@ -385,15 +393,15 @@ function StorybookExportModal({
           {busy && progressTotal > 0 && (
             <div className="mt-2">
               <div data-storybook-progress-meta="true" className="flex items-center justify-between text-xs font-semibold text-indigo-800 mb-1 tabular-nums">
-                <span>{progressCompleted} of {progressTotal} segments</span>
+                <span>{tx('adventure.storybook_segments', '{completed} of {total} segments', { completed: progressCompleted, total: progressTotal })}</span>
                 <span>{progressPercent}%</span>
               </div>
               <progress
                 className="block h-2.5 w-full accent-indigo-600"
                 max={progressTotal}
                 value={progressCompleted}
-                aria-label="Narration export progress"
-                aria-valuetext={`${progressCompleted} of ${progressTotal} segments (${progressPercent}%)`}
+                aria-label={tx('adventure.storybook_progress_aria', 'Narration export progress')}
+                aria-valuetext={tx('adventure.storybook_progress_valuetext', '{completed} of {total} segments ({percent}%)', { completed: progressCompleted, total: progressTotal, percent: progressPercent })}
               />
             </div>
           )}

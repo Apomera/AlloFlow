@@ -5460,7 +5460,17 @@
     "delivery_interactive_html": "Exportar HTML interactivo",
     "delivery_printable_worksheet": "Exportar hoja de trabajo imprimible",
     "in_progress_short": "en progreso",
-    "reused_short": "reutilizado"
+    "reused_short": "reutilizado",
+    "already_running": "Ya hay un Paquete completo en ejecución.",
+    "added_original_reading": "Se agregó el texto original con apoyos de palabras como lectura principal.",
+    "planning_step": "Planificando recursos del Paquete completo…",
+    "planning_toast": "Creando un plan del Paquete completo para revisar…",
+    "plan_ready_step": "Plan del Paquete completo listo para revisar.",
+    "plan_ready_toast": "Plan del Paquete completo listo. Revisa los recursos y la configuración antes de generar.",
+    "stopped_toast": "Se detuvo la generación del Paquete completo. Se conservaron los recursos terminados.",
+    "plan_create_or_refresh": "Crea o actualiza el plan del Paquete completo antes de generar.",
+    "plan_keep_one": "Mantén al menos un recurso en cada plan del Paquete completo antes de generar.",
+    "plan_older_generator": "Este plan del Paquete completo fue creado por un generador anterior. Actualiza el plan antes de generar."
   },
   "toasts": {
     "copied": "¡Texto copiado al portapapeles!",
@@ -6626,7 +6636,10 @@
     "workspace_erased_other_tab": "Este espacio de trabajo guardado se borró en otra pestaña. Tu pantalla actual permanece abierta, pero ya no está guardada.",
     "workspace_saved_without_large_media": "Espacio de trabajo guardado con historial y ajustes; los archivos multimedia grandes o el borrador del Creador no cupieron en este dispositivo.",
     "writing_block_gone": "Ese bloque ya no está en la vista previa — vuelve a ejecutar la verificación.",
-    "mailbox_script_copied_with_key": "¡Copiado! Tu token privado de administrador se incluyó en el script y está prellenado abajo."
+    "mailbox_script_copied_with_key": "¡Copiado! Tu token privado de administrador se incluyó en el script y está prellenado abajo.",
+    "auto_captured_snapshots": "📸 Se capturaron automáticamente {count} imagen(es) de manipulativos",
+    "create_adapted_copy_first": "Crea una copia adaptada para cambiar la redacción de un original.",
+    "citation_safe_retained": "El ajuste modificó una cita de fuente, por lo que se conservó la versión original con cita intacta."
   },
   "analysis": {
     "passage_versions_not_needed": "No es necesario",
@@ -16512,7 +16525,22 @@
     "words_shown": "palabras",
     "worksheet_building": "Preparando hoja de trabajo…",
     "worksheet_downloaded": "Se descargó {file}. Ábrelo en cualquier navegador para imprimirlo.",
-    "worksheet_failed": "No se pudo preparar la hoja de trabajo de la actividad. Inténtalo de nuevo."
+    "worksheet_failed": "No se pudo preparar la hoja de trabajo de la actividad. Inténtalo de nuevo.",
+    "image_error_badge": "⚠️ Error",
+    "difficulty_easy": "🟢 Fácil",
+    "difficulty_medium": "🟡 Medio",
+    "difficulty_hard": "🔴 Difícil",
+    "sounds_count": "{count} sonidos",
+    "move_earlier": "Mover antes",
+    "move_later": "Mover después",
+    "move_phoneme_earlier_aria": "Mover {phoneme} antes",
+    "move_phoneme_later_aria": "Mover {phoneme} después",
+    "bank_ipa_btn": "/ʃ/ AFI",
+    "bank_letters_btn": "Aa letras",
+    "end_probe_title": "¿Finalizar la prueba antes?",
+    "end_probe_message": "Se perderá el progreso actual de la prueba.",
+    "continue_probe": "Continuar prueba",
+    "end_probe": "Finalizar prueba"
   },
   "escape_room": {
     "save_config": "Guardar Configuración",
@@ -22381,7 +22409,15 @@
     "search_placeholder": "Buscar bloques…",
     "cat": {
       "recent": "Recientes"
-    }
+    },
+    "figure_legend_aria": "Leyenda de la figura",
+    "remove_image_placeholder": "Eliminar este marcador de posición de imagen",
+    "image_placeholder": "Marcador de posición de imagen",
+    "drag_extracted_hint": "Arrastra aquí una imagen extraída, o:",
+    "upload_image": "Subir imagen",
+    "pick_extracted_aria": "Elegir imagen extraída de este documento",
+    "pick_extracted": "Elegir extraída",
+    "note_aria": "Nota"
   },
   "note_taking": {
     "template_label": "Tipo de plantilla",
@@ -27921,7 +27957,24 @@
       "your_cast_is_ready": "Tu elenco está listo."
     },
     "xp_boost_active": "Impulso de XP {activeXpMultiplier}x",
-    "xp_to_go": "Faltan {remaining} XP ({percent}%)"
+    "xp_to_go": "Faltan {remaining} XP ({percent}%)",
+    "storybook_include_narration": "Incluir audio narrado TTS",
+    "storybook_narration_on": "Narración ACTIVADA",
+    "storybook_narration_desc": "Crea descargas HTML y JSON con audio integrado. Se guarda una copia de recuperación separada del epílogo y la narración en este dispositivo cuando hay espacio disponible, para poder reanudar exportaciones interrumpidas. Los recorridos sin cambios reutilizan su epílogo guardado.",
+    "storybook_included_label": "Incluido:",
+    "storybook_badge_html_json": "HTML + JSON sin conexión",
+    "storybook_badge_tts": "Audio TTS integrado",
+    "storybook_badge_backup": "Copia reanudable",
+    "storybook_badge_print": "Libro de cuentos listo para imprimir",
+    "storybook_badge_instant": "Se abre de inmediato",
+    "storybook_preparing": "Preparando tu Libro de cuentos…",
+    "storybook_stopping": "Deteniendo la exportación… Se conservará la narración completada.",
+    "storybook_stop_export": "Detener exportación",
+    "storybook_stopped": "Exportación detenida. La narración completada se conservó para tu próximo intento.",
+    "storybook_failed": "No se pudo completar la exportación del Libro de cuentos.",
+    "storybook_segments": "{completed} de {total} segmentos",
+    "storybook_progress_aria": "Progreso de exportación de narración",
+    "storybook_progress_valuetext": "{completed} de {total} segmentos ({percent}%)"
   },
   "blueprint": {
     "run_summary": "Resumen de ejecución",
@@ -52615,7 +52668,18 @@
       "value_matches_numeric_key_but_expected": "El valor coincide con la clave numérica, pero se esperaba la unidad",
       "value_matches_numeric_key_but_the": "El valor coincide con la clave numérica, pero la unidad requerida (",
       "view": "Ver"
-    }
+    },
+    "student_drawing": "Dibujo del estudiante",
+    "grading_error": "Error de calificación",
+    "self_check_ungraded": "Autoevaluación (sin calificación)",
+    "not_scored": "Sin puntaje",
+    "no_answer_submitted": "Sin respuesta enviada",
+    "feedback_prefix": "Retroalimentación:",
+    "found_in_source": "Encontrado en la fuente",
+    "role_swap": "Cambio de roles",
+    "highlights_and_notes": "Resaltados y notas ({count})",
+    "drawing_attached": "[Dibujo del estudiante adjunto]",
+    "voice_note_attached": "[Nota de voz adjunta]"
   },
   "submit": {
     "panel_title": "Panel de entrega"

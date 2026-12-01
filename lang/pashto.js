@@ -10926,7 +10926,10 @@
     "workspace_erased_other_tab": "دا خوندي شوې کاري فضا په بل ټب کې پاکه شوه. ستاسو اوسنۍ پاڼه پرانیستې پاتې ده خو نور نه خوندي کېږي.",
     "workspace_saved_without_large_media": "کاري فضا د تاریخچې او ترتیباتو په توګه خوندي شوه؛ لویې رسنۍ یا د جوړوونکي مسوده په دې وسیله کې ځای نه شوه.",
     "writing_block_gone": "هغه برخه نور په مخکتنه کې نشته — کتنه بیا وچلوئ.",
-    "mailbox_script_copied_with_key": "کاپي شو! ستاسو شخصي اداري ټوکن په سکرېپټ کې ځای پر ځای شوی او لاندې مخکې ډک شوی دی."
+    "mailbox_script_copied_with_key": "کاپي شو! ستاسو شخصي اداري ټوکن په سکرېپټ کې ځای پر ځای شوی او لاندې مخکې ډک شوی دی.",
+    "auto_captured_snapshots": "📸 د ښوونیزو وسایلو {count} انځور(ونه) په اتومات ډول واخیستل شول",
+    "create_adapted_copy_first": "د اصلي متن د الفاظو بدلولو لپاره لومړی یوه برابره شوې کاپي جوړه کړئ.",
+    "citation_safe_retained": "تعدیل د سرچینې حواله بدله کړه، نو ځکه د حوالې له پلوه خوندي اصلي بڼه وساتل شوه."
   },
   "process": {
     "source_missing": "لطفاً تپهانا متن منبع یالًا.",
@@ -11262,7 +11265,17 @@
     "time_and_usage": "وخت او د AI کارونه",
     "troubleshooting": "ستونزې حلول",
     "troubleshooting_help": "د ستونزې د څېړلو لپاره تخنیکي تفصیلات. دا راپورونه د تولید پروسه بیانوي، نه ستاسو تدریسي مواد.",
-    "usage_help": "یوازې اټکلونه. د AI غوښتنې هغه کار دی چې د سرچینو جوړولو لپاره اړین دی؛ دا د بیې وړاندیز نه دی."
+    "usage_help": "یوازې اټکلونه. د AI غوښتنې هغه کار دی چې د سرچینو جوړولو لپاره اړین دی؛ دا د بیې وړاندیز نه دی.",
+    "already_running": "بشپړه کڅوړه لا دمخه روانه ده.",
+    "added_original_reading": "اصلي متن د لغتونو له ملاتړ سره د اصلي لوستلو په توګه اضافه شو.",
+    "planning_step": "د بشپړې کڅوړې سرچینې پلان کېږي…",
+    "planning_toast": "د بیاکتنې لپاره د بشپړې کڅوړې پلان جوړېږي…",
+    "plan_ready_step": "د بشپړې کڅوړې پلان بیاکتنې ته چمتو دی.",
+    "plan_ready_toast": "د بشپړې کڅوړې پلان چمتو دی. له جوړولو مخکې سرچینې او تنظیمات وګورئ.",
+    "stopped_toast": "د بشپړې کڅوړې جوړول ودرول شول. بشپړې شوې سرچینې وساتل شوې.",
+    "plan_create_or_refresh": "له جوړولو مخکې د بشپړې کڅوړې پلان جوړ یا تازه کړئ.",
+    "plan_keep_one": "له جوړولو مخکې د بشپړې کڅوړې په هر پلان کې لږ تر لږه یوه سرچینه وساتئ.",
+    "plan_older_generator": "دا د بشپړې کڅوړې پلان د پخواني جوړوونکي له خوا جوړ شوی و. له جوړولو مخکې پلان تازه کړئ."
   },
   "wizard": {
     "title": "ګړندی پیل",
@@ -21087,7 +21100,22 @@
     "take_home_player_sentence_match_cleared": "ټول ځایونه بیا تش شول.",
     "take_home_player_sentence_match_placed": "{word} په {n} ځای کې دی.",
     "take_home_player_sentence_match_removed": "{word} له {n} ځای څخه وایستل شو.",
-    "take_home_player_spelling_bee_clear": "پاکول"
+    "take_home_player_spelling_bee_clear": "پاکول",
+    "image_error_badge": "⚠️ تېروتنه",
+    "difficulty_easy": "🟢 اسانه",
+    "difficulty_medium": "🟡 منځنی",
+    "difficulty_hard": "🔴 سخت",
+    "sounds_count": "{count} غږونه",
+    "move_earlier": "مخکې یوسئ",
+    "move_later": "وروسته یوسئ",
+    "move_phoneme_earlier_aria": "{phoneme} مخکې یوسئ",
+    "move_phoneme_later_aria": "{phoneme} وروسته یوسئ",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "توري Aa",
+    "end_probe_title": "آزموینه ژر پای ته ورسوئ؟",
+    "end_probe_message": "د اوسنۍ آزموینې پرمختګ به له لاسه لاړ شي.",
+    "continue_probe": "آزموینې ته دوام ورکړئ",
+    "end_probe": "آزموینه پای ته ورسوئ"
   },
   "escape_room": {
     "save_config": "محفاوظ کړئ تنظیمات",
@@ -22159,7 +22187,24 @@
     "protagonist_age_older_adult": "مشر لوی",
     "protagonist_age_teen": "تنکی ځوان",
     "protagonist_age_young_adult": "ځوان",
-    "wait_for_class_vote": "کله چې ستاسو ښوونکی د ټولګي رایه اچونه پرانیزي، تاسو دلته ټاکنه کولی شئ."
+    "wait_for_class_vote": "کله چې ستاسو ښوونکی د ټولګي رایه اچونه پرانیزي، تاسو دلته ټاکنه کولی شئ.",
+    "storybook_include_narration": "د TTS لوستلو غږ شامل کړئ",
+    "storybook_narration_on": "غږیز لوستل فعال دي",
+    "storybook_narration_desc": "د HTML او JSON ډاونلوډ فایلونه له دننه شوي غږ سره جوړوي. کله چې ځای وي، د پای برخې او غږیز لوستلو یوه جلا د بېرته ترلاسه کولو کاپي په دې وسیله کې خوندي کېږي، ترڅو پرې شوي صادرات دوام ومومي. هغه کیسې چې بدلون یې نه وي کړی خپله خوندي شوې پای برخه بیا کاروي.",
+    "storybook_included_label": "شامل شوي:",
+    "storybook_badge_html_json": "آفلاین HTML + JSON",
+    "storybook_badge_tts": "دننه شوی TTS غږ",
+    "storybook_badge_backup": "د دوام وړ بیک‌اپ",
+    "storybook_badge_print": "چاپ ته چمتو د کیسې کتاب",
+    "storybook_badge_instant": "سمدلاسه خلاصېږي",
+    "storybook_preparing": "ستاسو د کیسې کتاب چمتو کېږي…",
+    "storybook_stopping": "صادرول درول کېږي… بشپړ شوی غږیز لوستل به وساتل شي.",
+    "storybook_stop_export": "صادرول ودروئ",
+    "storybook_stopped": "صادرول ودرول شول. بشپړ شوی غږیز لوستل ستاسو د بلې هڅې لپاره ساتل شوی دی.",
+    "storybook_failed": "د کیسې کتاب صادرول بشپړ نه شول.",
+    "storybook_segments": "له {total} څخه {completed} برخې",
+    "storybook_progress_aria": "د غږیز لوستلو د صادرولو پرمختګ",
+    "storybook_progress_valuetext": "له {total} څخه {completed} برخې ({percent}%)"
   },
   "tour": {
     "skipped_unavailable": "پرېښودل شو، په دې لید کې شتون نلري: {steps}",
@@ -27164,7 +27209,15 @@
   },
   "docbuilder": {
     "search_aria": "لټون زه کتل",
-    "search_placeholder": "لټون زه کتل…"
+    "search_placeholder": "لټون زه کتل…",
+    "figure_legend_aria": "د شکل تشریح",
+    "remove_image_placeholder": "دا د انځور ځای‌نیونکی لرې کړئ",
+    "image_placeholder": "د انځور ځای‌نیونکی",
+    "drag_extracted_hint": "راایستل شوی انځور دلته راکش کړئ، یا:",
+    "upload_image": "انځور پورته کړئ",
+    "pick_extracted_aria": "له دې سند څخه راایستل شوی انځور وټاکئ",
+    "pick_extracted": "راایستل شوی وټاکئ",
+    "note_aria": "یادښت"
   },
   "note_taking": {
     "template_label": "ناوع قالب",
@@ -44076,5 +44129,18 @@
     "sub_teacher": "منظم بکسونه ګام په ګام تعقیب کړئ، یوه وسیله واخلئ، یا AlloBot ته اجازه ورکړئ چې نقشه درته چمتو کړي.",
     "switch_full": "بشپړ کاري چاپېریال ته لاړ شئ",
     "title": "د درس نقشه"
+  },
+  "submission_inbox": {
+    "student_drawing": "د زده‌کوونکي رسم",
+    "grading_error": "د نمرې ورکولو تېروتنه",
+    "self_check_ungraded": "خپله ارزونه (بې‌نمرې)",
+    "not_scored": "نمره نه ده ورکړل شوې",
+    "no_answer_submitted": "هیڅ ځواب نه دی سپارل شوی",
+    "feedback_prefix": "نظر:",
+    "found_in_source": "په سرچینه کې وموندل شو",
+    "role_swap": "د رولونو تبادله",
+    "highlights_and_notes": "نښې او یادښتونه ({count})",
+    "drawing_attached": "[د زده‌کوونکي رسم ضمیمه شوی]",
+    "voice_note_attached": "[غږیز یادښت ضمیمه شوی]"
   }
 }

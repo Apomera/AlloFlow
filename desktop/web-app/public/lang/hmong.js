@@ -8981,7 +8981,22 @@
     "take_home_player_sentence_match_cleared": "Txhua qhov chaw tso rov khoob lawm.",
     "take_home_player_sentence_match_placed": "{word} nyob hauv qhov {n}.",
     "take_home_player_sentence_match_removed": "Tshem {word} tawm ntawm qhov {n} lawm.",
-    "take_home_player_spelling_bee_clear": "Tshem"
+    "take_home_player_spelling_bee_clear": "Tshem",
+    "image_error_badge": "⚠️ Yuam kev",
+    "difficulty_easy": "🟢 Yooj yim",
+    "difficulty_medium": "🟡 Nruab nrab",
+    "difficulty_hard": "🔴 Nyuaj",
+    "sounds_count": "{count} lub suab",
+    "move_earlier": "Txav mus ua ntej",
+    "move_later": "Txav mus tom qab",
+    "move_phoneme_earlier_aria": "Txav {phoneme} mus ua ntej",
+    "move_phoneme_later_aria": "Txav {phoneme} mus tom qab",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Cov tsiaj ntawv Aa",
+    "end_probe_title": "Xaus qhov kev ntsuam xyuas ntxov?",
+    "end_probe_message": "Kev nce qib ntawm qhov kev ntsuam xyuas tam sim no yuav ploj.",
+    "continue_probe": "Txuas ntxiv ntsuam xyuas",
+    "end_probe": "Xaus kev ntsuam xyuas"
   },
   "common": {
     "audio_device_voice_no_file": "Lub suab ntawm lub cuab yeej nyeem tau nrov nrov, tab sis khaws ua ib daim ntawv tsis tau. Yog xav rub tau lub suab, xaiv ib lub suab hauv internet los yog ib lub suab hauv zos ntawm kev teeb tsa tus piav.",
@@ -10889,7 +10904,10 @@
     "workspace_erased_other_tab": "Qhov chaw ua haujlwm khaws cia no raug tshem hauv lwm lub tab lawm. Koj lub vijtsam tam sim no tseem qhib tab sis tsis raug khaws lawm.",
     "workspace_saved_without_large_media": "Khaws chaw ua haujlwm ua keeb kwm thiab chaw teeb tsa lawm; cov duab loj lossis daim ntawv sau Tus Tsim tsis haum rau lub tshuab no.",
     "writing_block_gone": "Qhov ntu ntawd tsis nyob hauv kev saib ua ntej lawm — rov khiav kev kuaj dua.",
-    "mailbox_script_copied_with_key": "Luam tau lawm! Koj tus yuam sij tswj ntiag tug tau muab tso rau hauv daim ntawv thiab sau ua ntej hauv qab no lawm."
+    "mailbox_script_copied_with_key": "Luam tau lawm! Koj tus yuam sij tswj ntiag tug tau muab tso rau hauv daim ntawv thiab sau ua ntej hauv qab no lawm.",
+    "auto_captured_snapshots": "📸 Tau yees {count} daim duab khoom qhia ntawv cia lawm",
+    "create_adapted_copy_first": "Tsim ib daim qauv hloov kho ua ntej yuav hloov cov lus hauv daim qub.",
+    "citation_safe_retained": "Kev kho tau hloov qhov chaw qhia keeb kwm, yog li daim qub uas tiv thaiv keeb kwm raug khaws cia."
   },
   "large_file": {
     "modal_title": "Coj los Large suab cov ntaub ntawv",
@@ -16409,7 +16427,17 @@
     "time_and_usage": "Sij hawm thiab kev siv AI",
     "troubleshooting": "Kev kho teeb meem",
     "troubleshooting_help": "Lus qhia ntxaws txog tshuab rau kev tshawb teeb meem. Cov ntawv ceeb toom no piav txheej txheem tsim, tsis yog koj cov ntaub ntawv qhia.",
-    "usage_help": "Kwv yees xwb. Zaug thov AI yog hauj lwm uas yuav tsum muaj los tsim ntaub ntawv; tsis yog nqe them."
+    "usage_help": "Kwv yees xwb. Zaug thov AI yog hauj lwm uas yuav tsum muaj los tsim ntaub ntawv; tsis yog nqe them.",
+    "already_running": "Lub Pob Tag Nrho twb tab tom khiav lawm.",
+    "added_original_reading": "Tau ntxiv cov ntawv qub uas muaj kev pab lo lus ua qhov kev nyeem tseem ceeb lawm.",
+    "planning_step": "Tab tom npaj cov ntaub ntawv rau Lub Pob Tag Nrho…",
+    "planning_toast": "Tab tom tsim lub tswv yim Lub Pob Tag Nrho kom tshuaj xyuas…",
+    "plan_ready_step": "Lub tswv yim Lub Pob Tag Nrho npaj txhij rau kev tshuaj xyuas lawm.",
+    "plan_ready_toast": "Lub tswv yim Lub Pob Tag Nrho npaj txhij lawm. Tshuaj xyuas cov ntaub ntawv thiab teeb tsa ua ntej tsim.",
+    "stopped_toast": "Kev tsim Lub Pob Tag Nrho raug nres lawm. Cov ntaub ntawv uas tiav lawm raug khaws tseg.",
+    "plan_create_or_refresh": "Tsim los yog rov qhib tshiab lub tswv yim Lub Pob Tag Nrho ua ntej tsim.",
+    "plan_keep_one": "Khaws tsawg kawg ib qho ntaub ntawv hauv txhua lub tswv yim Lub Pob Tag Nrho ua ntej tsim.",
+    "plan_older_generator": "Lub tswv yim Lub Pob Tag Nrho no tsim los ntawm lub tshuab qub. Rov qhib tshiab lub tswv yim ua ntej tsim."
   },
   "faq": {
     "title": "FAQ Tsim",
@@ -23042,7 +23070,24 @@
     "protagonist_age_older_adult": "Neeg laus zog",
     "protagonist_age_teen": "Hluas nkauj hluas nraug",
     "protagonist_age_young_adult": "Hluas laus",
-    "wait_for_class_vote": "Thaum koj tus xibfwb qhib kev pov npav hauv chav kawm, koj tuaj yeem xaiv ntawm no."
+    "wait_for_class_vote": "Thaum koj tus xibfwb qhib kev pov npav hauv chav kawm, koj tuaj yeem xaiv ntawm no.",
+    "storybook_include_narration": "Muaj lub suab nyeem TTS nrog",
+    "storybook_narration_on": "Qhib Suab Nyeem",
+    "storybook_narration_desc": "Tsim cov ntaub ntawv HTML thiab JSON rub tau uas muaj suab nyob hauv. Ib daim qauv cawm cais rau qhov xaus thiab lub suab nyeem raug khaws cia rau hauv lub tshuab no thaum muaj chaw txaus, kom kev xa tawm uas raug nres rov txuas ntxiv tau. Cov zaj dab neeg uas tsis tau hloov yuav rov siv qhov xaus uas khaws tseg lawm.",
+    "storybook_included_label": "Muaj xws li:",
+    "storybook_badge_html_json": "HTML + JSON tsis siv internet",
+    "storybook_badge_tts": "Muaj suab TTS nyob hauv",
+    "storybook_badge_backup": "Kev khaws cia txuas ntxiv tau",
+    "storybook_badge_print": "Phau Ntawv Dab Neeg npaj luam tau",
+    "storybook_badge_instant": "Qhib tau tam sim ntawd",
+    "storybook_preparing": "Tab tom npaj koj Phau Ntawv Dab Neeg…",
+    "storybook_stopping": "Tab tom nres kev xa tawm… Lub suab nyeem uas tiav lawm yuav raug khaws tseg.",
+    "storybook_stop_export": "Nres kev xa tawm",
+    "storybook_stopped": "Kev xa tawm raug nres lawm. Lub suab nyeem uas tiav lawm raug khaws tseg rau koj qhov kev sim tom ntej.",
+    "storybook_failed": "Tsis tuaj yeem ua kom kev xa tawm Phau Ntawv Dab Neeg tiav.",
+    "storybook_segments": "{completed} ntawm {total} ntu",
+    "storybook_progress_aria": "Kev nce qib ntawm kev xa tawm suab nyeem",
+    "storybook_progress_valuetext": "{completed} ntawm {total} ntu ({percent}%)"
   },
   "grades": {
     "k": "Qib pib kawm",
@@ -28429,7 +28474,15 @@
   },
   "docbuilder": {
     "search_aria": "Nrhiav blocks",
-    "search_placeholder": "Nrhiav blocks…"
+    "search_placeholder": "Nrhiav blocks…",
+    "figure_legend_aria": "Lus piav duab",
+    "remove_image_placeholder": "Tshem lub chaw tso duab no",
+    "image_placeholder": "Chaw tso duab",
+    "drag_extracted_hint": "Rub ib daim duab uas rho tawm los tso ntawm no, los yog:",
+    "upload_image": "Muab duab tso rau",
+    "pick_extracted_aria": "Xaiv daim duab uas rho tawm hauv daim ntawv no",
+    "pick_extracted": "Xaiv daim rho tawm",
+    "note_aria": "Lus sau tseg"
   },
   "note_taking": {
     "template_label": "Hom qauv ntawv",
@@ -44056,5 +44109,18 @@
     "sub_teacher": "Ua raws cov thawv zoo nkauj ib kauj ruam zuj zus, muab ib lub cuab yeej, los yog cia AlloBot teeb daim ntawv qhia rau koj.",
     "switch_full": "Hloov mus rau Chaw Ua Hauj Lwm Tag Nrho",
     "title": "Daim Ntawv Qhia Zaj Kawm"
+  },
+  "submission_inbox": {
+    "student_drawing": "Daim duab tub ntxhais kawm kos",
+    "grading_error": "Kev muab qhab nia yuam kev",
+    "self_check_ungraded": "Kev tshuaj xyuas tus kheej (tsis muaj qhab nia)",
+    "not_scored": "Tsis tau muab qhab nia",
+    "no_answer_submitted": "Tsis tau xa lus teb",
+    "feedback_prefix": "Lus tawm tswv yim:",
+    "found_in_source": "Pom hauv cov ntawv keeb kwm",
+    "role_swap": "Hloov Lub Luag Hauj Lwm",
+    "highlights_and_notes": "Cov Ntsiab Lus Cim & Lus Sau Tseg ({count})",
+    "drawing_attached": "[Muaj daim duab tub ntxhais kawm kos txuas nrog]",
+    "voice_note_attached": "[Muaj lus sau tseg ua suab txuas nrog]"
   }
 }

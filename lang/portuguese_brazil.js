@@ -10760,7 +10760,10 @@
     "workspace_erased_other_tab": "Este espaço de trabalho salvo foi apagado em outra aba. Sua tela atual continua aberta, mas não está mais salva.",
     "workspace_saved_without_large_media": "Espaço de trabalho salvo com histórico e configurações; mídias grandes ou o rascunho do Criador não couberam neste dispositivo.",
     "writing_block_gone": "Esse bloco não está mais na pré-visualização — execute a verificação novamente.",
-    "mailbox_script_copied_with_key": "Copiado! Seu token privado de administrador foi incluído no script e pré-preenchido abaixo."
+    "mailbox_script_copied_with_key": "Copiado! Seu token privado de administrador foi incluído no script e pré-preenchido abaixo.",
+    "auto_captured_snapshots": "📸 {count} captura(s) de manipulativos salva(s) automaticamente",
+    "create_adapted_copy_first": "Crie uma cópia adaptada para alterar o texto de um original.",
+    "citation_safe_retained": "O ajuste alterou uma citação da fonte, portanto a versão original com citação preservada foi mantida."
   },
   "settings": {
     "immersive_options": "Opções Imersivas",
@@ -12403,7 +12406,17 @@
     "delivery_interactive_html": "Exportar HTML interativo",
     "delivery_printable_worksheet": "Exportar atividade imprimível",
     "in_progress_short": "em andamento",
-    "reused_short": "reutilizado"
+    "reused_short": "reutilizado",
+    "already_running": "Um Pacote Completo já está em execução.",
+    "added_original_reading": "Texto original com apoios de vocabulário adicionado como leitura principal.",
+    "planning_step": "Planejando recursos do Pacote Completo…",
+    "planning_toast": "Montando um plano do Pacote Completo para revisão…",
+    "plan_ready_step": "Plano do Pacote Completo pronto para revisão.",
+    "plan_ready_toast": "Plano do Pacote Completo pronto. Revise os recursos e as configurações antes de gerar.",
+    "stopped_toast": "Geração do Pacote Completo interrompida. Os recursos finalizados foram mantidos.",
+    "plan_create_or_refresh": "Crie ou atualize o plano do Pacote Completo antes de gerar.",
+    "plan_keep_one": "Mantenha pelo menos um recurso em cada plano do Pacote Completo antes de gerar.",
+    "plan_older_generator": "Este plano do Pacote Completo foi criado por um gerador mais antigo. Atualize o plano antes de gerar."
   },
   "analysis": {
     "passage_versions_not_needed": "Não é necessário",
@@ -21736,7 +21749,22 @@
     "words_shown": "palavras",
     "worksheet_building": "Preparando folha de atividade…",
     "worksheet_downloaded": "{file} baixado. Abra em qualquer navegador para imprimir.",
-    "worksheet_failed": "Não foi possível preparar a folha de atividade. Tente novamente."
+    "worksheet_failed": "Não foi possível preparar a folha de atividade. Tente novamente.",
+    "image_error_badge": "⚠️ Erro",
+    "difficulty_easy": "🟢 Fácil",
+    "difficulty_medium": "🟡 Médio",
+    "difficulty_hard": "🔴 Difícil",
+    "sounds_count": "{count} sons",
+    "move_earlier": "Mover para antes",
+    "move_later": "Mover para depois",
+    "move_phoneme_earlier_aria": "Mover {phoneme} para antes",
+    "move_phoneme_later_aria": "Mover {phoneme} para depois",
+    "bank_ipa_btn": "/ʃ/ AFI",
+    "bank_letters_btn": "Aa letras",
+    "end_probe_title": "Encerrar a sondagem antes?",
+    "end_probe_message": "O progresso atual da sondagem será perdido.",
+    "continue_probe": "Continuar sondagem",
+    "end_probe": "Encerrar sondagem"
   },
   "escape_room": {
     "save_config": "Salvar Configuração",
@@ -23001,7 +23029,24 @@
       "your_cast_is_ready": "Seu elenco está pronto."
     },
     "xp_boost_active": "Bônus de XP {activeXpMultiplier}x",
-    "xp_to_go": "Faltam {remaining} XP ({percent}%)"
+    "xp_to_go": "Faltam {remaining} XP ({percent}%)",
+    "storybook_include_narration": "Incluir áudio narrado TTS",
+    "storybook_narration_on": "Narração ATIVADA",
+    "storybook_narration_desc": "Cria downloads em HTML e JSON com áudio incorporado. Uma cópia separada de recuperação do epílogo e da narração é salva neste dispositivo quando há espaço disponível, para que exportações interrompidas possam ser retomadas. Jornadas sem alterações reutilizam o epílogo salvo.",
+    "storybook_included_label": "Incluído:",
+    "storybook_badge_html_json": "HTML + JSON off-line",
+    "storybook_badge_tts": "Áudio TTS incorporado",
+    "storybook_badge_backup": "Backup retomável",
+    "storybook_badge_print": "Livro de histórias pronto para impressão",
+    "storybook_badge_instant": "Abre imediatamente",
+    "storybook_preparing": "Preparando seu Livro de histórias…",
+    "storybook_stopping": "Interrompendo exportação… A narração concluída será mantida.",
+    "storybook_stop_export": "Parar exportação",
+    "storybook_stopped": "Exportação interrompida. A narração concluída foi mantida para sua próxima tentativa.",
+    "storybook_failed": "Não foi possível concluir a exportação do Livro de histórias.",
+    "storybook_segments": "{completed} de {total} segmentos",
+    "storybook_progress_aria": "Progresso da exportação da narração",
+    "storybook_progress_valuetext": "{completed} de {total} segmentos ({percent}%)"
   },
   "tour": {
     "skipped_unavailable": "Ignorados, não disponíveis nesta visualização: {steps}",
@@ -26405,7 +26450,15 @@
     "search_placeholder": "Pesquisar blocos…",
     "cat": {
       "recent": "Recentes"
-    }
+    },
+    "figure_legend_aria": "Legenda da figura",
+    "remove_image_placeholder": "Remover este espaço reservado de imagem",
+    "image_placeholder": "Espaço reservado de imagem",
+    "drag_extracted_hint": "Arraste uma imagem extraída para cá, ou:",
+    "upload_image": "Enviar imagem",
+    "pick_extracted_aria": "Escolher imagem extraída deste documento",
+    "pick_extracted": "Escolher extraída",
+    "note_aria": "Nota"
   },
   "note_taking": {
     "template_label": "Tipo de modelo",
@@ -52614,7 +52667,18 @@
       "value_matches_numeric_key_but_expected": "O valor corresponde ao gabarito numérico, mas a unidade esperada era",
       "value_matches_numeric_key_but_the": "O valor corresponde ao gabarito numérico, mas a unidade exigida (",
       "view": "Ver"
-    }
+    },
+    "student_drawing": "Desenho do aluno",
+    "grading_error": "Erro na correção",
+    "self_check_ungraded": "Autoverificação (sem nota)",
+    "not_scored": "Sem pontuação",
+    "no_answer_submitted": "Nenhuma resposta enviada",
+    "feedback_prefix": "Feedback:",
+    "found_in_source": "Encontrado na fonte",
+    "role_swap": "Troca de papéis",
+    "highlights_and_notes": "Destaques e notas ({count})",
+    "drawing_attached": "[Desenho do aluno anexado]",
+    "voice_note_attached": "[Nota de voz anexada]"
   },
   "submit": {
     "panel_title": "Painel de Entrega"

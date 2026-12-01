@@ -1672,7 +1672,22 @@
     "mapping_unscored_review": "Sound Mapping needs a teacher to check how the letters match these sounds. This item will not be scored.",
     "phoneme_language_audio_required": "This sound needs a checked recording for the lesson language. Ask your teacher to review the prepared audio.",
     "rhyming_unscored_review": "Rhyme Time needs a teacher to check this rhyme. This item will not be scored.",
-    "chip_drag_or_tap": "Kanōke ñan juon bōkōj, ak klik ak jibwe ñan roñjake im bōke, innām klik ak jibwe juon bōkōj."
+    "chip_drag_or_tap": "Kanōke ñan juon bōkōj, ak klik ak jibwe ñan roñjake im bōke, innām klik ak jibwe juon bōkōj.",
+    "image_error_badge": "⚠️ Bōd",
+    "difficulty_easy": "🟢 Pidodo",
+    "difficulty_medium": "🟡 Ioļap",
+    "difficulty_hard": "🔴 Pen",
+    "sounds_count": "{count} ainikien ko",
+    "move_earlier": "Kōm̧akūt m̧aanļo̧k",
+    "move_later": "Kōm̧akūt ālikļo̧k",
+    "move_phoneme_earlier_aria": "Kōm̧akūt {phoneme} m̧aanļo̧k",
+    "move_phoneme_later_aria": "Kōm̧akūt {phoneme} ālikļo̧k",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Jejjet in leōta Aa",
+    "end_probe_title": "Kajjem̧ļo̧k teej eo m̧okta?",
+    "end_probe_message": "Wōnm̧aanļo̧k in teej eo kiiō enaaj jako.",
+    "continue_probe": "Wōnm̧aanļo̧k ilo teej",
+    "end_probe": "Kajjem̧ļo̧k teej"
   },
   "common": {
     "enter_value": "Deḷọñ value",
@@ -3534,7 +3549,10 @@
     "workspace_erased_other_tab": "Jikin jerbal in kar kōjparoke eṃōj joḷọk ilo juon tab eo juon. Screen eo aṃ kiiō ej peḷḷọk wōt bōtaab ejjab bar kōjparok.",
     "workspace_saved_without_large_media": "Jikin jerbal eṃōj kōjparok āinwōt bwebwenato im kāālōt; pija/ainikien eḷap ak jeje an Ri-Ejaak eaar jab maroñ deḷọñ ioon kein jerbal in.",
     "writing_block_gone": "Mōttan eṇ ejjab bar pād ilo lale mọkta — bar kōṃṃan etale eo.",
-    "mailbox_script_copied_with_key": "Em̧ōj copy! Kōkkaļļe in admin etino eo am̧ em̧ōj kobaiki ilo script eo im kadede kanne ilaļ."
+    "mailbox_script_copied_with_key": "Em̧ōj copy! Kōkkaļļe in admin etino eo am̧ em̧ōj kobaiki ilo script eo im kadede kanne ilaļ.",
+    "auto_captured_snapshots": "📸 Ekar make pijaik {count} pija in kein katak ko",
+    "create_adapted_copy_first": "Kōm̧m̧an juon kape ekar ukok m̧okta ñan ukōt naan ko ilo jeje eo m̧oktata.",
+    "citation_safe_retained": "Ukok eo ekar ukōt uñūñ in jikin eo, kōn menin kape eo m̧oktata me ej kōjparok uñūñ ekar pād wōt."
   },
   "large_file": {
     "modal_title": "Import Large Audio fail",
@@ -7496,7 +7514,17 @@
     "policy_adapted_prohibited": "Adaptation prohibited by sourced standard",
     "policy_include_adapted": "Include supplemental Adapted Text (recommended)",
     "policy_omit_adapted": "Omit Adapted Text",
-    "primary_required": "The source text is the required primary text for standards alignment and assessment evidence."
+    "primary_required": "The source text is the required primary text for standards alignment and assessment evidence.",
+    "already_running": "Juon Bōk Em̧ōj an Dep em̧ōj an jerbal kiiō.",
+    "added_original_reading": "Kar kobaik jeje eo m̧oktata ippān jipañ in naan ko āinwōt riit eo eļap.",
+    "planning_step": "Ej karōk kein katak ko an Bōk Em̧ōj an Dep…",
+    "planning_toast": "Ej ekkal juon karōk in Bōk Em̧ōj an Dep ñan etale…",
+    "plan_ready_step": "Karōk in Bōk Em̧ōj an Dep epojak ñan etale.",
+    "plan_ready_toast": "Karōk in Bōk Em̧ōj an Dep epojak. Etale kein katak im kāālet ko m̧okta jān kōm̧m̧an.",
+    "stopped_toast": "Kar kabōjrak kōm̧m̧an Bōk Em̧ōj an Dep. Kein katak ko rekar dedeļo̧k rekar pād wōt.",
+    "plan_create_or_refresh": "Kōm̧m̧an ak kōkāāl karōk in Bōk Em̧ōj an Dep m̧okta jān kōm̧m̧an.",
+    "plan_keep_one": "Kōjparok juon ak eļapļo̧k kein katak ilo kajjojo karōk in Bōk Em̧ōj an Dep m̧okta jān kōm̧m̧an.",
+    "plan_older_generator": "Karōk in Bōk Em̧ōj an Dep in ekar kōm̧m̧an jān kein kōm̧m̧an em̧ōr. Kōkāāl karōk eo m̧okta jān kōm̧m̧an."
   },
   "faq": {
     "title": "Kōṃṃan FAQ",
@@ -12831,7 +12859,24 @@
     "hint_started": "Building a strategy hint...",
     "hint_try_label": "Try",
     "hint_use_starter": "Use this sentence starter",
-    "hint_used": "Clue used this scene"
+    "hint_used": "Clue used this scene",
+    "storybook_include_narration": "Kobaik ainikien riit TTS",
+    "storybook_narration_on": "Ainikien riit EJ KÕM̧M̧AN",
+    "storybook_narration_desc": "Ej kōm̧m̧an pija in file HTML im JSON ko ñan daunlōt me ewōr ainikien ie. Juon kape in kōjparok ñan jem̧ļo̧kin im ainikien riit ej pād ilo kein jerbal in ñe ewōr jikin, bwe kōjjeļo̧k ko rekar bōjrak ren maroñ wōnm̧aanļo̧k. Iaļ ko rejjab oktak renaaj bar kōjerbal jem̧ļo̧kin eo ekar pād.",
+    "storybook_included_label": "Ko rej pād ie:",
+    "storybook_badge_html_json": "HTML + JSON ejjeļo̧k internet",
+    "storybook_badge_tts": "Ainikien TTS ej pād ie",
+    "storybook_badge_backup": "Kōjparok emaroñ wōnm̧aanļo̧k",
+    "storybook_badge_print": "Bok in Bwebwenato epojak ñan būrin",
+    "storybook_badge_instant": "Ej peļļo̧k m̧ōkaj",
+    "storybook_preparing": "Ej kōpooj Bok in Bwebwenato eo am̧…",
+    "storybook_stopping": "Ej kabōjrak kōjjeļo̧k… Ainikien riit eo em̧ōj an dedeļo̧k enaaj pād wōt.",
+    "storybook_stop_export": "Kabōjrak kōjjeļo̧k",
+    "storybook_stopped": "Em̧ōj kabōjrak kōjjeļo̧k. Ainikien riit eo em̧ōj an dedeļo̧k ej pād ñan bar kajjioñ eo am̧.",
+    "storybook_failed": "Kōjjeļo̧k Bok in Bwebwenato ekar jab maroñ dedeļo̧k.",
+    "storybook_segments": "{completed} iaan {total} m̧ōttan ko",
+    "storybook_progress_aria": "Wōnm̧aanļo̧k in kōjjeļo̧k ainikien riit",
+    "storybook_progress_valuetext": "{completed} iaan {total} m̧ōttan ko ({percent}%)"
   },
   "grades": {
     "k": "Kindergarten",
@@ -15917,7 +15962,15 @@
   },
   "docbuilder": {
     "search_aria": "Pukot blocks",
-    "search_placeholder": "Pukot blocks…"
+    "search_placeholder": "Pukot blocks…",
+    "figure_legend_aria": "Kōm̧eļeļe in pija",
+    "remove_image_placeholder": "Jolok jikin pija in",
+    "image_placeholder": "Jikin pija",
+    "drag_extracted_hint": "Kōtļo̧k juon pija ekar bōkļo̧k ijin, ak:",
+    "upload_image": "Kōttōpar pija",
+    "pick_extracted_aria": "Kāālet juon pija ekar bōkļo̧k jān pepa in",
+    "pick_extracted": "Kāālet eo ekar bōkļo̧k",
+    "note_aria": "Kōm̧eļeļe"
   },
   "note_taking": {
     "template_label": "Template type",
@@ -24898,5 +24951,18 @@
     "sub_teacher": "Ļoor bo̧o̧k ko rekarōk bun̄tōn-ilo-bun̄tōn, bōk juon kein jerbal, ak kōtļo̧k bwe AlloBot en kōpooje māp eo n̄an eok.",
     "switch_full": "Ukōt n̄an Jikin Jerbal Aolep",
     "title": "Māp in Katak"
+  },
+  "submission_inbox": {
+    "student_drawing": "Pija in jin̄a an rijikuuļ",
+    "grading_error": "Bōd ilo kōm̧m̧an būkōn",
+    "self_check_ungraded": "Make etale (ejjeļo̧k būkōn)",
+    "not_scored": "Ejjab būkōn",
+    "no_answer_submitted": "Ejjeļo̧k uwaak ekar jilkinļo̧k",
+    "feedback_prefix": "Lōm̧ņak:",
+    "found_in_source": "Lo ilo jikin jeje",
+    "role_swap": "Ukok Jerbal",
+    "highlights_and_notes": "Kōkaļļe im Kōm̧eļeļe ko ({count})",
+    "drawing_attached": "[Pija in jin̄a an rijikuuļ ej koba ie]",
+    "voice_note_attached": "[Kōm̧eļeļe in ainikien ej koba ie]"
   }
 }

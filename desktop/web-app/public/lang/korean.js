@@ -9011,7 +9011,22 @@
     "trace_tip_start_dot": "초록색 점에서 시작하세요!",
     "trace_tip_start_dot_1": "초록색 점 1에서 시작하세요!",
     "trace_tip_stay_on_lines": "선을 따라 그려 보세요!",
-    "trace_tip_whole_letter": "글자 전체를 따라 그려 보세요!"
+    "trace_tip_whole_letter": "글자 전체를 따라 그려 보세요!",
+    "image_error_badge": "⚠️ 오류",
+    "difficulty_easy": "🟢 쉬움",
+    "difficulty_medium": "🟡 보통",
+    "difficulty_hard": "🔴 어려움",
+    "sounds_count": "소리 {count}개",
+    "move_earlier": "앞으로 이동",
+    "move_later": "뒤로 이동",
+    "move_phoneme_earlier_aria": "{phoneme} 앞으로 이동",
+    "move_phoneme_later_aria": "{phoneme} 뒤로 이동",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa 글자",
+    "end_probe_title": "진단을 일찍 종료할까요?",
+    "end_probe_message": "현재 진단 진행 상황이 사라집니다.",
+    "continue_probe": "진단 계속하기",
+    "end_probe": "진단 종료"
   },
   "common": {
     "audio_device_voice_no_file": "기기 음성은 소리 내어 읽을 수 있지만 파일로 저장할 수는 없습니다. 오디오를 다운로드하려면 내레이터 설정에서 클라우드 음성이나 로컬 음성을 선택하세요.",
@@ -10919,7 +10934,10 @@
     "workspace_erased_other_tab": "이 저장된 작업 공간이 다른 탭에서 삭제되었습니다. 현재 화면은 열려 있지만 더 이상 저장되지 않습니다.",
     "workspace_saved_without_large_media": "작업 공간이 기록과 설정으로 저장되었습니다. 대용량 미디어 또는 빌더 초안은 이 기기에 저장할 수 없었습니다.",
     "writing_block_gone": "해당 블록이 미리보기에 더 이상 없습니다. 검사를 다시 실행하세요.",
-    "mailbox_script_copied_with_key": "복사되었습니다! 비공개 관리자 토큰이 스크립트에 포함되어 아래에 미리 입력되었습니다."
+    "mailbox_script_copied_with_key": "복사되었습니다! 비공개 관리자 토큰이 스크립트에 포함되어 아래에 미리 입력되었습니다.",
+    "auto_captured_snapshots": "📸 교구 스냅샷 {count}개를 자동 캡처했습니다",
+    "create_adapted_copy_first": "원문의 표현을 바꾸려면 먼저 조정된 사본을 만드세요.",
+    "citation_safe_retained": "조정 과정에서 출처 인용이 변경되어, 인용이 안전하게 유지된 원래 버전을 보존했습니다."
   },
   "large_file": {
     "modal_title": "가져오기 Large 오디오 파일",
@@ -16437,7 +16455,17 @@
     "time_and_usage": "예상 시간 및 AI 사용량",
     "troubleshooting": "문제 해결",
     "troubleshooting_help": "문제 원인을 파악하기 위한 기술 정보예요. 이 보고서는 수업 자료 내용이 아니라 생성 과정만 기록해요.",
-    "usage_help": "예상치일 뿐이에요. AI 요청 수는 자료 생성에 필요한 작업량이며 비용 견적이 아니에요."
+    "usage_help": "예상치일 뿐이에요. AI 요청 수는 자료 생성에 필요한 작업량이며 비용 견적이 아니에요.",
+    "already_running": "전체 학습 팩이 이미 실행 중입니다.",
+    "added_original_reading": "어휘 지원이 포함된 원문을 기본 읽기 자료로 추가했습니다.",
+    "planning_step": "전체 학습 팩 자료를 계획하는 중…",
+    "planning_toast": "검토할 전체 학습 팩 계획을 만드는 중…",
+    "plan_ready_step": "전체 학습 팩 계획을 검토할 준비가 되었습니다.",
+    "plan_ready_toast": "전체 학습 팩 계획이 준비되었습니다. 생성하기 전에 자료와 설정을 검토하세요.",
+    "stopped_toast": "전체 학습 팩 생성이 중지되었습니다. 완료된 자료는 유지되었습니다.",
+    "plan_create_or_refresh": "생성하기 전에 전체 학습 팩 계획을 만들거나 새로 고치세요.",
+    "plan_keep_one": "생성하기 전에 각 전체 학습 팩 계획에 자료를 하나 이상 남겨 두세요.",
+    "plan_older_generator": "이 전체 학습 팩 계획은 이전 생성기로 만들어졌습니다. 생성하기 전에 계획을 새로 고치세요."
   },
   "faq": {
     "title": "FAQ 생성기",
@@ -23071,7 +23099,24 @@
     "protagonist_age_older_adult": "노년층",
     "protagonist_age_teen": "청소년",
     "protagonist_age_young_adult": "청년",
-    "wait_for_class_vote": "선생님이 학급 투표를 열면 여기서 선택할 수 있어요."
+    "wait_for_class_vote": "선생님이 학급 투표를 열면 여기서 선택할 수 있어요.",
+    "storybook_include_narration": "낭독 TTS 오디오 포함",
+    "storybook_narration_on": "내레이션 켜짐",
+    "storybook_narration_desc": "오디오가 포함된 HTML 및 JSON 다운로드 파일을 만듭니다. 저장 공간이 충분하면 중단된 내보내기를 이어갈 수 있도록 에필로그와 내레이션 복구 사본이 이 기기에 별도로 저장됩니다. 변경되지 않은 여정은 저장된 에필로그를 다시 사용합니다.",
+    "storybook_included_label": "포함 항목:",
+    "storybook_badge_html_json": "오프라인 HTML + JSON",
+    "storybook_badge_tts": "내장 TTS 오디오",
+    "storybook_badge_backup": "이어받기 가능 백업",
+    "storybook_badge_print": "인쇄용 스토리북",
+    "storybook_badge_instant": "바로 열림",
+    "storybook_preparing": "스토리북을 준비하는 중…",
+    "storybook_stopping": "내보내기를 중지하는 중… 완료된 내레이션은 유지됩니다.",
+    "storybook_stop_export": "내보내기 중지",
+    "storybook_stopped": "내보내기가 중지되었습니다. 완료된 내레이션은 다음 시도를 위해 보관됩니다.",
+    "storybook_failed": "스토리북 내보내기를 완료하지 못했습니다.",
+    "storybook_segments": "{total}개 중 {completed}개 구간",
+    "storybook_progress_aria": "내레이션 내보내기 진행률",
+    "storybook_progress_valuetext": "{total}개 중 {completed}개 구간 ({percent}%)"
   },
   "grades": {
     "k": "유치원",
@@ -28464,7 +28509,15 @@
   },
   "docbuilder": {
     "search_aria": "검색 블록",
-    "search_placeholder": "검색 블록…"
+    "search_placeholder": "검색 블록…",
+    "figure_legend_aria": "그림 설명",
+    "remove_image_placeholder": "이 이미지 자리 표시자 제거",
+    "image_placeholder": "이미지 자리 표시자",
+    "drag_extracted_hint": "추출된 이미지를 여기로 끌어다 놓거나:",
+    "upload_image": "이미지 업로드",
+    "pick_extracted_aria": "이 문서에서 추출된 이미지 선택",
+    "pick_extracted": "추출된 이미지 선택",
+    "note_aria": "메모"
   },
   "note_taking": {
     "template_label": "템플릿 유형",
@@ -43888,5 +43941,18 @@
     "sub_teacher": "정돈된 상자를 단계별로 따라가거나, 단일 도구를 바로 쓰거나, AlloBot에게 수업 지도 설정을 맡겨 보세요.",
     "switch_full": "전체 작업 공간으로 전환",
     "title": "수업 지도"
+  },
+  "submission_inbox": {
+    "student_drawing": "학생 그림",
+    "grading_error": "채점 오류",
+    "self_check_ungraded": "자가 점검 (미채점)",
+    "not_scored": "채점 안 됨",
+    "no_answer_submitted": "제출된 답안 없음",
+    "feedback_prefix": "피드백:",
+    "found_in_source": "원문에서 찾음",
+    "role_swap": "역할 바꾸기",
+    "highlights_and_notes": "강조 표시 및 메모 ({count})",
+    "drawing_attached": "[학생 그림 첨부됨]",
+    "voice_note_attached": "[음성 메모 첨부됨]"
   }
 }

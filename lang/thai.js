@@ -11591,7 +11591,10 @@
     "workspace_erased_other_tab": "พื้นที่ทำงานที่บันทึกไว้นี้ถูกลบในแท็บอื่น หน้าจอปัจจุบันของคุณยังคงเปิดอยู่แต่จะไม่ถูกบันทึกอีกต่อไป",
     "workspace_saved_without_large_media": "บันทึกพื้นที่ทำงานเป็นประวัติและการตั้งค่าแล้ว สื่อขนาดใหญ่หรือร่างตัวสร้างเอกสารไม่พอดีกับอุปกรณ์นี้",
     "writing_block_gone": "บล็อกนั้นไม่อยู่ในตัวอย่างแล้ว — เรียกใช้การตรวจสอบใหม่อีกครั้ง",
-    "mailbox_script_copied_with_key": "คัดลอกแล้ว! โทเค็นผู้ดูแลระบบส่วนตัวของคุณถูกฝังไว้ในสคริปต์และกรอกไว้ล่วงหน้าด้านล่างแล้ว"
+    "mailbox_script_copied_with_key": "คัดลอกแล้ว! โทเค็นผู้ดูแลระบบส่วนตัวของคุณถูกฝังไว้ในสคริปต์และกรอกไว้ล่วงหน้าด้านล่างแล้ว",
+    "auto_captured_snapshots": "📸 บันทึกภาพสื่อการสอนอัตโนมัติแล้ว {count} ภาพ",
+    "create_adapted_copy_first": "สร้างสำเนาฉบับปรับปรุงก่อนเปลี่ยนถ้อยคำของต้นฉบับ",
+    "citation_safe_retained": "การปรับแต่งทำให้การอ้างอิงแหล่งที่มาเปลี่ยนไป จึงคงต้นฉบับที่ปลอดภัยต่อการอ้างอิงไว้"
   },
   "wizard": {
     "title": "เริ่มต้นด่วน",
@@ -12994,7 +12997,17 @@
     "time_and_usage": "เวลาและการใช้งาน AI",
     "troubleshooting": "การแก้ไขปัญหา",
     "troubleshooting_help": "รายละเอียดทางเทคนิคสำหรับตรวจสอบปัญหา รายงานเหล่านี้อธิบายกระบวนการสร้างสื่อ ไม่ใช่เนื้อหาการสอนของคุณ",
-    "usage_help": "เป็นการประมาณการเท่านั้น คำขอ AI คืองานที่จำเป็นสำหรับการสร้างสื่อ ไม่ใช่ใบเสนอราคา"
+    "usage_help": "เป็นการประมาณการเท่านั้น คำขอ AI คืองานที่จำเป็นสำหรับการสร้างสื่อ ไม่ใช่ใบเสนอราคา",
+    "already_running": "กำลังสร้างชุดสื่อฉบับสมบูรณ์อยู่แล้ว",
+    "added_original_reading": "เพิ่มบทความต้นฉบับพร้อมตัวช่วยคำศัพท์เป็นบทอ่านหลักแล้ว",
+    "planning_step": "กำลังวางแผนสื่อในชุดสื่อฉบับสมบูรณ์…",
+    "planning_toast": "กำลังสร้างแผนชุดสื่อฉบับสมบูรณ์เพื่อตรวจสอบ…",
+    "plan_ready_step": "แผนชุดสื่อฉบับสมบูรณ์พร้อมให้ตรวจสอบแล้ว",
+    "plan_ready_toast": "แผนชุดสื่อฉบับสมบูรณ์พร้อมแล้ว โปรดตรวจสอบสื่อและการตั้งค่าก่อนสร้าง",
+    "stopped_toast": "หยุดการสร้างชุดสื่อฉบับสมบูรณ์แล้ว สื่อที่สร้างเสร็จแล้วถูกเก็บไว้",
+    "plan_create_or_refresh": "สร้างหรือรีเฟรชแผนชุดสื่อฉบับสมบูรณ์ก่อนเริ่มสร้าง",
+    "plan_keep_one": "เก็บสื่อไว้อย่างน้อยหนึ่งรายการในแต่ละแผนชุดสื่อฉบับสมบูรณ์ก่อนสร้าง",
+    "plan_older_generator": "แผนชุดสื่อฉบับสมบูรณ์นี้สร้างขึ้นด้วยตัวสร้างเวอร์ชันเก่า โปรดรีเฟรชแผนก่อนสร้าง"
   },
   "simplified": {
     "partner_check": "ตรวจกับคู่",
@@ -20143,7 +20156,22 @@
     "take_home_player_sentence_match_cleared": "ช่องทั้งหมดว่างอีกครั้งแล้ว",
     "take_home_player_sentence_match_placed": "{word} อยู่ในช่องที่ {n}",
     "take_home_player_sentence_match_removed": "นำ {word} ออกจากช่องที่ {n} แล้ว",
-    "take_home_player_spelling_bee_clear": "ล้าง"
+    "take_home_player_spelling_bee_clear": "ล้าง",
+    "image_error_badge": "⚠️ ข้อผิดพลาด",
+    "difficulty_easy": "🟢 ง่าย",
+    "difficulty_medium": "🟡 ปานกลาง",
+    "difficulty_hard": "🔴 ยาก",
+    "sounds_count": "{count} เสียง",
+    "move_earlier": "ย้ายไปก่อนหน้า",
+    "move_later": "ย้ายไปถัดไป",
+    "move_phoneme_earlier_aria": "ย้าย {phoneme} ไปก่อนหน้า",
+    "move_phoneme_later_aria": "ย้าย {phoneme} ไปถัดไป",
+    "bank_ipa_btn": "/ʃ/ สัทอักษร IPA",
+    "bank_letters_btn": "ตัวอักษร Aa",
+    "end_probe_title": "สิ้นสุดการทดสอบก่อนกำหนดหรือไม่?",
+    "end_probe_message": "ความคืบหน้าของการทดสอบปัจจุบันจะสูญหาย",
+    "continue_probe": "ทำการทดสอบต่อ",
+    "end_probe": "สิ้นสุดการทดสอบ"
   },
   "escape_room": {
     "save_config": "บันทึกการตั้งค่า",
@@ -24692,7 +24720,15 @@
     "title": "Document Builder",
     "subtitle": "สร้างเอกสารแบบกำหนดเอง",
     "search_aria": "ค้นหาบล็อก",
-    "search_placeholder": "ค้นหาบล็อก…"
+    "search_placeholder": "ค้นหาบล็อก…",
+    "figure_legend_aria": "คำอธิบายภาพ",
+    "remove_image_placeholder": "ลบช่องวางภาพนี้",
+    "image_placeholder": "ช่องวางภาพ",
+    "drag_extracted_hint": "ลากภาพที่ดึงออกมาวางที่นี่ หรือ:",
+    "upload_image": "อัปโหลดภาพ",
+    "pick_extracted_aria": "เลือกภาพที่ดึงออกจากเอกสารนี้",
+    "pick_extracted": "เลือกภาพที่ดึงออก",
+    "note_aria": "บันทึก"
   },
   "note_taking": {
     "title": "เทมเพลตการจดบันทึก",
@@ -26373,7 +26409,24 @@
     "protagonist_age_older_adult": "ผู้สูงวัย",
     "protagonist_age_teen": "วัยรุ่น",
     "protagonist_age_young_adult": "วัยหนุ่มสาว",
-    "wait_for_class_vote": "เมื่อครูเปิดการโหวตของชั้นเรียน คุณจะเลือกได้ที่นี่"
+    "wait_for_class_vote": "เมื่อครูเปิดการโหวตของชั้นเรียน คุณจะเลือกได้ที่นี่",
+    "storybook_include_narration": "รวมเสียงอ่านบรรยาย TTS",
+    "storybook_narration_on": "เปิดเสียงบรรยาย",
+    "storybook_narration_desc": "สร้างไฟล์ดาวน์โหลด HTML และ JSON พร้อมเสียงในตัว อุปกรณ์นี้จะบันทึกสำเนาสำรองของบทส่งท้ายและเสียงบรรยายแยกไว้เมื่อมีพื้นที่ว่าง เพื่อให้การส่งออกที่หยุดชะงักสามารถทำต่อได้ เรื่องราวที่ไม่ได้แก้ไขจะใช้บทส่งท้ายที่บันทึกไว้ซ้ำ",
+    "storybook_included_label": "รวมรายการ:",
+    "storybook_badge_html_json": "HTML + JSON แบบออฟไลน์",
+    "storybook_badge_tts": "เสียง TTS ในตัว",
+    "storybook_badge_backup": "สำรองข้อมูลแบบทำต่อได้",
+    "storybook_badge_print": "หนังสือนิทานพร้อมพิมพ์",
+    "storybook_badge_instant": "เปิดได้ทันที",
+    "storybook_preparing": "กำลังเตรียมหนังสือนิทานของคุณ…",
+    "storybook_stopping": "กำลังหยุดการส่งออก… เสียงบรรยายที่เสร็จแล้วจะถูกเก็บไว้",
+    "storybook_stop_export": "หยุดการส่งออก",
+    "storybook_stopped": "หยุดการส่งออกแล้ว เสียงบรรยายที่เสร็จแล้วถูกเก็บไว้สำหรับครั้งถัดไป",
+    "storybook_failed": "ไม่สามารถส่งออกหนังสือนิทานให้เสร็จสมบูรณ์ได้",
+    "storybook_segments": "{completed} จาก {total} ช่วง",
+    "storybook_progress_aria": "ความคืบหน้าการส่งออกเสียงบรรยาย",
+    "storybook_progress_valuetext": "{completed} จาก {total} ช่วง ({percent}%)"
   },
   "pdf_audit": {
     "fidelity_delta": "ความถูกต้องของข้อความ: {before}% → {after}%{detail}",
@@ -44531,5 +44584,18 @@
     "sub_teacher": "ทำตามกล่องที่เป็นระเบียบทีละขั้น หยิบใช้เครื่องมือเดี่ยว หรือให้ AlloBot จัดเตรียมแผนผังให้คุณ",
     "switch_full": "สลับไปยังพื้นที่ทำงานแบบเต็ม",
     "title": "แผนผังบทเรียน"
+  },
+  "submission_inbox": {
+    "student_drawing": "ภาพวาดของนักเรียน",
+    "grading_error": "ข้อผิดพลาดในการให้คะแนน",
+    "self_check_ungraded": "ตรวจสอบตนเอง (ไม่ให้คะแนน)",
+    "not_scored": "ไม่ได้ให้คะแนน",
+    "no_answer_submitted": "ไม่ได้ส่งคำตอบ",
+    "feedback_prefix": "ข้อเสนอแนะ:",
+    "found_in_source": "พบในแหล่งข้อมูล",
+    "role_swap": "สลับบทบาท",
+    "highlights_and_notes": "ไฮไลต์และบันทึก ({count})",
+    "drawing_attached": "[แนบภาพวาดของนักเรียนแล้ว]",
+    "voice_note_attached": "[แนบบันทึกเสียงแล้ว]"
   }
 }

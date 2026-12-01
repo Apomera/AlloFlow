@@ -10245,7 +10245,17 @@
     "time_and_usage": "זמן ושימוש ב-AI",
     "troubleshooting": "פתרון בעיות",
     "troubleshooting_help": "פרטים טכניים לבדיקת תקלה. דוחות אלה מתארים את תהליך ההפקה, לא את חומרי ההוראה שלכם.",
-    "usage_help": "הערכות בלבד. בקשות AI הן העבודה הנדרשת ליצירת משאבים; הן אינן הצעת מחיר."
+    "usage_help": "הערכות בלבד. בקשות AI הן העבודה הנדרשת ליצירת משאבים; הן אינן הצעת מחיר.",
+    "already_running": "חבילה מלאה כבר פועלת.",
+    "added_original_reading": "הטקסט המקורי עם תמיכות מילים נוסף כקריאה הראשית.",
+    "planning_step": "מתכנן משאבים לחבילה מלאה…",
+    "planning_toast": "בונה תוכנית לחבילה מלאה לבדיקה…",
+    "plan_ready_step": "תוכנית החבילה המלאה מוכנה לבדיקה.",
+    "plan_ready_toast": "תוכנית החבילה המלאה מוכנה. בדקו את המשאבים וההגדרות לפני היצירה.",
+    "stopped_toast": "יצירת החבילה המלאה נעצרה. המשאבים שהושלמו נשמרו.",
+    "plan_create_or_refresh": "צרו או רעננו את תוכנית החבילה המלאה לפני היצירה.",
+    "plan_keep_one": "השאירו לפחות משאב אחד בכל תוכנית של חבילה מלאה לפני היצירה.",
+    "plan_older_generator": "תוכנית חבילה מלאה זו נוצרה על ידי מחולל ישן יותר. רעננו את התוכנית לפני היצירה."
   },
   "toasts": {
     "copied": "הטקסט הועתק ללוח!",
@@ -11411,7 +11421,10 @@
     "workspace_erased_other_tab": "סביבת עבודה שמורה זו נמחקה בלשונית אחרת. המסך הנוכחי שלך נשאר פתוח אך אינו נשמר עוד.",
     "workspace_saved_without_large_media": "סביבת העבודה נשמרה כהיסטוריה והגדרות; מדיה גדולה או טיוטת הבונה לא נכנסו למכשיר זה.",
     "writing_block_gone": "בלוק זה כבר אינו בתצוגה המקדימה — הריצו שוב את הבדיקה.",
-    "mailbox_script_copied_with_key": "הועתק! אסימון המנהל הפרטי שלכם הוטמע בסקריפט וממולא מראש למטה."
+    "mailbox_script_copied_with_key": "הועתק! אסימון המנהל הפרטי שלכם הוטמע בסקריפט וממולא מראש למטה.",
+    "auto_captured_snapshots": "📸 נלכדו אוטומטית {count} צילומי עזרי המחשה",
+    "create_adapted_copy_first": "צרו עותק מותאם כדי לשנות את הניסוח של מקור.",
+    "citation_safe_retained": "ההתאמה שינתה ציטוט מקור, ולכן נשמרה הגרסה המקורית השומרת על הציטוט."
   },
   "analysis": {
     "passage_versions_not_needed": "לא נחוץ",
@@ -19321,7 +19334,22 @@
     "take_home_player_sentence_match_cleared": "כל המשבצות ריקות שוב.",
     "take_home_player_sentence_match_placed": "המילה «{word}» נמצאת במשבצת {n}.",
     "take_home_player_sentence_match_removed": "המילה «{word}» הוסרה ממשבצת {n}.",
-    "take_home_player_spelling_bee_clear": "ניקוי"
+    "take_home_player_spelling_bee_clear": "ניקוי",
+    "image_error_badge": "⚠️ שגיאה",
+    "difficulty_easy": "🟢 קל",
+    "difficulty_medium": "🟡 בינוני",
+    "difficulty_hard": "🔴 קשה",
+    "sounds_count": "{count} צלילים",
+    "move_earlier": "הזז מוקדם יותר",
+    "move_later": "הזז מאוחר יותר",
+    "move_phoneme_earlier_aria": "הזז את {phoneme} מוקדם יותר",
+    "move_phoneme_later_aria": "הזז את {phoneme} מאוחר יותר",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa אותיות",
+    "end_probe_title": "לסיים את הבדיקה מוקדם?",
+    "end_probe_message": "התקדמות הבדיקה הנוכחית תאבד.",
+    "continue_probe": "המשך בדיקה",
+    "end_probe": "סיים בדיקה"
   },
   "escape_room": {
     "save_config": "שמור תצורה",
@@ -22525,7 +22553,24 @@
     "protagonist_age_older_adult": "מבוגר ותיק",
     "protagonist_age_teen": "נער/ה",
     "protagonist_age_young_adult": "צעיר/ה",
-    "wait_for_class_vote": "כאשר המורה יפתח/תפתח הצבעה כיתתית, תוכל/י לבחור כאן."
+    "wait_for_class_vote": "כאשר המורה יפתח/תפתח הצבעה כיתתית, תוכל/י לבחור כאן.",
+    "storybook_include_narration": "כלול שמע קריינות TTS",
+    "storybook_narration_on": "קריינות פעילה",
+    "storybook_narration_desc": "יוצר הורדות HTML ו-JSON עם שמע מוטמע. כאשר יש מקום פנוי, נשמר במכשיר זה עותק שחזור נפרד של האפילוג והקריינות כדי שניתן יהיה להמשיך ייצוא שנקטע. מסלולים שלא השתנו עושים שימוש חוזר באפילוג השמור שלהם.",
+    "storybook_included_label": "כלול:",
+    "storybook_badge_html_json": "HTML + JSON לא מקוון",
+    "storybook_badge_tts": "שמע TTS מוטמע",
+    "storybook_badge_backup": "גיבוי הניתן להמשך",
+    "storybook_badge_print": "ספר סיפורים מוכן להדפסה",
+    "storybook_badge_instant": "נפתח מיד",
+    "storybook_preparing": "מכין את ספר הסיפורים שלך…",
+    "storybook_stopping": "עוצר ייצוא… הקריינות שהושלמה תישמר.",
+    "storybook_stop_export": "עצור ייצוא",
+    "storybook_stopped": "הייצוא נעצר. הקריינות שהושלמה נשמרה לניסיון הבא שלך.",
+    "storybook_failed": "לא ניתן היה להשלים את ייצוא ספר הסיפורים.",
+    "storybook_segments": "{completed} מתוך {total} מקטעים",
+    "storybook_progress_aria": "התקדמות ייצוא הקריינות",
+    "storybook_progress_valuetext": "{completed} מתוך {total} מקטעים ({percent}%)"
   },
   "text_tools": {
     "click_to_add": "לחץ להוספה למילון",
@@ -25528,7 +25573,15 @@
     "loading": "טוען בונה מסמכים...",
     "loading_hint": "מודול נטען מ-CDN. אם זה ממשיך, בדוק את החיבור שלך.",
     "search_aria": "חפש בלוקים",
-    "search_placeholder": "חפש בלוקים…"
+    "search_placeholder": "חפש בלוקים…",
+    "figure_legend_aria": "מקרא האיור",
+    "remove_image_placeholder": "הסר מציין מיקום זה לתמונה",
+    "image_placeholder": "מציין מיקום לתמונה",
+    "drag_extracted_hint": "גררו לכאן תמונה שחולצה, או:",
+    "upload_image": "העלאת תמונה",
+    "pick_extracted_aria": "בחירת תמונה שחולצה ממסמך זה",
+    "pick_extracted": "בחר תמונה שחולצה",
+    "note_aria": "הערה"
   },
   "note_taking": {
     "template_label": "סוג תבנית",
@@ -44087,5 +44140,18 @@
     "sub_teacher": "עקבו אחר תיבות מסודרות שלב אחר שלב, קחו כלי יחיד או תנו ל-AlloBot להגדיר את המפה עבורכם.",
     "switch_full": "מעבר לסביבת העבודה המלאה",
     "title": "מפת שיעור"
+  },
+  "submission_inbox": {
+    "student_drawing": "ציור תלמיד",
+    "grading_error": "שגיאת בדיקה",
+    "self_check_ungraded": "בדיקה עצמית (ללא ציון)",
+    "not_scored": "ללא ניקוד",
+    "no_answer_submitted": "לא הוגשה תשובה",
+    "feedback_prefix": "משוב:",
+    "found_in_source": "נמצא במקור",
+    "role_swap": "חילופי תפקידים",
+    "highlights_and_notes": "הדגשות והערות ({count})",
+    "drawing_attached": "[צורף ציור תלמיד]",
+    "voice_note_attached": "[צורפה הערה קולית]"
   }
 }

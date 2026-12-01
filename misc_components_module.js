@@ -1330,7 +1330,7 @@ const WordSoundsReviewPanel = ({
                   setImageLoadErrors((prev) => ({ ...prev, [idx]: word.image }));
                 }
               }
-            ) : /* @__PURE__ */ React.createElement("span", { className: "text-red-700 text-xs font-semibold" }, "\u26A0\uFE0F Error"), /* @__PURE__ */ React.createElement(
+            ) : /* @__PURE__ */ React.createElement("span", { className: "text-red-700 text-xs font-semibold" }, t("word_sounds.image_error_badge") || "\u26A0\uFE0F Error"), /* @__PURE__ */ React.createElement(
               "button",
               {
                 type: "button",
@@ -1394,10 +1394,10 @@ const WordSoundsReviewPanel = ({
             onChange: (e) => onUpdateWord(idx, { ...word, difficulty: e.target.value }),
             className: `min-h-11 text-xs font-bold px-2.5 py-1 rounded-full border cursor-pointer appearance-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 ${word.difficulty === "easy" ? "bg-green-100 text-green-800 border-green-300" : word.difficulty === "hard" ? "bg-red-100 text-red-800 border-red-300" : "bg-yellow-100 text-yellow-900 border-yellow-300"}`
           },
-          /* @__PURE__ */ React.createElement("option", { value: "easy" }, "\u{1F7E2} Easy"),
-          /* @__PURE__ */ React.createElement("option", { value: "medium" }, "\u{1F7E1} Medium"),
-          /* @__PURE__ */ React.createElement("option", { value: "hard" }, "\u{1F534} Hard")
-        ), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-full" }, word.phonemes?.length || 0, " sounds")),
+          /* @__PURE__ */ React.createElement("option", { value: "easy" }, t("word_sounds.difficulty_easy") || "\u{1F7E2} Easy"),
+          /* @__PURE__ */ React.createElement("option", { value: "medium" }, t("word_sounds.difficulty_medium") || "\u{1F7E1} Medium"),
+          /* @__PURE__ */ React.createElement("option", { value: "hard" }, t("word_sounds.difficulty_hard") || "\u{1F534} Hard")
+        ), /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-full" }, t("word_sounds.sounds_count", { count: word.phonemes?.length || 0 }) || `${word.phonemes?.length || 0} sounds`)),
         /* @__PURE__ */ React.createElement("div", { className: "flex shrink-0 items-center gap-1 sm:gap-2", "data-ws-review-row-actions": "true" }, /* @__PURE__ */ React.createElement("div", { className: "relative z-50" }, /* @__PURE__ */ React.createElement(
           "button",
           {
@@ -1544,7 +1544,7 @@ const WordSoundsReviewPanel = ({
             },
             onDragEnd: handleDragEnd
           },
-          /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-pink-100 to-violet-100 text-violet-800 font-bold rounded-lg border-2 border-violet-200", title: typeof PHONEME_GUIDE !== "undefined" && PHONEME_GUIDE[phonemeLabel(p)] ? `${PHONEME_GUIDE[phonemeLabel(p)].label} (${PHONEME_GUIDE[phonemeLabel(p)].ipa}) \u2014 ${PHONEME_GUIDE[phonemeLabel(p)].examples}` : phonemeLabel(p) }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 text-xs mr-1", "aria-hidden": "true" }, "\u283F"), phonemeLabel(p), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handlePhonemeReorder(idx, i, i - 1), disabled: i === 0, "aria-label": `Move ${phonemeLabel(p) || "phoneme"} earlier`, className: "min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700", title: "Move earlier" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25C0")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handlePhonemeReorder(idx, i, i + 1), disabled: i === (word.phonemes || []).length - 1, "aria-label": `Move ${phonemeLabel(p) || "phoneme"} later`, className: "min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700", title: "Move later" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25B6")), /* @__PURE__ */ React.createElement(
+          /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-pink-100 to-violet-100 text-violet-800 font-bold rounded-lg border-2 border-violet-200", title: typeof PHONEME_GUIDE !== "undefined" && PHONEME_GUIDE[phonemeLabel(p)] ? `${PHONEME_GUIDE[phonemeLabel(p)].label} (${PHONEME_GUIDE[phonemeLabel(p)].ipa}) \u2014 ${PHONEME_GUIDE[phonemeLabel(p)].examples}` : phonemeLabel(p) }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 text-xs mr-1", "aria-hidden": "true" }, "\u283F"), phonemeLabel(p), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handlePhonemeReorder(idx, i, i - 1), disabled: i === 0, "aria-label": t("word_sounds.move_phoneme_earlier_aria", { phoneme: phonemeLabel(p) || "phoneme" }) || `Move ${phonemeLabel(p) || "phoneme"} earlier`, className: "min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700", title: t("word_sounds.move_earlier") || "Move earlier" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25C0")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handlePhonemeReorder(idx, i, i + 1), disabled: i === (word.phonemes || []).length - 1, "aria-label": t("word_sounds.move_phoneme_later_aria", { phoneme: phonemeLabel(p) || "phoneme" }) || `Move ${phonemeLabel(p) || "phoneme"} later`, className: "min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700", title: t("word_sounds.move_later") || "Move later" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25B6")), /* @__PURE__ */ React.createElement(
             "button",
             {
               type: "button",
@@ -1570,7 +1570,7 @@ const WordSoundsReviewPanel = ({
           title: t("word_sounds.bank_show_ipa") || "Show the sound in IPA (international phonetic symbols) first",
           className: `min-h-11 px-3 py-1 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 ${bankLabelMode === "ipa" ? "bg-pink-700 text-white" : "bg-white text-slate-700 hover:bg-pink-50"}`
         },
-        "/\u0283/ IPA"
+        t("word_sounds.bank_ipa_btn") || "/\u0283/ IPA"
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -1580,7 +1580,7 @@ const WordSoundsReviewPanel = ({
           title: t("word_sounds.bank_show_letters") || "Show the letters (graphemes) first",
           className: `min-h-11 px-3 py-1 border-l border-slate-300 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 ${bankLabelMode === "letters" ? "bg-pink-700 text-white" : "bg-white text-slate-700 hover:bg-pink-50"}`
         },
-        "Aa letters"
+        t("word_sounds.bank_letters_btn") || "Aa letters"
       ))), Object.entries(PHONEME_BANK).map(([category, phonemes]) => /* @__PURE__ */ React.createElement("div", { key: category, className: "mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase mb-1", title: category === "Consonants" ? "Single consonant sounds \u2014 pair voiced (b,d,g) with unvoiced (p,t,k)" : category === "Vowels (Short)" ? "Quick vowel sounds \u2014 cat, pet, sit, hot, cup, book" : category === "Vowels (Long)" ? "Longer vowel sounds \u2014 see, moon, cue, saw + vowel teams ai, ea, oa" : category === "Digraphs" ? "Two letters that make ONE sound \u2014 sh, ch, th, wh, ng" : category === "R-Controlled" ? "Bossy R changes the vowel sound \u2014 ar, er, ir, or, ur, air, ear" : category === "Diphthongs" ? "Vowel sounds that glide \u2014 ay (day), ie (tie), ow (cow), oy (boy)" : category }, category), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, (Array.isArray(phonemes) ? phonemes : []).map((p) => {
         const _disp = resolvePhonemeDisplay(p);
         const _graph = _bankDisplayGrapheme(p);
@@ -2118,10 +2118,10 @@ const WordSoundsReviewPanel = ({
   )))), showProbeEndConfirm && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-[220] bg-black/70 flex items-center justify-center p-4" }, /* @__PURE__ */ React.createElement("div", { ref: probeConfirmRef, "data-probe-confirm-dialog": "true", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "probe-end-title", "aria-describedby": "probe-end-message", tabIndex: -1, onKeyDown: (event) => {
     event.stopPropagation();
     trapReviewFocus(event, probeConfirmRef.current, () => setShowProbeEndConfirm(false));
-  }, className: "w-full max-w-sm rounded-2xl border-2 border-amber-300 bg-white p-6 shadow-2xl" }, /* @__PURE__ */ React.createElement("h3", { id: "probe-end-title", className: "text-lg font-black text-slate-900" }, "End probe early?"), /* @__PURE__ */ React.createElement("p", { id: "probe-end-message", className: "mt-2 text-sm text-slate-700" }, "Current probe progress will be lost."), /* @__PURE__ */ React.createElement("div", { className: "mt-5 flex justify-end gap-2" }, /* @__PURE__ */ React.createElement("button", { ref: probeCancelRef, type: "button", onClick: () => setShowProbeEndConfirm(false), className: "min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700" }, "Continue probe"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+  }, className: "w-full max-w-sm rounded-2xl border-2 border-amber-300 bg-white p-6 shadow-2xl" }, /* @__PURE__ */ React.createElement("h3", { id: "probe-end-title", className: "text-lg font-black text-slate-900" }, t("word_sounds.end_probe_title") || "End probe early?"), /* @__PURE__ */ React.createElement("p", { id: "probe-end-message", className: "mt-2 text-sm text-slate-700" }, t("word_sounds.end_probe_message") || "Current probe progress will be lost."), /* @__PURE__ */ React.createElement("div", { className: "mt-5 flex justify-end gap-2" }, /* @__PURE__ */ React.createElement("button", { ref: probeCancelRef, type: "button", onClick: () => setShowProbeEndConfirm(false), className: "min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700" }, t("word_sounds.continue_probe") || "Continue probe"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
     setShowProbeEndConfirm(false);
     finishBackToSetup();
-  }, className: "min-h-11 rounded-lg bg-amber-700 px-4 py-2 text-sm font-bold text-white hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-800" }, "End probe")))));
+  }, className: "min-h-11 rounded-lg bg-amber-700 px-4 py-2 text-sm font-bold text-white hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-800" }, t("word_sounds.end_probe") || "End probe")))));
 };
 function _ensureMiscComponentsA11yCss() {
   if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;

@@ -8980,7 +8980,22 @@
     "take_home_player_sentence_match_cleared": "सर्व स्लॉट्स पुन्हा रिकामे झाले.",
     "take_home_player_sentence_match_placed": "{word} स्लॉट {n} मध्ये आहे.",
     "take_home_player_sentence_match_removed": "{word} स्लॉट {n} मधून काढले.",
-    "take_home_player_spelling_bee_clear": "साफ करा"
+    "take_home_player_spelling_bee_clear": "साफ करा",
+    "image_error_badge": "⚠️ त्रुटी",
+    "difficulty_easy": "🟢 सोपे",
+    "difficulty_medium": "🟡 मध्यम",
+    "difficulty_hard": "🔴 कठीण",
+    "sounds_count": "{count} ध्वनी",
+    "move_earlier": "आधी हलवा",
+    "move_later": "नंतर हलवा",
+    "move_phoneme_earlier_aria": "{phoneme} आधी हलवा",
+    "move_phoneme_later_aria": "{phoneme} नंतर हलवा",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa अक्षरे",
+    "end_probe_title": "चाचणी लवकर संपवायची का?",
+    "end_probe_message": "सध्याच्या चाचणीची प्रगती गमावली जाईल.",
+    "continue_probe": "चाचणी सुरू ठेवा",
+    "end_probe": "चाचणी संपवा"
   },
   "common": {
     "audio_device_voice_no_file": "डिव्हाइसचा आवाज मोठ्याने वाचतो, पण तो फाइल म्हणून जतन करता येत नाही. ऑडिओ डाउनलोड करण्यासाठी निवेदकाच्या सेटिंग्जमध्ये क्लाउड आवाज किंवा स्थानिक आवाज निवडा.",
@@ -10888,7 +10903,10 @@
     "workspace_erased_other_tab": "हे जतन केलेले कार्यक्षेत्र दुसऱ्या टॅबमध्ये पुसले गेले. तुमची सध्याची स्क्रीन उघडी राहते पण आता जतन केलेली नाही.",
     "workspace_saved_without_large_media": "कार्यक्षेत्र इतिहास आणि सेटिंग्ज म्हणून जतन केले; मोठा मीडिया किंवा निर्माता मसुदा या डिव्हाइसवर मावू शकला नाही.",
     "writing_block_gone": "तो ब्लॉक आता पूर्वावलोकनात नाही — तपासणी पुन्हा चालवा.",
-    "mailbox_script_copied_with_key": "कॉपी झाले! तुमचे खाजगी अ‍ॅडमिन टोकन स्क्रिप्टमध्ये समाविष्ट केले आहे आणि खाली आधीच भरलेले आहे."
+    "mailbox_script_copied_with_key": "कॉपी झाले! तुमचे खाजगी अ‍ॅडमिन टोकन स्क्रिप्टमध्ये समाविष्ट केले आहे आणि खाली आधीच भरलेले आहे.",
+    "auto_captured_snapshots": "📸 {count} शैक्षणिक साधनांचे स्नॅपशॉट आपोआप जतन झाले",
+    "create_adapted_copy_first": "मूळ मजकुराची शब्दरचना बदलण्यासाठी अनुकूलित प्रत तयार करा.",
+    "citation_safe_retained": "बदलामुळे स्रोत संदर्भ बदलला, म्हणून संदर्भ-सुरक्षित मूळ आवृत्ती कायम ठेवली."
   },
   "large_file": {
     "modal_title": "मोठी ऑडिओ फाइल आयात करा",
@@ -16579,7 +16597,17 @@
     "time_and_usage": "वेळ आणि AI वापर",
     "troubleshooting": "समस्या निवारण",
     "troubleshooting_help": "समस्येच्या तपासासाठी तांत्रिक तपशील. हे अहवाल निर्मिती प्रक्रियेचे वर्णन करतात, तुमच्या अध्यापन साहित्याचे नव्हे.",
-    "usage_help": "केवळ अंदाज. AI विनंत्या म्हणजे संसाधने तयार करण्यासाठी लागणारे काम आहे; ते किमतीचे दरपत्रक नाही."
+    "usage_help": "केवळ अंदाज. AI विनंत्या म्हणजे संसाधने तयार करण्यासाठी लागणारे काम आहे; ते किमतीचे दरपत्रक नाही.",
+    "already_running": "एक पूर्ण पॅक आधीपासून सुरू आहे.",
+    "added_original_reading": "शब्द मदतीसह मूळ मजकूर मुख्य वाचन म्हणून जोडला.",
+    "planning_step": "पूर्ण पॅक संसाधनांचे नियोजन सुरू आहे…",
+    "planning_toast": "पुनरावलोकनासाठी पूर्ण पॅक योजना तयार होत आहे…",
+    "plan_ready_step": "पूर्ण पॅक योजना पुनरावलोकनासाठी तयार आहे.",
+    "plan_ready_toast": "पूर्ण पॅक योजना तयार आहे. तयार करण्यापूर्वी संसाधने आणि सेटिंग्ज तपासा.",
+    "stopped_toast": "पूर्ण पॅक निर्मिती थांबवली. पूर्ण झालेली संसाधने जतन ठेवली आहेत.",
+    "plan_create_or_refresh": "तयार करण्यापूर्वी पूर्ण पॅक योजना तयार करा किंवा रिफ्रेश करा.",
+    "plan_keep_one": "तयार करण्यापूर्वी प्रत्येक पूर्ण पॅक योजनेत किमान एक संसाधन ठेवा.",
+    "plan_older_generator": "ही पूर्ण पॅक योजना जुन्या जनरेटरने तयार केली आहे. तयार करण्यापूर्वी योजना रिफ्रेश करा."
   },
   "faq": {
     "title": "FAQ जनरेटर",
@@ -23668,7 +23696,24 @@
     "protagonist_age_older_adult": "ज्येष्ठ प्रौढ",
     "protagonist_age_teen": "किशोर",
     "protagonist_age_young_adult": "तरुण प्रौढ",
-    "wait_for_class_vote": "तुमचे शिक्षक वर्ग मतदान सुरू केल्यावर, तुम्ही येथे निवडू शकता."
+    "wait_for_class_vote": "तुमचे शिक्षक वर्ग मतदान सुरू केल्यावर, तुम्ही येथे निवडू शकता.",
+    "storybook_include_narration": "TTS निवेदन ऑडिओ समाविष्ट करा",
+    "storybook_narration_on": "निवेदन सुरू",
+    "storybook_narration_desc": "एम्बेड केलेल्या ऑडिओसह HTML आणि JSON डाउनलोड तयार करते. जागा उपलब्ध असल्यास या डिव्हाइसवर उपसंहार आणि निवेदनाची स्वतंत्र पुनर्प्राप्ती प्रत जतन केली जाते, जेणेकरून थांबलेले निर्यात पुन्हा सुरू करता येतील. न बदललेले प्रवास त्यांचा जतन केलेला उपसंहार पुन्हा वापरतात.",
+    "storybook_included_label": "समाविष्ट:",
+    "storybook_badge_html_json": "ऑफलाइन HTML + JSON",
+    "storybook_badge_tts": "एम्बेड केलेला TTS ऑडिओ",
+    "storybook_badge_backup": "पुन्हा सुरू करता येणारा बॅकअप",
+    "storybook_badge_print": "प्रिंटसाठी तयार गोष्टींचे पुस्तक",
+    "storybook_badge_instant": "लगेच उघडते",
+    "storybook_preparing": "तुमचे गोष्टींचे पुस्तक तयार होत आहे…",
+    "storybook_stopping": "निर्यात थांबवत आहे… पूर्ण झालेले निवेदन जतन राहील.",
+    "storybook_stop_export": "निर्यात थांबवा",
+    "storybook_stopped": "निर्यात थांबवला. पूर्ण झालेले निवेदन तुमच्या पुढच्या प्रयत्नासाठी जतन केले आहे.",
+    "storybook_failed": "गोष्टींच्या पुस्तकाचा निर्यात पूर्ण होऊ शकला नाही.",
+    "storybook_segments": "{total} पैकी {completed} भाग",
+    "storybook_progress_aria": "निवेदन निर्यात प्रगती",
+    "storybook_progress_valuetext": "{total} पैकी {completed} भाग ({percent}%)"
   },
   "grades": {
     "k": "बालवाडी",
@@ -29063,7 +29108,15 @@
   },
   "docbuilder": {
     "search_aria": "ब्लॉक्स शोधा",
-    "search_placeholder": "ब्लॉक्स शोधा…"
+    "search_placeholder": "ब्लॉक्स शोधा…",
+    "figure_legend_aria": "आकृतीची टीप",
+    "remove_image_placeholder": "हा प्रतिमा प्लेसहोल्डर काढा",
+    "image_placeholder": "प्रतिमा प्लेसहोल्डर",
+    "drag_extracted_hint": "काढलेली प्रतिमा येथे ओढा, किंवा:",
+    "upload_image": "प्रतिमा अपलोड करा",
+    "pick_extracted_aria": "या दस्तऐवजातून काढलेली प्रतिमा निवडा",
+    "pick_extracted": "काढलेली निवडा",
+    "note_aria": "टीप"
   },
   "note_taking": {
     "template_label": "टेम्पलेट प्रकार",
@@ -43864,5 +43917,18 @@
     "sub_teacher": "टप्प्याटप्प्याने सुटसुटीत बॉक्स वापरा, एकल साधन निवडा किंवा AlloBot ला तुमच्यासाठी नकाशा तयार करू द्या.",
     "switch_full": "पूर्ण कार्यक्षेत्रावर जा",
     "title": "पाठ नकाशा"
+  },
+  "submission_inbox": {
+    "student_drawing": "विद्यार्थ्याचे चित्र",
+    "grading_error": "मूल्यमापन त्रुटी",
+    "self_check_ungraded": "स्वयं-तपासणी (गुणांशिवाय)",
+    "not_scored": "गुण दिलेले नाहीत",
+    "no_answer_submitted": "उत्तर सादर केलेले नाही",
+    "feedback_prefix": "अभिप्राय:",
+    "found_in_source": "स्रोतात आढळले",
+    "role_swap": "भूमिका अदलाबदल",
+    "highlights_and_notes": "हायलाइट्स आणि टिपा ({count})",
+    "drawing_attached": "[विद्यार्थ्याचे चित्र जोडले आहे]",
+    "voice_note_attached": "[व्हॉइस टीप जोडली आहे]"
   }
 }

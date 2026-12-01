@@ -8980,7 +8980,22 @@
     "take_home_player_sentence_match_cleared": "બધા સ્લોટ્સ ફરી ખાલી થઈ ગયા.",
     "take_home_player_sentence_match_placed": "{word} સ્લોટ {n} માં છે.",
     "take_home_player_sentence_match_removed": "{word} સ્લોટ {n} માંથી કાઢવામાં આવ્યું.",
-    "take_home_player_spelling_bee_clear": "સાફ કરો"
+    "take_home_player_spelling_bee_clear": "સાફ કરો",
+    "image_error_badge": "⚠️ ભૂલ",
+    "difficulty_easy": "🟢 સરળ",
+    "difficulty_medium": "🟡 મધ્યમ",
+    "difficulty_hard": "🔴 કઠિન",
+    "sounds_count": "{count} ધ્વનિઓ",
+    "move_earlier": "પહેલાં ખસેડો",
+    "move_later": "પછી ખસેડો",
+    "move_phoneme_earlier_aria": "{phoneme} ને પહેલાં ખસેડો",
+    "move_phoneme_later_aria": "{phoneme} ને પછી ખસેડો",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa અક્ષરો",
+    "end_probe_title": "તપાસ વહેલી પૂરી કરવી?",
+    "end_probe_message": "હાલની તપાસની પ્રગતિ ગુમાવી દેશો.",
+    "continue_probe": "તપાસ ચાલુ રાખો",
+    "end_probe": "તપાસ પૂરી કરો"
   },
   "common": {
     "audio_device_voice_no_file": "ઉપકરણનો અવાજ મોટેથી વાંચે છે, પણ તેને ફાઇલ તરીકે સાચવી શકાતો નથી. ઑડિયો ડાઉનલોડ કરવા માટે વાચકની સેટિંગ્સમાં ક્લાઉડ અવાજ અથવા સ્થાનિક અવાજ પસંદ કરો.",
@@ -10888,7 +10903,10 @@
     "workspace_erased_other_tab": "આ સાચવેલું કાર્યક્ષેત્ર બીજી ટૅબમાં ભૂંસી નખાયું. તમારી વર્તમાન સ્ક્રીન ખુલ્લી રહે છે પરંતુ હવે સાચવેલી નથી.",
     "workspace_saved_without_large_media": "કાર્યક્ષેત્ર ઇતિહાસ અને સેટિંગ્સ તરીકે સાચવાયું; મોટું મીડિયા અથવા નિર્માતા મુસદ્દો આ ઉપકરણમાં સમાઈ શક્યો નથી.",
     "writing_block_gone": "તે બ્લોક હવે પૂર્વાવલોકનમાં નથી — તપાસ ફરી ચલાવો.",
-    "mailbox_script_copied_with_key": "કૉપી થઈ ગયું! તમારું ખાનગી ઍડમિન ટોકન સ્ક્રિપ્ટમાં ઉમેરાઈ ગયું છે અને નીચે પહેલેથી ભરાયેલું છે."
+    "mailbox_script_copied_with_key": "કૉપી થઈ ગયું! તમારું ખાનગી ઍડમિન ટોકન સ્ક્રિપ્ટમાં ઉમેરાઈ ગયું છે અને નીચે પહેલેથી ભરાયેલું છે.",
+    "auto_captured_snapshots": "📸 {count} શિક્ષણ સાધન સ્નેપશૉટ(્સ) આપમેળે સાચવાયા",
+    "create_adapted_copy_first": "મૂળ લખાણની શબ્દરચના બદલવા માટે પહેલાં અનુકૂલિત નકલ બનાવો.",
+    "citation_safe_retained": "ફેરફારથી સ્ત્રોતનો સંદર્ભ બદલાઈ ગયો, તેથી સંદર્ભ-સુરક્ષિત મૂળ આવૃત્તિ જાળવી રાખવામાં આવી."
   },
   "large_file": {
     "modal_title": "મોટી ઑડિયો ફાઇલ આયાત કરો",
@@ -16579,7 +16597,17 @@
     "time_and_usage": "સમય અને AI ઉપયોગ",
     "troubleshooting": "સમસ્યા નિવારણ",
     "troubleshooting_help": "સમસ્યાની તપાસ માટે તકનીકી વિગતો. આ અહેવાલો નિર્માણ પ્રક્રિયાનું વર્ણન કરે છે, તમારી શિક્ષણ સામગ્રીનું નહીં.",
-    "usage_help": "ફક્ત અંદાજો. AI વિનંતીઓ સંસાધનો બનાવવા માટે જરૂરી કાર્ય છે; તે ભાવનું ક્વોટ નથી."
+    "usage_help": "ફક્ત અંદાજો. AI વિનંતીઓ સંસાધનો બનાવવા માટે જરૂરી કાર્ય છે; તે ભાવનું ક્વોટ નથી.",
+    "already_running": "એક સંપૂર્ણ પૅક પહેલેથી જ ચાલી રહ્યું છે.",
+    "added_original_reading": "શબ્દ સહાય સાથે મૂળ લખાણને મુખ્ય વાચન તરીકે ઉમેર્યું.",
+    "planning_step": "સંપૂર્ણ પૅકનાં સંસાધનોની યોજના બની રહી છે…",
+    "planning_toast": "સમીક્ષા માટે સંપૂર્ણ પૅકની યોજના બનાવાઈ રહી છે…",
+    "plan_ready_step": "સંપૂર્ણ પૅકની યોજના સમીક્ષા માટે તૈયાર છે.",
+    "plan_ready_toast": "સંપૂર્ણ પૅકની યોજના તૈયાર છે. બનાવતાં પહેલાં સંસાધનો અને સેટિંગ્સ તપાસો.",
+    "stopped_toast": "સંપૂર્ણ પૅક બનાવવાનું અટકાવ્યું. પૂર્ણ થયેલાં સંસાધનો સાચવાયાં છે.",
+    "plan_create_or_refresh": "બનાવતાં પહેલાં સંપૂર્ણ પૅકની યોજના બનાવો અથવા તાજી કરો.",
+    "plan_keep_one": "બનાવતાં પહેલાં દરેક સંપૂર્ણ પૅક યોજનામાં ઓછામાં ઓછું એક સંસાધન રાખો.",
+    "plan_older_generator": "આ સંપૂર્ણ પૅક યોજના જૂના જનરેટર દ્વારા બનાવાઈ હતી. બનાવતાં પહેલાં યોજના તાજી કરો."
   },
   "faq": {
     "title": "FAQ જનરેટર",
@@ -23668,7 +23696,24 @@
     "protagonist_age_older_adult": "વૃદ્ધ પુખ્ત",
     "protagonist_age_teen": "કિશોર",
     "protagonist_age_young_adult": "યુવાન પુખ્ત",
-    "wait_for_class_vote": "જ્યારે તમારા શિક્ષક વર્ગ મતદાન ખોલશે, ત્યારે તમે અહીં પસંદ કરી શકશો."
+    "wait_for_class_vote": "જ્યારે તમારા શિક્ષક વર્ગ મતદાન ખોલશે, ત્યારે તમે અહીં પસંદ કરી શકશો.",
+    "storybook_include_narration": "TTS વાચન ઑડિયો સામેલ કરો",
+    "storybook_narration_on": "વાચન ચાલુ",
+    "storybook_narration_desc": "એમ્બેડેડ ઑડિયો સાથે HTML અને JSON ડાઉનલોડ્સ બનાવે છે. જગ્યા ઉપલબ્ધ હોય ત્યારે આ ઉપકરણ પર ઉપસંહાર અને વાચનની એક અલગ પુનઃપ્રાપ્તિ નકલ સાચવવામાં આવે છે, જેથી અટકેલા નિકાસ ફરી શરૂ થઈ શકે. ન બદલાયેલી યાત્રાઓ તેમનો સાચવેલો ઉપસંહાર ફરી વાપરે છે.",
+    "storybook_included_label": "સામેલ:",
+    "storybook_badge_html_json": "ઑફલાઇન HTML + JSON",
+    "storybook_badge_tts": "એમ્બેડેડ TTS ઑડિયો",
+    "storybook_badge_backup": "ફરી શરૂ કરી શકાય તેવું બૅકઅપ",
+    "storybook_badge_print": "પ્રિન્ટ માટે તૈયાર વાર્તાપુસ્તિકા",
+    "storybook_badge_instant": "તરત જ ખૂલે છે",
+    "storybook_preparing": "તમારી વાર્તાપુસ્તિકા તૈયાર થઈ રહી છે…",
+    "storybook_stopping": "નિકાસ અટકાવાઈ રહ્યો છે… પૂર્ણ થયેલું વાચન સાચવવામાં આવશે.",
+    "storybook_stop_export": "નિકાસ અટકાવો",
+    "storybook_stopped": "નિકાસ અટકાવ્યો. પૂર્ણ થયેલું વાચન તમારા આગલા પ્રયાસ માટે સાચવવામાં આવ્યું છે.",
+    "storybook_failed": "વાર્તાપુસ્તિકાનો નિકાસ પૂર્ણ થઈ શક્યો નહીં.",
+    "storybook_segments": "{total} માંથી {completed} વિભાગો",
+    "storybook_progress_aria": "વાચન નિકાસ પ્રગતિ",
+    "storybook_progress_valuetext": "{total} માંથી {completed} વિભાગો ({percent}%)"
   },
   "grades": {
     "k": "કિન્ડરગાર્ટન",
@@ -29063,7 +29108,15 @@
   },
   "docbuilder": {
     "search_aria": "બ્લોક શોધો",
-    "search_placeholder": "બ્લોક શોધો…"
+    "search_placeholder": "બ્લોક શોધો…",
+    "figure_legend_aria": "આકૃતિનું વર્ણન",
+    "remove_image_placeholder": "આ છબી પ્લેસહોલ્ડર દૂર કરો",
+    "image_placeholder": "છબી પ્લેસહોલ્ડર",
+    "drag_extracted_hint": "કાઢેલી છબી અહીં ખેંચો, અથવા:",
+    "upload_image": "છબી અપલોડ કરો",
+    "pick_extracted_aria": "આ દસ્તાવેજમાંથી કાઢેલી છબી પસંદ કરો",
+    "pick_extracted": "કાઢેલી પસંદ કરો",
+    "note_aria": "નોંધ"
   },
   "note_taking": {
     "template_label": "ટેમ્પ્લેટ પ્રકાર",
@@ -43864,5 +43917,18 @@
     "sub_teacher": "પગલાંવાર વ્યવસ્થિત બૉક્સ અનુસરો, એકલ સાધન લો અથવા AlloBot ને તમારા માટે નકશો તૈયાર કરવા દો.",
     "switch_full": "પૂર્ણ કાર્યક્ષેત્ર પર જાઓ",
     "title": "પાઠ નકશો"
+  },
+  "submission_inbox": {
+    "student_drawing": "વિદ્યાર્થીનું ચિત્ર",
+    "grading_error": "મૂલ્યાંકન ભૂલ",
+    "self_check_ungraded": "સ્વ-તપાસ (ગુણ વિના)",
+    "not_scored": "ગુણ આપ્યા નથી",
+    "no_answer_submitted": "કોઈ જવાબ સબમિટ કર્યો નથી",
+    "feedback_prefix": "પ્રતિસાદ:",
+    "found_in_source": "સ્ત્રોતમાં મળ્યું",
+    "role_swap": "ભૂમિકા અદલાબદલી",
+    "highlights_and_notes": "હાઇલાઇટ્સ અને નોંધો ({count})",
+    "drawing_attached": "[વિદ્યાર્થીનું ચિત્ર જોડાયેલ]",
+    "voice_note_attached": "[વૉઇસ નોંધ જોડાયેલ]"
   }
 }

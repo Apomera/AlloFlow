@@ -11886,7 +11886,10 @@
     "workspace_erased_other_tab": "此已保存的工作区已在另一个标签页中被清除。当前页面仍保持打开，但不再保存。",
     "workspace_saved_without_large_media": "工作区已保存历史记录与设置；大型媒体文件或构建器草稿无法存入此设备。",
     "writing_block_gone": "该段落已不在预览中——请重新运行检查。",
-    "mailbox_script_copied_with_key": "已复制！您的私人管理员令牌已写入脚本并预填在下方。"
+    "mailbox_script_copied_with_key": "已复制！您的私人管理员令牌已写入脚本并预填在下方。",
+    "auto_captured_snapshots": "📸 已自动拍摄 {count} 张教具快照",
+    "create_adapted_copy_first": "请先创建改编副本，再修改原文措辞。",
+    "citation_safe_retained": "该调整更改了来源引用，因此已保留符合引用规范的原版本。"
   },
   "wizard": {
     "title": "快速开始",
@@ -12403,7 +12406,17 @@
     "delivery_interactive_html": "导出交互式 HTML",
     "delivery_printable_worksheet": "导出可打印学习单",
     "in_progress_short": "进行中",
-    "reused_short": "已复用"
+    "reused_short": "已复用",
+    "already_running": "完整学习包正在运行中。",
+    "added_original_reading": "已将带有词汇支持的原文添加为主要阅读材料。",
+    "planning_step": "正在规划完整学习包资源…",
+    "planning_toast": "正在生成完整学习包方案以供审核…",
+    "plan_ready_step": "完整学习包方案已准备好，可供审核。",
+    "plan_ready_toast": "完整学习包方案已就绪。请在生成前审核资源和设置。",
+    "stopped_toast": "完整学习包生成已停止。已完成的资源已保留。",
+    "plan_create_or_refresh": "请在生成前创建或刷新完整学习包方案。",
+    "plan_keep_one": "请在生成前于每个完整学习包方案中至少保留一项资源。",
+    "plan_older_generator": "此完整学习包方案由旧版生成器创建。请在生成前刷新方案。"
   },
   "analysis": {
     "passage_versions_not_needed": "不需要",
@@ -19654,7 +19667,15 @@
     "search_placeholder": "搜索区块……",
     "cat": {
       "recent": "最近"
-    }
+    },
+    "figure_legend_aria": "图注",
+    "remove_image_placeholder": "移除此图片占位符",
+    "image_placeholder": "图片占位符",
+    "drag_extracted_hint": "将提取的图片拖到此处，或：",
+    "upload_image": "上传图片",
+    "pick_extracted_aria": "从此文档中选择已提取的图片",
+    "pick_extracted": "选择已提取图片",
+    "note_aria": "备注"
   },
   "live_polling": {
     "open_aria": "打开实时投票",
@@ -28778,7 +28799,22 @@
     "trace_tip_start_dot": "从绿点开始！",
     "trace_tip_start_dot_1": "从绿色圆点 1 开始！",
     "trace_tip_stay_on_lines": "尽量沿着线条描摹！",
-    "trace_tip_whole_letter": "描摹整个字母！"
+    "trace_tip_whole_letter": "描摹整个字母！",
+    "image_error_badge": "⚠️ 错误",
+    "difficulty_easy": "🟢 简单",
+    "difficulty_medium": "🟡 中等",
+    "difficulty_hard": "🔴 困难",
+    "sounds_count": "{count} 个音素",
+    "move_earlier": "前移",
+    "move_later": "后移",
+    "move_phoneme_earlier_aria": "将 {phoneme} 前移",
+    "move_phoneme_later_aria": "将 {phoneme} 后移",
+    "bank_ipa_btn": "/ʃ/ IPA 音标",
+    "bank_letters_btn": "Aa 字母",
+    "end_probe_title": "提前结束测评？",
+    "end_probe_message": "当前测评进度将会丢失。",
+    "continue_probe": "继续测评",
+    "end_probe": "结束测评"
   },
   "escape_room": {
     "save_config": "保存配置",
@@ -30043,7 +30079,24 @@
       "your_cast_is_ready": "你的角色阵容已准备就绪。"
     },
     "xp_boost_active": "{activeXpMultiplier} 倍 XP 增益",
-    "xp_to_go": "还差 {remaining} XP（{percent}%）"
+    "xp_to_go": "还差 {remaining} XP（{percent}%）",
+    "storybook_include_narration": "包含朗读 TTS 音频",
+    "storybook_narration_on": "朗读已开启",
+    "storybook_narration_desc": "生成内嵌音频的 HTML 和 JSON 下载文件。在空间允许的情况下，设备会单独保存尾声和朗读恢复副本，以便中断的导出可以继续。未更改的旅程将复用已保存的尾声。",
+    "storybook_included_label": "包含内容：",
+    "storybook_badge_html_json": "离线 HTML + JSON",
+    "storybook_badge_tts": "内嵌 TTS 音频",
+    "storybook_badge_backup": "可续传备份",
+    "storybook_badge_print": "可打印故事书",
+    "storybook_badge_instant": "即刻打开",
+    "storybook_preparing": "正在准备您的故事书…",
+    "storybook_stopping": "正在停止导出…已完成的朗读将会保留。",
+    "storybook_stop_export": "停止导出",
+    "storybook_stopped": "导出已停止。已完成的朗读已保留，供下次继续使用。",
+    "storybook_failed": "故事书导出未能完成。",
+    "storybook_segments": "已完成 {completed} / {total} 段",
+    "storybook_progress_aria": "朗读导出进度",
+    "storybook_progress_valuetext": "已完成 {completed} / {total} 段（{percent}%）"
   },
   "stem": {
     "common": {
@@ -48105,7 +48158,18 @@
       "value_matches_numeric_key_but_expected": "数值与标准答案匹配，但预期单位",
       "value_matches_numeric_key_but_the": "数值与标准答案匹配，但所需单位（",
       "view": "查看"
-    }
+    },
+    "student_drawing": "学生绘画",
+    "grading_error": "评分出错",
+    "self_check_ungraded": "自测（未评分）",
+    "not_scored": "未计分",
+    "no_answer_submitted": "未提交答案",
+    "feedback_prefix": "反馈：",
+    "found_in_source": "在原文中找到",
+    "role_swap": "角色互换",
+    "highlights_and_notes": "高亮与笔记（{count}）",
+    "drawing_attached": "[已附学生绘画]",
+    "voice_note_attached": "[已附语音备注]"
   },
   "submit": {
     "panel_title": "提交面板"

@@ -9545,7 +9545,22 @@
     "trace_tip_start_dot": "Начните с зелёной точки!",
     "trace_tip_start_dot_1": "Начни с зелёной точки 1!",
     "trace_tip_stay_on_lines": "Старайся не выходить за линии!",
-    "trace_tip_whole_letter": "Обведи всю букву целиком!"
+    "trace_tip_whole_letter": "Обведи всю букву целиком!",
+    "image_error_badge": "⚠️ Ошибка",
+    "difficulty_easy": "🟢 Легко",
+    "difficulty_medium": "🟡 Средне",
+    "difficulty_hard": "🔴 Сложно",
+    "sounds_count": "Звуков: {count}",
+    "move_earlier": "Переместить раньше",
+    "move_later": "Переместить позже",
+    "move_phoneme_earlier_aria": "Переместить {phoneme} раньше",
+    "move_phoneme_later_aria": "Переместить {phoneme} позже",
+    "bank_ipa_btn": "/ʃ/ МФА",
+    "bank_letters_btn": "Aa буквы",
+    "end_probe_title": "Завершить проверку досрочно?",
+    "end_probe_message": "Текущий прогресс проверки будет потерян.",
+    "continue_probe": "Продолжить проверку",
+    "end_probe": "Завершить проверку"
   },
   "common": {
     "audio_device_voice_no_file": "Голос устройства читает вслух, но его нельзя сохранить в файл. Чтобы скачать аудио, выберите облачный или локальный голос в настройках рассказчика.",
@@ -11531,7 +11546,10 @@
     "workspace_erased_other_tab": "Это сохранённое рабочее пространство было удалено на другой вкладке. Текущий экран остаётся открытым, но больше не сохраняется.",
     "workspace_saved_without_large_media": "Рабочее пространство сохранено как история и настройки; крупные медиафайлы или черновик конструктора не поместились на устройстве.",
     "writing_block_gone": "Этот блок больше отсутствует в предпросмотре — повторите проверку.",
-    "mailbox_script_copied_with_key": "Скопировано! Ваш личный токен администратора встроен в скрипт и заранее подставлен ниже."
+    "mailbox_script_copied_with_key": "Скопировано! Ваш личный токен администратора встроен в скрипт и заранее подставлен ниже.",
+    "auto_captured_snapshots": "📸 Автоматически сохранено снимков наглядных пособий: {count}",
+    "create_adapted_copy_first": "Создайте адаптированную копию, чтобы изменить текст оригинала.",
+    "citation_safe_retained": "Изменение затронуло цитату источника, поэтому сохранена исходная версия с защищённой цитатой."
   },
   "large_file": {
     "modal_title": "Импорт большого аудиофайла",
@@ -18134,7 +18152,17 @@
     "delivery_interactive_html": "Экспорт интерактивного HTML",
     "delivery_printable_worksheet": "Экспорт печатного рабочего листа",
     "in_progress_short": "в работе",
-    "reused_short": "повторно"
+    "reused_short": "повторно",
+    "already_running": "Полный комплект уже создаётся.",
+    "added_original_reading": "Оригинал со словарными подсказками добавлен как основное чтение.",
+    "planning_step": "Планирование материалов Полного комплекта…",
+    "planning_toast": "Составление плана Полного комплекта для проверки…",
+    "plan_ready_step": "План Полного комплекта готов к проверке.",
+    "plan_ready_toast": "План Полного комплекта готов. Проверьте материалы и настройки перед созданием.",
+    "stopped_toast": "Создание Полного комплекта остановлено. Готовые материалы сохранены.",
+    "plan_create_or_refresh": "Создайте или обновите план Полного комплекта перед созданием.",
+    "plan_keep_one": "Оставьте хотя бы один материал в каждом плане Полного комплекта перед созданием.",
+    "plan_older_generator": "Этот план Полного комплекта создан устаревшим генератором. Обновите план перед созданием."
   },
   "faq": {
     "title": "Генератор FAQ",
@@ -25577,7 +25605,24 @@
       "your_cast_is_ready": "Ваши персонажи готовы."
     },
     "xp_boost_active": "Усиление XP {activeXpMultiplier}x",
-    "xp_to_go": "Осталось {remaining} XP ({percent}%)"
+    "xp_to_go": "Осталось {remaining} XP ({percent}%)",
+    "storybook_include_narration": "Включить озвучку TTS",
+    "storybook_narration_on": "Озвучка ВКЛ.",
+    "storybook_narration_desc": "Создаёт файлы HTML и JSON для скачивания со встроенным аудио. Если хватает места, на этом устройстве сохраняется отдельная резервная копия эпилога и озвучки, чтобы можно было возобновить прерванный экспорт. Неизменённые пути повторно используют сохранённый эпилог.",
+    "storybook_included_label": "Включено:",
+    "storybook_badge_html_json": "Офлайн HTML + JSON",
+    "storybook_badge_tts": "Встроенное аудио TTS",
+    "storybook_badge_backup": "Резервная копия с возобновлением",
+    "storybook_badge_print": "Книга историй для печати",
+    "storybook_badge_instant": "Открывается сразу",
+    "storybook_preparing": "Подготовка книги историй…",
+    "storybook_stopping": "Остановка экспорта… Готовая озвучка будет сохранена.",
+    "storybook_stop_export": "Остановить экспорт",
+    "storybook_stopped": "Экспорт остановлен. Готовая озвучка сохранена для следующей попытки.",
+    "storybook_failed": "Не удалось завершить экспорт книги историй.",
+    "storybook_segments": "{completed} из {total} фрагментов",
+    "storybook_progress_aria": "Прогресс экспорта озвучки",
+    "storybook_progress_valuetext": "{completed} из {total} фрагментов ({percent}%)"
   },
   "grades": {
     "k": "Детский сад",
@@ -31279,7 +31324,15 @@
     "search_placeholder": "Поиск блоков…",
     "cat": {
       "recent": "Недавние"
-    }
+    },
+    "figure_legend_aria": "Подпись к рисунку",
+    "remove_image_placeholder": "Удалить этот заполнитель изображения",
+    "image_placeholder": "Заполнитель изображения",
+    "drag_extracted_hint": "Перетащите извлечённое изображение сюда или:",
+    "upload_image": "Загрузить изображение",
+    "pick_extracted_aria": "Выбрать извлечённое изображение из этого документа",
+    "pick_extracted": "Выбрать извлечённое",
+    "note_aria": "Примечание"
   },
   "note_taking": {
     "template_label": "Тип шаблона",
@@ -48127,7 +48180,18 @@
       "value_matches_numeric_key_but_expected": "Значение совпадает с числовым ключом, но ожидаемая единица",
       "value_matches_numeric_key_but_the": "Значение совпадает с числовым ключом, но требуемая единица (",
       "view": "Просмотр"
-    }
+    },
+    "student_drawing": "Рисунок ученика",
+    "grading_error": "Ошибка оценивания",
+    "self_check_ungraded": "Самопроверка (без оценки)",
+    "not_scored": "Без баллов",
+    "no_answer_submitted": "Ответ не отправлен",
+    "feedback_prefix": "Комментарий:",
+    "found_in_source": "Найдено в источнике",
+    "role_swap": "Смена ролей",
+    "highlights_and_notes": "Выделения и заметки ({count})",
+    "drawing_attached": "[Прикреплён рисунок ученика]",
+    "voice_note_attached": "[Прикреплена голосовая заметка]"
   },
   "submit": {
     "panel_title": "Панель отправки"

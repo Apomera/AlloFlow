@@ -2933,7 +2933,22 @@
     "trace_tip_whole_letter": "Lub rek nyig coc ducu!",
     "use_app_voice": "Tii ki dwan pa app",
     "use_kokoro_voice": "Tii ki Dwan pa Kokoro",
-    "words_selected_count": "Nyig lok {count} kiyero"
+    "words_selected_count": "Nyig lok {count} kiyero",
+    "image_error_badge": "⚠️ Bal",
+    "difficulty_easy": "🟢 Yot",
+    "difficulty_medium": "🟡 Ma i dyere",
+    "difficulty_hard": "🔴 Tek",
+    "sounds_count": "Dwan {count}",
+    "move_earlier": "Cwal anyim",
+    "move_later": "Cwal angec",
+    "move_phoneme_earlier_aria": "Cwal {phoneme} anyim",
+    "move_phoneme_later_aria": "Cwal {phoneme} angec",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Nukta Aa",
+    "end_probe_title": "Tuk peny con?",
+    "end_probe_message": "Wot me peny ma kombeddi birwenyo.",
+    "continue_probe": "Mede ki peny",
+    "end_probe": "Tuk peny"
   },
   "common": {
     "enter_value": "Donyo value",
@@ -4845,7 +4860,10 @@
     "workspace_erased_other_tab": "Kijwayo kabedo tic ma kigwoko man i tab mukene. Kio megi kombedi dong ayaba ento pe dong kigwoko.",
     "workspace_saved_without_large_media": "Kigwoko kabedo tic calo lok macon ki yub; jami madito onyo coc Layub pe oromo i nyonyo man.",
     "writing_block_gone": "Bute meno dong pe tye i neno con — tim ngiyo doki.",
-    "mailbox_script_copied_with_key": "Kiloko! Lanyut ni me lalo ma i mung kiketo i coc dok kipongo con piny kany."
+    "mailbox_script_copied_with_key": "Kiloko! Lanyut ni me lalo ma i mung kiketo i coc dok kipongo con piny kany.",
+    "auto_captured_snapshots": "📸 Kigoyo cal jami me pwony {count} kene",
+    "create_adapted_copy_first": "Yub kopi ma kiloko kong wek ilok lok me coc mukwongo.",
+    "citation_safe_retained": "Loko oloko nyutu kama coc oa iye, pi meno kopi mukwongo ma gwoko nyutu kama coc oa iye kigwoko."
   },
   "large_file": {
     "modal_title": "Import Large Audio buk",
@@ -10364,7 +10382,17 @@
     "time_and_usage": "Cawa ki tic ki AI",
     "troubleshooting": "Cobo peko",
     "troubleshooting_help": "Ngec matut me nyonyo pi ngiyo peko. Ripot magi tito yo me cweyo, pe jami pwony mamegi.",
-    "usage_help": "Pimo keken. Kwayo AI obedo tic ma mite me cweyo jami pwony; pe obedo wel lim."
+    "usage_help": "Pimo keken. Kwayo AI obedo tic ma mite me cweyo jami pwony; pe obedo wel lim.",
+    "already_running": "Dul Matwero Ducu dong tye ka tic.",
+    "added_original_reading": "Kiketo coc mukwongo ma tye ki kony me lok macalo kwano madit.",
+    "planning_step": "Tye ka yubo jami me Dul Matwero Ducu…",
+    "planning_toast": "Tye ka gero yub me Dul Matwero Ducu me ngiyo…",
+    "plan_ready_step": "Yub me Dul Matwero Ducu dong tye atera me ngiyo.",
+    "plan_ready_toast": "Yub me Dul Matwero Ducu tye atera. Ngi jami ki ter ma peya iyubo.",
+    "stopped_toast": "Yubo Dul Matwero Ducu ojuke. Jami ma otyeko tum kigwoko.",
+    "plan_create_or_refresh": "Yub onyo roc yub me Dul Matwero Ducu ma peya iyubo.",
+    "plan_keep_one": "Gwak jami acel keken kadi i yub acel acel me Dul Matwero Ducu ma peya iyubo.",
+    "plan_older_generator": "Yub me Dul Matwero Ducu man kiyubo ki nyonyo macon. Roc yub ma peya iyubo."
   },
   "faq": {
     "title": "Lacwe Lapeny ma Pol Kare",
@@ -17003,7 +17031,24 @@
     "protagonist_age_older_adult": "Dano madit mukato",
     "protagonist_age_teen": "Awobi/Anyaka",
     "protagonist_age_young_adult": "Dano madit matidi",
-    "wait_for_class_vote": "Ka lapwony ni oyabo kwir pa kilaci, itwero yero kany."
+    "wait_for_class_vote": "Ka lapwony ni oyabo kwir pa kilaci, itwero yero kany.",
+    "storybook_include_narration": "Ket iye dwan me kwano TTS",
+    "storybook_narration_on": "Kwano ki dwan TYE KATIC",
+    "storybook_narration_desc": "Yubo fail me HTML ki JSON ma tye ki dwan i iye ma gitwero golo. Kopi mukene me dwoko cen agikki me ododo ki dwan me kwano kigwoko i kom nyonyo man ka kabedo tye, wek cwal ma ogik otwer mede. Wek ma pe olokke gitiyo ki agikki ma kigwoko.",
+    "storybook_included_label": "Ma tye iye:",
+    "storybook_badge_html_json": "HTML + JSON labongo intanet",
+    "storybook_badge_tts": "Dwan TTS ma tye iye",
+    "storybook_badge_backup": "Gwoko ma twero mede",
+    "storybook_badge_print": "Buk me Ododo ma otyeko yubbe me goyo",
+    "storybook_badge_instant": "Yabbe cutcut",
+    "storybook_preparing": "Tye ka yubo Buk me Ododo ni…",
+    "storybook_stopping": "Tye ka juko cwal… Dwan me kwano ma otyeko tum bigwoke.",
+    "storybook_stop_export": "Juk cwal",
+    "storybook_stopped": "Cwal ojuke. Dwan me kwano ma otyeko tum kigwoko pi temo ni ma bino.",
+    "storybook_failed": "Cwal me Buk me Ododo pe otwero tum.",
+    "storybook_segments": "Dul {completed} i kin {total}",
+    "storybook_progress_aria": "Wot me cwal dwan me kwano",
+    "storybook_progress_valuetext": "Dul {completed} i kin {total} ({percent}%)"
   },
   "grades": {
     "k": "Nasari",
@@ -22151,7 +22196,15 @@
   },
   "docbuilder": {
     "search_aria": "Yenyo blocks",
-    "search_placeholder": "Yenyo blocks…"
+    "search_placeholder": "Yenyo blocks…",
+    "figure_legend_aria": "Lok ma tito cal",
+    "remove_image_placeholder": "Kwany kabedo me cal man",
+    "image_placeholder": "Kabedo me cal",
+    "drag_extracted_hint": "Ywayo cal ma kikwanyo kany, onyo:",
+    "upload_image": "Ket cal",
+    "pick_extracted_aria": "Yer cal ma kikwanyo ki i waraga man",
+    "pick_extracted": "Yer ma kikwanyo",
+    "note_aria": "Coc me po"
   },
   "note_taking": {
     "template_label": "Kit yub",
@@ -43677,5 +43730,18 @@
     "sub_teacher": "Lub bok ma oyubbe maber rwom ki rwom, gam gitic acel, onyo wek AlloBot oyub cal pi in.",
     "switch_full": "Lok cito i Kabedo Tic Ma Opong",
     "title": "Cal me Pwony"
+  },
+  "submission_inbox": {
+    "student_drawing": "Cal ma latin kwan ogoyo",
+    "grading_error": "Bal me miyo maka",
+    "self_check_ungraded": "Ngine kene (labongo maka)",
+    "not_scored": "Pe kimiyo maka",
+    "no_answer_submitted": "Lagam mo pe kicwalo",
+    "feedback_prefix": "Tam:",
+    "found_in_source": "Kinongo i kama coc oa iye",
+    "role_swap": "Loko Tic i Kinwu",
+    "highlights_and_notes": "Lanyut ki Coc me Po ({count})",
+    "drawing_attached": "[Cal ma latin kwan ogoyo kiribo iye]",
+    "voice_note_attached": "[Coc me dwan kiribo iye]"
   }
 }

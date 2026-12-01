@@ -10538,7 +10538,10 @@
     "workspace_erased_other_tab": "Cet espace de travail enregistré a été effacé dans un autre onglet. Votre écran actuel reste ouvert mais n’est plus enregistré.",
     "workspace_saved_without_large_media": "Espace de travail enregistré avec l’historique et les paramètres; les médias volumineux ou le brouillon du Concepteur dépassaient la capacité de cet appareil.",
     "writing_block_gone": "Ce bloc n’est plus dans l’aperçu — relancez la vérification.",
-    "mailbox_script_copied_with_key": "Copié ! Votre jeton d'administration privé est intégré dans le script et prérempli ci-dessous."
+    "mailbox_script_copied_with_key": "Copié ! Votre jeton d'administration privé est intégré dans le script et prérempli ci-dessous.",
+    "auto_captured_snapshots": "📸 {count} capture(s) de matériel de manipulation prise(s) automatiquement",
+    "create_adapted_copy_first": "Créez une copie adaptée pour modifier la formulation d'un document original.",
+    "citation_safe_retained": "L'ajustement a modifié une citation source; la version originale préservant la citation a donc été conservée."
   },
   "word_sounds": {
     "voice_pack_ai_make": "Créer {label} avec une voix IA",
@@ -12744,7 +12747,22 @@
     "take_home_player_sentence_match_cleared": "Tous les emplacements sont à nouveau vides.",
     "take_home_player_sentence_match_placed": "{word} est dans l'emplacement {n}.",
     "take_home_player_sentence_match_removed": "{word} retiré de l'emplacement {n}.",
-    "take_home_player_spelling_bee_clear": "Effacer"
+    "take_home_player_spelling_bee_clear": "Effacer",
+    "image_error_badge": "⚠️ Erreur",
+    "difficulty_easy": "🟢 Facile",
+    "difficulty_medium": "🟡 Moyen",
+    "difficulty_hard": "🔴 Difficile",
+    "sounds_count": "{count} sons",
+    "move_earlier": "Déplacer plus tôt",
+    "move_later": "Déplacer plus tard",
+    "move_phoneme_earlier_aria": "Déplacer {phoneme} plus tôt",
+    "move_phoneme_later_aria": "Déplacer {phoneme} plus tard",
+    "bank_ipa_btn": "/ʃ/ API",
+    "bank_letters_btn": "Aa lettres",
+    "end_probe_title": "Mettre fin au sondage plus tôt ?",
+    "end_probe_message": "La progression actuelle du sondage sera perdue.",
+    "continue_probe": "Poursuivre le sondage",
+    "end_probe": "Mettre fin au sondage"
   },
   "adventure": {
     "offline": {
@@ -13580,7 +13598,24 @@
     "protagonist_age_older_adult": "Aîné",
     "protagonist_age_teen": "Adolescent",
     "protagonist_age_young_adult": "Jeune adulte",
-    "wait_for_class_vote": "Lorsque votre enseignant ouvrira le vote de la classe, vous pourrez choisir ici."
+    "wait_for_class_vote": "Lorsque votre enseignant ouvrira le vote de la classe, vous pourrez choisir ici.",
+    "storybook_include_narration": "Inclure l'audio narré TTS",
+    "storybook_narration_on": "Narration ACTIVÉE",
+    "storybook_narration_desc": "Crée des fichiers HTML et JSON à télécharger avec audio intégré. Une copie de récupération distincte de l'épilogue et de la narration est enregistrée sur cet appareil lorsque l'espace le permet, afin de pouvoir reprendre les exportations interrompues. Les parcours inchangés réutilisent leur épilogue enregistré.",
+    "storybook_included_label": "Inclus :",
+    "storybook_badge_html_json": "HTML + JSON hors ligne",
+    "storybook_badge_tts": "Audio TTS intégré",
+    "storybook_badge_backup": "Copie de reprise",
+    "storybook_badge_print": "Livre d'histoires prêt à imprimer",
+    "storybook_badge_instant": "S'ouvre tout de suite",
+    "storybook_preparing": "Préparation de votre livre d'histoires…",
+    "storybook_stopping": "Arrêt de l'exportation… La narration terminée sera conservée.",
+    "storybook_stop_export": "Arrêter l'exportation",
+    "storybook_stopped": "Exportation arrêtée. La narration terminée est conservée pour votre prochain essai.",
+    "storybook_failed": "L'exportation du livre d'histoires n'a pas pu être terminée.",
+    "storybook_segments": "{completed} sur {total} segments",
+    "storybook_progress_aria": "Progression de l'exportation de la narration",
+    "storybook_progress_valuetext": "{completed} sur {total} segments ({percent} %)"
   },
   "behavior_lens": {
     "title": "BehaviorLens",
@@ -27284,7 +27319,17 @@
     "grade_level_main_reading_help": "Ce standard demande aux élèves de lire un texte du niveau scolaire ; l'original reste donc la lecture principale. Les aides aux mots expliquent les mots difficiles à côté des mots originaux sans les modifier.",
     "include_companion_for_preview": "Inclure une lecture adaptée d'accompagnement pour le contexte et l'aperçu",
     "no_companion_for_grade_level": "Aucun texte adapté n'est prévu. Vous pouvez ajouter une lecture d'accompagnement pour activer les connaissances préalables, construire le contexte et présenter les concepts clés avant que les élèves ne lisent l'original.",
-    "open_supported_original": "Ouvrir l'original avec aides"
+    "open_supported_original": "Ouvrir l'original avec aides",
+    "already_running": "Une Trousse complète est déjà en cours de génération.",
+    "added_original_reading": "Le texte original avec soutiens lexicaux a été ajouté comme lecture principale.",
+    "planning_step": "Planification des ressources de la Trousse complète…",
+    "planning_toast": "Préparation d'un plan de Trousse complète à réviser…",
+    "plan_ready_step": "Plan de la Trousse complète prêt à être révisé.",
+    "plan_ready_toast": "Plan de la Trousse complète prêt. Vérifiez les ressources et les réglages avant de générer.",
+    "stopped_toast": "Génération de la Trousse complète arrêtée. Les ressources terminées ont été conservées.",
+    "plan_create_or_refresh": "Créez ou actualisez le plan de la Trousse complète avant de générer.",
+    "plan_keep_one": "Gardez au moins une ressource dans chaque plan de Trousse complète avant de générer.",
+    "plan_older_generator": "Ce plan de Trousse complète a été créé par un ancien générateur. Actualisez le plan avant de générer."
   },
   "udl_advice": {
     "title": "Stratégie CUA",
@@ -28303,7 +28348,15 @@
   "move_up": "Monter",
   "docbuilder": {
     "search_aria": "Rechercher des blocs",
-    "search_placeholder": "Rechercher des blocs…"
+    "search_placeholder": "Rechercher des blocs…",
+    "figure_legend_aria": "Légende de la figure",
+    "remove_image_placeholder": "Retirer cet espace réservé d'image",
+    "image_placeholder": "Espace réservé d'image",
+    "drag_extracted_hint": "Glissez une image extraite ici, ou :",
+    "upload_image": "Téléverser une image",
+    "pick_extracted_aria": "Choisir une image extraite de ce document",
+    "pick_extracted": "Choisir extraite",
+    "note_aria": "Note"
   },
   "note_taking": {
     "template_label": "Type de modèle",
@@ -43864,5 +43917,18 @@
     "sub_teacher": "Suivez des cases claires étape par étape, prenez un seul outil ou laissez AlloBot préparer le plan pour vous.",
     "switch_full": "Passer à l'espace de travail complet",
     "title": "Plan de leçon"
+  },
+  "submission_inbox": {
+    "student_drawing": "Dessin de l'élève",
+    "grading_error": "Erreur de correction",
+    "self_check_ungraded": "Autovérification (non notée)",
+    "not_scored": "Non noté",
+    "no_answer_submitted": "Aucune réponse remise",
+    "feedback_prefix": "Rétroaction :",
+    "found_in_source": "Trouvé dans la source",
+    "role_swap": "Échange de rôles",
+    "highlights_and_notes": "Surlignements et notes ({count})",
+    "drawing_attached": "[Dessin de l'élève joint]",
+    "voice_note_attached": "[Note vocale jointe]"
   }
 }

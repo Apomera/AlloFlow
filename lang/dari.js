@@ -10934,7 +10934,10 @@
     "workspace_erased_other_tab": "این فضای کاری ذخیره‌شده در تب دیگری پاک شد. صفحه فعلی شما باز می‌ماند اما دیگر ذخیره نمی‌شود.",
     "workspace_saved_without_large_media": "فضای کاری به صورت تاریخچه و تنظیمات ذخیره شد؛ رسانه‌های بزرگ یا پیش‌نویس سندساز در این دستگاه جا نگرفت.",
     "writing_block_gone": "آن بخش دیگر در پیش‌نمایش نیست — بررسی را دوباره اجرا کنید.",
-    "mailbox_script_copied_with_key": "کاپی شد! توکن خصوصی مدیر شما در اسکریپت جا داده شده و در زیر از پیش پر شده است."
+    "mailbox_script_copied_with_key": "کاپی شد! توکن خصوصی مدیر شما در اسکریپت جا داده شده و در زیر از پیش پر شده است.",
+    "auto_captured_snapshots": "📸 {count} تصویر از وسایل آموزشی به‌گونه خودکار ثبت شد",
+    "create_adapted_copy_first": "برای تغییر جمله‌بندی یک متن اصلی، نخست یک کاپی تطبیق‌شده بسازید.",
+    "citation_safe_retained": "تعدیل یک استناد منبع را تغییر داد، از این رو نسخه اصلی با استناد مصون حفظ شد."
   },
   "process": {
     "source_missing": "لطفاً تقدیمی متن منبع یالًا.",
@@ -11270,7 +11273,17 @@
     "time_and_usage": "وقت و مصرف هوش مصنوعی",
     "troubleshooting": "عیب‌یابی",
     "troubleshooting_help": "جزئیات تخنیکی برای بررسی یک مشکل. این گزارش‌ها روند ساخت را شرح می‌دهند، نه مواد تدریس شما را.",
-    "usage_help": "تنها تخمین است. درخواست‌های هوش مصنوعی میزان کار لازم برای ساخت منابع‌اند و نرخ‌نامه نیستند."
+    "usage_help": "تنها تخمین است. درخواست‌های هوش مصنوعی میزان کار لازم برای ساخت منابع‌اند و نرخ‌نامه نیستند.",
+    "already_running": "یک بسته مکمل هم‌اکنون در حال اجرا است.",
+    "added_original_reading": "متن اصلی همراه با کمک‌های واژگانی به حیث متن اصلی خواندن اضافه شد.",
+    "planning_step": "در حال پلانگذاری منابع بسته مکمل…",
+    "planning_toast": "در حال تهیه پلان بسته مکمل برای بررسی…",
+    "plan_ready_step": "پلان بسته مکمل برای بررسی آماده است.",
+    "plan_ready_toast": "پلان بسته مکمل آماده است. پیش از ساختن، منابع و تنظیمات را مرور کنید.",
+    "stopped_toast": "ساختن بسته مکمل متوقف شد. منابع تکمیل‌شده حفظ گردیدند.",
+    "plan_create_or_refresh": "پیش از ساختن، پلان بسته مکمل را ایجاد یا تازه‌سازی کنید.",
+    "plan_keep_one": "پیش از ساختن، حد اقل یک منبع را در هر پلان بسته مکمل نگه دارید.",
+    "plan_older_generator": "این پلان بسته مکمل توسط یک سازنده قدیم‌تر ایجاد شده است. پیش از ساختن، پلان را تازه‌سازی کنید."
   },
   "wizard": {
     "title": "شروع سریع",
@@ -21095,7 +21108,22 @@
     "take_home_player_sentence_match_cleared": "همه جایگاه‌ها دوباره خالی شدند.",
     "take_home_player_sentence_match_placed": "{word} در جایگاه {n} قرار گرفت.",
     "take_home_player_sentence_match_removed": "{word} از جایگاه {n} برداشته شد.",
-    "take_home_player_spelling_bee_clear": "پاک کردن"
+    "take_home_player_spelling_bee_clear": "پاک کردن",
+    "image_error_badge": "⚠️ خطا",
+    "difficulty_easy": "🟢 آسان",
+    "difficulty_medium": "🟡 متوسط",
+    "difficulty_hard": "🔴 مشکل",
+    "sounds_count": "{count} صدا",
+    "move_earlier": "انتقال به پیش‌تر",
+    "move_later": "انتقال به پس‌تر",
+    "move_phoneme_earlier_aria": "انتقال {phoneme} به پیش‌تر",
+    "move_phoneme_later_aria": "انتقال {phoneme} به پس‌تر",
+    "bank_ipa_btn": "/ʃ/ الفبای آوایی",
+    "bank_letters_btn": "Aa حروف",
+    "end_probe_title": "آزمایش زودتر ختم شود؟",
+    "end_probe_message": "پیشرفت فعلی آزمایش از بین خواهد رفت.",
+    "continue_probe": "ادامه آزمایش",
+    "end_probe": "ختم آزمایش"
   },
   "escape_room": {
     "save_config": "ذخیره تنظیمات",
@@ -22167,7 +22195,24 @@
     "protagonist_age_older_adult": "سالمند",
     "protagonist_age_teen": "نوجوان",
     "protagonist_age_young_adult": "جوان",
-    "wait_for_class_vote": "وقتی معلم شما رأی‌گیری صنفی را باز کند، می‌توانید اینجا انتخاب نمایید."
+    "wait_for_class_vote": "وقتی معلم شما رأی‌گیری صنفی را باز کند، می‌توانید اینجا انتخاب نمایید.",
+    "storybook_include_narration": "شامل ساختن صدای گویندگی TTS",
+    "storybook_narration_on": "گویندگی فعال",
+    "storybook_narration_desc": "فایل‌های دانلودی HTML و JSON را با صدای جاگذاری‌شده می‌سازد. در صورت موجودیت فضا، یک کاپی جداگانه بازیابی از بخش پایانی و گویندگی در این دستگاه ذخیره می‌گردد تا صادرسازی‌های متوقف‌شده دوباره ادامه داده شوند. مسیرهای تغییرنیافته از بخش پایانی ذخیره‌شده خود دوباره استفاده می‌کنند.",
+    "storybook_included_label": "شامل:",
+    "storybook_badge_html_json": "HTML + JSON آفلاین",
+    "storybook_badge_tts": "صدای TTS جاگذاری‌شده",
+    "storybook_badge_backup": "نسخه پشتیبان قابل ادامه",
+    "storybook_badge_print": "کتابچه داستان آماده چاپ",
+    "storybook_badge_instant": "بلافاصله باز می‌شود",
+    "storybook_preparing": "در حال آماده ساختن کتابچه داستان شما…",
+    "storybook_stopping": "در حال توقف صادرسازی… گویندگی تکمیل‌شده نگهداری می‌شود.",
+    "storybook_stop_export": "توقف صادرسازی",
+    "storybook_stopped": "صادرسازی متوقف شد. گویندگی تکمیل‌شده برای کوشش بعدی شما نگهداری شد.",
+    "storybook_failed": "صادرسازی کتابچه داستان تکمیل شده نتوانست.",
+    "storybook_segments": "{completed} از {total} بخش",
+    "storybook_progress_aria": "پیشرفت صادرسازی گویندگی",
+    "storybook_progress_valuetext": "{completed} از {total} بخش ({percent}%)"
   },
   "tour": {
     "skipped_unavailable": "رد شد، در این نما موجود نیست: {steps}",
@@ -27171,7 +27216,15 @@
   },
   "docbuilder": {
     "search_aria": "جستجو در کتل",
-    "search_placeholder": "جستجو در کتل…"
+    "search_placeholder": "جستجو در کتل…",
+    "figure_legend_aria": "شرح شکل",
+    "remove_image_placeholder": "حذف این جایگاه تصویر",
+    "image_placeholder": "جایگاه تصویر",
+    "drag_extracted_hint": "یک تصویر استخراج‌شده را اینجا بکشید، یا:",
+    "upload_image": "آپلود تصویر",
+    "pick_extracted_aria": "انتخاب تصویر استخراج‌شده از این سند",
+    "pick_extracted": "انتخاب استخراج‌شده",
+    "note_aria": "یادداشت"
   },
   "note_taking": {
     "template_label": "نوع قالب",
@@ -43874,5 +43927,18 @@
     "sub_teacher": "خانه‌های منظم را مرحله به مرحله دنبال کنید، یک ابزار تکی بگیرید یا بگذارید AlloBot نقشه را برای شما آماده کند.",
     "switch_full": "رفتن به فضای کار مکمل",
     "title": "نقشه درس"
+  },
+  "submission_inbox": {
+    "student_drawing": "رسامی شاگرد",
+    "grading_error": "خطای نمره‌دهی",
+    "self_check_ungraded": "خودبررسی (بدون نمره)",
+    "not_scored": "نمره‌دهی نشده",
+    "no_answer_submitted": "هیچ پاسخی ارسال نشده است",
+    "feedback_prefix": "نظریه:",
+    "found_in_source": "یافت‌شده در منبع",
+    "role_swap": "تبدیل نقش‌ها",
+    "highlights_and_notes": "برجسته‌سازی‌ها و یادداشت‌ها ({count})",
+    "drawing_attached": "[رسامی شاگرد ضمیمه شد]",
+    "voice_note_attached": "[یادداشت صوتی ضمیمه شد]"
   }
 }

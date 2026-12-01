@@ -8981,7 +8981,22 @@
     "take_home_player_sentence_match_cleared": "सबै कोठाहरू फेरि खाली भएका छन्।",
     "take_home_player_sentence_match_placed": "{word} कोठा {n} मा छ।",
     "take_home_player_sentence_match_removed": "{word} कोठा {n} बाट हटाइयो।",
-    "take_home_player_spelling_bee_clear": "खाली गर्नुहोस्"
+    "take_home_player_spelling_bee_clear": "खाली गर्नुहोस्",
+    "image_error_badge": "⚠️ त्रुटि",
+    "difficulty_easy": "🟢 सजिलो",
+    "difficulty_medium": "🟡 मध्यम",
+    "difficulty_hard": "🔴 कठिन",
+    "sounds_count": "{count} ध्वनिहरू",
+    "move_earlier": "अगाडि सार्नुहोस्",
+    "move_later": "पछाडि सार्नुहोस्",
+    "move_phoneme_earlier_aria": "{phoneme} अगाडि सार्नुहोस्",
+    "move_phoneme_later_aria": "{phoneme} पछाडि सार्नुहोस्",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa अक्षरहरू",
+    "end_probe_title": "जाँच चाँडै समाप्त गर्ने?",
+    "end_probe_message": "हालको जाँचको प्रगति हराउनेछ।",
+    "continue_probe": "जाँच जारी राख्नुहोस्",
+    "end_probe": "जाँच समाप्त गर्नुहोस्"
   },
   "common": {
     "audio_device_voice_no_file": "उपकरणको आवाजले ठूलो स्वरमा पढ्छ, तर यसलाई फाइलको रूपमा सुरक्षित गर्न सकिँदैन। अडियो डाउनलोड गर्न वाचकको सेटिङहरूमा क्लाउड आवाज वा स्थानीय आवाज छान्नुहोस्।",
@@ -10889,7 +10904,10 @@
     "workspace_erased_other_tab": "यो बचत गरिएको कार्यक्षेत्र अर्को ट्याबमा मेटियो। तपाईंको हालको स्क्रिन खुला रहन्छ तर अब बचत भएको छैन।",
     "workspace_saved_without_large_media": "कार्यक्षेत्र इतिहास र सेटिङको रूपमा बचत गरियो; ठूलो मिडिया वा निर्माता मस्यौदा यस उपकरणमा अटाउन सकेन।",
     "writing_block_gone": "त्यो ब्लक अब पूर्वावलोकनमा छैन — जाँच फेरि चलाउनुहोस्।",
-    "mailbox_script_copied_with_key": "कपी भयो! तपाईंको निजी एडमिन टोकन स्क्रिप्टमा समावेश गरिएको छ र तल पहिले नै भरिएको छ।"
+    "mailbox_script_copied_with_key": "कपी भयो! तपाईंको निजी एडमिन टोकन स्क्रिप्टमा समावेश गरिएको छ र तल पहिले नै भरिएको छ।",
+    "auto_captured_snapshots": "📸 {count} शिक्षण सामग्री स्न्यापसट स्वतः सुरक्षित गरियो",
+    "create_adapted_copy_first": "मूल पाठको शब्दावली परिवर्तन गर्न अनुकूलित प्रतिलिपि बनाउनुहोस्।",
+    "citation_safe_retained": "परिमार्जनले स्रोत उद्धरण परिवर्तन गर्‍यो, त्यसैले उद्धरण-सुरक्षित मूल संस्करण कायम राखियो।"
   },
   "large_file": {
     "modal_title": "आयात गर्नुहोस् Large अडियो फाइल",
@@ -16408,7 +16426,17 @@
     "time_and_usage": "समय र AI प्रयोग",
     "troubleshooting": "समस्या समाधान",
     "troubleshooting_help": "समस्याको जाँचका लागि प्राविधिक विवरण। यी प्रतिवेदनहरूले उत्पादन प्रक्रियाको वर्णन गर्छन्, तपाईंको शिक्षण सामग्रीको होइन।",
-    "usage_help": "अनुमान मात्र। AI अनुरोधहरू सामग्री सिर्जना गर्न आवश्यक कार्य हुन्; यी मूल्य उद्धरण होइनन्।"
+    "usage_help": "अनुमान मात्र। AI अनुरोधहरू सामग्री सिर्जना गर्न आवश्यक कार्य हुन्; यी मूल्य उद्धरण होइनन्।",
+    "already_running": "एउटा पूर्ण प्याक पहिले नै चलिरहेको छ।",
+    "added_original_reading": "शब्द सहयोगसहित मूल पाठ मुख्य पठनका रूपमा थपियो।",
+    "planning_step": "पूर्ण प्याकका सामग्रीहरूको योजना बन्दैछ…",
+    "planning_toast": "समीक्षाका लागि पूर्ण प्याक योजना बनाइँदैछ…",
+    "plan_ready_step": "पूर्ण प्याक योजना समीक्षाका लागि तयार छ।",
+    "plan_ready_toast": "पूर्ण प्याक योजना तयार छ। निर्माण गर्नुअघि सामग्री र सेटिङहरू जाँच्नुहोस्।",
+    "stopped_toast": "पूर्ण प्याक निर्माण रोकियो। पूरा भएका सामग्रीहरू सुरक्षित राखिए।",
+    "plan_create_or_refresh": "निर्माण गर्नुअघि पूर्ण प्याक योजना बनाउनुहोस् वा ताजा गर्नुहोस्।",
+    "plan_keep_one": "निर्माण गर्नुअघि प्रत्येक पूर्ण प्याक योजनामा कम्तीमा एउटा सामग्री राख्नुहोस्।",
+    "plan_older_generator": "यो पूर्ण प्याक योजना पुरानो जेनेरेटरबाट बनाइएको हो। निर्माण गर्नुअघि योजना ताजा गर्नुहोस्।"
   },
   "faq": {
     "title": "FAQ जेनेरेटर",
@@ -23041,7 +23069,24 @@
     "protagonist_age_older_adult": "ज्येष्ठ वयस्क",
     "protagonist_age_teen": "किशोर",
     "protagonist_age_young_adult": "युवा",
-    "wait_for_class_vote": "तपाईंको शिक्षकले कक्षा मतदान खोल्नुभएपछि तपाईं यहाँ छान्न सक्नुहुन्छ।"
+    "wait_for_class_vote": "तपाईंको शिक्षकले कक्षा मतदान खोल्नुभएपछि तपाईं यहाँ छान्न सक्नुहुन्छ।",
+    "storybook_include_narration": "TTS वाचन अडियो समावेश गर्नुहोस्",
+    "storybook_narration_on": "वाचन चालू",
+    "storybook_narration_desc": "एम्बेड गरिएको अडियोसहित HTML र JSON डाउनलोडहरू बनाउँछ। ठाउँ उपलब्ध हुँदा यस उपकरणमा उपसंहार र वाचनको छुट्टै पुनर्प्राप्ति प्रतिलिपि सुरक्षित गरिन्छ, ताकि रोकिएका निर्यातहरू पुनः सुरु गर्न सकियोस्। नबदलिएका यात्राहरूले आफ्नो सुरक्षित उपसंहार पुनः प्रयोग गर्छन्।",
+    "storybook_included_label": "समावेश:",
+    "storybook_badge_html_json": "अफलाइन HTML + JSON",
+    "storybook_badge_tts": "एम्बेड गरिएको TTS अडियो",
+    "storybook_badge_backup": "पुनः सुरु गर्न मिल्ने ब्याकअप",
+    "storybook_badge_print": "प्रिन्टका लागि तयार कथापुस्तिका",
+    "storybook_badge_instant": "तुरुन्त खुल्छ",
+    "storybook_preparing": "तपाईंको कथापुस्तिका तयार हुँदैछ…",
+    "storybook_stopping": "निर्यात रोकिँदैछ… पूरा भएको वाचन सुरक्षित रहनेछ।",
+    "storybook_stop_export": "निर्यात रोक्नुहोस्",
+    "storybook_stopped": "निर्यात रोकियो। पूरा भएको वाचन तपाईंको अर्को प्रयासका लागि सुरक्षित छ।",
+    "storybook_failed": "कथापुस्तिका निर्यात पूरा हुन सकेन।",
+    "storybook_segments": "{total} मध्ये {completed} खण्ड",
+    "storybook_progress_aria": "वाचन निर्यात प्रगति",
+    "storybook_progress_valuetext": "{total} मध्ये {completed} खण्ड ({percent}%)"
   },
   "grades": {
     "k": "किन्डरगार्टेन",
@@ -28435,7 +28480,15 @@
   },
   "docbuilder": {
     "search_aria": "खोज्नुहोस् खण्ड",
-    "search_placeholder": "खोज्नुहोस् खण्ड…"
+    "search_placeholder": "खोज्नुहोस् खण्ड…",
+    "figure_legend_aria": "चित्र विवरण",
+    "remove_image_placeholder": "यो छवि प्लेसहोल्डर हटाउनुहोस्",
+    "image_placeholder": "छवि प्लेसहोल्डर",
+    "drag_extracted_hint": "निकालिएको छवि यहाँ तान्नुहोस्, वा:",
+    "upload_image": "छवि अपलोड गर्नुहोस्",
+    "pick_extracted_aria": "यस कागजातबाट निकालिएको छवि छान्नुहोस्",
+    "pick_extracted": "निकालिएको छान्नुहोस्",
+    "note_aria": "टिप्पणी"
   },
   "note_taking": {
     "template_label": "ढाँचाको प्रकार",
@@ -44065,5 +44118,18 @@
     "sub_teacher": "क्रमबद्ध बक्सहरू चरणबद्ध रूपमा पछ्याउनुहोस्, एकल उपकरण लिनुहोस् वा AlloBot लाई तपाईंका लागि नक्सा तयार गर्न दिनुहोस्।",
     "switch_full": "पूर्ण कार्यक्षेत्रमा जानुहोस्",
     "title": "पाठ नक्सा"
+  },
+  "submission_inbox": {
+    "student_drawing": "विद्यार्थीको चित्र",
+    "grading_error": "अङ्कन त्रुटि",
+    "self_check_ungraded": "स्व-जाँच (अङ्कबिना)",
+    "not_scored": "अङ्क दिइएको छैन",
+    "no_answer_submitted": "कुनै उत्तर पेश गरिएको छैन",
+    "feedback_prefix": "प्रतिक्रिया:",
+    "found_in_source": "स्रोतमा भेटियो",
+    "role_swap": "भूमिका साटासाट",
+    "highlights_and_notes": "हाइलाइट र टिप्पणीहरू ({count})",
+    "drawing_attached": "[विद्यार्थीको चित्र संलग्न]",
+    "voice_note_attached": "[अडियो टिप्पणी संलग्न]"
   }
 }

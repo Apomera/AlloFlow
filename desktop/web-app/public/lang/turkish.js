@@ -8980,7 +8980,22 @@
     "take_home_player_sentence_match_cleared": "Tüm yuvalar yeniden boş.",
     "take_home_player_sentence_match_placed": "{word}, {n}. yuvada.",
     "take_home_player_sentence_match_removed": "{word}, {n}. yuvadan çıkarıldı.",
-    "take_home_player_spelling_bee_clear": "Temizle"
+    "take_home_player_spelling_bee_clear": "Temizle",
+    "image_error_badge": "⚠️ Hata",
+    "difficulty_easy": "🟢 Kolay",
+    "difficulty_medium": "🟡 Orta",
+    "difficulty_hard": "🔴 Zor",
+    "sounds_count": "{count} ses",
+    "move_earlier": "Öne taşı",
+    "move_later": "Arkaya taşı",
+    "move_phoneme_earlier_aria": "{phoneme} sesini öne taşı",
+    "move_phoneme_later_aria": "{phoneme} sesini arkaya taşı",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa harfler",
+    "end_probe_title": "Değerlendirmeyi erken bitir?",
+    "end_probe_message": "Mevcut değerlendirme ilerlemesi kaybolacak.",
+    "continue_probe": "Değerlendirmeye devam et",
+    "end_probe": "Değerlendirmeyi bitir"
   },
   "common": {
     "audio_device_voice_no_file": "Cihaz sesi metni sesli okur ama dosya olarak kaydedilemez. Ses indirmek için anlatıcı ayarlarından bir bulut sesi veya yerel bir ses seçin.",
@@ -10888,7 +10903,10 @@
     "workspace_erased_other_tab": "Bu kayıtlı çalışma alanı başka bir sekmede silindi. Geçerli ekranınız açık kalır ancak artık kaydedilmiyor.",
     "workspace_saved_without_large_media": "Çalışma alanı geçmiş ve ayarlar olarak kaydedildi; büyük medya veya Oluşturucu taslağı bu cihaza sığmadı.",
     "writing_block_gone": "Bu blok artık önizlemede yok — denetimi yeniden çalıştırın.",
-    "mailbox_script_copied_with_key": "Kopyalandı! Özel yönetici belirteciniz betiğe eklendi ve aşağıda önceden dolduruldu."
+    "mailbox_script_copied_with_key": "Kopyalandı! Özel yönetici belirteciniz betiğe eklendi ve aşağıda önceden dolduruldu.",
+    "auto_captured_snapshots": "📸 {count} etkileşimli araç anlık görüntüsü otomatik yakalandı",
+    "create_adapted_copy_first": "Özgün bir metnin ifadelerini değiştirmek için uyarlanmış bir kopya oluşturun.",
+    "citation_safe_retained": "Ayarlama bir kaynak alıntısını değiştirdiğinden alıntısı korunan özgün sürüm tutuldu."
   },
   "large_file": {
     "modal_title": "Büyük Ses Dosyası İçe Aktar",
@@ -16579,7 +16597,17 @@
     "time_and_usage": "Süre ve yapay zeka kullanımı",
     "troubleshooting": "Sorun giderme",
     "troubleshooting_help": "Bir sorunu araştırmak için teknik ayrıntılar. Bu raporlar öğretim materyallerinizi değil, üretim sürecini açıklar.",
-    "usage_help": "Yalnızca tahminlerdir. Yapay zeka istekleri kaynakları oluşturmak için gereken iştir; fiyat teklifi değildir."
+    "usage_help": "Yalnızca tahminlerdir. Yapay zeka istekleri kaynakları oluşturmak için gereken iştir; fiyat teklifi değildir.",
+    "already_running": "Bir Tam Paket zaten çalışıyor.",
+    "added_original_reading": "Kelime destekli özgün metin ana okuma olarak eklendi.",
+    "planning_step": "Tam Paket kaynakları planlanıyor…",
+    "planning_toast": "İnceleme için Tam Paket planı oluşturuluyor…",
+    "plan_ready_step": "Tam Paket planı incelemeye hazır.",
+    "plan_ready_toast": "Tam Paket planı hazır. Oluşturmadan önce kaynakları ve ayarları gözden geçirin.",
+    "stopped_toast": "Tam Paket oluşturma durduruldu. Tamamlanan kaynaklar korundu.",
+    "plan_create_or_refresh": "Oluşturmadan önce Tam Paket planını oluşturun veya yenileyin.",
+    "plan_keep_one": "Oluşturmadan önce her Tam Paket planında en az bir kaynak bırakın.",
+    "plan_older_generator": "Bu Tam Paket planı eski bir oluşturucuyla hazırlanmış. Oluşturmadan önce planı yenileyin."
   },
   "faq": {
     "title": "FAQ Oluşturucu",
@@ -23668,7 +23696,24 @@
     "protagonist_age_older_adult": "Yaşlı yetişkin",
     "protagonist_age_teen": "Genç",
     "protagonist_age_young_adult": "Genç yetişkin",
-    "wait_for_class_vote": "Öğretmenin sınıf oylamasını açtığında buradan seçim yapabilirsin."
+    "wait_for_class_vote": "Öğretmenin sınıf oylamasını açtığında buradan seçim yapabilirsin.",
+    "storybook_include_narration": "Sesli TTS anlatımını dahil et",
+    "storybook_narration_on": "Anlatım AÇIK",
+    "storybook_narration_desc": "Gömülü sesli HTML ve JSON indirmeleri oluşturur. Yer elverdiğinde bu cihazda son söz ve anlatım için ayrı bir kurtarma kopyası saklanır; böylece yarıda kesilen dışa aktarımlar devam ettirilebilir. Değişmeyen yolculuklar kayıtlı son sözlerini yeniden kullanır.",
+    "storybook_included_label": "Dahil olanlar:",
+    "storybook_badge_html_json": "Çevrimdışı HTML + JSON",
+    "storybook_badge_tts": "Gömülü TTS sesi",
+    "storybook_badge_backup": "Devam ettirilebilir yedek",
+    "storybook_badge_print": "Baskıya hazır Hikâye Kitabı",
+    "storybook_badge_instant": "Hemen açılır",
+    "storybook_preparing": "Hikâye Kitabınız hazırlanıyor…",
+    "storybook_stopping": "Dışa aktarma durduruluyor… Tamamlanan anlatım korunacak.",
+    "storybook_stop_export": "Dışa aktarmayı durdur",
+    "storybook_stopped": "Dışa aktarma durduruldu. Tamamlanan anlatım bir sonraki denemeniz için korundu.",
+    "storybook_failed": "Hikâye Kitabı dışa aktarımı tamamlanamadı.",
+    "storybook_segments": "{total} bölümden {completed} tanesi",
+    "storybook_progress_aria": "Anlatım dışa aktarma ilerlemesi",
+    "storybook_progress_valuetext": "{total} bölümden {completed} tanesi (%{percent})"
   },
   "grades": {
     "k": "Anaokulu",
@@ -29063,7 +29108,15 @@
   },
   "docbuilder": {
     "search_aria": "Blokları ara",
-    "search_placeholder": "Blokları ara…"
+    "search_placeholder": "Blokları ara…",
+    "figure_legend_aria": "Şekil açıklaması",
+    "remove_image_placeholder": "Bu görsel yer tutucuyu kaldır",
+    "image_placeholder": "Görsel yer tutucu",
+    "drag_extracted_hint": "Çıkarılmış bir görseli buraya sürükleyin veya:",
+    "upload_image": "Görsel yükle",
+    "pick_extracted_aria": "Bu belgeden çıkarılmış görsel seç",
+    "pick_extracted": "Çıkarılanı seç",
+    "note_aria": "Not"
   },
   "note_taking": {
     "template_label": "Şablon türü",
@@ -43864,5 +43917,18 @@
     "sub_teacher": "Düzenli kutuları adım adım izleyin, tek bir araç alın veya haritayı sizin için AlloBot'un hazırlamasına izin verin.",
     "switch_full": "Tam Çalışma Alanına Geç",
     "title": "Ders Haritası"
+  },
+  "submission_inbox": {
+    "student_drawing": "Öğrenci çizimi",
+    "grading_error": "Puanlama hatası",
+    "self_check_ungraded": "Öz kontrol (puansız)",
+    "not_scored": "Puanlanmadı",
+    "no_answer_submitted": "Yanıt gönderilmedi",
+    "feedback_prefix": "Geri bildirim:",
+    "found_in_source": "Kaynakta bulundu",
+    "role_swap": "Rol Değişimi",
+    "highlights_and_notes": "Vurgular ve Notlar ({count})",
+    "drawing_attached": "[Öğrenci çizimi eklendi]",
+    "voice_note_attached": "[Sesli not eklendi]"
   }
 }

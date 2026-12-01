@@ -8981,7 +8981,22 @@
     "take_home_player_sentence_match_cleared": "ਸਾਰੇ ਸਲਾਟ ਦੁਬਾਰਾ ਖਾਲੀ ਹੋ ਗਏ।",
     "take_home_player_sentence_match_placed": "{word} ਸਲਾਟ {n} ਵਿੱਚ ਹੈ।",
     "take_home_player_sentence_match_removed": "{word} ਸਲਾਟ {n} ਵਿੱਚੋਂ ਕੱਢਿਆ ਗਿਆ।",
-    "take_home_player_spelling_bee_clear": "ਸਾਫ਼ ਕਰੋ"
+    "take_home_player_spelling_bee_clear": "ਸਾਫ਼ ਕਰੋ",
+    "image_error_badge": "⚠️ ਗਲਤੀ",
+    "difficulty_easy": "🟢 ਆਸਾਨ",
+    "difficulty_medium": "🟡 ਮੱਧਮ",
+    "difficulty_hard": "🔴 ਔਖਾ",
+    "sounds_count": "{count} ਧੁਨੀਆਂ",
+    "move_earlier": "ਪਹਿਲਾਂ ਭੇਜੋ",
+    "move_later": "ਬਾਅਦ ਵਿੱਚ ਭੇਜੋ",
+    "move_phoneme_earlier_aria": "{phoneme} ਨੂੰ ਪਹਿਲਾਂ ਭੇਜੋ",
+    "move_phoneme_later_aria": "{phoneme} ਨੂੰ ਬਾਅਦ ਵਿੱਚ ਭੇਜੋ",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa ਅੱਖਰ",
+    "end_probe_title": "ਜਾਂਚ ਸਮੇਂ ਤੋਂ ਪਹਿਲਾਂ ਖ਼ਤਮ ਕਰੀਏ?",
+    "end_probe_message": "ਮੌਜੂਦਾ ਜਾਂਚ ਦੀ ਪ੍ਰਗਤੀ ਗੁਆਚ ਜਾਵੇਗੀ।",
+    "continue_probe": "ਜਾਂਚ ਜਾਰੀ ਰੱਖੋ",
+    "end_probe": "ਜਾਂਚ ਖ਼ਤਮ ਕਰੋ"
   },
   "common": {
     "audio_device_voice_no_file": "ਡਿਵਾਈਸ ਦੀ ਆਵਾਜ਼ ਉੱਚੀ ਪੜ੍ਹਦੀ ਹੈ, ਪਰ ਇਸਨੂੰ ਫ਼ਾਈਲ ਵਜੋਂ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ। ਆਡੀਓ ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ ਬਿਆਨਕਾਰ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਕਲਾਊਡ ਆਵਾਜ਼ ਜਾਂ ਸਥਾਨਕ ਆਵਾਜ਼ ਚੁਣੋ।",
@@ -10889,7 +10904,10 @@
     "workspace_erased_other_tab": "ਇਹ ਸੁਰੱਖਿਅਤ ਕਾਰਜ-ਖੇਤਰ ਕਿਸੇ ਹੋਰ ਟੈਬ ਵਿੱਚ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ। ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਸਕ੍ਰੀਨ ਖੁੱਲ੍ਹੀ ਰਹਿੰਦੀ ਹੈ ਪਰ ਹੁਣ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਹੈ।",
     "workspace_saved_without_large_media": "ਕਾਰਜ-ਖੇਤਰ ਇਤਿਹਾਸ ਅਤੇ ਸੈਟਿੰਗਾਂ ਵਜੋਂ ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਗਿਆ; ਵੱਡਾ ਮੀਡੀਆ ਜਾਂ ਨਿਰਮਾਤਾ ਖਰੜਾ ਇਸ ਡਿਵਾਈਸ ਵਿੱਚ ਨਹੀਂ ਸਮਾ ਸਕਿਆ।",
     "writing_block_gone": "ਉਹ ਬਲਾਕ ਹੁਣ ਝਲਕ ਵਿੱਚ ਨਹੀਂ ਹੈ — ਜਾਂਚ ਦੁਬਾਰਾ ਚਲਾਓ।",
-    "mailbox_script_copied_with_key": "ਕਾਪੀ ਹੋ ਗਿਆ! ਤੁਹਾਡਾ ਨਿੱਜੀ ਐਡਮਿਨ ਟੋਕਨ ਸਕ੍ਰਿਪਟ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ ਅਤੇ ਹੇਠਾਂ ਪਹਿਲਾਂ ਤੋਂ ਭਰਿਆ ਹੈ।"
+    "mailbox_script_copied_with_key": "ਕਾਪੀ ਹੋ ਗਿਆ! ਤੁਹਾਡਾ ਨਿੱਜੀ ਐਡਮਿਨ ਟੋਕਨ ਸਕ੍ਰਿਪਟ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ ਅਤੇ ਹੇਠਾਂ ਪਹਿਲਾਂ ਤੋਂ ਭਰਿਆ ਹੈ।",
+    "auto_captured_snapshots": "📸 {count} ਸਿੱਖਿਆ-ਸਮੱਗਰੀ ਸਨੈਪਸ਼ਾਟ ਆਪਣੇ ਆਪ ਸੰਭਾਲੇ ਗਏ",
+    "create_adapted_copy_first": "ਮੂਲ ਪਾਠ ਦੇ ਸ਼ਬਦ ਬਦਲਣ ਲਈ ਪਹਿਲਾਂ ਇੱਕ ਢਾਲੀ ਹੋਈ ਕਾਪੀ ਬਣਾਓ।",
+    "citation_safe_retained": "ਤਬਦੀਲੀ ਨੇ ਸਰੋਤ ਹਵਾਲਾ ਬਦਲ ਦਿੱਤਾ, ਇਸ ਲਈ ਹਵਾਲਾ-ਸੁਰੱਖਿਅਤ ਮੂਲ ਸੰਸਕਰਣ ਰੱਖਿਆ ਗਿਆ।"
   },
   "large_file": {
     "modal_title": "ਆਯਾਤ ਕਰੋ Large ਆਡੀਓ ਫਾਈਲ",
@@ -16408,7 +16426,17 @@
     "time_and_usage": "ਸਮਾਂ ਅਤੇ AI ਵਰਤੋਂ",
     "troubleshooting": "ਸਮੱਸਿਆ ਨਿਵਾਰਨ",
     "troubleshooting_help": "ਸਮੱਸਿਆ ਦੀ ਜਾਂਚ ਲਈ ਤਕਨੀਕੀ ਵੇਰਵੇ। ਇਹ ਰਿਪੋਰਟਾਂ ਨਿਰਮਾਣ ਪ੍ਰਕਿਰਿਆ ਦਾ ਵਰਣਨ ਕਰਦੀਆਂ ਹਨ, ਤੁਹਾਡੀ ਪੜ੍ਹਾਈ ਸਮੱਗਰੀ ਦਾ ਨਹੀਂ।",
-    "usage_help": "ਸਿਰਫ਼ ਅਨੁਮਾਨ। AI ਬੇਨਤੀਆਂ ਸਰੋਤ ਬਣਾਉਣ ਲਈ ਲੋੜੀਂਦਾ ਕੰਮ ਹਨ; ਇਹ ਕੀਮਤ ਦਾ ਅਨੁਮਾਨ ਨਹੀਂ ਹਨ।"
+    "usage_help": "ਸਿਰਫ਼ ਅਨੁਮਾਨ। AI ਬੇਨਤੀਆਂ ਸਰੋਤ ਬਣਾਉਣ ਲਈ ਲੋੜੀਂਦਾ ਕੰਮ ਹਨ; ਇਹ ਕੀਮਤ ਦਾ ਅਨੁਮਾਨ ਨਹੀਂ ਹਨ।",
+    "already_running": "ਇੱਕ ਪੂਰਾ ਪੈਕ ਪਹਿਲਾਂ ਹੀ ਚੱਲ ਰਿਹਾ ਹੈ।",
+    "added_original_reading": "ਸ਼ਬਦ ਸਹਾਇਤਾ ਨਾਲ ਮੂਲ ਪਾਠ ਨੂੰ ਮੁੱਖ ਪੜ੍ਹਤ ਵਜੋਂ ਜੋੜਿਆ ਗਿਆ।",
+    "planning_step": "ਪੂਰੇ ਪੈਕ ਦੇ ਸਰੋਤਾਂ ਦੀ ਯੋਜਨਾ ਬਣ ਰਹੀ ਹੈ…",
+    "planning_toast": "ਸਮੀਖਿਆ ਲਈ ਪੂਰੇ ਪੈਕ ਦੀ ਯੋਜਨਾ ਬਣਾਈ ਜਾ ਰਹੀ ਹੈ…",
+    "plan_ready_step": "ਪੂਰੇ ਪੈਕ ਦੀ ਯੋਜਨਾ ਸਮੀਖਿਆ ਲਈ ਤਿਆਰ ਹੈ।",
+    "plan_ready_toast": "ਪੂਰੇ ਪੈਕ ਦੀ ਯੋਜਨਾ ਤਿਆਰ ਹੈ। ਬਣਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਸਰੋਤਾਂ ਅਤੇ ਸੈਟਿੰਗਾਂ ਦੀ ਜਾਂਚ ਕਰੋ।",
+    "stopped_toast": "ਪੂਰਾ ਪੈਕ ਬਣਾਉਣਾ ਰੋਕ ਦਿੱਤਾ ਗਿਆ। ਪੂਰੇ ਹੋਏ ਸਰੋਤ ਸੰਭਾਲ ਲਏ ਗਏ।",
+    "plan_create_or_refresh": "ਬਣਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਪੂਰੇ ਪੈਕ ਦੀ ਯੋਜਨਾ ਬਣਾਓ ਜਾਂ ਤਾਜ਼ਾ ਕਰੋ।",
+    "plan_keep_one": "ਬਣਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਪੂਰੇ ਪੈਕ ਯੋਜਨਾ ਵਿੱਚ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਸਰੋਤ ਰੱਖੋ।",
+    "plan_older_generator": "ਇਹ ਪੂਰੇ ਪੈਕ ਦੀ ਯੋਜਨਾ ਪੁਰਾਣੇ ਜਨਰੇਟਰ ਨਾਲ ਬਣਾਈ ਗਈ ਸੀ। ਬਣਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਯੋਜਨਾ ਤਾਜ਼ਾ ਕਰੋ।"
   },
   "faq": {
     "title": "FAQ ਜਨਰੇਟਰ",
@@ -23041,7 +23069,24 @@
     "protagonist_age_older_adult": "ਬਜ਼ੁਰਗ ਬਾਲਗ",
     "protagonist_age_teen": "ਕਿਸ਼ੋਰ",
     "protagonist_age_young_adult": "ਨੌਜਵਾਨ ਬਾਲਗ",
-    "wait_for_class_vote": "ਜਦੋਂ ਤੁਹਾਡੇ ਅਧਿਆਪਕ ਜਮਾਤ ਵੋਟਿੰਗ ਖੋਲ੍ਹਣਗੇ, ਤੁਸੀਂ ਇੱਥੇ ਚੋਣ ਕਰ ਸਕੋਗੇ।"
+    "wait_for_class_vote": "ਜਦੋਂ ਤੁਹਾਡੇ ਅਧਿਆਪਕ ਜਮਾਤ ਵੋਟਿੰਗ ਖੋਲ੍ਹਣਗੇ, ਤੁਸੀਂ ਇੱਥੇ ਚੋਣ ਕਰ ਸਕੋਗੇ।",
+    "storybook_include_narration": "TTS ਵਾਚਨ ਆਡੀਓ ਸ਼ਾਮਲ ਕਰੋ",
+    "storybook_narration_on": "ਵਾਚਨ ਚਾਲੂ",
+    "storybook_narration_desc": "ਸ਼ਾਮਲ ਆਡੀਓ ਨਾਲ HTML ਅਤੇ JSON ਡਾਊਨਲੋਡ ਬਣਾਉਂਦਾ ਹੈ। ਥਾਂ ਹੋਣ 'ਤੇ ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਉਪਸੰਹਾਰ ਅਤੇ ਵਾਚਨ ਦੀ ਇੱਕ ਵੱਖਰੀ ਰਿਕਵਰੀ ਕਾਪੀ ਸੰਭਾਲੀ ਜਾਂਦੀ ਹੈ ਤਾਂ ਜੋ ਰੁਕੇ ਹੋਏ ਨਿਰਯਾਤ ਮੁੜ ਸ਼ੁਰੂ ਕੀਤੇ ਜਾ ਸਕਣ। ਬਿਨਾਂ ਬਦਲਾਅ ਵਾਲੇ ਸਫ਼ਰ ਆਪਣਾ ਸੰਭਾਲਿਆ ਉਪਸੰਹਾਰ ਦੁਬਾਰਾ ਵਰਤਦੇ ਹਨ।",
+    "storybook_included_label": "ਸ਼ਾਮਲ:",
+    "storybook_badge_html_json": "ਆਫ਼ਲਾਈਨ HTML + JSON",
+    "storybook_badge_tts": "ਸ਼ਾਮਲ TTS ਆਡੀਓ",
+    "storybook_badge_backup": "ਮੁੜ-ਸ਼ੁਰੂ ਕਰਨ ਯੋਗ ਬੈਕਅੱਪ",
+    "storybook_badge_print": "ਪ੍ਰਿੰਟ ਲਈ ਤਿਆਰ ਕਹਾਣੀ-ਪੁਸਤਕ",
+    "storybook_badge_instant": "ਤੁਰੰਤ ਖੁੱਲ੍ਹਦਾ ਹੈ",
+    "storybook_preparing": "ਤੁਹਾਡੀ ਕਹਾਣੀ-ਪੁਸਤਕ ਤਿਆਰ ਹੋ ਰਹੀ ਹੈ…",
+    "storybook_stopping": "ਨਿਰਯਾਤ ਰੋਕਿਆ ਜਾ ਰਿਹਾ ਹੈ… ਪੂਰਾ ਹੋਇਆ ਵਾਚਨ ਸੰਭਾਲਿਆ ਜਾਵੇਗਾ।",
+    "storybook_stop_export": "ਨਿਰਯਾਤ ਰੋਕੋ",
+    "storybook_stopped": "ਨਿਰਯਾਤ ਰੁਕ ਗਿਆ। ਪੂਰਾ ਹੋਇਆ ਵਾਚਨ ਤੁਹਾਡੀ ਅਗਲੀ ਕੋਸ਼ਿਸ਼ ਲਈ ਸੰਭਾਲਿਆ ਗਿਆ ਹੈ।",
+    "storybook_failed": "ਕਹਾਣੀ-ਪੁਸਤਕ ਦਾ ਨਿਰਯਾਤ ਪੂਰਾ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
+    "storybook_segments": "{total} ਵਿੱਚੋਂ {completed} ਹਿੱਸੇ",
+    "storybook_progress_aria": "ਵਾਚਨ ਨਿਰਯਾਤ ਪ੍ਰਗਤੀ",
+    "storybook_progress_valuetext": "{total} ਵਿੱਚੋਂ {completed} ਹਿੱਸੇ ({percent}%)"
   },
   "grades": {
     "k": "ਕਿੰਡਰਗਾਰਟਨ",
@@ -28435,7 +28480,15 @@
   },
   "docbuilder": {
     "search_aria": "ਖੋਜੋ ਬਲਾਕ",
-    "search_placeholder": "ਖੋਜੋ ਬਲਾਕ…"
+    "search_placeholder": "ਖੋਜੋ ਬਲਾਕ…",
+    "figure_legend_aria": "ਚਿੱਤਰ ਵੇਰਵਾ",
+    "remove_image_placeholder": "ਇਹ ਤਸਵੀਰ ਥਾਂ-ਧਾਰਕ ਹਟਾਓ",
+    "image_placeholder": "ਤਸਵੀਰ ਥਾਂ-ਧਾਰਕ",
+    "drag_extracted_hint": "ਕੱਢੀ ਗਈ ਤਸਵੀਰ ਇੱਥੇ ਖਿੱਚੋ, ਜਾਂ:",
+    "upload_image": "ਤਸਵੀਰ ਅੱਪਲੋਡ ਕਰੋ",
+    "pick_extracted_aria": "ਇਸ ਦਸਤਾਵੇਜ਼ ਵਿੱਚੋਂ ਕੱਢੀ ਗਈ ਤਸਵੀਰ ਚੁਣੋ",
+    "pick_extracted": "ਕੱਢੀ ਗਈ ਚੁਣੋ",
+    "note_aria": "ਨੋਟ"
   },
   "note_taking": {
     "template_label": "ਟੈਂਪਲੇਟ ਦੀ ਕਿਸਮ",
@@ -44062,5 +44115,18 @@
     "sub_teacher": "ਕਦਮ-ਦਰ-ਕਦਮ ਸਾਫ਼ ਬਕਸਿਆਂ ਦੀ ਪਾਲਣਾ ਕਰੋ, ਇਕੱਲਾ ਟੂਲ ਲਓ ਜਾਂ AlloBot ਨੂੰ ਤੁਹਾਡੇ ਲਈ ਨਕਸ਼ਾ ਤਿਆਰ ਕਰਨ ਦਿਓ।",
     "switch_full": "ਪੂਰੇ ਕਾਰਜਖੇਤਰ 'ਤੇ ਜਾਓ",
     "title": "ਪਾਠ ਨਕਸ਼ਾ"
+  },
+  "submission_inbox": {
+    "student_drawing": "ਵਿਦਿਆਰਥੀ ਦਾ ਚਿੱਤਰ",
+    "grading_error": "ਅੰਕ-ਦੇਣ ਗਲਤੀ",
+    "self_check_ungraded": "ਸਵੈ-ਜਾਂਚ (ਬਿਨਾਂ ਅੰਕ)",
+    "not_scored": "ਅੰਕ ਨਹੀਂ ਦਿੱਤੇ ਗਏ",
+    "no_answer_submitted": "ਕੋਈ ਜਵਾਬ ਜਮ੍ਹਾਂ ਨਹੀਂ ਕੀਤਾ ਗਿਆ",
+    "feedback_prefix": "ਫੀਡਬੈਕ:",
+    "found_in_source": "ਸਰੋਤ ਵਿੱਚ ਮਿਲਿਆ",
+    "role_swap": "ਭੂਮਿਕਾ ਅਦਲਾ-ਬਦਲੀ",
+    "highlights_and_notes": "ਹਾਈਲਾਈਟ ਅਤੇ ਨੋਟ ({count})",
+    "drawing_attached": "[ਵਿਦਿਆਰਥੀ ਦਾ ਚਿੱਤਰ ਨੱਥੀ]",
+    "voice_note_attached": "[ਆਵਾਜ਼ ਨੋਟ ਨੱਥੀ]"
   }
 }

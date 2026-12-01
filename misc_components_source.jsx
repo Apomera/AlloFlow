@@ -1539,7 +1539,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                                     }}
                                                                 />
                                                             ) : (
-                                                                <span className="text-red-700 text-xs font-semibold">⚠️ Error</span>
+                                                                <span className="text-red-700 text-xs font-semibold">{t('word_sounds.image_error_badge') || '⚠️ Error'}</span>
                                                             )}
                                                             <button type="button"
                                                                 onClick={(e) => {
@@ -1603,12 +1603,12 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                 'bg-yellow-100 text-yellow-900 border-yellow-300'
                                             }`}
                                         >
-                                            <option value="easy">🟢 Easy</option>
-                                            <option value="medium">🟡 Medium</option>
-                                            <option value="hard">🔴 Hard</option>
+                                            <option value="easy">{t('word_sounds.difficulty_easy') || '🟢 Easy'}</option>
+                                            <option value="medium">{t('word_sounds.difficulty_medium') || '🟡 Medium'}</option>
+                                            <option value="hard">{t('word_sounds.difficulty_hard') || '🔴 Hard'}</option>
                                         </select>
                                         <span className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-full">
-                                            {word.phonemes?.length || 0} sounds
+                                            {t('word_sounds.sounds_count', { count: word.phonemes?.length || 0 }) || `${word.phonemes?.length || 0} sounds`}
                                         </span>
                                     </div>
                                     <div className="flex shrink-0 items-center gap-1 sm:gap-2" data-ws-review-row-actions="true">
@@ -1745,8 +1745,8 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                         <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-pink-100 to-violet-100 text-violet-800 font-bold rounded-lg border-2 border-violet-200" title={typeof PHONEME_GUIDE !== 'undefined' && PHONEME_GUIDE[phonemeLabel(p)] ? `${PHONEME_GUIDE[phonemeLabel(p)].label} (${PHONEME_GUIDE[phonemeLabel(p)].ipa}) — ${PHONEME_GUIDE[phonemeLabel(p)].examples}` : phonemeLabel(p)}>
                                                             <span className="text-slate-600 text-xs mr-1" aria-hidden="true">⠿</span>
                                                             {phonemeLabel(p)}
-                                                            <button type="button" onClick={() => handlePhonemeReorder(idx, i, i - 1)} disabled={i === 0} aria-label={`Move ${phonemeLabel(p) || 'phoneme'} earlier`} className="min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700" title="Move earlier"><span aria-hidden="true">◀</span></button>
-                                                            <button type="button" onClick={() => handlePhonemeReorder(idx, i, i + 1)} disabled={i === (word.phonemes || []).length - 1} aria-label={`Move ${phonemeLabel(p) || 'phoneme'} later`} className="min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700" title="Move later"><span aria-hidden="true">▶</span></button>
+                                                            <button type="button" onClick={() => handlePhonemeReorder(idx, i, i - 1)} disabled={i === 0} aria-label={t('word_sounds.move_phoneme_earlier_aria', { phoneme: phonemeLabel(p) || 'phoneme' }) || `Move ${phonemeLabel(p) || 'phoneme'} earlier`} className="min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700" title={t('word_sounds.move_earlier') || 'Move earlier'}><span aria-hidden="true">◀</span></button>
+                                                            <button type="button" onClick={() => handlePhonemeReorder(idx, i, i + 1)} disabled={i === (word.phonemes || []).length - 1} aria-label={t('word_sounds.move_phoneme_later_aria', { phoneme: phonemeLabel(p) || 'phoneme' }) || `Move ${phonemeLabel(p) || 'phoneme'} later`} className="min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700" title={t('word_sounds.move_later') || 'Move later'}><span aria-hidden="true">▶</span></button>
                                                             <button type="button"
                                                                 aria-label={t('common.remove') || 'Remove sound'}
                                                                 onClick={() => removePhoneme(idx, i)}
@@ -1771,11 +1771,11 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                             <button type="button" onClick={() => setBankLabelModePersist('ipa')}
                                                                 aria-pressed={bankLabelMode === 'ipa'}
                                                                 title={t('word_sounds.bank_show_ipa') || 'Show the sound in IPA (international phonetic symbols) first'}
-                                                                className={`min-h-11 px-3 py-1 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 ${bankLabelMode === 'ipa' ? 'bg-pink-700 text-white' : 'bg-white text-slate-700 hover:bg-pink-50'}`}>/ʃ/ IPA</button>
+                                                                className={`min-h-11 px-3 py-1 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 ${bankLabelMode === 'ipa' ? 'bg-pink-700 text-white' : 'bg-white text-slate-700 hover:bg-pink-50'}`}>{t('word_sounds.bank_ipa_btn') || '/ʃ/ IPA'}</button>
                                                             <button type="button" onClick={() => setBankLabelModePersist('letters')}
                                                                 aria-pressed={bankLabelMode === 'letters'}
                                                                 title={t('word_sounds.bank_show_letters') || 'Show the letters (graphemes) first'}
-                                                                className={`min-h-11 px-3 py-1 border-l border-slate-300 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 ${bankLabelMode === 'letters' ? 'bg-pink-700 text-white' : 'bg-white text-slate-700 hover:bg-pink-50'}`}>Aa letters</button>
+                                                                className={`min-h-11 px-3 py-1 border-l border-slate-300 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 ${bankLabelMode === 'letters' ? 'bg-pink-700 text-white' : 'bg-white text-slate-700 hover:bg-pink-50'}`}>{t('word_sounds.bank_letters_btn') || 'Aa letters'}</button>
                                                         </div>
                                                     </div>
                                                     {Object.entries(PHONEME_BANK).map(([category, phonemes]) => (
@@ -2353,11 +2353,11 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
             {showProbeEndConfirm && (
                 <div role="presentation" className="fixed inset-0 z-[220] bg-black/70 flex items-center justify-center p-4">
                     <div ref={probeConfirmRef} data-probe-confirm-dialog="true" role="alertdialog" aria-modal="true" aria-labelledby="probe-end-title" aria-describedby="probe-end-message" tabIndex={-1} onKeyDown={(event) => { event.stopPropagation(); trapReviewFocus(event, probeConfirmRef.current, () => setShowProbeEndConfirm(false)); }} className="w-full max-w-sm rounded-2xl border-2 border-amber-300 bg-white p-6 shadow-2xl">
-                        <h3 id="probe-end-title" className="text-lg font-black text-slate-900">End probe early?</h3>
-                        <p id="probe-end-message" className="mt-2 text-sm text-slate-700">Current probe progress will be lost.</p>
+                        <h3 id="probe-end-title" className="text-lg font-black text-slate-900">{t('word_sounds.end_probe_title') || 'End probe early?'}</h3>
+                        <p id="probe-end-message" className="mt-2 text-sm text-slate-700">{t('word_sounds.end_probe_message') || 'Current probe progress will be lost.'}</p>
                         <div className="mt-5 flex justify-end gap-2">
-                            <button ref={probeCancelRef} type="button" onClick={() => setShowProbeEndConfirm(false)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700">Continue probe</button>
-                            <button type="button" onClick={() => { setShowProbeEndConfirm(false); finishBackToSetup(); }} className="min-h-11 rounded-lg bg-amber-700 px-4 py-2 text-sm font-bold text-white hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-800">End probe</button>
+                            <button ref={probeCancelRef} type="button" onClick={() => setShowProbeEndConfirm(false)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700">{t('word_sounds.continue_probe') || 'Continue probe'}</button>
+                            <button type="button" onClick={() => { setShowProbeEndConfirm(false); finishBackToSetup(); }} className="min-h-11 rounded-lg bg-amber-700 px-4 py-2 text-sm font-bold text-white hover:bg-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-800">{t('word_sounds.end_probe') || 'End probe'}</button>
                         </div>
                     </div>
                 </div>

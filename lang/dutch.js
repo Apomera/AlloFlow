@@ -8980,7 +8980,22 @@
     "take_home_player_sentence_match_cleared": "Alle vakken zijn weer leeg.",
     "take_home_player_sentence_match_placed": "{word} staat in vak {n}.",
     "take_home_player_sentence_match_removed": "{word} uit vak {n} gehaald.",
-    "take_home_player_spelling_bee_clear": "Wissen"
+    "take_home_player_spelling_bee_clear": "Wissen",
+    "image_error_badge": "⚠️ Fout",
+    "difficulty_easy": "🟢 Makkelijk",
+    "difficulty_medium": "🟡 Gemiddeld",
+    "difficulty_hard": "🔴 Moeilijk",
+    "sounds_count": "{count} klanken",
+    "move_earlier": "Eerder plaatsen",
+    "move_later": "Later plaatsen",
+    "move_phoneme_earlier_aria": "{phoneme} eerder plaatsen",
+    "move_phoneme_later_aria": "{phoneme} later plaatsen",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa letters",
+    "end_probe_title": "Peiling vroegtijdig beëindigen?",
+    "end_probe_message": "De huidige voortgang van de peiling gaat verloren.",
+    "continue_probe": "Doorgaan met peiling",
+    "end_probe": "Peiling beëindigen"
   },
   "common": {
     "audio_device_voice_no_file": "De apparaatstem leest voor, maar kan niet als bestand worden opgeslagen. Kies een cloudstem of een lokale stem in de instellingen van de verteller om audio te downloaden.",
@@ -10888,7 +10903,10 @@
     "workspace_erased_other_tab": "Deze opgeslagen werkruimte is in een ander tabblad gewist. Je huidige scherm blijft open maar wordt niet meer opgeslagen.",
     "workspace_saved_without_large_media": "Werkruimte opgeslagen met geschiedenis en instellingen; grote media of het Builder-concept pasten niet op dit apparaat.",
     "writing_block_gone": "Dat blok staat niet meer in het voorbeeld — voer de controle opnieuw uit.",
-    "mailbox_script_copied_with_key": "Gekopieerd! Je privé-beheertoken is opgenomen in het script en hieronder vooraf ingevuld."
+    "mailbox_script_copied_with_key": "Gekopieerd! Je privé-beheertoken is opgenomen in het script en hieronder vooraf ingevuld.",
+    "auto_captured_snapshots": "📸 Automatisch {count} momentopname(n) van leermiddelen vastgelegd",
+    "create_adapted_copy_first": "Maak een aangepaste kopie om de tekst van een origineel te wijzigen.",
+    "citation_safe_retained": "De aanpassing wijzigde een bronvermelding, dus is de oorspronkelijke citaatveilige versie behouden."
   },
   "large_file": {
     "modal_title": "Groot audiobestand importeren",
@@ -16579,7 +16597,17 @@
     "time_and_usage": "Tijd en AI-gebruik",
     "troubleshooting": "Probleemoplossing",
     "troubleshooting_help": "Technische gegevens om een probleem te onderzoeken. Deze rapporten beschrijven het generatieproces, niet je lesmateriaal.",
-    "usage_help": "Alleen schattingen. AI-verzoeken geven het werk aan dat nodig is om materialen te maken; het is geen prijsopgave."
+    "usage_help": "Alleen schattingen. AI-verzoeken geven het werk aan dat nodig is om materialen te maken; het is geen prijsopgave.",
+    "already_running": "Er draait al een Compleet pakket.",
+    "added_original_reading": "Het origineel met woordsteun is toegevoegd als hoofdtekst.",
+    "planning_step": "Bronnen voor het Compleet pakket worden gepland…",
+    "planning_toast": "Een plan voor het Compleet pakket wordt opgesteld ter controle…",
+    "plan_ready_step": "Plan voor het Compleet pakket klaar ter controle.",
+    "plan_ready_toast": "Plan voor het Compleet pakket is klaar. Controleer de bronnen en instellingen vóór het genereren.",
+    "stopped_toast": "Genereren van het Compleet pakket gestopt. Voltooide bronnen zijn bewaard.",
+    "plan_create_or_refresh": "Maak of vernieuw het plan voor het Compleet pakket vóór het genereren.",
+    "plan_keep_one": "Bewaar ten minste één bron in elk plan voor het Compleet pakket vóór het genereren.",
+    "plan_older_generator": "Dit plan voor het Compleet pakket is gemaakt met een oudere generator. Vernieuw het plan vóór het genereren."
   },
   "faq": {
     "title": "FAQ-generator",
@@ -23668,7 +23696,24 @@
     "protagonist_age_older_adult": "Oudere volwassene",
     "protagonist_age_teen": "Tiener",
     "protagonist_age_young_adult": "Jongvolwassene",
-    "wait_for_class_vote": "Zodra je docent de klassenstemming opent, kun je hier kiezen."
+    "wait_for_class_vote": "Zodra je docent de klassenstemming opent, kun je hier kiezen.",
+    "storybook_include_narration": "Voorgelezen TTS-audio opnemen",
+    "storybook_narration_on": "Voorlezen AAN",
+    "storybook_narration_desc": "Maakt HTML- en JSON-downloads met ingesloten audio. Als er ruimte is, wordt op dit apparaat een aparte herstelkopie van de epiloog en het voorlezen opgeslagen zodat onderbroken exports kunnen worden hervat. Ongewijzigde routes gebruiken hun opgeslagen epiloog opnieuw.",
+    "storybook_included_label": "Inbegrepen:",
+    "storybook_badge_html_json": "Offline HTML + JSON",
+    "storybook_badge_tts": "Ingesloten TTS-audio",
+    "storybook_badge_backup": "Hervatbare back-up",
+    "storybook_badge_print": "Printklaar verhalenboek",
+    "storybook_badge_instant": "Opent direct",
+    "storybook_preparing": "Je verhalenboek wordt voorbereid…",
+    "storybook_stopping": "Export wordt gestopt… Voltooide voorleesaudio blijft bewaard.",
+    "storybook_stop_export": "Export stoppen",
+    "storybook_stopped": "Export gestopt. Voltooide voorleesaudio blijft bewaard voor je volgende poging.",
+    "storybook_failed": "De export van het verhalenboek kon niet worden voltooid.",
+    "storybook_segments": "{completed} van {total} segmenten",
+    "storybook_progress_aria": "Voortgang van voorleesexport",
+    "storybook_progress_valuetext": "{completed} van {total} segmenten ({percent}%)"
   },
   "grades": {
     "k": "Kleuterklas",
@@ -29062,7 +29107,15 @@
   },
   "docbuilder": {
     "search_aria": "Blokken zoeken",
-    "search_placeholder": "Blokken zoeken…"
+    "search_placeholder": "Blokken zoeken…",
+    "figure_legend_aria": "Figuurbijschrift",
+    "remove_image_placeholder": "Deze afbeeldingsplaatshouder verwijderen",
+    "image_placeholder": "Afbeeldingsplaatshouder",
+    "drag_extracted_hint": "Sleep een geëxtraheerde afbeelding hierheen, of:",
+    "upload_image": "Afbeelding uploaden",
+    "pick_extracted_aria": "Kies een geëxtraheerde afbeelding uit dit document",
+    "pick_extracted": "Geëxtraheerde kiezen",
+    "note_aria": "Notitie"
   },
   "note_taking": {
     "template_label": "Sjabloontype",
@@ -43863,5 +43916,18 @@
     "sub_teacher": "Volg overzichtelijke vakken stap voor stap, pak één hulpmiddel of laat AlloBot de kaart voor je klaarzetten.",
     "switch_full": "Overschakelen naar volledige werkruimte",
     "title": "Leskaart"
+  },
+  "submission_inbox": {
+    "student_drawing": "Tekening van leerling",
+    "grading_error": "Beoordelingsfout",
+    "self_check_ungraded": "Zelfcontrole (niet becijferd)",
+    "not_scored": "Niet beoordeeld",
+    "no_answer_submitted": "Geen antwoord ingeleverd",
+    "feedback_prefix": "Feedback:",
+    "found_in_source": "Gevonden in bron",
+    "role_swap": "Rolwissel",
+    "highlights_and_notes": "Markeringen en notities ({count})",
+    "drawing_attached": "[Tekening van leerling bijgevoegd]",
+    "voice_note_attached": "[Spraaknotitie bijgevoegd]"
   }
 }

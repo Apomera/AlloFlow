@@ -10916,7 +10916,10 @@
     "workspace_erased_other_tab": "此已儲存的工作區已在另一個分頁中清除。您目前的畫面仍保持開啟，但已不再儲存。",
     "workspace_saved_without_large_media": "工作區已儲存歷史紀錄與設定；大型媒體檔案或建置器草稿無法存入此裝置。",
     "writing_block_gone": "該區段已不在預覽中——請重新執行檢查。",
-    "mailbox_script_copied_with_key": "已複製！您的私人管理員權杖已內嵌至指令碼並預填於下方。"
+    "mailbox_script_copied_with_key": "已複製！您的私人管理員權杖已內嵌至指令碼並預填於下方。",
+    "auto_captured_snapshots": "📸 已自動擷取 {count} 張教具快照",
+    "create_adapted_copy_first": "請先建立改寫複本，再變更原文用字。",
+    "citation_safe_retained": "此調整變更了來源引註，因此已保留原本符合引註規範的版本。"
   },
   "wizard": {
     "title": "快速開始",
@@ -11391,7 +11394,17 @@
     "time_and_usage": "時間與 AI 用量",
     "troubleshooting": "疑難排解",
     "troubleshooting_help": "用於調查問題的技術細節。這些報告僅描述產生流程，不含您的教學教材。",
-    "usage_help": "僅供參考估算。AI 請求數代表建立資源所需的工作量，並非費用報價。"
+    "usage_help": "僅供參考估算。AI 請求數代表建立資源所需的工作量，並非費用報價。",
+    "already_running": "完整學習包已在執行中。",
+    "added_original_reading": "已將附帶詞彙輔助的原文加入為主要閱讀文本。",
+    "planning_step": "正在規劃完整學習包資源…",
+    "planning_toast": "正在建立完整學習包方案以供檢視…",
+    "plan_ready_step": "完整學習包方案已就緒，可供檢視。",
+    "plan_ready_toast": "完整學習包方案已就緒。產生前請先檢視資源與設定。",
+    "stopped_toast": "完整學習包產生已停止。已完成的資源已保留。",
+    "plan_create_or_refresh": "產生前請先建立或重新整理完整學習包方案。",
+    "plan_keep_one": "產生前請在每個完整學習包方案中至少保留一項資源。",
+    "plan_older_generator": "此完整學習包方案是由舊版產生器建立。產生前請先重新整理方案。"
   },
   "analysis": {
     "passage_versions_not_needed": "不需要",
@@ -17491,7 +17504,15 @@
   },
   "docbuilder": {
     "search_aria": "搜尋區塊",
-    "search_placeholder": "搜尋區塊……"
+    "search_placeholder": "搜尋區塊……",
+    "figure_legend_aria": "圖說",
+    "remove_image_placeholder": "移除此圖片預留位置",
+    "image_placeholder": "圖片預留位置",
+    "drag_extracted_hint": "將擷取的圖片拖曳至此處，或：",
+    "upload_image": "上傳圖片",
+    "pick_extracted_aria": "從此文件挑選已擷取的圖片",
+    "pick_extracted": "挑選已擷取圖片",
+    "note_aria": "備註"
   },
   "live_polling": {
     "open_aria": "打開實時投票",
@@ -25931,7 +25952,22 @@
     "take_home_player_sentence_match_cleared": "所有格子皆已清空。",
     "take_home_player_sentence_match_placed": "已將 {word} 放入第 {n} 格。",
     "take_home_player_sentence_match_removed": "已將 {word} 移出第 {n} 格。",
-    "take_home_player_spelling_bee_clear": "清除"
+    "take_home_player_spelling_bee_clear": "清除",
+    "image_error_badge": "⚠️ 錯誤",
+    "difficulty_easy": "🟢 簡單",
+    "difficulty_medium": "🟡 中等",
+    "difficulty_hard": "🔴 困難",
+    "sounds_count": "{count} 個語音",
+    "move_earlier": "往前移",
+    "move_later": "往後移",
+    "move_phoneme_earlier_aria": "將 {phoneme} 往前移",
+    "move_phoneme_later_aria": "將 {phoneme} 往後移",
+    "bank_ipa_btn": "/ʃ/ IPA 音標",
+    "bank_letters_btn": "Aa 字母",
+    "end_probe_title": "提前結束檢測？",
+    "end_probe_message": "目前的檢測進度將會遺失。",
+    "continue_probe": "繼續檢測",
+    "end_probe": "結束檢測"
   },
   "escape_room": {
     "save_config": "儲存配置",
@@ -27003,7 +27039,24 @@
     "protagonist_age_older_adult": "長者",
     "protagonist_age_teen": "青少年",
     "protagonist_age_young_adult": "青年",
-    "wait_for_class_vote": "等老師開啟全班投票後，你就能在這裡做選擇。"
+    "wait_for_class_vote": "等老師開啟全班投票後，你就能在這裡做選擇。",
+    "storybook_include_narration": "包含語音旁白 TTS 音訊",
+    "storybook_narration_on": "旁白已開啟",
+    "storybook_narration_desc": "產生內嵌音訊的 HTML 與 JSON 下載檔案。在儲存空間允許的情況下，裝置會另存一份尾聲與旁白還原複本，方便中斷的匯出繼續執行。未變更的旅程將重複使用已儲存的尾聲。",
+    "storybook_included_label": "包含項目：",
+    "storybook_badge_html_json": "離線 HTML + JSON",
+    "storybook_badge_tts": "內嵌 TTS 音訊",
+    "storybook_badge_backup": "可續傳備份",
+    "storybook_badge_print": "可列印故事書",
+    "storybook_badge_instant": "立即開啟",
+    "storybook_preparing": "正在準備您的故事書…",
+    "storybook_stopping": "正在停止匯出…已完成的旁白將會保留。",
+    "storybook_stop_export": "停止匯出",
+    "storybook_stopped": "匯出已停止。已完成的旁白已保留，供下次嘗試時使用。",
+    "storybook_failed": "無法完成故事書匯出。",
+    "storybook_segments": "第 {completed} / {total} 段",
+    "storybook_progress_aria": "旁白匯出進度",
+    "storybook_progress_valuetext": "第 {completed} / {total} 段（{percent}%）"
   },
   "stem": {
     "common": {
@@ -43856,5 +43909,18 @@
     "sub_teacher": "依序操作清楚的方塊、快速取用單一工具，或讓 AlloBot 為您安排課程地圖。",
     "switch_full": "切換至完整工作區",
     "title": "課程地圖"
+  },
+  "submission_inbox": {
+    "student_drawing": "學生繪圖",
+    "grading_error": "評分錯誤",
+    "self_check_ungraded": "自我檢核（未評分）",
+    "not_scored": "未計分",
+    "no_answer_submitted": "未繳交答案",
+    "feedback_prefix": "回饋：",
+    "found_in_source": "於來源文本中找到",
+    "role_swap": "角色互換",
+    "highlights_and_notes": "重點標記與筆記（{count}）",
+    "drawing_attached": "[已附加學生繪圖]",
+    "voice_note_attached": "[已附加語音備忘]"
   }
 }

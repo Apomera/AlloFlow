@@ -8981,7 +8981,22 @@
     "take_home_player_sentence_match_cleared": "Semua slot kembali kosong.",
     "take_home_player_sentence_match_placed": "{word} ada di slot {n}.",
     "take_home_player_sentence_match_removed": "{word} dikeluarkan dari slot {n}.",
-    "take_home_player_spelling_bee_clear": "Hapus"
+    "take_home_player_spelling_bee_clear": "Hapus",
+    "image_error_badge": "⚠️ Kesalahan",
+    "difficulty_easy": "🟢 Mudah",
+    "difficulty_medium": "🟡 Sedang",
+    "difficulty_hard": "🔴 Sulit",
+    "sounds_count": "{count} bunyi",
+    "move_earlier": "Pindah lebih awal",
+    "move_later": "Pindah lebih akhir",
+    "move_phoneme_earlier_aria": "Pindahkan {phoneme} lebih awal",
+    "move_phoneme_later_aria": "Pindahkan {phoneme} lebih akhir",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Huruf Aa",
+    "end_probe_title": "Akhiri pemeriksaan lebih awal?",
+    "end_probe_message": "Progres pemeriksaan saat ini akan hilang.",
+    "continue_probe": "Lanjutkan pemeriksaan",
+    "end_probe": "Akhiri pemeriksaan"
   },
   "common": {
     "audio_device_voice_no_file": "Suara perangkat dapat membacakan teks, tetapi tidak bisa disimpan sebagai file. Untuk mengunduh audio, pilih suara cloud atau suara lokal di pengaturan narator.",
@@ -10889,7 +10904,10 @@
     "workspace_erased_other_tab": "Ruang kerja tersimpan ini dihapus di tab lain. Layar Anda saat ini tetap terbuka tetapi tidak lagi tersimpan.",
     "workspace_saved_without_large_media": "Ruang kerja disimpan sebagai riwayat dan pengaturan; media besar atau draf Pembuat Dokumen tidak muat di perangkat ini.",
     "writing_block_gone": "Blok tersebut tidak lagi ada di pratinjau — jalankan ulang pemeriksaan.",
-    "mailbox_script_copied_with_key": "Disalin! Token admin pribadi Anda sudah disematkan ke skrip dan diisi sebelumnya di bawah ini."
+    "mailbox_script_copied_with_key": "Disalin! Token admin pribadi Anda sudah disematkan ke skrip dan diisi sebelumnya di bawah ini.",
+    "auto_captured_snapshots": "📸 Otomatis menangkap {count} tangkapan layar alat peraga",
+    "create_adapted_copy_first": "Buat salinan adaptasi terlebih dahulu untuk mengubah kata-kata pada teks asli.",
+    "citation_safe_retained": "Penyesuaian tersebut mengubah kutipan sumber, sehingga versi asli yang aman bagi kutipan dipertahankan."
   },
   "large_file": {
     "modal_title": "Impor Large audio berkas",
@@ -16408,7 +16426,17 @@
     "time_and_usage": "Waktu dan penggunaan AI",
     "troubleshooting": "Pemecahan masalah",
     "troubleshooting_help": "Detail teknis untuk menyelidiki masalah. Laporan ini menggambarkan proses pembuatan, bukan materi ajar Anda.",
-    "usage_help": "Hanya perkiraan. Permintaan AI adalah pekerjaan yang dibutuhkan untuk membuat sumber; bukan penawaran harga."
+    "usage_help": "Hanya perkiraan. Permintaan AI adalah pekerjaan yang dibutuhkan untuk membuat sumber; bukan penawaran harga.",
+    "already_running": "Paket Lengkap sudah sedang berjalan.",
+    "added_original_reading": "Teks asli dengan dukungan kata ditambahkan sebagai bacaan utama.",
+    "planning_step": "Merencanakan sumber belajar Paket Lengkap…",
+    "planning_toast": "Menyusun rencana Paket Lengkap untuk ditinjau…",
+    "plan_ready_step": "Rencana Paket Lengkap siap ditinjau.",
+    "plan_ready_toast": "Rencana Paket Lengkap siap. Tinjau sumber belajar dan pengaturan sebelum membuat.",
+    "stopped_toast": "Pembuatan Paket Lengkap dihentikan. Sumber belajar yang selesai tetap disimpan.",
+    "plan_create_or_refresh": "Buat atau segarkan rencana Paket Lengkap sebelum membuat.",
+    "plan_keep_one": "Pertahankan setidaknya satu sumber belajar dalam setiap rencana Paket Lengkap sebelum membuat.",
+    "plan_older_generator": "Rencana Paket Lengkap ini dibuat oleh generator versi lama. Segarkan rencana sebelum membuat."
   },
   "faq": {
     "title": "Generator FAQ",
@@ -23049,7 +23077,24 @@
     "protagonist_age_older_adult": "Dewasa lanjut usia",
     "protagonist_age_teen": "Remaja",
     "protagonist_age_young_adult": "Dewasa muda",
-    "wait_for_class_vote": "Saat gurumu membuka pemungutan suara kelas, kamu dapat memilih di sini."
+    "wait_for_class_vote": "Saat gurumu membuka pemungutan suara kelas, kamu dapat memilih di sini.",
+    "storybook_include_narration": "Sertakan audio narasi TTS",
+    "storybook_narration_on": "Narasi AKTIF",
+    "storybook_narration_desc": "Membuat unduhan HTML dan JSON dengan audio tersemat. Salinan pemulihan epilog dan narasi terpisah disimpan di perangkat ini jika ruang mencukupi, sehingga ekspor yang terhenti dapat dilanjutkan. Perjalanan yang tidak berubah akan menggunakan kembali epilog yang tersimpan.",
+    "storybook_included_label": "Termasuk:",
+    "storybook_badge_html_json": "HTML + JSON Luring",
+    "storybook_badge_tts": "Audio TTS tersemat",
+    "storybook_badge_backup": "Cadangan dapat dilanjutkan",
+    "storybook_badge_print": "Buku Cerita siap cetak",
+    "storybook_badge_instant": "Langsung terbuka",
+    "storybook_preparing": "Menyiapkan Buku Cerita Anda…",
+    "storybook_stopping": "Menghentikan ekspor… Narasi yang sudah selesai akan disimpan.",
+    "storybook_stop_export": "Hentikan ekspor",
+    "storybook_stopped": "Ekspor dihentikan. Narasi yang sudah selesai disimpan untuk percobaan berikutnya.",
+    "storybook_failed": "Ekspor Buku Cerita tidak dapat diselesaikan.",
+    "storybook_segments": "{completed} dari {total} segmen",
+    "storybook_progress_aria": "Progres ekspor narasi",
+    "storybook_progress_valuetext": "{completed} dari {total} segmen ({percent}%)"
   },
   "grades": {
     "k": "Kindergsenien",
@@ -28442,7 +28487,15 @@
   },
   "docbuilder": {
     "search_aria": "Cari blocks",
-    "search_placeholder": "Cari blocks…"
+    "search_placeholder": "Cari blocks…",
+    "figure_legend_aria": "Keterangan gambar",
+    "remove_image_placeholder": "Hapus penampung gambar ini",
+    "image_placeholder": "Penampung gambar",
+    "drag_extracted_hint": "Seret gambar hasil ekstraksi ke sini, atau:",
+    "upload_image": "Unggah gambar",
+    "pick_extracted_aria": "Pilih gambar hasil ekstraksi dari dokumen ini",
+    "pick_extracted": "Pilih hasil ekstraksi",
+    "note_aria": "Catatan"
   },
   "note_taking": {
     "template_label": "Template jenis",
@@ -44072,5 +44125,18 @@
     "sub_teacher": "Ikuti kotak rapi langkah demi langkah, ambil satu alat, atau biarkan AlloBot menyiapkan peta untuk Anda.",
     "switch_full": "Beralih ke Ruang Kerja Penuh",
     "title": "Peta Pelajaran"
+  },
+  "submission_inbox": {
+    "student_drawing": "Gambar siswa",
+    "grading_error": "Kesalahan penilaian",
+    "self_check_ungraded": "Cek mandiri (tanpa nilai)",
+    "not_scored": "Belum dinilai",
+    "no_answer_submitted": "Tidak ada jawaban yang dikirim",
+    "feedback_prefix": "Umpan balik:",
+    "found_in_source": "Ditemukan di sumber",
+    "role_swap": "Tukar Peran",
+    "highlights_and_notes": "Sorotan & Catatan ({count})",
+    "drawing_attached": "[Gambar siswa terlampir]",
+    "voice_note_attached": "[Catatan suara terlampir]"
   }
 }

@@ -9011,7 +9011,22 @@
     "trace_tip_start_dot": "Anzia kwenye nukta ya kijani!",
     "trace_tip_start_dot_1": "Anzia kwenye nukta ya kijani 1!",
     "trace_tip_stay_on_lines": "Jaribu kubaki kwenye mistari!",
-    "trace_tip_whole_letter": "Fuatisha herufi yote!"
+    "trace_tip_whole_letter": "Fuatisha herufi yote!",
+    "image_error_badge": "⚠️ Hitilafu",
+    "difficulty_easy": "🟢 Rahisi",
+    "difficulty_medium": "🟡 Wastani",
+    "difficulty_hard": "🔴 Ngumu",
+    "sounds_count": "Sauti {count}",
+    "move_earlier": "Sogeza mbele",
+    "move_later": "Sogeza nyuma",
+    "move_phoneme_earlier_aria": "Sogeza {phoneme} mbele",
+    "move_phoneme_later_aria": "Sogeza {phoneme} nyuma",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Herufi Aa",
+    "end_probe_title": "Maliza tathmini mapema?",
+    "end_probe_message": "Maendeleo ya tathmini ya sasa yatapotea.",
+    "continue_probe": "Endelea na tathmini",
+    "end_probe": "Maliza tathmini"
   },
   "common": {
     "audio_device_voice_no_file": "Sauti ya kifaa husoma kwa sauti, lakini haiwezi kuhifadhiwa kama faili. Ili kupakua sauti, chagua sauti ya wingu au sauti ya ndani katika mipangilio ya msimuliaji.",
@@ -10919,7 +10934,10 @@
     "workspace_erased_other_tab": "Eneo hili la kazi lililohifadhiwa limefutwa kwenye kichupo kingine. Skrini yako ya sasa inabaki wazi lakini haihifadhiwi tena.",
     "workspace_saved_without_large_media": "Eneo la kazi limehifadhiwa kama historia na mipangilio; faili kubwa za media au rasimu ya Kijenzi hazikutosha kwenye kifaa hiki.",
     "writing_block_gone": "Kipande hicho hakipo tena kwenye hakikisho — endesha ukaguzi tena.",
-    "mailbox_script_copied_with_key": "Imenakiliwa! Tokeni yako ya faragha ya msimamizi imewekwa kwenye hati na kujazwa mapema hapa chini."
+    "mailbox_script_copied_with_key": "Imenakiliwa! Tokeni yako ya faragha ya msimamizi imewekwa kwenye hati na kujazwa mapema hapa chini.",
+    "auto_captured_snapshots": "📸 Picha {count} za zana za kufundishia zimechukuliwa kiotomatiki",
+    "create_adapted_copy_first": "Unda nakala iliyorekebishwa kwanza ili kubadilisha maneno ya nakala asili.",
+    "citation_safe_retained": "Marekebisho yalibadilisha nukuu ya chanzo, hivyo toleo asili linalolinda nukuu limehifadhiwa."
   },
   "large_file": {
     "modal_title": "Leta Large sauti faili",
@@ -16437,7 +16455,17 @@
     "time_and_usage": "Muda na matumizi ya AI",
     "troubleshooting": "Utatuzi wa matatizo",
     "troubleshooting_help": "Maelezo ya kiufundi ya kuchunguza tatizo. Ripoti hizi zinaeleza mchakato wa utengenezaji, si nyenzo zako za kufundishia.",
-    "usage_help": "Makadirio pekee. Maombi ya AI ni kazi inayohitajika kuunda rasilimali; si nukuu ya bei."
+    "usage_help": "Makadirio pekee. Maombi ya AI ni kazi inayohitajika kuunda rasilimali; si nukuu ya bei.",
+    "already_running": "Kifurushi Kamili tayari kinaendelea.",
+    "added_original_reading": "Nakala asili yenye usaidizi wa maneno imeongezwa kama usomaji mkuu.",
+    "planning_step": "Inapanga nyenzo za Kifurushi Kamili…",
+    "planning_toast": "Inatengeneza mpango wa Kifurushi Kamili ili ukaguliwe…",
+    "plan_ready_step": "Mpango wa Kifurushi Kamili uko tayari kukaguliwa.",
+    "plan_ready_toast": "Mpango wa Kifurushi Kamili uko tayari. Kagua nyenzo na mipangilio kabla ya kuunda.",
+    "stopped_toast": "Uundaji wa Kifurushi Kamili umesimamishwa. Nyenzo zilizokamilika zimehifadhiwa.",
+    "plan_create_or_refresh": "Unda au sasisha mpango wa Kifurushi Kamili kabla ya kuunda.",
+    "plan_keep_one": "Weka angalau nyenzo moja katika kila mpango wa Kifurushi Kamili kabla ya kuunda.",
+    "plan_older_generator": "Mpango huu wa Kifurushi Kamili uliundwa na kiundaji cha zamani. Sasisha mpango kabla ya kuunda."
   },
   "faq": {
     "title": "Jenereta ya FAQ",
@@ -23071,7 +23099,24 @@
     "protagonist_age_older_adult": "Mzee",
     "protagonist_age_teen": "Kijana",
     "protagonist_age_young_adult": "Kijana mkubwa",
-    "wait_for_class_vote": "Mwalimu wako atakapofungua kura ya darasa, utaweza kuchagua hapa."
+    "wait_for_class_vote": "Mwalimu wako atakapofungua kura ya darasa, utaweza kuchagua hapa.",
+    "storybook_include_narration": "Jumuisha sauti ya usimulizi ya TTS",
+    "storybook_narration_on": "Usimulizi UMEWASHWA",
+    "storybook_narration_desc": "Huunda faili za kupakua za HTML na JSON zenye sauti iliyopachikwa. Nakala tofauti ya kurejesha hitimisho na usimulizi huhifadhiwa kwenye kifaa hiki nafasi inaporuhusu, ili uhamishaji uliokatizwa uweze kuendelea. Safari ambazo hazijabadilika hutumia tena hitimisho lililohifadhiwa.",
+    "storybook_included_label": "Vilivyojumuishwa:",
+    "storybook_badge_html_json": "HTML + JSON ya nje ya mtandao",
+    "storybook_badge_tts": "Sauti ya TTS iliyopachikwa",
+    "storybook_badge_backup": "Hifadhi rudufu inayoweza kuendelezwa",
+    "storybook_badge_print": "Kitabu cha Hadithi tayari kuchapishwa",
+    "storybook_badge_instant": "Hufunguka mara moja",
+    "storybook_preparing": "Inaandaa Kitabu chako cha Hadithi…",
+    "storybook_stopping": "Inasimamisha uhamishaji… Usimulizi uliokamilika utahifadhiwa.",
+    "storybook_stop_export": "Simamisha uhamishaji",
+    "storybook_stopped": "Uhamishaji umesimamishwa. Usimulizi uliokamilika umehifadhiwa kwa jaribio lako lijalo.",
+    "storybook_failed": "Uhamishaji wa Kitabu cha Hadithi haukuweza kukamilika.",
+    "storybook_segments": "Sehemu {completed} kati ya {total}",
+    "storybook_progress_aria": "Maendeleo ya uhamishaji wa usimulizi",
+    "storybook_progress_valuetext": "Sehemu {completed} kati ya {total} ({percent}%)"
   },
   "grades": {
     "k": "Chekechea",
@@ -28464,7 +28509,15 @@
   },
   "docbuilder": {
     "search_aria": "Tafuta kizuizi",
-    "search_placeholder": "Tafuta kizuizi…"
+    "search_placeholder": "Tafuta kizuizi…",
+    "figure_legend_aria": "Maelezo ya kielelezo",
+    "remove_image_placeholder": "Ondoa kishika nafasi cha picha hii",
+    "image_placeholder": "Kishika nafasi cha picha",
+    "drag_extracted_hint": "Buruta picha iliyotolewa hapa, au:",
+    "upload_image": "Pakia picha",
+    "pick_extracted_aria": "Chagua picha iliyotolewa kutoka kwenye hati hii",
+    "pick_extracted": "Chagua iliyotolewa",
+    "note_aria": "Dokezo"
   },
   "note_taking": {
     "template_label": "Template aina",
@@ -44097,5 +44150,18 @@
     "sub_teacher": "Fuata visanduku nadhifu hatua kwa hatua, chukua zana moja, au acha AlloBot ikuandalie ramani.",
     "switch_full": "Badili hadi Eneo Kamili la Kazi",
     "title": "Ramani ya Somo"
+  },
+  "submission_inbox": {
+    "student_drawing": "Mchoro wa mwanafunzi",
+    "grading_error": "Hitilafu ya kusahihisha",
+    "self_check_ungraded": "Ukaguzi binafsi (bila alama)",
+    "not_scored": "Haijawekewa alama",
+    "no_answer_submitted": "Hakuna jibu lililowasilishwa",
+    "feedback_prefix": "Maoni:",
+    "found_in_source": "Imepatikana katika chanzo",
+    "role_swap": "Kubadilishana Majukumu",
+    "highlights_and_notes": "Vivutio na Madokezo ({count})",
+    "drawing_attached": "[Mchoro wa mwanafunzi umeambatishwa]",
+    "voice_note_attached": "[Ujumbe wa sauti umeambatishwa]"
   }
 }

@@ -8980,7 +8980,22 @@
     "take_home_player_sentence_match_cleared": "সব ঘর আবার খালি হয়ে গেছে।",
     "take_home_player_sentence_match_placed": "{word} {n} নম্বর ঘরে আছে।",
     "take_home_player_sentence_match_removed": "{n} নম্বর ঘর থেকে {word} সরানো হয়েছে।",
-    "take_home_player_spelling_bee_clear": "পরিষ্কার করুন"
+    "take_home_player_spelling_bee_clear": "পরিষ্কার করুন",
+    "image_error_badge": "⚠️ ত্রুটি",
+    "difficulty_easy": "🟢 সহজ",
+    "difficulty_medium": "🟡 মাঝারি",
+    "difficulty_hard": "🔴 কঠিন",
+    "sounds_count": "{count}টি ধ্বনি",
+    "move_earlier": "আগে সরান",
+    "move_later": "পরে সরান",
+    "move_phoneme_earlier_aria": "{phoneme} আগে সরান",
+    "move_phoneme_later_aria": "{phoneme} পরে সরান",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa বর্ণ",
+    "end_probe_title": "যাচাই আগেই শেষ করবেন?",
+    "end_probe_message": "বর্তমান যাচাইয়ের অগ্রগতি হারিয়ে যাবে।",
+    "continue_probe": "যাচাই চালিয়ে যান",
+    "end_probe": "যাচাই শেষ করুন"
   },
   "common": {
     "audio_device_voice_no_file": "ডিভাইসের কণ্ঠ জোরে পড়ে, কিন্তু ফাইল হিসেবে সংরক্ষণ করা যায় না। অডিও ডাউনলোড করতে বর্ণনাকারীর সেটিংসে একটি ক্লাউড কণ্ঠ বা লোকাল কণ্ঠ বেছে নিন।",
@@ -10898,7 +10913,10 @@
     "workspace_erased_other_tab": "এই সংরক্ষিত কর্মক্ষেত্রটি অন্য একটি ট্যাবে মুছে ফেলা হয়েছে। আপনার বর্তমান স্ক্রিন খোলা থাকলেও এটি আর সংরক্ষিত নেই।",
     "workspace_saved_without_large_media": "কর্মক্ষেত্রটি ইতিহাস ও সেটিংস হিসেবে সংরক্ষিত হয়েছে; বড় মিডিয়া বা নির্মাতার খসড়া এই ডিভাইসে জায়গা হয়নি।",
     "writing_block_gone": "সেই ব্লকটি আর প্রিভিউতে নেই — যাচাইটি আবার চালান।",
-    "mailbox_script_copied_with_key": "কপি হয়েছে! আপনার ব্যক্তিগত অ্যাডমিন টোকেন স্ক্রিপ্টে যুক্ত করা হয়েছে এবং নিচে আগে থেকেই পূরণ আছে।"
+    "mailbox_script_copied_with_key": "কপি হয়েছে! আপনার ব্যক্তিগত অ্যাডমিন টোকেন স্ক্রিপ্টে যুক্ত করা হয়েছে এবং নিচে আগে থেকেই পূরণ আছে।",
+    "auto_captured_snapshots": "📸 {count}টি শিক্ষা-উপকরণের স্ন্যাপশট স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়েছে",
+    "create_adapted_copy_first": "মূল পাঠের ভাষা পরিবর্তন করতে একটি অভিযোজিত কপি তৈরি করুন।",
+    "citation_safe_retained": "সমন্বয়ে উৎসের উদ্ধৃতি বদলে গিয়েছিল, তাই উদ্ধৃতি-সুরক্ষিত মূল সংস্করণটি রাখা হয়েছে।"
   },
   "large_file": {
     "modal_title": "আমদানি বড় অডিও ফাইল",
@@ -16417,7 +16435,17 @@
     "time_and_usage": "সময় ও AI ব্যবহার",
     "troubleshooting": "সমস্যা সমাধান",
     "troubleshooting_help": "কোনো সমস্যা অনুসন্ধানের জন্য কারিগরি বিবরণ। এই প্রতিবেদনগুলো তৈরির প্রক্রিয়া বর্ণনা করে, আপনার শিক্ষণ উপকরণ নয়।",
-    "usage_help": "শুধুমাত্র আনুমানিক হিসাব। AI অনুরোধ হলো উপকরণ তৈরিতে প্রয়োজনীয় কাজ; এটি কোনো মূল্য তালিকা নয়।"
+    "usage_help": "শুধুমাত্র আনুমানিক হিসাব। AI অনুরোধ হলো উপকরণ তৈরিতে প্রয়োজনীয় কাজ; এটি কোনো মূল্য তালিকা নয়।",
+    "already_running": "একটি পূর্ণ প্যাক ইতিমধ্যেই চলছে।",
+    "added_original_reading": "শব্দ সহায়তাসহ মূল পাঠটি প্রধান পাঠ্য হিসেবে যুক্ত করা হয়েছে।",
+    "planning_step": "পূর্ণ প্যাকের উপকরণ পরিকল্পনা করা হচ্ছে…",
+    "planning_toast": "পর্যালোচনার জন্য পূর্ণ প্যাকের পরিকল্পনা তৈরি হচ্ছে…",
+    "plan_ready_step": "পূর্ণ প্যাকের পরিকল্পনা পর্যালোচনার জন্য প্রস্তুত।",
+    "plan_ready_toast": "পূর্ণ প্যাকের পরিকল্পনা প্রস্তুত। তৈরি করার আগে উপকরণ ও সেটিংস দেখে নিন।",
+    "stopped_toast": "পূর্ণ প্যাক তৈরি বন্ধ করা হয়েছে। সম্পন্ন উপকরণগুলো রাখা হয়েছে।",
+    "plan_create_or_refresh": "তৈরি করার আগে পূর্ণ প্যাকের পরিকল্পনা তৈরি বা রিফ্রেশ করুন।",
+    "plan_keep_one": "তৈরি করার আগে প্রতিটি পূর্ণ প্যাক পরিকল্পনায় অন্তত একটি উপকরণ রাখুন।",
+    "plan_older_generator": "এই পূর্ণ প্যাক পরিকল্পনাটি পুরোনো জেনারেটরে তৈরি। তৈরি করার আগে পরিকল্পনাটি রিফ্রেশ করুন।"
   },
   "faq": {
     "title": "FAQ জেনারেটর",
@@ -23050,7 +23078,24 @@
     "protagonist_age_older_adult": "বয়স্ক",
     "protagonist_age_teen": "কিশোর",
     "protagonist_age_young_adult": "তরুণ",
-    "wait_for_class_vote": "আপনার শিক্ষক শ্রেণি ভোট চালু করলে আপনি এখানে পছন্দ করতে পারবেন।"
+    "wait_for_class_vote": "আপনার শিক্ষক শ্রেণি ভোট চালু করলে আপনি এখানে পছন্দ করতে পারবেন।",
+    "storybook_include_narration": "TTS বর্ণনা অডিও অন্তর্ভুক্ত করুন",
+    "storybook_narration_on": "বর্ণনা চালু",
+    "storybook_narration_desc": "এম্বেড করা অডিওসহ HTML ও JSON ডাউনলোড তৈরি করে। জায়গা থাকলে এই ডিভাইসে উপসংহার ও বর্ণনার একটি আলাদা পুনরুদ্ধার কপি সংরক্ষিত হয়, যাতে বাধাপ্রাপ্ত এক্সপোর্ট আবার চালু করা যায়। অপরিবর্তিত যাত্রাগুলো তাদের সংরক্ষিত উপসংহার পুনরায় ব্যবহার করে।",
+    "storybook_included_label": "অন্তর্ভুক্ত:",
+    "storybook_badge_html_json": "অফলাইন HTML + JSON",
+    "storybook_badge_tts": "এম্বেড করা TTS অডিও",
+    "storybook_badge_backup": "পুনরায় শুরুযোগ্য ব্যাকআপ",
+    "storybook_badge_print": "প্রিন্টের জন্য প্রস্তুত গল্পের বই",
+    "storybook_badge_instant": "সঙ্গে সঙ্গে খোলে",
+    "storybook_preparing": "আপনার গল্পের বই প্রস্তুত হচ্ছে…",
+    "storybook_stopping": "এক্সপোর্ট বন্ধ করা হচ্ছে… সম্পন্ন বর্ণনা সংরক্ষিত থাকবে।",
+    "storybook_stop_export": "এক্সপোর্ট বন্ধ করুন",
+    "storybook_stopped": "এক্সপোর্ট বন্ধ হয়েছে। পরবর্তী চেষ্টার জন্য সম্পন্ন বর্ণনা সংরক্ষিত আছে।",
+    "storybook_failed": "গল্পের বইয়ের এক্সপোর্ট সম্পন্ন করা যায়নি।",
+    "storybook_segments": "{total}টির মধ্যে {completed}টি অংশ",
+    "storybook_progress_aria": "বর্ণনা এক্সপোর্টের অগ্রগতি",
+    "storybook_progress_valuetext": "{total}টির মধ্যে {completed}টি অংশ ({percent}%)"
   },
   "grades": {
     "k": "কিন্ডারগার্টেন",
@@ -28445,7 +28490,15 @@
   },
   "docbuilder": {
     "search_aria": "অনুসন্ধান blocks",
-    "search_placeholder": "অনুসন্ধান blocks…"
+    "search_placeholder": "অনুসন্ধান blocks…",
+    "figure_legend_aria": "চিত্রের বিবরণ",
+    "remove_image_placeholder": "এই ছবির প্লেসহোল্ডার সরান",
+    "image_placeholder": "ছবির প্লেসহোল্ডার",
+    "drag_extracted_hint": "বের করা একটি ছবি এখানে টেনে আনুন, অথবা:",
+    "upload_image": "ছবি আপলোড করুন",
+    "pick_extracted_aria": "এই নথি থেকে বের করা ছবি বেছে নিন",
+    "pick_extracted": "বের করা ছবি বেছে নিন",
+    "note_aria": "নোট"
   },
   "note_taking": {
     "template_label": "টেমপ্লেটের ধরন",
@@ -44075,5 +44128,18 @@
     "sub_teacher": "ধাপে ধাপে সাজানো বক্স অনুসরণ করুন, একটি একক টুল নিন বা AlloBot-কে আপনার জন্য মানচিত্র সাজিয়ে দিতে দিন।",
     "switch_full": "পূর্ণ কর্মক্ষেত্রে যান",
     "title": "পাঠ মানচিত্র"
+  },
+  "submission_inbox": {
+    "student_drawing": "শিক্ষার্থীর আঁকা ছবি",
+    "grading_error": "মূল্যায়ন ত্রুটি",
+    "self_check_ungraded": "স্ব-যাচাই (নম্বরবিহীন)",
+    "not_scored": "নম্বর দেওয়া হয়নি",
+    "no_answer_submitted": "কোনো উত্তর জমা দেওয়া হয়নি",
+    "feedback_prefix": "মতামত:",
+    "found_in_source": "উৎসে পাওয়া গেছে",
+    "role_swap": "ভূমিকা বদল",
+    "highlights_and_notes": "হাইলাইট ও নোট ({count})",
+    "drawing_attached": "[শিক্ষার্থীর আঁকা ছবি সংযুক্ত]",
+    "voice_note_attached": "[ভয়েস নোট সংযুক্ত]"
   }
 }

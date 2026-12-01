@@ -5732,7 +5732,22 @@
     "take_home_player_tools_directions": "Parolataj instrukcioj",
     "take_home_player_tools_directions_0": "Ĉe ĉiu demando",
     "take_home_player_tools_directions_1": "Nur ĉe la unua demando",
-    "take_home_player_tools_directions_hint": "Diras, kion fari, ĉe la unua demando de ĉiu aktivaĵo, kaj poste iras rekte al ĉiu vorto aŭ sono. Aŭskulti la demandon ankoraŭ ludas ĉion."
+    "take_home_player_tools_directions_hint": "Diras, kion fari, ĉe la unua demando de ĉiu aktivaĵo, kaj poste iras rekte al ĉiu vorto aŭ sono. Aŭskulti la demandon ankoraŭ ludas ĉion.",
+    "image_error_badge": "⚠️ Eraro",
+    "difficulty_easy": "🟢 Facila",
+    "difficulty_medium": "🟡 Meza",
+    "difficulty_hard": "🔴 Malfacila",
+    "sounds_count": "{count} sonoj",
+    "move_earlier": "Movi pli frue",
+    "move_later": "Movi pli poste",
+    "move_phoneme_earlier_aria": "Movi {phoneme} pli frue",
+    "move_phoneme_later_aria": "Movi {phoneme} pli poste",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Literoj Aa",
+    "end_probe_title": "Ĉu fini la kontrolon frue?",
+    "end_probe_message": "Nuna progreso de la kontrolo perdiĝos.",
+    "continue_probe": "Daŭrigi kontrolon",
+    "end_probe": "Fini kontrolon"
   },
   "common": {
     "audio_device_voice_no_file": "La aparata voĉo laŭtlegas, sed ne povas esti konservita kiel dosiero. Por elŝuti sonon, elektu nuban aŭ lokan voĉon en la agordoj de la rakontanto.",
@@ -7624,7 +7639,10 @@
     "workspace_erased_other_tab": "Ĉi tiu konservita laborspaco estis forviŝita en alia langeto. Via nuna ekrano restas malfermita sed ne plu estas konservata.",
     "workspace_saved_without_large_media": "Laborspaco konservita kiel historio kaj agordoj; grandaj aŭdvidaĵoj aŭ la malneto de Konstruilo ne povis lokiĝi en ĉi tiu aparato.",
     "writing_block_gone": "Tiu bloko ne plu estas en la antaŭrigardo — rerulu la kontrolon.",
-    "mailbox_script_copied_with_key": "Kopiite! Via privata administra ĵetono estas enigita en la skripton kaj antaŭplenigita sube."
+    "mailbox_script_copied_with_key": "Kopiite! Via privata administra ĵetono estas enigita en la skripton kaj antaŭplenigita sube.",
+    "auto_captured_snapshots": "📸 Aŭtomate kaptis {count} bildojn de lerniloj",
+    "create_adapted_copy_first": "Unue kreu adaptitan kopion por ŝanĝi la vortumon de originalo.",
+    "citation_safe_retained": "La alĝustigo ŝanĝis fontocitaĵon, do la originala citaĵ-sekura versio estis konservita."
   },
   "large_file": {
     "modal_title": "Importi Grandan Sondosieron",
@@ -12063,7 +12081,17 @@
     "policy_adapted_prohibited": "Adaptation prohibited by sourced standard",
     "policy_include_adapted": "Include supplemental Adapted Text (recommended)",
     "policy_omit_adapted": "Omit Adapted Text",
-    "primary_required": "The source text is the required primary text for standards alignment and assessment evidence."
+    "primary_required": "The source text is the required primary text for standards alignment and assessment evidence.",
+    "already_running": "Plena Pakaĵo jam ruliĝas.",
+    "added_original_reading": "Aldonis la originalon kun vortsubtenoj kiel la ĉefan legaĵon.",
+    "planning_step": "Planante rimedojn de la Plena Pakaĵo…",
+    "planning_toast": "Konstruante planon de la Plena Pakaĵo por revizio…",
+    "plan_ready_step": "Plano de la Plena Pakaĵo pretas por revizio.",
+    "plan_ready_toast": "Plano de la Plena Pakaĵo pretas. Reviziu la rimedojn kaj agordojn antaŭ kreado.",
+    "stopped_toast": "Kreado de la Plena Pakaĵo haltis. Finitaj rimedoj estis konservitaj.",
+    "plan_create_or_refresh": "Kreu aŭ refreŝigu la planon de la Plena Pakaĵo antaŭ kreado.",
+    "plan_keep_one": "Konservu almenaŭ unu rimedon en ĉiu plano de la Plena Pakaĵo antaŭ kreado.",
+    "plan_older_generator": "Ĉi tiu plano de la Plena Pakaĵo estis kreita per pli malnova kreilo. Refreŝigu la planon antaŭ kreado."
   },
   "faq": {
     "title": "FAQ-Generilo",
@@ -18304,7 +18332,24 @@
     "hint_ready": "Strategia helpindiko preta.",
     "hint_started": "Kreante strategian helpindikon...",
     "hint_use_starter": "Uzi ĉi tiun frazkomencon",
-    "hint_used": "Indiko uzita en ĉi tiu sceno"
+    "hint_used": "Indiko uzita en ĉi tiu sceno",
+    "storybook_include_narration": "Inkluzivi voĉlegatan TTS-sonon",
+    "storybook_narration_on": "Voĉlegado ŜALTITA",
+    "storybook_narration_desc": "Kreas elŝuteblajn HTML- kaj JSON-dosierojn kun enkonstruita sono. Aparta restaŭra kopio de la epilogo kaj voĉlegado konserviĝas en ĉi tiu aparato kiam spaco permesas, por ke interrompitaj eksportoj povu daŭri. Neŝanĝitaj vojaĝoj reuzas sian konservitan epilogon.",
+    "storybook_included_label": "Inkluzivita:",
+    "storybook_badge_html_json": "Senreta HTML + JSON",
+    "storybook_badge_tts": "Enkonstruita TTS-sono",
+    "storybook_badge_backup": "Daŭrigebla sekurkopio",
+    "storybook_badge_print": "Prespreta Rakontlibro",
+    "storybook_badge_instant": "Malfermiĝas tuj",
+    "storybook_preparing": "Preparante vian Rakontlibron…",
+    "storybook_stopping": "Haltigante eksporton… Finita voĉlegado estos konservita.",
+    "storybook_stop_export": "Haltigi eksporton",
+    "storybook_stopped": "Eksporto haltis. Finita voĉlegado estas konservita por via sekva provo.",
+    "storybook_failed": "Eksporto de la Rakontlibro ne povis finiĝi.",
+    "storybook_segments": "{completed} el {total} segmentoj",
+    "storybook_progress_aria": "Progreso de voĉlegada eksporto",
+    "storybook_progress_valuetext": "{completed} el {total} segmentoj ({percent}%)"
   },
   "grades": {
     "k": "Infanĝardeno",
@@ -22969,7 +23014,15 @@
   },
   "docbuilder": {
     "search_aria": "Serĉi blokojn",
-    "search_placeholder": "Serĉi blokojn…"
+    "search_placeholder": "Serĉi blokojn…",
+    "figure_legend_aria": "Bildklarigo",
+    "remove_image_placeholder": "Forigi ĉi tiun bildan lokokupilon",
+    "image_placeholder": "Bilda lokokupilo",
+    "drag_extracted_hint": "Trenu eltiritan bildon ĉi tien, aŭ:",
+    "upload_image": "Alŝuti bildon",
+    "pick_extracted_aria": "Elekti eltiritan bildon el ĉi tiu dokumento",
+    "pick_extracted": "Elekti eltiritan",
+    "note_aria": "Noto"
   },
   "note_taking": {
     "template_label": "Ŝablona tipo",
@@ -32238,5 +32291,18 @@
     "sub_teacher": "Sekvu ordajn skatolojn paŝon post paŝo, prenu unuopan ilon aŭ lasu AlloBot prepari la mapon por vi.",
     "switch_full": "Ŝalti al Plena Laborspaco",
     "title": "Leciona Mapo"
+  },
+  "submission_inbox": {
+    "student_drawing": "Desegnaĵo de lernanto",
+    "grading_error": "Eraro pri poentado",
+    "self_check_ungraded": "Memkontrolo (sen poentoj)",
+    "not_scored": "Ne poentita",
+    "no_answer_submitted": "Neniu respondo sendita",
+    "feedback_prefix": "Rimarko:",
+    "found_in_source": "Trovita en la fonto",
+    "role_swap": "Rolŝanĝo",
+    "highlights_and_notes": "Emfazoj kaj Notoj ({count})",
+    "drawing_attached": "[Desegnaĵo de lernanto kunsendita]",
+    "voice_note_attached": "[Voĉnoto kunsendita]"
   }
 }

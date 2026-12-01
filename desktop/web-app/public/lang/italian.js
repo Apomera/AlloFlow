@@ -8981,7 +8981,22 @@
     "take_home_player_sentence_match_cleared": "Tutti gli spazi sono di nuovo vuoti.",
     "take_home_player_sentence_match_placed": "{word} è nello spazio {n}.",
     "take_home_player_sentence_match_removed": "{word} rimossa dallo spazio {n}.",
-    "take_home_player_spelling_bee_clear": "Cancella"
+    "take_home_player_spelling_bee_clear": "Cancella",
+    "image_error_badge": "⚠️ Errore",
+    "difficulty_easy": "🟢 Facile",
+    "difficulty_medium": "🟡 Medio",
+    "difficulty_hard": "🔴 Difficile",
+    "sounds_count": "{count} suoni",
+    "move_earlier": "Sposta prima",
+    "move_later": "Sposta dopo",
+    "move_phoneme_earlier_aria": "Sposta {phoneme} prima",
+    "move_phoneme_later_aria": "Sposta {phoneme} dopo",
+    "bank_ipa_btn": "/ʃ/ AFI",
+    "bank_letters_btn": "Aa lettere",
+    "end_probe_title": "Terminare la verifica in anticipo?",
+    "end_probe_message": "I progressi attuali della verifica andranno persi.",
+    "continue_probe": "Continua verifica",
+    "end_probe": "Termina verifica"
   },
   "common": {
     "audio_device_voice_no_file": "La voce del dispositivo legge ad alta voce, ma non può essere salvata come file. Per scaricare l’audio, scegli una voce cloud o una voce locale nelle impostazioni della voce narrante.",
@@ -10889,7 +10904,10 @@
     "workspace_erased_other_tab": "Questo spazio di lavoro salvato è stato cancellato in un'altra scheda. La schermata attuale resta aperta ma non è più salvata.",
     "workspace_saved_without_large_media": "Spazio di lavoro salvato con cronologia e impostazioni; i file multimediali grandi o la bozza del Generatore non entravano in questo dispositivo.",
     "writing_block_gone": "Quel blocco non è più nell'anteprima — riesegui il controllo.",
-    "mailbox_script_copied_with_key": "Copiato! Il tuo token amministratore privato è inserito nello script e precompilato qui sotto."
+    "mailbox_script_copied_with_key": "Copiato! Il tuo token amministratore privato è inserito nello script e precompilato qui sotto.",
+    "auto_captured_snapshots": "📸 Acquisite automaticamente {count} istantanea/e di materiali manipolativi",
+    "create_adapted_copy_first": "Crea una copia adattata per modificare il testo di un originale.",
+    "citation_safe_retained": "La modifica ha alterato una citazione della fonte, quindi è stata mantenuta la versione originale con citazione intatta."
   },
   "large_file": {
     "modal_title": "Importa Large audio file",
@@ -16408,7 +16426,17 @@
     "time_and_usage": "Tempo e utilizzo IA",
     "troubleshooting": "Risoluzione problemi",
     "troubleshooting_help": "Dettagli tecnici per analizzare un problema. Questi report descrivono il processo di generazione, non i tuoi materiali didattici.",
-    "usage_help": "Solo stime. Le richieste IA indicano il lavoro necessario a creare le risorse; non sono un preventivo."
+    "usage_help": "Solo stime. Le richieste IA indicano il lavoro necessario a creare le risorse; non sono un preventivo.",
+    "already_running": "Un Pacchetto completo è già in esecuzione.",
+    "added_original_reading": "Aggiunto il testo originale con supporti lessicali come lettura principale.",
+    "planning_step": "Pianificazione delle risorse del Pacchetto completo…",
+    "planning_toast": "Creazione di un piano del Pacchetto completo da rivedere…",
+    "plan_ready_step": "Piano del Pacchetto completo pronto per la revisione.",
+    "plan_ready_toast": "Piano del Pacchetto completo pronto. Controlla risorse e impostazioni prima di generare.",
+    "stopped_toast": "Generazione del Pacchetto completo interrotta. Le risorse completate sono state conservate.",
+    "plan_create_or_refresh": "Crea o aggiorna il piano del Pacchetto completo prima di generare.",
+    "plan_keep_one": "Mantieni almeno una risorsa in ogni piano del Pacchetto completo prima di generare.",
+    "plan_older_generator": "Questo piano del Pacchetto completo è stato creato da un generatore precedente. Aggiorna il piano prima di generare."
   },
   "faq": {
     "title": "Generatore di FAQ",
@@ -23041,7 +23069,24 @@
     "protagonist_age_older_adult": "Anziano",
     "protagonist_age_teen": "Adolescente",
     "protagonist_age_young_adult": "Giovane adulto",
-    "wait_for_class_vote": "Quando il docente apre il voto di classe, potrai scegliere qui."
+    "wait_for_class_vote": "Quando il docente apre il voto di classe, potrai scegliere qui.",
+    "storybook_include_narration": "Includi audio narrato TTS",
+    "storybook_narration_on": "Narrazione ATTIVA",
+    "storybook_narration_desc": "Crea download HTML e JSON con audio incorporato. Quando c'è spazio sufficiente, sul dispositivo viene salvata una copia di ripristino separata di epilogo e narrazione per riprendere le esportazioni interrotte. I percorsi invariati riutilizzano l'epilogo salvato.",
+    "storybook_included_label": "Incluso:",
+    "storybook_badge_html_json": "HTML + JSON offline",
+    "storybook_badge_tts": "Audio TTS incorporato",
+    "storybook_badge_backup": "Backup riprendibile",
+    "storybook_badge_print": "Libro di storie pronto per la stampa",
+    "storybook_badge_instant": "Si apre subito",
+    "storybook_preparing": "Preparazione del libro di storie…",
+    "storybook_stopping": "Arresto dell'esportazione… La narrazione completata verrà conservata.",
+    "storybook_stop_export": "Interrompi esportazione",
+    "storybook_stopped": "Esportazione interrotta. La narrazione completata è stata conservata per il prossimo tentativo.",
+    "storybook_failed": "Impossibile completare l'esportazione del libro di storie.",
+    "storybook_segments": "{completed} di {total} segmenti",
+    "storybook_progress_aria": "Avanzamento esportazione narrazione",
+    "storybook_progress_valuetext": "{completed} di {total} segmenti ({percent}%)"
   },
   "grades": {
     "k": "Scuola dell'Infanzia",
@@ -28434,7 +28479,15 @@
   },
   "docbuilder": {
     "search_aria": "Cerca blocchi",
-    "search_placeholder": "Cerca blocchi…"
+    "search_placeholder": "Cerca blocchi…",
+    "figure_legend_aria": "Didascalia della figura",
+    "remove_image_placeholder": "Rimuovi questo segnaposto immagine",
+    "image_placeholder": "Segnaposto immagine",
+    "drag_extracted_hint": "Trascina qui un'immagine estratta, oppure:",
+    "upload_image": "Carica immagine",
+    "pick_extracted_aria": "Scegli un'immagine estratta da questo documento",
+    "pick_extracted": "Scegli estratta",
+    "note_aria": "Nota"
   },
   "note_taking": {
     "template_label": "Template tipo",
@@ -43855,5 +43908,18 @@
     "sub_teacher": "Segui blocchi ordinati passo dopo passo, prendi un singolo strumento o lascia che AlloBot imposti la mappa per te.",
     "switch_full": "Passa allo spazio di lavoro completo",
     "title": "Mappa della lezione"
+  },
+  "submission_inbox": {
+    "student_drawing": "Disegno dello studente",
+    "grading_error": "Errore di valutazione",
+    "self_check_ungraded": "Autoverifica (senza voto)",
+    "not_scored": "Non valutato",
+    "no_answer_submitted": "Nessuna risposta inviata",
+    "feedback_prefix": "Feedback:",
+    "found_in_source": "Trovato nella fonte",
+    "role_swap": "Scambio di ruoli",
+    "highlights_and_notes": "Evidenziazioni e note ({count})",
+    "drawing_attached": "[Disegno dello studente allegato]",
+    "voice_note_attached": "[Nota vocale allegata]"
   }
 }

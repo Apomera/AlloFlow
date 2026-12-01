@@ -6465,7 +6465,10 @@
     "workspace_erased_other_tab": "ພື້ນທີ່ເຮັດວຽກທີ່ບັນທຶກໄວ້ນີ້ຖືກລຶບໃນແທັບອື່ນ. ໜ້າຈໍປັດຈຸບັນຂອງທ່ານຍັງເປີດຢູ່ ແຕ່ບໍ່ໄດ້ບັນທຶກອີກຕໍ່ໄປ.",
     "workspace_saved_without_large_media": "ບັນທຶກພື້ນທີ່ເຮັດວຽກເປັນປະຫວັດ ແລະ ການຕັ້ງຄ່າແລ້ວ; ສື່ຂະໜາດໃຫຍ່ ຫຼື ຮ່າງຕົວສ້າງບໍ່ພໍໃສ່ໃນອຸປະກອນນີ້.",
     "writing_block_gone": "ບລັອກນັ້ນບໍ່ຢູ່ໃນຕົວຢ່າງອີກຕໍ່ໄປ — ດຳເນີນການກວດສອບອີກຄັ້ງ.",
-    "mailbox_script_copied_with_key": "ຄັດລອກແລ້ວ! ໂທເຄັນຜູ້ດູແລລະບົບສ່ວນຕົວຂອງທ່ານຖືກຝັງໄວ້ໃນສະຄຣິບ ແລະ ຕື່ມໄວ້ລ່ວງໜ້າດ້ານລຸ່ມແລ້ວ."
+    "mailbox_script_copied_with_key": "ຄັດລອກແລ້ວ! ໂທເຄັນຜູ້ດູແລລະບົບສ່ວນຕົວຂອງທ່ານຖືກຝັງໄວ້ໃນສະຄຣິບ ແລະ ຕື່ມໄວ້ລ່ວງໜ້າດ້ານລຸ່ມແລ້ວ.",
+    "auto_captured_snapshots": "📸 ບັນທຶກພາບສື່ການສອນອັດຕະໂນມັດແລ້ວ {count} ພາບ",
+    "create_adapted_copy_first": "ສ້າງສຳເນົາສະບັບປັບປຸງກ່ອນເພື່ອປ່ຽນຖ້ອຍຄຳຂອງຕົ້ນສະບັບ.",
+    "citation_safe_retained": "ການປັບແຕ່ງໄດ້ປ່ຽນແປງການອ້າງອີງແຫຼ່ງທີ່ມາ, ດັ່ງນັ້ນຈຶ່ງຮັກສາສະບັບຕົ້ນສະບັບທີ່ປອດໄພຕໍ່ການອ້າງອີງໄວ້."
   },
   "wizard": {
     "title": "ເລີ່ມຕົ້ນດ່ວນ",
@@ -7431,7 +7434,17 @@
     "policy_adapted_prohibited": "Adaptation prohibited by sourced standard",
     "policy_include_adapted": "Include supplemental Adapted Text (recommended)",
     "policy_omit_adapted": "Omit Adapted Text",
-    "primary_required": "The source text is the required primary text for standards alignment and assessment evidence."
+    "primary_required": "The source text is the required primary text for standards alignment and assessment evidence.",
+    "already_running": "ຊຸດສື່ຄົບຊຸດກຳລັງເຮັດວຽກຢູ່ແລ້ວ.",
+    "added_original_reading": "ເພີ່ມບົດຕົ້ນສະບັບພ້ອມຕົວຊ່ວຍຄຳສັບເປັນບົດອ່ານຫຼັກແລ້ວ.",
+    "planning_step": "ກຳລັງວາງແຜນຊັບພະຍາກອນຊຸດສື່ຄົບຊຸດ…",
+    "planning_toast": "ກຳລັງສ້າງແຜນຊຸດສື່ຄົບຊຸດເພື່ອກວດສອບ…",
+    "plan_ready_step": "ແຜນຊຸດສື່ຄົບຊຸດພ້ອມໃຫ້ກວດສອບແລ້ວ.",
+    "plan_ready_toast": "ແຜນຊຸດສື່ຄົບຊຸດພ້ອມແລ້ວ. ກະລຸນາກວດສອບຊັບພະຍາກອນ ແລະ ການຕັ້ງຄ່າກ່ອນສ້າງ.",
+    "stopped_toast": "ຢຸດການສ້າງຊຸດສື່ຄົບຊຸດແລ້ວ. ຊັບພະຍາກອນທີ່ສຳເລັດແລ້ວຖືກເກັບໄວ້.",
+    "plan_create_or_refresh": "ສ້າງ ຫຼື ໂຫຼດແຜນຊຸດສື່ຄົບຊຸດຄືນໃໝ່ກ່ອນສ້າງ.",
+    "plan_keep_one": "ຮັກສາຊັບພະຍາກອນໄວ້ຢ່າງໜ້ອຍໜຶ່ງລາຍການໃນແຕ່ລະແຜນຊຸດສື່ຄົບຊຸດກ່ອນສ້າງ.",
+    "plan_older_generator": "ແຜນຊຸດສື່ຄົບຊຸດນີ້ຖືກສ້າງໂດຍຕົວສ້າງເວີຊັນເກົ່າ. ກະລຸນາໂຫຼດແຜນຄືນໃໝ່ກ່ອນສ້າງ."
   },
   "simplified": {
     "partner_check": "ກວດກັບຄູ່",
@@ -10779,7 +10792,22 @@
     "take_home_player_tools_directions": "ອ່ານຄຳແນະນຳອອກສຽງ",
     "take_home_player_tools_directions_0": "ທຸກຄຳຖາມ",
     "take_home_player_tools_directions_1": "ຄຳຖາມທຳອິດເທົ່ານັ້ນ",
-    "take_home_player_tools_directions_hint": "ບອກວ່າຕ້ອງເຮັດຫຍັງໃນຄຳຖາມທຳອິດຂອງແຕ່ລະກິດຈະກຳ, ແລ້ວໄປຫາແຕ່ລະຄຳ ຫຼື ສຽງໂດຍກົງ. ຟັງຄຳຖາມ ຍັງຫຼິ້ນທຸກຢ່າງຄືເກົ່າ."
+    "take_home_player_tools_directions_hint": "ບອກວ່າຕ້ອງເຮັດຫຍັງໃນຄຳຖາມທຳອິດຂອງແຕ່ລະກິດຈະກຳ, ແລ້ວໄປຫາແຕ່ລະຄຳ ຫຼື ສຽງໂດຍກົງ. ຟັງຄຳຖາມ ຍັງຫຼິ້ນທຸກຢ່າງຄືເກົ່າ.",
+    "image_error_badge": "⚠️ ຜິດພາດ",
+    "difficulty_easy": "🟢 ງ່າຍ",
+    "difficulty_medium": "🟡 ປານກາງ",
+    "difficulty_hard": "🔴 ຍາກ",
+    "sounds_count": "{count} ສຽງ",
+    "move_earlier": "ຍ້າຍໄປກ່ອນໜ້າ",
+    "move_later": "ຍ້າຍໄປທາງຫຼັງ",
+    "move_phoneme_earlier_aria": "ຍ້າຍ {phoneme} ໄປກ່ອນໜ້າ",
+    "move_phoneme_later_aria": "ຍ້າຍ {phoneme} ໄປທາງຫຼັງ",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "ຕົວອັກສອນ Aa",
+    "end_probe_title": "ສິ້ນສຸດການທົດສອບກ່ອນກຳນົດບໍ?",
+    "end_probe_message": "ຄວາມຄືບໜ້າຂອງການທົດສອບປັດຈຸບັນຈະສູນຫາຍ.",
+    "continue_probe": "ສືບຕໍ່ການທົດສອບ",
+    "end_probe": "ສິ້ນສຸດການທົດສອບ"
   },
   "games": {
     "syntax": {
@@ -16460,7 +16488,24 @@
     "hint_started": "ກຳລັງສ້າງຄຳແນະນຳດ້ານຍຸດທະສາດ...",
     "hint_try_label": "Try",
     "hint_use_starter": "ໃຊ້ຕົ້ນປະໂຫຍກນີ້",
-    "hint_used": "ໃຊ້ຄຳໃບ້ໃນສາກນີ້ແລ້ວ"
+    "hint_used": "ໃຊ້ຄຳໃບ້ໃນສາກນີ້ແລ້ວ",
+    "storybook_include_narration": "ລວມສຽງອ່ານບັນຍາຍ TTS",
+    "storybook_narration_on": "ເປີດສຽງບັນຍາຍ",
+    "storybook_narration_desc": "ສ້າງໄຟລ໌ດາວໂຫຼດ HTML ແລະ JSON ພ້ອມສຽງໃນຕົວ. ສຳເນົາກູ້ຄືນແຍກຕ່າງຫາກສຳລັບບົດສົ່ງທ້າຍ ແລະ ສຽງບັນຍາຍຈະຖືກບັນທຶກໄວ້ໃນອຸປະກອນນີ້ເມື່ອມີພື້ນທີ່ພຽງພໍ, ເພື່ອໃຫ້ການສົ່ງອອກທີ່ຂັດຂ້ອງສາມາດເຮັດຕໍ່ໄດ້. ເລື່ອງລາວທີ່ບໍ່ປ່ຽນແປງຈະໃຊ້ບົດສົ່ງທ້າຍທີ່ບັນທຶກໄວ້ຄືນໃໝ່.",
+    "storybook_included_label": "ລວມມີ:",
+    "storybook_badge_html_json": "HTML + JSON ແບບອອບລາຍ",
+    "storybook_badge_tts": "ສຽງ TTS ໃນຕົວ",
+    "storybook_badge_backup": "ການສຳຮອງຂໍ້ມູນທີ່ເຮັດຕໍ່ໄດ້",
+    "storybook_badge_print": "ປຶ້ມນິທານພ້ອມພິມ",
+    "storybook_badge_instant": "ເປີດໄດ້ທັນທີ",
+    "storybook_preparing": "ກຳລັງກະກຽມປຶ້ມນິທານຂອງທ່ານ…",
+    "storybook_stopping": "ກຳລັງຢຸດການສົ່ງອອກ… ສຽງບັນຍາຍທີ່ສຳເລັດແລ້ວຈະຖືກເກັບໄວ້.",
+    "storybook_stop_export": "ຢຸດການສົ່ງອອກ",
+    "storybook_stopped": "ຢຸດການສົ່ງອອກແລ້ວ. ສຽງບັນຍາຍທີ່ສຳເລັດແລ້ວຖືກເກັບໄວ້ສຳລັບການລອງຄັ້ງຕໍ່ໄປຂອງທ່ານ.",
+    "storybook_failed": "ບໍ່ສາມາດສົ່ງອອກປຶ້ມນິທານໃຫ້ສຳເລັດໄດ້.",
+    "storybook_segments": "{completed} ຈາກ {total} ຊ່ວງ",
+    "storybook_progress_aria": "ຄວາມຄືບໜ້າການສົ່ງອອກສຽງບັນຍາຍ",
+    "storybook_progress_valuetext": "{completed} ຈາກ {total} ຊ່ວງ ({percent}%)"
   },
   "grades": {
     "k": "ອານຸບານ",
@@ -20910,7 +20955,15 @@
   },
   "docbuilder": {
     "search_aria": "Search blocks",
-    "search_placeholder": "Search blocks…"
+    "search_placeholder": "Search blocks…",
+    "figure_legend_aria": "ຄຳອະທິບາຍຮູບພາບ",
+    "remove_image_placeholder": "ລຶບຊ່ອງວາງຮູບພາບນີ້",
+    "image_placeholder": "ຊ່ອງວາງຮູບພາບ",
+    "drag_extracted_hint": "ລາກຮູບພາບທີ່ດຶງອອກມາວາງທີ່ນີ້, ຫຼື:",
+    "upload_image": "ອັບໂຫຼດຮູບພາບ",
+    "pick_extracted_aria": "ເລືອກຮູບພາບທີ່ດຶງອອກມາຈາກເອກະສານນີ້",
+    "pick_extracted": "ເລືອກຮູບທີ່ດຶງອອກ",
+    "note_aria": "ບັນທຶກ"
   },
   "note_taking": {
     "template_label": "ປະເພດແມ່ແບບ",
@@ -30409,5 +30462,18 @@
     "sub_teacher": "ເຮັດຕາມກ່ອງທີ່ເປັນລະບຽບເທື່ອລະຂັ້ນຕອນ, ຈັບໃຊ້ເຄື່ອງມືດ່ຽວ ຫຼື ໃຫ້ AlloBot ຈັດແຜນຜັງໃຫ້ທ່ານ.",
     "switch_full": "ປ່ຽນໄປພື້ນທີ່ເຮັດວຽກເຕັມ",
     "title": "ແຜນຜັງບົດຮຽນ"
+  },
+  "submission_inbox": {
+    "student_drawing": "ຮູບແຕ້ມຂອງນັກຮຽນ",
+    "grading_error": "ຂໍ້ຜິດພາດໃນການໃຫ້ຄະແນນ",
+    "self_check_ungraded": "ກວດສອບຕົນເອງ (ບໍ່ໃຫ້ຄະແນນ)",
+    "not_scored": "ບໍ່ໄດ້ໃຫ້ຄະແນນ",
+    "no_answer_submitted": "ບໍ່ໄດ້ສົ່ງຄຳຕອບ",
+    "feedback_prefix": "ຄຳເຫັນ:",
+    "found_in_source": "ພົບໃນແຫຼ່ງຂໍ້ມູນ",
+    "role_swap": "ສະຫຼັບບົດບາດ",
+    "highlights_and_notes": "ຈຸດເດັ່ນ ແລະ ບັນທຶກ ({count})",
+    "drawing_attached": "[ແນບຮູບແຕ້ມຂອງນັກຮຽນແລ້ວ]",
+    "voice_note_attached": "[ແນບບັນທຶກສຽງແລ້ວ]"
   }
 }

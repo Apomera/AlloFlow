@@ -9011,7 +9011,22 @@
     "trace_tip_start_dot": "ከአረንጓዴው ነጥብ ጀምር!",
     "trace_tip_start_dot_1": "ከአረንጓዴው ነጥብ 1 ጀምር!",
     "trace_tip_stay_on_lines": "በመስመሮቹ ላይ ለመቆየት ሞክር!",
-    "trace_tip_whole_letter": "ሙሉውን ፊደል አስምረህ ጻፍ!"
+    "trace_tip_whole_letter": "ሙሉውን ፊደል አስምረህ ጻፍ!",
+    "image_error_badge": "⚠️ ስህተት",
+    "difficulty_easy": "🟢 ቀላል",
+    "difficulty_medium": "🟡 መካከለኛ",
+    "difficulty_hard": "🔴 ከባድ",
+    "sounds_count": "{count} ድምጾች",
+    "move_earlier": "ወደ ፊት አንቀሳቅስ",
+    "move_later": "ወደ ኋላ አንቀሳቅስ",
+    "move_phoneme_earlier_aria": "{phoneme} ወደ ፊት አንቀሳቅስ",
+    "move_phoneme_later_aria": "{phoneme} ወደ ኋላ አንቀሳቅስ",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa ፊደላት",
+    "end_probe_title": "ምዘናውን አስቀድሞ ይጨርሱ?",
+    "end_probe_message": "የአሁኑ የምዘና ሂደት ይጠፋል።",
+    "continue_probe": "ምዘናውን ቀጥል",
+    "end_probe": "ምዘናውን ጨርስ"
   },
   "common": {
     "audio_device_voice_no_file": "የመሣሪያው ድምፅ ጮክ ብሎ ያነብባል፣ ነገር ግን እንደ ፋይል ሊቀመጥ አይችልም። ድምፅ ለማውረድ በተራኪ ቅንብሮች ውስጥ የደመና ድምፅ ወይም አካባቢያዊ ድምፅ ይምረጡ።",
@@ -10919,7 +10934,10 @@
     "workspace_erased_other_tab": "ይህ የተቀመጠ የሥራ ቦታ በሌላ ትር ውስጥ ተሰርዟል። የአሁኑ ማያ ገጽዎ ክፍት ሆኖ ይቆያል ነገር ግን ከእንግዲህ አይቀመጥም።",
     "workspace_saved_without_large_media": "የሥራ ቦታው እንደ ታሪክ እና ቅንብሮች ተቀምጧል፤ ትላልቅ ሚዲያዎች ወይም የገንቢው ረቂቅ በዚህ መሣሪያ ላይ አልበቁም።",
     "writing_block_gone": "ያ ብሎክ ከእንግዲህ በቅድመ-ዕይታው ውስጥ የለም — ፍተሻውን እንደገና ያስኪዱ።",
-    "mailbox_script_copied_with_key": "ተቀድቷል! የግል አስተዳዳሪ ቶከንዎ በስክሪፕቱ ውስጥ ተካቷል እና ከታች አስቀድሞ ተሞልቷል።"
+    "mailbox_script_copied_with_key": "ተቀድቷል! የግል አስተዳዳሪ ቶከንዎ በስክሪፕቱ ውስጥ ተካቷል እና ከታች አስቀድሞ ተሞልቷል።",
+    "auto_captured_snapshots": "📸 {count} የመማሪያ ቁሳቁስ ቅጽበታዊ ፎቶ(ዎች) በራስ-ሰር ተነስተዋል",
+    "create_adapted_copy_first": "የዋናውን ጽሑፍ አገላለጽ ለመቀየር መጀመሪያ የተስተካከለ ቅጂ ይፍጠሩ።",
+    "citation_safe_retained": "ማስተካከያው የምንጭ ጥቅስ ስለቀየረ ጥቅሱ የተጠበቀው ዋናው ስሪት ተቀምጧል።"
   },
   "large_file": {
     "modal_title": "አስገባ Large ድምጽ ፋይል",
@@ -16437,7 +16455,17 @@
     "time_and_usage": "ጊዜ እና የAI አጠቃቀም",
     "troubleshooting": "ችግር መፍታት",
     "troubleshooting_help": "ችግርን ለመመርመር ቴክኒካዊ ዝርዝሮች። እነዚህ ሪፖርቶች የማመንጨት ሂደቱን እንጂ የማስተማሪያ ቁሳቁሶችዎን አይገልጹም።",
-    "usage_help": "ግምቶች ብቻ። የAI ጥያቄዎች ግብዓቶችን ለመፍጠር የሚያስፈልገው ሥራ እንጂ የዋጋ ተመን አይደሉም።"
+    "usage_help": "ግምቶች ብቻ። የAI ጥያቄዎች ግብዓቶችን ለመፍጠር የሚያስፈልገው ሥራ እንጂ የዋጋ ተመን አይደሉም።",
+    "already_running": "ሙሉ ጥቅል አስቀድሞ በመስራት ላይ ነው።",
+    "added_original_reading": "የቃላት ድጋፍ ያለው ዋናው ጽሑፍ እንደ ዋና ንባብ ተጨምሯል።",
+    "planning_step": "የሙሉ ጥቅል ግብዓቶችን በማቀድ ላይ…",
+    "planning_toast": "ለግምገማ የሙሉ ጥቅል እቅድ በመገንባት ላይ…",
+    "plan_ready_step": "የሙሉ ጥቅል እቅድ ለግምገማ ዝግጁ ነው።",
+    "plan_ready_toast": "የሙሉ ጥቅል እቅድ ዝግጁ ነው። ከመፍጠርዎ በፊት ግብዓቶችን እና ቅንብሮችን ይገምግሙ።",
+    "stopped_toast": "የሙሉ ጥቅል ፈጠራ ቆሟል። የተጠናቀቁ ግብዓቶች ተቀምጠዋል።",
+    "plan_create_or_refresh": "ከመፍጠርዎ በፊት የሙሉ ጥቅል እቅዱን ይፍጠሩ ወይም ያድሱ።",
+    "plan_keep_one": "ከመፍጠርዎ በፊት በእያንዳንዱ የሙሉ ጥቅል እቅድ ውስጥ ቢያንስ አንድ ግብዓት ያስቀምጡ።",
+    "plan_older_generator": "ይህ የሙሉ ጥቅል እቅድ በቆየ አመንጪ የተፈጠረ ነው። ከመፍጠርዎ በፊት እቅዱን ያድሱ።"
   },
   "faq": {
     "title": "የተደጋጋሚ ጥያቄዎች መፍጠሪያ",
@@ -23071,7 +23099,24 @@
     "protagonist_age_older_adult": "አረጋዊ",
     "protagonist_age_teen": "ታዳጊ",
     "protagonist_age_young_adult": "ወጣት አዋቂ",
-    "wait_for_class_vote": "አስተማሪህ የክፍል ድምፅ መስጫ ሲከፍት እዚህ መምረጥ ትችላለህ።"
+    "wait_for_class_vote": "አስተማሪህ የክፍል ድምፅ መስጫ ሲከፍት እዚህ መምረጥ ትችላለህ።",
+    "storybook_include_narration": "የTTS የድምጽ ንባብን አካትት",
+    "storybook_narration_on": "ንባብ በርቷል",
+    "storybook_narration_desc": "የተካተተ ድምጽ ያላቸው የHTML እና JSON ውርዶችን ይፈጥራል። ቦታ በሚፈቅድበት ጊዜ የተቋረጡ ኤክስፖርቶችን መቀጠል እንዲቻል የተለየ የመዝጊያ እና የንባብ መልሶ ማግኛ ቅጂ በዚህ መሣሪያ ላይ ይቀመጣል። ያልተለወጡ ጉዞዎች የተቀመጠውን መዝጊያ እንደገና ይጠቀማሉ።",
+    "storybook_included_label": "የተካተቱት፦",
+    "storybook_badge_html_json": "ከመስመር ውጭ HTML + JSON",
+    "storybook_badge_tts": "የተካተተ TTS ድምጽ",
+    "storybook_badge_backup": "መቀጠል የሚችል ምትኬ",
+    "storybook_badge_print": "ለሕትመት ዝግጁ የታሪክ መጽሐፍ",
+    "storybook_badge_instant": "ወዲያውኑ ይከፈታል",
+    "storybook_preparing": "የታሪክ መጽሐፍዎን በማዘጋጀት ላይ…",
+    "storybook_stopping": "ኤክስፖርት በማቆም ላይ… የተጠናቀቀው ንባብ ይቀመጣል።",
+    "storybook_stop_export": "ኤክስፖርት አቁም",
+    "storybook_stopped": "ኤክስፖርት ቆሟል። የተጠናቀቀው ንባብ ለቀጣዩ ሙከራዎ ተቀምጧል።",
+    "storybook_failed": "የታሪክ መጽሐፍ ኤክስፖርት ሊጠናቀቅ አልቻለም።",
+    "storybook_segments": "{completed} ከ {total} ክፍሎች",
+    "storybook_progress_aria": "የንባብ ኤክስፖርት ሂደት",
+    "storybook_progress_valuetext": "{completed} ከ {total} ክፍሎች ({percent}%)"
   },
   "grades": {
     "k": "መዋዕለ ሕፃናት",
@@ -28464,7 +28509,15 @@
   },
   "docbuilder": {
     "search_aria": "ፈልግ ብሎክ",
-    "search_placeholder": "ፈልግ ብሎክ…"
+    "search_placeholder": "ፈልግ ብሎክ…",
+    "figure_legend_aria": "የምስል መግለጫ",
+    "remove_image_placeholder": "ይህን የምስል ቦታ ያዥ አስወግድ",
+    "image_placeholder": "የምስል ቦታ ያዥ",
+    "drag_extracted_hint": "የወጣ ምስል እዚህ ይጎትቱ፣ ወይም፦",
+    "upload_image": "ምስል ስቀል",
+    "pick_extracted_aria": "ከዚህ ሰነድ የወጣ ምስል ይምረጡ",
+    "pick_extracted": "የወጣውን ምረጥ",
+    "note_aria": "ማስታወሻ"
   },
   "note_taking": {
     "template_label": "የአብነት ዓይነት",
@@ -44097,5 +44150,18 @@
     "sub_teacher": "የተስተካከሉ ሳጥኖችን ደረጃ በደረጃ ይከተሉ፣ አንድ መሳሪያ ይምረጡ ወይም AlloBot ካርታውን እንዲያዘጋጅልዎ ይፍቀዱ።",
     "switch_full": "ወደ ሙሉ የስራ ቦታ ቀይር",
     "title": "የትምህርት ካርታ"
+  },
+  "submission_inbox": {
+    "student_drawing": "የተማሪ ስዕል",
+    "grading_error": "የውጤት አሰጣጥ ስህተት",
+    "self_check_ungraded": "ራስን መፈተሻ (ውጤት የማይሰጥበት)",
+    "not_scored": "ነጥብ አልተሰጠውም",
+    "no_answer_submitted": "ምንም መልስ አልቀረበም",
+    "feedback_prefix": "ግብረመልስ፦",
+    "found_in_source": "በምንጩ ውስጥ ተገኝቷል",
+    "role_swap": "ሚና መለዋወጥ",
+    "highlights_and_notes": "ማድመቂያዎች እና ማስታወሻዎች ({count})",
+    "drawing_attached": "[የተማሪ ስዕል ተያይዟል]",
+    "voice_note_attached": "[የድምጽ ማስታወሻ ተያይዟል]"
   }
 }

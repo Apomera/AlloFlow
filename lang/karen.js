@@ -1671,7 +1671,22 @@
     "mapping_unscored_review": "Sound Mapping needs a teacher to check how the letters match these sounds. This item will not be scored.",
     "phoneme_language_audio_required": "This sound needs a checked recording for the lesson language. Ask your teacher to review the prepared audio.",
     "rhyming_unscored_review": "Rhyme Time needs a teacher to check this rhyme. This item will not be scored.",
-    "chip_drag_or_tap": "ထုးဆူဒၢအပူၤ, မ့တမ့ၢ် ဆဲးကၠုၥ် မ့တမ့ၢ် ဘိးဘၣ် ဒ်သိးကနၢ်ဟူအီၤ ဒီးဟံးထီၣ်အီၤ, ဝံၤဒီး ဆဲးကၠုၥ် မ့တမ့ၢ် ဘိးဘၣ် ဒၢတဖျၢၣ်."
+    "chip_drag_or_tap": "ထုးဆူဒၢအပူၤ, မ့တမ့ၢ် ဆဲးကၠုၥ် မ့တမ့ၢ် ဘိးဘၣ် ဒ်သိးကနၢ်ဟူအီၤ ဒီးဟံးထီၣ်အီၤ, ဝံၤဒီး ဆဲးကၠုၥ် မ့တမ့ၢ် ဘိးဘၣ် ဒၢတဖျၢၣ်.",
+    "image_error_badge": "⚠️ တၢ်ကမၣ်",
+    "difficulty_easy": "🟢 ညီ",
+    "difficulty_medium": "🟡 ခၢၣ်သး",
+    "difficulty_hard": "🔴 ကီ",
+    "sounds_count": "အသီၣ် {count} ခါ",
+    "move_earlier": "သုးဆူညါ",
+    "move_later": "သုးဆူလီၢ်ခံ",
+    "move_phoneme_earlier_aria": "သုး {phoneme} ဆူညါ",
+    "move_phoneme_later_aria": "သုး {phoneme} ဆူလီၢ်ခံ",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "လံာ်မဲာ်ဖျၢၣ် Aa",
+    "end_probe_title": "မၤကတၢၢ်တၢ်သမံသမိးဆိဧါ?",
+    "end_probe_message": "တၢ်သမံသမိးခဲအံၤအတၢ်လဲၤထီၣ်လဲၤထီ ကဟါမၢ်ကွံာ်လီၤ.",
+    "continue_probe": "ဆဲးမၤတၢ်သမံသမိး",
+    "end_probe": "မၤကတၢၢ်တၢ်သမံသမိး"
   },
   "common": {
     "enter_value": "နုၥ်လီၤ value",
@@ -3533,7 +3548,10 @@
     "workspace_erased_other_tab": "တၢ်မၤတၢ်လီၢ်လၢတၢ်ပာ်ဖှိၣ်ပာ်အံၤဘၣ်တၢ်ထုးကွံာ်အီၤလၢတဲးအဂၤတခါပူၤလံ. နမဲာ်သၣ်ခဲအံၤအိးထီၣ်အသးဒံးဝဲဘၣ်ဆၣ်တဘၣ်တၢ်ပာ်ဖှိၣ်အီၤလၢၤဘၣ်.",
     "workspace_saved_without_large_media": "ပာ်ဖှိၣ်တၢ်မၤတၢ်လီၢ်ဒ်တၢ်စံၣ်စိၤဒီးတၢ်ရဲၣ်တၢ်ကျဲၤလံ; တၢ်ဂီၤတၢ်သီၣ်ဖးဒိၣ်မ့တမ့ၢ် တၢ်တ့ထီၣ်လံာ်ကွဲးတလီၤဘၣ်လၢတၢ်ပီးတၢ်လီအံၤပူၤဘၣ်.",
     "writing_block_gone": "တၢ်ကူၣ်န့ၣ်တအိၣ်လၢတၢ်ကွၢ်ဆိက့ၤပူၤလၢၤဘၣ် — မၤကဒါက့ၤတၢ်သမံသမိးတက့ၢ်.",
-    "mailbox_script_copied_with_key": "ကူကွဲးဝံၤလံ! နပှၤပၢဆှၢတၢ်အတိၣ်ကဲၣ်လၢနီၢ်ကစၢ်ဘၣ်တၢ်ထၢနုာ်လၢစကရံးပူၤဒီးထၢနုာ်ပာ်စၢၤလၢလာ်လံ."
+    "mailbox_script_copied_with_key": "ကူကွဲးဝံၤလံ! နပှၤပၢဆှၢတၢ်အတိၣ်ကဲၣ်လၢနီၢ်ကစၢ်ဘၣ်တၢ်ထၢနုာ်လၢစကရံးပူၤဒီးထၢနုာ်ပာ်စၢၤလၢလာ်လံ.",
+    "auto_captured_snapshots": "📸 တၢ်ဒိန့ၢ်တၢ်သိၣ်လိအပီးအလီအဂီၤ {count} ဘ့ၣ်လၢအနီၢ်ကစၢ်လံ",
+    "create_adapted_copy_first": "တ့ထီၣ်တၢ်ကွဲးကူလၢတၢ်ဘှီဘၣ်အီၤတခါဆိ ဒ်သိးကဆီတလဲတၢ်ကွဲးအခီၣ်ထံးအလံာ်ဖျၢၣ်တဖၣ်န့ၣ်တက့ၢ်.",
+    "citation_safe_retained": "တၢ်ဘှီဘၣ်န့ၣ် ဆီတလဲတၢ်ယၢၤထီၣ်အခီၣ်ထံး, အဃိ တၢ်ပာ်ကီၤက့ၤတၢ်ကွဲးအခီၣ်ထံးလၢအဒီသဒၢတၢ်ယၢၤထီၣ်န့ၣ်လီၤ."
   },
   "large_file": {
     "modal_title": "Import Large Audio File",
@@ -7495,7 +7513,17 @@
     "policy_adapted_prohibited": "Adaptation prohibited by sourced standard",
     "policy_include_adapted": "Include supplemental Adapted Text (recommended)",
     "policy_omit_adapted": "Omit Adapted Text",
-    "primary_required": "The source text is the required primary text for standards alignment and assessment evidence."
+    "primary_required": "The source text is the required primary text for standards alignment and assessment evidence.",
+    "already_running": "တၢ်ဘိၣ်လၢပှဲၤတခါ မၤတၢ်ဝဲလံ.",
+    "added_original_reading": "ပာ်ဃုာ်တၢ်ကွဲးအခီၣ်ထံးလၢအအိၣ်ဒီးတၢ်မၤစၢၤလံာ်ဖျၢၣ် ဒ်တၢ်ဖးလၢအရ့ဒိၣ်အသိးလံ.",
+    "planning_step": "ကူၣ်ထီၣ်တၢ်ဘိၣ်လၢပှဲၤအတၢ်ပီးတၢ်လီတဖၣ်…",
+    "planning_toast": "တ့ထီၣ်တၢ်ဘိၣ်လၢပှဲၤအတၢ်ရဲၣ်တၢ်ကျဲၤလၢတၢ်ကွၢ်ကဒါက့ၤအဂီၢ်…",
+    "plan_ready_step": "တၢ်ဘိၣ်လၢပှဲၤအတၢ်ရဲၣ်တၢ်ကျဲၤ ကတဲာ်ကတီၤအသးလၢတၢ်ကွၢ်ကဒါက့ၤအဂီၢ်လံ.",
+    "plan_ready_toast": "တၢ်ဘိၣ်လၢပှဲၤအတၢ်ရဲၣ်တၢ်ကျဲၤ အိၣ်ကတဲာ်ကတီၤလံ. ကွၢ်ကဒါက့ၤတၢ်ပီးတၢ်လီ ဒီးတၢ်ပာ်ပနီၣ်တဖၣ် တချုးနတ့ထီၣ်အီၤန့ၣ်တက့ၢ်.",
+    "stopped_toast": "တၢ်တ့ထီၣ်တၢ်ဘိၣ်လၢပှဲၤ ပတုာ်လံ. တၢ်ပီးတၢ်လီလၢအဝံၤလံတဖၣ် ဘၣ်တၢ်ပာ်ကီၤအီၤလီၤ.",
+    "plan_create_or_refresh": "တ့ထီၣ် မ့တမ့ၢ် မၤသီထီၣ်က့ၤ တၢ်ဘိၣ်လၢပှဲၤအတၢ်ရဲၣ်တၢ်ကျဲၤ တချုးနတ့ထီၣ်အီၤန့ၣ်တက့ၢ်.",
+    "plan_keep_one": "ပာ်ကီၤတၢ်ပီးတၢ်လီ အစှၤကတၢၢ်တခါ လၢတၢ်ဘိၣ်လၢပှဲၤအတၢ်ရဲၣ်တၢ်ကျဲၤတခါစုာ်စုာ်အပူၤ တချုးနတ့ထီၣ်အီၤန့ၣ်တက့ၢ်.",
+    "plan_older_generator": "တၢ်ဘိၣ်လၢပှဲၤအတၢ်ရဲၣ်တၢ်ကျဲၤအံၤ ဘၣ်တၢ်တ့ထီၣ်အီၤလၢစဲးတ့ထီၣ်အလီၢ်လံၤလီၤ. မၤသီထီၣ်က့ၤတၢ်ရဲၣ်တၢ်ကျဲၤ တချုးနတ့ထီၣ်အီၤန့ၣ်တက့ၢ်."
   },
   "faq": {
     "title": "FAQ Generator",
@@ -12822,7 +12850,24 @@
     "hint_started": "Building a strategy hint...",
     "hint_try_label": "Try",
     "hint_use_starter": "Use this sentence starter",
-    "hint_used": "Clue used this scene"
+    "hint_used": "Clue used this scene",
+    "storybook_include_narration": "ပာ်ဃုာ်တၢ်ဖးကလုၢ် TTS အသီၣ်",
+    "storybook_narration_on": "တၢ်ဖးကလုၢ် အိးထီၣ်ဝဲ",
+    "storybook_narration_desc": "တ့ထီၣ် HTML ဒီး JSON ဖဲလ်လၢတၢ်ဒီလိာ်အီၤသ့ လၢအပာ်ဃုာ်တၢ်သီၣ်. တၢ်ကတၢၢ်အပူၤ ဒီးတၢ်ဖးကလုၢ်အတၢ်ကွဲးကူလီၤဆီတခါ ဘၣ်တၢ်ပာ်ကီၤအီၤလၢ စဲးအံၤအပူၤ ဖဲတၢ်လီၢ်အိၣ်ဝဲအခါ, ဒ်သိးတၢ်ဆှၢထီၣ်လၢအပတုာ်ကွံာ်တဖၣ် ကဆဲးမၤကဒါက့ၤသ့. တၢ်လဲၤခီဖျိလၢတအိၣ်ဒီးတၢ်ဆီတလဲဘၣ်တဖၣ် ကသူကဒါက့ၤတၢ်ကတၢၢ်လၢဘၣ်တၢ်ပာ်ကီၤအီၤန့ၣ်လီၤ.",
+    "storybook_included_label": "တၢ်လၢအပာ်ဃုာ်:",
+    "storybook_badge_html_json": "အီၣ်ဖလဲ HTML + JSON",
+    "storybook_badge_tts": "TTS အသီၣ်လၢအပာ်ဃုာ်",
+    "storybook_badge_backup": "တၢ်ပာ်ကီၤလၢအဆဲးမၤသ့",
+    "storybook_badge_print": "လံာ်တၢ်ပူလၢအကတဲာ်ကတီၤအသးလၢတၢ်စဲကျံးအဂီၢ်",
+    "storybook_badge_instant": "အိးထီၣ်ဝဲတဘျီဃီ",
+    "storybook_preparing": "ကတဲာ်ကတီၤနလံာ်တၢ်ပူ…",
+    "storybook_stopping": "ပတုာ်တၢ်ဆှၢထီၣ်… တၢ်ဖးကလုၢ်လၢအဝံၤလံတဖၣ် ကဘၣ်တၢ်ပာ်ကီၤအီၤလီၤ.",
+    "storybook_stop_export": "ပတုာ်တၢ်ဆှၢထီၣ်",
+    "storybook_stopped": "တၢ်ဆှၢထီၣ်ပတုာ်လံ. တၢ်ဖးကလုၢ်လၢအဝံၤလံတဖၣ် ဘၣ်တၢ်ပာ်ကီၤအီၤလၢ နတၢ်မၤကွၢ်လၢခံတဘျီအဂီၢ်လီၤ.",
+    "storybook_failed": "တၢ်ဆှၢထီၣ်လံာ်တၢ်ပူ တသ့မၤဝံၤအီၤဘၣ်.",
+    "storybook_segments": "{completed} လၢ {total} ကူာ်အကျါ",
+    "storybook_progress_aria": "တၢ်ဖးကလုၢ်အတၢ်ဆှၢထီၣ်အတၢ်လဲၤထီၣ်လဲၤထီ",
+    "storybook_progress_valuetext": "{completed} လၢ {total} ကူာ်အကျါ ({percent}%)"
   },
   "grades": {
     "k": "Kindergarten",
@@ -15935,7 +15980,15 @@
   },
   "docbuilder": {
     "search_aria": "ဃုကွၢ် blocks",
-    "search_placeholder": "ဃုကွၢ် blocks…"
+    "search_placeholder": "ဃုကွၢ် blocks…",
+    "figure_legend_aria": "တၢ်ဂီၤအတၢ်ရှဲပၠး",
+    "remove_image_placeholder": "ထုးကွံာ်တၢ်ဂီၤအလီၢ်ပာ်အံၤ",
+    "image_placeholder": "တၢ်ဂီၤအလီၢ်ပာ်",
+    "drag_extracted_hint": "ထုးနုာ်တၢ်ဂီၤလၢတၢ်ထုးထီၣ်အီၤတခါဖဲအံၤ, မ့တမ့ၢ်:",
+    "upload_image": "ဆှၢထီၣ်တၢ်ဂီၤ",
+    "pick_extracted_aria": "ဃုထၢတၢ်ဂီၤလၢတၢ်ထုးထီၣ်အီၤ လၢလံာ်တီၤအံၤအပူၤ",
+    "pick_extracted": "ဃုထၢတၢ်လၢတၢ်ထုးထီၣ်အီၤ",
+    "note_aria": "တၢ်ကွဲးနီၣ်"
   },
   "note_taking": {
     "template_label": "Template type",
@@ -24918,5 +24971,18 @@
     "sub_teacher": "ပိာ်ထွဲတၢ်ကွဲးအလီၢ်လၢအမုာ်တပတီၢ်ဘၣ်တပတီၢ်, ဟံးန့ၢ်တၢ်စုကဝဲၤတခါ, မ့တမ့ၢ် ပျဲ AlloBot ရဲၣ်ကျဲၤတၢ်ဂီၤတၢ်ကျဲၤလၢနဂီၢ်.",
     "switch_full": "လဲလိာ်ဆူတၢ်မၤလီၢ်လၢပှဲၤ",
     "title": "တၢ်သိၣ်လိတၢ်ဂီၤတၢ်ကျဲၤ"
+  },
+  "submission_inbox": {
+    "student_drawing": "ကၠိဖိအတၢ်ကွဲးဂီၤ",
+    "grading_error": "တၢ်ဟ့ၣ်မဲာ်အတၢ်ကမၣ်",
+    "self_check_ungraded": "တၢ်သမံသမိးလီၤက့ၤနီၢ်ကစၢ် (တဟ့ၣ်မဲာ်ဘၣ်)",
+    "not_scored": "တဟ့ၣ်မဲာ်ဒံးဘၣ်",
+    "no_answer_submitted": "တၢ်စံးဆၢတဘၣ်တၢ်ဆှၢထီၣ်အီၤဘၣ်",
+    "feedback_prefix": "တၢ်ဟ့ၣ်ကူၣ်:",
+    "found_in_source": "ထံၣ်န့ၢ်လၢတၢ်ခီၣ်ထံးအပူၤ",
+    "role_swap": "တၢ်လဲလိာ်မူဒါ",
+    "highlights_and_notes": "တၢ်ပာ်ပနီၣ် ဒီးတၢ်ကွဲးနီၣ်တဖၣ် ({count})",
+    "drawing_attached": "[ဘျးဃုာ်ကၠိဖိအတၢ်ကွဲးဂီၤလံ]",
+    "voice_note_attached": "[ဘျးဃုာ်တၢ်ကွဲးနီၣ်ကလုၢ်လံ]"
   }
 }

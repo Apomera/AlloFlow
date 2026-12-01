@@ -8848,7 +8848,22 @@
     "trace_tip_whole_letter": "Raac xarafka oo dhan!",
     "use_app_voice": "Isticmaal codka app-ka",
     "use_kokoro_voice": "Isticmaal Codka Kokoro",
-    "words_selected_count": "{count} erey la doortay"
+    "words_selected_count": "{count} erey la doortay",
+    "image_error_badge": "⚠️ Qalad",
+    "difficulty_easy": "🟢 Fudud",
+    "difficulty_medium": "🟡 Dhaxdhaxaad",
+    "difficulty_hard": "🔴 Adag",
+    "sounds_count": "{count} codad",
+    "move_earlier": "Hori u qaad",
+    "move_later": "Dambi u qaad",
+    "move_phoneme_earlier_aria": "{phoneme} hori u qaad",
+    "move_phoneme_later_aria": "{phoneme} dambi u qaad",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Xarfihi Aa",
+    "end_probe_title": "Baaritaanki hori ma loo joojiyaa?",
+    "end_probe_message": "Horumarki baaritaanka hadda socdo wa lumaayaa.",
+    "continue_probe": "Sii wad baaritaanka",
+    "end_probe": "Dhammee baaritaanka"
   },
   "common": {
     "enter_value": "Geli value",
@@ -10760,7 +10775,10 @@
     "workspace_erased_other_tab": "Goobtaan shaqo kaydsang waxaa li ki tirtiri tab kali. Shaashaddaada haddi way furang tahay walow mar dambe lama kaydinayo.",
     "workspace_saved_without_large_media": "Goobta shaqada waxaa li kaydiyi taariikh i dejing ahaan; warbaahing weyn ama qabyo-qoraalka Dhisaha kuma qaadin qalabkaan.",
     "writing_block_gone": "Qaybtaas mar dambe kuma jirto hor-u-eegista — mar kali orod hubinta.",
-    "mailbox_script_copied_with_key": "Wa la koobiyeeyi! Sumaddaada maamulka ee gaarka eh wa lagu dari qoraalka, hoosna wa ki buuxsan tahay."
+    "mailbox_script_copied_with_key": "Wa la koobiyeeyi! Sumaddaada maamulka ee gaarka eh wa lagu dari qoraalka, hoosna wa ki buuxsan tahay.",
+    "auto_captured_snapshots": "📸 Si toos eh aa loo qaadi {count} sawir oo qalabki waxbarashada eh",
+    "create_adapted_copy_first": "Hori u samee nuqul la habeeyi si aad u beddesho ereyadi qoraalka asalka eh.",
+    "citation_safe_retained": "Hagaajinti may beddeli tixraaci isha, saas darteed nuqulki asalka ahaa oo tixraaciisa badbaado eh aa la hayyi."
   },
   "large_file": {
     "modal_title": "Import Large Audio fayl",
@@ -16279,7 +16297,17 @@
     "time_and_usage": "Waqtiga iyo isticmaalka AI",
     "troubleshooting": "Xallinta dhibaatooyinka",
     "troubleshooting_help": "Faahfaahin farsamo oo lagu baaro dhibaato. Warbixinnadani wahay sharaxaan habka abuuridda, ma aha agabkaaga wahbaridda.",
-    "usage_help": "Qiyaaso keliya. Codsiyada AI waa shaqada loo baahan yahay si agab loo abuuro; ma aha qiimeyn lacageed."
+    "usage_help": "Qiyaaso keliya. Codsiyada AI waa shaqada loo baahan yahay si agab loo abuuro; ma aha qiimeyn lacageed.",
+    "already_running": "Xirmo Dhammeystiran aa hori u socoto.",
+    "added_original_reading": "Qoraalki asalka ahaa oo taageerada ereyada leh aa lagu dari aqriski weynaa ahaan.",
+    "planning_step": "Agabki Xirmada Dhammeystiran aa la qorsheyhaa…",
+    "planning_toast": "Qorshihi Xirmada Dhammeystiran aa loo dhisaa in la fiiriyo…",
+    "plan_ready_step": "Qorshihi Xirmada Dhammeystiran wa diyaar in la fiiriyo.",
+    "plan_ready_toast": "Qorshihi Xirmada Dhammeystiran wa diyaar. Dib u fiiri agabki i dejimihi intaadan sameynin.",
+    "stopped_toast": "Sameynti Xirmada Dhammeystiran waa la joojiyi. Agabki dhamaadi waa la hayyi.",
+    "plan_create_or_refresh": "Samee ama cusbooneysii qorshihi Xirmada Dhammeystiran intaadan sameynin.",
+    "plan_keep_one": "Ku hay ugu yaraan hal agab qorshe walba oo Xirmo Dhammeystiran eh intaadan sameynin.",
+    "plan_older_generator": "Qorshahani Xirmada Dhammeystiran may sameeyi soo-saare duug eh. Cusbooneysii qorshihi intaadan sameynin."
   },
   "faq": {
     "title": "Abuuraha Su'aalaha Inta Badan La Weydiiyo",
@@ -22926,7 +22954,24 @@
     "protagonist_age_older_adult": "Qof weyn oo da' ah",
     "protagonist_age_teen": "Dhallinyaro",
     "protagonist_age_young_adult": "Dhallinyaro weyn",
-    "wait_for_class_vote": "Marka macallinkaagu furo codeynta fasalka, halkaan baad ka dooran kartaa."
+    "wait_for_class_vote": "Marka macallinkaagu furo codeynta fasalka, halkaan baad ka dooran kartaa.",
+    "storybook_include_narration": "Ku dar codki aqriska TTS",
+    "storybook_narration_on": "Aqriska codka wa DAARAN yaha",
+    "storybook_narration_desc": "May sameyhaa faylal HTML i JSON eh oo la soo degsado oo cod ku dhax jiro. Nuqul gaar eh oo soo celin eh oo gabagabadi i codki aqriska eh aa qalabkani ki keydsamee markii meel banaan jirto, si dhoofinti istaagti loo sii wado. Safarradi aan isbeddelin may dib u adeegsadahaan gabagabadi la keydiyi.",
+    "storybook_included_label": "Wixii ku jiro:",
+    "storybook_badge_html_json": "HTML + JSON internet la'aan eh",
+    "storybook_badge_tts": "Cod TTS oo ku dhax jiro",
+    "storybook_badge_backup": "Keyd la sii wadi karo",
+    "storybook_badge_print": "Buug-sheeko daabacaad u diyaar eh",
+    "storybook_badge_instant": "Dhaqso u furmee",
+    "storybook_preparing": "Buug-sheekadaada aa la diyaarihaa…",
+    "storybook_stopping": "Dhoofinta aa la joojihaa… Codki aqriska oo dhamaadi waa la hayhaa.",
+    "storybook_stop_export": "Jooji dhoofinta",
+    "storybook_stopped": "Dhoofinti waa la joojiyi. Codki aqriska oo dhamaadi waa la keydiyi isku daygaaga xigo awgiis.",
+    "storybook_failed": "Dhoofinti Buug-sheekada ma dhamaankarin.",
+    "storybook_segments": "{completed} ki mid eh {total} qeybood",
+    "storybook_progress_aria": "Horumarki dhoofinta codka aqriska",
+    "storybook_progress_valuetext": "{completed} ki mid eh {total} qeybood ({percent}%)"
   },
   "grades": {
     "k": "Xannaanada Carruurta",
@@ -28074,7 +28119,15 @@
   },
   "docbuilder": {
     "search_aria": "Raadi blocks",
-    "search_placeholder": "Raadi blocks…"
+    "search_placeholder": "Raadi blocks…",
+    "figure_legend_aria": "Sharaxaaddi sawirka",
+    "remove_image_placeholder": "Ka qaad meel-hayaha sawirkani",
+    "image_placeholder": "Meel-hayaha sawirka",
+    "drag_extracted_hint": "Halkani u soo jiid sawir la soo saari, ama:",
+    "upload_image": "Soo geli sawir",
+    "pick_extracted_aria": "Ki dooro sawir la soo saari warqaddani",
+    "pick_extracted": "Dooro kii la soo saari",
+    "note_aria": "Qoraal yar"
   },
   "note_taking": {
     "template_label": "Nooca qaab-dhismeedka",
@@ -43676,5 +43729,18 @@
     "sub_teacher": "Raac sanduuqyo nidaamsan tallaabo-tallaabo, qaado hal qalab, amaa u daa AlloBot iney kuu diyaariso khariidadda.",
     "switch_full": "U beddel Goobta Shaqada oo Dhan",
     "title": "Khariidadda Casharka"
+  },
+  "submission_inbox": {
+    "student_drawing": "Sawirki ardayga",
+    "grading_error": "Qalad dhibco-bixin",
+    "self_check_ungraded": "Is-fiirin (dhibco la'aan)",
+    "not_scored": "Dhibco lama siinin",
+    "no_answer_submitted": "Jawaab lama soo dirin",
+    "feedback_prefix": "Faallo:",
+    "found_in_source": "Isha qoraalka aa laga heli",
+    "role_swap": "Is-weydaarsi Doorar",
+    "highlights_and_notes": "Calaamadaha i Qoraallada ({count})",
+    "drawing_attached": "[Sawirki ardayga waa la soo raaciyi]",
+    "voice_note_attached": "[Fariin cod eh waa la soo raaciyi]"
   }
 }

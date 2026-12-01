@@ -4831,7 +4831,10 @@
     "workspace_erased_other_tab": "Himi kholhmi hnaṭuanhmun cu tab dang ah hloh a si zo. Na tu screen cu a ong lai ko nan kholh a si nawn lo.",
     "workspace_saved_without_large_media": "Hnaṭuanhmun cu thuanthu le tawlrelnak bangin kholh a si; media tum asilole Tuahtu suaimi cu himi seh thilri ah a tlum lo.",
     "writing_block_gone": "Cumi ṭhen cu zohcianak ah a um nawn lo — zohfelnak feh ter sal aw.",
-    "mailbox_script_copied_with_key": "Copy tuah zo! Na pumpak uktu hmelcungnak cu script sungah thun cia a si ih a hnuai ah ngan cia a si."
+    "mailbox_script_copied_with_key": "Copy tuah zo! Na pumpak uktu hmelcungnak cu script sungah thun cia a si ih a hnuai ah ngan cia a si.",
+    "auto_captured_snapshots": "📸 Zirnak thilri hmanthlak {count} amah ten a lak zo",
+    "create_adapted_copy_first": "A hramthawk ca tongfang thleng dingah remmi copy pakhat tuah hmasa aw.",
+    "citation_safe_retained": "Remnak in hram simnak a thleng ruangah, hram simnak a himmi a hramthawk copy kha ret sal asi."
   },
   "wizard": {
     "title": "Quick Start",
@@ -5647,7 +5650,17 @@
     "policy_adapted_prohibited": "Adaptation prohibited by sourced standard",
     "policy_include_adapted": "Include supplemental Adapted Text (recommended)",
     "policy_omit_adapted": "Omit Adapted Text",
-    "primary_required": "The source text is the required primary text for standards alignment and assessment evidence."
+    "primary_required": "The source text is the required primary text for standards alignment and assessment evidence.",
+    "already_running": "Bawm Kim pakhat a feh rero zo.",
+    "added_original_reading": "Tongfang bawmnak a telmi a hramthawk ca cu a thupi bikmi siar dingah bet asi.",
+    "planning_step": "Bawm Kim zirnak thilri pawl ruahhmang rero lai…",
+    "planning_toast": "Zoh sal dingah Bawm Kim timtuahnak tuah rero lai…",
+    "plan_ready_step": "Bawm Kim timtuahnak zoh sal dingah a man zo.",
+    "plan_ready_toast": "Bawm Kim timtuahnak a man zo. Tuah hlanah thilri le retdan pawl zoh sal aw.",
+    "stopped_toast": "Bawm Kim tuahnak cawlter asi zo. A theh zomi thilri pawl ret an si.",
+    "plan_create_or_refresh": "Tuah hlanah Bawm Kim timtuahnak tuah asilole tharter sal aw.",
+    "plan_keep_one": "Tuah hlanah Bawm Kim timtuahnak pakhat ciar ah tlawmbik thilri pakhat ret aw.",
+    "plan_older_generator": "Hi Bawm Kim timtuahnak cu tuahnak hlun deuh in a tuahmi asi. Tuah hlanah timtuahnak tharter sal aw."
   },
   "simplified": {
     "title": "Text Adaptation & Engagement",
@@ -7849,7 +7862,22 @@
     "mapping_unscored_review": "Sound Mapping needs a teacher to check how the letters match these sounds. This item will not be scored.",
     "phoneme_language_audio_required": "This sound needs a checked recording for the lesson language. Ask your teacher to review the prepared audio.",
     "rhyming_unscored_review": "Rhyme Time needs a teacher to check this rhyme. This item will not be scored.",
-    "chip_drag_or_tap": "Kuang chungah kai, asiloah a aw ngaih le lak awkah hnen asiloah tek, cun kuang pakhat hnen asiloah tek."
+    "chip_drag_or_tap": "Kuang chungah kai, asiloah a aw ngaih le lak awkah hnen asiloah tek, cun kuang pakhat hnen asiloah tek.",
+    "image_error_badge": "⚠️ Palhnak",
+    "difficulty_easy": "🟢 A ol",
+    "difficulty_medium": "🟡 A laifang",
+    "difficulty_hard": "🔴 A har",
+    "sounds_count": "Aw {count}",
+    "move_earlier": "Hmai ah thawn",
+    "move_later": "Hnu ah thawn",
+    "move_phoneme_earlier_aria": "{phoneme} hmai ah thawn",
+    "move_phoneme_later_aria": "{phoneme} hnu ah thawn",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Cafang Aa",
+    "end_probe_title": "Zohnak tuan ah na cemter ding maw?",
+    "end_probe_message": "Atu lai zohnak na thlennak a hlo ding.",
+    "continue_probe": "Zohnak pehzom",
+    "end_probe": "Zohnak cemter"
   },
   "games": {
     "syntax": {
@@ -13232,7 +13260,24 @@
     "hint_started": "Building a strategy hint...",
     "hint_try_label": "Try",
     "hint_use_starter": "Use this sentence starter",
-    "hint_used": "Clue used this scene"
+    "hint_used": "Clue used this scene",
+    "storybook_include_narration": "TTS siarnak aw telh cih",
+    "storybook_narration_on": "Siarnak aw A ON",
+    "storybook_narration_desc": "Aw a tel cihmi HTML le JSON download file pawl a tuah. Hmun a um tikah, a netnak thu le siarnak aw lak salnak copy pakhat cu hi cet parah dang tein ret asi, cuticun a cawlmi suahnak pawl pehzom sal thei ding asi. A thleng lomi khualtlawnnak pawl in an retmi netnak thu kha an hmang sal.",
+    "storybook_included_label": "A telmi pawl:",
+    "storybook_badge_html_json": "Internet um loin HTML + JSON",
+    "storybook_badge_tts": "TTS aw a tel cihmi",
+    "storybook_badge_backup": "Pehzom sal theimi retnak",
+    "storybook_badge_print": "Nam cia theimi Thuanthu Cabu",
+    "storybook_badge_instant": "A ong cih",
+    "storybook_preparing": "Na Thuanthu Cabu timtuah rero lai…",
+    "storybook_stopping": "Suahnak cawlter rero lai… A theh zomi siarnak aw cu ret asi ding.",
+    "storybook_stop_export": "Suahnak cawlter",
+    "storybook_stopped": "Suahnak cawlter asi zo. A theh zomi siarnak aw cu na zuam sal ding hrangah ret asi.",
+    "storybook_failed": "Thuanthu Cabu suahnak thehsuah theih asi lo.",
+    "storybook_segments": "Then {total} sungah {completed}",
+    "storybook_progress_aria": "Siarnak aw suahnak fehdan",
+    "storybook_progress_valuetext": "Then {total} sungah {completed} ({percent}%)"
   },
   "grades": {
     "k": "Kindergarten",
@@ -16108,7 +16153,15 @@
   },
   "docbuilder": {
     "search_aria": "Search blocks",
-    "search_placeholder": "Search blocks…"
+    "search_placeholder": "Search blocks…",
+    "figure_legend_aria": "Zuk simfiangnak",
+    "remove_image_placeholder": "Hi zuk retnak hmun hlonh aw",
+    "image_placeholder": "Zuk retnak hmun",
+    "drag_extracted_hint": "Laksuakmi zuk pakhat hitawk ah hnuk aw, asilole:",
+    "upload_image": "Zuk thun",
+    "pick_extracted_aria": "Hi cabu sung ihsin laksuakmi zuk hril aw",
+    "pick_extracted": "Laksuakmi hril",
+    "note_aria": "Hminsin"
   },
   "note_taking": {
     "template_label": "Template type",
@@ -24898,5 +24951,18 @@
     "sub_teacher": "A tlar ten ummi bawm pawl kar khat hnu kar khat thlun, hmanrua pakhat la, asiloah AlloBot in hmanthlak a lo timtuahsak ding.",
     "switch_full": "Hnaṭuannak Hmun Kim ah thleng",
     "title": "Zirnak Hmanthlak"
+  },
+  "submission_inbox": {
+    "student_drawing": "Tlawngta suaimi zuk",
+    "grading_error": "Mark peknak palhnak",
+    "self_check_ungraded": "Mah tein zohsalnak (mark pek lo)",
+    "not_scored": "Mark pek asi lo",
+    "no_answer_submitted": "Letnak pekmi a um lo",
+    "feedback_prefix": "Ruahnak peknak:",
+    "found_in_source": "Hram ca sungah hmuh asi",
+    "role_swap": "Tuanvo Thleng-aw",
+    "highlights_and_notes": "Cinchiahnak le Hminsin pawl ({count})",
+    "drawing_attached": "[Tlawngta suaimi zuk a telh cih]",
+    "voice_note_attached": "[Aw hminsin a telh cih]"
   }
 }

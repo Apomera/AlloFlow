@@ -8981,7 +8981,22 @@
     "take_home_player_sentence_match_cleared": "सभी स्लॉट फिर से खाली हैं।",
     "take_home_player_sentence_match_placed": "{word} स्लॉट {n} में है।",
     "take_home_player_sentence_match_removed": "{word} स्लॉट {n} से निकाला गया।",
-    "take_home_player_spelling_bee_clear": "साफ़ करें"
+    "take_home_player_spelling_bee_clear": "साफ़ करें",
+    "image_error_badge": "⚠️ त्रुटि",
+    "difficulty_easy": "🟢 आसान",
+    "difficulty_medium": "🟡 मध्यम",
+    "difficulty_hard": "🔴 कठिन",
+    "sounds_count": "{count} ध्वनियाँ",
+    "move_earlier": "पहले ले जाएँ",
+    "move_later": "बाद में ले जाएँ",
+    "move_phoneme_earlier_aria": "{phoneme} को पहले ले जाएँ",
+    "move_phoneme_later_aria": "{phoneme} को बाद में ले जाएँ",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa अक्षर",
+    "end_probe_title": "जाँच जल्दी समाप्त करें?",
+    "end_probe_message": "वर्तमान जाँच की प्रगति खो जाएगी।",
+    "continue_probe": "जाँच जारी रखें",
+    "end_probe": "जाँच समाप्त करें"
   },
   "common": {
     "audio_device_voice_no_file": "डिवाइस की आवाज़ ज़ोर से पढ़ती है, लेकिन इसे फ़ाइल के रूप में सहेजा नहीं जा सकता। ऑडियो डाउनलोड करने के लिए वाचक सेटिंग्स में क्लाउड आवाज़ या स्थानीय आवाज़ चुनें।",
@@ -10889,7 +10904,10 @@
     "workspace_erased_other_tab": "यह सहेजा गया कार्यक्षेत्र किसी अन्य टैब में मिटा दिया गया। आपकी वर्तमान स्क्रीन खुली रहेगी लेकिन अब सहेजी नहीं गई है।",
     "workspace_saved_without_large_media": "कार्यक्षेत्र को इतिहास और सेटिंग्स के रूप में सहेजा गया; बड़ा मीडिया या निर्माता ड्राफ्ट इस डिवाइस पर फिट नहीं हो सका।",
     "writing_block_gone": "वह ब्लॉक अब पूर्वावलोकन में नहीं है — जाँच फिर से चलाएँ।",
-    "mailbox_script_copied_with_key": "कॉपी हो गया! आपका निजी एडमिन टोकन स्क्रिप्ट में जुड़ गया है और नीचे पहले से भरा है।"
+    "mailbox_script_copied_with_key": "कॉपी हो गया! आपका निजी एडमिन टोकन स्क्रिप्ट में जुड़ गया है और नीचे पहले से भरा है।",
+    "auto_captured_snapshots": "📸 {count} शिक्षण सामग्री स्नैपशॉट स्वतः सहेजे गए",
+    "create_adapted_copy_first": "मूल पाठ की शब्दावली बदलने के लिए एक रूपांतरित प्रति बनाएँ।",
+    "citation_safe_retained": "समायोजन ने स्रोत उद्धरण बदल दिया, इसलिए उद्धरण-सुरक्षित मूल संस्करण बनाए रखा गया।"
   },
   "large_file": {
     "modal_title": "आयात करें Large ऑडियो फ़ाइल",
@@ -16408,7 +16426,17 @@
     "time_and_usage": "समय और एआई उपयोग",
     "troubleshooting": "समस्या निवारण",
     "troubleshooting_help": "समस्या की जांच के लिए तकनीकी विवरण। ये रिपोर्ट निर्माण प्रक्रिया का वर्णन करती हैं, आपकी शिक्षण सामग्री का नहीं।",
-    "usage_help": "केवल अनुमान। एआई अनुरोध संसाधन बनाने के लिए आवश्यक कार्य हैं; वे मूल्य उद्धरण नहीं हैं।"
+    "usage_help": "केवल अनुमान। एआई अनुरोध संसाधन बनाने के लिए आवश्यक कार्य हैं; वे मूल्य उद्धरण नहीं हैं।",
+    "already_running": "एक पूर्ण पैक पहले से चल रहा है।",
+    "added_original_reading": "शब्द सहायता के साथ मूल पाठ को मुख्य पठन के रूप में जोड़ा गया।",
+    "planning_step": "पूर्ण पैक संसाधनों की योजना बन रही है…",
+    "planning_toast": "समीक्षा के लिए पूर्ण पैक योजना तैयार की जा रही है…",
+    "plan_ready_step": "पूर्ण पैक योजना समीक्षा के लिए तैयार है।",
+    "plan_ready_toast": "पूर्ण पैक योजना तैयार है। निर्माण से पहले संसाधनों और सेटिंग्स की समीक्षा करें।",
+    "stopped_toast": "पूर्ण पैक निर्माण रोका गया। पूरे हो चुके संसाधन सुरक्षित रखे गए।",
+    "plan_create_or_refresh": "निर्माण से पहले पूर्ण पैक योजना बनाएँ या ताज़ा करें।",
+    "plan_keep_one": "निर्माण से पहले प्रत्येक पूर्ण पैक योजना में कम से कम एक संसाधन रखें।",
+    "plan_older_generator": "यह पूर्ण पैक योजना पुराने जनरेटर से बनाई गई थी। निर्माण से पहले योजना ताज़ा करें।"
   },
   "faq": {
     "title": "FAQ जनरेटर",
@@ -23041,7 +23069,24 @@
     "protagonist_age_older_adult": "वरिष्ठ वयस्क",
     "protagonist_age_teen": "किशोर",
     "protagonist_age_young_adult": "युवा वयस्क",
-    "wait_for_class_vote": "जब आपके शिक्षक कक्षा मतदान खोलेंगे, आप यहाँ चुन सकेंगे।"
+    "wait_for_class_vote": "जब आपके शिक्षक कक्षा मतदान खोलेंगे, आप यहाँ चुन सकेंगे।",
+    "storybook_include_narration": "TTS वाचन ऑडियो शामिल करें",
+    "storybook_narration_on": "वाचन चालू",
+    "storybook_narration_desc": "एम्बेडेड ऑडियो के साथ HTML और JSON डाउनलोड बनाता है। जगह उपलब्ध होने पर इस डिवाइस पर उपसंहार और वाचन की एक अलग रिकवरी प्रति सहेजी जाती है, ताकि बाधित निर्यात को फिर से शुरू किया जा सके। अपरिवर्तित यात्राएँ अपने सहेजे गए उपसंहार का पुनः उपयोग करती हैं।",
+    "storybook_included_label": "शामिल:",
+    "storybook_badge_html_json": "ऑफ़लाइन HTML + JSON",
+    "storybook_badge_tts": "एम्बेडेड TTS ऑडियो",
+    "storybook_badge_backup": "पुनः आरंभ करने योग्य बैकअप",
+    "storybook_badge_print": "प्रिंट के लिए तैयार कहानी-पुस्तिका",
+    "storybook_badge_instant": "तुरंत खुलता है",
+    "storybook_preparing": "आपकी कहानी-पुस्तिका तैयार हो रही है…",
+    "storybook_stopping": "निर्यात रोका जा रहा है… पूरा हो चुका वाचन सुरक्षित रहेगा।",
+    "storybook_stop_export": "निर्यात रोकें",
+    "storybook_stopped": "निर्यात रोका गया। पूरा हो चुका वाचन आपके अगले प्रयास के लिए सुरक्षित है।",
+    "storybook_failed": "कहानी-पुस्तिका का निर्यात पूरा नहीं हो सका।",
+    "storybook_segments": "{total} में से {completed} खंड",
+    "storybook_progress_aria": "वाचन निर्यात प्रगति",
+    "storybook_progress_valuetext": "{total} में से {completed} खंड ({percent}%)"
   },
   "grades": {
     "k": "किंडरगार्टन",
@@ -28435,7 +28480,15 @@
   },
   "docbuilder": {
     "search_aria": "खोजें ब्लॉक",
-    "search_placeholder": "खोजें ब्लॉक…"
+    "search_placeholder": "खोजें ब्लॉक…",
+    "figure_legend_aria": "चित्र विवरण",
+    "remove_image_placeholder": "यह छवि प्लेसहोल्डर हटाएँ",
+    "image_placeholder": "छवि प्लेसहोल्डर",
+    "drag_extracted_hint": "निकाली गई छवि यहाँ खींचें, या:",
+    "upload_image": "छवि अपलोड करें",
+    "pick_extracted_aria": "इस दस्तावेज़ से निकाली गई छवि चुनें",
+    "pick_extracted": "निकाली गई चुनें",
+    "note_aria": "नोट"
   },
   "note_taking": {
     "template_label": "टेम्पलेट का प्रकार",
@@ -43856,5 +43909,18 @@
     "sub_teacher": "क्रमबद्ध बॉक्स का चरण-दर-चरण पालन करें, एकल टूल लें या AlloBot को अपने लिए मानचित्र तैयार करने दें।",
     "switch_full": "पूर्ण कार्यक्षेत्र पर जाएँ",
     "title": "पाठ मानचित्र"
+  },
+  "submission_inbox": {
+    "student_drawing": "विद्यार्थी का चित्र",
+    "grading_error": "मूल्यांकन त्रुटि",
+    "self_check_ungraded": "स्व-जाँच (बिना अंक)",
+    "not_scored": "अंक नहीं दिए गए",
+    "no_answer_submitted": "कोई उत्तर जमा नहीं किया गया",
+    "feedback_prefix": "प्रतिक्रिया:",
+    "found_in_source": "स्रोत में मिला",
+    "role_swap": "भूमिका अदला-बदली",
+    "highlights_and_notes": "हाइलाइट और नोट्स ({count})",
+    "drawing_attached": "[विद्यार्थी का चित्र संलग्न]",
+    "voice_note_attached": "[वॉइस नोट संलग्न]"
   }
 }

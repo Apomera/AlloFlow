@@ -8734,7 +8734,10 @@
     "workspace_erased_other_tab": "Espas travay anrejistre sa a te efase nan yon lòt onglè. Ekran aktyèl ou a rete ouvè men li pa anrejistre ankò.",
     "workspace_saved_without_large_media": "Espas travay la anrejistre ak istorik ak paramèt yo; gwo medya oswa bouyon Kreyatè a pa t ka antre sou aparèy sa a.",
     "writing_block_gone": "Blòk sa a pa nan apèsi a ankò — rekòmanse verifikasyon an.",
-    "mailbox_script_copied_with_key": "Kopye! Jeton administratè prive w la entegre nan skrip la epi li pre-ranpli anba a."
+    "mailbox_script_copied_with_key": "Kopye! Jeton administratè prive w la entegre nan skrip la epi li pre-ranpli anba a.",
+    "auto_captured_snapshots": "📸 Pran {count} foto materyèl manipilatif otomatikman",
+    "create_adapted_copy_first": "Kreye yon kopi adapte pou chanje fòmilasyon yon tèks orijinal.",
+    "citation_safe_retained": "Ajisteman an te chanje yon sitasyon sous, kidonk vèsyon orijinal ki pwoteje sitasyon an rete konsève."
   },
   "tour": {
     "skipped_unavailable": "Sote, pa disponib nan vi sa a: {steps}",
@@ -12506,7 +12509,17 @@
     "delivery_interactive_html": "Ekspòte HTML entèaktif",
     "delivery_printable_worksheet": "Ekspòte fèy travay pou enprime",
     "in_progress_short": "an kou",
-    "reused_short": "reitilize"
+    "reused_short": "reitilize",
+    "already_running": "Yon Pakè Konplè deja ap kouri.",
+    "added_original_reading": "Ajoute tèks orijinal la avèk sipò mo kòm lekti prensipal.",
+    "planning_step": "Ap planifye resous Pakè Konplè a…",
+    "planning_toast": "Ap bati yon plan Pakè Konplè pou revizyon…",
+    "plan_ready_step": "Plan Pakè Konplè a pare pou revizyon.",
+    "plan_ready_toast": "Plan Pakè Konplè a pare. Verifye resous yo ak paramèt yo anvan ou jenere.",
+    "stopped_toast": "Jenerasyon Pakè Konplè a kanpe. Resous ki te fini yo rete konsève.",
+    "plan_create_or_refresh": "Kreye oswa aktyalize plan Pakè Konplè a anvan ou jenere.",
+    "plan_keep_one": "Kenbe omwen yon resous nan chak plan Pakè Konplè anvan ou jenere.",
+    "plan_older_generator": "Plan Pakè Konplè sa a te kreye ak yon jeneratè ki pi ansyen. Aktyalize plan an anvan ou jenere."
   },
   "analysis": {
     "passage_versions_not_needed": "Pa nesesè",
@@ -21657,7 +21670,24 @@
       "your_cast_is_ready": "Pèsonaj ou yo pare."
     },
     "xp_boost_active": "Bous XP {activeXpMultiplier}x",
-    "xp_to_go": "{remaining} XP ki rete ({percent}%)"
+    "xp_to_go": "{remaining} XP ki rete ({percent}%)",
+    "storybook_include_narration": "Mete odyo lekti TTS",
+    "storybook_narration_on": "Lekti AKTIVE",
+    "storybook_narration_desc": "Kreye fichye HTML ak JSON pou telechaje avèk odyo ladan yo. Lè gen ase espas, yon kopi sekou apa pou epilòg la ak lekti a anrejistre sou aparèy sa a pou ekspòtasyon ki te koupe yo ka kontinye. Pakou ki pa chanje yo itilize epilòg ki te anrejistre a ankò.",
+    "storybook_included_label": "Ladan li:",
+    "storybook_badge_html_json": "HTML + JSON san entènèt",
+    "storybook_badge_tts": "Odyo TTS entegre",
+    "storybook_badge_backup": "Kopi sekou ki ka reprann",
+    "storybook_badge_print": "Liv istwa pare pou enprime",
+    "storybook_badge_instant": "Ouvè touswit",
+    "storybook_preparing": "Ap prepare Liv istwa ou a…",
+    "storybook_stopping": "Ap kanpe ekspòtasyon an… Lekti ki deja fini yo ap rete konsève.",
+    "storybook_stop_export": "Kanpe ekspòtasyon",
+    "storybook_stopped": "Ekspòtasyon an kanpe. Lekti ki deja fini yo konsève pou pwochen esè ou a.",
+    "storybook_failed": "Ekspòtasyon Liv istwa a pa t ka fini.",
+    "storybook_segments": "{completed} sou {total} segman",
+    "storybook_progress_aria": "Pwogrè ekspòtasyon lekti a",
+    "storybook_progress_valuetext": "{completed} sou {total} segman ({percent}%)"
   },
   "persona": {
     "role_swap": {
@@ -24443,7 +24473,22 @@
     "words_shown": "mo",
     "worksheet_building": "Ap prepare fèy aktivite a…",
     "worksheet_downloaded": "Telechaje {file}. Louvri li nan nenpòt navigatè pou enprime.",
-    "worksheet_failed": "Pa t kapab prepare fèy aktivite a. Tanpri eseye ankò."
+    "worksheet_failed": "Pa t kapab prepare fèy aktivite a. Tanpri eseye ankò.",
+    "image_error_badge": "⚠️ Erè",
+    "difficulty_easy": "🟢 Fasil",
+    "difficulty_medium": "🟡 Mwayen",
+    "difficulty_hard": "🔴 Difisil",
+    "sounds_count": "{count} son",
+    "move_earlier": "Deplase pi bonè",
+    "move_later": "Deplase pi ta",
+    "move_phoneme_earlier_aria": "Deplase {phoneme} pi bonè",
+    "move_phoneme_later_aria": "Deplase {phoneme} pi ta",
+    "bank_ipa_btn": "/ʃ/ API",
+    "bank_letters_btn": "Aa lèt",
+    "end_probe_title": "Fini evalyasyon an pi bonè?",
+    "end_probe_message": "Pwogrè aktyèl evalyasyon an ap pèdi.",
+    "continue_probe": "Kontinye evalyasyon",
+    "end_probe": "Fini evalyasyon"
   },
   "escape_room": {
     "save_config": "Sove Konfigirasyon",
@@ -33121,7 +33166,15 @@
     "search_placeholder": "Chèche...",
     "cat": {
       "recent": "Resan"
-    }
+    },
+    "figure_legend_aria": "Lejand figi a",
+    "remove_image_placeholder": "Retire espas rezève imaj sa a",
+    "image_placeholder": "Espas rezève imaj",
+    "drag_extracted_hint": "Trenen yon imaj ekstrè isit la, oswa:",
+    "upload_image": "Chaje imaj",
+    "pick_extracted_aria": "Chwazi yon imaj ekstrè nan dokiman sa a",
+    "pick_extracted": "Chwazi ekstrè",
+    "note_aria": "Nòt"
   },
   "note_taking": {
     "template_label": "Kalite modèl",
@@ -52826,7 +52879,18 @@
       "value_matches_numeric_key_but_expected": "Valè a koresponn ak kle nimerik la, men inite atann lan se",
       "value_matches_numeric_key_but_the": "Valè a koresponn ak kle nimerik la, men inite obligatwa a (",
       "view": "Wè"
-    }
+    },
+    "student_drawing": "Desen elèv la",
+    "grading_error": "Erè koreksyon",
+    "self_check_ungraded": "Oto-verifikasyon (san nòt)",
+    "not_scored": "San pwen",
+    "no_answer_submitted": "Okenn repons pa soumèt",
+    "feedback_prefix": "Kòmantè:",
+    "found_in_source": "Jwenn nan sous la",
+    "role_swap": "Chanjman wòl",
+    "highlights_and_notes": "Surlinyaj ak nòt ({count})",
+    "drawing_attached": "[Desen elèv la tache]",
+    "voice_note_attached": "[Nòt vokal tache]"
   },
   "submit": {
     "panel_title": "Pano Remèt Travay"

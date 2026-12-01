@@ -8980,7 +8980,22 @@
     "take_home_player_sentence_match_cleared": "Alle Felder sind wieder leer.",
     "take_home_player_sentence_match_placed": "{word} ist in Feld {n}.",
     "take_home_player_sentence_match_removed": "{word} aus Feld {n} entfernt.",
-    "take_home_player_spelling_bee_clear": "Leeren"
+    "take_home_player_spelling_bee_clear": "Leeren",
+    "image_error_badge": "⚠️ Fehler",
+    "difficulty_easy": "🟢 Leicht",
+    "difficulty_medium": "🟡 Mittel",
+    "difficulty_hard": "🔴 Schwer",
+    "sounds_count": "{count} Laute",
+    "move_earlier": "Nach vorne verschieben",
+    "move_later": "Nach hinten verschieben",
+    "move_phoneme_earlier_aria": "{phoneme} nach vorne verschieben",
+    "move_phoneme_later_aria": "{phoneme} nach hinten verschieben",
+    "bank_ipa_btn": "/ʃ/ IPA",
+    "bank_letters_btn": "Aa Buchstaben",
+    "end_probe_title": "Überprüfung vorzeitig beenden?",
+    "end_probe_message": "Der aktuelle Fortschritt der Überprüfung geht verloren.",
+    "continue_probe": "Überprüfung fortsetzen",
+    "end_probe": "Überprüfung beenden"
   },
   "common": {
     "audio_device_voice_no_file": "Die Gerätestimme liest vor, kann aber nicht als Datei gespeichert werden. Wähle in den Einstellungen der Erzählstimme eine Cloud-Stimme oder eine lokale Stimme, um Audio herunterzuladen.",
@@ -10893,7 +10908,10 @@
     "workspace_erased_other_tab": "Dieser gespeicherte Arbeitsbereich wurde in einem anderen Tab gelöscht. Deine aktuelle Ansicht bleibt geöffnet, wird aber nicht mehr gespeichert.",
     "workspace_saved_without_large_media": "Arbeitsbereich mit Verlauf und Einstellungen gespeichert; große Medien oder der Builder-Entwurf passten nicht auf dieses Gerät.",
     "writing_block_gone": "Dieser Block ist nicht mehr in der Vorschau — starte die Prüfung erneut.",
-    "mailbox_script_copied_with_key": "Kopiert! Ihr privates Admin-Token ist im Skript eingebettet und unten vorausgefüllt."
+    "mailbox_script_copied_with_key": "Kopiert! Ihr privates Admin-Token ist im Skript eingebettet und unten vorausgefüllt.",
+    "auto_captured_snapshots": "📸 {count} Schnappschuss/Schnappschüsse von Anschauungsmaterial automatisch erfasst",
+    "create_adapted_copy_first": "Erstelle eine angepasste Kopie, um den Wortlaut eines Originals zu ändern.",
+    "citation_safe_retained": "Die Anpassung hat eine Quellenangabe verändert, daher wurde die ursprüngliche zitatsichere Version beibehalten."
   },
   "large_file": {
     "modal_title": "Importieren Groß Audio Datei",
@@ -16412,7 +16430,17 @@
     "time_and_usage": "Zeit und KI-Nutzung",
     "troubleshooting": "Fehlerbehebung",
     "troubleshooting_help": "Technische Angaben zur Fehleranalyse. Diese Berichte beschreiben den Erstellungsprozess, nicht Ihre Unterrichtsmaterialien.",
-    "usage_help": "Nur Schätzungen. KI-Anfragen geben den Arbeitsaufwand zum Erstellen der Materialien an; sie sind kein Preisangebot."
+    "usage_help": "Nur Schätzungen. KI-Anfragen geben den Arbeitsaufwand zum Erstellen der Materialien an; sie sind kein Preisangebot.",
+    "already_running": "Ein Komplettpaket wird bereits erstellt.",
+    "added_original_reading": "Originaltext mit Wortschatzhilfen als Hauptlektüre hinzugefügt.",
+    "planning_step": "Ressourcen für das Komplettpaket werden geplant…",
+    "planning_toast": "Ein Plan für das Komplettpaket wird zur Prüfung erstellt…",
+    "plan_ready_step": "Plan für das Komplettpaket ist bereit zur Prüfung.",
+    "plan_ready_toast": "Plan für das Komplettpaket ist fertig. Prüfe Ressourcen und Einstellungen vor dem Erstellen.",
+    "stopped_toast": "Erstellung des Komplettpakets gestoppt. Fertige Ressourcen wurden behalten.",
+    "plan_create_or_refresh": "Erstelle oder aktualisiere den Plan für das Komplettpaket vor dem Erstellen.",
+    "plan_keep_one": "Behalte mindestens eine Ressource in jedem Komplettpaket-Plan vor dem Erstellen.",
+    "plan_older_generator": "Dieser Komplettpaket-Plan wurde mit einem älteren Generator erstellt. Aktualisiere den Plan vor dem Erstellen."
   },
   "faq": {
     "title": "FAQ-Generator",
@@ -23045,7 +23073,24 @@
     "protagonist_age_older_adult": "Ältere erwachsene Person",
     "protagonist_age_teen": "Jugendliche Person",
     "protagonist_age_young_adult": "Junge erwachsene Person",
-    "wait_for_class_vote": "Sobald deine Lehrkraft die Klassenabstimmung öffnet, kannst du hier abstimmen."
+    "wait_for_class_vote": "Sobald deine Lehrkraft die Klassenabstimmung öffnet, kannst du hier abstimmen.",
+    "storybook_include_narration": "Vorgelesenes TTS-Audio einschließen",
+    "storybook_narration_on": "Vorlesen EIN",
+    "storybook_narration_desc": "Erstellt HTML- und JSON-Downloads mit eingebettetem Audio. Bei ausreichendem Speicherplatz wird auf diesem Gerät eine separate Wiederherstellungskopie von Epilog und Vorlese-Audio gespeichert, sodass unterbrochene Exporte fortgesetzt werden können. Unveränderte Pfade verwenden ihren gespeicherten Epilog wieder.",
+    "storybook_included_label": "Enthalten:",
+    "storybook_badge_html_json": "Offline-HTML + JSON",
+    "storybook_badge_tts": "Eingebettetes TTS-Audio",
+    "storybook_badge_backup": "Fortsetzbare Sicherung",
+    "storybook_badge_print": "Druckfertiges Geschichtenbuch",
+    "storybook_badge_instant": "Öffnet sich sofort",
+    "storybook_preparing": "Geschichtenbuch wird vorbereitet…",
+    "storybook_stopping": "Export wird gestoppt… Fertiges Vorlese-Audio bleibt erhalten.",
+    "storybook_stop_export": "Export stoppen",
+    "storybook_stopped": "Export gestoppt. Fertiges Vorlese-Audio bleibt für deinen nächsten Versuch erhalten.",
+    "storybook_failed": "Der Export des Geschichtenbuchs konnte nicht abgeschlossen werden.",
+    "storybook_segments": "{completed} von {total} Abschnitten",
+    "storybook_progress_aria": "Fortschritt des Vorlese-Exports",
+    "storybook_progress_valuetext": "{completed} von {total} Abschnitten ({percent} %)"
   },
   "grades": {
     "k": "Vorschule",
@@ -28438,7 +28483,15 @@
   },
   "docbuilder": {
     "search_aria": "Suchen blocks",
-    "search_placeholder": "Suchen blocks…"
+    "search_placeholder": "Suchen blocks…",
+    "figure_legend_aria": "Abbildungslegende",
+    "remove_image_placeholder": "Diesen Bildplatzhalter entfernen",
+    "image_placeholder": "Bildplatzhalter",
+    "drag_extracted_hint": "Ein extrahiertes Bild hierher ziehen oder:",
+    "upload_image": "Bild hochladen",
+    "pick_extracted_aria": "Extrahiertes Bild aus diesem Dokument auswählen",
+    "pick_extracted": "Extrahiertes wählen",
+    "note_aria": "Hinweis"
   },
   "note_taking": {
     "template_label": "Vorlage Typ",
@@ -43859,5 +43912,18 @@
     "sub_teacher": "Folgen Sie klaren Feldern Schritt für Schritt, nutzen Sie ein einzelnes Werkzeug oder lassen Sie AlloBot die Karte für Sie einrichten.",
     "switch_full": "Zum vollständigen Arbeitsbereich wechseln",
     "title": "Unterrichtskarte"
+  },
+  "submission_inbox": {
+    "student_drawing": "Schülerzeichnung",
+    "grading_error": "Bewertungsfehler",
+    "self_check_ungraded": "Selbstkontrolle (unbenotet)",
+    "not_scored": "Nicht bewertet",
+    "no_answer_submitted": "Keine Antwort abgegeben",
+    "feedback_prefix": "Rückmeldung:",
+    "found_in_source": "In der Quelle gefunden",
+    "role_swap": "Rollentausch",
+    "highlights_and_notes": "Markierungen & Notizen ({count})",
+    "drawing_attached": "[Schülerzeichnung angehängt]",
+    "voice_note_attached": "[Sprachnotiz angehängt]"
   }
 }
