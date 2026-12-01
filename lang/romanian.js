@@ -710,7 +710,7 @@
         },
         "strengths": {
           "next": "Alege punctele forte care te reprezintă, apoi găsește pentru fiecare un moment real din acest trimestru care îl arată.",
-          "purpose": "Reflectează asupra punctelor forte și zonelor de creștere fără a genera un scor sau un diagnostic.",
+          "purpose": "Reflectă asupra punctelor forte și a zonelor de creștere fără a genera o notă sau un diagnostic.",
           "time": "5-10 min"
         },
         "viaStrengths": {
@@ -6216,7 +6216,10 @@
     "teacher_full_link": "Deschide în schimb spațiul de lucru complet",
     "teacher_guided_desc": "Creează și adaptează lecții cu îndrumare pas cu pas.",
     "teacher_guided_link": "Deschide în schimb Modul ghidat",
-    "teacher_return_full": "Creează și adaptează lecții în spațiul tău de lucru complet."
+    "teacher_return_full": "Creează și adaptează lecții în spațiul tău de lucru complet.",
+    "library_link": "Lecții gata pregătite",
+    "more_ways_label": "Mai multe moduri de a începe",
+    "packets_link": "Fișiere rapide de exersare (fără cont)"
   },
   "guided": {
     "indicator_title": "Guided mod",
@@ -9624,7 +9627,9 @@
     "required_marker": "(obligatoriu)",
     "retry": "Reîncearcă",
     "saving": "Se salvează…",
-    "source_number": "Sursa {number}"
+    "source_number": "Sursa {number}",
+    "default": "Implicit",
+    "none": "Niciunul"
   },
   "meta": {
     "engagement_ideas": "Idei de implicare",
@@ -10883,7 +10888,8 @@
     "workbench_stale": "Documentul s-a schimbat cât timp rula Workbench, așa că rezultatul învechit a fost eliminat.",
     "workspace_erased_other_tab": "Acest spațiu de lucru salvat a fost șters în altă filă. Ecranul actual rămâne deschis, dar nu mai este salvat.",
     "workspace_saved_without_large_media": "Spațiu de lucru salvat cu istoric și setări; fișierele media mari sau ciorna Constructorului nu au încăput pe acest dispozitiv.",
-    "writing_block_gone": "Acel bloc nu mai este în previzualizare — rulează verificarea din nou."
+    "writing_block_gone": "Acel bloc nu mai este în previzualizare — rulează verificarea din nou.",
+    "mailbox_script_copied_with_key": "Copiat! Tokenul tău privat de administrator este inclus în script și precompletat mai jos."
   },
   "large_file": {
     "modal_title": "Importă Large audio fișier",
@@ -10901,7 +10907,27 @@
     "chunk_progress": "Chunk {current} de {total}",
     "audio_only_error": "Momentan, pentru transcrierea pe segmente sunt acceptate doar fișiere audio (MP3, WAV etc.).",
     "starting": "Se pornește...",
-    "engine_legend": "Motor de Transcriere"
+    "engine_legend": "Motor de Transcriere",
+    "ui": {
+      "first_time_download_notice": "Notificare la prima descărcare:",
+      "gemini_audio": "Audio Gemini:",
+      "gemini_audio_cloud_optional": "Audio Gemini (Cloud · Opțional)",
+      "iphone_ipad_canvas_notice": "Notificare Canvas pe iPhone/iPad:",
+      "local_whisper": "Whisper local:",
+      "local_whisper_default_private_offline": "Whisper local (Implicit · Privat și offline)",
+      "local_whisper_is_not_cached_on": "Whisper local nu este încă salvat în cache pe acest dispozitiv. Pornirea va descărca o singură dată modelul vocal pe dispozitiv (~39–73 MB, ~1–2 min), apoi îl va păstra offline pentru înregistrările viitoare. Fișierul tău audio rămâne pe acest dispozitiv.",
+      "local_whisper_is_paused_inside_gemini": "Whisper local este pus în pauză în Gemini Canvas pentru a preveni reîncărcarea paginii. Folosește Audio Gemini aici sau deschide AlloFlow într-un browser pe desktop.",
+      "no_model_download_stronger_on_domain": "Fără descărcare de model; mai precis la vocabular de specialitate, nume proprii, accente, săli zgomotoase și punctuație.",
+      "no_model_download_stronger_on_technical": "Fără descărcare de model; mai precis la termeni tehnici, accente și audio zgomotos cu mai mulți vorbitori. Trimite segmente audio de 4 minute către Gemini.",
+      "private_audio_never_leaves_your_device": "Privat (fișierul audio nu părăsește niciodată dispozitivul tău), funcționează offline după o singură descărcare, nu consumă cotă API și gestionează fiabil înregistrări lungi cuvânt cu cuvânt.",
+      "runs_on_your_device_audio_never": "Rulează pe dispozitivul tău; fișierul audio nu părăsește dispozitivul și nu folosește cheie API.",
+      "strengths_of_local_whisper_vs_gemini": "Punctele forte ale Whisper local față de Gemini — și de ce să le folosești pe ambele",
+      "transcribe_privately_with_local_whisper_firs": "Transcrie mai întâi privat cu Whisper local, apoi verifică opțional față de audio cu Gemini în Studioul de dictare pentru a semnala doar diferențele importante de cuvinte (omofone, nume sau termeni tehnici), cu redare locală de 5 secunde.",
+      "transcription_progress": "Progresul transcrierii",
+      "unavailable_right_now_requires_a_configured": "Indisponibil acum (necesită o cheie API Gemini configurată cu audio AI activat).",
+      "untitled_media_file": "Fișier media fără titlu",
+      "why_use_both_cross_triangulation": "De ce să le folosești pe ambele (triangulare încrucișată):"
+    }
   },
   "formatting": {
     "bold": "Aldin (**text**)",
@@ -11074,7 +11100,38 @@
     "syllables_scope": "Se aplică în fragmente de lectură, teste, glosare, ghiduri de studiu, lecții, cărți din bibliotecă și activități.",
     "voice_model_get": "Descarcă vocea (88 MB)",
     "voice_model_missing": "Kokoro (~88MB) nu se află încă pe acest dispozitiv. Descarcă vocea pentru a citi cu voce tare cu ea.",
-    "voice_model_saved": "Kokoro (~88MB) este salvat pe acest dispozitiv. Pornește când începe citirea."
+    "voice_model_saved": "Kokoro (~88MB) este salvat pe acest dispozitiv. Pornește când începe citirea.",
+    "engine_auto_stt_online": "Auto (Whisper pe dispozitiv dacă este descărcat, altfel vocea browserului)",
+    "engine_browser_speech_online": "Vocea browserului (serviciu online)",
+    "engine_browser_voice_online": "Vocea browserului (online)",
+    "engine_image_edits": "editări",
+    "engine_image_edits_label": "Editări: {engine}",
+    "engine_image_flux_local": "FLUX (local)",
+    "engine_image_gemini_cloud": "Gemini (cloud)",
+    "engine_image_sana_local": "SANA-Sprint (local)",
+    "engine_image_sd_local": "SD-Turbo (local)",
+    "engine_images": "Imagini",
+    "engine_images_off": "Imagini dezactivate",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "Microfon activ",
+    "engine_mic_listening_short": "Ascultă",
+    "engine_overall_cloud": "Folosește cloud",
+    "engine_overall_cloud_note": "Cel puțin un motor trimite procesarea către un serviciu online.",
+    "engine_overall_local": "Totul pe dispozitiv",
+    "engine_overall_local_note": "Fiecare motor rulează pe acest dispozitiv.",
+    "engine_summary_title_images": "AI: {ai} · Voce: {voice} · Mic: {mic} · Imagini: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "Browser / dispozitiv",
+    "voice_download": "Descarcă",
+    "voice_downloaded": "Descărcată",
+    "voice_piper_group": "Piper · voci offline",
+    "voice_piper_prefer": "Preferă Piper pentru limbile acceptate",
+    "voice_piper_remove": "Elimină vocea offline pentru {lang}",
+    "voice_preview": "Previzualizează",
+    "voice_preview_named": "Previzualizează {voice}",
+    "voice_preview_playing": "Se redă {voice}",
+    "voice_preview_unavailable": "Nu s-a putut previzualiza {voice}.",
+    "engine_ai_not_setup": "IA neconfigurată"
   },
   "translate": {
     "target_label": "Traduce în",
@@ -11088,7 +11145,12 @@
     "companion_on": "Include o a doua versiune în {language}.",
     "glossary_hint": "Glosarele noi traduc termenii și definițiile lor. Glosarele mai vechi bazate pe engleză adaugă coloane de traducere.",
     "no_resources": "Nu există resurse eligibile pentru traducere.",
-    "scope_hint": "Originalele sunt păstrate. Traducerea în lot omite copiile traduse existente."
+    "scope_hint": "Originalele sunt păstrate. Traducerea în lot omite copiile traduse existente.",
+    "failed_resources": "Resurse care nu au putut fi traduse",
+    "result_summary": "{count} din {total} resurse traduse în {language}",
+    "retry_failed": "Reîncearcă eșuatele ({count})",
+    "running": "Se traduce în {language}…",
+    "source_unavailable": "sursă indisponibilă"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Bună! Sunt AlloBot. Îți voi da sfaturi în timp ce lucrezi.",
@@ -11307,7 +11369,11 @@
     "lesson_part_colors": "Culorile părților lecției",
     "lesson_part_none": "Nicio parte a lecției",
     "open_failed": "Această resursă salvată nu a putut fi deschisă. Verifică conexiunea și încearcă din nou.",
-    "resource_incomplete": "Această resursă salvată este incompletă și nu a putut fi deschisă. Munca ta curentă rămâne disponibilă."
+    "resource_incomplete": "Această resursă salvată este incompletă și nu a putut fi deschisă. Munca ta curentă rămâne disponibilă.",
+    "all_languages": "Toate limbile",
+    "filter_by_language_aria": "Filtrează resursele după limbă",
+    "multilingual": "Multilingv",
+    "browse_community_catalog": "Catalogul comunității"
   },
   "input": {
     "empty_student_explore_open": "Deschide instrumentele de învățare",
@@ -11723,7 +11789,15 @@
       "single_key_shortcuts": "Comenzi rapide cu o singură tastă",
       "single_key_shortcuts_sub": "Apasă ? pentru a activa sau dezactiva Modul Ajutor. Dezactivează această opțiune dacă folosești introducerea vocală sau dacă apeși des taste din greșeală. Butonul Modului Ajutor din bara de instrumente funcționează în continuare.",
       "syllables": "Despărțire în silabe (a·b·c)",
-      "syllables_sub": "Desparte offline cuvintele plurisilabice (fără IA)"
+      "syllables_sub": "Desparte offline cuvintele plurisilabice (fără IA)",
+      "highlight_auto": "Implicit al temei",
+      "highlight_blue": "Albastru",
+      "highlight_green": "Verde",
+      "highlight_pink": "Roz",
+      "highlight_underline": "Doar subliniere",
+      "highlight_yellow": "Galben",
+      "read_aloud_highlight": "Evidențiere la citirea cu voce tare",
+      "read_aloud_highlight_desc": "Culoarea propoziției citite cu voce tare. Fiecare opțiune este ajustată pentru a rămâne lizibilă pe orice temă."
     },
     "reading_theme": "🎨 Reading temă",
     "reading_theme_desc": "Background & text culoare pentru toate conținut views",
@@ -13025,7 +13099,10 @@
       "available": "cuvinte disponibile pentru jocuri.",
       "matching_help": "perechi: conectează cuvinte cu sensuri sau imagini",
       "memory_help": "perechi: reține cuvinte, imagini sau sensuri",
-      "pairs": "perechi"
+      "pairs": "perechi",
+      "fill_gap": "Completează spațiul",
+      "fill_gap_help": "Așază fiecare cuvânt înapoi într-o propoziție din pasaj",
+      "fill_gap_needs": "Necesită cel puțin 3 cuvinte din glosar care apar în pasaj"
     },
     "images": {
       "mulberry_unavailable": "Căutarea Mulberry nu este disponibilă. Verifică conexiunea și încearcă din nou.",
@@ -13371,7 +13448,36 @@
     "syllables_placeholder": "de ex. fo·to·sin·te·ză",
     "translation_cell_placeholder": "Cuvânt: sens",
     "words_to_find": "Cuvinte de găsit",
-    "worksheet_match_part": "Litera corespunzătoare"
+    "worksheet_match_part": "Litera corespunzătoare",
+    "batch_images": {
+      "ai_blocked": "Generarea de imagini cu AI nu este disponibilă acum.",
+      "ai_off": "Generarea de imagini cu AI este dezactivată. Poți schimba în continuare fiecare imagine pe rând.",
+      "apply_edit": "Aplică tuturor imaginilor",
+      "confirm_edit": "Aplici „{instruction}” pe {count} imagini? Poți anula ulterior.",
+      "confirm_edit_yes": "Aplică editarea",
+      "confirm_label": "Confirmă imaginile pentru toate cuvintele",
+      "confirm_regenerate": "Înlocuiești {count} imagini cu imagini AI noi în stilul actual? Poți anula ulterior.",
+      "confirm_regenerate_yes": "Înlocuiește imaginile",
+      "custom_label": "Sau descrie o modificare pentru fiecare imagine",
+      "default_style": "implicit al aplicației",
+      "edit_all": "Editează toate imaginile ({count})",
+      "failed_words": "Nu s-a putut finaliza: {words}.",
+      "fill": "Completează imaginile lipsă ({count})",
+      "include_chosen": "Include imaginile pe care le-am încărcat sau ales",
+      "nothing": "Niciun cuvânt nu are nevoie de această modificare.",
+      "progress": "Se lucrează la imagini: {done} din {total}",
+      "regenerate": "Regenerează imaginile AI ({count})",
+      "remove_words": "Elimină cuvintele",
+      "stopping": "Se oprește după imaginile în curs...",
+      "style_note": "Imaginile noi și editate folosesc stilul actual de imagine: {style}",
+      "summary": "Imagini finalizate: {done} reușite, {failed} eșuate, {skipped} omise.",
+      "summary_auth": "Oprit: serviciul de imagini a respins cheia AI. Verifică Setările motorului AI, apoi încearcă din nou. {done} reușite, {stopped} neschimbate.",
+      "summary_stopped": "Oprit. {done} reușite, {failed} eșuate, {stopped} neschimbate.",
+      "toggle": "Imagini pentru toate cuvintele",
+      "undo": "Anulează imaginile pentru toate cuvintele",
+      "undo_done": "Au fost restaurate {count} imagini.",
+      "undo_partial": "Au fost restaurate {count} imagini. {kept} au fost modificate după lot și au fost păstrate."
+    }
   },
   "text_tools": {
     "click_to_add": "Apasă la adaugă la glosar",
@@ -13469,7 +13575,9 @@
     "status_checking": "Checking limbă pack...",
     "status_generating": "Generating traducere...",
     "status_translating_part": "Translating part {current} de {total}...",
-    "status_resuming": "Resuming traducere ({done}/{total})…"
+    "status_resuming": "Resuming traducere ({done}/{total})…",
+    "status_no_ai_custom": "Nu există un pachet lingvistic predefinit pentru {lang}, iar traducerea IA nu este configurată.",
+    "status_pack_unreachable": "Nu s-a putut descărca pachetul lingvistic {lang} chiar acum (rețeaua sau filtrul școlii a blocat serverul de limbi). Verifică conexiunea și încearcă din nou."
   },
   "languages": {
     "english": "Engleză",
@@ -15221,7 +15329,11 @@
     "word_parts_unavailable": "Părțile cuvântului nu sunt disponibile. Poți totuși să asculți cuvântul.",
     "word_recording": "Ascultă înregistrarea",
     "word_sounds": "Sunetele cuvântului",
-    "your_reading": "Lectura ta"
+    "your_reading": "Lectura ta",
+    "paragraph_spotlight": "Focus pe paragraf",
+    "paragraph_spotlight_hint": "Estompează celelalte paragrafe pentru ca unul singur să rămână clar",
+    "teacher_group_edit": "Editează și ajustează textul",
+    "teacher_group_prepare": "Revizuiește și pregătește pentru elevi"
   },
   "quiz": {
     "live_student": {
@@ -18637,7 +18749,47 @@
     "generate_and_send_button": "Generează & Trimite la clasă",
     "visual_aid_alt": "vizual aid",
     "reaction_prompt": "Ce simți în legătură cu asta?",
-    "response_sent_confirmation": "Răspuns trimis ✓"
+    "response_sent_confirmation": "Răspuns trimis ✓",
+    "message_panel": {
+      "autoplay_blocked": "Profesorul tău a trimis acest mesaj pentru a fi citit cu voce tare. Browserul are nevoie de o atingere pentru a reda sunetul.",
+      "play_message": "Redă mesajul",
+      "teacher_image_alt": "Imagine de la profesorul tău"
+    },
+    "send_panel": {
+      "ai_image_attached": "Imagine AI atașată",
+      "autoplay_desc": "Citește mesajul cu voce tare pe dispozitivele elevilor pe măsură ce sosește și pe acest dispozitiv. Dacă un browser blochează sunetul, elevii primesc un buton Redă mesajul.",
+      "char_count": "{count} caractere",
+      "choose_settings": "Alege limba și nivelul pentru acest mesaj",
+      "clear_confirm": "Da, șterge istoricul",
+      "clear_confirm_question": "Ștergi toate cele {count} mesaje?",
+      "delivery_failed_title": "Mesaj generat, dar NETRIMIS către elevi.",
+      "delivery_failed_toast": "Mesaj-punte generat, dar NETRIMIS către elevi.",
+      "delivery_local": "Nu rulează nicio sesiune live, deci este afișat doar aici.",
+      "delivery_sent": "Trimis în sesiunea live.",
+      "f2f_button": "Conversație față în față",
+      "f2f_button_desc": "Vorbește cu cineva în două limbi, cu traducere live și citire cu voce tare. Se deschide mai jos.",
+      "generated": "✅ Mesaj-punte generat.",
+      "group_settings_note": "Fiecare grup își folosește propria limbă și propriul nivel de lectură.",
+      "history_cleared_count": "Au fost șterse {count} mesaje din istoric.",
+      "history_restored": "Istoricul a fost restaurat",
+      "how_it_works_desc": "Într-o sesiune live, dispozitivul fiecărui elev creează propria versiune a mesajului tău. Cu „Folosește setările fiecărui grup”, fiecare dispozitiv folosește limba și nivelul de lectură al grupului său. Cu „Alege limba și nivelul”, toate dispozitivele folosesc alegerea ta.",
+      "image_dropped": "Imaginea ta a fost prea mare pentru a fi trimisă, așa că elevii primesc mesajul fără ea.",
+      "message_history": "Istoricul mesajelor ({count})",
+      "no_groups_note": "Nu sunt configurate grupuri, așa că fiecare elev primește limba și nivelul de lectură alese mai jos.",
+      "override_hint": "Fiecare grup vizat primește {lang}, {grade}",
+      "preview_uses_group": "Previzualizarea de aici folosește setările grupului {group} ({lang}, {grade}).",
+      "reason_gate": "Protecția de confidențialitate pentru sesiunile live nu s-a încărcat, deci nu s-a trimis nimic elevilor. Reîncarcă pagina și încearcă din nou.",
+      "reason_refused": "Protecția de confidențialitate a blocat acest mesaj, deci nu s-a trimis nimic elevilor.",
+      "reason_write": "Sesiunea live nu a putut fi actualizată. Verifică conexiunea la internet și încearcă din nou.",
+      "retry_send": "Reîncearcă trimiterea",
+      "retrying": "Se retrimite...",
+      "selected_group": "grupul selectat",
+      "set_by_group": "(stabilit de fiecare grup)",
+      "settings_source_legend": "Limba și nivelul de lectură",
+      "undo": "Anulează",
+      "use_group_settings": "Folosește setările fiecărui grup",
+      "view_message": "Vezi mesajul"
+    }
   },
   "lesson_headers": {
     "teacher": {
@@ -18767,7 +18919,8 @@
     "framework_aria": "Cadrul de standarde",
     "grade_aria": "Nivel de clasă",
     "results_count": "{count} standarde găsite",
-    "searching": "Se caută standarde…"
+    "searching": "Se caută standarde…",
+    "mode_label": "Mod de selecție"
   },
   "export_menu": {
     "label": "Descarcă As...",
@@ -19490,7 +19643,8 @@
     "workspace": {
       "panel_guide": "Alege două personalități pentru a compara perspective, a le pune ambelor o întrebare și a explora unde diferă ideile lor.",
       "single_guide": "Alege o personalitate pentru a-i explora ideile și a pune întrebări suplimentare."
-    }
+    },
+    "sidebar_mode_label": "Mod de răspuns la interviu"
   },
   "session": {
     "start": "Predă în direct",
@@ -19964,7 +20118,45 @@
     "retry_preparation": "Reîncearcă pregătirea",
     "retry_sentence": "Reîncearcă această propoziție",
     "start_over": "Începe de la capăt",
-    "teacher_recording": "Înregistrarea profesorului"
+    "teacher_recording": "Înregistrarea profesorului",
+    "anchor_color": "Culoare de ancorare",
+    "appearance": "Setări de lectură",
+    "audio_read_along": "Citire ghidată audio",
+    "audio_read_along_desc": "Player audio pe tot ecranul cu evidențiere sincronizată cuvânt cu cuvânt",
+    "back_to_text": "Înapoi la text",
+    "cinematic_crawl": "Teleprompter",
+    "focus_color_group": "Culoarea literelor de ancorare",
+    "focus_mode": "Ritmul cuvintelor",
+    "focus_mode_title": "Ritmul cuvintelor — RSVP de 1 cuvânt sau grupuri de 2–6 cuvinte cu ajutor aldin",
+    "focus_reader": "Citire ghidată audio",
+    "focus_reader_title": "Citire ghidată audio — player audio pe tot ecranul cu evidențiere vizuală pe propoziții",
+    "hear_my_reading": "Ascultă înregistrarea mea",
+    "hear_my_take": "Ascultă înregistrarea mea",
+    "keep_read_along_open": "Păstrează deschisă Citirea ghidată audio",
+    "listen": "Ascultă",
+    "mode_full_page": "Pagină completă",
+    "mode_full_page_desc": "Citește întregul pasaj cu ajutoare lexicale și gramaticale",
+    "pictures_on_tap": "Imagine la atingere",
+    "pictures_on_tap_title": "Afișează o imagine offline când atingi un cuvânt (fără AI)",
+    "practice_sentence": "Exersează această propoziție",
+    "read_along": "Sincronizează audio",
+    "reading_mode": "Mod de lectură",
+    "record_reading": "Exersează această propoziție",
+    "recording_close_unsaved": "Salvează sau renunță la această înregistrare înainte de a închide Citirea ghidată audio.",
+    "recording_no_take_close": "Nu a existat nicio înregistrare disponibilă de salvat. Verifică mesajul înregistrării, apoi închide Citirea ghidată audio.",
+    "reveal_style": "Stil de afișare",
+    "sentence_stepper": "Propoziție cu propoziție",
+    "sentence_stepper_desc": "Avansează câte o propoziție pe rând, cu ajutoarele lexicale și gramaticale active",
+    "sounds": "Sunetele cuvintelor",
+    "sync_audio": "Sincronizează audio",
+    "tap_phonics": "Atinge un cuvânt pentru a auzi silabele și sunetele",
+    "teleprompter": "Teleprompter",
+    "teleprompter_desc": "Derulare lină în sus (plană sau înclinată 3D)",
+    "word_grammar": "Cuvinte și gramatică",
+    "word_meaning": "Sensul cuvintelor",
+    "word_pacer": "Ritmul cuvintelor",
+    "word_pacer_desc": "RSVP de 1 cuvânt sau grupuri bionice de 2–6 cuvinte",
+    "word_sounds": "Sunetele cuvintelor"
   },
   "timer": {
     "title": "Cronometru",
@@ -23173,7 +23365,8 @@
     "allow_student_byok_ai_adults": "Permite cursanților adulți (18+) să conecteze propriul furnizor IA",
     "allow_student_byok_ai_adults_desc": "Linkurile QR și ale Cutiei poștale a clasei rămân implicit fără IA. Termenii API Google Gemini cer ca utilizatorii să aibă 18 ani sau mai mult, iar alți furnizori stabilesc propriile condiții pentru minori, astfel că AlloFlow limitează aceasta la educația adulților și cursuri universitare. Cursanții trebuie să își verifice propria cheie valabilă doar pe sesiune; cheia ta API nu este niciodată partajată.",
     "student_byok_adults_confirmed": "Confirm că fiecare cursant care folosește acest proiect are 18 ani sau mai mult",
-    "student_byok_adults_confirmed_desc": "Obligatoriu. Până când nu este bifat, linkurile pentru cursanți rămân fără IA."
+    "student_byok_adults_confirmed_desc": "Obligatoriu. Până când nu este bifat, linkurile pentru cursanți rămân fără IA.",
+    "permissions_paused_hint": "Toate controalele Aventura ale elevilor sunt blocate. Alegerile tale individuale se păstrează dacă le deblochezi mai târziu."
   },
   "bot": {
     "mood_idle": "I'm Allo! Need ajutor?",
@@ -25377,7 +25570,6 @@
       "build_rectangular_prisms_with_unit_cubes": "Construiește prisme dreptunghiulare din cuburi unitate. Rotește, mărește, explorează straturile.",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "Explorează plăcile tectonice, cutremurele, vulcanii și deriva continentelor.",
       "measure_and_construct_angles_classify_acute": "Măsoară și construiește unghiuri. Clasifică unghiuri ascuțite, drepte, obtuze și reflexe.",
-      "trace_the_transformation_of_igneous_sedimentary": "Urmărește transformarea rocilor magmatice, sedimentare și metamorfice.",
       "microscope_mode_observe_control_and_quiz": "Mod microscop: observă, controlează și răspunde despre organisme vii. Câștigă XP!",
       "build_3d_shapes_measure_properties_and": "Construiește forme 3D, măsoară proprietăți și exportă fișiere STL pentru imprimare 3D.",
       "fly_through_a_3d_milky_way": "Zboară printr-o Cale Lactee 3D. Descoperă tipuri de stele, nebuloase și găuri negre.",
@@ -28755,7 +28947,8 @@
     },
     "vision_model_aria": "Model AI de viziune",
     "vision_model_hint": "(analiză imagini / OCR)",
-    "vision_model_label": "Model de viziune"
+    "vision_model_label": "Model de viziune",
+    "personal_key_notice": "Cheia ta este destinată uzului personal. Elevii ar trebui să folosească AI prin contul Gemini al școlii, cu aprobarea inspectoratului sau a conducerii școlare."
   },
   "diff_view": {
     "title": "sursă PDF ↔ Remediated HTML · Diff",
@@ -31418,7 +31611,15 @@
     "sr_line_sight_words_g1": "Cuvinte uzuale predate frecvent în clasa I.",
     "sr_line_sight_words_g2_3": "Cuvinte uzuale predate frecvent în clasele a II-a și a III-a.",
     "sr_line_subitize_dots": "Puncte aranjate într-un tipar. Elevul spune câte sunt fără să numere unul câte unul.",
-    "sr_line_vowel_teams_r": "Vocale care lucrează împreună, precum ee și oa, și vocale cu r, precum ar."
+    "sr_line_vowel_teams_r": "Vocale care lucrează împreună, precum ee și oa, și vocale cu r, precum ar.",
+    "history_title": "⏱️ Fluență matematică · {grade}",
+    "open_aria": "Deschide Fluență matematică în vederea principală",
+    "open_button": "⏱️ Deschide Fluență matematică (vedere completă)",
+    "opened_toast": "⏱️ Fluență matematică deschisă în vederea principală",
+    "saved_note": "Salvat în istoric astfel încât elevii și profesorii să îl poată redeschide în spațiul de lucru principal.",
+    "sidebar_description": "Probe cronometrate CBM de calcul mintal, exersare de acuratețe fără cronometru și recapitulare de stăpânire în spațiul de lucru complet.",
+    "tagline": "Fluență de calcul și probe CBM",
+    "title": "Fluență matematică"
   },
   "cg3d": {
     "constel_mode_diff": "Compară",
@@ -32634,7 +32835,12 @@
     "output_use_app": "Folosește limba aplicației ({language})",
     "remove_added_language": "Elimină {language} din limbile adăugate",
     "remove_app_added_language_hint": "Elimină această limbă adăugată; rămâne disponibilă ca limbă a aplicației.",
-    "translations_all_hint": "Se aplică fiecărei limbi de ieșire. Limbile identice nu adaugă o a doua versiune."
+    "translations_all_hint": "Se aplică fiecărei limbi de ieșire. Limbile identice nu adaugă o a doua versiune.",
+    "emojis_off_short": "Fără emoji",
+    "emojis_on_short": "Emoji active",
+    "grades_short": "clase",
+    "summary_selected": "selectate",
+    "tone_short": "ton"
   },
   "storage": {
     "preset_automatic": "Automat",
@@ -33627,7 +33833,8 @@
     "solo_xp": "XP de aventură",
     "solo_yes": "Da",
     "solo_your_explanation": "Explicația ta",
-    "source_questions_required": "Concept Quest are nevoie de cel puțin o întrebare cu alegere multiplă care are un barem de răspuns valid."
+    "source_questions_required": "Concept Quest are nevoie de cel puțin o întrebare cu alegere multiplă care are un barem de răspuns valid.",
+    "solo_no": "Nu"
   },
   "share_collect": {
     "about_survey_label": "Despre acest sondaj (opțional, afișat respondenților)",
@@ -37094,7 +37301,9 @@
     "loading_tools_left": "{n} rămase",
     "connect_self_test": "Conectează și testează",
     "end_failed": "Clasa s-a închis pe acest dispozitiv, dar cutia poștală nu a confirmat. Redeschide panoul live și încheie-o din nou, sau folosește „Închide toate sesiunile”.",
-    "testing_connection": "Se testează…"
+    "testing_connection": "Se testează…",
+    "auto_token_note": "Un token privat de administrator este inclus automat în scriptul copiat și precompletat mai jos.",
+    "optional_it_setup": "Opțional pentru IT-ul școlii: restrânge permisiunile Drive (appsscript.json) sau configurare manuală în editor"
   },
   "standards_finder": {
     "ambiguous_framework": "Mai multe potriviri exacte. Alege cadrul dorit.",
@@ -41713,7 +41922,17 @@
     "warn_attempt_view_only": "Această încercare finalizată este disponibilă doar în vizualizarea curentă deoarece stocarea privată a browserului este indisponibilă. Păstrează această pagină deschisă sau încearcă din nou.",
     "warn_history_clear_failed": "Istoricul privat nu a putut fi șters din stocarea browserului. Nimic nu a fost ascuns sau raportat ca șters.",
     "word_attempt": "încercare",
-    "word_attempts": "încercări"
+    "word_attempts": "încercări",
+    "coach_hint_unavailable_note": "Indiciile AI nu sunt disponibile în această sesiune. Folosește întrebările de ghidare de mai sus pentru a-ți orienta ciorna.",
+    "common_cancel": "Anulează",
+    "target_filter_aria": "Filtrează țintele de memorie",
+    "target_filter_clear": "Afișează tot",
+    "target_filter_empty": "Nicio țintă de memorie nu corespunde căutării „{query}”.",
+    "target_filter_placeholder": "Filtrează țintele de memorie…",
+    "target_stepper_group": "Salt rapid la țintele de memorie",
+    "target_worked": "Exersată sau personalizată",
+    "visual_remove_confirm": "Da, elimină",
+    "visual_remove_confirm_prompt": "Elimini acest suport vizual?"
   },
   "studio_response": {
     "conflict": "Modificările nesalvate necesită verificare",
@@ -43243,7 +43462,8 @@
     "use_tool": "Folosește instrumentul selectat",
     "west": "Vest",
     "why_it_worked": "De ce a funcționat",
-    "your_latest_discoveries": "Adunate: {items}"
+    "your_latest_discoveries": "Adunate: {items}",
+    "object_action_result": "{name}: {message}"
   },
   "end_session": {
     "brief_counts": "{activities} activități · {submissions} trimiteri · {revisions} revizuiri",
@@ -43526,7 +43746,26 @@
     "tier_tiny": "Foarte mic",
     "tier_tiny_help": "Cel mai rapid. Un bun punct de pornire.",
     "title": "Configurare vocală",
-    "your_language": "Limba ta"
+    "your_language": "Limba ta",
+    "ui": {
+      "accept_gemini": "Acceptă Gemini",
+      "accepted_gemini": "✓ Gemini acceptat",
+      "cancel": "Anulează",
+      "copied": "✓ Copiat",
+      "copy": "Copiază",
+      "edit": "Editează",
+      "edited": "✓ Editat",
+      "edited_phrase": "Expresie editată",
+      "gemini_audio": "Audio Gemini:",
+      "include_my_recorded_voice_clips": "Include clipurile mele vocale înregistrate (",
+      "keep_whisper": "Păstrează Whisper",
+      "kept_whisper": "✓ Whisper păstrat",
+      "local_whisper": "Whisper local:",
+      "mb_free": "MB liberi",
+      "play_5s_clip": "Redă clipul de 5 s",
+      "save_edit": "Salvează editarea",
+      "stop_clip": "Oprește clipul"
+    }
   },
   "storyforge_updates": {
     "ai_unavailable": "Instrumentele IA nu sunt disponibile. Poți continua să scrii și să folosești autoverificarea.",
@@ -43681,5 +43920,150 @@
   "readinglib_use_page_cta": "Folosește pagina {n}",
   "readinglib_use_range_cta": "Folosește paginile {from}–{to}",
   "readinglib_use_source_btn": "Folosește ca text sursă",
-  "readinglib_use_source_multi_hint": "Alege toate paginile, pagina curentă sau un interval de pagini pentru panoul Sursă"
+  "readinglib_use_source_multi_hint": "Alege toate paginile, pagina curentă sau un interval de pagini pentru panoul Sursă",
+  "brand_profile": {
+    "ui": {
+      "color_accent": "Accent / linkuri",
+      "color_bg": "Fundalul paginii",
+      "color_body": "Textul principal",
+      "color_card_bg": "Fundalul cardului",
+      "color_card_border": "Chenarul cardului",
+      "color_heading": "Titlu",
+      "current": "Curent",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia cu serife",
+      "font_inter": "Inter / sans de sistem",
+      "font_monospace": "Monospațiat",
+      "font_system_serif": "Serif de sistem",
+      "font_verdana": "Verdana (lizibilitate ridicată)",
+      "hex_value": "valoare hexazecimală",
+      "low": "Scăzut",
+      "preset_classic_navy": "Bleumarin clasic",
+      "preset_forest_slate": "Ardezie de pădure",
+      "preset_high_contrast_ink": "Cerneală cu contrast ridicat",
+      "preset_warm_heritage": "Moștenire caldă",
+      "unnamed": "(fără nume)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "Audit AI:",
+      "ai_glossary_review_is_unavailable_under": "Revizuirea glosarului cu AI este indisponibilă conform politicii curente.",
+      "alternative_text": "Text alternativ",
+      "analysis_could_not_be_completed": "Analiza nu a putut fi finalizată.",
+      "and_were_skipped_the_exported_document": ") și au fost omise. Documentul exportat se deschide în continuare normal.",
+      "assessment_html_downloaded_without_answer_be": "HTML-ul evaluării a fost descărcat fără datele de proiect care conțin răspunsuri.",
+      "audio_could_not_be_generated_for": "Nu s-a putut genera audio pentru",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "Se pregătesc fișierul elevului și pachetul privat al profesorului...",
+      "cant_be_exported_as_static_documents": ") nu pot fi exportate ca documente statice.",
+      "checks_passed": "verificări trecute",
+      "could_not_generate_inline_passage_audio": "Nu s-a putut genera fișierul audio integrat al pasajului, așa că acel control de redare a fost eliminat.",
+      "downloading_html": "Se descarcă HTML…",
+      "edit": "Editează",
+      "edit_image_alternative_text": "Editează textul alternativ al imaginii",
+      "editable_project_backup_download": "Descărcare copie de rezervă editabilă a proiectului",
+      "export_came_back_empty_the_document": "Exportul a rezultat gol — fluxul documentului ar putea să nu fie pregătit. Încearcă din nou.",
+      "export_downloaded_project_backup_is_ready": "Export descărcat. Copia de rezervă a proiectului este disponibilă din butonul de pe ecran.",
+      "generating_and_compressing_selected_voice_au": "Se generează și se comprimă fișierul audio cu vocea selectată... acest lucru poate dura un moment.",
+      "generating_read_aloud_audio_this_may": "Se generează audio pentru citire cu voce tare... acest lucru poate dura un moment.",
+      "heads_up_the_downloadable_audio_is": "Atenție: din fișierul audio descărcabil lipsesc fragmentele care nu au putut fi citite (cardul de descărcare arată câte).",
+      "html_downloaded_project_backup_is_ready": "HTML descărcat. Copia de rezervă a proiectului este disponibilă din butonul de pe ecran.",
+      "html_export_downloaded": "Exportul HTML a fost descărcat!",
+      "interactive_resource": "resursă interactivă",
+      "new": "Nou",
+      "no_exportable_resources": "Nicio resursă exportabilă —",
+      "no_readable_passage_text_was_found": "Nu a fost găsit text lizibil în pasaj pentru citirea cu voce tare.",
+      "no_reading_passages_in_this_document": "Nu există pasaje de lectură în acest document pentru citire cu voce tare — se exportă fără audio.",
+      "no_resources_in_history_to_export": "Nu există încă resurse în istoric de exportat.",
+      "of": "din",
+      "plain_full_document_narration_in_the": "Narațiune simplă a întregului document cu vocea selectată.",
+      "private_teacher_materials_download": "Descărcare materiale private pentru profesor",
+      "screen_reader_style_narration_with_headings": "Narațiune în stil cititor de ecran cu titluri, liste, tabele și indicii pentru imagini.",
+      "selected_voice_audio_is_not_available": "Sunetul cu vocea selectată nu este disponibil acum, deci exportul se va descărca fără audio.",
+      "sentences_the_others_play_normally": "propoziții; celelalte se redau normal.",
+      "some_audio_versions_could_not_be": "Unele versiuni audio nu au putut fi generate (",
+      "standard_narration": "Narațiune standard",
+      "structured_audio": "Audio structurat",
+      "student_file_ready_keep_the_separately": "Fișierul elevului este gata. Păstrează privat fișierul sau pachetul PROFESOR denumit separat — conține răspunsurile.",
+      "the_chosen_font_could_not_be": "Fontul ales nu a putut fi salvat în fișier, așa că va apărea doar când pagina este deschisă online.",
+      "the_private_teacher_zip_could_not": "Arhiva ZIP privată pentru profesor nu a putut fi creată, așa că HTML-ul profesorului se va descărca separat.",
+      "violation": "încălcare"
+    }
+  },
+  "generate": {
+    "ui": {
+      "glossary_terms_missing": "Unele cuvinte salvate în glosar lipsesc din noul text."
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "Structură accesibilă a grafului",
+    "outline_empty": "Nu există noduri de afișat.",
+    "relationships": "Relații",
+    "relationships_empty": "Nu există relații de afișat.",
+    "source": "Sursă",
+    "source_none": "Nespecificată"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "O resursă a clasei nu a putut fi deschisă. Încearcă din nou pentru a o descărca încă o dată.",
+      "image_status_needs_a_mailbox_update": "Starea imaginilor necesită o actualizare a cutiei poștale",
+      "image_status_unavailable": "Starea imaginilor indisponibilă",
+      "images_awaiting_device": "Imagini: se așteaptă dispozitivul",
+      "images_loaded": "Imagini încărcate",
+      "images_loading": "Se încarcă imaginile",
+      "images_no_recent_response": "Imagini: fără răspuns recent",
+      "loading_class_images": "Se încarcă imaginile clasei:",
+      "resending_images": "Se retrimit imaginile…",
+      "retry_images": "Reîncearcă imaginile",
+      "retry_images_for": "Reîncearcă imaginile pentru",
+      "retry_resource": "Reîncearcă resursa",
+      "student": "elev"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "Sprijinuri de clasă active (fără nume): ",
+    "active_region_aria": "Sprijinuri comportamentale active în clasă",
+    "clear_btn": "Șterge sprijinurile"
+  },
+  "lesson_map": {
+    "ai_needed": "Conectează un furnizor IA în Setări pentru a genera această resursă.",
+    "apply_and_build": "Arată bine — Aplică și creează",
+    "apply_only": "Aplică în casete (lasă-mă să ajustez întâi)",
+    "bot_error": "AlloBot nu a putut contacta IA chiar acum. Poți face clic pe orice casetă de mai jos.",
+    "bot_label": "Sau spune-i direct lui AlloBot de ce ai nevoie (tu verifici și aprobi fiecare casetă înainte să ruleze ceva):",
+    "bot_placeholder": "de ex., „Lectură de clasa a V-a despre circuitul apei în engleză și română + cartonașe de vocabular + test cu 4 întrebări”",
+    "bot_plan": "Previzualizează planul",
+    "bot_retry": "AlloBot nu a putut transforma încă asta într-un plan — încearcă să menționezi un subiect, o clasă sau un instrument.",
+    "bot_thinking": "Se planifică…",
+    "branch_grab_desc": "Nu ai nevoie de un text — începe cu o listă de cuvinte pentru Glosar, un test rapid, repere de sprijin sau matematică.",
+    "branch_grab_title": "Instrument unic rapid",
+    "branch_lesson_desc": "Adu o lectură, un PDF, un URL sau un subiect — apoi creează lecturi, vocabular și verificări conectate.",
+    "branch_lesson_title": "Creează o lecție conectată",
+    "branch_packets_desc": "Pachete Sunetele cuvintelor, Fluență matematică, Labirint de lectură sau scanează rezultatele QR sigilate ale elevilor.",
+    "branch_packets_title": "Pachete pentru acasă și offline",
+    "choose_path": "Alege cum să începi",
+    "dictate": "Dictează",
+    "dictate_goal": "Dictează",
+    "full_view_short": "Vedere completă",
+    "gen_failed": "Nu s-a putut genera încă acea resursă. Te rugăm să încerci din nou.",
+    "grab_enter_prompt": "Introdu mai întâi o listă de cuvinte sau un subiect.",
+    "grab_heading": "Instrument unic rapid (Ia și folosește)",
+    "grab_sub": "Începe direct de la o listă de cuvinte sau un subiect — și poți conecta oricând mai multe casete ulterior din bara de sus.",
+    "open_full": "Deschide spațiul de lucru complet",
+    "open_map": "Deschide Harta lecției",
+    "packets_heading": "Pachete de exersare offline și pentru acasă",
+    "packets_sub": "Fără conturi de elev și fără IA necesară — gata de tipărit, trimis acasă sau folosit offline.",
+    "path_nav": "Pașii Hărții lecției",
+    "plan_applied": "Plan aplicat pe Harta lecției — ajustează orice casetă sau creează când ești gata.",
+    "step1_title": "Pasul 1: Adu materialul de pornire",
+    "step2_title": "Pasul 2: Reglaj rapid",
+    "step3_title": "Pasul 3: Fă clic pe casete pentru a crea",
+    "step4_title": "Pasul 4: Distribuie, tipărește sau tradu",
+    "sub_family": "Alege câte un pas pe rând pentru a sprijini lectura și exersarea acasă.",
+    "sub_independent": "Urmează pași simpli pentru a adapta o lectură, a învăța vocabular sau a te testa singur.",
+    "sub_teacher": "Urmează casete ordonate pas cu pas, ia un singur instrument sau lasă-l pe AlloBot să îți pregătească harta.",
+    "switch_full": "Comută la spațiul de lucru complet",
+    "title": "Harta lecției"
+  }
 }

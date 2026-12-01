@@ -13537,7 +13537,7 @@
     },
     "trajectorycomputing": {
       "trajectory_computing_lab": "Labo Calcul de trajectoires",
-      "feedback_sequence_mismatch": "Incohérence de séquence près des cartes",
+      "feedback_sequence_mismatch": "Décalage de séquence près des cartes",
       "about_same_as_aurora": "À peu près identique à Aurora",
       "angle_study_computed": "Étude d'angle calculée. La nouvelle portée est ",
       "audit_listing_independently": "Vérifiez le listing par rapport à votre feuille de calcul et compilez quand vous êtes prêt.",
@@ -16181,6 +16181,12 @@
       "mark_practiced": "Marquer comme répétée",
       "copied": "Copiée",
       "copy": "Copier la phrase"
+    },
+    "listen": {
+      "button": "Écouter",
+      "hint": "Écouter : cliquez ou touchez un texte dans un outil pour l'entendre. Alt+R lit la sélection ou l'élément actif. Appuyez de nouveau sur Alt+R ou sur Échap pour arrêter.",
+      "no_voice": "Aucune voix disponible pour cette langue sur cet appareil",
+      "sr_note": "Vous utilisez un lecteur d'écran ? Laissez Écouter désactivé."
     },
     "calculus": {
       "left": "Gauche",
@@ -51588,12 +51594,6 @@
     "heatLab": {
       "exit_fullscreen": "Quitter la visualisation thermique en plein écran",
       "enter_fullscreen": "Afficher la visualisation thermique en plein écran"
-    },
-    "listen": {
-      "button": "Écouter",
-      "hint": "Écouter : cliquez ou touchez un texte dans un outil pour l'entendre. Alt+R lit la sélection ou l'élément actif. Appuyez de nouveau sur Alt+R ou sur Échap pour arrêter.",
-      "no_voice": "Aucune voix disponible pour cette langue sur cet appareil",
-      "sr_note": "Vous utilisez un lecteur d'écran ? Laissez Écouter désactivé."
     },
     "particlelab3d": {
       "sr_the_flat_view_uses_a_fixed_front_camera_press_2_t": "La vue plane utilise une caméra frontale fixe. Appuyez sur 2 pour revenir à la vue orbitale.",

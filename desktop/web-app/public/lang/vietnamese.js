@@ -784,7 +784,8 @@
         },
         "strengths": {
           "time": "5-10 phút",
-          "next": "Chọn những điểm mạnh giống bạn nhất, rồi tìm một khoảnh khắc có thật trong học kỳ này thể hiện từng điểm mạnh."
+          "next": "Chọn những điểm mạnh giống bạn nhất, rồi tìm một khoảnh khắc có thật trong học kỳ này thể hiện từng điểm mạnh.",
+          "purpose": "Suy ngẫm về điểm mạnh và hướng phát triển mà không chấm điểm hay chẩn đoán."
         },
         "viaStrengths": {
           "time": "8-15 phút",
@@ -6356,7 +6357,10 @@
     "voice_access_starting_status": "Đang khởi động Điều khiển giọng nói. Hãy hoàn tất hộp thoại xin quyền micrô của trình duyệt hoặc hệ điều hành nếu hiện lên.",
     "voice_access_title": "Điều khiển giọng nói",
     "voice_device_title": "Thiết lập giọng nói & thiết bị",
-    "workspace_eyebrow": "Chọn không gian làm việc"
+    "workspace_eyebrow": "Chọn không gian làm việc",
+    "library_link": "Bài học có sẵn",
+    "more_ways_label": "Thêm cách để bắt đầu",
+    "packets_link": "Tệp luyện tập nhanh (không cần tài khoản)"
   },
   "guided": {
     "indicator_title": "Chế độ Hướng dẫn",
@@ -10227,7 +10231,9 @@
     "stop_dictating": "Dừng đọc chính tả",
     "student": "Học sinh",
     "video_transcript": "Bản chép lời Video",
-    "words": "từ"
+    "words": "từ",
+    "default": "Mặc định",
+    "none": "Không có"
   },
   "meta": {
     "engagement_ideas": "Ý tưởng tạo gắn kết",
@@ -11528,7 +11534,8 @@
     "workbench_stale": "Tài liệu đã thay đổi khi Workbench đang chạy nên kết quả cũ đã bị hủy bỏ.",
     "workspace_erased_other_tab": "Không gian làm việc đã lưu này đã bị xóa ở thẻ khác. Màn hình hiện tại của bạn vẫn mở nhưng không còn được lưu nữa.",
     "workspace_saved_without_large_media": "Đã lưu không gian làm việc gồm lịch sử và cài đặt; tệp phương tiện lớn hoặc bản nháp Trình tạo không đủ chỗ trên thiết bị này.",
-    "writing_block_gone": "Khối đó không còn trong bản xem trước — hãy chạy lại kiểm tra."
+    "writing_block_gone": "Khối đó không còn trong bản xem trước — hãy chạy lại kiểm tra.",
+    "mailbox_script_copied_with_key": "Đã sao chép! Mã thông báo quản trị riêng tư của bạn đã được nhúng vào tập lệnh và điền sẵn bên dưới."
   },
   "large_file": {
     "modal_title": "Nhập tệp âm thanh lớn",
@@ -11546,7 +11553,27 @@
     "chunk_progress": "Đoạn {current} trên {total}",
     "audio_only_error": "Hiện tại chỉ các tệp âm thanh (MP3, WAV, v.v.) được hỗ trợ cho phiên âm theo đoạn.",
     "starting": "Đang bắt đầu...",
-    "engine_legend": "Công cụ phiên âm"
+    "engine_legend": "Công cụ phiên âm",
+    "ui": {
+      "first_time_download_notice": "Lưu ý tải xuống lần đầu:",
+      "gemini_audio": "Âm thanh Gemini:",
+      "gemini_audio_cloud_optional": "Âm thanh Gemini (Đám mây · Tùy chọn)",
+      "iphone_ipad_canvas_notice": "Lưu ý Canvas trên iPhone/iPad:",
+      "local_whisper": "Whisper cục bộ:",
+      "local_whisper_default_private_offline": "Whisper cục bộ (Mặc định · Riêng tư & Ngoại tuyến)",
+      "local_whisper_is_not_cached_on": "Whisper cục bộ chưa được lưu đệm trên thiết bị này. Khi bắt đầu, ứng dụng sẽ tải mô hình giọng nói về máy một lần (~39–73 MB, ~1–2 phút) rồi lưu ngoại tuyến cho các lần ghi sau. Âm thanh của bạn luôn ở lại trên thiết bị này.",
+      "local_whisper_is_paused_inside_gemini": "Whisper cục bộ được tạm dừng trong Gemini Canvas để tránh tải lại trang. Hãy dùng Âm thanh Gemini tại đây hoặc mở AlloFlow bằng trình duyệt máy tính.",
+      "no_model_download_stronger_on_domain": "Không cần tải mô hình; mạnh hơn về từ vựng chuyên ngành, danh từ riêng, giọng địa phương, lớp học ồn và dấu câu.",
+      "no_model_download_stronger_on_technical": "Không cần tải mô hình; mạnh hơn với thuật ngữ chuyên môn, giọng vùng miền và âm thanh nhiều người nói ồn ào. Gửi các đoạn âm thanh 4 phút đến Gemini.",
+      "private_audio_never_leaves_your_device": "Riêng tư (âm thanh không bao giờ rời khỏi thiết bị), hoạt động ngoại tuyến sau một lần tải, không tốn hạn mức API và xử lý ổn định các bản ghi nguyên văn dài.",
+      "runs_on_your_device_audio_never": "Chạy ngay trên thiết bị của bạn; âm thanh không bao giờ rời khỏi thiết bị và không cần khóa API.",
+      "strengths_of_local_whisper_vs_gemini": "Điểm mạnh của Whisper cục bộ so với Gemini — và lý do dùng cả hai",
+      "transcribe_privately_with_local_whisper_firs": "Chuyển lời thành chữ riêng tư bằng Whisper cục bộ trước, sau đó tùy chọn đối chiếu với âm thanh bằng Gemini trong Phòng Chép Chính Tả để chỉ gắn cờ các khác biệt từ ngữ thực chất (từ đồng âm, tên riêng hoặc thuật ngữ chuyên môn) kèm phát lại âm thanh cục bộ 5 giây.",
+      "transcription_progress": "Tiến độ chuyển lời thành chữ",
+      "unavailable_right_now_requires_a_configured": "Hiện không khả dụng (cần khóa API Gemini đã cấu hình và bật âm thanh AI).",
+      "untitled_media_file": "Tệp đa phương tiện chưa đặt tên",
+      "why_use_both_cross_triangulation": "Vì sao nên dùng cả hai (Đối chiếu chéo):"
+    }
   },
   "formatting": {
     "bold": "Đậm (**văn bản**)",
@@ -11781,7 +11808,38 @@
     "theme_favorites_first_hint": "Các chủ đề yêu thích hiện đầu tiên trong danh sách này.",
     "theme_favorites_saved_many": "Đã lưu {count} chủ đề yêu thích trên thiết bị này.",
     "theme_favorites_saved_one": "Đã lưu 1 chủ đề yêu thích trên thiết bị này.",
-    "theme_saved_for_scope": "Được lưu cho {scope} khi lớp trực tiếp này đồng bộ."
+    "theme_saved_for_scope": "Được lưu cho {scope} khi lớp trực tiếp này đồng bộ.",
+    "engine_auto_stt_online": "Tự động (dùng Whisper trên máy nếu đã tải, nếu không dùng giọng nói trình duyệt)",
+    "engine_browser_speech_online": "Nhận diện giọng nói trình duyệt (dịch vụ trực tuyến)",
+    "engine_browser_voice_online": "Giọng đọc trình duyệt (trực tuyến)",
+    "engine_image_edits": "chỉnh sửa",
+    "engine_image_edits_label": "Chỉnh sửa: {engine}",
+    "engine_image_flux_local": "FLUX (cục bộ)",
+    "engine_image_gemini_cloud": "Gemini (đám mây)",
+    "engine_image_sana_local": "SANA-Sprint (cục bộ)",
+    "engine_image_sd_local": "SD-Turbo (cục bộ)",
+    "engine_images": "Hình ảnh",
+    "engine_images_off": "Đã tắt hình ảnh",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "Đang dùng micro",
+    "engine_mic_listening_short": "Đang nghe",
+    "engine_overall_cloud": "Dùng đám mây",
+    "engine_overall_cloud_note": "Ít nhất một công cụ gửi tác vụ tới dịch vụ trực tuyến.",
+    "engine_overall_local": "Hoàn toàn trên thiết bị",
+    "engine_overall_local_note": "Mọi công cụ đều chạy ngay trên thiết bị này.",
+    "engine_summary_title_images": "AI: {ai} · Giọng đọc: {voice} · Micro: {mic} · Ảnh: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "Trình duyệt / thiết bị",
+    "voice_download": "Tải xuống",
+    "voice_downloaded": "Đã tải xuống",
+    "voice_piper_group": "Piper · giọng đọc ngoại tuyến",
+    "voice_piper_prefer": "Ưu tiên Piper cho các ngôn ngữ được hỗ trợ",
+    "voice_piper_remove": "Xóa giọng {lang} ngoại tuyến",
+    "voice_preview": "Nghe thử",
+    "voice_preview_named": "Nghe thử {voice}",
+    "voice_preview_playing": "Đang phát {voice}",
+    "voice_preview_unavailable": "Không thể nghe thử {voice}.",
+    "engine_ai_not_setup": "Chưa thiết lập AI"
   },
   "translate": {
     "target_label": "Dịch sang",
@@ -11795,7 +11853,12 @@
     "companion_on": "Kèm thêm phiên bản thứ hai bằng {language}.",
     "glossary_hint": "Bảng thuật ngữ mới sẽ dịch cả thuật ngữ và định nghĩa. Bảng thuật ngữ gốc tiếng Anh cũ hơn sẽ thêm cột bản dịch.",
     "no_resources": "Không có tài nguyên phù hợp nào để dịch.",
-    "scope_hint": "Bản gốc vẫn được giữ lại. Dịch hàng loạt sẽ bỏ qua các bản đã dịch sẵn."
+    "scope_hint": "Bản gốc vẫn được giữ lại. Dịch hàng loạt sẽ bỏ qua các bản đã dịch sẵn.",
+    "failed_resources": "Các tài nguyên không thể dịch",
+    "result_summary": "Đã dịch {count} / {total} tài nguyên sang {language}",
+    "retry_failed": "Thử lại mục lỗi ({count})",
+    "running": "Đang dịch sang {language}…",
+    "source_unavailable": "nguồn không khả dụng"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Xin chào! Tôi là AlloBot. Tôi sẽ chia sẻ mẹo khi bạn làm việc.",
@@ -12035,7 +12098,11 @@
     "done_organizing": "Xong sắp xếp",
     "organize": "Sắp xếp",
     "organize_hint": "Kéo tay cầm hoặc dùng nút di chuyển. Phím tắt: Alt + Lên hoặc Xuống.",
-    "resource_actions": "Thao tác"
+    "resource_actions": "Thao tác",
+    "all_languages": "Tất cả ngôn ngữ",
+    "filter_by_language_aria": "Lọc tài nguyên theo ngôn ngữ",
+    "multilingual": "Đa ngôn ngữ",
+    "browse_community_catalog": "Danh mục cộng đồng"
   },
   "input": {
     "empty_student_explore_open": "Mở công cụ học tập",
@@ -12523,7 +12590,15 @@
       "syllables": "Tách âm tiết (a·b·c)",
       "syllables_sub": "Tách từ nhiều âm tiết ngoại tuyến (không cần AI)",
       "decrease_size": "Giảm cỡ chữ",
-      "increase_size": "Tăng cỡ chữ"
+      "increase_size": "Tăng cỡ chữ",
+      "highlight_auto": "Mặc định của giao diện",
+      "highlight_blue": "Xanh dương",
+      "highlight_green": "Xanh lá",
+      "highlight_pink": "Hồng",
+      "highlight_underline": "Chỉ gạch chân",
+      "highlight_yellow": "Vàng",
+      "read_aloud_highlight": "Màu tô sáng khi đọc to",
+      "read_aloud_highlight_desc": "Màu của câu đang được đọc to. Mọi lựa chọn đều được điều chỉnh để dễ đọc trên mọi giao diện."
     },
     "reading_theme": "🎨 Chủ đề đọc",
     "reading_theme_desc": "Màu nền & màu chữ cho tất cả các chế độ xem nội dung",
@@ -13875,7 +13950,10 @@
       "available": "từ sẵn sàng cho trò chơi.",
       "matching_help": "cặp: nối từ với nghĩa hoặc hình ảnh",
       "memory_help": "cặp: ghi nhớ từ, hình ảnh hoặc nghĩa",
-      "pairs": "cặp"
+      "pairs": "cặp",
+      "fill_gap": "Điền vào chỗ trống",
+      "fill_gap_help": "Đặt lại từng từ vào đúng câu trong đoạn văn",
+      "fill_gap_needs": "Cần ít nhất 3 từ trong bảng thuật ngữ có xuất hiện trong đoạn văn"
     },
     "images": {
       "mulberry_unavailable": "Không thể tìm kiếm Mulberry. Hãy kiểm tra kết nối và thử lại.",
@@ -14221,7 +14299,36 @@
     "syllables_placeholder": "vd: pho·to·syn·the·sis",
     "translation_cell_placeholder": "Từ: nghĩa",
     "words_to_find": "Các từ cần tìm",
-    "worksheet_match_part": "Chữ cái ghép nối"
+    "worksheet_match_part": "Chữ cái ghép nối",
+    "batch_images": {
+      "ai_blocked": "Tính năng tạo ảnh AI hiện không khả dụng.",
+      "ai_off": "Tính năng tạo ảnh AI đang tắt. Bạn vẫn có thể thay đổi từng ảnh một.",
+      "apply_edit": "Áp dụng cho tất cả ảnh",
+      "confirm_edit": "Áp dụng “{instruction}” cho {count} ảnh? Bạn có thể hoàn tác sau đó.",
+      "confirm_edit_yes": "Áp dụng chỉnh sửa",
+      "confirm_label": "Xác nhận ảnh cho tất cả từ",
+      "confirm_regenerate": "Thay thế {count} ảnh bằng ảnh AI mới theo phong cách hiện tại? Bạn có thể hoàn tác sau đó.",
+      "confirm_regenerate_yes": "Thay thế ảnh",
+      "custom_label": "Hoặc mô tả một thay đổi chung cho mọi ảnh",
+      "default_style": "mặc định của ứng dụng",
+      "edit_all": "Chỉnh sửa tất cả ảnh ({count})",
+      "failed_words": "Không thể hoàn tất: {words}.",
+      "fill": "Bổ sung ảnh còn thiếu ({count})",
+      "include_chosen": "Bao gồm cả ảnh tôi đã tải lên hoặc chọn",
+      "nothing": "Không có từ nào cần thay đổi này.",
+      "progress": "Đang xử lý ảnh: {done} trên {total}",
+      "regenerate": "Tạo lại ảnh AI ({count})",
+      "remove_words": "Xóa chữ",
+      "stopping": "Đang dừng sau khi xử lý xong các ảnh đang chạy...",
+      "style_note": "Ảnh mới và ảnh đã chỉnh sửa sẽ dùng phong cách hiện tại: {style}",
+      "summary": "Xử lý ảnh xong: {done} hoàn tất, {failed} thất bại, {skipped} bỏ qua.",
+      "summary_auth": "Đã dừng: dịch vụ ảnh từ chối khóa AI. Hãy kiểm tra Cài đặt phần phụ trợ AI rồi thử lại. {done} hoàn tất, {stopped} giữ nguyên.",
+      "summary_stopped": "Đã dừng. {done} hoàn tất, {failed} thất bại, {stopped} giữ nguyên.",
+      "toggle": "Ảnh cho tất cả các từ",
+      "undo": "Hoàn tác ảnh cho tất cả các từ",
+      "undo_done": "Đã khôi phục {count} ảnh.",
+      "undo_partial": "Đã khôi phục {count} ảnh. {kept} ảnh đã thay đổi sau thao tác hàng loạt nên được giữ lại."
+    }
   },
   "text_tools": {
     "click_to_add": "Nhấp để thêm vào từ vựng",
@@ -14326,7 +14433,9 @@
     "provenance_english_passthrough": "[Văn bản tiếng Anh, chưa được dịch]",
     "provenance_needs_repair": "[có lỗi đã biết, cần người bản ngữ hiệu đính]",
     "provenance_partial_draft": "[bản nháp một phần, cần người bản ngữ hiệu đính]",
-    "translating": "Đang dịch..."
+    "translating": "Đang dịch...",
+    "status_no_ai_custom": "Không có gói ngôn ngữ dựng sẵn cho {lang}, và tính năng dịch bằng AI chưa được thiết lập.",
+    "status_pack_unreachable": "Hiện không thể tải gói ngôn ngữ {lang} (mạng hoặc bộ lọc trường học đã chặn máy chủ ngôn ngữ). Hãy kiểm tra kết nối và thử lại."
   },
   "languages": {
     "english": "Tiếng Anh",
@@ -16158,7 +16267,11 @@
     "place_ok": "OK",
     "word_bank_filter_aria": "Lọc kho từ",
     "word_bank_filter_placeholder": "Lọc từ...",
-    "word_bank_no_matches": "Không có từ phù hợp trong kho từ."
+    "word_bank_no_matches": "Không có từ phù hợp trong kho từ.",
+    "paragraph_spotlight": "Tiêu điểm đoạn văn",
+    "paragraph_spotlight_hint": "Làm mờ các đoạn khác để một đoạn luôn rõ nét",
+    "teacher_group_edit": "Chỉnh sửa & điều chỉnh văn bản",
+    "teacher_group_prepare": "Xem lại & chuẩn bị cho học sinh"
   },
   "quiz": {
     "live_student": {
@@ -20781,6 +20894,46 @@
       "yoruba": "Tiếng Yoruba",
       "your_preview": "(bản xem trước của bạn)",
       "zulu": "Tiếng Zulu"
+    },
+    "message_panel": {
+      "autoplay_blocked": "Giáo viên đã gửi tin nhắn này để đọc to. Trình duyệt của bạn cần một cú chạm để phát âm thanh.",
+      "play_message": "Phát tin nhắn",
+      "teacher_image_alt": "Hình ảnh từ giáo viên của bạn"
+    },
+    "send_panel": {
+      "ai_image_attached": "Đã đính kèm ảnh AI",
+      "autoplay_desc": "Tự động đọc to tin nhắn trên thiết bị của học sinh khi nhận được và trên thiết bị này. Nếu trình duyệt chặn âm thanh, học sinh sẽ thấy nút Phát tin nhắn.",
+      "char_count": "{count} ký tự",
+      "choose_settings": "Chọn ngôn ngữ và mức đọc cho tin nhắn này",
+      "clear_confirm": "Có, xóa lịch sử",
+      "clear_confirm_question": "Xóa tất cả {count} tin nhắn?",
+      "delivery_failed_title": "Đã tạo tin nhắn, nhưng CHƯA gửi đến học sinh.",
+      "delivery_failed_toast": "Đã tạo tin nhắn Cầu nối, nhưng CHƯA gửi đến học sinh.",
+      "delivery_local": "Không có phiên học trực tiếp nào đang chạy nên tin nhắn chỉ hiển thị tại đây.",
+      "delivery_sent": "Đã gửi tới phiên học trực tiếp.",
+      "f2f_button": "Trò chuyện trực tiếp",
+      "f2f_button_desc": "Trò chuyện với ai đó bằng hai ngôn ngữ với dịch trực tiếp và đọc to. Mở bên dưới.",
+      "generated": "✅ Đã tạo tin nhắn Cầu nối.",
+      "group_settings_note": "Mỗi nhóm sử dụng ngôn ngữ và mức đọc riêng.",
+      "history_cleared_count": "Đã xóa {count} tin nhắn khỏi lịch sử.",
+      "history_restored": "Đã khôi phục lịch sử",
+      "how_it_works_desc": "Trong phiên học trực tiếp, mỗi thiết bị học sinh tự tạo phiên bản tin nhắn phù hợp. Với \"Dùng cài đặt của từng nhóm\", mỗi thiết bị dùng ngôn ngữ và mức đọc của nhóm đó. Với \"Chọn ngôn ngữ và mức đọc\", mọi thiết bị dùng lựa chọn của bạn.",
+      "image_dropped": "Hình ảnh của bạn quá lớn để gửi nên học sinh sẽ nhận tin nhắn không kèm hình ảnh.",
+      "message_history": "Lịch sử tin nhắn ({count})",
+      "no_groups_note": "Chưa thiết lập nhóm nào nên mọi học sinh sẽ nhận theo ngôn ngữ và mức đọc bạn chọn bên dưới.",
+      "override_hint": "Mọi nhóm được chọn sẽ nhận: {lang}, {grade}",
+      "preview_uses_group": "Bản xem trước ở đây dùng cài đặt của {group} ({lang}, {grade}).",
+      "reason_gate": "Lớp bảo vệ quyền riêng tư cho phiên học trực tiếp chưa tải được nên chưa có gì được gửi tới học sinh. Hãy tải lại trang rồi thử lại.",
+      "reason_refused": "Lớp bảo vệ quyền riêng tư đã chặn tin nhắn này nên chưa có gì được gửi tới học sinh.",
+      "reason_write": "Không thể cập nhật phiên học trực tiếp. Hãy kiểm tra kết nối mạng rồi thử lại.",
+      "retry_send": "Gửi lại",
+      "retrying": "Đang gửi lại...",
+      "selected_group": "nhóm đã chọn",
+      "set_by_group": "(đặt theo từng nhóm)",
+      "settings_source_legend": "Ngôn ngữ và mức đọc",
+      "undo": "Hoàn tác",
+      "use_group_settings": "Dùng cài đặt của từng nhóm",
+      "view_message": "Xem tin nhắn"
     }
   },
   "lesson_headers": {
@@ -20911,7 +21064,8 @@
     "framework_aria": "Khung chuẩn học thuật",
     "grade_aria": "Cấp lớp",
     "results_count": "Tìm thấy {count} chuẩn",
-    "searching": "Đang tìm kiếm chuẩn học thuật…"
+    "searching": "Đang tìm kiếm chuẩn học thuật…",
+    "mode_label": "Chế độ chọn"
   },
   "export_menu": {
     "label": "Tải xuống dưới dạng...",
@@ -21775,7 +21929,8 @@
       "title": "Ghi chú bằng chứng & mô phỏng",
       "unavailable": "Không thể đối chiếu đoạn đã lưu với bài học này. Hãy kiểm tra nguồn gốc trước khi dùng nhận định này."
     },
-    "xp_of_max": "{xp} trên {max} XP"
+    "xp_of_max": "{xp} trên {max} XP",
+    "sidebar_mode_label": "Chế độ trả lời phỏng vấn"
   },
   "session": {
     "start": "Dạy trực tiếp",
@@ -22287,7 +22442,45 @@
     "retry_preparation": "Thử chuẩn bị lại",
     "retry_sentence": "Thử lại câu này",
     "start_over": "Bắt đầu lại",
-    "teacher_recording": "Bản ghi âm của giáo viên"
+    "teacher_recording": "Bản ghi âm của giáo viên",
+    "anchor_color": "Màu chữ neo",
+    "appearance": "Cài đặt đọc",
+    "audio_read_along": "Nghe đọc đồng bộ",
+    "audio_read_along_desc": "Trình phát âm thanh toàn màn hình có quét từ đồng bộ",
+    "back_to_text": "Quay lại văn bản",
+    "cinematic_crawl": "Máy nhắc chữ",
+    "focus_color_group": "Màu chữ cái neo",
+    "focus_mode": "Nhịp đọc từng từ",
+    "focus_mode_title": "Nhịp đọc từng từ — RSVP 1 từ hoặc cụm 2–6 từ có in đậm hỗ trợ",
+    "focus_reader": "Nghe đọc đồng bộ",
+    "focus_reader_title": "Nghe đọc đồng bộ — trình phát âm thanh toàn màn hình có hiệu ứng quét từng câu",
+    "hear_my_reading": "Nghe bản ghi của tôi",
+    "hear_my_take": "Nghe bản ghi của tôi",
+    "keep_read_along_open": "Giữ Nghe đọc đồng bộ luôn mở",
+    "listen": "Nghe",
+    "mode_full_page": "Toàn trang",
+    "mode_full_page_desc": "Đọc cả đoạn văn kèm công cụ hỗ trợ từ vựng và ngữ pháp",
+    "pictures_on_tap": "Chạm xem hình",
+    "pictures_on_tap_title": "Hiển thị hình ảnh ngoại tuyến khi bạn chạm vào từ (không dùng AI)",
+    "practice_sentence": "Luyện đọc câu này",
+    "read_along": "Đồng bộ âm thanh",
+    "reading_mode": "Chế độ đọc",
+    "record_reading": "Luyện đọc câu này",
+    "recording_close_unsaved": "Hãy lưu hoặc hủy bản ghi âm này trước khi đóng Nghe đọc đồng bộ.",
+    "recording_no_take_close": "Không có bản ghi nào để lưu. Hãy xem thông báo ghi âm rồi đóng Nghe đọc đồng bộ.",
+    "reveal_style": "Kiểu hiển thị",
+    "sentence_stepper": "Đi từng câu",
+    "sentence_stepper_desc": "Chuyển từng câu một với hỗ trợ từ vựng và ngữ pháp luôn bật",
+    "sounds": "Âm thanh từ",
+    "sync_audio": "Đồng bộ âm thanh",
+    "tap_phonics": "Chạm vào một từ để nghe âm tiết và âm đọc",
+    "teleprompter": "Máy nhắc chữ",
+    "teleprompter_desc": "Cuộn mượt lên trên (phẳng hoặc nghiêng 3D)",
+    "word_grammar": "Từ vựng & ngữ pháp",
+    "word_meaning": "Nghĩa của từ",
+    "word_pacer": "Nhịp đọc từng từ",
+    "word_pacer_desc": "RSVP 1 từ hoặc cụm 2–6 từ in đậm dẫn mắt",
+    "word_sounds": "Âm thanh từ"
   },
   "timer": {
     "title": "Đồng hồ Nhiệm vụ",
@@ -24608,7 +24801,8 @@
       "your_district_creates_an_apps_script": "Học khu của bạn tạo dự án Apps Script từ gói Đánh giá giáo viên AlloFlow rồi rà soát mã nguồn và quyền hạn."
     },
     "work_story": "Đính kèm Câu chuyện bài làm cùng bài nộp của học sinh",
-    "work_story_desc": "Học sinh thấy bản ghi bằng ngôn ngữ dễ hiểu về cách bài làm hình thành và tự chọn có gửi kèm hay không. Bạn thấy thời gian, nhịp độ chỉnh sửa và các hỗ trợ AlloFlow đã dùng — không bao giờ là điểm số và không bao giờ là nội dung học sinh đã gõ."
+    "work_story_desc": "Học sinh thấy bản ghi bằng ngôn ngữ dễ hiểu về cách bài làm hình thành và tự chọn có gửi kèm hay không. Bạn thấy thời gian, nhịp độ chỉnh sửa và các hỗ trợ AlloFlow đã dùng — không bao giờ là điểm số và không bao giờ là nội dung học sinh đã gõ.",
+    "permissions_paused_hint": "Tất cả quyền điều khiển Phiêu lưu của học sinh đang bị khóa. Các lựa chọn riêng của bạn vẫn được giữ nguyên nếu mở khóa sau."
   },
   "bot": {
     "mood_idle": "Tôi là Allo! Cần giúp đỡ?",
@@ -28374,7 +28568,6 @@
       "build_rectangular_prisms_with_unit_cubes": "Dựng hình hộp chữ nhật bằng khối lập phương đơn vị. Xoay, thu phóng, xem từng lớp.",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "Khám phá mảng kiến tạo, động đất, núi lửa và trôi dạt lục địa.",
       "measure_and_construct_angles_classify_acute": "Đo và dựng góc. Phân loại góc nhọn, vuông, tù và góc phản.",
-      "trace_the_transformation_of_igneous_sedimentary": "Theo dõi sự biến đổi của đá magma, đá trầm tích và đá biến chất.",
       "microscope_mode_observe_control_and_quiz": "Chế độ kính hiển vi: quan sát, điều khiển và trả lời câu hỏi về sinh vật sống. Kiếm XP!",
       "build_3d_shapes_measure_properties_and": "Dựng hình khối 3D, đo tính chất và xuất tệp STL để in 3D.",
       "fly_through_a_3d_milky_way": "Bay xuyên Dải Ngân Hà 3D. Khám phá các loại sao, tinh vân và lỗ đen.",
@@ -30481,7 +30674,8 @@
     },
     "vision_model_aria": "Mô hình AI thị giác",
     "vision_model_hint": "(phân tích hình ảnh / OCR)",
-    "vision_model_label": "Mô hình Thị giác"
+    "vision_model_label": "Mô hình Thị giác",
+    "personal_key_notice": "Khóa này chỉ dành cho cá nhân bạn sử dụng. Học sinh nên sử dụng AI thông qua tài khoản Gemini của trường khi được học khu phê duyệt."
   },
   "diff_view": {
     "title": "PDF Nguồn ↔ HTML Đã sửa · Khác biệt",
@@ -34352,7 +34546,15 @@
     "sr_line_subitize_dots": "Các chấm xếp theo mẫu. Học sinh nói số lượng ngay mà không đếm từng chấm.",
     "sr_line_vowel_teams_r": "Các nguyên âm đi cùng nhau, như ee và oa, và nguyên âm đi với r, như ar.",
     "load_failed": "Không thể tải mô-đun Tính nhẩm nhanh. Hãy thử lại khi kết nối sẵn sàng.",
-    "loading": "Đang tải mô-đun Tính nhẩm nhanh..."
+    "loading": "Đang tải mô-đun Tính nhẩm nhanh...",
+    "history_title": "⏱️ Tính toán thành thạo · {grade}",
+    "open_aria": "Mở Tính toán thành thạo trong chế độ xem chính",
+    "open_button": "⏱️ Mở Tính toán thành thạo (toàn màn hình)",
+    "opened_toast": "⏱️ Đã mở Tính toán thành thạo trong chế độ xem chính",
+    "saved_note": "Đã lưu vào lịch sử để học sinh và giáo viên có thể mở lại trong không gian làm việc chính.",
+    "sidebar_description": "Bài kiểm tra phép tính CBM tính giờ, luyện tập độ chính xác không tính giờ và ôn tập mức độ thành thạo trong không gian làm việc đầy đủ.",
+    "tagline": "Tính toán thành thạo & bài đo CBM",
+    "title": "Tính toán thành thạo"
   },
   "cg3d": {
     "constel_mode_diff": "So sánh",
@@ -35614,7 +35816,12 @@
     "output_use_app": "Dùng ngôn ngữ ứng dụng ({language})",
     "remove_added_language": "Xóa {language} khỏi các ngôn ngữ đã thêm",
     "remove_app_added_language_hint": "Xóa ngôn ngữ đã thêm này; vẫn có thể dùng làm ngôn ngữ ứng dụng.",
-    "translations_all_hint": "Áp dụng cho từng ngôn ngữ đầu ra. Các ngôn ngữ trùng nhau sẽ không tạo thêm phiên bản thứ hai."
+    "translations_all_hint": "Áp dụng cho từng ngôn ngữ đầu ra. Các ngôn ngữ trùng nhau sẽ không tạo thêm phiên bản thứ hai.",
+    "emojis_off_short": "Tắt biểu tượng cảm xúc",
+    "emojis_on_short": "Bật biểu tượng cảm xúc",
+    "grades_short": "khối lớp",
+    "summary_selected": "đã chọn",
+    "tone_short": "giọng điệu"
   },
   "storage": {
     "preset_automatic": "Tự động",
@@ -36639,7 +36846,8 @@
     "solo_xp": "XP Phiêu lưu",
     "solo_yes": "Có",
     "solo_your_explanation": "Lời giải thích của bạn",
-    "source_questions_required": "Nhiệm vụ Khái niệm cần ít nhất một câu hỏi trắc nghiệm có đáp án hợp lệ."
+    "source_questions_required": "Nhiệm vụ Khái niệm cần ít nhất một câu hỏi trắc nghiệm có đáp án hợp lệ.",
+    "solo_no": "Không"
   },
   "share_collect": {
     "about_survey_label": "Giới thiệu về khảo sát này (tùy chọn, hiển thị cho người trả lời)",
@@ -40424,7 +40632,9 @@
     "resource_load_failed": "Một tài nguyên lớp học chưa tải xong. Tài nguyên hoàn chỉnh gần nhất của bạn vẫn an toàn.",
     "update_v29_pickup": "Cập nhật lên v29 để Hộp thư bài nộp thu thập bài nộp của học sinh trực tiếp từ hộp thư mà không cần tải từ Drive. Mã hiện có, tệp Drive và dữ liệu lớp học được giữ nguyên. Giữ nguyên URL triển khai:",
     "update_v30_fixes": "Cập nhật lên v33 để có bản vá bảo mật và quyền riêng tư: kiểm tra đăng nhập chặt hơn, xóa khảo sát đăng ký và lịch rảnh đúng ngày xóa, và trình đọc trang từ chối địa chỉ mạng nội bộ. Mã hiện có, tệp Drive và dữ liệu lớp học được giữ nguyên. Giữ nguyên URL triển khai:",
-    "waiting_to_share": "Đang chờ chia sẻ"
+    "waiting_to_share": "Đang chờ chia sẻ",
+    "auto_token_note": "Mã thông báo quản trị riêng tư sẽ tự động được nhúng vào tập lệnh đã sao chép và điền sẵn bên dưới.",
+    "optional_it_setup": "Tùy chọn cho bộ phận CNTT trường học: thu hẹp quyền Drive (appsscript.json) hoặc thiết lập trình chỉnh sửa thủ công"
   },
   "standards_finder": {
     "ambiguous_framework": "Có nhiều kết quả khớp chính xác. Hãy chọn khung chuẩn mong muốn.",
@@ -45182,7 +45392,17 @@
     "warn_history_clear_failed": "Không thể xóa lịch sử riêng tư khỏi bộ nhớ trình duyệt. Không có gì bị ẩn hay báo là đã xóa.",
     "word_attempt": "lượt thử",
     "word_attempts": "lượt thử",
-    "pictures_progress": "Hình ảnh"
+    "pictures_progress": "Hình ảnh",
+    "coach_hint_unavailable_note": "Gợi ý AI không khả dụng trong phiên này. Hãy dùng các câu hỏi hướng dẫn ở trên để hoàn thiện bản nháp.",
+    "common_cancel": "Hủy",
+    "target_filter_aria": "Lọc mục tiêu ghi nhớ",
+    "target_filter_clear": "Hiển thị tất cả",
+    "target_filter_empty": "Không có mục tiêu ghi nhớ nào khớp với \"{query}\".",
+    "target_filter_placeholder": "Lọc mục tiêu ghi nhớ…",
+    "target_stepper_group": "Chuyển nhanh đến mục tiêu ghi nhớ",
+    "target_worked": "Đã luyện tập hoặc đã cá nhân hóa",
+    "visual_remove_confirm": "Có, gỡ bỏ",
+    "visual_remove_confirm_prompt": "Gỡ bỏ hình ảnh trực quan này?"
   },
   "studio_response": {
     "conflict": "Các thay đổi chưa lưu cần xem xét",
@@ -46289,7 +46509,26 @@
     "tier_tiny": "Rất nhỏ",
     "tier_tiny_help": "Nhanh nhất. Lựa chọn tốt để bắt đầu.",
     "title": "Thiết lập giọng nói",
-    "your_language": "Ngôn ngữ của bạn"
+    "your_language": "Ngôn ngữ của bạn",
+    "ui": {
+      "accept_gemini": "Chọn Gemini",
+      "accepted_gemini": "✓ Đã chọn Gemini",
+      "cancel": "Hủy",
+      "copied": "✓ Đã sao chép",
+      "copy": "Sao chép",
+      "edit": "Chỉnh sửa",
+      "edited": "✓ Đã chỉnh sửa",
+      "edited_phrase": "Cụm từ đã chỉnh sửa",
+      "gemini_audio": "Âm thanh Gemini:",
+      "include_my_recorded_voice_clips": "Bao gồm các đoạn ghi âm giọng nói của tôi (",
+      "keep_whisper": "Giữ Whisper",
+      "kept_whisper": "✓ Đã giữ Whisper",
+      "local_whisper": "Whisper cục bộ:",
+      "mb_free": "MB trống",
+      "play_5s_clip": "Phát đoạn 5 giây",
+      "save_edit": "Lưu chỉnh sửa",
+      "stop_clip": "Dừng phát"
+    }
   },
   "connected_escape": {
     "action_limit": "Phòng này đã đạt giới hạn lượt thao tác. Hãy nhờ giáo viên khởi động lại phòng. Nhóm của bạn vẫn có thể xem lại các phát hiện đã thu thập.",
@@ -46614,7 +46853,8 @@
     "personal_reflection_saved": "Đã lưu trên thiết bị này. Bài chưa được gửi cho giáo viên.",
     "personal_reflection_title": "Phần giải thích của bạn",
     "personal_reflection_unavailable": "Bộ nhớ thiết bị không khả dụng. Văn bản của bạn vẫn ở đây; hãy tải xuống một bản sao trước khi rời đi.",
-    "personal_reflection_unsaved": "Thay đổi chưa được lưu."
+    "personal_reflection_unsaved": "Thay đổi chưa được lưu.",
+    "object_action_result": "{name}: {message}"
   },
   "audit_report": {
     "accessibility_scope_body": "Đây là các chỉ báo khả năng tiếp cận nội dung được chọn lọc, không phải đánh giá tuân thủ WCAG. Vẫn cần kiểm thử thủ công bằng bàn phím, trình đọc màn hình, phóng to/sắp xếp lại bố cục, độ tương phản và nội dung hiển thị thực tế.",
@@ -48623,7 +48863,8 @@
       "repairing_output": "Đang sửa lỗi đầu ra...",
       "reviewing_distractor_quality": "Đang kiểm tra chất lượng phương án nhiễu...",
       "the_ai_returned_fewer_items_than": "AI trả về ít mục hơn yêu cầu ở ít nhất một dạng câu hỏi. Hãy xem lại bộ câu hỏi trước khi chia sẻ.",
-      "translating_section_of": "Đang dịch phần {v1} trên {v2}..."
+      "translating_section_of": "Đang dịch phần {v1} trên {v2}...",
+      "glossary_terms_missing": "Một số từ trong bảng thuật ngữ đã lưu bị thiếu ở văn bản mới."
     }
   },
   "haven": {
@@ -48862,5 +49103,145 @@
       "words_per_minute": "{v1} từ mỗi phút",
       "wpm": "từ/phút"
     }
+  },
+  "brand_profile": {
+    "ui": {
+      "color_accent": "Màu nhấn / liên kết",
+      "color_bg": "Nền trang",
+      "color_body": "Văn bản nội dung",
+      "color_card_bg": "Nền thẻ",
+      "color_card_border": "Viền thẻ",
+      "color_heading": "Tiêu đề",
+      "current": "Hiện tại",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia có chân",
+      "font_inter": "Inter / không chân hệ thống",
+      "font_monospace": "Phông đơn cách",
+      "font_system_serif": "Phông có chân hệ thống",
+      "font_verdana": "Verdana (dễ đọc cao)",
+      "hex_value": "mã màu hex",
+      "low": "Thấp",
+      "preset_classic_navy": "Xanh hải quân cổ điển",
+      "preset_forest_slate": "Xám xanh rừng",
+      "preset_high_contrast_ink": "Mực tương phản cao",
+      "preset_warm_heritage": "Cổ điển ấm áp",
+      "unnamed": "(chưa đặt tên)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "Kiểm tra AI:",
+      "ai_glossary_review_is_unavailable_under": "Tính năng kiểm duyệt bảng thuật ngữ bằng AI hiện không khả dụng theo chính sách hiện tại.",
+      "alternative_text": "Văn bản thay thế",
+      "analysis_could_not_be_completed": "Không thể hoàn tất phân tích.",
+      "and_were_skipped_the_exported_document": ") và đã bị bỏ qua. Tài liệu xuất ra vẫn mở bình thường.",
+      "assessment_html_downloaded_without_answer_be": "Đã tải xuống tệp HTML đánh giá mà không kèm dữ liệu dự án chứa đáp án.",
+      "audio_could_not_be_generated_for": "Không thể tạo âm thanh cho",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "Đang tạo tệp học sinh và gói riêng tư cho giáo viên...",
+      "cant_be_exported_as_static_documents": ") không thể xuất dưới dạng tài liệu tĩnh.",
+      "checks_passed": "mục kiểm tra đạt",
+      "could_not_generate_inline_passage_audio": "Không thể tạo âm thanh lồng trong đoạn văn nên nút phát đó đã bị gỡ bỏ.",
+      "downloading_html": "Đang tải xuống HTML…",
+      "edit": "Chỉnh sửa",
+      "edit_image_alternative_text": "Chỉnh sửa văn bản thay thế cho ảnh",
+      "editable_project_backup_download": "Tải bản sao lưu dự án có thể chỉnh sửa",
+      "export_came_back_empty_the_document": "Tệp xuất trả về trống — quy trình xử lý tài liệu có thể chưa sẵn sàng. Vui lòng thử lại.",
+      "export_downloaded_project_backup_is_ready": "Đã tải xuống bản xuất. Bản sao lưu dự án đã sẵn sàng ở nút trên màn hình.",
+      "generating_and_compressing_selected_voice_au": "Đang tạo và nén âm thanh bằng giọng đọc đã chọn... Quá trình này có thể mất một lúc.",
+      "generating_read_aloud_audio_this_may": "Đang tạo âm thanh đọc to... Quá trình này có thể mất một lúc.",
+      "heads_up_the_downloadable_audio_is": "Lưu ý: tệp âm thanh tải xuống bị thiếu những đoạn không thể tạo giọng đọc (thẻ tải xuống sẽ hiển thị số lượng).",
+      "html_downloaded_project_backup_is_ready": "Đã tải xuống HTML. Bản sao lưu dự án đã sẵn sàng ở nút trên màn hình.",
+      "html_export_downloaded": "Đã tải xuống bản xuất HTML!",
+      "interactive_resource": "tài nguyên tương tác",
+      "new": "Mới",
+      "no_exportable_resources": "Không có tài nguyên nào có thể xuất —",
+      "no_readable_passage_text_was_found": "Không tìm thấy đoạn văn bản nào có thể đọc to.",
+      "no_reading_passages_in_this_document": "Tài liệu này không có đoạn đọc nào để đọc to — đang xuất bản không kèm âm thanh.",
+      "no_resources_in_history_to_export": "Chưa có tài nguyên nào trong lịch sử để xuất.",
+      "of": "trên",
+      "plain_full_document_narration_in_the": "Đọc toàn bộ tài liệu dạng thuần bằng giọng đọc đã chọn.",
+      "private_teacher_materials_download": "Tải tài liệu riêng tư cho giáo viên",
+      "screen_reader_style_narration_with_headings": "Giọng đọc theo kiểu trình đọc màn hình gồm tiêu đề, danh sách, bảng biểu và mô tả hình ảnh.",
+      "selected_voice_audio_is_not_available": "Âm thanh bằng giọng đọc đã chọn hiện không khả dụng, nên bản xuất sẽ tải xuống không có âm thanh.",
+      "sentences_the_others_play_normally": "câu; các câu khác phát bình thường.",
+      "some_audio_versions_could_not_be": "Một số phiên bản âm thanh không thể tạo (",
+      "standard_narration": "Đọc tiêu chuẩn",
+      "structured_audio": "Âm thanh có cấu trúc",
+      "student_file_ready_keep_the_separately": "Tệp học sinh đã sẵn sàng. Hãy giữ riêng tư tệp hoặc gói dành cho giáo viên có tên riêng—trong đó có chứa đáp án.",
+      "the_chosen_font_could_not_be": "Không thể lưu phông chữ đã chọn bên trong tệp, nên phông này chỉ hiển thị khi mở trang lúc có mạng.",
+      "the_private_teacher_zip_could_not": "Không thể tạo tệp ZIP riêng cho giáo viên, nên tệp HTML của giáo viên sẽ được tải xuống riêng.",
+      "violation": "vi phạm"
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "Dàn ý biểu đồ dễ tiếp cận",
+    "outline_empty": "Không có nút nào để liệt kê.",
+    "relationships": "Mối quan hệ",
+    "relationships_empty": "Không có mối quan hệ nào để liệt kê.",
+    "source": "Nguồn",
+    "source_none": "Không có sẵn"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "Không thể mở một tài nguyên của lớp học. Hãy thử lại để tải xuống lần nữa.",
+      "image_status_needs_a_mailbox_update": "Trạng thái ảnh cần cập nhật hộp thư",
+      "image_status_unavailable": "Trạng thái ảnh không khả dụng",
+      "images_awaiting_device": "Hình ảnh: đang chờ thiết bị",
+      "images_loaded": "Đã tải hình ảnh",
+      "images_loading": "Đang tải hình ảnh",
+      "images_no_recent_response": "Hình ảnh: chưa có phản hồi gần đây",
+      "loading_class_images": "Đang tải hình ảnh lớp học:",
+      "resending_images": "Đang gửi lại hình ảnh…",
+      "retry_images": "Thử lại hình ảnh",
+      "retry_images_for": "Thử lại hình ảnh cho",
+      "retry_resource": "Thử lại tài nguyên",
+      "student": "học sinh"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "Hỗ trợ lớp học đang bật (đã ẩn tên): ",
+    "active_region_aria": "Các hỗ trợ hành vi lớp học đang bật",
+    "clear_btn": "Xóa hỗ trợ"
+  },
+  "lesson_map": {
+    "ai_needed": "Hãy kết nối nhà cung cấp AI trong Cài đặt để tạo tài nguyên này.",
+    "apply_and_build": "Ổn rồi — Áp dụng & Tạo",
+    "apply_only": "Áp dụng vào các ô (để tôi chỉnh trước)",
+    "bot_error": "AlloBot hiện không thể kết nối tới AI. Bạn có thể nhấp vào bất kỳ ô nào bên dưới để thay thế.",
+    "bot_label": "Hoặc chỉ cần cho AlloBot biết bạn cần gì (bạn xem lại và duyệt từng ô trước khi chạy):",
+    "bot_placeholder": "ví dụ: \"Bài đọc lớp 5 về vòng tuần hoàn của nước bằng tiếng Anh & tiếng Tây Ban Nha + thẻ từ vựng + bài kiểm tra 4 câu hỏi\"",
+    "bot_plan": "Xem trước kế hoạch",
+    "bot_retry": "AlloBot chưa thể chuyển yêu cầu đó thành kế hoạch — hãy thử nêu chủ đề, khối lớp hoặc công cụ.",
+    "bot_thinking": "Đang lập kế hoạch…",
+    "branch_grab_desc": "Không cần đoạn văn — bắt đầu bằng danh sách từ để làm Bảng thuật ngữ, bài kiểm tra nhanh, khung hỗ trợ học tập hoặc toán học.",
+    "branch_grab_title": "Công cụ đơn nhanh",
+    "branch_lesson_desc": "Đưa vào bài đọc, tệp PDF, URL hoặc chủ đề — rồi xây dựng bài đọc, từ vựng và câu hỏi kiểm tra liên kết với nhau.",
+    "branch_lesson_title": "Xây dựng bài học liên kết",
+    "branch_packets_desc": "Bộ phiếu Âm vần từ ngữ, Tính toán thành thạo, Mê cung đọc hiểu, hoặc quét kết quả QR niêm phong của học sinh.",
+    "branch_packets_title": "Bộ bài tập mang về & ngoại tuyến",
+    "choose_path": "Chọn cách bắt đầu",
+    "dictate": "Đọc chính tả",
+    "dictate_goal": "Đọc chính tả",
+    "full_view_short": "Toàn màn hình",
+    "gen_failed": "Chưa thể tạo tài nguyên đó. Vui lòng thử lại.",
+    "grab_enter_prompt": "Hãy nhập danh sách từ hoặc chủ đề trước.",
+    "grab_heading": "Công cụ đơn nhanh (Lấy & Dùng ngay)",
+    "grab_sub": "Bắt đầu ngay từ danh sách từ hoặc chủ đề — và bạn luôn có thể kết nối thêm ô sau đó từ thanh trên cùng.",
+    "open_full": "Mở không gian làm việc đầy đủ",
+    "open_map": "Mở Bản đồ bài học",
+    "packets_heading": "Bộ phiếu luyện tập ngoại tuyến & mang về",
+    "packets_sub": "Không cần tài khoản học sinh và không cần AI — sẵn sàng in ra, gửi về nhà hoặc chạy ngoại tuyến.",
+    "path_nav": "Các bước Bản đồ bài học",
+    "plan_applied": "Đã áp dụng kế hoạch vào Bản đồ bài học — hãy chỉnh sửa bất kỳ ô nào hoặc tạo ngay khi sẵn sàng.",
+    "step1_title": "Bước 1: Đưa vào tài liệu khởi đầu",
+    "step2_title": "Bước 2: Tinh chỉnh nhanh",
+    "step3_title": "Bước 3: Nhấp vào các ô để tạo",
+    "step4_title": "Bước 4: Chia sẻ, in hoặc dịch",
+    "sub_family": "Chọn từng bước một để hỗ trợ việc đọc và luyện tập tại nhà.",
+    "sub_independent": "Làm theo các bước đơn giản để điều chỉnh bài đọc, học từ vựng hoặc tự kiểm tra.",
+    "sub_teacher": "Làm theo từng ô gọn gàng, lấy nhanh một công cụ đơn lẻ, hoặc để AlloBot thiết lập bản đồ cho bạn.",
+    "switch_full": "Chuyển sang không gian làm việc đầy đủ",
+    "title": "Bản đồ bài học"
   }
 }

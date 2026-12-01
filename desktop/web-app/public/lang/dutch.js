@@ -2003,7 +2003,7 @@
         },
         "strengths": {
           "next": "Kies de sterktes die bij je passen en zoek dan voor elke sterkte een echt moment uit dit trimester dat die laat zien.",
-          "purpose": "Reflecteer op je sterke punten en groeigebieden zonder dat er een score of diagnose wordt gemaakt.",
+          "purpose": "Reflecteer op sterke punten en groeigebieden zonder een score of diagnose te geven.",
           "time": "5–10 min"
         },
         "viaStrengths": {
@@ -6215,7 +6215,10 @@
     "teacher_full_link": "Open in plaats daarvan de volledige werkruimte",
     "teacher_guided_desc": "Maak en bewerk lessen met stapsgewijze begeleiding.",
     "teacher_guided_link": "Open in plaats daarvan de begeleide modus",
-    "teacher_return_full": "Maak en bewerk lessen in je volledige werkruimte."
+    "teacher_return_full": "Maak en bewerk lessen in je volledige werkruimte.",
+    "library_link": "Kant-en-klare lessen",
+    "more_ways_label": "Meer manieren om te starten",
+    "packets_link": "Snelle oefenbestanden (geen account)"
   },
   "guided": {
     "indicator_title": "Begeleide Modus",
@@ -9623,7 +9626,9 @@
     "required_marker": "(verplicht)",
     "retry": "Opnieuw proberen",
     "saving": "Opslaan…",
-    "source_number": "Bron {number}"
+    "source_number": "Bron {number}",
+    "default": "Standaard",
+    "none": "Geen"
   },
   "meta": {
     "engagement_ideas": "Ideeën voor betrokkenheid",
@@ -10882,7 +10887,8 @@
     "workbench_stale": "Het document is gewijzigd terwijl Workbench actief was, dus het verouderde resultaat is verworpen.",
     "workspace_erased_other_tab": "Deze opgeslagen werkruimte is in een ander tabblad gewist. Je huidige scherm blijft open maar wordt niet meer opgeslagen.",
     "workspace_saved_without_large_media": "Werkruimte opgeslagen met geschiedenis en instellingen; grote media of het Builder-concept pasten niet op dit apparaat.",
-    "writing_block_gone": "Dat blok staat niet meer in het voorbeeld — voer de controle opnieuw uit."
+    "writing_block_gone": "Dat blok staat niet meer in het voorbeeld — voer de controle opnieuw uit.",
+    "mailbox_script_copied_with_key": "Gekopieerd! Je privé-beheertoken is opgenomen in het script en hieronder vooraf ingevuld."
   },
   "large_file": {
     "modal_title": "Groot audiobestand importeren",
@@ -10900,7 +10906,27 @@
     "chunk_progress": "Deel {current} van {total}",
     "audio_only_error": "Momenteel worden alleen audiobestanden (MP3, WAV, enz.) ondersteund voor gedeelde transcriptie.",
     "starting": "Bezig met starten...",
-    "engine_legend": "Transcriptie-engine"
+    "engine_legend": "Transcriptie-engine",
+    "ui": {
+      "first_time_download_notice": "Melding eerste download:",
+      "gemini_audio": "Gemini Audio:",
+      "gemini_audio_cloud_optional": "Gemini Audio (Cloud · Optioneel)",
+      "iphone_ipad_canvas_notice": "Melding iPhone/iPad Canvas:",
+      "local_whisper": "Lokale Whisper:",
+      "local_whisper_default_private_offline": "Lokale Whisper (Standaard · Privé & Offline)",
+      "local_whisper_is_not_cached_on": "Lokale Whisper is nog niet in de cache van dit apparaat opgeslagen. Bij het starten wordt het lokale spraakmodel eenmalig gedownload (~39–73 MB, ~1–2 min) en daarna offline bewaard voor toekomstige opnamen. Je audio blijft op dit apparaat.",
+      "local_whisper_is_paused_inside_gemini": "Lokale Whisper is gepauzeerd binnen Gemini Canvas om opnieuw laden van de pagina te voorkomen. Gebruik hier Gemini Audio of open AlloFlow in een desktopbrowser.",
+      "no_model_download_stronger_on_domain": "Geen modeldownload; sterker bij vaktaal, eigennamen, accenten, rumoerige klaslokalen en interpunctie.",
+      "no_model_download_stronger_on_technical": "Geen modeldownload; sterker bij technisch jargon, accenten en rumoerige audio met meerdere sprekers. Stuurt audiofragmenten van 4 minuten naar Gemini.",
+      "private_audio_never_leaves_your_device": "Privé (audio verlaat nooit je apparaat), werkt offline na een eenmalige download, kost geen API-quotum en verwerkt lange woordelijke opnamen betrouwbaar.",
+      "runs_on_your_device_audio_never": "Draait op je apparaat; audio verlaat nooit je apparaat en gebruikt geen API-sleutel.",
+      "strengths_of_local_whisper_vs_gemini": "Sterke punten van Lokale Whisper vs. Gemini — en waarom beide gebruiken",
+      "transcribe_privately_with_local_whisper_firs": "Transcribeer eerst privé met Lokale Whisper en controleer daarna optioneel met Gemini in Dicteerstudio tegen de audio om alleen inhoudelijke woordverschillen (homofonen, namen of vaktermen) te markeren met 5 seconden lokale herhaling.",
+      "transcription_progress": "Voortgang transcriptie",
+      "unavailable_right_now_requires_a_configured": "Nu niet beschikbaar (vereist een ingestelde Gemini API-sleutel met AI-audio ingeschakeld).",
+      "untitled_media_file": "Naamloos mediabestand",
+      "why_use_both_cross_triangulation": "Waarom beide gebruiken (kruiscontrole):"
+    }
   },
   "voice_engine": {
     "preparing": "Stem-engine voorbereiden...",
@@ -11084,7 +11110,38 @@
     "syllables_scope": "Geldt voor leesteksten, quizzen, woordenlijsten, studiegidsen, lessen, bibliotheekboeken en activiteiten.",
     "voice_model_get": "Stem ophalen (88 MB)",
     "voice_model_missing": "Kokoro (~88 MB) staat nog niet op dit apparaat. Haal de stem op om ermee voor te lezen.",
-    "voice_model_saved": "Kokoro (~88 MB) is opgeslagen op dit apparaat. De stem start zodra het voorlezen begint."
+    "voice_model_saved": "Kokoro (~88 MB) is opgeslagen op dit apparaat. De stem start zodra het voorlezen begint.",
+    "engine_auto_stt_online": "Auto (lokale Whisper indien gedownload, anders browserspraak)",
+    "engine_browser_speech_online": "Browserspraak (onlineservice)",
+    "engine_browser_voice_online": "Browserstem (online)",
+    "engine_image_edits": "bewerkingen",
+    "engine_image_edits_label": "Bewerkingen: {engine}",
+    "engine_image_flux_local": "FLUX (lokaal)",
+    "engine_image_gemini_cloud": "Gemini (cloud)",
+    "engine_image_sana_local": "SANA-Sprint (lokaal)",
+    "engine_image_sd_local": "SD-Turbo (lokaal)",
+    "engine_images": "Afbeeldingen",
+    "engine_images_off": "Afbeeldingen uit",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "Microfoon in gebruik",
+    "engine_mic_listening_short": "Luistert",
+    "engine_overall_cloud": "Gebruikt cloud",
+    "engine_overall_cloud_note": "Minstens één engine stuurt werk naar een onlineservice.",
+    "engine_overall_local": "Alles op apparaat",
+    "engine_overall_local_note": "Elke engine draait op dit apparaat.",
+    "engine_summary_title_images": "AI: {ai} · Stem: {voice} · Mic: {mic} · Afbeeldingen: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "Browser / apparaat",
+    "voice_download": "Downloaden",
+    "voice_downloaded": "Gedownload",
+    "voice_piper_group": "Piper · offline stemmen",
+    "voice_piper_prefer": "Piper verkiezen voor ondersteunde talen",
+    "voice_piper_remove": "Offline {lang}-stem verwijderen",
+    "voice_preview": "Voorbeeld",
+    "voice_preview_named": "Voorbeeld van {voice}",
+    "voice_preview_playing": "{voice} wordt afgespeeld",
+    "voice_preview_unavailable": "Kon geen voorbeeld van {voice} afspelen.",
+    "engine_ai_not_setup": "AI niet ingesteld"
   },
   "translate": {
     "target_label": "Vertalen naar",
@@ -11098,7 +11155,12 @@
     "companion_on": "Voeg een tweede versie in het {language} toe.",
     "glossary_hint": "Nieuwe woordenlijsten vertalen hun begrippen en definities. Oudere Engelstalige woordenlijsten voegen vertaalkolommen toe.",
     "no_resources": "Er zijn geen geschikte leermiddelen om te vertalen.",
-    "scope_hint": "Originelen blijven behouden. Batchvertaling slaat bestaande vertaalde kopieën over."
+    "scope_hint": "Originelen blijven behouden. Batchvertaling slaat bestaande vertaalde kopieën over.",
+    "failed_resources": "Leermiddelen die niet konden worden vertaald",
+    "result_summary": "{count} van {total} leermiddelen vertaald naar {language}",
+    "retry_failed": "Mislukte opnieuw proberen ({count})",
+    "running": "Vertalen naar {language}…",
+    "source_unavailable": "bron niet beschikbaar"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Hallo! Ik ben AlloBot. Ik geef je tips terwijl je werkt.",
@@ -11317,7 +11379,11 @@
     "lesson_part_colors": "Kleuren van lesonderdelen",
     "lesson_part_none": "Geen lesonderdeel",
     "open_failed": "Dit opgeslagen materiaal kon niet worden geopend. Controleer de verbinding en probeer het opnieuw.",
-    "resource_incomplete": "Dit opgeslagen materiaal is onvolledig en kon niet worden geopend. Je huidige werk blijft beschikbaar."
+    "resource_incomplete": "Dit opgeslagen materiaal is onvolledig en kon niet worden geopend. Je huidige werk blijft beschikbaar.",
+    "all_languages": "Alle talen",
+    "filter_by_language_aria": "Leermiddelen filteren op taal",
+    "multilingual": "Meertalig",
+    "browse_community_catalog": "Communitycatalogus"
   },
   "input": {
     "empty_student_explore_open": "Leertools openen",
@@ -11733,7 +11799,15 @@
       "single_key_shortcuts": "Sneltoetsen met één toets",
       "single_key_shortcuts_sub": "Druk op ? om de Helpmodus aan of uit te zetten. Zet dit uit als je spraakinvoer gebruikt of vaak per ongeluk toetsen indrukt. De Helpmodus-knop in de werkbalk blijft gewoon werken.",
       "syllables": "Lettergreepstreepjes (a·b·c)",
-      "syllables_sub": "Splitst meerlettergrepige woorden offline (geen AI nodig)"
+      "syllables_sub": "Splitst meerlettergrepige woorden offline (geen AI nodig)",
+      "highlight_auto": "Themastandaard",
+      "highlight_blue": "Blauw",
+      "highlight_green": "Groen",
+      "highlight_pink": "Roze",
+      "highlight_underline": "Alleen onderstrepen",
+      "highlight_yellow": "Geel",
+      "read_aloud_highlight": "Voorleesmarkering",
+      "read_aloud_highlight_desc": "Kleur van de zin die wordt voorgelezen. Elke keuze wordt aangepast zodat deze in elk thema goed leesbaar blijft."
     },
     "reading_theme": "🎨 Leesthema",
     "reading_theme_desc": "Achtergrond- en tekstkleur voor alle inhoudsweergaven",
@@ -13196,7 +13270,10 @@
       "available": "woorden beschikbaar voor spellen.",
       "matching_help": "paren: verbind woorden met betekenissen of afbeeldingen",
       "memory_help": "paren: onthoud woorden, afbeeldingen of betekenissen",
-      "pairs": "paren"
+      "pairs": "paren",
+      "fill_gap": "Vul de gaten in",
+      "fill_gap_help": "Zet elk woord terug in een zin uit de tekst",
+      "fill_gap_needs": "Vereist minstens 3 woordenlijstwoorden die in de tekst voorkomen"
     },
     "images": {
       "mulberry_unavailable": "Zoeken in Mulberry is niet beschikbaar. Controleer je verbinding en probeer het opnieuw.",
@@ -13542,7 +13619,36 @@
     "syllables_placeholder": "bijv. fo·to·syn·the·se",
     "translation_cell_placeholder": "Woord: betekenis",
     "words_to_find": "Te vinden woorden",
-    "worksheet_match_part": "Bijbehorende letter"
+    "worksheet_match_part": "Bijbehorende letter",
+    "batch_images": {
+      "ai_blocked": "AI-afbeeldingen genereren is nu niet beschikbaar.",
+      "ai_off": "AI-afbeeldingen genereren staat uit. Je kunt elke afbeelding nog steeds één voor één wijzigen.",
+      "apply_edit": "Toepassen op alle afbeeldingen",
+      "confirm_edit": "“{instruction}” toepassen op {count} afbeeldingen? Je kunt dit daarna ongedaan maken.",
+      "confirm_edit_yes": "Bewerking toepassen",
+      "confirm_label": "Afbeeldingen voor alle woorden bevestigen",
+      "confirm_regenerate": "{count} afbeeldingen vervangen door nieuwe AI-afbeeldingen in de huidige stijl? Je kunt dit daarna ongedaan maken.",
+      "confirm_regenerate_yes": "Afbeeldingen vervangen",
+      "custom_label": "Of beschrijf één wijziging voor elke afbeelding",
+      "default_style": "app-standaard",
+      "edit_all": "Alle afbeeldingen bewerken ({count})",
+      "failed_words": "Kon niet worden voltooid: {words}.",
+      "fill": "Ontbrekende afbeeldingen aanvullen ({count})",
+      "include_chosen": "Ook afbeeldingen opnemen die ik heb geüpload of gekozen",
+      "nothing": "Geen woorden hebben deze wijziging nodig.",
+      "progress": "Bezig met afbeeldingen: {done} van {total}",
+      "regenerate": "AI-afbeeldingen opnieuw genereren ({count})",
+      "remove_words": "Woorden verwijderen",
+      "stopping": "Stopt na de afbeeldingen die al bezig zijn...",
+      "style_note": "Nieuwe en bewerkte afbeeldingen gebruiken de huidige afbeeldingsstijl: {style}",
+      "summary": "Afbeeldingen klaar: {done} gelukt, {failed} mislukt, {skipped} overgeslagen.",
+      "summary_auth": "Gestopt: de afbeeldingsservice heeft de AI-sleutel geweigerd. Controleer de AI-backend-instellingen en probeer het opnieuw. {done} gelukt, {stopped} ongewijzigd.",
+      "summary_stopped": "Gestopt. {done} gelukt, {failed} mislukt, {stopped} ongewijzigd.",
+      "toggle": "Afbeeldingen voor alle woorden",
+      "undo": "Afbeeldingen voor alle woorden ongedaan maken",
+      "undo_done": "{count} afbeeldingen hersteld.",
+      "undo_partial": "{count} afbeeldingen hersteld. {kept} zijn na de batch gewijzigd en behouden."
+    }
   },
   "text_tools": {
     "click_to_add": "Klik om toe te voegen aan woordenlijst",
@@ -13640,7 +13746,9 @@
     "status_checking": "Taalpakket controleren...",
     "status_generating": "Vertaling genereren...",
     "status_translating_part": "Deel {current} van {total} vertalen...",
-    "status_resuming": "Vertaling hervatten ({done}/{total})…"
+    "status_resuming": "Vertaling hervatten ({done}/{total})…",
+    "status_no_ai_custom": "Geen vooraf gebouwd taalpakket voor {lang}, en AI-vertaling is niet ingesteld.",
+    "status_pack_unreachable": "Het taalpakket voor {lang} kon nu niet worden gedownload (het netwerk of de schoolfilter blokkeerde de taalserver). Controleer je verbinding en probeer opnieuw."
   },
   "languages": {
     "english": "Engels",
@@ -15392,7 +15500,11 @@
     "word_parts_unavailable": "Woorddelen zijn niet beschikbaar. Je kunt nog steeds naar het woord luisteren.",
     "word_recording": "Opname horen",
     "word_sounds": "Woordklanken",
-    "your_reading": "Jouw leestekst"
+    "your_reading": "Jouw leestekst",
+    "paragraph_spotlight": "Alinea-spotlight",
+    "paragraph_spotlight_hint": "Dimt andere alinea's zodat één alinea duidelijk blijft",
+    "teacher_group_edit": "Tekst bewerken & aanpassen",
+    "teacher_group_prepare": "Controleren & voorbereiden voor leerlingen"
   },
   "quiz": {
     "live_student": {
@@ -19256,7 +19368,47 @@
     "generate_and_send_button": "Genereren & naar klas sturen",
     "visual_aid_alt": "Visueel hulpmiddel",
     "reaction_prompt": "Hoe denk je hierover?",
-    "response_sent_confirmation": "Antwoord verzonden ✓"
+    "response_sent_confirmation": "Antwoord verzonden ✓",
+    "message_panel": {
+      "autoplay_blocked": "Je docent heeft dit gestuurd om voor te lezen. Je browser heeft een tik nodig om geluid af te spelen.",
+      "play_message": "Bericht afspelen",
+      "teacher_image_alt": "Afbeelding van je docent"
+    },
+    "send_panel": {
+      "ai_image_attached": "AI-afbeelding bijgevoegd",
+      "autoplay_desc": "Leest het bericht hardop voor op leerlingapparaten zodra het binnenkomt, en ook op dit apparaat. Als een browser geluid blokkeert, zien leerlingen de knop Bericht afspelen.",
+      "char_count": "{count} tekens",
+      "choose_settings": "Kies taal en niveau voor dit bericht",
+      "clear_confirm": "Ja, geschiedenis wissen",
+      "clear_confirm_question": "Alle {count} berichten wissen?",
+      "delivery_failed_title": "Bericht gegenereerd, maar NIET naar leerlingen verzonden.",
+      "delivery_failed_toast": "Bridge-bericht gegenereerd, maar NIET naar leerlingen verzonden.",
+      "delivery_local": "Er loopt geen livesessie, dus het bericht wordt alleen hier weergegeven.",
+      "delivery_sent": "Verzonden naar de livesessie.",
+      "f2f_button": "Gesprek van persoon tot persoon",
+      "f2f_button_desc": "Praat met iemand in twee talen, met live vertaling en voorleesfunctie. Opent hieronder.",
+      "generated": "✅ Bridge-bericht gegenereerd.",
+      "group_settings_note": "Elke groep gebruikt zijn eigen taal en leesniveau.",
+      "history_cleared_count": "{count} berichten uit de geschiedenis gewist.",
+      "history_restored": "Geschiedenis hersteld",
+      "how_it_works_desc": "In een livesessie maakt elk leerlingapparaat zijn eigen versie van je bericht. Met \"Instellingen van elke groep gebruiken\" gebruikt elk apparaat de taal en het leesniveau van zijn groep. Met \"Kies taal en niveau\" gebruikt elk apparaat jouw keuze.",
+      "image_dropped": "Je afbeelding was te groot om te verzenden, dus leerlingen ontvangen het bericht zonder afbeelding.",
+      "message_history": "Berichtengeschiedenis ({count})",
+      "no_groups_note": "Er zijn geen groepen ingesteld, dus elke leerling ontvangt de taal en het leesniveau die je hieronder kiest.",
+      "override_hint": "Elke geselecteerde groep ontvangt {lang}, {grade}",
+      "preview_uses_group": "Je voorbeeld hier gebruikt de instellingen van {group} ({lang}, {grade}).",
+      "reason_gate": "De privacybeveiliging voor livesessies is niet geladen, dus er is niets naar leerlingen verzonden. Laad de pagina opnieuw en probeer het nog eens.",
+      "reason_refused": "De privacybeveiliging heeft dit bericht geblokkeerd, dus er is niets naar leerlingen verzonden.",
+      "reason_write": "De livesessie kon niet worden bijgewerkt. Controleer je internetverbinding en probeer het opnieuw.",
+      "retry_send": "Opnieuw verzenden",
+      "retrying": "Opnieuw verzenden...",
+      "selected_group": "de geselecteerde groep",
+      "set_by_group": "(ingesteld per groep)",
+      "settings_source_legend": "Taal en leesniveau",
+      "undo": "Ongedaan maken",
+      "use_group_settings": "Instellingen van elke groep gebruiken",
+      "view_message": "Bericht bekijken"
+    }
   },
   "lesson_headers": {
     "teacher": {
@@ -19386,7 +19538,8 @@
     "framework_aria": "Standaardenkader",
     "grade_aria": "Leerjaar",
     "results_count": "{count} standaarden gevonden",
-    "searching": "Standaarden zoeken…"
+    "searching": "Standaarden zoeken…",
+    "mode_label": "Selectiemodus"
   },
   "export_menu": {
     "label": "Downloaden als...",
@@ -20117,7 +20270,8 @@
     "workspace": {
       "panel_guide": "Kies twee personen om perspectieven te vergelijken, stel beiden een vraag en ontdek waar hun ideeën verschillen.",
       "single_guide": "Kies één persoon om diens ideeën te verkennen en vervolgvragen te stellen."
-    }
+    },
+    "sidebar_mode_label": "Antwoordmodus interview"
   },
   "session": {
     "start": "Live lesgeven",
@@ -20591,7 +20745,45 @@
     "retry_preparation": "Voorbereiding opnieuw proberen",
     "retry_sentence": "Deze zin opnieuw proberen",
     "start_over": "Opnieuw beginnen",
-    "teacher_recording": "Opname van docent"
+    "teacher_recording": "Opname van docent",
+    "anchor_color": "Ankerkleur",
+    "appearance": "Leesinstellingen",
+    "audio_read_along": "Audio-meelezen",
+    "audio_read_along_desc": "Volledig scherm audiospeler met gesynchroniseerde woordmarkering",
+    "back_to_text": "Terug naar tekst",
+    "cinematic_crawl": "Teleprompter",
+    "focus_color_group": "Kleur van ankerletter",
+    "focus_mode": "Woordtempo",
+    "focus_mode_title": "Woordtempo — 1-woord RSVP of blokken van 2–6 woorden met vetgedrukte hulp",
+    "focus_reader": "Audio-meelezen",
+    "focus_reader_title": "Audio-meelezen — volledig scherm audiospeler met visuele zinsmarkering",
+    "hear_my_reading": "Mijn opname afspelen",
+    "hear_my_take": "Mijn opname afspelen",
+    "keep_read_along_open": "Audio-meelezen open houden",
+    "listen": "Luisteren",
+    "mode_full_page": "Volledige pagina",
+    "mode_full_page_desc": "Lees de hele tekst met woord- en grammaticahulp",
+    "pictures_on_tap": "Afbeelding bij tikken",
+    "pictures_on_tap_title": "Toon een offline afbeelding wanneer je op een woord tikt (geen AI)",
+    "practice_sentence": "Oefen deze zin",
+    "read_along": "Audio synchroniseren",
+    "reading_mode": "Leesmodus",
+    "record_reading": "Oefen deze zin",
+    "recording_close_unsaved": "Sla deze opname op of verwijder deze voordat je Audio-meelezen sluit.",
+    "recording_no_take_close": "Er was geen opname beschikbaar om op te slaan. Bekijk het opnamebericht en sluit daarna Audio-meelezen.",
+    "reveal_style": "Weergavestijl",
+    "sentence_stepper": "Zin voor zin",
+    "sentence_stepper_desc": "Ga één zin tegelijk verder met woord- en grammaticahulp actief",
+    "sounds": "Woordklanken",
+    "sync_audio": "Audio synchroniseren",
+    "tap_phonics": "Tik op een woord om lettergrepen en klanken te horen",
+    "teleprompter": "Teleprompter",
+    "teleprompter_desc": "Vloeiend omhoog scrollen (vlak of 3D-helling)",
+    "word_grammar": "Woord & grammatica",
+    "word_meaning": "Woordbetekenis",
+    "word_pacer": "Woordtempo",
+    "word_pacer_desc": "1-woord RSVP of 2–6 woorden bionische blokken",
+    "word_sounds": "Woordklanken"
   },
   "timer": {
     "title": "Taaktimer",
@@ -23800,7 +23992,8 @@
     "allow_student_byok_ai_adults": "Volwassen studenten (18+) toestaan hun eigen AI-aanbieder te koppelen",
     "allow_student_byok_ai_adults_desc": "QR- en Klaspostvak-links staan standaard op AI-uit. De voorwaarden van de Google Gemini API vereisen dat gebruikers 18 jaar of ouder zijn en andere aanbieders stellen eigen voorwaarden voor minderjarigen, dus AlloFlow beperkt dit tot volwassenenonderwijs en hoger onderwijs. Studenten moeten hun eigen sessiegebonden sleutel verifiëren; jouw API-sleutel wordt nooit gedeeld.",
     "student_byok_adults_confirmed": "Ik bevestig dat elke student die dit project gebruikt 18 jaar of ouder is",
-    "student_byok_adults_confirmed_desc": "Vereist. Totdat dit is aangevinkt, blijven studentenlinks op AI-uit staan."
+    "student_byok_adults_confirmed_desc": "Vereist. Totdat dit is aangevinkt, blijven studentenlinks op AI-uit staan.",
+    "permissions_paused_hint": "Alle Avontuur-bedieningen voor leerlingen zijn vergrendeld. Je afzonderlijke keuzes blijven bewaard als je later ontgrendelt."
   },
   "bot": {
     "mood_idle": "Ik ben Allo! Hulp nodig?",
@@ -26004,7 +26197,6 @@
       "build_rectangular_prisms_with_unit_cubes": "Bouw balken met eenheidskubussen. Draai, zoom en verken de lagen.",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "Verken tektonische platen, aardbevingen, vulkanen en continentale drift.",
       "measure_and_construct_angles_classify_acute": "Meet en construeer hoeken. Deel scherpe, rechte, stompe en inspringende hoeken in.",
-      "trace_the_transformation_of_igneous_sedimentary": "Volg de omvorming van stollings-, sediment- en metamorfe gesteenten.",
       "microscope_mode_observe_control_and_quiz": "Microscoopmodus: observeer, bestuur en toets je kennis over levende organismen. Verdien XP!",
       "build_3d_shapes_measure_properties_and": "Bouw 3D-vormen, meet eigenschappen en exporteer STL-bestanden voor 3D-printen.",
       "fly_through_a_3d_milky_way": "Vlieg door een 3D-Melkweg. Ontdek sterrentypen, nevels en zwarte gaten.",
@@ -29491,7 +29683,8 @@
     },
     "vision_model_aria": "Visueel AI-model",
     "vision_model_hint": "(beeldanalyse / OCR)",
-    "vision_model_label": "Visueel model"
+    "vision_model_label": "Visueel model",
+    "personal_key_notice": "Je sleutel is alleen voor eigen gebruik. Leerlingen dienen AI te gebruiken via het Gemini-account van je school, met goedkeuring van het schoolbestuur."
   },
   "diff_view": {
     "title": "Bron-PDF ↔ Geremedieerde HTML · Verschil",
@@ -31216,7 +31409,15 @@
     "sr_line_sight_words_g1": "Veelvoorkomende zichtwoorden uit leerjaar 1.",
     "sr_line_sight_words_g2_3": "Veelvoorkomende zichtwoorden uit leerjaar 2 en 3.",
     "sr_line_subitize_dots": "Stippen in een patroon. De leerling zegt hoeveel het er zijn zonder één voor één te tellen.",
-    "sr_line_vowel_teams_r": "Klinkers die samenwerken, zoals ee en oa, en klinkers met r, zoals ar."
+    "sr_line_vowel_teams_r": "Klinkers die samenwerken, zoals ee en oa, en klinkers met r, zoals ar.",
+    "history_title": "⏱️ Rekenvlotheid · {grade}",
+    "open_aria": "Rekenvlotheid openen in hoofdweergave",
+    "open_button": "⏱️ Rekenvlotheid openen (volledig beeld)",
+    "opened_toast": "⏱️ Rekenvlotheid geopend in hoofdweergave",
+    "saved_note": "Opgeslagen in de geschiedenis zodat leerlingen en leerkrachten het opnieuw kunnen openen in de hoofdwerkruimte.",
+    "sidebar_description": "Getimede CBM-rekentoetsen, nauwkeurigheidsoefening zonder tijdslimiet en beheersingsherhaling in de volledige werkruimte.",
+    "tagline": "Rekenvlotheid & CBM-toetsen",
+    "title": "Rekenvlotheid"
   },
   "cg3d": {
     "constel_mode_diff": "Vergelijken",
@@ -32432,7 +32633,12 @@
     "output_use_app": "Taal van de app gebruiken ({language})",
     "remove_added_language": "{language} verwijderen uit de toegevoegde talen",
     "remove_app_added_language_hint": "Deze toegevoegde taal verwijderen; ze blijft beschikbaar als taal van de app.",
-    "translations_all_hint": "Geldt voor elke uitvoertaal. Overeenkomende talen voegen geen tweede versie toe."
+    "translations_all_hint": "Geldt voor elke uitvoertaal. Overeenkomende talen voegen geen tweede versie toe.",
+    "emojis_off_short": "Geen emoji's",
+    "emojis_on_short": "Emoji's aan",
+    "grades_short": "leerjaren",
+    "summary_selected": "geselecteerd",
+    "tone_short": "toon"
   },
   "storage": {
     "preset_automatic": "Automatisch",
@@ -33425,7 +33631,8 @@
     "solo_xp": "Avontuur-XP",
     "solo_yes": "Ja",
     "solo_your_explanation": "Jouw uitleg",
-    "source_questions_required": "Concept Quest heeft minstens één meerkeuzevraag met een geldige antwoordsleutel nodig."
+    "source_questions_required": "Concept Quest heeft minstens één meerkeuzevraag met een geldige antwoordsleutel nodig.",
+    "solo_no": "Nee"
   },
   "share_collect": {
     "about_survey_label": "Over deze enquête (optioneel, zichtbaar voor respondenten)",
@@ -36892,7 +37099,9 @@
     "loading_tools_left": "nog {n}",
     "connect_self_test": "Verbinden & zelftest",
     "end_failed": "De klas is op dit apparaat gesloten, maar het postvak heeft dit niet bevestigd. Heropen het livepaneel en beëindig opnieuw, of gebruik \"Alle sessies sluiten\".",
-    "testing_connection": "Testen…"
+    "testing_connection": "Testen…",
+    "auto_token_note": "Een privé-beheertoken wordt automatisch opgenomen in het gekopieerde script en hieronder vooraf ingevuld.",
+    "optional_it_setup": "Optioneel voor school-IT: Drive-machtigingen beperken (appsscript.json) of handmatige installatie in de editor"
   },
   "standards_finder": {
     "ambiguous_framework": "Meerdere exacte overeenkomsten. Kies het bedoelde kader.",
@@ -41511,7 +41720,17 @@
     "warn_attempt_view_only": "Deze voltooide poging is alleen in de huidige weergave beschikbaar omdat privé-browseropslag niet beschikbaar is. Houd deze pagina open of probeer het opnieuw.",
     "warn_history_clear_failed": "De privé-geschiedenis kon niet uit de browseropslag worden gewist. Er is niets verborgen of als gewist gemeld.",
     "word_attempt": "poging",
-    "word_attempts": "pogingen"
+    "word_attempts": "pogingen",
+    "coach_hint_unavailable_note": "AI-hints zijn niet beschikbaar in deze sessie. Gebruik de coachvragen hierboven om je opzet te sturen.",
+    "common_cancel": "Annuleren",
+    "target_filter_aria": "Geheugendoelen filteren",
+    "target_filter_clear": "Alles tonen",
+    "target_filter_empty": "Geen geheugendoelen komen overeen met \"{query}\".",
+    "target_filter_placeholder": "Geheugendoelen filteren…",
+    "target_stepper_group": "Snel naar geheugendoelen springen",
+    "target_worked": "Geoefend of gepersonaliseerd",
+    "visual_remove_confirm": "Ja, verwijderen",
+    "visual_remove_confirm_prompt": "Deze afbeelding verwijderen?"
   },
   "studio_response": {
     "conflict": "Niet-opgeslagen wijzigingen moeten worden gecontroleerd",
@@ -43041,7 +43260,8 @@
     "use_tool": "Geselecteerd hulpmiddel gebruiken",
     "west": "West",
     "why_it_worked": "Waarom het werkte",
-    "your_latest_discoveries": "Verzameld: {items}"
+    "your_latest_discoveries": "Verzameld: {items}",
+    "object_action_result": "{name}: {message}"
   },
   "end_session": {
     "brief_counts": "{activities} activiteiten · {submissions} inzendingen · {revisions} herzieningen",
@@ -43324,7 +43544,26 @@
     "tier_tiny": "Tiny",
     "tier_tiny_help": "Snelst. Een goed startpunt.",
     "title": "Spraakinstellingen",
-    "your_language": "Jouw taal"
+    "your_language": "Jouw taal",
+    "ui": {
+      "accept_gemini": "Gemini accepteren",
+      "accepted_gemini": "✓ Gemini geaccepteerd",
+      "cancel": "Annuleren",
+      "copied": "✓ Gekopieerd",
+      "copy": "Kopiëren",
+      "edit": "Bewerken",
+      "edited": "✓ Bewerkt",
+      "edited_phrase": "Bewerkte zin",
+      "gemini_audio": "Gemini Audio:",
+      "include_my_recorded_voice_clips": "Mijn opgenomen spraakfragmenten opnemen (",
+      "keep_whisper": "Whisper behouden",
+      "kept_whisper": "✓ Whisper behouden",
+      "local_whisper": "Lokale Whisper:",
+      "mb_free": "MB vrij",
+      "play_5s_clip": "Fragment van 5s afspelen",
+      "save_edit": "Bewerking opslaan",
+      "stop_clip": "Fragment stoppen"
+    }
   },
   "storyforge_updates": {
     "ai_unavailable": "AI-hulpmiddelen zijn niet beschikbaar. Je kunt gewoon doorschrijven en de zelfcontrole gebruiken.",
@@ -43479,5 +43718,150 @@
   "readinglib_use_page_cta": "Pagina {n} gebruiken",
   "readinglib_use_range_cta": "Pagina's {from}–{to} gebruiken",
   "readinglib_use_source_btn": "Gebruiken als brontekst",
-  "readinglib_use_source_multi_hint": "Kies alle pagina's, de huidige pagina of een paginabereik om in het bronpaneel te laden"
+  "readinglib_use_source_multi_hint": "Kies alle pagina's, de huidige pagina of een paginabereik om in het bronpaneel te laden",
+  "brand_profile": {
+    "ui": {
+      "color_accent": "Accent / links",
+      "color_bg": "Pagina-achtergrond",
+      "color_body": "Broodtekst",
+      "color_card_bg": "Kaartachtergrond",
+      "color_card_border": "Kaartrand",
+      "color_heading": "Koptekst",
+      "current": "Huidig",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia serif",
+      "font_inter": "Inter / systeem-sans",
+      "font_monospace": "Monospace (vaste breedte)",
+      "font_system_serif": "Systeem-serif",
+      "font_verdana": "Verdana (hoge leesbaarheid)",
+      "hex_value": "hex-waarde",
+      "low": "Laag",
+      "preset_classic_navy": "Klassiek marineblauw",
+      "preset_forest_slate": "Bosleisteen",
+      "preset_high_contrast_ink": "Hoogcontrast-inkt",
+      "preset_warm_heritage": "Warm erfgoed",
+      "unnamed": "(naamloos)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "AI-controle:",
+      "ai_glossary_review_is_unavailable_under": "AI-woordenlijstcontrole is niet beschikbaar onder het huidige beleid.",
+      "alternative_text": "Alternatieve tekst",
+      "analysis_could_not_be_completed": "Analyse kon niet worden voltooid.",
+      "and_were_skipped_the_exported_document": ") en zijn overgeslagen. Het geëxporteerde document opent nog steeds normaal.",
+      "assessment_html_downloaded_without_answer_be": "Toets-HTML gedownload zonder projectgegevens met antwoorden.",
+      "audio_could_not_be_generated_for": "Audio kon niet worden gegenereerd voor",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "Leerlingbestand en privé-docentenpakket worden samengesteld...",
+      "cant_be_exported_as_static_documents": ") kunnen niet als statische documenten worden geëxporteerd.",
+      "checks_passed": "controles geslaagd",
+      "could_not_generate_inline_passage_audio": "Kon geen inline tekstaudio genereren, dus die afspeelknop is verwijderd.",
+      "downloading_html": "HTML wordt gedownload…",
+      "edit": "Bewerken",
+      "edit_image_alternative_text": "Alternatieve tekst van afbeelding bewerken",
+      "editable_project_backup_download": "Download van bewerkbare projectback-up",
+      "export_came_back_empty_the_document": "De export kwam leeg terug — de documentverwerking is mogelijk nog niet gereed. Probeer het opnieuw.",
+      "export_downloaded_project_backup_is_ready": "Export gedownload. De projectback-up staat klaar via de knop op het scherm.",
+      "generating_and_compressing_selected_voice_au": "Audio voor de gekozen stem wordt gegenereerd en gecomprimeerd... dit kan even duren.",
+      "generating_read_aloud_audio_this_may": "Voorleesaudio wordt gegenereerd... dit kan even duren.",
+      "heads_up_the_downloadable_audio_is": "Let op: de downloadbare audio mist de fragmenten die niet konden worden ingesproken (op de downloadkaart staat hoeveel).",
+      "html_downloaded_project_backup_is_ready": "HTML gedownload. De projectback-up staat klaar via de knop op het scherm.",
+      "html_export_downloaded": "HTML-export gedownload!",
+      "interactive_resource": "interactief leermiddel",
+      "new": "Nieuw",
+      "no_exportable_resources": "Geen exporteerbare leermiddelen —",
+      "no_readable_passage_text_was_found": "Geen leesbare tekstpassage gevonden om voor te lezen.",
+      "no_reading_passages_in_this_document": "Geen leespassages in dit document om voor te lezen — wordt geëxporteerd zonder audio.",
+      "no_resources_in_history_to_export": "Nog geen leermiddelen in de geschiedenis om te exporteren.",
+      "of": "van",
+      "plain_full_document_narration_in_the": "Gewone voorlezing van het volledige document in de geselecteerde stem.",
+      "private_teacher_materials_download": "Download van privé-docentenmateriaal",
+      "screen_reader_style_narration_with_headings": "Voorlezing in schermlezerstijl met koppen, lijsten, tabellen en beeldaanwijzingen.",
+      "selected_voice_audio_is_not_available": "Audio voor de gekozen stem is nu niet beschikbaar, dus de export wordt zonder audio gedownload.",
+      "sentences_the_others_play_normally": "zinnen; de overige worden normaal afgespeeld.",
+      "some_audio_versions_could_not_be": "Sommige audioversies konden niet worden gegenereerd (",
+      "standard_narration": "Standaard voorlezing",
+      "structured_audio": "Gestructureerde audio",
+      "student_file_ready_keep_the_separately": "Leerlingbestand klaar. Houd het apart benoemde DOCENT-bestand of -pakket privé — het bevat de antwoorden.",
+      "the_chosen_font_could_not_be": "Het gekozen lettertype kon niet in het bestand worden opgeslagen en wordt daarom alleen getoond wanneer de pagina online wordt geopend.",
+      "the_private_teacher_zip_could_not": "Het privé-docenten-ZIP-bestand kon niet worden gemaakt, dus de docenten-HTML wordt in plaats daarvan apart gedownload.",
+      "violation": "overtreding"
+    }
+  },
+  "generate": {
+    "ui": {
+      "glossary_terms_missing": "Sommige opgeslagen woordenlijsttermen ontbreken in de nieuwe tekst."
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "Toegankelijk grafiekoverzicht",
+    "outline_empty": "Geen knooppunten om weer te geven.",
+    "relationships": "Relaties",
+    "relationships_empty": "Geen relaties om weer te geven.",
+    "source": "Bron",
+    "source_none": "Niet opgegeven"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "Een klasmateriaal kon niet worden geopend. Probeer opnieuw te downloaden.",
+      "image_status_needs_a_mailbox_update": "Afbeeldingsstatus vereist een mailbox-update",
+      "image_status_unavailable": "Afbeeldingsstatus niet beschikbaar",
+      "images_awaiting_device": "Afbeeldingen: wachten op apparaat",
+      "images_loaded": "Afbeeldingen geladen",
+      "images_loading": "Afbeeldingen worden geladen",
+      "images_no_recent_response": "Afbeeldingen: geen recente reactie",
+      "loading_class_images": "Klasafbeeldingen laden:",
+      "resending_images": "Afbeeldingen opnieuw verzenden…",
+      "retry_images": "Afbeeldingen opnieuw proberen",
+      "retry_images_for": "Afbeeldingen opnieuw proberen voor",
+      "retry_resource": "Materiaal opnieuw proberen",
+      "student": "leerling"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "Actieve klasondersteuning (namen verwijderd): ",
+    "active_region_aria": "Actieve gedragsondersteuning in de klas",
+    "clear_btn": "Ondersteuning wissen"
+  },
+  "lesson_map": {
+    "ai_needed": "Koppel een AI-provider bij Instellingen om dit materiaal te genereren.",
+    "apply_and_build": "Ziet er goed uit — Toepassen en maken",
+    "apply_only": "Toepassen op vakken (ik pas eerst zelf aan)",
+    "bot_error": "AlloBot kon de AI nu niet bereiken. Je kunt in plaats daarvan op elk vak hieronder klikken.",
+    "bot_label": "Of vertel AlloBot gewoon wat je nodig hebt (je bekijkt en keurt elk vak goed voordat er iets wordt uitgevoerd):",
+    "bot_placeholder": "bijv. \"Leestekst groep 7 over de waterkringloop in Engels & Nederlands + woordkaartjes + toets van 4 vragen\"",
+    "bot_plan": "Plan bekijken",
+    "bot_retry": "AlloBot kon daar nog geen plan van maken — probeer een onderwerp, leerjaar of hulpmiddel te noemen.",
+    "bot_thinking": "Aan het plannen…",
+    "branch_grab_desc": "Geen tekst nodig — start met een woordenlijst voor de Woordenlijst, een korte quiz, steunkaders of rekenen.",
+    "branch_grab_title": "Snel los hulpmiddel",
+    "branch_lesson_desc": "Breng een leestekst, PDF, URL of onderwerp in — en maak verbonden lees-, woordenschat- en controlemateriaal.",
+    "branch_lesson_title": "Een verbonden les bouwen",
+    "branch_packets_desc": "Pakketten voor Woordklanken, Rekenvlotheid, Leesdoolhof of scan verzegelde QR-resultaten van leerlingen.",
+    "branch_packets_title": "Thuis- & offlinepakketten",
+    "choose_path": "Kies hoe je wilt starten",
+    "dictate": "Dicteren",
+    "dictate_goal": "Dicteren",
+    "full_view_short": "Volledig beeld",
+    "gen_failed": "Dat materiaal kon nog niet worden gegenereerd. Probeer het opnieuw.",
+    "grab_enter_prompt": "Voer eerst een woordenlijst of onderwerp in.",
+    "grab_heading": "Snel los hulpmiddel (Direct starten)",
+    "grab_sub": "Begin rechtstreeks met een woordenlijst of onderwerp — je kunt later altijd meer vakken koppelen via de bovenbalk.",
+    "open_full": "Volledige werkruimte openen",
+    "open_map": "Leskaart openen",
+    "packets_heading": "Offline- & thuisoefenpakketten",
+    "packets_sub": "Geen leerlingaccounts en geen AI nodig — klaar om te printen, mee naar huis te geven of offline te gebruiken.",
+    "path_nav": "Stappen van de Leskaart",
+    "plan_applied": "Plan toegepast op je Leskaart — pas een vak aan of begin met maken zodra je klaar bent.",
+    "step1_title": "Stap 1: Breng je startmateriaal in",
+    "step2_title": "Stap 2: Snel afstemmen",
+    "step3_title": "Stap 3: Klik op vakken om te maken",
+    "step4_title": "Stap 4: Delen, printen of vertalen",
+    "sub_family": "Kies stap voor stap om lezen en oefenen thuis te ondersteunen.",
+    "sub_independent": "Volg eenvoudige stappen om een tekst aan te passen, woorden te leren of jezelf te overhoren.",
+    "sub_teacher": "Volg overzichtelijke vakken stap voor stap, pak één hulpmiddel of laat AlloBot de kaart voor je klaarzetten.",
+    "switch_full": "Overschakelen naar volledige werkruimte",
+    "title": "Leskaart"
+  }
 }

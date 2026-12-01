@@ -2003,7 +2003,7 @@
         },
         "strengths": {
           "next": "Escolhe as forças que têm a ver contigo e depois encontra um momento real deste trimestre que mostre cada uma delas.",
-          "purpose": "Refletir sobre pontos fortes e áreas de crescimento sem gerar pontuação nem diagnóstico.",
+          "purpose": "Refletir sobre pontos fortes e áreas de crescimento sem gerar nota nem diagnóstico.",
           "time": "5-10 min"
         },
         "viaStrengths": {
@@ -6216,7 +6216,10 @@
     "teacher_full_link": "Abrir a área de trabalho completa em vez disso",
     "teacher_guided_desc": "Crie e adapte aulas com orientação passo a passo.",
     "teacher_guided_link": "Abrir o Modo Guiado em vez disso",
-    "teacher_return_full": "Crie e adapte aulas na sua área de trabalho completa."
+    "teacher_return_full": "Crie e adapte aulas na sua área de trabalho completa.",
+    "library_link": "Aulas prontas",
+    "more_ways_label": "Mais formas de começar",
+    "packets_link": "Fichas rápidas de prática (sem conta)"
   },
   "guided": {
     "indicator_title": "Modo Guiado",
@@ -9624,7 +9627,9 @@
     "required_marker": "(obrigatório)",
     "retry": "Tentar novamente",
     "saving": "A guardar…",
-    "source_number": "Fonte {number}"
+    "source_number": "Fonte {number}",
+    "default": "Predefinido",
+    "none": "Nenhum"
   },
   "meta": {
     "engagement_ideas": "Ideias de Envolvimento",
@@ -10883,7 +10888,8 @@
     "workbench_stale": "O documento mudou enquanto o Workbench corria, pelo que o resultado obsoleto foi descartado.",
     "workspace_erased_other_tab": "Este espaço de trabalho guardado foi eliminado noutro separador. O ecrã actual continua aberto mas deixou de estar guardado.",
     "workspace_saved_without_large_media": "Espaço de trabalho gravado com histórico e definições; ficheiros multimédia grandes ou o rascunho do Construtor não couberam neste dispositivo.",
-    "writing_block_gone": "Esse bloco saiu da pré-visualização — repete a verificação."
+    "writing_block_gone": "Esse bloco saiu da pré-visualização — repete a verificação.",
+    "mailbox_script_copied_with_key": "Copiado! O seu token privado de administrador foi incluído no script e pré-preenchido abaixo."
   },
   "large_file": {
     "modal_title": "Importar Ficheiro de Áudio Grande",
@@ -10901,7 +10907,27 @@
     "chunk_progress": "Parte {current} de {total}",
     "audio_only_error": "No momento, somente ficheiros de áudio (MP3, WAV, etc.) são suportados para transcrição em partes.",
     "starting": "A iniciar...",
-    "engine_legend": "Motor de Transcrição de Voz"
+    "engine_legend": "Motor de Transcrição de Voz",
+    "ui": {
+      "first_time_download_notice": "Aviso da primeira descarga:",
+      "gemini_audio": "Áudio Gemini:",
+      "gemini_audio_cloud_optional": "Áudio Gemini (Nuvem · Opcional)",
+      "iphone_ipad_canvas_notice": "Aviso do Canvas no iPhone/iPad:",
+      "local_whisper": "Whisper local:",
+      "local_whisper_default_private_offline": "Whisper local (Padrão · Privado e offline)",
+      "local_whisper_is_not_cached_on": "O Whisper local ainda não está guardado em cache neste dispositivo. Ao começar, o modelo de voz do dispositivo será descarregado uma única vez (~39–73 MB, ~1–2 min) e ficará offline para gravações futuras. O seu áudio fica neste dispositivo.",
+      "local_whisper_is_paused_inside_gemini": "O Whisper local está em pausa dentro do Gemini Canvas para evitar recarregamentos da página. Use Áudio Gemini aqui ou abra o AlloFlow num navegador de computador.",
+      "no_model_download_stronger_on_domain": "Sem descarga de modelo; melhor desempenho em vocabulário específico, nomes próprios, sotaques, salas com ruído e pontuação.",
+      "no_model_download_stronger_on_technical": "Sem descarga de modelo; melhor desempenho em termos técnicos, sotaques e áudio com ruído e várias vozes. Envia partes de áudio de 4 minutos para o Gemini.",
+      "private_audio_never_leaves_your_device": "Privado (o áudio nunca sai do seu dispositivo), funciona offline após uma única descarga, não gasta quota de API e trata gravações longas fiéis com confiança.",
+      "runs_on_your_device_audio_never": "Funciona no seu dispositivo; o áudio nunca sai do seu dispositivo e não precisa de chave de API.",
+      "strengths_of_local_whisper_vs_gemini": "Pontos fortes do Whisper local vs. Gemini — e por que usar ambos",
+      "transcribe_privately_with_local_whisper_firs": "Transcreva primeiro em privado com o Whisper local e, se desejar, verifique o áudio com o Gemini no Estúdio de ditado para assinalar apenas diferenças importantes de palavras (homófonos, nomes ou termos técnicos) com repetição local de 5 segundos.",
+      "transcription_progress": "Progresso da transcrição",
+      "unavailable_right_now_requires_a_configured": "Indisponível agora (requer uma chave de API Gemini configurada com áudio de IA ativado).",
+      "untitled_media_file": "Ficheiro multimédia sem título",
+      "why_use_both_cross_triangulation": "Por que usar ambos (triangulação cruzada):"
+    }
   },
   "formatting": {
     "bold": "Negrito (**texto**)",
@@ -11074,7 +11100,38 @@
     "syllables_scope": "Aplica-se a excertos de leitura, quizzes, glossários, guias de estudo, aulas, livros da biblioteca e atividades.",
     "voice_model_get": "Obter a voz (88 MB)",
     "voice_model_missing": "Kokoro (~88MB) ainda não está neste dispositivo. Obtenha a voz para ler em voz alta com ele.",
-    "voice_model_saved": "Kokoro (~88MB) está guardado neste dispositivo. Ele inicia quando a leitura começa."
+    "voice_model_saved": "Kokoro (~88MB) está guardado neste dispositivo. Ele inicia quando a leitura começa.",
+    "engine_auto_stt_online": "Auto (Whisper no dispositivo se descarregado; caso contrário, voz do navegador)",
+    "engine_browser_speech_online": "Voz do navegador (serviço online)",
+    "engine_browser_voice_online": "Voz do navegador (online)",
+    "engine_image_edits": "edições",
+    "engine_image_edits_label": "Edições: {engine}",
+    "engine_image_flux_local": "FLUX (local)",
+    "engine_image_gemini_cloud": "Gemini (nuvem)",
+    "engine_image_sana_local": "SANA-Sprint (local)",
+    "engine_image_sd_local": "SD-Turbo (local)",
+    "engine_images": "Imagens",
+    "engine_images_off": "Imagens desligadas",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "Microfone em uso",
+    "engine_mic_listening_short": "A escutar",
+    "engine_overall_cloud": "Usa a nuvem",
+    "engine_overall_cloud_note": "Pelo menos um motor envia trabalho para um serviço online.",
+    "engine_overall_local": "Tudo no dispositivo",
+    "engine_overall_local_note": "Todos os motores funcionam neste dispositivo.",
+    "engine_summary_title_images": "IA: {ai} · Voz: {voice} · Mic: {mic} · Imagens: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "Navegador / dispositivo",
+    "voice_download": "Descarregar",
+    "voice_downloaded": "Descarregada",
+    "voice_piper_group": "Piper · vozes offline",
+    "voice_piper_prefer": "Preferir Piper para línguas suportadas",
+    "voice_piper_remove": "Remover voz offline de {lang}",
+    "voice_preview": "Ouvir amostra",
+    "voice_preview_named": "Ouvir amostra de {voice}",
+    "voice_preview_playing": "A reproduzir {voice}",
+    "voice_preview_unavailable": "Não foi possível ouvir a amostra de {voice}.",
+    "engine_ai_not_setup": "IA não configurada"
   },
   "translate": {
     "target_label": "Traduzir para",
@@ -11088,7 +11145,12 @@
     "companion_on": "Incluir uma segunda versão em {language}.",
     "glossary_hint": "Glossários novos traduzem seus termos e definições. Glossários antigos com base em inglês adicionam colunas de tradução.",
     "no_resources": "Não há recursos elegíveis para traduzir.",
-    "scope_hint": "Os originais são mantidos. A tradução em lote ignora cópias já traduzidas."
+    "scope_hint": "Os originais são mantidos. A tradução em lote ignora cópias já traduzidas.",
+    "failed_resources": "Recursos que não puderam ser traduzidos",
+    "result_summary": "{count} de {total} recursos traduzidos para {language}",
+    "retry_failed": "Tentar falhados novamente ({count})",
+    "running": "A traduzir para {language}…",
+    "source_unavailable": "origem indisponível"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Olá! Sou o AlloBot. Vou partilhar dicas enquanto trabalha.",
@@ -11307,7 +11369,11 @@
     "lesson_part_colors": "Cores das partes da aula",
     "lesson_part_none": "Sem parte da aula",
     "open_failed": "Não foi possível abrir este recurso guardado. Verifique a ligação e tente novamente.",
-    "resource_incomplete": "Este recurso guardado está incompleto e não pôde ser aberto. O seu trabalho atual continua disponível."
+    "resource_incomplete": "Este recurso guardado está incompleto e não pôde ser aberto. O seu trabalho atual continua disponível.",
+    "all_languages": "Todas as línguas",
+    "filter_by_language_aria": "Filtrar recursos por língua",
+    "multilingual": "Multilingue",
+    "browse_community_catalog": "Catálogo da comunidade"
   },
   "input": {
     "empty_student_explore_open": "Abrir ferramentas de aprendizagem",
@@ -11723,7 +11789,15 @@
       "single_key_shortcuts": "Atalhos de tecla única",
       "single_key_shortcuts_sub": "Pressione ? para ativar ou desativar o Modo Ajuda. Desative esta opção se utiliza entrada por voz ou se pressiona teclas por engano com frequência. O botão do Modo Ajuda na barra de ferramentas continua a funcionar.",
       "syllables": "Separação silábica (a·b·c)",
-      "syllables_sub": "Divide palavras polissílabas offline (não precisa de IA)"
+      "syllables_sub": "Divide palavras polissílabas offline (não precisa de IA)",
+      "highlight_auto": "Padrão do tema",
+      "highlight_blue": "Azul",
+      "highlight_green": "Verde",
+      "highlight_pink": "Rosa",
+      "highlight_underline": "Apenas sublinhado",
+      "highlight_yellow": "Amarelo",
+      "read_aloud_highlight": "Destaque da leitura em voz alta",
+      "read_aloud_highlight_desc": "Cor da frase que está a ser lida em voz alta. Cada opção é ajustada para permanecer legível em todos os temas."
     },
     "reading_theme": "🎨 Tema de Leitura",
     "reading_theme_desc": "Cor de fundo e do texto para todas as visualizações de conteúdo",
@@ -13025,7 +13099,10 @@
       "available": "palavras disponíveis para jogos.",
       "matching_help": "pares: ligue palavras a significados ou imagens",
       "memory_help": "pares: lembre-se de palavras, imagens ou significados",
-      "pairs": "pares"
+      "pairs": "pares",
+      "fill_gap": "Preencher a lacuna",
+      "fill_gap_help": "Coloque cada palavra de volta numa frase da passagem",
+      "fill_gap_needs": "Precisa de pelo menos 3 palavras do glossário que apareçam na passagem"
     },
     "images": {
       "mulberry_unavailable": "A pesquisa do Mulberry não está disponível. Verifique a sua ligação e tente novamente.",
@@ -13371,7 +13448,36 @@
     "syllables_placeholder": "ex.: fo·tos·sín·te·se",
     "translation_cell_placeholder": "Palavra: significado",
     "words_to_find": "Palavras a descobrir",
-    "worksheet_match_part": "Letra correspondente"
+    "worksheet_match_part": "Letra correspondente",
+    "batch_images": {
+      "ai_blocked": "A geração de imagens por IA está indisponível neste momento.",
+      "ai_off": "A geração de imagens por IA está desligada. Ainda pode alterar cada imagem uma de cada vez.",
+      "apply_edit": "Aplicar a todas as imagens",
+      "confirm_edit": "Aplicar “{instruction}” a {count} imagens? Pode desfazer depois.",
+      "confirm_edit_yes": "Aplicar edição",
+      "confirm_label": "Confirmar imagens para todas as palavras",
+      "confirm_regenerate": "Substituir {count} imagens por novas imagens de IA no estilo atual? Pode desfazer depois.",
+      "confirm_regenerate_yes": "Substituir imagens",
+      "custom_label": "Ou descreva uma alteração para todas as imagens",
+      "default_style": "padrão da aplicação",
+      "edit_all": "Editar todas as imagens ({count})",
+      "failed_words": "Não foi possível terminar: {words}.",
+      "fill": "Completar imagens em falta ({count})",
+      "include_chosen": "Incluir imagens que carreguei ou escolhi",
+      "nothing": "Nenhuma palavra precisa desta alteração.",
+      "progress": "A trabalhar nas imagens: {done} de {total}",
+      "regenerate": "Regenerar imagens de IA ({count})",
+      "remove_words": "Retirar palavras",
+      "stopping": "A parar depois das imagens em curso...",
+      "style_note": "Imagens novas e editadas usam o estilo de imagem atual: {style}",
+      "summary": "Imagens concluídas: {done} prontas, {failed} falhadas, {skipped} ignoradas.",
+      "summary_auth": "Parado: o serviço de imagens recusou a chave de IA. Verifique as Definições do motor de IA e tente novamente. {done} prontas, {stopped} sem alteração.",
+      "summary_stopped": "Parado. {done} prontas, {failed} falhadas, {stopped} sem alteração.",
+      "toggle": "Imagens para todas as palavras",
+      "undo": "Desfazer imagens para todas as palavras",
+      "undo_done": "Restauradas {count} imagens.",
+      "undo_partial": "Restauradas {count} imagens. {kept} mudaram desde o lote e foram mantidas."
+    }
   },
   "text_tools": {
     "click_to_add": "Clicar para adicionar para glossário",
@@ -13469,7 +13575,9 @@
     "status_checking": "Verificando pacote de idioma...",
     "status_generating": "Gerando tradução...",
     "status_translating_part": "Traduzindo parte {current} de {total}...",
-    "status_resuming": "Retomando tradução ({done}/{total})…"
+    "status_resuming": "Retomando tradução ({done}/{total})…",
+    "status_no_ai_custom": "Não existe pacote de língua pré-instalado para {lang} e a tradução por IA não está configurada.",
+    "status_pack_unreachable": "Não foi possível transferir o pacote de língua {lang} agora (a rede ou o filtro escolar bloqueou o servidor de idiomas). Verifique a sua ligação e tente novamente."
   },
   "languages": {
     "english": "Inglês",
@@ -15221,7 +15329,11 @@
     "word_parts_unavailable": "As partes da palavra não estão disponíveis. Você ainda pode ouvir a palavra.",
     "word_recording": "Ouvir gravação",
     "word_sounds": "Sons das palavras",
-    "your_reading": "A sua leitura"
+    "your_reading": "A sua leitura",
+    "paragraph_spotlight": "Foco no parágrafo",
+    "paragraph_spotlight_hint": "Atenua os outros parágrafos para que um permaneça bem claro",
+    "teacher_group_edit": "Editar e ajustar texto",
+    "teacher_group_prepare": "Rever e preparar para os alunos"
   },
   "quiz": {
     "live_student": {
@@ -18637,7 +18749,47 @@
     "generate_and_send_button": "Gerar & Enviar para turma",
     "visual_aid_alt": "Apoio visual",
     "reaction_prompt": "Como você se sente em relação a isso?",
-    "response_sent_confirmation": "Resposta enviada ✓"
+    "response_sent_confirmation": "Resposta enviada ✓",
+    "message_panel": {
+      "autoplay_blocked": "O seu professor enviou esta mensagem para ser lida em voz alta. O navegador precisa de um toque para reproduzir o som.",
+      "play_message": "Reproduzir mensagem",
+      "teacher_image_alt": "Imagem do seu professor"
+    },
+    "send_panel": {
+      "ai_image_attached": "Imagem de IA anexada",
+      "autoplay_desc": "Lê a mensagem em voz alta nos dispositivos dos alunos mal ela chega, e também neste dispositivo. Se um navegador bloquear o som, os alunos recebem um botão Reproduzir mensagem.",
+      "char_count": "{count} caracteres",
+      "choose_settings": "Escolher língua e nível para esta mensagem",
+      "clear_confirm": "Sim, limpar histórico",
+      "clear_confirm_question": "Limpar todas as {count} mensagens?",
+      "delivery_failed_title": "Mensagem gerada, mas NÃO enviada aos alunos.",
+      "delivery_failed_toast": "Mensagem-ponte gerada, mas NÃO enviada aos alunos.",
+      "delivery_local": "Não há nenhuma sessão em direto a decorrer, pelo que é apresentada apenas aqui.",
+      "delivery_sent": "Enviada para a sessão em direto.",
+      "f2f_button": "Conversa presencial",
+      "f2f_button_desc": "Converse com alguém em duas línguas, com tradução em direto e leitura em voz alta. Abre abaixo.",
+      "generated": "✅ Mensagem-ponte gerada.",
+      "group_settings_note": "Cada grupo usa a sua própria língua e nível de leitura.",
+      "history_cleared_count": "Foram apagadas {count} mensagens do histórico.",
+      "history_restored": "Histórico restaurado",
+      "how_it_works_desc": "Numa sessão em direto, o dispositivo de cada aluno cria a sua própria versão da sua mensagem. Com \"Usar as definições de cada grupo\", cada dispositivo utiliza a língua e o nível de leitura do seu grupo. Com \"Escolher língua e nível\", todos os dispositivos usam a sua escolha.",
+      "image_dropped": "A sua imagem era grande demais para ser enviada, por isso os alunos recebem a mensagem sem ela.",
+      "message_history": "Histórico de mensagens ({count})",
+      "no_groups_note": "Não há grupos definidos, pelo que todos os alunos recebem a língua e o nível de leitura escolhidos abaixo.",
+      "override_hint": "Cada grupo selecionado recebe {lang}, {grade}",
+      "preview_uses_group": "A sua pré-visualização aqui utiliza as definições de {group} ({lang}, {grade}).",
+      "reason_gate": "A proteção de privacidade para sessões em direto não carregou, pelo que nada foi enviado aos alunos. Recarregue a página e tente novamente.",
+      "reason_refused": "A proteção de privacidade bloqueou esta mensagem, pelo que nada foi enviado aos alunos.",
+      "reason_write": "Não foi possível atualizar a sessão em direto. Verifique a sua ligação à internet e tente novamente.",
+      "retry_send": "Reenviar mensagem",
+      "retrying": "A reenviar...",
+      "selected_group": "o grupo selecionado",
+      "set_by_group": "(definido por cada grupo)",
+      "settings_source_legend": "Língua e nível de leitura",
+      "undo": "Desfazer",
+      "use_group_settings": "Usar as definições de cada grupo",
+      "view_message": "Ver mensagem"
+    }
   },
   "lesson_headers": {
     "teacher": {
@@ -18767,7 +18919,8 @@
     "framework_aria": "Referencial de padrões",
     "grade_aria": "Ano/ano",
     "results_count": "{count} padrões encontrados",
-    "searching": "A pesquisar padrões…"
+    "searching": "A pesquisar padrões…",
+    "mode_label": "Modo de selecção"
   },
   "export_menu": {
     "label": "Descarregar como...",
@@ -19498,7 +19651,8 @@
     "workspace": {
       "panel_guide": "Escolha duas figuras para comparar perspetivas, faça uma pergunta a ambas e explore onde suas ideias diferem.",
       "single_guide": "Escolha uma figura para explorar suas ideias e fazer perguntas de acompanhamento."
-    }
+    },
+    "sidebar_mode_label": "Modo de resposta de entrevista"
   },
   "session": {
     "start": "Ensinar ao Vivo",
@@ -19972,7 +20126,45 @@
     "retry_preparation": "Tentar preparação novamente",
     "retry_sentence": "Tentar esta frase novamente",
     "start_over": "Recomeçar",
-    "teacher_recording": "Gravação do professor"
+    "teacher_recording": "Gravação do professor",
+    "anchor_color": "Cor de âncora",
+    "appearance": "Definições de leitura",
+    "audio_read_along": "Leitura acompanhada por áudio",
+    "audio_read_along_desc": "Leitor de áudio em ecrã inteiro com destaque sincronizado por palavra",
+    "back_to_text": "Voltar ao texto",
+    "cinematic_crawl": "Teleponto",
+    "focus_color_group": "Cor das letras de âncora",
+    "focus_mode": "Ritmo de palavras",
+    "focus_mode_title": "Ritmo de palavras — RSVP de 1 palavra ou blocos de 2 a 6 palavras com apoio a negrito",
+    "focus_reader": "Leitura acompanhada por áudio",
+    "focus_reader_title": "Leitura acompanhada por áudio — leitor em ecrã inteiro com acompanhamento visual por frase",
+    "hear_my_reading": "Ouvir a minha gravação",
+    "hear_my_take": "Ouvir a minha gravação",
+    "keep_read_along_open": "Manter Leitura acompanhada por áudio aberta",
+    "listen": "Escutar",
+    "mode_full_page": "Página completa",
+    "mode_full_page_desc": "Ler toda a passagem com apoios de vocabulário e gramática",
+    "pictures_on_tap": "Imagem ao tocar",
+    "pictures_on_tap_title": "Mostrar uma imagem offline ao tocar numa palavra (sem IA)",
+    "practice_sentence": "Praticar esta frase",
+    "read_along": "Sincronizar áudio",
+    "reading_mode": "Modo de leitura",
+    "record_reading": "Praticar esta frase",
+    "recording_close_unsaved": "Guarde ou descarte esta gravação antes de fechar a Leitura acompanhada por áudio.",
+    "recording_no_take_close": "Não havia nenhuma gravação disponível para guardar. Reveja a mensagem da gravação e depois feche a Leitura acompanhada por áudio.",
+    "reveal_style": "Estilo de apresentação",
+    "sentence_stepper": "Frase a frase",
+    "sentence_stepper_desc": "Avançar uma frase de cada vez com os apoios de vocabulário e gramática ativos",
+    "sounds": "Sons das palavras",
+    "sync_audio": "Sincronizar áudio",
+    "tap_phonics": "Toque numa palavra para ouvir sílabas e sons",
+    "teleprompter": "Teleponto",
+    "teleprompter_desc": "Deslocação suave para cima (plana ou com inclinação 3D)",
+    "word_grammar": "Palavras e gramática",
+    "word_meaning": "Significado das palavras",
+    "word_pacer": "Ritmo de palavras",
+    "word_pacer_desc": "RSVP de 1 palavra ou blocos biónicos de 2 a 6 palavras",
+    "word_sounds": "Sons das palavras"
   },
   "timer": {
     "title": "Temporizador",
@@ -23181,7 +23373,8 @@
     "allow_student_byok_ai_adults": "Permitir que alunos adultos (18+) conectem seu próprio fornecedor de IA",
     "allow_student_byok_ai_adults_desc": "Ligações de QR e Caixa de Correio da Turma ficam sem IA por predefinição. Os termos da API do Google Gemini exigem que os utilizadores tenham 18 anos ou mais, e outros fornecedores definem suas próprias condições para menores, por isso o AlloFlow limita isso à educação de adultos e turmas universitárias. Os alunos precisam verificar a sua própria chave apenas para a sessão; sua chave de API nunca é partilhada.",
     "student_byok_adults_confirmed": "Confirmo que todos os alunos usando este projeto têm 18 anos ou mais",
-    "student_byok_adults_confirmed_desc": "Obrigatório. Até que isto seja marcado, as ligações para alunos ficam sem IA."
+    "student_byok_adults_confirmed_desc": "Obrigatório. Até que isto seja marcado, as ligações para alunos ficam sem IA.",
+    "permissions_paused_hint": "Todos os controlos de Aventura dos alunos estão bloqueados. As suas escolhas individuais mantêm-se se desbloquear mais tarde."
   },
   "bot": {
     "mood_idle": "Sou o Allo! Precisa de ajuda?",
@@ -25385,7 +25578,6 @@
       "build_rectangular_prisms_with_unit_cubes": "Constrói prismas retangulares com cubos unitários. Roda, amplia e explora as camadas.",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "Explora placas tectónicas, sismos, vulcões e deriva continental.",
       "measure_and_construct_angles_classify_acute": "Mede e constrói ângulos. Classifica agudos, retos, obtusos e côncavos.",
-      "trace_the_transformation_of_igneous_sedimentary": "Acompanha a transformação das rochas ígneas, sedimentares e metamórficas.",
       "microscope_mode_observe_control_and_quiz": "Modo microscópio: observa, controla e responde sobre organismos vivos. Ganha XP!",
       "build_3d_shapes_measure_properties_and": "Constrói sólidos 3D, mede propriedades e exporta ficheiros STL para impressão 3D.",
       "fly_through_a_3d_milky_way": "Voa por uma Via Láctea em 3D. Descobre tipos de estrelas, nebulosas e buracos negros.",
@@ -28763,7 +28955,8 @@
     },
     "vision_model_aria": "Modelo de IA para visão",
     "vision_model_hint": "(análise de imagens / OCR)",
-    "vision_model_label": "Modelo de visão"
+    "vision_model_label": "Modelo de visão",
+    "personal_key_notice": "A sua chave é para uso pessoal. Os alunos devem utilizar a IA através do Gemini da escola, com a autorização da direção escolar."
   },
   "diff_view": {
     "title": "PDF-Fonte ↔ HTML Remediado · Diferenças",
@@ -31217,7 +31410,15 @@
     "sr_line_sight_words_g1": "Palavras frequentes normalmente ensinadas no 1º ano.",
     "sr_line_sight_words_g2_3": "Palavras frequentes normalmente ensinadas no 2º e 3º anos.",
     "sr_line_subitize_dots": "Pontos num padrão. O aluno diz quantos há sem contar um por um.",
-    "sr_line_vowel_teams_r": "Vogais que trabalham juntas, como ee e oa, e vogais com r, como ar."
+    "sr_line_vowel_teams_r": "Vogais que trabalham juntas, como ee e oa, e vogais com r, como ar.",
+    "history_title": "⏱️ Fluência matemática · {grade}",
+    "open_aria": "Abrir Fluência matemática na vista principal",
+    "open_button": "⏱️ Abrir Fluência matemática (vista completa)",
+    "opened_toast": "⏱️ Fluência matemática aberta na vista principal",
+    "saved_note": "Guardado no histórico para que alunos e professores possam voltar a abrir na área de trabalho principal.",
+    "sidebar_description": "Provas cronometradas CBM de cálculo básico, prática de precisão sem tempo e revisão de domínio na área de trabalho completa.",
+    "tagline": "Fluência de cálculo e provas CBM",
+    "title": "Fluência matemática"
   },
   "lingua": {
     "dialogue_issue_no_way_out": "Os estudantes ficam presos em um ciclo sem chegar a um final.",
@@ -32433,7 +32634,12 @@
     "output_use_app": "Usar a língua da aplicação ({language})",
     "remove_added_language": "Remover {language} das línguas adicionadas",
     "remove_app_added_language_hint": "Remova esta língua adicionada; ela continua disponível como língua da aplicação.",
-    "translations_all_hint": "Aplica-se a cada língua de saída. Línguas iguais não criam uma segunda versão."
+    "translations_all_hint": "Aplica-se a cada língua de saída. Línguas iguais não criam uma segunda versão.",
+    "emojis_off_short": "Sem emojis",
+    "emojis_on_short": "Com emojis",
+    "grades_short": "classes",
+    "summary_selected": "seleccionados",
+    "tone_short": "tom"
   },
   "storage": {
     "preset_automatic": "Automático",
@@ -33426,7 +33632,8 @@
     "solo_xp": "XP da aventura",
     "solo_yes": "Sim",
     "solo_your_explanation": "A sua explicação",
-    "source_questions_required": "O Concept Quest precisa de pelo menos uma pergunta de escolha múltipla com chave de respostas válida."
+    "source_questions_required": "O Concept Quest precisa de pelo menos uma pergunta de escolha múltipla com chave de respostas válida.",
+    "solo_no": "Não"
   },
   "share_collect": {
     "about_survey_label": "Sobre este inquérito (opcional, mostrado aos participantes)",
@@ -36893,7 +37100,9 @@
     "loading_tools_left": "{n} restantes",
     "connect_self_test": "Ligar e testar",
     "end_failed": "A aula foi encerrada neste dispositivo, mas a caixa de correio não confirmou. Reabra o painel ao vivo e encerre novamente ou use \"Fechar todas as sessões\".",
-    "testing_connection": "A testar…"
+    "testing_connection": "A testar…",
+    "auto_token_note": "É inserido automaticamente um token privado de administrador no script copiado e pré-preenchido abaixo.",
+    "optional_it_setup": "Opcional para a informática escolar: limitar permissões do Drive (appsscript.json) ou configuração manual no editor"
   },
   "standards_finder": {
     "ambiguous_framework": "Múltiplas correspondências exatas. Escolha o referencial desejado.",
@@ -41512,7 +41721,17 @@
     "warn_attempt_view_only": "Esta tentativa concluída está disponível apenas na visualização atual porque o armazenamento privado do navegador está indisponível. Mantenha esta página aberta ou tente novamente.",
     "warn_history_clear_failed": "Não foi possível limpar o histórico privado do armazenamento do navegador. Nada foi ocultado nem informado como limpo.",
     "word_attempt": "tentativa",
-    "word_attempts": "tentativas"
+    "word_attempts": "tentativas",
+    "coach_hint_unavailable_note": "As pistas de IA não estão disponíveis nesta sessão. Use as perguntas de apoio acima para orientar o seu rascunho.",
+    "common_cancel": "Cancelar",
+    "target_filter_aria": "Filtrar metas de memória",
+    "target_filter_clear": "Mostrar tudo",
+    "target_filter_empty": "Nenhuma meta de memória corresponde a \"{query}\".",
+    "target_filter_placeholder": "Filtrar metas de memória…",
+    "target_stepper_group": "Acesso rápido às metas de memória",
+    "target_worked": "Praticada ou personalizada",
+    "visual_remove_confirm": "Sim, remover",
+    "visual_remove_confirm_prompt": "Remover este apoio visual?"
   },
   "studio_response": {
     "conflict": "Alterações não guardadas precisam de revisão",
@@ -42851,7 +43070,26 @@
     "tier_tiny": "Mínimo",
     "tier_tiny_help": "Mais rápido. Um bom ponto de partida.",
     "title": "Configuração de voz",
-    "your_language": "O seu idioma"
+    "your_language": "O seu idioma",
+    "ui": {
+      "accept_gemini": "Aceitar Gemini",
+      "accepted_gemini": "✓ Gemini aceite",
+      "cancel": "Cancelar",
+      "copied": "✓ Copiado",
+      "copy": "Copiar",
+      "edit": "Editar",
+      "edited": "✓ Editado",
+      "edited_phrase": "Frase editada",
+      "gemini_audio": "Áudio Gemini:",
+      "include_my_recorded_voice_clips": "Incluir os meus excertos de voz gravados (",
+      "keep_whisper": "Manter Whisper",
+      "kept_whisper": "✓ Whisper mantido",
+      "local_whisper": "Whisper local:",
+      "mb_free": "MB livres",
+      "play_5s_clip": "Reproduzir excerto de 5 s",
+      "save_edit": "Guardar edição",
+      "stop_clip": "Parar excerto"
+    }
   },
   "storyforge_updates": {
     "ai_unavailable": "As ferramentas de IA estão indisponíveis. Você pode continuar a escrever e usar a autoavaliação.",
@@ -43435,7 +43673,8 @@
     "use_tool": "Usar ferramenta selecionada",
     "west": "Oeste",
     "why_it_worked": "Porque funcionou",
-    "your_latest_discoveries": "Recolhido: {items}"
+    "your_latest_discoveries": "Recolhido: {items}",
+    "object_action_result": "{name}: {message}"
   },
   "end_session": {
     "brief_counts": "{activities} atividades · {submissions} submissões · {revisions} revisões",
@@ -43480,5 +43719,150 @@
   "readinglib_use_page_cta": "Usar a página {n}",
   "readinglib_use_range_cta": "Usar as páginas {from}–{to}",
   "readinglib_use_source_btn": "Usar como texto de base",
-  "readinglib_use_source_multi_hint": "Escolhe todas as páginas, a página actual ou um intervalo para carregar no painel Fonte"
+  "readinglib_use_source_multi_hint": "Escolhe todas as páginas, a página actual ou um intervalo para carregar no painel Fonte",
+  "brand_profile": {
+    "ui": {
+      "color_accent": "Destaque / ligações",
+      "color_bg": "Fundo da página",
+      "color_body": "Texto principal",
+      "color_card_bg": "Fundo do cartão",
+      "color_card_border": "Borda do cartão",
+      "color_heading": "Cabeçalho",
+      "current": "Atual",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia com serifa",
+      "font_inter": "Inter / sem serifa do sistema",
+      "font_monospace": "Monoespaçada",
+      "font_system_serif": "Serifa do sistema",
+      "font_verdana": "Verdana (alta legibilidade)",
+      "hex_value": "valor hexadecimal",
+      "low": "Baixo",
+      "preset_classic_navy": "Azul-marinho clássico",
+      "preset_forest_slate": "Ardósia floresta",
+      "preset_high_contrast_ink": "Tinta de alto contraste",
+      "preset_warm_heritage": "Herança quente",
+      "unnamed": "(sem nome)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "Auditoria de IA:",
+      "ai_glossary_review_is_unavailable_under": "A revisão do glossário por IA não está disponível segundo a política atual.",
+      "alternative_text": "Texto alternativo",
+      "analysis_could_not_be_completed": "Não foi possível concluir a análise.",
+      "and_were_skipped_the_exported_document": ") e foram ignorados. O documento exportado continua a abrir normalmente.",
+      "assessment_html_downloaded_without_answer_be": "HTML da avaliação descarregado sem dados do projeto que contenham respostas.",
+      "audio_could_not_be_generated_for": "Não foi possível gerar áudio para",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "A preparar o ficheiro do aluno e o pacote privado do professor...",
+      "cant_be_exported_as_static_documents": ") não podem ser exportados como documentos estáticos.",
+      "checks_passed": "verificações aprovadas",
+      "could_not_generate_inline_passage_audio": "Não foi possível gerar o áudio integrado do texto, pelo que esse controlo de reprodução foi retirado.",
+      "downloading_html": "A descarregar HTML…",
+      "edit": "Editar",
+      "edit_image_alternative_text": "Editar texto alternativo da imagem",
+      "editable_project_backup_download": "Descarregar cópia de segurança editável do projeto",
+      "export_came_back_empty_the_document": "A exportação veio vazia — o sistema do documento pode não estar pronto. Tente novamente.",
+      "export_downloaded_project_backup_is_ready": "Exportação descarregada. A cópia de segurança do projeto está pronta no botão no ecrã.",
+      "generating_and_compressing_selected_voice_au": "A gerar e comprimir o áudio na voz escolhida... isto pode levar um momento.",
+      "generating_read_aloud_audio_this_may": "A gerar o áudio de leitura em voz alta... isto pode levar um momento.",
+      "heads_up_the_downloadable_audio_is": "Atenção: o áudio descarregável não inclui as partes que não puderam ser narradas (o cartão de descarga mostra quantas).",
+      "html_downloaded_project_backup_is_ready": "HTML descarregado. A cópia de segurança do projeto está pronta no botão no ecrã.",
+      "html_export_downloaded": "Exportação HTML descarregada!",
+      "interactive_resource": "recurso interativo",
+      "new": "Novo",
+      "no_exportable_resources": "Sem recursos exportáveis —",
+      "no_readable_passage_text_was_found": "Não foi encontrado texto legível na passagem para leitura em voz alta.",
+      "no_reading_passages_in_this_document": "Não existem passagens de leitura neste documento para ler em voz alta — a exportar sem áudio.",
+      "no_resources_in_history_to_export": "Ainda não existem recursos no histórico para exportar.",
+      "of": "de",
+      "plain_full_document_narration_in_the": "Narração simples de todo o documento na voz selecionada.",
+      "private_teacher_materials_download": "Descarregar materiais privados do professor",
+      "screen_reader_style_narration_with_headings": "Narração em estilo de leitor de ecrã com cabeçalhos, listas, tabelas e indicações de imagem.",
+      "selected_voice_audio_is_not_available": "O áudio na voz selecionada não está disponível agora, pelo que a exportação será descarregada sem áudio.",
+      "sentences_the_others_play_normally": "frases; as outras tocam normalmente.",
+      "some_audio_versions_could_not_be": "Algumas versões de áudio não puderam ser geradas (",
+      "standard_narration": "Narração normal",
+      "structured_audio": "Áudio estruturado",
+      "student_file_ready_keep_the_separately": "Ficheiro do aluno pronto. Guarde em privado o ficheiro ou pacote PROFESSOR com nome separado — contém as respostas.",
+      "the_chosen_font_could_not_be": "O tipo de letra escolhido não pôde ser guardado dentro do ficheiro, pelo que só será mostrado quando a página for aberta online.",
+      "the_private_teacher_zip_could_not": "Não foi possível criar o ZIP privado do professor, pelo que o HTML do professor será descarregado em separado.",
+      "violation": "infração"
+    }
+  },
+  "generate": {
+    "ui": {
+      "glossary_terms_missing": "Algumas palavras guardadas do glossário faltam no texto novo."
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "Esquema acessível do grafo",
+    "outline_empty": "Sem nós para listar.",
+    "relationships": "Relações",
+    "relationships_empty": "Sem relações para listar.",
+    "source": "Fonte",
+    "source_none": "Não fornecida"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "Não foi possível abrir um recurso da turma. Tente novamente para o descarregar outra vez.",
+      "image_status_needs_a_mailbox_update": "O estado das imagens precisa de uma atualização da caixa de mensagens",
+      "image_status_unavailable": "Estado das imagens indisponível",
+      "images_awaiting_device": "Imagens: a aguardar dispositivo",
+      "images_loaded": "Imagens carregadas",
+      "images_loading": "A carregar imagens",
+      "images_no_recent_response": "Imagens: sem resposta recente",
+      "loading_class_images": "A carregar imagens da turma:",
+      "resending_images": "A reenviar imagens…",
+      "retry_images": "Tentar imagens novamente",
+      "retry_images_for": "Tentar imagens novamente para",
+      "retry_resource": "Tentar recurso novamente",
+      "student": "aluno"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "Apoios de sala de aula activos (nomes removidos): ",
+    "active_region_aria": "Apoios comportamentais activos na sala de aula",
+    "clear_btn": "Limpar apoios"
+  },
+  "lesson_map": {
+    "ai_needed": "Ligue um fornecedor de IA nas Definições para gerar este recurso.",
+    "apply_and_build": "Está óptimo — Aplicar e criar",
+    "apply_only": "Aplicar aos blocos (deixar-me ajustar primeiro)",
+    "bot_error": "O AlloBot não conseguiu aceder à IA neste momento. Pode clicar em qualquer bloco abaixo em vez disso.",
+    "bot_label": "Ou diga simplesmente ao AlloBot o que precisa (você revê e aprova cada bloco antes de qualquer acção ser executada):",
+    "bot_placeholder": "p. ex., «Leitura da 5.ª classe sobre o ciclo da água em inglês e português + cartões de vocabulário + verificação de 4 perguntas»",
+    "bot_plan": "Pré-visualizar plano",
+    "bot_retry": "O AlloBot ainda não conseguiu transformar isso num plano — tente indicar um tema, classe ou ferramenta.",
+    "bot_thinking": "A planificar…",
+    "branch_grab_desc": "Sem necessidade de texto — comece com uma lista de palavras para o Glossário, um questionário rápido, apoios ou matemática.",
+    "branch_grab_title": "Ferramenta única rápida",
+    "branch_lesson_desc": "Traga uma leitura, PDF, URL ou tema — depois crie leitura, vocabulário e verificações ligados.",
+    "branch_lesson_title": "Criar uma aula ligada",
+    "branch_packets_desc": "Cadernos de Sons das palavras, Fluência matemática, Labirinto de leitura ou digitalize resultados selados com QR dos alunos.",
+    "branch_packets_title": "Cadernos para casa e sem internet",
+    "choose_path": "Escolha como começar",
+    "dictate": "Ditar",
+    "dictate_goal": "Ditar",
+    "full_view_short": "Vista completa",
+    "gen_failed": "Ainda não foi possível gerar esse recurso. Por favor, tente novamente.",
+    "grab_enter_prompt": "Introduza primeiro uma lista de palavras ou um tema.",
+    "grab_heading": "Ferramenta única rápida (Pegar e usar)",
+    "grab_sub": "Comece directamente de uma lista de palavras ou de um tema — pode sempre ligar mais blocos depois na barra superior.",
+    "open_full": "Abrir área de trabalho completa",
+    "open_map": "Abrir Mapa da aula",
+    "packets_heading": "Cadernos de prática sem internet e para casa",
+    "packets_sub": "Sem contas de alunos nem IA necessária — prontos para imprimir, enviar para casa ou usar sem internet.",
+    "path_nav": "Passos do Mapa da aula",
+    "plan_applied": "Plano aplicado ao seu Mapa da aula — ajuste qualquer bloco ou crie quando estiver pronto.",
+    "step1_title": "Passo 1: Traga o seu material inicial",
+    "step2_title": "Passo 2: Ajuste rápido",
+    "step3_title": "Passo 3: Clique nos blocos para criar",
+    "step4_title": "Passo 4: Partilhe, imprima ou traduza",
+    "sub_family": "Escolha um passo de cada vez para apoiar a leitura e a prática em casa.",
+    "sub_independent": "Siga passos simples para adaptar uma leitura, aprender vocabulário ou testar-se.",
+    "sub_teacher": "Siga blocos organizados passo a passo, escolha uma ferramenta única ou deixe o AlloBot preparar o mapa por si.",
+    "switch_full": "Mudar para a área de trabalho completa",
+    "title": "Mapa da aula"
+  }
 }

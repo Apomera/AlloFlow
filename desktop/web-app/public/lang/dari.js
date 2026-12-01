@@ -2004,7 +2004,7 @@
         "strengths": {
           "time": "5-10 دقیقه",
           "next": "نقاط قوتی را که مثل خودت هستند انتخاب کن، بعد برای هرکدام یک لحظه واقعی از این سمستر پیدا کن که آن را نشان دهد.",
-          "purpose": "روی نقاط قوت و زمینه‌های رشد خود فکر کن، بدون اینکه نمره یا تشخیصی داده شود."
+          "purpose": "درباره توانایی‌ها و بخش‌های قابل رشد فکر کنید، بدون آنکه نمره یا تشخیص داده شود."
         },
         "viaStrengths": {
           "time": "8-15 دقیقه",
@@ -6739,7 +6739,9 @@
     "required_marker": "(ضروری)",
     "retry": "کوشش دوباره",
     "saving": "در حال ذخیره…",
-    "source_number": "منبع {number}"
+    "source_number": "منبع {number}",
+    "default": "پیش‌فرض",
+    "none": "هیچ‌کدام"
   },
   "header": {
     "accessible": "قابل دسترس",
@@ -6895,7 +6897,38 @@
     "syllables_scope": "در متون خواندنی، امتحانک‌ها، واژه‌نامه‌ها، رهنماهای مطالعه، درس‌ها، کتاب‌های کتابخانه و فعالیت‌ها اعمال می‌شود.",
     "voice_model_get": "دریافت صدا (۸۸ MB)",
     "voice_model_missing": "کوکورو (~۸۸MB) هنوز روی این دستگاه نیست. برای روخوانی با آن، صدا را دریافت کنید.",
-    "voice_model_saved": "کوکورو (~۸۸MB) روی این دستگاه ذخیره شده است. با شروع خواندن آغاز می‌شود."
+    "voice_model_saved": "کوکورو (~۸۸MB) روی این دستگاه ذخیره شده است. با شروع خواندن آغاز می‌شود.",
+    "engine_auto_stt_online": "خودکار (Whisper داخل دستگاه اگر دانلود شده باشد، ورنه گفتار مرورگر)",
+    "engine_browser_speech_online": "گفتار مرورگر (سرویس آنلاین)",
+    "engine_browser_voice_online": "صدای مرورگر (آنلاین)",
+    "engine_image_edits": "تغییرات",
+    "engine_image_edits_label": "تغییرات: {engine}",
+    "engine_image_flux_local": "FLUX (محلی)",
+    "engine_image_gemini_cloud": "Gemini (ابری)",
+    "engine_image_sana_local": "SANA-Sprint (محلی)",
+    "engine_image_sd_local": "SD-Turbo (محلی)",
+    "engine_images": "تصاویر",
+    "engine_images_off": "تصاویر خاموش",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "مایکروفون فعال است",
+    "engine_mic_listening_short": "در حال شنیدن",
+    "engine_overall_cloud": "از فضای ابری کار می‌گیرد",
+    "engine_overall_cloud_note": "حداقل یک موتور کار را به یک سرویس آنلاین می‌فرستد.",
+    "engine_overall_local": "همه در دستگاه",
+    "engine_overall_local_note": "هر موتور در همین دستگاه کار می‌کند.",
+    "engine_summary_title_images": "هوش مصنوعی: {ai} · صدا: {voice} · مایکروفون: {mic} · تصاویر: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "مرورگر / دستگاه",
+    "voice_download": "دانلود",
+    "voice_downloaded": "دانلود شد",
+    "voice_piper_group": "Piper · صداهای آفلاین",
+    "voice_piper_prefer": "ترجیح دادن Piper برای زبان‌های پشتیبانی‌شده",
+    "voice_piper_remove": "حذف صدای آفلاین {lang}",
+    "voice_preview": "پیش‌نمایش",
+    "voice_preview_named": "پیش‌نمایش {voice}",
+    "voice_preview_playing": "در حال پخش {voice}",
+    "voice_preview_unavailable": "پیش‌نمایش {voice} ممکن نشد.",
+    "engine_ai_not_setup": "هوش مصنوعی تنظیم نشده"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "سلام! من AlloBot هستم. هنگام کار کردنت نکته‌هایی را با تو شریک می‌کنم.",
@@ -7127,7 +7160,10 @@
     "teacher_full_link": "به جای آن فضای کار کامل را باز کنید",
     "teacher_guided_desc": "با راهنمایی گام‌به‌گام درس‌ها را بسازید و مطابق نیاز تغییر دهید.",
     "teacher_guided_link": "به جای آن حالت راهنمایی‌شده را باز کنید",
-    "teacher_return_full": "در فضای کار کامل خود درس‌ها را بسازید و مطابق نیاز تغییر دهید."
+    "teacher_return_full": "در فضای کار کامل خود درس‌ها را بسازید و مطابق نیاز تغییر دهید.",
+    "library_link": "درس‌های آماده",
+    "more_ways_label": "راه‌های دیگر برای شروع",
+    "packets_link": "فایل‌های تمرین سریع (بدون حساب)"
   },
   "welcome": {
     "load": "بارگذاری فایل درس",
@@ -7404,7 +7440,27 @@
     "chunk_progress": "بخش {current} از {total}",
     "audio_only_error": "در حال حاضر فقط فایل‌های صوتی (MP3، WAV و غیره) برای تبدیل متن قطعه‌ای پشتیبانی می‌شوند.",
     "starting": "در حال شروع...",
-    "engine_legend": "موتور تبدیل صدا به متن"
+    "engine_legend": "موتور تبدیل صدا به متن",
+    "ui": {
+      "first_time_download_notice": "اطلاعیه دانلود بار اول:",
+      "gemini_audio": "Gemini Audio:",
+      "gemini_audio_cloud_optional": "Gemini Audio (ابری · اختیاری)",
+      "iphone_ipad_canvas_notice": "اطلاعیه iPhone/iPad Canvas:",
+      "local_whisper": "Whisper محلی:",
+      "local_whisper_default_private_offline": "Whisper محلی (پیش‌فرض · خصوصی و آفلاین)",
+      "local_whisper_is_not_cached_on": "Whisper محلی هنوز در حافظه این دستگاه ذخیره نشده است. با شروع کار، مدل گفتار داخل دستگاه یک بار دانلود می‌شود (~39–73 MB، ~1–2 دقیقه) و بعد برای ثبت‌های آینده آفلاین نگه داشته می‌شود. صدای شما در همین دستگاه می‌ماند.",
+      "local_whisper_is_paused_inside_gemini": "Whisper محلی در داخل Gemini Canvas متوقف شده تا صفحه دوباره بارگیری نشود. اینجا از Gemini Audio استفاده کنید یا AlloFlow را در مرورگر کمپیوتر باز کنید.",
+      "no_model_download_stronger_on_domain": "بدون دانلود مدل؛ قوی‌تر در لغات مسلکی، نام‌های خاص، لهجه‌ها، صنف‌های پرسروصدا و نقطه‌گذاری.",
+      "no_model_download_stronger_on_technical": "بدون دانلود مدل؛ قوی‌تر در اصطلاحات تخنیکی، لهجه‌ها و صداهای پرسروصدای چند گوینده. بخش‌های صوتی ۴ دقیقه‌ای را به Gemini می‌فرستد.",
+      "private_audio_never_leaves_your_device": "خصوصی (صدا هرگز از دستگاه شما بیرون نمی‌رود)، پس از یک بار دانلود آفلاین کار می‌کند، سهمیه API مصرف نمی‌کند و ثبت‌های طولانی و کلمه‌به‌کلمه را به‌خوبی پردازش می‌کند.",
+      "runs_on_your_device_audio_never": "در دستگاه شما کار می‌کند؛ صدا هرگز از دستگاه شما بیرون نمی‌رود و کلید API ضرورت ندارد.",
+      "strengths_of_local_whisper_vs_gemini": "برتری‌های Whisper محلی در برابر Gemini — و چرا از هر دو استفاده کنیم",
+      "transcribe_privately_with_local_whisper_firs": "اول با Whisper محلی به‌شکل خصوصی به متن تبدیل کنید، بعد به خواست خود در استودیو املا آن را با Gemini در برابر صدا چک کنید تا فقط تفاوت‌های مهم کلمه‌ها (هم‌آواها، نام‌ها یا اصطلاحات تخنیکی) با پخش دوباره محلی ۵ ثانیه‌ای نشانی شوند.",
+      "transcription_progress": "پیشرفت تبدیل صدا به متن",
+      "unavailable_right_now_requires_a_configured": "فعلاً در دسترس نیست (به کلید API تنظیم‌شده Gemini با صدای هوش مصنوعی فعال ضرورت دارد).",
+      "untitled_media_file": "فایل رسانه‌ای بی‌عنوان",
+      "why_use_both_cross_triangulation": "چرا از هر دو استفاده کنیم (مقایسه دوطرفه):"
+    }
   },
   "formatting": {
     "bold": "پررنگ (**متن**)",
@@ -8898,7 +8954,15 @@
       "single_key_shortcuts": "میانبرهای تک‌کلیدی",
       "single_key_shortcuts_sub": "برای روشن یا خاموش کردن حالت راهنما، ? را فشار دهید. اگر از ورودی صوتی استفاده می‌کنید یا اکثراً کلیدها را تصادفی فشار می‌دهید، این گزینه را خاموش کنید. دکمهٔ حالت راهنما در نوار ابزار هنوز هم کار می‌کند.",
       "syllables": "جداسازی هجاها (ا·ب·پ)",
-      "syllables_sub": "کلمات چندهجایی را به شکل آفلاین جدا می‌کند (بدون نیاز به هوش مصنوعی)"
+      "syllables_sub": "کلمات چندهجایی را به شکل آفلاین جدا می‌کند (بدون نیاز به هوش مصنوعی)",
+      "highlight_auto": "پیش‌فرض پوسته",
+      "highlight_blue": "آبی",
+      "highlight_green": "سبز",
+      "highlight_pink": "گلابی",
+      "highlight_underline": "فقط خط زیرین",
+      "highlight_yellow": "زرد",
+      "read_aloud_highlight": "رنگ برجسته روخوانی",
+      "read_aloud_highlight_desc": "رنگ جمله‌ای که با صدای بلند خوانده می‌شود. هر انتخاب طوری عیار می‌شود که در هر پوسته به‌آسانی خوانده شود."
     },
     "reading_theme": "🎨 انجام شد خواندن",
     "reading_theme_desc": "رنگ پس‌زمینه و متن برای همه نماهای محتوا",
@@ -8944,7 +9008,8 @@
     "allow_student_byok_ai_adults": "اجازه به شاگردان بزرگسال (۱۸+) برای وصل کردن ارائه‌دهنده هوش مصنوعی خودشان",
     "allow_student_byok_ai_adults_desc": "لینک‌های QR و صندوق پستی صنف به صورت پیش‌فرض بدون هوش مصنوعی هستند. شرایط Google Gemini API ایجاب می‌کند کاربران ۱۸ سال یا بزرگ‌تر باشند و سایر ارائه‌دهندگان شرایط خود را برای خردسالان دارند، بنابراین AlloFlow این گزینه را به آموزش بزرگسالان و صنف‌های پوهنتونی محدود می‌کند. شاگردان باید کلید ویژه همین جلسه خود را تایید کنند؛ کلید API شما هرگز شریک نمی‌شود.",
     "student_byok_adults_confirmed": "تایید می‌کنم هر شاگردی که از این پروژه استفاده می‌کند ۱۸ سال یا بزرگ‌تر است",
-    "student_byok_adults_confirmed_desc": "الزامی. تا زمانی که این گزینه تیک نخورد، لینک‌های شاگردان بدون هوش مصنوعی می‌مانند."
+    "student_byok_adults_confirmed_desc": "الزامی. تا زمانی که این گزینه تیک نخورد، لینک‌های شاگردان بدون هوش مصنوعی می‌مانند.",
+    "permissions_paused_hint": "تمام کنترول‌های ماجراجویی شاگردان قفل هستند. اگر بعداً قفل را باز کنید، انتخاب‌های جداگانه شما حفظ می‌شوند."
   },
   "ai_backend": {
     "title": "تنظیمات پشتیبان AI",
@@ -9118,7 +9183,8 @@
     },
     "vision_model_aria": "مدل بینایی هوش مصنوعی",
     "vision_model_hint": "(تحلیل تصویر / OCR)",
-    "vision_model_label": "مدل بینایی"
+    "vision_model_label": "مدل بینایی",
+    "personal_key_notice": "کلید شما فقط برای استفاده شخصی خودتان است. شاگردان باید به تأیید ریاست معارف منطقه شما، از طریق حساب Gemini مکتب از هوش مصنوعی استفاده کنند."
   },
   "profiles": {
     "title": "پروفایل‌های شاگرد",
@@ -9656,7 +9722,9 @@
     "status_checking": "در حال بررسی بسته زبان...",
     "status_generating": "در حال ایجاد ترجمه...",
     "status_translating_part": "در حال ترجمه بخش {current} از {total}...",
-    "status_resuming": "استئناف ترجمه ({done}/{total})…"
+    "status_resuming": "استئناف ترجمه ({done}/{total})…",
+    "status_no_ai_custom": "بسته زبان آماده برای {lang} موجود نیست و ترجمه با هوش مصنوعی تنظیم نشده است.",
+    "status_pack_unreachable": "بسته زبان {lang} فعلاً دانلود نشد (شبکه یا فیلتر مکتب سرور زبان را مسدود کرده است). اتصال خود را بررسی کنید و دوباره کوشش کنید."
   },
   "languages": {
     "english": "انگلیسی",
@@ -9695,7 +9763,12 @@
     "companion_on": "شامل ساختن نسخه دوم به زبان {language}.",
     "glossary_hint": "واژه‌نامه‌های جدید اصطلاحات و تعریف‌های خود را ترجمه می‌کنند. واژه‌نامه‌های قدیمی‌تر انگلیسی ستون‌های ترجمه می‌افزایند.",
     "no_resources": "هیچ منبع واجدشرایطی برای ترجمه وجود ندارد.",
-    "scope_hint": "نسخه‌های اصلی حفظ می‌شوند. ترجمه دسته‌ای از نسخه‌های ترجمه‌شده موجود می‌گذرد."
+    "scope_hint": "نسخه‌های اصلی حفظ می‌شوند. ترجمه دسته‌ای از نسخه‌های ترجمه‌شده موجود می‌گذرد.",
+    "failed_resources": "منابعی که ترجمه شده نتوانستند",
+    "result_summary": "{count} از {total} منبع به {language} ترجمه شد",
+    "retry_failed": "دوباره کوشش ناکام‌ها ({count})",
+    "running": "در حال ترجمه به {language}…",
+    "source_unavailable": "منبع در دسترس نیست"
   },
   "toasts": {
     "copied": "متن در کلیپ‌بورد کاپی شد!",
@@ -10860,7 +10933,8 @@
     "workbench_stale": "سند هنگام کار میز کار تغییر کرد، بنابراین نتیجه کهنه آن کنار گذاشته شد.",
     "workspace_erased_other_tab": "این فضای کاری ذخیره‌شده در تب دیگری پاک شد. صفحه فعلی شما باز می‌ماند اما دیگر ذخیره نمی‌شود.",
     "workspace_saved_without_large_media": "فضای کاری به صورت تاریخچه و تنظیمات ذخیره شد؛ رسانه‌های بزرگ یا پیش‌نویس سندساز در این دستگاه جا نگرفت.",
-    "writing_block_gone": "آن بخش دیگر در پیش‌نمایش نیست — بررسی را دوباره اجرا کنید."
+    "writing_block_gone": "آن بخش دیگر در پیش‌نمایش نیست — بررسی را دوباره اجرا کنید.",
+    "mailbox_script_copied_with_key": "کاپی شد! توکن خصوصی مدیر شما در اسکریپت جا داده شده و در زیر از پیش پر شده است."
   },
   "process": {
     "source_missing": "لطفاً تقدیمی متن منبع یالًا.",
@@ -12251,7 +12325,11 @@
     "word_parts_unavailable": "بخش‌های کلمه در دسترس نیستند. همچنان می‌توانید به کلمه گوش دهید.",
     "word_recording": "شنیدن صدای ثبت‌شده",
     "word_sounds": "صداهای کلمه",
-    "your_reading": "خوانش شما"
+    "your_reading": "خوانش شما",
+    "paragraph_spotlight": "تمرکز روی پاراگراف",
+    "paragraph_spotlight_hint": "پاراگراف‌های دیگر را کمرنگ می‌کند تا یک پاراگراف واضح بماند",
+    "teacher_group_edit": "تصحیح و عیار کردن متن",
+    "teacher_group_prepare": "مرور و آماده کردن برای شاگردان"
   },
   "outline": {
     "title": "ازظِّم بصری",
@@ -12858,7 +12936,10 @@
       "available": "لغت در دسترس برای بازی‌ها.",
       "matching_help": "جفت‌ها: لغات را به معانی یا تصاویر وصل کنید",
       "memory_help": "جفت‌ها: لغات، تصاویر یا معانی را به یاد بیاورید",
-      "pairs": "جفت"
+      "pairs": "جفت",
+      "fill_gap": "جای خالی را پر کن",
+      "fill_gap_help": "هر لغت را دوباره در جمله خودش از متن بگذار",
+      "fill_gap_needs": "حداقل به ۳ لغت فرهنگ لغات ضرورت دارد که در متن آمده باشند"
     },
     "images": {
       "mulberry_unavailable": "جستجوی Mulberry موجود نیست. اتصال خود را بررسی کنید و دوباره کوشش کنید.",
@@ -13204,7 +13285,36 @@
     "syllables_placeholder": "مثلاً pho·to·syn·the·sis",
     "translation_cell_placeholder": "واژه: معنا",
     "words_to_find": "واژه‌هایی که باید بیابید",
-    "worksheet_match_part": "حرف مطابق"
+    "worksheet_match_part": "حرف مطابق",
+    "batch_images": {
+      "ai_blocked": "ساختن تصویر با هوش مصنوعی فعلاً در دسترس نیست.",
+      "ai_off": "ساختن تصویر با هوش مصنوعی خاموش است. هنوز می‌توانید هر تصویر را یکی‌یکی تغییر دهید.",
+      "apply_edit": "تطبیق روی همه تصاویر",
+      "confirm_edit": "«{instruction}» روی {count} تصویر تطبیق شود؟ بعداً می‌توانید آن را پس بگیرید.",
+      "confirm_edit_yes": "تطبیق تغییر",
+      "confirm_label": "تأیید تصاویر برای همه لغت‌ها",
+      "confirm_regenerate": "{count} تصویر با تصاویر جدید هوش مصنوعی در سبک فعلی عوض شوند؟ بعداً می‌توانید آن را پس بگیرید.",
+      "confirm_regenerate_yes": "تبدیل کردن تصاویر",
+      "custom_label": "یا یک تغییر برای هر تصویر توضیح دهید",
+      "default_style": "پیش‌فرض برنامه",
+      "edit_all": "تصحیح همه تصاویر ({count})",
+      "failed_words": "تکمیل نشد: {words}.",
+      "fill": "پر کردن تصاویر کمبود ({count})",
+      "include_chosen": "شامل تصاویری که خودم آپلود یا انتخاب کرده‌ام",
+      "nothing": "هیچ لغتی به این تغییر ضرورت ندارد.",
+      "progress": "کار روی تصاویر: {done} از {total}",
+      "regenerate": "ساختن دوباره تصاویر هوش مصنوعی ({count})",
+      "remove_words": "حذف لغت‌ها",
+      "stopping": "توقف بعد از تصاویری که در حال کار است...",
+      "style_note": "تصاویر نو و تصحیح‌شده از سبک تصویر فعلی استفاده می‌کنند: {style}",
+      "summary": "تصاویر تکمیل شد: {done} انجام شد، {failed} ناکام، {skipped} تیر شد.",
+      "summary_auth": "متوقف شد: سرویس تصویر کلید هوش مصنوعی را رد کرد. تنظیمات موتور هوش مصنوعی را چک کنید و دوباره کوشش کنید. {done} انجام شد، {stopped} بدون تغییر ماند.",
+      "summary_stopped": "متوقف شد. {done} انجام شد، {failed} ناکام، {stopped} بدون تغییر ماند.",
+      "toggle": "تصاویر برای همه لغت‌ها",
+      "undo": "برگشت دادن تصاویر همه لغت‌ها",
+      "undo_done": "{count} تصویر دوباره برگردانده شد.",
+      "undo_partial": "{count} تصویر دوباره برگردانده شد. {kept} تصویر که بعد از کار دسته‌جمعی تغییر کرده بود حفظ شد."
+    }
   },
   "lesson_plan": {
     "toast_drafting_plan": "در حال تهیه پلان درس...",
@@ -14363,7 +14473,8 @@
     "framework_aria": "چوکات معیارها",
     "grade_aria": "سطح صنفی",
     "results_count": "{count} معیار یافت شد",
-    "searching": "در حال جستجوی معیارها…"
+    "searching": "در حال جستجوی معیارها…",
+    "mode_label": "حالت انتخاب"
   },
   "dashboard": {
     "title": "پنل ارزیابی بالم",
@@ -15131,7 +15242,47 @@
     "generate_and_send_button": "ایجاد وإرسال به صنف",
     "visual_aid_alt": "وسیله بصری",
     "reaction_prompt": "ما شعورک حیال این؟",
-    "response_sent_confirmation": "پاسخ فرستاده شد ✓"
+    "response_sent_confirmation": "پاسخ فرستاده شد ✓",
+    "message_panel": {
+      "autoplay_blocked": "معلمت این پیام را فرستاده تا با صدای بلند خوانده شود. مرورگرت برای پخش صدا به یک ضربه ضرورت دارد.",
+      "play_message": "پخش پیام",
+      "teacher_image_alt": "تصویر از معلم شما"
+    },
+    "send_panel": {
+      "ai_image_attached": "تصویر هوش مصنوعی ضمیمه شد",
+      "autoplay_desc": "پیام را به‌محض رسیدن روی دستگاه‌های شاگردان و همین‌طور روی این دستگاه با صدای بلند می‌خواند. اگر مرورگر صدا را بند کند، برای شاگردان دکمه «پخش پیام» ظاهر می‌شود.",
+      "char_count": "{count} حرف",
+      "choose_settings": "انتخاب زبان و سویه برای این پیام",
+      "clear_confirm": "بلی، سابقه پاک شود",
+      "clear_confirm_question": "همه {count} پیام پاک شوند؟",
+      "delivery_failed_title": "پیام ساخته شد، اما به شاگردان فرستاده نشد.",
+      "delivery_failed_toast": "پیام Bridge ساخته شد، اما به شاگردان فرستاده نشد.",
+      "delivery_local": "هیچ جلسه زنده جریان ندارد، پس تنها در اینجا نشان داده می‌شود.",
+      "delivery_sent": "به جلسه زنده فرستاده شد.",
+      "f2f_button": "گفت‌وگوی روبه‌رو",
+      "f2f_button_desc": "با ترجمه زنده و خواندن با صدای بلند به دو زبان با کسی گپ بزنید. در پایین باز می‌شود.",
+      "generated": "✅ پیام Bridge ساخته شد.",
+      "group_settings_note": "هر گروپ از زبان و سویه خواندن خودش استفاده می‌کند.",
+      "history_cleared_count": "{count} پیام از سابقه پاک شد.",
+      "history_restored": "سابقه دوباره برگردانده شد",
+      "how_it_works_desc": "در یک جلسه زنده، دستگاه هر شاگرد نسخه خودش را از پیام شما می‌سازد. با گزینه «استفاده از تنظیمات هر گروپ»، هر دستگاه زبان و سویه خواندن گروپ خود را به کار می‌برد. با گزینه «انتخاب زبان و سویه»، همه دستگاه‌ها از انتخاب شما استفاده می‌کنند.",
+      "image_dropped": "تصویر شما برای فرستادن بسیار کلان بود، پس شاگردان پیام را بدون تصویر دریافت می‌کنند.",
+      "message_history": "سابقه پیام‌ها ({count})",
+      "no_groups_note": "هیچ گروپی تنظیم نشده است، پس هر شاگرد زبان و سویه خواندنی را که در پایین انتخاب می‌کنید دریافت می‌کند.",
+      "override_hint": "هر گروپ انتخاب‌شده {lang}، {grade} را دریافت می‌کند",
+      "preview_uses_group": "پیش‌نمایش شما در اینجا از تنظیمات {group} ({lang}، {grade}) استفاده می‌کند.",
+      "reason_gate": "محافظت حریم خصوصی برای جلسات زنده باز نشد، پس هیچ چیزی به شاگردان فرستاده نشد. صفحه را تازه کنید و دوباره کوشش کنید.",
+      "reason_refused": "محافظت حریم خصوصی این پیام را بند کرد، پس هیچ چیزی به شاگردان فرستاده نشد.",
+      "reason_write": "جلسه زنده نتوانست تازه شود. اتصال انترنت خود را چک کنید و دوباره کوشش کنید.",
+      "retry_send": "دوباره فرستادن",
+      "retrying": "در حال فرستادن دوباره...",
+      "selected_group": "گروپ انتخاب‌شده",
+      "set_by_group": "(توسط هر گروپ تعیین می‌شود)",
+      "settings_source_legend": "زبان و سویه خواندن",
+      "undo": "برگشت",
+      "use_group_settings": "استفاده از تنظیمات هر گروپ",
+      "view_message": "دیدن پیام"
+    }
   },
   "history": {
     "from_source_version_hint": "منبع شما از زمان ساخت این مورد تغییر کرده است. آن را باز کنید تا از نسخه فعلی دوباره ساخته شود.",
@@ -15202,7 +15353,11 @@
     "lesson_part_colors": "رنگ‌های بخش درس",
     "lesson_part_none": "بدون بخش درس",
     "open_failed": "این منبع ذخیره‌شده باز نشد. اتصال خود را بررسی کنید و دوباره کوشش کنید.",
-    "resource_incomplete": "این منبع ذخیره‌شده ناقص است و باز نشد. کار فعلی شما همچنان در دسترس است."
+    "resource_incomplete": "این منبع ذخیره‌شده ناقص است و باز نشد. کار فعلی شما همچنان در دسترس است.",
+    "all_languages": "همه زبان‌ها",
+    "filter_by_language_aria": "فلتر کردن منابع به اساس زبان",
+    "multilingual": "چندزبانه",
+    "browse_community_catalog": "فهرست جامعه تعلیمی"
   },
   "class_analytics": {
     "sr_class_heading": "Symbol Runner در سراسر صنف",
@@ -18619,7 +18774,8 @@
     "workspace": {
       "panel_guide": "دو شخصیت انتخاب کنید تا دیدگاه‌ها را مقایسه کنید، از هر دو سوال بپرسید و ببینید ایده‌هایشان در کجا تفاوت دارد.",
       "single_guide": "یک شخصیت انتخاب کنید تا ایده‌های او را کاوش کرده و سوال‌های تکمیلی بپرسید."
-    }
+    },
+    "sidebar_mode_label": "حالت پاسخ مصاحبه"
   },
   "immersive": {
     "title": "گزیلات اخیرنغماس",
@@ -18695,7 +18851,45 @@
     "retry_preparation": "کوشش دوباره آماده‌سازی",
     "retry_sentence": "کوشش دوباره این جمله",
     "start_over": "آغاز از سر",
-    "teacher_recording": "صدای ثبت‌شده معلم"
+    "teacher_recording": "صدای ثبت‌شده معلم",
+    "anchor_color": "رنگ لنگر",
+    "appearance": "تنظیمات خواندن",
+    "audio_read_along": "هم‌خوانی صوتی",
+    "audio_read_along_desc": "پخش‌کننده صوتی تمام‌صفحه همراه با نشانه‌گذاری هم‌زمان کلمه‌ها",
+    "back_to_text": "برگشت به متن",
+    "cinematic_crawl": "تله‌پرامپتر",
+    "focus_color_group": "رنگ حرف لنگر",
+    "focus_mode": "تنظیم‌کننده سرعت کلمه‌ها",
+    "focus_mode_title": "تنظیم‌کننده سرعت کلمه‌ها — RSVP یک‌کلمه‌ای یا بخش‌های ۲ تا ۶ کلمه‌ای با کمک حروف ضخیم",
+    "focus_reader": "هم‌خوانی صوتی",
+    "focus_reader_title": "هم‌خوانی صوتی — پخش‌کننده صوتی تمام‌صفحه با نمایش پیگیری جمله",
+    "hear_my_reading": "شنیدن ثبت من",
+    "hear_my_take": "شنیدن ثبت من",
+    "keep_read_along_open": "هم‌خوانی صوتی را باز نگه دار",
+    "listen": "شنیدن",
+    "mode_full_page": "صفحه مکمل",
+    "mode_full_page_desc": "خواندن تمام متن همراه با کمک‌های لغت و گرامر",
+    "pictures_on_tap": "تصویر با لمس",
+    "pictures_on_tap_title": "نشان دادن یک تصویر آفلاین هنگام لمس یک کلمه (بدون هوش مصنوعی)",
+    "practice_sentence": "تمرین این جمله",
+    "read_along": "هم‌زمان‌سازی صدا",
+    "reading_mode": "حالت خواندن",
+    "record_reading": "تمرین این جمله",
+    "recording_close_unsaved": "پیش از بستن هم‌خوانی صوتی، این ثبت صدا را ذخیره یا پاک کنید.",
+    "recording_no_take_close": "هیچ ثبت صدایی برای ذخیره موجود نبود. پیام ثبت را ببینید و بعد هم‌خوانی صوتی را ببندید.",
+    "reveal_style": "سبک نمایش تدریجی",
+    "sentence_stepper": "جمله‌به‌جمله",
+    "sentence_stepper_desc": "پیش رفتن یک جمله در هر بار با کمک‌های فعال لغت و گرامر",
+    "sounds": "آواز کلمه‌ها",
+    "sync_audio": "هم‌زمان‌سازی صدا",
+    "tap_phonics": "روی یک کلمه بزنید تا هجاها و آوازها را بشنوید",
+    "teleprompter": "تله‌پرامپتر",
+    "teleprompter_desc": "حرکت آرام به طرف بالا (هموار یا با کجی سه‌بعدی)",
+    "word_grammar": "لغت و گرامر",
+    "word_meaning": "معنای کلمه",
+    "word_pacer": "تنظیم‌کننده سرعت کلمه‌ها",
+    "word_pacer_desc": "RSVP یک‌کلمه‌ای یا بخش‌های بیونیک ۲ تا ۶ کلمه‌ای",
+    "word_sounds": "آواز کلمه‌ها"
   },
   "word_sounds": {
     "voice_pack_ai_make": "ساختن {label} با صدای هوش مصنوعی",
@@ -25679,7 +25873,6 @@
       "build_rectangular_prisms_with_unit_cubes": "با مکعب‌های واحد منشور مستطیلی بساز. بچرخان، بزرگ کن و لایه‌ها را ببین.",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "صفحات زمین‌ساختی، زلزله‌ها، آتشفشان‌ها و حرکت قاره‌ها را کاوش کن.",
       "measure_and_construct_angles_classify_acute": "زاویه‌ها را اندازه بگیر و رسم کن. زاویه‌های تند، قایم، باز و بازتاب را دسته‌بندی کن.",
-      "trace_the_transformation_of_igneous_sedimentary": "تبدیل سنگ‌های آذرین، رسوبی و دگرگون‌شده را دنبال کن.",
       "microscope_mode_observe_control_and_quiz": "حالت مایکروسکوپ: موجودات زنده را ببین، کنترل کن و به سوالات جواب بده. XP بگیر!",
       "build_3d_shapes_measure_properties_and": "شکل‌های سه‌بعدی بساز، ویژگی‌ها را اندازه بگیر و فایل STL برای چاپ سه‌بعدی صادر کن.",
       "fly_through_a_3d_milky_way": "در کهکشان راه شیری سه‌بعدی پرواز کن. انواع ستاره، سحابی و سیاه‌چاله را کشف کن.",
@@ -31227,7 +31420,15 @@
     "sr_line_sight_words_g1": "کلمات دیداری که معمولاً در صنف ۱ آموزش داده می‌شوند.",
     "sr_line_sight_words_g2_3": "کلمات دیداری که معمولاً در صنف‌های ۲ و ۳ آموزش داده می‌شوند.",
     "sr_line_subitize_dots": "نقطه‌ها در یک الگو. شاگرد بدون شمردن یکی‌یکی می‌گوید چند نقطه است.",
-    "sr_line_vowel_teams_r": "واکه‌هایی که با هم کار می‌کنند، مانند ee و oa، و واکه‌ها همراه r، مانند ar."
+    "sr_line_vowel_teams_r": "واکه‌هایی که با هم کار می‌کنند، مانند ee و oa، و واکه‌ها همراه r، مانند ar.",
+    "history_title": "⏱️ روانی ریاضی · {grade}",
+    "open_aria": "باز کردن روانی ریاضی در نمای اصلی",
+    "open_button": "⏱️ باز کردن روانی ریاضی (نمای مکمل)",
+    "opened_toast": "⏱️ روانی ریاضی در نمای اصلی باز شد",
+    "saved_note": "در تاریخچه ذخیره شد تا شاگردان و معلمان بتوانند آن را دوباره در فضای کار اصلی باز کنند.",
+    "sidebar_description": "آزمون‌های وقت‌دار CBM حساب، تمرین دقت بدون وقت و مرور تسلط در فضای کار مکمل.",
+    "tagline": "روانی حساب و آزمون‌های CBM",
+    "title": "روانی ریاضی"
   },
   "cg3d": {
     "open": "باز کردن",
@@ -32443,7 +32644,12 @@
     "output_use_app": "استفاده از زبان اپلیکیشن ({language})",
     "remove_added_language": "حذف {language} از زبان‌های اضافه‌شده",
     "remove_app_added_language_hint": "این زبان اضافه‌شده را حذف کنید؛ به حیث زبان اپلیکیشن همچنان در دسترس می‌ماند.",
-    "translations_all_hint": "برای هر زبان خروجی اعمال می‌شود. زبان‌های یکسان نسخهٔ دوم را اضافه نمی‌کنند."
+    "translations_all_hint": "برای هر زبان خروجی اعمال می‌شود. زبان‌های یکسان نسخهٔ دوم را اضافه نمی‌کنند.",
+    "emojis_off_short": "بدون ایموجی",
+    "emojis_on_short": "ایموجی فعال",
+    "grades_short": "صنف‌ها",
+    "summary_selected": "انتخاب‌شده",
+    "tone_short": "لحن"
   },
   "storage": {
     "preset_automatic": "خودکار",
@@ -33436,7 +33642,8 @@
     "solo_xp": "XP ماجراجویی",
     "solo_yes": "بلی",
     "solo_your_explanation": "توضیح شما",
-    "source_questions_required": "جستجوی مفاهیم دست‌کم به یک سوال چندگزینه‌ای با کلید جواب معتبر نیاز دارد."
+    "source_questions_required": "جستجوی مفاهیم دست‌کم به یک سوال چندگزینه‌ای با کلید جواب معتبر نیاز دارد.",
+    "solo_no": "نخیر"
   },
   "share_collect": {
     "about_survey_label": "درباره این نظرسنجی (اختیاری، به جواب‌دهندگان نشان داده می‌شود)",
@@ -36903,7 +37110,9 @@
     "loading_tools_left": "{n} باقی‌مانده",
     "connect_self_test": "اتصال و خودآزمایی",
     "end_failed": "صنف روی این دستگاه بسته شد، اما صندوق پستی آن را تایید نکرد. پنل زنده را دوباره باز کرده و دوباره پایان دهید یا از «بستن همه جلسات» استفاده کنید.",
-    "testing_connection": "در حال آزمایش…"
+    "testing_connection": "در حال آزمایش…",
+    "auto_token_note": "یک توکن خصوصی مدیر به‌طور خودکار در اسکریپت کاپی‌شده جا داده شده و در زیر از پیش پر شده است.",
+    "optional_it_setup": "اختیاری برای بخش IT مکتب: محدود ساختن اجازه‌های Drive (appsscript.json) یا تنظیم دستی در ویرایشگر"
   },
   "standards_finder": {
     "ambiguous_framework": "چند تطابق دقیق. چوکات مورد نظر را انتخاب کنید.",
@@ -41522,7 +41731,17 @@
     "warn_attempt_view_only": "این کوشش تکمیل‌شده تنها در نمای فعلی در دسترس است زیرا حافظه خصوصی مرورگر در دسترس نیست. این صفحه را باز نگه دارید یا دوباره کوشش کنید.",
     "warn_history_clear_failed": "سابقه خصوصی از حافظه مرورگر پاک نشد. هیچ چیزی پنهان یا به عنوان پاک‌شده گزارش نشد.",
     "word_attempt": "کوشش",
-    "word_attempts": "کوشش"
+    "word_attempts": "کوشش",
+    "coach_hint_unavailable_note": "رهنمایی‌های هوش مصنوعی در این جلسه در دسترس نیست. برای آماده کردن مسوده خود از سوال‌های رهنما در بالا کار بگیرید.",
+    "common_cancel": "لغو",
+    "target_filter_aria": "فلتر کردن هدف‌های حافظه",
+    "target_filter_clear": "نشان دادن همه",
+    "target_filter_empty": "هیچ هدف حافظه‌ای با «{query}» مطابقت ندارد.",
+    "target_filter_placeholder": "فلتر کردن هدف‌های حافظه…",
+    "target_stepper_group": "رفتن سریع به هدف‌های حافظه",
+    "target_worked": "تمرین‌شده یا شخصی‌سازی‌شده",
+    "visual_remove_confirm": "بلی، حذف شود",
+    "visual_remove_confirm_prompt": "این تصویر حذف شود؟"
   },
   "studio_response": {
     "conflict": "تغییرات ذخیره‌نشده نیاز به بررسی دارند",
@@ -43052,7 +43271,8 @@
     "use_tool": "استفاده از ابزار انتخاب‌شده",
     "west": "غرب",
     "why_it_worked": "چرا کار کرد",
-    "your_latest_discoveries": "جمع‌آوری‌شده: {items}"
+    "your_latest_discoveries": "جمع‌آوری‌شده: {items}",
+    "object_action_result": "{name}: {message}"
   },
   "end_session": {
     "brief_counts": "{activities} فعالیت · {submissions} ارسال · {revisions} ویرایش",
@@ -43335,7 +43555,26 @@
     "tier_tiny": "بسیار کوچک",
     "tier_tiny_help": "سریع‌ترین. نقطه آغاز خوب.",
     "title": "تنظیمات گفتار",
-    "your_language": "زبان شما"
+    "your_language": "زبان شما",
+    "ui": {
+      "accept_gemini": "قبول کردن Gemini",
+      "accepted_gemini": "✓ Gemini قبول شد",
+      "cancel": "لغو",
+      "copied": "✓ کاپی شد",
+      "copy": "کاپی",
+      "edit": "تصحیح",
+      "edited": "✓ تصحیح شد",
+      "edited_phrase": "عبارت تصحیح‌شده",
+      "gemini_audio": "Gemini Audio:",
+      "include_my_recorded_voice_clips": "شامل کردن کلیپ‌های صدای ثبت‌شده من (",
+      "keep_whisper": "نگه داشتن Whisper",
+      "kept_whisper": "✓ Whisper نگه داشته شد",
+      "local_whisper": "Whisper محلی:",
+      "mb_free": "MB خالی",
+      "play_5s_clip": "پخش کلیپ ۵ ثانیه‌ای",
+      "save_edit": "ذخیره تصحیح",
+      "stop_clip": "توقف کلیپ"
+    }
   },
   "storyforge_updates": {
     "ai_unavailable": "ابزارهای هوش مصنوعی در دسترس نیستند. می‌توانید به نوشتن ادامه دهید و از خودارزیابی استفاده کنید.",
@@ -43490,5 +43729,150 @@
   "readinglib_use_page_cta": "استفاده از صفحه {n}",
   "readinglib_use_range_cta": "استفاده از صفحه‌های {from}–{to}",
   "readinglib_use_source_btn": "استفاده به عنوان متن منبع",
-  "readinglib_use_source_multi_hint": "همه صفحه‌ها، صفحه فعلی یا یک بازه صفحه‌ها را برای بارگیری در پنل منبع انتخاب کنید"
+  "readinglib_use_source_multi_hint": "همه صفحه‌ها، صفحه فعلی یا یک بازه صفحه‌ها را برای بارگیری در پنل منبع انتخاب کنید",
+  "brand_profile": {
+    "ui": {
+      "color_accent": "رنگ برجسته / لینک‌ها",
+      "color_bg": "پس‌زمینه صفحه",
+      "color_body": "متن اصلی",
+      "color_card_bg": "پس‌زمینه کارت",
+      "color_card_border": "چوکات کارت",
+      "color_heading": "سرخط",
+      "current": "فعلی",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia سریف",
+      "font_inter": "Inter / فونت سنز سیستم",
+      "font_monospace": "هم‌عرض (Monospace)",
+      "font_system_serif": "سریف سیستم",
+      "font_verdana": "Verdana (خوانایی بلند)",
+      "hex_value": "کود رنگ (hex)",
+      "low": "کم",
+      "preset_classic_navy": "سرمه‌ای کلاسیک",
+      "preset_forest_slate": "سنگ جنگلی",
+      "preset_high_contrast_ink": "رنگه با تضاد بلند",
+      "preset_warm_heritage": "میراث گرم",
+      "unnamed": "(بی‌نام)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "بررسی هوش مصنوعی:",
+      "ai_glossary_review_is_unavailable_under": "بررسی فرهنگ لغات با هوش مصنوعی تحت پالیسی فعلی در دسترس نیست.",
+      "alternative_text": "متن بدیل",
+      "analysis_could_not_be_completed": "تحلیل تکمیل شده نتوانست.",
+      "and_were_skipped_the_exported_document": ") و از آن‌ها تیر شدند. سند صادرشده هنوز به‌طور عادی باز می‌شود.",
+      "assessment_html_downloaded_without_answer_be": "فایل HTML امتحان بدون معلومات پروژه که جواب‌ها را دارد دانلود شد.",
+      "audio_could_not_be_generated_for": "ساختن صدا ممکن نشد برای",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "در حال ساختن فایل شاگرد و بسته خصوصی معلم...",
+      "cant_be_exported_as_static_documents": ") به‌شکل اسناد ثابت صادر شده نمی‌توانند.",
+      "checks_passed": "بررسی کامیاب شد",
+      "could_not_generate_inline_passage_audio": "ساختن صدای داخل متن ممکن نشد، پس دکمه پخش آن دور شد.",
+      "downloading_html": "در حال دانلود HTML…",
+      "edit": "تصحیح",
+      "edit_image_alternative_text": "تصحیح متن بدیل تصویر",
+      "editable_project_backup_download": "دانلود نسخه پشتیبان قابل تصحیح پروژه",
+      "export_came_back_empty_the_document": "خروجی خالی آمد — شاید بخش آماده‌سازی سند هنوز آماده نباشد. لطفاً دوباره کوشش کنید.",
+      "export_downloaded_project_backup_is_ready": "خروجی دانلود شد. نسخه پشتیبان پروژه از دکمه روی صفحه آماده است.",
+      "generating_and_compressing_selected_voice_au": "در حال ساختن و کم‌حجم کردن صدای انتخاب‌شده... شاید کمی وقت بگیرد.",
+      "generating_read_aloud_audio_this_may": "در حال ساختن صدای روخوانی... شاید کمی وقت بگیرد.",
+      "heads_up_the_downloadable_audio_is": "توجه: در صدای قابل دانلود بخش‌هایی که خوانده شده نتوانستند موجود نیست (کارت دانلود نشان می‌دهد چند تا است).",
+      "html_downloaded_project_backup_is_ready": "HTML دانلود شد. نسخه پشتیبان پروژه از دکمه روی صفحه آماده است.",
+      "html_export_downloaded": "خروجی HTML دانلود شد!",
+      "interactive_resource": "منبع تعاملی",
+      "new": "نو",
+      "no_exportable_resources": "هیچ منبع قابل صدور نیست —",
+      "no_readable_passage_text_was_found": "هیچ متن خواندنی برای خواندن با صدای بلند پیدا نشد.",
+      "no_reading_passages_in_this_document": "در این سند هیچ متن خواندنی برای روخوانی نیست — بدون صدا صادر می‌شود.",
+      "no_resources_in_history_to_export": "هنوز هیچ منبعی در سابقه برای صدور وجود ندارد.",
+      "of": "از",
+      "plain_full_document_narration_in_the": "خواندن ساده تمام سند با صدای انتخاب‌شده.",
+      "private_teacher_materials_download": "دانلود مواد خصوصی معلم",
+      "screen_reader_style_narration_with_headings": "خواندن به سبک صفحه‌خوان همراه با رهنمایی برای سرخط‌ها، لست‌ها، جدول‌ها و تصاویر.",
+      "selected_voice_audio_is_not_available": "صدای انتخاب‌شده فعلاً در دسترس نیست، پس خروجی بدون صدا دانلود می‌شود.",
+      "sentences_the_others_play_normally": "جمله؛ دیگران به‌طور عادی پخش می‌شوند.",
+      "some_audio_versions_could_not_be": "بعضی نسخه‌های صوتی ساخته شده نتوانستند (",
+      "standard_narration": "خواندن عادی",
+      "structured_audio": "صدای منظم",
+      "student_file_ready_keep_the_separately": "فایل شاگرد آماده است. فایل یا بسته جداگانه به نام «معلم» را محفوظ و خصوصی نگه دارید — در آن جواب‌ها موجود است.",
+      "the_chosen_font_could_not_be": "فونت انتخاب‌شده داخل فایل ذخیره شده نتوانست، پس تنها وقتی صفحه با انترنت باز شود دیده می‌شود.",
+      "the_private_teacher_zip_could_not": "ساختن فایل ZIP خصوصی معلم ممکن نشد، پس فایل HTML معلم جداگانه دانلود می‌شود.",
+      "violation": "تخطی"
+    }
+  },
+  "generate": {
+    "ui": {
+      "glossary_terms_missing": "بعضی لغت‌های ذخیره‌شده فرهنگ لغات در متن نو موجود نیستند."
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "نمای کلی دسترس‌پذیر گراف",
+    "outline_empty": "هیچ گره‌ای برای لست کردن نیست.",
+    "relationships": "روابط",
+    "relationships_empty": "هیچ رابطه‌ای برای لست کردن نیست.",
+    "source": "منبع",
+    "source_none": "ارائه نشده"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "یک منبع صنفی باز شده نتوانست. دوباره کوشش کنید تا باز دانلود شود.",
+      "image_status_needs_a_mailbox_update": "حالت تصاویر به تازه‌سازی صندوق پیام ضرورت دارد",
+      "image_status_unavailable": "حالت تصاویر در دسترس نیست",
+      "images_awaiting_device": "تصاویر: در انتظار دستگاه",
+      "images_loaded": "تصاویر بارگیری شدند",
+      "images_loading": "در حال بارگیری تصاویر",
+      "images_no_recent_response": "تصاویر: جواب تازه نرسید",
+      "loading_class_images": "در حال بارگیری تصاویر صنف:",
+      "resending_images": "در حال فرستادن دوباره تصاویر…",
+      "retry_images": "دوباره کوشش تصاویر",
+      "retry_images_for": "دوباره کوشش تصاویر برای",
+      "retry_resource": "دوباره کوشش منبع",
+      "student": "شاگرد"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "حمایت‌های فعال صنف درسی (بدون نام‌ها): ",
+    "active_region_aria": "حمایت‌های رفتاری فعال در صنف درسی",
+    "clear_btn": "پاک کردن حمایت‌ها"
+  },
+  "lesson_map": {
+    "ai_needed": "برای ساختن این منبع، یک فراهم‌کننده هوش مصنوعی را در تنظیمات وصل کنید.",
+    "apply_and_build": "خوب است — تطبیق و ساختن",
+    "apply_only": "تطبیق در خانه‌ها (اول خودم تغییر دهم)",
+    "bot_error": "AlloBot فعلاً نتوانست به هوش مصنوعی وصل شود. به جای آن می‌توانید روی هر خانه زیر کلیک کنید.",
+    "bot_label": "یا تنها به AlloBot بگویید چی نیاز دارید (پیش از اجرا شدن هر چیز، هر خانه را بررسی و تایید می‌کنید):",
+    "bot_placeholder": "مثلاً: «متن خوانش صنف پنجم درباره چرخه آب به انگلیسی و دری + کارت‌های لغات + امتحان ۴ سوالی»",
+    "bot_plan": "پیش‌نمایش پلان",
+    "bot_retry": "AlloBot هنوز نتوانست این را به یک پلان تبدیل کند — کوشش کنید یک موضوع، صنف یا ابزار را نام ببرید.",
+    "bot_thinking": "در حال پلانگذاری…",
+    "branch_grab_desc": "نیازی به متن نیست — با یک فهرست لغات برای فرهنگ لغت، یک امتحان کوتاه، کمک‌آموزش‌ها یا ریاضی شروع کنید.",
+    "branch_grab_title": "ابزار تکی سریع",
+    "branch_lesson_desc": "یک متن خوانش، PDF، لینک URL یا موضوع بیاورید — سپس خوانش، لغات و ارزیابی‌های مرتبط بسازید.",
+    "branch_lesson_title": "ساختن یک درس مرتبط",
+    "branch_packets_desc": "بسته‌های صداهای واژه‌ها، روانی ریاضی، هزارتوی خوانش، یا اسکن نتایج مهرشده QR شاگردان.",
+    "branch_packets_title": "بسته‌های خانگی و آفلاین",
+    "choose_path": "انتخاب کنید چگونه شروع نمایید",
+    "dictate": "املای صوتی",
+    "dictate_goal": "املای صوتی",
+    "full_view_short": "نمای مکمل",
+    "gen_failed": "هنوز این منبع ساخته نشد. لطفاً دوباره کوشش کنید.",
+    "grab_enter_prompt": "اول یک فهرست لغات یا موضوع وارد کنید.",
+    "grab_heading": "ابزار تکی سریع (بگیر و استفاده کن)",
+    "grab_sub": "مستقیماً از یک فهرست لغات یا موضوع شروع کنید — بعداً همیشه می‌توانید خانه‌های بیشتر را از نوار بالا وصل کنید.",
+    "open_full": "باز کردن فضای کار مکمل",
+    "open_map": "باز کردن نقشه درس",
+    "packets_heading": "بسته‌های تمرین آفلاین و خانگی",
+    "packets_sub": "بدون حساب شاگردان و بدون نیاز به هوش مصنوعی — آماده برای چاپ، فرستادن به خانه یا استفاده آفلاین.",
+    "path_nav": "مرحله‌های نقشه درس",
+    "plan_applied": "پلان روی نقشه درس شما تطبیق شد — هر خانه را می‌خواهید تغییر دهید یا وقتی آماده بودید بسازید.",
+    "step1_title": "مرحله ۱: مواد آغازین خود را بیاورید",
+    "step2_title": "مرحله ۲: تنظیم سریع",
+    "step3_title": "مرحله ۳: برای ساختن روی خانه‌ها کلیک کنید",
+    "step4_title": "مرحله ۴: شریک‌سازی، چاپ یا ترجمه",
+    "sub_family": "برای کمک به خوانش و تمرین در خانه، هر بار یک مرحله را انتخاب کنید.",
+    "sub_independent": "مرحله‌های ساده را دنبال کنید تا یک متن را عیار سازید، لغات بیاموزید یا خودتان را امتحان کنید.",
+    "sub_teacher": "خانه‌های منظم را مرحله به مرحله دنبال کنید، یک ابزار تکی بگیرید یا بگذارید AlloBot نقشه را برای شما آماده کند.",
+    "switch_full": "رفتن به فضای کار مکمل",
+    "title": "نقشه درس"
+  }
 }

@@ -710,7 +710,8 @@
         },
         "strengths": {
           "time": "5-10 minuto",
-          "next": "Piliin ang mga kalakasang pakiramdam mo ay ikaw, pagkatapos ay humanap ng isang totoong sandali mula sa trimester na ito na nagpapakita ng bawat isa."
+          "next": "Piliin ang mga kalakasang pakiramdam mo ay ikaw, pagkatapos ay humanap ng isang totoong sandali mula sa trimester na ito na nagpapakita ng bawat isa.",
+          "purpose": "Pagnilayan ang mga kalakasan at aspetong mapapaunlad nang hindi gumagawa ng marka o diagnosis."
         },
         "viaStrengths": {
           "time": "8-15 minuto",
@@ -6215,7 +6216,10 @@
     "teacher_full_link": "Buksan na lang ang buong espasyo sa paggawa",
     "teacher_guided_desc": "Gumawa at iangkop ang mga aralin nang may gabay sa bawat hakbang.",
     "teacher_guided_link": "Buksan na lang ang Mode na May Gabay",
-    "teacher_return_full": "Gumawa at iangkop ang mga aralin sa buo mong espasyo sa paggawa."
+    "teacher_return_full": "Gumawa at iangkop ang mga aralin sa buo mong espasyo sa paggawa.",
+    "library_link": "Mga handang aralin",
+    "more_ways_label": "Higit pang paraan para magsimula",
+    "packets_link": "Mabilisang file ng pagsasanay (walang account)"
   },
   "guided": {
     "indicator_title": "Guided mode",
@@ -9653,7 +9657,9 @@
     "required_marker": "(kinakailangan)",
     "retry": "Subukan muli",
     "saving": "Nagse-save…",
-    "source_number": "Pinagmulan {number}"
+    "source_number": "Pinagmulan {number}",
+    "default": "Default na ayos",
+    "none": "Wala"
   },
   "meta": {
     "engagement_ideas": "Mga Ideya sa Pakikilahok",
@@ -10912,7 +10918,8 @@
     "workbench_stale": "Nagbago ang dokumento habang tumatakbo ang Workbench kaya itinapon ang lumang resulta nito.",
     "workspace_erased_other_tab": "Nabura ang naka-save na workspace na ito sa ibang tab. Nananatiling bukas ang kasalukuyan mong screen ngunit hindi na ito naka-save.",
     "workspace_saved_without_large_media": "Nai-save ang workspace bilang kasaysayan at mga setting; hindi kasya sa device na ito ang malalaking media o burador ng Tagabuo.",
-    "writing_block_gone": "Wala na ang blokeng iyon sa preview — patakbuhin muli ang pagsusuri."
+    "writing_block_gone": "Wala na ang blokeng iyon sa preview — patakbuhin muli ang pagsusuri.",
+    "mailbox_script_copied_with_key": "Nakopya na! Nakapaloob na ang iyong pribadong admin token sa script at nakalagay na sa ibaba."
   },
   "large_file": {
     "modal_title": "I-import Large audio file",
@@ -10930,7 +10937,27 @@
     "chunk_progress": "Chunk {current} ng {total}",
     "audio_only_error": "Sa ngayon, mga audio file lamang (MP3, WAV, atbp.) ang sinusuportahan para sa transcription nang pabahagi.",
     "starting": "Sinisimulan...",
-    "engine_legend": "Makina ng transkripsyon"
+    "engine_legend": "Makina ng transkripsyon",
+    "ui": {
+      "first_time_download_notice": "Paalala sa unang pag-download:",
+      "gemini_audio": "Gemini Audio:",
+      "gemini_audio_cloud_optional": "Gemini Audio (Cloud · Opsyonal)",
+      "iphone_ipad_canvas_notice": "Paalala sa Canvas sa iPhone/iPad:",
+      "local_whisper": "Lokal na Whisper:",
+      "local_whisper_default_private_offline": "Lokal na Whisper (Default · Pribado at Offline)",
+      "local_whisper_is_not_cached_on": "Hindi pa naka-cache ang Lokal na Whisper sa device na ito. Sa pagsisimula, ida-download nito nang isang beses ang modelo ng boses sa device (~39–73 MB, ~1–2 min), pagkatapos ay pananatilihin itong offline para sa susunod na mga rekording. Mananatili sa device na ito ang iyong audio.",
+      "local_whisper_is_paused_inside_gemini": "Naka-pause ang Lokal na Whisper sa loob ng Gemini Canvas upang maiwasan ang pag-reload ng pahina. Gamitin ang Gemini Audio rito o buksan ang AlloFlow sa browser ng computer.",
+      "no_model_download_stronger_on_domain": "Walang pag-download ng modelo; mas mahusay sa bokabularyo ng paksa, pangngalang pantangi, may puntong pananalita, maingay na silid-aralan, at bantas.",
+      "no_model_download_stronger_on_technical": "Walang pag-download ng modelo; mas mahusay sa mga teknikal na termino, punto, at maingay na audio na may maraming nagsasalita. Nagpapadala ng 4-minutong bahagi ng audio sa Gemini.",
+      "private_audio_never_leaves_your_device": "Pribado (hindi kailanman umaalis sa iyong device ang audio), gumagana offline pagkatapos ng isang pag-download, walang gastos sa quota ng API, at maaasahan sa mahahabang verbatim na rekording.",
+      "runs_on_your_device_audio_never": "Tumatakbo sa iyong device; hindi kailanman umaalis sa iyong device ang audio at hindi nangangailangan ng API key.",
+      "strengths_of_local_whisper_vs_gemini": "Mga kalakasan ng Lokal na Whisper kumpara sa Gemini — at bakit gamitin pareho",
+      "transcribe_privately_with_local_whisper_firs": "Mag-transcribe muna nang pribado gamit ang Lokal na Whisper, pagkatapos ay opsyonal na i-verify laban sa audio gamit ang Gemini sa Dictation Studio upang i-flag lamang ang mahahalagang pagkakaiba sa salita (magkatunog na salita, pangalan, o teknikal na termino) na may 5-segundong lokal na replay ng audio.",
+      "transcription_progress": "Usad ng transkripsyon",
+      "unavailable_right_now_requires_a_configured": "Hindi magagamit sa ngayon (nangangailangan ng naka-configure na Gemini API key na may naka-enable na AI audio).",
+      "untitled_media_file": "Walang pamagat na media file",
+      "why_use_both_cross_triangulation": "Bakit gamitin pareho (Cross-Triangulation):"
+    }
   },
   "formatting": {
     "bold": "Bold (**teksto**)",
@@ -11103,7 +11130,38 @@
     "syllables_scope": "Nalalapat sa mga babasahin, pagsusulit, glosaryo, gabay sa pag-aaral, aralin, aklat sa aklatan, at mga aktibidad.",
     "voice_model_get": "Kunin ang boses (88 MB)",
     "voice_model_missing": "Wala pa ang Kokoro (~88MB) sa device na ito. Kunin ang boses upang magamit ito sa pagbabasa nang malakas.",
-    "voice_model_saved": "Naka-save na ang Kokoro (~88MB) sa device na ito. Magsisimula ito kapag nagbasa nang malakas."
+    "voice_model_saved": "Naka-save na ang Kokoro (~88MB) sa device na ito. Magsisimula ito kapag nagbasa nang malakas.",
+    "engine_auto_stt_online": "Awtomatiko (Whisper sa device kung na-download na, kundi boses ng browser)",
+    "engine_browser_speech_online": "Pananalita ng browser (serbisyong online)",
+    "engine_browser_voice_online": "Boses ng browser (online)",
+    "engine_image_edits": "mga pag-edit",
+    "engine_image_edits_label": "Mga pag-edit: {engine}",
+    "engine_image_flux_local": "FLUX (lokal)",
+    "engine_image_gemini_cloud": "Gemini (cloud)",
+    "engine_image_sana_local": "SANA-Sprint (lokal)",
+    "engine_image_sd_local": "SD-Turbo (lokal)",
+    "engine_images": "Mga Larawan",
+    "engine_images_off": "Naka-off ang larawan",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "Ginagamit ang mikropono",
+    "engine_mic_listening_short": "Nakikinig",
+    "engine_overall_cloud": "Gumagamit ng cloud",
+    "engine_overall_cloud_note": "Hindi bababa sa isang makina ang nagpapadala ng trabaho sa serbisyong online.",
+    "engine_overall_local": "Lahat sa device",
+    "engine_overall_local_note": "Tumatakbo ang lahat ng makina sa mismong device na ito.",
+    "engine_summary_title_images": "AI: {ai} · Boses: {voice} · Mikropono: {mic} · Mga Larawan: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "Browser / device",
+    "voice_download": "I-download",
+    "voice_downloaded": "Na-download",
+    "voice_piper_group": "Piper · mga boses na offline",
+    "voice_piper_prefer": "Mas piliin ang Piper para sa mga sinusuportahang wika",
+    "voice_piper_remove": "Alisin ang offline na boses para sa {lang}",
+    "voice_preview": "Pakinggan",
+    "voice_preview_named": "Pakinggan ang {voice}",
+    "voice_preview_playing": "Pinapatugtog ang {voice}",
+    "voice_preview_unavailable": "Hindi mapakinggan ang {voice}.",
+    "engine_ai_not_setup": "Hindi pa naka-set up ang AI"
   },
   "translate": {
     "target_label": "Isalin sa",
@@ -11117,7 +11175,12 @@
     "companion_on": "Magsama ng pangalawang bersyon sa {language}.",
     "glossary_hint": "Isinasalin ng mga bagong talasalitaan ang kanilang mga termino at kahulugan. Nagdaragdag ng mga kolum ng salin ang mas lumang talasalitaang nakabatay sa Ingles.",
     "no_resources": "Walang sangguniang maaaring isalin.",
-    "scope_hint": "Pinananatili ang mga orihinal. Nilalaktawan ng maramihang pagsasalin ang mga kasalukuyang naisaling kopya."
+    "scope_hint": "Pinananatili ang mga orihinal. Nilalaktawan ng maramihang pagsasalin ang mga kasalukuyang naisaling kopya.",
+    "failed_resources": "Mga kagamitang hindi naisalin",
+    "result_summary": "{count} sa {total} kagamitan ang naisalin sa {language}",
+    "retry_failed": "Subukan muli ang nabigo ({count})",
+    "running": "Isinasalin sa {language}…",
+    "source_unavailable": "hindi magagamit ang pinagmulan"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Kumusta! Ako si AlloBot. Magbabahagi ako ng mga tip habang gumagawa ka.",
@@ -11336,7 +11399,11 @@
     "lesson_part_colors": "Mga kulay ng bahagi ng aralin",
     "lesson_part_none": "Walang bahagi ng aralin",
     "open_failed": "Hindi mabuksan ang naka-save na mapagkukunang ito. Suriin ang koneksyon at subukan muli.",
-    "resource_incomplete": "Hindi kumpleto ang naka-save na mapagkukunang ito kaya hindi mabuksan. Magagamit pa rin ang kasalukuyan mong gawa."
+    "resource_incomplete": "Hindi kumpleto ang naka-save na mapagkukunang ito kaya hindi mabuksan. Magagamit pa rin ang kasalukuyan mong gawa.",
+    "all_languages": "Lahat ng wika",
+    "filter_by_language_aria": "Salain ang mga kagamitan ayon sa wika",
+    "multilingual": "Maraming wika",
+    "browse_community_catalog": "Katalogo ng Komunidad"
   },
   "input": {
     "empty_student_explore_open": "Buksan ang mga tool sa pag-aaral",
@@ -11752,7 +11819,15 @@
       "single_key_shortcuts": "Mga shortcut na iisang key",
       "single_key_shortcuts_sub": "Pindutin ang ? para i-on o i-off ang Mode ng Tulong. I-off ito kung gumagamit ka ng boses bilang input o madalas kang makapindot ng key nang hindi sinasadya. Gumagana pa rin ang button ng Mode ng Tulong sa toolbar.",
       "syllables": "Paghahati sa Pantig (a·b·c)",
-      "syllables_sub": "Hinahati ang mga salitang maraming pantig nang offline (hindi kailangan ng AI)"
+      "syllables_sub": "Hinahati ang mga salitang maraming pantig nang offline (hindi kailangan ng AI)",
+      "highlight_auto": "Default ng tema",
+      "highlight_blue": "Asul",
+      "highlight_green": "Berde",
+      "highlight_pink": "Rosas",
+      "highlight_underline": "Salungguhit lamang",
+      "highlight_yellow": "Dilaw",
+      "read_aloud_highlight": "Highlight sa pagbabasa nang malakas",
+      "read_aloud_highlight_desc": "Kulay ng pangungusap na binabasa nang malakas. Inaayos ang bawat pagpipilian upang manatiling madaling basahin sa bawat tema."
     },
     "reading_theme": "🎨 Pagbabasa tema",
     "reading_theme_desc": "Background & teksto kulay para sa lahat nilalaman views",
@@ -13054,7 +13129,10 @@
       "available": "mga salitang magagamit para sa mga laro.",
       "matching_help": "mga pares: pagtugmain ang mga salita at kahulugan o larawan",
       "memory_help": "mga pares: tandaan ang mga salita, larawan, o kahulugan",
-      "pairs": "mga pares"
+      "pairs": "mga pares",
+      "fill_gap": "Punan ang Patlang",
+      "fill_gap_help": "Ibalik ang bawat salita sa tamang pangungusap mula sa talata",
+      "fill_gap_needs": "Kailangan ng hindi bababa sa 3 salita mula sa talahuluganan na lumilitaw sa talata"
     },
     "images": {
       "mulberry_unavailable": "Hindi magamit ang paghahanap sa Mulberry. Suriin ang iyong koneksyon at subukan ulit.",
@@ -13400,7 +13478,36 @@
     "syllables_placeholder": "hal. pho·to·syn·the·sis",
     "translation_cell_placeholder": "Salita: kahulugan",
     "words_to_find": "Mga salitang hahanapin",
-    "worksheet_match_part": "Katugmang titik"
+    "worksheet_match_part": "Katugmang titik",
+    "batch_images": {
+      "ai_blocked": "Hindi magagamit ang paggawa ng larawang AI sa ngayon.",
+      "ai_off": "Naka-off ang paggawa ng larawang AI. Maaari mo pa ring palitan ang bawat larawan nang isa-isa.",
+      "apply_edit": "Ilapat sa lahat ng larawan",
+      "confirm_edit": "Ilapat ang “{instruction}” sa {count} larawan? Maaari mo itong i-undo pagkatapos.",
+      "confirm_edit_yes": "Ilapat ang pag-edit",
+      "confirm_label": "Kumpirmahin ang mga larawan para sa lahat ng salita",
+      "confirm_regenerate": "Palitan ang {count} larawan ng mga bagong larawang AI sa kasalukuyang istilo? Maaari mo itong i-undo pagkatapos.",
+      "confirm_regenerate_yes": "Palitan ang mga larawan",
+      "custom_label": "O maglarawan ng isang pagbabago para sa bawat larawan",
+      "default_style": "default ng app",
+      "edit_all": "I-edit ang lahat ng larawan ({count})",
+      "failed_words": "Hindi natapos: {words}.",
+      "fill": "Punan ang mga kulang na larawan ({count})",
+      "include_chosen": "Isama ang mga larawang in-upload o pinili ko",
+      "nothing": "Walang salitang nangangailangan ng pagbabagong ito.",
+      "progress": "Inaayos ang mga larawan: {done} sa {total}",
+      "regenerate": "Gumawa muli ng mga larawang AI ({count})",
+      "remove_words": "Alisin ang mga salita",
+      "stopping": "Hihinto pagkatapos ng mga kasalukuyang larawang ginagawa...",
+      "style_note": "Ginagamit ng bago at na-edit na larawan ang kasalukuyang istilo: {style}",
+      "summary": "Tapos na ang mga larawan: {done} tapos, {failed} nabigo, {skipped} nilaktawan.",
+      "summary_auth": "Huminto: tinanggihan ng serbisyo ng larawan ang AI key. Suriin ang Mga Setting ng AI Backend at subukan muli. {done} tapos, {stopped} hindi binago.",
+      "summary_stopped": "Huminto. {done} tapos, {failed} nabigo, {stopped} hindi binago.",
+      "toggle": "Mga larawan para sa lahat ng salita",
+      "undo": "I-undo ang mga larawan para sa lahat ng salita",
+      "undo_done": "Naibalik ang {count} larawan.",
+      "undo_partial": "Naibalik ang {count} larawan. May {kept} na binago mula nang gawin ang batch at pinanatili ang mga ito."
+    }
   },
   "text_tools": {
     "click_to_add": "I-click sa magdagdag sa glosaryo",
@@ -13498,7 +13605,9 @@
     "status_checking": "Checking wika pack...",
     "status_generating": "Generating pagsasalin...",
     "status_translating_part": "Translating part {current} ng {total}...",
-    "status_resuming": "Resuming pagsasalin ({done}/{total})…"
+    "status_resuming": "Resuming pagsasalin ({done}/{total})…",
+    "status_no_ai_custom": "Walang nakahandang pakete ng wika para sa {lang}, at hindi pa naka-set up ang pagsasalin gamit ang AI.",
+    "status_pack_unreachable": "Hindi ma-download ang pakete ng wikang {lang} ngayon (naharangan ng network o filter ng paaralan ang server ng wika). Suriin ang iyong koneksyon at subukang muli."
   },
   "languages": {
     "english": "Ingles",
@@ -15249,7 +15358,11 @@
     "apply_complexity": "Ilapat ang pagbabago sa teksto",
     "applying_change": "Ina-update ang teksto…",
     "audio_audio_playback_was_blocked_press_play": "Na-block ang pag-play ng audio. Pindutin muli ang I-play.",
-    "audio_audio_tools_are_still_loading_please": "Naglo-load pa ang mga tool sa audio. Subukan ulit."
+    "audio_audio_tools_are_still_loading_please": "Naglo-load pa ang mga tool sa audio. Subukan ulit.",
+    "paragraph_spotlight": "Pokus sa talata",
+    "paragraph_spotlight_hint": "Pinadidilim ang ibang talata upang manatiling malinaw ang isang talata",
+    "teacher_group_edit": "I-edit at ayusin ang teksto",
+    "teacher_group_prepare": "Suriin at ihanda para sa mga mag-aaral"
   },
   "quiz": {
     "live_student": {
@@ -18666,7 +18779,47 @@
     "generate_and_send_button": "Bumuo & Ipadala sa klase",
     "visual_aid_alt": "biswal aid",
     "reaction_prompt": "paano do ikaw feel tungkol ito?",
-    "response_sent_confirmation": "Tugon sent ✓"
+    "response_sent_confirmation": "Tugon sent ✓",
+    "message_panel": {
+      "autoplay_blocked": "Ipinadala ito ng iyong guro upang basahin nang malakas. Kailangan ng isang tap sa iyong browser upang tumugtog ang tunog.",
+      "play_message": "I-play ang mensahe",
+      "teacher_image_alt": "Larawan mula sa iyong guro"
+    },
+    "send_panel": {
+      "ai_image_attached": "May nakalakip na larawang AI",
+      "autoplay_desc": "Binabasa nang malakas ang mensahe sa mga device ng mag-aaral pagdating nito, at sa device na ito. Kung hinarangan ng browser ang tunog, makikita ng mga mag-aaral ang pindutang I-play ang mensahe.",
+      "char_count": "{count} karakter",
+      "choose_settings": "Pumili ng wika at antas ng pagbasa para sa mensaheng ito",
+      "clear_confirm": "Oo, burahin ang kasaysayan",
+      "clear_confirm_question": "Burahin ang lahat ng {count} mensahe?",
+      "delivery_failed_title": "Nagawa ang mensahe, ngunit HINDI naipadala sa mga mag-aaral.",
+      "delivery_failed_toast": "Nagawa ang mensaheng Tulay, ngunit HINDI naipadala sa mga mag-aaral.",
+      "delivery_local": "Walang tumatakbong live na sesyon, kaya rito lamang ito ipinapakita.",
+      "delivery_sent": "Naipadala sa live na sesyon.",
+      "f2f_button": "Harapang pag-uusap",
+      "f2f_button_desc": "Makipag-usap sa dalawang wika na may live na pagsasalin at pagbabasa nang malakas. Magbubukas sa ibaba.",
+      "generated": "✅ Nagawa ang mensaheng Tulay.",
+      "group_settings_note": "Gumagamit ang bawat pangkat ng sarili nitong wika at antas ng pagbasa.",
+      "history_cleared_count": "Nabura ang {count} mensahe mula sa kasaysayan.",
+      "history_restored": "Naibalik ang kasaysayan",
+      "how_it_works_desc": "Sa live na sesyon, gumagawa ang bawat device ng mag-aaral ng sarili nitong bersyon ng iyong mensahe. Sa \"Gamitin ang setting ng bawat pangkat\", ginagamit ng bawat device ang wika at antas ng pagbasa ng pangkat nito. Sa \"Pumili ng wika at antas\", ginagamit ng lahat ng device ang iyong pinili.",
+      "image_dropped": "Masyadong malaki ang iyong larawan para ipadala, kaya matatanggap ng mga mag-aaral ang mensahe nang wala ito.",
+      "message_history": "Kasaysayan ng Mensahe ({count})",
+      "no_groups_note": "Walang nakatakdang pangkat, kaya matatanggap ng bawat mag-aaral ang wika at antas ng pagbasa na pipiliin mo sa ibaba.",
+      "override_hint": "Matatanggap ng bawat target na pangkat ang {lang}, {grade}",
+      "preview_uses_group": "Ginagamit ng preview dito ang mga setting ng {group} ({lang}, {grade}).",
+      "reason_gate": "Hindi nag-load ang proteksyon sa privacy para sa mga live na sesyon, kaya walang naipadala sa mga mag-aaral. I-reload ang pahina at subukan muli.",
+      "reason_refused": "Hinarangan ng proteksyon sa privacy ang mensaheng ito, kaya walang naipadala sa mga mag-aaral.",
+      "reason_write": "Hindi ma-update ang live na sesyon. Suriin ang iyong koneksyon sa internet at subukan muli.",
+      "retry_send": "Subukang ipadala muli",
+      "retrying": "Ipinapadala muli...",
+      "selected_group": "ang napiling pangkat",
+      "set_by_group": "(itinakda ng bawat pangkat)",
+      "settings_source_legend": "Wika at antas ng pagbasa",
+      "undo": "I-undo",
+      "use_group_settings": "Gamitin ang setting ng bawat pangkat",
+      "view_message": "Tingnan ang mensahe"
+    }
   },
   "lesson_headers": {
     "teacher": {
@@ -18796,7 +18949,8 @@
     "framework_aria": "Balangkas ng mga pamantayan",
     "grade_aria": "Antas ng baitang",
     "results_count": "{count} pamantayan ang nakita",
-    "searching": "Naghahanap ng mga pamantayan…"
+    "searching": "Naghahanap ng mga pamantayan…",
+    "mode_label": "Paraan ng pagpili"
   },
   "export_menu": {
     "label": "I-download As...",
@@ -19519,7 +19673,8 @@
     "workspace": {
       "panel_guide": "Pumili ng dalawang tauhan upang paghambingin ang pananaw, tanungin silang dalawa, at tuklasin kung saan nagkakaiba ang kanilang mga ideya.",
       "single_guide": "Pumili ng isang tauhan upang tuklasin ang kanilang mga ideya at magtanong ng mga kasunod na tanong."
-    }
+    },
+    "sidebar_mode_label": "Paraan ng pagsagot sa panayam"
   },
   "session": {
     "start": "Magturo nang Live",
@@ -19993,7 +20148,45 @@
     "retry_preparation": "Subukan muli ang paghahanda",
     "retry_sentence": "Subukan muli ang pangungusap na ito",
     "start_over": "Magsimula muli",
-    "teacher_recording": "Rekording ng guro"
+    "teacher_recording": "Rekording ng guro",
+    "anchor_color": "Kulay ng gabay na titik",
+    "appearance": "Mga setting ng pagbasa",
+    "audio_read_along": "Sabayang Pagbasa sa Audio",
+    "audio_read_along_desc": "Full-screen na audio player na may sabayang pag-highlight ng salita",
+    "back_to_text": "Bumalik sa teksto",
+    "cinematic_crawl": "Teleprompter",
+    "focus_color_group": "Kulay ng gabay na titik",
+    "focus_mode": "Gabay sa Bilis ng Salita",
+    "focus_mode_title": "Gabay sa Bilis ng Salita — 1-salitang RSVP o 2–6 na salitang bahagi na may diin sa pagbasa",
+    "focus_reader": "Sabayang Pagbasa sa Audio",
+    "focus_reader_title": "Sabayang Pagbasa sa Audio — full-screen na audio player na may biswal na pagsubaybay sa pangungusap",
+    "hear_my_reading": "Pakinggan ang rekording ko",
+    "hear_my_take": "Pakinggan ang rekording ko",
+    "keep_read_along_open": "Panatilihing bukas ang Sabayang Pagbasa sa Audio",
+    "listen": "Makinig",
+    "mode_full_page": "Buong pahina",
+    "mode_full_page_desc": "Basahin ang buong talata na may mga gabay sa salita at balarila",
+    "pictures_on_tap": "Larawan sa pag-tap",
+    "pictures_on_tap_title": "Magpakita ng offline na larawan kapag nag-tap ng salita (walang AI)",
+    "practice_sentence": "Sanayin ang pangungusap na ito",
+    "read_along": "I-sync ang audio",
+    "reading_mode": "Mode ng pagbasa",
+    "record_reading": "Sanayin ang pangungusap na ito",
+    "recording_close_unsaved": "I-save o itapon muna ang rekording na ito bago isara ang Sabayang Pagbasa sa Audio.",
+    "recording_no_take_close": "Walang magagamit na rekording para i-save. Suriin ang mensahe ng pagre-record, pagkatapos isara ang Sabayang Pagbasa sa Audio.",
+    "reveal_style": "Istilo ng pagpapakita",
+    "sentence_stepper": "Isa-isang pangungusap",
+    "sentence_stepper_desc": "Magpatuloy nang isang pangungusap bawat hakbang habang bukas ang gabay sa salita at balarila",
+    "sounds": "Tunog ng salita",
+    "sync_audio": "I-sync ang audio",
+    "tap_phonics": "I-tap ang isang salita upang marinig ang mga pantig at tunog",
+    "teleprompter": "Teleprompter",
+    "teleprompter_desc": "Makinis na pag-scroll pataas (Patag o nakahilig na 3D)",
+    "word_grammar": "Salita at balarila",
+    "word_meaning": "Kahulugan ng salita",
+    "word_pacer": "Gabay sa Bilis ng Salita",
+    "word_pacer_desc": "1-salitang RSVP o 2–6 na salitang bahaging may bold na gabay",
+    "word_sounds": "Tunog ng salita"
   },
   "timer": {
     "title": "Timer ng Gawain",
@@ -23202,7 +23395,8 @@
     "allow_student_byok_ai_adults": "Payagan ang mga nakatatandang mag-aaral (18+) na ikonekta ang sarili nilang AI provider",
     "allow_student_byok_ai_adults_desc": "Naka-off ang AI bilang default sa mga link ng QR at Mailbox ng Klase. Hinihiling ng mga tuntunin ng Google Gemini API na 18 taong gulang pataas ang mga gumagamit, at nagtatakda ng sariling kondisyon ang ibang provider para sa mga menor de edad, kaya nililimitahan ito ng AlloFlow sa edukasyon ng nakatatanda at mga klase sa kolehiyo. Kailangang beripikahin ng mga mag-aaral ang sarili nilang susi para sa sesyong ito lang; hindi kailanman ibinabahagi ang iyong API key.",
     "student_byok_adults_confirmed": "Kinukumpirma kong 18 taong gulang pataas ang bawat mag-aaral na gumagamit ng proyektong ito",
-    "student_byok_adults_confirmed_desc": "Kinakailangan. Hangga't hindi ito nalalagyan ng tsek, mananatiling naka-off ang AI sa mga link ng mag-aaral."
+    "student_byok_adults_confirmed_desc": "Kinakailangan. Hangga't hindi ito nalalagyan ng tsek, mananatiling naka-off ang AI sa mga link ng mag-aaral.",
+    "permissions_paused_hint": "Nakakandado ang lahat ng kontrol sa Pakikipagsapalaran ng mag-aaral. Mananatili ang iyong mga indibidwal na pinili kapag binuksan muli."
   },
   "bot": {
     "mood_idle": "I'm Allo! Kailangan tulong?",
@@ -25406,7 +25600,6 @@
       "build_rectangular_prisms_with_unit_cubes": "Bumuo ng mga rektanggulong prisma gamit ang mga unit cube. Iikot, i-zoom, tuklasin ang mga layer.",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "Tuklasin ang mga tectonic plate, lindol, bulkan, at continental drift.",
       "measure_and_construct_angles_classify_acute": "Sukatin at gumuhit ng mga anggulo. Uriin ang acute, right, obtuse, at reflex.",
-      "trace_the_transformation_of_igneous_sedimentary": "Subaybayan ang pagbabago ng mga batong igneous, sedimentary, at metamorphic.",
       "microscope_mode_observe_control_and_quiz": "Microscope mode: obserbahan, kontrolin, at sagutan ang tanong tungkol sa mga buhay na organismo. Kumita ng XP!",
       "build_3d_shapes_measure_properties_and": "Bumuo ng mga 3D na hugis, sukatin ang katangian, at i-export ang mga STL file para sa 3D printing.",
       "fly_through_a_3d_milky_way": "Lumipad sa isang 3D na Milky Way. Tuklasin ang mga uri ng bituin, nebula, at black hole.",
@@ -28783,7 +28976,8 @@
     },
     "vision_model_aria": "Modelong AI para sa paningin",
     "vision_model_hint": "(pagsusuri ng larawan / OCR)",
-    "vision_model_label": "Modelo ng Paningin"
+    "vision_model_label": "Modelo ng Paningin",
+    "personal_key_notice": "Ang susing ito ay para lamang sa iyong pansariling gamit. Dapat gumamit ang mga mag-aaral ng AI sa pamamagitan ng Gemini ng inyong paaralan, na may pahintulot ng inyong distrito."
   },
   "diff_view": {
     "title": "pinagkunan PDF ↔ Remediated HTML · Diff",
@@ -31446,7 +31640,15 @@
     "sr_line_sight_words_g1": "Mga sight word na karaniwang itinuturo sa baitang 1.",
     "sr_line_sight_words_g2_3": "Mga sight word na karaniwang itinuturo sa baitang 2 at 3.",
     "sr_line_subitize_dots": "Mga tuldok na may padron. Sinasabi ng mag-aaral kung ilan nang hindi binibilang nang isa-isa.",
-    "sr_line_vowel_teams_r": "Mga patinig na magkasama, tulad ng ee at oa, at mga patinig na may r, tulad ng ar."
+    "sr_line_vowel_teams_r": "Mga patinig na magkasama, tulad ng ee at oa, at mga patinig na may r, tulad ng ar.",
+    "history_title": "⏱️ Kahusayan sa Matematika · {grade}",
+    "open_aria": "Buksan ang Kahusayan sa Matematika sa pangunahing tanaw",
+    "open_button": "⏱️ Buksan ang Kahusayan sa Matematika (buong tanaw)",
+    "opened_toast": "⏱️ Nabuksan ang Kahusayan sa Matematika sa pangunahing tanaw",
+    "saved_note": "Nai-save sa kasaysayan upang muling mabuksan ng mga mag-aaral at guro sa pangunahing workspace.",
+    "sidebar_description": "Mga may-oras na CBM fact probe, walang-oras na pagsasanay sa katumpakan, at pagsusuri ng kahusayan sa buong workspace.",
+    "tagline": "Kahusayan sa pagkuwenta at mga CBM probe",
+    "title": "Kahusayan sa Matematika"
   },
   "cg3d": {
     "constel_mode_diff": "Ihambing",
@@ -32662,7 +32864,12 @@
     "output_use_app": "Gamitin ang wika ng app ({language})",
     "remove_added_language": "Alisin ang {language} sa mga idinagdag na wika",
     "remove_app_added_language_hint": "Alisin ang idinagdag na wikang ito; mananatili itong available bilang wika ng app.",
-    "translations_all_hint": "Nalalapat sa bawat wika ng output. Kapag magkapareho ang mga wika, walang idadagdag na pangalawang bersyon."
+    "translations_all_hint": "Nalalapat sa bawat wika ng output. Kapag magkapareho ang mga wika, walang idadagdag na pangalawang bersyon.",
+    "emojis_off_short": "Walang emoji",
+    "emojis_on_short": "May emoji",
+    "grades_short": "mga baitang",
+    "summary_selected": "napili",
+    "tone_short": "tono"
   },
   "storage": {
     "preset_automatic": "Awtomatiko",
@@ -33655,7 +33862,8 @@
     "solo_xp": "XP sa Pakikipagsapalaran",
     "solo_yes": "Oo",
     "solo_your_explanation": "Ang iyong paliwanag",
-    "source_questions_required": "Kailangan ng Concept Quest ng kahit isang tanong na may pagpipilian na may wastong susi sa pagwawasto."
+    "source_questions_required": "Kailangan ng Concept Quest ng kahit isang tanong na may pagpipilian na may wastong susi sa pagwawasto.",
+    "solo_no": "Hindi"
   },
   "share_collect": {
     "about_survey_label": "Tungkol sa sarbey na ito (opsyonal, ipinapakita sa mga sasagot)",
@@ -37122,7 +37330,9 @@
     "loading_tools_left": "{n} na lang",
     "connect_self_test": "Ikonekta at subukan",
     "end_failed": "Nagsara ang klase sa device na ito, ngunit hindi ito nakumpirma ng mailbox. Buksan muli ang live panel at tapusin ulit, o gamitin ang \"Isara ang lahat ng sesyon\".",
-    "testing_connection": "Sinusubukan…"
+    "testing_connection": "Sinusubukan…",
+    "auto_token_note": "Ang pribadong admin token ay awtomatikong nakapaloob sa kinopyang script at nakalagay na sa ibaba.",
+    "optional_it_setup": "Opsyonal para sa IT ng paaralan: paliitin ang pahintulot sa Drive (appsscript.json) o mano-manong pag-set up sa editor"
   },
   "standards_finder": {
     "ambiguous_framework": "Maraming eksaktong tugma. Piliin ang nilalayong balangkas.",
@@ -41741,7 +41951,17 @@
     "warn_attempt_view_only": "Sa kasalukuyang tanaw lang makikita ang natapos na pagsubok na ito dahil hindi magagamit ang pribadong storage ng browser. Panatilihing bukas ang pahinang ito o subukan muli.",
     "warn_history_clear_failed": "Hindi nabura sa storage ng browser ang pribadong kasaysayan. Walang itinago o iniulat na nabura.",
     "word_attempt": "pagsubok",
-    "word_attempts": "mga pagsubok"
+    "word_attempts": "mga pagsubok",
+    "coach_hint_unavailable_note": "Hindi magagamit ang mga pahiwatig ng AI sa sesyong ito. Gamitin ang mga gabay na tanong sa itaas upang mabuo ang iyong burador.",
+    "common_cancel": "Kanselahin",
+    "target_filter_aria": "Salain ang mga target sa memorya",
+    "target_filter_clear": "Ipakita lahat",
+    "target_filter_empty": "Walang target sa memorya na tumutugma sa \"{query}\".",
+    "target_filter_placeholder": "Salain ang mga target sa memorya…",
+    "target_stepper_group": "Mabilisang pagtalon sa mga target sa memorya",
+    "target_worked": "Nasanay o na-personalize",
+    "visual_remove_confirm": "Oo, alisin",
+    "visual_remove_confirm_prompt": "Alisin ang larawang ito?"
   },
   "studio_response": {
     "conflict": "Kailangang suriin ang mga hindi pa naka-save na pagbabago",
@@ -43499,7 +43719,26 @@
     "tier_tiny": "Pinakamagaan",
     "tier_tiny_help": "Pinakamabilis. Magandang panimula.",
     "title": "Pag-set up ng pagsasalita",
-    "your_language": "Wika mo"
+    "your_language": "Wika mo",
+    "ui": {
+      "accept_gemini": "Tanggapin ang Gemini",
+      "accepted_gemini": "✓ Tinanggap ang Gemini",
+      "cancel": "Kanselahin",
+      "copied": "✓ Nakopya",
+      "copy": "Kopyahin",
+      "edit": "I-edit",
+      "edited": "✓ Na-edit",
+      "edited_phrase": "Na-edit na parirala",
+      "gemini_audio": "Gemini Audio:",
+      "include_my_recorded_voice_clips": "Isama ang mga na-record kong clip ng boses (",
+      "keep_whisper": "Panatilihin ang Whisper",
+      "kept_whisper": "✓ Pinanatili ang Whisper",
+      "local_whisper": "Lokal na Whisper:",
+      "mb_free": "MB na bakante",
+      "play_5s_clip": "I-play ang 5s clip",
+      "save_edit": "I-save ang pag-edit",
+      "stop_clip": "Ihinto ang clip"
+    }
   },
   "resource_check": {
     "attention": "{count} pagsusuri ang nangangailangan ng pansin",
@@ -43712,5 +43951,150 @@
   "readinglib_use_page_cta": "Gamitin ang pahina {n}",
   "readinglib_use_range_cta": "Gamitin ang mga pahina {from}–{to}",
   "readinglib_use_source_btn": "Gamitin bilang pinagmulang teksto",
-  "readinglib_use_source_multi_hint": "Piliin ang lahat ng pahina, kasalukuyang pahina, o saklaw ng pahina upang i-load sa panel ng Pinagmulan"
+  "readinglib_use_source_multi_hint": "Piliin ang lahat ng pahina, kasalukuyang pahina, o saklaw ng pahina upang i-load sa panel ng Pinagmulan",
+  "brand_profile": {
+    "ui": {
+      "color_accent": "Tampok na kulay / mga link",
+      "color_bg": "Background ng pahina",
+      "color_body": "Teksto ng katawan",
+      "color_card_bg": "Background ng card",
+      "color_card_border": "Hangganan ng card",
+      "color_heading": "Ulo ng teksto",
+      "current": "Kasalukuyan",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia serif",
+      "font_inter": "Inter / sans ng sistema",
+      "font_monospace": "Monospace",
+      "font_system_serif": "Serif ng sistema",
+      "font_verdana": "Verdana (madaling basahin)",
+      "hex_value": "halagang hex",
+      "low": "Mababa",
+      "preset_classic_navy": "Klasikong Navy",
+      "preset_forest_slate": "Luntiang Slate",
+      "preset_high_contrast_ink": "Tintang Mataas ang Kontrast",
+      "preset_warm_heritage": "Mainit na Pamana",
+      "unnamed": "(walang pangalan)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "Pagsusuri ng AI:",
+      "ai_glossary_review_is_unavailable_under": "Hindi magagamit ang pagsusuri ng AI sa talahuluganan sa ilalim ng kasalukuyang patakaran.",
+      "alternative_text": "Alternatibong teksto",
+      "analysis_could_not_be_completed": "Hindi makumpleto ang pagsusuri.",
+      "and_were_skipped_the_exported_document": ") kaya nilaktawan ang mga ito. Magbubukas pa rin nang maayos ang na-export na dokumento.",
+      "assessment_html_downloaded_without_answer_be": "Na-download ang HTML ng pagtatasa nang walang datos ng proyekto na naglalaman ng mga sagot.",
+      "audio_could_not_be_generated_for": "Hindi makagawa ng audio para sa",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "Binubuo ang file ng mag-aaral at pribadong pakete ng guro...",
+      "cant_be_exported_as_static_documents": ") ay hindi maaaring i-export bilang mga static na dokumento.",
+      "checks_passed": "pagsusuring pumasa",
+      "could_not_generate_inline_passage_audio": "Hindi nakagawa ng inline na audio para sa talata, kaya inalis ang kontrol sa pagpapatugtog na iyon.",
+      "downloading_html": "Dina-download ang HTML…",
+      "edit": "I-edit",
+      "edit_image_alternative_text": "I-edit ang alternatibong teksto ng larawan",
+      "editable_project_backup_download": "I-download ang nae-edit na backup ng proyekto",
+      "export_came_back_empty_the_document": "Walang laman ang bumalik na export — maaaring hindi pa handa ang proseso ng dokumento. Pakisubukang muli.",
+      "export_downloaded_project_backup_is_ready": "Na-download ang export. Handa na ang backup ng proyekto mula sa pindutan sa screen.",
+      "generating_and_compressing_selected_voice_au": "Gumagawa at nagco-compress ng audio ng napiling boses... maaari itong tumagal nang ilang sandali.",
+      "generating_read_aloud_audio_this_may": "Gumagawa ng audio para sa pagbabasa nang malakas... maaari itong tumagal nang ilang sandali.",
+      "heads_up_the_downloadable_audio_is": "Paalala: kulang sa mada-download na audio ang mga bahaging hindi nagawan ng boses (ipinapakita sa card ng pag-download kung ilan).",
+      "html_downloaded_project_backup_is_ready": "Na-download ang HTML. Handa na ang backup ng proyekto mula sa pindutan sa screen.",
+      "html_export_downloaded": "Na-download ang HTML export!",
+      "interactive_resource": "interaktibong kagamitan",
+      "new": "Bago",
+      "no_exportable_resources": "Walang maie-export na kagamitan —",
+      "no_readable_passage_text_was_found": "Walang nahanap na mabasang teksto ng talata para sa pagbabasa nang malakas.",
+      "no_reading_passages_in_this_document": "Walang babasahing talata sa dokumentong ito — ie-export nang walang audio.",
+      "no_resources_in_history_to_export": "Wala pang mga kagamitan sa kasaysayan na maaaring i-export.",
+      "of": "sa",
+      "plain_full_document_narration_in_the": "Payak na pagsasalaysay ng buong dokumento gamit ang napiling boses.",
+      "private_teacher_materials_download": "I-download ang mga pribadong materyales ng guro",
+      "screen_reader_style_narration_with_headings": "Pagsasalaysay na istilong screen-reader na may mga pahiwatig para sa mga pamagat, listahan, talahanayan, at larawan.",
+      "selected_voice_audio_is_not_available": "Hindi magagamit ang audio ng napiling boses sa ngayon, kaya mada-download ang export nang walang audio.",
+      "sentences_the_others_play_normally": "pangungusap; normal na tumutugtog ang iba pa.",
+      "some_audio_versions_could_not_be": "Hindi nagawa ang ilang bersyon ng audio (",
+      "standard_narration": "Karaniwang pagsasalaysay",
+      "structured_audio": "May istrukturang audio",
+      "student_file_ready_keep_the_separately": "Handa na ang file ng mag-aaral. Panatilihing pribado ang hiwalay na pinangalanang file o pakete para sa guro—naglalaman ito ng mga sagot.",
+      "the_chosen_font_could_not_be": "Hindi mai-save ang napiling font sa loob ng file, kaya lilitaw lamang ito kapag binuksan ang pahina nang online.",
+      "the_private_teacher_zip_could_not": "Hindi nabuo ang pribadong ZIP ng guro, kaya hiwalay na mada-download ang HTML ng guro.",
+      "violation": "paglabag"
+    }
+  },
+  "generate": {
+    "ui": {
+      "glossary_terms_missing": "Nawawala sa bagong teksto ang ilang na-save na salita mula sa talahuluganan."
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "Naa-access na balangkas ng grap",
+    "outline_empty": "Walang mga node na maililista.",
+    "relationships": "Mga ugnayan",
+    "relationships_empty": "Walang mga ugnayang maililista.",
+    "source": "Pinagmulan",
+    "source_none": "Hindi ibinigay"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "Hindi mabuksan ang isang kagamitan ng klase. Subukan muli upang ma-download ito ulit.",
+      "image_status_needs_a_mailbox_update": "Kailangan ng update sa mailbox para sa katayuan ng larawan",
+      "image_status_unavailable": "Hindi magagamit ang katayuan ng larawan",
+      "images_awaiting_device": "Mga larawan: naghihintay sa device",
+      "images_loaded": "Na-load ang mga larawan",
+      "images_loading": "Naglo-load ng mga larawan",
+      "images_no_recent_response": "Mga larawan: walang kamakailang tugon",
+      "loading_class_images": "Naglo-load ng mga larawan ng klase:",
+      "resending_images": "Ipinapadala muli ang mga larawan…",
+      "retry_images": "Subukan muli ang mga larawan",
+      "retry_images_for": "Subukan muli ang mga larawan para sa",
+      "retry_resource": "Subukan muli ang kagamitan",
+      "student": "mag-aaral"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "Aktibong mga suporta sa silid-aralan (inalis ang mga pangalan): ",
+    "active_region_aria": "Mga aktibong suporta sa asal sa silid-aralan",
+    "clear_btn": "Alisin ang mga suporta"
+  },
+  "lesson_map": {
+    "ai_needed": "Magkonekta ng AI provider sa Mga Setting upang makagawa ng materyal na ito.",
+    "apply_and_build": "Ayos na — Ilapat at Buuin",
+    "apply_only": "Ilapat sa mga kahon (hayaan akong mag-ayos muna)",
+    "bot_error": "Hindi maabot ng AlloBot ang AI ngayon. Maaari mong i-click ang alinmang kahon sa ibaba sa halip.",
+    "bot_label": "O sabihin na lang sa AlloBot ang kailangan mo (susuriin at aaprubahan mo ang bawat kahon bago may tumakbo):",
+    "bot_placeholder": "hal., \"Babasahin para sa Baitang 5 tungkol sa siklo ng tubig sa Ingles at Espanyol + mga kard ng bokabularyo + 4-tanong na pagsusuri\"",
+    "bot_plan": "Silipin ang plano",
+    "bot_retry": "Hindi pa iyan magawang plano ng AlloBot — subukang magbanggit ng paksa, baitang, o kagamitan.",
+    "bot_thinking": "Nagpaplano…",
+    "branch_grab_desc": "Hindi kailangan ng talata — magsimula sa listahan ng mga salita para sa Glosaryo, mabilis na pagsusulit, mga gabay sa pagkatuto, o matematika.",
+    "branch_grab_title": "Mabilisang Isang Kagamitan",
+    "branch_lesson_desc": "Magdala ng babasahin, PDF, URL, o paksa — saka gumawa ng magkakaugnay na babasahin, bokabularyo, at pagsusuri.",
+    "branch_lesson_title": "Bumuo ng Magkakaugnay na Aralin",
+    "branch_packets_desc": "Mga pakete para sa Tunog ng Salita, Kahusayan sa Matematika, Laberinto sa Pagbasa, o i-scan ang selyadong resulta ng QR ng mag-aaral.",
+    "branch_packets_title": "Mga Paketeng Pang-uwi at Offline",
+    "choose_path": "Piliin kung paano magsisimula",
+    "dictate": "Idikta",
+    "dictate_goal": "Idikta",
+    "full_view_short": "Buong tanaw",
+    "gen_failed": "Hindi pa nagawa ang materyal na iyon. Pakisubukang muli.",
+    "grab_enter_prompt": "Maglagay muna ng listahan ng mga salita o paksa.",
+    "grab_heading": "Mabilisang Isang Kagamitan (Kunin at Gamitin)",
+    "grab_sub": "Magsimula agad mula sa listahan ng mga salita o paksa — at maaari kang magdugtong ng higit pang kahon pagkatapos mula sa itaas na bar.",
+    "open_full": "Buksan ang Buong Workspace",
+    "open_map": "Buksan ang Mapa ng Aralin",
+    "packets_heading": "Mga Paketeng Pagsasanay na Offline at Pang-uwi",
+    "packets_sub": "Walang kailangang account ng mag-aaral at walang kailangang AI — handang i-print, iuwi, o gamitin nang offline.",
+    "path_nav": "Mga hakbang ng Mapa ng Aralin",
+    "plan_applied": "Nailapat na ang plano sa iyong Mapa ng Aralin — ayusin ang alinmang kahon o buuin kapag handa na.",
+    "step1_title": "Hakbang 1: Dalhin ang iyong panimulang materyal",
+    "step2_title": "Hakbang 2: Mabilisang pag-aayos",
+    "step3_title": "Hakbang 3: I-click ang mga kahon upang buuin",
+    "step4_title": "Hakbang 4: Ibahagi, i-print, o isalin",
+    "sub_family": "Pumili ng isang hakbang sa bawat pagkakataon upang suportahan ang pagbasa at pagsasanay sa bahay.",
+    "sub_independent": "Sundin ang mga simpleng hakbang upang iakma ang babasahin, matuto ng bokabularyo, o subukan ang sarili.",
+    "sub_teacher": "Sundan ang maayos na mga kahon nang hakbang-hakbang, kumuha ng isang kagamitan, o hayaang ihanda ng AlloBot ang mapa para sa iyo.",
+    "switch_full": "Lumipat sa Buong Workspace",
+    "title": "Mapa ng Aralin"
+  }
 }

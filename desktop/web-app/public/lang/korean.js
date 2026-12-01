@@ -710,7 +710,8 @@
         },
         "strengths": {
           "time": "5-10분",
-          "next": "나다운 강점을 고른 뒤, 이번 학기에 각 강점이 드러난 실제 순간을 하나씩 찾아보세요."
+          "next": "나다운 강점을 고른 뒤, 이번 학기에 각 강점이 드러난 실제 순간을 하나씩 찾아보세요.",
+          "purpose": "점수나 진단을 매기지 않고 자신의 강점과 성장 영역을 돌아봅니다."
         },
         "viaStrengths": {
           "time": "8-15분",
@@ -6215,7 +6216,10 @@
     "teacher_full_link": "대신 전체 작업 공간 열기",
     "teacher_guided_desc": "단계별 안내를 받으며 수업을 만들고 조정하세요.",
     "teacher_guided_link": "대신 안내 모드 열기",
-    "teacher_return_full": "전체 작업 공간에서 수업을 만들고 조정하세요."
+    "teacher_return_full": "전체 작업 공간에서 수업을 만들고 조정하세요.",
+    "library_link": "바로 쓰는 수업 자료",
+    "more_ways_label": "다른 시작 방법",
+    "packets_link": "빠른 연습 파일(계정 불필요)"
   },
   "guided": {
     "indicator_title": "안내 모드",
@@ -9653,7 +9657,9 @@
     "required_marker": "(필수)",
     "retry": "다시 시도",
     "saving": "저장 중…",
-    "source_number": "출처 {number}"
+    "source_number": "출처 {number}",
+    "default": "기본값",
+    "none": "없음"
   },
   "meta": {
     "engagement_ideas": "참여 아이디어",
@@ -10912,7 +10918,8 @@
     "workbench_stale": "워크벤치 실행 중 문서가 변경되어 이전 결과가 폐기되었습니다.",
     "workspace_erased_other_tab": "이 저장된 작업 공간이 다른 탭에서 삭제되었습니다. 현재 화면은 열려 있지만 더 이상 저장되지 않습니다.",
     "workspace_saved_without_large_media": "작업 공간이 기록과 설정으로 저장되었습니다. 대용량 미디어 또는 빌더 초안은 이 기기에 저장할 수 없었습니다.",
-    "writing_block_gone": "해당 블록이 미리보기에 더 이상 없습니다. 검사를 다시 실행하세요."
+    "writing_block_gone": "해당 블록이 미리보기에 더 이상 없습니다. 검사를 다시 실행하세요.",
+    "mailbox_script_copied_with_key": "복사되었습니다! 비공개 관리자 토큰이 스크립트에 포함되어 아래에 미리 입력되었습니다."
   },
   "large_file": {
     "modal_title": "가져오기 Large 오디오 파일",
@@ -10930,7 +10937,27 @@
     "chunk_progress": "Chunk {current} 의 {total}",
     "audio_only_error": "현재 분할 전사에서는 오디오 파일(MP3, WAV 등)만 지원합니다.",
     "starting": "시작하는 중...",
-    "engine_legend": "전사 엔진"
+    "engine_legend": "전사 엔진",
+    "ui": {
+      "first_time_download_notice": "첫 다운로드 안내:",
+      "gemini_audio": "Gemini 오디오:",
+      "gemini_audio_cloud_optional": "Gemini 오디오(클라우드 · 선택 사항)",
+      "iphone_ipad_canvas_notice": "iPhone/iPad Canvas 안내:",
+      "local_whisper": "로컬 Whisper:",
+      "local_whisper_default_private_offline": "로컬 Whisper(기본값 · 비공개 및 오프라인)",
+      "local_whisper_is_not_cached_on": "이 기기에 로컬 Whisper가 아직 캐시되지 않았습니다. 시작하면 기기 내 음성 모델을 한 번 다운로드하고(약 39–73 MB, 약 1–2분) 이후 녹음에는 오프라인으로 유지됩니다. 오디오는 이 기기 밖으로 나가지 않습니다.",
+      "local_whisper_is_paused_inside_gemini": "페이지 새로고침을 방지하기 위해 Gemini Canvas 내에서는 로컬 Whisper가 일시 중지됩니다. 여기서는 Gemini 오디오를 사용하거나 데스크톱 브라우저에서 AlloFlow를 여세요.",
+      "no_model_download_stronger_on_domain": "모델 다운로드 불필요. 전문 어휘, 고유명사, 억양이 있는 발화, 소음이 있는 교실, 문장부호 처리에 더 강합니다.",
+      "no_model_download_stronger_on_technical": "모델 다운로드 불필요. 전문 용어, 억양, 소음이 있는 다화자 오디오에 더 강합니다. 4분 단위의 오디오 구간을 Gemini로 전송합니다.",
+      "private_audio_never_leaves_your_device": "비공개 처리(오디오가 기기를 떠나지 않음), 1회 다운로드 후 오프라인 작동, API 할당량 소모 없음, 긴 축어적 녹음도 안정적으로 처리합니다.",
+      "runs_on_your_device_audio_never": "기기에서 직접 실행됩니다. 오디오가 기기 외부로 전송되지 않으며 API 키도 필요하지 않습니다.",
+      "strengths_of_local_whisper_vs_gemini": "로컬 Whisper 대 Gemini의 장점 — 그리고 둘 다 사용하는 이유",
+      "transcribe_privately_with_local_whisper_firs": "먼저 로컬 Whisper로 비공개 받아쓰기를 진행한 뒤, 필요하면 받아쓰기 스튜디오에서 Gemini로 오디오와 대조 검증하여 실질적인 단어 차이(동음이의어, 이름, 전문 용어)만 표시하고 5초 로컬 오디오 재생으로 확인할 수 있습니다.",
+      "transcription_progress": "받아쓰기 진행률",
+      "unavailable_right_now_requires_a_configured": "현재 사용할 수 없습니다(AI 오디오가 활성화된 Gemini API 키 설정 필요).",
+      "untitled_media_file": "제목 없는 미디어 파일",
+      "why_use_both_cross_triangulation": "둘 다 사용하는 이유(교차 검증):"
+    }
   },
   "formatting": {
     "bold": "Bold (**텍스트**)",
@@ -11103,7 +11130,38 @@
     "syllables_scope": "읽기 지문, 퀴즈, 용어집, 학습 가이드, 수업, 도서관 도서 및 활동 전반에 적용돼요.",
     "voice_model_get": "음성 받기 (88 MB)",
     "voice_model_missing": "Kokoro(~88MB)가 아직 이 기기에 없어요. 이 음성으로 읽어 주려면 음성을 받아 주세요.",
-    "voice_model_saved": "Kokoro(~88MB)가 이 기기에 저장되어 있어요. 읽기를 시작하면 작동해요."
+    "voice_model_saved": "Kokoro(~88MB)가 이 기기에 저장되어 있어요. 읽기를 시작하면 작동해요.",
+    "engine_auto_stt_online": "자동(다운로드된 경우 기기 내 Whisper, 아니면 브라우저 음성)",
+    "engine_browser_speech_online": "브라우저 음성 인식(온라인 서비스)",
+    "engine_browser_voice_online": "브라우저 음성(온라인)",
+    "engine_image_edits": "편집",
+    "engine_image_edits_label": "편집: {engine}",
+    "engine_image_flux_local": "FLUX(로컬)",
+    "engine_image_gemini_cloud": "Gemini(클라우드)",
+    "engine_image_sana_local": "SANA-Sprint(로컬)",
+    "engine_image_sd_local": "SD-Turbo(로컬)",
+    "engine_images": "이미지",
+    "engine_images_off": "이미지 꺼짐",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "마이크 사용 중",
+    "engine_mic_listening_short": "듣는 중",
+    "engine_overall_cloud": "클라우드 사용",
+    "engine_overall_cloud_note": "하나 이상의 엔진이 온라인 서비스로 작업을 전송합니다.",
+    "engine_overall_local": "모두 기기에서 실행",
+    "engine_overall_local_note": "모든 엔진이 이 기기에서 직접 실행됩니다.",
+    "engine_summary_title_images": "AI: {ai} · 음성: {voice} · 마이크: {mic} · 이미지: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "브라우저 / 기기",
+    "voice_download": "다운로드",
+    "voice_downloaded": "다운로드됨",
+    "voice_piper_group": "Piper · 오프라인 음성",
+    "voice_piper_prefer": "지원되는 언어에서 Piper 우선 사용",
+    "voice_piper_remove": "오프라인 {lang} 음성 제거",
+    "voice_preview": "미리 듣기",
+    "voice_preview_named": "{voice} 미리 듣기",
+    "voice_preview_playing": "{voice} 재생 중",
+    "voice_preview_unavailable": "{voice} 미리 듣기를 재생할 수 없습니다.",
+    "engine_ai_not_setup": "AI 미설정"
   },
   "translate": {
     "target_label": "번역 언어",
@@ -11117,7 +11175,12 @@
     "companion_on": "{language} 두 번째 버전 포함.",
     "glossary_hint": "새 용어집은 용어와 뜻풀이를 모두 번역해요. 기존 영어 기반 용어집에는 번역 열이 추가돼요.",
     "no_resources": "번역할 수 있는 자료가 없어요.",
-    "scope_hint": "원본은 그대로 유지돼요. 일괄 번역은 이미 번역된 사본을 건너뛰어요."
+    "scope_hint": "원본은 그대로 유지돼요. 일괄 번역은 이미 번역된 사본을 건너뛰어요.",
+    "failed_resources": "번역하지 못한 자료",
+    "result_summary": "{total}개 중 {count}개 자료가 {language}(으)로 번역됨",
+    "retry_failed": "실패 항목 다시 시도 ({count})",
+    "running": "{language}(으)로 번역 중…",
+    "source_unavailable": "원본을 사용할 수 없음"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "안녕하세요! 저는 AlloBot이에요. 활동하는 동안 팁을 알려 드릴게요.",
@@ -11336,7 +11399,11 @@
     "lesson_part_colors": "수업 구간 색상",
     "lesson_part_none": "수업 구간 없음",
     "open_failed": "이 저장된 자료를 열지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
-    "resource_incomplete": "이 저장된 자료는 불완전해 열 수 없어요. 현재 작업 내용은 그대로 남아 있어요."
+    "resource_incomplete": "이 저장된 자료는 불완전해 열 수 없어요. 현재 작업 내용은 그대로 남아 있어요.",
+    "all_languages": "모든 언어",
+    "filter_by_language_aria": "언어별로 자료 필터링",
+    "multilingual": "다국어",
+    "browse_community_catalog": "커뮤니티 카탈로그"
   },
   "input": {
     "empty_student_explore_open": "학습 도구 열기",
@@ -11752,7 +11819,15 @@
       "single_key_shortcuts": "단일 키 단축키",
       "single_key_shortcuts_sub": "? 키를 누르면 도움말 모드를 켜거나 끕니다. 음성 입력을 사용하거나 실수로 키를 자주 누르는 경우 이 설정을 끄세요. 도구 모음의 도움말 모드 버튼은 계속 사용할 수 있습니다.",
       "syllables": "음절 나누기 (a·b·c)",
-      "syllables_sub": "다음절 단어를 오프라인으로 나눠요(AI 불필요)"
+      "syllables_sub": "다음절 단어를 오프라인으로 나눠요(AI 불필요)",
+      "highlight_auto": "테마 기본값",
+      "highlight_blue": "파랑",
+      "highlight_green": "초록",
+      "highlight_pink": "분홍",
+      "highlight_underline": "밑줄만",
+      "highlight_yellow": "노랑",
+      "read_aloud_highlight": "소리 내어 읽기 강조",
+      "read_aloud_highlight_desc": "소리 내어 읽고 있는 문장의 강조 색상입니다. 모든 테마에서 잘 읽히도록 자동 조정됩니다."
     },
     "reading_theme": "🎨 읽기 테마",
     "reading_theme_desc": "Background & 텍스트 색상 위한 모든 콘텐츠 views",
@@ -13054,7 +13129,10 @@
       "available": "개의 단어를 게임에 사용할 수 있어요.",
       "matching_help": "쌍: 단어와 뜻 또는 그림을 연결해요",
       "memory_help": "쌍: 단어, 그림 또는 뜻을 기억해 맞춰요",
-      "pairs": "쌍"
+      "pairs": "쌍",
+      "fill_gap": "빈칸 채우기",
+      "fill_gap_help": "각 단어를 지문의 알맞은 문장 속에 넣으세요",
+      "fill_gap_needs": "지문에 등장하는 용어집 단어가 최소 3개 필요합니다"
     },
     "images": {
       "mulberry_unavailable": "Mulberry 검색을 사용할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요.",
@@ -13400,7 +13478,36 @@
     "syllables_placeholder": "예: pho·to·syn·the·sis",
     "translation_cell_placeholder": "단어: 뜻",
     "words_to_find": "찾을 단어",
-    "worksheet_match_part": "일치하는 글자"
+    "worksheet_match_part": "일치하는 글자",
+    "batch_images": {
+      "ai_blocked": "현재 AI 이미지 생성을 사용할 수 없습니다.",
+      "ai_off": "AI 이미지 생성이 꺼져 있습니다. 각 이미지는 하나씩 직접 변경할 수 있습니다.",
+      "apply_edit": "모든 이미지에 적용",
+      "confirm_edit": "“{instruction}”을(를) 이미지 {count}개에 적용할까요? 나중에 실행 취소할 수 있습니다.",
+      "confirm_edit_yes": "편집 적용",
+      "confirm_label": "모든 단어의 이미지 확인",
+      "confirm_regenerate": "이미지 {count}개를 현재 스타일의 새 AI 이미지로 바꿀까요? 나중에 실행 취소할 수 있습니다.",
+      "confirm_regenerate_yes": "이미지 바꾸기",
+      "custom_label": "또는 모든 이미지에 공통으로 적용할 변경 내용 입력",
+      "default_style": "앱 기본값",
+      "edit_all": "모든 이미지 편집 ({count})",
+      "failed_words": "완료하지 못한 단어: {words}.",
+      "fill": "빠진 이미지 채우기 ({count})",
+      "include_chosen": "내가 업로드하거나 선택한 이미지 포함",
+      "nothing": "이 변경이 필요한 단어가 없습니다.",
+      "progress": "이미지 작업 중: {done} / {total}",
+      "regenerate": "AI 이미지 다시 생성 ({count})",
+      "remove_words": "글자 제거",
+      "stopping": "진행 중인 이미지를 마친 뒤 중지합니다...",
+      "style_note": "새 이미지와 편집된 이미지는 현재 이미지 스타일을 사용합니다: {style}",
+      "summary": "이미지 작업 완료: 완료 {done}개, 실패 {failed}개, 건너뜀 {skipped}개.",
+      "summary_auth": "중지됨: 이미지 서비스가 AI 키를 거부했습니다. AI 백엔드 설정을 확인한 후 다시 시도하세요. 완료 {done}개, 변경 안 됨 {stopped}개.",
+      "summary_stopped": "중지됨. 완료 {done}개, 실패 {failed}개, 변경 안 됨 {stopped}개.",
+      "toggle": "모든 단어의 이미지",
+      "undo": "모든 단어 이미지 변경 실행 취소",
+      "undo_done": "이미지 {count}개를 복원했습니다.",
+      "undo_partial": "이미지 {count}개를 복원했습니다. 일괄 작업 이후 변경된 {kept}개는 그대로 유지했습니다."
+    }
   },
   "text_tools": {
     "click_to_add": "클릭 에 추가 에 용어집",
@@ -13498,7 +13605,9 @@
     "status_checking": "Checking 언어 pack...",
     "status_generating": "Generating 번역...",
     "status_translating_part": "Translating p아트 {current} 의 {total}...",
-    "status_resuming": "Resuming 번역 ({done}/{total})…"
+    "status_resuming": "Resuming 번역 ({done}/{total})…",
+    "status_no_ai_custom": "{lang} 기본 제공 언어 팩이 없으며 AI 번역도 설정되지 않았습니다.",
+    "status_pack_unreachable": "지금 {lang} 언어 팩을 다운로드할 수 없습니다(네트워크 또는 학교 필터가 언어 서버를 차단했습니다). 연결을 확인하고 다시 시도하세요."
   },
   "languages": {
     "english": "영어",
@@ -15249,7 +15358,11 @@
     "apply_complexity": "텍스트 변경 적용",
     "applying_change": "텍스트 업데이트 중…",
     "audio_audio_playback_was_blocked_press_play": "오디오 재생이 차단되었어요. 재생 버튼을 다시 눌러 주세요.",
-    "audio_audio_tools_are_still_loading_please": "오디오 도구를 아직 불러오는 중이에요. 잠시 후 다시 시도해 주세요."
+    "audio_audio_tools_are_still_loading_please": "오디오 도구를 아직 불러오는 중이에요. 잠시 후 다시 시도해 주세요.",
+    "paragraph_spotlight": "문단 스포트라이트",
+    "paragraph_spotlight_hint": "다른 문단을 흐리게 하여 한 문단만 또렷하게 보이게 합니다",
+    "teacher_group_edit": "텍스트 편집 및 조정",
+    "teacher_group_prepare": "검토 및 학생용 준비"
   },
   "quiz": {
     "live_student": {
@@ -18666,7 +18779,47 @@
     "generate_and_send_button": "생성 & 보내기 에 학급",
     "visual_aid_alt": "시각 aid",
     "reaction_prompt": "어떻게 do 당신 feel 에 대해 이것?",
-    "response_sent_confirmation": "응답 sent ✓"
+    "response_sent_confirmation": "응답 sent ✓",
+    "message_panel": {
+      "autoplay_blocked": "선생님이 소리 내어 읽어주도록 보낸 메시지입니다. 소리를 재생하려면 브라우저를 탭하세요.",
+      "play_message": "메시지 재생",
+      "teacher_image_alt": "선생님이 보낸 이미지"
+    },
+    "send_panel": {
+      "ai_image_attached": "AI 이미지 첨부됨",
+      "autoplay_desc": "메시지가 도착하면 학생 기기와 이 기기에서 자동으로 소리 내어 읽습니다. 브라우저가 소리를 차단하면 학생에게 '메시지 재생' 버튼이 표시됩니다.",
+      "char_count": "{count}자",
+      "choose_settings": "이 메시지의 언어와 읽기 수준 선택",
+      "clear_confirm": "예, 기록 지우기",
+      "clear_confirm_question": "총 {count}개의 메시지를 모두 지울까요?",
+      "delivery_failed_title": "메시지는 생성되었지만 학생에게 전송되지 않았습니다.",
+      "delivery_failed_toast": "브리지 메시지는 생성되었지만 학생에게 전송되지 않았습니다.",
+      "delivery_local": "진행 중인 실시간 수업이 없어 여기에서만 표시됩니다.",
+      "delivery_sent": "실시간 수업으로 전송되었습니다.",
+      "f2f_button": "대면 대화",
+      "f2f_button_desc": "실시간 번역과 소리 내어 읽기를 활용해 두 언어로 대화합니다. 아래에 열립니다.",
+      "generated": "✅ 브리지 메시지가 생성되었습니다.",
+      "group_settings_note": "각 모둠은 자체 언어와 읽기 수준을 사용합니다.",
+      "history_cleared_count": "기록에서 메시지 {count}개를 지웠습니다.",
+      "history_restored": "기록이 복원되었습니다",
+      "how_it_works_desc": "실시간 수업에서는 각 학생 기기가 메시지의 맞춤 버전을 만듭니다. '각 모둠 설정 사용'을 선택하면 각 기기가 속한 모둠의 언어와 읽기 수준을 사용하고, '언어와 읽기 수준 선택'을 선택하면 모든 기기에 선택한 설정이 적용됩니다.",
+      "image_dropped": "이미지가 너무 커서 전송할 수 없었으므로 학생들은 이미지 없이 메시지를 받습니다.",
+      "message_history": "메시지 기록 ({count})",
+      "no_groups_note": "설정된 모둠이 없으므로 모든 학생이 아래에서 선택한 언어와 읽기 수준으로 받습니다.",
+      "override_hint": "모든 대상 모둠에 적용: {lang}, {grade}",
+      "preview_uses_group": "여기의 미리보기는 '{group}'의 설정({lang}, {grade})을 사용합니다.",
+      "reason_gate": "실시간 수업용 개인정보 보호 장치를 불러오지 못해 학생에게 아무것도 전송되지 않았습니다. 페이지를 새로고침한 후 다시 시도하세요.",
+      "reason_refused": "개인정보 보호 장치가 이 메시지를 차단하여 학생에게 아무것도 전송되지 않았습니다.",
+      "reason_write": "실시간 수업을 업데이트할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하세요.",
+      "retry_send": "다시 전송",
+      "retrying": "다시 전송하는 중...",
+      "selected_group": "선택한 모둠",
+      "set_by_group": "(각 모둠별로 설정)",
+      "settings_source_legend": "언어 및 읽기 수준",
+      "undo": "실행 취소",
+      "use_group_settings": "각 모둠 설정 사용",
+      "view_message": "메시지 보기"
+    }
   },
   "lesson_headers": {
     "teacher": {
@@ -18796,7 +18949,8 @@
     "framework_aria": "성취 기준 체계",
     "grade_aria": "학년 수준",
     "results_count": "성취 기준 {count}개 찾음",
-    "searching": "성취 기준을 검색하는 중…"
+    "searching": "성취 기준을 검색하는 중…",
+    "mode_label": "선택 모드"
   },
   "export_menu": {
     "label": "다운로드 As...",
@@ -19519,7 +19673,8 @@
     "workspace": {
       "panel_guide": "두 인물을 선택해 관점을 비교하고, 양쪽에 질문을 던지며 생각이 어디서 다른지 탐구해 보세요.",
       "single_guide": "한 인물을 선택해 그 사람의 생각을 탐구하고 후속 질문을 이어가 보세요."
-    }
+    },
+    "sidebar_mode_label": "인터뷰 응답 모드"
   },
   "session": {
     "start": "실시간 수업",
@@ -19993,7 +20148,45 @@
     "retry_preparation": "준비 다시 시도",
     "retry_sentence": "이 문장 다시 시도",
     "start_over": "처음부터 시작",
-    "teacher_recording": "교사 녹음"
+    "teacher_recording": "교사 녹음",
+    "anchor_color": "기준 글자 색상",
+    "appearance": "읽기 설정",
+    "audio_read_along": "오디오 따라 읽기",
+    "audio_read_along_desc": "단어 동기화 강조가 포함된 전체 화면 오디오 플레이어",
+    "back_to_text": "본문으로 돌아가기",
+    "cinematic_crawl": "텔레프롬프터",
+    "focus_color_group": "기준 글자 색상",
+    "focus_mode": "단어 페이서",
+    "focus_mode_title": "단어 페이서 — 1단어 RSVP 또는 굵게 강조된 2–6단어 묶음",
+    "focus_reader": "오디오 따라 읽기",
+    "focus_reader_title": "오디오 따라 읽기 — 문장 흐름 시각 효과가 포함된 전체 화면 오디오 플레이어",
+    "hear_my_reading": "내 녹음 듣기",
+    "hear_my_take": "내 녹음 듣기",
+    "keep_read_along_open": "오디오 따라 읽기 열어 두기",
+    "listen": "듣기",
+    "mode_full_page": "전체 페이지",
+    "mode_full_page_desc": "단어 및 문법 도우미와 함께 전체 지문 읽기",
+    "pictures_on_tap": "탭하여 그림 보기",
+    "pictures_on_tap_title": "단어를 탭하면 오프라인 그림 표시(AI 미사용)",
+    "practice_sentence": "이 문장 연습하기",
+    "read_along": "오디오 동기화",
+    "reading_mode": "읽기 모드",
+    "record_reading": "이 문장 연습하기",
+    "recording_close_unsaved": "오디오 따라 읽기를 닫기 전에 이 녹음을 저장하거나 삭제하세요.",
+    "recording_no_take_close": "저장할 수 있는 녹음이 없습니다. 녹음 안내 메시지를 확인한 뒤 오디오 따라 읽기를 닫으세요.",
+    "reveal_style": "표시 스타일",
+    "sentence_stepper": "문장별 보기",
+    "sentence_stepper_desc": "단어 및 문법 도우미를 켠 상태로 한 문장씩 차례로 읽기",
+    "sounds": "단어 소리",
+    "sync_audio": "오디오 동기화",
+    "tap_phonics": "단어를 탭하여 음절과 발음을 들어 보세요",
+    "teleprompter": "텔레프롬프터",
+    "teleprompter_desc": "부드러운 위로 스크롤(평면 또는 3D 기울기)",
+    "word_grammar": "단어 및 문법",
+    "word_meaning": "단어 뜻",
+    "word_pacer": "단어 페이서",
+    "word_pacer_desc": "1단어 RSVP 또는 2–6단어 바이오닉 강조 묶음",
+    "word_sounds": "단어 소리"
   },
   "timer": {
     "title": "과제 타이머",
@@ -23202,7 +23395,8 @@
     "allow_student_byok_ai_adults": "성인 학생(만 18세 이상)이 자신의 AI 제공업체를 연결하도록 허용",
     "allow_student_byok_ai_adults_desc": "QR 및 학급 우편함 링크는 기본적으로 AI가 꺼져 있어요. Google Gemini API 약관은 만 18세 이상 이용을 요구하며 다른 제공업체도 미성년자 조건을 별도로 두고 있어, AlloFlow는 이 기능을 성인 교육 및 대학 수업으로 제한해요. 학생은 세션 전용 키를 직접 인증해야 하며 교사의 API 키는 절대 공유되지 않아요.",
     "student_byok_adults_confirmed": "이 프로젝트를 사용하는 모든 학생이 만 18세 이상임을 확인합니다",
-    "student_byok_adults_confirmed_desc": "필수 항목이에요. 이 항목을 체크하기 전까지 학생 링크는 AI가 꺼진 상태로 유지돼요."
+    "student_byok_adults_confirmed_desc": "필수 항목이에요. 이 항목을 체크하기 전까지 학생 링크는 AI가 꺼진 상태로 유지돼요.",
+    "permissions_paused_hint": "모든 학생 어드벤처 제어가 잠겨 있습니다. 나중에 잠금을 해제하면 개별 선택 사항이 유지됩니다."
   },
   "bot": {
     "mood_idle": "I'm Allo! 필요 도움말?",
@@ -25406,7 +25600,6 @@
       "build_rectangular_prisms_with_unit_cubes": "단위 정육면체로 직육면체를 쌓고 회전, 확대하며 층을 살펴보세요.",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "판구조론, 지진, 화산, 대륙 이동을 살펴보세요.",
       "measure_and_construct_angles_classify_acute": "각을 재고 그려 보세요. 예각, 직각, 둔각, 우각을 분류하세요.",
-      "trace_the_transformation_of_igneous_sedimentary": "화성암, 퇴적암, 변성암의 변화를 따라가 보세요.",
       "microscope_mode_observe_control_and_quiz": "현미경 모드: 생물을 관찰하고 조작하며 퀴즈를 풀어 보세요. XP 획득!",
       "build_3d_shapes_measure_properties_and": "3D 도형을 만들고 성질을 재어 3D 프린팅용 STL 파일로 내보내세요.",
       "fly_through_a_3d_milky_way": "3D 은하수를 날아 보세요. 별의 종류, 성운, 블랙홀을 발견하세요.",
@@ -28784,7 +28977,8 @@
     },
     "vision_model_aria": "비전 AI 모델",
     "vision_model_hint": "(이미지 분석 / OCR)",
-    "vision_model_label": "비전 모델"
+    "vision_model_label": "비전 모델",
+    "personal_key_notice": "이 키는 교사 개인 전용입니다. 학생은 교육청의 승인을 받아 학교의 Gemini를 통해 AI를 사용해야 합니다."
   },
   "diff_view": {
     "title": "소스 PDF ↔ Remediated HTML · Diff",
@@ -31238,7 +31432,15 @@
     "sr_line_sight_words_g1": "1학년에서 자주 배우는 기초 시각 단어예요.",
     "sr_line_sight_words_g2_3": "2~3학년에서 자주 배우는 기초 시각 단어예요.",
     "sr_line_subitize_dots": "규칙 있게 배치된 점들이에요. 학생은 하나씩 세지 않고 몇 개인지 바로 말해요.",
-    "sr_line_vowel_teams_r": "ee, oa처럼 함께 소리 나는 모음 조합과 ar처럼 r과 결합된 모음이에요."
+    "sr_line_vowel_teams_r": "ee, oa처럼 함께 소리 나는 모음 조합과 ar처럼 r과 결합된 모음이에요.",
+    "history_title": "⏱️ 수학 유창성 · {grade}",
+    "open_aria": "기본 화면에서 수학 유창성 열기",
+    "open_button": "⏱️ 수학 유창성 열기(전체 보기)",
+    "opened_toast": "⏱️ 기본 화면에서 수학 유창성을 열었습니다",
+    "saved_note": "기록에 저장되어 학생과 교사가 기본 작업 공간에서 다시 열 수 있습니다.",
+    "sidebar_description": "전체 작업 공간에서 시간 제한 CBM 기초 연산 평가, 시간 무제한 정확도 연습, 숙달 복습을 진행합니다.",
+    "tagline": "연산 유창성 및 CBM 평가",
+    "title": "수학 유창성"
   },
   "cg3d": {
     "open": "열기",
@@ -32454,7 +32656,12 @@
     "output_use_app": "앱 언어 사용 ({language})",
     "remove_added_language": "추가한 언어에서 {language} 제거",
     "remove_app_added_language_hint": "이 추가 언어를 제거합니다. 앱 언어로는 계속 사용할 수 있습니다.",
-    "translations_all_hint": "각 출력 언어에 적용됩니다. 언어가 같으면 두 번째 버전은 추가되지 않습니다."
+    "translations_all_hint": "각 출력 언어에 적용됩니다. 언어가 같으면 두 번째 버전은 추가되지 않습니다.",
+    "emojis_off_short": "이모지 끄기",
+    "emojis_on_short": "이모지 켜기",
+    "grades_short": "학년",
+    "summary_selected": "선택됨",
+    "tone_short": "어조"
   },
   "storage": {
     "preset_automatic": "자동",
@@ -33447,7 +33654,8 @@
     "solo_xp": "모험 XP",
     "solo_yes": "예",
     "solo_your_explanation": "나의 설명",
-    "source_questions_required": "개념 퀘스트를 시작하려면 올바른 정답 키가 있는 객관식 문항이 최소 1개 필요해요."
+    "source_questions_required": "개념 퀘스트를 시작하려면 올바른 정답 키가 있는 객관식 문항이 최소 1개 필요해요.",
+    "solo_no": "아니요"
   },
   "share_collect": {
     "about_survey_label": "이 설문 안내 (선택 사항, 응답자에게 표시됨)",
@@ -36914,7 +37122,9 @@
     "loading_tools_left": "{n}개 남음",
     "connect_self_test": "연결 및 자가 점검",
     "end_failed": "이 기기에서는 수업이 닫혔지만 우편함에서 종료를 확인하지 못했어요. 실시간 패널을 다시 열어 종료하거나 \"모든 세션 닫기\"를 사용해 주세요.",
-    "testing_connection": "연결 테스트 중…"
+    "testing_connection": "연결 테스트 중…",
+    "auto_token_note": "비공개 관리자 토큰이 복사된 스크립트에 자동으로 포함되어 아래에도 미리 입력됩니다.",
+    "optional_it_setup": "학교 IT 담당자용 선택 사항: Drive 권한 축소(appsscript.json) 또는 수동 편집기 설정"
   },
   "standards_finder": {
     "ambiguous_framework": "정확히 일치하는 항목이 여러 개예요. 원하는 기준 체계를 선택하세요.",
@@ -41533,7 +41743,17 @@
     "warn_attempt_view_only": "비공개 브라우저 저장소를 사용할 수 없어 이 완료된 시도는 현재 화면에서만 볼 수 있어요. 이 페이지를 열어 두거나 다시 시도해 주세요.",
     "warn_history_clear_failed": "브라우저 저장소에서 비공개 기록을 지우지 못했어요. 아무것도 숨기거나 삭제됨으로 처리하지 않았어요.",
     "word_attempt": "회 시도",
-    "word_attempts": "회 시도"
+    "word_attempts": "회 시도",
+    "coach_hint_unavailable_note": "이 세션에서는 AI 힌트를 사용할 수 없습니다. 위의 코치 질문을 참고해 초안을 작성해 보세요.",
+    "common_cancel": "취소",
+    "target_filter_aria": "기억 목표 필터링",
+    "target_filter_clear": "모두 보기",
+    "target_filter_empty": "\"{query}\"와(과) 일치하는 기억 목표가 없습니다.",
+    "target_filter_placeholder": "기억 목표 필터링…",
+    "target_stepper_group": "기억 목표로 빠르게 이동",
+    "target_worked": "연습함 또는 맞춤 설정됨",
+    "visual_remove_confirm": "예, 제거",
+    "visual_remove_confirm_prompt": "이 시각 자료를 제거할까요?"
   },
   "studio_response": {
     "conflict": "저장되지 않은 변경 사항 검토 필요",
@@ -43291,7 +43511,26 @@
     "tier_tiny": "초소형",
     "tier_tiny_help": "가장 빨라요. 시작하기에 좋아요.",
     "title": "음성 설정",
-    "your_language": "내 언어"
+    "your_language": "내 언어",
+    "ui": {
+      "accept_gemini": "Gemini 채택",
+      "accepted_gemini": "✓ Gemini 채택됨",
+      "cancel": "취소",
+      "copied": "✓ 복사됨",
+      "copy": "복사",
+      "edit": "편집",
+      "edited": "✓ 편집됨",
+      "edited_phrase": "편집된 구절",
+      "gemini_audio": "Gemini 오디오:",
+      "include_my_recorded_voice_clips": "내가 녹음한 음성 클립 포함(",
+      "keep_whisper": "Whisper 유지",
+      "kept_whisper": "✓ Whisper 유지됨",
+      "local_whisper": "로컬 Whisper:",
+      "mb_free": "MB 여유",
+      "play_5s_clip": "5초 클립 재생",
+      "save_edit": "편집 저장",
+      "stop_clip": "클립 중지"
+    }
   },
   "resource_check": {
     "attention": "확인이 필요한 점검 {count}건",
@@ -43504,5 +43743,150 @@
   "readinglib_use_page_cta": "{n}페이지 사용",
   "readinglib_use_range_cta": "{from}–{to}페이지 사용",
   "readinglib_use_source_btn": "원문으로 사용",
-  "readinglib_use_source_multi_hint": "전체 페이지, 현재 페이지 또는 페이지 범위를 선택해 원문 패널에 불러옵니다"
+  "readinglib_use_source_multi_hint": "전체 페이지, 현재 페이지 또는 페이지 범위를 선택해 원문 패널에 불러옵니다",
+  "brand_profile": {
+    "ui": {
+      "color_accent": "강조 / 링크",
+      "color_bg": "페이지 배경",
+      "color_body": "본문 텍스트",
+      "color_card_bg": "카드 배경",
+      "color_card_border": "카드 테두리",
+      "color_heading": "제목",
+      "current": "현재",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia 세리프",
+      "font_inter": "Inter / 시스템 산세리프",
+      "font_monospace": "고정폭 글꼴",
+      "font_system_serif": "시스템 세리프",
+      "font_verdana": "Verdana(고시인성)",
+      "hex_value": "16진수 색상값",
+      "low": "낮음",
+      "preset_classic_navy": "클래식 네이비",
+      "preset_forest_slate": "포레스트 슬레이트",
+      "preset_high_contrast_ink": "고대비 잉크",
+      "preset_warm_heritage": "따뜻한 헤리티지",
+      "unnamed": "(이름 없음)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "AI 감사:",
+      "ai_glossary_review_is_unavailable_under": "현재 정책에서는 AI 용어집 검토를 사용할 수 없습니다.",
+      "alternative_text": "대체 텍스트",
+      "analysis_could_not_be_completed": "분석을 완료할 수 없습니다.",
+      "and_were_skipped_the_exported_document": ")이므로 건너뛰었습니다. 내보낸 문서는 정상적으로 열립니다.",
+      "assessment_html_downloaded_without_answer_be": "정답이 포함된 프로젝트 데이터 없이 평가용 HTML을 다운로드했습니다.",
+      "audio_could_not_be_generated_for": "오디오를 생성할 수 없는 항목:",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "학생용 파일과 교사 전용 비공개 패키지를 생성하는 중...",
+      "cant_be_exported_as_static_documents": ")은(는) 정적 문서로 내보낼 수 없습니다.",
+      "checks_passed": "개 검사 통과",
+      "could_not_generate_inline_passage_audio": "본문 인라인 오디오를 생성할 수 없어 해당 재생 컨트롤이 제거되었습니다.",
+      "downloading_html": "HTML 다운로드 중…",
+      "edit": "편집",
+      "edit_image_alternative_text": "이미지 대체 텍스트 편집",
+      "editable_project_backup_download": "편집 가능한 프로젝트 백업 다운로드",
+      "export_came_back_empty_the_document": "내보내기 결과가 비어 있습니다 — 문서 처리 파이프라인이 아직 준비되지 않았을 수 있습니다. 다시 시도해 주세요.",
+      "export_downloaded_project_backup_is_ready": "내보내기 파일이 다운로드되었습니다. 화면의 버튼에서 프로젝트 백업을 받을 수 있습니다.",
+      "generating_and_compressing_selected_voice_au": "선택한 음성의 오디오를 생성하고 압축하는 중... 잠시 걸릴 수 있습니다.",
+      "generating_read_aloud_audio_this_may": "소리 내어 읽기 오디오를 생성하는 중... 잠시 걸릴 수 있습니다.",
+      "heads_up_the_downloadable_audio_is": "알림: 다운로드 가능한 오디오에 음성으로 변환되지 못한 일부 구간이 빠져 있습니다(누락 개수는 다운로드 카드에 표시됩니다).",
+      "html_downloaded_project_backup_is_ready": "HTML이 다운로드되었습니다. 화면의 버튼에서 프로젝트 백업을 받을 수 있습니다.",
+      "html_export_downloaded": "HTML 내보내기 파일이 다운로드되었습니다!",
+      "interactive_resource": "상호작용 자료",
+      "new": "새로 만들기",
+      "no_exportable_resources": "내보낼 수 있는 자료 없음 —",
+      "no_readable_passage_text_was_found": "소리 내어 읽을 수 있는 본문 텍스트를 찾지 못했습니다.",
+      "no_reading_passages_in_this_document": "이 문서에 소리 내어 읽을 지문이 없습니다 — 오디오 없이 내보냅니다.",
+      "no_resources_in_history_to_export": "기록에 내보낼 자료가 아직 없습니다.",
+      "of": "/",
+      "plain_full_document_narration_in_the": "선택한 음성으로 문서 전체를 일반 낭독합니다.",
+      "private_teacher_materials_download": "교사 전용 비공개 자료 다운로드",
+      "screen_reader_style_narration_with_headings": "제목, 목록, 표, 이미지 안내가 포함된 스크린 리더 스타일 낭독입니다.",
+      "selected_voice_audio_is_not_available": "현재 선택한 음성의 오디오를 사용할 수 없어 오디오 없이 내보내기가 다운로드됩니다.",
+      "sentences_the_others_play_normally": "개 문장. 나머지 문장은 정상적으로 재생됩니다.",
+      "some_audio_versions_could_not_be": "일부 오디오 버전을 생성하지 못했습니다(",
+      "standard_narration": "표준 낭독",
+      "structured_audio": "구조화 오디오",
+      "student_file_ready_keep_the_separately": "학생용 파일이 준비되었습니다. 정답이 포함되어 있으므로 별도 이름의 교사용 파일이나 패키지는 비공개로 보관하세요.",
+      "the_chosen_font_could_not_be": "선택한 글꼴을 파일 안에 저장할 수 없어 온라인으로 페이지를 열 때만 표시됩니다.",
+      "the_private_teacher_zip_could_not": "교사 전용 비공개 ZIP 파일을 만들지 못해 교사용 HTML 파일이 별도로 다운로드됩니다.",
+      "violation": "건 위반"
+    }
+  },
+  "generate": {
+    "ui": {
+      "glossary_terms_missing": "저장된 용어집 단어 중 일부가 새 텍스트에 없습니다."
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "접근성 그래프 개요",
+    "outline_empty": "표시할 노드가 없습니다.",
+    "relationships": "관계",
+    "relationships_empty": "표시할 관계가 없습니다.",
+    "source": "출처",
+    "source_none": "제공되지 않음"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "수업 자료를 열 수 없습니다. 다시 시도하여 새로 다운로드하세요.",
+      "image_status_needs_a_mailbox_update": "이미지 상태를 확인하려면 메일함 업데이트가 필요합니다",
+      "image_status_unavailable": "이미지 상태를 사용할 수 없음",
+      "images_awaiting_device": "이미지: 기기 대기 중",
+      "images_loaded": "이미지 불러옴",
+      "images_loading": "이미지 불러오는 중",
+      "images_no_recent_response": "이미지: 최근 응답 없음",
+      "loading_class_images": "수업 이미지 불러오는 중:",
+      "resending_images": "이미지 다시 보내는 중…",
+      "retry_images": "이미지 다시 시도",
+      "retry_images_for": "다음 대상의 이미지 다시 시도:",
+      "retry_resource": "자료 다시 시도",
+      "student": "학생"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "수업 지원 활성화됨(이름 제외): ",
+    "active_region_aria": "활성화된 수업 행동 지원",
+    "clear_btn": "지원 해제"
+  },
+  "lesson_map": {
+    "ai_needed": "이 자료를 생성하려면 설정에서 AI 제공자를 연결하세요.",
+    "apply_and_build": "좋아요 — 적용 및 생성",
+    "apply_only": "상자에 적용(먼저 수정하기)",
+    "bot_error": "AlloBot이 지금 AI에 연결하지 못했습니다. 대신 아래의 아무 상자나 클릭할 수 있습니다.",
+    "bot_label": "또는 필요한 내용을 AlloBot에게 말씀해 주세요(실행 전에 모든 상자를 직접 검토하고 승인합니다):",
+    "bot_placeholder": "예: \"5학년 물의 순환 영어 및 스페인어 읽기 자료 + 어휘 카드 + 4문제 확인 퀴즈\"",
+    "bot_plan": "계획 미리보기",
+    "bot_retry": "AlloBot이 아직 계획으로 만들지 못했습니다 — 주제, 학년 또는 도구를 입력해 보세요.",
+    "bot_thinking": "계획 중…",
+    "branch_grab_desc": "지문이 필요 없습니다 — 단어 목록으로 용어집, 간단한 퀴즈, 학습 발판(스캐폴드) 또는 수학 자료를 바로 시작하세요.",
+    "branch_grab_title": "빠른 단일 도구",
+    "branch_lesson_desc": "읽기 지문, PDF, URL 또는 주제를 가져온 뒤 연결된 읽기, 어휘 및 확인 활동을 만드세요.",
+    "branch_lesson_title": "연결된 수업 만들기",
+    "branch_packets_desc": "단어 소리, 수학 유창성, 읽기 미로 학습지 묶음 제작 또는 학생 밀봉 QR 결과 스캔.",
+    "branch_packets_title": "가정 학습 및 오프라인 학습지",
+    "choose_path": "시작 방법 선택",
+    "dictate": "음성 받아쓰기",
+    "dictate_goal": "음성 입력",
+    "full_view_short": "전체 보기",
+    "gen_failed": "아직 해당 자료를 생성하지 못했습니다. 다시 시도해 주세요.",
+    "grab_enter_prompt": "먼저 단어 목록이나 주제를 입력하세요.",
+    "grab_heading": "빠른 단일 도구(바로 사용)",
+    "grab_sub": "단어 목록이나 주제로 바로 시작하세요 — 나중에 상단 바에서 더 많은 상자를 연결할 수 있습니다.",
+    "open_full": "전체 작업 공간 열기",
+    "open_map": "수업 지도 열기",
+    "packets_heading": "오프라인 및 가정 연습 학습지",
+    "packets_sub": "학생 계정이나 AI가 필요 없습니다 — 바로 인쇄하거나 가정으로 보내거나 오프라인으로 사용할 수 있습니다.",
+    "path_nav": "수업 지도 단계",
+    "plan_applied": "수업 지도에 계획이 적용되었습니다 — 상자를 조정하거나 준비되면 생성하세요.",
+    "step1_title": "1단계: 시작 자료 가져오기",
+    "step2_title": "2단계: 빠르게 조정하기",
+    "step3_title": "3단계: 상자를 클릭해 생성하기",
+    "step4_title": "4단계: 공유, 인쇄 또는 번역하기",
+    "sub_family": "가정에서 읽기와 연습을 도울 수 있도록 한 단계씩 선택하세요.",
+    "sub_independent": "간단한 단계를 따라 읽기 자료를 조정하고, 어휘를 익히며, 스스로 퀴즈를 풀어 보세요.",
+    "sub_teacher": "정돈된 상자를 단계별로 따라가거나, 단일 도구를 바로 쓰거나, AlloBot에게 수업 지도 설정을 맡겨 보세요.",
+    "switch_full": "전체 작업 공간으로 전환",
+    "title": "수업 지도"
+  }
 }

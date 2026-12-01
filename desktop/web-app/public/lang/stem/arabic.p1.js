@@ -12591,7 +12591,7 @@
     },
     "trajectorycomputing": {
       "trajectory_computing_lab": "مختبر حوسبة المسارات",
-      "feedback_sequence_mismatch": "Sequence mismatch near cards",
+      "feedback_sequence_mismatch": "عدم تطابق في التسلسل بالقرب من البطاقات",
       "about_same_as_aurora": "About the same as Aurora",
       "angle_study_computed": "Angle study computed. The new range is ",
       "audit_listing_independently": "Audit the listing against your worksheet and compile when ready.",

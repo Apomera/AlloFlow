@@ -13522,7 +13522,7 @@
     },
     "trajectorycomputing": {
       "trajectory_computing_lab": "Labo Kalkil Trajektwa",
-      "feedback_sequence_mismatch": "Dezòd sekans toupre kat yo",
+      "feedback_sequence_mismatch": "Sekans la pa matche toupre kat yo",
       "about_same_as_aurora": "Prèske menm ak Aurora",
       "angle_study_computed": "Etid ang kalkile. Nouvo pòte a se ",
       "audit_listing_independently": "Verifye lis la kont fèy travay ou epi konpile lè w pare.",
@@ -16166,6 +16166,12 @@
       "mark_practiced": "Make kòm repete",
       "copied": "Kopye",
       "copy": "Kopye fraz la"
+    },
+    "listen": {
+      "button": "Koute",
+      "hint": "Koute: klike oswa tape tèks nan yon zouti pou tande l. Alt+R li seleksyon an oswa eleman ki an fokis la. Peze Alt+R ankò oswa Esc pou kanpe.",
+      "no_voice": "Pa gen vwa pou lang sa a sou aparèy sa a",
+      "sr_note": "W ap itilize yon lektè ekran? Kite Koute etenn."
     },
     "calculus": {
       "left": "Goch",
@@ -51573,12 +51579,6 @@
     "heatLab": {
       "exit_fullscreen": "Soti nan vizyalizasyon chalè plen ekran",
       "enter_fullscreen": "Gade vizyalizasyon chalè a an plen ekran"
-    },
-    "listen": {
-      "button": "Koute",
-      "hint": "Koute: klike oswa tape tèks nan yon zouti pou tande l. Alt+R li seleksyon an oswa eleman ki an fokis la. Peze Alt+R ankò oswa Esc pou kanpe.",
-      "no_voice": "Pa gen vwa pou lang sa a sou aparèy sa a",
-      "sr_note": "W ap itilize yon lektè ekran? Kite Koute etenn."
     },
     "particlelab3d": {
       "sr_the_flat_view_uses_a_fixed_front_camera_press_2_t": "Vi plat la itilize yon kamera devan fiks. Peze 2 pou retounen nan vi òbit la.",

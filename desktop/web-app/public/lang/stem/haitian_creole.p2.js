@@ -21886,6 +21886,9 @@
       "use_trial_run_playback": "Fini oswa fèmen ankèt la anvan ou itilize lekti òdinè a."
     },
     "volume_label": "Volim",
+    "narration": {
+      "tool_voice_title": "Zouti sa a li byen fò pa defo — klike pou etenn narasyon an"
+    },
     "punnett": {
       "ud83euddec": "🧬 ",
       "complete_dominance": "Konplete Dominance",
@@ -55218,9 +55221,6 @@
       "collapseFreeBuildStudio": "Redwi Estidyo Konstriksyon Lib",
       "localSaveStatus": "Estati sovgad lokal",
       "printPreparationSteps": "Etap preparasyon enpresyon"
-    },
-    "narration": {
-      "tool_voice_title": "Zouti sa a li byen fò pa defo — klike pou etenn narasyon an"
     },
     "nuclearlab": {
       "studio_first_compare_group": "Konpare lekti anrejistre oswa prediksyon ou",

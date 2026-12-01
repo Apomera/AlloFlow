@@ -8729,7 +8729,7 @@
     },
     "trajectorycomputing": {
       "trajectory_computing_lab": "Phòng thí nghiệm Tính toán Quỹ đạo",
-      "feedback_sequence_mismatch": "Sequence mismatch near cards",
+      "feedback_sequence_mismatch": "Thứ tự không khớp gần các thẻ",
       "about_same_as_aurora": "About the same as Aurora",
       "angle_study_computed": "Angle study computed. The new range is ",
       "audit_listing_independently": "Audit the listing against your worksheet and compile when ready.",

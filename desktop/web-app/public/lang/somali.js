@@ -784,7 +784,8 @@
         },
         "strengths": {
           "time": "5-10 daqiiqo",
-          "next": "Dooro awoodaha kuu eg, kadibna hel hal xilli oo dhab ah oo saddex-biloodkan ah oo muujinaya mid kasta."
+          "next": "Dooro awoodaha kuu eg, kadibna hel hal xilli oo dhab ah oo saddex-biloodkan ah oo muujinaya mid kasta.",
+          "purpose": "Ka fakar meelaha aad ku xooggan tahay iyo meelaha kobaca iyadoo aan la soo saarin dhibco ama ogaansho caafimaad."
         },
         "viaStrengths": {
           "time": "8-15 daqiiqo",
@@ -6832,7 +6833,9 @@
     "stop_dictating": "Jooji cod-qorista",
     "student": "Arday",
     "video_transcript": "Qoraalka Fiidiyowga",
-    "words": "erayo"
+    "words": "erayo",
+    "default": "Caadi",
+    "none": "Midna"
   },
   "header": {
     "accessible": "La heli karo",
@@ -7048,7 +7051,38 @@
     "theme_favorites_first_hint": "Kuwa la jecel yahay waxay u horreeyaan doorashadan.",
     "theme_favorites_saved_many": "{count} mawduuc oo la jecel yahay ayaa lagu keydiyay qalabkan.",
     "theme_favorites_saved_one": "1 mawduuc oo la jecel yahay ayaa lagu keydiyay qalabkan.",
-    "theme_saved_for_scope": "Loo keydiyay {scope} marka fasalkan tooska ah is-waafajiyo."
+    "theme_saved_for_scope": "Loo keydiyay {scope} marka fasalkan tooska ah is-waafajiyo.",
+    "engine_auto_stt_online": "Toos ah (Whisper-ka qalabka haddii la soo dejiyay, haddii kale codka birawsarka)",
+    "engine_browser_speech_online": "Codka birawsarka (adeeg internetka ah)",
+    "engine_browser_voice_online": "Codka birawsarka (internetka)",
+    "engine_image_edits": "tafatirro",
+    "engine_image_edits_label": "Tafatirro: {engine}",
+    "engine_image_flux_local": "FLUX (qalabka gudihiisa)",
+    "engine_image_gemini_cloud": "Gemini (darruurta)",
+    "engine_image_sana_local": "SANA-Sprint (qalabka gudihiisa)",
+    "engine_image_sd_local": "SD-Turbo (qalabka gudihiisa)",
+    "engine_images": "Sawirro",
+    "engine_images_off": "Sawirradu way dansan yihiin",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "Makarafoonka waa la isticmaalayaa",
+    "engine_mic_listening_short": "Waa la dhegaysanayaa",
+    "engine_overall_cloud": "Waxay adeegsataa darruurta",
+    "engine_overall_cloud_note": "Ugu yaraan hal matoor ayaa shaqo u dira adeeg internetka ah.",
+    "engine_overall_local": "Dhammaan qalabka gudihiisa",
+    "engine_overall_local_note": "Matoor kastaa wuxuu ka shaqeeyaa qalabkan gudihiisa.",
+    "engine_summary_title_images": "AI: {ai} · Cod: {voice} · Makarafoon: {mic} · Sawirro: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "Birawsar / qalab",
+    "voice_download": "Soo dejiso",
+    "voice_downloaded": "La soo dejiyay",
+    "voice_piper_group": "Piper · codadka internet la'aanta",
+    "voice_piper_prefer": "Door-bid Piper luqadaha la taageero",
+    "voice_piper_remove": "Ka saar codka internet la'aanta ee {lang}",
+    "voice_preview": "Hordhac",
+    "voice_preview_named": "Hordhac u dhegayso {voice}",
+    "voice_preview_playing": "Waxaa la daarayaa {voice}",
+    "voice_preview_unavailable": "Lama dhegaysan karin hordhaca {voice}.",
+    "engine_ai_not_setup": "AI lama dejin"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Salaan! Anigu waxaan ahay AlloBot. Waxaan kula wadaagi doonaa tilmaamo inta aad shaqaynayso.",
@@ -7576,7 +7610,27 @@
     "chunk_progress": "Qayb {current} ee {total}",
     "audio_only_error": "Hadda waxaa kaliya la taageero faylasha codka (MP3, WAV, iwm) ee qorista qaybsan.",
     "starting": "Bilaabaya...",
-    "engine_legend": "Matoorada u-beddelka qoraalka"
+    "engine_legend": "Matoorada u-beddelka qoraalka",
+    "ui": {
+      "first_time_download_notice": "Ogeysiiska soo dejinta markii ugu horreysay:",
+      "gemini_audio": "Codka Gemini:",
+      "gemini_audio_cloud_optional": "Codka Gemini (Darruurta · Ikhtiyaari)",
+      "iphone_ipad_canvas_notice": "Ogeysiiska iPhone/iPad Canvas:",
+      "local_whisper": "Whisper-ka Qalabka:",
+      "local_whisper_default_private_offline": "Whisper-ka Qalabka (Caadi ah · Gaar ah & Internet La'aan)",
+      "local_whisper_is_not_cached_on": "Whisper-ka Qalabka weli laguma kaydin qalabkan. Bilaabiddu waxay hal mar soo dejinaysaa moodelka hadalka ee qalabka (~39–73 MB, ~1–2 daqiiqo), ka dibna waxay u kaydinaysaa internet la'aan duubisyada mustaqbalka. Codkaagu wuxuu ku harayaa qalabkan.",
+      "local_whisper_is_paused_inside_gemini": "Whisper-ka Qalabka waxaa lagu hakiyay Gemini Canvas gudihiisa si looga hortago in boggu dib u rarmo. Halkan ku isticmaal Codka Gemini ama ku fur AlloFlow birawsarka kombiyuutarka.",
+      "no_model_download_stronger_on_domain": "Looma baahna soo dejin moodel; wuxuu ku xooggan yahay eraybixinta gaarka ah, magacyada gaarka ah, lahjadaha, fasallada buuqa badan, iyo calaamadaha qoraalka.",
+      "no_model_download_stronger_on_technical": "Looma baahna soo dejin moodel; wuxuu ku xooggan yahay ereyada farsamada, lahjadaha, iyo codka buuqa badan ee dad badan hadlayaan. Wuxuu Gemini u diraa qaybo cod ah oo 4-daqiiqo ah.",
+      "private_audio_never_leaves_your_device": "Gaar ah (codku weligiis kama baxo qalabkaaga), wuxuu ku shaqeeyaa internet la'aan hal soo dejin ka dib, ma isticmaalo kootada API, wuxuuna si la isku hallayn karo u qabtaa duubisyada dhaadheer ee eray-erayga ah.",
+      "runs_on_your_device_audio_never": "Wuxuu ka shaqeeyaa qalabkaaga; codku weligiis kama baxo qalabkaaga mana isticmaalo fure API.",
+      "strengths_of_local_whisper_vs_gemini": "Awoodaha Whisper-ka Qalabka iyo Gemini — iyo sababta labadaba loo isticmaalo",
+      "transcribe_privately_with_local_whisper_firs": "Marka hore si gaar ah ugu qor Whisper-ka Qalabka, ka dibna haddii aad rabto ku xaqiiji codka adigoo adeegsanaya Gemini gudaha Istuudiyaha Yeerinta si loo calaamadiyo oo keliya kala duwanaanshaha muhiimka ah ee erayada (erayo isku dhawaaq ah, magacyo, ama ereyo farsamo) oo leh ku-celin cod maxalli ah oo 5 ilbiriqsi ah.",
+      "transcription_progress": "Horumarka qoraal-u-beddelidda",
+      "unavailable_right_now_requires_a_configured": "Hadda lama heli karo (wuxuu u baahan yahay fure Gemini API oo la habeeyay iyadoo codka AI shidan yahay).",
+      "untitled_media_file": "Fayl warbaahin oo aan magac lahayn",
+      "why_use_both_cross_triangulation": "Sababta labadaba loo isticmaalo (Is-barbar-dhigga Xaqiijinta):"
+    }
   },
   "formatting": {
     "bold": "Adag (**qoraal**)",
@@ -9537,7 +9591,10 @@
     "voice_access_starting_status": "Bilaabaya Gelitaanka Codka. Dhammaystir codsiga makarafoonka ee birawsarka ama nidaamka haddii uu soo baxo.",
     "voice_access_title": "Gelitaanka Codka",
     "voice_device_title": "Diyaarinta codka & qalabka",
-    "workspace_eyebrow": "Dooro goobtaada shaqada"
+    "workspace_eyebrow": "Dooro goobtaada shaqada",
+    "library_link": "Casharro diyaar ah",
+    "more_ways_label": "Habab kale oo lagu bilaabo",
+    "packets_link": "Faylal tababar degdeg ah (akoon la'aan)"
   },
   "settings": {
     "immersive_options": "Doorashooyinka Daboolaalka",
@@ -9573,7 +9630,15 @@
       "syllables": "Kala-goynta Shaqal-qaybaha (a·b·c)",
       "syllables_sub": "Wuxuu erayada shaqal-badan kala gooyaa internet la'aan (AI looma baahna)",
       "decrease_size": "Yaree cabbirka qoraalka",
-      "increase_size": "Weynee cabbirka qoraalka"
+      "increase_size": "Weynee cabbirka qoraalka",
+      "highlight_auto": "Caadiga mawduuca",
+      "highlight_blue": "Buluug",
+      "highlight_green": "Cagaar",
+      "highlight_pink": "Basali",
+      "highlight_underline": "Xariiq hoose oo keliya",
+      "highlight_yellow": "Jaalle",
+      "read_aloud_highlight": "Muujinta cod-sare-akhriska",
+      "read_aloud_highlight_desc": "Midabka jumladda cod sare lagu akhrinayo. Doorasho kasta waa la habeeyaa si ay u ahaato mid si fudud looga akhrin karo mawduuc kasta."
     },
     "reading_theme": "🎨 Mawduuca Akhrinta",
     "reading_theme_desc": "Midabka asalka & qoraalka dhammaan aragga nuxurka",
@@ -9729,7 +9794,8 @@
       "your_district_creates_an_apps_script": "Degmadaadu waxay ka abuurtaa mashruuc Apps Script xirmada Qiimaynta Macallinka ee AlloFlow waxayna dib u eegtaa koodhka iyo oggolaanshihiisa."
     },
     "work_story": "Ku dar Sheekada Shaqada soo-gudbinta ardayda",
-    "work_story_desc": "Ardaydu waxay arkaan diiwaan luqad fudud ah oo muujinaya sida shaqadoodu u samaysantay waxayna doortaan inay diraan. Adigu waxaad aragtaa waqtiga, qaabka dib-u-eegista iyo taageerooyinka AlloFlow ee la adeegsaday — weligeed dhibco ma laha, mana muujiso waxay qoreen."
+    "work_story_desc": "Ardaydu waxay arkaan diiwaan luqad fudud ah oo muujinaya sida shaqadoodu u samaysantay waxayna doortaan inay diraan. Adigu waxaad aragtaa waqtiga, qaabka dib-u-eegista iyo taageerooyinka AlloFlow ee la adeegsaday — weligeed dhibco ma laha, mana muujiso waxay qoreen.",
+    "permissions_paused_hint": "Dhammaan kontaroolada Tacaburka ardayga way xiran yihiin. Doorashooyinkaaga gaarka ah way kuu kaydsanaanayaan haddii aad hadhow furto."
   },
   "ai_backend": {
     "title": "Dejinta AI Backend",
@@ -9903,7 +9969,8 @@
     },
     "vision_model_aria": "Moodelka AI ee aragga",
     "vision_model_hint": "(falanqaynta sawirka / OCR)",
-    "vision_model_label": "Moodelka Aragga"
+    "vision_model_label": "Moodelka Aragga",
+    "personal_key_notice": "Furahaaga waxaa loogu talagalay isticmaalkaaga gaarka ah. Ardaydu waa inay AI u adeegsadaan Gemini-ga dugsigaaga, iyadoo degmadaadu oggolaatay."
   },
   "profiles": {
     "title": "Astaamaha Ardayda",
@@ -10607,7 +10674,9 @@
     "provenance_english_passthrough": "[Qoraal Ingiriisi ah, weli lama tarjumin]",
     "provenance_needs_repair": "[khaladaad la yaqaan, wuxuu u baahan yahay dib-u-eege u dhashay luqadda]",
     "provenance_partial_draft": "[qabyo-qoraal qayb ah, wuxuu u baahan yahay dib-u-eege u dhashay luqadda]",
-    "translating": "Tarjumaya..."
+    "translating": "Tarjumaya...",
+    "status_no_ai_custom": "Ma jiro xirmo luqadeed oo diyaar u ah {lang}, tarjumaadda AI-guna weli lama dejin.",
+    "status_pack_unreachable": "Hadda lama soo dejin karo xirmada luqadda {lang} (shabakadda ama shaandhada dugsiga ayaa xannibay server-ka luqadda). Hubi isku-xirkaaga oo mar kale isku day."
   },
   "languages": {
     "english": "Ingiriis",
@@ -10646,7 +10715,12 @@
     "companion_on": "Ku dar nooc labaad oo ku qoran {language}.",
     "glossary_hint": "Qaamuusyada cusubi waxay tarjumaan erayadooda iyo qeexitaannadooda. Qaamuusyadii hore ee Ingiriisiga ku salaysnaa waxay ku daraan tiirar tarjumaad ah.",
     "no_resources": "Ma jiraan kheyraad u qalma in la tarjumo.",
-    "scope_hint": "Asalka waa la ilaaliyaa. Tarjumaadda wadajirka ahi waxay ka booddaa nuqullada hore loo tarjumay."
+    "scope_hint": "Asalka waa la ilaaliyaa. Tarjumaadda wadajirka ahi waxay ka booddaa nuqullada hore loo tarjumay.",
+    "failed_resources": "Agabyada aan la tarjumi karin",
+    "result_summary": "{count} ka mid ah {total} agab ayaa loo tarjumay {language}",
+    "retry_failed": "Mar kale isku day kuwii fashilmay ({count})",
+    "running": "Waxaa loo tarjumayaa {language}…",
+    "source_unavailable": "isha lama heli karo"
   },
   "wizard": {
     "title": "Bilow Degdeg ah",
@@ -12328,7 +12402,8 @@
     "workbench_stale": "Dukumiintigu wuu isbeddelay intii Workbench shaqeynayey, sidaas darteed natiijadii gaboowday waa la tuuray.",
     "workspace_erased_other_tab": "Goobtan shaqo ee kaydsan waxaa laga tirtiray tab kale. Shaashaddaada hadda way furan tahay laakiin mar dambe lama keydinayo.",
     "workspace_saved_without_large_media": "Goobta shaqada waxaa loo keydiyey taariikh iyo dejin ahaan; warbaahin weyn ama qabyo-qoraalka Dhisuhu kuma qaadin qalabkan.",
-    "writing_block_gone": "Qaybtaasi mar dambe kuma jirto hor-u-eegista — mar kale orod hubinta."
+    "writing_block_gone": "Qaybtaasi mar dambe kuma jirto hor-u-eegista — mar kale orod hubinta.",
+    "mailbox_script_copied_with_key": "La koobiyeeyay! Calaamadaada maamul ee gaarka ah waxaa lagu daray qoraalka waxaana horay loogu buuxiyay hoose."
   },
   "analysis": {
     "passage_versions_not_needed": "Looma baahna",
@@ -13277,7 +13352,11 @@
     "place_ok": "Hagaag",
     "word_bank_filter_aria": "Shaandhee bangiga erayada",
     "word_bank_filter_placeholder": "Shaandhee erayada...",
-    "word_bank_no_matches": "Ma jiraan erayo u dhigma bangiga erayada."
+    "word_bank_no_matches": "Ma jiraan erayo u dhigma bangiga erayada.",
+    "paragraph_spotlight": "Iftiiminta baaragaraafka",
+    "paragraph_spotlight_hint": "Waxay madoobaysaa baaragaraafyada kale si hal baaragaraaf u caddaado",
+    "teacher_group_edit": "Tafatir oo hagaaji qoraalka",
+    "teacher_group_prepare": "Dib u eeg oo u diyaari ardayda"
   },
   "outline": {
     "title": "Habayn Muuqaal",
@@ -13824,7 +13903,10 @@
       "available": "erayo diyaar u ah ciyaaraha.",
       "matching_help": "lammaane: ku xir erayada macnaha ama sawirrada",
       "memory_help": "lammaane: xusuuso erayada, sawirrada, ama macnaha",
-      "pairs": "lammaane"
+      "pairs": "lammaane",
+      "fill_gap": "Buuxi Meesha Bannaan",
+      "fill_gap_help": "Eray kasta dib ugu celi jumlad ka timid qoraalka",
+      "fill_gap_needs": "Waxay u baahan tahay ugu yaraan 3 eray oo eraybixinta ah oo ka muuqda qoraalka"
     },
     "images": {
       "mulberry_unavailable": "Raadinta Mulberry lama heli karo. Hubi xidhiidhkaaga oo mar kale isku day.",
@@ -14170,7 +14252,36 @@
     "syllables_placeholder": "tusaale pho·to·syn·the·sis",
     "translation_cell_placeholder": "Eray: macne",
     "words_to_find": "Erayada la raadinayo",
-    "worksheet_match_part": "Xarafka u dhigma"
+    "worksheet_match_part": "Xarafka u dhigma",
+    "batch_images": {
+      "ai_blocked": "Samaynta sawirrada AI hadda lama heli karo.",
+      "ai_off": "Samaynta sawirrada AI way dansan tahay. Weli waxaad mid-mid u beddeli kartaa sawir kasta.",
+      "apply_edit": "Ku dabaq dhammaan sawirrada",
+      "confirm_edit": "Ma ku dabaqdaa “{instruction}” {count} sawir? Waad ka noqon kartaa ka dib.",
+      "confirm_edit_yes": "Ku dabaq tafatirka",
+      "confirm_label": "Xaqiiji sawirrada dhammaan erayada",
+      "confirm_regenerate": "Ma ku beddeshaa {count} sawir sawirro AI cusub oo qaabka hadda jira ah? Waad ka noqon kartaa ka dib.",
+      "confirm_regenerate_yes": "Beddel sawirrada",
+      "custom_label": "Ama sharax hal isbeddel oo loogu talagalay sawir kasta",
+      "default_style": "qaabka caadiga ah ee barnaamijka",
+      "edit_all": "Tafatir dhammaan sawirrada ({count})",
+      "failed_words": "Lama dhammaystiri karin: {words}.",
+      "fill": "Buuxi sawirrada maqan ({count})",
+      "include_chosen": "Ku dar sawirrada aan soo geliyay ama doortay",
+      "nothing": "Ma jiraan erayo u baahan isbeddelkan.",
+      "progress": "Sawirrada ayaa laga shaqaynayaa: {done} ka mid ah {total}",
+      "regenerate": "Dib u samee sawirrada AI ({count})",
+      "remove_words": "Ka saar erayada",
+      "stopping": "Way joogsanaysaa ka dib sawirrada hadda socda...",
+      "style_note": "Sawirrada cusub iyo kuwa la tafatiray waxay adeegsadaan qaabka sawirka ee hadda: {style}",
+      "summary": "Sawirradu way dhammaadeen: {done} waa la qabtay, {failed} way fashilmeen, {skipped} waa laga booday.",
+      "summary_auth": "Waa la joojiyay: adeegga sawirku wuxuu diiday furaha AI. Hubi Dejimaha Nidaamka AI, ka dibna mar kale isku day. {done} waa la qabtay, {stopped} waxba lagama beddelin.",
+      "summary_stopped": "Waa la joojiyay. {done} waa la qabtay, {failed} way fashilmeen, {stopped} waxba lagama beddelin.",
+      "toggle": "Sawirrada dhammaan erayada",
+      "undo": "Ka noqo sawirrada dhammaan erayada",
+      "undo_done": "Waxaa la soo celiyay {count} sawir.",
+      "undo_partial": "Waxaa la soo celiyay {count} sawir. {kept} ayaa la beddelay kooxdan ka dib waana la hayay."
+    }
   },
   "glossary_health": {
     "composite_accuracy": "Saxnaanta Isku-jirka",
@@ -17174,6 +17285,46 @@
       "yoruba": "Yoruba",
       "your_preview": "(horudhacaaga)",
       "zulu": "Suulu"
+    },
+    "message_panel": {
+      "autoplay_blocked": "Macallinkaagu wuxuu soo diray fariintan si cod sare loogu akhriyo. Birawsarkaagu wuxuu u baahan yahay taabasho si codka loo shido.",
+      "play_message": "Daar fariinta",
+      "teacher_image_alt": "Sawir ka yimid macallinkaaga"
+    },
+    "send_panel": {
+      "ai_image_attached": "Sawir AI ah ayaa ku lifaaqan",
+      "autoplay_desc": "Fariinta waxay si cod sare ah uga akhrisaa qalabka ardayda isla marka ay soo gaarto, iyo qalabkanba. Haddii birawsarku xannibo codka, ardaydu waxay helayaan badhanka Daar fariinta.",
+      "char_count": "{count} xaraf",
+      "choose_settings": "Dooro luqadda iyo heerka fariintan",
+      "clear_confirm": "Haa, nadiifi taariikhda",
+      "clear_confirm_question": "Ma nadiifisaa dhammaan {count} fariimood?",
+      "delivery_failed_title": "Fariinta waa la sameeyay, laakiin LOOMA dirin ardayda.",
+      "delivery_failed_toast": "Fariinta Buundada waa la sameeyay, laakiin LOOMA dirin ardayda.",
+      "delivery_local": "Ma jiro kulan toos ah oo socda, markaa halkan oo keliya ayaa lagu muujinayaa.",
+      "delivery_sent": "Waxaa loo diray kulanka tooska ah.",
+      "f2f_button": "Wada-hadal fool-ka-fool ah",
+      "f2f_button_desc": "Qof kula hadal laba luqadood, oo leh tarjumaad toos ah iyo cod-akhris. Waxay ku furmaysaa hoos.",
+      "generated": "✅ Fariinta Buundada waa la sameeyay.",
+      "group_settings_note": "Koox kastaa waxay adeegsataa luqaddeeda iyo heerkeeda akhriska.",
+      "history_cleared_count": "Waxaa taariikhda laga nadiifiyay {count} fariimood.",
+      "history_restored": "Taariikhda waa la soo celiyay",
+      "how_it_works_desc": "Kulan toos ah gudihiisa, qalab kasta oo ardaygu leeyahay wuxuu sameeyaa nuqulkiisa u gaarka ah ee fariintaada. Marka la doorto \"Isticmaal dejimaha koox kasta\", qalab kastaa wuxuu adeegsadaa luqadda iyo heerka akhriska ee kooxdiisa. Marka la doorto \"Dooro luqadda iyo heerka\", qalab kastaa wuxuu adeegsadaa xulashadaada.",
+      "image_dropped": "Sawirkaagu aad buu u weynaa in la diro, markaa ardaydu waxay fariinta helayaan sawir la'aan.",
+      "message_history": "Taariikhda Fariimaha ({count})",
+      "no_groups_note": "Kooxo lama dejin, markaa arday kastaa wuxuu helayaa luqadda iyo heerka akhriska aad hoos ku doorato.",
+      "override_hint": "Koox kasta oo la bartilmaameedsaday waxay helaysaa {lang}, {grade}",
+      "preview_uses_group": "Hordhacaagu halkan wuxuu isticmaalayaa dejimaha {group} ({lang}, {grade}).",
+      "reason_gate": "Ilaalinta sirta ee kulammada tooska ah ma soo rarin, markaa waxba looma dirin ardayda. Dib u rar bogga, ka dibna mar kale isku day.",
+      "reason_refused": "Ilaalinta sirta ayaa xannibtay fariintan, markaa waxba looma dirin ardayda.",
+      "reason_write": "Kulanka tooska ah lama cusboonaysiin karin. Hubi xiriirkaaga internetka, ka dibna mar kale isku day.",
+      "retry_send": "Isku day dirista mar kale",
+      "retrying": "Mar kale ayaa la dirayaa...",
+      "selected_group": "kooxda la doortay",
+      "set_by_group": "(waxaa dejisay koox kasta)",
+      "settings_source_legend": "Luqadda iyo heerka akhriska",
+      "undo": "Ka noqo",
+      "use_group_settings": "Isticmaal dejimaha koox kasta",
+      "view_message": "Eeg fariinta"
     }
   },
   "history": {
@@ -17249,7 +17400,11 @@
     "done_organizing": "Dhammeeyay habaynta",
     "organize": "Habeey",
     "organize_hint": "Jiid gacanta ama adeegso badhammada dhaqaajinta. Kiiboodhka: Alt + Kor ama Hoos.",
-    "resource_actions": "Ficillo"
+    "resource_actions": "Ficillo",
+    "all_languages": "Dhammaan luqadaha",
+    "filter_by_language_aria": "Agabyada ku kala shaandhee luqad ahaan",
+    "multilingual": "Luqado badan",
+    "browse_community_catalog": "Liiska Bulshada"
   },
   "class_analytics": {
     "sr_class_heading": "Symbol Runner fasalka oo dhan",
@@ -18510,7 +18665,8 @@
     "framework_aria": "Qaab-dhismeedka heerarka",
     "grade_aria": "Heerka fasalka",
     "results_count": "{count} heer ayaa la helay",
-    "searching": "Waxaa la raadinayaa heerar…"
+    "searching": "Waxaa la raadinayaa heerar…",
+    "mode_label": "Habka doorashada"
   },
   "timeline": {
     "title": "Dhise Jadwalka Waqtiga",
@@ -22181,7 +22337,8 @@
       "title": "Qoraalka caddaynta & jilitaanka",
       "unavailable": "Qaybtii la kaydiyay laguma waafajin karin casharkan. Hubi isha asalka ah ka hor intaadan adeegsan sheegashadan."
     },
-    "xp_of_max": "{xp} ka mid ah {max} XP"
+    "xp_of_max": "{xp} ka mid ah {max} XP",
+    "sidebar_mode_label": "Habka jawaabta wareysiga"
   },
   "modals": {
     "student_welcome": "Goobta Shaqada Ardayga",
@@ -22369,7 +22526,45 @@
     "retry_preparation": "Mar kale isku day diyaarinta",
     "retry_sentence": "Mar kale isku day weedhan",
     "start_over": "Ka bilow bilowga",
-    "teacher_recording": "Duubista macallinka"
+    "teacher_recording": "Duubista macallinka",
+    "anchor_color": "Midabka barroosinka",
+    "appearance": "Dejimaha akhriska",
+    "audio_read_along": "Cod-la-akhris",
+    "audio_read_along_desc": "Ciyaaryahanka codka ee shaashadda buuxda oo leh raadraac eray oo is-waafaqsan",
+    "back_to_text": "Ku noqo qoraalka",
+    "cinematic_crawl": "Hage-qoraal (Teleprompter)",
+    "focus_color_group": "Midabka xarafka barroosinka",
+    "focus_mode": "Hage-xawaare Eray",
+    "focus_mode_title": "Hage-xawaare Eray — 1-eray RSVP ama 2–6 eray oo kooxaysan oo leh caawimaad far-dhimman",
+    "focus_reader": "Cod-la-akhris",
+    "focus_reader_title": "Cod-la-akhris — ciyaaryahanka codka ee shaashadda buuxda oo leh muuqaal jumlad-raac ah",
+    "hear_my_reading": "Daar duubistayda",
+    "hear_my_take": "Daar duubistayda",
+    "keep_read_along_open": "U daa Cod-la-akhriska inuu furnaado",
+    "listen": "Dhegayso",
+    "mode_full_page": "Bogga oo dhan",
+    "mode_full_page_desc": "Akhri qoraalka oo dhan iyadoo ay jiraan caawiyeyaasha erayada iyo naxwaha",
+    "pictures_on_tap": "Sawir marka la taabto",
+    "pictures_on_tap_title": "Muuji sawir internet la'aan ah marka aad taabato eray (AI la'aan)",
+    "practice_sentence": "Ku tababaro jumladdan",
+    "read_along": "Iswaafaji codka",
+    "reading_mode": "Habka akhriska",
+    "record_reading": "Ku tababaro jumladdan",
+    "recording_close_unsaved": "Kaydi ama iska tuur duubistan ka hor inta aanad xirin Cod-la-akhriska.",
+    "recording_no_take_close": "Ma jirin duubis la kaydin karo. Dib u eeg fariinta duubista, ka dibna xir Cod-la-akhriska.",
+    "reveal_style": "Qaabka muujinta",
+    "sentence_stepper": "Tallaabo-jumlad",
+    "sentence_stepper_desc": "U dhaqaaq hal jumlad markiiba iyadoo caawiyeyaasha erayada iyo naxwuhu shidan yihiin",
+    "sounds": "Codadka erayada",
+    "sync_audio": "Iswaafaji codka",
+    "tap_phonics": "Taabo eray si aad u maqasho shibbanayaasha iyo dhawaaqyada",
+    "teleprompter": "Hage-qoraal (Teleprompter)",
+    "teleprompter_desc": "Kor u socosho siman (Fidsan ama janjeer 3D ah)",
+    "word_grammar": "Erayga iyo naxwaha",
+    "word_meaning": "Macnaha erayga",
+    "word_pacer": "Hage-xawaare Eray",
+    "word_pacer_desc": "1-eray RSVP ama 2–6 eray oo kooxaysan oo bionic ah",
+    "word_sounds": "Codadka erayada"
   },
   "dbq": {
     "title": "Falanqaynta Dukumeentiga (DBQ)",
@@ -28667,7 +28862,6 @@
       "build_rectangular_prisms_with_unit_cubes": "Ka dhis afar-geesood leh cubes halbeeg ah. Wareeji, weynee, oo sahami lakabyada.",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "Sahami saxanadaha dhulka, dhulgariirka, foolkaanaha, iyo socodka qaaradaha.",
       "measure_and_construct_angles_classify_acute": "Cabbir oo samee xagallo. Kala saar xagal fiiqan, qumman, dheeraad ah, iyo mid laalaaban.",
-      "trace_the_transformation_of_igneous_sedimentary": "Raac isbeddelka dhagxaanta dabka, kuwa xaabada, iyo kuwa isbeddelay.",
       "microscope_mode_observe_control_and_quiz": "Habka mikroskoobka: eeg, xakamee, oo ka jawaab su’aalaha noolaha. Hel XP!",
       "build_3d_shapes_measure_properties_and": "Dhis qaabab 3D ah, cabbir sifooyinka, oo dhoofi faylasha STL ee daabacaadda 3D.",
       "fly_through_a_3d_milky_way": "Ku dul duul Waddada Caanaha ee 3D. Ogow noocyada xiddigaha, nebulas, iyo godadka madow.",
@@ -34526,7 +34720,15 @@
     "sr_line_subitize_dots": "Dhibco qaabaysan. Ardaygu wuxuu sheegaa tiradooda isagoon mid-mid u tirin.",
     "sr_line_vowel_teams_r": "Shaqallo wada shaqeeya, sida ee iyo oa, iyo shaqallo leh r, sida ar.",
     "load_failed": "Qaybta Xawaaraha Xisaabta lama soo rari karin. Dib u tijaabi marka xiriirkaagu diyaar noqdo.",
-    "loading": "Waa la soo rarayo qaybta Xawaaraha Xisaabta..."
+    "loading": "Waa la soo rarayo qaybta Xawaaraha Xisaabta...",
+    "history_title": "⏱️ Fududeynta Xisaabta · {grade}",
+    "open_aria": "Ku fur Fududeynta Xisaabta muuqaalka weyn",
+    "open_button": "⏱️ Fur Fududeynta Xisaabta (muuqaal buuxa)",
+    "opened_toast": "⏱️ Fududeynta Xisaabta waxaa laga furay muuqaalka weyn",
+    "saved_note": "Waxaa lagu kaydiyay taariikhda si ardayda iyo macallimiintu mar kale uga furan karaan goobta shaqada ee weyn.",
+    "sidebar_description": "Baaritaannada xisaabta CBM ee waqtiga leh, layliga saxnaanta ee bilaa-waqtiga ah, iyo dib-u-eegista xirfadda gudaha goobta shaqada oo buuxda.",
+    "tagline": "Fududeynta xisaabta & baaritaannada CBM",
+    "title": "Fududeynta Xisaabta"
   },
   "cg3d": {
     "constel_mode_diff": "Isbarbardhig",
@@ -35788,7 +35990,12 @@
     "output_use_app": "Isticmaal luqadda app-ka ({language})",
     "remove_added_language": "Ka saar {language} luqadaha lagu daray",
     "remove_app_added_language_hint": "Ka saar luqaddan lagu daray; weli waxay u diyaar tahay luqadda app-ka ahaan.",
-    "translations_all_hint": "Waxay khusaysaa luqad kasta oo wax-soo-saarka ah. Luqadaha is-waafaqsan nooc labaad ma ku darayaan."
+    "translations_all_hint": "Waxay khusaysaa luqad kasta oo wax-soo-saarka ah. Luqadaha is-waafaqsan nooc labaad ma ku darayaan.",
+    "emojis_off_short": "Emoji la'aan",
+    "emojis_on_short": "Emoji shidan",
+    "grades_short": "fasallo",
+    "summary_selected": "la doortay",
+    "tone_short": "codka"
   },
   "storage": {
     "preset_automatic": "Toos ah",
@@ -36813,7 +37020,8 @@
     "solo_xp": "XP-ga Tacaburka",
     "solo_yes": "Haa",
     "solo_your_explanation": "Sharaxaaddaada",
-    "source_questions_required": "Safarka Fikraduhu wuxuu u baahan yahay ugu yaraan hal su’aal doorasho badan ah oo leh fure jawaab oo ansax ah."
+    "source_questions_required": "Safarka Fikraduhu wuxuu u baahan yahay ugu yaraan hal su’aal doorasho badan ah oo leh fure jawaab oo ansax ah.",
+    "solo_no": "Maya"
   },
   "share_collect": {
     "about_survey_label": "Ku saabsan sahankan (ikhtiyaari, loo muujiyo ka-jawaabayaasha)",
@@ -40598,7 +40806,9 @@
     "resource_load_failed": "Kheyraad fasal ma dhammaystirin soo rarista. Kheyraadkaagii ugu dambeeyay ee dhammaystirnaa weli wuu ammaan yahay.",
     "update_v29_pickup": "U cusboonaysii v29 si Sanduuqa Soo-gudbintu uga soo ururiyo soo-gudbinta ardayda sanduuqa boostada, iyada oo aan Drive waxba laga soo dejin. Calaamadaha jira, faylasha Drive iyo xogta fasalka waa la ilaaliyaa. Hayso isla URL-ka daabacaadda:",
     "update_v30_fixes": "U cusboonaysii v33 si aad u hesho hagaajinta amniga iyo asturnaanta: hubinta galitaanka oo adag, codbixinnada is-qorista iyo helitaanka oo la tirtiro taariikhda tirtiridda, iyo akhriye bog oo diida cinwaannada shabakadaha gaarka ah. Calaamadaha jira, faylasha Drive iyo xogta fasalka waa la ilaaliyaa. Hayso isla URL-ka daabacaadda:",
-    "waiting_to_share": "Sugaya in la wadaago"
+    "waiting_to_share": "Sugaya in la wadaago",
+    "auto_token_note": "Calaamad maamul oo gaar ah ayaa si toos ah loogu daray qoraalka la koobiyeeyay waxaana horay loogu buuxiyay hoose.",
+    "optional_it_setup": "Ikhtiyaari u ah IT-ga dugsiga: xaddid ogolaanshaha Drive (appsscript.json) ama dejinta tifaftiraha gacanta"
   },
   "standards_finder": {
     "ambiguous_framework": "Dhawr is-waafaqid oo sax ah. Dooro qaab-dhismeedka loola jeedo.",
@@ -45356,7 +45566,17 @@
     "warn_history_clear_failed": "Taariikhda gaarka ah lagama nadiifin karin kaydka biraawsarka. Waxba lama qarin lamana sheegin in la nadiifiyay.",
     "word_attempt": "isku-day",
     "word_attempts": "isku-dayo",
-    "pictures_progress": "Sawirro"
+    "pictures_progress": "Sawirro",
+    "coach_hint_unavailable_note": "Talooyinka AI lama heli karo kulankan. Isticmaal su'aalaha tababaraha ee kore si aad ugu hagto qoraalkaaga qabyada ah.",
+    "common_cancel": "Jooji",
+    "target_filter_aria": "Kala shaandhee yoolalka xusuusta",
+    "target_filter_clear": "Muuji dhammaan",
+    "target_filter_empty": "Ma jiraan yoolal xusuuseed oo u dhigma \"{query}\".",
+    "target_filter_placeholder": "Kala shaandhee yoolalka xusuusta…",
+    "target_stepper_group": "Si degdeg ah ugu bood yoolalka xusuusta",
+    "target_worked": "La tababaray ama la gaaryeelay",
+    "visual_remove_confirm": "Haa, ka saar",
+    "visual_remove_confirm_prompt": "Ma ka saartaa muuqaalkan?"
   },
   "studio_response": {
     "conflict": "Isbeddellada aan la kaydin waxay u baahan yihiin dib-u-eegis",
@@ -46463,7 +46683,26 @@
     "tier_tiny": "Aad u yar",
     "tier_tiny_help": "Ugu dhaqsaha badan. Meel fiican oo laga bilaabo.",
     "title": "Dejinta hadalka",
-    "your_language": "Luqaddaada"
+    "your_language": "Luqaddaada",
+    "ui": {
+      "accept_gemini": "Aqbal Gemini",
+      "accepted_gemini": "✓ Gemini Waa La Aqbalay",
+      "cancel": "Jooji",
+      "copied": "✓ Waa La Koobiyeeyay",
+      "copy": "Koobiyee",
+      "edit": "Tafatir",
+      "edited": "✓ Waa La Tafatiray",
+      "edited_phrase": "Weedha la tafatiray",
+      "gemini_audio": "Codka Gemini:",
+      "include_my_recorded_voice_clips": "Ku dar qaybahayga codka ee la duubay (",
+      "keep_whisper": "Hayso Whisper",
+      "kept_whisper": "✓ Whisper Waa La Hayay",
+      "local_whisper": "Whisper-ka Qalabka:",
+      "mb_free": "MB oo bannaan",
+      "play_5s_clip": "Daar qaybta 5 ilbiriqsi",
+      "save_edit": "Kaydi tafatirka",
+      "stop_clip": "Jooji qaybta"
+    }
   },
   "connected_escape": {
     "action_limit": "Qolkani wuxuu gaaray xadka falalkiisa. Ka codso macallinka inuu dib u bilaabo. Kooxdaadu weli way dib u eegi kartaa helitaannadeeda.",
@@ -46788,7 +47027,8 @@
     "personal_reflection_saved": "Waxaa lagu kaydiyay qalabkan. Tan weli looma dirin macallinkaaga.",
     "personal_reflection_title": "Sharaxaaddaada",
     "personal_reflection_unavailable": "Kaydinta qalabku ma diyaar aha. Qoraalkaagu halkan ayuu joogaa; soo deji nuqul ka hor inta aadan bixin.",
-    "personal_reflection_unsaved": "Isbeddellada weli lama kaydin."
+    "personal_reflection_unsaved": "Isbeddellada weli lama kaydin.",
+    "object_action_result": "{name}: {message}"
   },
   "audit_report": {
     "accessibility_scope_body": "Kuwani waa tilmaamayaal la doortay oo helitaanka nuxurka ah, ma aha qiimayn waafaqsanaan WCAG ah. Tijaabinta gacanta ee kiiboodhka, akhristaha shaashadda, weynaynta/dib-u-qulqulka, kala-duwanaanshaha midabka, iyo nuxurka la soo bandhigay weli waa loo baahan yahay.",
@@ -48797,7 +49037,8 @@
       "repairing_output": "Waxaa la hagaajinayaa wax-soo-saarka...",
       "reviewing_distractor_quality": "Waxaa la eegayaa tayada jawaabaha qaldan...",
       "the_ai_returned_fewer_items_than": "AI waxay soo celisay qodobbo ka yar intii la codsaday ugu yaraan hal nooc su'aal. Hubi isku-darka la abuuray ka hor inta aadan wadaagin.",
-      "translating_section_of": "Waxaa la turjumayaa qaybta {v1} ee {v2}..."
+      "translating_section_of": "Waxaa la turjumayaa qaybta {v1} ee {v2}...",
+      "glossary_terms_missing": "Qaar ka mid ah erayada eraybixinta ee la kaydiyay ayaa ka maqan qoraalka cusub."
     }
   },
   "haven": {
@@ -49036,5 +49277,145 @@
       "words_per_minute": "{v1} eray daqiiqaddii",
       "wpm": "wpm"
     }
+  },
+  "brand_profile": {
+    "ui": {
+      "color_accent": "Midabka muujinta / xiriiriyeyaasha",
+      "color_bg": "Asalka bogga",
+      "color_body": "Qoraalka nuxurka",
+      "color_card_bg": "Asalka kaarka",
+      "color_card_border": "Xudduudda kaarka",
+      "color_heading": "Cinwaan",
+      "current": "Hadda",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia (serif)",
+      "font_inter": "Inter / far-qorka nidaamka (sans)",
+      "font_monospace": "Ballac siman (Monospace)",
+      "font_system_serif": "Far-qorka nidaamka (serif)",
+      "font_verdana": "Verdana (si fudud loo akhrin karo)",
+      "hex_value": "qiimaha hex",
+      "low": "Hooseeya",
+      "preset_classic_navy": "Buluugga Badda ee Caadiga ah",
+      "preset_forest_slate": "Cagaarka Kaynta iyo Cawl",
+      "preset_high_contrast_ink": "Khadka Kala-duwanaanshaha Sare",
+      "preset_warm_heritage": "Dhaxal Diirran",
+      "unnamed": "(magac la'aan)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "Hubinta AI:",
+      "ai_glossary_review_is_unavailable_under": "Dib-u-eegista eraybixinta ee AI lama heli karo iyadoo la raacayo siyaasadda hadda jirta.",
+      "alternative_text": "Qoraal beddel ah",
+      "analysis_could_not_be_completed": "Falanqaynta lama dhammaystiri karin.",
+      "and_were_skipped_the_exported_document": ") waana laga booday. Dukumentiga la dhoofiyay weli si caadi ah ayuu u furmaa.",
+      "assessment_html_downloaded_without_answer_be": "HTML-ka qiimaynta waxaa loo soo dejiyay iyadoo aan lahayn xog mashruuc oo jawaabo wadata.",
+      "audio_could_not_be_generated_for": "Cod looma samayn karin",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "Waxaa la dhisayaa faylka ardayga iyo xirmada gaarka ah ee macallinka...",
+      "cant_be_exported_as_static_documents": ") looma dhoofin karo sida dukumentiyo taagan.",
+      "checks_passed": "hubin ayaa gudubtay",
+      "could_not_generate_inline_passage_audio": "Lama samayn karin codka qoraalka dhexdiisa ah, markaa badhankaas daarista waa laga saaray.",
+      "downloading_html": "Waxaa la soo dejinayaa HTML…",
+      "edit": "Tafatir",
+      "edit_image_alternative_text": "Tafatir qoraalka beddelka ah ee sawirka",
+      "editable_project_backup_download": "Soo dejinta kaydka mashruuca ee la tafatiri karo",
+      "export_came_back_empty_the_document": "Dhoofintu waxay ku soo noqotay madhnaan — habka dukumentigu weli diyaar uma aha. Fadlan mar kale isku day.",
+      "export_downloaded_project_backup_is_ready": "Dhoofinta waa la soo dejiyay. Kaydka mashruucu wuxuu diyaar ka yahay badhanka shaashadda.",
+      "generating_and_compressing_selected_voice_au": "Waxaa la samaynayaa lana cufayaa codka la doortay... tani waxay qaadan kartaa waqti yar.",
+      "generating_read_aloud_audio_this_may": "Waxaa la samaynayaa codka cod-sare-akhriska... tani waxay qaadan kartaa waqti yar.",
+      "heads_up_the_downloadable_audio_is": "Ogeysiis: codka la soo dejin karo waxaa ka maqan qaybaha codka ee aan la akhrin karin (kaarka soo dejinta ayaa muujinaya inta ay yihiin).",
+      "html_downloaded_project_backup_is_ready": "HTML waa la soo dejiyay. Kaydka mashruucu wuxuu diyaar ka yahay badhanka shaashadda.",
+      "html_export_downloaded": "Dhoofinta HTML waa la soo dejiyay!",
+      "interactive_resource": "agab is-dhexgal ah",
+      "new": "Cusub",
+      "no_exportable_resources": "Ma jiraan agabyo la dhoofin karo —",
+      "no_readable_passage_text_was_found": "Lama helin qoraal la akhrin karo oo loogu talagalay cod-sare-akhriska.",
+      "no_reading_passages_in_this_document": "Ma jiraan qaybo akhris oo dukumentigan ku jira si cod sare loogu akhriyo — waxaa la dhoofinayaa cod la'aan.",
+      "no_resources_in_history_to_export": "Weli ma jiraan agabyo taariikhda ku jira oo la dhoofiyo.",
+      "of": "ka mid ah",
+      "plain_full_document_narration_in_the": "Akhrin fudud oo dukumentiga oo dhan ah iyadoo la adeegsanayo codka la doortay.",
+      "private_teacher_materials_download": "Soo dejinta agabka gaarka ah ee macallinka",
+      "screen_reader_style_narration_with_headings": "Akhrin u eg akhriyaha shaashadda oo leh cinwaanno, liisas, jadwallo, iyo tilmaamaha sawirrada.",
+      "selected_voice_audio_is_not_available": "Codka la doortay hadda lama heli karo, markaa dhoofinta waxaa loo soo dejin doonaa cod la'aan.",
+      "sentences_the_others_play_normally": "jumladood; kuwa kale si caadi ah ayay u shidmaan.",
+      "some_audio_versions_could_not_be": "Qaar ka mid ah noocyada codka lama samayn karin (",
+      "standard_narration": "Akhrin caadi ah",
+      "structured_audio": "Cod habaysan",
+      "student_file_ready_keep_the_separately": "Faylka ardaygu waa diyaar. Si gaar ah u hayso faylka ama xirmada magaca MACALLINKA leh—waxaa ku jira jawaabaha.",
+      "the_chosen_font_could_not_be": "Far-qorka la doortay laguma kaydin karin faylka dhexdiisa, markaa wuxuu muuqan doonaa oo keliya marka bogga internetka lagu furo.",
+      "the_private_teacher_zip_could_not": "ZIP-ka gaarka ah ee macallinka lama dhisi karin, markaa HTML-ka macallinka ayaa si gaar ah loo soo dejin doonaa.",
+      "violation": "xadgudub"
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "Qaab-dhismeedka garaafka ee la heli karo",
+    "outline_empty": "Ma jiraan qodobbo la taxo.",
+    "relationships": "Xiriirrada",
+    "relationships_empty": "Ma jiraan xiriirro la taxo.",
+    "source": "Isha",
+    "source_none": "Lama keenin"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "Agab fasal lama furi karin. Mar kale isku day inaad soo dejiso.",
+      "image_status_needs_a_mailbox_update": "Xaaladda sawirku waxay u baahan tahay cusboonaysiinta sanduuqa fariimaha",
+      "image_status_unavailable": "Xaaladda sawirka lama heli karo",
+      "images_awaiting_device": "Sawirro: waxaa la sugayaa qalabka",
+      "images_loaded": "Sawirrada waa la soo raray",
+      "images_loading": "Sawirrada ayaa soo rarmaya",
+      "images_no_recent_response": "Sawirro: ma jiro jawaab dhowaan ah",
+      "loading_class_images": "Waxaa la soo rarayaan sawirrada fasalka:",
+      "resending_images": "Sawirrada mar kale ayaa la dirayaa…",
+      "retry_images": "Isku day sawirrada mar kale",
+      "retry_images_for": "Isku day sawirrada mar kale loogu talagalay",
+      "retry_resource": "Isku day agabka mar kale",
+      "student": "arday"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "Taageerooyinka fasalka ee shaqeynaya (magacyada waa laga saaray): ",
+    "active_region_aria": "Taageerooyinka dhaqanka fasalka ee shaqeynaya",
+    "clear_btn": "Tirtir taageerooyinka"
+  },
+  "lesson_map": {
+    "ai_needed": "Ku xir bixiye AI gudaha Dejinta si aad u abuurto agabkan.",
+    "apply_and_build": "Way fiican tahay — Dabaq oo Dhis",
+    "apply_only": "Ku dabaq sanduuqyada (aan marka hore wax ka beddelo)",
+    "bot_error": "AlloBot hadda ma gaari karo AI. Waxaad beddelkeeda gujin kartaa sanduuq kasta oo hoose.",
+    "bot_label": "Ama u sheeg AlloBot waxa aad u baahan tahay (adiga ayaa dib u eegaya oo ansixinaya sanduuq kasta ka hor inta aan waxba shaqeyn):",
+    "bot_placeholder": "tusaale, \"Akhriska fasalka 5-aad ee wareegga biyaha oo ku qoran Ingiriisi iyo Isbaanish + kaararka erayada + hubin 4 su'aalood ah\"",
+    "bot_plan": "Horay u eeg qorshaha",
+    "bot_retry": "AlloBot weli ma uusan u beddelin taas qorshe — isku day inaad sheegto mawduuc, fasal, ama qalab.",
+    "bot_thinking": "Wuu qorsheynayaa…",
+    "branch_grab_desc": "Looma baahna maqaal — ka bilow liis erayo ah si aad u sameyso Qaamuuska Erayada, imtixaan degdeg ah, kaabeyaal waxbarasho, ama xisaab.",
+    "branch_grab_title": "Qalab Keliya oo Degdeg ah",
+    "branch_lesson_desc": "Keen qoraal akhris, PDF, URL, ama mawduuc — kadibna dhis akhris, erayo, iyo su'aalo hubin ah oo isku xiran.",
+    "branch_lesson_title": "Dhis Cashar Isku Xiran",
+    "branch_packets_desc": "Xirmooyinka Codadka Erayada, Fududeynta Xisaabta, Halxiraalaha Akhriska, ama iskaan garee natiijooyinka QR ee xiran ee ardayga.",
+    "branch_packets_title": "Xirmooyinka Guriga iyo Kuwa Bilaa-Internetka",
+    "choose_path": "Dooro sida loo bilaabo",
+    "dictate": "Ku hadal si loo qoro",
+    "dictate_goal": "Ku hadal si loo qoro",
+    "full_view_short": "Muuqaal buuxa",
+    "gen_failed": "Weli lama abuuri karin agabkaas. Fadlan mar kale isku day.",
+    "grab_enter_prompt": "Marka hore geli liis erayo ah ama mawduuc.",
+    "grab_heading": "Qalab Keliya oo Degdeg ah (Qaado oo Isticmaal)",
+    "grab_sub": "Si toos ah uga bilow liis erayo ah ama mawduuc — waxaadna mar walba hadhow ku dari kartaa sanduuqyo badan adigoo ka isticmaalaya barta sare.",
+    "open_full": "Fur Goobta Shaqada oo Buuxda",
+    "open_map": "Fur Khariidadda Casharka",
+    "packets_heading": "Xirmooyinka Tababarka ee Bilaa-Internetka iyo Guriga",
+    "packets_sub": "Looma baahna koonto arday ama AI — diyaar u ah daabacaad, guriga in loo diro, ama in la isticmaalo iyada oo aan internet jirin.",
+    "path_nav": "Tallaabooyinka Khariidadda Casharka",
+    "plan_applied": "Qorshaha waxaa lagu dabaqay Khariidaddaada Casharka — wax ka beddel sanduuq kasta ama dhis marka aad diyaar tahay.",
+    "step1_title": "Tallaabada 1: Keen agabkaaga bilowga",
+    "step2_title": "Tallaabada 2: Hagaajin degdeg ah",
+    "step3_title": "Tallaabada 3: Guji sanduuqyada si aad u dhisto",
+    "step4_title": "Tallaabada 4: Wadaag, daabac, ama tarjun",
+    "sub_family": "Dooro hal tallaabo markiiba si aad u taageerto akhriska iyo layliga guriga.",
+    "sub_independent": "Raac tallaabooyin fudud si aad u habeyso akhris, u barato erayo, ama isku tijaabiso.",
+    "sub_teacher": "Raac sanduuqyo habeysan tallaabo-tallaabo, qaado hal qalab, ama u daa AlloBot inay kuu diyaariso khariidadda.",
+    "switch_full": "U wareeg Goobta Shaqada oo Buuxda",
+    "title": "Khariidadda Casharka"
   }
 }

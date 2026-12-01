@@ -21886,6 +21886,9 @@
       "use_trial_run_playback": "Termina o cierra la investigación antes de usar la reproducción normal."
     },
     "volume_label": "Volumen",
+    "narration": {
+      "tool_voice_title": "Esta herramienta lee en voz alta de forma predeterminada — haz clic para desactivar la narración"
+    },
     "punnett": {
       "ud83euddec": "🧬 ",
       "complete_dominance": "Dominancia completa",
@@ -55218,9 +55221,6 @@
       "collapseFreeBuildStudio": "Contraer Estudio de Construcción Libre",
       "localSaveStatus": "Estado de guardado local",
       "printPreparationSteps": "Pasos de preparación para impresión"
-    },
-    "narration": {
-      "tool_voice_title": "Esta herramienta lee en voz alta de forma predeterminada — haz clic para desactivar la narración"
     },
     "nuclearlab": {
       "studio_first_compare_group": "Comparar lecturas guardadas o tu predicción",

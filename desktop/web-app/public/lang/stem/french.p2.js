@@ -21886,6 +21886,9 @@
       "use_trial_run_playback": "Terminez ou fermez l'investigation avant d'utiliser la lecture ordinaire."
     },
     "volume_label": "Volume",
+    "narration": {
+      "tool_voice_title": "Cet outil lit à haute voix par défaut — cliquez pour couper la narration"
+    },
     "punnett": {
       "ud83euddec": "🧬 ",
       "complete_dominance": "Dominance complète",
@@ -55218,9 +55221,6 @@
       "collapseFreeBuildStudio": "Réduire le Studio de construction libre",
       "localSaveStatus": "État de la sauvegarde locale",
       "printPreparationSteps": "Étapes de préparation à l'impression"
-    },
-    "narration": {
-      "tool_voice_title": "Cet outil lit à haute voix par défaut — cliquez pour couper la narration"
     },
     "nuclearlab": {
       "studio_first_compare_group": "Comparer les relevés enregistrés ou votre prédiction",

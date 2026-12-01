@@ -16182,6 +16182,12 @@
       "copied": "Copiada",
       "copy": "Copiar frase"
     },
+    "listen": {
+      "button": "Escuchar",
+      "hint": "Escuchar: haz clic o toca texto en una herramienta para oírlo. Alt+R lee la selección o el elemento enfocado. Presiona Alt+R otra vez o Esc para detener.",
+      "no_voice": "No hay voz disponible para este idioma en este dispositivo",
+      "sr_note": "¿Usas lector de pantalla? Deja Escuchar desactivado."
+    },
     "calculus": {
       "left": "Izquierda",
       "midpoint": "Punto medio",
@@ -51589,12 +51595,6 @@
     "heatLab": {
       "exit_fullscreen": "Salir de visualización térmica en pantalla completa",
       "enter_fullscreen": "Ver visualización térmica en pantalla completa"
-    },
-    "listen": {
-      "button": "Escuchar",
-      "hint": "Escuchar: haz clic o toca texto en una herramienta para oírlo. Alt+R lee la selección o el elemento enfocado. Presiona Alt+R otra vez o Esc para detener.",
-      "no_voice": "No hay voz disponible para este idioma en este dispositivo",
-      "sr_note": "¿Usas lector de pantalla? Deja Escuchar desactivado."
     },
     "particlelab3d": {
       "sr_the_flat_view_uses_a_fixed_front_camera_press_2_t": "La vista plana usa una cámara frontal fija. Presiona 2 para volver a la vista orbital.",

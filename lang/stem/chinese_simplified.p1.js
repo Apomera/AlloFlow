@@ -8729,7 +8729,7 @@
     },
     "trajectorycomputing": {
       "trajectory_computing_lab": "弹道与轨迹计算实验室",
-      "feedback_sequence_mismatch": "Sequence mismatch near cards",
+      "feedback_sequence_mismatch": "卡片附近存在顺序不匹配",
       "about_same_as_aurora": "About the same as Aurora",
       "angle_study_computed": "Angle study computed. The new range is ",
       "audit_listing_independently": "Audit the listing against your worksheet and compile when ready.",

@@ -2077,7 +2077,8 @@
         },
         "strengths": {
           "time": "5-10 分钟",
-          "next": "选出感觉像你的优势，然后为每一项找出本学期中体现它的一个真实时刻。"
+          "next": "选出感觉像你的优势，然后为每一项找出本学期中体现它的一个真实时刻。",
+          "purpose": "反思个人优势与成长空间，不产生任何分数或诊断。"
         },
         "viaStrengths": {
           "time": "8-15 分钟",
@@ -6832,7 +6833,9 @@
     "stop_dictating": "停止听写",
     "student": "学生",
     "video_transcript": "视频文字稿",
-    "words": "词"
+    "words": "词",
+    "default": "默认",
+    "none": "无"
   },
   "header": {
     "accessible": "无障碍",
@@ -7048,7 +7051,38 @@
     "theme_favorites_first_hint": "已收藏的主题会优先显示在此选择器中。",
     "theme_favorites_saved_many": "此设备已保存 {count} 个收藏主题。",
     "theme_favorites_saved_one": "此设备已保存 1 个收藏主题。",
-    "theme_saved_for_scope": "此实时课堂同步时将保存至 {scope}。"
+    "theme_saved_for_scope": "此实时课堂同步时将保存至 {scope}。",
+    "engine_auto_stt_online": "自动（若已下载则使用本机 Whisper，否则使用浏览器语音）",
+    "engine_browser_speech_online": "浏览器语音识别（在线服务）",
+    "engine_browser_voice_online": "浏览器朗读语音（在线）",
+    "engine_image_edits": "编辑",
+    "engine_image_edits_label": "编辑：{engine}",
+    "engine_image_flux_local": "FLUX（本地）",
+    "engine_image_gemini_cloud": "Gemini（云端）",
+    "engine_image_sana_local": "SANA-Sprint（本地）",
+    "engine_image_sd_local": "SD-Turbo（本地）",
+    "engine_images": "图片",
+    "engine_images_off": "图片已关闭",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "麦克风正在使用中",
+    "engine_mic_listening_short": "正在聆听",
+    "engine_overall_cloud": "使用云端",
+    "engine_overall_cloud_note": "至少有一个引擎会将任务发送到在线服务。",
+    "engine_overall_local": "全部在本地运行",
+    "engine_overall_local_note": "所有引擎均在此设备上本地运行。",
+    "engine_summary_title_images": "AI：{ai} · 语音：{voice} · 麦克风：{mic} · 图片：{images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "浏览器 / 设备",
+    "voice_download": "下载",
+    "voice_downloaded": "已下载",
+    "voice_piper_group": "Piper · 离线语音",
+    "voice_piper_prefer": "支持的语言优先使用 Piper",
+    "voice_piper_remove": "移除离线 {lang} 语音",
+    "voice_preview": "试听",
+    "voice_preview_named": "试听 {voice}",
+    "voice_preview_playing": "正在播放 {voice}",
+    "voice_preview_unavailable": "无法试听 {voice}。",
+    "engine_ai_not_setup": "AI 未配置"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "你好！我是 AlloBot。你学习时，我会分享一些小提示。",
@@ -7359,7 +7393,10 @@
     "voice_access_starting_status": "正在启动语音控制。如果弹出浏览器或系统麦克风权限提示，请完成授权。",
     "voice_access_title": "语音控制",
     "voice_device_title": "语音与设备设置",
-    "workspace_eyebrow": "选择你的工作区"
+    "workspace_eyebrow": "选择你的工作区",
+    "library_link": "现成课程",
+    "more_ways_label": "更多开始方式",
+    "packets_link": "快速练习包（免登录）"
   },
   "welcome": {
     "load": "加载教案文件",
@@ -7682,7 +7719,27 @@
     "chunk_progress": "第 {current} 段 / 共 {total} 段",
     "audio_only_error": "目前仅支持音频文件(MP3、WAV 等)进行分段转录。",
     "starting": "正在开始…",
-    "engine_legend": "转录引擎"
+    "engine_legend": "转录引擎",
+    "ui": {
+      "first_time_download_notice": "首次下载提示：",
+      "gemini_audio": "Gemini 音频：",
+      "gemini_audio_cloud_optional": "Gemini 音频（云端 · 可选）",
+      "iphone_ipad_canvas_notice": "iPhone/iPad Canvas 提示：",
+      "local_whisper": "本地 Whisper：",
+      "local_whisper_default_private_offline": "本地 Whisper（默认 · 私密且离线）",
+      "local_whisper_is_not_cached_on": "此设备尚未缓存本地 Whisper。启动时将一次性下载本机语音模型（约 39–73 MB，需 1–2 分钟），之后即可离线用于后续录音。您的音频始终留在此设备上。",
+      "local_whisper_is_paused_inside_gemini": "在 Gemini Canvas 中已暂停本地 Whisper 以防页面重新加载。请在此处使用 Gemini 音频，或在桌面浏览器中打开 AlloFlow。",
+      "no_model_download_stronger_on_domain": "无需下载模型；更擅长专业词汇、专有名词、带口音的语音、嘈杂教室环境以及标点符号。",
+      "no_model_download_stronger_on_technical": "无需下载模型；更擅长专业术语、各种口音及嘈杂的多人发言音频。将以 4 分钟分段将音频发送至 Gemini。",
+      "private_audio_never_leaves_your_device": "保护隐私（音频绝不离开您的设备），一次性下载后即可离线使用，零 API 配额消耗，且能稳定处理长时间逐字录音。",
+      "runs_on_your_device_audio_never": "在您的设备上本地运行；音频绝不离开您的设备，也无需 API 密钥。",
+      "strengths_of_local_whisper_vs_gemini": "本地 Whisper 与 Gemini 的各自优势——以及为何同时使用两者",
+      "transcribe_privately_with_local_whisper_firs": "先用本地 Whisper 进行私密转录，随后可选择在听写工作室中用 Gemini 对照音频复核，仅标记实质性的词语差异（同音词、人名地名或专业术语），并支持 5 秒本地音频回放。",
+      "transcription_progress": "转录进度",
+      "unavailable_right_now_requires_a_configured": "目前不可用（需要已配置且启用了 AI 音频功能的 Gemini API 密钥）。",
+      "untitled_media_file": "未命名媒体文件",
+      "why_use_both_cross_triangulation": "为何同时使用两者（交叉验证）："
+    }
   },
   "formatting": {
     "bold": "粗体 (**文本**)",
@@ -9573,7 +9630,15 @@
       "syllables": "音节拆分 (a·b·c)",
       "syllables_sub": "离线拆分多音节词（无需 AI）",
       "decrease_size": "减小字号",
-      "increase_size": "增大字号"
+      "increase_size": "增大字号",
+      "highlight_auto": "主题默认",
+      "highlight_blue": "蓝色",
+      "highlight_green": "绿色",
+      "highlight_pink": "粉色",
+      "highlight_underline": "仅下划线",
+      "highlight_yellow": "黄色",
+      "read_aloud_highlight": "朗读高亮",
+      "read_aloud_highlight_desc": "正在朗读句子的高亮颜色。每个选项都会自动调节，以确保在所有主题下都清晰易读。"
     },
     "reading_theme": "🎨 阅读主题",
     "reading_theme_desc": "所有内容视图的背景和文字颜色",
@@ -9729,7 +9794,8 @@
       "your_district_creates_an_apps_script": "您的学区会根据 AlloFlow 教师评估包创建一个 Apps Script 项目，并审查其源码与权限。"
     },
     "work_story": "在学生提交作业时附带“学习历程”",
-    "work_story_desc": "学生会看到一份通俗易懂的作业形成记录，并自主决定是否发送。您只能看到用时、修改模式及使用过的 AlloFlow 支持功能，绝不会出现评分，也不会显示其输入内容。"
+    "work_story_desc": "学生会看到一份通俗易懂的作业形成记录，并自主决定是否发送。您只能看到用时、修改模式及使用过的 AlloFlow 支持功能，绝不会出现评分，也不会显示其输入内容。",
+    "permissions_paused_hint": "所有学生“探险模式”控制项均已锁定。之后解锁时将保留您原有的各项选择。"
   },
   "ai_backend": {
     "title": "AI 后端设置",
@@ -9903,7 +9969,8 @@
     },
     "vision_model_aria": "视觉 AI 模型",
     "vision_model_hint": "（图像分析 / OCR）",
-    "vision_model_label": "视觉模型"
+    "vision_model_label": "视觉模型",
+    "personal_key_notice": "此密钥仅供您个人使用。学生应在学区批准下，通过学校的 Gemini 使用 AI。"
   },
   "profiles": {
     "title": "学生档案",
@@ -10607,7 +10674,9 @@
     "provenance_english_passthrough": "[英文原文，尚未翻译]",
     "provenance_needs_repair": "[存在已知错误，需母语审校]",
     "provenance_partial_draft": "[部分草稿，需母语审校]",
-    "translating": "正在翻译..."
+    "translating": "正在翻译...",
+    "status_no_ai_custom": "没有预置的 {lang} 语言包，且尚未配置 AI 翻译。",
+    "status_pack_unreachable": "暂时无法下载 {lang} 语言包（网络或学校防火墙拦截了语言服务器）。请检查网络连接后重试。"
   },
   "languages": {
     "english": "英语",
@@ -10646,7 +10715,12 @@
     "companion_on": "附带一份{language}版本。",
     "glossary_hint": "新建术语表将翻译术语及释义；早期英文底稿的术语表则会新增翻译列。",
     "no_resources": "没有符合条件的资源可供翻译。",
-    "scope_hint": "原稿将予保留。批量翻译会跳过已存在的翻译副本。"
+    "scope_hint": "原稿将予保留。批量翻译会跳过已存在的翻译副本。",
+    "failed_resources": "未能翻译的资源",
+    "result_summary": "已将 {count} / {total} 项资源翻译为{language}",
+    "retry_failed": "重试失败项（{count}）",
+    "running": "正在翻译为{language}…",
+    "source_unavailable": "源内容不可用"
   },
   "toasts": {
     "copied": "文本已复制到剪贴板！",
@@ -11811,7 +11885,8 @@
     "workbench_stale": "工作台运行期间文档已更改，因此其过期结果已被丢弃。",
     "workspace_erased_other_tab": "此已保存的工作区已在另一个标签页中被清除。当前页面仍保持打开，但不再保存。",
     "workspace_saved_without_large_media": "工作区已保存历史记录与设置；大型媒体文件或构建器草稿无法存入此设备。",
-    "writing_block_gone": "该段落已不在预览中——请重新运行检查。"
+    "writing_block_gone": "该段落已不在预览中——请重新运行检查。",
+    "mailbox_script_copied_with_key": "已复制！您的私人管理员令牌已写入脚本并预填在下方。"
   },
   "wizard": {
     "title": "快速开始",
@@ -13650,7 +13725,11 @@
     "original_reading": "原文阅读",
     "word_bank_filter_aria": "筛选词库",
     "word_bank_filter_placeholder": "筛选词语...",
-    "word_bank_no_matches": "词库中没有匹配的词语。"
+    "word_bank_no_matches": "词库中没有匹配的词语。",
+    "paragraph_spotlight": "段落聚光灯",
+    "paragraph_spotlight_hint": "淡化其他段落，使当前段落保持清晰突出",
+    "teacher_group_edit": "编辑与调整文本",
+    "teacher_group_prepare": "审核并为学生做好准备"
   },
   "outline": {
     "title": "可视化组织器",
@@ -13992,7 +14071,10 @@
       "available": "个单词可用于游戏。",
       "matching_help": "配对：将单词与释义或图片相连",
       "memory_help": "配对：记住单词、图片或释义",
-      "pairs": "对"
+      "pairs": "对",
+      "fill_gap": "选词填空",
+      "fill_gap_help": "将每个词语放回文章的对应句子中",
+      "fill_gap_needs": "至少需要 3 个出现在文章中的词汇表词语"
     },
     "images": {
       "mulberry_unavailable": "Mulberry 搜索不可用。请检查网络连接后重试。",
@@ -14338,7 +14420,36 @@
     "syllables_placeholder": "例如 pho·to·syn·the·sis",
     "translation_cell_placeholder": "单词：释义",
     "words_to_find": "待查找单词",
-    "worksheet_match_part": "匹配字母"
+    "worksheet_match_part": "匹配字母",
+    "batch_images": {
+      "ai_blocked": "AI 生图功能目前不可用。",
+      "ai_off": "AI 生图已关闭。您仍可以逐一更改每张图片。",
+      "apply_edit": "应用到所有图片",
+      "confirm_edit": "将“{instruction}”应用到 {count} 张图片？之后您可以撤销此操作。",
+      "confirm_edit_yes": "应用修改",
+      "confirm_label": "确认全部词语的图片",
+      "confirm_regenerate": "用当前风格的新 AI 图片替换这 {count} 张图片？之后您可以撤销此操作。",
+      "confirm_regenerate_yes": "替换图片",
+      "custom_label": "或描述要应用到每张图片的同一项修改",
+      "default_style": "应用默认",
+      "edit_all": "编辑全部图片（{count}）",
+      "failed_words": "未能完成：{words}。",
+      "fill": "补全缺失图片（{count}）",
+      "include_chosen": "包含我上传或选择的图片",
+      "nothing": "没有词语需要此更改。",
+      "progress": "正在处理图片：{done} / {total}",
+      "regenerate": "重新生成 AI 图片（{count}）",
+      "remove_words": "移除文字",
+      "stopping": "将在处理完当前图片后停止...",
+      "style_note": "新建和编辑的图片将使用当前图片风格：{style}",
+      "summary": "图片处理完成：{done} 张成功，{failed} 张失败，{skipped} 张跳过。",
+      "summary_auth": "已停止：图片服务拒绝了 AI 密钥。请检查“AI 后端设置”后重试。已完成 {done} 张，{stopped} 张保持不变。",
+      "summary_stopped": "已停止。已完成 {done} 张，失败 {failed} 张，{stopped} 张保持不变。",
+      "toggle": "全部词语的图片",
+      "undo": "撤销全部词语的图片更改",
+      "undo_done": "已恢复 {count} 张图片。",
+      "undo_partial": "已恢复 {count} 张图片。有 {kept} 张在批量操作后被修改，已予以保留。"
+    }
   },
   "lesson_plan": {
     "toast_drafting_plan": "正在起草教案...",
@@ -17068,7 +17179,8 @@
       "title": "证据与模拟说明",
       "unavailable": "保存的段落无法与本课程匹配。引用此论断前请核对原始材料。"
     },
-    "xp_of_max": "{xp} / {max} XP"
+    "xp_of_max": "{xp} / {max} XP",
+    "sidebar_mode_label": "访谈回复模式"
   },
   "immersive": {
     "title": "沉浸式选项",
@@ -17144,7 +17256,45 @@
     "retry_preparation": "重试准备",
     "retry_sentence": "重试本句",
     "start_over": "重新开始",
-    "teacher_recording": "教师录音"
+    "teacher_recording": "教师录音",
+    "anchor_color": "锚点字母颜色",
+    "appearance": "阅读设置",
+    "audio_read_along": "跟读音频",
+    "audio_read_along_desc": "带同步逐词高亮的全屏音频播放器",
+    "back_to_text": "返回文本",
+    "cinematic_crawl": "提词器",
+    "focus_color_group": "锚点字母颜色",
+    "focus_mode": "逐词领读器",
+    "focus_mode_title": "逐词领读器 — 单词 RSVP 速读或 2–6 词组加粗辅助",
+    "focus_reader": "跟读音频",
+    "focus_reader_title": "跟读音频 — 带逐句推进视觉效果的全屏音频播放器",
+    "hear_my_reading": "播放我的录音",
+    "hear_my_take": "播放我的录音",
+    "keep_read_along_open": "保持跟读音频打开",
+    "listen": "听读",
+    "mode_full_page": "整页视图",
+    "mode_full_page_desc": "阅读整篇文章，开启词语与语法辅助",
+    "pictures_on_tap": "点词看图",
+    "pictures_on_tap_title": "点击词语时显示离线配图（无需 AI）",
+    "practice_sentence": "练习这句话",
+    "read_along": "同步音频",
+    "reading_mode": "阅读模式",
+    "record_reading": "练习这句话",
+    "recording_close_unsaved": "关闭“跟读音频”前，请先保存或放弃当前录音。",
+    "recording_no_take_close": "没有可保存的录音片段。请查看录音提示，然后关闭“跟读音频”。",
+    "reveal_style": "显示方式",
+    "sentence_stepper": "逐句步进",
+    "sentence_stepper_desc": "一次专注一句，同时启用词语与语法辅助",
+    "sounds": "词语发音",
+    "sync_audio": "同步音频",
+    "tap_phonics": "点击词语以听音节和自然拼读发音",
+    "teleprompter": "提词器",
+    "teleprompter_desc": "平稳向上滚动（平面或 3D 倾斜）",
+    "word_grammar": "词语与语法",
+    "word_meaning": "词义",
+    "word_pacer": "逐词领读器",
+    "word_pacer_desc": "单词 RSVP 速读或 2–6 词仿生加粗词组",
+    "word_sounds": "词语发音"
   },
   "dbq": {
     "title": "文献分析(DBQ)",
@@ -22175,7 +22325,11 @@
     "done_organizing": "完成整理",
     "organize": "整理",
     "organize_hint": "拖动手柄或使用移动按钮。键盘：Alt + 上/下方向键。",
-    "resource_actions": "操作"
+    "resource_actions": "操作",
+    "all_languages": "全部语言",
+    "filter_by_language_aria": "按语言筛选资源",
+    "multilingual": "多语言",
+    "browse_community_catalog": "社区资源目录"
   },
   "mastery": {
     "start_check": "精熟度检查",
@@ -23024,6 +23178,46 @@
       "yoruba": "约鲁巴语",
       "your_preview": "（你的预览）",
       "zulu": "祖鲁语"
+    },
+    "message_panel": {
+      "autoplay_blocked": "老师发送了这条需要朗读的消息。您的浏览器需要轻点一下才能播放声音。",
+      "play_message": "播放消息",
+      "teacher_image_alt": "来自老师的图片"
+    },
+    "send_panel": {
+      "ai_image_attached": "已附加 AI 图片",
+      "autoplay_desc": "消息送达时会在学生设备和当前设备上自动朗读。如果浏览器拦截声音，学生会看到“播放消息”按钮。",
+      "char_count": "{count} 个字符",
+      "choose_settings": "为此消息选择语言和阅读级别",
+      "clear_confirm": "是的，清空历史记录",
+      "clear_confirm_question": "确定清空全部 {count} 条消息吗？",
+      "delivery_failed_title": "消息已生成，但未发送给学生。",
+      "delivery_failed_toast": "沟通桥梁消息已生成，但未发送给学生。",
+      "delivery_local": "当前没有正在进行的实时课堂，因此仅在此处显示。",
+      "delivery_sent": "已发送到实时课堂。",
+      "f2f_button": "面对面对话",
+      "f2f_button_desc": "支持双语实时翻译和朗读的面对面交流。将在下方打开。",
+      "generated": "✅ 沟通桥梁消息已生成。",
+      "group_settings_note": "每个小组使用各自的语言和阅读级别。",
+      "history_cleared_count": "已从历史记录中清除 {count} 条消息。",
+      "history_restored": "已恢复历史记录",
+      "how_it_works_desc": "在实时课堂中，每台学生设备都会生成适合自己的消息版本。选择“使用各小组设置”时，每台设备使用其所在小组的语言和阅读级别；选择“选择语言和阅读级别”时，所有设备都将使用您的选择。",
+      "image_dropped": "您的图片过大无法发送，学生将收到不含该图片的消息。",
+      "message_history": "消息历史（{count}）",
+      "no_groups_note": "尚未设置小组，因此每位学生都会收到您在下方选择的语言和阅读级别。",
+      "override_hint": "所有目标小组都将收到：{lang}，{grade}",
+      "preview_uses_group": "此处的预览采用“{group}”的设置（{lang}，{grade}）。",
+      "reason_gate": "实时课堂的隐私保护机制未能加载，因此未向学生发送任何内容。请刷新页面后重试。",
+      "reason_refused": "隐私保护机制拦截了此消息，因此未向学生发送任何内容。",
+      "reason_write": "无法更新实时课堂。请检查您的网络连接后重试。",
+      "retry_send": "重新发送",
+      "retrying": "正在重新发送...",
+      "selected_group": "所选小组",
+      "set_by_group": "（按各小组设置）",
+      "settings_source_legend": "语言和阅读级别",
+      "undo": "撤销",
+      "use_group_settings": "使用各小组设置",
+      "view_message": "查看消息"
     }
   },
   "bingo": {
@@ -23195,7 +23389,8 @@
     "framework_aria": "课程标准框架",
     "grade_aria": "年级水平",
     "results_count": "找到 {count} 条标准",
-    "searching": "正在搜索课程标准…"
+    "searching": "正在搜索课程标准…",
+    "mode_label": "选择模式"
   },
   "about": {
     "title": "关于 AlloFlow",
@@ -30010,7 +30205,6 @@
       "build_rectangular_prisms_with_unit_cubes": "用单位立方体搭建长方体。旋转、缩放、逐层探索。",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "探索板块构造、地震、火山和大陆漂移。",
       "measure_and_construct_angles_classify_acute": "测量并作角。区分锐角、直角、钝角和优角。",
-      "trace_the_transformation_of_igneous_sedimentary": "追踪火成岩、沉积岩和变质岩的转化过程。",
       "microscope_mode_observe_control_and_quiz": "显微镜模式：观察、操控并测验活体生物。赚取 XP！",
       "build_3d_shapes_measure_properties_and": "搭建 3D 形体，测量属性，并导出 STL 文件用于 3D 打印。",
       "fly_through_a_3d_milky_way": "穿越 3D 银河系。发现恒星类型、星云和黑洞。",
@@ -34349,7 +34543,15 @@
     "sr_line_subitize_dots": "按图案排列的圆点。学生无需逐一点数，直接一眼说出总数。",
     "sr_line_vowel_teams_r": "组合发音的元音（如 ee 和 oa）以及带 r 的元音（如 ar）。",
     "load_failed": "无法加载数学流畅度模块。请在连接就绪后重试。",
-    "loading": "正在加载数学流畅度模块..."
+    "loading": "正在加载数学流畅度模块...",
+    "history_title": "⏱️ 数学流畅度 · {grade}",
+    "open_aria": "在主视图中打开数学流畅度",
+    "open_button": "⏱️ 打开数学流畅度（完整视图）",
+    "opened_toast": "⏱️ 已在主视图中打开数学流畅度",
+    "saved_note": "已保存到历史记录，方便学生和老师在主工作区中重新打开。",
+    "sidebar_description": "在完整工作区中进行计时 CBM 运算测评、非计时准确度练习和熟练度复习。",
+    "tagline": "运算流畅度与 CBM 测评",
+    "title": "数学流畅度"
   },
   "cg3d": {
     "open": "打开",
@@ -35611,7 +35813,12 @@
     "output_use_app": "使用应用语言（{language}）",
     "remove_added_language": "从已添加的语言中移除{language}",
     "remove_app_added_language_hint": "移除此已添加语言；它仍可作为应用语言使用。",
-    "translations_all_hint": "适用于每种输出语言。语言相同时不会再添加第二个版本。"
+    "translations_all_hint": "适用于每种输出语言。语言相同时不会再添加第二个版本。",
+    "emojis_off_short": "无表情符号",
+    "emojis_on_short": "开启表情符号",
+    "grades_short": "年级",
+    "summary_selected": "已选择",
+    "tone_short": "语气"
   },
   "storage": {
     "preset_automatic": "自动",
@@ -36636,7 +36843,8 @@
     "solo_xp": "冒险 XP",
     "solo_yes": "是",
     "solo_your_explanation": "你的解释",
-    "source_questions_required": "概念任务至少需要一道附带有效答案的选择题。"
+    "source_questions_required": "概念任务至少需要一道附带有效答案的选择题。",
+    "solo_no": "否"
   },
   "share_collect": {
     "reading_body_unavailable": "无法打开这篇阅读材料的文本。请重新打开链接或索取新副本。",
@@ -40421,7 +40629,9 @@
     "resource_load_failed": "某项班级资源未能加载完成。您上一个完整的资源依然安全。",
     "update_v29_pickup": "更新至 v29，让“作业收件箱”无需下载 Drive 文件即可直接从收件箱收集学生提交内容。现有令牌、Drive 文件和课堂数据均会保留。请保持相同的部署 URL：",
     "update_v30_fixes": "更新至 v33 以获取安全与隐私修复：更严格的登录校验、在删除日期自动清除报名与时间段投票，以及拒绝私有网络地址的网页读取器。现有令牌、Drive 文件和课堂数据均会保留。请保持相同的部署 URL：",
-    "waiting_to_share": "等待分享"
+    "waiting_to_share": "等待分享",
+    "auto_token_note": "私人管理员令牌已自动写入复制的脚本，并已预填在下方。",
+    "optional_it_setup": "学校 IT 可选项：缩小 Google Drive 权限（appsscript.json）或手动在编辑器中配置"
   },
   "standards_finder": {
     "ambiguous_framework": "存在多个精确匹配。请选择所需的标准框架。",
@@ -45179,7 +45389,17 @@
     "warn_history_clear_failed": "无法从浏览器存储中清除私人记录。没有任何内容被隐藏或误报为已清除。",
     "word_attempt": "尝试",
     "word_attempts": "尝试",
-    "pictures_progress": "图片"
+    "pictures_progress": "图片",
+    "coach_hint_unavailable_note": "本次会话无法使用 AI 提示。请借助上方的引导问题来完成您的草稿。",
+    "common_cancel": "取消",
+    "target_filter_aria": "筛选记忆目标",
+    "target_filter_clear": "显示全部",
+    "target_filter_empty": "没有与“{query}”匹配的记忆目标。",
+    "target_filter_placeholder": "筛选记忆目标…",
+    "target_stepper_group": "快速跳转至记忆目标",
+    "target_worked": "已练习或已个性化",
+    "visual_remove_confirm": "是的，移除",
+    "visual_remove_confirm_prompt": "要移除此配图吗？"
   },
   "studio_response": {
     "conflict": "有未保存的更改需要审阅",
@@ -46286,7 +46506,26 @@
     "tier_tiny": "极小",
     "tier_tiny_help": "速度最快，非常适合作为起点。",
     "title": "语音设置",
-    "your_language": "你的语言"
+    "your_language": "你的语言",
+    "ui": {
+      "accept_gemini": "采用 Gemini 结果",
+      "accepted_gemini": "✓ 已采用 Gemini",
+      "cancel": "取消",
+      "copied": "✓ 已复制",
+      "copy": "复制",
+      "edit": "编辑",
+      "edited": "✓ 已编辑",
+      "edited_phrase": "已编辑的短语",
+      "gemini_audio": "Gemini 音频：",
+      "include_my_recorded_voice_clips": "包含我录制的语音片段（",
+      "keep_whisper": "保留 Whisper 结果",
+      "kept_whisper": "✓ 已保留 Whisper",
+      "local_whisper": "本地 Whisper：",
+      "mb_free": "MB 可用",
+      "play_5s_clip": "播放 5 秒片段",
+      "save_edit": "保存修改",
+      "stop_clip": "停止播放"
+    }
   },
   "connected_escape": {
     "action_limit": "此密室已达到操作次数上限。请让老师重新启动房间。你的团队仍可回顾已收集的发现。",
@@ -46611,7 +46850,8 @@
     "personal_reflection_saved": "已保存在此设备上，尚未发送给老师。",
     "personal_reflection_title": "你的解释",
     "personal_reflection_unavailable": "设备存储不可用。你的文字仍保留在这里，离开前请下载一份副本。",
-    "personal_reflection_unsaved": "更改尚未保存。"
+    "personal_reflection_unsaved": "更改尚未保存。",
+    "object_action_result": "{name}：{message}"
   },
   "audit_report": {
     "accessibility_scope_body": "这些是选定的内容无障碍指标，并非完整的 WCAG 合规评估。仍需人工开展键盘操作、屏幕阅读器、缩放/重排、对比度以及实际渲染内容的测试。",
@@ -48620,7 +48860,8 @@
       "repairing_output": "正在修复输出...",
       "reviewing_distractor_quality": "正在检查干扰项质量...",
       "the_ai_returned_fewer_items_than": "至少有一种题型中 AI 返回的题数少于要求。分享前请检查生成的题目组合。",
-      "translating_section_of": "正在翻译第 {v1}/{v2} 部分..."
+      "translating_section_of": "正在翻译第 {v1}/{v2} 部分...",
+      "glossary_terms_missing": "新文本中缺少部分已保存的词汇表词语。"
     }
   },
   "haven": {
@@ -48859,5 +49100,145 @@
       "words_per_minute": "每分钟 {v1} 个词",
       "wpm": "词/分"
     }
+  },
+  "brand_profile": {
+    "ui": {
+      "color_accent": "强调色 / 链接",
+      "color_bg": "页面背景",
+      "color_body": "正文文字",
+      "color_card_bg": "卡片背景",
+      "color_card_border": "卡片边框",
+      "color_heading": "标题",
+      "current": "当前",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia 衬线体",
+      "font_inter": "Inter / 系统无衬线体",
+      "font_monospace": "等宽字体",
+      "font_system_serif": "系统衬线体",
+      "font_verdana": "Verdana（高清晰易读）",
+      "hex_value": "十六进制色值",
+      "low": "低",
+      "preset_classic_navy": "经典海军蓝",
+      "preset_forest_slate": "森林石板灰",
+      "preset_high_contrast_ink": "高对比度墨黑",
+      "preset_warm_heritage": "暖色经典",
+      "unnamed": "（未命名）"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "AI 审核：",
+      "ai_glossary_review_is_unavailable_under": "在当前策略下无法使用 AI 词汇表审核。",
+      "alternative_text": "替代文本",
+      "analysis_could_not_be_completed": "无法完成分析。",
+      "and_were_skipped_the_exported_document": "），已被跳过。导出的文档仍可正常打开。",
+      "assessment_html_downloaded_without_answer_be": "已下载测评 HTML（不含带答案的项目数据）。",
+      "audio_could_not_be_generated_for": "无法为以下内容生成音频：",
+      "axe_core": "axe-core：",
+      "building_the_student_file_and_private": "正在生成学生文件和私密教师资料包...",
+      "cant_be_exported_as_static_documents": "）无法导出为静态文档。",
+      "checks_passed": "项检查已通过",
+      "could_not_generate_inline_passage_audio": "无法生成文内段落音频，因此已移除该播放控件。",
+      "downloading_html": "正在下载 HTML…",
+      "edit": "编辑",
+      "edit_image_alternative_text": "编辑图片替代文本",
+      "editable_project_backup_download": "下载可编辑的项目备份",
+      "export_came_back_empty_the_document": "导出结果为空——文档生成流程可能尚未就绪。请重试。",
+      "export_downloaded_project_backup_is_ready": "导出文件已下载。可通过屏幕上的按钮获取项目备份。",
+      "generating_and_compressing_selected_voice_au": "正在生成并压缩所选语音的音频... 这可能需要片刻时间。",
+      "generating_read_aloud_audio_this_may": "正在生成朗读音频... 这可能需要片刻时间。",
+      "heads_up_the_downloadable_audio_is": "提示：可下载的音频缺少未能合成的部分（下载卡片会显示缺少的数量）。",
+      "html_downloaded_project_backup_is_ready": "HTML 已下载。可通过屏幕上的按钮获取项目备份。",
+      "html_export_downloaded": "HTML 导出文件已下载！",
+      "interactive_resource": "互动资源",
+      "new": "新建",
+      "no_exportable_resources": "没有可导出的资源——",
+      "no_readable_passage_text_was_found": "未找到可供朗读的段落文字。",
+      "no_reading_passages_in_this_document": "此文档中没有可朗读的阅读段落——将导出不含音频的版本。",
+      "no_resources_in_history_to_export": "历史记录中暂无可导出的资源。",
+      "of": "/",
+      "plain_full_document_narration_in_the": "使用所选语音朗读整篇文档的纯文本内容。",
+      "private_teacher_materials_download": "下载私密教师资料",
+      "screen_reader_style_narration_with_headings": "屏幕阅读器风格朗读，包含标题、列表、表格和图片提示。",
+      "selected_voice_audio_is_not_available": "目前无法生成所选语音的音频，因此导出文件将不含音频。",
+      "sentences_the_others_play_normally": "个句子；其余句子均可正常播放。",
+      "some_audio_versions_could_not_be": "部分音频版本未能生成（",
+      "standard_narration": "标准朗读",
+      "structured_audio": "结构化音频",
+      "student_file_ready_keep_the_separately": "学生文件已准备就绪。请妥善保管单独命名的教师专用文件或资料包——其中包含答案。",
+      "the_chosen_font_could_not_be": "所选字体无法嵌入到文件中，因此仅在联网打开页面时才会显示该字体。",
+      "the_private_teacher_zip_could_not": "无法创建私密教师 ZIP 压缩包，因此教师用 HTML 文件将单独下载。",
+      "violation": "项违规"
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "无障碍图谱大纲",
+    "outline_empty": "没有可列出的节点。",
+    "relationships": "关联关系",
+    "relationships_empty": "没有可列出的关联关系。",
+    "source": "来源",
+    "source_none": "未提供"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "无法打开一项课堂资源。请重试以重新下载。",
+      "image_status_needs_a_mailbox_update": "图片状态需要更新收件箱",
+      "image_status_unavailable": "图片状态不可用",
+      "images_awaiting_device": "图片：等待设备响应",
+      "images_loaded": "图片已加载",
+      "images_loading": "正在加载图片",
+      "images_no_recent_response": "图片：近期无响应",
+      "loading_class_images": "正在加载课堂图片：",
+      "resending_images": "正在重发图片…",
+      "retry_images": "重试加载图片",
+      "retry_images_for": "为以下对象重试图片：",
+      "retry_resource": "重试资源",
+      "student": "学生"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "已启用课堂支持（已移除姓名）：",
+    "active_region_aria": "已启用的课堂行为支持",
+    "clear_btn": "清除支持"
+  },
+  "lesson_map": {
+    "ai_needed": "请在“设置”中连接 AI 服务商以生成此资源。",
+    "apply_and_build": "很好——应用并生成",
+    "apply_only": "仅应用到模块（让我先调整）",
+    "bot_error": "AlloBot 暂时无法连接 AI。您可以改为点击下方的任意模块。",
+    "bot_label": "或者直接告诉 AlloBot 您的需求（运行前您可审核并确认每个模块）：",
+    "bot_placeholder": "例如：“五年级水循环双语阅读（英语和西班牙语）+ 词汇卡 + 4道检测题”",
+    "bot_plan": "预览方案",
+    "bot_retry": "AlloBot 暂时无法据此生成方案——请尝试说明主题、年级或工具。",
+    "bot_thinking": "正在规划…",
+    "branch_grab_desc": "无需文章——直接从词表开始制作词汇表、快速小测、学习支架或数学练习。",
+    "branch_grab_title": "快速单个工具",
+    "branch_lesson_desc": "导入阅读材料、PDF、网址或主题——接着生成关联阅读、词汇与测验。",
+    "branch_lesson_title": "构建关联课程",
+    "branch_packets_desc": "语音拼读、数学流畅度、阅读迷宫练习包，或扫描学生加密二维码成绩。",
+    "branch_packets_title": "家庭作业与离线练习包",
+    "choose_path": "选择开始方式",
+    "dictate": "语音听写",
+    "dictate_goal": "语音输入",
+    "full_view_short": "完整视图",
+    "gen_failed": "暂时无法生成该资源，请重试。",
+    "grab_enter_prompt": "请先输入词表或主题。",
+    "grab_heading": "快速单个工具（即拿即用）",
+    "grab_sub": "直接从词表或主题开始——之后您随时可以从顶部栏连接更多模块。",
+    "open_full": "打开完整工作区",
+    "open_map": "打开课程导图",
+    "packets_heading": "离线与家庭练习包",
+    "packets_sub": "无需学生账号，也无需 AI——可直接打印、带回家或离线使用。",
+    "path_nav": "课程导图步骤",
+    "plan_applied": "方案已应用到您的课程导图——可随时微调任意模块，准备好后即可生成。",
+    "step1_title": "第 1 步：导入起始材料",
+    "step2_title": "第 2 步：快速微调",
+    "step3_title": "第 3 步：点击模块开始生成",
+    "step4_title": "第 4 步：分享、打印或翻译",
+    "sub_family": "一步一步选择，在家支持孩子的阅读和练习。",
+    "sub_independent": "按照简单步骤改编阅读材料、学习词汇或进行自测。",
+    "sub_teacher": "按清晰的模块逐步操作、快速调用单个工具，或让 AlloBot 为您配置课程导图。",
+    "switch_full": "切换到完整工作区",
+    "title": "课程导图"
   }
 }

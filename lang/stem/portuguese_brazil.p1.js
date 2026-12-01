@@ -13522,7 +13522,7 @@
     },
     "trajectorycomputing": {
       "trajectory_computing_lab": "Laboratório de Cálculo de Trajetórias",
-      "feedback_sequence_mismatch": "Erro de sequência perto dos cartões",
+      "feedback_sequence_mismatch": "Sequência incompatível perto dos cartões",
       "about_same_as_aurora": "Quase igual ao Aurora",
       "angle_study_computed": "Estudo de ângulo calculado. O novo alcance é ",
       "audit_listing_independently": "Audite a listagem comparando com sua planilha e compile quando estiver pronto.",
@@ -16166,6 +16166,12 @@
       "mark_practiced": "Marcar como ensaiada",
       "copied": "Copiada",
       "copy": "Copiar frase"
+    },
+    "listen": {
+      "button": "Ouvir",
+      "hint": "Ouvir: clique ou toque em um texto na ferramenta para ouvi-lo. Alt+R lê a seleção ou o item em foco. Pressione Alt+R novamente ou Esc para parar.",
+      "no_voice": "Nenhuma voz disponível para este idioma neste dispositivo",
+      "sr_note": "Usa leitor de tela? Deixe o recurso Ouvir desligado."
     },
     "calculus": {
       "left": "Esquerda",
@@ -51573,12 +51579,6 @@
     "heatLab": {
       "exit_fullscreen": "Sair da visualização de calor em tela cheia",
       "enter_fullscreen": "Ver a visualização de calor em tela cheia"
-    },
-    "listen": {
-      "button": "Ouvir",
-      "hint": "Ouvir: clique ou toque em um texto na ferramenta para ouvi-lo. Alt+R lê a seleção ou o item em foco. Pressione Alt+R novamente ou Esc para parar.",
-      "no_voice": "Nenhuma voz disponível para este idioma neste dispositivo",
-      "sr_note": "Usa leitor de tela? Deixe o recurso Ouvir desligado."
     },
     "particlelab3d": {
       "sr_the_flat_view_uses_a_fixed_front_camera_press_2_t": "A vista plana usa uma câmera frontal fixa. Pressione 2 para voltar à vista orbital.",

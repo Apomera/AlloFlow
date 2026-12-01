@@ -711,7 +711,7 @@
         "strengths": {
           "time": "5-10 ደቒቕ",
           "next": "ንዓኻ ዝመስሉ ሓይልታት ምረጽ፣ ድሒርካ ነፍሲ ወከፎም ዘርኢ ሓደ ናይ ሓቂ ህሞት ካብዚ ክፍለ-ግዜ ርኸብ።",
-          "purpose": "ነጥቢ ወይ ሕክምናዊ ምርመራ ከየውጻእካ ብዛዕባ ሓይልታትካን ዓውድታት ዕብየትካን ኣስተንትን።"
+          "purpose": "ነጥቢ ወይ ሕክምናዊ መርመራ ከየውጻእካ ብዛዕባ ብርታዐታትን መዳያት ዕብየትን ኣስተንትን።"
         },
         "viaStrengths": {
           "time": "8-15 ደቒቕ",
@@ -6216,7 +6216,10 @@
     "teacher_full_link": "ኣብ ክንዳኡ ምሉእ ቦታ ስራሕ ክፈት",
     "teacher_guided_desc": "ስጉምቲ ብስጉምቲ ብዝኸይድ መምርሒ ትምህርትታት ፍጠርን ኣመዓራርን።",
     "teacher_guided_link": "ኣብ ክንዳኡ ብመምርሒ ዝምራሕ ኣገባብ ክፈት",
-    "teacher_return_full": "ኣብቲ ምሉእ ቦታ ስራሕካ ትምህርትታት ፍጠርን ኣመዓራርን።"
+    "teacher_return_full": "ኣብቲ ምሉእ ቦታ ስራሕካ ትምህርትታት ፍጠርን ኣመዓራርን።",
+    "library_link": "ድሉዋት ትምህርትታት",
+    "more_ways_label": "ንምጅማር ተወሰኽቲ መንገድታት",
+    "packets_link": "ቅልጡፋት ፋይላት ልምምድ (ብዘይ ኣካውንት)"
   },
   "guided": {
     "indicator_title": "Guided ኣገባብ",
@@ -9624,7 +9627,9 @@
     "required_marker": "(ዘድሊ)",
     "retry": "ዳግም ፈትን",
     "saving": "ይዕቀብ ኣሎ…",
-    "source_number": "ምንጪ {number}"
+    "source_number": "ምንጪ {number}",
+    "default": "ንቡር",
+    "none": "የለን"
   },
   "meta": {
     "engagement_ideas": "ተሳትፎ Ideas",
@@ -10883,7 +10888,8 @@
     "workbench_stale": "Workbench እንዳሰርሐ እቲ ሰነድ ስለ ዝተቐየረ ዝኣረገ ውጽኢቱ ተደርብዩ።",
     "workspace_erased_other_tab": "እዚ ዝተቐመጠ ቦታ ስራሕ ኣብ ካልእ ትር ተደምሲሱ። ህሉው ስክሪንካ ክፉት ኮይኑ ይጸንሕ ግን ደጊም ኣይዕቀብን።",
     "workspace_saved_without_large_media": "ቦታ ስራሕ ከም ታሪኽን ቅጥዕታትን ተቐሚጡ፤ ዓበይቲ ሚድያታት ወይ ረቂቕ ሃናጺ ኣብዚ መሳርሒ ኣይኣተዉን።",
-    "writing_block_gone": "እቲ ክፋል ደጊም ኣብ ቅድመ-ርእይቶ የለን — ነቲ ምርመራ ደጊምካ ኣስርሕ።"
+    "writing_block_gone": "እቲ ክፋል ደጊም ኣብ ቅድመ-ርእይቶ የለን — ነቲ ምርመራ ደጊምካ ኣስርሕ።",
+    "mailbox_script_copied_with_key": "ተቐዲሑ! ውልቃዊ ናይ ኣመሓዳሪ ቶከንካ ኣብቲ ስክሪፕት ተኣትዩን ኣብ ታሕቲ ኣቐዲሙ ተመሊኡን ኣሎ።"
   },
   "large_file": {
     "modal_title": "ኣእቱ Large ድምጺ ፋይል",
@@ -10901,7 +10907,27 @@
     "chunk_progress": "Chunk {current} ናይ {total}",
     "audio_only_error": "ኣብዚ እዋን ብቑራጻት ናብ ጽሑፍ ንምቕያር ዝድገፉ ፋይላት ድምጺ (MP3፡ WAV፡ ወዘተ) ጥራይ እዮም።",
     "starting": "ይጅምር ኣሎ...",
-    "engine_legend": "ሞተር ድምጺ-ናብ-ጽሑፍ"
+    "engine_legend": "ሞተር ድምጺ-ናብ-ጽሑፍ",
+    "ui": {
+      "first_time_download_notice": "መጠንቀቕታ ቀዳማይ ምውራድ:",
+      "gemini_audio": "ድምጺ Gemini:",
+      "gemini_audio_cloud_optional": "ድምጺ Gemini (ደበና · ኣማራጺ)",
+      "iphone_ipad_canvas_notice": "መጠንቀቕታ iPhone/iPad Canvas:",
+      "local_whisper": "ኣብ መሳርሒ Whisper:",
+      "local_whisper_default_private_offline": "ኣብ መሳርሒ Whisper (ንቡር · ብሕታውን ካብ መስመር ወጻእን)",
+      "local_whisper_is_not_cached_on": "ኣብ መሳርሒ Whisper ገና ኣብዚ መሳርሒ ኣይተዓቀበን። ምጅማር ነቲ ናይ መሳርሒ ሞዴል ዘረባ ሓንሳብ የውርዶ (~39–73 MB፣ ~1–2 ደቒቕ)፣ ድሕሪኡ ንመጻኢ ቅዳሓት ካብ መስመር ወጻኢ የቐምጦ። ድምጽኻ ኣብዚ መሳርሒ ይተርፍ።",
+      "local_whisper_is_paused_inside_gemini": "ገጽ ዳግማይ ከይጽዓን ኣብ መሳርሒ Whisper ኣብ ውሽጢ Gemini Canvas ደው ኢሉ ኣሎ። ኣብዚ ድምጺ Gemini ተጠቐም ወይ AlloFlow ኣብ መርበብ-መሳርሒ ኮምፒተር ክፈቶ።",
+      "no_model_download_stronger_on_domain": "ምውራድ ሞዴል የለን፤ ኣብ ቃላት ዓውዲ፣ ፍሉያት ኣስማት፣ ዘዬ ዘረባ፣ ጫውጫው ዘለዎም ክፍልታትን ስርዓተ-ነጥብን ዝሓየለ እዩ።",
+      "no_model_download_stronger_on_technical": "ምውራድ ሞዴል የለን፤ ኣብ ቴክኒካዊ ቃላት፣ ዘዬታትን ጫውጫው ዘለዎ ድምጺ ብዙሓት ተዛረብትን ዝሓየለ እዩ። ናይ 4 ደቒቕ ቁራጻት ድምጺ ናብ Gemini ይልእኽ።",
+      "private_audio_never_leaves_your_device": "ብሕታዊ (ድምጺ ካብ መሳርሒኻ ፈጺሙ ኣይወጽእን)፣ ድሕሪ ሓደ ግዜ ምውራድ ካብ መስመር ወጻኢ ይሰርሕ፣ ናይ API ኮታ ኣይወስድን፣ ከምኡውን ነዋሕቲ ቃል ብቃል ቅዳሓት ብተኣማንነት ይዓዪ።",
+      "runs_on_your_device_audio_never": "ኣብ መሳርሒኻ ይሰርሕ፤ ድምጺ ካብ መሳርሒኻ ፈጺሙ ኣይወጽእን፣ መፍትሕ API እውን ኣይጥቀምን።",
+      "strengths_of_local_whisper_vs_gemini": "ብርታዐታት ኣብ መሳርሒ Whisper ምስ Gemini — ከምኡውን ስለምንታይ ክልቲኦም ምጥቃም",
+      "transcribe_privately_with_local_whisper_firs": "መጀመርታ ብኣብ መሳርሒ Whisper ብብሕትውና ናብ ጽሑፍ ቀይር፣ ድሕሪኡ ብኣማራጺ ኣብ ስቱድዮ ምምላእ ጽሑፍ ምስ Gemini ኣንጻር ድምጺ ኣረጋግጽ እሞ ኣገደስቲ ፍልልያት ቃላት ጥራይ (ሓደ ድምጺ ዘለዎም ቃላት፣ ኣስማት ወይ ቴክኒካዊ ቃላት) ብናይ 5 ካልኢት ምድጋም ድምጺ ኣብ መሳርሒ ምልክት ግበር።",
+      "transcription_progress": "ምዕባለ ምቕያር ናብ ጽሑፍ",
+      "unavailable_right_now_requires_a_configured": "ሕጂ ኣይርከብን (ድምጺ AI ዝነቐሐሉ ዝተዳለወ መፍትሕ Gemini API የድሊ)።",
+      "untitled_media_file": "ኣርእስቲ ዘይብሉ ፋይል ሚድያ",
+      "why_use_both_cross_triangulation": "ስለምንታይ ክልቲኦም ምጥቃም (ተሳጋሪ ምርግጋጽ):"
+    }
   },
   "formatting": {
     "bold": "Bold (**ጽሑፍ**)",
@@ -11074,7 +11100,38 @@
     "syllables_scope": "ኣብ ቁንጽላት ንባብ፣ ፈተናታት፣ መዝገበ-ቃላት፣ መምርሒታት መጽናዕቲ፣ ትምህርትታት፣ መጻሕፍቲ ቤተ-መጻሕፍትን ንጥፈታትን ይትግበር።",
     "voice_model_get": "ድምጺ ርኸብ (88 MB)",
     "voice_model_missing": "ኮኮሮ (~88MB) ገና ኣብዚ መሳርሒ የለን። ብእኡ ዓው ኢልካ ንምንባብ ድምጺ ርኸብ።",
-    "voice_model_saved": "ኮኮሮ (~88MB) ኣብዚ መሳርሒ ተዓቂቡ ኣሎ። ንባብ ምስ ጀመረ ይጅምር።"
+    "voice_model_saved": "ኮኮሮ (~88MB) ኣብዚ መሳርሒ ተዓቂቡ ኣሎ። ንባብ ምስ ጀመረ ይጅምር።",
+    "engine_auto_stt_online": "ርእሰ-ምምሕዳር (እንተ ወሪዱ ኣብ መሳርሒ Whisper፣ እንተ ዘይኮይኑ ዘረባ መርበብ-መሳርሒ)",
+    "engine_browser_speech_online": "ዘረባ መርበብ-መሳርሒ (ኣገልግሎት መስመር)",
+    "engine_browser_voice_online": "ድምጺ መርበብ-መሳርሒ (መስመር)",
+    "engine_image_edits": "ምእራማት",
+    "engine_image_edits_label": "ምእራማት: {engine}",
+    "engine_image_flux_local": "FLUX (ኣብ መሳርሒ)",
+    "engine_image_gemini_cloud": "Gemini (ደበና)",
+    "engine_image_sana_local": "SANA-Sprint (ኣብ መሳርሒ)",
+    "engine_image_sd_local": "SD-Turbo (ኣብ መሳርሒ)",
+    "engine_images": "ምስልታት",
+    "engine_images_off": "ምስልታት ጠፊኦም",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "ማይክሮፎን ኣብ ኣገልግሎት",
+    "engine_mic_listening_short": "ይሰምዕ ኣሎ",
+    "engine_overall_cloud": "ደበና ይጥቀም",
+    "engine_overall_cloud_note": "እንተ ወሓደ ሓደ ሞተር ስራሕ ናብ ኣገልግሎት መስመር ይልእኽ።",
+    "engine_overall_local": "ኵሉ ኣብ መሳርሒ",
+    "engine_overall_local_note": "ነፍሲ ወከፍ ሞተር ኣብዚ መሳርሒ ይሰርሕ።",
+    "engine_summary_title_images": "AI: {ai} · ድምጺ: {voice} · ማይክ: {mic} · ምስልታት: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "መርበብ-መሳርሒ / መሳርሒ",
+    "voice_download": "ኣውርድ",
+    "voice_downloaded": "ወሪዱ",
+    "voice_piper_group": "Piper · ካብ መስመር ወጻኢ ድምጽታት",
+    "voice_piper_prefer": "ንዝድገፉ ቋንቋታት Piper ምረጽ",
+    "voice_piper_remove": "ካብ መስመር ወጻኢ ድምጺ {lang} ኣሊ",
+    "voice_preview": "ቅድመ-ምስማዕ",
+    "voice_preview_named": "{voice} ቅድመ-ስማዕ",
+    "voice_preview_playing": "{voice} ይጻወት ኣሎ",
+    "voice_preview_unavailable": "{voice} ቅድመ-ምስማዕ ኣይተኻእለን።",
+    "engine_ai_not_setup": "AI ኣይተዳለወን"
   },
   "translate": {
     "target_label": "ናብዚ ቋንቋ ተርጉም",
@@ -11088,7 +11145,12 @@
     "companion_on": "ካልኣይ ሕታም ብ {language} ኣካትት።",
     "glossary_hint": "ሓደስቲ መዝገበ ቃላት ቃላቶምን ትርጉማቶምን ይትርጉሙ። ኣረጊት ኣብ እንግሊዝኛ ዝተመስረቱ መዝገበ ቃላት ዓንድታት ትርጉም ይውስኹ።",
     "no_resources": "ንምትርጓም ብቑዓት ጸጋታት የለዉን።",
-    "scope_hint": "ዋናታት ይዕቀቡ። ምትርጓም እኩብ ዘለዉ ዝተተርጎሙ ቅዳሓት ይሰግር።"
+    "scope_hint": "ዋናታት ይዕቀቡ። ምትርጓም እኩብ ዘለዉ ዝተተርጎሙ ቅዳሓት ይሰግር።",
+    "failed_resources": "ክትርጐሙ ዘይከኣሉ ጸጋታት",
+    "result_summary": "ካብ {total} ጸጋታት {count} ናብ {language} ተተርጒሞም",
+    "retry_failed": "ዝፈሸሉ ዳግማይ ፈትን ({count})",
+    "running": "ናብ {language} ይትርጐም ኣሎ…",
+    "source_unavailable": "ምንጪ ኣይርከብን"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "ሰላም! ኣነ AlloBot እየ። ክትሰርሕ ከለኻ ምኽርታት ከካፍለካ እየ።",
@@ -11307,7 +11369,11 @@
     "lesson_part_colors": "ሕብርታት ክፋል ትምህርቲ",
     "lesson_part_none": "ክፋል ትምህርቲ የለን",
     "open_failed": "ነዚ ዝተዓቀበ ጸጋ ምኽፋት ኣይተኻእለን። መራኸቢ ኣረጋግጽ እሞ እንደገና ፈትን።",
-    "resource_incomplete": "እዚ ዝተዓቀበ ጸጋ ዘይተዛዘመ ስለ ዝኾነ ክኽፈት ኣይተኻእለን። ህሉው ስራሕካ ገና ኣሎ።"
+    "resource_incomplete": "እዚ ዝተዓቀበ ጸጋ ዘይተዛዘመ ስለ ዝኾነ ክኽፈት ኣይተኻእለን። ህሉው ስራሕካ ገና ኣሎ።",
+    "all_languages": "ኵሎም ቋንቋታት",
+    "filter_by_language_aria": "ጸጋታት ብቋንቋ ጽረይ",
+    "multilingual": "ብዙሓት ቋንቋታት",
+    "browse_community_catalog": "ዝርዝር ሕብረተሰብ"
   },
   "input": {
     "empty_student_explore_open": "መሳርሒታት ትምህርቲ ክፈት",
@@ -11723,7 +11789,15 @@
       "single_key_shortcuts": "ናይ ሓደ መፍትሕ ኣቋራጫት",
       "single_key_shortcuts_sub": "ናይ ሓገዝ ኣገባብ ንምውላዕ ወይ ንምጥፋእ ? ጠውቕ። ብድምጺ እተእቱ እንተ ኼንካ ወይ ብዙሕ ግዜ ብጌጋ መፋትሕ እትጥውቕ እንተ ኼንካ፣ ነዚ ኣጥፍኦ። ኣብ መስመር መሳርሒታት ዘሎ መልጎም ናይ ሓገዝ ኣገባብ ሕጂ'ውን ይሰርሕ እዩ።",
       "syllables": "ምፍላይ ቀለማት (a·b·c)",
-      "syllables_sub": "ብዙሓት ቀለማት ዘለዎም ቃላት ብዘይ ኢንተርነት ይፈሊ (ኤኣይ ኣየድልን)"
+      "syllables_sub": "ብዙሓት ቀለማት ዘለዎም ቃላት ብዘይ ኢንተርነት ይፈሊ (ኤኣይ ኣየድልን)",
+      "highlight_auto": "ንቡር ገጽታ",
+      "highlight_blue": "ሰማያዊ",
+      "highlight_green": "ቀጠልያ",
+      "highlight_pink": "ሮዛ",
+      "highlight_underline": "ኣብ ትሕቲ መስመር ጥራይ",
+      "highlight_yellow": "ብጫ",
+      "read_aloud_highlight": "መድመቒ ዓው ኢሉ ንባብ",
+      "read_aloud_highlight_desc": "ሕብሪ እቲ ዓው ኢሉ ዝንበብ ዘሎ ምሉእ ሓሳብ። ነፍሲ ወከፍ ምርጫ ኣብ ኵሉ ገጽታ ብንጹር ንኽንበብ ተመዓራርዩ እዩ።"
     },
     "reading_theme": "🎨 ምንባብ ኣርእስቲ",
     "reading_theme_desc": "Background & ጽሑፍ ሕብሪ ንዓ ኩሉ ትሕዝቶ views",
@@ -13025,7 +13099,10 @@
       "available": "ንጸወታታት ዝርከቡ ቃላት።",
       "matching_help": "ጽምድታት: ቃላት ምስ ትርጉማት ወይ ስእልታት ኣራኽብ",
       "memory_help": "ጽምድታት: ቃላት፣ ስእልታት ወይ ትርጉማት ዘክር",
-      "pairs": "ጽምድታት"
+      "pairs": "ጽምድታት",
+      "fill_gap": "ባዶ ቦታ ምላእ",
+      "fill_gap_help": "ነፍሲ ወከፍ ቃል ካብቲ ምንባብ ኣብ ዝተወስደ ምሉእ ሓሳብ መልሶ",
+      "fill_gap_needs": "ኣብቲ ምንባብ ዝርኣዩ እንተ ወሓደ 3 ቃላት መዝገበ-ቃላት የድልዩ"
     },
     "images": {
       "mulberry_unavailable": "ምድላይ Mulberry ኣይርከብን። ርክብኩም ኣረጋግጹ እሞ ደጊምኩም ፈትኑ።",
@@ -13371,7 +13448,36 @@
     "syllables_placeholder": "ንኣብነት pho·to·syn·the·sis",
     "translation_cell_placeholder": "ቃል፦ ትርጉም",
     "words_to_find": "ዝድለዩ ቃላት",
-    "worksheet_match_part": "ዝሰማማዕ ፊደል"
+    "worksheet_match_part": "ዝሰማማዕ ፊደል",
+    "batch_images": {
+      "ai_blocked": "ምፍጣር ምስሊ AI ሕጂ ኣይርከብን።",
+      "ai_off": "ምፍጣር ምስሊ AI ጠፊኡ ኣሎ። ሕጂ እውን ነፍሲ ወከፍ ምስሊ በብሓደ ክትቅይር ትኽእል።",
+      "apply_edit": "ኣብ ኵሎም ምስልታት ተግብር",
+      "confirm_edit": "“{instruction}” ኣብ {count} ምስልታት ይተግበር ዶ? ጸኒሕካ ክትመልሶ ትኽእል።",
+      "confirm_edit_yes": "ምእራም ተግብር",
+      "confirm_label": "ምስልታት ኵሎም ቃላት ኣረጋግጽ",
+      "confirm_regenerate": "{count} ምስልታት ብሕጂ ዘሎ ቅዲ ብሓደስቲ ምስልታት AI ይተክኡ ዶ? ጸኒሕካ ክትመልሶ ትኽእል።",
+      "confirm_regenerate_yes": "ምስልታት ተክእ",
+      "custom_label": "ወይ ንነፍሲ ወከፍ ምስሊ ሓደ ለውጢ ግለጽ",
+      "default_style": "ንቡር ቅዲ መተግበሪ",
+      "edit_all": "ኵሎም ምስልታት ኣርም ({count})",
+      "failed_words": "ክዛዘሙ ኣይከኣሉን: {words}።",
+      "fill": "ዝጎደሉ ምስልታት ምላእ ({count})",
+      "include_chosen": "ኣነ ዝሰቐልኩዎም ወይ ዝመረጽኩዎም ምስልታት ኣካትት",
+      "nothing": "ነዚ ለውጢ ዘድልዩ ቃላት የለዉን።",
+      "progress": "ኣብ ምስልታት ይስራሕ ኣሎ: {done} ካብ {total}",
+      "regenerate": "ምስልታት AI ዳግማይ ፍጠር ({count})",
+      "remove_words": "ቃላት ኣሊ",
+      "stopping": "ድሕሪ እቶም ኣብ መስርሕ ዘለዉ ምስልታት ይቋረጽ ኣሎ...",
+      "style_note": "ሓደስትን ዝተኣረሙን ምስልታት ነዚ ሕጂ ዘሎ ቅዲ ምስሊ ይጥቀሙ: {style}",
+      "summary": "ምስልታት ተዛዚሞም: {done} ተሰሪሖም፣ {failed} ፈሺሎም፣ {skipped} ተዘሊሎም።",
+      "summary_auth": "ተቋሪጹ: ኣገልግሎት ምስሊ ነቲ መፍትሕ AI ነጺጉዎ። ቅንብራት ስርዓት AI ኣረጋግጽ እሞ ዳግማይ ፈትን። {done} ተሰሪሖም፣ {stopped} ከይተቐየሩ ተሪፎም።",
+      "summary_stopped": "ተቋሪጹ። {done} ተሰሪሖም፣ {failed} ፈሺሎም፣ {stopped} ከይተቐየሩ ተሪፎም።",
+      "toggle": "ምስልታት ንኵሎም ቃላት",
+      "undo": "ምስልታት ኵሎም ቃላት ምለስ",
+      "undo_done": "{count} ምስልታት ተመሊሶም።",
+      "undo_partial": "{count} ምስልታት ተመሊሶም። {kept} ድሕሪ እቲ ጥርናፈ ተቐዪሮም እሞ ተዓቂቦም።"
+    }
   },
   "text_tools": {
     "click_to_add": "ጠውቕ ናብ ወስኽ ናብ መዝገበ ቃላት",
@@ -13469,7 +13575,9 @@
     "status_checking": "Checking ቋንቋ pack...",
     "status_generating": "Generating ትርጉም...",
     "status_translating_part": "Translating part {current} ናይ {total}...",
-    "status_resuming": "Resuming ትርጉም ({done}/{total})…"
+    "status_resuming": "Resuming ትርጉም ({done}/{total})…",
+    "status_no_ai_custom": "ን {lang} ኣቐዲሙ ዝተዳለወ ናይ ቋንቋ ጥቕላላ የለን፣ ናይ AI ትርጉም እውን ኣይተዳለወን።",
+    "status_pack_unreachable": "ናይ {lang} ቋንቋ ጥቕላላ ሕጂ ምውራድ ኣይተኻእለን (መርበብ ወይ ናይ ቤት ትምህርቲ መጻረዪ ነቲ ናይ ቋንቋ ሰርቨር ዓጊትዎ እዩ)። ምትእስሳርካ ኣረጋግጽ እሞ እንደገና ፈትን።"
   },
   "languages": {
     "english": "እንግሊዘኛ",
@@ -15221,7 +15329,11 @@
     "word_parts_unavailable": "ክፋላት ቃል ኣይርከቡን። ገና ነቲ ቃል ክትሰምዖ ትኽእል ኢኻ።",
     "word_recording": "ቅዳሕ ስማዕ",
     "word_sounds": "ድምጽታት ቃል",
-    "your_reading": "ንባብካ"
+    "your_reading": "ንባብካ",
+    "paragraph_spotlight": "ኣተኵሮ ሕጡበ-ጽሑፍ",
+    "paragraph_spotlight_hint": "ሓደ ሕጡበ-ጽሑፍ ንጹር ኮይኑ ንኽተርፍ ንኻልኦት ሕጡበ-ጽሑፋት የድብኖም",
+    "teacher_group_edit": "ጽሑፍ ኣርምን ኣመዓራርይን",
+    "teacher_group_prepare": "ገምግምን ንተመሃሮ ኣዳሉን"
   },
   "quiz": {
     "live_student": {
@@ -18637,7 +18749,47 @@
     "generate_and_send_button": "ፍጠር & ላእኽ ናብ ክፍሊ",
     "visual_aid_alt": "ምርኢት aid",
     "reaction_prompt": "ብኸመይ do ንስኻ feel ብዛዕባ እዚ?",
-    "response_sent_confirmation": "መልሲ sent ✓"
+    "response_sent_confirmation": "መልሲ sent ✓",
+    "message_panel": {
+      "autoplay_blocked": "መምህርካ ነዚ መልእኽቲ ዓው ኢሉ ክንበብ ልኢኹዎ ኣሎ። መርበብ-መሳርሒኻ ድምጺ ንምጽዋት ጠውቕ የድልዮ።",
+      "play_message": "መልእኽቲ ኣጻውት",
+      "teacher_image_alt": "ካብ መምህርካ ዝመጸ ምስሊ"
+    },
+    "send_panel": {
+      "ai_image_attached": "ናይ AI ምስሊ ተላጊቡ ኣሎ",
+      "autoplay_desc": "መልእኽቲ ምስ በጽሐ ኣብ መሳርሒታት ተመሃሮን ኣብዚ መሳርሒን ዓው ኢሉ የንብብ። መርበብ-መሳርሒ ድምጺ እንተ ዓጊቱ፣ ተመሃሮ ናይ «መልእኽቲ ኣጻውት» መጠወቒ ይረኽቡ።",
+      "char_count": "{count} ፊደላት",
+      "choose_settings": "ነዚ መልእኽቲ ቋንቋን ደረጃን ምረጽ",
+      "clear_confirm": "እወ፣ ታሪኽ ኣጽሪ",
+      "clear_confirm_question": "ኵሎም {count} መልእኽትታት ከተጽሪ ዲኻ?",
+      "delivery_failed_title": "መልእኽቲ ተፈጢሩ፣ ግን ናብ ተመሃሮ ኣይተላእከን።",
+      "delivery_failed_toast": "መልእኽቲ ድልድል ተፈጢሩ፣ ግን ናብ ተመሃሮ ኣይተላእከን።",
+      "delivery_local": "ዝሰርሕ ዘሎ ቀጥታዊ ክፍለ-ግዜ ስለ ዘየለ፣ ኣብዚ ጥራይ ይርአ።",
+      "delivery_sent": "ናብ ቀጥታዊ ክፍለ-ግዜ ተላኢኹ።",
+      "f2f_button": "ገጽ ንገጽ ዝርርብ",
+      "f2f_button_desc": "ብቀጥታዊ ትርጉምን ዓው ኢሉ ንባብን ብኽልተ ቋንቋታት ምስ ሓደ ሰብ ተዘራረብ። ኣብ ታሕቲ ይኽፈት።",
+      "generated": "✅ መልእኽቲ ድልድል ተፈጢሩ።",
+      "group_settings_note": "ነፍሲ ወከፍ ጉጅለ ናይ ገዛእ ርእሱ ቋንቋን ደረጃ ንባብን ይጥቀም።",
+      "history_cleared_count": "{count} መልእኽትታት ካብ ታሪኽ ተጸርዮም።",
+      "history_restored": "ታሪኽ ተመሊሱ",
+      "how_it_works_desc": "ኣብ ቀጥታዊ ክፍለ-ግዜ፣ ነፍሲ ወከፍ መሳርሒ ተመሃራይ ናይ ገዛእ ርእሱ ቅዳሕ መልእኽትኻ የዳሉ። ብ«ናይ ነፍሲ ወከፍ ጉጅለ ቅንብራት ተጠቐም» ነፍሲ ወከፍ መሳርሒ ቋንቋን ደረጃ ንባብን ጉጅለኡ ይጥቀም። ብ«ቋንቋን ደረጃን ምረጽ» ነፍሲ ወከፍ መሳርሒ ምርጫኻ ይጥቀም።",
+      "image_dropped": "ምስልኻ ንምልኣኽ ኣዝዩ ዓቢ ስለ ዝነበረ፣ ተመሃሮ ነቲ መልእኽቲ ብዘይ ምስሊ ይቕበሉ።",
+      "message_history": "ታሪኽ መልእኽትታት ({count})",
+      "no_groups_note": "ዝተዳለዉ ጉጅለታት ስለ ዘየለዉ፣ ነፍሲ ወከፍ ተመሃራይ ኣብ ታሕቲ ዝመረጽካዮ ቋንቋን ደረጃ ንባብን ይቕበል።",
+      "override_hint": "ነፍሲ ወከፍ ዝተመርጸ ጉጅለ {lang}፣ {grade} ይቕበል",
+      "preview_uses_group": "ኣብዚ ዘሎ ቅድመ-ትርኢትካ ናይ {group} ቅንብራት ({lang}፣ {grade}) ይጥቀም።",
+      "reason_gate": "ናይ ቀጥታዊ ክፍለ-ግዜታት ሓለዋ ብሕትውና ስለ ዘይተጻዕነ፣ ናብ ተመሃሮ ዝተላእከ የለን። ነቲ ገጽ ዳግማይ ጽዓኖ እሞ ዳግማይ ፈትን።",
+      "reason_refused": "ሓለዋ ብሕትውና ነዚ መልእኽቲ ስለ ዝዓገቶ፣ ናብ ተመሃሮ ዝተላእከ የለን።",
+      "reason_write": "ቀጥታዊ ክፍለ-ግዜ ክሕደስ ኣይከኣለን። መስመር ኢንተርነትካ ኣረጋግጽ እሞ ዳግማይ ፈትን።",
+      "retry_send": "ምልኣኽ ዳግማይ ፈትን",
+      "retrying": "ዳግማይ ይለኣኽ ኣሎ...",
+      "selected_group": "ዝተመርጸ ጉጅለ",
+      "set_by_group": "(ብነፍሲ ወከፍ ጉጅለ ዝተሰርዐ)",
+      "settings_source_legend": "ቋንቋን ደረጃ ንባብን",
+      "undo": "ምለስ",
+      "use_group_settings": "ናይ ነፍሲ ወከፍ ጉጅለ ቅንብራት ተጠቐም",
+      "view_message": "መልእኽቲ ርአ"
+    }
   },
   "lesson_headers": {
     "teacher": {
@@ -18767,7 +18919,8 @@
     "framework_aria": "መቓን መዐቀኒታት",
     "grade_aria": "ደረጃ ክፍሊ",
     "results_count": "{count} መዐቀኒታት ተረኺቦም",
-    "searching": "መዐቀኒታት ይድለዩ ኣለዉ…"
+    "searching": "መዐቀኒታት ይድለዩ ኣለዉ…",
+    "mode_label": "ኣገባብ ምርጫ"
   },
   "export_menu": {
     "label": "ኣውርድ As...",
@@ -19490,7 +19643,8 @@
     "workspace": {
       "panel_guide": "ኣረኣእያታት ንምንጽጻር ክልተ ገጸ-ባህርያት ምረጽ፣ ንኽልቲኦም ሕቶ ሕተት፣ ሓሳባቶም ኣበይ ከም ዝፈላለ ድማ ዳህስስ።",
       "single_guide": "ሓሳባቶም ንምድህሳስን ተኸታተልቲ ሕቶታት ንምሕታትን ሓደ ገጸ-ባህሪ ምረጽ።"
-    }
+    },
+    "sidebar_mode_label": "ኣገባብ ምላሽ ቃለ-መሕትት"
   },
   "session": {
     "start": "ብቐጥታ ኣስተምህር",
@@ -19964,7 +20118,45 @@
     "retry_preparation": "ምድላው እንደገና ፈትን",
     "retry_sentence": "ነዚ ምሉእ ሓሳብ እንደገና ፈትን",
     "start_over": "ካብ መጀመርታ ጀምር",
-    "teacher_recording": "ቅዳሕ ድምጺ መምህር"
+    "teacher_recording": "ቅዳሕ ድምጺ መምህር",
+    "anchor_color": "ሕብሪ መልሕቕ",
+    "appearance": "ቅንብራት ንባብ",
+    "audio_read_along": "ብሓባር ንባብ ድምጺ",
+    "audio_read_along_desc": "ዝተዋደደ ምክትታል ቃላት ዘለዎ ሙሉእ ስክሪን መጻወቲ ድምጺ",
+    "back_to_text": "ናብ ጽሑፍ ተመለስ",
+    "cinematic_crawl": "ቴሌፕሮምፕተር",
+    "focus_color_group": "ሕብሪ ፊደል መልሕቕ",
+    "focus_mode": "መቆጻጸሪ ፍጥነት ቃል",
+    "focus_mode_title": "መቆጻጸሪ ፍጥነት ቃል — 1-ቃል RSVP ወይ 2–6 ቃላት ክፋላት ብድሙቕ ሓገዝ",
+    "focus_reader": "ብሓባር ንባብ ድምጺ",
+    "focus_reader_title": "ብሓባር ንባብ ድምጺ — ምስላዊ መከታተሊ ምሉእ ሓሳብ ዘለዎ ሙሉእ ስክሪን መጻወቲ ድምጺ",
+    "hear_my_reading": "ቅዳሐይ ኣጻውት",
+    "hear_my_take": "ቅዳሐይ ኣጻውት",
+    "keep_read_along_open": "ብሓባር ንባብ ድምጺ ክፉት ጌርካ ኣጽንሖ",
+    "listen": "ስማዕ",
+    "mode_full_page": "ሙሉእ ገጽ",
+    "mode_full_page_desc": "ነቲ ሙሉእ ምንባብ ብሓገዝቲ ቃላትን ሰዋስውን ኣንብብ",
+    "pictures_on_tap": "ምስ ተጠውቐ ምስሊ",
+    "pictures_on_tap_title": "ቃል ምስ ጠወቕካ ካብ መስመር ወጻኢ ምስሊ ኣርኢ (ብዘይ AI)",
+    "practice_sentence": "ነዚ ምሉእ ሓሳብ ተለማመድ",
+    "read_along": "ድምጺ ኣወሃህድ",
+    "reading_mode": "ኩነታት ንባብ",
+    "record_reading": "ነዚ ምሉእ ሓሳብ ተለማመድ",
+    "recording_close_unsaved": "ብሓባር ንባብ ድምጺ ቅድሚ ምዕጻውካ ነዚ ቅዳሕ ዓቅቦ ወይ ደርብዮ።",
+    "recording_no_take_close": "ዝዕቀብ ቅዳሕ ኣይተረኽበን። ነቲ መልእኽቲ ቀረጻ ርአ እሞ ብሓባር ንባብ ድምጺ ዕጸዎ።",
+    "reveal_style": "ቅዲ ምርኣይ",
+    "sentence_stepper": "ስጉምቲ ምሉእ ሓሳብ",
+    "sentence_stepper_desc": "ሓገዝቲ ቃላትን ሰዋስውን ንጡፋት እንከለዉ ብሓደ ምሉእ ሓሳብ ብሓንሳብ ሰጉም",
+    "sounds": "ድምጽታት ቃላት",
+    "sync_audio": "ድምጺ ኣወሃህድ",
+    "tap_phonics": "ክፍለ-ቃላትን ድምጽታትን ንምስማዕ ቃል ጠውቕ",
+    "teleprompter": "ቴሌፕሮምፕተር",
+    "teleprompter_desc": "ልሙጽ ንላዕሊ ምንቕስቓስ (ጸፍሓ ወይ 3D ዝንብል)",
+    "word_grammar": "ቃልን ሰዋስውን",
+    "word_meaning": "ትርጉም ቃል",
+    "word_pacer": "መቆጻጸሪ ፍጥነት ቃል",
+    "word_pacer_desc": "1-ቃል RSVP ወይ 2–6 ቃላት ባዮኒክ ክፋላት",
+    "word_sounds": "ድምጽታት ቃላት"
   },
   "timer": {
     "title": "ቆጻሪ ስራሕ",
@@ -23173,7 +23365,8 @@
     "allow_student_byok_ai_adults": "ዓበይቲ ተማሃሮ (18+) ናይ ባዕሎም ኣቕራቢ ኤኣይ ክራኸቡ ፍቐድ",
     "allow_student_byok_ai_adults_desc": "መላግቦታት QRን ሳጹን ፖስታ ክፍልን ብነባሪ ኤኣይ-ዝጠፍአ ይጸንሑ። ቅድመ-ኩነታት ጉግል ጀሚኒ API ተጠቀምቲ 18 ዓመት ወይ ካብኡ ንላዕሊ ክኾኑ ይሓቱ፣ ካልኦት ኣቕረብቲ እውን ንትሕቲ ዕድመ ናይ ባዕሎም ቅድመ-ኩነታት የቐምጡ፣ ስለዚ AlloFlow ነዚ ኣብ ትምህርቲ ዓበይትን ክፍልታት ኮሌጅን ይድርቶ። ተማሃሮ ናይ ሓደ ክፍለ ግዜ መፍትሖም ከረጋግጹ ኣለዎም፤ መፍትሕ API ናትካ ፈጺሙ ኣይካፈልን።",
     "student_byok_adults_confirmed": "ነዚ ፕሮጀክት ዝጥቀም ነፍሲ ወከፍ ተማሃራይ 18 ዓመት ወይ ካብኡ ንላዕሊ ምዃኑ ኣረጋግጽ",
-    "student_byok_adults_confirmed_desc": "ዘድሊ። እዚ ክሳብ ዝምረጽ መላግቦታት ተማሃራይ ኤኣይ-ዝጠፍአ ይጸንሑ።"
+    "student_byok_adults_confirmed_desc": "ዘድሊ። እዚ ክሳብ ዝምረጽ መላግቦታት ተማሃራይ ኤኣይ-ዝጠፍአ ይጸንሑ።",
+    "permissions_paused_hint": "ኩሎም ናይ ተምሃራይ ጀብዱ መቆጻጸሪታት ተዓጽዮም ኣለዉ። ጸኒሕካ እንተ ኸፊትካዮም ውልቃዊ ምርጫታትካ ክዕቀቡ እዮም።"
   },
   "bot": {
     "mood_idle": "I'm Allo! የድሊ ሓገዝ?",
@@ -25377,7 +25570,6 @@
       "build_rectangular_prisms_with_unit_cubes": "ብሓድነታዊ ኩቦታት ኣርባዕተ ኩርናዕ ፕሪዝማት ስራሕ። ኣዙር፣ ኣዕቢን ደረጃታት ርአን።",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "ናይ ቴክቶኒክ ሰሌዳታት፣ ምንቅጥቃጥ ምድሪ፣ እሳተ ጎመራታትን ምንቅስቓስ ኣህጉራትን መርምር።",
       "measure_and_construct_angles_classify_acute": "ኩርናዓት ለክዕን ስራሕን። ጭቡጥ፣ ቀጥታዊ፣ ገፊሕን ተገላባጢን ኩርናዓት ኣመድብ።",
-      "trace_the_transformation_of_igneous_sedimentary": "ናይ እሳት፣ ደለልን ዝተቐየሩን ኣኻውሕ ለውጢ ተኸታተል።",
       "microscope_mode_observe_control_and_quiz": "ናይ ማይክሮስኮፕ ኩነታት፦ ህያዋን ፍጡራት ተዓዘብ፣ ተቖጻጸርን ንሕቶታት መልስን። XP ረኸብ!",
       "build_3d_shapes_measure_properties_and": "3D ቅርጽታት ስራሕ፣ ባህርያት ለክዕን ንናይ 3D ሕትመት ናይ STL ፋይላት ላኣኽን።",
       "fly_through_a_3d_milky_way": "ኣብ 3D ሚልኪ ዌይ በርር። ዓይነታት ኮዋኽብቲ፣ ኔቡላታትን ጸሊም ጉድጓዳትን ርኸብ።",
@@ -28755,7 +28947,8 @@
     },
     "vision_model_aria": "ናይ ርእየት AI ሞዴል",
     "vision_model_hint": "(ትንተና ምስሊ / OCR)",
-    "vision_model_label": "ሞዴል ርእየት"
+    "vision_model_label": "ሞዴል ርእየት",
+    "personal_key_notice": "መፍትሕኻ ንናይ ውልቅኻ ኣጠቓቕማ ጥራይ እዩ። ተመሃሮ ብፍቓድ ዲስትሪክትኻ ብናይ ቤት ትምህርትኻ Gemini ኣቢሎም AI ክጥቀሙ ኣለዎም።"
   },
   "diff_view": {
     "title": "ምንጪ PDF ↔ Remediated HTML · Diff",
@@ -31418,7 +31611,15 @@
     "sr_line_sight_words_g1": "ኣብ 1ይ ክፍሊ ብተደጋጋሚ ዝምሃሩ ብቐጥታ ዝንበቡ ቃላት።",
     "sr_line_sight_words_g2_3": "ኣብ 2ይን 3ይን ክፍሊ ብተደጋጋሚ ዝምሃሩ ብቐጥታ ዝንበቡ ቃላት።",
     "sr_line_subitize_dots": "ብቕዲ ዝተሰርዑ ነጥብታት። እቲ ተማሃራይ በብሓደ ከይቆጸረ ክንደይ ከም ዝኾኑ ይብል።",
-    "sr_line_vowel_teams_r": "ብሓባር ዝሰርሑ ኣናባቢታት፣ ከም e-e ከምኡውን o-a፣ ምስ r ዝሰርሑ ኣናባቢታት ድማ ከም a-r።"
+    "sr_line_vowel_teams_r": "ብሓባር ዝሰርሑ ኣናባቢታት፣ ከም e-e ከምኡውን o-a፣ ምስ r ዝሰርሑ ኣናባቢታት ድማ ከም a-r።",
+    "history_title": "⏱️ ቅልጣፈ ሒሳብ · {grade}",
+    "open_aria": "ቅልጣፈ ሒሳብ ኣብ ቀንዲ ትርኢት ክፈት",
+    "open_button": "⏱️ ቅልጣፈ ሒሳብ ክፈት (ምሉእ ትርኢት)",
+    "opened_toast": "⏱️ ቅልጣፈ ሒሳብ ኣብ ቀንዲ ትርኢት ተኸፊቱ ኣሎ",
+    "saved_note": "ተምሃሮን መምህራንን ኣብ ቀንዲ ቦታ ስራሕ እንደገና ክኸፍትዎ ምእንቲ ኣብ ታሪኽ ተዓቂቡ ኣሎ።",
+    "sidebar_description": "ብግዜ ዝተገደቡ መዐቀኒታት ሒሳብ CBM፣ ብዘይ ግዜ ልምምድ ትኽክለኛነትን ክለሳ ብቕዓትን ኣብ ምሉእ ቦታ ስራሕ።",
+    "tagline": "ቅልጣፈ ሒሳብን መዐቀኒታት CBMን",
+    "title": "ቅልጣፈ ሒሳብ"
   },
   "cg3d": {
     "open": "ክፈት",
@@ -32634,7 +32835,12 @@
     "output_use_app": "ናይ ኣፕሊኬሽን ቋንቋ ተጠቐሙ ({language})",
     "remove_added_language": "ካብ ዝተወሰኹ ቋንቋታት {language} ኣወግዱ",
     "remove_app_added_language_hint": "እዚ ዝተወሰኸ ቋንቋ ኣወግዱ፤ ከም ናይ ኣፕሊኬሽን ቋንቋ ኮይኑ ክርከብ ይቕጽል።",
-    "translations_all_hint": "ንነፍሲ ወከፍ ናይ ውጽኢት ቋንቋ ይትግበር። ተመሳሳሊ ቋንቋታት ካልኣይ ቅዳሕ ኣይውስኹን።"
+    "translations_all_hint": "ንነፍሲ ወከፍ ናይ ውጽኢት ቋንቋ ይትግበር። ተመሳሳሊ ቋንቋታት ካልኣይ ቅዳሕ ኣይውስኹን።",
+    "emojis_off_short": "ኢሞጂ የለን",
+    "emojis_on_short": "ኢሞጂ ወሊዑ",
+    "grades_short": "ክፍልታት",
+    "summary_selected": "ተመሪጹ",
+    "tone_short": "ቃና"
   },
   "storage": {
     "preset_automatic": "ብቐጥታ",
@@ -33627,7 +33833,8 @@
     "solo_xp": "XP ጀብሃ",
     "solo_yes": "እወ",
     "solo_your_explanation": "መብርሂኻ",
-    "source_questions_required": "ዳህሳስ ኣምር ቅኑዕ መፍትሕ መልሲ ዘለዎ እንተ ወሓደ ሓደ ብዙሕ-ምርጫ ሕቶ የድልዮ።"
+    "source_questions_required": "ዳህሳስ ኣምር ቅኑዕ መፍትሕ መልሲ ዘለዎ እንተ ወሓደ ሓደ ብዙሕ-ምርጫ ሕቶ የድልዮ።",
+    "solo_no": "ኣይፋል"
   },
   "share_collect": {
     "about_survey_label": "ብዛዕባዚ መጽናዕቲ ሓሳብ (ኣማራጺ፣ ንመለስቲ ዝርአ)",
@@ -37094,7 +37301,9 @@
     "loading_tools_left": "{n} ተሪፎም",
     "connect_self_test": "ተራኸብን ባዕልኻ ፈትንን",
     "end_failed": "እቲ ክፍሊ ኣብዚ መሳርሒ ተዓጽዩ እዩ፣ እቲ ሳጹን ፖስታ ግን ኣየረጋገጾን። ነቲ ቀጥታዊ ፓነል እንደገና ክፈቶ እሞ ደጊምካ ዛዝሞ፣ ወይ \"ኩሎም ክፍለ ግዜታት ዕጾ\" ተጠቐም።",
-    "testing_connection": "ርክብ ይፍተን ኣሎ…"
+    "testing_connection": "ርክብ ይፍተን ኣሎ…",
+    "auto_token_note": "ውልቃዊ ናይ ኣመሓዳሪ ቶከን ኣብቲ ዝተቐድሐ ስክሪፕት ብኣውቶማቲክ ተኣትዩን ኣብ ታሕቲ ኣቐዲሙ ተመሊኡን ኣሎ።",
+    "optional_it_setup": "ንናይ ቤት ትምህርቲ IT ኣማራጺ፦ ፍቓዳት Drive ኣጽብብ (appsscript.json) ወይ ብኢድ ምድላው ኣራሚ"
   },
   "standards_finder": {
     "ambiguous_framework": "ብዙሓት ልክዕ ምስምማዓት። ነቲ ዝተሓስበ መቓን ምረጽ።",
@@ -41710,7 +41919,17 @@
     "warn_attempt_view_only": "ብሕታዊ መኽዘን መርበብ ሓበሬታ ስለ ዘይርከብ እዚ ዝተዛዘመ ፈተነ ኣብ እዋናዊ ትርኢት ጥራይ ይርከብ። ነዚ ገጽ ክፉት ሕደጎ ወይ እንደገና ፈትን።",
     "warn_history_clear_failed": "እቲ ብሕታዊ ታሪኽ ካብ መኽዘን መርበብ ሓበሬታ ክጸሪ ኣይከኣለን። ዝተሓብአ ወይ ከም ዝጸረየ ዝተገልጸ የለን።",
     "word_attempt": "ፈተነ",
-    "word_attempts": "ፈተነታት"
+    "word_attempts": "ፈተነታት",
+    "coach_hint_unavailable_note": "ሓበሬታታት AI ኣብዚ ክፍለ-ግዜ ኣይርከቡን። ንረቂቕካ ንምምራሕ ነቶም ኣብ ላዕሊ ዘለዉ ሕቶታት ኣሰልጣኒ ተጠቐም።",
+    "common_cancel": "ሰርዝ",
+    "target_filter_aria": "ዕላማታት ዝኽሪ ጽረይ",
+    "target_filter_clear": "ኵሉ ኣርኢ",
+    "target_filter_empty": "ምስ \"{query}\" ዝሰማምዑ ዕላማታት ዝኽሪ የለዉን።",
+    "target_filter_placeholder": "ዕላማታት ዝኽሪ ጽረይ…",
+    "target_stepper_group": "ናብ ዕላማታት ዝኽሪ ብቕልጡፍ ዝለል",
+    "target_worked": "ዝተለማመደ ወይ ብሕታዊ ዝኾነ",
+    "visual_remove_confirm": "እወ፣ ኣሊ",
+    "visual_remove_confirm_prompt": "ነዚ ምስላዊ ትሕዝቶ ከተልዮ ዲኻ?"
   },
   "studio_response": {
     "conflict": "ዘይተዓቀቡ ለውጥታት ግምገማ የድልዮም",
@@ -43240,7 +43459,8 @@
     "use_tool": "ዝተመርጸ መሳርሒ ተጠቐም",
     "west": "ምዕራብ",
     "why_it_worked": "ስለምንታይ ሰሪሑ",
-    "your_latest_discoveries": "ዝተኣከቡ፦ {items}"
+    "your_latest_discoveries": "ዝተኣከቡ፦ {items}",
+    "object_action_result": "{name}: {message}"
   },
   "end_session": {
     "brief_counts": "{activities} ንጥፈታት · {submissions} ምቕራባት · {revisions} ምእራማት",
@@ -43523,7 +43743,26 @@
     "tier_tiny": "ኣዝዩ ንእሽቶ",
     "tier_tiny_help": "ዝቐልጠፈ። ንምጅማር ጽቡቕ ምርጫ።",
     "title": "ምድላው ዘረባ",
-    "your_language": "ቋንቋኻ"
+    "your_language": "ቋንቋኻ",
+    "ui": {
+      "accept_gemini": "Gemini ተቐበል",
+      "accepted_gemini": "✓ Gemini ተቐባልነት ረኺቡ",
+      "cancel": "ሰርዝ",
+      "copied": "✓ ተቐዲሑ",
+      "copy": "ቅዳሕ",
+      "edit": "ኣርም",
+      "edited": "✓ ተኣሪሙ",
+      "edited_phrase": "ዝተኣረመ ሓረግ",
+      "gemini_audio": "ድምጺ Gemini:",
+      "include_my_recorded_voice_clips": "ዝተቐድሑ ቁራጻት ድምጸይ ኣካትት (",
+      "keep_whisper": "Whisper ኣጽንሕ",
+      "kept_whisper": "✓ Whisper ተዓቂቡ",
+      "local_whisper": "ኣብ መሳርሒ Whisper:",
+      "mb_free": "MB ናጻ",
+      "play_5s_clip": "ናይ 5 ካልኢት ቁራጽ ኣጻውት",
+      "save_edit": "ምእራም ዓቅብ",
+      "stop_clip": "ቁራጽ ኣቋርጽ"
+    }
   },
   "storyforge_updates": {
     "ai_unavailable": "መሳርሒታት ኤኣይ ኣይርከቡን። ምጽሓፍ ክትቅጽልን ናይ ባዕልኻ ምፍታሽ ክትጥቀምን ትኽእል ኢኻ።",
@@ -43678,5 +43917,150 @@
   "readinglib_use_page_cta": "ገጽ {n} ተጠቐም",
   "readinglib_use_range_cta": "ገጻት {from}–{to} ተጠቐም",
   "readinglib_use_source_btn": "ከም ምንጪ ጽሑፍ ተጠቐም",
-  "readinglib_use_source_multi_hint": "ናብ ሰሌዳ ምንጪ ንምጽዓን ኩሎም ገጻት፣ ህሉው ገጽ ወይ ደረት ገጻት ምረጽ"
+  "readinglib_use_source_multi_hint": "ናብ ሰሌዳ ምንጪ ንምጽዓን ኩሎም ገጻት፣ ህሉው ገጽ ወይ ደረት ገጻት ምረጽ",
+  "brand_profile": {
+    "ui": {
+      "color_accent": "ድምቀት / መላግቦታት",
+      "color_bg": "ድሕረ-ባይታ ገጽ",
+      "color_body": "ቀንዲ ጽሑፍ",
+      "color_card_bg": "ድሕረ-ባይታ ካርድ",
+      "color_card_border": "ወሰን ካርድ",
+      "color_heading": "ኣርእስቲ",
+      "current": "ሕጂ ዘሎ",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia ሰሪፍ",
+      "font_inter": "Inter / ናይ ስርዓት ሳንስ ፊደል",
+      "font_monospace": "ማዕረ ስፍሓት ፊደል (Monospace)",
+      "font_system_serif": "ናይ ስርዓት ሰሪፍ ፊደል",
+      "font_verdana": "Verdana (ብቐሊሉ ዝንበብ)",
+      "hex_value": "ዋጋ ሄክስ",
+      "low": "ትሑት",
+      "preset_classic_navy": "ክላሲክ ጸሊም ሰማያዊ",
+      "preset_forest_slate": "ቀጠልያ ጫካን ሓምኹሽታይን",
+      "preset_high_contrast_ink": "ልዑል ንጽጽር ቀለም",
+      "preset_warm_heritage": "ምዉቕ ውርሻ",
+      "unnamed": "(ስም ዘይብሉ)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "መርመራ AI:",
+      "ai_glossary_review_is_unavailable_under": "ብናይ ሕጂ ፖሊሲ መሰረት ናይ AI መዝገበ-ቃላት ግምገማ ኣይርከብን።",
+      "alternative_text": "ተለዋዋጢ ጽሑፍ",
+      "analysis_could_not_be_completed": "ትንተና ክዛዘም ኣይከኣለን።",
+      "and_were_skipped_the_exported_document": ") እሞ ተዘሊሎም። ዝተላእከ ሰነድ ሕጂ እውን ብንቡር ይኽፈት።",
+      "assessment_html_downloaded_without_answer_be": "HTML ገምጋም ብዘይ መልሲ ዝሓዘ ሓበሬታ ፕሮጀክት ወሪዱ።",
+      "audio_could_not_be_generated_for": "ድምጺ ክፍጠር ኣይከኣለን ን",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "ፋይል ተመሃራይን ብሕታዊ ጥቕላል መምህርን ይህነጽ ኣሎ...",
+      "cant_be_exported_as_static_documents": ") ከም ቀወምቲ ሰነዳት ክለኣኹ ኣይክእሉን።",
+      "checks_passed": "መርመራታት ሓሊፎም",
+      "could_not_generate_inline_passage_audio": "ኣብ ውሽጢ ጽሑፍ ዘሎ ድምጺ ምንባብ ክፍጠር ስለ ዘይከኣለ፣ እቲ መቆጻጸሪ ምጽዋት ተኣልዩ።",
+      "downloading_html": "HTML ይወርድ ኣሎ…",
+      "edit": "ኣርም",
+      "edit_image_alternative_text": "ተለዋዋጢ ጽሑፍ ምስሊ ኣርም",
+      "editable_project_backup_download": "ዝእረም መሐለውታ ፕሮጀክት ኣውርድ",
+      "export_came_back_empty_the_document": "ምልኣኽ ባዶ ኮይኑ ተመሊሱ — መስርሕ ሰነድ ድሉው ከይከውን ይኽእል። በጃኻ ዳግማይ ፈትን።",
+      "export_downloaded_project_backup_is_ready": "ዝተላእከ ወሪዱ። መሐለውታ ፕሮጀክት ካብ ኣብ ስክሪን ዘሎ መጠወቒ ድሉው እዩ።",
+      "generating_and_compressing_selected_voice_au": "ዝተመርጸ ድምጺ ይፍጠርን ይጽቀጥን ኣሎ... እዚ ቁሩብ ግዜ ክወስድ ይኽእል።",
+      "generating_read_aloud_audio_this_may": "ዓው ኢሉ ዝንበብ ድምጺ ይፍጠር ኣሎ... እዚ ቁሩብ ግዜ ክወስድ ይኽእል።",
+      "heads_up_the_downloadable_audio_is": "መጠንቀቕታ: እቲ ዝወርድ ድምጺ ድምጺ ክወሃቦም ዘይከኣሉ ክፋላት ድምጺ ይጎድሉዎ (ካርድ ምውራድ ክንደይ ምዃኖም የርኢ)።",
+      "html_downloaded_project_backup_is_ready": "HTML ወሪዱ። መሐለውታ ፕሮጀክት ካብ ኣብ ስክሪን ዘሎ መጠወቒ ድሉው እዩ።",
+      "html_export_downloaded": "ዝተላእከ HTML ወሪዱ!",
+      "interactive_resource": "ተዋሳኣይ ጸጋ",
+      "new": "ሓዲሽ",
+      "no_exportable_resources": "ክለኣኹ ዝኽእሉ ጸጋታት የለዉን —",
+      "no_readable_passage_text_was_found": "ዓው ኢሉ ንምንባብ ዝንበብ ጽሑፍ ምንባብ ኣይተረኽበን።",
+      "no_reading_passages_in_this_document": "ኣብዚ ሰነድ ዓው ኢሎም ዝንበቡ ምንባባት የለዉን — ብዘይ ድምጺ ይለኣኽ ኣሎ።",
+      "no_resources_in_history_to_export": "ክሳብ ሕጂ ኣብ ታሪኽ ዝለኣኹ ጸጋታት የለዉን።",
+      "of": "ካብ",
+      "plain_full_document_narration_in_the": "ብዝተመርጸ ድምጺ ቀሊል ሙሉእ ትረኻ ሰነድ።",
+      "private_teacher_materials_download": "ብሕታዊ ናውቲ መምህር ኣውርድ",
+      "screen_reader_style_narration_with_headings": "ኣርእስትታት፣ ዝርዝራት፣ ሰደቓታትን ሓበሬታ ምስልታትን ዝሓዘ ናይ ስክሪን ኣንባቢ ዓይነት ትረኻ።",
+      "selected_voice_audio_is_not_available": "ዝተመርጸ ድምጺ ሕጂ ስለ ዘይርከብ፣ እቲ ፋይል ብዘይ ድምጺ ክወርድ እዩ።",
+      "sentences_the_others_play_normally": "ምሉእ ሓሳባት፤ እቶም ካልኦት ብንቡር ይጻወቱ።",
+      "some_audio_versions_could_not_be": "ገለ ቅዳሓት ድምጺ ክፍጠሩ ኣይከኣሉን (",
+      "standard_narration": "ንቡር ትረኻ",
+      "structured_audio": "ዝተዋደደ ድምጺ",
+      "student_file_ready_keep_the_separately": "ፋይል ተመሃራይ ድሉው እዩ። ነቲ ብፍሉይ መምህር ተባሂሉ ዝተሰየመ ፋይል ወይ ጥቕላል ብምስጢር ዓቅቦ—መልስታት ዝሓዘ እዩ።",
+      "the_chosen_font_could_not_be": "ዝተመርጸ ፊደል ኣብ ውሽጢ ፋይል ክዕቀብ ስለ ዘይከኣለ፣ እቲ ገጽ ኣብ መስመር ምስ ተኸፍተ ጥራይ ይርአ።",
+      "the_private_teacher_zip_could_not": "ብሕታዊ ZIP መምህር ክህነጽ ስለ ዘይከኣለ፣ ኣብ ክንድኡ HTML መምህር በይኑ ክወርድ እዩ።",
+      "violation": "ጥሕሰት"
+    }
+  },
+  "generate": {
+    "ui": {
+      "glossary_terms_missing": "ገለ ዝተዓቀቡ ቃላት መዝገበ-ቃላት ካብቲ ሓዲሽ ጽሑፍ ጠፊኦም ኣለዉ።"
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "ተበጻሒ ዝርዝር ግራፍ",
+    "outline_empty": "ዝዝርዘሩ ነጥብታት የለዉን።",
+    "relationships": "ዝምድናታት",
+    "relationships_empty": "ዝዝርዘሩ ዝምድናታት የለዉን።",
+    "source": "ምንጪ",
+    "source_none": "ኣይቀረበን"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "ጸጋ ክፍሊ ክኽፈት ኣይከኣለን። ዳግማይ ንምውራድ ፈትን።",
+      "image_status_needs_a_mailbox_update": "ኩነታት ምስሊ ምሕዳስ ሳጹን መልእኽቲ የድልዮ",
+      "image_status_unavailable": "ኩነታት ምስሊ ኣይርከብን",
+      "images_awaiting_device": "ምስልታት: መሳርሒ ይጽበ ኣሎ",
+      "images_loaded": "ምስልታት ተጻዒኖም",
+      "images_loading": "ምስልታት ይጽዓኑ ኣለዉ",
+      "images_no_recent_response": "ምስልታት: ናይ ቀረባ ግዜ መልሲ የለን",
+      "loading_class_images": "ምስልታት ክፍሊ ይጽዓኑ ኣለዉ:",
+      "resending_images": "ምስልታት ዳግማይ ይለኣኹ ኣለዉ…",
+      "retry_images": "ምስልታት ዳግማይ ፈትን",
+      "retry_images_for": "ምስልታት ዳግማይ ፈትን ን",
+      "retry_resource": "ጸጋ ዳግማይ ፈትን",
+      "student": "ተመሃራይ"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "ደገፋት ክፍሊ ንጡፋት እዮም (ኣስማት ተኣልዮም)፦ ",
+    "active_region_aria": "ንጡፋት ደገፋት ባህሪ ክፍሊ",
+    "clear_btn": "ደገፋት ኣጽሪ"
+  },
+  "lesson_map": {
+    "ai_needed": "ነዚ ጸጋ እዚ ንምፍጣር ኣብ ቅጥዕታት ናይ AI ኣቕራቢ ኣራኽብ።",
+    "apply_and_build": "ጽቡቕ ይመስል — ኣተግብርን ህነጽን",
+    "apply_only": "ናብ ሳጹናት ኣተግብር (ቅድም ክኣርም)",
+    "bot_error": "AlloBot ሕጂ ናብ AI ክበጽሕ ኣይከኣለን። ኣብ ክንድኡ ኣብ ታሕቲ ዘሎ ዝኾነ ሳጹን ክትጥውቕ ትኽእል ኢኻ።",
+    "bot_label": "ወይ ድማ ንAlloBot ዘድልየካ ንገሮ (ዝኾነ ነገር ቅድሚ ምጅማሩ ንነፍሲ ወከፍ ሳጹን ትግምግምን ተጽድቕን)፦",
+    "bot_placeholder": "ንኣብነት፦ \"ናይ 5ይ ክፍሊ ብዛዕባ ዑደት ማይ ንባብ ብእንግሊዝኛን ስፓኒሽን + ካርድታት ቃላት + 4 ሕቶታት ዘለዎ መፈተሺ\"",
+    "bot_plan": "መደብ ኣቐዲምካ ርአ",
+    "bot_retry": "AlloBot ነዚ ገና ናብ መደብ ክቕይሮ ኣይከኣለን — ኣርእስቲ፣ ክፍሊ ወይ መሳርሒ ንምጥቃስ ፈትን።",
+    "bot_thinking": "ይምድብ ኣሎ…",
+    "branch_grab_desc": "ጽሑፍ ኣየድልን — ንመዝገበ-ቃላት፣ ቅልጡፍ ፈተና፣ ደገፋት ትምህርቲ ወይ ሒሳብ ብዝርዝር ቃላት ጀምር።",
+    "branch_grab_title": "ቅልጡፍ ንጽል መሳርሒ",
+    "branch_lesson_desc": "ንባብ፣ PDF፣ URL ወይ ኣርእስቲ ኣምጽእ — ድሕሪኡ ዝተኣሳሰሩ ንባብ፣ ቃላትን መፈተሺታትን ህነጽ።",
+    "branch_lesson_title": "ዝተኣሳሰረ ትምህርቲ ህነጽ",
+    "branch_packets_desc": "ጥቕላላታት ድምጽታት ቃላት፣ ቅልጣፈ ሒሳብ፣ ሜዝ ንባብ ወይ ዝተዓሸገ QR ውጽኢታት ተምሃራይ ስካን ግበር።",
+    "branch_packets_title": "ናብ ገዛ ዝውሰዱን ብዘይ ኢንተርነትን ጥቕላላታት",
+    "choose_path": "ከመይ ከም ትጅምር ምረጽ",
+    "dictate": "ብድምጺ ጸሓፍ",
+    "dictate_goal": "ብድምጺ ጸሓፍ",
+    "full_view_short": "ምሉእ ትርኢት",
+    "gen_failed": "ነቲ ጸጋ ገና ምፍጣር ኣይተኻእለን። በጃኻ እንደገና ፈትን።",
+    "grab_enter_prompt": "ቅድም ዝርዝር ቃላት ወይ ኣርእስቲ ኣእቱ።",
+    "grab_heading": "ቅልጡፍ ንጽል መሳርሒ (ሒዝካ ተጠቐም)",
+    "grab_sub": "ብቐጥታ ካብ ዝርዝር ቃላት ወይ ኣርእስቲ ጀምር — ጸኒሕካ ድማ ካብ ላዕለዋይ ባር ተወሰኽቲ ሳጹናት ክተራኽብ ትኽእል ኢኻ።",
+    "open_full": "ምሉእ ቦታ ስራሕ ክፈት",
+    "open_map": "ካርታ ትምህርቲ ክፈት",
+    "packets_heading": "ብዘይ ኢንተርነትን ናብ ገዛ ዝውሰዱን ጥቕላላታት ልምምድ",
+    "packets_sub": "ሕሳብ ተምሃራይን AIን ኣየድልን — ንምሕታም፣ ናብ ገዛ ንምልኣኽ ወይ ብዘይ ኢንተርነት ንምጥቃም ድሉው እዩ።",
+    "path_nav": "ደረጃታት ካርታ ትምህርቲ",
+    "plan_applied": "እቲ መደብ ኣብ ካርታ ትምህርትኻ ተተግቢሩ ኣሎ — ዝኾነ ሳጹን ኣርም ወይ ምስ ተዳለኻ ህነጽ።",
+    "step1_title": "ደረጃ 1፦ መበገሲ ናውትኻ ኣምጽእ",
+    "step2_title": "ደረጃ 2፦ ቅልጡፍ ምትዕርራይ",
+    "step3_title": "ደረጃ 3፦ ንምህናጽ ሳጹናት ጠውቕ",
+    "step4_title": "ደረጃ 4፦ ኣካፍል፣ ሕተም ወይ ተርጉም",
+    "sub_family": "ኣብ ገዛ ንባብን ልምምድን ንምድጋፍ ብሓንሳብ ሓደ ደረጃ ምረጽ።",
+    "sub_independent": "ንባብ ንምትዕርራይ፣ ቃላት ንምምሃር ወይ ንነብስኻ ንምፍታን ቀለልቲ ደረጃታት ተኸተል።",
+    "sub_teacher": "ዝተወደቡ ሳጹናት በብደረጃኡ ተኸተል፣ ሓደ መሳርሒ ሕረ ወይ AlloBot ነቲ ካርታ ከዳልወልካ ፍቐድ።",
+    "switch_full": "ናብ ምሉእ ቦታ ስራሕ ቀይር",
+    "title": "ካርታ ትምህርቲ"
+  }
 }

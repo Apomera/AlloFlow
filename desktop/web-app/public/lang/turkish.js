@@ -711,7 +711,7 @@
         "strengths": {
           "time": "5-10 dk",
           "next": "Size benzeyen güçlü yönleri seçin, sonra bu dönemden her birini gösteren gerçek bir an bulun.",
-          "purpose": "Herhangi bir puan veya tanı üretmeden güçlü yönleriniz ve gelişim alanlarınız üzerine düşünün."
+          "purpose": "Puan veya tanı üretmeden güçlü yönler ve gelişim alanları üzerine düşünün."
         },
         "viaStrengths": {
           "time": "8-15 dk",
@@ -6215,7 +6215,10 @@
     "teacher_full_link": "Bunun yerine tam çalışma alanını aç",
     "teacher_guided_desc": "Adım adım rehberlikle dersler oluşturun ve uyarlayın.",
     "teacher_guided_link": "Bunun yerine Rehberli Modu aç",
-    "teacher_return_full": "Tam çalışma alanınızda dersler oluşturun ve uyarlayın."
+    "teacher_return_full": "Tam çalışma alanınızda dersler oluşturun ve uyarlayın.",
+    "library_link": "Hazır dersler",
+    "more_ways_label": "Başlamanın diğer yolları",
+    "packets_link": "Hızlı alıştırma dosyaları (hesapsız)"
   },
   "guided": {
     "indicator_title": "Rehberli Mod",
@@ -9623,7 +9626,9 @@
     "required_marker": "(zorunlu)",
     "retry": "Tekrar dene",
     "saving": "Kaydediliyor…",
-    "source_number": "Kaynak {number}"
+    "source_number": "Kaynak {number}",
+    "default": "Varsayılan",
+    "none": "Yok"
   },
   "meta": {
     "engagement_ideas": "Katılım Fikirleri",
@@ -10882,7 +10887,8 @@
     "workbench_stale": "Workbench çalışırken belge değişti, bu nedenle güncelliğini yitiren sonuç atıldı.",
     "workspace_erased_other_tab": "Bu kayıtlı çalışma alanı başka bir sekmede silindi. Geçerli ekranınız açık kalır ancak artık kaydedilmiyor.",
     "workspace_saved_without_large_media": "Çalışma alanı geçmiş ve ayarlar olarak kaydedildi; büyük medya veya Oluşturucu taslağı bu cihaza sığmadı.",
-    "writing_block_gone": "Bu blok artık önizlemede yok — denetimi yeniden çalıştırın."
+    "writing_block_gone": "Bu blok artık önizlemede yok — denetimi yeniden çalıştırın.",
+    "mailbox_script_copied_with_key": "Kopyalandı! Özel yönetici belirteciniz betiğe eklendi ve aşağıda önceden dolduruldu."
   },
   "large_file": {
     "modal_title": "Büyük Ses Dosyası İçe Aktar",
@@ -10900,7 +10906,27 @@
     "chunk_progress": "Parça {current} / {total}",
     "audio_only_error": "Şu anda parçalı yazıya dökme için yalnızca ses dosyaları (MP3, WAV vb.) desteklenmektedir.",
     "starting": "Başlatılıyor...",
-    "engine_legend": "Metne Dönüştürme Motoru"
+    "engine_legend": "Metne Dönüştürme Motoru",
+    "ui": {
+      "first_time_download_notice": "İlk indirme bildirimi:",
+      "gemini_audio": "Gemini Audio:",
+      "gemini_audio_cloud_optional": "Gemini Audio (Bulut · İsteğe bağlı)",
+      "iphone_ipad_canvas_notice": "iPhone/iPad Canvas bildirimi:",
+      "local_whisper": "Yerel Whisper:",
+      "local_whisper_default_private_offline": "Yerel Whisper (Varsayılan · Gizli ve Çevrimdışı)",
+      "local_whisper_is_not_cached_on": "Yerel Whisper bu cihazda henüz önbelleğe alınmadı. Başlatıldığında cihaz içi konuşma modeli bir kez indirilir (~39–73 MB, ~1–2 dk) ve gelecekteki kayıtlar için çevrimdışı saklanır. Sesiniz bu cihazda kalır.",
+      "local_whisper_is_paused_inside_gemini": "Sayfa yenilenmelerini önlemek için Yerel Whisper, Gemini Canvas içinde duraklatıldı. Burada Gemini Audio kullanın veya AlloFlow'u masaüstü tarayıcıda açın.",
+      "no_model_download_stronger_on_domain": "Model indirme gerekmez; alan sözcük dağarcığı, özel adlar, aksanlı konuşma, gürültülü sınıflar ve noktalama işaretlerinde daha güçlüdür.",
+      "no_model_download_stronger_on_technical": "Model indirme gerekmez; teknik terimler, aksanlar ve gürültülü çok konuşmacılı seslerde daha güçlüdür. Gemini'ye 4 dakikalık ses parçaları gönderir.",
+      "private_audio_never_leaves_your_device": "Gizlidir (sesiniz cihazınızdan hiç ayrılmaz), tek seferlik indirme sonrası çevrimdışı çalışır, API kotası harcamaz ve uzun birebir kayıtları güvenilir şekilde işler.",
+      "runs_on_your_device_audio_never": "Cihazınızda çalışır; sesiniz cihazınızdan ayrılmaz ve API anahtarı kullanmaz.",
+      "strengths_of_local_whisper_vs_gemini": "Yerel Whisper ve Gemini'nin güçlü yönleri — ve neden ikisini birlikte kullanmalı",
+      "transcribe_privately_with_local_whisper_firs": "Önce Yerel Whisper ile gizli biçimde yazıya dökün, ardından isteğe bağlı olarak Dikte Stüdyosu'nda Gemini ile sese karşı doğrulayarak yalnızca önemli kelime farklılıklarını (eş sesliler, adlar veya teknik terimler) 5 saniyelik yerel ses tekrarıyla işaretleyin.",
+      "transcription_progress": "Yazıya dökme ilerlemesi",
+      "unavailable_right_now_requires_a_configured": "Şu anda kullanılamıyor (yapay zekâ sesi etkinleştirilmiş yapılandırılmış bir Gemini API anahtarı gerekir).",
+      "untitled_media_file": "Adsız medya dosyası",
+      "why_use_both_cross_triangulation": "Neden ikisini birlikte kullanmalı (Çapraz Doğrulama):"
+    }
   },
   "voice_engine": {
     "preparing": "Ses motoru hazırlanıyor...",
@@ -11084,7 +11110,38 @@
     "syllables_scope": "Okuma parçaları, sınavlar, sözlükler, çalışma rehberleri, dersler, kitaplık kitapları ve etkinliklerin tamamında geçerlidir.",
     "voice_model_get": "Sesi indir (88 MB)",
     "voice_model_missing": "Kokoro (~88MB) henüz bu cihazda değil. Onunla sesli okumak için sesi indirin.",
-    "voice_model_saved": "Kokoro (~88MB) bu cihaza kaydedildi. Okuma başladığında devreye girer."
+    "voice_model_saved": "Kokoro (~88MB) bu cihaza kaydedildi. Okuma başladığında devreye girer.",
+    "engine_auto_stt_online": "Otomatik (indirilmişse cihaz içi Whisper, aksi hâlde tarayıcı konuşması)",
+    "engine_browser_speech_online": "Tarayıcı konuşması (çevrimiçi hizmet)",
+    "engine_browser_voice_online": "Tarayıcı sesi (çevrimiçi)",
+    "engine_image_edits": "düzenlemeler",
+    "engine_image_edits_label": "Düzenlemeler: {engine}",
+    "engine_image_flux_local": "FLUX (yerel)",
+    "engine_image_gemini_cloud": "Gemini (bulut)",
+    "engine_image_sana_local": "SANA-Sprint (yerel)",
+    "engine_image_sd_local": "SD-Turbo (yerel)",
+    "engine_images": "Görseller",
+    "engine_images_off": "Görseller kapalı",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "Mikrofon kullanımda",
+    "engine_mic_listening_short": "Dinliyor",
+    "engine_overall_cloud": "Bulut kullanır",
+    "engine_overall_cloud_note": "En az bir motor çevrimiçi bir hizmete veri gönderir.",
+    "engine_overall_local": "Tümü cihazda",
+    "engine_overall_local_note": "Her motor bu cihazda çalışır.",
+    "engine_summary_title_images": "YZ: {ai} · Ses: {voice} · Mik: {mic} · Görseller: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "Tarayıcı / cihaz",
+    "voice_download": "İndir",
+    "voice_downloaded": "İndirildi",
+    "voice_piper_group": "Piper · çevrimdışı sesler",
+    "voice_piper_prefer": "Desteklenen diller için Piper'ı tercih et",
+    "voice_piper_remove": "Çevrimdışı {lang} sesini kaldır",
+    "voice_preview": "Önizle",
+    "voice_preview_named": "{voice} önizlemesi",
+    "voice_preview_playing": "{voice} oynatılıyor",
+    "voice_preview_unavailable": "{voice} önizlenemedi.",
+    "engine_ai_not_setup": "YZ kurulu değil"
   },
   "translate": {
     "target_label": "Şu dile çevir",
@@ -11098,7 +11155,12 @@
     "companion_on": "{language} dilinde ikinci bir sürüm ekle.",
     "glossary_hint": "Yeni sözlükler terimlerini ve tanımlarını çevirir. Eski İngilizce tabanlı sözlükler çeviri sütunları ekler.",
     "no_resources": "Çevrilebilecek uygun kaynak yok.",
-    "scope_hint": "Orijinaller korunur. Toplu çeviri mevcut çevrilmiş kopyaları atlar."
+    "scope_hint": "Orijinaller korunur. Toplu çeviri mevcut çevrilmiş kopyaları atlar.",
+    "failed_resources": "Çevrilemeyen kaynaklar",
+    "result_summary": "{total} kaynaktan {count} tanesi {language} diline çevrildi",
+    "retry_failed": "Başarısızları yeniden dene ({count})",
+    "running": "{language} diline çevriliyor…",
+    "source_unavailable": "kaynak kullanılamıyor"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Merhaba! Ben AlloBot. Sen çalışırken ipuçları paylaşacağım.",
@@ -11317,7 +11379,11 @@
     "lesson_part_colors": "Ders bölümü renkleri",
     "lesson_part_none": "Ders bölümü yok",
     "open_failed": "Bu kayıtlı kaynak açılamadı. Bağlantıyı kontrol edip yeniden deneyin.",
-    "resource_incomplete": "Bu kayıtlı kaynak eksik olduğu için açılamadı. Mevcut çalışmanız hâlâ erişilebilir."
+    "resource_incomplete": "Bu kayıtlı kaynak eksik olduğu için açılamadı. Mevcut çalışmanız hâlâ erişilebilir.",
+    "all_languages": "Tüm diller",
+    "filter_by_language_aria": "Kaynakları dile göre filtrele",
+    "multilingual": "Çok dilli",
+    "browse_community_catalog": "Topluluk Kataloğu"
   },
   "input": {
     "empty_student_explore_open": "Öğrenme araçlarını aç",
@@ -11733,7 +11799,15 @@
       "single_key_shortcuts": "Tek tuşlu kısayollar",
       "single_key_shortcuts_sub": "Yardım Modu'nu açmak veya kapatmak için ? tuşuna basın. Sesli giriş kullanıyorsanız veya sık sık yanlışlıkla tuşlara basıyorsanız bu seçeneği kapatın. Araç çubuğundaki Yardım Modu düğmesi yine de çalışır.",
       "syllables": "Hece Ayırma (a·b·c)",
-      "syllables_sub": "Çok heceli sözcükleri çevrimdışı böler (Yapay Zeka gerekmez)"
+      "syllables_sub": "Çok heceli sözcükleri çevrimdışı böler (Yapay Zeka gerekmez)",
+      "highlight_auto": "Tema varsayılanı",
+      "highlight_blue": "Mavi",
+      "highlight_green": "Yeşil",
+      "highlight_pink": "Pembe",
+      "highlight_underline": "Yalnızca alt çizgi",
+      "highlight_yellow": "Sarı",
+      "read_aloud_highlight": "Sesli okuma vurgusu",
+      "read_aloud_highlight_desc": "Sesli okunan cümlenin rengi. Her seçenek her temada okunaklı kalacak şekilde ayarlanır."
     },
     "reading_theme": "🎨 Okuma Teması",
     "reading_theme_desc": "Tüm içerik görünümleri için arka plan ve metin rengi",
@@ -13196,7 +13270,10 @@
       "available": "oyunlar için kullanılabilir sözcük.",
       "matching_help": "çift: sözcükleri anlamlar veya resimlerle eşleştir",
       "memory_help": "çift: sözcükleri, resimleri veya anlamları hatırla",
-      "pairs": "çift"
+      "pairs": "çift",
+      "fill_gap": "Boşluğu Doldur",
+      "fill_gap_help": "Her kelimeyi metindeki cümlesine geri yerleştir",
+      "fill_gap_needs": "Metinde geçen en az 3 sözlük kelimesi gerekir"
     },
     "images": {
       "mulberry_unavailable": "Mulberry araması kullanılamıyor. Bağlantınızı kontrol edip tekrar deneyin.",
@@ -13542,7 +13619,36 @@
     "syllables_placeholder": "örn. fo·to·sen·tez",
     "translation_cell_placeholder": "Kelime: anlam",
     "words_to_find": "Bulunacak kelimeler",
-    "worksheet_match_part": "Eşleşen harf"
+    "worksheet_match_part": "Eşleşen harf",
+    "batch_images": {
+      "ai_blocked": "Yapay zekâ görsel oluşturma şu anda kullanılamıyor.",
+      "ai_off": "Yapay zekâ görsel oluşturma kapalı. Yine de her görseli tek tek değiştirebilirsiniz.",
+      "apply_edit": "Tüm görsellere uygula",
+      "confirm_edit": "“{instruction}” talimatı {count} görsele uygulansın mı? Bunu daha sonra geri alabilirsiniz.",
+      "confirm_edit_yes": "Düzenlemeyi uygula",
+      "confirm_label": "Tüm kelimeler için görselleri onayla",
+      "confirm_regenerate": "{count} görsel mevcut stilde yeni yapay zekâ görselleriyle değiştirilsin mi? Bunu daha sonra geri alabilirsiniz.",
+      "confirm_regenerate_yes": "Görselleri değiştir",
+      "custom_label": "Veya her görsel için tek bir değişiklik tanımlayın",
+      "default_style": "uygulama varsayılanı",
+      "edit_all": "Tüm görselleri düzenle ({count})",
+      "failed_words": "Tamamlanamadı: {words}.",
+      "fill": "Eksik görselleri doldur ({count})",
+      "include_chosen": "Yüklediğim veya seçtiğim görselleri dâhil et",
+      "nothing": "Hiçbir kelimenin bu değişikliğe ihtiyacı yok.",
+      "progress": "Görseller işleniyor: {done} / {total}",
+      "regenerate": "Yapay zekâ görsellerini yeniden oluştur ({count})",
+      "remove_words": "Kelimeleri kaldır",
+      "stopping": "Devam eden görsellerden sonra durduruluyor...",
+      "style_note": "Yeni ve düzenlenen görseller mevcut görsel stilini kullanır: {style}",
+      "summary": "Görseller tamamlandı: {done} tamam, {failed} başarısız, {skipped} atlandı.",
+      "summary_auth": "Durduruldu: görsel hizmeti yapay zekâ anahtarını reddetti. Yapay Zekâ Altyapı Ayarlarını kontrol edip tekrar deneyin. {done} tamam, {stopped} değişmedi.",
+      "summary_stopped": "Durduruldu. {done} tamam, {failed} başarısız, {stopped} değişmedi.",
+      "toggle": "Tüm kelimeler için görseller",
+      "undo": "Tüm kelimeler için görselleri geri al",
+      "undo_done": "{count} görsel geri yüklendi.",
+      "undo_partial": "{count} görsel geri yüklendi. Toplu işlemden sonra değişen {kept} görsel korundu."
+    }
   },
   "text_tools": {
     "click_to_add": "Sözlüğe eklemek için tıklayın",
@@ -13640,7 +13746,9 @@
     "status_checking": "Dil paketi kontrol ediliyor...",
     "status_generating": "Çeviri oluşturuluyor...",
     "status_translating_part": "{total} parçadan {current}. parça çevriliyor...",
-    "status_resuming": "Çeviri sürdürülüyor ({done}/{total})…"
+    "status_resuming": "Çeviri sürdürülüyor ({done}/{total})…",
+    "status_no_ai_custom": "{lang} için hazır dil paketi yok ve YZ çevirisi kurulmamış.",
+    "status_pack_unreachable": "{lang} dil paketi şu anda indirilemedi (ağ veya okul filtresi dil sunucusunu engelledi). Bağlantınızı kontrol edip yeniden deneyin."
   },
   "languages": {
     "english": "İngilizce",
@@ -15392,7 +15500,11 @@
     "word_parts_unavailable": "Sözcük parçaları kullanılamıyor. Yine de sözcüğü dinleyebilirsin.",
     "word_recording": "Kaydı dinle",
     "word_sounds": "Sözcük sesleri",
-    "your_reading": "Okuman"
+    "your_reading": "Okuman",
+    "paragraph_spotlight": "Paragraf odağı",
+    "paragraph_spotlight_hint": "Tek bir paragrafın net kalması için diğer paragrafları karartır",
+    "teacher_group_edit": "Metni düzenle ve uyarla",
+    "teacher_group_prepare": "İncele ve öğrenciler için hazırla"
   },
   "quiz": {
     "live_student": {
@@ -19256,7 +19368,47 @@
     "generate_and_send_button": "Oluştur ve Sınıfa Gönder",
     "visual_aid_alt": "Görsel yardımcı",
     "reaction_prompt": "Bu konuda ne hissediyorsun?",
-    "response_sent_confirmation": "Yanıt gönderildi ✓"
+    "response_sent_confirmation": "Yanıt gönderildi ✓",
+    "message_panel": {
+      "autoplay_blocked": "Öğretmenin bu mesajı sesli okunması için gönderdi. Tarayıcının sesi çalması için bir kez dokunman gerekiyor.",
+      "play_message": "Mesajı oynat",
+      "teacher_image_alt": "Öğretmeninden görsel"
+    },
+    "send_panel": {
+      "ai_image_attached": "Yapay zekâ görseli eklendi",
+      "autoplay_desc": "Mesajı öğrenci cihazlarına ulaştığı anda ve bu cihazda sesli okur. Tarayıcı sesi engellerse öğrencilerde «Mesajı oynat» düğmesi görünür.",
+      "char_count": "{count} karakter",
+      "choose_settings": "Bu mesaj için dil ve düzey seçin",
+      "clear_confirm": "Evet, geçmişi temizle",
+      "clear_confirm_question": "Tüm {count} mesaj temizlensin mi?",
+      "delivery_failed_title": "Mesaj oluşturuldu ancak öğrencilere GÖNDERİLMEDİ.",
+      "delivery_failed_toast": "Bridge mesajı oluşturuldu ancak öğrencilere GÖNDERİLMEDİ.",
+      "delivery_local": "Canlı oturum çalışmadığı için yalnızca burada gösteriliyor.",
+      "delivery_sent": "Canlı oturuma gönderildi.",
+      "f2f_button": "Yüz yüze sohbet",
+      "f2f_button_desc": "Canlı çeviri ve sesli okuma ile biriyle iki dilde konuşun. Aşağıda açılır.",
+      "generated": "✅ Bridge mesajı oluşturuldu.",
+      "group_settings_note": "Her grup kendi dilini ve okuma düzeyini kullanır.",
+      "history_cleared_count": "Geçmişten {count} mesaj temizlendi.",
+      "history_restored": "Geçmiş geri yüklendi",
+      "how_it_works_desc": "Canlı oturumda her öğrenci cihazı mesajınızın kendi sürümünü oluşturur. \"Her grubun ayarlarını kullan\" seçeneğinde her cihaz kendi grubunun dilini ve okuma düzeyini kullanır. \"Dil ve düzey seçin\" seçeneğinde ise tüm cihazlar sizin seçiminizi kullanır.",
+      "image_dropped": "Görseliniz göndermek için çok büyüktü, bu nedenle öğrenciler mesajı görselsiz alacak.",
+      "message_history": "Mesaj Geçmişi ({count})",
+      "no_groups_note": "Hiç grup oluşturulmadığı için her öğrenci aşağıda seçtiğiniz dili ve okuma düzeyini alır.",
+      "override_hint": "Hedeflenen her grup {lang}, {grade} alır",
+      "preview_uses_group": "Buradaki önizlemeniz {group} grubunun ayarlarını ({lang}, {grade}) kullanıyor.",
+      "reason_gate": "Canlı oturumlar için gizlilik koruması yüklenemediğinden öğrencilere hiçbir şey gönderilmedi. Sayfayı yenileyip tekrar deneyin.",
+      "reason_refused": "Gizlilik koruması bu mesajı engellediğinden öğrencilere hiçbir şey gönderilmedi.",
+      "reason_write": "Canlı oturum güncellenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+      "retry_send": "Tekrar gönder",
+      "retrying": "Tekrar gönderiliyor...",
+      "selected_group": "seçili grup",
+      "set_by_group": "(her grup tarafından belirlenir)",
+      "settings_source_legend": "Dil ve okuma düzeyi",
+      "undo": "Geri al",
+      "use_group_settings": "Her grubun ayarlarını kullan",
+      "view_message": "Mesajı görüntüle"
+    }
   },
   "lesson_headers": {
     "teacher": {
@@ -19386,7 +19538,8 @@
     "framework_aria": "Standart çerçevesi",
     "grade_aria": "Sınıf düzeyi",
     "results_count": "{count} standart bulundu",
-    "searching": "Standartlar aranıyor…"
+    "searching": "Standartlar aranıyor…",
+    "mode_label": "Seçim modu"
   },
   "export_menu": {
     "label": "Farklı İndir...",
@@ -20117,7 +20270,8 @@
     "workspace": {
       "panel_guide": "Bakış açılarını karşılaştırmak, her ikisine de soru sormak ve fikirlerinin nerede ayrıştığını keşfetmek için iki figür seç.",
       "single_guide": "Fikirlerini keşfetmek ve devam soruları sormak için bir figür seç."
-    }
+    },
+    "sidebar_mode_label": "Görüşme yanıt modu"
   },
   "session": {
     "start": "Canlı Ders Ver",
@@ -20591,7 +20745,45 @@
     "retry_preparation": "Hazırlamayı yeniden dene",
     "retry_sentence": "Bu cümleyi yeniden dene",
     "start_over": "Baştan başla",
-    "teacher_recording": "Öğretmen kaydı"
+    "teacher_recording": "Öğretmen kaydı",
+    "anchor_color": "Odak harf rengi",
+    "appearance": "Okuma ayarları",
+    "audio_read_along": "Sesli Eşlikli Okuma",
+    "audio_read_along_desc": "Eşzamanlı kelime vurgulu tam ekran ses oynatıcısı",
+    "back_to_text": "Metne dön",
+    "cinematic_crawl": "Teleprompter",
+    "focus_color_group": "Odak harfi rengi",
+    "focus_mode": "Kelime Hızlandırıcı",
+    "focus_mode_title": "Kelime Hızlandırıcı — 1 kelimelik RSVP veya kalın destekli 2–6 kelimelik öbekler",
+    "focus_reader": "Sesli Eşlikli Okuma",
+    "focus_reader_title": "Sesli Eşlikli Okuma — cümle takibi görselli tam ekran ses oynatıcısı",
+    "hear_my_reading": "Kaydımı oynat",
+    "hear_my_take": "Kaydımı oynat",
+    "keep_read_along_open": "Sesli Eşlikli Okumayı açık tut",
+    "listen": "Dinle",
+    "mode_full_page": "Tam sayfa",
+    "mode_full_page_desc": "Kelime ve dil bilgisi yardımcılarıyla tüm metni oku",
+    "pictures_on_tap": "Dokununca görsel",
+    "pictures_on_tap_title": "Bir kelimeye dokunduğunuzda çevrimdışı bir görsel göster (yapay zekâsız)",
+    "practice_sentence": "Bu cümleyi çalış",
+    "read_along": "Sesi eşitle",
+    "reading_mode": "Okuma modu",
+    "record_reading": "Bu cümleyi çalış",
+    "recording_close_unsaved": "Sesli Eşlikli Okumayı kapatmadan önce bu kaydı kaydedin veya silin.",
+    "recording_no_take_close": "Kaydedilecek bir kayıt bulunamadı. Kayıt mesajını inceleyin, ardından Sesli Eşlikli Okumayı kapatın.",
+    "reveal_style": "Görünme stili",
+    "sentence_stepper": "Cümle adımlayıcı",
+    "sentence_stepper_desc": "Kelime ve dil bilgisi yardımcıları etkinken tek tek cümle ilerleyin",
+    "sounds": "Kelime sesleri",
+    "sync_audio": "Sesi eşitle",
+    "tap_phonics": "Heceleri ve sesleri duymak için bir kelimeye dokun",
+    "teleprompter": "Teleprompter",
+    "teleprompter_desc": "Akıcı yukarı kaydırma (düz veya 3B eğimli)",
+    "word_grammar": "Kelime ve dil bilgisi",
+    "word_meaning": "Kelime anlamı",
+    "word_pacer": "Kelime Hızlandırıcı",
+    "word_pacer_desc": "1 kelimelik RSVP veya 2–6 kelimelik biyonik öbekler",
+    "word_sounds": "Kelime sesleri"
   },
   "timer": {
     "title": "Görev Zamanlayıcı",
@@ -23800,7 +23992,8 @@
     "allow_student_byok_ai_adults": "Yetişkin öğrencilerin (18+) kendi Yapay Zeka sağlayıcılarını bağlamasına izin ver",
     "allow_student_byok_ai_adults_desc": "QR ve Sınıf Posta Kutusu bağlantıları varsayılan olarak Yapay Zeka kapalı kalır. Google Gemini API koşulları kullanıcıların 18 yaş ve üzeri olmasını gerektirir ve diğer sağlayıcılar reşit olmayanlar için kendi koşullarını belirler; bu nedenle AlloFlow bunu yetişkin eğitimi ve üniversite sınıflarıyla sınırlar. Öğrenciler yalnızca oturuma özel kendi anahtarlarını doğrulamalıdır; sizin API anahtarınız asla paylaşılmaz.",
     "student_byok_adults_confirmed": "Bu projeyi kullanan her öğrencinin 18 yaş ve üzeri olduğunu onaylıyorum",
-    "student_byok_adults_confirmed_desc": "Zorunlu. Bu işaretlenene kadar öğrenci bağlantıları Yapay Zeka kapalı kalır."
+    "student_byok_adults_confirmed_desc": "Zorunlu. Bu işaretlenene kadar öğrenci bağlantıları Yapay Zeka kapalı kalır.",
+    "permissions_paused_hint": "Tüm öğrenci Macera kontrolleri kilitlendi. Daha sonra kilidi açarsanız bireysel seçimleriniz korunur."
   },
   "bot": {
     "mood_idle": "Ben Allo! Yardıma mı ihtiyacın var?",
@@ -26004,7 +26197,6 @@
       "build_rectangular_prisms_with_unit_cubes": "Birim küplerle dikdörtgenler prizması yap. Döndür, yakınlaştır, katmanları incele.",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "Levha tektoniğini, depremleri, yanardağları ve kıta kaymasını keşfet.",
       "measure_and_construct_angles_classify_acute": "Açı ölç ve çiz. Dar, dik, geniş ve tam açıları sınıflandır.",
-      "trace_the_transformation_of_igneous_sedimentary": "Magmatik, tortul ve başkalaşım kayaçlarının dönüşümünü izle.",
       "microscope_mode_observe_control_and_quiz": "Mikroskop modu: canlı organizmaları gözlemle, kontrol et ve soruları yanıtla. XP kazan!",
       "build_3d_shapes_measure_properties_and": "3D şekiller yap, özelliklerini ölç ve 3D baskı için STL dosyaları dışa aktar.",
       "fly_through_a_3d_milky_way": "3D Samanyolu içinde uç. Yıldız türlerini, bulutsuları ve kara delikleri keşfet.",
@@ -29492,7 +29684,8 @@
     },
     "vision_model_aria": "Görsel yapay zekâ modeli",
     "vision_model_hint": "(görsel analizi / OCR)",
-    "vision_model_label": "Görsel Modeli"
+    "vision_model_label": "Görsel Modeli",
+    "personal_key_notice": "Anahtarınız yalnızca kişisel kullanımınız içindir. Öğrenciler yapay zekâyı, eğitim bölgenizin onayıyla okulunuzun Gemini hesabı üzerinden kullanmalıdır."
   },
   "diff_view": {
     "title": "Kaynak PDF ↔ Düzeltilmiş HTML · Fark",
@@ -31217,7 +31410,15 @@
     "sr_line_sight_words_g1": "1. sınıfta sık öğretilen temel sözcükler.",
     "sr_line_sight_words_g2_3": "2. ve 3. sınıflarda sık öğretilen temel sözcükler.",
     "sr_line_subitize_dots": "Belirli bir düzende noktalar. Öğrenci tek tek saymadan kaç tane olduğunu söyler.",
-    "sr_line_vowel_teams_r": "Birlikte çalışan ünlüler (ee, oa gibi) ve r ile ünlüler (ar gibi)."
+    "sr_line_vowel_teams_r": "Birlikte çalışan ünlüler (ee, oa gibi) ve r ile ünlüler (ar gibi).",
+    "history_title": "⏱️ Matematik Akıcılığı · {grade}",
+    "open_aria": "Matematik Akıcılığını ana görünümde aç",
+    "open_button": "⏱️ Matematik Akıcılığını Aç (tam görünüm)",
+    "opened_toast": "⏱️ Matematik Akıcılığı ana görünümde açıldı",
+    "saved_note": "Öğrencilerin ve öğretmenlerin ana çalışma alanında yeniden açabilmesi için geçmişe kaydedildi.",
+    "sidebar_description": "Tam çalışma alanında süreli CBM işlem testleri, süresiz doğruluk alıştırmaları ve ustalık tekrarı.",
+    "tagline": "İşlem akıcılığı ve CBM testleri",
+    "title": "Matematik Akıcılığı"
   },
   "cg3d": {
     "open": "Aç",
@@ -32433,7 +32634,12 @@
     "output_use_app": "Uygulama dilini kullan ({language})",
     "remove_added_language": "{language} dilini eklenen dillerden kaldır",
     "remove_app_added_language_hint": "Eklenen bu dili kaldır; uygulama dili olarak kullanılabilir kalır.",
-    "translations_all_hint": "Her çıktı diline uygulanır. Eşleşen diller ikinci bir sürüm eklemez."
+    "translations_all_hint": "Her çıktı diline uygulanır. Eşleşen diller ikinci bir sürüm eklemez.",
+    "emojis_off_short": "Emoji yok",
+    "emojis_on_short": "Emojiler açık",
+    "grades_short": "sınıflar",
+    "summary_selected": "seçili",
+    "tone_short": "ton"
   },
   "storage": {
     "preset_automatic": "Otomatik",
@@ -33426,7 +33632,8 @@
     "solo_xp": "Macera XP'si",
     "solo_yes": "Evet",
     "solo_your_explanation": "Açıklaman",
-    "source_questions_required": "Concept Quest için geçerli yanıt anahtarına sahip en az bir çoktan seçmeli soru gerekir."
+    "source_questions_required": "Concept Quest için geçerli yanıt anahtarına sahip en az bir çoktan seçmeli soru gerekir.",
+    "solo_no": "Hayır"
   },
   "share_collect": {
     "about_survey_label": "Bu anket hakkında (isteğe bağlı, yanıtlayanlara gösterilir)",
@@ -36893,7 +37100,9 @@
     "loading_tools_left": "{n} kaldı",
     "connect_self_test": "Bağlan ve kendi kendini test et",
     "end_failed": "Sınıf bu cihazda kapatıldı ancak posta kutusu bunu onaylamadı. Canlı paneli yeniden açıp tekrar sonlandırın veya \"Tüm oturumları kapat\" seçeneğini kullanın.",
-    "testing_connection": "Test ediliyor…"
+    "testing_connection": "Test ediliyor…",
+    "auto_token_note": "Özel yönetici belirteci, kopyalanan betiğe otomatik olarak eklenir ve aşağıda önceden doldurulur.",
+    "optional_it_setup": "Okul BT ekibi için isteğe bağlı: Drive izinlerini daraltın (appsscript.json) veya düzenleyicide manuel kurulum"
   },
   "standards_finder": {
     "ambiguous_framework": "Birden fazla tam eşleşme. Hedeflenen çerçeveyi seç.",
@@ -41512,7 +41721,17 @@
     "warn_attempt_view_only": "Özel tarayıcı depolaması kullanılamadığı için bu tamamlanan deneme yalnızca geçerli görünümde kullanılabilir. Bu sayfayı açık tutun veya tekrar deneyin.",
     "warn_history_clear_failed": "Özel geçmiş tarayıcı depolamasından temizlenemedi. Hiçbir şey gizlenmedi veya temizlendi olarak bildirilmedi.",
     "word_attempt": "deneme",
-    "word_attempts": "deneme"
+    "word_attempts": "deneme",
+    "coach_hint_unavailable_note": "Bu oturumda yapay zekâ ipuçları kullanılamıyor. Taslağını yönlendirmek için yukarıdaki koç sorularını kullan.",
+    "common_cancel": "İptal",
+    "target_filter_aria": "Hafıza hedeflerini filtrele",
+    "target_filter_clear": "Tümünü göster",
+    "target_filter_empty": "\"{query}\" ile eşleşen hafıza hedefi yok.",
+    "target_filter_placeholder": "Hafıza hedeflerini filtrele…",
+    "target_stepper_group": "Hafıza hedeflerine hızlı geçiş",
+    "target_worked": "Çalışıldı veya kişiselleştirildi",
+    "visual_remove_confirm": "Evet, kaldır",
+    "visual_remove_confirm_prompt": "Bu görsel kaldırılsın mı?"
   },
   "studio_response": {
     "conflict": "Kaydedilmemiş değişikliklerin incelenmesi gerekiyor",
@@ -43042,7 +43261,8 @@
     "use_tool": "Seçili aracı kullan",
     "west": "Batı",
     "why_it_worked": "Neden işe yaradı",
-    "your_latest_discoveries": "Toplananlar: {items}"
+    "your_latest_discoveries": "Toplananlar: {items}",
+    "object_action_result": "{name}: {message}"
   },
   "end_session": {
     "brief_counts": "{activities} etkinlik · {submissions} gönderim · {revisions} düzeltme",
@@ -43325,7 +43545,26 @@
     "tier_tiny": "Minik",
     "tier_tiny_help": "En hızlısı. Başlamak için iyi bir seçenek.",
     "title": "Konuşma kurulumu",
-    "your_language": "Dilin"
+    "your_language": "Dilin",
+    "ui": {
+      "accept_gemini": "Gemini'yi kabul et",
+      "accepted_gemini": "✓ Gemini kabul edildi",
+      "cancel": "İptal",
+      "copied": "✓ Kopyalandı",
+      "copy": "Kopyala",
+      "edit": "Düzenle",
+      "edited": "✓ Düzenlendi",
+      "edited_phrase": "Düzenlenen ifade",
+      "gemini_audio": "Gemini Audio:",
+      "include_my_recorded_voice_clips": "Kaydedilmiş ses kliplerimi ekle (",
+      "keep_whisper": "Whisper'ı koru",
+      "kept_whisper": "✓ Whisper korundu",
+      "local_whisper": "Yerel Whisper:",
+      "mb_free": "MB boş",
+      "play_5s_clip": "5 sn klibi oynat",
+      "save_edit": "Düzenlemeyi kaydet",
+      "stop_clip": "Klibi durdur"
+    }
   },
   "storyforge_updates": {
     "ai_unavailable": "Yapay Zeka araçları kullanılamıyor. Yazmaya devam edebilir ve öz kontrolü kullanabilirsin.",
@@ -43480,5 +43719,150 @@
   "readinglib_use_page_cta": "{n}. sayfayı kullan",
   "readinglib_use_range_cta": "{from}–{to}. sayfaları kullan",
   "readinglib_use_source_btn": "Kaynak metin olarak kullan",
-  "readinglib_use_source_multi_hint": "Kaynak paneline yüklemek için tüm sayfaları, geçerli sayfayı veya bir sayfa aralığını seçin"
+  "readinglib_use_source_multi_hint": "Kaynak paneline yüklemek için tüm sayfaları, geçerli sayfayı veya bir sayfa aralığını seçin",
+  "brand_profile": {
+    "ui": {
+      "color_accent": "Vurgu / bağlantılar",
+      "color_bg": "Sayfa arka planı",
+      "color_body": "Gövde metni",
+      "color_card_bg": "Kart arka planı",
+      "color_card_border": "Kart kenarlığı",
+      "color_heading": "Başlık",
+      "current": "Mevcut",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia serif",
+      "font_inter": "Inter / sistem sans",
+      "font_monospace": "Eşit aralıklı (Monospace)",
+      "font_system_serif": "Sistem serif",
+      "font_verdana": "Verdana (yüksek okunabilirlik)",
+      "hex_value": "hex değeri",
+      "low": "Düşük",
+      "preset_classic_navy": "Klasik Lacivert",
+      "preset_forest_slate": "Orman Arduvazı",
+      "preset_high_contrast_ink": "Yüksek Kontrastlı Mürekkep",
+      "preset_warm_heritage": "Sıcak Miras",
+      "unnamed": "(adsız)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "Yapay zekâ denetimi:",
+      "ai_glossary_review_is_unavailable_under": "Yapay zekâ sözlük incelemesi mevcut politika kapsamında kullanılamıyor.",
+      "alternative_text": "Alternatif metin",
+      "analysis_could_not_be_completed": "Analiz tamamlanamadı.",
+      "and_were_skipped_the_exported_document": ") nedeniyle atlandı. Dışa aktarılan belge yine de normal şekilde açılır.",
+      "assessment_html_downloaded_without_answer_be": "Değerlendirme HTML dosyası, yanıt içeren proje verileri olmadan indirildi.",
+      "audio_could_not_be_generated_for": "Şunun için ses oluşturulamadı:",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "Öğrenci dosyası ve gizli öğretmen paketi oluşturuluyor...",
+      "cant_be_exported_as_static_documents": ") statik belge olarak dışa aktarılamaz.",
+      "checks_passed": "kontrol geçti",
+      "could_not_generate_inline_passage_audio": "Satır içi metin sesi oluşturulamadığı için o oynatma denetimi kaldırıldı.",
+      "downloading_html": "HTML indiriliyor…",
+      "edit": "Düzenle",
+      "edit_image_alternative_text": "Görsel alternatif metnini düzenle",
+      "editable_project_backup_download": "Düzenlenebilir proje yedeğini indir",
+      "export_came_back_empty_the_document": "Dışa aktarma boş döndü — belge hattı henüz hazır olmayabilir. Lütfen tekrar deneyin.",
+      "export_downloaded_project_backup_is_ready": "Dışa aktarma indirildi. Proje yedeği ekrandaki düğmeden hazır.",
+      "generating_and_compressing_selected_voice_au": "Seçilen sesin kaydı oluşturuluyor ve sıkıştırılıyor... bu biraz zaman alabilir.",
+      "generating_read_aloud_audio_this_may": "Sesli okuma kaydı oluşturuluyor... bu biraz zaman alabilir.",
+      "heads_up_the_downloadable_audio_is": "Bilgi: indirilebilir ses dosyasında seslendirilemeyen bölümler eksik (indirme kartı kaç tane olduğunu gösterir).",
+      "html_downloaded_project_backup_is_ready": "HTML indirildi. Proje yedeği ekrandaki düğmeden hazır.",
+      "html_export_downloaded": "HTML dışa aktarımı indirildi!",
+      "interactive_resource": "etkileşimli kaynak",
+      "new": "Yeni",
+      "no_exportable_resources": "Dışa aktarılabilir kaynak yok —",
+      "no_readable_passage_text_was_found": "Sesli okuma için okunabilir metin parçası bulunamadı.",
+      "no_reading_passages_in_this_document": "Bu belgede sesli okunacak metin parçası yok — ses olmadan dışa aktarılıyor.",
+      "no_resources_in_history_to_export": "Geçmişte henüz dışa aktarılacak kaynak yok.",
+      "of": "/",
+      "plain_full_document_narration_in_the": "Seçilen seste sade tam belge anlatımı.",
+      "private_teacher_materials_download": "Gizli öğretmen materyallerini indir",
+      "screen_reader_style_narration_with_headings": "Başlıklar, listeler, tablolar ve görsel ipuçlarıyla ekran okuyucu tarzı anlatım.",
+      "selected_voice_audio_is_not_available": "Seçilen ses şu anda kullanılamıyor, bu nedenle dışa aktarma ses olmadan indirilecek.",
+      "sentences_the_others_play_normally": "cümle; diğerleri normal şekilde oynatılır.",
+      "some_audio_versions_could_not_be": "Bazı ses sürümleri oluşturulamadı (",
+      "standard_narration": "Standart anlatım",
+      "structured_audio": "Yapılandırılmış ses",
+      "student_file_ready_keep_the_separately": "Öğrenci dosyası hazır. Ayrı adlandırılmış ÖĞRETMEN dosyasını veya paketini gizli tutun — yanıtları içerir.",
+      "the_chosen_font_could_not_be": "Seçilen yazı tipi dosyanın içine kaydedilemediğinden yalnızca sayfa çevrimiçi açıldığında görünecektir.",
+      "the_private_teacher_zip_could_not": "Gizli öğretmen ZIP dosyası oluşturulamadı, bunun yerine öğretmen HTML dosyası ayrı olarak indirilecek.",
+      "violation": "ihlal"
+    }
+  },
+  "generate": {
+    "ui": {
+      "glossary_terms_missing": "Kayıtlı bazı sözlük kelimeleri yeni metinde bulunmuyor."
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "Erişilebilir grafik özeti",
+    "outline_empty": "Listelenecek düğüm yok.",
+    "relationships": "İlişkiler",
+    "relationships_empty": "Listelenecek ilişki yok.",
+    "source": "Kaynak",
+    "source_none": "Belirtilmedi"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "Bir sınıf kaynağı açılamadı. Tekrar indirmek için yeniden deneyin.",
+      "image_status_needs_a_mailbox_update": "Görsel durumu için posta kutusu güncellemesi gerekiyor",
+      "image_status_unavailable": "Görsel durumu kullanılamıyor",
+      "images_awaiting_device": "Görseller: cihaz bekleniyor",
+      "images_loaded": "Görseller yüklendi",
+      "images_loading": "Görseller yükleniyor",
+      "images_no_recent_response": "Görseller: yakın zamanda yanıt yok",
+      "loading_class_images": "Sınıf görselleri yükleniyor:",
+      "resending_images": "Görseller yeniden gönderiliyor…",
+      "retry_images": "Görselleri yeniden dene",
+      "retry_images_for": "Şunun için görselleri yeniden dene:",
+      "retry_resource": "Kaynağı yeniden dene",
+      "student": "öğrenci"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "Etkin sınıf destekleri (isimler gizli): ",
+    "active_region_aria": "Etkin sınıf davranış destekleri",
+    "clear_btn": "Destekleri temizle"
+  },
+  "lesson_map": {
+    "ai_needed": "Bu kaynağı oluşturmak için Ayarlar'dan bir YZ sağlayıcısı bağlayın.",
+    "apply_and_build": "Harika görünüyor — Uygula ve Oluştur",
+    "apply_only": "Kutulara uygula (önce düzenleyeyim)",
+    "bot_error": "AlloBot şu anda YZ'ye ulaşamadı. Bunun yerine aşağıdaki herhangi bir kutuya tıklayabilirsiniz.",
+    "bot_label": "Veya AlloBot'a neye ihtiyacınız olduğunu söyleyin (herhangi bir şey çalışmadan önce her kutuyu inceleyip onaylarsınız):",
+    "bot_placeholder": "örn. \"İngilizce ve Türkçe su döngüsü üzerine 5. sınıf okuma metni + kelime kartları + 4 soruluk kontrol\"",
+    "bot_plan": "Planı önizle",
+    "bot_retry": "AlloBot bunu henüz bir plana dönüştüremedi — bir konu, sınıf düzeyi veya araç belirtmeyi deneyin.",
+    "bot_thinking": "Planlanıyor…",
+    "branch_grab_desc": "Metin gerekmez — Sözlük için bir kelime listesi, hızlı bir test, öğrenme destekleri veya matematikle başlayın.",
+    "branch_grab_title": "Hızlı Tekli Araç",
+    "branch_lesson_desc": "Bir okuma metni, PDF, URL veya konu getirin — ardından bağlantılı okuma, kelime dağarcığı ve kontroller oluşturun.",
+    "branch_lesson_title": "Bağlantılı Ders Oluştur",
+    "branch_packets_desc": "Kelime Sesleri, Matematik Akıcılığı, Okuma Labirenti paketleri veya öğrencilerin mühürlü QR sonuçlarını tarayın.",
+    "branch_packets_title": "Eve Götürmelik ve Çevrimdışı Paketler",
+    "choose_path": "Nasıl başlayacağınızı seçin",
+    "dictate": "Dikte et",
+    "dictate_goal": "Dikte et",
+    "full_view_short": "Tam görünüm",
+    "gen_failed": "Bu kaynak henüz oluşturulamadı. Lütfen tekrar deneyin.",
+    "grab_enter_prompt": "Önce bir kelime listesi veya konu girin.",
+    "grab_heading": "Hızlı Tekli Araç (Al ve Kullan)",
+    "grab_sub": "Doğrudan bir kelime listesi veya konuyla başlayın — daha sonra üst çubuktan her zaman daha fazla kutu bağlayabilirsiniz.",
+    "open_full": "Tam Çalışma Alanını Aç",
+    "open_map": "Ders Haritasını Aç",
+    "packets_heading": "Çevrimdışı ve Evde Uygulama Paketleri",
+    "packets_sub": "Öğrenci hesabı ve YZ gerekmez — yazdırmaya, eve göndermeye veya çevrimdışı kullanmaya hazır.",
+    "path_nav": "Ders Haritası adımları",
+    "plan_applied": "Plan Ders Haritanıza uygulandı — istediğiniz kutuyu düzenleyin veya hazır olduğunuzda oluşturun.",
+    "step1_title": "Adım 1: Başlangıç materyalinizi getirin",
+    "step2_title": "Adım 2: Hızlı ayar",
+    "step3_title": "Adım 3: Oluşturmak için kutulara tıklayın",
+    "step4_title": "Adım 4: Paylaşın, yazdırın veya çevirin",
+    "sub_family": "Evde okuma ve alıştırmayı desteklemek için her seferinde bir adım seçin.",
+    "sub_independent": "Bir okumayı uyarlamak, kelime öğrenmek veya kendinizi test etmek için basit adımları izleyin.",
+    "sub_teacher": "Düzenli kutuları adım adım izleyin, tek bir araç alın veya haritayı sizin için AlloBot'un hazırlamasına izin verin.",
+    "switch_full": "Tam Çalışma Alanına Geç",
+    "title": "Ders Haritası"
+  }
 }

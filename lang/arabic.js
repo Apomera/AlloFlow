@@ -784,7 +784,8 @@
         },
         "strengths": {
           "time": "5-10 دقائق",
-          "next": "اختر نقاط القوة التي تشبهك، ثم جد لحظة حقيقية واحدة من هذا الفصل الدراسي تُظهر كل واحدة منها."
+          "next": "اختر نقاط القوة التي تشبهك، ثم جد لحظة حقيقية واحدة من هذا الفصل الدراسي تُظهر كل واحدة منها.",
+          "purpose": "تأمّل نقاط القوة ومجالات النمو دون إصدار درجة أو تشخيص."
         },
         "viaStrengths": {
           "time": "8-15 دقيقة",
@@ -6832,7 +6833,9 @@
     "stop_dictating": "إيقاف الإملاء",
     "student": "طالب",
     "video_transcript": "نص الفيديو",
-    "words": "كلمات"
+    "words": "كلمات",
+    "default": "افتراضي",
+    "none": "بلا"
   },
   "header": {
     "accessible": "ميسّر الوصول",
@@ -7048,7 +7051,38 @@
     "theme_favorites_first_hint": "تظهر المفضلات أولًا في هذا المنتقي.",
     "theme_favorites_saved_many": "تم حفظ {count} سمات مفضلة على هذا الجهاز.",
     "theme_favorites_saved_one": "تم حفظ سمة مفضلة واحدة على هذا الجهاز.",
-    "theme_saved_for_scope": "محفوظة لنطاق {scope} عند مزامنة هذا الصف المباشر."
+    "theme_saved_for_scope": "محفوظة لنطاق {scope} عند مزامنة هذا الصف المباشر.",
+    "engine_auto_stt_online": "تلقائي (Whisper على الجهاز إذا كان منزّلاً، وإلا صوت المتصفح)",
+    "engine_browser_speech_online": "تعرّف الكلام في المتصفح (خدمة عبر الإنترنت)",
+    "engine_browser_voice_online": "صوت المتصفح (عبر الإنترنت)",
+    "engine_image_edits": "تعديلات",
+    "engine_image_edits_label": "التعديلات: {engine}",
+    "engine_image_flux_local": "FLUX (محلي)",
+    "engine_image_gemini_cloud": "Gemini (سحابي)",
+    "engine_image_sana_local": "SANA-Sprint (محلي)",
+    "engine_image_sd_local": "SD-Turbo (محلي)",
+    "engine_images": "الصور",
+    "engine_images_off": "الصور متوقفة",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "الميكروفون قيد الاستخدام",
+    "engine_mic_listening_short": "يستمع",
+    "engine_overall_cloud": "يستخدم السحابة",
+    "engine_overall_cloud_note": "محرك واحد على الأقل يرسل المهام إلى خدمة عبر الإنترنت.",
+    "engine_overall_local": "الكل على الجهاز",
+    "engine_overall_local_note": "يعمل كل محرك على هذا الجهاز.",
+    "engine_summary_title_images": "الذكاء الاصطناعي: {ai} · الصوت: {voice} · الميكروفون: {mic} · الصور: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "المتصفح / الجهاز",
+    "voice_download": "تنزيل",
+    "voice_downloaded": "تم التنزيل",
+    "voice_piper_group": "Piper · أصوات دون إنترنت",
+    "voice_piper_prefer": "تفضيل Piper للغات المدعومة",
+    "voice_piper_remove": "إزالة الصوت دون إنترنت للغة {lang}",
+    "voice_preview": "معاينة",
+    "voice_preview_named": "معاينة {voice}",
+    "voice_preview_playing": "جارٍ تشغيل {voice}",
+    "voice_preview_unavailable": "تعذرت معاينة {voice}.",
+    "engine_ai_not_setup": "الذكاء الاصطناعي غير مُعدّ"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "مرحبًا! أنا AlloBot. سأشاركك نصائح أثناء عملك.",
@@ -7359,7 +7393,10 @@
     "voice_access_starting_status": "جارٍ بدء الوصول الصوتي. أكمل طلب إذن الميكروفون في المتصفح أو نظام التشغيل إذا ظهر.",
     "voice_access_title": "الوصول الصوتي",
     "voice_device_title": "إعداد الصوت والجهاز",
-    "workspace_eyebrow": "اختر مساحة عملك"
+    "workspace_eyebrow": "اختر مساحة عملك",
+    "library_link": "دروس جاهزة",
+    "more_ways_label": "طرق أخرى للبدء",
+    "packets_link": "ملفات تدريب سريعة (بدون حساب)"
   },
   "welcome": {
     "load": "تحميل ملف الدرس",
@@ -7682,7 +7719,27 @@
     "chunk_progress": "الجزء {current} من {total}",
     "audio_only_error": "يُدعم حاليًا فقط الملفات الصوتية (MP3 وWAV وغيرها) للتفريغ بالأجزاء.",
     "starting": "جارٍ البدء...",
-    "engine_legend": "محرك التفريغ الصوتي"
+    "engine_legend": "محرك التفريغ الصوتي",
+    "ui": {
+      "first_time_download_notice": "إشعار التنزيل الأول:",
+      "gemini_audio": "Gemini Audio:",
+      "gemini_audio_cloud_optional": "Gemini Audio (سحابي · اختياري)",
+      "iphone_ipad_canvas_notice": "إشعار iPhone/iPad Canvas:",
+      "local_whisper": "Whisper المحلي:",
+      "local_whisper_default_private_offline": "Whisper المحلي (افتراضي · خاص ودون إنترنت)",
+      "local_whisper_is_not_cached_on": "لم يتم حفظ Whisper المحلي في ذاكرة هذا الجهاز بعد. سيؤدي البدء إلى تنزيل نموذج الكلام على الجهاز مرة واحدة (~39–73 MB، ~1–2 دقيقة)، ثم الاحتفاظ به دون إنترنت للتسجيلات المستقبلية. يبقى الصوت على هذا الجهاز.",
+      "local_whisper_is_paused_inside_gemini": "تم إيقاف Whisper المحلي مؤقتاً داخل Gemini Canvas لمنع إعادة تحميل الصفحة. استخدم Gemini Audio هنا أو افتح AlloFlow في متصفح سطح المكتب.",
+      "no_model_download_stronger_on_domain": "بدون تنزيل نموذج؛ أقوى في المفردات التخصصية، وأسماء الأعلام، واللهجات، والفصول الصاخبة، وعلامات الترقيم.",
+      "no_model_download_stronger_on_technical": "بدون تنزيل نموذج؛ أقوى في المصطلحات التقنية، واللهجات، والتسجيلات الصاخبة متعددة المتحدثين. يرسل مقاطع صوتية مدتها 4 دقائق إلى Gemini.",
+      "private_audio_never_leaves_your_device": "خاص (لا يغادر الصوت جهازك أبداً)، ويعمل دون إنترنت بعد تنزيل لمرة واحدة، ولا يستهلك أي حصة API، ويتعامل بموثوقية مع التسجيلات الطويلة الحرفية.",
+      "runs_on_your_device_audio_never": "يعمل على جهازك؛ لا يغادر الصوت جهازك أبداً ولا يستخدم مفتاح API.",
+      "strengths_of_local_whisper_vs_gemini": "نقاط قوة Whisper المحلي مقابل Gemini — ولماذا يُنصح باستخدام كليهما",
+      "transcribe_privately_with_local_whisper_firs": "انسخ الصوت بخصوصية باستخدام Whisper المحلي أولاً، ثم تحقق منه اختيارياً مقابل الصوت عبر Gemini في استوديو الإملاء لتمييز فروق الكلمات الجوهرية فقط (المتشابهات اللفظية أو الأسماء أو المصطلحات التقنية) مع إعادة تشغيل محلية لمدة 5 ثوانٍ.",
+      "transcription_progress": "تقدّم النسخ الصوتي",
+      "unavailable_right_now_requires_a_configured": "غير متاح الآن (يتطلب مفتاح Gemini API مُعدّاً مع تفعيل صوت الذكاء الاصطناعي).",
+      "untitled_media_file": "ملف وسائط بدون عنوان",
+      "why_use_both_cross_triangulation": "لماذا نستخدم كليهما (المطابقة المتقاطعة):"
+    }
   },
   "formatting": {
     "bold": "غامق (**نص**)",
@@ -9573,7 +9630,15 @@
       "syllables": "فواصل المقاطع (a·b·c)",
       "syllables_sub": "يقسّم الكلمات متعددة المقاطع دون إنترنت (دون حاجة إلى AI)",
       "decrease_size": "تصغير حجم النص",
-      "increase_size": "تكبير حجم النص"
+      "increase_size": "تكبير حجم النص",
+      "highlight_auto": "افتراضي السمة",
+      "highlight_blue": "أزرق",
+      "highlight_green": "أخضر",
+      "highlight_pink": "وردي",
+      "highlight_underline": "تسطير فقط",
+      "highlight_yellow": "أصفر",
+      "read_aloud_highlight": "تمييز القراءة الجهرية",
+      "read_aloud_highlight_desc": "لون الجملة التي تُقرأ بصوت عالٍ. يتم ضبط كل خيار ليبقى واضح القراءة في كل سمة."
     },
     "reading_theme": "🎨 سمة القراءة",
     "reading_theme_desc": "لون الخلفية والنص لجميع عروض المحتوى",
@@ -9729,7 +9794,8 @@
       "your_district_creates_an_apps_script": "تنشئ منطقتك التعليمية مشروع Apps Script من حزمة تقييم المعلّمين في AlloFlow وتراجع الشيفرة المصدرية وأذوناتها."
     },
     "work_story": "تضمين قصة العمل مع تسليمات الطلاب",
-    "work_story_desc": "يرى الطلاب سجلاً بلغة واضحة لكيفية بناء عملهم ويختارون ما إذا كانوا يريدون إرساله. وترى أنت الوقت ونمط المراجعة وعناصر دعم AlloFlow المستخدمة — دون أي درجة، ودون ما كتبوه."
+    "work_story_desc": "يرى الطلاب سجلاً بلغة واضحة لكيفية بناء عملهم ويختارون ما إذا كانوا يريدون إرساله. وترى أنت الوقت ونمط المراجعة وعناصر دعم AlloFlow المستخدمة — دون أي درجة، ودون ما كتبوه.",
+    "permissions_paused_hint": "تم قفل جميع عناصر تحكّم «المغامرة» للطلاب. ستُحفظ اختياراتك الفردية إذا فتحت القفل لاحقًا."
   },
   "ai_backend": {
     "title": "إعدادات خلفية الذكاء الاصطناعي",
@@ -9903,7 +9969,8 @@
     },
     "vision_model_aria": "نموذج الذكاء الاصطناعي للرؤية",
     "vision_model_hint": "(تحليل الصور / OCR)",
-    "vision_model_label": "نموذج الرؤية"
+    "vision_model_label": "نموذج الرؤية",
+    "personal_key_notice": "مفتاحك مخصص لاستخدامك الشخصي فقط. ينبغي للطلاب استخدام الذكاء الاصطناعي عبر حساب Gemini الخاص بمدرستك، بموافقة منطقتك التعليمية."
   },
   "profiles": {
     "title": "ملفات تعريف الطلاب",
@@ -10607,7 +10674,9 @@
     "provenance_english_passthrough": "[نص إنجليزي، لم يُترجم بعد]",
     "provenance_needs_repair": "[أخطاء معروفة، يحتاج إلى مراجع ناطق أصلي]",
     "provenance_partial_draft": "[مسودة جزئية، يحتاج إلى مراجع ناطق أصلي]",
-    "translating": "جارٍ الترجمة..."
+    "translating": "جارٍ الترجمة...",
+    "status_no_ai_custom": "لا توجد حزمة لغة جاهزة للغة {lang}، كما أن الترجمة بالذكاء الاصطناعي غير مُعدّة.",
+    "status_pack_unreachable": "تعذّر تنزيل حزمة اللغة {lang} الآن (ربما حجبت الشبكة أو فلتر المدرسة خادم اللغات). تحقّق من اتصالك وأعد المحاولة."
   },
   "languages": {
     "english": "الإنجليزية",
@@ -10646,7 +10715,12 @@
     "companion_on": "تضمين نسخة ثانية باللغة {language}.",
     "glossary_hint": "تترجم المسارد الجديدة مصطلحاتها وتعريفاتها. وتضيف المسارد الأقدم المعتمدة على الإنجليزية أعمدة ترجمة.",
     "no_resources": "لا توجد موارد مؤهّلة للترجمة.",
-    "scope_hint": "تُحفظ النسخ الأصلية. وتتخطى الترجمة الجماعية النسخ المترجمة الموجودة مسبقًا."
+    "scope_hint": "تُحفظ النسخ الأصلية. وتتخطى الترجمة الجماعية النسخ المترجمة الموجودة مسبقًا.",
+    "failed_resources": "الموارد التي تعذرت ترجمتها",
+    "result_summary": "تمت ترجمة {count} من {total} موارد إلى {language}",
+    "retry_failed": "إعادة محاولة الفاشلة ({count})",
+    "running": "جارٍ الترجمة إلى {language}…",
+    "source_unavailable": "المصدر غير متاح"
   },
   "toasts": {
     "copied": "تم نسخ النص إلى الحافظة!",
@@ -11811,7 +11885,8 @@
     "workbench_stale": "تغيّر المستند أثناء عمل مساحة التحرير، لذا تم تجاهل نتيجتها القديمة.",
     "workspace_erased_other_tab": "تم مسح مساحة العمل المحفوظة هذه في تبويب آخر. تبقى شاشتك الحالية مفتوحة لكنها لم تعد محفوظة.",
     "workspace_saved_without_large_media": "تم حفظ مساحة العمل كسجل وإعدادات؛ تعذّر استيعاب الوسائط الكبيرة أو مسودة المنشئ على هذا الجهاز.",
-    "writing_block_gone": "لم تعد تلك الفقرة موجودة في المعاينة — أعد تشغيل الفحص."
+    "writing_block_gone": "لم تعد تلك الفقرة موجودة في المعاينة — أعد تشغيل الفحص.",
+    "mailbox_script_copied_with_key": "تم النسخ! رمز المشرف الخاص بك مضمّن في النص البرمجي ومُعبّأ مسبقًا أدناه."
   },
   "process": {
     "source_missing": "يُرجى تقديم نص المصدر أولًا.",
@@ -13277,7 +13352,11 @@
     "original_reading": "القراءة الأصلية",
     "word_bank_filter_aria": "تصفية بنك الكلمات",
     "word_bank_filter_placeholder": "تصفية الكلمات...",
-    "word_bank_no_matches": "لا توجد كلمات مطابقة في بنك الكلمات."
+    "word_bank_no_matches": "لا توجد كلمات مطابقة في بنك الكلمات.",
+    "paragraph_spotlight": "تسليط الضوء على الفقرة",
+    "paragraph_spotlight_hint": "يخفّت الفقرات الأخرى لتبقى فقرة واحدة واضحة",
+    "teacher_group_edit": "تعديل النص وضبطه",
+    "teacher_group_prepare": "مراجعة وإعداد للطلاب"
   },
   "outline": {
     "title": "منظِّم بصري",
@@ -13992,7 +14071,10 @@
       "available": "كلمات متاحة للألعاب.",
       "matching_help": "أزواج: اربط الكلمات بالمعاني أو الصور",
       "memory_help": "أزواج: تذكّر الكلمات أو الصور أو المعاني",
-      "pairs": "أزواج"
+      "pairs": "أزواج",
+      "fill_gap": "املأ الفراغ",
+      "fill_gap_help": "أعد كل كلمة إلى جملتها المناسبة من النص",
+      "fill_gap_needs": "يتطلب 3 كلمات مسرد على الأقل تظهر في النص"
     },
     "images": {
       "mulberry_unavailable": "البحث في Mulberry غير متاح. تحقَّق من اتصالك وحاول مجددًا.",
@@ -14338,7 +14420,36 @@
     "syllables_placeholder": "مثل: pho·to·syn·the·sis",
     "translation_cell_placeholder": "الكلمة: المعنى",
     "words_to_find": "الكلمات المطلوب العثور عليها",
-    "worksheet_match_part": "الحرف المطابق"
+    "worksheet_match_part": "الحرف المطابق",
+    "batch_images": {
+      "ai_blocked": "إنشاء الصور بالذكاء الاصطناعي غير متاح الآن.",
+      "ai_off": "إنشاء الصور بالذكاء الاصطناعي متوقف. لا يزال بإمكانك تغيير كل صورة على حدة.",
+      "apply_edit": "تطبيق على جميع الصور",
+      "confirm_edit": "تطبيق «{instruction}» على {count} صورة؟ يمكنك التراجع عن ذلك لاحقاً.",
+      "confirm_edit_yes": "تطبيق التعديل",
+      "confirm_label": "تأكيد الصور لجميع الكلمات",
+      "confirm_regenerate": "استبدال {count} صورة بصور ذكاء اصطناعي جديدة بالنمط الحالي؟ يمكنك التراجع عن ذلك لاحقاً.",
+      "confirm_regenerate_yes": "استبدال الصور",
+      "custom_label": "أو صف تغييراً واحداً لكل صورة",
+      "default_style": "الافتراضي للتطبيق",
+      "edit_all": "تعديل جميع الصور ({count})",
+      "failed_words": "تعذر الإكمال لـ: {words}.",
+      "fill": "إكمال الصور الناقصة ({count})",
+      "include_chosen": "تضمين الصور التي رفعتها أو اخترتها",
+      "nothing": "لا توجد كلمات تحتاج إلى هذا التغيير.",
+      "progress": "جارٍ العمل على الصور: {done} من {total}",
+      "regenerate": "إعادة إنشاء صور الذكاء الاصطناعي ({count})",
+      "remove_words": "إزالة الكلمات",
+      "stopping": "جارٍ الإيقاف بعد الصور قيد التنفيذ...",
+      "style_note": "تستخدم الصور الجديدة والمعدّلة نمط الصورة الحالي: {style}",
+      "summary": "اكتملت الصور: {done} مكتملة، {failed} فشلت، {skipped} تم تخطيها.",
+      "summary_auth": "توقف: رفضت خدمة الصور مفتاح الذكاء الاصطناعي. تحقق من إعدادات محرك الذكاء الاصطناعي ثم حاول مرة أخرى. {done} مكتملة، {stopped} بدون تغيير.",
+      "summary_stopped": "توقف. {done} مكتملة، {failed} فشلت، {stopped} بدون تغيير.",
+      "toggle": "صور لجميع الكلمات",
+      "undo": "تراجع عن صور جميع الكلمات",
+      "undo_done": "تمت استعادة {count} صورة.",
+      "undo_partial": "تمت استعادة {count} صورة. تم الاحتفاظ بـ {kept} تغيرت بعد الدفعة."
+    }
   },
   "lesson_plan": {
     "toast_drafting_plan": "جارٍ صياغة خطة الدرس...",
@@ -16338,7 +16449,8 @@
     "framework_aria": "إطار المعايير",
     "grade_aria": "المستوى الصفي",
     "results_count": "تم العثور على {count} معيار",
-    "searching": "جارٍ البحث عن المعايير…"
+    "searching": "جارٍ البحث عن المعايير…",
+    "mode_label": "وضع التحديد"
   },
   "dashboard": {
     "title": "لوحة تقييم المعلم",
@@ -17271,6 +17383,46 @@
       "yoruba": "اليوروبا",
       "your_preview": "(معاينتك)",
       "zulu": "الزولو"
+    },
+    "message_panel": {
+      "autoplay_blocked": "أرسل معلمك هذه الرسالة لتُقرأ بصوت عالٍ. يحتاج متصفحك إلى نقرة لتشغيل الصوت.",
+      "play_message": "تشغيل الرسالة",
+      "teacher_image_alt": "صورة من معلمك"
+    },
+    "send_panel": {
+      "ai_image_attached": "تم إرفاق صورة ذكاء اصطناعي",
+      "autoplay_desc": "يقرأ الرسالة بصوت عالٍ على أجهزة الطلاب فور وصولها وعلى هذا الجهاز أيضاً. إذا حظر المتصفح الصوت، فسيظهر للطلاب زر «تشغيل الرسالة».",
+      "char_count": "{count} حرف",
+      "choose_settings": "اختر اللغة والمستوى لهذه الرسالة",
+      "clear_confirm": "نعم، مسح السجل",
+      "clear_confirm_question": "مسح جميع الرسائل ({count})؟",
+      "delivery_failed_title": "تم إنشاء الرسالة، ولكن لم تُرسل إلى الطلاب.",
+      "delivery_failed_toast": "تم إنشاء رسالة Bridge، ولكن لم تُرسل إلى الطلاب.",
+      "delivery_local": "لا توجد جلسة مباشرة قيد التشغيل، لذا تظهر هنا فقط.",
+      "delivery_sent": "تم الإرسال إلى الجلسة المباشرة.",
+      "f2f_button": "محادثة وجهاً لوجه",
+      "f2f_button_desc": "تحدث مع شخص بلغتين مع ترجمة فورية وقراءة بصوت عالٍ. تُفتح أدناه.",
+      "generated": "✅ تم إنشاء رسالة Bridge.",
+      "group_settings_note": "تستخدم كل مجموعة لغتها ومستوى القراءة الخاص بها.",
+      "history_cleared_count": "تم مسح {count} رسالة من السجل.",
+      "history_restored": "تمت استعادة السجل",
+      "how_it_works_desc": "في الجلسة المباشرة، يُنشئ جهاز كل طالب نسخته الخاصة من رسالتك. مع خيار «استخدام إعدادات كل مجموعة»، يستخدم كل جهاز لغة ومستوى القراءة لمجموعته. ومع خيار «اختر اللغة والمستوى»، تستخدم جميع الأجهزة اختيارك.",
+      "image_dropped": "كانت صورتك كبيرة جداً للإرسال، لذا سيتلقى الطلاب الرسالة بدونها.",
+      "message_history": "سجل الرسائل ({count})",
+      "no_groups_note": "لم يتم إعداد أي مجموعات، لذا يتلقى كل طالب اللغة ومستوى القراءة اللذين تختارهما أدناه.",
+      "override_hint": "تتلقى كل مجموعة مستهدفة {lang}، {grade}",
+      "preview_uses_group": "تستخدم المعاينة هنا إعدادات {group} ({lang}، {grade}).",
+      "reason_gate": "لم يتم تحميل حماية الخصوصية للجلسات المباشرة، لذا لم يُرسل شيء إلى الطلاب. أعد تحميل الصفحة ثم حاول مرة أخرى.",
+      "reason_refused": "حظرت حماية الخصوصية هذه الرسالة، لذا لم يُرسل شيء إلى الطلاب.",
+      "reason_write": "تعذر تحديث الجلسة المباشرة. تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.",
+      "retry_send": "إعادة الإرسال",
+      "retrying": "جارٍ إعادة الإرسال...",
+      "selected_group": "المجموعة المحددة",
+      "set_by_group": "(يُحدَّد حسب كل مجموعة)",
+      "settings_source_legend": "اللغة ومستوى القراءة",
+      "undo": "تراجع",
+      "use_group_settings": "استخدام إعدادات كل مجموعة",
+      "view_message": "عرض الرسالة"
     }
   },
   "history": {
@@ -17346,7 +17498,11 @@
     "done_organizing": "انتهاء التنظيم",
     "organize": "تنظيم",
     "organize_hint": "اسحب المقبض أو استخدم أزرار النقل. لوحة المفاتيح: Alt + السهم لأعلى أو لأسفل.",
-    "resource_actions": "الإجراءات"
+    "resource_actions": "الإجراءات",
+    "all_languages": "جميع اللغات",
+    "filter_by_language_aria": "تصفية الموارد حسب اللغة",
+    "multilingual": "متعدد اللغات",
+    "browse_community_catalog": "دليل المجتمع"
   },
   "class_analytics": {
     "sr_class_heading": "Symbol Runner على مستوى الصف",
@@ -20995,7 +21151,8 @@
       "title": "ملاحظة الأدلة والمحاكاة",
       "unavailable": "تعذّر مطابقة الفقرة المحفوظة مع هذا الدرس. راجع المصدر الأصلي قبل استخدام هذا الادعاء."
     },
-    "xp_of_max": "{xp} من {max} XP"
+    "xp_of_max": "{xp} من {max} XP",
+    "sidebar_mode_label": "وضع استجابة المقابلة"
   },
   "immersive": {
     "title": "خيارات الانغماس",
@@ -21071,7 +21228,45 @@
     "retry_preparation": "إعادة محاولة التجهيز",
     "retry_sentence": "إعادة محاولة هذه الجملة",
     "start_over": "البدء من جديد",
-    "teacher_recording": "تسجيل المعلم"
+    "teacher_recording": "تسجيل المعلم",
+    "anchor_color": "لون الحرف المرتكز",
+    "appearance": "إعدادات القراءة",
+    "audio_read_along": "القراءة الصوتية المتزامنة",
+    "audio_read_along_desc": "مشغّل صوتي بملء الشاشة مع تتبّع متزامن للكلمات",
+    "back_to_text": "العودة إلى النص",
+    "cinematic_crawl": "الملقّن النصي",
+    "focus_color_group": "لون حرف الارتكاز",
+    "focus_mode": "منظّم إيقاع الكلمات",
+    "focus_mode_title": "منظّم إيقاع الكلمات — RSVP بكلمة واحدة أو مقاطع من 2–6 كلمات مع تمييز عريض",
+    "focus_reader": "القراءة الصوتية المتزامنة",
+    "focus_reader_title": "القراءة الصوتية المتزامنة — مشغّل صوتي بملء الشاشة مع مؤثرات تتبّع الجمل",
+    "hear_my_reading": "تشغيل تسجيلي",
+    "hear_my_take": "تشغيل تسجيلي",
+    "keep_read_along_open": "إبقاء القراءة الصوتية المتزامنة مفتوحة",
+    "listen": "استمع",
+    "mode_full_page": "صفحة كاملة",
+    "mode_full_page_desc": "اقرأ النص بالكامل مع وسائل مساعدة للمفردات والقواعد",
+    "pictures_on_tap": "صورة عند النقر",
+    "pictures_on_tap_title": "عرض صورة دون إنترنت عند النقر على كلمة (بدون ذكاء اصطناعي)",
+    "practice_sentence": "تدرّب على هذه الجملة",
+    "read_along": "مزامنة الصوت",
+    "reading_mode": "وضع القراءة",
+    "record_reading": "تدرّب على هذه الجملة",
+    "recording_close_unsaved": "احفظ هذا التسجيل أو تجاهله قبل إغلاق القراءة الصوتية المتزامنة.",
+    "recording_no_take_close": "لم يتوفر أي تسجيل للحفظ. راجع رسالة التسجيل ثم أغلق القراءة الصوتية المتزامنة.",
+    "reveal_style": "نمط العرض التدريجي",
+    "sentence_stepper": "جملة بجملة",
+    "sentence_stepper_desc": "انتقل جملة واحدة في كل مرة مع تفعيل مساعدات المفردات والقواعد",
+    "sounds": "أصوات الكلمات",
+    "sync_audio": "مزامنة الصوت",
+    "tap_phonics": "انقر على كلمة لسماع المقاطع والأصوات",
+    "teleprompter": "الملقّن النصي",
+    "teleprompter_desc": "تمرير سلس للأعلى (مسطّح أو بإمالة ثلاثية الأبعاد)",
+    "word_grammar": "المفردات والقواعد",
+    "word_meaning": "معنى الكلمة",
+    "word_pacer": "منظّم إيقاع الكلمات",
+    "word_pacer_desc": "RSVP بكلمة واحدة أو مقاطع بيونية من 2–6 كلمات",
+    "word_sounds": "أصوات الكلمات"
   },
   "word_sounds": {
     "voice_pack_ai_make": "إنشاء {label} بصوت الذكاء الاصطناعي",
@@ -28441,7 +28636,6 @@
       "build_rectangular_prisms_with_unit_cubes": "ابنِ مواشير مستطيلة بمكعبات الوحدة. أدر وكبّر واستكشف الطبقات.",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "استكشف الصفائح التكتونية والزلازل والبراكين وزحف القارات.",
       "measure_and_construct_angles_classify_acute": "قِس الزوايا وارسمها. صنّف الزوايا الحادة والقائمة والمنفرجة والمنعكسة.",
-      "trace_the_transformation_of_igneous_sedimentary": "تتبّع تحوّل الصخور النارية والرسوبية والمتحولة.",
       "microscope_mode_observe_control_and_quiz": "وضع المجهر: راقب الكائنات الحية وتحكّم بها وأجب عن الأسئلة. اكسب XP!",
       "build_3d_shapes_measure_properties_and": "ابنِ أشكالًا ثلاثية الأبعاد وقِس خصائصها وصدّر ملفات STL للطباعة ثلاثية الأبعاد.",
       "fly_through_a_3d_milky_way": "حلّق داخل مجرة درب التبانة ثلاثية الأبعاد. اكتشف أنواع النجوم والسدم والثقوب السوداء.",
@@ -34349,7 +34543,15 @@
     "sr_line_subitize_dots": "نقاط في نمط محدّد. يذكر الطالب عددها دون عدّها واحدةً تلو الأخرى.",
     "sr_line_vowel_teams_r": "حروف علة تعمل معًا مثل ee وoa، وحروف علة مع r مثل ar.",
     "load_failed": "تعذّر تحميل وحدة طلاقة الرياضيات. أعد المحاولة عندما يصبح اتصالك جاهزاً.",
-    "loading": "جارٍ تحميل وحدة طلاقة الرياضيات..."
+    "loading": "جارٍ تحميل وحدة طلاقة الرياضيات...",
+    "history_title": "⏱️ طلاقة الرياضيات · {grade}",
+    "open_aria": "فتح طلاقة الرياضيات في العرض الرئيسي",
+    "open_button": "⏱️ فتح طلاقة الرياضيات (عرض كامل)",
+    "opened_toast": "⏱️ تم فتح طلاقة الرياضيات في العرض الرئيسي",
+    "saved_note": "تم الحفظ في السجل ليتمكن الطلاب والمعلمون من إعادة فتحه في مساحة العمل الرئيسية.",
+    "sidebar_description": "اختبارات CBM مؤقّتة للحقائق الحسابية، وتدريب دقة غير مؤقّت، ومراجعة للإتقان في مساحة العمل الكاملة.",
+    "tagline": "طلاقة الحقائق الحسابية واختبارات CBM",
+    "title": "طلاقة الرياضيات"
   },
   "cg3d": {
     "open": "فتح",
@@ -35611,7 +35813,12 @@
     "output_use_app": "استخدام لغة التطبيق ({language})",
     "remove_added_language": "إزالة {language} من اللغات المضافة",
     "remove_app_added_language_hint": "إزالة هذه اللغة المضافة؛ ستظل متاحة بوصفها لغة التطبيق.",
-    "translations_all_hint": "ينطبق على كل لغة مخرجات. اللغات المتطابقة لا تضيف نسخة ثانية."
+    "translations_all_hint": "ينطبق على كل لغة مخرجات. اللغات المتطابقة لا تضيف نسخة ثانية.",
+    "emojis_off_short": "بلا رموز تعبيرية",
+    "emojis_on_short": "الرموز التعبيرية مفعّلة",
+    "grades_short": "صفوف",
+    "summary_selected": "محدّد",
+    "tone_short": "النبرة"
   },
   "storage": {
     "preset_automatic": "تلقائي",
@@ -36636,7 +36843,8 @@
     "solo_xp": "نقاط XP للمغامرة",
     "solo_yes": "نعم",
     "solo_your_explanation": "شرحك",
-    "source_questions_required": "تحتاج مهمة المفاهيم إلى سؤال اختيار من متعدد واحد على الأقل بمفتاح إجابة صالح."
+    "source_questions_required": "تحتاج مهمة المفاهيم إلى سؤال اختيار من متعدد واحد على الأقل بمفتاح إجابة صالح.",
+    "solo_no": "لا"
   },
   "share_collect": {
     "reading_body_unavailable": "تعذّر فتح نص هذه القراءة. افتح الرابط مجددًا أو اطلب نسخة جديدة.",
@@ -40421,7 +40629,9 @@
     "resource_load_failed": "لم يكتمل تحميل أحد موارد الصف. لا يزال آخر مورد مكتمل لديك آمناً.",
     "update_v29_pickup": "حدّث إلى v29 ليتمكن صندوق التسليمات من جمع تسليمات الطلاب من صندوق البريد دون تنزيلات من Drive. يتم الحفاظ على الرموز الحالية وملفات Drive وبيانات الصف. أبقِ على عنوان URL للنشر نفسه:",
     "update_v30_fixes": "حدّث إلى v33 للحصول على إصلاحات الأمان والخصوصية: فحوصات تسجيل دخول أكثر صرامة، ومحو استطلاعات التسجيل والتوافر في تاريخ حذفها، وقارئ صفحات يرفض عناوين الشبكات الخاصة. يتم الحفاظ على الرموز الحالية وملفات Drive وبيانات الصف. أبقِ على عنوان URL للنشر نفسه:",
-    "waiting_to_share": "بانتظار المشاركة"
+    "waiting_to_share": "بانتظار المشاركة",
+    "auto_token_note": "يُضمَّن رمز المشرف الخاص تلقائيًا في النص البرمجي المنسوخ ويُعبَّأ مسبقًا أدناه.",
+    "optional_it_setup": "اختياري لفريق تقنية المعلومات بالمدرسة: تقييد أذونات Drive (appsscript.json) أو الإعداد اليدوي في المحرر"
   },
   "standards_finder": {
     "ambiguous_framework": "عدة مطابقات دقيقة. اختر الإطار المقصود.",
@@ -45264,7 +45474,17 @@
     "warn_history_clear_failed": "تعذّر مسح السجل الخاص من تخزين المتصفح. لم يُخفَ شيء ولم يُبلَّغ عنه كممسوح.",
     "word_attempt": "محاولة",
     "word_attempts": "محاولات",
-    "pictures_progress": "الصور"
+    "pictures_progress": "الصور",
+    "coach_hint_unavailable_note": "تلميحات الذكاء الاصطناعي غير متاحة في هذه الجلسة. استخدم أسئلة المدرّب أعلاه لتوجيه مسودتك.",
+    "common_cancel": "إلغاء",
+    "target_filter_aria": "تصفية أهداف التذكّر",
+    "target_filter_clear": "إظهار الكل",
+    "target_filter_empty": "لا توجد أهداف تذكّر تطابق \"{query}\".",
+    "target_filter_placeholder": "تصفية أهداف التذكّر…",
+    "target_stepper_group": "انتقال سريع إلى أهداف التذكّر",
+    "target_worked": "تم التدرب عليه أو تخصيصه",
+    "visual_remove_confirm": "نعم، إزالة",
+    "visual_remove_confirm_prompt": "إزالة هذا العنصر المرئي؟"
   },
   "symbol_studio": {
     "photo_add_failed": "تعذّرت إضافة تلك الصورة. جرّب صورة أخرى.",
@@ -46327,7 +46547,26 @@
     "tier_tiny": "مصغّر",
     "tier_tiny_help": "الأسرع. نقطة بداية جيدة.",
     "title": "إعداد الكلام",
-    "your_language": "لغتك"
+    "your_language": "لغتك",
+    "ui": {
+      "accept_gemini": "قبول Gemini",
+      "accepted_gemini": "✓ تم قبول Gemini",
+      "cancel": "إلغاء",
+      "copied": "✓ تم النسخ",
+      "copy": "نسخ",
+      "edit": "تعديل",
+      "edited": "✓ تم التعديل",
+      "edited_phrase": "عبارة معدّلة",
+      "gemini_audio": "Gemini Audio:",
+      "include_my_recorded_voice_clips": "تضمين مقاطعي الصوتية المسجّلة (",
+      "keep_whisper": "الاحتفاظ بـ Whisper",
+      "kept_whisper": "✓ تم الاحتفاظ بـ Whisper",
+      "local_whisper": "Whisper المحلي:",
+      "mb_free": "MB متاحة",
+      "play_5s_clip": "تشغيل مقطع 5 ثوانٍ",
+      "save_edit": "حفظ التعديل",
+      "stop_clip": "إيقاف المقطع"
+    }
   },
   "connected_escape": {
     "action_limit": "وصلت هذه الغرفة إلى الحد الأقصى للإجراءات. اطلب من المعلم إعادة تشغيلها. لا يزال بإمكان فريقك مراجعة اكتشافاته.",
@@ -46652,7 +46891,8 @@
     "personal_reflection_saved": "تم الحفظ على هذا الجهاز. ولم يُرسَل هذا إلى معلمك بعد.",
     "personal_reflection_title": "شرحك",
     "personal_reflection_unavailable": "تخزين الجهاز غير متاح. يبقى نصك هنا؛ نزّل نسخة قبل المغادرة.",
-    "personal_reflection_unsaved": "لم تُحفظ التغييرات بعد."
+    "personal_reflection_unsaved": "لم تُحفظ التغييرات بعد.",
+    "object_action_result": "{name}: {message}"
   },
   "audit_report": {
     "accessibility_scope_body": "هذه مؤشرات منتقاة لإمكانية الوصول إلى المحتوى، وليست تقييماً للامتثال لمعايير WCAG. ولا يزال الاختبار اليدوي للوحة المفاتيح وقارئ الشاشة والتكبير/إعادة التدفق والتباين والمحتوى المعروض مطلوباً.",
@@ -48620,7 +48860,8 @@
       "repairing_output": "جارٍ إصلاح المخرج...",
       "reviewing_distractor_quality": "جارٍ مراجعة جودة المشتّتات...",
       "the_ai_returned_fewer_items_than": "أرجع الذكاء الاصطناعي عناصر أقل من المطلوب في نوع سؤال واحد على الأقل. راجع التشكيلة المولَّدة قبل المشاركة.",
-      "translating_section_of": "جارٍ ترجمة القسم {v1} من {v2}..."
+      "translating_section_of": "جارٍ ترجمة القسم {v1} من {v2}...",
+      "glossary_terms_missing": "بعض كلمات المسرد المحفوظة غير موجودة في النص الجديد."
     }
   },
   "haven": {
@@ -48859,5 +49100,145 @@
       "words_per_minute": "{v1} كلمة في الدقيقة",
       "wpm": "كلمة/دقيقة"
     }
+  },
+  "brand_profile": {
+    "ui": {
+      "color_accent": "لون التمييز / الروابط",
+      "color_bg": "خلفية الصفحة",
+      "color_body": "نص المتن",
+      "color_card_bg": "خلفية البطاقة",
+      "color_card_border": "إطار البطاقة",
+      "color_heading": "العنوان",
+      "current": "الحالي",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia مذيّل",
+      "font_inter": "Inter / خط النظام بلا تذييل",
+      "font_monospace": "أحادي العرض (Monospace)",
+      "font_system_serif": "خط النظام المذيّل",
+      "font_verdana": "Verdana (وضوح قراءة عالٍ)",
+      "hex_value": "قيمة ست عشرية (hex)",
+      "low": "منخفض",
+      "preset_classic_navy": "كحلي كلاسيكي",
+      "preset_forest_slate": "أردواز الغابة",
+      "preset_high_contrast_ink": "حبر عالي التباين",
+      "preset_warm_heritage": "تراث دافئ",
+      "unnamed": "(بدون اسم)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "مراجعة الذكاء الاصطناعي:",
+      "ai_glossary_review_is_unavailable_under": "مراجعة المسرد بالذكاء الاصطناعي غير متاحة وفق السياسة الحالية.",
+      "alternative_text": "نص بديل",
+      "analysis_could_not_be_completed": "تعذر إكمال التحليل.",
+      "and_were_skipped_the_exported_document": ") وتم تخطيها. لا يزال المستند المُصدَّر يفتح بشكل طبيعي.",
+      "assessment_html_downloaded_without_answer_be": "تم تنزيل ملف HTML للتقييم بدون بيانات المشروع التي تحتوي على الإجابات.",
+      "audio_could_not_be_generated_for": "تعذر إنشاء الصوت لـ",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "جارٍ إنشاء ملف الطالب وحزمة المعلم الخاصة...",
+      "cant_be_exported_as_static_documents": ") لا يمكن تصديرها كمستندات ثابتة.",
+      "checks_passed": "فحوصات ناجحة",
+      "could_not_generate_inline_passage_audio": "تعذر إنشاء الصوت المضمن للفقرة، لذا تمت إزالة عنصر التشغيل هذا.",
+      "downloading_html": "جارٍ تنزيل HTML…",
+      "edit": "تعديل",
+      "edit_image_alternative_text": "تعديل النص البديل للصورة",
+      "editable_project_backup_download": "تنزيل نسخة احتياطية قابلة للتعديل للمشروع",
+      "export_came_back_empty_the_document": "جاء التصدير فارغاً — قد لا يكون مسار إعداد المستند جاهزاً بعد. يُرجى المحاولة مرة أخرى.",
+      "export_downloaded_project_backup_is_ready": "تم تنزيل التصدير. النسخة الاحتياطية للمشروع جاهزة عبر الزر الظاهر على الشاشة.",
+      "generating_and_compressing_selected_voice_au": "جارٍ إنشاء وضغط الصوت بالصوت المحدد... قد يستغرق هذا لحظة.",
+      "generating_read_aloud_audio_this_may": "جارٍ إنشاء صوت القراءة الجهرية... قد يستغرق هذا لحظة.",
+      "heads_up_the_downloadable_audio_is": "تنبيه: يفتقد الملف الصوتي القابل للتنزيل الأجزاء التي تعذر نطقها (تعرض بطاقة التنزيل عددها).",
+      "html_downloaded_project_backup_is_ready": "تم تنزيل HTML. النسخة الاحتياطية للمشروع جاهزة عبر الزر الظاهر على الشاشة.",
+      "html_export_downloaded": "تم تنزيل تصدير HTML!",
+      "interactive_resource": "مورد تفاعلي",
+      "new": "جديد",
+      "no_exportable_resources": "لا توجد موارد قابلة للتصدير —",
+      "no_readable_passage_text_was_found": "لم يتم العثور على نص مقروء للقراءة بصوت عالٍ.",
+      "no_reading_passages_in_this_document": "لا توجد فقرات قراءة في هذا المستند لقراءتها بصوت عالٍ — جارٍ التصدير بدون صوت.",
+      "no_resources_in_history_to_export": "لا توجد موارد في السجل للتصدير بعد.",
+      "of": "من",
+      "plain_full_document_narration_in_the": "سرد كامل بسيط للمستند بالصوت المحدد.",
+      "private_teacher_materials_download": "تنزيل مواد المعلم الخاصة",
+      "screen_reader_style_narration_with_headings": "سرد بأسلوب قارئ الشاشة مع إشارات للعناوين والقوائم والجداول والصور.",
+      "selected_voice_audio_is_not_available": "الصوت المحدد غير متاح الآن، لذا سيتم تنزيل التصدير بدون صوت.",
+      "sentences_the_others_play_normally": "جمل؛ وتعمل الجمل الأخرى بشكل طبيعي.",
+      "some_audio_versions_could_not_be": "تعذر إنشاء بعض النسخ الصوتية (",
+      "standard_narration": "سرد قياسي",
+      "structured_audio": "صوت مُهيكل",
+      "student_file_ready_keep_the_separately": "ملف الطالب جاهز. احتفظ بملف أو حزمة «المعلم» المسماة بشكل منفصل سراً — فهي تحتوي على الإجابات.",
+      "the_chosen_font_could_not_be": "تعذر حفظ الخط المختار داخل الملف، لذا سيظهر فقط عند فتح الصفحة مع اتصال بالإنترنت.",
+      "the_private_teacher_zip_could_not": "تعذر إنشاء ملف ZIP الخاص بالمعلم، لذا سيتم تنزيل ملف HTML الخاص بالمعلم بشكل منفصل بدلاً من ذلك.",
+      "violation": "مخالفة"
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "مخطط بياني ميسّر",
+    "outline_empty": "لا توجد عقد لعرضها.",
+    "relationships": "العلاقات",
+    "relationships_empty": "لا توجد علاقات لعرضها.",
+    "source": "المصدر",
+    "source_none": "غير متوفر"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "تعذر فتح مورد صفي. أعد المحاولة لتنزيله مرة أخرى.",
+      "image_status_needs_a_mailbox_update": "تحتاج حالة الصور إلى تحديث صندوق البريد",
+      "image_status_unavailable": "حالة الصور غير متاحة",
+      "images_awaiting_device": "الصور: بانتظار الجهاز",
+      "images_loaded": "تم تحميل الصور",
+      "images_loading": "جارٍ تحميل الصور",
+      "images_no_recent_response": "الصور: لا توجد استجابة حديثة",
+      "loading_class_images": "جارٍ تحميل صور الصف:",
+      "resending_images": "جارٍ إعادة إرسال الصور…",
+      "retry_images": "إعادة محاولة الصور",
+      "retry_images_for": "إعادة محاولة الصور لـ",
+      "retry_resource": "إعادة محاولة المورد",
+      "student": "طالب"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "دعائم الصف النشطة (بدون أسماء): ",
+    "active_region_aria": "دعائم السلوك الصفية النشطة",
+    "clear_btn": "مسح الدعائم"
+  },
+  "lesson_map": {
+    "ai_needed": "اربط مزوّد ذكاء اصطناعي في الإعدادات لإنشاء هذا المورد.",
+    "apply_and_build": "يبدو رائعًا — تطبيق وبناء",
+    "apply_only": "تطبيق على المربعات (دعني أعدّل أولًا)",
+    "bot_error": "تعذّر على AlloBot الوصول إلى الذكاء الاصطناعي الآن. يمكنك النقر على أي مربع أدناه بدلًا من ذلك.",
+    "bot_label": "أو أخبر AlloBot ببساطة بما تحتاجه (أنت تراجع وتوافق على كل مربع قبل تشغيل أي شيء):",
+    "bot_placeholder": "مثلًا: «نص قراءة للصف الخامس عن دورة المياه بالإنجليزية والعربية + بطاقات مفردات + اختبار من 4 أسئلة»",
+    "bot_plan": "معاينة الخطة",
+    "bot_retry": "لم يتمكن AlloBot من تحويل ذلك إلى خطة بعد — جرّب ذكر موضوع أو صف دراسي أو أداة.",
+    "bot_thinking": "جارٍ التخطيط…",
+    "branch_grab_desc": "لا حاجة لنص — ابدأ بقائمة كلمات للمسرد أو اختبار سريع أو دعائم تعلم أو رياضيات.",
+    "branch_grab_title": "أداة واحدة سريعة",
+    "branch_lesson_desc": "أحضر نص قراءة أو ملف PDF أو رابط URL أو موضوعًا — ثم أنشئ قراءة ومفردات وتقييمات مترابطة.",
+    "branch_lesson_title": "بناء درس مترابط",
+    "branch_packets_desc": "حزم أصوات الكلمات أو طلاقة الرياضيات أو متاهة القراءة، أو امسح نتائج رموز QR المختومة للطلاب.",
+    "branch_packets_title": "حزم منزلية ودون إنترنت",
+    "choose_path": "اختر طريقة البدء",
+    "dictate": "إملاء صوتي",
+    "dictate_goal": "إملاء صوتي",
+    "full_view_short": "عرض كامل",
+    "gen_failed": "تعذّر إنشاء هذا المورد بعد. يُرجى المحاولة مجددًا.",
+    "grab_enter_prompt": "أدخل قائمة كلمات أو موضوعًا أولًا.",
+    "grab_heading": "أداة واحدة سريعة (خذ وانطلق)",
+    "grab_sub": "ابدأ مباشرة من قائمة كلمات أو موضوع — ويمكنك دائمًا ربط المزيد من المربعات لاحقًا من الشريط العلوي.",
+    "open_full": "فتح مساحة العمل الكاملة",
+    "open_map": "فتح خريطة الدرس",
+    "packets_heading": "حزم التدريب المنزلية ودون إنترنت",
+    "packets_sub": "لا حاجة لحسابات طلاب ولا لذكاء اصطناعي — جاهزة للطباعة أو الإرسال للمنزل أو الاستخدام دون إنترنت.",
+    "path_nav": "خطوات خريطة الدرس",
+    "plan_applied": "تم تطبيق الخطة على خريطة الدرس — عدّل أي مربع أو ابدأ البناء عندما تكون جاهزًا.",
+    "step1_title": "الخطوة 1: أحضر مادة البداية",
+    "step2_title": "الخطوة 2: ضبط سريع",
+    "step3_title": "الخطوة 3: انقر على المربعات للبناء",
+    "step4_title": "الخطوة 4: شارك أو اطبع أو ترجم",
+    "sub_family": "اختر خطوة واحدة في كل مرة لدعم القراءة والتدريب في المنزل.",
+    "sub_independent": "اتبع خطوات بسيطة لتكييف نص قراءة أو تعلم المفردات أو اختبار نفسك.",
+    "sub_teacher": "اتبع مربعات منظّمة خطوة بخطوة، أو التقط أداة واحدة، أو دع AlloBot يجهّز الخريطة لك.",
+    "switch_full": "التبديل إلى مساحة العمل الكاملة",
+    "title": "خريطة الدرس"
   }
 }

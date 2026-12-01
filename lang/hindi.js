@@ -711,7 +711,7 @@
         "strengths": {
           "time": "5-10 मिनट",
           "next": "वे शक्तियाँ चुनें जो आप जैसी लगती हैं, फिर इस सत्र का एक असली पल खोजें जो हर एक को दिखाए।",
-          "purpose": "बिना कोई स्कोर या निदान दिए अपनी ताकतों और विकास के क्षेत्रों पर चिंतन करें।"
+          "purpose": "बिना किसी अंक या निदान के अपनी खूबियों और सुधार के क्षेत्रों पर चिंतन करें।"
         },
         "viaStrengths": {
           "time": "8-15 मिनट",
@@ -6216,7 +6216,10 @@
     "teacher_full_link": "इसके बजाय पूरा कार्यक्षेत्र खोलें",
     "teacher_guided_desc": "चरण-दर-चरण मार्गदर्शन के साथ पाठ बनाएँ और उन्हें अनुकूलित करें।",
     "teacher_guided_link": "इसके बजाय निर्देशित मोड खोलें",
-    "teacher_return_full": "अपने पूरे कार्यक्षेत्र में पाठ बनाएँ और उन्हें अनुकूलित करें।"
+    "teacher_return_full": "अपने पूरे कार्यक्षेत्र में पाठ बनाएँ और उन्हें अनुकूलित करें।",
+    "library_link": "तैयार पाठ",
+    "more_ways_label": "शुरू करने के और तरीके",
+    "packets_link": "त्वरित अभ्यास फ़ाइलें (बिना खाते के)"
   },
   "guided": {
     "indicator_title": "Guided मोड",
@@ -9624,7 +9627,9 @@
     "required_marker": "(आवश्यक)",
     "retry": "पुनः प्रयास करें",
     "saving": "सहेजा जा रहा है…",
-    "source_number": "स्रोत {number}"
+    "source_number": "स्रोत {number}",
+    "default": "डिफ़ॉल्ट",
+    "none": "कोई नहीं"
   },
   "meta": {
     "engagement_ideas": "जुड़ाव Ideas",
@@ -10883,7 +10888,8 @@
     "workbench_stale": "वर्कबेंच चलते समय दस्तावेज़ बदल गया, इसलिए उसका पुराना परिणाम निरस्त कर दिया गया।",
     "workspace_erased_other_tab": "यह सहेजा गया कार्यक्षेत्र किसी अन्य टैब में मिटा दिया गया। आपकी वर्तमान स्क्रीन खुली रहेगी लेकिन अब सहेजी नहीं गई है।",
     "workspace_saved_without_large_media": "कार्यक्षेत्र को इतिहास और सेटिंग्स के रूप में सहेजा गया; बड़ा मीडिया या निर्माता ड्राफ्ट इस डिवाइस पर फिट नहीं हो सका।",
-    "writing_block_gone": "वह ब्लॉक अब पूर्वावलोकन में नहीं है — जाँच फिर से चलाएँ।"
+    "writing_block_gone": "वह ब्लॉक अब पूर्वावलोकन में नहीं है — जाँच फिर से चलाएँ।",
+    "mailbox_script_copied_with_key": "कॉपी हो गया! आपका निजी एडमिन टोकन स्क्रिप्ट में जुड़ गया है और नीचे पहले से भरा है।"
   },
   "large_file": {
     "modal_title": "आयात करें Large ऑडियो फ़ाइल",
@@ -10901,7 +10907,27 @@
     "chunk_progress": "Chunk {current} का {total}",
     "audio_only_error": "खंडों में लिप्यंतरण के लिए अभी केवल ऑडियो फ़ाइलें (MP3, WAV आदि) समर्थित हैं।",
     "starting": "शुरू हो रहा है...",
-    "engine_legend": "लिप्यंतरण इंजन"
+    "engine_legend": "लिप्यंतरण इंजन",
+    "ui": {
+      "first_time_download_notice": "पहली बार डाउनलोड सूचना:",
+      "gemini_audio": "Gemini ऑडियो:",
+      "gemini_audio_cloud_optional": "Gemini ऑडियो (क्लाउड · वैकल्पिक)",
+      "iphone_ipad_canvas_notice": "iPhone/iPad Canvas सूचना:",
+      "local_whisper": "स्थानीय Whisper:",
+      "local_whisper_default_private_offline": "स्थानीय Whisper (डिफ़ॉल्ट · निजी और ऑफ़लाइन)",
+      "local_whisper_is_not_cached_on": "स्थानीय Whisper अभी इस डिवाइस पर कैश नहीं है। शुरू करने पर डिवाइस का स्पीच मॉडल एक बार डाउनलोड होगा (~39–73 MB, ~1–2 मिनट), फिर भविष्य की रिकॉर्डिंग के लिए ऑफ़लाइन रहेगा। आपका ऑडियो इसी डिवाइस पर रहता है।",
+      "local_whisper_is_paused_inside_gemini": "पृष्ठ रीलोड होने से रोकने के लिए Gemini Canvas के अंदर स्थानीय Whisper को रोका गया है। यहाँ Gemini ऑडियो उपयोग करें या डेस्कटॉप ब्राउज़र में AlloFlow खोलें।",
+      "no_model_download_stronger_on_domain": "कोई मॉडल डाउनलोड नहीं; विषय-विशेष शब्दावली, व्यक्तिवाचक संज्ञाओं, विभिन्न उच्चारणों, शोरगुल वाली कक्षाओं और विराम-चिह्नों में अधिक सटीक।",
+      "no_model_download_stronger_on_technical": "कोई मॉडल डाउनलोड नहीं; तकनीकी शब्दावली, उच्चारण और शोरयुक्त बहु-वक्ता ऑडियो में अधिक सटीक। Gemini को 4-मिनट के ऑडियो खंड भेजता है।",
+      "private_audio_never_leaves_your_device": "निजी (ऑडियो कभी आपके डिवाइस से बाहर नहीं जाता), एक बार डाउनलोड के बाद ऑफ़लाइन काम करता है, कोई API कोटा नहीं लगता और लंबी शब्दशः रिकॉर्डिंग को भरोसेमंद ढंग से संभालता है।",
+      "runs_on_your_device_audio_never": "आपके डिवाइस पर चलता है; ऑडियो कभी डिवाइस से बाहर नहीं जाता और कोई API कुंजी नहीं लगती।",
+      "strengths_of_local_whisper_vs_gemini": "स्थानीय Whisper बनाम Gemini की खूबियाँ — और दोनों का उपयोग क्यों करें",
+      "transcribe_privately_with_local_whisper_firs": "पहले स्थानीय Whisper से निजी तौर पर प्रतिलेखन करें, फिर चाहें तो डिक्टेशन स्टूडियो में Gemini के साथ ऑडियो से मिलान करके केवल महत्वपूर्ण शब्द अंतरों (समध्वनि शब्द, नाम या तकनीकी शब्द) को 5-सेकंड के स्थानीय ऑडियो रीप्ले के साथ चिह्नित करें।",
+      "transcription_progress": "प्रतिलेखन प्रगति",
+      "unavailable_right_now_requires_a_configured": "अभी उपलब्ध नहीं है (इसके लिए AI ऑडियो सक्षम एक कॉन्फ़िगर की गई Gemini API कुंजी चाहिए)।",
+      "untitled_media_file": "शीर्षकहीन मीडिया फ़ाइल",
+      "why_use_both_cross_triangulation": "दोनों का उपयोग क्यों करें (क्रॉस-ट्रायंगुलेशन):"
+    }
   },
   "formatting": {
     "bold": "Bold (**पाठ**)",
@@ -11074,7 +11100,38 @@
     "syllables_scope": "पठन अंशों, प्रश्नोत्तरियों, शब्दावलियों, अध्ययन मार्गदर्शिकाओं, पाठों, पुस्तकालय की पुस्तकों और गतिविधियों पर लागू होता है।",
     "voice_model_get": "आवाज़ प्राप्त करें (88 MB)",
     "voice_model_missing": "कोकोरो (~88MB) अभी इस डिवाइस पर नहीं है। इसके साथ सस्वर पढ़ने के लिए आवाज़ प्राप्त करें।",
-    "voice_model_saved": "कोकोरो (~88MB) इस डिवाइस पर सहेजा गया है। पठन शुरू होने पर यह प्रारंभ होता है।"
+    "voice_model_saved": "कोकोरो (~88MB) इस डिवाइस पर सहेजा गया है। पठन शुरू होने पर यह प्रारंभ होता है।",
+    "engine_auto_stt_online": "स्वतः (डाउनलोड होने पर डिवाइस पर Whisper, अन्यथा ब्राउज़र स्पीच)",
+    "engine_browser_speech_online": "ब्राउज़र स्पीच (ऑनलाइन सेवा)",
+    "engine_browser_voice_online": "ब्राउज़र आवाज़ (ऑनलाइन)",
+    "engine_image_edits": "संपादन",
+    "engine_image_edits_label": "संपादन: {engine}",
+    "engine_image_flux_local": "FLUX (स्थानीय)",
+    "engine_image_gemini_cloud": "Gemini (क्लाउड)",
+    "engine_image_sana_local": "SANA-Sprint (स्थानीय)",
+    "engine_image_sd_local": "SD-Turbo (स्थानीय)",
+    "engine_images": "चित्र",
+    "engine_images_off": "चित्र बंद",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "माइक्रोफ़ोन उपयोग में है",
+    "engine_mic_listening_short": "सुन रहा है",
+    "engine_overall_cloud": "क्लाउड का उपयोग",
+    "engine_overall_cloud_note": "कम से कम एक इंजन ऑनलाइन सेवा को कार्य भेजता है।",
+    "engine_overall_local": "सब कुछ डिवाइस पर",
+    "engine_overall_local_note": "हर इंजन इसी डिवाइस पर चलता है।",
+    "engine_summary_title_images": "AI: {ai} · आवाज़: {voice} · माइक: {mic} · चित्र: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "ब्राउज़र / डिवाइस",
+    "voice_download": "डाउनलोड करें",
+    "voice_downloaded": "डाउनलोड किया गया",
+    "voice_piper_group": "Piper · ऑफ़लाइन आवाज़ें",
+    "voice_piper_prefer": "समर्थित भाषाओं के लिए Piper को प्राथमिकता दें",
+    "voice_piper_remove": "ऑफ़लाइन {lang} आवाज़ हटाएँ",
+    "voice_preview": "पूर्वावलोकन",
+    "voice_preview_named": "{voice} का पूर्वावलोकन",
+    "voice_preview_playing": "{voice} चल रहा है",
+    "voice_preview_unavailable": "{voice} का पूर्वावलोकन नहीं चल सका।",
+    "engine_ai_not_setup": "AI सेट नहीं है"
   },
   "translate": {
     "target_label": "इस भाषा में अनुवाद करें",
@@ -11088,7 +11145,12 @@
     "companion_on": "{language} में एक दूसरा संस्करण शामिल करें।",
     "glossary_hint": "नए शब्दकोश अपने शब्दों और परिभाषाओं का अनुवाद करते हैं। पुराने अंग्रेज़ी-आधारित शब्दकोश अनुवाद स्तंभ जोड़ते हैं।",
     "no_resources": "अनुवाद करने के लिए कोई योग्य संसाधन नहीं हैं।",
-    "scope_hint": "मूल पाठ सुरक्षित रहते हैं। बैच अनुवाद मौजूदा अनुवादित प्रतियों को छोड़ देता है।"
+    "scope_hint": "मूल पाठ सुरक्षित रहते हैं। बैच अनुवाद मौजूदा अनुवादित प्रतियों को छोड़ देता है।",
+    "failed_resources": "वे संसाधन जिनका अनुवाद नहीं हो सका",
+    "result_summary": "{total} में से {count} संसाधनों का {language} में अनुवाद हुआ",
+    "retry_failed": "विफल पुनः प्रयास करें ({count})",
+    "running": "{language} में अनुवाद हो रहा है…",
+    "source_unavailable": "स्रोत उपलब्ध नहीं है"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "नमस्ते! मैं AlloBot हूँ। आपके काम करते समय मैं सुझाव देता रहूँगा।",
@@ -11307,7 +11369,11 @@
     "lesson_part_colors": "पाठ भाग रंग",
     "lesson_part_none": "कोई पाठ भाग नहीं",
     "open_failed": "यह सहेजा गया संसाधन खोला नहीं जा सका। कनेक्शन जांचें और पुनः प्रयास करें।",
-    "resource_incomplete": "यह सहेजा गया संसाधन अधूरा है और खोला नहीं जा सका। आपका वर्तमान कार्य अभी भी उपलब्ध है।"
+    "resource_incomplete": "यह सहेजा गया संसाधन अधूरा है और खोला नहीं जा सका। आपका वर्तमान कार्य अभी भी उपलब्ध है।",
+    "all_languages": "सभी भाषाएँ",
+    "filter_by_language_aria": "संसाधनों को भाषा के अनुसार फ़िल्टर करें",
+    "multilingual": "बहुभाषी",
+    "browse_community_catalog": "समुदाय कैटलॉग"
   },
   "input": {
     "empty_student_explore_open": "सीखने के उपकरण खोलें",
@@ -11723,7 +11789,15 @@
       "single_key_shortcuts": "एकल-कुंजी शॉर्टकट",
       "single_key_shortcuts_sub": "सहायता मोड चालू या बंद करने के लिए ? दबाएँ। यदि आप वॉइस इनपुट का उपयोग करते हैं या अक्सर गलती से कुंजियाँ दबा देते हैं, तो इसे बंद कर दें। टूलबार में सहायता मोड बटन फिर भी काम करता है।",
       "syllables": "शब्दांश विभाजन (a·b·c)",
-      "syllables_sub": "बहु-शब्दांश शब्दों को ऑफ़लाइन विभाजित करता है (एआई की आवश्यकता नहीं)"
+      "syllables_sub": "बहु-शब्दांश शब्दों को ऑफ़लाइन विभाजित करता है (एआई की आवश्यकता नहीं)",
+      "highlight_auto": "थीम डिफ़ॉल्ट",
+      "highlight_blue": "नीला",
+      "highlight_green": "हरा",
+      "highlight_pink": "गुलाबी",
+      "highlight_underline": "केवल रेखांकन",
+      "highlight_yellow": "पीला",
+      "read_aloud_highlight": "ज़ोर से पठन हाइलाइट",
+      "read_aloud_highlight_desc": "ज़ोर से पढ़े जा रहे वाक्य का रंग। हर विकल्प को प्रत्येक थीम पर स्पष्ट पठनीयता के लिए समायोजित किया गया है।"
     },
     "reading_theme": "🎨 पढ़ना विषय",
     "reading_theme_desc": "Background & पाठ रंग के लिए सभी सामग्री views",
@@ -13025,7 +13099,10 @@
       "available": "खेलों के लिए शब्द उपलब्ध हैं।",
       "matching_help": "युग्म: शब्दों को अर्थ या चित्रों से जोड़ें",
       "memory_help": "युग्म: शब्द, चित्र या अर्थ याद रखें",
-      "pairs": "युग्म"
+      "pairs": "युग्म",
+      "fill_gap": "रिक्त स्थान भरें",
+      "fill_gap_help": "प्रत्येक शब्द को गद्यांश के वाक्य में वापस रखें",
+      "fill_gap_needs": "कम से कम 3 ऐसे शब्दावली शब्दों की आवश्यकता है जो गद्यांश में आते हैं"
     },
     "images": {
       "mulberry_unavailable": "Mulberry खोज उपलब्ध नहीं है। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
@@ -13371,7 +13448,36 @@
     "syllables_placeholder": "जैसे pho·to·syn·the·sis",
     "translation_cell_placeholder": "शब्द: अर्थ",
     "words_to_find": "खोजने के लिए शब्द",
-    "worksheet_match_part": "मिलान अक्षर"
+    "worksheet_match_part": "मिलान अक्षर",
+    "batch_images": {
+      "ai_blocked": "AI चित्र निर्माण अभी उपलब्ध नहीं है।",
+      "ai_off": "AI चित्र निर्माण बंद है। आप अभी भी एक-एक करके प्रत्येक चित्र बदल सकते हैं।",
+      "apply_edit": "सभी चित्रों पर लागू करें",
+      "confirm_edit": "क्या {count} चित्रों पर “{instruction}” लागू करें? आप इसे बाद में पूर्ववत कर सकते हैं।",
+      "confirm_edit_yes": "संपादन लागू करें",
+      "confirm_label": "सभी शब्दों के चित्रों की पुष्टि करें",
+      "confirm_regenerate": "क्या {count} चित्रों को वर्तमान शैली में नए AI चित्रों से बदलें? आप इसे बाद में पूर्ववत कर सकते हैं।",
+      "confirm_regenerate_yes": "चित्र बदलें",
+      "custom_label": "या प्रत्येक चित्र के लिए एक बदलाव लिखें",
+      "default_style": "ऐप डिफ़ॉल्ट",
+      "edit_all": "सभी चित्र संपादित करें ({count})",
+      "failed_words": "पूरा नहीं हो सका: {words}।",
+      "fill": "छूटे हुए चित्र भरें ({count})",
+      "include_chosen": "मेरे द्वारा अपलोड या चुने गए चित्र भी शामिल करें",
+      "nothing": "किसी भी शब्द में इस बदलाव की आवश्यकता नहीं है।",
+      "progress": "चित्रों पर कार्य जारी: {total} में से {done}",
+      "regenerate": "AI चित्र पुनः बनाएँ ({count})",
+      "remove_words": "शब्द हटाएँ",
+      "stopping": "चल रहे चित्रों के बाद रुक रहा है...",
+      "style_note": "नए और संपादित चित्र वर्तमान चित्र शैली का उपयोग करते हैं: {style}",
+      "summary": "चित्र कार्य पूर्ण: {done} पूर्ण, {failed} विफल, {skipped} छोड़े गए।",
+      "summary_auth": "रुक गया: चित्र सेवा ने AI कुंजी अस्वीकार कर दी। AI बैकएंड सेटिंग्स जाँचें और पुनः प्रयास करें। {done} पूर्ण, {stopped} अपरिवर्तित रहे।",
+      "summary_stopped": "रुक गया। {done} पूर्ण, {failed} विफल, {stopped} अपरिवर्तित रहे।",
+      "toggle": "सभी शब्दों के लिए चित्र",
+      "undo": "सभी शब्दों के चित्र पूर्ववत करें",
+      "undo_done": "{count} चित्र पुनर्स्थापित किए गए।",
+      "undo_partial": "{count} चित्र पुनर्स्थापित किए गए। बैच के बाद बदले गए {kept} चित्र सुरक्षित रखे गए।"
+    }
   },
   "text_tools": {
     "click_to_add": "क्लिक करें को जोड़ें को शब्दकोश",
@@ -13469,7 +13575,9 @@
     "status_checking": "Checking भाषा pack...",
     "status_generating": "Generating अनुवाद...",
     "status_translating_part": "Translating part {current} का {total}...",
-    "status_resuming": "Resuming अनुवाद ({done}/{total})…"
+    "status_resuming": "Resuming अनुवाद ({done}/{total})…",
+    "status_no_ai_custom": "{lang} के लिए कोई पहले से बना भाषा पैक नहीं है, और AI अनुवाद सेटअप नहीं है।",
+    "status_pack_unreachable": "अभी {lang} भाषा पैक डाउनलोड नहीं हो सका (नेटवर्क या स्कूल फ़िल्टर ने भाषा सर्वर को रोक दिया)। अपना कनेक्शन जाँचें और फिर प्रयास करें।"
   },
   "languages": {
     "english": "अंग्रेज़ी",
@@ -15221,7 +15329,11 @@
     "word_parts_unavailable": "शब्द भाग अनुपलब्ध हैं। आप फिर भी शब्द सुन सकते हैं।",
     "word_recording": "रिकॉर्डिंग सुनें",
     "word_sounds": "शब्द ध्वनियाँ",
-    "your_reading": "आपका पठन"
+    "your_reading": "आपका पठन",
+    "paragraph_spotlight": "अनुच्छेद स्पॉटलाइट",
+    "paragraph_spotlight_hint": "अन्य अनुच्छेदों को हल्का करता है ताकि एक अनुच्छेद स्पष्ट रहे",
+    "teacher_group_edit": "पाठ संपादित और समायोजित करें",
+    "teacher_group_prepare": "विद्यार्थियों के लिए समीक्षा और तैयारी करें"
   },
   "quiz": {
     "live_student": {
@@ -18637,7 +18749,47 @@
     "generate_and_send_button": "उत्पन्न करें & भेजें को कक्षा",
     "visual_aid_alt": "दृश्य aid",
     "reaction_prompt": "कैसे do आप feel के बारे में यह?",
-    "response_sent_confirmation": "प्रतिक्रिया sent ✓"
+    "response_sent_confirmation": "प्रतिक्रिया sent ✓",
+    "message_panel": {
+      "autoplay_blocked": "आपके शिक्षक ने इसे ज़ोर से पढ़ने के लिए भेजा है। आवाज़ चलाने के लिए आपके ब्राउज़र को एक टैप की आवश्यकता है।",
+      "play_message": "संदेश चलाएँ",
+      "teacher_image_alt": "आपके शिक्षक की ओर से चित्र"
+    },
+    "send_panel": {
+      "ai_image_attached": "AI चित्र संलग्न है",
+      "autoplay_desc": "संदेश पहुँचते ही विद्यार्थी के उपकरणों और इस उपकरण पर ज़ोर से पढ़कर सुनाता है। यदि ब्राउज़र ध्वनि रोकता है, तो विद्यार्थियों को 'संदेश चलाएँ' बटन दिखता है।",
+      "char_count": "{count} अक्षर",
+      "choose_settings": "इस संदेश के लिए भाषा और स्तर चुनें",
+      "clear_confirm": "हाँ, इतिहास साफ़ करें",
+      "clear_confirm_question": "क्या सभी {count} संदेश हटाएँ?",
+      "delivery_failed_title": "संदेश बन गया, लेकिन विद्यार्थियों को नहीं भेजा गया।",
+      "delivery_failed_toast": "ब्रिज संदेश बन गया, लेकिन विद्यार्थियों को नहीं भेजा गया।",
+      "delivery_local": "कोई लाइव सत्र नहीं चल रहा है, इसलिए यह केवल यहीं दिखाया गया है।",
+      "delivery_sent": "लाइव सत्र में भेज दिया गया।",
+      "f2f_button": "आमने-सामने बातचीत",
+      "f2f_button_desc": "लाइव अनुवाद और ज़ोर से पढ़ने की सुविधा के साथ दो भाषाओं में बातचीत करें। नीचे खुलता है।",
+      "generated": "✅ ब्रिज संदेश तैयार हो गया।",
+      "group_settings_note": "प्रत्येक समूह अपनी स्वयं की भाषा और पठन स्तर का उपयोग करता है।",
+      "history_cleared_count": "इतिहास से {count} संदेश हटाए गए।",
+      "history_restored": "इतिहास पुनर्स्थापित किया गया",
+      "how_it_works_desc": "लाइव सत्र में, प्रत्येक विद्यार्थी का उपकरण आपके संदेश का अपना संस्करण तैयार करता है। \"प्रत्येक समूह की सेटिंग उपयोग करें\" के साथ हर उपकरण अपने समूह की भाषा और पठन स्तर अपनाता है। \"भाषा और स्तर चुनें\" के साथ सभी उपकरण आपकी चुनी हुई सेटिंग उपयोग करते हैं।",
+      "image_dropped": "आपका चित्र भेजने के लिए बहुत बड़ा था, इसलिए विद्यार्थियों को संदेश बिना चित्र के मिलेगा।",
+      "message_history": "संदेश इतिहास ({count})",
+      "no_groups_note": "कोई समूह सेट नहीं किया गया है, इसलिए प्रत्येक विद्यार्थी को नीचे चुनी गई भाषा और पठन स्तर मिलेगा।",
+      "override_hint": "प्रत्येक लक्षित समूह को {lang}, {grade} प्राप्त होगा",
+      "preview_uses_group": "यहाँ आपका पूर्वावलोकन {group} की सेटिंग ({lang}, {grade}) का उपयोग करता है।",
+      "reason_gate": "लाइव सत्रों के लिए गोपनीयता सुरक्षा लोड नहीं हो सकी, इसलिए विद्यार्थियों को कुछ नहीं भेजा गया। पृष्ठ को पुनः लोड करें और फिर से प्रयास करें।",
+      "reason_refused": "गोपनीयता सुरक्षा ने इस संदेश को रोक दिया, इसलिए विद्यार्थियों को कुछ नहीं भेजा गया।",
+      "reason_write": "लाइव सत्र को अपडेट नहीं किया जा सका। अपना इंटरनेट कनेक्शन जाँचें और फिर से प्रयास करें।",
+      "retry_send": "पुनः भेजने का प्रयास करें",
+      "retrying": "पुनः भेजा जा रहा है...",
+      "selected_group": "चयनित समूह",
+      "set_by_group": "(प्रत्येक समूह द्वारा निर्धारित)",
+      "settings_source_legend": "भाषा और पठन स्तर",
+      "undo": "पूर्ववत करें",
+      "use_group_settings": "प्रत्येक समूह की सेटिंग उपयोग करें",
+      "view_message": "संदेश देखें"
+    }
   },
   "lesson_headers": {
     "teacher": {
@@ -18767,7 +18919,8 @@
     "framework_aria": "मानक ढाँचा",
     "grade_aria": "कक्षा स्तर",
     "results_count": "{count} मानक मिले",
-    "searching": "मानकों की खोज हो रही है…"
+    "searching": "मानकों की खोज हो रही है…",
+    "mode_label": "चयन मोड"
   },
   "export_menu": {
     "label": "डाउनलोड करें As...",
@@ -19490,7 +19643,8 @@
     "workspace": {
       "panel_guide": "दृष्टिकोणों की तुलना करने के लिए दो व्यक्तित्व चुनें, दोनों से एक प्रश्न पूछें, और जानें कि उनके विचार कहाँ भिन्न हैं।",
       "single_guide": "किसी एक व्यक्तित्व को चुनें, उनके विचार जानें और अनुवर्ती प्रश्न पूछें।"
-    }
+    },
+    "sidebar_mode_label": "साक्षात्कार उत्तर मोड"
   },
   "session": {
     "start": "लाइव पढ़ाएँ",
@@ -19964,7 +20118,45 @@
     "retry_preparation": "तैयारी का पुनः प्रयास करें",
     "retry_sentence": "इस वाक्य का पुनः प्रयास करें",
     "start_over": "शुरू से प्रारंभ करें",
-    "teacher_recording": "शिक्षक रिकॉर्डिंग"
+    "teacher_recording": "शिक्षक रिकॉर्डिंग",
+    "anchor_color": "एंकर रंग",
+    "appearance": "पठन सेटिंग्स",
+    "audio_read_along": "ऑडियो साथ-पठन",
+    "audio_read_along_desc": "सिंक किए गए शब्द-हाइलाइट के साथ फुल-स्क्रीन ऑडियो प्लेयर",
+    "back_to_text": "पाठ पर वापस जाएँ",
+    "cinematic_crawl": "टेलीप्रॉम्प्टर",
+    "focus_color_group": "एंकर अक्षर का रंग",
+    "focus_mode": "शब्द गति-निर्धारक",
+    "focus_mode_title": "शब्द गति-निर्धारक — बोल्ड सहायता के साथ 1-शब्द RSVP या 2–6 शब्दों के खंड",
+    "focus_reader": "ऑडियो साथ-पठन",
+    "focus_reader_title": "ऑडियो साथ-पठन — वाक्य-हाइलाइट दृश्य के साथ फुल-स्क्रीन ऑडियो प्लेयर",
+    "hear_my_reading": "मेरी रिकॉर्डिंग सुनें",
+    "hear_my_take": "मेरी रिकॉर्डिंग सुनें",
+    "keep_read_along_open": "ऑडियो साथ-पठन खुला रखें",
+    "listen": "सुनें",
+    "mode_full_page": "पूरा पृष्ठ",
+    "mode_full_page_desc": "शब्द और व्याकरण सहायता के साथ पूरा गद्यांश पढ़ें",
+    "pictures_on_tap": "टैप पर चित्र",
+    "pictures_on_tap_title": "किसी शब्द पर टैप करने पर ऑफ़लाइन चित्र दिखाएँ (बिना AI के)",
+    "practice_sentence": "इस वाक्य का अभ्यास करें",
+    "read_along": "ऑडियो सिंक करें",
+    "reading_mode": "पठन मोड",
+    "record_reading": "इस वाक्य का अभ्यास करें",
+    "recording_close_unsaved": "ऑडियो साथ-पठन बंद करने से पहले इस रिकॉर्डिंग को सहेजें या हटाएँ।",
+    "recording_no_take_close": "सहेजने के लिए कोई रिकॉर्डिंग उपलब्ध नहीं थी। रिकॉर्डिंग संदेश देखें, फिर ऑडियो साथ-पठन बंद करें।",
+    "reveal_style": "प्रदर्शन शैली",
+    "sentence_stepper": "वाक्य क्रमिक पठन",
+    "sentence_stepper_desc": "शब्द और व्याकरण सहायता के साथ एक समय में एक वाक्य आगे बढ़ें",
+    "sounds": "शब्द ध्वनियाँ",
+    "sync_audio": "ऑडियो सिंक करें",
+    "tap_phonics": "शब्दांश और ध्वनियाँ सुनने के लिए किसी शब्द पर टैप करें",
+    "teleprompter": "टेलीप्रॉम्प्टर",
+    "teleprompter_desc": "सहज ऊपर की ओर स्क्रॉल (समतल या 3D झुकाव)",
+    "word_grammar": "शब्द और व्याकरण",
+    "word_meaning": "शब्द अर्थ",
+    "word_pacer": "शब्द गति-निर्धारक",
+    "word_pacer_desc": "1-शब्द RSVP या 2–6 शब्दों के बायोनिक खंड",
+    "word_sounds": "शब्द ध्वनियाँ"
   },
   "timer": {
     "title": "कार्य टाइमर",
@@ -23173,7 +23365,8 @@
     "allow_student_byok_ai_adults": "वयस्क छात्रों (18+) को अपना एआई प्रदाता जोड़ने की अनुमति दें",
     "allow_student_byok_ai_adults_desc": "QR और कक्षा मेलबॉक्स लिंक डिफ़ॉल्ट रूप से एआई-बंद रहते हैं। गूगल जेमिनी API की शर्तों के अनुसार उपयोगकर्ताओं की आयु 18 वर्ष या अधिक होनी चाहिए, और अन्य प्रदाता नाबालिगों के लिए अपनी शर्तें रखते हैं, इसलिए AlloFlow इसे वयस्क शिक्षा और कॉलेज कक्षाओं तक सीमित रखता है। छात्रों को अपनी सत्र-मात्र कुंजी सत्यापित करनी होती है; आपकी API कुंजी कभी साझा नहीं की जाती।",
     "student_byok_adults_confirmed": "मैं पुष्टि करता हूँ कि इस प्रोजेक्ट का उपयोग करने वाला प्रत्येक छात्र 18 वर्ष या अधिक आयु का है",
-    "student_byok_adults_confirmed_desc": "आवश्यक। जब तक यह चयनित न हो, छात्र लिंक एआई-बंद रहते हैं।"
+    "student_byok_adults_confirmed_desc": "आवश्यक। जब तक यह चयनित न हो, छात्र लिंक एआई-बंद रहते हैं।",
+    "permissions_paused_hint": "सभी छात्र एडवेंचर नियंत्रण लॉक हैं। यदि आप बाद में अनलॉक करते हैं, तो आपके अलग-अलग चयन सुरक्षित रहेंगे।"
   },
   "bot": {
     "mood_idle": "मैं Allo हूँ! मदद चाहिए?",
@@ -25377,7 +25570,6 @@
       "build_rectangular_prisms_with_unit_cubes": "इकाई घनों से आयताकार प्रिज़्म बनाएँ। घुमाएँ, ज़ूम करें, परतें देखें।",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "विवर्तनिक प्लेटें, भूकंप, ज्वालामुखी और महाद्वीपीय विस्थापन देखें।",
       "measure_and_construct_angles_classify_acute": "कोण मापें और बनाएँ। न्यून, समकोण, अधिक और प्रतिवर्ती कोणों को वर्गीकृत करें।",
-      "trace_the_transformation_of_igneous_sedimentary": "आग्नेय, अवसादी और कायांतरित चट्टानों का रूपांतरण देखें।",
       "microscope_mode_observe_control_and_quiz": "सूक्ष्मदर्शी मोड: जीवों को देखें, नियंत्रित करें और प्रश्नों के उत्तर दें। XP कमाएँ!",
       "build_3d_shapes_measure_properties_and": "3D आकृतियाँ बनाएँ, गुण मापें और 3D प्रिंटिंग के लिए STL फ़ाइलें निर्यात करें।",
       "fly_through_a_3d_milky_way": "3D आकाशगंगा में उड़ें। तारों के प्रकार, नीहारिकाएँ और ब्लैक होल खोजें।",
@@ -28755,7 +28947,8 @@
     },
     "vision_model_aria": "विज़न AI मॉडल",
     "vision_model_hint": "(छवि विश्लेषण / OCR)",
-    "vision_model_label": "विज़न मॉडल"
+    "vision_model_label": "विज़न मॉडल",
+    "personal_key_notice": "आपकी कुंजी केवल आपके निजी उपयोग के लिए है। विद्यार्थियों को आपके जिले की अनुमति से स्कूल के Gemini के माध्यम से AI का उपयोग करना चाहिए।"
   },
   "diff_view": {
     "title": "स्रोत PDF ↔ Remediated HTML · Diff",
@@ -31209,7 +31402,15 @@
     "sr_line_sight_words_g1": "कक्षा 1 में अक्सर पढ़ाए जाने वाले दृश्य शब्द।",
     "sr_line_sight_words_g2_3": "कक्षा 2 और 3 में अक्सर पढ़ाए जाने वाले दृश्य शब्द।",
     "sr_line_subitize_dots": "एक पैटर्न में बिंदु। छात्र एक-एक करके गिने बिना बताता है कि कितने बिंदु हैं।",
-    "sr_line_vowel_teams_r": "साथ मिलकर काम करने वाले स्वर, जैसे e-e और o-a, तथा r के साथ स्वर, जैसे a-r।"
+    "sr_line_vowel_teams_r": "साथ मिलकर काम करने वाले स्वर, जैसे e-e और o-a, तथा r के साथ स्वर, जैसे a-r।",
+    "history_title": "⏱️ गणित प्रवाह · {grade}",
+    "open_aria": "मुख्य दृश्य में गणित प्रवाह खोलें",
+    "open_button": "⏱️ गणित प्रवाह खोलें (पूर्ण दृश्य)",
+    "opened_toast": "⏱️ गणित प्रवाह मुख्य दृश्य में खुल गया",
+    "saved_note": "इतिहास में सहेजा गया ताकि छात्र और शिक्षक इसे मुख्य कार्यक्षेत्र में दोबारा खोल सकें।",
+    "sidebar_description": "पूर्ण कार्यक्षेत्र में समयबद्ध CBM गणना जाँच, बिना समय सीमा सटीकता अभ्यास और दक्षता पुनरावृत्ति।",
+    "tagline": "गणना प्रवाह और CBM जाँच",
+    "title": "गणित प्रवाह"
   },
   "cg3d": {
     "open": "खोलें",
@@ -32425,7 +32626,12 @@
     "output_use_app": "ऐप की भाषा ({language}) का उपयोग करें",
     "remove_added_language": "जोड़ी गई भाषाओं से {language} हटाएँ",
     "remove_app_added_language_hint": "इस जोड़ी गई भाषा को हटाएँ; यह ऐप की भाषा के रूप में उपलब्ध रहेगी।",
-    "translations_all_hint": "यह हर आउटपुट भाषा पर लागू होता है। एक जैसी भाषाएँ दूसरा संस्करण नहीं जोड़तीं।"
+    "translations_all_hint": "यह हर आउटपुट भाषा पर लागू होता है। एक जैसी भाषाएँ दूसरा संस्करण नहीं जोड़तीं।",
+    "emojis_off_short": "इमोजी बंद",
+    "emojis_on_short": "इमोजी चालू",
+    "grades_short": "कक्षाएँ",
+    "summary_selected": "चयनित",
+    "tone_short": "शैली"
   },
   "storage": {
     "preset_automatic": "स्वचालित",
@@ -33418,7 +33624,8 @@
     "solo_xp": "साहसिक XP",
     "solo_yes": "हाँ",
     "solo_your_explanation": "आपकी व्याख्या",
-    "source_questions_required": "अवधारणा खोज के लिए वैध उत्तर कुंजी वाला कम से कम एक बहुविकल्पीय प्रश्न आवश्यक है।"
+    "source_questions_required": "अवधारणा खोज के लिए वैध उत्तर कुंजी वाला कम से कम एक बहुविकल्पीय प्रश्न आवश्यक है।",
+    "solo_no": "नहीं"
   },
   "share_collect": {
     "about_survey_label": "इस सर्वेक्षण के बारे में (वैकल्पिक, उत्तरदाताओं को दिखाया जाएगा)",
@@ -36885,7 +37092,9 @@
     "loading_tools_left": "{n} बाकी",
     "connect_self_test": "जुड़ें और स्व-परीक्षण करें",
     "end_failed": "इस डिवाइस पर कक्षा बंद हो गई, लेकिन मेलबॉक्स ने इसकी पुष्टि नहीं की। लाइव पैनल फिर से खोलें और इसे दोबारा समाप्त करें, या \"सभी सत्र बंद करें\" का उपयोग करें।",
-    "testing_connection": "परीक्षण हो रहा है…"
+    "testing_connection": "परीक्षण हो रहा है…",
+    "auto_token_note": "कॉपी की गई स्क्रिप्ट में एक निजी एडमिन टोकन स्वचालित रूप से जुड़ जाता है और नीचे पहले से भरा होता है।",
+    "optional_it_setup": "स्कूल IT के लिए वैकल्पिक: Drive अनुमतियाँ सीमित करें (appsscript.json) या एडिटर में मैन्युअल सेटअप करें"
   },
   "standards_finder": {
     "ambiguous_framework": "कई सटीक मिलान। अपेक्षित ढाँचा चुनें।",
@@ -41504,7 +41713,17 @@
     "warn_attempt_view_only": "यह पूर्ण प्रयास केवल वर्तमान दृश्य में उपलब्ध है क्योंकि निजी ब्राउज़र स्टोरेज उपलब्ध नहीं है। इस पृष्ठ को खुला रखें या पुनः प्रयास करें।",
     "warn_history_clear_failed": "ब्राउज़र स्टोरेज से निजी इतिहास साफ़ नहीं किया जा सका। कुछ भी छिपाया या साफ़ किया हुआ नहीं बताया गया।",
     "word_attempt": "प्रयास",
-    "word_attempts": "प्रयास"
+    "word_attempts": "प्रयास",
+    "coach_hint_unavailable_note": "इस सत्र में AI संकेत उपलब्ध नहीं हैं। अपने ड्राफ़्ट के मार्गदर्शन के लिए ऊपर दिए गए कोच प्रश्नों का उपयोग करें।",
+    "common_cancel": "रद्द करें",
+    "target_filter_aria": "स्मृति लक्ष्य फ़िल्टर करें",
+    "target_filter_clear": "सभी दिखाएँ",
+    "target_filter_empty": "\"{query}\" से मेल खाने वाला कोई स्मृति लक्ष्य नहीं है।",
+    "target_filter_placeholder": "स्मृति लक्ष्य फ़िल्टर करें…",
+    "target_stepper_group": "स्मृति लक्ष्यों पर त्वरित जाएँ",
+    "target_worked": "अभ्यास किया या व्यक्तिगत बनाया गया",
+    "visual_remove_confirm": "हाँ, हटाएँ",
+    "visual_remove_confirm_prompt": "क्या इस दृश्य को हटाएँ?"
   },
   "studio_response": {
     "conflict": "असहेजे परिवर्तनों की समीक्षा आवश्यक",
@@ -43034,7 +43253,8 @@
     "use_tool": "चयनित उपकरण उपयोग करें",
     "west": "पश्चिम",
     "why_it_worked": "यह क्यों कारगर रहा",
-    "your_latest_discoveries": "एकत्रित: {items}"
+    "your_latest_discoveries": "एकत्रित: {items}",
+    "object_action_result": "{name}: {message}"
   },
   "end_session": {
     "brief_counts": "{activities} गतिविधियाँ · {submissions} प्रस्तुतियाँ · {revisions} संशोधन",
@@ -43317,7 +43537,26 @@
     "tier_tiny": "सूक्ष्म",
     "tier_tiny_help": "सबसे तेज़। शुरुआत करने के लिए अच्छा विकल्प।",
     "title": "वाक् सेटअप",
-    "your_language": "आपकी भाषा"
+    "your_language": "आपकी भाषा",
+    "ui": {
+      "accept_gemini": "Gemini स्वीकार करें",
+      "accepted_gemini": "✓ Gemini स्वीकृत",
+      "cancel": "रद्द करें",
+      "copied": "✓ कॉपी किया गया",
+      "copy": "कॉपी करें",
+      "edit": "संपादित करें",
+      "edited": "✓ संपादित",
+      "edited_phrase": "संपादित वाक्यांश",
+      "gemini_audio": "Gemini ऑडियो:",
+      "include_my_recorded_voice_clips": "मेरी रिकॉर्ड की गई वॉइस क्लिप शामिल करें (",
+      "keep_whisper": "Whisper रखें",
+      "kept_whisper": "✓ Whisper रखा गया",
+      "local_whisper": "स्थानीय Whisper:",
+      "mb_free": "MB खाली",
+      "play_5s_clip": "5 सेकंड क्लिप चलाएँ",
+      "save_edit": "संपादन सहेजें",
+      "stop_clip": "क्लिप रोकें"
+    }
   },
   "storyforge_updates": {
     "ai_unavailable": "एआई उपकरण उपलब्ध नहीं हैं। आप लिखना जारी रख सकते हैं और स्व-जाँच का उपयोग कर सकते हैं।",
@@ -43472,5 +43711,150 @@
   "readinglib_use_page_cta": "पृष्ठ {n} उपयोग करें",
   "readinglib_use_range_cta": "पृष्ठ {from}–{to} उपयोग करें",
   "readinglib_use_source_btn": "स्रोत पाठ के रूप में उपयोग करें",
-  "readinglib_use_source_multi_hint": "स्रोत पैनल में लोड करने के लिए सभी पृष्ठ, वर्तमान पृष्ठ या पृष्ठ सीमा चुनें"
+  "readinglib_use_source_multi_hint": "स्रोत पैनल में लोड करने के लिए सभी पृष्ठ, वर्तमान पृष्ठ या पृष्ठ सीमा चुनें",
+  "brand_profile": {
+    "ui": {
+      "color_accent": "एक्सेंट / लिंक",
+      "color_bg": "पृष्ठ पृष्ठभूमि",
+      "color_body": "मुख्य पाठ",
+      "color_card_bg": "कार्ड पृष्ठभूमि",
+      "color_card_border": "कार्ड बॉर्डर",
+      "color_heading": "शीर्षक",
+      "current": "वर्तमान",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia सेरिफ़",
+      "font_inter": "Inter / सिस्टम सैंस",
+      "font_monospace": "मोनोस्पेस",
+      "font_system_serif": "सिस्टम सेरिफ़",
+      "font_verdana": "Verdana (उच्च पठनीयता)",
+      "hex_value": "हेक्स मान",
+      "low": "कम",
+      "preset_classic_navy": "क्लासिक नेवी",
+      "preset_forest_slate": "फ़ॉरेस्ट स्लेट",
+      "preset_high_contrast_ink": "उच्च-कंट्रास्ट स्याही",
+      "preset_warm_heritage": "वॉर्म हेरिटेज",
+      "unnamed": "(अनाम)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "AI ऑडिट:",
+      "ai_glossary_review_is_unavailable_under": "वर्तमान नीति के तहत AI शब्दावली समीक्षा उपलब्ध नहीं है।",
+      "alternative_text": "वैकल्पिक पाठ",
+      "analysis_could_not_be_completed": "विश्लेषण पूरा नहीं किया जा सका।",
+      "and_were_skipped_the_exported_document": ") और उन्हें छोड़ दिया गया। निर्यात किया गया दस्तावेज़ फिर भी सामान्य रूप से खुलता है।",
+      "assessment_html_downloaded_without_answer_be": "उत्तर-युक्त प्रोजेक्ट डेटा के बिना मूल्यांकन HTML डाउनलोड किया गया।",
+      "audio_could_not_be_generated_for": "इनके लिए ऑडियो तैयार नहीं किया जा सका",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "विद्यार्थी फ़ाइल और निजी शिक्षक पैकेज तैयार किया जा रहा है...",
+      "cant_be_exported_as_static_documents": ") को स्थिर दस्तावेज़ के रूप में निर्यात नहीं किया जा सकता।",
+      "checks_passed": "जाँच सफल रहीं",
+      "could_not_generate_inline_passage_audio": "इनलाइन गद्यांश ऑडियो तैयार नहीं हो सका, इसलिए वह प्लेबैक नियंत्रण हटा दिया गया।",
+      "downloading_html": "HTML डाउनलोड हो रहा है…",
+      "edit": "संपादित करें",
+      "edit_image_alternative_text": "चित्र का वैकल्पिक पाठ संपादित करें",
+      "editable_project_backup_download": "संपादन योग्य प्रोजेक्ट बैकअप डाउनलोड",
+      "export_came_back_empty_the_document": "निर्यात खाली लौटा — दस्तावेज़ पाइपलाइन अभी तैयार नहीं हो सकती। कृपया पुनः प्रयास करें।",
+      "export_downloaded_project_backup_is_ready": "निर्यात डाउनलोड हो गया। स्क्रीन पर दिए गए बटन से प्रोजेक्ट बैकअप तैयार है।",
+      "generating_and_compressing_selected_voice_au": "चुनी गई आवाज़ का ऑडियो तैयार और संपीड़ित किया जा रहा है... इसमें थोड़ा समय लग सकता है।",
+      "generating_read_aloud_audio_this_may": "ज़ोर से पढ़ने का ऑडियो तैयार किया जा रहा है... इसमें थोड़ा समय लग सकता है।",
+      "heads_up_the_downloadable_audio_is": "ध्यान दें: डाउनलोड करने योग्य ऑडियो में वे हिस्से शामिल नहीं हैं जिनकी आवाज़ नहीं बन सकी (डाउनलोड कार्ड में उनकी संख्या दिखती है)।",
+      "html_downloaded_project_backup_is_ready": "HTML डाउनलोड हो गया। स्क्रीन पर दिए गए बटन से प्रोजेक्ट बैकअप तैयार है।",
+      "html_export_downloaded": "HTML निर्यात डाउनलोड हो गया!",
+      "interactive_resource": "इंटरैक्टिव संसाधन",
+      "new": "नया",
+      "no_exportable_resources": "कोई निर्यात योग्य संसाधन नहीं —",
+      "no_readable_passage_text_was_found": "ज़ोर से पढ़ने के लिए कोई पठनीय गद्यांश पाठ नहीं मिला।",
+      "no_reading_passages_in_this_document": "इस दस्तावेज़ में ज़ोर से पढ़ने के लिए कोई गद्यांश नहीं है — बिना ऑडियो के निर्यात किया जा रहा है।",
+      "no_resources_in_history_to_export": "निर्यात करने के लिए इतिहास में अभी कोई संसाधन नहीं है।",
+      "of": "में से",
+      "plain_full_document_narration_in_the": "चुनी गई आवाज़ में पूरे दस्तावेज़ का सरल वाचन।",
+      "private_teacher_materials_download": "निजी शिक्षक सामग्री डाउनलोड",
+      "screen_reader_style_narration_with_headings": "शीर्षकों, सूचियों, तालिकाओं और चित्र संकेतों के साथ स्क्रीन-रीडर शैली का वाचन।",
+      "selected_voice_audio_is_not_available": "चुनी गई आवाज़ का ऑडियो अभी उपलब्ध नहीं है, इसलिए निर्यात बिना ऑडियो के डाउनलोड होगा।",
+      "sentences_the_others_play_normally": "वाक्य; बाकी सामान्य रूप से चलते हैं।",
+      "some_audio_versions_could_not_be": "कुछ ऑडियो संस्करण तैयार नहीं किए जा सके (",
+      "standard_narration": "मानक वाचन",
+      "structured_audio": "संरचित ऑडियो",
+      "student_file_ready_keep_the_separately": "विद्यार्थी फ़ाइल तैयार है। अलग नाम वाली TEACHER फ़ाइल या पैकेज को निजी रखें—इसमें उत्तर शामिल हैं।",
+      "the_chosen_font_could_not_be": "चुना गया फ़ॉन्ट फ़ाइल के भीतर सहेजा नहीं जा सका, इसलिए यह केवल तभी दिखेगा जब पृष्ठ ऑनलाइन खोला जाएगा।",
+      "the_private_teacher_zip_could_not": "निजी शिक्षक ZIP तैयार नहीं किया जा सका, इसलिए इसके बजाय शिक्षक HTML अलग से डाउनलोड होगा।",
+      "violation": "उल्लंघन"
+    }
+  },
+  "generate": {
+    "ui": {
+      "glossary_terms_missing": "कुछ सहेजे गए शब्दावली शब्द नए पाठ में मौजूद नहीं हैं।"
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "सुलभ ग्राफ़ रूपरेखा",
+    "outline_empty": "सूचीबद्ध करने के लिए कोई नोड नहीं है।",
+    "relationships": "संबंध",
+    "relationships_empty": "सूचीबद्ध करने के लिए कोई संबंध नहीं है।",
+    "source": "स्रोत",
+    "source_none": "उपलब्ध नहीं कराया गया"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "एक कक्षा संसाधन खोला नहीं जा सका। इसे फिर से डाउनलोड करने के लिए पुनः प्रयास करें।",
+      "image_status_needs_a_mailbox_update": "चित्र स्थिति के लिए मेलबॉक्स अपडेट आवश्यक है",
+      "image_status_unavailable": "चित्र स्थिति उपलब्ध नहीं है",
+      "images_awaiting_device": "चित्र: डिवाइस की प्रतीक्षा",
+      "images_loaded": "चित्र लोड हो गए",
+      "images_loading": "चित्र लोड हो रहे हैं",
+      "images_no_recent_response": "चित्र: कोई हालिया प्रतिक्रिया नहीं",
+      "loading_class_images": "कक्षा के चित्र लोड हो रहे हैं:",
+      "resending_images": "चित्र पुनः भेजे जा रहे हैं…",
+      "retry_images": "चित्र पुनः प्रयास करें",
+      "retry_images_for": "इनके लिए चित्र पुनः भेजें",
+      "retry_resource": "संसाधन पुनः प्रयास करें",
+      "student": "विद्यार्थी"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "सक्रिय कक्षा सहायताएँ (नाम हटाए गए): ",
+    "active_region_aria": "सक्रिय कक्षा व्यवहार सहायताएँ",
+    "clear_btn": "सहायताएँ हटाएँ"
+  },
+  "lesson_map": {
+    "ai_needed": "इस संसाधन को बनाने के लिए सेटिंग्स में एक AI प्रदाता जोड़ें।",
+    "apply_and_build": "बढ़िया है — लागू करें और बनाएँ",
+    "apply_only": "बॉक्स में लागू करें (पहले मुझे बदलाव करने दें)",
+    "bot_error": "AlloBot अभी AI से जुड़ नहीं सका। इसके बजाय आप नीचे किसी भी बॉक्स पर क्लिक कर सकते हैं।",
+    "bot_label": "या बस AlloBot को बताएँ कि आपको क्या चाहिए (कुछ भी चलने से पहले आप हर बॉक्स की समीक्षा और स्वीकृति करते हैं):",
+    "bot_placeholder": "उदा., \"अंग्रेज़ी और हिंदी में जल चक्र पर कक्षा 5 का पठन + शब्दावली कार्ड + 4-प्रश्न जाँच\"",
+    "bot_plan": "योजना का पूर्वावलोकन",
+    "bot_retry": "AlloBot अभी इसे योजना में नहीं बदल सका — कोई विषय, कक्षा या टूल बताकर प्रयास करें।",
+    "bot_thinking": "योजना बन रही है…",
+    "branch_grab_desc": "किसी अनुच्छेद की आवश्यकता नहीं — शब्दावली के लिए शब्द सूची, त्वरित क्विज़, सहायता उपकरण या गणित से शुरू करें।",
+    "branch_grab_title": "त्वरित एकल टूल",
+    "branch_lesson_desc": "कोई पठन, PDF, URL या विषय लाएँ — फिर जुड़े हुए पठन, शब्दावली और जाँच बनाएँ।",
+    "branch_lesson_title": "जुड़ा हुआ पाठ बनाएँ",
+    "branch_packets_desc": "शब्द ध्वनियाँ, गणित प्रवाह, पठन भूलभुलैया पैकेट, या छात्रों के सील किए गए QR परिणाम स्कैन करें।",
+    "branch_packets_title": "घर ले जाने योग्य और ऑफ़लाइन पैकेट",
+    "choose_path": "चुनें कि शुरुआत कैसे करें",
+    "dictate": "बोलकर लिखें",
+    "dictate_goal": "बोलकर लिखें",
+    "full_view_short": "पूर्ण दृश्य",
+    "gen_failed": "अभी वह संसाधन नहीं बन सका। कृपया फिर से प्रयास करें।",
+    "grab_enter_prompt": "पहले कोई शब्द सूची या विषय दर्ज करें।",
+    "grab_heading": "त्वरित एकल टूल (तुरंत उपयोग करें)",
+    "grab_sub": "सीधे शब्द सूची या विषय से शुरुआत करें — और आप बाद में ऊपर की पट्टी से हमेशा और बॉक्स जोड़ सकते हैं।",
+    "open_full": "पूर्ण कार्यक्षेत्र खोलें",
+    "open_map": "पाठ मानचित्र खोलें",
+    "packets_heading": "ऑफ़लाइन और घर के अभ्यास पैकेट",
+    "packets_sub": "किसी छात्र खाते और AI की आवश्यकता नहीं — प्रिंट करने, घर भेजने या ऑफ़लाइन उपयोग के लिए तैयार।",
+    "path_nav": "पाठ मानचित्र के चरण",
+    "plan_applied": "योजना आपके पाठ मानचित्र पर लागू हो गई — किसी भी बॉक्स में बदलाव करें या तैयार होने पर बनाएँ।",
+    "step1_title": "चरण 1: अपनी शुरुआती सामग्री लाएँ",
+    "step2_title": "चरण 2: त्वरित समायोजन",
+    "step3_title": "चरण 3: बनाने के लिए बॉक्स पर क्लिक करें",
+    "step4_title": "चरण 4: साझा करें, प्रिंट करें या अनुवाद करें",
+    "sub_family": "घर पर पढ़ाई और अभ्यास में मदद के लिए एक बार में एक चरण चुनें।",
+    "sub_independent": "किसी पाठ को सरल बनाने, शब्दावली सीखने या अपनी परीक्षा लेने के लिए आसान चरण अपनाएँ।",
+    "sub_teacher": "क्रमबद्ध बॉक्स का चरण-दर-चरण पालन करें, एकल टूल लें या AlloBot को अपने लिए मानचित्र तैयार करने दें।",
+    "switch_full": "पूर्ण कार्यक्षेत्र पर जाएँ",
+    "title": "पाठ मानचित्र"
+  }
 }

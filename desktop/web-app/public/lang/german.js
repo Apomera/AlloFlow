@@ -2004,7 +2004,7 @@
         "strengths": {
           "time": "5–10 Min.",
           "next": "Wähle die Stärken, die zu dir passen, und finde dann für jede einen echten Moment aus diesem Trimester, der sie zeigt.",
-          "purpose": "Reflektiere über deine Stärken und Entwicklungsfelder, ohne dass ein Punktestand oder eine Diagnose erstellt wird."
+          "purpose": "Über Stärken und Wachstumsbereiche nachdenken, ohne eine Punktzahl oder Diagnose zu erstellen."
         },
         "viaStrengths": {
           "time": "8–15 Min.",
@@ -6215,7 +6215,10 @@
     "teacher_full_link": "Stattdessen den vollständigen Arbeitsbereich öffnen",
     "teacher_guided_desc": "Unterrichtseinheiten mit Schritt-für-Schritt-Anleitung erstellen und anpassen.",
     "teacher_guided_link": "Stattdessen den Geführten Modus öffnen",
-    "teacher_return_full": "Unterrichtseinheiten in Ihrem vollständigen Arbeitsbereich erstellen und anpassen."
+    "teacher_return_full": "Unterrichtseinheiten in Ihrem vollständigen Arbeitsbereich erstellen und anpassen.",
+    "library_link": "Fertige Unterrichtseinheiten",
+    "more_ways_label": "Weitere Startmöglichkeiten",
+    "packets_link": "Schnelle Übungsdateien (ohne Konto)"
   },
   "guided": {
     "indicator_title": "Geführter Modus",
@@ -9628,7 +9631,9 @@
     "required_marker": "(erforderlich)",
     "retry": "Erneut versuchen",
     "saving": "Speichert…",
-    "source_number": "Quelle {number}"
+    "source_number": "Quelle {number}",
+    "default": "Standard",
+    "none": "Keine"
   },
   "meta": {
     "engagement_ideas": "Engagement-Ideen",
@@ -10887,7 +10892,8 @@
     "workbench_stale": "Das Dokument hat sich geändert, während Workbench lief — das veraltete Ergebnis wurde verworfen.",
     "workspace_erased_other_tab": "Dieser gespeicherte Arbeitsbereich wurde in einem anderen Tab gelöscht. Deine aktuelle Ansicht bleibt geöffnet, wird aber nicht mehr gespeichert.",
     "workspace_saved_without_large_media": "Arbeitsbereich mit Verlauf und Einstellungen gespeichert; große Medien oder der Builder-Entwurf passten nicht auf dieses Gerät.",
-    "writing_block_gone": "Dieser Block ist nicht mehr in der Vorschau — starte die Prüfung erneut."
+    "writing_block_gone": "Dieser Block ist nicht mehr in der Vorschau — starte die Prüfung erneut.",
+    "mailbox_script_copied_with_key": "Kopiert! Ihr privates Admin-Token ist im Skript eingebettet und unten vorausgefüllt."
   },
   "large_file": {
     "modal_title": "Importieren Groß Audio Datei",
@@ -10905,7 +10911,27 @@
     "chunk_progress": "Chunk {current} von {total}",
     "audio_only_error": "Derzeit werden für die abschnittsweise Transkription nur Audiodateien (MP3, WAV usw.) unterstützt.",
     "starting": "Wird gestartet...",
-    "engine_legend": "Transkriptions-Engine"
+    "engine_legend": "Transkriptions-Engine",
+    "ui": {
+      "first_time_download_notice": "Hinweis zum erstmaligen Download:",
+      "gemini_audio": "Gemini Audio:",
+      "gemini_audio_cloud_optional": "Gemini Audio (Cloud · Optional)",
+      "iphone_ipad_canvas_notice": "Hinweis zu iPhone/iPad Canvas:",
+      "local_whisper": "Lokales Whisper:",
+      "local_whisper_default_private_offline": "Lokales Whisper (Standard · Privat & Offline)",
+      "local_whisper_is_not_cached_on": "Lokales Whisper ist auf diesem Gerät noch nicht zwischengespeichert. Beim Start wird das lokale Sprachmodell einmalig heruntergeladen (~39–73 MB, ~1–2 Min.) und danach für künftige Aufnahmen offline gespeichert. Ihr Audio verlässt dieses Gerät nicht.",
+      "local_whisper_is_paused_inside_gemini": "Lokales Whisper ist in Gemini Canvas pausiert, um Seitenneuladungen zu verhindern. Nutzen Sie hier Gemini Audio oder öffnen Sie AlloFlow in einem Desktop-Browser.",
+      "no_model_download_stronger_on_domain": "Kein Modell-Download; stärker bei Fachvokabular, Eigennamen, Akzenten, lauten Klassenzimmern und Zeichensetzung.",
+      "no_model_download_stronger_on_technical": "Kein Modell-Download; stärker bei Fachbegriffen, Akzenten und lauten Aufnahmen mit mehreren Sprechenden. Sendet 4-Minuten-Audioabschnitte an Gemini.",
+      "private_audio_never_leaves_your_device": "Privat (Audio verlässt Ihr Gerät nie), funktioniert nach einmaligem Download offline, verbraucht kein API-Kontingent und verarbeitet lange wortgetreue Aufnahmen zuverlässig.",
+      "runs_on_your_device_audio_never": "Läuft auf Ihrem Gerät; Audio verlässt Ihr Gerät nie und benötigt keinen API-Schlüssel.",
+      "strengths_of_local_whisper_vs_gemini": "Stärken von lokalem Whisper vs. Gemini — und warum beides nutzen",
+      "transcribe_privately_with_local_whisper_firs": "Transkribieren Sie zuerst privat mit lokalem Whisper und prüfen Sie bei Bedarf anschließend im Diktierstudio mit Gemini gegen das Audio, um nur wesentliche Wortabweichungen (Homophone, Namen oder Fachbegriffe) mit 5-Sekunden-Lokalwiedergabe zu markieren.",
+      "transcription_progress": "Transkriptionsfortschritt",
+      "unavailable_right_now_requires_a_configured": "Derzeit nicht verfügbar (erfordert einen konfigurierten Gemini-API-Schlüssel mit aktiviertem KI-Audio).",
+      "untitled_media_file": "Unbenannte Mediendatei",
+      "why_use_both_cross_triangulation": "Warum beides nutzen (Kreuzprüfung):"
+    }
   },
   "formatting": {
     "bold": "Fett (**Text**)",
@@ -11078,7 +11104,38 @@
     "syllables_scope": "Gilt für Lesetexte, Quizze, Glossare, Lernhilfen, Unterrichtsstunden, Bibliotheksbücher und Aktivitäten.",
     "voice_model_get": "Stimme laden (88 MB)",
     "voice_model_missing": "Kokoro (~88 MB) ist noch nicht auf diesem Gerät. Laden Sie die Stimme, um damit vorzulesen.",
-    "voice_model_saved": "Kokoro (~88 MB) ist auf diesem Gerät gespeichert. Sie startet, sobald das Vorlesen beginnt."
+    "voice_model_saved": "Kokoro (~88 MB) ist auf diesem Gerät gespeichert. Sie startet, sobald das Vorlesen beginnt.",
+    "engine_auto_stt_online": "Auto (lokales Whisper falls heruntergeladen, sonst Browser-Spracherkennung)",
+    "engine_browser_speech_online": "Browser-Spracherkennung (Onlinedienst)",
+    "engine_browser_voice_online": "Browser-Stimme (online)",
+    "engine_image_edits": "Bearbeitungen",
+    "engine_image_edits_label": "Bearbeitungen: {engine}",
+    "engine_image_flux_local": "FLUX (lokal)",
+    "engine_image_gemini_cloud": "Gemini (Cloud)",
+    "engine_image_sana_local": "SANA-Sprint (lokal)",
+    "engine_image_sd_local": "SD-Turbo (lokal)",
+    "engine_images": "Bilder",
+    "engine_images_off": "Bilder aus",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "Mikrofon aktiv",
+    "engine_mic_listening_short": "Hört zu",
+    "engine_overall_cloud": "Nutzt Cloud",
+    "engine_overall_cloud_note": "Mindestens eine Engine sendet Daten an einen Onlinedienst.",
+    "engine_overall_local": "Alles lokal auf dem Gerät",
+    "engine_overall_local_note": "Jede Engine läuft auf diesem Gerät.",
+    "engine_summary_title_images": "KI: {ai} · Stimme: {voice} · Mikrofon: {mic} · Bilder: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "Browser / Gerät",
+    "voice_download": "Herunterladen",
+    "voice_downloaded": "Heruntergeladen",
+    "voice_piper_group": "Piper · Offline-Stimmen",
+    "voice_piper_prefer": "Piper für unterstützte Sprachen bevorzugen",
+    "voice_piper_remove": "Offline-Stimme für {lang} entfernen",
+    "voice_preview": "Vorschau",
+    "voice_preview_named": "Vorschau für {voice}",
+    "voice_preview_playing": "{voice} wird abgespielt",
+    "voice_preview_unavailable": "Vorschau für {voice} nicht möglich.",
+    "engine_ai_not_setup": "KI nicht eingerichtet"
   },
   "translate": {
     "target_label": "Übersetzen in",
@@ -11092,7 +11149,12 @@
     "companion_on": "Eine zweite Version auf {language} einbeziehen.",
     "glossary_hint": "Neue Glossare übersetzen ihre Begriffe und Definitionen. Ältere englischbasierte Glossare ergänzen Übersetzungsspalten.",
     "no_resources": "Es gibt keine geeigneten Materialien zum Übersetzen.",
-    "scope_hint": "Originale bleiben erhalten. Die Stapelübersetzung überspringt bereits übersetzte Kopien."
+    "scope_hint": "Originale bleiben erhalten. Die Stapelübersetzung überspringt bereits übersetzte Kopien.",
+    "failed_resources": "Ressourcen, die nicht übersetzt werden konnten",
+    "result_summary": "{count} von {total} Ressourcen in {language} übersetzt",
+    "retry_failed": "Fehlgeschlagene wiederholen ({count})",
+    "running": "Wird in {language} übersetzt…",
+    "source_unavailable": "Quelle nicht verfügbar"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Hallo! Ich bin AlloBot. Während du arbeitest, gebe ich dir Tipps.",
@@ -11311,7 +11373,11 @@
     "lesson_part_colors": "Farben der Stundenteile",
     "lesson_part_none": "Kein Stundenteil",
     "open_failed": "Dieses gespeicherte Material konnte nicht geöffnet werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
-    "resource_incomplete": "Dieses gespeicherte Material ist unvollständig und konnte nicht geöffnet werden. Ihre aktuelle Arbeit ist weiterhin verfügbar."
+    "resource_incomplete": "Dieses gespeicherte Material ist unvollständig und konnte nicht geöffnet werden. Ihre aktuelle Arbeit ist weiterhin verfügbar.",
+    "all_languages": "Alle Sprachen",
+    "filter_by_language_aria": "Ressourcen nach Sprache filtern",
+    "multilingual": "Mehrsprachig",
+    "browse_community_catalog": "Community-Katalog"
   },
   "input": {
     "empty_student_explore_open": "Lernwerkzeuge öffnen",
@@ -11727,7 +11793,15 @@
       "single_key_shortcuts": "Einzeltasten-Kürzel",
       "single_key_shortcuts_sub": "Drücken Sie ?, um den Hilfemodus ein- oder auszuschalten. Schalten Sie diese Option aus, wenn Sie Spracheingabe verwenden oder oft versehentlich Tasten drücken. Die Hilfemodus-Schaltfläche in der Symbolleiste funktioniert weiterhin.",
       "syllables": "Silbentrennung (a·b·c)",
-      "syllables_sub": "Trennt mehrsilbige Wörter offline (ohne KI)"
+      "syllables_sub": "Trennt mehrsilbige Wörter offline (ohne KI)",
+      "highlight_auto": "Design-Standard",
+      "highlight_blue": "Blau",
+      "highlight_green": "Grün",
+      "highlight_pink": "Rosa",
+      "highlight_underline": "Nur unterstreichen",
+      "highlight_yellow": "Gelb",
+      "read_aloud_highlight": "Vorlese-Markierung",
+      "read_aloud_highlight_desc": "Farbe des Satzes, der gerade vorgelesen wird. Jede Auswahl wird so angepasst, dass sie in jedem Design gut lesbar bleibt."
     },
     "reading_theme": "🎨 Lesethema",
     "reading_theme_desc": "Hintergrund- und Textfarbe für alle Inhaltsansichten",
@@ -13029,7 +13103,10 @@
       "available": "Wörter für Spiele verfügbar.",
       "matching_help": "Paare: Wörter mit Bedeutungen oder Bildern verbinden",
       "memory_help": "Paare: Wörter, Bilder oder Bedeutungen merken",
-      "pairs": "Paare"
+      "pairs": "Paare",
+      "fill_gap": "Lückentext",
+      "fill_gap_help": "Setze jedes Wort wieder in einen Satz aus dem Text ein",
+      "fill_gap_needs": "Benötigt mindestens 3 Glossarwörter, die im Text vorkommen"
     },
     "images": {
       "mulberry_unavailable": "Die Mulberry-Suche ist nicht verfügbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
@@ -13375,7 +13452,36 @@
     "syllables_placeholder": "z. B. Fo·to·syn·the·se",
     "translation_cell_placeholder": "Wort: Bedeutung",
     "words_to_find": "Zu findende Wörter",
-    "worksheet_match_part": "Passender Buchstabe"
+    "worksheet_match_part": "Passender Buchstabe",
+    "batch_images": {
+      "ai_blocked": "KI-Bildgenerierung ist derzeit nicht verfügbar.",
+      "ai_off": "KI-Bildgenerierung ist ausgeschaltet. Sie können jedes Bild weiterhin einzeln ändern.",
+      "apply_edit": "Auf alle Bilder anwenden",
+      "confirm_edit": "„{instruction}“ auf {count} Bilder anwenden? Sie können dies anschließend rückgängig machen.",
+      "confirm_edit_yes": "Bearbeitung anwenden",
+      "confirm_label": "Bilder für alle Wörter bestätigen",
+      "confirm_regenerate": "{count} Bilder durch neue KI-Bilder im aktuellen Stil ersetzen? Sie können dies anschließend rückgängig machen.",
+      "confirm_regenerate_yes": "Bilder ersetzen",
+      "custom_label": "Oder beschreiben Sie eine Änderung für jedes Bild",
+      "default_style": "App-Standard",
+      "edit_all": "Alle Bilder bearbeiten ({count})",
+      "failed_words": "Konnte nicht abgeschlossen werden: {words}.",
+      "fill": "Fehlende Bilder ergänzen ({count})",
+      "include_chosen": "Von mir hochgeladene oder ausgewählte Bilder einbeziehen",
+      "nothing": "Keine Wörter benötigen diese Änderung.",
+      "progress": "Bilder werden bearbeitet: {done} von {total}",
+      "regenerate": "KI-Bilder neu generieren ({count})",
+      "remove_words": "Wörter entfernen",
+      "stopping": "Wird nach den laufenden Bildern gestoppt...",
+      "style_note": "Neue und bearbeitete Bilder verwenden den aktuellen Bildstil: {style}",
+      "summary": "Bilder fertig: {done} erledigt, {failed} fehlgeschlagen, {skipped} übersprungen.",
+      "summary_auth": "Gestoppt: Der Bilddienst hat den KI-Schlüssel abgelehnt. Prüfen Sie die KI-Backend-Einstellungen und versuchen Sie es erneut. {done} erledigt, {stopped} unverändert.",
+      "summary_stopped": "Gestoppt. {done} erledigt, {failed} fehlgeschlagen, {stopped} unverändert.",
+      "toggle": "Bilder für alle Wörter",
+      "undo": "Bilder für alle Wörter rückgängig machen",
+      "undo_done": "{count} Bilder wiederhergestellt.",
+      "undo_partial": "{count} Bilder wiederhergestellt. {kept} wurden nach dem Stapel geändert und beibehalten."
+    }
   },
   "text_tools": {
     "click_to_add": "Klicken Sie, um hinzufügen zu Glossar",
@@ -13473,7 +13579,9 @@
     "status_checking": "Prüfening Sprache pack...",
     "status_generating": "Wird generiert Übersetzung...",
     "status_translating_part": "Wird überfestlegenzt part {current} von {total}...",
-    "status_resuming": "Resuming Übersetzung ({done}/{total})…"
+    "status_resuming": "Resuming Übersetzung ({done}/{total})…",
+    "status_no_ai_custom": "Kein vorgefertigtes Sprachpaket für {lang} vorhanden und die KI-Übersetzung ist nicht eingerichtet.",
+    "status_pack_unreachable": "Das Sprachpaket für {lang} konnte gerade nicht heruntergeladen werden (das Netzwerk oder ein Schulfilter hat den Sprachserver blockiert). Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
   },
   "languages": {
     "english": "Englisch",
@@ -15225,7 +15333,11 @@
     "word_parts_unavailable": "Wortbausteine sind nicht verfügbar. Du kannst dir das Wort trotzdem anhören.",
     "word_recording": "Aufnahme anhören",
     "word_sounds": "Wortklänge",
-    "your_reading": "Dein Lesetext"
+    "your_reading": "Dein Lesetext",
+    "paragraph_spotlight": "Absatz-Fokus",
+    "paragraph_spotlight_hint": "Blendet andere Absätze ab, damit ein Absatz klar im Fokus bleibt",
+    "teacher_group_edit": "Text bearbeiten & anpassen",
+    "teacher_group_prepare": "Prüfen & für Lernende vorbereiten"
   },
   "quiz": {
     "live_student": {
@@ -18641,7 +18753,47 @@
     "generate_and_send_button": "Generieren & Senden zu Klasse",
     "visual_aid_alt": "Visuell aid",
     "reaction_prompt": "How do du feel über dies?",
-    "response_sent_confirmation": "Antwort gesendet ✓"
+    "response_sent_confirmation": "Antwort gesendet ✓",
+    "message_panel": {
+      "autoplay_blocked": "Deine Lehrkraft hat diese Nachricht zum Vorlesen gesendet. Dein Browser benötigt ein Tippen, um den Ton abzuspielen.",
+      "play_message": "Nachricht abspielen",
+      "teacher_image_alt": "Bild von deiner Lehrkraft"
+    },
+    "send_panel": {
+      "ai_image_attached": "KI-Bild angehängt",
+      "autoplay_desc": "Liest die Nachricht auf Schülergeräten beim Eintreffen sowie auf diesem Gerät laut vor. Wenn ein Browser den Ton blockiert, erhalten die Lernenden eine Schaltfläche „Nachricht abspielen“.",
+      "char_count": "{count} Zeichen",
+      "choose_settings": "Sprache und Niveau für diese Nachricht wählen",
+      "clear_confirm": "Ja, Verlauf löschen",
+      "clear_confirm_question": "Alle {count} Nachrichten löschen?",
+      "delivery_failed_title": "Nachricht erstellt, aber NICHT an die Lernenden gesendet.",
+      "delivery_failed_toast": "Bridge-Nachricht erstellt, aber NICHT an die Lernenden gesendet.",
+      "delivery_local": "Es läuft keine Live-Sitzung, daher wird sie nur hier angezeigt.",
+      "delivery_sent": "An die Live-Sitzung gesendet.",
+      "f2f_button": "Gespräch von Angesicht zu Angesicht",
+      "f2f_button_desc": "Mit jemandem in zwei Sprachen sprechen – mit Live-Übersetzung und Vorlesefunktion. Öffnet sich unten.",
+      "generated": "✅ Bridge-Nachricht erstellt.",
+      "group_settings_note": "Jede Gruppe verwendet ihre eigene Sprache und ihr eigenes Leseniveau.",
+      "history_cleared_count": "{count} Nachrichten aus dem Verlauf gelöscht.",
+      "history_restored": "Verlauf wiederhergestellt",
+      "how_it_works_desc": "In einer Live-Sitzung erstellt jedes Schülergerät seine eigene Version Ihrer Nachricht. Mit „Einstellungen jeder Gruppe verwenden“ nutzt jedes Gerät die Sprache und das Leseniveau seiner Gruppe. Mit „Sprache und Niveau wählen“ verwenden alle Geräte Ihre Auswahl.",
+      "image_dropped": "Ihr Bild war zu groß zum Senden, daher erhalten die Lernenden die Nachricht ohne Bild.",
+      "message_history": "Nachrichtenverlauf ({count})",
+      "no_groups_note": "Es sind keine Gruppen eingerichtet, daher erhalten alle Lernenden die unten gewählte Sprache und das Leseniveau.",
+      "override_hint": "Jede ausgewählte Gruppe erhält {lang}, {grade}",
+      "preview_uses_group": "Ihre Vorschau hier verwendet die Einstellungen von {group} ({lang}, {grade}).",
+      "reason_gate": "Der Datenschutzschutz für Live-Sitzungen konnte nicht geladen werden, daher wurde nichts an die Lernenden gesendet. Laden Sie die Seite neu und versuchen Sie es erneut.",
+      "reason_refused": "Der Datenschutzschutz hat diese Nachricht blockiert, daher wurde nichts an die Lernenden gesendet.",
+      "reason_write": "Die Live-Sitzung konnte nicht aktualisiert werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+      "retry_send": "Erneut senden",
+      "retrying": "Wird erneut gesendet...",
+      "selected_group": "der ausgewählten Gruppe",
+      "set_by_group": "(von jeder Gruppe festgelegt)",
+      "settings_source_legend": "Sprache und Leseniveau",
+      "undo": "Rückgängig",
+      "use_group_settings": "Einstellungen jeder Gruppe verwenden",
+      "view_message": "Nachricht anzeigen"
+    }
   },
   "lesson_headers": {
     "teacher": {
@@ -18771,7 +18923,8 @@
     "framework_aria": "Standard-Rahmenwerk",
     "grade_aria": "Klassenstufe",
     "results_count": "{count} Standards gefunden",
-    "searching": "Standards werden gesucht…"
+    "searching": "Standards werden gesucht…",
+    "mode_label": "Auswahlmodus"
   },
   "export_menu": {
     "label": "Downladen As...",
@@ -19494,7 +19647,8 @@
     "workspace": {
       "panel_guide": "Wähle zwei Persönlichkeiten aus, um Perspektiven zu vergleichen, beiden eine Frage zu stellen und zu erkunden, wo ihre Ideen voneinander abweichen.",
       "single_guide": "Wähle eine Persönlichkeit aus, um ihre Ideen zu erkunden und Rückfragen zu stellen."
-    }
+    },
+    "sidebar_mode_label": "Interview-Antwortmodus"
   },
   "session": {
     "start": "Live unterrichten",
@@ -19968,7 +20122,45 @@
     "retry_preparation": "Vorbereitung erneut versuchen",
     "retry_sentence": "Diesen Satz erneut versuchen",
     "start_over": "Von vorn beginnen",
-    "teacher_recording": "Aufnahme der Lehrkraft"
+    "teacher_recording": "Aufnahme der Lehrkraft",
+    "anchor_color": "Ankerfarbe",
+    "appearance": "Leseeinstellungen",
+    "audio_read_along": "Audio-Mitlesen",
+    "audio_read_along_desc": "Vollbild-Audioplayer mit synchroner Wortmarkierung",
+    "back_to_text": "Zurück zum Text",
+    "cinematic_crawl": "Teleprompter",
+    "focus_color_group": "Farbe der Ankerbuchstaben",
+    "focus_mode": "Wort-Taktgeber",
+    "focus_mode_title": "Wort-Taktgeber — 1-Wort-RSVP oder 2–6-Wort-Blöcke mit Fettdruckhilfe",
+    "focus_reader": "Audio-Mitlesen",
+    "focus_reader_title": "Audio-Mitlesen — Vollbild-Audioplayer mit Satzverfolgung",
+    "hear_my_reading": "Meine Aufnahme abspielen",
+    "hear_my_take": "Meine Aufnahme abspielen",
+    "keep_read_along_open": "Audio-Mitlesen geöffnet lassen",
+    "listen": "Anhören",
+    "mode_full_page": "Ganze Seite",
+    "mode_full_page_desc": "Den gesamten Text mit Wort- und Grammatikhilfen lesen",
+    "pictures_on_tap": "Bild beim Antippen",
+    "pictures_on_tap_title": "Zeigt beim Antippen eines Wortes ein Offline-Bild an (ohne KI)",
+    "practice_sentence": "Diesen Satz üben",
+    "read_along": "Audio synchronisieren",
+    "reading_mode": "Lesemodus",
+    "record_reading": "Diesen Satz üben",
+    "recording_close_unsaved": "Speichern oder verwerfen Sie diese Aufnahme, bevor Sie Audio-Mitlesen schließen.",
+    "recording_no_take_close": "Es war keine Aufnahme zum Speichern vorhanden. Prüfen Sie die Aufnahmemeldung und schließen Sie dann Audio-Mitlesen.",
+    "reveal_style": "Einblendstil",
+    "sentence_stepper": "Satz-für-Satz-Modus",
+    "sentence_stepper_desc": "Satz für Satz vorgehen mit aktiven Wort- und Grammatikhilfen",
+    "sounds": "Wortlaute",
+    "sync_audio": "Audio synchronisieren",
+    "tap_phonics": "Tippe ein Wort an, um Silben und Laute zu hören",
+    "teleprompter": "Teleprompter",
+    "teleprompter_desc": "Sanftes Hochscrollen (Flach oder 3D-Neigung)",
+    "word_grammar": "Wort & Grammatik",
+    "word_meaning": "Wortbedeutung",
+    "word_pacer": "Wort-Taktgeber",
+    "word_pacer_desc": "1-Wort-RSVP oder 2–6-Wort-Bionic-Blöcke",
+    "word_sounds": "Wortlaute"
   },
   "timer": {
     "title": "Task Zeitr",
@@ -23177,7 +23369,8 @@
     "allow_student_byok_ai_adults": "Volljährigen Lernenden (18+) erlauben, einen eigenen KI-Anbieter zu verbinden",
     "allow_student_byok_ai_adults_desc": "QR- und Klassenpostfach-Links bleiben standardmäßig ohne KI. Die Nutzungsbedingungen der Google Gemini API setzen ein Mindestalter von 18 Jahren voraus, und andere Anbieter haben eigene Bedingungen für Minderjährige, weshalb AlloFlow dies auf Erwachsenenbildung und Hochschulkurse beschränkt. Lernende müssen ihren eigenen sitzungsgebundenen Schlüssel verifizieren; Ihr API-Schlüssel wird niemals geteilt.",
     "student_byok_adults_confirmed": "Ich bestätige, dass alle Lernenden in diesem Projekt mindestens 18 Jahre alt sind",
-    "student_byok_adults_confirmed_desc": "Erforderlich. Solange dies nicht angekreuzt ist, bleiben Lernenden-Links ohne KI."
+    "student_byok_adults_confirmed_desc": "Erforderlich. Solange dies nicht angekreuzt ist, bleiben Lernenden-Links ohne KI.",
+    "permissions_paused_hint": "Alle Abenteuer-Steuerungen für Lernende sind gesperrt. Ihre Einzeleinstellungen bleiben erhalten, wenn Sie später entsperren."
   },
   "bot": {
     "mood_idle": "Ich'm Allo! Brauchen Hilfe?",
@@ -25381,7 +25574,6 @@
       "build_rectangular_prisms_with_unit_cubes": "Baue Quader aus Einheitswürfeln. Drehen, zoomen und Schichten erkunden.",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "Erkunde Plattentektonik, Erdbeben, Vulkane und Kontinentaldrift.",
       "measure_and_construct_angles_classify_acute": "Miss und konstruiere Winkel. Ordne spitze, rechte, stumpfe und überstumpfe Winkel ein.",
-      "trace_the_transformation_of_igneous_sedimentary": "Verfolge die Umwandlung von magmatischen, Sediment- und metamorphen Gesteinen.",
       "microscope_mode_observe_control_and_quiz": "Mikroskop-Modus: beobachte, steuere und teste dein Wissen über Lebewesen. Verdiene XP!",
       "build_3d_shapes_measure_properties_and": "Baue 3D-Körper, miss ihre Eigenschaften und exportiere STL-Dateien für den 3D-Druck.",
       "fly_through_a_3d_milky_way": "Fliege durch eine 3D-Milchstraße. Entdecke Sterntypen, Nebel und schwarze Löcher.",
@@ -28758,7 +28950,8 @@
     },
     "vision_model_aria": "KI-Bildmodell",
     "vision_model_hint": "(Bildanalyse / OCR)",
-    "vision_model_label": "Bildmodell"
+    "vision_model_label": "Bildmodell",
+    "personal_key_notice": "Ihr Schlüssel ist nur für Ihre eigene Nutzung bestimmt. Schülerinnen und Schüler sollten KI über das Gemini Ihrer Schule mit Genehmigung des Schulträgers nutzen."
   },
   "diff_view": {
     "title": "Quell-PDF ↔ Bereinigtes HTML · Diff",
@@ -31212,7 +31405,15 @@
     "sr_line_sight_words_g1": "Häufige Sichtwörter aus der 1. Klasse.",
     "sr_line_sight_words_g2_3": "Häufige Sichtwörter aus der 2. und 3. Klasse.",
     "sr_line_subitize_dots": "Punkte in einem Muster. Die lernende Person nennt die Anzahl ohne einzeln zu zählen.",
-    "sr_line_vowel_teams_r": "Vokalverbindungen wie ee und oa sowie Vokale mit r wie ar."
+    "sr_line_vowel_teams_r": "Vokalverbindungen wie ee und oa sowie Vokale mit r wie ar.",
+    "history_title": "⏱️ Rechenflüssigkeit · {grade}",
+    "open_aria": "Rechenflüssigkeit in der Hauptansicht öffnen",
+    "open_button": "⏱️ Rechenflüssigkeit öffnen (Vollansicht)",
+    "opened_toast": "⏱️ Rechenflüssigkeit in der Hauptansicht geöffnet",
+    "saved_note": "Im Verlauf gespeichert, damit Lernende und Lehrkräfte es im Hauptarbeitsbereich wieder öffnen können.",
+    "sidebar_description": "Zeitgesteuerte CBM-Rechentests, Genauigkeitstraining ohne Zeitdruck und Beherrschungswiederholung im vollständigen Arbeitsbereich.",
+    "tagline": "Rechenflüssigkeit & CBM-Tests",
+    "title": "Rechenflüssigkeit"
   },
   "cg3d": {
     "open": "Öffnen",
@@ -32428,7 +32629,12 @@
     "output_use_app": "App-Sprache verwenden ({language})",
     "remove_added_language": "{language} aus den hinzugefügten Sprachen entfernen",
     "remove_app_added_language_hint": "Diese hinzugefügte Sprache entfernen; sie bleibt weiterhin als App-Sprache verfügbar.",
-    "translations_all_hint": "Gilt für jede Ausgabesprache. Gleiche Sprachen erzeugen keine zweite Fassung."
+    "translations_all_hint": "Gilt für jede Ausgabesprache. Gleiche Sprachen erzeugen keine zweite Fassung.",
+    "emojis_off_short": "Ohne Emojis",
+    "emojis_on_short": "Emojis an",
+    "grades_short": "Klassen",
+    "summary_selected": "ausgewählt",
+    "tone_short": "Tonfall"
   },
   "storage": {
     "preset_automatic": "Automatisch",
@@ -33421,7 +33627,8 @@
     "solo_xp": "Abenteuer-XP",
     "solo_yes": "Ja",
     "solo_your_explanation": "Deine Erklärung",
-    "source_questions_required": "Concept Quest benötigt mindestens eine Multiple-Choice-Frage mit gültiger Lösung."
+    "source_questions_required": "Concept Quest benötigt mindestens eine Multiple-Choice-Frage mit gültiger Lösung.",
+    "solo_no": "Nein"
   },
   "share_collect": {
     "about_survey_label": "Über diese Umfrage (optional, für Teilnehmende sichtbar)",
@@ -36888,7 +37095,9 @@
     "loading_tools_left": "noch {n}",
     "connect_self_test": "Verbinden & Selbsttest",
     "end_failed": "Die Klasse wurde auf diesem Gerät geschlossen, aber das Postfach hat dies nicht bestätigt. Öffnen Sie das Live-Panel erneut und beenden Sie sie noch einmal, oder verwenden Sie „Alle Sitzungen schließen“.",
-    "testing_connection": "Verbindung wird getestet…"
+    "testing_connection": "Verbindung wird getestet…",
+    "auto_token_note": "Ein privates Admin-Token wird automatisch in das kopierte Skript eingebettet und unten vorausgefüllt.",
+    "optional_it_setup": "Optional für die Schul-IT: Drive-Berechtigungen einschränken (appsscript.json) oder manuelle Einrichtung im Editor"
   },
   "standards_finder": {
     "ambiguous_framework": "Mehrere exakte Treffer. Wählen Sie das gewünschte Rahmenwerk.",
@@ -41507,7 +41716,17 @@
     "warn_attempt_view_only": "Dieser abgeschlossene Versuch ist nur in der aktuellen Ansicht verfügbar, weil der private Browserspeicher nicht verfügbar ist. Lasse diese Seite geöffnet oder versuche es erneut.",
     "warn_history_clear_failed": "Der private Verlauf konnte nicht aus dem Browserspeicher gelöscht werden. Nichts wurde ausgeblendet oder als gelöscht gemeldet.",
     "word_attempt": "Versuch",
-    "word_attempts": "Versuche"
+    "word_attempts": "Versuche",
+    "coach_hint_unavailable_note": "KI-Hinweise sind in dieser Sitzung nicht verfügbar. Nutze die Coach-Fragen oben als Leitfaden für deinen Entwurf.",
+    "common_cancel": "Abbrechen",
+    "target_filter_aria": "Lernziele filtern",
+    "target_filter_clear": "Alle anzeigen",
+    "target_filter_empty": "Keine Lernziele stimmen mit „{query}“ überein.",
+    "target_filter_placeholder": "Lernziele filtern…",
+    "target_stepper_group": "Schnellsprung zu Lernzielen",
+    "target_worked": "Geübt oder angepasst",
+    "visual_remove_confirm": "Ja, entfernen",
+    "visual_remove_confirm_prompt": "Diese Grafik entfernen?"
   },
   "studio_response": {
     "conflict": "Ungespeicherte Änderungen müssen geprüft werden",
@@ -43037,7 +43256,8 @@
     "use_tool": "Ausgewähltes Werkzeug verwenden",
     "west": "Westen",
     "why_it_worked": "Warum es funktioniert hat",
-    "your_latest_discoveries": "Gesammelt: {items}"
+    "your_latest_discoveries": "Gesammelt: {items}",
+    "object_action_result": "{name}: {message}"
   },
   "end_session": {
     "brief_counts": "{activities} Aktivitäten · {submissions} Einreichungen · {revisions} Überarbeitungen",
@@ -43320,7 +43540,26 @@
     "tier_tiny": "Tiny",
     "tier_tiny_help": "Am schnellsten. Ein guter Ausgangspunkt.",
     "title": "Spracheinrichtung",
-    "your_language": "Ihre Sprache"
+    "your_language": "Ihre Sprache",
+    "ui": {
+      "accept_gemini": "Gemini übernehmen",
+      "accepted_gemini": "✓ Gemini übernommen",
+      "cancel": "Abbrechen",
+      "copied": "✓ Kopiert",
+      "copy": "Kopieren",
+      "edit": "Bearbeiten",
+      "edited": "✓ Bearbeitet",
+      "edited_phrase": "Bearbeiteter Ausdruck",
+      "gemini_audio": "Gemini Audio:",
+      "include_my_recorded_voice_clips": "Meine aufgenommenen Sprachclips einbeziehen (",
+      "keep_whisper": "Whisper behalten",
+      "kept_whisper": "✓ Whisper behalten",
+      "local_whisper": "Lokales Whisper:",
+      "mb_free": "MB frei",
+      "play_5s_clip": "5-s-Clip abspielen",
+      "save_edit": "Bearbeitung speichern",
+      "stop_clip": "Clip stoppen"
+    }
   },
   "storyforge_updates": {
     "ai_unavailable": "KI-Werkzeuge sind nicht verfügbar. Du kannst weiterschreiben und die Selbstprüfung nutzen.",
@@ -43475,5 +43714,150 @@
   "readinglib_use_page_cta": "Seite {n} verwenden",
   "readinglib_use_range_cta": "Seiten {from}–{to} verwenden",
   "readinglib_use_source_btn": "Als Quelltext verwenden",
-  "readinglib_use_source_multi_hint": "Alle Seiten, aktuelle Seite oder einen Seitenbereich für das Quellenfeld wählen"
+  "readinglib_use_source_multi_hint": "Alle Seiten, aktuelle Seite oder einen Seitenbereich für das Quellenfeld wählen",
+  "brand_profile": {
+    "ui": {
+      "color_accent": "Akzent / Links",
+      "color_bg": "Seitenhintergrund",
+      "color_body": "Fließtext",
+      "color_card_bg": "Kartenhintergrund",
+      "color_card_border": "Kartenrahmen",
+      "color_heading": "Überschrift",
+      "current": "Aktuell",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia Serif",
+      "font_inter": "Inter / System-Sans",
+      "font_monospace": "Nichtproportional (Monospace)",
+      "font_system_serif": "System-Serifenschrift",
+      "font_verdana": "Verdana (hohe Lesbarkeit)",
+      "hex_value": "Hex-Wert",
+      "low": "Niedrig",
+      "preset_classic_navy": "Klassisches Marineblau",
+      "preset_forest_slate": "Waldschiefer",
+      "preset_high_contrast_ink": "Kontrastreiche Tinte",
+      "preset_warm_heritage": "Warmes Erbe",
+      "unnamed": "(unbenannt)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "KI-Prüfung:",
+      "ai_glossary_review_is_unavailable_under": "Die KI-Glossarprüfung ist unter der aktuellen Richtlinie nicht verfügbar.",
+      "alternative_text": "Alternativtext",
+      "analysis_could_not_be_completed": "Die Analyse konnte nicht abgeschlossen werden.",
+      "and_were_skipped_the_exported_document": ") und wurden übersprungen. Das exportierte Dokument lässt sich trotzdem normal öffnen.",
+      "assessment_html_downloaded_without_answer_be": "Bewertungs-HTML ohne lösungsbezogene Projektdaten heruntergeladen.",
+      "audio_could_not_be_generated_for": "Audio konnte nicht erstellt werden für",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "Schülerdatei und privates Lehrkräftepaket werden erstellt...",
+      "cant_be_exported_as_static_documents": ") können nicht als statische Dokumente exportiert werden.",
+      "checks_passed": "Prüfungen bestanden",
+      "could_not_generate_inline_passage_audio": "Inline-Textaudio konnte nicht erstellt werden, daher wurde dieses Wiedergabeelement entfernt.",
+      "downloading_html": "HTML wird heruntergeladen…",
+      "edit": "Bearbeiten",
+      "edit_image_alternative_text": "Alternativtext des Bildes bearbeiten",
+      "editable_project_backup_download": "Download der bearbeitbaren Projektsicherung",
+      "export_came_back_empty_the_document": "Der Export war leer — die Dokument-Pipeline ist möglicherweise noch nicht bereit. Bitte versuchen Sie es erneut.",
+      "export_downloaded_project_backup_is_ready": "Export heruntergeladen. Die Projektsicherung steht über die Schaltfläche auf dem Bildschirm bereit.",
+      "generating_and_compressing_selected_voice_au": "Audio für die ausgewählte Stimme wird erstellt und komprimiert... dies kann einen Moment dauern.",
+      "generating_read_aloud_audio_this_may": "Vorlese-Audio wird erstellt... dies kann einen Moment dauern.",
+      "heads_up_the_downloadable_audio_is": "Hinweis: Im herunterladbaren Audio fehlen die Abschnitte, die nicht vertont werden konnten (die Download-Karte zeigt an, wie viele).",
+      "html_downloaded_project_backup_is_ready": "HTML heruntergeladen. Die Projektsicherung steht über die Schaltfläche auf dem Bildschirm bereit.",
+      "html_export_downloaded": "HTML-Export heruntergeladen!",
+      "interactive_resource": "interaktive Ressource",
+      "new": "Neu",
+      "no_exportable_resources": "Keine exportierbaren Ressourcen —",
+      "no_readable_passage_text_was_found": "Es wurde kein vorlesbarer Textabschnitt gefunden.",
+      "no_reading_passages_in_this_document": "Dieses Dokument enthält keine Lesetexte zum Vorlesen — Export erfolgt ohne Audio.",
+      "no_resources_in_history_to_export": "Noch keine Ressourcen im Verlauf zum Exportieren.",
+      "of": "von",
+      "plain_full_document_narration_in_the": "Einfaches Vorlesen des gesamten Dokuments mit der ausgewählten Stimme.",
+      "private_teacher_materials_download": "Download der privaten Lehrkräftematerialien",
+      "screen_reader_style_narration_with_headings": "Vorlesen im Screenreader-Stil mit Hinweisen zu Überschriften, Listen, Tabellen und Bildern.",
+      "selected_voice_audio_is_not_available": "Audio mit der ausgewählten Stimme ist derzeit nicht verfügbar, daher wird der Export ohne Audio heruntergeladen.",
+      "sentences_the_others_play_normally": "Sätze; die übrigen werden normal abgespielt.",
+      "some_audio_versions_could_not_be": "Einige Audioversionen konnten nicht erstellt werden (",
+      "standard_narration": "Standard-Vorlesen",
+      "structured_audio": "Strukturiertes Audio",
+      "student_file_ready_keep_the_separately": "Schülerdatei bereit. Bewahren Sie die separat benannte LEHRKRAFT-Datei bzw. das Paket privat auf — sie enthalten die Lösungen.",
+      "the_chosen_font_could_not_be": "Die gewählte Schriftart konnte nicht in der Datei gespeichert werden und wird daher nur angezeigt, wenn die Seite online geöffnet wird.",
+      "the_private_teacher_zip_could_not": "Die private Lehrkräfte-ZIP-Datei konnte nicht erstellt werden, daher wird die Lehrkräfte-HTML-Datei stattdessen separat heruntergeladen.",
+      "violation": "Verstoß"
+    }
+  },
+  "generate": {
+    "ui": {
+      "glossary_terms_missing": "Einige gespeicherte Glossarwörter fehlen im neuen Text."
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "Barrierefreie Graph-Gliederung",
+    "outline_empty": "Keine Knoten zum Auflisten.",
+    "relationships": "Beziehungen",
+    "relationships_empty": "Keine Beziehungen zum Auflisten.",
+    "source": "Quelle",
+    "source_none": "Nicht angegeben"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "Eine Klassenressource konnte nicht geöffnet werden. Versuchen Sie erneut, sie herunterzuladen.",
+      "image_status_needs_a_mailbox_update": "Bildstatus benötigt eine Postfach-Aktualisierung",
+      "image_status_unavailable": "Bildstatus nicht verfügbar",
+      "images_awaiting_device": "Bilder: warten auf Gerät",
+      "images_loaded": "Bilder geladen",
+      "images_loading": "Bilder werden geladen",
+      "images_no_recent_response": "Bilder: keine aktuelle Rückmeldung",
+      "loading_class_images": "Klassenbilder werden geladen:",
+      "resending_images": "Bilder werden erneut gesendet…",
+      "retry_images": "Bilder erneut versuchen",
+      "retry_images_for": "Bilder erneut versuchen für",
+      "retry_resource": "Ressource erneut versuchen",
+      "student": "Lernende/r"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "Aktive Klassenraum-Unterstützungen (ohne Namen): ",
+    "active_region_aria": "Aktive Verhaltensunterstützungen im Klassenraum",
+    "clear_btn": "Unterstützungen löschen"
+  },
+  "lesson_map": {
+    "ai_needed": "Verbinden Sie in den Einstellungen einen KI-Anbieter, um dieses Material zu erstellen.",
+    "apply_and_build": "Sieht gut aus — Übernehmen & erstellen",
+    "apply_only": "In Felder übernehmen (ich passe erst noch an)",
+    "bot_error": "AlloBot konnte die KI gerade nicht erreichen. Sie können stattdessen unten auf ein beliebiges Feld klicken.",
+    "bot_label": "Oder sagen Sie AlloBot einfach, was Sie brauchen (Sie prüfen und genehmigen jedes Feld, bevor etwas startet):",
+    "bot_placeholder": "z. B. „Lesetext 5. Klasse zum Wasserkreislauf auf Englisch & Deutsch + Vokabelkarten + 4-Fragen-Check“",
+    "bot_plan": "Plan-Vorschau",
+    "bot_retry": "AlloBot konnte daraus noch keinen Plan erstellen — nennen Sie ein Thema, eine Klassenstufe oder ein Werkzeug.",
+    "bot_thinking": "Plane…",
+    "branch_grab_desc": "Kein Text nötig — starten Sie mit einer Wortliste für das Glossar, einem Kurzquiz, Lernhilfen oder Mathe.",
+    "branch_grab_title": "Schnelles Einzelwerkzeug",
+    "branch_lesson_desc": "Bringen Sie einen Lesetext, ein PDF, eine URL oder ein Thema mit — und erstellen Sie verknüpfte Lese-, Vokabel- und Prüfübungen.",
+    "branch_lesson_title": "Verknüpfte Unterrichtseinheit bauen",
+    "branch_packets_desc": "Pakete für Wortlaute, Rechenflüssigkeit, Leselabyrinth oder versiegelte QR-Ergebnisse von Lernenden scannen.",
+    "branch_packets_title": "Mitnahme- & Offline-Pakete",
+    "choose_path": "Startweg wählen",
+    "dictate": "Diktieren",
+    "dictate_goal": "Diktieren",
+    "full_view_short": "Vollansicht",
+    "gen_failed": "Dieses Material konnte noch nicht erstellt werden. Bitte versuchen Sie es erneut.",
+    "grab_enter_prompt": "Geben Sie zuerst eine Wortliste oder ein Thema ein.",
+    "grab_heading": "Schnelles Einzelwerkzeug (Direktstart)",
+    "grab_sub": "Starten Sie direkt mit einer Wortliste oder einem Thema — weitere Felder lassen sich später jederzeit über die obere Leiste verknüpfen.",
+    "open_full": "Vollständigen Arbeitsbereich öffnen",
+    "open_map": "Unterrichtskarte öffnen",
+    "packets_heading": "Offline- & Mitnahme-Übungspakete",
+    "packets_sub": "Keine Schülerkonten und keine KI nötig — sofort druckbereit, zum Mitgeben nach Hause oder für den Offline-Einsatz.",
+    "path_nav": "Schritte der Unterrichtskarte",
+    "plan_applied": "Plan auf Ihre Unterrichtskarte angewendet — passen Sie beliebige Felder an oder starten Sie, wenn Sie bereit sind.",
+    "step1_title": "Schritt 1: Ausgangsmaterial mitbringen",
+    "step2_title": "Schritt 2: Schnell anpassen",
+    "step3_title": "Schritt 3: Felder zum Erstellen anklicken",
+    "step4_title": "Schritt 4: Teilen, drucken oder übersetzen",
+    "sub_family": "Wählen Sie einen Schritt nach dem anderen, um Lesen und Üben zu Hause zu unterstützen.",
+    "sub_independent": "Folgen Sie einfachen Schritten, um einen Lesetext anzupassen, Vokabeln zu lernen oder sich selbst zu testen.",
+    "sub_teacher": "Folgen Sie klaren Feldern Schritt für Schritt, nutzen Sie ein einzelnes Werkzeug oder lassen Sie AlloBot die Karte für Sie einrichten.",
+    "switch_full": "Zum vollständigen Arbeitsbereich wechseln",
+    "title": "Unterrichtskarte"
+  }
 }

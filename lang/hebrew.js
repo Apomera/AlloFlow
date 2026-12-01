@@ -711,7 +711,7 @@
         "strengths": {
           "time": "5-10 דקות",
           "next": "בחר את החוזקות שמרגישות כמוך, ואז מצא רגע אמיתי אחד מהטרימסטר הזה שמראה כל אחת מהן.",
-          "purpose": "להתבונן בחוזקות ובתחומי צמיחה מבלי להפיק ציון או אבחנה."
+          "purpose": "התבוננות בחוזקות ובתחומי צמיחה מבלי להפיק ציון או אבחנה."
         },
         "viaStrengths": {
           "time": "8-15 דקות",
@@ -6741,7 +6741,9 @@
     "required_marker": "(נדרש)",
     "retry": "נסה שוב",
     "saving": "שומר…",
-    "source_number": "מקור {number}"
+    "source_number": "מקור {number}",
+    "default": "ברירת מחדל",
+    "none": "ללא"
   },
   "header": {
     "accessible": "נגיש",
@@ -6897,7 +6899,38 @@
     "syllables_scope": "חל על קטעי קריאה, חידונים, מילונים, מדריכי למידה, שיעורים, ספרי ספרייה ופעילויות.",
     "voice_model_get": "קבל את הקול (88 MB)",
     "voice_model_missing": "Kokoro (~88MB) עדיין לא נמצא במכשיר זה. הורידו את הקול כדי להקריא בעזרתו.",
-    "voice_model_saved": "Kokoro (~88MB) שמור במכשיר זה. הוא יופעל כשהקריאה תתחיל."
+    "voice_model_saved": "Kokoro (~88MB) שמור במכשיר זה. הוא יופעל כשהקריאה תתחיל.",
+    "engine_auto_stt_online": "אוטומטי (Whisper במכשיר אם הורד, אחרת דיבור דפדפן)",
+    "engine_browser_speech_online": "דיבור דפדפן (שירות מקוון)",
+    "engine_browser_voice_online": "קול דפדפן (מקוון)",
+    "engine_image_edits": "עריכות",
+    "engine_image_edits_label": "עריכות: {engine}",
+    "engine_image_flux_local": "FLUX (מקומי)",
+    "engine_image_gemini_cloud": "Gemini (ענן)",
+    "engine_image_sana_local": "SANA-Sprint (מקומי)",
+    "engine_image_sd_local": "SD-Turbo (מקומי)",
+    "engine_images": "תמונות",
+    "engine_images_off": "תמונות כבויות",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "המיקרופון בשימוש",
+    "engine_mic_listening_short": "מאזין",
+    "engine_overall_cloud": "משתמש בענן",
+    "engine_overall_cloud_note": "מנוע אחד לפחות שולח עבודה לשירות מקוון.",
+    "engine_overall_local": "הכול במכשיר",
+    "engine_overall_local_note": "כל מנוע פועל במכשיר זה.",
+    "engine_summary_title_images": "בינה מלאכותית: {ai} · קול: {voice} · מיקרופון: {mic} · תמונות: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "דפדפן / מכשיר",
+    "voice_download": "הורד",
+    "voice_downloaded": "הורד",
+    "voice_piper_group": "Piper · קולות לא מקוונים",
+    "voice_piper_prefer": "העדף את Piper לשפות נתמכות",
+    "voice_piper_remove": "הסר קול לא מקוון עבור {lang}",
+    "voice_preview": "תצוגה מקדימה",
+    "voice_preview_named": "תצוגה מקדימה של {voice}",
+    "voice_preview_playing": "מנגן את {voice}",
+    "voice_preview_unavailable": "לא ניתן להשמיע תצוגה מקדימה של {voice}.",
+    "engine_ai_not_setup": "AI לא מוגדר"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "שלום! אני AlloBot. אשתף טיפים בזמן שאתה עובד.",
@@ -7129,7 +7162,10 @@
     "teacher_full_link": "פתח במקום זאת את סביבת העבודה המלאה",
     "teacher_guided_desc": "צור והתאם שיעורים בהדרכה צעד אחר צעד.",
     "teacher_guided_link": "פתח במקום זאת את המצב המודרך",
-    "teacher_return_full": "צור והתאם שיעורים בסביבת העבודה המלאה שלך."
+    "teacher_return_full": "צור והתאם שיעורים בסביבת העבודה המלאה שלך.",
+    "library_link": "שיעורים מוכנים",
+    "more_ways_label": "דרכים נוספות להתחיל",
+    "packets_link": "קובצי תרגול מהירים (ללא חשבון)"
   },
   "welcome": {
     "load": "טען קובץ שיעור",
@@ -7406,7 +7442,27 @@
     "chunk_progress": "חלק {current} מתוך {total}",
     "audio_only_error": "כרגע רק קבצי שמע (MP3, WAV וכו') נתמכים לתמלול בחלקים.",
     "starting": "מתחיל...",
-    "engine_legend": "מנוע תמלול"
+    "engine_legend": "מנוע תמלול",
+    "ui": {
+      "first_time_download_notice": "הודעת הורדה ראשונית:",
+      "gemini_audio": "Gemini Audio:",
+      "gemini_audio_cloud_optional": "Gemini Audio (ענן · אופציונלי)",
+      "iphone_ipad_canvas_notice": "הודעת iPhone/iPad Canvas:",
+      "local_whisper": "Whisper מקומי:",
+      "local_whisper_default_private_offline": "Whisper מקומי (ברירת מחדל · פרטי ולא מקוון)",
+      "local_whisper_is_not_cached_on": "Whisper מקומי עדיין אינו שמור במטמון במכשיר זה. התחלה תוריד את מודל הדיבור במכשיר פעם אחת (~39–73 MB, ~1–2 דקות) ותשמור אותו ללא חיבור להקלטות עתידיות. השמע שלך נשאר במכשיר זה.",
+      "local_whisper_is_paused_inside_gemini": "Whisper מקומי מושהה בתוך Gemini Canvas כדי למנוע טעינה מחדש של הדף. השתמש כאן ב-Gemini Audio או פתח את AlloFlow בדפדפן מחשב.",
+      "no_model_download_stronger_on_domain": "ללא הורדת מודל; חזק יותר באוצר מילים מקצועי, שמות פרטיים, מבטאים, כיתות רועשות ופיסוק.",
+      "no_model_download_stronger_on_technical": "ללא הורדת מודל; חזק יותר בז'רגון טכני, מבטאים ושמע רועש מרובה דוברים. שולח מקטעי שמע של 4 דקות ל-Gemini.",
+      "private_audio_never_leaves_your_device": "פרטי (השמע לעולם אינו עוזב את המכשיר שלך), פועל ללא אינטרנט לאחר הורדה חד-פעמית, אינו צורך מכסת API ומטפל באמינות בהקלטות ארוכות מילה במילה.",
+      "runs_on_your_device_audio_never": "פועל במכשיר שלך; השמע לעולם אינו עוזב את המכשיר ואינו דורש מפתח API.",
+      "strengths_of_local_whisper_vs_gemini": "היתרונות של Whisper מקומי לעומת Gemini — ולמה להשתמש בשניהם",
+      "transcribe_privately_with_local_whisper_firs": "תמללו תחילה בפרטיות עם Whisper מקומי, ולאחר מכן אמתו אופציונלית מול השמע עם Gemini בסטודיו ההכתבה כדי לסמן רק הבדלי מילים מהותיים (הומופונים, שמות או מונחים טכניים) עם השמעה חוזרת מקומית של 5 שניות.",
+      "transcription_progress": "התקדמות התמלול",
+      "unavailable_right_now_requires_a_configured": "לא זמין כרגע (נדרש מפתח API מוגדר של Gemini עם שמע בינה מלאכותית מופעל).",
+      "untitled_media_file": "קובץ מדיה ללא שם",
+      "why_use_both_cross_triangulation": "למה להשתמש בשניהם (הצלבה):"
+    }
   },
   "formatting": {
     "bold": "מודגש (**טקסט**)",
@@ -8900,7 +8956,15 @@
       "single_key_shortcuts": "קיצורי מקש יחיד",
       "single_key_shortcuts_sub": "לחץ על ? כדי להפעיל או לכבות את מצב העזרה. כבה אפשרות זו אם אתה משתמש בקלט קולי או לוחץ על מקשים בטעות לעיתים קרובות. כפתור מצב העזרה בסרגל הכלים ממשיך לפעול.",
       "syllables": "חלוקה להברות (א·ב·ג)",
-      "syllables_sub": "מחלק מילים רב-הברתיות ללא חיבור לאינטרנט (ללא צורך ב-AI)"
+      "syllables_sub": "מחלק מילים רב-הברתיות ללא חיבור לאינטרנט (ללא צורך ב-AI)",
+      "highlight_auto": "ברירת מחדל של ערכת הנושא",
+      "highlight_blue": "כחול",
+      "highlight_green": "ירוק",
+      "highlight_pink": "ורוד",
+      "highlight_underline": "קו תחתון בלבד",
+      "highlight_yellow": "צהוב",
+      "read_aloud_highlight": "הדגשת הקראה בקול",
+      "read_aloud_highlight_desc": "צבע המשפט המוקרא בקול. כל בחירה מותאמת כך שתישאר קריאה בכל ערכת נושא."
     },
     "reading_theme": "🎨 ערכת קריאה",
     "reading_theme_desc": "צבע רקע וטקסט עבור כל תצוגות התוכן",
@@ -8946,7 +9010,8 @@
     "allow_student_byok_ai_adults": "אפשרו ללומדים בוגרים (18+) לחבר ספק AI משלהם",
     "allow_student_byok_ai_adults_desc": "קישורי QR ותיבת הדואר הכיתתית נשארים ללא AI כברירת מחדל. תנאי Google Gemini API דורשים שהמשתמשים יהיו בני 18 ומעלה, וספקים אחרים קובעים תנאים משלהם לקטינים, ולכן AlloFlow מגביל זאת לחינוך מבוגרים ולמכללות. הלומדים חייבים לאמת מפתח אישי להפעלה בלבד; מפתח ה-API שלך לעולם אינו משותף.",
     "student_byok_adults_confirmed": "אני מאשר שכל לומד המשתמש בפרויקט זה הוא בן 18 ומעלה",
-    "student_byok_adults_confirmed_desc": "נדרש. עד לסימון תיבה זו, קישורי התלמידים נשארים ללא AI."
+    "student_byok_adults_confirmed_desc": "נדרש. עד לסימון תיבה זו, קישורי התלמידים נשארים ללא AI.",
+    "permissions_paused_hint": "כל פקדי ההרפתקה של התלמידים נעולים. הבחירות האישיות שלכם נשמרות אם תבטלו את הנעילה מאוחר יותר."
   },
   "ai_backend": {
     "title": "הגדרות תשתית AI",
@@ -9120,7 +9185,8 @@
     },
     "vision_model_aria": "מודל ראייה ממוחשבת של AI",
     "vision_model_hint": "(ניתוח תמונות / OCR)",
-    "vision_model_label": "מודל ראייה"
+    "vision_model_label": "מודל ראייה",
+    "personal_key_notice": "המפתח שלך מיועד לשימושך האישי בלבד. תלמידים צריכים להשתמש בבינה מלאכותית דרך חשבון ה-Gemini של בית הספר, באישור המחוז החינוכי."
   },
   "profiles": {
     "title": "פרופילי תלמידים",
@@ -9658,7 +9724,9 @@
     "status_checking": "בודק חבילת שפה...",
     "status_generating": "מייצר תרגום...",
     "status_translating_part": "מתרגם חלק {current} מתוך {total}...",
-    "status_resuming": "ממשיך תרגום ({done}/{total})…"
+    "status_resuming": "ממשיך תרגום ({done}/{total})…",
+    "status_no_ai_custom": "אין חבילת שפה מובנית עבור {lang}, ותרגום AI אינו מוגדר.",
+    "status_pack_unreachable": "לא ניתן להוריד את חבילת השפה {lang} כרגע (הרשת או מסנן בית הספר חסמו את שרת השפות). בדקו את החיבור ונסו שוב."
   },
   "languages": {
     "english": "אנגלית",
@@ -9697,7 +9765,12 @@
     "companion_on": "כולל גרסה שנייה בשפה {language}.",
     "glossary_hint": "מילונים חדשים מתרגמים את המונחים וההגדרות שלהם. מילונים ישנים יותר המבוססים על אנגלית מוסיפים עמודות תרגום.",
     "no_resources": "אין משאבים מתאימים לתרגום.",
-    "scope_hint": "המקורות נשמרים. תרגום מרוכז מדלג על עותקים מתורגמים קיימים."
+    "scope_hint": "המקורות נשמרים. תרגום מרוכז מדלג על עותקים מתורגמים קיימים.",
+    "failed_resources": "משאבים שלא ניתן היה לתרגם",
+    "result_summary": "{count} מתוך {total} משאבים תורגמו לשפה {language}",
+    "retry_failed": "נסה שוב את שנכשלו ({count})",
+    "running": "מתרגם ל-{language}…",
+    "source_unavailable": "מקור לא זמין"
   },
   "wizard": {
     "title": "התחלה מהירה",
@@ -11337,7 +11410,8 @@
     "workbench_stale": "המסמך השתנה בזמן שסביבת העבודה פעלה, ולכן התוצאה המיושנת שלה בוטלה.",
     "workspace_erased_other_tab": "סביבת עבודה שמורה זו נמחקה בלשונית אחרת. המסך הנוכחי שלך נשאר פתוח אך אינו נשמר עוד.",
     "workspace_saved_without_large_media": "סביבת העבודה נשמרה כהיסטוריה והגדרות; מדיה גדולה או טיוטת הבונה לא נכנסו למכשיר זה.",
-    "writing_block_gone": "בלוק זה כבר אינו בתצוגה המקדימה — הריצו שוב את הבדיקה."
+    "writing_block_gone": "בלוק זה כבר אינו בתצוגה המקדימה — הריצו שוב את הבדיקה.",
+    "mailbox_script_copied_with_key": "הועתק! אסימון המנהל הפרטי שלכם הוטמע בסקריפט וממולא מראש למטה."
   },
   "analysis": {
     "passage_versions_not_needed": "לא נחוץ",
@@ -12253,7 +12327,11 @@
     "word_parts_unavailable": "חלקי המילה אינם זמינים. עדיין תוכל להאזין למילה.",
     "word_recording": "האזנה להקלטה",
     "word_sounds": "צלילי מילים",
-    "your_reading": "הקריאה שלך"
+    "your_reading": "הקריאה שלך",
+    "paragraph_spotlight": "מיקוד פסקה",
+    "paragraph_spotlight_hint": "מעמעם פסקאות אחרות כך שפסקה אחת תישאר ברורה",
+    "teacher_group_edit": "ערוך והתאם טקסט",
+    "teacher_group_prepare": "סקור והכן לתלמידים"
   },
   "outline": {
     "title": "ארגונן חזותי",
@@ -12730,7 +12808,10 @@
       "available": "מילים זמינות למשחקים.",
       "matching_help": "זוגות: חברו מילים למשמעויות או לתמונות",
       "memory_help": "זוגות: זכרו מילים, תמונות או משמעויות",
-      "pairs": "זוגות"
+      "pairs": "זוגות",
+      "fill_gap": "השלם את החסר",
+      "fill_gap_help": "החזר כל מילה למשפט מתאים מתוך הקטע",
+      "fill_gap_needs": "נדרשות לפחות 3 מילים ממילון המונחים שמופיעות בקטע"
     },
     "images": {
       "mulberry_unavailable": "החיפוש ב-Mulberry אינו זמין. בדקו את החיבור ונסו שוב.",
@@ -13076,7 +13157,36 @@
     "syllables_placeholder": "למשל: pho·to·syn·the·sis",
     "translation_cell_placeholder": "מילה: משמעות",
     "words_to_find": "מילים למצוא",
-    "worksheet_match_part": "אות מתאימה"
+    "worksheet_match_part": "אות מתאימה",
+    "batch_images": {
+      "ai_blocked": "יצירת תמונות בבינה מלאכותית אינה זמינה כרגע.",
+      "ai_off": "יצירת תמונות בבינה מלאכותית כבויה. עדיין ניתן להחליף כל תמונה בנפרד.",
+      "apply_edit": "החל על כל התמונות",
+      "confirm_edit": "להחיל את \"{instruction}\" על {count} תמונות? ניתן לבטל זאת לאחר מכן.",
+      "confirm_edit_yes": "החל עריכה",
+      "confirm_label": "אשר תמונות לכל המילים",
+      "confirm_regenerate": "להחליף {count} תמונות בתמונות בינה מלאכותית חדשות בסגנון הנוכחי? ניתן לבטל זאת לאחר מכן.",
+      "confirm_regenerate_yes": "החלף תמונות",
+      "custom_label": "או תאר שינוי אחד עבור כל תמונה",
+      "default_style": "ברירת מחדל של האפליקציה",
+      "edit_all": "ערוך את כל התמונות ({count})",
+      "failed_words": "לא הושלם עבור: {words}.",
+      "fill": "השלם תמונות חסרות ({count})",
+      "include_chosen": "כלול תמונות שהעליתי או בחרתי",
+      "nothing": "אין מילים הזקוקות לשינוי זה.",
+      "progress": "עובד על תמונות: {done} מתוך {total}",
+      "regenerate": "צור מחדש תמונות בינה מלאכותית ({count})",
+      "remove_words": "הסר מילים",
+      "stopping": "עוצר לאחר התמונות שבתהליך...",
+      "style_note": "תמונות חדשות וערוכות משתמשות בסגנון התמונה הנוכחי: {style}",
+      "summary": "התמונות הסתיימו: {done} הושלמו, {failed} נכשלו, {skipped} דולגו.",
+      "summary_auth": "נעצר: שירות התמונות דחה את מפתח הבינה המלאכותית. בדוק את הגדרות מנוע הבינה המלאכותית ונסה שוב. {done} הושלמו, {stopped} נותרו ללא שינוי.",
+      "summary_stopped": "נעצר. {done} הושלמו, {failed} נכשלו, {stopped} נותרו ללא שינוי.",
+      "toggle": "תמונות לכל המילים",
+      "undo": "בטל תמונות לכל המילים",
+      "undo_done": "שוחזרו {count} תמונות.",
+      "undo_partial": "שוחזרו {count} תמונות. {kept} שונו לאחר הפעולה הקבוצתית ונשמרו."
+    }
   },
   "glossary_health": {
     "composite_accuracy": "דיוק מורכב",
@@ -14365,7 +14475,8 @@
     "framework_aria": "מסגרת תקנים",
     "grade_aria": "רמת כיתה",
     "results_count": "נמצאו {count} תקנים",
-    "searching": "מחפש תקנים…"
+    "searching": "מחפש תקנים…",
+    "mode_label": "מצב בחירה"
   },
   "dashboard": {
     "title": "לוח בקרת ציון מורה",
@@ -15133,7 +15244,47 @@
     "generate_and_send_button": "ייצר ושלח לכיתה",
     "visual_aid_alt": "עזר חזותי",
     "reaction_prompt": "איך אתה מרגיש לגבי זה?",
-    "response_sent_confirmation": "התגובה נשלחה ✓"
+    "response_sent_confirmation": "התגובה נשלחה ✓",
+    "message_panel": {
+      "autoplay_blocked": "המורה שלך שלח הודעה זו להקראה בקול. הדפדפן שלך דורש הקשה כדי להשמיע שמע.",
+      "play_message": "השמע הודעה",
+      "teacher_image_alt": "תמונה מהמורה שלך"
+    },
+    "send_panel": {
+      "ai_image_attached": "צורפה תמונת בינה מלאכותית",
+      "autoplay_desc": "מקריא את ההודעה בקול במכשירי התלמידים מיד עם הגעתה, וגם במכשיר זה. אם הדפדפן חוסם שמע, התלמידים יקבלו כפתור «השמע הודעה».",
+      "char_count": "{count} תווים",
+      "choose_settings": "בחר שפה ורמה עבור הודעה זו",
+      "clear_confirm": "כן, נקה היסטוריה",
+      "clear_confirm_question": "לנקות את כל {count} ההודעות?",
+      "delivery_failed_title": "ההודעה נוצרה, אך לא נשלחה לתלמידים.",
+      "delivery_failed_toast": "הודעת Bridge נוצרה, אך לא נשלחה לתלמידים.",
+      "delivery_local": "אין מפגש חי פעיל, לכן ההודעה מוצגת כאן בלבד.",
+      "delivery_sent": "נשלח למפגש החי.",
+      "f2f_button": "שיחה פנים אל פנים",
+      "f2f_button_desc": "דברו עם מישהו בשתי שפות, עם תרגום חי והקראה בקול. נפתח למטה.",
+      "generated": "✅ הודעת Bridge נוצרה.",
+      "group_settings_note": "כל קבוצה משתמשת בשפה וברמת הקריאה שלה.",
+      "history_cleared_count": "נוקו {count} הודעות מההיסטוריה.",
+      "history_restored": "ההיסטוריה שוחזרה",
+      "how_it_works_desc": "במפגש חי, כל מכשיר תלמיד יוצר גרסה משלו להודעה שלך. באפשרות \"השתמש בהגדרות של כל קבוצה\", כל מכשיר משתמש בשפה וברמת הקריאה של הקבוצה שלו. באפשרות \"בחר שפה ורמה\", כל המכשירים משתמשים בבחירה שלך.",
+      "image_dropped": "התמונה שלך הייתה גדולה מדי לשליחה, לכן התלמידים יקבלו את ההודעה בלעדיה.",
+      "message_history": "היסטוריית הודעות ({count})",
+      "no_groups_note": "לא הוגדרו קבוצות, לכן כל תלמיד מקבל את השפה ורמת הקריאה שתבחר למטה.",
+      "override_hint": "כל קבוצה נבחרת תקבל {lang}, {grade}",
+      "preview_uses_group": "התצוגה המקדימה כאן משתמשת בהגדרות של {group} ({lang}, {grade}).",
+      "reason_gate": "מנגנון הגנת הפרטיות למפגשים חיים לא נטען, לכן דבר לא נשלח לתלמידים. רענן את הדף ונסה שוב.",
+      "reason_refused": "מנגנון הגנת הפרטיות חסם הודעה זו, לכן דבר לא נשלח לתלמידים.",
+      "reason_write": "לא ניתן היה לעדכן את המפגש החי. בדוק את חיבור האינטרנט שלך ונסה שוב.",
+      "retry_send": "נסה לשלוח שוב",
+      "retrying": "שולח שוב...",
+      "selected_group": "הקבוצה שנבחרה",
+      "set_by_group": "(נקבע לפי כל קבוצה)",
+      "settings_source_legend": "שפה ורמת קריאה",
+      "undo": "בטל",
+      "use_group_settings": "השתמש בהגדרות של כל קבוצה",
+      "view_message": "הצג הודעה"
+    }
   },
   "history": {
     "from_source_version_hint": "המקור שלך השתנה מאז שזה נוצר. פתח אותו כדי ליצור אותו מחדש מהגרסה הנוכחית.",
@@ -15204,7 +15355,11 @@
     "lesson_part_colors": "צבעי חלקי השיעור",
     "lesson_part_none": "ללא חלק שיעור",
     "open_failed": "לא ניתן היה לפתוח משאב שמור זה. בדקו את החיבור ונסו שוב.",
-    "resource_incomplete": "משאב שמור זה חלקי ולא ניתן היה לפתוח אותו. העבודה הנוכחית שלכם עדיין זמינה."
+    "resource_incomplete": "משאב שמור זה חלקי ולא ניתן היה לפתוח אותו. העבודה הנוכחית שלכם עדיין זמינה.",
+    "all_languages": "כל השפות",
+    "filter_by_language_aria": "סנן משאבים לפי שפה",
+    "multilingual": "רב-לשוני",
+    "browse_community_catalog": "קטלוג הקהילה"
   },
   "class_analytics": {
     "sr_class_heading": "Symbol Runner בכל הכיתה",
@@ -19957,7 +20112,8 @@
     "workspace": {
       "panel_guide": "בחר שתי דמויות כדי להשוות נקודות מבט, שאל את שתיהן שאלה וחקור היכן רעיונותיהן נבדלים.",
       "single_guide": "בחר דמות אחת כדי לחקור את רעיונותיה ולשאול שאלות המשך."
-    }
+    },
+    "sidebar_mode_label": "מצב תגובת ריאיון"
   },
   "immersive": {
     "title": "אפשרויות סוחפות",
@@ -20033,7 +20189,45 @@
     "retry_preparation": "נסה שוב את ההכנה",
     "retry_sentence": "נסה שוב משפט זה",
     "start_over": "התחל מחדש",
-    "teacher_recording": "הקלטת מורה"
+    "teacher_recording": "הקלטת מורה",
+    "anchor_color": "צבע אות עוגן",
+    "appearance": "הגדרות קריאה",
+    "audio_read_along": "קריאה משותפת עם שמע",
+    "audio_read_along_desc": "נגן שמע במסך מלא עם סימון מילים מסונכרן",
+    "back_to_text": "חזרה לטקסט",
+    "cinematic_crawl": "טלפרומפטר",
+    "focus_color_group": "צבע אות העוגן",
+    "focus_mode": "מכתיב קצב מילים",
+    "focus_mode_title": "מכתיב קצב מילים — RSVP של מילה אחת או מקטעים של 2–6 מילים עם הדגשת התחלה",
+    "focus_reader": "קריאה משותפת עם שמע",
+    "focus_reader_title": "קריאה משותפת עם שמע — נגן שמע במסך מלא עם מעקב חזותי אחר משפטים",
+    "hear_my_reading": "השמע את ההקלטה שלי",
+    "hear_my_take": "השמע את ההקלטה שלי",
+    "keep_read_along_open": "השאר את «קריאה משותפת עם שמע» פתוח",
+    "listen": "האזן",
+    "mode_full_page": "דף מלא",
+    "mode_full_page_desc": "קרא את הקטע כולו עם עזרי מילים ודקדוק",
+    "pictures_on_tap": "תמונה בלחיצה",
+    "pictures_on_tap_title": "הצג תמונה לא מקוונת בעת הקשה על מילה (ללא בינה מלאכותית)",
+    "practice_sentence": "תרגל משפט זה",
+    "read_along": "סנכרן שמע",
+    "reading_mode": "מצב קריאה",
+    "record_reading": "תרגל משפט זה",
+    "recording_close_unsaved": "שמור או מחק הקלטה זו לפני סגירת «קריאה משותפת עם שמע».",
+    "recording_no_take_close": "לא הייתה הקלטה זמינה לשמירה. עיין בהודעת ההקלטה ואז סגור את «קריאה משותפת עם שמע».",
+    "reveal_style": "סגנון חשיפה",
+    "sentence_stepper": "משפט אחר משפט",
+    "sentence_stepper_desc": "התקדם משפט אחד בכל פעם עם עזרי מילים ודקדוק פעילים",
+    "sounds": "צלילי מילים",
+    "sync_audio": "סנכרן שמע",
+    "tap_phonics": "הקש על מילה כדי לשמוע הברות וצלילים",
+    "teleprompter": "טלפרומפטר",
+    "teleprompter_desc": "גלילה חלקה כלפי מעלה (שטוחה או בהטיית תלת-ממד)",
+    "word_grammar": "מילים ודקדוק",
+    "word_meaning": "משמעות המילה",
+    "word_pacer": "מכתיב קצב מילים",
+    "word_pacer_desc": "RSVP של מילה אחת או מקטעים ביוניים של 2–6 מילים",
+    "word_sounds": "צלילי מילים"
   },
   "about": {
     "title": "אודות AlloFlow",
@@ -28522,7 +28716,6 @@
       "build_rectangular_prisms_with_unit_cubes": "בנה תיבות מקוביות יחידה. סובב, התקרב וחקור את השכבות.",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "חקור לוחות טקטוניים, רעידות אדמה, הרי געש ונדידת יבשות.",
       "measure_and_construct_angles_classify_acute": "מדוד ובנה זוויות. סווג זוויות חדות, ישרות, קהות וחוזרות.",
-      "trace_the_transformation_of_igneous_sedimentary": "עקוב אחר השתנות סלעי יסוד, סלעי משקע וסלעים מותמרים.",
       "microscope_mode_observe_control_and_quiz": "מצב מיקרוסקופ: התבונן, שלוט וענה על שאלות על יצורים חיים. צבור XP!",
       "build_3d_shapes_measure_properties_and": "בנה צורות תלת-ממד, מדוד תכונות וייצא קובצי STL להדפסת תלת-ממד.",
       "fly_through_a_3d_milky_way": "טוס דרך שביל חלב תלת-ממדי. גלה סוגי כוכבים, ערפיליות וחורים שחורים.",
@@ -31440,7 +31633,15 @@
     "sr_line_sight_words_g1": "מילות תבנית הנלמדות לרוב בכיתה א׳.",
     "sr_line_sight_words_g2_3": "מילות תבנית הנלמדות לרוב בכיתות ב׳ ו-ג׳.",
     "sr_line_subitize_dots": "נקודות בתבנית. התלמיד אומר כמה יש בלי לספור אחת אחת.",
-    "sr_line_vowel_teams_r": "תנועות הפועלות יחד, כמו «ee» ו-«oa», ותנועות עם r, כמו «ar»."
+    "sr_line_vowel_teams_r": "תנועות הפועלות יחד, כמו «ee» ו-«oa», ותנועות עם r, כמו «ar».",
+    "history_title": "⏱️ שטף מתמטי · {grade}",
+    "open_aria": "פתח את שטף מתמטי בתצוגה הראשית",
+    "open_button": "⏱️ פתח את שטף מתמטי (תצוגה מלאה)",
+    "opened_toast": "⏱️ שטף מתמטי נפתח בתצוגה הראשית",
+    "saved_note": "נשמר בהיסטוריה כך שתלמידים ומורים יוכלו לפתוח אותו מחדש בסביבת העבודה הראשית.",
+    "sidebar_description": "מבדקי CBM מתוזמנים לעובדות חשבון, תרגול דיוק ללא הגבלת זמן וחזרה לשליטה בסביבת העבודה המלאה.",
+    "tagline": "שטף עובדות חשבון ומבדקי CBM",
+    "title": "שטף מתמטי"
   },
   "cg3d": {
     "open": "פתח",
@@ -32656,7 +32857,12 @@
     "output_use_app": "השתמש בשפת האפליקציה ({language})",
     "remove_added_language": "הסר את {language} מהשפות שנוספו",
     "remove_app_added_language_hint": "הסר את השפה שנוספה; היא תישאר זמינה כשפת האפליקציה.",
-    "translations_all_hint": "חל על כל שפת פלט. שפות זהות לא מוסיפות גרסה שנייה."
+    "translations_all_hint": "חל על כל שפת פלט. שפות זהות לא מוסיפות גרסה שנייה.",
+    "emojis_off_short": "ללא אימוג'ים",
+    "emojis_on_short": "אימוג'ים פעילים",
+    "grades_short": "כיתות",
+    "summary_selected": "נבחרו",
+    "tone_short": "טון"
   },
   "storage": {
     "preset_automatic": "אוטומטי",
@@ -33649,7 +33855,8 @@
     "solo_xp": "XP הרפתקה",
     "solo_yes": "כן",
     "solo_your_explanation": "ההסבר שלכם",
-    "source_questions_required": "מסע המושגים דורש לפחות שאלת רב-ברירה אחת עם מפתח תשובות תקין."
+    "source_questions_required": "מסע המושגים דורש לפחות שאלת רב-ברירה אחת עם מפתח תשובות תקין.",
+    "solo_no": "לא"
   },
   "share_collect": {
     "about_survey_label": "אודות סקר זה (אופציונלי, מוצג למשיבים)",
@@ -37116,7 +37323,9 @@
     "loading_tools_left": "עוד {n}",
     "connect_self_test": "חיבור ובדיקה עצמית",
     "end_failed": "הכיתה נסגרה במכשיר זה, אך תיבת הדואר לא אישרה זאת. פתחו מחדש את הלוח החי וסיימו אותה שוב, או השתמשו ב\"סגירת כל המפגשים\".",
-    "testing_connection": "בודק חיבור…"
+    "testing_connection": "בודק חיבור…",
+    "auto_token_note": "אסימון מנהל פרטי מוטמע אוטומטית בסקריפט שהועתק וממולא מראש למטה.",
+    "optional_it_setup": "אופציונלי לצוות ה-IT של בית הספר: צמצום הרשאות Drive (appsscript.json) או הגדרה ידנית בעורך"
   },
   "standards_finder": {
     "ambiguous_framework": "כמה התאמות מדויקות. בחרו את המסגרת המיועדת.",
@@ -41735,7 +41944,17 @@
     "warn_attempt_view_only": "ניסיון שהושלם זה זמין בתצוגה הנוכחית בלבד משום שאחסון הדפדפן הפרטי אינו זמין. השאר עמוד זה פתוח או נסה שוב.",
     "warn_history_clear_failed": "לא ניתן היה לנקות את ההיסטוריה הפרטית מאחסון הדפדפן. דבר לא הוסתר או דווח כמנוקה.",
     "word_attempt": "ניסיון",
-    "word_attempts": "ניסיונות"
+    "word_attempts": "ניסיונות",
+    "coach_hint_unavailable_note": "רמזי בינה מלאכותית אינם זמינים במפגש זה. השתמש בשאלות המנחות למעלה כדי לבנות את הטיוטה שלך.",
+    "common_cancel": "ביטול",
+    "target_filter_aria": "סנן יעדי זיכרון",
+    "target_filter_clear": "הצג הכול",
+    "target_filter_empty": "אין יעדי זיכרון התואמים ל-\"{query}\".",
+    "target_filter_placeholder": "סנן יעדי זיכרון…",
+    "target_stepper_group": "קפיצה מהירה ליעדי זיכרון",
+    "target_worked": "תורגל או הותאם אישית",
+    "visual_remove_confirm": "כן, הסר",
+    "visual_remove_confirm_prompt": "להסיר חזותי זה?"
   },
   "studio_response": {
     "conflict": "שינויים שלא נשמרו דורשים בדיקה",
@@ -43265,7 +43484,8 @@
     "use_tool": "השתמש בכלי הנבחר",
     "west": "מערב",
     "why_it_worked": "מדוע זה עבד",
-    "your_latest_discoveries": "נאסף: {items}"
+    "your_latest_discoveries": "נאסף: {items}",
+    "object_action_result": "{name}: {message}"
   },
   "end_session": {
     "brief_counts": "{activities} פעילויות · {submissions} הגשות · {revisions} תיקונים",
@@ -43548,7 +43768,26 @@
     "tier_tiny": "זעיר",
     "tier_tiny_help": "המהיר ביותר. נקודת התחלה טובה.",
     "title": "הגדרת דיבור",
-    "your_language": "השפה שלך"
+    "your_language": "השפה שלך",
+    "ui": {
+      "accept_gemini": "קבל את Gemini",
+      "accepted_gemini": "✓ Gemini התקבל",
+      "cancel": "ביטול",
+      "copied": "✓ הועתק",
+      "copy": "העתק",
+      "edit": "ערוך",
+      "edited": "✓ נערך",
+      "edited_phrase": "ביטוי ערוך",
+      "gemini_audio": "Gemini Audio:",
+      "include_my_recorded_voice_clips": "כלול את קטעי הקול המוקלטים שלי (",
+      "keep_whisper": "שמור את Whisper",
+      "kept_whisper": "✓ Whisper נשמר",
+      "local_whisper": "Whisper מקומי:",
+      "mb_free": "MB פנויים",
+      "play_5s_clip": "נגן קטע 5 שנ'",
+      "save_edit": "שמור עריכה",
+      "stop_clip": "עצור קטע"
+    }
   },
   "storyforge_updates": {
     "ai_unavailable": "כלי ה-AI אינם זמינים. תוכל להמשיך לכתוב ולהשתמש בבדיקה העצמית.",
@@ -43703,5 +43942,150 @@
   "readinglib_use_page_cta": "שימוש בעמוד {n}",
   "readinglib_use_range_cta": "שימוש בעמודים {from}–{to}",
   "readinglib_use_source_btn": "שימוש כטקסט מקור",
-  "readinglib_use_source_multi_hint": "בחרו בכל העמודים, בעמוד הנוכחי או בטווח עמודים לטעינה ללוח המקור"
+  "readinglib_use_source_multi_hint": "בחרו בכל העמודים, בעמוד הנוכחי או בטווח עמודים לטעינה ללוח המקור",
+  "brand_profile": {
+    "ui": {
+      "color_accent": "הדגשה / קישורים",
+      "color_bg": "רקע הדף",
+      "color_body": "טקסט גוף",
+      "color_card_bg": "רקע כרטיס",
+      "color_card_border": "גבול כרטיס",
+      "color_heading": "כותרת",
+      "current": "נוכחי",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia סריף",
+      "font_inter": "Inter / סנס מערכת",
+      "font_monospace": "רוחב קבוע (Monospace)",
+      "font_system_serif": "סריף מערכת",
+      "font_verdana": "Verdana (קריאות גבוהה)",
+      "hex_value": "ערך הקסדצימלי",
+      "low": "נמוך",
+      "preset_classic_navy": "כחול נייבי קלאסי",
+      "preset_forest_slate": "צפחת יער",
+      "preset_high_contrast_ink": "דיו בניגודיות גבוהה",
+      "preset_warm_heritage": "מורשת חמה",
+      "unnamed": "(ללא שם)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "ביקורת בינה מלאכותית:",
+      "ai_glossary_review_is_unavailable_under": "סקירת מילון מונחים באמצעות בינה מלאכותית אינה זמינה תחת המדיניות הנוכחית.",
+      "alternative_text": "טקסט חלופי",
+      "analysis_could_not_be_completed": "לא ניתן היה להשלים את הניתוח.",
+      "and_were_skipped_the_exported_document": ") ודולגו. המסמך שיוצא עדיין נפתח כרגיל.",
+      "assessment_html_downloaded_without_answer_be": "קובץ HTML של ההערכה הורד ללא נתוני פרויקט המכילים תשובות.",
+      "audio_could_not_be_generated_for": "לא ניתן היה ליצור שמע עבור",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "בונה את קובץ התלמיד ואת חבילת המורה הפרטית...",
+      "cant_be_exported_as_static_documents": ") לא ניתן לייצא כמסמכים סטטיים.",
+      "checks_passed": "בדיקות עברו בהצלחה",
+      "could_not_generate_inline_passage_audio": "לא ניתן היה ליצור שמע מוטמע לקטע, לכן פקד ההשמעה הזה הוסר.",
+      "downloading_html": "מוריד HTML…",
+      "edit": "ערוך",
+      "edit_image_alternative_text": "ערוך טקסט חלופי לתמונה",
+      "editable_project_backup_download": "הורדת גיבוי פרויקט הניתן לעריכה",
+      "export_came_back_empty_the_document": "הייצוא חזר ריק — ייתכן שצינור המסמכים עדיין אינו מוכן. נסה שוב.",
+      "export_downloaded_project_backup_is_ready": "הייצוא הורד. גיבוי הפרויקט מוכן דרך הכפתור שעל המסך.",
+      "generating_and_compressing_selected_voice_au": "יוצר ודוחס שמע בקול שנבחר... זה עשוי לקחת רגע.",
+      "generating_read_aloud_audio_this_may": "יוצר שמע להקראה בקול... זה עשוי לקחת רגע.",
+      "heads_up_the_downloadable_audio_is": "שימו לב: בקובץ השמע להורדה חסרים הקטעים שלא ניתן היה להקריא (כרטיס ההורדה מציג כמה).",
+      "html_downloaded_project_backup_is_ready": "קובץ ה-HTML הורד. גיבוי הפרויקט מוכן דרך הכפתור שעל המסך.",
+      "html_export_downloaded": "ייצוא ה-HTML הורד!",
+      "interactive_resource": "משאב אינטראקטיבי",
+      "new": "חדש",
+      "no_exportable_resources": "אין משאבים הניתנים לייצוא —",
+      "no_readable_passage_text_was_found": "לא נמצא טקסט קטע קריא להקראה בקול.",
+      "no_reading_passages_in_this_document": "אין קטעי קריאה במסמך זה להקראה בקול — מייצא ללא שמע.",
+      "no_resources_in_history_to_export": "אין עדיין משאבים בהיסטוריה לייצוא.",
+      "of": "מתוך",
+      "plain_full_document_narration_in_the": "קריינות רגילה של המסמך המלא בקול שנבחר.",
+      "private_teacher_materials_download": "הורדת חומרי מורה פרטיים",
+      "screen_reader_style_narration_with_headings": "קריינות בסגנון קורא מסך עם הנחיות לכותרות, רשימות, טבלאות ותמונות.",
+      "selected_voice_audio_is_not_available": "שמע בקול שנבחר אינו זמין כרגע, לכן הייצוא יירד ללא שמע.",
+      "sentences_the_others_play_normally": "משפטים; השאר מתנגנים כרגיל.",
+      "some_audio_versions_could_not_be": "לא ניתן היה ליצור חלק מגרסאות השמע (",
+      "standard_narration": "קריינות רגילה",
+      "structured_audio": "שמע מובנה",
+      "student_file_ready_keep_the_separately": "קובץ התלמיד מוכן. שמרו את הקובץ או החבילה הנפרדת בשם מורה כפרטיים — הם מכילים תשובות.",
+      "the_chosen_font_could_not_be": "לא ניתן היה לשמור את הגופן שנבחר בתוך הקובץ, לכן הוא יוצג רק כאשר הדף ייפתח עם חיבור לאינטרנט.",
+      "the_private_teacher_zip_could_not": "לא ניתן היה לבנות את קובץ ה-ZIP הפרטי למורה, לכן קובץ ה-HTML למורה יירד בנפרד.",
+      "violation": "הפרה"
+    }
+  },
+  "generate": {
+    "ui": {
+      "glossary_terms_missing": "חלק ממילות מילון המונחים השמורות חסרות בטקסט החדש."
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "מתווה גרף נגיש",
+    "outline_empty": "אין צמתים להצגה.",
+    "relationships": "קשרים",
+    "relationships_empty": "אין קשרים להצגה.",
+    "source": "מקור",
+    "source_none": "לא צוין"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "לא ניתן היה לפתוח משאב כיתתי. נסה שוב כדי להוריד אותו מחדש.",
+      "image_status_needs_a_mailbox_update": "מצב התמונות דורש עדכון תיבה",
+      "image_status_unavailable": "מצב התמונות אינו זמין",
+      "images_awaiting_device": "תמונות: ממתין למכשיר",
+      "images_loaded": "התמונות נטענו",
+      "images_loading": "טוען תמונות",
+      "images_no_recent_response": "תמונות: אין תגובה לאחרונה",
+      "loading_class_images": "טוען תמונות כיתתיות:",
+      "resending_images": "שולח תמונות מחדש…",
+      "retry_images": "נסה תמונות שוב",
+      "retry_images_for": "נסה תמונות שוב עבור",
+      "retry_resource": "נסה משאב שוב",
+      "student": "תלמיד"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "תמיכות כיתתיות פעילות (ללא שמות): ",
+    "active_region_aria": "תמיכות התנהגותיות פעילות בכיתה",
+    "clear_btn": "נקה תמיכות"
+  },
+  "lesson_map": {
+    "ai_needed": "חברו ספק AI בהגדרות כדי ליצור משאב זה.",
+    "apply_and_build": "נראה מצוין — החל ובנה",
+    "apply_only": "החל על התיבות (תנו לי לערוך קודם)",
+    "bot_error": "AlloBot לא הצליח להתחבר ל-AI כרגע. במקום זאת, ניתן ללחוץ על כל תיבה למטה.",
+    "bot_label": "או פשוט ספרו ל-AlloBot מה אתם צריכים (אתם בודקים ומאשרים כל תיבה לפני שמשהו רץ):",
+    "bot_placeholder": "לדוגמה: \"קטע קריאה לכיתה ה' על מחזור המים באנגלית ובעברית + כרטיסיות אוצר מילים + בדיקת 4 שאלות\"",
+    "bot_plan": "תצוגה מקדימה של התוכנית",
+    "bot_retry": "AlloBot עדיין לא הצליח להפוך זאת לתוכנית — נסו לציין נושא, שכבת גיל או כלי.",
+    "bot_thinking": "מתכנן…",
+    "branch_grab_desc": "אין צורך בקטע קריאה — התחילו מרשימת מילים למילון מונחים, חידון מהיר, פיגומים או מתמטיקה.",
+    "branch_grab_title": "כלי יחיד מהיר",
+    "branch_lesson_desc": "הביאו קטע קריאה, קובץ PDF, כתובת URL או נושא — ואז בנו קריאה, אוצר מילים ובדיקות מקושרות.",
+    "branch_lesson_title": "בניית שיעור מקושר",
+    "branch_packets_desc": "ערכות צלילי מילים, שטף מתמטי, מבוך קריאה או סריקת תוצאות QR חתומות של תלמידים.",
+    "branch_packets_title": "ערכות לבית ולעבודה לא מקוונת",
+    "choose_path": "בחרו כיצד להתחיל",
+    "dictate": "הכתבה",
+    "dictate_goal": "הכתבה",
+    "full_view_short": "תצוגה מלאה",
+    "gen_failed": "עדיין לא ניתן היה ליצור משאב זה. אנא נסו שוב.",
+    "grab_enter_prompt": "הזינו קודם רשימת מילים או נושא.",
+    "grab_heading": "כלי יחיד מהיר (קח והשתמש)",
+    "grab_sub": "התחילו ישירות מרשימת מילים או מנושא — ותמיד תוכלו לחבר עוד תיבות בהמשך מהסרגל העליון.",
+    "open_full": "פתיחת סביבת העבודה המלאה",
+    "open_map": "פתיחת מפת השיעור",
+    "packets_heading": "ערכות תרגול לא מקוונות ולבית",
+    "packets_sub": "ללא חשבונות תלמידים וללא צורך ב-AI — מוכן להדפסה, לשליחה הביתה או לעבודה לא מקוונת.",
+    "path_nav": "שלבי מפת השיעור",
+    "plan_applied": "התוכנית הוחלה על מפת השיעור שלכם — התאימו כל תיבה או בנו כשתהיו מוכנים.",
+    "step1_title": "שלב 1: הביאו את חומר הפתיחה שלכם",
+    "step2_title": "שלב 2: כוונון מהיר",
+    "step3_title": "שלב 3: לחצו על התיבות כדי לבנות",
+    "step4_title": "שלב 4: שתפו, הדפיסו או תרגמו",
+    "sub_family": "בחרו שלב אחד בכל פעם כדי לתמוך בקריאה ובתרגול בבית.",
+    "sub_independent": "עקבו אחר שלבים פשוטים כדי להתאים קטע קריאה, ללמוד אוצר מילים או לבחון את עצמכם.",
+    "sub_teacher": "עקבו אחר תיבות מסודרות שלב אחר שלב, קחו כלי יחיד או תנו ל-AlloBot להגדיר את המפה עבורכם.",
+    "switch_full": "מעבר לסביבת העבודה המלאה",
+    "title": "מפת שיעור"
+  }
 }

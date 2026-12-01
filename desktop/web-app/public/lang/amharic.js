@@ -710,7 +710,8 @@
         },
         "strengths": {
           "time": "5-10 ደቂቃ",
-          "next": "አንተን የሚመስሉ ጥንካሬዎችን ምረጥ፣ ከዚያም እያንዳንዱን የሚያሳይ ከዚህ የትምህርት ጊዜ አንድ እውነተኛ ቅጽበት ፈልግ።"
+          "next": "አንተን የሚመስሉ ጥንካሬዎችን ምረጥ፣ ከዚያም እያንዳንዱን የሚያሳይ ከዚህ የትምህርት ጊዜ አንድ እውነተኛ ቅጽበት ፈልግ።",
+          "purpose": "ነጥብ ወይም ምርመራ ሳያመነጩ በጥንካሬዎች እና በእድገት አካባቢዎች ላይ ያሰላስሉ።"
         },
         "viaStrengths": {
           "time": "8-15 ደቂቃ",
@@ -6215,7 +6216,10 @@
     "teacher_full_link": "በምትኩ ሙሉውን የሥራ ቦታ ክፈት",
     "teacher_guided_desc": "በደረጃ በደረጃ መመሪያ ትምህርቶችን ያዘጋጁ እና ያስማሙ።",
     "teacher_guided_link": "በምትኩ የተመራ ሁነታን ክፈት",
-    "teacher_return_full": "በሙሉ የሥራ ቦታዎ ትምህርቶችን ያዘጋጁ እና ያስማሙ።"
+    "teacher_return_full": "በሙሉ የሥራ ቦታዎ ትምህርቶችን ያዘጋጁ እና ያስማሙ።",
+    "library_link": "ዝግጁ ትምህርቶች",
+    "more_ways_label": "ለመጀመር ተጨማሪ መንገዶች",
+    "packets_link": "ፈጣን የልምምድ ፋይሎች (መለያ ሳያስፈልግ)"
   },
   "guided": {
     "indicator_title": "Guided ሁነታ",
@@ -9653,7 +9657,9 @@
     "required_marker": "(አስፈላጊ)",
     "retry": "እንደገና ሞክር",
     "saving": "በማስቀመጥ ላይ…",
-    "source_number": "ምንጭ {number}"
+    "source_number": "ምንጭ {number}",
+    "default": "ነባሪ",
+    "none": "ምንም"
   },
   "meta": {
     "engagement_ideas": "ተሳትፎ Ideas",
@@ -10912,7 +10918,8 @@
     "workbench_stale": "Workbench እየሰራ ሳለ ሰነዱ ስለተለወጠ ያረጀው ውጤት ተጥሏል።",
     "workspace_erased_other_tab": "ይህ የተቀመጠ የሥራ ቦታ በሌላ ትር ውስጥ ተሰርዟል። የአሁኑ ማያ ገጽዎ ክፍት ሆኖ ይቆያል ነገር ግን ከእንግዲህ አይቀመጥም።",
     "workspace_saved_without_large_media": "የሥራ ቦታው እንደ ታሪክ እና ቅንብሮች ተቀምጧል፤ ትላልቅ ሚዲያዎች ወይም የገንቢው ረቂቅ በዚህ መሣሪያ ላይ አልበቁም።",
-    "writing_block_gone": "ያ ብሎክ ከእንግዲህ በቅድመ-ዕይታው ውስጥ የለም — ፍተሻውን እንደገና ያስኪዱ።"
+    "writing_block_gone": "ያ ብሎክ ከእንግዲህ በቅድመ-ዕይታው ውስጥ የለም — ፍተሻውን እንደገና ያስኪዱ።",
+    "mailbox_script_copied_with_key": "ተቀድቷል! የግል አስተዳዳሪ ቶከንዎ በስክሪፕቱ ውስጥ ተካቷል እና ከታች አስቀድሞ ተሞልቷል።"
   },
   "large_file": {
     "modal_title": "አስገባ Large ድምጽ ፋይል",
@@ -10930,7 +10937,27 @@
     "chunk_progress": "Chunk {current} የ {total}",
     "audio_only_error": "በአሁኑ ጊዜ ለቁራጭ ግልባጭ የሚደገፉት የድምጽ ፋይሎች (MP3፣ WAV፣ ወዘተ) ብቻ ናቸው።",
     "starting": "በመጀመር ላይ...",
-    "engine_legend": "የድምፅ-ወደ-ጽሑፍ ሞተር"
+    "engine_legend": "የድምፅ-ወደ-ጽሑፍ ሞተር",
+    "ui": {
+      "first_time_download_notice": "የመጀመሪያ ጊዜ ማውረድ ማሳሰቢያ:",
+      "gemini_audio": "የGemini ድምፅ:",
+      "gemini_audio_cloud_optional": "የGemini ድምፅ (ደመና · አማራጭ)",
+      "iphone_ipad_canvas_notice": "የiPhone/iPad Canvas ማሳሰቢያ:",
+      "local_whisper": "በመሳሪያ ላይ Whisper:",
+      "local_whisper_default_private_offline": "በመሳሪያ ላይ Whisper (ነባሪ · ግላዊ እና ከመስመር ውጭ)",
+      "local_whisper_is_not_cached_on": "በመሳሪያ ላይ Whisper ገና በዚህ መሳሪያ ላይ አልተቀመጠም። መጀመር የመሳሪያውን የንግግር ሞዴል አንድ ጊዜ ያወርዳል (~39–73 MB፣ ~1–2 ደቂቃ)፣ ከዚያ ለወደፊት ቅጂዎች ከመስመር ውጭ ያስቀምጠዋል። ድምፅዎ በዚህ መሳሪያ ላይ ይቆያል።",
+      "local_whisper_is_paused_inside_gemini": "ገጹ እንደገና እንዳይጫን በመሳሪያ ላይ Whisper በGemini Canvas ውስጥ ቆሟል። እዚህ የGemini ድምፅን ይጠቀሙ ወይም AlloFlowን በዴስክቶፕ አሳሽ ይክፈቱ።",
+      "no_model_download_stronger_on_domain": "ምንም የሞዴል ማውረድ የለም፤ በመስክ ቃላት፣ በተፀውዖ ስሞች፣ በዘዬ ንግግር፣ ጫጫታ ባለባቸው ክፍሎች እና በሥርዓተ ነጥብ ላይ የበለጠ ጠንካራ ነው።",
+      "no_model_download_stronger_on_technical": "ምንም የሞዴል ማውረድ የለም፤ በቴክኒካል ቃላት፣ በዘዬዎች እና ጫጫታ ባለው የብዙ ተናጋሪዎች ድምፅ ላይ የበለጠ ጠንካራ ነው። የ4 ደቂቃ የድምፅ ቁርጥራጮችን ወደ Gemini ይልካል።",
+      "private_audio_never_leaves_your_device": "ግላዊ (ድምፅ ከመሳሪያዎ ፈጽሞ አይወጣም)፣ ከአንድ ጊዜ ማውረድ በኋላ ከመስመር ውጭ ይሰራል፣ ምንም የAPI ኮታ አያስወጣም፣ እና ረዣዥም ቃል በቃል ቅጂዎችን በአስተማማኝ ሁኔታ ያስተናግዳል።",
+      "runs_on_your_device_audio_never": "በመሳሪያዎ ላይ ይሰራል፤ ድምፅ ከመሳሪያዎ ፈጽሞ አይወጣም እና ምንም የAPI ቁልፍ አይጠቀምም።",
+      "strengths_of_local_whisper_vs_gemini": "በመሳሪያ ላይ Whisper እና Gemini ያላቸው ጥንካሬዎች — እና ለምን ሁለቱንም መጠቀም እንደሚገባ",
+      "transcribe_privately_with_local_whisper_firs": "መጀመሪያ በመሳሪያ ላይ Whisper በግላዊነት ወደ ጽሑፍ ይለውጡ፣ ከዚያ በአማራጭ በዲክቴሽን ስቱዲዮ ውስጥ ከGemini ጋር ከድምፅ ጋር በማነፃፀር ትርጉም ያላቸውን የቃል ልዩነቶች ብቻ (ተመሳሳይ ድምፅ ያላቸው ቃላት፣ ስሞች ወይም ቴክኒካዊ ቃላት) በ5 ሰከንድ የመሳሪያ ድምፅ መልሶ ማጫወት ያመልክቱ።",
+      "transcription_progress": "የጽሑፍ ግልባጭ ሂደት",
+      "unavailable_right_now_requires_a_configured": "አሁን አይገኝም (የAI ድምፅ የነቃበት የተዋቀረ የGemini API ቁልፍ ይፈልጋል)።",
+      "untitled_media_file": "ርዕስ አልባ የሚዲያ ፋይል",
+      "why_use_both_cross_triangulation": "ለምን ሁለቱንም መጠቀም (ተሻጋሪ ማረጋገጫ):"
+    }
   },
   "formatting": {
     "bold": "Bold (**ጽሑፍ**)",
@@ -11103,7 +11130,38 @@
     "syllables_scope": "በንባብ ምንባቦች፣ ፈተናዎች፣ መዝገበ ቃላት፣ የጥናት መመሪያዎች፣ ትምህርቶች፣ የቤተ-መጻሕፍት መጻሕፍት እና እንቅስቃሴዎች ላይ ይሠራል።",
     "voice_model_get": "ድምፁን አግኝ (88 MB)",
     "voice_model_missing": "Kokoro (~88MB) ገና በዚህ መሣሪያ ላይ የለም። በእሱ ጮክ ብለው ለማንበብ ድምፁን ያውርዱ።",
-    "voice_model_saved": "Kokoro (~88MB) በዚህ መሣሪያ ላይ ተቀምጧል። ማንበብ ሲጀመር ይነሳል።"
+    "voice_model_saved": "Kokoro (~88MB) በዚህ መሣሪያ ላይ ተቀምጧል። ማንበብ ሲጀመር ይነሳል።",
+    "engine_auto_stt_online": "ራስ-ሰር (ከወረደ በመሳሪያ ላይ Whisper፣ አለበለዚያ የአሳሽ ንግግር)",
+    "engine_browser_speech_online": "የአሳሽ ንግግር (የመስመር ላይ አገልግሎት)",
+    "engine_browser_voice_online": "የአሳሽ ድምፅ (መስመር ላይ)",
+    "engine_image_edits": "አርትዖቶች",
+    "engine_image_edits_label": "አርትዖቶች: {engine}",
+    "engine_image_flux_local": "FLUX (በመሳሪያ ላይ)",
+    "engine_image_gemini_cloud": "Gemini (ደመና)",
+    "engine_image_sana_local": "SANA-Sprint (በመሳሪያ ላይ)",
+    "engine_image_sd_local": "SD-Turbo (በመሳሪያ ላይ)",
+    "engine_images": "ምስሎች",
+    "engine_images_off": "ምስሎች ጠፍተዋል",
+    "engine_kokoro_name": "Kokoro",
+    "engine_mic_listening": "ማይክሮፎን ጥቅም ላይ ነው",
+    "engine_mic_listening_short": "እያዳመጠ ነው",
+    "engine_overall_cloud": "ደመናን ይጠቀማል",
+    "engine_overall_cloud_note": "ቢያንስ አንድ ሞተር ሥራን ወደ የመስመር ላይ አገልግሎት ይልካል።",
+    "engine_overall_local": "ሁሉም በመሳሪያ ላይ",
+    "engine_overall_local_note": "እያንዳንዱ ሞተር በዚህ መሳሪያ ላይ ይሰራል።",
+    "engine_summary_title_images": "AI: {ai} · ድምፅ: {voice} · ማይክ: {mic} · ምስሎች: {images}",
+    "engine_whisper_name": "Whisper",
+    "voice_browser_group": "አሳሽ / መሳሪያ",
+    "voice_download": "አውርድ",
+    "voice_downloaded": "ወርዷል",
+    "voice_piper_group": "Piper · ከመስመር ውጭ ድምፆች",
+    "voice_piper_prefer": "ለሚደገፉ ቋንቋዎች Piperን ምረጥ",
+    "voice_piper_remove": "ከመስመር ውጭ ያለውን የ{lang} ድምፅ አስወግድ",
+    "voice_preview": "ቅድመ-ማዳመጥ",
+    "voice_preview_named": "{voice}ን ቅድመ-አዳምጥ",
+    "voice_preview_playing": "{voice} እየተጫወተ ነው",
+    "voice_preview_unavailable": "{voice}ን ቅድመ-ማዳመጥ አልተቻለም።",
+    "engine_ai_not_setup": "AI አልተዋቀረም"
   },
   "translate": {
     "target_label": "ወደዚህ ቋንቋ ተርጉም",
@@ -11117,7 +11175,12 @@
     "companion_on": "በ{language} ቋንቋ ሁለተኛ ቅጂ ያካትቱ።",
     "glossary_hint": "አዲስ መዝገበ-ቃላት ቃላቶቻቸውን እና ፍቺዎቻቸውን ይተረጉማሉ። ቆየት ያሉ በእንግሊዝኛ የተመሠረቱ መዝገበ-ቃላት የትርጉም ዓምዶችን ይጨምራሉ።",
     "no_resources": "ለመተርጎም ብቁ የሆኑ ግብዓቶች የሉም።",
-    "scope_hint": "ዋናዎቹ ይቀመጣሉ። የጅምላ ትርጉም ቀድሞ የተተረጎሙ ቅጂዎችን ይዘላል።"
+    "scope_hint": "ዋናዎቹ ይቀመጣሉ። የጅምላ ትርጉም ቀድሞ የተተረጎሙ ቅጂዎችን ይዘላል።",
+    "failed_resources": "ሊተረጎሙ ያልቻሉ ግብዓቶች",
+    "result_summary": "ከ{total} ግብዓቶች ውስጥ {count} ወደ {language} ተተርጉመዋል",
+    "retry_failed": "ያልተሳኩትን እንደገና ሞክር ({count})",
+    "running": "ወደ {language} እየተተረጎመ ነው…",
+    "source_unavailable": "ምንጭ አይገኝም"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "ሰላም! እኔ AlloBot ነኝ። በሚሰሩበት ጊዜ ጠቃሚ ምክሮችን አካፍላለሁ።",
@@ -11336,7 +11399,11 @@
     "lesson_part_colors": "የትምህርት ክፍል ቀለሞች",
     "lesson_part_none": "የትምህርት ክፍል የለም",
     "open_failed": "ይህ የተቀመጠ ግብዓት ሊከፈት አልቻለም። ግንኙነትዎን ፈትሸው እንደገና ይሞክሩ።",
-    "resource_incomplete": "ይህ የተቀመጠ ግብዓት ያልተሟላ ስለሆነ ሊከፈት አልቻለም። የአሁኑ ሥራዎ አሁንም ይገኛል።"
+    "resource_incomplete": "ይህ የተቀመጠ ግብዓት ያልተሟላ ስለሆነ ሊከፈት አልቻለም። የአሁኑ ሥራዎ አሁንም ይገኛል።",
+    "all_languages": "ሁሉም ቋንቋዎች",
+    "filter_by_language_aria": "ግብዓቶችን በቋንቋ አጣራ",
+    "multilingual": "ብዙ ቋንቋዎች",
+    "browse_community_catalog": "የማህበረሰብ ካታሎግ"
   },
   "input": {
     "empty_student_explore_open": "የመማሪያ መሳሪያዎችን ክፈት",
@@ -11752,7 +11819,15 @@
       "single_key_shortcuts": "ነጠላ-ቁልፍ አቋራጮች",
       "single_key_shortcuts_sub": "የእገዛ ሁነታን ለማብራት ወይም ለማጥፋት ? ን ይጫኑ። የድምፅ ግቤት የሚጠቀሙ ከሆነ ወይም ብዙ ጊዜ ቁልፎችን በስህተት የሚጫኑ ከሆነ ይህን ያጥፉ። በመሳሪያ አሞሌው ላይ ያለው የእገዛ ሁነታ አዝራር አሁንም ይሰራል።",
       "syllables": "የክፍለ ቃል ክፍፍል (ሀ·ሁ·ሂ)",
-      "syllables_sub": "ብዙ ክፍለ ቃል ያላቸውን ቃላት ከመስመር ውጭ ይከፍላል (AI አያስፈልግም)"
+      "syllables_sub": "ብዙ ክፍለ ቃል ያላቸውን ቃላት ከመስመር ውጭ ይከፍላል (AI አያስፈልግም)",
+      "highlight_auto": "የገጽታ ነባሪ",
+      "highlight_blue": "ሰማያዊ",
+      "highlight_green": "አረንጓዴ",
+      "highlight_pink": "ሮዝ",
+      "highlight_underline": "ከስር መስመር ብቻ",
+      "highlight_yellow": "ቢጫ",
+      "read_aloud_highlight": "ጮክ ብሎ የማንበብ ማድመቂያ",
+      "read_aloud_highlight_desc": "ጮክ ብሎ እየተነበበ ያለው ዓረፍተ ነገር ቀለም። እያንዳንዱ ምርጫ በሁሉም ገጽታዎች ላይ በቀላሉ እንዲነበብ ተስተካክሏል።"
     },
     "reading_theme": "🎨 ማንበብ ገጽታ",
     "reading_theme_desc": "Background & ጽሑፍ ቀለም ለ ሁሉም ይዘት views",
@@ -13054,7 +13129,10 @@
       "available": "ቃላት ለጨዋታዎች ዝግጁ ናቸው።",
       "matching_help": "ጥንዶች፦ ቃላትን ከትርጉሞች ወይም ከምስሎች ጋር ያገናኙ",
       "memory_help": "ጥንዶች፦ ቃላትን፣ ምስሎችን ወይም ትርጉሞችን ያስታውሱ",
-      "pairs": "ጥንዶች"
+      "pairs": "ጥንዶች",
+      "fill_gap": "ክፍተቱን ሙላ",
+      "fill_gap_help": "እያንዳንዱን ቃል ከምንባቡ በተወሰደ ዓረፍተ ነገር ውስጥ መልሰው ያስገቡ",
+      "fill_gap_needs": "በምንባቡ ውስጥ የሚታዩ ቢያንስ 3 የመዝገበ-ቃላት ቃላት ያስፈልጋሉ"
     },
     "images": {
       "mulberry_unavailable": "የMulberry ፍለጋ አይገኝም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
@@ -13400,7 +13478,36 @@
     "syllables_placeholder": "ለምሳሌ pho·to·syn·the·sis",
     "translation_cell_placeholder": "ቃል፦ ትርጉም",
     "words_to_find": "የሚፈለጉ ቃላት",
-    "worksheet_match_part": "ተዛማጅ ፊደል"
+    "worksheet_match_part": "ተዛማጅ ፊደል",
+    "batch_images": {
+      "ai_blocked": "የAI ምስል መፍጠር አሁን አይገኝም።",
+      "ai_off": "የAI ምስል መፍጠር ጠፍቷል። አሁንም እያንዳንዱን ምስል አንድ በአንድ መቀየር ይችላሉ።",
+      "apply_edit": "ለሁሉም ምስሎች ተግብር",
+      "confirm_edit": "“{instruction}” በ{count} ምስሎች ላይ ይተገበር? በኋላ ይህን መቀልበስ ይችላሉ።",
+      "confirm_edit_yes": "አርትዖት ተግብር",
+      "confirm_label": "ለሁሉም ቃላት ምስሎችን ያረጋግጡ",
+      "confirm_regenerate": "{count} ምስሎችን አሁን ባለው ዘይቤ በአዲስ የAI ምስሎች ይተኩ? በኋላ ይህን መቀልበስ ይችላሉ።",
+      "confirm_regenerate_yes": "ምስሎችን ተካ",
+      "custom_label": "ወይም ለእያንዳንዱ ምስል አንድ ለውጥ ይግለጹ",
+      "default_style": "የመተግበሪያ ነባሪ",
+      "edit_all": "ሁሉንም ምስሎች አርትዕ ({count})",
+      "failed_words": "ሊጠናቀቁ አልቻሉም: {words}።",
+      "fill": "የጎደሉ ምስሎችን ሙላ ({count})",
+      "include_chosen": "እኔ የሰቀልኳቸውን ወይም የመረጥኳቸውን ምስሎች አካትት",
+      "nothing": "ይህን ለውጥ የሚፈልጉ ቃላት የሉም።",
+      "progress": "በምስሎች ላይ እየተሰራ ነው: {done} ከ {total}",
+      "regenerate": "የAI ምስሎችን እንደገና ፍጠር ({count})",
+      "remove_words": "ቃላትን አስወግድ",
+      "stopping": "በሂደት ላይ ካሉት ምስሎች በኋላ እየቆመ ነው...",
+      "style_note": "አዲስ እና የተስተካከሉ ምስሎች የአሁኑን የምስል ዘይቤ ይጠቀማሉ: {style}",
+      "summary": "ምስሎች ተጠናቀዋል: {done} ተጠናቀዋል፣ {failed} አልተሳኩም፣ {skipped} ተዘለዋል።",
+      "summary_auth": "ቆሟል: የምስል አገልግሎቱ የAI ቁልፉን ውድቅ አድርጓል። የAI ባክኤንድ ቅንብሮችን ያረጋግጡና እንደገና ይሞክሩ። {done} ተጠናቀዋል፣ {stopped} ሳይቀየሩ ቀርተዋል።",
+      "summary_stopped": "ቆሟል። {done} ተጠናቀዋል፣ {failed} አልተሳኩም፣ {stopped} ሳይቀየሩ ቀርተዋል።",
+      "toggle": "ለሁሉም ቃላት ምስሎች",
+      "undo": "ለሁሉም ቃላት ምስሎችን ቀልብስ",
+      "undo_done": "{count} ምስሎች ተመልሰዋል።",
+      "undo_partial": "{count} ምስሎች ተመልሰዋል። {kept} ከጥቅሉ በኋላ ተቀይረዋል እና ተጠብቀዋል።"
+    }
   },
   "text_tools": {
     "click_to_add": "ጠቅ ያድርጉ ወደ ጨምር ወደ መዝገበ ቃላት",
@@ -13498,7 +13605,9 @@
     "status_checking": "Checking ቋንቋ pack...",
     "status_generating": "Generating ትርጉም...",
     "status_translating_part": "Translating part {current} የ {total}...",
-    "status_resuming": "Resuming ትርጉም ({done}/{total})…"
+    "status_resuming": "Resuming ትርጉም ({done}/{total})…",
+    "status_no_ai_custom": "ለ {lang} አስቀድሞ የተዘጋጀ የቋንቋ ጥቅል የለም፣ እንዲሁም የAI ትርጉም አልተዋቀረም።",
+    "status_pack_unreachable": "የ {lang} ቋንቋ ጥቅልን አሁን ማውረድ አልተቻለም (አውታረ መረብ ወይም የትምህርት ቤት ማጣሪያ የቋንቋ አገልጋዩን አግዶታል)። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።"
   },
   "languages": {
     "english": "እንግሊዝኛ",
@@ -15249,7 +15358,11 @@
     "apply_complexity": "የጽሑፍ ለውጥ ተግብር",
     "applying_change": "ጽሑፍ በማዘመን ላይ…",
     "audio_audio_playback_was_blocked_press_play": "የድምፅ መጫወት ታግዷል። «አጫውት»ን እንደገና ተጫን።",
-    "audio_audio_tools_are_still_loading_please": "የድምፅ መሣሪያዎች ገና በመጫን ላይ ናቸው። እባክህ እንደገና ሞክር።"
+    "audio_audio_tools_are_still_loading_please": "የድምፅ መሣሪያዎች ገና በመጫን ላይ ናቸው። እባክህ እንደገና ሞክር።",
+    "paragraph_spotlight": "የአንቀጽ ትኩረት",
+    "paragraph_spotlight_hint": "አንድ አንቀጽ ግልጽ ሆኖ እንዲታይ ሌሎች አንቀጾችን ያደበዝዛል",
+    "teacher_group_edit": "ጽሑፍ አርትዕ እና አስተካክል",
+    "teacher_group_prepare": "ገምግም እና ለተማሪዎች አዘጋጅ"
   },
   "quiz": {
     "live_student": {
@@ -18666,7 +18779,47 @@
     "generate_and_send_button": "አመንጭ & ላክ ወደ ክፍል",
     "visual_aid_alt": "እይታ aid",
     "reaction_prompt": "እንዴት do እርስዎ feel ስለ ይህ?",
-    "response_sent_confirmation": "ምላሽ sent ✓"
+    "response_sent_confirmation": "ምላሽ sent ✓",
+    "message_panel": {
+      "autoplay_blocked": "መምህርዎ ይህን መልዕክት ጮክ ብሎ እንዲነበብ ልከዋል። አሳሽዎ ድምፅ ለማጫወት መታ ማድረግ ይፈልጋል።",
+      "play_message": "መልዕክት አጫውት",
+      "teacher_image_alt": "ከመምህርዎ የተላከ ምስል"
+    },
+    "send_panel": {
+      "ai_image_attached": "የAI ምስል ተያይዟል",
+      "autoplay_desc": "መልዕክቱ እንደደረሰ በተማሪ መሳሪያዎች እና በዚህ መሳሪያ ላይ ጮክ ብሎ ያነባል። አሳሽ ድምፅ ካገደ፣ ተማሪዎች «መልዕክት አጫውት» የሚል ቁልፍ ያገኛሉ።",
+      "char_count": "{count} ቁምፊዎች",
+      "choose_settings": "ለዚህ መልዕክት ቋንቋ እና ደረጃ ይምረጡ",
+      "clear_confirm": "አዎ፣ ታሪክ አጽዳ",
+      "clear_confirm_question": "ሁሉንም {count} መልዕክቶች ያጽዱ?",
+      "delivery_failed_title": "መልዕክቱ ተፈጥሯል፣ ነገር ግን ለተማሪዎች አልተላከም።",
+      "delivery_failed_toast": "የድልድይ መልዕክት ተፈጥሯል፣ ነገር ግን ለተማሪዎች አልተላከም።",
+      "delivery_local": "ምንም የቀጥታ ክፍለ ጊዜ እየሰራ ስላልሆነ እዚህ ብቻ ይታያል።",
+      "delivery_sent": "ወደ ቀጥታ ክፍለ ጊዜ ተልኳል።",
+      "f2f_button": "ፊት ለፊት ውይይት",
+      "f2f_button_desc": "በቀጥታ ትርጉም እና ጮክ ብሎ ንባብ በሁለት ቋንቋዎች ከአንድ ሰው ጋር ይነጋገሩ። ከታች ይከፈታል።",
+      "generated": "✅ የድልድይ መልዕክት ተፈጥሯል።",
+      "group_settings_note": "እያንዳንዱ ቡድን የራሱን ቋንቋ እና የንባብ ደረጃ ይጠቀማል።",
+      "history_cleared_count": "{count} መልዕክቶች ከታሪክ ተጸድተዋል።",
+      "history_restored": "ታሪክ ተመልሷል",
+      "how_it_works_desc": "በቀጥታ ክፍለ ጊዜ እያንዳንዱ የተማሪ መሳሪያ የራሱን የመልዕክትዎን ቅጂ ይፈጥራል። በ«የእያንዳንዱን ቡድን ቅንብሮች ተጠቀም» እያንዳንዱ መሳሪያ የቡድኑን ቋንቋ እና የንባብ ደረጃ ይጠቀማል። በ«ቋንቋ እና ደረጃ ይምረጡ» እያንዳንዱ መሳሪያ የእርስዎን ምርጫ ይጠቀማል።",
+      "image_dropped": "ምስልዎ ለመላክ በጣም ትልቅ ስለነበር ተማሪዎች መልዕክቱን ያለ ምስሉ ያገኛሉ።",
+      "message_history": "የመልዕክት ታሪክ ({count})",
+      "no_groups_note": "ምንም ቡድኖች ስላልተዋቀሩ እያንዳንዱ ተማሪ ከታች የመረጡትን ቋንቋ እና የንባብ ደረጃ ይቀበላል።",
+      "override_hint": "እያንዳንዱ የተመረጠ ቡድን {lang}፣ {grade} ይቀበላል",
+      "preview_uses_group": "እዚህ ያለው ቅድመ-ዕይታዎ የ{group} ቅንብሮችን ({lang}፣ {grade}) ይጠቀማል።",
+      "reason_gate": "ለቀጥታ ክፍለ ጊዜዎች የግላዊነት ጥበቃው ስላልተጫነ ለተማሪዎች ምንም አልተላከም። ገጹን እንደገና ይጫኑና እንደገና ይሞክሩ።",
+      "reason_refused": "የግላዊነት ጥበቃው ይህን መልዕክት ስላገደው ለተማሪዎች ምንም አልተላከም።",
+      "reason_write": "የቀጥታ ክፍለ ጊዜው ሊዘመን አልቻለም። የበይነመረብ ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
+      "retry_send": "እንደገና ለመላክ ሞክር",
+      "retrying": "እንደገና እየተላከ ነው...",
+      "selected_group": "የተመረጠው ቡድን",
+      "set_by_group": "(በእያንዳንዱ ቡድን የተዋቀረ)",
+      "settings_source_legend": "ቋንቋ እና የንባብ ደረጃ",
+      "undo": "ቀልብስ",
+      "use_group_settings": "የእያንዳንዱን ቡድን ቅንብሮች ተጠቀም",
+      "view_message": "መልዕክት ይመልከቱ"
+    }
   },
   "lesson_headers": {
     "teacher": {
@@ -18796,7 +18949,8 @@
     "framework_aria": "የመስፈርቶች ማዕቀፍ",
     "grade_aria": "የክፍል ደረጃ",
     "results_count": "{count} መስፈርቶች ተገኝተዋል",
-    "searching": "መስፈርቶችን በመፈለግ ላይ…"
+    "searching": "መስፈርቶችን በመፈለግ ላይ…",
+    "mode_label": "የምርጫ ሁነታ"
   },
   "export_menu": {
     "label": "አውርድ As...",
@@ -19519,7 +19673,8 @@
     "workspace": {
       "panel_guide": "አመለካከቶችን ለማነጻጸር ሁለት ገጸ-ባህሪያትን ምረጥ፣ ሁለቱንም ጥያቄ ጠይቅ እና ሐሳባቸው የት እንደሚለያይ ዳስስ።",
       "single_guide": "ሐሳቡን ለመዳሰስ እና ተከታታይ ጥያቄዎችን ለመጠየቅ አንድ ገጸ-ባህሪ ምረጥ።"
-    }
+    },
+    "sidebar_mode_label": "የቃለ መጠይቅ ምላሽ ሁነታ"
   },
   "session": {
     "start": "በቀጥታ አስተምር",
@@ -19993,7 +20148,45 @@
     "retry_preparation": "ዝግጅቱን እንደገና ሞክር",
     "retry_sentence": "ይህን ዓረፍተ ነገር እንደገና ሞክር",
     "start_over": "እንደገና ጀምር",
-    "teacher_recording": "የመምህር ቅጂ"
+    "teacher_recording": "የመምህር ቅጂ",
+    "anchor_color": "የመልሕቅ ቀለም",
+    "appearance": "የንባብ ቅንብሮች",
+    "audio_read_along": "አብሮ የድምፅ ንባብ",
+    "audio_read_along_desc": "የተመሳሰለ የቃል ክትትል ያለው ሙሉ ስክሪን የድምፅ ማጫወቻ",
+    "back_to_text": "ወደ ጽሑፍ ተመለስ",
+    "cinematic_crawl": "ቴሌፕሮምፕተር",
+    "focus_color_group": "የመልሕቅ ፊደል ቀለም",
+    "focus_mode": "የቃል ፍጥነት መቆጣጠሪያ",
+    "focus_mode_title": "የቃል ፍጥነት መቆጣጠሪያ — ባለ 1 ቃል RSVP ወይም ባለ 2–6 ቃላት ክፍሎች በደማቅ እገዛ",
+    "focus_reader": "አብሮ የድምፅ ንባብ",
+    "focus_reader_title": "አብሮ የድምፅ ንባብ — የዓረፍተ ነገር መከታተያ ምስላዊ መግለጫ ያለው ሙሉ ስክሪን የድምፅ ማጫወቻ",
+    "hear_my_reading": "ቅጂዬን አጫውት",
+    "hear_my_take": "ቅጂዬን አጫውት",
+    "keep_read_along_open": "አብሮ የድምፅ ንባብን ክፍት አድርገው አቆይ",
+    "listen": "አዳምጥ",
+    "mode_full_page": "ሙሉ ገጽ",
+    "mode_full_page_desc": "ሙሉውን ምንባብ በቃል እና ሰዋሰው እገዛዎች ያንብቡ",
+    "pictures_on_tap": "ሲነካ ምስል",
+    "pictures_on_tap_title": "አንድ ቃል ሲነኩ ከመስመር ውጭ ምስል አሳይ (ያለ AI)",
+    "practice_sentence": "ይህን ዓረፍተ ነገር ተለማመድ",
+    "read_along": "ድምፅ አመሳስል",
+    "reading_mode": "የንባብ ሁነታ",
+    "record_reading": "ይህን ዓረፍተ ነገር ተለማመድ",
+    "recording_close_unsaved": "አብሮ የድምፅ ንባብን ከመዝጋትዎ በፊት ይህን ቅጂ ያስቀምጡ ወይም ይጣሉ።",
+    "recording_no_take_close": "ለማስቀመጥ የሚገኝ ቅጂ አልነበረም። የቀረጻውን መልዕክት ይገምግሙና አብሮ የድምፅ ንባብን ይዝጉ።",
+    "reveal_style": "የማሳያ ዘይቤ",
+    "sentence_stepper": "በዓረፍተ ነገር መራመጃ",
+    "sentence_stepper_desc": "የቃል እና ሰዋሰው እገዛዎች ንቁ ሆነው አንድ ዓረፍተ ነገር በአንድ ጊዜ ይራመዱ",
+    "sounds": "የቃላት ድምፆች",
+    "sync_audio": "ድምፅ አመሳስል",
+    "tap_phonics": "ክፍለ ቃላትን እና ድምፆችን ለመስማት አንድ ቃል ይንኩ",
+    "teleprompter": "ቴሌፕሮምፕተር",
+    "teleprompter_desc": "ለስላሳ ወደ ላይ ማሸብለል (ጠፍጣፋ ወይም 3D ዘንበል ያለ)",
+    "word_grammar": "ቃል እና ሰዋሰው",
+    "word_meaning": "የቃል ትርጉም",
+    "word_pacer": "የቃል ፍጥነት መቆጣጠሪያ",
+    "word_pacer_desc": "ባለ 1 ቃል RSVP ወይም ባለ 2–6 ቃላት ባዮኒክ ክፍሎች",
+    "word_sounds": "የቃላት ድምፆች"
   },
   "timer": {
     "title": "የተግባር ሰዓት",
@@ -23202,7 +23395,8 @@
     "allow_student_byok_ai_adults": "ጎልማሳ ተማሪዎች (18+) የራሳቸውን የAI አቅራቢ እንዲያገናኙ ፍቀድ",
     "allow_student_byok_ai_adults_desc": "የQR እና የክፍል መልዕክት ሳጥን አገናኞች በነባሪነት ያለ AI ይቆያሉ። የGoogle Gemini API ውሎች ተጠቃሚዎች 18 ዓመት ወይም ከዚያ በላይ እንዲሆኑ ይጠይቃሉ፣ እንዲሁም ሌሎች አቅራቢዎች ለአካለ መጠን ላልደረሱ ልጆች የራሳቸውን ቅድመ ሁኔታ ያስቀምጣሉ፤ ስለዚህ AlloFlow ይህን ለጎልማሶች ትምህርት እና ለኮሌጅ ክፍሎች ብቻ ይገድባል። ተማሪዎች ለክፍለ ጊዜው ብቻ የሚሠራ የራሳቸውን ቁልፍ ማረጋገጥ አለባቸው፤ የአንተ የAPI ቁልፍ በጭራሽ አይጋራም።",
     "student_byok_adults_confirmed": "ይህን ፕሮጀክት የሚጠቀም እያንዳንዱ ተማሪ 18 ዓመት ወይም ከዚያ በላይ መሆኑን አረጋግጣለሁ",
-    "student_byok_adults_confirmed_desc": "ያስፈልጋል። ይህ ምልክት እስኪደረግ ድረስ የተማሪ አገናኞች ያለ AI ይቆያሉ።"
+    "student_byok_adults_confirmed_desc": "ያስፈልጋል። ይህ ምልክት እስኪደረግ ድረስ የተማሪ አገናኞች ያለ AI ይቆያሉ።",
+    "permissions_paused_hint": "ሁሉም የተማሪ ጀብዱ መቆጣጠሪያዎች ተቆልፈዋል። በኋላ ቢከፍቱ የግል ምርጫዎችዎ እንደተጠበቁ ይቆያሉ።"
   },
   "bot": {
     "mood_idle": "Allo ነኝ! እርዳታ ያስፈልግዎታል?",
@@ -25406,7 +25600,6 @@
       "build_rectangular_prisms_with_unit_cubes": "በአሃድ ኩቦች አራት ማዕዘን ፕሪዝሞችን ገንባ። አዙር፣ አጉላና ንብርብሮችን ተመልከት።",
       "explore_tectonic_plates_earthquakes_volcanoes_and": "የቴክቶኒክ ሳህኖችን፣ የመሬት መንቀጥቀጥን፣ እሳተ ገሞራዎችንና የአህጉራት እንቅስቃሴን ዳስስ።",
       "measure_and_construct_angles_classify_acute": "ማዕዘኖችን ለካና ገንባ። ሹል፣ ቀጥተኛ፣ ደነዝና ተገላቢጦሽ ማዕዘኖችን መድብ።",
-      "trace_the_transformation_of_igneous_sedimentary": "የእሳተ ገሞራ፣ የደለልና የተለወጡ ዐለቶችን ለውጥ ተከታተል።",
       "microscope_mode_observe_control_and_quiz": "የማይክሮስኮፕ ሁነታ፦ ሕያዋን ፍጥረታትን ተመልከት፣ ተቆጣጠርና ጥያቄዎችን መልስ። XP አግኝ!",
       "build_3d_shapes_measure_properties_and": "3D ቅርጾችን ገንባ፣ ባህሪያትን ለካና ለ3D ህትመት የSTL ፋይሎችን ላክ።",
       "fly_through_a_3d_milky_way": "በ3D ሚልኪ ዌይ ውስጥ ብረር። የከዋክብት ዓይነቶችን፣ ኔቡላዎችንና ጥቁር ጉድጓዶችን አግኝ።",
@@ -28784,7 +28977,8 @@
     },
     "vision_model_aria": "የእይታ AI ሞዴል",
     "vision_model_hint": "(የምስል ትንተና / OCR)",
-    "vision_model_label": "የእይታ ሞዴል"
+    "vision_model_label": "የእይታ ሞዴል",
+    "personal_key_notice": "ቁልፍዎ ለራስዎ አገልግሎት ብቻ ነው። ተማሪዎች በዲስትሪክትዎ ፈቃድ በትምህርት ቤትዎ Gemini በኩል AI መጠቀም አለባቸው።"
   },
   "diff_view": {
     "title": "ምንጭ PDF ↔ Remediated HTML · Diff",
@@ -31447,7 +31641,15 @@
     "sr_line_sight_words_g1": "በ1ኛ ክፍል ውስጥ ብዙ ጊዜ የሚሰጡ የዕይታ ቃላት።",
     "sr_line_sight_words_g2_3": "በ2ኛ እና 3ኛ ክፍል ውስጥ ብዙ ጊዜ የሚሰጡ የዕይታ ቃላት።",
     "sr_line_subitize_dots": "በንድፍ የተቀመጡ ነጥቦች። ተማሪው አንድ በአንድ ሳይቆጥር ስንት እንደሆኑ ይናገራል።",
-    "sr_line_vowel_teams_r": "አብረው የሚሠሩ አናባቢዎች እንደ ee እና oa፣ እንዲሁም ከr ጋር የሚመጡ አናባቢዎች እንደ ar።"
+    "sr_line_vowel_teams_r": "አብረው የሚሠሩ አናባቢዎች እንደ ee እና oa፣ እንዲሁም ከr ጋር የሚመጡ አናባቢዎች እንደ ar።",
+    "history_title": "⏱️ የሂሳብ ቅልጥፍና · {grade}",
+    "open_aria": "የሂሳብ ቅልጥፍናን በዋናው እይታ ውስጥ ክፈት",
+    "open_button": "⏱️ የሂሳብ ቅልጥፍናን ክፈት (ሙሉ እይታ)",
+    "opened_toast": "⏱️ የሂሳብ ቅልጥፍና በዋናው እይታ ውስጥ ተከፍቷል",
+    "saved_note": "ተማሪዎች እና መምህራን በዋናው የስራ ቦታ እንደገና እንዲከፍቱት በታሪክ ውስጥ ተቀምጧል።",
+    "sidebar_description": "በጊዜ የተገደቡ የCBM የስሌት መለኪያዎች፣ ጊዜ ያልተገደበ የትክክለኛነት ልምምድ እና የብቃት ክለሳ በሙሉ የስራ ቦታ ውስጥ።",
+    "tagline": "የስሌት ቅልጥፍና እና የCBM መለኪያዎች",
+    "title": "የሂሳብ ቅልጥፍና"
   },
   "cg3d": {
     "open": "ክፈት",
@@ -32663,7 +32865,12 @@
     "output_use_app": "የመተግበሪያ ቋንቋ ይጠቀሙ ({language})",
     "remove_added_language": "ከተጨመሩ ቋንቋዎች ያስወግዱ፦ {language}",
     "remove_app_added_language_hint": "ይህን የተጨመረ ቋንቋ ያስወግዱ፤ እንደ መተግበሪያ ቋንቋ ሆኖ መገኘቱን ይቀጥላል።",
-    "translations_all_hint": "ለእያንዳንዱ የውጤት ቋንቋ ይተገበራል። ተመሳሳይ ቋንቋዎች ሁለተኛ ቅጂ አይጨምሩም።"
+    "translations_all_hint": "ለእያንዳንዱ የውጤት ቋንቋ ይተገበራል። ተመሳሳይ ቋንቋዎች ሁለተኛ ቅጂ አይጨምሩም።",
+    "emojis_off_short": "ኢሞጂ የለም",
+    "emojis_on_short": "ኢሞጂ በርቷል",
+    "grades_short": "ክፍሎች",
+    "summary_selected": "ተመርጧል",
+    "tone_short": "ቃና"
   },
   "storage": {
     "preset_automatic": "በራስ-ሰር",
@@ -33656,7 +33863,8 @@
     "solo_xp": "የጀብዱ XP",
     "solo_yes": "አዎ",
     "solo_your_explanation": "ማብራሪያህ",
-    "source_questions_required": "የጽንሰ-ሐሳብ ፍለጋ ትክክለኛ የመልስ ቁልፍ ያለው ቢያንስ አንድ የብዙ-ምርጫ ጥያቄ ያስፈልገዋል።"
+    "source_questions_required": "የጽንሰ-ሐሳብ ፍለጋ ትክክለኛ የመልስ ቁልፍ ያለው ቢያንስ አንድ የብዙ-ምርጫ ጥያቄ ያስፈልገዋል።",
+    "solo_no": "አይ"
   },
   "share_collect": {
     "about_survey_label": "ስለዚህ ዳሰሳ (አማራጭ፣ ለመላሾች ይታያል)",
@@ -37123,7 +37331,9 @@
     "loading_tools_left": "{n} ቀርተዋል",
     "connect_self_test": "አገናኝ እና ራስን ፈትሽ",
     "end_failed": "ክፍሉ በዚህ መሣሪያ ላይ ተዘግቷል፣ ነገር ግን የመልዕክት ሳጥኑ አላረጋገጠውም። የቀጥታ ፓነሉን እንደገና ይክፈቱ እና እንደገና ያቁሙት፣ ወይም \"ሁሉንም ክፍለ ጊዜዎች ዝጋ\"ን ይጠቀሙ።",
-    "testing_connection": "እየፈተሸ ነው…"
+    "testing_connection": "እየፈተሸ ነው…",
+    "auto_token_note": "የግል አስተዳዳሪ ቶከን በተቀዳው ስክሪፕት ውስጥ በራስ-ሰር ተካቷል እና ከታች አስቀድሞ ተሞልቷል።",
+    "optional_it_setup": "ለትምህርት ቤት IT አማራጭ፦ የDrive ፈቃዶችን ይገድቡ (appsscript.json) ወይም በእጅ የአርታዒ ማዋቀር"
   },
   "standards_finder": {
     "ambiguous_framework": "ብዙ ትክክለኛ ተዛማጆች። የታሰበውን ማዕቀፍ ይምረጡ።",
@@ -41742,7 +41952,17 @@
     "warn_attempt_view_only": "የግል አሳሽ ማከማቻ ስለማይገኝ ይህ የተጠናቀቀ ሙከራ የሚገኘው በአሁኑ ዕይታ ውስጥ ብቻ ነው። ይህን ገጽ ክፍት አድርገው ወይም እንደገና ሞክር።",
     "warn_history_clear_failed": "የግል ታሪኩ ከአሳሽ ማከማቻ ሊጸዳ አልቻለም። ምንም አልተደበቀም ወይም እንደጸዳ ሪፖርት አልተደረገም።",
     "word_attempt": "ሙከራ",
-    "word_attempts": "ሙከራዎች"
+    "word_attempts": "ሙከራዎች",
+    "coach_hint_unavailable_note": "በዚህ ክፍለ ጊዜ የAI ፍንጮች አይገኙም። ረቂቅዎን ለመምራት ከላይ ያሉትን የአሰልጣኝ ጥያቄዎች ይጠቀሙ።",
+    "common_cancel": "ሰርዝ",
+    "target_filter_aria": "የማስታወሻ ዒላማዎችን አጣራ",
+    "target_filter_clear": "ሁሉንም አሳይ",
+    "target_filter_empty": "ከ\"{query}\" ጋር የሚዛመዱ የማስታወሻ ዒላማዎች የሉም።",
+    "target_filter_placeholder": "የማስታወሻ ዒላማዎችን አጣራ…",
+    "target_stepper_group": "ወደ ማስታወሻ ዒላማዎች በፍጥነት ዝለል",
+    "target_worked": "ተለማምዷል ወይም ግላዊ ሆኗል",
+    "visual_remove_confirm": "አዎ፣ አስወግድ",
+    "visual_remove_confirm_prompt": "ይህን ምስላዊ ይዘት ያስወግዱ?"
   },
   "studio_response": {
     "conflict": "ያልተቀመጡ ለውጦች ግምገማ ያስፈልጋቸዋል",
@@ -43038,7 +43258,7 @@
     "no_evidence": "በቡድንህ ውስጥ ማንኛውም ሰው የሰበሰበው ማስረጃ እዚህ ይታያል።",
     "north": "ሰሜን",
     "north_rows": "ሰሜን ↑ · ረድፎች",
-    "object_action_result": "{name}፦ {message}",
+    "object_action_result": "{name}: {message}",
     "objects": "የሚመረመሩ ነገሮች",
     "one_open_lead": "1 ነገር ዝግጁ",
     "open_exit": "መውጫውን ለመክፈት ግኝቶችን ተጠቀም",
@@ -43500,7 +43720,26 @@
     "tier_tiny": "በጣም ትንሽ",
     "tier_tiny_help": "በጣም ፈጣን። ለመጀመር ጥሩ አማራጭ።",
     "title": "የንግግር ማዋቀሪያ",
-    "your_language": "ቋንቋዎ"
+    "your_language": "ቋንቋዎ",
+    "ui": {
+      "accept_gemini": "Geminiን ተቀበል",
+      "accepted_gemini": "✓ Gemini ተቀባይነት አግኝቷል",
+      "cancel": "ሰርዝ",
+      "copied": "✓ ተቀድቷል",
+      "copy": "ቅዳ",
+      "edit": "አርትዕ",
+      "edited": "✓ ተስተካክሏል",
+      "edited_phrase": "የተስተካከለ ሐረግ",
+      "gemini_audio": "የGemini ድምፅ:",
+      "include_my_recorded_voice_clips": "የተቀረጹ የድምፅ ቁርጥራጮቼን አካትት (",
+      "keep_whisper": "Whisperን አቆይ",
+      "kept_whisper": "✓ Whisper ተጠብቋል",
+      "local_whisper": "በመሳሪያ ላይ Whisper:",
+      "mb_free": "MB ነፃ",
+      "play_5s_clip": "የ5 ሰከንድ ቅንጥብ አጫውት",
+      "save_edit": "አርትዖት አስቀምጥ",
+      "stop_clip": "ቅንጥብ አቁም"
+    }
   },
   "resource_check": {
     "attention": "{count} ፍተሻዎች ትኩረት ያስፈልጋቸዋል",
@@ -43713,5 +43952,150 @@
   "readinglib_use_page_cta": "ገጽ {n} ተጠቀም",
   "readinglib_use_range_cta": "ገጾች {from}–{to} ተጠቀም",
   "readinglib_use_source_btn": "እንደ ምንጭ ጽሑፍ ተጠቀም",
-  "readinglib_use_source_multi_hint": "ወደ ምንጭ ፓነል ለመጫን ሁሉንም ገጾች፣ የአሁኑን ገጽ ወይም የገጽ ክልል ይምረጡ"
+  "readinglib_use_source_multi_hint": "ወደ ምንጭ ፓነል ለመጫን ሁሉንም ገጾች፣ የአሁኑን ገጽ ወይም የገጽ ክልል ይምረጡ",
+  "brand_profile": {
+    "ui": {
+      "color_accent": "አጽንዖት / አገናኞች",
+      "color_bg": "የገጽ ዳራ",
+      "color_body": "ዋና ጽሑፍ",
+      "color_card_bg": "የካርድ ዳራ",
+      "color_card_border": "የካርድ ድንበር",
+      "color_heading": "ርዕስ",
+      "current": "የአሁኑ",
+      "font_atkinson": "Atkinson Hyperlegible",
+      "font_georgia": "Georgia ሰሪፍ",
+      "font_inter": "Inter / የስርዓት ሳንስ ፊደል",
+      "font_monospace": "እኩል ስፋት ፊደል (Monospace)",
+      "font_system_serif": "የስርዓት ሰሪፍ ፊደል",
+      "font_verdana": "Verdana (በቀላሉ የሚነበብ)",
+      "hex_value": "የሄክስ ዋጋ",
+      "low": "ዝቅተኛ",
+      "preset_classic_navy": "ክላሲክ ጥቁር ሰማያዊ",
+      "preset_forest_slate": "የደን አረንጓዴ እና ግራጫ",
+      "preset_high_contrast_ink": "ከፍተኛ ንፅፅር ቀለም",
+      "preset_warm_heritage": "ሞቅ ያለ ቅርስ",
+      "unnamed": "(ስም አልባ)"
+    }
+  },
+  "export_handlers": {
+    "ui": {
+      "ai_audit": "የAI ኦዲት:",
+      "ai_glossary_review_is_unavailable_under": "በአሁኑ ፖሊሲ መሠረት የAI መዝገበ-ቃላት ግምገማ አይገኝም።",
+      "alternative_text": "አማራጭ ጽሑፍ",
+      "analysis_could_not_be_completed": "ትንተናው ሊጠናቀቅ አልቻለም።",
+      "and_were_skipped_the_exported_document": ") እና ተዘለዋል። የተላከው ሰነድ አሁንም በመደበኛነት ይከፈታል።",
+      "assessment_html_downloaded_without_answer_be": "የምዘና HTML መልስ ያለው የፕሮጀክት ውሂብ ሳይኖረው ወርዷል።",
+      "audio_could_not_be_generated_for": "ድምፅ ሊፈጠር አልቻለም ለ",
+      "axe_core": "axe-core:",
+      "building_the_student_file_and_private": "የተማሪ ፋይል እና የግል የመምህር ጥቅል እየተገነባ ነው...",
+      "cant_be_exported_as_static_documents": ") እንደ ቋሚ ሰነዶች ሊላኩ አይችሉም።",
+      "checks_passed": "ፍተሻዎች አልፈዋል",
+      "could_not_generate_inline_passage_audio": "በጽሑፍ ውስጥ ያለ የምንባብ ድምፅ መፍጠር ስላልተቻለ ያ የማጫወቻ መቆጣጠሪያ ተወግዷል።",
+      "downloading_html": "HTML እየወረደ ነው…",
+      "edit": "አርትዕ",
+      "edit_image_alternative_text": "የምስል አማራጭ ጽሑፍ አርትዕ",
+      "editable_project_backup_download": "ሊስተካከል የሚችል የፕሮጀክት ምትኬ ማውረድ",
+      "export_came_back_empty_the_document": "ወደ ውጭ መላኩ ባዶ ሆኖ ተመልሷል — የሰነዱ ሂደት ዝግጁ ላይሆን ይችላል። እባክዎ እንደገና ይሞክሩ።",
+      "export_downloaded_project_backup_is_ready": "ወደ ውጭ የተላከው ወርዷል። የፕሮጀክት ምትኬ ከማያ ገጹ ቁልፍ ዝግጁ ነው።",
+      "generating_and_compressing_selected_voice_au": "የተመረጠውን ድምፅ በመፍጠር እና በመጭመቅ ላይ... ይህ ትንሽ ጊዜ ሊወስድ ይችላል።",
+      "generating_read_aloud_audio_this_may": "ጮክ ብሎ የሚነበብ ድምፅ እየተፈጠረ ነው... ይህ ትንሽ ጊዜ ሊወስድ ይችላል።",
+      "heads_up_the_downloadable_audio_is": "ማሳሰቢያ፡ የሚወርደው ድምፅ ሊነበቡ ያልቻሉ የድምፅ ክፍሎች ይጎድሉታል (የማውረጃ ካርዱ ስንት እንደሆኑ ያሳያል)።",
+      "html_downloaded_project_backup_is_ready": "HTML ወርዷል። የፕሮጀክት ምትኬ ከማያ ገጹ ቁልፍ ዝግጁ ነው።",
+      "html_export_downloaded": "የHTML ላኪ ፋይል ወርዷል!",
+      "interactive_resource": "በይነተገናኝ ግብዓት",
+      "new": "አዲስ",
+      "no_exportable_resources": "ወደ ውጭ ሊላኩ የሚችሉ ግብዓቶች የሉም —",
+      "no_readable_passage_text_was_found": "ጮክ ብሎ ለማንበብ የሚነበብ የምንባብ ጽሑፍ አልተገኘም።",
+      "no_reading_passages_in_this_document": "በዚህ ሰነድ ውስጥ ጮክ ብለው የሚነበቡ ምንባቦች የሉም — ያለ ድምፅ እየተላከ ነው።",
+      "no_resources_in_history_to_export": "እስካሁን በታሪክ ውስጥ ወደ ውጭ የሚላኩ ግብዓቶች የሉም።",
+      "of": "ከ",
+      "plain_full_document_narration_in_the": "በተመረጠው ድምፅ ቀላል ሙሉ ሰነድ ትረካ።",
+      "private_teacher_materials_download": "የግል የመምህር ቁሳቁሶች ማውረድ",
+      "screen_reader_style_narration_with_headings": "ርዕሶችን፣ ዝርዝሮችን፣ ሰንጠረዦችን እና የምስል ፍንጮችን ያካተተ የስክሪን አንባቢ አይነት ትረካ።",
+      "selected_voice_audio_is_not_available": "የተመረጠው ድምፅ አሁን አይገኝም፣ ስለዚህ ፋይሉ ያለ ድምፅ ይወርዳል።",
+      "sentences_the_others_play_normally": "ዓረፍተ ነገሮች፤ ሌሎቹ በመደበኛነት ይጫወታሉ።",
+      "some_audio_versions_could_not_be": "አንዳንድ የድምፅ ቅጂዎች ሊፈጠሩ አልቻሉም (",
+      "standard_narration": "መደበኛ ትረካ",
+      "structured_audio": "የተዋቀረ ድምፅ",
+      "student_file_ready_keep_the_separately": "የተማሪ ፋይል ዝግጁ ነው። ለብቻው መምህር ተብሎ የተሰየመውን ፋይል ወይም ጥቅል በሚስጥር ይያዙ—መልሶችን ይዟል።",
+      "the_chosen_font_could_not_be": "የተመረጠው ፊደል በፋይሉ ውስጥ ሊቀመጥ ስላልቻለ ገጹ በመስመር ላይ ሲከፈት ብቻ ይታያል።",
+      "the_private_teacher_zip_could_not": "የግል የመምህር ZIP ሊገነባ ስላልቻለ በምትኩ የመምህር HTML ለብቻው ይወርዳል።",
+      "violation": "ጥሰት"
+    }
+  },
+  "generate": {
+    "ui": {
+      "glossary_terms_missing": "አንዳንድ የተቀመጡ የመዝገበ-ቃላት ቃላት በአዲሱ ጽሑፍ ውስጥ ጠፍተዋል።"
+    }
+  },
+  "learning_web_explorer": {
+    "outline": "ተደራሽ የግራፍ ዝርዝር",
+    "outline_empty": "የሚዘረዘሩ አንጓዎች የሉም።",
+    "relationships": "ግንኙነቶች",
+    "relationships_empty": "የሚዘረዘሩ ግንኙነቶች የሉም።",
+    "source": "ምንጭ",
+    "source_none": "አልቀረበም"
+  },
+  "live_aac": {
+    "ui": {
+      "a_class_resource_could_not_be": "የክፍል ግብዓት ሊከፈት አልቻለም። እንደገና ለማውረድ ይሞክሩ።",
+      "image_status_needs_a_mailbox_update": "የምስል ሁኔታ የመልዕክት ሳጥን ዝማኔ ይፈልጋል",
+      "image_status_unavailable": "የምስል ሁኔታ አይገኝም",
+      "images_awaiting_device": "ምስሎች: መሳሪያን በመጠባበቅ ላይ",
+      "images_loaded": "ምስሎች ተጭነዋል",
+      "images_loading": "ምስሎች እየተጫኑ ነው",
+      "images_no_recent_response": "ምስሎች: የቅርብ ጊዜ ምላሽ የለም",
+      "loading_class_images": "የክፍል ምስሎች እየተጫኑ ነው:",
+      "resending_images": "ምስሎች እንደገና እየተላኩ ነው…",
+      "retry_images": "ምስሎችን እንደገና ሞክር",
+      "retry_images_for": "ምስሎችን እንደገና ሞክር ለ",
+      "retry_resource": "ግብዓቱን እንደገና ሞክር",
+      "student": "ተማሪ"
+    }
+  },
+  "classroom_supports": {
+    "active_label": "የክፍል ድጋፎች ነቅተዋል (ስሞች ተወግደዋል)፦ ",
+    "active_region_aria": "ንቁ የክፍል ባህሪ ድጋፎች",
+    "clear_btn": "ድጋፎችን አጽዳ"
+  },
+  "lesson_map": {
+    "ai_needed": "ይህን መርጃ ለማመንጨት በቅንብሮች ውስጥ የAI አቅራቢ ያገናኙ።",
+    "apply_and_build": "ጥሩ ይመስላል — ተግብር እና ገንባ",
+    "apply_only": "ወደ ሳጥኖች ተግብር (መጀመሪያ ላስተካክል)",
+    "bot_error": "AlloBot አሁን ከAI ጋር መገናኘት አልቻለም። በምትኩ ከታች ያለውን ማንኛውንም ሳጥን ጠቅ ማድረግ ይችላሉ።",
+    "bot_label": "ወይም የሚፈልጉትን ለAlloBot ይንገሩ (ማንኛውም ነገር ከመጀመሩ በፊት እያንዳንዱን ሳጥን ይገመግማሉ እና ያጸድቃሉ)፦",
+    "bot_placeholder": "ለምሳሌ፦ \"የ5ኛ ክፍል ስለ ውሃ ዑደት ንባብ በእንግሊዝኛ እና በስፓኒሽ + የቃላት ካርዶች + ባለ 4 ጥያቄ መፈተሻ\"",
+    "bot_plan": "እቅዱን አስቀድመው ይመልከቱ",
+    "bot_retry": "AlloBot ያንን ገና ወደ እቅድ መቀየር አልቻለም — ርዕስ፣ ክፍል ወይም መሳሪያ ለመጥቀስ ይሞክሩ።",
+    "bot_thinking": "በማቀድ ላይ…",
+    "branch_grab_desc": "ምንባብ አያስፈልግም — ለመዝገበ-ቃላት፣ ፈጣን ፈተና፣ የመማሪያ ድጋፎች ወይም ሂሳብ በቃላት ዝርዝር ይጀምሩ።",
+    "branch_grab_title": "ፈጣን ነጠላ መሳሪያ",
+    "branch_lesson_desc": "ንባብ፣ PDF፣ URL ወይም ርዕስ ያምጡ — ከዚያም የተያያዙ ንባብ፣ ቃላት እና መፈተሻዎችን ይገንቡ።",
+    "branch_lesson_title": "የተያያዘ ትምህርት ይገንቡ",
+    "branch_packets_desc": "የቃላት ድምጾች፣ የሂሳብ ቅልጥፍና፣ የንባብ ሜዝ ጥቅሎች፣ ወይም የተማሪ የታሸገ QR ውጤቶችን ይቃኙ።",
+    "branch_packets_title": "ወደ ቤት የሚወሰዱ እና ከመስመር ውጭ ጥቅሎች",
+    "choose_path": "እንዴት እንደሚጀምሩ ይምረጡ",
+    "dictate": "በድምጽ ይጻፉ",
+    "dictate_goal": "በድምጽ ይጻፉ",
+    "full_view_short": "ሙሉ እይታ",
+    "gen_failed": "ያንን መርጃ ገና ማመንጨት አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "grab_enter_prompt": "መጀመሪያ የቃላት ዝርዝር ወይም ርዕስ ያስገቡ።",
+    "grab_heading": "ፈጣን ነጠላ መሳሪያ (ይዘው ይጠቀሙ)",
+    "grab_sub": "በቀጥታ ከቃላት ዝርዝር ወይም ርዕስ ይጀምሩ — እና በኋላ ሁልጊዜ ከላይኛው አሞሌ ተጨማሪ ሳጥኖችን ማገናኘት ይችላሉ።",
+    "open_full": "ሙሉ የስራ ቦታን ክፈት",
+    "open_map": "የትምህርት ካርታን ክፈት",
+    "packets_heading": "ከመስመር ውጭ እና ወደ ቤት የሚወሰዱ የልምምድ ጥቅሎች",
+    "packets_sub": "የተማሪ መለያ እና AI አያስፈልግም — ለማተም፣ ወደ ቤት ለመላክ ወይም ከመስመር ውጭ ለመጠቀም ዝግጁ ነው።",
+    "path_nav": "የትምህርት ካርታ ደረጃዎች",
+    "plan_applied": "እቅዱ ወደ ትምህርት ካርታዎ ተተግብሯል — ማንኛውንም ሳጥን ያስተካክሉ ወይም ሲዘጋጁ ይገንቡ።",
+    "step1_title": "ደረጃ 1፦ መነሻ ቁሳቁስዎን ያምጡ",
+    "step2_title": "ደረጃ 2፦ ፈጣን ማስተካከያ",
+    "step3_title": "ደረጃ 3፦ ለመገንባት ሳጥኖችን ጠቅ ያድርጉ",
+    "step4_title": "ደረጃ 4፦ ያጋሩ፣ ያትሙ ወይም ይተርጉሙ",
+    "sub_family": "በቤት ውስጥ ንባብን እና ልምምድን ለመደገፍ በአንድ ጊዜ አንድ ደረጃ ይምረጡ።",
+    "sub_independent": "ንባብን ለማስተካከል፣ ቃላትን ለመማር ወይም ራስዎን ለመፈተን ቀላል ደረጃዎችን ይከተሉ።",
+    "sub_teacher": "የተስተካከሉ ሳጥኖችን ደረጃ በደረጃ ይከተሉ፣ አንድ መሳሪያ ይምረጡ ወይም AlloBot ካርታውን እንዲያዘጋጅልዎ ይፍቀዱ።",
+    "switch_full": "ወደ ሙሉ የስራ ቦታ ቀይር",
+    "title": "የትምህርት ካርታ"
+  }
 }
