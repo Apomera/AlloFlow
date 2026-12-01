@@ -10613,9 +10613,11 @@
         redraw();
         if (!ctx.noFocus && phase === 'play' && !ctx.isDone()) {
           if (isLockOn && laneButtons[aimLane]) {
-            try { laneButtons[aimLane].focus(); } catch (_) {}
+            try { laneButtons[aimLane].focus({ preventScroll: true }); } catch (_) { try { laneButtons[aimLane].focus(); } catch (__) {} }
           } else if (!isSingleKeyItem && lockedOn && textInput && !textInput.disabled) {
-            try { textInput.focus(); } catch (_) {}
+            try { textInput.focus({ preventScroll: true }); } catch (_) { try { textInput.focus(); } catch (__) {} }
+          } else if (isSingleKeyItem && lockedOn && choiceButtons[0] && choiceButtons[0].node && !choiceButtons[0].node.disabled) {
+            try { choiceButtons[0].node.focus({ preventScroll: true }); } catch (_) { try { choiceButtons[0].node.focus(); } catch (__) {} }
           }
         }
 
@@ -13429,9 +13431,9 @@
       var feedback = statusLine('', '');
       feedback.setAttribute('data-feedback', '');
       var area = el('div', {});
-      // A real tap within a quarter second of a new question is the tail of a double tap on the last screen, not an answer.
+      // A real tap within a quarter second of a new question is the tail of a double tap on the last screen, not an answer (60 ms for rapid Symbol Runner).
       var shownAt = Date.now();
-      area.addEventListener('click', function (e) { if (e.isTrusted && Date.now() - shownAt < 250 && e.target && e.target.closest && e.target.closest('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
+      area.addEventListener('click', function (e) { if (e.isTrusted && Date.now() - shownAt < (entry.activity === 'symbol_runner' ? 60 : 250) && e.target && e.target.closest && e.target.closest('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
       var handle = null;
       var lapFrom = Object.create(null);
       var nextButton = el('button', { class: 'primary', type: 'button', hidden: true, 'data-next': '', on: { click: function () { state.index++; save(); renderItem(); } },
@@ -13888,7 +13890,7 @@
       feedback.setAttribute('data-feedback', '');
       var area = el('div', {});
       var shownAt = Date.now();
-      area.addEventListener('click', function (e) { if (e.isTrusted && Date.now() - shownAt < 250 && e.target && e.target.closest && e.target.closest('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
+      area.addEventListener('click', function (e) { if (e.isTrusted && Date.now() - shownAt < (entry.activity === 'symbol_runner' ? 60 : 250) && e.target && e.target.closest && e.target.closest('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
       var handle = null;
       var nextButton = el('button', { class: 'primary', type: 'button', hidden: true, 'data-next': '', on: { click: function () { bonusRetry.index++; renderBonusItem(); } },
         text: bonusRetry.index === bonusRetry.entries.length - 1 ? L.finish : L.next });

@@ -6069,6 +6069,27 @@
           handleAnswerAttempt(typeInput.value);
         });
 
+        function focusActiveControl() {
+          try {
+            if (controlMode === 'lockon' && !locked && !lockRow.hidden && lockRow.children[aimLane]) {
+              lockRow.children[aimLane].focus({ preventScroll: true });
+              return;
+            }
+            var openKey = keypad.querySelector('button:not([disabled])');
+            if (openKey && !keypad.hidden) {
+              openKey.focus({ preventScroll: true });
+              return;
+            }
+            if (!inputRow.hidden && !typeInput.disabled) {
+              typeInput.focus({ preventScroll: true });
+              return;
+            }
+            wrap.focus({ preventScroll: true });
+          } catch (_) {
+            try { wrap.focus(); } catch (__) {}
+          }
+        }
+
         startBtn.addEventListener('click', function () {
           if (started || destroyed) return;
           started = true;
@@ -6087,14 +6108,14 @@
           say('', cueLine(current));
           // A host can make room for the game now (the app's panel folds its settings away).
           if (typeof cfg.onStart === 'function') { try { cfg.onStart(); } catch (_) {} }
-          if (keypad.firstChild) { try { keypad.firstChild.focus(); } catch (_) {} }
+          focusActiveControl();
           if (current && current.study) playAnchorAudio(current, { restartClock: true });
         });
         syncLockState();
         updateUi();
         draw();
         if (started && current && current.study) playAnchorAudio(current, { restartClock: true });
-        if (cfg.autoFocus && keypad.firstChild) { try { keypad.firstChild.focus(); } catch (_) {} }
+        if (cfg.autoFocus && started) focusActiveControl();
         if (started && !prefersReduced && typeof root.requestAnimationFrame === 'function') {
           rafId = root.requestAnimationFrame(tick);
         }
