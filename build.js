@@ -131,7 +131,15 @@ function publishStudentShell() {
             throw new Error('Student shell target refuses symlink: ' + path.relative(ROOT, targetPath));
         }
         fs.rmSync(targetPath, { recursive: true, force: true });
-        fs.renameSync(stagedPath, targetPath);
+        // Windows: antivirus or the indexer briefly holds freshly copied files, so renaming the
+        // staged folder fails with EPERM/EACCES/EBUSY (two deploys on 2026-11-30). Retry ~30 s.
+        for (let attempt = 1; ; attempt++) {
+            try { fs.renameSync(stagedPath, targetPath); return; } catch (error) {
+                if (!['EPERM', 'EACCES', 'EBUSY'].includes(error && error.code) || attempt >= 60) throw error;
+                if (attempt === 1) console.warn('  … ' + path.relative(ROOT, targetPath) + ' is locked (' + error.code + '); retrying the rename');
+                Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);
+            }
+        }
     };
 
     fs.mkdirSync(path.dirname(STUDENT_SHELL_PUBLIC_DIR), { recursive: true });
