@@ -3588,6 +3588,9 @@
         ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-top:8px;gap:6px' }, [back, clear, check]));
         ctx.root.appendChild(answerLine);
         syncCheck();
+        if (!ctx.noFocus) {
+          try { input.focus({ preventScroll: true }); } catch (_) { try { input.focus(); } catch (__) {} }
+        }
         return {
           reveal: function () {
             input.setAttribute('readonly', '');
@@ -5659,7 +5662,7 @@
           if (ctx.isDone() || !value()) return;
           set(hasFixed ? align(own(value()).slice(0, -1)) : value().slice(0, -1));
         } } }, ['⌫']);
-        var clearKey = ctx.el('button', { type: 'button', style: 'min-height:44px;padding:0 12px', on: { click: function () {
+        var clearKey = ctx.el('button', { type: 'button', style: 'grid-column:span 2;min-height:44px;padding:0 12px', on: { click: function () {
           if (ctx.isDone() || !value()) return;
           set('');
         } } }, [L.spelling_bee_clear || 'Clear']);
@@ -5667,6 +5670,9 @@
         ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-top:12px' }, [checkBtn, firstBtn, moreBtn]));
         ctx.root.appendChild(answerLine);
         draw();
+        if (!ctx.noFocus) {
+          try { input.focus({ preventScroll: true }); } catch (_) { try { input.focus(); } catch (__) {} }
+        }
         return {
           reveal: function () {
             input.setAttribute('readonly', '');
