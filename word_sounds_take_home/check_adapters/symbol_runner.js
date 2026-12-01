@@ -572,9 +572,11 @@ module.exports = {
     redraw();
     if (!ctx.noFocus && phase === 'play' && !ctx.isDone()) {
       if (isLockOn && laneButtons[aimLane]) {
-        try { laneButtons[aimLane].focus(); } catch (_) {}
+        try { laneButtons[aimLane].focus({ preventScroll: true }); } catch (_) { try { laneButtons[aimLane].focus(); } catch (__) {} }
       } else if (!isSingleKeyItem && lockedOn && textInput && !textInput.disabled) {
-        try { textInput.focus(); } catch (_) {}
+        try { textInput.focus({ preventScroll: true }); } catch (_) { try { textInput.focus(); } catch (__) {} }
+      } else if (isSingleKeyItem && lockedOn && choiceButtons[0] && choiceButtons[0].node && !choiceButtons[0].node.disabled) {
+        try { choiceButtons[0].node.focus({ preventScroll: true }); } catch (_) { try { choiceButtons[0].node.focus(); } catch (__) {} }
       }
     }
 

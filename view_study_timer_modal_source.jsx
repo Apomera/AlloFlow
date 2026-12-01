@@ -186,7 +186,7 @@ function StudyTimerModal(props) {
             className="fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-300 motion-reduce:animate-none"
             onClick={safeClose}
         >
-            {showTimerConfetti && typeof ConfettiExplosion === 'function' && <div className="absolute inset-0 pointer-events-none z-50 flex items-center justify-center motion-reduce:hidden" aria-hidden="true"><ConfettiExplosion /></div>}
+            {showTimerConfetti && (typeof ConfettiExplosion === 'function' || (!!ConfettiExplosion && typeof ConfettiExplosion === 'object')) && <div className="absolute inset-0 pointer-events-none z-50 flex items-center justify-center motion-reduce:hidden" aria-hidden="true"><ConfettiExplosion /></div>}
             <div
                 ref={dialogRef}
                 tabIndex={-1}

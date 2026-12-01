@@ -586,7 +586,7 @@ function SentenceFramesView(props) {
                             ))}
                         </div>
                     )}
-                    {isSessionOpen && typeof DraftFeedbackInterface === 'function' ? (() => {
+                    {isSessionOpen && (typeof DraftFeedbackInterface === 'function' || (!!DraftFeedbackInterface && typeof DraftFeedbackInterface === 'object')) ? (() => {
                         const feedbackNode = (
                         <DraftFeedbackInterface
                             status={gradingSession.status}

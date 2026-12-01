@@ -1172,7 +1172,7 @@ function TimelineView(props) {
     className: "min-h-11 px-4 py-2 rounded-xl border border-indigo-300 bg-white text-indigo-800 text-sm font-bold hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "🔊 "), _timelineReviewLabel(t, 'timeline.listen_instructions', 'Listen to instructions')))))), isTimelineGame && typeof TimelineGame === 'function' && (typeof ErrorBoundary === 'function' ? /*#__PURE__*/React.createElement(ErrorBoundary, {
+  }, "🔊 "), _timelineReviewLabel(t, 'timeline.listen_instructions', 'Listen to instructions')))))), isTimelineGame && (typeof TimelineGame === 'function' || !!TimelineGame && typeof TimelineGame === 'object') && (typeof ErrorBoundary === 'function' ? /*#__PURE__*/React.createElement(ErrorBoundary, {
     fallbackMessage: _timelineReviewLabel(t, 'timeline.game_error', 'Sequence Game encountered an error.')
   }, /*#__PURE__*/React.createElement(TimelineGame, {
     data: generatedContent?.data,

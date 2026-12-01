@@ -177,6 +177,9 @@ module.exports = {
     ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'margin-top:8px;gap:6px' }, [back, clear, check]));
     ctx.root.appendChild(answerLine);
     syncCheck();
+    if (!ctx.noFocus) {
+      try { input.focus({ preventScroll: true }); } catch (_) { try { input.focus(); } catch (__) {} }
+    }
     return {
       reveal: function () {
         input.setAttribute('readonly', '');

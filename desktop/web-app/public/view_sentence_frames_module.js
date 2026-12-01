@@ -663,7 +663,7 @@ function SentenceFramesView(props) {
       announceScaffold(label('scaffolds.tier_filter_one_sr', 'Showing {tier} writing supports').replace('{tier}', label(TIER_LABELS[tierKey][0], TIER_LABELS[tierKey][1])));
     },
     className: `min-h-11 px-3 py-1 rounded-full text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 ${effectiveTierFilter === tierKey ? 'bg-rose-700 text-white border-rose-700' : TIER_CLASSES[tierKey] + ' hover:opacity-90'}`
-  }, label(TIER_LABELS[tierKey][0], TIER_LABELS[tierKey][1]), " (", tierCounts[tierKey], ")"))), isSessionOpen && typeof DraftFeedbackInterface === 'function' ? (() => {
+  }, label(TIER_LABELS[tierKey][0], TIER_LABELS[tierKey][1]), " (", tierCounts[tierKey], ")"))), isSessionOpen && (typeof DraftFeedbackInterface === 'function' || !!DraftFeedbackInterface && typeof DraftFeedbackInterface === 'object') ? (() => {
     const feedbackNode = /*#__PURE__*/React.createElement(DraftFeedbackInterface, {
       status: gradingSession.status,
       draftText: gradingSession.draftText,
