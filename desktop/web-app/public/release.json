@@ -1,6 +1,6 @@
 {
-  "version": "1.25",
-  "canvas_url": "https://share.gemini.google/qqeDbx3GIANh",
-  "released": "2026-12-01T05:55:36.669Z",
-  "notes": "Canvas build v1.25 (12-01): dark-mode header keeps its purple gradient, glossary sentences no longer boxed in dark/high contrast, theme-aware glossary hover cards, Lesson Images readable in dark/high contrast, new Read-aloud highlight color setting, Sequence Builder preview/start fixed, Math Fluency in the main workspace, Class Mailbox v34, header translation and voice updates"
+  "version": "1.26",
+  "canvas_url": "https://share.gemini.google/ylTR5EEF9Mh0",
+  "released": "2026-12-01T06:50:21.148Z",
+  "notes": "Canvas build v1.26 (12-01): contracted UEB Grade 2 electronic braille works again, Send to Google Drive keeps table column widths, session/QR transport and mailbox poll updates, TTS pipeline resilience, glossary view updates"
 }

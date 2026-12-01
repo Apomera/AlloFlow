@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20261201T065021Z_v1_26",
+    "version": "1.26",
+    "canvas_url": "https://share.gemini.google/ylTR5EEF9Mh0",
+    "released": "2026-12-01T06:50:21.148Z",
+    "notes": "Canvas build v1.26 (12-01): contracted UEB Grade 2 electronic braille works again, Send to Google Drive keeps table column widths, session/QR transport and mailbox poll updates, TTS pipeline resilience, glossary view updates"
+  },
+  {
     "id": "rel_20261201T055536Z_v1_25",
     "version": "1.25",
     "canvas_url": "https://share.gemini.google/qqeDbx3GIANh",
