@@ -173,8 +173,9 @@ describe('mailbox script source extraction', () => {
 
         expect(copyHelpers).toContain("mailboxScriptState.status !== 'ready' || !mailboxScriptState.source");
         expect(copyHelpers).toContain("typeof window.alloCopyText === 'function'");
-        expect(copyHelpers).toContain('if (await window.alloCopyText(mailboxScriptState.source))');
-        expect(copyHelpers).toContain("addToast(t('toasts.copied'), 'success')");
+        expect(copyHelpers).toContain('if (await window.alloCopyText(scriptToCopy))');
+        expect(copyHelpers).toContain("var PRECONFIGURED_ADMIN_TOKEN = ''");
+        expect(copyHelpers).toContain("addToast(successMsg, 'success')");
         expect(copyHelpers).toContain("addToast(t('toasts.copy_failed'), 'error')");
         expect(copyHelpers).toContain("mailboxScriptState.status === 'loading'");
         expect(copyHelpers).toContain("setMailboxScriptState({ status: 'loading', source: '', origin: '' })");
@@ -192,5 +193,35 @@ describe('mailbox script source extraction', () => {
     it('fails builder generation when Code.gs is empty or missing VERSION', () => {
         expect(() => buildMailboxScriptSourceModule('')).toThrow(/empty or missing VERSION/);
         expect(() => buildMailboxScriptSourceModule('function doGet() {}')).toThrow(/empty or missing VERSION/);
+    });
+
+    it('authenticates a preconfigured admin token on first auth without allowing public claim', () => {
+        const preToken = 'aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5zA7bC9d';
+        const injected = canonicalSource.replace("var PRECONFIGURED_ADMIN_TOKEN = '';", `var PRECONFIGURED_ADMIN_TOKEN = '${preToken}';`);
+        const props = Object.create(null);
+        const cache = Object.create(null);
+        const fakeFolder = {
+            getFilesByName: () => ({ hasNext: () => false }),
+            createFile: () => ({ setSharing: () => {}, setShareableByEditors: () => {} }),
+        };
+        const sandbox = {
+            Date, Math, JSON, Object, Array, String, Number, Boolean, RegExp, Error, parseInt, parseFloat, isFinite, isNaN,
+            ContentService: { MimeType: { JSON: 'application/json' }, createTextOutput: s => ({ getContent: () => s, setMimeType() { return this; } }) },
+            PropertiesService: { getScriptProperties: () => ({ getProperty: k => (Object.prototype.hasOwnProperty.call(props, k) ? props[k] : null), setProperty: (k, v) => { props[k] = String(v); }, deleteProperty: k => { delete props[k]; }, getProperties: () => ({ ...props }) }) },
+            CacheService: { getScriptCache: () => ({ get: k => (Object.prototype.hasOwnProperty.call(cache, k) ? cache[k] : null), put: (k, v) => { cache[k] = String(v); }, remove: k => { delete cache[k]; } }) },
+            DriveApp: { Access: { PRIVATE: 'PRIVATE' }, Permission: { NONE: 'NONE' }, getFoldersByName: () => ({ hasNext: () => true, next: () => fakeFolder }), createFolder: () => fakeFolder },
+            Utilities: { getUuid: () => '00000000-0000-4000-8000-000000000000' },
+        };
+        vm.runInNewContext(injected, sandbox, { filename: 'Code.gs' });
+        const call = payload => JSON.parse(sandbox.handle(payload).getContent());
+
+        // Public claim still refused
+        expect(call({ a: 'claim' })).toMatchObject({ ok: false, e: 'owner-setup-required' });
+        // Wrong admin token denied and does not persist
+        expect(call({ a: 'auth', admin: 'wrong-token-that-is-long-enough-123456' })).toMatchObject({ ok: true, admin: false });
+        expect(props.admin).toBeUndefined();
+        // Matching preconfigured token authenticates and persists into ScriptProperties
+        expect(call({ a: 'auth', admin: preToken })).toMatchObject({ ok: true, admin: true, claimed: true });
+        expect(props.admin).toBe(preToken);
     });
 });

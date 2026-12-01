@@ -729,6 +729,33 @@ function FaqView(props) {
   var allDisplayedExpanded = filteredFaqEntries.length > 0 && filteredFaqEntries.every(function (entry) {
     return expandedSet.has(entry.idx);
   });
+  var isFaqAudioPlaying = !!(isPlaying && playingContentId === 'faq-active');
+  var stopFaqPlayback = function () {
+    if (audioRef && audioRef.current && typeof audioRef.current.pause === 'function') audioRef.current.pause();
+    if (playbackSessionRef) playbackSessionRef.current = null;
+    if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop();
+    if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
+    if (typeof setIsPlaying === 'function') setIsPlaying(false);
+    if (typeof setPlayingContentId === 'function') setPlayingContentId(null);
+  };
+  var handlePlayAllFaq = function (e) {
+    if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+    if (isFaqAudioPlaying) {
+      stopFaqPlayback();
+      return;
+    }
+    if (typeof handleSpeak !== 'function' || !filteredFaqEntries.length) return;
+    var firstEntry = filteredFaqEntries[0];
+    var firstFaq = firstEntry ? firstEntry.faq || {} : {};
+    var firstSentences = splitTextToSentences(firstFaq.question || '').filter(function (s) {
+      return s && s.trim().length > 0;
+    });
+    if (!firstSentences.length) firstSentences = splitTextToSentences(firstFaq.answer || '').filter(function (s) {
+      return s && s.trim().length > 0;
+    });
+    if (!firstSentences.length) return;
+    handleSpeak(firstSentences[0], 'faq-active', rangeStart[firstEntry.idx] || 0);
+  };
   return /*#__PURE__*/React.createElement("div", {
     "data-faq-view": true,
     className: "space-y-6"
@@ -789,12 +816,7 @@ function FaqView(props) {
     "aria-label": t('common.stop') || 'Stop',
     onClick: e => {
       e.stopPropagation();
-      if (audioRef && audioRef.current && typeof audioRef.current.pause === 'function') audioRef.current.pause();
-      if (playbackSessionRef) playbackSessionRef.current = null;
-      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop();
-      if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
-      if (typeof setIsPlaying === 'function') setIsPlaying(false);
-      if (typeof setPlayingContentId === 'function') setPlayingContentId(null);
+      stopFaqPlayback();
     },
     className: "min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 hover:bg-rose-100 text-rose-800 rounded-md transition-colors motion-reduce:transition-none",
     title: t('common.stop') || 'Stop'
@@ -860,12 +882,21 @@ function FaqView(props) {
     size: 14,
     "aria-hidden": "true"
   }), isEditingFaq ? t('common.done_editing') || 'Done Editing' : t('faq.edit') || 'Edit FAQ'))),
-  // Show all / Hide all + Self-Check & Search controls (only when not editing — teacher needs everything visible to edit)
+  // Show all / Hide all + Play all + Self-Check & Search controls (only when not editing — teacher needs everything visible to edit)
   !isEditingFaq && faqItems.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "space-y-2 mb-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
-  }, allDisplayedExpanded ? /*#__PURE__*/React.createElement("button", {
+  }, filteredFaqEntries.length > 0 && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-faq-play-all": true,
+    "aria-pressed": isFaqAudioPlaying,
+    onClick: handlePlayAllFaq,
+    className: `min-h-11 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 ${isFaqAudioPlaying ? 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100' : 'bg-cyan-700 text-white border-cyan-700 hover:bg-cyan-800'}`
+  }, /*#__PURE__*/React.createElement(Volume2, {
+    size: 14,
+    "aria-hidden": "true"
+  }), isFaqAudioPlaying ? label('common.stop', 'Stop') : label('faq.play_all', 'Play all')), allDisplayedExpanded ? /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-faq-toggle-all": true,
     onClick: collapseAll,
@@ -928,7 +959,7 @@ function FaqView(props) {
     "aria-hidden": "true"
   }, "✕"))), /*#__PURE__*/React.createElement("span", {
     className: "text-xs text-slate-600 italic ml-1"
-  }, label('faq.disclosure_tip', 'Choose Show answer to reveal it. Use Listen to hear a question; select an answer sentence to hear it.'))), studyMode && /*#__PURE__*/React.createElement("div", {
+  }, label('faq.disclosure_tip', 'Select Play all to listen straight through, or select any question or answer sentence to start there.'))), studyMode && /*#__PURE__*/React.createElement("div", {
     "data-faq-study-bar": true,
     className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1062,29 +1093,25 @@ function FaqView(props) {
         className: "flex flex-wrap items-center gap-2"
       }, /*#__PURE__*/React.createElement("h4", {
         className: "font-bold text-slate-800 text-lg mb-1 leading-relaxed flex-1 min-w-0"
-      }, splitTextToSentences(faq.question || '').filter(s => s && s.trim()).map((s, sIdx) => /*#__PURE__*/React.createElement("span", {
-        key: sIdx,
-        id: `sentence-${qBase + sIdx}`,
-        className: isPlaying && playingContentId === 'faq-active' && activeSentenceIdx === qBase + sIdx ? 'bg-yellow-400 text-black rounded' : ''
-      }, formatInteractiveText(s, false), " "))), studyMode && studyStatus && /*#__PURE__*/React.createElement("span", {
+      }, qSentencesForCount.map((s, sIdx) => {
+        const currentGlobalIdx = qBase + sIdx;
+        const isActive = isPlaying && playingContentId === 'faq-active' && activeSentenceIdx === currentGlobalIdx;
+        return /*#__PURE__*/React.createElement("button", {
+          type: "button",
+          key: sIdx,
+          id: `sentence-${currentGlobalIdx}`,
+          "data-faq-listen-question": true,
+          "aria-label": label('faq.read_sentence', 'Read sentence: {sentence}').replace('{sentence}', s),
+          onClick: e => {
+            e.stopPropagation();
+            if (typeof handleSpeak === 'function') handleSpeak(s, 'faq-active', currentGlobalIdx);
+          },
+          className: `bg-transparent border-0 font-inherit text-inherit text-start transition-colors motion-reduce:transition-none duration-300 rounded px-1 py-0.5 box-decoration-clone cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 ${isActive ? 'bg-yellow-400 text-black shadow-lg' : 'hover:bg-cyan-100'}`
+        }, formatInteractiveText(s, false), " ");
+      })), studyMode && studyStatus && /*#__PURE__*/React.createElement("span", {
         "data-faq-study-badge": studyStatus,
         className: `shrink-0 text-xs font-bold px-2.5 py-0.5 rounded-full border ${studyStatus === 'got-it' ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-amber-50 text-amber-900 border-amber-300'}`
-      }, studyStatus === 'got-it' ? '✓ ' + label('faq.mark_got_it', 'Got it') : '↺ ' + label('faq.mark_review', 'Review again'))), /*#__PURE__*/React.createElement("div", {
-        className: "flex flex-wrap gap-2"
-      }, qSentencesForCount.map((s, sIdx) => /*#__PURE__*/React.createElement("button", {
-        key: sIdx,
-        type: "button",
-        "data-faq-listen-question": true,
-        "aria-label": label('faq.read_sentence', 'Read sentence: {sentence}').replace('{sentence}', s),
-        onClick: e => {
-          e.stopPropagation();
-          if (typeof handleSpeak === 'function') handleSpeak(s, 'faq-active', qBase + sIdx);
-        },
-        className: "min-h-11 inline-flex items-center gap-1 rounded-lg border border-cyan-300 px-3 py-2 text-xs font-semibold text-cyan-900 hover:bg-cyan-50 focus-visible:ring-2 focus-visible:ring-cyan-600"
-      }, /*#__PURE__*/React.createElement(Volume2, {
-        size: 14,
-        "aria-hidden": "true"
-      }), qSentencesForCount.length === 1 ? label('faq.listen_question', 'Listen to question') : label('faq.listen_question_sentence', 'Listen to question sentence {number}').replace('{number}', String(sIdx + 1))))), studyMode && !isExpanded && /*#__PURE__*/React.createElement("div", {
+      }, studyStatus === 'got-it' ? '✓ ' + label('faq.mark_got_it', 'Got it') : '↺ ' + label('faq.mark_review', 'Review again'))), studyMode && !isExpanded && /*#__PURE__*/React.createElement("div", {
         className: "rounded-lg border border-indigo-200 bg-indigo-50/50 p-2.5 space-y-1.5"
       }, /*#__PURE__*/React.createElement("label", {
         htmlFor: `faq-try-${idx}`,

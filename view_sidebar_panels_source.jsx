@@ -2108,82 +2108,45 @@ function MathPanel(props) {
                             >🧮 {t('math_create.open_button') || 'Math Studio: problems & assessments'}</button>
                         )}
 {mathMode === 'Fluency Probes' && (() => {
-                            const MathFluencyComponent = window.AlloModules && window.AlloModules.MathFluency;
-                            if (!MathFluencyComponent) return (
-                                <div className="p-4 bg-amber-50 rounded-xl border border-amber-200 text-center text-amber-700 text-sm">
-                                    <p role="status" aria-live="polite">{window.__alloModuleRegistry?.MathFluency?.status === 'failed'
-                                        ? (t('math_fluency.load_failed') || 'Math Fluency could not load. Retry when your connection is ready.')
-                                        : (t('math_fluency.loading') || 'Loading Math Fluency module...')}</p>
-                                    {window.__alloModuleRegistry?.MathFluency?.status === 'failed' && <button type="button" className="mt-2 min-h-11 rounded-lg bg-indigo-700 px-3 py-2 font-bold text-white" onClick={() => window.__alloLazyMathFluency?.()}>{t('common.retry') || 'Retry loading'}</button>}
+                            // Launch card: matches Fluency Maze below. Keeps the interactive
+                            // student/probe experience out of the cramped left teacher sidebar,
+                            // creates a first-class history resource, and opens Math Fluency in
+                            // the full main workspace (max-w-6xl) for both teachers and students.
+                            const launchFluencyProbe = () => {
+                                if (typeof window !== 'undefined' && typeof window.__alloLazyMathFluency === 'function') {
+                                    window.__alloLazyMathFluency();
+                                }
+                                const newItem = {
+                                    id: 'math-fluency-' + Date.now(),
+                                    type: 'math-fluency-probe',
+                                    title: (t('math_fluency.history_title', { grade: gradeLevel }) || `⏱️ Math Fluency · ${gradeLevel}`),
+                                    timestamp: new Date(),
+                                    data: { gradeLevel, launchedAt: Date.now() },
+                                    config: { grade: gradeLevel }
+                                };
+                                setHistory(prev => [...prev, newItem]);
+                                setGeneratedContent({ type: 'math-fluency-probe', data: newItem.data, id: newItem.id, config: newItem.config });
+                                setActiveView('math-fluency-probe');
+                                if (typeof addToast === 'function') addToast(t('math_fluency.opened_toast') || '⏱️ Math Fluency opened in main view', 'success');
+                            };
+                            return (
+                                <div className="p-4 bg-gradient-to-br from-indigo-50 to-sky-50 rounded-xl border-2 border-indigo-200 text-center">
+                                    <div className="text-3xl mb-2" aria-hidden="true">⏱️</div>
+                                    <h4 className="text-sm font-black text-indigo-950 mb-1">{t('math_fluency.title') || 'Math Fluency'}</h4>
+                                    <p className="text-xs text-indigo-900 mb-3 leading-relaxed">
+                                        {t('math_fluency.sidebar_description') || 'Timed CBM fact probes, untimed accuracy practice, and mastery review in the full workspace.'}
+                                    </p>
+                                    <button type="button"
+                                        data-math-fluency-launch
+                                        onClick={launchFluencyProbe}
+                                        className="w-full min-h-11 px-4 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold rounded-lg transition-colors motion-reduce:transition-none shadow-md flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                                        aria-label={t('math_fluency.open_aria') || 'Open Math Fluency in main view'}
+                                    >
+                                        {t('math_fluency.open_button') || '⏱️ Open Math Fluency (full view)'}
+                                    </button>
+                                    <p className="text-xs text-indigo-800 mt-2 italic">{t('math_fluency.saved_note') || 'Saved to history so students and teachers can re-open it in the main workspace.'}</p>
                                 </div>
                             );
-                            return <MathFluencyComponent
-                                gradeLevel={gradeLevel}
-                                t={t}
-                                addToast={addToast}
-                                storageDB={storageDB}
-                                handleScoreUpdate={handleScoreUpdate}
-                                onProbeComplete={(entry) => {
-                                    setHistory(prev => [...prev, entry]);
-                                    // A standardized administration handed off from Assessment
-                                    // Center is recorded against a named learner. Practice runs
-                                    // carry no student and are recorded against nobody.
-                                    const r = entry && entry.data;
-                                    if (!r || r.mode !== 'benchmark' || !r.student) return;
-                                    if (typeof saveProbeResult !== 'function') return;
-                                    // Number(null) and Number('') are both 0, so coercing first
-                                    // would turn a missing score into a genuine 0 DCPM in the
-                                    // student's record. Validate the raw value.
-                                    const rawDcpm = r.dcpm;
-                                    const dcpm = Number(rawDcpm);
-                                    const hasScore = rawDcpm !== null && rawDcpm !== undefined
-                                        && rawDcpm !== '' && Number.isFinite(dcpm);
-                                    // An interrupted or early-ended run is not a score. Probe
-                                    // history has no validity flag, so anything written here is
-                                    // read as a real CBM by the tier calculation. Say so rather
-                                    // than dropping it silently. A form finished in full was not
-                                    // interrupted or ended early, only too fast to prorate.
-                                    const secs = Math.round(Number(r.elapsedSeconds) || 0);
-                                    const minSecs = r.prorationMinimumSeconds || 20;
-                                    if (r.validForComparison === false || !hasScore) {
-                                        if (typeof addToast === 'function') addToast(r.completionStatus === 'complete'
-                                            ? (t('math_fluency.probe_not_recorded_too_fast', { seconds: secs, minimum: minSecs })
-                                                || `Probe not recorded: every item was finished in ${secs} seconds, under the ${minSecs} seconds needed to prorate the rate to a full minute. Re-administer for a comparable score.`)
-                                            : (t('math_fluency.probe_not_recorded')
-                                            || 'Probe not recorded: the run was interrupted or ended early. Re-administer for a comparable score.'),
-                                            'warning');
-                                        return;
-                                    }
-                                    saveProbeResult(r.student, {
-                                        activity: 'math_dcpm',
-                                        grade: r.grade,
-                                        form: r.form,
-                                        // Rebuilt forms carry a version; records made before are 1.
-                                        formVersion: r.formVersion || 1,
-                                        scoringVersion: r.scoringVersion || null,
-                                        prorated: r.prorated === true,
-                                        elapsedSeconds: r.elapsedSeconds,
-                                        // Assessment Center reads itemsPerMin through
-                                        // _probeTypeAndScore and dcpm through the AlloSheet score
-                                        // walker. Both must see the same number, or two surfaces
-                                        // would report different scores for one probe.
-                                        dcpm,
-                                        itemsPerMin: dcpm,
-                                        correct: r.totalCorrect,
-                                        total: r.totalAttempted,
-                                        accuracy: r.accuracy,
-                                        date: r.date || new Date().toISOString(),
-                                        timestamp: entry.timestamp || Date.now(),
-                                        source: 'math_fluency_probe'
-                                    });
-                                    if (typeof addToast === 'function') addToast(
-                                        (t('math_fluency.probe_recorded_for', { student: r.student })
-                                        || `Probe recorded for ${r.student}.`)
-                                        + (r.prorated === true ? ' ' + (t('math_fluency.probe_recorded_prorated')
-                                        || 'All items were finished early, so the rate was prorated to a full minute.') : ''),
-                                        'success');
-                                }}
-                            />;
                         })()}
 {mathMode === 'Fluency Maze' && (() => {
                             // Launch button: creates a first-class history entry and

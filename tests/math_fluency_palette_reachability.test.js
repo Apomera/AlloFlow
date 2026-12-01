@@ -119,12 +119,11 @@ describe('the commands actually reach the panel', () => {
   });
 
   it('renders a module that is registered and loaded', () => {
-    // The probe panel mounts inline in the sidebar accordion.
-    expect(sidebar).toContain('window.AlloModules.MathFluency');
-    // The maze does NOT. mathMode === 'Fluency Maze' renders a launch card, and the
-    // maze itself is a full standalone view in the host, one click further on. So
-    // open_fluency_maze opens the door to the maze, not the maze. That is the honest
-    // reading of "open", and it keeps a voice command from writing a history entry.
+    // Both Math Fluency and Fluency Maze render a teacher launch card in the sidebar
+    // accordion and mount their interactive experience in a full standalone main view.
+    expect(sidebar).toContain("t('math_fluency.open_button')");
+    expect(anti).toContain("activeView === 'math-fluency-probe'");
+    expect(anti).toContain('window.AlloModules.MathFluency');
     expect(sidebar).toContain("t('fluency_maze.open_button')");
     expect(anti).toContain("activeView === 'math-fluency-maze'");
     expect(anti).toContain('window.AlloModules.FluencyMaze');

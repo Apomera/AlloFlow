@@ -7648,12 +7648,15 @@ const handleLaunchMathProbe = (grade, form, student) => {
       };
       window.dispatchEvent(new CustomEvent('alloflow:fluency-pending-config'));
     } catch (e) {}
+    if (typeof window !== 'undefined' && typeof window.__alloLazyMathFluency === 'function') {
+      window.__alloLazyMathFluency();
+    }
     __d.setMathMode('Fluency Probes');
     __d.setExpandedTools(prev => {
       const list = Array.isArray(prev) ? prev : [];
       return list.includes('math') ? list : [...list, 'math'];
     });
-    __d.setActiveView('math');
+    __d.setActiveView('math-fluency-probe');
     __d.addToast(__d.t('toasts.math_probe_ready_press_start') || 'Fixed math form ready. Review the settings, then press Start.', 'info');
   };
 const deleteStudentRecords = (studentName) => {

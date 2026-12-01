@@ -2225,62 +2225,34 @@ function MathPanel(props) {
     "\u{1F9EE} ",
     t("math_create.open_button") || "Math Studio: problems & assessments"
   ), mathMode === "Fluency Probes" && (() => {
-    const MathFluencyComponent = window.AlloModules && window.AlloModules.MathFluency;
-    if (!MathFluencyComponent) return /* @__PURE__ */ React.createElement("div", { className: "p-4 bg-amber-50 rounded-xl border border-amber-200 text-center text-amber-700 text-sm" }, /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite" }, window.__alloModuleRegistry?.MathFluency?.status === "failed" ? t("math_fluency.load_failed") || "Math Fluency could not load. Retry when your connection is ready." : t("math_fluency.loading") || "Loading Math Fluency module..."), window.__alloModuleRegistry?.MathFluency?.status === "failed" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mt-2 min-h-11 rounded-lg bg-indigo-700 px-3 py-2 font-bold text-white", onClick: () => window.__alloLazyMathFluency?.() }, t("common.retry") || "Retry loading"));
-    return /* @__PURE__ */ React.createElement(
-      MathFluencyComponent,
-      {
-        gradeLevel,
-        t,
-        addToast,
-        storageDB,
-        handleScoreUpdate,
-        onProbeComplete: (entry) => {
-          setHistory((prev) => [...prev, entry]);
-          const r = entry && entry.data;
-          if (!r || r.mode !== "benchmark" || !r.student) return;
-          if (typeof saveProbeResult !== "function") return;
-          const rawDcpm = r.dcpm;
-          const dcpm = Number(rawDcpm);
-          const hasScore = rawDcpm !== null && rawDcpm !== void 0 && rawDcpm !== "" && Number.isFinite(dcpm);
-          const secs = Math.round(Number(r.elapsedSeconds) || 0);
-          const minSecs = r.prorationMinimumSeconds || 20;
-          if (r.validForComparison === false || !hasScore) {
-            if (typeof addToast === "function") addToast(
-              r.completionStatus === "complete" ? t("math_fluency.probe_not_recorded_too_fast", { seconds: secs, minimum: minSecs }) || `Probe not recorded: every item was finished in ${secs} seconds, under the ${minSecs} seconds needed to prorate the rate to a full minute. Re-administer for a comparable score.` : t("math_fluency.probe_not_recorded") || "Probe not recorded: the run was interrupted or ended early. Re-administer for a comparable score.",
-              "warning"
-            );
-            return;
-          }
-          saveProbeResult(r.student, {
-            activity: "math_dcpm",
-            grade: r.grade,
-            form: r.form,
-            // Rebuilt forms carry a version; records made before are 1.
-            formVersion: r.formVersion || 1,
-            scoringVersion: r.scoringVersion || null,
-            prorated: r.prorated === true,
-            elapsedSeconds: r.elapsedSeconds,
-            // Assessment Center reads itemsPerMin through
-            // _probeTypeAndScore and dcpm through the AlloSheet score
-            // walker. Both must see the same number, or two surfaces
-            // would report different scores for one probe.
-            dcpm,
-            itemsPerMin: dcpm,
-            correct: r.totalCorrect,
-            total: r.totalAttempted,
-            accuracy: r.accuracy,
-            date: r.date || (/* @__PURE__ */ new Date()).toISOString(),
-            timestamp: entry.timestamp || Date.now(),
-            source: "math_fluency_probe"
-          });
-          if (typeof addToast === "function") addToast(
-            (t("math_fluency.probe_recorded_for", { student: r.student }) || `Probe recorded for ${r.student}.`) + (r.prorated === true ? " " + (t("math_fluency.probe_recorded_prorated") || "All items were finished early, so the rate was prorated to a full minute.") : ""),
-            "success"
-          );
-        }
+    const launchFluencyProbe = () => {
+      if (typeof window !== "undefined" && typeof window.__alloLazyMathFluency === "function") {
+        window.__alloLazyMathFluency();
       }
-    );
+      const newItem = {
+        id: "math-fluency-" + Date.now(),
+        type: "math-fluency-probe",
+        title: t("math_fluency.history_title", { grade: gradeLevel }) || `\u23F1\uFE0F Math Fluency \xB7 ${gradeLevel}`,
+        timestamp: /* @__PURE__ */ new Date(),
+        data: { gradeLevel, launchedAt: Date.now() },
+        config: { grade: gradeLevel }
+      };
+      setHistory((prev) => [...prev, newItem]);
+      setGeneratedContent({ type: "math-fluency-probe", data: newItem.data, id: newItem.id, config: newItem.config });
+      setActiveView("math-fluency-probe");
+      if (typeof addToast === "function") addToast(t("math_fluency.opened_toast") || "\u23F1\uFE0F Math Fluency opened in main view", "success");
+    };
+    return /* @__PURE__ */ React.createElement("div", { className: "p-4 bg-gradient-to-br from-indigo-50 to-sky-50 rounded-xl border-2 border-indigo-200 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl mb-2", "aria-hidden": "true" }, "\u23F1\uFE0F"), /* @__PURE__ */ React.createElement("h4", { className: "text-sm font-black text-indigo-950 mb-1" }, t("math_fluency.title") || "Math Fluency"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-900 mb-3 leading-relaxed" }, t("math_fluency.sidebar_description") || "Timed CBM fact probes, untimed accuracy practice, and mastery review in the full workspace."), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-math-fluency-launch": true,
+        onClick: launchFluencyProbe,
+        className: "w-full min-h-11 px-4 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold rounded-lg transition-colors motion-reduce:transition-none shadow-md flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2",
+        "aria-label": t("math_fluency.open_aria") || "Open Math Fluency in main view"
+      },
+      t("math_fluency.open_button") || "\u23F1\uFE0F Open Math Fluency (full view)"
+    ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-800 mt-2 italic" }, t("math_fluency.saved_note") || "Saved to history so students and teachers can re-open it in the main workspace."));
   })(), mathMode === "Fluency Maze" && (() => {
     const launchMaze = () => {
       const newItem = {

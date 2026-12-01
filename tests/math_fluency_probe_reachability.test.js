@@ -43,8 +43,7 @@ describe('a probe nobody answered is never recorded as a score', () => {
   });
 
   it('the recording path refuses a run that is not a valid score', () => {
-    const sidebar = readFileSync('view_sidebar_panels_source.jsx', 'utf8');
-    const h = sidebar.slice(sidebar.indexOf('onProbeComplete={(entry) => {'), sidebar.indexOf('onProbeComplete={(entry) => {') + 4200);
+    const h = anti.slice(anti.indexOf('onProbeComplete={(entry) => {'), anti.indexOf('onProbeComplete={(entry) => {') + 4200);
     // Interrupted or ended early: the panel marks it, and we decline to write.
     expect(h).toContain('r.validForComparison === false');
     // A missing score must not be coerced: Number(null) is 0, and a 0 DCPM in a
@@ -56,10 +55,12 @@ describe('a probe nobody answered is never recorded as a score', () => {
 });
 
 describe('the state of play, pinned so it is not re-argued from memory', () => {
-  it('the live panel IS mounted, in the sidebar math panel', () => {
+  it('the live panel IS mounted in the main workspace, with a teacher launch card in the sidebar', () => {
     const sidebar = readFileSync('view_sidebar_panels_source.jsx', 'utf8');
     expect(sidebar).toContain("mathMode === 'Fluency Probes' && (() => {");
-    expect(sidebar).toContain('const MathFluencyComponent = window.AlloModules && window.AlloModules.MathFluency;');
+    expect(sidebar).toContain("setActiveView('math-fluency-probe')");
+    expect(anti).toContain("activeView === 'math-fluency-probe' && (() => {");
+    expect(anti).toContain('const MathFluencyComponent = window.AlloModules && window.AlloModules.MathFluency;');
     expect(fluency).toContain('window.AlloModules.MathFluency = MathFluencyPanel;');
   });
 
@@ -174,7 +175,7 @@ describe('the state of play, pinned so it is not re-argued from memory', () => {
     // The old startMathFluencyProbe set activeView and nothing else, so even if
     // an overlay had existed the sidebar accordion would still have been shut.
     const fn = anti.slice(anti.indexOf('const handleLaunchMathProbe ='), anti.indexOf('const handleLaunchMathProbe =') + 1800);
-    expect(fn).toContain("setActiveView('math');");
+    expect(fn).toContain("setActiveView('math-fluency-probe');");
     expect(fn).toContain("setMathMode('Fluency Probes');");
     expect(fn).toContain('setExpandedTools');
   });

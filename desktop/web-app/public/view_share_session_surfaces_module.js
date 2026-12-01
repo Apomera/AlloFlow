@@ -695,16 +695,22 @@ function ClassMailboxSetupView(props) {
     target: "_blank",
     rel: "noopener noreferrer",
     className: "font-bold text-indigo-700 underline underline-offset-2"
-  }, t('mailbox.view_the_same_source_online') || 'view the same source online'), ")."), /*#__PURE__*/React.createElement("li", null, t('mailbox.open') || 'Open', " ", /*#__PURE__*/React.createElement("a", {
+  }, t('mailbox.view_the_same_source_online') || 'view the same source online'), "). ", tx('mailbox.auto_token_note', 'A private admin token is automatically baked into the copied script and pre-filled below.')), /*#__PURE__*/React.createElement("li", null, t('mailbox.open') || 'Open', " ", /*#__PURE__*/React.createElement("a", {
     href: "https://script.new",
     target: "_blank",
     rel: "noopener noreferrer",
     className: "font-mono font-bold text-indigo-700 underline underline-offset-2"
-  }, "script.new"), t('mailbox.paste_over_the_starter_code_name') || ' in the same account. Code.gs opens with a few starter lines: click inside it, press Ctrl+A (Cmd+A on a Mac) to select them all, paste the copied script over them, and save with Ctrl+S. Click “Untitled project” at the top to name it “AlloFlow Class Mailbox.”'), /*#__PURE__*/React.createElement("li", null, tx('mailbox.owner_manifest_setup', 'In Project Settings, enable Show appsscript.json manifest file. Replace that file with this manifest and save:'), " ", /*#__PURE__*/React.createElement("button", {
+  }, "script.new"), t('mailbox.paste_over_the_starter_code_name') || ' in the same account. Code.gs opens with a few starter lines: click inside it, press Ctrl+A (Cmd+A on a Mac) to select them all, paste the copied script over them, and save with Ctrl+S. Click “Untitled project” at the top to name it “AlloFlow Class Mailbox.”'), /*#__PURE__*/React.createElement("li", null, t('mailbox.choose_deploy_new_deployment_web_app') || 'Choose Deploy → New deployment → Web app → Execute as', " ", /*#__PURE__*/React.createElement("b", null, "Me"), " ", t('mailbox.access') || '→ access', " ", /*#__PURE__*/React.createElement("b", null, t('mailbox.anyone') || 'Anyone'), " ", t('mailbox.deploy_review_the_authorization_prompt_if') || '→ Deploy. Review the authorization prompt; if Google shows the unpublished-app warning, use the explanation above before deciding whether to continue.'), /*#__PURE__*/React.createElement("li", null, t('mailbox.copy_the_web_app_url_ending') || 'Copy the web app URL ending in', " ", /*#__PURE__*/React.createElement("b", null, "/exec"), t('mailbox.paste_it_below_then_run_the') || ', paste it below, then run the self-test.')), /*#__PURE__*/React.createElement("details", {
+    className: "mb-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700"
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "cursor-pointer font-bold text-slate-800"
+  }, tx('mailbox.optional_it_setup', 'Optional for school IT: narrow Drive permissions (appsscript.json) or manual editor setup')), /*#__PURE__*/React.createElement("ul", {
+    className: "mt-2 list-disc ml-4 space-y-1.5 leading-relaxed"
+  }, /*#__PURE__*/React.createElement("li", null, tx('mailbox.owner_manifest_setup', 'In Project Settings, enable Show appsscript.json manifest file. Replace that file with this manifest and save:'), " ", /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => copyToClipboard(ownerManifest),
     className: "font-bold text-indigo-700 underline underline-offset-2"
-  }, tx('mailbox.copy_owner_manifest', 'copy manifest'))), /*#__PURE__*/React.createElement("li", null, tx('mailbox.owner_editor_setup', 'In the Apps Script editor, select setupMailboxOwner and click Run as the account deploying the script. Review the permission request, including email identity. Setup preserves an existing admin token.')), /*#__PURE__*/React.createElement("li", null, tx('mailbox.owner_token_setup', 'Copy admin from Project Settings > Script properties into the Admin token field below. Keep it private. Public web requests cannot create a token.')), /*#__PURE__*/React.createElement("li", null, t('mailbox.choose_deploy_new_deployment_web_app') || 'Choose Deploy → New deployment → Web app → Execute as', " ", /*#__PURE__*/React.createElement("b", null, "Me"), " ", t('mailbox.access') || '→ access', " ", /*#__PURE__*/React.createElement("b", null, t('mailbox.anyone') || 'Anyone'), " ", t('mailbox.deploy_review_the_authorization_prompt_if') || '→ Deploy. Review the authorization prompt; if Google shows the unpublished-app warning, use the explanation above before deciding whether to continue.'), /*#__PURE__*/React.createElement("li", null, t('mailbox.copy_the_web_app_url_ending') || 'Copy the web app URL ending in', " ", /*#__PURE__*/React.createElement("b", null, "/exec"), t('mailbox.paste_it_below_then_run_the') || ', paste it below, then run the self-test.')), /*#__PURE__*/React.createElement("input", {
+  }, tx('mailbox.copy_owner_manifest', 'copy manifest'))), /*#__PURE__*/React.createElement("li", null, tx('mailbox.owner_editor_setup', 'In the Apps Script editor, select setupMailboxOwner and click Run as the account deploying the script. Review the permission request, including email identity. Setup preserves an existing admin token.')), /*#__PURE__*/React.createElement("li", null, tx('mailbox.owner_token_setup', 'Copy admin from Project Settings > Script properties into the Admin token field below. Keep it private. Public web requests cannot create a token.')))), /*#__PURE__*/React.createElement("input", {
     value: mbUrlInput,
     onChange: e => setMbUrlInput(e.target.value),
     placeholder: "https://script.google.com/macros/s/\u2026/exec",
@@ -716,7 +722,7 @@ function ClassMailboxSetupView(props) {
     spellCheck: false,
     value: mbAdminInput,
     onChange: e => setMbAdminInput(e.target.value),
-    placeholder: tx('mailbox.owner_admin_token_placeholder', 'Admin token from Apps Script properties'),
+    placeholder: tx('mailbox.owner_admin_token_placeholder', 'Admin token (auto-filled when you copy script code, or paste existing)'),
     className: "min-h-11 w-full text-xs border border-slate-300 rounded-lg p-2 mb-2 font-mono placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-600",
     "aria-label": tx('mailbox.owner_admin_token_aria', 'Class Mailbox admin token')
   }), /*#__PURE__*/React.createElement("button", {

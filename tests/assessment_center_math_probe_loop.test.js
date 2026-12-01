@@ -58,7 +58,7 @@ describe('outbound: Assessment Center hands off instead of administering', () =>
     expect(fn).toContain('window.__alloFluencyPendingConfig');
     expect(fn).toContain("new CustomEvent('alloflow:fluency-pending-config')");
     expect(fn).toContain("setMathMode('Fluency Probes')");
-    expect(fn).toContain("setActiveView('math')");
+    expect(fn).toContain("setActiveView('math-fluency-probe')");
     // Expanding the tool matters: the panel only mounts when 'math' is expanded,
     // so navigating without this lands on a collapsed panel.
     expect(fn).toContain('setExpandedTools');
@@ -116,7 +116,7 @@ describe('inbound: a completed standardized probe reaches probe history', () => 
   });
 
   it('only a valid benchmark run with a student is recorded', () => {
-    const h = sidebar.slice(sidebar.indexOf('onProbeComplete={(entry) => {'), sidebar.indexOf('onProbeComplete={(entry) => {') + 4200);
+    const h = anti.slice(anti.indexOf('onProbeComplete={(entry) => {'), anti.indexOf('onProbeComplete={(entry) => {') + 5000);
     expect(h).toContain("r.mode !== 'benchmark' || !r.student");
     // Probe history carries no validity flag, so an interrupted or early run
     // would be read as a real CBM by the tier calculation.
@@ -125,7 +125,7 @@ describe('inbound: a completed standardized probe reaches probe history', () => 
   });
 
   it('a rejected run is announced, not dropped silently', () => {
-    const h = sidebar.slice(sidebar.indexOf('onProbeComplete={(entry) => {'), sidebar.indexOf('onProbeComplete={(entry) => {') + 4200);
+    const h = anti.slice(anti.indexOf('onProbeComplete={(entry) => {'), anti.indexOf('onProbeComplete={(entry) => {') + 5000);
     expect(h).toContain("t('math_fluency.probe_not_recorded')");
     expect(h).toContain("'warning'");
   });
@@ -134,7 +134,7 @@ describe('inbound: a completed standardized probe reaches probe history', () => 
     // Assessment Center reads itemsPerMin via _probeTypeAndScore and dcpm via the
     // AlloSheet score walker. If these diverged, two surfaces would report
     // different scores for one probe.
-    const h = sidebar.slice(sidebar.indexOf('onProbeComplete={(entry) => {'), sidebar.indexOf('onProbeComplete={(entry) => {') + 4200);
+    const h = anti.slice(anti.indexOf('onProbeComplete={(entry) => {'), anti.indexOf('onProbeComplete={(entry) => {') + 5000);
     // Regex, not a newline-anchored substring: this tree is CRLF on disk.
     expect(h).toMatch(/\bdcpm,\s/);
     expect(h).toContain('itemsPerMin: dcpm,');

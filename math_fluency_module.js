@@ -1336,7 +1336,7 @@
     var _f = useState([]), problems = _f[0], setProblems = _f[1];
     var _g = useState(0), currentIndex = _g[0], setCurrentIndex = _g[1];
     var _h = useState(0), timer = _h[0], setTimer = _h[1];
-    var _i = useState(null), results = _i[0], setResults = _i[1];
+    var _i = useState(function () { return props.savedResult && typeof props.savedResult === 'object' && typeof props.savedResult.totalAttempted === 'number' ? props.savedResult : null; }), results = _i[0], setResults = _i[1];
     var _j = useState([]), history = _j[0], setHistory = _j[1];
     var _k = useState(''), studentInput = _k[0], setStudentInput = _k[1];
     var _l = useState(true), soundEnabled = _l[0], setSoundEnabled = _l[1];
@@ -10849,9 +10849,10 @@
       setActive(false);
       setName(props.learnerName || '');
     }, [props.learnerId, props.learnerName]);
-    var locked = !!studentLock;
+    var isStudentView = props.isTeacherMode === false;
+    var locked = !!studentLock || isStudentView;
     return h('div', { ref: panelRef },
-      locked && !active ? h('section', {
+      studentLock && !isStudentView && !active ? h('section', {
         className: 'mf-student-mode mb-3 rounded-lg p-3', role: 'region', 'aria-labelledby': 'mf-student-mode-title',
         style: { border: '2px solid #f59e0b', background: '#fffbeb', color: '#78350f' }
       },
@@ -10864,7 +10865,7 @@
           style: { minHeight: '44px', border: 0, background: '#92400e', color: '#fff', fontWeight: 800, fontSize: '14px', cursor: 'pointer' }
         }, tt('math_fluency.return_to_teacher', 'Return to teacher'))
       ) : null,
-      h('div', { className: 'mb-3 rounded-lg border border-slate-300 p-3' },
+      !isStudentView && h('div', { className: 'mb-3 rounded-lg border border-slate-300 p-3' },
         h('label', { htmlFor: 'mf-learner-name' }, tt('math_fluency.learner_name', 'Learner name or unique classroom identifier')),
         h('input', { id: 'mf-learner-name', value: name, disabled: active || locked || !!props.learnerId, onChange: function (e) { setName(e.target.value); }, className: 'ml-2 min-h-11 border border-slate-400 rounded p-2' }),
         !props.learnerId && h('button', { type: 'button', disabled: active || locked, className: 'ml-2 min-h-11 rounded bg-indigo-700 text-white px-3', onClick: function () { var clean = name.trim(); setWho(function (previous) { var prev = (previous && typeof previous === 'object') ? previous : { epoch: 0 }; return { id: clean ? 'name:' + clean.toLowerCase() : null, name: clean, pending: null, epoch: (Number(prev.epoch) || 0) + 1 }; }); } }, tt('math_fluency.use_learner', 'Use learner')),

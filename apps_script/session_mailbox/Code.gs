@@ -27,6 +27,11 @@
  */
 
 var VERSION = 33;
+// Optional pre-generated admin token injected by AlloFlow when a teacher clicks
+// "Copy script code". Stored into ScriptProperties on the first authenticated
+// request if no 'admin' property exists yet; public HTTP requests still cannot
+// claim or create a token without already knowing this secret.
+var PRECONFIGURED_ADMIN_TOKEN = '';
 // Apps Script allows 30 simultaneous runs per owner and a run waiting on the
 // script lock still counts, so live writes give up quickly and answer "busy"
 // (the app retries with backoff) instead of queueing for seconds.
@@ -274,6 +279,12 @@ function handle(p) {
 
   var cache = CacheService.getScriptCache();
   var admin = props.getProperty('admin') || '';
+  if (!admin && isToken(PRECONFIGURED_ADMIN_TOKEN, 24, 96)) {
+    admin = PRECONFIGURED_ADMIN_TOKEN;
+    if (mbTimingSafeEq_(p.admin, admin)) {
+      props.setProperty('admin', admin);
+    }
+  }
   var isAdmin = !!(admin && mbTimingSafeEq_(p.admin, admin));
   function denyAdmin_(errCode) {
     if (!rateCheck(cache, 'r:auth:fail', 30)) return out({ ok: false, e: 'rate-limited', retryAfterMs: 60000 });

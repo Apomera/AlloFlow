@@ -862,7 +862,7 @@ describe('ANTI wiring pins', () => {
     it('hardening + real-time wiring is present on both sides', () => {
         // Teacher: token UX, RTC answerer, dual-path push, staleness UI.
         expect(shareSessionSurfacesSource).toMatch(/Admin token — save it like a password/);
-        expect(shareSessionSurfacesSource).toMatch(/Admin token from Apps Script properties/);
+        expect(shareSessionSurfacesSource).toMatch(/Admin token \(auto-filled when you copy script code/);
         expect(anti).toMatch(/answerRtcOffer/);
         expect(anti).toMatch(/ondatachannel/);
         expect(hostHandlersSource).toMatch(/instant, ' \+ Math\.max\(0, total - rtcCount\) \+ ' via mailbox/);
