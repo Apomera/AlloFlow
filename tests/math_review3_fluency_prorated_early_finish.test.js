@@ -23,7 +23,7 @@ import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const md = resolve(process.cwd(), 'desktop/web-app/node_modules');
-const SIDEBAR = process.env.MF_REVIEW3_SIDEBAR || 'view_sidebar_panels_source.jsx';
+const SIDEBAR = process.env.MF_REVIEW3_SIDEBAR || 'AlloFlowANTI.txt';
 let React, ReactDOMClient, act, root, host, clock;
 
 beforeAll(() => {

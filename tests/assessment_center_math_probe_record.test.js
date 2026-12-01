@@ -28,7 +28,7 @@ let runHandlerReady;
 // rather than just its record literal also exercises the real gating: benchmark
 // only, student required, interrupted runs refused.
 function extractHandler() {
-  const src = readFileSync('view_sidebar_panels_source.jsx', 'utf8');
+  const src = readFileSync('AlloFlowANTI.txt', 'utf8');
   const marker = 'onProbeComplete={(entry) => {';
   const start = src.indexOf(marker);
   expect(start, 'onProbeComplete handler not found').toBeGreaterThan(-1);

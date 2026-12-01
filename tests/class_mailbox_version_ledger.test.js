@@ -33,6 +33,7 @@ const RELEASED = {
   31: '7f4a8f89b36da157e61fb8e3f1518c56cf6fa7610ef0738996e7dc9d63612b83', // 2026-11-19: Phase 18 prototype-safe maps/lookups & UrlFetchApp catch
   32: '72247fa7fae20c71b53137141e9ecf2edc9e4a11de48be52628690b9fa67096c', // 2026-11-20: Phase 27 admin auth rate-limit, locked rotation/retention/delPack, SSRF & prototype hardening
   33: '73dc58acccde8ef8fad1cbd63890ca5919f0cdfcd75847564dbd83a024f60b04', // 2026-11-23: v32 plus the unversioned 2026-11-21 hardening-wave changes
+  34: 'c82c9984c2d27342c8e0120d03d9f06189d77cd57787fa0a8675665e6c7930aa', // 2026-11-30: preconfigured admin token support for streamlined setup without public claim
 };
 
 describe('Class Mailbox script version', () => {

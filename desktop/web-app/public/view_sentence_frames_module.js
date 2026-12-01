@@ -725,14 +725,30 @@ function SentenceFramesView(props) {
     className: "w-full text-sm text-slate-600 italic bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600 rounded px-2 py-1 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 resize-none transition-all motion-reduce:transition-none",
     rows: safeGetRows(item.text_en || ''),
     placeholder: t('common.placeholder_translation')
-  }))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+  }))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-start justify-between gap-2 mb-1"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "min-w-0 flex-1"
+  }, /*#__PURE__*/React.createElement("p", {
     id: `scaffold-prompt-${generatedContent.id}-${idx}`,
     lang: leveledTextLanguage && leveledTextLanguage !== 'English' && typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function' ? window.languageToTTSCode(leveledTextLanguage) : undefined,
     dir: "auto",
-    className: "text-lg break-words font-medium text-slate-800 mb-1 font-serif px-2 py-1"
+    className: "text-lg break-words font-medium text-slate-800 font-serif px-2 py-1"
   }, bt(item.text)), item.text_en && /*#__PURE__*/React.createElement("p", _extends({}, _scaffoldTranslationAttributes(generatedContent), {
     className: "text-sm text-slate-600 italic px-2"
-  }), bt(item.text_en)), /*#__PURE__*/React.createElement("textarea", {
+  }), bt(item.text_en))), typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && /*#__PURE__*/React.createElement("div", {
+    className: "shrink-0 opacity-85 hover:opacity-100 focus-within:opacity-100 transition-opacity motion-reduce:transition-none"
+  }, React.createElement(window.AlloDictationButton, {
+    t,
+    language: leveledTextLanguage,
+    label: label('scaffolds.dictate_response', 'Dictate response'),
+    className: '!border-slate-200 !bg-slate-50/70 hover:!bg-indigo-50 !text-slate-600 hover:!text-indigo-700 !shadow-none',
+    onTranscript: spoken => {
+      const prev = String(studentResponses[generatedContent.id]?.[idx] || '');
+      const sep = prev && !/\s$/.test(prev) ? ' ' : '';
+      handleStudentInput(generatedContent.id, idx, prev + sep + spoken);
+    }
+  }))), /*#__PURE__*/React.createElement("textarea", {
     "aria-label": `${label('scaffolds.student_response', 'Student response')} ${visibleItemNumbers[idx]}`,
     "aria-describedby": `scaffold-prompt-${generatedContent.id}-${idx}`,
     value: studentResponses[generatedContent.id]?.[idx] || '',
@@ -745,21 +761,10 @@ function SentenceFramesView(props) {
     },
     onChange: e => handleStudentInput(generatedContent.id, idx, e.target.value),
     "data-help-key": "scaffolds_student_input",
-    className: "w-full mt-2 p-3 border border-slate-400 rounded-lg text-sm focus:ring-2 focus:ring-rose-600 focus:border-rose-600 focus-visible:outline-2 focus-visible:outline-rose-600 focus-visible:outline-offset-2 resize-y bg-slate-50 focus:bg-white transition-all motion-reduce:transition-none font-sans",
+    className: "w-full mt-1.5 p-3 border border-slate-400 rounded-lg text-sm focus:ring-2 focus:ring-rose-600 focus:border-rose-600 focus-visible:outline-2 focus-visible:outline-rose-600 focus-visible:outline-offset-2 resize-y bg-slate-50 focus:bg-white transition-all motion-reduce:transition-none font-sans",
     rows: 3,
     placeholder: isDiscussionPrompts ? label('scaffolds.discussion_placeholder', 'Write your response to the question...') : t('scaffolds.sentence_placeholder')
-  }), typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && /*#__PURE__*/React.createElement("div", {
-    className: "mt-2"
-  }, React.createElement(window.AlloDictationButton, {
-    t,
-    language: leveledTextLanguage,
-    label: label('scaffolds.dictate_response', 'Dictate response'),
-    onTranscript: spoken => {
-      const prev = String(studentResponses[generatedContent.id]?.[idx] || '');
-      const sep = prev && !/\s$/.test(prev) ? ' ' : '';
-      handleStudentInput(generatedContent.id, idx, prev + sep + spoken);
-    }
-  }))), /*#__PURE__*/React.createElement("div", {
+  })), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 border-b border-slate-100 border-dashed w-full"
   })))) : null)) : /*#__PURE__*/React.createElement("div", {
     className: "bg-white p-4 sm:p-8 rounded-xl border border-slate-400 shadow-sm",

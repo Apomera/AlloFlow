@@ -392,8 +392,10 @@ function HistoryPanel(props) {
   const FolderOpen = window.FolderOpen || noop;
   const FolderPlus = window.FolderPlus || noop;
   const GripVertical = window.GripVertical || noop;
+  const FallbackHistoryIcon = ({ size = 16, ...rest }) => /* @__PURE__ */ React.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", ...rest }, /* @__PURE__ */ React.createElement("path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" }), /* @__PURE__ */ React.createElement("path", { d: "M3 3v5h5" }), /* @__PURE__ */ React.createElement("path", { d: "M12 7v5l4 2" }));
   const _rawHistoryIcon = window.AlloIcons && window.AlloIcons.History || window.History;
-  const History = typeof _rawHistoryIcon === "function" && !(_rawHistoryIcon.prototype && "pushState" in _rawHistoryIcon.prototype) ? _rawHistoryIcon : noop;
+  const _isValidHistoryIcon = _rawHistoryIcon && (typeof _rawHistoryIcon === "function" && !(_rawHistoryIcon.prototype && "pushState" in _rawHistoryIcon.prototype) || typeof _rawHistoryIcon === "object" && !!_rawHistoryIcon.$$typeof);
+  const History = _isValidHistoryIcon ? _rawHistoryIcon : FallbackHistoryIcon;
   const Lock = window.Lock || noop;
   const Maximize = window.Maximize || noop;
   const Minimize = window.Minimize || noop;
@@ -1269,7 +1271,21 @@ function HistoryPanel(props) {
         /* @__PURE__ */ React.createElement(Lock, { size: 15, "aria-hidden": "true" }),
         /* @__PURE__ */ React.createElement("span", null, t("history.save_student"))
       ),
-      isTeacherMode && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { role: "separator", className: "my-1 h-px bg-slate-200" }), /* @__PURE__ */ React.createElement(
+      isTeacherMode && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { role: "separator", className: "my-1 h-px bg-slate-200" }), typeof setIsCommunityCatalogOpen === "function" && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          role: "menuitem",
+          onClick: () => {
+            closeMoreActions(false);
+            setIsCommunityCatalogOpen(true);
+          },
+          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100",
+          "data-help-key": "history_community_catalog"
+        },
+        /* @__PURE__ */ React.createElement("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "10" }), /* @__PURE__ */ React.createElement("path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" }), /* @__PURE__ */ React.createElement("path", { d: "M2 12h20" })),
+        /* @__PURE__ */ React.createElement("span", null, _alloS2T("history.browse_community_catalog", "Community Catalog"))
+      ), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",

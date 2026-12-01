@@ -26,7 +26,7 @@
  * Apps Script cannot answer). GET on the /exec URL shows a human status line.
  */
 
-var VERSION = 33;
+var VERSION = 34;
 // Optional pre-generated admin token injected by AlloFlow when a teacher clicks
 // "Copy script code". Stored into ScriptProperties on the first authenticated
 // request if no 'admin' property exists yet; public HTTP requests still cannot

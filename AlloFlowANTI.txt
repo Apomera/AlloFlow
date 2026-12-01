@@ -2350,8 +2350,8 @@ const _alloBrowserDeliveryManifest = (() => {
 })();
 // END ALLOFLOW_BROWSER_DELIVERY_POLICY
 
-const ALLO_MB_SCRIPT_VERSION = 33;
-const ALLO_MB_SCRIPT_SHA256 = '1f5cc7eabf3a1514a2e5a4ced2dfcea7efd064b29a5a49b48bca3bcf370a2ba9';
+const ALLO_MB_SCRIPT_VERSION = 34;
+const ALLO_MB_SCRIPT_SHA256 = 'c82c9984c2d27342c8e0120d03d9f06189d77cd57787fa0a8675665e6c7930aa';
 const ALLO_MB_SCRIPT_BYTES = 181308;
 const ALLO_MB_SCRIPT_FALLBACK_GZIP = '';
 const _alloValidateMailboxScriptSource = async (candidate) => {
