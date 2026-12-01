@@ -3632,6 +3632,50 @@ function _buildOdtManifestXml(images) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/>' + entries + "</manifest:manifest>";
 }
 const _ODT_STYLES_XML = '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.2"><office:styles><style:default-style style:family="paragraph"><style:text-properties style:font-name="Liberation Serif" fo:font-size="12pt"/></style:default-style><style:style style:name="Standard" style:family="paragraph" style:class="text"/>' + ["1", "2", "3", "4", "5", "6"].map((n) => '<style:style style:name="Heading_20_' + n + '" style:display-name="Heading ' + n + '" style:family="paragraph" style:parent-style-name="Standard" style:class="text"><style:text-properties fo:font-weight="bold" fo:font-size="' + (20 - (n - 1) * 2) + 'pt"/></style:style>').join("") + "</office:styles></office:document-styles>";
+function _docxTableWidths(rows, total) {
+  const text = (c) => c && Array.isArray(c.runs) ? c.runs.map((r) => r && r.text || "").join("") : "";
+  const placed = [];
+  let cols = 0;
+  const busy = [];
+  (rows || []).forEach((row, ri) => {
+    const at = [];
+    let col = 0;
+    (row.cells || []).forEach((c) => {
+      while (busy[ri] && busy[ri][col]) col++;
+      const span = Math.max(1, Number(c && c.colSpan) || 1), down = Math.max(1, Number(c && c.rowSpan) || 1);
+      for (let r = ri; r < ri + down; r++) {
+        busy[r] = busy[r] || [];
+        for (let k = col; k < col + span; k++) busy[r][k] = true;
+      }
+      at.push({ col, span, len: text(c).length });
+      col += span;
+    });
+    cols = Math.max(cols, col, (busy[ri] || []).length);
+    placed.push(at);
+  });
+  cols = Math.max(1, cols);
+  const weight = new Array(cols).fill(4);
+  placed.forEach((at) => at.forEach((p) => {
+    if (p.span === 1) weight[p.col] = Math.max(weight[p.col], Math.min(60, p.len));
+  }));
+  const min = 720;
+  let columns;
+  if (cols * min >= total) columns = new Array(cols).fill(Math.floor(total / cols));
+  else {
+    const spare = total - cols * min, sum = weight.reduce((a, b) => a + b, 0);
+    columns = weight.map((w) => min + Math.floor(spare * w / sum));
+  }
+  columns[cols - 1] += total - columns.reduce((a, b) => a + b, 0);
+  const byRow = new Map((rows || []).map((row, ri) => [row, placed[ri]]));
+  const cellWidth = (row, ci) => {
+    const p = (byRow.get(row) || [])[ci];
+    if (!p) return Math.floor(total / cols);
+    let w = 0;
+    for (let k = p.col; k < Math.min(cols, p.col + p.span); k++) w += columns[k];
+    return w || Math.floor(total / cols);
+  };
+  return { columns, cellWidth };
+}
 function _expDtbookRuns(runs) {
   return (runs || []).map((r) => {
     if (!r) return "";
@@ -4894,15 +4938,18 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
         }));
       }
     } else if (b.type === "table" && b.rows.length) {
+      const _tw = _docxTableWidths(b.rows, 9026);
       children.push(new d.Table({
         style: "TableGrid",
-        width: { size: 100, type: d.WidthType.PERCENTAGE },
+        width: { size: 9026, type: d.WidthType.DXA },
+        columnWidths: _tw.columns,
         // RTL (#2): flip the table's visual column order for right-to-left documents.
         ..._rtl ? { visuallyRightToLeft: true } : {},
         rows: b.rows.map((row) => new d.TableRow({
           tableHeader: !!row.header,
           cantSplit: true,
-          children: row.cells.map((c) => new d.TableCell({
+          children: row.cells.map((c, ci) => new d.TableCell({
+            width: { size: _tw.cellWidth(row, ci), type: d.WidthType.DXA },
             // Merged cells (A5): columnSpan → OOXML gridSpan; rowSpan → vMerge chain.
             // The spec's HTML source omits covered cells, matching the docx lib contract.
             ...c.colSpan > 1 ? { columnSpan: c.colSpan } : {},

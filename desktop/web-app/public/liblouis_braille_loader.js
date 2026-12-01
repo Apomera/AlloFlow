@@ -143,6 +143,43 @@ if (typeof window === 'object' && window) (function () {
   // UEB Grade 2 (contracted), with the Unicode display table so translateString
   // returns Unicode braille cells that we map to Braille-ASCII below.
   var TABLE_LIST = 'unicode.dis,en-ueb-g2.ctb';
+  // liblouis only loads tables on demand inside workers/Node; on the page it threw and every
+  // export silently fell back to Grade 1. These pinned tables are preloaded into its memory FS.
+  var TABLE_SRI = Object.assign(Object.create(null), {
+    'unicode.dis': 'sha384-fBT9bkr3oCmqQb5fyJCc8J3+w43qhDL2hpSmmbsE17g0kPraarYRwIsawqHGetx7',
+    'en-ueb-g2.ctb': 'sha384-qwjAaNDQPFi8GG0D/urmky6ffUN+g665PJ8j40eDkYNQJDKhNlsTNdtZP1q0PGug',
+    'en-ueb-g1.ctb': 'sha384-QH3fg3obrheQk2zzbWCTVNmOmldmGPWAAHMN/iK93KdlwIcLNPhsvQJekcTabheH',
+    'en-ueb-chardefs.uti': 'sha384-ibFw1IymJGp1jzMagSSIFUSwMQYM/9Yi/rcSw6PkGyZUKKuYaU6hwyRmLKR2+0hi',
+    'en-ueb-math.ctb': 'sha384-xua4mrwIDKlAEU8TRfhO3ng+w/mJSnAu2urDN0r0tSnKLuuAw14MgUHUHLBh/wGs',
+    'braille-patterns.cti': 'sha384-cBOmWAparMMRgiwk0xitr76Z7s45aBw/83J6pv+/qfI8PVYbf7E3J5UcdYIeUXxv',
+    'latinLetterDef8Dots.uti': 'sha384-2A1ef/MBSFc6YHAXMLCsSbh2FL1Lc+rbu84SCTrJD1T+OwKlwFhSJVXSW2mc8v6u'
+  });
+  var _tablePrefix = '';
+  function tableList() {
+    return _tablePrefix ? TABLE_LIST.split(',').map(function (n) { return _tablePrefix + n; }).join(',') : TABLE_LIST;
+  }
+  function preloadTables(inst) {
+    var FS = inst && typeof inst.getFilesystem === 'function' ? inst.getFilesystem() : null;
+    if (!FS || typeof fetch !== 'function') return Promise.reject(new Error('liblouis filesystem unavailable'));
+    try { FS.mkdir('/tables'); } catch (_) {}
+    var seen = Object.create(null), queue = TABLE_LIST.split(',');
+    function next() {
+      while (queue.length && seen[queue[0]]) queue.shift();
+      if (!queue.length) return Promise.resolve();
+      var name = queue.shift();
+      seen[name] = true;
+      if (!TABLE_SRI[name]) return Promise.reject(new Error('unpinned braille table ' + name));
+      return fetch(TABLES_URL + name, { integrity: TABLE_SRI[name], credentials: 'omit', mode: 'cors' }).then(function (res) {
+        if (!res.ok) throw new Error('braille table ' + name + ' HTTP ' + res.status);
+        return res.text();
+      }).then(function (text) {
+        FS.writeFile('/tables/' + name, text);
+        text.replace(/^[ \t]*include[ \t]+(\S+)/gm, function (m, inc) { if (!seen[inc]) queue.push(inc); return m; });
+        return next();
+      });
+    }
+    return next();
+  }
   var CELLS_PER_LINE = 40;
 
   // Unicode braille (U+2800 + 6-bit dot value) → North-American Braille ASCII
@@ -253,10 +290,9 @@ if (typeof window === 'object' && window) (function () {
       .then(function () { return hasEasy ? Promise.resolve() : loadScript(EASY_URL); })
       .then(function () { return waitForReady(12000); })
       .then(function (inst) {
-        if (!isRemoteCdnDisabled()) {
-          try { inst.enableOnDemandTableLoading(TABLES_URL); } catch (e) { /* still usable if tables cached */ }
-        }
-        return inst;
+        if (isRemoteCdnDisabled()) return inst;
+        try { inst.enableOnDemandTableLoading(TABLES_URL); return inst; } catch (_) { /* page thread: preload instead */ }
+        return preloadTables(inst).then(function () { _tablePrefix = '/tables/'; return inst; });
       })
       .catch(function (e) { _readyPromise = null; throw e; }); // allow a later retry
     return _readyPromise;
@@ -298,7 +334,7 @@ if (typeof window === 'object' && window) (function () {
         for (var i = 0; i < lines.length; i++) {
           var line = lines[i];
           if (!line.trim()) { out.push(''); continue; }
-          var braille = inst.translateString(TABLE_LIST, line);
+          var braille = inst.translateString(tableList(), line);
           if (braille == null) return null; // treat as failure → caller falls back
           wrap(unicodeBrailleToAscii(braille), out);
         }

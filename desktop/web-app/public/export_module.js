@@ -7365,6 +7365,8 @@ const createExport = deps => {
             .card-picture { margin: 0 0 12px; max-width: 100%; }
             .card-picture img { display: block; max-width: 100%; width: auto; max-height: 160px; margin: auto; object-fit: contain; }
             .card-picture figcaption { margin-top: 4px; font-size: 0.5625rem; color: #475569; overflow-wrap: anywhere; }
+            .language-card > .card-shared-picture { flex: 0 0 100%; margin: 0; padding: 16px 16px 0; text-align: center; }
+            .language-card > .card-side { justify-content: flex-start; }
             .front { border-inline-end: 2px dashed #cbd5e1; }
             .cut-guide {
                 position: absolute;
@@ -7414,6 +7416,7 @@ const createExport = deps => {
             @media screen {
                 .card-container { border-style: solid; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,23,42,.05); }
                 .def-text, .def-trans { font-size: 0.9375rem; line-height: 1.55; }
+                .card-side > .def-text, .card-side > .def-trans { max-inline-size: 42ch; }
                 .lang-label { font-size: 0.75rem; letter-spacing: 0.04em; }
             }
             @media screen and (max-width: 560px) {
@@ -7597,6 +7600,7 @@ const createExport = deps => {
         }
         let frontContent = "";
         let backContent = "";
+        let sharedPicture = "";
         const termLanguage = sourceLanguage(item, 'termLanguage');
         const definitionLanguage = sourceLanguage(item, 'definitionLanguage');
         const termLabel = languageLabel(termLanguage),
@@ -7683,10 +7687,12 @@ const createExport = deps => {
             imageIds.set(image, id);
             imgSource = ' src="' + _escapeExportText(image) + '" data-ci="' + id + '"';
           }
-          frontContent = '<figure class="card-picture fc-field-image" data-fc-field="image"><img' + imgSource + ' alt="' + _escapeExportText(alt) + '"' + (alt ? '' : ' role="presentation"') + '>' + (creditText ? '<figcaption>' + _escapeExportText(creditText) + '</figcaption>' : '') + '</figure>' + frontContent;
+          const picture = '<figure class="card-picture fc-field-image' + (isLanguageMode ? ' card-shared-picture' : '') + '" data-fc-field="image"><img' + imgSource + ' alt="' + _escapeExportText(alt) + '"' + (alt ? '' : ' role="presentation"') + '>' + (creditText ? '<figcaption>' + _escapeExportText(creditText) + '</figcaption>' : '') + '</figure>';
+          if (isLanguageMode) sharedPicture = picture;else frontContent = picture + frontContent;
         }
         htmlBody += `
-                    <div class="card-container${isLanguageMode ? '' : ' fold-card'}">
+                    <div class="card-container${isLanguageMode ? ' language-card' : ' fold-card'}">
+                        ${sharedPicture}
                         <div class="card-side front">${frontContent}</div>
                         ${isLanguageMode ? '' : `<div class="cut-guide"><span${foldLabel.attrs}>${_escapeExportText(foldLabel.text)}</span></div>`}
                         <div class="card-side back">${backContent}</div>

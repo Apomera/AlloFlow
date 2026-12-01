@@ -312,8 +312,8 @@ function HeaderBar(props) {
   const _skin = _headerPanelSkin(theme);
 
   const {
-    APP_CONFIG, AnimatedNumber, EDGE_TTS_VOICES, FONT_OPTIONS, GEMINI_VOICES,
-    GlobalMuteButton, KOKORO_VOICES, UiLanguageSelector, setConfirmDialog, _isCanvasEnv, activeSessionCode,
+    APP_CONFIG, AnimatedNumber, EDGE_TTS_VOICES: edgeVoices, FONT_OPTIONS, GEMINI_VOICES: geminiVoices,
+    GlobalMuteButton, KOKORO_VOICES: kokoroVoices, UiLanguageSelector, setConfirmDialog, _isCanvasEnv, activeSessionCode,
     addToast, ai, appId, currentLevelXP, currentUiLanguage,
     customExportCSS, createHomeworkAssignmentLink, dismissHelpOnboarding,
     homeworkExpiryDays, openRecentQrShares, recentQrShareCount, setHomeworkExpiryDays,
@@ -346,6 +346,9 @@ function HeaderBar(props) {
     showVoiceSettings, sliderFontSize, startClassSession, studentAiPolicyForShare, t,
     voiceSpeed, voiceVolume,
   } = props;
+  const KOKORO_VOICES = Array.isArray(kokoroVoices) ? kokoroVoices : [];
+  const GEMINI_VOICES = Array.isArray(geminiVoices) ? geminiVoices : [];
+  const EDGE_TTS_VOICES = Array.isArray(edgeVoices) ? edgeVoices : [];
   const homeBehaviorToolsAvailable = !!isTeacherMode && !!isParentMode && typeof setShowBehaviorLens === 'function';
   const homeToolsText = (key, fallback) => {
     const value = t(key);
@@ -841,9 +844,10 @@ function HeaderBar(props) {
   // read-aloud uses the device voice, so it is the only spoken-output choice.
   const studentDeviceVoiceOnly = !isTeacherMode && hardAiBlocked;
   const canUseKokoroVoicePicker = kokoroCapability.ok && !studentDeviceVoiceOnly;
+  const openResourceLanguage = generatedContent?.termLanguage || generatedContent?.language || generatedContent?.config?.language;
   const voiceLanguages = React.useMemo(() => _hdrVoiceLanguages([
-    leveledTextLanguage, currentUiLanguage || 'English', ...(Array.isArray(selectedLanguages) ? selectedLanguages : []),
-  ], languageToTTSCode, win?.AlloModules?.ModuleScopeExtras?.getSpeechLangCode), [leveledTextLanguage, currentUiLanguage, selectedLanguages, languageToTTSCode, win]);
+    openResourceLanguage, leveledTextLanguage, currentUiLanguage || 'English', ...(Array.isArray(selectedLanguages) ? selectedLanguages : []),
+  ], languageToTTSCode, win?.AlloModules?.ModuleScopeExtras?.getSpeechLangCode), [openResourceLanguage, leveledTextLanguage, currentUiLanguage, selectedLanguages, languageToTTSCode, win]);
   const hasEnglishVoiceLanguage = voiceLanguages.some(({ code }) => code === 'en');
   const spokenPreviewLanguage = voiceLanguages[0] || { code: 'en', label: 'English', locale: 'en-US' };
   let speechProvider = 'auto';
@@ -896,6 +900,14 @@ function HeaderBar(props) {
     return piperLoaderRef.current;
   }, []);
   const [piperSavedByLang, setPiperSavedByLang] = React.useState({});
+  const [piperOutputLanguages, setPiperOutputLanguages] = React.useState(() => {
+    try {
+      const saved = _hdrSafeJsonObject(localStorage.getItem('alloflow_ai_config')).piperOutputLanguages;
+      return Object.fromEntries(Object.entries(saved || {}).filter(([code, chosen]) => _hdrPiperLanguageCodes.has(code) && typeof chosen === 'boolean'));
+    } catch (_) { return {}; }
+  });
+  const [piperPicker, setPiperPicker] = React.useState(null);
+  const piperSelectionRef = React.useRef(0);
   const [piperDownloadingLang, setPiperDownloadingLang] = React.useState('');
   const [piperDownloadPct, setPiperDownloadPct] = React.useState(0);
   const [piperRemovingLang, setPiperRemovingLang] = React.useState('');
@@ -911,6 +923,18 @@ function HeaderBar(props) {
     if (/iPad|iPhone|iPod|Macintosh/i.test(ua)) return 'Apple tip: Install free Enhanced on-device voices in Settings → Accessibility → Spoken Content → Voices.';
     return 'Privacy note: On-device voices are preferred automatically so spoken text stays local when available.';
   }, []);
+  const setPiperOutput = (code, enabled) => {
+    try {
+      const config = _hdrSafeJsonObject(localStorage.getItem('alloflow_ai_config'));
+      const next = { ...config.piperOutputLanguages, [code]: enabled };
+      localStorage.setItem('alloflow_ai_config', JSON.stringify({ ...config, piperOutputLanguages: next }));
+      setPiperOutputLanguages(next);
+      return true;
+    } catch (_) {
+      addToast(voiceText('audio_setting_save_failed', 'Could not save this audio setting.'), 'error');
+      return false;
+    }
+  };
   React.useEffect(() => {
     if (!showVoiceSettings || !kokoroCapability.ok || !piperLanguages.length) return undefined;
     let live = true;
@@ -940,6 +964,7 @@ function HeaderBar(props) {
       if (ok) {
         setPiperSavedByLang(prev => ({ ...prev, [langCode]: true }));
         addToast(t('header.piper_ready_toast', { lang: langLabel || langCode }) || `Offline ${langLabel || langCode} voice is ready and saved on this device.`, 'success');
+        return true;
       } else {
         addToast(t('header.piper_download_failed_toast', { lang: langLabel || langCode }) || `Could not download the offline ${langLabel || langCode} voice. Cloud or device voices remain available.`, 'error');
       }
@@ -949,6 +974,7 @@ function HeaderBar(props) {
       setPiperDownloadingLang('');
       setPiperDownloadPct(0);
     }
+    return false;
   };
   const removePiperLangDownload = async (langCode, langLabel) => {
     if (!langCode || langCode === 'en' || piperRemovingLang) return;
@@ -956,8 +982,11 @@ function HeaderBar(props) {
     try {
       const piper = await loadPiper();
       const removed = await piper?.removeLanguage?.(langCode);
-      setPiperSavedByLang(prev => ({ ...prev, [langCode]: false }));
-      if (removed) addToast(t('header.piper_removed_toast', { lang: langLabel || langCode }) || `Removed cached offline ${langLabel || langCode} voice from this device.`, 'info');
+      if (removed) {
+        setPiperSavedByLang(prev => ({ ...prev, [langCode]: false }));
+        if (piperOutputLanguages[langCode] === true) setPiperOutput(langCode, false);
+        addToast(t('header.piper_removed_toast', { lang: langLabel || langCode }) || `Removed cached offline ${langLabel || langCode} voice from this device.`, 'info');
+      }
     } catch (_) {
       addToast(t('header.piper_remove_failed_toast', { lang: langLabel || langCode }) || `Could not remove the cached ${langLabel || langCode} voice.`, 'error');
     } finally {
@@ -1126,11 +1155,46 @@ function HeaderBar(props) {
       <option value="browser">{t('header.voice_device_option') || 'Device voice (instant, plainer sound)'}</option>
     </optgroup>
   );
-  const outputVoice = studentDeviceVoiceOnly ? studentVoiceValue : selectedVoice;
+  const piperVoiceOptions = kokoroCapability.ok && (window._piperTTS || window.__loadPiperTTS)
+    ? piperLanguages.filter(({ code }) => !window._piperTTS?.supportsLanguage || window._piperTTS.supportsLanguage(code)) : [];
+  const piperVoiceLabel = ({ code, label }) => {
+    const model = window._piperTTS?.voiceMap?.[code]?.name?.match(/\(([^)]+)\)$/)?.[1];
+    return model ? label + ' · ' + model : label;
+  };
+  const piperIsSaved = code => !!(window._piperTTS?.isLanguageReady?.(code) || piperSavedByLang[code]);
+  const activePiperCode = piperPicker?.forLanguage === spokenPreviewLanguage.code ? piperPicker.code : spokenPreviewLanguage.code;
+  const activePiper = piperVoiceOptions.find(({ code }) => code === activePiperCode
+    && (piperOutputLanguages[code] ?? (preferOfflineNonEnglish && piperIsSaved(code))));
+  const readingPiperLabel = piperVoiceOptions.find(({ code }) => code === spokenPreviewLanguage.code
+    && speechProvider !== 'off' && speechProvider !== 'browser'
+    && (piperOutputLanguages[code] ?? (preferOfflineNonEnglish && piperIsSaved(code))))?.label;
+  const outputVoice = studentDeviceVoiceOnly ? studentVoiceValue : activePiper ? 'piper:' + activePiper.code : selectedVoice;
+  const chooseOutputVoice = async (voice) => {
+    if (voice === '__kokoro_unavailable') return;
+    const request = ++piperSelectionRef.current;
+    const piper = piperVoiceOptions.find(({ code }) => voice === 'piper:' + code);
+    if (piper) {
+      const api = await loadPiper();
+      if (!api || piperSelectionRef.current !== request) return;
+      const saved = piperIsSaved(piper.code) || api.isLanguageReady?.(piper.code) || await api.isLanguageStored?.(piper.code);
+      if (piperSelectionRef.current !== request) return;
+      if ((saved || await startPiperLangDownload(piper.code, piper.label)) && piperSelectionRef.current === request && setPiperOutput(piper.code, true)) {
+        setPiperSavedByLang(prev => ({ ...prev, [piper.code]: true }));
+        setPiperPicker({ code: piper.code, forLanguage: spokenPreviewLanguage.code });
+      }
+      return;
+    }
+    if (activePiper) setPiperOutput(activePiper.code, false);
+    setPiperPicker(null);
+    setSelectedVoice(voice);
+    if (KOKORO_VOICES.some(v => v.id === voice)) startKokoroVoiceDownload();
+  };
   const kokoroChoice = KOKORO_VOICES.find(voice => voice.id === outputVoice);
   const geminiChoice = GEMINI_VOICES.find(voice => voice.id === outputVoice);
   const edgeChoice = isLocalVoiceMode && !_isCanvasEnv ? EDGE_TTS_VOICES.find(voice => voice.id === outputVoice) : null;
-  const previewChoice = outputVoice === 'browser'
+  const previewChoice = activePiper
+    ? { source: 'piper', sourceLabel: 'Piper', label: piperVoiceLabel(activePiper), language: activePiper, voice: activePiper.code, unavailable: !piperIsSaved(activePiper.code) }
+    : outputVoice === 'browser'
     ? { source: 'browser', sourceLabel: voiceText('voice_browser_group', 'Browser / device'), language: spokenPreviewLanguage }
     : kokoroChoice
       ? { source: 'kokoro', sourceLabel: 'Kokoro', label: kokoroChoice.label, language: { code: 'en', label: 'English', locale: 'en-US' }, unavailable: !window._kokoroTTS?.ready && !kokoroSavedOnDevice }
@@ -1511,7 +1575,9 @@ function HeaderBar(props) {
         return !!(match && match.localService === false);
       } catch (_) { return false; }
     })();
-    const ttsInfo = isKokoro
+    const ttsInfo = readingPiperLabel
+      ? { name: 'Piper', mode: 'local', label: 'Piper · ' + readingPiperLabel }
+      : isKokoro
       ? { name: t('header.engine_kokoro_name') || 'Kokoro', mode: 'local', label: kokoroDownloading ? (t('header.engine_kokoro_loading') || 'Kokoro (local, loading…)') : (t('header.engine_kokoro_local') || 'Kokoro (local)') }
       : geminiTtsUsable
         ? { name: t('header.engine_gemini_tts') || 'Gemini TTS', mode: 'cloud', label: t('header.engine_gemini_tts_cloud') || 'Gemini TTS (cloud)' }
@@ -1575,7 +1641,7 @@ function HeaderBar(props) {
     }
     const anyCloud = [aiInfo, ttsInfo, sttInfo, imgInfo].some(info => info && info.mode === 'cloud');
     return { ai: aiInfo, tts: ttsInfo, stt: sttInfo, img: imgInfo, anyCloud };
-  }, [ai, selectedVoice, voiceInputEngine, kokoroDownloading, kokoroSavedOnDevice, KOKORO_VOICES, GEMINI_VOICES, EDGE_TTS_VOICES, engineStatusRev, showEngineStatus]);
+  }, [ai, selectedVoice, voiceInputEngine, kokoroDownloading, kokoroSavedOnDevice, KOKORO_VOICES, GEMINI_VOICES, EDGE_TTS_VOICES, engineStatusRev, showEngineStatus, readingPiperLabel]);
   // One engine control for BOTH header layouts (only one renders at a time, so the
   // ref and popover state are shared). Face: overall cloud/device marker, AI, voice,
   // and a mic marker only while the mic is open. Popover: all four engines.
@@ -1842,6 +1908,20 @@ function HeaderBar(props) {
           @media (max-width: 639px) {
             .allo-premium-appbar { flex-wrap: wrap; align-content: center; column-gap: .5rem; row-gap: .375rem; padding-block: .25rem; }
             .allo-premium-appbar-brand { display: contents; }
+            .allo-premium-appbar .allo-compact-brand-mark,
+            .allo-premium-appbar [data-header-engine-status],
+            .allo-premium-compact-nav > :not([data-help-key="header_dashboard"]),
+            .allo-premium-compact-cluster [data-compact-view-toggle],
+            .allo-premium-compact-cluster [data-help-key="header_rerun_wizard"],
+            .allo-premium-compact-cluster .allo-compact-secondary,
+            .allo-premium-compact-cluster [data-live-lamp],
+            .allo-premium-compact-cluster .allo-compact-desktop-label { display: none; }
+            .allo-premium-compact-cluster { width: 100%; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; justify-content: stretch; }
+            .allo-premium-compact-cluster > :last-child { grid-column: 3; }
+            .allo-premium-compact-cluster > :nth-child(2):not(:last-child) { justify-self: center; min-width: 0; max-width: 100%; }
+            .allo-premium-compact-cluster button { padding-inline: .5rem; min-width: 44px; line-height: 1.15; }
+            .allo-premium-compact-cluster button span { overflow-wrap: anywhere; }
+            .allo-premium-compact-cluster .allo-compact-phone-label { display: inline; }
             .allo-premium-brand-name { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
             .allo-premium-context-block { order: 99; flex: 0 0 100%; width: 100%; max-width: none; }
             /* Phones: the open resource already names the view, so the role/view line stays for screen readers only; the privacy reminder stays visible. */
@@ -1893,7 +1973,7 @@ function HeaderBar(props) {
           <div className={headerCollapsed ? 'allo-premium-appbar flex items-center gap-2 sm:gap-3 min-w-0' : 'allo-expanded-shell'}>
             <div className={headerCollapsed ? 'allo-premium-appbar-brand' : 'allo-expanded-brand-bar'}>
               <div className={headerCollapsed ? 'contents' : 'allo-expanded-brand-copy'}>
-              <div className="flex min-w-0 shrink-0 items-center gap-3">
+               <div className={`${headerCollapsed ? 'allo-compact-brand-mark ' : ''}flex min-w-0 shrink-0 items-center gap-3`}>
               <h1 className={`${headerCollapsed ? 'text-xl md:text-2xl' : 'text-2xl md:text-3xl'} font-black tracking-tight flex min-w-0 shrink-0 items-center gap-3 ${theme === 'contrast' ? 'text-yellow-400' : 'text-white drop-shadow-sm'}`}>
                 <span className={`inline-flex items-center justify-center ${theme === 'contrast' ? '' : `${headerCollapsed ? 'p-1 rounded-xl' : 'p-1.5 rounded-2xl'} bg-gradient-to-br from-amber-400/20 to-orange-500/20 border border-amber-200/30`}`} aria-hidden="true">
                   <Layers className={headerCollapsed ? 'w-7 h-7' : 'w-8 h-8'} aria-hidden="true" />
@@ -2123,10 +2203,11 @@ function HeaderBar(props) {
                     aria-current={activeView === 'dashboard' ? 'page' : undefined}
                     className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 transition-colors motion-reduce:transition-none ${activeView === 'dashboard' ? 'bg-white text-indigo-900 shadow-lg' : 'text-white/85 hover:bg-white/10 hover:text-white'}`}
                     title={dashboardNavLabel}
-                    aria-label={dashboardNavLabel}
+                     aria-label={homeToolsText('common.home', 'Home') + ' · ' + dashboardNavLabel}
                   >
                     <Layout size={18} aria-hidden="true" />
                     <span className="allo-compact-label text-xs font-bold">{dashboardNavLabel}</span>
+                     <span className="allo-compact-phone-label hidden text-xs font-bold">{homeToolsText('common.home', 'Home')}</span>
                   </button>
                   {/* NOT gated on isTeacherMode. The Learning Hub IS the learner
                       surface, and the LaunchPad "Learning Tools" card drops the user
@@ -2202,7 +2283,8 @@ function HeaderBar(props) {
                   >
                     <span data-live-lamp={activeSessionCode ? 'on' : 'off'} aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${activeSessionCode ? 'bg-white animate-pulse motion-reduce:animate-none' : 'border-2 border-white/80'}`} />
                     <Wifi size={16} aria-hidden="true" />
-                    <span className="hidden xl:inline">{activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : t('session.start')}</span>
+                     <span className="allo-compact-desktop-label hidden xl:inline">{activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : t('session.start')}</span>
+                     <span className="allo-compact-phone-label hidden">{activeSessionCode ? homeToolsText('header.live_session_title', 'Live session') : t('session.start')}</span>
                   </button>
                 )}
                 {!isTeacherMode && !activeSessionCode && (
@@ -2316,7 +2398,7 @@ function HeaderBar(props) {
                 <div className="flex max-w-full flex-wrap md:flex-nowrap items-center justify-end gap-1.5 sm:gap-2">
                 {/* Help stays reachable in the compact bar; the expanded header has its own button. */}
                 {headerCollapsed && (
-                  <div className="relative shrink-0">
+                  <div className="allo-compact-secondary relative shrink-0">
                     <button type="button" ref={_compactHelpRef} data-help-ignore="true" data-compact-help-toggle="" data-help-menu-toggle="" onClick={handleHelpButton} aria-pressed={(!helpMenuAvailable || isHelpMode) ? isHelpMode : undefined} aria-haspopup={(helpMenuAvailable && !isHelpMode) ? 'true' : undefined} aria-expanded={(helpMenuAvailable && !isHelpMode) ? showHelpMenu : undefined}
                       className={`relative inline-flex h-full min-h-9 items-center justify-center rounded-xl border px-2.5 transition-colors motion-reduce:transition-none ${isHelpMode ? 'border-yellow-300 bg-yellow-400 text-slate-900' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'}`}
                       title={helpButtonLabel} aria-label={helpButtonLabel}>
@@ -2333,7 +2415,7 @@ function HeaderBar(props) {
                     )}
                   </div>
                 )}
-                {guidedResumeChip}
+                {guidedResumeChip && <div className="allo-compact-secondary">{guidedResumeChip}</div>}
                 <button
                   type="button" ref={_settingsToggleRef}
                   onClick={toggleHeaderCollapsed}
@@ -2341,7 +2423,8 @@ function HeaderBar(props) {
                   aria-expanded={!headerCollapsed}
                   className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
                 >
-                  <span>{t('header.more_settings') || 'Settings & more'}</span>
+                  <span className="allo-compact-desktop-label">{t('header.more_settings') || 'Settings & more'}</span>
+                  <span className="allo-compact-phone-label hidden">{homeToolsText('common.more', 'More')}</span>
                   <ChevronDown size={14} aria-hidden="true" />
                 </button>
                 </div>
@@ -3289,13 +3372,8 @@ function HeaderBar(props) {
                                             <div>
                                                 <label htmlFor="header-spoken-output-voice" className={`text-xs uppercase font-bold ${_skin.label} block mb-1`}>{t('header.spoken_output_voice') || 'Spoken-output voice'}</label>
                                                 <select id="header-spoken-output-voice"
-                                                    value={studentDeviceVoiceOnly ? studentVoiceValue : selectedVoice}
-                                                    onChange={(e) => {
-                                                      const voice = e.target.value;
-                                                      if (voice === '__kokoro_unavailable') return;
-                                                      setSelectedVoice(voice);
-                                                      if (KOKORO_VOICES.some(v => v.id === voice)) startKokoroVoiceDownload();
-                                                    }}
+                                                    value={outputVoice}
+                                                    onChange={e => { chooseOutputVoice(e.target.value).catch(() => addToast(voiceText('audio_setting_save_failed', 'Could not save this audio setting.'), 'error')); }}
                                                     data-help-key="header_settings_voice_select"
                                                     className={`w-full text-xs p-2 rounded-lg border ${_skin.field} focus:ring-2 focus:ring-indigo-500 outline-none`}
                                                 >
@@ -3337,11 +3415,17 @@ function HeaderBar(props) {
                                                             {renderDeviceVoiceGroup()}
                                                         </>
                                                     )}
+                                                    {piperVoiceOptions.length > 0 && <optgroup label={voiceText('voice_piper_group', 'Piper · offline voices')}>
+                                                        {piperVoiceOptions.map(language => <option key={language.code} value={'piper:' + language.code}
+                                                            disabled={!!(piperDownloadingLang || piperRemovingLang)}>
+                                                            {piperVoiceLabel(language)}{piperIsSaved(language.code) ? '' : ' ⇩'}
+                                                        </option>)}
+                                                    </optgroup>}
                                                 </select>
                                                 {previewChoice && (
                                                     <div className="mt-1 flex flex-wrap items-center justify-between gap-1.5">
                                                         <span className={`text-xs font-semibold ${_skin.label}`}>{previewChoice.sourceLabel}</span>
-                                                        {renderVoicePreviewButton(previewChoice.source, outputVoice,
+                                                        {renderVoicePreviewButton(previewChoice.source, previewChoice.voice || outputVoice,
                                                             previewChoice.label ? previewChoice.sourceLabel + ' · ' + previewChoice.label : previewChoice.sourceLabel + ' · ' + previewChoice.language.label,
                                                             previewChoice.language, previewChoice.unavailable)}
                                                     </div>
@@ -3413,8 +3497,8 @@ function HeaderBar(props) {
                                                     </label>
                                                 </div>}
                                                 {piperLanguages.length > 0 && kokoroCapability.ok && (window._piperTTS || window.__loadPiperTTS) && (
-                                                    <section className={`mt-2 p-2 rounded-lg border ${_skin.note}`} aria-labelledby="header-piper-voices">
-                                                        <h3 id="header-piper-voices" className={`text-xs font-bold ${_skin.noteHead}`}>{voiceText('voice_piper_group', 'Piper · offline voices')}</h3>
+                                                     <details className={`mt-2 p-2 rounded-lg border ${_skin.note}`} open={piperDownloadingLang ? true : undefined}>
+                                                         <summary className={`cursor-pointer text-xs font-bold ${_skin.noteHead}`}>{voiceText('voice_manage_piper', 'Manage Piper downloads')}</summary>
                                                         <ul className="divide-y divide-current/10">
                                                             {piperLanguages.map(language => {
                                                                 const { code, label } = language;
@@ -3478,7 +3562,7 @@ function HeaderBar(props) {
                                                             />
                                                             <span className="text-xs font-bold leading-tight">{voiceText('voice_piper_prefer', 'Prefer Piper for supported languages')}</span>
                                                         </label>
-                                                    </section>
+                                                     </details>
                                                 )}
                                                 <div className="flex gap-2 mt-3">
                                                     <div className="flex-1">

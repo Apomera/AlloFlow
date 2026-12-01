@@ -6,7 +6,7 @@
 // sandbox — an end-to-end client↔server exercise of the rerouted
 // doc/setDoc/updateDoc/onSnapshot/collection surface that lets the standard
 // session UI (roster, polls, quiz, pictionary signaling) run over the mailbox.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 // Host files (ANTI, its mirror, App.jsx) come back with the code moved out of them (host_handlers_source.jsx,
 // allo_command_context_source.js, CDN view sources) put back; every other file reads unchanged.
@@ -386,6 +386,7 @@ function makeBridge(serverOverride) {
         const _alloMailboxCall = base.mailboxCall;
         const _alloMailboxCallWithRetry = base.mailboxCall;
         const _alloLanIsDeleteSentinel = base.isDeleteSentinel;
+         const ALLO_MB_RTC_POLL_MS = 20000;
         ${bridgeBlock}
         _applyMbSessionAdapter();
         return {
@@ -404,6 +405,8 @@ function makeBridge(serverOverride) {
             pump: () => _alloMbPumpTick(_alloMbBridgeState),
             recvPs: () => _alloMbRecvDocPs(),
             deliver: (docs) => _alloMbRecvDocsDelivered(docs),
+             setNudgeSender: _alloMbSetNudgeSender,
+             applyFollow: _alloMbApplyFollow,
             nudge: () => _alloMbNudge(),
         };
     `);
@@ -415,6 +418,36 @@ const DB = {};
 const sessionArgs = code => [DB, 'artifacts', 'test-app', 'public', 'data', 'sessions', code];
 const peerArgs = (code, uid, sig = 'quiz-signaling') => [DB, 'artifacts', 'test-app', 'public', 'data', sig, code, 'peers', uid];
 const peersColArgs = (code, sig = 'quiz-signaling') => [DB, 'artifacts', 'test-app', 'public', 'data', sig, code, 'peers'];
+
+it('delivers an acknowledged class pointer over RTC and rejects missing revisions and stale reads', async () => {
+    const teacher = makeBridge();
+    const { sb } = teacher;
+    const student = makeBridge(sb);
+    const pointed = [];
+    try {
+        teacher.api.install({ url: 'https://example.test', admin: sb.admin, code: sb.code, isTeacher: true });
+        const session = teacher.api.doc(...sessionArgs(sb.code));
+        await teacher.api.setDoc(session, { mode: 'sync', currentResourceId: 'first', roster: {} });
+        const hint = vi.fn();
+        teacher.api.setNudgeSender(hint);
+        await teacher.api.updateDoc({ ...session, __alloMbFollowFingerprint: 'hash' }, { currentResourceId: 'second' });
+        expect(hint).toHaveBeenCalledExactlyOnceWith({ id: 'second', fp: 'hash', version: 2 });
+
+        student.api.install({ url: 'https://example.test', code: sb.code, uid: 'mb-student1', participant: 'fixture' });
+        student.api.state().docs.set('s', { w: 1, d: { mode: 'sync', currentResourceId: 'first' } });
+        student.api.onSnapshot(student.api.doc(...sessionArgs(sb.code)), snap => pointed.push(snap.data().currentResourceId));
+        const follow = hint.mock.calls[0][0];
+        expect(student.api.applyFollow(follow, () => false)).toBe(false);
+        expect(student.api.applyFollow({ ...follow, version: 4 }, () => true)).toBe(false);
+        expect(student.api.applyFollow(follow, (id, hash) => id === 'second' && hash === 'hash')).toBe(true);
+        await student.api.deliver([{ p: 's', w: 1, d: { mode: 'sync', currentResourceId: 'first' } }]);
+        expect(pointed).toEqual(['first', 'second']);
+        expect(student.calls).toEqual([]);
+    } finally {
+        student.api.teardown();
+        teacher.api.teardown();
+    }
+});
 
 describe('mailbox session bridge (real ANTI block against real Code.gs)', () => {
     it('routes nothing while no bridge is installed', () => {
@@ -768,7 +801,7 @@ describe('three-copy sync pins (Phase C sections)', () => {
     it('every copy jitters class-wide nudges and re-pumps on visibility wake', () => {
         copies.forEach(source => {
             expect(source).toContain('function _alloMbNudgeDelay()');
-            expect(source).toContain('_alloMbSchedulePump(_alloMbNudgeDelay());');
+            expect(source).toContain('_alloMbSchedulePump(_alloMbNudgeDelay(), true);');
             expect(source).toContain('__alloMbVisWakeWired');
             expect(source).toContain("document.addEventListener('visibilitychange', () => {\n          if (!document.hidden) _alloMbNudge();");
         });
@@ -777,7 +810,7 @@ describe('three-copy sync pins (Phase C sections)', () => {
         copies.forEach(source => {
             const wired = source.split('pollPayload.ps = bridgePs').length - 1;
             expect(wired).toBe(2); // teacher 'up' loop + student 'down' loop
-            expect(source.split('_alloMbRecvDocsDelivered(res.docs)').length - 1).toBe(2);
+            expect(source.split('_alloMbRecvDocsDelivered(res.docs, requestedAt)').length - 1).toBe(2);
         });
     });
     it('every copy serves group/individual pushes from the pack-fed pool over the mailbox', () => {

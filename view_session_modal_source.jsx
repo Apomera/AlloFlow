@@ -80,15 +80,16 @@ const _smSafeJoinUrl = (raw) => {
 
 const _smSanitizeQrSvg = (raw) => {
   if (typeof raw !== 'string' || !raw.trim()) return '';
+  // The QR encoder includes optional SVG version metadata outside the static policy.
+  const trimmed = raw.trim().replace(/^<svg version="1\.1"(?=[\s>])/, '<svg');
   if (typeof window !== 'undefined' && typeof window.sanitizeSvgGraph === 'function') {
     try {
-      const cleaned = window.sanitizeSvgGraph(raw);
+      const cleaned = window.sanitizeSvgGraph(trimmed);
       return typeof cleaned === 'string' && cleaned.trim() ? cleaned : '';
     } catch (_) {
       return '';
     }
   }
-  const trimmed = raw.trim();
   if (!/^<svg[\s>]/i.test(trimmed)) return '';
   if (/<\s*(?:script|foreignObject|iframe|object|embed)\b|\bon[a-z]+\s*=|javascript:|data\s*:\s*text\/html/i.test(trimmed)) return '';
   return trimmed;

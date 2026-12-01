@@ -5048,6 +5048,10 @@ const _alloFollowResourceLive = (item, options = {}) => {
           'send'
       )) return options.awaitDelivery === true ? Promise.resolve(false) : false;
       const awaitDelivery = options.awaitDelivery === true;
+       if (__d.mbLive && __d.mbMode === 'sync' && __d.activeSessionCode && __d._alloMbBridgeActive()) {
+           const followed = __d._mbFollowResource(item);
+           return awaitDelivery ? followed : true;
+       }
       let authoritativeTask = null;
       if (__d.activeSessionCode) {
           try {

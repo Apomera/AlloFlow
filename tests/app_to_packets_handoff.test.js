@@ -369,6 +369,40 @@ describe('Wave 4 Main App -> Packets 1-Click Handoffs', () => {
     expect(cardsHtml).toContain("script-src 'none'");
     expect(cardsHtml).toContain('Weather Words');
 
+    const translatedRoot = mountComponent(GlossaryView, {
+      ...baseProps,
+      generatedContent: {
+        ...baseProps.generatedContent,
+        config: { language: 'French' },
+        data: [{
+          term: 'erosion', termLanguage: 'English', definitionLanguage: 'English',
+          def: 'The movement of soil.', translations: {
+            French: 'érosion: Le déplacement du sol.',
+            Arabic: { term: 'تعرية', definition: 'انتقال التربة.' },
+          },
+          contextSentence: 'L’érosion déplace les sédiments.', contextSentenceLanguage: 'French',
+        }],
+      },
+    });
+    act(() => { translatedRoot.querySelector('[data-glossary-export-toggle]').click(); });
+    const language = [...translatedRoot.querySelectorAll('select')].find(select => [...select.options].some(option => option.value === 'Arabic'));
+    expect(language.value).toBe('French');
+    const download = translatedRoot.querySelector('[data-testid="glossary-download-worksheet"]');
+    act(() => { download.click(); });
+    const french = await capturedBlobs.at(-1).text();
+    expect(french).toContain('<bdi lang="fr" dir="ltr">érosion</bdi>');
+    expect(french).toContain('Le déplacement du sol.');
+    expect(french).toContain('class="blank-word"></span> déplace les sédiments.');
+    expect(french).not.toContain('The movement of soil.');
+
+    act(() => { language.value = 'Arabic'; language.dispatchEvent(new Event('change', { bubbles: true })); });
+    act(() => { download.click(); });
+    const arabic = await capturedBlobs.at(-1).text();
+    expect(arabic).toContain('<bdi lang="ar" dir="rtl">تعرية</bdi>');
+    expect(arabic).toContain('انتقال التربة.');
+    expect(arabic).toContain('Write a sentence using');
+    expect(arabic).not.toContain('déplace les sédiments');
+
     // Student mode must NOT render teacher-only handoff or worksheet buttons
     const studentRoot = mountComponent(GlossaryView, { ...baseProps, isTeacherMode: false });
     expect(studentRoot.querySelector('[data-testid="glossary-send-vocab-packet"]')).toBeNull();

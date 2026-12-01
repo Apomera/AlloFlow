@@ -2926,9 +2926,72 @@ function buildGlossaryVocabEntries(items) {
 function glossaryWsEscapeHtml(str) {
   return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
-function buildFallbackVocabWorksheetHtml(title, entries) {
+function glossaryWorksheetVariant(resource, item, language) {
+  var key = glossarySourceLanguageKey(language);
+  var matches = value => key === glossarySourceLanguageKey(value);
+  var termLanguage = glossaryFieldLanguage(resource, item);
+  var definitionLanguage = glossaryFieldLanguage(resource, item, 'definition');
+  var saved = Object.entries(item.translations || {}).find(([name]) => matches(name));
+  var value = saved?.[1];
+  var text = glossaryTranslationText(value);
+  var separator = text.search(/[:：]/);
+  var translated = window.AlloModules?.normalizeGlossaryTranslation?.(value) || {
+    term: typeof value === 'object' && value ? value.term || value.word : separator >= 0 ? text.slice(0, separator) : '',
+    definition: typeof value === 'object' && value ? value.def || value.definition || value.meaning : separator >= 0 ? text.slice(separator + 1) : text
+  };
+  var originalTerm = matches(termLanguage) ? item.term : key === 'en' ? item.term_en : '';
+  var term = String(originalTerm || translated.term || '').trim();
+  if (!term) return null;
+  var definition = String((matches(definitionLanguage) ? item.def || item.definition || item.meaning : '') || translated.definition || '').trim();
+  if (/^translation not available\.?$/i.test(definition)) definition = '';
+  var example = matches(item.exampleLanguage || definitionLanguage) ? item.example || item.exampleSentence : '';
+  var context = matches(item.contextSentenceLanguage) ? item.contextSentence : '';
+  return {
+    ...item,
+    term,
+    def: definition,
+    definition,
+    meaning: definition,
+    example: example || context || '',
+    contextSentence: '',
+    exampleSentence: '',
+    sentence: ''
+  };
+}
+function glossaryWorksheetLanguages(resource, items) {
+  var languages = new Map();
+  var add = value => {
+    var key = glossarySourceLanguageKey(value);
+    if (key && !languages.has(key)) languages.set(key, value);
+  };
+  [resource?.meta?.translatedTo, resource?.config?.language, resource?.language].forEach(add);
+  items.forEach(item => {
+    add(glossaryFieldLanguage(resource, item));
+    if (item.term_en) add('English');
+    Object.keys(item.translations || {}).forEach(add);
+  });
+  return [...languages.values()].filter(language => items.some(item => glossaryWorksheetVariant(resource, item, language)));
+}
+function glossaryWorksheetCloze(example, word, language) {
+  var sentence = String(example || '').normalize('NFC').trim();
+  if (!sentence || !word) return null;
+  var term = word.normalize('NFC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  var noSpaces = /^(?:zh|ja|th|lo|km|my)(?:-|$)/i.test(glossarySourceLanguageKey(language));
+  var pattern = noSpaces ? term : '(?<![\\p{L}\\p{M}\\p{N}])' + term + '(?![\\p{L}\\p{M}\\p{N}])';
+  var match = new RegExp(pattern, 'iu').exec(sentence);
+  return match ? {
+    sentence,
+    before: sentence.slice(0, match.index),
+    after: sentence.slice(match.index + match[0].length)
+  } : null;
+}
+function buildGlossaryVocabWorksheetHtml(title, entries, language) {
   var safeTitle = String(title || 'Vocabulary Worksheet').trim() || 'Vocabulary Worksheet';
   var items = Array.isArray(entries) ? entries : [];
+  var languageInfo = glossaryLanguageInfo(language);
+  var languageAttrs = ' lang="' + glossaryWsEscapeHtml(languageInfo.tag || '') + '" dir="' + languageInfo.dir + '"';
+  var wordText = text => '<bdi' + languageAttrs + '>' + glossaryWsEscapeHtml(text) + '</bdi>';
+  var compareWords = new Intl.Collator(languageInfo.tag || undefined).compare;
   var words = items.map(function (e) {
     return e.word;
   });
@@ -2952,52 +3015,38 @@ function buildFallbackVocabWorksheetHtml(title, entries) {
   var picItems = items.filter(function (e) {
     return !!e.imgUri;
   });
-  var wordBankHtml = words.length ? '<div class="bank" data-vocab-word-bank="true"><strong>Word Bank:</strong> ' + words.slice().sort(function (a, b) {
-    return a.localeCompare(b);
-  }).map(function (w) {
-    return '<span class="chip">' + glossaryWsEscapeHtml(w) + '</span>';
+  var wordBankHtml = words.length ? '<div class="bank" data-vocab-word-bank="true"><strong>Word Bank:</strong> ' + words.slice().sort(compareWords).map(function (w) {
+    return '<span class="chip">' + wordText(w) + '</span>';
   }).join(' ') + '</div>' : '';
   var part1Html = '';
   var key1Lines = [];
   if (matchItems.length) {
     part1Html = '<section class="sec" data-vocab-part="matching"><h2>Part 1 &#8212; Match the Word to Its Meaning</h2>' + '<p class="dir">Write the letter of the matching meaning on the line next to each word.</p>' + '<div class="match-grid"><ol class="col">' + matchItems.map(function (e, i) {
-      return '<li><span class="blank-letter"></span> <strong>' + glossaryWsEscapeHtml(e.word) + '</strong></li>';
+      return '<li><span class="blank-letter"></span> <strong>' + wordText(e.word) + '</strong></li>';
     }).join('') + '</ol><ol class="col defs" type="A">' + rotatedDefs.map(function (e, i) {
-      return '<li><span class="def-letter">' + glossaryWsEscapeHtml(letterOf(i)) + '.</span> ' + glossaryWsEscapeHtml(e.meaning) + '</li>';
+      return '<li><span class="def-letter">' + glossaryWsEscapeHtml(letterOf(i)) + '.</span> ' + wordText(e.meaning) + '</li>';
     }).join('') + '</ol></div></section>';
     key1Lines = matchItems.map(function (e) {
-      return e.word + ' — ' + (answerLetterByWord[e.word.toLowerCase()] || '') + ' (' + e.meaning + ')';
+      return wordText(e.word) + ' — ' + (answerLetterByWord[e.word.toLowerCase()] || '') + ' (' + wordText(e.meaning) + ')';
     });
   }
   var key2Lines = [];
   var clozeHtml = items.length ? '<section class="sec" data-vocab-part="cloze"><h2>Part 2 &#8212; Fill in the Blank</h2>' + '<p class="dir">Choose a word from the Word Bank to complete each sentence, or write a sentence using the word.</p><ol class="list">' + items.map(function (e) {
-    var ex = String(e.example || '').trim();
-    var escWord = e.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    var re = new RegExp('\\b' + escWord + '\\b', 'i');
-    if (ex && re.test(ex)) {
-      var idx = ex.search(re);
-      var matched = ex.match(re)[0];
-      var before = ex.slice(0, idx);
-      var after = ex.slice(idx + matched.length);
-      key2Lines.push(e.word + ' — "' + ex + '"');
-      return '<li>' + glossaryWsEscapeHtml(before) + '<span class="blank-word"></span>' + glossaryWsEscapeHtml(after) + '</li>';
+    var cloze = glossaryWorksheetCloze(e.example, e.word, language);
+    if (cloze) {
+      key2Lines.push(wordText(e.word) + ' — <q' + languageAttrs + '>' + glossaryWsEscapeHtml(cloze.sentence) + '</q>');
+      return '<li' + languageAttrs + '>' + glossaryWsEscapeHtml(cloze.before) + '<span class="blank-word"></span>' + glossaryWsEscapeHtml(cloze.after) + '</li>';
     }
-    key2Lines.push(e.word + ' — Answers will vary (sentence using "' + e.word + '").');
-    return '<li>Write a sentence using <strong>' + glossaryWsEscapeHtml(e.word) + '</strong>:<div class="write-line"></div></li>';
+    key2Lines.push(wordText(e.word) + ' — Answers will vary.');
+    return '<li>Write a sentence using <strong>' + wordText(e.word) + '</strong>:<div class="write-line"></div></li>';
   }).join('') + '</ol></section>' : '';
   var key3Lines = [];
   var picHtml = picItems.length ? '<section class="sec" data-vocab-part="pictures"><h2>Part 3 &#8212; Name the Picture</h2>' + '<p class="dir">Write the matching vocabulary word on the line under each picture.</p><div class="pic-grid">' + picItems.map(function (e, i) {
-    key3Lines.push(i + 1 + '. ' + e.word);
+    key3Lines.push(wordText(e.word));
     return '<figure class="pic-card"><div class="pic-num">' + (i + 1) + '.</div><img src="' + glossaryWsEscapeHtml(e.imgUri) + '" alt="' + glossaryWsEscapeHtml(e.alt || 'Vocabulary picture ' + (i + 1)) + '" /><div class="write-line"></div></figure>';
   }).join('') + '</div></section>' : '';
-  var keySection = '<section class="answer-key" data-vocab-answer-key="true">' + '<h1>' + glossaryWsEscapeHtml(safeTitle) + ' &#8212; Teacher Answer Key</h1>' + (key1Lines.length ? '<h2>Part 1 &#8212; Match the Word to Its Meaning</h2><ol>' + key1Lines.map(function (l) {
-    return '<li>' + glossaryWsEscapeHtml(l) + '</li>';
-  }).join('') + '</ol>' : '') + (key2Lines.length ? '<h2>Part 2 &#8212; Fill in the Blank</h2><ol>' + key2Lines.map(function (l) {
-    return '<li>' + glossaryWsEscapeHtml(l) + '</li>';
-  }).join('') + '</ol>' : '') + (key3Lines.length ? '<h2>Part 3 &#8212; Name the Picture</h2><ol>' + key3Lines.map(function (l) {
-    return '<li>' + glossaryWsEscapeHtml(l) + '</li>';
-  }).join('') + '</ol>' : '') + '</section>';
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src \'self\' data:; script-src \'none\'">' + '<meta name="viewport" content="width=device-width,initial-scale=1">' + '<title>' + glossaryWsEscapeHtml(safeTitle) + ' — Vocabulary Worksheet</title>' + '<style>' + '@page{margin:0.6in;}*{box-sizing:border-box;}body{margin:0;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;background:#fff;line-height:1.45;}' + 'main{max-width:8.2in;margin:0 auto;}header{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px;}' + 'h1{font-size:20px;margin:0 0 8px;}h2{font-size:15px;margin:16px 0 6px;border-bottom:1px solid #333;padding-bottom:3px;}' + '.meta{display:flex;gap:24px;font-size:13px;}.meta span{flex:1;border-bottom:1px solid #111;padding-bottom:2px;}' + '.bank{border:1.5px solid #111;padding:10px 12px;margin:12px 0;font-size:13px;}.chip{display:inline-block;border:1px solid #333;padding:2px 8px;margin:2px 4px 2px 0;font-weight:600;}' + '.dir{margin:0 0 10px;font-size:13px;font-style:italic;}.sec{margin-bottom:18px;}' + '.match-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;}.col{margin:0;padding-left:20px;}.defs{list-style:none;padding-left:0;}.def-letter{font-weight:700;margin-right:4px;}' + '.col li,.list li{margin-bottom:8px;font-size:13.5px;}.blank-letter{display:inline-block;width:28px;border-bottom:1.5px solid #111;margin-right:6px;}' + '.blank-word{display:inline-block;width:130px;border-bottom:1.5px solid #111;margin:0 4px;}.write-line{border-bottom:1.5px solid #111;height:24px;margin-top:4px;}' + '.pic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}.pic-card{margin:0;border:1px solid #333;padding:10px;text-align:center;break-inside:avoid;}' + '.pic-num{text-align:left;font-weight:700;font-size:12px;}.pic-card img{max-width:100%;max-height:110px;object-fit:contain;filter:grayscale(100%);}' + '.answer-key{page-break-before:always;break-before:page;border-top:2px dashed #111;padding-top:16px;margin-top:28px;}' + '@media print{body{padding:0;}.answer-key{border-top:none;margin-top:0;padding-top:0;}}' + '</style></head><body><main>' + '<header><h1>' + glossaryWsEscapeHtml(safeTitle) + '</h1>' + '<div class="meta"><span>Name:</span><span>Date:</span></div></header>' + wordBankHtml + part1Html + clozeHtml + picHtml + keySection + '</main></body></html>';
+  var keySection = '<section class="answer-key" data-vocab-answer-key="true">' + '<h1>' + glossaryWsEscapeHtml(safeTitle) + ' &#8212; Teacher Answer Key</h1>' + (key1Lines.length ? '<h2>Part 1 &#8212; Match the Word to Its Meaning</h2><ol><li>' + key1Lines.join('</li><li>') + '</li></ol>' : '') + (key2Lines.length ? '<h2>Part 2 &#8212; Fill in the Blank</h2><ol><li>' + key2Lines.join('</li><li>') + '</li></ol>' : '') + (key3Lines.length ? '<h2>Part 3 &#8212; Name the Picture</h2><ol><li>' + key3Lines.join('</li><li>') + '</li></ol>' : '') + '</section>';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src \'self\' data:; script-src \'none\'">' + '<meta name="viewport" content="width=device-width,initial-scale=1">' + '<title>' + glossaryWsEscapeHtml(safeTitle) + ' — Vocabulary Worksheet</title>' + '<style>' + '@page{margin:0.6in;}*{box-sizing:border-box;}body{margin:0;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;background:#fff;line-height:1.45;}' + 'main{max-width:8.2in;margin:0 auto;overflow-wrap:anywhere;}header{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px;}' + 'h1{font-size:20px;margin:0 0 8px;}h2{font-size:15px;margin:16px 0 6px;border-bottom:1px solid #333;padding-bottom:3px;}' + '.meta{display:flex;gap:24px;font-size:13px;}.meta span{flex:1;border-bottom:1px solid #111;padding-bottom:2px;}' + '.bank{border:1.5px solid #111;padding:10px 12px;margin:12px 0;font-size:13px;}.chip{display:inline-block;border:1px solid #333;padding:2px 8px;margin:2px 4px 2px 0;font-weight:600;}' + '.dir{margin:0 0 10px;font-size:13px;font-style:italic;}.sec{margin-bottom:18px;}' + '.match-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;}.col{margin:0;padding-left:20px;}.defs{list-style:none;padding-left:0;}.def-letter{font-weight:700;margin-right:4px;}' + '.col li,.list li{margin-bottom:8px;font-size:13.5px;}.blank-letter{display:inline-block;width:28px;border-bottom:1.5px solid #111;margin-right:6px;}' + '.blank-word{display:inline-block;width:130px;border-bottom:1.5px solid #111;margin:0 4px;}.write-line{border-bottom:1.5px solid #111;height:24px;margin-top:4px;}' + '.pic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}.pic-card{margin:0;border:1px solid #333;padding:10px;text-align:center;break-inside:avoid;}' + '.pic-num{text-align:left;font-weight:700;font-size:12px;}.pic-card img{max-width:100%;max-height:110px;object-fit:contain;filter:grayscale(100%);}' + '.answer-key{page-break-before:always;break-before:page;border-top:2px dashed #111;padding-top:16px;margin-top:28px;}' + '@media print{body{padding:0;}.answer-key{border-top:none;margin-top:0;padding-top:0;}}' + '</style></head><body><main>' + '<header><h1>' + glossaryWsEscapeHtml(safeTitle) + '</h1>' + '<div class="meta"><span>Name:</span><span>Date:</span></div></header>' + wordBankHtml + part1Html + clozeHtml + picHtml + keySection + '</main></body></html>';
 }
 
 // Fill the Gap (no AI): each word goes back into a sentence from the glossary's
@@ -3885,6 +3934,9 @@ function GlossaryView(props) {
     });
   }
   var [isGlossaryExportsOpen, setIsGlossaryExportsOpen] = React.useState(false);
+  var [worksheetChoice, setWorksheetChoice] = React.useState(null);
+  var worksheetLanguages = isTeacherMode && isGlossaryExportsOpen ? glossaryWorksheetLanguages(generatedContent, activityWords) : [];
+  var worksheetLanguage = worksheetChoice?.resourceKey === activityResourceKey && worksheetLanguages.includes(worksheetChoice.language) ? worksheetChoice.language : worksheetLanguages[0];
   var [vocabPacketNotice, setVocabPacketNotice] = React.useState('');
   var [vocabWorksheetNotice, setVocabWorksheetNotice] = React.useState('');
   var sendGlossaryToVocabPacket = async function () {
@@ -3917,34 +3969,38 @@ function GlossaryView(props) {
     if (!isTeacherMode || !activityWords.length) return;
     setVocabWorksheetNotice('');
     try {
-      var entries = buildGlossaryVocabEntries(activityWords);
+      var language = worksheetLanguage || glossaryWorksheetLanguages(generatedContent, activityWords)[0];
+      var entries = buildGlossaryVocabEntries(activityWords.map(item => {
+        var entry = glossaryWorksheetVariant(generatedContent, item, language);
+        if (!entry) return null;
+        var original = Number.isInteger(item._originalIdx) ? generatedContent?.data?.[item._originalIdx] : item;
+        var quote = glossarySourceContexts.get(original)?.get(glossarySourceLanguageKey(language));
+        if (quote && !glossaryWorksheetCloze(entry.example, entry.term, language)) entry.example = quote;
+        return entry;
+      }));
       if (!entries.length) {
-        setVocabWorksheetNotice('No vocabulary words are available for the worksheet.');
+        setVocabWorksheetNotice(glossaryText('glossary.worksheet_no_words', 'No vocabulary words are available for the worksheet.'));
         return;
       }
       var wsTitle = generatedContent && generatedContent.title || 'Vocabulary Worksheet';
-      var html = '';
-      if (typeof window !== 'undefined' && window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.buildVocabWorksheetHtml === 'function') {
-        html = window.AlloPacketPrintCards.buildVocabWorksheetHtml({
-          title: wsTitle,
-          entries: entries.map(function (e) {
-            return {
-              word: e.word,
-              meaning: e.meaning,
-              example: e.example,
-              picture: e.imgUri || '',
-              pictureUri: e.imgUri || ''
-            };
-          })
-        }, {
-          wordBank: true,
-          pictures: true,
-          answerKey: true
-        });
-      }
-      if (!html || typeof html !== 'string') {
-        html = buildFallbackVocabWorksheetHtml(wsTitle, entries);
-      }
+      var englishLayout = glossarySourceLanguageKey(language) === 'en' && window.AlloPacketPrintCards?.buildVocabWorksheetHtml;
+      var html = typeof englishLayout === 'function' ? englishLayout({
+        title: wsTitle,
+        entries: entries.map(e => {
+          var cloze = glossaryWorksheetCloze(e.example, e.word, language);
+          return {
+            word: e.word,
+            meaning: e.meaning,
+            picture: e.imgUri,
+            blank: cloze ? cloze.before + '___' + cloze.after : ''
+          };
+        })
+      }, {
+        wordBank: true,
+        pictures: true,
+        answerKey: true
+      }) : '';
+      if (!html || typeof html !== 'string') html = buildGlossaryVocabWorksheetHtml(wsTitle, entries, language);
       if (activityWords.some(glossaryIsDictionaryEntry)) html = addGlossaryWorksheetCredit(html, glossaryDictionaryCreditText(t, generatedContent));
       var slug = String(wsTitle || 'vocabulary').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'vocabulary';
       var fname = slug + '-vocabulary-worksheet.html';
@@ -7147,7 +7203,19 @@ function GlossaryView(props) {
     }, /*#__PURE__*/React.createElement(ExternalLink, {
       size: 16,
       "aria-hidden": "true"
-    }), " ", glossaryText('glossary.send_vocab_packet', 'Send to Vocabulary Packet')), activityWords.length > 0 && /*#__PURE__*/React.createElement("button", {
+    }), " ", glossaryText('glossary.send_vocab_packet', 'Send to Vocabulary Packet')), worksheetLanguages.length > 1 && /*#__PURE__*/React.createElement("label", {
+      className: "flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700"
+    }, glossaryText('glossary.worksheet_language', 'Worksheet language'), /*#__PURE__*/React.createElement("select", {
+      value: worksheetLanguage,
+      onChange: e => setWorksheetChoice({
+        resourceKey: activityResourceKey,
+        language: e.target.value
+      }),
+      className: "min-h-11 max-w-full rounded-lg border border-slate-400 bg-white px-3 font-normal focus-visible:ring-2 focus-visible:ring-indigo-600"
+    }, worksheetLanguages.map(language => /*#__PURE__*/React.createElement("option", {
+      key: language,
+      value: language
+    }, glossaryLanguageLabel(language))))), activityWords.length > 0 && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-testid": "glossary-download-worksheet",
       onClick: downloadGlossaryVocabWorksheet,

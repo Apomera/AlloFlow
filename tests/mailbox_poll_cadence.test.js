@@ -91,6 +91,29 @@ describe('_alloNextPollDelay: relaxations only ever slow the loop down', () => {
   });
 });
 
+it('shares the Apps Script read cooldown across recv and dget in the same class', async () => {
+  const readStart = anti.indexOf('function _alloMbReadDelay(');
+  const readEnd = anti.indexOf('\n}', readStart) + 2;
+  const callStart = anti.indexOf('async function _alloMailboxCall(');
+  const callEnd = anti.indexOf('async function _alloMailboxCallNow(', callStart);
+  const bridge = { url: 'https://example.test/exec', code: 'ABCDE', recvPending: 0, readCooldownUntil: 0 };
+  const server = vi.fn()
+    .mockRejectedValueOnce(Object.assign(new Error('rate-limited'), { retryAfterMs: 60000 }))
+    .mockResolvedValue({ ok: true });
+  const call = new Function('_alloMbBridgeState', '_alloMailboxCallNow',
+    anti.slice(readStart, readEnd) + '\n' + anti.slice(callStart, callEnd)
+    + '\nconst _alloMbAcquireSlot = async () => {}; const _alloMbReleaseSlot = () => {}; const _alloMbRecordCall = () => {};'
+    + '\nreturn _alloMailboxCall;')(bridge, server);
+  const now = vi.spyOn(Date, 'now').mockReturnValue(1000);
+  vi.spyOn(Math, 'random').mockReturnValue(0.5);
+  await expect(call(bridge.url, { a: 'recv', c: bridge.code })).rejects.toThrow('rate-limited');
+  await expect(call(bridge.url, { a: 'dget', c: bridge.code })).rejects.toMatchObject({ retryAfterMs: 60250 });
+  expect(server).toHaveBeenCalledTimes(1);
+  now.mockReturnValue(62000);
+  await expect(call(bridge.url, { a: 'dget', c: bridge.code })).resolves.toEqual({ ok: true });
+  expect(bridge.recvPending).toBe(0);
+});
+
 describe('three-copy sync', () => {
   it('ships the clamp in every copy of the shell', () => {
     const clamped = 'Math.max(baseMs, Math.min(baseMs * 1.6, 4000))';

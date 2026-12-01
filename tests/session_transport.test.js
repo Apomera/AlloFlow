@@ -23,6 +23,37 @@ beforeAll(() => {
 
 const TEACHER_ONLY = ['lesson-plan', 'udl-advice', 'persona-session'];
 
+it('coalesces rapid Mailbox follows and sends content only for an unpublished revision', async () => {
+  const begin = anti.indexOf('const _mbFollowResource = async (item) =>');
+  const end = anti.indexOf('const pushResourceToMailbox =', begin);
+  const queueStart = anti.indexOf('const enqueueLiveSessionResourcePublish =');
+  const queueEnd = anti.indexOf('const resolveRosterCodenamesToLiveUids =', queueStart);
+  const first = { id: 'first' };
+  const current = { id: 'current' };
+  const updated = { ...current, title: 'Updated edition' };
+  const push = vi.fn(async () => {});
+  const write = vi.fn(async () => {});
+  const deps = {
+    mbLive: { code: 'ABCDE' }, mbConfig: { url: 'https://example.test' },
+    activeSessionCode: 'ABCDE', activeSessionAppId: 'host', appId: 'host', db: {},
+    doc: () => ({ __alloMbRef: 'session', p: 's' }),
+    liveSessionCommandStateRef: { current: {
+      mbLive: { code: 'ABCDE' }, mbMode: 'sync', activeSessionAppId: 'host', activeSessionCode: 'ABCDE',
+      mailboxPublishedFingerprints: { current: JSON.stringify(current) },
+    } },
+    mbFollowRequestRef: { current: null }, mbFollowQueuesRef: { current: {} },
+    prepareMailboxResourceImages: async item => item, _alloQuickHash: text => text,
+    _mbPushOneResource: push, updateDoc: write, warnLog: vi.fn(), setTimeout: callback => queueMicrotask(callback),
+  };
+  const follow = new Function(...Object.keys(deps), anti.slice(queueStart, queueEnd) + anti.slice(begin, end) + '\nreturn _mbFollowResource;')(...Object.values(deps));
+  await expect(Promise.all([follow(first), follow(current)])).resolves.toEqual([false, true]);
+  expect(push).not.toHaveBeenCalled();
+  expect(write).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ __alloMbFollowFingerprint: JSON.stringify(current) }), { currentResourceId: current.id });
+  await expect(follow(updated)).resolves.toBe(true);
+  expect(push).toHaveBeenCalledExactlyOnceWith(updated, expect.objectContaining({ open: false, quiet: true }));
+  expect(push.mock.invocationCallOrder[0]).toBeLessThan(write.mock.invocationCallOrder[1]);
+});
+
 const activitySource = fs.readFileSync(path.join(ROOT, 'view_brainstorm_source.jsx'), 'utf8');
 const projectStudentActivityResource = new Function(activitySource.slice(activitySource.indexOf('function projectStudentActivityResource('), activitySource.indexOf('function ActivityStructuredEditor(')) + '\nreturn projectStudentActivityResource;')();
 function makeStudentRule({ module = true, projector = projectStudentActivityResource } = {}) {

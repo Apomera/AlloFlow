@@ -2500,6 +2500,48 @@ const _ODT_STYLES_XML = '<?xml version="1.0" encoding="UTF-8"?>\n' +
 // provide their own speech/braille/large-print rendering. (Synced read-aloud
 // audio is the separate EPUB3 Media Overlays export.) Builds the nested levelN
 // containers DTBook requires from the flat heading sequence.
+// DOCX table geometry: real column widths (twips) that sum to the text width, weighted by
+// text length, plus each cell's spanned width. Row spans are tracked like HTML (covered cells omitted).
+function _docxTableWidths(rows, total) {
+  const text = (c) => (c && Array.isArray(c.runs) ? c.runs.map((r) => (r && r.text) || '').join('') : '');
+  const placed = [];
+  let cols = 0;
+  const busy = [];
+  (rows || []).forEach((row, ri) => {
+    const at = [];
+    let col = 0;
+    (row.cells || []).forEach((c) => {
+      while (busy[ri] && busy[ri][col]) col++;
+      const span = Math.max(1, Number(c && c.colSpan) || 1), down = Math.max(1, Number(c && c.rowSpan) || 1);
+      for (let r = ri; r < ri + down; r++) { busy[r] = busy[r] || []; for (let k = col; k < col + span; k++) busy[r][k] = true; }
+      at.push({ col, span, len: text(c).length });
+      col += span;
+    });
+    cols = Math.max(cols, col, (busy[ri] || []).length);
+    placed.push(at);
+  });
+  cols = Math.max(1, cols);
+  const weight = new Array(cols).fill(4);
+  placed.forEach((at) => at.forEach((p) => { if (p.span === 1) weight[p.col] = Math.max(weight[p.col], Math.min(60, p.len)); }));
+  const min = 720;
+  let columns;
+  if (cols * min >= total) columns = new Array(cols).fill(Math.floor(total / cols));
+  else {
+    const spare = total - cols * min, sum = weight.reduce((a, b) => a + b, 0);
+    columns = weight.map((w) => min + Math.floor(spare * w / sum));
+  }
+  columns[cols - 1] += total - columns.reduce((a, b) => a + b, 0);
+  const byRow = new Map((rows || []).map((row, ri) => [row, placed[ri]]));
+  const cellWidth = (row, ci) => {
+    const p = (byRow.get(row) || [])[ci];
+    if (!p) return Math.floor(total / cols);
+    let w = 0;
+    for (let k = p.col; k < Math.min(cols, p.col + p.span); k++) w += columns[k];
+    return w || Math.floor(total / cols);
+  };
+  return { columns, cellWidth };
+}
+
 function _expDtbookRuns(runs) {
   return (runs || []).map((r) => {
     if (!r) return '';
@@ -3686,15 +3728,20 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
         }));
       }
     } else if (b.type === 'table' && b.rows.length) {
+      // Google Docs sizes columns from w:tblGrid, which the docx lib fills with tiny defaults when no
+      // columnWidths are given (Word autofits; Docs stacked one letter per line). Give real DXA widths.
+      const _tw = _docxTableWidths(b.rows, 9026);
       children.push(new d.Table({
         style: 'TableGrid',
-        width: { size: 100, type: d.WidthType.PERCENTAGE },
+        width: { size: 9026, type: d.WidthType.DXA },
+        columnWidths: _tw.columns,
         // RTL (#2): flip the table's visual column order for right-to-left documents.
         ...(_rtl ? { visuallyRightToLeft: true } : {}),
         rows: b.rows.map((row) => new d.TableRow({
           tableHeader: !!row.header,
           cantSplit: true,
-          children: row.cells.map((c) => new d.TableCell({
+          children: row.cells.map((c, ci) => new d.TableCell({
+            width: { size: _tw.cellWidth(row, ci), type: d.WidthType.DXA },
             // Merged cells (A5): columnSpan → OOXML gridSpan; rowSpan → vMerge chain.
             // The spec's HTML source omits covered cells, matching the docx lib contract.
             ...(c.colSpan > 1 ? { columnSpan: c.colSpan } : {}),

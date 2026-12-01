@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
@@ -19,6 +20,8 @@ let act;
 let SessionModal;
 let root;
 let host;
+let sanitizeSvgGraph;
+let makeQrSvg;
 
 const t = (key) => key;
 
@@ -33,6 +36,17 @@ beforeAll(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   loadAlloModule('view_session_modal_module.js');
   SessionModal = window.AlloModules.SessionModal.SessionModal;
+
+  const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
+  const policy = anti.slice(anti.indexOf('const _alloStaticSvgPolicy ='), anti.indexOf('const _ALLO_UNSAFE_TAGS ='));
+  sanitizeSvgGraph = new Function(policy + '\nreturn sanitizeSvgGraph;')();
+  const qrcode = require('../qrcode.js');
+  makeQrSvg = async (joinUrl, title) => {
+    const qr = qrcode(0, 'M');
+    qr.addData(joinUrl);
+    qr.make();
+    return qr.createSvgTag({ cellSize: 5, margin: 20, scalable: true, title });
+  };
 });
 
 afterEach(() => {
@@ -45,14 +59,18 @@ afterEach(() => {
   delete window._isCanvasEnv;
   delete window.__alloBuildShareUrl;
   delete window.__alloMakeQrSvg;
+  delete window.sanitizeSvgGraph;
   window.__alloFocusTrapStack = [];
 });
 
-async function renderModal({ isCanvasEnv, isMailboxSession = false, mailboxJoinUrl = '' }) {
+async function renderModal({
+  isCanvasEnv, isMailboxSession = false, mailboxJoinUrl = '',
+  generateQr = async () => '<svg role="img"></svg>',
+}) {
   window._isCanvasEnv = isCanvasEnv;
   window.__alloBuildShareUrl = (params) =>
     'https://alloflow-cdn.pages.dev/app/?allo_join=' + params.allo_join;
-  window.__alloMakeQrSvg = async () => '<svg role="img"></svg>';
+  window.__alloMakeQrSvg = generateQr;
 
   host = document.createElement('div');
   document.body.appendChild(host);
@@ -109,15 +127,39 @@ describe('Live session modal — Canvas-managed backend QR guard', () => {
     expect(disclosure.querySelector('input')?.value).toContain('allo_join=ABCDE');
   });
 
-  it('leaves a mailbox session QR alone on Canvas — it carries no Firebase dependency', async () => {
+  it('renders the generated Mailbox QR on Canvas in the modal and projection mode', async () => {
+    window.sanitizeSvgGraph = sanitizeSvgGraph;
     const text = await renderModal({
       isCanvasEnv: true,
       isMailboxSession: true,
       mailboxJoinUrl: 'https://alloflow-cdn.pages.dev/app/?allo_mb=abc',
+      generateQr: makeQrSvg,
     });
 
     expect(text).toContain('Class Mailbox QR join');
     expect(text).not.toContain(GUARD_HEADING);
+    expect(text).toContain('QR validated');
+    const qrSelector = '[aria-label="AlloFlow student join QR"] svg path';
+    const path = host.querySelector(qrSelector)?.getAttribute('d');
+    expect(path).toBeTruthy();
+
+    act(() => host.querySelector('[aria-label="Open projection mode"]').click());
+    expect(host.querySelector('[aria-label="Exit projection mode"]')).toBeTruthy();
+    expect(host.querySelector(qrSelector)?.getAttribute('d')).toBe(path);
+  });
+
+  it('rejects disallowed SVG markup even with the QR generator version attribute', async () => {
+    window.sanitizeSvgGraph = sanitizeSvgGraph;
+    const text = await renderModal({
+      isCanvasEnv: true,
+      isMailboxSession: true,
+      mailboxJoinUrl: 'https://alloflow-cdn.pages.dev/app/?allo_mb=abc',
+      generateQr: async () => '<svg version="1.1"><foreignObject></foreignObject></svg>',
+    });
+
+    expect(text).toContain('QR unavailable');
+    expect(host.querySelector('[aria-label="AlloFlow student join QR"]')).toBeNull();
+    expect(host.querySelector('button[data-session-copy="join"]')).toBeTruthy();
   });
 
   it('leaves the standard QR alone off Canvas, where the backend does accept students', async () => {

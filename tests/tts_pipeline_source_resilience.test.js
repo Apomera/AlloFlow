@@ -152,6 +152,24 @@ describe('provider-level multilingual TTS resilience', () => {
     };
   }
 
+  it('uses the selected Piper voice only for its language, including in Canvas', async () => {
+    const speak = vi.fn(async () => 'blob:offline-fr');
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    window._piperTTS = { supportsLanguage: code => ['fr', 'es'].includes(code), speak };
+    localStorage.setItem('alloflow_ai_config', JSON.stringify({ piperOutputLanguages: { fr: true } }));
+    try {
+      const state = { urlCache: new Map(), queue: Promise.resolve(), botQueue: Promise.resolve() };
+      const { callTTS } = makeSourceTts(state, language => ({ French: 'fr', Spanish: 'es', English: 'en' })[language]);
+      await expect(callTTS('Bonjour.', 'browser', 1, { language: 'French' })).resolves.toBe('blob:offline-fr');
+      await expect(callTTS('Hola.', 'browser', 1, { language: 'Spanish' })).rejects.toMatchObject({ code: 'BROWSER_TTS_REQUIRED' });
+      expect(speak).toHaveBeenCalledExactlyOnceWith('Bonjour.', 'fr', 1, expect.any(Object));
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      localStorage.removeItem('alloflow_ai_config');
+    }
+  });
+
   it('normalizes locale/dialect for cloud prompts and cache keys while keeping Piper on the base language', async () => {
     installObjectUrls('source');
     const fetchMock = vi.fn(async () => geminiAudioResponse());

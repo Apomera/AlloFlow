@@ -308,11 +308,11 @@ function HeaderBar(props) {
   const {
     APP_CONFIG,
     AnimatedNumber,
-    EDGE_TTS_VOICES,
+    EDGE_TTS_VOICES: edgeVoices,
     FONT_OPTIONS,
-    GEMINI_VOICES,
+    GEMINI_VOICES: geminiVoices,
     GlobalMuteButton,
-    KOKORO_VOICES,
+    KOKORO_VOICES: kokoroVoices,
     UiLanguageSelector,
     setConfirmDialog,
     _isCanvasEnv,
@@ -436,6 +436,9 @@ function HeaderBar(props) {
     voiceSpeed,
     voiceVolume
   } = props;
+  const KOKORO_VOICES = Array.isArray(kokoroVoices) ? kokoroVoices : [];
+  const GEMINI_VOICES = Array.isArray(geminiVoices) ? geminiVoices : [];
+  const EDGE_TTS_VOICES = Array.isArray(edgeVoices) ? edgeVoices : [];
   const homeBehaviorToolsAvailable = !!isTeacherMode && !!isParentMode && typeof setShowBehaviorLens === "function";
   const homeToolsText = (key, fallback) => {
     const value = t(key);
@@ -895,11 +898,13 @@ function HeaderBar(props) {
   }, [t]);
   const studentDeviceVoiceOnly = !isTeacherMode && hardAiBlocked;
   const canUseKokoroVoicePicker = kokoroCapability.ok && !studentDeviceVoiceOnly;
+  const openResourceLanguage = generatedContent?.termLanguage || generatedContent?.language || generatedContent?.config?.language;
   const voiceLanguages = React.useMemo(() => _hdrVoiceLanguages([
+    openResourceLanguage,
     leveledTextLanguage,
     currentUiLanguage || "English",
     ...Array.isArray(selectedLanguages) ? selectedLanguages : []
-  ], languageToTTSCode, win?.AlloModules?.ModuleScopeExtras?.getSpeechLangCode), [leveledTextLanguage, currentUiLanguage, selectedLanguages, languageToTTSCode, win]);
+  ], languageToTTSCode, win?.AlloModules?.ModuleScopeExtras?.getSpeechLangCode), [openResourceLanguage, leveledTextLanguage, currentUiLanguage, selectedLanguages, languageToTTSCode, win]);
   const hasEnglishVoiceLanguage = voiceLanguages.some(({ code }) => code === "en");
   const spokenPreviewLanguage = voiceLanguages[0] || { code: "en", label: "English", locale: "en-US" };
   let speechProvider = "auto";
@@ -959,6 +964,16 @@ function HeaderBar(props) {
     return piperLoaderRef.current;
   }, []);
   const [piperSavedByLang, setPiperSavedByLang] = React.useState({});
+  const [piperOutputLanguages, setPiperOutputLanguages] = React.useState(() => {
+    try {
+      const saved = _hdrSafeJsonObject(localStorage.getItem("alloflow_ai_config")).piperOutputLanguages;
+      return Object.fromEntries(Object.entries(saved || {}).filter(([code, chosen]) => _hdrPiperLanguageCodes.has(code) && typeof chosen === "boolean"));
+    } catch (_) {
+      return {};
+    }
+  });
+  const [piperPicker, setPiperPicker] = React.useState(null);
+  const piperSelectionRef = React.useRef(0);
   const [piperDownloadingLang, setPiperDownloadingLang] = React.useState("");
   const [piperDownloadPct, setPiperDownloadPct] = React.useState(0);
   const [piperRemovingLang, setPiperRemovingLang] = React.useState("");
@@ -977,6 +992,18 @@ function HeaderBar(props) {
     if (/iPad|iPhone|iPod|Macintosh/i.test(ua)) return "Apple tip: Install free Enhanced on-device voices in Settings \u2192 Accessibility \u2192 Spoken Content \u2192 Voices.";
     return "Privacy note: On-device voices are preferred automatically so spoken text stays local when available.";
   }, []);
+  const setPiperOutput = (code, enabled) => {
+    try {
+      const config = _hdrSafeJsonObject(localStorage.getItem("alloflow_ai_config"));
+      const next = { ...config.piperOutputLanguages, [code]: enabled };
+      localStorage.setItem("alloflow_ai_config", JSON.stringify({ ...config, piperOutputLanguages: next }));
+      setPiperOutputLanguages(next);
+      return true;
+    } catch (_) {
+      addToast(voiceText("audio_setting_save_failed", "Could not save this audio setting."), "error");
+      return false;
+    }
+  };
   React.useEffect(() => {
     if (!showVoiceSettings || !kokoroCapability.ok || !piperLanguages.length) return void 0;
     let live = true;
@@ -1009,6 +1036,7 @@ function HeaderBar(props) {
       if (ok) {
         setPiperSavedByLang((prev) => ({ ...prev, [langCode]: true }));
         addToast(t("header.piper_ready_toast", { lang: langLabel || langCode }) || `Offline ${langLabel || langCode} voice is ready and saved on this device.`, "success");
+        return true;
       } else {
         addToast(t("header.piper_download_failed_toast", { lang: langLabel || langCode }) || `Could not download the offline ${langLabel || langCode} voice. Cloud or device voices remain available.`, "error");
       }
@@ -1018,6 +1046,7 @@ function HeaderBar(props) {
       setPiperDownloadingLang("");
       setPiperDownloadPct(0);
     }
+    return false;
   };
   const removePiperLangDownload = async (langCode, langLabel) => {
     if (!langCode || langCode === "en" || piperRemovingLang) return;
@@ -1025,8 +1054,11 @@ function HeaderBar(props) {
     try {
       const piper = await loadPiper();
       const removed = await piper?.removeLanguage?.(langCode);
-      setPiperSavedByLang((prev) => ({ ...prev, [langCode]: false }));
-      if (removed) addToast(t("header.piper_removed_toast", { lang: langLabel || langCode }) || `Removed cached offline ${langLabel || langCode} voice from this device.`, "info");
+      if (removed) {
+        setPiperSavedByLang((prev) => ({ ...prev, [langCode]: false }));
+        if (piperOutputLanguages[langCode] === true) setPiperOutput(langCode, false);
+        addToast(t("header.piper_removed_toast", { lang: langLabel || langCode }) || `Removed cached offline ${langLabel || langCode} voice from this device.`, "info");
+      }
     } catch (_) {
       addToast(t("header.piper_remove_failed_toast", { lang: langLabel || langCode }) || `Could not remove the cached ${langLabel || langCode} voice.`, "error");
     } finally {
@@ -1179,11 +1211,40 @@ function HeaderBar(props) {
     return /* @__PURE__ */ React.createElement("optgroup", { label: "\u{1F3A4} " + label }, KOKORO_VOICES.map((v) => /* @__PURE__ */ React.createElement("option", { key: v.id, value: v.id }, v.label, !ready && hasEnglishVoiceLanguage ? " \u2B07" : "")));
   };
   const renderDeviceVoiceGroup = () => /* @__PURE__ */ React.createElement("optgroup", { label: "\u26A1 " + (t("header.voice_device_group") || "Device voice: starts instantly") }, /* @__PURE__ */ React.createElement("option", { value: "browser" }, t("header.voice_device_option") || "Device voice (instant, plainer sound)"));
-  const outputVoice = studentDeviceVoiceOnly ? studentVoiceValue : selectedVoice;
+  const piperVoiceOptions = kokoroCapability.ok && (window._piperTTS || window.__loadPiperTTS) ? piperLanguages.filter(({ code }) => !window._piperTTS?.supportsLanguage || window._piperTTS.supportsLanguage(code)) : [];
+  const piperVoiceLabel = ({ code, label }) => {
+    const model = window._piperTTS?.voiceMap?.[code]?.name?.match(/\(([^)]+)\)$/)?.[1];
+    return model ? label + " \xB7 " + model : label;
+  };
+  const piperIsSaved = (code) => !!(window._piperTTS?.isLanguageReady?.(code) || piperSavedByLang[code]);
+  const activePiperCode = piperPicker?.forLanguage === spokenPreviewLanguage.code ? piperPicker.code : spokenPreviewLanguage.code;
+  const activePiper = piperVoiceOptions.find(({ code }) => code === activePiperCode && (piperOutputLanguages[code] ?? (preferOfflineNonEnglish && piperIsSaved(code))));
+  const readingPiperLabel = piperVoiceOptions.find(({ code }) => code === spokenPreviewLanguage.code && speechProvider !== "off" && speechProvider !== "browser" && (piperOutputLanguages[code] ?? (preferOfflineNonEnglish && piperIsSaved(code))))?.label;
+  const outputVoice = studentDeviceVoiceOnly ? studentVoiceValue : activePiper ? "piper:" + activePiper.code : selectedVoice;
+  const chooseOutputVoice = async (voice) => {
+    if (voice === "__kokoro_unavailable") return;
+    const request = ++piperSelectionRef.current;
+    const piper = piperVoiceOptions.find(({ code }) => voice === "piper:" + code);
+    if (piper) {
+      const api = await loadPiper();
+      if (!api || piperSelectionRef.current !== request) return;
+      const saved = piperIsSaved(piper.code) || api.isLanguageReady?.(piper.code) || await api.isLanguageStored?.(piper.code);
+      if (piperSelectionRef.current !== request) return;
+      if ((saved || await startPiperLangDownload(piper.code, piper.label)) && piperSelectionRef.current === request && setPiperOutput(piper.code, true)) {
+        setPiperSavedByLang((prev) => ({ ...prev, [piper.code]: true }));
+        setPiperPicker({ code: piper.code, forLanguage: spokenPreviewLanguage.code });
+      }
+      return;
+    }
+    if (activePiper) setPiperOutput(activePiper.code, false);
+    setPiperPicker(null);
+    setSelectedVoice(voice);
+    if (KOKORO_VOICES.some((v) => v.id === voice)) startKokoroVoiceDownload();
+  };
   const kokoroChoice = KOKORO_VOICES.find((voice) => voice.id === outputVoice);
   const geminiChoice = GEMINI_VOICES.find((voice) => voice.id === outputVoice);
   const edgeChoice = isLocalVoiceMode && !_isCanvasEnv ? EDGE_TTS_VOICES.find((voice) => voice.id === outputVoice) : null;
-  const previewChoice = outputVoice === "browser" ? { source: "browser", sourceLabel: voiceText("voice_browser_group", "Browser / device"), language: spokenPreviewLanguage } : kokoroChoice ? { source: "kokoro", sourceLabel: "Kokoro", label: kokoroChoice.label, language: { code: "en", label: "English", locale: "en-US" }, unavailable: !window._kokoroTTS?.ready && !kokoroSavedOnDevice } : edgeChoice && !hardAiBlocked ? { source: "edge", sourceLabel: "Edge TTS", label: edgeChoice.label, language: { code: /^[a-z]{2}$/.test(outputVoice) ? outputVoice : "en", label: /^[a-z]{2}$/.test(outputVoice) ? outputVoice : "English" } } : geminiChoice && !hardAiBlocked && (!isLocalVoiceMode || _isCanvasEnv) ? { source: "gemini", sourceLabel: "Gemini", label: geminiChoice.label || outputVoice, language: spokenPreviewLanguage } : null;
+  const previewChoice = activePiper ? { source: "piper", sourceLabel: "Piper", label: piperVoiceLabel(activePiper), language: activePiper, voice: activePiper.code, unavailable: !piperIsSaved(activePiper.code) } : outputVoice === "browser" ? { source: "browser", sourceLabel: voiceText("voice_browser_group", "Browser / device"), language: spokenPreviewLanguage } : kokoroChoice ? { source: "kokoro", sourceLabel: "Kokoro", label: kokoroChoice.label, language: { code: "en", label: "English", locale: "en-US" }, unavailable: !window._kokoroTTS?.ready && !kokoroSavedOnDevice } : edgeChoice && !hardAiBlocked ? { source: "edge", sourceLabel: "Edge TTS", label: edgeChoice.label, language: { code: /^[a-z]{2}$/.test(outputVoice) ? outputVoice : "en", label: /^[a-z]{2}$/.test(outputVoice) ? outputVoice : "English" } } : geminiChoice && !hardAiBlocked && (!isLocalVoiceMode || _isCanvasEnv) ? { source: "gemini", sourceLabel: "Gemini", label: geminiChoice.label || outputVoice, language: spokenPreviewLanguage } : null;
   const renderVoicePreviewButton = (source, voice, label, language, unavailable = false) => /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -1540,7 +1601,7 @@ function HeaderBar(props) {
         return false;
       }
     })();
-    const ttsInfo = isKokoro ? { name: t("header.engine_kokoro_name") || "Kokoro", mode: "local", label: kokoroDownloading ? t("header.engine_kokoro_loading") || "Kokoro (local, loading\u2026)" : t("header.engine_kokoro_local") || "Kokoro (local)" } : geminiTtsUsable ? { name: t("header.engine_gemini_tts") || "Gemini TTS", mode: "cloud", label: t("header.engine_gemini_tts_cloud") || "Gemini TTS (cloud)" } : isEdgeVoice ? { name: t("header.engine_edge_tts") || "Edge TTS", mode: "cloud", label: t("header.engine_edge_tts_cloud") || "Edge TTS (cloud)" } : browserVoiceOnline ? { name: t("header.engine_browser_speech") || "Browser Speech", mode: "cloud", label: t("header.engine_browser_voice_online") || "Browser voice (online)" } : { name: t("header.engine_browser_speech") || "Browser Speech", mode: "local", label: t("header.engine_browser_speech_local") || "Browser Speech (local)" };
+    const ttsInfo = readingPiperLabel ? { name: "Piper", mode: "local", label: "Piper \xB7 " + readingPiperLabel } : isKokoro ? { name: t("header.engine_kokoro_name") || "Kokoro", mode: "local", label: kokoroDownloading ? t("header.engine_kokoro_loading") || "Kokoro (local, loading\u2026)" : t("header.engine_kokoro_local") || "Kokoro (local)" } : geminiTtsUsable ? { name: t("header.engine_gemini_tts") || "Gemini TTS", mode: "cloud", label: t("header.engine_gemini_tts_cloud") || "Gemini TTS (cloud)" } : isEdgeVoice ? { name: t("header.engine_edge_tts") || "Edge TTS", mode: "cloud", label: t("header.engine_edge_tts_cloud") || "Edge TTS (cloud)" } : browserVoiceOnline ? { name: t("header.engine_browser_speech") || "Browser Speech", mode: "cloud", label: t("header.engine_browser_voice_online") || "Browser voice (online)" } : { name: t("header.engine_browser_speech") || "Browser Speech", mode: "local", label: t("header.engine_browser_speech_local") || "Browser Speech (local)" };
     const sttLocalOnly = !!(win && (win.__alloLocalSpeechOnly === true || win.__alloLocalSRShim === true));
     const sttMap = {
       whisper: { name: t("header.engine_whisper_name") || "Whisper", mode: "local", label: t("header.engine_whisper_local") || "Whisper (local)" },
@@ -1588,7 +1649,7 @@ function HeaderBar(props) {
     }
     const anyCloud = [aiInfo, ttsInfo, sttInfo, imgInfo].some((info) => info && info.mode === "cloud");
     return { ai: aiInfo, tts: ttsInfo, stt: sttInfo, img: imgInfo, anyCloud };
-  }, [ai, selectedVoice, voiceInputEngine, kokoroDownloading, kokoroSavedOnDevice, KOKORO_VOICES, GEMINI_VOICES, EDGE_TTS_VOICES, engineStatusRev, showEngineStatus]);
+  }, [ai, selectedVoice, voiceInputEngine, kokoroDownloading, kokoroSavedOnDevice, KOKORO_VOICES, GEMINI_VOICES, EDGE_TTS_VOICES, engineStatusRev, showEngineStatus, readingPiperLabel]);
   const renderEngineStatus = (opts) => {
     const inToolbar = !!(opts && opts.inToolbar);
     const s = engineSummary;
@@ -1848,6 +1909,20 @@ function HeaderBar(props) {
           @media (max-width: 639px) {
             .allo-premium-appbar { flex-wrap: wrap; align-content: center; column-gap: .5rem; row-gap: .375rem; padding-block: .25rem; }
             .allo-premium-appbar-brand { display: contents; }
+            .allo-premium-appbar .allo-compact-brand-mark,
+            .allo-premium-appbar [data-header-engine-status],
+            .allo-premium-compact-nav > :not([data-help-key="header_dashboard"]),
+            .allo-premium-compact-cluster [data-compact-view-toggle],
+            .allo-premium-compact-cluster [data-help-key="header_rerun_wizard"],
+            .allo-premium-compact-cluster .allo-compact-secondary,
+            .allo-premium-compact-cluster [data-live-lamp],
+            .allo-premium-compact-cluster .allo-compact-desktop-label { display: none; }
+            .allo-premium-compact-cluster { width: 100%; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; justify-content: stretch; }
+            .allo-premium-compact-cluster > :last-child { grid-column: 3; }
+            .allo-premium-compact-cluster > :nth-child(2):not(:last-child) { justify-self: center; min-width: 0; max-width: 100%; }
+            .allo-premium-compact-cluster button { padding-inline: .5rem; min-width: 44px; line-height: 1.15; }
+            .allo-premium-compact-cluster button span { overflow-wrap: anywhere; }
+            .allo-premium-compact-cluster .allo-compact-phone-label { display: inline; }
             .allo-premium-brand-name { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
             .allo-premium-context-block { order: 99; flex: 0 0 100%; width: 100%; max-width: none; }
             /* Phones: the open resource already names the view, so the role/view line stays for screen readers only; the privacy reminder stays visible. */
@@ -1894,7 +1969,7 @@ function HeaderBar(props) {
               scroll-behavior: auto !important;
             }
           }
-        `), /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-[1600px] mx-auto relative" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "allo-premium-appbar flex items-center gap-2 sm:gap-3 min-w-0" : "allo-expanded-shell" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "allo-premium-appbar-brand" : "allo-expanded-brand-bar" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "contents" : "allo-expanded-brand-copy" }, /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 shrink-0 items-center gap-3" }, /* @__PURE__ */ React.createElement("h1", { className: `${headerCollapsed ? "text-xl md:text-2xl" : "text-2xl md:text-3xl"} font-black tracking-tight flex min-w-0 shrink-0 items-center gap-3 ${theme === "contrast" ? "text-yellow-400" : "text-white drop-shadow-sm"}` }, /* @__PURE__ */ React.createElement("span", { className: `inline-flex items-center justify-center ${theme === "contrast" ? "" : `${headerCollapsed ? "p-1 rounded-xl" : "p-1.5 rounded-2xl"} bg-gradient-to-br from-amber-400/20 to-orange-500/20 border border-amber-200/30`}`, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Layers, { className: headerCollapsed ? "w-7 h-7" : "w-8 h-8", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: `allo-premium-brand-name ${theme === "contrast" ? "" : "bg-gradient-to-r from-amber-300 via-orange-300 to-orange-400 bg-clip-text text-transparent"}` }, t("header.app_name"))), !headerCollapsed && /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: `hidden 2xl:flex items-center gap-1 ml-1 p-1 rounded-full border backdrop-blur-md shadow-sm select-none pointer-events-none ${theme === "contrast" ? "border-yellow-400 bg-black" : "bg-white/10 border-white/20"}` }, /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-green-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.equitable"))), /* @__PURE__ */ React.createElement("div", { className: `w-px h-3 ${theme === "contrast" ? "bg-yellow-400" : "bg-white/10"}` }), /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-teal-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.accessible"))), /* @__PURE__ */ React.createElement("div", { className: `w-px h-3 ${theme === "contrast" ? "bg-yellow-400" : "bg-white/10"}` }), /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-purple-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.scaffolded"))))), !headerCollapsed && /* @__PURE__ */ React.createElement("p", { className: `allo-expanded-tagline font-medium italic opacity-90 ${theme === "contrast" ? "text-yellow-400" : "text-indigo-100"}` }, t("header.tagline")), headerCollapsed ? /* @__PURE__ */ React.createElement("div", { className: "allo-premium-context-block flex flex-col justify-center leading-tight" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: `allo-premium-context-line text-[11px] font-black uppercase tracking-[.14em] ${theme === "contrast" ? "text-yellow-400" : "text-indigo-100"}` }, compactRoleLabel, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " / ", compactContextLabel)), renderEngineStatus()), /* @__PURE__ */ React.createElement("span", { className: `allo-premium-pii-row mt-1 flex min-w-0 items-start gap-1 text-xs font-medium ${theme === "contrast" ? "text-red-400" : "text-orange-100"}`, title: piiWarningText }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 11, className: "mt-px shrink-0", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "allo-premium-pii-text" }, piiWarningText))) : /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 mt-2" }, /* @__PURE__ */ React.createElement("span", { className: "allo-expanded-pii-chip" }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 11, "aria-hidden": "true" }), " ", piiWarningText), /* @__PURE__ */ React.createElement("span", { className: "allo-expanded-rights-chip" }, t("header.rights")))), !headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-brand-actions" }, /* @__PURE__ */ React.createElement(
+        `), /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-[1600px] mx-auto relative" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "allo-premium-appbar flex items-center gap-2 sm:gap-3 min-w-0" : "allo-expanded-shell" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "allo-premium-appbar-brand" : "allo-expanded-brand-bar" }, /* @__PURE__ */ React.createElement("div", { className: headerCollapsed ? "contents" : "allo-expanded-brand-copy" }, /* @__PURE__ */ React.createElement("div", { className: `${headerCollapsed ? "allo-compact-brand-mark " : ""}flex min-w-0 shrink-0 items-center gap-3` }, /* @__PURE__ */ React.createElement("h1", { className: `${headerCollapsed ? "text-xl md:text-2xl" : "text-2xl md:text-3xl"} font-black tracking-tight flex min-w-0 shrink-0 items-center gap-3 ${theme === "contrast" ? "text-yellow-400" : "text-white drop-shadow-sm"}` }, /* @__PURE__ */ React.createElement("span", { className: `inline-flex items-center justify-center ${theme === "contrast" ? "" : `${headerCollapsed ? "p-1 rounded-xl" : "p-1.5 rounded-2xl"} bg-gradient-to-br from-amber-400/20 to-orange-500/20 border border-amber-200/30`}`, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Layers, { className: headerCollapsed ? "w-7 h-7" : "w-8 h-8", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: `allo-premium-brand-name ${theme === "contrast" ? "" : "bg-gradient-to-r from-amber-300 via-orange-300 to-orange-400 bg-clip-text text-transparent"}` }, t("header.app_name"))), !headerCollapsed && /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: `hidden 2xl:flex items-center gap-1 ml-1 p-1 rounded-full border backdrop-blur-md shadow-sm select-none pointer-events-none ${theme === "contrast" ? "border-yellow-400 bg-black" : "bg-white/10 border-white/20"}` }, /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-green-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.equitable"))), /* @__PURE__ */ React.createElement("div", { className: `w-px h-3 ${theme === "contrast" ? "bg-yellow-400" : "bg-white/10"}` }), /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-teal-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.accessible"))), /* @__PURE__ */ React.createElement("div", { className: `w-px h-3 ${theme === "contrast" ? "bg-yellow-400" : "bg-white/10"}` }), /* @__PURE__ */ React.createElement("div", { className: `px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === "contrast" ? "text-yellow-400" : "text-purple-200"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "fill-current opacity-60", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-widest opacity-90" }, t("header.scaffolded"))))), !headerCollapsed && /* @__PURE__ */ React.createElement("p", { className: `allo-expanded-tagline font-medium italic opacity-90 ${theme === "contrast" ? "text-yellow-400" : "text-indigo-100"}` }, t("header.tagline")), headerCollapsed ? /* @__PURE__ */ React.createElement("div", { className: "allo-premium-context-block flex flex-col justify-center leading-tight" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: `allo-premium-context-line text-[11px] font-black uppercase tracking-[.14em] ${theme === "contrast" ? "text-yellow-400" : "text-indigo-100"}` }, compactRoleLabel, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " / ", compactContextLabel)), renderEngineStatus()), /* @__PURE__ */ React.createElement("span", { className: `allo-premium-pii-row mt-1 flex min-w-0 items-start gap-1 text-xs font-medium ${theme === "contrast" ? "text-red-400" : "text-orange-100"}`, title: piiWarningText }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 11, className: "mt-px shrink-0", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "allo-premium-pii-text" }, piiWarningText))) : /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 mt-2" }, /* @__PURE__ */ React.createElement("span", { className: "allo-expanded-pii-chip" }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 11, "aria-hidden": "true" }), " ", piiWarningText), /* @__PURE__ */ React.createElement("span", { className: "allo-expanded-rights-chip" }, t("header.rights")))), !headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-brand-actions" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2036,10 +2111,11 @@ function HeaderBar(props) {
       "aria-current": activeView === "dashboard" ? "page" : void 0,
       className: `inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 transition-colors motion-reduce:transition-none ${activeView === "dashboard" ? "bg-white text-indigo-900 shadow-lg" : "text-white/85 hover:bg-white/10 hover:text-white"}`,
       title: dashboardNavLabel,
-      "aria-label": dashboardNavLabel
+      "aria-label": homeToolsText("common.home", "Home") + " \xB7 " + dashboardNavLabel
     },
     /* @__PURE__ */ React.createElement(Layout, { size: 18, "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label text-xs font-bold" }, dashboardNavLabel)
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label text-xs font-bold" }, dashboardNavLabel),
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-phone-label hidden text-xs font-bold" }, homeToolsText("common.home", "Home"))
   ), setShowLearningHub && /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -2111,7 +2187,8 @@ function HeaderBar(props) {
     },
     /* @__PURE__ */ React.createElement("span", { "data-live-lamp": activeSessionCode ? "on" : "off", "aria-hidden": "true", className: `h-2.5 w-2.5 shrink-0 rounded-full ${activeSessionCode ? "bg-white animate-pulse motion-reduce:animate-none" : "border-2 border-white/80"}` }),
     /* @__PURE__ */ React.createElement(Wifi, { size: 16, "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("span", { className: "hidden xl:inline" }, activeSessionCode ? t("header.live_session_code", { code: activeSessionCode }) || `Live: ${activeSessionCode}` : t("session.start"))
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-desktop-label hidden xl:inline" }, activeSessionCode ? t("header.live_session_code", { code: activeSessionCode }) || `Live: ${activeSessionCode}` : t("session.start")),
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-phone-label hidden" }, activeSessionCode ? homeToolsText("header.live_session_title", "Live session") : t("session.start"))
   ), !isTeacherMode && !activeSessionCode && /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -2184,7 +2261,7 @@ function HeaderBar(props) {
     },
     /* @__PURE__ */ React.createElement(Sparkles, { size: 16, "aria-hidden": "true" }),
     /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label max-w-[10rem] truncate" }, t("toolbar.start_setup") || "Start & setup")
-  ), /* @__PURE__ */ React.createElement("div", { className: "flex max-w-full flex-wrap md:flex-nowrap items-center justify-end gap-1.5 sm:gap-2" }, headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "relative shrink-0" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { className: "flex max-w-full flex-wrap md:flex-nowrap items-center justify-end gap-1.5 sm:gap-2" }, headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "allo-compact-secondary relative shrink-0" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2213,7 +2290,7 @@ function HeaderBar(props) {
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "absolute -top-2 right-4 w-4 h-4 bg-indigo-700 rotate-45 border-l-2 border-t-2 border-indigo-400" }),
     /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4A1}"), " ", t("header.click_for_help") || "Click", " ", /* @__PURE__ */ React.createElement("strong", null, "?"), " ", t("header.anytime_for_help") || "anytime for help!", /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " \u2014 " + (t("common.dismiss") || "Dismiss help tip")))
-  )), guidedResumeChip, /* @__PURE__ */ React.createElement(
+  )), guidedResumeChip && /* @__PURE__ */ React.createElement("div", { className: "allo-compact-secondary" }, guidedResumeChip), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2223,7 +2300,8 @@ function HeaderBar(props) {
       "aria-expanded": !headerCollapsed,
       className: "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
     },
-    /* @__PURE__ */ React.createElement("span", null, t("header.more_settings") || "Settings & more"),
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-desktop-label" }, t("header.more_settings") || "Settings & more"),
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-phone-label hidden" }, homeToolsText("common.more", "More")),
     /* @__PURE__ */ React.createElement(ChevronDown, { size: 14, "aria-hidden": "true" })
   ))), !headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-stretch allo-expanded-deck w-full min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-utility-strip w-full flex items-center gap-2 flex-wrap justify-start sm:justify-end relative z-20 min-w-0" }, /* @__PURE__ */ React.createElement("div", { id: "tour-header-settings", className: `relative z-[60] w-full sm:w-auto flex flex-wrap items-center justify-start gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === "contrast" ? "border border-yellow-400 bg-black p-1" : ""}` }, /* @__PURE__ */ React.createElement(
     GlobalMuteButton,
@@ -2985,12 +3063,9 @@ function HeaderBar(props) {
       "select",
       {
         id: "header-spoken-output-voice",
-        value: studentDeviceVoiceOnly ? studentVoiceValue : selectedVoice,
+        value: outputVoice,
         onChange: (e) => {
-          const voice = e.target.value;
-          if (voice === "__kokoro_unavailable") return;
-          setSelectedVoice(voice);
-          if (KOKORO_VOICES.some((v) => v.id === voice)) startKokoroVoiceDownload();
+          chooseOutputVoice(e.target.value).catch(() => addToast(voiceText("audio_setting_save_failed", "Could not save this audio setting."), "error"));
         },
         "data-help-key": "header_settings_voice_select",
         className: `w-full text-xs p-2 rounded-lg border ${_skin.field} focus:ring-2 focus:ring-indigo-500 outline-none`
@@ -2999,10 +3074,20 @@ function HeaderBar(props) {
         /* Every other surface — the hosted web app, which is what a
            phone loads. This branch used to be cloud voices only. */
         /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("optgroup", { label: "\u2728 " + (t("header.voice_cloud_group") || "Cloud voice (Gemini): most natural, needs the internet") }, GEMINI_VOICES.map((v) => /* @__PURE__ */ React.createElement("option", { key: v.id, value: v.id }, v.label))), renderKokoroVoiceGroup(), renderDeviceVoiceGroup())
-      )
+      ),
+      piperVoiceOptions.length > 0 && /* @__PURE__ */ React.createElement("optgroup", { label: voiceText("voice_piper_group", "Piper \xB7 offline voices") }, piperVoiceOptions.map((language) => /* @__PURE__ */ React.createElement(
+        "option",
+        {
+          key: language.code,
+          value: "piper:" + language.code,
+          disabled: !!(piperDownloadingLang || piperRemovingLang)
+        },
+        piperVoiceLabel(language),
+        piperIsSaved(language.code) ? "" : " \u21E9"
+      )))
     ), previewChoice && /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex flex-wrap items-center justify-between gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: `text-xs font-semibold ${_skin.label}` }, previewChoice.sourceLabel), renderVoicePreviewButton(
       previewChoice.source,
-      outputVoice,
+      previewChoice.voice || outputVoice,
       previewChoice.label ? previewChoice.sourceLabel + " \xB7 " + previewChoice.label : previewChoice.sourceLabel + " \xB7 " + previewChoice.language.label,
       previewChoice.language,
       previewChoice.unavailable
@@ -3034,7 +3119,7 @@ function HeaderBar(props) {
         },
         "aria-label": t("header.browser_tts_fallback_aria") || "Use browser voice as fallback when Gemini TTS refuses or fails"
       }
-    ), /* @__PURE__ */ React.createElement("span", { className: "text-xs leading-tight" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold block" }, t("header.browser_tts_fallback_label") || "Browser-voice fallback"), /* @__PURE__ */ React.createElement("span", { className: "opacity-80" }, t("header.browser_tts_fallback_desc") || "Read refused/failed sentences with the system voice instead of skipping.")))), piperLanguages.length > 0 && kokoroCapability.ok && (window._piperTTS || window.__loadPiperTTS) && /* @__PURE__ */ React.createElement("section", { className: `mt-2 p-2 rounded-lg border ${_skin.note}`, "aria-labelledby": "header-piper-voices" }, /* @__PURE__ */ React.createElement("h3", { id: "header-piper-voices", className: `text-xs font-bold ${_skin.noteHead}` }, voiceText("voice_piper_group", "Piper \xB7 offline voices")), /* @__PURE__ */ React.createElement("ul", { className: "divide-y divide-current/10" }, piperLanguages.map((language) => {
+    ), /* @__PURE__ */ React.createElement("span", { className: "text-xs leading-tight" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold block" }, t("header.browser_tts_fallback_label") || "Browser-voice fallback"), /* @__PURE__ */ React.createElement("span", { className: "opacity-80" }, t("header.browser_tts_fallback_desc") || "Read refused/failed sentences with the system voice instead of skipping.")))), piperLanguages.length > 0 && kokoroCapability.ok && (window._piperTTS || window.__loadPiperTTS) && /* @__PURE__ */ React.createElement("details", { className: `mt-2 p-2 rounded-lg border ${_skin.note}`, open: piperDownloadingLang ? true : void 0 }, /* @__PURE__ */ React.createElement("summary", { className: `cursor-pointer text-xs font-bold ${_skin.noteHead}` }, voiceText("voice_manage_piper", "Manage Piper downloads")), /* @__PURE__ */ React.createElement("ul", { className: "divide-y divide-current/10" }, piperLanguages.map((language) => {
       const { code, label } = language;
       const piper = window._piperTTS;
       if (piper?.supportsLanguage && !piper.supportsLanguage(code)) return null;

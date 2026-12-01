@@ -207,6 +207,7 @@ const _pkReadTtsConfig = () => {
         const config = JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}');
         return {
             provider: String(config.ttsProvider || '').trim().toLowerCase(),
+            piperOutputLanguages: config.piperOutputLanguages,
             // Default ON (2026-09-02): a refused or failed sentence is read by the
             // device voice unless the teacher has explicitly unticked the header
             // checkbox, which stores `browserTtsFallback: false`. A student with
@@ -831,11 +832,14 @@ const playSequence = async (index, sentences, sessionId, mode = 'standard', voic
               ? resolveAdventureTtsLanguage(adventureLanguageMode, currentUnit, selectedLanguages)
               : readAloudUnitLanguage(currentUnit, fallbackTtsLanguage);
           const personaTtsSpeed = mode === 'persona' ? resolvePersonaTtsSpeed(voiceSpeed) : 1;
-          const synthesisIdentity = `${personaTtsSpeed}\u241f${segmentLanguage}`;
+           const ttsConfig = _pkReadTtsConfig();
+           const piperCode = _pkBrowserLanguageTag(segmentLanguage).toLowerCase().split('-')[0];
+           const piperSelected = ttsConfig.piperOutputLanguages?.[piperCode] === true;
+           const synthesisIdentity = `${personaTtsSpeed}\u241f${segmentLanguage}${piperSelected ? '\u241fpiper' : ''}`;
           const segmentOccurrence = readAloudUnitOccurrence(currentUnit, 0);
           const segmentIdentity = currentUnit && typeof currentUnit === 'object' ? currentUnit.identity : null;
           const segmentProfile = {
-              voice: currentVoice,
+               voice: piperSelected ? 'piper:' + piperCode : currentVoice,
               speed: personaTtsSpeed,
               synthesisRate: personaTtsSpeed,
               language: segmentLanguage,
@@ -846,8 +850,7 @@ const playSequence = async (index, sentences, sessionId, mode = 'standard', voic
           const bufferKey = sequenceBufferKey(index, currentVoice, textToSpeak, synthesisIdentity);
           let audioStoreSentence = textToSpeak;
           let usingStoredReadAloud = false;
-          const ttsConfig = _pkReadTtsConfig();
-          const storedReadAloud = (ttsConfig.provider !== 'off' && ttsConfig.provider !== 'browser' && shouldUseReadAloudStore(contentId, mode))
+           const storedReadAloud = (!piperSelected && ttsConfig.provider !== 'off' && ttsConfig.provider !== 'browser' && shouldUseReadAloudStore(contentId, mode))
               ? getStoredReadAloudUrl(readAloudUnitText(currentUnit), audioStoreSentence, currentVoice, {
                   occurrence: segmentOccurrence,
                   identity: segmentIdentity,
@@ -878,7 +881,7 @@ const playSequence = async (index, sentences, sessionId, mode = 'standard', voic
               if (playbackSessionRef.current !== sessionId) return;
               playSequence(index + 1, sentences, sessionId, mode, voiceMap, nextSpeaker, null, 0, speakerName, deps, contentId);
           };
-          const selectedKokoro = _kokoroVoicePrefix.test(String(currentVoice || ''));
+           const selectedKokoro = _pkIsEnglishTtsLanguage(segmentLanguage) && _kokoroVoicePrefix.test(String(currentVoice || ''));
           const reportKokoroUnavailable = () => {
               const message = 'The selected Kokoro voice could not read this sentence. Check the voice download or choose another voice, then try again.';
               if (typeof addToast === 'function') addToast(message, 'warning');
@@ -1193,16 +1196,18 @@ const playSequence = async (index, sentences, sessionId, mode = 'standard', voic
                   _pkTrace('pk:preload-skip-empty', { idx: targetIdx, mode, contentId: _pkTraceId(contentId) });
                   continue;
               }
-              const targetSynthesisIdentity = `${personaTtsSpeed}\u241f${targetLanguage}`;
+               const targetPiperCode = _pkBrowserLanguageTag(targetLanguage).toLowerCase().split('-')[0];
+               const targetPiperSelected = ttsConfig.piperOutputLanguages?.[targetPiperCode] === true;
+               const targetSynthesisIdentity = `${personaTtsSpeed}\u241f${targetLanguage}${targetPiperSelected ? '\u241fpiper' : ''}`;
               const targetProfile = {
-                  voice: targetVoice,
+                   voice: targetPiperSelected ? 'piper:' + targetPiperCode : targetVoice,
                   speed: personaTtsSpeed,
                   synthesisRate: personaTtsSpeed,
                   language: targetLanguage,
                   voiceResolverVersion: 2,
               };
               const nextBufferKey = sequenceBufferKey(targetIdx, targetVoice, textToPreload, targetSynthesisIdentity);
-              const storedPreload = isReadAloudStorePlayback
+               const storedPreload = isReadAloudStorePlayback && !targetPiperSelected
                   ? getStoredReadAloudUrl(readAloudUnitText(targetUnit), textToPreload, targetVoice, {
                       occurrence: targetOccurrence,
                       identity: targetIdentity,
@@ -1237,7 +1242,7 @@ const playSequence = async (index, sentences, sessionId, mode = 'standard', voic
                       language: targetLanguage,
                       priority: 'normal',
                       reason: 'read-aloud-preload',
-                      allowProviderFallback: !_kokoroVoicePrefix.test(String(targetVoice || '')),
+                       allowProviderFallback: !(_pkIsEnglishTtsLanguage(targetLanguage) && _kokoroVoicePrefix.test(String(targetVoice || ''))),
                       signal: sessionSignal,
                       maxRetries: 0,
                       kokoroLock,
@@ -1715,7 +1720,7 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
         const savedPersonaTarget = [translationMessage?.translationTarget, translationMessage?.translationLanguage]
             .find(value => typeof value === 'string' && value.trim() && !/^(auto|off)$/i.test(value.trim()));
         const ttsLanguage = speechLanguageOverride || (personaTranslationMatch ? (savedPersonaTarget?.trim() || 'English') : directSpeechLanguage);
-        const directKokoro = _kokoroVoicePrefix.test(String(selectedVoice || ''));
+         const directKokoro = _pkIsEnglishTtsLanguage(ttsLanguage) && _kokoroVoicePrefix.test(String(selectedVoice || ''));
         const speakDirectViaBrowser = reason => {
             if (directKokoro && handleSpeakTtsConfig.provider !== 'browser') return false;
             if (!directIsCurrent() || handleSpeakTtsConfig.provider === 'off') return false;
