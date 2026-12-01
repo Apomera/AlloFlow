@@ -3815,12 +3815,18 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
      * @param {string} [opts.language] - Language hint for TTS tiering
      * @returns {Promise<string|null>} Audio URL or null
      */
-    async textToSpeech(text, { voice = 'Puck', speed = 1, language = null, locale = null, dialect = null, signal = null, force = false } = {}) {
+    async textToSpeech(text, { voice = 'Puck', speed = 1, language = null, locale = null, dialect = null, signal = null, force = false, edgeOnly = false } = {}) {
         const speechProfile = this._normalizeTtsSpeechProfile(language, locale, dialect);
         const forceRefresh = force === true;
         if (!text) return null;
         const _ttsOvr = this._ttsProvider || null;
         if (_ttsOvr === 'off') return null;
+        if (edgeOnly === true) {
+            const localMode = _ttsOvr === 'local' || (!_ttsOvr && ['ollama', 'localai', 'lmstudio'].includes(this.backend));
+            const knownVoice = window.AlloModules?.VoiceConfig?.EDGE_TTS_VOICES?.some(entry => entry.id === voice);
+            if (!localMode || !knownVoice || this.isCanvasEnv || _isStudentOrQrAiBlocked('media')) return null;
+            return this._openaiTTS(text, voice, speed, speechProfile, signal, forceRefresh, true);
+        }
 
         // Canvas mode: always use browser speechSynthesis
         if (this.isCanvasEnv) {
@@ -4118,16 +4124,16 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
         });
     }
 
-    async _openaiTTS(text, voice, speed, speechProfile, signal = null, forceRefresh = false) {
+    async _openaiTTS(text, voice, speed, speechProfile, signal = null, forceRefresh = false, edgeOnly = false) {
         // TTS tiering: Kokoro (high quality) → Edge TTS (wide language) → browser fallback
-        const ttsEndpoints = [
-            'http://localhost:8880/v1/audio/speech',  // Kokoro (high quality, 8 langs)
+        const edgeEndpoints = [
             'http://localhost:5001/v1/audio/speech',  // Edge TTS (28 neural voices, 20 langs)
             'http://localhost:5500/v1/audio/speech',  // Edge TTS (40+ langs, OpenAI-compat)
         ];
+        const ttsEndpoints = edgeOnly ? edgeEndpoints : ['http://localhost:8880/v1/audio/speech', ...edgeEndpoints];
 
         // Cache check
-        const cacheKey = this._ttsCacheKey(text, voice, speed, speechProfile, 'local-endpoints');
+        const cacheKey = this._ttsCacheKey(text, voice, speed, speechProfile, edgeOnly ? 'edge-endpoints' : 'local-endpoints');
         if (!forceRefresh && this._ttsCache.has(cacheKey)) {
             this._debugLog('TTS cache hit');
             const cachedUrl = this._ttsCache.get(cacheKey);
@@ -4180,6 +4186,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
             }
         }
 
+        if (edgeOnly) return null;
         // All TTS servers failed — use browser speech as final fallback
         this._warnLog('[AIProvider TTS] All TTS servers unavailable, using browser speech');
         return this._browserSpeechSynthesis(text, speed, speechProfile.locale || speechProfile.baseLanguage);
