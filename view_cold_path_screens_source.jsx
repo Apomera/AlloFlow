@@ -579,7 +579,7 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
 
 // Extracted from AlloFlowANTI.txt (translate-modal).
 function TranslateModalView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
-  const { Languages, X, _alloHostHandlersOptional, currentUiLanguage, generatedContent, handleSetIsTranslateModalOpenToFalse, handleTranslateAction, headerTranslationMode, isProcessing, resolveTranslationPolicy, selectedLanguages, setHeaderTranslationMode, setTargetTranslationLang, setTranslateScope, t, targetTranslationLang, translationMode, translationTargetChoices } = props;
+  const { Languages, X, _alloHostHandlersOptional, currentUiLanguage, generatedContent, handleSetIsTranslateModalOpenToFalse, handleTranslateAction, headerTranslationMode, isProcessing, resolveTranslationPolicy, selectedLanguages, setHeaderTranslationMode, setTargetTranslationLang, setTranslateScope, t, targetTranslationLang, translationMode, translationTargetChoices, visibleTranslationRun } = props;
   // The dialog owns its focus trap: it starts when this view mounts and ends when it leaves.
   const translateModalRef = React.useRef(null);
   const backdropDownRef = React.useRef(null);
@@ -607,6 +607,16 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
         const scopeLabel = batch.kind === 'pack'
           ? (t('translate.action_pack', { count: batch.items.length }) || `Translate pack (${batch.items.length})`)
           : (t('translate.action_workspace', { count: batch.items.length }) || `Translate workspace (${batch.items.length})`);
+        const run = visibleTranslationRun;
+        const busy = isProcessing || !!run?.running;
+        const results = Array.isArray(run?.entries) ? run.entries : [];
+        const failures = results.filter(entry => entry.status === 'failed' || entry.status === 'unavailable');
+        const retryCount = failures.filter(entry => entry.status === 'failed').length;
+        const summary = run?.running
+          ? _alloS2T('translate.running', 'Translating to {language}…', { language: run.targetLanguage })
+          : _alloS2T('translate.result_summary', '{count} of {total} resources translated to {language}', {
+                count: results.filter(entry => entry.status === 'done').length, total: results.length, language: run?.targetLanguage
+            });
         return (
         <div
             role="presentation"
@@ -631,6 +641,7 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                             <input id="header-translate-target-language"
                                 type="text"
                                 value={safeLangInput}
+                                disabled={busy}
                                 onChange={(e) => setTargetTranslationLang(e.target.value)}
                                 className="flex-1 min-w-0 min-h-11 text-sm border-2 border-indigo-600 rounded-xl p-2 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 transition-all motion-reduce:transition-none"
                                 placeholder={t('translate.placeholder') || 'e.g. Spanish, Arabic, Vietnamese'}
@@ -640,6 +651,7 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                                 <button
                                     type="button"
                                     data-translate-clear-lang="true"
+                                    disabled={busy}
                                     onClick={() => setTargetTranslationLang('')}
                                     className="min-h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                 >
@@ -650,7 +662,7 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                     </div>
                     <div>
                         <label htmlFor="header-translate-companion" className="block text-xs font-bold text-slate-700 mb-1">{t('translate.companion_label') || 'Companion language'}</label>
-                        <select id="header-translate-companion" value={companionPolicy.mode} onChange={e => setHeaderTranslationMode(e.target.value)} aria-describedby="header-translate-companion-hint" className="w-full min-h-11 text-sm border-2 border-indigo-600 rounded-xl p-2 focus:ring-4 focus:ring-indigo-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                        <select id="header-translate-companion" value={companionPolicy.mode} onChange={e => setHeaderTranslationMode(e.target.value)} disabled={busy} aria-describedby="header-translate-companion-hint" className="w-full min-h-11 text-sm border-2 border-indigo-600 rounded-xl p-2 focus:ring-4 focus:ring-indigo-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                             <option value="auto">{(t('universal.translations_auto') || 'Automatic ({language})').replace('{language}', currentUiLanguage || 'English')}</option>
                             <option value="off">{t('universal.translations_none') || 'None'}</option>
                             {companionChoices.map(language => <option key={language} value={language}>{language}</option>)}
@@ -664,21 +676,37 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                     <p id="header-translate-scope" className="text-xs text-slate-700">{t('translate.scope_hint') || 'Choose whether to translate only this item or the whole resource pack.'}</p>
                     {(batch.items.some(item => item.type === 'glossary') || generatedContent?.type === 'glossary') && <p className="text-xs text-slate-700">{t('translate.glossary_hint') || 'Glossary terms keep their aligned definitions.'}</p>}
                     {!aiTextUsable && <p role="status" className="text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2.5">{t('errors.ai_unavailable') || 'AI translation is currently unavailable.'}</p>}
+                    {run && <section aria-labelledby="header-translate-results" className="rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-800">
+                        <h3 id="header-translate-results" role="status" className="font-bold">{summary}</h3>
+                        {!run.running && failures.length > 0 && <>
+                            <p className="mt-2 text-xs font-semibold">{_alloS2T('translate.failed_resources', 'Resources that could not be translated')}</p>
+                            <ul className="mt-1 list-disc space-y-1 ps-5 text-xs">
+                                {failures.map((entry, index) => <li key={index}>{entry.title}{entry.status === 'unavailable' && (
+                                    <span className="text-slate-600"> {'(' + _alloS2T('translate.source_unavailable', 'source unavailable') + ')'}</span>
+                                )}</li>)}
+                            </ul>
+                            {retryCount > 0 && <button type="button" data-translate-retry-failed="true" disabled={busy || !aiTextUsable}
+                                onClick={() => handleTranslateAction(run.scope, { retryFailed: true })}
+                                className="mt-2 min-h-11 rounded-lg border border-indigo-600 bg-white px-3 text-xs font-bold text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50">
+                                {_alloS2T('translate.retry_failed', 'Retry failed ({count})', { count: retryCount })}
+                            </button>}
+                        </>}
+                    </section>}
                     <div className="flex gap-2">
                         <button
                             type="button"
-                            aria-busy={isProcessing ? 'true' : undefined}
+                            aria-busy={busy ? 'true' : undefined}
                             onClick={() => { setTranslateScope('single'); handleTranslateAction('single', { translationMode: companionPolicy.mode }); }}
-                            disabled={isProcessing || !aiTextUsable || !currentBatch.items.length || !primaryLanguage}
+                            disabled={busy || !aiTextUsable || !currentBatch.items.length || !primaryLanguage}
                             className="min-h-11 flex-1 py-3 bg-white text-indigo-700 border-2 border-indigo-200 hover:border-indigo-400 font-bold rounded-xl transition-all motion-reduce:transition-none shadow-sm active:scale-95 motion-reduce:transform-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
                         >
                             {t('translate.action_current') || 'This item'}
                         </button>
                         <button
                             type="button"
-                            aria-busy={isProcessing ? 'true' : undefined}
+                            aria-busy={busy ? 'true' : undefined}
                             onClick={() => { setTranslateScope('pack'); handleTranslateAction('pack', { translationMode: companionPolicy.mode }); }}
-                            disabled={isProcessing || !aiTextUsable || !batch.items.length || !primaryLanguage}
+                            disabled={busy || !aiTextUsable || !batch.items.length || !primaryLanguage}
                             className="min-h-11 flex-1 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all motion-reduce:transition-none shadow-md active:scale-95 motion-reduce:transform-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
                         >
                             {scopeLabel}

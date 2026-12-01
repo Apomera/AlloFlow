@@ -67,6 +67,39 @@ describe('reading tools', () => {
     expect(toolButton('revise')).toBeNull();
     expect(toolButton('add-glossary')).toBeNull();
   });
+  it('shows progress beside the word and blocks repeat adds until the request settles', async () => {
+    let finish;
+    const handleQuickAddGlossary = vi.fn(() => new Promise(resolve => { finish = resolve; }));
+    mount({ isTeacherMode: true, interactionMode: 'add-glossary', handleQuickAddGlossary });
+    const [first, next] = host.querySelectorAll('[data-simplified-reading-body] [data-reading-word]');
+    const term = first.textContent;
+    click(first);
+    expect(first.getAttribute('aria-busy')).toBe('true');
+    expect(first.querySelector('[data-add-term-spinner]')).not.toBeNull();
+    expect(host.querySelector('[data-reading-mode-status]').textContent).toContain(`Adding ${term} to the glossary`);
+    click(first); click(next);
+    expect(handleQuickAddGlossary).toHaveBeenCalledTimes(1);
+    await act(async () => finish(true));
+    expect(first.querySelector('[data-add-term-spinner]')).toBeNull();
+    expect(first.hasAttribute('aria-busy')).toBe(false);
+    expect(next.hasAttribute('aria-disabled')).toBe(false);
+  });
+  it.each([true, false])('keeps selected-text Add term available until it settles (saved=%s)', async saved => {
+    let finish;
+    const handleQuickAddGlossary = vi.fn(() => new Promise(resolve => { finish = resolve; }));
+    const props = mount({ isTeacherMode: true, interactionMode: 'add-glossary', handleQuickAddGlossary,
+      selectionMenu: { text: 'open land', x: 100, y: 120 } });
+    const button = host.querySelector('[data-selection-add-term]');
+    click(button);
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.textContent).toBe('Adding…');
+    expect(button.querySelector('[data-add-term-spinner]')).not.toBeNull();
+    expect(props.setSelectionMenu).not.toHaveBeenCalled();
+    await act(async () => finish(saved));
+    expect(button.hasAttribute('aria-busy')).toBe(false);
+    if (saved) expect(props.setSelectionMenu).toHaveBeenCalledWith(null);
+    else expect(props.setSelectionMenu).not.toHaveBeenCalled();
+  });
   it('names the recording practice "Record my reading", not "Read along"', () => {
     mount();
     const record = host.querySelector('[data-help-key="simplified_read_along"]');
@@ -148,5 +181,12 @@ describe('a simpler reading toolbar', () => {
     const status = host.querySelector('[data-reading-mode-status]');
     expect(status.textContent).toBe('Read at your own pace. Choose any sentence to listen from there.');
     expect(status.className).not.toContain('border-indigo-700');
+  });
+  it('places the mode hint directly after the toolbar and before optional panels', () => {
+    mount({ interactionMode: 'define' });
+    const status = host.querySelector('[data-reading-mode-status]');
+    expect(status.previousElementSibling.querySelector('[data-reader-primary-tools]')).not.toBeNull();
+    expect(status.nextElementSibling.hasAttribute('data-reader-practice-panel')).toBe(true);
+    expect(status.querySelector('strong').classList.contains('sr-only')).toBe(true);
   });
 });

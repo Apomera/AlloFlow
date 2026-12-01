@@ -383,11 +383,19 @@ describe('lookup recovery messages and picture retry', () => {
     expect(host.textContent).toContain('The edge of a river.'); expect(host.textContent).not.toContain(message);
     expect(f.callGemini).not.toHaveBeenCalled(); expect(window.AlloDictionary.lookup).not.toHaveBeenCalled();
   });
-  it('explains dictionary language coverage without fetching the wrong pane', async () => {
+  it('shows the available non-English help without an English dictionary disclaimer', async () => {
     window.__alloStudentAiDisabled = true; const f = mount({ studentAiFeaturesHidden: true }); await click(word('Spanish'));
-    expect(host.textContent).toContain('Dictionary entries are available for individual English words.');
+    expect(host.textContent).toContain('AI explanations are off.');
+    expect(host.textContent).not.toContain('Dictionary entries are available for individual English words.');
     expect(window.AlloDictionary.lookup).not.toHaveBeenCalled(); expect(f.callGemini).not.toHaveBeenCalled();
     expect(host.querySelector('[data-dictionary-retry]')).toBeNull();
+  });
+  it('keeps a non-English definition free of dictionary status messages', async () => {
+    const f = mount(); await click(word('Spanish'));
+    await act(async () => f.requests[0].resolve('Un lugar que guarda dinero.'));
+    expect(host.textContent).toContain('Un lugar que guarda dinero.');
+    expect(host.querySelector('[data-lookup-status="definition"]').textContent).not.toMatch(/dictionary/i);
+    expect(window.AlloDictionary.lookup).not.toHaveBeenCalled();
   });
   it.each(['definition', 'phonics'])('shows a retryable %s timeout with useful dictionary help intact', async kind => {
     vi.useFakeTimers(); window.AlloFlowConfig = { timeouts: { readingLookupMs: 1000 } };

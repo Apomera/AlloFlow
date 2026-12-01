@@ -858,7 +858,8 @@ function TranslateModalView(props) {
     t,
     targetTranslationLang,
     translationMode,
-    translationTargetChoices
+    translationTargetChoices,
+    visibleTranslationRun
   } = props;
   // The dialog owns its focus trap: it starts when this view mounts and ends when it leaves.
   const translateModalRef = React.useRef(null);
@@ -900,6 +901,18 @@ function TranslateModalView(props) {
   }) || `Translate pack (${batch.items.length})` : t('translate.action_workspace', {
     count: batch.items.length
   }) || `Translate workspace (${batch.items.length})`;
+  const run = visibleTranslationRun;
+  const busy = isProcessing || !!run?.running;
+  const results = Array.isArray(run?.entries) ? run.entries : [];
+  const failures = results.filter(entry => entry.status === 'failed' || entry.status === 'unavailable');
+  const retryCount = failures.filter(entry => entry.status === 'failed').length;
+  const summary = run?.running ? _alloS2T('translate.running', 'Translating to {language}…', {
+    language: run.targetLanguage
+  }) : _alloS2T('translate.result_summary', '{count} of {total} resources translated to {language}', {
+    count: results.filter(entry => entry.status === 'done').length,
+    total: results.length,
+    language: run?.targetLanguage
+  });
   return /*#__PURE__*/React.createElement("div", {
     role: "presentation",
     className: "fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-200",
@@ -949,6 +962,7 @@ function TranslateModalView(props) {
     id: "header-translate-target-language",
     type: "text",
     value: safeLangInput,
+    disabled: busy,
     onChange: e => setTargetTranslationLang(e.target.value),
     className: "flex-1 min-w-0 min-h-11 text-sm border-2 border-indigo-600 rounded-xl p-2 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 transition-all motion-reduce:transition-none",
     placeholder: t('translate.placeholder') || 'e.g. Spanish, Arabic, Vietnamese',
@@ -956,6 +970,7 @@ function TranslateModalView(props) {
   }), primaryLanguage.length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-translate-clear-lang": "true",
+    disabled: busy,
     onClick: () => setTargetTranslationLang(''),
     className: "min-h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, t('common.clear') || 'Clear'))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
@@ -965,6 +980,7 @@ function TranslateModalView(props) {
     id: "header-translate-companion",
     value: companionPolicy.mode,
     onChange: e => setHeaderTranslationMode(e.target.value),
+    disabled: busy,
     "aria-describedby": "header-translate-companion-hint",
     className: "w-full min-h-11 text-sm border-2 border-indigo-600 rounded-xl p-2 focus:ring-4 focus:ring-indigo-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, /*#__PURE__*/React.createElement("option", {
@@ -986,29 +1002,54 @@ function TranslateModalView(props) {
   }, t('translate.glossary_hint') || 'Glossary terms keep their aligned definitions.'), !aiTextUsable && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2.5"
-  }, t('errors.ai_unavailable') || 'AI translation is currently unavailable.'), /*#__PURE__*/React.createElement("div", {
+  }, t('errors.ai_unavailable') || 'AI translation is currently unavailable.'), run && /*#__PURE__*/React.createElement("section", {
+    "aria-labelledby": "header-translate-results",
+    className: "rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-800"
+  }, /*#__PURE__*/React.createElement("h3", {
+    id: "header-translate-results",
+    role: "status",
+    className: "font-bold"
+  }, summary), !run.running && failures.length > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+    className: "mt-2 text-xs font-semibold"
+  }, _alloS2T('translate.failed_resources', 'Resources that could not be translated')), /*#__PURE__*/React.createElement("ul", {
+    className: "mt-1 list-disc space-y-1 ps-5 text-xs"
+  }, failures.map((entry, index) => /*#__PURE__*/React.createElement("li", {
+    key: index
+  }, entry.title, entry.status === 'unavailable' && /*#__PURE__*/React.createElement("span", {
+    className: "text-slate-600"
+  }, " ", '(' + _alloS2T('translate.source_unavailable', 'source unavailable') + ')')))), retryCount > 0 && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-translate-retry-failed": "true",
+    disabled: busy || !aiTextUsable,
+    onClick: () => handleTranslateAction(run.scope, {
+      retryFailed: true
+    }),
+    className: "mt-2 min-h-11 rounded-lg border border-indigo-600 bg-white px-3 text-xs font-bold text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50"
+  }, _alloS2T('translate.retry_failed', 'Retry failed ({count})', {
+    count: retryCount
+  })))), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
-    "aria-busy": isProcessing ? 'true' : undefined,
+    "aria-busy": busy ? 'true' : undefined,
     onClick: () => {
       setTranslateScope('single');
       handleTranslateAction('single', {
         translationMode: companionPolicy.mode
       });
     },
-    disabled: isProcessing || !aiTextUsable || !currentBatch.items.length || !primaryLanguage,
+    disabled: busy || !aiTextUsable || !currentBatch.items.length || !primaryLanguage,
     className: "min-h-11 flex-1 py-3 bg-white text-indigo-700 border-2 border-indigo-200 hover:border-indigo-400 font-bold rounded-xl transition-all motion-reduce:transition-none shadow-sm active:scale-95 motion-reduce:transform-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
   }, t('translate.action_current') || 'This item'), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    "aria-busy": isProcessing ? 'true' : undefined,
+    "aria-busy": busy ? 'true' : undefined,
     onClick: () => {
       setTranslateScope('pack');
       handleTranslateAction('pack', {
         translationMode: companionPolicy.mode
       });
     },
-    disabled: isProcessing || !aiTextUsable || !batch.items.length || !primaryLanguage,
+    disabled: busy || !aiTextUsable || !batch.items.length || !primaryLanguage,
     className: "min-h-11 flex-1 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all motion-reduce:transition-none shadow-md active:scale-95 motion-reduce:transform-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
   }, scopeLabel)))));
 }

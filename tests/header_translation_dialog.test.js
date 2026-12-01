@@ -112,4 +112,17 @@ describe.each(['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desk
     expect(node.textContent).toContain('New glossaries translate their terms and definitions. Older English-base glossaries add translation columns.');
     expect(node.querySelector('#header-translate-companion').value).toBe('off');
   }, 15000);
+
+  it('shows saved partial results and retries their saved scope even with a different target field', async () => {
+    const entries = [{ title: 'Lesson plan', status: 'done' }, { title: 'Quiz', status: 'failed' },
+      { title: 'Directions', status: 'unavailable' }];
+    const { node, actions } = await mount(file, { visibleTranslationRun: { scope: 'pack', targetLanguage: 'French', entries } });
+    expect(node.querySelector('#header-translate-target-language').value).toBe('German');
+    expect(node.querySelector('#header-translate-results').textContent).toBe('1 of 3 resources translated to French');
+    expect(node.textContent).toContain('Directions (source unavailable)');
+    const retry = node.querySelector('[data-translate-retry-failed]');
+    expect(retry.textContent).toBe('Retry failed (1)');
+    await React.act(async () => retry.click());
+    expect(actions.translate).toHaveBeenCalledWith('pack', { retryFailed: true });
+  }, 15000);
 });

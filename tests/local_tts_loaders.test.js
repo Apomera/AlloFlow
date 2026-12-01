@@ -659,7 +659,7 @@ describe('Piper local loader resilience', () => {
     expect(headerSrc).toContain('data-piper-remove-voice=');
     expect(headerSrc).toContain('data-piper-prefer-offline="true"');
     expect(headerSrc).toContain('data-device-voice-tip="true"');
-    expect(headerSrc).toContain('PIPER_NON_EN_CODES');
+    expect(headerSrc).toContain('voiceLanguages.filter(({ code }) => _hdrPiperLanguageCodes.has(code))');
     // Verify main-app, Voice Loop, Student AI-Off, Tour, and Help browser speech fallbacks prefer localService === true first
     const hostSrc = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
     const phaseKSrc = readFileSync(resolve(process.cwd(), 'phase_k_helpers_source.jsx'), 'utf8');

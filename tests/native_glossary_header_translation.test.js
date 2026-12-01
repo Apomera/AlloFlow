@@ -55,6 +55,14 @@ describe('native glossary header translation', () => {
     expect(d.callGemini.mock.calls[0][0]).toContain('Do not add any translation columns');
   });
 
+  it('keeps the saved source sentence and language when translating a glossary', async () => {
+    const original = nativeGlossary();
+    Object.assign(original.data[0], { contextSentence: 'The leaf captures sunlight.', contextSentenceLanguage: 'English' });
+    const result = await translate(original, 'German', deps([germanRow({ contextSentence: 'Das Blatt fängt Licht ein.',
+      contextSentenceLanguage: 'German' })], { translationMode: 'off' }));
+    expect(result.data[0]).toMatchObject({ contextSentence: 'The leaf captures sunlight.', contextSentenceLanguage: 'English' });
+  });
+
   it('supports an explicitly requested English companion without making English the base', async () => {
     const result = await translate(nativeGlossary(), 'German', deps([germanRow({ translations: { English: 'Leaf: Part of a plant.' } })],
       { translationPolicy: { enabled: true, target: 'English', mode: 'English' } }));

@@ -74,7 +74,7 @@ describe('1. glossary: in-text sense, context sentence, terms from the source on
   });
   it('the cloud branch asks for the in-text sense and a context sentence, and filters the reply against the source', async () => {
     imagesOff();
-    const f = fixture();
+    const f = fixture({ history: [{ ...reading, data: { ...reading.data, sourceLanguage: 'English' } }] });
     f.callGemini.mockResolvedValue(JSON.stringify([
       { term: 'Tides', def: 'The regular rise and fall of the sea.', tier: 'Domain-Specific', contextSentence: 'Tides rise and fall twice a day along the coast.' },
       { term: 'Photosynthesis', def: 'How plants make food.', tier: 'Domain-Specific' },
@@ -87,6 +87,7 @@ describe('1. glossary: in-text sense, context sentence, terms from the source on
     expect(prompt.includes('Find exactly'), 'no exact count').toBe(false);
     expect(resource.data.map(item => item.term)).toEqual(['Tides']);
     expect(resource.data[0].contextSentence).toBe('Tides rise and fall twice a day along the coast.');
+    expect(resource.data[0].contextSentenceLanguage).toBe('English');
   });
   it('retries a rate-limited icon instead of giving up on the first failure', async () => {
     window.AlloImageGeneration = { isEnabled: () => true };
@@ -121,6 +122,67 @@ describe('2-3. adapted text keeps lesson glossary terms; news quotes come only f
     f.callGemini.mockResolvedValue('Adapted.');
     await run(f, 'simplified').catch(noop);
     expect(f.callGemini.mock.calls[0][0].includes('LESSON GLOSSARY')).toBe(false);
+  });
+  const multilingualGlossary = {
+    ...glossary('g-moon', 'lesson', 'moon', []),
+    data: [
+      { term: 'Tides', def: 'Sea level going up and down.', translations: { French: 'marée: variation du niveau de la mer', Spanish: { term: 'marea', definition: 'Cambio del nivel del mar' } } },
+      { term: 'Orbit', def: 'Move around another body.' },
+    ],
+  };
+  const documentLink = '[Document 1](#allo-doc-tides-passage)';
+  const protectedLink = '⟦ALLOFLOW_CITATION_0001⟧';
+  const citationFixture = overrides => fixture({
+    history: [{ ...reading, data: { ...reading.data, originalText: `${SOURCE} ${documentLink}`, sourceLanguage: 'English' } }, multilingualGlossary],
+    leveledTextLanguage: 'French', keepCitations: true,
+    sanitizeTruncatedCitations: value => value, normalizeCitationPlacement: value => value,
+    ...overrides,
+  });
+
+  it('uses only saved equivalents in each output language and retries a missing term with the citation protected', async () => {
+    const f = citationFixture({ resolveTranslationPolicy: () => ({ enabled: true, target: 'Spanish' }) });
+    f.callGemini.mockResolvedValueOnce(`La Lune tourne autour de la Terre. ${protectedLink}`)
+      .mockResolvedValueOnce(`La Lune produit les marées, les montées et les baisses de la mer. ${protectedLink}`)
+      .mockResolvedValueOnce(`La Luna produce las mareas, las subidas y bajadas del mar. ${protectedLink}`);
+    const item = await run(f, 'simplified');
+    const prompts = f.callGemini.mock.calls.map(([prompt]) => prompt)
+      .filter(prompt => /Text (?:Segment|to Translate):/.test(prompt));
+    expect(prompts).toHaveLength(3);
+    const glossaryRule = prompts[0].split('\n').find(line => line.includes('LESSON GLOSSARY'));
+    expect(glossaryRule).toContain('French glossary words: "marée"');
+    expect(glossaryRule).not.toMatch(/Orbit|Tides|marea/);
+    expect(prompts[0]).toContain('{"sourceTerm":"Tides","targetTerm":"marée"}');
+    expect(prompts[0]).toContain('Translate other source vocabulary naturally into French');
+    expect(prompts[1]).toContain('previous answer omitted these lesson glossary terms: "marée"');
+    expect(prompts[2]).toContain('Spanish terms for their corresponding concepts, with normal grammatical endings: "marea"');
+    expect(prompts.every(prompt => prompt.includes(protectedLink) && !prompt.includes(documentLink))).toBe(true);
+    expect(item.data).toContain('les marées');
+    expect(item.data).toContain('las mareas');
+    expect(item.data.split(documentLink)).toHaveLength(3);
+  });
+
+  it('keeps the verified adaptation when a glossary retry loses its citation', async () => {
+    const f = citationFixture();
+    f.callGemini.mockResolvedValueOnce(`La Lune fait monter l’eau de la mer. ${protectedLink}`)
+      .mockResolvedValueOnce('La Lune produit les marées.');
+    const item = await run(f, 'simplified');
+    expect(f.callGemini).toHaveBeenCalledTimes(2);
+    expect(item.data).toContain('La Lune fait monter');
+    expect(item.data).toContain(documentLink);
+    expect(item.config.citationAudit.stages).toContainEqual(expect.objectContaining({ stage: 'adapt-section-1', valid: true, attempts: 2 }));
+    expect(f.deps.addToast).toHaveBeenCalledWith('Some saved glossary words are missing from the new text.', 'warning');
+  });
+
+  it('keeps the existing French glossary term when optional length repair would remove it', async () => {
+    const repairGeneratedText = vi.fn(async () => `La Lune crée des changements périodiques du niveau de la mer le long de la côte. ${protectedLink}`);
+    const f = citationFixture({ repairGeneratedText, LENGTH_THRESHOLDS: { MIN_VARIANCE: 0.8, MAX_VARIANCE: 1.2 } });
+    f.callGemini.mockResolvedValueOnce(`La Lune crée les marées. ${protectedLink}`);
+    const item = await run(f, 'simplified');
+    expect(repairGeneratedText).toHaveBeenCalledTimes(1);
+    expect(repairGeneratedText.mock.calls[0][3]).toContain('Keep these existing French glossary terms with normal grammatical endings: "marée"');
+    expect(item.data).toContain('les marées');
+    expect(item.data).not.toContain('changements périodiques');
+    expect(item.data).toContain(documentLink);
   });
   it('News Report forbids invented or misattributed quotations', async () => {
     const f = fixture({ textFormat: 'News Report' });

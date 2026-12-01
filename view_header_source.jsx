@@ -30,6 +30,57 @@ function _hdrIsGlobalMuted() {
   } catch (_) {}
   return !!(window.__alloGlobalMuted || window._alloGlobalMute || window.__alloMuted);
 }
+const _hdrVoiceSamples = {
+  en: 'Hello, this is the AlloFlow voice preview.',
+  ar: 'مرحباً، هذه عينة من صوت AlloFlow.', ca: 'Hola, aquesta és la veu de prova d’AlloFlow.',
+  cs: 'Dobrý den, toto je ukázka hlasu AlloFlow.', da: 'Hej, dette er en prøve på AlloFlows stemme.',
+  de: 'Hallo, dies ist eine Hörprobe der AlloFlow-Stimme.', el: 'Γεια σας, αυτό είναι ένα δείγμα φωνής του AlloFlow.',
+  es: 'Hola, esta es una muestra de la voz de AlloFlow.', fi: 'Hei, tämä on AlloFlow’n ääninäyte.',
+  fr: 'Bonjour, voici un aperçu de la voix AlloFlow.', hi: 'नमस्ते, यह AlloFlow की आवाज़ का नमूना है।',
+  hu: 'Üdvözlöm, ez az AlloFlow hangmintája.', id: 'Halo, ini adalah contoh suara AlloFlow.',
+  is: 'Halló, þetta er sýnishorn af AlloFlow-röddinni.', it: 'Ciao, questa è un’anteprima della voce di AlloFlow.',
+  ja: 'こんにちは。AlloFlowの音声サンプルです。', ka: 'გამარჯობა, ეს არის AlloFlow-ის ხმის ნიმუში.',
+  kk: 'Сәлеметсіз бе, бұл AlloFlow дауыс үлгісі.', ko: '안녕하세요. AlloFlow 음성 미리 듣기입니다.',
+  ms: 'Helo, ini contoh suara AlloFlow.', ne: 'नमस्ते, यो AlloFlow को आवाजको नमुना हो।',
+  nl: 'Hallo, dit is een voorbeeld van de AlloFlow-stem.', no: 'Hei, dette er en stemmeprøve fra AlloFlow.',
+  pl: 'Dzień dobry, to próbka głosu AlloFlow.', pt: 'Olá, esta é uma amostra da voz do AlloFlow.',
+  ro: 'Bună, aceasta este o mostră de voce AlloFlow.', ru: 'Здравствуйте, это образец голоса AlloFlow.',
+  sr: 'Здраво, ово је узорак гласа AlloFlow.', sv: 'Hej, det här är ett röstprov från AlloFlow.',
+  sw: 'Habari, huu ni mfano wa sauti ya AlloFlow.', th: 'สวัสดี นี่คือตัวอย่างเสียงของ AlloFlow',
+  tr: 'Merhaba, bu AlloFlow sesinin bir örneği.', uk: 'Вітаю, це зразок голосу AlloFlow.',
+  vi: 'Xin chào, đây là mẫu giọng đọc của AlloFlow.', zh: '你好，这是 AlloFlow 的语音示例。',
+};
+// Piper's loader will confirm this catalog once it is available.
+const _hdrPiperLanguageCodes = new Set([
+  'ar', 'ca', 'cs', 'da', 'de', 'el', 'es', 'fi', 'fr', 'hu', 'is', 'it',
+  'ka', 'kk', 'ne', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'sr', 'sv', 'sw',
+  'tr', 'uk', 'vi', 'zh',
+]);
+
+function _hdrVoiceLanguages(languages, languageToTTSCode, getSpeechLangCode) {
+  const result = new Map();
+  for (const value of languages) {
+    if (typeof value !== 'string' || !value.trim()) continue;
+    const label = value.trim();
+    const code = String(languageToTTSCode?.(label) || '').toLowerCase().split(/[-_]/)[0];
+    // The shared resolver also returns English for an unknown language or multi-language mode.
+    if (code === 'en' && !/^(?:en(?:[-_][a-z0-9]+)*|english(?:\s*\([^)]*\))?)$/i.test(label)) continue;
+    if (!/^[a-z]{2,3}$/.test(code) || result.has(code)) continue;
+    const locale = getSpeechLangCode?.(label);
+    result.set(code, { code, label, locale: locale?.toLowerCase().split('-')[0] === code ? locale : code });
+  }
+  return [...result.values()];
+}
+
+function _hdrPickBrowserPreviewVoice(voices, locale, localOnly) {
+  const want = locale.toLowerCase();
+  const base = want.split('-')[0];
+  const matching = voices.filter(voice => String(voice?.lang || '').toLowerCase().split('-')[0] === base);
+  const local = matching.filter(voice => voice.localService === true);
+  const pick = list => list.find(voice => voice.lang.toLowerCase() === want) || list[0];
+  return pick(local) || (!localOnly ? pick(matching) : null);
+}
+
 function _hdrHardAiPolicyBlocked() {
   if (typeof window === 'undefined') return false;
   try {
@@ -251,8 +302,8 @@ function HeaderBar(props) {
   const { isTeacherMode, isIndependentMode, isParentMode, setIsTeacherMode } = _roleCtx;
   const {
     theme, colorOverlay, readingTheme, readingThemeFavorites = [], readingThemePreferenceScope, focusMode, disableAnimations,
-    baseFontSize, lineHeight, letterSpacing, selectedFont,
-    setReadingTheme, toggleReadingThemeFavorite, setBaseFontSize, setLineHeight, setLetterSpacing, setSelectedFont,
+    baseFontSize, lineHeight, letterSpacing, selectedFont, karaokeHighlight,
+    setReadingTheme, toggleReadingThemeFavorite, setBaseFontSize, setLineHeight, setLetterSpacing, setSelectedFont, setKaraokeHighlight,
     toggleTheme, toggleOverlay,
   } = _themeCtx;
   // Colours for the two portalled settings panels. See _headerPanelSkin above:
@@ -263,7 +314,7 @@ function HeaderBar(props) {
   const {
     APP_CONFIG, AnimatedNumber, EDGE_TTS_VOICES, FONT_OPTIONS, GEMINI_VOICES,
     GlobalMuteButton, KOKORO_VOICES, UiLanguageSelector, setConfirmDialog, _isCanvasEnv, activeSessionCode,
-    addToast, ai, appId, currentLevelXP,
+    addToast, ai, appId, currentLevelXP, currentUiLanguage,
     customExportCSS, createHomeworkAssignmentLink, dismissHelpOnboarding,
     homeworkExpiryDays, openRecentQrShares, recentQrShareCount, setHomeworkExpiryDays,
     sharedAssignmentActivity, setSharedAssignmentActivity,
@@ -281,7 +332,7 @@ function HeaderBar(props) {
     isStudentLinkMode, isZenMode, joinAppIdInput, joinClassSession, tourRevealHeader, tourResumeStep,
     joinCodeInput, languageToTTSCode, latestLessonPlan,
     leveledTextLanguage, liveStatus, notebookEntryCount, openExportPreview, onReturnToStart, pptxLoaded,
-    resetFontSize, safeRemoveItem, selectedVoice, sessionData,
+    resetFontSize, safeRemoveItem, selectedLanguages, selectedVoice, sessionData,
     sessionUnsubscribeRef, setActiveSessionCode, setHistory,
     setIsGateOpen, setJoinAppIdInput, setJoinCodeInput,
     setPendingRole, setRunTour, setGuidedMode, setGuidedStep, setGuidedSelectedIds,
@@ -790,13 +841,18 @@ function HeaderBar(props) {
   // read-aloud uses the device voice, so it is the only spoken-output choice.
   const studentDeviceVoiceOnly = !isTeacherMode && hardAiBlocked;
   const canUseKokoroVoicePicker = kokoroCapability.ok && !studentDeviceVoiceOnly;
+  const voiceLanguages = React.useMemo(() => _hdrVoiceLanguages([
+    leveledTextLanguage, currentUiLanguage || 'English', ...(Array.isArray(selectedLanguages) ? selectedLanguages : []),
+  ], languageToTTSCode, win?.AlloModules?.ModuleScopeExtras?.getSpeechLangCode), [leveledTextLanguage, currentUiLanguage, selectedLanguages, languageToTTSCode, win]);
+  const hasEnglishVoiceLanguage = voiceLanguages.some(({ code }) => code === 'en');
+  const spokenPreviewLanguage = voiceLanguages[0] || { code: 'en', label: 'English', locale: 'en-US' };
   let speechProvider = 'auto';
   try { speechProvider = _hdrSafeJsonObject(localStorage.getItem('alloflow_ai_config')).ttsProvider || 'auto'; } catch (_) {}
   // Choosing a Kokoro voice, or "Get the voice", IS the consent to download it.
   // Nothing else on a phone may start this fetch; see the off-desktop guard in callTTS.
   const [kokoroDownloading, setKokoroDownloading] = React.useState(() => !!window.__kokoroTTSDownloading);
   const startKokoroVoiceDownload = () => {
-    if (!canUseKokoroVoicePicker || window._kokoroTTS?.ready || window.__kokoroTTSDownloading || !window.__loadKokoroTTS) return;
+    if (!canUseKokoroVoicePicker || !hasEnglishVoiceLanguage || window._kokoroTTS?.ready || window.__kokoroTTSDownloading || !window.__loadKokoroTTS) return;
     window.__kokoroTTSDownloading = true;
     window.__kokoroLoadUserInitiated = true;
     setKokoroDownloading(true);
@@ -829,27 +885,22 @@ function HeaderBar(props) {
     Promise.resolve(check()).then(saved => { if (live) setKokoroSavedOnDevice(!!saved); }, () => { if (live) setKokoroSavedOnDevice(null); });
     return () => { live = false; };
   }, [showVoiceSettings, selectedVoice]);
-  // Non-English offline voices (Piper WASM): never used for English (Kokoro handles English).
-  // Static base-code set avoids falsely claiming "no offline voice" before piper_tts_loader.js loads.
-  const PIPER_NON_EN_CODES = React.useMemo(() => new Set([
-    'ar', 'ca', 'cs', 'da', 'de', 'el', 'es', 'fi', 'fr', 'hu', 'is', 'it',
-    'ka', 'kk', 'ne', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'sr', 'sv', 'sw',
-    'tr', 'uk', 'vi', 'zh'
-  ]), []);
-  const activeNonEnLangCode = (leveledTextLanguage && leveledTextLanguage !== 'English' && typeof languageToTTSCode === 'function')
-    ? String(languageToTTSCode(leveledTextLanguage) || '').trim().split(/[-_]/)[0].toLowerCase()
-    : '';
-  const piperSupportsActiveLang = !!(activeNonEnLangCode && activeNonEnLangCode !== 'en' && (
-    window._piperTTS && typeof window._piperTTS.supportsLanguage === 'function'
-      ? window._piperTTS.supportsLanguage(activeNonEnLangCode)
-      : PIPER_NON_EN_CODES.has(activeNonEnLangCode)
-  ));
+  const piperLanguages = React.useMemo(() => studentDeviceVoiceOnly ? [] : voiceLanguages.filter(({ code }) => _hdrPiperLanguageCodes.has(code)), [studentDeviceVoiceOnly, voiceLanguages]);
+  const piperLoaderRef = React.useRef(null);
+  const loadPiper = React.useCallback(() => {
+    if (window._piperTTS) return Promise.resolve(window._piperTTS);
+    if (!piperLoaderRef.current) {
+      piperLoaderRef.current = Promise.resolve().then(() => window.__loadPiperTTS?.())
+        .then(() => window._piperTTS || null).finally(() => { piperLoaderRef.current = null; });
+    }
+    return piperLoaderRef.current;
+  }, []);
   const [piperSavedByLang, setPiperSavedByLang] = React.useState({});
   const [piperDownloadingLang, setPiperDownloadingLang] = React.useState('');
   const [piperDownloadPct, setPiperDownloadPct] = React.useState(0);
-  const [piperTestingLang, setPiperTestingLang] = React.useState('');
   const [piperRemovingLang, setPiperRemovingLang] = React.useState('');
-  const piperTestAudioRef = React.useRef(null);
+  const [previewingVoice, setPreviewingVoice] = React.useState('');
+  const voicePreviewRef = React.useRef(null);
   const [preferOfflineNonEnglish, setPreferOfflineNonEnglish] = React.useState(() => {
     try { return _hdrSafeJsonObject(localStorage.getItem('alloflow_ai_config')).preferOfflineNonEnglishVoice === true; }
     catch (_) { return false; }
@@ -860,52 +911,32 @@ function HeaderBar(props) {
     if (/iPad|iPhone|iPod|Macintosh/i.test(ua)) return 'Apple tip: Install free Enhanced on-device voices in Settings → Accessibility → Spoken Content → Voices.';
     return 'Privacy note: On-device voices are preferred automatically so spoken text stays local when available.';
   }, []);
-  React.useEffect(() => () => {
-    try { if (piperTestAudioRef.current) { piperTestAudioRef.current.pause(); piperTestAudioRef.current.src = ''; } } catch (_) {}
-    piperTestAudioRef.current = null;
-  }, []);
   React.useEffect(() => {
-    if (!showVoiceSettings || !piperSupportsActiveLang || !activeNonEnLangCode) return undefined;
+    if (!showVoiceSettings || !kokoroCapability.ok || !piperLanguages.length) return undefined;
     let live = true;
     const checkStored = async () => {
       try {
-        if (!window._piperTTS && typeof window.__loadPiperTTS === 'function') {
-          await Promise.resolve(window.__loadPiperTTS());
-        }
-        if (!live || !window._piperTTS) return;
-        if (window._piperTTS.isLanguageReady?.(activeNonEnLangCode)) {
-          setPiperSavedByLang(prev => prev[activeNonEnLangCode] ? prev : { ...prev, [activeNonEnLangCode]: true });
-          return;
-        }
-        if (typeof window._piperTTS.isLanguageStored === 'function') {
-          const saved = await window._piperTTS.isLanguageStored(activeNonEnLangCode);
-          if (live) setPiperSavedByLang(prev => ({ ...prev, [activeNonEnLangCode]: !!saved }));
-        }
+        const piper = await loadPiper();
+        if (!live || !piper) return;
+        await Promise.all(piperLanguages.map(async ({ code }) => {
+          const saved = piper.isLanguageReady?.(code) || await piper.isLanguageStored?.(code);
+          if (live) setPiperSavedByLang(prev => ({ ...prev, [code]: !!saved }));
+        }));
       } catch (_) {}
     };
     checkStored();
     return () => { live = false; };
-  }, [showVoiceSettings, piperSupportsActiveLang, activeNonEnLangCode]);
-  const piperActiveLangReady = !!(activeNonEnLangCode && (
-    window._piperTTS?.isLanguageReady?.(activeNonEnLangCode) || piperSavedByLang[activeNonEnLangCode] === true
-  ));
+  }, [showVoiceSettings, kokoroCapability.ok, piperLanguages, loadPiper]);
   const startPiperLangDownload = async (langCode, langLabel) => {
     if (!langCode || langCode === 'en' || piperDownloadingLang || !kokoroCapability.ok) return;
     setPiperDownloadingLang(langCode);
     setPiperDownloadPct(5);
     addToast(t('header.piper_downloading_toast', { lang: langLabel || langCode }) || `Downloading offline ${langLabel || langCode} voice (~30–60 MB, one time). You can keep working.`, 'info');
     try {
-      if (!window._piperTTS && typeof window.__loadPiperTTS === 'function') {
-        await Promise.resolve(window.__loadPiperTTS());
-      }
-      const ok = window._piperTTS && typeof window._piperTTS.preloadLanguage === 'function'
-        ? await window._piperTTS.preloadLanguage(langCode, {
-            onProgress: (p) => {
-              const pct = Math.max(5, Math.min(100, Math.round((Number(p && p.pct) || 0) * 100)));
-              setPiperDownloadPct(pct);
-            }
-          })
-        : false;
+      const piper = await loadPiper();
+      const ok = await piper?.preloadLanguage?.(langCode, {
+        onProgress: p => setPiperDownloadPct(Math.max(5, Math.min(100, Math.round((Number(p?.pct) || 0) * 100)))),
+      });
       if (ok) {
         setPiperSavedByLang(prev => ({ ...prev, [langCode]: true }));
         addToast(t('header.piper_ready_toast', { lang: langLabel || langCode }) || `Offline ${langLabel || langCode} voice is ready and saved on this device.`, 'success');
@@ -923,10 +954,8 @@ function HeaderBar(props) {
     if (!langCode || langCode === 'en' || piperRemovingLang) return;
     setPiperRemovingLang(langCode);
     try {
-      if (!window._piperTTS && typeof window.__loadPiperTTS === 'function') await Promise.resolve(window.__loadPiperTTS());
-      const removed = window._piperTTS && typeof window._piperTTS.removeLanguage === 'function'
-        ? await window._piperTTS.removeLanguage(langCode)
-        : false;
+      const piper = await loadPiper();
+      const removed = await piper?.removeLanguage?.(langCode);
       setPiperSavedByLang(prev => ({ ...prev, [langCode]: false }));
       if (removed) addToast(t('header.piper_removed_toast', { lang: langLabel || langCode }) || `Removed cached offline ${langLabel || langCode} voice from this device.`, 'info');
     } catch (_) {
@@ -935,47 +964,121 @@ function HeaderBar(props) {
       setPiperRemovingLang('');
     }
   };
-  const testPiperOfflineVoice = async (langCode, langLabel) => {
-    if (!langCode || langCode === 'en' || piperTestingLang) return;
-    setPiperTestingLang(langCode);
-    const SAMPLES = {
-      es: 'Hola, esta es la voz sin conexión de AlloFlow.',
-      fr: 'Bonjour, voici la voix hors ligne de AlloFlow.',
-      de: 'Hallo, das ist die Offline-Stimme von AlloFlow.',
-      it: 'Ciao, questa è la voce offline di AlloFlow.',
-      pt: 'Olá, esta é a voz offline do AlloFlow.',
-      ar: 'مرحباً، هذا هو الصوت غير المتصل بالإنترنت.',
-      zh: '你好，这是离线语音测试。',
-      vi: 'Xin chào, đây là giọng đọc ngoại tuyến.',
-      ru: 'Привет, это офлайн-голос AlloFlow.',
-      uk: 'Привіт, це офлайн-голос AlloFlow.',
-      pl: 'Cześć, to jest głos offline AlloFlow.',
-      tr: 'Merhaba, bu AlloFlow çevrimdışı sesidir.',
-      nl: 'Hallo, dit is de offline stem van AlloFlow.',
-      sw: 'Habari, hii ni sauti ya nje ya mtandao.',
+  const voiceText = (key, fallback, params) => {
+    const fullKey = 'header.' + key;
+    const value = t(fullKey, params);
+    return value && value !== fullKey ? value : fallback;
+  };
+  const finishVoicePreview = React.useCallback((preview, cancel = false) => {
+    if (!preview || voicePreviewRef.current !== preview) return;
+    voicePreviewRef.current = null;
+    clearTimeout(preview.timer);
+    if (cancel) preview.controller.abort();
+    if (preview.audio) {
+      preview.audio.onplaying = preview.audio.onended = preview.audio.onerror = null;
+      preview.audio.pause();
+      preview.audio.removeAttribute('src');
+    }
+    if (preview.utterance) {
+      preview.utterance.onstart = preview.utterance.onend = preview.utterance.onerror = null;
+      if (cancel && !win.speechSynthesis.pending) win.speechSynthesis.cancel();
+    }
+    if (preview.ownedUrl) URL.revokeObjectURL(preview.ownedUrl);
+    setPreviewingVoice('');
+  }, [win]);
+  React.useEffect(() => {
+    if (!showVoiceSettings || !win) return undefined;
+    win.speechSynthesis?.getVoices?.();
+    const stop = () => finishVoicePreview(voicePreviewRef.current, true);
+    const onMuted = event => { if (event.detail?.muted) stop(); };
+    win.addEventListener('alloflow-mute-changed', onMuted);
+    return () => { win.removeEventListener('alloflow-mute-changed', onMuted); stop(); };
+  }, [showVoiceSettings, win, finishVoicePreview]);
+
+  const requestVoicePreviewAudio = async (source, voice, language, sample, preview) => {
+    const { signal } = preview.controller;
+    if (source === 'piper') return (await loadPiper())?.speak?.(sample, language.code, 1, { signal });
+    if (source === 'kokoro') {
+      if (!win._kokoroTTS?.ready && kokoroSavedOnDevice) await win.__loadKokoroTTS?.();
+      return win._kokoroTTS?.ready ? win._kokoroTTS.speak?.(sample, voice, 1, { signal }) : null;
+    }
+    if (_hdrHardAiPolicyBlocked()) return null;
+    if (source === 'edge') return ai?.textToSpeech?.(sample, { voice, speed: 1, language: language.label, signal, edgeOnly: true });
+    if (source === 'gemini') {
+      const toWav = win.AlloModules?.AudioHelpers?.pcmToWav;
+      if (!toWav || !win.fetchTTSBytes) return null;
+      const result = await win.fetchTTSBytes(sample, voice, 1, language.label, signal, 'interactive');
+      if (!result?.bytes?.length || signal.aborted) return null;
+      const url = URL.createObjectURL(new Blob([toWav(result.bytes)], { type: 'audio/wav' }));
+      preview.ownedUrl = url;
+      return url;
+    }
+    return null;
+  };
+
+  const previewVoice = async (source, voice, label, language) => {
+    if (voicePreviewRef.current || !win || speechProvider === 'off') return;
+    if (_hdrIsGlobalMuted()) {
+      addToast(voiceText('voice_test_global_muted', 'Unmute the app and try again.'), 'warning');
+      return;
+    }
+    const volume = Number.isFinite(Number(voiceVolume)) ? Math.max(0, Math.min(1, Number(voiceVolume))) : 1;
+    if (volume === 0) {
+      addToast(voiceText('voice_test_volume_zero', 'Raise the voice volume and try again.'), 'warning');
+      return;
+    }
+    const preview = { controller: new AbortController() };
+    voicePreviewRef.current = preview;
+    setPreviewingVoice(source + ':' + voice);
+    const speed = Math.max(0.5, Math.min(2, Number(voiceSpeed) || 1));
+    const sample = _hdrVoiceSamples[language.code] || _hdrVoiceSamples.en;
+    let actualLabel = label;
+    let started = false;
+    const fail = () => {
+      if (voicePreviewRef.current !== preview) return;
+      finishVoicePreview(preview, true);
+      addToast(voiceText('voice_preview_unavailable', 'Could not preview ' + actualLabel + '.', { voice: actualLabel }), 'error');
+    };
+    const onStart = () => {
+      if (started || voicePreviewRef.current !== preview) return;
+      started = true;
+      clearTimeout(preview.timer);
+      addToast(voiceText('voice_preview_playing', 'Playing ' + actualLabel, { voice: actualLabel }), 'info');
     };
     try {
-      if (piperTestAudioRef.current) { try { piperTestAudioRef.current.pause(); piperTestAudioRef.current.src = ''; } catch (_) {} }
-      if (!window._piperTTS && typeof window.__loadPiperTTS === 'function') await Promise.resolve(window.__loadPiperTTS());
-      const url = window._piperTTS && typeof window._piperTTS.speak === 'function'
-        ? await window._piperTTS.speak(SAMPLES[langCode] || (`${langLabel || langCode} offline voice preview.`), langCode, voiceSpeed)
-        : null;
-      if (!url) {
-        addToast(t('header.piper_preview_failed_toast', { lang: langLabel || langCode }) || `Could not preview the offline ${langLabel || langCode} voice.`, 'error');
-        setPiperTestingLang('');
+      if (source === 'browser') {
+        const synth = win.speechSynthesis;
+        if (!synth || synth.speaking || synth.pending || typeof win.SpeechSynthesisUtterance !== 'function') { fail(); return; }
+        const browserVoice = _hdrPickBrowserPreviewVoice(synth.getVoices?.() || [], language.locale, _hdrHardAiPolicyBlocked() || voiceLocalOnly);
+        if (!browserVoice) { fail(); return; }
+        actualLabel = browserVoice.name || label;
+        const utterance = new win.SpeechSynthesisUtterance(sample);
+        preview.utterance = utterance;
+        utterance.voice = browserVoice;
+        utterance.lang = browserVoice.lang;
+        utterance.rate = speed;
+        utterance.volume = volume;
+        utterance.onstart = onStart;
+        utterance.onend = () => finishVoicePreview(preview);
+        utterance.onerror = fail;
+        preview.timer = setTimeout(fail, 8000);
+        synth.speak(utterance);
         return;
       }
+      const url = await requestVoicePreviewAudio(source, voice, language, sample, preview);
+      if (preview.controller.signal.aborted || voicePreviewRef.current !== preview) return;
+      if (_hdrIsGlobalMuted()) { finishVoicePreview(preview, true); return; }
+      if (!url) { fail(); return; }
       const audio = new Audio(url);
-      audio.playbackRate = Math.max(0.5, Math.min(2, Number(voiceSpeed) || 1));
-      if (typeof voiceVolume === 'number' && Number.isFinite(voiceVolume)) audio.volume = Math.max(0, Math.min(1, voiceVolume));
-      piperTestAudioRef.current = audio;
-      const done = () => { if (piperTestAudioRef.current === audio) piperTestAudioRef.current = null; setPiperTestingLang(''); };
-      audio.onended = done;
-      audio.onerror = done;
+      preview.audio = audio;
+      audio.playbackRate = speed;
+      audio.volume = volume;
+      audio.onplaying = onStart;
+      audio.onended = () => finishVoicePreview(preview);
+      audio.onerror = fail;
+      preview.timer = setTimeout(fail, 8000);
       await audio.play();
-    } catch (_) {
-      setPiperTestingLang('');
-    }
+    } catch (_) { fail(); }
   };
   // Student AI off: a Kokoro voice already on this device reads locally, so
   // it stays offered; one that would need the 88 MB download is not.
@@ -991,6 +1094,7 @@ function HeaderBar(props) {
   // Called, never mounted as <Component/>, so these cannot create a new
   // component identity on each render.
   const renderKokoroVoiceGroup = () => {
+    if (!hasEnglishVoiceLanguage && !window._kokoroTTS?.ready && !kokoroSavedOnDevice && !KOKORO_VOICES.some(v => v.id === selectedVoice)) return null;
     if (!kokoroCapability.ok) {
       return (
         <optgroup label={(t('header.voice_kokoro_group') || 'On-device voice (Kokoro)') + ' (' + kokoroCapability.reason + ')'}>
@@ -998,14 +1102,16 @@ function HeaderBar(props) {
         </optgroup>
       );
     }
-    const ready = !!window._kokoroTTS?.ready;
+    const ready = !!window._kokoroTTS?.ready || kokoroSavedOnDevice === true;
     const label = ready
       ? (t('header.voice_kokoro_ready_group') || 'On-device voice (Kokoro): ready, works offline')
-      : (t('header.voice_kokoro_download_group') || 'On-device voice (Kokoro): 88 MB download, then works offline');
+      : hasEnglishVoiceLanguage
+        ? (t('header.voice_kokoro_download_group') || 'On-device voice (Kokoro): 88 MB download, then works offline')
+        : (t('header.voice_kokoro_group') || 'On-device voice (Kokoro)');
     return (
       <optgroup label={'🎤 ' + label}>
         {KOKORO_VOICES.map(v => (
-          <option key={v.id} value={v.id}>{v.label}{ready ? '' : ' ⬇'}</option>
+          <option key={v.id} value={v.id}>{v.label}{!ready && hasEnglishVoiceLanguage ? ' ⬇' : ''}</option>
         ))}
       </optgroup>
     );
@@ -1019,6 +1125,32 @@ function HeaderBar(props) {
     <optgroup label={'⚡ ' + (t('header.voice_device_group') || 'Device voice: starts instantly')}>
       <option value="browser">{t('header.voice_device_option') || 'Device voice (instant, plainer sound)'}</option>
     </optgroup>
+  );
+  const outputVoice = studentDeviceVoiceOnly ? studentVoiceValue : selectedVoice;
+  const kokoroChoice = KOKORO_VOICES.find(voice => voice.id === outputVoice);
+  const geminiChoice = GEMINI_VOICES.find(voice => voice.id === outputVoice);
+  const edgeChoice = isLocalVoiceMode && !_isCanvasEnv ? EDGE_TTS_VOICES.find(voice => voice.id === outputVoice) : null;
+  const previewChoice = outputVoice === 'browser'
+    ? { source: 'browser', sourceLabel: voiceText('voice_browser_group', 'Browser / device'), language: spokenPreviewLanguage }
+    : kokoroChoice
+      ? { source: 'kokoro', sourceLabel: 'Kokoro', label: kokoroChoice.label, language: { code: 'en', label: 'English', locale: 'en-US' }, unavailable: !window._kokoroTTS?.ready && !kokoroSavedOnDevice }
+      : edgeChoice && !hardAiBlocked
+        ? { source: 'edge', sourceLabel: 'Edge TTS', label: edgeChoice.label, language: { code: /^[a-z]{2}$/.test(outputVoice) ? outputVoice : 'en', label: /^[a-z]{2}$/.test(outputVoice) ? outputVoice : 'English' } }
+        : geminiChoice && !hardAiBlocked && (!isLocalVoiceMode || _isCanvasEnv)
+          ? { source: 'gemini', sourceLabel: 'Gemini', label: geminiChoice.label || outputVoice, language: spokenPreviewLanguage }
+          : null;
+  const renderVoicePreviewButton = (source, voice, label, language, unavailable = false) => (
+    <button type="button"
+      data-voice-preview={source}
+      data-piper-test-voice={source === 'piper' ? voice : undefined}
+      aria-label={voiceText('voice_preview_named', 'Preview ' + label, { voice: label })}
+      aria-busy={previewingVoice === source + ':' + voice || undefined}
+      disabled={unavailable || !!previewingVoice || speechProvider === 'off'}
+      onClick={() => previewVoice(source, voice, label, language)}
+      className={`min-h-9 rounded-lg border px-2.5 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}
+    >
+      {voiceText('voice_preview', 'Preview')}
+    </button>
   );
   const readThisPageTitle = t('read_this_page.title') || 'Read This Page';
   const readThisPagePanelLabel = t('read_this_page.panel_aria') || (readThisPageTitle + ' panel');
@@ -2987,6 +3119,21 @@ function HeaderBar(props) {
                                                     className="w-full h-1.5 bg-indigo-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                                                 />
                                             </div>
+                                            {typeof setKaraokeHighlight === 'function' && (
+                                            <div>
+                                                <label htmlFor="header-text-karaoke-highlight" className={`block text-xs font-bold mb-1 ${_skin.label}`}>{t('settings.text.read_aloud_highlight')}</label>
+                                                <select id="header-text-karaoke-highlight"
+                                                    value={karaokeHighlight || 'auto'}
+                                                    onChange={(e) => setKaraokeHighlight(e.target.value)}
+                                                    aria-describedby="header-text-karaoke-highlight-desc"
+                                                    data-help-key="header_settings_text_karaoke_highlight"
+                                                    className={`w-full min-h-11 rounded-lg border px-2 py-1.5 text-sm font-semibold ${theme === 'contrast' ? 'bg-black text-yellow-300 border-yellow-400' : theme === 'dark' ? 'bg-slate-800 text-slate-100 border-slate-500' : 'bg-white text-slate-800 border-slate-300'}`}
+                                                >
+                                                    {['auto', 'yellow', 'green', 'blue', 'pink', 'underline'].map(function(id) { return <option key={id} value={id}>{t('settings.text.highlight_' + id)}</option>; })}
+                                                </select>
+                                                <p id="header-text-karaoke-highlight-desc" className={`text-xs mt-1 ${theme === 'light' ? 'text-slate-600' : 'text-slate-300'}`}>{t('settings.text.read_aloud_highlight_desc')}</p>
+                                            </div>
+                                            )}
                                             {/* ── Reading Theme Swatches ── */}
                                             <div>
                                                 <div className="flex justify-between items-center mb-2">
@@ -3191,12 +3338,20 @@ function HeaderBar(props) {
                                                         </>
                                                     )}
                                                 </select>
-                                                {selectedVoice === 'browser' && (
+                                                {previewChoice && (
+                                                    <div className="mt-1 flex flex-wrap items-center justify-between gap-1.5">
+                                                        <span className={`text-xs font-semibold ${_skin.label}`}>{previewChoice.sourceLabel}</span>
+                                                        {renderVoicePreviewButton(previewChoice.source, outputVoice,
+                                                            previewChoice.label ? previewChoice.sourceLabel + ' · ' + previewChoice.label : previewChoice.sourceLabel + ' · ' + previewChoice.language.label,
+                                                            previewChoice.language, previewChoice.unavailable)}
+                                                    </div>
+                                                )}
+                                                {outputVoice === 'browser' && (
                                                     <p data-device-voice-tip="true" className={`mt-2 p-2 rounded-lg border text-[11px] leading-snug ${_skin.surface}`}>
                                                         {deviceVoiceInstallTip}
                                                     </p>
                                                 )}
-                                                {!studentDeviceVoiceOnly && /^[ab][fm]_/i.test(selectedVoice || '') && (speechProvider === 'browser' || speechProvider === 'off') && (
+                                                {!studentDeviceVoiceOnly && kokoroChoice && (speechProvider === 'browser' || speechProvider === 'off') && (
                                                   <p role="status" className={`mt-2 text-xs ${_skin.label}`}>
                                                     {speechProvider === 'browser'
                                                       ? (t('header.kokoro_browser_provider') || 'The speech provider is set to Device voice. Read-aloud will use the device voice. Choose Auto or Local in speech provider settings to hear Kokoro.')
@@ -3207,7 +3362,7 @@ function HeaderBar(props) {
                                                     toggle was retired — the q4 file is really ~291MB (not 43MB),
                                                     sounds worse, and benched no faster on wasm CPU. One honest
                                                     tier now: q8, ~88MB, downloaded once + cached on device. ── */}
-                                                {canUseKokoroVoicePicker && selectedVoice && selectedVoice.includes('_') && (
+                                                {canUseKokoroVoicePicker && kokoroChoice && (
                                                     <div className={`mt-2 p-2 rounded-lg border ${_skin.surface}`} data-kokoro-model-status={window._kokoroTTS?.ready ? 'ready' : (kokoroDownloading || window.__kokoroTTSDownloading) ? 'preparing' : kokoroSavedOnDevice ? 'saved' : 'missing'}>
                                                         <p className="text-xs m-0">
                                                             <span className="font-bold">{t('header.voice_model_label') || 'Voice model'}:</span>{' '}
@@ -3217,9 +3372,11 @@ function HeaderBar(props) {
                                                                     ? (t('header.voice_model_preparing') || 'Kokoro (~88MB) is preparing. Try reading again when the voice is ready.')
                                                                     : kokoroSavedOnDevice
                                                                         ? (t('header.voice_model_saved') || 'Kokoro (~88MB) is saved on this device. It starts when reading begins.')
-                                                                        : (t('header.voice_model_missing') || "Kokoro (~88MB) is not on this device yet. Get the voice to read aloud with it.")}
+                                                                        : hasEnglishVoiceLanguage
+                                                                            ? (t('header.voice_model_missing') || "Kokoro (~88MB) is not on this device yet. Get the voice to read aloud with it.")
+                                                                            : (t('header.kokoro_english_only') || 'Kokoro voice applies to English content')}
                                                         </p>
-                                                        {!window._kokoroTTS?.ready && !(kokoroDownloading || window.__kokoroTTSDownloading) && !kokoroSavedOnDevice && window.__loadKokoroTTS && (
+                                                        {hasEnglishVoiceLanguage && !window._kokoroTTS?.ready && !(kokoroDownloading || window.__kokoroTTSDownloading) && !kokoroSavedOnDevice && window.__loadKokoroTTS && (
                                                             <button type="button" onClick={() => { startKokoroVoiceDownload(); setKokoroSavedOnDevice(null); }} data-kokoro-get-voice className={`mt-2 min-h-9 rounded-lg border px-3 text-xs font-bold ${_skin.ghost}`}>
                                                                 {t('header.voice_model_get') || 'Get the voice (88 MB)'}
                                                             </button>
@@ -3255,107 +3412,73 @@ function HeaderBar(props) {
                                                         </span>
                                                     </label>
                                                 </div>}
-                                                {/* ── Non-English Language TTS Indicator ── */}
-                                                {/* Shown on every surface, not only Canvas: the language cascade is
-                                                    the same everywhere and a teacher working in Spanish on the web
-                                                    app needs the same answer.
-
-                                                    This used to claim "Piper Neural Voice, auto-selected" whenever
-                                                    supportsLanguage() was true, which only says a voice EXISTS in
-                                                    the table, not that it has been downloaded. In the build before
-                                                    2026-08-16, seven of those table entries pointed at models that
-                                                    do not exist at all, Spanish among them. Report the three states
-                                                    separately instead. */}
-                                                {!studentDeviceVoiceOnly && leveledTextLanguage && leveledTextLanguage !== 'English' && (
-                                                    <div className={`mt-2 p-2 rounded-lg border ${_skin.note}`} data-piper-lang-status={!piperSupportsActiveLang ? 'unsupported' : piperDownloadingLang === activeNonEnLangCode ? 'downloading' : piperActiveLangReady ? 'ready' : 'available'}>
-                                                        <div className={`text-xs uppercase font-bold ${_skin.noteHead}`}>{t('header.voice_active_language') || 'Reading language'}: {leveledTextLanguage}</div>
-                                                        <div className={`text-xs ${_skin.noteBody} mt-0.5`}>
-                                                            {!piperSupportsActiveLang
-                                                                ? (t('header.voice_lang_no_offline') || 'Cloud voice, then the device voice. There is no offline voice for this language yet.')
-                                                                : piperDownloadingLang === activeNonEnLangCode
-                                                                    ? (t('header.piper_downloading_progress', { lang: leveledTextLanguage, pct: piperDownloadPct > 0 ? `${piperDownloadPct}%` : '' }) || `Downloading offline ${leveledTextLanguage} voice… ${piperDownloadPct > 0 ? `${piperDownloadPct}%` : ''}`)
-                                                                    : piperActiveLangReady
-                                                                        ? (t('header.voice_lang_offline_ready') || 'An offline voice for this language is saved on this device.')
-                                                                        : (t('header.voice_lang_offline_on_demand') || 'Cloud voice first. An offline voice for this language downloads the first time it is needed.')}
-                                                        </div>
-                                                        {piperDownloadingLang === activeNonEnLangCode && (
-                                                            <div role="progressbar" aria-label={t('header.piper_downloading_aria', { lang: leveledTextLanguage }) || `Downloading offline ${leveledTextLanguage} voice`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={piperDownloadPct} className="mt-1.5 h-1.5 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700">
-                                                                <div className="h-full bg-indigo-600 transition-all motion-reduce:transition-none duration-200" style={{ width: `${Math.max(5, piperDownloadPct)}%` }} />
-                                                            </div>
-                                                        )}
-                                                        {piperSupportsActiveLang && !piperActiveLangReady && piperDownloadingLang !== activeNonEnLangCode && kokoroCapability.ok && (typeof window !== 'undefined' && (window._piperTTS || typeof window.__loadPiperTTS === 'function')) && (
-                                                            <button
-                                                                type="button"
-                                                                data-piper-get-voice={activeNonEnLangCode}
-                                                                onClick={() => startPiperLangDownload(activeNonEnLangCode, leveledTextLanguage)}
-                                                                className={`mt-2 min-h-9 rounded-lg border px-3 text-xs font-bold ${_skin.ghost}`}
-                                                            >
-                                                                {t('header.piper_download_btn', { lang: leveledTextLanguage }) || `Download offline ${leveledTextLanguage} voice`}
-                                                            </button>
-                                                        )}
-                                                        {piperSupportsActiveLang && piperActiveLangReady && kokoroCapability.ok && (
-                                                            <div className="mt-2 flex flex-wrap items-center gap-2">
-                                                                <button
-                                                                    type="button"
-                                                                    data-piper-test-voice={activeNonEnLangCode}
-                                                                    disabled={piperTestingLang === activeNonEnLangCode || piperRemovingLang === activeNonEnLangCode}
-                                                                    onClick={() => testPiperOfflineVoice(activeNonEnLangCode, leveledTextLanguage)}
-                                                                    className={`min-h-9 rounded-lg border px-3 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}
-                                                                >
-                                                                    {piperTestingLang === activeNonEnLangCode
-                                                                        ? (t('header.piper_playing_preview') || 'Playing preview…')
-                                                                        : (t('header.piper_test_btn', { lang: leveledTextLanguage }) || `Test offline ${leveledTextLanguage} voice`)}
-                                                                </button>
-                                                                <button
-                                                                    type="button"
-                                                                    data-piper-remove-voice={activeNonEnLangCode}
-                                                                    disabled={piperRemovingLang === activeNonEnLangCode || piperTestingLang === activeNonEnLangCode}
-                                                                    onClick={() => removePiperLangDownload(activeNonEnLangCode, leveledTextLanguage)}
-                                                                    className={`min-h-9 rounded-lg border px-2.5 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}
-                                                                >
-                                                                    {piperRemovingLang === activeNonEnLangCode
-                                                                        ? (t('header.piper_removing') || 'Removing…')
-                                                                        : (t('common.remove') || 'Remove')}
-                                                                </button>
-                                                                {window._piperTTS?.voiceMap?.[activeNonEnLangCode]?.name && (
-                                                                    <span className={`text-[11px] font-semibold opacity-80 ${_skin.noteBody}`}>
-                                                                        {window._piperTTS.voiceMap[activeNonEnLangCode].name}
-                                                                    </span>
-                                                                )}
-                                                            </div>
-                                                        )}
-                                                        {!piperSupportsActiveLang && (
-                                                            <p data-device-voice-tip="true" className={`mt-1.5 text-[11px] leading-snug opacity-85 ${_skin.noteBody}`}>{deviceVoiceInstallTip}</p>
-                                                        )}
-                                                        {piperSupportsActiveLang && kokoroCapability.ok && (
-                                                            <label className="mt-2 flex items-start gap-2 cursor-pointer">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    id="header-prefer-offline-non-english"
-                                                                    data-piper-prefer-offline="true"
-                                                                    className="mt-0.5 accent-indigo-600"
-                                                                    checked={preferOfflineNonEnglish}
-                                                                    onChange={(e) => {
-                                                                        const checked = e.currentTarget.checked;
-                                                                        setPreferOfflineNonEnglish(checked);
-                                                                        try {
-                                                                            const cur = _hdrSafeJsonObject(localStorage.getItem('alloflow_ai_config'));
-                                                                            localStorage.setItem('alloflow_ai_config', JSON.stringify({ ...cur, preferOfflineNonEnglishVoice: checked }));
-                                                                        } catch (_) {
-                                                                            setPreferOfflineNonEnglish(!checked);
-                                                                            addToast(t('header.audio_setting_save_failed') || 'This audio setting could not be saved. Your previous choice is still active.', 'error');
-                                                                        }
-                                                                    }}
-                                                                    aria-label={t('header.piper_prefer_offline_label', { lang: leveledTextLanguage }) || `Use offline voice (Piper) first for ${leveledTextLanguage}`}
-                                                                />
-                                                                <span className="text-xs leading-tight">
-                                                                    <span className="font-bold block">{t('header.piper_prefer_offline_label', { lang: leveledTextLanguage }) || `Use offline voice (Piper) first for ${leveledTextLanguage}`}</span>
-                                                                    <span className="opacity-80">{t('header.piper_prefer_offline_desc') || 'Keeps non-English read-aloud on-device. English still uses Gemini or Kokoro.'}</span>
-                                                                </span>
-                                                            </label>
-                                                        )}
-                                                        <div className={`text-xs ${_skin.noteHead} mt-1`}>{t('header.kokoro_english_only') || 'Kokoro voice applies to English content'}</div>
-                                                    </div>
+                                                {piperLanguages.length > 0 && kokoroCapability.ok && (window._piperTTS || window.__loadPiperTTS) && (
+                                                    <section className={`mt-2 p-2 rounded-lg border ${_skin.note}`} aria-labelledby="header-piper-voices">
+                                                        <h3 id="header-piper-voices" className={`text-xs font-bold ${_skin.noteHead}`}>{voiceText('voice_piper_group', 'Piper · offline voices')}</h3>
+                                                        <ul className="divide-y divide-current/10">
+                                                            {piperLanguages.map(language => {
+                                                                const { code, label } = language;
+                                                                const piper = window._piperTTS;
+                                                                if (piper?.supportsLanguage && !piper.supportsLanguage(code)) return null;
+                                                                const downloaded = !!(piper?.isLanguageReady?.(code) || piperSavedByLang[code]);
+                                                                const downloading = piperDownloadingLang === code;
+                                                                const removing = piperRemovingLang === code;
+                                                                const model = piper?.voiceMap?.[code]?.name?.match(/\(([^)]+)\)$/)?.[1];
+                                                                const namedVoice = model ? label + ' · ' + model : label;
+                                                                const busy = !!(piperDownloadingLang || piperRemovingLang || previewingVoice);
+                                                                return (
+                                                                    <li key={code} className="py-2" data-piper-lang-status={downloading ? 'downloading' : downloaded ? 'ready' : 'available'}>
+                                                                        <div className={`text-xs font-semibold ${_skin.noteBody}`}>{namedVoice}</div>
+                                                                        {downloading ? (
+                                                                            <progress
+                                                                                aria-label={voiceText('piper_downloading_aria', 'Downloading offline ' + label + ' voice', { lang: label })}
+                                                                                max={100} value={piperDownloadPct} className="mt-1 h-2 w-full accent-indigo-600"
+                                                                            />
+                                                                        ) : (
+                                                                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                                                                {downloaded ? (
+                                                                                    <>
+                                                                                        <span className={`text-[11px] ${_skin.noteBody}`}>{voiceText('voice_downloaded', 'Downloaded')}</span>
+                                                                                        {renderVoicePreviewButton('piper', code, 'Piper · ' + namedVoice, language, !!(piperDownloadingLang || piperRemovingLang))}
+                                                                                        <button type="button" data-piper-remove-voice={code} disabled={busy}
+                                                                                            aria-label={voiceText('voice_piper_remove', 'Remove offline ' + label + ' voice', { lang: label })}
+                                                                                            onClick={() => removePiperLangDownload(code, label)}
+                                                                                            className={`min-h-9 rounded-lg border px-2.5 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}>
+                                                                                            {removing ? voiceText('piper_removing', 'Removing…') : (t('common.remove') || 'Remove')}
+                                                                                        </button>
+                                                                                    </>
+                                                                                ) : (
+                                                                                    <button type="button" data-piper-get-voice={code} disabled={busy}
+                                                                                        aria-label={voiceText('piper_download_btn', 'Download offline ' + label + ' voice', { lang: label })}
+                                                                                        onClick={() => startPiperLangDownload(code, label)}
+                                                                                        className={`min-h-9 rounded-lg border px-2.5 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}>
+                                                                                        {voiceText('voice_download', 'Download')}
+                                                                                    </button>
+                                                                                )}
+                                                                            </div>
+                                                                        )}
+                                                                    </li>
+                                                                );
+                                                            })}
+                                                        </ul>
+                                                        <label className="mt-1 flex items-start gap-2 cursor-pointer">
+                                                            <input type="checkbox" id="header-prefer-offline-non-english" data-piper-prefer-offline="true" className="mt-0.5 accent-indigo-600"
+                                                                checked={preferOfflineNonEnglish}
+                                                                onChange={e => {
+                                                                    const checked = e.currentTarget.checked;
+                                                                    setPreferOfflineNonEnglish(checked);
+                                                                    try {
+                                                                        const cur = _hdrSafeJsonObject(localStorage.getItem('alloflow_ai_config'));
+                                                                        localStorage.setItem('alloflow_ai_config', JSON.stringify({ ...cur, preferOfflineNonEnglishVoice: checked }));
+                                                                    } catch (_) {
+                                                                        setPreferOfflineNonEnglish(!checked);
+                                                                        addToast(voiceText('audio_setting_save_failed', 'Could not save this audio setting.'), 'error');
+                                                                    }
+                                                                }}
+                                                            />
+                                                            <span className="text-xs font-bold leading-tight">{voiceText('voice_piper_prefer', 'Prefer Piper for supported languages')}</span>
+                                                        </label>
+                                                    </section>
                                                 )}
                                                 <div className="flex gap-2 mt-3">
                                                     <div className="flex-1">
@@ -3387,19 +3510,6 @@ function HeaderBar(props) {
                                                         />
                                                     </div>
                                                 </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        if (_hdrIsGlobalMuted()) return;
-                                                        const testVoice = typeof window !== 'undefined' && window.__alloTestVoice;
-                                                        if (typeof testVoice === 'function') testVoice();
-                                                    }}
-                                                    disabled={!(typeof window !== 'undefined' && typeof window.__alloTestVoice === 'function')}
-                                                    className={`mt-3 w-full min-h-9 rounded-lg border px-3 py-2 text-xs font-bold ${_skin.surface} ${_skin.action} disabled:opacity-50 disabled:cursor-not-allowed`}
-                                                    aria-label={t('header.voice_test_aria') || 'Test the selected voice and audio output'}
-                                                >
-                                                    {t('header.voice_test') || 'Test voice'}
-                                                </button>
                                                 <p className={`text-xs ${theme === 'light' ? 'text-slate-600' : 'text-slate-300'} mt-2 italic leading-tight`}>
                                                     {t('settings.voice.helper')}
                                                 </p>

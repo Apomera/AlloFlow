@@ -665,6 +665,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
   const resourceUiText = (key, fallback) => { const value = t(key); return value && value !== key ? value : fallback; };
   const [resourceSearch, setResourceSearch] = React.useState('');
   const [resourceTypeFilter, setResourceTypeFilter] = React.useState('all');
+  const [resourceLanguageFilter, setResourceLanguageFilter] = React.useState('');
   // Lesson parts are a teacher planning aid: colours on by default, remembered per browser.
   const canShowLessonParts = !!isTeacherMode && !isIndependentMode && !isParentMode;
   const [lessonPartColors, setLessonPartColors] = React.useState(() => {
@@ -762,9 +763,10 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
     resourceTypeLabelCache.set(type, label);
     return label;
   };
-  const getHistoryDisplayTitle = (type, title, fallback) => {
+  const getHistoryDisplayTitle = (type, title, fallback, item) => {
     const safeTitle = getSafeRowText(title, fallback, 240);
-    return ['lesson-plan', 'directions'].includes(type) && /^(?:(?:UDL\s+)?Lesson Plan|Assignment Directions)$/i.test(safeTitle)
+    const translated = getSafeArtifactField(item, 'translationOf') || getSafeArtifactField(getSafeArtifactField(item, 'config'), 'translationOf');
+    return !translated && ['lesson-plan', 'directions'].includes(type) && /^(?:(?:UDL\s+)?Lesson Plan|Assignment Directions)$/i.test(safeTitle)
       ? getResourceTypeLabel(type) : safeTitle;
   };
   const getHistoryDisplayMeta = (type, meta) => {
@@ -797,18 +799,131 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
   const displayedResourceTypes = resourceTypeFilter !== 'all' && !resourceTypes.includes(resourceTypeFilter)
     ? [resourceTypeFilter, ...resourceTypes]
     : resourceTypes;
+  const languagePipeline = window.AlloModules?.TextPipelineHelpers;
+  const uiLanguage = props.currentUiLanguage || (typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en');
+  const normalizeSavedLanguage = value => {
+    if (typeof value !== 'string') return '';
+    const name = getSafeRowText(value, '', 80);
+    if (!/\p{L}/u.test(name) || /^(all selected languages|all-selected|all \+ english|multilingual|app|auto|off|unknown|und)$/i.test(name)) return '';
+    return languagePipeline?.normalizeLanguageName?.(name) || name;
+  };
+  const languageLabel = name => languagePipeline?.languageLabels?.(name, uiLanguage)?.inUi || name;
+  const savedField = getSafeArtifactField;
+  const textPresent = value => typeof value === 'string' && !!value.trim();
+  const savedEntries = value => {
+    try { return value && typeof value === 'object' ? Object.entries(value) : []; } catch (_) { return []; }
+  };
+  const glossaryTranslationPresent = value => {
+    const normalize = window.AlloModules?.normalizeGlossaryTranslation;
+    if (typeof normalize === 'function') {
+      try { return textPresent(normalize(value)?.spoken); } catch (_) { return false; }
+    }
+    return textPresent(value) || ['text', 'translation', 'term', 'word', 'def', 'definition', 'meaning']
+      .some(key => textPresent(savedField(value, key)));
+  };
+  const hasCompanionText = (data) => {
+    const seen = new WeakSet();
+    const pending = [data];
+    let inspected = 0;
+    while (pending.length && inspected++ < 4000) {
+      const value = pending.pop();
+      if (typeof value === 'string') {
+        const marker = /---\s*(?:ENGLISH\s+)?TRANSLATION\s*---/i.exec(value);
+        if (marker && value.slice(marker.index + marker[0].length).trim()) return true;
+        continue;
+      }
+      if (!value || typeof value !== 'object' || seen.has(value)) continue;
+      seen.add(value);
+      for (const [key, child] of savedEntries(value)) {
+        if ((/_en$/i.test(key) || key === 'translatedText') &&
+            (textPresent(child) || (Array.isArray(child) && child.some(textPresent)))) return true;
+        if (typeof child === 'object' || textPresent(child) && !child.startsWith('data:')) pending.push(child);
+      }
+    }
+    return false;
+  };
+  const getResourceLanguages = item => {
+    const type = savedField(item, 'type');
+    const data = savedField(item, 'data');
+    const config = savedField(item, 'config');
+    const languages = new Map();
+    const add = raw => {
+      const name = normalizeSavedLanguage(raw);
+      if (name) languages.set(name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), name);
+    };
+    const addNamedTranslations = (translations, hasText) => {
+      for (const [name, value] of savedEntries(translations)) if (hasText(value)) add(name);
+    };
+    const snapshot = type === 'adventure' && savedField(data, 'snapshot');
+    const savedAdventureMode = type === 'adventure' && (savedField(config, 'adventureLanguageMode')
+      || savedField(savedField(snapshot, '_adventureConfig'), 'languageMode'));
+    const isTranslatedAdventure = type === 'adventure' && (savedField(item, 'translationOf') || savedField(config, 'translationOf'));
+    const adventureMode = !isTranslatedAdventure && savedAdventureMode;
+    const isMixedAdventure = typeof adventureMode === 'string' && /^all \+ english$/i.test(adventureMode);
+    if (type === 'glossary') {
+      try {
+        add(languagePipeline?.getGlossaryBaseLanguage?.(item)
+          || savedField(item, 'baseLanguage') || savedField(config, 'baseLanguage') || 'English');
+      } catch (_) {}
+      const snapshotRows = getSafeArraySnapshot(data);
+      const rows = snapshotRows.length ? snapshotRows : getSafeArraySnapshot(savedField(data, 'terms'));
+      for (const row of rows) {
+        if (textPresent(savedField(row, 'term'))) add(savedField(row, 'termLanguage') || savedField(row, 'baseLanguage'));
+        if (textPresent(savedField(row, 'def'))) add(savedField(row, 'definitionLanguage'));
+        addNamedTranslations(savedField(row, 'translations'), glossaryTranslationPresent);
+      }
+    } else if (!isMixedAdventure) {
+      const gradeProfile = savedField(savedField(item, 'instructionalText') || savedField(config, 'instructionalText'), 'complexity');
+      const sourceSnapshot = savedField(item, 'sourceSnapshot');
+      const primaryLanguage = [type === 'analysis' && savedField(data, 'sourceLanguage'),
+        type === 'analysis' && savedField(sourceSnapshot, 'language'),
+        typeof adventureMode === 'string' && adventureMode.replace(/ \+ English$/i, ''),
+        savedField(config, 'language'), savedField(item, 'language'), savedField(gradeProfile, 'language'),
+        savedField(item, 'sourceLanguage'), savedField(data, 'sourceLanguage'), savedField(data, 'language'),
+        savedField(savedField(data, 'lessonRef'), 'language'), savedField(sourceSnapshot, 'language')]
+        .find(value => normalizeSavedLanguage(value));
+      add(primaryLanguage);
+    }
+    const savedContentLanguages = isTranslatedAdventure && savedAdventureMode ? undefined : savedField(config, 'contentLanguages');
+    for (const name of getSafeArraySnapshot(savedContentLanguages, 80)) add(name);
+    if (type === 'analysis') {
+      addNamedTranslations(savedField(data, 'sourceTranslations'), textPresent);
+      addNamedTranslations(savedField(data, 'reportTranslations'), report => savedEntries(report).length > 0);
+      if (textPresent(savedField(data, 'translatedText'))) add(savedField(data, 'translatedTextLanguage'));
+    } else if (type === 'adventure' && !isTranslatedAdventure && savedContentLanguages === undefined) {
+      const scene = savedField(snapshot, 'currentScene');
+      for (const name of getSafeArraySnapshot(savedField(scene, 'contentLanguages'), 80)) add(name);
+    } else if (type !== 'glossary' && (type !== 'adventure' || isTranslatedAdventure)) {
+      try {
+        const target = normalizeSavedLanguage(languagePipeline?.getArtifactTranslationTarget?.(item)
+          || savedField(config, 'attachedTranslationTarget') || savedField(item, 'translationTarget')
+          || savedField(config, 'translationTarget') || 'English');
+        if (target && ![...languages.values()].some(name => name === target) && hasCompanionText(data)) add(target);
+      } catch (_) {}
+    }
+    return { languages, isMixedAdventure };
+  };
+  const resourceLanguages = new Map(unitFilteredHistory.map(item => [item, getResourceLanguages(item)]));
+  const languageOptions = new Map();
+  for (const { languages } of resourceLanguages.values()) {
+    for (const [key, name] of languages) if (!languageOptions.has(key)) languageOptions.set(key, languageLabel(name));
+  }
+  const canFilterResourceLanguages = languageOptions.size > 1;
+  const sortedLanguageOptions = [...languageOptions].sort((a, b) => a[1].localeCompare(b[1]));
+  const activeResourceLanguage = canFilterResourceLanguages && languageOptions.has(resourceLanguageFilter) ? resourceLanguageFilter : '';
   const normalizedResourceSearch = resourceSearch.trim().toLocaleLowerCase();
-  const isResourceFilterActive = normalizedResourceSearch.length > 0 || resourceTypeFilter !== 'all';
+  const isResourceFilterActive = normalizedResourceSearch.length > 0 || resourceTypeFilter !== 'all' || !!activeResourceLanguage;
   const filteredHistory = unitFilteredHistory.filter(item => {
     if (!item) return false;
     const itemType = getSafeRowText(getSafeArtifactField(item, 'type'), '', 100);
     if (resourceTypeFilter !== 'all' && itemType !== resourceTypeFilter) return false;
+    if (activeResourceLanguage && !resourceLanguages.get(item)?.languages.has(activeResourceLanguage)) return false;
     if (!normalizedResourceSearch) return true;
     let fallbackDefaultTitle = 'Resource';
     try { fallbackDefaultTitle = getDefaultTitle(itemType); } catch (_) {}
     const itemTitle = getHistoryDisplayTitle(itemType,
       getSafeArtifactField(item, 'title'),
-      getSafeRowText(fallbackDefaultTitle, 'Resource', 240)
+      getSafeRowText(fallbackDefaultTitle, 'Resource', 240), item
     );
     const rawMeta = getSafeArtifactField(item, 'meta');
     const itemMeta = getHistoryDisplayMeta(itemType, rawMeta);
@@ -851,6 +966,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
   const clearResourceFilters = () => {
     setResourceSearch('');
     setResourceTypeFilter('all');
+    setResourceLanguageFilter('');
   };
   // "Uncategorized" includes resources whose unit no longer exists, matching the host filter.
   const knownUnitIds = new Set((Array.isArray(units) ? units : [])
@@ -1030,7 +1146,11 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
     setResourceActionsId(null);
     if (movingItemId) setMovingItemId(null);
     if (isSyncMode) setIsOrganizing(false);
-  }, [activeUnitId, resourceSearch, resourceTypeFilter, isSyncMode]);
+  }, [activeUnitId, resourceSearch, resourceTypeFilter, activeResourceLanguage, isSyncMode]);
+
+  React.useEffect(() => {
+    if (resourceLanguageFilter && !activeResourceLanguage) setResourceLanguageFilter('');
+  }, [resourceLanguageFilter, activeResourceLanguage]);
 
   const finishResourceRename = (event, itemInstanceId, cancel = false) => {
     if (cancel) handleCancelEdit(event); else handleSaveEdit(event);
@@ -1438,12 +1558,22 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                     </button>
                                 )}
                             </div>
-                            <select value={resourceTypeFilter} onChange={(e) => setResourceTypeFilter(e.target.value)} aria-label={t('history.filter_by_type_aria')} className="min-h-11 min-w-[120px] flex-1 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
-                                <option value="all">{t('history.all_types')}</option>
-                                {displayedResourceTypes.map(type => (
-                                    <option key={type} value={type}>{getResourceTypeLabel(type)}</option>
-                                ))}
-                            </select>
+                            <div className={canFilterResourceLanguages ? 'flex min-w-0 flex-1 basis-[248px] flex-wrap gap-2' : 'contents'}>
+                                <select value={resourceTypeFilter} onChange={(e) => setResourceTypeFilter(e.target.value)} aria-label={t('history.filter_by_type_aria')} className="min-h-11 min-w-[120px] flex-1 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                                    <option value="all">{t('history.all_types')}</option>
+                                    {displayedResourceTypes.map(type => (
+                                        <option key={type} value={type}>{getResourceTypeLabel(type)}</option>
+                                    ))}
+                                </select>
+                                {canFilterResourceLanguages && (
+                                    <select data-history-language-filter value={activeResourceLanguage} onChange={(e) => setResourceLanguageFilter(e.target.value)}
+                                        aria-label={resourceUiText('history.filter_by_language_aria', 'Filter resources by language')}
+                                        className="min-h-11 min-w-[120px] flex-1 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                                        <option value="">{resourceUiText('history.all_languages', 'All languages')}</option>
+                                        {sortedLanguageOptions.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                                    </select>
+                                )}
+                            </div>
                             {canShowLessonParts && (
                                 <label className="flex min-h-11 items-center gap-2 px-1 text-xs font-semibold text-slate-700">
                                     <input type="checkbox" data-history-lesson-part-colors checked={lessonPartColors} onChange={(e) => changeLessonPartColors(e.target.checked)} className="h-4 w-4" />
@@ -1704,13 +1834,22 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                         let rawDefaultItemTitle = 'Resource';
                         try { rawDefaultItemTitle = getDefaultTitle(itemType, item); } catch (_) {}
                         const defaultItemTitle = getSafeRowText(rawDefaultItemTitle, 'Resource', 240);
-                        const safeItemTitle = getHistoryDisplayTitle(itemType, getSafeArtifactField(item, 'title'), defaultItemTitle);
+                        const safeItemTitle = getHistoryDisplayTitle(itemType, getSafeArtifactField(item, 'title'), defaultItemTitle, item);
                         const itemTitle = (isTeacherMode && !isIndependentMode)
                             ? safeItemTitle
                             : safeSanitize(safeItemTitle);
                         const rawItemMeta = getSafeArtifactField(item, 'meta');
                         const itemMeta = getHistoryDisplayMeta(itemType, rawItemMeta);
                         const itemTypeLabel = getResourceTypeLabel(itemType);
+                        const itemLanguageInfo = resourceLanguages.get(item);
+                        const itemLanguageNames = [...(itemLanguageInfo?.languages.keys() || [])].map(key => languageOptions.get(key));
+                        const itemIsMultilingual = !!itemLanguageInfo?.isMixedAdventure || itemLanguageNames.length > 2;
+                        const itemLanguageBadge = itemIsMultilingual
+                            ? resourceUiText('history.multilingual', 'Multilingual')
+                            : canFilterResourceLanguages ? itemLanguageNames.join(' · ') : '';
+                        const itemLanguageDetails = itemLanguageBadge && (itemLanguageNames.length > 1
+                            ? languagePipeline?.formatLanguageList?.(itemLanguageNames, uiLanguage) || itemLanguageNames.join(', ')
+                            : itemLanguageNames[0]);
                         const itemTextBadge = getInstructionalTextBadge(item);
                         const itemTextBadgeClass = itemTextBadge && itemTextBadge.tone === 'blue'
                             ? 'border-blue-200 bg-blue-50 text-blue-800'
@@ -1848,6 +1987,8 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                 isOpening ? t('common.loading') : '',
                                                 itemTitle,
                                                 itemTypeLabel,
+                                                itemLanguageBadge,
+                                                itemIsMultilingual ? itemLanguageDetails : '',
                                                 itemPhase ? itemPhaseLabel : '',
                                                 itemTextBadge ? itemTextBadge.label : '',
                                                 itemOlderSourceLabel,
@@ -1872,6 +2013,12 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                         {itemTypeLabel}
                                                     </span>
                                                     {' '}
+                                                    {itemLanguageBadge && (
+                                                        <span data-history-resource-languages className="rounded-full border border-slate-200 px-2 py-0.5 font-semibold" title={itemLanguageDetails || undefined}>
+                                                            {itemLanguageBadge}
+                                                        </span>
+                                                    )}
+                                                    {itemLanguageBadge && ' '}
                                                     {itemPhase && (
                                                         <span data-history-lesson-part data-lesson-phase={itemPhase} className="rp-phase-chip rounded-full border px-2 py-0.5 font-semibold">
                                                             {itemPhaseLabel}

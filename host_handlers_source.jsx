@@ -16,21 +16,34 @@ function _alloW2T(key, fallback, params) {
 // object: every `__d.<binding>` reads the live component/module binding, exactly as the
 // original closure did. Handlers moved together call each other directly.
 
+const _alloTranslationId = value => typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
+const _alloTranslationUnit = item => {
+  const value = _alloTranslationId(item && (item.unitId || item.config?.unitId));
+  return value && !['all', 'uncategorized', 'none'].includes(value.toLowerCase()) ? value : '';
+};
+const _alloTranslationSourceIds = item => {
+  if (!item) return [];
+  const config = item.config || {};
+  const profile = item.instructionalText || config.instructionalText || {};
+  const snapshot = item.sourceSnapshot || config.sourceSnapshot || {};
+  return [item.sourceFamilyId, config.sourceFamilyId, item.sourceArtifactId, item.primaryArtifactId,
+    config.sourceArtifactId, config.primaryArtifactId, profile.sourceArtifactId, profile.primaryArtifactId,
+    snapshot.sourceArtifactId].map(_alloTranslationId).filter(Boolean);
+};
+const _alloIsTranslationCopy = item => Boolean(item.translationOf || item.sourceTranslationOf || item.translationProvenance
+    || item.config?.translationOf || item.config?.sourceTranslationOf || item.config?.translationProvenance
+    || (item.type !== 'analysis' && item.meta?.translatedTo));
+
 // Resolve the translation batch from saved resource identity. A known pack must
 // never silently widen to the whole workspace when its matching list is empty.
 function _alloSelectTranslationBatchItems(history, current, options = {}) {
   const list = Array.isArray(history) ? history : [];
   const scope = options.scope === 'single' || options.scope === 'all' ? options.scope : 'pack';
-  const text = value => value == null ? '' : String(value).trim();
-  const unitOf = item => {
-    const value = text(item && (item.unitId || item.config?.unitId));
-    return value && !['all', 'uncategorized', 'none'].includes(value.toLowerCase()) ? value : '';
-  };
+  const text = _alloTranslationId;
+  const unitOf = _alloTranslationUnit;
+  const sourceIdsOf = _alloTranslationSourceIds;
   const supported = item => item && typeof item === 'object' && item.type
     && !['image', 'gemini-bridge', 'audio', 'udl-advice'].includes(item.type);
-  const isCopy = item => Boolean(item.translationOf || item.sourceTranslationOf || item.translationProvenance
-    || item.config?.translationOf || item.config?.sourceTranslationOf || item.config?.translationProvenance
-    || (item.type !== 'analysis' && item.meta?.translatedTo));
   const instanceOf = item => text(item && (item._artifactInstanceId || item.artifactInstanceId));
   const sameResource = (left, right) => left && right && text(left.id) && text(left.id) === text(right.id)
     && (!instanceOf(right) || instanceOf(left) === instanceOf(right));
@@ -40,7 +53,7 @@ function _alloSelectTranslationBatchItems(history, current, options = {}) {
   }
   const seen = new Set();
   const originals = list.filter(item => {
-    if (!supported(item) || isCopy(item)) return false;
+    if (!supported(item) || _alloIsTranslationCopy(item)) return false;
     const key = text(item.id) && text(item.id) + '\u0000' + instanceOf(item);
     if (key && seen.has(key)) return false;
     if (key) seen.add(key);
@@ -49,15 +62,6 @@ function _alloSelectTranslationBatchItems(history, current, options = {}) {
   if (scope === 'all') return { items: originals, kind: 'workspace' };
   const unit = unitOf(anchor);
   if (unit) return { items: originals.filter(item => unitOf(item) === unit), kind: 'pack' };
-  const sourceIdsOf = item => {
-    if (!item) return [];
-    const config = item.config || {};
-    const profile = item.instructionalText || config.instructionalText || {};
-    const snapshot = item.sourceSnapshot || config.sourceSnapshot || {};
-    return [item.sourceFamilyId, config.sourceFamilyId, item.sourceArtifactId, item.primaryArtifactId,
-      config.sourceArtifactId, config.primaryArtifactId, profile.sourceArtifactId, profile.primaryArtifactId,
-      snapshot.sourceArtifactId].map(text).filter(Boolean);
-  };
   const sourceIds = new Set(sourceIdsOf(anchor));
   if (anchor?.type === 'analysis' && text(anchor.id)
     && originals.some(item => item !== anchor && sourceIdsOf(item).includes(text(anchor.id)))) sourceIds.add(text(anchor.id));
@@ -84,7 +88,89 @@ function _alloSelectTranslationBatchItems(history, current, options = {}) {
   return { items: originals, kind: 'workspace' };
 }
 
+function _alloPassageTranslationGlossaries(passage, history, targetLanguage, companionLanguage, preferredOriginal) {
+  if (passage?.type !== 'simplified') return {};
+  const modules = typeof window !== 'undefined' && window.AlloModules;
+  const pipeline = modules?.TextPipelineHelpers;
+  const unit = _alloTranslationUnit(passage);
+  const familyOf = item => _alloTranslationId(item.sourceFamilyId || item.config?.sourceFamilyId);
+  const passageFamily = familyOf(passage);
+  const passageIds = _alloTranslationSourceIds(passage);
+  const glossaryItems = (Array.isArray(history) ? history : []).filter(item => item?.type === 'glossary');
+  const related = [];
+  const legacyInUnit = [];
+  const conflicts = glossary => {
+    const glossaryUnit = _alloTranslationUnit(glossary);
+    const family = familyOf(glossary);
+    return (unit && glossaryUnit && unit !== glossaryUnit) || (passageFamily && family && passageFamily !== family);
+  };
+  for (const glossary of glossaryItems) {
+    if (conflicts(glossary)) continue;
+    const glossaryIds = _alloTranslationSourceIds(glossary);
+    if (glossaryIds.some(id => passageIds.includes(id) || id === _alloTranslationId(passage.id))
+      || modules?.InstructionalContext?.sameReadingFamily?.(passage, glossary)) related.push(glossary);
+    else if (unit && unit === _alloTranslationUnit(glossary) && (!passageIds.length || !glossaryIds.length)) legacyInUnit.push(glossary);
+  }
+  // The shared finder can fall back to the latest glossary. Fence its input
+  // first and keep source-confirmed siblings ahead of the legacy pack fallback.
+  const candidates = related.length ? related : legacyInUnit;
+  const pick = items => modules?.GlossaryHelpers?.findRelatedHistoryItem?.(items, 'glossary', passage) || items.at(-1);
+  const sameLanguage = pipeline?.isSameLanguage || ((a, b) => !!a && !!b && String(a).trim().toLowerCase() === String(b).trim().toLowerCase());
+  const rows = glossary => Array.isArray(glossary.data) ? glossary.data : Array.isArray(glossary.data?.terms) ? glossary.data.terms : [];
+  const hasLanguage = (glossary, language) => {
+    if (pipeline?.getGlossaryTermForLanguage) return rows(glossary).some(row => pipeline.getGlossaryTermForLanguage(glossary, row, language));
+    const base = pipeline?.getGlossaryBaseLanguage?.(glossary) || glossary.baseLanguage || glossary.config?.baseLanguage || 'English';
+    return rows(glossary).some(row => row && ((sameLanguage(row.termLanguage || base, language) && _alloTranslationId(row.term))
+      || Object.entries(row.translations || {}).some(([name, value]) => sameLanguage(name, language)
+        && _alloTranslationId(typeof value === 'object' ? value?.term : value))));
+  };
+  const sourceLanguage = pipeline?.getArtifactPrimaryLanguage?.(passage) || passage.config?.language || passage.language || 'English';
+  const originals = candidates.filter(glossary => !_alloIsTranslationCopy(glossary));
+  const originalInLanguage = pick(originals.filter(glossary => hasLanguage(glossary, sourceLanguage)));
+  const original = originals.includes(preferredOriginal) ? preferredOriginal : originalInLanguage || pick(originals);
+  // Some older translated copies have lineage but omit the source family.
+  // A public ID imported twice is insufficient to identify such an orphan.
+  const sourceId = _alloTranslationId(original?.id);
+  const hasUniqueSourceId = sourceId && history.filter(item => _alloTranslationId(item?.id) === sourceId).length === 1;
+  const linksToSource = glossary => hasUniqueSourceId && [glossary.translationOf, glossary.translationSourceId,
+    glossary.sourceTranslationOf, glossary.translationProvenance?.sourceId, glossary.config?.translationOf,
+    glossary.config?.translationSourceId, glossary.config?.sourceTranslationOf, glossary.config?.translationProvenance?.sourceId]
+    .some(id => _alloTranslationId(id) === sourceId);
+  const linked = glossaryItems.filter(glossary => !conflicts(glossary) && linksToSource(glossary)
+    && (!_alloTranslationSourceIds(glossary).length || related.includes(glossary)));
+  const inLanguage = language => pick(linked.filter(glossary => hasLanguage(glossary, language)))
+    || pick(candidates.filter(glossary => hasLanguage(glossary, language)));
+  return { original, source: (original && hasLanguage(original, sourceLanguage) ? original : inLanguage(sourceLanguage)) || original,
+    target: inLanguage(targetLanguage), companion: companionLanguage ? inLanguage(companionLanguage) : null };
+}
+
 const _alloLessonRevisionSessions = new WeakMap();
+
+function _alloRemapTranslatedResourceLinks(item, copyIds, cleanNewDirections = false) {
+  const remap = value => {
+    if (typeof value === 'string') return value.replace(/(\(\s*resource:\s*)([^\s)]+)(\s*\))/g,
+      (match, prefix, id, suffix) => copyIds.has(id) ? prefix + copyIds.get(id) + suffix : match);
+    if (Array.isArray(value)) {
+      const entries = value.map(remap);
+      return entries.some((entry, index) => entry !== value[index]) ? entries : value;
+    }
+    if (!value || typeof value !== 'object') return value;
+    const fields = Object.entries(value).map(([key, nested]) => {
+      const id = (key === 'resourceRef' || key === 'resourceId') && ['string', 'number'].includes(typeof nested)
+        ? copyIds.get(String(nested)) : null;
+      return [key, id || remap(nested)];
+    });
+    return fields.some(([key, nested]) => nested !== value[key]) ? Object.fromEntries(fields) : value;
+  };
+  let data = item.data;
+  const board = cleanNewDirections && item.type === 'directions' && data?.choiceBoard;
+  if (board && Array.isArray(board.items) && !board.items.length) {
+    const { items, ...choiceBoard } = board;
+    data = { ...data, choiceBoard };
+  }
+  if (copyIds.size) data = remap(data);
+  return data === item.data ? item : { ...item, data };
+}
 
 function createHostHandlers(__d) { if (__d && typeof __d.t === 'function') _alloW2PropT = __d.t; 
 const restoreOutputLanguageSettings = settings => {
@@ -2251,17 +2337,38 @@ const calculateReadability = (text) => {
     };
   };
 const handleTranslateAction = async (requestedScope, options = {}) => {
+    const runRef = __d.translationRunRef;
+    const previousRun = runRef?.current;
+    const workspaceVersion = __d.workspaceReplacementGenerationRef?.current;
+    if (__d.isProcessing || previousRun?.running) return;
+    const retry = options.retryFailed && previousRun?.workspaceVersion === workspaceVersion ? previousRun : null;
+    if (options.retryFailed && !retry) return;
     // Capture the clicked scope before React applies the modal's state update.
-    const translationScope = ['single', 'pack', 'all'].includes(requestedScope) ? requestedScope : __d.translateScope;
-    const targetLanguage = String(__d.targetTranslationLang || '').trim();
+    const translationScope = retry?.scope ?? (['single', 'pack', 'all'].includes(requestedScope) ? requestedScope : __d.translateScope);
+    const targetLanguage = retry?.targetLanguage ?? String(__d.targetTranslationLang || '').trim();
     if (!targetLanguage) {
         __d.addToast(__d.t('toasts.enter_target_language'), "error");
         return;
     }
-    if (__d.isProcessing) return;
-    const batch = getTranslationBatchItems(translationScope);
-    const itemsToProcess = batch.items;
-    if (!itemsToProcess.length) {
+    const readHistory = () => __d._resourceMutationStateRef?.current?.history || __d.history || [];
+    const getInstanceId = item => item._artifactInstanceId || item.artifactInstanceId;
+    const matchesSource = (item, entry) => item && item.type === entry.type && (entry.id == null
+        ? item === entry.unsavedSource
+        : String(item.id) === String(entry.id) && (!entry.instanceId || getInstanceId(item) === entry.instanceId));
+    const findSource = entry => {
+        const state = __d._resourceMutationStateRef?.current;
+        const current = state && Object.hasOwn(state, 'generatedContent') ? state.generatedContent : __d.generatedContent;
+        return readHistory().find(item => matchesSource(item, entry)) || (!entry.saved && matchesSource(current, entry) ? current : null);
+    };
+    const batch = retry ? null : getTranslationBatchItems(translationScope);
+    const initialHistory = readHistory();
+    const entries = retry ? retry.entries.map(entry => ({ ...entry })) : batch.items.map(item => {
+        const entry = { id: item.id, instanceId: getInstanceId(item), title: item.title || item.type,
+            type: item.type, status: 'pending', ...(item.id == null ? { unsavedSource: item } : {}) };
+        return { ...entry, saved: initialHistory.some(resource => matchesSource(resource, entry)) };
+    });
+    const attempts = entries.filter(entry => retry ? entry.status === 'failed' : entry.status === 'pending');
+    if (!attempts.length) {
         __d.addToast(__d.t('translate.no_resources') || 'There are no eligible resources to translate.', 'info');
         return;
     }
@@ -2273,87 +2380,111 @@ const handleTranslateAction = async (requestedScope, options = {}) => {
     const resolver = __d.resolveTranslationPolicy || pipeline?.resolveTranslationPolicy;
     const choicesFor = __d.translationTargetChoices || pipeline?.translationTargetChoices;
     const choices = typeof choicesFor === 'function' ? choicesFor(targetLanguage, uiLanguage, __d.selectedLanguages) : undefined;
-    const translationPolicy = typeof resolver === 'function'
+    const translationPolicy = retry?.translationPolicy ?? (typeof resolver === 'function'
         ? resolver(mode, targetLanguage, uiLanguage, choices)
-        : { enabled: mode !== 'off' && targetLanguage.toLowerCase() !== uiLanguage.toLowerCase(), target: mode === 'off' ? '' : uiLanguage, mode: mode || 'auto' };
+        : { enabled: mode !== 'off' && targetLanguage.toLowerCase() !== uiLanguage.toLowerCase(), target: mode === 'off' ? '' : uiLanguage, mode: mode || 'auto' });
+    const attemptSources = new Map(attempts.map((entry, index) => [entry, retry ? findSource(entry) : batch.items[index]]));
+    const glossaryPlans = new Map(attempts.filter(entry => entry.type === 'simplified').map(entry => {
+        const preferred = entry.glossarySource && findSource(entry.glossarySource);
+        const plan = _alloPassageTranslationGlossaries(attemptSources.get(entry), initialHistory, targetLanguage,
+            translationPolicy.enabled ? translationPolicy.target : null, preferred);
+        if (plan.original) {
+            const glossary = plan.original;
+            entry.glossarySource = { type: 'glossary', id: glossary.id, instanceId: getInstanceId(glossary), saved: true,
+                ...(glossary.id == null ? { unsavedSource: glossary } : {}) };
+        }
+        return [entry, plan];
+    }));
+    const glossaryAttempts = new Map(attempts.filter(entry => entry.type === 'glossary')
+        .map(entry => [attemptSources.get(entry), entry]));
+    const orderedAttempts = [...new Set(attempts.flatMap(entry => {
+        const dependency = glossaryAttempts.get(glossaryPlans.get(entry)?.original);
+        return dependency ? [dependency, entry] : [entry];
+    }))];
+    const finishedGlossaries = new Map();
+    if (retry) for (const entry of entries) {
+        if (entry.type !== 'glossary' || entry.status !== 'done' || !entry.copyId) continue;
+        const glossary = findSource(entry);
+        const copy = initialHistory.find(item => item?.type === 'glossary' && item.id === entry.copyId);
+        if (glossary && copy) finishedGlossaries.set(glossary, copy);
+    }
+    const run = { workspaceVersion, scope: translationScope, targetLanguage, translationPolicy, entries };
+    const sameWorkspace = () => __d.workspaceReplacementGenerationRef?.current === workspaceVersion;
+    const publish = running => {
+        const snapshot = { ...run, running, entries: entries.map(entry => ({ ...entry })) };
+        if (runRef) runRef.current = snapshot;
+        __d.setTranslationRun?.(snapshot);
+        return snapshot;
+    };
+    publish(true);
     __d.setIsProcessing(true);
     __d.setGenerationStep(__d.t('status_steps.preparing_translation', { lang: targetLanguage }) || `Preparing translation to ${targetLanguage}...`);
-    __d.setIsTranslateModalOpen(false);
+    if (!__d.setTranslationRun) __d.setIsTranslateModalOpen(false);
     __d.addToast(__d.t('toasts.translation_started'), "info");
     try {
         const newItems = [];
         const analysisUpdates = new Map();
-        const _translatedIdMap = {}; // originalId → translated copy's new id (for resourceRef repointing)
-        const _translateFailures = [];
-        for (let i = 0; i < itemsToProcess.length; i++) {
-            const item = itemsToProcess[i];
-            __d.setGenerationStep(__d.t('status_steps.translating_item', { current: i+1, total: itemsToProcess.length, title: item.title || item.type }) || `Translating ${i+1}/${itemsToProcess.length}: ${item.title || item.type}...`);
-            __d.setProcessingProgress({ current: i + 1, total: itemsToProcess.length });
-            // Per-item isolation (2026-07-20): one failed translation must not sink the rest of
-            // the pack — the completed copies land, the failures are named in the toast.
+        for (let i = 0; i < orderedAttempts.length; i++) {
+            if (!sameWorkspace()) return;
+            const entry = orderedAttempts[i];
+            const item = retry ? findSource(entry) : attemptSources.get(entry);
+            if (!item) {
+                entry.status = 'unavailable';
+                continue;
+            }
+            __d.setGenerationStep(__d.t('status_steps.translating_item', { current: i + 1, total: attempts.length, title: entry.title }) || `Translating ${i + 1}/${attempts.length}: ${entry.title}...`);
+            __d.setProcessingProgress({ current: i + 1, total: attempts.length });
             try {
-                const translatedItem = await __d.translateResourceItem(item, targetLanguage, { translationPolicy });
+                const glossaryPlan = glossaryPlans.get(entry);
+                const preferredTarget = finishedGlossaries.get(glossaryPlan?.original) || glossaryPlan?.target;
+                const translationGlossaries = [...new Set([preferredTarget, glossaryPlan?.source, glossaryPlan?.companion].filter(Boolean))];
+                const translatedItem = await __d.translateResourceItem(item, targetLanguage, {
+                    translationPolicy, requireTranslatedTitle: true, ...(translationGlossaries.length ? { translationGlossaries } : {})
+                });
                 if (item.type === 'analysis') {
                     // Analysis stays the same source artifact in both scopes. Other
                     // resources and directions retain their links to this exact id.
-                    analysisUpdates.set(item.id, { original: item, translated: translatedItem });
-                    _translatedIdMap[item.id] = item.id;
+                    analysisUpdates.set(entry, { original: item, translated: translatedItem });
                 } else {
-                const newItem = {
-                    ...translatedItem,
-                    id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
-                    timestamp: new Date()
-                };
-                _translatedIdMap[item.id] = newItem.id;
-                newItems.push(newItem);
+                    const newItem = {
+                        ...translatedItem,
+                        id: Date.now().toString() + Math.random().toString(36).slice(2, 11),
+                        timestamp: new Date()
+                    };
+                    newItems.push({ entry, item: newItem });
+                    if (item.type === 'glossary') finishedGlossaries.set(attemptSources.get(entry), newItem);
                 }
             } catch (itemErr) {
                 __d.warnLog('Translation failed for one resource, continuing:', item.type || 'unknown', itemErr?.message);
-                _translateFailures.push(item.title || item.type);
+                entry.status = 'failed';
             }
             await new Promise(r => setTimeout(r, 500));
         }
-        // Directions goal tethers must follow the translation: a game objective's resourceRef
-        // points at the ENGLISH item id — repoint it at the translated copy when that resource
-        // was translated in this batch, so auto-checking works for students on the translated pack.
-        // Choice cards live in choiceBoard.choices[].resourceRef; items[].resourceId is a legacy spelling.
-        const _remapChoiceCard = card => !card || typeof card !== 'object' ? card
-            : (card.resourceRef && _translatedIdMap[card.resourceRef]) ? { ...card, resourceRef: _translatedIdMap[card.resourceRef] }
-            : (card.resourceId && _translatedIdMap[card.resourceId]) ? { ...card, resourceId: _translatedIdMap[card.resourceId] } : card;
-        for (const newItem of newItems) {
-            if (newItem.type !== 'directions' || !newItem.data || typeof newItem.data !== 'object') continue;
-            const _board = newItem.data.choiceBoard && typeof newItem.data.choiceBoard === 'object' ? newItem.data.choiceBoard : null;
-            const { items: _boardItems, ..._boardRest } = _board || {};
-            const _hasCards = Array.isArray(_boardItems) && _boardItems.length > 0;
-            newItem.data = {
-                ...newItem.data,
-                objectives: (Array.isArray(newItem.data.objectives) ? newItem.data.objectives : []).map(o => (o && o.resourceRef && _translatedIdMap[o.resourceRef]) ? { ...o, resourceRef: _translatedIdMap[o.resourceRef] } : o),
-                ...(_board ? {
-                    choiceBoard: {
-                        ...(Array.isArray(_boardItems) && !_hasCards ? _boardRest : _board),
-                        ...(Array.isArray(_board.choices) ? { choices: _board.choices.map(_remapChoiceCard) } : {}),
-                        ...(_hasCards ? { items: _boardItems.map(_remapChoiceCard) } : {}),
-                    }
-                } : {}),
-            };
+        if (!sameWorkspace()) return;
+        const liveHistory = readHistory();
+        const liveIds = new Set(liveHistory.map(item => item?.id));
+        const previousCopies = entries.filter(entry => entry.status === 'done' && entry.copyId && liveIds.has(entry.copyId));
+        const previousCopyIds = new Set(previousCopies.map(entry => entry.copyId));
+        const copyIds = new Map(previousCopies.filter(entry => entry.id != null).map(entry => [String(entry.id), entry.copyId]));
+        const newCopyIds = new Map();
+        const completedCopies = [];
+        const originalOrder = new Map(entries.map((entry, index) => [entry, index]));
+        newItems.sort((left, right) => originalOrder.get(left.entry) - originalOrder.get(right.entry));
+        for (const { entry, item } of newItems) {
+            if (entry.saved && !findSource(entry)) {
+                entry.status = 'unavailable';
+                continue;
+            }
+            completedCopies.push(item);
+            entry.copyId = item.id;
+            if (entry.id != null) newCopyIds.set(String(entry.id), item.id);
         }
-        // Native resource links in plans and guides follow the successful copies
-        // from this batch. A failed or out-of-scope target keeps its original link.
-        const remapTranslatedLinks = value => {
-            if (typeof value === 'string') return value.replace(/(\(\s*resource:\s*)([^\s)]+)(\s*\))/g,
-                (match, prefix, id, suffix) => _translatedIdMap[id] ? prefix + _translatedIdMap[id] + suffix : match);
-            if (Array.isArray(value)) return value.map(remapTranslatedLinks);
-            if (!value || typeof value !== 'object') return value;
-            return Object.fromEntries(Object.entries(value).map(([key, nested]) => [key,
-                ['resourceRef', 'resourceId'].includes(key) && _translatedIdMap[nested]
-                    ? _translatedIdMap[nested] : remapTranslatedLinks(nested)]));
-        };
-        for (const newItem of newItems) newItem.data = remapTranslatedLinks(newItem.data);
+        newCopyIds.forEach((copyId, sourceId) => copyIds.set(sourceId, copyId));
         // Apply analysis translations only if their source and base findings still
         // match. A source edit while the request was running invalidates the reply.
         const translationUpdatedAt = new Date().toISOString();
         const mergeAnalysisTranslation = current => {
-            const update = current && analysisUpdates.get(current.id);
+            const update = current?.type === 'analysis' && [...analysisUpdates].find(([entry]) => matchesSource(current, entry))?.[1];
             if (!update || current.type !== 'analysis') return current;
             const original = update.original.data || {};
             const data = current.data || {};
@@ -2368,30 +2499,50 @@ const handleTranslateAction = async (requestedScope, options = {}) => {
                 ...(translated.sourceTranslations ? { sourceTranslations: { ...data.sourceTranslations, ...changedViews('sourceTranslations') } } : {})
             } };
         };
-        const currentTranslationHistory = __d._resourceMutationStateRef?.current?.history || __d.history;
-        for (const [id, update] of analysisUpdates) {
-            const current = currentTranslationHistory.find(resource => resource && resource.id === id);
+        for (const [entry] of analysisUpdates) {
+            const current = liveHistory.find(resource => matchesSource(resource, entry));
             if (!current || mergeAnalysisTranslation(current) === current) {
-                analysisUpdates.delete(id);
-                _translateFailures.push(update.original.title || update.original.type);
+                analysisUpdates.delete(entry);
+                entry.status = current ? 'failed' : 'unavailable';
             }
         }
-        __d.setHistory(prev => [...prev.map(mergeAnalysisTranslation), ...newItems]);
-        if (analysisUpdates.size) __d.setGeneratedContent(prev => mergeAnalysisTranslation(prev));
+        // Earlier copies keep their edits and only gain links to newly completed targets.
+        const newCopies = completedCopies.map(item => _alloRemapTranslatedResourceLinks(item, copyIds, true));
+        const updateSavedItem = item => previousCopyIds.has(item?.id) ? _alloRemapTranslatedResourceLinks(item, newCopyIds) : mergeAnalysisTranslation(item);
+        if (newCopies.length || analysisUpdates.size) __d.setHistory(prev => sameWorkspace() ? [...prev.map(updateSavedItem), ...newCopies] : prev);
+        if (analysisUpdates.size || (previousCopyIds.size && newCopyIds.size)) {
+            __d.setGeneratedContent(prev => sameWorkspace() ? updateSavedItem(prev) : prev);
+        }
+        for (const entry of attempts) {
+            if (entry.copyId || analysisUpdates.has(entry)) entry.status = 'done';
+        }
+        const _translateFailures = attempts.filter(entry => entry.status !== 'done').map(entry => entry.title);
         if (_translateFailures.length) {
             __d.addToast((__d.t('toasts.translate_partial') || 'Some resources could not be translated: ') + _translateFailures.slice(0, 4).join(', ') + (_translateFailures.length > 4 ? '…' : ''), 'warning');
         }
-        if (translationScope === 'single' && newItems.length > 0) {
-            const newItem = newItems[0];
+        if (translationScope === 'single' && newCopies.length > 0) {
+            const newItem = newCopies[0];
             __d.setGeneratedContent({ ...newItem });
             __d.setActiveView(newItem.type);
         }
-        const translatedCount = newItems.length + analysisUpdates.size;
+        const translatedCount = newCopies.length + analysisUpdates.size;
         if (translatedCount) __d.addToast(__d.t('toasts.translated_resources', { count: translatedCount }) || `Successfully translated ${translatedCount} resources!`, "success");
+        return publish(false);
     } catch (e) {
         __d.warnLog("Unhandled error:", e);
         __d.addToast(__d.t('toasts.translation_interrupted'), "error");
+        for (const entry of attempts) {
+            if (entry.status !== 'done' && entry.status !== 'unavailable') {
+                entry.status = 'failed';
+                delete entry.copyId;
+            }
+        }
+        if (sameWorkspace()) return publish(false);
     } finally {
+        if (!sameWorkspace() && runRef && runRef.current?.workspaceVersion === workspaceVersion) {
+            runRef.current = null;
+            __d.setTranslationRun?.(null);
+        }
         __d.setIsProcessing(false);
         __d.setProcessingProgress({ current: 0, total: 0 });
     }

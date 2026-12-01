@@ -17,6 +17,7 @@ walk(parse(header, { sourceType: 'script', plugins: ['jsx'] }));
 const select = elements.find(n => n.openingElement.attributes.some(a => a.name?.name === 'id' && a.value?.value === 'header-spoken-output-voice'));
 const code = babel.transformSync('(' + header.slice(select.start, select.end) + ')', { plugins: ['@babel/plugin-transform-react-jsx'], configFile: false, babelrc: false }).code;
 const flagLine = header.split('\n').find(l => l.includes('const studentDeviceVoiceOnly ='));
+const policyCheck = header.slice(header.indexOf('function _hdrHardAiPolicyBlocked'), header.indexOf('function _aiUsable'));
 const onDeviceLines = header.split('\n').filter(l => /const (studentOnDeviceKokoro|studentVoiceValue) =/.test(l)).map(l => l.trim()).join('\n');
 
 function render(scopeExtra) {
@@ -42,7 +43,7 @@ function render(scopeExtra) {
 describe('header spoken-output voice picker under student AI off', () => {
   it('derives the flag from the host signal for learners only', () => {
     expect(flagLine).toBeTruthy();
-    const flag = (isTeacherMode, win) => vm.runInNewContext(flagLine.trim() + '; studentDeviceVoiceOnly', { isTeacherMode, window: win });
+    const flag = (isTeacherMode, win) => vm.runInNewContext(policyCheck + '\nconst hardAiBlocked = _hdrHardAiPolicyBlocked();\n' + flagLine.trim() + '; studentDeviceVoiceOnly', { isTeacherMode, window: win });
     expect(flag(false, { __alloStudentAiDisabled: true })).toBe(true);
     expect(flag(true, { __alloStudentAiDisabled: true })).toBe(false);
     expect(flag(false, {})).toBe(false);

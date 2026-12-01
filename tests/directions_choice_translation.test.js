@@ -26,10 +26,8 @@ const echoTranslation = prompt => {
 const translate = item => window.AlloModules.PhaseKHelpers.translateResourceItem(item, 'Spanish', { callGemini: vi.fn(async prompt => echoTranslation(prompt)), cleanJson: text => text, warnLog: () => {} });
 const remapSource = () => {
   const source = read('host_handlers_source.jsx');
-  const start = source.indexOf('// Directions goal tethers must follow the translation');
-  const end = source.indexOf('// Apply analysis translations only if their source', start);
-  expect(start).toBeGreaterThan(-1); expect(end).toBeGreaterThan(start);
-  return new Function('newItems', '_translatedIdMap', source.slice(start, end));
+  const remap = new Function(source + '\nreturn _alloRemapTranslatedResourceLinks;')();
+  return (items, ids) => items.map(item => remap(item, new Map(Object.entries(ids)), true));
 };
 beforeAll(() => {
   global.React = window.React = require(resolve('desktop/web-app/node_modules/react'));
@@ -65,14 +63,12 @@ describe('directions translate choice-board prose while retaining navigation ide
   it('remaps choice cards and goal references in the actual translate-all handoff', async () => {
     const translated = await translate(savedDirections());
     translated.data.choiceBoard.items = [];
-    const items = [translated];
-    remapSource()(items, { 'res-a': 'res-a-es', 'res-b': 'res-b-es' });
+    const items = remapSource()([translated], { 'res-a': 'res-a-es', 'res-b': 'res-b-es' });
     expect(items[0].data.objectives[0].resourceRef).toBe('res-a-es');
     expect(items[0].data.choiceBoard.choices.map(card => card.resourceRef)).toEqual(['res-a-es', 'res-b-es']);
     expect(items[0].data.choiceBoard).not.toHaveProperty('items');
     expect(normalize(items[0].data).choiceBoard.choices.map(card => card.resourceRef)).toEqual(['res-a-es', 'res-b-es']);
-    const legacy = [{ type: 'directions', data: { objectives: [], choiceBoard: { items: [{ resourceId: 'a' }, { resourceId: 'b' }] } } }];
-    remapSource()(legacy, { a: 'a-es' });
+    const legacy = remapSource()([{ type: 'directions', data: { objectives: [], choiceBoard: { items: [{ resourceId: 'a' }, { resourceId: 'b' }] } } }], { a: 'a-es' });
     expect(legacy[0].data.choiceBoard.items.map(card => card.resourceId)).toEqual(['a-es', 'b']);
   });
 });

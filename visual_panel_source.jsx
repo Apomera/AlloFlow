@@ -1922,7 +1922,7 @@ Return ONLY valid JSON:
     }, [showComparison, challengeResult, hasVisualPanels]);
     if (!hasVisualPanels) return null;
     return (
-        <div>
+        <div data-visual-panel-grid="">
             <p id="visual-label-move-instructions" className="sr-only">{_alloW2T("visual_panel.ui.use_arrow_keys_to_move_labels", "Use arrow keys to move labels and leader-line anchors. Hold Shift for a larger step.")}</p>
             <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{labelMoveStatus}</div>
             <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{exportStatus}</div>
@@ -2064,7 +2064,7 @@ Return ONLY valid JSON:
             </div>
             {visualPlan.title && <div style={{ textAlign: 'center', margin: '0 0 10px 0', padding: '8px 16px', background: 'var(--allo-rt-surface, linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #c7d2fe 100%))', borderRadius: '10px', border: '1px solid rgba(99,102,241,0.2)' }}>
                 <h3 style={{ fontSize: '15px', fontWeight: 800, color: 'var(--allo-rt-fg, #312e81)', margin: 0, letterSpacing: '0.02em', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}>{visualPlan.title}</h3>
-                {visualPlan.layout && <span style={{ fontSize: '11px', color: '#6366f1', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{visualPlan.layout.replace('-', ' ')} {_alloW2T("visual_panel.ui.view", "view")}</span>}
+                {visualPlan.layout && <span style={{ fontSize: '11px', color: 'var(--allo-rt-link, #6366f1)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{visualPlan.layout.replace('-', ' ')} {_alloW2T("visual_panel.ui.view", "view")}</span>}
             </div>}
             {isStudentChallenge && !challengeSubmitted && (
                 <div style={{ textAlign: "center", padding: "10px 16px", background: isFillBlank ? "var(--allo-rt-surface, linear-gradient(135deg, #dcfce7 0%, #d1fae5 100%))" : "var(--allo-rt-surface, linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%))", borderRadius: "10px", border: isFillBlank ? "1px solid #86efac" : "1px solid #93c5fd", marginBottom: "8px" }}>
@@ -2123,7 +2123,7 @@ Return ONLY valid JSON:
                                     >
                                         <span className="sr-only">{placeT('visuals.label_place_sr', 'Place label')}</span>
                                     </button>
-                                    <div role="group" aria-label={placeT('visuals.label_placement_group', 'Label placement')} style={{ position: 'absolute', top: 6, right: 6, zIndex: 9, display: 'flex', gap: 4, background: 'rgba(255,255,255,0.95)', border: '1px solid var(--allo-rt-border, #c4b5fd)', borderRadius: 8, padding: 3 }}>
+                                    <div role="group" aria-label={placeT('visuals.label_placement_group', 'Label placement')} style={{ position: 'absolute', top: 6, right: 6, zIndex: 9, display: 'flex', gap: 4, background: 'var(--allo-rt-surface, rgba(255,255,255,0.95))', border: '1px solid var(--allo-rt-border, #c4b5fd)', borderRadius: 8, padding: 3 }}>
                                         {[['label', placeT('visuals.label_target_label', 'Label')], ['anchor', placeT('visuals.label_target_anchor', 'Leader-line anchor')]].map(([target, name]) => (
                                             <button key={target} type="button" aria-pressed={placingLabel.target === target}
                                                 onClick={(e) => { e.stopPropagation(); setPlacingLabel(prev => prev ? { ...prev, target } : prev); }}
@@ -2222,7 +2222,7 @@ Return ONLY valid JSON:
                                     <div
                                         key={labelIdx}
                                         className="visual-label"
-                                        style={{...pos, display: 'flex', alignItems: 'center', gap: '4px', background: showFillInput ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.92)', backdropFilter: 'blur(8px)', padding: '6px 14px', borderRadius: '8px', border: showFillInput ? '2px solid #86efac' : '2px solid rgba(99,102,241,0.5)', boxShadow: showFillInput ? '0 2px 12px rgba(22,163,74,0.2)' : '0 2px 12px rgba(99,102,241,0.2)', fontWeight: 800, fontSize: '13px', color: 'var(--allo-rt-fg, #1e1b4b)', cursor: showFillInput ? 'text' : 'grab', userSelect: 'none', touchAction: 'none', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif"}}
+                                        style={{...pos, display: 'flex', alignItems: 'center', gap: '4px', background: showFillInput ? 'var(--allo-rt-surface, rgba(255,255,255,0.95))' : 'var(--allo-rt-surface, rgba(255,255,255,0.92))', backdropFilter: 'blur(8px)', padding: '6px 14px', borderRadius: '8px', border: showFillInput ? '2px solid #86efac' : '2px solid rgba(99,102,241,0.5)', boxShadow: showFillInput ? '0 2px 12px rgba(22,163,74,0.2)' : '0 2px 12px rgba(99,102,241,0.2)', fontWeight: 800, fontSize: '13px', color: 'var(--allo-rt-fg, #1e1b4b)', cursor: showFillInput ? 'text' : 'grab', userSelect: 'none', touchAction: 'none', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif"}}
                                         title={showFillInput ? _alloW2T("visual_panel.ui.type_the_correct_label", "Type the correct label") : _alloW2T("visual_panel.ui.label_controls", "Label controls")}
                                         role="group"
                                         aria-label={showFillInput ? _alloW2T("visual_panel.ui.blank_label_type_your_answer", "Blank label {v1} — type your answer", { v1: labelIdx + 1 }) : _alloW2T("visual_panel.ui.label_controls_2", "Label {v1} controls", { v1: labelText })}
@@ -2283,7 +2283,7 @@ Return ONLY valid JSON:
                                 <div
                                     key={`user-${uLabel.id}`}
                                     className="visual-label"
-                                    style={{ position: 'absolute', display: 'flex', alignItems: 'center', gap: '4px', left: `${uLabel.x}%`, top: `${uLabel.y}%`, borderColor: isUserFillBlank ? '#86efac' : '#8b5cf6', background: isUserFillBlank ? 'rgba(255,255,255,0.95)' : 'rgba(245,243,255,0.95)', zIndex: 4, padding: '4px 10px', borderRadius: '8px', border: isUserFillBlank ? '2px solid #86efac' : '2px solid rgba(139,92,246,0.5)', boxShadow: isUserFillBlank ? '0 2px 12px rgba(22,163,74,0.2)' : '0 2px 8px rgba(139,92,246,0.15)', fontSize: '13px', fontWeight: 700, color: 'var(--allo-rt-fg, #1e1b4b)', cursor: isUserFillBlank ? 'text' : 'grab', userSelect: 'none', touchAction: 'none' }}
+                                    style={{ position: 'absolute', display: 'flex', alignItems: 'center', gap: '4px', left: `${uLabel.x}%`, top: `${uLabel.y}%`, borderColor: isUserFillBlank ? '#86efac' : '#8b5cf6', background: isUserFillBlank ? 'var(--allo-rt-surface, rgba(255,255,255,0.95))' : 'var(--allo-rt-surface-raised, rgba(245,243,255,0.95))', zIndex: 4, padding: '4px 10px', borderRadius: '8px', border: isUserFillBlank ? '2px solid #86efac' : '2px solid rgba(139,92,246,0.5)', boxShadow: isUserFillBlank ? '0 2px 12px rgba(22,163,74,0.2)' : '0 2px 8px rgba(139,92,246,0.15)', fontSize: '13px', fontWeight: 700, color: 'var(--allo-rt-fg, #1e1b4b)', cursor: isUserFillBlank ? 'text' : 'grab', userSelect: 'none', touchAction: 'none' }}
                                     role="group" aria-label={isUserFillBlank ? _alloW2T("visual_panel.ui.fill_in_this_label", "Fill in this label") : uLabel.text + (" " + _alloW2T("visual_panel.ui.label_controls_3", "label controls"))}
                                     title={isUserFillBlank ? _alloW2T("visual_panel.ui.type_the_correct_label", "Type the correct label") : _alloW2T("visual_panel.ui.label_controls", "Label controls")}
                                 >

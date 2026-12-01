@@ -558,6 +558,21 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
         el('span', { id: uid + '-theme-scope', 'class': 'rs-note', text: tx('settings.reading_theme_desc', 'Background & text color for all content views') }),
       ]));
     }
+    var hlSel = null;
+    if (Array.isArray(s.karaokeHighlights) && s.karaokeHighlights.length) {
+      var hlNames = { auto: 'Theme default', yellow: 'Yellow', green: 'Green', blue: 'Blue', pink: 'Pink', underline: 'Underline only' };
+      hlSel = el('select', { id: uid + '-karaoke', 'aria-describedby': uid + '-karaoke-desc' });
+      s.karaokeHighlights.forEach(function (id) {
+        if (typeof id !== 'string' || !Object.prototype.hasOwnProperty.call(hlNames, id)) return;
+        hlSel.appendChild(el('option', { value: id, text: tx('settings.text.highlight_' + id, hlNames[id]) }));
+      });
+      hlSel.value = s.karaokeHighlight || 'auto';
+      panel.appendChild(el('div', { 'class': 'rs-row' }, [
+        el('label', { 'for': uid + '-karaoke', 'class': 'rs-label', text: tx('settings.text.read_aloud_highlight', 'Read-aloud highlight') }),
+        hlSel,
+        el('span', { id: uid + '-karaoke-desc', 'class': 'rs-note', text: tx('settings.text.read_aloud_highlight_desc', 'Color of the sentence being read aloud. Each choice is adjusted to stay readable on every theme.') }),
+      ]));
+    }
     // Color overlay
     var overlayNames = { none: tx('header.overlay_none', 'None'), blue: tx('header.reading_theme_blue', 'Blue'), peach: tx('header.overlay_peach', 'Peach'), yellow: tx('header.overlay_yellow', 'Yellow') };
     var choices = el('div', { 'class': 'rs-choices' });
@@ -616,6 +631,7 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
     if (bionic) bionic.addEventListener('change', function () { api.set({ bionic: bionic.checked }); });
     if (sylls) sylls.addEventListener('change', function () { setSyllablesOn(sylls.checked); });
     if (themeSel) themeSel.addEventListener('change', function () { api.set({ readingTheme: themeSel.value }); });
+    if (hlSel) hlSel.addEventListener('change', function () { api.set({ karaokeHighlight: hlSel.value }); });
     reset.addEventListener('click', function () { api.set({ baseFontSize: 16, lineHeight: 1.6, letterSpacing: 0 }); });
     var refresh = function (n) {
       n = (n && typeof n === 'object') ? n : (api.get() || {});
@@ -631,6 +647,7 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
       if (bionic) bionic.checked = !!n.bionic;
       if (sylls) sylls.checked = isSyllablesOn();
       if (themeSel && n.readingTheme && themeSel.value !== n.readingTheme) themeSel.value = n.readingTheme;
+      if (hlSel && n.karaokeHighlight && hlSel.value !== n.karaokeHighlight) hlSel.value = n.karaokeHighlight;
     };
     var onSyllablesEvent = function () { if (sylls) sylls.checked = isSyllablesOn(); };
     if (typeof window.addEventListener === 'function') window.addEventListener('alloflow:syllables-changed', onSyllablesEvent);

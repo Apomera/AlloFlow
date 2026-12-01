@@ -28,6 +28,7 @@ afterEach(() => {
   lib.closeReadingSettings();
   delete window.__alloReadingSettings;
   delete window.getSpeechLangCode;
+  window.localStorage.removeItem('allo_glossary_show_context_sentences');
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -145,6 +146,44 @@ describe('saved glossary content language of parts', () => {
     const context = container.querySelector('[data-glossary-context-sentence]');
     expect(attrs(context.querySelector('q'))).toEqual(['ar', 'rtl']);
     expect(context.querySelector('span').closest('[lang]').lang).toBe('es');
+  });
+
+  it('places the saved English sentence in the English column and uses a related French sentence when available', () => {
+    const lesson = { unitId: 'earth', sourceFamilyId: 'landforms' };
+    const english = 'A slope is a slant in the land.';
+    const french = 'La pente monte.';
+    const entry = { entryId: 'slope', term: 'pente', def: 'Une inclinaison du terrain.', contextSentence: english,
+      translations: { English: 'Slope: A slanted surface.' } };
+    const unrelated = { ...lesson, id: 'other', type: 'simplified', sourceFamilyId: 'roads', config: { language: 'French' }, data: 'La pente de cette route est raide.' };
+    const { container, render } = mount([entry], { displayLanguages: ['English'], history: [unrelated] }, lesson);
+    click(container.querySelector('[data-glossary-context-toggle]'));
+    const base = () => container.querySelector('[data-glossary-definition] q');
+    const translated = () => container.querySelector('[data-glossary-translation] q');
+    expect(base()).toBeNull();
+    expect(translated().textContent).toBe(english);
+    expect(attrs(translated())).toEqual(['en', 'ltr']);
+    render({ history: [unrelated, { ...lesson, id: 'adapted', type: 'simplified', config: { language: 'French' }, data: 'Il pleut. ' + french }] });
+    expect(base().textContent).toBe(french);
+    expect(attrs(base())).toEqual(['fr', 'ltr']);
+    expect(translated().textContent).toBe(english);
+  });
+
+  it.each(['adapted passage', 'source translation'])('uses a saved %s without requiring a preexisting glossary quote', kind => {
+    const lesson = { unitId: 'earth', sourceFamilyId: 'landforms' };
+    const english = 'Water runs down the slope.';
+    const french = 'L’eau descend la pente.';
+    const history = kind === 'adapted passage'
+      ? [{ ...lesson, id: 'bilingual-reading', type: 'simplified', config: { language: 'English', translationTarget: 'French' },
+          data: `${english}\n\n--- ENGLISH TRANSLATION ---\n\n${french}` }]
+      : [{ ...lesson, id: 'source-analysis', type: 'analysis', data: {
+          originalText: english, sourceLanguage: 'English', sourceTranslations: { French: french },
+        } }];
+    const entry = { term: 'pente', def: 'Une inclinaison.', translations: { English: { term: 'Slope', definition: 'An incline.' } } };
+    const { container } = mount([entry], { history, displayLanguages: ['English', 'Spanish'] }, lesson);
+    click(container.querySelector('[data-glossary-context-toggle]'));
+    expect([...container.querySelectorAll('[data-glossary-context-sentence] q')].map(q => [q.lang, q.textContent])).toEqual([
+      ['fr', french], ['en', english],
+    ]);
   });
 
   it('gives a definition its own block and text-start alignment when its term uses another writing direction', () => {

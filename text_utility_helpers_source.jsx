@@ -19,6 +19,14 @@ function _ensureTextUtilityA11yCss() {
     '.allo-glossary-term,[data-glossary-tooltip] button,[data-glossary-tooltip] a{touch-action:manipulation;}' +
     '.allo-glossary-term:focus-visible,[data-glossary-tooltip] button:focus-visible,[data-glossary-tooltip] a:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}' +
     '@media (forced-colors: active){.allo-glossary-term:focus-visible,[data-glossary-tooltip] button:focus-visible,[data-glossary-tooltip] a:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
+    // App dark / high-contrast themes; a chosen reading theme still styles the card instead.
+    '[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]){background-color:#1e293b;color:#e2e8f0;border-color:#475569;border-top-color:#818cf8;}' +
+    '[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) [data-glossary-tooltip-title]{color:#c7d2fe;border-bottom-color:#475569;}' +
+    '[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) [data-glossary-tooltip-translation]{color:#c7d2fe;border-top-color:#475569;}' +
+    '[data-glossary-tooltip][data-glossary-app-theme="dark"]:not([data-reading-theme]) img{border-color:#475569;}' +
+    '[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]){background-color:#000000;color:#ffff00;border:2px solid #ffff00;border-top-width:3px;}' +
+    '[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) [data-glossary-tooltip-title],[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) [data-glossary-tooltip-translation]{color:#ffff00;border-color:#ffff00;}' +
+    '[data-glossary-tooltip][data-glossary-app-theme="contrast"]:not([data-reading-theme]) img{border-color:#ffff00;}' +
     '@media (prefers-reduced-motion: reduce){.allo-glossary-term,[data-glossary-tooltip],[data-glossary-tooltip] *,[data-glossary-tooltip] *::before,[data-glossary-tooltip] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }
@@ -98,6 +106,8 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
     const spaceAbove = rect.top - oy - margin;
     const placeAbove = spaceBelow < 180 && spaceAbove > spaceBelow;
     const readingTheme = target.closest?.('[data-reading-theme]')?.getAttribute('data-reading-theme') || '';
+    // The card is portaled to <body>, outside .theme-dark/.theme-contrast, so it carries the app theme itself.
+    const appTheme = target.closest?.('.theme-contrast') ? 'contrast' : target.closest?.('.theme-dark') ? 'dark' : '';
     const maxHeight = Math.max(120, Math.min(Math.round(vh * 0.65), Math.floor((placeAbove ? spaceAbove : spaceBelow) - gap)));
     setTip({
       left,
@@ -106,6 +116,7 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
       width,
       maxHeight,
       readingTheme,
+      appTheme,
       scaledPx,
       anchorRect: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width }
     });
@@ -212,6 +223,7 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
           data-glossary-tooltip="true"
           data-glossary-dark={isDarkBg ? 'true' : undefined}
           data-reading-theme={tip.readingTheme && tip.readingTheme !== 'default' ? tip.readingTheme : undefined}
+          data-glossary-app-theme={tip.appTheme || undefined}
           {..._glossaryFieldAttributes(definitionLanguage)}
           onMouseEnter={() => { if (hideTimer.current) clearTimeout(hideTimer.current); }}
           onMouseLeave={leave}

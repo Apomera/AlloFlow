@@ -201,6 +201,71 @@ const getGlossaryBaseLanguage = (artifact, row) => {
   if (!config.language && !translated) return _concreteLanguage(artifact?.language) || 'English';
   return 'English';
 };
+const _passageTermText = value => typeof value === 'string' && value.length <= 160 && !/[\u0000-\u001f\u007f]/u.test(value)
+  ? value.normalize('NFC').trim().replace(/\s+/gu, ' ') : '';
+const _passageTermKey = value => value.normalize('NFC').toLowerCase().replace(/[’‘]/g, "'").replace(/[‐‑]/g, '-').replace(/\s+/gu, ' ');
+const _passageGlossarySearchText = text => _passageTermKey(text
+  .replace(/`{3,}[\s\S]*?`{3,}|~{3,}[\s\S]*?~{3,}|`[^`\r\n]+`/g, ' ')
+  .replace(/\b(?:https?:\/\/|www\.|resource:)[^\s<>)]+/gi, ' '));
+const _passageGlossaryTermMatches = (passage, term) => {
+  const key = _passageTermKey(_passageTermText(term));
+  if (!key) return false;
+  if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}]/u.test(key)) return passage.includes(key);
+  const literal = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const forms = [literal(key) + '(?:s|es|x)?'];
+  if (/[bcdfghjklmnpqrstvwxyz]y$/i.test(key)) forms.push(literal(key.slice(0, -1)) + 'ies');
+  return new RegExp('(?:^|[^\\p{L}\\p{M}\\p{N}])(?:' + forms.join('|') + ')(?=$|[^\\p{L}\\p{M}\\p{N}])', 'u').test(passage);
+};
+const passageGlossaryHasTerm = (text, term) => typeof text === 'string' && _passageGlossaryTermMatches(_passageGlossarySearchText(text), term);
+const _passageGlossaryTranslationTerm = value => {
+  const explicit = _passageTermText(value?.term) || _passageTermText(value?.word);
+  if (explicit) return explicit;
+  const combined = typeof value === 'string' ? value : value?.text || value?.translation;
+  if (typeof combined !== 'string') return '';
+  const separator = combined.search(/[:：]/u);
+  if (separator >= 0) return _passageTermText(combined.slice(0, separator));
+  const short = _passageTermText(combined);
+  return typeof value === 'string' && /^[\p{L}\p{M}]+(?:[’'\-][\p{L}\p{M}]+)*$/u.test(short) ? short : '';
+};
+const getGlossaryTermForLanguage = (artifact, row, language) => {
+  if (!_concreteLanguage(language) || !row || row.isSelected === false) return '';
+  if (isSameLanguage(language, getGlossaryBaseLanguage(artifact, row))) return _passageTermText(row.term);
+  for (const [key, value] of Object.entries(row.translations || {})) {
+    if (!isSameLanguage(language, key)) continue;
+    const term = _passageGlossaryTranslationTerm(value);
+    if (term) return term;
+  }
+  return '';
+};
+const getPassageGlossaryTermPairs = (text, glossary, targetLanguage, sourceLanguage = '') => {
+  if (typeof text !== 'string' || !text.trim() || !_concreteLanguage(targetLanguage)) return [];
+  const passage = _passageGlossarySearchText(text);
+  const artifacts = Array.isArray(glossary) ? glossary : [glossary];
+  const rows = artifacts.flatMap(artifact => {
+    const entries = Array.isArray(artifact?.data) ? artifact.data : artifact?.data?.terms;
+    if (!Array.isArray(entries)) return [];
+    return entries.slice(0, 80).filter(row => row && row.isSelected !== false).map(row => ({
+      entryId: row.entryId, sourceTerm: _passageTermText(row.sourceTerm), baseTerm: _passageTermText(row.term),
+      inputTerm: getGlossaryTermForLanguage(artifact, row, sourceLanguage), targetTerm: getGlossaryTermForLanguage(artifact, row, targetLanguage),
+    }));
+  });
+  const pairs = new Map();
+  for (const row of rows) {
+    if (!row.targetTerm) continue;
+    const peers = rows.filter(candidate => candidate !== row && ((row.entryId && candidate.entryId === row.entryId)
+      || (row.sourceTerm && _passageTermKey(candidate.sourceTerm) === _passageTermKey(row.sourceTerm))));
+    const aliases = [row, ...peers].flatMap(candidate => [candidate.inputTerm, candidate.sourceTerm, candidate.baseTerm]);
+    aliases.push(row.targetTerm);
+    for (const sourceTerm of aliases) {
+      if (pairs.size >= 30) break;
+      if (!sourceTerm) continue;
+      const key = _passageTermKey(sourceTerm);
+      if (!pairs.has(key) && _passageGlossaryTermMatches(passage, sourceTerm)) pairs.set(key, { sourceTerm, targetTerm: row.targetTerm });
+    }
+    if (pairs.size >= 30) break;
+  }
+  return [...pairs.values()];
+};
 const getArtifactPrimaryLanguage = (artifact, fallback = 'English') => {
   if (artifact?.type === 'glossary') return getGlossaryBaseLanguage(artifact);
   const config = artifact?.config || {};
@@ -2056,6 +2121,9 @@ const createTextPipelineHelpers = () => ({
   getGlossaryAudioCacheKey,
   getArtifactPrimaryLanguage,
   getGlossaryBaseLanguage,
+  getGlossaryTermForLanguage,
+  getPassageGlossaryTermPairs,
+  passageGlossaryHasTerm,
   isSameLanguage,
   languageLabels,
   formatLanguageList,

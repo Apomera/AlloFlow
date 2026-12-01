@@ -2,13 +2,14 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-let translate;
+let translate, pipeline;
 beforeAll(() => {
   const win = { AlloModules: {} };
   const context = vm.createContext({ window: win, React: { useState() {}, useEffect() {}, useRef() {}, useCallback() {}, useMemo() {} },
     console: { log() {}, warn() {}, error() {} }, setTimeout, clearTimeout });
   for (const file of ['text_pipeline_helpers_module.js', 'phase_k_helpers_module.js']) vm.runInContext(readFileSync(file, 'utf8'), context);
   translate = win.AlloModules.PhaseKHelpers.translateResourceItem;
+  pipeline = win.AlloModules.TextPipelineHelpers;
 });
 
 const marker = '--- ENGLISH TRANSLATION ---';
@@ -24,7 +25,72 @@ const deps = (replies, extra = {}) => {
 };
 const inputData = prompt => JSON.parse(prompt.match(/Input Data: (.+)\n/)[1]);
 
+const frenchGlossary = { type: 'glossary', baseLanguage: 'French', data: [
+  { entryId: 'deposition', term: 'dépôt', sourceTerm: 'Deposition', sourceLanguage: 'English', translations: { Spanish: 'sedimentación: El material se acumula.' } },
+] };
+const englishPassage = { id: 'deposition-passage', type: 'simplified', title: 'Sediment',
+  data: 'Deposition happens here.', config: { language: 'English' } };
+
+describe('saved terminology in passage translation', () => {
+  it('matches source aliases and saved language columns without mistaking a URL or a definition for a term', () => {
+    const legacy = { type: 'glossary', config: { language: 'French' }, data: [
+      { term: 'Deposition', translations: { fr: 'dépôt：Le matériau s’accumule.' } },
+      { term: 'Boulder', translations: { fr: 'Un gros morceau de roche.' } },
+      { term: 'Plate', translations: { fr: 'plaque : Un grand morceau.' } },
+    ] };
+    expect(pipeline.getPassageGlossaryTermPairs('Depositions and boulders. https://example.test/plate', legacy, 'French')).toEqual([
+      { sourceTerm: 'Deposition', targetTerm: 'dépôt' },
+    ]);
+    expect(pipeline.getPassageGlossaryTermPairs('La sedimentación ocurre aquí.', frenchGlossary, 'French', 'Spanish')).toEqual([
+      { sourceTerm: 'sedimentación', targetTerm: 'dépôt' },
+    ]);
+    expect(pipeline.passageGlossaryHasTerm('Les **dépôts** sont visibles.', 'dépôt')).toBe(true);
+  });
+
+  it('aligns the primary and companion passages independently and retries an omitted term once', async () => {
+    const d = deps(['ALLO_TITLE: Les sédiments\n\nDeposition arrive ici.', 'ALLO_TITLE: Les sédiments\n\nLe dépôt se forme ici.',
+      'La sedimentación ocurre aquí.'], { translationGlossaries: [frenchGlossary],
+      translationPolicy: { enabled: true, target: 'Spanish', mode: 'Spanish' }, requireTranslatedTitle: true });
+    const result = await translate(englishPassage, 'French', d);
+    expect(d.callGemini.mock.calls[0][0]).toContain('{"sourceTerm":"Deposition","targetTerm":"dépôt"}');
+    expect(d.callGemini.mock.calls[1][0]).toContain('The first answer omitted these saved glossary terms: ["dépôt"]');
+    expect(d.callGemini.mock.calls[2][0]).toContain('{"sourceTerm":"dépôt","targetTerm":"sedimentación"}');
+    expect(result.title).toBe('Les sédiments');
+    expect(result.data).toBe(`Le dépôt se forme ici.\n\n${marker}\n\nLa sedimentación ocurre aquí.`);
+  });
+
+  it('prefers the new glossary copy and can identify its row using a term in the original glossary', async () => {
+    const germanCopy = { type: 'glossary', baseLanguage: 'German', data: [
+      { entryId: 'deposition', term: 'Ablagerung', sourceTerm: 'Deposition', sourceLanguage: 'English' },
+    ] };
+    const source = { ...englishPassage, data: 'Le dépôt se forme ici.', config: { language: 'French' } };
+    const d = deps(['Die Ablagerung bildet sich hier.'], { translationGlossaries: [germanCopy, frenchGlossary], translationMode: 'off' });
+    await expect(translate(source, 'German', d)).resolves.toMatchObject({ data: 'Die Ablagerung bildet sich hier.' });
+    expect(d.callGemini.mock.calls[0][0]).toContain('{"sourceTerm":"dépôt","targetTerm":"Ablagerung"}');
+  });
+
+  it('reports a translation failure if the model still omits the saved term', async () => {
+    const d = deps(['Deposition arrive ici.', 'Les sédiments se posent.'], { translationMode: 'off', translationGlossaries: [frenchGlossary] });
+    await expect(translate(englishPassage, 'French', d)).rejects.toThrow('omitted required glossary terms');
+    expect(d.callGemini).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('header translation uses the resolved primary and companion languages', () => {
+  it('stores a translated passage title without putting it in the reading', async () => {
+    const d = deps(['ALLO_TITLE: Wasser\n\nWasser ist wichtig.'], { translationMode: 'off', requireTranslatedTitle: true });
+    const result = await translate(passage(), 'German', d);
+    expect(result.title).toBe('Wasser');
+    expect(result.data).toBe('Wasser ist wichtig.');
+    expect(d.callGemini).toHaveBeenCalledTimes(1);
+  });
+
+  it('requests only the title separately when a provider returns bare content', async () => {
+    const d = deps(['Wasser ist wichtig.', 'Wasser'], { translationMode: 'off', requireTranslatedTitle: true });
+    const result = await translate(passage(), 'German', d);
+    expect(result.title).toBe('Wasser');
+    expect(d.callGemini.mock.calls[1][0]).toContain('Translate this educational resource title into German');
+  });
   it('translates the Spanish primary, then makes a French companion for the new German text', async () => {
     const original = passage(), before = structuredClone(original);
     const d = deps(['Wasser ist wichtig.', 'L’eau est importante.']);
@@ -116,6 +182,14 @@ describe('structured header translations keep companion slots language-aware', (
   const quiz = () => ({ id: 'quiz-es', type: 'quiz', config: { language: 'Spanish', translationTarget: 'French' },
     data: { questions: [{ id: 'q-1', type: 'mcq', question: '¿Agua?', question_en: 'Ancienne question française',
       options: ['Sí', 'No'], options_en: ['Ancien oui', 'Ancien non'], correctAnswer: 'Sí', factCheck: 'Checked', keyCheck: { status: 'confirmed' } }], reflections: [] } });
+
+  it('uses the translated resource title from a structured reply', async () => {
+    const reply = JSON.stringify({ translatedTitle: 'Wasserquiz', translatedData: { questions: [], reflections: [] } });
+    const result = await translate({ id: 'quiz', type: 'quiz', title: 'Water quiz', data: { questions: [], reflections: [] } }, 'German',
+      deps([reply], { translationMode: 'off', requireTranslatedTitle: true }));
+    expect(result.title).toBe('Wasserquiz');
+    expect(result.data).toEqual({ questions: [], reflections: [] });
+  });
 
   it('requests French companions rather than moving the Spanish source into _en slots', async () => {
     const d = deps(prompt => {

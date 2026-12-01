@@ -595,7 +595,17 @@ const executeStartAdventure = async (contextOverride = null, deps) => {
       }
       if (launchEpoch !== adventureRunEpoch) return;
       if (deps.lastTurnSnapshot && 'current' in deps.lastTurnSnapshot) deps.lastTurnSnapshot.current = null;
-      const result = await callGemini(prompt + buildAdventureModeInstruction(deps, true), true);
+      const languageMode = String(adventureLanguageMode || 'English');
+      const isMixedLanguage = languageMode === 'All + English';
+      const hasGloss = languageMode.endsWith(' + English');
+      const requestedLanguages = [...new Set([
+          ...(isMixedLanguage ? selectedLanguages : [languageMode.replace(/ \+ English$/, '')]),
+          ...(hasGloss ? [glossLanguage] : []),
+      ].filter(value => typeof value === 'string' && value.trim()))];
+      const languageMetadataInstruction = hasGloss
+          ? `\nIn the JSON response, include "contentLanguages", an array of only the exact names from ${JSON.stringify(requestedLanguages)} that actually occur in the narrative or choices. Omit planned languages that do not appear.`
+          : '';
+      const result = await callGemini(prompt + buildAdventureModeInstruction(deps, true) + languageMetadataInstruction, true);
       if (launchEpoch !== adventureRunEpoch) return;
       let sceneData;
       try {
@@ -780,6 +790,8 @@ ${_advFenceBlock('UNTRUSTED_SCENE_TEXT', sceneText.substring(0, 1200))}
       });
       // Cast confirmation owns the opening illustration. A temporary setting
       // here used a second provider request before the real scene art.
+      const reportedLanguages = Array.isArray(sceneData.contentLanguages) ? sceneData.contentLanguages : [];
+      const contentLanguages = hasGloss ? requestedLanguages.filter(language => reportedLanguages.includes(language)) : [];
       const newAdventureItem = {
           id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
           type: 'adventure',
@@ -811,7 +823,12 @@ ${_advFenceBlock('UNTRUSTED_SCENE_TEXT', sceneText.substring(0, 1200))}
           },
           unitId: readingSource.unitId,
           inputArtifactId: readingSource.inputArtifactId,
-          config: { inputArtifactId: readingSource.inputArtifactId, sourceArtifactId: readingSource.sourceArtifactId }
+          config: {
+              inputArtifactId: readingSource.inputArtifactId,
+              sourceArtifactId: readingSource.sourceArtifactId,
+              adventureLanguageMode: languageMode,
+              ...(hasGloss ? { adventureRequestedLanguages: requestedLanguages, contentLanguages } : {}),
+          }
       };
       setHistory(prev => [...prev, newAdventureItem]);
       setGeneratedContent(newAdventureItem);

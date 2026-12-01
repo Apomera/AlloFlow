@@ -4,11 +4,47 @@
 // where the Gemini list has loaded and the Kokoro list has not, a saved
 // af_/am_ voice matched neither branch and fell through to the default.
 // The desktop branch already reasoned correctly about this; Canvas did not.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { loadAlloModule } from './setup.js';
 
 const COPIES = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt'];
 const read = (f) => readFileSync(f, 'utf-8');
+const header = read('view_header_source.jsx');
+const voiceHelpers = header.slice(header.indexOf('const _hdrVoiceSamples'), header.indexOf('function _hdrHardAiPolicyBlocked'));
+const previewCode = header.slice(header.indexOf('  const requestVoicePreviewAudio'), header.indexOf('  // Student AI off: a Kokoro voice'));
+
+function previewHarness(overrides = {}) {
+  const speechSynthesis = { speak: vi.fn(), getVoices: () => [] };
+  const scope = {
+    win: { speechSynthesis },
+    speechProvider: 'auto',
+    voicePreviewRef: { current: null },
+    setPreviewingVoice: vi.fn(),
+    loadPiper: vi.fn(),
+    kokoroSavedOnDevice: false,
+    _hdrHardAiPolicyBlocked: () => false,
+    _hdrIsGlobalMuted: () => false,
+    voiceText: (_, fallback) => fallback,
+    addToast: vi.fn(),
+    voiceSpeed: 1.5,
+    voiceVolume: .7,
+    voiceLocalOnly: false,
+    finishVoicePreview(preview, cancel) {
+      clearTimeout(preview.timer);
+      if (cancel) preview.controller.abort();
+      scope.voicePreviewRef.current = null;
+    },
+    Audio: class {
+      constructor(url) { this.src = url; scope.audio.push(this); }
+      async play() { this.onplaying(); this.onended(); }
+    },
+    ...overrides,
+  };
+  const previewVoice = new Function(...Object.keys(scope), voiceHelpers + previewCode + '\nreturn previewVoice;')(...Object.values(scope));
+  scope.audio = [];
+  return { ...scope, previewVoice };
+}
 
 describe('saved narration voice survives a refresh', () => {
   it('a Kokoro voice is valid in Canvas without consulting a catalog', () => {
@@ -67,18 +103,63 @@ describe('saved narration voice survives a refresh', () => {
 });
 
 describe('voice output diagnostics', () => {
-  it('offers a Test voice control wired to real playback-start signals', () => {
-    const header = read('view_header_source.jsx');
-    expect(header).toContain('Test voice');
-    expect(header).toContain('window.__alloTestVoice');
-    for (const f of COPIES) {
-      const app = read(f);
-      expect(app, f).toContain('window.__alloTestVoice = handleTestVoice;');
-      expect(app, f).toContain('audio.onplaying = () =>');
-      expect(app, f).toContain('utterance.onstart = () =>');
-      expect(app, f).toContain('Voice volume is set to zero');
-      expect(app, f).toContain('Voice test blocked by global mute');
-    }
+  const french = { code: 'fr', label: 'French', locale: 'fr-FR' };
+  const english = { code: 'en', label: 'English', locale: 'en-US' };
+
+  it('previews a named Kokoro voice and reports which voice played', async () => {
+    const speak = vi.fn(async () => 'blob:lily');
+    const voice = previewHarness({ win: { _kokoroTTS: { ready: true, speak } } });
+    await voice.previewVoice('kokoro', 'bf_lily', 'Kokoro · Lily', english);
+    expect(speak).toHaveBeenCalledWith(expect.any(String), 'bf_lily', 1, { signal: expect.any(AbortSignal) });
+    expect(voice.audio[0]).toMatchObject({ src: 'blob:lily', playbackRate: 1.5, volume: .7 });
+    expect(voice.addToast).toHaveBeenCalledWith('Playing Kokoro · Lily', 'info');
+  });
+
+  it('reports a failed Piper preview and never substitutes browser speech', async () => {
+    const speak = vi.fn(async () => null);
+    const voice = previewHarness({ loadPiper: async () => ({ speak }) });
+    await voice.previewVoice('piper', 'fr', 'Piper · Siwis', french);
+    expect(speak).toHaveBeenCalledWith(expect.stringContaining('Bonjour'), 'fr', 1, { signal: expect.any(AbortSignal) });
+    expect(voice.win.speechSynthesis.speak).not.toHaveBeenCalled();
+    expect(voice.addToast).toHaveBeenCalledWith('Could not preview Piper · Siwis.', 'error');
+  });
+
+  it('respects global mute and AI policy on the preview path', async () => {
+    const cloud = vi.fn();
+    const local = vi.fn();
+    const muted = previewHarness({ loadPiper: local, _hdrIsGlobalMuted: () => true });
+    await muted.previewVoice('piper', 'fr', 'Piper · Siwis', french);
+    expect(local).not.toHaveBeenCalled();
+    const blocked = previewHarness({ ai: { textToSpeech: cloud }, _hdrHardAiPolicyBlocked: () => true });
+    await blocked.previewVoice('edge', 'fr', 'Edge · Denise', french);
+    expect(cloud).not.toHaveBeenCalled();
+    expect(blocked.win.speechSynthesis.speak).not.toHaveBeenCalled();
+  });
+
+  it('lists concrete language selections once per Piper model', () => {
+    const extras = read('module_scope_extras_source.jsx');
+    const extrasCode = extras.slice(extras.indexOf('const getSpeechLangCode'), extras.indexOf('const isRtlLang'));
+    const list = new Function(voiceHelpers + extrasCode + '\nreturn (values) => _hdrVoiceLanguages(values, languageToTTSCode, getSpeechLangCode);')();
+    expect(list(['All Selected Languages', 'French (Canadian)', 'French', 'English', 'Catalan', 'Icelandic', 'Kazakh', 'Klingon'])).toEqual([
+      { code: 'fr', locale: 'fr-CA', label: 'French (Canadian)' },
+      english,
+      { code: 'ca', locale: 'ca-ES', label: 'Catalan' },
+      { code: 'is', locale: 'is-IS', label: 'Icelandic' },
+      { code: 'kk', locale: 'kk-KZ', label: 'Kazakh' },
+    ]);
+  });
+
+  it('limits Edge preview requests to the Edge endpoints', async () => {
+    loadAlloModule('voice_config_module.js');
+    loadAlloModule('ai_backend_module.js');
+    const transport = vi.fn(async () => ({ ok: false, status: 503 }));
+    vi.stubGlobal('fetch', transport);
+    try {
+      const ai = new window.AIProvider({ backend: 'ollama', ttsProvider: 'local', debugLog: () => {}, warnLog: () => {} });
+      await expect(ai.textToSpeech('Bonjour', { voice: 'fr', language: 'French', edgeOnly: true })).resolves.toBeNull();
+      expect(transport.mock.calls.map(([url]) => url)).toEqual(['http://localhost:5001/v1/audio/speech', 'http://localhost:5500/v1/audio/speech']);
+      expect(JSON.parse(transport.mock.calls[0][1].body).voice).toBe('fr');
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it('persists bot voice and effects independently', () => {

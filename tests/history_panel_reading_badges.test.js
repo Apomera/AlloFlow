@@ -39,7 +39,7 @@ afterEach(() => {
   window.History = nativeHistory;
 });
 
-function render(history) {
+function render(history, overrides = {}) {
   const props = {
     history, getFilteredHistory: () => history, getDefaultTitle: type => type, getIconForType: () => null,
     sanitizeString: value => String(value || ''),
@@ -49,6 +49,7 @@ function render(history) {
     isTeacherMode: true, isIndependentMode: false, isParentMode: false,
     isStorageDisabled: false, isCloudSyncEnabled: false, isHistoryMaximized: false,
     isSyncMode: false, pendingSync: false, projectFileInputRef: React.createRef(),
+    ...overrides,
   };
   React.act(() => root.render(React.createElement(HistoryPanel, props)));
 }
@@ -116,4 +117,50 @@ describe.each([true, false])('History reading badges with contract available: %s
     expect(row(source.title).textContent).toContain('Supporting reading');
     expect(row(source.title).textContent).not.toContain('Main reading');
   });
+});
+
+it('filters saved languages across resource types without counting empty columns or requested languages', () => {
+  new Function('window', readFileSync('text_pipeline_helpers_module.js', 'utf8'))(window);
+  const history = [
+    { id: 'glossary', type: 'glossary', title: 'Word list', config: { language: 'German' }, data: [
+      { term: 'apple', def: 'a fruit', translations: { fr: { term: 'pomme', def: 'un fruit' }, Spanish: 'manzana', German: ' ' } },
+    ] },
+    { id: 'quiz', type: 'quiz', title: 'Quiz', config: { language: 'Spanish', translationTarget: 'fr' },
+      data: { questions: [{ question: '¿Qué?', question_en: 'Quoi ?' }] } },
+    { id: 'adventure', type: 'adventure', title: 'Adventure',
+      config: { adventureLanguageMode: 'All + English', adventureRequestedLanguages: ['French', 'French (Canadian)', 'German'],
+        contentLanguages: ['French', 'French (Canadian)'] },
+      data: { snapshot: { currentScene: { contentLanguages: ['German'] } } } },
+    { id: 'adapted', type: 'simplified', title: 'English reading', config: { language: 'English', translationTarget: 'German' },
+      data: 'Only English text. --- ENGLISH TRANSLATION ---   ' },
+  ];
+  const titles = () => [...host.querySelectorAll('[data-history-resource-title]')].map(node => node.textContent);
+  const select = (node, value) => React.act(() => {
+    node.value = value;
+    node.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  render(history);
+  const languages = host.querySelector('[data-history-language-filter]');
+  expect([...languages.options].map(option => option.label)).toEqual(['All languages', 'English', 'French', 'French (Canadian)', 'Spanish']);
+  expect(row('Adventure').querySelector('[data-history-resource-languages]').textContent).toBe('Multilingual');
+  select(languages, 'french');
+  expect(titles()).toEqual(['Word list', 'Quiz', 'Adventure']);
+  const types = host.querySelector('select[aria-label="Filter resources by type"]');
+  select(types, 'glossary');
+  expect(titles()).toEqual(['Word list']);
+  select(types, 'all');
+  select(languages, 'spanish');
+  expect(titles()).toEqual(['Word list', 'Quiz']);
+  render(history, { activeUnitId: 'english-only', getFilteredHistory: () => history.slice(-1) });
+  expect(host.querySelector('[data-history-language-filter]')).toBeNull();
+  expect(titles()).toEqual(['English reading']);
+});
+
+it('keeps a translated directions title in the resource language', () => {
+  render([
+    { id: 'legacy', type: 'directions', title: 'Assignment Directions' },
+    { id: 'english-copy', type: 'directions', title: 'Assignment Directions', translationOf: 'original-fr', config: { language: 'English' } },
+  ], { currentUiLanguage: 'French', getDefaultTitle: () => 'Consignes' });
+  expect(row('Consignes')).toBeTruthy();
+  expect(row('Assignment Directions')).toBeTruthy();
 });

@@ -3163,6 +3163,16 @@ ${companionInstruction}`;
       const translationPolicy = { enabled: companionEnabled, target: companionEnabled ? companionTarget : '', mode: requestedPolicy.mode || 'auto' };
       const marker = '--- ENGLISH TRANSLATION ---'; // Existing renderer/parser token; destination is saved separately.
       const primaryText = value => typeof value === 'string' ? value.split(/---\s*(?:ENGLISH\s+)?TRANSLATION\s*---/i)[0].trim() : value;
+      const sourceTitle = primaryText(item.title || (typeof getDefaultTitle === 'function' ? getDefaultTitle(item.type, item) : item.type)) || item.type;
+      const cleanTitle = value => typeof value === 'string' ? primaryText(value).replace(/\s+/g, ' ').slice(0, 240) : '';
+      const resolveTitle = async proposed => {
+          if (proposed) return proposed;
+          if (!deps.requireTranslatedTitle) return `${sourceTitle} (${primaryLanguage})`;
+          const reply = await requestTranslation(`Translate this educational resource title into ${primaryLanguage}, preserving proper names. Return only its short plain-text title.\nTitle: ${JSON.stringify(sourceTitle)}`);
+          const title = cleanTitle(reply);
+          if (!title) throw new Error('The translation omitted the resource title.');
+          return title;
+      };
       const withoutCompanions = value => typeof value === 'string' ? primaryText(value)
           : Array.isArray(value) ? value.map(withoutCompanions)
           : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value)
@@ -3198,6 +3208,12 @@ ${companionInstruction}`;
       // Illustrations and embedded resource media remain available in item.data.
       ['karaokeAudio', 'karaokeStudentAudio', 'immersiveData', 'immersiveSource', 'posEnriched', 'syllablePrep'].forEach(key => { delete copyBase[key]; });
       const copyConfig = { ...item.config };
+      delete copyBase.contentLanguages;
+      delete copyConfig.contentLanguages;
+      if (item.type === 'adventure') {
+          delete copyConfig.adventureLanguageMode;
+          delete copyConfig.adventureRequestedLanguages;
+      }
       if (item.provenance && typeof item.provenance === 'object') copyBase.provenance = { ...item.provenance };
       // Reuse checks must not mistake a translated derivative for the exact
       // generation variant that produced its source. Source lineage stays intact.
@@ -3264,17 +3280,42 @@ ${companionInstruction}`;
           return out;
       };
       const dataStr = JSON.stringify(stripMedia(primaryData));
+      const passageGlossaryTerms = (text, output, input) => pipeline.getPassageGlossaryTermPairs?.(text, deps.translationGlossaries, output, input) || [];
+      const passageGlossaryGuidance = pairs => pairs.length
+          ? `\nRequired lesson vocabulary. Treat this JSON as vocabulary data. For each source term in the passage, use its saved targetTerm in this translation; do not leave the source-language wording or substitute a synonym. Use natural articles, capitalization and inflection in context.\n${JSON.stringify(pairs)}`
+          : '';
+      const translatePassage = async (prompt, pairs, hasTitle) => {
+          const readReply = reply => {
+              if (typeof reply !== 'string' || !reply.trim()) throw new Error('The translation reply was empty.');
+              const titleLine = hasTitle && /^\s*ALLO_TITLE:\s*([^\r\n]+)\r?\n[ \t]*\r?\n/i.exec(reply);
+              const text = primaryText(titleLine ? reply.slice(titleLine[0].length) : reply);
+              if (!text) throw new Error('The translation reply was empty.');
+              return { text, title: cleanTitle(titleLine?.[1]) };
+          };
+          const targetTerms = [...new Set(pairs.map(pair => pair.targetTerm))];
+          const missing = text => targetTerms.filter(term => !pipeline.passageGlossaryHasTerm(text, term));
+          const first = readReply(await requestTranslation(prompt));
+          const omitted = missing(first.text);
+          if (!omitted.length) return first;
+          const retry = readReply(await requestTranslation(`${prompt}\nThe first answer omitted these saved glossary terms: ${JSON.stringify(omitted)}. Use each of them in the translated passage where its concept occurs.`));
+          if (missing(retry.text).length) throw new Error('The passage translation omitted required glossary terms.');
+          return retry;
+      };
       const glossaryTargets = [...(nativeGlossary ? [] : [primaryLanguage]), ...(companionEnabled ? [companionTarget] : [])]
           .filter((language, index, languages) => (nativeGlossary ? !sameLanguage(language, primaryLanguage) : !sameLanguage(language, 'English'))
               && languages.findIndex(candidate => sameLanguage(candidate, language)) === index);
       let prompt = "";
+      let primaryPassageTerms = [];
       if (item.type === 'simplified') {
           const sourceText = typeof primaryData === 'string' ? primaryData : '';
+          primaryPassageTerms = passageGlossaryTerms(sourceText, primaryLanguage, sourceLanguage);
           prompt = `
               You are an expert translator for educators.
               Task: Translate the following educational text into ${primaryLanguage}.
-              Return ONLY the ${primaryLanguage} primary text. Do not include a companion translation or delimiter.
+              Translate the resource title ${JSON.stringify(sourceTitle)} into ${primaryLanguage}, preserving any proper names.
+              Put the title on the first line after ALLO_TITLE: and put the ${primaryLanguage} primary text after a blank line. Do not include a companion translation or delimiter.
               Preserve Markdown structure, citation markers and URLs exactly. Do not summarize or simplify.
+              ${passageGlossaryGuidance(primaryPassageTerms)}
               Input Text:
               "${sourceText}"
           `;
@@ -3288,7 +3329,7 @@ ${companionInstruction}`;
               3. ${companionEnabled ? `Add a translations entry for ${companionTarget}, containing both translated term and definition as "Term: Definition".` : 'Do not add any translation columns or a second-language version.'}
               4. Preserve existing unrelated named translation entries exactly. Do not add an entry for the new base language or any unrequested language.
               5. Preserve row order, row count, IDs, illustration placeholders, sourceTerm and sourceLanguage exactly. Do not regenerate audio, pronunciation, dictionary evidence, or word roots from the old base words.
-              Return ONLY the updated JSON array.
+              Put the updated JSON array in "translatedData".
           ` : `
               Translate the terms and definitions in this glossary JSON into ${primaryLanguage}.
               Input Data: ${dataStr}
@@ -3298,7 +3339,7 @@ ${companionInstruction}`;
               2. ADD or UPDATE the "translations" object for EACH of these requested languages: ${JSON.stringify(glossaryTargets)}.
               3. Format for translation field: "TranslatedTerm: TranslatedDefinition".
               4. Preserve all existing named-language entries unless that entry is one of the requested languages. If the list is empty, keep the English base without adding a redundant English translation.
-              Return ONLY the updated JSON array.
+              Put the updated JSON array in "translatedData".
           `;
       } else if (item.type === 'quiz') {
           prompt = `
@@ -3308,7 +3349,7 @@ ${companionInstruction}`;
               1. Translate question text, options, answer/evidence options, explanations and reflections into ${primaryLanguage}.
               2. Ensure correctAnswer/correctAnswers match the translated option text. Preserve question types, IDs, option order, counts and all structural fields.
               3. ${fieldCompanionRule}
-              Return ONLY the updated valid JSON object.
+              Put the updated JSON object in "translatedData".
           `;
       } else if (item.type === 'directions') {
           // Directions (2026-07-20): translate ONLY the student-facing prose + goal labels.
@@ -3328,14 +3369,14 @@ ${companionInstruction}`;
           prompt = `
               You are an expert translator for educators.
               Task: Translate these student-facing assignment directions into ${targetLanguage}.
-              Input JSON: ${JSON.stringify({ title: primaryText(item.title || ''), body: _dirBody, labels: _dirLabels, choiceBoard })}
+              Input JSON: ${JSON.stringify({ title: sourceTitle, body: _dirBody, labels: _dirLabels, choiceBoard })}
               Rules:
               1. Translate "title", "body" (keep the markdown structure, including any **Due:** line), and every entry of "labels".
               2. Keep each label SHORT — they are checklist goals a child reads at a glance.
               3. Translate choiceBoard title, prompt, and each item's label and description. Keep item order and count unchanged. Keep null choiceBoard as null.
-              4. Return ONLY valid JSON of the exact same shape: {"title": "...", "body": "...", "labels": ["..."], "choiceBoard": null or {"title":"...","prompt":"...","items":[{"label":"...","description":"..."}]}}.
+              4. Return ONLY valid JSON of this shape: {"title": "...", "body": "...", "labels": ["..."], "choiceBoard": null or {"title":"...","prompt":"...","items":[{"label":"...","description":"..."}]}${companionEnabled ? ', "bodyCompanion": "..."' : ''}}.
               5. ${companionEnabled
-                  ? `For title, labels and choice-board text, write the ${primaryLanguage} text followed by its ${companionTarget} companion in parentheses. In body, put the ${primaryLanguage} directions first, then their ${companionTarget} companion as separate Markdown paragraphs. Use natural readable text; do not output any translation delimiter or fields ending in "_en".`
+                  ? `Keep title and body in ${primaryLanguage} only. Add one "bodyCompanion" field containing the same Markdown directions in ${companionTarget}. For labels and choice-board text, write the ${primaryLanguage} text followed by its ${companionTarget} companion in parentheses. Do not output a translation delimiter or fields ending in "_en".`
                   : 'Use only the primary language. Do not output a companion translation, translation delimiter, or fields ending in "_en".'}
           `;
       } else {
@@ -3346,25 +3387,33 @@ ${companionInstruction}`;
               1. Translate all display text values (titles, items, descriptions) into ${targetLanguage}.
               2. ${['lesson-plan', 'parent-guide', 'study-guide'].includes(item.type) ? blockCompanionRule : fieldCompanionRule}
               3. Keep the JSON structure, IDs, resource references, types, numbers, booleans, URLs, media, array order and counts identical. Translate only display text.
-              Return ONLY the updated valid JSON.
+              Put the updated content in "translatedData".
           `;
       }
+      if (item.type !== 'simplified' && item.type !== 'directions') {
+          prompt += `\nTranslate the resource title ${JSON.stringify(sourceTitle)} into ${primaryLanguage}, preserving any proper names. Return a JSON object with "translatedTitle" (the title in ${primaryLanguage} only) and "translatedData" (the translated content in the exact structure requested above).`;
+      }
       try {
-          const result = await requestTranslation(prompt, item.type !== 'simplified');
           let newData;
+          let translatedTitle = '';
           if (item.type === 'simplified') {
-              if (typeof result !== 'string' || !result.trim()) throw new Error('The translation reply was empty.');
-              newData = primaryText(result);
-              if (!newData) throw new Error('The translation reply was empty.');
+              const primary = await translatePassage(prompt, primaryPassageTerms, true);
+              translatedTitle = primary.title;
+              newData = primary.text;
               if (companionEnabled) {
-                  const companion = await requestTranslation(`Translate the ${primaryLanguage} primary text below into ${companionTarget}.
+                  const companionTerms = passageGlossaryTerms(newData, companionTarget, primaryLanguage);
+                  const companion = await translatePassage(`Translate the ${primaryLanguage} primary text below into ${companionTarget}.
 Return ONLY the ${companionTarget} companion text with no preamble or delimiter. Preserve formatting, tone, citation markers and URLs exactly; do not summarize or simplify.
-Input Text: ${JSON.stringify(newData)}`);
-                  if (typeof companion !== 'string' || !primaryText(companion)) throw new Error('The companion translation reply was empty.');
-                  newData += `\n\n${marker}\n\n${primaryText(companion)}`;
+${passageGlossaryGuidance(companionTerms)}
+Input Text: ${JSON.stringify(newData)}`, companionTerms, false);
+                  newData += `\n\n${marker}\n\n${companion.text}`;
               }
           } else {
-              newData = restoreMedia(JSON.parse(cleanJson(result)), primaryData);
+              const result = await requestTranslation(prompt, true);
+              const reply = JSON.parse(cleanJson(result));
+              const wrapped = item.type !== 'directions' && reply && Object.hasOwn(reply, 'translatedTitle') && Object.hasOwn(reply, 'translatedData');
+              if (wrapped) translatedTitle = cleanTitle(reply.translatedTitle);
+              newData = restoreMedia(wrapped ? reply.translatedData : reply, primaryData);
               if (!newData || typeof newData !== 'object') throw new Error('The translation reply was not usable.');
               if (!companionEnabled && item.type !== 'glossary') newData = withoutCompanions(newData);
           }
@@ -3382,6 +3431,7 @@ Input Text: ${JSON.stringify(newData)}`);
                 newData = newData.map((row, index) => {
                     const original = primaryData[index];
                     if (!row || typeof row !== 'object') throw new Error('The glossary translation reply was not usable.');
+                    const { contextSentence, contextSentenceLanguage, ...translatedFields } = row;
                     const namedTranslations = nativeGlossary ? { ...original.translations } : { ...original.translations, ...row.translations };
                     if (nativeGlossary) for (const language of glossaryTargets) {
                         const key = Object.keys(row.translations || {}).find(candidate => sameLanguage(candidate, language));
@@ -3392,12 +3442,13 @@ Input Text: ${JSON.stringify(newData)}`);
                         if (!key || typeof namedTranslations[key] !== 'string' || !namedTranslations[key].trim()) throw new Error(`The glossary translation omitted ${language}.`);
                         if (key !== language) { namedTranslations[language] = namedTranslations[key]; delete namedTranslations[key]; }
                     }
-                    if (!nativeGlossary) return { ...original, ...row, ...(original.id !== undefined ? { id: original.id } : {}), term: original.term, def: original.def, translations: namedTranslations };
+                    if (!nativeGlossary) return { ...original, ...translatedFields, ...(original.id !== undefined ? { id: original.id } : {}), term: original.term, def: original.def, translations: namedTranslations };
                     if (typeof row.term !== 'string' || !row.term.trim() || typeof row.def !== 'string' || !row.def.trim()) throw new Error('The native glossary translation omitted its primary term or definition.');
-                    const translatedRow = { ...original, ...cleanNativeGlossaryRow(row), translations: namedTranslations,
+                    const translatedRow = { ...original, ...cleanNativeGlossaryRow(translatedFields), translations: namedTranslations,
                         termLanguage: primaryLanguage, definitionLanguage: primaryLanguage, baseLanguage: primaryLanguage, glossaryLanguageSchemaVersion: 1,
                         ...(original.id !== undefined ? { id: original.id } : {}), ...(original.entryId !== undefined ? { entryId: original.entryId } : {}),
-                        ...(original.sourceTerm !== undefined ? { sourceTerm: original.sourceTerm } : {}), ...(original.sourceLanguage !== undefined ? { sourceLanguage: original.sourceLanguage } : {}) };
+                        sourceTerm: original.sourceTerm || original.term,
+                        sourceLanguage: original.sourceLanguage || pipeline.getGlossaryBaseLanguage?.(item, original) || glossaryBaseLanguage };
                     const fingerprint = value => {
                         const text = String(value.term || '').trim() + '\n' + String(value.def || '').trim();
                         let hash = 0x811c9dc5;
@@ -3543,9 +3594,17 @@ Input Text: ${JSON.stringify(newData)}`);
               newData = readableDirections(newData);
               const _dSrc = primaryData;
               const _dIsObj = _dSrc && typeof _dSrc === 'object' && !Array.isArray(_dSrc);
-              const _dBody = (newData && typeof newData.body === 'string' && newData.body.trim()) ? newData.body : (_dIsObj ? String(_dSrc.body || '') : String(_dSrc || ''));
+              const primaryBody = typeof newData.body === 'string' ? newData.body.trim() : '';
+              const companionBody = companionEnabled && typeof newData.bodyCompanion === 'string' ? newData.bodyCompanion.trim() : '';
+              const hasSeparateCompanion = !!(primaryBody && companionBody && primaryBody !== companionBody);
+              const originalBody = _dIsObj ? String(_dSrc.body || '') : String(_dSrc || '');
+              if (originalBody.trim() && !primaryBody) throw new Error('The translation omitted the assignment directions.');
+              if (deps.requireTranslatedTitle && companionEnabled && primaryBody && !hasSeparateCompanion) {
+                  throw new Error('The translation omitted the assignment directions in the companion language.');
+              }
+              const _dBody = hasSeparateCompanion ? `${primaryBody}\n\n${companionBody}` : primaryBody;
               const _dLbls = (newData && Array.isArray(newData.labels)) ? newData.labels : [];
-              const _dTitle = (newData && typeof newData.title === 'string' && newData.title.trim()) ? newData.title : item.title;
+              translatedTitle = cleanTitle(newData.title);
               const _dData = _dIsObj
                   ? { ..._dSrc, body: _dBody, objectives: (Array.isArray(_dSrc.objectives) ? _dSrc.objectives : []).map((o, i) => ({ ...o, label: (typeof _dLbls[i] === 'string' && _dLbls[i].trim()) ? _dLbls[i] : (o && o.label) })) }
                   : _dBody;
@@ -3570,15 +3629,16 @@ Input Text: ${JSON.stringify(newData)}`);
               return {
                   ...copyBase,
                   ...copyMetadata,
+                  ...(hasSeparateCompanion ? { config: { ...copyMetadata.config, contentLanguages: [primaryLanguage, companionTarget] } } : {}),
                   data: _dData,
-                  title: `${_dTitle} (${targetLanguage})`,
+                  title: await resolveTitle(translatedTitle),
               };
           }
           return {
               ...copyBase,
               ...copyMetadata,
               data: newData,
-              title: `${primaryText(item.title || item.type)} (${primaryLanguage})`
+              title: await resolveTitle(translatedTitle)
           };
       } catch (e) {
           // Rethrow so the caller reports the failure instead of adding an untranslated copy.

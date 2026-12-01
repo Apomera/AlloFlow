@@ -1056,7 +1056,7 @@ const AppStylesStatic = React.memo(() => (
         @media screen { .theme-contrast :is(.bg-amber-50, .bg-amber-100, .bg-rose-50, .bg-sky-50, .bg-emerald-50, .bg-indigo-50, .bg-teal-50, .bg-cyan-50, .bg-violet-50, .bg-purple-50, .bg-fuchsia-50, .bg-pink-50, .bg-green-50, .bg-yellow-50, .bg-orange-50, .bg-red-50, .bg-blue-50):not([data-stem-tool-surface] *) * { color: #ffff00 !important; } }
         @media screen { .theme-contrast [class*="from-"][class*="-50"]:not(button):not([data-stem-tool-surface] *), .theme-contrast [class*="to-"][class*="-50"]:not(button):not([data-stem-tool-surface] *) { background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; } }
         @media screen { .theme-contrast [class*="from-"][class*="-50"]:not(button):not([data-stem-tool-surface] *) *, .theme-contrast [class*="to-"][class*="-50"]:not(button):not([data-stem-tool-surface] *) * { color: #ffff00 !important; } }
-        @media screen { .theme-dark [class*="from-"][class*="-50"]:not(button):not([data-stem-tool-surface] *) { background-image: none !important; background-color: #1e293b !important; } }
+        @media screen { .theme-dark :is([class~="from-slate-50"], [class*="from-slate-50/"], [class~="from-gray-50"], [class*="from-gray-50/"], [class~="from-zinc-50"], [class*="from-zinc-50/"], [class~="from-neutral-50"], [class*="from-neutral-50/"], [class~="from-stone-50"], [class*="from-stone-50/"], [class~="from-red-50"], [class*="from-red-50/"], [class~="from-orange-50"], [class*="from-orange-50/"], [class~="from-amber-50"], [class*="from-amber-50/"], [class~="from-yellow-50"], [class*="from-yellow-50/"], [class~="from-lime-50"], [class*="from-lime-50/"], [class~="from-green-50"], [class*="from-green-50/"], [class~="from-emerald-50"], [class*="from-emerald-50/"], [class~="from-teal-50"], [class*="from-teal-50/"], [class~="from-cyan-50"], [class*="from-cyan-50/"], [class~="from-sky-50"], [class*="from-sky-50/"], [class~="from-blue-50"], [class*="from-blue-50/"], [class~="from-indigo-50"], [class*="from-indigo-50/"], [class~="from-violet-50"], [class*="from-violet-50/"], [class~="from-purple-50"], [class*="from-purple-50/"], [class~="from-fuchsia-50"], [class*="from-fuchsia-50/"], [class~="from-pink-50"], [class*="from-pink-50/"], [class~="from-rose-50"], [class*="from-rose-50/"], [class~="via-slate-50"], [class*="via-slate-50/"], [class~="via-gray-50"], [class*="via-gray-50/"], [class~="via-zinc-50"], [class*="via-zinc-50/"], [class~="via-neutral-50"], [class*="via-neutral-50/"], [class~="via-stone-50"], [class*="via-stone-50/"], [class~="via-red-50"], [class*="via-red-50/"], [class~="via-orange-50"], [class*="via-orange-50/"], [class~="via-amber-50"], [class*="via-amber-50/"], [class~="via-yellow-50"], [class*="via-yellow-50/"], [class~="via-lime-50"], [class*="via-lime-50/"], [class~="via-green-50"], [class*="via-green-50/"], [class~="via-emerald-50"], [class*="via-emerald-50/"], [class~="via-teal-50"], [class*="via-teal-50/"], [class~="via-cyan-50"], [class*="via-cyan-50/"], [class~="via-sky-50"], [class*="via-sky-50/"], [class~="via-blue-50"], [class*="via-blue-50/"], [class~="via-indigo-50"], [class*="via-indigo-50/"], [class~="via-violet-50"], [class*="via-violet-50/"], [class~="via-purple-50"], [class*="via-purple-50/"], [class~="via-fuchsia-50"], [class*="via-fuchsia-50/"], [class~="via-pink-50"], [class*="via-pink-50/"], [class~="via-rose-50"], [class*="via-rose-50/"], [class~="to-slate-50"], [class*="to-slate-50/"], [class~="to-gray-50"], [class*="to-gray-50/"], [class~="to-zinc-50"], [class*="to-zinc-50/"], [class~="to-neutral-50"], [class*="to-neutral-50/"], [class~="to-stone-50"], [class*="to-stone-50/"], [class~="to-red-50"], [class*="to-red-50/"], [class~="to-orange-50"], [class*="to-orange-50/"], [class~="to-amber-50"], [class*="to-amber-50/"], [class~="to-yellow-50"], [class*="to-yellow-50/"], [class~="to-lime-50"], [class*="to-lime-50/"], [class~="to-green-50"], [class*="to-green-50/"], [class~="to-emerald-50"], [class*="to-emerald-50/"], [class~="to-teal-50"], [class*="to-teal-50/"], [class~="to-cyan-50"], [class*="to-cyan-50/"], [class~="to-sky-50"], [class*="to-sky-50/"], [class~="to-blue-50"], [class*="to-blue-50/"], [class~="to-indigo-50"], [class*="to-indigo-50/"], [class~="to-violet-50"], [class*="to-violet-50/"], [class~="to-purple-50"], [class*="to-purple-50/"], [class~="to-fuchsia-50"], [class*="to-fuchsia-50/"], [class~="to-pink-50"], [class*="to-pink-50/"], [class~="to-rose-50"], [class*="to-rose-50/"]):not(button):not([data-stem-tool-surface] *) { background-image: none !important; background-color: #1e293b !important; } }
         @media screen { .theme-contrast h1, .theme-contrast h2, .theme-contrast h3, .theme-contrast h4, .theme-contrast p, .theme-contrast span, .theme-contrast div, .theme-contrast li, .theme-contrast label, .theme-contrast h5, .theme-contrast h6, .theme-contrast summary, .theme-contrast legend, .theme-contrast strong, .theme-contrast em, .theme-contrast small, .theme-contrast td, .theme-contrast th, .theme-contrast dt, .theme-contrast dd, .theme-contrast output, .theme-contrast code, .theme-contrast kbd, .theme-contrast figcaption, .theme-contrast time, .theme-contrast blockquote, .theme-contrast caption,
         .theme-contrast [class*="text-slate-"]:not(button):not(button *):not([data-stem-tool-surface] *) {
             color: #ffff00 !important;
@@ -1170,6 +1170,9 @@ const AppStylesStatic = React.memo(() => (
         [data-reading-theme="dim"] { --allo-rt-fg: #000000; --allo-rt-bg: #adb3bd; --allo-rt-hl: #7486a4; --allo-rt-ok: #0e4e29; --allo-rt-err: #86181b; --allo-rt-link: #173ca1; --allo-rt-surface: #c2c8cf; --allo-rt-surface-raised: #d7dbe0; --allo-rt-surface-muted: #98a0aa; --allo-rt-surface-hover: #d0d5da; --allo-rt-border: #46505d; --allo-rt-muted: #2f3744; --allo-rt-control: #d7dbe0; --allo-rt-focus: #1d4ed8; color: #000000 !important; }
         [data-reading-theme="dark"] { --allo-rt-fg: #e2e8f0; --allo-rt-bg: #1a1a2e; --allo-rt-hl: #454589; --allo-rt-ok: #4ade80; --allo-rt-err: #fca5a5; --allo-rt-link: #93c5fd; --allo-rt-surface: #24243b; --allo-rt-surface-raised: #2f2f4a; --allo-rt-surface-muted: #30304c; --allo-rt-surface-hover: #39395a; --allo-rt-border: #7979ab; --allo-rt-muted: #bcc8d8; --allo-rt-control: #24243b; --allo-rt-focus: #fbbf24; }
         [data-reading-theme="highContrast"] { --allo-rt-fg: #ffff00; --allo-rt-bg: #000000; --allo-rt-hl: #4d4d00; --allo-rt-ok: #00ff00; --allo-rt-err: #ff6666; --allo-rt-link: #00ffff; --allo-rt-surface: #000000; --allo-rt-surface-raised: #000000; --allo-rt-surface-muted: #000000; --allo-rt-surface-hover: #ffff00; --allo-rt-border: #ffff00; --allo-rt-muted: #ffff00; --allo-rt-control: #000000; --allo-rt-focus: #ffff00; }
+        /* Lesson Images (Visual Panel) colors are inline var(--allo-rt-*, light fallback); give them the app theme when no reading theme is chosen. */
+        .theme-dark :is([data-reading-theme="default"], [data-reading-theme=""]) [data-visual-panel-grid], .theme-dark [data-visual-panel-grid]:not([data-reading-theme] *) { --allo-rt-fg: #e2e8f0; --allo-rt-muted: #cbd5e1; --allo-rt-link: #a5b4fc; --allo-rt-ok: #4ade80; --allo-rt-err: #fca5a5; --allo-rt-border: #475569; --allo-rt-surface: #1e293b; --allo-rt-surface-muted: #0f172a; --allo-rt-surface-raised: #273449; --allo-rt-surface-hover: #334155; }
+        .theme-contrast :is([data-reading-theme="default"], [data-reading-theme=""]) [data-visual-panel-grid], .theme-contrast [data-visual-panel-grid]:not([data-reading-theme] *) { --allo-rt-fg: #ffff00; --allo-rt-muted: #ffff00; --allo-rt-link: #00ffff; --allo-rt-ok: #00ff00; --allo-rt-err: #ff6666; --allo-rt-border: #ffff00; --allo-rt-surface: #000000; --allo-rt-surface-muted: #000000; --allo-rt-surface-raised: #000000; --allo-rt-surface-hover: #1a1a1a; }
         /* The glossary term takes an isDarkBg prop that no simplified-view call
            site passes, so it always rendered indigo-600: 2.71:1 on dark, 3.34:1
            on high contrast, 2.98:1 on dim. Drive it from the theme instead. */
@@ -1781,7 +1784,8 @@ const AppStylesStatic = React.memo(() => (
                 background-color: var(--allo-rt-surface-muted, var(--adapted-surface)) !important;
                 color: var(--adapted-ink) !important;
             }
-            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"] {
+            /* A sentence holding a glossary term is a titled span, not role=button; without it the themes' [class*="bg-indigo-100/"] match (hover:bg-indigo-100/30) boxed it. */
+            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is(:is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"], [data-reading-sentence][title]) {
                 display: inline;
                 min-width: 0;
                 min-height: 0;
@@ -1792,7 +1796,7 @@ const AppStylesStatic = React.memo(() => (
                 -webkit-box-decoration-break: clone;
                 box-decoration-break: clone;
             }
-            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"]:is(:hover, :focus-visible, [aria-current="true"]) {
+            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is(:is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"], [data-reading-sentence][title]):is(:hover, :focus-visible, [aria-current="true"]) {
                 background-color: var(--adapted-highlight) !important;
                 color: var(--adapted-ink) !important;
             }
@@ -1810,7 +1814,7 @@ const AppStylesStatic = React.memo(() => (
                 background-color: var(--adapted-highlight) !important;
                 color: var(--adapted-ink) !important;
             }
-            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"]:is(:hover, :focus-visible, [aria-current="true"]) :where(*) {
+            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is(:is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"], [data-reading-sentence][title]):is(:hover, :focus-visible, [aria-current="true"]) :where(*) {
                 color: inherit !important;
             }
             .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is([data-reading-sentence], [data-exact-sentence])[aria-current="true"] {
@@ -1818,7 +1822,31 @@ const AppStylesStatic = React.memo(() => (
                 text-decoration-thickness: 0.08em;
                 text-underline-offset: 0.18em;
             }
-            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"]:focus-visible,
+            /* Read-aloud highlight chosen in Text settings. Pastel fill + near-black ink on light and dark pages
+               (a deep tone on a dark page read as muddy brown); pure colors + black on high contrast. */
+            html[data-karaoke-highlight="yellow"] { --allo-karaoke-bg: #fde047; --allo-karaoke-ink: #0f172a; }
+            html[data-karaoke-highlight="green"] { --allo-karaoke-bg: #86efac; --allo-karaoke-ink: #0f172a; }
+            html[data-karaoke-highlight="blue"] { --allo-karaoke-bg: #93c5fd; --allo-karaoke-ink: #0f172a; }
+            html[data-karaoke-highlight="pink"] { --allo-karaoke-bg: #f9a8d4; --allo-karaoke-ink: #0f172a; }
+            html[data-karaoke-highlight="yellow"] :is(.theme-contrast [data-reading-theme="default"], [data-reading-theme="highContrast"]) { --allo-karaoke-bg: #ffff00; --allo-karaoke-ink: #000000; }
+            html[data-karaoke-highlight="green"] :is(.theme-contrast [data-reading-theme="default"], [data-reading-theme="highContrast"]) { --allo-karaoke-bg: #00ff00; --allo-karaoke-ink: #000000; }
+            html[data-karaoke-highlight="blue"] :is(.theme-contrast [data-reading-theme="default"], [data-reading-theme="highContrast"]) { --allo-karaoke-bg: #00ffff; --allo-karaoke-ink: #000000; }
+            html[data-karaoke-highlight="pink"] :is(.theme-contrast [data-reading-theme="default"], [data-reading-theme="highContrast"]) { --allo-karaoke-bg: #ff8cff; --allo-karaoke-ink: #000000; }
+            html[data-karaoke-highlight]:not([data-karaoke-highlight="underline"]) .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is([data-reading-sentence], [data-exact-sentence])[aria-current="true"] {
+                background-color: var(--allo-karaoke-bg) !important;
+                color: var(--allo-karaoke-ink) !important;
+            }
+            html[data-karaoke-highlight]:not([data-karaoke-highlight="underline"]) .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is([data-reading-sentence], [data-exact-sentence])[aria-current="true"] :where(*) {
+                color: inherit !important;
+            }
+            html[data-karaoke-highlight="underline"] .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is([data-reading-sentence], [data-exact-sentence])[aria-current="true"] {
+                background-color: transparent !important;
+                color: inherit !important;
+                text-decoration-line: underline !important;
+                text-decoration-thickness: 0.15em !important;
+                text-underline-offset: 0.22em !important;
+            }
+            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is(:is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"], [data-reading-sentence][title]):focus-visible,
             .allo-docsuite [data-reading-theme] [data-adapted-reader] [data-reading-passage]:focus-visible {
                 outline: 3px solid var(--adapted-focus) !important;
                 outline-offset: 2px !important;
@@ -1999,13 +2027,13 @@ const AppStylesStatic = React.memo(() => (
                 --adapted-highlight: Highlight;
                 --adapted-focus: Highlight;
             }
-            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"]:is(:hover, :focus-visible, [aria-current="true"]) {
+            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is(:is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"], [data-reading-sentence][title]):is(:hover, :focus-visible, [aria-current="true"]) {
                 background-color: Highlight !important;
                 color: HighlightText !important;
                 forced-color-adjust: none;
             }
             .allo-docsuite [data-reading-theme] [data-adapted-reader] [data-reading-passage]:focus-visible,
-            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"]:focus-visible {
+            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is(:is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"], [data-reading-sentence][title]):focus-visible {
                 outline-color: Highlight !important;
             }
             .allo-docsuite [data-reading-theme] [data-adapted-reader] [data-reading-passage][data-paragraph-focus="true"] [data-reading-paragraph][data-reading-focused="true"] {
@@ -2019,7 +2047,7 @@ const AppStylesStatic = React.memo(() => (
            never become solid pages and app-shell utility colors cannot reduce
            text legibility. Images, SVGs, and canvas output remain untouched. */
         @media print {
-            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"] {
+            .allo-docsuite [data-reading-theme] [data-adapted-reader] :is([data-reading-passage], [data-compare-version]) :is(:is([data-reading-sentence], [data-reading-word], [data-exact-word], [data-exact-sentence], .allo-glossary-term)[role="button"], [data-reading-sentence][title]) {
                 background: transparent !important;
                 color: #000000 !important;
                 border: 0 !important;

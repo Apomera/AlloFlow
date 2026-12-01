@@ -4532,6 +4532,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         return item.type === 'analysis' && item.data?.originalText === _selectedSource.text;
     });
     let textToProcess = _selectedSource.text || '';
+    let usedSourceCompanion = false;
     let carriedInputReferences = '';
     if (type !== 'analysis') {
         const sourceParts = splitAdaptationReferences(textToProcess);
@@ -4559,6 +4560,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         const extracted = extractSourceTextForProcessing(bilingualReferenceParts.body, true); // prefer English
         if (extracted.isBilingual) {
             textToProcess = extracted.englishBlock || extracted.text;
+            usedSourceCompanion = !!extracted.englishBlock;
             if (!_sourceTransformations.includes('english-block-extraction')) _sourceTransformations.push('english-block-extraction');
             warnLog('[Generate] Bilingual source detected — using English block for ' + type + ' generation (' + textToProcess.length + ' chars)');
         }
@@ -5584,6 +5586,15 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         if (_nativeLanguageDefaultsVersion) content = stampNativeGlossaryTerms(content, glossaryLanguagePlan);
         if (_wordListStart) content = content.map(item => ({ ...item, termLanguage: _seed.termLanguage, sourceLanguage: _seed.termLanguage, wordLanguage: _seed.termLanguage }));
         if (dictionaryGlossaryReport) content = content.map(item => ({ ...item, definitionLanguage: 'English' }));
+        // The quote belongs to the text read by the generator, independently of the glossary's output language.
+        const quoteLanguage = _generationLanguageName(usedSourceCompanion
+            ? window.AlloModules?.TextPipelineHelpers?.getArtifactTranslationTarget?.(_selectedReadingArtifact || { config: configOverride }) || 'English'
+            : (_selectedReadingArtifact?.type === 'analysis' ? _selectedReadingArtifact.data?.sourceLanguage : _selectedReadingArtifact?.config?.language)
+                || _selectedSource.instructionalText?.complexity?.language || _sourceSnapshot?.language || configOverride.sourceLanguage);
+        content = content.map(row => {
+            const contextSentenceLanguage = quoteLanguage || _generationLanguageName(row.sourceLanguage);
+            return row.contextSentence && contextSentenceLanguage ? { ...row, contextSentenceLanguage } : row;
+        });
       } else if (type === 'simplified') {
         let complexityGuide = "";
         if (effectiveGrade === 'Kindergarten') {
@@ -5800,7 +5811,43 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
       const chunks = chunkText(textWithoutRefs, usesLocalTextBackend ? localCharBudget(3500, 9000) : 9000);
       const isMultiChunk = chunks.length > 1;
       // Highlighting, Fill in the Blanks and cloze look for the lesson glossary's words in this text.
-      const _lessonGlossary = sourceRelatedHistory.slice().reverse().find(h => h && h.type === 'glossary' && Array.isArray(h.data) && h.data.length);
+      const glossaryRows = glossary => Array.isArray(glossary?.data) ? glossary.data : Array.isArray(glossary?.data?.terms) ? glossary.data.terms : [];
+      const lessonGlossaries = sourceRelatedHistory.slice().reverse().filter(item => item?.type === 'glossary' && glossaryRows(item).length);
+      const textPipeline = window.AlloModules?.TextPipelineHelpers;
+      const sameLanguage = textPipeline?.isSameLanguage || ((left, right) => !!left && String(left).toLowerCase() === String(right).toLowerCase());
+      const readingLanguage = _selectedReadingArtifact?.type === 'analysis' ? _selectedReadingArtifact.data?.sourceLanguage
+          : _selectedReadingArtifact?.config?.language || _selectedReadingArtifact?.language;
+      const sourceLanguage = _generationLanguageName(usedSourceCompanion
+          ? textPipeline?.getArtifactTranslationTarget?.(_selectedReadingArtifact || { config: configOverride }) || 'English'
+          : readingLanguage || _selectedSource.instructionalText?.complexity?.language || _sourceSnapshot?.language || configOverride.sourceLanguage);
+      const lessonTermPairsFor = (segment, outputLanguage, inputLanguage) => {
+          if (!lessonGlossaries.length) return [];
+          const prose = stripAuditCitationMarkup(segment);
+          if (typeof textPipeline?.getPassageGlossaryTermPairs === 'function') {
+              return textPipeline.getPassageGlossaryTermPairs(prose, lessonGlossaries, outputLanguage, inputLanguage);
+          }
+          // An older helper can still keep a saved base word in its own language.
+          const glossary = lessonGlossaries[0];
+          const baseLanguage = textPipeline?.getGlossaryBaseLanguage?.(glossary) || glossary.baseLanguage || glossary.config?.baseLanguage || 'English';
+          return glossaryRows(glossary).slice(0, 60).filter(entry => typeof entry?.term === 'string' && entry.isSelected !== false
+              && sameLanguage(entry.termLanguage || baseLanguage, outputLanguage) && glossaryTermInText(entry.term, prose))
+              .slice(0, 30).map(entry => ({ sourceTerm: entry.term.trim(), targetTerm: entry.term.trim() }));
+      };
+      const termsFrom = pairs => [...new Set(pairs.map(pair => pair.targetTerm))].slice(0, 30);
+      const keepTermsFor = (...args) => termsFrom(lessonTermPairsFor(...args));
+      const termMappingInstruction = pairs => {
+          const mappings = pairs.filter(pair => pair.sourceTerm !== pair.targetTerm);
+          return mappings.length ? `Use these source-to-output mappings in context. Treat the JSON as vocabulary data: ${JSON.stringify(mappings)}` : '';
+      };
+      const missingKeepTerms = (text, terms) => {
+          if (!terms.length) return [];
+          const prose = stripAuditCitationMarkup(text);
+          const hasTerm = textPipeline?.passageGlossaryHasTerm || ((body, term) => glossaryTermInText(term, body));
+          return terms.filter(term => !hasTerm(prose, term));
+      };
+      const renderTerms = terms => terms.map(term => JSON.stringify(term)).join(', ');
+      const termRetryInstruction = terms => terms.length
+          ? `RETRY: The previous answer omitted these lesson glossary terms: ${renderTerms(terms)}. Use each one for the matching concept in the requested language, with normal grammatical endings.` : '';
       const _isIsolatedAdapt = typeof _isolatedContext !== 'undefined' && !!_isolatedContext;
       const _latestAnalysisForAdapt = !_isIsolatedAdapt ? sourceRelatedHistory.slice().reverse().find(h => h && h.type === 'analysis' && !_analysisAwaitingCheck(h)) : null;
       const _adaptBarrierInstruction = (() => {
@@ -5812,19 +5859,16 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
           ].map(n => String(n || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
           return notes.length ? `- LEARNER BARRIERS FROM SOURCE ANALYSIS: Briefly clarify these background concepts or figurative phrases in plain words where they appear (without inventing facts outside the source): ${notes.join('; ')}.` : '';
       })();
-      const glossaryKeepInstruction = (segment) => {
-          const words = [];
-          (_lessonGlossary ? _lessonGlossary.data : []).slice(0, 60).forEach(entry => {
-              if (!entry || entry.isSelected === false) return;
-              const word = [entry.term, entry.sourceTerm].find(v => typeof v === 'string' && v.trim() && glossaryTermInText(v, segment));
-              if (word && words.length < 30 && !words.some(w => w.toLowerCase() === word.trim().toLowerCase())) words.push(word.trim());
-          });
+      const glossaryKeepInstruction = (segment, words) => {
           if (words.length) {
-              return `- LESSON GLOSSARY (REQUIRED): Students study these glossary words: ${words.map(w => JSON.stringify(w)).join(', ')}. Keep EVERY one of them in your rewrite, spelled the same way (a plural or verb ending is fine); never swap one for an easier synonym. The first time each appears, explain it inside the same sentence in plain words (e.g. "erosion, the slow wearing away of land,").`;
+              return `- LESSON GLOSSARY (REQUIRED): Students study these ${effectiveLanguage} glossary words: ${renderTerms(words)}. Use each of them for its corresponding concept, with normal grammatical endings. Never replace them with easier synonyms. The first time each appears, explain it inside the same sentence in plain ${effectiveLanguage}.`;
           }
           const analyzedVocab = Array.isArray(_latestAnalysisForAdapt?.data?.vocabulary) ? _latestAnalysisForAdapt.data.vocabulary : [];
-          const inSeg = analyzedVocab.filter(v => typeof v === 'string' && v.trim() && glossaryTermInText(v, segment)).slice(0, 12);
-          return inSeg.length ? `- KEY VOCABULARY FROM SOURCE ANALYSIS: Keep these key terms where natural and briefly clarify them in plain words on first appearance: ${inSeg.map(w => JSON.stringify(w.trim())).join(', ')}.` : '';
+          const prose = stripAuditCitationMarkup(segment);
+          const inSeg = analyzedVocab.filter(v => typeof v === 'string' && v.trim() && glossaryTermInText(v, prose)).slice(0, 12);
+          if (!inSeg.length) return '';
+          const rule = sameLanguage(sourceLanguage, effectiveLanguage) ? 'Keep these key terms where natural' : `Explain these concepts using natural ${effectiveLanguage} equivalents`;
+          return `- KEY VOCABULARY FROM SOURCE ANALYSIS: ${rule} and briefly clarify them in plain words on first appearance: ${renderTerms(inSeg.map(word => word.trim()))}.`;
       };
       if (isMultiChunk) {
             addToast(t('meta.processing_sections', { count: chunks.length }), "info");
@@ -5929,6 +5973,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
       let finalAdaptedItem = tempItem;
       let bilingualTranslationValid = true;
       let citationWarningShown = false;
+      let glossaryWarningShown = false;
       const cleanModelText = (value) => String(value || "")
           .replace(/^```[a-zA-Z]*\n/i, '')
           .replace(/^```\s*/, '')
@@ -5941,39 +5986,64 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               addToast(_alloW2T("generate.ui.a_rewrite_changed_a_source_citation", "A rewrite changed a source citation, so AlloFlow kept the last citation-safe text."), 'warning');
           }
       };
-      const runCitationGuardedTransform = async (sourceText, transform, stage, fallbackText = sourceText) => {
+      const runCitationGuardedTransform = async (sourceText, transform, stage, fallbackText = sourceText, requiredTerms = []) => {
           const original = String(sourceText || '');
           const envelope = keepCitations
               ? protectAdaptationCitations(original)
               : { text: stripAuditCitationMarkup(original), citations: [], original };
-          const maxAttempts = keepCitations ? 2 : 1;
+          const maxAttempts = keepCitations || requiredTerms.length ? 2 : 1;
           let finalCheck = null;
+          let best = null;
+          let attempts = 0;
+          let citationRetry = false;
+          let omittedTerms = [];
           for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-              throwIfGenerationAborted();
-              const raw = await transform(envelope.text, attempt > 1);
-              throwIfGenerationAborted();
-              const cleaned = cleanModelText(raw);
-              if (!cleaned) throw new Error('The adaptation returned no usable text. Previously saved resources were kept.');
-              if (!keepCitations) {
-                  return { text: stripAuditCitationMarkup(cleaned), valid: true, attempts: attempt };
+              attempts = attempt;
+              let cleaned;
+              try {
+                  throwIfGenerationAborted();
+                  cleaned = cleanModelText(await transform(envelope.text, citationRetry, omittedTerms));
+                  throwIfGenerationAborted();
+                  if (!cleaned) throw new Error('The adaptation returned no usable text. Previously saved resources were kept.');
+              } catch (err) {
+                  throwIfGenerationAborted();
+                  if (!best || err?.name === 'AbortError') throw err;
+                  warnLog(`[GenDispatcher] Optional glossary retry (${stage}) failed; keeping the completed text:`, err?.message || err);
+                  break;
               }
-              const restored = restoreProtectedAdaptationCitations(envelope, cleaned);
-              finalCheck = restored;
-              if (restored.valid) {
-                  recordCitationStage(stage, restored, 'accepted', attempt);
-                  return { text: restored.text, valid: true, attempts: attempt };
+              finalCheck = keepCitations ? restoreProtectedAdaptationCitations(envelope, cleaned)
+                  : { text: stripAuditCitationMarkup(cleaned), valid: true };
+              citationRetry = !finalCheck.valid;
+              if (!citationRetry) {
+                  omittedTerms = missingKeepTerms(finalCheck.text, requiredTerms);
+                  if (!best || omittedTerms.length < best.missingCount) best = { result: finalCheck, missingCount: omittedTerms.length };
+                  if (!omittedTerms.length) break;
               }
+          }
+          if (best) {
+              if (best.missingCount && !glossaryWarningShown) {
+                  glossaryWarningShown = true;
+                  addToast(_alloW2T('generate.ui.glossary_terms_missing', 'Some saved glossary words are missing from the new text.'), 'warning');
+              }
+              recordCitationStage(stage, best.result, 'accepted', attempts);
+              return { text: best.result.text, valid: true, attempts };
           }
           recordCitationStage(stage, finalCheck || {
               valid: false,
               conservation: validateAdaptationCitationConservation(original, '')
-          }, 'pre-transform-fallback', maxAttempts);
+          }, 'pre-transform-fallback', attempts);
           warnCitationFallback(stage);
-          return { text: String(fallbackText || original), valid: false, attempts: maxAttempts };
+          return { text: String(fallbackText || original), valid: false, attempts };
       };
-      const translateCitationSafe = async (sourceText, stage) => {
-          return runCitationGuardedTransform(sourceText, async (protectedText, isRetry) => callGemini(`
-              Translate the following ${effectiveLanguage} text into ${glossLang}.
+      const translateCitationSafe = async (sourceText, stage, originalSegment, inputLanguage = effectiveLanguage) => {
+          const termPairs = [...lessonTermPairsFor(sourceText, glossLang, inputLanguage),
+              ...lessonTermPairsFor(originalSegment, glossLang, sourceLanguage)].slice(0, 30);
+          const requiredTerms = termsFrom(termPairs);
+          return runCitationGuardedTransform(sourceText, async (protectedText, isRetry, omittedTerms) => callGemini(`
+              Translate the following ${inputLanguage} text into ${glossLang}.
+              ${requiredTerms.length ? `LESSON GLOSSARY: Use these ${glossLang} terms for their corresponding concepts, with normal grammatical endings: ${renderTerms(requiredTerms)}.` : ''}
+              ${termMappingInstruction(termPairs)}
+              Translate remaining vocabulary naturally in context. Preserve appropriate proper names and the instructional meaning. Keep any plain-language explanations in ${glossLang}.
               ${hasProtectedCitationTokens(protectedText)
                   ? `Maintain the formatting, tone, emojis, and every protected citation token exactly.
               Each token matching ⟦ALLOFLOW_CITATION_####⟧ must appear exactly once.
@@ -5983,9 +6053,10 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               ${isRetry ? (hasProtectedCitationTokens(protectedText)
                   ? 'RETRY: The prior response failed citation validation. Copy every protected token exactly once.'
                   : 'RETRY: The prior response failed citation validation. Do not add citation markers or tokens.') : ''}
+              ${termRetryInstruction(omittedTerms)}
               Text to Translate:
               "${protectedText}"
-          `), stage, sourceText);
+          `), stage, sourceText, requiredTerms);
       };
       for (let i = 0; i < chunks.length; i++) {
           const isLast = i === chunks.length - 1;
@@ -6001,14 +6072,18 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
           const chunkIntro = isMultiChunk
               ? `Rewrite the following PART ${i+1} of ${chunks.length} of a text for ${effectiveGrade} level in ${effectiveLanguage}.`
               : `Rewrite the following text for ${effectiveGrade} level in ${effectiveLanguage}.`;
-          const targetTransform = await runCitationGuardedTransform(chunks[i], async (protectedSegment, isRetry) => callGemini(`
+          const termPairs = lessonTermPairsFor(chunks[i], effectiveLanguage, sourceLanguage);
+          const requiredTerms = termsFrom(termPairs);
+          const targetTransform = await runCitationGuardedTransform(chunks[i], async (protectedSegment, isRetry, omittedTerms) => callGemini(`
               ${chunkIntro}
               ${configOverride.relevelDirective ? String(configOverride.relevelDirective) : ''}
               ${complexityGuide}
               ${lengthInstruction}
               ${formatInstruction}
               INSTRUCTIONAL PURPOSE: Create an adapted companion that supports reading the original. Preserve the original as the primary reading reference; do not claim this rewrite replaces it or is an unchanged original. This guidance applies even when no standards are attached.
-              ${glossaryKeepInstruction(chunks[i])}
+              ${glossaryKeepInstruction(chunks[i], requiredTerms)}
+              ${termMappingInstruction(termPairs)}
+              ${!sameLanguage(sourceLanguage, effectiveLanguage) ? `Translate other source vocabulary naturally into ${effectiveLanguage} in context. Preserve appropriate proper names and the instructional intent.` : ''}
               ${_adaptBarrierInstruction}
               ${effCustomInstructions ? `Custom Instructions: ${effCustomInstructions}` : ''}
               ${useEmojis ? '- Use emojis liberally throughout the text to provide visual cues and engagement (e.g., "The sun ☀️ is a star ⭐").' : '- Do not use emojis.'}
@@ -6034,9 +6109,10 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               ${isRetry ? (hasProtectedCitationTokens(protectedSegment)
                   ? 'RETRY: The prior response failed citation validation. Copy every protected token exactly once.'
                   : 'RETRY: The prior response failed citation validation. Do not add citation markers or tokens.') : ''}
+              ${termRetryInstruction(omittedTerms)}
               CRITICAL: Return ONLY the ${effectiveLanguage} text.${_xlate.enabled ? ` Do NOT provide a ${glossLang} translation yet.` : ' Do NOT add a translation into any other language.'}
               Text Segment: "${protectedSegment}"
-          `), `adapt-section-${i + 1}`, chunks[i]);
+          `), `adapt-section-${i + 1}`, chunks[i], requiredTerms);
           let targetResult = targetTransform.text;
           if (!isMultiChunk && usesLocalTextBackend) {
               setGenerationTaskProgress(1, 1, t('status_steps.adapting_text'));
@@ -6048,7 +6124,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
           if (_xlate.enabled) {
               if (isMultiChunk) setGenerationStatus(_alloW2T("generate.ui.translating_section_of", "Translating section {v1} of {v2}...", { v1: i + 1, v2: chunks.length }), 'build');
               else setGenerationStatus(t('status_steps.translating') || 'Translating...', 'build');
-              const translation = await translateCitationSafe(targetResult, `translate-section-${i + 1}`);
+              const translation = await translateCitationSafe(targetResult, `translate-section-${i + 1}`, chunks[i], targetTransform.valid ? effectiveLanguage : sourceLanguage || effectiveLanguage);
               if (translation.valid && bilingualTranslationValid) {
                   fullEnglishText += translation.text + "\n\n";
               } else {
@@ -6098,7 +6174,6 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
           const minWords = targetWords * LENGTH_THRESHOLDS.MIN_VARIANCE;
           const maxWords = targetWords * LENGTH_THRESHOLDS.MAX_VARIANCE;
           let repaired = null;
-          const repairCtx = `Grade: ${effectiveGrade}, Topic: ${sourceTopic || "General"}, Format: ${textFormat}. ${formatInstruction}. This remains an adapted companion to the unchanged source.`;
           let repairIssue = null;
           if (wc < minWords) {
               setGenerationStatus(t('status.text_expanding'), 'finalize');
@@ -6109,6 +6184,15 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
           }
           if (repairIssue) {
               try {
+                  const expectedTerms = [...new Set([
+                      ...keepTermsFor(chunks[0], effectiveLanguage, sourceLanguage),
+                      ...keepTermsFor(trimmedTarget, effectiveLanguage, effectiveLanguage),
+                  ])];
+                  const absent = new Set(missingKeepTerms(trimmedTarget, expectedTerms));
+                  const keepDuringRepair = expectedTerms.filter(term => !absent.has(term));
+                  const glossaryRepairRule = keepDuringRepair.length
+                      ? ` Keep these existing ${effectiveLanguage} glossary terms with normal grammatical endings: ${renderTerms(keepDuringRepair)}. Keep their in-context explanations.` : '';
+                  const repairCtx = `Grade: ${effectiveGrade}, Topic: ${sourceTopic || "General"}, Format: ${textFormat}. Keep the text in ${effectiveLanguage}. ${formatInstruction}. This remains an adapted companion to the unchanged source.${glossaryRepairRule}`;
                   const guardedRepair = await runCitationGuardedTransform(
                       trimmedTarget,
                       (protectedText, isRetry) => repairGeneratedText(
@@ -6121,7 +6205,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                       `length-repair-${repairIssue}`,
                       trimmedTarget
                   );
-                  if (guardedRepair.valid && guardedRepair.text.trim() !== trimmedTarget) {
+                  if (guardedRepair.valid && guardedRepair.text.trim() !== trimmedTarget && !missingKeepTerms(guardedRepair.text, keepDuringRepair).length) {
                       repaired = guardedRepair.text.trim();
                   }
               } catch (_repairErr) {
@@ -6138,8 +6222,9 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
           if (repaired) {
               if (_xlate.enabled) {
                   setGenerationStatus(t('status_steps.translating') || 'Translating refined text...', 'finalize');
-                  const repairedTranslation = await translateCitationSafe(repaired, 'length-repair-translation');
-                  if (repairedTranslation.valid) {
+                  const companionKeepTerms = keepTermsFor(fullEnglishText, glossLang, glossLang);
+                  const repairedTranslation = await translateCitationSafe(repaired, 'length-repair-translation', chunks[0]);
+                  if (repairedTranslation.valid && !missingKeepTerms(repairedTranslation.text, companionKeepTerms).length) {
                       repairedEnglish = repairedTranslation.text;
                   } else {
                       // Keep the previously validated target/English pair. Never

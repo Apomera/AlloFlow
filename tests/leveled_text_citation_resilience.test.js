@@ -169,7 +169,7 @@ describe('citation-aware chunking', () => {
 describe('adaptation flow wiring', () => {
   it('retranslates accepted length repairs and snapshots audits on every final item', () => {
     const source = readFileSync(resolve(root, 'generate_dispatcher_source.jsx'), 'utf8');
-    expect(source).toContain("translateCitationSafe(repaired, 'length-repair-translation')");
+    expect(source).toContain("translateCitationSafe(repaired, 'length-repair-translation', chunks[0])");
     expect(source).toContain('config: { ..._itemConfig, citationAudit: citationAuditSnapshot() }');
     expect(source).not.toContain('currentTargetDisplay += `\\n\\n${extractedReferences}`');
   });
