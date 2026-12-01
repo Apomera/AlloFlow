@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20261201T043102Z_v1_24",
+    "version": "1.24",
+    "canvas_url": "https://share.gemini.google/MBFddE4H8PCn",
+    "released": "2026-12-01T04:31:02.228Z",
+    "notes": "Canvas build v1.24 (11-30): Sequence Builder preview/start fixed, Math Fluency opens in the main workspace, Class Mailbox script v34 (owner token, school IT setup), Packets scan-more QR flow, L1 phonological transfer guidance, deterministic Immersive Reader parts of speech, Spelling Bee/Symbol Runner focus fixes, collapsed-header and dark reading theme fixes"
+  },
+  {
     "id": "rel_20261130T203720Z_v1_23",
     "version": "1.23",
     "canvas_url": "https://share.gemini.google/qsDjrITTTG9Z",
