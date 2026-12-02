@@ -423,6 +423,82 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     act(() => host.querySelector('[data-lesson-map-rail-full]').click());
     expect(onExitToFullWorkspace).toHaveBeenCalledOnce();
   });
+
+  it('supports instant Tool Finder routing, role-tuned Pack Recipes, Grab & Go multi-templates, and Step 3 progress bar', () => {
+    const onExitToFullWorkspace = vi.fn();
+    const onOpenWordSounds = vi.fn();
+    const setShowSessionStartOptions = vi.fn();
+    const props = {
+      inputText: 'Photosynthesis lets plants convert sunlight into glucose and oxygen.',
+      history: [{ id: 'r1', type: 'simplified', title: 'Adapted Reading' }],
+      onExitToFullWorkspace,
+      onOpenWordSounds,
+      setShowSessionStartOptions,
+      aiTextAvailable: true,
+    };
+    mount(Mod.LessonMapView, props);
+
+    // 1. Step 3 progressbar reflects builtCount / total and recipes switch cleanly to pack mode
+    const bar = host.querySelector('[role="progressbar"]');
+    expect(bar).toBeTruthy();
+    expect(bar.getAttribute('aria-valuenow')).toBe('1');
+    expect(host.querySelector('[data-lesson-map-recipe="quick-trio"]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-recipe="full-udl"]')).toBeTruthy();
+    act(() => host.querySelector('[data-lesson-map-recipe="read-write"]').click());
+    expect(host.querySelector('[data-lesson-map-mode="pack"]').getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelector('[data-lesson-map-build-pack]').textContent).toContain('Build 3 Selected');
+
+    // 2. Step 4 shows connected summary & Direct P2P Teach Live button
+    act(() => host.querySelector('[data-lesson-map-step4-live]').click());
+    expect(setShowSessionStartOptions).toHaveBeenCalledWith(true);
+
+    // 3. Instant Tool Finder routes to Offline Packet, Grab & Go, and Full Workspace
+    const finder = host.querySelector('[data-lesson-map-tool-finder-input]');
+    expect(finder).toBeTruthy();
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(finder, 'phonics');
+      finder.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => host.querySelector('[data-lesson-map-finder-pick="pkt:word-sounds"]').click());
+    expect(onOpenWordSounds).toHaveBeenCalledOnce();
+
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(finder, 'rubric');
+      finder.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => host.querySelector('[data-lesson-map-finder-pick="act:full-workspace"]').click());
+    expect(onExitToFullWorkspace).toHaveBeenCalledOnce();
+
+    // 4. Grab & Go subject-specific starter templates populate input in 1 click
+    act(() => host.querySelector('[data-lesson-map-branch="grab"]').click());
+    const tplBtn = host.querySelector('[data-lesson-map-grab-template="1"]');
+    expect(tplBtn).toBeTruthy();
+    act(() => tplBtn.click());
+    expect(host.querySelector('#lesson-map-grab-input').value).toContain('numerator');
+  });
+
+  it('tunes Lesson Map Pack Recipes specifically for Family and Independent Learner roles', () => {
+    mount(Mod.LessonMapView, {
+      isParentMode: true,
+      inputText: 'Bees carry pollen between flowers so plants can grow seeds.',
+      aiTextAvailable: true,
+    });
+    expect(host.querySelector('[data-lesson-map-recipe="story-night"]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-recipe="read-check"]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-recipe="full-udl"]')).toBeNull();
+
+    act(() => root.unmount());
+    host.remove();
+    mount(Mod.LessonMapView, {
+      isIndependentMode: true,
+      inputText: 'Spaced repetition strengthens long-term memory recall.',
+      aiTextAvailable: true,
+    });
+    expect(host.querySelector('[data-lesson-map-recipe="study-sprint"]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-recipe="deep-review"]')).toBeTruthy();
+  });
 });
 
 describe('Lesson Map host & build wiring', () => {

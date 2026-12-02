@@ -247,6 +247,11 @@ function _lmGrabTools(roleKey, tx) {
       desc: tr('lesson_map.grab_glossary_desc', 'Start from a list of words or a topic — no passage required.'),
       placeholder: tr('lesson_map.grab_glossary_placeholder', 'Paste your word list or topic (e.g., photosynthesis, chlorophyll, stomata, glucose, oxygen)...'),
       example: 'photosynthesis, chlorophyll, stomata, glucose, oxygen, cellular respiration',
+      templates: [
+        { label: '🌱 Photosynthesis words', text: 'photosynthesis, chlorophyll, stomata, glucose, oxygen, cellular respiration' },
+        { label: '📐 Fractions terms', text: 'numerator, denominator, equivalent fraction, benchmark fraction, simplest form, mixed number' },
+        { label: '🏛️ Civics vocab', text: 'constitution, legislative, executive, judicial, checks and balances, veto, amendment' }
+      ],
       hint: tr('lesson_map.grab_glossary_hint', 'Tip: You can add an Adapted Reading or Quiz using these exact words afterward.')
     },
     {
@@ -256,6 +261,11 @@ function _lmGrabTools(roleKey, tx) {
       desc: tr('lesson_map.grab_quiz_desc', 'Generate a formative check directly from a topic or learning objective.'),
       placeholder: tr('lesson_map.grab_quiz_placeholder', 'What should students be checked on? (e.g., Adding fractions with unlike denominators — 5th grade)...'),
       example: 'Adding and subtracting fractions with unlike denominators — finding common denominators and simplifying answers',
+      templates: [
+        { label: '📐 Fractions Exit Ticket', text: 'Adding and subtracting fractions with unlike denominators — finding common denominators and simplifying answers' },
+        { label: '🌱 Plant Cells Check', text: 'Parts of a plant cell (cell wall, chloroplast, nucleus, vacuole) and how each helps the plant survive' },
+        { label: '📚 Theme & Evidence', text: 'Identifying the central theme of a short story and supporting it with two pieces of text evidence' }
+      ],
       hint: tr('lesson_map.grab_quiz_hint', 'Generates questions immediately; you can connect a reading or vocabulary list next.')
     },
     {
@@ -265,6 +275,11 @@ function _lmGrabTools(roleKey, tx) {
       desc: tr('lesson_map.grab_frames_desc', 'Create sentence starters and structured response frames from any prompt.'),
       placeholder: tr('lesson_map.grab_frames_placeholder', 'Enter the writing prompt or discussion topic (e.g., Argue whether zoos help endangered animals)...'),
       example: 'Should schools have longer outdoor recess? State your claim, give two pieces of evidence, and respond to one counterclaim.',
+      templates: [
+        { label: '💬 Claim-Evidence-Reasoning', text: 'Should schools have longer outdoor recess? State your claim, give two pieces of evidence, and respond to one counterclaim.' },
+        { label: '⚖️ Compare & Contrast', text: 'Compare and contrast renewable energy (solar and wind) with fossil fuels using transition words.' },
+        { label: '🔬 Science Lab Conclusion', text: 'Write a clear lab conclusion explaining our hypothesis, what our data showed, and one source of error.' }
+      ],
       hint: tr('lesson_map.grab_frames_hint', 'Includes voice dictation on every frame for learners.')
     },
     {
@@ -274,6 +289,11 @@ function _lmGrabTools(roleKey, tx) {
       desc: tr('lesson_map.grab_faq_desc', 'Turn any topic into clear, audio-ready Q&A cards with self-check mode.'),
       placeholder: tr('lesson_map.grab_faq_placeholder', 'Enter the topic or tricky concept students ask about (e.g., How the three branches of government work)...'),
       example: 'How the three branches of the U.S. government check and balance each other',
+      templates: [
+        { label: '🏛️ 3 Branches of Gov', text: 'How the three branches of the U.S. government check and balance each other' },
+        { label: '💧 Water Cycle', text: 'Evaporation, condensation, precipitation, and collection in the water cycle' },
+        { label: '🌎 Plate Tectonics', text: 'How moving tectonic plates cause earthquakes, volcanoes, and mountain ranges' }
+      ],
       hint: tr('lesson_map.grab_faq_hint', 'Includes Play All karaoke audio and Self-Check recall mode.')
     }
   ];
@@ -285,6 +305,11 @@ function _lmGrabTools(roleKey, tx) {
       desc: tr('lesson_map.grab_plan_desc', 'Draft a UDL lesson outline directly from a topic or standard.'),
       placeholder: tr('lesson_map.grab_plan_placeholder', 'Topic, goal, or standard (e.g., 4th grade fractions — comparing benchmark fractions, 45 min)...'),
       example: '4th grade math: comparing fractions using benchmark fractions (0, 1/2, 1) with visual models, 45-minute UDL lesson',
+      templates: [
+        { label: '📐 Benchmark Fractions (45m)', text: '4th grade math: comparing fractions using benchmark fractions (0, 1/2, 1) with visual models, 45-minute UDL lesson' },
+        { label: '🌱 Food Webs UDL', text: '5th grade science: producers, consumers, and decomposers in a local ecosystem food web, 50-minute UDL lesson' },
+        { label: '📖 Main Idea Mini-Lesson', text: '3rd grade ELA: finding the main idea and supporting details in an informational paragraph, 30-minute mini-lesson' }
+      ],
       hint: tr('lesson_map.grab_plan_hint', 'Build supporting readings, vocabulary, and checks right from this plan afterward.')
     });
   }
@@ -295,10 +320,82 @@ function _lmGrabTools(roleKey, tx) {
     desc: tr('lesson_map.grab_math_desc', 'Jump straight into timed CBM fact probes, accuracy practice, or Fluency Maze.'),
     placeholder: '',
     example: '',
+    templates: [],
     hint: tr('lesson_map.grab_math_hint', 'Works 100% offline — no AI required.'),
     instant: true
   });
   return base;
+}
+
+function _lmPackRecipes(roleKey, tx) {
+  const tr = typeof tx === 'function' ? tx : (_, fb) => fb;
+  if (roleKey === 'family') {
+    return [
+      { id: 'story-night', icon: '🏠', label: tr('lesson_map.recipe_family_story', 'Story Night (3)'), boxes: ['simplified', 'glossary', 'adventure'] },
+      { id: 'read-check', icon: '📖', label: tr('lesson_map.recipe_family_check', 'Read & Check (2)'), boxes: ['simplified', 'quiz'] }
+    ];
+  }
+  if (roleKey === 'independent') {
+    return [
+      { id: 'study-sprint', icon: '🧠', label: tr('lesson_map.recipe_ind_sprint', 'Study Sprint (3)'), boxes: ['simplified', 'glossary', 'quiz'] },
+      { id: 'deep-review', icon: '📝', label: tr('lesson_map.recipe_ind_deep', 'Deep Review (4)'), boxes: ['simplified', 'glossary', 'faq', 'sentence-frames'] }
+    ];
+  }
+  return [
+    { id: 'quick-trio', icon: '⚡', label: tr('lesson_map.recipe_quick_trio', 'Quick Trio (3)'), boxes: ['simplified', 'glossary', 'quiz'] },
+    { id: 'read-write', icon: '✍️', label: tr('lesson_map.recipe_read_write', 'Reading & Writing (3)'), boxes: ['simplified', 'glossary', 'sentence-frames'] },
+    { id: 'full-udl', icon: '🧩', label: tr('lesson_map.recipe_full_udl', 'Full UDL Pack (5)'), boxes: ['simplified', 'glossary', 'quiz', 'sentence-frames', 'lesson-plan'] }
+  ];
+}
+
+function _lmBuildToolFinderItems(roleKey, roleBoxes, grabTools, tx) {
+  const tr = typeof tx === 'function' ? tx : (_, fb) => fb;
+  const BOX_KW = {
+    simplified: 'reading passage text adapted leveled simplified read aloud audio bilingual',
+    glossary: 'vocab vocabulary glossary word list terms flashcards definitions visuals',
+    quiz: 'quiz exit ticket check questions comprehension assessment formative test',
+    'sentence-frames': 'writing scaffolds sentence frames starters essay paragraph cer claim evidence',
+    faq: 'faq study guide q&a questions answers recall review',
+    'lesson-plan': 'lesson plan outline udl sequence pacing objectives standards',
+    adventure: 'interactive story choose your own adventure narrative',
+    'math-fluency-probe': 'math fluency cbm timed fact probe multiplication division maze offline'
+  };
+  const items = [];
+  roleBoxes.forEach(b => {
+    items.push({
+      id: 'box:' + b.id,
+      icon: b.icon,
+      title: b.title,
+      badge: tr('lesson_map.finder_connected', 'Connected Lesson'),
+      keywords: `${b.id} ${b.title} ${b.desc} ${BOX_KW[b.id] || ''}`.toLowerCase(),
+      action: 'lesson-box',
+      target: b.id
+    });
+  });
+  grabTools.forEach(g => {
+    items.push({
+      id: 'grab:' + g.id,
+      icon: g.icon,
+      title: `${g.title}`,
+      badge: tr('lesson_map.finder_grab', 'Grab & Go'),
+      keywords: `${g.id} ${g.title} ${g.desc} quick single ${BOX_KW[g.id] || ''}`.toLowerCase(),
+      action: 'grab-tool',
+      target: g.id
+    });
+  });
+  items.push(
+    { id: 'pkt:word-sounds', icon: '🔤', title: tr('lesson_map.packet_word_sounds_title', 'Word Sounds / Phonics Packet'), badge: tr('lesson_map.finder_offline', 'Offline Packet'), keywords: 'word sounds phonics decodable minimal pair audio reading packet offline take home'.toLowerCase(), action: 'packet', target: 'word-sounds' },
+    { id: 'pkt:math-fluency', icon: '⏱️', title: tr('lesson_map.packet_math_fluency_title', 'Math Fluency & CBM Probes'), badge: tr('lesson_map.finder_offline', 'Offline Packet'), keywords: 'math fluency cbm timed fact probe multiplication division maze offline'.toLowerCase(), action: 'packet', target: 'math-fluency' },
+    { id: 'pkt:packet-maker', icon: '📄', title: tr('lesson_map.packet_maker_title', 'Standalone Packet Maker (HTML)'), badge: tr('lesson_map.finder_offline', 'Offline Packet'), keywords: 'packet maker html reading maze take home printable offline'.toLowerCase(), action: 'packet', target: 'reading-maze' },
+    { id: 'pkt:collect-qr', icon: '📷', title: tr('lesson_map.packet_collect_qr_title', 'Collect Results & Scan Sealed QR'), badge: tr('lesson_map.finder_offline', 'Offline Packet'), keywords: 'collect results scan sealed qr student answers grading offline'.toLowerCase(), action: 'packet', target: 'collect-qr' }
+  );
+  if (roleKey === 'teacher') {
+    items.push(
+      { id: 'act:live-share', icon: '📡', title: tr('lesson_map.finder_live_share', 'Live Class Share / Teach Live'), badge: tr('lesson_map.finder_live', 'Live'), keywords: 'teach live share qr direct p2p classroom pulse poll students'.toLowerCase(), action: 'live-share', target: '' },
+      { id: 'act:full-workspace', icon: '🧰', title: tr('lesson_map.finder_full_workspace', 'More Tools in Full Workspace (Anchor Charts, Rubric, Games, STEAM)'), badge: tr('lesson_map.finder_workspace', 'Full Workspace'), keywords: 'anchor chart rubric escape room pictionary concept sort comic strip iep behavior lens steam lab seating chart full workspace'.toLowerCase(), action: 'full-workspace', target: '' }
+    );
+  }
+  return items;
 }
 
 function _lmFlowConnector(active) {
@@ -456,9 +553,58 @@ function LessonMapView(props) {
   const [selectedPackIds, setSelectedPackIds] = React.useState(() => ['simplified', 'glossary', 'quiz']);
   const [packProgress, setPackProgress] = React.useState({ running: false, current: '', done: [], failed: [] });
 
-  // Grab-and-Go state
+  // Grab-and-Go & Instant Tool Finder state
   const [selectedGrabId, setSelectedGrabId] = React.useState('glossary');
   const [grabInput, setGrabInput] = React.useState('');
+  const [toolQuery, setToolQuery] = React.useState('');
+  const packRecipes = React.useMemo(() => _lmPackRecipes(roleKey, tx), [roleKey, t]);
+  const toolFinderItems = React.useMemo(() => _lmBuildToolFinderItems(roleKey, roleBoxes, grabTools, tx), [roleKey, roleBoxes, grabTools, t]);
+  const toolFinderMatches = React.useMemo(() => {
+    const q = toolQuery.trim().toLowerCase();
+    if (!q) return [];
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return toolFinderItems
+      .filter(item => tokens.every(tok => item.keywords.includes(tok) || item.title.toLowerCase().includes(tok)))
+      .slice(0, 6);
+  }, [toolQuery, toolFinderItems]);
+
+  const handleToolFinderPick = (match) => {
+    setToolQuery('');
+    if (!match) return;
+    if (match.action === 'grab-tool') {
+      setBranch('grab');
+      setSelectedGrabId(match.target);
+      return;
+    }
+    if (match.action === 'lesson-box') {
+      setBranch('lesson');
+      if (hasMaterial) {
+        setBuildMode('step');
+        setTimeout(() => {
+          try {
+            const el = document.querySelector(`[data-lesson-map-box="${match.target}"]`);
+            if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch (_) {}
+        }, 40);
+      }
+      return;
+    }
+    if (match.action === 'packet') {
+      setBranch('packets');
+      if (match.target === 'word-sounds' && typeof onOpenWordSounds === 'function') onOpenWordSounds();
+      else if (match.target === 'math-fluency' && typeof onLaunchMathFluency === 'function') onLaunchMathFluency();
+      else if (match.target === 'reading-maze') openPacketPage('packets-make.html');
+      else if (match.target === 'collect-qr') openPacketPage('packets-results.html');
+      return;
+    }
+    if (match.action === 'live-share' && typeof setShowSessionStartOptions === 'function') {
+      setShowSessionStartOptions(true);
+      return;
+    }
+    if (match.action === 'full-workspace' && typeof onExitToFullWorkspace === 'function') {
+      onExitToFullWorkspace();
+    }
+  };
 
   // AlloBot co-pilot state
   const [botInput, setBotInput] = React.useState('');
@@ -926,8 +1072,13 @@ function LessonMapView(props) {
                 {tx('lesson_map.branch_lesson_desc', 'Bring a reading, PDF, URL, or topic — then build linked reading, vocab, and checks.')}
               </p>
             </div>
-            <div className={`mt-3 text-[11px] font-black ${branch === 'lesson' ? 'lm-accent text-indigo-700' : 'lm-muted text-slate-500'}`}>
-              {branch === 'lesson' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.start_connected_flow', 'Start connected flow →')}
+            <div className={`mt-3 flex items-center justify-between gap-2 text-[11px] font-black ${branch === 'lesson' ? 'lm-accent text-indigo-700' : 'lm-muted text-slate-500'}`}>
+              <span>{branch === 'lesson' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.start_connected_flow', 'Start connected flow →')}</span>
+              {(builtCount > 0 || hasMaterial) && (
+                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900">
+                  {builtCount > 0 ? tx('lesson_map.door_built_pill', '{count} ready', { count: builtCount }) : tx('lesson_map.door_material_pill', 'Material loaded')}
+                </span>
+              )}
             </div>
           </button>
 
@@ -948,8 +1099,13 @@ function LessonMapView(props) {
                 {tx('lesson_map.branch_grab_desc', 'No passage needed — start with a word list for Glossary, a quick quiz, scaffolds, or math.')}
               </p>
             </div>
-            <div className={`mt-3 text-[11px] font-black ${branch === 'grab' ? 'lm-accent text-teal-700' : 'lm-muted text-slate-500'}`}>
-              {branch === 'grab' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.jump_single_tool', 'Jump into a single tool →')}
+            <div className={`mt-3 flex items-center justify-between gap-2 text-[11px] font-black ${branch === 'grab' ? 'lm-accent text-teal-700' : 'lm-muted text-slate-500'}`}>
+              <span>{branch === 'grab' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.jump_single_tool', 'Jump into a single tool →')}</span>
+              {grabInput.trim() && (
+                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-900">
+                  {tx('lesson_map.door_draft_pill', 'Draft ready')}
+                </span>
+              )}
             </div>
           </button>
 
@@ -974,6 +1130,50 @@ function LessonMapView(props) {
               {branch === 'packets' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.open_offline_tools', 'Open offline tools →')}
             </div>
           </button>
+        </div>
+
+        {/* Quiet Instant Tool Finder (expands only when typing — zero visual clutter at rest) */}
+        <div data-lesson-map-tool-finder className="mt-3">
+          <div className="relative">
+            <input
+              type="search"
+              data-lesson-map-tool-finder-input
+              aria-label={tx('lesson_map.finder_aria', 'Jump to any AlloFlow tool')}
+              value={toolQuery}
+              onChange={(e) => setToolQuery(e.target.value)}
+              placeholder={tx('lesson_map.finder_placeholder', 'Looking for something specific? Type e.g. glossary, quiz, phonics, math fluency, rubric, live share…')}
+              className="lm-input w-full min-h-10 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:border-indigo-400 focus:bg-white"
+            />
+          </div>
+          {toolQuery.trim() && (
+            <div data-lesson-map-tool-finder-results className="lm-surface mt-2 rounded-xl border border-indigo-200 bg-white p-2 shadow-sm">
+              {toolFinderMatches.length === 0 ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-1 text-xs text-slate-600">
+                  <span>{tx('lesson_map.finder_empty', 'No direct Lesson Map match — you can open every AlloFlow tool in Full Workspace.')}</span>
+                  {typeof onExitToFullWorkspace === 'function' && (
+                    <button type="button" onClick={() => { setToolQuery(''); onExitToFullWorkspace(); }} className="lm-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900">
+                      {tx('lesson_map.rail_full_workspace', 'Full Workspace')} →
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                  {toolFinderMatches.map(match => (
+                    <button
+                      key={match.id}
+                      type="button"
+                      data-lesson-map-finder-pick={match.id}
+                      onClick={() => handleToolFinderPick(match)}
+                      className="lm-soft-btn flex min-h-10 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-left text-xs font-bold text-slate-900 hover:border-indigo-400 hover:bg-indigo-50"
+                    >
+                      <span className="truncate"><span aria-hidden="true" className="mr-1.5">{match.icon}</span>{match.title}</span>
+                      <span className="shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-900">{match.badge}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -1184,6 +1384,22 @@ function LessonMapView(props) {
                   placeholder={activeTool.placeholder}
                   className="lm-input w-full rounded-xl border border-teal-300 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-500"
                 />
+                {Array.isArray(activeTool.templates) && activeTool.templates.length > 0 && (
+                  <div data-lesson-map-grab-templates className="flex flex-wrap items-center gap-1.5">
+                    <span className="lm-muted text-[11px] font-bold text-slate-600">{tx('lesson_map.quick_starters', 'Quick starters:')}</span>
+                    {activeTool.templates.map((tpl, idx) => (
+                      <button
+                        key={tpl.label}
+                        type="button"
+                        data-lesson-map-grab-template={idx}
+                        onClick={() => setGrabInput(tpl.text)}
+                        className="lm-soft-btn min-h-8 rounded-full border border-teal-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
+                      >
+                        {tpl.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <label className="lm-muted block text-xs font-bold text-slate-700">
                     {tx('lesson_map.grade_level', 'Grade level')}
@@ -1795,28 +2011,58 @@ function LessonMapView(props) {
                   </div>
                 )}
 
-                {buildMode === 'pack' && (
-                  <div className="lm-subpanel flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2">
-                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                      <span className="lm-heading font-bold text-indigo-950">{tx('lesson_map.quick_presets', 'Quick presets:')}</span>
-                      <button type="button" onClick={() => setSelectedPackIds(['simplified', 'glossary', 'quiz'])} className="lm-soft-btn min-h-9 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 font-bold text-indigo-800 hover:bg-indigo-100">
-                        {tx('lesson_map.preset_reading_support', 'Reading Support (3)')}
-                      </button>
-                      {roleKey === 'teacher' && (
-                        <button type="button" onClick={() => setSelectedPackIds(['simplified', 'glossary', 'quiz', 'sentence-frames', 'lesson-plan'])} className="lm-soft-btn min-h-9 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 font-bold text-indigo-800 hover:bg-indigo-100">
-                          {tx('lesson_map.preset_full_udl', 'Full UDL Lesson (5)')}
-                        </button>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      data-lesson-map-build-pack
-                      disabled={!aiUsable || packProgress.running || isProcessing || selectedPackIds.length === 0}
-                      onClick={() => runSelectedPack()}
-                      className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                {builtCount > 0 && roleBoxes.length > 0 && (
+                  <div className="space-y-1">
+                    <div
+                      role="progressbar"
+                      aria-label={tx('lesson_map.progress_aria', 'Connected lesson progress')}
+                      aria-valuemin={0}
+                      aria-valuemax={roleBoxes.length}
+                      aria-valuenow={builtCount}
+                      className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
                     >
-                      {packProgress.running ? tx('lesson_map.building_progress', 'Building ({done}/{total})…', { done: packProgress.done.length, total: selectedPackIds.length }) : tx('lesson_map.build_selected', 'Build {count} Selected', { count: selectedPackIds.length })}
-                    </button>
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-emerald-500 transition-all"
+                        style={{ width: `${Math.min(100, Math.round((builtCount / roleBoxes.length) * 100))}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* 1-Click Role-Tuned Pack Recipes */}
+                {aiUsable && packRecipes.length > 0 && (
+                  <div data-lesson-map-recipes className="lm-subpanel flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/50 px-3 py-2">
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span className="lm-heading font-bold text-indigo-950">{tx('lesson_map.recipes_label', 'Connected recipes:')}</span>
+                      {packRecipes.map(recipe => {
+                        const isActiveRecipe = buildMode === 'pack'
+                          && recipe.boxes.length === selectedPackIds.length
+                          && recipe.boxes.every(id => selectedPackIds.includes(id));
+                        return (
+                          <button
+                            key={recipe.id}
+                            type="button"
+                            data-lesson-map-recipe={recipe.id}
+                            aria-pressed={isActiveRecipe}
+                            onClick={() => { setSelectedPackIds(recipe.boxes.slice()); setBuildMode('pack'); }}
+                            className={`min-h-9 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors ${isActiveRecipe ? 'border-indigo-700 bg-indigo-700 text-white' : 'lm-soft-btn border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-100'}`}
+                          >
+                            {recipe.icon} {recipe.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {buildMode === 'pack' && (
+                      <button
+                        type="button"
+                        data-lesson-map-build-pack
+                        disabled={!aiUsable || packProgress.running || isProcessing || selectedPackIds.length === 0}
+                        onClick={() => runSelectedPack()}
+                        className="min-h-11 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                      >
+                        {packProgress.running ? tx('lesson_map.building_progress', 'Building ({done}/{total})…', { done: packProgress.done.length, total: selectedPackIds.length }) : tx('lesson_map.build_selected', 'Build {count} Selected', { count: selectedPackIds.length })}
+                      </button>
+                    )}
                   </div>
                 )}
 
@@ -1915,9 +2161,16 @@ function LessonMapView(props) {
                 <>
                   {_lmFlowConnector(true)}
                   <section data-lesson-map-step="4" className="lm-surface rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm">
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-xs font-black text-white">4</span>
-                      <h3 className="lm-heading text-base font-black text-slate-900">{tx('lesson_map.step4_title', 'Step 4: Share, print, or translate')}</h3>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-xs font-black text-white">4</span>
+                        <div>
+                          <h3 className="lm-heading text-base font-black text-slate-900">{tx('lesson_map.step4_title', 'Step 4: Share, print, or translate')}</h3>
+                          <p className="lm-muted text-[11px] font-semibold text-emerald-800">
+                            {tx('lesson_map.step4_ready_summary', '{count} connected resource(s) ready to share live, print, or translate.', { count: safeHistory.length })}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                       {typeof openExportPreview === 'function' && (
@@ -1931,8 +2184,8 @@ function LessonMapView(props) {
                         </button>
                       )}
                       {typeof setShowSessionStartOptions === 'function' && roleKey === 'teacher' && (
-                        <button type="button" onClick={() => setShowSessionStartOptions(true)} className="lm-card min-h-11 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-left text-xs font-bold text-emerald-900 hover:border-emerald-400">
-                          🟢 {tx('lesson_map.deliver_teach_live', 'Teach Live')}
+                        <button type="button" data-lesson-map-step4-live onClick={() => setShowSessionStartOptions(true)} className="lm-card min-h-11 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-left text-xs font-bold text-emerald-900 hover:border-emerald-400">
+                          📡 {tx('lesson_map.deliver_teach_live_p2p', 'Teach Live (Direct P2P / QR)')}
                         </button>
                       )}
                       {typeof setIsTranslateModalOpen === 'function' && aiUsable && (
