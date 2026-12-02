@@ -9026,7 +9026,8 @@
     "end_probe_title": "ምዘናውን አስቀድሞ ይጨርሱ?",
     "end_probe_message": "የአሁኑ የምዘና ሂደት ይጠፋል።",
     "continue_probe": "ምዘናውን ቀጥል",
-    "end_probe": "ምዘናውን ጨርስ"
+    "end_probe": "ምዘናውን ጨርስ",
+    "app_sound_muted": "የመተግበሪያው ድምጽ ታፍኗል። ቅጂዎችን ለመስማት ድምጹን ይክፈቱ።"
   },
   "common": {
     "audio_device_voice_no_file": "የመሣሪያው ድምፅ ጮክ ብሎ ያነብባል፣ ነገር ግን እንደ ፋይል ሊቀመጥ አይችልም። ድምፅ ለማውረድ በተራኪ ቅንብሮች ውስጥ የደመና ድምፅ ወይም አካባቢያዊ ድምፅ ይምረጡ።",
@@ -11421,7 +11422,15 @@
     "all_languages": "ሁሉም ቋንቋዎች",
     "filter_by_language_aria": "ግብዓቶችን በቋንቋ አጣራ",
     "multilingual": "ብዙ ቋንቋዎች",
-    "browse_community_catalog": "የማህበረሰብ ካታሎግ"
+    "browse_community_catalog": "የማህበረሰብ ካታሎግ",
+    "rti_csv_downloaded": "ለRTI እድገት ክትትል CSV ወርዷል",
+    "sel_station_removed": "የSEL ጣቢያ ተወግዷል",
+    "share_preserved_unsupported": "ይህ ጥቅል ተጠብቀው የተቀመጡ የንባብ ምንጮችን ይዟል። የማህበረሰብ ማጋራት ገና አይደግፋቸውም። የተማሪ ግብዓት ጥቅል ወይም የሰነድ መላኪያ ይጠቀሙ።",
+    "share_supplemental_no_primary": "ይህ ጥቅል ተጨማሪ የተስተካከለ ጽሑፍ ያካትታል ነገር ግን የተመደበ ዋና ጽሑፍ የለም። አንባቢዎች ዋናውን ጽሑፍ ለብቻው እንደሚያገኙ ያረጋግጡ።",
+    "share_unauthorized_primary": "የተስተካከለ ጽሑፍ ያለ መምህር ግልጽ የመተኪያ ውሳኔ እንደ ዋና ምልክት ተደርጎበታል። ከማተምዎ በፊት ሚናውን ይገምግሙ።",
+    "share_unspecified_no_primary": "ይህ ጥቅል የትምህርት ሚናው ያልተገለጸ የተስተካከለ ጽሑፍ ያካትታል እና የተመደበ ዋና ጽሑፍ የለም። ከማተምዎ በፊት ግንኙነቱን ይገምግሙ።",
+    "station_removed": "ጣቢያ ተወግዷል",
+    "submit_form_open_failed": "የማስረከቢያ ቅጹን መክፈት አልተቻለም፡ {error}"
   },
   "input": {
     "empty_student_explore_open": "የመማሪያ መሳሪያዎችን ክፈት",
@@ -13525,7 +13534,10 @@
       "undo": "ለሁሉም ቃላት ምስሎችን ቀልብስ",
       "undo_done": "{count} ምስሎች ተመልሰዋል።",
       "undo_partial": "{count} ምስሎች ተመልሰዋል። {kept} ከጥቅሉ በኋላ ተቀይረዋል እና ተጠብቀዋል።"
-    }
+    },
+    "image_size_px": "{px} ፒክስሎች",
+    "worksheet_language": "የመልመጃ ወረቀት ቋንቋ",
+    "worksheet_no_words": "ለመልመጃ ወረቀቱ ምንም የቃላት ዝርዝር የለም።"
   },
   "text_tools": {
     "click_to_add": "ጠቅ ያድርጉ ወደ ጨምር ወደ መዝገበ ቃላት",
@@ -13601,7 +13613,24 @@
     "audio_language_stale": "{count} ቅጂዎች የተቀመጠው ቋንቋቸው ከካርዶቹ ጋር ስለማይዛመድ ተትተዋል። እነሱን ለማካተት ድምፁን አድስ።",
     "audio_language_stale_one": "1 ቅጂ የተቀመጠው ቋንቋው ከካርዱ ጋር ስለማይዛመድ ተትቷል። እሱን ለማካተት ድምፁን አድስ።",
     "translation_skipped": "{count} ካርዶች ትርጉማቸው ስለጠፋ ተዘለዋል።",
-    "translation_skipped_one": "1 ካርድ ትርጉሙ ስለጠፋ ተዘሏል።"
+    "translation_skipped_one": "1 ካርድ ትርጉሙ ስለጠፋ ተዘሏል።",
+    "black_and_white": "ጥቁር እና ነጭ",
+    "field_context": "በጽሑፉ ውስጥ",
+    "field_definitions": "ትርጓሜዎች",
+    "field_etymology": "የቃላት ሥሮች",
+    "field_example": "ምሳሌ ዓረፍተ ነገር",
+    "field_images": "ምስሎች",
+    "field_pronunciation": "አነባበብ እና የቃል ክፍል",
+    "field_translations": "ትርጉሞች",
+    "show_on_cards": "በካርዶች ላይ አሳይ",
+    "study_filter_all": "ሁሉም",
+    "study_flip": "ገልብጥ",
+    "study_flip_all": "ሁሉንም ገልብጥ",
+    "study_hide_backs": "ጀርባዎችን ደብቅ",
+    "study_known": "የሚታወቅ",
+    "study_needs_practice": "ልምምድ ያስፈልጋል",
+    "study_shuffle": "በውዝ",
+    "study_summary": "ከ{total} ውስጥ {visible} ታይቷል · የሚታወቅ፡ {known} · ልምምድ የሚያስፈልገው፡ {practice}"
   },
   "language_selector": {
     "search_placeholder": "አስገባ ቋንቋ...",
@@ -13625,7 +13654,8 @@
     "status_translating_part": "Translating part {current} የ {total}...",
     "status_resuming": "Resuming ትርጉም ({done}/{total})…",
     "status_no_ai_custom": "ለ {lang} አስቀድሞ የተዘጋጀ የቋንቋ ጥቅል የለም፣ እንዲሁም የAI ትርጉም አልተዋቀረም።",
-    "status_pack_unreachable": "የ {lang} ቋንቋ ጥቅልን አሁን ማውረድ አልተቻለም (አውታረ መረብ ወይም የትምህርት ቤት ማጣሪያ የቋንቋ አገልጋዩን አግዶታል)። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።"
+    "status_pack_unreachable": "የ {lang} ቋንቋ ጥቅልን አሁን ማውረድ አልተቻለም (አውታረ መረብ ወይም የትምህርት ቤት ማጣሪያ የቋንቋ አገልጋዩን አግዶታል)። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
+    "ai_translation_note": "በይነገጹ በAI ተተርጉሟል፤ አንዳንድ ገጾች አሁንም በእንግሊዝኛ ናቸው።"
   },
   "languages": {
     "english": "እንግሊዝኛ",
@@ -16009,7 +16039,10 @@
       "type_to_enable_submit": "ማስገባትን ለማንቃት ምላሽ ጻፍ"
     },
     "student_view_help": "ከታች ያሉትን ጥያቄዎች መልስ። ከማስገባትህ በፊት ምላሾችህን መገምገም ትችላለህ።",
-    "student_view_title": "ምዘናህ"
+    "student_view_title": "ምዘናህ",
+    "ui": {
+      "explain_highlight": "አብራራ "
+    }
   },
   "outline": {
     "title": "ምስላዊ አደራጅ",
@@ -16529,7 +16562,8 @@
     "stop_saving_audio": "ድምፅ ማስቀመጥ አቁም",
     "stop_saving_tts": "TTS ማስቀመጥ አቁም",
     "udl_goal_desc": "ቋንቋን እና ምልክቶችን ግልጽ ማድረግ። FAQ የተሳሳቱ ግንዛቤዎችን አስቀድሞ ለመገመት እና ፈጣን ማጣቀሻ ለመስጠት ይረዳል።",
-    "udl_goal_label": "የUDL ግብ፦"
+    "udl_goal_label": "የUDL ግብ፦",
+    "play_all": "ሁሉንም አጫውት"
   },
   "analysis": {
     "passage_versions_not_needed": "አያስፈልግም",
@@ -18122,7 +18156,41 @@
       "your_decision": "ውሳኔህ፦"
     },
     "storm_budget_paused_body": "ይህ ሂደት የፍጥነት-ገደብ መጠበቂያ በጀቱ ላይ ደርሷል (የሂደት ቅንብሮች)። ቋሚ ማስተካከያዎች እና ኦዲቱ ተጠብቀዋል እንዲሁም የመጨረሻው የተረጋገጠ ስሪትህ ተይዟል፤ መቀጠል በአዲስ በጀት ይቀጥላል።",
-    "storm_budget_paused_toast": "የAI ማስተካከያ ለጊዜው ቆሟል፦ ይህ ሂደት የፍጥነት-ገደብ መጠበቂያ በጀቱ ላይ ደርሷል። የመጨረሻው የተረጋገጠ ስሪትህ ተጠብቋል፤ በአዲስ በጀት ለመቀጠል «የAI ማስተካከያ ቀጥል»ን ምረጥ፣ ወይም በሂደት ቅንብሮች ውስጥ በጀቱን ጨምር።"
+    "storm_budget_paused_toast": "የAI ማስተካከያ ለጊዜው ቆሟል፦ ይህ ሂደት የፍጥነት-ገደብ መጠበቂያ በጀቱ ላይ ደርሷል። የመጨረሻው የተረጋገጠ ስሪትህ ተጠብቋል፤ በአዲስ በጀት ለመቀጠል «የAI ማስተካከያ ቀጥል»ን ምረጥ፣ ወይም በሂደት ቅንብሮች ውስጥ በጀቱን ጨምር።",
+    "reader_bar": {
+      "controls_aria": "የንባብ መቆጣጠሪያዎች",
+      "font": "ቅርጸ-ቁምፊ",
+      "font_dyslexia": "ለዲስሌክሲያ ተስማሚ",
+      "font_family_aria": "የቅርጸ-ቁምፊ ዓይነት",
+      "font_mono": "Monospace",
+      "font_original": "ኦሪጅናል",
+      "font_sans": "Sans-serif",
+      "font_serif": "Serif",
+      "letter": "ፊደል",
+      "letter_aria": "የፊደል ክፍተት",
+      "line": "መስመር",
+      "line_aria": "የመስመር ክፍተት",
+      "read_aloud": "ጮክ ብሎ አንብብ",
+      "reading_ruler": "የንባብ መስመሪያ",
+      "reset": "ዳግም አስጀምር",
+      "size": "መጠን",
+      "size_aria": "የጽሑፍ መጠን",
+      "speed": "ፍጥነት",
+      "speed_aria": "የንባብ ፍጥነት",
+      "stop": "አቁም",
+      "theme": "ገጽታ",
+      "theme_aria": "የንባብ ገጽታ",
+      "theme_blue": "ሰማያዊ",
+      "theme_dark": "ጨለማ",
+      "theme_default": "ነባሪ",
+      "theme_easy_read": "ቀላል ንባብ",
+      "theme_green": "አረንጓዴ",
+      "theme_high_contrast": "ከፍተኛ ንፅፅር",
+      "theme_rose": "ጽጌረዳ",
+      "theme_sepia": "ሴፒያ",
+      "theme_warm": "ሞቅ ያለ",
+      "tools_toggle": "የንባብ መሣሪያዎች"
+    }
   },
   "concept_sort": {
     "title": "የጽንሰ-ሐሳብ መደርደር",
@@ -18757,7 +18825,13 @@
     "verification_needs_review": "የመምህር ግምገማ ያስፈልገዋል",
     "verification_review_notice": "ይህ ጥያቄ የመምህር ግምገማ ያስፈልገዋል። ራስ-ሰር ፍተሻዎች ይህን ጥያቄ እና መልስ ማረጋገጥ አልቻሉም። ለምዘና ከመጠቀምዎ በፊት ጥያቄውን፣ የመልስ ቁልፉን እና የመፍትሄ ደረጃዎችን ያረጋግጡ።",
     "verification_teacher_acknowledge": "ይህን ጥያቄ እና መልስ ገምግሜያለሁ",
-    "verification_teacher_reviewed": "በመምህር የተገመገመ (በስሌት ያልተረጋገጠ)"
+    "verification_teacher_reviewed": "በመምህር የተገመገመ (በስሌት ያልተረጋገጠ)",
+    "suggest_add_more_problems": "ተጨማሪ ጥያቄዎችን አክል",
+    "suggest_add_word_problems": "የቃላት ጥያቄዎችን አክል",
+    "suggest_change_theme": "ጭብጡን ቀይር",
+    "suggest_make_easier": "ቀለል አድርግ",
+    "suggest_make_harder": "ከበድ አድርግ",
+    "suggest_simplify_steps": "ደረጃዎቹን አቅልል"
   },
   "progression": {
     "title": "የሥርዓተ ትምህርት እድገት",
@@ -18978,7 +19052,8 @@
     "grade_aria": "የክፍል ደረጃ",
     "results_count": "{count} መስፈርቶች ተገኝተዋል",
     "searching": "መስፈርቶችን በመፈለግ ላይ…",
-    "mode_label": "የምርጫ ሁነታ"
+    "mode_label": "የምርጫ ሁነታ",
+    "toast_added_to_list": "{code} ወደ ዝርዝሩ ታክሏል"
   },
   "export_menu": {
     "label": "አውርድ As...",
@@ -19702,7 +19777,12 @@
       "panel_guide": "አመለካከቶችን ለማነጻጸር ሁለት ገጸ-ባህሪያትን ምረጥ፣ ሁለቱንም ጥያቄ ጠይቅ እና ሐሳባቸው የት እንደሚለያይ ዳስስ።",
       "single_guide": "ሐሳቡን ለመዳሰስ እና ተከታታይ ጥያቄዎችን ለመጠየቅ አንድ ገጸ-ባህሪ ምረጥ።"
     },
-    "sidebar_mode_label": "የቃለ መጠይቅ ምላሽ ሁነታ"
+    "sidebar_mode_label": "የቃለ መጠይቅ ምላሽ ሁነታ",
+    "safety_notice_crisis_text": "HOME ወደ 741741",
+    "safety_notice_intro": "በዚህ ጥያቄ ውስጥ ራስን የመጉዳት ስሱ ቋንቋ ተገኝቷል። እርስዎ ወይም የሚያውቁት ሰው አስቸኳይ ድጋፍ ከፈለጉ ይደውሉ ወይም የጽሑፍ መልዕክት ይላኩ ወደ",
+    "safety_notice_lifeline": "(ራስን የማጥፋት እና የችግር የእርዳታ መስመር)፣ የጽሑፍ መልዕክት ይላኩ",
+    "safety_notice_or_call": "(የችግር የጽሑፍ መልዕክት መስመር)፣ ወይም ይደውሉ ወደ",
+    "safety_notice_title": "የደህንነት ድጋፍ ማሳሰቢያ፡"
   },
   "session": {
     "start": "በቀጥታ አስተምር",
@@ -22079,7 +22159,10 @@
     "move_later_aria": "{title}ን ወደ ኋላ አንቀሳቅስ",
     "reorder_aria": "{title}ን እንደገና ደርድር",
     "resource_count": "({count} ንጥሎች)",
-    "untitled_resource": "ግብዓት"
+    "untitled_resource": "ግብዓት",
+    "moved_earlier": " ወደ ፊት ተወስዷል",
+    "moved_later": " ወደ ኋላ ተወስዷል",
+    "resource_default": "ግብዓት"
   },
   "roster": {
     "title": "ክፍል Roster ቁልፍ",
@@ -23441,7 +23524,11 @@
     "allow_student_byok_ai_adults_desc": "የQR እና የክፍል መልዕክት ሳጥን አገናኞች በነባሪነት ያለ AI ይቆያሉ። የGoogle Gemini API ውሎች ተጠቃሚዎች 18 ዓመት ወይም ከዚያ በላይ እንዲሆኑ ይጠይቃሉ፣ እንዲሁም ሌሎች አቅራቢዎች ለአካለ መጠን ላልደረሱ ልጆች የራሳቸውን ቅድመ ሁኔታ ያስቀምጣሉ፤ ስለዚህ AlloFlow ይህን ለጎልማሶች ትምህርት እና ለኮሌጅ ክፍሎች ብቻ ይገድባል። ተማሪዎች ለክፍለ ጊዜው ብቻ የሚሠራ የራሳቸውን ቁልፍ ማረጋገጥ አለባቸው፤ የአንተ የAPI ቁልፍ በጭራሽ አይጋራም።",
     "student_byok_adults_confirmed": "ይህን ፕሮጀክት የሚጠቀም እያንዳንዱ ተማሪ 18 ዓመት ወይም ከዚያ በላይ መሆኑን አረጋግጣለሁ",
     "student_byok_adults_confirmed_desc": "ያስፈልጋል። ይህ ምልክት እስኪደረግ ድረስ የተማሪ አገናኞች ያለ AI ይቆያሉ።",
-    "permissions_paused_hint": "ሁሉም የተማሪ ጀብዱ መቆጣጠሪያዎች ተቆልፈዋል። በኋላ ቢከፍቱ የግል ምርጫዎችዎ እንደተጠበቁ ይቆያሉ።"
+    "permissions_paused_hint": "ሁሉም የተማሪ ጀብዱ መቆጣጠሪያዎች ተቆልፈዋል። በኋላ ቢከፍቱ የግል ምርጫዎችዎ እንደተጠበቁ ይቆያሉ።",
+    "ui": {
+      "principal_evaluation_setup_desc": "ለሶስት መንገዶች የገምጋሚ ማዋቀሪያ ማዕከልን ይከፍታል፡ የግል በመሣሪያ ላይ ስራ፣ በርዕሰ መምህር የሚተዳደር የDrive ማጋሪያ አጋዥ ወይም የወረዳ ፖርታል። የግል መንገዱ በመሣሪያ ላይ ብቻ ነው (ይህን መሣሪያ የሚጠቀም ማንኛውም ሰው ሊከፍተው ይችላል) እና ኦፊሴላዊ የሰራተኛ መዝገብ አይደለም፤ ለተጋሩ እና ለተረጋገጡ መዝገቦች የወረዳ ፖርታልዎን ያገናኙ። በወረዳ የጸደቀ የማጋሪያ መንገድን ሆን ብለው እስኪጠቀሙ ድረስ ምንም ነገር አይሰቀልም።",
+      "school_rewards_desc": "ለሰራተኞች እውቅና፣ ወደሚተዳደሩ የተማሪ ኢሜይል አድራሻዎች ለሚላኩ የግል ቀሪ ሂሳብ ኢሜይሎች፣ የሽልማት ቅድመ-ዕይታዎች እና ለተቆለፈ የሩብ ዓመት መውጫ የሚያገለግል በትምህርት ቤት ባለቤትነት የተያዘ የሽልማት መዝገብ። ሙከራው ከAlloHaven XP ተለይቶ ይቆያል እና ይህን ማስጀመሪያ ሳይቀይር በኋላ ወደ ወረዳ ባለቤትነት ማሰማሪያ ሊጠቁም ይችላል።"
+    }
   },
   "bot": {
     "mood_idle": "Allo ነኝ! እርዳታ ያስፈልግዎታል?",
@@ -27749,7 +27836,8 @@
       "symbol_studio": "፦ የምልክት ስቱዲዮ",
       "video_studio": "፦ የቪዲዮ ስቱዲዮ",
       "whiteboard": "፦ ነጭ ሰሌዳ"
-    }
+    },
+    "behavior_lens_practice_btn": "ተማር እና ተለማመድ (ማዋቀር የለም · ናሙና ውሂብ)"
   },
   "report_writer": {
     "loading": "Loading ሪፖርት Writer...",
@@ -28766,7 +28854,11 @@
   },
   "pictionary": {
     "open_aria": "ክፈት ጽንሰ-ሐሳብ Pictionary",
-    "button": "🎨 ሥዕል ግምት"
+    "button": "🎨 ሥዕል ግምት",
+    "ui": {
+      "you_are_drawer": "እርስዎ ሳይ ነዎት",
+      "you_are_guesser": "እርስዎ ገማች ነዎት"
+    }
   },
   "visual_support": {
     "teacher_modal_aria": "እይታ ድጋፍ ከ የእርስዎ መምህር",
@@ -29076,7 +29168,16 @@
     "revert_button": "የመጨረሻውን መተግበር ቀልብስ",
     "toast_ai_cancelled": "የAI አርትዖት ተሰርዟል፤ ምንም የሰነድ ለውጦች አልተተገበሩም።",
     "toast_reverted": "ከመጨረሻው መተግበርዎ በፊት ወደነበረው ሁኔታ ተመልሷል።",
-    "token_scroll_title": "በንጽጽሩ ውስጥ ወደዚህ ክፍል ለመሸብለል ጠቅ ያድርጉ"
+    "token_scroll_title": "በንጽጽሩ ውስጥ ወደዚህ ክፍል ለመሸብለል ጠቅ ያድርጉ",
+    "added": "ታክሏል",
+    "ocr_both_removed": "ሁለቱም Tesseract እና Vision ይህንን በምንጩ ውስጥ አይተውታል — ሳይታሰብ የተተወ ይመስላል። ለመመለስ ጠቅ ያድርጉ።",
+    "ocr_both_restored": "ተመልሷል። ሁለቱም የOCR ሞተሮች ይህንን አይተውታል — ሳይታሰብ የተተወ ይመስላል። እንደተወገደ ለማቆየት ጠቅ ያድርጉ።",
+    "ocr_single_removed": "{source} ብቻ ነው ይህንን ያየው — የOCR ስህተት ሊሆን ይችላል፣ እባክዎ ያረጋግጡ። ለመመለስ ጠቅ ያድርጉ።",
+    "ocr_single_restored": "ተመልሷል። {source} ብቻ ነው ይህንን ያየው — የOCR ስህተት ሊሆን ይችላል። እንደተወገደ ለማቆየት ጠቅ ያድርጉ።",
+    "removed": "ተወግዷል",
+    "removed_click_restore": "ከምንጩ ተወግዷል — ለመመለስ ጠቅ ያድርጉ",
+    "restored_click_remove": "ተመልሷል — እንደተወገደ ለማቆየት ጠቅ ያድርጉ",
+    "unchanged": "አልተለወጠም"
   },
   "volume_builder": {
     "zoom_out_aria": "አጉላ አውጣ",
@@ -31277,7 +31378,28 @@
     "zoom_in": "አጉላ",
     "zoom_in_2": "አጉላ",
     "zoom_out": "አሳንስ",
-    "zoom_out_2": "አሳንስ"
+    "zoom_out_2": "አሳንስ",
+    "ui": {
+      "align_left": "ወደ ግራ አሰልፍ",
+      "align_right": "ወደ ቀኝ አሰልፍ",
+      "auditing": "በመፈተሽ ላይ...",
+      "bottom_left": "ታች ግራ",
+      "bottom_right": "ታች ቀኝ",
+      "cross_reference_one": "{count} ተሻጋሪ ማጣቀሻ",
+      "cross_reference_other": "{count} ተሻጋሪ ማጣቀሻዎች",
+      "event_count_one": "{count} ክስተት",
+      "event_count_other": "{count} ክስተቶች",
+      "font_size_px": "{v1} ፒክስሎች",
+      "h5p_cloze_reading": "ክፍተት መሙያ ንባብ",
+      "h5p_quiz": "ፈተና",
+      "h5p_study_cards": "የጥናት ካርዶች",
+      "h5p_study_notes": "የጥናት ማስታወሻዎች",
+      "idle": "ሥራ አጥ",
+      "letter_spacing_em": "{v1} em የፊደል ክፍተት",
+      "line_spacing_value": "{v1} እጥፍ የመስመር ቁመት",
+      "running": "በመስራት ላይ...",
+      "widow_orphan": "ነጠላ መስመር ቁጥጥር"
+    }
   },
   "math_fluency": {
     "sr_aloud_title": "ሰንጠረዡን ጮክ ብለህ አንብብ",
@@ -34135,7 +34257,8 @@
     "title_self_contained": "ራሱን የቻለ የቤት ሥራ ምድብ",
     "uploading_to_mailbox": "ወደ መልዕክት ሳጥንህ በመስቀል ላይ…",
     "showing_assignments_count": "ከ{total} የቤት ሥራዎች {shown} እየታዩ ነው",
-    "survey_question_count": "{count}/12 ጥያቄዎች"
+    "survey_question_count": "{count}/12 ጥያቄዎች",
+    "optional_badge": "አማራጭ"
   },
   "agent": {
     "where_found": "አግኝቼዋለሁ — በማያ ገጹ ላይ በማጉላት ላይ «",
@@ -37526,7 +37649,8 @@
     "walkthrough_copilot_desc": "አጭር የክፍል ጉብኝት ማስታወሻዎችን እርስዎ ወደሚጽፉት እና ወደሚያጸድቁት በማስረጃ ላይ የተመሠረተ የማሰልጠኛ ግብረመልስ ይለውጡ — እያንዳንዱ ሐሳብ ወደ ራስዎ ማስታወሻዎች ይጠቅሳል፣ ልምዱን ለመገንባት የልምምድ ሁኔታዎችን ጨምሮ። ለገንቢ ማሰልጠኛ ብቻ፤ ማንንም አይመዝንም።",
     "walkthrough_copilot_title": "የክፍል ጉብኝት አጋዥ",
     "walkthrough_desc": "በUDL 3.0 መለኪያዎች የሚታዩ በእድገት ላይ ያተኮሩ የክፍል ጉብኝቶች — ለአስተማሪዎች የግብረመልስ ካርዶች፣ የትምህርት ቤት ሙቀት ካርታ፣ አዝማሚያዎች እና ለምርምር አገልግሎት የገምጋሚዎች ስምምነት ፍተሻዎች።",
-    "walkthrough_title": "የUDL የክፍል ጉብኝት"
+    "walkthrough_title": "የUDL የክፍል ጉብኝት",
+    "opens_in_new_tab": "በአዲስ ትር ይከፈታል ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "የተደራሽነት ቅድመ-ፍተሻ አይገኝም።",
   "catalog_accessibility_verification_state_is_missing": "የተደራሽነት ማረጋገጫ ሁኔታ ከማረጋገጫ ምላሹ ጎድሏል።",
@@ -44149,7 +44273,196 @@
     "sub_independent": "ንባብን ለማስተካከል፣ ቃላትን ለመማር ወይም ራስዎን ለመፈተን ቀላል ደረጃዎችን ይከተሉ።",
     "sub_teacher": "የተስተካከሉ ሳጥኖችን ደረጃ በደረጃ ይከተሉ፣ አንድ መሳሪያ ይምረጡ ወይም AlloBot ካርታውን እንዲያዘጋጅልዎ ይፍቀዱ።",
     "switch_full": "ወደ ሙሉ የስራ ቦታ ቀይር",
-    "title": "የትምህርት ካርታ"
+    "title": "የትምህርት ካርታ",
+    "active_path": "✓ ንቁ መንገድ",
+    "add": "አክል",
+    "add_to_pack": "+ ወደ ጥቅል አክል",
+    "article_url_aria": "የጽሑፍ ድረ-ገጽ አድራሻ (URL)",
+    "badge_grab_go": "ፈጣን አጠቃቀም",
+    "badge_next": "ቀጣይ →",
+    "badge_offline_ready": "ያለ ኢንተርኔት ዝግጁ",
+    "badge_ready": "✓ ዝግጁ",
+    "badge_recommended": "የሚመከር",
+    "badge_suggested": "የተጠቆመ",
+    "bot_dismiss_plan": "የተጠቆመውን ዕቅድ አስወግድ",
+    "bot_grade_label": "ክፍል፦ {grade}",
+    "bot_interest_label": "ፍላጎት፦ {interest}",
+    "bot_language_label": "ቋንቋ፦ {language}",
+    "bot_path_grab": "ፈጣን ነጠላ መሣሪያ",
+    "bot_path_label": "መንገድ፦ {path}",
+    "bot_path_lesson": "የተገናኘ ትምህርት",
+    "bot_path_packets": "ከመስመር ውጭ ጥቅሎች",
+    "bot_plan_heading": "የAlloBot የተጠቆመ ዕቅድ — ከማስኬድዎ በፊት ይገምግሙና ያስተካክሉ",
+    "bot_toggle_boxes_hint": "የሚካተቱ ሳጥኖችን ይምረጡ (ከመገንባትዎ በፊት ለማስተካከል ማንኛውንም ሳጥን ጠቅ ያድርጉ)፦",
+    "bot_topic_label": "ርዕስ፦ {topic}",
+    "box_family_adventure_desc": "ርዕሱን የራስዎን ምርጫ ወደሚያደርጉበት የመማሪያ ታሪክ ይቀይሩት።",
+    "box_family_adventure_title": "ተግባራዊ ታሪክ",
+    "box_family_glossary_desc": "ቁልፍ ቃላት በቀላሉ ተብራርተው፣ ከአማራጭ የቤት ቋንቋ ትርጉሞች ጋር።",
+    "box_family_glossary_title": "የቃላት ዝርዝር እና ምስሎች",
+    "box_family_quiz_desc": "አብረው ለመወያየት የሚሆኑ ቀላል የመረዳት ጥያቄዎች።",
+    "box_family_quiz_title": "ፈጣን ፍተሻ",
+    "box_family_simplified_desc": "ንባቡን ከፍ ብሎ የማንበብ ድጋፍ ጋር ወደ ምቹ ደረጃ ያመቻቹ።",
+    "box_family_simplified_title": "ቀለል ያለ ንባብ",
+    "box_ind_faq_desc": "ቁልፍ ጥያቄዎችና መልሶች ከራስን መፈተሻ የማስታወስ ሁነታ ጋር።",
+    "box_ind_frames_desc": "የተዋቀሩ የጽሑፍና የአስተያየት መጠይቆች ከድምፅ ጽሑፍ ጋር።",
+    "box_ind_frames_title": "የጥናት መጠይቆች",
+    "box_ind_glossary_desc": "አስፈላጊ ቃላት ግልጽ ከሆኑ ፍቺዎች እና ትርጉሞች ጋር።",
+    "box_ind_glossary_title": "ቁልፍ ቃላት",
+    "box_ind_quiz_desc": "በንባቡ ላይ የተመሠረቱ ፈጣን ማብራሪያዎችን በመጠቀም መረዳትዎን ይፈትሹ።",
+    "box_ind_quiz_title": "ራስን መፈተሻ ፈተና",
+    "box_ind_simplified_desc": "ከፍ ብሎ ከማንበብ እና ከጥናት መሣሪያዎች ጋር ለደረጃዎ የተስተካከለ ግልጽ ቅጂ።",
+    "box_teacher_faq_desc": "በሚነኩ የጥያቄና መልስ ካርዶች እና በራስን መፈተሻ ሁነታ የተሳሳቱ ግንዛቤዎችን አስቀድመው ይለዩ።",
+    "box_teacher_faq_title": "ፈጣን ጥያቄና መልስ",
+    "box_teacher_frames_desc": "የዓረፍተ ነገር መጀመሪያዎች እና የተዋቀሩ የምላሽ መጠይቆች ከድምፅ ጽሑፍ ጋር።",
+    "box_teacher_glossary_desc": "የደረጃ 2 እና 3 የቃላት ካርዶች ከምስሎች እና ከቤት ቋንቋ ድጋፍ ጋር።",
+    "box_teacher_glossary_title": "ቃላት እና ምስሎች",
+    "box_teacher_plan_desc": "ለማስተማር ወይም ለማተም ዝግጁ የሆነ ከUDL ጋር የተጣጣመ የትምህርት ቅደም ተከተል።",
+    "box_teacher_plan_title": "የትምህርት ዕቅድ",
+    "box_teacher_quiz_desc": "የመማር ሂደት ጥያቄዎች፣ የበራስ መተማመን ፍተሻዎች እና በንባብ ላይ የተመሠረቱ ማብራሪያዎች።",
+    "box_teacher_quiz_title": "መረዳትን ፈትሽ",
+    "box_teacher_simplified_desc": "በደረጃ የተዘጋጀ ምንባብ ከካራኦኬ ንባብ፣ ከቀለማት ክፍፍል እና ከሁለት ቋንቋ ድጋፍ ጋር።",
+    "box_teacher_simplified_title": "የተስተካከለ ንባብ",
+    "boxes_ready_progress": "ከ{total} ሳጥኖች ውስጥ {built} ዝግጁ ናቸው — ማንኛውንም አረንጓዴ ሳጥን ይክፈቱ ወይም ቀጣዩን ደረጃ ይገንቡ።",
+    "build_mode_aria": "የመገንቢያ ሁነታ",
+    "build_selected": "የተመረጡትን {count} ገንባ",
+    "building": "በመገንባት ላይ…",
+    "building_progress": "በመገንባት ላይ ({done}/{total})…",
+    "built_count_label": "የተገነቡ ({count})፦",
+    "cancel": "ሰርዝ",
+    "change_material": "መርጃ ቀይር",
+    "choose_file": "ፋይል ምረጥ",
+    "clear": "አጽዳ",
+    "clear_material_confirm": "መርጃው ይጽዳ?",
+    "connect_ai_settings": "በቅንብሮች ውስጥ AI ያገናኙ",
+    "create_another_version": "ሌላ ቅጂ ፍጠር",
+    "create_tool": "{tool} ፍጠር",
+    "crumb_1": "1. መርጃ",
+    "crumb_2": "2. ፈጣን ማስተካከያ",
+    "crumb_3": "3. ሳጥኖችን ገንባ",
+    "crumb_4": "4. አቅርብ",
+    "deliver_print_pdf_word": "አትም / PDF / Word",
+    "deliver_student_qr": "የተማሪ አገናኝ / QR",
+    "deliver_teach_live": "በቀጥታ አስተምር",
+    "deliver_translate_pack": "ጥቅሉን ተርጉም",
+    "done": "ተጠናቅቋል",
+    "expand_reading_passage": "ወደ ንባብ ምንባብ አስፋ",
+    "format_dialogue": "ውይይት / ጽሑፍ",
+    "format_narrative": "ታሪክ / ትረካ",
+    "format_news": "የዜና ጽሑፍ",
+    "format_poetry": "ግጥም",
+    "format_standard": "መደበኛ ንባብ",
+    "grab_ai_hint": "AI ገና አልተገናኘም — ይህን መሣሪያ ለመፍጠር የAI አቅራቢ ያገናኙ፣ ወይም የሂሳብ ቅልጥፍና እና ከመስመር ውጭ ጥቅሎችን ይሞክሩ (AI አያስፈልግም)።",
+    "grab_faq_desc": "ማንኛውንም ርዕስ ግልጽ ወደሆኑ፣ ድምፅ ያላቸው የጥያቄና መልስ ካርዶች ከራስን መፈተሻ ሁነታ ጋር ይቀይሩ።",
+    "grab_faq_hint": "ሁሉንም የካራኦኬ ድምፅ አጫውት እና የራስን መፈተሻ ማስታወስ ሁነታን ያካትታል።",
+    "grab_faq_placeholder": "ተማሪዎች የሚጠይቁትን ርዕስ ወይም አስቸጋሪ ጽንሰ-ሐሳብ ያስገቡ (ለምሳሌ፦ ሦስቱ የመንግሥት አካላት እንዴት ይሠራሉ)...",
+    "grab_faq_title": "ፈጣን ጥያቄና መልስ / የጥናት መመሪያ",
+    "grab_frames_desc": "ከማንኛውም መጠይቅ የዓረፍተ ነገር መጀመሪያዎችን እና የተዋቀሩ የምላሽ ክፈፎችን ይፍጠሩ።",
+    "grab_frames_hint": "ለተማሪዎች በእያንዳንዱ ክፈፍ ላይ የድምፅ ጽሑፍን ያካትታል።",
+    "grab_frames_placeholder": "የጽሑፍ መጠይቁን ወይም የውይይት ርዕሱን ያስገቡ (ለምሳሌ፦ የእንስሳት መካነ-አራዊት ለአደጋ የተጋለጡ እንስሳትን ይረዳሉ ወይ የሚለውን ይከራከሩ)...",
+    "grab_frames_title": "የጽሑፍ ድጋፎች",
+    "grab_glossary_desc": "ከቃላት ዝርዝር ወይም ከርዕስ ይጀምሩ — ምንባብ አያስፈልግም።",
+    "grab_glossary_hint": "ምክር፦ ከዚህ በኋላ እነዚህን ቃላት በመጠቀም የተስተካከለ ንባብ ወይም ፈተና ማከል ይችላሉ።",
+    "grab_glossary_placeholder": "የቃላት ዝርዝርዎን ወይም ርዕስዎን ይለጥፉ (ለምሳሌ፦ photosynthesis, chlorophyll, stomata, glucose, oxygen)...",
+    "grab_glossary_title": "ቃላት / መዝገበ ቃላት",
+    "grab_math_desc": "በቀጥታ ወደ ሰዓት የተገደበ የCBM ሂሳብ መለኪያዎች፣ የትክክለኛነት ልምምድ ወይም የቅልጥፍና ሜዝ ይግቡ።",
+    "grab_math_hint": "100% ያለ ኢንተርኔት ይሠራል — AI አያስፈልግም።",
+    "grab_math_title": "የሂሳብ ቅልጥፍና እና ሜዝ",
+    "grab_plan_desc": "በቀጥታ ከርዕስ ወይም ከመስፈርት የUDL ትምህርት ረቂቅ ያዘጋጁ።",
+    "grab_plan_hint": "ከዚህ ዕቅድ በኋላ ደጋፊ ንባቦችን፣ ቃላትን እና ፍተሻዎችን በቀጥታ ይገንቡ።",
+    "grab_plan_placeholder": "ርዕስ፣ ግብ ወይም መስፈርት (ለምሳሌ፦ የ4ኛ ክፍል ክፍልፋዮች — መለኪያ ክፍልፋዮችን ማወዳደር፣ 45 ደቂቃ)...",
+    "grab_plan_title": "ፈጣን የትምህርት ዕቅድ",
+    "grab_quiz_desc": "በቀጥታ ከርዕስ ወይም ከመማር ዓላማ የመማር ሂደት ፍተሻ ይፍጠሩ።",
+    "grab_quiz_hint": "ጥያቄዎችን ወዲያውኑ ይፈጥራል፤ ቀጥሎ ንባብ ወይም የቃላት ዝርዝር ማገናኘት ይችላሉ።",
+    "grab_quiz_placeholder": "ተማሪዎች በምን ላይ መፈተሽ አለባቸው? (ለምሳሌ፦ የተለያየ ታህት ያላቸውን ክፍልፋዮች መደመር — 5ኛ ክፍል)...",
+    "grab_quiz_title": "ፈጣን ፈተና / ፍተሻ",
+    "grade_level": "የክፍል ደረጃ",
+    "grow_into_lesson": "ወደ የተገናኘ ትምህርት አሳድግ →",
+    "hide_extra_options": "ተጨማሪ አማራጮችን ደብቅ",
+    "hide_text": "ጽሑፍ ደብቅ",
+    "import_text": "ጽሑፍ አስመጣ",
+    "importing": "በማስመጣት ላይ…",
+    "include_citations": "ማጣቀሻዎችን አካትት",
+    "included_in_pack": "✓ በጥቅሉ ውስጥ ተካቷል",
+    "interests_placeholder": "ለምሳሌ፦ እግር ኳስ፣ Minecraft",
+    "jump_single_tool": "ወደ ነጠላ መሣሪያ ይግቡ →",
+    "length_detailed": "ዝርዝር (~500 ቃላት)",
+    "length_label": "ርዝመት",
+    "length_short": "አጭር (~150 ቃላት)",
+    "length_standard": "መደበኛ (~250 ቃላት)",
+    "loaded_sample": "ናሙና ተጭኗል፦ {topic}።",
+    "min_read": "(~{minutes} ደቂቃ ንባብ)",
+    "mode_full_pack": "ሙሉ ጥቅል ገንባ",
+    "mode_one_at_a_time": "አንድ በአንድ",
+    "more_options_optional": "ተጨማሪ አማራጮች (አማራጭ)",
+    "needs_ai": "AI ያስፈልገዋል",
+    "new_version_short": "+ አዲስ",
+    "open_fluency_maze": "የቅልጥፍና ሜዝ ክፈት",
+    "open_math_fluency": "የሂሳብ ቅልጥፍና ክፈት",
+    "open_offline_packets": "ከመስመር ውጭ ጥቅሎችን ክፈት",
+    "open_offline_tools": "ከመስመር ውጭ መሣሪያዎችን ክፈት →",
+    "output_language": "የውጤት ቋንቋ",
+    "pack_done": "{count} የተገናኙ መርጃዎች ተገንብተዋል!",
+    "pack_failed_summary": "{count} ሳጥን(ኖች) አልተጠናቀቁም፦ {boxes}።",
+    "pack_partial": "{done} መርጃዎች ተገንብተዋል፤ {failed} ከታች እንደገና መሞከር ይቻላል።",
+    "packet_collect_qr_desc": "የተማሪ ሥራ ፋይሎችን ይሰብስቡ ወይም የታሸጉ የQR ውጤቶችን በመሣሪያዎ ላይ በግል ይቃኙ።",
+    "packet_collect_qr_title": "ውጤቶችን ሰብስብ እና የታሸገ QR ቃኝ",
+    "packet_maker_desc": "ልዩ ከመስመር ውጭ የጥቅል መገንቢያውን ይክፈቱ (የቃላት ድምፆች፣ የንባብ ሜዝ፣ ወደ ቤት የሚወሰዱ ፋይሎች)።",
+    "packet_maker_title": "ራሱን የቻለ የጥቅል ሠሪ (HTML)",
+    "packet_math_fluency_desc": "በሰዓት የተገደቡ የሂሳብ መለኪያዎች፣ ያለ ሰዓት የትክክለኛነት ልምምድ እና የቅልጥፍና ሜዝ በሙሉ እይታ።",
+    "packet_math_fluency_title": "የሂሳብ ቅልጥፍና እና የCBM መለኪያዎች",
+    "packet_word_sounds_desc": "አስቀድሞ በተቀዳ ድምፅ ከመስመር ውጭ የፎኒክስ እና የተቀራራቢ ድምፆች የቤት ጥቅሎችን ይገንቡ።",
+    "packet_word_sounds_title": "የቃላት ድምፆች / የፎኒክስ ጥቅል",
+    "passage_topic_aria": "የምንባብ ርዕስ",
+    "paste_heading": "መነሻ ምንባብዎን ይለጥፉ ወይም በድምፅ ያስገቡ ({count} ቃላት)",
+    "paste_placeholder": "ንባብዎን፣ ጽሑፍዎን፣ ማስታወሻዎን እዚህ ይለጥፉ ወይም ይጻፉ...",
+    "preset_full_udl": "ሙሉ የUDL ትምህርት (5)",
+    "preset_reading_support": "የንባብ ድጋፍ (3)",
+    "preview_text": "ጽሑፍ አስቀድመው ይመልከቱ",
+    "print_share": "አትም / አጋራ",
+    "quick_presets": "ፈጣን ቅድመ-ዝግጅቶች፦",
+    "rail_add_box": "+ {box} አክል",
+    "rail_back": "← የትምህርት ካርታ",
+    "rail_connect_ai": "AI አገናኝ",
+    "rail_full_workspace": "ሙሉ የሥራ ቦታ",
+    "rail_more": "+ ተጨማሪ ▾",
+    "rail_nav_aria": "የትምህርት ካርታ ዳሰሳ",
+    "reading_file": "ፋይልዎን በማንበብ ላይ…",
+    "reading_format": "የንባብ ቅርጸት",
+    "retry_failed": "ያልተሳኩትን እንደገና ሞክር",
+    "role_family": "ቤተሰብ",
+    "role_independent": "የግል ጥናት",
+    "role_teacher": "ቀላል ፍሰት",
+    "seed_ready": "የፈጣን መሣሪያ መነሻ ዝግጁ ነው",
+    "source_paste": "ለጥፍ ወይም ጻፍ",
+    "source_upload": "PDF / ሰነድ ስቀል",
+    "source_url": "ድረ-ገጽ URL",
+    "source_write_ai": "በAI ጻፍ",
+    "start_connected_flow": "የተገናኘ ፍሰት ጀምር →",
+    "start_here_prompt": "ከዚህ ይጀምሩ — አሁን ካለዎት ነገር ጋር የሚስማማውን መንገድ ይምረጡ፦",
+    "start_new": "አዲስ ጀምር",
+    "status_building_resource": "መርጃዎን በመገንባት ላይ…",
+    "status_reading_file": "ፋይልዎን ወይም ድረ-ገጽዎን በማንበብ ላይ…",
+    "status_writing_passage": "መነሻ ምንባብዎን በመጻፍ ላይ…",
+    "step3_ai_hint": "የተስተካከሉ ንባቦችን፣ ቃላትን እና ፍተሻዎችን ለመገንባት የAI አቅራቢ ያገናኙ — ወይም AI ሳያስፈልግ ከመስመር ውጭ ጥቅሎችን እና የሂሳብ ቅልጥፍናን ወዲያውኑ ያስሱ።",
+    "student_interests": "የተማሪ ፍላጎቶች",
+    "tone_academic": "አካዳሚያዊ",
+    "tone_engaging": "ሳቢ",
+    "tone_informative": "መረጃ ሰጪ",
+    "tone_label": "ቃና",
+    "tone_narrative": "ታሪክ / ትረካ",
+    "try_asking": "ለመጠየቅ ይሞክሩ፦",
+    "try_example": "ምሳሌ ሞክር",
+    "try_sample_label": "ወይም ናሙና ይሞክሩ፦",
+    "upload_hint": "PDF፣ የWord ሰነድ (.docx)፣ የጽሑፍ ፋይል ወይም የገጽ ፎቶ ይስቀሉ።",
+    "use_this_material": "ይህን መርጃ ተጠቀም →",
+    "view_latest": "የቅርብ ጊዜውን ይመልከቱ ({count})",
+    "view_resource": "መርጃን ይመልከቱ →",
+    "words_ready": "{count} ቃላት ዝግጁ ናቸው",
+    "working": "በመሥራት ላይ…",
+    "write_ai_placeholder": "AI በየትኛው ርዕስ ላይ ምንባብ ይጻፍ? (ለምሳሌ፦ ንቦች አበቦችን እንዴት እንደሚያዳቅሉ)",
+    "write_passage": "ምንባብ ጻፍ",
+    "writing_passage": "ምንባብ በመጻፍ ላይ…",
+    "yes": "አዎ"
   },
   "submission_inbox": {
     "student_drawing": "የተማሪ ስዕል",
@@ -44163,5 +44476,42 @@
     "highlights_and_notes": "ማድመቂያዎች እና ማስታወሻዎች ({count})",
     "drawing_attached": "[የተማሪ ስዕል ተያይዟል]",
     "voice_note_attached": "[የድምጽ ማስታወሻ ተያይዟል]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "በ{count} የተቀመጠ የስራ ቦታ ውስጥ",
+      "across_saved_workspace_other": "በ{count} የተቀመጡ የስራ ቦታዎች ውስጥ",
+      "remediation_count_one": "{count} ማስተካከያ",
+      "remediation_count_other": "{count} ማስተካከያዎች"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "አውድ",
+      "related": "ተዛማጅ",
+      "tour_visited": "{visited} / {total} ታይቷል"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "ከመቀጠልዎ በፊት ምንጭ ይምረጡ።",
+    "filter_options": "አማራጮችን አጣራ",
+    "filter_options_ph": "አማራጭ ፈልግ…",
+    "invalid_value": "እባክዎ ትክክለኛ እሴት ያስገቡ።",
+    "multiline_hint": "ለማስገባት Ctrl/Cmd + Enter",
+    "select_one_badge": "አንድ ይምረጡ",
+    "selected_badge": "✓ ተመርጧል"
+  },
+  "schoolrewards": {
+    "path_join": "ያለውን መደብር ተቀላቀል",
+    "path_practice": "ማሳያውን ሞክር",
+    "path_setup": "የትምህርት ቤት መደብር አዋቅር"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "የAI መመሪያዎች ስላልተገኙ AlloFlow ሶስት ሊስተካከሉ የሚችሉ መነሻዎችን አዘጋጅቷል።",
+    "applied_and_prefilled": "{fields} ተዘጋጅቷል። የመስፈርት ኮዱ በሁለንተናዊ ቅንብሮች ውስጥ አስቀድሞ ተሞልቷል።",
+    "code_prefilled": "ኮድ {code} በሁለንተናዊ ቅንብሮች ውስጥ አስቀድሞ ተሞልቷል — ከመጠቀምዎ በፊት ያረጋግጡት።",
+    "draw_failed": "መስፈርት መምረጥ አልተቻለም።",
+    "lookup_failed": "ለዚያ የመስፈርት ኮድ መፈለግ አልተቻለም።",
+    "no_standards_loaded": "ለመምረጥ ምንም መስፈርቶች አልተጫኑም።"
   }
 }

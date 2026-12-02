@@ -8996,7 +8996,8 @@
     "end_probe_title": "Terminare la verifica in anticipo?",
     "end_probe_message": "I progressi attuali della verifica andranno persi.",
     "continue_probe": "Continua verifica",
-    "end_probe": "Termina verifica"
+    "end_probe": "Termina verifica",
+    "app_sound_muted": "L'audio dell'app è disattivato. Riattiva l'audio per ascoltare le registrazioni."
   },
   "common": {
     "audio_device_voice_no_file": "La voce del dispositivo legge ad alta voce, ma non può essere salvata come file. Per scaricare l’audio, scegli una voce cloud o una voce locale nelle impostazioni della voce narrante.",
@@ -11391,7 +11392,15 @@
     "all_languages": "Tutte le lingue",
     "filter_by_language_aria": "Filtra risorse per lingua",
     "multilingual": "Multilingue",
-    "browse_community_catalog": "Catalogo della community"
+    "browse_community_catalog": "Catalogo della community",
+    "rti_csv_downloaded": "CSV scaricato per il monitoraggio dei progressi RTI",
+    "sel_station_removed": "Stazione SEL rimossa",
+    "share_preserved_unsupported": "Questo pacchetto contiene fonti di lettura originali protette. La condivisione nella community non le supporta ancora. Usa un pacchetto di risorse per studenti o l'esportazione del documento.",
+    "share_supplemental_no_primary": "Questo pacchetto include un testo adattato supplementare ma nessun testo principale designato. Conferma che i lettori riceveranno il testo principale separatamente.",
+    "share_unauthorized_primary": "Un testo adattato è contrassegnato come principale senza una decisione esplicita di sostituzione da parte del docente. Verifica il suo ruolo prima di pubblicare.",
+    "share_unspecified_no_primary": "Questo pacchetto include un testo adattato il cui ruolo didattico non è impostato e nessun testo principale designato. Verifica la relazione prima di pubblicare.",
+    "station_removed": "Stazione rimossa",
+    "submit_form_open_failed": "Impossibile aprire il modulo di invio: {error}"
   },
   "input": {
     "empty_student_explore_open": "Apri strumenti di apprendimento",
@@ -13495,7 +13504,10 @@
       "undo": "Annulla immagini per tutte le parole",
       "undo_done": "Ripristinate {count} immagini.",
       "undo_partial": "Ripristinate {count} immagini. {kept} sono state modificate dopo il lotto e mantenute."
-    }
+    },
+    "image_size_px": "{px} pixel",
+    "worksheet_language": "Lingua della scheda di lavoro",
+    "worksheet_no_words": "Nessun termine del vocabolario disponibile per la scheda di lavoro."
   },
   "text_tools": {
     "click_to_add": "Clicca un aggiungi un glossario",
@@ -13571,7 +13583,24 @@
     "audio_language_stale": "{count} registrazioni sono state escluse perché la loro lingua salvata non corrisponde più alle schede. Aggiorna l’audio per includerle.",
     "audio_language_stale_one": "1 registrazione è stata esclusa perché la sua lingua salvata non corrisponde più alla scheda. Aggiorna l’audio per includerla.",
     "translation_skipped": "{count} schede sono state saltate perché mancano le loro traduzioni.",
-    "translation_skipped_one": "1 scheda è stata saltata perché manca la sua traduzione."
+    "translation_skipped_one": "1 scheda è stata saltata perché manca la sua traduzione.",
+    "black_and_white": "Bianco e nero",
+    "field_context": "Nel testo",
+    "field_definitions": "Definizioni",
+    "field_etymology": "Radici delle parole",
+    "field_example": "Frase di esempio",
+    "field_images": "Immagini",
+    "field_pronunciation": "Pronuncia e categoria grammaticale",
+    "field_translations": "Traduzioni",
+    "show_on_cards": "Mostra sulle schede",
+    "study_filter_all": "Tutte",
+    "study_flip": "Gira",
+    "study_flip_all": "Gira tutte",
+    "study_hide_backs": "Nascondi il retro",
+    "study_known": "Conosciute",
+    "study_needs_practice": "Da ripassare",
+    "study_shuffle": "Mescola",
+    "study_summary": "{visible} di {total} mostrate · Conosciute: {known} · Da ripassare: {practice}"
   },
   "language_selector": {
     "search_placeholder": "Inserisci lingue...",
@@ -13595,7 +13624,8 @@
     "status_translating_part": "Translating part {current} di {total}...",
     "status_resuming": "Resuming traduzioni ({done}/{total})…",
     "status_no_ai_custom": "Nessun pacchetto lingua predefinito per {lang} e la traduzione con IA non è configurata.",
-    "status_pack_unreachable": "Impossibile scaricare il pacchetto lingua {lang} in questo momento (la rete o il filtro scolastico ha bloccato il server delle lingue). Controlla la connessione e riprova."
+    "status_pack_unreachable": "Impossibile scaricare il pacchetto lingua {lang} in questo momento (la rete o il filtro scolastico ha bloccato il server delle lingue). Controlla la connessione e riprova.",
+    "ai_translation_note": "Interfaccia tradotta dall'IA; alcune schermate sono ancora in inglese."
   },
   "languages": {
     "english": "Inglese",
@@ -15980,7 +16010,10 @@
       "type_to_enable_submit": "Scrivi una risposta per abilitare l’invio"
     },
     "student_view_help": "Rispondi alle domande qui sotto. Puoi rivedere le tue risposte prima di inviare.",
-    "student_view_title": "La tua valutazione"
+    "student_view_title": "La tua valutazione",
+    "ui": {
+      "explain_highlight": "Spiega "
+    }
   },
   "outline": {
     "title": "visivo Organizer",
@@ -16499,7 +16532,8 @@
     "stop_saving_audio": "Interrompi salvataggio audio",
     "stop_saving_tts": "Interrompi salvataggio TTS",
     "udl_goal_desc": "Chiarire linguaggio e simboli. Le FAQ aiutano ad anticipare gli equivoci e offrono un riferimento rapido.",
-    "udl_goal_label": "Obiettivo UDL:"
+    "udl_goal_label": "Obiettivo UDL:",
+    "play_all": "Riproduci tutto"
   },
   "analysis": {
     "passage_versions_not_needed": "Non necessario",
@@ -18092,7 +18126,41 @@
       "your_decision": "La tua decisione:"
     },
     "storm_budget_paused_body": "Questa esecuzione ha raggiunto il tempo massimo di attesa per limite di frequenza (Impostazioni pipeline). Le correzioni deterministiche e il controllo sono stati mantenuti e la tua ultima versione verificata è stata conservata; riprendendo si continua con un nuovo budget.",
-    "storm_budget_paused_toast": "Adeguamento IA in pausa: questa esecuzione ha raggiunto il tempo massimo di attesa per limite di frequenza. La tua ultima versione verificata è conservata; scegli Riprendi adeguamento IA per continuare con un nuovo budget o aumenta il limite in Impostazioni pipeline."
+    "storm_budget_paused_toast": "Adeguamento IA in pausa: questa esecuzione ha raggiunto il tempo massimo di attesa per limite di frequenza. La tua ultima versione verificata è conservata; scegli Riprendi adeguamento IA per continuare con un nuovo budget o aumenta il limite in Impostazioni pipeline.",
+    "reader_bar": {
+      "controls_aria": "Controlli di lettura",
+      "font": "Carattere",
+      "font_dyslexia": "Alta leggibilità",
+      "font_family_aria": "Famiglia di caratteri",
+      "font_mono": "Monospazio",
+      "font_original": "Originale",
+      "font_sans": "Senza grazie",
+      "font_serif": "Con grazie",
+      "letter": "Lettere",
+      "letter_aria": "Spaziatura lettere",
+      "line": "Righe",
+      "line_aria": "Interlinea",
+      "read_aloud": "Leggi ad alta voce",
+      "reading_ruler": "Righello di lettura",
+      "reset": "Ripristina",
+      "size": "Dimensione",
+      "size_aria": "Dimensione testo",
+      "speed": "Velocità",
+      "speed_aria": "Velocità di lettura",
+      "stop": "Ferma",
+      "theme": "Tema",
+      "theme_aria": "Tema di lettura",
+      "theme_blue": "Blu",
+      "theme_dark": "Scuro",
+      "theme_default": "Predefinito",
+      "theme_easy_read": "Lettura facile",
+      "theme_green": "Verde",
+      "theme_high_contrast": "Alto contrasto",
+      "theme_rose": "Rosa",
+      "theme_sepia": "Seppia",
+      "theme_warm": "Caldo",
+      "tools_toggle": "Strumenti di lettura"
+    }
   },
   "concept_sort": {
     "title": "Concetto Ordina",
@@ -18727,7 +18795,13 @@
     "verification_needs_review": "Richiede revisione del docente",
     "verification_review_notice": "Questo problema richiede la revisione del docente. I controlli automatici non hanno potuto confermare questa domanda e la relativa risposta. Controlla domanda, chiave di risposta e passaggi risolutivi prima di usarlo per una verifica.",
     "verification_teacher_acknowledge": "Ho verificato questa domanda e questa risposta",
-    "verification_teacher_reviewed": "Revisionato dal docente (non verificato computazionalmente)"
+    "verification_teacher_reviewed": "Revisionato dal docente (non verificato computazionalmente)",
+    "suggest_add_more_problems": "Aggiungi altri esercizi",
+    "suggest_add_word_problems": "Aggiungi problemi testuali",
+    "suggest_change_theme": "Cambia tema",
+    "suggest_make_easier": "Rendi più facile",
+    "suggest_make_harder": "Rendi più difficile",
+    "suggest_simplify_steps": "Semplifica i passaggi"
   },
   "progression": {
     "title": "Curriculum Progressione",
@@ -18948,7 +19022,8 @@
     "grade_aria": "Livello scolastico",
     "results_count": "{count} standard trovati",
     "searching": "Ricerca di standard…",
-    "mode_label": "Modalità di selezione"
+    "mode_label": "Modalità di selezione",
+    "toast_added_to_list": "{code} aggiunto all'elenco"
   },
   "export_menu": {
     "label": "Scarica As...",
@@ -19672,7 +19747,12 @@
       "panel_guide": "Scegli due figure per confrontare punti di vista, porre una domanda a entrambe ed esplorare dove le loro idee differiscono.",
       "single_guide": "Scegli una figura per esplorare le sue idee e porre domande di approfondimento."
     },
-    "sidebar_mode_label": "Modalità risposta intervista"
+    "sidebar_mode_label": "Modalità risposta intervista",
+    "safety_notice_crisis_text": "HOME al 741741",
+    "safety_notice_intro": "In questa richiesta è stato rilevato un linguaggio sensibile legato all'autolesionismo. Se tu o qualcuno che conosci ha bisogno di supporto immediato, chiama o invia un SMS al",
+    "safety_notice_lifeline": "(Linea di supporto per la prevenzione del suicidio e le crisi), invia un SMS con",
+    "safety_notice_or_call": "(Crisis Text Line), oppure chiama il",
+    "safety_notice_title": "Avviso di supporto per la sicurezza:"
   },
   "session": {
     "start": "Insegna dal vivo",
@@ -22049,7 +22129,10 @@
     "move_later_aria": "Sposta {title} dopo",
     "reorder_aria": "Riordina {title}",
     "resource_count": "({count} elementi)",
-    "untitled_resource": "risorsa"
+    "untitled_resource": "risorsa",
+    "moved_earlier": " spostato prima",
+    "moved_later": " spostato dopo",
+    "resource_default": "Risorsa"
   },
   "roster": {
     "title": "classe Roster Chiave",
@@ -23411,7 +23494,11 @@
     "allow_student_byok_ai_adults_desc": "I link QR e della Casella di classe restano senza IA per impostazione predefinita. I termini API di Google Gemini richiedono un’età minima di 18 anni e altri fornitori stabiliscono condizioni specifiche per i minori, quindi AlloFlow limita questa opzione all’istruzione per adulti e universitaria. Gli studenti devono verificare la propria chiave solo per la sessione; la tua chiave API non viene mai condivisa.",
     "student_byok_adults_confirmed": "Confermo che ogni studente che usa questo progetto ha almeno 18 anni",
     "student_byok_adults_confirmed_desc": "Obbligatorio. Finché non è selezionato, i link per studenti restano senza IA.",
-    "permissions_paused_hint": "Tutti i controlli Avventura degli studenti sono bloccati. Le tue scelte individuali vengono mantenute se li sblocchi in seguito."
+    "permissions_paused_hint": "Tutti i controlli Avventura degli studenti sono bloccati. Le tue scelte individuali vengono mantenute se li sblocchi in seguito.",
+    "ui": {
+      "principal_evaluation_setup_desc": "Apre il centro di configurazione per la valutazione con tre percorsi: lavoro privato sul dispositivo, assistente di condivisione Drive gestito dal dirigente scolastico o portale distrettuale. Il percorso privato è locale al dispositivo (chiunque utilizzi questo dispositivo può aprirlo) e non costituisce il fascicolo ufficiale del personale; collega il portale distrettuale per archivi condivisi e autenticati. Nulla viene caricato finché non usi intenzionalmente un percorso di condivisione approvato dal distretto.",
+      "school_rewards_desc": "Un registro premi gestito dalla scuola per il riconoscimento da parte del personale, email private del saldo agli indirizzi gestiti degli studenti, anteprime dei premi e chiusura degli acquisti a fine trimestre. Il progetto pilota resta separato da AlloHaven XP e potrà essere collegato in seguito a un'istanza del distretto senza modificare questo pulsante di avvio."
+    }
   },
   "bot": {
     "mood_idle": "I'm Allo! Bisogno aiuto?",
@@ -27718,7 +27805,8 @@
       "symbol_studio": ": Studio Simboli",
       "video_studio": ": Studio Video",
       "whiteboard": ": Lavagna"
-    }
+    },
+    "behavior_lens_practice_btn": "Impara e fai pratica (Nessuna configurazione · Dati di esempio)"
   },
   "report_writer": {
     "loading": "Loading Rapporto Writer...",
@@ -28735,7 +28823,11 @@
   },
   "pictionary": {
     "open_aria": "Apri Concetto Pictionary",
-    "button": "🎨 Pictionary"
+    "button": "🎨 Pictionary",
+    "ui": {
+      "you_are_drawer": "Sei tu a disegnare",
+      "you_are_guesser": "Sei tu a indovinare"
+    }
   },
   "visual_support": {
     "teacher_modal_aria": "visivo supporto da tuo insegnanti",
@@ -29045,7 +29137,16 @@
     "revert_button": "Annulla ultima applicazione",
     "toast_ai_cancelled": "Modifica IA annullata; non è stata applicata alcuna modifica al documento.",
     "toast_reverted": "Ripristinato lo stato precedente all'ultima applicazione.",
-    "token_scroll_title": "Fai clic per scorrere fino a questo token nel diff"
+    "token_scroll_title": "Fai clic per scorrere fino a questo token nel diff",
+    "added": "aggiunto",
+    "ocr_both_removed": "Sia Tesseract che Vision hanno rilevato questo contenuto nella fonte — probabilmente è stato omesso involontariamente. Fai clic per ripristinare.",
+    "ocr_both_restored": "Ripristinato. Entrambi i motori OCR hanno rilevato questo contenuto — probabilmente è stato omesso involontariamente. Fai clic per mantenerlo rimosso.",
+    "ocr_single_removed": "Solo {source} ha rilevato questo contenuto — potrebbe essere un errore dell'OCR, verifica. Fai clic per ripristinare.",
+    "ocr_single_restored": "Ripristinato. Solo {source} ha rilevato questo contenuto — potrebbe essere un errore dell'OCR. Fai clic per mantenerlo rimosso.",
+    "removed": "rimosso",
+    "removed_click_restore": "Rimosso dalla fonte — fai clic per ripristinare",
+    "restored_click_remove": "Ripristinato — fai clic per mantenerlo rimosso",
+    "unchanged": "invariato"
   },
   "volume_builder": {
     "zoom_out_aria": "Riduci",
@@ -31037,7 +31138,28 @@
     "zoom_in": "Ingrandisci",
     "zoom_in_2": "Ingrandisci",
     "zoom_out": "Riduci",
-    "zoom_out_2": "Riduci"
+    "zoom_out_2": "Riduci",
+    "ui": {
+      "align_left": "Allinea a sinistra",
+      "align_right": "Allinea a destra",
+      "auditing": "Verifica in corso...",
+      "bottom_left": "In basso a sinistra",
+      "bottom_right": "In basso a destra",
+      "cross_reference_one": "{count} riferimento incrociato",
+      "cross_reference_other": "{count} riferimenti incrociati",
+      "event_count_one": "{count} evento",
+      "event_count_other": "{count} eventi",
+      "font_size_px": "{v1} pixel",
+      "h5p_cloze_reading": "Lettura a completamento",
+      "h5p_quiz": "Quiz",
+      "h5p_study_cards": "Schede di studio",
+      "h5p_study_notes": "Appunti di studio",
+      "idle": "inattivo",
+      "letter_spacing_em": "spaziatura caratteri {v1} em",
+      "line_spacing_value": "interlinea {v1}x",
+      "running": "In esecuzione...",
+      "widow_orphan": "Righe vedove/orfane"
+    }
   },
   "math_fluency": {
     "sr_aloud_title": "Leggi la griglia ad alta voce",
@@ -33895,7 +34017,8 @@
     "title_self_contained": "Compito per casa autonomo",
     "uploading_to_mailbox": "Caricamento nella tua casella…",
     "showing_assignments_count": "Visualizzati {shown} di {total} compiti",
-    "survey_question_count": "{count}/12 domande"
+    "survey_question_count": "{count}/12 domande",
+    "optional_badge": "facoltativo"
   },
   "agent": {
     "where_found": "Trovato — evidenzio «",
@@ -37286,7 +37409,8 @@
     "walkthrough_copilot_desc": "Trasforma gli appunti rapidi delle visite in classe in feedback di coaching basato su evidenze, scritto e approvato da te — ogni osservazione è collegata ai tuoi appunti, con scenari pratici per allenare l'abitudine. Solo coaching formativo; non valuta mai nessuno.",
     "walkthrough_copilot_title": "Copilota visite in classe",
     "walkthrough_desc": "Visite in classe orientate alla crescita valutate sugli indicatori UDL 3.0 — schede di feedback per i docenti, mappa termica dell'edificio, tendenze e controlli tra valutatori per scopi di ricerca.",
-    "walkthrough_title": "Visita in classe UDL"
+    "walkthrough_title": "Visita in classe UDL",
+    "opens_in_new_tab": "Si apre in una nuova scheda ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "Il controllo preliminare di accessibilità non è disponibile.",
   "catalog_accessibility_verification_state_is_missing": "Lo stato di verifica dell'accessibilità manca nella risposta di verifica.",
@@ -43907,7 +44031,196 @@
     "sub_independent": "Segui passaggi semplici per adattare una lettura, imparare vocaboli o metterti alla prova.",
     "sub_teacher": "Segui blocchi ordinati passo dopo passo, prendi un singolo strumento o lascia che AlloBot imposti la mappa per te.",
     "switch_full": "Passa allo spazio di lavoro completo",
-    "title": "Mappa della lezione"
+    "title": "Mappa della lezione",
+    "active_path": "✓ Percorso attivo",
+    "add": "Aggiungi",
+    "add_to_pack": "+ Aggiungi al pacchetto",
+    "article_url_aria": "URL dell'articolo",
+    "badge_grab_go": "Pronto all'uso",
+    "badge_next": "Avanti →",
+    "badge_offline_ready": "Pronto offline",
+    "badge_ready": "✓ Pronto",
+    "badge_recommended": "Consigliato",
+    "badge_suggested": "Suggerito",
+    "bot_dismiss_plan": "Chiudi piano suggerito",
+    "bot_grade_label": "Classe: {grade}",
+    "bot_interest_label": "Interesse: {interest}",
+    "bot_language_label": "Lingua: {language}",
+    "bot_path_grab": "Strumento Singolo Rapido",
+    "bot_path_label": "Percorso: {path}",
+    "bot_path_lesson": "Lezione Collegata",
+    "bot_path_packets": "Pacchetti Offline",
+    "bot_plan_heading": "Piano suggerito da AlloBot — Rivedi e modifica prima di avviare",
+    "bot_toggle_boxes_hint": "Attiva o disattiva i riquadri da includere (clicca su qualsiasi riquadro per regolarlo prima di creare):",
+    "bot_topic_label": "Argomento: {topic}",
+    "box_family_adventure_desc": "Trasforma l'argomento in una storia di apprendimento a scelte multiple.",
+    "box_family_adventure_title": "Storia Interattiva",
+    "box_family_glossary_desc": "Parole chiave spiegate in modo semplice, con traduzioni opzionali nella lingua di casa.",
+    "box_family_glossary_title": "Elenco Parole e Immagini",
+    "box_family_quiz_desc": "Domande di comprensione accessibili da discutere insieme.",
+    "box_family_quiz_title": "Verifica Rapida",
+    "box_family_simplified_desc": "Adatta il testo a un livello confortevole con supporto di lettura ad alta voce.",
+    "box_family_simplified_title": "Lettura Più Semplice",
+    "box_ind_faq_desc": "Domande e risposte chiave con modalità di autoverifica della memoria.",
+    "box_ind_frames_desc": "Spunti strutturati di scrittura e riflessione con dettatura vocale.",
+    "box_ind_frames_title": "Spunti di Studio",
+    "box_ind_glossary_desc": "Termini importanti con definizioni chiare e traduzioni.",
+    "box_ind_glossary_title": "Vocabolario Chiave",
+    "box_ind_quiz_desc": "Metti alla prova la tua comprensione con spiegazioni immediate basate sul testo.",
+    "box_ind_quiz_title": "Quiz di Autoverifica",
+    "box_ind_simplified_desc": "Versione più chiara calibrata sul tuo livello con lettura ad alta voce e strumenti di studio.",
+    "box_teacher_faq_desc": "Anticipa i dubbi più comuni con schede Q&A cliccabili e modalità di autoverifica.",
+    "box_teacher_faq_title": "FAQ Rapide",
+    "box_teacher_frames_desc": "Strutture di frase e tracce guidate per le risposte con dettatura vocale.",
+    "box_teacher_glossary_desc": "Schede di vocabolario di Livello 2 e Livello 3 con immagini e supporto nella lingua madre.",
+    "box_teacher_glossary_title": "Vocabolario e Immagini",
+    "box_teacher_plan_desc": "Sequenza didattica conforme a UDL pronta da insegnare o stampare.",
+    "box_teacher_plan_title": "Piano di Lezione",
+    "box_teacher_quiz_desc": "Domande formative, controlli di sicurezza e spiegazioni basate sul testo.",
+    "box_teacher_quiz_title": "Verifica della Comprensione",
+    "box_teacher_simplified_desc": "Brano graduato con lettura karaoke ad alta voce, divisione in sillabe e supporto bilingue.",
+    "box_teacher_simplified_title": "Lettura Adattata",
+    "boxes_ready_progress": "{built} di {total} riquadri pronti — apri un riquadro verde o crea il passaggio successivo.",
+    "build_mode_aria": "Modalità di creazione",
+    "build_selected": "Crea {count} Selezionati",
+    "building": "Creazione in corso…",
+    "building_progress": "Creazione ({done}/{total})…",
+    "built_count_label": "Creati ({count}):",
+    "cancel": "Annulla",
+    "change_material": "Cambia materiale",
+    "choose_file": "Scegli file",
+    "clear": "Cancella",
+    "clear_material_confirm": "Cancellare il materiale?",
+    "connect_ai_settings": "Collega AI nelle Impostazioni",
+    "create_another_version": "Crea un'altra versione",
+    "create_tool": "Crea {tool}",
+    "crumb_1": "1. Materiale",
+    "crumb_2": "2. Regolazione Rapida",
+    "crumb_3": "3. Crea Riquadri",
+    "crumb_4": "4. Consegna",
+    "deliver_print_pdf_word": "Stampa / PDF / Word",
+    "deliver_student_qr": "Link Studente / QR",
+    "deliver_teach_live": "Insegna dal Vivo",
+    "deliver_translate_pack": "Traduci Pacchetto",
+    "done": "Fatto",
+    "expand_reading_passage": "Espandi in brano di lettura",
+    "format_dialogue": "Dialogo / Copione",
+    "format_narrative": "Storia / Racconto",
+    "format_news": "Articolo di Giornale",
+    "format_poetry": "Poesia",
+    "format_standard": "Lettura Standard",
+    "grab_ai_hint": "L'AI non è ancora collegata — collega un provider AI per generare questo strumento, oppure prova Fluidità Matematica e Pacchetti Offline (senza AI).",
+    "grab_faq_desc": "Trasforma qualsiasi argomento in schede Q&A chiare, con audio e modalità di autoverifica.",
+    "grab_faq_hint": "Include audio karaoke Riproduci Tutto e modalità di richiamo Autoverifica.",
+    "grab_faq_placeholder": "Inserisci l'argomento o il concetto difficile su cui gli studenti fanno domande (es. Come funzionano i tre poteri dello Stato)...",
+    "grab_faq_title": "FAQ Rapide / Guida allo Studio",
+    "grab_frames_desc": "Crea inizi di frase e schemi di risposta guidata a partire da qualsiasi consegna.",
+    "grab_frames_hint": "Include la dettatura vocale su ogni traccia per gli studenti.",
+    "grab_frames_placeholder": "Inserisci la traccia di scrittura o l'argomento di discussione (es. Argomenta se gli zoo aiutano gli animali in pericolo)...",
+    "grab_frames_title": "Supporti alla Scrittura",
+    "grab_glossary_desc": "Parti da un elenco di parole o da un argomento — nessun testo richiesto.",
+    "grab_glossary_hint": "Suggerimento: puoi aggiungere in seguito una Lettura Adattata o un Quiz usando proprio queste parole.",
+    "grab_glossary_placeholder": "Incolla il tuo elenco di parole o l'argomento (es. fotosintesi, clorofilla, stomi, glucosio, ossigeno)...",
+    "grab_glossary_title": "Vocabolario / Glossario",
+    "grab_math_desc": "Accedi subito a prove CBM a tempo di calcolo rapido, pratica di precisione o Labirinto di Fluidità.",
+    "grab_math_hint": "Funziona al 100% offline — nessuna AI richiesta.",
+    "grab_math_title": "Fluidità Matematica e Labirinto",
+    "grab_plan_desc": "Prepara una traccia di lezione UDL direttamente da un argomento o obiettivo didattico.",
+    "grab_plan_hint": "Crea letture di supporto, vocabolario e verifiche direttamente da questo piano.",
+    "grab_plan_placeholder": "Argomento, obiettivo o standard (es. Frazioni classe 4ª — confronto di frazioni di riferimento, 45 min)...",
+    "grab_plan_title": "Piano di Lezione Rapido",
+    "grab_quiz_desc": "Genera una verifica formativa direttamente da un argomento o obiettivo di apprendimento.",
+    "grab_quiz_hint": "Genera subito le domande; poi puoi collegare una lettura o un elenco di vocaboli.",
+    "grab_quiz_placeholder": "Su cosa vuoi verificare gli studenti? (es. Addizionare frazioni con denominatori diversi — classe 5ª)...",
+    "grab_quiz_title": "Quiz / Verifica Rapida",
+    "grade_level": "Livello scolastico",
+    "grow_into_lesson": "Trasforma in Lezione Collegata →",
+    "hide_extra_options": "Nascondi opzioni extra",
+    "hide_text": "Nascondi testo",
+    "import_text": "Importa testo",
+    "importing": "Importazione…",
+    "include_citations": "Includi citazioni",
+    "included_in_pack": "✓ Incluso nel pacchetto",
+    "interests_placeholder": "es. calcio, Minecraft",
+    "jump_single_tool": "Vai a un singolo strumento →",
+    "length_detailed": "Dettagliato (~500 parole)",
+    "length_label": "Lunghezza",
+    "length_short": "Breve (~150 parole)",
+    "length_standard": "Standard (~250 parole)",
+    "loaded_sample": "Esempio caricato: {topic}.",
+    "min_read": "(~{minutes} min di lettura)",
+    "mode_full_pack": "Crea Pacchetto Completo",
+    "mode_one_at_a_time": "Uno alla volta",
+    "more_options_optional": "Altre opzioni (facoltative)",
+    "needs_ai": "Richiede AI",
+    "new_version_short": "+ Nuova",
+    "open_fluency_maze": "Apri Labirinto di Fluidità",
+    "open_math_fluency": "Apri Fluidità Matematica",
+    "open_offline_packets": "Apri Pacchetti Offline",
+    "open_offline_tools": "Apri strumenti offline →",
+    "output_language": "Lingua di output",
+    "pack_done": "Create {count} risorse collegate!",
+    "pack_failed_summary": "{count} riquadro/i non completato/i: {boxes}.",
+    "pack_partial": "Create {done} risorse; {failed} possono essere riprovate sotto.",
+    "packet_collect_qr_desc": "Aggiungi file di lavoro degli studenti o scansiona risultati QR sigillati privatamente sul tuo dispositivo.",
+    "packet_collect_qr_title": "Raccogli Risultati e Scansiona QR Sigillati",
+    "packet_maker_desc": "Apri il creatore dedicato di pacchetti offline (Suoni delle Parole, Labirinto di Lettura, file da portare a casa).",
+    "packet_maker_title": "Creatore di Pacchetti Autonomo (HTML)",
+    "packet_math_fluency_desc": "Prove a tempo di calcolo mentale, pratica di precisione senza limiti di tempo e Labirinto di Fluidità a schermo intero.",
+    "packet_math_fluency_title": "Fluidità Matematica e Prove CBM",
+    "packet_word_sounds_desc": "Crea pacchetti offline di fonetica e coppie minime per casa con audio preregistrato.",
+    "packet_word_sounds_title": "Pacchetto Suoni delle Parole / Fonetica",
+    "passage_topic_aria": "Argomento del brano",
+    "paste_heading": "Incolla o detta il tuo brano iniziale ({count} parole)",
+    "paste_placeholder": "Incolla qui la lettura, l'articolo, gli appunti o scrivi del testo...",
+    "preset_full_udl": "Lezione UDL Completa (5)",
+    "preset_reading_support": "Supporto Lettura (3)",
+    "preview_text": "Anteprima testo",
+    "print_share": "Stampa / Condividi",
+    "quick_presets": "Preset rapidi:",
+    "rail_add_box": "+ Aggiungi {box}",
+    "rail_back": "← Mappa della Lezione",
+    "rail_connect_ai": "Collega AI",
+    "rail_full_workspace": "Area di Lavoro Completa",
+    "rail_more": "+ Altro ▾",
+    "rail_nav_aria": "Navigazione Mappa della Lezione",
+    "reading_file": "Lettura del file…",
+    "reading_format": "Formato di lettura",
+    "retry_failed": "Riprova non riusciti",
+    "role_family": "Famiglia",
+    "role_independent": "Studio Autonomo",
+    "role_teacher": "Flusso Semplice",
+    "seed_ready": "Base per strumento rapido pronta",
+    "source_paste": "Incolla o Scrivi",
+    "source_upload": "Carica PDF / Doc",
+    "source_url": "URL Web",
+    "source_write_ai": "Scrivi con AI",
+    "start_connected_flow": "Avvia flusso collegato →",
+    "start_here_prompt": "Inizia da qui — scegli il percorso più adatto a ciò che hai adesso:",
+    "start_new": "Nuovo inizio",
+    "status_building_resource": "Creazione della tua risorsa…",
+    "status_reading_file": "Lettura del file o della pagina web…",
+    "status_writing_passage": "Scrittura del brano iniziale…",
+    "step3_ai_hint": "Collega un provider AI per creare letture adattate, vocabolario e verifiche — oppure esplora subito i Pacchetti Offline e Fluidità Matematica senza AI.",
+    "student_interests": "Interessi degli studenti",
+    "tone_academic": "Accademico",
+    "tone_engaging": "Coinvolgente",
+    "tone_informative": "Informativo",
+    "tone_label": "Tono",
+    "tone_narrative": "Storia / Narrativo",
+    "try_asking": "Prova a chiedere:",
+    "try_example": "Prova un esempio",
+    "try_sample_label": "Oppure prova un esempio:",
+    "upload_hint": "Carica un PDF, un documento Word (.docx), un file di testo o la foto di una pagina.",
+    "use_this_material": "Usa questo materiale →",
+    "view_latest": "Vedi più recenti ({count})",
+    "view_resource": "Apri risorsa →",
+    "words_ready": "{count} parole pronte",
+    "working": "Elaborazione…",
+    "write_ai_placeholder": "Su quale argomento dovrebbe scrivere un brano l'AI? (es. Come le api impollinano i fiori)",
+    "write_passage": "Scrivi brano",
+    "writing_passage": "Scrittura del brano…",
+    "yes": "Sì"
   },
   "submission_inbox": {
     "student_drawing": "Disegno dello studente",
@@ -43921,5 +44234,42 @@
     "highlights_and_notes": "Evidenziazioni e note ({count})",
     "drawing_attached": "[Disegno dello studente allegato]",
     "voice_note_attached": "[Nota vocale allegata]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "in {count} spazio di lavoro salvato",
+      "across_saved_workspace_other": "in {count} spazi di lavoro salvati",
+      "remediation_count_one": "{count} correzione",
+      "remediation_count_other": "{count} correzioni"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "contesto",
+      "related": "correlati",
+      "tour_visited": "{visited} / {total} visitati"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "Scegli una fonte prima di continuare.",
+    "filter_options": "Filtra opzioni",
+    "filter_options_ph": "Trova opzione…",
+    "invalid_value": "Inserisci un valore valido.",
+    "multiline_hint": "Ctrl/Cmd + Invio per inviare",
+    "select_one_badge": "Seleziona una voce",
+    "selected_badge": "✓ Selezionato"
+  },
+  "schoolrewards": {
+    "path_join": "Unisciti a un Negozio esistente",
+    "path_practice": "Prova la demo",
+    "path_setup": "Configura il Negozio scolastico"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "Le indicazioni dell'IA non erano disponibili, quindi AlloFlow ha preparato tre spunti modificabili.",
+    "applied_and_prefilled": "Impostato {fields}. Il codice dello standard è precompilato nelle Impostazioni universali.",
+    "code_prefilled": "Codice {code} precompilato nelle Impostazioni universali — verificalo prima dell'uso.",
+    "draw_failed": "Impossibile estrarre uno standard.",
+    "lookup_failed": "Impossibile trovare un codice di standard per questa richiesta.",
+    "no_standards_loaded": "Nessuno standard caricato da cui estrarre."
   }
 }

@@ -8991,7 +8991,11 @@
     "allow_student_byok_ai_adults_desc": "QR 碼與課堂信箱連結預設為關閉 AI。Google Gemini API 條款要求使用者年滿 18 歲，其他供應商對未成年人亦各有規範，因此 AlloFlow 僅限成人教育與大學課程使用此功能。學生須驗證僅限本次工作階段的金鑰；您的 API 金鑰絕不會被分享。",
     "student_byok_adults_confirmed": "我確認使用此專案的所有學生皆已年滿 18 歲",
     "student_byok_adults_confirmed_desc": "必填。勾選此項之前，學生連結會維持關閉 AI。",
-    "permissions_paused_hint": "所有學生「探險模式」控制項目皆已鎖定。之後解鎖時會保留您原本的個別設定。"
+    "permissions_paused_hint": "所有學生「探險模式」控制項目皆已鎖定。之後解鎖時會保留您原本的個別設定。",
+    "ui": {
+      "principal_evaluation_setup_desc": "開啟提供三條路徑的評鑑員設定中心：本機私密作業、校長管理的 Drive 分享輔助工具或學區入口網站。私密路徑僅限此裝置（任何使用此裝置的人皆可開啟），且不屬於官方人事紀錄；如需共享與經過驗證的紀錄，請連結您的學區入口網站。在您主動使用學區核准的分享路徑之前，不會上傳任何內容。",
+      "school_rewards_desc": "由學校擁有的獎勵帳本，提供教職員表揚、寄送私密餘額電子郵件至受管理的學生信箱、獎品預覽以及鎖定的三學期制結帳兌換。此試辦專案與 AlloHaven XP 各自獨立，日後無須更改此啟動器即可指向學區自建部署。"
+    }
   },
   "ai_backend": {
     "title": "AI 後端設定",
@@ -9706,7 +9710,8 @@
     "status_translating_part": "正在翻譯第 {current} 部分 / 共 {total} 部分...",
     "status_resuming": "正在恢復翻譯 ({done}/{total})…",
     "status_no_ai_custom": "沒有內建的 {lang} 語言套件，且尚未設定 AI 翻譯。",
-    "status_pack_unreachable": "目前無法下載 {lang} 語言套件（網路或學校篩選器封鎖了語言伺服器）。請檢查連線後再試一次。"
+    "status_pack_unreachable": "目前無法下載 {lang} 語言套件（網路或學校篩選器封鎖了語言伺服器）。請檢查連線後再試一次。",
+    "ai_translation_note": "介面由 AI 翻譯；部分畫面仍為英文。"
   },
   "languages": {
     "english": "英語",
@@ -11669,7 +11674,8 @@
     "stop_saving_audio": "停止儲存音訊",
     "stop_saving_tts": "停止儲存 TTS",
     "udl_goal_desc": "釐清語言與符號。FAQ 有助於預先釐清常見迷思概念，並提供快速查閱。",
-    "udl_goal_label": "UDL 目標："
+    "udl_goal_label": "UDL 目標：",
+    "play_all": "全部播放"
   },
   "visual_director": {
     "multi_panel": "多面板({{count}} 個面板)",
@@ -13309,7 +13315,10 @@
       "undo": "復原所有詞語的圖片變更",
       "undo_done": "已還原 {count} 張圖片。",
       "undo_partial": "已還原 {count} 張圖片。有 {kept} 張在批次操作後已修改，因此予以保留。"
-    }
+    },
+    "image_size_px": "{px} 像素",
+    "worksheet_language": "學習單語言",
+    "worksheet_no_words": "沒有可用於學習單的詞彙。"
   },
   "lesson_plan": {
     "toast_drafting_plan": "正在起草教案...",
@@ -13742,7 +13751,13 @@
     "verification_needs_review": "需要教師審閱",
     "verification_review_notice": "本題需要教師審閱。自動檢查無法確認此題目與答案。用於評量前，請先核對題目、解答與解題步驟。",
     "verification_teacher_acknowledge": "我已審閱此題目與答案",
-    "verification_teacher_reviewed": "教師已審閱（未經程式驗算）"
+    "verification_teacher_reviewed": "教師已審閱（未經程式驗算）",
+    "suggest_add_more_problems": "新增更多題目",
+    "suggest_add_word_problems": "新增應用題",
+    "suggest_change_theme": "更換主題",
+    "suggest_make_easier": "降低難度",
+    "suggest_make_harder": "提高難度",
+    "suggest_simplify_steps": "簡化步驟"
   },
   "quiz": {
     "live_student": {
@@ -14371,7 +14386,10 @@
       "type_to_enable_submit": "輸入作答以啟用提交"
     },
     "student_view_help": "回答下方題目。提交前你可以檢視自己的作答。",
-    "student_view_title": "你的評量"
+    "student_view_title": "你的評量",
+    "ui": {
+      "explain_highlight": "解釋 "
+    }
   },
   "timeline": {
     "title": "順序構建器",
@@ -15088,7 +15106,12 @@
       "panel_guide": "選擇兩位人物來比較視角、同時向兩人提問，並探索他們觀點的分歧之處。",
       "single_guide": "選擇一位人物來探索其觀點並繼續追問。"
     },
-    "sidebar_mode_label": "訪談回應模式"
+    "sidebar_mode_label": "訪談回應模式",
+    "safety_notice_crisis_text": "傳送 HOME 至 741741",
+    "safety_notice_intro": "此提示中偵測到與自傷相關的敏感措辭。如果您或您認識的人需要立即支援，請致電或傳送簡訊至",
+    "safety_notice_lifeline": "（自殺防治與危機協助專線），傳送簡訊",
+    "safety_notice_or_call": "（危機簡訊專線），或致電",
+    "safety_notice_title": "安全支援提醒："
   },
   "immersive": {
     "title": "沉浸式選項",
@@ -16551,7 +16574,41 @@
       "your_decision": "你的決定："
     },
     "storm_budget_paused_body": "本次執行已達到速率限制等待預算上限（處理流程設定）。確定性修復與稽核結果已保留，最近一次已驗證版本完好無損；繼續執行將使用全新預算。",
-    "storm_budget_paused_toast": "AI 修復已暫停：本次執行達到速率限制等待預算上限。你最近一次已驗證的版本已保留；選擇「繼續 AI 修復」可用新預算繼續，或在「處理流程設定」中調高預算。"
+    "storm_budget_paused_toast": "AI 修復已暫停：本次執行達到速率限制等待預算上限。你最近一次已驗證的版本已保留；選擇「繼續 AI 修復」可用新預算繼續，或在「處理流程設定」中調高預算。",
+    "reader_bar": {
+      "controls_aria": "閱讀控制列",
+      "font": "字型",
+      "font_dyslexia": "閱讀障礙友善",
+      "font_family_aria": "字型系列",
+      "font_mono": "等寬字型",
+      "font_original": "原始字型",
+      "font_sans": "無襯線體",
+      "font_serif": "襯線體",
+      "letter": "字距",
+      "letter_aria": "字元間距",
+      "line": "行距",
+      "line_aria": "行間距",
+      "read_aloud": "朗讀",
+      "reading_ruler": "閱讀尺規",
+      "reset": "重設",
+      "size": "字級",
+      "size_aria": "文字大小",
+      "speed": "語速",
+      "speed_aria": "朗讀速度",
+      "stop": "停止",
+      "theme": "主題",
+      "theme_aria": "閱讀主題",
+      "theme_blue": "藍色",
+      "theme_dark": "深色",
+      "theme_default": "預設",
+      "theme_easy_read": "易讀模式",
+      "theme_green": "綠色",
+      "theme_high_contrast": "高對比",
+      "theme_rose": "玫瑰粉",
+      "theme_sepia": "復古米黃",
+      "theme_warm": "暖色調",
+      "tools_toggle": "閱讀工具"
+    }
   },
   "groups": {
     "title": "差異化分組",
@@ -16622,7 +16679,10 @@
     "move_later_aria": "將 {title} 往後移",
     "reorder_aria": "重新排序 {title}",
     "resource_count": "（{count} 項）",
-    "untitled_resource": "資源"
+    "untitled_resource": "資源",
+    "moved_earlier": "已提前",
+    "moved_later": "已延後",
+    "resource_default": "資源"
   },
   "roster": {
     "title": "班級花名冊密鑰",
@@ -17520,7 +17580,11 @@
   },
   "pictionary": {
     "open_aria": "打開概念你畫我猜",
-    "button": "🎨 你畫我猜"
+    "button": "🎨 你畫我猜",
+    "ui": {
+      "you_are_drawer": "你是繪畫者",
+      "you_are_guesser": "你是猜題者"
+    }
   },
   "stem_lab": {
     "save_to_resources": "儲存到資源",
@@ -18125,7 +18189,16 @@
     "revert_button": "復原上次套用",
     "toast_ai_cancelled": "已取消 AI 編輯；未對文件套用任何變更。",
     "toast_reverted": "已還原至上次套用前的狀態。",
-    "token_scroll_title": "點選以捲動至差異檢視中的此詞元"
+    "token_scroll_title": "點選以捲動至差異檢視中的此詞元",
+    "added": "已新增",
+    "ocr_both_removed": "Tesseract 與 Vision 均在原文中辨識到此內容——可能是不慎遺漏的。點擊即可還原。",
+    "ocr_both_restored": "已還原。兩個 OCR 引擎均辨識到此內容——可能是不慎遺漏的。點擊即可維持移除。",
+    "ocr_single_removed": "僅 {source} 辨識到此內容——可能是 OCR 誤判，請確認。點擊即可還原。",
+    "ocr_single_restored": "已還原。僅 {source} 辨識到此內容——可能是 OCR 誤判。點擊即可維持移除。",
+    "removed": "已移除",
+    "removed_click_restore": "已從原文移除——點擊還原",
+    "restored_click_remove": "已還原——點擊維持移除",
+    "unchanged": "未變更"
   },
   "notes_feedback": {
     "title": "對你筆記的回饋",
@@ -18384,7 +18457,8 @@
       "symbol_studio": "：符號工作室",
       "video_studio": "：影音工作室",
       "whiteboard": "：白板"
-    }
+    },
+    "behavior_lens_practice_btn": "學習與練習（免設定 · 範例資料）"
   },
   "research": {
     "construct": "構念",
@@ -19888,7 +19962,15 @@
     "all_languages": "所有語言",
     "filter_by_language_aria": "依語言篩選資源",
     "multilingual": "多語言",
-    "browse_community_catalog": "社群資源目錄"
+    "browse_community_catalog": "社群資源目錄",
+    "rti_csv_downloaded": "已下載用於 RTI 進度監測的 CSV 檔案",
+    "sel_station_removed": "已移除 SEL 學習站",
+    "share_preserved_unsupported": "此資源包包含保留原文的閱讀來源。社群分享尚未支援此類內容。請使用學生資源包或文件匯出。",
+    "share_supplemental_no_primary": "此資源包包含補充改編文本，但沒有指定主要文本。請確認讀者會另外取得主要文本。",
+    "share_unauthorized_primary": "一篇改編文本在未經教師明確替代決定的情況下被標記為主要文本。發佈前請檢視其角色。",
+    "share_unspecified_no_primary": "此資源包包含一篇未設定教學角色的改編文本，且沒有指定主要文本。發佈前請檢視兩者關係。",
+    "station_removed": "已移除學習站",
+    "submit_form_open_failed": "無法開啟提交表單：{error}"
   },
   "mastery": {
     "start_check": "精熟度檢查",
@@ -20713,7 +20795,24 @@
     "audio_language_stale": "有 {count} 段錄音被略過，因為它們儲存的語言和卡片不再相符。請更新音訊以納入它們。",
     "audio_language_stale_one": "有 1 段錄音被略過，因為它儲存的語言和卡片不再相符。請更新音訊以納入它。",
     "translation_skipped": "有 {count} 張卡片因為缺少翻譯而被略過。",
-    "translation_skipped_one": "有 1 張卡片因為缺少翻譯而被略過。"
+    "translation_skipped_one": "有 1 張卡片因為缺少翻譯而被略過。",
+    "black_and_white": "黑白",
+    "field_context": "文中語境",
+    "field_definitions": "釋義",
+    "field_etymology": "字根與詞源",
+    "field_example": "例句",
+    "field_images": "圖片",
+    "field_pronunciation": "發音與詞性",
+    "field_translations": "翻譯",
+    "show_on_cards": "在卡片上顯示",
+    "study_filter_all": "全部",
+    "study_flip": "翻面",
+    "study_flip_all": "全部翻面",
+    "study_hide_backs": "隱藏背面",
+    "study_known": "已掌握",
+    "study_needs_practice": "需要練習",
+    "study_shuffle": "隨機洗牌",
+    "study_summary": "顯示 {visible} / {total} · 已掌握：{known} · 需要練習：{practice}"
   },
   "standards": {
     "target_standard": "目標標準",
@@ -20779,7 +20878,8 @@
     "grade_aria": "年級程度",
     "results_count": "找到 {count} 條標準",
     "searching": "正在搜尋課綱標準…",
-    "mode_label": "選擇模式"
+    "mode_label": "選擇模式",
+    "toast_added_to_list": "已將 {code} 新增至清單"
   },
   "about": {
     "title": "關於 AlloFlow",
@@ -25967,7 +26067,8 @@
     "end_probe_title": "提前結束檢測？",
     "end_probe_message": "目前的檢測進度將會遺失。",
     "continue_probe": "繼續檢測",
-    "end_probe": "結束檢測"
+    "end_probe": "結束檢測",
+    "app_sound_muted": "應用程式音效已靜音。請取消靜音以聆聽錄音。"
   },
   "escape_room": {
     "save_config": "儲存配置",
@@ -31038,7 +31139,28 @@
     "zoom_in": "放大",
     "zoom_in_2": "放大",
     "zoom_out": "縮小",
-    "zoom_out_2": "縮小"
+    "zoom_out_2": "縮小",
+    "ui": {
+      "align_left": "靠左對齊",
+      "align_right": "靠右對齊",
+      "auditing": "審查中...",
+      "bottom_left": "左下角",
+      "bottom_right": "右下角",
+      "cross_reference_one": "{count} 處交叉參照",
+      "cross_reference_other": "{count} 處交叉參照",
+      "event_count_one": "{count} 個事件",
+      "event_count_other": "{count} 個事件",
+      "font_size_px": "{v1} 像素",
+      "h5p_cloze_reading": "克漏字閱讀",
+      "h5p_quiz": "測驗",
+      "h5p_study_cards": "學習卡片",
+      "h5p_study_notes": "學習筆記",
+      "idle": "閒置",
+      "letter_spacing_em": "{v1} em 字元間距",
+      "line_spacing_value": "{v1} 倍行高",
+      "running": "執行中...",
+      "widow_orphan": "孤行/寡行控制"
+    }
   },
   "math_fluency": {
     "sr_aloud_title": "大聲讀出方格",
@@ -33896,7 +34018,8 @@
     "title_self_contained": "獨立式回家作業",
     "uploading_to_mailbox": "正在上傳至你的收件匣…",
     "showing_assignments_count": "顯示 {shown} / {total} 項作業",
-    "survey_question_count": "{count}/12 題"
+    "survey_question_count": "{count}/12 題",
+    "optional_badge": "選填"
   },
   "agent": {
     "where_found": "找到了——正在螢幕上醒目標示「",
@@ -37287,7 +37410,8 @@
     "walkthrough_copilot_desc": "將入班走察的簡記筆記轉化為由你撰寫並核准的實證教練回饋——每項論述皆引用你自己的筆記，並附帶練習情境幫助建立習慣。僅供形成性教練回饋，絕不對任何人評分。",
     "walkthrough_copilot_title": "走察輔助助手",
     "walkthrough_desc": "以成長為導向的課堂觀察，對照 UDL 3.0 觀察指標紀錄——產出教師回饋卡、全校熱區圖、趨勢分析，以及供研究使用的評分者間一致性檢核。",
-    "walkthrough_title": "UDL 入班觀察"
+    "walkthrough_title": "UDL 入班觀察",
+    "opens_in_new_tab": "在新分頁中開啟 ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "無障礙預檢功能無法使用。",
   "catalog_accessibility_verification_state_is_missing": "驗證回應中缺少無障礙驗證狀態。",
@@ -43908,7 +44032,196 @@
     "sub_independent": "跟著簡單步驟調整閱讀教材、學習詞彙或自我測驗。",
     "sub_teacher": "依序操作清楚的方塊、快速取用單一工具，或讓 AlloBot 為您安排課程地圖。",
     "switch_full": "切換至完整工作區",
-    "title": "課程地圖"
+    "title": "課程地圖",
+    "active_path": "✓ 目前路徑",
+    "add": "新增",
+    "add_to_pack": "+ 加入資源包",
+    "article_url_aria": "文章網址",
+    "badge_grab_go": "即取即用",
+    "badge_next": "下一步 →",
+    "badge_offline_ready": "支援離線",
+    "badge_ready": "✓ 就緒",
+    "badge_recommended": "推薦",
+    "badge_suggested": "建議",
+    "bot_dismiss_plan": "關閉建議計畫",
+    "bot_grade_label": "年級：{grade}",
+    "bot_interest_label": "興趣：{interest}",
+    "bot_language_label": "語言：{language}",
+    "bot_path_grab": "快速單項工具",
+    "bot_path_label": "路徑：{path}",
+    "bot_path_lesson": "連結課程",
+    "bot_path_packets": "離線學習包",
+    "bot_plan_heading": "AlloBot 建議計畫 — 執行前請檢視並調整",
+    "bot_toggle_boxes_hint": "選擇要包含的模組（點選任何模組即可在建立前調整）：",
+    "bot_topic_label": "主題：{topic}",
+    "box_family_adventure_desc": "將主題轉化為可自行選擇走向的互動學習故事。",
+    "box_family_adventure_title": "互動故事",
+    "box_family_glossary_desc": "以淺顯方式說明關鍵詞彙，並可選擇搭配家庭語言翻譯。",
+    "box_family_glossary_title": "詞彙表與圖示",
+    "box_family_quiz_desc": "適合親子一起討論的溫和理解小題。",
+    "box_family_quiz_title": "快速小測",
+    "box_family_simplified_desc": "將閱讀文章調整至舒適程度，並附朗讀輔助。",
+    "box_family_simplified_title": "輕鬆閱讀",
+    "box_ind_faq_desc": "核心問答卡，附自測回憶模式。",
+    "box_ind_frames_desc": "結構化寫作與反思引導，支援語音聽寫。",
+    "box_ind_frames_title": "學習引導",
+    "box_ind_glossary_desc": "重要術語附清晰定義與翻譯。",
+    "box_ind_glossary_title": "關鍵語彙",
+    "box_ind_quiz_desc": "檢測理解程度，並提供依據原文的即時解說。",
+    "box_ind_quiz_title": "自我檢測小測驗",
+    "box_ind_simplified_desc": "依您程度微調的清晰版本，附朗讀與學習工具。",
+    "box_teacher_faq_desc": "透過可點擊問答卡與自測模式預先釐清迷思概念。",
+    "box_teacher_faq_title": "快速常見問答",
+    "box_teacher_frames_desc": "句型支架與結構化作答提示，支援語音輸入。",
+    "box_teacher_glossary_desc": "第二層與第三層語彙卡，附圖示與家庭語言支援。",
+    "box_teacher_glossary_title": "語彙與視覺圖卡",
+    "box_teacher_plan_desc": "符合 UDL 原則的教學流程，可直接授課或列印。",
+    "box_teacher_plan_title": "教案計畫",
+    "box_teacher_quiz_desc": "形成性評量題、自信度檢核與依據原文的詳解。",
+    "box_teacher_quiz_title": "理解檢核",
+    "box_teacher_simplified_desc": "分級閱讀文章，附卡拉 OK 同步朗讀、音節拆分與雙語支援。",
+    "box_teacher_simplified_title": "調整版閱讀",
+    "boxes_ready_progress": "已完成 {built}/{total} 個模組 — 開啟任一綠色模組或建立下一步。",
+    "build_mode_aria": "建立模式",
+    "build_selected": "建立已選的 {count} 項",
+    "building": "建立中…",
+    "building_progress": "建立中 ({done}/{total})…",
+    "built_count_label": "已建立 ({count})：",
+    "cancel": "取消",
+    "change_material": "更換教材",
+    "choose_file": "選擇檔案",
+    "clear": "清除",
+    "clear_material_confirm": "清除教材？",
+    "connect_ai_settings": "在設定中連結 AI",
+    "create_another_version": "建立另一個版本",
+    "create_tool": "建立{tool}",
+    "crumb_1": "1. 教材",
+    "crumb_2": "2. 快速微調",
+    "crumb_3": "3. 建立模組",
+    "crumb_4": "4. 派送分享",
+    "deliver_print_pdf_word": "列印 / PDF / Word",
+    "deliver_student_qr": "學生連結 / QR 碼",
+    "deliver_teach_live": "即時授課",
+    "deliver_translate_pack": "翻譯資源包",
+    "done": "完成",
+    "expand_reading_passage": "擴展為閱讀短文",
+    "format_dialogue": "對話 / 劇本",
+    "format_narrative": "故事 / 敘事",
+    "format_news": "新聞報導",
+    "format_poetry": "詩歌",
+    "format_standard": "標準閱讀",
+    "grab_ai_hint": "尚未連結 AI — 請連結 AI 服務提供者以產生此工具，或先試用數學流暢度與離線學習包（無需 AI）。",
+    "grab_faq_desc": "將任何主題轉成清晰、可朗讀的問答卡，並附自測模式。",
+    "grab_faq_hint": "包含全部播放同步音訊與自測回憶模式。",
+    "grab_faq_placeholder": "輸入學生常問的主題或難懂概念（例如：政府三權分立如何運作）...",
+    "grab_faq_title": "快速問答 / 學習指南",
+    "grab_frames_desc": "從任意題目建立句型開頭與結構化作答支架。",
+    "grab_frames_hint": "每個支架皆提供學習者語音聽寫功能。",
+    "grab_frames_placeholder": "輸入寫作題目或討論主題（例如：論述動物園是否有助於保育瀕危動物）...",
+    "grab_frames_title": "寫作鷹架",
+    "grab_glossary_desc": "從詞彙清單或主題直接開始 — 不需要文章。",
+    "grab_glossary_hint": "小提示：之後可用這些詞彙繼續新增調整版閱讀或測驗。",
+    "grab_glossary_placeholder": "貼上詞彙清單或主題（例如：光合作用、葉綠素、氣孔、葡萄糖、氧氣）...",
+    "grab_glossary_title": "語彙 / 詞彙表",
+    "grab_math_desc": "直接進入計時 CBM 數學心算測驗、正確率練習或流暢度迷宮。",
+    "grab_math_hint": "100% 離線運作 — 不需要 AI。",
+    "grab_math_title": "數學流暢度與迷宮",
+    "grab_plan_desc": "直接由主題或課綱起草 UDL 教案大綱。",
+    "grab_plan_hint": "之後可直接從此計畫延伸建立閱讀文章、語彙與評量。",
+    "grab_plan_placeholder": "主題、目標或課綱（例如：四年級分數 — 比較基準分數，45 分鐘）...",
+    "grab_plan_title": "快速教案",
+    "grab_quiz_desc": "直接由主題或學習目標產生形成性檢核。",
+    "grab_quiz_hint": "立即產生題目；接著可連結閱讀文章或語彙表。",
+    "grab_quiz_placeholder": "要檢核學生哪些內容？（例如：異分母分數加法 — 五年級）...",
+    "grab_quiz_title": "快速測驗 / 檢核",
+    "grade_level": "年級程度",
+    "grow_into_lesson": "擴展為連結課程 →",
+    "hide_extra_options": "隱藏進階選項",
+    "hide_text": "隱藏文字",
+    "import_text": "匯入文字",
+    "importing": "匯入中…",
+    "include_citations": "包含引用來源",
+    "included_in_pack": "✓ 已加入資源包",
+    "interests_placeholder": "例如：足球、Minecraft",
+    "jump_single_tool": "直接開啟單項工具 →",
+    "length_detailed": "詳細（約 500 字）",
+    "length_label": "篇幅",
+    "length_short": "簡短（約 150 字）",
+    "length_standard": "標準（約 250 字）",
+    "loaded_sample": "已載入範例：{topic}。",
+    "min_read": "（約 {minutes} 分鐘閱讀）",
+    "mode_full_pack": "建立完整資源包",
+    "mode_one_at_a_time": "逐一建立",
+    "more_options_optional": "更多選項（選填）",
+    "needs_ai": "需要 AI",
+    "new_version_short": "+ 新增",
+    "open_fluency_maze": "開啟流暢度迷宮",
+    "open_math_fluency": "開啟數學流暢度",
+    "open_offline_packets": "開啟離線學習包",
+    "open_offline_tools": "開啟離線工具 →",
+    "output_language": "輸出語言",
+    "pack_done": "已建立 {count} 項連結資源！",
+    "pack_failed_summary": "有 {count} 個模組未完成：{boxes}。",
+    "pack_partial": "已建立 {done} 項資源；{failed} 項可在下方重試。",
+    "packet_collect_qr_desc": "在您的裝置上私密彙整學生作業檔案或掃描加密 QR 結果。",
+    "packet_collect_qr_title": "收集結果與掃描加密 QR",
+    "packet_maker_desc": "開啟專用離線學習包製作工具（單字發音、閱讀迷宮、家庭作業檔案）。",
+    "packet_maker_title": "獨立學習包製作器 (HTML)",
+    "packet_math_fluency_desc": "全螢幕檢視計時數學心算測驗、不計時正確率練習與流暢度迷宮。",
+    "packet_math_fluency_title": "數學流暢度與 CBM 測驗",
+    "packet_word_sounds_desc": "建立內含預錄音訊的離線自然發音與最小對比詞回家練習包。",
+    "packet_word_sounds_title": "單字發音 / 自然發音包",
+    "passage_topic_aria": "短文主題",
+    "paste_heading": "貼上或語音輸入起始短文（{count} 詞）",
+    "paste_placeholder": "在此貼上閱讀文章、新聞、筆記或直接輸入文字...",
+    "preset_full_udl": "完整 UDL 課程 (5)",
+    "preset_reading_support": "閱讀支援 (3)",
+    "preview_text": "預覽文字",
+    "print_share": "列印 / 分享",
+    "quick_presets": "快速範本：",
+    "rail_add_box": "+ 新增{box}",
+    "rail_back": "← 課程地圖",
+    "rail_connect_ai": "連結 AI",
+    "rail_full_workspace": "完整工作區",
+    "rail_more": "+ 更多 ▾",
+    "rail_nav_aria": "課程地圖導覽",
+    "reading_file": "正在讀取您的檔案…",
+    "reading_format": "閱讀文體",
+    "retry_failed": "重試失敗項目",
+    "role_family": "家庭",
+    "role_independent": "自主學習",
+    "role_teacher": "簡易流程",
+    "seed_ready": "快速工具初始內容已就緒",
+    "source_paste": "貼上或輸入",
+    "source_upload": "上傳 PDF / 文件",
+    "source_url": "網頁網址",
+    "source_write_ai": "用 AI 撰寫",
+    "start_connected_flow": "開始連結流程 →",
+    "start_here_prompt": "從這裡開始 — 選擇最符合您現有教材的路徑：",
+    "start_new": "重新開始",
+    "status_building_resource": "正在建立您的資源…",
+    "status_reading_file": "正在讀取您的檔案或網頁…",
+    "status_writing_passage": "正在撰寫您的起始短文…",
+    "step3_ai_hint": "連結 AI 服務提供者以建立調整版閱讀、語彙與評量 — 或立即探索無需 AI 的離線學習包與數學流暢度。",
+    "student_interests": "學生興趣",
+    "tone_academic": "學術型",
+    "tone_engaging": "生動有趣",
+    "tone_informative": "資訊說明型",
+    "tone_label": "語氣",
+    "tone_narrative": "故事 / 敘事",
+    "try_asking": "試著這樣問：",
+    "try_example": "試用範例",
+    "try_sample_label": "或者試用範例：",
+    "upload_hint": "上傳 PDF、Word 文件 (.docx)、文字檔或書頁照片。",
+    "use_this_material": "使用此教材 →",
+    "view_latest": "檢視最新 ({count})",
+    "view_resource": "檢視資源 →",
+    "words_ready": "已就緒 {count} 詞",
+    "working": "處理中…",
+    "write_ai_placeholder": "希望 AI 撰寫什麼主題的短文？（例如：蜜蜂如何替花朵授粉）",
+    "write_passage": "撰寫短文",
+    "writing_passage": "正在撰寫短文…",
+    "yes": "是"
   },
   "submission_inbox": {
     "student_drawing": "學生繪圖",
@@ -43922,5 +44235,42 @@
     "highlights_and_notes": "重點標記與筆記（{count}）",
     "drawing_attached": "[已附加學生繪圖]",
     "voice_note_attached": "[已附加語音備忘]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "涵蓋 {count} 個已儲存的工作區",
+      "across_saved_workspace_other": "涵蓋 {count} 個已儲存的工作區",
+      "remediation_count_one": "{count} 項修復",
+      "remediation_count_other": "{count} 項修復"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "語境",
+      "related": "相關",
+      "tour_visited": "已瀏覽 {visited} / {total}"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "繼續前請選擇一個來源。",
+    "filter_options": "篩選選項",
+    "filter_options_ph": "尋找選項…",
+    "invalid_value": "請輸入有效的值。",
+    "multiline_hint": "按 Ctrl/Cmd + Enter 提交",
+    "select_one_badge": "選擇一項",
+    "selected_badge": "✓ 已選擇"
+  },
+  "schoolrewards": {
+    "path_join": "加入現有商店",
+    "path_practice": "試用示範",
+    "path_setup": "設定學校商店"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "AI 指示暫時無法使用，因此 AlloFlow 準備了三個可編輯的起始方案。",
+    "applied_and_prefilled": "已設定 {fields}。標準代碼已預先填入通用設定。",
+    "code_prefilled": "代碼 {code} 已預先填入通用設定——使用前請先確認。",
+    "draw_failed": "無法抽取課程標準。",
+    "lookup_failed": "無法查詢該項目的標準代碼。",
+    "no_standards_loaded": "尚未載入可供抽取的課程標準。"
   }
 }

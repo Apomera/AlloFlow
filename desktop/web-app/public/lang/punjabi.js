@@ -8996,7 +8996,8 @@
     "end_probe_title": "ਜਾਂਚ ਸਮੇਂ ਤੋਂ ਪਹਿਲਾਂ ਖ਼ਤਮ ਕਰੀਏ?",
     "end_probe_message": "ਮੌਜੂਦਾ ਜਾਂਚ ਦੀ ਪ੍ਰਗਤੀ ਗੁਆਚ ਜਾਵੇਗੀ।",
     "continue_probe": "ਜਾਂਚ ਜਾਰੀ ਰੱਖੋ",
-    "end_probe": "ਜਾਂਚ ਖ਼ਤਮ ਕਰੋ"
+    "end_probe": "ਜਾਂਚ ਖ਼ਤਮ ਕਰੋ",
+    "app_sound_muted": "ਐਪ ਦੀ ਆਵਾਜ਼ ਬੰਦ ਹੈ। ਰਿਕਾਰਡਿੰਗਾਂ ਸੁਣਨ ਲਈ ਆਵਾਜ਼ ਚਾਲੂ ਕਰੋ।"
   },
   "common": {
     "audio_device_voice_no_file": "ਡਿਵਾਈਸ ਦੀ ਆਵਾਜ਼ ਉੱਚੀ ਪੜ੍ਹਦੀ ਹੈ, ਪਰ ਇਸਨੂੰ ਫ਼ਾਈਲ ਵਜੋਂ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ। ਆਡੀਓ ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ ਬਿਆਨਕਾਰ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਕਲਾਊਡ ਆਵਾਜ਼ ਜਾਂ ਸਥਾਨਕ ਆਵਾਜ਼ ਚੁਣੋ।",
@@ -11391,7 +11392,15 @@
     "all_languages": "ਸਾਰੀਆਂ ਭਾਸ਼ਾਵਾਂ",
     "filter_by_language_aria": "ਭਾਸ਼ਾ ਅਨੁਸਾਰ ਸਰੋਤ ਫ਼ਿਲਟਰ ਕਰੋ",
     "multilingual": "ਬਹੁ-ਭਾਸ਼ੀ",
-    "browse_community_catalog": "ਕਮਿਊਨਿਟੀ ਕੈਟਾਲਾਗ"
+    "browse_community_catalog": "ਕਮਿਊਨਿਟੀ ਕੈਟਾਲਾਗ",
+    "rti_csv_downloaded": "RTI ਪ੍ਰਗਤੀ ਨਿਗਰਾਨੀ ਲਈ CSV ਡਾਊਨਲੋਡ ਕੀਤਾ ਗਿਆ",
+    "sel_station_removed": "SEL ਸਟੇਸ਼ਨ ਹਟਾਇਆ ਗਿਆ",
+    "share_preserved_unsupported": "ਇਸ ਪੈਕ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਕੀਤੇ ਪੜ੍ਹਨ ਵਾਲੇ ਸਰੋਤ ਸ਼ਾਮਲ ਹਨ। ਕਮਿਊਨਿਟੀ ਸਾਂਝਾਕਰਨ ਅਜੇ ਇਹਨਾਂ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਕਰਦਾ। ਵਿਦਿਆਰਥੀ ਸਰੋਤ ਪੈਕ ਜਾਂ ਦਸਤਾਵੇਜ਼ ਨਿਰਯਾਤ ਦੀ ਵਰਤੋਂ ਕਰੋ।",
+    "share_supplemental_no_primary": "ਇਸ ਪੈਕ ਵਿੱਚ ਇੱਕ ਸਹਾਇਕ ਅਨੁਕੂਲਿਤ ਪਾਠ ਸ਼ਾਮਲ ਹੈ ਪਰ ਕੋਈ ਨਿਰਧਾਰਤ ਮੁੱਖ ਪਾਠ ਨਹੀਂ ਹੈ। ਪੁਸ਼ਟੀ ਕਰੋ ਕਿ ਪਾਠਕਾਂ ਨੂੰ ਮੁੱਖ ਪਾਠ ਵੱਖਰੇ ਤੌਰ 'ਤੇ ਮਿਲੇਗਾ।",
+    "share_unauthorized_primary": "ਅਧਿਆਪਕ ਦੇ ਸਪੱਸ਼ਟ ਬਦਲਾਅ ਫ਼ੈਸਲੇ ਤੋਂ ਬਿਨਾਂ ਇੱਕ ਅਨੁਕੂਲਿਤ ਪਾਠ ਨੂੰ ਮੁੱਖ ਵਜੋਂ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ। ਪ੍ਰਕਾਸ਼ਿਤ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਦੀ ਭੂਮਿਕਾ ਦੀ ਸਮੀਖਿਆ ਕਰੋ।",
+    "share_unspecified_no_primary": "ਇਸ ਪੈਕ ਵਿੱਚ ਇੱਕ ਅਨੁਕੂਲਿਤ ਪਾਠ ਸ਼ਾਮਲ ਹੈ ਜਿਸ ਦੀ ਸਿੱਖਿਆਤਮਕ ਭੂਮਿਕਾ ਨਿਰਧਾਰਤ ਨਹੀਂ ਕੀਤੀ ਗਈ ਅਤੇ ਕੋਈ ਮੁੱਖ ਪਾਠ ਵੀ ਨਹੀਂ ਹੈ। ਪ੍ਰਕਾਸ਼ਿਤ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਸਬੰਧ ਦੀ ਸਮੀਖਿਆ ਕਰੋ।",
+    "station_removed": "ਸਟੇਸ਼ਨ ਹਟਾਇਆ ਗਿਆ",
+    "submit_form_open_failed": "ਜਮ੍ਹਾਂ ਕਰਨ ਵਾਲਾ ਫਾਰਮ ਨਹੀਂ ਖੋਲ੍ਹਿਆ ਜਾ ਸਕਿਆ: {error}"
   },
   "input": {
     "empty_student_explore_open": "ਸਿੱਖਣ ਵਾਲੇ ਟੂਲ ਖੋਲ੍ਹੋ",
@@ -13495,7 +13504,10 @@
       "undo": "ਸਾਰੇ ਸ਼ਬਦਾਂ ਦੀਆਂ ਤਸਵੀਰਾਂ ਅਣਡੂ ਕਰੋ",
       "undo_done": "{count} ਤਸਵੀਰਾਂ ਬਹਾਲ ਕੀਤੀਆਂ ਗਈਆਂ।",
       "undo_partial": "{count} ਤਸਵੀਰਾਂ ਬਹਾਲ ਕੀਤੀਆਂ ਗਈਆਂ। ਬੈਚ ਤੋਂ ਬਾਅਦ ਬਦਲੀਆਂ {kept} ਤਸਵੀਰਾਂ ਸੁਰੱਖਿਅਤ ਰੱਖੀਆਂ ਗਈਆਂ।"
-    }
+    },
+    "image_size_px": "{px} ਪਿਕਸਲ",
+    "worksheet_language": "ਵਰਕਸ਼ੀਟ ਦੀ ਭਾਸ਼ਾ",
+    "worksheet_no_words": "ਵਰਕਸ਼ੀਟ ਲਈ ਕੋਈ ਸ਼ਬਦਾਵਲੀ ਸ਼ਬਦ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।"
   },
   "text_tools": {
     "click_to_add": "ਕਲਿੱਕ ਕਰੋ ਨੂੰ ਜੋੜੋ ਨੂੰ ਸ਼ਬਦਕੋਸ਼",
@@ -13571,7 +13583,24 @@
     "audio_language_stale": "{count} ਰਿਕਾਰਡਿੰਗਾਂ ਛੱਡ ਦਿੱਤੀਆਂ ਗਈਆਂ ਕਿਉਂਕਿ ਉਨ੍ਹਾਂ ਦੀ ਸੰਭਾਲੀ ਭਾਸ਼ਾ ਹੁਣ ਕਾਰਡਾਂ ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀ। ਇਨ੍ਹਾਂ ਨੂੰ ਸ਼ਾਮਲ ਕਰਨ ਲਈ ਆਡੀਓ ਤਾਜ਼ਾ ਕਰੋ।",
     "audio_language_stale_one": "1 ਰਿਕਾਰਡਿੰਗ ਛੱਡ ਦਿੱਤੀ ਗਈ ਕਿਉਂਕਿ ਉਸ ਦੀ ਸੰਭਾਲੀ ਭਾਸ਼ਾ ਹੁਣ ਕਾਰਡ ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀ। ਇਸ ਨੂੰ ਸ਼ਾਮਲ ਕਰਨ ਲਈ ਆਡੀਓ ਤਾਜ਼ਾ ਕਰੋ।",
     "translation_skipped": "{count} ਕਾਰਡ ਛੱਡ ਦਿੱਤੇ ਗਏ ਕਿਉਂਕਿ ਉਨ੍ਹਾਂ ਦੇ ਅਨੁਵਾਦ ਗੁੰਮ ਹਨ।",
-    "translation_skipped_one": "1 ਕਾਰਡ ਛੱਡ ਦਿੱਤਾ ਗਿਆ ਕਿਉਂਕਿ ਉਸ ਦਾ ਅਨੁਵਾਦ ਗੁੰਮ ਹੈ।"
+    "translation_skipped_one": "1 ਕਾਰਡ ਛੱਡ ਦਿੱਤਾ ਗਿਆ ਕਿਉਂਕਿ ਉਸ ਦਾ ਅਨੁਵਾਦ ਗੁੰਮ ਹੈ।",
+    "black_and_white": "ਕਾਲਾ ਅਤੇ ਚਿੱਟਾ",
+    "field_context": "ਪਾਠ ਵਿੱਚ",
+    "field_definitions": "ਪਰਿਭਾਸ਼ਾਵਾਂ",
+    "field_etymology": "ਸ਼ਬਦ ਮੂਲ",
+    "field_example": "ਉਦਾਹਰਨ ਵਾਕ",
+    "field_images": "ਤਸਵੀਰਾਂ",
+    "field_pronunciation": "ਉਚਾਰਨ ਅਤੇ ਸ਼ਬਦ-ਭੇਦ",
+    "field_translations": "ਅਨੁਵਾਦ",
+    "show_on_cards": "ਕਾਰਡਾਂ 'ਤੇ ਦਿਖਾਓ",
+    "study_filter_all": "ਸਾਰੇ",
+    "study_flip": "ਪਲਟੋ",
+    "study_flip_all": "ਸਾਰੇ ਪਲਟੋ",
+    "study_hide_backs": "ਪਿਛਲਾ ਪਾਸਾ ਲੁਕਾਓ",
+    "study_known": "ਯਾਦ ਹੈ",
+    "study_needs_practice": "ਅਭਿਆਸ ਦੀ ਲੋੜ ਹੈ",
+    "study_shuffle": "ਫੇਰਬਦਲ ਕਰੋ",
+    "study_summary": "{total} ਵਿੱਚੋਂ {visible} ਦਿਖਾਏ ਗਏ · ਯਾਦ ਹੈ: {known} · ਅਭਿਆਸ ਦੀ ਲੋੜ ਹੈ: {practice}"
   },
   "language_selector": {
     "search_placeholder": "ਦਾਖਲ ਕਰੋ ਭਾਸ਼ਾ...",
@@ -13595,7 +13624,8 @@
     "status_translating_part": "Translating part {current} ਦਾ {total}...",
     "status_resuming": "Resuming ਅਨੁਵਾਦ ({done}/{total})…",
     "status_no_ai_custom": "{lang} ਲਈ ਕੋਈ ਪਹਿਲਾਂ ਤੋਂ ਬਣਿਆ ਭਾਸ਼ਾ ਪੈਕ ਨਹੀਂ ਹੈ, ਅਤੇ AI ਅਨੁਵਾਦ ਸੈੱਟਅੱਪ ਨਹੀਂ ਹੈ।",
-    "status_pack_unreachable": "ਇਸ ਵੇਲੇ {lang} ਭਾਸ਼ਾ ਪੈਕ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ (ਨੈੱਟਵਰਕ ਜਾਂ ਸਕੂਲ ਫਿਲਟਰ ਨੇ ਭਾਸ਼ਾ ਸਰਵਰ ਨੂੰ ਰੋਕਿਆ ਹੈ)। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+    "status_pack_unreachable": "ਇਸ ਵੇਲੇ {lang} ਭਾਸ਼ਾ ਪੈਕ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ (ਨੈੱਟਵਰਕ ਜਾਂ ਸਕੂਲ ਫਿਲਟਰ ਨੇ ਭਾਸ਼ਾ ਸਰਵਰ ਨੂੰ ਰੋਕਿਆ ਹੈ)। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "ai_translation_note": "ਇੰਟਰਫੇਸ ਦਾ ਅਨੁਵਾਦ AI ਦੁਆਰਾ ਕੀਤਾ ਗਿਆ ਹੈ; ਕੁਝ ਸਕ੍ਰੀਨਾਂ ਅਜੇ ਵੀ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹਨ।"
   },
   "languages": {
     "english": "ਅੰਗਰੇਜ਼ੀ",
@@ -15980,7 +16010,10 @@
       "type_to_enable_submit": "ਜਮ੍ਹਾਂ ਕਰੋ ਚਾਲੂ ਕਰਨ ਲਈ ਜਵਾਬ ਲਿਖੋ"
     },
     "student_view_help": "ਹੇਠਾਂ ਦਿੱਤੇ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਦਿਓ। ਜਮ੍ਹਾਂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਤੁਸੀਂ ਆਪਣੇ ਜਵਾਬਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰ ਸਕਦੇ ਹੋ।",
-    "student_view_title": "ਤੁਹਾਡਾ ਮੁਲਾਂਕਣ"
+    "student_view_title": "ਤੁਹਾਡਾ ਮੁਲਾਂਕਣ",
+    "ui": {
+      "explain_highlight": "ਸਮਝਾਓ "
+    }
   },
   "outline": {
     "title": "ਤਸਵੀਰੀ ਆਰਗੇਨਾਈਜ਼ਰ",
@@ -16499,7 +16532,8 @@
     "stop_saving_audio": "ਆਡੀਓ ਸੰਭਾਲਣਾ ਬੰਦ ਕਰੋ",
     "stop_saving_tts": "TTS ਸੰਭਾਲਣਾ ਬੰਦ ਕਰੋ",
     "udl_goal_desc": "ਭਾਸ਼ਾ ਅਤੇ ਪ੍ਰਤੀਕਾਂ ਨੂੰ ਸਪਸ਼ਟ ਕਰਨਾ। FAQ ਗ਼ਲਤਫ਼ਹਿਮੀਆਂ ਦਾ ਅਨੁਮਾਨ ਲਗਾਉਣ ਅਤੇ ਤੁਰੰਤ ਹਵਾਲਾ ਦੇਣ ਵਿੱਚ ਮਦਦ ਕਰਦੇ ਹਨ।",
-    "udl_goal_label": "UDL ਟੀਚਾ:"
+    "udl_goal_label": "UDL ਟੀਚਾ:",
+    "play_all": "ਸਭ ਚਲਾਓ"
   },
   "analysis": {
     "passage_versions_not_needed": "ਲੋੜ ਨਹੀਂ",
@@ -18092,7 +18126,41 @@
       "your_decision": "ਤੁਹਾਡਾ ਫ਼ੈਸਲਾ:"
     },
     "storm_budget_paused_body": "ਇਹ ਪ੍ਰਕਿਰਿਆ ਆਪਣੀ ਦਰ-ਸੀਮਾ ਉਡੀਕ ਸਮਾਂ-ਸੀਮਾ (ਪਾਈਪਲਾਈਨ ਸੈਟਿੰਗਾਂ) 'ਤੇ ਪਹੁੰਚ ਗਈ ਹੈ। ਪੱਕੇ ਸੁਧਾਰ ਅਤੇ ਆਡਿਟ ਰੱਖੇ ਗਏ ਹਨ ਅਤੇ ਤੁਹਾਡਾ ਆਖ਼ਰੀ ਤਸਦੀਕਸ਼ੁਦਾ ਸੰਸਕਰਣ ਸੁਰੱਖਿਅਤ ਹੈ; ਮੁੜ ਸ਼ੁਰੂ ਕਰਨ ਨਾਲ ਨਵੀਂ ਸਮਾਂ-ਸੀਮਾ ਨਾਲ ਅੱਗੇ ਵਧੇਗਾ।",
-    "storm_budget_paused_toast": "AI ਸੁਧਾਰ ਰੋਕਿਆ ਗਿਆ: ਇਹ ਪ੍ਰਕਿਰਿਆ ਆਪਣੀ ਦਰ-ਸੀਮਾ ਉਡੀਕ ਸਮਾਂ-ਸੀਮਾ 'ਤੇ ਪਹੁੰਚ ਗਈ। ਤੁਹਾਡਾ ਆਖ਼ਰੀ ਤਸਦੀਕਸ਼ੁਦਾ ਸੰਸਕਰਣ ਸੁਰੱਖਿਅਤ ਹੈ; ਨਵੀਂ ਸਮਾਂ-ਸੀਮਾ ਨਾਲ ਜਾਰੀ ਰੱਖਣ ਲਈ AI ਸੁਧਾਰ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ ਚੁਣੋ, ਜਾਂ ਪਾਈਪਲਾਈਨ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸਮਾਂ-ਸੀਮਾ ਵਧਾਓ।"
+    "storm_budget_paused_toast": "AI ਸੁਧਾਰ ਰੋਕਿਆ ਗਿਆ: ਇਹ ਪ੍ਰਕਿਰਿਆ ਆਪਣੀ ਦਰ-ਸੀਮਾ ਉਡੀਕ ਸਮਾਂ-ਸੀਮਾ 'ਤੇ ਪਹੁੰਚ ਗਈ। ਤੁਹਾਡਾ ਆਖ਼ਰੀ ਤਸਦੀਕਸ਼ੁਦਾ ਸੰਸਕਰਣ ਸੁਰੱਖਿਅਤ ਹੈ; ਨਵੀਂ ਸਮਾਂ-ਸੀਮਾ ਨਾਲ ਜਾਰੀ ਰੱਖਣ ਲਈ AI ਸੁਧਾਰ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ ਚੁਣੋ, ਜਾਂ ਪਾਈਪਲਾਈਨ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸਮਾਂ-ਸੀਮਾ ਵਧਾਓ।",
+    "reader_bar": {
+      "controls_aria": "ਪੜ੍ਹਨ ਦੇ ਕੰਟਰੋਲ",
+      "font": "ਫ਼ੌਂਟ",
+      "font_dyslexia": "ਡਿਸਲੈਕਸੀਆ-ਅਨੁਕੂਲ",
+      "font_family_aria": "ਫ਼ੌਂਟ ਪਰਿਵਾਰ",
+      "font_mono": "ਮੋਨੋਸਪੇਸ",
+      "font_original": "ਮੂਲ",
+      "font_sans": "ਸੈਨਸ-ਸੇਰਿਫ਼",
+      "font_serif": "ਸੇਰਿਫ਼",
+      "letter": "ਅੱਖਰ",
+      "letter_aria": "ਅੱਖਰਾਂ ਵਿਚਕਾਰ ਦੂਰੀ",
+      "line": "ਲਾਈਨ",
+      "line_aria": "ਲਾਈਨਾਂ ਵਿਚਕਾਰ ਦੂਰੀ",
+      "read_aloud": "ਉੱਚੀ ਪੜ੍ਹੋ",
+      "reading_ruler": "ਪੜ੍ਹਨ ਵਾਲਾ ਰੂਲਰ",
+      "reset": "ਰੀਸੈੱਟ",
+      "size": "ਆਕਾਰ",
+      "size_aria": "ਟੈਕਸਟ ਦਾ ਆਕਾਰ",
+      "speed": "ਗਤੀ",
+      "speed_aria": "ਪੜ੍ਹਨ ਦੀ ਗਤੀ",
+      "stop": "ਰੋਕੋ",
+      "theme": "ਥੀਮ",
+      "theme_aria": "ਪੜ੍ਹਨ ਦਾ ਥੀਮ",
+      "theme_blue": "ਨੀਲਾ",
+      "theme_dark": "ਗੂੜ੍ਹਾ",
+      "theme_default": "ਡਿਫਾਲਟ",
+      "theme_easy_read": "ਆਸਾਨ ਪੜ੍ਹਾਈ",
+      "theme_green": "ਹਰਾ",
+      "theme_high_contrast": "ਉੱਚ ਕੰਟ੍ਰਾਸਟ",
+      "theme_rose": "ਗੁਲਾਬੀ",
+      "theme_sepia": "ਸੇਪੀਆ",
+      "theme_warm": "ਨਿੱਘਾ",
+      "tools_toggle": "ਪੜ੍ਹਨ ਦੇ ਟੂਲ"
+    }
   },
   "concept_sort": {
     "title": "ਸੰਕਲਪ ਕ੍ਰਮਬੱਧ ਕਰੋ",
@@ -18727,7 +18795,13 @@
     "verification_needs_review": "ਅਧਿਆਪਕ ਦੀ ਸਮੀਖਿਆ ਲੋੜੀਂਦੀ ਹੈ",
     "verification_review_notice": "ਇਸ ਸਵਾਲ ਨੂੰ ਅਧਿਆਪਕ ਦੀ ਸਮੀਖਿਆ ਦੀ ਲੋੜ ਹੈ। ਆਪਣੇ-ਆਪ ਜਾਂਚ ਇਸ ਸਵਾਲ ਅਤੇ ਜਵਾਬ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਕਰ ਸਕੀ। ਮੁਲਾਂਕਣ ਲਈ ਵਰਤਣ ਤੋਂ ਪਹਿਲਾਂ ਸਵਾਲ, ਉੱਤਰ ਕੁੰਜੀ ਅਤੇ ਹੱਲ ਦੇ ਕਦਮ ਜਾਂਚੋ।",
     "verification_teacher_acknowledge": "ਮੈਂ ਇਸ ਸਵਾਲ ਅਤੇ ਜਵਾਬ ਦੀ ਸਮੀਖਿਆ ਕੀਤੀ ਹੈ",
-    "verification_teacher_reviewed": "ਅਧਿਆਪਕ ਵੱਲੋਂ ਸਮੀਖਿਆ ਕੀਤੀ (ਗਣਨਾ ਰਾਹੀਂ ਤਸਦੀਕ ਨਹੀਂ)"
+    "verification_teacher_reviewed": "ਅਧਿਆਪਕ ਵੱਲੋਂ ਸਮੀਖਿਆ ਕੀਤੀ (ਗਣਨਾ ਰਾਹੀਂ ਤਸਦੀਕ ਨਹੀਂ)",
+    "suggest_add_more_problems": "ਹੋਰ ਸਵਾਲ ਜੋੜੋ",
+    "suggest_add_word_problems": "ਸ਼ਬਦੀ ਸਵਾਲ ਜੋੜੋ",
+    "suggest_change_theme": "ਥੀਮ ਬਦਲੋ",
+    "suggest_make_easier": "ਹੋਰ ਆਸਾਨ ਬਣਾਓ",
+    "suggest_make_harder": "ਹੋਰ ਔਖਾ ਬਣਾਓ",
+    "suggest_simplify_steps": "ਕਦਮਾਂ ਨੂੰ ਸਰਲ ਬਣਾਓ"
   },
   "progression": {
     "title": "ਪਾਠਕ੍ਰਮ ਤਰੱਕੀ",
@@ -18948,7 +19022,8 @@
     "grade_aria": "ਜਮਾਤ ਪੱਧਰ",
     "results_count": "{count} ਮਿਆਰ ਮਿਲੇ",
     "searching": "ਮਿਆਰ ਖੋਜੇ ਜਾ ਰਹੇ ਹਨ…",
-    "mode_label": "ਚੋਣ ਮੋਡ"
+    "mode_label": "ਚੋਣ ਮੋਡ",
+    "toast_added_to_list": "{code} ਸੂਚੀ ਵਿੱਚ ਜੋੜਿਆ ਗਿਆ"
   },
   "export_menu": {
     "label": "ਡਾਊਨਲੋਡ ਕਰੋ As...",
@@ -19672,7 +19747,12 @@
       "panel_guide": "ਦ੍ਰਿਸ਼ਟੀਕੋਣਾਂ ਦੀ ਤੁਲਨਾ ਕਰਨ ਲਈ ਦੋ ਸ਼ਖ਼ਸੀਅਤਾਂ ਚੁਣੋ, ਦੋਵਾਂ ਤੋਂ ਸਵਾਲ ਪੁੱਛੋ, ਅਤੇ ਜਾਣੋ ਕਿ ਉਨ੍ਹਾਂ ਦੇ ਵਿਚਾਰ ਕਿੱਥੇ ਵੱਖਰੇ ਹਨ।",
       "single_guide": "ਉਨ੍ਹਾਂ ਦੇ ਵਿਚਾਰ ਜਾਣਨ ਅਤੇ ਅਗਲੇ ਸਵਾਲ ਪੁੱਛਣ ਲਈ ਇੱਕ ਸ਼ਖ਼ਸੀਅਤ ਚੁਣੋ।"
     },
-    "sidebar_mode_label": "ਇੰਟਰਵਿਊ ਜਵਾਬ ਮੋਡ"
+    "sidebar_mode_label": "ਇੰਟਰਵਿਊ ਜਵਾਬ ਮੋਡ",
+    "safety_notice_crisis_text": "741741 'ਤੇ HOME",
+    "safety_notice_intro": "ਇਸ ਪ੍ਰੋਂਪਟ ਵਿੱਚ ਸਵੈ-ਨੁਕਸਾਨ ਨਾਲ ਸਬੰਧਤ ਸੰਵੇਦਨਸ਼ੀਲ ਭਾਸ਼ਾ ਮਿਲੀ ਹੈ। ਜੇ ਤੁਹਾਨੂੰ ਜਾਂ ਤੁਹਾਡੇ ਕਿਸੇ ਜਾਣਕਾਰ ਨੂੰ ਤੁਰੰਤ ਸਹਾਇਤਾ ਦੀ ਲੋੜ ਹੈ, ਤਾਂ ਕਾਲ ਜਾਂ ਟੈਕਸਟ ਕਰੋ",
+    "safety_notice_lifeline": "(ਸੁਸਾਈਡ ਐਂਡ ਕ੍ਰਾਈਸਿਸ ਲਾਈਫਲਾਈਨ), ਟੈਕਸਟ ਭੇਜੋ",
+    "safety_notice_or_call": "(ਕ੍ਰਾਈਸਿਸ ਟੈਕਸਟ ਲਾਈਨ), ਜਾਂ ਕਾਲ ਕਰੋ",
+    "safety_notice_title": "ਸੁਰੱਖਿਆ ਸਹਾਇਤਾ ਸੂਚਨਾ:"
   },
   "session": {
     "start": "ਲਾਈਵ ਪੜ੍ਹਾਓ",
@@ -22049,7 +22129,10 @@
     "move_later_aria": "{title} ਨੂੰ ਬਾਅਦ ਵਿੱਚ ਲਿਜਾਓ",
     "reorder_aria": "{title} ਦਾ ਕ੍ਰਮ ਬਦਲੋ",
     "resource_count": "({count} ਆਈਟਮਾਂ)",
-    "untitled_resource": "ਸਰੋਤ"
+    "untitled_resource": "ਸਰੋਤ",
+    "moved_earlier": " ਪਹਿਲਾਂ ਲਿਜਾਇਆ ਗਿਆ",
+    "moved_later": " ਬਾਅਦ ਵਿੱਚ ਲਿਜਾਇਆ ਗਿਆ",
+    "resource_default": "ਸਰੋਤ"
   },
   "roster": {
     "title": "ਜਮਾਤ Roster ਕੁੰਜੀ",
@@ -23411,7 +23494,11 @@
     "allow_student_byok_ai_adults_desc": "QR ਅਤੇ ਜਮਾਤ ਮੇਲਬਾਕਸ ਲਿੰਕ ਡਿਫ਼ਾਲਟ ਤੌਰ 'ਤੇ AI-ਬੰਦ ਰਹਿੰਦੇ ਹਨ। Google Gemini API ਦੀਆਂ ਸ਼ਰਤਾਂ ਮੁਤਾਬਕ ਵਰਤੋਂਕਾਰ 18 ਸਾਲ ਜਾਂ ਵੱਧ ਉਮਰ ਦੇ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ, ਅਤੇ ਹੋਰ ਪ੍ਰਦਾਤਾ ਨਾਬਾਲਗਾਂ ਲਈ ਆਪਣੀਆਂ ਸ਼ਰਤਾਂ ਰੱਖਦੇ ਹਨ, ਇਸ ਲਈ AlloFlow ਇਸ ਨੂੰ ਬਾਲਗ ਸਿੱਖਿਆ ਅਤੇ ਕਾਲਜ ਜਮਾਤਾਂ ਤੱਕ ਸੀਮਤ ਰੱਖਦਾ ਹੈ। ਵਿਦਿਆਰਥੀਆਂ ਨੂੰ ਆਪਣੀ ਸਿਰਫ਼-ਸੈਸ਼ਨ ਕੁੰਜੀ ਤਸਦੀਕ ਕਰਨੀ ਪਵੇਗੀ; ਤੁਹਾਡੀ API ਕੁੰਜੀ ਕਦੇ ਸਾਂਝੀ ਨਹੀਂ ਹੁੰਦੀ।",
     "student_byok_adults_confirmed": "ਮੈਂ ਪੁਸ਼ਟੀ ਕਰਦਾ ਹਾਂ ਕਿ ਇਸ ਪ੍ਰੋਜੈਕਟ ਦੀ ਵਰਤੋਂ ਕਰਨ ਵਾਲਾ ਹਰ ਵਿਦਿਆਰਥੀ 18 ਸਾਲ ਜਾਂ ਵੱਧ ਉਮਰ ਦਾ ਹੈ",
     "student_byok_adults_confirmed_desc": "ਲੋੜੀਂਦਾ ਹੈ। ਜਦੋਂ ਤੱਕ ਇਸ 'ਤੇ ਟਿੱਕ ਨਹੀਂ ਹੁੰਦਾ, ਵਿਦਿਆਰਥੀ ਲਿੰਕ AI-ਬੰਦ ਰਹਿੰਦੇ ਹਨ।",
-    "permissions_paused_hint": "ਸਾਰੇ ਵਿਦਿਆਰਥੀ ਐਡਵੈਂਚਰ ਕੰਟਰੋਲ ਲਾਕ ਹਨ। ਜੇ ਤੁਸੀਂ ਬਾਅਦ ਵਿੱਚ ਅਨਲਾਕ ਕਰਦੇ ਹੋ ਤਾਂ ਤੁਹਾਡੀਆਂ ਵੱਖ-ਵੱਖ ਚੋਣਾਂ ਸੁਰੱਖਿਅਤ ਰਹਿਣਗੀਆਂ।"
+    "permissions_paused_hint": "ਸਾਰੇ ਵਿਦਿਆਰਥੀ ਐਡਵੈਂਚਰ ਕੰਟਰੋਲ ਲਾਕ ਹਨ। ਜੇ ਤੁਸੀਂ ਬਾਅਦ ਵਿੱਚ ਅਨਲਾਕ ਕਰਦੇ ਹੋ ਤਾਂ ਤੁਹਾਡੀਆਂ ਵੱਖ-ਵੱਖ ਚੋਣਾਂ ਸੁਰੱਖਿਅਤ ਰਹਿਣਗੀਆਂ।",
+    "ui": {
+      "principal_evaluation_setup_desc": "ਤਿੰਨ ਰਾਹਾਂ ਲਈ ਮੁਲਾਂਕਣਕਰਤਾ ਸੈੱਟਅੱਪ ਕੇਂਦਰ ਖੋਲ੍ਹਦਾ ਹੈ: ਡਿਵਾਈਸ 'ਤੇ ਨਿੱਜੀ ਕੰਮ, ਪ੍ਰਿੰਸੀਪਲ ਦੁਆਰਾ ਪ੍ਰਬੰਧਿਤ Drive ਸਾਂਝਾ ਸਹਾਇਕ, ਜਾਂ ਜ਼ਿਲ੍ਹਾ ਪੋਰਟਲ। ਨਿੱਜੀ ਰਾਹ ਡਿਵਾਈਸ-ਅਧਾਰਤ ਹੈ (ਇਸ ਡਿਵਾਈਸ ਦੀ ਵਰਤੋਂ ਕਰਨ ਵਾਲਾ ਕੋਈ ਵੀ ਇਸ ਨੂੰ ਖੋਲ੍ਹ ਸਕਦਾ ਹੈ) ਅਤੇ ਇਹ ਅਧਿਕਾਰਤ ਕਰਮਚਾਰੀ ਰਿਕਾਰਡ ਨਹੀਂ ਹੈ; ਸਾਂਝੇ, ਪ੍ਰਮਾਣਿਤ ਰਿਕਾਰਡਾਂ ਲਈ ਆਪਣੇ ਜ਼ਿਲ੍ਹਾ ਪੋਰਟਲ ਨਾਲ ਜੁੜੋ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਜਾਣ-ਬੁੱਝ ਕੇ ਜ਼ਿਲ੍ਹਾ-ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਸਾਂਝਾਕਰਨ ਰਾਹ ਦੀ ਵਰਤੋਂ ਨਹੀਂ ਕਰਦੇ, ਕੁਝ ਵੀ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦਾ।",
+      "school_rewards_desc": "ਸਟਾਫ਼ ਦੀ ਪ੍ਰਸ਼ੰਸਾ, ਪ੍ਰਬੰਧਿਤ ਵਿਦਿਆਰਥੀ ਪਤਿਆਂ 'ਤੇ ਨਿੱਜੀ ਬਕਾਇਆ ਈਮੇਲਾਂ, ਇਨਾਮਾਂ ਦੀ ਝਲਕ, ਅਤੇ ਲੌਕ ਕੀਤੇ ਤਿਮਾਹੀ ਚੈੱਕਆਉਟ ਲਈ ਸਕੂਲ ਦਾ ਆਪਣਾ ਇਨਾਮ ਖਾਤਾ। ਇਹ ਪਾਇਲਟ AlloHaven XP ਤੋਂ ਵੱਖਰਾ ਰਹਿੰਦਾ ਹੈ ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਇਸ ਲਾਂਚਰ ਨੂੰ ਬਦਲੇ ਬਿਨਾਂ ਜ਼ਿਲ੍ਹਾ-ਮਾਲਕੀ ਵਾਲੀ ਤੈਨਾਤੀ ਨਾਲ ਜੋੜਿਆ ਜਾ ਸਕਦਾ ਹੈ।"
+    }
   },
   "bot": {
     "mood_idle": "I'm Allo! ਲੋੜ ਮਦਦ?",
@@ -27719,7 +27806,8 @@
       "symbol_studio": ": ਚਿੰਨ੍ਹ ਸਟੂਡੀਓ",
       "video_studio": ": ਵੀਡੀਓ ਸਟੂਡੀਓ",
       "whiteboard": ": ਵ੍ਹਾਈਟਬੋਰਡ"
-    }
+    },
+    "behavior_lens_practice_btn": "ਸਿੱਖੋ ਅਤੇ ਅਭਿਆਸ ਕਰੋ (ਕੋਈ ਸੈੱਟਅੱਪ ਨਹੀਂ · ਨਮੂਨਾ ਡੇਟਾ)"
   },
   "report_writer": {
     "loading": "Loading ਰਿਪੋਰਟ Writer...",
@@ -28736,7 +28824,11 @@
   },
   "pictionary": {
     "open_aria": "ਖੋਲ੍ਹੋ ਸੰਕਲਪ Pictionary",
-    "button": "🎨 ਚਿੱਤਰ-ਅੰਦਾਜ਼ਾ"
+    "button": "🎨 ਚਿੱਤਰ-ਅੰਦਾਜ਼ਾ",
+    "ui": {
+      "you_are_drawer": "ਤੁਸੀਂ ਚਿੱਤਰਕਾਰ ਹੋ",
+      "you_are_guesser": "ਤੁਸੀਂ ਅਨੁਮਾਨ ਲਗਾਉਣ ਵਾਲੇ ਹੋ"
+    }
   },
   "visual_support": {
     "teacher_modal_aria": "ਦ੍ਰਿਸ਼ਟੀ ਸਹਾਇਤਾ ਤੋਂ ਤੁਹਾਡਾ ਅਧਿਆਪਕ",
@@ -29046,7 +29138,16 @@
     "revert_button": "ਆਖ਼ਰੀ ਲਾਗੂ ਕੀਤਾ ਵਾਪਸ ਲਓ",
     "toast_ai_cancelled": "AI ਸੰਪਾਦਨ ਰੱਦ ਕੀਤਾ ਗਿਆ; ਦਸਤਾਵੇਜ਼ ਵਿੱਚ ਕੋਈ ਤਬਦੀਲੀ ਲਾਗੂ ਨਹੀਂ ਹੋਈ।",
     "toast_reverted": "ਤੁਹਾਡੇ ਆਖ਼ਰੀ ਲਾਗੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਦੀ ਸਥਿਤੀ 'ਤੇ ਵਾਪਸ ਆ ਗਏ।",
-    "token_scroll_title": "ਅੰਤਰ ਵਿੱਚ ਇਸ ਸ਼ਬਦ ਤੱਕ ਸਕ੍ਰੋਲ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ"
+    "token_scroll_title": "ਅੰਤਰ ਵਿੱਚ ਇਸ ਸ਼ਬਦ ਤੱਕ ਸਕ੍ਰੋਲ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ",
+    "added": "ਜੋੜਿਆ ਗਿਆ",
+    "ocr_both_removed": "Tesseract ਅਤੇ Vision ਦੋਵਾਂ ਨੇ ਇਸ ਨੂੰ ਸਰੋਤ ਵਿੱਚ ਦੇਖਿਆ — ਸੰਭਵ ਤੌਰ 'ਤੇ ਅਣਜਾਣੇ ਵਿੱਚ ਛੁੱਟ ਗਿਆ। ਬਹਾਲ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ।",
+    "ocr_both_restored": "ਬਹਾਲ ਕੀਤਾ ਗਿਆ। ਦੋਵਾਂ OCR ਇੰਜਣਾਂ ਨੇ ਇਸ ਨੂੰ ਦੇਖਿਆ — ਸੰਭਵ ਤੌਰ 'ਤੇ ਅਣਜਾਣੇ ਵਿੱਚ ਛੁੱਟ ਗਿਆ। ਹਟਾਇਆ ਰੱਖਣ ਲਈ ਕਲਿੱਕ ਕਰੋ।",
+    "ocr_single_removed": "ਸਿਰਫ਼ {source} ਨੇ ਇਸ ਨੂੰ ਦੇਖਿਆ — ਇਹ OCR ਦੀ ਗ਼ਲਤੀ ਹੋ ਸਕਦੀ ਹੈ, ਕਿਰਪਾ ਕਰਕੇ ਜਾਂਚ ਕਰੋ। ਬਹਾਲ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ।",
+    "ocr_single_restored": "ਬਹਾਲ ਕੀਤਾ ਗਿਆ। ਸਿਰਫ਼ {source} ਨੇ ਇਸ ਨੂੰ ਦੇਖਿਆ — ਇਹ OCR ਦੀ ਗ਼ਲਤੀ ਹੋ ਸਕਦੀ ਹੈ। ਹਟਾਇਆ ਰੱਖਣ ਲਈ ਕਲਿੱਕ ਕਰੋ।",
+    "removed": "ਹਟਾਇਆ ਗਿਆ",
+    "removed_click_restore": "ਸਰੋਤ ਤੋਂ ਹਟਾਇਆ ਗਿਆ — ਬਹਾਲ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ",
+    "restored_click_remove": "ਬਹਾਲ ਕੀਤਾ ਗਿਆ — ਹਟਾਇਆ ਰੱਖਣ ਲਈ ਕਲਿੱਕ ਕਰੋ",
+    "unchanged": "ਬਿਨਾਂ ਬਦਲਾਅ"
   },
   "volume_builder": {
     "zoom_out_aria": "ਜ਼ੂਮ ਆਊਟ",
@@ -31247,7 +31348,28 @@
     "zoom_in": "ਵੱਡਾ ਕਰੋ",
     "zoom_in_2": "ਵੱਡਾ ਕਰੋ",
     "zoom_out": "ਛੋਟਾ ਕਰੋ",
-    "zoom_out_2": "ਛੋਟਾ ਕਰੋ"
+    "zoom_out_2": "ਛੋਟਾ ਕਰੋ",
+    "ui": {
+      "align_left": "ਖੱਬੇ ਪਾਸੇ ਇਕਸਾਰ ਕਰੋ",
+      "align_right": "ਸੱਜੇ ਪਾਸੇ ਇਕਸਾਰ ਕਰੋ",
+      "auditing": "ਜਾਂਚ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ...",
+      "bottom_left": "ਹੇਠਾਂ ਖੱਬੇ",
+      "bottom_right": "ਹੇਠਾਂ ਸੱਜੇ",
+      "cross_reference_one": "{count} ਅੰਤਰ-ਹਵਾਲਾ",
+      "cross_reference_other": "{count} ਅੰਤਰ-ਹਵਾਲੇ",
+      "event_count_one": "{count} ਘਟਨਾ",
+      "event_count_other": "{count} ਘਟਨਾਵਾਂ",
+      "font_size_px": "{v1} ਪਿਕਸਲ",
+      "h5p_cloze_reading": "ਖ਼ਾਲੀ ਥਾਂਵਾਂ ਭਰੋ ਪੜ੍ਹਾਈ",
+      "h5p_quiz": "ਕੁਇਜ਼",
+      "h5p_study_cards": "ਅਧਿਐਨ ਕਾਰਡ",
+      "h5p_study_notes": "ਅਧਿਐਨ ਨੋਟਸ",
+      "idle": "ਨਿਸ਼ਕਿਰਿਆ",
+      "letter_spacing_em": "{v1} em ਅੱਖਰਾਂ ਵਿਚਕਾਰ ਦੂਰੀ",
+      "line_spacing_value": "ਲਾਈਨ ਦੀ ਉਚਾਈ ਦਾ {v1} ਗੁਣਾ",
+      "running": "ਚੱਲ ਰਿਹਾ ਹੈ...",
+      "widow_orphan": "ਇਕੱਲੀ ਸਤਰ (ਵਿਡੋ/ਔਰਫ਼ਨ)"
+    }
   },
   "math_fluency": {
     "sr_aloud_title": "ਗਰਿੱਡ ਉੱਚੀ ਪੜ੍ਹੋ",
@@ -34105,7 +34227,8 @@
     "title_self_contained": "ਸਵੈ-ਨਿਰਭਰ ਹੋਮਵਰਕ ਅਸਾਈਨਮੈਂਟ",
     "uploading_to_mailbox": "ਤੁਹਾਡੇ ਮੇਲਬਾਕਸ ਵਿੱਚ ਅੱਪਲੋਡ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…",
     "showing_assignments_count": "{total} ਵਿੱਚੋਂ {shown} ਅਸਾਈਨਮੈਂਟ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ",
-    "survey_question_count": "{count}/12 ਸਵਾਲ"
+    "survey_question_count": "{count}/12 ਸਵਾਲ",
+    "optional_badge": "ਵਿਕਲਪਿਕ"
   },
   "agent": {
     "where_found": "ਮਿਲ ਗਿਆ — ਸਕਰੀਨ 'ਤੇ “",
@@ -37496,7 +37619,8 @@
     "walkthrough_copilot_desc": "ਛੋਟੇ ਜਮਾਤ-ਦੌਰਾ ਨੋਟਸ ਨੂੰ ਸਬੂਤ-ਆਧਾਰਿਤ ਕੋਚਿੰਗ ਫ਼ੀਡਬੈਕ ਵਿੱਚ ਬਦਲੋ ਜੋ ਤੁਸੀਂ ਲਿਖਦੇ ਅਤੇ ਮਨਜ਼ੂਰ ਕਰਦੇ ਹੋ — ਹਰ ਦਾਅਵਾ ਤੁਹਾਡੇ ਆਪਣੇ ਨੋਟਸ ਨਾਲ ਜੁੜਿਆ ਹੁੰਦਾ ਹੈ, ਆਦਤ ਬਣਾਉਣ ਲਈ ਅਭਿਆਸ ਸਥਿਤੀਆਂ ਸਮੇਤ। ਸਿਰਫ਼ ਰਚਨਾਤਮਕ ਕੋਚਿੰਗ ਲਈ; ਕਦੇ ਕਿਸੇ ਦੀ ਰੇਟਿੰਗ ਨਹੀਂ ਕਰਦਾ।",
     "walkthrough_copilot_title": "ਜਮਾਤ-ਦੌਰਾ ਸਹਾਇਕ",
     "walkthrough_desc": "UDL 3.0 ਨਿਰੀਖਣ ਬਿੰਦੂਆਂ 'ਤੇ ਆਧਾਰਿਤ ਵਿਕਾਸ-ਕੇਂਦਰਿਤ ਜਮਾਤ ਦੌਰੇ — ਅਧਿਆਪਕਾਂ ਲਈ ਫ਼ੀਡਬੈਕ ਕਾਰਡ, ਇਮਾਰਤ ਹੀਟਮੈਪ, ਰੁਝਾਨ ਅਤੇ ਖੋਜ ਵਰਤੋਂ ਲਈ ਅੰਤਰ-ਮੁਲਾਂਕਣ ਜਾਂਚਾਂ।",
-    "walkthrough_title": "UDL ਜਮਾਤ ਦੌਰਾ"
+    "walkthrough_title": "UDL ਜਮਾਤ ਦੌਰਾ",
+    "opens_in_new_tab": "ਨਵੀਂ ਟੈਬ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "ਪਹੁੰਚਯੋਗਤਾ ਪੂਰਵ-ਜਾਂਚ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
   "catalog_accessibility_verification_state_is_missing": "ਤਸਦੀਕ ਜਵਾਬ ਵਿੱਚੋਂ ਪਹੁੰਚਯੋਗਤਾ ਤਸਦੀਕ ਸਥਿਤੀ ਗੁੰਮ ਹੈ।",
@@ -44114,7 +44238,196 @@
     "sub_independent": "ਕਿਸੇ ਪਾਠ ਨੂੰ ਢਾਲਣ, ਸ਼ਬਦਾਵਲੀ ਸਿੱਖਣ ਜਾਂ ਆਪਣਾ ਟੈਸਟ ਲੈਣ ਲਈ ਸੌਖੇ ਕਦਮਾਂ ਦੀ ਪਾਲਣਾ ਕਰੋ।",
     "sub_teacher": "ਕਦਮ-ਦਰ-ਕਦਮ ਸਾਫ਼ ਬਕਸਿਆਂ ਦੀ ਪਾਲਣਾ ਕਰੋ, ਇਕੱਲਾ ਟੂਲ ਲਓ ਜਾਂ AlloBot ਨੂੰ ਤੁਹਾਡੇ ਲਈ ਨਕਸ਼ਾ ਤਿਆਰ ਕਰਨ ਦਿਓ।",
     "switch_full": "ਪੂਰੇ ਕਾਰਜਖੇਤਰ 'ਤੇ ਜਾਓ",
-    "title": "ਪਾਠ ਨਕਸ਼ਾ"
+    "title": "ਪਾਠ ਨਕਸ਼ਾ",
+    "active_path": "✓ ਸਰਗਰਮ ਮਾਰਗ",
+    "add": "ਜੋੜੋ",
+    "add_to_pack": "+ ਪੈਕ ਵਿੱਚ ਜੋੜੋ",
+    "article_url_aria": "ਲੇਖ ਦਾ URL",
+    "badge_grab_go": "ਤੁਰੰਤ ਵਰਤੋਂ",
+    "badge_next": "ਅਗਲਾ →",
+    "badge_offline_ready": "ਔਫਲਾਈਨ ਤਿਆਰ",
+    "badge_ready": "✓ ਤਿਆਰ",
+    "badge_recommended": "ਸਿਫ਼ਾਰਸ਼ ਕੀਤਾ",
+    "badge_suggested": "ਸੁਝਾਇਆ ਗਿਆ",
+    "bot_dismiss_plan": "ਸੁਝਾਈ ਯੋਜਨਾ ਖਾਰਜ ਕਰੋ",
+    "bot_grade_label": "ਜਮਾਤ: {grade}",
+    "bot_interest_label": "ਦਿਲਚਸਪੀ: {interest}",
+    "bot_language_label": "ਭਾਸ਼ਾ: {language}",
+    "bot_path_grab": "ਤੁਰੰਤ ਇਕੱਲਾ ਟੂਲ",
+    "bot_path_label": "ਮਾਰਗ: {path}",
+    "bot_path_lesson": "ਜੁੜਿਆ ਹੋਇਆ ਪਾਠ",
+    "bot_path_packets": "ਔਫਲਾਈਨ ਪੈਕੇਟ",
+    "bot_plan_heading": "AlloBot ਦੀ ਸੁਝਾਈ ਯੋਜਨਾ — ਚਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਸਮੀਖਿਆ ਅਤੇ ਸੋਧ ਕਰੋ",
+    "bot_toggle_boxes_hint": "ਸ਼ਾਮਲ ਕਰਨ ਲਈ ਬਾਕਸ ਚੁਣੋ (ਬਣਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਬਦਲਣ ਲਈ ਕਿਸੇ ਵੀ ਬਾਕਸ 'ਤੇ ਕਲਿੱਕ ਕਰੋ):",
+    "bot_topic_label": "ਵਿਸ਼ਾ: {topic}",
+    "box_family_adventure_desc": "ਵਿਸ਼ੇ ਨੂੰ ਆਪਣੀ ਪਸੰਦ ਨਾਲ ਅੱਗੇ ਵਧਣ ਵਾਲੀ ਸਿੱਖਣ ਦੀ ਕਹਾਣੀ ਵਿੱਚ ਬਦਲੋ।",
+    "box_family_adventure_title": "ਇੰਟਰਐਕਟਿਵ ਕਹਾਣੀ",
+    "box_family_glossary_desc": "ਮੁੱਖ ਸ਼ਬਦਾਂ ਦੀ ਸਰਲ ਵਿਆਖਿਆ, ਘਰੇਲੂ ਭਾਸ਼ਾ ਦੇ ਵਿਕਲਪਿਕ ਅਨੁਵਾਦਾਂ ਸਮੇਤ।",
+    "box_family_glossary_title": "ਸ਼ਬਦ ਸੂਚੀ ਅਤੇ ਤਸਵੀਰਾਂ",
+    "box_family_quiz_desc": "ਮਿਲ ਕੇ ਗੱਲਬਾਤ ਕਰਨ ਲਈ ਸਮਝ ਦੇ ਆਸਾਨ ਸਵਾਲ।",
+    "box_family_quiz_title": "ਤੁਰੰਤ ਜਾਂਚ",
+    "box_family_simplified_desc": "ਉੱਚੀ ਆਵਾਜ਼ ਵਿੱਚ ਪੜ੍ਹਨ ਦੀ ਸਹੂਲਤ ਨਾਲ ਪਾਠ ਨੂੰ ਆਸਾਨ ਪੱਧਰ 'ਤੇ ਢਾਲੋ।",
+    "box_family_simplified_title": "ਸਰਲ ਪਾਠ",
+    "box_ind_faq_desc": "ਖ਼ੁਦ ਜਾਂਚ ਕੇ ਯਾਦ ਕਰਨ ਦੇ ਮੋਡ ਨਾਲ ਮੁੱਖ ਸਵਾਲ ਅਤੇ ਜਵਾਬ।",
+    "box_ind_frames_desc": "ਆਵਾਜ਼ ਰਾਹੀਂ ਲਿਖਣ (ਡਿਕਟੇਸ਼ਨ) ਦੇ ਨਾਲ ਢਾਂਚਾਗਤ ਲੇਖਣ ਅਤੇ ਚਿੰਤਨ ਸੰਕੇਤ।",
+    "box_ind_frames_title": "ਅਧਿਐਨ ਸੰਕੇਤ",
+    "box_ind_glossary_desc": "ਸਪਸ਼ਟ ਪਰਿਭਾਸ਼ਾਵਾਂ ਅਤੇ ਅਨੁਵਾਦਾਂ ਸਮੇਤ ਮਹੱਤਵਪੂਰਨ ਸ਼ਬਦ।",
+    "box_ind_glossary_title": "ਮੁੱਖ ਸ਼ਬਦਾਵਲੀ",
+    "box_ind_quiz_desc": "ਪਾਠ 'ਤੇ ਆਧਾਰਿਤ ਤੁਰੰਤ ਵਿਆਖਿਆਵਾਂ ਨਾਲ ਆਪਣੀ ਸਮਝ ਪਰਖੋ।",
+    "box_ind_quiz_title": "ਸਵੈ-ਜਾਂਚ ਕੁਇਜ਼",
+    "box_ind_simplified_desc": "ਉੱਚੀ ਪੜ੍ਹਾਈ ਅਤੇ ਅਧਿਐਨ ਟੂਲਾਂ ਨਾਲ ਤੁਹਾਡੇ ਪੱਧਰ ਅਨੁਸਾਰ ਸਪਸ਼ਟ ਰੂਪ।",
+    "box_teacher_faq_desc": "ਕਲਿੱਕ ਕਰਨ ਯੋਗ ਸਵਾਲ-ਜਵਾਬ ਕਾਰਡਾਂ ਅਤੇ ਸਵੈ-ਜਾਂਚ ਮੋਡ ਨਾਲ ਗਲਤਫਹਿਮੀਆਂ ਦੂਰ ਕਰੋ।",
+    "box_teacher_faq_title": "ਤੁਰੰਤ FAQ",
+    "box_teacher_frames_desc": "ਆਵਾਜ਼ ਡਿਕਟੇਸ਼ਨ ਸਮੇਤ ਵਾਕ ਢਾਂਚੇ ਅਤੇ ਲਿਖਤੀ ਜਵਾਬ ਸੰਕੇਤ।",
+    "box_teacher_glossary_desc": "ਤਸਵੀਰਾਂ ਅਤੇ ਘਰੇਲੂ ਭਾਸ਼ਾ ਦੀ ਸਹਾਇਤਾ ਨਾਲ ਪੱਧਰ 2 ਅਤੇ ਪੱਧਰ 3 ਦੇ ਸ਼ਬਦਾਵਲੀ ਕਾਰਡ।",
+    "box_teacher_glossary_title": "ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਤਸਵੀਰਾਂ",
+    "box_teacher_plan_desc": "ਪੜ੍ਹਾਉਣ ਜਾਂ ਪ੍ਰਿੰਟ ਕਰਨ ਲਈ ਤਿਆਰ UDL-ਅਧਾਰਿਤ ਪਾਠ ਕ੍ਰਮ।",
+    "box_teacher_plan_title": "ਪਾਠ ਯੋਜਨਾ",
+    "box_teacher_quiz_desc": "ਰਚਨਾਤਮਕ ਸਵਾਲ, ਆਤਮ-ਵਿਸ਼ਵਾਸ ਜਾਂਚ ਅਤੇ ਪਾਠ-ਆਧਾਰਿਤ ਵਿਆਖਿਆਵਾਂ।",
+    "box_teacher_quiz_title": "ਸਮਝ ਦੀ ਜਾਂਚ",
+    "box_teacher_simplified_desc": "ਕੈਰਾਓਕੇ ਰੀਡ-ਅਲਾਉਡ, ਸ਼ਬਦ-ਖੰਡਾਂ ਅਤੇ ਦੋਭਾਸ਼ੀ ਸਹਾਇਤਾ ਨਾਲ ਪੱਧਰ-ਅਨੁਸਾਰ ਪਾਠ।",
+    "box_teacher_simplified_title": "ਅਨੁਕੂਲਿਤ ਪਾਠ",
+    "boxes_ready_progress": "{total} ਵਿੱਚੋਂ {built} ਬਾਕਸ ਤਿਆਰ ਹਨ — ਕੋਈ ਵੀ ਹਰਾ ਬਾਕਸ ਖੋਲ੍ਹੋ ਜਾਂ ਅਗਲਾ ਕਦਮ ਬਣਾਓ।",
+    "build_mode_aria": "ਨਿਰਮਾਣ ਮੋਡ",
+    "build_selected": "ਚੁਣੇ ਹੋਏ {count} ਬਣਾਓ",
+    "building": "ਬਣ ਰਿਹਾ ਹੈ…",
+    "building_progress": "ਬਣ ਰਿਹਾ ਹੈ ({done}/{total})…",
+    "built_count_label": "ਬਣੇ ਹੋਏ ({count}):",
+    "cancel": "ਰੱਦ ਕਰੋ",
+    "change_material": "ਸਮੱਗਰੀ ਬਦਲੋ",
+    "choose_file": "ਫ਼ਾਈਲ ਚੁਣੋ",
+    "clear": "ਸਾਫ਼ ਕਰੋ",
+    "clear_material_confirm": "ਕੀ ਸਮੱਗਰੀ ਸਾਫ਼ ਕਰਨੀ ਹੈ?",
+    "connect_ai_settings": "ਸੈਟਿੰਗਾਂ ਵਿੱਚ AI ਜੋੜੋ",
+    "create_another_version": "ਇੱਕ ਹੋਰ ਸੰਸਕਰਣ ਬਣਾਓ",
+    "create_tool": "{tool} ਬਣਾਓ",
+    "crumb_1": "1. ਸਮੱਗਰੀ",
+    "crumb_2": "2. ਤੁਰੰਤ ਸੈਟਿੰਗ",
+    "crumb_3": "3. ਬਾਕਸ ਬਣਾਓ",
+    "crumb_4": "4. ਸਾਂਝਾ ਕਰੋ",
+    "deliver_print_pdf_word": "ਪ੍ਰਿੰਟ / PDF / Word",
+    "deliver_student_qr": "ਵਿਦਿਆਰਥੀ ਲਿੰਕ / QR",
+    "deliver_teach_live": "ਲਾਈਵ ਪੜ੍ਹਾਓ",
+    "deliver_translate_pack": "ਪੈਕ ਦਾ ਅਨੁਵਾਦ ਕਰੋ",
+    "done": "ਪੂਰਾ ਹੋਇਆ",
+    "expand_reading_passage": "ਪੜ੍ਹਨ ਵਾਲੇ ਪਾਠ ਵਿੱਚ ਵਧਾਓ",
+    "format_dialogue": "ਸੰਵਾਦ / ਸਕ੍ਰਿਪਟ",
+    "format_narrative": "ਕਹਾਣੀ / ਬਿਰਤਾਂਤ",
+    "format_news": "ਖ਼ਬਰ ਲੇਖ",
+    "format_poetry": "ਕਵਿਤਾ",
+    "format_standard": "ਮਿਆਰੀ ਪਾਠ",
+    "grab_ai_hint": "AI ਅਜੇ ਜੁੜਿਆ ਨਹੀਂ ਹੈ — ਇਹ ਟੂਲ ਬਣਾਉਣ ਲਈ AI ਪ੍ਰਦਾਤਾ ਜੋੜੋ, ਜਾਂ ਗਣਿਤ ਪ੍ਰਵਾਹ ਅਤੇ ਔਫਲਾਈਨ ਪੈਕੇਟ ਅਜ਼ਮਾਓ (AI ਦੀ ਲੋੜ ਨਹੀਂ)।",
+    "grab_faq_desc": "ਕਿਸੇ ਵੀ ਵਿਸ਼ੇ ਨੂੰ ਸਵੈ-ਜਾਂਚ ਮੋਡ ਵਾਲੇ ਸਪਸ਼ਟ, ਆਡੀਓ-ਤਿਆਰ ਸਵਾਲ-ਜਵਾਬ ਕਾਰਡਾਂ ਵਿੱਚ ਬਦਲੋ।",
+    "grab_faq_hint": "ਇਸ ਵਿੱਚ 'ਸਭ ਚਲਾਓ' ਕੈਰਾਓਕੇ ਆਡੀਓ ਅਤੇ ਸਵੈ-ਜਾਂਚ ਯਾਦਦਾਸ਼ਤ ਮੋਡ ਸ਼ਾਮਲ ਹੈ।",
+    "grab_faq_placeholder": "ਉਹ ਵਿਸ਼ਾ ਜਾਂ ਔਖਾ ਸੰਕਲਪ ਲਿਖੋ ਜਿਸ ਬਾਰੇ ਵਿਦਿਆਰਥੀ ਪੁੱਛਦੇ ਹਨ (ਜਿਵੇਂ: ਸਰਕਾਰ ਦੇ ਤਿੰਨ ਅੰਗ ਕਿਵੇਂ ਕੰਮ ਕਰਦੇ ਹਨ)...",
+    "grab_faq_title": "ਤੁਰੰਤ FAQ / ਅਧਿਐਨ ਗਾਈਡ",
+    "grab_frames_desc": "ਕਿਸੇ ਵੀ ਪ੍ਰੋਂਪਟ ਤੋਂ ਵਾਕ ਸ਼ੁਰੂਆਤ ਅਤੇ ਢਾਂਚਾਗਤ ਜਵਾਬ ਫਰੇਮ ਬਣਾਓ।",
+    "grab_frames_hint": "ਵਿਦਿਆਰਥੀਆਂ ਲਈ ਹਰ ਫਰੇਮ ਵਿੱਚ ਆਵਾਜ਼ ਡਿਕਟੇਸ਼ਨ ਸ਼ਾਮਲ ਹੈ।",
+    "grab_frames_placeholder": "ਲੇਖਣ ਵਿਸ਼ਾ ਜਾਂ ਚਰਚਾ ਪ੍ਰੋਂਪਟ ਲਿਖੋ (ਜਿਵੇਂ: ਦਲੀਲ ਦਿਓ ਕਿ ਕੀ ਚਿੜੀਆਘਰ ਖ਼ਤਰੇ ਵਿੱਚ ਪਏ ਜਾਨਵਰਾਂ ਦੀ ਮਦਦ ਕਰਦੇ ਹਨ)...",
+    "grab_frames_title": "ਲੇਖਣ ਸਹਾਇਤਾ ਢਾਂਚੇ",
+    "grab_glossary_desc": "ਸ਼ਬਦਾਂ ਦੀ ਸੂਚੀ ਜਾਂ ਵਿਸ਼ੇ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ — ਕਿਸੇ ਪਾਠ ਦੀ ਲੋੜ ਨਹੀਂ।",
+    "grab_glossary_hint": "ਸੁਝਾਅ: ਬਾਅਦ ਵਿੱਚ ਤੁਸੀਂ ਇਨ੍ਹਾਂ ਹੀ ਸ਼ਬਦਾਂ ਨਾਲ ਅਨੁਕੂਲਿਤ ਪਾਠ ਜਾਂ ਕੁਇਜ਼ ਜੋੜ ਸਕਦੇ ਹੋ।",
+    "grab_glossary_placeholder": "ਆਪਣੀ ਸ਼ਬਦ ਸੂਚੀ ਜਾਂ ਵਿਸ਼ਾ ਪੇਸਟ ਕਰੋ (ਜਿਵੇਂ: ਪ੍ਰਕਾਸ਼ ਸੰਸ਼ਲੇਸ਼ਣ, ਕਲੋਰੋਫਿਲ, ਸਟੋਮਾਟਾ, ਗਲੂਕੋਜ਼, ਆਕਸੀਜਨ)...",
+    "grab_glossary_title": "ਸ਼ਬਦਾਵਲੀ / ਸ਼ਬਦਕੋਸ਼",
+    "grab_math_desc": "ਸਿੱਧੇ ਸਮਾਂਬੱਧ CBM ਗਣਿਤ ਜਾਂਚ, ਸ਼ੁੱਧਤਾ ਅਭਿਆਸ ਜਾਂ ਫਲੂਐਂਸੀ ਮੇਜ਼ 'ਤੇ ਜਾਓ।",
+    "grab_math_hint": "100% ਔਫਲਾਈਨ ਕੰਮ ਕਰਦਾ ਹੈ — AI ਦੀ ਲੋੜ ਨਹੀਂ।",
+    "grab_math_title": "ਗਣਿਤ ਪ੍ਰਵਾਹ ਅਤੇ ਮੇਜ਼",
+    "grab_plan_desc": "ਕਿਸੇ ਵਿਸ਼ੇ ਜਾਂ ਮਿਆਰ ਤੋਂ ਸਿੱਧਾ UDL ਪਾਠ ਰੂਪਰੇਖਾ ਤਿਆਰ ਕਰੋ।",
+    "grab_plan_hint": "ਬਾਅਦ ਵਿੱਚ ਇਸੇ ਯੋਜਨਾ ਤੋਂ ਸਹਾਇਕ ਪਾਠ, ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਜਾਂਚਾਂ ਬਣਾਓ।",
+    "grab_plan_placeholder": "ਵਿਸ਼ਾ, ਟੀਚਾ ਜਾਂ ਮਿਆਰ (ਜਿਵੇਂ: ਚੌਥੀ ਜਮਾਤ ਦੇ ਭਿੰਨ — ਮੁੱਖ ਭਿੰਨਾਂ ਦੀ ਤੁਲਨਾ, 45 ਮਿੰਟ)...",
+    "grab_plan_title": "ਤੁਰੰਤ ਪਾਠ ਯੋਜਨਾ",
+    "grab_quiz_desc": "ਕਿਸੇ ਵਿਸ਼ੇ ਜਾਂ ਸਿੱਖਣ ਟੀਚੇ ਤੋਂ ਸਿੱਧਾ ਰਚਨਾਤਮਕ ਜਾਂਚ ਤਿਆਰ ਕਰੋ।",
+    "grab_quiz_hint": "ਤੁਰੰਤ ਸਵਾਲ ਤਿਆਰ ਕਰਦਾ ਹੈ; ਅੱਗੇ ਤੁਸੀਂ ਪਾਠ ਜਾਂ ਸ਼ਬਦਾਵਲੀ ਸੂਚੀ ਜੋੜ ਸਕਦੇ ਹੋ।",
+    "grab_quiz_placeholder": "ਵਿਦਿਆਰਥੀਆਂ ਦੀ ਕਿਸ ਗੱਲ ਦੀ ਜਾਂਚ ਕਰਨੀ ਹੈ? (ਜਿਵੇਂ: ਵੱਖ-ਵੱਖ ਹਰ ਵਾਲੇ ਭਿੰਨਾਂ ਦਾ ਜੋੜ — 5ਵੀਂ ਜਮਾਤ)...",
+    "grab_quiz_title": "ਤੁਰੰਤ ਕੁਇਜ਼ / ਜਾਂਚ",
+    "grade_level": "ਜਮਾਤ ਦਾ ਪੱਧਰ",
+    "grow_into_lesson": "ਜੁੜੇ ਹੋਏ ਪਾਠ ਵਿੱਚ ਵਧਾਓ →",
+    "hide_extra_options": "ਵਾਧੂ ਵਿਕਲਪ ਲੁਕਾਓ",
+    "hide_text": "ਟੈਕਸਟ ਲੁਕਾਓ",
+    "import_text": "ਟੈਕਸਟ ਆਯਾਤ ਕਰੋ",
+    "importing": "ਆਯਾਤ ਹੋ ਰਿਹਾ ਹੈ…",
+    "include_citations": "ਹਵਾਲੇ ਸ਼ਾਮਲ ਕਰੋ",
+    "included_in_pack": "✓ ਪੈਕ ਵਿੱਚ ਸ਼ਾਮਲ",
+    "interests_placeholder": "ਜਿਵੇਂ: ਫੁੱਟਬਾਲ, Minecraft",
+    "jump_single_tool": "ਇੱਕ ਟੂਲ 'ਤੇ ਜਾਓ →",
+    "length_detailed": "ਵਿਸਤ੍ਰਿਤ (~500 ਸ਼ਬਦ)",
+    "length_label": "ਲੰਬਾਈ",
+    "length_short": "ਛੋਟਾ (~150 ਸ਼ਬਦ)",
+    "length_standard": "ਮਿਆਰੀ (~250 ਸ਼ਬਦ)",
+    "loaded_sample": "ਨਮੂਨਾ ਲੋਡ ਹੋਇਆ: {topic}।",
+    "min_read": "(~{minutes} ਮਿੰਟ ਪੜ੍ਹਨ ਲਈ)",
+    "mode_full_pack": "ਪੂਰਾ ਪੈਕ ਬਣਾਓ",
+    "mode_one_at_a_time": "ਇੱਕ-ਇੱਕ ਕਰਕੇ",
+    "more_options_optional": "ਹੋਰ ਵਿਕਲਪ (ਵਿਕਲਪਿਕ)",
+    "needs_ai": "AI ਲੋੜੀਂਦਾ",
+    "new_version_short": "+ ਨਵਾਂ",
+    "open_fluency_maze": "ਫਲੂਐਂਸੀ ਮੇਜ਼ ਖੋਲ੍ਹੋ",
+    "open_math_fluency": "ਗਣਿਤ ਪ੍ਰਵਾਹ ਖੋਲ੍ਹੋ",
+    "open_offline_packets": "ਔਫਲਾਈਨ ਪੈਕੇਟ ਖੋਲ੍ਹੋ",
+    "open_offline_tools": "ਔਫਲਾਈਨ ਟੂਲ ਖੋਲ੍ਹੋ →",
+    "output_language": "ਆਉਟਪੁੱਟ ਭਾਸ਼ਾ",
+    "pack_done": "{count} ਜੁੜੇ ਹੋਏ ਸਰੋਤ ਬਣ ਗਏ!",
+    "pack_failed_summary": "{count} ਬਾਕਸ ਪੂਰੇ ਨਹੀਂ ਹੋ ਸਕੇ: {boxes}।",
+    "pack_partial": "{done} ਸਰੋਤ ਬਣ ਗਏ; {failed} ਨੂੰ ਹੇਠਾਂ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।",
+    "packet_collect_qr_desc": "ਵਿਦਿਆਰਥੀਆਂ ਦੀਆਂ ਵਰਕ ਫ਼ਾਈਲਾਂ ਇਕੱਠੀਆਂ ਕਰੋ ਜਾਂ ਆਪਣੇ ਡਿਵਾਈਸ 'ਤੇ ਨਿੱਜੀ ਤੌਰ 'ਤੇ ਸੀਲਬੰਦ QR ਨਤੀਜੇ ਸਕੈਨ ਕਰੋ।",
+    "packet_collect_qr_title": "ਨਤੀਜੇ ਇਕੱਠੇ ਕਰੋ ਅਤੇ ਸੀਲਬੰਦ QR ਸਕੈਨ ਕਰੋ",
+    "packet_maker_desc": "ਵੱਖਰਾ ਔਫਲਾਈਨ ਪੈਕੇਟ ਨਿਰਮਾਤਾ ਖੋਲ੍ਹੋ (ਸ਼ਬਦ ਧੁਨੀਆਂ, ਰੀਡਿੰਗ ਮੇਜ਼, ਘਰ ਲੈ ਜਾਣ ਵਾਲੀਆਂ ਫ਼ਾਈਲਾਂ)।",
+    "packet_maker_title": "ਸੁਤੰਤਰ ਪੈਕੇਟ ਮੇਕਰ (HTML)",
+    "packet_math_fluency_desc": "ਪੂਰੀ ਸਕ੍ਰੀਨ ਵਿੱਚ ਸਮਾਂਬੱਧ ਗਣਿਤ ਜਾਂਚ, ਬਿਨਾਂ ਸਮੇਂ ਦਾ ਸ਼ੁੱਧਤਾ ਅਭਿਆਸ ਅਤੇ ਫਲੂਐਂਸੀ ਮੇਜ਼।",
+    "packet_math_fluency_title": "ਗਣਿਤ ਪ੍ਰਵਾਹ ਅਤੇ CBM ਜਾਂਚ",
+    "packet_word_sounds_desc": "ਪਹਿਲਾਂ ਤੋਂ ਰਿਕਾਰਡ ਆਡੀਓ ਨਾਲ ਘਰ ਲਈ ਔਫਲਾਈਨ ਫੋਨਿਕਸ ਅਤੇ ਘੱਟੋ-ਘੱਟ ਜੋੜੇ ਪੈਕੇਟ ਬਣਾਓ।",
+    "packet_word_sounds_title": "ਸ਼ਬਦ ਧੁਨੀਆਂ / ਫੋਨਿਕਸ ਪੈਕੇਟ",
+    "passage_topic_aria": "ਪਾਠ ਦਾ ਵਿਸ਼ਾ",
+    "paste_heading": "ਆਪਣਾ ਸ਼ੁਰੂਆਤੀ ਪਾਠ ਪੇਸਟ ਕਰੋ ਜਾਂ ਬੋਲ ਕੇ ਲਿਖੋ ({count} ਸ਼ਬਦ)",
+    "paste_placeholder": "ਆਪਣਾ ਪਾਠ, ਲੇਖ, ਨੋਟਸ ਪੇਸਟ ਕਰੋ ਜਾਂ ਇੱਥੇ ਟੈਕਸਟ ਟਾਈਪ ਕਰੋ...",
+    "preset_full_udl": "ਪੂਰਾ UDL ਪਾਠ (5)",
+    "preset_reading_support": "ਪੜ੍ਹਾਈ ਸਹਾਇਤਾ (3)",
+    "preview_text": "ਟੈਕਸਟ ਝਲਕ",
+    "print_share": "ਪ੍ਰਿੰਟ / ਸਾਂਝਾ ਕਰੋ",
+    "quick_presets": "ਤੁਰੰਤ ਪ੍ਰੀਸੈੱਟ:",
+    "rail_add_box": "+ {box} ਜੋੜੋ",
+    "rail_back": "← ਪਾਠ ਨਕਸ਼ਾ",
+    "rail_connect_ai": "AI ਜੋੜੋ",
+    "rail_full_workspace": "ਪੂਰਾ ਵਰਕਸਪੇਸ",
+    "rail_more": "+ ਹੋਰ ▾",
+    "rail_nav_aria": "ਪਾਠ ਨਕਸ਼ਾ ਨੈਵੀਗੇਸ਼ਨ",
+    "reading_file": "ਤੁਹਾਡੀ ਫ਼ਾਈਲ ਪੜ੍ਹੀ ਜਾ ਰਹੀ ਹੈ…",
+    "reading_format": "ਪੜ੍ਹਨ ਦਾ ਫਾਰਮੈਟ",
+    "retry_failed": "ਅਸਫ਼ਲ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+    "role_family": "ਪਰਿਵਾਰ",
+    "role_independent": "ਸਵੈ-ਅਧਿਐਨ",
+    "role_teacher": "ਸਰਲ ਪ੍ਰਵਾਹ",
+    "seed_ready": "ਤੁਰੰਤ-ਟੂਲ ਆਧਾਰ ਤਿਆਰ ਹੈ",
+    "source_paste": "ਪੇਸਟ ਜਾਂ ਟਾਈਪ ਕਰੋ",
+    "source_upload": "PDF / Doc ਅਪਲੋਡ ਕਰੋ",
+    "source_url": "ਵੈੱਬ URL",
+    "source_write_ai": "AI ਨਾਲ ਲਿਖੋ",
+    "start_connected_flow": "ਜੁੜਿਆ ਪ੍ਰਵਾਹ ਸ਼ੁਰੂ ਕਰੋ →",
+    "start_here_prompt": "ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ — ਤੁਹਾਡੇ ਕੋਲ ਜੋ ਸਮੱਗਰੀ ਹੈ ਉਸ ਮੁਤਾਬਕ ਮਾਰਗ ਚੁਣੋ:",
+    "start_new": "ਨਵਾਂ ਸ਼ੁਰੂ ਕਰੋ",
+    "status_building_resource": "ਤੁਹਾਡਾ ਸਰੋਤ ਬਣ ਰਿਹਾ ਹੈ…",
+    "status_reading_file": "ਤੁਹਾਡੀ ਫ਼ਾਈਲ ਜਾਂ ਵੈੱਬ ਪੰਨਾ ਪੜ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
+    "status_writing_passage": "ਤੁਹਾਡਾ ਸ਼ੁਰੂਆਤੀ ਪਾਠ ਲਿਖਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
+    "step3_ai_hint": "ਅਨੁਕੂਲਿਤ ਪਾਠ, ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਜਾਂਚਾਂ ਬਣਾਉਣ ਲਈ AI ਪ੍ਰਦਾਤਾ ਜੋੜੋ — ਜਾਂ AI ਤੋਂ ਬਿਨਾਂ ਔਫਲਾਈਨ ਪੈਕੇਟ ਅਤੇ ਗਣਿਤ ਪ੍ਰਵਾਹ ਤੁਰੰਤ ਵਰਤੋ।",
+    "student_interests": "ਵਿਦਿਆਰਥੀ ਦੀਆਂ ਦਿਲਚਸਪੀਆਂ",
+    "tone_academic": "ਅਕਾਦਮਿਕ",
+    "tone_engaging": "ਦਿਲਚਸਪ",
+    "tone_informative": "ਜਾਣਕਾਰੀ ਭਰਪੂਰ",
+    "tone_label": "ਸ਼ੈਲੀ",
+    "tone_narrative": "ਕਹਾਣੀ / ਬਿਰਤਾਂਤ",
+    "try_asking": "ਇਹ ਪੁੱਛ ਕੇ ਦੇਖੋ:",
+    "try_example": "ਉਦਾਹਰਨ ਅਜ਼ਮਾਓ",
+    "try_sample_label": "ਜਾਂ ਇੱਕ ਨਮੂਨਾ ਅਜ਼ਮਾਓ:",
+    "upload_hint": "PDF, Word ਦਸਤਾਵੇਜ਼ (.docx), ਟੈਕਸਟ ਫ਼ਾਈਲ ਜਾਂ ਪੰਨੇ ਦੀ ਫੋਟੋ ਅਪਲੋਡ ਕਰੋ।",
+    "use_this_material": "ਇਹ ਸਮੱਗਰੀ ਵਰਤੋ →",
+    "view_latest": "ਨਵੀਨਤਮ ਦੇਖੋ ({count})",
+    "view_resource": "ਸਰੋਤ ਦੇਖੋ →",
+    "words_ready": "{count} ਸ਼ਬਦ ਤਿਆਰ",
+    "working": "ਕੰਮ ਜਾਰੀ ਹੈ…",
+    "write_ai_placeholder": "AI ਨੂੰ ਕਿਸ ਵਿਸ਼ੇ 'ਤੇ ਪਾਠ ਲਿਖਣਾ ਚਾਹੀਦਾ ਹੈ? (ਜਿਵੇਂ: ਮਧੂ-ਮੱਖੀਆਂ ਫੁੱਲਾਂ ਦਾ ਪਰਾਗਣ ਕਿਵੇਂ ਕਰਦੀਆਂ ਹਨ)",
+    "write_passage": "ਪਾਠ ਲਿਖੋ",
+    "writing_passage": "ਪਾਠ ਲਿਖਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
+    "yes": "ਹਾਂ"
   },
   "submission_inbox": {
     "student_drawing": "ਵਿਦਿਆਰਥੀ ਦਾ ਚਿੱਤਰ",
@@ -44128,5 +44441,42 @@
     "highlights_and_notes": "ਹਾਈਲਾਈਟ ਅਤੇ ਨੋਟ ({count})",
     "drawing_attached": "[ਵਿਦਿਆਰਥੀ ਦਾ ਚਿੱਤਰ ਨੱਥੀ]",
     "voice_note_attached": "[ਆਵਾਜ਼ ਨੋਟ ਨੱਥੀ]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "{count} ਸੁਰੱਖਿਅਤ ਵਰਕਸਪੇਸ ਵਿੱਚ",
+      "across_saved_workspace_other": "{count} ਸੁਰੱਖਿਅਤ ਵਰਕਸਪੇਸਾਂ ਵਿੱਚ",
+      "remediation_count_one": "{count} ਸੁਧਾਰ",
+      "remediation_count_other": "{count} ਸੁਧਾਰ"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "ਸੰਦਰਭ",
+      "related": "ਸਬੰਧਤ",
+      "tour_visited": "{visited} / {total} ਦੇਖੇ ਗਏ"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "ਅੱਗੇ ਵਧਣ ਤੋਂ ਪਹਿਲਾਂ ਇੱਕ ਸਰੋਤ ਚੁਣੋ।",
+    "filter_options": "ਵਿਕਲਪ ਫਿਲਟਰ ਕਰੋ",
+    "filter_options_ph": "ਵਿਕਲਪ ਲੱਭੋ…",
+    "invalid_value": "ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਵੈਧ ਮੁੱਲ ਦਰਜ ਕਰੋ।",
+    "multiline_hint": "ਜਮ੍ਹਾਂ ਕਰਨ ਲਈ Ctrl/Cmd + Enter",
+    "select_one_badge": "ਇੱਕ ਚੁਣੋ",
+    "selected_badge": "✓ ਚੁਣਿਆ ਗਿਆ"
+  },
+  "schoolrewards": {
+    "path_join": "ਮੌਜੂਦਾ ਸਟੋਰ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੋ",
+    "path_practice": "ਡੈਮੋ ਅਜ਼ਮਾਓ",
+    "path_setup": "ਸਕੂਲ ਸਟੋਰ ਸੈੱਟਅੱਪ ਕਰੋ"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "AI ਨਿਰਦੇਸ਼ ਉਪਲਬਧ ਨਹੀਂ ਸਨ, ਇਸ ਲਈ AlloFlow ਨੇ ਤਿੰਨ ਸੰਪਾਦਨਯੋਗ ਸ਼ੁਰੂਆਤੀ ਵਿਕਲਪ ਤਿਆਰ ਕੀਤੇ ਹਨ।",
+    "applied_and_prefilled": "{fields} ਸੈੱਟ ਕੀਤਾ ਗਿਆ। ਮਿਆਰ ਕੋਡ ਯੂਨੀਵਰਸਲ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਪਹਿਲਾਂ ਤੋਂ ਭਰਿਆ ਗਿਆ ਹੈ।",
+    "code_prefilled": "ਕੋਡ {code} ਯੂਨੀਵਰਸਲ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਪਹਿਲਾਂ ਤੋਂ ਭਰਿਆ ਗਿਆ ਹੈ — ਵਰਤੋਂ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ।",
+    "draw_failed": "ਕੋਈ ਮਿਆਰ ਨਹੀਂ ਚੁਣਿਆ ਜਾ ਸਕਿਆ।",
+    "lookup_failed": "ਇਸ ਲਈ ਕੋਈ ਮਿਆਰ ਕੋਡ ਨਹੀਂ ਲੱਭਿਆ ਜਾ ਸਕਿਆ।",
+    "no_standards_loaded": "ਚੁਣਨ ਲਈ ਕੋਈ ਮਿਆਰ ਲੋਡ ਨਹੀਂ ਕੀਤੇ ਗਏ ਹਨ।"
   }
 }

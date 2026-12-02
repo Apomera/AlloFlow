@@ -4080,7 +4080,8 @@
     "status_translating_part": "ກຳລັງແປສ່ວນທີ່ {current} ຈາກ {total}...",
     "status_resuming": "ກຳລັງດຳເນີນການແປຕໍ່ ({done}/{total})...",
     "status_no_ai_custom": "ບໍ່ມີຊຸດພາສາທີ່ສ້າງໄວ້ລ່ວງໜ້າສຳລັບ {lang}, ແລະ ການແປພາສາດ້ວຍ AI ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ.",
-    "status_pack_unreachable": "ບໍ່ສາມາດດາວໂຫຼດຊຸດພາສາ {lang} ໄດ້ໃນຕອນນີ້ (ເຄືອຂ່າຍ ຫຼື ຕົວກອງໂຮງຮຽນໄດ້ບລັອກເຊີບເວີພາສາ). ກະລຸນາກວດສອບການເຊື່ອມຕໍ່ແລ້ວລອງໃໝ່."
+    "status_pack_unreachable": "ບໍ່ສາມາດດາວໂຫຼດຊຸດພາສາ {lang} ໄດ້ໃນຕອນນີ້ (ເຄືອຂ່າຍ ຫຼື ຕົວກອງໂຮງຮຽນໄດ້ບລັອກເຊີບເວີພາສາ). ກະລຸນາກວດສອບການເຊື່ອມຕໍ່ແລ້ວລອງໃໝ່.",
+    "ai_translation_note": "ສ່ວນຕິດຕໍ່ຜູ້ໃຊ້ຖືກແປໂດຍ AI; ບາງໜ້າຈໍຍັງເປັນພາສາອັງກິດຢູ່."
   },
   "languages": {
     "english": "ອັງກິດ",
@@ -4188,7 +4189,11 @@
     "qr_unavailable_build": "The QR generator is not available in this build.",
     "enable_adventure": "Include Adventure in this assignment",
     "enable_adventure_desc": "Off hides the Adventure panel from students. Use this when the lesson has no adventure.",
-    "permissions_paused_hint": "ການຄວບຄຸມການຜະຈົນໄພຂອງນັກຮຽນທັງໝົດຖືກລັອກໄວ້. ຕົວເລືອກສ່ວນຕົວຂອງທ່ານຈະຖືກຮັກສາໄວ້ຫາກປົດລັອກພາຍຫຼັງ."
+    "permissions_paused_hint": "ການຄວບຄຸມການຜະຈົນໄພຂອງນັກຮຽນທັງໝົດຖືກລັອກໄວ້. ຕົວເລືອກສ່ວນຕົວຂອງທ່ານຈະຖືກຮັກສາໄວ້ຫາກປົດລັອກພາຍຫຼັງ.",
+    "ui": {
+      "principal_evaluation_setup_desc": "ເປີດສູນຕັ້ງຄ່າຜູ້ປະເມີນສຳລັບສາມເສັ້ນທາງ: ວຽກສ່ວນຕົວໃນອຸປະກອນ, ຕົວຊ່ວຍແບ່ງປັນ Drive ທີ່ຜູ້ອຳນວຍການໂຮງຮຽນຈັດການ, ຫຼື ພອດທໍຂອງເຂດການສຶກສາ. ເສັ້ນທາງສ່ວນຕົວແມ່ນສະເພາະອຸປະກອນນີ້ (ຜູ້ໃດທີ່ໃຊ້ອຸປະກອນນີ້ສາມາດເປີດໄດ້) ແລະ ບໍ່ແມ່ນບັນທຶກບຸກຄະລາກອນຢ່າງເປັນທາງການ; ກະລຸນາເຊື່ອມຕໍ່ພອດທໍເຂດການສຶກສາຂອງທ່ານສຳລັບບັນທຶກທີ່ແບ່ງປັນ ແລະ ຢືນຢັນຕົວຕົນແລ້ວ. ຈະບໍ່ມີການອັບໂຫຼດຫຍັງຈົນກວ່າທ່ານຈະເລືອກໃຊ້ເສັ້ນທາງການແບ່ງປັນທີ່ເຂດການສຶກສາອະນຸມັດດ້ວຍຕົນເອງ.",
+      "school_rewards_desc": "ບັນຊີລາງວັນທີ່ໂຮງຮຽນເປັນເຈົ້າຂອງສຳລັບການຍ້ອງຍໍພະນັກງານ, ອີເມວຍອດຄົງເຫຼືອສ່ວນຕົວໄປຫາທີ່ຢູ່ນັກຮຽນທີ່ໄດ້ຮັບການຈັດການ, ຕົວຢ່າງຂອງລາງວັນ, ແລະ ການປິດຮອບແລກລາງວັນປະຈຳໄຕມາດ. ໂຄງການທົດລອງນີ້ແຍກຕ່າງຫາກຈາກ AlloHaven XP ແລະ ສາມາດເຊື່ອມຕໍ່ໄປຫາລະບົບຂອງເຂດການສຶກສາໃນພາຍຫຼັງໄດ້ໂດຍບໍ່ຕ້ອງປ່ຽນຕົວເປີດນີ້."
+    }
   },
   "toolbar": {
     "tour_take_desc": "ການແນະນຳແຕ່ລະພາກສ່ວນຂອງ AlloFlow. ຂ້າມໄປຍັງພາກສ່ວນໃດກໍໄດ້ຈາກບັດທັດສະນະສຶກສາ.",
@@ -7046,7 +7051,8 @@
     "edit_answer": "ແກ້ໄຂຄຳຕອບ",
     "edit_answer_translation": "ແກ້ໄຂການແປຄຳຕອບ",
     "edit_question": "ແກ້ໄຂຄຳຖາມ",
-    "edit_question_translation": "ແກ້ໄຂການແປຄຳຖາມ"
+    "edit_question_translation": "ແກ້ໄຂການແປຄຳຖາມ",
+    "play_all": "ຫຼິ້ນທັງໝົດ"
   },
   "lesson_plan": {
     "toast_drafting_plan": "ກຳລັງຮ່າງແຜນການສອນ...",
@@ -7736,7 +7742,15 @@
     "all_languages": "ທຸກພາສາ",
     "filter_by_language_aria": "ກັ່ນຕອງຊັບພະຍາກອນຕາມພາສາ",
     "multilingual": "ຫຼາຍພາສາ",
-    "browse_community_catalog": "ລາຍການຊຸມຊົນ"
+    "browse_community_catalog": "ລາຍການຊຸມຊົນ",
+    "rti_csv_downloaded": "ດາວໂຫຼດ CSV ສຳລັບຕິດຕາມຄວາມຄືບໜ້າ RTI ແລ້ວ",
+    "sel_station_removed": "ລຶບສະຖານີ SEL ແລ້ວ",
+    "share_preserved_unsupported": "ຊຸດນີ້ມີແຫຼ່ງບົດອ່ານທີ່ສະຫງວນໄວ້. ການແບ່ງປັນໃນຊຸມຊົນຍັງບໍ່ຮອງຮັບເທື່ອ. ກະລຸນາໃຊ້ຊຸດສື່ການຮຽນຂອງນັກຮຽນ ຫຼື ການສົ່ງອອກເອກະສານ.",
+    "share_supplemental_no_primary": "ຊຸດນີ້ມີບົດອ່ານປັບປຸງເສີມ ແຕ່ບໍ່ມີບົດອ່ານຫຼັກທີ່ກຳນົດໄວ້. ກະລຸນາຢືນຢັນວ່າຜູ້ອ່ານຈະໄດ້ຮັບບົດອ່ານຫຼັກແຍກຕ່າງຫາກ.",
+    "share_unauthorized_primary": "ບົດອ່ານທີ່ປັບປຸງຖືກໝາຍເປັນບົດອ່ານຫຼັກໂດຍບໍ່ມີການຕັດສິນໃຈທົດແທນຢ່າງຊັດເຈນຈາກຄູ. ກະລຸນາກວດສອບບົດບາດຂອງມັນກ່ອນເຜີຍແຜ່.",
+    "share_unspecified_no_primary": "ຊຸດນີ້ມີບົດອ່ານທີ່ປັບປຸງເຊິ່ງຍັງບໍ່ໄດ້ກຳນົດບົດບາດການສອນ ແລະ ບໍ່ມີບົດອ່ານຫຼັກທີ່ກຳນົດໄວ້. ກະລຸນາກວດສອບຄວາມສຳພັນກ່ອນເຜີຍແຜ່.",
+    "station_removed": "ລຶບສະຖານີແລ້ວ",
+    "submit_form_open_failed": "ບໍ່ສາມາດເປີດແບບຟອມສົ່ງຂໍ້ມູນໄດ້: {error}"
   },
   "visuals": {
     "title": "ສະໜັບສະໜຸນດ້ວຍຮູບ",
@@ -7911,7 +7925,8 @@
     "mode_manual": "Manual",
     "target_standard_label": "Target Standard",
     "finder_grade_note": "Searching for {grade} standards. Change the Target Level above to search a different grade.",
-    "mode_label": "ໂໝດການເລືອກ"
+    "mode_label": "ໂໝດການເລືອກ",
+    "toast_added_to_list": "ເພີ່ມ {code} ໃສ່ລາຍການແລ້ວ"
   },
   "glossary": {
     "title": "ບັນຊີຄຳສັບ",
@@ -8473,7 +8488,10 @@
       "undo": "ຍົກເລີກຮູບພາບສຳລັບທຸກຄຳສັບ",
       "undo_done": "ກູ້ຄືນ {count} ຮູບພາບແລ້ວ.",
       "undo_partial": "ກູ້ຄືນ {count} ຮູບພາບແລ້ວ. {kept} ຮູບຖືກປ່ຽນຫຼັງຈາກຊຸດນັ້ນ ແລະ ຖືກເກັບໄວ້."
-    }
+    },
+    "image_size_px": "{px} ພິກເຊວ",
+    "worksheet_language": "ພາສາຂອງໃບວຽກ",
+    "worksheet_no_words": "ບໍ່ມີຄຳສັບສຳລັບໃບວຽກນີ້."
   },
   "tour": {
     "skipped_unavailable": "ຂ້າມໄປແລ້ວ, ບໍ່ສາມາດໃຊ້ໄດ້ໃນມຸມມອງນີ້: {steps}",
@@ -10807,7 +10825,8 @@
     "end_probe_title": "ສິ້ນສຸດການທົດສອບກ່ອນກຳນົດບໍ?",
     "end_probe_message": "ຄວາມຄືບໜ້າຂອງການທົດສອບປັດຈຸບັນຈະສູນຫາຍ.",
     "continue_probe": "ສືບຕໍ່ການທົດສອບ",
-    "end_probe": "ສິ້ນສຸດການທົດສອບ"
+    "end_probe": "ສິ້ນສຸດການທົດສອບ",
+    "app_sound_muted": "ສຽງແອັບຖືກປິດໄວ້. ເປີດສຽງເພື່ອຟັງການບັນທຶກສຽງ."
   },
   "games": {
     "syntax": {
@@ -11103,7 +11122,24 @@
     "audio_language_stale": "ສຽງບັນທຶກ {count} ລາຍການຖືກຕັດອອກ ເພາະພາສາທີ່ບັນທຶກໄວ້ບໍ່ກົງກັບບັດອີກຕໍ່ໄປ. ສ້າງສຽງໃໝ່ເພື່ອລວມມັນເຂົ້າ.",
     "audio_language_stale_one": "ສຽງບັນທຶກ 1 ລາຍການຖືກຕັດອອກ ເພາະພາສາທີ່ບັນທຶກໄວ້ບໍ່ກົງກັບບັດອີກຕໍ່ໄປ. ສ້າງສຽງໃໝ່ເພື່ອລວມມັນເຂົ້າ.",
     "translation_skipped": "ຂ້າມບັດ {count} ໃບ ເພາະບໍ່ມີຄຳແປ.",
-    "translation_skipped_one": "ຂ້າມບັດ 1 ໃບ ເພາະບໍ່ມີຄຳແປ."
+    "translation_skipped_one": "ຂ້າມບັດ 1 ໃບ ເພາະບໍ່ມີຄຳແປ.",
+    "black_and_white": "ຂາວ-ດຳ",
+    "field_context": "ໃນບົດອ່ານ",
+    "field_definitions": "ຄຳນິຍາມ",
+    "field_etymology": "ຮາກສັບ",
+    "field_example": "ປະໂຫຍກຕົວຢ່າງ",
+    "field_images": "ຮູບພາບ",
+    "field_pronunciation": "ການອອກສຽງ ແລະ ຊະນິດຂອງຄຳ",
+    "field_translations": "ຄຳແປ",
+    "show_on_cards": "ສະແດງເທິງບັດ",
+    "study_filter_all": "ທັງໝົດ",
+    "study_flip": "ພິກບັດ",
+    "study_flip_all": "ພິກທັງໝົດ",
+    "study_hide_backs": "ເຊື່ອງດ້ານຫຼັງ",
+    "study_known": "ຮູ້ແລ້ວ",
+    "study_needs_practice": "ຕ້ອງຝຶກເພີ່ມ",
+    "study_shuffle": "ສັບປົນ",
+    "study_summary": "ສະແດງ {visible} ຈາກ {total} · ຮູ້ແລ້ວ: {known} · ຕ້ອງຝຶກເພີ່ມ: {practice}"
   },
   "memory": {
     "title": "Memory Match",
@@ -12388,7 +12424,10 @@
       "toast_regenerate_failed": "ສ້າງຄຳຖາມໃໝ່ບໍ່ສຳເລັດ."
     },
     "add_reflection": "ເພີ່ມການສະທ້ອນຄິດ",
-    "remove_reflection": "ລຶບການສະທ້ອນຄິດ"
+    "remove_reflection": "ລຶບການສະທ້ອນຄິດ",
+    "ui": {
+      "explain_highlight": "ອະທິບາຍ "
+    }
   },
   "outline": {
     "title": "ຜັງຮູບຊ່ວຍຈັດລະບຽບ",
@@ -13694,7 +13733,41 @@
     "return_pill_aria": "Return to remediation results",
     "return_pill_dismiss": "Hide the return to remediation button",
     "return_pill_dismiss_title": "Hide this. Your remediated document stays in Saved work on this device.",
-    "return_pill_title": "Your remediated document is still here, nothing was lost. Click to reopen the accessibility results."
+    "return_pill_title": "Your remediated document is still here, nothing was lost. Click to reopen the accessibility results.",
+    "reader_bar": {
+      "controls_aria": "ການຄວບຄຸມການອ່ານ",
+      "font": "ຟອນ",
+      "font_dyslexia": "ເປັນມິດກັບ dyslexia",
+      "font_family_aria": "ຕະກຸນຟອນ",
+      "font_mono": "Monospace",
+      "font_original": "ຕົ້ນສະບັບ",
+      "font_sans": "Sans-serif",
+      "font_serif": "Serif",
+      "letter": "ຕົວອັກສອນ",
+      "letter_aria": "ໄລຍະຫ່າງຕົວອັກສອນ",
+      "line": "ແຖວ",
+      "line_aria": "ໄລຍະຫ່າງແຖວ",
+      "read_aloud": "ອ່ານອອກສຽງ",
+      "reading_ruler": "ໄມ້ບັນທັດຊ່ວຍອ່ານ",
+      "reset": "ຣີເຊັດ",
+      "size": "ຂະໜາດ",
+      "size_aria": "ຂະໜາດຕົວອັກສອນ",
+      "speed": "ຄວາມໄວ",
+      "speed_aria": "ຄວາມໄວການອ່ານ",
+      "stop": "ຢຸດ",
+      "theme": "ທີມສີ",
+      "theme_aria": "ທີມສີການອ່ານ",
+      "theme_blue": "ສີຟ້າ",
+      "theme_dark": "ສີມືດ",
+      "theme_default": "ຄ່າເລີ່ມຕົ້ນ",
+      "theme_easy_read": "ອ່ານງ່າຍ",
+      "theme_green": "ສີຂຽວ",
+      "theme_high_contrast": "ຄອນທຣາສສູງ",
+      "theme_rose": "ສີກຸຫຼາບ",
+      "theme_sepia": "ສີເຊເປຍ",
+      "theme_warm": "ໂທນອຸ່ນ",
+      "tools_toggle": "ເຄື່ອງມືການອ່ານ"
+    }
   },
   "concept_sort": {
     "title": "ຈັດກຸ່ມແນວຄິດ",
@@ -14099,7 +14172,13 @@
     "edit_step_latex": "ແກ້ໄຂຂັ້ນຕອນ (LaTeX)",
     "edit_answer": "ແກ້ໄຂຄຳຕອບຂອງໂຈດຂໍ້ ${pIdx + 1}",
     "self_grade_review_pending": "ຕອບແລ້ວ {answered} ຈາກ {answerable} ຂໍ້. ໂຈດທີ່ລໍຖ້າຄູກວດ: {count} ຂໍ້. ປຸ່ມ ສົ່ງແບບປະເມີນ ຈະຍັງໃຊ້ບໍ່ໄດ້ຈົນກວ່າຄູຈະກວດສຳເລັດ.",
-    "self_grade_review_pending_all": "ໂຈດທີ່ລໍຖ້າຄູກວດ: {count} ຂໍ້. ປຸ່ມ ສົ່ງແບບປະເມີນ ຈະຍັງໃຊ້ບໍ່ໄດ້ຈົນກວ່າຄູຈະກວດສຳເລັດ."
+    "self_grade_review_pending_all": "ໂຈດທີ່ລໍຖ້າຄູກວດ: {count} ຂໍ້. ປຸ່ມ ສົ່ງແບບປະເມີນ ຈະຍັງໃຊ້ບໍ່ໄດ້ຈົນກວ່າຄູຈະກວດສຳເລັດ.",
+    "suggest_add_more_problems": "ເພີ່ມໂຈດບັນຫາຕື່ມ",
+    "suggest_add_word_problems": "ເພີ່ມໂຈດບັນຫາຄຳເວົ້າ",
+    "suggest_change_theme": "ປ່ຽນຫົວຂໍ້",
+    "suggest_make_easier": "ເຮັດໃຫ້ງ່າຍຂຶ້ນ",
+    "suggest_make_harder": "ເຮັດໃຫ້ຍາກຂຶ້ນ",
+    "suggest_simplify_steps": "ເຮັດໃຫ້ຂັ້ນຕອນງ່າຍຂຶ້ນ"
   },
   "export_menu": {
     "label": "ດາວໂຫຼດເປັນ...",
@@ -14601,7 +14680,12 @@
     "summary_generate": "Generate interview summary",
     "topic_spark_failed": "ປະກາຍຫົວຂໍ້ເຊື່ອມຕໍ່ບໍ່ໄດ້. ກະລຸນາລອງໃໝ່.",
     "topic_spark_mc_tooltip": "ເພີ່ມຕົວເລືອກຄຳຕອບທີ່ພ້ອມໃຊ້ (ເຫຼືອ {remaining})",
-    "sidebar_mode_label": "ໂໝດຕອບສຳພາດ"
+    "sidebar_mode_label": "ໂໝດຕອບສຳພາດ",
+    "safety_notice_crisis_text": "HOME ໄປທີ່ 741741",
+    "safety_notice_intro": "ກວດພົບພາສາທີ່ອ່ອນໄຫວກ່ຽວກັບການທຳຮ້າຍຕົນເອງໃນຄຳສັ່ງນີ້. ຖ້າທ່ານ ຫຼື ຄົນທີ່ທ່ານຮູ້ຈັກຕ້ອງການຄວາມຊ່ວຍເຫຼືອດ່ວນ, ກະລຸນາໂທ ຫຼື ສົ່ງຂໍ້ຄວາມໄປທີ່",
+    "safety_notice_lifeline": "(ສາຍດ່ວນປ້ອງກັນການຂ້າຕົວຕາຍ ແລະ ວິກິດການ), ສົ່ງຂໍ້ຄວາມ",
+    "safety_notice_or_call": "(ສາຍສົ່ງຂໍ້ຄວາມຊ່ວຍເຫຼືອວິກິດການ), ຫຼື ໂທຫາ",
+    "safety_notice_title": "ແຈ້ງການຊ່ວຍເຫຼືອດ້ານຄວາມປອດໄພ:"
   },
   "session": {
     "start": "ສອນສົດ",
@@ -15595,7 +15679,10 @@
     "move_later_aria": "Move {title} later",
     "reorder_aria": "Reorder {title}",
     "resource_count": "({count} items)",
-    "untitled_resource": "resource"
+    "untitled_resource": "resource",
+    "moved_earlier": "ຍ້າຍໄປກ່ອນໜ້າແລ້ວ",
+    "moved_later": "ຍ້າຍໄປພາຍຫຼັງແລ້ວ",
+    "resource_default": "ແຫຼ່ງຂໍ້ມູນການຮຽນ"
   },
   "roster": {
     "title": "Class Roster Key",
@@ -20871,7 +20958,8 @@
       "symbol_studio": ": ສະຕູດິໂອສັນຍາລັກ",
       "video_studio": ": ສະຕູດິໂອວິດີໂອ",
       "whiteboard": ": ກະດານຂາວ"
-    }
+    },
+    "behavior_lens_practice_btn": "ຮຽນຮູ້ ແລະ ຝຶກຫັດ (ບໍ່ຕ້ອງຕັ້ງຄ່າ · ຂໍ້ມູນຕົວຢ່າງ)"
   },
   "report_writer": {
     "loading": "Loading Report Writer...",
@@ -21036,7 +21124,11 @@
   },
   "pictionary": {
     "open_aria": "Open Concept Pictionary",
-    "button": "🎨 Pictionary"
+    "button": "🎨 Pictionary",
+    "ui": {
+      "you_are_drawer": "ທ່ານເປັນຜູ້ແຕ້ມຮູບ",
+      "you_are_guesser": "ທ່ານເປັນຜູ້ທາຍ"
+    }
   },
   "visual_support": {
     "teacher_modal_aria": "Visual Support from your teacher",
@@ -21152,7 +21244,16 @@
     "revert_button": "Revert last Apply",
     "toast_ai_cancelled": "AI edit cancelled; no document changes were applied.",
     "toast_reverted": "Reverted to the state before your last Apply.",
-    "token_scroll_title": "Click to scroll to this token in the diff"
+    "token_scroll_title": "Click to scroll to this token in the diff",
+    "added": "ເພີ່ມແລ້ວ",
+    "ocr_both_removed": "ທັງ Tesseract ແລະ Vision ກວດພົບສ່ວນນີ້ໃນຕົ້ນສະບັບ — ອາດຖືກລຶບໄປໂດຍບໍ່ໄດ້ຕັ້ງໃຈ. ຄລິກເພື່ອກູ້ຄືນ.",
+    "ocr_both_restored": "ກູ້ຄືນແລ້ວ. ເຄື່ອງຈັກ OCR ທັງສອງກວດພົບສ່ວນນີ້ — ອາດຖືກລຶບໄປໂດຍບໍ່ໄດ້ຕັ້ງໃຈ. ຄລິກເພື່ອຮັກສາການລຶບໄວ້.",
+    "ocr_single_removed": "ມີພຽງ {source} ທີ່ກວດພົບສ່ວນນີ້ — ອາດເປັນຄວາມຜິດພາດຂອງ OCR, ກະລຸນາກວດສອບ. ຄລິກເພື່ອກູ້ຄືນ.",
+    "ocr_single_restored": "ກູ້ຄືນແລ້ວ. ມີພຽງ {source} ທີ່ກວດພົບສ່ວນນີ້ — ອາດເປັນຄວາມຜິດພາດຂອງ OCR. ຄລິກເພື່ອຮັກສາການລຶບໄວ້.",
+    "removed": "ລຶບແລ້ວ",
+    "removed_click_restore": "ຖືກລຶບອອກຈາກຕົ້ນສະບັບ — ຄລິກເພື່ອກູ້ຄືນ",
+    "restored_click_remove": "ກູ້ຄືນແລ້ວ — ຄລິກເພື່ອຮັກສາການລຶບໄວ້",
+    "unchanged": "ບໍ່ປ່ຽນແປງ"
   },
   "volume_builder": {
     "zoom_out_aria": "Zoom out",
@@ -24381,6 +24482,27 @@
       "word_count_goal_progress": "Word-count goal progress",
       "zoom_in": "Zoom in",
       "zoom_out": "Zoom out"
+    },
+    "ui": {
+      "align_left": "ຈັດຊິດຊ້າຍ",
+      "align_right": "ຈັດຊິດຂວາ",
+      "auditing": "ກຳລັງກວດສອບ...",
+      "bottom_left": "ລຸ່ມຊ້າຍ",
+      "bottom_right": "ລຸ່ມຂວາ",
+      "cross_reference_one": "ການອ້າງອີງຂ້າມ {count} ລາຍການ",
+      "cross_reference_other": "ການອ້າງອີງຂ້າມ {count} ລາຍການ",
+      "event_count_one": "{count} ເຫດການ",
+      "event_count_other": "{count} ເຫດການ",
+      "font_size_px": "{v1} ພິກເຊວ",
+      "h5p_cloze_reading": "ການອ່ານຕື່ມຄຳໃສ່ບ່ອນວ່າງ",
+      "h5p_quiz": "ແບບທົດສອບ",
+      "h5p_study_cards": "ບັດການຮຽນ",
+      "h5p_study_notes": "ບັນທຶກການຮຽນ",
+      "idle": "ພ້ອມໃຊ້ງານ",
+      "letter_spacing_em": "ໄລຍະຫ່າງຕົວອັກສອນ {v1} em",
+      "line_spacing_value": "ຄວາມສູງແຖວ {v1} ເທົ່າ",
+      "running": "ກຳລັງເຮັດວຽກ...",
+      "widow_orphan": "ການຄວບຄຸມແຖວດ່ຽວຫົວ/ທ້າຍໜ້າ"
     }
   },
   "imagen": {
@@ -25518,7 +25640,8 @@
     "survey_question_count": "{count}/12 ຄຳຖາມ",
     "survey_question_required": "ເພີ່ມຢ່າງໜ້ອຍໜຶ່ງຄຳຖາມແບບສຳຫຼວດທີ່ມີຂໍ້ຄວາມກ່ອນສ້າງລິ້ງ.",
     "survey_range_invalid": "ຄຳຖາມຕົວເລກຕ້ອງມີຄ່າຕ່ຳສຸດໜ້ອຍກວ່າ ຫຼື ເທົ່າກັບຄ່າສູງສຸດ.",
-    "use_copy_active_link": "ໃຊ້ ຄັດລອກລິ້ງທີ່ໃຊ້ງານຢູ່ ຂ້າງລຸ່ມເພື່ອແບ່ງປັນ URL."
+    "use_copy_active_link": "ໃຊ້ ຄັດລອກລິ້ງທີ່ໃຊ້ງານຢູ່ ຂ້າງລຸ່ມເພື່ອແບ່ງປັນ URL.",
+    "optional_badge": "ບໍ່ບັງຄັບ"
   },
   "agent": {
     "where_found": "Found it — spotlighting “",
@@ -28906,7 +29029,8 @@
     "walkthrough_copilot_desc": "Turn shorthand walkthrough notes into evidence-based coaching feedback you write and approve — every claim cited back to your own notes, with practice scenarios for building the habit. Formative coaching only; never rates anyone.",
     "walkthrough_copilot_title": "Walkthrough Copilot",
     "walkthrough_desc": "Growth-framed classroom visits scored against UDL 3.0 look-fors — feedback cards for teachers, a building heatmap, trends, and inter-rater checks for research use.",
-    "walkthrough_title": "UDL Walkthrough"
+    "walkthrough_title": "UDL Walkthrough",
+    "opens_in_new_tab": "ເປີດໃນແຖບໃໝ່ ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "Accessibility preflight is unavailable.",
   "catalog_accessibility_verification_state_is_missing": "Accessibility verification state is missing from verification response.",
@@ -30461,7 +30585,196 @@
     "sub_independent": "ປະຕິບັດຕາມຂັ້ນຕອນງ່າຍໆເພື່ອປັບບົດອ່ານ, ຮຽນຄຳສັບ ຫຼື ທົດສອບຕົນເອງ.",
     "sub_teacher": "ເຮັດຕາມກ່ອງທີ່ເປັນລະບຽບເທື່ອລະຂັ້ນຕອນ, ຈັບໃຊ້ເຄື່ອງມືດ່ຽວ ຫຼື ໃຫ້ AlloBot ຈັດແຜນຜັງໃຫ້ທ່ານ.",
     "switch_full": "ປ່ຽນໄປພື້ນທີ່ເຮັດວຽກເຕັມ",
-    "title": "ແຜນຜັງບົດຮຽນ"
+    "title": "ແຜນຜັງບົດຮຽນ",
+    "active_path": "✓ ເສັ້ນທາງທີ່ກຳລັງໃຊ້",
+    "add": "ເພີ່ມ",
+    "add_to_pack": "+ ເພີ່ມໃສ່ຊຸດ",
+    "article_url_aria": "URL ຂອງບົດຄວາມ",
+    "badge_grab_go": "ໃຊ້ໄດ້ທັນທີ",
+    "badge_next": "ຕໍ່ໄປ →",
+    "badge_offline_ready": "ພ້ອມໃຊ້ອອບໄລນ໌",
+    "badge_ready": "✓ ພ້ອມແລ້ວ",
+    "badge_recommended": "ແນະນຳ",
+    "badge_suggested": "ສະເໜີແນະ",
+    "bot_dismiss_plan": "ປິດແຜນທີ່ສະເໜີ",
+    "bot_grade_label": "ຊັ້ນຮຽນ: {grade}",
+    "bot_interest_label": "ຄວາມສົນໃຈ: {interest}",
+    "bot_language_label": "ພາສາ: {language}",
+    "bot_path_grab": "ເຄື່ອງມືດ່ຽວດ່ວນ",
+    "bot_path_label": "ເສັ້ນທາງ: {path}",
+    "bot_path_lesson": "ບົດຮຽນເຊື່ອມຕໍ່",
+    "bot_path_packets": "ຊຸດເອກະສານອອບໄລນ໌",
+    "bot_plan_heading": "ແຜນທີ່ AlloBot ສະເໜີ — ກວດສອບ ແລະ ປັບແຕ່ງກ່ອນເລີ່ມ",
+    "bot_toggle_boxes_hint": "ເລືອກກ່ອງທີ່ຕ້ອງການລວມເຂົ້າ (ຄລິກກ່ອງໃດກໍໄດ້ເພື່ອປັບກ່ອນສ້າງ):",
+    "bot_topic_label": "ຫົວຂໍ້: {topic}",
+    "box_family_adventure_desc": "ປ່ຽນຫົວຂໍ້ໃຫ້ເປັນນິທານການຮຽນຮູ້ທີ່ເລືອກທາງເດີນເອງໄດ້.",
+    "box_family_adventure_title": "ນິທານໂຕ້ຕອບ",
+    "box_family_glossary_desc": "ຄຳສັບສຳຄັນອະທິບາຍແບບງ່າຍໆ ພ້ອມຕົວເລືອກແປເປັນພາສາບ້ານ.",
+    "box_family_glossary_title": "ລາຍການຄຳສັບ ແລະ ຮູບພາບ",
+    "box_family_quiz_desc": "ຄຳຖາມຄວາມເຂົ້າໃຈງ່າຍໆ ສຳລັບລົມກັນຮ່ວມກັນ.",
+    "box_family_quiz_title": "ກວດສອບດ່ວນ",
+    "box_family_simplified_desc": "ປັບບົດອ່ານໃຫ້ຢູ່ໃນລະດັບທີ່ອ່ານສະບາຍ ພ້ອມສຽງອ່ານອອກສຽງ.",
+    "box_family_simplified_title": "ບົດອ່ານທີ່ງ່າຍຂຶ້ນ",
+    "box_ind_faq_desc": "ຄຳຖາມ ແລະ ຄຳຕອບສຳຄັນ ພ້ອມໂໝດທົບທວນຄວາມຈຳດ້ວຍຕົນເອງ.",
+    "box_ind_frames_desc": "ແນວທາງການຂຽນ ແລະ ສະທ້ອນຄວາມຄິດຢ່າງເປັນລະບົບ ພ້ອມການເວົ້າເພື່ອພິມ.",
+    "box_ind_frames_title": "ແນວທາງການຮຽນ",
+    "box_ind_glossary_desc": "ຄຳສັບສຳຄັນ ພ້ອມຄຳນິຍາມທີ່ຊັດເຈນ ແລະ ຄຳແປ.",
+    "box_ind_glossary_title": "ຄຳສັບຫຼັກ",
+    "box_ind_quiz_desc": "ທົດສອບຄວາມເຂົ້າໃຈຂອງທ່ານ ພ້ອມຄຳອະທິບາຍທັນທີຈາກບົດອ່ານ.",
+    "box_ind_quiz_title": "ແບບທົດສອບກວດຕົນເອງ",
+    "box_ind_simplified_desc": "ສະບັບທີ່ຊັດເຈນເໝາະກັບລະດັບຂອງທ່ານ ພ້ອມສຽງອ່ານ ແລະ ເຄື່ອງມືການຮຽນ.",
+    "box_teacher_faq_desc": "ແກ້ໄຂຄວາມເຂົ້າໃຈຜິດລ່ວງໜ້າດ້ວຍບັດຖາມ-ຕອບແບບຄລິກໄດ້ ແລະ ໂໝດກວດຕົນເອງ.",
+    "box_teacher_faq_title": "ຖາມ-ຕອບດ່ວນ",
+    "box_teacher_frames_desc": "ໂຄງສ້າງປະໂຫຍກ ແລະ ແນວທາງຄຳຕອບທີ່ເປັນລະບົບ ພ້ອມການເວົ້າເພື່ອພິມ.",
+    "box_teacher_glossary_desc": "ບັດຄຳສັບລະດັບ 2 ແລະ ລະດັບ 3 ພ້ອມຮູບພາບ ແລະ ການສະໜັບສະໜູນພາສາບ້ານ.",
+    "box_teacher_glossary_title": "ຄຳສັບ ແລະ ຮູບພາບ",
+    "box_teacher_plan_desc": "ລຳດັບບົດຮຽນຕາມຫຼັກ UDL ພ້ອມສອນ ຫຼື ພິມອອກ.",
+    "box_teacher_plan_title": "ແຜນການສອນ",
+    "box_teacher_quiz_desc": "ຄຳຖາມປະເມີນລະຫວ່າງຮຽນ, ການກວດຄວາມໝັ້ນໃຈ ແລະ ຄຳອະທິບາຍອີງຕາມບົດອ່ານ.",
+    "box_teacher_quiz_title": "ກວດສອບຄວາມເຂົ້າໃຈ",
+    "box_teacher_simplified_desc": "ບົດອ່ານແບ່ງລະດັບ ພ້ອມສຽງອ່ານແບບຄາລາໂອເກະ, ແຍກພະຍາງ ແລະ ຮອງຮັບສອງພາສາ.",
+    "box_teacher_simplified_title": "ບົດອ່ານປັບລະດັບ",
+    "boxes_ready_progress": "ພ້ອມແລ້ວ {built} ຈາກ {total} ກ່ອງ — ເປີດກ່ອງສີຂຽວໃດກໍໄດ້ ຫຼື ສ້າງຂັ້ນຕອນຕໍ່ໄປ.",
+    "build_mode_aria": "ໂໝດການສ້າງ",
+    "build_selected": "ສ້າງ {count} ລາຍການທີ່ເລືອກ",
+    "building": "ກຳລັງສ້າງ…",
+    "building_progress": "ກຳລັງສ້າງ ({done}/{total})…",
+    "built_count_label": "ສ້າງແລ້ວ ({count}):",
+    "cancel": "ຍົກເລີກ",
+    "change_material": "ປ່ຽນເອກະສານ",
+    "choose_file": "ເລືອກໄຟລ໌",
+    "clear": "ລ້າງ",
+    "clear_material_confirm": "ລ້າງເອກະສານບໍ?",
+    "connect_ai_settings": "ເຊື່ອມຕໍ່ AI ໃນການຕັ້ງຄ່າ",
+    "create_another_version": "ສ້າງສະບັບອື່ນ",
+    "create_tool": "ສ້າງ {tool}",
+    "crumb_1": "1. ເອກະສານ",
+    "crumb_2": "2. ປັບແຕ່ງດ່ວນ",
+    "crumb_3": "3. ສ້າງກ່ອງ",
+    "crumb_4": "4. ສົ່ງມອບ",
+    "deliver_print_pdf_word": "ພິມ / PDF / Word",
+    "deliver_student_qr": "ລິ້ງນັກຮຽນ / QR",
+    "deliver_teach_live": "ສອນສົດ",
+    "deliver_translate_pack": "ແປຊຸດເອກະສານ",
+    "done": "ສຳເລັດ",
+    "expand_reading_passage": "ຂະຫຍາຍເປັນບົດອ່ານ",
+    "format_dialogue": "ບົດສົນທະນາ / ບົດລະຄອນ",
+    "format_narrative": "ນິທານ / ເລື່ອງເລົ່າ",
+    "format_news": "ບົດຂ່າວ",
+    "format_poetry": "ບົດກອນ",
+    "format_standard": "ບົດອ່ານມາດຕະຖານ",
+    "grab_ai_hint": "ຍັງບໍ່ໄດ້ເຊື່ອມຕໍ່ AI — ເຊື່ອມຕໍ່ຜູ້ໃຫ້ບໍລິການ AI ເພື່ອສ້າງເຄື່ອງມືນີ້, ຫຼື ລອງໃຊ້ຄວາມຄ່ອງແຄ້ວຄະນິດສາດ ແລະ ຊຸດອອບໄລນ໌ (ບໍ່ຕ້ອງໃຊ້ AI).",
+    "grab_faq_desc": "ປ່ຽນຫົວຂໍ້ໃດກໍໄດ້ໃຫ້ເປັນບັດຖາມ-ຕອບທີ່ຊັດເຈນ, ມີສຽງ ແລະ ໂໝດກວດຕົນເອງ.",
+    "grab_faq_hint": "ລວມມີສຽງຄາລາໂອເກະ ຫຼິ້ນທັງໝົດ ແລະ ໂໝດທົບທວນຄວາມຈຳດ້ວຍຕົນເອງ.",
+    "grab_faq_placeholder": "ໃສ່ຫົວຂໍ້ ຫຼື ແນວຄິດຍາກທີ່ນັກຮຽນມັກຖາມ (ຕົວຢ່າງ: ສາມອຳນາດຂອງລັດຖະບານເຮັດວຽກແນວໃດ)...",
+    "grab_faq_title": "ຖາມ-ຕອບດ່ວນ / ຄູ່ມືການຮຽນ",
+    "grab_frames_desc": "ສ້າງຄຳເລີ່ມຕົ້ນປະໂຫຍກ ແລະ ໂຄງສ້າງຄຳຕອບຈາກຫົວຂໍ້ໃດກໍໄດ້.",
+    "grab_frames_hint": "ລວມມີການເວົ້າເພື່ອພິມໃນທຸກໂຄງສ້າງສຳລັບຜູ້ຮຽນ.",
+    "grab_frames_placeholder": "ໃສ່ຫົວຂໍ້ການຂຽນ ຫຼື ການສົນທະນາ (ຕົວຢ່າງ: ໂຕ້ແຍ້ງວ່າສວນສັດຊ່ວຍສັດໃກ້ສູນພັນຫຼືບໍ່)...",
+    "grab_frames_title": "ໂຄງສ້າງຊ່ວຍການຂຽນ",
+    "grab_glossary_desc": "ເລີ່ມຈາກລາຍການຄຳສັບ ຫຼື ຫົວຂໍ້ — ບໍ່ຈຳເປັນຕ້ອງມີບົດອ່ານ.",
+    "grab_glossary_hint": "ຄຳແນະນຳ: ທ່ານສາມາດເພີ່ມບົດອ່ານປັບລະດັບ ຫຼື ແບບທົດສອບໂດຍໃຊ້ຄຳສັບເຫຼົ່ານີ້ໄດ້ພາຍຫຼັງ.",
+    "grab_glossary_placeholder": "ວາງລາຍການຄຳສັບ ຫຼື ຫົວຂໍ້ຂອງທ່ານ (ຕົວຢ່າງ: ການສັງເຄາະແສງ, ຄລໍໂຣຟິວ, ປາກໃບ, ກລູໂກສ, ອົກຊີແຊນ)...",
+    "grab_glossary_title": "ຄຳສັບ / ວັດຈະນານຸກົມ",
+    "grab_math_desc": "ເຂົ້າສູ່ແບບທົດສອບ CBM ຈັບເວລາ, ຝຶກຄວາມຖືກຕ້ອງ ຫຼື ເກມວົງກົດຄວາມຄ່ອງແຄ້ວທັນທີ.",
+    "grab_math_hint": "ເຮັດວຽກອອບໄລນ໌ 100% — ບໍ່ຕ້ອງໃຊ້ AI.",
+    "grab_math_title": "ຄວາມຄ່ອງແຄ້ວຄະນິດສາດ ແລະ ວົງກົດ",
+    "grab_plan_desc": "ຮ່າງໂຄງຮ່າງບົດຮຽນ UDL ໂດຍກົງຈາກຫົວຂໍ້ ຫຼື ມາດຕະຖານ.",
+    "grab_plan_hint": "ສ້າງບົດອ່ານເສີມ, ຄຳສັບ ແລະ ການກວດສອບໂດຍກົງຈາກແຜນນີ້ພາຍຫຼັງ.",
+    "grab_plan_placeholder": "ຫົວຂໍ້, ເປົ້າໝາຍ ຫຼື ມາດຕະຖານ (ຕົວຢ່າງ: ເລກສ່ວນ ປ.4 — ປຽບທຽບເລກສ່ວນອ້າງອີງ, 45 ນາທີ)...",
+    "grab_plan_title": "ແຜນການສອນດ່ວນ",
+    "grab_quiz_desc": "ສ້າງການປະເມີນລະຫວ່າງຮຽນໂດຍກົງຈາກຫົວຂໍ້ ຫຼື ຈຸດປະສົງການຮຽນ.",
+    "grab_quiz_hint": "ສ້າງຄຳຖາມທັນທີ; ທ່ານສາມາດເຊື່ອມຕໍ່ບົດອ່ານ ຫຼື ລາຍການຄຳສັບຕໍ່ໄປໄດ້.",
+    "grab_quiz_placeholder": "ຕ້ອງການກວດສອບນັກຮຽນເລື່ອງໃດ? (ຕົວຢ່າງ: ການບວກເລກສ່ວນທີ່ພູດຕ່າງກັນ — ປ.5)...",
+    "grab_quiz_title": "ແບບທົດສອບ / ກວດສອບດ່ວນ",
+    "grade_level": "ລະດັບຊັ້ນຮຽນ",
+    "grow_into_lesson": "ຂະຫຍາຍເປັນບົດຮຽນເຊື່ອມຕໍ່ →",
+    "hide_extra_options": "ເຊື່ອງຕົວເລືອກເພີ່ມເຕີມ",
+    "hide_text": "ເຊື່ອງຂໍ້ຄວາມ",
+    "import_text": "ນຳເຂົ້າຂໍ້ຄວາມ",
+    "importing": "ກຳລັງນຳເຂົ້າ…",
+    "include_citations": "ລວມແຫຼ່ງອ້າງອີງ",
+    "included_in_pack": "✓ ລວມຢູ່ໃນຊຸດແລ້ວ",
+    "interests_placeholder": "ຕົວຢ່າງ: ເຕະບານ, Minecraft",
+    "jump_single_tool": "ໄປທີ່ເຄື່ອງມືດ່ຽວ →",
+    "length_detailed": "ລະອຽດ (~500 ຄຳ)",
+    "length_label": "ຄວາມຍາວ",
+    "length_short": "ສັ້ນ (~150 ຄຳ)",
+    "length_standard": "ມາດຕະຖານ (~250 ຄຳ)",
+    "loaded_sample": "ໂຫຼດຕົວຢ່າງແລ້ວ: {topic}.",
+    "min_read": "(~{minutes} ນາທີອ່ານ)",
+    "mode_full_pack": "ສ້າງຊຸດເຕັມ",
+    "mode_one_at_a_time": "ເທື່ອລະອັນ",
+    "more_options_optional": "ຕົວເລືອກເພີ່ມເຕີມ (ທາງເລືອກ)",
+    "needs_ai": "ຕ້ອງການ AI",
+    "new_version_short": "+ ໃໝ່",
+    "open_fluency_maze": "ເປີດວົງກົດຄວາມຄ່ອງແຄ້ວ",
+    "open_math_fluency": "ເປີດຄວາມຄ່ອງແຄ້ວຄະນິດສາດ",
+    "open_offline_packets": "ເປີດຊຸດອອບໄລນ໌",
+    "open_offline_tools": "ເປີດເຄື່ອງມືອອບໄລນ໌ →",
+    "output_language": "ພາສາຜົນໄດ້ຮັບ",
+    "pack_done": "ສ້າງຊັບພະຍາກອນເຊື່ອມຕໍ່ {count} ລາຍການສຳເລັດແລ້ວ!",
+    "pack_failed_summary": "{count} ກ່ອງຍັງບໍ່ສຳເລັດ: {boxes}.",
+    "pack_partial": "ສ້າງແລ້ວ {done} ລາຍການ; {failed} ລາຍການສາມາດລອງໃໝ່ໄດ້ດ້ານລຸ່ມ.",
+    "packet_collect_qr_desc": "ເພີ່ມໄຟລ໌ວຽກນັກຮຽນ ຫຼື ສະແກນຜົນ QR ທີ່ລັອກໄວ້ຢ່າງເປັນສ່ວນຕົວໃນອຸປະກອນຂອງທ່ານ.",
+    "packet_collect_qr_title": "ຮວບຮວມຜົນ ແລະ ສະແກນ QR ທີ່ປິດຜະໜຶກ",
+    "packet_maker_desc": "ເປີດຕົວສ້າງຊຸດອອບໄລນ໌ສະເພາະ (ສຽງຄຳສັບ, ວົງກົດການອ່ານ, ໄຟລ໌ເອົາກັບບ້ານ).",
+    "packet_maker_title": "ຕົວສ້າງຊຸດເອກະສານແບບອິດສະຫຼະ (HTML)",
+    "packet_math_fluency_desc": "ແບບທົດສອບຄະນິດສາດຈັບເວລາ, ຝຶກຄວາມຖືກຕ້ອງບໍ່ຈັບເວລາ ແລະ ວົງກົດຄວາມຄ່ອງແຄ້ວແບບເຕັມຈໍ.",
+    "packet_math_fluency_title": "ຄວາມຄ່ອງແຄ້ວຄະນິດສາດ ແລະ ແບບທົດສອບ CBM",
+    "packet_word_sounds_desc": "ສ້າງຊຸດໂຟນິກ ແລະ ຄູ່ສຽງອອບໄລນ໌ສຳລັບເອົາກັບບ້ານ ພ້ອມສຽງທີ່ບັນທຶກໄວ້ລ່ວງໜ້າ.",
+    "packet_word_sounds_title": "ຊຸດສຽງຄຳສັບ / ໂຟນິກ",
+    "passage_topic_aria": "ຫົວຂໍ້ບົດອ່ານ",
+    "paste_heading": "ວາງ ຫຼື ເວົ້າເພື່ອປ້ອນບົດອ່ານເລີ່ມຕົ້ນຂອງທ່ານ ({count} ຄຳ)",
+    "paste_placeholder": "ວາງບົດອ່ານ, ບົດຄວາມ, ບັນທຶກ ຫຼື ພິມຂໍ້ຄວາມທີ່ນີ້...",
+    "preset_full_udl": "ບົດຮຽນ UDL ເຕັມຮູບແບບ (5)",
+    "preset_reading_support": "ສະໜັບສະໜູນການອ່ານ (3)",
+    "preview_text": "ເບິ່ງຕົວຢ່າງຂໍ້ຄວາມ",
+    "print_share": "ພິມ / ແບ່ງປັນ",
+    "quick_presets": "ຄ່າຕັ້ງລ່ວງໜ້າດ່ວນ:",
+    "rail_add_box": "+ ເພີ່ມ {box}",
+    "rail_back": "← ແຜນທີ່ບົດຮຽນ",
+    "rail_connect_ai": "ເຊື່ອມຕໍ່ AI",
+    "rail_full_workspace": "ພື້ນທີ່ເຮັດວຽກເຕັມ",
+    "rail_more": "+ ເພີ່ມເຕີມ ▾",
+    "rail_nav_aria": "ການນຳທາງແຜນທີ່ບົດຮຽນ",
+    "reading_file": "ກຳລັງອ່ານໄຟລ໌ຂອງທ່ານ…",
+    "reading_format": "ຮູບແບບການອ່ານ",
+    "retry_failed": "ລອງໃໝ່ລາຍການທີ່ບໍ່ສຳເລັດ",
+    "role_family": "ຄອບຄົວ",
+    "role_independent": "ຮຽນດ້ວຍຕົນເອງ",
+    "role_teacher": "ຂັ້ນຕອນງ່າຍ",
+    "seed_ready": "ຂໍ້ມູນຕັ້ງຕົ້ນເຄື່ອງມືດ່ວນພ້ອມແລ້ວ",
+    "source_paste": "ວາງ ຫຼື ພິມ",
+    "source_upload": "ອັບໂຫຼດ PDF / ເອກະສານ",
+    "source_url": "URL ເວັບ",
+    "source_write_ai": "ຂຽນດ້ວຍ AI",
+    "start_connected_flow": "ເລີ່ມຂັ້ນຕອນເຊື່ອມຕໍ່ →",
+    "start_here_prompt": "ເລີ່ມທີ່ນີ້ — ເລືອກເສັ້ນທາງທີ່ເໝາະກັບສິ່ງທີ່ທ່ານມີໃນຕອນນີ້:",
+    "start_new": "ເລີ່ມໃໝ່",
+    "status_building_resource": "ກຳລັງສ້າງຊັບພະຍາກອນຂອງທ່ານ…",
+    "status_reading_file": "ກຳລັງອ່ານໄຟລ໌ ຫຼື ໜ້າເວັບຂອງທ່ານ…",
+    "status_writing_passage": "ກຳລັງຂຽນບົດອ່ານເລີ່ມຕົ້ນຂອງທ່ານ…",
+    "step3_ai_hint": "ເຊື່ອມຕໍ່ຜູ້ໃຫ້ບໍລິການ AI ເພື່ອສ້າງບົດອ່ານປັບລະດັບ, ຄຳສັບ ແລະ ການກວດສອບ — ຫຼື ສຳຫຼວດຊຸດອອບໄລນ໌ ແລະ ຄວາມຄ່ອງແຄ້ວຄະນິດສາດທັນທີໂດຍບໍ່ຕ້ອງໃຊ້ AI.",
+    "student_interests": "ຄວາມສົນໃຈຂອງນັກຮຽນ",
+    "tone_academic": "ວິຊາການ",
+    "tone_engaging": "ໜ້າສົນໃຈ",
+    "tone_informative": "ໃຫ້ຂໍ້ມູນ",
+    "tone_label": "ນ້ຳສຽງ",
+    "tone_narrative": "ນິທານ / ເລື່ອງເລົ່າ",
+    "try_asking": "ລອງຖາມ:",
+    "try_example": "ລອງຕົວຢ່າງ",
+    "try_sample_label": "ຫຼື ລອງຕົວຢ່າງ:",
+    "upload_hint": "ອັບໂຫຼດ PDF, ເອກະສານ Word (.docx), ໄຟລ໌ຂໍ້ຄວາມ ຫຼື ຮູບຖ່າຍໜ້າເຈ້ຍ.",
+    "use_this_material": "ໃຊ້ເອກະສານນີ້ →",
+    "view_latest": "ເບິ່ງລ່າສຸດ ({count})",
+    "view_resource": "ເບິ່ງຊັບພະຍາກອນ →",
+    "words_ready": "ພ້ອມແລ້ວ {count} ຄຳ",
+    "working": "ກຳລັງເຮັດວຽກ…",
+    "write_ai_placeholder": "ໃຫ້ AI ຂຽນບົດອ່ານກ່ຽວກັບຫົວຂໍ້ໃດ? (ຕົວຢ່າງ: ເຜິ້ງປະສົມເກສອນດອກໄມ້ແນວໃດ)",
+    "write_passage": "ຂຽນບົດອ່ານ",
+    "writing_passage": "ກຳລັງຂຽນບົດອ່ານ…",
+    "yes": "ແມ່ນ"
   },
   "submission_inbox": {
     "student_drawing": "ຮູບແຕ້ມຂອງນັກຮຽນ",
@@ -30475,5 +30788,42 @@
     "highlights_and_notes": "ຈຸດເດັ່ນ ແລະ ບັນທຶກ ({count})",
     "drawing_attached": "[ແນບຮູບແຕ້ມຂອງນັກຮຽນແລ້ວ]",
     "voice_note_attached": "[ແນບບັນທຶກສຽງແລ້ວ]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "ໃນ {count} ພື້ນທີ່ເຮັດວຽກທີ່ບັນທຶກໄວ້",
+      "across_saved_workspace_other": "ໃນ {count} ພື້ນທີ່ເຮັດວຽກທີ່ບັນທຶກໄວ້",
+      "remediation_count_one": "ການແກ້ໄຂ {count} ລາຍການ",
+      "remediation_count_other": "ການແກ້ໄຂ {count} ລາຍການ"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "ບໍລິບົດ",
+      "related": "ທີ່ກ່ຽວຂ້ອງ",
+      "tour_visited": "ເຂົ້າຊົມແລ້ວ {visited} / {total}"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "ເລືອກແຫຼ່ງຂໍ້ມູນກ່ອນດຳເນີນການຕໍ່.",
+    "filter_options": "ກັ່ນຕອງຕົວເລືອກ",
+    "filter_options_ph": "ຄົ້ນຫາຕົວເລືອກ…",
+    "invalid_value": "ກະລຸນາປ້ອນຄ່າທີ່ຖືກຕ້ອງ.",
+    "multiline_hint": "Ctrl/Cmd + Enter ເພື່ອສົ່ງ",
+    "select_one_badge": "ເລືອກໜຶ່ງອັນ",
+    "selected_badge": "✓ ເລືອກແລ້ວ"
+  },
+  "schoolrewards": {
+    "path_join": "ເຂົ້າຮ່ວມຮ້ານທີ່ມີຢູ່ແລ້ວ",
+    "path_practice": "ລອງໃຊ້ຕົວຢ່າງ",
+    "path_setup": "ຕັ້ງຄ່າຮ້ານຂອງໂຮງຮຽນ"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "ຄຳແນະນຳ AI ບໍ່ສາມາດໃຊ້ງານໄດ້, ດັ່ງນັ້ນ AlloFlow ຈຶ່ງກະກຽມຕົວເລີ່ມຕົ້ນທີ່ແກ້ໄຂໄດ້ສາມອັນໃຫ້.",
+    "applied_and_prefilled": "ຕັ້ງຄ່າ {fields} ແລ້ວ. ລະຫັດມາດຕະຖານຖືກຕື່ມໄວ້ລ່ວງໜ້າໃນການຕັ້ງຄ່າທົ່ວໄປແລ້ວ.",
+    "code_prefilled": "ລະຫັດ {code} ຖືກຕື່ມໄວ້ລ່ວງໜ້າໃນການຕັ້ງຄ່າທົ່ວໄປ — ກະລຸນາກວດສອບກ່ອນນຳໃຊ້.",
+    "draw_failed": "ບໍ່ສາມາດສຸ່ມເລືອກມາດຕະຖານໄດ້.",
+    "lookup_failed": "ບໍ່ສາມາດຄົ້ນຫາລະຫັດມາດຕະຖານສຳລັບລາຍການນັ້ນໄດ້.",
+    "no_standards_loaded": "ບໍ່ມີມາດຕະຖານທີ່ໂຫຼດໄວ້ໃຫ້ສຸ່ມເລືອກ."
   }
 }

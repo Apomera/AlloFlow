@@ -8995,7 +8995,8 @@
     "end_probe_title": "Değerlendirmeyi erken bitir?",
     "end_probe_message": "Mevcut değerlendirme ilerlemesi kaybolacak.",
     "continue_probe": "Değerlendirmeye devam et",
-    "end_probe": "Değerlendirmeyi bitir"
+    "end_probe": "Değerlendirmeyi bitir",
+    "app_sound_muted": "Uygulama sesi kapalı. Kayıtları dinlemek için sesi açın."
   },
   "common": {
     "audio_device_voice_no_file": "Cihaz sesi metni sesli okur ama dosya olarak kaydedilemez. Ses indirmek için anlatıcı ayarlarından bir bulut sesi veya yerel bir ses seçin.",
@@ -11401,7 +11402,15 @@
     "all_languages": "Tüm diller",
     "filter_by_language_aria": "Kaynakları dile göre filtrele",
     "multilingual": "Çok dilli",
-    "browse_community_catalog": "Topluluk Kataloğu"
+    "browse_community_catalog": "Topluluk Kataloğu",
+    "rti_csv_downloaded": "RTI ilerleme takibi için CSV indirildi",
+    "sel_station_removed": "SEL istasyonu kaldırıldı",
+    "share_preserved_unsupported": "Bu paket korunmuş okuma kaynakları içeriyor. Topluluk paylaşımı bunları henüz desteklemiyor. Öğrenci kaynak paketi veya belge dışa aktarma özelliğini kullanın.",
+    "share_supplemental_no_primary": "Bu paket ek bir uyarlanmış metin içeriyor ancak atanmış bir ana metin bulunmuyor. Okuyucuların ana metni ayrı olarak alacağını doğrulayın.",
+    "share_unauthorized_primary": "Bir uyarlanmış metin, eğitimcinin açık bir değiştirme kararı olmadan ana metin olarak işaretlenmiş. Yayınlamadan önce rolünü gözden geçirin.",
+    "share_unspecified_no_primary": "Bu paket, öğretim rolü belirlenmemiş bir uyarlanmış metin içeriyor ve atanmış bir ana metni bulunmuyor. Yayınlamadan önce ilişkiyi gözden geçirin.",
+    "station_removed": "İstasyon kaldırıldı",
+    "submit_form_open_failed": "Gönderim formu açılamadı: {error}"
   },
   "input": {
     "empty_student_explore_open": "Öğrenme araçlarını aç",
@@ -13666,7 +13675,10 @@
       "undo": "Tüm kelimeler için görselleri geri al",
       "undo_done": "{count} görsel geri yüklendi.",
       "undo_partial": "{count} görsel geri yüklendi. Toplu işlemden sonra değişen {kept} görsel korundu."
-    }
+    },
+    "image_size_px": "{px} piksel",
+    "worksheet_language": "Çalışma kağıdı dili",
+    "worksheet_no_words": "Çalışma kağıdı için kullanılabilir sözcük bulunmuyor."
   },
   "text_tools": {
     "click_to_add": "Sözlüğe eklemek için tıklayın",
@@ -13742,7 +13754,24 @@
     "audio_language_stale": "Kayıtlı dilleri artık kartlarla uyuşmadığı için {count} ses kaydı dışarıda bırakıldı. Dahil etmek için sesi yenileyin.",
     "audio_language_stale_one": "Kayıtlı dili artık kartla uyuşmadığı için 1 ses kaydı dışarıda bırakıldı. Dahil etmek için sesi yenileyin.",
     "translation_skipped": "Çevirileri eksik olduğu için {count} kart atlandı.",
-    "translation_skipped_one": "Çevirisi eksik olduğu için 1 kart atlandı."
+    "translation_skipped_one": "Çevirisi eksik olduğu için 1 kart atlandı.",
+    "black_and_white": "Siyah Beyaz",
+    "field_context": "Metin içinde",
+    "field_definitions": "Tanımlar",
+    "field_etymology": "Sözcük kökleri",
+    "field_example": "Örnek cümle",
+    "field_images": "Görseller",
+    "field_pronunciation": "Telaffuz ve sözcük türü",
+    "field_translations": "Çeviriler",
+    "show_on_cards": "Kartlarda göster",
+    "study_filter_all": "Tümü",
+    "study_flip": "Çevir",
+    "study_flip_all": "Tümünü çevir",
+    "study_hide_backs": "Arka yüzleri gizle",
+    "study_known": "Biliniyor",
+    "study_needs_practice": "Pratik gerekiyor",
+    "study_shuffle": "Karıştır",
+    "study_summary": "{total} karttan {visible} tanesi gösteriliyor · Biliniyor: {known} · Pratik gerekiyor: {practice}"
   },
   "language_selector": {
     "search_placeholder": "Dil girin...",
@@ -13766,7 +13795,8 @@
     "status_translating_part": "{total} parçadan {current}. parça çevriliyor...",
     "status_resuming": "Çeviri sürdürülüyor ({done}/{total})…",
     "status_no_ai_custom": "{lang} için hazır dil paketi yok ve YZ çevirisi kurulmamış.",
-    "status_pack_unreachable": "{lang} dil paketi şu anda indirilemedi (ağ veya okul filtresi dil sunucusunu engelledi). Bağlantınızı kontrol edip yeniden deneyin."
+    "status_pack_unreachable": "{lang} dil paketi şu anda indirilemedi (ağ veya okul filtresi dil sunucusunu engelledi). Bağlantınızı kontrol edip yeniden deneyin.",
+    "ai_translation_note": "Arayüz yapay zeka tarafından çevrildi; bazı ekranlar hâlâ İngilizce."
   },
   "languages": {
     "english": "İngilizce",
@@ -16151,7 +16181,10 @@
       "type_to_enable_submit": "Göndermeyi etkinleştirmek için bir yanıt yaz"
     },
     "student_view_help": "Aşağıdaki soruları yanıtla. Göndermeden önce yanıtlarını gözden geçirebilirsin.",
-    "student_view_title": "Değerlendirmen"
+    "student_view_title": "Değerlendirmen",
+    "ui": {
+      "explain_highlight": "Açıkla "
+    }
   },
   "outline": {
     "title": "Görsel Düzenleyici",
@@ -16670,7 +16703,8 @@
     "stop_saving_audio": "Ses kaydetmeyi durdur",
     "stop_saving_tts": "TTS kaydetmeyi durdur",
     "udl_goal_desc": "Dili ve sembolleri netleştirme. SSS'ler kavram yanılgılarını önceden görmeye yardımcı olur ve hızlı başvuru sağlar.",
-    "udl_goal_label": "UDL Hedefi:"
+    "udl_goal_label": "UDL Hedefi:",
+    "play_all": "Tümünü oynat"
   },
   "analysis": {
     "passage_versions_not_needed": "Gerek yok",
@@ -17605,7 +17639,28 @@
     "zoom_in": "Yakınlaştır",
     "zoom_in_2": "Yakınlaştır",
     "zoom_out": "Uzaklaştır",
-    "zoom_out_2": "Uzaklaştır"
+    "zoom_out_2": "Uzaklaştır",
+    "ui": {
+      "align_left": "Sola hizala",
+      "align_right": "Sağa hizala",
+      "auditing": "Denetleniyor...",
+      "bottom_left": "Sol alt",
+      "bottom_right": "Sağ alt",
+      "cross_reference_one": "{count} çapraz başvuru",
+      "cross_reference_other": "{count} çapraz başvuru",
+      "event_count_one": "{count} etkinlik",
+      "event_count_other": "{count} etkinlik",
+      "font_size_px": "{v1} piksel",
+      "h5p_cloze_reading": "Boşluk doldurmalı okuma",
+      "h5p_quiz": "Kısa sınav",
+      "h5p_study_cards": "Çalışma kartları",
+      "h5p_study_notes": "Çalışma notları",
+      "idle": "boşta",
+      "letter_spacing_em": "{v1} em harf aralığı",
+      "line_spacing_value": "{v1} kat satır yüksekliği",
+      "running": "Çalışıyor...",
+      "widow_orphan": "Tek kalan satır (widow/orphan)"
+    }
   },
   "pdf_audit": {
     "reattach_mismatch": "Yeniden eklenen PDF, denetlenenden farklı{detail}. Yine de devam ediliyor — sonuçlar orijinal denetimle tutarsız olabilir.",
@@ -18711,7 +18766,41 @@
       "your_decision": "Kararınız:"
     },
     "storm_budget_paused_body": "Bu çalıştırma hız sınırı bekleme bütçesine ulaştı (İşleme Hattı Ayarları). Belirlenimci düzeltmeler ve denetim korundu, son doğrulanan sürümünüz saklandı; devam etmek yeni bir bütçeyle sürdürür.",
-    "storm_budget_paused_toast": "Yapay Zeka düzeltmesi duraklatıldı: bu çalıştırma hız sınırı bekleme bütçesine ulaştı. Son doğrulanan sürümünüz korundu; yeni bir bütçeyle devam etmek için Yapay Zeka düzeltmesini sürdür seçeneğini seçin veya İşleme Hattı Ayarlarından bütçeyi artırın."
+    "storm_budget_paused_toast": "Yapay Zeka düzeltmesi duraklatıldı: bu çalıştırma hız sınırı bekleme bütçesine ulaştı. Son doğrulanan sürümünüz korundu; yeni bir bütçeyle devam etmek için Yapay Zeka düzeltmesini sürdür seçeneğini seçin veya İşleme Hattı Ayarlarından bütçeyi artırın.",
+    "reader_bar": {
+      "controls_aria": "Okuma denetimleri",
+      "font": "Yazı tipi",
+      "font_dyslexia": "Disleksi dostu",
+      "font_family_aria": "Yazı tipi ailesi",
+      "font_mono": "Eşit aralıklı",
+      "font_original": "Orijinal",
+      "font_sans": "Sans-serif",
+      "font_serif": "Serif",
+      "letter": "Harf",
+      "letter_aria": "Harf aralığı",
+      "line": "Satır",
+      "line_aria": "Satır aralığı",
+      "read_aloud": "Sesli oku",
+      "reading_ruler": "Okuma cetveli",
+      "reset": "Sıfırla",
+      "size": "Boyut",
+      "size_aria": "Metin boyutu",
+      "speed": "Hız",
+      "speed_aria": "Okuma hızı",
+      "stop": "Durdur",
+      "theme": "Tema",
+      "theme_aria": "Okuma teması",
+      "theme_blue": "Mavi",
+      "theme_dark": "Koyu",
+      "theme_default": "Varsayılan",
+      "theme_easy_read": "Kolay okuma",
+      "theme_green": "Yeşil",
+      "theme_high_contrast": "Yüksek kontrast",
+      "theme_rose": "Gül",
+      "theme_sepia": "Sepya",
+      "theme_warm": "Sıcak",
+      "tools_toggle": "Okuma araçları"
+    }
   },
   "concept_sort": {
     "explanation_unavailable": "Şu anda bir açıklama oluşturulamadı. Birazdan tekrar deneyin.",
@@ -19346,7 +19435,13 @@
     "verification_needs_review": "Öğretmen incelemesi gerekiyor",
     "verification_review_notice": "Bu problem öğretmen incelemesi gerektiriyor. Otomatik kontroller bu soruyu ve yanıtı doğrulayamadı. Değerlendirme için kullanmadan önce soruyu, yanıt anahtarını ve çözüm adımlarını kontrol edin.",
     "verification_teacher_acknowledge": "Bu soruyu ve yanıtı inceledim",
-    "verification_teacher_reviewed": "Öğretmen inceledi (hesaplamalı olarak doğrulanmadı)"
+    "verification_teacher_reviewed": "Öğretmen inceledi (hesaplamalı olarak doğrulanmadı)",
+    "suggest_add_more_problems": "Daha fazla soru ekle",
+    "suggest_add_word_problems": "Metinli problemler ekle",
+    "suggest_change_theme": "Temayı değiştir",
+    "suggest_make_easier": "Daha kolay yap",
+    "suggest_make_harder": "Daha zor yap",
+    "suggest_simplify_steps": "Adımları basitleştir"
   },
   "progression": {
     "title": "Müfredat İlerlemesi",
@@ -19567,7 +19662,8 @@
     "grade_aria": "Sınıf düzeyi",
     "results_count": "{count} standart bulundu",
     "searching": "Standartlar aranıyor…",
-    "mode_label": "Seçim modu"
+    "mode_label": "Seçim modu",
+    "toast_added_to_list": "{code} listeye eklendi"
   },
   "export_menu": {
     "label": "Farklı İndir...",
@@ -20299,7 +20395,12 @@
       "panel_guide": "Bakış açılarını karşılaştırmak, her ikisine de soru sormak ve fikirlerinin nerede ayrıştığını keşfetmek için iki figür seç.",
       "single_guide": "Fikirlerini keşfetmek ve devam soruları sormak için bir figür seç."
     },
-    "sidebar_mode_label": "Görüşme yanıt modu"
+    "sidebar_mode_label": "Görüşme yanıt modu",
+    "safety_notice_crisis_text": "741741 numarasına HOME",
+    "safety_notice_intro": "Bu istemde kendine zarar vermeyle ilgili hassas bir dil algılandı. Sizin veya tanıdığınız birinin acil desteğe ihtiyacı varsa arayın veya mesaj gönderin:",
+    "safety_notice_lifeline": "(İntihar ve Kriz Destek Hattı), kısa mesaj gönderin:",
+    "safety_notice_or_call": "(Kriz Mesaj Hattı) veya arayın:",
+    "safety_notice_title": "Güvenlik destek bildirimi:"
   },
   "session": {
     "start": "Canlı Ders Ver",
@@ -22676,7 +22777,10 @@
     "move_later_aria": "{title} ögesini sonraya taşı",
     "reorder_aria": "{title} ögesini yeniden sırala",
     "resource_count": "({count} öge)",
-    "untitled_resource": "kaynak"
+    "untitled_resource": "kaynak",
+    "moved_earlier": " daha erkene taşındı",
+    "moved_later": " daha sonraya taşındı",
+    "resource_default": "Kaynak"
   },
   "roster": {
     "title": "Sınıf Listesi Anahtarı",
@@ -24038,7 +24142,11 @@
     "allow_student_byok_ai_adults_desc": "QR ve Sınıf Posta Kutusu bağlantıları varsayılan olarak Yapay Zeka kapalı kalır. Google Gemini API koşulları kullanıcıların 18 yaş ve üzeri olmasını gerektirir ve diğer sağlayıcılar reşit olmayanlar için kendi koşullarını belirler; bu nedenle AlloFlow bunu yetişkin eğitimi ve üniversite sınıflarıyla sınırlar. Öğrenciler yalnızca oturuma özel kendi anahtarlarını doğrulamalıdır; sizin API anahtarınız asla paylaşılmaz.",
     "student_byok_adults_confirmed": "Bu projeyi kullanan her öğrencinin 18 yaş ve üzeri olduğunu onaylıyorum",
     "student_byok_adults_confirmed_desc": "Zorunlu. Bu işaretlenene kadar öğrenci bağlantıları Yapay Zeka kapalı kalır.",
-    "permissions_paused_hint": "Tüm öğrenci Macera kontrolleri kilitlendi. Daha sonra kilidi açarsanız bireysel seçimleriniz korunur."
+    "permissions_paused_hint": "Tüm öğrenci Macera kontrolleri kilitlendi. Daha sonra kilidi açarsanız bireysel seçimleriniz korunur.",
+    "ui": {
+      "principal_evaluation_setup_desc": "Üç yol için değerlendirici kurulum merkezini açar: cihazda özel çalışma, okul müdürü tarafından yönetilen Drive paylaşım yardımcısı veya ilçe portalı. Özel yol cihaza özeldir (bu cihazı kullanan herkes açabilir) ve resmi personel kaydı değildir; paylaşımlı ve doğrulanmış kayıtlar için ilçe portalınızı bağlayın. İlçe onaylı bir paylaşım yolunu bilinçli olarak kullanmadığınız sürece hiçbir şey yüklenmez.",
+      "school_rewards_desc": "Personel takdiri, yönetilen öğrenci adreslerine özel bakiye e-postaları, ödül önizlemeleri ve kilitli dönem kapanışı için okula ait bir ödül defteri. Bu pilot çalışma AlloHaven XP'den ayrı kalır ve daha sonra bu başlatıcıyı değiştirmeden ilçeye ait bir kuruluma yönlendirilebilir."
+    }
   },
   "bot": {
     "mood_idle": "Ben Allo! Yardıma mı ihtiyacın var?",
@@ -28346,7 +28454,8 @@
       "symbol_studio": ": Sembol Stüdyosu",
       "video_studio": ": Video Stüdyosu",
       "whiteboard": ": Beyaz Tahta"
-    }
+    },
+    "behavior_lens_practice_btn": "Öğren ve Pratik Yap (Kurulum Yok · Örnek Veri)"
   },
   "report_writer": {
     "loading": "Report Writer yükleniyor...",
@@ -29364,7 +29473,11 @@
   },
   "pictionary": {
     "open_aria": "Kavram Pictionary'sini aç",
-    "button": "🎨 Pictionary"
+    "button": "🎨 Pictionary",
+    "ui": {
+      "you_are_drawer": "Çizen sensin",
+      "you_are_guesser": "Tahmin eden sensin"
+    }
   },
   "visual_support": {
     "teacher_modal_aria": "Öğretmeninizden Görsel Destek",
@@ -29783,7 +29896,16 @@
     "revert_button": "Son Uygulamayı Geri Al",
     "toast_ai_cancelled": "Yapay zeka düzenlemesi iptal edildi; belgede hiçbir değişiklik uygulanmadı.",
     "toast_reverted": "Son Uygulama öncesindeki duruma geri dönüldü.",
-    "token_scroll_title": "Fark görünümünde bu parçaya kaydırmak için tıklayın"
+    "token_scroll_title": "Fark görünümünde bu parçaya kaydırmak için tıklayın",
+    "added": "eklendi",
+    "ocr_both_removed": "Hem Tesseract hem de Vision bunu kaynakta gördü — muhtemelen yanlışlıkla atlandı. Geri yüklemek için tıklayın.",
+    "ocr_both_restored": "Geri yüklendi. Her iki OCR motoru da bunu gördü — muhtemelen yanlışlıkla atlandı. Kaldırılmış tutmak için tıklayın.",
+    "ocr_single_removed": "Yalnızca {source} bunu gördü — OCR hatası olabilir, lütfen doğrulayın. Geri yüklemek için tıklayın.",
+    "ocr_single_restored": "Geri yüklendi. Yalnızca {source} bunu gördü — OCR hatası olabilir. Kaldırılmış tutmak için tıklayın.",
+    "removed": "kaldırıldı",
+    "removed_click_restore": "Kaynaktan kaldırıldı — geri yüklemek için tıklayın",
+    "restored_click_remove": "Geri yüklendi — kaldırılmış tutmak için tıklayın",
+    "unchanged": "değişmedi"
   },
   "volume_builder": {
     "zoom_out_aria": "Uzaklaştır",
@@ -33904,7 +34026,8 @@
     "title_self_contained": "Bağımsız ev ödevi",
     "uploading_to_mailbox": "Posta kutunuza yükleniyor…",
     "showing_assignments_count": "{total} ödevden {shown} tanesi gösteriliyor",
-    "survey_question_count": "{count}/12 soru"
+    "survey_question_count": "{count}/12 soru",
+    "optional_badge": "isteğe bağlı"
   },
   "agent": {
     "where_found": "Buldum — ekranda «",
@@ -37295,7 +37418,8 @@
     "walkthrough_copilot_desc": "Kısa sınıf ziyareti notlarını, sizin yazıp onayladığınız kanıta dayalı koçluk geri bildirimine dönüştürün — her gözlem kendi notlarınıza atıf yapar ve alışkanlık kazanmak için pratik senaryolar içerir. Yalnızca biçimlendirici koçluk içindir; kimseye puan vermez.",
     "walkthrough_copilot_title": "Sınıf Ziyareti Yardımcı Pilotu",
     "walkthrough_desc": "UDL 3.0 göstergelerine göre puanlanan gelişim odaklı sınıf ziyaretleri — öğretmenler için geri bildirim kartları, okul ısı haritası, eğilimler ve araştırma için değerlendiriciler arası kontroller.",
-    "walkthrough_title": "UDL Sınıf Ziyareti"
+    "walkthrough_title": "UDL Sınıf Ziyareti",
+    "opens_in_new_tab": "Yeni sekmede açılır ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "Erişilebilirlik ön kontrolü kullanılamıyor.",
   "catalog_accessibility_verification_state_is_missing": "Doğrulama yanıtında erişilebilirlik doğrulama durumu eksik.",
@@ -43916,7 +44040,196 @@
     "sub_independent": "Bir okumayı uyarlamak, kelime öğrenmek veya kendinizi test etmek için basit adımları izleyin.",
     "sub_teacher": "Düzenli kutuları adım adım izleyin, tek bir araç alın veya haritayı sizin için AlloBot'un hazırlamasına izin verin.",
     "switch_full": "Tam Çalışma Alanına Geç",
-    "title": "Ders Haritası"
+    "title": "Ders Haritası",
+    "active_path": "✓ Etkin yol",
+    "add": "Ekle",
+    "add_to_pack": "+ Pakete ekle",
+    "article_url_aria": "Makale URL'si",
+    "badge_grab_go": "Hızlı Kullanım",
+    "badge_next": "Sonraki →",
+    "badge_offline_ready": "Çevrimdışı Hazır",
+    "badge_ready": "✓ Hazır",
+    "badge_recommended": "Önerilen",
+    "badge_suggested": "Tavsiye Edilen",
+    "bot_dismiss_plan": "Önerilen planı kapat",
+    "bot_grade_label": "Sınıf: {grade}",
+    "bot_interest_label": "İlgi alanı: {interest}",
+    "bot_language_label": "Dil: {language}",
+    "bot_path_grab": "Tek Hızlı Araç",
+    "bot_path_label": "Yol: {path}",
+    "bot_path_lesson": "Bağlantılı Ders",
+    "bot_path_packets": "Çevrimdışı Paketler",
+    "bot_plan_heading": "AlloBot Önerilen Plan — çalıştırmadan önce inceleyin ve düzenleyin",
+    "bot_toggle_boxes_hint": "Eklenecek kutuları seçin (oluşturmadan önce düzenlemek için herhangi bir kutuya tıklayın):",
+    "bot_topic_label": "Konu: {topic}",
+    "box_family_adventure_desc": "Konuyu kendi yolunu seçebileceğin etkileşimli bir öğrenme hikâyesine dönüştür.",
+    "box_family_adventure_title": "Etkileşimli Hikâye",
+    "box_family_glossary_desc": "Basitçe açıklanmış anahtar kelimeler, isteğe bağlı ev dili çevirileriyle.",
+    "box_family_glossary_title": "Kelime Listesi ve Görseller",
+    "box_family_quiz_desc": "Birlikte konuşmak için kolay kavrama soruları.",
+    "box_family_quiz_title": "Hızlı Kontrol",
+    "box_family_simplified_desc": "Sesli okuma desteğiyle metni rahat bir seviyeye uyarla.",
+    "box_family_simplified_title": "Daha Basit Okuma",
+    "box_ind_faq_desc": "Kendi kendine hatırlama kontrolü moduyla temel soru ve cevaplar.",
+    "box_ind_frames_desc": "Sesli dikte destekli yapılandırılmış yazma ve yansıtma yönergeleri.",
+    "box_ind_frames_title": "Çalışma Yönergeleri",
+    "box_ind_glossary_desc": "Açık tanımlar ve çevirilerle önemli terimler.",
+    "box_ind_glossary_title": "Anahtar Kelimeler",
+    "box_ind_quiz_desc": "Metne dayalı anlık açıklamalarla kavramanı test et.",
+    "box_ind_quiz_title": "Öz Değerlendirme Testi",
+    "box_ind_simplified_desc": "Sesli okuma ve çalışma araçlarıyla seviyene uygun daha anlaşılır sürüm.",
+    "box_teacher_faq_desc": "Tıklanabilir soru-cevap kartları ve öz kontrol moduyla kavram yanılgılarını önceden giderin.",
+    "box_teacher_faq_title": "Hızlı SSS",
+    "box_teacher_frames_desc": "Sesli dikte destekli cümle kalıpları ve yapılandırılmış yanıt yönergeleri.",
+    "box_teacher_glossary_desc": "Görseller ve ev dili desteğiyle Düzey 2 ve Düzey 3 kelime kartları.",
+    "box_teacher_glossary_title": "Kelime Dağarcığı ve Görseller",
+    "box_teacher_plan_desc": "Anlatıma veya yazdırmaya hazır, UDL uyumlu ders akışı.",
+    "box_teacher_plan_title": "Ders Planı",
+    "box_teacher_quiz_desc": "Biçimlendirici sorular, öz güven kontrolleri ve metne dayalı açıklamalar.",
+    "box_teacher_quiz_title": "Anlamayı Kontrol Et",
+    "box_teacher_simplified_desc": "Karaoke sesli okuma, heceleme ve iki dilli destekli düzeylendirilmiş metin.",
+    "box_teacher_simplified_title": "Uyarlanmış Okuma",
+    "boxes_ready_progress": "{total} kutudan {built} tanesi hazır — herhangi bir yeşil kutuyu açın veya sonraki adımı oluşturun.",
+    "build_mode_aria": "Oluşturma modu",
+    "build_selected": "Seçilen {count} Öğeyi Oluştur",
+    "building": "Oluşturuluyor…",
+    "building_progress": "Oluşturuluyor ({done}/{total})…",
+    "built_count_label": "Oluşturulanlar ({count}):",
+    "cancel": "İptal",
+    "change_material": "Materyali değiştir",
+    "choose_file": "Dosya seç",
+    "clear": "Temizle",
+    "clear_material_confirm": "Materyal temizlensin mi?",
+    "connect_ai_settings": "Ayarlar'da AI Bağla",
+    "create_another_version": "Başka bir sürüm oluştur",
+    "create_tool": "{tool} Oluştur",
+    "crumb_1": "1. Materyal",
+    "crumb_2": "2. Hızlı Ayar",
+    "crumb_3": "3. Kutuları Oluştur",
+    "crumb_4": "4. Paylaş",
+    "deliver_print_pdf_word": "Yazdır / PDF / Word",
+    "deliver_student_qr": "Öğrenci Bağlantısı / QR",
+    "deliver_teach_live": "Canlı Anlat",
+    "deliver_translate_pack": "Paketi Çevir",
+    "done": "Bitti",
+    "expand_reading_passage": "Okuma metnine genişlet",
+    "format_dialogue": "Diyalog / Senaryo",
+    "format_narrative": "Hikâye / Anlatı",
+    "format_news": "Haber Makalesi",
+    "format_poetry": "Şiir",
+    "format_standard": "Standart Okuma",
+    "grab_ai_hint": "AI henüz bağlı değil — bu aracı oluşturmak için bir AI sağlayıcısı bağlayın ya da Matematik Akıcılığı ve Çevrimdışı Paketler'i deneyin (AI gerekmez).",
+    "grab_faq_desc": "Herhangi bir konuyu öz kontrol modlu, ses destekli net soru-cevap kartlarına dönüştürün.",
+    "grab_faq_hint": "Tümünü Oynat karaoke seslendirme ve Öz Kontrol hatırlama modu içerir.",
+    "grab_faq_placeholder": "Öğrencilerin sorduğu konuyu veya zor kavramı yazın (örn. Devletin üç erki nasıl çalışır)...",
+    "grab_faq_title": "Hızlı SSS / Çalışma Rehberi",
+    "grab_frames_desc": "Herhangi bir yönergeden cümle başlangıçları ve yapılandırılmış yanıt çerçeveleri oluşturun.",
+    "grab_frames_hint": "Öğrenciler için her çerçevede sesli dikte özelliği bulunur.",
+    "grab_frames_placeholder": "Yazma yönergesini veya tartışma konusunu girin (örn. Hayvanat bahçelerinin nesli tükenen hayvanlara yardım edip etmediğini tartışın)...",
+    "grab_frames_title": "Yazma Destekleri",
+    "grab_glossary_desc": "Bir kelime listesi veya konuyla başlayın — metin gerekmez.",
+    "grab_glossary_hint": "İpucu: Daha sonra tam olarak bu kelimeleri kullanarak Uyarlanmış Okuma veya Test ekleyebilirsiniz.",
+    "grab_glossary_placeholder": "Kelime listenizi veya konuyu yapıştırın (örn. fotosentez, klorofil, stoma, glikoz, oksijen)...",
+    "grab_glossary_title": "Kelime Dağarcığı / Sözlükçe",
+    "grab_math_desc": "Doğrudan süreli CBM işlem testlerine, doğruluk alıştırmalarına veya Akıcılık Labirenti'ne geçin.",
+    "grab_math_hint": "%100 çevrimdışı çalışır — AI gerekmez.",
+    "grab_math_title": "Matematik Akıcılığı ve Labirent",
+    "grab_plan_desc": "Doğrudan bir konu veya kazanımdan UDL ders planı taslağı oluşturun.",
+    "grab_plan_hint": "Ardından bu plandan doğrudan destekleyici okumalar, kelimeler ve kontroller oluşturun.",
+    "grab_plan_placeholder": "Konu, hedef veya kazanım (örn. 4. sınıf kesirler — referans kesirleri karşılaştırma, 45 dk)...",
+    "grab_plan_title": "Hızlı Ders Planı",
+    "grab_quiz_desc": "Doğrudan bir konu veya öğrenme hedefinden biçimlendirici kontrol oluşturun.",
+    "grab_quiz_hint": "Soruları hemen oluşturur; ardından bir okuma metni veya kelime listesi bağlayabilirsiniz.",
+    "grab_quiz_placeholder": "Öğrencilerde ne kontrol edilmeli? (örn. Paydaları farklı kesirleri toplama — 5. sınıf)...",
+    "grab_quiz_title": "Hızlı Test / Kontrol",
+    "grade_level": "Sınıf düzeyi",
+    "grow_into_lesson": "Bağlantılı Derse Dönüştür →",
+    "hide_extra_options": "Ek seçenekleri gizle",
+    "hide_text": "Metni gizle",
+    "import_text": "Metni içe aktar",
+    "importing": "İçe aktarılıyor…",
+    "include_citations": "Kaynakçaları ekle",
+    "included_in_pack": "✓ Pakete eklendi",
+    "interests_placeholder": "örn. futbol, Minecraft",
+    "jump_single_tool": "Tek bir araca geç →",
+    "length_detailed": "Ayrıntılı (~500 kelime)",
+    "length_label": "Uzunluk",
+    "length_short": "Kısa (~150 kelime)",
+    "length_standard": "Standart (~250 kelime)",
+    "loaded_sample": "Örnek yüklendi: {topic}.",
+    "min_read": "(~{minutes} dk okuma)",
+    "mode_full_pack": "Tam Paket Oluştur",
+    "mode_one_at_a_time": "Teker teker",
+    "more_options_optional": "Daha fazla seçenek (isteğe bağlı)",
+    "needs_ai": "AI Gerektirir",
+    "new_version_short": "+ Yeni",
+    "open_fluency_maze": "Akıcılık Labirenti'ni Aç",
+    "open_math_fluency": "Matematik Akıcılığını Aç",
+    "open_offline_packets": "Çevrimdışı Paketleri Aç",
+    "open_offline_tools": "Çevrimdışı araçları aç →",
+    "output_language": "Çıktı dili",
+    "pack_done": "{count} bağlantılı kaynak oluşturuldu!",
+    "pack_failed_summary": "{count} kutu tamamlanamadı: {boxes}.",
+    "pack_partial": "{done} kaynak oluşturuldu; {failed} tanesi aşağıda yeniden denenebilir.",
+    "packet_collect_qr_desc": "Öğrenci çalışma dosyalarını toplayın veya mühürlü QR sonuçlarını cihazınızda gizli olarak tarayın.",
+    "packet_collect_qr_title": "Sonuçları Topla ve Mühürlü QR Tara",
+    "packet_maker_desc": "Özel çevrimdışı paket oluşturucuyu açın (Kelime Sesleri, Okuma Labirenti, eve götürülecek dosyalar).",
+    "packet_maker_title": "Bağımsız Paket Oluşturucu (HTML)",
+    "packet_math_fluency_desc": "Tam görünümde süreli işlem testleri, süresiz doğruluk alıştırmaları ve Akıcılık Labirenti.",
+    "packet_math_fluency_title": "Matematik Akıcılığı ve CBM Testleri",
+    "packet_word_sounds_desc": "Önceden kaydedilmiş seslerle ev için çevrimdışı fonik ve minimal çift paketleri oluşturun.",
+    "packet_word_sounds_title": "Kelime Sesleri / Fonik Paketi",
+    "passage_topic_aria": "Metin konusu",
+    "paste_heading": "Başlangıç metninizi yapıştırın veya dikte edin ({count} kelime)",
+    "paste_placeholder": "Okumanızı, makalenizi, notlarınızı yapıştırın veya buraya metin yazın...",
+    "preset_full_udl": "Tam UDL Dersi (5)",
+    "preset_reading_support": "Okuma Desteği (3)",
+    "preview_text": "Metni önizle",
+    "print_share": "Yazdır / Paylaş",
+    "quick_presets": "Hızlı şablonlar:",
+    "rail_add_box": "+ {box} Ekle",
+    "rail_back": "← Ders Haritası",
+    "rail_connect_ai": "AI Bağla",
+    "rail_full_workspace": "Tam Çalışma Alanı",
+    "rail_more": "+ Daha Fazla ▾",
+    "rail_nav_aria": "Ders Haritası gezinmesi",
+    "reading_file": "Dosyanız okunuyor…",
+    "reading_format": "Okuma biçimi",
+    "retry_failed": "Başarısızları yeniden dene",
+    "role_family": "Aile",
+    "role_independent": "Bireysel Çalışma",
+    "role_teacher": "Basit Akış",
+    "seed_ready": "Hızlı araç taslağı hazır",
+    "source_paste": "Yapıştır veya Yaz",
+    "source_upload": "PDF / Belge Yükle",
+    "source_url": "Web URL",
+    "source_write_ai": "AI ile Yaz",
+    "start_connected_flow": "Bağlantılı akışı başlat →",
+    "start_here_prompt": "Buradan başlayın — şu an elinizdekine en uygun yolu seçin:",
+    "start_new": "Yeni başla",
+    "status_building_resource": "Kaynağınız oluşturuluyor…",
+    "status_reading_file": "Dosyanız veya web sayfası okunuyor…",
+    "status_writing_passage": "Başlangıç metniniz yazılıyor…",
+    "step3_ai_hint": "Uyarlanmış okumalar, kelimeler ve kontroller oluşturmak için bir AI sağlayıcısı bağlayın — veya AI gerekmeden hemen Çevrimdışı Paketler ve Matematik Akıcılığı'nı keşfedin.",
+    "student_interests": "Öğrenci ilgi alanları",
+    "tone_academic": "Akademik",
+    "tone_engaging": "İlgi Çekici",
+    "tone_informative": "Bilgilendirici",
+    "tone_label": "Üslup",
+    "tone_narrative": "Hikâye / Anlatı",
+    "try_asking": "Şunu sormayı deneyin:",
+    "try_example": "Bir örnek dene",
+    "try_sample_label": "Veya bir örnek deneyin:",
+    "upload_hint": "Bir PDF, Word belgesi (.docx), metin dosyası veya sayfa fotoğrafı yükleyin.",
+    "use_this_material": "Bu materyali kullan →",
+    "view_latest": "En sonuncuyu gör ({count})",
+    "view_resource": "Kaynağı gör →",
+    "words_ready": "{count} kelime hazır",
+    "working": "İşleniyor…",
+    "write_ai_placeholder": "AI hangi konuda metin yazsın? (örn. Arılar çiçekleri nasıl tozlaştırır)",
+    "write_passage": "Metin yaz",
+    "writing_passage": "Metin yazılıyor…",
+    "yes": "Evet"
   },
   "submission_inbox": {
     "student_drawing": "Öğrenci çizimi",
@@ -43930,5 +44243,42 @@
     "highlights_and_notes": "Vurgular ve Notlar ({count})",
     "drawing_attached": "[Öğrenci çizimi eklendi]",
     "voice_note_attached": "[Sesli not eklendi]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "{count} kayıtlı çalışma alanında",
+      "across_saved_workspace_other": "{count} kayıtlı çalışma alanında",
+      "remediation_count_one": "{count} düzeltme",
+      "remediation_count_other": "{count} düzeltme"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "bağlam",
+      "related": "ilişkili",
+      "tour_visited": "{visited} / {total} ziyaret edildi"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "Devam etmeden önce bir kaynak seçin.",
+    "filter_options": "Seçenekleri filtrele",
+    "filter_options_ph": "Seçenek ara…",
+    "invalid_value": "Lütfen geçerli bir değer girin.",
+    "multiline_hint": "Göndermek için Ctrl/Cmd + Enter",
+    "select_one_badge": "Birini seçin",
+    "selected_badge": "✓ Seçildi"
+  },
+  "schoolrewards": {
+    "path_join": "Mevcut Mağazaya katıl",
+    "path_practice": "Demoyu dene",
+    "path_setup": "Okul Mağazasını kur"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "Yapay zeka yönergeleri kullanılamadığı için AlloFlow düzenlenebilir üç başlangıç seçeneği hazırladı.",
+    "applied_and_prefilled": "{fields} ayarlandı. Standart kodu Evrensel Ayarlar'da önceden dolduruldu.",
+    "code_prefilled": "{code} kodu Evrensel Ayarlar'da önceden dolduruldu — kullanmadan önce doğrulayın.",
+    "draw_failed": "Standart seçilemedi.",
+    "lookup_failed": "Bunun için bir standart kodu bulunamadı.",
+    "no_standards_loaded": "Seçim yapılacak yüklü standart yok."
   }
 }

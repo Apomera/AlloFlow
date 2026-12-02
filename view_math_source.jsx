@@ -535,6 +535,9 @@ function MathView(props) {
   var _srState = _safeState('');
   var mathSrAnnouncement = _srState[0];
   var setMathSrAnnouncement = _srState[1];
+  var _spokenSlotState = _safeState(null);
+  var activeSpokenSlot = _spokenSlotState[0];
+  var setActiveSpokenSlot = _spokenSlotState[1];
   var announceMath = function (message) {
     var text = String(message == null ? '' : message).trim();
     if (!text) return;
@@ -553,18 +556,25 @@ function MathView(props) {
     }
     try {
       var player = typeof window !== 'undefined' ? window.AlloSpeechPlayer : null;
-      if (player && typeof player.stop === 'function') player.stop();
+      if (player && typeof player.stop === 'function' && (typeof player.isPlaying !== 'function' || player.isPlaying())) player.stop();
     } catch (_) {}
     try {
       if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
     } catch (_) {}
+    mathSpokenSlotRef.current = null;
+    if (mathMountedRef.current) setActiveSpokenSlot(null);
   };
   React.useEffect(function () {
     mathMountedRef.current = true;
     var onMuteChange = function () {
       if (_mathIsGlobalMuted()) {
         stopSpokenMathAudio();
+      }
+    };
+    var onSpeechState = function (e) {
+      if (e && e.detail && e.detail.isPlaying === false && mathSpokenSlotRef.current !== null) {
         mathSpokenSlotRef.current = null;
+        if (mathMountedRef.current) setActiveSpokenSlot(null);
       }
     };
     var onAiConfigChange = function () {
@@ -572,6 +582,7 @@ function MathView(props) {
     };
     if (typeof window !== 'undefined') {
       window.addEventListener('alloflow-mute-changed', onMuteChange);
+      window.addEventListener('allo-speech-state', onSpeechState);
       window.addEventListener('alloflow:ai-config-changed', onAiConfigChange);
       window.addEventListener('alloflow:student-ai-config-changed', onAiConfigChange);
     }
@@ -579,12 +590,12 @@ function MathView(props) {
       mathMountedRef.current = false;
       if (typeof window !== 'undefined') {
         window.removeEventListener('alloflow-mute-changed', onMuteChange);
+        window.removeEventListener('allo-speech-state', onSpeechState);
         window.removeEventListener('alloflow:ai-config-changed', onAiConfigChange);
         window.removeEventListener('alloflow:student-ai-config-changed', onAiConfigChange);
       }
       if (editFocusTimerRef.current) { clearTimeout(editFocusTimerRef.current); editFocusTimerRef.current = null; }
       stopSpokenMathAudio();
-      mathSpokenSlotRef.current = null;
     };
   }, []);
   var canSpeakMath = typeof window !== 'undefined' && Boolean(
@@ -592,13 +603,21 @@ function MathView(props) {
     || typeof window.callTTS === 'function'
     || (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')
   );
-  var speakWithBrowserFallback = function (text) {
+  var speakWithBrowserFallback = function (text, slotKey) {
     if (_mathIsGlobalMuted() || !mathMountedRef.current) return;
     if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
       window.speechSynthesis.cancel();
       var utt = new window.SpeechSynthesisUtterance(text);
       utt.rate = Number.isFinite(window.__alloPlaybackRate) ? Math.max(0.5, Math.min(2, window.__alloPlaybackRate)) : 1;
       utt.volume = Number.isFinite(window.__alloVoiceVolume) ? Math.max(0, Math.min(1, window.__alloVoiceVolume)) : 1;
+      var clearIfSame = function () {
+        if (mathSpokenSlotRef.current === slotKey) {
+          mathSpokenSlotRef.current = null;
+          if (mathMountedRef.current) setActiveSpokenSlot(null);
+        }
+      };
+      utt.onend = clearIfSame;
+      utt.onerror = clearIfSame;
       window.speechSynthesis.speak(utt);
     }
   };
@@ -610,26 +629,31 @@ function MathView(props) {
       var player = typeof window !== 'undefined' ? window.AlloSpeechPlayer : null;
       var playerBusy = player && typeof player.isPlaying === 'function' && player.isPlaying();
       var synthBusy = typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.speaking;
-      if (mathSpokenSlotRef.current === slotKey && (playerBusy || synthBusy)) {
-        mathSpokenSlotRef.current = null;
+      if (mathSpokenSlotRef.current === slotKey && (playerBusy || synthBusy || activeSpokenSlot === slotKey)) {
         stopSpokenMathAudio();
         return;
       }
       stopSpokenMathAudio();
       var seq = ++spokenMathSeqRef.current;
       mathSpokenSlotRef.current = slotKey;
+      if (mathMountedRef.current) setActiveSpokenSlot(slotKey);
       if (player && typeof player.speak === 'function') {
-        Promise.resolve(player.speak(spoken)).catch(noop);
+        Promise.resolve(player.speak(spoken)).catch(function () {
+          if (mathMountedRef.current && spokenMathSeqRef.current === seq) {
+            mathSpokenSlotRef.current = null;
+            setActiveSpokenSlot(null);
+          }
+        });
       } else if (typeof window !== 'undefined' && typeof window.callTTS === 'function' && _mathViewAiUsable()) {
         Promise.resolve(window.callTTS(spoken)).then(function (res) {
           if (!mathMountedRef.current || spokenMathSeqRef.current !== seq || _mathIsGlobalMuted()) return;
-          if (!res) speakWithBrowserFallback(spoken);
+          if (!res) speakWithBrowserFallback(spoken, slotKey);
         }).catch(function () {
           if (!mathMountedRef.current || spokenMathSeqRef.current !== seq || _mathIsGlobalMuted()) return;
-          speakWithBrowserFallback(spoken);
+          speakWithBrowserFallback(spoken, slotKey);
         });
       } else {
-        speakWithBrowserFallback(spoken);
+        speakWithBrowserFallback(spoken, slotKey);
       }
     } catch (_) {}
   };
@@ -1603,20 +1627,24 @@ function MathView(props) {
                                                     : _mathT(t, 'math.verification_needs_review', 'Needs teacher review')}
                                         </p>}
                                     </div>
-                                    {!isMathEditing(pIdx, problem.__viewKey, mathResourceId) && (
+                                    {!isMathEditing(pIdx, problem.__viewKey, mathResourceId) && (() => {
+                                        var isSpeakingThisProblem = activeSpokenSlot === problem.__viewKey;
+                                        return (
                                         <button
                                             type="button"
                                             data-math-listen={pIdx}
+                                            aria-pressed={isSpeakingThisProblem}
                                             disabled={!canSpeakMath}
                                             onClick={() => handleSpeakMathProblem(problem.__viewKey, pIdx + 1, formatMathQuestion(problem))}
-                                            aria-label={_mathT(t, 'math.listen_problem_aria', 'Listen to problem {n}', { n: pIdx + 1 })}
-                                            title={_mathT(t, 'math.listen_problem_aria', 'Listen to problem {n}', { n: pIdx + 1 })}
-                                            className="min-h-[44px] shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 text-xs font-bold text-indigo-800 hover:bg-indigo-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                            aria-label={isSpeakingThisProblem ? _mathT(t, 'math.stop_problem_aria', 'Stop listening to problem {n}', { n: pIdx + 1 }) : _mathT(t, 'math.listen_problem_aria', 'Listen to problem {n}', { n: pIdx + 1 })}
+                                            title={isSpeakingThisProblem ? _mathT(t, 'common.stop', 'Stop') : _mathT(t, 'math.listen_problem_aria', 'Listen to problem {n}', { n: pIdx + 1 })}
+                                            className={`min-h-[44px] shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isSpeakingThisProblem ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-indigo-200 bg-indigo-50/70 text-indigo-800 hover:bg-indigo-100'}`}
                                         >
-                                            <span aria-hidden="true">🔊</span>
-                                            <span>{_mathT(t, 'common.listen', 'Listen')}</span>
+                                            <span aria-hidden="true">{isSpeakingThisProblem ? '⏹' : '🔊'}</span>
+                                            <span>{isSpeakingThisProblem ? _mathT(t, 'common.stop', 'Stop') : _mathT(t, 'common.listen', 'Listen')}</span>
                                         </button>
-                                    )}
+                                        );
+                                    })()}
                                     {isTeacherMode && !mathSelfGradeMode && (
                                         <button
                                             id={mathEditButtonId(problem.__viewKey)}
@@ -2134,15 +2162,25 @@ function MathView(props) {
                                     </button>
                                 </div>
                                 <div className="flex flex-wrap gap-1 mt-2">
-                                    {["Make easier", "Make harder", "Add word problems", "Add more problems", "Change theme", "Simplify steps"].map(suggestion => (
-                                        <button key={suggestion} type="button"
+                                    {[
+                                        { key: 'math.suggest_make_easier', fallback: 'Make easier' },
+                                        { key: 'math.suggest_make_harder', fallback: 'Make harder' },
+                                        { key: 'math.suggest_add_word_problems', fallback: 'Add word problems' },
+                                        { key: 'math.suggest_add_more_problems', fallback: 'Add more problems' },
+                                        { key: 'math.suggest_change_theme', fallback: 'Change theme' },
+                                        { key: 'math.suggest_simplify_steps', fallback: 'Simplify steps' }
+                                    ].map(item => {
+                                        const suggestion = tr(item.key, item.fallback);
+                                        return (
+                                        <button key={item.key} type="button"
                                             onClick={() => { setMathEditInput(suggestion); handleMathEdit(suggestion, mathResourceId); }}
                                             disabled={!canSetMathEditInput || !canHandleMathEdit || isMathEditingChat || isProcessing}
                                             className="min-h-[44px] px-2.5 py-1 text-xs font-bold text-indigo-700 bg-white border border-indigo-600 rounded-full hover:bg-indigo-100 transition-all motion-reduce:transition-none disabled:opacity-40"
                                         >
                                             {suggestion}
                                         </button>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             </div>
                         )}

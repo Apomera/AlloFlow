@@ -9011,7 +9011,11 @@
     "allow_student_byok_ai_adults_desc": "קישורי QR ותיבת הדואר הכיתתית נשארים ללא AI כברירת מחדל. תנאי Google Gemini API דורשים שהמשתמשים יהיו בני 18 ומעלה, וספקים אחרים קובעים תנאים משלהם לקטינים, ולכן AlloFlow מגביל זאת לחינוך מבוגרים ולמכללות. הלומדים חייבים לאמת מפתח אישי להפעלה בלבד; מפתח ה-API שלך לעולם אינו משותף.",
     "student_byok_adults_confirmed": "אני מאשר שכל לומד המשתמש בפרויקט זה הוא בן 18 ומעלה",
     "student_byok_adults_confirmed_desc": "נדרש. עד לסימון תיבה זו, קישורי התלמידים נשארים ללא AI.",
-    "permissions_paused_hint": "כל פקדי ההרפתקה של התלמידים נעולים. הבחירות האישיות שלכם נשמרות אם תבטלו את הנעילה מאוחר יותר."
+    "permissions_paused_hint": "כל פקדי ההרפתקה של התלמידים נעולים. הבחירות האישיות שלכם נשמרות אם תבטלו את הנעילה מאוחר יותר.",
+    "ui": {
+      "principal_evaluation_setup_desc": "פותח את מרכז הגדרת המעריכים לשלושה מסלולים: עבודה פרטית במכשיר, כלי עזר לשיתוף ב-Drive המנוהל על ידי המנהל, או פורטל המחוז. המסלול הפרטי מוגבל למכשיר זה בלבד (כל מי שמשתמש במכשיר זה יכול לפתוח אותו) ואינו תיק כוח אדם רשמי; חבר את פורטל המחוז שלך לרשומות משותפות ומאומתות. דבר אינו מועלה עד שתבחר במכוון להשתמש במסלול שיתוף מאושר על ידי המחוז.",
+      "school_rewards_desc": "פנקס תגמולים בבעלות בית הספר להוקרת צוות, הודעות דוא\"ל פרטיות על יתרה לכתובות תלמידים מנוהלות, תצוגה מקדימה של פרסים ומימוש נעול לכל שליש. הפיילוט נשאר נפרד מ-AlloHaven XP וניתן יהיה להפנות אותו בעתיד לפריסה בבעלות המחוז מבלי לשנות את המפעיל הזה."
+    }
   },
   "ai_backend": {
     "title": "הגדרות תשתית AI",
@@ -9726,7 +9730,8 @@
     "status_translating_part": "מתרגם חלק {current} מתוך {total}...",
     "status_resuming": "ממשיך תרגום ({done}/{total})…",
     "status_no_ai_custom": "אין חבילת שפה מובנית עבור {lang}, ותרגום AI אינו מוגדר.",
-    "status_pack_unreachable": "לא ניתן להוריד את חבילת השפה {lang} כרגע (הרשת או מסנן בית הספר חסמו את שרת השפות). בדקו את החיבור ונסו שוב."
+    "status_pack_unreachable": "לא ניתן להוריד את חבילת השפה {lang} כרגע (הרשת או מסנן בית הספר חסמו את שרת השפות). בדקו את החיבור ונסו שוב.",
+    "ai_translation_note": "הממשק תורגם באמצעות AI; חלק מהמסכים עדיין באנגלית."
   },
   "languages": {
     "english": "אנגלית",
@@ -13199,7 +13204,10 @@
       "undo": "בטל תמונות לכל המילים",
       "undo_done": "שוחזרו {count} תמונות.",
       "undo_partial": "שוחזרו {count} תמונות. {kept} שונו לאחר הפעולה הקבוצתית ונשמרו."
-    }
+    },
+    "image_size_px": "{px} פיקסלים",
+    "worksheet_language": "שפת דף העבודה",
+    "worksheet_no_words": "אין מילות אוצר מילים זמינות עבור דף העבודה."
   },
   "glossary_health": {
     "composite_accuracy": "דיוק מורכב",
@@ -13468,7 +13476,8 @@
     "stop_saving_audio": "עצור שמירת שמע",
     "stop_saving_tts": "עצור שמירת TTS",
     "udl_goal_desc": "הבהרת שפה וסמלים. שאלות נפוצות מסייעות לצפות מראש תפיסות שגויות ולספק עזר מהיר.",
-    "udl_goal_label": "יעד UDL:"
+    "udl_goal_label": "יעד UDL:",
+    "play_all": "הפעל הכול"
   },
   "visuals": {
     "title": "תמיכה חזותית",
@@ -14250,7 +14259,10 @@
       "type_to_enable_submit": "הקלד תשובה כדי להפעיל את ההגשה"
     },
     "student_view_help": "ענה על השאלות למטה. תוכל לסקור את תשובותיך לפני ההגשה.",
-    "student_view_title": "ההערכה שלך"
+    "student_view_title": "ההערכה שלך",
+    "ui": {
+      "explain_highlight": "הסבר "
+    }
   },
   "math": {
     "title": "מעבדת STEAM",
@@ -14391,7 +14403,13 @@
     "verification_needs_review": "דרושה בדיקת מורה",
     "verification_review_notice": "תרגיל זה דורש בדיקת מורה. בדיקות אוטומטיות לא הצליחו לאמת שאלה ותשובה זו. בדקו את השאלה, מפתח התשובות ושלבי הפתרון לפני השימוש בו להערכה.",
     "verification_teacher_acknowledge": "בדקתי שאלה ותשובה זו",
-    "verification_teacher_reviewed": "נבדק על ידי מורה (לא אומת חישובית)"
+    "verification_teacher_reviewed": "נבדק על ידי מורה (לא אומת חישובית)",
+    "suggest_add_more_problems": "הוסף עוד תרגילים",
+    "suggest_add_word_problems": "הוסף בעיות מילוליות",
+    "suggest_change_theme": "שנה נושא",
+    "suggest_make_easier": "הפוך לקל יותר",
+    "suggest_make_harder": "הפוך לקשה יותר",
+    "suggest_simplify_steps": "פשט את השלבים"
   },
   "alignment": {
     "title": "ביקורת תכנית לימודים",
@@ -14489,7 +14507,8 @@
     "grade_aria": "רמת כיתה",
     "results_count": "נמצאו {count} תקנים",
     "searching": "מחפש תקנים…",
-    "mode_label": "מצב בחירה"
+    "mode_label": "מצב בחירה",
+    "toast_added_to_list": "{code} נוסף לרשימה"
   },
   "dashboard": {
     "title": "לוח בקרת ציון מורה",
@@ -15372,7 +15391,15 @@
     "all_languages": "כל השפות",
     "filter_by_language_aria": "סנן משאבים לפי שפה",
     "multilingual": "רב-לשוני",
-    "browse_community_catalog": "קטלוג הקהילה"
+    "browse_community_catalog": "קטלוג הקהילה",
+    "rti_csv_downloaded": "קובץ CSV הורד למעקב התקדמות RTI",
+    "sel_station_removed": "תחנת SEL הוסרה",
+    "share_preserved_unsupported": "חבילה זו מכילה מקורות קריאה שמורים במקורם. שיתוף קהילתי עדיין אינו תומך בהם. השתמש בחבילת משאבים לתלמיד או בייצוא מסמך.",
+    "share_supplemental_no_primary": "חבילה זו כוללת טקסט מותאם משלים אך ללא טקסט ראשי מוגדר. ודא שהקוראים יקבלו את הטקסט הראשי בנפרד.",
+    "share_unauthorized_primary": "טקסט מותאם סומן כראשי ללא החלטת החלפה מפורשת של איש חינוך. בדוק את תפקידו לפני הפרסום.",
+    "share_unspecified_no_primary": "חבילה זו כוללת טקסט מותאם שתפקידו ההוראתי לא הוגדר וללא טקסט ראשי מוגדר. בדוק את הקשר לפני הפרסום.",
+    "station_removed": "התחנה הוסרה",
+    "submit_form_open_failed": "לא ניתן לפתוח את טופס ההגשה: {error}"
   },
   "class_analytics": {
     "sr_class_heading": "Symbol Runner בכל הכיתה",
@@ -16404,7 +16431,11 @@
   },
   "pictionary": {
     "open_aria": "פתח Concept Pictionary",
-    "button": "🎨 פיקשנרי"
+    "button": "🎨 פיקשנרי",
+    "ui": {
+      "you_are_drawer": "אתה המאייר",
+      "you_are_guesser": "אתה המנחש"
+    }
   },
   "flashcards": {
     "no_translations": "אין תרגומים זמינים. אנא הוסף שפת יעד כדי לייצר כרטיסי לימוד שפה.",
@@ -16469,7 +16500,24 @@
     "audio_language_stale": "{count} הקלטות הושמטו כי השפה השמורה שלהן כבר לא תואמת את הכרטיסים. רענן את השמע כדי לכלול אותן.",
     "audio_language_stale_one": "1 הקלטה הושמטה כי השפה השמורה שלה כבר לא תואמת את הכרטיס. רענן את השמע כדי לכלול אותה.",
     "translation_skipped": "{count} כרטיסים דולגו כי חסרים להם תרגומים.",
-    "translation_skipped_one": "1 כרטיס דולג כי חסר לו תרגום."
+    "translation_skipped_one": "1 כרטיס דולג כי חסר לו תרגום.",
+    "black_and_white": "שחור-לבן",
+    "field_context": "בטקסט",
+    "field_definitions": "הגדרות",
+    "field_etymology": "שורשי מילים",
+    "field_example": "משפט לדוגמה",
+    "field_images": "תמונות",
+    "field_pronunciation": "הגייה וחלק דיבר",
+    "field_translations": "תרגומים",
+    "show_on_cards": "הצג על הכרטיסיות",
+    "study_filter_all": "הכול",
+    "study_flip": "הפוך",
+    "study_flip_all": "הפוך הכול",
+    "study_hide_backs": "הסתר צד אחורי",
+    "study_known": "ידוע",
+    "study_needs_practice": "דרוש תרגול",
+    "study_shuffle": "ערבב",
+    "study_summary": "מוצגים {visible} מתוך {total} · ידועים: {known} · דרוש תרגול: {practice}"
   },
   "timeline": {
     "title": "בונה רצפים",
@@ -16944,7 +16992,10 @@
     "move_later_aria": "הזז את {title} מאוחר יותר",
     "reorder_aria": "סדר מחדש את {title}",
     "resource_count": "({count} פריטים)",
-    "untitled_resource": "משאב"
+    "untitled_resource": "משאב",
+    "moved_earlier": " הועבר מוקדם יותר",
+    "moved_later": " הועבר מאוחר יותר",
+    "resource_default": "משאב"
   },
   "roster": {
     "title": "מפתח רישום כיתה",
@@ -19349,7 +19400,8 @@
     "end_probe_title": "לסיים את הבדיקה מוקדם?",
     "end_probe_message": "התקדמות הבדיקה הנוכחית תאבד.",
     "continue_probe": "המשך בדיקה",
-    "end_probe": "סיים בדיקה"
+    "end_probe": "סיים בדיקה",
+    "app_sound_muted": "צליל האפליקציה מושתק. בטל את ההשתקה כדי לשמוע הקלטות."
   },
   "escape_room": {
     "save_config": "שמור תצורה",
@@ -20141,7 +20193,12 @@
       "panel_guide": "בחר שתי דמויות כדי להשוות נקודות מבט, שאל את שתיהן שאלה וחקור היכן רעיונותיהן נבדלים.",
       "single_guide": "בחר דמות אחת כדי לחקור את רעיונותיה ולשאול שאלות המשך."
     },
-    "sidebar_mode_label": "מצב תגובת ריאיון"
+    "sidebar_mode_label": "מצב תגובת ריאיון",
+    "safety_notice_crisis_text": "HOME אל 741741",
+    "safety_notice_intro": "זוהתה שפה רגישה הקשורה לפגיעה עצמית בהנחיה זו. אם אתה או מישהו שאתה מכיר זקוקים לתמיכה מיידית, התקשר או שלח הודעת טקסט אל",
+    "safety_notice_lifeline": "(קו החירום למניעת אובדנות ומשברים), שלח הודעת טקסט",
+    "safety_notice_or_call": "(קו התמיכה בהודעות טקסט), או התקשר אל",
+    "safety_notice_title": "הודעת תמיכה ובטיחות:"
   },
   "immersive": {
     "title": "אפשרויות סוחפות",
@@ -24810,7 +24867,8 @@
       "symbol_studio": ": סטודיו סמלים",
       "video_studio": ": סטודיו וידאו",
       "whiteboard": ": לוח מחיק"
-    }
+    },
+    "behavior_lens_practice_btn": "למידה ותרגול (ללא הגדרה · נתונים לדוגמה)"
   },
   "report_writer": {
     "loading": "טוען Report Writer...",
@@ -25883,7 +25941,16 @@
     "revert_button": "בטל החלה אחרונה",
     "toast_ai_cancelled": "עריכת ה-AI בוטלה; לא הוחלו שינויים במסמך.",
     "toast_reverted": "שוחזר למצב שלפני ההחלה האחרונה שלכם.",
-    "token_scroll_title": "לחצו כדי לגלול למילה זו בהשוואה"
+    "token_scroll_title": "לחצו כדי לגלול למילה זו בהשוואה",
+    "added": "נוסף",
+    "ocr_both_removed": "גם Tesseract וגם Vision זיהו זאת במקור — ככל הנראה הושמט בשוגג. לחץ כדי לשחזר.",
+    "ocr_both_restored": "שוחזר. שני מנועי ה-OCR זיהו זאת — ככל הנראה הושמט בשוגג. לחץ כדי להשאיר מוסר.",
+    "ocr_single_removed": "רק {source} זיהה זאת — ייתכן שמדובר בזיהוי שגוי של OCR, נא לאמת. לחץ כדי לשחזר.",
+    "ocr_single_restored": "שוחזר. רק {source} זיהה זאת — ייתכן שמדובר בזיהוי שגוי של OCR. לחץ כדי להשאיר מוסר.",
+    "removed": "הוסר",
+    "removed_click_restore": "הוסר מהמקור — לחץ כדי לשחזר",
+    "restored_click_remove": "שוחזר — לחץ כדי להשאיר מוסר",
+    "unchanged": "ללא שינוי"
   },
   "volume_builder": {
     "zoom_out_aria": "הקטן",
@@ -28625,7 +28692,41 @@
       "your_decision": "ההחלטה שלך:"
     },
     "storm_budget_paused_body": "ריצה זו הגיעה לתקציב ההמתנה להגבלת קצב (הגדרות הצינור). תיקונים דטרמיניסטיים והביקורת נשמרו והגרסה המאומתת האחרונה שלכם נשמרה; המשך יתחיל עם תקציב חדש.",
-    "storm_budget_paused_toast": "תיקון ה-AI הושהה: ריצה זו הגיעה לתקציב ההמתנה להגבלת קצב. הגרסה המאומתת האחרונה שלכם שמורה; בחרו ״המשך תיקון AI״ כדי להמשיך עם תקציב חדש, או הגדילו את התקציב בהגדרות הצינור."
+    "storm_budget_paused_toast": "תיקון ה-AI הושהה: ריצה זו הגיעה לתקציב ההמתנה להגבלת קצב. הגרסה המאומתת האחרונה שלכם שמורה; בחרו ״המשך תיקון AI״ כדי להמשיך עם תקציב חדש, או הגדילו את התקציב בהגדרות הצינור.",
+    "reader_bar": {
+      "controls_aria": "פקדי קריאה",
+      "font": "גופן",
+      "font_dyslexia": "מותאם לדיסלקסיה",
+      "font_family_aria": "משפחת גופנים",
+      "font_mono": "רוחב קבוע",
+      "font_original": "מקורי",
+      "font_sans": "ללא תגים (Sans-serif)",
+      "font_serif": "עם תגים (Serif)",
+      "letter": "אות",
+      "letter_aria": "מרווח בין אותיות",
+      "line": "שורה",
+      "line_aria": "מרווח בין שורות",
+      "read_aloud": "הקראה בקול",
+      "reading_ruler": "סרגל קריאה",
+      "reset": "איפוס",
+      "size": "גודל",
+      "size_aria": "גודל טקסט",
+      "speed": "מהירות",
+      "speed_aria": "מהירות קריאה",
+      "stop": "עצירה",
+      "theme": "ערכת צבעים",
+      "theme_aria": "ערכת צבעים לקריאה",
+      "theme_blue": "כחול",
+      "theme_dark": "כהה",
+      "theme_default": "ברירת מחדל",
+      "theme_easy_read": "קריאה קלה",
+      "theme_green": "ירוק",
+      "theme_high_contrast": "ניגודיות גבוהה",
+      "theme_rose": "ורוד",
+      "theme_sepia": "ספיה",
+      "theme_warm": "חם",
+      "tools_toggle": "כלי קריאה"
+    }
   },
   "stem": {
     "common": {
@@ -31269,7 +31370,28 @@
     "zoom_in": "הגדל תצוגה",
     "zoom_in_2": "הגדל תצוגה",
     "zoom_out": "הקטן תצוגה",
-    "zoom_out_2": "הקטן תצוגה"
+    "zoom_out_2": "הקטן תצוגה",
+    "ui": {
+      "align_left": "יישור לשמאל",
+      "align_right": "יישור לימין",
+      "auditing": "בודק...",
+      "bottom_left": "למטה משמאל",
+      "bottom_right": "למטה מימין",
+      "cross_reference_one": "הפניה מקושרת אחת ({count})",
+      "cross_reference_other": "{count} הפניות מקושרות",
+      "event_count_one": "אירוע {count}",
+      "event_count_other": "{count} אירועים",
+      "font_size_px": "{v1} פיקסלים",
+      "h5p_cloze_reading": "קריאה עם השלמת חסרים",
+      "h5p_quiz": "בוחן",
+      "h5p_study_cards": "כרטיסיות לימוד",
+      "h5p_study_notes": "סיכומי לימוד",
+      "idle": "לא פעיל",
+      "letter_spacing_em": "מרווח אותיות {v1} em",
+      "line_spacing_value": "פי {v1} מגובה השורה",
+      "running": "פועל...",
+      "widow_orphan": "שורות יתומות ואלמנות"
+    }
   },
   "math_fluency": {
     "sr_aloud_title": "לקרוא את הטבלה בקול",
@@ -34127,7 +34249,8 @@
     "title_self_contained": "שיעורי בית עצמאיים",
     "uploading_to_mailbox": "מעלה לתיבת הדואר שלך…",
     "showing_assignments_count": "מציג {shown} מתוך {total} מטלות",
-    "survey_question_count": "{count}/12 שאלות"
+    "survey_question_count": "{count}/12 שאלות",
+    "optional_badge": "אופציונלי"
   },
   "agent": {
     "where_found": "נמצא — מדגיש את \"",
@@ -37518,7 +37641,8 @@
     "walkthrough_copilot_desc": "הפכו הערות ביקור קצרות למשוב ליווי מבוסס ראיות שאתם כותבים ומאשרים — כל טענה מקושרת להערות שלכם, עם תרחישי תרגול לבניית ההרגל. ליווי מעצב בלבד; לעולם אינו מדרג אף אחד.",
     "walkthrough_copilot_title": "טייס משנה לביקורי כיתה",
     "walkthrough_desc": "ביקורי כיתה ממוקדי צמיחה המדורגים לפי מדדי UDL 3.0 — כרטיסי משוב למורים, מפת חום בית-ספרית, מגמות ובדיקות מהימנות בין מעריכים לשימוש מחקרי.",
-    "walkthrough_title": "ביקור כיתה UDL"
+    "walkthrough_title": "ביקור כיתה UDL",
+    "opens_in_new_tab": "נפתח בלשונית חדשה ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "בדיקת הנגישות המקדימה אינה זמינה.",
   "catalog_accessibility_verification_state_is_missing": "מצב אימות הנגישות חסר מתגובת האימות.",
@@ -44139,7 +44263,196 @@
     "sub_independent": "עקבו אחר שלבים פשוטים כדי להתאים קטע קריאה, ללמוד אוצר מילים או לבחון את עצמכם.",
     "sub_teacher": "עקבו אחר תיבות מסודרות שלב אחר שלב, קחו כלי יחיד או תנו ל-AlloBot להגדיר את המפה עבורכם.",
     "switch_full": "מעבר לסביבת העבודה המלאה",
-    "title": "מפת שיעור"
+    "title": "מפת שיעור",
+    "active_path": "✓ מסלול פעיל",
+    "add": "הוספה",
+    "add_to_pack": "+ הוספה לערכה",
+    "article_url_aria": "כתובת URL של המאמר",
+    "badge_grab_go": "שליפה מהירה",
+    "badge_next": "הבא →",
+    "badge_offline_ready": "מוכן ללא אינטרנט",
+    "badge_ready": "✓ מוכן",
+    "badge_recommended": "מומלץ",
+    "badge_suggested": "מוצע",
+    "bot_dismiss_plan": "סגירת התוכנית המוצעת",
+    "bot_grade_label": "כיתה: {grade}",
+    "bot_interest_label": "תחום עניין: {interest}",
+    "bot_language_label": "שפה: {language}",
+    "bot_path_grab": "כלי יחיד מהיר",
+    "bot_path_label": "מסלול: {path}",
+    "bot_path_lesson": "שיעור מקושר",
+    "bot_path_packets": "ערכות לא מקוונות",
+    "bot_plan_heading": "התוכנית המוצעת של AlloBot — בדקו והתאימו לפני ההפעלה",
+    "bot_toggle_boxes_hint": "בחרו אילו תיבות לכלול (לחצו על כל תיבה להתאמה לפני הבנייה):",
+    "bot_topic_label": "נושא: {topic}",
+    "box_family_adventure_desc": "הפכו את הנושא לסיפור למידה אינטראקטיבי שבו בוחרים את המשך העלילה.",
+    "box_family_adventure_title": "סיפור אינטראקטיבי",
+    "box_family_glossary_desc": "מילות מפתח מוסברות בפשטות, עם תרגומים אופציונליים לשפת הבית.",
+    "box_family_glossary_title": "רשימת מילים ואיורים",
+    "box_family_quiz_desc": "שאלות הבנה נעימות לשיחה משותפת.",
+    "box_family_quiz_title": "בדיקה מהירה",
+    "box_family_simplified_desc": "התאימו את קטע הקריאה לרמה נוחה עם תמיכת הקראה בקול.",
+    "box_family_simplified_title": "קריאה פשוטה יותר",
+    "box_ind_faq_desc": "שאלות ותשובות מרכזיות עם מצב שליפה לבדיקה עצמית.",
+    "box_ind_frames_desc": "הנחיות כתיבה ורפלקציה מובנות עם הכתבה קולית.",
+    "box_ind_frames_title": "הנחיות למידה",
+    "box_ind_glossary_desc": "מושגים חשובים עם הגדרות ברורות ותרגומים.",
+    "box_ind_glossary_title": "אוצר מילים מרכזי",
+    "box_ind_quiz_desc": "בדקו את ההבנה שלכם עם הסברים מיידיים המבוססים על הטקסט.",
+    "box_ind_quiz_title": "חידון לבדיקה עצמית",
+    "box_ind_simplified_desc": "גרסה ברורה יותר המותאמת לרמתכם עם הקראה בקול וכלי למידה.",
+    "box_teacher_faq_desc": "הקדימו תפיסות שגויות באמצעות כרטיסיות שאלות ותשובות לחיצות ומצב בדיקה עצמית.",
+    "box_teacher_faq_title": "שאלות ותשובות מהירות",
+    "box_teacher_frames_desc": "תבניות משפט והנחיות תשובה מובנות עם הכתבה קולית.",
+    "box_teacher_glossary_desc": "כרטיסיות אוצר מילים ברמה 2 ו-3 עם איורים ותמיכה בשפת הבית.",
+    "box_teacher_glossary_title": "אוצר מילים ודימויים",
+    "box_teacher_plan_desc": "מערך שיעור תואם UDL, מוכן להוראה או להדפסה.",
+    "box_teacher_plan_title": "מערך שיעור",
+    "box_teacher_quiz_desc": "שאלות הערכה מעצבת, בדיקות ביטחון והסברים מבוססי טקסט.",
+    "box_teacher_quiz_title": "בדיקת הבנה",
+    "box_teacher_simplified_desc": "קטע מדורג עם הקראת קריוקי מסונכרנת, הברות ותמיכה דו-לשונית.",
+    "box_teacher_simplified_title": "קריאה מותאמת",
+    "boxes_ready_progress": "{built} מתוך {total} תיבות מוכנות — פתחו כל תיבה ירוקה או בנו את השלב הבא.",
+    "build_mode_aria": "מצב בנייה",
+    "build_selected": "בניית {count} שנבחרו",
+    "building": "בונה…",
+    "building_progress": "בונה ({done}/{total})…",
+    "built_count_label": "נבנו ({count}):",
+    "cancel": "ביטול",
+    "change_material": "החלפת חומר",
+    "choose_file": "בחירת קובץ",
+    "clear": "ניקוי",
+    "clear_material_confirm": "לנקות את החומר?",
+    "connect_ai_settings": "חיבור AI בהגדרות",
+    "create_another_version": "יצירת גרסה נוספת",
+    "create_tool": "יצירת {tool}",
+    "crumb_1": "1. חומר לימוד",
+    "crumb_2": "2. כוונון מהיר",
+    "crumb_3": "3. בניית תיבות",
+    "crumb_4": "4. שיתוף והוראה",
+    "deliver_print_pdf_word": "הדפסה / PDF / Word",
+    "deliver_student_qr": "קישור לתלמידים / QR",
+    "deliver_teach_live": "הוראה בשידור חי",
+    "deliver_translate_pack": "תרגום ערכה",
+    "done": "בוצע",
+    "expand_reading_passage": "הרחבה לקטע קריאה",
+    "format_dialogue": "דיאלוג / תסריט",
+    "format_narrative": "סיפור / נרטיב",
+    "format_news": "כתבת חדשות",
+    "format_poetry": "שיר",
+    "format_standard": "קריאה רגילה",
+    "grab_ai_hint": "AI עדיין לא מחובר — חברו ספק AI כדי ליצור כלי זה, או נסו שטף מתמטי וערכות לא מקוונות (ללא צורך ב-AI).",
+    "grab_faq_desc": "הפכו כל נושא לכרטיסיות שאלות ותשובות ברורות ומוכנות לשמע עם מצב בדיקה עצמית.",
+    "grab_faq_hint": "כולל השמעת קריוקי מלאה ומצב שליפה לבדיקה עצמית.",
+    "grab_faq_placeholder": "הזינו את הנושא או המושג המורכב שתלמידים שואלים עליו (לדוגמה: איך פועלות שלוש רשויות השלטון)...",
+    "grab_faq_title": "שאלות ותשובות מהירות / מדריך למידה",
+    "grab_frames_desc": "צרו פתיחי משפט ותבניות תשובה מובנות מכל משימה או שאלה.",
+    "grab_frames_hint": "כולל הכתבה קולית בכל תבנית עבור הלומדים.",
+    "grab_frames_placeholder": "הזינו את משימת הכתיבה או נושא הדיון (לדוגמה: נמקו האם גני חיות עוזרים לבעלי חיים בסכנת הכחדה)...",
+    "grab_frames_title": "פיגומי כתיבה",
+    "grab_glossary_desc": "התחילו מרשימת מילים או נושא — אין צורך בקטע קריאה.",
+    "grab_glossary_hint": "טיפ: תוכלו להוסיף אחר כך קריאה מותאמת או חידון בדיוק עם המילים האלה.",
+    "grab_glossary_placeholder": "הדביקו את רשימת המילים או הנושא (לדוגמה: פוטוסינתזה, כלורופיל, פיוניות, גלוקוז, חמצן)...",
+    "grab_glossary_title": "אוצר מילים / מילון מונחים",
+    "grab_math_desc": "עברו ישירות למבדקי CBM מתוזמנים בעובדות חשבון, תרגול דיוק או מבוך שטף.",
+    "grab_math_hint": "עובד 100% ללא אינטרנט — ללא צורך ב-AI.",
+    "grab_math_title": "שטף מתמטי ומבוך",
+    "grab_plan_desc": "נסחו מתווה שיעור UDL ישירות מנושא או מתקן לימודי.",
+    "grab_plan_hint": "בנו לאחר מכן קטעי קריאה, אוצר מילים ובדיקות ישירות מתוך תוכנית זו.",
+    "grab_plan_placeholder": "נושא, יעד או תקן (לדוגמה: שברים בכיתה ד' — השוואת שברי ייחוס, 45 דק')...",
+    "grab_plan_title": "מערך שיעור מהיר",
+    "grab_quiz_desc": "צרו בדיקת הערכה מעצבת ישירות מנושא או מיעד למידה.",
+    "grab_quiz_hint": "מייצר שאלות מיד; לאחר מכן ניתן לחבר קטע קריאה או רשימת מילים.",
+    "grab_quiz_placeholder": "מה תרצו לבדוק אצל התלמידים? (לדוגמה: חיבור שברים עם מכנים שונים — כיתה ה')...",
+    "grab_quiz_title": "חידון מהיר / בדיקה",
+    "grade_level": "שכבת גיל / כיתה",
+    "grow_into_lesson": "הרחבה לשיעור מקושר →",
+    "hide_extra_options": "הסתרת אפשרויות נוספות",
+    "hide_text": "הסתרת טקסט",
+    "import_text": "ייבוא טקסט",
+    "importing": "מייבא…",
+    "include_citations": "הכללת מקורות",
+    "included_in_pack": "✓ כלול בערכה",
+    "interests_placeholder": "לדוגמה: כדורגל, Minecraft",
+    "jump_single_tool": "מעבר ישיר לכלי יחיד →",
+    "length_detailed": "מפורט (~500 מילים)",
+    "length_label": "אורך",
+    "length_short": "קצר (~150 מילים)",
+    "length_standard": "רגיל (~250 מילים)",
+    "loaded_sample": "נטענה דוגמה: {topic}.",
+    "min_read": "(~{minutes} דק' קריאה)",
+    "mode_full_pack": "בניית ערכה מלאה",
+    "mode_one_at_a_time": "אחת בכל פעם",
+    "more_options_optional": "אפשרויות נוספות (אופציונלי)",
+    "needs_ai": "דורש AI",
+    "new_version_short": "+ חדש",
+    "open_fluency_maze": "פתיחת מבוך שטף",
+    "open_math_fluency": "פתיחת שטף מתמטי",
+    "open_offline_packets": "פתיחת ערכות לא מקוונות",
+    "open_offline_tools": "פתיחת כלים לא מקוונים →",
+    "output_language": "שפת פלט",
+    "pack_done": "נבנו {count} משאבים מקושרים!",
+    "pack_failed_summary": "{count} תיבות לא הושלמו: {boxes}.",
+    "pack_partial": "נבנו {done} משאבים; ניתן לנסות שוב את {failed} למטה.",
+    "packet_collect_qr_desc": "אספו קובצי עבודות תלמידים או סרקו תוצאות QR חתומות בפרטיות במכשיר שלכם.",
+    "packet_collect_qr_title": "איסוף תוצאות וסריקת QR חתום",
+    "packet_maker_desc": "פתחו את יוצר הערכות הלא מקוונות הייעודי (צלילי מילים, מבוך קריאה, קבצים הביתה).",
+    "packet_maker_title": "יוצר ערכות עצמאי (HTML)",
+    "packet_math_fluency_desc": "מבדקי חשבון מתוזמנים, תרגול דיוק ללא זמן ומבוך שטף בתצוגה מלאה.",
+    "packet_math_fluency_title": "שטף מתמטי ומבדקי CBM",
+    "packet_word_sounds_desc": "בנו ערכות לא מקוונות של פונולוגיה וזוגות מינימליים לתרגול בבית עם שמע מוקלט מראש.",
+    "packet_word_sounds_title": "ערכת צלילי מילים / פונולוגיה",
+    "passage_topic_aria": "נושא הקטע",
+    "paste_heading": "הדביקו או הכתיבו את קטע הפתיחה ({count} מילים)",
+    "paste_placeholder": "הדביקו את קטע הקריאה, המאמר או ההערות, או הקלידו טקסט כאן...",
+    "preset_full_udl": "שיעור UDL מלא (5)",
+    "preset_reading_support": "תמיכה בקריאה (3)",
+    "preview_text": "תצוגה מקדימה של הטקסט",
+    "print_share": "הדפסה / שיתוף",
+    "quick_presets": "תבניות מהירות:",
+    "rail_add_box": "+ הוספת {box}",
+    "rail_back": "← מפת השיעור",
+    "rail_connect_ai": "חיבור AI",
+    "rail_full_workspace": "סביבת עבודה מלאה",
+    "rail_more": "+ עוד ▾",
+    "rail_nav_aria": "ניווט במפת השיעור",
+    "reading_file": "קורא את הקובץ שלך…",
+    "reading_format": "סגנון קריאה",
+    "retry_failed": "ניסיון חוזר לתיבות שנכשלו",
+    "role_family": "משפחה",
+    "role_independent": "למידה עצמית",
+    "role_teacher": "זרימה פשוטה",
+    "seed_ready": "בסיס הכלי המהיר מוכן",
+    "source_paste": "הדבקה או הקלדה",
+    "source_upload": "העלאת PDF / מסמך",
+    "source_url": "קישור אינטרנט",
+    "source_write_ai": "כתיבה עם AI",
+    "start_connected_flow": "התחלת זרימה מקושרת →",
+    "start_here_prompt": "התחילו כאן — בחרו את המסלול שמתאים למה שיש לכם כרגע:",
+    "start_new": "התחלה מחדש",
+    "status_building_resource": "בונה את המשאב שלך…",
+    "status_reading_file": "קורא את הקובץ או דף האינטרנט שלך…",
+    "status_writing_passage": "כותב את קטע הפתיחה שלך…",
+    "step3_ai_hint": "חברו ספק AI כדי לבנות קטעי קריאה מותאמים, אוצר מילים ובדיקות — או חקרו מיד ערכות לא מקוונות ושטף מתמטי ללא צורך ב-AI.",
+    "student_interests": "תחומי עניין של התלמידים",
+    "tone_academic": "אקדמי",
+    "tone_engaging": "מרתק",
+    "tone_informative": "אינפורמטיבי",
+    "tone_label": "סגנון כתיבה",
+    "tone_narrative": "סיפור / נרטיב",
+    "try_asking": "נסו לשאול:",
+    "try_example": "ניסיון דוגמה",
+    "try_sample_label": "או נסו דוגמה:",
+    "upload_hint": "העלו קובץ PDF, מסמך Word (.docx), קובץ טקסט או תמונה של עמוד.",
+    "use_this_material": "שימוש בחומר זה →",
+    "view_latest": "צפייה בעדכני ({count})",
+    "view_resource": "צפייה במשאב →",
+    "words_ready": "{count} מילים מוכנות",
+    "working": "עובד…",
+    "write_ai_placeholder": "על איזה נושא ה-AI יכתוב קטע קריאה? (לדוגמה: איך דבורים מאביקות פרחים)",
+    "write_passage": "כתיבת קטע",
+    "writing_passage": "כותב קטע…",
+    "yes": "כן"
   },
   "submission_inbox": {
     "student_drawing": "ציור תלמיד",
@@ -44153,5 +44466,42 @@
     "highlights_and_notes": "הדגשות והערות ({count})",
     "drawing_attached": "[צורף ציור תלמיד]",
     "voice_note_attached": "[צורפה הערה קולית]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "בסביבת עבודה שמורה אחת ({count})",
+      "across_saved_workspace_other": "ב-{count} סביבות עבודה שמורות",
+      "remediation_count_one": "תיקון {count}",
+      "remediation_count_other": "{count} תיקונים"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "הקשר",
+      "related": "קשור",
+      "tour_visited": "בוקרו {visited} / {total}"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "בחר מקור לפני שתמשיך.",
+    "filter_options": "סנן אפשרויות",
+    "filter_options_ph": "חפש אפשרות…",
+    "invalid_value": "נא להזין ערך תקין.",
+    "multiline_hint": "Ctrl/Cmd + Enter לשליחה",
+    "select_one_badge": "בחר אחד",
+    "selected_badge": "✓ נבחר"
+  },
+  "schoolrewards": {
+    "path_join": "הצטרף לחנות קיימת",
+    "path_practice": "נסה הדגמה",
+    "path_setup": "הגדר חנות בית ספרית"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "הנחיות ה-AI לא היו זמינות, ולכן AlloFlow הכין שלוש נקודות פתיחה הניתנות לעריכה.",
+    "applied_and_prefilled": "{fields} הוגדר. קוד התקן מולא מראש בהגדרות הכלליות.",
+    "code_prefilled": "קוד {code} מולא מראש בהגדרות הכלליות — אמת אותו לפני השימוש.",
+    "draw_failed": "לא ניתן היה להגריל תקן.",
+    "lookup_failed": "לא ניתן היה לאתר קוד תקן עבור זה.",
+    "no_standards_loaded": "לא נטענו תקנים שניתן להגריל מתוכם."
   }
 }

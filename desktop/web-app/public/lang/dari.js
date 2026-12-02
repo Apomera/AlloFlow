@@ -9009,7 +9009,11 @@
     "allow_student_byok_ai_adults_desc": "لینک‌های QR و صندوق پستی صنف به صورت پیش‌فرض بدون هوش مصنوعی هستند. شرایط Google Gemini API ایجاب می‌کند کاربران ۱۸ سال یا بزرگ‌تر باشند و سایر ارائه‌دهندگان شرایط خود را برای خردسالان دارند، بنابراین AlloFlow این گزینه را به آموزش بزرگسالان و صنف‌های پوهنتونی محدود می‌کند. شاگردان باید کلید ویژه همین جلسه خود را تایید کنند؛ کلید API شما هرگز شریک نمی‌شود.",
     "student_byok_adults_confirmed": "تایید می‌کنم هر شاگردی که از این پروژه استفاده می‌کند ۱۸ سال یا بزرگ‌تر است",
     "student_byok_adults_confirmed_desc": "الزامی. تا زمانی که این گزینه تیک نخورد، لینک‌های شاگردان بدون هوش مصنوعی می‌مانند.",
-    "permissions_paused_hint": "تمام کنترول‌های ماجراجویی شاگردان قفل هستند. اگر بعداً قفل را باز کنید، انتخاب‌های جداگانه شما حفظ می‌شوند."
+    "permissions_paused_hint": "تمام کنترول‌های ماجراجویی شاگردان قفل هستند. اگر بعداً قفل را باز کنید، انتخاب‌های جداگانه شما حفظ می‌شوند.",
+    "ui": {
+      "principal_evaluation_setup_desc": "مرکز تنظیمات ارزیابی‌کننده را برای سه مسیر باز می‌کند: کار خصوصی روی دستگاه، کمک‌کننده اشتراک‌گذاری Drive تحت مدیریت مدیر مکتب، یا پورتال ناحیه تعلیمی. مسیر خصوصی فقط برای همین دستگاه است (هر کسی که از این دستگاه استفاده کند می‌تواند آن را باز کند) و سابقه رسمی پرسونل نیست؛ برای سوابق مشترک و تأییدشده به پورتال ناحیه خود وصل شوید. تا زمانی که خودتان عمداً از یک مسیر اشتراک‌گذاری تأییدشده توسط ناحیه استفاده نکنید، هیچ چیزی آپلود نمی‌شود.",
+      "school_rewards_desc": "دفتر ثبت پاداش متعلق به مکتب برای قدردانی از کارمندان، ایمیل‌های خصوصی بیلانس به آدرس‌های مدیریت‌شده شاگردان، پیش‌نمایش جوایز، و تسویه قفل‌شده سه‌ماهه. این برنامه آزمایشی از AlloHaven XP جدا می‌ماند و بعداً می‌تواند بدون تغییر این راه‌انداز به استقرار متعلق به ناحیه تعلیمی وصل شود."
+    }
   },
   "ai_backend": {
     "title": "تنظیمات پشتیبان AI",
@@ -9724,7 +9728,8 @@
     "status_translating_part": "در حال ترجمه بخش {current} از {total}...",
     "status_resuming": "استئناف ترجمه ({done}/{total})…",
     "status_no_ai_custom": "بسته زبان آماده برای {lang} موجود نیست و ترجمه با هوش مصنوعی تنظیم نشده است.",
-    "status_pack_unreachable": "بسته زبان {lang} فعلاً دانلود نشد (شبکه یا فیلتر مکتب سرور زبان را مسدود کرده است). اتصال خود را بررسی کنید و دوباره کوشش کنید."
+    "status_pack_unreachable": "بسته زبان {lang} فعلاً دانلود نشد (شبکه یا فیلتر مکتب سرور زبان را مسدود کرده است). اتصال خود را بررسی کنید و دوباره کوشش کنید.",
+    "ai_translation_note": "رابط کاربری توسط هوش مصنوعی ترجمه شده است؛ برخی صفحه‌ها هنوز به زبان انگلیسی هستند."
   },
   "languages": {
     "english": "انگلیسی",
@@ -12698,7 +12703,8 @@
     "stop_saving_audio": "توقف ذخیره صدا",
     "stop_saving_tts": "توقف ذخیره TTS",
     "udl_goal_desc": "روشن‌سازی زبان و نمادها. سوالات متداول به پیش‌بینی برداشت‌های نادرست کمک کرده و مرجع سریع فراهم می‌کنند.",
-    "udl_goal_label": "هدف UDL:"
+    "udl_goal_label": "هدف UDL:",
+    "play_all": "پخش همه"
   },
   "glossary_health": {
     "composite_accuracy": "دقت مرکب",
@@ -13327,7 +13333,10 @@
       "undo": "برگشت دادن تصاویر همه لغت‌ها",
       "undo_done": "{count} تصویر دوباره برگردانده شد.",
       "undo_partial": "{count} تصویر دوباره برگردانده شد. {kept} تصویر که بعد از کار دسته‌جمعی تغییر کرده بود حفظ شد."
-    }
+    },
+    "image_size_px": "{px} پیکسل",
+    "worksheet_language": "زبان ورقه کاری",
+    "worksheet_no_words": "هیچ لغتی برای ورقه کاری موجود نیست."
   },
   "lesson_plan": {
     "toast_drafting_plan": "در حال تهیه پلان درس...",
@@ -13760,7 +13769,13 @@
     "verification_needs_review": "نیازمند بررسی معلم",
     "verification_review_notice": "این مساله نیاز به بررسی معلم دارد. بررسی‌های خودکار نتوانستند این سوال و جواب را تایید کنند. پیش از استفاده برای ارزیابی، سوال، کلید جواب و گام‌های حل را بررسی کنید.",
     "verification_teacher_acknowledge": "من این سوال و جواب را بررسی کردم",
-    "verification_teacher_reviewed": "بررسی‌شده توسط معلم (بدون تایید محاسباتی)"
+    "verification_teacher_reviewed": "بررسی‌شده توسط معلم (بدون تایید محاسباتی)",
+    "suggest_add_more_problems": "سوالات بیشتر اضافه کنید",
+    "suggest_add_word_problems": "سوالات عبارتی اضافه کنید",
+    "suggest_change_theme": "تغییر موضوع",
+    "suggest_make_easier": "آسان‌تر کنید",
+    "suggest_make_harder": "سخت‌تر کنید",
+    "suggest_simplify_steps": "مراحل را ساده‌تر کنید"
   },
   "quiz": {
     "live_student": {
@@ -14389,7 +14404,10 @@
       "type_to_enable_submit": "برای فعال شدن ارسال، جوابی تایپ کنید"
     },
     "student_view_help": "به سوال‌های پایین جواب دهید. پیش از ارسال می‌توانید جواب‌های خود را بررسی کنید.",
-    "student_view_title": "ارزیابی شما"
+    "student_view_title": "ارزیابی شما",
+    "ui": {
+      "explain_highlight": "توضیح دهید "
+    }
   },
   "alignment": {
     "title": "تدقیق پروگرام درسی",
@@ -14487,7 +14505,8 @@
     "grade_aria": "سطح صنفی",
     "results_count": "{count} معیار یافت شد",
     "searching": "در حال جستجوی معیارها…",
-    "mode_label": "حالت انتخاب"
+    "mode_label": "حالت انتخاب",
+    "toast_added_to_list": "{code} به لست اضافه شد"
   },
   "dashboard": {
     "title": "پنل ارزیابی بالم",
@@ -15370,7 +15389,15 @@
     "all_languages": "همه زبان‌ها",
     "filter_by_language_aria": "فلتر کردن منابع به اساس زبان",
     "multilingual": "چندزبانه",
-    "browse_community_catalog": "فهرست جامعه تعلیمی"
+    "browse_community_catalog": "فهرست جامعه تعلیمی",
+    "rti_csv_downloaded": "فایل CSV برای نظارت بر پیشرفت RTI دانلود شد",
+    "sel_station_removed": "ایستگاه SEL حذف شد",
+    "share_preserved_unsupported": "این بسته شامل منابع خواندنی حفظ‌شده به شکل اصلی است. اشتراک‌گذاری اجتماعی هنوز از آن‌ها پشتیبانی نمی‌کند. از بسته منابع شاگرد یا خروجی سند استفاده کنید.",
+    "share_supplemental_no_primary": "این بسته شامل یک متن سازگارشده تکمیلی است اما متن اصلی مشخصی ندارد. مطمئن شوید خوانندگان متن اصلی را جداگانه دریافت می‌کنند.",
+    "share_unauthorized_primary": "یک متن سازگارشده بدون تصمیم صریح معلم برای جایگزینی به عنوان متن اصلی نشانه‌گذاری شده است. قبل از نشر، نقش آن را بررسی کنید.",
+    "share_unspecified_no_primary": "این بسته شامل یک متن سازگارشده است که نقش آموزشی آن تعیین نشده و متن اصلی مشخصی نیز ندارد. قبل از نشر، ارتباط آن‌ها را بررسی کنید.",
+    "station_removed": "ایستگاه حذف شد",
+    "submit_form_open_failed": "فورم ارسال باز نشد: {error}"
   },
   "class_analytics": {
     "sr_class_heading": "Symbol Runner در سراسر صنف",
@@ -16402,7 +16429,11 @@
   },
   "pictionary": {
     "open_aria": "باز کردن Concept Pictionary",
-    "button": "🎨 بازی نقاشی و حدس"
+    "button": "🎨 بازی نقاشی و حدس",
+    "ui": {
+      "you_are_drawer": "شما نقاش هستید",
+      "you_are_guesser": "شما حدس‌زننده هستید"
+    }
   },
   "flashcards": {
     "no_translations": "هیچ ترجمه‌ای موجود نیست. لطفاً برای تولید فلش‌کارت‌های زبان، یک زبان هدف اضافه کنید.",
@@ -16467,7 +16498,24 @@
     "audio_language_stale": "{count} ضبط کنار گذاشته شد، چون زبان ذخیره‌شدهٔ آن‌ها دیگر با کارت‌ها مطابقت ندارد. برای شامل کردن آن‌ها، آواز را تازه کنید.",
     "audio_language_stale_one": "1 ضبط کنار گذاشته شد، چون زبان ذخیره‌شدهٔ آن دیگر با کارت مطابقت ندارد. برای شامل کردن آن، آواز را تازه کنید.",
     "translation_skipped": "{count} کارت رد شد، چون ترجمهٔ آن‌ها موجود نیست.",
-    "translation_skipped_one": "1 کارت رد شد، چون ترجمهٔ آن موجود نیست."
+    "translation_skipped_one": "1 کارت رد شد، چون ترجمهٔ آن موجود نیست.",
+    "black_and_white": "سیاه و سفید",
+    "field_context": "در متن",
+    "field_definitions": "تعریف‌ها",
+    "field_etymology": "ریشه کلمات",
+    "field_example": "جمله نمونه",
+    "field_images": "تصاویر",
+    "field_pronunciation": "تلفظ و نوع کلمه",
+    "field_translations": "ترجمه‌ها",
+    "show_on_cards": "نمایش روی کارت‌ها",
+    "study_filter_all": "همه",
+    "study_flip": "برگرداندن",
+    "study_flip_all": "برگرداندن همه",
+    "study_hide_backs": "پنهان کردن پشت کارت‌ها",
+    "study_known": "بلد هستم",
+    "study_needs_practice": "نیاز به تمرین دارد",
+    "study_shuffle": "بهم زدن ترتیب",
+    "study_summary": "نمایش {visible} از {total} · بلد هستم: {known} · نیاز به تمرین: {practice}"
   },
   "timeline": {
     "title": "ابزار ایجاد دنباله",
@@ -16942,7 +16990,10 @@
     "move_later_aria": "انتقال {title} به دیرتر",
     "reorder_aria": "تغییر ترتیب {title}",
     "resource_count": "({count} مورد)",
-    "untitled_resource": "منبع"
+    "untitled_resource": "منبع",
+    "moved_earlier": " به جلو منتقل شد",
+    "moved_later": " به عقب منتقل شد",
+    "resource_default": "منبع"
   },
   "roster": {
     "title": "مفتاح لیست صنف",
@@ -18475,7 +18526,41 @@
       "your_decision": "تصمیم شما:"
     },
     "storm_budget_paused_body": "این اجرا به سقف انتظار محدودیت نرخ خود (تنظیمات خط پردازش) رسید. اصلاح‌های قطعی و بررسی حفظ شدند و آخرین نسخه تاییدشده شما نگه داشته شد؛ ادامه دادن با سقف تازه آغاز می‌شود.",
-    "storm_budget_paused_toast": "اصلاح هوش مصنوعی مکث شد: این اجرا به سقف انتظار محدودیت نرخ رسید. آخرین نسخه تاییدشده شما حفظ است؛ «ادامه اصلاح هوش مصنوعی» را بزنید تا با سقف تازه ادامه یابد، یا سقف را در تنظیمات خط پردازش بالا ببرید."
+    "storm_budget_paused_toast": "اصلاح هوش مصنوعی مکث شد: این اجرا به سقف انتظار محدودیت نرخ رسید. آخرین نسخه تاییدشده شما حفظ است؛ «ادامه اصلاح هوش مصنوعی» را بزنید تا با سقف تازه ادامه یابد، یا سقف را در تنظیمات خط پردازش بالا ببرید.",
+    "reader_bar": {
+      "controls_aria": "کنترول‌های خوانش",
+      "font": "فونت",
+      "font_dyslexia": "مناسب برای دسلکسیا",
+      "font_family_aria": "نوع فونت",
+      "font_mono": "تک‌عرض (Monospace)",
+      "font_original": "اصلی",
+      "font_sans": "Sans-serif",
+      "font_serif": "Serif",
+      "letter": "حرف",
+      "letter_aria": "فاصله بین حروف",
+      "line": "سطر",
+      "line_aria": "فاصله بین سطرها",
+      "read_aloud": "خواندن با صدای بلند",
+      "reading_ruler": "خط‌کش خوانش",
+      "reset": "بازنشانی",
+      "size": "اندازه",
+      "size_aria": "اندازه متن",
+      "speed": "سرعت",
+      "speed_aria": "سرعت خوانش",
+      "stop": "توقف",
+      "theme": "تم",
+      "theme_aria": "تم خوانش",
+      "theme_blue": "آبی",
+      "theme_dark": "تاریک",
+      "theme_default": "پیش‌فرض",
+      "theme_easy_read": "خوانش آسان",
+      "theme_green": "سبز",
+      "theme_high_contrast": "کنتراست بالا",
+      "theme_rose": "گلابى",
+      "theme_sepia": "سپیا",
+      "theme_warm": "گرم",
+      "tools_toggle": "ابزارهای خوانش"
+    }
   },
   "persona": {
     "role_swap": {
@@ -18788,7 +18873,12 @@
       "panel_guide": "دو شخصیت انتخاب کنید تا دیدگاه‌ها را مقایسه کنید، از هر دو سوال بپرسید و ببینید ایده‌هایشان در کجا تفاوت دارد.",
       "single_guide": "یک شخصیت انتخاب کنید تا ایده‌های او را کاوش کرده و سوال‌های تکمیلی بپرسید."
     },
-    "sidebar_mode_label": "حالت پاسخ مصاحبه"
+    "sidebar_mode_label": "حالت پاسخ مصاحبه",
+    "safety_notice_crisis_text": "HOME به 741741",
+    "safety_notice_intro": "در این درخواست عبارات حساس مرتبط با آسیب رساندن به خود تشخیص داده شد. اگر شما یا شخصی که می‌شناسید به کمک فوری نیاز دارد، تماس بگیرید یا پیامک بفرستید به",
+    "safety_notice_lifeline": "(خط کمک جلوگیری از خودکشی و بحران)، پیامک بفرستید",
+    "safety_notice_or_call": "(خط پیامکی بحران)، یا تماس بگیرید به",
+    "safety_notice_title": "اطلاعیه حمایت ایمنی:"
   },
   "immersive": {
     "title": "گزیلات اخیرنغماس",
@@ -21123,7 +21213,8 @@
     "end_probe_title": "آزمایش زودتر ختم شود؟",
     "end_probe_message": "پیشرفت فعلی آزمایش از بین خواهد رفت.",
     "continue_probe": "ادامه آزمایش",
-    "end_probe": "ختم آزمایش"
+    "end_probe": "ختم آزمایش",
+    "app_sound_muted": "صدای برنامه قطع است. برای شنیدن صداهای ضبط‌شده، صدا را روشن کنید."
   },
   "escape_room": {
     "save_config": "ذخیره تنظیمات",
@@ -26454,7 +26545,8 @@
       "symbol_studio": ": استودیوی نمادها",
       "video_studio": ": استودیوی ویدیو",
       "whiteboard": ": تخته سفید"
-    }
+    },
+    "behavior_lens_practice_btn": "یادگیری و تمرین (بدون تنظیمات · معلومات نمونه)"
   },
   "report_writer": {
     "loading": "در حال بارگذاری Report Writer...",
@@ -27526,7 +27618,16 @@
     "revert_button": "برگشت آخرین اعمال",
     "toast_ai_cancelled": "ویرایش هوش مصنوعی لغو شد؛ هیچ تغییری در سند اعمال نشد.",
     "toast_reverted": "به حالت پیش از آخرین اعمال برگردانده شد.",
-    "token_scroll_title": "برای پیمایش به این واژه در مقایسه کلیک کنید"
+    "token_scroll_title": "برای پیمایش به این واژه در مقایسه کلیک کنید",
+    "added": "اضافه شده",
+    "ocr_both_removed": "هر دو موتور Tesseract و Vision این قسمت را در منبع دیده‌اند — احتمالاً به اشتباه حذف شده است. برای بازیابی کلیک کنید.",
+    "ocr_both_restored": "بازیابی شد. هر دو موتور OCR این قسمت را دیده‌اند — احتمالاً به اشتباه حذف شده است. برای حذف نگه داشتن کلیک کنید.",
+    "ocr_single_removed": "فقط {source} این قسمت را دیده است — ممکن است اشتباه تشخیص OCR باشد، لطفاً بررسی کنید. برای بازیابی کلیک کنید.",
+    "ocr_single_restored": "بازیابی شد. فقط {source} این قسمت را دیده است — ممکن است اشتباه تشخیص OCR باشد. برای حذف نگه داشتن کلیک کنید.",
+    "removed": "حذف شده",
+    "removed_click_restore": "از منبع حذف شده — برای بازیابی کلیک کنید",
+    "restored_click_remove": "بازیابی شد — برای حذف نگه داشتن کلیک کنید",
+    "unchanged": "بدون تغییر"
   },
   "volume_builder": {
     "zoom_out_aria": "تکوچک",
@@ -31056,7 +31157,28 @@
     "zoom_in": "بزرگ‌نمایی",
     "zoom_in_2": "بزرگ‌نمایی",
     "zoom_out": "کوچک‌نمایی",
-    "zoom_out_2": "کوچک‌نمایی"
+    "zoom_out_2": "کوچک‌نمایی",
+    "ui": {
+      "align_left": "چپ‌چین",
+      "align_right": "راست‌چین",
+      "auditing": "در حال بررسی...",
+      "bottom_left": "پایین چپ",
+      "bottom_right": "پایین راست",
+      "cross_reference_one": "{count} ارجاع متقابل",
+      "cross_reference_other": "{count} ارجاع متقابل",
+      "event_count_one": "{count} رویداد",
+      "event_count_other": "{count} رویداد",
+      "font_size_px": "{v1} پیکسل",
+      "h5p_cloze_reading": "خواندن با پر کردن جاهای خالی",
+      "h5p_quiz": "امتحان کوتاه",
+      "h5p_study_cards": "کارت‌های مطالعه",
+      "h5p_study_notes": "یادداشت‌های مطالعه",
+      "idle": "آماده به کار",
+      "letter_spacing_em": "فاصله حروف {v1} em",
+      "line_spacing_value": "{v1} برابر ارتفاع سطر",
+      "running": "در حال اجرا...",
+      "widow_orphan": "کنترل سطرهای تکی"
+    }
   },
   "math_fluency": {
     "sr_aloud_title": "جدول را بلند بخوان",
@@ -33914,7 +34036,8 @@
     "title_self_contained": "تکلیف کارخانگی مستقل",
     "uploading_to_mailbox": "در حال آپلود به صندوق پستی شما…",
     "showing_assignments_count": "نمایش {shown} از {total} کارخانگی",
-    "survey_question_count": "{count}/12 پرسش"
+    "survey_question_count": "{count}/12 پرسش",
+    "optional_badge": "اختیاری"
   },
   "agent": {
     "where_found": "پیدایش کردم — در حال برجسته‌سازی «",
@@ -37305,7 +37428,8 @@
     "walkthrough_copilot_desc": "یادداشت‌های کوتاه بازدید صنفی را به بازخورد مربیگری مبتنی بر شواهد تبدیل کنید که خودتان می‌نویسید و تأیید می‌نمایید — هر ادعا به یادداشت خودتان ارجاع داده می‌شود، همراه با سناریوهای تمرینی برای شکل‌گیری عادت. تنها برای مربیگری تکوینی؛ هرگز کسی را نمره‌دهی نمی‌کند.",
     "walkthrough_copilot_title": "همراه بازدید صنفی",
     "walkthrough_desc": "بازدیدهای صنفی با رویکرد رشد و بر پایه شاخص‌های UDL 3.0 — کارت‌های بازخورد برای معلمان، نقشه حرارتی مکتب، روندها و بررسی همسویی ارزیابان برای کار پژوهشی.",
-    "walkthrough_title": "بازدید UDL"
+    "walkthrough_title": "بازدید UDL",
+    "opens_in_new_tab": "در تب جدید باز می‌شود ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "بررسی پیش‌پرواز دسترس‌پذیری در دسترس نیست.",
   "catalog_accessibility_verification_state_is_missing": "وضعیت راستی‌آزمایی دسترس‌پذیری در جواب تایید وجود ندارد.",
@@ -43926,7 +44050,196 @@
     "sub_independent": "مرحله‌های ساده را دنبال کنید تا یک متن را عیار سازید، لغات بیاموزید یا خودتان را امتحان کنید.",
     "sub_teacher": "خانه‌های منظم را مرحله به مرحله دنبال کنید، یک ابزار تکی بگیرید یا بگذارید AlloBot نقشه را برای شما آماده کند.",
     "switch_full": "رفتن به فضای کار مکمل",
-    "title": "نقشه درس"
+    "title": "نقشه درس",
+    "active_path": "✓ مسیر فعال",
+    "add": "افزودن",
+    "add_to_pack": "+ افزودن به بسته",
+    "article_url_aria": "آدرس اینترنتی مقاله",
+    "badge_grab_go": "آماده و فوری",
+    "badge_next": "بعدی →",
+    "badge_offline_ready": "آماده بدون انترنت",
+    "badge_ready": "✓ آماده",
+    "badge_recommended": "توصیه‌شده",
+    "badge_suggested": "پیشنهادی",
+    "bot_dismiss_plan": "رد کردن پلان پیشنهادی",
+    "bot_grade_label": "صنف: {grade}",
+    "bot_interest_label": "علاقه: {interest}",
+    "bot_language_label": "زبان: {language}",
+    "bot_path_grab": "ابزار تکی سریع",
+    "bot_path_label": "مسیر: {path}",
+    "bot_path_lesson": "درس مرتبط",
+    "bot_path_packets": "بسته‌های آفلاین",
+    "bot_plan_heading": "پلان پیشنهادی AlloBot — پیش از اجرا بررسی و تنظیم کنید",
+    "bot_toggle_boxes_hint": "بخش‌های دلخواه را برای شامل ساختن انتخاب کنید (پیش از ساخت، روی هر بخش کلیک کنید تا تنظیم شود):",
+    "bot_topic_label": "موضوع: {topic}",
+    "box_family_adventure_desc": "موضوع را به یک داستان آموزشی تعاملی تبدیل کنید که مسیر آن را خودتان انتخاب می‌کنید.",
+    "box_family_adventure_title": "داستان تعاملی",
+    "box_family_glossary_desc": "لغت‌های کلیدی به زبان ساده تشریح شده‌اند، با ترجمه اختیاری به زبان مادری.",
+    "box_family_glossary_title": "فهرست لغت‌ها و تصاویر",
+    "box_family_quiz_desc": "سوالات ساده درک مطلب برای گفتگو با یکدیگر.",
+    "box_family_quiz_title": "ارزیابی سریع",
+    "box_family_simplified_desc": "متن خوانش را به سطح راحت تنظیم کنید با پشتیبانی روخوانی با صدای بلند.",
+    "box_family_simplified_title": "خوانش ساده‌تر",
+    "box_ind_faq_desc": "سوالات و جواب‌های کلیدی با حالت خودارزیابی برای به‌یادآوری.",
+    "box_ind_frames_desc": "رهنمای ساختارمند نوشتن و بازنگری همراه با املای صوتی.",
+    "box_ind_frames_title": "رهنماهای مطالعه",
+    "box_ind_glossary_desc": "اصطلاحات مهم همراه با تعریف‌های واضح و ترجمه‌ها.",
+    "box_ind_glossary_title": "لغت‌های کلیدی",
+    "box_ind_quiz_desc": "درک خود را با توضیحات فوری مبتنی بر متن بیازمایید.",
+    "box_ind_quiz_title": "آزمون خودارزیابی",
+    "box_ind_simplified_desc": "نسخه واضح‌تر متناسب با سطح شما همراه با روخوانی صوتی و ابزارهای مطالعه.",
+    "box_teacher_faq_desc": "با کارت‌های قابل کلیک سوال و جواب و حالت خودارزیابی، سوءتفاهم‌های شاگردان را پیش‌بینی کنید.",
+    "box_teacher_faq_title": "پرسش و پاسخ سریع",
+    "box_teacher_frames_desc": "قالب‌های جمله و رهنماهای پاسخ‌دهی ساختارمند همراه با املای صوتی.",
+    "box_teacher_glossary_desc": "کارت‌های لغت سطح ۲ و سطح ۳ همراه با تصاویر و پشتیبانی زبان مادری.",
+    "box_teacher_glossary_title": "لغت‌ها و تصاویر آموزشی",
+    "box_teacher_plan_desc": "تسلسل درس همسو با UDL، آماده برای تدریس یا چاپ.",
+    "box_teacher_plan_title": "پلان درسی",
+    "box_teacher_quiz_desc": "سوالات تکوینی، بررسی اطمینان و توضیحات مبتنی بر متن خوانش.",
+    "box_teacher_quiz_title": "بررسی درک مطلب",
+    "box_teacher_simplified_desc": "متن سطح‌بندی‌شده با روخوانی همگام کارائوکه، بخش‌بندی هجاها و پشتیبانی دوزبانه.",
+    "box_teacher_simplified_title": "خوانش تنظیم‌شده",
+    "boxes_ready_progress": "{built} از {total} بخش آماده است — هر بخش سبز را باز کنید یا گام بعدی خود را بسازید.",
+    "build_mode_aria": "حالت ساخت",
+    "build_selected": "ساخت {count} مورد انتخاب‌شده",
+    "building": "در حال ساخت…",
+    "building_progress": "در حال ساخت ({done}/{total})…",
+    "built_count_label": "ساخته‌شده ({count}):",
+    "cancel": "لغو",
+    "change_material": "تغییر مواد درسی",
+    "choose_file": "انتخاب فایل",
+    "clear": "پاک کردن",
+    "clear_material_confirm": "مواد درسی پاک شود؟",
+    "connect_ai_settings": "اتصال AI در تنظیمات",
+    "create_another_version": "ساخت نسخه دیگر",
+    "create_tool": "ساخت {tool}",
+    "crumb_1": "۱. مواد درسی",
+    "crumb_2": "۲. تنظیم سریع",
+    "crumb_3": "۳. ساخت بخش‌ها",
+    "crumb_4": "۴. ارائه",
+    "deliver_print_pdf_word": "چاپ / PDF / Word",
+    "deliver_student_qr": "لینک شاگرد / QR",
+    "deliver_teach_live": "تدریس زنده",
+    "deliver_translate_pack": "ترجمه بسته",
+    "done": "تکمیل شد",
+    "expand_reading_passage": "گسترش به متن خوانش",
+    "format_dialogue": "گفتگو / نمایشنامه",
+    "format_narrative": "داستان / روایت",
+    "format_news": "گزارش خبری",
+    "format_poetry": "شعر",
+    "format_standard": "خوانش معیاری",
+    "grab_ai_hint": "هوش مصنوعی (AI) هنوز وصل نشده است — برای ساخت این ابزار یک ارائه‌دهنده AI وصل کنید، یا روانی ریاضی و بسته‌های آفلاین را امتحان کنید (بدون نیاز به AI).",
+    "grab_faq_desc": "هر موضوع را به کارت‌های واضح و صوتی سوال و جواب با حالت خودارزیابی تبدیل کنید.",
+    "grab_faq_hint": "شامل پخش همه صداهای همگام کارائوکه و حالت خودارزیابی به‌یادآوری است.",
+    "grab_faq_placeholder": "موضوع یا مفهوم دشواری را که شاگردان می‌پرسند وارد کنید (مثلاً: سه قوه دولت چگونه کار می‌کنند)...",
+    "grab_faq_title": "پرسش و پاسخ سریع / رهنمای مطالعه",
+    "grab_frames_desc": "از هر موضوع یا سوال، آغازگرهای جمله و قالب‌های پاسخ‌دهی ساختارمند بسازید.",
+    "grab_frames_hint": "شامل املای صوتی در هر قالب برای شاگردان است.",
+    "grab_frames_placeholder": "موضوع نوشتاری یا بحث را وارد کنید (مثلاً: بحث کنید که آیا باغ‌وحش به حیوانات در حال انقراض کمک می‌کند یا خیر)...",
+    "grab_frames_title": "الگوهای کمکی نوشتن",
+    "grab_glossary_desc": "از یک فهرست لغت یا موضوع شروع کنید — نیازی به متن کامل نیست.",
+    "grab_glossary_hint": "نکته: بعداً می‌توانید با همین لغت‌ها یک خوانش تنظیم‌شده یا آزمون اضافه کنید.",
+    "grab_glossary_placeholder": "فهرست لغت‌ها یا موضوع خود را اینجا پیست کنید (مثلاً: فتوسنتز، کلروفیل، روزنه‌ها، گلوکز، اکسیجن)...",
+    "grab_glossary_title": "لغت‌نامه / واژه‌نامه",
+    "grab_math_desc": "مستقیماً وارد آزمون‌های زمان‌دار ریاضی CBM، تمرین دقت یا هزارتوی روانی شوید.",
+    "grab_math_hint": "۱۰۰٪ بدون انترنت کار می‌کند — بدون نیاز به AI.",
+    "grab_math_title": "روانی ریاضی و هزارتو",
+    "grab_plan_desc": "مستقیماً از یک موضوع یا معیار آموزشی، طرح درس UDL بسازید.",
+    "grab_plan_hint": "بعداً خوانش‌های کمکی، لغت‌ها و ارزیابی‌ها را مستقیماً از همین پلان بسازید.",
+    "grab_plan_placeholder": "موضوع، هدف یا معیار (مثلاً: کسرهای صنف چهارم — مقایسه کسرهای مرجع، ۴۵ دقیقه)...",
+    "grab_plan_title": "پلان درسی سریع",
+    "grab_quiz_desc": "مستقیماً از یک موضوع یا هدف آموزشی یک ارزیابی تکوینی بسازید.",
+    "grab_quiz_hint": "سوالات فوراً ساخته می‌شوند؛ سپس می‌توانید یک متن خوانش یا فهرست لغت به آن وصل کنید.",
+    "grab_quiz_placeholder": "شاگردان روی چه موضوعی ارزیابی شوند؟ (مثلاً: جمع کسرها با مخرج‌های مختلف — صنف پنجم)...",
+    "grab_quiz_title": "آزمون سریع / ارزیابی",
+    "grade_level": "سطح صنف",
+    "grow_into_lesson": "تبدیل به درس مرتبط →",
+    "hide_extra_options": "پنهان کردن گزینه‌های بیشتر",
+    "hide_text": "پنهان کردن متن",
+    "import_text": "وارد کردن متن",
+    "importing": "در حال وارد کردن…",
+    "include_citations": "شامل ساختن منابع",
+    "included_in_pack": "✓ شامل در بسته",
+    "interests_placeholder": "مثلاً: فوتبال، Minecraft",
+    "jump_single_tool": "رفتن مستقیم به یک ابزار →",
+    "length_detailed": "مفصل (~۵۰۰ کلمه)",
+    "length_label": "طول متن",
+    "length_short": "کوتاه (~۱۵۰ کلمه)",
+    "length_standard": "معیاری (~۲۵۰ کلمه)",
+    "loaded_sample": "نمونه بارگذاری شد: {topic}.",
+    "min_read": "(~{minutes} دقیقه خوانش)",
+    "mode_full_pack": "ساخت بسته کامل",
+    "mode_one_at_a_time": "یکی یکی",
+    "more_options_optional": "گزینه‌های بیشتر (اختیاری)",
+    "needs_ai": "نیاز به AI دارد",
+    "new_version_short": "+ جدید",
+    "open_fluency_maze": "باز کردن هزارتوی روانی",
+    "open_math_fluency": "باز کردن روانی ریاضی",
+    "open_offline_packets": "باز کردن بسته‌های آفلاین",
+    "open_offline_tools": "باز کردن ابزارهای آفلاین →",
+    "output_language": "زبان خروجی",
+    "pack_done": "{count} منبع مرتبط ساخته شد!",
+    "pack_failed_summary": "{count} بخش تکمیل نشد: {boxes}.",
+    "pack_partial": "{done} منبع ساخته شد؛ {failed} مورد را می‌توانید در پایین دوباره امتحان کنید.",
+    "packet_collect_qr_desc": "فایل‌های کار شاگردان را جمع کنید یا نتایج QR مهرشده را به‌طور خصوصی در دستگاه خود اسکن کنید.",
+    "packet_collect_qr_title": "جمع‌آوری نتایج و اسکن QR مهرشده",
+    "packet_maker_desc": "سازنده اختصاصی بسته‌های آفلاین را باز کنید (صداهای کلمات، هزارتوی خوانش، فایل‌های خانگی).",
+    "packet_maker_title": "سازنده مستقل بسته (HTML)",
+    "packet_math_fluency_desc": "آزمون‌های زمان‌دار ریاضی، تمرین دقت بدون زمان و هزارتوی روانی در نمای کامل.",
+    "packet_math_fluency_title": "روانی ریاضی و آزمون‌های CBM",
+    "packet_word_sounds_desc": "بسته‌های خانگی آفلاین آواشناسی و جفت‌کلمات مشابه با صدای از پیش ضبط‌شده بسازید.",
+    "packet_word_sounds_title": "بسته صداهای کلمات / آواشناسی",
+    "passage_topic_aria": "موضوع متن",
+    "paste_heading": "متن آغازین خود را پیست یا با صدا املا کنید ({count} کلمه)",
+    "paste_placeholder": "متن خوانش، مقاله یا یادداشت‌های خود را اینجا پیست یا تایپ کنید...",
+    "preset_full_udl": "درس کامل UDL (5)",
+    "preset_reading_support": "پشتیبانی خوانش (3)",
+    "preview_text": "پیش‌نمایش متن",
+    "print_share": "چاپ / اشتراک‌گذاری",
+    "quick_presets": "تنظیمات سریع:",
+    "rail_add_box": "+ افزودن {box}",
+    "rail_back": "← نقشه درس",
+    "rail_connect_ai": "اتصال AI",
+    "rail_full_workspace": "فضای کاری کامل",
+    "rail_more": "+ بیشتر ▾",
+    "rail_nav_aria": "ناوبری نقشه درس",
+    "reading_file": "در حال خواندن فایل شما…",
+    "reading_format": "قالب خوانش",
+    "retry_failed": "تلاش مجدد موارد ناموفق",
+    "role_family": "خانواده",
+    "role_independent": "خودآموزی",
+    "role_teacher": "مسیر ساده",
+    "seed_ready": "محتوای پایه ابزار سریع آماده است",
+    "source_paste": "پیست یا تایپ",
+    "source_upload": "آپلود PDF / سند",
+    "source_url": "آدرس وب",
+    "source_write_ai": "نوشتن با AI",
+    "start_connected_flow": "شروع مسیر مرتبط →",
+    "start_here_prompt": "از اینجا شروع کنید — مسیری را انتخاب کنید که با آنچه اکنون دارید سازگار است:",
+    "start_new": "شروع جدید",
+    "status_building_resource": "در حال ساخت منبع شما…",
+    "status_reading_file": "در حال خواندن فایل یا صفحه وب شما…",
+    "status_writing_passage": "در حال نوشتن متن آغازین شما…",
+    "step3_ai_hint": "برای ساخت خوانش‌های تنظیم‌شده، لغت‌نامه و ارزیابی یک ارائه‌دهنده AI وصل کنید — یا همین حالا بسته‌های آفلاین و روانی ریاضی را بدون نیاز به AI امتحان کنید.",
+    "student_interests": "علایق شاگرد",
+    "tone_academic": "علمی / اکادمیک",
+    "tone_engaging": "جذاب",
+    "tone_informative": "معلوماتی",
+    "tone_label": "لحن",
+    "tone_narrative": "داستانی / روایی",
+    "try_asking": "امتحان کنید و بپرسید:",
+    "try_example": "امتحان یک مثال",
+    "try_sample_label": "یا یک نمونه را امتحان کنید:",
+    "upload_hint": "یک فایل PDF، سند Word (.docx)، فایل متنی یا عکس یک صفحه را آپلود کنید.",
+    "use_this_material": "استفاده از این مواد درسی →",
+    "view_latest": "مشاهده آخرین نسخه ({count})",
+    "view_resource": "مشاهده منبع →",
+    "words_ready": "{count} کلمه آماده است",
+    "working": "در حال انجام…",
+    "write_ai_placeholder": "هوش مصنوعی درباره چه موضوعی متن بنویسد؟ (مثلاً: زنبورها چگونه گل‌ها را گرده‌افشانی می‌کنند)",
+    "write_passage": "نوشتن متن",
+    "writing_passage": "در حال نوشتن متن…",
+    "yes": "بلی"
   },
   "submission_inbox": {
     "student_drawing": "رسامی شاگرد",
@@ -43940,5 +44253,42 @@
     "highlights_and_notes": "برجسته‌سازی‌ها و یادداشت‌ها ({count})",
     "drawing_attached": "[رسامی شاگرد ضمیمه شد]",
     "voice_note_attached": "[یادداشت صوتی ضمیمه شد]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "در {count} فضای کاری ذخیره‌شده",
+      "across_saved_workspace_other": "در {count} فضای کاری ذخیره‌شده",
+      "remediation_count_one": "{count} اصلاح",
+      "remediation_count_other": "{count} اصلاح"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "بافت متن",
+      "related": "مرتبط",
+      "tour_visited": "{visited} / {total} مشاهده شده"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "قبل از ادامه یک منبع را انتخاب کنید.",
+    "filter_options": "فیلتر کردن گزینه‌ها",
+    "filter_options_ph": "جستجوی گزینه…",
+    "invalid_value": "لطفاً یک مقدار معتبر وارد کنید.",
+    "multiline_hint": "Ctrl/Cmd + Enter برای ارسال",
+    "select_one_badge": "یکی را انتخاب کنید",
+    "selected_badge": "✓ انتخاب شد"
+  },
+  "schoolrewards": {
+    "path_join": "پیوستن به دکان موجود",
+    "path_practice": "آزمایش نسخه نمونه",
+    "path_setup": "تنظیم دکان مکتب"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "راهنمایی هوش مصنوعی در دسترس نبود، بنابراین AlloFlow سه شروع قابل ویرایش آماده کرد.",
+    "applied_and_prefilled": "{fields} تنظیم شد. کد معیار از قبل در تنظیمات عمومی پر شده است.",
+    "code_prefilled": "کد {code} از قبل در تنظیمات عمومی پر شده است — قبل از استفاده آن را بررسی کنید.",
+    "draw_failed": "انتخاب یک معیار ممکن نشد.",
+    "lookup_failed": "کد معیار برای آن پیدا نشد.",
+    "no_standards_loaded": "هیچ معیاری برای انتخاب بارگذاری نشده است."
   }
 }

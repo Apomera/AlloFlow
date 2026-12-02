@@ -748,9 +748,9 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
                 </div>
                 {_chunks && (
                   <div className="flex items-center gap-3 ml-2 text-xs">
-                    <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-emerald-200 border border-emerald-400" /> <span className="font-bold text-emerald-700">{_ins.toLocaleString()}</span> added</span>
-                    <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-rose-200 border border-rose-400" /> <span className="font-bold text-rose-700">{_del.toLocaleString()}</span> removed</span>
-                    <span className="inline-flex items-center gap-1 text-slate-600"><span className="w-3 h-3 rounded-sm bg-slate-100 border border-slate-400" /> <span className="font-bold">{_same.toLocaleString()}</span> unchanged</span>
+                    <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-emerald-200 border border-emerald-400" /> <span className="font-bold text-emerald-700">{_ins.toLocaleString()}</span> {dvText('added', 'added')}</span>
+                    <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-rose-200 border border-rose-400" /> <span className="font-bold text-rose-700">{_del.toLocaleString()}</span> {dvText('removed', 'removed')}</span>
+                    <span className="inline-flex items-center gap-1 text-slate-600"><span className="w-3 h-3 rounded-sm bg-slate-100 border border-slate-400" /> <span className="font-bold">{_same.toLocaleString()}</span> {dvText('unchanged', 'unchanged')}</span>
                     {_rejCount > 0 && (
                       <span className="inline-flex items-center gap-1 ml-1 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded font-bold text-amber-800">
                         {dvText('rejected_count', '{count} rejected', { count: _rejCount.toLocaleString() })}
@@ -876,10 +876,10 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
                             ? 'bg-rose-200 text-rose-900 ring-2 ring-rose-500 font-bold hover:ring-rose-700'
                             : 'bg-amber-100 text-amber-900 ring-1 ring-amber-400 hover:ring-2 hover:ring-amber-500';
                         const _delTitle = !_ocrTag
-                          ? (c.rejected ? 'Restored — click to keep removed' : 'Removed from source — click to restore')
+                          ? (c.rejected ? dvText('restored_click_remove', 'Restored — click to keep removed') : dvText('removed_click_restore', 'Removed from source — click to restore'))
                           : _ocrTag.ocrConfidence === 'high'
-                            ? (c.rejected ? 'Restored. Both OCR engines saw this — likely dropped inadvertently. Click to keep removed.' : 'Both Tesseract AND Vision saw this in the source — likely dropped inadvertently. Click to restore.')
-                            : (c.rejected ? 'Restored. Only ' + _ocrTag.ocrSource + ' saw this — could be OCR hallucination. Click to keep removed.' : 'Only ' + _ocrTag.ocrSource + ' saw this — could be OCR hallucination, please verify. Click to restore.');
+                            ? (c.rejected ? dvText('ocr_both_restored', 'Restored. Both OCR engines saw this — likely dropped inadvertently. Click to keep removed.') : dvText('ocr_both_removed', 'Both Tesseract AND Vision saw this in the source — likely dropped inadvertently. Click to restore.'))
+                            : (c.rejected ? dvText('ocr_single_restored', 'Restored. Only {source} saw this — could be OCR hallucination. Click to keep removed.', { source: _ocrTag.ocrSource }) : dvText('ocr_single_removed', 'Only {source} saw this — could be OCR hallucination, please verify. Click to restore.', { source: _ocrTag.ocrSource }));
                         return (
                           <del
                             key={c.id}
@@ -2037,7 +2037,7 @@ function FluencyModePanel(props) { if (props && typeof props.t === 'function') _
                              {recordingAvailable && fluencyStatus === 'idle' && partnerPhase === 'setup' && (
                                 <div role="group" aria-label={t('fluency.tool_label') || 'Reading Fluency Check'} className="flex flex-wrap justify-center gap-2 mb-6">
                                     <button type="button" aria-pressed={!partnerMode} onClick={() => setFluencyMethod('record')} className={`min-h-11 inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 ${!partnerMode ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>
-                                        <Mic size={16} aria-hidden="true" /> {t('simplified.record_my_reading') || 'Record my reading'}
+                                        <Mic size={16} aria-hidden="true" /> {flText('mic_check', 'Mic check')}
                                     </button>
                                     <button type="button" aria-pressed={partnerMode} onClick={() => setFluencyMethod('partner')} className={`min-h-11 inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 ${partnerMode ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>
                                         <Users size={16} aria-hidden="true" /> {flText('partner_check', 'Partner check')}
@@ -2461,7 +2461,7 @@ function SurpriseTopicLauncher(props) { if (props && typeof props.t === 'functio
           one. Say which of the two it looks like instead of implying the
           teacher typed something wrong. */}
       {resolution && resolution.status === 'not-found' && !(resolution.candidates || []).length && (
-        <div role="status" className="mt-1">{_alloS2T("misc_panels.ui.no_word_for_word_match_in", "No word-for-word match in the loaded snapshots, so I asked the AI which standard this is. If it turns out to be a")}<strong>context</strong> {_alloS2T("misc_panels.ui.rather_than_a_skill_a_gecko", "rather than a skill — a gecko, a World Cup, a school garden — put it in the topic field above and choose a standard; the proposals will use it as the hook.")}<div className="mt-1">
+        <div role="status" className="mt-1">{_alloS2T("misc_panels.ui.no_word_for_word_match_in", "No word-for-word match in the loaded snapshots, so I asked the AI which standard this is. If it turns out to be a")} <strong>{_alloS2T("misc_panels.ui.context_word", "context")}</strong> {_alloS2T("misc_panels.ui.rather_than_a_skill_a_gecko", "rather than a skill — a gecko, a World Cup, a school garden — put it in the topic field above and choose a standard; the proposals will use it as the hook.")}<div className="mt-1">
             <button type="button" onClick={askForCodes} disabled={codeState === 'loading'}
               className="rounded border border-violet-400 bg-white px-2 py-1 font-bold hover:bg-violet-100 disabled:opacity-50">
               {codeState === 'loading' ? _alloS2T("misc_panels.ui.looking", "Looking…") : _alloS2T("misc_panels.ui.ask_again", "Ask again")}
@@ -2501,7 +2501,7 @@ function SurpriseTopicLauncher(props) { if (props && typeof props.t === 'functio
       )}
       {resolution && resolution.status === 'error' && <div role="alert" className="mt-1 text-red-700">{_alloS2T("misc_panels.ui.the_local_snapshot_could_not_resolve", "The local snapshot could not resolve this entry.")}</div>}
       {surpriseState === 'ready' && resolvedMatch && hood && (
-        <p className="mt-1 text-violet-900">{_alloS2T("misc_panels.ui.graph_context", "Graph context:")} {hood.prerequisites.length} {_alloS2T("misc_panels.ui.prerequisite_s", "prerequisite(s),")} {hood.leadsTo.length} {_alloS2T("misc_panels.ui.next", "next,")} {hood.related.length} related{hood.dataset && hood.dataset.provider ? ' — ' + hood.dataset.provider : ''}{_alloS2T("misc_panels.ui.directions_are_ai_proposals_grounded_in", ". Directions are AI proposals grounded in these source edges, for educator judgment — not certification.")}</p>
+        <p className="mt-1 text-violet-900">{_alloS2T("misc_panels.ui.graph_context", "Graph context:")} {hood.prerequisites.length} {_alloS2T("misc_panels.ui.prerequisite_s", "prerequisite(s),")} {hood.leadsTo.length} {_alloS2T("misc_panels.ui.next", "next,")} {hood.related.length} {_alloS2T("misc_panels.ui.related", "related")}{hood.dataset && hood.dataset.provider ? ' — ' + hood.dataset.provider : ''}{_alloS2T("misc_panels.ui.directions_are_ai_proposals_grounded_in", ". Directions are AI proposals grounded in these source edges, for educator judgment — not certification.")}</p>
       )}
       {surpriseState === 'ready' && directions.length > 0 && window.AlloModules && window.AlloModules.SurpriseMeCompare &&
         React.createElement(window.AlloModules.SurpriseMeCompare, { directions: directions, hood: hood, onUse: useDirection })}
@@ -5123,7 +5123,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                 {totalIndexSteps > 0 && (
                                     <div data-tour-index-summary="true" className={`flex items-center justify-between text-xs font-semibold px-1 ${isContrast ? 'text-yellow-300' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                                         <span>{_alloS2T("misc_panels.ui.click_any_section_or_element_to", "Click any section or element to jump straight there.")}</span>
-                                        <span className="shrink-0 font-bold">{tourVisitedSet.size} / {totalIndexSteps} visited</span>
+                                        <span className="shrink-0 font-bold">{_alloS2T("misc_panels.ui.tour_visited", "{visited} / {total} visited", { visited: tourVisitedSet.size, total: totalIndexSteps })}</span>
                                     </div>
                                 )}
                                 {tourIndexSections.length === 0 ? (

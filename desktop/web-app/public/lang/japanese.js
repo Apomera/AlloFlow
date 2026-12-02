@@ -10164,7 +10164,11 @@
     "allow_student_byok_ai_adults_desc": "QR およびクラスメールボックスのリンクは、既定で AI オフになっています。Google Gemini API の利用規約では利用者が18歳以上であることが求められ、他のプロバイダーも未成年者に対する独自条件を定めているため、AlloFlow ではこの機能を成人教育および大学の授業に限定しています。学習者はセッション限定の自身のキーを確認する必要があり、あなたの API キーが共有されることはありません。",
     "student_byok_adults_confirmed": "このプロジェクトを使用するすべての学習者が18歳以上であることを確認します",
     "student_byok_adults_confirmed_desc": "必須です。これにチェックを入れるまで、学習者用リンクは AI オフのままになります。",
-    "permissions_paused_hint": "児童生徒のアドベンチャー操作はすべてロックされています。後でロックを解除すると個別の選択内容が復元されます。"
+    "permissions_paused_hint": "児童生徒のアドベンチャー操作はすべてロックされています。後でロックを解除すると個別の選択内容が復元されます。",
+    "ui": {
+      "principal_evaluation_setup_desc": "評価者セットアップセンターを開き、端末内のプライベート作業、校長が管理する Drive 共有ヘルパー、または教育委員会ポータルの 3 つの経路を選択できます。プライベート経路は端末単位であり（この端末を使う誰でも開けます）、公式の人事記録ではありません。共有・認証された記録には教育委員会ポータルを接続してください。教育委員会承認の共有経路を意図的に使用するまで、何もアップロードされません。",
+      "school_rewards_desc": "教職員からの称賛、管理された児童・生徒のメールアドレスへの個別残高メール、ごほうびのプレビュー、学期末のロック付き交換機能を備えた学校所有の報酬台帳です。この試験運用は AlloHaven XP とは独立しており、このランチャーを変更せずに後から教育委員会所有の環境へ接続できます。"
+    }
   },
   "input": {
     "empty_student_explore_open": "学習ツールを開く",
@@ -10431,7 +10435,8 @@
     "status_translating_part": "パート {current}/{total} を翻訳中...",
     "status_resuming": "翻訳を再開中 ({done}/{total})…",
     "status_no_ai_custom": "{lang} の組み込み言語パックがなく、AI翻訳も設定されていません。",
-    "status_pack_unreachable": "現在 {lang} 言語パックをダウンロードできませんでした（ネットワークまたは学校のフィルターが言語サーバーをブロックしています）。接続を確認して再試行してください。"
+    "status_pack_unreachable": "現在 {lang} 言語パックをダウンロードできませんでした（ネットワークまたは学校のフィルターが言語サーバーをブロックしています）。接続を確認して再試行してください。",
+    "ai_translation_note": "インターフェースは AI により翻訳されています。一部の画面は英語のままです。"
   },
   "languages": {
     "english": "英語",
@@ -12714,7 +12719,10 @@
       "undo": "すべての単語の画像変更を元に戻す",
       "undo_done": "{count} 枚の画像を元に戻しました。",
       "undo_partial": "{count} 枚の画像を元に戻しました。一括処理後に変更された {kept} 枚はそのまま保持しました。"
-    }
+    },
+    "image_size_px": "{px} ピクセル",
+    "worksheet_language": "ワークシートの言語",
+    "worksheet_no_words": "ワークシートに使える語彙がありません。"
   },
   "glossary_health": {
     "composite_accuracy": "複合精度",
@@ -12984,7 +12992,8 @@
     "stop_saving_audio": "音声の保存を停止",
     "stop_saving_tts": "TTSの保存を停止",
     "udl_goal_desc": "言語と記号を明確にすること。FAQは誤解を先回りして防ぎ、素早く参照できるようにします。",
-    "udl_goal_label": "UDL目標:"
+    "udl_goal_label": "UDL目標:",
+    "play_all": "すべて再生"
   },
   "quiz": {
     "live_student": {
@@ -13613,7 +13622,10 @@
       "type_to_enable_submit": "提出するには回答を入力してください"
     },
     "student_view_help": "下の問題に答えてください。提出する前に自分の回答を見直すことができます。",
-    "student_view_title": "あなたの評価"
+    "student_view_title": "あなたの評価",
+    "ui": {
+      "explain_highlight": "解説："
+    }
   },
   "visuals": {
     "title": "ビジュアルサポート",
@@ -13907,7 +13919,13 @@
     "verification_needs_review": "教師の確認が必要",
     "verification_review_notice": "この問題は教師の確認が必要です。自動チェックで問題と答えを確定できませんでした。評価に使う前に問題・解答・途中式を確認してください。",
     "verification_teacher_acknowledge": "この問題と答えを確認しました",
-    "verification_teacher_reviewed": "教師確認済み（自動計算未検証）"
+    "verification_teacher_reviewed": "教師確認済み（自動計算未検証）",
+    "suggest_add_more_problems": "問題を追加する",
+    "suggest_add_word_problems": "文章題を追加する",
+    "suggest_change_theme": "テーマを変更する",
+    "suggest_make_easier": "もっと簡単にする",
+    "suggest_make_harder": "もっと難しくする",
+    "suggest_simplify_steps": "手順をシンプルにする"
   },
   "session": {
     "start": "ライブ授業",
@@ -14408,7 +14426,15 @@
     "all_languages": "すべての言語",
     "filter_by_language_aria": "言語で教材を絞り込む",
     "multilingual": "多言語",
-    "browse_community_catalog": "コミュニティカタログ"
+    "browse_community_catalog": "コミュニティカタログ",
+    "rti_csv_downloaded": "RTI 進捗管理用の CSV をダウンロードしました",
+    "sel_station_removed": "SEL ステーションを削除しました",
+    "share_preserved_unsupported": "このパックには保護された原本リーディング資料が含まれています。コミュニティ共有はまだこれに対応していません。児童・生徒用リソースパックまたはドキュメント書き出しをご利用ください。",
+    "share_supplemental_no_primary": "このパックには補助的な調整テキストが含まれていますが、指定された主テキストがありません。学習者が主テキストを別途受け取ることを確認してください。",
+    "share_unauthorized_primary": "調整テキストが、教員による明示的な差し替え判断なしに主テキストとして指定されています。公開前にその役割を確認してください。",
+    "share_unspecified_no_primary": "このパックには指導上の役割が未設定の調整テキストが含まれており、指定された主テキストがありません。公開前に関係を確認してください。",
+    "station_removed": "ステーションを削除しました",
+    "submit_form_open_failed": "提出フォームを開けませんでした: {error}"
   },
   "mastery": {
     "start_check": "マスターチェック",
@@ -14669,7 +14695,8 @@
     "grade_aria": "学年レベル",
     "results_count": "{count} 件の学習基準が見つかりました",
     "searching": "学習基準を検索中…",
-    "mode_label": "選択モード"
+    "mode_label": "選択モード",
+    "toast_added_to_list": "{code} をリストに追加しました"
   },
   "flashcards": {
     "no_translations": "利用可能な翻訳がありません。言語フラッシュカードを生成するためにターゲット言語を追加してください。",
@@ -14734,7 +14761,24 @@
     "audio_language_stale": "{count} 件の録音は、保存された言語がカードと一致しなくなったため除外されました。音声を更新すると含められます。",
     "audio_language_stale_one": "1 件の録音は、保存された言語がカードと一致しなくなったため除外されました。音声を更新すると含められます。",
     "translation_skipped": "翻訳がないため、{count} 枚のカードをスキップしました。",
-    "translation_skipped_one": "翻訳がないため、1 枚のカードをスキップしました。"
+    "translation_skipped_one": "翻訳がないため、1 枚のカードをスキップしました。",
+    "black_and_white": "白黒",
+    "field_context": "本文での用法",
+    "field_definitions": "定義",
+    "field_etymology": "語源",
+    "field_example": "例文",
+    "field_images": "画像",
+    "field_pronunciation": "発音と品詞",
+    "field_translations": "翻訳",
+    "show_on_cards": "カードに表示",
+    "study_filter_all": "すべて",
+    "study_flip": "めくる",
+    "study_flip_all": "すべてめくる",
+    "study_hide_backs": "裏面を隠す",
+    "study_known": "習得済み",
+    "study_needs_practice": "要練習",
+    "study_shuffle": "シャッフル",
+    "study_summary": "{total} 件中 {visible} 件を表示 · 習得済み: {known} · 要練習: {practice}"
   },
   "memory": {
     "title": "メモリーマッチ",
@@ -16164,7 +16208,12 @@
       "panel_guide": "2人の人物を選んで視点を比較し、両方に質問しながら考えが異なる点を探りましょう。",
       "single_guide": "1人の人物を選び、その考えを探りながら追加の質問をしてみましょう。"
     },
-    "sidebar_mode_label": "インタビュー応答モード"
+    "sidebar_mode_label": "インタビュー応答モード",
+    "safety_notice_crisis_text": "741741 宛てに HOME と送信",
+    "safety_notice_intro": "このプロンプトに自傷に関する繊細な表現が検出されました。ご自身や身近な方が今すぐ支援を必要としている場合は、次の番号に電話またはテキストメッセージを送信してください：",
+    "safety_notice_lifeline": "（自殺・危機ライフライン）、またはテキストで",
+    "safety_notice_or_call": "（クライシス・テキストライン）、もしくはお電話ください：",
+    "safety_notice_title": "安全サポートのお知らせ:"
   },
   "dbq": {
     "title": "ドキュメント分析 (DBQ)",
@@ -19052,7 +19101,8 @@
     "end_probe_title": "確認テストを途中で終了しますか？",
     "end_probe_message": "現在の確認テストの進捗は失われます。",
     "continue_probe": "確認テストを続ける",
-    "end_probe": "確認テストを終了"
+    "end_probe": "確認テストを終了",
+    "app_sound_muted": "アプリの音声がミュートされています。録音を聞くにはミュートを解除してください。"
   },
   "games": {
     "syntax": {
@@ -21888,7 +21938,8 @@
       "symbol_studio": "：シンボルスタジオ",
       "video_studio": "：ビデオスタジオ",
       "whiteboard": "：ホワイトボード"
-    }
+    },
+    "behavior_lens_practice_btn": "学習と練習（設定不要・サンプルデータ）"
   },
   "research": {
     "construct": "構成概念",
@@ -22065,7 +22116,16 @@
     "revert_button": "直前の適用を元に戻す",
     "toast_ai_cancelled": "AI 編集をキャンセルしました。文書への変更は適用されていません。",
     "toast_reverted": "直前の適用より前の状態に戻しました。",
-    "token_scroll_title": "クリックして差分内のこの語句へスクロール"
+    "token_scroll_title": "クリックして差分内のこの語句へスクロール",
+    "added": "追加",
+    "ocr_both_removed": "Tesseract と Vision の両方が元データでこれを検出しました — 誤って欠落した可能性があります。クリックして復元します。",
+    "ocr_both_restored": "復元しました。両方の OCR エンジンがこれを検出しました — 誤って欠落した可能性があります。クリックして削除のままにします。",
+    "ocr_single_removed": "{source} のみがこれを検出しました — OCR の誤認識の可能性があるため確認してください。クリックして復元します。",
+    "ocr_single_restored": "復元しました。{source} のみがこれを検出しました — OCR の誤認識の可能性があります。クリックして削除のままにします。",
+    "removed": "削除",
+    "removed_click_restore": "元データから削除されました — クリックして復元",
+    "restored_click_remove": "復元しました — クリックして削除のままにする",
+    "unchanged": "変更なし"
   },
   "print": {
     "oral_fluency_title": "口頭流暢さスコアシート",
@@ -22607,7 +22667,10 @@
     "move_later_aria": "{title} を後ろへ移動",
     "reorder_aria": "{title} の順番を変更",
     "resource_count": "（{count}件）",
-    "untitled_resource": "リソース"
+    "untitled_resource": "リソース",
+    "moved_earlier": "を前に移動しました",
+    "moved_later": "を後ろに移動しました",
+    "resource_default": "教材リソース"
   },
   "learner": {
     "total_xp": "総XP",
@@ -23871,7 +23934,11 @@
   },
   "pictionary": {
     "open_aria": "概念ピクショナリーを開く",
-    "button": "🎨 ピクショナリー"
+    "button": "🎨 ピクショナリー",
+    "ui": {
+      "you_are_drawer": "あなたは描く人です",
+      "you_are_guesser": "あなたは当てる人です"
+    }
   },
   "visual_support": {
     "teacher_modal_aria": "先生からのビジュアルサポート",
@@ -25078,7 +25145,41 @@
       "your_decision": "あなたの判断:"
     },
     "storm_budget_paused_body": "この実行はレート制限の待機上限（パイプライン設定）に達しました。ルールベースの修正と監査結果は保持され、最後に検証されたバージョンも保存されています。再開すると新しい待機上限で続行します。",
-    "storm_budget_paused_toast": "AI 修正を一時停止しました：この実行はレート制限の待機上限に達しました。最後に検証されたバージョンは保存されています。新しい上限で続行するには「AI 修正を再開」を選ぶか、パイプライン設定で上限を引き上げてください。"
+    "storm_budget_paused_toast": "AI 修正を一時停止しました：この実行はレート制限の待機上限に達しました。最後に検証されたバージョンは保存されています。新しい上限で続行するには「AI 修正を再開」を選ぶか、パイプライン設定で上限を引き上げてください。",
+    "reader_bar": {
+      "controls_aria": "読み上げ・表示コントロール",
+      "font": "フォント",
+      "font_dyslexia": "ディスレクシア配慮",
+      "font_family_aria": "フォントの種類",
+      "font_mono": "等幅",
+      "font_original": "オリジナル",
+      "font_sans": "ゴシック体",
+      "font_serif": "明朝体",
+      "letter": "文字間隔",
+      "letter_aria": "文字間隔",
+      "line": "行間",
+      "line_aria": "行間",
+      "read_aloud": "読み上げ",
+      "reading_ruler": "リーディングルーラー",
+      "reset": "リセット",
+      "size": "サイズ",
+      "size_aria": "文字サイズ",
+      "speed": "速度",
+      "speed_aria": "読み上げ速度",
+      "stop": "停止",
+      "theme": "テーマ",
+      "theme_aria": "表示テーマ",
+      "theme_blue": "ブルー",
+      "theme_dark": "ダーク",
+      "theme_default": "標準",
+      "theme_easy_read": "読みやすさ重視",
+      "theme_green": "グリーン",
+      "theme_high_contrast": "ハイコントラスト",
+      "theme_rose": "ローズ",
+      "theme_sepia": "セピア",
+      "theme_warm": "ウォーム",
+      "tools_toggle": "読書ツール"
+    }
   },
   "behavior_lens": {
     "title": "BehaviorLens",
@@ -31140,7 +31241,28 @@
     "zoom_in": "拡大",
     "zoom_in_2": "拡大",
     "zoom_out": "縮小",
-    "zoom_out_2": "縮小"
+    "zoom_out_2": "縮小",
+    "ui": {
+      "align_left": "左揃え",
+      "align_right": "右揃え",
+      "auditing": "監査中...",
+      "bottom_left": "左下",
+      "bottom_right": "右下",
+      "cross_reference_one": "相互参照 {count} 件",
+      "cross_reference_other": "相互参照 {count} 件",
+      "event_count_one": "イベント {count} 件",
+      "event_count_other": "イベント {count} 件",
+      "font_size_px": "{v1} ピクセル",
+      "h5p_cloze_reading": "穴埋めリーディング",
+      "h5p_quiz": "クイズ",
+      "h5p_study_cards": "学習カード",
+      "h5p_study_notes": "学習ノート",
+      "idle": "待機中",
+      "letter_spacing_em": "文字間隔 {v1} em",
+      "line_spacing_value": "行間 {v1} 倍",
+      "running": "実行中...",
+      "widow_orphan": "ウィドウ／オーファン行制御"
+    }
   },
   "math_fluency": {
     "sr_aloud_title": "ひょうを こえに だして よもう",
@@ -33998,7 +34120,8 @@
     "title_self_contained": "自己完結型課題",
     "uploading_to_mailbox": "メールボックスにアップロード中…",
     "showing_assignments_count": "{total} 件中 {shown} 件の課題を表示中",
-    "survey_question_count": "{count}/12 問"
+    "survey_question_count": "{count}/12 問",
+    "optional_badge": "任意"
   },
   "agent": {
     "where_found": "見つかりました — 画面上の「",
@@ -37389,7 +37512,8 @@
     "walkthrough_copilot_desc": "授業巡回の短いメモをもとに、ご自身で作成・承認する根拠ベースのコーチングフィードバックへ整えます。すべての記述がご自身のメモを根拠として引用され、習慣づくり用の練習シナリオも利用できます。形成的コーチング専用であり、評定は行いません。",
     "walkthrough_copilot_title": "授業巡回コパイロット",
     "walkthrough_desc": "UDL 3.0 の観察指標に基づいて成長志向の授業巡回を記録します。教員向けフィードバックカード、校内ヒートマップ、推移、研究用の評価者間一致度チェックを備えています。",
-    "walkthrough_title": "UDL 授業巡回"
+    "walkthrough_title": "UDL 授業巡回",
+    "opens_in_new_tab": "新しいタブで開きます ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "アクセシビリティ事前チェックを利用できません。",
   "catalog_accessibility_verification_state_is_missing": "検証応答にアクセシビリティ検証状態が含まれていません。",
@@ -44012,7 +44136,196 @@
     "sub_independent": "簡単なステップで文章を読みやすく調整したり、語彙を学んだり、自分でクイズに挑戦したりできます。",
     "sub_teacher": "整理されたボックスに沿って進めるか、単体ツールを素早く使うか、AlloBot にマップ設定を任せられます。",
     "switch_full": "フルワークスペースに切り替え",
-    "title": "レッスンマップ"
+    "title": "レッスンマップ",
+    "active_path": "✓ 選択中のコース",
+    "add": "追加",
+    "add_to_pack": "+ パックに追加",
+    "article_url_aria": "記事のURL",
+    "badge_grab_go": "すぐ使える",
+    "badge_next": "次へ →",
+    "badge_offline_ready": "オフライン対応",
+    "badge_ready": "✓ 準備完了",
+    "badge_recommended": "おすすめ",
+    "badge_suggested": "提案",
+    "bot_dismiss_plan": "提案プランを閉じる",
+    "bot_grade_label": "学年: {grade}",
+    "bot_interest_label": "興味・関心: {interest}",
+    "bot_language_label": "言語: {language}",
+    "bot_path_grab": "クイック単体ツール",
+    "bot_path_label": "コース: {path}",
+    "bot_path_lesson": "連動レッスン",
+    "bot_path_packets": "オフライン教材パック",
+    "bot_plan_heading": "AlloBotの提案プラン — 実行前に確認・調整してください",
+    "bot_toggle_boxes_hint": "含めるボックスを切り替えてください（作成前に任意のボックスをクリックして調整できます）:",
+    "bot_topic_label": "トピック: {topic}",
+    "box_family_adventure_desc": "トピックを選択型の学習ストーリーに変えます。",
+    "box_family_adventure_title": "インタラクティブ物語",
+    "box_family_glossary_desc": "重要語句をわかりやすく解説（家庭の言語への翻訳も選択可能）。",
+    "box_family_glossary_title": "単語リスト＆ビジュアル",
+    "box_family_quiz_desc": "一緒に話し合えるやさしい理解度チェック質問。",
+    "box_family_quiz_title": "クイックチェック",
+    "box_family_simplified_desc": "読み上げサポート付きで、読みやすいレベルに文章を調整します。",
+    "box_family_simplified_title": "やさしい読み物",
+    "box_ind_faq_desc": "自己チェック暗記モード付きの重要な質問と回答。",
+    "box_ind_frames_desc": "音声入力対応の構造化された記述・振り返りプロンプト。",
+    "box_ind_frames_title": "学習プロンプト",
+    "box_ind_glossary_desc": "明確な定義と翻訳が付いた重要用語。",
+    "box_ind_glossary_title": "重要語彙",
+    "box_ind_quiz_desc": "本文に基づく即時解説で理解度をテストします。",
+    "box_ind_quiz_title": "セルフチェッククイズ",
+    "box_ind_simplified_desc": "読み上げや学習ツール付きで、自分のレベルに合わせたわかりやすい文章。",
+    "box_teacher_faq_desc": "クリックできるQ&Aカードと自己チェックモードでつまずきを先回り解消。",
+    "box_teacher_faq_title": "クイックFAQ",
+    "box_teacher_frames_desc": "音声入力対応の文型フレームと構造化された回答ガイド。",
+    "box_teacher_glossary_desc": "ビジュアルと母語サポート付きのTier 2・Tier 3語彙カード。",
+    "box_teacher_glossary_title": "語彙＆ビジュアル",
+    "box_teacher_plan_desc": "そのまま授業や印刷に使えるUDL準拠の指導案。",
+    "box_teacher_plan_title": "指導案",
+    "box_teacher_quiz_desc": "形成的質問、自信度チェック、本文に基づく解説。",
+    "box_teacher_quiz_title": "理解度チェック",
+    "box_teacher_simplified_desc": "カラオケ読み上げ・音節分割・バイリンガル対応のレベル別本文。",
+    "box_teacher_simplified_title": "調整済みリーディング",
+    "boxes_ready_progress": "{total}個中{built}個のボックスが準備完了 — 緑のボックスを開くか、次のステップを作成してください。",
+    "build_mode_aria": "作成モード",
+    "build_selected": "選択した{count}件を作成",
+    "building": "作成中…",
+    "building_progress": "作成中 ({done}/{total})…",
+    "built_count_label": "作成済み ({count}):",
+    "cancel": "キャンセル",
+    "change_material": "教材を変更",
+    "choose_file": "ファイルを選択",
+    "clear": "クリア",
+    "clear_material_confirm": "教材をクリアしますか？",
+    "connect_ai_settings": "設定でAIを接続",
+    "create_another_version": "別バージョンを作成",
+    "create_tool": "{tool}を作成",
+    "crumb_1": "1. 教材",
+    "crumb_2": "2. クイック調整",
+    "crumb_3": "3. ボックス作成",
+    "crumb_4": "4. 配布・活用",
+    "deliver_print_pdf_word": "印刷 / PDF / Word",
+    "deliver_student_qr": "生徒リンク / QR",
+    "deliver_teach_live": "ライブ授業",
+    "deliver_translate_pack": "パックを翻訳",
+    "done": "完了",
+    "expand_reading_passage": "読解文として展開",
+    "format_dialogue": "対話・台本",
+    "format_narrative": "物語・ナラティブ",
+    "format_news": "ニュース記事",
+    "format_poetry": "詩",
+    "format_standard": "標準リーディング",
+    "grab_ai_hint": "AIがまだ接続されていません — このツールを生成するにはAIプロバイダーを接続するか、算数フルーエンシーやオフライン教材パックをお試しください（AI不要）。",
+    "grab_faq_desc": "どんなトピックも、音声対応・自己チェック機能付きのわかりやすいQ&Aカードに変換します。",
+    "grab_faq_hint": "「すべて再生」カラオケ音声と自己チェック暗記モードを含みます。",
+    "grab_faq_placeholder": "生徒がよく質問するトピックや難しい概念を入力（例：三権分立の仕組み）...",
+    "grab_faq_title": "クイックFAQ / 学習ガイド",
+    "grab_frames_desc": "任意のお題から、書き出し文と構造化された回答フレームを作成します。",
+    "grab_frames_hint": "学習者向けにすべてのフレームで音声入力が使えます。",
+    "grab_frames_placeholder": "作文のお題や話し合いのテーマを入力（例：動物園は絶滅危惧種の保護に役立つか議論しよう）...",
+    "grab_frames_title": "ライティング支援フレーム",
+    "grab_glossary_desc": "単語リストやトピックからすぐ開始できます（本文は不要）。",
+    "grab_glossary_hint": "ヒント：あとからこの単語リストを使って調整済みリーディングやクイズを追加できます。",
+    "grab_glossary_placeholder": "単語リストやトピックを貼り付け（例：光合成、葉緑素、気孔、ブドウ糖、酸素）...",
+    "grab_glossary_title": "語彙 / 用語集",
+    "grab_math_desc": "時間制限付きCBM計算プローブ、正確性練習、フルーエンシー迷路へすぐ移動します。",
+    "grab_math_hint": "100%オフラインで動作 — AI不要。",
+    "grab_math_title": "算数フルーエンシー＆迷路",
+    "grab_plan_desc": "トピックや学習指導要領から直接UDL授業案の下書きを作成します。",
+    "grab_plan_hint": "あとからこの指導案をもとに補助読み物・語彙・チェック問題を作成できます。",
+    "grab_plan_placeholder": "トピック、目標、または基準（例：小学4年 分数 — 基準分数との比較、45分）...",
+    "grab_plan_title": "クイック指導案",
+    "grab_quiz_desc": "トピックや学習目標から直接、形成的チェック問題を作成します。",
+    "grab_quiz_hint": "すぐに問題を生成します。次に読み物や語彙リストを連動させることもできます。",
+    "grab_quiz_placeholder": "生徒の何を確認しますか？（例：分母が異なる分数のたし算 — 小学5年）...",
+    "grab_quiz_title": "クイッククイズ / チェック",
+    "grade_level": "学年レベル",
+    "grow_into_lesson": "連動レッスンへ発展させる →",
+    "hide_extra_options": "詳細オプションを隠す",
+    "hide_text": "本文を隠す",
+    "import_text": "テキストを取り込む",
+    "importing": "取り込み中…",
+    "include_citations": "出典を含める",
+    "included_in_pack": "✓ パックに追加済み",
+    "interests_placeholder": "例：サッカー、Minecraft",
+    "jump_single_tool": "単体ツールへ移動 →",
+    "length_detailed": "詳しめ（約500語）",
+    "length_label": "長さ",
+    "length_short": "短め（約150語）",
+    "length_standard": "標準（約250語）",
+    "loaded_sample": "サンプルを読み込みました: {topic}。",
+    "min_read": "（約{minutes}分で読了）",
+    "mode_full_pack": "フルパックを作成",
+    "mode_one_at_a_time": "1つずつ作成",
+    "more_options_optional": "その他のオプション（任意）",
+    "needs_ai": "AIが必要",
+    "new_version_short": "+ 新規",
+    "open_fluency_maze": "フルーエンシー迷路を開く",
+    "open_math_fluency": "算数フルーエンシーを開く",
+    "open_offline_packets": "オフライン教材パックを開く",
+    "open_offline_tools": "オフラインツールを開く →",
+    "output_language": "出力言語",
+    "pack_done": "{count}件の連動教材を作成しました！",
+    "pack_failed_summary": "{count}個のボックスが完了しませんでした: {boxes}。",
+    "pack_partial": "{done}件の教材を作成しました。{failed}件は下から再試行できます。",
+    "packet_collect_qr_desc": "生徒の課題ファイルを追加するか、封印されたQR結果を端末上で安全にスキャンします。",
+    "packet_collect_qr_title": "結果の回収＆封印QRスキャン",
+    "packet_maker_desc": "専用のオフライン教材パック作成ツールを開きます（単語の音、読解迷路、持ち帰り用ファイル）。",
+    "packet_maker_title": "単体教材パック作成ツール (HTML)",
+    "packet_math_fluency_desc": "時間制限付き計算プローブ、時間無制限の正確性練習、フルーエンシー迷路を全画面表示。",
+    "packet_math_fluency_title": "算数フルーエンシー＆CBMプローブ",
+    "packet_word_sounds_desc": "録音済み音声付きのオフライン用フォニックス・最小対語持ち帰りパックを作成します。",
+    "packet_word_sounds_title": "単語の音 / フォニックス教材パック",
+    "passage_topic_aria": "本文のトピック",
+    "paste_heading": "元となる文章を貼り付けまたは音声入力（{count}語）",
+    "paste_placeholder": "読み物、記事、メモを貼り付けるか、ここにテキストを入力してください...",
+    "preset_full_udl": "フルUDLレッスン (5)",
+    "preset_reading_support": "読解サポート (3)",
+    "preview_text": "テキストをプレビュー",
+    "print_share": "印刷 / 共有",
+    "quick_presets": "クイックプリセット:",
+    "rail_add_box": "+ {box}を追加",
+    "rail_back": "← レッスンマップ",
+    "rail_connect_ai": "AIを接続",
+    "rail_full_workspace": "フルワークスペース",
+    "rail_more": "+ その他 ▾",
+    "rail_nav_aria": "レッスンマップナビゲーション",
+    "reading_file": "ファイルを読み込み中…",
+    "reading_format": "文章形式",
+    "retry_failed": "失敗した項目を再試行",
+    "role_family": "家庭向け",
+    "role_independent": "自習",
+    "role_teacher": "シンプルフロー",
+    "seed_ready": "クイックツール用の元データ準備完了",
+    "source_paste": "貼り付け / 入力",
+    "source_upload": "PDF / 文書をアップロード",
+    "source_url": "Web URL",
+    "source_write_ai": "AIで作成",
+    "start_connected_flow": "連動フローを開始 →",
+    "start_here_prompt": "ここから開始 — 今手元にあるものに合ったコースを選んでください:",
+    "start_new": "新しく始める",
+    "status_building_resource": "教材を作成しています…",
+    "status_reading_file": "ファイルまたはWebページを読み込んでいます…",
+    "status_writing_passage": "元の文章を作成しています…",
+    "step3_ai_hint": "AIプロバイダーを接続して調整済みリーディング・語彙・チェック問題を作成するか、AI不要のオフライン教材パックと算数フルーエンシーを今すぐお試しください。",
+    "student_interests": "生徒の興味・関心",
+    "tone_academic": "学術的",
+    "tone_engaging": "親しみやすい",
+    "tone_informative": "解説的",
+    "tone_label": "トーン",
+    "tone_narrative": "物語・ナラティブ",
+    "try_asking": "こんなふうに聞いてみてください:",
+    "try_example": "例を試す",
+    "try_sample_label": "またはサンプルを試す:",
+    "upload_hint": "PDF、Word文書 (.docx)、テキストファイル、またはページ写真をアップロードしてください。",
+    "use_this_material": "この教材を使う →",
+    "view_latest": "最新を見る ({count})",
+    "view_resource": "教材を見る →",
+    "words_ready": "{count}語 準備完了",
+    "working": "処理中…",
+    "write_ai_placeholder": "AIにどんなトピックで文章を書いてもらいますか？（例：ミツバチが花を受粉する仕組み）",
+    "write_passage": "文章を作成",
+    "writing_passage": "文章を作成中…",
+    "yes": "はい"
   },
   "submission_inbox": {
     "student_drawing": "児童・生徒の描画",
@@ -44026,5 +44339,42 @@
     "highlights_and_notes": "ハイライトとメモ（{count}）",
     "drawing_attached": "[児童・生徒の描画を添付]",
     "voice_note_attached": "[音声メモを添付]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "保存済みワークスペース {count} 件中",
+      "across_saved_workspace_other": "保存済みワークスペース {count} 件中",
+      "remediation_count_one": "修正 {count} 件",
+      "remediation_count_other": "修正 {count} 件"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "文脈",
+      "related": "関連",
+      "tour_visited": "{visited} / {total} 件を閲覧済み"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "続行する前にソースを選択してください。",
+    "filter_options": "選択肢を絞り込む",
+    "filter_options_ph": "選択肢を検索…",
+    "invalid_value": "有効な値を入力してください。",
+    "multiline_hint": "Ctrl/Cmd + Enter で送信",
+    "select_one_badge": "1 つ選択",
+    "selected_badge": "✓ 選択済み"
+  },
+  "schoolrewards": {
+    "path_join": "既存のストアに参加",
+    "path_practice": "デモを試す",
+    "path_setup": "学校ストアを設定"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "AI の指示が利用できなかったため、AlloFlow が編集可能な 3 つのスターターを用意しました。",
+    "applied_and_prefilled": "{fields} を設定しました。学習基準コードはユニバーサル設定に事前入力されています。",
+    "code_prefilled": "コード {code} がユニバーサル設定に事前入力されました — 使用前に確認してください。",
+    "draw_failed": "学習基準を抽出できませんでした。",
+    "lookup_failed": "該当する学習基準コードを検索できませんでした。",
+    "no_standards_loaded": "抽出できる学習基準が読み込まれていません。"
   }
 }

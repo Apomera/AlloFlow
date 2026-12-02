@@ -634,7 +634,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                       </div>
                       <div className="flex flex-wrap gap-2 text-xs font-black uppercase tracking-wide">
                         {(safePdfCacheEntries.length > 0 || pdfFixResult || safeLastPdfAudit) && (
-                          <span className="rounded-full bg-emerald-200 px-2.5 py-1 text-emerald-950">{safePdfCacheEntries.length || 1} remediation{(safePdfCacheEntries.length || 1) === 1 ? '' : 's'}</span>
+                          <span className="rounded-full bg-emerald-200 px-2.5 py-1 text-emerald-950">{_alloS2T((safePdfCacheEntries.length || 1) === 1 ? "canvas_recovery.ui.remediation_count_one" : "canvas_recovery.ui.remediation_count_other", (safePdfCacheEntries.length || 1) === 1 ? "{count} remediation" : "{count} remediations", { count: safePdfCacheEntries.length || 1 })}</span>
                         )}
                         {safeRecoverySnapshots.some(snapshot => snapshot?.workspace?.builderDraft) && (
                           <span className="rounded-full bg-indigo-100 px-2.5 py-1 text-indigo-900">
@@ -727,8 +727,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                 {safeRecoverySnapshots.length > 0 && (() => {
                   const retention = ALLO_WORKSPACE_RECOVERY.retentionStatus(canvasRecoveryStore);
                   return (
-                    <p className="mb-3 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-700">{_alloS2T("canvas_recovery.ui.using", "Using")} <strong>{_alloFormatWorkspaceBytes(retention.bytes)}</strong> across {retention.count} saved
-                      {retention.count === 1 ? ' workspace' : ' workspaces'}; {retention.pinnedCount} {_alloS2T("canvas_recovery.ui.pinned_the", "pinned. The")} {retention.effectivePolicyId} {_alloS2T("canvas_recovery.ui.target_is", "target is")} {retention.maxSnapshots} {_alloS2T("canvas_recovery.ui.workspaces", "workspaces /")} {_alloFormatWorkspaceBytes(retention.maxTotalBytes)}{_alloS2T("canvas_recovery.ui.oldest_unpinned_work_is_removed_first", ". Oldest unpinned work is removed first.")}</p>
+                    <p className="mb-3 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-700">{_alloS2T("canvas_recovery.ui.using", "Using")} <strong>{_alloFormatWorkspaceBytes(retention.bytes)}</strong> {_alloS2T(retention.count === 1 ? "canvas_recovery.ui.across_saved_workspace_one" : "canvas_recovery.ui.across_saved_workspace_other", retention.count === 1 ? "across {count} saved workspace" : "across {count} saved workspaces", { count: retention.count })}; {retention.pinnedCount} {_alloS2T("canvas_recovery.ui.pinned_the", "pinned. The")} {retention.effectivePolicyId} {_alloS2T("canvas_recovery.ui.target_is", "target is")} {retention.maxSnapshots} {_alloS2T("canvas_recovery.ui.workspaces", "workspaces /")} {_alloFormatWorkspaceBytes(retention.maxTotalBytes)}{_alloS2T("canvas_recovery.ui.oldest_unpinned_work_is_removed_first", ". Oldest unpinned work is removed first.")}</p>
                   );
                 })()}
                 {(() => {

@@ -8995,7 +8995,8 @@
     "end_probe_title": "Peiling vroegtijdig beëindigen?",
     "end_probe_message": "De huidige voortgang van de peiling gaat verloren.",
     "continue_probe": "Doorgaan met peiling",
-    "end_probe": "Peiling beëindigen"
+    "end_probe": "Peiling beëindigen",
+    "app_sound_muted": "Het app-geluid is gedempt. Zet het geluid weer aan om opnamen te horen."
   },
   "common": {
     "audio_device_voice_no_file": "De apparaatstem leest voor, maar kan niet als bestand worden opgeslagen. Kies een cloudstem of een lokale stem in de instellingen van de verteller om audio te downloaden.",
@@ -11401,7 +11402,15 @@
     "all_languages": "Alle talen",
     "filter_by_language_aria": "Leermiddelen filteren op taal",
     "multilingual": "Meertalig",
-    "browse_community_catalog": "Communitycatalogus"
+    "browse_community_catalog": "Communitycatalogus",
+    "rti_csv_downloaded": "CSV gedownload voor RTI-voortgangsmonitoring",
+    "sel_station_removed": "SEL-station verwijderd",
+    "share_preserved_unsupported": "Dit pakket bevat behouden leesbronnen. Delen met de community ondersteunt deze nog niet. Gebruik een leerlingpakket of documentexport.",
+    "share_supplemental_no_primary": "Dit pakket bevat een aanvullende aangepaste tekst, maar geen aangewezen hoofdtekst. Bevestig dat lezers de hoofdtekst afzonderlijk ontvangen.",
+    "share_unauthorized_primary": "Een aangepaste tekst is gemarkeerd als hoofdtekst zonder expliciete vervangingsbeslissing van de docent. Controleer de rol vóór publicatie.",
+    "share_unspecified_no_primary": "Dit pakket bevat een aangepaste tekst waarvan de onderwijsrol niet is ingesteld en geen aangewezen hoofdtekst. Controleer de relatie vóór publicatie.",
+    "station_removed": "Station verwijderd",
+    "submit_form_open_failed": "Kan inzendformulier niet openen: {error}"
   },
   "input": {
     "empty_student_explore_open": "Leertools openen",
@@ -13666,7 +13675,10 @@
       "undo": "Afbeeldingen voor alle woorden ongedaan maken",
       "undo_done": "{count} afbeeldingen hersteld.",
       "undo_partial": "{count} afbeeldingen hersteld. {kept} zijn na de batch gewijzigd en behouden."
-    }
+    },
+    "image_size_px": "{px} pixels",
+    "worksheet_language": "Taal van werkblad",
+    "worksheet_no_words": "Er zijn geen woordenschatwoorden beschikbaar voor het werkblad."
   },
   "text_tools": {
     "click_to_add": "Klik om toe te voegen aan woordenlijst",
@@ -13742,7 +13754,24 @@
     "audio_language_stale": "{count} opnames zijn weggelaten omdat hun opgeslagen taal niet meer overeenkomt met de kaarten. Vernieuw de audio om ze toch op te nemen.",
     "audio_language_stale_one": "1 opname is weggelaten omdat de opgeslagen taal niet meer overeenkomt met de kaart. Vernieuw de audio om die toch op te nemen.",
     "translation_skipped": "{count} kaarten zijn overgeslagen omdat hun vertalingen ontbreken.",
-    "translation_skipped_one": "1 kaart is overgeslagen omdat de vertaling ontbreekt."
+    "translation_skipped_one": "1 kaart is overgeslagen omdat de vertaling ontbreekt.",
+    "black_and_white": "Zwart-wit",
+    "field_context": "In de tekst",
+    "field_definitions": "Definities",
+    "field_etymology": "Woordherkomst",
+    "field_example": "Voorbeeldzin",
+    "field_images": "Afbeeldingen",
+    "field_pronunciation": "Uitspraak & woordsoort",
+    "field_translations": "Vertalingen",
+    "show_on_cards": "Tonen op kaarten",
+    "study_filter_all": "Alle",
+    "study_flip": "Omdraaien",
+    "study_flip_all": "Alles omdraaien",
+    "study_hide_backs": "Achterkanten verbergen",
+    "study_known": "Bekend",
+    "study_needs_practice": "Oefening nodig",
+    "study_shuffle": "Schudden",
+    "study_summary": "{visible} van {total} getoond · Bekend: {known} · Oefening nodig: {practice}"
   },
   "language_selector": {
     "search_placeholder": "Voer taal in...",
@@ -13766,7 +13795,8 @@
     "status_translating_part": "Deel {current} van {total} vertalen...",
     "status_resuming": "Vertaling hervatten ({done}/{total})…",
     "status_no_ai_custom": "Geen vooraf gebouwd taalpakket voor {lang}, en AI-vertaling is niet ingesteld.",
-    "status_pack_unreachable": "Het taalpakket voor {lang} kon nu niet worden gedownload (het netwerk of de schoolfilter blokkeerde de taalserver). Controleer je verbinding en probeer opnieuw."
+    "status_pack_unreachable": "Het taalpakket voor {lang} kon nu niet worden gedownload (het netwerk of de schoolfilter blokkeerde de taalserver). Controleer je verbinding en probeer opnieuw.",
+    "ai_translation_note": "Interface vertaald door AI; sommige schermen zijn nog in het Engels."
   },
   "languages": {
     "english": "Engels",
@@ -16151,7 +16181,10 @@
       "type_to_enable_submit": "Typ een antwoord om te kunnen indienen"
     },
     "student_view_help": "Beantwoord de vragen hieronder. Je kunt je antwoorden vóór het inleveren nog nakijken.",
-    "student_view_title": "Jouw toets"
+    "student_view_title": "Jouw toets",
+    "ui": {
+      "explain_highlight": "Leg uit: "
+    }
   },
   "outline": {
     "title": "Visuele organizer",
@@ -16670,7 +16703,8 @@
     "stop_saving_audio": "Stoppen met audio opslaan",
     "stop_saving_tts": "Stoppen met TTS opslaan",
     "udl_goal_desc": "Taal en symbolen verduidelijken. Veelgestelde vragen helpen misvattingen te voorkomen en bieden een snel naslagwerk.",
-    "udl_goal_label": "UDL-doel:"
+    "udl_goal_label": "UDL-doel:",
+    "play_all": "Alles afspelen"
   },
   "analysis": {
     "passage_versions_not_needed": "Niet nodig",
@@ -17605,7 +17639,28 @@
     "zoom_in": "Inzoomen",
     "zoom_in_2": "Inzoomen",
     "zoom_out": "Uitzoomen",
-    "zoom_out_2": "Uitzoomen"
+    "zoom_out_2": "Uitzoomen",
+    "ui": {
+      "align_left": "Links uitlijnen",
+      "align_right": "Rechts uitlijnen",
+      "auditing": "Controleren...",
+      "bottom_left": "Linksonder",
+      "bottom_right": "Rechtsonder",
+      "cross_reference_one": "{count} kruisverwijzing",
+      "cross_reference_other": "{count} kruisverwijzingen",
+      "event_count_one": "{count} gebeurtenis",
+      "event_count_other": "{count} gebeurtenissen",
+      "font_size_px": "{v1} pixels",
+      "h5p_cloze_reading": "Invultekst lezen",
+      "h5p_quiz": "Quiz",
+      "h5p_study_cards": "Studiekaarten",
+      "h5p_study_notes": "Studienotities",
+      "idle": "inactief",
+      "letter_spacing_em": "{v1} em letterafstand",
+      "line_spacing_value": "{v1} keer regelhoogte",
+      "running": "Actief...",
+      "widow_orphan": "Weduwen/wezen"
+    }
   },
   "pdf_audit": {
     "reattach_mismatch": "De opnieuw bijgevoegde PDF verschilt van de gecontroleerde{detail}. Wordt toch voortgezet — resultaten kunnen inconsistent zijn met de oorspronkelijke audit.",
@@ -18711,7 +18766,41 @@
       "your_decision": "Jouw beslissing:"
     },
     "storm_budget_paused_body": "Deze run heeft zijn wachtbudget bij snelheidslimieten bereikt (Pijplijninstellingen). Deterministische herstelacties en de audit zijn behouden en je laatst geverifieerde versie is bewaard; hervatten gaat verder met een nieuw budget.",
-    "storm_budget_paused_toast": "AI-herstel gepauzeerd: deze run heeft zijn wachtbudget bij snelheidslimieten bereikt. Je laatst geverifieerde versie is bewaard; kies AI-herstel hervatten om met een nieuw budget door te gaan, of verhoog het budget in Pijplijninstellingen."
+    "storm_budget_paused_toast": "AI-herstel gepauzeerd: deze run heeft zijn wachtbudget bij snelheidslimieten bereikt. Je laatst geverifieerde versie is bewaard; kies AI-herstel hervatten om met een nieuw budget door te gaan, of verhoog het budget in Pijplijninstellingen.",
+    "reader_bar": {
+      "controls_aria": "Leesbediening",
+      "font": "Lettertype",
+      "font_dyslexia": "Dyslexievriendelijk",
+      "font_family_aria": "Lettertypefamilie",
+      "font_mono": "Monospace",
+      "font_original": "Origineel",
+      "font_sans": "Schreefloos",
+      "font_serif": "Schreef",
+      "letter": "Letter",
+      "letter_aria": "Letterafstand",
+      "line": "Regel",
+      "line_aria": "Regelafstand",
+      "read_aloud": "Voorlezen",
+      "reading_ruler": "Leesliniaal",
+      "reset": "Herstellen",
+      "size": "Grootte",
+      "size_aria": "Tekstgrootte",
+      "speed": "Snelheid",
+      "speed_aria": "Leessnelheid",
+      "stop": "Stoppen",
+      "theme": "Thema",
+      "theme_aria": "Leesthema",
+      "theme_blue": "Blauw",
+      "theme_dark": "Donker",
+      "theme_default": "Standaard",
+      "theme_easy_read": "Makkelijk lezen",
+      "theme_green": "Groen",
+      "theme_high_contrast": "Hoog contrast",
+      "theme_rose": "Roze",
+      "theme_sepia": "Sepia",
+      "theme_warm": "Warm",
+      "tools_toggle": "Leeshulpmiddelen"
+    }
   },
   "concept_sort": {
     "explanation_unavailable": "Kon nu geen uitleg genereren. Probeer het zo meteen opnieuw.",
@@ -19346,7 +19435,13 @@
     "verification_needs_review": "Docentcontrole nodig",
     "verification_review_notice": "Deze opgave heeft docentcontrole nodig. Automatische controles konden deze vraag en dit antwoord niet bevestigen. Controleer de vraag, antwoordsleutel en uitwerkingsstappen voordat je deze voor toetsing gebruikt.",
     "verification_teacher_acknowledge": "Ik heb deze vraag en dit antwoord gecontroleerd",
-    "verification_teacher_reviewed": "Gecontroleerd door docent (niet rekenkundig geverifieerd)"
+    "verification_teacher_reviewed": "Gecontroleerd door docent (niet rekenkundig geverifieerd)",
+    "suggest_add_more_problems": "Meer opgaven toevoegen",
+    "suggest_add_word_problems": "Verhaaltjessommen toevoegen",
+    "suggest_change_theme": "Thema wijzigen",
+    "suggest_make_easier": "Makkelijker maken",
+    "suggest_make_harder": "Moeilijker maken",
+    "suggest_simplify_steps": "Stappen vereenvoudigen"
   },
   "progression": {
     "title": "Curriculumprogressie",
@@ -19567,7 +19662,8 @@
     "grade_aria": "Leerjaar",
     "results_count": "{count} standaarden gevonden",
     "searching": "Standaarden zoeken…",
-    "mode_label": "Selectiemodus"
+    "mode_label": "Selectiemodus",
+    "toast_added_to_list": "{code} toegevoegd aan lijst"
   },
   "export_menu": {
     "label": "Downloaden als...",
@@ -20299,7 +20395,12 @@
       "panel_guide": "Kies twee personen om perspectieven te vergelijken, stel beiden een vraag en ontdek waar hun ideeën verschillen.",
       "single_guide": "Kies één persoon om diens ideeën te verkennen en vervolgvragen te stellen."
     },
-    "sidebar_mode_label": "Antwoordmodus interview"
+    "sidebar_mode_label": "Antwoordmodus interview",
+    "safety_notice_crisis_text": "HOME naar 741741",
+    "safety_notice_intro": "In deze prompt is gevoelige taal over zelfbeschadiging gedetecteerd. Als jij of iemand die je kent direct hulp nodig heeft, bel of sms dan",
+    "safety_notice_lifeline": "(Zelfmoord- en crisishulplijn), sms",
+    "safety_notice_or_call": "(Crisis-sms-lijn), of bel",
+    "safety_notice_title": "Veiligheidsmelding:"
   },
   "session": {
     "start": "Live lesgeven",
@@ -22676,7 +22777,10 @@
     "move_later_aria": "{title} later plaatsen",
     "reorder_aria": "{title} opnieuw ordenen",
     "resource_count": "({count} items)",
-    "untitled_resource": "materiaal"
+    "untitled_resource": "materiaal",
+    "moved_earlier": " eerder verplaatst",
+    "moved_later": " later verplaatst",
+    "resource_default": "Bron"
   },
   "roster": {
     "title": "Klassenlijstsleutel",
@@ -24038,7 +24142,11 @@
     "allow_student_byok_ai_adults_desc": "QR- en Klaspostvak-links staan standaard op AI-uit. De voorwaarden van de Google Gemini API vereisen dat gebruikers 18 jaar of ouder zijn en andere aanbieders stellen eigen voorwaarden voor minderjarigen, dus AlloFlow beperkt dit tot volwassenenonderwijs en hoger onderwijs. Studenten moeten hun eigen sessiegebonden sleutel verifiëren; jouw API-sleutel wordt nooit gedeeld.",
     "student_byok_adults_confirmed": "Ik bevestig dat elke student die dit project gebruikt 18 jaar of ouder is",
     "student_byok_adults_confirmed_desc": "Vereist. Totdat dit is aangevinkt, blijven studentenlinks op AI-uit staan.",
-    "permissions_paused_hint": "Alle Avontuur-bedieningen voor leerlingen zijn vergrendeld. Je afzonderlijke keuzes blijven bewaard als je later ontgrendelt."
+    "permissions_paused_hint": "Alle Avontuur-bedieningen voor leerlingen zijn vergrendeld. Je afzonderlijke keuzes blijven bewaard als je later ontgrendelt.",
+    "ui": {
+      "principal_evaluation_setup_desc": "Opent het configuratiecentrum voor beoordelaars met drie opties: privé werken op het apparaat, een door de schoolleider beheerde Drive-deelhulp of het schoolbestuurportaal. De privé-optie is per apparaat (iedereen die dit apparaat gebruikt kan het openen) en is geen officieel personeelsdossier; verbind het portaal van je schoolbestuur voor gedeelde, geverifieerde dossiers. Er wordt niets geüpload totdat je bewust een door het bestuur goedgekeurde deeloptie gebruikt.",
+      "school_rewards_desc": "Een beloningsregister van de school voor personeelswaardering, privé-saldo-e-mails naar beheerde leerlingadressen, prijsvoorbeelden en vergrendelde afrekening per trimester. De pilot blijft gescheiden van AlloHaven XP en kan later worden gekoppeld aan een omgeving van het schoolbestuur zonder dit startscherm te wijzigen."
+    }
   },
   "bot": {
     "mood_idle": "Ik ben Allo! Hulp nodig?",
@@ -28345,7 +28453,8 @@
       "symbol_studio": ": Symbolenstudio",
       "video_studio": ": Videostudio",
       "whiteboard": ": Digibord"
-    }
+    },
+    "behavior_lens_practice_btn": "Leren & oefenen (Geen configuratie · Voorbeeldgegevens)"
   },
   "report_writer": {
     "loading": "Report Writer wordt geladen...",
@@ -29363,7 +29472,11 @@
   },
   "pictionary": {
     "open_aria": "Concept Pictionary openen",
-    "button": "🎨 Pictionary"
+    "button": "🎨 Pictionary",
+    "ui": {
+      "you_are_drawer": "Jij bent de tekenaar",
+      "you_are_guesser": "Jij bent de rader"
+    }
   },
   "visual_support": {
     "teacher_modal_aria": "Visuele ondersteuning van je leerkracht",
@@ -29782,7 +29895,16 @@
     "revert_button": "Laatste Toepassen terugdraaien",
     "toast_ai_cancelled": "AI-bewerking geannuleerd; er zijn geen wijzigingen op het document toegepast.",
     "toast_reverted": "Teruggezet naar de staat vóór je laatste Toepassen.",
-    "token_scroll_title": "Klik om naar dit woord in de vergelijking te scrollen"
+    "token_scroll_title": "Klik om naar dit woord in de vergelijking te scrollen",
+    "added": "toegevoegd",
+    "ocr_both_removed": "Zowel Tesseract als Vision zag dit in de bron — waarschijnlijk per ongeluk weggelaten. Klik om te herstellen.",
+    "ocr_both_restored": "Hersteld. Beide OCR-engines zagen dit — waarschijnlijk per ongeluk weggelaten. Klik om verwijderd te houden.",
+    "ocr_single_removed": "Alleen {source} zag dit — mogelijk een OCR-fout, controleer dit. Klik om te herstellen.",
+    "ocr_single_restored": "Hersteld. Alleen {source} zag dit — mogelijk een OCR-fout. Klik om verwijderd te houden.",
+    "removed": "verwijderd",
+    "removed_click_restore": "Uit bron verwijderd — klik om te herstellen",
+    "restored_click_remove": "Hersteld — klik om verwijderd te houden",
+    "unchanged": "ongewijzigd"
   },
   "volume_builder": {
     "zoom_out_aria": "Uitzoomen",
@@ -33903,7 +34025,8 @@
     "title_self_contained": "Zelfstandige huiswerkopdracht",
     "uploading_to_mailbox": "Uploaden naar je postvak…",
     "showing_assignments_count": "{shown} van {total} opdrachten weergegeven",
-    "survey_question_count": "{count}/12 vragen"
+    "survey_question_count": "{count}/12 vragen",
+    "optional_badge": "optioneel"
   },
   "agent": {
     "where_found": "Gevonden — ik licht “",
@@ -37294,7 +37417,8 @@
     "walkthrough_copilot_desc": "Zet korte aantekeningen van klasbezoeken om in op bewijs gebaseerde coachingfeedback die je zelf redigeert en goedkeurt — elke uitspraak gekoppeld aan je eigen notities, met oefenscenario’s om de gewoonte op te bouwen. Uitsluitend formatieve coaching; beoordeelt niemand.",
     "walkthrough_copilot_title": "Klasbezoek-Copilot",
     "walkthrough_desc": "Op groei gerichte klasbezoeken langs UDL 3.0-kijkpunten — feedbackkaarten voor docenten, een schoolbrede heatmap, trends en interbeoordelaarscontroles voor onderzoek.",
-    "walkthrough_title": "UDL-klasbezoek"
+    "walkthrough_title": "UDL-klasbezoek",
+    "opens_in_new_tab": "Opent in een nieuw tabblad ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "Voorafgaande toegankelijkheidscontrole is niet beschikbaar.",
   "catalog_accessibility_verification_state_is_missing": "De verificatiestatus voor toegankelijkheid ontbreekt in het verificatieantwoord.",
@@ -43915,7 +44039,196 @@
     "sub_independent": "Volg eenvoudige stappen om een tekst aan te passen, woorden te leren of jezelf te overhoren.",
     "sub_teacher": "Volg overzichtelijke vakken stap voor stap, pak één hulpmiddel of laat AlloBot de kaart voor je klaarzetten.",
     "switch_full": "Overschakelen naar volledige werkruimte",
-    "title": "Leskaart"
+    "title": "Leskaart",
+    "active_path": "✓ Actieve route",
+    "add": "Toevoegen",
+    "add_to_pack": "+ Toevoegen aan pakket",
+    "article_url_aria": "Artikel-URL",
+    "badge_grab_go": "Direct aan de slag",
+    "badge_next": "Volgende →",
+    "badge_offline_ready": "Offline beschikbaar",
+    "badge_ready": "✓ Klaar",
+    "badge_recommended": "Aanbevolen",
+    "badge_suggested": "Voorgesteld",
+    "bot_dismiss_plan": "Voorgesteld plan sluiten",
+    "bot_grade_label": "Leerjaar: {grade}",
+    "bot_interest_label": "Interesse: {interest}",
+    "bot_language_label": "Taal: {language}",
+    "bot_path_grab": "Snelle losse tool",
+    "bot_path_label": "Route: {path}",
+    "bot_path_lesson": "Samenhangende les",
+    "bot_path_packets": "Offline pakketten",
+    "bot_plan_heading": "Voorgesteld plan van AlloBot — controleer en pas aan vóór het starten",
+    "bot_toggle_boxes_hint": "Kies welke onderdelen je wilt meenemen (klik op een vak om het vóór het maken aan te passen):",
+    "bot_topic_label": "Onderwerp: {topic}",
+    "box_family_adventure_desc": "Maak van het onderwerp een interactief leerverhaal waarin je zelf keuzes maakt.",
+    "box_family_adventure_title": "Interactief verhaal",
+    "box_family_glossary_desc": "Belangrijke woorden eenvoudig uitgelegd, met optionele vertalingen naar de thuistaal.",
+    "box_family_glossary_title": "Woordenlijst & afbeeldingen",
+    "box_family_quiz_desc": "Laagdrempelige begripsvragen om samen te bespreken.",
+    "box_family_quiz_title": "Snelle check",
+    "box_family_simplified_desc": "Pas de leestekst aan naar een prettig niveau met voorleesondersteuning.",
+    "box_family_simplified_title": "Eenvoudiger lezen",
+    "box_ind_faq_desc": "Belangrijkste vragen en antwoorden met zelfcontrole-geheugenmodus.",
+    "box_ind_frames_desc": "Gestructureerde schrijf- en reflectieopdrachten met spraakdictee.",
+    "box_ind_frames_title": "Studievragen",
+    "box_ind_glossary_desc": "Belangrijke begrippen met heldere definities en vertalingen.",
+    "box_ind_glossary_title": "Kernbegrippen",
+    "box_ind_quiz_desc": "Test je begrip met directe uitleg op basis van de tekst.",
+    "box_ind_quiz_title": "Zelftest-quiz",
+    "box_ind_simplified_desc": "Duidelijkere versie afgestemd op jouw niveau met voorleesfunctie en studiehulpmiddelen.",
+    "box_teacher_faq_desc": "Speel in op misconcepties met klikbare vraag-en-antwoordkaarten en zelfcontrolemodus.",
+    "box_teacher_faq_title": "Snelle FAQ",
+    "box_teacher_frames_desc": "Zinsstarters en gestructureerde antwoordkaders met spraakdictee.",
+    "box_teacher_glossary_desc": "Woordenschatkaarten (niveau 2 & 3) met afbeeldingen en ondersteuning in de thuistaal.",
+    "box_teacher_glossary_title": "Woordenschat & beeld",
+    "box_teacher_plan_desc": "UDL-lesopbouw, direct klaar om les te geven of te printen.",
+    "box_teacher_plan_title": "Lesplan",
+    "box_teacher_quiz_desc": "Formatieve vragen, zekerheidschecks en op de tekst gebaseerde uitleg.",
+    "box_teacher_quiz_title": "Begrip controleren",
+    "box_teacher_simplified_desc": "Tekst op niveau met karaoke-voorlezen, lettergrepen en tweetalige ondersteuning.",
+    "box_teacher_simplified_title": "Aangepaste leestekst",
+    "boxes_ready_progress": "{built} van {total} vakken klaar — open een groen vak of maak je volgende stap.",
+    "build_mode_aria": "Maakmodus",
+    "build_selected": "{count} geselecteerde maken",
+    "building": "Bezig met maken…",
+    "building_progress": "Bezig met maken ({done}/{total})…",
+    "built_count_label": "Gemaakt ({count}):",
+    "cancel": "Annuleren",
+    "change_material": "Materiaal wijzigen",
+    "choose_file": "Bestand kiezen",
+    "clear": "Wissen",
+    "clear_material_confirm": "Materiaal wissen?",
+    "connect_ai_settings": "AI koppelen in Instellingen",
+    "create_another_version": "Nog een versie maken",
+    "create_tool": "{tool} maken",
+    "crumb_1": "1. Materiaal",
+    "crumb_2": "2. Snel afstemmen",
+    "crumb_3": "3. Vakken maken",
+    "crumb_4": "4. Delen & geven",
+    "deliver_print_pdf_word": "Printen / PDF / Word",
+    "deliver_student_qr": "Leerlinglink / QR",
+    "deliver_teach_live": "Live lesgeven",
+    "deliver_translate_pack": "Pakket vertalen",
+    "done": "Klaar",
+    "expand_reading_passage": "Uitbreiden tot leestekst",
+    "format_dialogue": "Dialoog / Script",
+    "format_narrative": "Verhaal / Verhalend",
+    "format_news": "Nieuwsartikel",
+    "format_poetry": "Gedicht",
+    "format_standard": "Standaard leestekst",
+    "grab_ai_hint": "AI is nog niet gekoppeld — koppel een AI-aanbieder om deze tool te genereren, of probeer Rekenvlotheid & Offline pakketten (geen AI nodig).",
+    "grab_faq_desc": "Zet elk onderwerp om in heldere vraag-en-antwoordkaarten met audio en zelfcontrolemodus.",
+    "grab_faq_hint": "Inclusief Alles afspelen (karaoke-audio) en zelfcontrole-geheugenmodus.",
+    "grab_faq_placeholder": "Voer het onderwerp of lastige begrip in waar leerlingen vragen over hebben (bijv. Hoe de trias politica werkt)...",
+    "grab_faq_title": "Snelle FAQ / Studiegids",
+    "grab_frames_desc": "Maak zinsstarters en gestructureerde antwoordkaders op basis van elke opdracht.",
+    "grab_frames_hint": "Inclusief spraakdictee in elk kader voor leerlingen.",
+    "grab_frames_placeholder": "Voer de schrijfopdracht of discussievraag in (bijv. Bespreek of dierentuinen bedreigde dieren helpen)...",
+    "grab_frames_title": "Schrijfhulpkaders",
+    "grab_glossary_desc": "Begin met een woordenlijst of onderwerp — geen tekst nodig.",
+    "grab_glossary_hint": "Tip: Je kunt later een aangepaste leestekst of quiz toevoegen met precies deze woorden.",
+    "grab_glossary_placeholder": "Plak je woordenlijst of onderwerp (bijv. fotosynthese, chlorofyl, huidmondjes, glucose, zuurstof)...",
+    "grab_glossary_title": "Woordenschat / Begrippenlijst",
+    "grab_math_desc": "Ga direct naar getimede CBM-rekentoetsen, nauwkeurigheidsoefeningen of het Vlotheidsdoolhof.",
+    "grab_math_hint": "Werkt 100% offline — geen AI nodig.",
+    "grab_math_title": "Rekenvlotheid & Doolhof",
+    "grab_plan_desc": "Stel direct een UDL-lesopzet op vanuit een onderwerp of leerdoel.",
+    "grab_plan_hint": "Maak daarna rechtstreeks vanuit dit plan bijpassende teksten, woordenschat en checks.",
+    "grab_plan_placeholder": "Onderwerp, doel of kerndoel (bijv. Breuken groep 6 — referentiebreuken vergelijken, 45 min)...",
+    "grab_plan_title": "Snel lesplan",
+    "grab_quiz_desc": "Genereer direct een formatieve check op basis van een onderwerp of leerdoel.",
+    "grab_quiz_hint": "Genereert direct vragen; daarna kun je een leestekst of woordenlijst koppelen.",
+    "grab_quiz_placeholder": "Waarop moeten leerlingen worden getoetst? (bijv. Ongelijknamige breuken optellen — groep 7)...",
+    "grab_quiz_title": "Snelle quiz / Check",
+    "grade_level": "Leerjaar / niveau",
+    "grow_into_lesson": "Uitbreiden tot samenhangende les →",
+    "hide_extra_options": "Extra opties verbergen",
+    "hide_text": "Tekst verbergen",
+    "import_text": "Tekst importeren",
+    "importing": "Importeren…",
+    "include_citations": "Bronvermeldingen opnemen",
+    "included_in_pack": "✓ Opgenomen in pakket",
+    "interests_placeholder": "bijv. voetbal, Minecraft",
+    "jump_single_tool": "Direct naar een losse tool →",
+    "length_detailed": "Uitgebreid (~500 woorden)",
+    "length_label": "Lengte",
+    "length_short": "Kort (~150 woorden)",
+    "length_standard": "Standaard (~250 woorden)",
+    "loaded_sample": "Voorbeeld geladen: {topic}.",
+    "min_read": "(~{minutes} min lezen)",
+    "mode_full_pack": "Volledig pakket maken",
+    "mode_one_at_a_time": "Één voor één",
+    "more_options_optional": "Meer opties (optioneel)",
+    "needs_ai": "AI nodig",
+    "new_version_short": "+ Nieuw",
+    "open_fluency_maze": "Vlotheidsdoolhof openen",
+    "open_math_fluency": "Rekenvlotheid openen",
+    "open_offline_packets": "Offline pakketten openen",
+    "open_offline_tools": "Offline tools openen →",
+    "output_language": "Uitvoertaal",
+    "pack_done": "{count} samenhangende materialen gemaakt!",
+    "pack_failed_summary": "{count} vak(ken) niet voltooid: {boxes}.",
+    "pack_partial": "{done} materialen gemaakt; {failed} kun je hieronder opnieuw proberen.",
+    "packet_collect_qr_desc": "Verzamel bestanden van leerlingen of scan verzegelde QR-resultaten privé op je apparaat.",
+    "packet_collect_qr_title": "Resultaten verzamelen & verzegelde QR scannen",
+    "packet_maker_desc": "Open de speciale offline pakketbouwer (Woordklanken, Leesdoolhof, thuisbestanden).",
+    "packet_maker_title": "Zelfstandige pakketmaker (HTML)",
+    "packet_math_fluency_desc": "Getimede rekentoetsen, ongetimede nauwkeurigheidsoefening en Vlotheidsdoolhof op volledig scherm.",
+    "packet_math_fluency_title": "Rekenvlotheid & CBM-toetsen",
+    "packet_word_sounds_desc": "Maak offline klank- en minimale-parenpakketten voor thuis met vooraf opgenomen audio.",
+    "packet_word_sounds_title": "Woordklanken / Klankpakket",
+    "passage_topic_aria": "Onderwerp van de tekst",
+    "paste_heading": "Plak of dicteer je starttekst ({count} woorden)",
+    "paste_placeholder": "Plak je leestekst, artikel of notities, of typ hier tekst...",
+    "preset_full_udl": "Volledige UDL-les (5)",
+    "preset_reading_support": "Leesondersteuning (3)",
+    "preview_text": "Tekst bekijken",
+    "print_share": "Printen / Delen",
+    "quick_presets": "Snelle voorinstellingen:",
+    "rail_add_box": "+ {box} toevoegen",
+    "rail_back": "← Leskaart",
+    "rail_connect_ai": "AI koppelen",
+    "rail_full_workspace": "Volledige werkruimte",
+    "rail_more": "+ Meer ▾",
+    "rail_nav_aria": "Navigatie leskaart",
+    "reading_file": "Bestand wordt gelezen…",
+    "reading_format": "Tekstvorm",
+    "retry_failed": "Mislukte opnieuw proberen",
+    "role_family": "Gezin",
+    "role_independent": "Zelfstudie",
+    "role_teacher": "Eenvoudige stroom",
+    "seed_ready": "Startmateriaal voor snelle tool klaar",
+    "source_paste": "Plakken of typen",
+    "source_upload": "PDF / Doc uploaden",
+    "source_url": "Web-URL",
+    "source_write_ai": "Schrijven met AI",
+    "start_connected_flow": "Samenhangende les starten →",
+    "start_here_prompt": "Begin hier — kies de route die past bij wat je nu hebt:",
+    "start_new": "Opnieuw beginnen",
+    "status_building_resource": "Je materiaal wordt gemaakt…",
+    "status_reading_file": "Je bestand of webpagina wordt gelezen…",
+    "status_writing_passage": "Je starttekst wordt geschreven…",
+    "step3_ai_hint": "Koppel een AI-aanbieder om aangepaste teksten, woordenschat en checks te maken — of ontdek direct Offline pakketten en Rekenvlotheid zonder AI.",
+    "student_interests": "Interesses van de leerling",
+    "tone_academic": "Academisch",
+    "tone_engaging": "Boeiend",
+    "tone_informative": "Informatief",
+    "tone_label": "Toon",
+    "tone_narrative": "Verhaal / Verhalend",
+    "try_asking": "Probeer eens te vragen:",
+    "try_example": "Voorbeeld proberen",
+    "try_sample_label": "Of probeer een voorbeeld:",
+    "upload_hint": "Upload een PDF, Word-document (.docx), tekstbestand of foto van een pagina.",
+    "use_this_material": "Dit materiaal gebruiken →",
+    "view_latest": "Nieuwste bekijken ({count})",
+    "view_resource": "Materiaal bekijken →",
+    "words_ready": "{count} woorden klaar",
+    "working": "Bezig…",
+    "write_ai_placeholder": "Over welk onderwerp moet AI een tekst schrijven? (bijv. Hoe bijen bloemen bestuiven)",
+    "write_passage": "Tekst schrijven",
+    "writing_passage": "Tekst wordt geschreven…",
+    "yes": "Ja"
   },
   "submission_inbox": {
     "student_drawing": "Tekening van leerling",
@@ -43929,5 +44242,42 @@
     "highlights_and_notes": "Markeringen en notities ({count})",
     "drawing_attached": "[Tekening van leerling bijgevoegd]",
     "voice_note_attached": "[Spraaknotitie bijgevoegd]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "in {count} opgeslagen werkruimte",
+      "across_saved_workspace_other": "in {count} opgeslagen werkruimtes",
+      "remediation_count_one": "{count} herstelactie",
+      "remediation_count_other": "{count} herstelacties"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "context",
+      "related": "gerelateerd",
+      "tour_visited": "{visited} / {total} bezocht"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "Kies een bron voordat je doorgaat.",
+    "filter_options": "Opties filteren",
+    "filter_options_ph": "Optie zoeken…",
+    "invalid_value": "Voer een geldige waarde in.",
+    "multiline_hint": "Ctrl/Cmd + Enter om te verzenden",
+    "select_one_badge": "Kies er één",
+    "selected_badge": "✓ Geselecteerd"
+  },
+  "schoolrewards": {
+    "path_join": "Deelnemen aan bestaande Winkel",
+    "path_practice": "Demo proberen",
+    "path_setup": "Schoolwinkel instellen"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "AI-aanwijzingen waren niet beschikbaar, dus AlloFlow heeft drie bewerkbare startpunten voorbereid.",
+    "applied_and_prefilled": "{fields} ingesteld. De kerndoelcode is vooraf ingevuld in Universele instellingen.",
+    "code_prefilled": "Code {code} vooraf ingevuld in Universele instellingen — controleer deze vóór gebruik.",
+    "draw_failed": "Kon geen leerdoel trekken.",
+    "lookup_failed": "Kon hiervoor geen leerdoelcode vinden.",
+    "no_standards_loaded": "Er zijn geen leerdoelen geladen om uit te kiezen."
   }
 }

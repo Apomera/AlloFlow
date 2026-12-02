@@ -3575,7 +3575,7 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
       >
         <div className="flex items-start justify-between p-3 sm:p-4 border-b border-slate-200 bg-gradient-to-r from-rose-50 to-amber-50 gap-3">
           <div className="flex-1 min-w-0">
-            <div className="text-xs font-bold text-rose-700 uppercase tracking-wider">{isSketchResponse ? <><span aria-hidden="true">🎨 </span>{_alloW2DT("pictionary.ui.private_sketch_response", "Private sketch response")}</> : isDrawer ? <><span aria-hidden="true">🎨 </span>You are a drawer</> : <><span aria-hidden="true">👀 </span>You are a guesser</>}</div>
+            <div className="text-xs font-bold text-rose-700 uppercase tracking-wider">{isSketchResponse ? <><span aria-hidden="true">🎨 </span>{_alloW2DT("pictionary.ui.private_sketch_response", "Private sketch response")}</> : isDrawer ? <><span aria-hidden="true">🎨 </span>{_alloW2DT("pictionary.ui.you_are_drawer", "You are a drawer")}</> : <><span aria-hidden="true">👀 </span>{_alloW2DT("pictionary.ui.you_are_guesser", "You are a guesser")}</>}</div>
             <h2 className="text-lg sm:text-xl font-black text-slate-800 mt-0.5">{isSketchResponse ? _alloW2DT("pictionary.ui.sketch_response", "Sketch Response") : _alloW2DT("pictionary.ui.concept_pictionary", "Concept Pictionary")}</h2>
             {connState === 'connecting' ? <div className="text-xs text-amber-700 mt-1">{_alloW2DT("pictionary.ui.connecting", "Connecting…")}</div> : null}
             {connState === 'reconnecting' ? <div className="text-xs text-amber-700 mt-1" role="status">{_alloW2DT("pictionary.ui.connection_lost_reconnecting", "Connection lost — reconnecting…")}</div> : null}

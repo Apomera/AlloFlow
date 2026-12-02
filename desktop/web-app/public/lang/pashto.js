@@ -9001,7 +9001,11 @@
     "allow_student_byok_ai_adults_desc": "د QR او د ټولګي پوست‌بکس لینکونه په اصلي بڼه بې AI پاتې کېږي. د Google Gemini API شرطونه کاروونکي 18 کلن یا مشر غواړي، او نور وړاندې کوونکي د کوچنیانو لپاره خپل شرطونه لري، نو AlloFlow دا یوازې د لویانو زده کړې او پوهنتون ټولګیو ته محدودوي. زده کوونکي باید خپله یوازې د ناستې کیلي تایید کړي؛ ستاسو API کیلي هېڅکله نه شریکېږي.",
     "student_byok_adults_confirmed": "زه تاییدوم چې هر زده کوونکی چې دا پروژه کاروي 18 کلن یا مشر دی",
     "student_byok_adults_confirmed_desc": "اړین. تر هغه چې دا په نښه نه شي، د زده کوونکو لینکونه بې AI پاتې کېږي.",
-    "permissions_paused_hint": "د زده‌کوونکي د سفر ټول کنټرولونه قلف دي. که وروسته یې خلاص کړئ، ستاسو ځانګړي انتخابونه خوندي پاتې کېږي."
+    "permissions_paused_hint": "د زده‌کوونکي د سفر ټول کنټرولونه قلف دي. که وروسته یې خلاص کړئ، ستاسو ځانګړي انتخابونه خوندي پاتې کېږي.",
+    "ui": {
+      "principal_evaluation_setup_desc": "د درې لارو لپاره د ارزوونکي د تنظیم مرکز پرانیزي: په وسیله کې خصوصي کار، د ښوونځي د مدیر له خوا اداره کېدونکی د Drive شریکولو مرستندوی، یا د تعلیمي حوزې پورټل. خصوصي لاره یوازې په دې وسیله پورې محدوده ده (هر څوک چې دا وسیله کاروي هغه یې پرانیستلی شي) او د کارکوونکو رسمي سند نه دی؛ د شریک شویو او تایید شویو اسنادو لپاره خپل د حوزې پورټل ونښلوئ. تر هغه چې تاسو په قصدي ډول د حوزې له خوا تایید شوې شریکولو لاره ونه کاروئ، هېڅ شی نه پورته کېږي.",
+      "school_rewards_desc": "د ښوونځي اړوند د جایزو دفتر دی چې د کارکوونکو د ستاینې، د زده کوونکو اداره شویو برېښنالیکونو ته د پاتې امتیازاتو خصوصي برېښنالیکونو، د جایزو مخکتنې، او د درې میاشتنۍ دورې د قلف شوې اخیستنې لپاره کارول کېږي. دا ازمایښتي بهیر له AlloHaven XP څخه جلا پاتې کېږي او وروسته پرته له دې چې دا پرانیستونکی بدل شي، د حوزې اړوند سیسټم سره نښلول کېدای شي."
+    }
   },
   "ai_backend": {
     "title": "د AI Backend تنظیمات",
@@ -9716,7 +9720,8 @@
     "status_translating_part": "در حال ژباړه جزء {current} څخه {total}...",
     "status_resuming": "استئناف ژباړه ({done}/{total})…",
     "status_no_ai_custom": "د {lang} لپاره چمتو شوې ژبني کڅوړه نشته، او د AI ژباړه هم نه ده تنظیم شوې.",
-    "status_pack_unreachable": "همدا اوس د {lang} ژبني کڅوړه نشي ډاونلوډ کېدای (شبکې یا د ښوونځي فلټر د ژبې سرور بند کړی دی). خپله اړیکه وګورئ او بیا هڅه وکړئ."
+    "status_pack_unreachable": "همدا اوس د {lang} ژبني کڅوړه نشي ډاونلوډ کېدای (شبکې یا د ښوونځي فلټر د ژبې سرور بند کړی دی). خپله اړیکه وګورئ او بیا هڅه وکړئ.",
+    "ai_translation_note": "دا برسېر د AI له خوا ژباړل شوی؛ ځینې پردې لا هم په انګلیسي دي."
   },
   "languages": {
     "english": "انګلیسی",
@@ -12690,7 +12695,8 @@
     "stop_saving_audio": "د غږ خوندي کول ودروئ",
     "stop_saving_tts": "د TTS خوندي کول ودروئ",
     "udl_goal_desc": "د ژبې او نښو روښانول. FAQ د غلطو پوهاویو مخنیوي کې مرسته کوي او چټکه مرجع برابروي.",
-    "udl_goal_label": "د UDL موخه:"
+    "udl_goal_label": "د UDL موخه:",
+    "play_all": "ټول وغږوئ"
   },
   "glossary_health": {
     "composite_accuracy": "ګډ دقت",
@@ -13319,7 +13325,10 @@
       "undo": "د ټولو کلمو انځورونه بېرته راوګرځوئ",
       "undo_done": "{count} انځورونه بېرته راوګرځول شول.",
       "undo_partial": "{count} انځورونه بېرته راوګرځول شول. {kept} له ډله‌ییز کار وروسته بدل شوي وو او وساتل شول."
-    }
+    },
+    "image_size_px": "{px} پکسله",
+    "worksheet_language": "د کاري پاڼې ژبه",
+    "worksheet_no_words": "د دې کاري پاڼې لپاره کوم لغتونه شتون نلري."
   },
   "lesson_plan": {
     "toast_drafting_plan": "د درس پلان چمتو کیږي...",
@@ -13752,7 +13761,13 @@
     "verification_needs_review": "د ښوونکي کتنې ته اړتیا لري",
     "verification_review_notice": "دا پوښتنه د ښوونکي کتنې ته اړتیا لري. اتومات کتنو دا پوښتنه او ځواب تایید نه کړل. د ارزونې لپاره له کارولو مخکې پوښتنه، د ځواب کیلي، او د حل ګامونه وګورئ.",
     "verification_teacher_acknowledge": "ما دا پوښتنه او ځواب وکتل",
-    "verification_teacher_reviewed": "د ښوونکي له خوا کتل شوی (په حسابي ډول تایید شوی نه دی)"
+    "verification_teacher_reviewed": "د ښوونکي له خوا کتل شوی (په حسابي ډول تایید شوی نه دی)",
+    "suggest_add_more_problems": "نورې پوښتنې ورزیاتې کړئ",
+    "suggest_add_word_problems": "لفظي پوښتنې ورزیاتې کړئ",
+    "suggest_change_theme": "موضوع بدله کړئ",
+    "suggest_make_easier": "اسانه یې کړئ",
+    "suggest_make_harder": "سخت یې کړئ",
+    "suggest_simplify_steps": "پړاوونه ساده کړئ"
   },
   "quiz": {
     "live_student": {
@@ -14381,7 +14396,10 @@
       "type_to_enable_submit": "د سپارلو فعالولو لپاره ځواب ولیکئ"
     },
     "student_view_help": "لاندې پوښتنو ته ځواب ورکړئ. تاسو کولای شئ له سپارلو مخکې خپل ځوابونه وګورئ.",
-    "student_view_title": "ستاسو ارزونه"
+    "student_view_title": "ستاسو ارزونه",
+    "ui": {
+      "explain_highlight": "تشریح کړئ "
+    }
   },
   "alignment": {
     "title": "تدقیق نصاب",
@@ -14479,7 +14497,8 @@
     "grade_aria": "د ټولګي کچه",
     "results_count": "{count} معیارونه وموندل شول",
     "searching": "معیارونه لټول کېږي…",
-    "mode_label": "د غوراوي حالت"
+    "mode_label": "د غوراوي حالت",
+    "toast_added_to_list": "{code} لېست ته ورزیات شو"
   },
   "dashboard": {
     "title": "د ښوونکي د درجه بندۍ ډشبورډ",
@@ -15362,7 +15381,15 @@
     "all_languages": "ټولې ژبې",
     "filter_by_language_aria": "سرچینې د ژبې له مخې فلټر کړئ",
     "multilingual": "څوژبیز",
-    "browse_community_catalog": "د ټولنې کتالوګ"
+    "browse_community_catalog": "د ټولنې کتالوګ",
+    "rti_csv_downloaded": "د RTI پرمختګ څارنې لپاره CSV ډاونلوډ شو",
+    "sel_station_removed": "د SEL سټېشن لرې شو",
+    "share_preserved_unsupported": "په دې کڅوړه کې خوندي شوې لوستنیزې سرچینې شاملې دي. ټولنیز شریکول یې لا ملاتړ نه کوي. د زده کوونکي د سرچینو کڅوړه یا د سند صادرول وکاروئ.",
+    "share_supplemental_no_primary": "په دې کڅوړه کې یو مرستندوی تطبیق شوی متن شامل دی خو کوم ټاکل شوی اصلي متن نشته. تایید کړئ چې لوستونکي به اصلي متن په جلا توګه ترلاسه کړي.",
+    "share_unauthorized_primary": "یو تطبیق شوی متن د ښوونکي له څرګندې بدیل پرېکړې پرته اصلي نښه شوی دی. د خپرولو دمخه یې رول وګورئ.",
+    "share_unspecified_no_primary": "په دې کڅوړه کې یو تطبیق شوی متن شامل دی چې تعلیمي رول یې نه دی ټاکل شوی او کوم ټاکل شوی اصلي متن هم نشته. د خپرولو دمخه یې اړیکه وګورئ.",
+    "station_removed": "سټېشن لرې شو",
+    "submit_form_open_failed": "د سپارلو فورمه پرانیستل نه شوه: {error}"
   },
   "class_analytics": {
     "sr_class_heading": "په ټول ټولګي کې Symbol Runner",
@@ -16394,7 +16421,11 @@
   },
   "pictionary": {
     "open_aria": "کھاولیں Concept Pictionary",
-    "button": "🎨 انځوریزه لوبه"
+    "button": "🎨 انځوریزه لوبه",
+    "ui": {
+      "you_are_drawer": "تاسو انځورګر یاست",
+      "you_are_guesser": "تاسو اټکل کوونکی یاست"
+    }
   },
   "flashcards": {
     "no_translations": "هیڅ ژباړې شتون نلري. مهرباني وکړئ د ژبې فلش کارتونو د جوړولو لپاره یوه موخه ژبه اضافه کړئ.",
@@ -16459,7 +16490,24 @@
     "audio_language_stale": "{count} ثبتونه پرېښودل شول ځکه چې د دوی خوندي شوې ژبه نور د کارتونو سره سمون نه لري. د شاملولو لپاره غږ تازه کړئ.",
     "audio_language_stale_one": "1 ثبت پرېښودل شو ځکه چې د هغه خوندي شوې ژبه نور د کارت سره سمون نه لري. د شاملولو لپاره غږ تازه کړئ.",
     "translation_skipped": "{count} کارتونه پرېښودل شول ځکه چې ژباړې یې نشته.",
-    "translation_skipped_one": "1 کارت پرېښودل شو ځکه چې ژباړه یې نشته."
+    "translation_skipped_one": "1 کارت پرېښودل شو ځکه چې ژباړه یې نشته.",
+    "black_and_white": "تور او سپین",
+    "field_context": "په متن کې",
+    "field_definitions": "تعریفونه",
+    "field_etymology": "د کلمو ریښې",
+    "field_example": "د بېلګې جمله",
+    "field_images": "انځورونه",
+    "field_pronunciation": "تلفظ او د کلمې ډول",
+    "field_translations": "ژباړې",
+    "show_on_cards": "په کارتونو کې وښایاست",
+    "study_filter_all": "ټول",
+    "study_flip": "واړوئ",
+    "study_flip_all": "ټول واړوئ",
+    "study_hide_backs": "شاته خوا پټه کړئ",
+    "study_known": "زده شوي",
+    "study_needs_practice": "تمرین ته اړتیا لري",
+    "study_shuffle": "ګډوډول",
+    "study_summary": "له {total} څخه {visible} ښودل شوي · زده شوي: {known} · تمرین ته اړتیا لري: {practice}"
   },
   "timeline": {
     "title": "وسیله جوړونه تسلسل",
@@ -16934,7 +16982,10 @@
     "move_later_aria": "{title} وروسته یوسئ",
     "reorder_aria": "{title} بیا ترتیب کړئ",
     "resource_count": "({count} توکي)",
-    "untitled_resource": "سرچینه"
+    "untitled_resource": "سرچینه",
+    "moved_earlier": " مخکې ولېږدول شو",
+    "moved_later": " وروسته ولېږدول شو",
+    "resource_default": "زده کړیزه سرچینه"
   },
   "roster": {
     "title": "مفتاح لیست ټولګی",
@@ -18467,7 +18518,41 @@
       "your_decision": "ستاسو پرېکړه:"
     },
     "storm_budget_paused_body": "دا دوره د چټکتیا محدودیت د انتظار بودیجې ته ورسېده (د بهیر ترتیبات). قطعي اصلاحات او تفتیش وساتل شول او ستاسو وروستۍ تایید شوې نسخه خوندي پاتې شوه؛ بیا پیلول له نوې بودیجې سره دوام کوي.",
-    "storm_budget_paused_toast": "د AI اصلاح ودرول شوه: دا دوره د چټکتیا محدودیت د انتظار بودیجې ته ورسېده. ستاسو وروستۍ تایید شوې نسخه خوندي ده؛ له نوې بودیجې سره د دوام لپاره «د AI اصلاح بیا پیل کړئ» وټاکئ، یا د بهیر په ترتیباتو کې بودیجه زیاته کړئ."
+    "storm_budget_paused_toast": "د AI اصلاح ودرول شوه: دا دوره د چټکتیا محدودیت د انتظار بودیجې ته ورسېده. ستاسو وروستۍ تایید شوې نسخه خوندي ده؛ له نوې بودیجې سره د دوام لپاره «د AI اصلاح بیا پیل کړئ» وټاکئ، یا د بهیر په ترتیباتو کې بودیجه زیاته کړئ.",
+    "reader_bar": {
+      "controls_aria": "د لوستلو کنټرولونه",
+      "font": "فونټ",
+      "font_dyslexia": "د ډیسلیسیا لپاره اسانه",
+      "font_family_aria": "د فونټ کورنۍ",
+      "font_mono": "مونوسپېس",
+      "font_original": "اصلي",
+      "font_sans": "سانس-سېریف",
+      "font_serif": "سېریف",
+      "letter": "توری",
+      "letter_aria": "د تورو واټن",
+      "line": "کرښه",
+      "line_aria": "د کرښو واټن",
+      "read_aloud": "په لوړ غږ لوستل",
+      "reading_ruler": "د لوستلو خط‌کش",
+      "reset": "بیا تنظیمول",
+      "size": "اندازه",
+      "size_aria": "د متن اندازه",
+      "speed": "چټکتیا",
+      "speed_aria": "د لوستلو چټکتیا",
+      "stop": "درول",
+      "theme": "بڼه",
+      "theme_aria": "د لوستلو بڼه",
+      "theme_blue": "شین اسماني",
+      "theme_dark": "تیاره",
+      "theme_default": "اصلي",
+      "theme_easy_read": "اسانه لوستل",
+      "theme_green": "شنه",
+      "theme_high_contrast": "لوړ توپیر",
+      "theme_rose": "ګلابي",
+      "theme_sepia": "سېپیا",
+      "theme_warm": "تود",
+      "tools_toggle": "د لوستلو وسایل"
+    }
   },
   "persona": {
     "role_swap": {
@@ -18780,7 +18865,12 @@
       "panel_guide": "دوه شخصیتونه وټاکئ ترڅو لیدلوري پرتله کړئ، له دواړو پوښتنه وکړئ، او وڅېړئ چې نظرونه یې چیرې توپیر لري.",
       "single_guide": "یو شخصیت وټاکئ ترڅو نظرونه یې وڅېړئ او تعقیبي پوښتنې وکړئ."
     },
-    "sidebar_mode_label": "د مرکې د ځواب حالت"
+    "sidebar_mode_label": "د مرکې د ځواب حالت",
+    "safety_notice_crisis_text": "HOME شمېرې 741741 ته ولېږئ",
+    "safety_notice_intro": "په دې غوښتنه کې ځان ته د زیان رسولو اړوند حساسه ژبه وموندل شوه. که تاسو یا کوم بل کس چې تاسو یې پېژنئ سملاسي مرستې ته اړتیا لري، زنګ ووهئ یا پیغام ولېږئ",
+    "safety_notice_lifeline": "(د ځان وژنې مخنیوي او بحران مرستندویه کرښه)، پیغام ولېږئ",
+    "safety_notice_or_call": "(د بحران پیغام کرښه)، یا زنګ ووهئ",
+    "safety_notice_title": "د خوندیتوب مرستې خبرتیا:"
   },
   "immersive": {
     "title": "غوراویات انهنغماس",
@@ -21115,7 +21205,8 @@
     "end_probe_title": "آزموینه ژر پای ته ورسوئ؟",
     "end_probe_message": "د اوسنۍ آزموینې پرمختګ به له لاسه لاړ شي.",
     "continue_probe": "آزموینې ته دوام ورکړئ",
-    "end_probe": "آزموینه پای ته ورسوئ"
+    "end_probe": "آزموینه پای ته ورسوئ",
+    "app_sound_muted": "د اپلیکیشن غږ بند دی. د ثبت شویو غږونو اورېدو لپاره غږ فعال کړئ."
   },
   "escape_room": {
     "save_config": "محفاوظ کړئ تنظیمات",
@@ -26447,7 +26538,8 @@
       "symbol_studio": ": د نښو سټوډیو",
       "video_studio": ": د ویډیو سټوډیو",
       "whiteboard": ": سپینه تخته"
-    }
+    },
+    "behavior_lens_practice_btn": "زده کړه او تمرین (پرته له ترتیب · نمونه معلومات)"
   },
   "report_writer": {
     "loading": "در حال نهوڈ کړئ Report Writer...",
@@ -27519,7 +27611,16 @@
     "revert_button": "وروستی پلي کول بېرته واخلئ",
     "toast_ai_cancelled": "د AI سمون لغوه شو؛ په سند کې هېڅ بدلون پلي نه شو.",
     "toast_reverted": "ستاسو له وروستي پلي کولو مخکې حالت ته راوګرځول شو.",
-    "token_scroll_title": "په توپیر کې دې توکي ته د سکرول کولو لپاره کلیک وکړئ"
+    "token_scroll_title": "په توپیر کې دې توکي ته د سکرول کولو لپاره کلیک وکړئ",
+    "added": "ورزیات شو",
+    "ocr_both_removed": "Tesseract او Vision دواړو دا په سرچینه کې ولیده — ښايي په ناڅاپي ډول غورځېدلې وي. د بېرته راوستلو لپاره کلیک وکړئ.",
+    "ocr_both_restored": "بېرته راوستل شو. دواړو OCR انجنونو دا ولیده — ښايي په ناڅاپي ډول غورځېدلې وي. د لرې ساتلو لپاره کلیک وکړئ.",
+    "ocr_single_removed": "یوازې {source} دا ولیده — ښايي د OCR تېروتنه وي، مهرباني وکړئ تایید یې کړئ. د بېرته راوستلو لپاره کلیک وکړئ.",
+    "ocr_single_restored": "بېرته راوستل شو. یوازې {source} دا ولیده — ښايي د OCR تېروتنه وي. د لرې ساتلو لپاره کلیک وکړئ.",
+    "removed": "لرې شو",
+    "removed_click_restore": "له سرچینې څخه لرې شو — د بېرته راوستلو لپاره کلیک وکړئ",
+    "restored_click_remove": "بېرته راوستل شو — د لرې ساتلو لپاره کلیک وکړئ",
+    "unchanged": "بې بدلون"
   },
   "volume_builder": {
     "zoom_out_aria": "تکوچنی",
@@ -31258,7 +31359,28 @@
     "zoom_in": "لویول",
     "zoom_in_2": "لویول",
     "zoom_out": "کوچنی کول",
-    "zoom_out_2": "کوچنی کول"
+    "zoom_out_2": "کوچنی کول",
+    "ui": {
+      "align_left": "کیڼ اړخ ته برابرول",
+      "align_right": "ښي اړخ ته برابرول",
+      "auditing": "پلټنه روانه ده...",
+      "bottom_left": "لاندې کیڼ",
+      "bottom_right": "لاندې ښي",
+      "cross_reference_one": "{count} متقابله سرچینه",
+      "cross_reference_other": "{count} متقابلې سرچینې",
+      "event_count_one": "{count} پېښه",
+      "event_count_other": "{count} پېښې",
+      "font_size_px": "{v1} پکسله",
+      "h5p_cloze_reading": "د تشو ځایونو ډکولو لوستل",
+      "h5p_quiz": "ازموینه",
+      "h5p_study_cards": "د مطالعې کارتونه",
+      "h5p_study_notes": "د مطالعې یادښتونه",
+      "idle": "چمتو",
+      "letter_spacing_em": "د تورو واټن {v1} em",
+      "line_spacing_value": "د کرښې لوړوالی {v1} برابره",
+      "running": "روان دی...",
+      "widow_orphan": "د مخ د یوازینیو کرښو کنټرول"
+    }
   },
   "math_fluency": {
     "sr_aloud_title": "جدول په لوړ غږ ولوله",
@@ -34116,7 +34238,8 @@
     "title_self_contained": "خپلواکه کورنۍ دنده",
     "uploading_to_mailbox": "ستاسو میل باکس ته پورته کېږي…",
     "showing_assignments_count": "له {total} څخه {shown} دندې ښودل کېږي",
-    "survey_question_count": "{count}/12 پوښتنې"
+    "survey_question_count": "{count}/12 پوښتنې",
+    "optional_badge": "اختیاري"
   },
   "agent": {
     "where_found": "وموندل شو — روښانه کېږي “",
@@ -37507,7 +37630,8 @@
     "walkthrough_copilot_desc": "لنډ د کتنې یادښتونه په شواهدو ولاړ د روزنې فیډبیک ته واړوئ چې تاسو یې لیکئ او تاییدوئ — هره ادعا ستاسو خپلو یادښتونو ته راجع کېږي، د عادت جوړولو لپاره د تمرین سناریوګانو سره. یوازې تشکیلاتي روزنه؛ هېڅکله چا ته نمره نه ورکوي.",
     "walkthrough_copilot_title": "د کتنې مرستیال",
     "walkthrough_desc": "د ودې پر بنسټ د ټولګي لیدنې چې د UDL 3.0 نښو له مخې ارزول کېږي — د ښوونکو لپاره د فیډبیک کارتونه، د ودانۍ حرارتي نقشه، بهیرونه او د څېړنې کارونې لپاره د ارزوونکو ترمنځ توافق ارزونې.",
-    "walkthrough_title": "د UDL کتنه"
+    "walkthrough_title": "د UDL کتنه",
+    "opens_in_new_tab": "په نوي ټب کې پرانیستل کېږي ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "د لاسرسي لومړنۍ ارزونه شتون نه لري.",
   "catalog_accessibility_verification_state_is_missing": "د لاسرسي د تایید حالت د تایید په ځواب کې نشته.",
@@ -44128,7 +44252,196 @@
     "sub_independent": "د لوست د سمولو، لغتونو زده کولو یا ځان ازمایلو لپاره ساده ګامونه تعقیب کړئ.",
     "sub_teacher": "منظم بکسونه ګام په ګام تعقیب کړئ، یوه وسیله واخلئ، یا AlloBot ته اجازه ورکړئ چې نقشه درته چمتو کړي.",
     "switch_full": "بشپړ کاري چاپېریال ته لاړ شئ",
-    "title": "د درس نقشه"
+    "title": "د درس نقشه",
+    "active_path": "✓ فعاله لاره",
+    "add": "زیاتول",
+    "add_to_pack": "+ بنډل ته زیاتول",
+    "article_url_aria": "د مقالې URL",
+    "badge_grab_go": "سملاسي کارول",
+    "badge_next": "بل →",
+    "badge_offline_ready": "آفلاین چمتو",
+    "badge_ready": "✓ چمتو",
+    "badge_recommended": "سپارښتنه شوې",
+    "badge_suggested": "وړاندیز شوې",
+    "bot_dismiss_plan": "وړاندیز شوی پلان بندول",
+    "bot_grade_label": "ټولګی: {grade}",
+    "bot_interest_label": "لېوالتیا: {interest}",
+    "bot_language_label": "ژبه: {language}",
+    "bot_path_grab": "چټک یوازینی وسیله",
+    "bot_path_label": "لاره: {path}",
+    "bot_path_lesson": "تړلی درس",
+    "bot_path_packets": "آفلاین کڅوړې",
+    "bot_plan_heading": "د AlloBot وړاندیز شوی پلان — د چلولو مخکې یې وګورئ او سم یې کړئ",
+    "bot_toggle_boxes_hint": "د شاملولو لپاره بکسونه وټاکئ یا لیرې کړئ (د جوړولو مخکې د سمون لپاره په هر بکس کلیک وکړئ):",
+    "bot_topic_label": "موضوع: {topic}",
+    "box_family_adventure_desc": "موضوع په داسې تعلیمي کیسه بدله کړئ چې خپله لاره پکې وټاکئ.",
+    "box_family_adventure_title": "متقابله کیسه",
+    "box_family_glossary_desc": "مهم لغتونه په ساده ډول تشریح شوي، د کورنۍ ژبې د اختیاري ژباړې سره.",
+    "box_family_glossary_title": "د لغتونو لېست او انځورونه",
+    "box_family_quiz_desc": "د پوهاوي اسانه پوښتنې چې په ګډه پرې خبرې وشي.",
+    "box_family_quiz_title": "چټکه کتنې",
+    "box_family_simplified_desc": "لوستل په مناسبې کچې برابر کړئ د لوړ غږ لوستلو د ملاتړ سره.",
+    "box_family_simplified_title": "اسانه لوستل",
+    "box_ind_faq_desc": "مهمې پوښتنې او ځوابونه د ځان-ازموینې یادونې حالت سره.",
+    "box_ind_frames_desc": "منظمې لیکنې او فکر کولو لارښوونې د غږیزې لیکنې سره.",
+    "box_ind_frames_title": "د مطالعې لارښوونې",
+    "box_ind_glossary_desc": "مهم اصطلاحات له روښانه تعریفونو او ژباړو سره.",
+    "box_ind_glossary_title": "مهم لغتونه",
+    "box_ind_quiz_desc": "خپله پوهه د لوستلو پر بنسټ سملاسي تشریحاتو سره وازمویئ.",
+    "box_ind_quiz_title": "د ځان-ازموینې پوښتنلیک",
+    "box_ind_simplified_desc": "ستاسو د کچې سره برابره روښانه بڼه د لوړ غږ لوستلو او مطالعې وسایلو سره.",
+    "box_teacher_faq_desc": "د کلیک کېدونکو پوښتنو-ځوابونو کارتونو او ځان-ازموینې حالت سره ناسم پوهاوی له مخکې حل کړئ.",
+    "box_teacher_faq_title": "چټکې پوښتنې او ځوابونه",
+    "box_teacher_frames_desc": "د جملو چوکاټونه او منظم ځوابي لارښوونې د غږیزې لیکنې سره.",
+    "box_teacher_glossary_desc": "د ۲ او ۳ کچې لغتونو کارتونه له انځورونو او د مورنۍ ژبې ملاتړ سره.",
+    "box_teacher_glossary_title": "لغتونه او انځورونه",
+    "box_teacher_plan_desc": "له UDL سره برابره درسي لړۍ چې تدریس یا چاپ ته چمتو ده.",
+    "box_teacher_plan_title": "درسي پلان",
+    "box_teacher_quiz_desc": "تکویني پوښتنې، د باور چکونه، او د متن پر بنسټ تشریحات.",
+    "box_teacher_quiz_title": "پوهاوی وڅېړئ",
+    "box_teacher_simplified_desc": "کچه‌بندي شوی متن د کاراوکي غږیز لوستلو، څپو وېش او دوه‌ژبني ملاتړ سره.",
+    "box_teacher_simplified_title": "سمبال شوی لوستل",
+    "boxes_ready_progress": "له {total} بکسونو څخه {built} چمتو دي — هر شین بکس پرانیزئ یا خپل بل ګام جوړ کړئ.",
+    "build_mode_aria": "د جوړولو حالت",
+    "build_selected": "{count} ټاکل شوي جوړ کړئ",
+    "building": "جوړېږي…",
+    "building_progress": "جوړېږي ({done}/{total})…",
+    "built_count_label": "جوړ شوي ({count}):",
+    "cancel": "لغوه کول",
+    "change_material": "مواد بدلول",
+    "choose_file": "فایل وټاکئ",
+    "clear": "پاکول",
+    "clear_material_confirm": "مواد پاک شي؟",
+    "connect_ai_settings": "په ترتیباتو کې AI وصل کړئ",
+    "create_another_version": "بله بڼه جوړول",
+    "create_tool": "{tool} جوړول",
+    "crumb_1": "۱. مواد",
+    "crumb_2": "۲. چټک سمون",
+    "crumb_3": "۳. بکسونه جوړول",
+    "crumb_4": "۴. وېشل",
+    "deliver_print_pdf_word": "چاپ / PDF / Word",
+    "deliver_student_qr": "د زده‌کوونکي لېنک / QR",
+    "deliver_teach_live": "ژوندی تدریس",
+    "deliver_translate_pack": "بنډل ژباړل",
+    "done": "بشپړ شو",
+    "expand_reading_passage": "د لوستلو متن ته پراخول",
+    "format_dialogue": "خبرې اترې / سناریو",
+    "format_narrative": "کیسه / روایت",
+    "format_news": "خبري مقاله",
+    "format_poetry": "شعر",
+    "format_standard": "معیاري لوستل",
+    "grab_ai_hint": "AI لا وصل نه دی — د دې وسیلې د جوړولو لپاره یو AI چمتوکوونکی وصل کړئ، یا د ریاضي رواني او آفلاین کڅوړې وازمویئ (AI ته اړتیا نشته).",
+    "grab_faq_desc": "هره موضوع په روښانه، غږ لرونکو پوښتنو-ځوابونو کارتونو بدله کړئ چې ځان-ازموینه لري.",
+    "grab_faq_hint": "د ټول غږول کاراوکي آډیو او د ځان-ازموینې یادونې حالت پکې شامل دي.",
+    "grab_faq_placeholder": "هغه موضوع یا ستونزمن مفهوم ولیکئ چې زده‌کوونکي یې پوښتي (د بېلګې په توګه، د حکومت درې قواوې څنګه کار کوي)...",
+    "grab_faq_title": "چټکې پوښتنې او ځوابونه / د مطالعې لارښود",
+    "grab_frames_desc": "له هرې موضوع څخه د جملو پیلوونکي او منظم ځوابي چوکاټونه جوړ کړئ.",
+    "grab_frames_hint": "د زده‌کوونکو لپاره په هر چوکاټ کې غږیزه لیکنه شامله ده.",
+    "grab_frames_placeholder": "د لیکنې موضوع یا د بحث سرلیک ولیکئ (د بېلګې په توګه، استدلال وکړئ چې ایا ژوبڼونه له خطر سره مخ ژویو سره مرسته کوي)...",
+    "grab_frames_title": "د لیکنې مرستندوی چوکاټونه",
+    "grab_glossary_desc": "د لغتونو له لېست یا یوې موضوع پیل وکړئ — متن ته اړتیا نشته.",
+    "grab_glossary_hint": "لارښوونه: تاسو کولی شئ وروسته د همدې لغتونو په کارولو سره سمبال شوی لوستل یا پوښتنلیک زیات کړئ.",
+    "grab_glossary_placeholder": "خپل د لغتونو لېست یا موضوع دلته واچوئ (د بېلګې په توګه، فوتوسنتېز، کلوروفیل، سټوماټا، ګلوکوز، اکسیجن)...",
+    "grab_glossary_title": "لغتونه / قاموس",
+    "grab_math_desc": "مستقیماً د وخت لرونکو CBM ریاضي ازموینو، د دقت تمرین یا د رواني مېز ته لاړ شئ.",
+    "grab_math_hint": "۱۰۰٪ آفلاین کار کوي — AI ته اړتیا نشته.",
+    "grab_math_title": "د ریاضي رواني او مېز",
+    "grab_plan_desc": "مستقیماً له یوې موضوع یا معیار څخه د UDL درسي پلان مسوده جوړه کړئ.",
+    "grab_plan_hint": "وروسته له همدې پلان څخه ملاتړي لوستل، لغتونه او ازموینې جوړې کړئ.",
+    "grab_plan_placeholder": "موضوع، موخه یا معیار (د بېلګې په توګه، د ۴م ټولګي کسرونه — د معیاري کسرونو پرتله کول، ۴۵ دقیقې)...",
+    "grab_plan_title": "چټک درسي پلان",
+    "grab_quiz_desc": "مستقیماً له یوې موضوع یا تعلیمي موخې څخه تکویني ازموینه جوړه کړئ.",
+    "grab_quiz_hint": "سملاسي پوښتنې جوړوي؛ تاسو کولی شئ وروسته لوستل یا د لغتونو لېست ور وتړئ.",
+    "grab_quiz_placeholder": "زده‌کوونکي په کومه برخه کې وازمویل شي؟ (د بېلګې په توګه، د بېلابېلو مخرجونو کسرونو جمع کول — ۵م ټولګی)...",
+    "grab_quiz_title": "چټک پوښتنلیک / کتنه",
+    "grade_level": "د ټولګي کچه",
+    "grow_into_lesson": "تړلي درس ته یې پراخ کړئ →",
+    "hide_extra_options": "اضافي غوراوي پټول",
+    "hide_text": "متن پټول",
+    "import_text": "متن راواردول",
+    "importing": "راواردېږي…",
+    "include_citations": "سرچینې شاملول",
+    "included_in_pack": "✓ په بنډل کې شامل دی",
+    "interests_placeholder": "د بېلګې په توګه، فوټبال، Minecraft",
+    "jump_single_tool": "یوازینۍ وسیلې ته لاړ شئ →",
+    "length_detailed": "تفصیلي (~۵۰۰ کلمې)",
+    "length_label": "اوږدوالی",
+    "length_short": "لنډ (~۱۵۰ کلمې)",
+    "length_standard": "معیاري (~۲۵۰ کلمې)",
+    "loaded_sample": "بېلګه پورته شوه: {topic}.",
+    "min_read": "(~{minutes} دقیقې لوستل)",
+    "mode_full_pack": "بشپړ بنډل جوړول",
+    "mode_one_at_a_time": "یو یو جوړول",
+    "more_options_optional": "نور غوراوي (اختیاري)",
+    "needs_ai": "AI ته اړتیا لري",
+    "new_version_short": "+ نوی",
+    "open_fluency_maze": "د رواني مېز پرانیستل",
+    "open_math_fluency": "د ریاضي رواني پرانیستل",
+    "open_offline_packets": "آفلاین کڅوړې پرانیستل",
+    "open_offline_tools": "آفلاین وسایل پرانیستل →",
+    "output_language": "د وتنۍ ژبه",
+    "pack_done": "{count} تړلې سرچینې جوړې شوې!",
+    "pack_failed_summary": "{count} بکس(ونه) بشپړ نه شول: {boxes}.",
+    "pack_partial": "{done} سرچینې جوړې شوې؛ {failed} لاندې بیا هڅه کېدای شي.",
+    "packet_collect_qr_desc": "د زده‌کوونکو د کار فایلونه زیات کړئ یا بندې QR پایلې په خپل وسیله کې په شخصي ډول سکین کړئ.",
+    "packet_collect_qr_title": "پایلې راټولول او بند QR سکین کول",
+    "packet_maker_desc": "ځانګړی آفلاین کڅوړه جوړونکی پرانیزئ (د کلمو غږونه، د لوستلو مېز، کور ته وړلو فایلونه).",
+    "packet_maker_title": "خپلواک کڅوړه جوړونکی (HTML)",
+    "packet_math_fluency_desc": "وخت لرونکې ریاضي ازموینې، بې‌وخته دقت تمرین، او د رواني مېز په بشپړه سکرین کې.",
+    "packet_math_fluency_title": "د ریاضي رواني او CBM ازموینې",
+    "packet_word_sounds_desc": "له مخکې ثبت شوي غږ سره د کور لپاره آفلاین فونیکس او غږیزو جوړو کڅوړې جوړې کړئ.",
+    "packet_word_sounds_title": "د کلمو غږونه / فونیکس کڅوړه",
+    "passage_topic_aria": "د متن موضوع",
+    "paste_heading": "خپل پیل متن ولیکئ یا په غږ یې ثبت کړئ ({count} کلمې)",
+    "paste_placeholder": "خپل لوستل، مقاله، یادښتونه دلته واچوئ یا متن ټایپ کړئ...",
+    "preset_full_udl": "بشپړ UDL درس (5)",
+    "preset_reading_support": "د لوستلو ملاتړ (3)",
+    "preview_text": "د متن مخکتنه",
+    "print_share": "چاپ / شریکول",
+    "quick_presets": "چټکې چمتو شوې ټاکنې:",
+    "rail_add_box": "+ {box} زیاتول",
+    "rail_back": "← د درس نقشه",
+    "rail_connect_ai": "AI وصلول",
+    "rail_full_workspace": "بشپړ کارځای",
+    "rail_more": "+ نور ▾",
+    "rail_nav_aria": "د درس نقشې لارښود",
+    "reading_file": "ستاسو فایل لوستل کېږي…",
+    "reading_format": "د لوستلو بڼه",
+    "retry_failed": "ناکام شوي بیا هڅه کول",
+    "role_family": "کورنۍ",
+    "role_independent": "خپله مطالعه",
+    "role_teacher": "ساده بهیر",
+    "seed_ready": "د چټکې وسیلې بنسټ چمتو دی",
+    "source_paste": "پیست یا ټایپ کول",
+    "source_upload": "PDF / سند پورته کول",
+    "source_url": "د ویب URL",
+    "source_write_ai": "په AI لیکل",
+    "start_connected_flow": "تړلی بهیر پیلول →",
+    "start_here_prompt": "له دې ځایه پیل وکړئ — هغه لاره وټاکئ چې له اوسني موادو سره مو سمه ده:",
+    "start_new": "نوی پیل",
+    "status_building_resource": "ستاسو سرچینه جوړېږي…",
+    "status_reading_file": "ستاسو فایل یا ویب پاڼه لوستل کېږي…",
+    "status_writing_passage": "ستاسو پیل متن لیکل کېږي…",
+    "step3_ai_hint": "د سمبال شوي لوستلو، لغتونو او ازموینو جوړولو لپاره یو AI چمتوکوونکی وصل کړئ — یا سملاسي بې له AI څخه آفلاین کڅوړې او د ریاضي رواني وګورئ.",
+    "student_interests": "د زده‌کوونکو لېوالتیاوې",
+    "tone_academic": "علمي",
+    "tone_engaging": "په زړه پورې",
+    "tone_informative": "معلوماتي",
+    "tone_label": "انداز",
+    "tone_narrative": "کیسه / روایت",
+    "try_asking": "دا وپوښتئ:",
+    "try_example": "بېلګه وازمویئ",
+    "try_sample_label": "یا یوه بېلګه وازمویئ:",
+    "upload_hint": "PDF، د Word سند (.docx)، متني فایل، یا د یوې پاڼې انځور پورته کړئ.",
+    "use_this_material": "دا مواد وکاروئ →",
+    "view_latest": "وروستی کتل ({count})",
+    "view_resource": "سرچینه کتل →",
+    "words_ready": "{count} کلمې چمتو دي",
+    "working": "کار روان دی…",
+    "write_ai_placeholder": "AI د کومې موضوع په اړه متن ولیکي؟ (د بېلګې په توګه، شات مچۍ څنګه ګلان ګرده‌افشاني کوي)",
+    "write_passage": "متن لیکل",
+    "writing_passage": "متن لیکل کېږي…",
+    "yes": "هو"
   },
   "submission_inbox": {
     "student_drawing": "د زده‌کوونکي رسم",
@@ -44142,5 +44455,42 @@
     "highlights_and_notes": "نښې او یادښتونه ({count})",
     "drawing_attached": "[د زده‌کوونکي رسم ضمیمه شوی]",
     "voice_note_attached": "[غږیز یادښت ضمیمه شوی]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "په {count} خوندي شوي کاري چاپېریال کې",
+      "across_saved_workspace_other": "په {count} خوندي شویو کاري چاپېریالونو کې",
+      "remediation_count_one": "{count} اصلاح",
+      "remediation_count_other": "{count} اصلاحات"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "محتوا",
+      "related": "اړوند",
+      "tour_visited": "{visited} / {total} کتل شوي"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "د دوام ورکولو دمخه یوه سرچینه وټاکئ.",
+    "filter_options": "غوراوي فلټر کړئ",
+    "filter_options_ph": "غوراوی ومومئ…",
+    "invalid_value": "مهرباني وکړئ یو باوري ارزښت دننه کړئ.",
+    "multiline_hint": "د سپارلو لپاره Ctrl/Cmd + Enter فشار ورکړئ",
+    "select_one_badge": "یو وټاکئ",
+    "selected_badge": "✓ ټاکل شوی"
+  },
+  "schoolrewards": {
+    "path_join": "موجود پلورنځي سره یوځای شئ",
+    "path_practice": "نمونه وازمایئ",
+    "path_setup": "د ښوونځي پلورنځی تنظیم کړئ"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "د AI لارښوونې شتون نه درلود، نو AlloFlow درې د سمون وړ پیلونه چمتو کړل.",
+    "applied_and_prefilled": "{fields} تنظیم شول. د معیار کوډ په عمومي ترتیباتو کې له مخکې ډک شوی دی.",
+    "code_prefilled": "کوډ {code} په عمومي ترتیباتو کې له مخکې ډک شوی — د کارولو دمخه یې تایید کړئ.",
+    "draw_failed": "معیار غوره نه شو.",
+    "lookup_failed": "د هغې لپاره د معیار کوډ ونه موندل شو.",
+    "no_standards_loaded": "د غوره کولو لپاره هېڅ معیارونه نه دي پورته شوي."
   }
 }

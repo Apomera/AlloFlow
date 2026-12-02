@@ -698,7 +698,7 @@ function AdminHubPanel(props) {
               <span className="block">
                 <span className={'block font-bold ' + tool.titleCls}>{tool.title}</span>
                 <span className={'block text-xs mt-1 ' + tool.descCls}>{tool.desc}</span>
-                {isMaineCase && typeof window.__alloOpenMaineSldPractice !== 'function' && <span className="block text-xs font-semibold mt-2">Opens in a new tab ↗</span>}
+                {isMaineCase && typeof window.__alloOpenMaineSldPractice !== 'function' && <span className="block text-xs font-semibold mt-2">{tt('adminhub.opens_in_new_tab', 'Opens in a new tab ↗')}</span>}
               </span>
             </Card>;
           })}

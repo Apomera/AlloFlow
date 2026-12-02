@@ -1686,7 +1686,8 @@
     "end_probe_title": "မၤကတၢၢ်တၢ်သမံသမိးဆိဧါ?",
     "end_probe_message": "တၢ်သမံသမိးခဲအံၤအတၢ်လဲၤထီၣ်လဲၤထီ ကဟါမၢ်ကွံာ်လီၤ.",
     "continue_probe": "ဆဲးမၤတၢ်သမံသမိး",
-    "end_probe": "မၤကတၢၢ်တၢ်သမံသမိး"
+    "end_probe": "မၤကတၢၢ်တၢ်သမံသမိး",
+    "app_sound_muted": "အဲးပ်အသီၣ်တၢ်ပာ်ဘှီၣ်အီၤလံ. အိးထီၣ်အသီၣ်ဒ်သိးကနၢ်ဟူတၢ်မၤနီၣ်အသီၣ်တဖၣ်."
   },
   "common": {
     "enter_value": "နုၥ်လီၤ value",
@@ -3920,7 +3921,15 @@
     "all_languages": "ကျိာ်ခဲလၢာ်",
     "filter_by_language_aria": "ဃုထၢတၢ်ပီးတၢ်လီလၢကျိာ်အဖီခိၣ်",
     "multilingual": "ကျိာ်အါမံၤ",
-    "browse_community_catalog": "ပှၤတဝၢတၢ်စရီ"
+    "browse_community_catalog": "ပှၤတဝၢတၢ်စရီ",
+    "rti_csv_downloaded": "တၢ်ဒီလိာ် CSV လၢတၢ်ကွၢ်ထွဲ RTI တၢ်လဲၤထီၣ်လဲၤထီအဂီၢ်လံ",
+    "sel_station_removed": "တၢ်ထုးကွံာ် SEL တၢ်လီၢ်လံ",
+    "share_preserved_unsupported": "တၢ်ဘိၣ်အံၤပၣ်ဃုာ်တၢ်ဖးလံာ်အခီၣ်ထံးလၢတၢ်ပာ်ကီၤဃာ်အီၤ. တၢ်နီၤလီၤလၢပှၤတဝၢအပူၤတဆီၣ်ထွဲအီၤဒံးဘၣ်. သူကၠိဖိတၢ်မၤစၢၤတၢ်ဘိၣ် မ့တမ့ၢ် တၢ်ထုးထီၣ်လံာ်တီလံာ်မီ.",
+    "share_supplemental_no_primary": "တၢ်ဘိၣ်အံၤပၣ်ဃုာ်တၢ်ကွဲးလၢတၢ်ဘှီဘၣ်အီၤဒ်တၢ်မၤစၢၤအသိး ဘၣ်ဆၣ်တၢ်ကွဲးအခီၣ်ထံးလၢတၢ်ပာ်ပနီၣ်အီၤတအိၣ်ဘၣ်. မၤလီၤတံၢ်လၢပှၤဖးလံာ်တဖၣ်ကဒိးန့ၢ်ဘၣ်တၢ်ကွဲးအခီၣ်ထံးလီၤဆီ.",
+    "share_unauthorized_primary": "တၢ်ကွဲးလၢတၢ်ဘှီဘၣ်အီၤတခါတၢ်ပာ်ပနီၣ်အီၤဒ်တၢ်ကွဲးအခီၣ်ထံးအသိးလၢသရၣ်အတၢ်ဆၢတဲာ်ဆီတလဲလီၤတံၢ်တအိၣ်ဘၣ်. သမံသမိးကွၢ်အမူဒါတချုးတၢ်ရၤလီၤအီၤဘၣ်.",
+    "share_unspecified_no_primary": "တၢ်ဘိၣ်အံၤပၣ်ဃုာ်တၢ်ကွဲးလၢတၢ်ဘှီဘၣ်အီၤလၢတၢ်တပာ်ပနီၣ်အတၢ်သိၣ်လိအမူဒါဒံးဘၣ် ဒီးတၢ်ကွဲးအခီၣ်ထံးလၢတၢ်ပာ်ပနီၣ်အီၤတအိၣ်ဘၣ်. သမံသမိးကွၢ်အတၢ်ဘျးစဲလိာ်သးတချုးတၢ်ရၤလီၤအီၤဘၣ်.",
+    "station_removed": "တၢ်ထုးကွံာ်တၢ်လီၢ်လံ",
+    "submit_form_open_failed": "အိးထီၣ်လံာ်ဟ့ၣ်ထီၣ်တန့ၢ်ဘၣ်: {error}"
   },
   "input": {
     "placeholder": "Paste curriculum text here, upload a document or lesson deck, image, audio, or video, or use 'Generate Source Text'...",
@@ -5792,7 +5801,10 @@
       "undo": "မၤက့ၤဒ်အလီၢ်လီၤတၢ်ဂီၤလၢတၢ်ကတိၤခဲလၢာ်အဂီၢ်",
       "undo_done": "ဟ့ၣ်က့ၤတၢ်ဂီၤ {count} ဘ့ၣ်လံ.",
       "undo_partial": "ဟ့ၣ်က့ၤတၢ်ဂီၤ {count} ဘ့ၣ်လံ. {kept} ဘ့ၣ်ဘၣ်တၢ်ဆီတလဲအီၤလၢခံဒီးတၢ်ပာ်ကီၤဝဲလီၤ."
-    }
+    },
+    "image_size_px": "{px} pixels",
+    "worksheet_language": "လံာ်မၤတၢ်အကျိာ်",
+    "worksheet_no_words": "တၢ်ကတိၤအသီတဖၣ်တအိၣ်လၢလံာ်မၤတၢ်အဂီၢ်ဘၣ်."
   },
   "text_tools": {
     "click_to_add": "ဆဲးကၠုၥ် ဆူ ထၢနုၥ် ဆူ glossary",
@@ -5868,7 +5880,24 @@
     "audio_language_stale": "{count} recordings were left out because their saved language no longer matches the cards. Refresh the audio to include them.",
     "audio_language_stale_one": "1 recording was left out because its saved language no longer matches the card. Refresh the audio to include it.",
     "translation_skipped": "{count} cards were skipped because their translations are missing.",
-    "translation_skipped_one": "1 card was skipped because its translation is missing."
+    "translation_skipped_one": "1 card was skipped because its translation is missing.",
+    "black_and_white": "အသူဒီးအဝါ",
+    "field_context": "လၢလံာ်အပူၤ",
+    "field_definitions": "တၢ်အခီပညီတဖၣ်",
+    "field_etymology": "တၢ်ကတိၤအခီၣ်ထံး",
+    "field_example": "တၢ်ကတိၤအဒိအတဲာ်",
+    "field_images": "တၢ်ဂီၤတဖၣ်",
+    "field_pronunciation": "တၢ်ကိးအသီၣ်ဒီးတၢ်ကတိၤအကလုာ်",
+    "field_translations": "တၢ်ကျိာ်ထံတဖၣ်",
+    "show_on_cards": "ပာ်ဖျါထီၣ်လၢကးဘ့ၣ်အလိၤ",
+    "study_filter_all": "ခဲလၢာ်",
+    "study_flip": "တြံာ်ကွၢ်",
+    "study_flip_all": "တြံာ်ကွၢ်ခဲလၢာ်",
+    "study_hide_backs": "ပာ်ခူသူၣ်အလီၢ်ခံ",
+    "study_known": "သ့ၣ်ညါလံ",
+    "study_needs_practice": "လိၣ်တၢ်မၤလိာ်သး",
+    "study_shuffle": "ကွာ်ဃုာ်လိာ်သး",
+    "study_summary": "ပာ်ဖျါထီၣ် {visible} လၢ {total} အကျါ · သ့ၣ်ညါလံ: {known} · လိၣ်တၢ်မၤလိာ်သး: {practice}"
   },
   "language_selector": {
     "search_placeholder": "နုၥ်လီၤ ကျိၥ်...",
@@ -5892,7 +5921,8 @@
     "status_translating_part": "Translating part {current} အ {total}...",
     "status_resuming": "Resuming တၢ်ကွဲးကျိၥ်ထံ ({done}/{total})…",
     "status_no_ai_custom": "ကျိာ်တၢ်ဘိၣ်လၢအအိၣ်ပာ်စၢၤလၢ {lang} အဂီၢ်တအိၣ်ဘၣ်, ဒီးတဒုးအိၣ်ထီၣ်ဒံး AI တၢ်ကျိာ်ထံဘၣ်.",
-    "status_pack_unreachable": "တၢ်ဒီလိာ် {lang} ကျိာ်တၢ်ဘိၣ်တသ့ဒံးဘၣ်ခဲအံၤ (ပှာ်ယဲၤသန့ မ့တမ့ၢ် ကၠိတၢ်ထီဒါကျိာ်စၢၤဘၢၣ်). ကွၢ်သမံသမိးနတၢ်ဘျးစဲဒီးမၤကွၢ်ကဒါက့ၤ."
+    "status_pack_unreachable": "တၢ်ဒီလိာ် {lang} ကျိာ်တၢ်ဘိၣ်တသ့ဒံးဘၣ်ခဲအံၤ (ပှာ်ယဲၤသန့ မ့တမ့ၢ် ကၠိတၢ်ထီဒါကျိာ်စၢၤဘၢၣ်). ကွၢ်သမံသမိးနတၢ်ဘျးစဲဒီးမၤကွၢ်ကဒါက့ၤ.",
+    "ai_translation_note": "တၢ်ကျိာ်ထံမဲာ်သၣ်အံၤခီဖျိ AI; တၢ်ဖျါတနီၤအိၣ်ဒံးလၢအဲကလံးကျိာ်."
   },
   "languages": {
     "english": "အဲကလံးကျိာ်",
@@ -7189,6 +7219,9 @@
       "summary": "{answered} of {total} questions answered. {unanswered} unanswered. {flagged} flagged for review.",
       "title": "Review your assessment",
       "unanswered": "Unanswered"
+    },
+    "ui": {
+      "explain_highlight": "တဲဖျါထီၣ် "
     }
   },
   "outline": {
@@ -7542,7 +7575,8 @@
     "edit_answer": "ဘှီတၢ် တၢ်စံးဆၢ",
     "edit_answer_translation": "ဘှီတၢ် တၢ်စံးဆၢ တၢ်ကွဲးကျိၥ်ထံ",
     "edit_question": "ဘှီတၢ် တၢ်သံကွၢ်",
-    "edit_question_translation": "ဘှီတၢ် တၢ်သံကွၢ် တၢ်ကွဲးကျိၥ်ထံ"
+    "edit_question_translation": "ဘှီတၢ် တၢ်သံကွၢ် တၢ်ကွဲးကျိၥ်ထံ",
+    "play_all": "မၤသီၣ်ခဲလၢာ်"
   },
   "analysis": {
     "title": "Analyze Source Material",
@@ -8968,7 +9002,41 @@
     "return_pill_aria": "Return to remediation results",
     "return_pill_dismiss": "Hide the return to remediation button",
     "return_pill_dismiss_title": "Hide this. Your remediated document stays in Saved work on this device.",
-    "return_pill_title": "Your remediated document is still here, nothing was lost. Click to reopen the accessibility results."
+    "return_pill_title": "Your remediated document is still here, nothing was lost. Click to reopen the accessibility results.",
+    "reader_bar": {
+      "controls_aria": "တၢ်ပၢတၢ်ဖး",
+      "font": "လံာ်ဖျၢၣ်က့ၢ်ဂီၤ",
+      "font_dyslexia": "ညီလၢ dyslexia",
+      "font_family_aria": "လံာ်ဖျၢၣ်အကလုာ်",
+      "font_mono": "Monospace",
+      "font_original": "အခီၣ်ထံး",
+      "font_sans": "Sans-serif",
+      "font_serif": "Serif",
+      "letter": "လံာ်ဖျၢၣ်",
+      "letter_aria": "လံာ်ဖျၢၣ်အဘၢၣ်စၢၤ",
+      "line": "ကျိၤ",
+      "line_aria": "ကျိၤအဘၢၣ်စၢၤ",
+      "read_aloud": "ဖးဖျါကလုၢ်",
+      "reading_ruler": "နီၢ်ထိၣ်လံာ်ဖး",
+      "reset": "ပာ်လီၤကဒါက့ၤ",
+      "size": "အဒိၣ်အဆံး",
+      "size_aria": "လံာ်ကွဲးအဒိၣ်အဆံး",
+      "speed": "အချ့",
+      "speed_aria": "တၢ်ဖးအချ့",
+      "stop": "ပတုာ်",
+      "theme": "အလွဲၢ်",
+      "theme_aria": "တၢ်ဖးအလွဲၢ်",
+      "theme_blue": "လါအီၣ်",
+      "theme_dark": "ခံး",
+      "theme_default": "အညီနုၢ်",
+      "theme_easy_read": "ဖးညီ",
+      "theme_green": "လါ",
+      "theme_high_contrast": "အလွဲၢ်ဖျါဆူၣ်",
+      "theme_rose": "ဂီၤဖီ",
+      "theme_sepia": "ဘီလီၤ",
+      "theme_warm": "ကိၢ်ညီ",
+      "tools_toggle": "ပီးလီလံာ်ဖး"
+    }
   },
   "concept_sort": {
     "title": "တၢ်ဆိကမိၣ် Sort",
@@ -9368,7 +9436,13 @@
     "edit_step_latex": "ဘှီတၢ် step (LaTeX)",
     "edit_answer": "Edit answer for problem ${pIdx + 1}",
     "self_grade_review_pending": "Answered {answered} of {answerable}. Problems waiting for teacher review: {count}. Submit Assessment stays off until teacher review is done.",
-    "self_grade_review_pending_all": "Problems waiting for teacher review: {count}. Submit Assessment stays off until teacher review is done."
+    "self_grade_review_pending_all": "Problems waiting for teacher review: {count}. Submit Assessment stays off until teacher review is done.",
+    "suggest_add_more_problems": "ထၢနုာ်တၢ်သံကွၢ်ဒိၣ်ထီၣ်",
+    "suggest_add_word_problems": "ထၢနုာ်တၢ်သံကွၢ်လၢတၢ်ကတိၤ",
+    "suggest_change_theme": "ဆီတလဲတၢ်ဂ့ၢ်မိၢ်ပှၢ်",
+    "suggest_make_easier": "မၤညီထီၣ်အီၤ",
+    "suggest_make_harder": "မၤကီထီၣ်အီၤ",
+    "suggest_simplify_steps": "မၤညီထီၣ်တၢ်မၤအပတီၢ်"
   },
   "progression": {
     "title": "Curriculum Progression",
@@ -9584,7 +9658,8 @@
     "mode_manual": "Manual",
     "target_standard_label": "Target Standard",
     "finder_grade_note": "Searching for {grade} standards. Change the Target Level above to search a different grade.",
-    "mode_label": "တၢ်ဃုထၢအကျိၤအကျဲ"
+    "mode_label": "တၢ်ဃုထၢအကျိၤအကျဲ",
+    "toast_added_to_list": "ထၢနုာ် {code} ဆူစရီအပူၤလံ"
   },
   "export_menu": {
     "label": "ဒီလိာ်လီၤဒ်...",
@@ -10126,7 +10201,12 @@
     "summary_generate": "Generate interview summary",
     "topic_spark_failed": "Topic Spark could not connect. Please try again.",
     "topic_spark_mc_tooltip": "Add a ready-to-use response choice ({remaining} remaining)",
-    "sidebar_mode_label": "တၢ်သံကွၢ်တၢ်စံးဆၢအကျိၤအကျဲ"
+    "sidebar_mode_label": "တၢ်သံကွၢ်တၢ်စံးဆၢအကျိၤအကျဲ",
+    "safety_notice_crisis_text": "HOME ဆူ 741741",
+    "safety_notice_intro": "တၢ်ထံၣ်န့ၢ်တၢ်ကတိၤလၢအဘၣ်ထွဲဒီးတၢ်မၤဘၣ်ဒိလီၤက့ၤသးလၢတၢ်ကွဲးအံၤအပူၤ. နမ့ၢ်လိၣ်ဘၣ် မ့တမ့ၢ် ပှၤလၢနသ့ၣ်ညါအီၤတဂၤဂၤမ့ၢ်လိၣ်ဘၣ်တၢ်မၤစၢၤတဘျီဃီန့ၣ်, ကိးလီတဲစိ မ့တမ့ၢ် ဆှၢလံာ်ပရၢဆူ",
+    "safety_notice_lifeline": "(လီတဲစိတၢ်မၤစၢၤတၢ်မၤသံလီၤသးဒီးတၢ်ကီတၢ်ခဲ), ဆှၢလံာ်ပရၢ",
+    "safety_notice_or_call": "(လီတဲစိဆှၢလံာ်ပရၢတၢ်ကီတၢ်ခဲ), မ့တမ့ၢ် ကိး",
+    "safety_notice_title": "တၢ်ဘိးဘၣ်သ့ၣ်ညါတၢ်မၤစၢၤတၢ်ဘံၣ်တၢ်ဘၢ:"
   },
   "session": {
     "start": "သိၣ်လိတကီၢ်ခါ",
@@ -12028,7 +12108,10 @@
     "move_later_aria": "Move {title} later",
     "reorder_aria": "Reorder {title}",
     "resource_count": "({count} items)",
-    "untitled_resource": "resource"
+    "untitled_resource": "resource",
+    "moved_earlier": "တၢ်သုးဆူညါလံ",
+    "moved_later": "တၢ်သုးဆူလီၢ်ခံလံ",
+    "resource_default": "တၢ်မၤစၢၤတၢ်မၤလိ"
   },
   "roster": {
     "title": "ကၠိ Roster Key",
@@ -13154,7 +13237,11 @@
     "qr_unavailable_build": "The QR generator is not available in this build.",
     "enable_adventure": "Include Adventure in this assignment",
     "enable_adventure_desc": "Off hides the Adventure panel from students. Use this when the lesson has no adventure.",
-    "permissions_paused_hint": "ကၠိဖိတၢ်လဲၤခီဖျိတၢ်ပၢဆှၢခဲလၢာ်ဘၣ်တၢ်ပိတ်ဃာ်အီၤလံ. နတၢ်ဃုထၢတဖၣ်ကအိၣ်တ့ၢ်ဒံးဖဲနအိးထီၣ်က့ၤလၢခံ."
+    "permissions_paused_hint": "ကၠိဖိတၢ်လဲၤခီဖျိတၢ်ပၢဆှၢခဲလၢာ်ဘၣ်တၢ်ပိတ်ဃာ်အီၤလံ. နတၢ်ဃုထၢတဖၣ်ကအိၣ်တ့ၢ်ဒံးဖဲနအိးထီၣ်က့ၤလၢခံ.",
+    "ui": {
+      "principal_evaluation_setup_desc": "အိးထီၣ်ပှၤသမံသမိးတၢ်အတၢ်ရဲၣ်ကျဲၤအလီၢ်လၢကျဲသၢဘိအဂီၢ်: တၢ်မၤနီၢ်ကစၢ်လၢစဲးအပူၤ, Drive တၢ်နီၤလီၤပှၤမၤစၢၤလၢကၠိခိၣ်ပၢဆှၢအီၤ, မ့တမ့ၢ် ကၠိကဝီၤဝဲးပဆဲး. ကျဲနီၢ်ကစၢ်အံၤမ့ၢ်ထဲလၢစဲးအံၤတခါအဂီၢ် (ပှၤလၢအသူစဲးအံၤတဂၤလၢ်လၢ်အိးထီၣ်အီၤသ့) ဒီးတမ့ၢ်ပှၤမၤတၢ်ဖိအလံာ်မၢ်တီလီၤတံၢ်ဘၣ်; ဘျးစဲဆူနကၠိကဝီၤဝဲးပဆဲးလၢလံာ်မၢ်တီလၢတၢ်နီၤလီၤဒီးတၢ်ပာ်ဂၢၢ်ပာ်ကျၢၤအီၤအဂီၢ်. တၢ်တထီၣ်လီၤတၢ်နီတမံၤတုၤလၢနပာ်သူၣ်ပာ်သးသူကျဲတၢ်နီၤလီၤလၢကၠိကဝီၤတူၢ်လိာ်အီၤဘၣ်.",
+      "school_rewards_desc": "လံာ်ကွဲးနီၣ်တၢ်ဟ့ၣ်ခိၣ်ဖးလၢကၠိပၢဆှၢအီၤလၢတၢ်ပာ်ကဲပှၤမၤတၢ်ဖိ, တၢ်ဆှၢအံမ့လ်နီၢ်ကစၢ်ဘၣ်ဃးတၢ်အိၣ်တ့ၢ်ဆူကၠိဖိအံမ့လ်လၢတၢ်ပၢဆှၢအီၤ, တၢ်ကွၢ်ဆိတၢ်ဟ့ၣ်ခိၣ်ဖး, ဒီးတၢ်ကးတံာ်တၢ်ဟံးန့ၢ်ခိၣ်ဖးလၢသၢလါအကတၢၢ်. တၢ်မၤကွၢ်အံၤအိၣ်လီၤဆီဒီး AlloHaven XP ဒီးလၢခံဘျးစဲဆူကၠိကဝီၤအတၢ်ရဲၣ်ကျဲၤသ့လၢတလိၣ်ဆီတလဲတၢ်အိးထီၣ်အံၤဘၣ်."
+    }
   },
   "bot": {
     "mood_idle": "I'm Allo! Need တၢ်မၤစၢၤ?",
@@ -15896,7 +15983,8 @@
       "symbol_studio": ": တၢ်ပနီၣ်စထူၤဒံၤအိၣ်",
       "video_studio": ": ဘံၤဒံၤအိၣ်စထူၤဒံၤအိၣ်",
       "whiteboard": ": သ့ၣ်ဘၣ်ဝါ"
-    }
+    },
+    "behavior_lens_practice_btn": "မၤလိဒီးမၤလိာ်သး (တလိၣ်တၢ်ရဲၣ်ကျဲၤဘၣ် · တၢ်အဒိအတဲာ်)"
   },
   "report_writer": {
     "loading": "Loading ပှၤစံၣ်တဲၤ Writer...",
@@ -16058,7 +16146,11 @@
   },
   "pictionary": {
     "open_aria": "အိးထီၣ် တၢ်ဆိကမိၣ် Pictionary",
-    "button": "🎨 Pictionary"
+    "button": "🎨 Pictionary",
+    "ui": {
+      "you_are_drawer": "နမ့ၢ်ပှၤကွဲးတၢ်ဂီၤ",
+      "you_are_guesser": "နမ့ၢ်ပှၤတယာ်ကွၢ်"
+    }
   },
   "visual_support": {
     "teacher_modal_aria": "Visual Support from နၤအ သရၣ်",
@@ -16364,7 +16456,16 @@
     "revert_button": "Revert last Apply",
     "toast_ai_cancelled": "AI edit cancelled; no document changes were applied.",
     "toast_reverted": "Reverted to the state before your last Apply.",
-    "token_scroll_title": "Click to scroll to this token in the diff"
+    "token_scroll_title": "Click to scroll to this token in the diff",
+    "added": "တၢ်ထၢနုာ်လီၤ",
+    "ocr_both_removed": "Tesseract ဒီး Vision ခံခါလၢာ်ထံၣ်ဝဲတၢ်အံၤလၢတၢ်ဂ့ၢ်အခီၣ်ထံးအပူၤ — ဘၣ်တဘၣ်ဟါမၢ်ကွံာ်လၢတၢ်တပာ်သူၣ်ပာ်သးဘၣ်. စံၣ်လီၤဒ်သိးကမၤက့ၤအီၤ.",
+    "ocr_both_restored": "တၢ်မၤက့ၤအီၤလံ. OCR ခံခါလၢာ်ထံၣ်ဝဲတၢ်အံၤ — ဘၣ်တဘၣ်ဟါမၢ်ကွံာ်လၢတၢ်တပာ်သူၣ်ပာ်သးဘၣ်. စံၣ်လီၤဒ်သိးကပာ်တ့ၢ်တၢ်ထုးကွံာ်အီၤ.",
+    "ocr_single_removed": "ထဲဒၣ် {source} ထံၣ်ဝဲတၢ်အံၤ — ဘၣ်တဘၣ်မ့ၢ် OCR အတၢ်ကမၣ်, ဝံသးစူၤသမံသမိးကွၢ်. စံၣ်လီၤဒ်သိးကမၤက့ၤအီၤ.",
+    "ocr_single_restored": "တၢ်မၤက့ၤအီၤလံ. ထဲဒၣ် {source} ထံၣ်ဝဲတၢ်အံၤ — ဘၣ်တဘၣ်မ့ၢ် OCR အတၢ်ကမၣ်. စံၣ်လီၤဒ်သိးကပာ်တ့ၢ်တၢ်ထုးကွံာ်အီၤ.",
+    "removed": "တၢ်ထုးကွံာ်လံ",
+    "removed_click_restore": "တၢ်ထုးကွံာ်လၢတၢ်ဂ့ၢ်အခီၣ်ထံး — စံၣ်လီၤဒ်သိးကမၤက့ၤအီၤ",
+    "restored_click_remove": "တၢ်မၤက့ၤအီၤလံ — စံၣ်လီၤဒ်သိးကပာ်တ့ၢ်တၢ်ထုးကွံာ်အီၤ",
+    "unchanged": "တဆီတလဲဘၣ်"
   },
   "volume_builder": {
     "zoom_out_aria": "ချုံ့ကြည့်ရန်",
@@ -19454,6 +19555,27 @@
       "word_count_goal_progress": "Word-count goal progress",
       "zoom_in": "Zoom in",
       "zoom_out": "Zoom out"
+    },
+    "ui": {
+      "align_left": "ပာ်ဘၣ်လီၢ်ဆူစုစ့ၣ်",
+      "align_right": "ပာ်ဘၣ်လီၢ်ဆူစုထွဲ",
+      "auditing": "တၢ်သမံသမိးကွၢ်အခါ...",
+      "bottom_left": "အဖီလာ်စုစ့ၣ်",
+      "bottom_right": "အဖီလာ်စုထွဲ",
+      "cross_reference_one": "တၢ်ပညိၣ်ထွဲလိာ်သး {count} ခါ",
+      "cross_reference_other": "တၢ်ပညိၣ်ထွဲလိာ်သး {count} ခါ",
+      "event_count_one": "တၢ်မၤအသး {count} ခါ",
+      "event_count_other": "တၢ်မၤအသး {count} ခါ",
+      "font_size_px": "{v1} pixels",
+      "h5p_cloze_reading": "တၢ်ဖးလံာ်မၤပှဲၤတၢ်လီၢ်ဟိ",
+      "h5p_quiz": "တၢ်သံကွၢ်စဲးဖီကဟၣ်",
+      "h5p_study_cards": "ကးဘ့ၣ်တၢ်မၤလိ",
+      "h5p_study_notes": "လံာ်ကွဲးနီၣ်တၢ်မၤလိ",
+      "idle": "အိၣ်ဂၢၢ်အိၣ်ကျၢၤ",
+      "letter_spacing_em": "လံာ်မဲာ်ဖျၢၣ်အကၢ်စၢၤ {v1} em",
+      "line_spacing_value": "လံာ်တကျိၤအထီ {v1} စဲၤ",
+      "running": "လဲၤတၢ်အခါ...",
+      "widow_orphan": "လံာ်တကျိၤအိၣ်တဂၤဧိၤလၢကဘျံးပၤအထး/အဖီလာ်"
     }
   },
   "imagen": {
@@ -20566,7 +20688,8 @@
     "survey_question_count": "{count}/12 တၢ်သံကွၢ်တဖၣ်",
     "survey_question_required": "ထၢနုာ်တၢ်သံကွၢ်အစှၤကတၢၢ်တခါလၢအိၣ်ဒီးလံာ်တချုးတ့ထီၣ်လ့းတက့ၢ်.",
     "survey_range_invalid": "နီၣ်ဂံၢ်တၢ်သံကွၢ်တဖၣ်ကဘၣ်အိၣ်ဒီးအစှၤကတၢၢ်စှၤန့ၢ်မ့တမ့ၢ်ထဲသိးဒီးအအါကတၢၢ်.",
-    "use_copy_active_link": "သူ ကွဲးကူလ့းလၢအမၤတၢ် ဖဲလာ်အံၤဒ်သိးကနီၤလီၤ URL တက့ၢ်."
+    "use_copy_active_link": "သူ ကွဲးကူလ့းလၢအမၤတၢ် ဖဲလာ်အံၤဒ်သိးကနီၤလီၤ URL တက့ၢ်.",
+    "optional_badge": "တၢ်ဃုထၢသ့"
   },
   "agent": {
     "where_found": "Found it — spotlighting “",
@@ -24044,7 +24167,8 @@
     "walkthrough_copilot_desc": "Turn shorthand walkthrough notes into evidence-based coaching feedback you write and approve — every claim cited back to your own notes, with practice scenarios for building the habit. Formative coaching only; never rates anyone.",
     "walkthrough_copilot_title": "Walkthrough Copilot",
     "walkthrough_desc": "Growth-framed classroom visits scored against UDL 3.0 look-fors — feedback cards for teachers, a building heatmap, trends, and inter-rater checks for research use.",
-    "walkthrough_title": "UDL Walkthrough"
+    "walkthrough_title": "UDL Walkthrough",
+    "opens_in_new_tab": "အိးထီၣ်လၢ tab အသီအပူၤ ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "Accessibility preflight is unavailable.",
   "catalog_accessibility_verification_state_is_missing": "Accessibility verification state is missing from verification response.",
@@ -24970,7 +25094,196 @@
     "sub_independent": "ပိာ်ထွဲပတီၢ်ညီညီတဖၣ် ဒ်သိးကဘှီဘၣ်တၢ်ဖး, မၤလိတၢ်ကတိၤဖျၢၣ်, မ့တမ့ၢ် မၤကွၢ်နကစၢ်ဒၣ်ဝဲ.",
     "sub_teacher": "ပိာ်ထွဲတၢ်ကွဲးအလီၢ်လၢအမုာ်တပတီၢ်ဘၣ်တပတီၢ်, ဟံးန့ၢ်တၢ်စုကဝဲၤတခါ, မ့တမ့ၢ် ပျဲ AlloBot ရဲၣ်ကျဲၤတၢ်ဂီၤတၢ်ကျဲၤလၢနဂီၢ်.",
     "switch_full": "လဲလိာ်ဆူတၢ်မၤလီၢ်လၢပှဲၤ",
-    "title": "တၢ်သိၣ်လိတၢ်ဂီၤတၢ်ကျဲၤ"
+    "title": "တၢ်သိၣ်လိတၢ်ဂီၤတၢ်ကျဲၤ",
+    "active_path": "✓ ကျဲၤလၢအဟူးဂဲၤဝဲ",
+    "add": "ပာ်ဖှိၣ်ထီၣ်",
+    "add_to_pack": "+ ပာ်ဖှိၣ်ထီၣ်ဆူတၢ်ကွဲးဖှိၣ်",
+    "article_url_aria": "တၢ်ကွဲးအ URL",
+    "badge_grab_go": "ဟံးန့ၢ်ဒီးသူတဘျီဃီ",
+    "badge_next": "လၢခံတခါ →",
+    "badge_offline_ready": "သူလၢအ့ထၢၣ်နဲးတအိၣ်ဘၣ်သ့",
+    "badge_ready": "✓ အိၣ်ကတဲာ်ကတီၤလံ",
+    "badge_recommended": "ဟ့ၣ်ကူၣ်ဝဲ",
+    "badge_suggested": "တၢ်ဟ့ၣ်ကူၣ်",
+    "bot_dismiss_plan": "ဘိးဘၣ်သ့ၣ်ညါပာ်တ့ၢ်တၢ်ရဲၣ်တၢ်ကျဲၤ",
+    "bot_grade_label": "တီၤ: {grade}",
+    "bot_interest_label": "တၢ်သးစဲ: {interest}",
+    "bot_language_label": "ကျိာ်: {language}",
+    "bot_path_grab": "ပီးလီတခါလၢအချ့",
+    "bot_path_label": "ကျဲ: {path}",
+    "bot_path_lesson": "တၢ်မၤလိလၢအဘျးစဲလိာ်သး",
+    "bot_path_packets": "လံာ်ဘ့ၣ်ကတီၤလၢအ့ထၢၣ်နဲးတအိၣ်ဘၣ်",
+    "bot_plan_heading": "AlloBot တၢ်ဟ့ၣ်ကူၣ်တၢ်ရဲၣ်တၢ်ကျဲၤ — ကွၢ်ကဒါက့ၤဒီးဘှီဘၣ်တချုးမၤအီၤ",
+    "bot_toggle_boxes_hint": "ဃုထၢတလါလၢကပာ်ဃုာ်အီၤ (ဆီၣ်တလါတခါလၢ်လၢ်ဒ်သိးကဘှီဘၣ်တချုးတ့ထီၣ်အီၤ):",
+    "bot_topic_label": "တၢ်ဂ့ၢ်ခိၣ်တီ: {topic}",
+    "box_family_adventure_desc": "ဆီတလဲတၢ်ဂ့ၢ်ခိၣ်တီဆူတၢ်မၤလိတၢ်ပူလၢဃုထၢနကစၢ်ကျဲသ့.",
+    "box_family_adventure_title": "တၢ်ပူလၢအဟူးဂဲၤသကိး",
+    "box_family_glossary_desc": "တၢ်ကတိၤဖျၢၣ်အရ့ဒိၣ်တဖၣ်တၢ်ရှဲပၠးအီၤညီညီ, ဃုာ်ဒီးတၢ်ကျိာ်ထံလၢဟံၣ်ကျိာ်သ့.",
+    "box_family_glossary_title": "တၢ်ကတိၤစရီဒီးတၢ်ဂီၤ",
+    "box_family_quiz_desc": "တၢ်သံကွၢ်နၢ်ပၢၢ်လၢအညီဒ်သိးကတဲသကိးတပူၤဃီ.",
+    "box_family_quiz_title": "တၢ်သမံသမိးချ့",
+    "box_family_simplified_desc": "ဘှီဘၣ်လံာ်ဖးဆူတီၤလၢအညီဃုာ်ဒီးတၢ်ဖးဖျါထီၣ်ကလုၢ်.",
+    "box_family_simplified_title": "လံာ်ဖးလၢအညီ",
+    "box_ind_faq_desc": "တၢ်သံကွၢ်ဒီးတၢ်စံးဆၢအရ့ဒိၣ်တဖၣ်ဃုာ်ဒီးတၢ်သမံသမိးကစၢ်တၢ်နီၣ်တၢ်ခီၣ်.",
+    "box_ind_frames_desc": "တၢ်ကွဲးဒီးတၢ်ဆိကမိၣ်ကဒါက့ၤအတၢ်ဟ့ၣ်ဂံၢ်ဟ့ၣ်ဘါဃုာ်ဒီးကလုၢ်တၢ်ကွဲး.",
+    "box_ind_frames_title": "တၢ်ဟ့ၣ်ဂံၢ်တၢ်မၤလိ",
+    "box_ind_glossary_desc": "တၢ်ကတိၤအရ့ဒိၣ်တဖၣ်ဃုာ်ဒီးအခီပညီဖျါဖျါဒီးတၢ်ကျိာ်ထံ.",
+    "box_ind_glossary_title": "တၢ်ကတိၤဖျၢၣ်အရ့ဒိၣ်",
+    "box_ind_quiz_desc": "မၤကွၢ်နတၢ်နၢ်ပၢၢ်ဃုာ်ဒီးတၢ်ရှဲပၠးတဘျီဃီလၢအဒိးသန့ၤထီၣ်သးလၢလံာ်ဖး.",
+    "box_ind_quiz_title": "တၢ်မၤကွၢ်သမံသမိးကစၢ်",
+    "box_ind_simplified_desc": "တၢ်ကွဲးလၢအဖျါဂ့ၤဘၣ်ဃးဒီးနတီၤဃုာ်ဒီးတၢ်ဖးဖျါကလုၢ်ဒီးပီးလီမၤလိ.",
+    "box_teacher_faq_desc": "ရဲၣ်ကျဲၤတၢ်နၢ်ပၢၢ်ကမၣ်တဖၣ်ဃုာ်ဒီးကၣ်တၢ်သံကွၢ်စံးဆၢလၢဆီၣ်သ့ဒီးတၢ်သမံသမိးကစၢ်.",
+    "box_teacher_faq_title": "တၢ်သံကွၢ်စံးဆၢချ့",
+    "box_teacher_frames_desc": "တၢ်ကတိၤကျိၤအက့ၢ်အဂီၤဒီးတၢ်စံးဆၢတၢ်ဟ့ၣ်ဂံၢ်ဃုာ်ဒီးကလုၢ်တၢ်ကွဲး.",
+    "box_teacher_glossary_desc": "တီၤ ၂ ဒီး တီၤ ၃ တၢ်ကတိၤကၣ်တဖၣ်ဃုာ်ဒီးတၢ်ဂီၤဒီးဟံၣ်ကျိာ်တၢ်မၤစၢၤ.",
+    "box_teacher_glossary_title": "တၢ်ကတိၤဒီးတၢ်ဂီၤ",
+    "box_teacher_plan_desc": "တၢ်သိၣ်လိတၢ်ရဲၣ်တၢ်ကျဲၤလၢအဘၣ်ထွဲဒီး UDL အိၣ်ကတဲာ်ကတီၤလၢသိၣ်လိမ့တမ့ၢ်စဲကျံး.",
+    "box_teacher_plan_title": "တၢ်သိၣ်လိတၢ်ရဲၣ်တၢ်ကျဲၤ",
+    "box_teacher_quiz_desc": "တၢ်သံကွၢ်တၢ်မၤလိ, တၢ်သမံသမိးတၢ်နာ်န့ၢ်သး, ဒီးတၢ်ရှဲပၠးဒိးသန့ၤထီၣ်လၢလံာ်ဖး.",
+    "box_teacher_quiz_title": "သမံသမိးတၢ်နၢ်ပၢၢ်",
+    "box_teacher_simplified_desc": "လံာ်ဖးလၢအဘၣ်တီၤဃုာ်ဒီး karaoke ဖးဖျါကလုၢ်, ဖျၢၣ်ကလုၢ်, ဒီးကျိာ်ခံကျိာ်တၢ်မၤစၢၤ.",
+    "box_teacher_simplified_title": "လံာ်ဖးလၢတၢ်ဘှီဘၣ်",
+    "boxes_ready_progress": "တလါ {built} ခါလၢ {total} ခါအကျါအိၣ်ကတဲာ်ကတီၤလံ — အိးထီၣ်တလါလါအလွဲၢ်တခါလၢ်လၢ်မ့တမ့ၢ်တ့ထီၣ်ခီၣ်ခါလၢခံ.",
+    "build_mode_aria": "တၢ်တ့ထီၣ်အက့ၢ်အဂီၤ",
+    "build_selected": "တ့ထီၣ်တၢ်ဃုထၢ {count} ခါ",
+    "building": "တ့ထီၣ်ဝဲ…",
+    "building_progress": "တ့ထီၣ်ဝဲ ({done}/{total})…",
+    "built_count_label": "တ့ထီၣ်ဝံၤ ({count}):",
+    "cancel": "မၤဟါမၢ်",
+    "change_material": "ဆီတလဲတၢ်မၤလိအပီးအလီ",
+    "choose_file": "ဃုထၢဖၣ်",
+    "clear": "ထူးကွံာ်",
+    "clear_material_confirm": "ထူးကွံာ်တၢ်မၤလိအပီးအလီဧါ?",
+    "connect_ai_settings": "ဘျးစဲ AI လၢတၢ်ရဲၣ်ကျဲၤပူၤ",
+    "create_another_version": "တ့ထီၣ်အက့ၢ်အဂီၤအဂၤတခါ",
+    "create_tool": "တ့ထီၣ် {tool}",
+    "crumb_1": "၁. တၢ်မၤလိအပီးအလီ",
+    "crumb_2": "၂. ဘှီဘၣ်ချ့",
+    "crumb_3": "၃. တ့ထီၣ်တလါတဖၣ်",
+    "crumb_4": "၄. ဟ့ၣ်လီၤ",
+    "deliver_print_pdf_word": "စဲကျံး / PDF / Word",
+    "deliver_student_qr": "ကၠိဖိအလ့ / QR",
+    "deliver_teach_live": "သိၣ်လိတဘျီဃီ",
+    "deliver_translate_pack": "ကျိာ်ထံတၢ်ကွဲးဖှိၣ်",
+    "done": "ဝံၤလံ",
+    "expand_reading_passage": "မၤလဲၢ်ထီၣ်ဆူလံာ်ဖးတၢ်ကွဲး",
+    "format_dialogue": "တၢ်တဲသကိး / လံာ်တၢ်ဂဲၤ",
+    "format_narrative": "တၢ်ပူ / တၢ်စံးတဲ",
+    "format_news": "တၢ်ကစီၣ်လံာ်ကွဲး",
+    "format_poetry": "တၢ်သးဝံၣ်ကဗျာ",
+    "format_standard": "လံာ်ဖးအညီနုၢ်",
+    "grab_ai_hint": "AI တဘျးစဲဒံးဘၣ် — ဘျးစဲပှၤဟ့ၣ် AI ဒ်သိးကတ့ထီၣ်ပီးလီအံၤ, မ့တမ့ၢ်မၤကွၢ်ဂံၢ်တၢ်ချ့ဒီးလံာ်ကတီၤလၢအ့ထၢၣ်နဲးတအိၣ်ဘၣ် (တလိၣ် AI ဘၣ်).",
+    "grab_faq_desc": "ဆီတလဲတၢ်ဂ့ၢ်ခိၣ်တီတခါလၢ်လၢ်ဆူကၣ်တၢ်သံကွၢ်စံးဆၢလၢအဖျါဂ့ၤ, အိၣ်ဒီးကလုၢ်, ဒီးတၢ်သမံသမိးကစၢ်.",
+    "grab_faq_hint": "ပာ်ဃုာ်ဒီး ဒိကနၣ်ခဲလၢာ် karaoke ကလုၢ် ဒီး တၢ်သမံသမိးကစၢ်တၢ်နီၣ်တၢ်ခီၣ်.",
+    "grab_faq_placeholder": "ကွဲးနုာ်တၢ်ဂ့ၢ်ခိၣ်တီမ့တမ့ၢ်တၢ်ဂ့ၢ်ကီလၢကၠိဖိသံကွၢ် (အဒိ, ပဒိၣ်အဒ့သၢဒ့မၤတၢ်ဒ်လဲၣ်)...",
+    "grab_faq_title": "တၢ်သံကွၢ်စံးဆၢချ့ / လံာ်ဟံးစုနဲၣ်ကျဲမၤလိ",
+    "grab_frames_desc": "တ့ထီၣ်တၢ်ကတိၤစးထီၣ်ဒီးတၢ်စံးဆၢအက့ၢ်အဂီၤလၢတၢ်ဟ့ၣ်ဂံၢ်တခါလၢ်လၢ်.",
+    "grab_frames_hint": "ပာ်ဃုာ်ကလုၢ်တၢ်ကွဲးလၢက့ၢ်ဂီၤကိးခါဒဲးအပူၤလၢပှၤမၤလိဖိအဂီၢ်.",
+    "grab_frames_placeholder": "ကွဲးနုာ်တၢ်ကွဲးတၢ်ဟ့ၣ်ဂံၢ်မ့တမ့ၢ်တၢ်တဲသကိးခိၣ်တီ (အဒိ, တဲနၢ်ပၢၢ်မ့ၢ်ဆၣ်ဖိကီၢ်ဖိအကရၢမၤစၢၤဆၣ်ဖိလၢအကဟါမၢ်ဧါ)...",
+    "grab_frames_title": "တၢ်မၤစၢၤတၢ်ကွဲးအက့ၢ်အဂီၤ",
+    "grab_glossary_desc": "စးထီၣ်လၢတၢ်ကတိၤစရီမ့တမ့ၢ်တၢ်ဂ့ၢ်ခိၣ်တီ — တလိၣ်လံာ်ဖးဘၣ်.",
+    "grab_glossary_hint": "တၢ်ဟ့ၣ်ကူၣ်: လၢခံနပာ်ဖှိၣ်ထီၣ်လံာ်ဖးဘှီဘၣ်မ့တမ့ၢ်တၢ်မၤကွၢ်လၢတၢ်ကတိၤတဖၣ်အံၤသ့.",
+    "grab_glossary_placeholder": "ပာ်လီၤနတၢ်ကတိၤစရီမ့တမ့ၢ်တၢ်ဂ့ၢ်ခိၣ်တီ (အဒိ, photosynthesis, chlorophyll, stomata, glucose, oxygen)...",
+    "grab_glossary_title": "တၢ်ကတိၤ / လံာ်ခီပညီ",
+    "grab_math_desc": "နုာ်လီၤတဘျီဃီဆူ CBM တၢ်မၤကွၢ်ဂံၢ်တၢ်လၢအိၣ်ဒီးတၢ်ဆၢကတီၢ်, တၢ်မၤလိဘၣ်လိာ်, မ့တမ့ၢ်တၢ်ဃုကျဲဂံၢ်တၢ်.",
+    "grab_math_hint": "မၤတၢ် 100% လၢအ့ထၢၣ်နဲးတအိၣ်ဘၣ် — တလိၣ် AI ဘၣ်.",
+    "grab_math_title": "ဂံၢ်တၢ်ချ့ & တၢ်ဃုကျဲ",
+    "grab_plan_desc": "ကွဲးကတဲာ်ကတီၤ UDL တၢ်သိၣ်လိတၢ်ရဲၣ်တၢ်ကျဲၤတဘျီဃီလၢတၢ်ဂ့ၢ်ခိၣ်တီမ့တမ့ၢ်တၢ်ဘျၢ.",
+    "grab_plan_hint": "လၢခံတ့ထီၣ်လံာ်ဖးမၤစၢၤ, တၢ်ကတိၤ, ဒီးတၢ်သမံသမိးတဘျီဃီလၢတၢ်ရဲၣ်တၢ်ကျဲၤအံၤ.",
+    "grab_plan_placeholder": "တၢ်ဂ့ၢ်ခိၣ်တီ, တၢ်ပညိၣ်, မ့တမ့ၢ်တၢ်ဘျၢ (အဒိ, တီၤ ၄ ဂံၢ်ဖျၢၣ်ခွဲ — ထိၣ်သတြီၤဂံၢ်ဖျၢၣ်ခွဲ, ၄၅ မံးနံး)...",
+    "grab_plan_title": "တၢ်သိၣ်လိတၢ်ရဲၣ်တၢ်ကျဲၤချ့",
+    "grab_quiz_desc": "တ့ထီၣ်တၢ်သမံသမိးတဘျီဃီလၢတၢ်ဂ့ၢ်ခိၣ်တီမ့တမ့ၢ်တၢ်မၤလိတၢ်ပညိၣ်.",
+    "grab_quiz_hint": "တ့ထီၣ်တၢ်သံကွၢ်တဘျီဃီ; လၢခံနဘျးစဲလံာ်ဖးမ့တမ့ၢ်တၢ်ကတိၤစရီသ့.",
+    "grab_quiz_placeholder": "ကသမံသမိးကၠိဖိလၢတၢ်မနုၤအဂ့ၢ်လဲၣ်? (အဒိ, ပာ်ဖှိၣ်ဂံၢ်ဖျၢၣ်ခွဲလၢအလာ်တဒ်သိးဘၣ် — တီၤ ၅)...",
+    "grab_quiz_title": "တၢ်မၤကွၢ် / တၢ်သမံသမိးချ့",
+    "grade_level": "တီၤအပတီၢ်",
+    "grow_into_lesson": "မၤဒိၣ်ထီၣ်ဆူတၢ်မၤလိဘျးစဲ →",
+    "hide_extra_options": "ပာ်ခူသူၣ်တၢ်ဃုထၢအဂၤ",
+    "hide_text": "ပာ်ခူသူၣ်လံာ်ကွဲး",
+    "import_text": "ဟံးနုာ်လံာ်ကွဲး",
+    "importing": "ဟံးနုာ်ဝဲ…",
+    "include_citations": "ပာ်ဃုာ်တၢ်ဟဲခီၣ်ထံး",
+    "included_in_pack": "✓ ပာ်ဃုာ်လၢတၢ်ကွဲးဖှိၣ်လံ",
+    "interests_placeholder": "အဒိ, ထီၣ်ဘီလီ, Minecraft",
+    "jump_single_tool": "လဲၤဆူပီးလီတခါ →",
+    "length_detailed": "လီၤတံၢ် (~၅၀၀ ဖျၢၣ်)",
+    "length_label": "အထီ",
+    "length_short": "ဖုၣ် (~၁၅၀ ဖျၢၣ်)",
+    "length_standard": "အညီနုၢ် (~၂၅၀ ဖျၢၣ်)",
+    "loaded_sample": "ဟံးနုာ်တၢ်ဒိတၢ်တဲာ်ဝံၤလံ: {topic}.",
+    "min_read": "(~{minutes} မံးနံးဖး)",
+    "mode_full_pack": "တ့ထီၣ်တၢ်ကွဲးဖှိၣ်လၢပှဲၤ",
+    "mode_one_at_a_time": "တခါဘၣ်တခါ",
+    "more_options_optional": "တၢ်ဃုထၢအဂၤ (မ့ၢ်အဲၣ်ဒိး)",
+    "needs_ai": "လိၣ်ဘၣ် AI",
+    "new_version_short": "+ အသီ",
+    "open_fluency_maze": "အိးထီၣ်တၢ်ဃုကျဲချ့",
+    "open_math_fluency": "အိးထီၣ်ဂံၢ်တၢ်ချ့",
+    "open_offline_packets": "အိးထီၣ်လံာ်ကတီၤလၢအ့ထၢၣ်နဲးတအိၣ်ဘၣ်",
+    "open_offline_tools": "အိးထီၣ်ပီးလီလၢအ့ထၢၣ်နဲးတအိၣ်ဘၣ် →",
+    "output_language": "ကျိာ်လၢကထုးထီၣ်",
+    "pack_done": "တ့ထီၣ်တၢ်မၤလိအပီးအလီဘျးစဲ {count} ခါဝံၤလံ!",
+    "pack_failed_summary": "တလါ {count} ခါတဝံၤဘၣ်: {boxes}.",
+    "pack_partial": "တ့ထီၣ်ဝံၤ {done} ခါ; {failed} ခါမၤကွၢ်ကဒါက့ၤလၢအလာ်သ့.",
+    "packet_collect_qr_desc": "ပာ်ဖှိၣ်ကၠိဖိအတၢ်မၤဖၣ်မ့တမ့ၢ်သကဲ QR တၢ်စၢ်ကွၢ်လၢနပီးလီပူၤခူသူၣ်.",
+    "packet_collect_qr_title": "ပာ်ဖှိၣ်တၢ်စၢ်ကွၢ် & သကဲ QR စၢ်ဃာ်",
+    "packet_maker_desc": "အိးထီၣ်ပီးလီတ့ထီၣ်လံာ်ကတီၤလၢအ့ထၢၣ်နဲးတအိၣ်ဘၣ် (တၢ်ကတိၤကလုၢ်, တၢ်ဖးဃုကျဲ, ဖၣ်စိာ်က့ၤဟံၣ်).",
+    "packet_maker_title": "ပီးလီတ့ထီၣ်လံာ်ကတီၤကစၢ် (HTML)",
+    "packet_math_fluency_desc": "တၢ်မၤကွၢ်ဂံၢ်တၢ်အိၣ်ဒီးတၢ်ဆၢကတီၢ်, တၢ်မၤလိဘၣ်လိာ်တအိၣ်တၢ်ဆၢကတီၢ်, ဒီးတၢ်ဃုကျဲချ့လၢမဲာ်သၣ်ပှဲၤ.",
+    "packet_math_fluency_title": "ဂံၢ်တၢ်ချ့ & CBM တၢ်မၤကွၢ်",
+    "packet_word_sounds_desc": "တ့ထီၣ်လံာ်ကတီၤကလုၢ်တၢ်ဖးစိာ်က့ၤဟံၣ်လၢအ့ထၢၣ်နဲးတအိၣ်ဘၣ်ဃုာ်ဒီးကလုၢ်ကွဲးနီၣ်ဃာ်.",
+    "packet_word_sounds_title": "လံာ်ကတီၤတၢ်ကတိၤကလုၢ် / Phonics",
+    "passage_topic_aria": "လံာ်ဖးအခိၣ်တီ",
+    "paste_heading": "ပာ်လီၤမ့တမ့ၢ်တဲကလုၢ်ကွဲးနလံာ်ဖးစးထီၣ် ({count} ဖျၢၣ်)",
+    "paste_placeholder": "ပာ်လီၤနလံာ်ဖး, တၢ်ကွဲး, တၢ်ကွဲးနီၣ်, မ့တမ့ၢ်တဲနုာ်လံာ်ကွဲးဖဲအံၤ...",
+    "preset_full_udl": "UDL တၢ်မၤလိလၢပှဲၤ (5)",
+    "preset_reading_support": "တၢ်မၤစၢၤလံာ်ဖး (3)",
+    "preview_text": "ကွၢ်ဆိလံာ်ကွဲး",
+    "print_share": "စဲကျံး / ဟ့ၣ်ခီ",
+    "quick_presets": "တၢ်ရဲၣ်ကျဲၤဆိချ့:",
+    "rail_add_box": "+ ပာ်ဖှိၣ် {box}",
+    "rail_back": "← တၢ်မၤလိဟီၣ်ခိၣ်ဂီၤ",
+    "rail_connect_ai": "ဘျးစဲ AI",
+    "rail_full_workspace": "တၢ်မၤလီၢ်လၢပှဲၤ",
+    "rail_more": "+ အဂၤ ▾",
+    "rail_nav_aria": "တၢ်မၤလိဟီၣ်ခိၣ်ဂီၤတၢ်နဲၣ်ကျဲ",
+    "reading_file": "ဖးနဖၣ်ဝဲ…",
+    "reading_format": "လံာ်ဖးအက့ၢ်အဂီၤ",
+    "retry_failed": "မၤကွၢ်ကဒါက့ၤလၢတဝံၤဘၣ်",
+    "role_family": "ဟံၣ်ဖိဃီဖိ",
+    "role_independent": "မၤလိကစၢ်",
+    "role_teacher": "ကျဲညီညီ",
+    "seed_ready": "ပီးလီချ့အခီၣ်ထံးအိၣ်ကတဲာ်ကတီၤလံ",
+    "source_paste": "ပာ်လီၤမ့တမ့ၢ်ကွဲးနုာ်",
+    "source_upload": "ထၢထီၣ် PDF / လံာ်",
+    "source_url": "Web URL",
+    "source_write_ai": "ကွဲးဒီး AI",
+    "start_connected_flow": "စးထီၣ်ကျဲဘျးစဲ →",
+    "start_here_prompt": "စးထီၣ်ဖဲအံၤ — ဃုထၢကျဲလၢအဘၣ်လိာ်ဒီးတၢ်လၢနအိၣ်ဒီးခဲအံၤ:",
+    "start_new": "စးထီၣ်အသီ",
+    "status_building_resource": "တ့ထီၣ်နတၢ်မၤလိပီးလီဝဲ…",
+    "status_reading_file": "ဖးနဖၣ်မ့တမ့ၢ်ဝဲးဘ့ၣ်ဝဲ…",
+    "status_writing_passage": "ကွဲးနလံာ်ဖးစးထီၣ်ဝဲ…",
+    "step3_ai_hint": "ဘျးစဲပှၤဟ့ၣ် AI ဒ်သိးကတ့ထီၣ်လံာ်ဖးဘှီဘၣ်, တၢ်ကတိၤ, ဒီးတၢ်သမံသမိး — မ့တမ့ၢ်ကွၢ်လံာ်ကတီၤလၢအ့ထၢၣ်နဲးတအိၣ်ဘၣ် & ဂံၢ်တၢ်ချ့တဘျီဃီတလိၣ် AI ဘၣ်.",
+    "student_interests": "ကၠိဖိအတၢ်သးစဲ",
+    "tone_academic": "ကၠိတၢ်မၤလိ",
+    "tone_engaging": "ထုးန့ၢ်သး",
+    "tone_informative": "ဟ့ၣ်တၢ်ဂ့ၢ်တၢ်ကျိၤ",
+    "tone_label": "ကလုၢ်အက့ၢ်အဂီၤ",
+    "tone_narrative": "တၢ်ပူ / တၢ်စံးတဲ",
+    "try_asking": "မၤကွၢ်သံကွၢ်:",
+    "try_example": "မၤကွၢ်တၢ်အဒိ",
+    "try_sample_label": "မ့တမ့ၢ်မၤကွၢ်တၢ်ဒိတၢ်တဲာ်:",
+    "upload_hint": "ထၢထီၣ် PDF, Word လံာ် (.docx), လံာ်ကွဲးဖၣ်, မ့တမ့ၢ်လံာ်ဘ့ၣ်တၢ်ဂီၤ.",
+    "use_this_material": "သူတၢ်မၤလိအပီးအလီအံၤ →",
+    "view_latest": "ကွၢ်အသီကတၢၢ် ({count})",
+    "view_resource": "ကွၢ်တၢ်မၤလိပီးလီ →",
+    "words_ready": "{count} ဖျၢၣ်အိၣ်ကတဲာ်ကတီၤလံ",
+    "working": "မၤတၢ်ဝဲ…",
+    "write_ai_placeholder": "AI ကကွဲးလံာ်ဖးဘၣ်ဃးတၢ်ဂ့ၢ်ခိၣ်တီမနုၤလဲၣ်? (အဒိ, ကနဲမၤသၣ်ထီၣ်ဖီဒ်လဲၣ်)",
+    "write_passage": "ကွဲးလံာ်ဖး",
+    "writing_passage": "ကွဲးလံာ်ဖးဝဲ…",
+    "yes": "မ့ၢ်"
   },
   "submission_inbox": {
     "student_drawing": "ကၠိဖိအတၢ်ကွဲးဂီၤ",
@@ -24984,5 +25297,42 @@
     "highlights_and_notes": "တၢ်ပာ်ပနီၣ် ဒီးတၢ်ကွဲးနီၣ်တဖၣ် ({count})",
     "drawing_attached": "[ဘျးဃုာ်ကၠိဖိအတၢ်ကွဲးဂီၤလံ]",
     "voice_note_attached": "[ဘျးဃုာ်တၢ်ကွဲးနီၣ်ကလုၢ်လံ]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "လၢတၢ်မၤလီၢ်လၢတၢ်ပာ်ကီၤဃာ် {count} တီၤအပူၤ",
+      "across_saved_workspace_other": "လၢတၢ်မၤလီၢ်လၢတၢ်ပာ်ကီၤဃာ် {count} တီၤအပူၤ",
+      "remediation_count_one": "တၢ်ဘှီဘၣ်က့ၤ {count} ခါ",
+      "remediation_count_other": "တၢ်ဘှီဘၣ်က့ၤ {count} ခါ"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "တၢ်ဂ့ၢ်တၢ်ကျိၤအခီပညီ",
+      "related": "ဘၣ်ထွဲလိာ်သး",
+      "tour_visited": "လဲၤကွၢ်လံ {visited} / {total}"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "ဃုထၢတၢ်ခီၣ်ထံးတခါတချုးဆဲးလဲၤဆူညါဘၣ်.",
+    "filter_options": "ဃုထၢစဲာ်တၢ်ဃုထၢတဖၣ်",
+    "filter_options_ph": "ဃုတၢ်ဃုထၢ…",
+    "invalid_value": "ဝံသးစူၤကွဲးနုာ်တၢ်လုၢ်တၢ်ပှ့ၤလၢအဘၣ်.",
+    "multiline_hint": "Ctrl/Cmd + Enter ဒ်သိးကဆှၢထီၣ်",
+    "select_one_badge": "ဃုထၢတခါ",
+    "selected_badge": "✓ ဃုထၢလံ"
+  },
+  "schoolrewards": {
+    "path_join": "နုာ်လီၤဆူတၢ်ဆါလီၢ်လၢအိၣ်ပာ်",
+    "path_practice": "မၤကွၢ်တၢ်အဒိ",
+    "path_setup": "ရဲၣ်ကျဲၤကၠိတၢ်ဆါလီၢ်"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "AI တၢ်ဟံးစုနဲၣ်ကျဲတအိၣ်ဘၣ်, အဃိ AlloFlow ကတဲာ်ကတီၤပာ်တၢ်စးထီၣ်သၢခါလၢဘှီဘၣ်အီၤသ့.",
+    "applied_and_prefilled": "ပာ်လီၤ {fields} လံ. တၢ်ပာ်ပနီၣ်နီၣ်ဂံၢ်တၢ်ကွဲးပှဲၤပာ်အီၤလၢတၢ်ရဲၣ်ကျဲၤခဲလၢာ်အပူၤလံ.",
+    "code_prefilled": "နီၣ်ဂံၢ် {code} တၢ်ကွဲးပှဲၤပာ်အီၤလၢတၢ်ရဲၣ်ကျဲၤခဲလၢာ်အပူၤလံ — သမံသမိးကွၢ်တချုးသူအီၤဘၣ်.",
+    "draw_failed": "ဃုထၢတၢ်ပာ်ပနီၣ်တန့ၢ်ဘၣ်.",
+    "lookup_failed": "ဃုတၢ်ပာ်ပနီၣ်နီၣ်ဂံၢ်လၢတၢ်န့ၣ်အဂီၢ်တန့ၢ်ဘၣ်.",
+    "no_standards_loaded": "တၢ်ပာ်ပနီၣ်လၢတၢ်ကဃုထၢတအိၣ်ဘၣ်."
   }
 }

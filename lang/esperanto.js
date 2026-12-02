@@ -5747,7 +5747,8 @@
     "end_probe_title": "Ĉu fini la kontrolon frue?",
     "end_probe_message": "Nuna progreso de la kontrolo perdiĝos.",
     "continue_probe": "Daŭrigi kontrolon",
-    "end_probe": "Fini kontrolon"
+    "end_probe": "Fini kontrolon",
+    "app_sound_muted": "Aplikaĵa sono estas silentigita. Malsilentigu sonon por aŭdi registraĵojn."
   },
   "common": {
     "audio_device_voice_no_file": "La aparata voĉo laŭtlegas, sed ne povas esti konservita kiel dosiero. Por elŝuti sonon, elektu nuban aŭ lokan voĉon en la agordoj de la rakontanto.",
@@ -8088,7 +8089,15 @@
     "all_languages": "Ĉiuj lingvoj",
     "filter_by_language_aria": "Filtri rimedojn laŭ lingvo",
     "multilingual": "Plurlingva",
-    "browse_community_catalog": "Komunuma Katalogo"
+    "browse_community_catalog": "Komunuma Katalogo",
+    "rti_csv_downloaded": "CSV elŝutita por RTI-progreskontrolado",
+    "sel_station_removed": "SEL-stacio forigita",
+    "share_preserved_unsupported": "Ĉi tiu pako enhavas konservitajn legofontojn. Komunuma kunhavigo ankoraŭ ne subtenas ilin. Uzu lernantan rimedpakon aŭ dokumenteksporton.",
+    "share_supplemental_no_primary": "Ĉi tiu pako inkluzivas suplementan adaptitan tekston sed neniun destinitan ĉeftekston. Konfirmu, ke legantoj ricevos la ĉeftekston aparte.",
+    "share_unauthorized_primary": "Adaptita teksto estas markita kiel ĉefteksto sen eksplicita anstataŭiga decido de edukisto. Reviziu ĝian rolon antaŭ publikigo.",
+    "share_unspecified_no_primary": "Ĉi tiu pako inkluzivas adaptitan tekston kies instrua rolo ne estas difinita kaj neniun destinitan ĉeftekston. Reviziu la rilaton antaŭ publikigo.",
+    "station_removed": "Stacio forigita",
+    "submit_form_open_failed": "Ne eblis malfermi sendformularon: {error}"
   },
   "input": {
     "empty_student_explore_open": "Malfermi lernilojn",
@@ -10158,7 +10167,10 @@
       "undo": "Malfari bildojn por ĉiuj vortoj",
       "undo_done": "Restarigis {count} bildojn.",
       "undo_partial": "Restarigis {count} bildojn. {kept} ŝanĝiĝis post la aro kaj estis konservitaj."
-    }
+    },
+    "image_size_px": "{px} pikseloj",
+    "worksheet_language": "Lingvo de laborfolio",
+    "worksheet_no_words": "Neniuj vortprovizaj vortoj disponeblas por la laborfolio."
   },
   "text_tools": {
     "click_to_add": "Alklaku por aldoni al glosaro",
@@ -10234,7 +10246,24 @@
     "audio_language_stale": "{count} registraĵoj estis ellasitaj, ĉar ilia konservita lingvo ne plu kongruas kun la kartoj. Refreŝigu la aŭdion por inkluzivi ilin.",
     "audio_language_stale_one": "1 registraĵo estis ellasita, ĉar ĝia konservita lingvo ne plu kongruas kun la karto. Refreŝigu la aŭdion por inkluzivi ĝin.",
     "translation_skipped": "{count} kartoj estis preterlasitaj, ĉar iliaj tradukoj mankas.",
-    "translation_skipped_one": "1 karto estis preterlasita, ĉar ĝia traduko mankas."
+    "translation_skipped_one": "1 karto estis preterlasita, ĉar ĝia traduko mankas.",
+    "black_and_white": "Nigrablanka",
+    "field_context": "En la teksto",
+    "field_definitions": "Difinoj",
+    "field_etymology": "Vortradikoj",
+    "field_example": "Ekzempla frazo",
+    "field_images": "Bildoj",
+    "field_pronunciation": "Prononco kaj vortklaso",
+    "field_translations": "Tradukoj",
+    "show_on_cards": "Montri sur kartoj",
+    "study_filter_all": "Ĉiuj",
+    "study_flip": "Turni",
+    "study_flip_all": "Turni ĉiujn",
+    "study_hide_backs": "Kaŝi dorsojn",
+    "study_known": "Konata",
+    "study_needs_practice": "Bezonas praktikon",
+    "study_shuffle": "Miksi",
+    "study_summary": "{visible} el {total} montritaj · Konataj: {known} · Bezonas praktikon: {practice}"
   },
   "language_selector": {
     "search_placeholder": "Enigu lingvon...",
@@ -10258,7 +10287,8 @@
     "status_translating_part": "Tradukas parton {current} el {total}...",
     "status_resuming": "Rekomencas tradukon ({done}/{total})…",
     "status_no_ai_custom": "Neniu antaŭkonstruita lingvopako por {lang}, kaj AI-tradukado ne estas agordita.",
-    "status_pack_unreachable": "Ne eblis elŝuti la lingvopakon por {lang} nuntempe (reto aŭ lerneja filtrilo blokis la lingvoservilon). Kontrolu vian konekton kaj reprovu."
+    "status_pack_unreachable": "Ne eblis elŝuti la lingvopakon por {lang} nuntempe (reto aŭ lerneja filtrilo blokis la lingvoservilon). Kontrolu vian konekton kaj reprovu.",
+    "ai_translation_note": "Interfaco tradukita de AI; kelkaj ekranoj ankoraŭ estas en la angla."
   },
   "languages": {
     "english": "La angla",
@@ -11757,7 +11787,10 @@
       "toast_regenerate_failed": "Regenerado de la demando malsukcesis."
     },
     "add_reflection": "Aldoni pripenson",
-    "remove_reflection": "Forigi pripenson"
+    "remove_reflection": "Forigi pripenson",
+    "ui": {
+      "explain_highlight": "Klarigu "
+    }
   },
   "outline": {
     "title": "Vida Organizilo",
@@ -12110,7 +12143,8 @@
     "edit_answer": "Redakti respondon",
     "edit_answer_translation": "Redakti tradukon de respondo",
     "edit_question": "Redakti demandon",
-    "edit_question_translation": "Redakti tradukon de demando"
+    "edit_question_translation": "Redakti tradukon de demando",
+    "play_all": "Ludi ĉiujn"
   },
   "analysis": {
     "passage_versions_not_needed": "Ne necesas",
@@ -12813,6 +12847,27 @@
       "word_count_goal_progress": "Word-count goal progress",
       "zoom_in": "Zoom in",
       "zoom_out": "Zoom out"
+    },
+    "ui": {
+      "align_left": "Ĝisrandigi maldekstren",
+      "align_right": "Ĝisrandigi dekstren",
+      "auditing": "Kontrolado...",
+      "bottom_left": "Malsupre maldekstre",
+      "bottom_right": "Malsupre dekstre",
+      "cross_reference_one": "{count} krucreferenco",
+      "cross_reference_other": "{count} krucreferencoj",
+      "event_count_one": "{count} okazaĵo",
+      "event_count_other": "{count} okazaĵoj",
+      "font_size_px": "{v1} pikseloj",
+      "h5p_cloze_reading": "Pleniga legado",
+      "h5p_quiz": "Kvizo",
+      "h5p_study_cards": "Studkartoj",
+      "h5p_study_notes": "Studnotoj",
+      "idle": "senokupa",
+      "letter_spacing_em": "{v1} em literspaco",
+      "line_spacing_value": "{v1}-obla linialto",
+      "running": "Ruliĝas...",
+      "widow_orphan": "Vidvinoj/orfoj"
     }
   },
   "pdf_audit": {
@@ -13883,7 +13938,41 @@
     "return_pill_aria": "Return to remediation results",
     "return_pill_dismiss": "Hide the return to remediation button",
     "return_pill_dismiss_title": "Hide this. Your remediated document stays in Saved work on this device.",
-    "return_pill_title": "Your remediated document is still here, nothing was lost. Click to reopen the accessibility results."
+    "return_pill_title": "Your remediated document is still here, nothing was lost. Click to reopen the accessibility results.",
+    "reader_bar": {
+      "controls_aria": "Legaj regiloj",
+      "font": "Tiparo",
+      "font_dyslexia": "Disleksi-amika",
+      "font_family_aria": "Tipara familio",
+      "font_mono": "Egallarĝa",
+      "font_original": "Originala",
+      "font_sans": "Senserifa",
+      "font_serif": "Serifa",
+      "letter": "Litero",
+      "letter_aria": "Literspaco",
+      "line": "Linio",
+      "line_aria": "Linispaco",
+      "read_aloud": "Laŭtlegi",
+      "reading_ruler": "Leglinio",
+      "reset": "Restarigi",
+      "size": "Grando",
+      "size_aria": "Tekstogrando",
+      "speed": "Rapido",
+      "speed_aria": "Legrapido",
+      "stop": "Haltigi",
+      "theme": "Etoso",
+      "theme_aria": "Legetoso",
+      "theme_blue": "Blua",
+      "theme_dark": "Malhela",
+      "theme_default": "Defaŭlta",
+      "theme_easy_read": "Facila legado",
+      "theme_green": "Verda",
+      "theme_high_contrast": "Alta kontrasto",
+      "theme_rose": "Roza",
+      "theme_sepia": "Sepia",
+      "theme_warm": "Varma",
+      "tools_toggle": "Legiloj"
+    }
   },
   "concept_sort": {
     "explanation_unavailable": "Ne eblis generi klarigon ĝuste nun. Provu denove post momento.",
@@ -14288,7 +14377,13 @@
     "edit_step_latex": "Redakti paŝon (LaTeX)",
     "edit_answer": "Redakti respondon por problemo ${pIdx + 1}",
     "self_grade_review_pending": "Responditaj {answered} el {answerable}. Problemoj atendantaj revizion de la instruisto: {count}. Sendi takson restas malŝaltita, ĝis la revizio de la instruisto finiĝas.",
-    "self_grade_review_pending_all": "Problemoj atendantaj revizion de la instruisto: {count}. Sendi takson restas malŝaltita, ĝis la revizio de la instruisto finiĝas."
+    "self_grade_review_pending_all": "Problemoj atendantaj revizion de la instruisto: {count}. Sendi takson restas malŝaltita, ĝis la revizio de la instruisto finiĝas.",
+    "suggest_add_more_problems": "Aldoni pliajn taskojn",
+    "suggest_add_word_problems": "Aldoni tekstajn taskojn",
+    "suggest_change_theme": "Ŝanĝi temon",
+    "suggest_make_easier": "Fari pli facila",
+    "suggest_make_harder": "Fari pli malfacila",
+    "suggest_simplify_steps": "Simpligi paŝojn"
   },
   "progression": {
     "title": "Instruplana Progresado",
@@ -14504,7 +14599,8 @@
     "mode_manual": "Manual",
     "target_standard_label": "Target Standard",
     "finder_grade_note": "Searching for {grade} standards. Change the Target Level above to search a different grade.",
-    "mode_label": "Elekta reĝimo"
+    "mode_label": "Elekta reĝimo",
+    "toast_added_to_list": "Aldonis {code} al la listo"
   },
   "export_menu": {
     "label": "Elŝuti kiel...",
@@ -15078,7 +15174,12 @@
     "summary_generate": "Generate interview summary",
     "topic_spark_failed": "Tema Fajrero ne povis konektiĝi. Bonvolu provi denove.",
     "topic_spark_mc_tooltip": "Aldoni pretan respondan elekton ({remaining} restas)",
-    "sidebar_mode_label": "Reĝimo de intervjua respondo"
+    "sidebar_mode_label": "Reĝimo de intervjua respondo",
+    "safety_notice_crisis_text": "HOME al 741741",
+    "safety_notice_intro": "Sentema lingvaĵo pri memdamaĝo estis detektita en ĉi tiu peto. Se vi aŭ iu, kiun vi konas, bezonas tujan subtenon, voku aŭ sendu tekstmesaĝon al",
+    "safety_notice_lifeline": "(Helplinio por Memmortigo kaj Krizo), sendu tekstmesaĝon",
+    "safety_notice_or_call": "(Kriza Tekstlinio), aŭ voku",
+    "safety_notice_title": "Avizo pri sekureca subteno:"
   },
   "session": {
     "start": "Instrui vive",
@@ -17439,7 +17540,10 @@
     "move_later_aria": "Move {title} later",
     "reorder_aria": "Reorder {title}",
     "resource_count": "({count} items)",
-    "untitled_resource": "resource"
+    "untitled_resource": "resource",
+    "moved_earlier": " movita pli fruen",
+    "moved_later": " movita pli malfrue",
+    "resource_default": "Rimedo"
   },
   "roster": {
     "title": "Klaslista Klavo",
@@ -18638,7 +18742,11 @@
     "qr_unavailable_build": "The QR generator is not available in this build.",
     "enable_adventure": "Include Adventure in this assignment",
     "enable_adventure_desc": "Off hides the Adventure panel from students. Use this when the lesson has no adventure.",
-    "permissions_paused_hint": "Ĉiuj regiloj de lernanta Aventuro estas ŝlositaj. Viaj individuaj elektoj restas konservitaj se vi malŝlosos poste."
+    "permissions_paused_hint": "Ĉiuj regiloj de lernanta Aventuro estas ŝlositaj. Viaj individuaj elektoj restas konservitaj se vi malŝlosos poste.",
+    "ui": {
+      "principal_evaluation_setup_desc": "Malfermas la agordcentron por taksantoj laŭ tri vojoj: privata laboro sur la aparato, kunhaviga helpilo de Drive administrata de la lernejestro, aŭ la distrikta portalo. La privata vojo estas po-aparata (ĉiu uzanta ĉi tiun aparaton povas malfermi ĝin) kaj ne estas oficiala dungitara registro; konektu vian distriktan portalon por kunhavigataj, aŭtentikigitaj registroj. Nenio estas alŝutata ĝis vi intence uzas distrikte aprobitan kunhavigan vojon.",
+      "school_rewards_desc": "Lerneje posedata rekompenca libro por agnosko de dungitaro, privataj saldaj retmesaĝoj al administrataj lernantaj adresoj, antaŭrigardoj de premioj kaj ŝlosita trimestra elpagado. La pilotprojekto restas aparta de AlloHaven XP kaj povas poste montri al distrikte posedata instalado sen ŝanĝi ĉi tiun lanĉilon."
+    }
   },
   "bot": {
     "mood_idle": "Mi estas Allo! Ĉu vi bezonas helpon?",
@@ -22929,7 +23037,8 @@
       "symbol_studio": ": Simbola Studio",
       "video_studio": ": Videa Studio",
       "whiteboard": ": Blanka Tabulo"
-    }
+    },
+    "behavior_lens_practice_btn": "Lerni & Praktiki (Sen Agordo · Ekzemplaj Datumoj)"
   },
   "report_writer": {
     "loading": "Ŝargado de Report Writer...",
@@ -23095,7 +23204,11 @@
   },
   "pictionary": {
     "open_aria": "Malfermu Concept Pictionary",
-    "button": "🎨 Pictionary"
+    "button": "🎨 Pictionary",
+    "ui": {
+      "you_are_drawer": "Vi estas la desegnanto",
+      "you_are_guesser": "Vi estas la divenanto"
+    }
   },
   "visual_support": {
     "teacher_modal_aria": "Vida subteno de via instruisto",
@@ -23510,7 +23623,16 @@
     "revert_button": "Revert last Apply",
     "toast_ai_cancelled": "AI edit cancelled; no document changes were applied.",
     "toast_reverted": "Reverted to the state before your last Apply.",
-    "token_scroll_title": "Click to scroll to this token in the diff"
+    "token_scroll_title": "Click to scroll to this token in the diff",
+    "added": "aldonita",
+    "ocr_both_removed": "Kaj Tesseract kaj Vision vidis ĉi tion en la fonto — verŝajne forlasita pretervole. Alklaku por restarigi.",
+    "ocr_both_restored": "Restarigita. Ambaŭ OCR-motoroj vidis ĉi tion — verŝajne forlasita pretervole. Alklaku por teni forigita.",
+    "ocr_single_removed": "Nur {source} vidis ĉi tion — povus esti OCR-eraro, bonvolu kontroli. Alklaku por restarigi.",
+    "ocr_single_restored": "Restarigita. Nur {source} vidis ĉi tion — povus esti OCR-eraro. Alklaku por teni forigita.",
+    "removed": "forigita",
+    "removed_click_restore": "Forigita el la fonto — alklaku por restarigi",
+    "restored_click_remove": "Restarigita — alklaku por teni forigita",
+    "unchanged": "senŝanĝa"
   },
   "volume_builder": {
     "zoom_out_aria": "Malzomi",
@@ -27347,7 +27469,8 @@
     "survey_range_invalid": "Numeraj demandoj devas havi Minimumon malpli ol aŭ egalan al Maksimumo.",
     "use_copy_active_link": "Uzu Kopii aktivan ligilon sube por kunhavigi la URL.",
     "showing_assignments_count": "Montrante {shown} el {total} taskoj",
-    "survey_question_count": "{count}/12 demandoj"
+    "survey_question_count": "{count}/12 demandoj",
+    "optional_badge": "nedeviga"
   },
   "agent": {
     "where_found": "Found it — spotlighting “",
@@ -30735,7 +30858,8 @@
     "walkthrough_copilot_desc": "Turn shorthand walkthrough notes into evidence-based coaching feedback you write and approve — every claim cited back to your own notes, with practice scenarios for building the habit. Formative coaching only; never rates anyone.",
     "walkthrough_copilot_title": "Walkthrough Copilot",
     "walkthrough_desc": "Growth-framed classroom visits scored against UDL 3.0 look-fors — feedback cards for teachers, a building heatmap, trends, and inter-rater checks for research use.",
-    "walkthrough_title": "UDL Walkthrough"
+    "walkthrough_title": "UDL Walkthrough",
+    "opens_in_new_tab": "Malfermiĝas en nova langeto ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "Accessibility preflight is unavailable.",
   "catalog_accessibility_verification_state_is_missing": "Accessibility verification state is missing from verification response.",
@@ -32290,7 +32414,196 @@
     "sub_independent": "Sekvu simplajn paŝojn por adapti legaĵon, lerni vortprovizon aŭ testi vin mem.",
     "sub_teacher": "Sekvu ordajn skatolojn paŝon post paŝo, prenu unuopan ilon aŭ lasu AlloBot prepari la mapon por vi.",
     "switch_full": "Ŝalti al Plena Laborspaco",
-    "title": "Leciona Mapo"
+    "title": "Leciona Mapo",
+    "active_path": "✓ Aktiva vojo",
+    "add": "Aldoni",
+    "add_to_pack": "+ Aldoni al pako",
+    "article_url_aria": "Retadreso de artikolo",
+    "badge_grab_go": "Rapide uzebla",
+    "badge_next": "Sekva →",
+    "badge_offline_ready": "Preta senrete",
+    "badge_ready": "✓ Preta",
+    "badge_recommended": "Rekomendata",
+    "badge_suggested": "Proponita",
+    "bot_dismiss_plan": "Fermi proponitan planon",
+    "bot_grade_label": "Klasnivelo: {grade}",
+    "bot_interest_label": "Intereso: {interest}",
+    "bot_language_label": "Lingvo: {language}",
+    "bot_path_grab": "Rapida unuopa ilo",
+    "bot_path_label": "Vojo: {path}",
+    "bot_path_lesson": "Ligita leciono",
+    "bot_path_packets": "Senretaj pakoj",
+    "bot_plan_heading": "Proponita plano de AlloBot — reviziu kaj alĝustigu antaŭ ol ruli",
+    "bot_toggle_boxes_hint": "Elektu skatolojn por inkluzivi (klaku ajnan skatolon por alĝustigi antaŭ kreado):",
+    "bot_topic_label": "Temo: {topic}",
+    "box_family_adventure_desc": "Transformu la temon en lernrakonton kie vi mem elektas la sekvan paŝon.",
+    "box_family_adventure_title": "Interaga rakonto",
+    "box_family_glossary_desc": "Ŝlosilvortoj simple klarigitaj, kun laŭvolaj tradukoj al la hejma lingvo.",
+    "box_family_glossary_title": "Vortlisto kaj bildoj",
+    "box_family_quiz_desc": "Mildaj komprenaj demandoj por kune priparoli.",
+    "box_family_quiz_title": "Rapida kontrolo",
+    "box_family_simplified_desc": "Adaptu la legotekston al komforta nivelo kun laŭtlega subteno.",
+    "box_family_simplified_title": "Pli simpla legado",
+    "box_ind_faq_desc": "Ŝlosilaj demandoj kaj respondoj kun memkontrola memorreĝimo.",
+    "box_ind_frames_desc": "Strukturitaj skribaj kaj pripensaj instigoj kun voĉa diktado.",
+    "box_ind_frames_title": "Studaj instigoj",
+    "box_ind_glossary_desc": "Gravaj terminoj kun klaraj difinoj kaj tradukoj.",
+    "box_ind_glossary_title": "Ŝlosila vortprovizo",
+    "box_ind_quiz_desc": "Testu vian komprenon per tujaj klarigoj bazitaj sur la legoteksto.",
+    "box_ind_quiz_title": "Memkontrola kvizo",
+    "box_ind_simplified_desc": "Pli klara versio adaptita al via nivelo kun laŭtlegado kaj studiloj.",
+    "box_teacher_faq_desc": "Antaŭvidu miskomprenojn per klakeblaj kartoj de demandoj kaj respondoj kaj memkontrola reĝimo.",
+    "box_teacher_faq_title": "Rapida Oftaj Demandoj",
+    "box_teacher_frames_desc": "Frazkadroj kaj strukturitaj respondinstigoj kun voĉa diktado.",
+    "box_teacher_glossary_desc": "Vortprovizaj kartoj de niveloj 2 kaj 3 kun bildoj kaj subteno en la hejma lingvo.",
+    "box_teacher_glossary_title": "Vortprovizo kaj bildoj",
+    "box_teacher_plan_desc": "UDL-kongrua leciona sinsekvo preta por instrui aŭ presi.",
+    "box_teacher_plan_title": "Lecionplano",
+    "box_teacher_quiz_desc": "Formaj demandoj, memfidaj kontroloj kaj klarigoj bazitaj sur la teksto.",
+    "box_teacher_quiz_title": "Kontroli komprenon",
+    "box_teacher_simplified_desc": "Niveligita teksto kun karaokea laŭtlegado, silaboj kaj dulingva subteno.",
+    "box_teacher_simplified_title": "Adaptita legado",
+    "boxes_ready_progress": "{built} el {total} skatoloj pretaj — malfermu ajnan verdan skatolon aŭ kreu vian sekvan paŝon.",
+    "build_mode_aria": "Krea reĝimo",
+    "build_selected": "Krei {count} elektitajn",
+    "building": "Kreante…",
+    "building_progress": "Kreante ({done}/{total})…",
+    "built_count_label": "Kreitaj ({count}):",
+    "cancel": "Nuligi",
+    "change_material": "Ŝanĝi materialon",
+    "choose_file": "Elekti dosieron",
+    "clear": "Viŝi",
+    "clear_material_confirm": "Ĉu viŝi la materialon?",
+    "connect_ai_settings": "Konekti AI en Agordoj",
+    "create_another_version": "Krei alian version",
+    "create_tool": "Krei {tool}",
+    "crumb_1": "1. Materialo",
+    "crumb_2": "2. Rapida agordo",
+    "crumb_3": "3. Krei skatolojn",
+    "crumb_4": "4. Liveri",
+    "deliver_print_pdf_word": "Presi / PDF / Word",
+    "deliver_student_qr": "Lernanta ligilo / QR",
+    "deliver_teach_live": "Instrui vive",
+    "deliver_translate_pack": "Traduki pakon",
+    "done": "Farita",
+    "expand_reading_passage": "Vastigi en legotekston",
+    "format_dialogue": "Dialogo / Scenaro",
+    "format_narrative": "Rakonto / Rakonta",
+    "format_news": "Novaĵartikolo",
+    "format_poetry": "Poemo",
+    "format_standard": "Norma legado",
+    "grab_ai_hint": "AI ankoraŭ ne estas konektita — konektu AI-provizanton por generi ĉi tiun ilon, aŭ provu Matematikan Fluecon kaj Senretajn Pakojn (neniu AI bezonata).",
+    "grab_faq_desc": "Transformu ajnan temon en klarajn, aŭdeblajn kartojn de demandoj kaj respondoj kun memkontrola reĝimo.",
+    "grab_faq_hint": "Inkluzivas karaokean aŭdion por ĉiuj kartoj kaj memkontrolan memorreĝimon.",
+    "grab_faq_placeholder": "Enigu la temon aŭ malfacilan koncepton pri kiu lernantoj demandas (ekz. Kiel funkcias la tri branĉoj de registaro)...",
+    "grab_faq_title": "Rapida FAQ / Studgvidilo",
+    "grab_frames_desc": "Kreu frazkomencojn kaj strukturitajn respondkadrojn el ajna instigo.",
+    "grab_frames_hint": "Inkluzivas voĉan diktadon en ĉiu kadro por lernantoj.",
+    "grab_frames_placeholder": "Enigu la skriban instigon aŭ diskuttemon (ekz. Argumentu ĉu bestoĝardenoj helpas endanĝerigitajn bestojn)...",
+    "grab_frames_title": "Skribaj apogiloj",
+    "grab_glossary_desc": "Komencu per vortlisto aŭ temo — neniu teksto bezonata.",
+    "grab_glossary_hint": "Konsilo: Poste vi povas aldoni Adaptitan Legadon aŭ Kvizon uzante ĝuste ĉi tiujn vortojn.",
+    "grab_glossary_placeholder": "Algluu vian vortliston aŭ temon (ekz. fotosintezo, klorofilo, stomoj, glukozo, oksigeno)...",
+    "grab_glossary_title": "Vortprovizo / Glosaro",
+    "grab_math_desc": "Saltu rekte al tempigitaj CBM-kalkultestoj, precizeca ekzercado aŭ Flueca Labirinto.",
+    "grab_math_hint": "Funkcias 100% senrete — neniu AI bezonata.",
+    "grab_math_title": "Matematika Flueco kaj Labirinto",
+    "grab_plan_desc": "Skizu UDL-lecionplanon rekte el temo aŭ normo.",
+    "grab_plan_hint": "Poste kreu subtenajn legotekstojn, vortprovizon kaj kontrolojn rekte el ĉi tiu plano.",
+    "grab_plan_placeholder": "Temo, celo aŭ normo (ekz. 4-a klaso frakcioj — komparo de referencaj frakcioj, 45 min)...",
+    "grab_plan_title": "Rapida lecionplano",
+    "grab_quiz_desc": "Generu forman kontrolon rekte el temo aŭ lerncelo.",
+    "grab_quiz_hint": "Tuj generas demandojn; poste vi povas ligi legotekston aŭ vortliston.",
+    "grab_quiz_placeholder": "Pri kio lernantoj estu kontrolitaj? (ekz. Adicio de frakcioj kun malsamaj denominatoroj — 5-a klaso)...",
+    "grab_quiz_title": "Rapida kvizo / Kontrolo",
+    "grade_level": "Klasnivelo",
+    "grow_into_lesson": "Vastigi en Ligitan Lecionon →",
+    "hide_extra_options": "Kaŝi kromajn opciojn",
+    "hide_text": "Kaŝi tekston",
+    "import_text": "Importi tekston",
+    "importing": "Importante…",
+    "include_citations": "Inkluzivi citaĵojn",
+    "included_in_pack": "✓ Inkluzivita en pako",
+    "interests_placeholder": "ekz. futbalo, Minecraft",
+    "jump_single_tool": "Salti al unuopa ilo →",
+    "length_detailed": "Detala (~500 vortoj)",
+    "length_label": "Longeco",
+    "length_short": "Mallonga (~150 vortoj)",
+    "length_standard": "Norma (~250 vortoj)",
+    "loaded_sample": "Ekzemplo ŝargita: {topic}.",
+    "min_read": "(~{minutes} min legado)",
+    "mode_full_pack": "Krei plenan pakon",
+    "mode_one_at_a_time": "Unu post la alia",
+    "more_options_optional": "Pliaj opcioj (laŭvole)",
+    "needs_ai": "Bezonas AI",
+    "new_version_short": "+ Nova",
+    "open_fluency_maze": "Malfermi Fluecan Labirinton",
+    "open_math_fluency": "Malfermi Matematikan Fluecon",
+    "open_offline_packets": "Malfermi Senretajn Pakojn",
+    "open_offline_tools": "Malfermi senretajn ilojn →",
+    "output_language": "Eliga lingvo",
+    "pack_done": "Kreitaj {count} ligitaj rimedoj!",
+    "pack_failed_summary": "{count} skatolo(j) ne finiĝis: {boxes}.",
+    "pack_partial": "Kreitaj {done} rimedoj; {failed} povas esti reprovitaj sube.",
+    "packet_collect_qr_desc": "Kolektu laborajn dosierojn de lernantoj aŭ skanu sigelitajn QR-rezultojn private en via aparato.",
+    "packet_collect_qr_title": "Kolekti rezultojn kaj skani sigelitan QR",
+    "packet_maker_desc": "Malfermu la dediĉitan senretan pakkreilon (Vortsonoj, Leglabirinto, hejmaj dosieroj).",
+    "packet_maker_title": "Memstara pakkreilo (HTML)",
+    "packet_math_fluency_desc": "Tempigitaj matematikaj testoj, sentempa precizeca ekzercado kaj Flueca Labirinto en plena vido.",
+    "packet_math_fluency_title": "Matematika Flueco kaj CBM-testoj",
+    "packet_word_sounds_desc": "Kreu senretajn fonetikajn kaj minimalparajn hejmpakojn kun antaŭregistrita aŭdio.",
+    "packet_word_sounds_title": "Vortsonoj / Fonetika pako",
+    "passage_topic_aria": "Temo de la teksto",
+    "paste_heading": "Algluu aŭ diktu vian komencan tekston ({count} vortoj)",
+    "paste_placeholder": "Algluu vian legotekston, artikolon aŭ notojn, aŭ tajpu tekston ĉi tie...",
+    "preset_full_udl": "Plena UDL-leciono (5)",
+    "preset_reading_support": "Legsubteno (3)",
+    "preview_text": "Antaŭrigardi tekston",
+    "print_share": "Presi / Kunhavigi",
+    "quick_presets": "Rapidaj antaŭagordoj:",
+    "rail_add_box": "+ Aldoni {box}",
+    "rail_back": "← Lecionmapo",
+    "rail_connect_ai": "Konekti AI",
+    "rail_full_workspace": "Plena laborspaco",
+    "rail_more": "+ Pli ▾",
+    "rail_nav_aria": "Navigado de Lecionmapo",
+    "reading_file": "Legante vian dosieron…",
+    "reading_format": "Legformato",
+    "retry_failed": "Reprovi malsukcesintajn",
+    "role_family": "Familio",
+    "role_independent": "Memstudo",
+    "role_teacher": "Simpla fluo",
+    "seed_ready": "Bazo de rapida ilo preta",
+    "source_paste": "Alglui aŭ tajpi",
+    "source_upload": "Alŝuti PDF / Dok.",
+    "source_url": "Reta URL",
+    "source_write_ai": "Skribi per AI",
+    "start_connected_flow": "Komenci ligitan fluon →",
+    "start_here_prompt": "Komencu ĉi tie — elektu la vojon kiu kongruas kun tio, kion vi havas nun:",
+    "start_new": "Komenci nove",
+    "status_building_resource": "Kreante vian rimedon…",
+    "status_reading_file": "Legante vian dosieron aŭ retpaĝon…",
+    "status_writing_passage": "Skribante vian komencan tekston…",
+    "step3_ai_hint": "Konektu AI-provizanton por krei adaptitajn legotekstojn, vortprovizon kaj kontrolojn — aŭ esploru Senretajn Pakojn kaj Matematikan Fluecon tuj sen AI.",
+    "student_interests": "Interesoj de lernanto",
+    "tone_academic": "Akademia",
+    "tone_engaging": "Alloga",
+    "tone_informative": "Informa",
+    "tone_label": "Tono",
+    "tone_narrative": "Rakonto / Rakonta",
+    "try_asking": "Provu demandi:",
+    "try_example": "Provi ekzemplon",
+    "try_sample_label": "Aŭ provu specimenon:",
+    "upload_hint": "Alŝutu PDF, Word-dokumenton (.docx), tekstan dosieron aŭ foton de paĝo.",
+    "use_this_material": "Uzi ĉi tiun materialon →",
+    "view_latest": "Vidi plej novan ({count})",
+    "view_resource": "Vidi rimedon →",
+    "words_ready": "{count} vortoj pretaj",
+    "working": "Laborante…",
+    "write_ai_placeholder": "Pri kiu temo AI skribu tekston? (ekz. Kiel abeloj polenas florojn)",
+    "write_passage": "Skribi tekston",
+    "writing_passage": "Skribante tekston…",
+    "yes": "Jes"
   },
   "submission_inbox": {
     "student_drawing": "Desegnaĵo de lernanto",
@@ -32304,5 +32617,42 @@
     "highlights_and_notes": "Emfazoj kaj Notoj ({count})",
     "drawing_attached": "[Desegnaĵo de lernanto kunsendita]",
     "voice_note_attached": "[Voĉnoto kunsendita]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "en {count} konservita laborspaco",
+      "across_saved_workspace_other": "en {count} konservitaj laborspacoj",
+      "remediation_count_one": "{count} riparo",
+      "remediation_count_other": "{count} riparoj"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "kunteksto",
+      "related": "rilata",
+      "tour_visited": "{visited} / {total} vizititaj"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "Elektu fonton antaŭ ol daŭrigi.",
+    "filter_options": "Filtri opciojn",
+    "filter_options_ph": "Trovi opcion…",
+    "invalid_value": "Bonvolu enigi validan valoron.",
+    "multiline_hint": "Ctrl/Cmd + Enter por sendi",
+    "select_one_badge": "Elektu unu",
+    "selected_badge": "✓ Elektita"
+  },
+  "schoolrewards": {
+    "path_join": "Aliĝi al ekzistanta Butiko",
+    "path_practice": "Provi demonstraĵon",
+    "path_setup": "Agordi lernejan Butikon"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "AI-instrukcioj ne disponeblis, do AlloFlow preparis tri redakteblajn ekpunktojn.",
+    "applied_and_prefilled": "Agordis {fields}. La normkodo estas antaŭplenigita en Universalaj Agordoj.",
+    "code_prefilled": "Kodo {code} antaŭplenigita en Universalaj Agordoj — kontrolu ĝin antaŭ uzo.",
+    "draw_failed": "Ne eblis hazarde elekti normon.",
+    "lookup_failed": "Ne eblis trovi normkodon por tio.",
+    "no_standards_loaded": "Neniuj normoj estas ŝargitaj por elekti el ili."
   }
 }

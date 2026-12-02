@@ -46,22 +46,46 @@ html[data-allo-theme="rose"] body{background:#fce4ec!important;color:#880e4f!imp
 html[data-allo-theme="dyslexia"] body{background:#faf8ef!important;color:#1e293b!important}
 @media print{#allo-reader-bar,#allo-reader-ruler{display:none!important}}
 `;
-const _READER_APP_BAR = `
-<div id="allo-reader-bar" lang="en" role="region" aria-label="Reading controls">
-<button type="button" id="allo-reader-toggle" aria-expanded="true" aria-controls="allo-reader-panel">&#9881;&#65039; Reading tools</button>
-<div id="allo-reader-panel">
-<label>Font <select id="allo-rd-font" aria-label="Font family"><option value="">Original</option><option value="system-ui, sans-serif">Sans-serif</option><option value="Georgia, 'Times New Roman', serif">Serif</option><option value="'OpenDyslexic','Comic Sans MS','Trebuchet MS',sans-serif">Dyslexia-friendly</option><option value="ui-monospace,'Courier New',monospace">Monospace</option></select></label>
-<label>Size <input type="range" id="allo-rd-size" min="12" max="28" step="1" aria-label="Text size"></label>
-<label>Line <input type="range" id="allo-rd-line" min="1" max="2.5" step="0.1" aria-label="Line spacing"></label>
-<label>Letter <input type="range" id="allo-rd-letter" min="0" max="0.2" step="0.01" aria-label="Letter spacing"></label>
-<label>Theme <select id="allo-rd-theme" aria-label="Reading theme"><option value="default">Default</option><option value="warm">Warm</option><option value="sepia">Sepia</option><option value="dark">Dark</option><option value="highContrast">High contrast</option><option value="blue">Blue</option><option value="green">Green</option><option value="rose">Rose</option><option value="dyslexia">Easy read</option></select></label>
-<button type="button" id="allo-rd-ruler" aria-pressed="false">Reading ruler</button>
-<span role="group" aria-label="Read aloud"><button type="button" id="allo-rd-play">&#9654; Read aloud</button><button type="button" id="allo-rd-stop">&#9209; Stop</button><label>Speed <input type="range" id="allo-rd-rate" min="0.5" max="1.5" step="0.1" value="1" aria-label="Reading speed"></label></span>
-<button type="button" id="allo-rd-reset">Reset</button>
-</div>
-</div>
-<div id="allo-reader-ruler" aria-hidden="true"></div>
-`;
+function _rdEsc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function _rdT(key, fallback) {
+  try {
+    if (typeof window !== 'undefined' && window.AlloI18n && typeof window.AlloI18n.t === 'function') {
+      const v = window.AlloI18n.t(key);
+      if (v && v !== key) return v;
+    }
+  } catch (_) {}
+  return fallback;
+}
+function _buildReaderAppBar() {
+  let barLang = 'en';
+  try {
+    if (typeof window !== 'undefined' && window.AlloI18n) {
+      const candidate = window.AlloI18n.lang || window.AlloI18n.currentLang || '';
+      if (typeof candidate === 'string' && /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(candidate.trim())) {
+        barLang = candidate.trim();
+      }
+    }
+  } catch (_) {}
+  const tr = (k, fb) => _rdEsc(_rdT(k, fb));
+  return `\n<div id="allo-reader-bar" lang="${_rdEsc(barLang)}" role="region" aria-label="${tr('pdf_audit.reader_bar.controls_aria', 'Reading controls')}">\n` +
+    `<button type="button" id="allo-reader-toggle" aria-expanded="true" aria-controls="allo-reader-panel">&#9881;&#65039; ${tr('pdf_audit.reader_bar.tools_toggle', 'Reading tools')}</button>\n` +
+    `<div id="allo-reader-panel">\n` +
+    `<label>${tr('pdf_audit.reader_bar.font', 'Font')} <select id="allo-rd-font" aria-label="${tr('pdf_audit.reader_bar.font_family_aria', 'Font family')}"><option value="">${tr('pdf_audit.reader_bar.font_original', 'Original')}</option><option value="system-ui, sans-serif">${tr('pdf_audit.reader_bar.font_sans', 'Sans-serif')}</option><option value="Georgia, 'Times New Roman', serif">${tr('pdf_audit.reader_bar.font_serif', 'Serif')}</option><option value="'OpenDyslexic','Comic Sans MS','Trebuchet MS',sans-serif">${tr('pdf_audit.reader_bar.font_dyslexia', 'Dyslexia-friendly')}</option><option value="ui-monospace,'Courier New',monospace">${tr('pdf_audit.reader_bar.font_mono', 'Monospace')}</option></select></label>\n` +
+    `<label>${tr('pdf_audit.reader_bar.size', 'Size')} <input type="range" id="allo-rd-size" min="12" max="28" step="1" aria-label="${tr('pdf_audit.reader_bar.size_aria', 'Text size')}"></label>\n` +
+    `<label>${tr('pdf_audit.reader_bar.line', 'Line')} <input type="range" id="allo-rd-line" min="1" max="2.5" step="0.1" aria-label="${tr('pdf_audit.reader_bar.line_aria', 'Line spacing')}"></label>\n` +
+    `<label>${tr('pdf_audit.reader_bar.letter', 'Letter')} <input type="range" id="allo-rd-letter" min="0" max="0.2" step="0.01" aria-label="${tr('pdf_audit.reader_bar.letter_aria', 'Letter spacing')}"></label>\n` +
+    `<label>${tr('pdf_audit.reader_bar.theme', 'Theme')} <select id="allo-rd-theme" aria-label="${tr('pdf_audit.reader_bar.theme_aria', 'Reading theme')}"><option value="default">${tr('pdf_audit.reader_bar.theme_default', 'Default')}</option><option value="warm">${tr('pdf_audit.reader_bar.theme_warm', 'Warm')}</option><option value="sepia">${tr('pdf_audit.reader_bar.theme_sepia', 'Sepia')}</option><option value="dark">${tr('pdf_audit.reader_bar.theme_dark', 'Dark')}</option><option value="highContrast">${tr('pdf_audit.reader_bar.theme_high_contrast', 'High contrast')}</option><option value="blue">${tr('pdf_audit.reader_bar.theme_blue', 'Blue')}</option><option value="green">${tr('pdf_audit.reader_bar.theme_green', 'Green')}</option><option value="rose">${tr('pdf_audit.reader_bar.theme_rose', 'Rose')}</option><option value="dyslexia">${tr('pdf_audit.reader_bar.theme_easy_read', 'Easy read')}</option></select></label>\n` +
+    `<button type="button" id="allo-rd-ruler" aria-pressed="false">${tr('pdf_audit.reader_bar.reading_ruler', 'Reading ruler')}</button>\n` +
+    `<span role="group" aria-label="${tr('pdf_audit.reader_bar.read_aloud', 'Read aloud')}"><button type="button" id="allo-rd-play">&#9654; ${tr('pdf_audit.reader_bar.read_aloud', 'Read aloud')}</button><button type="button" id="allo-rd-stop">&#9209; ${tr('pdf_audit.reader_bar.stop', 'Stop')}</button><label>${tr('pdf_audit.reader_bar.speed', 'Speed')} <input type="range" id="allo-rd-rate" min="0.5" max="1.5" step="0.1" value="1" aria-label="${tr('pdf_audit.reader_bar.speed_aria', 'Reading speed')}"></label></span>\n` +
+    `<button type="button" id="allo-rd-reset">${tr('pdf_audit.reader_bar.reset', 'Reset')}</button>\n` +
+    `</div>\n</div>\n<div id="allo-reader-ruler" aria-hidden="true"></div>\n`;
+}
 const _READER_APP_JS = `
 (function(){
 var d=document, root=d.documentElement, LS='allo-reader-prefs';
@@ -110,7 +134,7 @@ function _wrapAsReaderApp(html, opts) {
     if (!html || typeof html !== 'string') return html;
     if (html.indexOf('allo-reader-bar') !== -1) return html; // idempotent — never double-wrap
     const styleTag = '<style id="allo-reader-style">' + _READER_APP_CSS + '</style>';
-    const barHtml = _READER_APP_BAR;
+    const barHtml = _buildReaderAppBar();
     const scriptTag = '<script id="allo-reader-script">' + _READER_APP_JS + '<' + '/script>';
     let out = html;
     if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, function () { return styleTag + '</head>'; });

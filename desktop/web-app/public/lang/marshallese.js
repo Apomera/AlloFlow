@@ -1687,7 +1687,8 @@
     "end_probe_title": "Kajjem̧ļo̧k teej eo m̧okta?",
     "end_probe_message": "Wōnm̧aanļo̧k in teej eo kiiō enaaj jako.",
     "continue_probe": "Wōnm̧aanļo̧k ilo teej",
-    "end_probe": "Kajjem̧ļo̧k teej"
+    "end_probe": "Kajjem̧ļo̧k teej",
+    "app_sound_muted": "Em̧ōj kōjakolōk ainikien app in. Kōpeļļo̧k ainikien n̄an ron̄jake rekoot ko."
   },
   "common": {
     "enter_value": "Deḷọñ value",
@@ -3921,7 +3922,15 @@
     "all_languages": "Aolep kajin ko",
     "filter_by_language_aria": "Kāālet kein jipan̄ ko ekkar n̄an kajin",
     "multilingual": "Elōn̄ kajin",
-    "browse_community_catalog": "Laajrak an Jukjukin Pād"
+    "browse_community_catalog": "Laajrak an Jukjukin Pād",
+    "rti_csv_downloaded": "Em̧ōj bōkļo̧k CSV n̄an lale eddōkļo̧k an RTI",
+    "sel_station_removed": "Em̧ōj kōm̧akūt Jikin SEL",
+    "share_preserved_unsupported": "Pāāk in ewōr ie jeje in riit ko rekōjparok. Ajeji ilo jukjukin pād ejjan̄in rie men kein. Kōjerbal juon pāāk in kein jipan̄ n̄an rijikuuļ ak kadiwōjļo̧k peba.",
+    "share_supplemental_no_primary": "Pāāk in ewōr ie juon jeje kōkāāl in kobaik bōtaab ejjeļo̧k jeje m̧oktata em̧ōj kāālet. Kam̧ool bwe ririit ro renaaj bōk jeje m̧oktata eo ilo bar juon wāween.",
+    "share_unauthorized_primary": "Juon jeje kōkāāl em̧ōj kōkaļļeik āinwōt jeje m̧oktata ilo ejjeļo̧k pepe ealikkar jān rūkaki n̄an bōk jikin. Bar etale jerbal eo an m̧okta jān kōjeļāikļo̧k.",
+    "share_unspecified_no_primary": "Pāāk in ewōr ie juon jeje kōkāāl eo ejjan̄in kōmeļeļeik jerbal in katakin eo an im ejjeļo̧k jeje m̧oktata em̧ōj kāālet. Bar etale jem̧jerā eo aer m̧okta jān kōjeļāikļo̧k.",
+    "station_removed": "Em̧ōj kōm̧akūt jikin eo",
+    "submit_form_open_failed": "Eban maron̄ kōpeļļo̧k peba in jilkinļo̧k: {error}"
   },
   "input": {
     "placeholder": "Paste curriculum text here, upload a document or lesson deck, image, audio, or video, or use 'Generate Source Text'...",
@@ -5793,7 +5802,10 @@
       "undo": "Kōro̧o̧lļo̧k pija ko n̄an aolep naan ko",
       "undo_done": "Em̧ōj kōro̧o̧ltok {count} pija ko.",
       "undo_partial": "Em̧ōj kōro̧o̧ltok {count} pija ko. {kept} rar ukok tokālik im kar kōjparoki."
-    }
+    },
+    "image_size_px": "{px} pixel",
+    "worksheet_language": "Kajin eo an peba in jerbal",
+    "worksheet_no_words": "Ejjeļo̧k naan in katak n̄an peba in jerbal in."
   },
   "text_tools": {
     "click_to_add": "Klik ñan kobaik ñan glossary",
@@ -5869,7 +5881,24 @@
     "audio_language_stale": "{count} recordings were left out because their saved language no longer matches the cards. Refresh the audio to include them.",
     "audio_language_stale_one": "1 recording was left out because its saved language no longer matches the card. Refresh the audio to include it.",
     "translation_skipped": "{count} cards were skipped because their translations are missing.",
-    "translation_skipped_one": "1 card was skipped because its translation is missing."
+    "translation_skipped_one": "1 card was skipped because its translation is missing.",
+    "black_and_white": "Kilmeej im Mouj",
+    "field_context": "Ilo jeje eo",
+    "field_definitions": "Meļeļe ko",
+    "field_etymology": "Okran naan ko",
+    "field_example": "Jentōj in waanjon̄ak",
+    "field_images": "Pija ko",
+    "field_pronunciation": "Kōnnaan im kain naan",
+    "field_translations": "Ukook ko",
+    "show_on_cards": "Kwaļo̧k ioon kāāt ko",
+    "study_filter_all": "Aolep",
+    "study_flip": "Ukōt",
+    "study_flip_all": "Ukōt aolep",
+    "study_hide_backs": "Nōōj itulikin",
+    "study_known": "Em̧ōj jeļā",
+    "study_needs_practice": "Aikuj kamminene",
+    "study_shuffle": "Kāreik",
+    "study_summary": "{visible} iaan {total} rej waļo̧k · Em̧ōj jeļā: {known} · Aikuj kamminene: {practice}"
   },
   "language_selector": {
     "search_placeholder": "Deḷọñ kajin...",
@@ -5893,7 +5922,8 @@
     "status_translating_part": "Translating part {current} in {total}...",
     "status_resuming": "Resuming translation ({done}/{total})…",
     "status_no_ai_custom": "Ejjeļo̧k pāāk in kajin em̧ōj kōm̧m̧ane n̄an {lang}, im AI ukok ejjan̄in kōpooje.",
-    "status_pack_unreachable": "Ejab maron̄ download e pāāk in kajin {lang} kiiō (network ak filter an jikuuļ ekar bōbrae server in kajin eo). Lale connection eo am̧ im bar kajjion̄."
+    "status_pack_unreachable": "Ejab maron̄ download e pāāk in kajin {lang} kiiō (network ak filter an jikuuļ ekar bōbrae server in kajin eo). Lale connection eo am̧ im bar kajjion̄.",
+    "ai_translation_note": "AI eaar ukōt tōreen in; jet peij rej pād wōt ilo kajin Pālle."
   },
   "languages": {
     "english": "English",
@@ -7190,6 +7220,9 @@
       "summary": "{answered} of {total} questions answered. {unanswered} unanswered. {flagged} flagged for review.",
       "title": "Review your assessment",
       "unanswered": "Unanswered"
+    },
+    "ui": {
+      "explain_highlight": "Kōmeļeļeik "
     }
   },
   "outline": {
@@ -7543,7 +7576,8 @@
     "edit_answer": "Ukot uwaak",
     "edit_answer_translation": "Ukot uwaak translation",
     "edit_question": "Ukot kajjitōk",
-    "edit_question_translation": "Ukot kajjitōk translation"
+    "edit_question_translation": "Ukot kajjitōk translation",
+    "play_all": "Kōjān̄ aolep"
   },
   "analysis": {
     "title": "Analyze Source Material",
@@ -8969,7 +9003,41 @@
     "return_pill_aria": "Return to remediation results",
     "return_pill_dismiss": "Hide the return to remediation button",
     "return_pill_dismiss_title": "Hide this. Your remediated document stays in Saved work on this device.",
-    "return_pill_title": "Your remediated document is still here, nothing was lost. Click to reopen the accessibility results."
+    "return_pill_title": "Your remediated document is still here, nothing was lost. Click to reopen the accessibility results.",
+    "reader_bar": {
+      "controls_aria": "Kein kōm̧akūt riit",
+      "font": "Jekjek in jeje",
+      "font_dyslexia": "Pidodo ñan dyslexia",
+      "font_family_aria": "Kain jekjek in jeje",
+      "font_mono": "Monospace",
+      "font_original": "Eo m̧okta",
+      "font_sans": "Sans-serif",
+      "font_serif": "Serif",
+      "letter": "Lōta",
+      "letter_aria": "Kōtaan in lōta",
+      "line": "Lain",
+      "line_aria": "Kōtaan in lain",
+      "read_aloud": "Riit eļļaaj",
+      "reading_ruler": "Ruula in riit",
+      "reset": "Bar kōjeik",
+      "size": "Joñan",
+      "size_aria": "Joñan in jeje",
+      "speed": "M̧ōkaj",
+      "speed_aria": "M̧ōkaj in riit",
+      "stop": "Bōjrak",
+      "theme": "Kōla",
+      "theme_aria": "Kōla in riit",
+      "theme_blue": "Būļu",
+      "theme_dark": "Marok",
+      "theme_default": "Eo m̧okta",
+      "theme_easy_read": "Riit pidodo",
+      "theme_green": "Maroro",
+      "theme_high_contrast": "Alikkar eļap",
+      "theme_rose": "Būūrōrō",
+      "theme_sepia": "Sepia",
+      "theme_warm": "Māāņāņ",
+      "tools_toggle": "Kein riit"
+    }
   },
   "concept_sort": {
     "title": "Concept Sort",
@@ -9369,7 +9437,13 @@
     "edit_step_latex": "Ukot step (LaTeX)",
     "edit_answer": "Edit answer for problem ${pIdx + 1}",
     "self_grade_review_pending": "Answered {answered} of {answerable}. Problems waiting for teacher review: {count}. Submit Assessment stays off until teacher review is done.",
-    "self_grade_review_pending_all": "Problems waiting for teacher review: {count}. Submit Assessment stays off until teacher review is done."
+    "self_grade_review_pending_all": "Problems waiting for teacher review: {count}. Submit Assessment stays off until teacher review is done.",
+    "suggest_add_more_problems": "Kobaik ļo̧k kajjitōk ko",
+    "suggest_add_word_problems": "Kobaik kajjitōk in bwebwenato",
+    "suggest_change_theme": "Ukōt unin kōnono",
+    "suggest_make_easier": "Kōm̧m̧an bwe en pidodoļo̧k",
+    "suggest_make_harder": "Kōm̧m̧an bwe en penļo̧k",
+    "suggest_simplify_steps": "Kōpidodoik bun̄tōn ko"
   },
   "progression": {
     "title": "Curriculum Progression",
@@ -9585,7 +9659,8 @@
     "mode_manual": "Manual",
     "target_standard_label": "Target Standard",
     "finder_grade_note": "Searching for {grade} standards. Change the Target Level above to search a different grade.",
-    "mode_label": "Wāween kāālet"
+    "mode_label": "Wāween kāālet",
+    "toast_added_to_list": "Em̧ōj kobaik {code} n̄an laajrak eo"
   },
   "export_menu": {
     "label": "Daunloot Āinwōt...",
@@ -10135,7 +10210,12 @@
     "summary_generate": "Generate interview summary",
     "topic_spark_failed": "Topic Spark could not connect. Please try again.",
     "topic_spark_mc_tooltip": "Add a ready-to-use response choice ({remaining} remaining)",
-    "sidebar_mode_label": "Wāween uwaak ilo kajjitōk"
+    "sidebar_mode_label": "Wāween uwaak ilo kajjitōk",
+    "safety_notice_crisis_text": "HOME n̄an 741741",
+    "safety_notice_intro": "Em̧ōj loe naan ko rej kōnono kōn kōm̧m̧an jorrāān n̄an make ilo kajjitōk in. Eļan̄n̄e kwe ak juon eo kwojeļā ej aikuj jipan̄ ilo iien in wōt, call ak jilkinļo̧k text n̄an",
+    "safety_notice_lifeline": "(Lain in Jipan̄ n̄an Bōbrae Kōm̧m̧an Jorrāān im Iien Epen), jilkinļo̧k text",
+    "safety_notice_or_call": "(Lain in Text n̄an Iien Epen), ak call",
+    "safety_notice_title": "Kōjeļā kōn jipan̄ in kōjparok:"
   },
   "session": {
     "start": "Katakin Ilo Iien Wōt",
@@ -12037,7 +12117,10 @@
     "move_later_aria": "Move {title} later",
     "reorder_aria": "Reorder {title}",
     "resource_count": "({count} items)",
-    "untitled_resource": "resource"
+    "untitled_resource": "resource",
+    "moved_earlier": " em̧ōj kōm̧akūt m̧oktata",
+    "moved_later": " em̧ōj kōm̧akūt tokālik",
+    "resource_default": "Kein jipan̄ in katak"
   },
   "roster": {
     "title": "kilaaj Roster Key",
@@ -13163,7 +13246,11 @@
     "qr_unavailable_build": "The QR generator is not available in this build.",
     "enable_adventure": "Include Adventure in this assignment",
     "enable_adventure_desc": "Off hides the Adventure panel from students. Use this when the lesson has no adventure.",
-    "permissions_paused_hint": "Aolep kein kajim̧we an Adventure an ri-jikuuļ rej kilōk. Kāālet ko am̧ make renaaj pād wōt n̄e kwōj kōpeļļo̧k tokālik."
+    "permissions_paused_hint": "Aolep kein kajim̧we an Adventure an ri-jikuuļ rej kilōk. Kāālet ko am̧ make renaaj pād wōt n̄e kwōj kōpeļļo̧k tokālik.",
+    "ui": {
+      "principal_evaluation_setup_desc": "Ej kōpeļļo̧k jikin kōpooj eo an rietale n̄an jilu iaļ: jerbal ittino ioon kein jerbal in, rijipan̄ in ajeji ilo Drive eo prinsipaļ ej lale, ak wepjaet eo an district. Iaļ eo ittino ej n̄an kein jerbal in wōt (jabdewōt eo ej kōjerbal kein jerbal in emaron̄ kōpeļļo̧ke) im ejjab rekoot em̧ool an rijerbal; kobaik wepjaet eo an district eo am̧ n̄an rekoot ko rej ajeji im kam̧ooli. Ejjeļo̧k jabdewōt enaaj wanlōn̄ļo̧k m̧ae iien kwōj kāālet n̄an kōjerbal juon iaļ in ajeji eo district eaar kōmālim.",
+      "school_rewards_desc": "Juon book in jinōkjeej eo an jikuuļ n̄an kile jerbal an rijerbal, email ittino kōn jon̄an poin ko n̄an email ko an rijikuuļ ko rej lali, lale jinōkjeej ko m̧okta, im kiilōk iien wia ilo jem̧ļo̧kin jilu allōn̄. Kōm̧m̧an mālijjon̄ in ej make iaan jān AlloHaven XP im tokālik emaron̄ kōjotaik n̄an kein jerbal eo an district ilo jab ukōt kein kōpeļļo̧k in."
+    }
   },
   "bot": {
     "mood_idle": "I'm Allo! Need jipañ?",
@@ -15878,7 +15965,8 @@
       "symbol_studio": ": Jikin Kōkōḷḷe",
       "video_studio": ": Jikin Pija Eṃṃakūt",
       "whiteboard": ": Boot Mouj"
-    }
+    },
+    "behavior_lens_practice_btn": "Katik im Kamminene (Ejjeļo̧k Kōpooj · Meļeļe in Waanjon̄ak)"
   },
   "report_writer": {
     "loading": "Loading Report Writer...",
@@ -16040,7 +16128,11 @@
   },
   "pictionary": {
     "open_aria": "Kapeḷḷọk Concept Pictionary",
-    "button": "🎨 Pictionary"
+    "button": "🎨 Pictionary",
+    "ui": {
+      "you_are_drawer": "Kwe eo ej jin̄n̄a",
+      "you_are_guesser": "Kwe eo ej antoone"
+    }
   },
   "visual_support": {
     "teacher_modal_aria": "Visual Support from eo am rūkaki",
@@ -16346,7 +16438,16 @@
     "revert_button": "Revert last Apply",
     "toast_ai_cancelled": "AI edit cancelled; no document changes were applied.",
     "toast_reverted": "Reverted to the state before your last Apply.",
-    "token_scroll_title": "Click to scroll to this token in the diff"
+    "token_scroll_title": "Click to scroll to this token in the diff",
+    "added": "em̧ōj kobaik",
+    "ocr_both_removed": "Tesseract im Vision jim̧or raar loe men in ilo jeje m̧oktata — emaron̄ kar jako ilo jab kōņaan. Jibed n̄an bar kōjeplaaktok.",
+    "ocr_both_restored": "Em̧ōj bar kōjeplaaktok. Jim̧or kein OCR raar loe men in — emaron̄ kar jako ilo jab kōņaan. Jibed n̄an kōm̧m̧an bwe en jako wōt.",
+    "ocr_single_removed": "{source} wōt eaar loe men in — emaron̄ bōd in OCR, jouj im lale. Jibed n̄an bar kōjeplaaktok.",
+    "ocr_single_restored": "Em̧ōj bar kōjeplaaktok. {source} wōt eaar loe men in — emaron̄ bōd in OCR. Jibed n̄an kōm̧m̧an bwe en jako wōt.",
+    "removed": "em̧ōj kōm̧akūt",
+    "removed_click_restore": "Em̧ōj kōm̧akūt jān jeje m̧oktata — jibed n̄an bar kōjeplaaktok",
+    "restored_click_remove": "Em̧ōj bar kōjeplaaktok — jibed n̄an kōm̧m̧an bwe en jako wōt",
+    "unchanged": "ejab oktak"
   },
   "volume_builder": {
     "zoom_out_aria": "Kadikḷọk",
@@ -19529,6 +19630,27 @@
       "word_count_goal_progress": "Word-count goal progress",
       "zoom_in": "Zoom in",
       "zoom_out": "Zoom out"
+    },
+    "ui": {
+      "align_left": "Kōkōm̧anm̧an ituanmiin̄",
+      "align_right": "Kōkōm̧anm̧an ituanbwijmaron̄",
+      "auditing": "Ej etale...",
+      "bottom_left": "Ilal ituanmiin̄",
+      "bottom_right": "Ilal ituanbwijmaron̄",
+      "cross_reference_one": "{count} kōkōļļe in kōjotaik",
+      "cross_reference_other": "{count} kōkōļļe in kōjotaik ko",
+      "event_count_one": "{count} m̧akūtkūt",
+      "event_count_other": "{count} m̧akūtkūt ko",
+      "font_size_px": "{v1} pixel",
+      "h5p_cloze_reading": "Riit im kanne jikin ko rejjab obrak",
+      "h5p_quiz": "Kajjitōk in mālijjon̄",
+      "h5p_study_cards": "Kāāt in katak",
+      "h5p_study_notes": "Jeje in katak",
+      "idle": "ej kōttar",
+      "letter_spacing_em": "kōtaan ļeta {v1} em",
+      "line_spacing_value": "{v1} alen utiej in lain",
+      "running": "Ej jerbal...",
+      "widow_orphan": "Lain make iaan ilōn̄/ilal in peij"
     }
   },
   "imagen": {
@@ -20641,7 +20763,8 @@
     "survey_question_count": "{count}/12 kajjitōk ko",
     "survey_question_required": "Kobaik dik tata juon kajjitōk ippān jeje mọkta jān kōṃṃan juon link.",
     "survey_range_invalid": "Kajjitōk in nōṃba ko ej aikuj wōr Min edikḷọk jān ak jon̄an wōt Max.",
-    "use_copy_active_link": "Kōjerbal Kaape link eo ej jerbal iḷaḷ ñan jilkinḷọk URL eo."
+    "use_copy_active_link": "Kōjerbal Kaape link eo ej jerbal iḷaḷ ñan jilkinḷọk URL eo.",
+    "optional_badge": "kāālet wōt"
   },
   "agent": {
     "where_found": "Found it — spotlighting “",
@@ -24024,7 +24147,8 @@
     "walkthrough_copilot_desc": "Turn shorthand walkthrough notes into evidence-based coaching feedback you write and approve — every claim cited back to your own notes, with practice scenarios for building the habit. Formative coaching only; never rates anyone.",
     "walkthrough_copilot_title": "Walkthrough Copilot",
     "walkthrough_desc": "Growth-framed classroom visits scored against UDL 3.0 look-fors — feedback cards for teachers, a building heatmap, trends, and inter-rater checks for research use.",
-    "walkthrough_title": "UDL Walkthrough"
+    "walkthrough_title": "UDL Walkthrough",
+    "opens_in_new_tab": "Enaaj peļļo̧k ilo juon tab ekāāl ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "Accessibility preflight is unavailable.",
   "catalog_accessibility_verification_state_is_missing": "Accessibility verification state is missing from verification response.",
@@ -24950,7 +25074,196 @@
     "sub_independent": "Ļoor bun̄tōn ko repidodo n̄an kōjeikik juon riit, katak naan, ak teej eok make.",
     "sub_teacher": "Ļoor bo̧o̧k ko rekarōk bun̄tōn-ilo-bun̄tōn, bōk juon kein jerbal, ak kōtļo̧k bwe AlloBot en kōpooje māp eo n̄an eok.",
     "switch_full": "Ukōt n̄an Jikin Jerbal Aolep",
-    "title": "Māp in Katak"
+    "title": "Māp in Katak",
+    "active_path": "✓ Iaļ eo ej jerbal",
+    "add": "Kobaik",
+    "add_to_pack": "+ Kobaik ñan pāāk",
+    "article_url_aria": "URL eo an bwebwenato",
+    "badge_grab_go": "Bōk im Kōjerbal",
+    "badge_next": "Eo tok juon →",
+    "badge_offline_ready": "Pojak ilo ejjeļo̧k internet",
+    "badge_ready": "✓ Pojak",
+    "badge_recommended": "Kōmālimi",
+    "badge_suggested": "Jisōm",
+    "bot_dismiss_plan": "Kōm̧akūt pepe eo em̧ōj jisōm",
+    "bot_grade_label": "Kūļaaaj: {grade}",
+    "bot_interest_label": "M̧ōņōņō: {interest}",
+    "bot_language_label": "Kajin: {language}",
+    "bot_path_grab": "Juon Kein Jerbal Em̧ōkaj",
+    "bot_path_label": "Iaļ: {path}",
+    "bot_path_lesson": "Katin Katak Ekobaik",
+    "bot_path_packets": "Pāāk Ko Ejjeļo̧k Internet",
+    "bot_plan_heading": "Pepe eo AlloBot ej jisōm — Lale im kōm̧m̧an oktak m̧okta jān kōjerbale",
+    "bot_toggle_boxes_hint": "Kāālet bo̧o̧k ko kwoj kōņaan kobaik (jiņe jabdewōt bo̧o̧k ñan kōm̧m̧an oktak m̧okta jān kōm̧m̧ane):",
+    "bot_topic_label": "Unin Kōnono: {topic}",
+    "box_family_adventure_desc": "Ukōt unin kōnono eo ñan juon bwebwenato in katak me kwomaroñ kāālet iaļ eo am̧ make.",
+    "box_family_adventure_title": "Bwebwenato in Kōm̧akūt",
+    "box_family_glossary_desc": "Naan ko raorōk rej kōmeļeļeik ilo pidodo, ippān ukok ilo kajin in m̧weo eļaññe kokōņaan.",
+    "box_family_glossary_title": "Laajrak in Naan & Pija",
+    "box_family_quiz_desc": "Kajjitōk ko rem̧m̧an im pidodo ñan bwebwenato ippān doon.",
+    "box_family_quiz_title": "Lale Em̧ōkaj",
+    "box_family_simplified_desc": "Kōm̧m̧an bwe riit eo en pidodo ilo jōkāān eo em̧m̧an ippān jipañ in riit eļļaaj.",
+    "box_family_simplified_title": "Riit Epidodoļo̧k",
+    "box_ind_faq_desc": "Kajjitōk im uwaak ko raorōk ippān wāween lale kakeememej make.",
+    "box_ind_frames_desc": "Kōļmenļo̧kjeņ in jeje im ļōmņak ko rekarōk ippān jeje kōn ainikien.",
+    "box_ind_frames_title": "Kein Jipañ Katak",
+    "box_ind_glossary_desc": "Naan ko raorōk ippān meļeļe ko realikkar im ukok ko.",
+    "box_ind_glossary_title": "Naan Ko Raorōk",
+    "box_ind_quiz_desc": "Mālijjoñ am̧ meļeļe ippān kōmeļeļe ko rem̧ōkaj rej pedped ioon riit eo.",
+    "box_ind_quiz_title": "Mālijjoñ Lale Make",
+    "box_ind_simplified_desc": "Jeje eo ealikkarļo̧k ekkar ñan jōkāān eo am̧ ippān riit eļļaaj & kein katak.",
+    "box_teacher_faq_desc": "Kōppojak ñan meļeļe bōd ko kōn kaat in kajjitōk-uwaak im wāween lale make.",
+    "box_teacher_faq_title": "Kajjitōk-Uwaak Em̧ōkaj",
+    "box_teacher_frames_desc": "Jekjek in jentōj im kein jipañ uwaak ko rekarōk ippān jeje kōn ainikien.",
+    "box_teacher_glossary_desc": "Kaat in naan ko an Jōkāān 2 & 3 ippān pija im jipañ in kajin in m̧weo.",
+    "box_teacher_glossary_title": "Naan & Pija",
+    "box_teacher_plan_desc": "Laajrak in katak ekkar ñan UDL em̧ōj pojak ñan katakin ak būriin.",
+    "box_teacher_plan_title": "Pepe in Katak",
+    "box_teacher_quiz_desc": "Kajjitōk in katak, lale lōke, im kōmeļeļe ko rej pedped ioon riit eo.",
+    "box_teacher_quiz_title": "Lale Meļeļe",
+    "box_teacher_simplified_desc": "Jeje eo ekkar ñan jōkāān ippān riit karaoke eļļaaj, m̧ōttan naan, im jipañ in kajin ruo.",
+    "box_teacher_simplified_title": "Riit Ekōm̧m̧an Oktak",
+    "boxes_ready_progress": "{built} iaan {total} bo̧o̧k repo̧jak — kōpeļļo̧k jabdewōt bo̧o̧k maroro ak kōm̧m̧an bun̄tōn eo tok juon.",
+    "build_mode_aria": "Wāween kōm̧m̧an",
+    "build_selected": "Kōm̧m̧an {count} Em̧ōj Kāālet",
+    "building": "Ej kōm̧m̧an…",
+    "building_progress": "Ej kōm̧m̧an ({done}/{total})…",
+    "built_count_label": "Em̧ōj kōm̧m̧an ({count}):",
+    "cancel": "Kajubōjrak",
+    "change_material": "Ukōt kein katak",
+    "choose_file": "Kāālet paiļ",
+    "clear": "Kōm̧akūt",
+    "clear_material_confirm": "Kōm̧akūt kein katak eo ke?",
+    "connect_ai_settings": "Kobaik AI ilo Kōjāān Ko",
+    "create_another_version": "Kōm̧m̧an bar juon kōjāān",
+    "create_tool": "Kōm̧m̧an {tool}",
+    "crumb_1": "1. Kein Katak",
+    "crumb_2": "2. Kōm̧m̧an Oktak Em̧ōkaj",
+    "crumb_3": "3. Kōm̧m̧an Bo̧o̧k",
+    "crumb_4": "4. Liļo̧k",
+    "deliver_print_pdf_word": "Būriin / PDF / Word",
+    "deliver_student_qr": "Link an Rikatak / QR",
+    "deliver_teach_live": "Katakin Kiiō",
+    "deliver_translate_pack": "Ukōt Pāāk",
+    "done": "Dedeļo̧k",
+    "expand_reading_passage": "Kōļapļo̧k ñan bwebwenato in riit",
+    "format_dialogue": "Kōnono / Jeje in Ikkuure",
+    "format_narrative": "Bwebwenato",
+    "format_news": "Bwebwenato in Nuuj",
+    "format_poetry": "Al / Poom",
+    "format_standard": "Riit Eo Em̧m̧an",
+    "grab_ai_hint": "AI ejjañin koba — kobaik juon riley AI ñan kōm̧m̧an kein jerbal in, ak mālijjoñ Māāt Em̧ōkaj & Pāāk Ko Ejjeļo̧k Internet (ejjeļo̧k aikuj AI).",
+    "grab_faq_desc": "Ukōt jabdewōt unin kōnono ñan kaat in kajjitōk-uwaak ealikkar, eor ainikien, im wāween lale make.",
+    "grab_faq_hint": "Ekoba ainikien karaoke Kōjañ Aolep im wāween kakeememej Lale Make.",
+    "grab_faq_placeholder": "Je unin kōnono ak meļeļe epen rikatak ro rej kajjitōk kake (wāween, Ewi wāween jilu m̧ōttan kien ej jerbal)...",
+    "grab_faq_title": "Kajjitōk-Uwaak Em̧ōkaj / Bok in Katak",
+    "grab_frames_desc": "Kōm̧m̧an jinoin jentōj im jekjek in uwaak ko jān jabdewōt kajjitōk.",
+    "grab_frames_hint": "Ekoba jeje kōn ainikien ilo kajjojo jekjek ñan rikatak ro.",
+    "grab_frames_placeholder": "Je unin jeje ak bwebwenato (wāween, Kōmeļeļeik eļaññe jikin menninmour ko rej jipañ menninmour ko reban jako)...",
+    "grab_frames_title": "Kein Jipañ Jeje",
+    "grab_glossary_desc": "Jino jān juon laajrak in naan ak unin kōnono — ejjeļo̧k aikuj jeje in riit.",
+    "grab_glossary_hint": "Kōmeļeļe: Kwomaroñ kobaik Riit Ekōm̧m̧an Oktak ak Mālijjoñ kōn naan kein tokālik.",
+    "grab_glossary_placeholder": "Kōbbaak am̧ laajrak in naan ak unin kōnono (wāween, photosynthesis, chlorophyll, stomata, glucose, oxygen)...",
+    "grab_glossary_title": "Naan / Tikjinere",
+    "grab_math_desc": "Kālo̧k m̧ōkaj ñan mālijjoñ CBM eor iien, kamminene jim̧we, ak Iaļ Epen in Māāt.",
+    "grab_math_hint": "Ej jerbal 100% ilo ejjeļo̧k internet — ejjeļo̧k aikuj AI.",
+    "grab_math_title": "Māāt Em̧ōkaj & Iaļ Epen",
+    "grab_plan_desc": "Je juon laajrak in katak UDL m̧ōkaj jān juon unin kōnono ak jon̄ok.",
+    "grab_plan_hint": "Kōm̧m̧an riit jipañ, naan, im mālijjoñ ko jān pepe in tokālik.",
+    "grab_plan_placeholder": "Unin kōnono, kōttōpar, ak jon̄ok (wāween, Kūļaaaj 4 bōrāākjōn — keidi bōrāākjōn ko, 45 minit)...",
+    "grab_plan_title": "Pepe in Katak Em̧ōkaj",
+    "grab_quiz_desc": "Kōm̧m̧an juon mālijjoñ in katak m̧ōkaj jān unin kōnono ak kōttōpar in katak.",
+    "grab_quiz_hint": "Ej kōm̧m̧an kajjitōk m̧ōkaj; kwomaroñ kobaik riit ak laajrak in naan tokālik.",
+    "grab_quiz_placeholder": "Ta eo rikatak ro rej aikuj mālijjoñ kake? (wāween, Kobaik bōrāākjōn ko reoktak iumin — kūļaaaj 5)...",
+    "grab_quiz_title": "Mālijjoñ / Lale Em̧ōkaj",
+    "grade_level": "Jōkāān in kūļaaaj",
+    "grow_into_lesson": "Kōļapļo̧k ñan Katin Katak Ekobaik →",
+    "hide_extra_options": "Nōōj kāālet ko jet",
+    "hide_text": "Nōōj jeje",
+    "import_text": "Bōktok jeje",
+    "importing": "Ej bōktok…",
+    "include_citations": "Kobaik jikin bōk meļeļe",
+    "included_in_pack": "✓ Ekoba ilo pāāk",
+    "interests_placeholder": "wāween, iukkure bo̧o̧ļ, Minecraft",
+    "jump_single_tool": "Etal ñan juon kein jerbal →",
+    "length_detailed": "Aetok (~500 naan)",
+    "length_label": "Aetok",
+    "length_short": "Kadu (~150 naan)",
+    "length_standard": "Em̧m̧an (~250 naan)",
+    "loaded_sample": "Em̧ōj bōktok waanjon̄ok: {topic}.",
+    "min_read": "(~{minutes} minit riit)",
+    "mode_full_pack": "Kōm̧m̧an Aolepān Pāāk",
+    "mode_one_at_a_time": "Juon ilo juon iien",
+    "more_options_optional": "Bar kāālet ko jet (ekkar ñan kōņaan)",
+    "needs_ai": "Aikuj AI",
+    "new_version_short": "+ Ekāāl",
+    "open_fluency_maze": "Kōpeļļo̧k Iaļ Epen in M̧ōkaj",
+    "open_math_fluency": "Kōpeļļo̧k Māāt Em̧ōkaj",
+    "open_offline_packets": "Kōpeļļo̧k Pāāk Ko Ejjeļo̧k Internet",
+    "open_offline_tools": "Kōpeļļo̧k kein jerbal ejjeļo̧k internet →",
+    "output_language": "Kajin eo ej diwōjtok",
+    "pack_done": "Em̧ōj kōm̧m̧an {count} kein katak ko rekobaik!",
+    "pack_failed_summary": "{count} bo̧o̧k rar jab dedeļo̧k: {boxes}.",
+    "pack_partial": "Em̧ōj kōm̧m̧an {done} kein katak; {failed} emaroñ bar kajjioñ ilaļ.",
+    "packet_collect_qr_desc": "Kobaik paiļ in jerbal an rikatak ak lale tōprak in QR ko em̧ōj kii ilo m̧aanjāppopo ioon kein jerbal eo am̧.",
+    "packet_collect_qr_title": "Kukūt Tōprak & Lale QR Ekii",
+    "packet_maker_desc": "Kōpeļļo̧k kein kōm̧m̧an pāāk ejjeļo̧k internet (Ainikien Naan, Iaļ Epen in Riit, paiļ ñan bōkļo̧k ñan m̧weo).",
+    "packet_maker_title": "Kein Kōm̧m̧an Pāāk Make (HTML)",
+    "packet_math_fluency_desc": "Mālijjoñ māāt eor iien, kamminene jim̧we ejjeļo̧k iien, im Iaļ Epen in M̧ōkaj ilo aolepān pijain.",
+    "packet_math_fluency_title": "Māāt Em̧ōkaj & Mālijjoñ CBM",
+    "packet_word_sounds_desc": "Kōm̧m̧an pāāk in ainikien naan ñan bōkļo̧k ñan m̧weo ilo ejjeļo̧k internet ippān ainikien em̧ōj rekoot.",
+    "packet_word_sounds_title": "Pāāk in Ainikien Naan / Phonics",
+    "passage_topic_aria": "Unin kōnono an jeje",
+    "paste_heading": "Kōbbaak ak kōnono ñan je bwebwenato jinoin am̧ ({count} naan)",
+    "paste_placeholder": "Kōbbaak am̧ riit, bwebwenato, jeje, ak taipe ijin...",
+    "preset_full_udl": "Aolepān Katak UDL (5)",
+    "preset_reading_support": "Jipañ in Riit (3)",
+    "preview_text": "Lale m̧okta jeje",
+    "print_share": "Būriin / Leto-letak",
+    "quick_presets": "Kāālet m̧ōkaj ko:",
+    "rail_add_box": "+ Kobaik {box}",
+    "rail_back": "← Māāp in Katak",
+    "rail_connect_ai": "Kobaik AI",
+    "rail_full_workspace": "Aolepān Jikin Jerbal",
+    "rail_more": "+ Eļapļo̧k ▾",
+    "rail_nav_aria": "Tōl an Māāp in Katak",
+    "reading_file": "Ej riiti paiļ eo am̧…",
+    "reading_format": "Jekjek in riit",
+    "retry_failed": "Bar kajjioñ ko rar jab tōprak",
+    "role_family": "Baam̧le",
+    "role_independent": "Katak Make",
+    "role_teacher": "Iaļ Epidodo",
+    "seed_ready": "Jinoin kein jerbal em̧ōkaj epojak",
+    "source_paste": "Kōbbaak ak Taipe",
+    "source_upload": "Kōttōpar PDF / Paiļ",
+    "source_url": "Web URL",
+    "source_write_ai": "Je ippān AI",
+    "start_connected_flow": "Jino iaļ ekobaik →",
+    "start_here_prompt": "Jino ijin — kāālet iaļ eo ekkar ñan men ko ewōr ippām̧ kiiō:",
+    "start_new": "Jino ekāāl",
+    "status_building_resource": "Ej kōm̧m̧ane kein katak eo am̧…",
+    "status_reading_file": "Ej riiti paiļ ak peij in web eo am̧…",
+    "status_writing_passage": "Ej je bwebwenato jinoin am̧…",
+    "step3_ai_hint": "Kobaik juon riley AI ñan kōm̧m̧an riit ekōm̧m̧an oktak, naan, im mālijjoñ — ak lale Pāāk Ko Ejjeļo̧k Internet & Māāt Em̧ōkaj kiiō ilo ejjeļo̧k aikuj AI.",
+    "student_interests": "M̧ōņōņō ko an rikatak",
+    "tone_academic": "Kūļaaaj / Katak",
+    "tone_engaging": "Kāitoktoklimo",
+    "tone_informative": "Lewaj meļeļe",
+    "tone_label": "Ainikien jeje",
+    "tone_narrative": "Bwebwenato",
+    "try_asking": "Kajjioñ kajjitōk:",
+    "try_example": "Kajjioñ juon waanjon̄ok",
+    "try_sample_label": "Ak kajjioñ juon waanjon̄ok:",
+    "upload_hint": "Kōttōpar juon PDF, Word paiļ (.docx), paiļ in jeje, ak pija in juon peij.",
+    "use_this_material": "Kōjerbal kein katak in →",
+    "view_latest": "Lale eo ekāāl tata ({count})",
+    "view_resource": "Lale kein katak →",
+    "words_ready": "{count} naan repo̧jak",
+    "working": "Ej jerbal…",
+    "write_ai_placeholder": "Ta unin kōnono AI ej aikuj je bwebwenato kake? (wāween, Ewi wāween bīi ko rej jipañ wūt ko eddek)",
+    "write_passage": "Je bwebwenato",
+    "writing_passage": "Ej je bwebwenato…",
+    "yes": "Aaet"
   },
   "submission_inbox": {
     "student_drawing": "Pija in jin̄a an rijikuuļ",
@@ -24964,5 +25277,42 @@
     "highlights_and_notes": "Kōkaļļe im Kōm̧eļeļe ko ({count})",
     "drawing_attached": "[Pija in jin̄a an rijikuuļ ej koba ie]",
     "voice_note_attached": "[Kōm̧eļeļe in ainikien ej koba ie]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "ilo {count} jikin jerbal eo em̧ōj kōjparok",
+      "across_saved_workspace_other": "ilo {count} jikin jerbal ko em̧ōj kōjparok",
+      "remediation_count_one": "{count} kōm̧m̧an em̧m̧anļo̧k",
+      "remediation_count_other": "{count} kōm̧m̧an em̧m̧anļo̧k ko"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "meļeļe ilo jikin eo",
+      "related": "ekkejel ippān",
+      "tour_visited": "em̧ōj lale {visited} / {total}"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "Kāālet juon jikin m̧okta jān wōnm̧aanļo̧k.",
+    "filter_options": "Kāālet ilo kāālet ko",
+    "filter_options_ph": "Kappok kāālet…",
+    "invalid_value": "Jouj im jeļo̧k juon nōm̧ba ak naan ejim̧we.",
+    "multiline_hint": "Ctrl/Cmd + Enter n̄an jilkinļo̧k",
+    "select_one_badge": "Kāālet juon",
+    "selected_badge": "✓ Em̧ōj kāālet"
+  },
+  "schoolrewards": {
+    "path_join": "Deļo̧n̄ ilo Im̧ōn Wia eo ewōr kadede",
+    "path_practice": "Mālijjon̄e waanjon̄ak",
+    "path_setup": "Kōpooj Im̧ōn Wia eo an jikuuļ"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "Kōmeļeļe ko an AI raar jab pojak, kōn men in AlloFlow eaar kōpooj jilu jinoin ko remaron̄ ukōti.",
+    "applied_and_prefilled": "Em̧ōj kōm̧m̧an {fields}. Koot in jon̄ok em̧ōj kanne kadede ilo Kōpooj ko Aolep.",
+    "code_prefilled": "Koot {code} em̧ōj kanne kadede ilo Kōpooj ko Aolep — lale m̧okta jān kōjerbal.",
+    "draw_failed": "Eban maron̄ kāālet juon jon̄ok.",
+    "lookup_failed": "Eban maron̄ loe juon koot in jon̄ok n̄an men en.",
+    "no_standards_loaded": "Ejjeļo̧k jon̄ok em̧ōj kōpooj n̄an kāālet jān e."
   }
 }

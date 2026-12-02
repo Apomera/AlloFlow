@@ -1061,7 +1061,7 @@ function SchoolRewardsPanel(props) {
         </section>
         {path && <section aria-labelledby="sr-path-heading">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 id="sr-path-heading" tabIndex={-1} className="text-base font-black text-slate-900">{guidePath ? guidePath.title : path === 'practice' ? 'Try the demo' : path === 'join' ? 'Join existing Store' : 'Set up school Store'}</h3>
+            <h3 id="sr-path-heading" tabIndex={-1} className="text-base font-black text-slate-900">{guidePath ? guidePath.title : path === 'practice' ? tt('schoolrewards.path_practice', 'Try demo') : path === 'join' ? tt('schoolrewards.path_join', 'Join existing Store') : tt('schoolrewards.path_setup', 'Set up school Store')}</h3>
             <button type="button" className={SR_BTN_SECONDARY} disabled={!guidePath} aria-expanded={guideOpen} aria-controls="sr-local-guide" onClick={() => { setGuideOpen(value => !value); setFocusTarget(guideOpen ? 'sr-path-heading' : 'sr-local-guide'); }} data-help-key="schoolrewards_guide">{tt('schoolrewards.guide_me', 'Guide me')}</button>
           </div>
           <p className="mt-2 text-sm text-slate-700">{guidePath ? guidePath.intro : tt('schoolrewards.guide_unavailable', 'The local guide is unavailable in this version. Use the controls below or the manual.')}</p>

@@ -9001,7 +9001,11 @@
     "allow_student_byok_ai_adults_desc": "QR اور کلاس میل باکس لنکس بنیادی طور پر AI-بند رہتے ہیں۔ Google Gemini API شرائط کے مطابق صارفین کی عمر 18 سال یا اس سے زیادہ ہونی چاہیے، اور دیگر فراہم کنندگان نابالغوں کے لیے اپنی شرائط رکھتے ہیں، اس لیے AlloFlow اسے بالغ تعلیم اور کالج جماعتوں تک محدود رکھتا ہے۔ طلبہ کو اپنی صرف سیشن کنجی تصدیق کرنی ہوتی ہے؛ آپ کی API کنجی کبھی شیئر نہیں ہوتی۔",
     "student_byok_adults_confirmed": "میں تصدیق کرتا/کرتی ہوں کہ اس پروجیکٹ کو استعمال کرنے والا ہر طالب علم 18 سال یا اس سے بڑا ہے",
     "student_byok_adults_confirmed_desc": "لازمی۔ جب تک اس پر نشان نہ لگایا جائے، طلبہ کے لنکس AI-بند رہتے ہیں۔",
-    "permissions_paused_hint": "طلبہ کے تمام ایڈونچر کنٹرولز مقفل ہیں۔ اگر آپ بعد میں ان لاک کریں تو آپ کے انفرادی انتخابات محفوظ رہیں گے۔"
+    "permissions_paused_hint": "طلبہ کے تمام ایڈونچر کنٹرولز مقفل ہیں۔ اگر آپ بعد میں ان لاک کریں تو آپ کے انفرادی انتخابات محفوظ رہیں گے۔",
+    "ui": {
+      "principal_evaluation_setup_desc": "تین طریقوں کے لیے جانچ کنندہ سیٹ اپ سینٹر کھولتا ہے: ڈیوائس پر نجی کام، پرنسپل کے زیرِ انتظام Drive شیئر معاون، یا ڈسٹرکٹ پورٹل۔ نجی طریقہ صرف اسی ڈیوائس تک محدود ہے (اس ڈیوائس کا کوئی بھی صارف اسے کھول سکتا ہے) اور یہ سرکاری عملے کا ریکارڈ نہیں ہے؛ مشترکہ اور تصدیق شدہ ریکارڈز کے لیے اپنے ڈسٹرکٹ پورٹل کو جوڑیں۔ جب تک آپ جان بوجھ کر ڈسٹرکٹ سے منظور شدہ شیئرنگ طریقہ استعمال نہ کریں، کچھ بھی اپ لوڈ نہیں ہوتا۔",
+      "school_rewards_desc": "عملے کی حوصلہ افزائی، زیرِ انتظام طلبہ کے پتوں پر نجی بیلنس ای میلز، انعامات کے پیش نظارے، اور لاک کردہ سہ ماہی چیک آؤٹ کے لیے اسکول کی ملکیتی انعامات کی کتاب۔ یہ پائلٹ AlloHaven XP سے الگ رہتا ہے اور بعد میں اس لانچر کو بدلے بغیر ڈسٹرکٹ کے نظام سے منسلک کیا جا سکتا ہے۔"
+    }
   },
   "ai_backend": {
     "title": "AI بیک اینڈ کی ترتیبات",
@@ -9716,7 +9720,8 @@
     "status_translating_part": "در حال ترجمہ جزء {current} سے {total}...",
     "status_resuming": "استئناف ترجمہ ({done}/{total})…",
     "status_no_ai_custom": "{lang} کے لیے کوئی پہلے سے تیار زبان پیک موجود نہیں، اور AI ترجمہ سیٹ اپ نہیں ہے۔",
-    "status_pack_unreachable": "ابھی {lang} زبان پیک ڈاؤن لوڈ نہیں ہو سکا (نیٹ ورک یا اسکول فلٹر نے زبان سرور کو بلاک کر دیا)۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔"
+    "status_pack_unreachable": "ابھی {lang} زبان پیک ڈاؤن لوڈ نہیں ہو سکا (نیٹ ورک یا اسکول فلٹر نے زبان سرور کو بلاک کر دیا)۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
+    "ai_translation_note": "انٹرفیس کا ترجمہ AI سے کیا گیا ہے؛ کچھ اسکرینیں ابھی تک انگریزی میں ہیں۔"
   },
   "languages": {
     "english": "انگریزی",
@@ -12690,7 +12695,8 @@
     "stop_saving_audio": "آڈیو محفوظ کرنا بند کریں",
     "stop_saving_tts": "TTS محفوظ کرنا بند کریں",
     "udl_goal_desc": "زبان اور علامات کی وضاحت۔ FAQ غلط فہمیوں کی پیشگی شناخت میں مدد کرتے ہیں اور فوری حوالہ فراہم کرتے ہیں۔",
-    "udl_goal_label": "UDL ہدف:"
+    "udl_goal_label": "UDL ہدف:",
+    "play_all": "سب چلائیں"
   },
   "glossary_health": {
     "composite_accuracy": "مجموعی درستگی",
@@ -13319,7 +13325,10 @@
       "undo": "تمام الفاظ کی تصاویر کالعدم کریں",
       "undo_done": "{count} تصاویر بحال کر دی گئیں۔",
       "undo_partial": "{count} تصاویر بحال کر دی گئیں۔ بیچ کے بعد تبدیل ہونے والی {kept} تصاویر محفوظ رکھی گئیں۔"
-    }
+    },
+    "image_size_px": "{px} پکسلز",
+    "worksheet_language": "ورک شیٹ کی زبان",
+    "worksheet_no_words": "ورک شیٹ کے لیے کوئی ذخیرۂ الفاظ دستیاب نہیں ہے۔"
   },
   "lesson_plan": {
     "toast_drafting_plan": "سبق کا منصوبہ تیار کیا جا رہا ہے...",
@@ -13752,7 +13761,13 @@
     "verification_needs_review": "استاد کا جائزہ درکار ہے",
     "verification_review_notice": "اس سوال کو استاد کے جائزے کی ضرورت ہے۔ خودکار جانچ اس سوال اور جواب کی تصدیق نہیں کر سکی۔ تشخیص کے لیے استعمال کرنے سے پہلے سوال، جوابات کی کنجی، اور حل کے مراحل چیک کریں۔",
     "verification_teacher_acknowledge": "میں نے اس سوال اور جواب کا جائزہ لے لیا ہے",
-    "verification_teacher_reviewed": "استاد کا جائزہ شدہ (حسابی طور پر تصدیق شدہ نہیں)"
+    "verification_teacher_reviewed": "استاد کا جائزہ شدہ (حسابی طور پر تصدیق شدہ نہیں)",
+    "suggest_add_more_problems": "مزید سوالات شامل کریں",
+    "suggest_add_word_problems": "عبارتی سوالات شامل کریں",
+    "suggest_change_theme": "تھیم تبدیل کریں",
+    "suggest_make_easier": "مزید آسان بنائیں",
+    "suggest_make_harder": "مزید مشکل بنائیں",
+    "suggest_simplify_steps": "مراحل آسان بنائیں"
   },
   "quiz": {
     "live_student": {
@@ -14381,7 +14396,10 @@
       "type_to_enable_submit": "جمع کرانا فعال کرنے کے لیے جواب ٹائپ کریں"
     },
     "student_view_help": "نیچے سوالات کے جواب دیں۔ جمع کرانے سے پہلے آپ اپنے جوابات کا جائزہ لے سکتے ہیں۔",
-    "student_view_title": "آپ کی تشخیص"
+    "student_view_title": "آپ کی تشخیص",
+    "ui": {
+      "explain_highlight": "وضاحت کریں "
+    }
   },
   "alignment": {
     "title": "تدقیق نصاب",
@@ -14479,7 +14497,8 @@
     "grade_aria": "جماعت کی سطح",
     "results_count": "{count} معیارات ملے",
     "searching": "معیارات تلاش کیے جا رہے ہیں…",
-    "mode_label": "انتخاب کا موڈ"
+    "mode_label": "انتخاب کا موڈ",
+    "toast_added_to_list": "{code} فہرست میں شامل کر دیا گیا"
   },
   "dashboard": {
     "title": "اساتذہ کا گریڈنگ ڈیش بورڈ",
@@ -15362,7 +15381,15 @@
     "all_languages": "تمام زبانیں",
     "filter_by_language_aria": "وسائل کو زبان کے مطابق فلٹر کریں",
     "multilingual": "کثیر اللسانی",
-    "browse_community_catalog": "کمیونٹی کیٹلاگ"
+    "browse_community_catalog": "کمیونٹی کیٹلاگ",
+    "rti_csv_downloaded": "RTI پیش رفت کی نگرانی کے لیے CSV ڈاؤن لوڈ ہو گئی",
+    "sel_station_removed": "SEL اسٹیشن ہٹا دیا گیا",
+    "share_preserved_unsupported": "اس پیک میں محفوظ کردہ مطالعے کے ذرائع شامل ہیں۔ کمیونٹی شیئرنگ ابھی ان کی معاونت نہیں کرتی۔ طالب علم ریسورس پیک یا دستاویز ایکسپورٹ استعمال کریں۔",
+    "share_supplemental_no_primary": "اس پیک میں ایک اضافی موافق متن شامل ہے لیکن کوئی نامزد بنیادی متن نہیں ہے۔ تصدیق کریں کہ قارئین کو بنیادی متن الگ سے ملے گا۔",
+    "share_unauthorized_primary": "استاد کے واضح تبدیلی کے فیصلے کے بغیر ایک موافق متن کو بنیادی نشان زد کیا گیا ہے۔ شائع کرنے سے پہلے اس کے کردار کا جائزہ لیں۔",
+    "share_unspecified_no_primary": "اس پیک میں ایک موافق متن شامل ہے جس کا تدریسی کردار مقرر نہیں ہے اور کوئی نامزد بنیادی متن بھی نہیں ہے۔ شائع کرنے سے پہلے اس تعلق کا جائزہ لیں۔",
+    "station_removed": "اسٹیشن ہٹا دیا گیا",
+    "submit_form_open_failed": "جمع کرانے کا فارم نہیں کھل سکا: {error}"
   },
   "class_analytics": {
     "sr_class_heading": "پوری جماعت میں Symbol Runner",
@@ -16394,7 +16421,11 @@
   },
   "pictionary": {
     "open_aria": "کھاورلیں Concept Pictionary",
-    "button": "🎨 تصویری پہیلی"
+    "button": "🎨 تصویری پہیلی",
+    "ui": {
+      "you_are_drawer": "آپ تصویر بنانے والے ہیں",
+      "you_are_guesser": "آپ اندازہ لگانے والے ہیں"
+    }
   },
   "flashcards": {
     "no_translations": "کوئی ترجمے دستیاب نہیں۔ زبان کے فلیش کارڈ بنانے کے لیے براہ کرم ایک ہدف زبان شامل کریں۔",
@@ -16459,7 +16490,24 @@
     "audio_language_stale": "{count} ریکارڈنگز چھوڑ دی گئیں کیونکہ ان کی محفوظ زبان اب کارڈز سے مطابقت نہیں رکھتی۔ انہیں شامل کرنے کے لیے آڈیو تازہ کریں۔",
     "audio_language_stale_one": "1 ریکارڈنگ چھوڑ دی گئی کیونکہ اس کی محفوظ زبان اب کارڈ سے مطابقت نہیں رکھتی۔ اسے شامل کرنے کے لیے آڈیو تازہ کریں۔",
     "translation_skipped": "{count} کارڈز چھوڑ دیے گئے کیونکہ ان کے ترجمے غائب ہیں۔",
-    "translation_skipped_one": "1 کارڈ چھوڑ دیا گیا کیونکہ اس کا ترجمہ غائب ہے۔"
+    "translation_skipped_one": "1 کارڈ چھوڑ دیا گیا کیونکہ اس کا ترجمہ غائب ہے۔",
+    "black_and_white": "سیاہ و سفید",
+    "field_context": "متن میں",
+    "field_definitions": "تعریفات",
+    "field_etymology": "الفاظ کی جڑیں",
+    "field_example": "مثالی جملہ",
+    "field_images": "تصاویر",
+    "field_pronunciation": "تلفظ اور اجزائے کلام",
+    "field_translations": "تراجم",
+    "show_on_cards": "کارڈز پر دکھائیں",
+    "study_filter_all": "سب",
+    "study_flip": "پلٹیں",
+    "study_flip_all": "سب پلٹیں",
+    "study_hide_backs": "پچھلا حصہ چھپائیں",
+    "study_known": "معلوم ہے",
+    "study_needs_practice": "مشق درکار ہے",
+    "study_shuffle": "بے ترتیب کریں",
+    "study_summary": "{total} میں سے {visible} دکھائے جا رہے ہیں · معلوم ہے: {known} · مشق درکار ہے: {practice}"
   },
   "timeline": {
     "title": "آلہ تخلیق تسلسل",
@@ -16934,7 +16982,10 @@
     "move_later_aria": "{title} کو بعد میں لے جائیں",
     "reorder_aria": "{title} کی ترتیب بدلیں",
     "resource_count": "({count} آئٹمز)",
-    "untitled_resource": "وسیلہ"
+    "untitled_resource": "وسیلہ",
+    "moved_earlier": " پہلے منتقل کر دیا گیا",
+    "moved_later": " بعد میں منتقل کر دیا گیا",
+    "resource_default": "ذریعہ"
   },
   "roster": {
     "title": "مفتاح فہرست جماعت",
@@ -18467,7 +18518,41 @@
       "your_decision": "آپ کا فیصلہ:"
     },
     "storm_budget_paused_body": "یہ دور شرح حد کے انتظار کے بجٹ (پائپ لائن ترتیبات) تک پہنچ گیا۔ قطعی اصلاحات اور آڈٹ برقرار رہے اور آپ کا آخری تصدیق شدہ ورژن محفوظ رہا؛ دوبارہ شروع کرنے پر نیا بجٹ ملے گا۔",
-    "storm_budget_paused_toast": "AI اصلاح رک گئی: یہ دور شرح حد کے انتظار کے بجٹ تک پہنچ گیا۔ آپ کا آخری تصدیق شدہ ورژن محفوظ ہے؛ نئے بجٹ کے ساتھ جاری رکھنے کے لیے «AI اصلاح جاری رکھیں» منتخب کریں، یا پائپ لائن ترتیبات میں بجٹ بڑھائیں۔"
+    "storm_budget_paused_toast": "AI اصلاح رک گئی: یہ دور شرح حد کے انتظار کے بجٹ تک پہنچ گیا۔ آپ کا آخری تصدیق شدہ ورژن محفوظ ہے؛ نئے بجٹ کے ساتھ جاری رکھنے کے لیے «AI اصلاح جاری رکھیں» منتخب کریں، یا پائپ لائن ترتیبات میں بجٹ بڑھائیں۔",
+    "reader_bar": {
+      "controls_aria": "مطالعے کے کنٹرول",
+      "font": "فونٹ",
+      "font_dyslexia": "ڈسلیکسیا دوست",
+      "font_family_aria": "فونٹ خاندان",
+      "font_mono": "یکساں فاصلہ",
+      "font_original": "اصل",
+      "font_sans": "سانس سیرف",
+      "font_serif": "سیرف",
+      "letter": "حرف",
+      "letter_aria": "حروف کے درمیان فاصلہ",
+      "line": "سطر",
+      "line_aria": "سطروں کے درمیان فاصلہ",
+      "read_aloud": "بلند آواز سے پڑھیں",
+      "reading_ruler": "مطالعہ پیمانہ",
+      "reset": "ری سیٹ کریں",
+      "size": "سائز",
+      "size_aria": "متن کا سائز",
+      "speed": "رفتار",
+      "speed_aria": "پڑھنے کی رفتار",
+      "stop": "روکیں",
+      "theme": "تھیم",
+      "theme_aria": "مطالعے کا تھیم",
+      "theme_blue": "نیلا",
+      "theme_dark": "تاریک",
+      "theme_default": "طے شدہ",
+      "theme_easy_read": "آسان مطالعہ",
+      "theme_green": "سبز",
+      "theme_high_contrast": "اعلیٰ تضاد",
+      "theme_rose": "گلابی",
+      "theme_sepia": "سیپیا",
+      "theme_warm": "گرم",
+      "tools_toggle": "مطالعے کے ٹولز"
+    }
   },
   "persona": {
     "role_swap": {
@@ -18780,7 +18865,12 @@
       "panel_guide": "نقطۂ نظر کا موازنہ کرنے، دونوں سے سوال پوچھنے، اور ان کے خیالات کے اختلافات جاننے کے لیے دو شخصیات منتخب کریں۔",
       "single_guide": "ان کے خیالات جاننے اور پیروی کے سوالات پوچھنے کے لیے ایک شخصیت منتخب کریں۔"
     },
-    "sidebar_mode_label": "انٹرویو جواب کا موڈ"
+    "sidebar_mode_label": "انٹرویو جواب کا موڈ",
+    "safety_notice_crisis_text": "741741 پر HOME",
+    "safety_notice_intro": "اس پرامپٹ میں خود کو نقصان پہنچانے سے متعلق حساس زبان پائی گئی ہے۔ اگر آپ یا آپ کے کسی جاننے والے کو فوری مدد کی ضرورت ہے تو کال کریں یا پیغام بھیجیں",
+    "safety_notice_lifeline": "(خودکشی اور بحران ہیلپ لائن)، پیغام بھیجیں",
+    "safety_notice_or_call": "(بحران ٹیکسٹ لائن)، یا کال کریں",
+    "safety_notice_title": "حفاظتی مدد کا نوٹس:"
   },
   "immersive": {
     "title": "اختیارات انہیںنغماس",
@@ -21115,7 +21205,8 @@
     "end_probe_title": "جائزہ وقت سے پہلے ختم کریں؟",
     "end_probe_message": "موجودہ جائزے کی پیشرفت ضائع ہو جائے گی۔",
     "continue_probe": "جائزہ جاری رکھیں",
-    "end_probe": "جائزہ ختم کریں"
+    "end_probe": "جائزہ ختم کریں",
+    "app_sound_muted": "ایپ کی آواز بند ہے۔ ریکارڈنگ سننے کے لیے آواز چالو کریں۔"
   },
   "escape_room": {
     "save_config": "محفوظ کریں ترتیبات",
@@ -26446,7 +26537,8 @@
       "symbol_studio": ": علامات اسٹوڈیو",
       "video_studio": ": ویڈیو اسٹوڈیو",
       "whiteboard": ": وائٹ بورڈ"
-    }
+    },
+    "behavior_lens_practice_btn": "سیکھیں اور مشق کریں (بغیر سیٹ اپ · نمونہ ڈیٹا)"
   },
   "report_writer": {
     "loading": "در حال لوڈ کریں Report Writer...",
@@ -27518,7 +27610,16 @@
     "revert_button": "آخری اطلاق واپس لیں",
     "toast_ai_cancelled": "AI ترمیم منسوخ؛ دستاویز میں کوئی تبدیلی لاگو نہیں کی گئی۔",
     "toast_reverted": "آپ کے آخری اطلاق سے پہلے کی حالت پر واپس آ گئے۔",
-    "token_scroll_title": "فرق میں اس لفظ تک اسکرول کرنے کے لیے کلک کریں"
+    "token_scroll_title": "فرق میں اس لفظ تک اسکرول کرنے کے لیے کلک کریں",
+    "added": "شامل کیا گیا",
+    "ocr_both_removed": "Tesseract اور Vision دونوں نے اسے اصل متن میں دیکھا — ممکنہ طور پر نادانستہ طور پر رہ گیا۔ بحال کرنے کے لیے کلک کریں۔",
+    "ocr_both_restored": "بحال ہو گیا۔ دونوں OCR انجنوں نے اسے دیکھا — ممکنہ طور پر نادانستہ طور پر رہ گیا۔ ہٹا ہوا رکھنے کے لیے کلک کریں۔",
+    "ocr_single_removed": "صرف {source} نے اسے دیکھا — یہ OCR کی غلطی ہو سکتی ہے، براہ کرم تصدیق کریں۔ بحال کرنے کے لیے کلک کریں۔",
+    "ocr_single_restored": "بحال ہو گیا۔ صرف {source} نے اسے دیکھا — یہ OCR کی غلطی ہو سکتی ہے۔ ہٹا ہوا رکھنے کے لیے کلک کریں۔",
+    "removed": "ہٹا دیا گیا",
+    "removed_click_restore": "اصل سے ہٹا دیا گیا — بحال کرنے کے لیے کلک کریں",
+    "restored_click_remove": "بحال ہو گیا — ہٹا ہوا رکھنے کے لیے کلک کریں",
+    "unchanged": "بغیر تبدیلی"
   },
   "volume_builder": {
     "zoom_out_aria": "تچھوٹا",
@@ -31257,7 +31358,28 @@
     "zoom_in": "زوم ان",
     "zoom_in_2": "زوم ان",
     "zoom_out": "زوم آؤٹ",
-    "zoom_out_2": "زوم آؤٹ"
+    "zoom_out_2": "زوم آؤٹ",
+    "ui": {
+      "align_left": "بائیں سیدھ میں",
+      "align_right": "دائیں سیدھ میں",
+      "auditing": "جانچ جاری ہے...",
+      "bottom_left": "نیچے بائیں",
+      "bottom_right": "نیچے دائیں",
+      "cross_reference_one": "{count} باہمی حوالہ",
+      "cross_reference_other": "{count} باہمی حوالے",
+      "event_count_one": "{count} واقعہ",
+      "event_count_other": "{count} واقعات",
+      "font_size_px": "{v1} پکسلز",
+      "h5p_cloze_reading": "خالی جگہیں پر کریں مطالعہ",
+      "h5p_quiz": "کوئز",
+      "h5p_study_cards": "مطالعاتی کارڈز",
+      "h5p_study_notes": "مطالعاتی نوٹس",
+      "idle": "غیر فعال",
+      "letter_spacing_em": "{v1} em حروف کا فاصلہ",
+      "line_spacing_value": "سطر کی اونچائی کا {v1} گنا",
+      "running": "جاری ہے...",
+      "widow_orphan": "تنہا سطر (widow/orphan)"
+    }
   },
   "math_fluency": {
     "sr_aloud_title": "جدول بلند آواز سے پڑھو",
@@ -34115,7 +34237,8 @@
     "title_self_contained": "خود مختار ہوم ورک اسائنمنٹ",
     "uploading_to_mailbox": "آپ کے میل باکس پر اپ لوڈ ہو رہا ہے…",
     "showing_assignments_count": "{total} میں سے {shown} اسائنمنٹس دکھائی جا رہی ہیں",
-    "survey_question_count": "{count}/12 سوالات"
+    "survey_question_count": "{count}/12 سوالات",
+    "optional_badge": "اختیاری"
   },
   "agent": {
     "where_found": "مل گیا — نمایاں کیا جا رہا ہے “",
@@ -37506,7 +37629,8 @@
     "walkthrough_copilot_desc": "مختصر دورے کے نوٹس کو شواہد پر مبنی کوچنگ تاثرات میں بدلیں جنہیں آپ لکھتے اور منظور کرتے ہیں — ہر دعویٰ آپ کے اپنے نوٹس سے منسلک، عادت بنانے کے لیے مشقی منظرناموں کے ساتھ۔ صرف تشکیلی کوچنگ؛ کبھی کسی کی درجہ بندی نہیں کرتا۔",
     "walkthrough_copilot_title": "مشاہداتی دورہ معاون",
     "walkthrough_desc": "ترقی پر مبنی جماعت کے دورے جو UDL 3.0 اشاریوں پر جانچے جاتے ہیں — اساتذہ کے لیے تاثراتی کارڈز، عمارت کا ہیٹ میپ، رجحانات اور تحقیقی استعمال کے لیے بین الجائزہ کار مطابقت کی جانچ۔",
-    "walkthrough_title": "UDL مشاہداتی دورہ"
+    "walkthrough_title": "UDL مشاہداتی دورہ",
+    "opens_in_new_tab": "نئے ٹیب میں کھلتا ہے ↗"
   },
   "catalog_accessibility_preflight_is_unavailable": "رسائی کی ابتدائی جانچ دستیاب نہیں۔",
   "catalog_accessibility_verification_state_is_missing": "تصدیقی جواب میں رسائی کی تصدیق کی کیفیت غائب ہے۔",
@@ -44127,7 +44251,196 @@
     "sub_independent": "کسی عبارت کو آسان بنانے، الفاظ سیکھنے یا خود کا امتحان لینے کے لیے آسان مراحل پر عمل کریں۔",
     "sub_teacher": "مرتب باکسز پر مرحلہ وار عمل کریں، کوئی ایک ٹول لیں یا AlloBot کو اپنے لیے نقشہ تیار کرنے دیں۔",
     "switch_full": "مکمل ورک اسپیس پر جائیں",
-    "title": "سبق کا نقشہ"
+    "title": "سبق کا نقشہ",
+    "active_path": "✓ فعال راستہ",
+    "add": "شامل کریں",
+    "add_to_pack": "+ پیک میں شامل کریں",
+    "article_url_aria": "مضمون کا URL",
+    "badge_grab_go": "فوری استعمال",
+    "badge_next": "اگلا →",
+    "badge_offline_ready": "آف لائن تیار",
+    "badge_ready": "✓ تیار",
+    "badge_recommended": "تجویز کردہ",
+    "badge_suggested": "مجوزہ",
+    "bot_dismiss_plan": "مجوزہ منصوبہ بند کریں",
+    "bot_grade_label": "جماعت: {grade}",
+    "bot_interest_label": "دلچسپی: {interest}",
+    "bot_language_label": "زبان: {language}",
+    "bot_path_grab": "فوری واحد ٹول",
+    "bot_path_label": "راستہ: {path}",
+    "bot_path_lesson": "مربوط سبق",
+    "bot_path_packets": "آف لائن پیکٹ",
+    "bot_plan_heading": "AlloBot کا مجوزہ منصوبہ — چلانے سے پہلے جائزہ لیں اور ترمیم کریں",
+    "bot_toggle_boxes_hint": "شامل کرنے کے لیے باکس منتخب کریں (بنانے سے پہلے تبدیلی کے لیے کسی بھی باکس پر کلک کریں):",
+    "bot_topic_label": "موضوع: {topic}",
+    "box_family_adventure_desc": "موضوع کو اپنی پسند سے آگے بڑھنے والی تعلیمی کہانی میں بدلیں۔",
+    "box_family_adventure_title": "انٹرایکٹو کہانی",
+    "box_family_glossary_desc": "اہم الفاظ کی آسان وضاحت، گھریلو زبان کے اختیاری ترجمے کے ساتھ۔",
+    "box_family_glossary_title": "الفاظ کی فہرست اور تصاویر",
+    "box_family_quiz_desc": "مل کر گفتگو کرنے کے لیے فہم کے آسان سوالات۔",
+    "box_family_quiz_title": "فوری جانچ",
+    "box_family_simplified_desc": "بلند آواز سے پڑھنے کی سہولت کے ساتھ متن کو آرام دہ سطح کے مطابق ڈھالیں۔",
+    "box_family_simplified_title": "آسان مطالعہ",
+    "box_ind_faq_desc": "خود آزمائش یادداشت موڈ کے ساتھ اہم سوالات اور جوابات۔",
+    "box_ind_frames_desc": "آواز سے لکھنے (ڈکٹیشن) کے ساتھ منظم تحریر اور غور و فکر کے اشارے۔",
+    "box_ind_frames_title": "مطالعے کے اشارے",
+    "box_ind_glossary_desc": "واضح تعریفوں اور تراجم کے ساتھ اہم اصطلاحات۔",
+    "box_ind_glossary_title": "اہم الفاظ",
+    "box_ind_quiz_desc": "متن پر مبنی فوری وضاحتوں کے ساتھ اپنی سمجھ کو پرکھیں۔",
+    "box_ind_quiz_title": "خود آزمائش کوئز",
+    "box_ind_simplified_desc": "بلند خوانی اور مطالعے کے ٹولز کے ساتھ آپ کی سطح کے مطابق واضح ورژن۔",
+    "box_teacher_faq_desc": "کلک کیے جانے والے سوال و جواب کارڈز اور خود آزمائش موڈ کے ذریعے غلط فہمیوں کا پہلے سے ازالہ کریں۔",
+    "box_teacher_faq_title": "فوری FAQ",
+    "box_teacher_frames_desc": "ڈکٹیشن کے ساتھ جملوں کے سانچے اور منظم جوابی اشارے۔",
+    "box_teacher_glossary_desc": "تصاویر اور گھریلو زبان کی مدد کے ساتھ سطح 2 اور سطح 3 کے الفاظ کارڈز۔",
+    "box_teacher_glossary_title": "ذخیرۂ الفاظ اور تصاویر",
+    "box_teacher_plan_desc": "پڑھانے یا پرنٹ کرنے کے لیے تیار UDL سے ہم آہنگ سبق کا خاکہ۔",
+    "box_teacher_plan_title": "سبق کا منصوبہ",
+    "box_teacher_quiz_desc": "تشکیلی سوالات، اعتماد کی جانچ، اور مطالعے پر مبنی وضاحتیں۔",
+    "box_teacher_quiz_title": "فہم کی جانچ",
+    "box_teacher_simplified_desc": "کیراؤکے بلند خوانی، ہجوں کی تقسیم، اور دو لسانی مدد کے ساتھ سطح کے مطابق متن۔",
+    "box_teacher_simplified_title": "موافقت شدہ مطالعہ",
+    "boxes_ready_progress": "{total} میں سے {built} باکس تیار ہیں — کوئی بھی سبز باکس کھولیں یا اگلا مرحلہ بنائیں۔",
+    "build_mode_aria": "تیاری کا موڈ",
+    "build_selected": "منتخب کردہ {count} بنائیں",
+    "building": "تیار ہو رہا ہے…",
+    "building_progress": "تیار ہو رہا ہے ({done}/{total})…",
+    "built_count_label": "تیار شدہ ({count}):",
+    "cancel": "منسوخ کریں",
+    "change_material": "مواد تبدیل کریں",
+    "choose_file": "فائل منتخب کریں",
+    "clear": "صاف کریں",
+    "clear_material_confirm": "کیا مواد صاف کر دیا جائے؟",
+    "connect_ai_settings": "ترتیبات میں AI منسلک کریں",
+    "create_another_version": "ایک اور ورژن بنائیں",
+    "create_tool": "{tool} بنائیں",
+    "crumb_1": "1. مواد",
+    "crumb_2": "2. فوری ترتیب",
+    "crumb_3": "3. باکس بنائیں",
+    "crumb_4": "4. پیش کریں",
+    "deliver_print_pdf_word": "پرنٹ / PDF / Word",
+    "deliver_student_qr": "طالب علم لنک / QR",
+    "deliver_teach_live": "لائیو پڑھائیں",
+    "deliver_translate_pack": "پیک کا ترجمہ کریں",
+    "done": "مکمل",
+    "expand_reading_passage": "مطالعے کے متن میں وسعت دیں",
+    "format_dialogue": "مکالمہ / اسکرپٹ",
+    "format_narrative": "کہانی / بیانیہ",
+    "format_news": "خبری مضمون",
+    "format_poetry": "نظم",
+    "format_standard": "معیاری مطالعہ",
+    "grab_ai_hint": "AI ابھی منسلک نہیں ہے — اس ٹول کو بنانے کے لیے AI فراہم کنندہ منسلک کریں، یا ریاضی روانی اور آف لائن پیکٹ آزمائیں (AI کی ضرورت نہیں)۔",
+    "grab_faq_desc": "کسی بھی موضوع کو خود آزمائش موڈ کے ساتھ واضح، آڈیو کے لیے تیار سوال و جواب کارڈز میں بدلیں۔",
+    "grab_faq_hint": "اس میں 'سب چلائیں' کیراؤکے آڈیو اور خود آزمائش یادداشت موڈ شامل ہے۔",
+    "grab_faq_placeholder": "وہ موضوع یا مشکل تصور درج کریں جس کے بارے میں طلبہ پوچھتے ہیں (مثلاً، حکومت کے تین شعبے کیسے کام کرتے ہیں)...",
+    "grab_faq_title": "فوری FAQ / مطالعہ گائیڈ",
+    "grab_frames_desc": "کسی بھی اشارے سے جملے کے آغاز اور منظم جوابی سانچے بنائیں۔",
+    "grab_frames_hint": "طلبہ کے لیے ہر سانچے میں آواز سے لکھنے (ڈکٹیشن) کی سہولت شامل ہے۔",
+    "grab_frames_placeholder": "تحریری موضوع یا بحث کا سوال درج کریں (مثلاً، دلائل دیں کہ آیا چڑیا گھر خطرے سے دوچار جانوروں کی مدد کرتے ہیں)...",
+    "grab_frames_title": "تحریری معاونت",
+    "grab_glossary_desc": "الفاظ کی فہرست یا موضوع سے شروع کریں — کسی متن کی ضرورت نہیں۔",
+    "grab_glossary_hint": "مشورہ: بعد میں آپ انہی الفاظ کو استعمال کرتے ہوئے موافقت شدہ مطالعہ یا کوئز شامل کر سکتے ہیں۔",
+    "grab_glossary_placeholder": "اپنے الفاظ کی فہرست یا موضوع پیسٹ کریں (مثلاً، ضیائی تالیف، کلوروفل، اسٹومیٹا، گلوکوز، آکسیجن)...",
+    "grab_glossary_title": "ذخیرۂ الفاظ / فرہنگ",
+    "grab_math_desc": "براہِ راست وقت مقررہ CBM ریاضی جانچ، درستگی کی مشق، یا روانی بھول بھلیاں پر جائیں۔",
+    "grab_math_hint": "100% آف لائن کام کرتا ہے — AI کی ضرورت نہیں۔",
+    "grab_math_title": "ریاضی روانی اور بھول بھلیاں",
+    "grab_plan_desc": "کسی موضوع یا معیار سے براہِ راست UDL سبق کا خاکہ تیار کریں۔",
+    "grab_plan_hint": "بعد میں اسی منصوبے سے معاون مطالعہ، ذخیرۂ الفاظ، اور جانچیں بنائیں۔",
+    "grab_plan_placeholder": "موضوع، ہدف، یا معیار (مثلاً، چوتھی جماعت کی کسریں — بنیادی کسروں کا موازنہ، 45 منٹ)...",
+    "grab_plan_title": "فوری سبق کا منصوبہ",
+    "grab_quiz_desc": "کسی موضوع یا تعلیمی مقصد سے براہِ راست تشکیلی جانچ تیار کریں۔",
+    "grab_quiz_hint": "فوراً سوالات بناتا ہے؛ آگے آپ مطالعہ یا الفاظ کی فہرست منسلک کر سکتے ہیں۔",
+    "grab_quiz_placeholder": "طلبہ سے کس چیز کی جانچ کرنی ہے؟ (مثلاً، مختلف مخرج والی کسروں کو جمع کرنا — پانچویں جماعت)...",
+    "grab_quiz_title": "فوری کوئز / جانچ",
+    "grade_level": "جماعت کی سطح",
+    "grow_into_lesson": "مربوط سبق میں وسعت دیں →",
+    "hide_extra_options": "اضافی اختیارات چھپائیں",
+    "hide_text": "متن چھپائیں",
+    "import_text": "متن درآمد کریں",
+    "importing": "درآمد ہو رہا ہے…",
+    "include_citations": "حوالہ جات شامل کریں",
+    "included_in_pack": "✓ پیک میں شامل",
+    "interests_placeholder": "مثلاً، فٹبال، Minecraft",
+    "jump_single_tool": "واحد ٹول پر جائیں →",
+    "length_detailed": "تفصیلی (~500 الفاظ)",
+    "length_label": "طوالت",
+    "length_short": "مختصر (~150 الفاظ)",
+    "length_standard": "معیاری (~250 الفاظ)",
+    "loaded_sample": "نمونہ لوڈ ہو گیا: {topic}۔",
+    "min_read": "(~{minutes} منٹ کا مطالعہ)",
+    "mode_full_pack": "مکمل پیک بنائیں",
+    "mode_one_at_a_time": "ایک ایک کر کے",
+    "more_options_optional": "مزید اختیارات (اختیاری)",
+    "needs_ai": "AI درکار ہے",
+    "new_version_short": "+ نیا",
+    "open_fluency_maze": "روانی بھول بھلیاں کھولیں",
+    "open_math_fluency": "ریاضی روانی کھولیں",
+    "open_offline_packets": "آف لائن پیکٹ کھولیں",
+    "open_offline_tools": "آف لائن ٹولز کھولیں →",
+    "output_language": "آؤٹ پٹ زبان",
+    "pack_done": "{count} مربوط وسائل تیار ہو گئے!",
+    "pack_failed_summary": "{count} باکس مکمل نہیں ہو سکے: {boxes}۔",
+    "pack_partial": "{done} وسائل تیار ہو گئے؛ {failed} کو نیچے دوبارہ آزمایا جا سکتا ہے۔",
+    "packet_collect_qr_desc": "طلبہ کی ورک فائلیں جمع کریں یا اپنے آلے پر نجی طور پر سربمہر QR نتائج اسکین کریں۔",
+    "packet_collect_qr_title": "نتائج جمع کریں اور سربمہر QR اسکین کریں",
+    "packet_maker_desc": "مخصوص آف لائن پیکٹ میکر کھولیں (الفاظ کی آوازیں، مطالعہ بھول بھلیاں، گھر لے جانے والی فائلیں)۔",
+    "packet_maker_title": "آزاد پیکٹ میکر (HTML)",
+    "packet_math_fluency_desc": "مکمل اسکرین میں وقت مقررہ ریاضی جانچ، بغیر وقت درستگی کی مشق، اور روانی بھول بھلیاں۔",
+    "packet_math_fluency_title": "ریاضی روانی اور CBM جانچیں",
+    "packet_word_sounds_desc": "پہلے سے ریکارڈ شدہ آڈیو کے ساتھ گھر کے لیے آف لائن صوتیات اور کم از کم جوڑوں کے پیکٹ بنائیں۔",
+    "packet_word_sounds_title": "الفاظ کی آوازیں / صوتیات پیکٹ",
+    "passage_topic_aria": "متن کا موضوع",
+    "paste_heading": "اپنا ابتدائی متن پیسٹ کریں یا بول کر لکھوائیں ({count} الفاظ)",
+    "paste_placeholder": "اپنا مطالعہ، مضمون، نوٹس پیسٹ کریں یا یہاں متن ٹائپ کریں...",
+    "preset_full_udl": "مکمل UDL سبق (5)",
+    "preset_reading_support": "مطالعے کی مدد (3)",
+    "preview_text": "متن کا پیش نظارہ",
+    "print_share": "پرنٹ / شیئر کریں",
+    "quick_presets": "فوری سانچے:",
+    "rail_add_box": "+ {box} شامل کریں",
+    "rail_back": "← سبق کا نقشہ",
+    "rail_connect_ai": "AI منسلک کریں",
+    "rail_full_workspace": "مکمل ورک اسپیس",
+    "rail_more": "+ مزید ▾",
+    "rail_nav_aria": "سبق کے نقشے کی نیویگیشن",
+    "reading_file": "آپ کی فائل پڑھی جا رہی ہے…",
+    "reading_format": "مطالعے کا فارمیٹ",
+    "retry_failed": "ناکام شدہ دوبارہ آزمائیں",
+    "role_family": "خاندان",
+    "role_independent": "خود مطالعہ",
+    "role_teacher": "آسان بہاؤ",
+    "seed_ready": "فوری ٹول کی بنیاد تیار ہے",
+    "source_paste": "پیسٹ یا ٹائپ کریں",
+    "source_upload": "PDF / Doc اپ لوڈ کریں",
+    "source_url": "ویب URL",
+    "source_write_ai": "AI سے لکھوائیں",
+    "start_connected_flow": "مربوط بہاؤ شروع کریں →",
+    "start_here_prompt": "یہاں سے شروع کریں — اس وقت آپ کے پاس جو مواد ہے اس کے مطابق راستہ منتخب کریں:",
+    "start_new": "نیا شروع کریں",
+    "status_building_resource": "آپ کا وسیلہ تیار ہو رہا ہے…",
+    "status_reading_file": "آپ کی فائل یا ویب صفحہ پڑھا جا رہا ہے…",
+    "status_writing_passage": "آپ کا ابتدائی متن لکھا جا رہا ہے…",
+    "step3_ai_hint": "موافقت شدہ مطالعہ، ذخیرۂ الفاظ اور جانچیں بنانے کے لیے AI فراہم کنندہ منسلک کریں — یا بغیر AI کے فوراً آف لائن پیکٹ اور ریاضی روانی استعمال کریں۔",
+    "student_interests": "طالب علم کی دلچسپیاں",
+    "tone_academic": "علمی",
+    "tone_engaging": "دلچسپ",
+    "tone_informative": "معلوماتی",
+    "tone_label": "انداز",
+    "tone_narrative": "کہانی / بیانیہ",
+    "try_asking": "یہ پوچھ کر دیکھیں:",
+    "try_example": "مثال آزمائیں",
+    "try_sample_label": "یا کوئی نمونہ آزمائیں:",
+    "upload_hint": "PDF، Word دستاویز (.docx)، ٹیکسٹ فائل، یا صفحے کی تصویر اپ لوڈ کریں۔",
+    "use_this_material": "یہ مواد استعمال کریں →",
+    "view_latest": "تازہ ترین دیکھیں ({count})",
+    "view_resource": "وسیلہ دیکھیں →",
+    "words_ready": "{count} الفاظ تیار",
+    "working": "کام جاری ہے…",
+    "write_ai_placeholder": "AI کس موضوع پر متن لکھے؟ (مثلاً، شہد کی مکھیاں پھولوں میں زیرگی کیسے کرتی ہیں)",
+    "write_passage": "متن لکھیں",
+    "writing_passage": "متن لکھا جا رہا ہے…",
+    "yes": "ہاں"
   },
   "submission_inbox": {
     "student_drawing": "طالب علم کی ڈرائنگ",
@@ -44141,5 +44454,42 @@
     "highlights_and_notes": "نمایاں حصے اور نوٹس ({count})",
     "drawing_attached": "[طالب علم کی ڈرائنگ منسلک]",
     "voice_note_attached": "[صوتی نوٹ منسلک]"
+  },
+  "canvas_recovery": {
+    "ui": {
+      "across_saved_workspace_one": "{count} محفوظ ورک اسپیس میں",
+      "across_saved_workspace_other": "{count} محفوظ ورک اسپیسز میں",
+      "remediation_count_one": "{count} اصلاح",
+      "remediation_count_other": "{count} اصلاحات"
+    }
+  },
+  "misc_panels": {
+    "ui": {
+      "context_word": "سیاق و سباق",
+      "related": "متعلقہ",
+      "tour_visited": "{visited} / {total} ملاحظہ کیے گئے"
+    }
+  },
+  "prompt_dialog": {
+    "choose_source": "جاری رکھنے سے پہلے ایک ذریعہ منتخب کریں۔",
+    "filter_options": "اختیارات فلٹر کریں",
+    "filter_options_ph": "اختیار تلاش کریں…",
+    "invalid_value": "براہ کرم ایک درست قدر درج کریں۔",
+    "multiline_hint": "جمع کرانے کے لیے Ctrl/Cmd + Enter",
+    "select_one_badge": "ایک منتخب کریں",
+    "selected_badge": "✓ منتخب شدہ"
+  },
+  "schoolrewards": {
+    "path_join": "موجودہ اسٹور میں شامل ہوں",
+    "path_practice": "ڈیمو آزمائیں",
+    "path_setup": "اسکول اسٹور سیٹ اپ کریں"
+  },
+  "surprise_topic": {
+    "ai_fallback_toast": "AI ہدایات دستیاب نہیں تھیں، اس لیے AlloFlow نے تین قابلِ ترمیم ابتدائی خاکے تیار کیے ہیں۔",
+    "applied_and_prefilled": "{fields} مقرر کر دیا گیا۔ معیاری کوڈ یونیورسل سیٹنگز میں پہلے سے بھرا ہوا ہے۔",
+    "code_prefilled": "کوڈ {code} یونیورسل سیٹنگز میں پہلے سے بھرا ہوا ہے — استعمال سے پہلے اس کی تصدیق کر لیں۔",
+    "draw_failed": "کوئی معیار منتخب نہیں کیا جا سکا۔",
+    "lookup_failed": "اس کے لیے کوئی معیاری کوڈ تلاش نہیں کیا جا سکا۔",
+    "no_standards_loaded": "انتخاب کے لیے کوئی معیارات لوڈ نہیں ہیں۔"
   }
 }

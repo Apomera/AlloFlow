@@ -441,7 +441,7 @@ function PersonaWorkspaceView({
                                     <div className="space-y-5 p-5">
                                         {editorCrisisDetected && (
                                             <div role="alert" className="rounded-xl border-2 border-rose-300 bg-rose-50 p-3 text-xs leading-relaxed text-rose-900">
-                                                <strong>Safety support notice:</strong> Sensitive self-harm language was detected in this prompt. If you or someone you know needs immediate support, call or text <strong>988</strong> (Suicide &amp; Crisis Lifeline), text <strong>HOME to 741741</strong> (Crisis Text Line), or call <strong>911</strong>.
+                                                <strong>{safeT('persona.safety_notice_title') || 'Safety support notice:'}</strong> {safeT('persona.safety_notice_intro') || 'Sensitive self-harm language was detected in this prompt. If you or someone you know needs immediate support, call or text'} <strong>988</strong> {safeT('persona.safety_notice_lifeline') || '(Suicide & Crisis Lifeline), text'} <strong>{safeT('persona.safety_notice_crisis_text') || 'HOME to 741741'}</strong> {safeT('persona.safety_notice_or_call') || '(Crisis Text Line), or call'} <strong>911</strong>.
                                             </div>
                                         )}
                                         <div className="grid gap-4 md:grid-cols-2">
