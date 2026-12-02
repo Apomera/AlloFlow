@@ -13678,7 +13678,9 @@
     },
     "image_size_px": "{px} પિક્સેલ્સ",
     "worksheet_language": "વર્કશીટની ભાષા",
-    "worksheet_no_words": "વર્કશીટ માટે કોઈ શબ્દભંડોળના શબ્દો ઉપલબ્ધ નથી."
+    "worksheet_no_words": "વર્કશીટ માટે કોઈ શબ્દભંડોળના શબ્દો ઉપલબ્ધ નથી.",
+    "open_in_glossary": "શબ્દકોશમાં બતાવો",
+    "vocab_tier_label": "શબ્દભંડોળ સ્તર"
   },
   "text_tools": {
     "click_to_add": "શબ્દાવલિમાં ઉમેરવા માટે ક્લિક કરો",

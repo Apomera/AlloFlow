@@ -13328,7 +13328,9 @@
     },
     "image_size_px": "{px} پکسلز",
     "worksheet_language": "ورک شیٹ کی زبان",
-    "worksheet_no_words": "ورک شیٹ کے لیے کوئی ذخیرۂ الفاظ دستیاب نہیں ہے۔"
+    "worksheet_no_words": "ورک شیٹ کے لیے کوئی ذخیرۂ الفاظ دستیاب نہیں ہے۔",
+    "open_in_glossary": "فرہنگ میں دکھائیں",
+    "vocab_tier_label": "ذخیرۂ الفاظ کی سطح"
   },
   "lesson_plan": {
     "toast_drafting_plan": "سبق کا منصوبہ تیار کیا جا رہا ہے...",

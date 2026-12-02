@@ -13511,7 +13511,9 @@
     },
     "image_size_px": "{px} Pixel",
     "worksheet_language": "Sprache des Arbeitsblatts",
-    "worksheet_no_words": "Für das Arbeitsblatt sind keine Vokabeln verfügbar."
+    "worksheet_no_words": "Für das Arbeitsblatt sind keine Vokabeln verfügbar.",
+    "open_in_glossary": "Im Glossar anzeigen",
+    "vocab_tier_label": "Wortschatzstufe"
   },
   "text_tools": {
     "click_to_add": "Klicken Sie, um hinzufügen zu Glossar",

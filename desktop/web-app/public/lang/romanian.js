@@ -13507,7 +13507,9 @@
     },
     "image_size_px": "{px} pixeli",
     "worksheet_language": "Limba fișei de lucru",
-    "worksheet_no_words": "Nu există cuvinte de vocabular disponibile pentru fișa de lucru."
+    "worksheet_no_words": "Nu există cuvinte de vocabular disponibile pentru fișa de lucru.",
+    "open_in_glossary": "Afișează în glosar",
+    "vocab_tier_label": "Nivel de vocabular"
   },
   "text_tools": {
     "click_to_add": "Apasă la adaugă la glosar",

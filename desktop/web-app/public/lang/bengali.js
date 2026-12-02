@@ -13516,7 +13516,9 @@
     },
     "image_size_px": "{px} পিক্সেল",
     "worksheet_language": "ওয়ার্কশিটের ভাষা",
-    "worksheet_no_words": "ওয়ার্কশিটের জন্য কোনো শব্দভাণ্ডার উপলব্ধ নেই।"
+    "worksheet_no_words": "ওয়ার্কশিটের জন্য কোনো শব্দভাণ্ডার উপলব্ধ নেই।",
+    "open_in_glossary": "শব্দকোষে দেখান",
+    "vocab_tier_label": "শব্দভাণ্ডারের স্তর"
   },
   "text_tools": {
     "click_to_add": "ক্লিক করুন যোগ করুন এর শব্দকোষ",

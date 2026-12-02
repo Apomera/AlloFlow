@@ -12722,7 +12722,9 @@
     },
     "image_size_px": "{px} ピクセル",
     "worksheet_language": "ワークシートの言語",
-    "worksheet_no_words": "ワークシートに使える語彙がありません。"
+    "worksheet_no_words": "ワークシートに使える語彙がありません。",
+    "open_in_glossary": "用語集で表示",
+    "vocab_tier_label": "語彙レベル"
   },
   "glossary_health": {
     "composite_accuracy": "複合精度",

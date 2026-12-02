@@ -13507,7 +13507,9 @@
     },
     "image_size_px": "{px} పిక్సెల్స్",
     "worksheet_language": "వర్క్‌షీట్ భాష",
-    "worksheet_no_words": "వర్క్‌షీట్ కోసం పదజాల పదాలు అందుబాటులో లేవు."
+    "worksheet_no_words": "వర్క్‌షీట్ కోసం పదజాల పదాలు అందుబాటులో లేవు.",
+    "open_in_glossary": "పదకోశంలో చూపించు",
+    "vocab_tier_label": "పదజాలం స్థాయి"
   },
   "text_tools": {
     "click_to_add": "క్లిక్ చేయి కు జోడించు కు పదకోశం",

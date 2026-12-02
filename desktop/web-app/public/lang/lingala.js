@@ -13472,7 +13472,9 @@
     },
     "image_size_px": "pikisɛlɛ {px}",
     "worksheet_language": "Monɔkɔ ya lokasa ya mosala",
-    "worksheet_no_words": "Maloba ya boyekoli ezali te mpo na lokasa ya mosala oyo."
+    "worksheet_no_words": "Maloba ya boyekoli ezali te mpo na lokasa ya mosala oyo.",
+    "open_in_glossary": "Lakisa na diksionɛrɛ",
+    "vocab_tier_label": "Eteni ya maloba"
   },
   "text_tools": {
     "click_to_add": "Finá na bakisá na mokanda ya maloba",

@@ -13422,7 +13422,9 @@
     },
     "image_size_px": "pikseli {px}",
     "worksheet_language": "Ururimi rw'urupapuro rw'imyimenyerezo",
-    "worksheet_no_words": "Nta majambo y'inyunguramajambo ahari kuri uru rupapuro rw'imyimenyerezo."
+    "worksheet_no_words": "Nta majambo y'inyunguramajambo ahari kuri uru rupapuro rw'imyimenyerezo.",
+    "open_in_glossary": "Erekana mu nkoranyamajambo",
+    "vocab_tier_label": "Urwego rw'amajambo"
   },
   "text_tools": {
     "click_to_add": "Kanda ku ongerako ku inkoranya",

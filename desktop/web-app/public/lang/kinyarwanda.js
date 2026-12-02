@@ -13537,7 +13537,9 @@
     },
     "image_size_px": "pikseli {px}",
     "worksheet_language": "Ururimi rw'urupapuro rw'imyitozo",
-    "worksheet_no_words": "Nta magambo y'inyunguramagambo ahari kuri uru rupapuro rw'imyitozo."
+    "worksheet_no_words": "Nta magambo y'inyunguramagambo ahari kuri uru rupapuro rw'imyitozo.",
+    "open_in_glossary": "Erekana mu nkoranyamagambo",
+    "vocab_tier_label": "Urwego rw'amagambo"
   },
   "text_tools": {
     "click_to_add": "Kanda ku ongeraho ku inkoranya",

@@ -5804,7 +5804,9 @@
     },
     "image_size_px": "{px} pixels",
     "worksheet_language": "လံာ်မၤတၢ်အကျိာ်",
-    "worksheet_no_words": "တၢ်ကတိၤအသီတဖၣ်တအိၣ်လၢလံာ်မၤတၢ်အဂီၢ်ဘၣ်."
+    "worksheet_no_words": "တၢ်ကတိၤအသီတဖၣ်တအိၣ်လၢလံာ်မၤတၢ်အဂီၢ်ဘၣ်.",
+    "open_in_glossary": "ပာ်ဖျါထီၣ်လၢတၢ်ကတိၤဖျၢၣ်စရီပူၤ",
+    "vocab_tier_label": "တၢ်ကတိၤဖျၢၣ်ပတီၢ်"
   },
   "text_tools": {
     "click_to_add": "ဆဲးကၠုၥ် ဆူ ထၢနုၥ် ဆူ glossary",

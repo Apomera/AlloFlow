@@ -13336,7 +13336,9 @@
     },
     "image_size_px": "{px} پیکسل",
     "worksheet_language": "زبان ورقه کاری",
-    "worksheet_no_words": "هیچ لغتی برای ورقه کاری موجود نیست."
+    "worksheet_no_words": "هیچ لغتی برای ورقه کاری موجود نیست.",
+    "open_in_glossary": "نمایش در واژه‌نامه",
+    "vocab_tier_label": "سطح واژگان"
   },
   "lesson_plan": {
     "toast_drafting_plan": "در حال تهیه پلان درس...",

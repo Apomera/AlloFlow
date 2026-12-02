@@ -5804,7 +5804,9 @@
     },
     "image_size_px": "pixel {px}",
     "worksheet_language": "Rianṭuannak catlap holh",
-    "worksheet_no_words": "Rianṭuannak catlap caah biafang zeihmanh a um lo."
+    "worksheet_no_words": "Rianṭuannak catlap caah biafang zeihmanh a um lo.",
+    "open_in_glossary": "Biafang cazin ah langhter",
+    "vocab_tier_label": "Biafang dirhmun"
   },
   "text_tools": {
     "click_to_add": "Hnen ah tel ah glossary",

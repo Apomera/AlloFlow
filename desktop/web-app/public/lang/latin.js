@@ -9993,7 +9993,9 @@
     },
     "image_size_px": "{px} pixela",
     "worksheet_language": "Lingua schedae operis",
-    "worksheet_no_words": "Nulla vocabula pro hac scheda operis praesto sunt."
+    "worksheet_no_words": "Nulla vocabula pro hac scheda operis praesto sunt.",
+    "open_in_glossary": "In glossario ostendere",
+    "vocab_tier_label": "Gradus vocabularii"
   },
   "text_tools": {
     "click_to_add": "Pulsā ad adde ad glōssārium",

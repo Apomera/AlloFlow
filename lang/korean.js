@@ -13537,7 +13537,9 @@
     },
     "image_size_px": "{px}픽셀",
     "worksheet_language": "활동지 언어",
-    "worksheet_no_words": "활동지에 사용할 어휘가 없습니다."
+    "worksheet_no_words": "활동지에 사용할 어휘가 없습니다.",
+    "open_in_glossary": "용어집에서 보기",
+    "vocab_tier_label": "어휘 수준"
   },
   "text_tools": {
     "click_to_add": "클릭 에 추가 에 용어집",

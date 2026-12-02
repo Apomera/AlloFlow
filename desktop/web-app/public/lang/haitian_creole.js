@@ -14493,7 +14493,9 @@
     },
     "image_size_px": "{px} piksèl",
     "worksheet_language": "Lang fèy travay la",
-    "worksheet_no_words": "Pa gen okenn mo vokabilè ki disponib pou fèy travay la."
+    "worksheet_no_words": "Pa gen okenn mo vokabilè ki disponib pou fèy travay la.",
+    "open_in_glossary": "Montre nan glosè a",
+    "vocab_tier_label": "Nivo vokabilè"
   },
   "visuals": {
     "title": "Sipò Vizyèl",

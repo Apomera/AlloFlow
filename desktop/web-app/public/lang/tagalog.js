@@ -13537,7 +13537,9 @@
     },
     "image_size_px": "{px} pixel",
     "worksheet_language": "Wika ng worksheet",
-    "worksheet_no_words": "Walang magagamit na mga salita sa bokabularyo para sa worksheet."
+    "worksheet_no_words": "Walang magagamit na mga salita sa bokabularyo para sa worksheet.",
+    "open_in_glossary": "Ipakita sa talasalitaan",
+    "vocab_tier_label": "Antas ng bokabularyo"
   },
   "text_tools": {
     "click_to_add": "I-click sa magdagdag sa glosaryo",

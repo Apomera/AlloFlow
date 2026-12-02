@@ -13328,7 +13328,9 @@
     },
     "image_size_px": "{px} پکسله",
     "worksheet_language": "د کاري پاڼې ژبه",
-    "worksheet_no_words": "د دې کاري پاڼې لپاره کوم لغتونه شتون نلري."
+    "worksheet_no_words": "د دې کاري پاڼې لپاره کوم لغتونه شتون نلري.",
+    "open_in_glossary": "په لغتنامه کې ښکاره کول",
+    "vocab_tier_label": "د لغتونو کچه"
   },
   "lesson_plan": {
     "toast_drafting_plan": "د درس پلان چمتو کیږي...",

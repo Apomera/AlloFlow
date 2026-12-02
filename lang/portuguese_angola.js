@@ -13507,7 +13507,9 @@
     },
     "image_size_px": "{px} píxeis",
     "worksheet_language": "Idioma da ficha de trabalho",
-    "worksheet_no_words": "Não existem palavras de vocabulário disponíveis para a ficha de trabalho."
+    "worksheet_no_words": "Não existem palavras de vocabulário disponíveis para a ficha de trabalho.",
+    "open_in_glossary": "Mostrar no glossário",
+    "vocab_tier_label": "Nível de vocabulário"
   },
   "text_tools": {
     "click_to_add": "Clicar para adicionar para glossário",

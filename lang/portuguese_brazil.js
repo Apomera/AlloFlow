@@ -14301,7 +14301,9 @@
     },
     "image_size_px": "{px} pixels",
     "worksheet_language": "Idioma da folha de atividades",
-    "worksheet_no_words": "Não há palavras de vocabulário disponíveis para a folha de atividades."
+    "worksheet_no_words": "Não há palavras de vocabulário disponíveis para a folha de atividades.",
+    "open_in_glossary": "Mostrar no glossário",
+    "vocab_tier_label": "Nível de vocabulário"
   },
   "glossary_health": {
     "composite_accuracy": "Precisão Composta",

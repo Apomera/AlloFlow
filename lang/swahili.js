@@ -13537,7 +13537,9 @@
     },
     "image_size_px": "pikseli {px}",
     "worksheet_language": "Lugha ya karatasi ya mazoezi",
-    "worksheet_no_words": "Hakuna maneno ya msamiati yanayopatikana kwa karatasi ya mazoezi."
+    "worksheet_no_words": "Hakuna maneno ya msamiati yanayopatikana kwa karatasi ya mazoezi.",
+    "open_in_glossary": "Onyesha kwenye faharasa",
+    "vocab_tier_label": "Kiwango cha msamiati"
   },
   "text_tools": {
     "click_to_add": "Bofya kwa ongeza kwa kamusi",

@@ -7463,7 +7463,9 @@
     },
     "image_size_px": "pikcel {px}",
     "worksheet_language": "Leb me karatac tic",
-    "worksheet_no_words": "Lok manyen peke ma nonge pi karatac tic."
+    "worksheet_no_words": "Lok manyen peke ma nonge pi karatac tic.",
+    "open_in_glossary": "Nyut i buk me nyig lok",
+    "vocab_tier_label": "Rwom me nyig lok"
   },
   "text_tools": {
     "click_to_add": "Dii i med i glossary",

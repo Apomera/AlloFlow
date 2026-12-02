@@ -13678,7 +13678,9 @@
     },
     "image_size_px": "{px} piksel",
     "worksheet_language": "Çalışma kağıdı dili",
-    "worksheet_no_words": "Çalışma kağıdı için kullanılabilir sözcük bulunmuyor."
+    "worksheet_no_words": "Çalışma kağıdı için kullanılabilir sözcük bulunmuyor.",
+    "open_in_glossary": "Sözlükte göster",
+    "vocab_tier_label": "Kelime düzeyi"
   },
   "text_tools": {
     "click_to_add": "Sözlüğe eklemek için tıklayın",

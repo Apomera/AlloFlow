@@ -13507,7 +13507,9 @@
     },
     "image_size_px": "{px} ਪਿਕਸਲ",
     "worksheet_language": "ਵਰਕਸ਼ੀਟ ਦੀ ਭਾਸ਼ਾ",
-    "worksheet_no_words": "ਵਰਕਸ਼ੀਟ ਲਈ ਕੋਈ ਸ਼ਬਦਾਵਲੀ ਸ਼ਬਦ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।"
+    "worksheet_no_words": "ਵਰਕਸ਼ੀਟ ਲਈ ਕੋਈ ਸ਼ਬਦਾਵਲੀ ਸ਼ਬਦ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।",
+    "open_in_glossary": "ਸ਼ਬਦਕੋਸ਼ ਵਿੱਚ ਦਿਖਾਓ",
+    "vocab_tier_label": "ਸ਼ਬਦਾਵਲੀ ਪੱਧਰ"
   },
   "text_tools": {
     "click_to_add": "ਕਲਿੱਕ ਕਰੋ ਨੂੰ ਜੋੜੋ ਨੂੰ ਸ਼ਬਦਕੋਸ਼",

@@ -13507,7 +13507,9 @@
     },
     "image_size_px": "{px} ፒክሰላት",
     "worksheet_language": "ቋንቋ ወረቐት ዕዮ",
-    "worksheet_no_words": "ነዚ ወረቐት ዕዮ ዝርከቡ ቃላት መዝገበ-ቃላት የለዉን።"
+    "worksheet_no_words": "ነዚ ወረቐት ዕዮ ዝርከቡ ቃላት መዝገበ-ቃላት የለዉን።",
+    "open_in_glossary": "ኣብ መዝገበ ቃላት ኣርኢ",
+    "vocab_tier_label": "ደረጃ ቃላት"
   },
   "text_tools": {
     "click_to_add": "ጠውቕ ናብ ወስኽ ናብ መዝገበ ቃላት",

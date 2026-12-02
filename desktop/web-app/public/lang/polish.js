@@ -13506,7 +13506,9 @@
     },
     "image_size_px": "{px} pikseli",
     "worksheet_language": "Język karty pracy",
-    "worksheet_no_words": "Brak słówek dostępnych dla tej karty pracy."
+    "worksheet_no_words": "Brak słówek dostępnych dla tej karty pracy.",
+    "open_in_glossary": "Pokaż w słowniczku",
+    "vocab_tier_label": "Poziom słownictwa"
   },
   "text_tools": {
     "click_to_add": "Kliknij, aby dodać do słowniczka",

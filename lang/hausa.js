@@ -13537,7 +13537,9 @@
     },
     "image_size_px": "piksel {px}",
     "worksheet_language": "Harshen takardar aiki",
-    "worksheet_no_words": "Babu kalmomin ƙamus da ke akwai don takardar aiki."
+    "worksheet_no_words": "Babu kalmomin ƙamus da ke akwai don takardar aiki.",
+    "open_in_glossary": "Nuna a cikin ƙamus",
+    "vocab_tier_label": "Matakin kalmomi"
   },
   "text_tools": {
     "click_to_add": "Danna zuwa ƙara zuwa ƙamus",

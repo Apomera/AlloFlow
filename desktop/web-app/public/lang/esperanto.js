@@ -10170,7 +10170,9 @@
     },
     "image_size_px": "{px} pikseloj",
     "worksheet_language": "Lingvo de laborfolio",
-    "worksheet_no_words": "Neniuj vortprovizaj vortoj disponeblas por la laborfolio."
+    "worksheet_no_words": "Neniuj vortprovizaj vortoj disponeblas por la laborfolio.",
+    "open_in_glossary": "Montri en glosaro",
+    "vocab_tier_label": "Vortproviza nivelo"
   },
   "text_tools": {
     "click_to_add": "Alklaku por aldoni al glosaro",

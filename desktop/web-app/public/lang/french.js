@@ -20087,7 +20087,9 @@
     },
     "image_size_px": "{px} pixels",
     "worksheet_language": "Langue de la fiche d'exercices",
-    "worksheet_no_words": "Aucun mot de vocabulaire n'est disponible pour la fiche d'exercices."
+    "worksheet_no_words": "Aucun mot de vocabulaire n'est disponible pour la fiche d'exercices.",
+    "open_in_glossary": "Afficher dans le glossaire",
+    "vocab_tier_label": "Niveau de vocabulaire"
   },
   "simplified": {
     "partner_check": "Vérification en binôme",

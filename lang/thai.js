@@ -14765,7 +14765,9 @@
     },
     "image_size_px": "{px} พิกเซล",
     "worksheet_language": "ภาษาของใบงาน",
-    "worksheet_no_words": "ไม่มีคำศัพท์สำหรับสร้างใบงาน"
+    "worksheet_no_words": "ไม่มีคำศัพท์สำหรับสร้างใบงาน",
+    "open_in_glossary": "แสดงในอภิธานศัพท์",
+    "vocab_tier_label": "ระดับคำศัพท์"
   },
   "chat_guide": {
     "header": "ผู้ช่วยและไกด์ AI",

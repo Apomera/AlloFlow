@@ -13507,7 +13507,9 @@
     },
     "image_size_px": "{px} पिक्सेल",
     "worksheet_language": "कार्यपत्रक भाषा",
-    "worksheet_no_words": "कार्यपत्रक के लिए कोई शब्दावली शब्द उपलब्ध नहीं हैं।"
+    "worksheet_no_words": "कार्यपत्रक के लिए कोई शब्दावली शब्द उपलब्ध नहीं हैं।",
+    "open_in_glossary": "शब्दावली में दिखाएं",
+    "vocab_tier_label": "शब्दावली स्तर"
   },
   "text_tools": {
     "click_to_add": "क्लिक करें को जोड़ें को शब्दकोश",

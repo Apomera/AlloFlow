@@ -13318,7 +13318,9 @@
     },
     "image_size_px": "{px} 像素",
     "worksheet_language": "學習單語言",
-    "worksheet_no_words": "沒有可用於學習單的詞彙。"
+    "worksheet_no_words": "沒有可用於學習單的詞彙。",
+    "open_in_glossary": "在詞彙表中顯示",
+    "vocab_tier_label": "詞彙層級"
   },
   "lesson_plan": {
     "toast_drafting_plan": "正在起草教案...",

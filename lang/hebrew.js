@@ -13207,7 +13207,9 @@
     },
     "image_size_px": "{px} פיקסלים",
     "worksheet_language": "שפת דף העבודה",
-    "worksheet_no_words": "אין מילות אוצר מילים זמינות עבור דף העבודה."
+    "worksheet_no_words": "אין מילות אוצר מילים זמינות עבור דף העבודה.",
+    "open_in_glossary": "הצג במילון המונחים",
+    "vocab_tier_label": "רמת אוצר מילים"
   },
   "glossary_health": {
     "composite_accuracy": "דיוק מורכב",

@@ -13537,7 +13537,9 @@
     },
     "image_size_px": "{px} ፒክስሎች",
     "worksheet_language": "የመልመጃ ወረቀት ቋንቋ",
-    "worksheet_no_words": "ለመልመጃ ወረቀቱ ምንም የቃላት ዝርዝር የለም።"
+    "worksheet_no_words": "ለመልመጃ ወረቀቱ ምንም የቃላት ዝርዝር የለም።",
+    "open_in_glossary": "በመዝገበ-ቃላት ውስጥ አሳይ",
+    "vocab_tier_label": "የቃላት ደረጃ"
   },
   "text_tools": {
     "click_to_add": "ጠቅ ያድርጉ ወደ ጨምር ወደ መዝገበ ቃላት",

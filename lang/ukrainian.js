@@ -13537,7 +13537,9 @@
     },
     "image_size_px": "{px} пікселів",
     "worksheet_language": "Мова робочого аркуша",
-    "worksheet_no_words": "Немає словникових слів для робочого аркуша."
+    "worksheet_no_words": "Немає словникових слів для робочого аркуша.",
+    "open_in_glossary": "Показати в глосарії",
+    "vocab_tier_label": "Рівень лексики"
   },
   "text_tools": {
     "click_to_add": "Натиснути до додати до глосарій",

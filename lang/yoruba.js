@@ -13537,7 +13537,9 @@
     },
     "image_size_px": "píkísẹ́ẹ̀lì {px}",
     "worksheet_language": "Èdè ìwé iṣẹ́",
-    "worksheet_no_words": "Kò sí àwọn ọ̀rọ̀ ìkẹ́kọ̀ọ́ tó wà fún ìwé iṣẹ́ yìí."
+    "worksheet_no_words": "Kò sí àwọn ọ̀rọ̀ ìkẹ́kọ̀ọ́ tó wà fún ìwé iṣẹ́ yìí.",
+    "open_in_glossary": "Fihàn nínú àkójọ ọ̀rọ̀",
+    "vocab_tier_label": "Ìpele ọ̀rọ̀"
   },
   "text_tools": {
     "click_to_add": "Tẹ si fikun si iwe ọrọ",

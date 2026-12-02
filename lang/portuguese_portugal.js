@@ -13187,7 +13187,9 @@
     },
     "image_size_px": "{px} píxeis",
     "worksheet_language": "Idioma da ficha de trabalho",
-    "worksheet_no_words": "Não há palavras de vocabulário disponíveis para a ficha de trabalho."
+    "worksheet_no_words": "Não há palavras de vocabulário disponíveis para a ficha de trabalho.",
+    "open_in_glossary": "Mostrar no glossário",
+    "vocab_tier_label": "Nível de vocabulário"
   },
   "glossary_health": {
     "composite_accuracy": "Precisão Composta",

@@ -13678,7 +13678,9 @@
     },
     "image_size_px": "{px} pixels",
     "worksheet_language": "Taal van werkblad",
-    "worksheet_no_words": "Er zijn geen woordenschatwoorden beschikbaar voor het werkblad."
+    "worksheet_no_words": "Er zijn geen woordenschatwoorden beschikbaar voor het werkblad.",
+    "open_in_glossary": "Tonen in woordenlijst",
+    "vocab_tier_label": "Woordenschatniveau"
   },
   "text_tools": {
     "click_to_add": "Klik om toe te voegen aan woordenlijst",

@@ -8491,7 +8491,9 @@
     },
     "image_size_px": "{px} ພິກເຊວ",
     "worksheet_language": "ພາສາຂອງໃບວຽກ",
-    "worksheet_no_words": "ບໍ່ມີຄຳສັບສຳລັບໃບວຽກນີ້."
+    "worksheet_no_words": "ບໍ່ມີຄຳສັບສຳລັບໃບວຽກນີ້.",
+    "open_in_glossary": "ສະແດງໃນວັດຈະນານຸກົມ",
+    "vocab_tier_label": "ລະດັບຄຳສັບ"
   },
   "tour": {
     "skipped_unavailable": "ຂ້າມໄປແລ້ວ, ບໍ່ສາມາດໃຊ້ໄດ້ໃນມຸມມອງນີ້: {steps}",

@@ -13507,7 +13507,9 @@
     },
     "image_size_px": "{px} pixels",
     "worksheet_language": "Hom lus ntawm daim ntawv ua haujlwm",
-    "worksheet_no_words": "Tsis muaj cov lus txhais rau daim ntawv ua haujlwm no."
+    "worksheet_no_words": "Tsis muaj cov lus txhais rau daim ntawv ua haujlwm no.",
+    "open_in_glossary": "Qhia hauv phau ntawv txhais lus",
+    "vocab_tier_label": "Qib lus"
   },
   "text_tools": {
     "click_to_add": "Nyem mus ntxiv mus phau ntawv qhia lus",

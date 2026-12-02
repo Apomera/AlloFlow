@@ -13537,7 +13537,9 @@
     },
     "image_size_px": "piksẹl {px}",
     "worksheet_language": "Asụsụ mpempe ọrụ",
-    "worksheet_no_words": "Enweghị okwu ọhụrụ dị maka mpempe ọrụ a."
+    "worksheet_no_words": "Enweghị okwu ọhụrụ dị maka mpempe ọrụ a.",
+    "open_in_glossary": "Gosi na nkọwa okwu",
+    "vocab_tier_label": "Ọkwa okwu"
   },
   "text_tools": {
     "click_to_add": "Pịa na tinye na akwụkwọ ọkọwa",

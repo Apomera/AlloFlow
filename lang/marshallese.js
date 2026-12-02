@@ -5805,7 +5805,9 @@
     },
     "image_size_px": "{px} pixel",
     "worksheet_language": "Kajin eo an peba in jerbal",
-    "worksheet_no_words": "Ejjeļo̧k naan in katak n̄an peba in jerbal in."
+    "worksheet_no_words": "Ejjeļo̧k naan in katak n̄an peba in jerbal in.",
+    "open_in_glossary": "Kwalok ilo tikjinere",
+    "vocab_tier_label": "Jekjekin naan ko"
   },
   "text_tools": {
     "click_to_add": "Klik ñan kobaik ñan glossary",

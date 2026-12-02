@@ -13507,7 +13507,9 @@
     },
     "image_size_px": "{px} pixel",
     "worksheet_language": "Lingua della scheda di lavoro",
-    "worksheet_no_words": "Nessun termine del vocabolario disponibile per la scheda di lavoro."
+    "worksheet_no_words": "Nessun termine del vocabolario disponibile per la scheda di lavoro.",
+    "open_in_glossary": "Mostra nel glossario",
+    "vocab_tier_label": "Livello del vocabolario"
   },
   "text_tools": {
     "click_to_add": "Clicca un aggiungi un glossario",

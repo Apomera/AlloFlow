@@ -13336,7 +13336,9 @@
     },
     "image_size_px": "{px} پیکسل",
     "worksheet_language": "زبان کاربرگ",
-    "worksheet_no_words": "هیچ واژه‌ای برای کاربرگ موجود نیست."
+    "worksheet_no_words": "هیچ واژه‌ای برای کاربرگ موجود نیست.",
+    "open_in_glossary": "نمایش در واژه‌نامه",
+    "vocab_tier_label": "سطح واژگان"
   },
   "lesson_plan": {
     "toast_drafting_plan": "در حال تدوین طرح درس...",

@@ -13507,7 +13507,9 @@
     },
     "image_size_px": "{px} piksel",
     "worksheet_language": "Bahasa lembar kerja",
-    "worksheet_no_words": "Tidak ada kosakata yang tersedia untuk lembar kerja."
+    "worksheet_no_words": "Tidak ada kosakata yang tersedia untuk lembar kerja.",
+    "open_in_glossary": "Tampilkan di glosarium",
+    "vocab_tier_label": "Tingkat kosakata"
   },
   "text_tools": {
     "click_to_add": "Klik ke tambah ke daftar istilah",

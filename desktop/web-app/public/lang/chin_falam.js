@@ -6703,7 +6703,9 @@
     },
     "image_size_px": "pixel {px}",
     "worksheet_language": "Hnaṭuannak cakuat ṭong",
-    "worksheet_no_words": "Hnaṭuannak cakuat dingah ṭongfang pakhat hman a um lo."
+    "worksheet_no_words": "Hnaṭuannak cakuat dingah ṭongfang pakhat hman a um lo.",
+    "open_in_glossary": "Tongfang cazin ah hmuh",
+    "vocab_tier_label": "Tongfang dinhmun"
   },
   "tour": {
     "input_panel_title": "Thunnak Phel",

@@ -13378,7 +13378,9 @@
     },
     "image_size_px": "{px} piksel",
     "worksheet_language": "Afka warqadda shaqada",
-    "worksheet_no_words": "Erayo qaamuus eh oo warqadda shaqada loo hayo ma jiraan."
+    "worksheet_no_words": "Erayo qaamuus eh oo warqadda shaqada loo hayo ma jiraan.",
+    "open_in_glossary": "Tusiy qaamuuskey",
+    "vocab_tier_label": "Heerka ereyada"
   },
   "text_tools": {
     "click_to_add": "Riix ku ku dar ku glossary",
