@@ -499,6 +499,82 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     expect(host.querySelector('[data-lesson-map-recipe="study-sprint"]')).toBeTruthy();
     expect(host.querySelector('[data-lesson-map-recipe="deep-review"]')).toBeTruthy();
   });
+
+  it('supports keyboard Tool Finder navigation + recents, Step 2 +/-2 grade chips, Step 3 multi-version switcher + coach strip, Grab & Go term counter + chaining, and rail version counts', async () => {
+    localStorage.clear();
+    const setGradeLevel = vi.fn();
+    const handleRestoreView = vi.fn();
+    const onOpenViewer = vi.fn();
+    const handleGenerate = vi.fn(async () => {});
+    const onOpenWordSounds = vi.fn();
+
+    const v1 = { id: 'sim-3', type: 'simplified', title: 'Reading (3rd)', gradeLevel: '3rd Grade', language: 'Spanish' };
+    const v2 = { id: 'sim-5', type: 'simplified', title: 'Reading (5th)', gradeLevel: '5th Grade', language: 'English' };
+
+    mount(Mod.LessonMapView, {
+      inputText: 'Photosynthesis lets plants turn sunlight into food and oxygen.',
+      gradeLevel: '5th Grade',
+      setGradeLevel,
+      history: [v1, v2],
+      handleRestoreView,
+      onOpenViewer,
+      handleGenerate,
+      onOpenWordSounds,
+      aiTextAvailable: true,
+    });
+
+    // 1. Step 2 +/-2 grade quick-differentiation chips (3rd Grade & 7th Grade around 5th Grade)
+    expect(host.querySelector('[data-lesson-map-grade-chip="3rd Grade"]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-grade-chip="7th Grade"]')).toBeTruthy();
+    act(() => host.querySelector('[data-lesson-map-grade-chip="3rd Grade"]').click());
+    expect(setGradeLevel).toHaveBeenCalledWith('3rd Grade');
+
+    // 2. Step 3 multi-version badge & direct version chips + Smart Next-Step Coach
+    expect(host.querySelector('[data-lesson-map-ready-badge="simplified"]').textContent).toContain('2 versions');
+    expect(host.querySelector('[data-lesson-map-versions="simplified"]')).toBeTruthy();
+    act(() => host.querySelector('[data-lesson-map-version-open="sim-3"]').click());
+    expect(handleRestoreView).toHaveBeenCalledWith(v1);
+    expect(onOpenViewer).toHaveBeenCalledOnce();
+
+    expect(host.querySelector('[data-lesson-map-next-coach]')).toBeTruthy();
+    await act(async () => {
+      host.querySelector('[data-lesson-map-coach-build="glossary"]').click();
+    });
+    expect(handleGenerate).toHaveBeenCalledWith('glossary', null, false, null, { rethrowErrors: true });
+
+    // 3. Keyboard Tool Finder (Enter picks active match and saves to Recent tools)
+    const finder = host.querySelector('[data-lesson-map-tool-finder-input]');
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(finder, 'phonics');
+      finder.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => {
+      finder.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(onOpenWordSounds).toHaveBeenCalledOnce();
+    expect(JSON.parse(localStorage.getItem('alloflow_lesson_map_recent_tools') || '[]')).toContain('pkt:word-sounds');
+
+    // 4. Grab & Go Glossary live term counter + post-build chaining bar
+    act(() => host.querySelector('[data-lesson-map-branch="grab"]').click());
+    act(() => host.querySelector('[data-lesson-map-grab-template="0"]').click());
+    expect(host.querySelector('[data-lesson-map-term-count]').textContent).toContain('6 term(s)');
+    expect(host.querySelector('[data-lesson-map-grab-chain]')).toBeTruthy();
+    await act(async () => {
+      host.querySelector('[data-lesson-map-grab-chain-btn="quiz"]').click();
+    });
+    expect(handleGenerate).toHaveBeenCalledWith('quiz', null, false, null, { rethrowErrors: true });
+
+    // 5. LessonMapRail shows version count (2) when differentiated copies exist
+    act(() => root.unmount());
+    host.remove();
+    mount(Mod.LessonMapRail, {
+      history: [v1, v2],
+      activeResourceId: 'sim-5',
+      aiTextAvailable: true,
+    });
+    expect(host.querySelector('[data-lesson-map-rail-item="simplified"]').textContent).toContain('(2)');
+  });
 });
 
 describe('Lesson Map host & build wiring', () => {

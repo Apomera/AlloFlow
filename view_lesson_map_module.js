@@ -235,24 +235,28 @@ function _lmRoleBoxes(roleKey, tx) {
       id: 'simplified',
       step: 1,
       icon: '📖',
+      udl: tr('lesson_map.udl_read_together', 'Read Together'),
       title: tr('lesson_map.box_family_simplified_title', 'Simpler Reading'),
       desc: tr('lesson_map.box_family_simplified_desc', 'Adapt the reading to a comfortable level with read-aloud support.')
     }, {
       id: 'glossary',
       step: 2,
       icon: '🗂️',
+      udl: tr('lesson_map.udl_build_words', 'Build Words'),
       title: tr('lesson_map.box_family_glossary_title', 'Word List & Visuals'),
       desc: tr('lesson_map.box_family_glossary_desc', 'Key words explained simply, with optional home-language translations.')
     }, {
       id: 'adventure',
       step: 3,
       icon: '🧭',
+      udl: tr('lesson_map.udl_explore', 'Explore'),
       title: tr('lesson_map.box_family_adventure_title', 'Interactive Story'),
       desc: tr('lesson_map.box_family_adventure_desc', 'Turn the topic into a choose-your-own learning story.')
     }, {
       id: 'quiz',
       step: 4,
       icon: '✅',
+      udl: tr('lesson_map.udl_check_in', 'Check In'),
       title: tr('lesson_map.box_family_quiz_title', 'Quick Check'),
       desc: tr('lesson_map.box_family_quiz_desc', 'Gentle comprehension questions to talk through together.')
     }];
@@ -262,30 +266,35 @@ function _lmRoleBoxes(roleKey, tx) {
       id: 'simplified',
       step: 1,
       icon: '📖',
+      udl: tr('lesson_map.udl_read', 'Read'),
       title: tr('lesson_map.box_teacher_simplified_title', 'Adapted Reading'),
       desc: tr('lesson_map.box_ind_simplified_desc', 'Clearer version tuned to your level with read-aloud & study tools.')
     }, {
       id: 'glossary',
       step: 2,
       icon: '🗂️',
+      udl: tr('lesson_map.udl_vocab', 'Master Terms'),
       title: tr('lesson_map.box_ind_glossary_title', 'Key Vocabulary'),
       desc: tr('lesson_map.box_ind_glossary_desc', 'Important terms with clear definitions and translations.')
     }, {
       id: 'quiz',
       step: 3,
       icon: '✅',
+      udl: tr('lesson_map.udl_practice', 'Practice'),
       title: tr('lesson_map.box_ind_quiz_title', 'Self-Check Quiz'),
       desc: tr('lesson_map.box_ind_quiz_desc', 'Test your understanding with instant reading-grounded explanations.')
     }, {
       id: 'faq',
       step: 4,
       icon: '❓',
+      udl: tr('lesson_map.udl_recall', 'Recall'),
       title: tr('lesson_map.box_teacher_faq_title', 'Quick FAQ'),
       desc: tr('lesson_map.box_ind_faq_desc', 'Key questions and answers with self-check recall mode.')
     }, {
       id: 'sentence-frames',
       step: 5,
       icon: '✍️',
+      udl: tr('lesson_map.udl_reflect', 'Reflect'),
       title: tr('lesson_map.box_ind_frames_title', 'Study Prompts'),
       desc: tr('lesson_map.box_ind_frames_desc', 'Structured writing & reflection prompts with voice dictation.')
     }];
@@ -294,36 +303,42 @@ function _lmRoleBoxes(roleKey, tx) {
     id: 'simplified',
     step: 1,
     icon: '📖',
+    udl: tr('lesson_map.udl_representation', 'Representation'),
     title: tr('lesson_map.box_teacher_simplified_title', 'Adapted Reading'),
     desc: tr('lesson_map.box_teacher_simplified_desc', 'Leveled passage with karaoke read-aloud, syllables, and bilingual support.')
   }, {
     id: 'glossary',
     step: 2,
     icon: '🗂️',
+    udl: tr('lesson_map.udl_representation', 'Representation'),
     title: tr('lesson_map.box_teacher_glossary_title', 'Vocabulary & Visuals'),
     desc: tr('lesson_map.box_teacher_glossary_desc', 'Tier 2 & Tier 3 vocabulary cards with visuals and home-language support.')
   }, {
     id: 'quiz',
     step: 3,
     icon: '✅',
+    udl: tr('lesson_map.udl_expression', 'Action & Expression'),
     title: tr('lesson_map.box_teacher_quiz_title', 'Check Understanding'),
     desc: tr('lesson_map.box_teacher_quiz_desc', 'Formative questions, confidence checks, and reading-grounded explanations.')
   }, {
     id: 'sentence-frames',
     step: 4,
     icon: '✍️',
+    udl: tr('lesson_map.udl_expression', 'Action & Expression'),
     title: tr('lesson_map.grab_frames_title', 'Writing Scaffolds'),
     desc: tr('lesson_map.box_teacher_frames_desc', 'Sentence frames and structured response prompts with dictation.')
   }, {
     id: 'faq',
     step: 5,
     icon: '❓',
+    udl: tr('lesson_map.udl_engagement', 'Engagement'),
     title: tr('lesson_map.box_teacher_faq_title', 'Quick FAQ'),
     desc: tr('lesson_map.box_teacher_faq_desc', 'Anticipate misconceptions with clickable Q&A cards and self-check mode.')
   }, {
     id: 'lesson-plan',
     step: 6,
     icon: '📋',
+    udl: tr('lesson_map.udl_design', 'UDL Design'),
     title: tr('lesson_map.box_teacher_plan_title', 'Lesson Plan'),
     desc: tr('lesson_map.box_teacher_plan_desc', 'UDL-aligned lesson sequence ready to teach or print.')
   }];
@@ -571,6 +586,58 @@ function _lmBuildToolFinderItems(roleKey, roleBoxes, grabTools, tx) {
   }
   return items;
 }
+const LESSON_MAP_RECENT_TOOLS_KEY = 'alloflow_lesson_map_recent_tools';
+function _lmReadRecentToolIds() {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const raw = JSON.parse(localStorage.getItem(LESSON_MAP_RECENT_TOOLS_KEY) || '[]');
+    return Array.isArray(raw) ? raw.filter(x => typeof x === 'string').slice(0, 4) : [];
+  } catch (_) {
+    return [];
+  }
+}
+function _lmSaveRecentToolId(id) {
+  if (!id) return _lmReadRecentToolIds();
+  const next = [id, ..._lmReadRecentToolIds().filter(x => x !== id)].slice(0, 4);
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(LESSON_MAP_RECENT_TOOLS_KEY, JSON.stringify(next));
+  } catch (_) {}
+  return next;
+}
+function _lmCountTerms(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return 0;
+  return s.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean).length;
+}
+function _lmGradeNeighbors(currentGrade) {
+  const idx = LESSON_MAP_GRADES.indexOf(currentGrade);
+  if (idx < 0) return [];
+  const lowerIdx = Math.max(0, idx - 2);
+  const higherIdx = Math.min(LESSON_MAP_GRADES.length - 1, idx + 2);
+  const picks = [];
+  if (lowerIdx !== idx) picks.push({
+    grade: LESSON_MAP_GRADES[lowerIdx],
+    hint: '-2'
+  });
+  picks.push({
+    grade: LESSON_MAP_GRADES[idx],
+    hint: 'current'
+  });
+  if (higherIdx !== idx) picks.push({
+    grade: LESSON_MAP_GRADES[higherIdx],
+    hint: '+2'
+  });
+  return picks;
+}
+function _lmVersionChipLabel(item, index) {
+  const parts = [];
+  const g = item?.gradeLevel || item?.config?.grade;
+  const lang = item?.language || item?.config?.language;
+  if (g) parts.push(String(g).replace(/\s+Grade$/i, ''));
+  if (lang && String(lang).toLowerCase() !== 'english') parts.push(String(lang));
+  if (parts.length) return parts.join(' · ');
+  return `v${index + 1}`;
+}
 function _lmFlowConnector(active) {
   return /*#__PURE__*/React.createElement("div", {
     className: "flex flex-col items-center py-0.5 select-none",
@@ -736,6 +803,10 @@ function LessonMapView(props) {
   const [selectedGrabId, setSelectedGrabId] = React.useState('glossary');
   const [grabInput, setGrabInput] = React.useState('');
   const [toolQuery, setToolQuery] = React.useState('');
+  const [finderFocused, setFinderFocused] = React.useState(false);
+  const [activeFinderIdx, setActiveFinderIdx] = React.useState(0);
+  const [recentToolIds, setRecentToolIds] = React.useState(() => _lmReadRecentToolIds());
+  const finderInputRef = React.useRef(null);
   const packRecipes = React.useMemo(() => _lmPackRecipes(roleKey, tx), [roleKey, t]);
   const toolFinderItems = React.useMemo(() => _lmBuildToolFinderItems(roleKey, roleBoxes, grabTools, tx), [roleKey, roleBoxes, grabTools, t]);
   const toolFinderMatches = React.useMemo(() => {
@@ -744,9 +815,29 @@ function LessonMapView(props) {
     const tokens = q.split(/\s+/).filter(Boolean);
     return toolFinderItems.filter(item => tokens.every(tok => item.keywords.includes(tok) || item.title.toLowerCase().includes(tok))).slice(0, 6);
   }, [toolQuery, toolFinderItems]);
+  const recentToolItems = React.useMemo(() => recentToolIds.map(id => toolFinderItems.find(it => it.id === id)).filter(Boolean), [recentToolIds, toolFinderItems]);
+  React.useEffect(() => {
+    setActiveFinderIdx(0);
+  }, [toolQuery]);
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onGlobalKey = ev => {
+      if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      const tag = (ev.target && ev.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || ev.target && ev.target.isContentEditable) return;
+      if (finderInputRef.current && typeof finderInputRef.current.focus === 'function') {
+        ev.preventDefault();
+        finderInputRef.current.focus();
+      }
+    };
+    window.addEventListener('keydown', onGlobalKey);
+    return () => window.removeEventListener('keydown', onGlobalKey);
+  }, []);
   const handleToolFinderPick = match => {
     setToolQuery('');
+    setFinderFocused(false);
     if (!match) return;
+    setRecentToolIds(_lmSaveRecentToolId(match.id));
     if (match.action === 'grab-tool') {
       setBranch('grab');
       setSelectedGrabId(match.target);
@@ -791,18 +882,26 @@ function LessonMapView(props) {
   // Refs for clean async handoffs (auto-closing after file upload & running queued bot packs after AI source finishes)
   const prevHasMaterialRef = React.useRef(hasMaterial);
   const pendingAfterSourceRef = React.useRef(null);
-  const latestByType = React.useMemo(() => {
+  const itemsByType = React.useMemo(() => {
     const map = Object.create(null);
     safeHistory.forEach(item => {
-      if (item && item.type) map[item.type] = item;
+      if (!item || !item.type) return;
+      if (!map[item.type]) map[item.type] = [];
+      map[item.type].push(item);
     });
     return map;
   }, [safeHistory]);
+  const latestByType = React.useMemo(() => {
+    const map = Object.create(null);
+    Object.keys(itemsByType).forEach(k => {
+      const list = itemsByType[k];
+      map[k] = list[list.length - 1];
+    });
+    return map;
+  }, [itemsByType]);
   const builtCount = roleBoxes.filter(b => !!latestByType[b.id]).length;
-  const nextRecommendedBoxId = React.useMemo(() => {
-    const next = roleBoxes.find(b => !latestByType[b.id]);
-    return next ? next.id : null;
-  }, [roleBoxes, latestByType]);
+  const nextRecommendedBox = React.useMemo(() => roleBoxes.find(b => !latestByType[b.id]) || null, [roleBoxes, latestByType]);
+  const nextRecommendedBoxId = nextRecommendedBox ? nextRecommendedBox.id : null;
   const activeStep = !hasMaterial ? 1 : builtCount === 0 ? 3 : 4;
   const openResourceInViewer = item => {
     if (!item) return;
@@ -1293,16 +1392,65 @@ function LessonMapView(props) {
     "data-lesson-map-tool-finder": true,
     className: "mt-3"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "relative"
+    className: "relative flex items-center"
   }, /*#__PURE__*/React.createElement("input", {
+    ref: finderInputRef,
     type: "search",
     "data-lesson-map-tool-finder-input": true,
     "aria-label": tx('lesson_map.finder_aria', 'Jump to any AlloFlow tool'),
     value: toolQuery,
+    onFocus: () => setFinderFocused(true),
+    onBlur: () => setTimeout(() => setFinderFocused(false), 160),
     onChange: e => setToolQuery(e.target.value),
+    onKeyDown: e => {
+      if (e.key === 'Escape') {
+        setToolQuery('');
+        setFinderFocused(false);
+        e.currentTarget.blur();
+      } else if (e.key === 'ArrowDown' && toolFinderMatches.length > 0) {
+        e.preventDefault();
+        setActiveFinderIdx(idx => (idx + 1) % toolFinderMatches.length);
+      } else if (e.key === 'ArrowUp' && toolFinderMatches.length > 0) {
+        e.preventDefault();
+        setActiveFinderIdx(idx => (idx - 1 + toolFinderMatches.length) % toolFinderMatches.length);
+      } else if (e.key === 'Enter' && toolFinderMatches.length > 0) {
+        e.preventDefault();
+        handleToolFinderPick(toolFinderMatches[activeFinderIdx] || toolFinderMatches[0]);
+      }
+    },
     placeholder: tx('lesson_map.finder_placeholder', 'Looking for something specific? Type e.g. glossary, quiz, phonics, math fluency, rubric, live share…'),
-    className: "lm-input w-full min-h-10 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:border-indigo-400 focus:bg-white"
-  })), toolQuery.trim() && /*#__PURE__*/React.createElement("div", {
+    className: "lm-input w-full min-h-10 rounded-xl border border-slate-200 bg-slate-50/80 pl-3.5 pr-12 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:border-indigo-400 focus:bg-white"
+  }), toolQuery.trim() ? /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-lesson-map-finder-clear": true,
+    "aria-label": tx('lesson_map.clear', 'Clear'),
+    onMouseDown: e => e.preventDefault(),
+    onClick: () => {
+      setToolQuery('');
+      finderInputRef.current?.focus();
+    },
+    className: "absolute right-2 inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-200 hover:text-slate-900"
+  }, "\u2715") : /*#__PURE__*/React.createElement("kbd", {
+    "aria-hidden": "true",
+    className: "lm-muted pointer-events-none absolute right-2.5 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-500"
+  }, "/")), !toolQuery.trim() && finderFocused && recentToolItems.length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-lesson-map-finder-recents": true,
+    className: "lm-surface mt-1.5 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-sm"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "lm-muted text-[11px] font-bold text-slate-500"
+  }, tx('lesson_map.finder_recent', 'Recent:')), recentToolItems.map(item => /*#__PURE__*/React.createElement("button", {
+    key: item.id,
+    type: "button",
+    "data-lesson-map-finder-recent": item.id,
+    onMouseDown: e => {
+      e.preventDefault();
+      handleToolFinderPick(item);
+    },
+    className: "lm-soft-btn min-h-8 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-800 hover:border-indigo-400 hover:bg-indigo-50"
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true",
+    className: "mr-1"
+  }, item.icon), item.title))), toolQuery.trim() && /*#__PURE__*/React.createElement("div", {
     "data-lesson-map-tool-finder-results": true,
     className: "lm-surface mt-2 rounded-xl border border-indigo-200 bg-white p-2 shadow-sm"
   }, toolFinderMatches.length === 0 ? /*#__PURE__*/React.createElement("div", {
@@ -1316,12 +1464,13 @@ function LessonMapView(props) {
     className: "lm-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900"
   }, tx('lesson_map.rail_full_workspace', 'Full Workspace'), " \u2192")) : /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 gap-1 sm:grid-cols-2"
-  }, toolFinderMatches.map(match => /*#__PURE__*/React.createElement("button", {
+  }, toolFinderMatches.map((match, idx) => /*#__PURE__*/React.createElement("button", {
     key: match.id,
     type: "button",
     "data-lesson-map-finder-pick": match.id,
+    onMouseDown: e => e.preventDefault(),
     onClick: () => handleToolFinderPick(match),
-    className: "lm-soft-btn flex min-h-10 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-left text-xs font-bold text-slate-900 hover:border-indigo-400 hover:bg-indigo-50"
+    className: `lm-soft-btn flex min-h-10 items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-left text-xs font-bold text-slate-900 ${idx === activeFinderIdx ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-300' : 'border-slate-200 bg-slate-50/70 hover:border-indigo-400 hover:bg-indigo-50'}`
   }, /*#__PURE__*/React.createElement("span", {
     className: "truncate"
   }, /*#__PURE__*/React.createElement("span", {
@@ -1488,10 +1637,17 @@ function LessonMapView(props) {
       className: "lm-subpanel rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-3"
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap items-center justify-between gap-2"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center gap-2"
     }, /*#__PURE__*/React.createElement("label", {
       htmlFor: "lesson-map-grab-input",
       className: "lm-heading text-xs font-black text-teal-950"
-    }, activeTool.icon, " ", activeTool.title), /*#__PURE__*/React.createElement("div", {
+    }, activeTool.icon, " ", activeTool.title), activeTool.id === 'glossary' && _lmCountTerms(grabInput) > 0 && /*#__PURE__*/React.createElement("span", {
+      "data-lesson-map-term-count": true,
+      className: "rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-950"
+    }, tx('lesson_map.terms_detected', '{count} term(s)', {
+      count: _lmCountTerms(grabInput)
+    }))), /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap items-center gap-2"
     }, activeTool.example && /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -1570,7 +1726,30 @@ function LessonMapView(props) {
       type: "button",
       onClick: () => setBranch('packets'),
       className: "min-h-9 rounded-lg border border-amber-400 bg-white px-3 py-1 font-bold text-amber-950 hover:bg-amber-100"
-    }, tx('lesson_map.open_offline_packets', 'Open Offline Packets')))));
+    }, tx('lesson_map.open_offline_packets', 'Open Offline Packets')))), safeHistory.length > 0 && aiUsable && /*#__PURE__*/React.createElement("div", {
+      "data-lesson-map-grab-chain": true,
+      className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-3 py-2 text-xs text-indigo-950"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "font-bold"
+    }, tx('lesson_map.grab_chain_prompt', 'Want to connect more tools using this same topic?')), /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center gap-1.5"
+    }, !latestByType.simplified && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-lesson-map-grab-chain-btn": "simplified",
+      disabled: isProcessing,
+      onClick: () => runSingleBox('simplified'),
+      className: "lm-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+    }, "\uD83D\uDCD6 ", tx('lesson_map.chain_add_reading', '+ Adapted Reading')), !latestByType.quiz && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-lesson-map-grab-chain-btn": "quiz",
+      disabled: isProcessing,
+      onClick: () => runSingleBox('quiz'),
+      className: "lm-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+    }, "\u2705 ", tx('lesson_map.chain_add_quiz', '+ Quick Check')), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      onClick: () => setBranch('lesson'),
+      className: "min-h-8 rounded-lg bg-indigo-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-800"
+    }, "\uD83E\uDDE9 ", tx('lesson_map.open_connected', 'Connected Lesson →')))));
   })()), branch === 'lesson' && /*#__PURE__*/React.createElement("div", {
     "data-lesson-map-connected": true,
     className: "space-y-1"
@@ -1959,7 +2138,7 @@ function LessonMapView(props) {
     className: "lm-soft-btn min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
   }, showMoreTune ? tx('lesson_map.hide_extra_options', 'Hide extra options') : tx('lesson_map.more_options_optional', 'More options (optional)'))), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2"
-  }, /*#__PURE__*/React.createElement("label", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     className: "lm-muted block text-xs font-bold text-slate-700"
   }, tx('lesson_map.grade_level', 'Grade level'), /*#__PURE__*/React.createElement(LmSelect, {
     value: gradeLevel,
@@ -1968,7 +2147,23 @@ function LessonMapView(props) {
   }, LESSON_MAP_GRADES.map(g => /*#__PURE__*/React.createElement("option", {
     key: g,
     value: g
-  }, g)))), /*#__PURE__*/React.createElement("label", {
+  }, g)))), (() => {
+    const chips = _lmGradeNeighbors(gradeLevel);
+    if (chips.length < 2) return null;
+    return /*#__PURE__*/React.createElement("div", {
+      "data-lesson-map-grade-chips": true,
+      className: "mt-1.5 flex flex-wrap items-center gap-1"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "lm-muted text-[10px] font-bold uppercase tracking-wider text-slate-500"
+    }, tx('lesson_map.quick_diff', 'Quick level:')), chips.map(c => /*#__PURE__*/React.createElement("button", {
+      key: c.grade,
+      type: "button",
+      "data-lesson-map-grade-chip": c.grade,
+      "aria-pressed": c.grade === gradeLevel,
+      onClick: () => setGradeLevel(c.grade),
+      className: `min-h-7 rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${c.grade === gradeLevel ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`
+    }, c.grade.replace(/\s+Grade$/i, ''), c.hint !== 'current' ? ` (${c.hint})` : '')));
+  })()), /*#__PURE__*/React.createElement("label", {
     className: "lm-muted block text-xs font-bold text-slate-700"
   }, tx('lesson_map.output_language', 'Output language'), /*#__PURE__*/React.createElement(LmSelect, {
     value: leveledTextLanguage,
@@ -2079,7 +2274,7 @@ function LessonMapView(props) {
     onClick: () => setBranch('packets'),
     className: "min-h-9 rounded-lg border border-amber-400 bg-white px-3 py-1 font-bold text-amber-950 hover:bg-amber-100"
   }, tx('lesson_map.open_offline_packets', 'Open Offline Packets')))), builtCount > 0 && roleBoxes.length > 0 && /*#__PURE__*/React.createElement("div", {
-    className: "space-y-1"
+    className: "space-y-2"
   }, /*#__PURE__*/React.createElement("div", {
     role: "progressbar",
     "aria-label": tx('lesson_map.progress_aria', 'Connected lesson progress'),
@@ -2092,7 +2287,25 @@ function LessonMapView(props) {
     style: {
       width: `${Math.min(100, Math.round(builtCount / roleBoxes.length * 100))}%`
     }
-  }))), aiUsable && packRecipes.length > 0 && /*#__PURE__*/React.createElement("div", {
+  })), buildMode === 'step' && /*#__PURE__*/React.createElement("div", {
+    "data-lesson-map-next-coach": true,
+    className: "lm-subpanel flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-950"
+  }, nextRecommendedBox ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+    className: "font-semibold"
+  }, tx('lesson_map.coach_next_step', '✓ {built} ready — next connected step: {next} (linked to your Step 1 material).', {
+    built: builtCount,
+    next: nextRecommendedBox.title
+  })), aiUsable && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-lesson-map-coach-build": nextRecommendedBox.id,
+    disabled: isProcessing,
+    onClick: () => runSingleBox(nextRecommendedBox.id),
+    className: "min-h-8 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+  }, isProcessing ? tx('lesson_map.working', 'Working…') : tx('lesson_map.coach_build_cta', 'Build {next} →', {
+    next: nextRecommendedBox.title
+  }))) : /*#__PURE__*/React.createElement("span", {
+    className: "font-bold"
+  }, "\uD83C\uDF89 ", tx('lesson_map.coach_complete', 'Full connected pack complete — jump to Step 4 to Teach Live, print, or translate!')))), aiUsable && packRecipes.length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-lesson-map-recipes": true,
     className: "lm-subpanel flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/50 px-3 py-2"
   }, /*#__PURE__*/React.createElement("div", {
@@ -2126,6 +2339,7 @@ function LessonMapView(props) {
   }))), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
   }, roleBoxes.map(box => {
+    const versions = itemsByType[box.id] || [];
     const existing = latestByType[box.id];
     const checked = selectedPackIds.includes(box.id);
     const isBuildingThis = packProgress.running && packProgress.current === box.id;
@@ -2142,15 +2356,31 @@ function LessonMapView(props) {
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
     }, box.icon), box.step, ". ", box.title), existing && /*#__PURE__*/React.createElement("span", {
+      "data-lesson-map-ready-badge": box.id,
       className: "rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black uppercase text-emerald-900"
-    }, tx('lesson_map.badge_ready', '✓ Ready')), !existing && botHighlighted && /*#__PURE__*/React.createElement("span", {
+    }, versions.length > 1 ? tx('lesson_map.badge_versions', '✓ {count} versions', {
+      count: versions.length
+    }) : tx('lesson_map.badge_ready', '✓ Ready')), !existing && botHighlighted && /*#__PURE__*/React.createElement("span", {
       className: "rounded-full bg-indigo-700 px-2 py-0.5 text-[10px] font-black uppercase text-white"
     }, tx('lesson_map.badge_suggested', 'Suggested')), isNextUp && /*#__PURE__*/React.createElement("span", {
       "data-lesson-map-next-cue": true,
       className: "rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black uppercase text-indigo-900"
-    }, tx('lesson_map.badge_next', 'Next →'))), /*#__PURE__*/React.createElement("p", {
+    }, tx('lesson_map.badge_next', 'Next →'))), box.udl && /*#__PURE__*/React.createElement("div", {
+      className: "mt-1 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-700/80 lm-muted"
+    }, /*#__PURE__*/React.createElement("span", null, box.udl), /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "\xB7"), /*#__PURE__*/React.createElement("span", null, tx('lesson_map.linked_to_step1', 'Linked to Step 1'))), /*#__PURE__*/React.createElement("p", {
       className: "lm-muted mt-1.5 text-xs leading-relaxed text-slate-600"
-    }, box.desc)), /*#__PURE__*/React.createElement("div", {
+    }, box.desc), versions.length > 1 && buildMode === 'step' && /*#__PURE__*/React.createElement("div", {
+      "data-lesson-map-versions": box.id,
+      className: "mt-2 flex flex-wrap gap-1"
+    }, versions.slice(-4).map((ver, vIdx) => /*#__PURE__*/React.createElement("button", {
+      key: ver.id || vIdx,
+      type: "button",
+      "data-lesson-map-version-open": ver.id || `${box.id}-${vIdx}`,
+      onClick: () => openResourceInViewer(ver),
+      className: "lm-soft-btn min-h-7 rounded-full border border-emerald-300 bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-950 hover:bg-emerald-100"
+    }, _lmVersionChipLabel(ver, vIdx))))), /*#__PURE__*/React.createElement("div", {
       className: "mt-3 flex flex-wrap items-center gap-2"
     }, buildMode === 'pack' ? /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -2249,6 +2479,13 @@ function LessonMapRail(props) {
   const aiUsable = typeof aiTextProp === 'boolean' ? aiTextProp : _lmAiTextAvailable();
   const roleBoxes = React.useMemo(() => _lmRoleBoxes(roleKey, tx), [roleKey, t]);
   const safeHistory = Array.isArray(history) ? history.filter(Boolean) : [];
+  const countsByType = React.useMemo(() => {
+    const counts = Object.create(null);
+    safeHistory.forEach(item => {
+      if (item && item.type) counts[item.type] = (counts[item.type] || 0) + 1;
+    });
+    return counts;
+  }, [safeHistory]);
   const latestByType = React.useMemo(() => {
     const map = Object.create(null);
     safeHistory.forEach(item => {
@@ -2308,7 +2545,7 @@ function LessonMapRail(props) {
       className: `min-h-11 inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${isCurrent ? 'border-indigo-600 bg-indigo-50 text-indigo-950' : 'border-emerald-200 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100'}`
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
-    }, "\u2713"), " ", box.title);
+    }, "\u2713"), " ", box.title, countsByType[box.id] > 1 ? ` (${countsByType[box.id]})` : '');
   }), extraBuiltItems.slice(0, 3).map(item => {
     const isCurrent = activeResourceId && item.id === activeResourceId;
     const label = item.title ? String(item.title).slice(0, 28) : item.type;
