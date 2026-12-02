@@ -1,0 +1,574 @@
+'use strict';
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const zlib = require('node:zlib');
+const https = require('node:https');
+const crypto = require('node:crypto');
+
+const PKG = require('../package.json');
+
+const REPO_SLUG = 'Apomera/AlloFlow';
+const BUNDLE_FILENAME = 'alloflow-remediation.mcpb';
+const SUMS_FILENAME = 'SHA256SUMS.txt';
+const SKILL_NAME = 'alloflow-pdf-remediation';
+
+const ALLOWED_DOWNLOAD_HOSTS = new Set([
+  'github.com',
+  'objects.githubusercontent.com',
+  'release-assets.githubusercontent.com',
+  'github-releases.githubusercontent.com',
+]);
+
+const MAX_REDIRECTS = 5;
+const MAX_SUMS_BYTES = 16 * 1024;
+const MAX_BUNDLE_BYTES = 512 * 1024 * 1024;
+const MAX_ZIP_ENTRIES = 25000;
+const MAX_UNPACKED_BYTES = 768 * 1024 * 1024;
+const DOWNLOAD_TIMEOUT_MS = 120000;
+
+function isValidVersion(version) {
+  return typeof version === 'string' && /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version);
+}
+
+function isValidSha256(hex) {
+  return typeof hex === 'string' && /^[a-f0-9]{64}$/i.test(hex);
+}
+
+function defaultCacheRoot(env = process.env, homeDir = os.homedir()) {
+  if (env && env.ALLOFLOW_MCP_CACHE_DIR && String(env.ALLOFLOW_MCP_CACHE_DIR).trim()) {
+    return path.resolve(String(env.ALLOFLOW_MCP_CACHE_DIR).trim());
+  }
+  return path.join(homeDir, '.alloflow-mcp', 'bundles');
+}
+
+function releaseAssetUrl(version, filename) {
+  if (!isValidVersion(version)) throw new Error('Invalid release version: ' + String(version));
+  if (!/^[A-Za-z0-9._-]+$/.test(filename)) throw new Error('Invalid release filename: ' + String(filename));
+  return `https://github.com/${REPO_SLUG}/releases/download/mcpb-v${version}/${filename}`;
+}
+
+function assertAllowedDownloadUrl(rawUrl) {
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch (_) {
+    throw new Error('Invalid download URL: ' + String(rawUrl));
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error('Refusing non-HTTPS download URL: ' + parsed.protocol);
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (!ALLOWED_DOWNLOAD_HOSTS.has(host)) {
+    throw new Error('Refusing untrusted download host: ' + host);
+  }
+  return parsed;
+}
+
+function parseSha256Sums(text, filename = BUNDLE_FILENAME) {
+  const escaped = filename.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`^([a-f0-9]{64})\\s+\\*?${escaped}\\s*$`, 'i');
+  for (const rawLine of String(text || '').split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const match = re.exec(line);
+    if (match) return match[1].toLowerCase();
+  }
+  throw new Error(`Could not find SHA-256 entry for ${filename} in ${SUMS_FILENAME}.`);
+}
+
+function sha256File(filePath) {
+  const hash = crypto.createHash('sha256');
+  const fd = fs.openSync(filePath, 'r');
+  try {
+    const chunk = Buffer.allocUnsafe(1024 * 1024);
+    let read = 0;
+    while ((read = fs.readSync(fd, chunk, 0, chunk.length, null)) > 0) {
+      hash.update(read === chunk.length ? chunk : chunk.subarray(0, read));
+    }
+  } finally {
+    fs.closeSync(fd);
+  }
+  return hash.digest('hex').toLowerCase();
+}
+
+function downloadToFile(rawUrl, destPath, { maxBytes, timeoutMs = DOWNLOAD_TIMEOUT_MS, redirects = 0 } = {}) {
+  const parsed = assertAllowedDownloadUrl(rawUrl);
+  return new Promise((resolve, reject) => {
+    const req = https.get(parsed, {
+      headers: {
+        'User-Agent': `alloflow-remediation-mcp/${PKG.version}`,
+        Accept: 'application/octet-stream, text/plain, */*',
+      },
+      timeout: timeoutMs,
+    }, (res) => {
+      const status = res.statusCode || 0;
+      if (status >= 300 && status < 400 && res.headers.location) {
+        res.resume();
+        if (redirects >= MAX_REDIRECTS) {
+          reject(new Error('Too many redirects while downloading ' + parsed.href));
+          return;
+        }
+        let nextUrl;
+        try {
+          nextUrl = new URL(res.headers.location, parsed).href;
+        } catch (err) {
+          reject(err);
+          return;
+        }
+        downloadToFile(nextUrl, destPath, { maxBytes, timeoutMs, redirects: redirects + 1 }).then(resolve, reject);
+        return;
+      }
+      if (status !== 200) {
+        res.resume();
+        reject(new Error(`HTTP ${status} while downloading ${parsed.href}`));
+        return;
+      }
+      const contentLen = Number(res.headers['content-length'] || 0);
+      if (maxBytes && Number.isFinite(contentLen) && contentLen > maxBytes) {
+        res.destroy();
+        reject(new Error(`Download exceeds byte limit (${contentLen} > ${maxBytes}): ${parsed.href}`));
+        return;
+      }
+      const tmpPath = destPath + '.part-' + process.pid + '-' + Date.now();
+      const out = fs.createWriteStream(tmpPath, { flags: 'wx' });
+      let received = 0;
+      let settled = false;
+      const fail = (err) => {
+        if (settled) return;
+        settled = true;
+        res.destroy();
+        out.destroy();
+        try { fs.rmSync(tmpPath, { force: true }); } catch (_) {}
+        reject(err);
+      };
+      res.on('data', (chunk) => {
+        received += chunk.length;
+        if (maxBytes && received > maxBytes) {
+          fail(new Error(`Download exceeded byte limit (${received} > ${maxBytes}): ${parsed.href}`));
+        }
+      });
+      res.on('error', fail);
+      out.on('error', fail);
+      out.on('finish', () => {
+        if (settled) return;
+        settled = true;
+        try {
+          fs.renameSync(tmpPath, destPath);
+          resolve({ path: destPath, bytes: received });
+        } catch (err) {
+          try { fs.rmSync(tmpPath, { force: true }); } catch (_) {}
+          reject(err);
+        }
+      });
+      res.pipe(out);
+    });
+    req.on('timeout', () => {
+      req.destroy(new Error(`Timed out after ${timeoutMs}ms downloading ${parsed.href}`));
+    });
+    req.on('error', reject);
+  });
+}
+
+function findEocdOffset(buf) {
+  const minOffset = Math.max(0, buf.length - 22 - 65535);
+  for (let i = buf.length - 22; i >= minOffset; i -= 1) {
+    if (buf.readUInt32LE(i) === 0x06054b50) {
+      const commentLen = buf.readUInt16LE(i + 20);
+      if (i + 22 + commentLen === buf.length) return i;
+    }
+  }
+  return -1;
+}
+
+function validateZipEntryPath(rawName) {
+  if (typeof rawName !== 'string' || !rawName || rawName.includes('\0')) {
+    throw new Error('Unsafe ZIP entry name: empty or NUL byte.');
+  }
+  if (rawName.includes('\\')) {
+    throw new Error('Unsafe ZIP entry path containing backslash: ' + rawName);
+  }
+  if (rawName.startsWith('/') || /^[A-Za-z]:/.test(rawName)) {
+    throw new Error('Unsafe absolute ZIP entry path: ' + rawName);
+  }
+  const isDir = rawName.endsWith('/');
+  const trimmed = isDir ? rawName.slice(0, -1) : rawName;
+  if (!trimmed) {
+    if (isDir) return { relativePath: '', isDir: true };
+    throw new Error('Unsafe empty ZIP entry name.');
+  }
+  const segments = trimmed.split('/');
+  for (const seg of segments) {
+    if (!seg || seg === '.' || seg === '..') {
+      throw new Error('Unsafe ZIP entry path traversal segment: ' + rawName);
+    }
+  }
+  return { relativePath: segments.join('/'), segments, isDir };
+}
+
+function extractZipSafe(zipPath, destDir, { maxEntries = MAX_ZIP_ENTRIES, maxUnpackedBytes = MAX_UNPACKED_BYTES } = {}) {
+  const stat = fs.lstatSync(zipPath);
+  if (!stat.isFile() || stat.isSymbolicLink()) {
+    throw new Error('ZIP input must be a regular file (not a symlink): ' + zipPath);
+  }
+  if (stat.size < 22 || stat.size > MAX_BUNDLE_BYTES) {
+    throw new Error(`ZIP size out of bounds (${stat.size} bytes): ${zipPath}`);
+  }
+  const buf = fs.readFileSync(zipPath);
+  const eocdOffset = findEocdOffset(buf);
+  if (eocdOffset < 0) {
+    throw new Error('Invalid ZIP archive: End-of-Central-Directory record not found.');
+  }
+  const entryCount = buf.readUInt16LE(eocdOffset + 10);
+  const cdSize = buf.readUInt32LE(eocdOffset + 12);
+  const cdOffset = buf.readUInt32LE(eocdOffset + 16);
+  if (entryCount === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
+    throw new Error('ZIP64 archives are not supported by this bounded extractor.');
+  }
+  if (entryCount > maxEntries) {
+    throw new Error(`ZIP entry count exceeds limit (${entryCount} > ${maxEntries}).`);
+  }
+  if (cdOffset + cdSize > buf.length) {
+    throw new Error('Invalid ZIP archive: Central Directory extends past end of file.');
+  }
+
+  fs.mkdirSync(destDir, { recursive: true });
+  const rootReal = fs.realpathSync(destDir);
+  let cursor = cdOffset;
+  let totalUnpacked = 0;
+  let extractedFiles = 0;
+
+  for (let i = 0; i < entryCount; i += 1) {
+    if (cursor + 46 > cdOffset + cdSize) {
+      throw new Error('Truncated ZIP Central Directory entry.');
+    }
+    if (buf.readUInt32LE(cursor) !== 0x02014b50) {
+      throw new Error('Invalid ZIP Central Directory signature.');
+    }
+    const versionMadeBy = buf.readUInt16LE(cursor + 4);
+    const flags = buf.readUInt16LE(cursor + 8);
+    const method = buf.readUInt16LE(cursor + 10);
+    const expectedCrc = buf.readUInt32LE(cursor + 16);
+    const compressedSize = buf.readUInt32LE(cursor + 20);
+    const uncompressedSize = buf.readUInt32LE(cursor + 24);
+    const nameLen = buf.readUInt16LE(cursor + 28);
+    const extraLen = buf.readUInt16LE(cursor + 30);
+    const commentLen = buf.readUInt16LE(cursor + 32);
+    const externalAttr = buf.readUInt32LE(cursor + 38);
+    const localHeaderOffset = buf.readUInt32LE(cursor + 42);
+
+    const nameStart = cursor + 46;
+    const nameEnd = nameStart + nameLen;
+    if (nameEnd + extraLen + commentLen > cdOffset + cdSize) {
+      throw new Error('Truncated ZIP Central Directory metadata.');
+    }
+    const rawName = buf.subarray(nameStart, nameEnd).toString('utf8');
+    cursor = nameEnd + extraLen + commentLen;
+
+    if (flags & 0x0001) {
+      throw new Error('Encrypted ZIP entries are not supported: ' + rawName);
+    }
+
+    // Reject POSIX symlinks (file type 0120000 in upper 16 bits of external attributes).
+    const hostOs = versionMadeBy >> 8;
+    const unixMode = (externalAttr >>> 16) & 0xffff;
+    if ((hostOs === 3 || hostOs === 19 || unixMode !== 0) && ((unixMode & 0o170000) === 0o120000)) {
+      throw new Error('Refusing symlink entry inside ZIP archive: ' + rawName);
+    }
+
+    const { relativePath, segments, isDir } = validateZipEntryPath(rawName);
+    if (!relativePath) continue;
+
+    const targetPath = path.resolve(rootReal, ...segments);
+    if (targetPath !== rootReal && !targetPath.startsWith(rootReal + path.sep)) {
+      throw new Error('ZIP entry escapes destination root: ' + rawName);
+    }
+
+    if (isDir) {
+      fs.mkdirSync(targetPath, { recursive: true });
+      continue;
+    }
+
+    totalUnpacked += uncompressedSize;
+    if (totalUnpacked > maxUnpackedBytes) {
+      throw new Error(`ZIP unpacked size exceeds limit (${totalUnpacked} > ${maxUnpackedBytes}).`);
+    }
+
+    if (localHeaderOffset + 30 > buf.length || buf.readUInt32LE(localHeaderOffset) !== 0x04034b50) {
+      throw new Error('Invalid ZIP local file header for: ' + rawName);
+    }
+    const lfhNameLen = buf.readUInt16LE(localHeaderOffset + 26);
+    const lfhExtraLen = buf.readUInt16LE(localHeaderOffset + 28);
+    const dataStart = localHeaderOffset + 30 + lfhNameLen + lfhExtraLen;
+    const dataEnd = dataStart + compressedSize;
+    if (dataEnd > buf.length) {
+      throw new Error('Truncated ZIP entry payload: ' + rawName);
+    }
+    const compressed = buf.subarray(dataStart, dataEnd);
+    let data;
+    if (method === 0) {
+      data = compressed;
+    } else if (method === 8) {
+      data = zlib.inflateRawSync(compressed, { maxOutputLength: Math.max(uncompressedSize, 1) });
+    } else {
+      throw new Error(`Unsupported ZIP compression method ${method} for: ${rawName}`);
+    }
+    if (data.length !== uncompressedSize) {
+      throw new Error(`ZIP entry size mismatch for ${rawName}: expected ${uncompressedSize}, got ${data.length}`);
+    }
+    if (typeof zlib.crc32 === 'function') {
+      const actualCrc = zlib.crc32(data) >>> 0;
+      if (actualCrc !== (expectedCrc >>> 0)) {
+        throw new Error(`ZIP CRC-32 mismatch for ${rawName}`);
+      }
+    }
+
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+    // Guard against pre-existing symlinks in parent chain.
+    const parentReal = fs.realpathSync(path.dirname(targetPath));
+    if (parentReal !== rootReal && !parentReal.startsWith(rootReal + path.sep)) {
+      throw new Error('ZIP target parent escaped root via symlink: ' + rawName);
+    }
+    fs.writeFileSync(targetPath, data);
+    if (process.platform !== 'win32' && (unixMode & 0o111)) {
+      try { fs.chmodSync(targetPath, unixMode & 0o777); } catch (_) {}
+    }
+    extractedFiles += 1;
+  }
+
+  return { root: rootReal, files: extractedFiles, bytes: totalUnpacked };
+}
+
+function validateExtractedBundle(bundleDir, expectedVersion = null) {
+  const root = path.resolve(bundleDir);
+  const manifestPath = path.join(root, 'manifest.json');
+  const serverEntry = path.join(root, 'server', 'alloflow-remediation-mcp-stdio.cjs');
+  const assetsDir = path.join(root, 'assets');
+  const skillsDir = path.join(root, 'skills');
+  const skillFile = path.join(skillsDir, SKILL_NAME, 'SKILL.md');
+
+  for (const [label, target, kind] of [
+    ['manifest.json', manifestPath, 'file'],
+    ['server entry', serverEntry, 'file'],
+    ['assets directory', assetsDir, 'dir'],
+    ['skills directory', skillsDir, 'dir'],
+    ['bundled SKILL.md', skillFile, 'file'],
+  ]) {
+    if (!fs.existsSync(target)) {
+      throw new Error(`Extracted MCPB bundle is missing ${label}: ${target}`);
+    }
+    const st = fs.lstatSync(target);
+    if (st.isSymbolicLink() || (kind === 'file' ? !st.isFile() : !st.isDirectory())) {
+      throw new Error(`Extracted MCPB bundle has invalid ${label}: ${target}`);
+    }
+  }
+
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  if (!manifest || manifest.name !== 'alloflow-remediation' || !isValidVersion(manifest.version)) {
+    throw new Error('Extracted MCPB manifest.json has unexpected name or version.');
+  }
+  if (expectedVersion && manifest.version !== expectedVersion) {
+    throw new Error(`Extracted MCPB version ${manifest.version} does not match requested version ${expectedVersion}.`);
+  }
+
+  return {
+    bundleDir: root,
+    version: manifest.version,
+    manifest,
+    serverEntry,
+    assetsDir,
+    skillsDir,
+    skillFile,
+  };
+}
+
+function resolveCheckoutBundle(checkoutDir) {
+  const root = path.resolve(checkoutDir);
+  const serverEntry = path.join(root, 'desktop', 'mcp', 'alloflow-remediation-mcp-stdio.cjs');
+  const versionFile = path.join(root, 'desktop', 'mcp', 'connector_version.cjs');
+  const skillsDir = path.join(root, 'agent_skills');
+  const skillFile = path.join(skillsDir, SKILL_NAME, 'SKILL.md');
+  if (!fs.existsSync(serverEntry) || !fs.existsSync(versionFile) || !fs.existsSync(skillFile)) {
+    throw new Error('Directory does not look like an AlloFlow checkout: ' + root);
+  }
+  const version = require(versionFile);
+  return {
+    bundleDir: root,
+    version,
+    serverEntry,
+    assetsDir: root,
+    skillsDir,
+    skillFile,
+    mcpbPath: path.join(root, 'desktop', 'dist', 'mcpb', BUNDLE_FILENAME),
+    source: 'checkout',
+  };
+}
+
+function readCachedBundleIfValid(targetDir, expectedVersion, expectedSha256 = null) {
+  const markerPath = path.join(targetDir, '.verified.json');
+  if (!fs.existsSync(markerPath)) return null;
+  try {
+    const marker = JSON.parse(fs.readFileSync(markerPath, 'utf8'));
+    if (expectedSha256 && marker.sha256 !== expectedSha256.toLowerCase()) return null;
+    if (expectedVersion && marker.version !== expectedVersion) return null;
+    const validated = validateExtractedBundle(targetDir, expectedVersion);
+    const mcpbCopy = path.join(targetDir, BUNDLE_FILENAME);
+    return {
+      ...validated,
+      sha256: marker.sha256 || null,
+      mcpbPath: fs.existsSync(mcpbCopy) ? mcpbCopy : null,
+      source: 'cache',
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+async function ensureBundle({
+  version = PKG.version,
+  bundlePath = null,
+  fromCheckout = null,
+  sha256 = null,
+  cacheDir = null,
+  allowDownload = true,
+  force = false,
+  log = (msg) => process.stderr.write('[alloflow-mcp] ' + msg + '\n'),
+} = {}) {
+  if (fromCheckout) {
+    return resolveCheckoutBundle(fromCheckout);
+  }
+
+  const cacheRoot = path.resolve(cacheDir || defaultCacheRoot());
+  fs.mkdirSync(cacheRoot, { recursive: true });
+
+  if (bundlePath) {
+    const absBundle = path.resolve(bundlePath);
+    if (!fs.existsSync(absBundle)) throw new Error('Local bundle not found: ' + absBundle);
+    const actualSha = sha256File(absBundle);
+    let expectedSha = sha256 ? sha256.toLowerCase() : null;
+    if (expectedSha && !isValidSha256(expectedSha)) {
+      throw new Error('Invalid --sha256 value (expected 64 hex chars).');
+    }
+    if (!expectedSha) {
+      const siblingSums = path.join(path.dirname(absBundle), SUMS_FILENAME);
+      if (fs.existsSync(siblingSums)) {
+        try {
+          expectedSha = parseSha256Sums(fs.readFileSync(siblingSums, 'utf8'), path.basename(absBundle));
+        } catch (_) {}
+      }
+    }
+    if (expectedSha && actualSha !== expectedSha) {
+      throw new Error(`SHA-256 mismatch for ${absBundle}: expected ${expectedSha}, got ${actualSha}`);
+    }
+    const targetDir = path.join(cacheRoot, 'local-' + actualSha.slice(0, 16));
+    if (!force) {
+      const cached = readCachedBundleIfValid(targetDir, null, actualSha);
+      if (cached) return { ...cached, mcpbPath: absBundle };
+    }
+    const stagingDir = path.join(cacheRoot, `.staging-local-${process.pid}-${Date.now()}`);
+    try {
+      log(`Extracting verified local bundle (${actualSha.slice(0, 12)}…)…`);
+      extractZipSafe(absBundle, stagingDir);
+      const validated = validateExtractedBundle(stagingDir, null);
+      fs.writeFileSync(path.join(stagingDir, '.verified.json'), JSON.stringify({
+        schemaVersion: 1,
+        version: validated.version,
+        sha256: actualSha,
+        source: 'local',
+        installedAt: new Date().toISOString(),
+      }, null, 2), 'utf8');
+      fs.rmSync(targetDir, { recursive: true, force: true });
+      fs.renameSync(stagingDir, targetDir);
+      return {
+        ...validateExtractedBundle(targetDir, validated.version),
+        sha256: actualSha,
+        mcpbPath: absBundle,
+        source: 'local',
+      };
+    } catch (err) {
+      try { fs.rmSync(stagingDir, { recursive: true, force: true }); } catch (_) {}
+      throw err;
+    }
+  }
+
+  if (!isValidVersion(version)) {
+    throw new Error('Invalid version: ' + String(version));
+  }
+  const targetDir = path.join(cacheRoot, 'v' + version);
+  if (!force) {
+    const cached = readCachedBundleIfValid(targetDir, version, sha256);
+    if (cached) return cached;
+  }
+  if (!allowDownload) {
+    throw new Error(`Cached bundle v${version} not found at ${targetDir} and downloads are disabled.`);
+  }
+
+  const stagingDir = path.join(cacheRoot, `.staging-v${version}-${process.pid}-${Date.now()}`);
+  fs.mkdirSync(stagingDir, { recursive: true });
+  try {
+    const sumsPath = path.join(stagingDir, SUMS_FILENAME);
+    const downloadedBundlePath = path.join(stagingDir, BUNDLE_FILENAME);
+    let expectedSha = sha256 ? sha256.toLowerCase() : null;
+    if (expectedSha && !isValidSha256(expectedSha)) {
+      throw new Error('Invalid --sha256 value (expected 64 hex chars).');
+    }
+    if (!expectedSha) {
+      const sumsUrl = releaseAssetUrl(version, SUMS_FILENAME);
+      log(`Fetching checksums from ${sumsUrl}…`);
+      await downloadToFile(sumsUrl, sumsPath, { maxBytes: MAX_SUMS_BYTES });
+      expectedSha = parseSha256Sums(fs.readFileSync(sumsPath, 'utf8'), BUNDLE_FILENAME);
+    }
+    const bundleUrl = releaseAssetUrl(version, BUNDLE_FILENAME);
+    log(`Downloading AlloFlow Remediation MCP v${version} (~70 MB, one-time)…`);
+    await downloadToFile(bundleUrl, downloadedBundlePath, { maxBytes: MAX_BUNDLE_BYTES });
+    const actualSha = sha256File(downloadedBundlePath);
+    if (actualSha !== expectedSha) {
+      throw new Error(`SHA-256 verification failed for mcpb-v${version}: expected ${expectedSha}, got ${actualSha}`);
+    }
+    log(`SHA-256 verified (${actualSha.slice(0, 16)}…). Extracting…`);
+    extractZipSafe(downloadedBundlePath, stagingDir);
+    const validated = validateExtractedBundle(stagingDir, version);
+    fs.writeFileSync(path.join(stagingDir, '.verified.json'), JSON.stringify({
+      schemaVersion: 1,
+      version: validated.version,
+      sha256: actualSha,
+      source: 'github-release',
+      releaseTag: 'mcpb-v' + version,
+      installedAt: new Date().toISOString(),
+    }, null, 2), 'utf8');
+    fs.rmSync(targetDir, { recursive: true, force: true });
+    fs.renameSync(stagingDir, targetDir);
+    const finalBundle = validateExtractedBundle(targetDir, version);
+    return {
+      ...finalBundle,
+      sha256: actualSha,
+      mcpbPath: path.join(targetDir, BUNDLE_FILENAME),
+      source: 'github-release',
+    };
+  } catch (err) {
+    try { fs.rmSync(stagingDir, { recursive: true, force: true }); } catch (_) {}
+    throw err;
+  }
+}
+
+module.exports = {
+  PKG,
+  REPO_SLUG,
+  BUNDLE_FILENAME,
+  SUMS_FILENAME,
+  SKILL_NAME,
+  ALLOWED_DOWNLOAD_HOSTS,
+  isValidVersion,
+  isValidSha256,
+  defaultCacheRoot,
+  releaseAssetUrl,
+  assertAllowedDownloadUrl,
+  parseSha256Sums,
+  sha256File,
+  extractZipSafe,
+  validateExtractedBundle,
+  resolveCheckoutBundle,
+  readCachedBundleIfValid,
+  ensureBundle,
+};

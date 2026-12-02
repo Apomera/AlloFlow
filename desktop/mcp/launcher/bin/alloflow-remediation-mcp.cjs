@@ -1,0 +1,374 @@
+#!/usr/bin/env node
+'use strict';
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn, spawnSync } = require('node:child_process');
+
+const {
+  PKG,
+  defaultCacheRoot,
+  readCachedBundleIfValid,
+  ensureBundle,
+} = require('../lib/bundle_manager.cjs');
+const {
+  SERVER_NAME,
+  SUPPORTED_HOSTS,
+  buildServerEnv,
+  detectInstalledHosts,
+  configureHost,
+  uninstallHost,
+  formatHostConfigSnippet,
+} = require('../lib/host_setup.cjs');
+
+function logErr(msg) {
+  process.stderr.write('[alloflow-mcp] ' + msg + '\n');
+}
+
+function parseNodeVersion(v) {
+  const m = /^v?(\d+)\.(\d+)\.(\d+)/.exec(String(v || ''));
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 0, 0];
+}
+
+function isNodeSupported(v = process.version) {
+  const [maj, min] = parseNodeVersion(v);
+  return maj > 22 || (maj === 22 && min >= 12);
+}
+
+function checkJava() {
+  const res = spawnSync('java', ['-version'], { encoding: 'utf8', timeout: 10000, windowsHide: true });
+  if (res.error || res.status !== 0) {
+    return { available: false, detail: res.error ? res.error.message : String(res.stderr || res.stdout || '').trim().slice(0, 200) };
+  }
+  const firstLine = String(res.stderr || res.stdout || '').split(/\r?\n/).find((l) => l.trim()) || 'java available';
+  return { available: true, detail: firstLine.trim() };
+}
+
+function parseArgs(argv) {
+  const args = argv.slice();
+  const serverArgs = [];
+  const dashDash = args.indexOf('--');
+  if (dashDash >= 0) {
+    serverArgs.push(...args.splice(dashDash + 1));
+    args.pop();
+  }
+
+  let command = 'run';
+  if (args[0] && !args[0].startsWith('-')) {
+    command = args.shift();
+  }
+
+  const opts = {
+    version: PKG.version,
+    bundle: process.env.ALLOFLOW_MCP_BUNDLE_PATH || null,
+    fromCheckout: null,
+    sha256: null,
+    cacheDir: null,
+    host: 'auto',
+    allowedRoots: null,
+    workspace: null,
+    dryRun: false,
+    uninstall: false,
+    force: false,
+    noDownload: false,
+    json: false,
+    help: false,
+    showVersion: false,
+  };
+
+  for (let i = 0; i < args.length; i += 1) {
+    const token = args[i];
+    const nextVal = () => {
+      if (i + 1 >= args.length) throw new Error(`Missing value for ${token}`);
+      i += 1;
+      return args[i];
+    };
+    if (token === '-h' || token === '--help') opts.help = true;
+    else if (token === '-v' || token === '--version') {
+      if (command === 'run' && args.length === 1) opts.showVersion = true;
+      else opts.version = nextVal();
+    } else if (token.startsWith('--version=')) opts.version = token.slice('--version='.length);
+    else if (token === '--bundle') opts.bundle = nextVal();
+    else if (token.startsWith('--bundle=')) opts.bundle = token.slice('--bundle='.length);
+    else if (token === '--from-checkout') opts.fromCheckout = nextVal();
+    else if (token.startsWith('--from-checkout=')) opts.fromCheckout = token.slice('--from-checkout='.length);
+    else if (token === '--sha256') opts.sha256 = nextVal();
+    else if (token.startsWith('--sha256=')) opts.sha256 = token.slice('--sha256='.length);
+    else if (token === '--cache-dir') opts.cacheDir = nextVal();
+    else if (token.startsWith('--cache-dir=')) opts.cacheDir = token.slice('--cache-dir='.length);
+    else if (token === '--host') opts.host = nextVal();
+    else if (token.startsWith('--host=')) opts.host = token.slice('--host='.length);
+    else if (token === '--allowed-roots') opts.allowedRoots = nextVal();
+    else if (token.startsWith('--allowed-roots=')) opts.allowedRoots = token.slice('--allowed-roots='.length);
+    else if (token === '--workspace') opts.workspace = nextVal();
+    else if (token.startsWith('--workspace=')) opts.workspace = token.slice('--workspace='.length);
+    else if (token === '--dry-run') opts.dryRun = true;
+    else if (token === '--uninstall') opts.uninstall = true;
+    else if (token === '--force') opts.force = true;
+    else if (token === '--no-download') opts.noDownload = true;
+    else if (token === '--json') opts.json = true;
+    else if (command === 'run' && token.startsWith('--http')) serverArgs.push(token);
+    else throw new Error('Unknown option: ' + token);
+  }
+
+  return { command, opts, serverArgs };
+}
+
+function helpText() {
+  return `AlloFlow Document Accessibility MCP Launcher (v${PKG.version})
+
+Usage:
+  npx -y @alloflow/remediation-mcp [run] [options] [-- <server-args>]
+  npx -y @alloflow/remediation-mcp setup [options]
+  npx -y @alloflow/remediation-mcp doctor [options]
+  npx -y @alloflow/remediation-mcp print-config --host <name> [options]
+
+Commands:
+  run             Download/verify the MCPB bundle if needed and start the MCP server (default).
+                  Stdio JSON-RPC by default; pass --http=<port> for Streamable HTTP.
+  setup           Configure one or more AI hosts (MCP config + bundled SKILL.md) in one step.
+  doctor          Check Node.js, Java (for veraPDF/EPUBCheck), cached bundle, and host configs.
+  print-config    Print the MCP config snippet for a host without modifying any files.
+
+Options:
+  --host <list>          Host(s): auto (default), all, or comma-separated from:
+                         ${SUPPORTED_HOSTS.join(', ')}
+  --bundle <path>        Use a local alloflow-remediation.mcpb file (offline / no GitHub download)
+  --from-checkout <dir>  Point directly at an AlloFlow git repository checkout
+  --version <x.y.z>      Release version to fetch (default: ${PKG.version})
+  --sha256 <hex>         Expected SHA-256 of the .mcpb bundle (optional; defaults to SHA256SUMS.txt)
+  --cache-dir <dir>      Override bundle cache directory (default: ~/.alloflow-mcp/bundles)
+  --allowed-roots <dir>  Optional folder restriction (ALLOFLOW_MCP_ALLOWED_ROOTS)
+  --workspace <dir>      Workspace directory for VS Code (.vscode/mcp.json) or Claude Code (.mcp.json)
+  --dry-run              Preview setup/uninstall changes without writing files
+  --uninstall            Remove AlloFlow MCP config and skill for the selected host(s)
+  --force                Re-extract / re-download the bundle even if cached
+  --no-download          Fail instead of downloading from GitHub if bundle is not cached
+  --json                 Machine-readable JSON output (setup, doctor)
+  -h, --help             Show this help message
+`;
+}
+
+function resolveTargetHosts(hostSpec, homeDir) {
+  const raw = String(hostSpec || 'auto').trim().toLowerCase();
+  if (raw === 'all') return SUPPORTED_HOSTS.slice();
+  if (raw === 'auto') {
+    const detected = detectInstalledHosts(homeDir);
+    return detected.length ? detected : ['antigravity', 'codex'];
+  }
+  const list = raw.split(',').map((h) => h.trim()).filter(Boolean);
+  for (const h of list) {
+    if (!SUPPORTED_HOSTS.includes(h)) {
+      throw new Error(`Unsupported host "${h}". Choose from: auto, all, ${SUPPORTED_HOSTS.join(', ')}`);
+    }
+  }
+  return Array.from(new Set(list));
+}
+
+async function cmdRun(opts, serverArgs) {
+  if (!isNodeSupported()) {
+    throw new Error(`Node.js >= 22.12.0 is required (found ${process.version}).`);
+  }
+  const bundle = await ensureBundle({
+    version: opts.version,
+    bundlePath: opts.bundle,
+    fromCheckout: opts.fromCheckout,
+    sha256: opts.sha256,
+    cacheDir: opts.cacheDir,
+    allowDownload: !opts.noDownload,
+    force: opts.force,
+    log: logErr,
+  });
+
+  const env = {
+    ...process.env,
+    ...buildServerEnv(bundle, { allowedRoots: opts.allowedRoots }),
+  };
+  // Preserve caller-supplied env overrides if they were explicitly set.
+  if (process.env.ALLOFLOW_MCP_NO_KEY_FILES !== undefined) {
+    env.ALLOFLOW_MCP_NO_KEY_FILES = process.env.ALLOFLOW_MCP_NO_KEY_FILES;
+  }
+  if (!opts.allowedRoots && process.env.ALLOFLOW_MCP_ALLOWED_ROOTS !== undefined) {
+    env.ALLOFLOW_MCP_ALLOWED_ROOTS = process.env.ALLOFLOW_MCP_ALLOWED_ROOTS;
+  }
+
+  const child = spawn(process.execPath, [bundle.serverEntry, ...serverArgs], {
+    cwd: path.dirname(bundle.serverEntry),
+    env,
+    stdio: 'inherit',
+    windowsHide: true,
+  });
+  const forwardSignal = (sig) => {
+    try { child.kill(sig); } catch (_) {}
+  };
+  process.on('SIGINT', forwardSignal);
+  process.on('SIGTERM', forwardSignal);
+
+  const code = await new Promise((resolve, reject) => {
+    child.on('error', reject);
+    child.on('exit', (exitCode, signal) => {
+      if (signal) resolve(1);
+      else resolve(typeof exitCode === 'number' ? exitCode : 0);
+    });
+  });
+  process.exitCode = code;
+}
+
+async function cmdSetup(opts) {
+  const homeDir = os.homedir();
+  const hosts = resolveTargetHosts(opts.host, homeDir);
+
+  if (opts.uninstall) {
+    const results = hosts.map((host) => uninstallHost(host, {
+      homeDir,
+      workspaceDir: opts.workspace,
+      dryRun: opts.dryRun,
+    }));
+    if (opts.json) {
+      process.stdout.write(JSON.stringify({ action: 'uninstall', dryRun: opts.dryRun, results }, null, 2) + '\n');
+    } else {
+      for (const r of results) {
+        process.stdout.write(`${r.host}: ${r.status} (${r.changes.length} change(s))\n`);
+        for (const c of r.changes) process.stdout.write(`  - [${c.action}] ${c.path}\n`);
+      }
+    }
+    return;
+  }
+
+  const bundle = await ensureBundle({
+    version: opts.version,
+    bundlePath: opts.bundle,
+    fromCheckout: opts.fromCheckout,
+    sha256: opts.sha256,
+    cacheDir: opts.cacheDir,
+    allowDownload: !opts.noDownload,
+    force: opts.force,
+    log: logErr,
+  });
+
+  const results = hosts.map((host) => configureHost(host, bundle, {
+    homeDir,
+    workspaceDir: opts.workspace,
+    allowedRoots: opts.allowedRoots,
+    dryRun: opts.dryRun,
+  }));
+
+  if (opts.json) {
+    process.stdout.write(JSON.stringify({
+      action: 'setup',
+      dryRun: opts.dryRun,
+      bundle: {
+        version: bundle.version,
+        bundleDir: bundle.bundleDir,
+        serverEntry: bundle.serverEntry,
+        sha256: bundle.sha256 || null,
+        source: bundle.source || null,
+      },
+      results,
+    }, null, 2) + '\n');
+    return;
+  }
+
+  process.stdout.write(`\nAlloFlow Remediation MCP v${bundle.version} ready (${bundle.bundleDir})\n`);
+  for (const r of results) {
+    process.stdout.write(`\n[${r.host}] ${r.status}\n`);
+    for (const c of r.changes) {
+      process.stdout.write(`  - ${c.action}: ${c.path}${c.backupPath ? ` (backup: ${c.backupPath})` : ''}\n`);
+    }
+    for (const n of r.notes) process.stdout.write(`  * ${n}\n`);
+  }
+  const java = checkJava();
+  if (!java.available) {
+    process.stdout.write('\nNote: Local Java was not detected on PATH. Install Java 17+ to enable local veraPDF (PDF/UA-1) and EPUBCheck validation.\n');
+  }
+  process.stdout.write('\nNext step in your AI host: ask it to run "remediation_capabilities" (and "remediation_setup" once if Chromium is not installed yet).\n');
+}
+
+async function cmdPrintConfig(opts) {
+  if (!opts.host || opts.host === 'auto' || opts.host === 'all') {
+    throw new Error('Specify a single host with --host <' + SUPPORTED_HOSTS.join('|') + '>');
+  }
+  const bundle = await ensureBundle({
+    version: opts.version,
+    bundlePath: opts.bundle,
+    fromCheckout: opts.fromCheckout,
+    sha256: opts.sha256,
+    cacheDir: opts.cacheDir,
+    allowDownload: !opts.noDownload,
+    force: opts.force,
+    log: logErr,
+  });
+  process.stdout.write(formatHostConfigSnippet(opts.host, bundle, { allowedRoots: opts.allowedRoots }));
+}
+
+function cmdDoctor(opts) {
+  const homeDir = os.homedir();
+  const cacheRoot = path.resolve(opts.cacheDir || defaultCacheRoot());
+  const versionDir = path.join(cacheRoot, 'v' + opts.version);
+  const cached = readCachedBundleIfValid(versionDir, opts.version);
+  const java = checkJava();
+  const detectedHosts = detectInstalledHosts(homeDir);
+  const antigravityConfigured = fs.existsSync(path.join(homeDir, '.gemini', 'config', 'plugins', SERVER_NAME, 'mcp_config.json'));
+  const codexConfigured = fs.existsSync(path.join(homeDir, '.codex', 'config.toml'))
+    && fs.readFileSync(path.join(homeDir, '.codex', 'config.toml'), 'utf8').includes(`[mcp_servers.${SERVER_NAME}]`);
+
+  const report = {
+    launcherVersion: PKG.version,
+    node: { version: process.version, supported: isNodeSupported() },
+    java,
+    cacheRoot,
+    cachedBundle: cached
+      ? { present: true, version: cached.version, bundleDir: cached.bundleDir, sha256: cached.sha256 }
+      : { present: false, expectedDir: versionDir },
+    detectedHosts,
+    configured: {
+      antigravity: antigravityConfigured,
+      codex: codexConfigured,
+    },
+  };
+
+  if (opts.json) {
+    process.stdout.write(JSON.stringify(report, null, 2) + '\n');
+    return;
+  }
+
+  process.stdout.write(`AlloFlow Remediation MCP Doctor (launcher v${PKG.version})\n`);
+  process.stdout.write(`- Node.js: ${report.node.version} (${report.node.supported ? 'OK' : 'UPGRADE REQUIRED: >=22.12.0'})\n`);
+  process.stdout.write(`- Java (veraPDF / EPUBCheck): ${java.available ? 'OK (' + java.detail + ')' : 'NOT FOUND (' + java.detail + ')'}\n`);
+  process.stdout.write(`- Cached bundle v${opts.version}: ${cached ? 'OK (' + cached.bundleDir + ')' : 'not cached yet (will fetch on first run/setup)'}\n`);
+  process.stdout.write(`- Detected hosts: ${detectedHosts.length ? detectedHosts.join(', ') : 'none auto-detected'}\n`);
+  process.stdout.write(`- Configured: antigravity=${antigravityConfigured}, codex=${codexConfigured}\n`);
+}
+
+async function main() {
+  const { command, opts, serverArgs } = parseArgs(process.argv.slice(2));
+  if (opts.help || command === 'help') {
+    process.stdout.write(helpText());
+    return;
+  }
+  if (opts.showVersion) {
+    process.stdout.write(PKG.version + '\n');
+    return;
+  }
+  if (command === 'run') {
+    await cmdRun(opts, serverArgs);
+  } else if (command === 'setup') {
+    await cmdSetup(opts);
+  } else if (command === 'doctor') {
+    cmdDoctor(opts);
+  } else if (command === 'print-config') {
+    await cmdPrintConfig(opts);
+  } else {
+    throw new Error(`Unknown command "${command}". Run with --help for usage.`);
+  }
+}
+
+if (require.main === module) {
+  main().catch((err) => {
+    logErr('ERROR: ' + (err && err.message || String(err)));
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { parseArgs, resolveTargetHosts, isNodeSupported, main };

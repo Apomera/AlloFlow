@@ -1,0 +1,378 @@
+'use strict';
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { SKILL_NAME } = require('./bundle_manager.cjs');
+
+const SERVER_NAME = 'alloflow-remediation';
+const SUPPORTED_HOSTS = Object.freeze([
+  'antigravity',
+  'codex',
+  'gemini-cli',
+  'cursor',
+  'claude-code',
+  'vscode',
+  'claude-desktop',
+]);
+
+function buildServerEnv(bundle, { allowedRoots = null } = {}) {
+  const env = {
+    ALLOFLOW_MCP_ASSETS_DIR: bundle.assetsDir,
+    ALLOFLOW_MCP_SKILLS_DIR: bundle.skillsDir,
+    ALLOFLOW_MCP_NO_KEY_FILES: '1',
+  };
+  if (allowedRoots && String(allowedRoots).trim()) {
+    env.ALLOFLOW_MCP_ALLOWED_ROOTS = path.resolve(String(allowedRoots).trim());
+  }
+  return env;
+}
+
+function buildStandardMcpEntry(bundle, { allowedRoots = null, timeoutMs = null, includeType = false } = {}) {
+  const entry = {};
+  if (includeType) entry.type = 'stdio';
+  entry.command = 'node';
+  entry.args = [bundle.serverEntry];
+  entry.env = buildServerEnv(bundle, { allowedRoots });
+  if (timeoutMs !== null) entry.timeout = timeoutMs;
+  return entry;
+}
+
+function tomlString(value) {
+  return JSON.stringify(String(value));
+}
+
+function renderCodexTomlBlock(bundle, { allowedRoots = null } = {}) {
+  const env = buildServerEnv(bundle, { allowedRoots });
+  const lines = [
+    `[mcp_servers.${SERVER_NAME}]`,
+    `command = "node"`,
+    `args = [${tomlString(bundle.serverEntry)}]`,
+    `startup_timeout_sec = 60`,
+    `tool_timeout_sec = 1800`,
+    '',
+    `[mcp_servers.${SERVER_NAME}.env]`,
+  ];
+  for (const [key, val] of Object.entries(env)) {
+    lines.push(`${key} = ${tomlString(val)}`);
+  }
+  return lines.join('\n') + '\n';
+}
+
+function stripTomlTable(content, tableNames) {
+  const targetSet = new Set(tableNames);
+  const lines = String(content || '').replace(/\r\n/g, '\n').split('\n');
+  const kept = [];
+  let skipping = false;
+  for (const line of lines) {
+    const headerMatch = /^\s*\[([^\[\]]+)\]\s*(?:#.*)?$/.exec(line);
+    if (headerMatch) {
+      const header = headerMatch[1].trim();
+      skipping = targetSet.has(header);
+      if (skipping) continue;
+    }
+    if (!skipping) kept.push(line);
+  }
+  while (kept.length > 0 && kept[kept.length - 1].trim() === '') kept.pop();
+  return kept.length ? kept.join('\n') + '\n' : '';
+}
+
+function upsertCodexConfigToml(existingContent, bundle, options = {}) {
+  const cleaned = stripTomlTable(existingContent, [
+    `mcp_servers.${SERVER_NAME}`,
+    `mcp_servers.${SERVER_NAME}.env`,
+  ]);
+  const block = renderCodexTomlBlock(bundle, options);
+  if (!cleaned) return block;
+  return cleaned.trimEnd() + '\n\n' + block;
+}
+
+function removeFromCodexConfigToml(existingContent) {
+  return stripTomlTable(existingContent, [
+    `mcp_servers.${SERVER_NAME}`,
+    `mcp_servers.${SERVER_NAME}.env`,
+  ]);
+}
+
+function backupFileIfExists(filePath) {
+  if (!fs.existsSync(filePath)) return null;
+  const backupPath = filePath + '.alloflow.bak';
+  fs.copyFileSync(filePath, backupPath);
+  return backupPath;
+}
+
+function readJsonObjectOrEmpty(filePath) {
+  if (!fs.existsSync(filePath)) return {};
+  const raw = fs.readFileSync(filePath, 'utf8').trim();
+  if (!raw) return {};
+  const parsed = JSON.parse(raw);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error(`Expected JSON object in ${filePath}`);
+  }
+  return parsed;
+}
+
+function writeFileSafe(filePath, content, { dryRun = false, backup = true } = {}) {
+  if (dryRun) {
+    return { path: filePath, action: fs.existsSync(filePath) ? 'would-update' : 'would-create' };
+  }
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const backupPath = backup ? backupFileIfExists(filePath) : null;
+  const existed = fs.existsSync(filePath);
+  fs.writeFileSync(filePath, content, 'utf8');
+  return { path: filePath, action: existed ? 'updated' : 'created', backupPath };
+}
+
+function copySkillSafe(bundle, destSkillDir, { dryRun = false } = {}) {
+  const destSkillFile = path.join(destSkillDir, 'SKILL.md');
+  if (dryRun) {
+    return { path: destSkillFile, action: fs.existsSync(destSkillFile) ? 'would-update' : 'would-create' };
+  }
+  fs.mkdirSync(destSkillDir, { recursive: true });
+  const existed = fs.existsSync(destSkillFile);
+  fs.copyFileSync(bundle.skillFile, destSkillFile);
+  return { path: destSkillFile, action: existed ? 'updated' : 'created' };
+}
+
+function buildAntigravityPluginJson(bundle) {
+  // Strictly uses official top-level plugin.json fields only.
+  return {
+    name: SERVER_NAME,
+    displayName: 'AlloFlow Document Accessibility',
+    version: bundle.version,
+    description: 'Local-first WCAG 2.1 AA and PDF/UA-1 document remediation pipeline with axe-core, IBM Equal Access, and bundled veraPDF validation.',
+    author: {
+      name: 'Aaron Pomeranz',
+      url: 'https://github.com/Apomera',
+    },
+    homepage: 'https://apomera.github.io/AlloFlow/remediation.html',
+    repository: 'https://github.com/Apomera/AlloFlow',
+    suggestedPrompts: [
+      'Check remediation capabilities on this machine and run setup if needed',
+      'Audit and remediate a local PDF into an original-layout tagged PDF/UA-1 and accessible HTML companion',
+      'Validate an existing PDF against PDF/UA-1 with local veraPDF and explain any failed rules',
+    ],
+  };
+}
+
+function detectInstalledHosts(homeDir = os.homedir()) {
+  const detected = [];
+  if (fs.existsSync(path.join(homeDir, '.gemini', 'config'))) detected.push('antigravity');
+  if (fs.existsSync(path.join(homeDir, '.codex'))) detected.push('codex');
+  if (fs.existsSync(path.join(homeDir, '.gemini', 'settings.json'))) detected.push('gemini-cli');
+  if (fs.existsSync(path.join(homeDir, '.cursor'))) detected.push('cursor');
+  if (fs.existsSync(path.join(homeDir, '.claude'))) detected.push('claude-code');
+  return detected;
+}
+
+function configureHost(host, bundle, {
+  homeDir = os.homedir(),
+  workspaceDir = null,
+  allowedRoots = null,
+  dryRun = false,
+} = {}) {
+  const changes = [];
+  const notes = [];
+
+  if (host === 'antigravity') {
+    const pluginDir = path.join(homeDir, '.gemini', 'config', 'plugins', SERVER_NAME);
+    const pluginJsonPath = path.join(pluginDir, 'plugin.json');
+    const mcpConfigPath = path.join(pluginDir, 'mcp_config.json');
+    const skillDir = path.join(pluginDir, 'skills', SKILL_NAME);
+
+    changes.push(writeFileSafe(
+      pluginJsonPath,
+      JSON.stringify(buildAntigravityPluginJson(bundle), null, 2) + '\n',
+      { dryRun, backup: false }
+    ));
+    changes.push(writeFileSafe(
+      mcpConfigPath,
+      JSON.stringify({ mcpServers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots }) } }, null, 2) + '\n',
+      { dryRun, backup: false }
+    ));
+    changes.push(copySkillSafe(bundle, skillDir, { dryRun }));
+    notes.push('Antigravity loads plugins from ~/.gemini/config/plugins/alloflow-remediation automatically. Restart or toggle in Customizations if already open.');
+    return { host, status: dryRun ? 'dry-run' : 'configured', changes, notes };
+  }
+
+  if (host === 'codex') {
+    const codexConfigPath = path.join(homeDir, '.codex', 'config.toml');
+    const existing = fs.existsSync(codexConfigPath) ? fs.readFileSync(codexConfigPath, 'utf8') : '';
+    const updated = upsertCodexConfigToml(existing, bundle, { allowedRoots });
+    changes.push(writeFileSafe(codexConfigPath, updated, { dryRun, backup: true }));
+    const skillDir = path.join(homeDir, '.agents', 'skills', SKILL_NAME);
+    changes.push(copySkillSafe(bundle, skillDir, { dryRun }));
+    notes.push('Codex MCP server configured with tool_timeout_sec = 1800 and skill installed in ~/.agents/skills/' + SKILL_NAME + '.');
+    return { host, status: dryRun ? 'dry-run' : 'configured', changes, notes };
+  }
+
+  if (host === 'gemini-cli') {
+    const settingsPath = path.join(homeDir, '.gemini', 'settings.json');
+    const settings = readJsonObjectOrEmpty(settingsPath);
+    const mcpServers = (settings.mcpServers && typeof settings.mcpServers === 'object' && !Array.isArray(settings.mcpServers))
+      ? { ...settings.mcpServers }
+      : {};
+    mcpServers[SERVER_NAME] = buildStandardMcpEntry(bundle, { allowedRoots, timeoutMs: 1800000 });
+    const updated = { ...settings, mcpServers };
+    changes.push(writeFileSafe(settingsPath, JSON.stringify(updated, null, 2) + '\n', { dryRun, backup: true }));
+    const skillDir = path.join(homeDir, '.gemini', 'skills', SKILL_NAME);
+    changes.push(copySkillSafe(bundle, skillDir, { dryRun }));
+    notes.push('Gemini CLI configured in ~/.gemini/settings.json with 30-minute tool timeout.');
+    return { host, status: dryRun ? 'dry-run' : 'configured', changes, notes };
+  }
+
+  if (host === 'cursor') {
+    const mcpJsonPath = path.join(homeDir, '.cursor', 'mcp.json');
+    const cfg = readJsonObjectOrEmpty(mcpJsonPath);
+    const mcpServers = (cfg.mcpServers && typeof cfg.mcpServers === 'object' && !Array.isArray(cfg.mcpServers))
+      ? { ...cfg.mcpServers }
+      : {};
+    mcpServers[SERVER_NAME] = buildStandardMcpEntry(bundle, { allowedRoots });
+    changes.push(writeFileSafe(mcpJsonPath, JSON.stringify({ ...cfg, mcpServers }, null, 2) + '\n', { dryRun, backup: true }));
+    const skillDir = path.join(homeDir, '.cursor', 'skills', SKILL_NAME);
+    changes.push(copySkillSafe(bundle, skillDir, { dryRun }));
+    notes.push('Cursor configured in ~/.cursor/mcp.json and skill copied to ~/.cursor/skills/' + SKILL_NAME + '.');
+    return { host, status: dryRun ? 'dry-run' : 'configured', changes, notes };
+  }
+
+  if (host === 'claude-code') {
+    const skillDir = path.join(homeDir, '.claude', 'skills', SKILL_NAME);
+    changes.push(copySkillSafe(bundle, skillDir, { dryRun }));
+    if (workspaceDir) {
+      const mcpJsonPath = path.join(path.resolve(workspaceDir), '.mcp.json');
+      const cfg = readJsonObjectOrEmpty(mcpJsonPath);
+      const mcpServers = (cfg.mcpServers && typeof cfg.mcpServers === 'object' && !Array.isArray(cfg.mcpServers))
+        ? { ...cfg.mcpServers }
+        : {};
+      mcpServers[SERVER_NAME] = buildStandardMcpEntry(bundle, { allowedRoots, includeType: true });
+      changes.push(writeFileSafe(mcpJsonPath, JSON.stringify({ ...cfg, mcpServers }, null, 2) + '\n', { dryRun, backup: true }));
+    }
+    const envFlags = Object.entries(buildServerEnv(bundle, { allowedRoots }))
+      .map(([k, v]) => `-e "${k}=${v}"`).join(' ');
+    notes.push(`Skill installed in ~/.claude/skills/${SKILL_NAME}. Register globally in Claude Code with: claude mcp add ${SERVER_NAME} ${envFlags} -- node "${bundle.serverEntry}"`);
+    return { host, status: dryRun ? 'dry-run' : 'configured', changes, notes };
+  }
+
+  if (host === 'vscode') {
+    if (!workspaceDir) {
+      notes.push('Pass --workspace <path> to write <workspace>/.vscode/mcp.json, or run print-config --host vscode to copy the snippet.');
+      return { host, status: 'info-only', changes, notes };
+    }
+    const mcpJsonPath = path.join(path.resolve(workspaceDir), '.vscode', 'mcp.json');
+    const cfg = readJsonObjectOrEmpty(mcpJsonPath);
+    const servers = (cfg.servers && typeof cfg.servers === 'object' && !Array.isArray(cfg.servers))
+      ? { ...cfg.servers }
+      : {};
+    servers[SERVER_NAME] = buildStandardMcpEntry(bundle, { allowedRoots, includeType: true });
+    changes.push(writeFileSafe(mcpJsonPath, JSON.stringify({ ...cfg, servers }, null, 2) + '\n', { dryRun, backup: true }));
+    notes.push('VS Code configured in ' + mcpJsonPath + '.');
+    return { host, status: dryRun ? 'dry-run' : 'configured', changes, notes };
+  }
+
+  if (host === 'claude-desktop') {
+    const mcpbHint = bundle.mcpbPath || '(download alloflow-remediation.mcpb from GitHub Releases)';
+    notes.push(`Claude Desktop uses one-click MCPB install: open Settings > Extensions and drag in ${mcpbHint}.`);
+    return { host, status: 'info-only', changes, notes };
+  }
+
+  throw new Error(`Unsupported host "${host}". Supported: ${SUPPORTED_HOSTS.join(', ')}`);
+}
+
+function uninstallHost(host, { homeDir = os.homedir(), workspaceDir = null, dryRun = false } = {}) {
+  const changes = [];
+  const removePath = (target) => {
+    if (!fs.existsSync(target)) return;
+    if (dryRun) {
+      changes.push({ path: target, action: 'would-remove' });
+      return;
+    }
+    fs.rmSync(target, { recursive: true, force: true });
+    changes.push({ path: target, action: 'removed' });
+  };
+  const removeJsonKey = (filePath, sectionKey) => {
+    if (!fs.existsSync(filePath)) return;
+    const cfg = readJsonObjectOrEmpty(filePath);
+    if (!cfg[sectionKey] || typeof cfg[sectionKey] !== 'object' || !(SERVER_NAME in cfg[sectionKey])) return;
+    const nextSection = { ...cfg[sectionKey] };
+    delete nextSection[SERVER_NAME];
+    const nextCfg = { ...cfg, [sectionKey]: nextSection };
+    changes.push(writeFileSafe(filePath, JSON.stringify(nextCfg, null, 2) + '\n', { dryRun, backup: true }));
+  };
+
+  if (host === 'antigravity') {
+    removePath(path.join(homeDir, '.gemini', 'config', 'plugins', SERVER_NAME));
+  } else if (host === 'codex') {
+    const codexConfigPath = path.join(homeDir, '.codex', 'config.toml');
+    if (fs.existsSync(codexConfigPath)) {
+      const existing = fs.readFileSync(codexConfigPath, 'utf8');
+      const cleaned = removeFromCodexConfigToml(existing);
+      if (cleaned !== existing) {
+        changes.push(writeFileSafe(codexConfigPath, cleaned, { dryRun, backup: true }));
+      }
+    }
+    removePath(path.join(homeDir, '.agents', 'skills', SKILL_NAME));
+  } else if (host === 'gemini-cli') {
+    removeJsonKey(path.join(homeDir, '.gemini', 'settings.json'), 'mcpServers');
+    removePath(path.join(homeDir, '.gemini', 'skills', SKILL_NAME));
+  } else if (host === 'cursor') {
+    removeJsonKey(path.join(homeDir, '.cursor', 'mcp.json'), 'mcpServers');
+    removePath(path.join(homeDir, '.cursor', 'skills', SKILL_NAME));
+  } else if (host === 'claude-code') {
+    removePath(path.join(homeDir, '.claude', 'skills', SKILL_NAME));
+    if (workspaceDir) removeJsonKey(path.join(path.resolve(workspaceDir), '.mcp.json'), 'mcpServers');
+  } else if (host === 'vscode') {
+    if (workspaceDir) removeJsonKey(path.join(path.resolve(workspaceDir), '.vscode', 'mcp.json'), 'servers');
+  } else if (host === 'claude-desktop') {
+    // Managed in Claude Desktop Settings > Extensions.
+  } else {
+    throw new Error(`Unsupported host "${host}". Supported: ${SUPPORTED_HOSTS.join(', ')}`);
+  }
+
+  return { host, status: dryRun ? 'dry-run' : 'uninstalled', changes };
+}
+
+function formatHostConfigSnippet(host, bundle, { allowedRoots = null } = {}) {
+  if (host === 'codex') {
+    return renderCodexTomlBlock(bundle, { allowedRoots });
+  }
+  if (host === 'antigravity') {
+    return JSON.stringify({
+      pluginJson: buildAntigravityPluginJson(bundle),
+      mcpConfig: { mcpServers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots }) } },
+    }, null, 2) + '\n';
+  }
+  if (host === 'gemini-cli') {
+    return JSON.stringify({
+      mcpServers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots, timeoutMs: 1800000 }) },
+    }, null, 2) + '\n';
+  }
+  if (host === 'vscode') {
+    return JSON.stringify({
+      servers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots, includeType: true }) },
+    }, null, 2) + '\n';
+  }
+  if (host === 'cursor' || host === 'claude-code') {
+    return JSON.stringify({
+      mcpServers: { [SERVER_NAME]: buildStandardMcpEntry(bundle, { allowedRoots, includeType: host === 'claude-code' }) },
+    }, null, 2) + '\n';
+  }
+  if (host === 'claude-desktop') {
+    return `Drag ${bundle.mcpbPath || 'alloflow-remediation.mcpb'} into Claude Desktop > Settings > Extensions.\n`;
+  }
+  throw new Error(`Unsupported host "${host}". Supported: ${SUPPORTED_HOSTS.join(', ')}`);
+}
+
+module.exports = {
+  SERVER_NAME,
+  SUPPORTED_HOSTS,
+  buildServerEnv,
+  buildStandardMcpEntry,
+  buildAntigravityPluginJson,
+  renderCodexTomlBlock,
+  upsertCodexConfigToml,
+  removeFromCodexConfigToml,
+  detectInstalledHosts,
+  configureHost,
+  uninstallHost,
+  formatHostConfigSnippet,
+};

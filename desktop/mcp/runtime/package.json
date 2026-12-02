@@ -19,6 +19,7 @@
     "@daisy/ace-config": {
       "conf": "10.2.0"
     },
-    "extract-zip": "$extract-zip"
+    "extract-zip": "$extract-zip",
+    "ws": "8.23.1"
   }
 }

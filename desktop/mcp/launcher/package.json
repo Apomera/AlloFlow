@@ -1,0 +1,44 @@
+{
+  "name": "@alloflow/remediation-mcp",
+  "version": "0.12.0",
+  "description": "Universal launcher and one-command host setup for the local-first AlloFlow Document Accessibility MCP server (Antigravity, Codex, Claude Code, Cursor, Gemini CLI, VS Code, Claude Desktop).",
+  "license": "AGPL-3.0-or-later",
+  "author": {
+    "name": "Aaron Pomeranz",
+    "url": "https://github.com/Apomera"
+  },
+  "homepage": "https://apomera.github.io/AlloFlow/remediation.html",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Apomera/AlloFlow.git",
+    "directory": "desktop/mcp/launcher"
+  },
+  "bugs": {
+    "url": "https://github.com/Apomera/AlloFlow/issues"
+  },
+  "keywords": [
+    "accessibility",
+    "pdf",
+    "pdf-ua",
+    "wcag",
+    "remediation",
+    "mcp",
+    "alloflow",
+    "education",
+    "verapdf",
+    "axe-core"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "alloflow-remediation-mcp": "./bin/alloflow-remediation-mcp.cjs"
+  },
+  "main": "./lib/bundle_manager.cjs",
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md"
+  ],
+  "dependencies": {}
+}

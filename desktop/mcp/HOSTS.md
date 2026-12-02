@@ -4,7 +4,28 @@ The connector is a plain MCP server: newline-delimited JSON-RPC over stdio by de
 optional Streamable HTTP transport. Nothing in it depends on Claude. The bundled skill and prompt
 are standard MCP features that hosts without skill support simply ignore.
 
-## Get the files
+## Quick setup (recommended, no repo clone)
+
+The universal launcher (`desktop/mcp/launcher`, package `@alloflow/remediation-mcp`) downloads and
+SHA-256-verifies the official `.mcpb` release once into `~/.alloflow-mcp/bundles/`, writes the
+host's MCP configuration, and installs the bundled `alloflow-pdf-remediation` skill so hosts like
+Antigravity and Codex drive the keyless agent-bridge loop automatically:
+
+```bash
+# Auto-detect installed hosts (Antigravity, Codex, Gemini CLI, Cursor, Claude Code)
+npx -y @alloflow/remediation-mcp setup
+
+# Or target specific hosts (supports --dry-run, --uninstall, and --bundle <local-.mcpb>)
+npx -y @alloflow/remediation-mcp setup --host antigravity,codex
+```
+
+From a local checkout or downloaded `.mcpb` without npm:
+
+```bash
+node desktop/mcp/launcher/bin/alloflow-remediation-mcp.cjs setup --host antigravity,codex --bundle desktop/dist/mcpb/alloflow-remediation.mcpb
+```
+
+## Manual setup (get the files directly)
 
 Either work from a checkout of this repository, or extract the release bundle. The `.mcpb` file is a
 zip archive: rename it to `.zip` or extract it directly.
