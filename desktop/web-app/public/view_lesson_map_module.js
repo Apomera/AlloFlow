@@ -604,10 +604,35 @@ function _lmSaveRecentToolId(id) {
   } catch (_) {}
   return next;
 }
+const LESSON_MAP_QUICK_LANGUAGES = [{
+  value: 'English',
+  label: 'English'
+}, {
+  value: 'Spanish',
+  label: 'Spanish'
+}, {
+  value: 'French',
+  label: 'French'
+}, {
+  value: 'Arabic',
+  label: 'Arabic'
+}, {
+  value: 'Chinese (Simplified)',
+  label: 'Chinese'
+}];
 function _lmCountTerms(raw) {
   const s = String(raw || '').trim();
   if (!s) return 0;
   return s.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean).length;
+}
+function _lmLooksLikeWordList(raw) {
+  const s = String(raw || '').trim();
+  if (!s || s.length > 600) return false;
+  if (/[.!?]/.test(s)) return false;
+  const parts = s.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean);
+  if (parts.length < 3 || parts.length > 30) return false;
+  const maxWordsInAnyTerm = Math.max(...parts.map(p => p.split(/\s+/).length));
+  return maxWordsInAnyTerm <= 4;
 }
 function _lmGradeNeighbors(currentGrade) {
   const idx = LESSON_MAP_GRADES.indexOf(currentGrade);
@@ -702,6 +727,10 @@ function _ensureLessonMapCss() {
     .theme-dark [data-lesson-map="true"] .lm-muted{color:#cbd5e1!important}
     .theme-dark [data-lesson-map="true"] .lm-soft-btn{background-color:#1e293b!important;border-color:#475569!important;color:#e2e8f0!important}
     .theme-dark [data-lesson-map="true"] .lm-soft-btn:hover{background-color:#334155!important}
+    .theme-dark [data-lesson-map="true"] .lm-ready-banner{background-color:#064e3b!important;border-color:#10b981!important;color:#ecfdf5!important}
+    .theme-dark [data-lesson-map="true"] .lm-warn-banner{background-color:#451a03!important;border-color:#f59e0b!important;color:#fef3c7!important}
+    .theme-dark [data-lesson-map="true"] .lm-progress-track{background-color:#334155!important}
+    .theme-dark [data-lesson-map="true"] .lm-kbd{background-color:#1e293b!important;border-color:#475569!important;color:#cbd5e1!important}
     .theme-dark [data-lesson-map-rail="true"],
     .theme-dark [data-lesson-map-rail="true"] .lm-surface{background-color:#0f172a!important;border-color:#334155!important;color:#f1f5f9!important}
     .theme-dark [data-lesson-map-rail="true"] .lm-soft-btn{background-color:#1e293b!important;border-color:#475569!important;color:#e2e8f0!important}
@@ -710,9 +739,13 @@ function _ensureLessonMapCss() {
     .theme-contrast [data-lesson-map="true"] .lm-subpanel,
     .theme-contrast [data-lesson-map="true"] .lm-input,
     .theme-contrast [data-lesson-map="true"] .lm-soft-btn,
+    .theme-contrast [data-lesson-map="true"] .lm-ready-banner,
+    .theme-contrast [data-lesson-map="true"] .lm-warn-banner,
+    .theme-contrast [data-lesson-map="true"] .lm-kbd,
     .theme-contrast [data-lesson-map-rail="true"],
     .theme-contrast [data-lesson-map-rail="true"] .lm-surface,
     .theme-contrast [data-lesson-map-rail="true"] .lm-soft-btn{background-color:#000!important;border:2px solid #fff!important;color:#fff!important}
+    .theme-contrast [data-lesson-map="true"] .lm-progress-track{background-color:#222!important;border:1px solid #fff!important}
     .theme-contrast [data-lesson-map="true"] .lm-heading,
     .theme-contrast [data-lesson-map="true"] .lm-muted{color:#fff!important}
     .theme-contrast [data-lesson-map="true"] .lm-accent{color:#ffff00!important}
@@ -1003,6 +1036,12 @@ function LessonMapView(props) {
       }
     }
   }, [hasMaterial, isGeneratingSource, sourceTab]);
+  const handleLanguageSelect = lang => {
+    setLeveledTextLanguage(lang);
+    if (lang && lang !== 'English') {
+      setSelectedLanguages(prev => Array.isArray(prev) && prev.includes(lang) ? prev : [...(Array.isArray(prev) ? prev : []), lang]);
+    }
+  };
   const runGrabAndGo = async () => {
     const tool = grabTools.find(g => g.id === selectedGrabId);
     if (!tool) return;
@@ -1023,8 +1062,9 @@ function LessonMapView(props) {
     // never races against a concurrent setInputText while GenDispatcher lazy-loads,
     // then seed sourceTopic & inputText so the user can seamlessly chain more boxes!
     const seedText = tool.id === 'glossary' ? `Vocabulary focus (${gradeLevel}): ${raw}` : `Lesson focus (${gradeLevel}): ${raw}`;
+    const langOverride = leveledTextLanguage && leveledTextLanguage !== 'English' ? leveledTextLanguage : null;
     try {
-      await handleGenerate(tool.id, null, false, seedText, {
+      await handleGenerate(tool.id, langOverride, false, seedText, {
         rethrowErrors: true
       });
       setSourceTopic(raw.slice(0, 200));
@@ -1432,7 +1472,7 @@ function LessonMapView(props) {
     className: "absolute right-2 inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-200 hover:text-slate-900"
   }, "\u2715") : /*#__PURE__*/React.createElement("kbd", {
     "aria-hidden": "true",
-    className: "lm-muted pointer-events-none absolute right-2.5 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-500"
+    className: "lm-kbd pointer-events-none absolute right-2.5 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-500"
   }, "/")), !toolQuery.trim() && finderFocused && recentToolItems.length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-lesson-map-finder-recents": true,
     className: "lm-surface mt-1.5 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-sm"
@@ -1664,6 +1704,12 @@ function LessonMapView(props) {
       rows: 3,
       value: grabInput,
       onChange: e => setGrabInput(e.target.value),
+      onKeyDown: e => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && aiUsable && !isProcessing && grabInput.trim()) {
+          e.preventDefault();
+          runGrabAndGo();
+        }
+      },
       placeholder: activeTool.placeholder,
       className: "lm-input w-full rounded-xl border border-teal-300 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-500"
     }), Array.isArray(activeTool.templates) && activeTool.templates.length > 0 && /*#__PURE__*/React.createElement("div", {
@@ -1679,7 +1725,7 @@ function LessonMapView(props) {
       className: "lm-soft-btn min-h-8 rounded-full border border-teal-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
     }, tpl.label))), /*#__PURE__*/React.createElement("div", {
       className: "grid grid-cols-1 gap-2 sm:grid-cols-2"
-    }, /*#__PURE__*/React.createElement("label", {
+    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
       className: "lm-muted block text-xs font-bold text-slate-700"
     }, tx('lesson_map.grade_level', 'Grade level'), /*#__PURE__*/React.createElement(LmSelect, {
       value: gradeLevel,
@@ -1688,16 +1734,40 @@ function LessonMapView(props) {
     }, LESSON_MAP_GRADES.map(g => /*#__PURE__*/React.createElement("option", {
       key: g,
       value: g
-    }, g)))), /*#__PURE__*/React.createElement("label", {
+    }, g)))), (() => {
+      const chips = _lmGradeNeighbors(gradeLevel);
+      if (chips.length < 2) return null;
+      return /*#__PURE__*/React.createElement("div", {
+        "data-lesson-map-grab-grade-chips": true,
+        className: "mt-1.5 flex flex-wrap items-center gap-1"
+      }, chips.map(c => /*#__PURE__*/React.createElement("button", {
+        key: c.grade,
+        type: "button",
+        "data-lesson-map-grab-grade-chip": c.grade,
+        "aria-pressed": c.grade === gradeLevel,
+        onClick: () => setGradeLevel(c.grade),
+        className: `min-h-7 rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${c.grade === gradeLevel ? 'border-teal-700 bg-teal-700 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50'}`
+      }, c.grade.replace(/\s+Grade$/i, ''), c.hint !== 'current' ? ` (${c.hint})` : '')));
+    })()), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
       className: "lm-muted block text-xs font-bold text-slate-700"
     }, tx('lesson_map.output_language', 'Output language'), /*#__PURE__*/React.createElement(LmSelect, {
       value: leveledTextLanguage,
-      onChange: e => setLeveledTextLanguage(e.target.value),
+      onChange: e => handleLanguageSelect(e.target.value),
       className: "text-xs"
     }, LESSON_MAP_LANGUAGES.map(l => /*#__PURE__*/React.createElement("option", {
       key: l,
       value: l
-    }, l))))), /*#__PURE__*/React.createElement("div", {
+    }, l)))), /*#__PURE__*/React.createElement("div", {
+      "data-lesson-map-grab-lang-chips": true,
+      className: "mt-1.5 flex flex-wrap items-center gap-1"
+    }, LESSON_MAP_QUICK_LANGUAGES.map(lang => /*#__PURE__*/React.createElement("button", {
+      key: lang.value,
+      type: "button",
+      "data-lesson-map-grab-lang-chip": lang.value,
+      "aria-pressed": leveledTextLanguage === lang.value,
+      onClick: () => handleLanguageSelect(lang.value),
+      className: `min-h-7 rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${leveledTextLanguage === lang.value ? 'border-teal-700 bg-teal-700 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50'}`
+    }, lang.label))))), /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap items-center justify-between gap-2 pt-1"
     }, /*#__PURE__*/React.createElement("span", {
       className: "lm-muted text-xs text-teal-900"
@@ -1712,7 +1782,7 @@ function LessonMapView(props) {
     }))), !aiUsable && /*#__PURE__*/React.createElement("div", {
       "data-lesson-map-ai-hint": true,
       role: "status",
-      className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+      className: "lm-warn-banner flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
     }, /*#__PURE__*/React.createElement("span", {
       className: "font-semibold"
     }, tx('lesson_map.grab_ai_hint', 'AI is not connected yet — connect an AI provider to generate this tool, or try Math Fluency & Offline Packets (no AI required).')), /*#__PURE__*/React.createElement("div", {
@@ -1829,7 +1899,7 @@ function LessonMapView(props) {
     return /*#__PURE__*/React.createElement("div", {
       className: "mt-3 space-y-2"
     }, /*#__PURE__*/React.createElement("div", {
-      className: "rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2"
+      className: "lm-ready-banner rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2"
     }, /*#__PURE__*/React.createElement("div", {
       className: "min-w-0 flex-1 font-semibold"
     }, /*#__PURE__*/React.createElement("strong", null, isGrabSeed ? tx('lesson_map.seed_ready', 'Quick-tool seed ready') : tx('lesson_map.words_ready', '{count} words ready', {
@@ -1970,9 +2040,32 @@ function LessonMapView(props) {
     rows: 4,
     value: inputText,
     onChange: e => setInputText(e.target.value),
+    onKeyDown: e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && hasMaterial) {
+        e.preventDefault();
+        setEditingSource(false);
+      }
+    },
     placeholder: tx('lesson_map.paste_placeholder', 'Paste your reading, article, notes, or type text here...'),
     className: "lm-input w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900"
-  }), /*#__PURE__*/React.createElement("div", {
+  }), _lmLooksLikeWordList(inputText) && /*#__PURE__*/React.createElement("div", {
+    "data-lesson-map-wordlist-hint": true,
+    role: "status",
+    className: "lm-surface flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-300 bg-teal-50/80 px-3 py-2 text-xs text-teal-950"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "font-semibold"
+  }, "\uD83D\uDCA1 ", tx('lesson_map.wordlist_detected', 'Looks like a word list ({count} terms) — jump straight into Vocabulary / Glossary?', {
+    count: _lmCountTerms(inputText)
+  })), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-lesson-map-wordlist-jump": true,
+    onClick: () => {
+      setGrabInput(String(inputText || '').trim());
+      setSelectedGrabId('glossary');
+      setBranch('grab');
+    },
+    className: "min-h-8 rounded-lg bg-teal-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-teal-800"
+  }, tx('lesson_map.open_in_glossary', 'Open in Glossary →'))), /*#__PURE__*/React.createElement("div", {
     className: "flex justify-end"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -2163,22 +2256,28 @@ function LessonMapView(props) {
       onClick: () => setGradeLevel(c.grade),
       className: `min-h-7 rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${c.grade === gradeLevel ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`
     }, c.grade.replace(/\s+Grade$/i, ''), c.hint !== 'current' ? ` (${c.hint})` : '')));
-  })()), /*#__PURE__*/React.createElement("label", {
+  })()), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     className: "lm-muted block text-xs font-bold text-slate-700"
   }, tx('lesson_map.output_language', 'Output language'), /*#__PURE__*/React.createElement(LmSelect, {
     value: leveledTextLanguage,
-    onChange: e => {
-      const lang = e.target.value;
-      setLeveledTextLanguage(lang);
-      if (lang && lang !== 'English') {
-        setSelectedLanguages(prev => Array.isArray(prev) && prev.includes(lang) ? prev : [...(Array.isArray(prev) ? prev : []), lang]);
-      }
-    },
+    onChange: e => handleLanguageSelect(e.target.value),
     className: "text-sm"
   }, LESSON_MAP_LANGUAGES.map(l => /*#__PURE__*/React.createElement("option", {
     key: l,
     value: l
-  }, l))))), showMoreTune && /*#__PURE__*/React.createElement("div", {
+  }, l)))), /*#__PURE__*/React.createElement("div", {
+    "data-lesson-map-lang-chips": true,
+    className: "mt-1.5 flex flex-wrap items-center gap-1"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "lm-muted text-[10px] font-bold uppercase tracking-wider text-slate-500"
+  }, tx('lesson_map.quick_lang', 'Quick lang:')), LESSON_MAP_QUICK_LANGUAGES.map(lang => /*#__PURE__*/React.createElement("button", {
+    key: lang.value,
+    type: "button",
+    "data-lesson-map-lang-chip": lang.value,
+    "aria-pressed": leveledTextLanguage === lang.value,
+    onClick: () => handleLanguageSelect(lang.value),
+    className: `min-h-7 rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${leveledTextLanguage === lang.value ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`
+  }, lang.label))))), showMoreTune && /*#__PURE__*/React.createElement("div", {
     "data-lesson-map-more-tune-panel": true,
     className: "lm-subpanel mt-3 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:grid-cols-2"
   }, /*#__PURE__*/React.createElement("label", {
@@ -2259,7 +2358,7 @@ function LessonMapView(props) {
   }, tx('lesson_map.mode_full_pack', 'Build a Full Pack')))), !aiUsable && /*#__PURE__*/React.createElement("div", {
     "data-lesson-map-step3-ai-hint": true,
     role: "status",
-    className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+    className: "lm-warn-banner flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-semibold"
   }, tx('lesson_map.step3_ai_hint', 'Connect an AI provider to build adapted readings, vocabulary, and checks — or explore Offline Packets & Math Fluency right away with no AI needed.')), /*#__PURE__*/React.createElement("div", {
@@ -2281,7 +2380,7 @@ function LessonMapView(props) {
     "aria-valuemin": 0,
     "aria-valuemax": roleBoxes.length,
     "aria-valuenow": builtCount,
-    className: "h-2 w-full overflow-hidden rounded-full bg-slate-100"
+    className: "lm-progress-track h-2 w-full overflow-hidden rounded-full bg-slate-100"
   }, /*#__PURE__*/React.createElement("div", {
     className: "h-full rounded-full bg-gradient-to-r from-indigo-600 to-emerald-500 transition-all",
     style: {

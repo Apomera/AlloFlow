@@ -575,6 +575,71 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     });
     expect(host.querySelector('[data-lesson-map-rail-item="simplified"]').textContent).toContain('(2)');
   });
+
+  it('auto-detects pasted word lists in Step 1 with 1-click Glossary jump and syncs bilingual quick language chips across Step 2 and Grab & Go', async () => {
+    const setLeveledTextLanguage = vi.fn();
+    const setSelectedLanguages = vi.fn();
+    const handleGenerate = vi.fn(async () => {});
+    const onOpenViewer = vi.fn();
+
+    // 1. Pasting a 5-word comma list in Step 1 triggers the smart word-list hint -> 1-click jump to Grab & Go Glossary
+    mount(Mod.LessonMapView, {
+      inputText: 'mitosis, meiosis, chromosome, allele, phenotype',
+      leveledTextLanguage: 'English',
+      setLeveledTextLanguage,
+      setSelectedLanguages,
+      handleGenerate,
+      onOpenViewer,
+      aiTextAvailable: true,
+    });
+    // Click Change material to inspect the Paste textarea with the word list
+    act(() => host.querySelector('[data-lesson-map-edit-source]').click());
+    expect(host.querySelector('[data-lesson-map-wordlist-hint]')).toBeTruthy();
+    expect(host.querySelector('[data-lesson-map-wordlist-hint]').textContent).toContain('5 terms');
+
+    // Step 2 quick language chip syncs both leveledTextLanguage and bilingual selectedLanguages
+    act(() => host.querySelector('[data-lesson-map-lang-chip="Spanish"]').click());
+    expect(setLeveledTextLanguage).toHaveBeenCalledWith('Spanish');
+    expect(setSelectedLanguages).toHaveBeenCalled();
+
+    // Jump straight into Grab & Go Glossary carrying the exact pasted word list
+    act(() => host.querySelector('[data-lesson-map-wordlist-jump]').click());
+    expect(host.querySelector('[data-lesson-map-grab]')).toBeTruthy();
+    expect(host.querySelector('#lesson-map-grab-input').value).toBe('mitosis, meiosis, chromosome, allele, phenotype');
+
+    // Grab & Go quick language chip + symmetric +/-2 grade chip + Ctrl+Enter submit
+    act(() => root.unmount());
+    host.remove();
+    const setGradeLevel = vi.fn();
+    mount(Mod.LessonMapView, {
+      inputText: '',
+      gradeLevel: '5th Grade',
+      setGradeLevel,
+      leveledTextLanguage: 'Spanish',
+      setLeveledTextLanguage,
+      setSelectedLanguages,
+      handleGenerate,
+      onOpenViewer,
+      aiTextAvailable: true,
+    });
+    act(() => host.querySelector('[data-lesson-map-branch="grab"]').click());
+    act(() => host.querySelector('[data-lesson-map-grab-grade-chip="3rd Grade"]').click());
+    expect(setGradeLevel).toHaveBeenCalledWith('3rd Grade');
+    act(() => host.querySelector('[data-lesson-map-grab-lang-chip="Arabic"]').click());
+    expect(setLeveledTextLanguage).toHaveBeenCalledWith('Arabic');
+    act(() => host.querySelector('[data-lesson-map-grab-template="0"]').click());
+    await act(async () => {
+      host.querySelector('#lesson-map-grab-input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
+    });
+    expect(handleGenerate).toHaveBeenCalledWith('glossary', 'Spanish', false, expect.stringContaining('photosynthesis'), { rethrowErrors: true });
+
+    // Theme CSS registers dark & high-contrast rules for warn/ready banners, progress track, and kbd
+    const lmCss = document.getElementById('allo-lesson-map-css')?.textContent || '';
+    expect(lmCss).toContain('.lm-warn-banner');
+    expect(lmCss).toContain('.lm-ready-banner');
+    expect(lmCss).toContain('.lm-progress-track');
+    expect(lmCss).toContain('.lm-kbd');
+  });
 });
 
 describe('Lesson Map host & build wiring', () => {
