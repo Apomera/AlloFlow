@@ -396,6 +396,16 @@ const MODULES = [
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
     },
     {
+        name: 'AdventureRubric',
+        filename: 'adventure_rubric_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'PersonaRigor',
+        filename: 'persona_rigor_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
         name: 'AdventureHandlersModule',
         filename: 'adventure_handlers_module.js',
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
@@ -1047,6 +1057,16 @@ const MODULES = [
     {
         name: 'FullPackRunView',
         filename: 'view_full_pack_run_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'LessonMapView',
+        filename: 'view_lesson_map_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'LiveShareView',
+        filename: 'live_share_module.js',
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
     },
     {
@@ -2160,6 +2180,20 @@ const COMPILE_PAIRS = [
         wrap(src) { return require('./_build_first_wave_view_modules.js').buildFirstWaveModule('FullPackRunView', src); },
     },
     {
+        name: 'LessonMapView',
+        srcPath: path.join(ROOT, 'view_lesson_map_source.jsx'),
+        modPath: path.join(ROOT, 'view_lesson_map_module.js'),
+        publicPath: path.join(ROOT, 'desktop/web-app/public/view_lesson_map_module.js'),
+        wrap(src) { return require('./_build_first_wave_view_modules.js').buildFirstWaveModule('LessonMapView', src); },
+    },
+    {
+        name: 'LiveShareView',
+        srcPath: path.join(ROOT, 'live_share_source.jsx'),
+        modPath: path.join(ROOT, 'live_share_module.js'),
+        publicPath: path.join(ROOT, 'desktop/web-app/public/live_share_module.js'),
+        wrap(src) { return require('./_build_first_wave_view_modules.js').buildFirstWaveModule('LiveShareView', src); },
+    },
+    {
         name: 'ShareSessionSurfaces',
         srcPath: path.join(ROOT, 'view_share_session_surfaces_source.jsx'),
         modPath: path.join(ROOT, 'view_share_session_surfaces_module.js'),
@@ -2600,6 +2634,7 @@ const CONTENT_HASH_PINNED = new Set([
     'read_aloud_artifact_contract_module.js',
     'read_aloud_artifact_audio_module.js',
     'persona_session_artifact_module.js',
+    'persona_rigor_module.js',
     'export_module.js',
     'view_storybook_export_modal_module.js',
     'personas_module.js',

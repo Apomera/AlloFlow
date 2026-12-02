@@ -206,4 +206,28 @@ describe('Guided Mode resilience and responsive safeguards', () => {
     expect(component).toContain('guided-launchpad-title');
     expect(component).toContain('role="region" aria-labelledby="guided-launchpad-title"');
   });
+  it('declutters the active step by tucking examples & Ask Guide inside More options and moving Customize/About to a quiet utility footer', () => {
+    const body = component.slice(component.indexOf('{!isCollapsed && <div id="guided-banner-details">'));
+    const progressBar = body.indexOf('className="allo-guided-step-progress"');
+    const stepCard = body.indexOf('className="allo-guided-step-card"');
+    const planNavigation = body.indexOf('className="allo-guided-focus-more allo-guided-collapsible"');
+    const detailHow = body.indexOf('id="gd-detail-how"');
+    const detailExample = body.indexOf('id="gd-detail-example"');
+    const askGuide = body.indexOf('className="allo-guided-ask allo-guided-collapsible"');
+    const resourceShelf = body.indexOf('className="allo-guided-resource-shelf allo-guided-collapsible"');
+    const utilityFooter = body.indexOf('className="allo-guided-utility-footer"');
+    const customizeBtn = body.indexOf('data-help-key="guided_customize"');
+    const aboutBtn = body.indexOf('data-help-key="guided_step_help"');
+
+    expect(progressBar).toBeGreaterThan(-1);
+    expect(progressBar).toBeLessThan(stepCard);
+    expect(stepCard).toBeLessThan(planNavigation);
+    expect(detailHow).toBeGreaterThan(planNavigation);
+    expect(detailExample).toBeGreaterThan(planNavigation);
+    expect(askGuide).toBeGreaterThan(planNavigation);
+    expect(askGuide).toBeLessThan(resourceShelf);
+    expect(utilityFooter).toBeGreaterThan(resourceShelf);
+    expect(customizeBtn).toBeGreaterThan(utilityFooter);
+    expect(aboutBtn).toBeGreaterThan(utilityFooter);
+  });
 });

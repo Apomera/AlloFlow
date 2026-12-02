@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "alloflow-live-share-matchmaker",
+  "main": "src/index.js",
+  "compatibility_date": "2026-07-29",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "LIVE_SHARE_ROOMS",
+        "class_name": "LiveShareRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "LiveShareRoom"
+      ]
+    }
+  ],
+  "vars": {
+    "MAX_ROOM_TTL_MS": "21600000",
+    "MAX_PEERS_PER_ROOM": "60",
+    "ALLOW_CANVAS_ORIGINS": "true",
+    "ALLOWED_ORIGINS": "https://alloflow.dev,https://alloflow-cdn.pages.dev,https://staging.alloflow-cdn.pages.dev,http://localhost:3000,http://127.0.0.1:3000"
+  }
+}

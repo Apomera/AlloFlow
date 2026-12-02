@@ -53,6 +53,7 @@ profile-image.jpg
 # Stale copies (source of truth is AlloFlowANTI.txt)
 Firebase version/
 svg/AlloFlowANTI.txt
+staging_AlloFlowANTI.txt
 src/App.jsx
 
 # Prototype apps (kept locally, not in git)

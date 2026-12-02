@@ -431,9 +431,11 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
   var legacyHost = typeof onChooseRole !== 'function';
   var lastRole = null;
   var teacherPrefersFull = false;
+  var lessonMapPrefOff = false;
   try {
     lastRole = localStorage.getItem('alloflow_last_role');
     teacherPrefersFull = localStorage.getItem('alloflow_teacher_workspace') === 'full';
+    lessonMapPrefOff = localStorage.getItem('alloflow_lesson_map_mode') === 'off';
   } catch (_) {}
   var lastDoorMap = { teacher: 'teacher', parent: 'family', independent: 'adult', specialist: 'specialist' };
   var lastDoor = (lastRole && Object.prototype.hasOwnProperty.call(lastDoorMap, lastRole)) ? lastDoorMap[lastRole] : null;
@@ -1090,10 +1092,18 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
             <div className="lp-role-grid">
               <div className="lp-role-cell">
                 {renderRoleDoor({ key: 'teacher', icon: 'GraduationCap', title: copy('roles.teacher', 'Teacher'),
-                  description: teacherPrefersFull ? copy('launch_pad.teacher_return_full', 'Create and adapt lessons in your full workspace.') : copy('launch_pad.teacher_guided_desc', 'Create and adapt lessons with step-by-step guidance.'),
+                  description: teacherPrefersFull
+                    ? copy('launch_pad.teacher_return_full', 'Create and adapt lessons in your full workspace.')
+                    : (!lessonMapPrefOff
+                      ? copy('launch_pad.teacher_map_desc', 'Start in the visual Lesson Map — build a connected lesson, grab a single tool, or open offline packets.')
+                      : copy('launch_pad.teacher_guided_desc', 'Create and adapt lessons with step-by-step guidance.')),
                   onClick: function(event) { chooseRole(teacherPrefersFull ? 'teacher_full' : 'teacher', event); } })}
                 <button type="button" className="lp-role-link" onClick={function(event) { chooseRole(teacherPrefersFull ? 'teacher' : 'teacher_full', event); }}>
-                  {teacherPrefersFull ? copy('launch_pad.teacher_guided_link', 'Start Guided Mode instead') : copy('launch_pad.teacher_full_link', 'Open the full workspace instead')}
+                  {teacherPrefersFull
+                    ? (!lessonMapPrefOff
+                      ? copy('launch_pad.teacher_map_link', 'Open Lesson Map instead')
+                      : copy('launch_pad.teacher_guided_link', 'Start Guided Mode instead'))
+                    : copy('launch_pad.teacher_full_link', 'Open the full workspace instead')}
                 </button>
               </div>
               <div className="lp-role-cell">
@@ -1130,7 +1140,9 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
               )}
               <div className="lp-role-cell">
                 {renderRoleDoor({ key: 'family', icon: 'Heart', title: copy('launch_pad.door_family', 'Family'),
-                  description: copy('launch_pad.door_family_desc', 'Support reading at home with stories, word lists, and simpler versions.'),
+                  description: !lessonMapPrefOff
+                    ? copy('launch_pad.door_family_map_desc', 'Support reading at home with a simple visual Lesson Map for stories, word lists, and practice.')
+                    : copy('launch_pad.door_family_desc', 'Support reading at home with stories, word lists, and simpler versions.'),
                   onClick: function(event) { chooseRole('family', event); } })}
               </div>
               <div className="lp-role-cell">
@@ -1143,6 +1155,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
               <button type="button" className="lp-role-link" data-pathway="adult" data-lp-initial-focus={lastDoor === 'adult' ? 'true' : undefined}
                 aria-describedby={lastDoor === 'adult' ? 'launch-pad-adult-last' : undefined}
                 onClick={function(event) { chooseRole('adult', event); }}>{copy('launch_pad.learn_independently', 'Learn independently')}</button>
+              {!lessonMapPrefOff && <span style={{ color: '#94a3b8', fontSize: '0.75rem' }}>· {copy('launch_pad.learn_independently_map_hint', 'Opens your self-study Lesson Map')}</span>}
               {lastDoor === 'adult' && <span id="launch-pad-adult-last" className="lp-role-last">{copy('roles.last_time', 'Last time')}</span>}
             </div>
           </section>

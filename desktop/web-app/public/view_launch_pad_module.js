@@ -536,9 +536,11 @@ function LaunchPadView(props) {
   var legacyHost = typeof onChooseRole !== 'function';
   var lastRole = null;
   var teacherPrefersFull = false;
+  var lessonMapPrefOff = false;
   try {
     lastRole = localStorage.getItem('alloflow_last_role');
     teacherPrefersFull = localStorage.getItem('alloflow_teacher_workspace') === 'full';
+    lessonMapPrefOff = localStorage.getItem('alloflow_lesson_map_mode') === 'off';
   } catch (_) {}
   var lastDoorMap = {
     teacher: 'teacher',
@@ -1603,7 +1605,7 @@ function LaunchPadView(props) {
     key: 'teacher',
     icon: 'GraduationCap',
     title: copy('roles.teacher', 'Teacher'),
-    description: teacherPrefersFull ? copy('launch_pad.teacher_return_full', 'Create and adapt lessons in your full workspace.') : copy('launch_pad.teacher_guided_desc', 'Create and adapt lessons with step-by-step guidance.'),
+    description: teacherPrefersFull ? copy('launch_pad.teacher_return_full', 'Create and adapt lessons in your full workspace.') : !lessonMapPrefOff ? copy('launch_pad.teacher_map_desc', 'Start in the visual Lesson Map — build a connected lesson, grab a single tool, or open offline packets.') : copy('launch_pad.teacher_guided_desc', 'Create and adapt lessons with step-by-step guidance.'),
     onClick: function (event) {
       chooseRole(teacherPrefersFull ? 'teacher_full' : 'teacher', event);
     }
@@ -1613,7 +1615,7 @@ function LaunchPadView(props) {
     onClick: function (event) {
       chooseRole(teacherPrefersFull ? 'teacher' : 'teacher_full', event);
     }
-  }, teacherPrefersFull ? copy('launch_pad.teacher_guided_link', 'Start Guided Mode instead') : copy('launch_pad.teacher_full_link', 'Open the full workspace instead'))), /*#__PURE__*/React.createElement("div", {
+  }, teacherPrefersFull ? !lessonMapPrefOff ? copy('launch_pad.teacher_map_link', 'Open Lesson Map instead') : copy('launch_pad.teacher_guided_link', 'Start Guided Mode instead') : copy('launch_pad.teacher_full_link', 'Open the full workspace instead'))), /*#__PURE__*/React.createElement("div", {
     className: "lp-role-cell"
   }, renderRoleDoor({
     key: 'student',
@@ -1688,7 +1690,7 @@ function LaunchPadView(props) {
     key: 'family',
     icon: 'Heart',
     title: copy('launch_pad.door_family', 'Family'),
-    description: copy('launch_pad.door_family_desc', 'Support reading at home with stories, word lists, and simpler versions.'),
+    description: !lessonMapPrefOff ? copy('launch_pad.door_family_map_desc', 'Support reading at home with a simple visual Lesson Map for stories, word lists, and practice.') : copy('launch_pad.door_family_desc', 'Support reading at home with stories, word lists, and simpler versions.'),
     onClick: function (event) {
       chooseRole('family', event);
     }
@@ -1713,7 +1715,12 @@ function LaunchPadView(props) {
     onClick: function (event) {
       chooseRole('adult', event);
     }
-  }, copy('launch_pad.learn_independently', 'Learn independently')), lastDoor === 'adult' && /*#__PURE__*/React.createElement("span", {
+  }, copy('launch_pad.learn_independently', 'Learn independently')), !lessonMapPrefOff && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: '#94a3b8',
+      fontSize: '0.75rem'
+    }
+  }, "· ", copy('launch_pad.learn_independently_map_hint', 'Opens your self-study Lesson Map')), lastDoor === 'adult' && /*#__PURE__*/React.createElement("span", {
     id: "launch-pad-adult-last",
     className: "lp-role-last"
   }, copy('roles.last_time', 'Last time')))), /*#__PURE__*/React.createElement("nav", {

@@ -52,6 +52,25 @@ const CONFIGS = {
     output: 'view_cold_path_screens_module.js',
     exports: ['GeminiBridgeView', 'SavedMathAssessmentView', 'AdventureCastLobbyView', 'StemArtworkHandoffView', 'SessionStartOptionsView', 'TranslateModalView'],
   },
+  LessonMapView: {
+    source: 'view_lesson_map_source.jsx',
+    output: 'view_lesson_map_module.js',
+    exports: ['LessonMapView', 'LessonMapRail', 'parseLessonMapIntent'],
+  },
+  LiveShareView: {
+    source: 'live_share_source.jsx',
+    output: 'live_share_module.js',
+    exports: [
+      'LiveShareView',
+      'LiveSharePanel',
+      'LiveShareStudentJoin',
+      'createLiveShareTeacherHub',
+      'createLiveShareStudentClient',
+      'createLiveShareSessionAdapter',
+      'buildLiveShareUrl',
+      'parseLiveShareParams',
+    ],
+  },
 };
 
 function buildFirstWaveModule(key, sourceOverride) {

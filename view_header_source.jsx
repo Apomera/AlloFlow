@@ -337,6 +337,7 @@ function HeaderBar(props) {
     setIsGateOpen, setJoinAppIdInput, setJoinCodeInput,
     setPendingRole, setRunTour, setGuidedMode, setGuidedStep, setGuidedSelectedIds,
     guidedStep, guidedMode, guidedSelectedIds, guidedCompletedIds, resetGuidedProgress,
+    lessonMapMode = false, onToggleLessonMap = null,
     setSelectedVoice, setSessionData, setShowAIBackendModal,
     setBridgeSendOpen, setShowBehaviorLens, setShowClassAnalytics, setShowEducatorHub, setShowExportMenu, setShowLearningHub, setShowNotebook, setShowReadThisPage,
     screenerSession,
@@ -1795,7 +1796,7 @@ function HeaderBar(props) {
     <button type="button"
       onClick={startGuidedModeFromHeader}
       data-help-key="header_guided_resume_chip"
-      className="inline-flex shrink-0 items-center justify-center gap-1.5 min-h-[2.5rem] rounded-xl border border-emerald-300/50 bg-emerald-500/20 px-3 text-xs font-black text-white hover:bg-emerald-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 transition-colors motion-reduce:transition-none"
+      className="inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 min-h-[2.5rem] rounded-xl border border-emerald-300/50 bg-emerald-500/20 px-3 text-xs font-black text-white hover:bg-emerald-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 transition-colors motion-reduce:transition-none"
       title={t('toolbar.guided_mode_resume_desc') || 'Continue your lesson from your saved step.'}
     >
       <MapIcon size={16} aria-hidden="true" />
@@ -2381,6 +2382,19 @@ function HeaderBar(props) {
                     <span className="allo-compact-label whitespace-nowrap">{isTeacherMode ? homeToolsText('header.nav_student_view', 'Student view') : homeToolsText('header.nav_teacher_view', 'Teacher view')}</span>
                   </button>
                 )}
+                {isTeacherMode && typeof onToggleLessonMap === 'function' && (
+                  <button type="button"
+                    onClick={onToggleLessonMap}
+                    aria-pressed={!!lessonMapMode}
+                    data-header-lesson-map-toggle=""
+                    className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-black transition-colors motion-reduce:transition-none ${lessonMapMode ? 'border-amber-300 bg-amber-300 text-slate-950 hover:bg-amber-200' : 'border-white/25 bg-white/10 text-white hover:bg-white/20'}`}
+                    title={lessonMapMode ? (t('lesson_map.switch_full') || 'Switch to Full Workspace') : (t('lesson_map.open_map') || 'Open Lesson Map')}
+                    aria-label={lessonMapMode ? (t('lesson_map.switch_full') || 'Switch to Full Workspace') : (t('lesson_map.open_map') || 'Open Lesson Map')}
+                  >
+                    <span aria-hidden="true">🗺️</span>
+                    <span className="allo-compact-label whitespace-nowrap">{lessonMapMode ? (t('lesson_map.full_view_short') || 'Full view') : (t('lesson_map.title') || 'Lesson Map')}</span>
+                  </button>
+                )}
                 {isTeacherMode && (
                   <button type="button"
                     onClick={() => setShowSetupPathMenu(true)}
@@ -2521,6 +2535,19 @@ function HeaderBar(props) {
                     <div className="allo-expanded-utility-right">
                     {renderEngineStatus({ inToolbar: true })}
                     <div id="tour-header-tools" className={`relative z-40 flex items-center gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`}>
+                        {isTeacherMode && typeof onToggleLessonMap === 'function' && (
+                            <button type="button"
+                              onClick={onToggleLessonMap}
+                              aria-pressed={!!lessonMapMode}
+                              data-header-lesson-map-toggle=""
+                              className={`px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${lessonMapMode ? 'bg-amber-300 text-slate-950 shadow-sm font-bold hover:bg-amber-200' : 'allo-expanded-soft-btn'}`}
+                              title={lessonMapMode ? (t('lesson_map.switch_full') || 'Switch to Full Workspace') : (t('lesson_map.open_map') || 'Open Lesson Map')}
+                              aria-label={lessonMapMode ? (t('lesson_map.switch_full') || 'Switch to Full Workspace') : (t('lesson_map.open_map') || 'Open Lesson Map')}
+                            >
+                              <span aria-hidden="true">🗺️</span>
+                              <span className="hidden xl:inline text-xs font-semibold whitespace-nowrap">{lessonMapMode ? (t('lesson_map.full_view_short') || 'Full view') : (t('lesson_map.title') || 'Lesson Map')}</span>
+                            </button>
+                        )}
                         {viewModeAvailable && (
                             <button type="button"
                               onClick={toggleViewMode}

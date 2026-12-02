@@ -13,6 +13,7 @@ Follow the user's request, CLAUDE.md's technical guidance and .agent/workflows/a
 - Keep concise task notes and validation results. Shared Work Log updates are best effort; no pre-edit row or logging queue is required.
 - Validate in proportion to the change and reuse existing checks. Add custom gates or mutation machinery only when the risk warrants it; verify the app's actual loading path when delivery behavior changes.
 - Preserve the shared Git index. Staging, commits, pushes, merges, deployments and destructive Git operations require explicit user authorization; never discard or sweep in another session's work. Account/permission changes, paid/model setup and access to real student data or protected sessions also require authorization. Workflow/turbo flags do not grant it.
+- Active development branch is `staging` (protecting live `main`, Firebase Hosting, `alloflow-cdn.pages.dev`, and the live Gemini Canvas link for teacher demos). Stay on `staging` — do NOT checkout, commit to, push to, merge into, or deploy `main` unless the user explicitly authorizes promoting `staging` to `main`. If using an isolated worktree or branched workspace, branch from `staging` and merge back into `staging`; when authorized to commit on `staging`, stage only your own task's files.
 - Stay within requested work. Internal delegation above is allowed; this policy does not start unrequested background projects or autonomous dispatch.
 
 ## Transition from the old protocol
