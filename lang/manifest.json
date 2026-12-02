@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-02T06:40:30.655Z",
+  "generated": "2026-12-02T18:14:53.620Z",
   "count": 63,
   "total_keys_expected": 9307,
   "stemShards": 3,
@@ -29,11 +29,11 @@
       "slug": "arabic",
       "display": "Arabic",
       "endonym": "العربية",
-      "keys": 181617,
+      "keys": 185782,
       "bytes": 5973028,
       "updated": "2026-12-02",
       "stemShards": 3,
-      "stemBytes": 13901504
+      "stemBytes": 14580209
     },
     {
       "slug": "bengali",
@@ -79,11 +79,11 @@
       "slug": "chinese_simplified",
       "display": "Chinese (Simplified)",
       "endonym": "简体中文",
-      "keys": 174843,
+      "keys": 179008,
       "bytes": 4346243,
       "updated": "2026-12-02",
       "stemShards": 3,
-      "stemBytes": 10364247
+      "stemBytes": 10785509
     },
     {
       "slug": "chinese_traditional",
@@ -489,21 +489,21 @@
       "slug": "russian",
       "display": "Russian",
       "endonym": "Русский",
-      "keys": 173079,
+      "keys": 178050,
       "bytes": 6922197,
       "updated": "2026-12-02",
       "stemShards": 3,
-      "stemBytes": 14208848
+      "stemBytes": 15213986
     },
     {
       "slug": "somali",
       "display": "Somali",
       "endonym": "Soomaali",
-      "keys": 179975,
+      "keys": 184140,
       "bytes": 4975283,
       "updated": "2026-12-02",
       "stemShards": 3,
-      "stemBytes": 11942443
+      "stemBytes": 12466080
     },
     {
       "slug": "spanish_castilian",
@@ -619,11 +619,11 @@
       "slug": "vietnamese",
       "display": "Vietnamese",
       "endonym": "Tiếng Việt",
-      "keys": 173911,
+      "keys": 178076,
       "bytes": 5577219,
       "updated": "2026-12-02",
       "stemShards": 3,
-      "stemBytes": 11986164
+      "stemBytes": 12603866
     },
     {
       "slug": "yoruba",
